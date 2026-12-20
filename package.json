@@ -309,6 +309,10 @@
       "types": "./dist/core/animation/index.d.ts",
       "import": "./dist/core/animation/index.js"
     },
+    "./inspection": {
+      "types": "./dist/core/inspection/index.d.ts",
+      "import": "./dist/core/inspection/index.js"
+    },
     "./field": {
       "types": "./dist/core/field/index.d.ts",
       "import": "./dist/core/field/index.js"

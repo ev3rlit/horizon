@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 검사 도구를 공개 선언으로 파생·교체·추적
+
+- `158f2af` 뒤 `src/engine/inspection/{schema,index,spatial}.ts`, `scripts/{schema,core-package,inspect-game}`, `docs/inspector.schema.json`과 [검사 도구 가이드](../inspection.ko.md)를 추가했다. 헌법 3.9~3.12에 따라 기본 필드 도구도 `readout`과 `valueAt`으로 만들고, 지면은 같은 도구에 반경 한 행만 추가한다. `valuesOf<T>()`로 입력 타입에 맞는 선택자를 만들 수 있다. `plan.rows`의 입력 경로와 `plan.steps`의 원본·이전 경로로 편집 내역을 추적한다. 텍스트 읽기는 게임을 실행하지 않는다.
+- `artifacts/engine/inspector-red.log`의 미구현에서 시작했다. `inspector-check.log`에서 타입·합성 698건·11월드 통과. `inspector-edits.log`에서 검사 도구 9건과 타입 통과. 두 행에 네 연산을 적용한 1,296개 조합의 최초 실패, 최종 순서와 원문 역참조를 별도 배열 구현으로 대조했다. 잘못된 값이나 접근자, 표시 크기 초과에서 부분 출력이 남지 않는지도 확인했다.
+- `inspector-schema.log` 및 `inspector-iso.log`의 `npm run schema && npm run test:schemas`로 Go에서 43개 스키마와 유효 45·거부 66개를 확인했다. `inspector-guide.log`에서 문서 예제 2개, `inspector-consumer.log`에서 별도 9월드 트리의 `npm run test:consumer`로 설치한 TypeScript, CLI의 `--input`·`--inspector` 오류 파일과 원문 위치를 확인했다. 공유 패키지와 소비자 파일은 해당 변경만 분리했다.
+- 다음은 Studio의 필드·지면 요약에서 같은 도구를 실행하고 다운로드·재적용·교체 내역과 실패 시 마지막 성공 결과 보존을 검증한다.
+
 ## 2026-12-20 KST · 지면 선언을 CLI와 언어 서버, Studio에서 검사
 
 - `e8d592e` 뒤 `src/engine/{review,field/index,language/index}.ts`, `packages/cli/src/{core,review}.ts`, `src/studio/SourceInspector.tsx`에 `surface` 분류와 `surfaceSummarySchema`를 연결했다. 표본값 전체를 복제하지 않고 공간·범위·단위와 반경을 표시한다. [필드](../field.ko.md)와 [언어 서버](../language-server.ko.md) 문서에 예시를 남겼다.

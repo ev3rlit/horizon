@@ -104,6 +104,7 @@ import {
   inspectSurface,
   type Point,
 } from '../src/engine/field'
+import { compileInspector, inspectorSchema, type InspectorPlan } from '../src/engine/inspection'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
@@ -175,6 +176,8 @@ async function inspect() {
       driver: { type: 'string' },
       pose: { type: 'string' },
       point: { type: 'string' },
+      inspector: { type: 'string' },
+      input: { type: 'string' },
       clock: { type: 'string' },
       data: { type: 'string' },
       query: { type: 'string' },
@@ -207,7 +210,8 @@ async function inspect() {
         'everlight-inspect <bundle> [--query=<file>]',
         'everlight-inspect <signals> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <measure> [--ir]',
-        'everlight-inspect <field|surface> [--point=<file>|--ir]',
+        'everlight-inspect <field|surface> [--point=<file>|--inspector=<file>|--ir]',
+        'everlight-inspect <inspector> [--input=<file>|--ir]',
         'everlight-inspect <skeleton> [--pose=<file>|--ir]',
         'everlight-inspect <track|clip> [--at=<duration>|--ir]',
         'everlight-inspect <blendTree> [--at=<duration> --driver=<number in declared unit>|--ir]',
@@ -230,12 +234,16 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|surface|track|clip|blendTree|playhead|skeleton|rig|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|surface|inspector|track|clip|blendTree|playhead|skeleton|rig|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
       examples: ['everlight-inspect meridian --at=7s500ms', 'everlight-inspect polar-relay --ir'],
     }
+  for (const option of ['input', 'inspector'] as const) {
+    if (values[option] !== undefined && Object.keys(values).length > 1)
+      throw new EngineFault(issue('inspector.option', { phase: 'validation', context: { option } }))
+  }
   if (values.point !== undefined && Object.keys(values).some((key) => key !== 'point'))
     throw new EngineFault(issue('field.option', { phase: 'validation', context: { option: 'point' } }))
   if (values.pose !== undefined && Object.keys(values).some((key) => key !== 'pose'))
@@ -329,6 +337,7 @@ async function inspect() {
         'signals',
         'field',
         'surface',
+        'inspector',
         'track',
         'clip',
         'blendTree',
@@ -374,6 +383,7 @@ async function inspect() {
       signals: signalsSchema,
       field: fieldSchema,
       surface: surfaceSchema,
+      inspector: inspectorSchema,
       track: trackSchema,
       clip: clipSchema,
       blendTree: blendTreeSchema,
@@ -394,13 +404,36 @@ async function inspect() {
       : path === 'polar-relay'
         ? polarWalk
         : await read(path, (raw) => raw, 'main')
+  function inspectRows({ ir, rows, steps, read }: InspectorPlan, input: unknown) {
+    const result = read(input)
+    if (!result.ok) throw new EngineFault(result.error)
+    return { id: ir.id, rows, steps, values: result.value }
+  }
+  if (document && typeof document === 'object' && 'kind' in document && document.kind === 'inspector') {
+    const option = Object.keys(values).find((key) => key !== 'ir' && key !== 'input')
+    if (option)
+      throw new EngineFault(issue('inspector.option', { phase: 'validation', context: { option } }))
+    const plan = compileInspector(document)
+    if (values.ir) return plan.ir
+    const inspection =
+      values.input === undefined
+        ? { id: plan.ir.id, rows: plan.rows, steps: plan.steps }
+        : inspectRows(plan, await read(values.input, (raw) => raw))
+    return { ok: true, kind: 'inspector', inspection }
+  }
+  if (values.input !== undefined)
+    throw new EngineFault(
+      issue('inspector.option', { phase: 'validation', context: { option: 'input' } }),
+    )
   if (
     document &&
     typeof document === 'object' &&
     'kind' in document &&
     (document.kind === 'scalarField' || document.kind === 'surface')
   ) {
-    const option = Object.keys(values).find((key) => key !== 'ir' && key !== 'point')
+    const option = Object.keys(values).find(
+      (key) => key !== 'ir' && key !== 'point' && key !== 'inspector',
+    )
     if (option)
       throw new EngineFault(issue('field.option', { phase: 'validation', context: { option } }))
     const plan = document.kind === 'surface' ? compileSurface(document) : compileField(document)
@@ -409,6 +442,12 @@ async function inspect() {
       'radius' in plan
         ? { kind: 'surface', surface: inspectSurface(plan) }
         : { kind: 'scalarField', field: inspectField(plan) }
+    if (values.inspector !== undefined) {
+      const inspection = await read(values.inspector, (raw) =>
+        inspectRows(compileInspector(raw), info.surface ?? info.field),
+      )
+      return { ok: true, ...info, inspection }
+    }
     if (values.point === undefined) return { ok: true, ...info }
     const value = await read(values.point, (at) => {
       const answer = plan.read(at as Point)
@@ -417,6 +456,10 @@ async function inspect() {
     })
     return { ok: true, ...info, value }
   }
+  if (values.inspector !== undefined)
+    throw new EngineFault(
+      issue('inspector.option', { phase: 'validation', context: { option: 'inspector' } }),
+    )
   if (values.point !== undefined)
     throw new EngineFault(issue('field.option', { phase: 'validation', context: { option: 'point' } }))
   if (document && typeof document === 'object' && 'kind' in document && document.kind === 'skeleton') {

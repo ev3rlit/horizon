@@ -77,6 +77,14 @@ import {
   wire,
   compileSignals,
 } from '../src/engine/signals/index.ts'
+import {
+  inspector,
+  surfaceInspector,
+  readout,
+  removeReadout,
+  replaceReadout,
+  valueAt,
+} from '../src/engine/inspection/index.ts'
 import { range, quantity } from '../src/engine/units/index.ts'
 
 const cases = []
@@ -364,6 +372,22 @@ const run = program.create()
 run.advanceTo(1)
 assert.equal(run.read(gauge), 12)
 accept('clock', config)
+const panel = inspector(
+  'Short',
+  surfaceInspector(),
+  removeReadout('grid'),
+  replaceReadout(readout('radius', '발판', valueAt('radius', 'value'))),
+)
+accept('inspector', panel, 'nested readouts with replacement and removal')
+reject('inspector', panel, 'negative array index', (doc) => {
+  doc.parts[2].row.content[0].path[0] = -1
+})
+reject('inspector', panel, 'nested unsupported operation', (doc) => {
+  doc.parts[0].parts[0].parts[0].kind = 'evaluate'
+})
+reject('inspector', panel, 'unknown input to a replacement', (doc) => {
+  doc.parts[2].source = 'outside'
+})
 accept('field', wind)
 const hillProfile = terrainSurface(height, quantity('m', 0.25))
 accept('surface', hillProfile, 'surface normal with a physical footprint')

@@ -108,6 +108,16 @@ try {
     const rise: Result<Quantity<'deltaK'>> = measureResult(difference(celsius(15), celsius(-3)))
     const station: Result<Quantity<'K'>> = measureResult(convert(sum(celsius(-5), temperatureDelta(7)), 'K'))
     import { axis, compileField, lattice, point, sample, scalarField, space, type Field } from 'everlight-engine/field'
+    import {valuesOf,readout,inspector,compileInspector,fieldInspector,removeReadout} from 'everlight-engine/inspection'
+    const selectTick = valuesOf<{ frames: readonly { tick: number }[] }>()
+    compileInspector(inspector('Log',readout('first','시각',selectTick('frames',0,'tick'))))
+    compileInspector(inspector('Weather',fieldInspector(),removeReadout('grid')))
+    // @ts-expect-error Array selection requires an integer index.
+    selectTick('frames','0','tick')
+    // @ts-expect-error A readout must end at a scalar.
+    selectTick('frames',0)
+    // @ts-expect-error The record does not declare this key.
+    selectTick('frames',0,'time')
     const summit = space('Summit', 'm')
     const sites = lattice(summit, axis(-10, 10, 3), axis(0,4,2))
     const weather: Field<typeof summit, 'degC'> = scalarField(sites,'degC',[-10,-5,0,-2,3,8])
@@ -468,6 +478,7 @@ try {
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
+    import {inspectorSchema} from 'everlight-engine/inspection'
     import {fieldSchema,surfaceSchema} from 'everlight-engine/field'
     import {trackSchema,clipSchema,blendTreeSchema,playheadSchema,skeletonSchema,rigSchema} from 'everlight-engine/animation'
     import {uiSchema,Screen} from 'everlight-engine/ui'
@@ -480,7 +491,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,inspector:inspectorSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -621,6 +632,12 @@ try {
     if (i===7)await writeFile(join(root,'walker.skeleton.json'),text)
     if (i===8)await writeFile(join(root,'walker.rig.json'),text)
     if (i===9)await writeFile(join(root,'grab.rig.json'),text)
+  }
+  const toolGuide = await readFile(join(root, 'node_modules', name, 'docs/inspection.ko.md'), 'utf8')
+  for (const [i, block] of toolGuide.split('```js\n').slice(1).entries()) {
+    const script = 'inspector-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    await writeFile(join(root, ['landing','clock'][i]+'.inspector.json'),run(script))
   }
   const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/field.ko.md'), 'utf8')
   for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
@@ -793,6 +810,25 @@ try {
   assert.deepEqual(contact.value.position,[2,.5,1])
   assert.ok(Math.abs(contact.value.normal[0]/contact.value.normal[1]+.25)<1e-12)
   assert.equal(inspect('ramp.surface.json','--ir').radius.kind,'convert')
+  assert.deepEqual(inspect('--schema=inspector'),JSON.parse(await readFile('docs/inspector.schema.json','utf8')))
+  const tool=inspect('landing.inspector.json').inspection
+  assert.equal(tool.rows.length,7)
+  assert.equal(tool.steps.length,10)
+  const deck=inspect('ramp.surface.json','--inspector=landing.inspector.json').inspection
+  assert.deepEqual(deck.steps,tool.steps)
+  assert.deepEqual(deck.values.at(-1),{id:'radius',label:'접촉 반경',value:'0.1 미터'})
+  assert.deepEqual(inspect('landing.inspector.json','--ir').parts[0].id,'Surface')
+  await writeFile(join(root,'record.yaml'),'frames: [{tick: 0}]\n')
+  assert.equal(inspect('clock.inspector.json','--input=record.yaml').inspection.values[0].value,'0 틱')
+  await writeFile(join(root,'bad.inspector.yaml'),'kind: inspector\nversion: 1\nid: Radar\nparts: [{kind: readout, id: t, label: 온도, content: [{kind: valueAt, path: [bounds, average]}]}]\n')
+  for(const [file,option,toolFile] of [['wind.field.json','--inspector=bad.inspector.yaml','bad.inspector.yaml'],['clock.inspector.json','--input=wind.field.json','clock.inspector.json']]){
+    const failure=spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs',file,option],{cwd:root,encoding:'utf8'})
+    assert.equal(failure.status,1,failure.stderr)
+    const record=JSON.parse(failure.stdout)
+    assert.equal(record.error.code,'inspector.missing')
+    assert.equal(record.locations[0].file,toolFile)
+    assert.equal(record.locations[0].match,'exact')
+  }
   await writeFile(join(root,'far.point.yaml'),dock.replace('x: 2','x: 5'))
   const outside=spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs','ramp.surface.json','--point=far.point.yaml'],{cwd:root,encoding:'utf8'})
   assert.equal(outside.status,1,outside.stderr)
