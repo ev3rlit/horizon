@@ -15,7 +15,15 @@ import {
   seconds,
   issue,
 } from '../src/engine/composition/index.ts'
-import { track, keyframe, pingPong, sampleTrack, smoothStep } from '../src/engine/animation/index.ts'
+import {
+  channel,
+  clip,
+  track,
+  keyframe,
+  pingPong,
+  sampleTrack,
+  smoothStep,
+} from '../src/engine/animation/index.ts'
 import { clock, instant, rate } from '../src/engine/chrono/index.ts'
 import { compileMotion, floorAt, verticalBody, withFloor } from '../src/engine/domains/index.ts'
 import { axis, lattice, scalarField, space, point, sample } from '../src/engine/field/index.ts'
@@ -71,6 +79,14 @@ const curve = pingPong(
   ),
 )
 accept('track', curve, 'animated altitude')
+const animation = clip(channel('altitude', curve))
+accept('clip', animation, 'motion clip')
+reject('clip', animation, 'missing channel id', (data) => {
+  delete data.channels[0].id
+})
+reject('clip', animation, 'invalid keyframe kind in clip', (data) => {
+  data.channels[0].track.keys[0].kind = 'time'
+})
 const playhead = signal(ref('Meter', 'seconds'), range('s', 0, 30), 'simulation')
 const lift = signals(
   'Lift',

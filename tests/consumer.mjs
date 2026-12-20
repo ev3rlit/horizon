@@ -183,6 +183,23 @@ try {
     import {animate} from 'everlight-engine/signals'
     const headSignal=signal(ref('Cabin','time'),range('s',0,60),'film')
     const cabinHeight:Signal<'m','film'>=animate(liftTrack,headSignal)
+    import {channel,clip,clipResult,compileClip,type Pose} from 'everlight-engine/animation'
+    const liftPart=clip(channel('height',liftTrack))
+    const pitch=channel('tilt',track('deg',keyframe(seconds(0),quantity('deg',0)),keyframe(seconds(1),quantity('deg',20))))
+    const rig=clip(liftPart,pitch)
+    const rigPlan=compileClip(rig)
+    const pose:Result<Pose<typeof rig>>=rigPlan.read(.5)
+    const tiltSignal:Signal<'deg','film'>=rigPlan.signals(headSignal).tilt
+    const carried=clipResult(ok(liftPart),ok(pitch))
+    if(carried.ok) {
+      const typedHeight:Signal<'m','film'>=compileClip(carried.value).signals(headSignal).height
+      // @ts-expect-error The group does not publish this channel.
+      compileClip(carried.value).signals(headSignal).weight
+    }
+    // @ts-expect-error Each channel retains its own unit.
+    const wrongHeight:Signal<'m','film'>=rigPlan.signals(headSignal).tilt
+    // @ts-expect-error Channels are indexed by the names present in the original group.
+    if(pose.ok)pose.value.speed
     bind(floor.floor,atTick(physics,cabinHeight))
     // @ts-expect-error An amplitude is not a time in seconds.
     animate(liftTrack,level)
@@ -318,7 +335,7 @@ try {
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
     import {fieldSchema} from 'everlight-engine/field'
-    import {trackSchema} from 'everlight-engine/animation'
+    import {trackSchema,clipSchema} from 'everlight-engine/animation'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -329,7 +346,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,track:trackSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,track:trackSchema,clip:clipSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -459,6 +476,7 @@ try {
     const text=run(script)
     if (i===0)await writeFile(join(root,'lift.track.json'),text)
     if (i===2)await writeFile(join(root,'ride.signals.json'),text)
+    if (i===3)await writeFile(join(root,'stride.clip.json'),text)
   }
   const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/field.ko.md'), 'utf8')
   for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
@@ -500,6 +518,11 @@ try {
   assert.equal(ride.state.values['Stone.floor'],3.375)
   assert.equal(ride.state.values['Stone.height'],3.75)
   assert.equal(ride.links[0].output.unit,'m')
+  const stride=inspect('stride.clip.json','--at=250ms')
+  assert.equal(stride.kind,'clip')
+  assert.deepEqual(stride.pose.clearance,{kind:'quantity',unit:'m',value:0.16})
+  assert.deepEqual(stride.pose.pitch,{kind:'quantity',unit:'deg',value:5})
+  assert.equal(inspect('stride.clip.json','--ir').channels[0].track.mode,'pingPong')
   await writeFile(join(root, 'harbor.mjs'), `
     import { game, entity, component, ref } from 'everlight-engine/composition'
     import { trial, trials } from 'everlight-engine/trials'

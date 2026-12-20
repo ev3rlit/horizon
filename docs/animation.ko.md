@@ -1,6 +1,6 @@
 # 시간에 따른 값의 변화
 
-[Game Algebra](algebra.ko.md) · [단위 계산](units.ko.md) · [키프레임 스키마](track.schema.json)
+[Game Algebra](algebra.ko.md) · [단위 계산](units.ko.md) · [키프레임 스키마](track.schema.json) · [클립 스키마](clip.schema.json)
 
 `everlight-engine/animation`의 `track`은 시간을 입력받아 한 단위의 값을 내는 선언이다. 같은 트랙을 임의의 시각에서 읽고, 게임의 파생 값으로 연결하고, JSON이나 YAML로 저장할 수 있다.
 
@@ -121,6 +121,50 @@ console.log(JSON.stringify(ride))
 예제 출력을 `ride.signals.json`에 저장한 뒤 `everlight-inspect ride.signals.json --at=1250ms`로 확인할 수 있다. 연결을 검사할 때 모든 키의 값이 입력 포트에 들어가야 한다. 상수 트랙은 한 점을 출력 범위로 가진다.
 
 `animate`의 입력은 시간이 줄어들어도 된다. `animate(lift, animate(warp, time))`에서 안쪽 트랙의 단위는 초다. [음량계](domains.ko.md)처럼 시간이 아닌 입력을 쓰려면 `remap(meter.amplitude, normalized(), range('s', 0, 1))`으로 명시적으로 구간을 지정한다. 이 경우 진폭 0.25가 가리키는 위치는 트랙의 0.25초다.
+
+## 발 높이와 관절 각도를 함께 읽기
+
+`clip`은 이름을 붙인 트랙을 한 시각에 읽는다. 먼저 발 높이를 만들고 발목 각도를 추가해 하나의 자세로 묶는다. 앞서 만든 클립을 다른 클립에 넣어도 채널의 이름과 순서는 유지된다.
+
+```js
+import assert from 'node:assert/strict'
+import { component, derive, entity, frequency, game, gameTime, ref, seconds } from 'everlight-engine/composition'
+import { channel, clip, compileClipResult, keyframe, pingPong, track } from 'everlight-engine/animation'
+import { atTick, bind, cadence, compileSignals, inlet, signal, signals } from 'everlight-engine/signals'
+import { quantity, range } from 'everlight-engine/units'
+
+const step = clip(channel('clearance', pingPong(track('m',
+  keyframe(seconds(0), quantity('m', 0)),
+  keyframe(seconds(0.25), quantity('m', 0.16)),
+))))
+const stride = clip(step, channel('pitch', track('deg',
+  keyframe(seconds(0), quantity('deg', -20)),
+  keyframe(seconds(0.5), quantity('deg', 30)),
+)))
+const result = compileClipResult(stride)
+if (!result.ok) assert.fail(JSON.stringify(result.error))
+const plan = result.value
+const pose = plan.read(0.25)
+if (!pose.ok) assert.fail(JSON.stringify(pose.error))
+assert.deepEqual(pose.value.clearance, quantity('m', 0.16))
+assert.deepEqual(pose.value.pitch, quantity('deg', 5))
+const time = signal(ref('Stage', 'elapsed'), range('s', 0, 86400), 'simulation')
+const outputs = plan.signals(time)
+const tick = cadence('rig', frequency(4))
+const angle = ref('Ankle', 'pitch')
+const foot = inlet(angle, range('deg', -20, 30), tick)
+const scene = game(entity('Stage', derive('elapsed', gameTime())), entity('Ankle', component('pitch', 0)))
+const linked = compileSignals(signals('Step', scene, bind(foot, atTick(tick, outputs.pitch))))
+const run = linked.game.create()
+run.advanceTo(0.25)
+assert.equal(run.read(angle), 5)
+run.dispose()
+console.log(JSON.stringify(stride))
+```
+
+- 클립은 채널 1~128개를 가진다. 같은 이름을 두 번 쓰면 컴파일할 때 `animation.duplicate`가 두 번째 위치와 첫 번째 채널 번호를 알려 준다. `clipResult`는 부품을 조립하는 중의 오류를 전파한다.
+- `read(t)`는 초를 한 번만 반올림한다. 각 트랙은 자기 길이와 재생 방식을 따른다. `duration`은 가장 늦은 키의 시각이다. 위 예제에서 0.75초의 높이는 0.16 m이고 각도는 30°다.
+- `plan.signals(time)`의 각 채널은 입력 시계와 트랙의 단위를 보존한다. `bind`로 필요한 채널만 선택할 수 있다. 예제 출력을 `stride.clip.json`에 저장하면 `everlight-inspect stride.clip.json --at=250ms`로 각 채널의 값과 단위를 확인할 수 있다.
 
 ## 재생 규칙
 

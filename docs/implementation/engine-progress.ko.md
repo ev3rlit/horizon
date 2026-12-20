@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 여러 트랙으로 구성한 자세와 채널별 신호
+
+- `ed1957e` 뒤 `src/engine/animation/{clip,index,track}.ts`에 `clip`·`channel`·`clipResult`·`compileClipResult`를 추가했다. 채널별 길이, 단위, 순서와 재생 조건을 유지한 채 시각을 한 번만 반올림한다. `signals`로 선택한 출력을 기존 포트에 연결한다. `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`에서 [스키마](../clip.schema.json)와 [발 높이·관절 회전 예제](../animation.ko.md#발-높이와-관절-각도를-함께-읽기)를 배포한다.
+- `tests/composition-clip.test.ts`는 `artifacts/engine/clip-red.log`에 미구현 채널을 확인하고, `clip-first.log`에서 15건 통과했다. 독립 트랙 4개×513시각×세 형식의 값을 대조하고, 시계별 연결, 저장·복구, 오류 경로를 검사했다. `clip-schema.log` 타입·코어 빌드 및 Go 검사기 37개·수락 28·거부 24건, `clip-live.log` 합성 535건과 11개 월드, `clip-apply.log` 가이드 4개, `clip-install.log` 설치본의 채널별 타입·CLI 250 ms에서 발 높이 0.16 m와 회전 5° 확인. `tests/consumer.mjs`는 관련 단락만 추가했다.
+- 다음은 Studio에서 같은 시각의 모든 채널과 단위를 확인하고 채널 중복·키 시각을 CLI와 언어 서버가 같은 경로로 표시하도록 한다.
+
 ## 2026-12-20 KST · 트랙을 신호로 연결해 물리 입력 제어
 
 - `1778d48` 뒤 `src/engine/signals/{schema,transform}.ts`·`animation/track.ts`에 `animate(track, time)`을 추가했다. 스칼라 초를 받고 시계를 보존한다. 모든 키의 범위로 입력을 검사하며, 스키마는 `signals`·`scenario`·`intent` 3종을 갱신했다. [움직이는 바닥](../animation.ko.md#움직이는-바닥과-물체-연결하기)과 [변환](../signals.ko.md)에 설치본 예제를 넣었다.

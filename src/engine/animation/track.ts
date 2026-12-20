@@ -105,6 +105,19 @@ export function animationTick(time: number) {
   return Number.isSafeInteger(tick) ? tick : undefined
 }
 
+export function readTick(time: number): number | Failure {
+  return (
+    animationTick(time) ??
+    err(
+      issue('animation.time', {
+        kind: 'rejection',
+        path: ['time'],
+        context: Number.isFinite(time) ? { time } : {},
+      }),
+    )
+  )
+}
+
 /** Resolve measures once. Sampling uses only the integer clock and dense
  * per-property columns. No cursor or direction survives between queries. */
 export function prepareTrack(data: Data, path: SourcePath = []) {
@@ -128,16 +141,7 @@ export function prepareTrack(data: Data, path: SourcePath = []) {
     easing[i] = easingCode[key.ease.kind]
   }
   const columns = { ticks: times, values, easing }
-  function locate(time: number): number | Failure {
-    let t = animationTick(time)
-    if (t === undefined)
-      return err(
-        issue('animation.time', {
-          kind: 'rejection',
-          path: ['time'],
-          context: Number.isFinite(time) ? { time } : {},
-        }),
-      )
+  function locate(t: number) {
     if (t <= 0) return 0
     if (t < duration) return t
     if (mode === 'once') return duration
@@ -145,13 +149,17 @@ export function prepareTrack(data: Data, path: SourcePath = []) {
     t %= duration * 2
     return t >= duration ? duration * 2 - t : t
   }
+  function sampleTick(tick: number) {
+    return readCurve(columns, locate(tick))
+  }
   function sample(time: number) {
-    const t = locate(time)
-    return typeof t === 'number' ? readCurve(columns, t) : t
+    const tick = readTick(time)
+    return typeof tick === 'number' ? sampleTick(tick) : tick
   }
   function preview(time: number): Result<TrackPreview> {
-    const t = locate(time)
-    if (typeof t !== 'number') return t
+    const tick = readTick(time)
+    if (typeof tick !== 'number') return tick
+    const t = locate(tick)
     return ok(
       Object.freeze({
         position: t / 1e6,
@@ -168,6 +176,7 @@ export function prepareTrack(data: Data, path: SourcePath = []) {
     duration: keys[keys.length - 1].at,
     bounds: Object.freeze({ unit, min, max }),
     sample,
+    sampleTick,
     preview,
   }
 }

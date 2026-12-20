@@ -142,6 +142,7 @@ try {
     'field.schema.json',
     'field.ko.md',
     'track.schema.json',
+    'clip.schema.json',
     'animation.ko.md',
     'ui.schema.json',
     'composition.ko.md',
