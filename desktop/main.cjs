@@ -1,18 +1,16 @@
 const { app, BrowserWindow, dialog, ipcMain, session } = require('electron')
 const path = require('node:path')
 const { readWorld, checkExport, saveWorld } = require('./files.cjs')
-const { pathToFileURL } = require('node:url')
+const { entry } = require('./entry.cjs')
 
 const args = process.argv.slice(1)
 const flag = (name) => args.find((a) => a.startsWith('--' + name + '='))?.slice(name.length + 3)
 app.enableSandbox()
 if (args.includes('--software')) app.commandLine.appendSwitch('use-angle', 'swiftshader')
-const dev = !app.isPackaged && args.includes('--everlight-dev')
-const player = args.includes('--player')
-const page = player ? 'player.html' : 'index.html'
-const location = dev
-  ? new URL('http://127.0.0.1:5173/' + page)
-  : pathToFileURL(path.join(__dirname, '..', 'dist', page))
+const { mode, location } = entry(args, app.isPackaged)
+const player = mode === 'player'
+const editor = mode === 'editor'
+if (editor && args.includes('--measure')) location.searchParams.set('measure', '1')
 for (const name of ['world', 'frame', 'bookmark', 'virtual'])
   if (flag(name)) location.searchParams.set(name, flag(name))
 if (args.includes('--clusters')) location.searchParams.set('clusters', '1')
@@ -62,7 +60,7 @@ function registerFiles() {
 }
 function openWindow() {
   const win = new BrowserWindow({
-    title: player ? 'Everlight Player' : 'Everlight Engine',
+    title: editor ? 'Everlight Editor' : player ? 'Everlight Player' : 'Everlight Engine',
     width: 1512,
     height: player ? 700 : 940,
     minWidth: 900,
@@ -70,7 +68,7 @@ function openWindow() {
     backgroundColor: '#101214',
     autoHideMenuBar: true,
     webPreferences: {
-      preload: path.join(__dirname, 'preload.cjs'),
+      preload: editor ? undefined : path.join(__dirname, 'preload.cjs'),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -83,7 +81,7 @@ function openWindow() {
 app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_web, _perm, callback) => callback(false))
   session.defaultSession.setPermissionCheckHandler(() => false)
-  registerFiles()
+  if (!editor) registerFiles()
   openWindow()
   app.on('activate', () => {
     if (!BrowserWindow.getAllWindows().length) openWindow()

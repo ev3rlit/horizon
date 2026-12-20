@@ -58,8 +58,15 @@ if (mac) {
   // intentionally outside this build. The command fails on verification errors.
   execFileSync('/usr/bin/codesign', ['--force', '--deep', '--sign', '-', bundle], { stdio: 'inherit' })
   execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle], { stdio: 'inherit' })
-  // Put local launchers next to the signed bundle so both scenes open
+  // Put local launchers next to the signed bundle so the tools open
   // directly, including when the folder is moved or its path has spaces.
+  const editor = join(desktop, 'Editor.command')
+  await writeFile(
+    editor,
+    '#!/bin/zsh\nexec "${0:A:h}/Everlight Engine.app/Contents/MacOS/Everlight Engine" --editor "$@"\n',
+    { mode: 0o755 },
+  )
+  execFileSync('/bin/zsh', ['-n', editor])
   for (const [title, world, bookmark] of [
     ['Jungfrau', '07-jungfrau'],
     ['Romsdalen', '08-romsdalen'],

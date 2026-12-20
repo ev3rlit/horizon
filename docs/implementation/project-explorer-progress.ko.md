@@ -1,0 +1,24 @@
+# Everlight Editor · Project Explorer 개발 기록
+
+## 2026-12-20 13:21 KST · M1.1 · 통과
+
+- 개발 `npm run dev -- --editor` (기본 5743, 사용 중이면 `--editor-port=5744` 추가), 제품 `npm run package:desktop` 뒤 macOS의 `Editor.command` 또는 실행 파일에 `--editor`를 준다. `desktop/{entry.cjs,dev.mjs,main.cjs}`와 `scripts/{package,standalone}.mjs`를 연결했다. Studio·Player 전용 경계 시험만 전용 패키징 옵션을 쓴다. 다른 세션의 main 렌더 옵션 5개와 루트 package.json을 커밋에서 제외한다.
+- `npm --prefix packages/editor run test:project` 4/4. 새 공통 Electron 시험은 `npm --prefix packages/editor run test:electron`, `EDITOR_MODE=standalone` 및 `EDITOR_MODE=asar GL=1`로 실행했다. `EDITOR_BUILD_ROOT`에는 [별도 빌드 루트](../../artifacts/editor/project-explorer/01-entry/snapshot.txt)를 지정했다. 격리 빌드는 `build=$(node packages/editor/tests/project/snapshot.mjs) && (cd "$build" && npm --prefix packages/editor run build && npm run package:desktop)`으로 재생성한다. 해당 사본은 기존 테스트 실행기에 고유 프로필 인자만 추가한다.
+- Electron 45.7.0 / Chromium 156. [개발 WebGPU](../../artifacts/editor/project-explorer/render-dev-SU8Uy7/electron.json), [독립 앱 WebGPU](../../artifacts/editor/project-explorer/render-standalone-iNCSjM/electron.json), [ASAR WebGL 2](../../artifacts/editor/project-explorer/render-asar-J4fhsH/electron.json) 모두 실제 Apple GPU, 콘솔·워커 오류 없음, 샌드박스·컨텍스트 격리 켬, Node 접근 끔. 별도 Vite의 3D 화면과 [독립 앱의 탭·분할](../../artifacts/editor/project-explorer/render-standalone-iNCSjM/split.png), 첨탑 고정 해제→선택→재고정과 두 높이 470 m를 확인했다. 렌더 시험 정리 시 창을 폐기한 뒤 Playwright가 연결을 해제하며 세 프로세스 모두 코드 0으로 끝났다. 사용자 정상 종료 검증은 M1.4~M1.6에서 따로 수행한다.
+- 같은 빌드에서 `npm run smoke && npm run test:player && BOOTS=1 npm run test:desktop` 성공. [실행 로그](../../artifacts/editor/project-explorer/01-entry/studio-player.log)와 [빌드 및 HTML 해시](../../artifacts/editor/project-explorer/01-entry/build.log)를 남겼다. 독립 앱이 로드한 app.asar와 원래 ASAR의 SHA-256이 일치했다. Studio/Player 1200×500 비교에서 평균 오차 0이다.
+- 다음 명령은 `npm --prefix packages/editor run test:project`다. Forest Lab Manifest와 기존 CLI recipe가 서로 다른 선언으로 검증되는지 확인한다.
+
+## 2026-12-20 13:20 KST · M1.1 · 진행 중
+
+- 실행 분기 부재를 [최소 실패](../../artifacts/editor/project-explorer/01-entry/red.log)로 확인했다. `desktop/entry.cjs`를 dev/main에서 공유하고 패키징의 임시 루트에 Vite 에디터 출력을 별도로 만든다. `npm --prefix packages/editor run test:project`는 기준 경로를 테스트 파일에 고정한 뒤 4/4를 통과했다.
+- `node packages/editor/tests/project/snapshot.mjs` 출력 루트에서 두 dist가 없는 상태로 에디터 빌드 → `npm run package:desktop` 후 에디터 HTML 해시와 Studio·Player 파일을 확인했다. [명령과 로그](../../artifacts/editor/project-explorer/01-entry/). 원래 ASAR와 기존 프로필은 그대로 뒀다.
+- 첫 Electron dev 및 standalone에서 WebGPU 화면·고정·선택·분할 검사와 app.asar 해시 일치는 확인했다. [dev](../../artifacts/editor/project-explorer/render-dev-qyt4LG/electron.json)와 [standalone](../../artifacts/editor/project-explorer/render-standalone-UcMt5J/electron.json) 종료 기록에는 SIGKILL이 남았다. 테스트가 Playwright의 디버거 연결 해제 전에 프로세스 종료를 기다렸다. 종료 검사를 추가하고 Playwright의 close 경로로 재시험한다.
+- 다음 명령은 `npm --prefix packages/editor run test:electron`이다. 렌더링과 종료 코드 0, 시그널 없음까지 대조한다.
+
+## 2026-12-20 13:16 KST · M1.1 · 진행 중
+
+- 헌법 전문과 새 프롬프트, 피처 검토·작업표·제안서, 이전 에디터 기록과 사용법을 확인했다. Node 24.18.0 / npm 11.16.0, macOS arm64. 최초 HEAD ac49289. 기존 공간형 에디터 117개 파일과 시작에 쓰이는 원본 배치 한 개는 5c302e3에 별도로 기록했다. 다른 세션의 스테이징과 코드, 5743의 기존 Vite, 루트 dist·ASAR를 유지한다.
+- 첫 기준선 `npm --prefix packages/editor run check`와 `npm --prefix packages/editor test`는 성공했다. 단위 75/75. [실행 및 변경 목록](../../artifacts/editor/project-explorer/00-baseline/)에 명령·로그·종료 코드 및 파일 해시를 남겼다. 기존 main은 Studio와 Player만 선택하고 루트 패키저에 에디터가 없다.
+- **상태·관계**는 창에 귀속된 프로젝트 세션 하나, 상대 경로로 찾는 활성 문서 하나, 문서의 논리 ID에 연결된 여러 탭과 도구로 둔다. 선언의 심볼 ID는 그 안의 객체를 가리킨다. 월드·배치·개인 상태와 초안의 변경 여부를 구분한다.
+- **이벤트·제약**은 후보 검증과 기존 초안 처리 후에만 전환, 만료된 응답 폐기, 저장한 리비전까지만 승인, 원본 변경 시 충돌로 정의한다. JSON과 YAML의 의미를 검증한 뒤 동일 형식으로 쓴다. 명령 데이터와 순수 변환은 렌더러와 CLI에서 공유하고, 선택기·경로 확인·감시·파일 교체·창 종료는 호스트만 실행한다.
+- 다음 명령은 `node --test packages/editor/tests/project/entry.test.mjs`다. dev와 제품이 각각 올바른 에디터 URL을 선택하는지 먼저 재현한다.

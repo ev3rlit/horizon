@@ -166,7 +166,7 @@ try {
     (await run('consumer', ['tests/consumer.mjs']))
   const player = async () =>
     (await run('build-player', ['node_modules/vite/bin/vite.js', 'build'])) &&
-    (await run('package-player', ['scripts/package.mjs'])) &&
+    (await run('package-player', ['scripts/package.mjs', '--studio-player-only'])) &&
     (await run('player', ['tests/player.mjs'])) &&
     (await run('ui-player', ['--import', 'tsx', 'tests/ui-player.mjs']))
   // Root Vite deliberately clears its own dist before writing the client.
