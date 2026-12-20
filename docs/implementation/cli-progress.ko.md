@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H94 · 저장 컴포넌트와 파생 수식으로 착지 후 파문 재생
+
+- `packages/cli/src/{component-authoring,core,members,registry,service,command-schema,argv,cli}.ts`, `examples/{ripple.elapsed,ripple.track,touchdown.rule}.yaml`, `tests/{component-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 두 가이드. `create component`는 `--initial`과 선택적 상하한 또는 `--expression`을 받는다. 후자에만 파일 권한이 필요하다. 생성 시 지역 이름, 조회 시 정규 이름을 받는 식별자 계약을 연산별로 등록해 서비스·도움말·기계용 스키마에 반영했다. 수식 참조와 초기값 범위 검사는 게임을 연결할 때 실행한다.
+- 추가 전 3건 실패. 처음에는 직접 쓰기 규칙만 예상했다. 코어 그래프에는 `Rock#integrate`도 있어 `Ring#0`을 포함한 전체 작성 규칙과 대조했다. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{component-authoring,members,registry,registry-batch,command-schema,conditions,entity-authoring}.test.ts` 32건과 실제 경사면 가이드 통과. 1초에 접촉해 1.25초의 반경은 1 m이고, 복원 뒤 1.5초에 2 m, 2초에 0 m다.
+- `npm --prefix packages/cli run test:schemas` 596개 컴파일·수락 431건·거부 638건 통과. 설치본 검증 진행 중. 다음은 `blendTree`의 실제 공개 계약을 확인해 두 구간과 양쪽 끝에서 속도별 자세를 엔진 검사기와 대조한다.
+
 ## 2026-12-20 KST · H93 · 속도 신호로 걷기와 달리기 섞기
 
 - `packages/cli/src/connection.ts`, `examples/{runner.entity,sprint.track,pace.steps}.yaml`, `tests/{port-blend.test.ts,gait-inputs.mjs,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `compose port --with <두 번째 신호> --weight <가중치 신호>`가 코어 `a6c5953`의 `blend` 단계를 만들고 변환 단계 배열도 계속 받는다. `bb8ff93`의 km/h→m/s 경계 환산을 실제 시뮬레이션에서 확인했다.

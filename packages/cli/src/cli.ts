@@ -88,6 +88,7 @@ function textOutput(response: Response, options?: Invocation) {
         ...(detailed
           ? [
               ...(c.aliases.length ? ['  Aliases  ' + c.aliases.join(', ')] : []),
+              ...(c.identifier ? ['  ID  ' + c.identifier] : []),
               '  Effect  ' + c.effect + '    Permissions  ' + c.permissions.join(', '),
               ...(c.previewPermissions ? ['  Dry run  ' + c.previewPermissions.join(', ')] : []),
               ...(c.session ? ['  --session <id> (' + c.session + ')'] : []),

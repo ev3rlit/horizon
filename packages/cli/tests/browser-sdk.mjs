@@ -492,6 +492,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   for (const input of [summit, formula]) files.push([input, await get(join(dir, input))])
   const music = builtins + 'music.meter.yaml'
   const stone = builtins + 'stone.motion.yaml'
+  const rippleTime = builtins + 'ripple.elapsed.yaml'
+  files.push([rippleTime, await get(join(dir, rippleTime))])
   const stride = builtins + 'stride.clip.yaml'
   files.push([stride, await get(join(dir, stride))])
   const lift = builtins + 'lift.track.yaml'
@@ -528,6 +530,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   await writeFile(join(dir, overflow), fault)
   files.push([overflow, fault])
   const freight = [
+    {
+      ...request,
+      requestId: 'initial-component',
+      verb: 'create',
+      resource: { kind: 'component', id: 'started' },
+      arguments: { initial: 0, min: 0, max: 1 },
+    },
+    {
+      ...request,
+      requestId: 'elapsed-component',
+      verb: 'create',
+      resource: { kind: 'component', id: 'elapsed' },
+      arguments: { expression: rippleTime },
+    },
     {
       ...request,
       requestId: 'drive-blend',
@@ -1207,6 +1223,17 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(curve.position, 0.25)
     assert.deepEqual(curve.ticks, [0, 1000000])
     assert.deepEqual(curve.values, [0, 4])
+    assert.deepEqual(byId.get('initial-component').value, {
+      kind: 'component',
+      id: 'started',
+      initial: 0,
+      bounds: { min: 0, max: 1 },
+    })
+    assert.deepEqual(byId.get('elapsed-component').value, {
+      kind: 'derive',
+      id: 'elapsed',
+      value: parseYaml(await get(join(dir, rippleTime))),
+    })
     const transition = byId.get('drive-blend').value.steps[1]
     assert.equal(transition.kind, 'blend')
     assert.equal(transition.other.steps[0].track.unit, 'm')

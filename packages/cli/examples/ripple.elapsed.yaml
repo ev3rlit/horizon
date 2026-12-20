@@ -1,0 +1,9 @@
+kind: multiply
+left: {kind: ref, component: started}
+right:
+  kind: add
+  left: {kind: gameTime}
+  right:
+    kind: multiply
+    left: -1
+    right: {kind: ref, component: origin}

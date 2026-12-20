@@ -10,10 +10,13 @@ export type Call = {
   registry: Registry
 }
 type Effect = 'read' | 'execute' | 'preview' | 'edit' | 'workspace' | 'control'
+type Identifier = z.ZodString | z.ZodTemplateLiteral
 type Policy = {
   verb: string
   summary: string
   id?: 'required' | 'optional'
+  /** Override the resource's identifier shape for this operation only. */
+  identifier?: Identifier
   positional?: readonly string[]
   tail?: string
   /** Argument sets required or excluded by a named option. */
@@ -78,7 +81,7 @@ export type Resource = {
   kind: string
   aliases?: readonly string[]
   summary: string
-  identifier?: z.ZodString
+  identifier?: Identifier
   identifiers?: (query: IdentifierQuery) => readonly string[] | Promise<readonly string[]>
   operations: readonly Operation[]
 }
@@ -86,8 +89,13 @@ export function jsonSchema(schema: z.ZodType) {
   return z.toJSONSchema(schema, { io: 'input' })
 }
 export function describeOperation(op: Operation) {
-  const { args, result, invoke: _, ...policy } = op
-  return { ...policy, arguments: jsonSchema(args), result: z.toJSONSchema(result, { io: 'output' }) }
+  const { args, result, identifier, invoke: _, ...policy } = op
+  return {
+    ...policy,
+    ...(identifier && { identifier: jsonSchema(identifier) }),
+    arguments: jsonSchema(args),
+    result: z.toJSONSchema(result, { io: 'output' }),
+  }
 }
 export function describeResource(resource: Resource) {
   return {
@@ -102,6 +110,7 @@ export function describeResource(resource: Resource) {
 
 function registeredOperation(op: Operation): Operation {
   if (op.verb === 'help') throw new Error('Reserved verb: help')
+  if (op.identifier && !op.id) throw new Error('An identifier schema requires an id slot: ' + op.verb)
   if (!op.permissions.includes(op.effect))
     throw new Error('Operation lacks permission for its declared effect: ' + op.verb)
   if (

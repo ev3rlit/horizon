@@ -1,0 +1,12 @@
+kind: when
+trigger:
+  kind: above
+  left: {kind: ref, entity: Rock, component: grounded}
+  right: 0
+effects:
+  - kind: set
+    target: {kind: ref, component: origin}
+    value: {kind: gameTime}
+  - kind: set
+    target: {kind: ref, component: started}
+    value: 1

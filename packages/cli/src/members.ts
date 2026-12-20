@@ -10,6 +10,7 @@ import { author, entityId, type Playback } from './program.js'
 import { reject } from './protocol.js'
 import { operation, type Call, type IdentifierQuery, type Resource } from './registry.js'
 import { systemRecipes } from './system-authoring.js'
+import { createComponent, qualifiedComponent } from './component-authoring.js'
 
 export const view = { ...readFile, session: 'optional' } as const
 export const context = { session: sessionRef.optional() }
@@ -276,8 +277,10 @@ const componentResource: Resource = {
   ),
   schemas: { component },
   aliases: ['components'],
-  summary: 'A qualified component (entity.component)',
+  identifier: qualifiedComponent,
+  summary: 'Stored and derived values, addressed as entity.component after linking',
   operations: [
+    createComponent,
     exportOne('component', component, member),
     operation({
       ...view,

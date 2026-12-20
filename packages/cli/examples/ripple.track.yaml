@@ -1,0 +1,8 @@
+kind: track
+version: 1
+unit: m
+mode: once
+keys:
+  - {kind: keyframe, at: 0, value: {kind: quantity, unit: m, value: 0}, ease: {kind: linear}}
+  - {kind: keyframe, at: 0.5, value: {kind: quantity, unit: m, value: 2}, ease: {kind: linear}}
+  - {kind: keyframe, at: 1, value: {kind: quantity, unit: m, value: 0}, ease: {kind: linear}}

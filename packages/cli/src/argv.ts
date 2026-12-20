@@ -40,6 +40,10 @@ export function help(registry: Registry, [verb, kind]: string[]) {
         verb: op.verb,
         kind: r.kind,
         usage: usage(r.kind, op),
+        ...(op.id &&
+          (op.identifier ?? r.identifier)?.description && {
+            identifier: (op.identifier ?? r.identifier)?.description,
+          }),
         summary: op.summary,
         aliases: r.aliases ?? [],
         ...(op.conditions && { conditions: op.conditions }),

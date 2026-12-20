@@ -72,7 +72,7 @@ async function resolve(raw: unknown, env: Environment, registry: Registry) {
   if (!op.id && target.id !== undefined)
     reject('identifier.unexpected', ['resource', 'id'], '식별자가 필요 없는 명령입니다.')
   if (op.id === 'required' || target.id !== undefined)
-    parse(resource.identifier ?? identifier, target.id, ['resource', 'id'])
+    parse(op.identifier ?? resource.identifier ?? identifier, target.id, ['resource', 'id'])
   const base =
     command.arguments.dryRun === true && op.previewPermissions ? op.previewPermissions : op.permissions
   const grants = new Set(base)

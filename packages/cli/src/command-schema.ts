@@ -32,7 +32,8 @@ export function operationSchema(
 ) {
   const { resource, op } = registry.resolve(verb, kind)
   if (side === 'response') return z.toJSONSchema(envelope(op.result), { io: 'output' })
-  const id = resource.identifier ? z.intersection(identifier, resource.identifier) : identifier
+  const shape = op.identifier ?? resource.identifier
+  const id = shape ? z.intersection(identifier, shape) : identifier
   const { project, mode, expectedRevision } = contextSchema.shape
   const request = commandSchema.extend({
     verb: z.literal(op.verb),

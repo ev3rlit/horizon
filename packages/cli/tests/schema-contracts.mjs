@@ -148,6 +148,37 @@ try {
     '--emit',
     'measure',
   ])
+  const started = await success([
+    'create',
+    'component',
+    'started',
+    '--initial',
+    '0',
+    '--min',
+    '0',
+    '--max',
+    '1',
+  ])
+  assert.deepEqual(started.value.bounds, { min: 0, max: 1 })
+  const radius = await success([
+    'create',
+    'component',
+    'radius',
+    '--expression',
+    examples + 'ripple.elapsed.yaml',
+  ])
+  assert.equal(radius.value.kind, 'derive')
+  await success(['export', 'component', 'Scout.speed', '-f', scoutDoc.arguments.file])
+  for (const [label, argv] of [
+    ['no initial state', ['create', 'component', 'radius']],
+    [
+      'conflicting sources',
+      ['create', 'component', 'radius', '--initial', '0', '--expression', 'x.json'],
+    ],
+    ['qualified local name', ['create', 'component', 'Ring.radius', '--initial', '0']],
+    ['unqualified lookup', ['export', 'component', 'speed', '-f', scoutDoc.arguments.file]],
+  ])
+    sample(key(argv[0], 'component', 'command'), label, request(argv), false)
   const stride = examples + 'stride.clip.yaml'
   for (const verb of ['validate', 'compile', 'inspect']) await success([verb, 'clip', '-f', stride])
   const pose = await success(['query', 'clip', '-f', stride, '--at', '750ms'])

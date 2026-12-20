@@ -661,6 +661,35 @@ node -e "const a=require('node:assert/strict'), v=require('./touchdown.json').va
 
 `examples/stone.motion.yaml`과 `examples/ledge.floor.yaml`도 함께 사용할 수 있다. 이 경우 시작 높이는 100 m, 착지 높이는 98 m다.
 
+### 착지 시각을 기록하고 파문 재생하기
+
+`Rock.grounded`가 0에서 1로 바뀌면 `Ring`이 착지 시각을 기록한다. 착지 전에는 트랙의 첫 키를 사용한다. 착지 후에는 현재 시각에서 착지 시각을 뺀 만큼 트랙을 읽는다. 위에서 만든 `landing.motion.json`을 사용한다.
+
+```sh
+everlight create component origin --initial 0 --pass-through > ring.origin.json
+everlight create component started --initial 0 --min 0 --max 1 --pass-through > ring.started.json
+everlight connect track -f examples/ripple.track.yaml --expression examples/ripple.elapsed.yaml \
+  --pass-through | everlight create component radius --expression - --pass-through > radius.json
+everlight create entity Ring --pass-through |
+  everlight compose entity Ring --stdin --with ring.origin.json --pass-through |
+  everlight compose entity Ring --stdin --with ring.started.json --pass-through |
+  everlight compose entity Ring --stdin --with radius.json --pass-through |
+  everlight compose entity Ring --stdin --with examples/touchdown.rule.yaml --pass-through > ring.json
+everlight compile motion -f landing.motion.json --emit entity --pass-through |
+  everlight compose game --stdin --with ring.json --pass-through > ripple.game.json
+everlight explain component Ring.radius -f ripple.game.json --json > radius.report.json
+everlight inspect entity Ring -f ripple.game.json --at 1.25s --json > ripple.json
+everlight create snapshot -f ripple.game.json --at 1.25s --pass-through |
+  everlight inspect entity Ring --stdin --at 1.5s --json > ripple.resumed.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./radius.report.json').value.writers.map(r=>r.id),['Rock#integrate','Ring#0'])
+  a.deepEqual(require('./ripple.json').value.status.values,{origin:1,started:1,radius:1})
+  a.equal(require('./ripple.resumed.json').value.status.values.radius,2)"
+```
+
+- `create component`에는 소유자 이름을 붙이지 않는다. `--initial`은 초기값을 저장할 칸을 만든다. 허용 구간을 지정할 때는 `--min`과 `--max`를 함께 준다. `--expression`은 식으로 값을 계산하는 읽기 전용 칸을 만든다.
+- 식의 구조는 만들 때 검사한다. 이름 참조와 초기값의 범위는 게임을 조립할 때 코어가 확인한다. 게임에 들어간 뒤에는 `export component Ring.radius`처럼 엔티티 이름을 붙인다. `explain component`는 반경에 영향을 주는 물리 규칙과 착지 규칙을 모두 보여 준다.
+
 ### PCM을 측정해 입력 기록 만들기
 
 `create meter`에서 `--frequency`는 `--window` 동안의 측정 횟수다. 기본 구간은 1초, 기본 분석법은 `rms`(실효값)다. 각 구간의 최대 절댓값을 원하면 `--analysis peak`를 사용한다. `--cadence`는 신호를 연결할 때 비교할 시계 이름이다.
