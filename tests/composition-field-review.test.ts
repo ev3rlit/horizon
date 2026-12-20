@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
 import {
   batch,
+  decreased,
   compileGame,
   component,
   cue,
@@ -100,6 +101,27 @@ function definitions(doc: DeclarationText, offset: number, expected: string) {
     return path.join('.')
   })
 }
+
+test('Transition fields complete and navigate to the watched column even if the containing rule is incomplete', () => {
+  for (const format of formats) {
+    const doc = document(
+      game(
+        cargo('East'),
+        entity('Desk', when(decreased(ref('East', 'stock')), emit('sold', payload('Marker')))),
+      ),
+      format,
+    )
+    const result = complete(doc)
+    assert.deepEqual(result.labels, ['before', 'after'])
+    for (const name of result.labels) {
+      const done = result.apply(name)
+      assert.deepEqual(tools.diagnostics(done), [])
+      assert.deepEqual(definitions(done, done.text.lastIndexOf(name) + 1, 'stock'), [
+        'entities.1.rules.0.trigger.source.component',
+      ])
+    }
+  }
+})
 
 test('Payload expressions only see their enclosing trigger, even inside a nested sequence or another inline game', () => {
   for (const format of formats) {

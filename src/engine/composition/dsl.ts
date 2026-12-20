@@ -25,6 +25,7 @@ import {
   type Seconds,
   type System,
   type Trigger,
+  type ChangeTrigger,
   type FrequencyTrigger,
   type GameInput,
   type EventField,
@@ -140,6 +141,23 @@ export const every = (period: Seconds): Trigger => ({ kind: 'every', period })
 /** One wake-up at the absolute microsecond in a discrete column. A new
  * value replaces it. Current or earlier instants leave the rule idle. */
 export const deadline = (tick: Location): Trigger => ({ kind: 'deadline', tick })
+/** Compare a discrete column before and after one propagation wave.
+ * Use payload('before') and payload('after') inside the receiving rule. */
+export const changed = (source: Location): ChangeTrigger => ({
+  kind: 'changed',
+  source,
+  direction: 'any',
+})
+export const increased = (source: Location): ChangeTrigger => ({
+  kind: 'changed',
+  source,
+  direction: 'increase',
+})
+export const decreased = (source: Location): ChangeTrigger => ({
+  kind: 'changed',
+  source,
+  direction: 'decrease',
+})
 /** Evenly space the occurrences inside each window, including its end. */
 export const frequency = (count: number, window: Seconds = seconds(1)): FrequencyTrigger => ({
   kind: 'frequency',

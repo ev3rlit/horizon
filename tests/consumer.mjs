@@ -170,6 +170,12 @@ try {
     import {track,keyframe,compileTrack,sampleTrack} from 'everlight-engine/animation'
     import {gameTime,gameTick,durationTicks,deadline} from 'everlight-engine/composition'
     const buzzer=when(deadline(ref('due')),emit('ring',gameTick()))
+    import { changed, decreased, increased, type ChangeTrigger } from 'everlight-engine/composition'
+    const decrease:ChangeTrigger=decreased(ref('health'))
+    when(decrease, emit('oldHealth',payload('before')))
+    when(changed(ref('level')), emit('newLevel',payload('after')))
+    // @ts-expect-error Transition sources must be discrete component locations.
+    increased(gameTime())
     // @ts-expect-error A continuously sampled expression cannot be an absolute deadline.
     deadline(gameTick())
     import {playhead,playWhen,pauseWhen,seekWhen,compilePlayhead,marker,type Marker} from 'everlight-engine/animation'

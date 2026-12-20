@@ -99,6 +99,11 @@ export function playheadResult(
 // occurrence. 2/second, 4/two seconds and every 500 ms share an edge.
 function clockKey(trigger: Trigger, path: SourcePath, id: string): [string, string] | undefined {
   switch (trigger.kind) {
+    case 'changed': {
+      const ref = trigger.source
+      const owner = ref.kind === 'ref' ? (ref.entity ?? id) : '@' + ref.relation
+      return ['changed:' + trigger.direction + ':' + owner + '.' + ref.component, 'source']
+    }
     case 'deadline': {
       const ref = trigger.tick
       const owner = ref.kind === 'ref' ? (ref.entity ?? id) : '@' + ref.relation

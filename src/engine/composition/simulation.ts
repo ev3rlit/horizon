@@ -40,7 +40,7 @@ import {
 } from './continuation.js'
 import { checkTree, freeze } from '../declarations.js'
 import { gameSchema, type GameInput, type Game, type Ref, type EventValue } from './schema.js'
-import { captureValue, invalidValue, type EventRoutes } from './fields.js'
+import { captureValue, invalidValue, matchesChange, type EventRoutes } from './fields.js'
 import { eventBuffer, type BufferOwner, type EventBuffer, type Sent } from './buffer.js'
 import {
   busy,
@@ -281,6 +281,7 @@ class Simulation {
   // times so replacing the earliest alarm cannot leave a stale wake-up.
   private wake = Infinity
   private pendingDeadlines?: Map<number, number>
+  private waveStart?: Map<number, number>
   private get due() {
     return Math.min(this.wake, this.schedule.due)
   }
@@ -423,6 +424,7 @@ class Simulation {
     this.latest = this.dirty.length - 1
     this.settle(true)
     verify?.(this.ctx.values)
+    if (this.layout.observedChanges.size) this.waveStart = new Map()
     if (this.layout.deadlines.size) {
       this.pendingDeadlines = new Map()
       for (const slot of this.layout.deadlines.keys()) {
@@ -740,6 +742,7 @@ class Simulation {
     this.schedule = next.schedule
     this.wake = next.wake
     this.pendingDeadlines = next.pendingDeadlines
+    this.waveStart = next.waveStart
     this.dirty = next.dirty
     this.earliest = Infinity
     this.latest = -1
@@ -765,6 +768,8 @@ class Simulation {
     const before = this.ctx.values[slot]
     if (before === after) return
     const target = this.layout.names[slot]
+    if (this.waveStart && this.layout.observedChanges.has(slot) && !this.waveStart.has(slot))
+      this.waveStart.set(slot, before)
     if (this.pendingDeadlines && this.layout.deadlines.has(slot)) {
       this.validateDeadline(slot, after)
       if (!this.pendingDeadlines.has(slot)) this.pendingDeadlines.set(slot, before)
@@ -786,6 +791,15 @@ class Simulation {
         const value = step.compute(this.ctx)
         if (!initial && value !== this.ctx.values[step.slot]) this.remember(step.slot)
         this.publish(step.slot, value, this.layout.names[step.slot])
+      } else if (step.kind === 'changed') {
+        if (initial) continue
+        const { slot, direction } = step.action.change!
+        const before = this.waveStart!.get(slot)!
+        const after = this.ctx.values[slot]
+        if (!matchesChange(direction, before, after)) continue
+        // A continuation can outlive the next transition on this column.
+        this.ctx.payload = { before, after }
+        this.run(step.action)
       } else {
         const enabled = Number(step.test(this.ctx))
         const rise = !initial && enabled && !this.edges[i]
@@ -1170,6 +1184,7 @@ class Simulation {
         }
       }
       this.touched = 0
+      this.waveStart?.clear()
       if (this.changedEdges.length) this.changedEdges.length = 0
       if (this.completedJoins.length) this.completedJoins.length = 0
       if (this.deferrals.length) this.deferrals.length = 0

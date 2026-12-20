@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { sameData } from '../declarations.js'
-import { invalidValue } from './fields.js'
+import { invalidValue, matchesChange } from './fields.js'
+import { constrain } from './modifiers.js'
 import { eventValueSchema, type EventValue } from './schema.js'
 import { EngineFault, issue, errorSchema, type EngineIssue, type SourcePath } from '../result.js'
 import { instructionsIn, type Action, type Instruction, type Layout } from './plan.js'
@@ -216,6 +217,15 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
       const payload = node.payload
       const bad = invalidValue(action.fields, payload)
       if (bad !== undefined) invalid(['nodes', frames.length, 'payload', ...bad])
+      if (action.change) {
+        const { slot, direction } = action.change
+        const { before, after } = payload as Record<string, number>
+        if (before !== constrain(layout, slot, before))
+          invalid(['nodes', frames.length, 'payload', 'before'])
+        if (after !== constrain(layout, slot, after))
+          invalid(['nodes', frames.length, 'payload', 'after'])
+        if (!matchesChange(direction, before, after)) invalid(['nodes', frames.length, 'payload'])
+      }
       if (node.kind === 'parallel') {
         const op = at(action, node.path)
         if (op.kind !== 'parallel' || !op.staged || op.body.length !== node.states.length) invalid()

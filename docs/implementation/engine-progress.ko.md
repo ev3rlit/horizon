@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 유효 값의 변화와 피격 시계
+
+- `ff354b9` 뒤 [changed·increased·decreased](../algebra.ko.md)를 추가했다. `composition/{dsl,fields,plan,simulation,continuation}.ts`는 관찰하는 이산 열의 전파 전후를 한 쌍으로 전달한다. 같은 단계의 상쇄와 초기화는 제외하고 `sequence`는 각 단계로 나눈다. 원자적 거부 시 연쇄된 재생·예약·출력을 함께 되돌린다. `language/links.ts`, 플러그인 접근 검사와 `animation/playhead.ts`에도 같은 참조를 사용한다.
+- `artifacts/engine/transitions-red.log`의 미구현, `transitions-snapshot-red.log`의 뒤집힌 감소 기록 복원, `transitions-lsp-red.log`의 자동 완성 누락을 재현했다. `transitions-checked.log`에서 타입·합성 643건·언어 73건, `transitions-schema.log`에서 Go 스키마 대조, `transitions-all.log`에서 `npm test` 1,051건, `transitions-installed.log`에서 격리 설치한 SDK 검사가 통과했다. `transitions-bench.log`의 11개 월드와 `transitions-isolated.log`의 별도 체크아웃 9개도 통과했다.
+- `transitions-abba.log`에서 변경 감지를 쓰지 않는 8,192개 입력을 구성당 40회씩 교차 측정했다. 64·1,024·4,096개 행의 중앙값은 2.117→1.962, 2.768→2.817, 6.316→6.247ms다. 편차가 커서 성능 개선으로 해석하지 않는다. 월드 스키마와 소비자 검사는 이번 변경만 분리했다.
+- 다음은 `tests/composition-signal-observation.test.ts`의 `observation-signal-red.log`부터 이어 간다. 공개한 출력 신호를 상태 변경 없이 읽고 피격 시계로 조준점을 움직인다. 실제 Player에서 거부·고장 시 화상과 소리가 새로 시작되지 않아야 한다.
+
 ## 2026-12-20 KST · 다음 타이머와 실제 출력 검사
 
 - `e6af825` 뒤 `composition/schedule.ts`·`simulation.ts`에 [timerQueue](../time-and-data.ko.md#ecs-값으로-예약-시각-바꾸기)를 추가했다. 규칙마다 다음 예약 한 건을 실행 순서대로 반환한다. 대기 작업·입력·효과 만료는 `nextTick`으로 확인한다. `review.ts`와 `SourceInspector.tsx`에서 다음 마커 위치와 게임 시각을 구별하고 예약 시각 버튼으로 다시 실행한다. 최근 출력은 8개까지 보존한다.

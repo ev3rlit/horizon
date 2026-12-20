@@ -156,6 +156,12 @@ export const frequencySchema = z.strictObject({
   window: interval,
 })
 export type FrequencyTrigger = z.infer<typeof frequencySchema>
+const changeTrigger = z.strictObject({
+  kind: z.literal('changed'),
+  source: location,
+  direction: z.enum(['any', 'increase', 'decrease']),
+})
+export type ChangeTrigger = z.infer<typeof changeTrigger>
 export const cadenceSchema = z.strictObject({ kind: z.literal('cadence'), id, trigger: frequencySchema })
 export const portSchema = z.strictObject({
   direction: z.enum(['input', 'output', 'both']),
@@ -180,6 +186,7 @@ const trigger = z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('at'), time: timeUnit }),
     z.strictObject({ kind: z.literal('every'), period: interval }),
     z.strictObject({ kind: z.literal('deadline'), tick: location }),
+    changeTrigger,
     frequencySchema,
   ]),
   conditions,

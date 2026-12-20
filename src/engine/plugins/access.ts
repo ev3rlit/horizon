@@ -53,6 +53,8 @@ export function enforce(
         return
       case 'deadline':
         return inspect(node.tick, [...path, 'tick'])
+      case 'changed':
+        return inspect(node.source, [...path, 'source'])
       case 'ref':
       case 'related':
         return check('reads', node.component, path)

@@ -1,4 +1,5 @@
 import { fieldSchema, type Component, type EventField } from '../composition/schema.js'
+import { changeFields } from '../composition/fields.js'
 import { id } from '../identifier.js'
 import { allowsPort } from '../composition/ports.js'
 import { compileGameResult } from '../composition/simulation.js'
@@ -78,7 +79,13 @@ function localFields({ path, root }: Focus, featureKind?: FeatureKind) {
       return
     trigger = [...path.slice(0, prefix.length + 4), 'trigger']
   }
-  if (descend(root, [...trigger, 'kind']) !== 'event') return
+  const type = descend(root, [...trigger, 'kind'])
+  if (type === 'changed') {
+    const refs = references()
+    for (const field of changeFields) refs.add(field.id, [...trigger, 'source', 'component'])
+    return refs.names
+  }
+  if (type !== 'event') return
   const fields = fieldSchema
     .array()
     .max(32)

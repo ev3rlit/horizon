@@ -88,14 +88,18 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
       case 'ref':
         return read(node, path)
       case 'payload': {
-        if (!input) throw new CompositionError(source, 'payload는 입력 이벤트에서만 읽을 수 있습니다.')
+        if (!input)
+          throw new CompositionError(
+            path,
+            'payload는 입력 이벤트나 값 변경 규칙에서만 읽을 수 있습니다.',
+          )
         const field = node.field
         if (input === true && field === undefined) return (ctx) => ctx.payload as number
         if (input !== true && field !== undefined && input.some((part) => part.id === field))
           return (ctx) => (ctx.payload as Record<string, number>)[field]
         throw new CompositionError(
           field === undefined ? path : [...path, 'field'],
-          '이벤트에 선언한 입력 필드를 지정하세요.',
+          '이 규칙이 받은 데이터의 필드 이름을 지정하세요.',
           'input.unknownField',
         )
       }

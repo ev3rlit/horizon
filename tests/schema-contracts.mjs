@@ -12,6 +12,7 @@ import {
   gameTick,
   when,
   deadline,
+  decreased,
   emit,
   event,
   payload,
@@ -81,6 +82,20 @@ accept('game', timer, 'simulation clock')
 const integerClock = game(entity('Watch', derive('elapsed', gameTick())))
 const bell = game(entity('Bell', component('ringAt', 15), when(deadline(ref('ringAt')), emit('ring'))))
 accept('game', bell, 'one replaceable absolute deadline')
+const damage = game(
+  entity(
+    'Hull',
+    component('strength', 5),
+    when(decreased(ref('strength')), emit('hurt', payload('before'))),
+  ),
+)
+accept('game', damage, 'directional effective value change')
+reject('game', damage, 'invalid change direction', (doc) => {
+  doc.entities[0].rules[0].trigger.direction = 'always'
+})
+reject('game', damage, 'continuous change expression', (doc) => {
+  doc.entities[0].rules[0].trigger.source = gameTick()
+})
 reject('game', bell, 'a deadline must refer to a discrete location', (doc) => {
   doc.entities[0].rules[0].trigger.tick = gameTick()
 })

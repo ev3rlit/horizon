@@ -368,6 +368,51 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       [],
     )
     await close(gait)
+    const changedDoc = 'untitled:changed.game.json'
+    const watchText = JSON.stringify({
+      version: 1,
+      entities: [
+        {
+          kind: 'entity',
+          id: 'Room',
+          components: [{ kind: 'component', id: 'level', initial: 1 }],
+          rules: [
+            {
+              kind: 'when',
+              trigger: {
+                kind: 'changed',
+                source: { kind: 'ref', component: 'level' },
+                direction: 'increase',
+              },
+              effects: [{ kind: 'emit', name: 'signal', value: { kind: 'payload', field: 'broken' } }],
+            },
+          ],
+        },
+      ],
+      systems: [],
+    })
+    const [wrongField] = (await open(changedDoc, 'json', watchText)).diagnostics
+    assert.equal(wrongField.code, 'input.unknownField')
+    const edits = (await complete(changedDoc, column(watchText.indexOf('broken')))).items
+    assert.deepEqual(
+      edits.map((x) => x.label),
+      ['before', 'after'],
+    )
+    const filtered = (await complete(changedDoc, column(watchText.indexOf('broken') + 1))).items
+    assert.deepEqual(
+      filtered.map((x) => x.label),
+      ['before'],
+    )
+    assert.deepEqual(
+      (await change(changedDoc, 2, { range: wrongField.range, text: '"after"' })).diagnostics,
+      [],
+    )
+    const watched = watchText.lastIndexOf('"level"')
+    assert.deepEqual(
+      (await definitions(changedDoc, column(watchText.indexOf('broken') + 1))).map((x) => x.range),
+      [range(watched, watched + 7)],
+    )
+    await close(changedDoc)
     const playback = 'untitled:lift.playhead.json'
     const playText = JSON.stringify({
       kind: 'playhead',

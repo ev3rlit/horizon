@@ -92,6 +92,7 @@ export {
   type Handler,
   type Condition,
   type Trigger,
+  type ChangeTrigger,
   type FrequencyTrigger,
   type Probability,
   type Seconds,

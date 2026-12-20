@@ -13,10 +13,11 @@ import type {
   Ref,
   Rule,
   Trigger,
+  ChangeTrigger,
   EventValue,
   EventField,
 } from './schema.js'
-import { eventContracts } from './fields.js'
+import { changeFields, eventContracts } from './fields.js'
 import { checkPort, checkPortUse, portClocks } from './ports.js'
 import { ticks } from '../chrono/ticks.js'
 import { frequencyOf, type Frequency } from './frequency.js'
@@ -83,10 +84,12 @@ export type Action = {
   path: Path
   instructions: Instruction[]
   fields?: readonly EventField[]
+  change?: { slot: number; direction: ChangeTrigger['direction'] }
 }
 export type Reaction =
   | { kind: 'derive'; slot: number; compute: Compute }
   | { kind: 'edge'; test: Predicate; action: Action; watches: string[] }
+  | { kind: 'changed'; action: Action; watches: string[] }
 export type Schedule = {
   first: number
   period: number
@@ -140,6 +143,7 @@ export function linkGame(game: Game, registry: Algebra) {
   const events = new Map<string, { all: Action[]; targets: Map<string, Action[]> }>()
   const timers: Schedule[] = []
   const deadlines = new Map<number, Path>()
+  const observedChanges = new Set<number>()
   const reactions = new Map<string, Reaction>()
   const derivedFailures = new Map<number, RuleInfo['failures']>()
   const rules: RuleInfo[] = []
@@ -399,9 +403,16 @@ export function linkGame(game: Game, registry: Algebra) {
       namedRules.add(id)
     }
     const { trigger } = rule
-    const fields = trigger.kind === 'event' ? trigger.fields : undefined
+    const fields =
+      trigger.kind === 'event' ? trigger.fields : trigger.kind === 'changed' ? changeFields : undefined
     const compiler = scope(entity, path, fields ?? trigger.kind === 'event')
-    const action = { id, entity, path, fields, instructions: compiler.instructions(rule.effects) }
+    const action: Action = {
+      id,
+      entity,
+      path,
+      fields,
+      instructions: compiler.instructions(rule.effects),
+    }
     actions.set(id, action)
     let watches: string[] | undefined
     switch (trigger.kind) {
@@ -453,14 +464,24 @@ export function linkGame(game: Game, registry: Algebra) {
       default: {
         // Keep sampled values in the topological order. A change to one of
         // them alone cannot wake this predicate or cause its effects to run.
-        const observed = new Set<string>()
-        const test = compiler.calculate(observed).condition(trigger)
-        watches = [...observed]
-        for (const name of observed) compiler.reads.add(name)
+        if (trigger.kind === 'changed') {
+          const origin = [...path, 'trigger', 'source']
+          const name = compiler.locate(trigger.source, origin)
+          const slot = resolve(name, origin)
+          observedChanges.add(slot)
+          watches = [name]
+          action.change = { slot, direction: trigger.direction }
+          reactions.set(id, { kind: 'changed', action, watches })
+        } else {
+          const observed = new Set<string>()
+          const test = compiler.calculate(observed).condition(trigger)
+          watches = [...observed]
+          reactions.set(id, { kind: 'edge', test, action, watches })
+        }
+        for (const name of watches) compiler.reads.add(name)
         paths.set(id, path)
         graph.set(id, [...compiler.reads])
         for (const name of compiler.writes) graph.get(name)!.push(id)
-        reactions.set(id, { kind: 'edge', test, action, watches })
       }
     }
     if (rule.ports) {
@@ -544,12 +565,18 @@ export function linkGame(game: Game, registry: Algebra) {
   const steps: Reaction[] = []
   for (const id of order) {
     const reaction = reactions.get(id)
-    const inputs = reaction?.kind === 'edge' ? reaction.watches : graph.get(id)!
+    const inputs = reaction && reaction.kind !== 'derive' ? reaction.watches : graph.get(id)!
     if (inputs.some((name) => continuous.has(name))) continuous.add(id)
     if (!reaction) continue
     // An edge must be independent of how often a renderer samples the clock.
     if (reaction.kind === 'edge' && continuous.has(id))
       throw new CompositionError(paths.get(id)!, '연속 신호는 every와 guard로 표본 시각을 지정하세요.')
+    if (reaction.kind === 'changed' && continuous.has(id))
+      throw new CompositionError(
+        [...paths.get(id)!, 'trigger', 'source'],
+        '변경을 관찰하려면 이산 열을 지정하세요.',
+        'reactive.continuous',
+      )
     const index = steps.length
     steps.push(reaction)
     for (const input of inputs) {
@@ -597,7 +624,7 @@ export function linkGame(game: Game, registry: Algebra) {
           const reaction = steps[index]
           if (reaction.kind === 'derive') pending.push(reaction.slot)
           else {
-            transaction.save.edges.push(index)
+            if (reaction.kind === 'edge') transaction.save.edges.push(index)
             stack.push(...reaction.action.instructions)
           }
         }
@@ -636,6 +663,7 @@ export function linkGame(game: Game, registry: Algebra) {
     temporal,
     timers,
     deadlines,
+    observedChanges,
     actionsFor(event: string, entity?: string) {
       const routes = events.get(event)
       return entity === undefined ? routes?.all : routes?.targets.get(entity)

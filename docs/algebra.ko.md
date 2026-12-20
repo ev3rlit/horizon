@@ -858,3 +858,35 @@ copy.dispose()
 `advanceToTick`과 `tryAdvanceToTick`의 인자는 절대 시각이다. 현재 틱부터 `Number.MAX_SAFE_INTEGER - 86_400_000_000`까지 정수만 받는다. 상한은 24시간 뒤 예약을 안전하게 표현할 여유를 남긴다. 거부하면 `runtime.time`과 `committed: false`를 받는다. 같은 틱에 남은 예약은 재시도할 수 있다.
 
 긴 실행에서는 정수 틱 둘이 초로 환산했을 때 같은 값일 수 있다. `run.advanceTo(run.time)`은 현재 틱을 유지한다. 정확한 시각을 옮길 때는 `run.tick`과 `advanceToTick`을 사용한다. 읽기 전용 수식에 시각을 직접 지정하지 않으면 `ObservationPort.tick`을 먼저 읽고, 없으면 `time`을 마이크로초로 반올림한다. 한 번의 평가에서 시계는 한 번만 읽는다.
+
+## 값이 달라진 순간에 반응하기
+
+체력이 이미 0이면 피해 명령을 한 번 더 보내도 피격음을 내지 않습니다. `decreased`는 체력 열이 실제로 줄어든 때만 실행합니다. 아래에서 세 번의 피해 명령으로 발생한 소리는 두 번입니다. 두 번째 피해량은 남아 있던 체력 5입니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  add, bounds, compileGame, component, decreased, emit, entity, event,
+  game, increased, increment, multiply, payload, ref, when,
+} from 'everlight-engine/composition'
+
+const health = ref('Beacon','health')
+const change = add(payload('before'), multiply(-1, payload('after')))
+const target = entity('Beacon', component('health', 30, bounds(0, 30)),
+  when(event('adjust'), increment('health', payload())))
+const monitor = entity('Panel',
+  when(decreased(health), emit('hit', change)),
+  when(increased(health), emit('recover', payload('after'))))
+const run = compileGame(game(target, monitor)).create()
+const send = amount => run.send('adjust', amount, 'Beacon').map(o => [o.name, o.value])
+assert.deepEqual(send(-25), [['hit',25]])
+assert.deepEqual(send(-25), [['hit',5]])
+assert.deepEqual(send(-25), [])
+assert.deepEqual(send(10), [['recover',10]])
+run.dispose()
+```
+
+- `changed(ref('health'))`은 양방향, `increased`와 `decreased`는 각각 증가와 감소를 관찰합니다. 다른 엔티티의 `ref`, `related`로 찾은 열과 이산 파생값도 사용할 수 있습니다. `playWhen(decreased(health))`로 [재생 시계](animation.ko.md#재생-위치에-효과-놓기)를 다시 시작할 수 있습니다.
+- 한 단계에서는 이전 값과 파생 계산 및 연쇄 반응이 끝난 값을 비교합니다. 동시에 더한 값과 뺀 값이 상쇄되면 실행하지 않습니다. `sequence`는 각 단계에서 새로 비교합니다. `atomic`이 거부되면 내부에서 시작한 연쇄 변경, 화면·소리 출력과 재생 예약을 함께 되돌립니다.
+- `payload('before')`와 `payload('after')`는 이 규칙이 관찰한 전후 값입니다. 입력 이벤트가 보낸 값은 입력 규칙에서 읽습니다. 이미 시작한 `after`가 기다리는 동안 값이 다시 바뀌거나 저장·복원해도 최초의 두 값을 유지합니다. 복원 시 방향이나 범위가 맞지 않으면 `runtime.continuation`을 반환합니다.
+- 초기화·복원·구조 변경으로 기준값을 잡을 때는 변경 이벤트가 없습니다. `hold` 효과는 적용과 만료에 반응할 수 있습니다. `gameTime()`·`gameTick()`·`pulse`에 연속적으로 의존하는 열에는 `reactive.continuous`가 발생합니다. `frequency`로 정한 시각에 별도 열에 기록한 값을 관찰하세요.

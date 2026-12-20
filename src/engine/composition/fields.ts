@@ -1,10 +1,24 @@
-import { walkData } from '../declarations.js'
+import { freeze, walkData } from '../declarations.js'
 import { asIssue, EngineFault, issue, type SourcePath } from '../result.js'
 import { acceptsArgument } from './argument.js'
 import { CompositionError } from './calculation.js'
-import type { EventField, EventValue, Trigger } from './schema.js'
+import type { ChangeTrigger, EventField, EventValue, Trigger } from './schema.js'
 
 export type Fields = readonly EventField[] | undefined
+/** Synthetic records carry bounded, effective column values. Subtraction
+ * would overflow for some finite extrema, so retain the two operands. */
+export const changeFields = freeze<EventField[]>(
+  ['before', 'after'].map((id) => ({
+    kind: 'field',
+    id,
+    input: { kind: 'number', min: -Number.MAX_VALUE, max: Number.MAX_VALUE },
+  })),
+)
+export function matchesChange(direction: ChangeTrigger['direction'], before: number, after: number) {
+  if (direction === 'increase') return after > before
+  if (direction === 'decrease') return after < before
+  return before !== after
+}
 export type EventRoutes = {
   accepts(event: string, entity?: string): boolean
   fieldsFor(event: string): Fields

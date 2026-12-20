@@ -113,3 +113,7 @@ assert.deepEqual(tools.diagnostics({ ...file, text }), [])
 [재생 시계](animation.ko.md#동작-하나만-멈추고-이어서-재생하기)는 `.playhead.json`·`.playhead.yaml` 파일과 `kind: playhead`로 판별합니다. `seek`가 사용할 위치 식에서 `payload`의 `field`를 편집하면 그 명령을 시작한 이벤트에 속하는 필드만 제안합니다. 정의로 이동하면 `controls[i].trigger.fields`의 원래 이름을 선택합니다. 잘못된 필드명은 실행 전에 진단합니다. 계산한 시간이 음수가 되는 등 실제 동작 중에 일어난 오류는 Studio나 `everlight-inspect`에서 해당 시각까지 실행해 확인하세요.
 
 시나리오의 `compose[i].options`에서도 같은 필드를 완성하거나 정의로 이동할 수 있습니다. 편집기는 기능 카탈로그에서 옵션 스키마의 `x-everlight-kind`가 `playhead`인 항목을 찾습니다. `library({ lift: domainFeatures.playhead })`처럼 이름을 바꿔 등록해도 동작합니다. 이름만 `playhead`인 다른 기능은 이 규칙을 물려받지 않습니다. 완성이나 정의 이동을 위해 기능을 펼치지 않습니다.
+
+### 값 변경 규칙의 전후 값
+
+[열의 변경에 반응하는 규칙](algebra.ko.md#값이-달라진-순간에-반응하기) 안에서 `payload`의 `field`에 커서를 두면 `before`와 `after`를 제안합니다. 두 이름에서 정의로 이동하면 해당 `changed` 트리거의 `source.component`를 선택합니다. 예를 들어 `decreased(ref('Beacon', 'health'))`에서 두 필드는 모두 `health`를 가리킵니다.
