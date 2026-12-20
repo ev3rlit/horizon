@@ -391,11 +391,14 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const bakery = builtins + 'bakery.game.yaml'
   const loaves = builtins + 'bakery.replay.json'
   files.push([bakery, await get(join(dir, bakery))], [loaves, await get(join(dir, loaves))])
+  const guideProject = await get(join(dir, 'guide-project'))
   async function guideData(prefix, names) {
     const documents = {}
     for (const name of names) {
       const file = prefix + '.' + name + '.json'
-      const data = await get(join(dir, file))
+      const data = await get(join(guideProject, file))
+      // The reference CLI reads from dir and the Worker reads the file map.
+      await writeFile(join(dir, file), data, { flag: 'wx' })
       files.push([file, data])
       documents[name] = JSON.parse(data)
     }
@@ -403,7 +406,7 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   }
   const bow = await guideData('bow', ['game', 'first', 'due', 'left', 'can-fire', 'cooldown', 'cost'])
   const depot = await guideData('depot', ['game', 'qty', 'wait', 'half', 'reserve'])
-  const linked = JSON.parse(await get(join(dir, 'depot.linked.json'))).value
+  const linked = JSON.parse(await get(join(guideProject, 'depot.linked.json'))).value
   const [batch] = linked.bindings
   const inventory = 'outdated-bakery.game.yaml'
   const outdated = (await get(join(dir, bakery)))

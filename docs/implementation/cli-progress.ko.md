@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H134b 후속 · 독립 설치 가이드와 Worker가 같은 산출물 사용
+
+- `9d3c281`의 `test:browser`에서 셸 가이드를 다 실행한 후 `verifyWorker`가 설치 디렉터리에서 `bow.game.json`을 찾아 `ENOENT`로 실패했다. 셸은 자체 작업 폴더를 만들어 실행한다. `tests/consumer.mjs`가 그 경로를 기록하고 `tests/browser-sdk.mjs`가 필요한 파일만 읽어 설치 CLI와 Worker에 같은 바이트를 준다.
+- `abe76ef` 사본에 이 두 테스트 파일만 적용했다. `artifacts/engine/zero-iso.path`가 가리킨 코어 사본의 관련 소스 14개가 커밋과 일치했고 기존 패키지를 변경 없이 사용했다. `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-h135-zero.0.2.0.tgz npm --offline --no-update-notifier --prefix packages/cli run test:browser` 통과. 패키지 SHA-256은 `466fe2cfaf0dc1c5a57fc5838982c1702db06be51fb42decd70bc2cdfb7c589a`다.
+- Chrome 159.0.8154.108에서 응답 285건이 설치된 CLI와 일치했다. 발사 기한 직전·정각, 수량의 두 사용 위치에서 같은 선언으로 이동, 재개 후 발송량 50과 25를 확인했다. 셸 180개·SDK 3개·링크 145개 통과. 로그는 `artifacts/cli/phase-h135a-install-browser.log`다. 이 사본에는 기간 효과 명령이 없다. 다음은 이를 포함한 CLI에서 활성 효과의 조회와 중단 시점 출력을 확정하는 일이다.
+
 ## 2026-12-20 KST · H135b · 기간 효과의 중첩·소유권·취소와 해제
 
 - `src/{core-rules,boosts,effect-authoring,index}.ts`에 `create boost`, `compose boost`, `create effect cancel|dispel`을 등록했다. 기존 코어 효과 스키마를 `boost`에 한정하며, 이름과 소유권을 붙인 결과도 다시 합성할 수 있다. `tests/{boost-authoring.test.ts,schema-contracts.mjs}`, 명령 가이드와 README를 갱신했다.

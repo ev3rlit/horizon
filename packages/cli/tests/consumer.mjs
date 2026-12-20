@@ -171,6 +171,8 @@ try {
   // One shell preserves exported variables and the working directory.
   // Mark each block so a slow or broken command reports its source.
   const steps = commands.map((code, i) => 'echo ' + (i + 1) + ' > "$TMPDIR/guide-block"\n' + code)
+  // The shell guide intentionally enters its own temporary project.
+  steps.push('printf %s "$demo" > "$TMPDIR/guide-project"')
   await writeFile(join(dir, 'guide.sh'), steps.join('\n'))
   const started = performance.now()
   try {
