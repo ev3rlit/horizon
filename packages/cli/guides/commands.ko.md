@@ -1436,6 +1436,29 @@ node -e "const a=require('node:assert/strict'), r=require('./port-summary.json')
 
 `compile music --emit stems|routes|steps`에서 `target`은 0부터 시작하는 음원 인덱스이고 `duration`은 초다. 첫 음원이 게인 1로 시작한다. 음원과 출력 이름은 겹칠 수 있어 `steps[].scope`가 `stem`인지 `route`인지도 확인한다. `explain music`은 중첩한 원본과 교체·삭제 직전 정의의 원문 범위를 함께 표시한다.
 
+### 경보가 전환을 가로챈 시각 읽기
+
+`examples/watch.soundtrack.json`에는 망루의 출력 세 건이 있다. 전투 음악으로 넘어가던 중 1초에 경보가 울리고 1.5초에 복귀가 시작된다. 마지막 전환은 앞서 섞이던 세 음원의 게인에서 출발한다. 재생 장치나 오디오 파일은 필요 없다.
+
+```sh
+everlight validate soundtrack -f examples/watch.soundtrack.json --pass-through |
+  everlight compile soundtrack --stdin --pass-through > watch.soundtrack.json
+everlight compile soundtrack -f watch.soundtrack.json --emit outputs --pass-through > watch-outputs.json
+everlight inspect soundtrack -f watch.soundtrack.json --at 1s500ms --pass-through > watch-mix.json
+everlight query soundtrack -f watch.soundtrack.json --at 6.5s --pass-through > watch-end.json
+everlight preview source -f watch.soundtrack.json --at 1.5 --json > watch-source.json
+node -e "const a=require('node:assert/strict'), r=require('./watch-mix.json')
+  a.deepEqual(require('./watch-outputs.json').map(o=>o.name),['engage','alarm','clear'])
+  a.equal(r.frame.output,2)
+  r.frame.gains.forEach((g,i)=>a(Math.abs(g-[0.5,0.5,Math.SQRT1_2][i])<1e-12))
+  a.deepEqual(r.frame,require('./watch-source.json').value.music.frame)
+  a.deepEqual(require('./watch-end.json').gains,[1,0,0])"
+```
+
+`compile soundtrack --emit music|outputs|transitions`으로 음악 선언, 모든 출력, 실제로 일어난 전환을 각각 얻는다. `transitions[].tick`과 `length`의 단위는 마이크로초다. 게인은 `music.stems` 순서이고 `frame.output`은 해당 전환을 일으킨 출력의 인덱스다. 발신자가 다르거나 같은 전환을 반복한 출력은 기록에 남고 전환 수는 늘지 않을 수 있다.
+
+`inspect soundtrack`은 시각을 생략하면 계획만 돌려준다. `--at`에는 0 이상의 시각을 쓴다. `--inspector`는 요약의 `music`, `outputs`, `transitions`와 `duration`에 적용한다. `query soundtrack`은 코어 재생기의 전체 시각 범위를 지원한다. 기본값은 0초다. 음수 시각에는 첫 음원만 들리고 24시간을 넘어 끝나는 전환도 조회할 수 있다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.

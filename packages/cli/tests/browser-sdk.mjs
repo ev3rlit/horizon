@@ -484,6 +484,8 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const rampFile = builtins + 'ramp.surface.json'
   const dockPoint = builtins + 'dock.point.json'
   const dockRoute = builtins + 'dock.route.yaml'
+  const watchFile = builtins + 'watch.soundtrack.json'
+  files.push([watchFile, await get(join(dir, watchFile))])
   const portScore = builtins + 'port.music.yaml'
   files.push([portScore, await get(join(dir, portScore))])
   const formsFile = builtins + 'harbor.schemaSet.yaml'
@@ -1305,6 +1307,9 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       arguments: { file: doubleSpray, at: '750ms' },
     },
     ...[
+      ['watch-plan', ['inspect', 'soundtrack', '-f', watchFile, '--at', '1s500ms']],
+      ['watch-transitions', ['compile', 'soundtrack', '-f', watchFile, '--emit', 'transitions']],
+      ['watch-frame', ['query', 'soundtrack', '-f', watchFile, '--at', '1500ms']],
       ['score-static', ['inspect', 'music', '-f', portScore]],
       ['score-steps', ['explain', 'music', '-f', portScore]],
       ['score-routes', ['compile', 'music', '-f', portScore, '--emit', 'routes']],
@@ -2030,6 +2035,11 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     assert.deepEqual(
       byId.get('shower-gap').value.map((x) => x.index),
       [1],
+    )
+    assert.deepEqual(byId.get('watch-plan').value.frame, byId.get('watch-frame').value)
+    assert.deepEqual(
+      byId.get('watch-plan').value.soundtrack.transitions,
+      byId.get('watch-transitions').value,
     )
     assert.deepEqual(byId.get('score-routes').value, byId.get('score-static').value.music.routes)
     assert.deepEqual(byId.get('score-steps').value.steps.at(-1).previous.source, [

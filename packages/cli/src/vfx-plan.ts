@@ -1,4 +1,4 @@
-import { asIssue, span } from './core.js'
+import { presentationTime } from './presentation-time.js'
 import {
   compileVfxResult,
   compileVfxSequenceResult,
@@ -14,30 +14,10 @@ import {
   type SourceDocument,
   type Diagnose,
 } from './input.js'
-import { reject, text, unwrap, type Environment } from './protocol.js'
+import { unwrap, type Environment } from './protocol.js'
 
-export const frameTime = text.describe('Elapsed seconds or duration (default 0)').optional()
-
-// The final visible frame can follow the last scheduled instant. Let the
-// animation reader round to its own ticks, including sub-microsecond input.
-export function visualTime(at = '0') {
-  let time: number
-  try {
-    const value = Number(at)
-    time = at.trim() && Number.isFinite(value) ? value : span(at).Seconds()
-  } catch (error) {
-    reject(
-      'time.invalid',
-      ['arguments', 'at'],
-      '유효한 경과 시간을 지정하세요.',
-      { value: at },
-      asIssue(error, 'validation', 'duration.invalid'),
-    )
-  }
-  if (time < 0 || !Number.isFinite(time))
-    reject('vfx.time', ['arguments', 'at'], '발생 후 경과 시간은 0 이상이어야 합니다.', { option: 'at' })
-  return time
-}
+export { frameTime } from './presentation-time.js'
+export const visualTime = (at?: string) => presentationTime('vfx', at)
 
 // An invalid playback clock belongs to the request. Other calculation
 // failures carry the address of the declaration evaluated by the engine.

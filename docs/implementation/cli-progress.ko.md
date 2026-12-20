@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H124b · 출력 전환을 따라 재생 기록의 게인 읽기
+
+- `packages/cli/src/{core-audio,index,music-plan,soundtracks,presentation-time,vfx-plan}.ts`, `examples/watch.soundtrack.json`, `tests/{soundtrack.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 [망루 예제](../../packages/cli/guides/commands.ko.md#경보가-전환을-가로챈-시각-읽기). `validate|compile|inspect|query soundtrack`과 `--emit music|outputs|transitions`, 검사 패널을 연결했다. `inspect`는 기준 검사기처럼 0 이상만 받는다. `query`는 코어 `read`의 음수 시각도 지원한다. 입자와 음악에서 기간 해석을 공유하고 틱 반올림은 코어에 맡긴다.
+- 사전 4건 실패(예제 미생성 포함). 전용 tsc, `node --import tsx --test packages/cli/tests/{music,music-review,soundtrack,vfx,vfx-sequence,vfx-sequence-authoring,command-schema,completion-conditions}.test.ts` 31건, `npm --prefix packages/cli run test:schemas` 890개 컴파일·1,200건 승인·1,119건 거부. 안내서 새 예제와 링크 106개 통과. 실제 게임에서 취소한 경보가 빠진 출력 3건, 1.5초 게인 0.5/0.5/√0.5, 발신자 필터와 반복·동시 전환, 24시간을 넘긴 재생 위치, 정밀도·순서·중첩 오류를 코어와 대조했다.
+- `77c2c3e` 아카이브로 `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-h123-parts.0.2.0.tgz npm --offline --no-update-notifier --prefix packages/cli run test:browser` 통과. Worker 200응답·예제 149개·링크 104개, 설치본 Scout 요청과 속도 3.2/4 일치. 음악 설치 검사는 새 `music-iso` 배포본으로 따로 진행한다. `--schemas` 편집기 패치는 격리한 `1d522b4`에서 tsc와 언어 테스트 6건을 통과했고 공통 파일 편집이 끝나면 적용할 예정이다. 다음 독립 기능은 같은 시각까지 포함해 출력 기록을 분기하는 것이다.
+
 ## 2026-12-20 KST · H124a · 적응형 음악의 음원 순서, 발신자와 전환 편집
 
 - `packages/cli/src/{core-audio,index,music,music-plan}.ts`와 `build.mjs`, `examples/port.music.yaml`, `tests/{music.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 [항구 예제](../../packages/cli/guides/commands.ko.md#게임-출력에-반응하는-음악-살펴보기). 공개 `everlight-engine/audio`의 `compileMusicResult`와 `inspectMusic`으로 `validate|compile|inspect|explain music`을 연결했다. 중첩한 선언의 활성 음원 순서, 발신자·대상·기간과 편집 전후 주소를 반환한다.

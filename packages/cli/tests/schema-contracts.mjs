@@ -1391,6 +1391,26 @@ try {
     },
   )
   {
+    const args = ['soundtrack', '-f', examples + 'watch.soundtrack.json']
+    await success(['validate', ...args])
+    const input = await success(['validate', ...args, '--pass-through'])
+    for (const emit of ['music', 'outputs', 'transitions'])
+      await success(['compile', ...args, '--emit', emit])
+    const info = await success(['inspect', ...args, '--at', '1500ms'])
+    const at = await success(['query', ...args, '--at', '1s500ms'])
+    assert.deepEqual(info.value.frame, at.value)
+    assert.equal(info.value.soundtrack.outputs, input.value.outputs.length)
+    const negative = structuredClone(at)
+    negative.value.gains[0] = -1
+    sample(key('query', 'soundtrack', 'response'), 'negative gain', negative, false)
+    const wrong = structuredClone(info)
+    wrong.value.soundtrack.transitions[0].tick = 0.25
+    sample(key('inspect', 'soundtrack', 'response'), 'non-integer transition tick', wrong, false)
+    const conflicting = request(['inspect', ...args, '--at', '0s'])
+    conflicting.arguments.inspector = 'count.json'
+    sample(key('inspect', 'soundtrack', 'command'), 'coincident inspector and frame', conflicting, false)
+  }
+  {
     const args = ['music', '-f', examples + 'port.music.yaml']
     await success(['validate', ...args])
     const ir = await success(['validate', ...args, '--pass-through'])

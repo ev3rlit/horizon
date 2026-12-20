@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   compileMusicResult,
+  compileSoundtrackResult,
   inspectMusic,
   musicSchema,
   maxStems,
@@ -39,4 +40,9 @@ export const musicLocations = musicSummary.extend({
 export async function prepareMusic(env: Environment, args: Source) {
   const doc = await readSource(env, args)
   return { doc, plan: doc.interpret((raw) => unwrap(compileMusicResult(raw))) }
+}
+
+export async function prepareSoundtrack(env: Environment, args: Source) {
+  const doc = await readSource(env, args)
+  return { doc, plan: doc.interpret((raw) => unwrap(compileSoundtrackResult(raw))) }
 }

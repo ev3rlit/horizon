@@ -1,0 +1,73 @@
+{
+  "kind": "soundtrack",
+  "version": 1,
+  "music": {
+    "kind": "music",
+    "version": 1,
+    "id": "Watch",
+    "parts": [
+      {
+        "kind": "stem",
+        "id": "ambient"
+      },
+      {
+        "kind": "stem",
+        "id": "battle"
+      },
+      {
+        "kind": "stem",
+        "id": "siren"
+      },
+      {
+        "kind": "onOutput",
+        "id": "engage",
+        "fade": {
+          "kind": "crossfade",
+          "target": "battle",
+          "duration": 2
+        }
+      },
+      {
+        "kind": "onOutput",
+        "id": "alarm",
+        "fade": {
+          "kind": "crossfade",
+          "target": "siren",
+          "duration": 1
+        }
+      },
+      {
+        "kind": "onOutput",
+        "id": "clear",
+        "fade": {
+          "kind": "crossfade",
+          "target": "ambient",
+          "duration": 5
+        }
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "time": 0,
+      "rule": "Watch#1",
+      "entity": "Watch",
+      "name": "engage",
+      "value": 1
+    },
+    {
+      "time": 1,
+      "rule": "Watch#2",
+      "entity": "Watch",
+      "name": "alarm",
+      "value": 1
+    },
+    {
+      "time": 1.5,
+      "rule": "Watch#3",
+      "entity": "Watch",
+      "name": "clear",
+      "value": 1
+    }
+  ]
+}
