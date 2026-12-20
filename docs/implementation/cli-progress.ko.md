@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H136b · 선택형 녹화 요청과 프레임 순서
+
+- `src/{capture,recording}.ts`는 `withCapture(registry, openRenderer, openEncoder)`일 때만 `record viewport main --duration 10s --output preview.mp4`를 추가한다. `--frames`와 `--duration` 중 하나를 지정한다. 길이는 24fps에서 올림하고 `--frame`부터 마지막 카메라 프레임까지 검사한다. 첫 PNG 크기로 인코더를 열고 각 쓰기 완료 후 다음 프레임을 읽는다. 결과는 MP4 최상위 상자·길이·크기를 검사하고, 정리와 버전 확인 후 확정한다. `build.mjs`에서 기본 경로의 의존성도 검사한다.
+- `tests/{recording.test.ts,schema-contracts.mjs}`. 등록 전 두 시험의 실패를 확인했다. 인코더 대역으로 오류를 주입할 때는 각 사례의 프레임 수를 초기화하도록 시험을 바로잡았다. `c11d49c`와 이 변경을 합친 격리 사본에서 `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test packages/cli/tests/{capture,recording,camera-playback}.test.ts` 15/15 통과. 리팩토링 전 `npm --prefix packages/cli run build`와 `test:schemas`도 통과했다(1,045개 컴파일, 1,659개 수락, 1,823개 거절).
+- 같은 15개는 현재 트리에서도 통과했지만 코어의 `kind: data` 추가 도중 포트와 모델 관련 타입 검사에 실패했다(`artifacts/cli/phase-h136b-final-types.log`). 실제 코덱·MP4 디코딩 검증은 미완료다. 사용자 지시에 따라 엔티티 리팩토링을 우선한다. 다음은 EML-2·8에서 구조화 컴포넌트에 포트를 가정하지 않고 다른 포트의 주소와 계약을 보존하는 일이다.
+
 ## 2026-12-20 KST · H136a · 화면 출력의 수명과 파일 버전 검사 공유
 
 - `src/capture.ts`의 렌더러 획득·월드 준비·PNG 읽기·해제 후 버전 검사를 `src/viewport-output.ts`로 분리했다. 한 Runtime에서 순서대로 프레임을 읽고, 추가 장치의 정리도 코어의 `defer`를 통해 파일 확정 전 완료할 수 있다. `build.mjs`는 새 모듈이 기본 엔트리에 들어가지 않도록 검사한다.

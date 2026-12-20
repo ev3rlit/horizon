@@ -44,6 +44,7 @@ const registry = withCapture(
     offlineAudio(() => assert.fail('device on schema read')),
   ),
   () => assert.fail('renderer on schema read'),
+  () => assert.fail('encoder on schema read'),
 )
 const env = localEnvironment(root, { permissions: ['read', 'filesystem', 'execute'] })
 const reports = join(root, 'artifacts/cli')
@@ -121,6 +122,30 @@ try {
       camera = key('capture', 'camera', 'command')
     sample(view, 'path frame', shot, true)
     sample(camera, 'saved camera', stored, true)
+    const record = key('record', 'viewport', 'command')
+    const clip = request([
+      'record',
+      'viewport',
+      'main',
+      '-f',
+      file,
+      '--duration',
+      '10s',
+      '--output',
+      'preview.mp4',
+    ])
+    sample(record, 'preview recording', clip, true)
+    for (const [name, values, valid] of [
+      ['explicit count', { duration: undefined, frame: 0, frames: 12 }, true],
+      ['empty interval', { duration: undefined }, false],
+      ['zero frames', { duration: undefined, frames: 0 }, false],
+      ['ambiguous interval', { frames: 10 }, false],
+      ['missing width', { height: 400 }, false],
+      ['reference resize', { quality: 'reference', width: 320, height: 180 }, false],
+      ['still destination', { output: 'preview.png' }, false],
+      ['unrelated camera', { bookmark: 'ridge' }, false],
+    ])
+      sample(record, name, { ...clip, arguments: { ...clip.arguments, ...values } }, valid)
     for (const [id, base, values] of [
       [view, shot, { height: undefined }],
       [view, shot, { frame: 0, bookmark: 'ridge' }],

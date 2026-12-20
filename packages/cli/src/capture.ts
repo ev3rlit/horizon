@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { bookmark, cameraFields, savedView, selectedFrame } from './camera-frame.js'
 import { bookmarkNames } from './camera-source.js'
+import { recording, recordingReport, type RecordingHost } from './recording.js'
 import { edit } from './documents.js'
 import { text } from './protocol.js'
 import { operation, Registry, type Resource } from './registry.js'
@@ -12,6 +13,7 @@ import {
   type CaptureHost,
 } from './viewport-output.js'
 export type { CaptureHost } from './viewport-output.js'
+export type { RecordingHost, FrameEncoder } from './recording.js'
 
 const pngFile = text.regex(/\.png$/i).describe('Project-relative PNG destination')
 
@@ -54,7 +56,9 @@ function capture(create: CaptureHost, camera: boolean) {
 
 /** Build an isolated registry snapshot. Existing camera commands,
  * optional workspace tools and the caller's registry stay intact. */
-export function withCapture(base: Registry, create: CaptureHost): Registry {
+export function withCapture(base: Registry, create: CaptureHost, encode?: RecordingHost): Registry {
+  if (encode && base.schemas().has('recording-report'))
+    throw Error('Schema name collision: recording-report')
   if (base.schemas().has('capture-report')) throw Error('Schema name collision: capture-report')
   const resources = base.list()
   const camera = base.resource('camera')
@@ -76,10 +80,20 @@ export function withCapture(base: Registry, create: CaptureHost): Registry {
     {
       ...target,
       identifiers: (query) =>
-        query.verb === 'capture' ? ['main'] : (target.identifiers?.(query) ?? []),
-      schemas: { ...target.schemas, 'capture-report': report },
+        query.verb === 'capture' || (encode && query.verb === 'record')
+          ? ['main']
+          : (target.identifiers?.(query) ?? []),
+      schemas: {
+        ...target.schemas,
+        'capture-report': report,
+        ...(encode && { 'recording-report': recordingReport }),
+      },
       suggestions: { ...target.suggestions, bookmark: bookmarkNames },
-      operations: [...target.operations, capture(create, false)],
+      operations: [
+        ...target.operations,
+        capture(create, false),
+        ...(encode ? [recording(create, encode)] : []),
+      ],
     },
   )
 }
