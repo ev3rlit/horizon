@@ -9,6 +9,7 @@ import {
   type EngineIssue,
 } from './core.js'
 import { readFile, passThrough } from './contracts.js'
+import { references } from './core-references.js'
 import { readDocument, source } from './input.js'
 import { displayLocations, locationSchema, locationSummary } from './locations.js'
 import { identifier } from './protocol.js'
@@ -43,6 +44,7 @@ const entry = z.strictObject({
   message: z.string().optional(),
   context: z.record(z.string(), z.json()),
   branches: z.array(z.string()).optional(),
+  references: (references?.report ?? z.never()).optional(),
 })
 type Origin = Pick<z.output<typeof entry>, 'origin' | 'branch' | 'parent'>
 
@@ -61,6 +63,11 @@ export function diagnostics(issue: EngineIssue, limit = 4096) {
     const parallel = parallelReport(error)
     const context = { ...error.context }
     if (parallel) delete context.parallel
+    const sites = code === 'composition.invalid' ? references?.read(error) : undefined
+    if (sites) {
+      delete context.references
+      if (!sites.complete || sites.omitted) truncated = true
+    }
     items.push({
       index,
       ...relation,
@@ -71,6 +78,7 @@ export function diagnostics(issue: EngineIssue, limit = 4096) {
       context,
       ...(message !== undefined && { message }),
       ...(parallel && { branches: parallel.branches.map((b) => b.status) }),
+      ...(sites && { references: sites }),
     })
     if (error.cause) visit(error.cause, { origin: 'cause', parent: index })
     parallel?.branches.forEach((b, branch) => {
@@ -85,7 +93,10 @@ export const errors: Resource = {
   kind: 'error',
   aliases: ['errors'],
   summary: 'Engine issues and failed command responses',
-  schemas: { 'source-location': locationSchema },
+  schemas: {
+    'source-location': locationSchema,
+    ...(references && { 'reference-site': references.site, 'reference-report': references.report }),
+  },
   operations: [
     operation({
       ...readFile,
@@ -101,7 +112,7 @@ export const errors: Resource = {
     operation({
       ...readFile,
       verb: 'explain',
-      summary: 'Follow causal chains and independent branch errors in declaration order',
+      summary: 'Explain broken references, causal chains and independent branch errors',
       args: z.strictObject(source),
       result: z.strictObject({
         requestId: identifier.nullable().optional(),

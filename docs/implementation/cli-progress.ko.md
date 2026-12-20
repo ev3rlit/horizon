@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H132d · 여러 참조 오류와 영향받는 개체 수
+
+- `src/{core-references,locations,diagnostics,cli}.ts`에서 코어 `611c931`이 추가한 `referenceReport`를 사용한다. 위치의 `reference`와 첫 위치의 `referenceIncomplete`를 보존한다. `explain error`는 검증된 보고서를 각 진단의 `references`로 꺼낸다. 원래 오류는 `validate error --pass-through`로 전달한다. `get schema reference-site`와 `get schema reference-report` 및 텍스트의 접근 종류·개체 수·대표 대상 표시를 추가했다.
+- 전에는 누락 참조 2개인 게임을 `diagnose source`에 넣으면 `command.result`, 컴파일 실패를 `explain error`에 넣으면 `schema.invalid`가 발생했다. 수정 전 3건 실패. `tests/{reference-report.test.ts,schema-contracts.mjs,browser-sdk.mjs}`와 가이드·README를 갱신했다. `tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/{reference-report,diagnostics,diagnostic-limit,error-details,playhead-review,feature-calls}.test.ts` 21/21, `npm --prefix packages/cli run test:schemas` 외부 1,037종 수락 1,577건·거절 1,521건, 링크 140개와 예제 통과.
+- 207곳을 다 검사하고 7곳을 생략한 보고와 4,096개 개체에서 검사가 중단된 보고를 구별했다. 같은 쓰기에서 누락 2·읽기 전용 1을 묶고 별도 관계 오류는 독립적으로 유지한다. 빵집 사본에서 읽기 4·쓰기 2를 찾고 저장한 경로로 원문을 확인했다. 새 참조 진단의 설치 브라우저 대조는 다음 배포 검사에서 확인한다. 다음 기능은 공개 `gameplay` 빌더로 비용·재사용 대기시간·피해를 한 동작으로 묶고 한도 직전의 취소와 직후의 성공을 대조하는 일이다.
+
 ## 2026-12-20 KST · H132c · 오류의 원문 경로로 값과 정의 선택
 
 - `src/{source-path,review}.ts`의 `inspect source --path`는 원래 표기와 범위를, `export source --path`는 해석한 값을 반환한다. `resolve source`에는 `--offset` 또는 `--path` 중 하나를 전달한다. `declarationSource.span`과 `languageTools.definitions`가 각각 원문 범위와 정의를 제공한다. 배열 번호와 문자열 키를 구분하고 부모나 상속된 값을 내보내지 않는다. `examples/bakery.{game.yaml,replay.json}`에 같은 관측값을 쓰는 두 거부 조건과 양의 정수 주문을 넣었다.

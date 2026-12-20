@@ -631,6 +631,38 @@ try {
   ])
     sample(key(argv[0], 'component', 'command'), label, request(argv), false)
   {
+    const source = (await env.read(examples + 'bakery.game.yaml'))
+      .replace('id: flour', 'id: meal')
+      .replace('id: starter', 'id: culture')
+    const host = { ...env, stdin: async () => source }
+    const issue = await execute(request(['compile', 'game', '--stdin']), host, registry)
+    assert.equal(issue.ok, false)
+    const keyName = key('compile', 'game', 'response')
+    sample(keyName, 'six independent sites', issue, true)
+    const reviewed = await success(['diagnose', 'source', '--stdin'], host)
+    assert.deepEqual(reviewed.value.diagnostics, issue.locations)
+    const explanation = await success(['explain', 'error', '--stdin'], {
+      ...env,
+      stdin: async () => JSON.stringify(issue),
+    })
+    const entry = explanation.value.diagnostics[0]
+    assert.equal(entry.references.total, 6)
+    for (const [label, change] of [
+      ['no rows', (v) => (v.reference.affected = 0)],
+      ['unknown access', (v) => (v.reference.access = 'execute')],
+      ['invalid subject', (v) => (v.reference.examples[0].subject = 'A.B.C')],
+      ['too many reasons', (v) => (v.reference.examples = Array(3).fill(v.reference.examples[0]))],
+      ['false incomplete flag', (v) => (v.referenceIncomplete = false)],
+    ]) {
+      const bad = structuredClone(issue)
+      change(bad.locations[0])
+      sample(keyName, label, bad, false)
+    }
+    const excessive = structuredClone(explanation)
+    excessive.value.diagnostics[0].references.sites = Array(201).fill(entry.references.sites[0])
+    sample(key('explain', 'error', 'response'), 'beyond the diagnostic limit', excessive, false)
+  }
+  {
     const file = examples + 'archery.scenario.yaml'
     const source = await env.read(file)
     const args = [

@@ -2872,6 +2872,34 @@ node -e "const a=require('node:assert/strict'), r=require('./early.reason.json')
 
 일반 텍스트 출력은 `readyAt=250000 remainingTicks=1`을 표시한다. `error.context.details`와 해당 `locations`의 `details`는 판정할 때 평가한 수치다. 원자적 효과가 취소되면 저장된 상태와 다를 수 있다. 오류에 임의로 들어 있는 문맥 전체를 터미널에 출력하지 않는다. 원문 위치에는 코어 식별자를 이름으로 쓰는 숫자가 최대 32개 들어갈 수 있다.
 
+### 한 번의 컴파일로 여러 참조 오류 찾기
+
+빵집 사본에서 재료 이름만 바꾸고 사용처를 그대로 둔다. 아래 검사는 식과 거부 조건의 관측값, 재고를 쓰는 위치까지 한 번에 찾는다.
+
+```sh
+node -e "const fs=require('node:fs')
+  process.stdout.write(fs.readFileSync('examples/bakery.game.yaml','utf8')
+    .replace('id: flour','id: meal').replace('id: starter','id: culture'))" > old-stock.game.yaml
+everlight diagnose source -f old-stock.game.yaml --json > old-stock.sites.json
+if everlight compile game -f old-stock.game.yaml --json > old-stock.failure.json; then
+  exit 1
+else
+  test "$?" -eq 1
+fi
+everlight explain error -f old-stock.failure.json --json > old-stock.report.json
+node -e "const a=require('node:assert/strict'),r=require('./old-stock.report.json').value
+  const {sites,total,complete,omitted}=r.diagnostics[0].references
+  a.deepEqual([total,complete,omitted],[6,true,0])
+  a.deepEqual(sites.map(s=>s.access),['read','read','write','read','read','write'])
+  a.deepEqual(require('./old-stock.sites.json').value.diagnostics,r.locations)"
+writePath=$(node -p "JSON.stringify(require('./old-stock.report.json').value.locations[2].source)")
+everlight inspect source -f old-stock.game.yaml --path "$writePath" --json
+```
+
+`references.sites`에는 위치별로 읽기·쓰기·관계 참조의 종류(`access`), 영향받은 개체 수(`affected`), 누락 또는 읽기 전용인 대상의 예와 개수(`examples`)가 있다. 원문 위치는 각 `locations[i].reference`와 함께 본다. 여러 오류가 한 규칙에서 발견돼도 각각의 위치가 있다. `cause`는 원인이 된 별도의 오류를 가리킨다.
+
+`total`은 확인한 위치 수이고 `omitted`는 그중 보고서에 담지 못한 수다. `complete`가 거짓이면 검사 한도에 도달해 미확인 위치가 더 있을 수 있다. 첫 위치의 `referenceIncomplete`와 `explain error`의 `truncated`도 확인한다. `validate error --pass-through`는 원래 오류를 보존한다.
+
 ### 규칙의 오류와 원문 확인하기
 
 실행 전에 가능한 오류 경로를 확인하려면 규칙 ID를 생략해 전체를 보거나, ID 하나로 좁힌다.

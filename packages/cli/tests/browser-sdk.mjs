@@ -391,6 +391,12 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const bakery = builtins + 'bakery.game.yaml'
   const loaves = builtins + 'bakery.replay.json'
   files.push([bakery, await get(join(dir, bakery))], [loaves, await get(join(dir, loaves))])
+  const inventory = 'outdated-bakery.game.yaml'
+  const outdated = (await get(join(dir, bakery)))
+    .replace('id: flour', 'id: meal')
+    .replace('id: starter', 'id: culture')
+  await writeFile(join(dir, inventory), outdated)
+  files.push([inventory, outdated])
   const stockId = [
     'entities',
     0,
@@ -1899,6 +1905,13 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       resource: { kind: 'call' },
       arguments: { file: drill, plugins: archery.plugins, emit: 'fragments' },
     },
+    {
+      ...request,
+      requestId: 'bread-references',
+      verb: 'diagnose',
+      resource: { kind: 'source' },
+      arguments: { file: inventory },
+    },
     ...['inspect', 'resolve', 'export'].map((verb) => ({
       ...request,
       requestId: 'bread-' + verb,
@@ -2578,6 +2591,12 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       byId.get('drill-fragments').value.map((part) => part.id),
       ['Ranger', 'East', 'West', 'arrow', 'spark'],
     )
+    const brokenStock = byId.get('bread-references').value.diagnostics
+    assert.deepEqual(
+      brokenStock.map((x) => x.reference.access),
+      ['read', 'read', 'write', 'read', 'read', 'write'],
+    )
+    assert.equal(brokenStock[5].reference.examples[0].subject, 'Bakery.starter')
     assert.equal(byId.get('bread-inspect').value.text, 'available')
     assert.equal(byId.get('bread-export').value, 'available')
     assert.equal(byId.get('bread-resolve').value.length, 2)
