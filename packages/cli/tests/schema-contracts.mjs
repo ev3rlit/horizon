@@ -1475,6 +1475,35 @@ try {
   }
   {
     const contact = contactInputs(examples + 'plate.domain.json')
+    for (const kind of ['action', 'domain']) {
+      const result = await success([
+        'simulate',
+        kind,
+        'fire',
+        '-f',
+        examples + 'plate.domain.json',
+        '--at',
+        '300ms',
+        '--emit',
+        'outputs',
+      ])
+      assert.deepEqual(result.value, contact.examples[0][2].outputs)
+    }
+    const replay = [
+      'replay',
+      'domain',
+      '-f',
+      examples + 'beacon.domain.yaml',
+      '--actions',
+      examples + 'beacon.actions.yaml',
+      '--emit',
+      'outputs',
+    ]
+    const events = await success(replay)
+    assert.equal(events.value[0].name, 'click')
+    const tracing = request(replay)
+    tracing.arguments.trace = true
+    sample(key('replay', 'domain', 'command'), 'trace in an output-only projection', tracing, false)
     for (const [, argv, expected] of contact.examples) {
       const out = await success(argv, {
         ...env,

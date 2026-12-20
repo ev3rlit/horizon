@@ -518,6 +518,9 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const brass = burstInputs(ricochetFile, JSON.parse(ricochetSource))
   const plateFile = builtins + 'plate.domain.json'
   files.push([plateFile, await get(join(dir, plateFile))])
+  const beaconDomain = builtins + 'beacon.domain.yaml'
+  const beaconActions = builtins + 'beacon.actions.yaml'
+  for (const file of [beaconDomain, beaconActions]) files.push([file, await get(join(dir, file))])
   const plate = contactInputs(plateFile)
   const effectExamples = [...drops.examples, ...brass.examples, ...plate.examples]
   for (const [name, content] of [...drops.files, ...brass.files, ...plate.files]) {
@@ -1323,6 +1326,18 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
         'watch-log',
         ['get', 'outputs', 'Watch', '-f', watchGame, '--replay', watchReplay, '--tick', '1500000'],
       ],
+      [
+        'plate-action-log',
+        ['simulate', 'action', 'fire', '-f', plateFile, '--at', '300ms', '--emit', 'outputs'],
+      ],
+      [
+        'plate-domain-log',
+        ['simulate', 'domain', 'fire', '-f', plateFile, '--at', '300ms', '--emit', 'outputs'],
+      ],
+      [
+        'beacon-log',
+        ['replay', 'domain', '-f', beaconDomain, '--actions', beaconActions, '--emit', 'outputs'],
+      ],
       ['watch-new', ['create', 'soundtrack', '-f', portScore, '--with', watchReports]],
       ['watch-swap', ['compose', 'soundtrack', '-f', watchFile, '--music', portScore]],
       ['watch-cut', ['branch', 'soundtrack', '-f', watchFile, '--at', '1s']],
@@ -2059,6 +2074,13 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
     assert.deepEqual(
       byId.get('shower-gap').value.map((x) => x.index),
       [1],
+    )
+    assert.deepEqual(byId.get('watch-log').value, recorded.outputs)
+    assert.deepEqual(byId.get('plate-action-log').value, byId.get('plate-hit').value.outputs)
+    assert.deepEqual(byId.get('plate-domain-log').value, byId.get('plate-action-log').value)
+    assert.deepEqual(
+      byId.get('beacon-log').value.map((o) => o.name),
+      ['click'],
     )
     assert.deepEqual(byId.get('watch-swap').value, byId.get('watch-new').value)
     assert.deepEqual(byId.get('watch-cut').value.outputs, recorded.outputs.slice(0, 2))

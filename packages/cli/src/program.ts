@@ -395,6 +395,23 @@ export function projectRun<T>(
   }
 }
 
+export function completeOutputs(report: { outputs: Output[]; omitted: number }) {
+  // The array travels alone in a pipe. A downstream timeline cannot
+  // detect an incomplete observation from the values themselves.
+  if (report.omitted)
+    throw new ObservedFailure(
+      issue('output.incomplete', {
+        phase: 'runtime',
+        kind: 'rejection',
+        path: ['outputs'],
+        message: '관찰 한도를 초과했습니다. 시각 범위를 줄이거나 엔티티를 지정하세요.',
+        context: { limit: observationLimit, omitted: report.omitted },
+      }),
+      report,
+    )
+  return report.outputs
+}
+
 export const eventFields = {
   outputs: z.array(
     z.strictObject({

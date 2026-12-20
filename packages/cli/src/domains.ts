@@ -18,6 +18,8 @@ import {
   elapsed,
   entityId,
   eventFields,
+  observationLimit,
+  completeOutputs,
   observe,
   play,
   prepare,
@@ -74,6 +76,10 @@ const schedule = inputFile(
   'Ordered JSON or YAML records with at, command and an optional value (- for stdin)',
 )
 const options = z.strictObject(play).omit({ data: true, plugins: true })
+
+const reportOptions = options.extend({ emit: z.enum(['report', 'outputs']).optional(), passThrough })
+const emitConditions = [{ when: 'emit', is: 'outputs', then: { exclude: ['trace'] } }]
+const reportResult = z.union([execution, eventFields.outputs.max(observationLimit)])
 
 function scheduleSteps(
   input: Awaited<ReturnType<typeof readSource>>,
@@ -132,7 +138,7 @@ export const validateActions = operation({
 
 async function runDomain(
   env: Environment,
-  args: Playback & { actions?: string; value?: ActionValue },
+  args: Playback & { actions?: string; value?: ActionValue; emit?: 'outputs' | 'receipt' | 'report' },
   dispatch?: { id: string; response: 'report' | 'receipt' },
 ) {
   const id = dispatch?.id
@@ -195,7 +201,8 @@ async function runDomain(
       }
       // Only act knows which outputs were committed by this command. The
       // observers also include replay and timer outputs at the same tick.
-      if (dispatch?.response === 'receipt') return result.value
+      if (dispatch?.response === 'receipt')
+        return args.emit === 'outputs' ? result.value.outputs : result.value
       const { contact } = result.value
       completed.push({
         command,
@@ -205,7 +212,7 @@ async function runDomain(
       })
     }
     advance(until)
-    return report()
+    return args.emit === 'outputs' ? completeOutputs(events.report()) : report()
   } finally {
     run.dispose()
   }
@@ -215,9 +222,11 @@ export const simulateAction = operation({
   ...runFile,
   verb: 'simulate',
   id: 'required',
-  summary: 'Return just the receipt for one command after advancing a temporary domain',
-  args: options.omit({ trace: true }).extend({ value: argument, passThrough }),
-  result: receipt,
+  summary: 'Collect the receipt or just the outputs of one command after advancing a temporary domain',
+  args: options
+    .omit({ trace: true })
+    .extend({ value: argument, emit: z.enum(['receipt', 'outputs']).optional(), passThrough }),
+  result: z.union([receipt, receipt.shape.outputs]),
   run: ({ env, command }, args) =>
     runDomain(env, args, { id: command.resource.id!, response: 'receipt' }),
 })
@@ -285,8 +294,9 @@ const domain: Resource = {
       verb: 'simulate',
       id: 'optional',
       summary: 'Simulate to --at, then optionally dispatch one domain command',
-      args: options.extend({ value: argument }),
-      result: execution,
+      args: reportOptions.extend({ value: argument }),
+      conditions: emitConditions,
+      result: reportResult,
       run: ({ env, command }, args) => {
         const id = command.resource.id
         return runDomain(env, args, id ? { id, response: 'report' } : undefined)
@@ -296,8 +306,9 @@ const domain: Resource = {
       ...runFile,
       verb: 'replay',
       summary: 'Replay scheduled commands after game inputs at each timestamp',
-      args: options.extend({ actions: schedule }),
-      result: execution,
+      args: reportOptions.extend({ actions: schedule }),
+      conditions: emitConditions,
+      result: reportResult,
       run: ({ env }, args) => runDomain(env, args),
     }),
   ],

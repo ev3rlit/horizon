@@ -2886,6 +2886,27 @@ everlight simulate ui -f examples/summit.ui.yaml --actions - < examples/summit.u
 
 공간 조회는 도메인의 구체와 레이어를 사용한다. `query route`는 선언한 통로의 비용과 조건을 읽어 경로를 반환한다. 행동은 한 번의 판단에 첫 통로만 이동한다. `run behavior` 또는 `run action`으로 명시한 세션에 적용할 때는 현재 버전을 지정한다. `simulate ui`는 화면 선언의 값과 입력에 따른 명령을 검사한다. `replay network`는 프로세스 안의 서버와 복제본을 연결한다. `--peer`는 재생할 관점이며 외부 네트워크 인증을 제공하지 않는다.
 
+### 한 행동의 출력과 전체 재생 구분하기
+
+표적에 예약한 명중과 지금 실행하는 발사가 모두 300밀리초에 일어난다. `simulate action --emit outputs`는 선택한 명령의 처리 결과에서 출력만 꺼낸다. `simulate domain --emit outputs`는 같은 시각까지 타이머와 다른 입력이 발생시킨 출력도 포함한다.
+
+```sh
+printf '%s' '[{"at":0.3,"event":"hit","entity":"Plate"}]' > plate.replay.json
+everlight simulate action fire -f examples/plate.domain.json --at 300ms \
+  --replay plate.replay.json --emit outputs --pass-through > fire-outputs.json
+everlight simulate domain fire -f examples/plate.domain.json --at 300ms \
+  --replay plate.replay.json --emit outputs --pass-through > plate-outputs.json
+everlight replay domain -f examples/beacon.domain.yaml --actions examples/beacon.actions.yaml \
+  --emit outputs --pass-through > beacon-outputs.json
+node -e "const a=require('node:assert/strict')
+  const fire=require('./fire-outputs.json')
+  a.equal(fire.length,1)
+  a.deepEqual(require('./plate-outputs.json'),[fire[0],fire[0]])
+  a.deepEqual(require('./beacon-outputs.json').map(o=>o.name),['click'])"
+```
+
+배열을 `create soundtrack --with`에 바로 전달할 수 있다. 접촉점이 필요할 때는 `simulate action`의 기본값인 `--emit receipt`를 쓴다. `simulate domain`과 `replay domain`은 기본적으로 `--emit report`로 동작한다. 실행 추적은 보고서에서만 지원한다. 전체 재생에서 일부 기록이 생략되면 출력 배열 요청은 `output.incomplete`로 끝난다.
+
 ### 승강대의 표시 바늘과 경과 시간 읽기
 
 재생 시계에 `pitch` 채널을 연결하고 각도 신호로 `needle` 아이콘을 돌린다. 게임 시각 1초에 경과 시간은 0.5초, 바늘은 30°를 가리킨다.

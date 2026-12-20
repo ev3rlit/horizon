@@ -1,17 +1,16 @@
 import { z } from 'zod'
 import { projectSource } from './checkpoints.js'
 import { runFile, passThrough } from './contracts.js'
-import { issue } from './core.js'
 import { identifiers } from './members.js'
 import {
   entityId,
+  completeOutputs,
   eventFields,
   exactPlay,
   atOrTick,
   observationLimit,
   requireEntity,
 } from './program.js'
-import { ObservedFailure } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 export const outputs: Resource = {
@@ -40,20 +39,7 @@ export const outputs: Resource = {
           },
           id,
         )
-        // The array travels alone in a pipe. A downstream timeline cannot
-        // detect an incomplete observation from the values themselves.
-        if (report.omitted)
-          throw new ObservedFailure(
-            issue('output.incomplete', {
-              phase: 'runtime',
-              kind: 'rejection',
-              path: ['outputs'],
-              message: '관찰 한도를 초과했습니다. 시각 범위를 줄이거나 엔티티를 지정하세요.',
-              context: { limit: observationLimit, omitted: report.omitted },
-            }),
-            report,
-          )
-        return report.outputs
+        return completeOutputs(report)
       },
     }),
   ],

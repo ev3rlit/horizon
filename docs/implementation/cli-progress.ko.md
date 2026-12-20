@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H124e · 행동 한 건과 도메인 전체의 출력 분리
+
+- `src/{domains,program,outputs}.ts`에서 `simulate action --emit outputs`는 코어 영수증을, `simulate domain` 및 `replay domain --emit outputs`는 관찰기를 사용한다. 전체 시뮬레이션에서 기록이 누락되면 배열 전달을 차단한다. `--trace`는 보고서와 함께 쓸 때만 받는다. `tests/{domain-outputs.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드를 갱신했다.
+- 구현 전 신규 3건 실패, 구현 후 `node --import tsx --test packages/cli/tests/{outputs,domain,domain-outputs,action-contact,command-schema,completion-conditions}.test.ts` 28/28, 타입 검사, 예제 실행, 링크 110개 통과. `npm --prefix packages/cli run test:schemas` 898개 컴파일, 허용 1,222/거부 1,132건. 같은 틱의 독립된 명중, 일정 중단, 타이머 출력 4,097건 이후 행동의 온전한 결과를 대조했다.
+- `d9ad395` 별도 설치본과 엔진 0.2.0(`938e79b8`)의 `test:browser`에서 Chrome 응답 211건, 링크 108개, 예제 153개 통과. H124d~e의 새 네 요청은 다음 설치 검사에 포함한다. 다음은 `port.music.yaml`의 음원과 경로를 공개 합성 API로 만들고 중첩 편집의 범위를 검사한다.
+
 ## 2026-12-20 KST · H124d · 게임과 스냅샷에서 확정 출력 수집
 
 - `src/{outputs,program,index}.ts`에 `get outputs [entity]`를 등록했다. 공개 재생과 복원 경로의 `onEmit`을 그대로 읽는다. 관찰 중 한 건이라도 생략하면 `output.incomplete`와 중단 보고를 돌려준다. `examples/watch.{game,replay}.json`, `tests/{outputs.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 가이드에 실제 망루 게임과 음악 연결 예제를 추가했다.
