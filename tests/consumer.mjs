@@ -251,6 +251,23 @@ try {
     const pose:Result<Pose<typeof rig>>=rigPlan.read(.5)
     const tiltSignal:Signal<'deg','film'>=rigPlan.signals(headSignal).tilt
     const rotation:Rotation=tiltSignal
+    import {joint,skeleton,offset,drive,slide,turn,compileSkeleton,skeletonResult,type PoseInputs,type JointPose} from 'everlight-engine/animation'
+    const foot=skeleton(space('Walker','m'),joint('Toe','Ankle',offset('m',0,-.08,.2)))
+    const walker=skeleton(foot,joint('Ankle',null,slide('y',drive('height','m')),turn('x',drive('tilt','deg'))))
+    const fk=compileSkeleton(walker)
+    const stepPose:PoseInputs<typeof walker>={height:quantity('m',.1),tilt:quantity('deg',3)}
+    const walking:Result<JointPose<typeof walker>>=fk.read(stepPose)
+    const ankle:number=fk.rest.joints.Ankle.position[1]
+    if (pose.ok) fk.read(pose.value)
+    skeletonResult(ok(foot),ok(joint('Ankle',null)))
+    // @ts-expect-error A linear channel cannot replace a rotation.
+    fk.read({height:quantity('m',.1),tilt:quantity('m',3)})
+    // @ts-expect-error Missing drives are not implicitly zero in a requested pose.
+    fk.read({height:quantity('m',.1)})
+    // @ts-expect-error Only declared joints are available on a pose.
+    fk.rest.joints.Heel
+    // @ts-expect-error Fragments from another coordinate space need an explicit conversion.
+    skeleton(foot,skeleton(space('Summit','m'),joint('Root',null)))
     import {blendAt,blendTree,blendTreeResult,compileBlendTree} from 'everlight-engine/animation'
     const restStop=blendAt(quantity('normalized',0),rig)
     const motionStop=blendAt(quantity('normalized',1),rig)
@@ -418,7 +435,7 @@ try {
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
     import {fieldSchema} from 'everlight-engine/field'
-    import {trackSchema,clipSchema,blendTreeSchema,playheadSchema} from 'everlight-engine/animation'
+    import {trackSchema,clipSchema,blendTreeSchema,playheadSchema,skeletonSchema} from 'everlight-engine/animation'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -429,7 +446,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -567,6 +584,7 @@ try {
     if (i===4)await writeFile(join(root,'gait.blendTree.json'),text)
     if (i===5)await writeFile(join(root,'lift.playhead.json'),text)
     if (i===6)await writeFile(join(root,'arrival.playhead.json'),text)
+    if (i===7)await writeFile(join(root,'walker.skeleton.json'),text)
   }
   const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/field.ko.md'), 'utf8')
   for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
@@ -613,6 +631,26 @@ try {
   assert.deepEqual(stride.pose.clearance,{kind:'quantity',unit:'m',value:0.16})
   assert.deepEqual(stride.pose.pitch,{kind:'quantity',unit:'deg',value:5})
   assert.equal(inspect('stride.clip.json','--ir').channels[0].track.mode,'pingPong')
+  const restPose=inspect('walker.skeleton.json')
+  assert.deepEqual(restPose.skeleton.order,['Ankle','Toe'])
+  assert.deepEqual(restPose.rest.joints.Toe.position,[0,0,.2])
+  assert.deepEqual(inspect('walker.skeleton.json','--ir'),JSON.parse(await readFile(join(root,'walker.skeleton.json'),'utf8')))
+  await writeFile(join(root,'stride.pose.json'),JSON.stringify(stride.pose))
+  const walking=inspect('walker.skeleton.json','--pose=stride.pose.json')
+  assert.deepEqual(walking.pose.joints.Ankle.position,[0,.24,0])
+  assert.deepEqual(inspect('--schema=skeleton'),JSON.parse(await readFile('docs/skeleton.schema.json','utf8')))
+  const wrongPose='clearance: {kind: quantity, unit: m, value: 0.16}\npitch: {kind: quantity, unit: m, value: 5}\n'
+  await writeFile(join(root,'bad.pose.yaml'),wrongPose)
+  const rejectedPose=spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs','walker.skeleton.json','--pose=bad.pose.yaml'],{cwd:root,encoding:'utf8'})
+  assert.equal(rejectedPose.status,1,rejectedPose.stderr)
+  const mismatch=JSON.parse(rejectedPose.stdout)
+  assert.equal(mismatch.error.code,'unit.mismatch')
+  assert.deepEqual(mismatch.error.path,['pose','pitch','unit'])
+  const poseLocation=mismatch.locations[0]
+  assert.equal(poseLocation.file,'bad.pose.yaml')
+  assert.deepEqual(poseLocation.source,['pitch','unit'])
+  assert.equal(poseLocation.start.line,2)
+  assert.equal(wrongPose.slice(poseLocation.start.offset,poseLocation.end.offset),'m')
   const clockPreview=inspect('lift.playhead.json','--at=1s')
   assert.equal(clockPreview.kind,'playhead')
   assert.equal(clockPreview.state.values['Lift.elapsed'],0.5)
@@ -651,6 +689,7 @@ try {
     ['gait.blendTree.json','--driver=0x10','animation.driver'],
     ['gait.blendTree.json','--driver=1e500','animation.driver'],
     ['stride.clip.json','--driver=1','animation.option'],
+    ['stride.clip.json','--pose=stride.pose.json','animation.option'],
     ['--schema=clip','--driver=0','animation.option'],
   ]) {
     const result=spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs',file,flag],{cwd:root,encoding:'utf8'})

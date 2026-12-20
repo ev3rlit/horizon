@@ -332,3 +332,52 @@ console.log(JSON.stringify(arrival))
 - 그래프를 클릭하거나 드래그해 값을 읽는다. 이전 키와 다음 키 버튼으로 인접한 키에 맞춘다.
 - 방향키는 구간의 1%씩, Shift와 방향키는 1 µs씩 이동한다. Home과 End는 첫 키와 마지막 키를 선택한다.
 - 탐색하는 동안 검사 시각과 원본은 그대로 유지된다. `plan.preview(time)`으로 받은 키 시각·값·보간 방식의 복사본을 읽는다. 키 식과 게임 규칙을 다시 실행하지 않는다. `position`은 왕복과 반복을 구간 안으로 접은 시각이며 초 단위다. `ticks` 배열은 정수 마이크로초다. 게임 코드에서 값 하나만 필요할 때는 `plan.read(time)`을 사용한다.
+
+## 관절을 연결해 발끝 위치 구하기
+
+[관절 계층](skeleton.schema.json)은 이름을 가진 좌표계와 관절들의 선언이다. 각 관절은 부모 또는 `null`과 로컬 변환을 선언한다. 클립과 블렌드 트리에서 읽은 자세를 `read`에 넣으면 모든 관절의 위치와 회전을 같은 좌표계에서 구할 수 있다. 여기서는 발목을 16cm 들어 올리고 양의 X축을 중심으로 5도 돌린다.
+
+```js
+import assert from 'node:assert/strict'
+import { quantity } from 'everlight-engine/units'
+import { space, joint, offset, turn, drive, slide, skeleton, compileSkeletonResult } from 'everlight-engine/animation'
+
+const frame = space('Walker', 'm')
+const foot = skeleton(frame,
+  joint('Toe', 'Ankle', offset('m', 0, -0.08, 0.2)))
+const walker = skeleton(foot,
+  joint('Ankle', null, offset('m', 0, 0.08, 0),
+    slide('y', drive('clearance', 'm')),
+    turn('x', drive('pitch', 'deg'))))
+const built = compileSkeletonResult(walker)
+if (!built.ok) assert.fail(JSON.stringify(built.error))
+const plan = built.value
+assert.deepEqual(plan.order, ['Ankle', 'Toe'])
+assert.deepEqual(plan.rest.joints.Toe.position, [0, 0, 0.2])
+const result = plan.read({clearance:quantity('m', 0.16), pitch:quantity('deg', 5)})
+if (!result.ok) assert.fail(JSON.stringify(result.error))
+const [x,y,z] = result.value.joints.Toe.position
+const a = Math.PI / 36
+assert.equal(x, 0)
+assert.ok(Math.abs(y - (0.24 - 0.08*Math.cos(a) - 0.2*Math.sin(a))) < 1e-12)
+assert.ok(Math.abs(z - (0.2*Math.cos(a) - 0.08*Math.sin(a))) < 1e-12)
+console.log(JSON.stringify(walker))
+```
+
+- `skeleton`으로 만든 조각을 다른 관절이나 같은 좌표계의 조각과 다시 합성할 수 있다. `skeletonResult`는 조립 중 받은 실패를 보존한다. 컴파일할 때 부모를 찾고, 반복되는 이름과 순환을 검출하고, 부모부터 계산할 순서를 정한다. 독립적인 여러 뿌리를 둘 수 있다.
+- `offset`은 세 축을 한꺼번에 이동한다. `slide`와 `turn`은 `'x'`, `'y'`, `'z'` 또는 정규화할 3개 성분의 방향을 받는다. 양의 회전은 오른손 법칙을 따른다. 먼저 돌리고 이동하면 회전한 축을 따라 이동한다. 위치는 좌표계가 정한 길이 단위를 쓴다. 회전은 `[x, y, z, w]` 순서의 단위 쿼터니언이다.
+- `drive`는 입력 채널의 이름과 단위를 정한다. 길이와 각도는 채널에 선언한 단위로 제공한다. 상수를 계산할 때는 `slide('y', convert(quantity('cm', 16), 'm'))`처럼 변환을 명시할 수 있다. 한 입력을 여러 관절에서 쓰면 `plan.inputs`에 사용 위치가 함께 나타난다.
+- `rest`는 동적 입력이 모두 0인 기준 자세다. `read`는 필요한 채널이 없으면 `animation.missingInput`을 반환한다. 같은 클립에 들어 있는 다른 채널은 동작에 영향을 주지 않는다. 실패가 발생해도 먼저 읽은 자세는 유지된다.
+
+```sh
+everlight-inspect walker.skeleton.json
+everlight-inspect walker.skeleton.json --pose=stride.yaml
+everlight-inspect --schema=skeleton
+```
+
+`stride.yaml`에는 다음처럼 채널별 물리량을 적는다. 위 보행 클립을 `--at=250ms`로 읽은 결과 중 `pose` 객체를 별도 파일에 저장해도 같은 입력이 된다. 관절 계층이 잘못되면 관절 선언의 위치, 입력의 단위가 다르면 입력 파일의 위치가 `locations`에 들어간다.
+
+```yaml
+clearance: { kind: quantity, unit: m, value: 0.16 }
+pitch: { kind: quantity, unit: deg, value: 5 }
+```

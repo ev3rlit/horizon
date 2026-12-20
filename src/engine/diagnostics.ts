@@ -113,6 +113,15 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
           }
         }
       }
+    } else if (!base.length && project) {
+      // External inputs can live in a separate file with a different root.
+      // Preserve built-in lookup rules when the mapper declines the path.
+      const located = resolveOrigin(path, path, project)
+      projectionError = located.projectionError
+      if (!samePath(located.origin, path)) {
+        origin = located.origin
+        source = [...origin]
+      }
     }
     let match: Diagnostic['match'] = origin ? 'generated' : 'exact'
     let range = parser.range(source)
@@ -132,7 +141,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
     }
   }
 
-  /** Optionally project linked ECS paths to their authoring declarations.
+  /** Optionally project executable and input paths to their authoring declarations.
    * Keep the executable path intact for replay and machine diagnostics. */
   function collect(
     value: EngineIssue,

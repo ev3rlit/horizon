@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 외부 자세 입력과 관절의 순방향 운동학
+
+- `cace734` 뒤 `src/engine/animation/{joint,skeleton,rigid}.ts`에 [관절 계층](../animation.ko.md)을 넣고 좌표계 이름과 길이는 공간 필드와 `space.ts`를 공유한다. 자식이 먼저 나와도 부모부터 실행하고, 클립이나 혼합 트리의 자세를 이름·단위로 받는다. 관절별 위치와 단위 쿼터니언은 이전 프레임을 바꾸지 않는다. 조각을 합칠 때 잘못된 버전이 소실된 사례와 외부 자세 파일이 루트로 표시된 사례를 `skeleton-parts-red.log`, `pose-source-red.log`에서 재현했다. 조립 전 검증과 `diagnostics.ts`의 입력 경로 변환으로 고쳤다.
+- `artifacts/engine/skeleton-observed.log`에서 작업 중인 `src/meridian/walker.ts`의 다리 네 구간을 직접 관찰해 여섯 관절의 기준 위치와 대조했다. 최대 차이 1.39e-16 m. 장면은 변경하지 않았다. `node --import tsx --test tests/composition-skeleton*.test.ts`에서 Three.js 행렬과 2,400프레임의 보행 및 역순 512관절을 대조했다. 29,088개 관절의 최대 위치 차이 1.71e-13 m, 회전 기저 차이 3.04e-14 이내다. 발의 접지는 아직 보정하지 않는다.
+- `skeleton-parts-fixed.log`에 Go 스키마 40개·정상 40건·거부 50건, `skeleton-guide.log`에 예제 8개, `pose-source-fixed.log`에 진단 47건을 기록했다. `skeleton-consumer.log`는 외부 설치·타입 검사·잘못된 YAML의 2행 31열을 확인했다. 조각 검증 보강 후 `skeleton-validation.log`에서 스키마 재생성·타입·합성 658건·월드 11개, `skeleton-isolated.log`에서 별도 트리의 스키마 일치·타입·20건·월드 9개를 확인했다. 동일 트리에서 최종 소비자 재검사 중이다. `tests/consumer.mjs`의 기존 월드 두 건과 다른 작업의 편집기·CLI 변경을 제외했다.
+- 다음은 클립·혼합 트리와 관절 입력을 컴파일 시점에 연결한다. 잘못된 단위를 실행 전에 원본 위치로 돌려주고, 재사용하는 숫자 버퍼와 기존 두 단계 실행의 오차 및 실패 중 부분 쓰기를 검증한다.
+
 ## 2026-12-20 KST · 화면 회전, 오류 복구와 실제 피격 재생
 
 - `80b2330` 뒤 [화면 바인딩](../game-ui.ko.md#회전과-상태를-같은-프레임에서-읽기)과 `src/plugins/impact.ts`를 연결했다. `ui/bindings.ts`가 프레임·열을 먼저 읽고 `ui/index.ts`가 모두 성공했을 때만 표시를 갱신한다. `game-ui/react.tsx`는 장치가 실패해도 확정된 화면의 핸들을 보존한다. `game-ui/canvas.ts`에서 장식용 회전에만 동작 줄이기를 적용한다. 체력이 실제로 감소하면 게임의 재생 시계가 0부터 시작하고 UI 쪽 트랙이 이 시간을 읽는다.

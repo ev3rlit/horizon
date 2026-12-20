@@ -319,3 +319,25 @@ test('A missing override in an expanded row identifies the original query, its r
     )
   }
 })
+
+test('External input projections locate a scalar without modifying the engine path or a sibling document', () => {
+  const data = { pitch: { kind: 'quantity', unit: 'm', value: 12 } }
+  const error = issue('unit.mismatch', { path: ['pose', 'pitch', 'unit'] })
+  for (const format of ['yaml', 'json'] as const) {
+    const text = format === 'yaml' ? stringify(data) : JSON.stringify(data)
+    const source = declarationSource(text, format, 'stride.' + format)
+    const [location] = source.diagnoseWith((path) => path.slice(1))(error)
+    assert.deepEqual(location.path, ['pose', 'pitch', 'unit'])
+    assert.deepEqual(location.source, ['pitch', 'unit'])
+    assert.equal(location.file, 'stride.' + format)
+    assert.equal(text.slice(location.start.offset, location.end.offset), format === 'yaml' ? 'm' : '"m"')
+    assert.equal(source.diagnose(error)[0].match, 'ancestor')
+    assert.deepEqual(source.diagnoseWith((p) => p)(error), source.diagnose(error))
+    const [broken] = source.diagnoseWith(() => {
+      throw Error('mapper')
+    })(error)
+    assert.equal(broken.projectionError?.code, 'source.invalidProjection')
+    assert.equal(broken.code, error.code)
+    assert.deepEqual(broken.path, error.path)
+  }
+})

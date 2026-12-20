@@ -145,6 +145,7 @@ try {
     'clip.schema.json',
     'blendTree.schema.json',
     'playhead.schema.json',
+    'skeleton.schema.json',
     'animation.ko.md',
     'ui.schema.json',
     'game-ui.ko.md',

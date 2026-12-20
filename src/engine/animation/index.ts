@@ -66,3 +66,29 @@ export {
   type Playhead,
   type PlayheadPlan,
 } from './playhead.js'
+
+export {
+  skeleton,
+  skeletonResult,
+  joint,
+  drive,
+  turn,
+  offset,
+  slide,
+  skeletonSchema,
+  type Direction,
+  type Drive,
+  type JointStep,
+  type Joint,
+  type JointTransform,
+  type Skeleton,
+  type JointPose,
+  type PoseInputs,
+} from './joint.js'
+export {
+  compileSkeleton,
+  compileSkeletonResult,
+  inspectSkeleton,
+  type SkeletonPlan,
+} from './skeleton.js'
+export { space, type Space } from '../space.js'

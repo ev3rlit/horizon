@@ -33,6 +33,12 @@ import {
   playWhen,
   seekWhen,
   compilePlayhead,
+  joint,
+  offset,
+  turn,
+  slide,
+  drive,
+  skeleton,
   track,
   keyframe,
   pingPong,
@@ -77,6 +83,34 @@ const hill = space('Hill', 'm')
 const map = lattice(hill, axis(0, 4, 2), axis(0, 4, 2))
 const height = scalarField(map, 'm', [0, 2, 2, 4])
 const wind = scalarField(map, 'm/s', [10, 10, 14, 14])
+const actor = skeleton(
+  space('Actor', 'm'),
+  joint('Chest', null, slide('z', drive('forward', 'm'))),
+  joint('Arm', 'Chest', offset('m', 0.2, 1.4, 0), turn([1, 0, 0], drive('swing', 'deg'))),
+  joint('Hand', 'Arm', offset('m', 0, -0.6, 0), turn('z', quantity('rad', 0))),
+)
+accept('skeleton', actor, 'named hierarchy with typed channel slots and fixed transforms')
+reject('skeleton', actor, 'a root must declare null parent', (doc) => {
+  delete doc.joints[0].parent
+})
+reject('skeleton', actor, 'three axis coordinates are required', (doc) => {
+  doc.joints[1].steps[1].axis.pop()
+})
+reject('skeleton', actor, 'unknown motion input unit', (doc) => {
+  doc.joints[0].steps[0].value.unit = 'watts'
+})
+reject('skeleton', actor, 'rotation inputs require an angular unit', (doc) => {
+  doc.joints[1].steps[1].value.unit = 'm'
+})
+reject('skeleton', actor, 'linear inputs require a length unit', (doc) => {
+  doc.joints[0].steps[0].value.unit = 'rad'
+})
+reject('skeleton', actor, 'a rotation cannot reference a transform', (doc) => {
+  doc.joints[1].steps[1].value = doc.joints[2].steps[0]
+})
+reject('skeleton', actor, 'unknown transform', (doc) => {
+  doc.joints[1].steps[1].kind = 'resize'
+})
 const timer = game(entity('Meter', derive('seconds', gameTime())))
 accept('game', timer, 'simulation clock')
 const integerClock = game(entity('Watch', derive('elapsed', gameTick())))
@@ -147,7 +181,7 @@ reject('clip', animation, 'invalid keyframe kind in clip', (data) => {
   data.channels[0].track.keys[0].kind = 'time'
 })
 const playhead = signal(ref('Meter', 'seconds'), range('s', 0, 30), 'simulation')
-const turn = track(
+const dialTurn = track(
   'deg',
   keyframe(seconds(0), quantity('deg', 0)),
   keyframe(seconds(1), quantity('deg', 90)),
@@ -161,7 +195,7 @@ const dial = [
         kind: 'icon',
         id: 'needle',
         path: 'M12 2V20',
-        rotation: animate(turn, playhead),
+        rotation: animate(dialTurn, playhead),
         motion: 'essential',
       },
       { kind: 'icon', path: 'M12 2V20', rotation: quantity('rad', 1) },

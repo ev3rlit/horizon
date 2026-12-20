@@ -1,19 +1,12 @@
 import { z } from 'zod'
-import { id } from '../identifier.js'
+import { spaceSchema, type Space } from '../space.js'
+export { space, spaceSchema, type Space } from '../space.js'
 import { canonical, finiteSpan } from '../interval.js'
 import { EngineFault, issue, type ErrorPhase, type SourcePath } from '../result.js'
 import { unitSchema, unitFault, type Unit } from '../units/catalog.js'
 import { checkedValue } from '../units/range.js'
 import { nearestGrid, linearGrid, monotoneFloatGrid, monotoneGrid } from './grid.js'
 
-const length = unitSchema.extract(['m', 'cm', 'km'])
-type Length = z.infer<typeof length>
-export const spaceSchema = z.strictObject({ id, unit: length })
-export type Space<Id extends string = string, U extends Length = Length> = Readonly<{ id: Id; unit: U }>
-export const space = <const Id extends string, U extends Length>(id: Id, unit: U): Space<Id, U> => ({
-  id,
-  unit,
-})
 export const pointSchema = z.strictObject({ space: spaceSchema, x: z.number(), z: z.number() })
 export type Point<S extends Space = Space> = Readonly<{ space: S; x: number; z: number }>
 export const point = <S extends Space>(space: S, x: number, z: number): Point<S> => ({ space, x, z })

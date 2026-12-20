@@ -88,6 +88,9 @@ import {
   blendTreeSchema,
   playheadSchema,
   compilePlayhead,
+  compileSkeleton,
+  inspectSkeleton,
+  skeletonSchema,
 } from '../src/engine/animation'
 import { compileField, fieldSchema, inspectField } from '../src/engine/field'
 import { uiSchema } from '../src/engine/ui'
@@ -95,7 +98,7 @@ import { taskSchema } from '../src/engine/tasks'
 import { compileScenario, scenarioSchema } from '../src/engine/scenario'
 
 type DocumentSource = ReturnType<typeof declarationSource>
-const sources: Partial<Record<'main' | 'replay' | 'behavior', DocumentSource>> = {}
+const sources: Partial<Record<'main' | 'replay' | 'behavior' | 'pose', DocumentSource>> = {}
 let reading: DocumentSource | undefined
 let project: SignalPlan['sourcePath'] | undefined
 
@@ -119,6 +122,8 @@ async function read<T>(
 
 function locations(error: EngineIssue) {
   const key = error.path[0]
+  if (!reading && key === 'pose' && sources.pose)
+    return sources.pose.diagnoseWith((path) => (path[0] === 'pose' ? path.slice(1) : path))(error)
   const source =
     reading ??
     (key === 'inputs' ? sources.replay : key === 'root' ? sources.behavior : undefined) ??
@@ -157,6 +162,7 @@ async function inspect() {
       help: { type: 'boolean', short: 'h' },
       at: { type: 'string' },
       driver: { type: 'string' },
+      pose: { type: 'string' },
       clock: { type: 'string' },
       data: { type: 'string' },
       query: { type: 'string' },
@@ -189,6 +195,7 @@ async function inspect() {
         'everlight-inspect <bundle> [--query=<file>]',
         'everlight-inspect <signals> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <measure|field> [--ir]',
+        'everlight-inspect <skeleton> [--pose=<file>|--ir]',
         'everlight-inspect <track|clip> [--at=<duration>|--ir]',
         'everlight-inspect <blendTree> [--at=<duration> --driver=<number in declared unit>|--ir]',
         'everlight-inspect <meter|motion|playhead> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
@@ -209,12 +216,16 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|track|clip|blendTree|playhead|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|track|clip|blendTree|playhead|skeleton|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
       examples: ['everlight-inspect meridian --at=7s500ms', 'everlight-inspect polar-relay --ir'],
     }
+  if (values.pose !== undefined && Object.keys(values).some((key) => key !== 'pose'))
+    throw new EngineFault(
+      issue('animation.option', { phase: 'validation', context: { option: 'pose' } }),
+    )
   if (values.driver !== undefined && Object.keys(values).some((key) => !['at', 'driver'].includes(key)))
     throw new EngineFault(
       issue('animation.option', { phase: 'validation', context: { option: 'driver' } }),
@@ -302,6 +313,7 @@ async function inspect() {
         'clip',
         'blendTree',
         'playhead',
+        'skeleton',
         'ui',
       ])
       .parse(values.schema)
@@ -344,6 +356,7 @@ async function inspect() {
       clip: clipSchema,
       blendTree: blendTreeSchema,
       playhead: playheadSchema,
+      skeleton: skeletonSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -358,6 +371,23 @@ async function inspect() {
       : path === 'polar-relay'
         ? polarWalk
         : await read(path, (raw) => raw, 'main')
+  if (document && typeof document === 'object' && 'kind' in document && document.kind === 'skeleton') {
+    const option = Object.keys(values).find((key) => key !== 'ir' && key !== 'pose')
+    if (option)
+      throw new EngineFault(issue('animation.option', { phase: 'validation', context: { option } }))
+    const plan = compileSkeleton(document)
+    if (values.ir) return plan.ir
+    const skeleton = inspectSkeleton(plan)
+    if (values.pose === undefined) return { ok: true, kind: 'skeleton', skeleton, rest: plan.rest }
+    const input = await read(values.pose, (raw) => raw, 'pose')
+    const pose = plan.read(input)
+    if (!pose.ok) throw new EngineFault(pose.error)
+    return { ok: true, kind: 'skeleton', skeleton, pose: pose.value }
+  }
+  if (values.pose !== undefined)
+    throw new EngineFault(
+      issue('animation.option', { phase: 'validation', context: { option: 'pose' } }),
+    )
   if (document && typeof document === 'object' && 'kind' in document && document.kind === 'blendTree') {
     const option = Object.keys(values).find(
       (key) => key !== 'ir' && (values.ir || !['at', 'driver'].includes(key)),
