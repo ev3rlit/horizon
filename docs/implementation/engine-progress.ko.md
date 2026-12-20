@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 스키마 생성·패키징·CLI·언어 서버가 같은 모음을 사용
+
+- `9f9a86c` 뒤 `artifacts/engine/document-types-red.log`에서 음악, 재생 기록, 입자, 방출 기록, 검사 도구의 JSON·YAML 진단과 빈 파일 자동완성 13건을 재현했다. `src/engine/schemas/{schema,compile,index}.ts`에 [스키마 모음](../schemas.ko.md)을 도입했다. 검증기 이름, `kind`와 파일 확장자, 원문 경로를 데이터로 선언하고 내장·사용자 모음을 추가·삭제·교체한다. 실제 실행 코드는 호스트에서만 등록한다. `scripts/{schema.mjs,core-package.mjs,inspect-game.ts,language-server.ts}`와 `src/engine/language/index.ts`가 이를 공유한다.
+- `schemas-set-first.log`에서 Zod의 비열거형 `~standard`를 포착했다. 내보낼 속성만 복사한 뒤 순수 데이터 검사를 적용했다. `schemas-lang-first.log`와 `tests/composition-{document-types,schema-set}.test.ts`에서 기존 스키마 48개가 바이트까지 일치했고 관련 24건이 통과했다. `schemas-stdio.log`에서 `tests/language{,-server,-protocol}*.mjs` 중 실제 프로토콜과 서버 검사가 별칭, 등록 오류와 UTF-16 위치를 확인했다. `docs/language-server.ko.md`와 `docs/schemaSet.schema.json`을 갱신했다.
+- `tests/{schema-contracts,consumer}.mjs`를 통해 Go 유효성 검사와 설치 검사를 연결했다. `schemas-link.log` 스키마 49종·52허용·95거부, 타입, 언어 119건·합성 770건·11월드, `schemas-guide.log` 예제 2건, `schemas-isolated.log` 분리 빌드와 기본 9월드, `schemas-installed.log` 임시 npm 설치와 CLI·LSP 검사가 통과했다. `package.json`·설치 테스트의 다른 수정과 지형 월드 스키마는 보존했다.
+- 다음은 `parts-language-red.log`의 미해결 6건이다. 구성 요소를 교체하거나 제거할 때 바로 앞 상태를 찾고, 연결 대상은 최종 구성을 기준으로 탐색한다. JSON·YAML의 원문 이동과 제안 적용을 실제 결과와 대조한다.
+
 ## 2026-12-20 KST · 실제 두 녹음의 PCM 혼합, 실패 원자성과 외부 신호 비교
 
 - `5e8f0d6`의 [음악 기록](../audio.ko.md#재생-기록을-pcm으로-듣기)에 `mixInto`를 연결했다. `src/engine/audio/{pcm,envelope,soundtrack,index}.ts`에서 주파수별 첫 프레임과 남은 소수 시각을 분리해 전환을 읽는다. 입력은 ±1 이내의 채널별 f32, 출력 과부하는 거부·제한·그대로 보존 중 선택한다. 각 블록은 모든 샘플의 검사를 통과한 뒤 한 번만 게시한다. 장치와 파일 객체가 IR에 들어가지 않는다.

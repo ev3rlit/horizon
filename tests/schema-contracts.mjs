@@ -98,6 +98,14 @@ import {
 } from '../src/engine/vfx/index.ts'
 import { music, stem, onOutput, crossfade, replaceRoute, soundtrack } from '../src/engine/audio/index.ts'
 import { range, quantity } from '../src/engine/units/index.ts'
+import {
+  standardSchemas,
+  schemaAlias,
+  schemaSet,
+  useSchema,
+  removeSchema,
+  replaceSchema,
+} from '../src/engine/schemas/index.ts'
 
 const cases = []
 function accept(schema, input, label = 'portable') {
@@ -405,6 +413,26 @@ const run = program.create()
 run.advanceTo(1)
 assert.equal(run.read(gauge), 12)
 accept('clock', config)
+const dialect = schemaSet(
+  'Deck',
+  standardSchemas.ir,
+  removeSchema('emission'),
+  replaceSchema(schemaAlias('music', useSchema('music', 'music'))),
+  schemaAlias('tune', useSchema('music')),
+)
+accept('schemaSet', dialect, 'nested edition of the registered schema set')
+reject('schemaSet', dialect, 'external path cannot name a host binding', (doc) => {
+  doc.parts[2].entry.key = '../music'
+})
+reject('schemaSet', dialect, 'invalid root discriminator', (doc) => {
+  doc.parts[2].entry.tags = ['bad id']
+})
+reject('schemaSet', dialect, 'unknown replacement', (doc) => {
+  doc.parts[1].kind = 'edit'
+})
+reject('schemaSet', dialect, 'computed selector', (doc) => {
+  doc.parts[0].parts[0].script = 'run()'
+})
 const theme = music(
   'Pass',
   music('Ridge', stem('wind'), stem('water'), onOutput('cross', crossfade('water', seconds(5)))),

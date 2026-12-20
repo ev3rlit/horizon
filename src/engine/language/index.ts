@@ -4,9 +4,7 @@ import { sourceText } from '../source-text.js'
 import { checkTree } from '../declarations.js'
 import {
   gameSchema,
-  eventBatchSchema,
   deliveryReportSchema,
-  failureReportSchema,
   replaySchema,
   recordingSchema,
   changeSchema,
@@ -22,17 +20,14 @@ import { domainSchema } from '../domains/schema.js'
 import { meterSchema } from '../domains/audio.js'
 import { motionSchema } from '../domains/motion.js'
 import { scenarioSchema } from '../scenario.js'
-import { saveSchema, persistenceSchema } from '../persistence/schema.js'
-import { intentSchema, editSchema } from '../intent/schema.js'
-import { behaviorSchema } from '../ai/schema.js'
-import { pluginSchema, pluginLockSchema } from '../plugins/schema.js'
+import { saveSchema } from '../persistence/schema.js'
+import { pluginSchema } from '../plugins/schema.js'
 import type { registry as createRegistry } from '../plugins/index.js'
 import { uiSchema } from '../ui/schema.js'
 import { clockSchema, compileClock } from '../chrono/composition.js'
-import { taskSchema } from '../tasks.js'
 import { streamingSchema } from '../streaming/schema.js'
 import { signalsSchema } from '../signals/schema.js'
-import { measureSchema, measureKindSchema } from '../units/index.js'
+import { measureSchema } from '../units/index.js'
 import { trackSchema } from '../animation/track.js'
 import { clipSchema } from '../animation/clip.js'
 import { blendTreeSchema } from '../animation/tree.js'
@@ -44,6 +39,7 @@ import { surfaceSchema } from '../field/surface.js'
 import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { reportNodes } from '../trials/capture.js'
 import { bundleSchema, querySchema, openCatalogs, type Catalogs } from '../game-data/index.js'
+import { schemaSetSchema, standardSchemas, type SchemaPlan } from '../schemas/index.js'
 import { cursor } from './cursor.js'
 import { linkedSuggestions, links } from './links.js'
 import { descend, suggest, type Suggestion } from './suggest.js'
@@ -74,67 +70,22 @@ const linked = new Set<z.ZodType>([
   skeletonSchema,
 ])
 
-const tagged = new Map<string, z.ZodType>([
-  ['batch', eventBatchSchema],
-  ['game.failures', failureReportSchema],
-  ['network', networkSchema],
-  ['everlight.room', roomSchema],
-  ['domain', domainSchema],
-  ['meter', meterSchema],
-  ['verticalBody', motionSchema],
-  ['scenario', scenarioSchema],
-  ['everlight.save', saveSchema],
-  ['everlight.snapshot', snapshotSchema],
-  ['intent', intentSchema],
-  ['scenario.edit', editSchema],
-  ['behavior', behaviorSchema],
-  ['persistence', persistenceSchema],
-  ['plugins', pluginSchema],
-  ['plugin.lock', pluginLockSchema],
-  ['task', taskSchema],
-  ['streaming', streamingSchema],
-  ['trials', trialsSchema],
-  ['signals', signalsSchema],
-  ['scalarField', fieldSchema],
-  ['surface', surfaceSchema],
-  ['track', trackSchema],
-  ['clip', clipSchema],
-  ['blendTree', blendTreeSchema],
-  ['skeleton', skeletonSchema],
-  ['rig', rigSchema],
-  ['playhead', playheadSchema],
-  ...measureKindSchema.options.map((id): [string, z.ZodType] => [id, measureSchema]),
-])
-function schemaOf(doc: unknown, name: string) {
+/** Untagged older documents still support content-based selection. A
+ * registered kind wins over the file name, including during a rename. */
+function infer(doc: unknown) {
   if (Array.isArray(doc)) {
     const first = doc[0]?.kind
-    if ((doc[0] && typeof doc[0] === 'object' && 'result' in doc[0]) || /\.trialReport\./.test(name))
-      return trialReportSchema
-    if (first === 'panel' || /\.ui\./.test(name)) return uiSchema
-    if (first || /\.changes\./.test(name)) return changeSchema
-    return replaySchema
+    if (doc[0] && typeof doc[0] === 'object' && 'result' in doc[0]) return trialReportSchema
+    if (first === 'panel') return uiSchema
+    return first ? changeSchema : replaySchema
   }
   if (doc && typeof doc === 'object') {
-    if ('kind' in doc && typeof doc.kind === 'string' && tagged.has(doc.kind))
-      return tagged.get(doc.kind)!
-    if (/\.signals\./.test(name)) return signalsSchema
-    if (/\.meter\./.test(name)) return meterSchema
-    if (/\.motion\./.test(name)) return motionSchema
-    if (/\.measure\./.test(name)) return measureSchema
-    if (/\.surface\./.test(name)) return surfaceSchema
-    if (/\.field\./.test(name)) return fieldSchema
-    if (/\.track\./.test(name)) return trackSchema
-    if (/\.clip\./.test(name)) return clipSchema
-    if (/\.blendTree\./.test(name)) return blendTreeSchema
-    if (/\.playhead\./.test(name)) return playheadSchema
-    if (/\.rig\./.test(name)) return rigSchema
-    if (/\.skeleton\./.test(name)) return skeletonSchema
     if ('terrain' in doc) return worldSchema
-    if (('remaining' in doc && 'items' in doc) || /\.delivery\./.test(name)) return deliveryReportSchema
+    if ('remaining' in doc && 'items' in doc) return deliveryReportSchema
     if ('origin' in doc) return clockSchema
     if ('format' in doc) return bundleSchema
     if ('select' in doc) return querySchema
-    if ('through' in doc || /\.recording\./.test(name)) return recordingSchema
+    if ('through' in doc) return recordingSchema
   }
   return gameSchema
 }
@@ -143,8 +94,19 @@ type Sources = {
   features?: GameLibrary & { catalog(): object }
   data?: Catalogs
   registry?: ReturnType<typeof createRegistry>
+  schemas?: SchemaPlan
 }
-export function languageTools({ features, data, registry }: Sources = {}) {
+export function languageTools({
+  features,
+  data,
+  registry,
+  schemas: catalog = standardSchemas,
+}: Sources = {}) {
+  function schemaOf(doc: unknown, name: string): z.ZodType {
+    const tag = doc && typeof doc === 'object' && 'kind' in doc ? doc.kind : undefined
+    const selected = catalog.match(tag, name)
+    return selected ? catalog.validator(selected.id)! : infer(doc)
+  }
   const tools = reviewer({ features, data })
   const schemas = new Map<z.ZodType, object>()
   let library: object | undefined
@@ -171,6 +133,10 @@ export function languageTools({ features, data, registry }: Sources = {}) {
     const result = source.read()
     if (!result.ok) return source.diagnose(result.error)
     const schema = schemaOf(result.value, doc.name)
+    if (schema === schemaSetSchema) {
+      const linked = catalog.link(result.value)
+      return linked.ok ? [] : source.diagnose(linked.error)
+    }
     if (linked.has(schema)) {
       const report = tools.validate(source)
       return report.ok ? [] : report.locations

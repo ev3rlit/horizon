@@ -32,3 +32,28 @@ for (const id of ['simulation.forest', 'simulation.missing']) {
     },
   )
 }
+
+for (const key of ['music', 'unknown']) {
+  test(
+    'LSP takes a project schema set over stdio and reports exact unresolved bindings · ' + key,
+    { timeout: 20000 },
+    async () => {
+      await exerciseLanguageServer(
+        process.execPath,
+        ['--import', 'tsx', 'scripts/language-server.ts', '--stdio'],
+        process.cwd(),
+        undefined,
+        {
+          kind: 'schemaSet',
+          version: 1,
+          id: key === 'unknown' ? 'Unavailable' : 'Music',
+          parts: [
+            { kind: 'useSchema', id: 'arrangement', key, tags: ['music'] },
+            { kind: 'useSchema', id: 'visual', key: 'vfx', tags: ['vfx'] },
+            { kind: 'useSchema', id: 'schemaSet', key: 'schemaSet', tags: ['schemaSet'] },
+          ],
+        },
+      )
+    },
+  )
+}

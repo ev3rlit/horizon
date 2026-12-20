@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
 import { declarationSource } from '../src/engine/authoring'
+import { compileSchemas, inspectSchemas, standardSchemas } from '../src/engine/schemas'
 import { z } from 'zod'
 import {
   compileGame,
@@ -8,99 +9,56 @@ import {
   asIssue,
   issue,
   errorSchema,
-  changeSchema,
-  snapshotSchema,
   restoreGame,
   verifyReplay,
-  failureReportSchema,
   type GamePlan,
   standardAlgebra,
   type EffectChange,
   type EngineIssue,
   expandGame,
   EngineFault,
-  gameSchema,
   replaySchema,
-  recordingSchema,
-  eventBatchSchema,
-  deliveryReportSchema,
   timeline,
   type Decision,
   type Output,
   type Trace,
 } from '../src/engine/composition'
-import { defineWorld, worldSchema } from '../src/engine/world'
+import { defineWorld } from '../src/engine/world'
 import { evaluate } from '../src/engine/time'
 import { geometryGraph, geometryOrder } from '../src/engine/compile'
 import { meridian } from '../src/meridian/composition'
 import { polarWalk } from '../src/level/composition'
 import { gamePlugins } from '../works/plugins'
-import { pluginSchema, pluginLockSchema } from '../src/engine/plugins'
 import { featuresFor, gameFeatures } from '../works/library'
-import { clockSchema, compileClock, duration, instant, seconds, span } from '../src/engine/chrono'
-import { bundleSchema, querySchema, openCatalogs } from '../src/engine/game-data'
-import {
-  compileDomain,
-  compileMeter,
-  compileMotion,
-  motionSource,
-  domainSchema,
-  meterSchema,
-  motionSchema,
-} from '../src/engine/domains'
-import {
-  intentSchema,
-  editSchema,
-  solveIntent,
-  evaluateIntent,
-  editScenario,
-} from '../src/engine/intent'
-import {
-  networkSchema,
-  protocolSchema,
-  roomSchema,
-  compileNetwork,
-  inspectRoom,
-  projectRoom,
-} from '../src/engine/network'
-import { compileBehavior, behaviorSchema } from '../src/engine/ai'
-import { persistenceSchema, saveSchema, readSave } from '../src/engine/persistence'
-import { streamingSchema, compileStreaming } from '../src/engine/streaming'
-import {
-  trialsSchema,
-  trialReportSchema,
-  compileTrials,
-  maxTrialWorkers,
-  until,
-} from '../src/engine/trials'
+import { compileClock, duration, instant, seconds, span } from '../src/engine/chrono'
+import { querySchema, openCatalogs } from '../src/engine/game-data'
+import { compileDomain, compileMeter, compileMotion, motionSource } from '../src/engine/domains'
+import { solveIntent, evaluateIntent, editScenario } from '../src/engine/intent'
+import { compileNetwork, inspectRoom, projectRoom } from '../src/engine/network'
+import { compileBehavior } from '../src/engine/ai'
+import { readSave } from '../src/engine/persistence'
+import { compileStreaming } from '../src/engine/streaming'
+import { compileTrials, maxTrialWorkers, until } from '../src/engine/trials'
 import { nodeWorkers } from '../src/engine/trials/node'
-import { measureSchema, measureKindSchema, measureResult, quantity } from '../src/engine/units'
-import { signalsSchema, compileSignals, type SignalPlan } from '../src/engine/signals'
+import { measureKindSchema, measureResult, quantity } from '../src/engine/units'
+import { compileSignals, type SignalPlan } from '../src/engine/signals'
 import {
   compileTrack,
-  trackSchema,
   inspectTrack,
   compileClip,
-  clipSchema,
   inspectClip,
   compileBlendTree,
   inspectBlendTree,
-  blendTreeSchema,
-  playheadSchema,
   compilePlayhead,
   compileSkeleton,
   inspectSkeleton,
-  skeletonSchema,
   compileRig,
   inspectRig,
-  rigSchema,
 } from '../src/engine/animation'
 import {
   compileField,
-  fieldSchema,
   inspectField,
   compileSurface,
-  surfaceSchema,
   inspectSurface,
   type Point,
 } from '../src/engine/field'
@@ -109,23 +67,11 @@ import {
   compileVfxSequence,
   inspectVfx,
   inspectVfxSequence,
-  vfxSchema,
-  vfxSequenceSchema,
-  emissionSchema,
   type Emission,
 } from '../src/engine/vfx'
-import {
-  compileMusic,
-  compileSoundtrack,
-  inspectMusic,
-  inspectSoundtrack,
-  musicSchema,
-  soundtrackSchema,
-} from '../src/engine/audio'
-import { compileInspector, inspectorSchema, type InspectorPlan } from '../src/engine/inspection'
-import { uiSchema } from '../src/engine/ui'
-import { taskSchema } from '../src/engine/tasks'
-import { compileScenario, scenarioSchema } from '../src/engine/scenario'
+import { compileMusic, compileSoundtrack, inspectMusic, inspectSoundtrack } from '../src/engine/audio'
+import { compileInspector, type InspectorPlan } from '../src/engine/inspection'
+import { compileScenario } from '../src/engine/scenario'
 
 type DocumentSource = ReturnType<typeof declarationSource>
 const sources: Partial<Record<'main' | 'replay' | 'behavior' | 'pose', DocumentSource>> = {}
@@ -217,6 +163,7 @@ async function inspect() {
       replay: { type: 'string' },
       workers: { type: 'string' },
       schema: { type: 'string' },
+      schemas: { type: 'boolean' },
       ir: { type: 'boolean' },
       trace: { type: 'boolean' },
       catalog: { type: 'boolean' },
@@ -268,7 +215,9 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|surface|music|soundtrack|vfx|vfxSequence|emission|inspector|track|clip|blendTree|playhead|skeleton|rig|ui>',
+        'everlight-inspect --schemas [--ir]',
+        'everlight-inspect <schemaSet> [--ir|--schema=<id>|--inspector=<file>]',
+        'everlight-inspect --schema=<' + standardSchemas.entries.map((s) => s.id).join('|') + '>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -317,6 +266,21 @@ async function inspect() {
     if (!result.ok) throw new EngineFault(result.error)
     return result.value
   }
+  if (values.schemas || values.schema !== undefined) {
+    const allowed = values.schemas ? ['schemas', 'ir'] : ['schema']
+    const option = Object.keys(values).find((key) => !allowed.includes(key))
+    if (option || positionals.length > (values.schemas ? 0 : 1))
+      throw new EngineFault(
+        issue('schemas.option', { phase: 'validation', context: { option: option ?? 'file' } }),
+      )
+    if (values.schemas) return values.ir ? standardSchemas.ir : inspectSchemas(standardSchemas)
+    const catalog = positionals.length
+      ? await read(positionals[0], (raw) => compileSchemas(raw), 'main')
+      : standardSchemas
+    const result = catalog.json(values.schema!)
+    if (!result.ok) throw new EngineFault(result.error)
+    return result.value
+  }
   if (values.packages) {
     if (positionals.length || Object.keys(values).some((key) => !['packages', 'search'].includes(key)))
       throw Error('--packages에는 --search만 함께 지정할 수 있습니다.')
@@ -329,7 +293,7 @@ async function inspect() {
       Object.keys(values).some((key) => !['plugins', 'lock'].includes(key)))
   )
     throw Error('--lock에는 --plugins로 선택 파일 하나를 지정하세요.')
-  if (values.plugins !== undefined && (values.operations || values.schema !== undefined))
+  if (values.plugins !== undefined && values.operations)
     throw Error('--plugins는 게임 조합, 시나리오, 의도와 선택한 기능의 조회에 사용합니다.')
   const selected =
     values.plugins !== undefined ? await read(values.plugins, gamePlugins.link) : undefined
@@ -338,112 +302,6 @@ async function inspect() {
   if (values.search !== undefined) return features.search(values.search)
   if (values.catalog) return features.catalog()
   if (values.operations) return standardAlgebra.catalog()
-  if (values.schema) {
-    const schema = z
-      .enum([
-        'world',
-        'game',
-        'replay',
-        'recording',
-        'batch',
-        'delivery',
-        'clock',
-        'bundle',
-        'query',
-        'scenario',
-        'error',
-        'failures',
-        'changes',
-        'snapshot',
-        'task',
-        'domain',
-        'meter',
-        'motion',
-        'intent',
-        'edit',
-        'network',
-        'protocol',
-        'room',
-        'behavior',
-        'persistence',
-        'save',
-        'plugins',
-        'pluginLock',
-        'streaming',
-        'trials',
-        'trialReport',
-        'measure',
-        'signals',
-        'field',
-        'surface',
-        'music',
-        'soundtrack',
-        'vfx',
-        'vfxSequence',
-        'emission',
-        'inspector',
-        'track',
-        'clip',
-        'blendTree',
-        'playhead',
-        'skeleton',
-        'rig',
-        'ui',
-      ])
-      .parse(values.schema)
-    return {
-      world: worldSchema,
-      game: gameSchema,
-      replay: replaySchema,
-      recording: recordingSchema,
-      batch: eventBatchSchema,
-      delivery: deliveryReportSchema,
-      clock: clockSchema,
-      bundle: bundleSchema,
-      query: querySchema,
-      scenario: scenarioSchema,
-      error: errorSchema,
-      failures: failureReportSchema,
-      changes: changeSchema,
-      snapshot: snapshotSchema,
-      task: taskSchema,
-      domain: domainSchema,
-      meter: meterSchema,
-      motion: motionSchema,
-      intent: intentSchema,
-      edit: editSchema,
-      network: networkSchema,
-      protocol: protocolSchema,
-      room: roomSchema,
-      behavior: behaviorSchema,
-      persistence: persistenceSchema,
-      save: saveSchema,
-      plugins: pluginSchema,
-      pluginLock: pluginLockSchema,
-      streaming: streamingSchema,
-      trials: trialsSchema,
-      trialReport: trialReportSchema,
-      measure: measureSchema,
-      signals: signalsSchema,
-      field: fieldSchema,
-      surface: surfaceSchema,
-      music: musicSchema,
-      soundtrack: soundtrackSchema,
-      vfx: vfxSchema,
-      vfxSequence: vfxSequenceSchema,
-      emission: emissionSchema,
-      inspector: inspectorSchema,
-      track: trackSchema,
-      clip: clipSchema,
-      blendTree: blendTreeSchema,
-      playhead: playheadSchema,
-      skeleton: skeletonSchema,
-      rig: rigSchema,
-      ui: uiSchema,
-    }[schema].toJSONSchema({
-      io: 'input',
-    })
-  }
   if (positionals.length !== 1)
     throw Error('월드, 게임, 카탈로그 파일 하나 또는 meridian, polar-relay를 지정하세요.')
   const [path] = positionals
@@ -457,6 +315,18 @@ async function inspect() {
     const result = read(input)
     if (!result.ok) throw new EngineFault(result.error)
     return { id: ir.id, rows, steps, values: result.value }
+  }
+  if (document && typeof document === 'object' && 'kind' in document && document.kind === 'schemaSet') {
+    const option = Object.keys(values).find((key) => !['ir', 'inspector'].includes(key))
+    if (option)
+      throw new EngineFault(issue('schemas.option', { phase: 'validation', context: { option } }))
+    const plan = compileSchemas(document)
+    if (values.ir) return plan.ir
+    const schemas = inspectSchemas(plan)
+    const info = { ok: true, kind: 'schemaSet', schemas }
+    if (values.inspector === undefined) return info
+    const inspection = await read(values.inspector, (raw) => inspectRows(compileInspector(raw), schemas))
+    return { ...info, inspection }
   }
   if (
     document &&

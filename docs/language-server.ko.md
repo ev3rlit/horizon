@@ -163,3 +163,7 @@ assert.deepEqual(review.posture.pose.joints.Toe.position, [0, 0.1, 0.2])
 ### 지면에서 발을 띄울 거리 연결하기
 
 [발 보정](animation.ko.md#경사진-지면에서-발바닥-맞추기)의 `constraints[i].projection.clearance`가 `drive`이면 `id` 위치에서 골격과 단위가 같은 길이 채널을 제안한다. 블렌드 트리에서는 모든 정지점에 같은 이름과 단위의 채널이 하나씩 있어야 한다. **정의로 이동**은 해당 이름이 선언된 각 클립으로 연결된다. 회전용 각도 채널은 길이에 연결할 수 없다.
+
+## 프로젝트별 확장자와 스키마
+
+[검증기 모음](schemas.ko.md)을 `initializationOptions.schemas`에 전달하면 편집기에서 자체 파일 확장자를 쓸 수 있습니다. 문서의 `kind`가 등록되어 있으면 해당 형식을 우선합니다. 작성 중인 빈 `.music.json`에는 `id`, `kind`, `parts`와 `version`을 제안합니다. `.soundtrack.yaml`은 `music`과 `outputs`를, `.emission.json`은 공간·위치·법선과 시드를 받습니다. `.schemaSet.json`에서 검증기 이름을 잘못 쓰면 `schemas.binding`이 해당 값의 위치를 알려 줍니다.

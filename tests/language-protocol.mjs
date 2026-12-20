@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createProtocolConnection } from 'vscode-languageserver/node'
 
-export async function exerciseLanguageServer(command, args, cwd = process.cwd(), plugins) {
+export async function exerciseLanguageServer(command, args, cwd = process.cwd(), plugins, schemas) {
   const server = spawn(command, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] })
   const closing = once(server, 'close')
   let stderr = ''
@@ -57,7 +57,7 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
   const close = (uri) => next('textDocument/didClose', { textDocument: { uri } })
   try {
     const ready = session.sendRequest('initialize', {
-      ...(plugins && { initializationOptions: { plugins } }),
+      ...((plugins || schemas) && { initializationOptions: { plugins, schemas } }),
       processId: null,
       rootUri: null,
       capabilities: {
@@ -65,6 +65,16 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
         textDocument: { publishDiagnostics: { versionSupport: true, relatedInformation: true } },
       },
     })
+    if (schemas?.id === 'Unavailable') {
+      await assert.rejects(ready, (e) => {
+        assert.equal(e.code, -32602)
+        assert.equal(e.data.retry, false)
+        assert.equal(e.data.issue.code, 'schemas.binding')
+        assert.deepEqual(e.data.issue.path, ['parts', 0, 'key'])
+        return true
+      })
+      return
+    }
     if (plugins?.requires[0].id === 'simulation.missing') {
       await assert.rejects(ready, (e) => {
         assert.equal(e.code, -32602)
@@ -82,6 +92,52 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     assert.ok(initial.capabilities.completionProvider)
     assert.equal(initial.capabilities.definitionProvider, true)
     await session.sendNotification('initialized', {})
+    if (schemas) {
+      const sheet = 'file:///work/악보.arrangement.json'
+      const blank = await open(sheet, 'json', '{}')
+      assert.ok(blank.diagnostics.length > 0)
+      const offered = await complete(sheet, column(1))
+      const keys = offered.items.map((item) => item.label).sort()
+      assert.deepEqual(keys, ['id', 'kind', 'parts', 'version'])
+      const track = JSON.stringify({
+        kind: 'music',
+        id: 'Deck',
+        version: 1,
+        parts: [{ kind: 'stem', id: 'wind' }],
+      })
+      assert.deepEqual((await change(sheet, 2, { text: track })).diagnostics, [])
+      const vfx = 'untitled:glow.yaml'
+      const partial =
+        'kind: vfx\nversion: 1\nid: Metal\nparts:\n  - kind: particles\n    id: marks\n    '
+      await open(vfx, 'yaml', partial)
+      const choices = await complete(vfx, row(6, 4))
+      assert.deepEqual(choices.items.map((x) => x.label).sort(), [
+        'after',
+        'appearance',
+        'delays',
+        'motion',
+      ])
+      const invalid = 'untitled:bad.schemaSet.json'
+      const catalog = JSON.stringify({
+        kind: 'schemaSet',
+        version: 1,
+        id: 'Missing',
+        parts: [{ kind: 'useSchema', id: 'M', key: 'unknown', tags: [] }],
+      })
+      const failed = await open(invalid, 'json', catalog)
+      assert.equal(failed.diagnostics[0].code, 'schemas.binding')
+      assert.deepEqual(
+        failed.diagnostics[0].range,
+        range(catalog.indexOf('"unknown"'), catalog.indexOf('"unknown"') + 9),
+      )
+      for (const url of [sheet, vfx, invalid]) assert.deepEqual((await close(url)).diagnostics, [])
+      await session.sendRequest('shutdown')
+      await session.sendNotification('exit')
+      const [code] = await closing
+      assert.equal(code, 0, stderr)
+      assert.equal(stderr, '')
+      return { suggested: keys }
+    }
     if (plugins) {
       const declaration = 'version: 1\ncompose:\n  - use: gr\n    options: {id: Pear, trees: 2}\n'
       const diagnostic = await open(yaml, 'yaml', declaration)

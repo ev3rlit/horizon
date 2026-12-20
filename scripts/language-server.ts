@@ -12,6 +12,7 @@ import {
 import { TextDocument } from 'vscode-languageserver-textdocument'
 import { diagnosticPage } from '../src/engine/authoring'
 import { languageTools } from '../src/engine/language'
+import { standardSchemas } from '../src/engine/schemas'
 import { openCatalogs } from '../src/engine/game-data'
 import type { DeclarationText } from '../src/engine/review'
 import { gamePlugins } from '../works/plugins'
@@ -28,6 +29,14 @@ const documents = new Map<string, TextDocument>()
 const limit = 4 * 1024 * 1024
 let related = false
 connection.onInitialize(({ capabilities, initializationOptions }) => {
+  const declarations: unknown = initializationOptions?.schemas
+  const catalog = declarations === undefined ? undefined : standardSchemas.link(declarations)
+  if (catalog && !catalog.ok)
+    return new ResponseError(ErrorCodes.InvalidParams, catalog.error.code, {
+      retry: false,
+      issue: catalog.error,
+    })
+  const defaults = { ...sources, schemas: catalog?.value }
   const selection: unknown = initializationOptions?.plugins
   if (selection !== undefined) {
     const linked = gamePlugins.resolve(selection)
@@ -36,8 +45,8 @@ connection.onInitialize(({ capabilities, initializationOptions }) => {
         retry: false,
         issue: linked.error,
       })
-    tools = languageTools({ features: linked.value.features, ...sources })
-  }
+    tools = languageTools({ features: linked.value.features, ...defaults })
+  } else tools = languageTools({ features: gameFeatures, ...defaults })
   related = capabilities.textDocument?.publishDiagnostics?.relatedInformation === true
   return {
     capabilities: {
