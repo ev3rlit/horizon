@@ -1111,6 +1111,39 @@ everlight query formula Scout -f "$game" --replay "$inputs" --at 5.5s --expressi
 - `--include Learned,Progress`는 각 결과의 `relations`에 해당 연결을 담는다. 이름 질의에 이미 있는 관계도 유지한다. 역방향을 따라가도 연결의 `from`과 `to`는 선언한 방향이다. 관계의 숙련도나 단계는 `fields`에서 읽는다.
 - `--query` 문서에서는 `{"related":{"entity":"Sun","relation":"Membership","reverse":true},"include":["Learned","Progress"]}`처럼 쓴다. 세션에서도 같은 조건을 쓸 수 있다.
 
+### 게임에 질의를 등록하고 조건 좁히기
+
+앞에서 만든 Medic은 부상 전 `Health.current`가 45, 부상 후에는 38이다. 살아 있으며 현재 체력이 40보다 낮은 대상을 찾는다. `Living`은 게임에 넣기 전에도 다른 질의의 재료로 쓸 수 있다.
+
+```sh
+everlight create predicate above -f medic.current.json --value 0 --pass-through |
+  everlight create query Living --requires '["Health"]' --predicate - --pass-through > living.query.json
+cat > low.terms.yaml <<'YAML'
+where:
+  kind: below
+  left: { kind: ref, component: Health, path: [current] }
+  right: 40
+orderBy:
+  - { value: { kind: ref, component: Health, path: [current] }, direction: asc }
+limit: 2
+YAML
+everlight compose query Critical -f living.query.json --with low.terms.yaml --pass-through |
+  everlight compose game -f medic.game.json --with - --pass-through > triage.game.json
+everlight get queries -f triage.game.json --json > triage.queries.json
+everlight export query Critical -f triage.game.json --pass-through > urgent.query.json
+everlight get entities --named Critical -f triage.game.json --json > stable.json
+everlight get entities --named Critical -f triage.game.json --replay medic.replay.json \
+  --at 1s --select Health.current --json > critical.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./triage.queries.json').value.items,[require('./urgent.query.json')])
+  a.deepEqual(require('./stable.json').value.items,[])
+  a.deepEqual(require('./critical.json').value.items,[{id:'Medic',values:{'Health.current':38}}])"
+```
+
+- `get schema named-query`는 게임에 등록하는 선언, `get schema query-terms`는 합성할 조건, `get schema entity-query`는 실행 시 적용할 추가 필터다. `get schema query`는 게임 데이터 카탈로그의 조회 형식이다.
+- `compose query`의 `--with`는 조건 객체 또는 완성된 질의를 받는다. 엔진의 `refine`은 필수 컴포넌트와 포함할 관계를 합치고 두 조건을 모두 만족하도록 한다. 새 정렬·제한·순회·공간 범위를 주면 해당 설정이 교체된다.
+- `create query`의 `--include`, `--order-by`는 JSON 배열, `--traverse`와 `--within`은 JSON 객체다. 예를 들어 `--traverse '{"start":"A","relation":"Supplies"}'`로 시작점과 관계를 지정한다. 공간 범위는 좌표, 중심, 반경, 단위와 좌표계를 담는다.
+
 ## 같은 검사 도구로 여러 응답 읽기
 
 [scout.inspector.yaml](../examples/scout.inspector.yaml)은 Scout 조회의 JSON 응답을 받아 열과 보온의 합, 이동 속도를 두 줄로 표시한다. 한 번 만든 도구를 서로 다른 시각에 재사용해 보자.

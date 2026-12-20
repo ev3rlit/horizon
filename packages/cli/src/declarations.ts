@@ -50,6 +50,7 @@ import { gamePartSchemas, gameRecipes } from './game-authoring.js'
 import { memberResources } from './members.js'
 import { numericResource } from './type-authoring.js'
 import { structResources } from './struct-authoring.js'
+import { queries } from './query-authoring.js'
 import { portResource } from './ports.js'
 import { wiringResource } from './wiring.js'
 import { signalRecipes } from './signal-authoring.js'
@@ -547,6 +548,7 @@ export const declarations = [
   ...memberResources,
   numericResource,
   ...structResources,
+  queries,
   portResource,
   wiringResource,
   calendarClock,

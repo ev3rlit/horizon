@@ -1,4 +1,4 @@
-import { initialChangeSchema, ref } from './core.js'
+import { referenceSchema, ref } from './core.js'
 import { related } from './core-rules.js'
 import { componentLocation } from './component-authoring.js'
 import { entityId } from './program.js'
@@ -6,7 +6,7 @@ import { reject } from './protocol.js'
 
 export const fieldOptions = {
   via: entityId.describe('Relation to a component on another entity').optional(),
-  path: initialChangeSchema.shape.target.shape.path.describe(
+  path: referenceSchema.shape.path.describe(
     'JSON array of field names below the component, e.g. ["current"]',
   ),
 }

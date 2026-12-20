@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E22 · EML-3·5·9 이름 있는 질의와 공간 조건
+
+- `src/{core-queries,query-authoring,declarations}.ts`의 `create query`와 `compose query`가 코어 `query`·`refine`을 호출한다. `get queries`와 `export query`는 게임·세션에서 연결한 선언을 다시 읽는다. `named-query`와 `query-terms` 스키마를 등록했고 `src/field-operand.ts`도 새 공개 `referenceSchema`에서 경로를 얻는다.
+- `tests/named-queries.test.ts`에서 처음에는 미등록 리소스, 두 번째는 합쳐서 129개가 된 조건이 `command.result`로 분류되는 현상을 재현했다. 이제 `schema.invalid`와 추가한 `requires` 원문을 반환한다. 5m 경계와 동률·상위 2개·생성·삭제를 실제 세션과 `select`로 대조해 빈 결과→B,C→C,D. 빈 추가·중복 제거·조건 결합·관계 포함을 확인했다. `node --import tsx --test packages/cli/tests/{named-queries,field-query,field-operands,entity-relations,entity-fields}.test.ts` 15/15와 타입 검사, `test:schemas` 1,077개 컴파일·1,703개 승인·1,885개 거부 통과.
+- `guides/commands.ko.md` 블록에서 Living→Critical 등록 후 처음 0명, 부상 후 Medic 38을 확인했다. 근거 `artifacts/cli/phase-e22-{query-before,size-before,joined,wire}.log`. 설치본의 새 명령 검증은 남아 있다. 다음은 조립한 게임의 잘못된 질의·관계·타입을 해당 피연산자의 원문에 연결하는 것이다.
+
 ## 2026-12-20 KST · E21 · EML-4·9 규칙의 접근 선언과 실제 의존성
 
 - `src/{rule-authoring,members}.ts`에서 `create rule --access`, `get schema rule-access`, `export rule --emit access`와 `explain rule`을 연결했다. 이름이 없는 규칙도 선언을 유지한다. `compose rule`로 효과를 덧붙인 뒤 게임으로 연결할 때 실제 읽기·쓰기·발행·관계 접근을 코어가 확인한다. `members.ts`의 병행 변경은 분리했다.
