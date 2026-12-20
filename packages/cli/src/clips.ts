@@ -5,7 +5,12 @@ import { clipSummary, pose } from './track-contracts.js'
 import { clipSignalSchemas, connectClip } from './clip-signals.js'
 import { passThrough, readFile } from './contracts.js'
 import { source } from './input.js'
-import { clipRecipes, prepareClip as prepare, selectChannel } from './clip-authoring.js'
+import {
+  clipChannelNames,
+  clipRecipes,
+  prepareClip as prepare,
+  selectChannel,
+} from './clip-authoring.js'
 import { elapsed } from './program.js'
 import { text, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
@@ -19,6 +24,7 @@ export const clip: Resource = {
   aliases: ['clips'],
   summary: 'Named tracks read at one time with their own units, durations and playback modes',
   schemas: { clip: clipSchema, 'clip-summary': clipSummary, pose, ...clipSignalSchemas },
+  suggestions: { channel: clipChannelNames },
   operations: [
     ...clipRecipes,
     connectClip,
@@ -64,7 +70,7 @@ export const clip: Resource = {
       async run({ env }, args) {
         const time = elapsed(args.at)
         const plan = await prepare(env, args)
-        const row = args.channel && selectChannel(plan, args.channel, 'channel')
+        const row = args.channel && selectChannel(plan.ir, args.channel, 'channel')
         const values = unwrap(plan.read(time))
         return row ? values[row.id] : values
       },

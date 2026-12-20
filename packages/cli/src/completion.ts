@@ -59,8 +59,8 @@ async function suggest({ env, registry }: Call, words: string[]) {
     else if (option.type === 'boolean') supplied.set(option.key, 'true')
     else waiting = option.key
   }
-  const lookup = async (target?: Resource, path = 'file') => {
-    if (!target?.identifiers) return []
+  const lookup = async (target?: Resource, path = 'file', identify = target?.identifiers) => {
+    if (!target || !identify) return []
     const file = supplied.get(path),
       world = supplied.get('world'),
       session = supplied.get('session'),
@@ -93,7 +93,7 @@ async function suggest({ env, registry }: Call, words: string[]) {
     if (project && env.project !== project) return []
     const query: IdentifierQuery = { registry, env, file, world, data, plugins, session, room, peer }
     try {
-      return filter(await target.identifiers(query))
+      return filter(await identify(query))
     } catch {
       checkCancelled(env.signal)
       // An incomplete path or unavailable source offers no identifiers.
@@ -128,8 +128,8 @@ async function suggest({ env, registry }: Call, words: string[]) {
         resources.find((r) => r.kind === waiting),
         'game',
       )
-    if (resource.kind === 'clip' && waiting === 'channel')
-      return lookup(resources.find((r) => r.kind === 'channel'))
+    if (resource.suggestions && Object.hasOwn(resource.suggestions, waiting))
+      return lookup(resource, 'file', resource.suggestions[waiting])
     if (resource.kind === 'event' && waiting === 'entity')
       return lookup(resources.find((r) => r.kind === 'entity'))
     if (waiting === 'otherwise' && verb === 'compose' && resource.kind === 'behavior')

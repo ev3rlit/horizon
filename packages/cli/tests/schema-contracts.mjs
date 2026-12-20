@@ -372,6 +372,25 @@ try {
     async (argv, data) =>
       (await success(argv, { ...env, stdin: async () => JSON.stringify(data) })).value,
   )
+  const gaitEnv = { ...env, read: async (file) => gait.get(file) ?? env.read(file) }
+  const drive = [
+    'connect',
+    'blend-tree',
+    '-f',
+    gaitTree,
+    '--signal',
+    'gait.time.json',
+    '--driver',
+    'gait.speed.json',
+  ]
+  const rig = await success([...drive, '--targets', examples + 'gait.inlets.yaml', '--sample'], gaitEnv)
+  const treeDrive = await success(drive, gaitEnv)
+  const heel = await success([...drive, '--channel', 'heel'], gaitEnv)
+  assert.deepEqual(heel.value, treeDrive.value.heel)
+  assert.deepEqual(rig.value[0].signal.steps[0], heel.value.steps[0])
+  const badAxis = structuredClone(rig)
+  badAxis.value[0].signal.steps[0].driver.steps[0].to = 'Bogus'
+  sample(key('connect', 'blend-tree', 'response'), 'invalid nested driver unit', badAxis, false)
   const mixed = await success(
     [
       'compose',
@@ -383,10 +402,7 @@ try {
       '--weight',
       'gait.weight.json',
     ],
-    {
-      ...env,
-      read: async (file) => gait.get(file) ?? env.read(file),
-    },
+    gaitEnv,
   )
   assert.equal(mixed.value.steps[1].kind, 'blend')
   const wrongWeight = structuredClone(mixed)

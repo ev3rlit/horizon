@@ -4,6 +4,7 @@ import { blendTreeSchema, clipSchema, inspectBlendTree } from './core-animation.
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, source } from './input.js'
 import { prepareTree, treeRecipes } from './blend-authoring.js'
+import { connectTree } from './clip-signals.js'
 import { remapSource } from './locations.js'
 import { elapsed } from './program.js'
 import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
@@ -49,8 +50,16 @@ export const blendTree: Resource = {
     'blend-summary': blendSummary,
     'blend-preview': blendPreview,
   },
+  suggestions: {
+    async channel({ env, file }) {
+      if (!file) return []
+      const plan = await prepareTree(env, { file })
+      return plan.ir.stops[0].clip.channels.map(({ id }) => id)
+    },
+  },
   operations: [
     ...treeRecipes,
+    connectTree,
     operation({
       ...readFile,
       verb: 'validate',

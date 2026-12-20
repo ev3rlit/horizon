@@ -21,7 +21,7 @@ import {
 } from './input.js'
 import { mapSources } from './locations.js'
 import { inputFile, reject, unwrap, type Environment } from './protocol.js'
-import { operation, type Resource } from './registry.js'
+import { operation, type IdentifierQuery, type Resource } from './registry.js'
 import { clipSummary } from './track-contracts.js'
 
 const rows = clipSchema.shape.channels
@@ -35,8 +35,8 @@ export async function prepareClip(env: Environment, args: Source) {
   return doc.interpret((value) => unwrap(compileClipResult(value)))
 }
 
-export function selectChannel(plan: ClipPlan, id: string, operand: 'id' | 'channel') {
-  const row = plan.ir.channels.find((c) => c.id === id)
+export function selectChannel(clip: ClipPlan['ir'], id: string, operand: 'id' | 'channel') {
+  const row = clip.channels.find((c) => c.id === id)
   if (!row)
     reject(
       'channel.missing',
@@ -47,16 +47,18 @@ export function selectChannel(plan: ClipPlan, id: string, operand: 'id' | 'chann
   return row
 }
 
+export async function clipChannelNames({ env, file }: IdentifierQuery) {
+  if (!file) return []
+  return (await prepareClip(env, { file })).ir.channels.map(({ id }) => id)
+}
+
 export const channels: Resource = {
   kind: 'channel',
   aliases: ['channels'],
   identifier: entry.shape.id,
   summary: 'A named track in an animation clip',
   schemas: { channel: entry, 'clip-part': z.union([part, parts]) },
-  async identifiers({ env, file }) {
-    if (!file) return []
-    return (await prepareClip(env, { file })).ir.channels.map(({ id }) => id)
-  },
+  identifiers: clipChannelNames,
   operations: [
     operation({
       ...readFile,
@@ -89,7 +91,7 @@ export const channels: Resource = {
       args: input.extend({ emit: z.enum(['channel', 'track']).optional() }),
       result: z.union([entry, trackSchema]),
       async run({ env, command }, args) {
-        const row = selectChannel(await prepareClip(env, args), command.resource.id!, 'id')
+        const row = selectChannel((await prepareClip(env, args)).ir, command.resource.id!, 'id')
         return args.emit === 'track' ? row.track : row
       },
     }),

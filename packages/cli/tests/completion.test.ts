@@ -21,11 +21,13 @@ test('completion follows the executable registry and never runs extensions', asy
   const registry = createRegistry()
   let called = false
   const ids = ['Snow', 'Sun', 'Bad\nLine', '$(touch bad)']
+  const suggestions = { station: () => ids }
   const remove = registry.register({
     kind: 'forecast',
     aliases: ['forecasts'],
     summary: 'Forecast',
     identifiers: () => ids,
+    suggestions,
     operations: [
       operation({
         verb: 'predict',
@@ -33,7 +35,7 @@ test('completion follows the executable registry and never runs extensions', asy
         summary: 'Predict',
         permissions: ['read'],
         effect: 'read',
-        args: z.strictObject({ period: z.enum(['day', 'week']) }),
+        args: z.strictObject({ period: z.enum(['day', 'week']), station: z.string().optional() }),
         result: z.string(),
         run() {
           called = true
@@ -55,6 +57,18 @@ test('completion follows the executable registry and never runs extensions', asy
   assert.deepEqual(await direct('predict', 'forecasts', ''), ['Snow', 'Sun'])
   assert.deepEqual(await direct('predict', 'forecast', 'S', '--pe'), ['--period'])
   assert.deepEqual(await direct('predict', 'forecast', 'S', '--period', 'w'), ['week'])
+  suggestions.station = () => ['mutated']
+  assert.deepEqual(await direct('predict', 'forecasts', 'S', '--station', 'S'), ['Snow', 'Sun'])
+  assert.throws(
+    () =>
+      registry.register({
+        ...registry.list().find((r) => r.kind === 'forecast')!,
+        kind: 'climate',
+        aliases: [],
+        suggestions: { typo: () => ids },
+      }),
+    /declared argument/,
+  )
   assert.equal(called, false)
   remove()
   assert.deepEqual(await direct('predict', ''), [])

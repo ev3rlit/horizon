@@ -1000,6 +1000,30 @@ node -e "const a=require('node:assert/strict'), walk=require('./walking.json').v
 
 `compose port --with`는 기본적으로 변환 단계나 배열을 받는다. `--weight`를 지정하면 `--with`에는 두 번째 신호, `--weight`에는 혼합 비율을 내는 신호가 필요하다. 두 출력의 단위·좌표계와 세 신호의 시계가 맞아야 한다. 비율이 0이나 1이어도 두 신호의 계약을 모두 검사한다. 이 예에서 28.8 km/h는 달리기로 제한되지만 54 km/h를 넘기면 입력 자체가 범위를 벗어나 그 틱의 쓰기가 거부된다.
 
+### 이동 속도로 두 채널을 함께 구동하기
+
+`Stage.elapsed`는 초, `Runner.speed`는 km/h 단위다. 속도를 m/s로 바꾼 뒤 두 신호를 `gait.blendTree.yaml`에 연결한다. 300 ms에 18 km/h로 올리면 4 Hz 시계의 다음 표본인 500 ms에서 5 m/s에 해당하는 자세가 적용된다.
+
+```sh
+everlight compose game -f examples/stage.entity.yaml --with examples/runner.entity.yaml --pass-through |
+  everlight compose game --stdin --with examples/ankle.entity.yaml --pass-through > gait.game.json
+everlight export port Stage.elapsed -f gait.game.json --emit signal --pass-through > gait.time.json
+printf '%s\n' '{"kind":"convert","to":"m/s"}' > gait.convert.json
+everlight export port Runner.speed -f gait.game.json --emit signal --pass-through |
+  everlight compose port --stdin --with gait.convert.json --pass-through |
+  everlight connect blend-tree -f examples/gait.blendTree.yaml --signal gait.time.json \
+    --driver - --targets examples/gait.inlets.yaml --sample --pass-through |
+  everlight create signals Gait --game gait.game.json --stdin --pass-through > gait.signals.json
+everlight create replay --game gait.game.json --at 300ms --event drive --value 18 --pass-through |
+  everlight replay signals -f gait.signals.json --replay - --at 500ms --json > gait.replayed.json
+node -e "const a=require('node:assert/strict'), v=require('./gait.replayed.json').value
+  a.deepEqual(v.links.map(l=>l.sources),Array(2).fill(['Stage.elapsed','Runner.speed']))
+  a.equal(v.state.values['Ankle.height'],0.25)
+  a.equal(v.state.values['Ankle.pitch'],40)"
+```
+
+`connect blend-tree`의 `--driver`는 축을 구동하는 신호 파일이다. `query blend-tree --driver 5`는 한 시점의 값을 직접 지정한다. 연결할 때 `--channel heel`을 쓰면 한 신호를 얻고, `--targets`에 채널 이름별 입력 포트를 주면 지정한 채널만 첫 클립 순서대로 연결한다. 둘 다 생략하면 전체 신호를 이름별로 받는다. `--sample`은 입력 포트를 지정했을 때 그 포트의 시계로 표본을 읽는다. 시각과 속도 신호의 변환 결과가 같은 시계를 쓰는지, 단위와 범위가 맞는지는 `create signals`에서 검사한다.
+
 ### 시계와 입력을 넣어 시나리오 만들기
 
 지금까지 만든 부품을 하나의 원문으로 합친다. 먼저 두 기능 호출을 만들고, 23시 30분에 진폭을 바꾸는 입력과 `fall.wiring.json`을 연결한다.

@@ -2,6 +2,7 @@
 export {
   blendTreeSchema,
   type BlendPreview,
+  type BlendPlan,
   compileBlendTreeResult,
   inspectBlendTree,
   channel,

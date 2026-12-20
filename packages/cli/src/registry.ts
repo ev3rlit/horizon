@@ -76,13 +76,15 @@ export type IdentifierQuery = {
   room?: string
   peer?: string
 }
+type IdentifierProvider = (query: IdentifierQuery) => readonly string[] | Promise<readonly string[]>
 export type Resource = {
   schemas?: Readonly<Record<string, DeclarationSchema>>
   kind: string
   aliases?: readonly string[]
   summary: string
   identifier?: Identifier
-  identifiers?: (query: IdentifierQuery) => readonly string[] | Promise<readonly string[]>
+  identifiers?: IdentifierProvider
+  suggestions?: Readonly<Record<string, IdentifierProvider>>
   operations: readonly Operation[]
 }
 export function jsonSchema(schema: z.ZodType) {
@@ -186,8 +188,15 @@ export class Registry {
         if (defaults.has(op.verb)) throw new Error('Ambiguous default resource for ' + op.verb)
         defaults.add(op.verb)
       }
+      for (const [key, provider] of Object.entries(rest.suggestions ?? {}))
+        if (
+          typeof provider !== 'function' ||
+          !operations.some((op) => Object.hasOwn(op.args.shape, key))
+        )
+          throw Error('Expected a provider for a declared argument: ' + key)
       const entry = Object.freeze({
         ...rest,
+        ...(rest.suggestions && { suggestions: Object.freeze({ ...rest.suggestions }) }),
         aliases: Object.freeze(names.slice(1)),
         operations: Object.freeze(operations.map(registeredOperation)),
         schemas: owned,

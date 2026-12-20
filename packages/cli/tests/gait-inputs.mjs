@@ -25,6 +25,11 @@ export async function gaitInputs(examples, call) {
     speed,
   )
   return new Map([
+    ['gait.time.json', JSON.stringify(time)],
+    [
+      'gait.speed.json',
+      JSON.stringify({ ...speed, steps: [...speed.steps, { kind: 'convert', to: 'm/s' }] }),
+    ],
     ['gait.walk.json', JSON.stringify(walk)],
     ['gait.sprint.json', JSON.stringify(sprint)],
     ['gait.weight.json', JSON.stringify(weight)],

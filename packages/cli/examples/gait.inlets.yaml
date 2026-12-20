@@ -1,0 +1,12 @@
+angle:
+  kind: inlet
+  ref: {kind: ref, entity: Ankle, component: pitch}
+  range: {unit: deg, min: -20, max: 60}
+  space: scalar
+  clock: {kind: cadence, id: rig, trigger: {kind: frequency, count: 4, window: 1}}
+heel:
+  kind: inlet
+  ref: {kind: ref, entity: Ankle, component: height}
+  range: {unit: m, min: 0, max: 0.375}
+  space: scalar
+  clock: {kind: cadence, id: rig, trigger: {kind: frequency, count: 4, window: 1}}

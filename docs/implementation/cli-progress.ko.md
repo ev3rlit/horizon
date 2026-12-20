@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H97 · 시간과 속도 신호로 보행 자세 구동
+
+- `packages/cli/src/{blend-trees,core-animation,clip-authoring,clip-signals,clips,registry,completion}.ts`, `examples/gait.inlets.yaml`, `tests/{blend-signals.test.ts,completion.test.ts,browser-sdk.mjs,gait-inputs.mjs,schema-contracts.mjs}`와 명령 가이드. `connect blend-tree --signal time.json --driver speed.json`에서 전체 신호·채널 한 개·선택한 입력 포트 연결을 만든다. 클립과 공유하는 샘플링·출력 예산 검사와 등록소의 인자별 자동완성을 추가했다.
+- 처음에는 3건 실패. 테스트의 단위를 계획 경계에서 읽고 `complete --json -- …` 순서와 미사용 import를 수정했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{blend-signals,clip-signals,clip-authoring,blend-authoring,blend-trees,port-blend,completion}.test.ts` 26건, `npm --prefix packages/cli run test:schemas` 614개·수락 472건·거부 660건, 가이드 명령 통과. 300 ms에 18 km/h를 입력하면 500 ms에 0.25 m·40°다. 475 ms 저장본에서 750 ms까지 복원한 상태가 연속 실행과 같다. 60 km/h 입력은 두 값을 유지하며 `driver.source`를 지목한다. 전체·설치본은 실행 중.
+- 코어 연동 요청. `compileBlendTree(tree).signals(signalSchema.parse(time),signalSchema.parse(speed))`를 strict 타입 검사하면 `TS2345`로 `[output]` 증거가 없다. `artifacts/cli/phase-h97-plan.{ts,log}`에 재현했다. 변환이 없는 스칼라 신호는 실제 `plan.signals`를 쓴다. 이미 변환한 문서는 컴파일된 기준점과 채널 이름으로 공개 `blendTracks` 선언을 조립하고 게임 연결 시 엔진이 검증한다. 변환된 양쪽 신호 모두 SDK 결과와 대조했다. 공용 `SignalPipeline` 두 개를 받아 채널 선언을 돌려주는 계획 API가 생기면 조립부를 바꿀 수 있다.
+- 다음은 명령 조건으로 자동완성 후보를 제한한다. 이미 금지된 조합은 숨기고 뒤에 필수 인자를 더 쓰면 유효한 순서는 허용해야 한다.
+
 ## 2026-12-20 KST · H96 · 기준점과 속도 식을 꺼내 트리 재조립
 
 - `packages/cli/src/{blend-authoring,blend-trees,index,ordered-parts,track-authoring}.ts`, `tests/{blend-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `create/export blend-stop`으로 클립과 측정식을 합치거나 따로 꺼낼 수 있다. `create/compose blend-tree`는 단일 기준점과 배열을 받아 전체를 다시 컴파일한다. 키프레임과 기준점의 배열 입력 파싱·오류 위치 계산을 공유한다.

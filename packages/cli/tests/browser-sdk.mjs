@@ -493,7 +493,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const music = builtins + 'music.meter.yaml'
   const stone = builtins + 'stone.motion.yaml'
   const gaitTree = builtins + 'gait.blendTree.yaml'
-  files.push([gaitTree, await get(join(dir, gaitTree))])
+  const gaitTargets = builtins + 'gait.inlets.yaml'
+  for (const file of [gaitTree, gaitTargets]) files.push([file, await get(join(dir, file))])
   const rippleTime = builtins + 'ripple.elapsed.yaml'
   files.push([rippleTime, await get(join(dir, rippleTime))])
   const stride = builtins + 'stride.clip.yaml'
@@ -552,6 +553,19 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'inspect',
       resource: { kind: 'blend-tree' },
       arguments: { file: gaitTree, at: '500ms', driver: 5 },
+    },
+    {
+      ...request,
+      requestId: 'tree-rig',
+      verb: 'connect',
+      resource: { kind: 'blend-tree' },
+      arguments: {
+        file: gaitTree,
+        signal: 'gait.time.json',
+        driver: 'gait.speed.json',
+        targets: gaitTargets,
+        sample: true,
+      },
     },
     {
       ...request,
@@ -1256,6 +1270,22 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('tree-pose').value.blendTree.stops, [0, 3, 7])
     assert.equal(byId.get('tree-pose').value.pose.angle.value, 40)
     assert.equal(byId.get('tree-heel').value.value, 0.125)
+    const gaitLinks = byId.get('tree-rig').value
+    assert.deepEqual(
+      gaitLinks.map((link) => link.target.ref.component),
+      ['height', 'pitch'],
+    )
+    for (const { signal } of gaitLinks) {
+      assert.deepEqual(
+        signal.steps.map(({ kind }) => kind),
+        ['blendTracks', 'sample'],
+      )
+      assert.deepEqual(signal.steps[0].driver.steps, [{ kind: 'convert', to: 'm/s' }])
+      assert.deepEqual(
+        signal.steps[0].channel.stops.map(({ at }) => at),
+        [0, 3, 7],
+      )
+    }
     assert.equal(byId.get('walk-speed').value.source.unit, 'km/h')
     assert.equal(byId.get('walk-speed').value.source.value, 10.8)
     assert.deepEqual(
