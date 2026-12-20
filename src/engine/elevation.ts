@@ -1,4 +1,5 @@
 import { channels } from './drainage.js'
+import { elevationOrigin, elevationSpan, maxElevationSide } from './elevation-frame.js'
 import { monotoneFloatGrid } from './field/grid.js'
 
 export interface ElevationGrid {
@@ -19,7 +20,8 @@ export async function decodeElevation(id: string, bytes: Uint8Array<ArrayBuffer>
       const { done, value } = await reader.read()
       if (done) break
       length += value.length
-      if (length > 2 * 2049 * 2049) throw new RangeError('표고 자료가 2049 × 2049 표본을 초과했습니다.')
+      if (length > 2 * maxElevationSide * maxElevationSide)
+        throw new RangeError('표고 자료가 2049 × 2049 표본을 초과했습니다.')
       chunks.push(value)
     }
   } finally {
@@ -50,8 +52,8 @@ export async function decodeElevation(id: string, bytes: Uint8Array<ArrayBuffer>
 
 export function readElevation(grid: ElevationGrid, x: number, z: number, h = grid.heights) {
   const n = grid.side
-  const scale = (n - 1) / 32000
-  const ix = Math.min(n - 1, Math.max(0, (x + 16000) * scale)),
-    iz = Math.min(n - 1, Math.max(0, (z + 16000) * scale))
+  const scale = (n - 1) / elevationSpan
+  const ix = Math.min(n - 1, Math.max(0, (x - elevationOrigin) * scale)),
+    iz = Math.min(n - 1, Math.max(0, (z - elevationOrigin) * scale))
   return monotoneFloatGrid(h, n, n, ix, iz)
 }

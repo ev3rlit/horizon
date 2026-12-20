@@ -1,27 +1,37 @@
 import type { Samples } from './buffer.js'
 
-/** Row-major samples. Callers map their own space, units and edge policy
- * to fractional indices in [0, columns - 1] × [0, rows - 1]. */
-export type GridReader = (values: Samples, columns: number, rows: number, x: number, z: number) => number
+/** Keep fractional indices in the original grid. Translate only integer
+ * addresses into the local window to preserve sub-cell precision. */
+export type GridReader = (
+  values: Samples,
+  columns: number,
+  rows: number,
+  x: number,
+  z: number,
+  firstColumn?: number,
+  firstRow?: number,
+) => number
 
-export const nearestGrid: GridReader = (values, columns, _rows, x, z) =>
-  values[Math.round(z) * columns + Math.round(x)]
+export const nearestGrid: GridReader = (values, columns, _rows, x, z, firstColumn = 0, firstRow = 0) =>
+  values[(Math.round(z) - firstRow) * columns + (Math.round(x) - firstColumn)]
 
 function mix(a: number, b: number, t: number) {
   if (a === b || t === 0) return a
   return Math.sign(a) !== Math.sign(b) ? (1 - t) * a + t * b : a + (b - a) * t
 }
 
-export const linearGrid: GridReader = (values, columns, rows, x, z) => {
-  const i = Math.floor(x),
-    j = Math.floor(z)
+export const linearGrid: GridReader = (values, columns, rows, x, z, firstColumn = 0, firstRow = 0) => {
+  const ix = Math.floor(x),
+    iz = Math.floor(z),
+    i = ix - firstColumn,
+    j = iz - firstRow
   const left = j * columns + i,
     right = i === columns - 1 ? left : left + 1
   const next = j === rows - 1 ? 0 : columns
   return mix(
-    mix(values[left], values[right], x - i),
-    mix(values[left + next], values[right + next], x - i),
-    z - j,
+    mix(values[left], values[right], x - ix),
+    mix(values[left + next], values[right + next], x - ix),
+    z - iz,
   )
 }
 
@@ -53,17 +63,19 @@ function wideCubic(p: number, q: number, r: number, s: number, u: number): numbe
 }
 
 function interpolator(interpolate: typeof cubic): GridReader {
-  return (values, columns, rows, x, z) => {
-    const i = Math.floor(x),
-      j = Math.floor(z)
+  return (values, columns, rows, x, z, firstColumn = 0, firstRow = 0) => {
+    const ix = Math.floor(x),
+      iz = Math.floor(z),
+      i = ix - firstColumn,
+      j = iz - firstRow
     const left = Math.max(0, i - 1),
       right = Math.min(columns - 1, i + 1),
       end = Math.min(columns - 1, i + 2)
     function row(index: number) {
       const k = Math.min(rows - 1, Math.max(0, index)) * columns
-      return interpolate(values[k + left], values[k + i], values[k + right], values[k + end], x - i)
+      return interpolate(values[k + left], values[k + i], values[k + right], values[k + end], x - ix)
     }
-    return interpolate(row(j - 1), row(j), row(j + 1), row(j + 2), z - j)
+    return interpolate(row(j - 1), row(j), row(j + 1), row(j + 2), z - iz)
   }
 }
 

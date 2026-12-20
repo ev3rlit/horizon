@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 실제 지형과 같은 높이를 돌려주는 독립 구역
+
+- `a39bf20` 뒤 `src/engine/elevation{,-frame}.ts`와 `field/{grid,scalar,index,elevation}.ts`에서 원본 격자와 `window`를 분리했다. `elevationPatch`는 원본의 한 겹 이웃을 포함하고 실제 조회 영역의 범위만 게시한다. 보간 뒤 물길까지 계산하는 부작용은 없다. [필드 문서](../field.ko.md)와 스키마 3개, `tests/composition-elevation.test.ts`·`tests/field-survey.mjs`·패키지 검사 예제를 추가했다.
+- `artifacts/engine/elevation-patch-initial.log`의 (500, −400) 지점에서 높이가 4.44×10⁻¹⁶ m 달랐다. 전체 격자의 실수 좌표를 기준으로 놓고 정수 배열 주소만 옮겼다. `field-resolution-red.log`는 시작점 10¹⁶에서 이웃한 두 내부 좌표가 겹친 경우다. `field.resolution`으로 거부한다. `test:field`가 기존 자료집 명령임을 확인해 새 명령은 `test:field:survey`로 분리했다. 기존 명령도 Electron에서 통과했다(`existing-field-guide.log`).
+- `elevation-window.log`의 기존 지형 786,432회 대조와 별도로, `OUT=artifacts/engine/elevation-window npm run test:field:survey`에서 원본 6개를 24개 구역으로 저장·재개했다. 원본 정수 51,480개 및 `readElevation`과 786,432개 보간값이 일치했다. 2 m 위에서 출발해 1초 후 높이 오차는 최대 4.55×10⁻¹³ m, 24회 모두 중간 복원과 같은 스냅샷이다. 충돌 반응은 제외했다.
+- `field-window-core.log`에서 집중 17건, 타입, 합성 483건, 월드 11개 통과. `survey-isolated.log`는 분리본의 스키마 3개, 9개 월드, 집중 17건과 지형 6개 일치. `survey-install.log`의 설치본도 통과했다. 다음은 움직이는 좌표에 동적으로 응답하는 `field.sample`을 공개 연산으로 만들어 범위 오류를 복구하고 같은 상태로 재생하는 것이다.
+
 ## 2026-12-20 KST · 두 좌표 열로 공간 필드 일괄 조회
 
 - `f64c8cc`에서 이어진 `artifacts/engine/field-install.log`의 설치 소비자와 언어 서버가 통과했다. `src/engine/field/{index,scalar,grid,buffer}.ts`에 `readMany(space, x, z)`를 구현했다. 입력 배열과 반환 배열의 수명을 분리했다. 전송으로 분리된 버퍼와 공유 메모리, 길이와 좌표 오류는 데이터로 보고한다. `['z', 2]`의 한 지점이 실패하면 부분 결과를 공개하지 않는다.

@@ -114,6 +114,14 @@ try {
     const spot = point(summit,5,2)
     const temperature: Result<Quantity<'degC'>> = compileField(weather).read(spot)
     const air: Result<Quantity<'K'>> = measureResult(convert(sample(weather,spot),'K'))
+    import {elevationPatch, type Readings} from 'everlight-engine/field'
+    const survey = {id:'Summit' as const,side:3,heights:new Float32Array(9)}
+    const patch=elevationPatch(survey,{column:0,row:0,columns:3,rows:3})
+    if(patch.ok){
+      const samples: Result<Readings<'m'>>=compileField(patch.value).readMany(summit,Float32Array.of(0),Float32Array.of(0))
+      // @ts-expect-error The coordinates belong to another survey.
+      sample(patch.value,point(space('Coast','m'),0,0))
+    }
     // @ts-expect-error Coordinate systems are distinct even when both use metres.
     sample(weather,point(space('Coast','m'),5,2))
     // @ts-expect-error A field of temperatures cannot provide lengths.

@@ -95,3 +95,34 @@ assert.deepEqual(air.readMany(ridge, x, z).error.path, ['z', 2])
 ```
 
 잘못된 위치가 있으면 부분 결과를 폐기한다. 앞에서부터 첫 오류의 축과 인덱스를 보고하고 입력 배열을 그대로 보존한다. 두 열 길이가 다르면 `field.length`, 공유 메모리나 이미 이전한 버퍼를 넘기면 `field.buffer`, 유한수가 아닌 좌표는 `math.nonFinite`다. 검사 도중에 다른 작업자가 값을 바꿀 수 있는 공유 메모리는 로컬 배열로 복사한 후 넘긴다.
+
+## 고도 자료의 일부를 보관하기
+
+`elevationPatch`는 `decodeElevation`으로 연 중앙 표고 자료의 원하는 구역을 [공간 필드](field.schema.json)로 추출한다. 위치는 X·Z축이 각각 −16,000~16,000 m인 원래 좌표계를 사용하고 이름은 자료의 `id`를 따른다. 표본은 미터 단위의 원래 높이다. 침식과 세부 지형 등 월드에서 더한 변형은 포함하지 않는다.
+
+```js
+import assert from 'node:assert/strict'
+import { compileField, elevationPatch, point, sample } from 'everlight-engine/field'
+import { measureResult, quantity } from 'everlight-engine/units'
+
+const survey = {
+  id: 'Pass',
+  side: 5,
+  heights: Float32Array.from({length: 25}, (_, i) => 300 + i)
+}
+const patch = elevationPatch(survey, { column: 1, row: 1, columns: 3, rows: 3 })
+assert.ok(patch.ok)
+const field = compileField(JSON.parse(JSON.stringify(patch.value)))
+const center = point(field.lattice.space, 0, 0)
+assert.deepEqual(measureResult(sample(patch.value, center)).value, quantity('m', 312))
+assert.equal(field.lattice.x.min, -8000)
+assert.equal(field.read(point(center.space, -8100, 0)).error.code, 'field.outside')
+```
+
+`column`과 `row`는 첫 표본의 인덱스이며 0부터 센다. `columns`와 `rows`는 각 축의 표본 수다. 예를 들어 인접한 두 구역의 경계 표본을 공유하려면 다음 시작 열은 `column + columns - 1`로 계산한다.
+
+- `ir.lattice`는 원래 격자다. `ir.window`는 그 안의 선택 영역이고 `plan.lattice`는 실제 조회할 수 있는 좌표와 표본 수다. 소수 좌표를 원래 격자에서 계산한 뒤 배열의 주소만 바꾼다.
+- `padding: 1`이면 3차 보간에 필요한 이웃을 상하좌우 한 칸씩 더 저장한다. 전체 지형 경계에서는 끝 값을 반복한다. 이웃을 포함한 `(columns + 2) × (rows + 2)`가 65,536 이하여야 한다. 여백은 조회 가능 범위와 `bounds`에서 제외한다.
+- `window`와 `padding`은 `scalarField`의 마지막 인자로도 지정할 수 있다. 이때 `values`는 선택한 영역과 여백만 담고 X가 먼저 증가한다. `window`가 없으면 전체 격자, `padding`이 없으면 여백 0칸이다. 구역이 범위를 벗어나면 `field.window`가 문제 항목을 가리킨다.
+
+저장소의 `npm run test:field:survey`는 고도 자료 6개를 열어 원본 16비트 정수에서 계산한 꼭짓점과 기존 `readElevation`의 보간값을 따로 검증한다. 이어 지면보다 2 m 위에서 수직 운동을 시작하고 중간 저장·복원 결과를 대조한다. 이 검사는 물체가 1초 뒤 예상 높이에 있는지 확인한다. 접촉이나 착지 판정은 따로 실행해야 한다.

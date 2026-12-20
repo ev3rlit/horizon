@@ -15,6 +15,7 @@ import {
 } from './scalar.js'
 
 export { sample } from '../units/index.js'
+export { elevationPatch, type ElevationWindow } from './elevation.js'
 export {
   axis,
   fieldSchema,
@@ -25,6 +26,8 @@ export {
   scalarField,
   space,
   spaceSchema,
+  windowSchema,
+  type FieldWindow,
   type Field,
   type Point,
   type Space,
@@ -33,17 +36,18 @@ export {
 export type Readings<U extends Unit = Unit> = Readonly<{ unit: U; values: Float64Array }>
 export type FieldPlan<S extends Space = Space, U extends Unit = Unit> = Readonly<{
   ir: Field<S, U>
+  lattice: Field<S, U>['lattice']
   bounds: Readonly<{ unit: U; min: number; max: number }>
   read(point: Point<S>): Result<Quantity<U>>
   readMany(space: S, x: Samples, z: Samples): Result<Readings<U>>
 }>
 
 export const fieldSummarySchema = fieldSchema
-  .pick({ lattice: true, filter: true, edge: true })
+  .pick({ lattice: true, filter: true, edge: true, padding: true })
   .extend({ bounds: rangeSchema })
-export function inspectField({ ir, bounds }: FieldPlan) {
-  const { lattice, filter, edge } = ir
-  return { lattice, filter, edge, bounds }
+export function inspectField({ ir, bounds, lattice }: FieldPlan) {
+  const { filter, edge, padding } = ir
+  return { lattice, filter, edge, bounds, ...(padding === undefined ? {} : { padding }) }
 }
 
 const frameSchema = z.strictObject({ space: spaceSchema })
@@ -89,7 +93,7 @@ export function compileField(input: unknown): FieldPlan {
       'runtime',
       'field.read',
     )
-  return Object.freeze({ ir, bounds: grid.bounds, read, readMany })
+  return Object.freeze({ ir, lattice: freeze(grid.lattice), bounds: grid.bounds, read, readMany })
 }
 
 export function compileFieldResult<S extends Space, U extends Unit>(
