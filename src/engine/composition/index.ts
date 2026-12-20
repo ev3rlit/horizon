@@ -25,6 +25,7 @@ export type { PlaybackDiagnostic } from './playback.js'
 export type { Observation, ObservationPort } from './observation.js'
 export * from './verifier.js'
 export { failureReportSchema, type FailureReport, type FailureRoute } from './failure-paths.js'
+export { referenceReport, type ReferenceReport, type ReferenceSite } from './reference-report.js'
 export { parallelReport, type ParallelReport } from './parallel.js'
 export {
   changes,

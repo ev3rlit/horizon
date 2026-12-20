@@ -12,6 +12,7 @@ import {
   type SourcePath,
 } from './result.js'
 import type { TraceSource } from './composition/library.js'
+import { referenceMessage, referenceReport, type ReferenceSite } from './composition/reference-report.js'
 import { parallelReport } from './composition/parallel.js'
 import { freeze } from './declarations.js'
 import { checkedPath, resolveOrigin } from './origin.js'
@@ -35,11 +36,13 @@ export type Diagnostic = SourceSpan &
     origin?: SourcePath
     projectionError?: EngineIssue
     details?: ErrorDetails
+    reference?: ReferenceSite
+    referenceIncomplete?: true
     match: 'exact' | 'ancestor' | 'generated' | 'syntax'
     parent?: number
     branch?: number
     validator?: string
-    /** Further schema issues beyond the detail limit, on the first entry only. */
+    /** Further issues beyond the detail limit, on the first entry only. */
     omitted?: number
   }
 
@@ -204,11 +207,19 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
       const at = out.length
       const observations = problem.context.details === undefined ? undefined : errorDetails(problem)
       const schema = code === 'schema.invalid' || code === 'operation.options'
-      const add = (path: SourcePath, message?: string, validator?: string) => {
-        const omitted = problem.context.omittedIssues
+      const references = code === 'composition.invalid' ? referenceReport(problem) : undefined
+      const add = (
+        path: SourcePath,
+        message?: string,
+        validator?: string,
+        reference?: ReferenceSite,
+      ) => {
+        const omitted = references?.omitted ?? problem.context.omittedIssues
+        const partial = at === out.length && references?.complete === false
+        if (partial) message = (message ?? code) + ' (검사 한도에 도달해 일부 참조만 확인했습니다.)'
         out.push({
           ...(at === out.length &&
-            schema &&
+            (schema || references) &&
             typeof omitted === 'number' &&
             omitted > 0 &&
             Number.isSafeInteger(omitted) && { omitted }),
@@ -220,6 +231,8 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
           ...(observations && { details: observations }),
           ...(message !== undefined && { message }),
           ...(validator && { validator }),
+          ...(reference && { reference }),
+          ...(partial && { referenceIncomplete: true }),
           ...(file !== undefined && { file }),
           ...(parent !== undefined && { parent }),
           ...(branch !== undefined && { branch }),
@@ -228,6 +241,8 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
       const meta = schema ? details.safeParse(problem.context.issues) : undefined
       if (meta?.success && meta.data.length)
         for (const entry of meta.data) add(entry.path, entry.message, entry.code)
+      else if (references)
+        for (const site of references.sites) add(site.path, referenceMessage(site), undefined, site)
       else add(path, message)
       // A plugin's options or a chunk's inline game supply a local root.
       // Handlers and sibling parallel branches share that same root.

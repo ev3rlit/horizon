@@ -114,6 +114,13 @@ try {
     const shortage: Reason = reason('mill.short',stockDetail,detail('ordered',payload()))
     const refused = refuse(reasonSchema.parse(shortage))
     const recount = recover(refused,onError(shortage,emit('stock',reported('available',0))))
+    import { referenceReport, compileGameResult, type ReferenceReport, type ReferenceSite } from 'everlight-engine/composition'
+    const checkReferences = compileGameResult(game(entity('Mill',derive('available',ref('lost')))))
+    if (!checkReferences.ok) {
+      const group: ReferenceReport | undefined = referenceReport(checkReferences.error)
+      const entry: ReferenceSite | undefined = group?.sites[0]
+      if (entry?.access !== 'read') throw new Error('lost origin')
+    }
     // @ts-expect-error Fallbacks can read numeric expressions only.
     reported('available',refused)
     import {ability,spend,damage,cooldown,ready} from 'everlight-engine/gameplay'
@@ -884,6 +891,17 @@ try {
   ]
   const runData = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-data', ...args))
   const inspect = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-inspect', ...args))
+  const wrongStock=JSON.stringify({
+    version:1,systems:[],entities:[{kind:'entity',id:'Shop',rules:[],
+      components:['cash','stock'].map(name=>({kind:'derive',id:name,value:{kind:'ref',component:name+'Missing'}}))}]
+  })
+  await writeFile(join(root,'stock.game.json'),wrongStock)
+  const stockCheck=spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs','stock.game.json'],{cwd:root,encoding:'utf8'})
+  assert.equal(stockCheck.status,1,stockCheck.stderr)
+  const stockErrors=JSON.parse(stockCheck.stdout)
+  assert.equal(stockErrors.error.context.references.total,2)
+  assert.deepEqual(stockErrors.locations.map(l=>wrongStock.slice(l.start.offset,l.end.offset)),['"cashMissing"','"stockMissing"'])
+  assert.deepEqual(stockErrors.locations.map(l=>l.reference.access),['read','read'])
   await checkGameplay({root,name,inspect,run,guide:gameplayGuide})
   const liftPreview=inspect('lift.track.json','--at=250ms')
   assert.equal(liftPreview.kind,'track')

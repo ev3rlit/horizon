@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 여러 참조 오류를 원문 위치별로 진단
+
+- `0120276`의 격리 설치 `reported-links-installed.log`가 통과했다. `artifacts/engine/references-before.log`에 없는 컴포넌트 두 개 중 첫 번째만 보이던 사례를 기록했다. `references-guard-red.log`에서는 일부만 검사한 경우와 잘못된 보고서의 처리가 실패했다.
+- `src/engine/composition/{plan,access,references,reference-report,index}.ts`와 `src/engine/plugins/access.ts`가 동일한 구문 순회기와 슬롯 조회를 사용한다. 연결이 실패한 경우에만 별도로 참조를 살핀다. 기존 첫 오류와 단일 읽기·쓰기의 맥락을 유지하고 `referenceReport`로 실패한 위치와 개체 수, 사유별 대표 개체를 반환한다. 없는 관계 대상은 `to`에서만 보고한다. 스키마·중복 이름 등 다른 종류가 먼저 실패하면 그 오류를 유지한다.
+- `src/engine/diagnostics.ts`와 `scripts/language-server.ts`의 첫 200개 한도와 작업 한도는 별개다. `tests/composition-reference-report.test.ts`에서 3,100개 위치·4,096개 개체, 다중 참조, 원문 투영 실패, 연산 미실행을 확인했다. `tests/language-protocol.mjs`에서 243개 중 생략 43개와 수리 후 0개를 확인했다. `docs/{algebra,language-server}.ko.md`에 공개 예제와 한계를 기록했다.
+- `references-links.log` 타입과 표준 입출력 언어 서버, `references-live.log` 언어 165건·합성 918건·코어 빌드·월드 11개, `refs-iso.log` 격리 타입·언어 165건·합성 898건·월드 9개가 통과했다. `tests/consumer.mjs`는 외부 타입과 CLI 검사만 추가했다. 다른 월드 검사는 보존했다. `references-installed.log`의 독립 설치는 진행 중이다.
+- 다음은 `src/studio/SourceInspector.tsx`, `source-inspector.css`와 `tests/studio-source.mjs`의 개체별 사유 표시다. 타입 검사가 통과했다. `references-ui.log`에서 CLI와 원문 선택을 대조하고 화면을 검토한 뒤 별도로 커밋한다.
+
 ## 2026-12-20 KST · 오류 코드와 관측값의 작성 위치로 이동
 
 - `82f5a69`의 `flow-installed.log` 격리 설치가 통과했다. 편집 중인 JSON·YAML의 `reported.id`와 `handlers[i].code`에서 자동완성과 정의 찾기가 비어 있던 다섯 사례를 `artifacts/engine/reported-links-red.log`에 남겼다.

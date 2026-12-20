@@ -152,6 +152,33 @@ assert.deepEqual(rejected.error.path, ['parts', 1, 'id'])
 
 여러 개체를 조회하는 시스템에는 같은 규칙을 사용해도 특정 개체에서만 실패하는 경우가 있습니다. 이때 `context.entity`는 규칙을 적용하던 개체, `context.subject`는 연결에 실패한 이름입니다. `access`는 `read` 또는 `write`이며 `reason`은 이름이 없으면 `missing`, 파생 값을 변경하려 하면 `readOnly`입니다. 경로는 중첩된 식과 복구 분기 안에서도 유지됩니다.
 
+첫 참조 오류가 발생하면 다른 읽기와 쓰기, 관계 대상도 살펴봅니다. 한 번에 여러 위치를 고칠 수 있도록 `referenceReport`가 각 위치를 독립적으로 반환합니다. 오류가 한 곳에만 있어도 같은 함수로 읽을 수 있습니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  compileGameResult, game, entity, derive, ref, referenceReport,
+} from 'everlight-engine/composition'
+
+const result = compileGameResult(game(entity('Mill',
+  derive('remaining', ref('grain')),
+  derive('pending', ref('orders')),
+)))
+assert.equal(result.ok, false)
+const problem = JSON.parse(JSON.stringify(result.error))
+const report = referenceReport(problem)
+assert.equal(report.complete, true)
+assert.deepEqual(report.sites.map(site => site.examples[0].subject),
+  ['Mill.grain', 'Mill.orders'])
+assert.deepEqual(report.sites[0].path, problem.path)
+assert.equal(problem.cause, undefined)
+```
+
+- 첫 위치는 컴파일러가 막힌 곳입니다. 나머지는 선언을 순회한 순서입니다. `site.access`는 `read`, `write`, `relation` 가운데 하나입니다. 관계의 대상이 존재하지 않으면 선언의 `to`를 가리키며 그 관계를 사용하는 식에서는 같은 오류를 반복하지 않습니다.
+- 한 위치가 여러 개체에서 잘못되면 `affected`에 개체 수를 기록합니다. `examples`에는 `missing`과 `readOnly` 각각에 대해 첫 개체, 대상 이름, 해당 개체 수를 남깁니다. 대상이 없는 동적 시스템은 행이 생길 때 검사합니다.
+- `total`은 확인한 위치 수이고, `sites`에는 처음 200개까지 담습니다. `omitted`는 확인했지만 생략한 수입니다. 행과 참조를 대조하는 도중 작업 한도에 닿으면 `complete`가 `false`이며 아직 살피지 못한 위치가 있을 수 있습니다. 원문 진단에는 첫 항목의 `referenceIncomplete`로도 표시합니다.
+- 이 검사는 참조 연결에 실패했을 때만 동작합니다. 작성한 식의 연산을 평가하거나 등록한 함수를 다시 바인딩하지 않습니다. 스키마, 중복 이름이나 다른 컴파일 오류로 먼저 중단된 경우 해당 오류부터 고치세요.
+
 ### 원인을 연결할 때의 한도
 
 `causedBy(outer, cause)`는 첫 오류의 기존 원인 뒤에 두 번째 원인 체인을 붙입니다. JSON에서 읽은 입력도 검사한 뒤 분리된 데이터를 돌려주므로 호출자가 보유한 객체는 편집할 수 있습니다. 순환 참조나 잘못된 오류는 `engine.invalidCause`의 `context.side`로 어느 쪽에서 왔는지 알려 줍니다. 연결 후 56개를 넘으면 `engine.causeDepth`에 실제 개수를, 전체 데이터 한도를 넘으면 `engine.causeLimit`에 두 코드만 남깁니다. 모두 `invariant`로 분류합니다.

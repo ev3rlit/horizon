@@ -1,4 +1,5 @@
 import { errorDetails, type EngineIssue, type ErrorSelector } from '../result.js'
+import { matchesRow, resolveSlot, referenceError } from './references.js'
 import { bindReason, type BoundReason } from './reason.js'
 import { calculation, clock, CompositionError, type FoldCounts } from './calculation.js'
 export { CompositionError } from './calculation.js'
@@ -169,7 +170,9 @@ export function linkGame(game: Game, registry: Algebra) {
   const layout: GameGraph['columns'] = []
   const slots = new Map<string, number>()
   const names: string[] = []
-  let work = 250000
+  const limit = 250000
+  let work = limit
+  const bindings = { entities, links, writable, slots, columns }
   function charge(path: Path) {
     if (--work < 0) throw new CompositionError(path, '실행 계획의 크기 한도를 초과했습니다.')
   }
@@ -219,8 +222,6 @@ export function linkGame(game: Game, registry: Algebra) {
       relations.push({ from: entity.id, relation: id, to, path: source })
     }
   }
-  for (const { to, path } of relations)
-    if (!entities.has(to)) throw new CompositionError([...path, 'to'], '알 수 없는 엔티티 ' + to)
   for (const [component, ids] of columns) {
     layout.push({ component, offset: names.length, entities: ids })
     for (const id of ids) {
@@ -229,6 +230,9 @@ export function linkGame(game: Game, registry: Algebra) {
       names.push(name)
     }
   }
+  for (const { from, to, path } of relations)
+    if (!entities.has(to))
+      throw referenceError(game, bindings, from, path, 'relation', { member: 'to', subject: to }, limit)
   const initial = new Float64Array(slots.size)
   const bounds = names.map((name) => constraints.get(name))
   function scope(entity: string, source: Path, input: boolean | readonly EventField[] = false) {
@@ -239,51 +243,19 @@ export function linkGame(game: Game, registry: Algebra) {
     const handlers: RuleInfo['handlers'] = []
     const reported: NonNullable<RuleInfo['reported']> = []
     let activeHandler: Path | undefined
-    // Retain the expression or effect path until the actual reference is
-    // known. In a system the same source can bind differently on every row.
-    function invalid(
-      path: Path,
-      write: boolean,
-      member: 'relation' | 'entity' | 'component',
-      subject: string,
-      readOnly = false,
-    ): never {
-      const message = readOnly
-        ? '파생 값은 쓸 수 없습니다. '
-        : member === 'entity'
-          ? '알 수 없는 엔티티 '
-          : member === 'relation'
-            ? '알 수 없는 관계 '
-            : '알 수 없는 컴포넌트 '
-      throw new CompositionError(
-        [...path, ...(write ? ['target'] : []), member],
-        message + subject,
-        'composition.invalid',
-        'compile',
-        {
-          entity,
-          subject,
-          access: write ? 'write' : 'read',
-          reason: readOnly ? 'readOnly' : 'missing',
-        },
-      )
-    }
     function locate(node: Location, path: Path, write = false) {
-      const owner =
-        node.kind === 'ref'
-          ? (node.entity ?? entity)
-          : (links.get(entity + '.' + node.relation) ??
-            invalid(path, write, 'relation', entity + '.' + node.relation))
-      const name = owner + '.' + node.component
-      const slot = slots.get(name)
-      if (slot === undefined) {
-        if (!entities.has(owner)) invalid(path, write, 'entity', owner)
-        invalid(path, write, 'component', name)
-      }
-      if (write) {
-        if (!writable.has(name)) invalid(path, true, 'component', name, true)
-        writes.add(name)
-      }
+      const slot = resolveSlot(bindings, entity, node, write)
+      if (typeof slot !== 'number')
+        throw referenceError(
+          game,
+          bindings,
+          entity,
+          write ? [...path, 'target'] : path,
+          write ? 'write' : 'read',
+          slot,
+          limit,
+        )
+      if (write) writes.add(names[slot])
       return slot
     }
     function calculate(reads: Set<string>) {
@@ -630,7 +602,7 @@ export function linkGame(game: Game, registry: Algebra) {
     let found = false
     for (const entity of rows) {
       charge(path)
-      if (!system.query.every((component) => slots.has(entity + '.' + component))) continue
+      if (!matchesRow(bindings, entity, system.query)) continue
       found = true
       system.rules.forEach((rule, j) =>
         register(entity, system.id + '/' + entity + '#' + (rule.id ?? j), [...path, 'rules', j], rule),

@@ -99,6 +99,8 @@ function publish(doc: TextDocument) {
           branch,
           parent,
           ...(problem.details && { details: problem.details }),
+          ...(problem.reference && { reference: problem.reference }),
+          ...(problem.referenceIncomplete && { referenceIncomplete: true }),
           ...(problem.projectionError && { projectionError: problem.projectionError }),
           ...(truncated && { omitted, total }),
         },

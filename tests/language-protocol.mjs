@@ -396,6 +396,34 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       'west',
     )
     assert.deepEqual((await change(uri, 8, replace(chunks, '"x":0', '"x":1'))).diagnostics, [])
+    const refsUri = 'file:///work/참조.game.json'
+    const sites = JSON.parse(many)
+    for (const owner of sites.entities) {
+      owner.components = owner.components.map((number) => ({
+        kind: 'derive',
+        id: 'x' + number,
+        value: { kind: 'ref', component: 'absent' + number },
+      }))
+    }
+    const reportText = JSON.stringify(sites)
+    const reports = (await open(refsUri, 'json', reportText)).diagnostics
+    assert.equal(reports.length, 200)
+    assert.deepEqual([reports[0].data.total, reports[0].data.omitted], [243, 43])
+    assert.equal(reports[0].code, 'composition.invalid')
+    assert.equal(reports[0].data.reference.access, 'read')
+    assert.equal(reports[1].data.parent, undefined)
+    const sample = reports.at(-1)
+    assert.equal(sample.data.reference.examples[0].subject, 'Group2.absent199')
+    assert.equal(
+      reportText.slice(sample.range.start.character, sample.range.end.character),
+      '"absent199"',
+    )
+    for (const owner of sites.entities)
+      owner.components.forEach((item) => {
+        item.value = 1
+      })
+    assert.deepEqual((await change(refsUri, 2, { text: JSON.stringify(sites) })).diagnostics, [])
+    await close(refsUri)
     const deniedUri = 'file:///work/거부.game.json'
     const deniedText = JSON.stringify({
       version: 1,
