@@ -7,6 +7,7 @@ import { saveResources } from './saves.js'
 import { routes } from './routes.js'
 import { observations } from './observations.js'
 import { measure } from './measures.js'
+import { field } from './fields.js'
 import { commands } from './requests.js'
 import { pipelines } from './pipeline.js'
 import { errors } from './diagnostics.js'
@@ -46,6 +47,7 @@ export function createRegistry(...extensions: Resource[]) {
     timers,
     ...observations,
     measure,
+    field,
     routes,
     project,
     catalog,

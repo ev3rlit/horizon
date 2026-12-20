@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H79 · 위치별 공간 필드 조회와 단위 식 재사용
+
+- `packages/cli/src/{core-field,fields,index}.ts`, `tests/{fields.test.ts,browser-sdk.mjs}`, README·명령 가이드. `validate/compile/inspect/query field`와 `get schema field|point|space|lattice|sample|field-summary|field-window`를 등록했다. 공개 `compileFieldResult`·`inspectField`·`plan.read`·`sample`을 사용한다. 선언을 반환할 때도 좌표를 먼저 검사하고 격자와 위치의 진단 원문을 분리한다.
+- `node --import tsx --test packages/cli/tests/fields.test.ts` 구현 전 5건 실패, 구현 후 5건 통과. `scripts/inspect-game.ts`의 필드 스키마, IR, 요약과 같았다. 세 보간 방식, 영역 제한, 단위, 해상도·경계 오류, 권한과 읽기 횟수를 검사했다. 별도 셸에서 `query field --emit measure` → `compose measure convert --to K` → `query measure`로 기온 1.5°C와 274.65K 확인(`phase-h79-sample.path`).
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json` 통과. 직전 실행이 중단돼 `node --import tsx --test packages/cli/tests/*.test.ts`를 다시 실행해 408/408 통과(`phase-h79-repeat.log`). H78 배선 스키마도 통과했다. 설치본·브라우저는 여러 좌표 조회와 함께 재검사한다. 다음은 인자 간 조건을 등록소에 선언해 실행·저장·도움말·요청 스키마를 일치시키고 잘못된 후속 단계가 앞 문서를 읽지 않는지 확인한다.
+
 ## 2026-12-20 KST · H78 · 여러 파일과 시각별 입력으로 시나리오 조립
 
 - `packages/cli/src/{core,declarations,scenario-authoring}.ts`, `tests/{scenario-authoring.test.ts,browser-sdk.mjs,consumer.mjs}`, README·명령 가이드. `compile meter|motion --emit feature`, `create cue`, `create/compose scenario`가 `gameFeatures.use`·`cueAt`·`scenarioResult`·`compileScenario`로 호출, 배선, 카탈로그, 시각별 입력을 조립한다. 조립 결과는 원문이고 IR에서는 호출을 복원할 수 없다. 역할별 순서와 오류 원본을 보존한다.

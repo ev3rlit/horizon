@@ -380,6 +380,24 @@ node -e "require('node:assert/strict').deepEqual(require('./forecast.json').valu
 
 온도 측정값끼리 더하면 `unit.operation`, 절대 영도 미만이면 `unit.absoluteZero`가 발생한다. 서로 다른 눈금으로 측정한 값은 `convert`로 단위를 맞추고 뺀다.
 
+### 위치에서 기온 읽기
+
+능선의 격자는 X축에 표본 3개, Z축에 2개가 있다. 두 좌표는 미터, 표본은 섭씨 온도다. `inspect field`로 조회 가능한 축과 범위(−10~8°C)를 확인하고, X가 5m이고 Z가 2m인 위치를 읽는다.
+
+```sh
+everlight validate field -f examples/ridge.air.json --pass-through |
+  everlight compile field --stdin --pass-through > ridge.field.json
+everlight inspect field -f ridge.field.json --json
+everlight query field -f ridge.field.json --point examples/ridge.point.json --json
+everlight query field -f ridge.field.json --point examples/ridge.point.json --emit measure --pass-through |
+  everlight compose measure convert --stdin --to K --pass-through |
+  everlight query measure --stdin --json > ridge.kelvin.json
+node -e "require('node:assert/strict').deepEqual(require('./ridge.kelvin.json').value,
+  {kind:'quantity',unit:'K',value:274.65})"
+```
+
+단일 조회의 기본 결과는 1.5°C다. `--emit measure`는 격자와 좌표를 포함하는 `sample` 식을 반환한다. 좌표계의 이름이나 길이 단위가 다르면 각각 `field.space`와 `unit.mismatch`가 발생한다. 격자 밖에서 `edge: reject`는 좌표를 가리키는 `field.outside`를, `edge: clamp`는 가장 가까운 경계에서 읽은 값을 돌려준다. `get schema field`와 `get schema point`로 두 문서의 형식을 확인할 수 있다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.
