@@ -12,6 +12,7 @@ import {
   type ErrorKind,
   type ErrorSelector,
   asIssue,
+  schemaIssue,
   readIssue,
   type Result,
   type SourcePath,
@@ -45,6 +46,9 @@ type Operation = {
   bind: (options: unknown) => Evaluator
   tryBind?: (options: unknown) => Result<Evaluator>
 }
+// Only primitives created here have an internal binder. The weak keys
+// never hold on to host libraries or the configuration being compiled.
+const bindDeclaration = new WeakMap<Operation, (options: unknown) => Result<Evaluator>>()
 export type Primitive = { readonly operation: Operation }
 export type Algebra = {
   operations: readonly Operation[]
@@ -112,16 +116,17 @@ export function primitive<const Names extends readonly string[], S extends z.Zod
   for (const values of [spec.parameters, spec.failures])
     if (new Set(values).size !== values.length)
       throw new TypeError('중복된 연산 매개변수 또는 오류 코드 · ' + spec.id)
-  const tryBind = (input: unknown) =>
+  const fromDeclaration = (input: unknown) =>
     guardBinding(() => {
       const parsed = options.safeParse(input)
       if (!parsed.success) {
-        const first = parsed.error.issues[0]
+        const { path, message, context } = schemaIssue(parsed.error)
         return err(
           issue('operation.options', {
             phase: 'compile',
-            path: first.path.map((k) => (typeof k === 'number' ? k : String(k))),
-            message: first.message,
+            path,
+            context,
+            ...(message !== undefined && { message }),
           }),
         )
       }
@@ -132,6 +137,14 @@ export function primitive<const Names extends readonly string[], S extends z.Zod
       if (typeof evaluate !== 'function') throw new TypeError('연산 구현이 필요합니다. ' + spec.id)
       return ok(evaluate as Evaluator)
     })
+  const tryBind = (input: unknown): Result<Evaluator> => {
+    try {
+      checkTree(input)
+    } catch (error) {
+      return err(asIssue(error, 'validation', 'declaration.value'))
+    }
+    return fromDeclaration(input)
+  }
   const operation = Object.freeze({
     ...spec,
     schema: options,
@@ -142,6 +155,7 @@ export function primitive<const Names extends readonly string[], S extends z.Zod
       return prepared.value
     },
   })
+  bindDeclaration.set(operation, fromDeclaration)
   const declare = (options: z.input<S>, ...args: Tuple<Names, Expression>): Call => {
     checkTree(options)
     return { kind: 'call', id: spec.id, version: spec.version, options: z.json().parse(options), args }
@@ -217,7 +231,7 @@ const duration = primitive({
   bind: () => (seconds) =>
     isDuration(seconds)
       ? canonical(ticks(seconds))
-      : err(issue('time.duration', { kind: 'rejection', context: { seconds } })),
+      : err(issue('time.duration', { kind: 'rejection', path: ['seconds'], context: { seconds } })),
 })
 /** Convert an authored interval to the nearest integer microsecond. */
 export const durationTicks = (seconds: Expression) => duration(null, seconds)
@@ -231,7 +245,7 @@ const convex = primitive({
   bind: () => (from, to, weight) =>
     weight >= 0 && weight <= 1
       ? blendWithin(from, to, weight)
-      : err(issue('math.weight', { kind: 'rejection', context: { weight } })),
+      : err(issue('math.weight', { kind: 'rejection', path: ['weight'], context: { weight } })),
 })
 export const blend = (from: Expression, to: Expression, weight: Expression) =>
   convex(null, from, to, weight)
@@ -242,7 +256,9 @@ const sqrt = primitive({
   options: z.null(),
   failures: [{ code: 'math.negativeRoot', kind: 'failure' }],
   bind: () => (value) =>
-    value < 0 ? err(issue('math.negativeRoot', { context: { value } })) : canonical(Math.sqrt(value)),
+    value < 0
+      ? err(issue('math.negativeRoot', { path: ['value'], context: { value } }))
+      : canonical(Math.sqrt(value)),
 })
 export const squareRoot = (value: Expression) => sqrt(null, value)
 export const magnitude = (x: Expression, y: Expression) => length2(null, x, y)
@@ -259,7 +275,7 @@ const transfer = primitive({
     ({ from, to }) =>
     (value) =>
       value < from.min || value > from.max
-        ? err(issue('math.outOfRange', { context: { value, ...from } }))
+        ? err(issue('math.outOfRange', { path: ['value'], context: { value, ...from } }))
         : interpolateRange(value, from, to),
 })
 const endpoints = ({ min, max }: Bounds) => ({ min, max })
@@ -339,7 +355,14 @@ export function bindCall(registry: Algebra, call: Call, path: SourcePath) {
   if (!op) return invalid('operation.missing')
   if (op.version !== call.version) return invalid('operation.version', [...path, 'version'])
   if (op.parameters.length !== call.args.length) return invalid('operation.arity', [...path, 'args'])
-  const prepared = op.tryBind ? op.tryBind(call.options) : guardBinding(() => ok(op.bind(call.options)))
+  // Both graph compilation and observation compilation have inspected the
+  // complete tree and parsed the call. Still validate the operator's schema.
+  const bind = bindDeclaration.get(op)
+  const prepared = bind
+    ? bind(call.options)
+    : op.tryBind
+      ? op.tryBind(call.options)
+      : guardBinding(() => ok(op.bind(call.options)))
   if (!prepared.ok) {
     const problem = prepared.error
     throw new EngineFault(
@@ -378,7 +401,19 @@ export function bindCall(registry: Algebra, call: Call, path: SourcePath) {
           throw new EngineFault(
             issue('operation.contract', { kind: 'invariant', context, path, cause: problem }),
           )
-        throw new EngineFault(issue(problem.code, { kind: problem.kind, context, path, cause: problem }))
+        // A local error may name one parameter. Capture its numeric slot
+        // here so a diagnostic reader needs neither the algebra nor the host.
+        const [name] = problem.path
+        const index =
+          typeof name === 'string' && problem.path.length === 1 ? op.parameters.indexOf(name) : -1
+        throw new EngineFault(
+          issue(problem.code, {
+            kind: problem.kind,
+            context: index < 0 ? context : { ...context, argument: index },
+            path,
+            cause: problem,
+          }),
+        )
       }
       const value = typeof result === 'number' ? result : result?.ok ? result.value : undefined
       if (typeof value !== 'number' || !Number.isFinite(value))

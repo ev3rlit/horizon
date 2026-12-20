@@ -60,6 +60,7 @@ import {
 } from '../src/engine/network/index.ts'
 import {
   game,
+  blend,
   library,
   frequency,
   entity,
@@ -319,6 +320,10 @@ const samples = [
   ['overflow.motion.json', JSON.stringify(overflow, null, 2)],
   ['below.motion.yaml', stringify(withFloor(falling, ground(110)))],
   ['unknown.playhead.yaml', stringify(playhead(playback, badSeek))],
+  [
+    'weight.playhead.json',
+    JSON.stringify(playhead(playback, seekWhen(at(seconds(0.9)), blend(0, 1, 2))), null, 2),
+  ],
   ['misplaced.scenario.json', JSON.stringify(misplaced, null, 2)],
   ['order.track.yaml', stringify(track(lift, keyframe(seconds(0.75), quantity('m', 2))))],
   ['duplicate.clip.json', JSON.stringify(clip(ride, channel('pitch', lift)), null, 2)],
@@ -393,6 +398,14 @@ for (const [name, text, ...args] of samples) {
     const [field] = result.locations
     assert.deepEqual(field.source, ['compose', 2, 'options', 'controls', 3, 'seconds', 'field'])
     assert.equal(text.slice(field.start.offset, field.end.offset), '"otherTime"')
+  }
+  if (name === 'weight.playhead.json') {
+    assert.equal(result.error.code, 'math.weight')
+    const [site, cause] = result.locations
+    assert.deepEqual(site.source, ['controls', 3, 'seconds'])
+    assert.deepEqual(cause.source, [...site.source, 'args', 2])
+    assert.deepEqual(cause.path, ['weight'])
+    assert.equal(text.slice(cause.start.offset, cause.end.offset), '2')
   }
   if (name === 'unknown.playhead.yaml') {
     assert.equal(result.error.code, 'input.unknownField')

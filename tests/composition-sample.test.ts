@@ -5,6 +5,11 @@ import { declarationWriter, declarationSource } from '../src/engine/authoring'
 import {
   algebra,
   atomic,
+  blend,
+  durationTicks,
+  squareRoot,
+  mapRange,
+  magnitude,
   compileGame,
   compileGameResult,
   component,
@@ -156,8 +161,12 @@ test('An invalid sample option keeps the offending cell inside its original JSON
     const error = fault(compileGameResult(value(source.read())), 'unit.absoluteZero')
     assert.equal(error.phase, 'compile')
     assert.deepEqual(error.path.slice(-4), ['options', 'field', 'values', 2])
-    const [location] = source.diagnose(error)
+    const [location, cause] = source.diagnose(error)
     assert.equal(text.slice(location.start.offset, location.end.offset), '-304')
+    assert.deepEqual(cause.path, ['field', 'values', 2])
+    assert.deepEqual(cause.source, location.source)
+    assert.equal(cause.parent, 0)
+    assert.equal(text.slice(cause.start.offset, cause.end.offset), '-304')
   }
   const forged = structuredClone(reading)
   Object.assign(forged.options as object, { space: space('Shore', 'm') })
@@ -214,4 +223,114 @@ test('A primitive may return a prepared evaluator or a local option error as dat
     fault(compileGameResult(scene(malformed(null)), registry), 'operation.bind').kind,
     'invariant',
   )
+})
+
+for (const format of ['json', 'yaml'] as const) {
+  test(
+    format +
+      ' · local runtime parameters point back to the actual argument while the wrapper keeps its operation site',
+    () => {
+      for (const [expr, code, parameter, index] of [
+        [sampleAt(air, coordinates(ridge, 1, 9)), 'field.outside', 'z', 1],
+        [sampleAt(air, coordinates(ridge, -20, 1)), 'field.outside', 'x', 0],
+        [blend(-50, 1, 2), 'math.weight', 'weight', 2],
+        [durationTicks(-1), 'time.duration', 'seconds', 0],
+        [squareRoot(-2), 'math.negativeRoot', 'value', 0],
+        [mapRange(3, { min: 0, max: 1 }, { min: 7, max: 10 }), 'math.outOfRange', 'value', 0],
+      ] as const) {
+        const doc = game(entity('Camp', when(event('check'), emit('reading', expr))))
+        const text = value(declarationWriter(format)(doc))
+        const source = declarationSource(text, format)
+        const run = compileGame(value(source.read())).create()
+        const failure = fault(run.trySend('check'), code)
+        const [wrapper, cause] = source.diagnose(JSON.parse(JSON.stringify(failure)))
+        assert.deepEqual(wrapper.source, failure.path)
+        assert.deepEqual(cause.path, [parameter])
+        assert.deepEqual(cause.source, [...failure.path, 'args', index])
+        assert.equal(cause.parent, 0)
+        assert.equal(cause.match, 'exact')
+        assert.equal(failure.context.argument, index)
+        assert.equal(Number(text.slice(cause.start.offset, cause.end.offset)), expr.args[index])
+        run.dispose()
+      }
+    },
+  )
+  test(
+    format +
+      ' · an overflowing length has no unique argument and both diagnostics select the operation, never the entire file',
+    () => {
+      const expr = magnitude(Number.MAX_VALUE, Number.MAX_VALUE)
+      const doc = game(entity('Camp', when(event('check'), emit('reading', expr))))
+      const text = value(declarationWriter(format)(doc))
+      const source = declarationSource(text, format)
+      const run = compileGame(value(source.read())).create()
+      const failure = fault(run.trySend('check'), 'math.nonFinite')
+      const [outer, cause] = source.diagnose(failure)
+      assert.equal(failure.context.argument, undefined)
+      assert.deepEqual(cause.path, [])
+      assert.deepEqual(cause.source, outer.source)
+      assert.ok(cause.start.offset > 0)
+      run.dispose()
+    },
+  )
+}
+
+test('Configuration errors in a single call keep every independent bad value and the bounded omission count', () => {
+  let bound = 0
+  const curve = primitive({
+    id: 'control.curve',
+    version: 1,
+    parameters: ['x'],
+    options: z.strictObject({ samples: z.array(z.number().min(0).max(1)) }),
+    bind: () => {
+      bound++
+      return (x) => x
+    },
+  })
+  for (const format of ['json', 'yaml'] as const) {
+    const samples = Array.from({ length: 214 }, (_, i) => (i % 2 ? i + 1 : -i - 1))
+    const spec = game(entity('Meter', derive('y', curve({ samples }, 4))))
+    const text = value(declarationWriter(format)(spec))
+    const src = declarationSource(text, format)
+    const failure = fault(
+      compileGameResult(value(src.read()), { algebra: algebra(curve) }),
+      'operation.options',
+    )
+    const [owner, ...items] = src.diagnose(failure)
+    assert.equal(items.length, 200)
+    assert.equal(items[0].omitted, 14)
+    assert.equal(items[1].omitted, undefined)
+    assert.deepEqual(items[0].source, owner.source)
+    for (const [i, item] of items.entries()) {
+      assert.deepEqual(item.path, ['samples', i])
+      assert.deepEqual(item.source, ['entities', 0, 'components', 0, 'value', 'options', 'samples', i])
+      assert.equal(item.parent, 0)
+      assert.equal(Number(text.slice(item.start.offset, item.end.offset)), samples[i])
+    }
+  }
+  assert.equal(bound, 0)
+})
+
+test('Public primitive option validation rejects accessors before the schema reads any value', () => {
+  let hits = 0
+  const options = Object.defineProperty({}, 'height', {
+    get() {
+      hits++
+      return 5
+    },
+    enumerable: true,
+  })
+  const lift = primitive({
+    id: 'lift.height',
+    version: 1,
+    parameters: [],
+    options: z.strictObject({ height: z.number() }),
+    bind:
+      ({ height }) =>
+      () =>
+        height,
+  })
+  const failure = fault(lift.operation.tryBind(options), 'declaration.value')
+  assert.deepEqual(failure.path, ['height'])
+  assert.equal(hits, 0)
 })

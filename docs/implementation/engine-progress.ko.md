@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 연산의 설정·인수 오류 위치와 외부 입력 검증
+
+- `4ee9c6c` 뒤 `src/engine/composition/algebra.ts`에서 매개변수 한 개를 가리키는 실행 실패의 인수 번호를 `context.argument`로 공개한다. `diagnostics.ts`에서 원래 호출 경로와 상대 원인 경로를 유지하면서 실제 인수·설정값을 선택한다. `operation.options`의 설정 오류도 처음 200건과 남은 수를 보존한다. `tryBind`는 접근자·비공개 속성을 실행하기 전에 거부한다. [펌프 예제](../algebra.ko.md#설정과-실행-단계에서-서로-다른-오류-다루기)와 `tests/composition-{feature-source,sample}.test.ts`, `tests/studio-source.mjs`를 갱신했다.
+- `artifacts/engine/primitive-origin-red.log`의 7건은 하위 원인이 문서 전체를 선택했다. `primitive-options-red.log`에서는 214개 설정 위반 중 1개만 전달됐고 getter도 실행됐다. `primitive-options-fix.log` 집중 검사 75건·타입 검사, `primitive-all.log`의 `npm test` 1,010건, `primitive-integration.log`에서 합성 602건·월드 11개·`bench:composition`, `primitive-installed.log`의 격리 설치 검사 통과.
+- `primitive-abba-{first,final,reverse}.log`에서 Apple M1 Max·Node 24.18.0의 256×256 필드 컴파일을 번갈아 각 10회 측정했다. 전체 트리를 재검사하면 최초 기준 22.58 ms와 수정본 31.68 ms였다. 컴파일러가 데이터 형식을 검사한 뒤 연산 스키마만 읽도록 바꾼 새 측정은 기준 22.27 ms와 수정본 22.68 ms였다. `node tests/primitive-options-bench.mjs`의 같은 선언에서 외부 바인더 33.48 ms와 내부 23.20 ms(`primitive-options-bench.log`). 동일 표본 검증을 포함한 로컬 관측값이다.
+- `primitive-studio.log`에서 Studio 합성·프레임 파이프라인과 WebGPU·WebGL 원문 검사 통과. `primitive-studio`·`primitive-gl`의 `weight.playhead.json.png`와 `result.json`에 잘못된 세 번째 인수 선택과 워커 각 50회 실행 후 0개 잔류를 남겼다. 다른 CLI·월드 변경은 보존했다.
+- 다음은 패키징한 Studio·Player를 확인하고 마이크로초 시각을 정하는 동적 타이머를 구현하는 일이다. 멈춤·탐색으로 재예약하거나 같은 시각에 실패 후 복원해도 애니메이션 효과가 중복되지 않아야 한다.
+
 ## 2026-12-20 KST · 등록 이름이 바뀐 재생 시계의 필드 완성과 원문 이동
 
 - `399f258` 뒤 `src/engine/domains/features.ts`에서 재생 시계 옵션 스키마에 `x-everlight-kind`를 담았다. `src/engine/language/{index,links}.ts`가 카탈로그에서 등록 이름과 선언 종류를 매핑해 `compose`의 탐색 필드를 완성한다. 같은 이름을 가진 임의 기능이나 연산의 비공개 옵션으로 범위를 넓히지 않는다. [언어 서버](../language-server.ko.md)에 반영했다.

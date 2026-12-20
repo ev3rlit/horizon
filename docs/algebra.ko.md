@@ -748,6 +748,8 @@ ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:studio:source
 
 `bind`는 계산 함수나 그 함수를 담은 `ok`, 설정 문제를 담은 `err`을 반환할 수 있습니다. `operation.tryBind(options)`로 설정만 검사할 때는 경로가 옵션에서 시작합니다. 게임을 컴파일하면 오류 경로 앞에 호출 위치와 `options`를 붙이고, 원래 오류는 `cause`에 보존합니다. 스키마 위반은 `operation.options`, 구현이 던진 예외나 잘못된 오류 데이터는 `operation.bind`입니다.
 
+옵션에 스키마 오류가 여러 개 있으면 `operation.options`의 원인에 각 필드의 위치와 메시지가 담깁니다. 원인 하나당 200건까지 보존하고, 넘친 개수는 `omittedIssues`로 표시합니다. `tryBind`는 접근자나 숨긴 속성이 들어 있는 객체를 스키마에 전달하기 전에 거부합니다.
+
 `failures`에는 실행 도중 생길 수 있는 오류를 씁니다. `{code, kind}`로 선언하면 `catalog()`의 `failureKinds`와 `plan.failurePaths()`에 반영됩니다. 구현이 약속한 종류를 어기면 `operation.contract` 불변식 위반이 됩니다. 기존 문자열 코드는 실행 때 종류를 결정합니다.
 
 ```js
@@ -765,7 +767,7 @@ const fraction = primitive({
   bind: ({capacity}) => capacity <= 0
     ? err(issue('pump.capacity', {path:['capacity'], context:{capacity}}))
     : ok(litres => litres > capacity
-      ? err(issue('pump.overflow', {kind:'rejection', context:{litres, capacity}}))
+      ? err(issue('pump.overflow', {kind:'rejection', path:['litres'], context:{litres, capacity}}))
       : litres / capacity),
 })
 const options = { algebra: algebra(fraction) }
@@ -779,7 +781,18 @@ const run = compileGame(tank(20), options).create()
 assert.equal(run.send('fill', 8)[0].value, 0.4)
 assert.equal(run.send('fill', 21)[0].name, 'stop')
 run.dispose()
+
+const open = game(entity('Tank', when(event('fill'), emit('level', fraction({capacity:20}, payload())))))
+const pump = compileGame(open, options).create()
+const overflow = pump.trySend('fill', 21)
+assert.equal(overflow.error.context.argument, 0)
+assert.deepEqual(overflow.error.cause.path, ['litres'])
+pump.dispose()
 ```
+
+실행 중 하나의 인수가 문제라면 원인 오류의 `path`에 매개변수 이름 하나를 넣습니다. 예제의 `litres`는 첫 번째 인수이므로 바깥 오류에서 `context.argument`는 0입니다. [원문 진단](#원본-선언에서-오류-위치-찾기)에서 바깥 오류는 호출식, 그 원인은 `args[0]`의 입력식을 선택합니다. 매개변수 한 개로 특정할 수 없는 원인은 호출식 전체를 선택합니다.
+
+`npm run build:core` 뒤 `node tests/primitive-options-bench.mjs`로 256×256 필드의 컴파일 시간을 비교할 수 있습니다. 두 경우 모두 같은 격자를 읽고 최종 높이를 검사합니다. 하나는 외부 등록을 통해 공개 옵션 검사를 다시 거치고, 하나는 선언 전체를 검사한 뒤 내부에서 연산의 옵션 스키마만 검증합니다.
 
 ## 조건이 바뀐 순간의 게임 시각
 

@@ -33,6 +33,33 @@ const details = z.array(
 const samePath = (a: SourcePath, b: SourcePath) =>
   a.length === b.length && a.every((value, i) => value === b[i])
 
+/** Option errors are relative to a call's options. Evaluation errors
+ * name a parameter or the whole operation. The absolute path belongs
+ * only to diagnostic navigation and never changes the local cause. */
+function operationOrigin({ code, phase, context, cause, path }: EngineIssue) {
+  if (
+    !cause ||
+    typeof context.operation !== 'string' ||
+    typeof context.version !== 'number' ||
+    (cause.code !== code && code !== 'operation.contract')
+  )
+    return
+  const prefix = path.length - cause.path.length
+  if (
+    phase === 'compile' &&
+    path[prefix - 1] === 'options' &&
+    samePath(path.slice(prefix), cause.path)
+  ) {
+    return (relative: SourcePath) => [...path.slice(0, prefix), ...relative]
+  }
+  const index = context.argument
+  const site =
+    typeof index === 'number' && Number.isSafeInteger(index) && index >= 0
+      ? [...path, 'args', index]
+      : path
+  return () => site
+}
+
 /** Use a separate source for each compilation. The interpreter receives only
  * the parsed document, the runtime and its snapshots never retain source text. */
 export function declarationSource(text: string, format: 'json' | 'yaml', file?: string) {
@@ -112,14 +139,21 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
     project?: (path: SourcePath) => SourcePath,
   ): readonly Diagnostic[] {
     const out: Diagnostic[] = []
-    function visit(problem: EngineIssue, base: SourcePath, parent?: number, branch?: number) {
+    function visit(
+      problem: EngineIssue,
+      base: SourcePath,
+      parent?: number,
+      branch?: number,
+      address?: (relative: SourcePath) => SourcePath,
+    ) {
       const { code, kind, phase, path, message, cause } = problem
       const at = out.length
+      const schema = code === 'schema.invalid' || code === 'operation.options'
       const add = (path: SourcePath, message?: string, validator?: string) => {
         const omitted = problem.context.omittedIssues
         out.push({
           ...(at === out.length &&
-            code === 'schema.invalid' &&
+            schema &&
             typeof omitted === 'number' &&
             omitted > 0 &&
             Number.isSafeInteger(omitted) && { omitted }),
@@ -127,7 +161,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
           kind,
           phase,
           path,
-          ...locate(path, base, project),
+          ...locate(address?.(path) ?? path, base, project),
           ...(message !== undefined && { message }),
           ...(validator && { validator }),
           ...(file !== undefined && { file }),
@@ -135,7 +169,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
           ...(branch !== undefined && { branch }),
         })
       }
-      const meta = code === 'schema.invalid' ? details.safeParse(problem.context.issues) : undefined
+      const meta = schema ? details.safeParse(problem.context.issues) : undefined
       if (meta?.success && meta.data.length)
         for (const entry of meta.data) add(entry.path, entry.message, entry.code)
       else add(path, message)
@@ -149,7 +183,7 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
             path[0] === 'chunks' &&
             path[2] === 'source' &&
             path.length === 3)
-        visit(cause, local ? [...base, ...path] : base, at)
+        visit(cause, local ? [...base, ...path] : base, at, undefined, operationOrigin(problem))
       }
       function branches(group: EngineIssue) {
         const report = parallelReport(group)
