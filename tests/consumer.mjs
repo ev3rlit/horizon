@@ -114,6 +114,13 @@ try {
     const shortage: Reason = reason('mill.short',stockDetail,detail('ordered',payload()))
     const refused = refuse(reasonSchema.parse(shortage))
     const recount = recover(refused,onError(shortage,emit('stock',reported('available',0))))
+    import {withValue,local,type Local} from 'everlight-engine/composition'
+    const heldBatch: Local = local('batch')
+    const pack = withValue(heldBatch,ref('grain'),emit('shipped',heldBatch))
+    // @ts-expect-error A binding is read-only and cannot be an ECS target.
+    increment(heldBatch,1)
+    // @ts-expect-error A component cannot declare a lexical variable.
+    withValue(ref('grain'),3,pack)
     import { referenceReport, compileGameResult, type ReferenceReport, type ReferenceSite } from 'everlight-engine/composition'
     const checkReferences = compileGameResult(game(entity('Mill',derive('available',ref('lost')))))
     if (!checkReferences.ok) {

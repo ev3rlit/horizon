@@ -1,7 +1,8 @@
-import { errorDetails, type EngineIssue, type ErrorSelector } from '../result.js'
+import { EngineFault, errorDetails, issue, type EngineIssue, type ErrorSelector } from '../result.js'
 import { matchesRow, resolveSlot, referenceError } from './references.js'
+import { accessWalker } from './access.js'
 import { bindReason, type BoundReason } from './reason.js'
-import { calculation, clock, CompositionError, type FoldCounts } from './calculation.js'
+import { calculation, clock, CompositionError, unbound, type FoldCounts } from './calculation.js'
 export { CompositionError } from './calculation.js'
 import { DependencyCycle, executionOrder } from './graph.js'
 import type { Algebra, OperationSite } from './algebra.js'
@@ -28,7 +29,14 @@ import { frequencyOf, type Frequency } from './frequency.js'
 type Path = (string | number)[]
 export const keyOf = (ref: Ref, local?: string) => (ref.entity ?? local) + '.' + ref.component
 export { ticks }
-export type Context = { values: Float64Array; tick: number; payload: EventValue; caught?: EngineIssue }
+export type LocalValue = { readonly value: number; readonly outer?: LocalValue }
+export type Context = {
+  values: Float64Array
+  tick: number
+  payload: EventValue
+  caught?: EngineIssue
+  locals?: LocalValue
+}
 type Compute = (context: Context) => number
 type Predicate = (context: Context) => boolean
 type Handler = ErrorSelector & { body: Instruction[] }
@@ -37,6 +45,7 @@ export type Instruction = { path: Path } & (
   | ({ kind: 'ensure'; test: Predicate } & BoundReason<Context>)
   | ({ kind: 'reject' | 'fail' } & BoundReason<Context>)
   | { kind: 'atomic'; body: Instruction[]; save: Savepoint }
+  | { kind: 'withValue'; value: Compute; body: Instruction[] }
   | { kind: 'recover'; body: Instruction[]; handlers: Handler[] }
   | { kind: 'set' | 'increment'; slot: number; value: Compute }
   | {
@@ -74,6 +83,7 @@ function staged(op: Instruction): boolean {
       return true
     case 'parallel':
       return op.staged
+    case 'withValue':
     case 'guard':
     case 'chance':
       return op.body.some(staged)
@@ -111,6 +121,8 @@ type RuleInfo = {
   detailReads?: string[]
   /** Lexical sources of numeric metadata. These do not watch any live ECS column. */
   reported?: { id: string; path: Path; handler: Path; optional: boolean }[]
+  /** Each use belongs to exactly one declaration, including through shadowing. */
+  bindings?: { id: string; path: Path; uses: Path[] }[]
   /** Only the trigger's dependencies wake a rising edge. */
   watches?: string[]
   writes: string[]
@@ -242,6 +254,8 @@ export function linkGame(game: Game, registry: Algebra) {
     const failures: RuleInfo['failures'] = []
     const handlers: RuleInfo['handlers'] = []
     const reported: NonNullable<RuleInfo['reported']> = []
+    const declarations: NonNullable<RuleInfo['bindings']> = []
+    const lexical: typeof declarations = []
     let activeHandler: Path | undefined
     function locate(node: Location, path: Path, write = false) {
       const slot = resolveSlot(bindings, entity, node, write)
@@ -268,6 +282,23 @@ export function linkGame(game: Game, registry: Algebra) {
         operations,
         failures,
         charge,
+        local(id, path) {
+          const index = lexical.findLastIndex((site) => site.id === id)
+          if (index < 0) return
+          lexical[index].uses.push(path)
+          // Resolve names at link time. A delayed read follows the same
+          // number of enclosing bindings after restore or ECS relocation.
+          const depth = lexical.length - 1 - index
+          return (ctx) => {
+            let scope = ctx.locals
+            for (let i = 0; i < depth; i++) scope = scope?.outer
+            if (!scope)
+              throw new EngineFault(
+                issue('binding.missing', { kind: 'invariant', path, context: { id } }),
+              )
+            return scope.value
+          }
+        },
         reported(id, path, optional) {
           if (!activeHandler) return
           reported.push({ id, path, optional, handler: activeHandler })
@@ -308,6 +339,17 @@ export function linkGame(game: Game, registry: Algebra) {
             return { kind: node.kind, test, ...explain(node, path), path }
           }
           return { kind: node.kind, ...explain(node, path), path }
+        }
+        case 'withValue': {
+          const value = expression(node.value, [...path, 'value'])
+          const site = { id: node.id, path, uses: [] }
+          declarations.push(site)
+          lexical.push(site)
+          try {
+            return { kind: 'withValue', value, body: instructions(node.effects, path), path }
+          } finally {
+            lexical.pop()
+          }
         }
         case 'atomic': {
           const block: Extract<Instruction, { kind: 'atomic' }> = {
@@ -438,6 +480,7 @@ export function linkGame(game: Game, registry: Algebra) {
       failures,
       handlers,
       reported,
+      declarations,
       expression,
       calculate,
       instructions,
@@ -571,6 +614,7 @@ export function linkGame(game: Game, registry: Algebra) {
       failures: compiler.failures,
       handlers: compiler.handlers,
       ...(compiler.reported.length && { reported: compiler.reported }),
+      ...(compiler.declarations.length && { bindings: compiler.declarations }),
     })
   }
   for (const [i, entity] of game.entities.entries()) {
@@ -608,8 +652,16 @@ export function linkGame(game: Game, registry: Algebra) {
         register(entity, system.id + '/' + entity + '#' + (rule.id ?? j), [...path, 'rules', j], rule),
       )
     }
-    if (!found && !system.allowEmpty)
-      throw new CompositionError([...path, 'query'], '시스템과 일치하는 엔티티가 없습니다. ' + system.id)
+    if (!found) {
+      if (!system.allowEmpty)
+        throw new CompositionError(
+          [...path, 'query'],
+          '시스템과 일치하는 엔티티가 없습니다. ' + system.id,
+        )
+      // Component lookups need a row. Lexical scope is already known.
+      const syntax = accessWalker({ read() {}, write() {}, unbound })
+      system.rules.forEach((rule, j) => syntax.rule(rule, [...path, 'rules', j]))
+    }
   }
 
   let order: string[]

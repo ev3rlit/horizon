@@ -1,5 +1,14 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 한 번 계산한 값을 대기와 복구를 넘어 공유
+
+- `ea340ab` 이후 `src/engine/composition/{dsl,schema,index,calculation,plan,access,failure-paths}.ts`에 `withValue`와 `local`을 구현했다. `quote-before.log`의 50·25와 같은 식의 동작은 그대로 두고 명시적으로 공유한 경우 50·50을 확인했다. 이름은 컴파일하면서 선언의 깊이로 바꾼다. `graph.rules[].bindings`에서 이름·선언·사용 경로를 읽는다. 이름이 없으면 `binding.scope`와 위치를 반환한다. `locals-dormant-before.log`와 `locals-dormant-red.log`로 확인한 빈 ECS 시스템의 오류도 개체 생성 전에 보고한다. `reported`에도 같은 기준을 적용했다.
+- `simulation.ts`는 진입할 때 한 번 계산하고 `continuation.ts`·`suspension.ts`는 대기 중인 선언의 위치·값·소유 범위를 검증한다. 이전 스냅샷에는 추가 필드를 요구하지 않는다. 복원은 값의 계산 이력을 증명하지 않는다. `src/engine/language/recovery-links.ts`는 공유 범위 안의 오류도 탐색한다. `docs/algebra.ko.md`의 예제, 생성 스키마 14개와 `tests/{consumer,schema-contracts}.mjs`에 외부 계약을 추가했다. 공유 파일의 기존 월드 변경은 제외했다.
+- `tests/composition-local{,-model}.test.ts`에서 9건의 경로·소유 범위 손상과 빈 경로·비유한 수, 동시 주문, 의미 보존, 원자적 취소, 미실행 분기, 플러그인 권한을 확인했다. `artifacts/engine/locals-invoices.log`에서 정수 모델 128개·주문 512건·복원 841번·출력 4,160건이 일치했다. `locals-live.log`에서 첫 7개 검사와 합성 925건, 언어 165건, 11개 월드, 스키마 51개를 확인했다. 추가 변경 뒤 `locals-lexical.log`에서 관련 36건·타입, `local-schema.log`에서 격리 빌드·스키마·월드 9개·타입·언어 165건·합성 907건이 통과했다. `locals-installed.log`의 독립 설치는 진행 중이다.
+- `npm run bench:composition` 전후 결과는 `locals-pre.log`와 `locals-lexical.log`에 남겼다. 교차 실행 `locals-abba.log`에서 4,096개 개체에 8,192건을 보낸 중앙값은 45.864와 45.602ms였다. 개별 표본의 변동이 커서 성능 변화로 판단하지 않는다.
+- 미추적 `src/studio/RuleEditor.tsx`는 새 효과 표시와 상수 입력만 맞췄다. 원본은 `artifacts/engine/locals-before`, 차이는 `locals-rule-editor.patch`에 보관하고 파일 전체를 스테이징하지 않았다. `node artifacts/engine/locals-ui.mjs`의 `locals-gpu`·`locals-gl`에서 실제 월드 사본의 강도 변경, JSON 내보내기와 실행 취소를 확인했다. `locals-gl.log`에서 기존 Studio와 프레임 검사도 통과했다. WebGPU Romsdalen 복원 RGB 차이 평균 0.000752·99백분위 0·최대 10, 나머지 세 조합은 전부 0이었다. `locals-package.log`의 패키지 생성과 `locals-player.log`의 Electron Player 11개 월드·정확한 시각 이동·파일 복구가 통과했다.
+- 다음은 `locals-installed.log`의 최종 확인, 편집기의 `local` 이름 제안과 정의 이동을 별도로 검증하고 커밋하는 것이다.
+
 ## 2026-12-20 KST · Studio에서 실패한 참조와 개체를 구분
 
 - `611c931`의 격리 설치 `artifacts/engine/references-installed.log`가 통과했다. `src/studio/{SourceInspector.tsx,source-inspector.css}`에서 같은 위치에 영향을 받는 개체 수와 사유별 대표 개체를 표시한다. `tests/studio-source.mjs`에서 없는 열 두 건과 읽기 전용 한 건을 함께 검사했다. `docs/{algebra.ko,roadmap/verified-engine.ko}.md`를 갱신했다.

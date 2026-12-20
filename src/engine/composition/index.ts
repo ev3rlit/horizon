@@ -91,6 +91,7 @@ export {
   type System,
   type Rule,
   type Expression,
+  type Local,
   type Call,
   type Effect,
   type EffectPolicy,

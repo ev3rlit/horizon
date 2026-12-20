@@ -6,16 +6,23 @@ type Access = {
   write(node: Location, path: SourcePath, readsPrevious: boolean): void
   emit?(name: string, path: SourcePath): void
   raise?(code: string, path: SourcePath): void
+  unbound?(node: Extract<Expression, { kind: 'local' | 'reported' }>, path: SourcePath): void
 }
 
 /** Visit authored operands, including conditions, failure details and lazy
  * branches. Never bind operations or traverse user-defined option records. */
-export function accessWalker({ read, write, emit, raise }: Access) {
+export function accessWalker({ read, write, emit, raise, unbound }: Access) {
+  const locals: string[] | undefined = unbound && []
+  let handlers = 0
   function inspect(node: Expression | Trigger | Effect, path: SourcePath): void {
     if (typeof node === 'number') return
     switch (node.kind) {
       case 'reported':
+        if (!handlers) unbound?.(node, path)
         if (node.fallback !== undefined) inspect(node.fallback, [...path, 'fallback'])
+        return
+      case 'local':
+        if (!locals?.includes(node.id)) unbound?.(node, path)
         return
       case 'payload':
       case 'gameTime':
@@ -72,6 +79,15 @@ export function accessWalker({ read, write, emit, raise }: Access) {
       case 'emit':
         emit?.(node.name, path)
         return inspect(node.value, [...path, 'value'])
+      case 'withValue':
+        inspect(node.value, [...path, 'value'])
+        locals?.push(node.id)
+        try {
+          effects(node.effects, path)
+        } finally {
+          locals?.pop()
+        }
+        return
       case 'atomic':
       case 'recover':
       case 'sequence':
@@ -80,8 +96,14 @@ export function accessWalker({ read, write, emit, raise }: Access) {
       case 'guard':
         if (node.kind === 'guard') inspect(node.condition, [...path, 'condition'])
         effects(node.effects, path)
-        if (node.kind === 'recover')
-          node.handlers.forEach((handler, i) => effects(handler.effects, [...path, 'handlers', i]))
+        if (node.kind === 'recover') {
+          handlers++
+          try {
+            node.handlers.forEach((handler, i) => effects(handler.effects, [...path, 'handlers', i]))
+          } finally {
+            handlers--
+          }
+        }
         return
       default:
         return node satisfies never

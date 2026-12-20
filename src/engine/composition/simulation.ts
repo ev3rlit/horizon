@@ -9,6 +9,7 @@ import {
   type Result,
 } from '../result.js'
 import { releaseOnce } from '../subscription.js'
+import { canonical } from '../interval.js'
 import {
   changes,
   restructure,
@@ -32,6 +33,7 @@ import type { Part } from './dsl.js'
 import {
   saveFlow,
   restoreFlow,
+  activeBinding,
   type Done,
   type Recovery,
   type Resume,
@@ -959,6 +961,22 @@ class Simulation {
         transaction: op,
         recovery,
       })
+    } else if (op.kind === 'withValue') {
+      const outer = this.ctx.locals
+      const binding = { op, value: canonical(finite(op.value(this.ctx), action.id)), outer }
+      const frame: Recovery = {
+        action,
+        payload: this.ctx.payload,
+        done: complete,
+        parent: recovery,
+        binding,
+      }
+      this.ctx.locals = binding
+      try {
+        this.prepare(action, op.body, complete, frame)
+      } finally {
+        this.ctx.locals = outer
+      }
     } else if (op.kind === 'recover') {
       const payload = this.ctx.payload
       const boundary: Recovery = {
@@ -1280,9 +1298,11 @@ class Simulation {
         const { action, body, payload, done, recovery, transaction } = task
         if (this.abandoned(recovery)) continue
         this.ctx.payload = payload
-        // An atomic block starts a separate recovery stack, but still sees
-        // the surrounding handler's values until a nearer handler shadows it.
+        // An atomic block starts a separate recovery stack. It still sees
+        // the enclosing handler and locals until a nearer scope shadows them.
         const enclosing = this.ctx.caught
+        const outer = this.ctx.locals
+        this.ctx.locals = activeBinding(recovery) ?? outer
         for (let frame = recovery; frame; frame = frame.parent) {
           if (!('kind' in frame) && frame.cause) {
             this.ctx.caught = frame.cause
@@ -1296,6 +1316,7 @@ class Simulation {
           this.recoverStage(error, recovery)
         } finally {
           this.ctx.caught = enclosing
+          this.ctx.locals = outer
         }
       }
       this.ready.length = 0

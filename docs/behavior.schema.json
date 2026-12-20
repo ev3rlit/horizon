@@ -274,6 +274,25 @@
               "properties": {
                 "kind": {
                   "type": "string",
+                  "const": "local",
+                  "x-everlight-requires": "local"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
                   "const": "gameTime"
                 }
               },

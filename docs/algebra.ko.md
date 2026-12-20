@@ -432,6 +432,42 @@ assert.deepEqual(run.snapshot(), before)
 
 `evaluate`는 `read(ref)`가 있는 호스트에서도 동작합니다. 시간식은 실행의 `time` 또는 두 번째 인수로 제공한 시각(초)을 읽습니다. 시간 정보가 없으면 `observation.clock`입니다. 관찰식에서는 입력 전용 `payload()`를 사용할 수 없습니다. 구조 편집으로 대상 관계가 바뀐 실행에서 `observation.stale`이 오면 현재 `run.ir`과 사용하던 연산 등록소로 계획을 다시 만드세요. 그래프를 제공하지 않는 호스트는 연결된 선언이 그대로인지 직접 확인해야 합니다.
 
+## 여러 단계에서 같은 값 쓰기
+
+재고의 절반을 발송합니다. `divide(stock, 2)`를 두 단계에서 각각 읽으면 차감 직전에는 50이고 차감 후에는 25입니다. `withValue`에 계산식을 넘기면 주문이 들어올 때마다 한 번만 계산합니다. `local`은 그 주문에서 정한 값을 읽습니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  atomic, compileGame, component, divide, entity, event, game, increment,
+  local, multiply, ref, sequence, when, withValue,
+} from 'everlight-engine/composition'
+
+const stock = ref('Store', 'stock')
+const sent = ref('Store', 'sent')
+const batch = local('batch')
+const ship = withValue(batch, divide(stock, 2),
+  atomic(sequence(
+    increment(stock, multiply(-1, batch)),
+    increment(sent, batch),
+  )),
+)
+const plan = compileGame(game(entity('Store',
+  component('stock', 100), component('sent', 0), when(event('ship'), ship),
+)))
+const run = plan.create()
+run.send('ship')
+assert.deepEqual([run.read(stock), run.read(sent)], [50, 50])
+run.send('ship')
+assert.deepEqual([run.read(stock), run.read(sent)], [25, 75])
+assert.equal(plan.graph.rules[0].bindings[0].uses.length, 2)
+```
+
+- `withValue('batch', value, ...effects)`도 같은 선언입니다. 계산에 실패하면 본문을 시작하지 않습니다. `guard`가 막은 본문 안의 선언은 계산하지 않습니다. 같은 선언의 여러 효과는 `when`과 마찬가지로 한 단계에서 준비합니다. 순서나 일괄 취소가 필요하면 `sequence`와 `atomic`을 합성하세요.
+- `local('batch')`는 가장 가까운 같은 이름의 선언을 따릅니다. 초기값은 바깥 범위에서 계산하므로 `withValue(batch, add(batch, 1), …)`는 바깥 값을 하나 더한 새 값을 사용합니다. 본문 밖의 읽기나 바깥 선언이 없는 자기 참조는 `binding.scope`로 거부하고 잘못된 `id`를 가리킵니다. 아직 개체가 없는 동적 시스템에서도 검사합니다.
+- 읽기 전용 수치이므로 컴포넌트가 생기지 않습니다. `graph.rules[].bindings`에 선언과 사용 위치가 있고, 초기값에서 읽는 컴포넌트는 규칙의 `reads`에 포함됩니다. `wait` 전후, 병렬 분기, 오류 처리기와 그 안의 `reported`에서 함께 쓸 수 있습니다.
+- 대기 중인 주문은 스냅샷의 `flow.nodes`에 선언 위치와 계산값을 보관합니다. 복원할 때 같은 경로와 범위인지 확인합니다. 과거 가격을 다시 계산하지 않으므로 신뢰할 수 있는 저장소에서 스냅샷을 읽으세요.
+
 ## 상수 계산과 오류 시점
 
 기본 사칙 연산, 최솟값·최댓값과 조건식에서 모든 피연산자가 고정되어 있으면 컴파일할 때 유한한 결과를 계산합니다. `plan.graph.folded`에서 전체 계획을, `plan.formula`와 `plan.predicate`의 성공 결과에서 각 식의 `folded`를 확인합니다. `expressions`와 `predicates`는 연결된 식과 조건 중 미리 계산한 연산 수입니다. 원문과 `plan.ir`, 복구 경로, 시드와 입력은 그대로 유지됩니다.

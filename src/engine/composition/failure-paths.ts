@@ -238,6 +238,7 @@ export function failurePaths(layout: Layout, rule?: string) {
               if (queue) for (const body of op.stages.slice(1)) queue.push({ body, via: wave.via })
               return first
             }
+            case 'withValue':
             case 'guard':
             case 'chance':
               return own.concat(op.body.flatMap(visit))

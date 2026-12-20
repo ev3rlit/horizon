@@ -20,6 +20,7 @@ import {
   type Handler,
   type Entity,
   type Expression,
+  type Local,
   type Game,
   type Probability,
   type Ref,
@@ -89,6 +90,8 @@ export const payload = (field?: string | EventField): Expression =>
   field === undefined
     ? { kind: 'payload' }
     : { kind: 'payload', field: typeof field === 'string' ? field : field.id }
+/** Read the nearest enclosing withValue of this name. */
+export const local = (id: string): Local => ({ kind: 'local', id })
 /** Read a numeric detail of the error caught by the innermost onError.
  * A fallback is evaluated only when this specific detail is absent. */
 export const reported = (id: string, fallback?: Expression): Expression => ({
@@ -211,6 +214,17 @@ export const ensure = (condition: Condition, why: string | Reason): Effect => ({
 })
 export const reject = (why: string | Reason): Effect => ({ kind: 'reject', ...explanation(why) })
 export const fail = (why: string | Reason): Effect => ({ kind: 'fail', ...explanation(why) })
+/** Evaluate in the enclosing scope once per entry, before preparing the child effects. */
+export const withValue = (
+  name: string | Local,
+  value: Expression,
+  ...effects: Part<Effect>[]
+): Effect => ({
+  kind: 'withValue',
+  id: typeof name === 'string' ? name : name.id,
+  value,
+  effects: effects.flat(),
+})
 export const atomic = (...effects: Part<Effect>[]): Effect => ({
   kind: 'atomic',
   effects: effects.flat(),

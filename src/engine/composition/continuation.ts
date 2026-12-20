@@ -11,7 +11,7 @@ import {
   type EngineIssue,
   type SourcePath,
 } from '../result.js'
-import type { Action, Instruction, Layout } from './plan.js'
+import type { Action, Instruction, Layout, LocalValue } from './plan.js'
 import { sourceOf, suspensionRoutes } from './suspension.js'
 
 const branchState = z.enum(['completed', 'pending', 'previousFailure'])
@@ -36,8 +36,13 @@ export type Recovery =
       parent?: Recovery
       trap?: Extract<Instruction, { kind: 'recover' }>
       cause?: EngineIssue
+      binding?: LocalValue & { op: Extract<Instruction, { kind: 'withValue' }> }
       failed?: boolean
     }
+/** A binding shares the lifetime of a continuation, without handling errors. */
+export function activeBinding(frame?: Recovery): LocalValue | undefined {
+  for (; frame; frame = frame.parent) if (!('kind' in frame) && frame.binding) return frame.binding
+}
 export type Done =
   | Branch
   | { kind: 'join'; remaining: number; next: Done }
@@ -74,6 +79,13 @@ const saved = z.discriminatedUnion('kind', [
     path,
     index: z.int().positive(),
     recovery: index.optional(),
+  }),
+  z.strictObject({
+    kind: z.literal('binding'),
+    ...link,
+    path,
+    value: z.number(),
+    parent: index.optional(),
   }),
   z.strictObject({
     kind: z.literal('catch'),
@@ -134,6 +146,14 @@ export function saveFlow(pending: Pending[], keep?: (rule: string) => boolean): 
           index: frame.index,
           path: frame.sequence.path.slice(action.path.length),
           ...(frame.recovery && { recovery: encode(frame.recovery) }),
+        }
+      } else if (frame.binding) {
+        node = {
+          kind: 'binding',
+          ...common,
+          path: frame.binding.op.path.slice(action.path.length),
+          value: frame.binding.value,
+          ...(frame.parent && { parent: encode(frame.parent) }),
         }
       } else {
         node = {
@@ -219,7 +239,9 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
           invalid(['nodes', frames.length, 'payload', 'after'])
         if (!matchesChange(direction, before, after)) invalid(['nodes', frames.length, 'payload'])
       }
-      const recovery = scope(node.kind === 'catch' ? node.parent : node.recovery)
+      const recovery = scope(
+        node.kind === 'catch' || node.kind === 'binding' ? node.parent : node.recovery,
+      )
       const at = (path: SourcePath) =>
         routes(action).at(path, done, recovery) ?? invalid(['nodes', frames.length, 'path'])
       if (node.kind === 'parallel') {
@@ -247,6 +269,16 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
           payload,
           done,
           recovery,
+        })
+      } else if (node.kind === 'binding') {
+        const op = at(node.path)
+        if (op.kind !== 'withValue') invalid(['nodes', frames.length, 'path'])
+        frames.push({
+          action,
+          payload,
+          done,
+          parent: recovery,
+          binding: { op, value: node.value, outer: activeBinding(recovery) },
         })
       } else {
         const trap = node.path ? at(node.path) : undefined
@@ -277,7 +309,12 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
       if (frame.kind === 'join') claim(frame.next, [...field, 'next'])
       continue
     }
-    const op = 'kind' in frame ? (frame.kind === 'parallel' ? frame.op : frame.sequence) : frame.trap
+    const op =
+      'kind' in frame
+        ? frame.kind === 'parallel'
+          ? frame.op
+          : frame.sequence
+        : (frame.trap ?? frame.binding?.op)
     if (frame.done) {
       const parent = sourceOf(frame.done)
       if (
@@ -286,12 +323,13 @@ export function restoreFlow(layout: Layout, flow: Flow, now: number): Pending[] 
         (op && !under(op.path, parent.op.path))
       )
         invalid([...field, 'done'])
-      // A catch frame is an alternate route to an existing continuation.
+      // Catch and binding frames reuse an existing continuation.
       if ('kind' in frame) claim(frame.done, [...field, 'done'])
     }
     const outer = 'kind' in frame ? frame.recovery : frame.parent
     if (outer) {
-      const parent = 'kind' in outer ? sourceOf(outer) : { ...outer, op: outer.trap }
+      const parent =
+        'kind' in outer ? sourceOf(outer) : { ...outer, op: outer.trap ?? outer.binding?.op }
       if (
         parent.action !== frame.action ||
         !sameData(parent.payload, frame.payload) ||

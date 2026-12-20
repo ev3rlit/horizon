@@ -20,6 +20,18 @@ export class CompositionError extends EngineFault {
     super(issue(code, { phase, path, message, context }))
   }
 }
+export function unbound(node: Extract<Expression, { kind: 'reported' | 'local' }>, path: Path): never {
+  const at = [...path, 'id']
+  if (node.kind === 'reported')
+    throw new CompositionError(at, 'reported는 오류 처리기 안에서만 읽을 수 있습니다.', 'recovery.scope')
+  throw new CompositionError(
+    at,
+    '이 이름을 선언한 withValue가 없습니다. ' + node.id,
+    'binding.scope',
+    'compile',
+    { id: node.id },
+  )
+}
 export function checked(value: number, path: Path) {
   if (!Number.isFinite(value))
     throw new CompositionError(
@@ -57,6 +69,7 @@ type Bindings<T> = {
   failures: { code: string; path: Path }[]
   charge?(path: Path): void
   read(node: Location, path: Path): (context: T) => number
+  local?(id: string, path: Path): ((context: T) => number) | undefined
   reported?(id: string, path: Path, optional: boolean): ((context: T) => number | undefined) | undefined
 }
 /** Game instructions read prelinked slots. Read-only observations bind the
@@ -71,6 +84,7 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
   failures,
   charge,
   read,
+  local,
   reported,
 }: Bindings<T>) {
   type Compute = (context: T) => number
@@ -101,15 +115,12 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
       case 'related':
       case 'ref':
         return read(node, path)
+      case 'local':
+        return local?.(node.id, path) ?? unbound(node, path)
       case 'reported': {
         const at = [...path, 'id']
         const resolve = reported?.(node.id, path, node.fallback !== undefined)
-        if (!resolve)
-          throw new CompositionError(
-            at,
-            'reported는 오류 처리기 안에서만 읽을 수 있습니다.',
-            'recovery.scope',
-          )
+        if (!resolve) unbound(node, path)
         const fallback =
           node.fallback === undefined ? undefined : expression(node.fallback, [...path, 'fallback'])
         if (!fallback) failures.push({ code: 'recovery.missingDetail', path: at })

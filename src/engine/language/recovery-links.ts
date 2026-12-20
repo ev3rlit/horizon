@@ -79,6 +79,7 @@ export function recoveryLinks(root: unknown, path: SourcePath, game: SourcePath)
         visit(op, at, [...caught, selectors(inner)])
         for (const [n, handler] of inner.entries()) visit(handler, [...at, 'handlers', n], caught)
       } else if (
+        tag === 'withValue' ||
         tag === 'guard' ||
         tag === 'chance' ||
         tag === 'atomic' ||

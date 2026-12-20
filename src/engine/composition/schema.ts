@@ -28,6 +28,11 @@ const relative = z.strictObject({ kind: z.literal('related'), relation: id, comp
 const location = z.discriminatedUnion('kind', [referenceSchema, relative])
 export type Relation = z.infer<typeof relationship>
 export type Location = z.infer<typeof location>
+const localValue = z.strictObject({
+  kind: z.literal('local').meta({ 'x-everlight-requires': 'local' }),
+  id,
+})
+export type Local = z.infer<typeof localValue>
 export type Call = {
   kind: 'call'
   id: string
@@ -39,6 +44,7 @@ export type Expression =
   | number
   | Call
   | Location
+  | Local
   | { kind: 'gameTime' }
   | { kind: 'gameTick' }
   | { kind: 'payload'; field?: string }
@@ -51,6 +57,7 @@ const expression: z.ZodType<Expression> = z.lazy(() =>
     z.discriminatedUnion('kind', [
       referenceSchema,
       relative,
+      localValue,
       z.strictObject({ kind: z.literal('gameTime') }),
       z.strictObject({ kind: z.literal('gameTick') }),
       z.strictObject({
@@ -120,6 +127,7 @@ export type Effect =
   | ({ kind: 'ensure'; condition: Condition } & Reason)
   | ({ kind: 'reject' | 'fail' } & Reason)
   | { kind: 'atomic'; effects: Effect[] }
+  | { kind: 'withValue'; id: string; value: Expression; effects: Effect[] }
   | { kind: 'recover'; effects: Effect[]; handlers: Handler[] }
   | { kind: 'set' | 'increment'; target: Location; value: Expression }
   | Boost
@@ -135,6 +143,12 @@ const effect: z.ZodType<Effect> = z.lazy(() =>
     z.strictObject({ kind: z.literal('ensure'), condition, ...explanation }),
     z.strictObject({ kind: z.enum(['reject', 'fail']), ...explanation }),
     z.strictObject({ kind: z.literal('atomic'), effects: effects() }),
+    z.strictObject({
+      kind: z.literal('withValue'),
+      id,
+      value: expression,
+      effects: effects().meta({ 'x-everlight-binds': 'local' }),
+    }),
     z.strictObject({
       kind: z.literal('recover'),
       effects: effects(),

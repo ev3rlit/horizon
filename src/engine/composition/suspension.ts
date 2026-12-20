@@ -3,7 +3,7 @@ import type { Action, Instruction } from './plan.js'
 import type { Done, Recovery } from './continuation.js'
 import { handlerIndex } from './reason.js'
 
-type Boundary = Extract<Instruction, { kind: 'recover' | 'parallel' }>
+type Boundary = Extract<Instruction, { kind: 'recover' | 'parallel' | 'withValue' }>
 type Scope = { op: Boundary; arm: number; outer?: Scope; owner?: Instruction }
 type Site = { op: Instruction; owner?: Instruction; scope?: Scope }
 
@@ -35,7 +35,9 @@ function matches(expected: Scope | undefined, frame: Recovery | undefined) {
       if (!('kind' in frame) || frame.group.op !== op || frame.index !== arm) return false
     } else {
       if ('kind' in frame || ownerOf(frame.done) !== owner) return false
-      if (arm === -1) {
+      if (op.kind === 'withValue') {
+        if (frame.binding?.op !== op) return false
+      } else if (arm === -1) {
         if (frame.trap !== op) return false
       } else if (!frame.cause || handlerIndex(frame.cause, op.handlers) !== arm) return false
     }
@@ -52,7 +54,12 @@ export function suspensionRoutes(action: Action) {
   const positions = new Map<string, Site>()
   const waits = new Map<Instruction, Map<Scope | undefined, Set<number>>>()
   function visit(op: Instruction, owner?: Instruction, scope?: Scope) {
-    if (op.kind === 'sequence' || op.kind === 'parallel' || op.kind === 'recover')
+    if (
+      op.kind === 'sequence' ||
+      op.kind === 'parallel' ||
+      op.kind === 'recover' ||
+      op.kind === 'withValue'
+    )
       positions.set(JSON.stringify(op.path.slice(action.path.length)), { op, owner, scope })
     switch (op.kind) {
       case 'sequence':
@@ -65,9 +72,11 @@ export function suspensionRoutes(action: Action) {
           op.body.forEach((child, arm) => visit(child, child, { op, arm, outer: scope, owner }))
         } else for (const child of op.body) visit(child, owner, scope)
         break
+      case 'withValue':
       case 'recover': {
         const body = { op, arm: -1, outer: scope, owner }
         for (const child of op.body) visit(child, owner, body)
+        if (op.kind === 'withValue') break
         op.handlers.forEach((handler, arm) => {
           const caught = { op, arm, outer: scope, owner }
           for (const child of handler.body) visit(child, owner, caught)

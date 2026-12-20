@@ -15,6 +15,10 @@ import {
   recover,
   onError,
   reported,
+  local,
+  withValue,
+  sequence,
+  wait,
   ensure,
   atLeast,
   add,
@@ -251,6 +255,27 @@ reject('game', bakery, 'a fallback cannot run effects', (doc) => {
 reject('game', bakery, 'a reported value cannot traverse causes', (doc) => {
   observed(doc).cause = true
 })
+const batchSize = local('batchSize')
+const pack = withValue(batchSize, ref('grain'), sequence(wait(seconds(1)), emit('batch', batchSize)))
+const mill = game(entity('Mill', component('grain', 4), when(event('pack'), pack)))
+accept('game', mill, 'a lexical value shared after a wait')
+const milling = compileGame(mill).create()
+milling.send('pack')
+const order = milling.snapshot()
+accept('snapshot', order, 'suspended value stored by declaration path')
+reject('snapshot', order, 'binding must contain a number', (doc) => {
+  doc.flow.nodes.find((node) => node.kind === 'binding').value = '4'
+})
+reject('game', mill, 'a binding needs an identifier', (doc) => {
+  delete doc.entities[0].rules[0].effects[0].id
+})
+reject('game', mill, 'a binding initializer is an expression', (doc) => {
+  doc.entities[0].rules[0].effects[0].value = emit('reenter')
+})
+reject('game', mill, 'a local cannot address a component path', (doc) => {
+  doc.entities[0].rules[0].effects[0].effects[0].effects[1].value.id = 'Mill.grain'
+})
+milling.dispose()
 const integerClock = game(entity('Watch', derive('elapsed', gameTick())))
 const bell = game(entity('Bell', component('ringAt', 15), when(deadline(ref('ringAt')), emit('ring'))))
 accept('game', bell, 'one replaceable absolute deadline')
