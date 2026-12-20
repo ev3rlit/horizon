@@ -46,6 +46,7 @@ export {
   algebra,
   primitive,
   standardAlgebra,
+  isSafeInteger,
   durationTicks,
   magnitude,
   squareRoot,

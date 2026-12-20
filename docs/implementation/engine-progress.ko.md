@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 수량·위치·시각에 재사용할 정수 조건
+
+- `675d88a`의 독립 설치 검사는 `ability-installed.log`에서 진행 중이다. `src/engine/composition/{algebra,index}.ts`에 표준 등록 규격으로 `math.isSafeInteger@1`을 등록하고 `equals`와 합성한 공개 조건 `isSafeInteger`를 추가했다. 정수 여부만 판단하고 양수·개수 제약은 사용하는 쪽에서 합성한다.
+- `tests/composition-numeric.test.ts`에서 지수 0~64 경계, 부호와 소수 등 536개를 나머지와 BigInt 범위 비교로 독립 검사했다. `integer-boundaries.log`의 관련 8건, `integer-iso.log`의 격리 타입·코어 빌드·월드 9개·합성 913건, `integer-guide.log`의 `docs/algebra.ko.md` 예제가 통과했다. 설치 검사는 다음 수치 변경과 함께 진행한다.
+- `inventory-integer.log`에서 0에 -0을 쓰면 변화가 없다는 기존 수치 비교를 확인했다. 별도로 `signed-zero-before.log`에서 3을 -0으로 교체해 저장한 뒤 사용자 연산이 메모리 복원에서는 -1, JSON 복원에서는 1을 반환했다. 다음은 원문 작성기의 무손실 쓰기를 유지하면서 게임의 계산·입력·저장 수치에서 이 차이를 없애는 회귀 검사다. 이후 `inventory-before.log`의 보존 실패를 검증한다.
+
 ## 2026-12-20 KST · 공격 한 번에 비용과 피해 수식을 한 번씩 평가
 
 - `55766b3` 다음으로 `src/engine/gameplay/ability.ts`의 지출과 피해를 공개 합성 연산으로 구성했다. `artifacts/engine/ability-cost-before.log`와 `ability-quote-red.log`에서 같은 수식이 세 번과 두 번 호출되던 입력을 재현했다. 비용은 자원 검사 전에, 피해는 대상 생존을 확인한 뒤 `withValue`로 계산한다. 상수와 이미 붙잡은 값은 그대로 쓴다. 같은 이름의 호출자 변수는 초기값과 바깥 효과에서 원래 선언을 읽는다.

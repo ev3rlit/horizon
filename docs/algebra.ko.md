@@ -495,6 +495,27 @@ run.dispose()
 
 `npm run bench:composition`은 대상별 이벤트 처리를 검사합니다. 코어 빌드 후 `node tests/composition-fold-bench.mjs`는 설정값과 수량으로 출하 대금을 계산합니다. 준비 실행 두 번과 측정 일곱 번 모두 최종 잔액을 대조합니다.
 
+## 수량이 정수인지 확인하기
+
+`isSafeInteger(value)`는 소수 부분이 없고 절댓값이 `2⁵³ − 1` 이하인지 확인하는 조건입니다. 음수도 범위에 포함합니다. 주문처럼 양수만 허용하면 `and(above(count, 0), isSafeInteger(count))`로 합성하세요. 수치 자체는 변경하지 않습니다. 입력 형식이 처음부터 정수로 정해진 이벤트에는 `integerInput`을 사용합니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  above, and, compileGame, emit, ensure, entity, event, game, isSafeInteger,
+  local, multiply, payload, when, withValue,
+} from 'everlight-engine/composition'
+
+const crates = local('crates')
+const count = withValue(crates, multiply(payload(), 0.5),
+  ensure(and(above(crates, 0), isSafeInteger(crates)), 'packing.incomplete'),
+  emit('packed', crates),
+)
+const run = compileGame(game(entity('Dock', when(event('pair'), count)))).create()
+assert.equal(run.send('pair', 8)[0].value, 4)
+assert.equal(run.trySend('pair', 7).error.code, 'packing.incomplete')
+```
+
 ## 크기와 제곱근
 
 `squareRoot(value)`는 음수에서 `math.negativeRoot`를 돌려줍니다. `magnitude(x, y)`는 두 수의 제곱합에 제곱근을 적용한 값입니다. `interpolate(from, to, amount)`는 0과 1에서 각각 원래 끝값을 돌려주고 그 구간 밖에서는 외삽합니다. 유한한 두 끝값 사이의 차가 수치 범위를 넘어가면 크기를 절반으로 줄여 계산하고 결과를 원래 크기로 복원합니다.

@@ -5,9 +5,11 @@ import {
   component,
   emit,
   entity,
+  ensure,
   event,
   game,
   interpolate,
+  isSafeInteger,
   magnitude,
   squareRoot,
   onError,
@@ -15,6 +17,7 @@ import {
   recover,
   ref,
   set,
+  standardAlgebra,
   when,
   type Result,
 } from '../src/engine/composition'
@@ -110,6 +113,59 @@ test('A negative square root names the offending number and the authored express
   for (const x of [0, 4, 1e-70, Number.MIN_VALUE, Number.MAX_VALUE]) {
     run.send('compute', x)
     assert.equal(run.read(ref('Dial', 'value')), Math.sqrt(x))
+  }
+  run.dispose()
+})
+
+test('A safe integer predicate accepts exactly the portable whole-number interval without rounding', () => {
+  const count = isSafeInteger(ref('value'))
+  const machine = compileGame(
+    JSON.parse(
+      JSON.stringify(
+        game(
+          entity(
+            'Shelf',
+            component('value', 0),
+            when(
+              event('order'),
+              ensure(isSafeInteger(payload()), 'quantity.invalid'),
+              set('value', payload()),
+            ),
+          ),
+        ),
+      ),
+    ),
+  )
+  const check = value(machine.predicate('Shelf', count))
+  assert.deepEqual(check.reads, ['Shelf.value'])
+  assert.equal(standardAlgebra.resolve('math.isSafeInteger')?.version, 1)
+  const run = machine.create()
+  const values = [
+    0,
+    -0,
+    Number.MIN_VALUE,
+    1,
+    1 - Number.EPSILON,
+    1 + Number.EPSILON,
+    1.5,
+    Number.MAX_VALUE,
+  ]
+  for (let i = 0; i <= 64; i++) {
+    const root = 2 ** i
+    values.push(root - 1, root, root + 1, root + 0.5)
+  }
+  for (const x of [...values, ...values.map((x) => -x)]) {
+    // Independent expectation using the integral part and exact integer bounds.
+    const expected = x % 1 === 0 && BigInt(x) > -(1n << 53n) && BigInt(x) < 1n << 53n
+    const before = run.read(ref('Shelf', 'value'))
+    const result = run.trySend('order', x)
+    assert.equal(result.ok, expected, String(x))
+    if (!result.ok) assert.equal(result.error.code, 'quantity.invalid')
+    assert.equal(value(check.evaluate({ read: () => x })), expected, String(x))
+    // A write from +0 to -0 is unchanged under the engine's numeric equality.
+    const after = run.read(ref('Shelf', 'value'))
+    if (expected) assert.ok(after === x, String(x))
+    else assert.equal(after, before)
   }
   run.dispose()
 })

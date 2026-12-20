@@ -29,6 +29,7 @@ import { prepareTrack, trackSchema, type Track } from '../animation/track.js'
 import { prepareBlendChannel, blendChannelSchema } from '../animation/blend.js'
 import { blendWithin, canonical, finiteSpan, interpolateRange } from '../interval.js'
 import type { Bounds, Call, Expression } from './schema.js'
+import { equals } from './dsl.js'
 
 type Tuple<Names extends readonly string[], T> = { -readonly [K in keyof Names]: T }
 type Evaluation = number | Result<number>
@@ -192,6 +193,16 @@ export function algebra(...members: (Primitive | Algebra)[]): Algebra {
   })
 }
 
+const safeInteger = primitive({
+  id: 'math.isSafeInteger',
+  version: 1,
+  parameters: ['value'],
+  options: z.null(),
+  bind: () => (value) => (Number.isSafeInteger(value) ? 1 : 0),
+})
+/** Whole values in [-(2^53 - 1), 2^53 - 1]. Never round or clamp the input. */
+export const isSafeInteger = (value: Expression) => equals(safeInteger(null, value), 1)
+
 const length2 = primitive({
   id: 'math.magnitude',
   version: 1,
@@ -337,6 +348,7 @@ export const standardAlgebra = algebra(
   convex,
   animationBlend,
   duration,
+  safeInteger,
 )
 export type CompileOptions = { algebra?: Algebra }
 export type OperationSite = {
