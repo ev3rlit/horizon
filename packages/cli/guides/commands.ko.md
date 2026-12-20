@@ -464,6 +464,24 @@ node -e "const a=require('node:assert/strict'), first=require('./stride.info.jso
 
 `clip.duration`은 마지막 키의 시각이다. 트랙마다 원래 길이와 반복 방식이 유지된다. `inspect clip`의 기본 시각은 0초다. `query clip`은 `--at`이 필요하며 `--channel`을 생략하면 채널 이름을 키로 하는 객체가 나온다. `get schema pose`로 그 형식을 확인할 수 있다.
 
+### 채널 조립과 추출
+
+발 높이와 발목 각도를 따로 꺼낸다. 각도 트랙에 다시 이름을 붙여 발 높이 클립 뒤에 넣으면 기존 순서와 재생 방식이 유지된다.
+
+```sh
+everlight get channels -f examples/stride.clip.yaml --json > stride.channels.json
+everlight export channel clearance -f examples/stride.clip.yaml --pass-through |
+  everlight create clip --stdin --pass-through > barefoot.clip.json
+everlight export channel pitch -f examples/stride.clip.yaml --emit track --pass-through |
+  everlight create channel pitch --stdin --pass-through |
+  everlight compose clip -f barefoot.clip.json --with - --pass-through > assembled.clip.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./stride.channels.json').value.map(c=>c.id),['clearance','pitch'])
+  a.deepEqual(require('./assembled.clip.json'),require('./stride.clip.json'))"
+```
+
+`create clip`은 채널 한 개, 클립 한 개 또는 두 종류가 섞인 배열을 읽는다. `--with`가 있으면 순서대로 덧붙인다. `compose clip`의 첫 입력은 기존 클립이며 `--with`가 필요하다. 채널은 1~128개이고 이름은 고유해야 한다. 같은 이름이 있으면 `error.context.first`에 처음 등장한 번호가 0부터 표시된다. `error.path`는 조립한 클립의 경로이고 `locations[].source`는 입력 파일의 경로다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.

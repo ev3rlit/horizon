@@ -520,6 +520,27 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const freight = [
     {
       ...request,
+      requestId: 'stride-channels',
+      verb: 'get',
+      resource: { kind: 'channel' },
+      arguments: { file: stride },
+    },
+    {
+      ...request,
+      requestId: 'stride-track',
+      verb: 'export',
+      resource: { kind: 'channel', id: 'pitch' },
+      arguments: { file: stride, emit: 'track' },
+    },
+    {
+      ...request,
+      requestId: 'stride-clip',
+      verb: 'create',
+      resource: { kind: 'clip' },
+      arguments: { file: stride },
+    },
+    {
+      ...request,
       requestId: 'stride-pose',
       verb: 'query',
       resource: { kind: 'clip' },
@@ -1140,6 +1161,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     })
     assert.equal(byId.get('platform-key').value.value.kind, 'convert')
     assert.equal(byId.get('platform-loop').value.mode, 'loop')
+    assert.deepEqual(
+      byId.get('stride-channels').value.map((c) => c.id),
+      ['clearance', 'pitch'],
+    )
+    assert.deepEqual(byId.get('stride-track').value, byId.get('stride-clip').value.channels[1].track)
     assert.deepEqual(byId.get('stride-pose').value, {
       clearance: { kind: 'quantity', unit: 'm', value: 0.16 },
       pitch: { kind: 'quantity', unit: 'deg', value: 30 },

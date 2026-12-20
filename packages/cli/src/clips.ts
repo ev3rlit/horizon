@@ -1,20 +1,17 @@
 import { z } from 'zod'
 import { quantitySchema } from './core.js'
-import { clipSchema, compileClipResult, inspectClip } from './core-animation.js'
+import { clipSchema, inspectClip } from './core-animation.js'
 import { clipSummary, pose } from './track-contracts.js'
 import { passThrough, readFile } from './contracts.js'
-import { readSource, source, type Source } from './input.js'
+import { source } from './input.js'
+import { clipRecipes, prepareClip as prepare, selectChannel } from './clip-authoring.js'
 import { elapsed } from './program.js'
-import { reject, text, unwrap, type Environment } from './protocol.js'
+import { text, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const { kind, channels } = clipSchema.shape
 const input = z.strictObject({ ...source, passThrough })
 const at = text.describe('Shared playhead in seconds or as a duration')
-async function prepare(env: Environment, args: Source) {
-  const doc = await readSource(env, args)
-  return doc.interpret((value) => unwrap(compileClipResult(value)))
-}
 
 export const clip: Resource = {
   kind: 'clip',
@@ -22,6 +19,7 @@ export const clip: Resource = {
   summary: 'Named tracks read at one time with their own units, durations and playback modes',
   schemas: { clip: clipSchema, 'clip-summary': clipSummary, pose },
   operations: [
+    ...clipRecipes,
     operation({
       ...readFile,
       verb: 'validate',
@@ -64,12 +62,9 @@ export const clip: Resource = {
       async run({ env }, args) {
         const time = elapsed(args.at)
         const plan = await prepare(env, args)
+        const row = args.channel && selectChannel(plan, args.channel, 'channel')
         const values = unwrap(plan.read(time))
-        const id = args.channel
-        if (id === undefined) return values
-        if (!Object.hasOwn(values, id))
-          reject('channel.missing', ['arguments', 'channel'], '클립의 채널 이름을 확인하세요.', { id })
-        return values[id]
+        return row ? values[row.id] : values
       },
     }),
   ],

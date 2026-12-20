@@ -1,6 +1,9 @@
 // Public animation and composition entry points, also used by the packaged CLI.
 export {
+  channel,
+  clip,
   clipSchema,
+  type ClipPlan,
   compileClipResult,
   inspectClip,
   compileTrackResult,

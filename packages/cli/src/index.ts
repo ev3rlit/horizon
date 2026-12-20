@@ -10,6 +10,7 @@ import { measure } from './measures.js'
 import { field } from './fields.js'
 import { track } from './tracks.js'
 import { clip } from './clips.js'
+import { channels } from './clip-authoring.js'
 import { keyframes } from './track-authoring.js'
 import { elevation } from './elevation.js'
 import { coordinates } from './field-authoring.js'
@@ -57,6 +58,7 @@ export function createRegistry(...extensions: Resource[]) {
     track,
     keyframes,
     clip,
+    channels,
     elevation,
     ...coordinates,
     routes,

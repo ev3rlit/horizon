@@ -128,6 +128,8 @@ async function suggest({ env, registry }: Call, words: string[]) {
         resources.find((r) => r.kind === waiting),
         'game',
       )
+    if (resource.kind === 'clip' && waiting === 'channel')
+      return lookup(resources.find((r) => r.kind === 'channel'))
     if (resource.kind === 'event' && waiting === 'entity')
       return lookup(resources.find((r) => r.kind === 'entity'))
     if (waiting === 'otherwise' && verb === 'compose' && resource.kind === 'behavior')

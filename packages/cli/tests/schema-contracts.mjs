@@ -159,6 +159,35 @@ try {
     ...env,
     permissions: [...env.permissions, 'preview'],
   })
+  const clearance = await success(['export', 'channel', 'clearance', '-f', stride])
+  const ankle = await success(['export', 'channel', 'pitch', '--emit', 'track', '-f', stride])
+  const channel = await success(['create', 'channel', 'pitch', '--stdin'], {
+    ...env,
+    stdin: async () => JSON.stringify(ankle.value),
+  })
+  const firstClip = await success(['create', 'clip', '--stdin'], {
+    ...env,
+    stdin: async () => JSON.stringify([clearance.value]),
+  })
+  const rebuilt = await success(['compose', 'clip', '-f', 'step.json', '--with', '-'], {
+    ...env,
+    read: async () => JSON.stringify(firstClip.value),
+    stdin: async () => JSON.stringify(channel.value),
+  })
+  const channels = await success(['get', 'channel', '--stdin'], {
+    ...env,
+    stdin: async () => JSON.stringify(rebuilt.value),
+  })
+  assert.deepEqual(
+    channels.value.map((c) => c.id),
+    ['clearance', 'pitch'],
+  )
+  sample(
+    key('compose', 'clip', 'command'),
+    'missing append input',
+    request(['compose', 'clip', '-f', stride]),
+    false,
+  )
   const lift = examples + 'lift.track.yaml'
   for (const verb of ['validate', 'compile', 'connect', 'inspect', 'query']) {
     const output = await success([

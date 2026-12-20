@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H91 · 이름 붙인 트랙과 여러 클립을 한 선언으로 조립
+
+- `packages/cli/src/{clip-authoring,clips,completion,core-animation,index}.ts`, `tests/{clip-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `get channels`, `create/export channel`, `create/compose clip`을 등록했다. 채널과 클립 배열을 순서대로 모아 각 원본의 경로를 기록하고 `compileClipResult`로 한 번에 검사한다. `export channel --emit track`으로 꺼낸 트랙은 다시 이름을 붙일 수 있다.
+- 구현 전 4건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{clip-authoring,clips,completion}.test.ts` 13건, 가이드 재조립, `npm --prefix packages/cli run test:schemas` 592개 컴파일·수락 403건·거부 627건 통과. 128개 상한, 두 번째 파일에서 중복·순서·상한 초과를 일으킨 행과 키, 파일 보존, 권한 거부, 자동완성의 stdin 비소비, 같은 파일 한 번 읽기를 검증했다.
+- 설치본 검사는 신호 연결 후 진행한다. 다음은 두 채널을 같은 재생 위치의 신호에 연결해 4 Hz 시계로 구동하고 정지·왕복·복원 결과를 SDK 자세와 대조한다.
+
 ## 2026-12-20 KST · H90 · 보행 클립의 자세·단위 조회와 Studio 검사
 
 - `packages/cli/src/{core-animation,track-contracts,clips,index,review}.ts`, `examples/stride.clip.yaml`, `tests/{clips.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. 코어 `b63221b`와 `a3bbf85`에 맞춰 `validate/compile/inspect/query clip`, `get schema pose`와 `preview source`를 추가했다. 자세의 시각·단위·반복 판정은 `compileClipResult`의 계획으로 위임한다.
