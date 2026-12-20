@@ -750,6 +750,36 @@ node -e "const a=require('node:assert/strict')
 
 `safe-integer`만 사용하면 0과 음수도 허용한다. 하한과 상한은 각각 −9,007,199,254,740,991과 9,007,199,254,740,991이다. 양수 조건은 `above`로 따로 선언한다. 입력 이벤트가 처음부터 정수만 받는다면 `create event-field take --type integer --min 1 --max 20`처럼 허용 범위를 지정한다. 이 조회 조건에는 코어의 `isSafeInteger`가 필요하다.
 
+### 조건이 맞을 때만 확률 분기 실행하기
+
+10ms마다 불꽃을 낼지 결정하되, 예열하는 첫 120ms에는 난수를 뽑지 않는다. `chance`에 넣는 값은 0에서 1까지의 확률이다. 이 예제의 0.4는 40%를 뜻한다.
+
+```sh
+everlight create formula game-tick --pass-through |
+  everlight create predicate above --stdin --value 120000 --pass-through > gate.hot.json
+everlight create effect emit spark --value 1 --pass-through |
+  everlight compose effect chance --stdin --probability 0.4 --pass-through |
+  everlight compose effect guard --stdin --with gate.hot.json --pass-through > gate.flash.json
+everlight create trigger every 10ms --pass-through |
+  everlight create rule flash --stdin --effects gate.flash.json --pass-through > gate.rule.json
+everlight create entity Gate --pass-through |
+  everlight compose entity Gate --stdin --with gate.rule.json --pass-through |
+  everlight create game --stdin --pass-through > gate.game.json
+everlight simulate game -f gate.game.json --seed 42 --at 750ms --trace --json > gate.run.json
+everlight create snapshot -f gate.game.json --seed 42 --at 325ms --pass-through |
+  everlight inspect snapshot --stdin --at 750ms --trace --json > gate.resume.json
+node -e "const a=require('node:assert/strict')
+  const r=require('./gate.run.json').value,s=require('./gate.resume.json').value
+  const dice=r.decisions.filter(d=>d.kind==='chance')
+  a.equal(dice.length,63)
+  a.ok(dice.every(d=>d.time>0.12 && d.accepted===(d.sample<0.4)))
+  a.equal(r.outputs.length,dice.filter(d=>d.accepted).length)
+  a.deepEqual(s.decisions,r.decisions.filter(d=>d.time>0.325))
+  a.deepEqual(s.outputs,r.outputs.filter(e=>e.time>0.325))"
+```
+
+`guard`는 `--with`의 조건이 거짓이면 본문을 생략하고 성공한다. `immune-when`은 조건이 참이면 `effect.immune`으로 거부한다. 같은 조건 파일을 사용할 때 참과 거짓이 의미하는 바를 구별한다. `chance`는 해당 분기에 도달할 때만 난수를 뽑는다. 스냅샷은 그때까지 사용한 난수 상태를 보관한다. 원자적 효과 내부의 난수 사용은 게임을 컴파일할 때 `atomic.unsupported`로 거부된다.
+
 ### 대기 중인 효과를 저장하고 이어서 실행하기
 
 연료를 4로 채우고 125ms를 기다린다. 이어서 1을 쓰고 잔량을 한 번 출력한다. 먼저 두 묶음을 선언하고 `sequence`로 둘을 합친다.

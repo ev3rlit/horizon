@@ -2,6 +2,10 @@ import { z } from 'zod'
 import { expressionSchema, gameSchema, conditionSchema, errorCode, errorKind } from './core.js'
 import {
   atomic,
+  chance,
+  guard,
+  immuneWhen,
+  P,
   emit,
   increment,
   parallel,
@@ -28,6 +32,7 @@ const item = list.element
 export const effectParts = orderedParts(item, list)
 const operand = ['arguments', 'operand']
 const groups = { sequence, parallel, atomic }
+const guarded = { guard, 'immune-when': immuneWhen }
 const changes = { set, increment, spend, damage }
 const captureModes = scoped ? (['with-value'] as const) : ([] as const)
 const refusalModes = reasons ? (['ensure', 'reject', 'fail'] as const) : ([] as const)
@@ -143,7 +148,7 @@ export const effects: Resource = {
       verb: 'compose',
       positional: scoped ? ['mode', 'operand'] : ['mode'],
       summary:
-        'Group actions, attach recovery handlers' +
+        'Group actions, branch on a predicate or probability, attach handlers' +
         (reasons ? ', check a reason' : '') +
         (scoped ? ', or bind a local value' : ''),
       args: z.strictObject({
@@ -154,6 +159,9 @@ export const effects: Resource = {
           'atomic',
           'recover',
           'ability',
+          'guard',
+          'immune-when',
+          'chance',
           ...refusalModes,
           ...captureModes,
         ]),
@@ -164,11 +172,8 @@ export const effects: Resource = {
             'Formula evaluated once on entry to the effect (- for stdin)',
           ).optional(),
         }),
-        with: inputFile(
-          reasons
-            ? 'Predicate for ensure, handlers for recover, or more actions (- for stdin)'
-            : 'Handlers for recover, or more actions (- for stdin)',
-        ).optional(),
+        probability: z.number().min(0).max(1).describe('Fraction from 0 to 1 for chance').optional(),
+        with: inputFile('Predicate, recovery handlers or additional actions (- for stdin)').optional(),
         passThrough,
       }),
       conditions: [
@@ -178,7 +183,17 @@ export const effects: Resource = {
           then: { require: ['operand'], oneOf: ['expression', 'value'] },
           otherwise: { exclude: ['operand', 'expression', 'value'] },
         })),
-        { when: 'mode', is: 'recover', then: { require: ['with'] } },
+        {
+          when: 'mode',
+          is: 'chance',
+          then: { require: ['probability'] },
+          otherwise: { exclude: ['probability'] },
+        },
+        ...['recover', ...Object.keys(guarded)].map((is) => ({
+          when: 'mode',
+          is,
+          then: { require: ['with'] },
+        })),
         ...(reasons
           ? [
               { when: 'mode', is: 'ensure', then: { require: ['with'] } },
@@ -199,11 +214,14 @@ export const effects: Resource = {
         const actions = effectParts.read(base)
         const extra = args.with ? await readOperand(files, args.with, 'with') : undefined
         if (args.mode === 'recover') return recover(actions, handlerParts.read(extra!))
+        if (args.mode === 'guard' || args.mode === 'immune-when')
+          return guarded[args.mode](extra!.interpret(conditionSchema.parse), actions)
         const rest = extra ? effectParts.read(extra) : []
-        if (args.mode === 'ability' || args.mode === 'with-value') {
+        if (args.mode === 'ability' || args.mode === 'with-value' || args.mode === 'chance') {
           // Validate the combined list before wrapping so an overflow points at --with.
           const steps = extra ? extra.interpret(() => list.parse([...actions, ...rest])) : actions
           if (args.mode === 'ability') return ability(steps)
+          if (args.mode === 'chance') return chance(P(args.probability!), steps)
           const name = parse(entityId, args.operand, operand)
           const value =
             typeof args.expression === 'string'

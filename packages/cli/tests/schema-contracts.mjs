@@ -1097,6 +1097,25 @@ try {
     const host = { ...env, stdin: async () => JSON.stringify(actions) }
     for (const order of ['parallel', 'sequence', 'atomic', 'ability'])
       await success(['compose', 'effect', order, '--stdin'], host)
+    const probability = ['--probability', '0.4']
+    const checked = ['--with', examples + 'cold.predicate.yaml']
+    for (const p of ['0', '0.4', '1'])
+      await success(['compose', 'effect', 'chance', '--stdin', '--probability', p], host)
+    for (const mode of ['guard', 'immune-when'])
+      await success(['compose', 'effect', mode, '--stdin', ...checked], host)
+    for (const suffix of [
+      ['guard'],
+      ['immune-when'],
+      ['chance'],
+      ['chance', '--probability', '-0.01'],
+      ['chance', '--probability', '1.01'],
+      ['guard', ...checked, ...probability],
+      ['parallel', ...probability],
+    ]) {
+      const cmd = request(['compose', 'effect', ...suffix, '--stdin'])
+      assert.equal((await execute(cmd, host, registry)).ok, false)
+      sample(key('compose', 'effect', 'command'), suffix.join(' '), cmd, false)
+    }
     await success(['validate', 'effect', '--stdin'], host)
     await success(['validate', 'effect', '--stdin', '--pass-through'], host)
   }

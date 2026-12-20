@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H135a · 실행 생략과 면역 거부, 확률 분기 복원
+
+- `src/{core-rules,effect-authoring}.ts`에 `guard`, `immune-when`, `chance`를 추가했다. 조건은 `--with`의 선언이고 확률은 `--probability`로 전달하는 0~1의 수다. 판단과 난수 생성은 코어가 담당한다. `tests/{conditional-effects.test.ts,schema-contracts.mjs}`, 명령 가이드와 README를 갱신했다.
+- 등록 전 3건 실패. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{conditional-effects,completion-conditions,effect-authoring,local-authoring,reason-authoring}.test.ts` 17/17 통과. 자동완성 113개 명령·11,030개 부분 할당 일치. `npm --prefix packages/cli run test:schemas` 1,037개 컴파일, 1,631개 수락, 1,619개 거부. 링크 145개와 불꽃 셸 예제 통과.
+- 조건이 거짓이면 0으로 나누는 초기식을 평가하지 않았다. 면역이 참이면 `effect.immune`으로 거부하고 이전 상태가 유지됐다. 10ms 주기·시드 42의 테스트에서 판정 75개와 125ms 저장 후의 출력·상태가 직접 실행한 코어와 일치했다. 가이드에서는 예열 120ms를 지나 63회 추첨하고 24회 출력했다. 325ms 이후의 판정 86건과 출력 14건도 재개 결과와 같았다. 설치본은 이전 커밋을 검사 중이다. 다음은 기간 효과를 이름과 소유자로 조합하고 취소·해제·만료를 구별하는 일이다.
+
 ## 2026-12-20 KST · H134c · 안전한 정수 범위로 분할 수량 판단
 
 - `src/{core-rules,expression-authoring}.ts`가 코어 `cf455c0`의 `isSafeInteger`를 감지해 `create predicate safe-integer`를 등록한다. 수식·조건에 필요한 피연산자 수에서 명령 스키마와 자동완성 조건을 함께 만든다. `tests/{integer-predicate.test.ts,schema-contracts.mjs}`, 명령 가이드와 README를 갱신했다.
