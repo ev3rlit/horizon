@@ -3,6 +3,7 @@ import { fps, frameIndex } from './core-camera.js'
 import {
   bookmark,
   bookmarkList,
+  authoredPose,
   cameraPose,
   cameraSample,
   cameraTrack,
@@ -13,6 +14,7 @@ import { text } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { bookmarkNames, conditions, input, open, selection, selector } from './camera-source.js'
 import { bookmarkRecipes } from './bookmark-authoring.js'
+import { composeCamera } from './camera-authoring.js'
 
 const frame = z.strictObject({
   world: z.string(),
@@ -26,9 +28,15 @@ export const cameraResources: Resource[] = [
     kind: 'camera',
     aliases: ['cameras'],
     summary: 'The world camera path and saved viewpoints without geometry or simulation',
-    schemas: { camera: cameraTrack, 'camera-pose': cameraPose, 'camera-key': cameraTrack.element },
+    schemas: {
+      camera: cameraTrack,
+      'camera-pose': cameraPose,
+      'authored-camera-pose': authoredPose,
+      'camera-key': cameraTrack.element,
+    },
     suggestions: { bookmark: bookmarkNames },
     operations: [
+      composeCamera,
       operation({
         ...readFile,
         verb: 'get',

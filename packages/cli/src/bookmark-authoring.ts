@@ -1,6 +1,6 @@
 import { composeWorld, override, worldSchema, type World } from './core.js'
 import { makeBookmark, bookmarks, frames, type Bookmark } from './core-camera.js'
-import { bookmark, bookmarkList, cameraSample, cameraTrack } from './camera-frame.js'
+import { authoredPose, bookmark, bookmarkList, cameraSample } from './camera-frame.js'
 import { cameraSource, conditions, input, selection, selector } from './camera-source.js'
 import { readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand } from './input.js'
@@ -8,7 +8,6 @@ import { orderedOrigins, orderedParts } from './ordered-parts.js'
 import { inputFile } from './protocol.js'
 import { operation } from './registry.js'
 
-const pose = cameraTrack.element.omit({ at: true })
 const views = orderedParts(bookmark, bookmarkList)
 
 function append(world: World, added: Bookmark[]) {
@@ -35,7 +34,7 @@ export const bookmarkRecipes = [
       const { world, doc } = await cameraSource(files, args)
       const view = cameraSample(world, args)
       const extra = args.pose ? await readOperand(files, args.pose, 'pose') : undefined
-      const position = extra ? extra.interpret(pose.parse) : view.pose
+      const position = extra ? extra.interpret(authoredPose.parse) : view.pose
       const id = command.resource.id!
       const mark = makeBookmark(id, args.label ?? id, frames(view.frame), {
         ...position,

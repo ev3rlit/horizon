@@ -1937,6 +1937,24 @@ node -e "const a=require('node:assert/strict'),r=require('./ridge.view.json').va
 - `--label`의 기본값은 ID다. `--reference`는 선언에 함께 보존할 참조 ID다. `--pose`에는 `query camera`가 내보낸 위치·주시점·시야각을 넣는다.
 - 구조물과 같은 ID, 중복된 북마크, 월드 끝을 넘는 프레임은 엔진이 거부한다. 가져올 배열이 비었으면 원래 월드를 반환한다. `get bookmarks --pass-through`와 함께 다른 월드의 시점을 옮길 수 있다.
 
+### 카메라 경로 바꾸기
+
+`compose camera`는 변경이 반영된 전체 월드를 반환한다. `--pose`에는 `query camera`의 출력이나 같은 형식의 자세를 전달한다. 다음은 처음 시점을 15초 지점에도 넣는 예다.
+
+```sh
+pass=examples/starter.world.json
+everlight query camera -f "$pass" --frame 0 --pass-through |
+  everlight compose camera -f "$pass" --pose - --at 15s --pass-through > pass.loop.json
+everlight get camera -f pass.loop.json --pass-through > pass.loop.keys.json
+node -e "const a=require('node:assert/strict'),keys=require('./pass.loop.keys.json')
+  a.deepEqual(keys.map(k=>k.at),[0,15,30])
+  a.deepEqual(keys[1],{...keys[0],at:15})"
+```
+
+- `--pose`에는 `--frame`이나 `--at`이 필요하다. Studio와 같은 `setKey`가 가장 가까운 프레임을 찾고 반 프레임보다 가까운 키는 원래 시각을 유지하며 교체한다. 키 64개를 채웠을 때도 기존 키는 수정할 수 있다.
+- `--bookmark ridge`만 지정하면 저장한 시점과 프레임으로 키를 만든다. 경로에 있는 키만 바꾸며 북마크는 그대로다.
+- `--with pass.loop.keys.json`으로 전체 경로를 교체할 수 있다. 새 경로가 짧아져 원래 월드의 북마크를 읽을 수 없으면 오류가 그 북마크를 가리킨다. 합성 입력 파일은 덮어쓰지 않는다.
+
 ## Boreal 변경안 확정하기
 
 ```sh

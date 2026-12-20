@@ -14,6 +14,7 @@ import { elapsed } from './program.js'
 import { reject, text } from './protocol.js'
 
 export const cameraTrack = worldSchema.shape.camera
+export const authoredPose = cameraTrack.element.omit({ at: true })
 export const bookmarkList = worldSchema.shape.bookmarks.unwrap()
 export const bookmark = bookmarkList.element
 const point = z.tuple([z.number(), z.number(), z.number()])

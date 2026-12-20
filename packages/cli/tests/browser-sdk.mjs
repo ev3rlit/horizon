@@ -727,6 +727,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'view-key',
+      verb: 'compose',
+      resource: { kind: 'camera' },
+      arguments: { file: sceneFile, bookmark: 'look' },
+    },
+    {
+      ...request,
       requestId: 'view-declare',
       verb: 'create',
       resource: { kind: 'bookmark', id: 'gate' },
@@ -1652,6 +1659,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(byId.get('view-frame').value.timecode, '00:15:00')
     assert.deepEqual(byId.get('view-declare').value.eye, byId.get('view-frame').value.pose.eye)
     assert.equal(byId.get('view-declare').value.label, '표지')
+    assert.deepEqual(
+      byId.get('view-key').value.camera.map((k) => k.at),
+      [0, 1, 30],
+    )
+    assert.deepEqual(byId.get('view-key').value.camera[1].eye, lookout.eye)
     assert.equal(byId.get('view-recall').value.frame.t, 1)
     assert.deepEqual(byId.get('view-recall').value.frame.pose.eye, lookout.eye)
     assert.deepEqual(byId.get('grip-chain').value, byId.get('grip-two').value)

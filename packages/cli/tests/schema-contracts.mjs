@@ -738,6 +738,19 @@ try {
     const badFrame = structuredClone(made)
     badFrame.value.frame = 1.5
     sample(key('create', 'bookmark', 'response'), 'fractional bookmark index', badFrame, false)
+    const keyed = await success(['compose', 'camera', '--stdin', '--bookmark', 'look'], host)
+    assert.equal(keyed.value.camera[1].at, 5)
+    const apply = ['compose', 'camera', '-f', examples + 'starter.world.json']
+    const restored = await success([...apply, '--with', '-'], {
+      ...env,
+      stdin: async () => JSON.stringify(keyed.value.camera),
+    })
+    assert.deepEqual(restored.value.camera, keyed.value.camera)
+    const missingTime = request([...apply, '--pose', '-'])
+    sample(key('compose', 'camera', 'command'), 'no time for a pose', missingTime, false)
+    const mixedTrack = request([...apply, '--with', '-'])
+    mixedTrack.arguments.frame = 120
+    sample(key('compose', 'camera', 'command'), 'a selected frame and a full path', mixedTrack, false)
     const live = await success(['run', 'world', '--stdin', '--bookmark', 'look'], host)
     const sampled = await success(['simulate', 'world', '--stdin', '--bookmark', 'look'], host)
     assert.deepEqual(live.value.frame.pose, sampled.value.frame.pose)

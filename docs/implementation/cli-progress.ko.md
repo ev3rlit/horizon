@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H117d · Studio의 키 삽입 규칙과 경로 교체
+
+- `packages/cli/src/{camera-authoring,bookmark-authoring,cameras,camera-frame,core-camera}.ts`, `tests/{camera-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 `guides/commands.ko.md`. `compose camera`는 `--with`로 경로 전체, `--bookmark`로 복원한 키, `--pose`와 시각으로 새 키를 적용한다. Studio와 동일한 `setKey`와 공개 `world`·`override`·`camera`로 새 월드를 합성한다. 작성 가능한 자세와 보간된 자세의 좌표 범위는 구분했다.
+- 구현 전 4건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{camera-authoring,bookmark-authoring,camera,completion-conditions,command-schema}.test.ts` 23건 통과. `npm --prefix packages/cli run test:schemas` 742개 컴파일, 856건 승인·912건 거부. 반 프레임 이내의 1.542초 키, 2.03초 끝점, 64개 한도와 기존 키 교체를 대조했다. 잘못된 경로는 보조 파일에, 길이 단축으로 벗어난 북마크는 기존 파일에 귀속된다. 가이드에서 0·15·30초와 처음과 중간의 같은 자세를 확인했다.
+- 코어 `setKey` 자체가 던지는 일반 오류는 `camera.key`에 프레임과 키 수를 보존한다. 다음은 선택한 카메라 변경만 버전에 고정해 미리 보고 확정·취소하는 기능이다. 새 `16c61c2` 검사 도구 선언과 표면 연동도 확인한다.
+
 ## 2026-12-20 KST · H117c · 저장할 시점 생성과 월드 간 이식
 
 - `packages/cli/src/{bookmark-authoring,camera-source,core-camera,cameras}.ts`, `tests/{bookmark-authoring.test.ts,schema-contracts.mjs,browser-sdk.mjs}`와 `guides/commands.ko.md`. `create bookmark`는 연속 시각의 자세, 북마크 또는 별도 `--pose`를 엔진 `frames`와 `bookmark`로 선언한다. `compose bookmark`는 `bookmarks`·`override`·`world`로 목록을 합친다. 입력을 덮어쓰지 않으며 빈 목록은 항등 동작이다. 저장 전 월드 전체의 객체 이름, 프레임과 초점 거리를 검사한다.
