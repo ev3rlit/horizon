@@ -106,6 +106,25 @@ node -e "const a=require('node:assert/strict'), entries=require('./deck-types.js
 
 `create schema-set`은 `--base standard`를 생략하면 빈 모음에서 시작한다. `--with`에는 참조, 편집, 중첩한 모음 또는 순서가 있는 배열을 쓸 수 있다. `--replace`에는 바꿀 항목과 같은 ID의 참조를 준다. `--tags`를 생략한 별칭은 파일명에만 반응한다. `--key`가 가리키는 검증기는 호스트에서 미리 등록해야 한다. 선언에서 지정한 코드나 주소를 읽어 오지 않는다.
 
+### 최종 정의를 찾아 파일 구조 확인하기
+
+`resolve document-type`은 지정한 모음에서 현재 유효한 선언의 원문 범위를 돌려준다. `validate document-type`에서 `-f`는 모음이고 `--input`은 검사할 문서다. 모음을 생략하면 표준 모음에서 찾는다. 아래는 `.game.yaml`의 파일 구조를 확인한 다음 실제 게임으로 연결하는 예제다.
+
+```sh
+everlight resolve document-type arrangement -f examples/harbor.schemaSet.yaml \
+  --pass-through > arrangement-origin.json
+everlight validate document-type -f examples/harbor.schemaSet.yaml \
+  --input examples/harbor.game.yaml --pass-through |
+  everlight validate game --stdin --json > harbor-check.json
+everlight validate document-type replay --input examples/ferry.replay.json --json > ferry-shape.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./arrangement-origin.json').source.source,['parts',2])
+  a.equal(require('./harbor-check.json').value.valid,true)
+  a.equal(require('./ferry-shape.json').value.key,'replay')"
+```
+
+문서 형식 ID를 지정하면 그 검증기를 쓴다. 생략하면 문서의 `kind`, 파일명 순서로 확인한다. 둘 다 없거나 모음에 맞는 항목이 없으면 `document-type.unmatched`로 종료한다. 특히 표준 입력의 배열에는 `replay`처럼 형식을 직접 지정한다. 구조 검사는 선언의 필드와 값만 확인한다. 다른 이름과의 연결, 단위 관계, 실행 조건은 이어서 해당 리소스의 `validate`로 검사한다.
+
 ## 등록한 패키지를 골라 의존성 확인하기
 
 ```sh

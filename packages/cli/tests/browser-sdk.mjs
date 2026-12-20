@@ -1304,6 +1304,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     ...[
       ['forms-view', ['inspect', 'schema-set', '-f', formsFile]],
+      ['forms-locate', ['resolve', 'document-type', 'arrangement', '-f', formsFile]],
+      ['forms-check', ['validate', 'document-type', '-f', formsFile, '--input', harbor]],
       ['forms-create', ['create', 'schema-set', 'Night', '--with', formsFile]],
       ['forms-remove', ['compose', 'schema-set', '-f', formsFile, '--remove', 'arrangement']],
       ['forms-alias', ['create', 'document-type', 'arrangement', '--key', 'music']],
@@ -2025,6 +2027,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       [1],
     )
     assert.deepEqual(byId.get('forms-alias').value, byId.get('forms-ref').value)
+    assert.deepEqual(byId.get('forms-locate').value.source.source, ['parts', 2])
+    assert.equal(byId.get('forms-check').value.key, 'game')
     assert.equal(byId.get('forms-select').value.key, 'music')
     assert.equal(byId.get('forms-export').value.properties.kind.const, 'music')
     for (const [id, , expected] of effectExamples) assert.deepEqual(byId.get(id).value, expected)

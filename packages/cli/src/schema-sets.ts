@@ -10,11 +10,18 @@ import {
 } from './core-schemas.js'
 import { passThrough, readFile } from './contracts.js'
 import { createType, schemaEdits, schemaRecipes } from './schema-authoring.js'
-import { activeMember, editSchemas, locateEdits } from './declaration-edits.js'
-import { comparisonInputs, readSource, source, type Source, type SourceDocument } from './input.js'
+import { activeMember, editSchemas, locateEdits, sourceSpan } from './declaration-edits.js'
+import {
+  comparisonInputs,
+  readOperand,
+  readSource,
+  source,
+  type Source,
+  type SourceDocument,
+} from './input.js'
 import { evaluatedInspection, inspectorInput, inspectSummary } from './inspection.js'
 import { locationSchema } from './locations.js'
-import { reject, text, unwrap, type Environment } from './protocol.js'
+import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const id = schemaSetSchema.shape.id
@@ -137,6 +144,54 @@ const types: Resource = {
   suggestions: { key: async () => Object.keys(standardBindings) },
   operations: [
     createType,
+    operation({
+      ...readFile,
+      verb: 'resolve',
+      id: 'required',
+      summary: 'Locate the final active binding in the original catalog text',
+      args: subject,
+      result: entry.extend({ source: sourceSpan }),
+      async run({ env, command }, args) {
+        const doc = await readSource(env, args)
+        const entry = documentType(linkSchemas(doc), command.resource.id!)
+        return { ...entry, source: unwrap(doc.span(entry.source)) }
+      },
+    }),
+    operation({
+      ...readFile,
+      verb: 'validate',
+      id: 'optional',
+      summary:
+        'Check a document against an explicit or inferred input schema without linking or executing it',
+      args: subject.extend({
+        input: inputFile('Document to check (- for stdin). The optional --file selects the catalog'),
+      }),
+      result: z.union([
+        z.strictObject({ valid: z.literal(true), id, key: id }),
+        z.record(z.string(), z.json()),
+        z.array(z.json()),
+      ]),
+      async run({ env, command }, args) {
+        const files = comparisonInputs(env)
+        const plan = await select(files, args)
+        const id = command.resource.id
+        const explicit = id ? documentType(plan, id) : undefined
+        const doc = await readOperand(files, args.input, 'input')
+        const raw = doc.value
+        const tag = raw && typeof raw === 'object' && 'kind' in raw ? raw.kind : undefined
+        const selected = explicit ?? plan.match(tag, args.input)
+        if (!selected)
+          reject(
+            'document-type.unmatched',
+            ['arguments', 'input'],
+            '문서 종류나 파일명에 맞는 형식이 없습니다. 문서 형식 ID를 지정하세요.',
+            { file: args.input },
+          )
+        // The validator may fill defaults. Forward the declaration as supplied.
+        doc.interpret((value) => plan.validator(selected.id)!.parse(value))
+        return args.passThrough ? raw : { valid: true, id: selected.id, key: selected.key }
+      },
+    }),
     operation({
       ...readCatalog,
       verb: 'get',

@@ -43,7 +43,7 @@ node --import tsx packages/cli/src/main.ts inspect entity Scout --session summit
 
 | 작업 | 바로가기 |
 | --- | --- |
-| 문서 형식 | [검증기 선택](guides/commands.ko.md#파일명과-문서-종류로-검증기-찾기) · [별칭 편집](guides/commands.ko.md#표준-모음에서-프로젝트용-별칭-만들기) |
+| 문서 형식 | [검증기 선택](guides/commands.ko.md#파일명과-문서-종류로-검증기-찾기) · [별칭 편집](guides/commands.ko.md#표준-모음에서-프로젝트용-별칭-만들기) · [정의와 구조 검사](guides/commands.ko.md#최종-정의를-찾아-파일-구조-확인하기) |
 | 선언 만들기 | [검사 행](guides/commands.ko.md#검사-행-만들고-교체하기) · [시나리오 조립](guides/commands.ko.md#시계와-입력을-넣어-시나리오-만들기) · [빈 엔티티](guides/commands.ko.md#빈-엔티티로-시작해-움직임-만들기) · [게임 조립](guides/commands.ko.md#여러-선언으로-게임-조립하기) · [여러 엔티티에 규칙 적용](guides/commands.ko.md#같은-규칙을-여러-엔티티에-적용하기) · [규칙 재사용](guides/commands.ko.md#연결된-규칙을-다른-게임에-사용하기) |
 | 상태 조사 | [검사 도구](guides/commands.ko.md#같은-검사-도구로-여러-응답-읽기) · [시계](guides/commands.ko.md#달력-시각과-실행-시간-변환하기) · [엔티티와 관찰식](guides/commands.ko.md#엔티티-질의와-관찰식) · [스냅샷 읽기](guides/commands.ko.md#스냅샷에서-엔티티와-수식-조회하기) · [타이머](guides/commands.ko.md#타이머가-다시-실행될-시각-확인하기) · [수식과 조건](guides/commands.ko.md#수식과-조건을-만들어-다시-조회하기) · [선언 위치](guides/commands.ko.md#입력을-선언한-위치-찾기) |
 | 시간과 공간 | [키프레임 트랙](guides/commands.ko.md#키프레임-트랙에서-값-읽기) · [보행 자세](guides/commands.ko.md#클립에서-보행-자세-읽기) · [발바닥 정렬](guides/commands.ko.md#발바닥을-경사로에-맞추기) · [격자 만들기](guides/commands.ko.md#관측-위치와-격자-만들기) · [공간 필드](guides/commands.ko.md#위치에서-기온-읽기) · [높이와 법선](guides/commands.ko.md#경사로의-높이와-법선-읽기) · [표고](guides/commands.ko.md#표고-파일에서-지면-높이-읽기) · [단위 계산](guides/commands.ko.md#단위가-있는-식-계산하기) |

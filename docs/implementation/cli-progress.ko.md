@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H123c · 최종 문서 형식의 원문 위치와 독립 구조 검사
+
+- `packages/cli/src/schema-sets.ts`, `tests/{document-types.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 [원문·구조 예제](../../packages/cli/guides/commands.ko.md#최종-정의를-찾아-파일-구조-확인하기). `resolve document-type`은 `SchemaPlan.entries`가 가리키는 최종 참조의 정확한 범위를 찾는다. `validate document-type [id] --input 문서 [-f 모음]`은 명시 ID 또는 `plan.match`로 선택한 `plan.validator`를 호출하고 `--pass-through`에서 입력 선언을 보존한다. 실제 링크 검사는 대상 리소스의 `validate`가 수행한다.
+- 사전 3건 실패. 전용 tsc, `node --import tsx --test packages/cli/tests/{document-types,schema-authoring,schema-sets,completion-conditions,command-schema}.test.ts` 22건, `npm --prefix packages/cli run test:schemas` 874개 컴파일·1,162건 승인·1,098건 거부. 안내서 예제와 링크 104개 통과. JSON·YAML 원문, 태그와 파일명 우선순위, 명시 ID를 모르는 경우 본문 읽기 차단, 두 표준 입력 충돌과 선언에 등록되지 않은 검증기 키의 링크 실패를 확인했다.
+- `26eda90` 사본의 `npm --offline --no-update-notifier --prefix packages/cli run check`와 같은 접두사의 `test` 672건 전부 통과(550.24초). 이전 15초 제한을 그대로 둔 상태다. `b21fa54`는 `git archive`로 격리하여 `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-h123-parts.0.2.0.tgz npm --offline --no-update-notifier --prefix packages/cli run test:browser` 실행 중이다. 다른 세션이 변경 중인 `src/{core,locations,review}.ts`와 `tests/music-review.test.ts`는 커밋에서 제외한다. 다음은 프로젝트별 자동완성·진단과 교체 전 정의 이동이다. 해당 공통 파일 작업이 계속될 동안 `everlight-engine/audio`의 음악 및 전환 조회를 병행한다.
+
 ## 2026-12-20 KST · H123b · 표준 모음에서 별칭을 만들고 검증기 교체
 
 - `packages/cli/src/{core-schemas,schema-sets,schema-authoring}.ts`, `tests/{schema-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 [별칭 편집 예제](../../packages/cli/guides/commands.ko.md#표준-모음에서-프로젝트용-별칭-만들기). `create document-type`, `create schema-set --base standard`, `compose schema-set --with|--replace|--remove`, `export document-type --emit reference`를 공개 참조·모음 빌더와 `standardSchemas.link`에 연결했다. 기존 참조를 교체·삭제해 복구할 수 있도록 전체 변경을 조립한 뒤 링크한다.

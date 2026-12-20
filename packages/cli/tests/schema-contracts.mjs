@@ -77,6 +77,29 @@ try {
     const view = await success(['inspect', 'schema-set', ...form])
     await success(['explain', 'schema-set', ...form])
     assert.equal(view.value.schemas.entries.length, checked.value.entries)
+    const span = await success(['resolve', 'document-type', 'arrangement', ...form])
+    const broken = structuredClone(span)
+    broken.value.source.start.offset = -1
+    sample(key('resolve', 'document-type', 'response'), 'negative reference offset', broken, false)
+    const valid = await success([
+      'validate',
+      'document-type',
+      ...form,
+      '--input',
+      examples + 'harbor.game.yaml',
+    ])
+    assert.equal(valid.value.id, 'game')
+    await success([
+      'validate',
+      'document-type',
+      'replay',
+      '--input',
+      examples + 'ferry.replay.json',
+      '--pass-through',
+    ])
+    const missing = request(['validate', 'document-type', ...form, '--input', 'day.game.json'])
+    delete missing.arguments.input
+    sample(key('validate', 'document-type', 'command'), 'missing validation operand', missing, false)
     const entry = await success(['get', 'document-type', 'arrangement', ...form])
     const query = await success([
       'query',
