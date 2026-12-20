@@ -67,7 +67,7 @@ node --import tsx packages/cli/src/main.ts inspect entity Scout --session summit
 npm --prefix packages/cli run test:models
 ```
 
-각 사례는 `ok`와 관측값을 JSON으로 출력한다. 하나가 어긋나면 나머지 사례도 검사한 뒤 실패로 종료한다. `test:encounter`는 A의 YAML·JSON·CLI 조립본만 검사한다.
+A~F의 게임을 모두 CLI 명령으로 조립하고, 코어의 TypeScript 예제를 컴파일한 결과와 대조한 뒤 조립본으로 세션을 실행한다. 각 사례는 `ok`와 관측값을 JSON으로 출력한다. 하나가 어긋나면 나머지 사례도 검사한 뒤 실패로 종료한다. `test:encounter`는 A의 YAML·JSON·CLI 조립본만 검사한다.
 
 [Encounter 조립 예제](examples/encounter.mjs)는 완성된 게임을 읽지 않는다. 체력 필드와 제약, 피격 규칙, 피해와 발행을 묶은 효과, `Living` 질의를 만든 뒤 템플릿 네 개에서 Rowan·Mira·Gate·Stone을 배치한다. 저장소에서 게임 JSON만 출력하려면 첫 줄을 실행한다. 초기 상태에서 살아 있는 대상은 Gate 100, Mira 150, Rowan 120이다.
 
@@ -91,6 +91,19 @@ npm --prefix packages/cli run -s example:equipment |
 설치한 패키지에서는 `node node_modules/@everlight/cli/examples/inventory.mjs`와 `node node_modules/@everlight/cli/examples/equipment.mjs`로 각 게임의 JSON을 출력한다. 먼저 `create game --fragment`로 카탈로그와 두 관계 타입을 묶는다. 마지막 `compose game`에서 실제 보관함과 아이템을 배치하고 타입과 제약을 모두 연결한다.
 
 `npm --prefix packages/cli run -s example:stockroom`으로 [재고 이동 게임](examples/stockroom.mjs)을 출력할 수 있다. [두 창고의 적용 예제](guides/commands.ko.md#두-창고-사이에서-재고를-한-번에-옮기기)는 받는 쪽이 가득 차서 거부되는 경우와 수량을 줄여 다시 시도하는 방법을 보여 준다. [변경 목록 예제](examples/transactions.mjs)는 양도, 재고 이동, 장비 교체를 조립한다. 변경을 확정할 때는 대상 세션의 저장 버전을 지정한다.
+
+[길드](examples/guild.mjs)는 생존자 질의에 위치, 소속, 주 장비 조건을 추가한다. [함선](examples/fleet.mjs)은 전투 게임의 피해 규칙을 재사용한다. [공급망](examples/factory.mjs)은 A에서 출발해 순환 관계를 한 번씩 따라간다.
+
+```sh
+npm --prefix packages/cli run -s example:guild |
+  node --import tsx packages/cli/src/main.ts get entities --stdin --named Nearby --json
+npm --prefix packages/cli run -s example:fleet |
+  node --import tsx packages/cli/src/main.ts get relations --stdin --from Ana --json
+npm --prefix packages/cli run -s example:factory |
+  node --import tsx packages/cli/src/main.ts get entities --stdin --named Network --json
+```
+
+순서대로 Rowan 한 명, Ana가 One의 0번 좌석을 맡은 관계, A·B·C 세 곳을 확인한다. 설치한 패키지에서는 `node node_modules/@everlight/cli/examples/guild.mjs`처럼 실행한다. `fleet.mjs`와 `factory.mjs`도 같은 방식으로 사용할 수 있다.
 
 설치본의 모델만 검사하려면 코어에서 만든 패키지 경로를 지정한다. 같은 버전으로 다시 빌드된 파일은 출력의 `engineSha256`으로 구별한다.
 

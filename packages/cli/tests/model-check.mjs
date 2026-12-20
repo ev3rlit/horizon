@@ -5,6 +5,9 @@ import { verifyEncounter } from './encounter-check.mjs'
 import { exampleCommands } from './example-commands.mjs'
 import { itemGames } from '../examples/inventory.mjs'
 import { authorStockroom } from '../examples/stockroom.mjs'
+import { authorGuild } from '../examples/guild.mjs'
+import { authorFleet } from '../examples/fleet.mjs'
+import { authorFactory, instantCycle } from '../examples/factory.mjs'
 import { transfer, moveUnits, equip, exchange } from '../examples/transactions.mjs'
 
 // Every operation opens the committed session again. The input model is only
@@ -427,9 +430,29 @@ async function equipment(dir, cli, { engine, equipment: m, items }) {
   return { remaining }
 }
 
-async function guild(dir, cli, { engine, guild: m }) {
-  const company = await start(dir, cli, 'guild', m.guild)
-  await company.edit([m.train, m.advance])
+async function guild(dir, cli, { engine, guild: m, items }) {
+  const run = exampleCommands(dir, cli, 'guild')
+  const game = await authorGuild(run, await items())
+  assert.deepEqual(game, engine.compileGame(m.guild).ir)
+  const company = await start(dir, cli, 'guild', game)
+  const patch = (role, target, fields) =>
+    run([
+      'patch',
+      'relation',
+      role,
+      '--from',
+      'Rowan',
+      '--to',
+      target,
+      '--fields',
+      JSON.stringify(fields),
+    ])
+  const lessons = [
+    ...(await patch('Learned', 'Archery', { proficiency: 0.7 })),
+    ...(await patch('Progress', 'Trail', { stage: 2 })),
+  ]
+  assert.deepEqual(lessons, [m.train, m.advance])
+  await company.edit(lessons)
   const status = async () =>
     (await company.rows('--with', 'Health', '--include', 'Learned,Progress,Membership')).map(
       ({ id, relations: r }) => [
@@ -457,11 +480,9 @@ async function guild(dir, cli, { engine, guild: m }) {
     ['Blade'],
   )
   assert.equal(near[0].relations.Equipped[0].fields.slot, 'mainHand')
-  await company.edit(
-    engine.connect('Rowan', engine.relation('Membership', 'Moon')),
-    'relation.cardinality',
-  )
-  await company.edit(engine.connect('Rowan', engine.relation('Learned', 'Archery')), 'ecs.duplicate')
+  const connect = (role, target) => run(['connect', 'relation', role, '--from', 'Rowan', '--to', target])
+  await company.edit(await connect('Membership', 'Moon'), 'relation.cardinality')
+  await company.edit(await connect('Learned', 'Archery'), 'ecs.duplicate')
   await company.despawn('Archery', 'relation.restrict')
   await company.despawn('Sun')
   assert.deepEqual(await company.rows('--named', 'Nearby'), [])
@@ -474,11 +495,29 @@ async function guild(dir, cli, { engine, guild: m }) {
   return { near: near.map((row) => row.id), progress: after.map((row) => row.slice(0, 3)) }
 }
 
-async function spaceship(dir, cli, { spaceship: m }) {
-  const fleet = await start(dir, cli, 'fleet', m.fleet)
-  await fleet.edit(m.board('Bea', 'One', 0), 'relation.unique')
-  await fleet.edit(m.board('Bea', 'Two', 4), 'field.invalid')
-  await fleet.edit(m.board('Bea', 'Two', 0))
+async function spaceship(dir, cli, { engine, spaceship: m }) {
+  const run = exampleCommands(dir, cli, 'fleet')
+  const game = await authorFleet(run)
+  assert.deepEqual(game, engine.compileGame(m.fleet).ir)
+  const fleet = await start(dir, cli, 'fleet', game)
+  const board = async (ship, seat, reason) => {
+    const operations = await run([
+      'connect',
+      'relation',
+      'Piloting',
+      '--from',
+      'Bea',
+      '--to',
+      ship,
+      '--fields',
+      JSON.stringify({ seat }),
+    ])
+    assert.deepEqual(operations, [m.board('Bea', ship, seat)])
+    return fleet.edit(operations, reason)
+  }
+  await board('One', 0, 'relation.unique')
+  await board('Two', 4, 'field.invalid')
+  await board('Two', 0)
   await fleet.hit('One', 110)
   await fleet.hit('One', 1, 'target.depleted')
   const damage = await fleet.outputs()
@@ -500,8 +539,11 @@ async function spaceship(dir, cli, { spaceship: m }) {
   return { damage, crew }
 }
 
-async function factory(dir, cli, { factory: m }) {
-  const grid = await start(dir, cli, 'grid', m.factory)
+async function factory(dir, cli, { engine, factory: m }) {
+  const run = exampleCommands(dir, cli, 'grid')
+  const game = await authorFactory(run)
+  assert.deepEqual(game, engine.compileGame(m.factory).ir)
+  const grid = await start(dir, cli, 'grid', game)
   const network = async () => (await grid.rows('--named', 'Network')).map((row) => row.id)
   const before = await network()
   assert.deepEqual(before, ['A', 'B', 'C'])
@@ -513,7 +555,12 @@ async function factory(dir, cli, { factory: m }) {
     incoming.map((e) => [e.from, e.to, e.fields.capacity]),
     [['C', 'A', 10]],
   )
-  const refused = await cli(['compile', 'game', '--stdin'], 1, JSON.stringify(m.instantCycle))
+  const cycle = await instantCycle(run)
+  assert.deepEqual(cycle, m.instantCycle)
+  const expected = engine.compileGameResult(m.instantCycle)
+  assert.equal(expected.ok, false)
+  const refused = await cli(['compile', 'game', '--stdin'], 1, JSON.stringify(cycle))
+  assert.deepEqual(refused.error, expected.error)
   assert.match(refused.error.message, /A\.output.*B\.output|B\.output.*A\.output/)
   await grid.check()
   return { before, after, cycle: refused.error.code }
@@ -522,7 +569,7 @@ async function factory(dir, cli, { factory: m }) {
 export async function verifyModels(dir, cli, examples) {
   const report = {}
   const failures = []
-  // Build the shared declarations once. Both games place their own entities.
+  // B, C and D reuse the same declarations but place their own entities.
   let kit
   const items = () => (kit ??= itemGames(exampleCommands(dir, cli, 'stock')))
   for (const [key, verify] of Object.entries({

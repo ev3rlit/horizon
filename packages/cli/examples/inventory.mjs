@@ -23,7 +23,7 @@ const definitions = {
 
 export async function itemGames(run) {
   const { pipe, extend, template, initial } = declarations(run)
-  const { character } = await authorCharacter(run)
+  const { character, current } = await authorCharacter(run)
   const json = JSON.stringify
   const field = (name, type) => pipe(['create', 'property', name, '--stdin'], type)
   const ref = (name, key) => run(['create', 'formula', 'ref', name, '--path', json([key])])
@@ -147,9 +147,15 @@ export async function itemGames(run) {
   const owns = (id) => run(['create', 'relation', 'Contains', '--to', id])
   const wears = (id, slot) =>
     run(['create', 'relation', 'Equipped', '--to', id, '--fields', json({ slot })])
-  const place = (...entities) =>
-    run(['compose', 'game', '--stdin', '--with', 'items.json'], { '-': roles, 'items.json': entities })
+  const place = (...parts) =>
+    run(['compose', 'game', '--stdin', '--with', 'items.json'], { '-': roles, 'items.json': parts })
   return {
+    pack,
+    item,
+    owns,
+    wears,
+    place,
+    current,
     async inventory() {
       return place(
         await pack('A', 1, await owns('S'), await wears('S', 'mainHand')),

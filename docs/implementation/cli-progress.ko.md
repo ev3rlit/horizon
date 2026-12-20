@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E32 · A~F 전체를 CLI 명령으로 조립하고 조립본으로 실행
+
+- `packages/cli/examples/{guild,fleet,factory,encounter,inventory}.mjs`에서 D는 A의 Living과 B·C의 보관함·장비 정의를, E는 A의 Health·Damage를 재사용한다. F는 순환 관계와 즉시 계산 순환을 구별한다. `tests/{model-check,emit-example,consumer}.mjs`, `package.json`과 README에 세 예제를 연결했다. D·E의 관계 변경 목록과 F의 거부 사례까지 CLI로 만든다.
+- `npm --prefix packages/cli run test:models` 여섯 사례 소스 통과. `npm --prefix packages/cli run -s example:guild`·`example:fleet`·`example:factory`의 출력에 CLI를 연결해 Rowan만 선별, Ana → One 좌석 0, 공급망 A·B·C를 확인했다. 조립한 각 게임의 전체 IR과 F의 순환 실패도 TypeScript 원본과 대조했다. 길드 해산 후 숙련도 0.7과 단계 2, 함선 삭제 후 승무원 두 명, B 삭제 후 A가 남는다. `artifacts/cli/phase-e32-{ef,guild,models,smoke}.log`, 변경 스크립트 포맷과 링크 156개 통과.
+- 현재 E31 브라우저 검사에는 이번 세 예제가 없다. 다음은 구조 편집 오류의 문서 위치를 코어의 경로와 요청 출처로 연결하고 최신 사본의 전수·설치 검사를 실행한다.
+
 ## 2026-12-21 KST · E31 · B의 이동과 C의 장비 교체를 CLI 명령으로 조립
 
 - `packages/cli/examples/{stockroom,transactions}.mjs`는 `create message`와 `create batch`, 구조 버전·소유 조건, 관계 편집을 합친다. `tests/{model-check,consumer,emit-example}.mjs`, `package.json`, README와 명령 가이드에 연결했다. `npm --prefix packages/cli run -s example:stockroom`으로 두 창고의 게임을 출력할 수 있다.

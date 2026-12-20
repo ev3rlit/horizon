@@ -40,14 +40,8 @@ export async function authorCharacter(run) {
   return { character, health, current }
 }
 
-export async function authorEncounter(run) {
-  const { pipe, initial, extend, template } = declarations(run)
-  const { character, health, current } = await authorCharacter(run)
-  const mass = await pipe(
-    ['create', 'component', 'Mass', '--type', '-'],
-    await pipe(['create', 'numeric', '--stdin'], { type: 'number', unit: 'kg', exclusiveMin: 0 }),
-  )
-
+export async function authorDamage(run, current) {
+  const { pipe } = declarations(run)
   const amount = await run([
     'create',
     'event-field',
@@ -78,12 +72,25 @@ export async function authorEncounter(run) {
       'access.json': { reads: [current], writes: [current], emits: ['Damaged'] },
     },
   )
-  const system = await pipe(['create', 'system', 'Damage', '--query', '["Health"]', '--stdin'], rule)
+  return pipe(['create', 'system', 'Damage', '--query', '["Health"]', '--stdin'], rule)
+}
+
+export async function authorLiving(run, current) {
+  const { pipe } = declarations(run)
   const alive = await pipe(['create', 'predicate', 'above', '--stdin', '--value', '0'], current)
-  const living = await pipe(
-    ['create', 'query', 'Living', '--requires', '["Health"]', '--predicate', '-'],
-    alive,
+  return pipe(['create', 'query', 'Living', '--requires', '["Health"]', '--predicate', '-'], alive)
+}
+
+export async function authorEncounter(run) {
+  const { pipe, initial, extend, template } = declarations(run)
+  const { character, health, current } = await authorCharacter(run)
+  const mass = await pipe(
+    ['create', 'component', 'Mass', '--type', '-'],
+    await pipe(['create', 'numeric', '--stdin'], { type: 'number', unit: 'kg', exclusiveMin: 0 }),
   )
+
+  const system = await authorDamage(run, current)
+  const living = await authorLiving(run, current)
 
   const bridge = await template('Bridge', health)
   const rock = await template('Rock', mass)
