@@ -6,7 +6,7 @@ import type { Expression } from '../composition/schema.js'
 import { sameData } from '../declarations.js'
 import { interpolateRange } from '../interval.js'
 import type { SourcePath } from '../result.js'
-import { conversionFactor, type Unit } from '../units/catalog.js'
+import { conversion, isTemperature, type Unit } from '../units/catalog.js'
 import { checkRange, checkedValue, checkUnit, type Range } from '../units/range.js'
 import type { Binding } from './schema.js'
 
@@ -46,9 +46,10 @@ export function lower(binding: Binding, index: number) {
         break
       }
       case 'convert': {
-        const factor = conversionFactor(output.unit, step.to, [...at, 'to'])
-        output = image(output, step.to, (x) => x * factor, at)
-        value = multiply(value, factor)
+        const { factor, offset } = conversion(output.unit, step.to, [...at, 'to'])
+        output = image(output, step.to, (x) => x * factor + offset, at)
+        if (factor !== 1) value = multiply(value, factor)
+        if (offset !== 0) value = add(value, offset)
         break
       }
       case 'remap': {
@@ -61,6 +62,8 @@ export function lower(binding: Binding, index: number) {
         break
       }
       case 'reframe': {
+        if (isTemperature(output.unit))
+          invalid('unit.operation', at, { kind: step.kind, unit: output.unit })
         if (step.from !== space)
           invalid('signal.space', [...at, 'from'], { actual: step.from, expected: space })
         checkUnit(step.offset.unit, output.unit, [...at, 'offset', 'unit'])

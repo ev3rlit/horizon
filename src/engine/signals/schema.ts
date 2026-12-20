@@ -10,6 +10,7 @@ import {
 import { withParts, type ResultPart } from '../composition/parts.js'
 import type { Part } from '../composition/dsl.js'
 import type { Result } from '../result.js'
+import type { LinearUnit } from '../units/catalog.js'
 import {
   quantitySchema,
   rangeSchema,
@@ -162,7 +163,7 @@ export function remap<U extends Unit, V extends Unit, C extends Clock, F extends
 ) {
   return transform<V, C, F>(input, { kind: 'remap', from, to })
 }
-export function reframe<U extends Unit, C extends Clock, F extends string, const G extends string>(
+export function reframe<U extends LinearUnit, C extends Clock, F extends string, const G extends string>(
   input: Signal<U, C, F>,
   from: NoInfer<F>,
   to: G,

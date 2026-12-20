@@ -104,6 +104,15 @@ try {
     import {grid} from 'everlight-engine/streaming'
     const cruise = per(distance(meters(100)), elapsed(duration('5s')))
     const calculated: Result<Quantity<'m/s'>> = measureResult(cruise)
+    import { celsius, kelvin, temperatureDelta, difference, convert, times } from 'everlight-engine/units'
+    const rise: Result<Quantity<'deltaK'>> = measureResult(difference(celsius(15), celsius(-3)))
+    const station: Result<Quantity<'K'>> = measureResult(convert(sum(celsius(-5), temperatureDelta(7)), 'K'))
+    // @ts-expect-error Add a change in temperature to a reading.
+    sum(kelvin(10), kelvin(20))
+    // @ts-expect-error A change is not an absolute temperature.
+    convert(temperatureDelta(3), 'degC')
+    // @ts-expect-error Change the temperature interval by a factor, not the temperature point.
+    times(celsius(10), quantity('ratio', 0.5))
     grid(meters(20))
     import {bind, signal, inlet, cadence, atTick, remap, signals, compileSignals, type Signal, type Normalized} from 'everlight-engine/signals'
     import {normalized, accelerationRange} from 'everlight-engine/units'
@@ -420,6 +429,9 @@ try {
     'kind: per\nleft: {kind: quantity, unit: m, value: 100}\nright: {kind: quantity, unit: s, value: 5}\n')
   assert.deepEqual(inspect('cruise.yaml'), {ok:true,kind:'measure',value:{kind:'quantity',unit:'m/s',value:20}})
   assert.equal(inspect('cruise.yaml','--ir').left.unit,'m')
+  await writeFile(join(root, 'freezing.yaml'),
+    'kind: convert\nsource: {kind: quantity, unit: degC, value: 0}\nto: K\n')
+  assert.deepEqual(inspect('freezing.yaml'), {ok:true,kind:'measure',value:{kind:'quantity',unit:'K',value:273.15}})
   assert.deepEqual(inspect('--schema=measure'), JSON.parse(await readFile('docs/measure.schema.json','utf8')))
   await writeFile(join(root,'stopped.yaml'), (await readFile(join(root,'cruise.yaml'),'utf8')).replace('value: 5','value: 0'))
   const stopped = spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs','stopped.yaml','--ir'],{cwd:root,encoding:'utf8'})

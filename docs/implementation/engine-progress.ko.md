@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 기온과 변화량을 구분하는 단위 식 및 ECS 신호
+
+- `93d73a4` 이후 헌법 6장의 공통 공간 필드 준비로 `src/engine/units/{catalog,index,range}.ts`와 `signals/{schema,transform}.ts`를 변경했다. [NIST 8.5절](https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-8)의 기준점 이동을 `convert` 한 곳에서 정의한다. 측정값 `celsius`·`kelvin`을 빼면 `temperatureDelta`가 된다. 온도차는 부호와 배율을 허용한다. 측정값 + 측정값은 `unit.operation`, 절대 영도 미만의 측정값·구간은 `unit.absoluteZero`이다.
+- `tests/composition-{units,signals}.test.ts`에서 최초 `artifacts/engine/temp-red.log`의 누락을 재현했다. `temp-initial.log`에서 같은 시각의 입력 순서를 거꾸로 예상한 검사 한 건을 확인했다. 기존 순서를 유지하고 원본 값과 다음 틱의 환산값을 함께 대조했다. 정수 0.01 K 기준 2,163쌍과 JSON·YAML·내보낸 ECS에서의 경계값을 확인했다.
+- `docs/{units,signals}.ko.md`·스키마 15개·`tests/consumer.mjs`를 갱신했다. 월드 스키마와 설치 소비자의 다른 편집은 제외했다. `temp-{focus,check,compose,core-only,consumer}.log`에서 `npm run schema`와 코어 빌드, 엔진·CLI 타입, 11개 월드, 합성 462건, 언어 39건, 별도 CLI 18건, 설치 소비자 통과. 분리한 사본에서도 월드 9개, 회귀 20건, 공통 스키마 14개 일치. 다음은 `artifacts/engine/field-terrain.mjs`와 `field-baseline.log`의 6개 높이 자료로 공통 보간 함수 추출 전후 수치와 비용을 비교하는 것이다.
+
 ## 2026-12-20 KST · 음량과 운동 선언을 실제 언어 서버·Studio·Player에서 확인
 
 - `996e79c`의 기능을 `tests/language-protocol.mjs`·`tests/studio-source.mjs`에서 검증했다. 표준 입출력 언어 서버는 `pe`를 `peak`로 완성하고, 잘못된 질량 0을 3으로 바꾸면 나눗셈 오류를 지운다. 첫 실행에서 중복된 테스트 지역 변수 이름을 고쳤다. `artifacts/engine/part-lsp2.log`에서 `npm run test:language` 39건 통과.

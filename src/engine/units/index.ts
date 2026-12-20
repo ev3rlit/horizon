@@ -3,7 +3,7 @@ import { freeze, walkData } from '../declarations.js'
 import { attempt, type Result, type SourcePath } from '../result.js'
 import type { Seconds } from '../composition/schema.js'
 import {
-  conversionFactor,
+  conversion,
   resultUnit,
   unitFault,
   unitSchema,
@@ -63,15 +63,22 @@ export const quantity = <U extends Unit>(unit: U, value: number): Quantity<U> =>
 })
 export const distance = (value: Meters) => quantity('m', value)
 export const elapsed = (value: Seconds) => quantity('s', value)
+export const celsius = (value: number) => quantity('degC', value)
+export const kelvin = (value: number) => quantity('K', value)
+export const temperatureDelta = (value: number) => quantity('deltaK', value)
 
 function operation<U extends Unit>(node: Operation): Measure<U> {
   return node as Readonly<Operation> & { readonly [evaluated]: U }
 }
 
-export const sum = <U extends Unit>(left: Measure<U>, right: Measure<NoInfer<U>>) =>
-  operation<U>({ kind: 'sum', left, right })
-export const difference = <U extends Unit>(left: Measure<U>, right: Measure<NoInfer<U>>) =>
-  operation<U>({ kind: 'difference', left, right })
+export const sum = <L extends Unit, R extends Right<'sum', NoInfer<L>>>(
+  left: Measure<L>,
+  right: Measure<R>,
+) => operation<Output<'sum', L, R>>({ kind: 'sum', left, right })
+export const difference = <L extends Unit, R extends Right<'difference', NoInfer<L>>>(
+  left: Measure<L>,
+  right: Measure<R>,
+) => operation<Output<'difference', L, R>>({ kind: 'difference', left, right })
 export const times = <L extends Unit, R extends Right<'times', NoInfer<L>>>(
   left: Measure<L>,
   right: Measure<R>,
@@ -94,7 +101,8 @@ function reduce(node: MeasureNode, path: SourcePath): Quantity {
   }
   if (node.kind === 'convert') {
     const input = reduce(node.source, [...path, 'source'])
-    const n = input.value * conversionFactor(input.unit, node.to, [...path, 'to'])
+    const { factor, offset } = conversion(input.unit, node.to, [...path, 'to'])
+    const n = input.value * factor + offset
     return quantity(node.to, checkedValue(node.to, n, path))
   }
   if (node.kind === 'remap') {
@@ -108,12 +116,11 @@ function reduce(node: MeasureNode, path: SourcePath): Quantity {
   const left = reduce(node.left, [...path, 'left'])
   const rightPath = [...path, 'right']
   const right = reduce(node.right, rightPath)
-  if (node.kind === 'sum' || node.kind === 'difference') {
-    checkUnit(right.unit, left.unit, rightPath)
-    const n = node.kind === 'sum' ? left.value + right.value : left.value - right.value
-    return quantity(left.unit, checkedValue(left.unit, n, path))
-  }
   const unit = resultUnit(node.kind, left.unit, right.unit, rightPath)
+  if (node.kind === 'sum' || node.kind === 'difference') {
+    const n = node.kind === 'sum' ? left.value + right.value : left.value - right.value
+    return quantity(unit, checkedValue(unit, n, path))
+  }
   if (node.kind === 'per' && right.value === 0) unitFault('math.divideByZero', rightPath)
   const n = node.kind === 'per' ? left.value / right.value : left.value * right.value
   return quantity(unit, checkedValue(unit, n, path))

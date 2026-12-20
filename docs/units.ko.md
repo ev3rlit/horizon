@@ -25,8 +25,8 @@ assert.deepEqual(measureResult(gravity).value, quantity('m/s2', 4))
 
 ## 연산과 변환
 
-- `sum`과 `difference`의 두 입력은 단위까지 일치해야 한다. 미터에 센티미터를 더하려면 `sum(distance(meters(1)), convert(quantity('cm', 50), 'm'))`로 선언한다.
-- `convert`는 같은 물리량 사이에서만 허용된다. 길이 `m·cm·km`, 시간 `s·ms`, 질량 `kg·g`, 속도 `m/s·km/h`, 각도 `rad·deg`를 지원한다.
+- 길이와 시간처럼 더할 수 있는 값은 `sum`과 `difference`의 두 입력 단위를 맞춘다. 미터에 센티미터를 더하려면 `sum(distance(meters(1)), convert(quantity('cm', 50), 'm'))`로 선언한다. 온도는 아래에서 측정값과 변화량을 구분한다.
+- `convert`는 같은 물리량 사이에서만 허용된다. 길이 `m·cm·km`, 시간 `s·ms`, 질량 `kg·g`, 속도 `m/s·km/h`, 각도 `rad·deg`, 온도 `degC·K`를 지원한다.
 - `times`와 `per`는 아래 식의 양쪽 곱셈 순서와 역방향 나눗셈을 지원한다. `m/s2`는 m/s²이다. 예를 들어 거리를 속도로 나누면 시간이다. 표의 단위로 먼저 변환한다.
 
 | 첫째 인수 | 둘째 인수 | 곱 |
@@ -36,7 +36,7 @@ assert.deepEqual(measureResult(gravity).value, quantity('m/s2', 4))
 | `m/s2` | `kg` | `N` |
 | `Hz` | `s` | `ratio` |
 
-같은 단위끼리 나누면 `ratio`이다. 모든 단위에 `ratio`를 곱하거나 나눌 수 있다. `normalized`는 중간값을 포함해 0 이상 1 이하라는 보장이 필요할 때 쓴다. `remap`은 입력과 출력의 의미를 함께 지정하는 선형 변환이다. 두 구간의 폭이 양의 유한수여야 하며 입력이 범위를 벗어나면 거부한다. 시작과 끝은 출력 구간의 양 끝값으로 정확히 옮긴다.
+온도 측정값을 제외하면 같은 단위끼리 나눌 때 `ratio`를 얻고 `ratio`를 곱하거나 나누어 크기를 조절할 수 있다. `normalized`는 중간값을 포함해 0 이상 1 이하라는 보장이 필요할 때 쓴다. `remap`은 입력과 출력의 의미를 함께 지정하는 선형 변환이다. 두 구간의 폭이 양의 유한수여야 하며 입력이 범위를 벗어나면 거부한다. 시작과 끝은 출력 구간의 양 끝값으로 정확히 옮긴다.
 
 ```js
 import assert from 'node:assert/strict'
@@ -48,6 +48,24 @@ const invalid = measureResult(gravity(1.5))
 assert.equal(invalid.error.code, 'unit.normalized')
 assert.deepEqual(invalid.error.path, ['source', 'value'])
 ```
+
+## 기온과 온도차
+
+`celsius(0)`은 0 °C, `kelvin(273.15)`는 273.15 K를 나타낸다. 두 눈금의 기준점은 273.15만큼 떨어져 있고, 1 °C의 변화는 1 K의 변화와 같다. [NIST SI 지침 8.5절](https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-8)에 따라 변화량에는 기준점 이동을 적용하지 않는다. 문서에서는 온도차를 `deltaK`로 보관한다.
+
+```js
+import assert from 'node:assert/strict'
+import { celsius, kelvin, temperatureDelta, difference, sum, convert, measureResult } from 'everlight-engine/units'
+
+const rise = difference(celsius(8), celsius(-12))
+const forecast = sum(celsius(-5), rise)
+assert.deepEqual(measureResult(rise).value, temperatureDelta(20))
+assert.deepEqual(measureResult(convert(forecast, 'K')).value, kelvin(288.15))
+const tooCold = measureResult(difference(kelvin(2), temperatureDelta(3)))
+assert.equal(tooCold.error.code, 'unit.absoluteZero')
+```
+
+같은 눈금의 두 측정값을 빼면 부호가 있는 온도차를 얻는다. 여기에 비율을 곱하거나 측정값에 더할 수 있다. 두 측정값을 더하거나 측정값을 직접 배율로 조절하면 `unit.operation`으로 거부한다. `convert`로 두 눈금을 맞춘 뒤 빼야 한다. 측정값과 구간의 양 끝은 절대 영도(0 K, −273.15 °C) 이상이어야 한다. [신호 연결](signals.ko.md)도 같은 검사와 환산식을 사용한다.
 
 ## 제작 파일 검사
 

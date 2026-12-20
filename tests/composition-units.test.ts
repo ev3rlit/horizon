@@ -5,6 +5,9 @@ import { seconds, duration, pipe, flatMap, type Result } from '../src/engine/com
 import { meters, grid } from '../src/engine/streaming'
 import {
   quantity,
+  celsius,
+  kelvin,
+  temperatureDelta,
   range,
   normalized,
   accelerationRange,
@@ -185,4 +188,65 @@ test('Scale conversion round-trips across families and never silently relabels a
       const back = value(measureResult({ kind: 'convert', source: q, to: first }))
       assert.ok(Math.abs(back.value - n) < 1e-10)
     }
+})
+
+test('Temperature readings are points. Only changes compose additively, without a zero-point shift', () => {
+  const cold = celsius(-12)
+  const rise = difference(celsius(8), cold)
+  const inferred: Measure<'deltaK'> = rise
+  const warm: Measure<'degC'> = sum(cold, inferred)
+  const same: Measure<'K'> = sum(rise, convert(cold, 'K'))
+  const data = parse(stringify(warm))
+  assert.deepEqual(value(measureResult(rise)), temperatureDelta(20))
+  assert.deepEqual(value(measureResult(data)), celsius(8))
+  assert.deepEqual(value(measureResult(same)), kelvin(281.15))
+  assert.deepEqual(value(measureResult(difference(kelvin(0), kelvin(1)))), temperatureDelta(-1))
+  const cooling = times(temperatureDelta(-6), quantity('ratio', 0.5))
+  assert.deepEqual(value(measureResult(difference(kelvin(0), cooling))), kelvin(3))
+  assert.deepEqual(
+    value(measureResult(sum(temperatureDelta(-2), temperatureDelta(3)))),
+    temperatureDelta(1),
+  )
+  assert.deepEqual(value(measureResult(convert(celsius(-273.15), 'K'))), kelvin(0))
+  assert.deepEqual(value(measureResult(convert(kelvin(0), 'degC'))), celsius(-273.15))
+  assert.deepEqual(value(measureResult(convert(celsius(20), 'degC'))), celsius(20))
+  if (false) {
+    // @ts-expect-error A temperature cannot be added to another reading.
+    sum(celsius(1), celsius(2))
+    // @ts-expect-error Choose the unit for both readings explicitly.
+    difference(kelvin(1), celsius(2))
+    // @ts-expect-error A change cannot be implicitly relabelled as an absolute reading.
+    convert(temperatureDelta(1), 'K')
+    // @ts-expect-error Scale an interval, not a Celsius point.
+    times(celsius(12), quantity('ratio', 2))
+  }
+})
+test('Temperature expressions and ranges fail at the member crossing the physical lower bound', () => {
+  failure(kelvin(-Number.MIN_VALUE), 'unit.absoluteZero', ['value'])
+  failure(convert(celsius(-273.16), 'K'), 'unit.absoluteZero', ['source', 'value'])
+  failure(difference(kelvin(2), temperatureDelta(3)), 'unit.absoluteZero', [])
+  failure(remap(celsius(0), range('degC', -274, 50), normalized()), 'unit.absoluteZero', ['from', 'min'])
+  failure({ kind: 'sum', left: kelvin(100), right: kelvin(200) }, 'unit.operation', ['right'])
+  failure({ kind: 'sum', left: celsius(0), right: celsius(20) }, 'unit.operation', ['right'])
+  failure({ kind: 'sum', left: celsius(0), right: kelvin(20) }, 'unit.operation', ['right'])
+  assert.equal(
+    failure({ kind: 'sum', left: celsius(23), right: quantity('s', 1) }, 'unit.mismatch', ['right'])
+      .context.expected,
+    'deltaK',
+  )
+  failure({ kind: 'difference', left: celsius(0), right: kelvin(20) }, 'unit.mismatch', ['right'])
+  failure({ kind: 'difference', left: temperatureDelta(12), right: celsius(2) }, 'unit.operation', [
+    'right',
+  ])
+  failure({ kind: 'per', left: celsius(20), right: celsius(10) }, 'unit.operation', ['right'])
+  failure({ kind: 'convert', source: kelvin(0), to: 'deltaK' }, 'unit.conversion', ['to'])
+})
+test('Both directions agree with integer hundredths of a degree across freezing and absolute zero', () => {
+  for (let k = 0; k < 80000; k += 37) {
+    const c = (k - 27315) / 100
+    const converted = value(measureResult(convert(celsius(c), 'K')))
+    const back = value(measureResult(convert(kelvin(k / 100), 'degC')))
+    assert.ok(Math.abs(converted.value - k / 100) < 2e-13)
+    assert.ok(Math.abs(back.value - c) < 2e-13)
+  }
 })

@@ -88,7 +88,10 @@
             "N",
             "Hz",
             "rad",
-            "deg"
+            "deg",
+            "K",
+            "degC",
+            "deltaK"
           ]
         },
         "min": {
@@ -145,7 +148,10 @@
                 "N",
                 "Hz",
                 "rad",
-                "deg"
+                "deg",
+                "K",
+                "degC",
+                "deltaK"
               ]
             },
             "value": {
@@ -213,7 +219,10 @@
                 "N",
                 "Hz",
                 "rad",
-                "deg"
+                "deg",
+                "K",
+                "degC",
+                "deltaK"
               ]
             }
           },
@@ -255,7 +264,10 @@
                     "N",
                     "Hz",
                     "rad",
-                    "deg"
+                    "deg",
+                    "K",
+                    "degC",
+                    "deltaK"
                   ]
                 },
                 "min": {
@@ -293,7 +305,10 @@
                     "N",
                     "Hz",
                     "rad",
-                    "deg"
+                    "deg",
+                    "K",
+                    "degC",
+                    "deltaK"
                   ]
                 },
                 "min": {

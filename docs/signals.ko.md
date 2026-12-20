@@ -107,10 +107,11 @@ assert.deepEqual(incorrect.error.path, ['bindings', 0, 'target', 'range', 'unit'
 | --- | --- |
 | `atTick(physics, input)` | 물리 틱에 가장 최근까지 저장된 값 읽기 |
 | `convert(input, 'm')` | 길이를 미터로 환산하기 |
+| `convert(input, 'K')` | 섭씨 측정값과 도달 가능한 구간의 양 끝에 273.15를 더해 켈빈으로 환산하기 |
 | `reframe(input, 'up', 'down', quantity('m', 5), -1)` | 위쪽이 양인 축에서 아래쪽이 양인 축으로 `5 m − 입력` 적용 |
 | `remap(input, range(0, 1), accelerationRange(2, 20))` | 정규화한 값 0~1을 가속도 2~20 m/s²로 선형 변환 |
 
-`reframe`은 1차원에서 원점과 축 방향을 바꾼다. 기본 좌표계는 `scalar`이다. 오프셋의 단위는 원래 신호와 일치해야 한다. 다음 예제에서는 바닥을 기준으로 측정한 높이 200 cm를 수면 기준 깊이 3 m로 읽는다.
+`reframe`은 1차원에서 원점과 축 방향을 바꾼다. 기본 좌표계는 `scalar`이다. 오프셋의 단위는 원래 신호와 일치해야 한다. [온도 측정값](units.ko.md#기온과-온도차)은 축을 반전하거나 이동할 수 없으며 눈금은 `convert`로 바꾼다. 다음 예제에서는 바닥을 기준으로 측정한 높이 200 cm를 수면 기준 깊이 3 m로 읽는다.
 
 ```js
 import assert from 'node:assert/strict'

@@ -457,3 +457,56 @@ test('Capacity bounds a single atomic tick, separately from the total number of 
   )
   problem(compileSignalsResult(signals(full, wires[32])), 'signal.capacity', ['bindings', 32, 'target'])
 })
+
+test('Temperature conversion applies the same offset to reachable bounds and replayed ECS readings', () => {
+  const raw = ref('Weather', 'outside')
+  const shown = ref('Station', 'value')
+  const world = game(
+    entity('Weather', component('outside', -273.15), when(event('reading'), set('outside', payload()))),
+    entity('Station', component('value', 0)),
+  )
+  const air = signal(raw, range('degC', -273.15, 100), physics)
+  const station = inlet(shown, range('K', 0, 373.15), physics)
+  const link = signals('WeatherLink', world, bind(station, convert(air, 'K')))
+  const plan = compileSignals(parse(stringify(link)))
+  assert.deepEqual(plan.links[0].output, station.range)
+  for (const game of [plan.game, compileGame(JSON.parse(JSON.stringify(plan.game.ir)))]) {
+    const run = game.create({
+      inputs: [cue(seconds(0.5), 'reading', 0), cue(seconds(0.75), 'reading', 100)],
+    })
+    // Same-tick recordings arrive after the controller, ready for its next tick.
+    for (const [time, celsius, kelvins] of [
+      [0.25, -273.15, 0],
+      [0.5, 0, 0],
+      [0.75, 100, 273.15],
+      [1, 100, 373.15],
+    ]) {
+      run.advanceTo(time)
+      assert.equal(run.read(raw), celsius)
+      assert.equal(run.read(shown), kelvins)
+    }
+  }
+  const invalid = structuredClone(link)
+  invalid.bindings[0].signal.source.range.min = -274
+  problem(compileSignalsResult(invalid), 'unit.absoluteZero', [
+    'bindings',
+    0,
+    'signal',
+    'source',
+    'range',
+    'min',
+  ])
+  const frame = structuredClone(link)
+  frame.bindings[0].signal.steps.unshift({
+    kind: 'reframe',
+    from: 'scalar',
+    to: 'scalar',
+    direction: 1,
+    offset: quantity('degC', 1),
+  })
+  problem(compileSignalsResult(frame), 'unit.operation', ['bindings', 0, 'signal', 'steps', 0])
+  if (false) {
+    // @ts-expect-error Absolute temperature uses a unit conversion, not a coordinate translation.
+    reframe(air, 'scalar', 'room', quantity('degC', 1))
+  }
+})

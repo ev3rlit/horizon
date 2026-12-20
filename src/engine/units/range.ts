@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { canonical, finiteSpan } from '../interval.js'
 import type { SourcePath } from '../result.js'
-import { unitSchema, unitFault, type Unit } from './catalog.js'
+import { absoluteZero, isTemperature, unitSchema, unitFault, type Unit } from './catalog.js'
 
 export const rangeSchema = z.strictObject({ unit: unitSchema, min: z.number(), max: z.number() })
 export type Range<U extends Unit = Unit> = Readonly<{ unit: U; min: number; max: number }>
@@ -17,6 +17,8 @@ export const accelerationRange = (min: number, max: number) => range('m/s2', min
 
 export function checkedValue(unit: Unit, value: number, path: SourcePath) {
   if (!Number.isFinite(value)) unitFault('math.nonFinite', path, { unit })
+  if (isTemperature(unit) && value < absoluteZero(unit))
+    unitFault('unit.absoluteZero', path, { unit, value, min: absoluteZero(unit) })
   if (unit === 'normalized' && (value < 0 || value > 1)) unitFault('unit.normalized', path, { value })
   return canonical(value)
 }
