@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { fieldSummarySchema, quantitySchema, unitSchema } from './core.js'
+import { fieldSummarySchema, quantitySchema, signalSchema, unitSchema } from './core.js'
 import {
   compileFieldResult,
   fieldSchema,
@@ -42,6 +42,28 @@ export const field: Resource = {
   },
   operations: [
     createField,
+    operation({
+      ...readFile,
+      verb: 'connect',
+      summary: 'Sample a field from two position signals and return a reusable scalar signal',
+      args: subject.extend({
+        x: inputFile('Signal supplying the X position (- for stdin)'),
+        z: inputFile('Signal supplying the Z position (- for stdin)'),
+      }),
+      result: signalSchema,
+      async run({ env }, args) {
+        const files = comparisonInputs(env)
+        const { ir: field } = await prepare(files, args)
+        const axis = await readOperand(files, args.x, 'x')
+        const x = axis.interpret(signalSchema.parse)
+        const z = (await readOperand(files, args.z, 'z')).interpret(signalSchema.parse)
+        // The public wire format carries no phantom output types. The linker
+        // resolves unit, space and clock on both axes when given a game.
+        return axis.interpret(() =>
+          signalSchema.parse({ ...x, steps: [...x.steps, { kind: 'lookup', field, z }] }),
+        )
+      },
+    }),
     operation({
       ...readFile,
       verb: 'export',

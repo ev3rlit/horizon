@@ -649,9 +649,38 @@ node -e "const v=require('./fall.chorus.json').value
   require('node:assert/strict').equal(v.state.values['Stone.height'],97.875)"
 ```
 
-- `compose port --with`는 출력 신호에 변환 한 개 또는 배열을 순서대로 덧붙인다. `get schema signal-step`에서 `sample`, `convert`, `remap`, `reframe`의 형식을 확인한다. 위의 `connect port`에서 `--sample`과 `--remap`을 지정하면 기존 변환 뒤에 두 단계가 이 순서로 추가된다.
+- `compose port --with`는 출력 신호에 변환 한 개 또는 배열을 순서대로 덧붙인다. `get schema signal-step`에서 `sample`, `convert`, `remap`, `reframe`, `lookup`의 형식을 확인한다. 위의 `connect port`에서 `--sample`과 `--remap`을 지정하면 기존 변환 뒤에 두 단계가 이 순서로 추가된다.
 - `connect port`는 한 연결을 만든다. `create wiring`은 연결 한 개나 배열에 이름을 붙이고 `compose wiring --with`는 기존 묶음 뒤에 연결을 추가한다. 이 단계에서는 선언 구조를 검사한다.
 - `validate wiring --game`은 실제 게임의 포트, 변환 결과, 시계, 중복 쓰기를 검사한다. `compile wiring --game`의 기본 결과는 독립 실행할 게임 IR이다. `--emit signals`를 붙이면 원래 게임과 연결 선언이 함께 남는다.
+
+### 위치 신호로 기온계 연결하기
+
+관측기의 X는 m, Z는 cm다. Z를 m로 바꿔 두 신호를 `Ridge` 격자에 연결한다. 온도를 K로 변환한 뒤 계기판의 4 Hz 시계로 읽는다.
+
+```sh
+sensors=examples/ridge.sensors.game.yaml
+everlight export port Probe.x -f "$sensors" --emit signal --pass-through > ridge.x.json
+everlight export port Probe.z -f "$sensors" --emit signal --pass-through > ridge.z.json
+everlight export port Gauge.air -f "$sensors" --emit inlet --pass-through > ridge.in.json
+printf '%s\n' '{"kind":"convert","to":"m"}' |
+  everlight compose port -f ridge.z.json --with - --pass-through |
+  everlight connect field -f examples/ridge.air.json --x ridge.x.json --z - \
+    --pass-through > ridge.temperature.json
+printf '%s\n' '{"kind":"convert","to":"K"}' |
+  everlight compose port -f ridge.temperature.json --with - --pass-through |
+  everlight connect port --stdin --target ridge.in.json --sample --pass-through |
+  everlight create signals Survey --game "$sensors" --stdin --pass-through > survey.signals.json
+everlight create replay --game "$sensors" --at 300ms --event move --value 400 \
+  --pass-through > probe.move.json
+everlight replay signals -f survey.signals.json --replay probe.move.json --at 250ms --json > before-move.json
+everlight replay signals -f survey.signals.json --replay probe.move.json --at 500ms --json > after-move.json
+node -e "const a=require('node:assert/strict'), v=require('./after-move.json').value
+  a.deepEqual(v.links[0].sources,['Probe.x','Probe.z'])
+  a.equal(require('./before-move.json').value.state.values['Gauge.air'],274.65)
+  a.equal(v.state.values['Gauge.air'],278.65)"
+```
+
+`connect field` 검사는 필드의 표본과 두 신호의 선언 구조를 다룬다. 출력은 X 신호 뒤에 필드와 Z 신호를 담은 `lookup` 단계를 붙인 신호다. `create signals`에서 실제 게임에 연결하면 두 축의 시계·단위·좌표계와 허용 범위를 함께 검사한다. 이동 입력이 0.3초에 Z를 2 m에서 4 m로 바꾸므로 첫 표시는 1.5°C, 다음 표시는 5.5°C에 해당한다.
 
 ### 시계와 입력을 넣어 시나리오 만들기
 

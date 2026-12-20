@@ -1,0 +1,44 @@
+version: 1
+entities:
+  - kind: entity
+    id: Probe
+    components:
+      - kind: component
+        id: x
+        initial: 5
+        port:
+          direction: output
+          range: { unit: m, min: -10, max: 10 }
+          space: Ridge
+          clock: gps
+      - kind: component
+        id: z
+        initial: 200
+        port:
+          direction: output
+          range: { unit: cm, min: 0, max: 400 }
+          space: Ridge
+          clock: gps
+    rules:
+      - kind: when
+        trigger: { kind: event, name: move }
+        effects:
+          - kind: set
+            target: { kind: ref, component: z }
+            value: { kind: payload }
+  - kind: entity
+    id: Gauge
+    components:
+      - kind: component
+        id: air
+        initial: 270
+        port:
+          direction: input
+          range: { unit: K, min: 260, max: 290 }
+          space: scalar
+          clock:
+            kind: cadence
+            id: display
+            trigger: { kind: frequency, count: 4, window: 1 }
+    rules: []
+systems: []

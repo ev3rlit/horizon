@@ -99,3 +99,69 @@ test('a rejection on the second axis points back to the nested lookup source aft
   assert.deepEqual(result.locations[0].source, mapped)
   assert.equal(result.locations[0].file, 'probe.yaml')
 })
+
+test('connect two independent position signals to a field and reuse the resulting signal on a display clock', async (t) => {
+  const { dir, call } = await project(t)
+  for (const [name, data] of [
+    ['east', x],
+    ['north', convert(zed, 'm')],
+    ['gauge', output],
+    ['field', air],
+    ['sensors', sensors],
+  ] as const)
+    await writeFile(join(dir, name + '.json'), json(data))
+  const work = ['connect', 'field', '-f', 'field.json', '--x', 'east.json', '--z']
+  const reading = call([...work, '-', '--read-only'], 0, yaml(convert(zed, 'm'))).value
+  assert.deepEqual(reading, temperature)
+  assert.deepEqual(call([...work, 'north.json']).value, reading)
+  await writeFile(join(dir, 'sample.json'), json(reading))
+  const steps = convert(atTick(tick, temperature), 'K').steps.slice(1)
+  const displayed = call(['compose', 'port', '-f', 'sample.json', '--with', '-'], 0, json(steps)).value
+  const connected = call(
+    ['connect', 'port', '--stdin', '--target', 'gauge.json'],
+    0,
+    json(displayed),
+  ).value
+  assert.deepEqual(connected, binding)
+  const fromCLI = call(
+    ['create', 'signals', 'Survey', '--game', 'sensors.json', '--stdin'],
+    0,
+    json(connected),
+  )
+  assert.deepEqual(fromCLI.value, document)
+  const schema = z.fromJSONSchema(
+    call(['get', 'schema', 'response', '--resource', 'field', '--verb', 'connect']).value,
+  )
+  assert.ok(schema.safeParse(call([...work, 'north.json'])).success)
+  const wrong = call([...work, '-'], 0, json(zed)).value
+  const unconverted = { ...binding, signal: { ...wrong, steps: [...wrong.steps, ...steps] } }
+  const mismatch = call(
+    ['create', 'signals', 'Survey', '--game', 'sensors.json', '--stdin'],
+    1,
+    json(unconverted),
+  )
+  assert.equal(mismatch.error.code, 'unit.mismatch')
+  assert.deepEqual(mismatch.locations[0].source, ['signal', 'steps', 0, 'z', 'source', 'range', 'unit'])
+})
+test('lookup declaration errors identify the original operand, including the first pipeline when its step limit is reached', async (t) => {
+  const { dir, call } = await project(t)
+  const args = ['connect', 'field', '-f', 'air.json', '--x', 'x.json', '--z', 'z.yaml']
+  const files = { 'air.json': air, 'x.json': x, 'z.yaml': convert(zed, 'm') }
+  for (const [file, value] of Object.entries(files)) await writeFile(join(dir, file), json(value))
+  for (const [file, doc, path] of [
+    ['air.json', { ...air, values: air.values.slice(1) }, ['values']],
+    ['z.yaml', { ...zed, steps: [{ kind: 'convert', to: 'bogus' }] }, ['steps', 0, 'to']],
+    ['x.json', { ...x, steps: Array(16).fill({ kind: 'convert', to: 'm' }) }, ['steps']],
+  ] as const) {
+    await writeFile(join(dir, file), json(doc))
+    const rejected = call(args, 1)
+    assert.equal(rejected.locations?.[0]?.file, file, json(rejected))
+    assert.deepEqual(rejected.locations[0].source, path)
+    assert.ok(!('value' in rejected))
+    await writeFile(join(dir, file), json(files[file]))
+  }
+  assert.equal(
+    call(['connect', 'field', '-f', 'no.json', '--x', '-', '--z', '-'], 1).error.code,
+    'input.conflict',
+  )
+})

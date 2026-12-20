@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H85 · 좌표 신호 두 개로 이동하는 기온계 조립
+
+- `packages/cli/src/fields.ts`, `examples/ridge.sensors.game.yaml`, `tests/{field-signals.test.ts,ridge-inputs.mjs,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. `connect field -f <격자> --x <신호> --z <신호>`는 원본 필드를 컴파일하고 공개 `signalSchema`로 `lookup`을 붙인다. 실제 게임과 함께 `create signals`가 단위·시계·범위·좌표계를 확인한다. 형식에 없는 타입 정보를 가정하지 않는다.
+- 두 추가 검사 모두 구현 전 실패. 전용 tsc, `node --import tsx --test packages/cli/tests/{field-signals,fields,signal-authoring,port-authoring,wiring,field-columns}.test.ts` 24건 및 가이드 실행 통과. 생성한 신호가 SDK `lookup`과 같고 중첩 원본의 오류, 16단계 상한, 중복 표준 입력을 검사했다. 0.3초 이동 전후 4 Hz 기온계는 274.65 K와 278.65 K다.
+- `npm --prefix packages/cli run test:schemas` 552개 컴파일, 수락 323건·거부 582건 통과. `npm --prefix packages/cli run test:browser` 설치 가이드 89개·링크 63개, H84를 포함한 Chrome Worker 요청 81건 통과(`phase-h85-browser.json`). 다음은 수직 운동에 지면을 붙이고 착지 전후의 저장·복원과 접촉 포트를 검증한다.
+
 ## 2026-12-20 KST · H84 · 규칙의 조건 입력과 효과 읽기, 게임 시각 구분
 
 - `packages/cli/src/members.ts`, `tests/{rule-watches.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. 코어 `52a7cba` 적용 뒤 `explain rule 'Scout#1' -f works/expedition.compose.yaml --json`과 세션에서 `command.result`가 재현됐다. `get rules`와 `explain rule`은 선택적인 `watches`를 컴파일러 순서로 보존한다. `Scout.warmth`만 조건을 깨우고 출력은 `Scout.speed`도 읽는다. `export rule`은 재사용할 선언만 유지한다.

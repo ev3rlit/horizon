@@ -10,6 +10,7 @@ import { parseArgv } from '../src/argv.ts'
 import { localEnvironment } from '../src/node.ts'
 import { workspaceResources } from '../src/workspace.ts'
 import { root, scout } from './process.ts'
+import { ridgeInputs } from './ridge-inputs.mjs'
 
 const registry = createRegistry(...workspaceResources)
 const env = localEnvironment(root, { permissions: ['read', 'filesystem', 'execute'] })
@@ -29,9 +30,9 @@ const key = (verb, kind, side) => [verb, kind, side].join('_')
 function request(argv) {
   return parseArgv(argv, registry, 'schema-check', root).command
 }
-async function success(argv) {
+async function success(argv, host = env) {
   const command = request(argv)
-  const response = await execute(command, env, registry)
+  const response = await execute(command, host, registry)
   assert.ok(response.ok, JSON.stringify(response))
   sample(key(command.verb, command.resource.kind, 'command'), 'valid request', command, true)
   sample(key(command.verb, command.resource.kind, 'response'), 'actual result', response, true)
@@ -146,6 +147,26 @@ try {
     '--emit',
     'measure',
   ])
+  const positions = await ridgeInputs(examples, success)
+  const lookup = await success(
+    [
+      'connect',
+      'field',
+      '-f',
+      examples + 'ridge.air.json',
+      '--x',
+      'ridge.x.json',
+      '--z',
+      'ridge.z.json',
+    ],
+    {
+      ...env,
+      read: async (file) => positions.get(file) ?? env.read(file),
+    },
+  )
+  const missingZ = structuredClone(lookup)
+  delete missingZ.value.steps[0].z
+  sample(key('connect', 'field', 'response'), 'missing second signal', missingZ, false)
   const many = [
     'query',
     'field',

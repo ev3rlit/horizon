@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { parse as parseYaml } from 'yaml'
+import { ridgeInputs } from './ridge-inputs.mjs'
 
 export async function bundleWorker(dir) {
   const built = await build({
@@ -437,6 +438,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const summitPoint = builtins + 'ridge.point.json'
   const ridgeColumns = builtins + 'ridge.route.yaml'
   for (const key of [air, summitPoint, ridgeColumns]) files.push([key, await get(join(dir, key))])
+  for (const [name, content] of await ridgeInputs(builtins, cli)) {
+    await writeFile(join(dir, name), content)
+    files.push([name, content])
+  }
   const calendarFile = 'works/expedition.clock.yaml'
   files.push([calendarFile, await get(join(dir, calendarFile))])
   const wiringFile = builtins + 'gravity.signals.yaml'
@@ -536,6 +541,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'export',
       resource: { kind: 'elevation', id: 'Survey' },
       arguments: { relief: '.', column: 1, row: 1, columns: 3, rows: 3 },
+    },
+    {
+      ...request,
+      requestId: 'ridge-lookup',
+      verb: 'connect',
+      resource: { kind: 'field' },
+      arguments: { file: air, x: 'ridge.x.json', z: 'ridge.z.json' },
     },
     {
       ...request,
@@ -1040,6 +1052,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     )
     assert.equal(byId.get('music-port').value.source.ref.component, 'amplitude')
     assert.equal(byId.get('survey-area').value.values[12], 312)
+    const lookup = byId.get('ridge-lookup').value
+    assert.equal(lookup.source.ref.component, 'x')
+    assert.equal(lookup.steps[0].kind, 'lookup')
+    assert.deepEqual(lookup.steps[0].z.steps, [{ kind: 'convert', to: 'm' }])
     assert.deepEqual(byId.get('ridge-readings').value, { unit: 'degC', values: [-10, 1.5, 8] })
     assert.deepEqual(byId.get('ridge-temperature').value, { kind: 'quantity', unit: 'degC', value: 1.5 })
     assert.deepEqual(byId.get('create-fall').value, fall)
