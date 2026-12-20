@@ -227,6 +227,29 @@ async function inventory(dir, cli, { engine, inventory: m }) {
   await pack.edit(toC, 'ecs.staleRevision')
   await pack.edit(toB, 'ecs.staleRevision')
   await pack.edit(send('C'), 'relation.required')
+  // The inverse endpoint of S is the current owner. An old owner or S
+  // itself must not authorize a second transfer, even with a fresh revision.
+  const next = m.transfer(pack.revision, 'B', 'C', 'S')
+  for (const id of ['A', 'S', 'B']) {
+    const guard = (
+      await cli(['create', 'change', '--require-link', 'inventory', '--from', 'S', '--to', id])
+    ).value
+    assert.deepEqual(guard, [engine.requireLink('S', 'inventory', id)])
+    const ops = [...guard, ...next]
+    if (id !== 'B') await pack.edit(ops, 'relation.required')
+    else {
+      const preview = (
+        await cli(
+          ['plan', 'changes', '--session', 'inventory', '--read-only', '--stdin'],
+          0,
+          JSON.stringify(ops),
+        )
+      ).value
+      assert.equal(preview.applied, false)
+      assert.equal(preview.state.values['B.Storage.remaining'], 1)
+      assert.equal(preview.state.values['C.Storage.remaining'], 0)
+    }
+  }
   const owner = (await pack.edges('S', 'inventory')).map((e) => e.from)
   assert.deepEqual(owner, ['B'])
   assert.deepEqual(await pack.edges('T', 'inventory'), [])

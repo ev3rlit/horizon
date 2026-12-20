@@ -702,6 +702,9 @@ try {
       '--at-revision',
       '7',
     ]
+    const link = ['create', 'change', '--require-link', 'inventory', '--from', 'S', '--to', 'B']
+    const owner = await success(link)
+    assert.deepEqual(owner.value, [{ kind: 'requireLink', id: 'S', relation: 'inventory', to: 'B' }])
     const stored = await success(args)
     assert.equal(stored.value[1].value, null)
     const composed = await success(['compose', 'changes', '-f', 'guard.json', '--with', '-'], {
@@ -711,6 +714,10 @@ try {
     })
     assert.deepEqual(composed.value, stored.value)
     for (const [reason, options] of [
+      ['missing owner', link.slice(0, -2)],
+      ['two sources for a guard', [...link, '--stdin']],
+      ['orphan endpoint', [...args, '--from', 'A']],
+      ['guard and write', [...args, ...link.slice(2)]],
       ['typed value missing', args.slice(0, 4)],
       ['unqualified field', ['create', 'change', '--store', 'Stock', '--value', 'false']],
       ['file plus store', [...args, '-f', 'bad.json']],

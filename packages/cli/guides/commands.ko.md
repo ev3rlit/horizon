@@ -3485,6 +3485,42 @@ everlight rollback session summit -f five.json --expected-revision "$revision"
 - `--follow --limit 1 --timeout 5000`을 붙이면 다음 일치 이벤트까지 최대 5초간 기다린다. 대기 중 취소는 Ctrl+C다. 다른 프로세스도 같은 로컬 프로젝트를 지정해야 한다.
 - 실패의 `error.context.committed`는 엔진 내부에서 해당 입력이 남긴 효과다. `observed.applied`는 파일 저장 여부다. 일부 효과가 있던 실패도 파일 세션에는 게시하지 않는다.
 
+### 아이템의 현재 소유자를 확인한 다음 이전하기
+
+`Owns`의 역방향 이름은 `owner`다. `--from Sword --to A`는 이번 변경 직전에 검의 소유자가 A였는지 검사한다. 확인과 이전을 하나의 목록으로 적용하므로 소유자나 구조 버전이 바뀌면 목록 전체가 거절된다.
+
+```sh
+cat > custody.yaml <<'YAML'
+version: 1
+relationTypes:
+  - { kind: relationType, id: Owns, from: [], to: [], inverse: owner, owned: true }
+entities:
+  - kind: entity
+    id: A
+    components: []
+    rules: []
+    relations: [{ kind: relation, id: Owns, to: Sword }]
+  - { kind: entity, id: B, components: [], rules: [] }
+  - { kind: entity, id: Sword, components: [], rules: [] }
+systems: []
+YAML
+everlight create session custody -f custody.yaml --json > custody.start.json
+version=$(node -p "require('./custody.start.json').value.structureRevision")
+revision=$(node -p "require('./custody.start.json').value.revision")
+everlight create change --require-link owner --from Sword --to A \
+  --at-revision "$version" --pass-through > owner.guard.json
+cat > move-sword.yaml <<'YAML'
+- { kind: disconnect, id: A, relation: Owns, to: Sword }
+- { kind: connect, id: B, relation: { kind: relation, id: Owns, to: Sword } }
+YAML
+everlight compose changes -f owner.guard.json --with move-sword.yaml --pass-through |
+  everlight apply changes --session custody --stdin --expected-revision "$revision" --json > custody.move.json
+everlight get entities --session custody --related-to Sword --relation owner --json > custody.owner.json
+node -e "require('node:assert/strict').deepEqual(require('./custody.owner.json').value.items.map(x=>x.id),['B'])"
+```
+
+`--require-link Owns --from A --to Sword`로 같은 조건을 정방향으로 표현할 수 있다. 이전이 끝난 뒤 두 조건 모두 `relation.required`로 거절된다. `--at-revision`은 엔진의 구조 버전, `--expected-revision`은 세션 파일 버전이다.
+
 ### 아이템의 저장 필드를 한 번에 변경하기
 
 `create change --store`는 실행 중인 엔티티의 문자열, 참조, 불리언, 맵, 배열 같은 저장 필드에 쓸 값을 JSON으로 받는다. 문자열 값은 `--value '"fine"'`처럼 따옴표까지 전달한다. 수치는 게임 규칙의 효과로 변경한다. 선언의 초기값은 `edit game`에서 따로 편집한다.

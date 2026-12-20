@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E20b · EML-4·6·8 소유권의 정방향과 역방향 조건
+
+- `src/{core-changes,change-authoring}.ts`에 `create change --require-link owner --from Sword --to A`를 추가했다. `--at-revision`과 함께 목록의 앞에 넣을 수 있다. 판정은 현재 세션을 복원한 코어가 수행한다. `tests/{inverse-guard.test.ts,model-check.mjs,schema-contracts.mjs}`와 `README.md`·`guides/commands.ko.md`에서 정방향과 역방향을 확인한다.
+- `node --import tsx --test packages/cli/tests/{inverse-guard,change-authoring}.test.ts` 5/5, CLI 타입 검사 통과. 양방향 이전에서 잘못된 소유자와 자기 자신은 `relation.required`, 원문 `[1]`. 거부와 미리보기에서 세션의 모든 바이트가 같다. `npm --prefix packages/cli run test:models` 6/6. 사례 B에서 이전 후 A·S는 거절, B로 확인하는 다음 이전 후보에서 B와 C의 잔여 칸 1·0, 실제 소유자 B와 이전 출력 한 건 유지. `test:schemas` 1,069개 컴파일·1,699개 승인·1,877개 거부. 근거 `artifacts/cli/phase-e20b-{link-before,endpoint,models,wire}.log`.
+- E17 사본의 `test:browser` 재검사 통과(`phase-e17-public-browser.log`). 명령 187개 블록 317,806 ms, SDK 3개와 링크 147개, 프레임 9개 확인. 시간 제한을 변경하지 않았다. 이후 추가한 조건은 새 엔진과 이전 엔진의 설치본에서 각각 검증할 예정이다.
+
 ## 2026-12-20 KST · E20 · EML-3·4·5·8 현재 개체와 관계 대상의 중첩 수치 필드
 
 - `src/{field-operand,boosts,triggers,expression-authoring,effect-authoring}.ts`에서 `--path '["pool","current"]'`를 공개 참조 스키마와 `ref`·`related`에 연결했다. `via`와 함께 사용할 수 있다. 명시한 주소의 경로와 별도 배열을 이중 공급하거나 대기·출력·이벤트에 쓰면 거절한다. 코어 세션의 `component-authoring.ts`는 그대로 두었다.

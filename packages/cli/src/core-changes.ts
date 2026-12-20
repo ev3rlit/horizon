@@ -1,1 +1,1 @@
-export { atRevision, changes, store } from '../../../src/engine/composition/index.js'
+export { atRevision, changes, requireLink, store } from '../../../src/engine/composition/index.js'
