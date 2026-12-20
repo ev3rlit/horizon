@@ -1,0 +1,89 @@
+# 시간에 따른 값의 변화
+
+[Game Algebra](algebra.ko.md) · [단위 계산](units.ko.md) · [키프레임 스키마](track.schema.json)
+
+`everlight-engine/animation`의 `track`은 시간을 입력받아 한 단위의 값을 내는 선언이다. 같은 트랙을 임의의 시각에서 읽고, 게임의 파생 값으로 연결하고, JSON이나 YAML로 저장할 수 있다.
+
+## 승강대가 오르내리는 높이
+
+1초 동안 4 m 오르고 같은 경로로 돌아온다. `smoothStep()`은 출발과 도착에서 속도가 0인 곡선을 만든다. 250 ms 지점에서 0.625 m다. `loop`와 `pingPong`은 원래 키를 바꾸지 않고 재생 방식만 바꾼다.
+
+```js
+import assert from 'node:assert/strict'
+import { seconds } from 'everlight-engine/composition'
+import { quantity, convert } from 'everlight-engine/units'
+import { compileTrackResult, keyframe, track, pingPong, smoothStep } from 'everlight-engine/animation'
+
+const lift = pingPong(track('m',
+  keyframe(seconds(0), quantity('m', 0), smoothStep()),
+  keyframe(seconds(1), convert(quantity('cm', 400), 'm')),
+))
+const made = compileTrackResult(lift)
+if (!made.ok) assert.fail(JSON.stringify(made.error))
+const plan = made.value
+assert.deepEqual(plan.read(0.25), { ok: true, value: quantity('m', 0.625) })
+assert.deepEqual(plan.read(1.75), plan.read(0.25))
+assert.deepEqual(plan.read(2), plan.read(0))
+console.log(JSON.stringify(lift))
+```
+
+첫 코드 블록을 `lift.mjs`로 저장한 뒤 다음처럼 실행한다.
+
+```sh
+node lift.mjs > lift.track.json
+everlight-inspect lift.track.json --at=250ms
+everlight-inspect lift.track.json --ir
+everlight-inspect --schema=track
+```
+
+## 접촉 순간에 시작하기
+
+착지할 때 `gameTime()`을 한 번 기록한다. `sampleTrack`은 현재 시각과 기록한 시각의 차를 사용한다. `when`의 조건은 물리 스텝에서 값이 바뀔 때 판정한다. 반경은 그 사이의 어떤 시각에서도 계산할 수 있다. 첫 접촉 전에는 `started`가 0이므로 항상 첫 키를 읽는다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  above, add, compileGame, component, derive, entity, frequency, game, gameTime,
+  multiply, ref, restoreGame, seconds, set, when,
+} from 'everlight-engine/composition'
+import { accelerationRange, quantity, range } from 'everlight-engine/units'
+import { compileMotion, floorAt, verticalBody, withFloor } from 'everlight-engine/domains'
+import { cadence } from 'everlight-engine/signals'
+import { keyframe, track, sampleTrack } from 'everlight-engine/animation'
+
+const m = n => quantity('m', n)
+const stone = compileMotion(withFloor(
+  verticalBody('Stone', cadence('physics', frequency(60)), {
+    height: m(2), gravity: quantity('m/s2', 4), accepts: accelerationRange(0, 10),
+  }),
+  floorAt(m(0), range('m', -10, 10), 'land'),
+))
+const swell = track('m', keyframe(seconds(0), m(0)), keyframe(seconds(0.5), m(2)))
+const ripple = track(swell, keyframe(seconds(1), m(0)))
+const elapsed = multiply(ref('started'), add(gameTime(), multiply(-1, ref('origin'))))
+const ring = entity('Ring',
+  component('origin', 0),
+  component('started', 0),
+  derive('radius', sampleTrack(ripple, elapsed)),
+  when(above(stone.grounded.source.ref, 0), set('origin', gameTime()), set('started', 1)),
+)
+const run = compileGame(game(stone.entity, ring)).create()
+run.advanceTo(1.25)
+assert.equal(run.read(ref('Ring', 'origin')), 1)
+assert.equal(run.read(ref('Ring', 'radius')), 1)
+const copy = restoreGame(run.snapshot())
+copy.advanceTo(1.5)
+assert.equal(copy.read(ref('Ring', 'radius')), 2)
+copy.advanceTo(2)
+assert.equal(copy.read(ref('Ring', 'radius')), 0)
+copy.dispose()
+run.dispose()
+```
+
+## 재생 규칙
+
+- `keyframe(at, value, ease)`의 `at`은 경과 초다. 첫 키는 0초, 다음 키는 앞선 키보다 늦어야 한다. 최소 간격은 1 µs다. 한 트랙에는 키 2~4,096개를 담는다. `track(base, ...keys)`로 뒤에 키를 더한다. `trackResult`는 조립 중 받은 실패를 보존한다.
+- 값은 트랙의 단위를 따르는 [계산식](units.ko.md)이다. 길이 단위가 다르면 `convert`로 명시한다. 초기화할 때 한 번 계산한 값과 시간은 별도 열에 저장한다. `bounds`는 키 값들의 최솟값과 최댓값이다.
+- 각 키의 보간 방법은 다음 키까지 적용된다. 기본값 `linear()`는 선형 보간이다. `hold()`는 다음 키 직전까지 유지하고 `smoothStep()`은 구간 비율 `u`에 `u²(3−2u)`를 적용한다. 키 시각 자체에서는 그 키의 값을 사용한다.
+- `once`는 양끝에서 멈추고 `loop`는 끝에 도달하는 순간 첫 키로 돌아간다. `pingPong`은 끝 키를 지난 뒤 시간을 반대로 읽는다. 음수 시각에는 모두 첫 키를 반환한다. `read`와 `sampleTrack`은 가장 가까운 마이크로초로 반올림한다. 딱 절반이면 뒤의 시각을 택한다.
+- `compileTrackResult`는 첫 키의 `animation.origin`, 중복·역순의 `animation.order`, 더 작은 시간 단위의 `animation.precision`과 측정값 오류를 원래 키 경로에 연결한다. 안전한 정수 마이크로초로 표현할 수 없는 조회 시각은 `animation.time`으로 거부한다. `sampleTrack`의 실패는 `recover`와 `onError`로 처리할 수 있다.

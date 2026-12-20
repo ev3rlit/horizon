@@ -166,10 +166,21 @@ try {
     bind(gravity,remap(level,normalized(),accelerationRange(2,20)))
     // @ts-expect-error A distance cannot be added to a duration.
     sum(distance(meters(1)), elapsed(seconds(1)))
-    import {audioMeter,compileMeter,compileMotion,verticalBody,rms} from 'everlight-engine/domains'
+    import {audioMeter,compileMeter,compileMotion,verticalBody,rms,withFloor,floorAt} from 'everlight-engine/domains'
+    import {track,keyframe,compileTrack,sampleTrack} from 'everlight-engine/animation'
+    import {gameTime} from 'everlight-engine/composition'
+    const liftTrack=track('m', keyframe(seconds(0),quantity('m',0)),keyframe(seconds(0.25),quantity('m',2)))
+    const lift=compileTrack(liftTrack)
+    const travel:Result<Quantity<'m'>>=lift.read(0.125)
+    sampleTrack(lift.ir,gameTime())
+    // @ts-expect-error Extending a track cannot change its units.
+    track(lift.ir,keyframe(seconds(1),quantity('m/s',1)))
     import {quantity} from 'everlight-engine/units'
     const monitor = compileMeter(audioMeter('Radio',cadence('analysis',frequency(10)),rms()))
     const body = compileMotion(verticalBody('Body',physics,{height:distance(meters(100)),gravity:quantity('m/s2',2),accepts:accelerationRange(0,20)}))
+    const floor=compileMotion(withFloor(body.ir,floorAt(quantity('m',10),range('m',0,100),'hit')))
+    const contactClock:'physics'=floor.floor.clock.id
+    bind(inlet(ref('Lamp','lit'),normalized(),physics),floor.grounded)
     const recording=monitor.read(48000,new Float32Array(48000))
     const entered=signals('Wire',game(monitor.entity,body.entity),bind(body.gravity,gravityFrom(monitor.amplitude)))
     import {expose,exposeResult,requiresPortsResult} from 'everlight-engine/signals'
@@ -297,6 +308,7 @@ try {
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
     import {fieldSchema} from 'everlight-engine/field'
+    import {trackSchema} from 'everlight-engine/animation'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -307,7 +319,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,track:trackSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -430,6 +442,13 @@ try {
     const text = run(script)
     if (i === 0) await writeFile(join(root,'gravity.signals.yaml'),text)
   }
+  const animationGuide = await readFile(join(root, 'node_modules', name, 'docs/animation.ko.md'), 'utf8')
+  for (const [i, block] of animationGuide.split('```js\n').slice(1).entries()) {
+    const script = 'animation-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    const text=run(script)
+    if (i===0)await writeFile(join(root,'lift.track.json'),text)
+  }
   const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/field.ko.md'), 'utf8')
   for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
     const script = 'field-' + i + '.mjs'
@@ -461,6 +480,11 @@ try {
   ]
   const runData = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-data', ...args))
   const inspect = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-inspect', ...args))
+  const liftPreview=inspect('lift.track.json','--at=250ms')
+  assert.equal(liftPreview.kind,'track')
+  assert.deepEqual(liftPreview.value,{kind:'quantity',unit:'m',value:0.625})
+  assert.equal(liftPreview.track.keys,2)
+  assert.equal(inspect('lift.track.json','--ir').mode,'pingPong')
   await writeFile(join(root, 'harbor.mjs'), `
     import { game, entity, component, ref } from 'everlight-engine/composition'
     import { trial, trials } from 'everlight-engine/trials'

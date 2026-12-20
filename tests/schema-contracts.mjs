@@ -15,6 +15,7 @@ import {
   seconds,
   issue,
 } from '../src/engine/composition/index.ts'
+import { track, keyframe, pingPong, sampleTrack, smoothStep } from '../src/engine/animation/index.ts'
 import { clock, instant, rate } from '../src/engine/chrono/index.ts'
 import { compileMotion, floorAt, verticalBody, withFloor } from '../src/engine/domains/index.ts'
 import { axis, lattice, scalarField, space, point, sample } from '../src/engine/field/index.ts'
@@ -61,6 +62,24 @@ const x = signal(ref('Gauge', 'east'), range('m', 0, 4), 'locate', 'Hill')
 const zed = signal(ref('Gauge', 'south'), range('m', 0, 4), 'locate', 'Hill')
 const atHeight = reframe(lookup(height, x, zed), 'scalar', 'Hill', quantity('m', 0))
 const tick = cadence('read', frequency(2))
+const curve = pingPong(
+  track(
+    'm',
+    keyframe(seconds(0), sample(height, point(hill, 3, 1)), smoothStep()),
+    keyframe(seconds(2), quantity('m', 5)),
+  ),
+)
+accept('track', curve, 'animated altitude')
+accept('game', game(entity('Wave', derive('height', sampleTrack(curve, gameTime())))), 'tracked value')
+reject('track', curve, 'missing value', (doc) => {
+  delete doc.keys[0].value
+})
+reject('track', curve, 'unsafe easing', (doc) => {
+  doc.keys[0].ease.kind = 'unknown'
+})
+reject('track', curve, 'invalid nested quantity', (doc) => {
+  doc.keys[0].value.field.unit = 'hours'
+})
 const surface = withFloor(
   verticalBody('Stone', tick, {
     height: quantity('m', 5),

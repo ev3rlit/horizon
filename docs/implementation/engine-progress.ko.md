@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 단위가 있는 키프레임 트랙과 공통 시각 샘플링
+
+- `52a7cba` 뒤 `src/engine/animation/{track,index}.ts`와 `composition/algebra.ts`에 `track` 합성, 3개 재생 모드, 3개 구간 보간, 시간·단위 검증, 열 기반 이진 탐색과 `animation.sample`을 추가했다. 측정식은 링크할 때 한 번 계산하고 키 시각은 정수 마이크로초다. 실행 상태에 마지막 조회 위치를 보관하지 않는다. `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`에서 [독립 선언](../track.schema.json)·[사용법](../animation.ko.md)·`--at`와 `--ir`을 제공한다. `package.json`·`tests/consumer.mjs`는 해당 기능만 분리했다.
+- `artifacts/engine/animation-red.log`에는 공개 모듈이 없었다. `tests/composition-animation.test.ts`의 `animation-oracle.log`에서 513개 불균일 키를 8,192개 시각과 3개 재생 모드로 조회해 BigInt와 선형 탐색으로 대조했다. 착지 이후 나이 계산·스냅샷·오류 경로·극값 포함 6건 통과. `animation-public.log`에서 타입·스키마·합성 520건·월드 11개 통과. `animation-schemas.log` Go 검사기 36개 스키마, 26건 수락과 20건 거부. `animation-clean.log`에서 독립 스키마 재생성 비교, 타입·기존 월드 9개·집중 26건, `animation-install.log`에서 설치본의 타입·가이드·CLI 250 ms에 0.625 m 조회가 통과했다.
+- 다음은 `reviewer`, 언어 서버와 Studio의 트랙 검사다. 물리 제약이나 트랙 식을 중복 실행하지 않으면서 시각을 직접 탐색하고 잘못된 키를 원문으로 추적한다.
+
 ## 2026-12-20 KST · 반응을 깨우는 입력과 순간에 읽는 값의 구분
 
 - `a4f716c` 뒤 `src/engine/composition/plan.ts`는 조건 진입에 필요한 `watches`와 전체 `reads`를 구분한다. 실행 순서는 모든 읽기·쓰기로 계산하면서 조건 갱신과 원자적 복원·간접 실패는 조건의 실제 의존성으로 분석한다. `gameTime()`은 `$time`에서 마이크로초 정밀도의 경과 초를 읽는다. `{calculation,dsl,schema}.ts`, `plugins/access.ts`와 생성 스키마 13개, [대수](../algebra.ko.md)에 반영했다. `world.schema.json`은 독립 실행에서 생성한 13행만 커밋한다.

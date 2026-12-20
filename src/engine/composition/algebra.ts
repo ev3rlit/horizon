@@ -23,6 +23,7 @@ import {
   type Field,
   type Space,
 } from '../field/scalar.js'
+import { prepareTrack, trackSchema, type Track } from '../animation/track.js'
 import { canonical, finiteSpan, interpolateRange } from '../interval.js'
 import type { Bounds, Call, Expression } from './schema.js'
 
@@ -264,7 +265,16 @@ export const sampleAt = <S extends Space>(
   field: Field<S>,
   at: { space: NoInfer<S>; x: Expression; z: Expression },
 ) => readField({ field, space: at.space }, at.x, at.z)
-export const standardAlgebra = algebra(length2, mix, transfer, readField, sqrt)
+const animationSample = primitive({
+  id: 'animation.sample',
+  version: 1,
+  parameters: ['time'],
+  options: trackSchema,
+  failures: [{ code: 'animation.time', kind: 'rejection' }],
+  bind: (options) => attempt(() => prepareTrack(options).sample, 'compile', 'animation.invalid'),
+})
+export const sampleTrack = (source: Track, time: Expression) => animationSample(source, time)
+export const standardAlgebra = algebra(length2, mix, transfer, readField, sqrt, animationSample)
 export type CompileOptions = { algebra?: Algebra }
 export type OperationSite = {
   id: string

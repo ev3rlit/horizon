@@ -303,6 +303,10 @@
       "types": "./dist/core/signals/index.d.ts",
       "import": "./dist/core/signals/index.js"
     },
+    "./animation": {
+      "types": "./dist/core/animation/index.d.ts",
+      "import": "./dist/core/animation/index.js"
+    },
     "./field": {
       "types": "./dist/core/field/index.d.ts",
       "import": "./dist/core/field/index.js"
