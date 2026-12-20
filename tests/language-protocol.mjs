@@ -106,6 +106,32 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
         parts: [{ kind: 'stem', id: 'wind' }],
       })
       assert.deepEqual((await change(sheet, 2, { text: track })).diagnostics, [])
+      const broken = JSON.stringify({
+        ...JSON.parse(track),
+        parts: [
+          { kind: 'stem', id: 'wind' },
+          { kind: 'stem', id: 'water' },
+          { kind: 'onOutput', id: 'river', fade: { kind: 'crossfade', duration: 2, target: 'wa' } },
+        ],
+      })
+      const failure = await change(sheet, 3, { text: broken })
+      const near = broken.lastIndexOf('"wa"')
+      assert.equal(failure.diagnostics[0].code, 'music.target')
+      assert.deepEqual(failure.diagnostics[0].range, range(near, near + 4))
+      const repair = await complete(sheet, column(near + 3))
+      assert.deepEqual(
+        repair.items.map((item) => item.label),
+        ['water'],
+      )
+      const edit = repair.items[0].textEdit
+      assert.deepEqual(
+        (await change(sheet, 4, { range: edit.range, text: edit.newText })).diagnostics,
+        [],
+      )
+      const water = broken.indexOf('"water"')
+      assert.deepEqual(await definitions(sheet, column(near + 2)), [
+        { uri: sheet, range: range(water, water + 7) },
+      ])
       const vfx = 'untitled:glow.yaml'
       const partial =
         'kind: vfx\nversion: 1\nid: Metal\nparts:\n  - kind: particles\n    id: marks\n    '
@@ -116,6 +142,31 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
         'appearance',
         'delays',
         'motion',
+      ])
+      const effects = [
+        'kind: vfx',
+        'version: 1',
+        'id: Metal',
+        'parts:',
+        '  - {kind: particles, id: fire}',
+        '  - {kind: particles, id: flash}',
+        '  - {kind: removeLayer, id: fire}',
+        '  - kind: particles',
+        '    id: trail',
+        '    after:',
+        '      - f',
+      ].join('\n')
+      await change(vfx, 2, { text: effects })
+      const after = await complete(vfx, row(10, 9))
+      assert.deepEqual(
+        after.items.map((item) => item.label),
+        ['flash'],
+      )
+      const amended = after.items[0].textEdit
+      await change(vfx, 3, { range: amended.range, text: amended.newText })
+      const at = effects.split('\n')[5].indexOf('flash')
+      assert.deepEqual(await definitions(vfx, row(10, 9)), [
+        { uri: vfx, range: { start: row(5, at), end: row(5, at + 5) } },
       ])
       const invalid = 'untitled:bad.schemaSet.json'
       const catalog = JSON.stringify({

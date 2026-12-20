@@ -38,6 +38,9 @@ import { fieldSchema } from '../field/scalar.js'
 import { surfaceSchema } from '../field/surface.js'
 import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { reportNodes } from '../trials/capture.js'
+import { compileMusic, compileSoundtrack, musicSchema, soundtrackSchema } from '../audio/index.js'
+import { compileVfx, compileVfxSequence, vfxSchema, vfxSequenceSchema } from '../vfx/index.js'
+import { compileInspector, inspectorSchema } from '../inspection/index.js'
 import { bundleSchema, querySchema, openCatalogs, type Catalogs } from '../game-data/index.js'
 import { schemaSetSchema, standardSchemas, type SchemaPlan } from '../schemas/index.js'
 import { cursor } from './cursor.js'
@@ -45,6 +48,16 @@ import { linkedSuggestions, links } from './links.js'
 import { descend, suggest, type Suggestion } from './suggest.js'
 export type { Suggestion } from './suggest.js'
 export type Definition = { path: SourcePath; start: number; end: number }
+// Validate references, ordering and units without playing a single frame.
+const staticChecks = new Map<z.ZodType, (input: unknown) => unknown>([
+  [clockSchema, compileClock],
+  [bundleSchema, openCatalogs],
+  [musicSchema, compileMusic],
+  [soundtrackSchema, compileSoundtrack],
+  [vfxSchema, compileVfx],
+  [vfxSequenceSchema, compileVfxSequence],
+  [inspectorSchema, compileInspector],
+])
 const linked = new Set<z.ZodType>([
   worldSchema,
   gameSchema,
@@ -144,9 +157,9 @@ export function languageTools({
     try {
       if (schema === trialReportSchema) checkTree(result.value, reportNodes, 84)
       else checkTree(result.value)
-      if (schema === clockSchema) compileClock(result.value)
+      const check = staticChecks.get(schema)
+      if (check) check(result.value)
       else if (schema === pluginSchema && registry) registry.link(result.value)
-      else if (schema === bundleSchema) openCatalogs(result.value)
       else schema.parse(result.value)
       return []
     } catch (e) {
@@ -182,6 +195,17 @@ export function languageTools({
     try {
       const point = cursor(doc, offset)
       if (!point) return ok([])
+      // A YAML entry after "-" or a flow comma may start a mapping or
+      // contain one scalar. Resolve typed scalar references before offering
+      // object keys, preserving the exact token range in either case.
+      const scalar =
+        doc.format === 'yaml' && point.key && !point.colon && typeof point.path.at(-1) === 'number'
+          ? { ...point, key: false }
+          : undefined
+      if (scalar) {
+        const values = linkedSuggestions(scalar, false, featureKind)
+        if (values) return ok(values)
+      }
       const named = linkedSuggestions(point, doc.format === 'json', featureKind)
       if (named) return ok(named)
       const where = point.path.lastIndexOf('compose')
@@ -206,6 +230,14 @@ export function languageTools({
       }
       const rule = schemaOf(point.root, doc.name)
       if (
+        rule === schemaSetSchema &&
+        !point.key &&
+        point.path.at(-1) === 'key' &&
+        descend(point.root, [...point.path.slice(0, -1), 'kind']) === 'useSchema'
+      ) {
+        return ok(suggest({ enum: [...catalog.keys] }, { ...point, path: [] }, doc.format === 'json'))
+      }
+      if (
         registry &&
         rule === pluginSchema &&
         !point.key &&
@@ -229,7 +261,8 @@ export function languageTools({
         schema = rule.toJSONSchema({ io: 'input' })
         schemas.set(rule, schema)
       }
-      return ok(suggest(schema, point, doc.format === 'json'))
+      const choices = suggest(schema, point, doc.format === 'json')
+      return ok(scalar && !choices.length ? suggest(schema, scalar, false) : choices)
     } catch (e) {
       return err(asIssue(e, 'validation', 'language.completion'))
     }

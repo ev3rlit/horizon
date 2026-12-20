@@ -167,3 +167,14 @@ assert.deepEqual(review.posture.pose.joints.Toe.position, [0, 0.1, 0.2])
 ## 프로젝트별 확장자와 스키마
 
 [검증기 모음](schemas.ko.md)을 `initializationOptions.schemas`에 전달하면 편집기에서 자체 파일 확장자를 쓸 수 있습니다. 문서의 `kind`가 등록되어 있으면 해당 형식을 우선합니다. 작성 중인 빈 `.music.json`에는 `id`, `kind`, `parts`와 `version`을 제안합니다. `.soundtrack.yaml`은 `music`과 `outputs`를, `.emission.json`은 공간·위치·법선과 시드를 받습니다. `.schemaSet.json`에서 검증기 이름을 잘못 쓰면 `schemas.binding`이 해당 값의 위치를 알려 줍니다.
+
+## 합성한 선언에서 이름 찾기
+
+[음악](audio.ko.md), [입자](vfx.ko.md), [검사 도구](inspection.ko.md), [스키마 모음](schemas.ko.md)의 중첩 선언에서 이름을 완성하거나 정의로 이동할 수 있습니다.
+
+- 교체·제거할 항목의 `id`는 그 편집 직전의 정의를 가리킵니다. 같은 이름으로 두 번 교체했으면 두 번째 편집에서 첫 번째 교체로 이동합니다.
+- 음악의 `fade.target`은 최종 음원과 연결됩니다. 뒤에 추가한 음원도 보입니다. 재생 기록의 `outputs[].name`에는 발신자에 맞는 전환 경로를 제안합니다. 다른 장치로 보낸 출력은 그대로 기록할 수 있습니다.
+- 입자의 `after`에는 최종 효과에서 선택할 수 있는 선행 층을 제안합니다. 이미 고른 이름과 순환을 만드는 후보를 제외합니다. 예를 들어 불꽃 다음에 연기, 연기 다음에 잔광이 시작한다면 불꽃의 선행 층으로 잔광을 고를 수 없습니다.
+- `useSchema.key`에서는 호스트가 설치한 검증기 이름을 제안합니다. `id`에 쓰는 프로젝트 별칭과 구분합니다.
+
+작성 중인 입력은 이름과 편집 순서만 읽습니다. 완성된 문서는 컴파일러로 검사합니다. `music.target`, `vfx.dependency`, `inspector.unknown` 같은 오류는 해당 원문 위치를 가리킵니다. 진단을 만들기 위해 소리를 재생하거나 입자를 생성하지 않습니다.

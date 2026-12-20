@@ -1,4 +1,5 @@
 import { exactTicks } from '../chrono/ticks.js'
+import { musicForms } from './forms.js'
 import { expandParts, type EditStep } from '../composition/overrides.js'
 import type { Seconds } from '../composition/schema.js'
 import { checkTree, freeze } from '../declarations.js'
@@ -23,22 +24,7 @@ export type MusicPlan = Readonly<{
 export function compileMusic(source: unknown): MusicPlan {
   checkTree(source)
   const ir = musicSchema.parse(source)
-  const { active, steps } = expandParts<MusicPart, Stem | Route>('music', ir.parts, (part) => {
-    switch (part.kind) {
-      case 'music':
-        return { kind: 'group', parts: part.parts }
-      case 'stem':
-        return { kind: 'add', item: part, scope: 'stem' }
-      case 'onOutput':
-        return { kind: 'add', item: part, scope: 'route' }
-      case 'replaceRoute':
-        return { kind: 'replace', item: part.route, field: 'route', scope: 'route' }
-      case 'removeRoute':
-        return { kind: 'remove', id: part.id, scope: 'route' }
-      case 'removeStem':
-        return { kind: 'remove', id: part.id, scope: 'stem' }
-    }
-  })
+  const { active, steps } = expandParts<MusicPart, Stem | Route>('music', ir.parts, musicForms)
   const stems: StemLayout[] = []
   const slots = new Map<string, number>()
   for (const { item, source } of active.values()) {

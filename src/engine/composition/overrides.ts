@@ -1,3 +1,4 @@
+import { id as identifier } from '../identifier.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
 
 export type EditStep = Readonly<{
@@ -7,49 +8,103 @@ export type EditStep = Readonly<{
   source: SourcePath
   previous?: SourcePath
 }>
-type Edit<P, T> =
-  | { kind: 'group'; parts: readonly P[] }
-  | { kind: 'add'; item: T; scope?: string }
-  | { kind: 'replace'; field: string; item: T; scope?: string }
-  | { kind: 'remove'; id: string; scope?: string }
+type Form =
+  | { kind: 'group' }
+  | { kind: 'add' | 'remove'; scope?: string }
+  | { kind: 'replace'; field: string; scope?: string }
+export type PartForms = Readonly<Record<string, Form>>
 
-/** Inline nested parts in declaration order. A replacement keeps its slot,
- * while removing and adding the same name moves it to the end. Diagnostics
- * and inspection retain paths in the original document, including edits. */
-export function expandParts<P, T extends { id: string }>(
-  domain: string,
-  parts: readonly P[],
-  describe: (part: P) => Edit<P, T>,
-) {
-  const active = new Map<string, { item: T; source: SourcePath }>()
+/** Check every discriminator and each replacement field against the
+ * domain's declaration union. The vocabulary itself is plain data. */
+type FormFor<A, P, T> = A extends { parts: readonly P[] }
+  ? { kind: 'group' }
+  : A extends T
+    ? { kind: 'add'; scope?: string }
+    : A extends { id: string }
+      ? { kind: 'remove'; scope?: string }
+      : {
+          kind: 'replace'
+          scope?: string
+          field: Extract<{ [K in keyof A]: A[K] extends T ? K : never }[keyof A], string>
+        }
+export type PartSyntax<P extends { kind: string }, T extends { id: string }> = {
+  [K in P['kind']]: FormFor<Extract<P, { kind: K }>, P, T>
+}
+type PartEntry<T> = { item: T; id: string; scope?: string; source: SourcePath }
+type Mode = { domain: string } | { prefix: SourcePath; token: SourcePath }
+type Prior = { scope?: string }
+
+function field(input: unknown, name: string): unknown {
+  if (input && typeof input === 'object') return Object.getOwnPropertyDescriptor(input, name)?.value
+}
+
+/** A removal or replacement names the previous definition, so navigation
+ * at that token stops before the edit. Other references see the final set.
+ * In an incomplete draft, skip malformed instructions without invoking any
+ * domain compiler. The strict caller has already checked the full schema. */
+function expand<T extends { id: string }>(parts: unknown, forms: PartForms, mode: Mode) {
+  const active = new Map<string, PartEntry<T>>()
   const steps: EditStep[] = []
-  function expand(parts: readonly P[], prefix: SourcePath) {
-    for (const [i, part] of parts.entries()) {
+  let prior: Prior | undefined
+  function visit(items: unknown, prefix: SourcePath): void {
+    if (!Array.isArray(items)) return
+    for (const [i, part] of items.entries()) {
+      if (prior) return
+      const name = field(part, 'kind')
+      if (typeof name !== 'string' || !Object.hasOwn(forms, name)) continue
+      const edit = forms[name]
       const source = [...prefix, 'parts', i]
-      const edit = describe(part)
       if (edit.kind === 'group') {
-        expand(edit.parts, source)
+        visit(field(part, 'parts'), source)
         continue
       }
-      const id = edit.kind === 'remove' ? edit.id : edit.item.id
+      const item = edit.kind === 'replace' ? field(part, edit.field) : part
       const location = edit.kind === 'replace' ? [...source, edit.field] : source
-      // Optional namespaces let different kinds of parts reuse an id.
       const scope: Record<string, string> = edit.scope === undefined ? {} : { scope: edit.scope }
+      if (
+        'token' in mode &&
+        edit.kind !== 'add' &&
+        mode.token.length === location.length + 1 &&
+        mode.token.at(-1) === 'id' &&
+        location.every((segment, index) => mode.token[index] === segment)
+      ) {
+        prior = scope
+        return
+      }
+      const id = field(item, 'id')
+      if (typeof id !== 'string' || ('token' in mode && !identifier.safeParse(id).success)) continue
       const key = edit.scope === undefined ? id : edit.scope + ':' + id
       const previous = active.get(key)?.source
-      if (edit.kind === 'add' ? !!previous : !previous)
+      if (edit.kind === 'add' ? !!previous : !previous) {
+        if ('token' in mode) continue
         throw new EngineFault(
-          issue(domain + (previous ? '.duplicate' : '.unknown'), {
+          issue(mode.domain + (previous ? '.duplicate' : '.unknown'), {
             phase: 'compile',
             path: [...location, 'id'],
             context: previous ? { id, ...scope, previous } : { id, ...scope },
           }),
         )
-      steps.push({ kind: edit.kind, id, ...scope, source, ...(previous ? { previous } : {}) })
+      }
+      if ('domain' in mode)
+        steps.push({ kind: edit.kind, id, ...scope, source, ...(previous ? { previous } : {}) })
       if (edit.kind === 'remove') active.delete(key)
-      else active.set(key, { item: edit.item, source: location })
+      else active.set(key, { id, ...scope, item: item as T, source: location })
     }
   }
-  expand(parts, [])
+  visit(parts, 'prefix' in mode ? mode.prefix : [])
+  return { active, steps, prior }
+}
+
+export function expandParts<P extends { kind: string }, T extends { id: string }>(
+  domain: string,
+  parts: readonly P[],
+  forms: PartSyntax<P, T> & PartForms,
+) {
+  const { active, steps } = expand<T>(parts, forms, { domain })
   return { active, steps }
+}
+
+export function draftParts(parts: unknown, forms: PartForms, prefix: SourcePath, token: SourcePath) {
+  const { active, prior } = expand(parts, forms, { prefix, token })
+  return { entries: [...active.values()], prior }
 }

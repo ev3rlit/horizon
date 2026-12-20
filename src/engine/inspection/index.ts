@@ -1,5 +1,6 @@
 import { checkTree, freeze } from '../declarations.js'
 import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
+import { inspectorForms } from './forms.js'
 import { expandParts, type EditStep } from '../composition/overrides.js'
 import {
   inspectorSchema,
@@ -75,18 +76,7 @@ function project(entries: Entry[], input: unknown) {
 export function compileInspector(source: unknown): InspectorPlan {
   checkTree(source)
   const ir = freeze(inspectorSchema.parse(source))
-  const { active, steps } = expandParts<InspectorPart, Readout>('inspector', ir.parts, (part) => {
-    switch (part.kind) {
-      case 'inspector':
-        return { kind: 'group', parts: part.parts }
-      case 'readout':
-        return { kind: 'add', item: part }
-      case 'replaceReadout':
-        return { kind: 'replace', field: 'row', item: part.row }
-      case 'removeReadout':
-        return { kind: 'remove', id: part.id }
-    }
-  })
+  const { active, steps } = expandParts<InspectorPart, Readout>('inspector', ir.parts, inspectorForms)
   const entries = [...active.values()]
   const rows = entries.map(({ item: row, source }) => ({
     id: row.id,

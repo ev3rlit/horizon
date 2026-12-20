@@ -6,6 +6,7 @@ import { compileGameResult } from '../composition/simulation.js'
 import type { GameGraph } from '../composition/plan.js'
 import type { SourcePath } from '../result.js'
 import type { Cursor } from './cursor.js'
+import { partLinks } from './part-links.js'
 import { descend, suggest, type Suggestion } from './suggest.js'
 
 type Focus = Pick<Cursor, 'key' | 'path' | 'root'>
@@ -329,6 +330,12 @@ export function links(focus: Focus, featureKind?: FeatureKind) {
   const { key, path, root } = focus
   const kind = descend(root, ['kind'])
   const field = path.at(-1)
+  const parts = partLinks(focus)
+  if (parts) {
+    const refs = references()
+    for (const [name, source] of parts) refs.add(name, source)
+    return refs.names
+  }
   if (kind === 'blendTree') return blendChannels(focus)
   if (kind === 'skeleton' || kind === 'rig') return jointReferences(focus, kind === 'rig')
   if (!key && field === 'field') return localFields(focus, featureKind)

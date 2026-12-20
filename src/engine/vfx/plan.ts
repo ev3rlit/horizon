@@ -1,6 +1,7 @@
 import { prepareTrack } from '../animation/track.js'
 import { exactTicks, maxDurationSeconds, ticks } from '../chrono/ticks.js'
 import { DependencyCycle, executionOrder } from '../composition/graph.js'
+import { vfxForms } from './forms.js'
 import { expandParts } from '../composition/overrides.js'
 import type { Seconds } from '../composition/schema.js'
 import { checkTree, freeze } from '../declarations.js'
@@ -84,19 +85,7 @@ function curves({ appearance }: Layer, source: SourcePath) {
 export function prepareVfx(input: unknown) {
   checkTree(input)
   const ir = freeze(vfxSchema.parse(input)) as Vfx
-  const { active, steps } = expandParts<VfxPart, Layer>('vfx', ir.parts, (part) => {
-    switch (part.kind) {
-      case 'vfx':
-      case 'parallel':
-        return { kind: 'group', parts: part.parts }
-      case 'particles':
-        return { kind: 'add', item: part }
-      case 'replaceLayer':
-        return { kind: 'replace', field: 'layer', item: part.layer }
-      case 'removeLayer':
-        return { kind: 'remove', id: part.id }
-    }
-  })
+  const { active, steps } = expandParts<VfxPart, Layer>('vfx', ir.parts, vfxForms)
   let capacity = 0
   const graph = new Map<string, string[]>()
   const prepared = [...active.values()].map(({ item, source }) => {

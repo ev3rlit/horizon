@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { schemaForms } from './forms.js'
 import { expandParts, type EditStep } from '../composition/overrides.js'
 import { checkTree, freeze } from '../declarations.js'
 import { attempt, asIssue, EngineFault, issue, type Result, type SourcePath } from '../result.js'
@@ -14,6 +15,7 @@ export type DocumentType = Readonly<{
 export type SchemaPlan = Readonly<{
   ir: SchemaSet
   entries: readonly DocumentType[]
+  keys: readonly string[]
   steps: readonly EditStep[]
   match(kind: unknown, file?: string): DocumentType | undefined
   link(source: unknown): Result<SchemaPlan>
@@ -29,18 +31,7 @@ function suffix(file: string) {
 export function link(source: unknown, bindings: SchemaBindings): SchemaPlan {
   checkTree(source)
   const ir = freeze(schemaSetSchema.parse(source))
-  const { active, steps } = expandParts<SchemaPart, SchemaRef>('schemas', ir.parts, (part) => {
-    switch (part.kind) {
-      case 'schemaSet':
-        return { kind: 'group', parts: part.parts }
-      case 'useSchema':
-        return { kind: 'add', item: part }
-      case 'replaceSchema':
-        return { kind: 'replace', item: part.entry, field: 'entry' }
-      case 'removeSchema':
-        return { kind: 'remove', id: part.id }
-    }
-  })
+  const { active, steps } = expandParts<SchemaPart, SchemaRef>('schemas', ir.parts, schemaForms)
   const entries = new Map<string, DocumentType>()
   const tags = new Map<string, DocumentType>()
   const validators = new Map<string, z.ZodType>()
@@ -111,6 +102,11 @@ export function link(source: unknown, bindings: SchemaBindings): SchemaPlan {
     ir,
     steps: freeze(steps),
     entries: Object.freeze([...entries.values()]),
+    keys: Object.freeze(
+      Object.keys(bindings).filter(
+        (key) => Object.getOwnPropertyDescriptor(bindings, key)?.value instanceof z.ZodType,
+      ),
+    ),
     match(kind: unknown, file = '') {
       const entry = typeof kind === 'string' ? tags.get(kind) : undefined
       if (entry || typeof file !== 'string') return entry

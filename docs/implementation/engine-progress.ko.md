@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 부분 선언의 편집 순서를 언어 도구와 컴파일러가 공유
+
+- `6dca407` 뒤 `artifacts/engine/parts-language-red.log`에서 음악, 입자, 검사 도구, 문서 형식의 삭제·교체·최종 참조 등 6건을 재현했다. `src/engine/composition/overrides.ts`의 같은 편집 연산을 `audio`·`vfx`·`inspection`·`schemas`의 `forms.ts`와 컴파일러, `language/{index,links,part-links}.ts`가 사용한다. 삭제와 교체는 직전 정의로, 효과의 순서와 전환은 최종 정의로 연결한다. `docs/language-server.ko.md`에 사용법을 기록했다.
+- `tests/composition-parts-language.test.ts`에서 YAML 항목 경계를 키로 읽던 문제와 의미 검사 누락을 확인했다. `parts-language-first.log`·`parts-check-red.log`의 실패 뒤 `parts-language-yaml.log` 12건, `parts-check-semantic.log` 27건, `tests/language-protocol.mjs` 실제 표준 입출력 5건이 통과했다. `parts-language-graphs.log`에서 4층 실행 순서에 맞는 그래프 64개와 위치 256개에 대해 순환·중복을 제외한 독립 기대 집합과 후보가 같았고 353개를 전부 적용해 다시 컴파일했다.
+- `parts-verify.log`에서 포맷, 타입, `npm run test:language` 129건, `npm run test:composition` 780건, 11월드를 확인했다. `package.json`의 이 검사 등록만 분리한 `parts-isolated.log`에서 코어 빌드, 58건과 9월드, `parts-installed.log`에서 `npm run test:consumer`가 통과했다. 다른 CLI·편집기 변경은 보존했다.
+- 다음은 음악과 입자의 선언·기록을 검사기에 연결해 정적 검사와 지정 시각 관측을 분리하고 Studio와 CLI의 값 및 원문 범위를 대조한다.
+
 ## 2026-12-20 KST · 스키마 생성·패키징·CLI·언어 서버가 같은 모음을 사용
 
 - `9f9a86c` 뒤 `artifacts/engine/document-types-red.log`에서 음악, 재생 기록, 입자, 방출 기록, 검사 도구의 JSON·YAML 진단과 빈 파일 자동완성 13건을 재현했다. `src/engine/schemas/{schema,compile,index}.ts`에 [스키마 모음](../schemas.ko.md)을 도입했다. 검증기 이름, `kind`와 파일 확장자, 원문 경로를 데이터로 선언하고 내장·사용자 모음을 추가·삭제·교체한다. 실제 실행 코드는 호스트에서만 등록한다. `scripts/{schema.mjs,core-package.mjs,inspect-game.ts,language-server.ts}`와 `src/engine/language/index.ts`가 이를 공유한다.
