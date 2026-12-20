@@ -150,26 +150,45 @@ try {
   const types = join(pkg, 'types')
   const generated = join(temp, 'types', relative(root, here), 'src')
   await mkdir(types)
-  for (const id of [
-    'index',
-    'node',
-    'service',
-    'protocol',
-    'command-schema',
-    'registry',
-    'cli',
-    'argv',
-    'options',
-    'layout',
-    'workspace',
-  ]) {
-    const file = id + '.d.ts'
-    await copyFile(join(generated, file), join(types, file))
-  }
+  // The adapter is the only declaration permitted to cross into engine
+  // types. Resolve its package spelling before walking the public graph.
   await writeFile(
-    join(types, 'core.d.ts'),
+    join(generated, 'core.d.ts'),
     "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\nexport type { TrialPool } from 'everlight-engine/trials'\nexport type PluginRegistry = ReturnType<typeof import('everlight-engine/plugins').registry>\n",
   )
+  const roots = Object.values(manifest.exports).map(({ types: entry }) =>
+    join(generated, relative(types, join(pkg, entry))),
+  )
+  const files = execFileSync(
+    process.execPath,
+    [
+      join(root, 'node_modules/typescript/bin/tsc'),
+      '--ignoreConfig',
+      '--listFilesOnly',
+      '--target',
+      'es2023',
+      '--module',
+      'NodeNext',
+      '--types',
+      'node',
+      ...roots,
+    ],
+    { cwd: root, encoding: 'utf8' },
+  )
+    .trim()
+    .split(/\r?\n/)
+  const declarations = []
+  for (const file of files) {
+    if (relative(temp, file).startsWith('..')) continue
+    const name = relative(generated, file)
+    if (name.startsWith('..') || !name.endsWith('.d.ts'))
+      throw Error('Private declaration dependency: ' + name)
+    await cp(file, join(types, name))
+    declarations.push(name)
+  }
+  for (const file of roots) {
+    if (!declarations.includes(relative(generated, file))) throw Error('Missing SDK declaration ' + file)
+  }
   const { scripts: _, ...distribution } = manifest
   await writeFile(join(pkg, 'package.json'), JSON.stringify(distribution, null, 2) + '\n')
   await copyFile(join(here, 'README.md'), join(pkg, 'README.md'))
@@ -212,6 +231,7 @@ try {
         tarball: packed.filename,
         bytes: packed.size,
         entries,
+        declarations: declarations.sort(),
         inputs: Object.keys(response.metafile.inputs),
         files: generatedFiles,
       },

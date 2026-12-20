@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H80b · 패키지에 SDK의 전이 타입 선언 포함
+
+- `packages/cli/build.mjs`, `tests/consumer.mjs`, `guides/sdk.ko.md`. 새 옵션 조건 예제를 완결된 SDK 프로그램으로 만들고 설치본에서 JS 예제 두 개를 모두 실행한다. 공개 타입 검사도 설치 직후 수행한다. SDK의 패키지 경계로 바꾼 어댑터를 기준으로 TypeScript의 `--listFilesOnly`가 공개 진입점에서 참조하는 모든 CLI 타입을 수집한다.
+- `npm --prefix packages/cli run test:browser`가 JS 예제 개수에서 실패했다. 예제를 수정한 다음 설치본에서 `./conditions.js`의 선언을 못 찾는 TS2307도 재현했다. 두 번째 문제는 공개 선언 파일의 수동 목록을 제거해 해결했다. `npm --prefix packages/cli run build` 후 `node packages/cli/tests/consumer.mjs --browser`로 설치 타입·가이드·Worker 통과(`phase-h81-{build,browser}.json`). 타입 13개에 `conditions.d.ts`가 포함된다. `ArgumentCondition`의 정상 배열과 잘못된 문자열을 독립 TypeScript 소비 프로젝트에서 구별했다.
+- npm 공개 배포는 수행하지 않는다. 다음은 함께 설치 시험한 좌표열 조회를 개별 조회·오류 위치·개수 한도와 대조해 기록한다.
+
 ## 2026-12-20 KST · H80a · 별도 JSON Schema 구현으로 명령과 응답 검사
 
 - `packages/cli/tests/schema-contracts.mjs`, `package.json`, README. 기본·작업 공간 등록소의 각 요청과 응답을 격리 경로에 내보낸다. 코어 세션에서 제공한 `tests/check-schemas.go`를 `-mod=readonly`와 `GOPROXY=off`로 빌드해 별도 프로세스에서 검증한다. 저장소의 코어 스키마·Go 모듈과 배포 패키지는 수정하지 않는다.

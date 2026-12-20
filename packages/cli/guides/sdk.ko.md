@@ -42,20 +42,39 @@ else console.error(result.error.code, result.error.phase, result.error.path)
 `operation`의 `conditions`에 인자 이름을 쓴다. `when`만 쓰면 해당 인자가 명시됐는지 확인한다. `is`를 붙이면 열거형 또는 불리언 값과 비교한다. 생략한 인자는 `otherwise`를 따른다. `require`는 모두 필요하고 `exclude`는 어느 것도 함께 지정할 수 없다. 여러 조건은 모두 만족해야 한다.
 
 ```js
-const options = {
-  args: z.strictObject({
-    encoding: z.enum(['json', 'csv']),
-    delimiter: z.string().min(1).optional(),
-  }),
+import { z } from 'zod'
+import { createRegistry, execute, operation } from '@everlight/cli'
+import { parseArgv } from '@everlight/cli/cli'
+
+const format = z.strictObject({
+  encoding: z.enum(['json', 'csv']),
+  delimiter: z.string().length(1).optional(),
+})
+const create = operation({
+  verb: 'create',
+  summary: 'Describe a data file format',
+  effect: 'read',
+  permissions: ['read'],
+  args: format,
   conditions: [{
     when: 'encoding', is: 'csv',
     then: { require: ['delimiter'] },
     otherwise: { exclude: ['delimiter'] },
   }],
+  result: format,
+  run: (_, args) => args,
+})
+const registry = createRegistry({ kind: 'dataset', summary: 'Data file', operations: [create] })
+const env = { project: '.', permissions: ['read'], read: async () => { throw Error('No files') } }
+const csv = ['create', 'dataset', '--encoding', 'csv']
+for (const [id, argv] of [['missing', csv], ['ready', [...csv, '--delimiter', ',']]]) {
+  const { command } = parseArgv(argv, registry, id)
+  const result = await execute(command, env, registry)
+  console.log(JSON.stringify(result.ok ? result.value : result.error.code))
 }
 ```
 
-`operation({ ...options, verb, summary, permissions, effect, result, run })`처럼 등록한다. 조건에 쓰는 필드에는 기본값을 두지 않는다. 조건은 등록 시 복사되며 `help`·`describe resource`에서 확인할 수 있다. `operationSchema`의 인자 스키마는 `allOf`와 `anyOf`로 두 경우를 기술한다. 저장된 요청의 조건 위반을 찾으려면 `validate command --locations`를 쓴다.
+Zod 4를 사용하는 프로젝트에서 위 예제를 실행하면 첫 요청은 `input.required`, 둘째 요청은 `{"encoding":"csv","delimiter":","}`를 출력한다. 조건에 쓰는 필드에는 기본값을 두지 않는다. 조건은 등록 시 복사되며 `help`·`describe resource`에서 확인할 수 있다. `operationSchema`의 인자 스키마는 `allOf`와 `anyOf`로 두 경우를 기술한다. 저장된 요청의 조건 위반을 찾으려면 `validate command --locations`를 쓴다.
 
 ### 입력을 연결할 수 있는 인자
 

@@ -36,6 +36,55 @@ try {
     engine,
     join(output, tarball),
   ])
+  const params = [
+    '-f',
+    'works/expedition.compose.yaml',
+    '--replay',
+    'works/expedition.replay.json',
+    '--at',
+    '5.5s',
+  ]
+  // TypeScript checks the actual published service signatures in a project without the source tree.
+  await writeFile(
+    join(dir, 'consumer.mts'),
+    `
+    import { createRegistry, execute, operationSchema, responseSchema, type Command, type Environment, type ArgumentCondition } from '@everlight/cli'
+    const rule: ArgumentCondition = {when:'encoding', is:'csv', then:{require:['delimiter']}}
+    // @ts-expect-error Require a list of option keys, not a single string.
+    const badRule: ArgumentCondition = {...rule,then:{require:'delimiter'}}
+    import { localEnvironment } from '@everlight/cli/node'
+    import { parseArgv } from '@everlight/cli/cli'
+    import { registry as pluginRegistry } from 'everlight-engine/plugins'
+    import { defineWorkspace, workspaceResources, type Workspace } from '@everlight/cli/workspace'
+    const ws: Workspace = defineWorkspace(${JSON.stringify({ version: 1, id: 'preview', documents: { world: 'boreal.json' }, objects: [{ id: 'view', kind: 'viewport', document: 'world', selectionScope: 'scene' }], layout: { ref: 'view' } })})
+    if (!createRegistry(...workspaceResources).schemas().has('workspace') || ws.id !== 'preview') throw Error('Workspace API')
+    const env: Environment = { ...localEnvironment(), plugins:pluginRegistry() }
+    if (env.trialPool?.(2).size !== 2) throw Error('Worker pool factory')
+    const registry = createRegistry()
+    const remove: () => void = registry.registerAll(...workspaceResources)
+    remove()
+    if (registry.schemas().has('workspace')) throw Error('Extension still installed')
+    const catalog = await execute(parseArgv(['get','packages'],registry,'empty').command,env,registry)
+    if (!catalog.ok || (catalog.value as {packages: unknown[]}).packages.length) throw Error('Unexpected plugins')
+    const request: Command = parseArgv(${JSON.stringify(['inspect', 'entity', 'Scout', ...params])}, registry, 'inspect-scout-001').command
+    // @ts-expect-error Version 2 is not supported by this service.
+    const invalid: Command = {...request, protocolVersion:'2'}
+    const result=await execute(request,env,registry)
+    if (!result.ok) throw new Error(result.error.code)
+    if (!responseSchema.safeParse(result).success) throw Error('Response schema')
+    console.log(JSON.stringify({result, schema:operationSchema(registry,'inspect','entities')}))
+  `,
+  )
+  execute(process.execPath, [
+    join(root, 'node_modules/typescript/bin/tsc'),
+    '--noEmit',
+    '--strict',
+    '--target',
+    'es2023',
+    '--module',
+    'NodeNext',
+    'consumer.mts',
+  ])
   const installed = join(dir, 'node_modules/@everlight/cli')
   const links = await guideLinks(installed)
   assert.equal(
@@ -122,9 +171,23 @@ try {
     extension.map((value) => value.applied ?? value.status.values.stock),
     [false, true, 7],
   )
-  const sessionCode = await snippets('sdk.ko.md', 'js')
-  assert.equal(sessionCode.length, 1)
-  await writeFile(join(dir, 'read-session.mjs'), sessionCode[0])
+  const sdk = await snippets('sdk.ko.md', 'js')
+  assert.equal(sdk.length, 2)
+  await writeFile(
+    join(dir, 'conditions.mjs'),
+    sdk.find((code) => code.includes("kind: 'dataset'")),
+  )
+  assert.deepEqual(
+    execute(process.execPath, ['conditions.mjs'])
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line)),
+    ['input.required', { encoding: 'csv', delimiter: ',' }],
+  )
+  await writeFile(
+    join(dir, 'read-session.mjs'),
+    sdk.find((code) => code.includes("'--session'")),
+  )
   assert.match(execute(process.execPath, ['read-session.mjs', guide.directory]), /speed: 3\.2\b/)
   const tree = JSON.parse(execute('npm', ['ls', '--all', '--json']))
   assert.deepEqual(Object.keys(tree.dependencies).sort(), [manifest.name, 'everlight-engine'])
@@ -254,14 +317,6 @@ try {
     ]).trim(),
     'Scout',
   )
-  const params = [
-    '-f',
-    'works/expedition.compose.yaml',
-    '--replay',
-    'works/expedition.replay.json',
-    '--at',
-    '5.5s',
-  ]
   const request = cli(['inspect', 'ent', 'Scout', ...params, '--request-id', 'saved', '--emit-command'])
   assert.deepEqual(request.resource, { kind: 'entity', id: 'Scout' })
   const saved = JSON.stringify(request)
@@ -711,44 +766,6 @@ try {
   ]).value
   assert.equal(layout.applied, true)
   assert.deepEqual(layout.after.layout.children[0].position, [-64, 32])
-  // TypeScript checks the actual published service signatures in a project without the source tree.
-  await writeFile(
-    join(dir, 'consumer.mts'),
-    `
-    import { createRegistry, execute, operationSchema, responseSchema, type Command, type Environment } from '@everlight/cli'
-    import { localEnvironment } from '@everlight/cli/node'
-    import { parseArgv } from '@everlight/cli/cli'
-    import { registry as pluginRegistry } from 'everlight-engine/plugins'
-    import { defineWorkspace, workspaceResources, type Workspace } from '@everlight/cli/workspace'
-    const ws: Workspace = defineWorkspace(${JSON.stringify({ version: 1, id: 'preview', documents: { world: 'boreal.json' }, objects: [{ id: 'view', kind: 'viewport', document: 'world', selectionScope: 'scene' }], layout: { ref: 'view' } })})
-    if (!createRegistry(...workspaceResources).schemas().has('workspace') || ws.id !== 'preview') throw Error('Workspace API')
-    const env: Environment = { ...localEnvironment(), plugins:pluginRegistry() }
-    if (env.trialPool?.(2).size !== 2) throw Error('Worker pool factory')
-    const registry = createRegistry()
-    const remove: () => void = registry.registerAll(...workspaceResources)
-    remove()
-    if (registry.schemas().has('workspace')) throw Error('Extension still installed')
-    const catalog = await execute(parseArgv(['get','packages'],registry,'empty').command,env,registry)
-    if (!catalog.ok || (catalog.value as {packages: unknown[]}).packages.length) throw Error('Unexpected plugins')
-    const request: Command = parseArgv(${JSON.stringify(['inspect', 'entity', 'Scout', ...params])}, registry, 'inspect-scout-001').command
-    // @ts-expect-error Version 2 is not supported by this service.
-    const invalid: Command = {...request, protocolVersion:'2'}
-    const result=await execute(request,env,registry)
-    if (!result.ok) throw new Error(result.error.code)
-    if (!responseSchema.safeParse(result).success) throw Error('Response schema')
-    console.log(JSON.stringify({result, schema:operationSchema(registry,'inspect','entities')}))
-  `,
-  )
-  execute(process.execPath, [
-    join(root, 'node_modules/typescript/bin/tsc'),
-    '--noEmit',
-    '--strict',
-    '--target',
-    'es2023',
-    '--module',
-    'NodeNext',
-    'consumer.mts',
-  ])
   const { result: direct, schema } = JSON.parse(execute(process.execPath, ['consumer.mts']))
   assert.deepEqual(
     schema,
@@ -781,8 +798,8 @@ try {
     guide: guide.event,
     guideMs,
     guideLinks: links,
-    guideSnippets: commands.length + sessionCode.length + extensions.length,
-    guideBlocks: { commands: commands.length, sdk: sessionCode.length + extensions.length },
+    guideSnippets: commands.length + sdk.length + extensions.length,
+    guideBlocks: { commands: commands.length, sdk: sdk.length + extensions.length },
     sessionGeneration: preview.generation,
     workspaceTools: layout.after.objects.map((tool) => tool.id),
     event: cold[0].event,
