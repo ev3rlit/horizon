@@ -125,7 +125,7 @@ npm --prefix packages/cli run bench:authoring
 
 `test:survey`는 `worlds/relief`의 중앙 표고 격자마다 모서리 두 구역과 최고점 부근의 이웃 구역 두 개를 내보낸다. 표본 위치는 압축을 푼 원시 값과, 표본 사이는 전체 격자의 `readElevation` 결과와 비교한다. 공통 경계와 범위 오류도 검사한다. 이어서 각 지형의 위치 신호를 60 Hz 물체의 지면 입력에 연결한다. 처음 착지한 뒤 지면이 낮아져 다시 떨어질 때의 접촉 시각과 속력, 도중에 저장한 상태로 재개한 결과, 지면이 다시 오를 때 중복 출력이 없는지 확인한다. 결과를 `artifacts/cli/elevation-survey.json`에 남긴다.
 
-`test:audio`는 FFmpeg와 FFprobe를 사용해 저장소의 `water.ogg`와 `wind.ogg`를 디코딩한다. 파일과 파이프에서 같은 입력 기록이 나오는지 확인하고, 100ms별 실효값·피크를 FFmpeg의 `astats`와 대조한다. 물체의 마지막 높이·속도와 중간에 저장해 다시 시작한 결과도 확인한다. 측정 결과는 `artifacts/cli/field-audio.json`에 남긴다. 실행 명령 자체는 외부 디코더를 호출하지 않는다.
+`test:audio`는 FFmpeg와 FFprobe를 사용해 저장소의 `water.ogg`와 `wind.ogg`를 디코딩한다. 파일과 파이프에서 같은 입력 기록이 나오는지 확인하고, 100ms별 실효값·피크를 FFmpeg의 `astats`와 대조한다. 같은 실효값으로 중력을 선형 조절한 경우와 1초짜리 트랙의 재생 위치를 움직인 경우를 비교한다. 원본 PCM으로 실효값과 smoothStep 보간을 따로 계산하여 각 물체의 최종 높이·속도와 중간에 저장해 다시 시작한 결과를 검증한다. 측정 결과는 `artifacts/cli/field-audio.json`에 남긴다. 실행 명령 자체는 외부 디코더를 호출하지 않는다.
 
 `test:schemas`는 모든 명령과 응답의 JSON Schema를 임시 디렉터리에 내보내고 저장소의 Go 검사기로 독립 검증한다. Go와 `tools/game-data`의 모듈 캐시가 필요하다. 네트워크에서 새로 받지 않는다. 전체 스키마의 공통 요청·실패 형식과 Scout, 시나리오, 필드, 신호, 단위, PCM의 개별 사례를 확인한다. 코어 스키마 파일은 갱신하지 않는다.
 

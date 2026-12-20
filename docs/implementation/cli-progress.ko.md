@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H89a · 실녹음의 진폭으로 트랙을 재생하고 낙하 위치 대조
+
+- `packages/cli/tests/audio-field.mjs`와 README. 물과 바람의 실효값을 0~1초로 대응시켜 중력이 2에서 20 m/s²로 변하는 smoothStep 트랙에 연결했다. CLI로 만든 키·트랙·신호·연결을 공개 SDK와 비교한다. 비교식은 원본 스테레오 PCM의 제곱평균과 마이크로초 반올림, 100 ms 구간의 등가속도 공식을 사용한다.
+- `npm --prefix packages/cli run test:audio` 두 번 통과. 48 kHz 40초·55초 녹음 950구간에서 FFmpeg 대비 RMS와 피크 오차가 5×10⁻⁷ dB 미만이었다. 비선형 계산의 높이 오차는 최대 4.01×10⁻¹¹ m, 속도 오차는 최대 3.98×10⁻¹³ m/s였다. 선형·비선형 모두 20.015초와 27.515초에서 복원한 뒤 연속 재생과 일치했다.
+- H89 설치본 `npm --prefix packages/cli run test:browser` 통과. 가이드 예제 94개·링크 67개, Chrome Worker 응답 89개, 시도 작업자 5개 종료를 확인했다. 새 코어 `b63221b`의 클립은 이 검증에 포함되지 않았다. 다음은 서로 다른 단위·길이의 트랙을 함께 읽어 SDK 및 검사기의 자세와 비교한다.
+
 ## 2026-12-20 KST · H89 · 승강대 트랙을 시간 신호와 물리 시계에 연결
 
 - `packages/cli/src/{connection,fields,tracks}.ts`, `examples/{stage.entity,rider.motion}.yaml`, `tests/{animated-signal.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. `connect track --signal`은 시간 신호의 변환 뒤에 `animate`를 붙인다. `--expression`과 함께 지정할 수 없다. `compose port`, `connect field`와 입력 검사·길이 초과 진단을 공유한다. 실제 게임에 연결할 때 코어가 시간 단위와 값 범위·시계를 검사한다.

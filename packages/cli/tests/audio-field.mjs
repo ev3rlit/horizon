@@ -4,8 +4,10 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, writeFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { atTick, bind, remap } from '../../../src/engine/signals/index.ts'
-import { normalized, accelerationRange } from '../../../src/engine/units/index.ts'
+import { atTick, animate, bind, remap } from '../../../src/engine/signals/index.ts'
+import { normalized, accelerationRange, range, quantity } from '../../../src/engine/units/index.ts'
+import { seconds as time } from '../../../src/engine/composition/index.ts'
+import { keyframe, smoothStep, track } from '../../../src/engine/animation/index.ts'
 import { cli, processRun, root } from './process.js'
 
 const out = join(root, 'artifacts/cli')
@@ -97,6 +99,78 @@ assert.deepEqual(
   call(['create', 'signals', 'Link', '-f', 'binding.json', '--game', '-'], combined),
 )
 await save('fall.signals.json', linked)
+
+// Treat each level as an absolute playhead, so a quiet interval can also
+// send the track backwards. Build and independently check the declarations.
+const keys = []
+for (const [at, value, ease] of [
+  ['0s', 2, 'smoothStep'],
+  ['1s', 20, 'linear'],
+]) {
+  keys.push(
+    call(
+      ['create', 'keyframe', '--stdin', '--at', at, '--ease', ease],
+      JSON.stringify(quantity('m/s2', value)),
+    ),
+  )
+}
+const profile = call(['create', 'track', '--unit', 'm/s2', '--stdin'], JSON.stringify(keys))
+const reference = track(
+  'm/s2',
+  keyframe(time(0), quantity('m/s2', 2), smoothStep()),
+  keyframe(time(1), quantity('m/s2', 20)),
+)
+assert.deepEqual(profile, reference)
+await save('pull.track.json', profile)
+const positions = range('s', 0, 1)
+await save('playhead.json', { kind: 'remap', from: normalized(), to: positions })
+const timeSignal = forward(
+  ['compose', 'port', '--stdin', '--with', 'playhead.json'],
+  JSON.stringify(amplitude),
+)
+const animated = forward(['connect', 'track', '-f', 'pull.track.json', '--signal', '-'], timeSignal)
+const pull = call(['connect', 'port', '--stdin', '--target', 'gravity.inlet.json', '--sample'], animated)
+const expected = animate(reference, remap(amplitude, normalized(), positions))
+assert.deepEqual(pull, bind(gravity, atTick(gravity.clock, expected)))
+await save('pull.binding.json', pull)
+await save(
+  'animated.signals.json',
+  call(['create', 'signals', 'Envelope', '-f', 'pull.binding.json', '--game', '-'], combined),
+)
+
+// Independent numeric reference for the second experiment. Use the original
+// interleaved floats rather than decibel logs rounded by astats, since a
+// sub-microsecond difference can change which track tick is selected.
+function accelerated(bytes, rate) {
+  const interval = (rate / count) * 8
+  let height = start,
+    velocity = 0,
+    gravity = 2
+  for (let startByte = 0; startByte < bytes.length; startByte += interval) {
+    height += velocity / count - gravity / (2 * count * count)
+    velocity -= gravity / count
+    let square = 0
+    for (let i = startByte; i < startByte + interval; i += 4) square += bytes.readFloatLE(i) ** 2
+    const rms = Math.sqrt(square / (interval / 4))
+    const u = Math.round(rms * 1e6) / 1e6
+    gravity = 2 + 18 * u * u * (3 - 2 * u)
+  }
+  return { height, velocity }
+}
+
+function runBody(source, replay, seconds) {
+  const play = ['-f', source, '--replay', replay]
+  const elapsed = ['--at', seconds + 's']
+  const state = call(['replay', 'signals', ...play, ...elapsed]).state
+  const saved = forward(['create', 'snapshot', ...play, '--at', seconds / 2 + 0.015 + 's'])
+  assert.deepEqual(call(['inspect', 'snapshot', '--stdin', ...elapsed], saved).state, state)
+  assert.deepEqual(call(['inspect', 'entity', 'Stone', '--stdin', ...elapsed], saved).status.values, {
+    height: state.values['Stone.height'],
+    velocity: state.values['Stone.velocity'],
+    gravity: state.values['Stone.gravity'],
+  })
+  return state
+}
 const results = []
 for (const [name, seconds] of [
   ['water', 40],
@@ -173,16 +247,18 @@ for (const [name, seconds] of [
       assert.ok(max <= 5.1e-7, name + ' ' + method + ' ' + max)
       maxDbError[method] = max
     }
-    const source = ['-f', 'fall.signals.json', '--replay', replay]
-    const elapsed = ['--at', seconds + 's']
-    const state = call(['replay', 'signals', ...source, ...elapsed]).state
-    const saved = forward(['create', 'snapshot', ...source, '--at', seconds / 2 + 0.015 + 's'])
-    assert.deepEqual(call(['inspect', 'snapshot', '--stdin', ...elapsed], saved).state, state)
-    assert.deepEqual(call(['inspect', 'entity', 'Stone', '--stdin', ...elapsed], saved).status.values, {
-      height: state.values['Stone.height'],
-      velocity: state.values['Stone.velocity'],
-      gravity: state.values['Stone.gravity'],
-    })
+    const state = runBody('fall.signals.json', replay, seconds)
+    const curved = runBody('animated.signals.json', replay, seconds)
+    const expected = accelerated(bytes, rate)
+    const nonlinear = {
+      height: curved.values['Stone.height'],
+      velocity: curved.values['Stone.velocity'],
+      heightError: Math.abs(expected.height - curved.values['Stone.height']),
+      velocityError: Math.abs(expected.velocity - curved.values['Stone.velocity']),
+    }
+    assert.ok(nonlinear.heightError < 1e-6, name + ' track height ' + nonlinear.heightError)
+    assert.ok(nonlinear.velocityError < 1e-8, name + ' track velocity ' + nonlinear.velocityError)
+    assert.notEqual(state.values['Stone.height'], nonlinear.height)
     // Independent constant-acceleration intervals using only FFmpeg RMS.
     // Inputs at an interval boundary become visible after its last physics tick.
     let height = start,
@@ -205,6 +281,7 @@ for (const [name, seconds] of [
       rate,
       windows: db.rms.length,
       maxDbError,
+      nonlinear,
       height: state.values['Stone.height'],
       velocity: state.values['Stone.velocity'],
       heightError: dy,
