@@ -1,5 +1,10 @@
 // Public animation and composition entry points, also used by the packaged CLI.
 export {
+  compileRigResult,
+  inspectRig,
+  rigResult,
+  rigSchema,
+  type RigPlan,
   joint,
   space,
   skeletonResult,

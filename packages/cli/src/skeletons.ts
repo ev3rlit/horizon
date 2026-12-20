@@ -1,35 +1,19 @@
 import { z } from 'zod'
-import { unitSchema } from './core.js'
-import { skeletonRecipes } from './skeleton-authoring.js'
 import {
-  compileSkeletonResult,
-  inspectSkeleton,
-  skeletonSchema,
-  type JointPose,
-  type JointTransform,
-} from './core-animation.js'
+  jointPose as pose,
+  jointTransform as transform,
+  skeletonSummary as summary,
+} from './joint-contracts.js'
+import { skeletonRecipes } from './skeleton-authoring.js'
+import { compileSkeletonResult, inspectSkeleton, skeletonSchema } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, readSource, source, type Source } from './input.js'
-import { locationSchema } from './locations.js'
 import { inputFile, reject, unwrap, type Environment } from './protocol.js'
 import { operation, type IdentifierQuery, type Resource } from './registry.js'
 
 const { kind, space, joints } = skeletonSchema.shape
 const joint = joints.element
 const { id } = joint.shape
-const transform = z.strictObject({
-  position: z.tuple([z.number(), z.number(), z.number()]),
-  rotation: z.tuple([z.number(), z.number(), z.number(), z.number()]),
-}) satisfies z.ZodType<JointTransform>
-const pose = z.strictObject({ space, joints: z.record(id, transform) }) satisfies z.ZodType<JointPose>
-const summary = z.strictObject({
-  space,
-  joints: z.array(joint.pick({ id: true, parent: true })).nonempty(),
-  order: z.array(id).nonempty(),
-  inputs: z.array(
-    z.strictObject({ id, unit: unitSchema, uses: z.array(locationSchema.shape.path).nonempty() }),
-  ),
-}) satisfies z.ZodType<ReturnType<typeof inspectSkeleton>>
 const input = z.strictObject({ ...source, passThrough })
 const sample = input.extend({
   pose: inputFile('Channel quantities from a clip or blend tree (default rest, - for stdin)').optional(),

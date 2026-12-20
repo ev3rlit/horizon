@@ -709,6 +709,10 @@ try {
   {
     const walker = examples + 'walker.skeleton.yaml'
     const body = ['skeleton', '-f', walker]
+    const resting = await success(['preview', 'source', '-f', walker], previewHost)
+    const misplaced = structuredClone(resting)
+    misplaced.value.posture.sources[0].start.line = 0
+    sample(key('preview', 'source', 'response'), 'joint before the first line', misplaced, false)
     const host = { ...env, stdin: async () => JSON.stringify(pose.value) }
     const info = await success(['validate', ...body])
     const operand = (data) => ({ ...env, stdin: async () => JSON.stringify(data) })

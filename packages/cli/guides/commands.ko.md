@@ -678,6 +678,8 @@ node -e "const a=require('node:assert/strict'),v=require('./walker.rest.json').v
 - `--pose`가 없으면 각 입력을 0으로 둔 기준 자세를 읽는다. `inspect skeleton`은 선언 순서와 계산 순서, 채널별 단위와 사용 위치를 포함한다. `query skeleton`에서 `--joint`를 생략하면 모든 관절이 나온다. 위치는 `space.unit`, 회전은 `[x,y,z,w]` 순서의 단위 쿼터니언이다.
 - `--pose`는 채널 이름별 수량을 받는다. `get schema pose`로 입력 모양을, `get schema joint-pose`로 계산 결과를 확인한다. 필요한 채널과 단위는 `compile skeleton --emit inputs`에 나온다. 추가 채널은 허용한다. 선언한 각도가 `deg`일 때 `rad`를 보내면 `unit.mismatch`와 해당 입력 위치가 돌아온다.
 
+- 원문에 관절 위치를 표시하려면 `everlight preview source -f examples/walker.skeleton.yaml --json`을 쓴다. `value.posture.sources`에는 선언 순서로 `Toe`와 `Ankle` 이름의 UTF-16 시작 위치와 끝 다음 위치가 담긴다. 정적 계층은 `--at`을 주어도 시각 0의 기준 자세를 반환한다. `validate source`는 계층만 연결한다.
+
 ### 뒤에 오는 부모 관절 연결하기
 
 발끝만 먼저 저장했다가 같은 좌표계를 사용하는 발목을 나중에 합친다. 각각의 변환 순서와 단위는 그대로 유지된다.

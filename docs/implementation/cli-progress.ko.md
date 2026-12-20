@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H114a · 원문 미리보기에 관절 자세와 구동값 연결
+
+- `packages/cli/src/{core-animation,joint-contracts,skeletons,review}.ts`, `tests/{rig-review.test.ts,schema-contracts.mjs}`, `guides/commands.ko.md`. 작업 트리의 `reviewer`가 새로 반환하는 `skeleton`, `rig`, `posture`를 전용 조회와 같은 검증기로 검사한다. `preview source --measure`는 엔진이 평가한 수량을 넘기고 구동값 오류를 입력 파일에 투영한다. H113a에서 기록한 `validate source`의 계층 인식 문제는 현재 소스에서 해소됐다.
+- 추가 전 4건 중 3건 실패. `preview source -f packages/cli/examples/walker.skeleton.yaml --json`은 `command.result`였고 속도 인자는 없었다. 원문 탐색은 이미 동작했다. 테스트에서 선택 결과의 존재를 먼저 확인한 뒤 전용 tsc와 `node --import tsx --test packages/cli/tests/{rig-review,skeleton,skeleton-authoring,blend-review,part-review,spatial-review,command-schema}.test.ts` 22건 통과. BOM·CRLF·한글이 든 원문의 순서, 3개 클립 정의, 18km/h 적용과 단위 오류 위치 확인. `npm --prefix packages/cli run test:schemas` 700개 컴파일, 765건 승인·849건 거부.
+- 연동 경계는 코어 배포본이다. 현 `artifacts/everlight-engine-0.2.0.tgz`에는 `compileRigResult`는 있지만 `dist/core/review.js`에 `posture`가 없다. 같은 미리보기가 설치본에서도 동작하는지 코어 세션의 다음 패키지로 검사한다. 다음은 `create|compose|compile|query rig`로 관절과 동작을 연결하고 전용 검사기 및 분리된 두 조회와 비교하기다.
+
 ## 2026-12-20 KST · H113b · 선언 순서를 유지하는 관절 조립
 
 - `packages/cli/src/{core-animation,index,skeletons,skeleton-authoring}.ts`, `tests/{skeleton-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `create|compose skeleton`에 관절과 계층 조각을 섞어 전달한다. `get joints`와 `export joint`로 선언 또는 단계만 추출한다. `create|compose joint`는 부모와 변환 순서를 유지한다. 모든 부모가 모이기 전에도 조립할 수 있다.

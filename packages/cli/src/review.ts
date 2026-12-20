@@ -3,6 +3,7 @@ import {
   declarationSource,
   fieldSummarySchema,
   languageTools,
+  measureResult,
   partSummarySchema,
   pluginLockSchema,
   quantitySchema,
@@ -14,11 +15,27 @@ import {
 } from './core.js'
 import { playheadSchema } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
-import { readOperandText, readDeclarationText, documentSource, source } from './input.js'
+import { rigSummary, skeletonSummary, jointPose } from './joint-contracts.js'
+import {
+  comparisonInputs,
+  readOperand,
+  readOperandText,
+  readDeclarationText,
+  documentSource,
+  source,
+} from './input.js'
 import { installed } from './packages.js'
 import { displayLocations, locationSchema, locationSummary } from './locations.js'
 import { author, elapsed, eventFields, scenarioSources, type Playback } from './program.js'
-import { checkCancelled, LocatedFailure, text, unwrap, type Environment } from './protocol.js'
+import {
+  checkCancelled,
+  inputFile,
+  reject,
+  LocatedFailure,
+  text,
+  unwrap,
+  type Environment,
+} from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { roomSummary } from './room-storage.js'
 import { saveInfo } from './saves.js'
@@ -70,6 +87,8 @@ const linked = z.strictObject({
     'track',
     'clip',
     'blendTree',
+    'skeleton',
+    'rig',
     'playhead',
     'signals',
     'meter',
@@ -86,6 +105,17 @@ const linked = z.strictObject({
   track: trackSummary.extend({ preview: trackPreview.optional() }).optional(),
   clip: clipSummary.extend({ pose: pose.optional() }).optional(),
   blendTree: blendSummary.extend({ preview: blendPreview.optional() }).optional(),
+  skeleton: skeletonSummary.optional(),
+  rig: rigSummary.optional(),
+  posture: z
+    .strictObject({
+      pose: jointPose,
+      sources: z
+        .array(locationSchema.pick({ source: true, start: true, end: true, file: true }))
+        .nonempty(),
+      driver: quantitySchema.optional(),
+    })
+    .optional(),
   playhead: z
     .strictObject({
       id: playheadSchema.shape.id,
@@ -146,7 +176,7 @@ export const sourceReview: Resource = {
   kind: 'source',
   aliases: ['declaration'],
   summary:
-    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, tracks, clips, blend trees, meters or vertical motion',
+    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
   operations: [
     operation({
       ...readFile,
@@ -228,6 +258,9 @@ export const sourceReview: Resource = {
       args: z.strictObject({
         ...author,
         at: text.describe('Through elapsed seconds or a duration').optional(),
+        measure: inputFile(
+          'Driver quantity or expression for a blend-tree rig (- for stdin)',
+        ).optional(),
       }),
       result: linked.extend({
         time: z.number(),
@@ -236,8 +269,20 @@ export const sourceReview: Resource = {
       }),
       async run({ env }, args) {
         const through = args.at === undefined ? undefined : elapsed(args.at)
-        const { tools, input } = await review(env, args)
-        return result(tools.preview({ ...input, through }))
+        const files = comparisonInputs(env)
+        const { tools, input } = await review(files, args)
+        const doc = args.measure ? await readOperand(files, args.measure, 'measure') : undefined
+        const driver = doc?.interpret((raw) => unwrap(measureResult(raw)))
+        checkCancelled(env.signal)
+        const answer = tools.preview({ ...input, through, ...(driver && { driver }) })
+        if (doc && !answer.ok && answer.error.path[0] === 'driver') {
+          const diagnose = doc.diagnoseWith((path) => (path[0] === 'driver' ? path.slice(1) : path))
+          throw new LocatedFailure(answer.error, diagnose(answer.error))
+        }
+        const report = result(answer)
+        if (driver && !report.posture?.driver)
+          reject('review.driver', ['driver'], '이 미리보기는 구동값을 받지 않습니다.')
+        return report
       },
     }),
   ],
