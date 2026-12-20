@@ -122,7 +122,7 @@ npm --prefix packages/cli run bench
 npm --prefix packages/cli run bench:authoring
 ```
 
-`test:survey`는 `worlds/relief`의 중앙 표고 격자마다 모서리 두 구역과 최고점 부근의 이웃 구역 두 개를 내보낸다. 표본 위치는 압축을 푼 원시 값과, 표본 사이는 전체 격자의 `readElevation` 결과와 비교한다. 공통 경계와 범위 오류도 검사한다. 결과를 `artifacts/cli/elevation-survey.json`에 남긴다.
+`test:survey`는 `worlds/relief`의 중앙 표고 격자마다 모서리 두 구역과 최고점 부근의 이웃 구역 두 개를 내보낸다. 표본 위치는 압축을 푼 원시 값과, 표본 사이는 전체 격자의 `readElevation` 결과와 비교한다. 공통 경계와 범위 오류도 검사한다. 이어서 각 지형의 위치 신호를 60 Hz 물체의 지면 입력에 연결한다. 처음 착지한 뒤 지면이 낮아져 다시 떨어질 때의 접촉 시각과 속력, 도중에 저장한 상태로 재개한 결과, 지면이 다시 오를 때 중복 출력이 없는지 확인한다. 결과를 `artifacts/cli/elevation-survey.json`에 남긴다.
 
 `test:audio`는 FFmpeg와 FFprobe를 사용해 저장소의 `water.ogg`와 `wind.ogg`를 디코딩한다. 파일과 파이프에서 같은 입력 기록이 나오는지 확인하고, 100ms별 실효값·피크를 FFmpeg의 `astats`와 대조한다. 물체의 마지막 높이·속도와 중간에 저장해 다시 시작한 결과도 확인한다. 측정 결과는 `artifacts/cli/field-audio.json`에 남긴다. 실행 명령 자체는 외부 디코더를 호출하지 않는다.
 

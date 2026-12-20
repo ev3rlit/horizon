@@ -9,9 +9,10 @@ import { parseArgv } from '../src/argv.ts'
 import { createRegistry, execute } from '../src/index.ts'
 import { localEnvironment } from '../src/node.ts'
 import { root } from './process.ts'
+import { followGround } from './terrain-motion.mjs'
 
 const registry = createRegistry()
-const env = localEnvironment(root, { permissions: ['read', 'filesystem'] })
+const env = localEnvironment(root, { permissions: ['read', 'filesystem', 'execute'] })
 async function call(argv, documents = {}, error) {
   const command = parseArgv(argv, registry, 'survey', root).command
   const result = await execute(
@@ -77,6 +78,7 @@ for (const file of files) {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
     return seed / 2 ** 32
   }
+  let landing
   const seam = []
   for (const [column, start, edge] of [
     [0, 0],
@@ -121,6 +123,9 @@ for (const file of files) {
       min: Math.min(...expected),
       max: Math.max(...expected),
     })
+    if (edge !== undefined && !landing && expected.includes(original(high))) {
+      landing = await followGround(call, field, report.field, route, expected)
+    }
     const firstFraction = expected.length
     for (let k = 0; k < 256; k++) {
       add(fraction() * 16, fraction() * 16)
@@ -161,6 +166,7 @@ for (const file of files) {
     assert.deepEqual(failed.error.path, ['x', expected.length])
     rejected++
   }
+  assert.ok(landing, id)
   assert.equal(seam[0].length, 65)
   assert.deepEqual(seam[1], seam[0])
   assert.deepEqual(await readFile(join(base, file)), bytes)
@@ -172,6 +178,7 @@ for (const file of files) {
     interpolated,
     shared: seam[0].length,
     rejected,
+    ...landing,
   })
 }
 const output = join(root, 'artifacts/cli')

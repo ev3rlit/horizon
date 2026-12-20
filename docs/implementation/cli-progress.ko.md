@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H86a · 위치 신호로 실측 지면을 갱신한 뒤 다시 착지
+
+- `packages/cli/tests/{elevation-survey,terrain-motion}.mjs`와 README. `npm --prefix packages/cli run test:survey`에 7개 실제 지형의 낙하 실험을 추가했다. 코어의 위치 이벤트 선언을 입력하고 CLI로 포트, 필드 조회, 지면, 물체, 신호, 재생과 스냅샷을 조립했다. 각 격자 최고점에서 2 m 위에 물체를 놓고 1.25초에 X와 Z를 동시에 바꾼다. 입력과 겹친 75번째 물리 틱에는 원래 높이, 다음 틱에는 새 지면이 적용된다.
+- 초기에 이벤트 필드 함수 별칭이 잘못되어 테스트가 시작되지 않은 문제를 수정했다. 두 실행의 `artifacts/cli/elevation-survey.json`이 바이트 단위로 일치한다. 표고 차 4.75~17.75 m에서 두 번째 접촉은 원본 값과 60 Hz로 예측한 시각과 같고, 측정된 착지 속력의 최대 절대 오차는 5.48×10⁻¹³ m/s 이하다. 재비행 중 복원과 연속 실행이 일치하고 지면이 다시 올라올 때 추가 착지 이벤트가 없었다. 지형의 경사와 수평 운동량은 이 제약의 검증 범위 밖이다.
+- 다음은 공개 `everlight-engine/animation`의 단위 있는 키프레임 트랙을 명령으로 검사·조회하고 스키마, 기존 검사기와 대조한다.
+
 ## 2026-12-20 KST · H86 · 지면 제약을 합성하고 착지 시각과 속력을 검증
 
 - `packages/cli/src/{physical-authoring,declarations}.ts`, `examples/ledge.floor.yaml`, `tests/{landing.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. `create floor`가 높이 식과 허용 구간·선택적 출력 이름을 받아 지면 선언을 만든다. `create motion --floor`와 `compose motion --floor`에서 `compileMotionResult`가 단위, 범위와 초기 위치를 검증한다. `compile motion --emit floor|grounded`는 높이 입력과 접촉 신호를 반환하며, 없는 포트는 `port.missing`으로 보고한다.
