@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E28 · 정적 아이템 정의와 인스턴스 연결
+
+- B와 C에서 정의 두 개를 넣고 검 하나만 배치하는 사례를 재현했다. `packages/cli/src/{core-queries,catalog-authoring,query}.ts`의 `compile catalog`가 공개 `catalog`와 `compileGameResult`로 카탈로그를 빈 게임 조각으로 만든다. `export catalog`는 게임과 저장 세션의 정적 번들을 반환한다. `query catalog`에 다시 넣을 수 있다. 공유 파일은 두 줄만 등록했다.
+- `node --import tsx --test --test-concurrency=2 packages/cli/tests/{catalog-authoring,game-authoring,observation-locations,entity-fields}.test.ts` 16/16, `{catalog-authoring,model-origins,entity-fields}` 12/12, 전용 tsc 및 `npm --prefix packages/cli run test:schemas` 1,113개 컴파일·1,721개 수락·1,921개 거부. `guides/commands.ko.md`의 검과 도끼 예제와 링크 148개 통과. `artifacts/cli/phase-e28-*`에서 변경 전 명령 거부 3건과 결과를 비교했다.
+- 개체가 지워진 뒤에도 카탈로그 두 행과 색인이 남는다. 중복 키, 번들 충돌, 버전·키 오류는 실제 컴파일러의 경로와 원인을 대조했다. 중복 키는 코어가 빈 경로와 `composition.invalid`를 주므로 구체적인 행을 임의로 지정하지 않는다. 다음은 B의 배열과 맵을 컬렉션 공개 함수로 만들어 Stock의 형식·저장·실패 결과를 대조한다.
+
 ## 2026-12-21 KST · E27b · A와 C~F의 실제 설치본에서 생성과 삭제
 
 - `packages/cli/tests/model-check.mjs`와 `packages/cli/README.md`에 생성·부착·삭제 검사를 반영했다. A에서 피해를 받은 Sol의 세션으로 Rowan 선언을 내보내 생성한다. 중복 요청은 저장 파일을 보존한다. 체력과 상한은 배치 120/150 → 기본값 재부착 100/100 → 같은 ID 재생성 120/150이다. 설치한 코어가 체크포인트를 직접 열어 이전 핸들 무효화와 Sol 65를 확인한다. C~F에서는 `despawn entity`로 장비, 길드, 함선, 순환 공급망을 바꿔 연결 정리와 삭제 거부를 확인한다.

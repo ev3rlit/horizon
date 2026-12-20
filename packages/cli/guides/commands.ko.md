@@ -592,6 +592,42 @@ everlight query catalog --data works/data/catalog.json -f works/data/romsdalen.q
 everlight replay scenario -f works/expedition.scenario.yaml --data works/data/catalog.json --at 5.5s --json
 ```
 
+### 아이템 정의와 개체 분리하기
+
+카탈로그에 검과 도끼의 정의를 넣고 검 하나만 세계에 배치한다. `compile catalog`는 색인과 키를 검증하고 `compose game`에 전달할 게임 조각을 만든다. 게임에 배치한 `Sword`가 참조하는 키는 `sword`다.
+
+```sh
+cat > item-book.json <<'JSON'
+{
+  "format": "everlight.game-data/1",
+  "schemaVersion": 1,
+  "rows": [{"id":"sword","hands":1},{"id":"axe","hands":2}],
+  "collections": {"ItemDefinition":{
+    "key":["id"],"rows":[0,1],"indexes":[{"name":"byHands","fields":["hands"]}]
+  }},
+  "links": []
+}
+JSON
+everlight compile catalog -f item-book.json --pass-through > item-book.game.json
+printf '%s\n' '{"type":"asset","collection":"ItemDefinition","version":1,"immutable":true}' |
+  everlight create component Definition --type - --pass-through > definition.json
+everlight create entity Sword --pass-through |
+  everlight compose entity Sword --stdin --with definition.json --pass-through > blank-sword.json
+printf '%s\n' '"sword"' |
+  everlight create values Definition --stdin --pass-through |
+  everlight compose entity Sword -f blank-sword.json --with - --pass-through |
+  everlight compose game -f item-book.game.json --with - --pass-through > sword.game.json
+everlight export catalog -f sword.game.json --pass-through > item-book.export.json
+printf '%s\n' '{"select":{"kind":"index","collection":"ItemDefinition","index":"byHands","key":[2]},"follow":[]}' |
+  everlight query catalog --data item-book.export.json --stdin --json > two-handed.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./sword.game.json').entities.map(e=>e.id),['Sword'])
+  a.deepEqual(require('./item-book.export.json'),require('./item-book.json'))
+  a.deepEqual(require('./two-handed.json').value.items,[{id:'axe',hands:2}])"
+```
+
+`export catalog`는 `--session`에서도 현재 게임의 정적 정의를 반환한다. 세계에 도끼가 없어도 도끼의 정의는 조회할 수 있다. 버전이 어긋나거나 정의에 없는 키를 참조하면 코어가 해당 초기값을 `field.invalid`로 거절한다.
+
 ### 스냅샷에서 엔티티와 수식 조회하기
 
 5초에 저장한 원정을 두 번 열어 본다. `--at`을 생략하면 저장 시점에서 멈춘다. `--at 5.5s`는 원정 시작부터 지난 절대 시간이다. 각 명령은 스냅샷을 복원한 뒤 메모리에서만 진행한다.

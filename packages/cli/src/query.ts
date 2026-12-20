@@ -20,6 +20,7 @@ import {
   type Body,
   type Simulation,
 } from './core.js'
+import { catalogRecipes } from './catalog-authoring.js'
 import { passThrough, readFile } from './contracts.js'
 import { readOperand, located, readSource, source, type Diagnose } from './input.js'
 import { overlaidSource, remapSource } from './locations.js'
@@ -361,6 +362,7 @@ export const catalog: Resource = {
   aliases: ['catalogs'],
   summary: 'Indexed game data and declared relationships',
   operations: [
+    ...catalogRecipes,
     operation({
       ...readFile,
       verb: 'validate',
