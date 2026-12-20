@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H123b · 표준 모음에서 별칭을 만들고 검증기 교체
+
+- `packages/cli/src/{core-schemas,schema-sets,schema-authoring}.ts`, `tests/{schema-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 [별칭 편집 예제](../../packages/cli/guides/commands.ko.md#표준-모음에서-프로젝트용-별칭-만들기). `create document-type`, `create schema-set --base standard`, `compose schema-set --with|--replace|--remove`, `export document-type --emit reference`를 공개 참조·모음 빌더와 `standardSchemas.link`에 연결했다. 기존 참조를 교체·삭제해 복구할 수 있도록 전체 변경을 조립한 뒤 링크한다.
+- 사전 3건 실패. 미사용 테스트 import를 고친 뒤 전용 tsc, `node --import tsx --test packages/cli/tests/{schema-authoring,schema-sets,completion-conditions,command-schema}.test.ts` 18건, `npm --prefix packages/cli run test:schemas` 870개 컴파일·1,154건 승인·1,092건 거부. 코어 Deck 예제와 같은 IR, 편집 후 활성 참조, 중첩 순서, 잘못된 태그와 교체 파일의 위치, 원문 불변, 요청 거부와 완성 후보를 검증했다. 새 예제와 링크 103개 통과.
+- `26eda90` 전체 검사와 새 설치 검사 결과는 다음 기록에서 갱신한다. `101240b`의 `languageTools`를 확인했다. 다음은 파일명에 따른 자동완성·진단에 모음을 지정하고, 이름 탐색에서 교체·제거 직전의 정의로 이동하는지 원문 범위를 대조하는 것이다.
+
 ## 2026-12-20 KST · H123a · 엔진의 표준 문서 모음과 프로젝트별 검증기 선택
 
 - `packages/cli/src/{core-schemas,schema-sets,index}.ts`, `build.mjs`, `examples/harbor.schemaSet.yaml`, `tests/{schema-sets.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 [문서 형식 안내서](../../packages/cli/guides/commands.ko.md#파일명과-문서-종류로-검증기-찾기). `get schema`의 CLI 계약을 유지하며 공개 `everlight-engine/schemas`로 `validate|compile|inspect|explain schema-set`, `get|query|export document-type`을 연결했다. 기본 모음이나 파일명 힌트만 조회할 때는 파일을 열지 않는다.

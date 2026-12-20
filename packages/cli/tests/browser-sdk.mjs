@@ -1304,6 +1304,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     ...[
       ['forms-view', ['inspect', 'schema-set', '-f', formsFile]],
+      ['forms-create', ['create', 'schema-set', 'Night', '--with', formsFile]],
+      ['forms-remove', ['compose', 'schema-set', '-f', formsFile, '--remove', 'arrangement']],
+      ['forms-alias', ['create', 'document-type', 'arrangement', '--key', 'music']],
+      ['forms-ref', ['export', 'document-type', 'arrangement', '-f', formsFile, '--emit', 'reference']],
       ['forms-source', ['explain', 'schema-set', '-f', formsFile]],
       [
         'forms-select',
@@ -2020,6 +2024,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       byId.get('shower-gap').value.map((x) => x.index),
       [1],
     )
+    assert.deepEqual(byId.get('forms-alias').value, byId.get('forms-ref').value)
     assert.equal(byId.get('forms-select').value.key, 'music')
     assert.equal(byId.get('forms-export').value.properties.kind.const, 'music')
     for (const [id, , expected] of effectExamples) assert.deepEqual(byId.get(id).value, expected)

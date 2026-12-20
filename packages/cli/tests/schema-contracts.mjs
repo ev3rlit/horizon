@@ -88,6 +88,17 @@ try {
     assert.deepEqual(query.value, entry.value)
     const schema = await success(['export', 'document-type', 'arrangement', ...form])
     assert.equal(schema.value.properties.kind.const, 'music')
+    await success(['create', 'schema-set', 'Deck', '--base', 'standard'])
+    await success(['compose', 'schema-set', ...form, '--remove', 'arrangement'])
+    const alias = await success(['create', 'document-type', 'arrangement', '--key', 'music'])
+    const ref = await success(['export', 'document-type', 'arrangement', ...form, '--emit', 'reference'])
+    assert.deepEqual(ref.value, alias.value)
+    const malformed = structuredClone(ref)
+    delete malformed.value.key
+    sample(key('export', 'document-type', 'response'), 'reference without validator', malformed, false)
+    const conflict = request(['compose', 'schema-set', ...form, '--remove', 'music'])
+    conflict.arguments.with = 'other.json'
+    sample(key('compose', 'schema-set', 'command'), 'remove and append types', conflict, false)
     const invalid = request(['query', 'document-type', ...form, '--tag', 'music'])
     delete invalid.arguments.tag
     sample(key('query', 'document-type', 'command'), 'missing document hint', invalid, false)

@@ -83,6 +83,29 @@ node -e "const a=require('node:assert/strict')
 
 `--tag`는 문서 루트의 `kind` 값이다. 등록된 값이 있으면 파일명보다 우선한다. `--filename`은 파일을 열지 않고 이름만 검사한다. 두 기준에 맞는 항목이 없으면 `null`을 반환한다. `--inspector`로 `inspect schema-set`의 `id`, `entries`와 `steps`를 읽을 수 있다. `explain schema-set`은 교체·삭제한 항목의 이전 원문 범위도 보여 준다.
 
+### 표준 모음에서 프로젝트용 별칭 만들기
+
+기본 모음에서 `emission`을 제외하고 `arrangement`를 음악 파일의 별칭으로 추가한다. 이어서 같은 이름을 재생 기록에 연결하고, 마지막에 적용된 참조를 독립 선언으로 꺼낸다.
+
+```sh
+everlight create schema-set Deck --base standard --pass-through |
+  everlight compose schema-set --stdin --remove emission --pass-through > deck-base.schemaSet.json
+everlight create document-type arrangement --key music --pass-through |
+  everlight compose schema-set -f deck-base.schemaSet.json --with - --pass-through > deck.schemaSet.json
+everlight create document-type arrangement --key soundtrack --tags '["deck.score"]' --pass-through |
+  everlight compose schema-set -f deck.schemaSet.json --replace - --pass-through > updated.schemaSet.json
+everlight export document-type arrangement -f updated.schemaSet.json --emit reference --pass-through |
+  everlight create schema-set Scores --with - --pass-through > scores.schemaSet.json
+everlight get document-types -f deck.schemaSet.json --pass-through > deck-types.json
+everlight query document-type -f scores.schemaSet.json --tag deck.score --pass-through > deck-score.json
+node -e "const a=require('node:assert/strict'), entries=require('./deck-types.json')
+  a(!entries.some(e=>e.id==='emission'))
+  a.equal(entries.find(e=>e.id==='arrangement').key,'music')
+  a.equal(require('./deck-score.json').key,'soundtrack')"
+```
+
+`create schema-set`은 `--base standard`를 생략하면 빈 모음에서 시작한다. `--with`에는 참조, 편집, 중첩한 모음 또는 순서가 있는 배열을 쓸 수 있다. `--replace`에는 바꿀 항목과 같은 ID의 참조를 준다. `--tags`를 생략한 별칭은 파일명에만 반응한다. `--key`가 가리키는 검증기는 호스트에서 미리 등록해야 한다. 선언에서 지정한 코드나 주소를 읽어 오지 않는다.
+
 ## 등록한 패키지를 골라 의존성 확인하기
 
 ```sh

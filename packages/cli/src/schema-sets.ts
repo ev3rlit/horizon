@@ -5,9 +5,12 @@ import {
   schemaSetSchema,
   schemaRef,
   standardSchemas,
+  standardBindings,
+  type SchemaPlan,
 } from './core-schemas.js'
 import { passThrough, readFile } from './contracts.js'
-import { editSchemas, locateEdits } from './declaration-edits.js'
+import { createType, schemaEdits, schemaRecipes } from './schema-authoring.js'
+import { activeMember, editSchemas, locateEdits } from './declaration-edits.js'
 import { comparisonInputs, readSource, source, type Source, type SourceDocument } from './input.js'
 import { evaluatedInspection, inspectorInput, inspectSummary } from './inspection.js'
 import { locationSchema } from './locations.js'
@@ -29,6 +32,12 @@ const readCatalog = {
 export function linkSchemas(doc: SourceDocument) {
   return doc.interpret((raw) => unwrap(compileSchemasResult(raw)))
 }
+function documentType(plan: SchemaPlan, name: string) {
+  return (
+    plan.entries.find((e) => e.id === name) ??
+    reject('schemas.unknown', ['resource', 'id'], '선택한 모음에 없는 문서 형식입니다.', { id: name })
+  )
+}
 async function select(env: Environment, args: Source) {
   return args.file || args.stdin || args.inputFormat
     ? linkSchemas(await readSource(env, args))
@@ -39,9 +48,18 @@ const sets: Resource = {
   kind: 'schema-set',
   aliases: ['schema-sets'],
   summary: 'Document types, filename suffixes and tags bound to installed engine validators',
-  schemas: { 'schema-set': schemaSetSchema },
+  schemas: {
+    'schema-set': schemaSetSchema,
+    'schema-part': schemaEdits.schema,
+    'schema-reference': schemaRef,
+  },
+  suggestions: {
+    remove: async ({ env, file }) =>
+      file ? (await select(env, { file })).entries.map((e) => e.id) : [],
+  },
   identifier: id,
   operations: [
+    ...schemaRecipes,
     operation({
       ...readFile,
       verb: 'validate',
@@ -116,7 +134,9 @@ const types: Resource = {
     return (await select(env, { file })).entries.map((v) => v.id)
   },
   summary: 'One active schema binding in a project or in the standard catalog',
+  suggestions: { key: async () => Object.keys(standardBindings) },
   operations: [
+    createType,
     operation({
       ...readCatalog,
       verb: 'get',
@@ -127,13 +147,7 @@ const types: Resource = {
       async run({ env, command }, args) {
         const plan = await select(env, args)
         const name = command.resource.id
-        if (!name) return plan.entries
-        return (
-          plan.entries.find((e) => e.id === name) ??
-          reject('schemas.unknown', ['resource', 'id'], '선택한 모음에 없는 문서 형식입니다.', {
-            id: name,
-          })
-        )
+        return name ? documentType(plan, name) : plan.entries
       },
     }),
     operation({
@@ -154,11 +168,15 @@ const types: Resource = {
       ...readCatalog,
       verb: 'export',
       id: 'required',
-      summary: 'Export the input JSON Schema for an active document type or alias',
-      args: subject,
-      result: z.record(z.string(), z.json()),
+      summary: 'Export the input JSON Schema or the binding declaration for an active type',
+      args: subject.extend({ emit: z.enum(['schema', 'reference']).optional() }),
+      result: z.union([schemaRef, z.object({ $schema: text }).catchall(z.json())]),
       async run({ env, command }, args) {
-        return unwrap((await select(env, args)).json(command.resource.id!))
+        const plan = await select(env, args)
+        const name = command.resource.id!
+        if (args.emit === 'reference')
+          return activeMember(schemaRef, plan.ir, documentType(plan, name).source)
+        return unwrap(plan.json(name))
       },
     }),
   ],

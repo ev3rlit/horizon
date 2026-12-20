@@ -4,10 +4,15 @@ import { z } from 'zod'
 import { schemaSetSchema, useSchema, type SchemaPart } from '../../../src/engine/schemas/index.js'
 import { variant } from './schema-variants.js'
 
-export { schemaSetSchema }
+export { schemaSetSchema, useSchema, type SchemaPart }
 export {
   compileSchemasResult,
   inspectSchemas,
+  replaceSchema,
+  removeSchema,
+  schemaAlias,
+  schemaSetResult,
+  standardBindings,
   standardSchemas,
   type SchemaPlan,
 } from '../../../src/engine/schemas/index.js'
