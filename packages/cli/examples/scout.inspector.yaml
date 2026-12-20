@@ -1,0 +1,35 @@
+kind: inspector
+version: 1
+id: Expedition
+parts:
+  - kind: inspector
+    version: 1
+    id: Conditions
+    parts:
+      - kind: readout
+        id: heat
+        label: 열
+        content: [{kind: valueAt, path: [value, status, values, heat]}]
+      - kind: readout
+        id: pace
+        label: 기본 보폭
+        content: [{kind: valueAt, path: [value, status, values, pace]}]
+  - {kind: removeReadout, id: pace}
+  - kind: replaceReadout
+    row:
+      kind: readout
+      id: heat
+      label: 열과 보온
+      content:
+        - {kind: valueAt, path: [value, status, values, heat]}
+        - " + "
+        - {kind: valueAt, path: [value, status, values, insulation]}
+        - " = "
+        - {kind: valueAt, path: [value, status, values, warmth]}
+  - kind: readout
+    id: speed
+    label: 이동 속도
+    content:
+      - {kind: valueAt, path: [value, id]}
+      - " · "
+      - {kind: valueAt, path: [value, status, values, speed]}

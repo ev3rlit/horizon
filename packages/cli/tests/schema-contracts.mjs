@@ -295,6 +295,35 @@ try {
     false,
   )
   const status = await success(scout)
+  {
+    const args = ['inspection', '-f', examples + 'scout.inspector.yaml']
+    const response = [...args, '--input', '-']
+    const host = { ...env, stdin: async () => JSON.stringify(status) }
+    const checked = await success(['validate', ...args])
+    assert.equal(checked.value.rows, 2)
+    const ir = await success(['compile', ...args])
+    await success(['compile', ...args, '--emit', 'rows'])
+    await success(['compile', ...args, '--emit', 'steps'])
+    const rows = await success(['inspect', ...response], host)
+    const selected = await success(['query', ...response, '--row', 'speed'], host)
+    const history = await success(['explain', ...response], host)
+    assert.deepEqual(rows.value.inspection.values[1], selected.value)
+    assert.deepEqual(rows.value.inspection.values, history.value.values)
+    const invalidPart = structuredClone(ir)
+    invalidPart.value.parts[0].parts[0].content[0].path[0] = -1
+    sample(
+      key('compile', 'inspection', 'response'),
+      'negative selector in a nested tool',
+      invalidPart,
+      false,
+    )
+    const badLocation = structuredClone(history)
+    badLocation.value.steps[3].previous.start.line = 0
+    sample(key('explain', 'inspection', 'response'), 'invalid previous span', badLocation, false)
+    const wrongReading = structuredClone(selected)
+    wrongReading.value.value = 1
+    sample(key('query', 'inspection', 'response'), 'non-text reading', wrongReading, false)
+  }
   const rule = await success(['explain', 'rule', 'Scout#1', '-f', scoutDoc.arguments.file])
   assert.deepEqual(rule.value.watches, ['Scout.warmth'])
   await success(['get', 'rules', '-f', scoutDoc.arguments.file])

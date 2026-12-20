@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H118a · 공유 검사 도구 선언과 Studio 편집 이력
+
+- `packages/cli/src/{core-inspection,inspection,index}.ts`, `build.mjs`, `examples/scout.inspector.yaml`, `tests/{inspection.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, `README.md`와 `guides/commands.ko.md`. `16c61c2`와 `78d2b57`의 공개 `compileInspectorResult`·`plan.read`·`declarationSource.span`을 사용한다. `validate|compile|inspect|query|explain inspection`이 입력값, 선택 경로, 추가·삭제·교체 순서와 이전 정의를 제공한다. 작업 공간의 `inspector` 창과 함께 등록할 수 있다. `get schema inspector`는 엔진 원본 규격이다.
+- 구현 전 3건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{inspection,command-schema,conditions,workspace,rig-contact}.test.ts` 27건, `npm --prefix packages/cli run test:schemas` 764개 컴파일, 891건 승인·941건 거부. 5초의 `40 + 20 = 60`, 속도 4와 5.5초의 `40 + 0 = 40`, 속도 3.2를 같은 도구와 기존 검사기로 대조했다. JSON·BOM/CRLF YAML에서 Studio 원문 위치 일치, 불완전한 입력은 일부 행을 내보내지 않는다. 명령 예제와 링크 84개 통과.
+- `34c7d87` 설치 검사는 엔진 세션이 별도로 만든 `inspector-iso` 패키지를 CLI 임시 트리에 복사해 `npm --offline --no-update-notifier --prefix packages/cli run test:browser`로 수행했다. Chrome 159 응답 143건, 작업자 5개 종료, 안내서 127+3개와 링크 82개 통과. 다음은 `453a487`의 접촉과 새 검사 도구를 포함한 조합으로 전체 검사·설치 검사를 진행하고 도구 행을 직접 생성·합성한다.
+
 ## 2026-12-20 KST · H117f · 리그의 지면 투영과 접촉 보고
 
 - `packages/cli/src/{core-animation,constraint-authoring,joint-contracts,rigs}.ts`, `tests/{rig-contact.test.ts,schema-contracts.mjs}`, `guides/commands.ko.md`. 코어에 추가된 `projectOn` 제약으로 단위가 아직 결정되지 않은 측정식이 입력 스키마에 포함돼 타입 검사가 실패했다. 파싱한 제약을 `constrainResult`에 넘기는 경계만 좁히고 `compileRigResult`로 단위와 공간이 일치해야만 결과를 반환한다. `inspect rig --trace`는 코어에서 생긴 접촉만 `contacts`로 내보낸다.

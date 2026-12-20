@@ -546,6 +546,30 @@ everlight query formula Scout -f "$game" --replay "$inputs" --at 5.5s --expressi
 
 `--where`는 컴포넌트와 숫자의 단일 비교다. 지원 기호는 `<`, `<=`, `==`, `!=`, `>=`, `>`다. 복합 조건은 `--predicate` 또는 질의 파일의 `predicate`에 엔진 조건식을 넣는다. `--query`와 개별 질의 옵션은 동시에 지정하지 않는다. `matched`는 개수 제한 전 결과다. 관계를 따라가려면 `--related-to entity/Scout --relation follows`처럼 출발점과 관계를 함께 지정한다. 수식과 조건식은 명시적인 참조와 등록 연산으로 작성한다. `query formula`의 예제 결과는 `warmth / speed`의 값 12.5다.
 
+## 같은 검사 도구로 여러 응답 읽기
+
+[scout.inspector.yaml](../examples/scout.inspector.yaml)은 Scout 조회의 JSON 응답을 받아 열과 보온의 합, 이동 속도를 두 줄로 표시한다. 한 번 만든 도구를 서로 다른 시각에 재사용해 보자.
+
+```sh
+panel=examples/scout.inspector.yaml
+everlight validate inspection -f "$panel" --json
+for at in 5s 5.5s; do
+  everlight inspect entity Scout -f works/expedition.compose.yaml \
+    --replay works/expedition.replay.json --at "$at" --json |
+    everlight query inspection -f "$panel" --input - --pass-through > "readings-$at.json"
+done
+everlight explain inspection -f "$panel" --json > panel-history.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./readings-5s.json').map(r=>r.value),['40 + 20 = 60','Scout · 4'])
+  a.deepEqual(require('./readings-5.5s.json').map(r=>r.value),['40 + 0 = 40','Scout · 3.2'])
+  a.deepEqual(require('./panel-history.json').value.steps[3].previous.source,['parts',0,'parts',0])"
+```
+
+- `get schema inspector`는 엔진의 검사 도구 선언 규격이다. 도구 파일을 읽을 때는 `inspection`을 쓴다. `--workspace`에서 쓰는 `inspector`는 작업 공간의 창을 가리킨다.
+- `compile inspection`은 재사용할 선언, `--emit rows`는 유효한 행과 입력 경로, `--emit steps`는 선언 순서에 따른 편집 이력을 반환한다. `inspect inspection`은 목록과 이력에 `--input`으로 읽은 값을 함께 보여 준다.
+- `query inspection --row speed`는 모든 행을 성공적으로 읽은 뒤 해당 행만 골라낸다. 입력에 필요한 필드가 없으면 선언의 첫 실패 위치를 알려 주고 일부 결과를 내보내지 않는다. `--input`의 경로는 JSON 또는 YAML의 최상위부터 시작한다. 예제의 `value`는 `--json` 응답에 들어 있는 값이다.
+- `explain inspection`은 Studio와 같은 원문 위치로 행을 추적한다. `steps[].source`는 해당 연산이고 `previous`는 교체하거나 지운 직전 정의다. `start.offset`과 `end.offset`은 UTF-16 기준으로 시작과 끝 다음을 가리킨다.
+
 ## 키프레임 트랙에서 값 읽기
 
 승강대가 한 번에 1초씩 4 m를 오르내린다. 첫 키의 `smoothStep`은 구간의 시작과 끝에서 속도가 0이 되는 방식으로 두 값을 잇는다. 마지막 키의 400 cm는 계산식에서 m로 바꾼다.

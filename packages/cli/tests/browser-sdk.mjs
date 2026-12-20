@@ -533,6 +533,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const lift = builtins + 'lift.track.yaml'
   files.push([lift, await get(join(dir, lift))])
   const walkerSkeleton = builtins + 'walker.skeleton.yaml'
+  const panelFile = builtins + 'scout.inspector.yaml'
+  const statusFile = 'scout-state.json'
+  await writeFile(join(dir, statusFile), JSON.stringify(scout))
+  files.push([panelFile, await get(join(dir, panelFile))], [statusFile, JSON.stringify(scout)])
   const grip = builtins + 'grab.rig.yaml'
   files.push([grip, await get(join(dir, grip))])
   const rigFile = 'walker.rig.json'
@@ -717,6 +721,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'inspect',
       resource: { kind: 'ui' },
       arguments: { file: dialFile, world: sceneFile, at: '1s' },
+    },
+    {
+      ...request,
+      requestId: 'readout-history',
+      verb: 'explain',
+      resource: { kind: 'inspection' },
+      arguments: { file: panelFile, input: statusFile },
     },
     {
       ...request,
@@ -1655,6 +1666,9 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['offset', 'slide', 'turn'],
     )
     assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
+    const panelHistory = byId.get('readout-history').value
+    assert.equal(panelHistory.values[1].value, 'Scout · 3.2')
+    assert.deepEqual(panelHistory.steps[3].previous.source, ['parts', 0, 'parts', 0])
     assert.deepEqual(byId.get('view-frame').value.pose.eye, [-42.5, 370, 1160])
     assert.equal(byId.get('view-frame').value.timecode, '00:15:00')
     assert.deepEqual(byId.get('view-declare').value.eye, byId.get('view-frame').value.pose.eye)

@@ -38,6 +38,7 @@ const api = new Map([
   ['streaming', 'streaming'],
   ['units', 'units'],
   ['field', 'field'],
+  ['inspection', 'inspection'],
   ['animation', 'animation'],
   ['signals', 'signals'],
   ['trials', 'trials'],

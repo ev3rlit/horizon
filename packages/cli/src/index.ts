@@ -8,6 +8,7 @@ import { routes } from './routes.js'
 import { observations } from './observations.js'
 import { measure } from './measures.js'
 import { field } from './fields.js'
+import { inspection } from './inspection.js'
 import { track } from './tracks.js'
 import { clip } from './clips.js'
 import { skeleton } from './skeletons.js'
@@ -67,6 +68,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...observations,
     measure,
     field,
+    inspection,
     track,
     keyframes,
     clip,
