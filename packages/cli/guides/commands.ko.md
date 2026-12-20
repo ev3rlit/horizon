@@ -58,6 +58,31 @@ node -e "const a=require('node:assert/strict'), e=require('./incomplete.json').e
 
 이 단계에서는 `music.f32`가 없어도 된다. 파일 내용과 범위, 다른 문서와의 연결은 실제 실행 시 검사한다. 여러 명령을 연결하면 `run pipeline`이 첫 단계를 실행하기 전에 모든 단계의 옵션을 검사한다.
 
+## 파일명과 문서 종류로 검증기 찾기
+
+`get schema`는 CLI의 명령, 응답과 선언 스키마를 제공한다. 엔진에서 파일을 여는 규칙은 `schema-set`에 있다. `get document-types`와 `export document-type`은 `-f`를 생략하면 설치된 엔진의 표준 모음을 사용한다. 아래 항구 프로젝트에서는 `.arrangement.yaml`과 `.music.json`이 같은 검증기를 가리킨다.
+
+```sh
+everlight compile schema-set --pass-through > builtin.schemaSet.json
+everlight get document-types --pass-through > builtin-types.json
+everlight validate schema-set -f examples/harbor.schemaSet.yaml --pass-through |
+  everlight inspect schema-set --stdin --pass-through > harbor-types.json
+everlight explain schema-set -f examples/harbor.schemaSet.yaml --pass-through > harbor-type-edits.json
+everlight query document-type -f examples/harbor.schemaSet.yaml \
+  --filename dusk.arrangement.yaml --pass-through > dusk-type.json
+everlight query document-type -f examples/harbor.schemaSet.yaml \
+  --filename dusk.arrangement.yaml --tag soundtrack --pass-through > cue-type.json
+everlight export document-type arrangement -f examples/harbor.schemaSet.yaml --pass-through > dusk.schema.json
+everlight export document-type music --pass-through > music.schema.json
+node -e "const a=require('node:assert/strict')
+  a.equal(require('./harbor-types.json').schemas.id,'Harbor')
+  a.equal(require('./dusk-type.json').id,'arrangement')
+  a.equal(require('./cue-type.json').id,'cue')
+  a.deepEqual(require('./dusk.schema.json'),require('./music.schema.json'))"
+```
+
+`--tag`는 문서 루트의 `kind` 값이다. 등록된 값이 있으면 파일명보다 우선한다. `--filename`은 파일을 열지 않고 이름만 검사한다. 두 기준에 맞는 항목이 없으면 `null`을 반환한다. `--inspector`로 `inspect schema-set`의 `id`, `entries`와 `steps`를 읽을 수 있다. `explain schema-set`은 교체·삭제한 항목의 이전 원문 범위도 보여 준다.
+
 ## 등록한 패키지를 골라 의존성 확인하기
 
 ```sh

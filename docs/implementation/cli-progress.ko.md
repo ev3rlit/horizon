@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H123a · 엔진의 표준 문서 모음과 프로젝트별 검증기 선택
+
+- `packages/cli/src/{core-schemas,schema-sets,index}.ts`, `build.mjs`, `examples/harbor.schemaSet.yaml`, `tests/{schema-sets.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 [문서 형식 안내서](../../packages/cli/guides/commands.ko.md#파일명과-문서-종류로-검증기-찾기). `get schema`의 CLI 계약을 유지하며 공개 `everlight-engine/schemas`로 `validate|compile|inspect|explain schema-set`, `get|query|export document-type`을 연결했다. 기본 모음이나 파일명 힌트만 조회할 때는 파일을 열지 않는다.
+- 사전 3건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{schema-sets,completion-conditions,command-schema}.test.ts` 15건, `npm --prefix packages/cli run test:schemas` 864개 컴파일·1,143건 승인·1,084건 거부, 새 예제와 링크 102개 통과. 표준 49종의 JSON Schema를 SDK와 엔진으로 전수 대조했다. 사용자 모음과 별칭, 태그 우선순위, 빈 결과, 삭제·교체 전후 원문 범위와 오류, 파일 권한, 검사기 패널을 확인했다.
+- `parts-isolated`의 원문 중 `schemas`와 `language`는 검사 당시 실제 소스와 일치했다. 설치용 사본 `artifacts/cli/phase-h123-parts.0.2.0.tgz`를 보존했다. 설치 검사와 `26eda90` 전체 검사는 결과 확인 전이다. 다음은 `create document-type` 및 `create|compose schema-set`으로 표준 모음에서 항목을 제거하고 별칭을 추가한 결과를 엔진 DSL과 대조하는 것이다.
+
 ## 2026-12-20 KST · H122c · 한 명령의 접촉과 확정 출력만 발생 기록에 연결
 
 - `packages/cli/src/{domains,sessions,core-vfx,vfx-sequence-authoring}.ts`, `examples/plate.domain.json`, `tests/{action-contact.test.ts,vfx-inputs.mjs,schema-contracts.mjs,browser-sdk.mjs}`, README와 [명중 예제](../../packages/cli/guides/commands.ko.md#명중한-지점에-불꽃-남기기). `simulate action`은 일회성 도메인에서 `act`의 성공 결과를 `action-receipt`로 반환한다. `query bursts`는 엔진 `onContact`로 대상과 이름이 맞는 출력만 기록한다. 이전과 같은 틱에 온 입력까지 포함한 `simulate domain`의 출력 3건 중 해당 명령의 1건만 전달했고 `physics.miss`일 때 표준 출력은 비었다.

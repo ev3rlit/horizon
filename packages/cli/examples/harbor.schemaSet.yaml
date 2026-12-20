@@ -1,0 +1,8 @@
+kind: schemaSet
+version: 1
+id: Harbor
+parts:
+  - {kind: useSchema, id: game, key: game, tags: []}
+  - {kind: useSchema, id: music, key: music, tags: [music]}
+  - {kind: useSchema, id: arrangement, key: music, tags: []}
+  - {kind: useSchema, id: cue, key: soundtrack, tags: [soundtrack]}

@@ -484,6 +484,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const rampFile = builtins + 'ramp.surface.json'
   const dockPoint = builtins + 'dock.point.json'
   const dockRoute = builtins + 'dock.route.yaml'
+  const formsFile = builtins + 'harbor.schemaSet.yaml'
+  files.push([formsFile, await get(join(dir, formsFile))])
   const sprayFile = builtins + 'spray.vfx.yaml'
   const deckHit = builtins + 'deck.emission.json'
   const splash = { file: sprayFile, emission: deckHit }
@@ -1300,6 +1302,15 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       resource: { kind: 'vfx-sequence' },
       arguments: { file: doubleSpray, at: '750ms' },
     },
+    ...[
+      ['forms-view', ['inspect', 'schema-set', '-f', formsFile]],
+      ['forms-source', ['explain', 'schema-set', '-f', formsFile]],
+      [
+        'forms-select',
+        ['query', 'document-type', '-f', formsFile, '--filename', 'theme.arrangement.json'],
+      ],
+      ['forms-export', ['export', 'document-type', 'arrangement', '-f', formsFile]],
+    ].map(([id, argv]) => cli([...argv, '--emit-command', '--request-id', id])),
     ...effectExamples.map(([id, argv]) => cli([...argv, '--emit-command', '--request-id', id])),
     {
       ...request,
@@ -2009,6 +2020,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       byId.get('shower-gap').value.map((x) => x.index),
       [1],
     )
+    assert.equal(byId.get('forms-select').value.key, 'music')
+    assert.equal(byId.get('forms-export').value.properties.kind.const, 'music')
     for (const [id, , expected] of effectExamples) assert.deepEqual(byId.get(id).value, expected)
     assert.deepEqual(byId.get('metal-water').value, streaks)
     assert.deepEqual(

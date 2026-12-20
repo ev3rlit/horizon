@@ -1,4 +1,5 @@
 import { packages } from './packages.js'
+import { schemaResources } from './schema-sets.js'
 import { sourceReview } from './review.js'
 import { roomResources } from './rooms.js'
 import { streamingResources } from './streaming.js'
@@ -63,6 +64,7 @@ export { execute } from './service.js'
 export function createRegistry(...extensions: Resource[]) {
   return new Registry(
     ...discovery,
+    ...schemaResources,
     packages,
     shell,
     commands,

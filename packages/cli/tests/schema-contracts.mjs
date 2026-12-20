@@ -70,6 +70,32 @@ try {
   }
   const examples = 'packages/cli/examples/'
   {
+    const form = ['-f', examples + 'harbor.schemaSet.yaml']
+    const raw = await success(['compile', 'schema-set'])
+    assert.ok(raw.value.parts.length > 0)
+    const checked = await success(['validate', 'schema-set', ...form])
+    const view = await success(['inspect', 'schema-set', ...form])
+    await success(['explain', 'schema-set', ...form])
+    assert.equal(view.value.schemas.entries.length, checked.value.entries)
+    const entry = await success(['get', 'document-type', 'arrangement', ...form])
+    const query = await success([
+      'query',
+      'document-type',
+      ...form,
+      '--filename',
+      'theme.arrangement.json',
+    ])
+    assert.deepEqual(query.value, entry.value)
+    const schema = await success(['export', 'document-type', 'arrangement', ...form])
+    assert.equal(schema.value.properties.kind.const, 'music')
+    const invalid = request(['query', 'document-type', ...form, '--tag', 'music'])
+    delete invalid.arguments.tag
+    sample(key('query', 'document-type', 'command'), 'missing document hint', invalid, false)
+    const bad = structuredClone(view)
+    bad.value.schemas.entries[0].source = ['parts', -1]
+    sample(key('inspect', 'schema-set', 'response'), 'negative type location', bad, false)
+  }
+  {
     const manifest = {
       kind: 'everlight.project',
       version: 1,

@@ -15,6 +15,7 @@ const api = new Map([
   ['authoring', 'authoring'],
   ['review', 'review'],
   ['language', 'language'],
+  ['schemas', 'schemas'],
   ['plugins', 'plugins'],
   ['persistence', 'persistence'],
   ['result', 'result'],
