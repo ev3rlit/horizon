@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H70a · 설치 안내와 패키지 문서 링크 검증
+
+- 공유 브랜치에서 기존 커밋의 식별자가 바뀌었다. `git diff --exit-code a6d2085 442433d -- packages/cli docs/implementation/cli-progress.ko.md` 차이 없음. 변경 시점까지 CLI 커밋 94건. H67–69의 새 식별자는 차례로 `32009a1`, `861943d`, `442433d`였다. 이전 기록의 해시는 작업 당시 기준이다. 현재 이력은 `git log --oneline -- packages/cli docs/implementation/cli-progress.ko.md`로 확인한다.
+- `packages/cli/README.md` 첫 조회를 앞으로 옮기고 설치에 필요한 공개 API와 작업별 예제 링크를 정리했다. `tests/{guide-links,consumer}.mjs`에서 설치한 README의 원문, 세 문서의 로컬 파일과 제목을 대조한다. `npm --prefix packages/cli run test:consumer` 설치 링크 55개와 예제 73블록 통과. 사본의 잘못된 제목·패키지 밖 경로·누락 파일은 거부했다. `artifacts/cli/phase-h70a-{consumer,links}.json` 참조.
+- 링크 검사는 현재 형식의 로컬 인라인 링크와 단순 제목을 다룬다. 외부 주소는 검사하지 않는다. 다음은 `query meter --encoding f32le`에 실제 디코딩한 입력을 넘겨 묶음 경계·표준 입력·권한·정상 종료와 오류 시 자원 회수를 검증하는 일이다.
+
 ## 2026-12-20 KST · H70 · 채널별 PCM 측정과 단위 식으로 물체 만들기
 
 - `packages/cli/src/{core,declarations,physical-authoring,pcm}.ts`, `tests/{pcm.test.ts,browser-sdk.mjs}`, `examples/chorus.pcm.yaml`, README와 명령 가이드. `create meter`는 공개 주기와 RMS·피크를 사용한다. `create motion`은 높이·중력·선택 속도·허용 범위의 원문을 따로 추적하고 코어 `motionOptions`의 기본값을 적용한다. `query meter --pcm <경로>`는 원본 숫자 범위를 검사한 뒤 Float32 채널을 `MeterPlan.read`에 넘긴다.

@@ -5,6 +5,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { bundleWorker, verifyWorker } from './browser-sdk.mjs'
+import { guideLinks } from './guide-links.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
 const manifest = JSON.parse(await readFile(join(root, 'packages/cli/package.json'), 'utf8'))
@@ -35,6 +36,12 @@ try {
     engine,
     join(output, tarball),
   ])
+  const installed = join(dir, 'node_modules/@everlight/cli')
+  const links = await guideLinks(installed)
+  assert.equal(
+    await readFile(join(installed, 'README.md'), 'utf8'),
+    await readFile(join(root, 'packages/cli/README.md'), 'utf8'),
+  )
   const bin = join(dir, 'node_modules/.bin/everlight')
   function cli(args, status = 0, input = '') {
     const result = spawnSync(bin, [...args, '--json'], {
@@ -749,6 +756,7 @@ try {
     route: route.waypoints,
     guide: guide.event,
     guideMs,
+    guideLinks: links,
     guideSnippets: commands.length + sessionCode.length + extensions.length,
     guideBlocks: { commands: commands.length, sdk: sessionCode.length + extensions.length },
     sessionGeneration: preview.generation,

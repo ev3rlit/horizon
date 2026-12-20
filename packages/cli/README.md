@@ -2,32 +2,7 @@
 
 Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하고, 변경안을 검토한 뒤 저장하는 Node.js 24용 CLI와 명령 서비스다. 기본 명령은 Studio, 브라우저, GPU, 데몬 없이 실행된다.
 
-- [명령 예제와 입력 형식](guides/commands.ko.md)
-- [PCM을 측정해 입력 기록 만들기](guides/commands.ko.md#pcm을-측정해-입력-기록-만들기)는 채널별 표본으로 실효값이나 피크를 구해 다시 재생한다.
-- [음량계와 수직 운동 실행하기](guides/commands.ko.md#음량계와-수직-운동-실행하기)는 코어 `0990724`의 두 도메인 선언에서 게임, 엔티티 또는 연결할 신호를 꺼낸다.
-- [같은 틱에 여러 신호 연결하기](guides/commands.ko.md#같은-틱에-여러-신호-연결하기)는 코어 `effb3a9`의 공개 컴파일러로 음량과 긴장도를 물리 시계에 연결한다.
-- [단위가 있는 식 계산하기](guides/commands.ko.md#단위가-있는-식-계산하기)는 코어 `e4019ee`의 `measureResult`로 단위 변환과 수치 범위를 검사한다.
-- [입력을 선언한 위치 찾기](guides/commands.ko.md#입력을-선언한-위치-찾기)는 코어 `a9db9f7`의 `languageTools().definitions`로 같은 문서의 원문 범위를 반환한다.
-- [빈 엔티티로 시작해 움직임 만들기](guides/commands.ko.md#빈-엔티티로-시작해-움직임-만들기)는 코어 `7332141`의 `entityResult`와 `override`로 부품을 추가·교체한다.
-- [여러 선언으로 게임 조립하기](guides/commands.ko.md#여러-선언으로-게임-조립하기)는 게임과 조각을 합치고 ID를 기준으로 기존 자리에 교체한다.
-- [같은 규칙을 여러 엔티티에 적용하기](guides/commands.ko.md#같은-규칙을-여러-엔티티에-적용하기)는 조건에 맞는 엔티티에만 시스템의 규칙을 연결한다.
-- [연결된 규칙을 다른 게임에 사용하기](guides/commands.ko.md#연결된-규칙을-다른-게임에-사용하기)는 시스템·컴포넌트·규칙을 조회하고 필요한 선언을 내보낸다.
-- [촬영 시각에 맞춰 관찰하기](guides/commands.ko.md#촬영-시각에-맞춰-관찰하기)는 코어 `1061b75`의 관찰 주기를 적용해 타이머와 기록의 프레임을 맞춘다.
-- [스냅샷에서 엔티티와 수식 조회하기](guides/commands.ko.md#스냅샷에서-엔티티와-수식-조회하기)는 복원한 상태 또는 지정한 시각의 값과 이후 출력을 읽는다.
-- [타이머가 다시 실행될 시각 확인하기](guides/commands.ko.md#타이머가-다시-실행될-시각-확인하기)는 코어 `aa76cee`의 `frequency`와 스냅샷의 `timers`를 사용한다.
-- [이벤트 조회와 입력 필드 검사](guides/commands.ko.md#입력-이벤트와-값의-범위-확인하기)는 코어 `da16a1c`의 `GamePlan.fieldsFor`와 `eventValueSchema`를 사용한다.
-- [고객이 지정할 수 있는 주문 항목](guides/commands.ko.md#고객이-지정할-수-있는-주문-항목-확인하기)은 코어 `f749603`의 `recordInput`과 방의 영수증 확인을 사용한다.
-- [입력 작성](guides/commands.ko.md#입력을-한-건씩-만들고-합치기)과 [입력 묶음 예약](guides/commands.ko.md#여러-입력을-한-시각에-예약하기)은 코어 `17b3588`까지 공개된 `cue`, `batch`, `cues`를 쓴다.
-- [묶음 일부를 보내고 이어서 실행](guides/commands.ko.md#묶음-일부를-보내고-이어서-실행하기)에서는 `Simulation.eventBuffer`와 스냅샷으로 성공·실패·미전송 입력을 구분한다.
-- [재생 명세와 프레임별 비교](guides/commands.ko.md#입력과-관찰-시각을-한-문서로-넘기기)는 `d19c655`부터 공개된 `recordingSchema`와 `GamePlan.replay`를 사용한다.
-- [여러 시드와 관찰값을 묶어 실행](guides/commands.ko.md#여러-시드로-실행하고-필요한-값만-모으기)에서는 `everlight-engine/trials`를 쓴다. [관찰 시각 제한과 구역·실험 미리보기](guides/commands.ko.md#실험을-원하는-시각까지만-관찰하기)에는 코어 `06d228a`의 `until`과 `reviewer`가 필요하다.
-- [Node 작업자와 재시도 정책](guides/commands.ko.md#작업자를-지정해-같은-결과-얻기)은 `TrialPlan.dispatch`와 `everlight-engine/trials/node`를 사용한다.
-- [브라우저의 모듈 작업자](guides/sdk.ko.md#브라우저에서-실험을-여러-작업자로-나누기)는 코어 `2f71414`의 `everlight-engine/trials/web`을 쓴다.
-- [구역 전환과 재방문](guides/commands.ko.md#구역을-떠났다가-돌아오기)은 `everlight-engine/streaming`의 `compileStreaming`을 사용한다. 경계를 넘는 접촉에는 `87fa940`의 `probe`와 `act`, 처리·미처리 오류 구분에는 `0e47d3c`의 `StreamEvent`가 필요하다.
-- [다른 프로세스에서 구역 이어 하기](guides/commands.ko.md#다른-프로세스에서-부두로-돌아오기)는 `replay streaming --pass-through`의 저장본을 `--saves`로 다시 읽는다.
-- [SDK 사용과 리소스 등록](guides/sdk.ko.md)
-- [매표소 조회와 조건부 수정 확장](guides/sdk.ko.md#매표소-명령을-한-번에-등록하기)
-- [사본에서 실행하는 전체 예제](examples/walkthrough.sh)
+[명령 예제](guides/commands.ko.md) · [SDK와 확장](guides/sdk.ko.md) · [전체 예제 스크립트](examples/walkthrough.sh) · [작업별 안내](#작업별-예제)
 
 ## 첫 조회
 
@@ -62,6 +37,21 @@ node --import tsx packages/cli/src/main.ts inspect entity Scout --session summit
 
 위 명령의 `DEMO`는 예제 결과의 `directory`다. 아래처럼 별도 소비 프로젝트에서 설치했다면 예제 경로는 `node_modules/@everlight/cli/examples/walkthrough.sh`다.
 
+## 작업별 예제
+
+[명령 가이드](guides/commands.ko.md)는 임시 프로젝트에 예제를 복사하는 단계부터 시작한다. 아래 절은 앞에서 만든 파일을 다시 사용한다.
+
+| 작업 | 바로가기 |
+| --- | --- |
+| 선언 만들기 | [빈 엔티티](guides/commands.ko.md#빈-엔티티로-시작해-움직임-만들기) · [게임 조립](guides/commands.ko.md#여러-선언으로-게임-조립하기) · [여러 엔티티에 규칙 적용](guides/commands.ko.md#같은-규칙을-여러-엔티티에-적용하기) · [규칙 재사용](guides/commands.ko.md#연결된-규칙을-다른-게임에-사용하기) |
+| 상태 조사 | [엔티티와 관찰식](guides/commands.ko.md#엔티티-질의와-관찰식) · [스냅샷 읽기](guides/commands.ko.md#스냅샷에서-엔티티와-수식-조회하기) · [타이머](guides/commands.ko.md#타이머가-다시-실행될-시각-확인하기) · [선언 위치](guides/commands.ko.md#입력을-선언한-위치-찾기) |
+| 소리와 물리 | [단위 계산](guides/commands.ko.md#단위가-있는-식-계산하기) · [음량계와 수직 운동](guides/commands.ko.md#음량계와-수직-운동-실행하기) · [PCM 측정](guides/commands.ko.md#pcm을-측정해-입력-기록-만들기) · [신호 연결](guides/commands.ko.md#같은-틱에-여러-신호-연결하기) |
+| 입력과 세션 | [필드 검사](guides/commands.ko.md#입력-이벤트와-값의-범위-확인하기) · [입력 작성](guides/commands.ko.md#입력을-한-건씩-만들고-합치기) · [묶음 예약](guides/commands.ko.md#여러-입력을-한-시각에-예약하기) · [부분 전송과 재개](guides/commands.ko.md#묶음-일부를-보내고-이어서-실행하기) · [세션과 구독](guides/commands.ko.md#세션과-이벤트) |
+| 반복 실험 | [재생 명세](guides/commands.ko.md#입력과-관찰-시각을-한-문서로-넘기기) · [관찰 주기](guides/commands.ko.md#촬영-시각에-맞춰-관찰하기) · [여러 시드](guides/commands.ko.md#여러-시드로-실행하고-필요한-값만-모으기) · [관찰 시각 제한](guides/commands.ko.md#실험을-원하는-시각까지만-관찰하기) · [Node 작업자](guides/commands.ko.md#작업자를-지정해-같은-결과-얻기) |
+| 월드와 작업 공간 | [변경안 확정](guides/commands.ko.md#boreal-변경안-확정하기) · [구역 전환](guides/commands.ko.md#구역을-떠났다가-돌아오기) · [다른 프로세스에서 이어 하기](guides/commands.ko.md#다른-프로세스에서-부두로-돌아오기) · [작업 공간 편집](guides/commands.ko.md#작업-공간을-별도로-편집하기) |
+| 도메인과 네트워크 | [경로, 입력과 네트워크](guides/commands.ko.md#도메인-경로-입력과-네트워크) · [주문 항목](guides/commands.ko.md#고객이-지정할-수-있는-주문-항목-확인하기) · [로컬 방](guides/commands.ko.md#방을-저장하고-조회하기) |
+| 자동화와 확장 | [명령 파일](guides/commands.ko.md#명령-파일과-오류) · [파이프라인](guides/commands.ko.md#저장한-명령으로-파이프라인-만들기) · [매표소 확장](guides/sdk.ko.md#매표소-명령을-한-번에-등록하기) · [브라우저 작업자](guides/sdk.ko.md#브라우저에서-실험을-여러-작업자로-나누기) |
+
 ## 실행 파일과 독립 설치
 
 개발 진입점은 저장소 코어 소스를 사용한다. 전용 빌드는 기존 엔진의 공개 export를 사용한다. SDK와 표현 계층이 Node 내장 모듈을 참조하거나 기본 명령이 작업 공간을 정적으로 포함하면 빌드가 실패한다. CLI 산출물을 `artifacts/cli/`에 둔다. 코어 패키지를 빌드하거나 저장소 루트 설정을 변경하지 않는다.
@@ -72,7 +62,9 @@ node artifacts/cli/dist/everlight.mjs get resources --json
 npm --prefix packages/cli run test:consumer
 ```
 
-`test:consumer`는 빈 임시 디렉터리에 두 tarball을 오프라인 설치한다. CLI와 SDK, TypeScript 공개 타입, 실행 예제 및 선택 모듈을 검사하고 임시 디렉터리를 지운다. 이 검사는 현행 코어 tarball, Node.js 24, 전이 의존성이 들어 있는 로컬 npm 캐시, Bash가 필요하다. 현재 개발 패키지 두 개는 함께 갱신해야 한다. 재생과 스냅샷 생성은 코어 `0e47d3c`의 `tryPrepare`·`trySnapshot`, 오류 표시는 `d7eee94`의 `diagnosticPage`를 사용한다. 코어 0.2.0 개발본 중 `everlight-engine/ai`의 `compileNavigation`, `everlight-engine/authoring`의 `declarationSource`, `everlight-engine/composition`의 `expandGame`, `everlight-engine/network`의 `replicationContractSchema`와 `replicatedFields`, `everlight-engine/persistence`의 저장 API와 `everlight-engine/review`의 `reviewer`, `everlight-engine/language`의 `languageTools`를 내보내는 빌드가 필요하다. 플러그인을 선택하려면 `everlight-engine/plugins`가 필요하다. 오류 전파 분석과 값이 있는 도메인 명령은 각각 코어 `32d3d43`의 `plan.failurePaths`, `907f4b5`의 `commandInputSchema`와 `acceptsArgument`를 사용한다. 네트워크 행동과 응답 조회는 `5afe283`의 `replica.act`와 `e496406`의 `remote.confirm`이 필요하다. [로컬 방](guides/commands.ko.md#방을-저장하고-조회하기)은 같은 네트워크 패키지의 `plan.rooms`, `roomSchema`, `inspectRoom`과 `projectRoom`을 사용한다.
+`test:consumer`는 빈 임시 디렉터리에 두 tarball을 오프라인 설치한다. CLI 실행 파일과 SDK, 공개 TypeScript 타입, 실행 예제 및 선택 모듈을 검사하고 임시 디렉터리를 지운다. Node.js 24, Bash, 전이 의존성이 들어 있는 로컬 npm 캐시가 필요하다.
+
+코어 개발본은 공개 API가 바뀌어도 버전이 `0.2.0`으로 같을 수 있다. 두 패키지의 호환성은 실제 설치 검사로 확인한다. 예를 들어 `everlight-engine/domains`에서 `domainFeatures`, `compileMeterResult`, `motionOptions`를 내보내고 `everlight-engine/signals`에서 `compileSignalsResult`를 제공해야 한다. 가져오기 오류가 나면 사용한 엔진 파일의 공개 API와 작업 중인 소스를 비교한다. CLI 빌드는 코어 tarball을 갱신하지 않는다.
 
 직접 설치하려면 두 tarball을 **별도 소비 프로젝트**에 복사하고 그 디렉터리에서 실행한다. 레지스트리에 배포한 패키지를 전제하지 않는다.
 
@@ -100,7 +92,7 @@ Bash에서는 `source node_modules/@everlight/cli/completions/everlight.bash`를
 | `--emit-command` | 대상 명령을 실행하지 않고 정규 명령 선언 한 건을 내보낸다. [여러 명령을 하나로 합성](guides/commands.ko.md#저장한-명령으로-파이프라인-만들기)할 수 있다. |
 | `watch events --format ndjson` | 확정된 이벤트를 줄마다 한 건씩 전달한다. 중간에 실패하면 stderr에 오류 응답 한 건을 쓰고 1로 종료한다. |
 
-전달할 선언과 편집한 문서는 코어 `d64b6b7`의 `declarationWriter`로 내보낸다. JSON은 한 줄로 전달하고 저장하는 파일에는 들여쓰기를 적용한다. YAML은 공유된 수식을 위치마다 펼치고 문자열에 따옴표를 붙인다. 출력기 한도는 JSON 트리 깊이 64, 노드 250,000개와 4 MiB다. 압축한 JSON이 작아도 출력 과정의 들여쓰기나 공유된 값의 확장으로 한도를 초과할 수 있다.
+전달할 선언과 편집한 문서는 코어의 `declarationWriter`로 내보낸다. JSON은 한 줄로 전달하고 저장하는 파일에는 들여쓰기를 적용한다. YAML은 공유된 수식을 위치마다 펼치고 문자열에 따옴표를 붙인다. 출력기 한도는 JSON 트리 깊이 64, 노드 250,000개와 4 MiB다. 압축한 JSON이 작아도 출력 과정의 들여쓰기나 공유된 값의 확장으로 한도를 초과할 수 있다.
 
 파일은 `-f` 또는 `--file`로 지정한다. `--stdin`과 `-f -`는 표준 입력으로 완결된 문서 하나를 읽는다. `.json`, `.yaml`, `.yml`을 지원한다. 표준 입력이 `{` 또는 `[`로 시작하면 JSON으로 해석한다. 중괄호를 쓴 YAML은 `--input-format yaml`로 명시한다. 중복 키, YAML 별칭, 잘린 문서, 보조 입력과의 표준 입력 중복을 거부한다. 명령은 비대화형이다. `--timeout`은 표준 입력 및 이벤트 구독의 밀리초 대기 한도다. 기본은 10,000이고 범위는 1~600,000이다. 동기 컴파일의 CPU 시간은 제한하지 않는다.
 
