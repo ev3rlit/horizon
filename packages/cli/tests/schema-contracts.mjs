@@ -751,6 +751,21 @@ try {
     const mixedTrack = request([...apply, '--with', '-'])
     mixedTrack.arguments.frame = 120
     sample(key('compose', 'camera', 'command'), 'a selected frame and a full path', mixedTrack, false)
+    const choice = ['camera', '-f', examples + 'starter.world.json', '--pose', '-', '--at', '2s']
+    const editing = { ...previewHost, stdin: async () => JSON.stringify(free.value) }
+    const proposal = await success(['plan', ...choice, '--pass-through'], editing)
+    const estimate = await success(['diff', ...choice], editing)
+    const changed = await success(['apply', 'camera-edit', '--stdin', '--dry-run'], {
+      ...previewHost,
+      stdin: async () => JSON.stringify(proposal.value),
+    })
+    assert.deepEqual(changed.value, estimate.value)
+    const invalidUndo = structuredClone(changed)
+    delete invalidUndo.value.undo.expectedRevision
+    sample(key('apply', 'camera-edit', 'response'), 'unversioned camera undo', invalidUndo, false)
+    const unpinned = structuredClone(proposal)
+    delete unpinned.value.expectedRevision
+    sample(key('plan', 'camera', 'response'), 'unversioned camera proposal', unpinned, false)
     const live = await success(['run', 'world', '--stdin', '--bookmark', 'look'], host)
     const sampled = await success(['simulate', 'world', '--stdin', '--bookmark', 'look'], host)
     assert.deepEqual(live.value.frame.pose, sampled.value.frame.pose)

@@ -121,6 +121,7 @@ export function documentSource(
     )
   return {
     value: doc.value,
+    span: source.span,
     trace: source.trace,
     diagnose: source.diagnose,
     diagnoseWith: source.diagnoseWith,

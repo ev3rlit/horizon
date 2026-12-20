@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H117e · 카메라 변경안 고정과 버전이 있는 적용·취소
+
+- `packages/cli/src/{input,camera-authoring,camera-edits,cameras}.ts`, `tests/{camera-edits.test.ts,schema-contracts.mjs}`, `README.md`와 `guides/commands.ko.md`. `plan|diff|set|apply camera`와 `diff|apply camera-edit`는 전체 경로를 기준 버전에 묶어 입력 자세 파일이 없어도 같은 키를 적용한다. 변경안, 취소와 재적용 모두 저장 직전까지 버전을 확인한다. 실제 쓰기 전에는 원문을 다시 읽는 경로로 월드의 일치 여부를 검사한다.
+- 구현 전 3건 실패. 키 수가 같은 변경에서 주석과 `400.00` 표기가 사라지는 문제도 별도로 재현했다. `declarationSource.span`으로 바뀐 숫자만 교체하고 추가·삭제로 키 수가 달라질 때만 경로 전체를 다시 쓴다. 이 경우 목록 안의 주석과 숫자 표기가 달라질 수 있다. 월드 나머지 바이트는 유지한다. 입력과 차이가 없으면 저장하지 않는다.
+- 전용 tsc와 `node --import tsx --test packages/cli/tests/{camera-edits,camera-authoring,bookmark-authoring,camera,world,completion-conditions,command-schema}.test.ts` 37건, `npm --prefix packages/cli run test:schemas` 754개 컴파일, 868건 승인·926건 거부. BOM·CRLF, YAML 세 표기, 주석과 숫자 보존, 확정 직전 경합, 읽기 전용 모드, 중복 적용과 버전 충돌, 가이드의 취소 및 링크 82개를 확인했다.
+- 최신 API가 있는 코어 세션의 별도 `artifacts/engine/inspector-iso/artifacts/everlight-engine-0.2.0.tgz`를 확인했다. 다음은 이 설치본으로 패키지 경계를 확인하고 `16c61c2`의 검사 도구 선언을 CLI의 독립적인 도구로 연결한다.
+
 ## 2026-12-20 KST · H117d · Studio의 키 삽입 규칙과 경로 교체
 
 - `packages/cli/src/{camera-authoring,bookmark-authoring,cameras,camera-frame,core-camera}.ts`, `tests/{camera-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 `guides/commands.ko.md`. `compose camera`는 `--with`로 경로 전체, `--bookmark`로 복원한 키, `--pose`와 시각으로 새 키를 적용한다. Studio와 동일한 `setKey`와 공개 `world`·`override`·`camera`로 새 월드를 합성한다. 작성 가능한 자세와 보간된 자세의 좌표 범위는 구분했다.

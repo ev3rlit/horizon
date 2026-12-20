@@ -15,6 +15,7 @@ import { operation, type Resource } from './registry.js'
 import { bookmarkNames, conditions, input, open, selection, selector } from './camera-source.js'
 import { bookmarkRecipes } from './bookmark-authoring.js'
 import { composeCamera } from './camera-authoring.js'
+import { cameraEdit, cameraChanges } from './camera-edits.js'
 
 const frame = z.strictObject({
   world: z.string(),
@@ -24,6 +25,7 @@ const frame = z.strictObject({
   pose: cameraPose,
 })
 export const cameraResources: Resource[] = [
+  cameraEdit,
   {
     kind: 'camera',
     aliases: ['cameras'],
@@ -37,6 +39,7 @@ export const cameraResources: Resource[] = [
     suggestions: { bookmark: bookmarkNames },
     operations: [
       composeCamera,
+      ...cameraChanges,
       operation({
         ...readFile,
         verb: 'get',

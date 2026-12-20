@@ -1955,6 +1955,35 @@ node -e "const a=require('node:assert/strict'),keys=require('./pass.loop.keys.js
 - `--bookmark ridge`만 지정하면 저장한 시점과 프레임으로 키를 만든다. 경로에 있는 키만 바꾸며 북마크는 그대로다.
 - `--with pass.loop.keys.json`으로 전체 경로를 교체할 수 있다. 새 경로가 짧아져 원래 월드의 북마크를 읽을 수 없으면 오류가 그 북마크를 가리킨다. 합성 입력 파일은 덮어쓰지 않는다.
 
+### 경로 편집을 검토하고 적용하기
+
+대상 월드를 직접 수정하려면 `plan camera`로 기준 버전과 각 시각의 변경 전후를 확인한다. `--pass-through`는 대상, 기준 버전, 완성된 경로를 담은 `camera-edit`를 반환한다. 계획에 사용한 자세 파일이 나중에 바뀌어도 이 경로가 적용된다. 예제는 월드 **사본**만 편집한다.
+
+```sh
+cp examples/starter.world.json take.world.json
+everlight query camera -f take.world.json --at 0s --pass-through |
+  everlight plan camera -f take.world.json --frame 240 --pose - --pass-through > take.edit.json
+everlight diff camera-edit -f take.edit.json --json > take.diff.json
+everlight apply camera-edit -f take.edit.json --dry-run --read-only --json > take.dry.json
+node -e "const a=require('node:assert/strict'),p=require('./take.diff.json').value
+  a.deepEqual(p,require('./take.dry.json').value)
+  a.equal(p.changes[0].at,10)
+  a.equal(p.changes[0].before,null)
+  a.equal(require('./take.world.json').camera.length,2)"
+everlight apply camera-edit -f take.edit.json --json > take.applied.json
+node -e "const a=require('node:assert/strict'),p=require('./take.applied.json').value
+  a.equal(p.applied,true)
+  a.equal(require('./take.world.json').camera.length,3)
+  console.log(JSON.stringify(p.undo))" |
+  everlight apply camera-edit --stdin --json > take.undone.json
+node -e "require('node:assert/strict').deepEqual(
+  require('./take.world.json'),require('./examples/starter.world.json'))"
+```
+
+`diff camera`, `plan camera`, `set camera`와 `apply camera`의 입력 방식은 `compose camera`와 같다. 변경 대상은 `-f` 또는 `--world`로 지정한 일반 파일이다. `set`과 `apply`의 실제 쓰기에는 `--expected-revision`이 필요하며, `apply camera-edit`는 계획에 기록된 버전도 확인한다. 다른 곳이 바뀌었으면 `revision.conflict`로 거부한다.
+
+키 수가 같으면 바뀐 숫자의 원문만 교체한다. 추가·삭제로 키 수가 달라지면 `camera` 목록을 다시 쓰므로 그 안의 주석과 표기가 달라질 수 있다. 나머지 바이트는 유지한다. `undo`는 직전의 경로 값을 복원한다. 차이가 없으면 파일 교체와 `undo`가 모두 생략된다.
+
 ## Boreal 변경안 확정하기
 
 ```sh
