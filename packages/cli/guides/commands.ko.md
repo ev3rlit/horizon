@@ -358,6 +358,7 @@ node -e "const a=require('node:assert/strict'), v=require('./fall.result.json').
 - `get schema meter`와 `get schema motion`으로 입력 스키마를 읽는다. `motion`의 원문과 실행 결과에는 코어의 `kind: verticalBody`가 들어 있다. `validate`의 `kind`는 요청한 리소스 이름이다.
 - 기본 `compile` 결과는 독립 실행할 게임이다. `--emit entity`는 엔티티, `--emit amplitude`는 음량계의 출력 신호, `--emit gravity`는 물체의 입력 포트를 반환한다. 각 포트에는 단위, 허용 구간과 갱신 주기가 있다.
 - `replay meter`와 `replay motion`에는 `--replay`를 지정한다. `inspect entity`, `get timers`, `create snapshot`, `create session`에서도 두 원문을 사용할 수 있다. 물체는 초당 60번 높이와 속도를 갱신한다. 이 모델에는 지면 충돌과 공기 저항이 없다.
+- 계산 결과가 유한수 범위를 넘으면 실행이 멈춘다. `error.path`에는 생성된 적분 규칙의 경로가 남고 `locations[].source`는 원문의 `height` 또는 `velocity`를 가리킨다. 별도 재생 파일의 잘못된 이벤트는 그 파일의 해당 입력에서 확인할 수 있다.
 
 ### PCM을 측정해 입력 기록 만들기
 

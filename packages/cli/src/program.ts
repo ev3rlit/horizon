@@ -6,6 +6,7 @@ import {
   compileDomain,
   compileMeterResult,
   compileMotionResult,
+  motionSource,
   game,
   compileScenario,
   compileSignalsResult,
@@ -145,11 +146,16 @@ export async function programSource(
     const part = main.interpret((raw) =>
       actual === 'meter' ? unwrap(compileMeterResult(raw)) : unwrap(compileMotionResult(raw)),
     )
-    const plan = compileGame(game(part.entity))
-    // The standalone domain documents do not contain the generated ECS
-    // rules. Only external inputs have source coordinates during playback.
+    // The reviewer uses the same trace to project integration failures
+    // back to height or velocity. Replay cues live in another source.
+    if (actual === 'motion') main.trace('entities', 0, ['id'], motionSource)
     const project: Diagnose = (error) =>
-      error.path[0] === 'inputs' && replay ? replay.diagnose(error) : []
+      error.path[0] === 'inputs' && replay
+        ? replay.diagnose(error)
+        : actual === 'motion'
+          ? main.diagnose(error)
+          : []
+    const plan = located(project, () => compileGame(game(part.entity)))
     return {
       kind: actual,
       doc,

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H72 · 생성한 운동 규칙에서 원문의 높이·속도까지 추적
+
+- `packages/cli/src/{core,program}.ts`, `tests/{motion-locations.test.ts,browser-sdk.mjs}`, `guides/commands.ko.md`. 코어 `motionSource`를 등록해 실행과 엔티티 조회의 `math.nonFinite`가 실패한 대입식의 원문을 가리키게 했다. 중단 상태·코어 경로를 보존하고 잘못된 이벤트는 별도 재생 파일에서 찾는다.
+- `node --import tsx --test packages/cli/tests/motion-locations.test.ts` 3건 및 CLI 전용 tsc 통과. 변경 전 원문 위치가 누락된 것을 확인했다. JSON·YAML 결과를 공개 `reviewer().preview`와 대조했다. `npm --prefix packages/cli run test:browser` 설치 시나리오·문서 예제 74개·실제 Chrome Worker와 CLI 응답 68건 통과(`artifacts/cli/phase-h72-browser.json`). 전체 TypeScript 테스트는 다음 단위와 함께 재실행한다.
+- 이번 위치 매핑은 독립 운동 선언 범위다. 다음은 `compileScenario`가 제공하는 배선을 검증·그래프·재생에 노출하고, 배포 IR 재생 상태가 원문과 일치하면서 원문에만 있는 연결을 만들어내지 않는지 확인한다.
+
 ## 2026-12-20 KST · H71a · 물소리와 바람에서 측정한 신호를 실제 게임에 재생
 
 - `packages/cli/tests/audio-field.mjs`, `package.json`, README. `npm --prefix packages/cli run test:audio`는 FFmpeg·FFprobe로 `assets/field-audio/{water,wind}.ogg`를 디코딩하고 독립적인 `astats`를 구한다. CLI로 물체·음량계와 두 포트를 꺼내 공개 `atTick/remap/bind`로 연결하고, CLI로 게임·신호 조립과 측정·재생·스냅샷 복원을 실행한다. 원본은 읽기만 하며 임시 PCM은 닫은 뒤 지운다.

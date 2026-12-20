@@ -465,7 +465,21 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   ;[0.5, -0.5, -0.5, 0.5, 0, 0, 0, 0].forEach((sample, i) => bytes.writeFloatLE(sample, i * 4))
   await writeFile(join(dir, choir), bytes)
   files.push([choir, [...bytes]])
+  const overflow = 'overflow.motion.json'
+  const falling = parseYaml(await get(join(dir, stone)))
+  falling.clock.trigger.count = 1
+  falling.height.value = falling.velocity.value = Number.MAX_VALUE
+  const fault = JSON.stringify(falling)
+  await writeFile(join(dir, overflow), fault)
+  files.push([overflow, fault])
   const freight = [
+    {
+      ...request,
+      requestId: 'motion-overflow',
+      verb: 'simulate',
+      resource: { kind: 'motion' },
+      arguments: { file: overflow, at: '1s' },
+    },
     {
       ...request,
       requestId: 'binary-chorus',
@@ -754,7 +768,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     ...freight.map((cmd) =>
       cli(
         ['--request', '-', '--read-only'],
-        ['command-location', 'cruise-mismatch'].includes(cmd.requestId) ? 1 : 0,
+        ['command-location', 'cruise-mismatch', 'motion-overflow'].includes(cmd.requestId) ? 1 : 0,
         JSON.stringify(cmd),
       ),
     ),
@@ -901,6 +915,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       byId.get('survey-timers').value.items.map(({ due }) => due),
       [1000020, 1016667],
     )
+    assert.equal(byId.get('motion-overflow').error.code, 'math.nonFinite')
+    assert.deepEqual(byId.get('motion-overflow').locations[0].source, ['height'])
     assert.equal(byId.get('first-shot').value.due, 33333)
     assert.equal(byId.get('new-music').value.analysis.kind, 'rms')
     assert.deepEqual(byId.get('binary-chorus').value, byId.get('measure-chorus').value)

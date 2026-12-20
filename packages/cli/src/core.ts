@@ -51,6 +51,7 @@ export {
   motionOptions,
   compileMeterResult,
   compileMotionResult,
+  motionSource,
   meterSchema,
   motionSchema,
   acceptsArgument,
