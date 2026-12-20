@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H120c · 설치한 코어 식별과 관절 회전 비교 범위
+
+- `packages/cli/tests/{browser-sdk.mjs,browser-comparison.test.ts,consumer.mjs}`와 README. `leg-contact`의 Knee·Ankle·Sole, `leg-timeline`의 발끝 쿼터니언만 허용 오차 `Number.EPSILON` 내에서 비교한다. 기존 그립 두 관절은 `2 × Number.EPSILON`을 유지한다. 나머지는 전체 구조·값 일치가 필요하다. 실행 결과는 변경하지 않는다.
+- 사전 검사 2건 실패·1건 통과. 전용 tsc와 `node --import tsx --test packages/cli/tests/browser-comparison.test.ts` 3건 통과. 작은 위치·접촉 차이, 적용 밖 관절, 과도한 오차와 잘린 회전을 거부했다. `node --check packages/cli/tests/consumer.mjs`에서 변수 중복을 수정하고 재검사했다. 없는 tarball 및 잘못된 확장자 모두 설치 전에 실패했다. 링크 94개, 루트 공개 빌드로 `node artifacts/cli/dist/everlight.mjs inspect vfx -f packages/cli/examples/spray.vfx.yaml --json` 통과.
+- 코어의 `vfx-ui-isolated.path` 배포본을 CLI 전용 폴더로 복사해 비교했다. 기본 경로에는 기존 버전의 같은 이름 패키지가 있다. 다음은 `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-h121-vfx-ui.0.2.0.tgz npm --offline --no-update-notifier --prefix packages/cli run test:browser`로 설치한 파일의 SHA-256과 모든 예제·Worker 응답을 확인한다.
+
 ## 2026-12-20 KST · H121a · 물방울과 파문의 계획·프레임·배열 읽기
 
 - `packages/cli/src/{core,core-vfx,vfx,vfx-contracts,vfx-plan,index,core-inspection,schema-variants,inspection,spatial-inspection}.ts`, `build.mjs`, `tests/{vfx.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `examples/{spray.vfx.yaml,deck.emission.json}`, README와 명령 안내서. `validate|compile|inspect|query vfx`가 `everlight-engine/vfx`의 계획, `spawn`, `read`, `readInto`를 사용한다. 프레임 대신 요약을 읽는 검사기를 지면·필드와 공유한다. 발생 지점 입력 오류와 원문 위치를 보존한다.

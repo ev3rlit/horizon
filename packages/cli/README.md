@@ -69,6 +69,8 @@ npm --prefix packages/cli run test:consumer
 
 `test:consumer`는 빈 임시 디렉터리에 두 tarball을 오프라인 설치한다. CLI 실행 파일과 SDK, 공개 TypeScript 타입, 실행 예제 및 선택 모듈을 검사하고 임시 디렉터리를 지운다. Node.js 24, Bash, 전이 의존성이 들어 있는 로컬 npm 캐시가 필요하다.
 
+`test:consumer`와 `test:browser`는 기본적으로 `artifacts/everlight-engine-0.2.0.tgz`를 사용한다. 코어 팀이 다른 위치에 패키지를 만들었으면 `EVERLIGHT_ENGINE_TARBALL=/absolute/path/everlight-engine-0.2.0.tgz npm --prefix packages/cli run test:browser`로 그 파일을 지정할 수 있다. 상대 경로의 기준은 저장소 루트다. 실제로 설치한 복사본의 SHA-256은 검사 로그와 `artifacts/cli/consumer.json`의 `engineSha256`에 남는다. 저장소 안에서 직접 실행하는 `artifacts/cli/dist/everlight.mjs`는 루트의 공개 빌드인 `dist/core`를 사용한다.
+
 코어 개발본은 공개 API가 바뀌어도 버전이 `0.2.0`으로 같을 수 있다. 두 패키지의 호환성은 실제 설치 검사로 확인한다. 예를 들어 `everlight-engine/domains`에서 `domainFeatures`, `compileMeterResult`, `motionOptions`를 내보내고 `everlight-engine/signals`에서 `compileSignalsResult`와 `observeSignal`을 제공해야 한다. 화면을 읽으려면 `everlight-engine/ui`의 `Screen.tryCommit`과 `Screen.tryPresent`도 필요하다. 리그에는 `everlight-engine/animation`의 `compileRigResult`, `constrainResult`, `RigPlan.trace`가 필요하다. 제약 목표의 원문 범위는 `reviewer().preview`가 `traceConstraints`를 지원할 때 제공된다. 입자 효과에는 `everlight-engine/vfx`의 `compileVfxResult`와 `inspectVfx`가 필요하다. 가져오기 오류가 나면 사용한 엔진 파일의 공개 API와 작업 중인 소스를 비교한다. CLI 빌드는 코어 tarball을 갱신하지 않는다.
 
 직접 설치하려면 두 tarball을 **별도 소비 프로젝트**에 복사하고 그 디렉터리에서 실행한다. 레지스트리에 배포한 패키지를 전제하지 않는다.

@@ -1,5 +1,6 @@
 // Use the core session's existing tarball. Never package or rebuild the engine here.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -11,11 +12,9 @@ const root = resolve(import.meta.dirname, '../../..')
 const manifest = JSON.parse(await readFile(join(root, 'packages/cli/package.json'), 'utf8'))
 const output = join(root, 'artifacts/cli')
 const { tarball } = JSON.parse(await readFile(join(output, 'build.json'), 'utf8'))
-const engine = join(
-  root,
-  'artifacts',
-  'everlight-engine-' + manifest.dependencies['everlight-engine'] + '.tgz',
-)
+const engineFile = 'everlight-engine-' + manifest.dependencies['everlight-engine'] + '.tgz'
+const engineSource = resolve(root, process.env.EVERLIGHT_ENGINE_TARBALL ?? join('artifacts', engineFile))
+assert.ok(engineSource.endsWith('.tgz'), 'EVERLIGHT_ENGINE_TARBALL must point to a local .tgz file')
 const dir = await mkdtemp(join(tmpdir(), 'everlight-cli-consumer-'))
 const execute = (bin, args) =>
   execFileSync(bin, args, {
@@ -25,6 +24,14 @@ const execute = (bin, args) =>
     stdio: ['ignore', 'pipe', 'inherit'],
   })
 try {
+  // Several snapshots can share a version during development. Install and
+  // fingerprint the same private copy even if the original is republished.
+  const engine = join(dir, engineFile)
+  await copyFile(engineSource, engine)
+  const engineSha256 = createHash('sha256')
+    .update(await readFile(engine))
+    .digest('hex')
+  console.log('Engine SHA-256', engineSha256)
   await writeFile(join(dir, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
   execute('npm', [
     'install',
@@ -36,6 +43,11 @@ try {
     engine,
     join(output, tarball),
   ])
+  const installedEngine = JSON.parse(
+    await readFile(join(dir, 'node_modules/everlight-engine/package.json'), 'utf8'),
+  )
+  assert.equal(installedEngine.name, 'everlight-engine')
+  assert.equal(installedEngine.version, manifest.dependencies['everlight-engine'])
   const params = [
     '-f',
     'works/expedition.compose.yaml',
@@ -788,6 +800,7 @@ try {
     packages: [...packages].sort(),
     tarball,
     engine: tree.dependencies['everlight-engine'].version,
+    engineSha256,
     scout: direct.value.status.values,
     studioRequired: false,
     streamedFailure: stopped.observed.events.map((e) => e.kind),

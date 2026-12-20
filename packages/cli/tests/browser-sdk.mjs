@@ -35,23 +35,39 @@ export async function bundleWorker(dir) {
   return built.outputFiles[0]
 }
 
-// V8's trigonometric implementations in Node and Chrome can differ by a few
-// representable values. Keep the rest of the wire response exact, including
-// all other angles, positions, the solver result and source ranges.
+// Node and Chrome differ in the last bits of the trigonometric results for
+// these three poses. Keep all other joints, positions and solver data exact.
 export function assertWorkerResponse(actual, expected) {
-  if (expected.requestId !== 'grip-preview') return assert.deepEqual(actual, expected)
+  const id = expected.requestId
+  if (!['grip-preview', 'leg-timeline', 'leg-contact'].includes(id))
+    return assert.deepEqual(actual, expected)
   const checked = structuredClone(actual)
-  for (const name of ['Elbow', 'Wrist']) {
-    const joint = checked.value.posture.pose.joints[name]
-    const reference = expected.value.posture.pose.joints[name].rotation
-    assert.equal(joint.rotation.length, reference.length)
+  function compare(joint, reference, label, tolerance = Number.EPSILON) {
+    assert.equal(joint.rotation.length, 4)
+    assert.equal(reference.rotation.length, 4)
     for (const [index, value] of joint.rotation.entries()) {
       assert.ok(
-        Number.isFinite(value) && Math.abs(value - reference[index]) <= 2 * Number.EPSILON,
-        name + '.rotation[' + index + '] differs from the Node pose',
+        Number.isFinite(value) && Math.abs(value - reference.rotation[index]) <= tolerance,
+        label + '.rotation[' + index + '] differs from the Node pose',
       )
     }
-    joint.rotation = reference
+    joint.rotation = reference.rotation
+  }
+  if (id === 'grip-preview') {
+    for (const name of ['Elbow', 'Wrist'])
+      compare(
+        checked.value.posture.pose.joints[name],
+        expected.value.posture.pose.joints[name],
+        name,
+        2 * Number.EPSILON,
+      )
+  } else if (id === 'leg-contact') {
+    for (const name of ['Knee', 'Ankle', 'Sole'])
+      compare(checked.value.pose.joints[name], expected.value.pose.joints[name], name)
+  } else {
+    assert.equal(checked.value.frames.length, expected.value.frames.length)
+    for (const [index, frame] of checked.value.frames.entries())
+      compare(frame.tip, expected.value.frames[index].tip, 'tip at ' + index)
   }
   assert.deepEqual(checked, expected)
 }
