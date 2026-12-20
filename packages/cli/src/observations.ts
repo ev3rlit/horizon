@@ -1,22 +1,14 @@
 import { z } from 'zod'
-import {
-  compileGame,
-  expressionSchema,
-  conditionSchema,
-  type GamePlan,
-  type Observation,
-  type Simulation,
-} from './core.js'
+import { expressionSchema, conditionSchema, type GamePlan, type Simulation } from './core.js'
 import { authorObservations } from './expression-authoring.js'
-import { folded, passThrough, runFile } from './contracts.js'
-import { assertSessionSource, inspectSession, projectSource, reference } from './checkpoints.js'
+import { folded, passThrough, readFile, runFile } from './contracts.js'
+import { observationSource } from './observation-source.js'
 import { entity } from './entities.js'
-import { comparisonInputs, inputPath, located, readOperand, type Diagnose } from './input.js'
+import { located, type Diagnose } from './input.js'
 import { sessionRef } from './journal.js'
-import { inspectPlan } from './plan-source.js'
-import { author, entityId, exactPlay, atOrTick, timeline, withTick } from './program.js'
+import { author, entityId, exactPlay, atOrTick, timeline, type Playback } from './program.js'
 import { inputFile, unwrap } from './protocol.js'
-import { operation, type Resource } from './registry.js'
+import { operation, type Call, type Resource } from './registry.js'
 
 const path = z.array(z.union([z.string(), z.number()]))
 const metadata = z.strictObject({
@@ -35,19 +27,34 @@ const inspect = z
   .omit({ trace: true })
 const explain = z.strictObject({ ...author, expression })
 type Kind = 'formula' | 'predicate'
-function compile(kind: Kind, plan: GamePlan, id: string, raw: unknown) {
-  return kind === 'formula' ? unwrap(plan.formula(id, raw)) : unwrap(plan.predicate(id, raw))
-}
-function describe(
-  kind: Kind,
-  id: string,
-  observation: Observation<number> | Observation<boolean>,
-  run?: Simulation,
-) {
-  const { evaluate, ...details } = observation
-  const info = { kind, entity: id, ...details }
-  if (!run) return info
-  return { ...info, time: run.time, value: unwrap<number | boolean>(evaluate(run)) }
+async function reader(kind: Kind, call: Call, args: Playback & { expression: string }) {
+  const { input, inspect, query } = await observationSource(call, args, args.expression, 'expression')
+  const entity = call.command.resource.id!
+  const diagnose: Diagnose = (error) =>
+    error.code === 'observation.reference' && error.path[0] === 'entity' ? [] : input.diagnose(error)
+  function compile(plan: GamePlan) {
+    const { evaluate, ...details } = located(diagnose, () =>
+      kind === 'formula'
+        ? unwrap(plan.formula(entity, input.value))
+        : unwrap(plan.predicate(entity, input.value)),
+    )
+    return {
+      info: { kind, entity, ...details },
+      read: (run: Simulation) => located(diagnose, () => unwrap<number | boolean>(evaluate(run))),
+    }
+  }
+  return {
+    async explain() {
+      const { plan, session } = await inspect()
+      const { info } = compile(plan)
+      return session ? { ...info, session } : info
+    },
+    query: () =>
+      query((plan) => {
+        const { info, read } = compile(plan)
+        return (run) => ({ ...info, time: run.time, value: read(run) })
+      }),
+  }
 }
 
 function resource(kind: Kind): Resource {
@@ -67,50 +74,33 @@ function resource(kind: Kind): Resource {
     identifiers: entity.identifiers,
     operations: [
       ...authorObservations(kind),
-      ...(['explain', 'query'] as const).map((verb) =>
-        operation({
-          ...runFile,
-          verb,
-          id: 'required',
-          session: 'optional',
-          summary:
-            verb === 'query'
-              ? 'Evaluate the ' + kind + ' at the selected simulation time'
-              : 'Compile the ' + kind + ' and list reads, operations and potential failures',
-          args: verb === 'query' ? inspect : explain,
-          conditions: verb === 'query' ? [atOrTick] : undefined,
-          result: verb === 'query' ? z.union([result, result.shape.value]) : description,
-          async run({ command, env: host }, args) {
-            assertSessionSource(command)
-            const env = comparisonInputs(host)
-            const valueOnly = 'emit' in args && args.emit === 'value'
-            const id = command.resource.id!
-            if (!command.context.session) inputPath(args)
-            const input = await readOperand(env, args.expression, 'expression')
-            const diagnose: Diagnose = (error) =>
-              error.code === 'observation.reference' && error.path[0] === 'entity'
-                ? []
-                : input.diagnose(error)
-            function project(plan: GamePlan) {
-              const observation = located(diagnose, () => compile(kind, plan, id, input.value))
-              return (run?: Simulation) => located(diagnose, () => describe(kind, id, observation, run))
-            }
-            if (command.context.session)
-              return inspectSession(env, command.context.session, (run, doc, revision) => {
-                const view = project(compileGame(run.ir))(verb === 'query' ? run : undefined)
-                return valueOnly && 'value' in view
-                  ? view.value
-                  : { ...view, session: reference(doc, revision) }
-              })
-            if (verb === 'explain') return project((await inspectPlan(env, args)).plan)()
-            const { observation, tick } = await projectSource(env, args, (ir, data) => {
-              const observe = project(data?.plan ?? compileGame(ir))
-              return (run) => ({ observation: observe(run) })
-            })
-            return valueOnly && 'value' in observation ? observation.value : withTick(observation, tick)
-          },
-        }),
-      ),
+      operation({
+        ...readFile,
+        verb: 'explain',
+        id: 'required',
+        session: 'optional',
+        summary: 'Compile the ' + kind + ' and list reads, operations and potential failures',
+        args: explain,
+        result: description,
+        async run(call, args) {
+          return (await reader(kind, call, args)).explain()
+        },
+      }),
+      operation({
+        ...runFile,
+        verb: 'query',
+        id: 'required',
+        session: 'optional',
+        summary: 'Evaluate the ' + kind + ' at the selected simulation time',
+        args: inspect,
+        conditions: [atOrTick],
+        result: z.union([result, result.shape.value]),
+        async run(call, args) {
+          const view = await reader(kind, call, args)
+          const observation = await view.query()
+          return args.emit === 'value' ? observation.value : observation
+        },
+      }),
     ],
   }
 }

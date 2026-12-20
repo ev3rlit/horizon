@@ -29,6 +29,8 @@ if (result.ok) console.log(result.value)
 else console.error(result.error.code, result.error.phase, result.error.path)
 ```
 
+권한을 나눌 때 `explain formula`, `explain predicate`, `describe signal`은 `read`와 `filesystem`으로 연결 계획만 검사한다. 저장 세션에서도 체크포인트의 게임 선언과 리비전만 사용한다. 값을 읽는 `query`에는 `execute`가 더 필요하다. 권한이 부족하면 파일과 표준 입력을 소비하기 전에 `permission.denied`를 반환한다.
+
 프로젝트를 선택할 때는 `parseArgv`의 네 번째 인자와 `env.project`에 같은 문자열을 넣는다. 입력을 선언으로 이미 받았다면 `execute(raw, env, registry)`에 바로 전달한다. `runCli(argv, registry, requestId, environment, writeLine?)`는 터미널용 변환과 표현까지 수행하고 `code`, `stdout`, `stderr`를 반환한다. `writeLine`은 NDJSON 전송 한 건을 마쳤을 때 완료되는 함수다.
 
 ### 등록된 동작의 스키마 얻기

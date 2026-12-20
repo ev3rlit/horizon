@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H112b · 읽기 계획과 실행 권한 분리
+
+- `packages/cli/src/{observation-source,observations,signal-observation}.ts`, `tests/observation-source.test.ts`, `guides/sdk.ko.md`. 설명과 값 조회는 입력 충돌, 파일별 한 번 읽기, 세션 선택과 관찰 오류 처리를 공유한다. `explain formula|predicate`는 `describe signal`과 같이 계획만 연결한다. `query`를 실행할 때만 실제 시뮬레이션을 준비한다.
+- 변경 전 파일 읽기 권한만으로 수식을 설명하면 `permission.denied`가 발생했다. 수정 후 전용 tsc, `node --import tsx --test packages/cli/tests/{signal-observation,observations,observation-source,expression-authoring,observation-locations,query-ticks,command-schema}.test.ts` 31건, `npm --prefix packages/cli run test:schemas` 680개 컴파일, 723건 승인·823건 거부. 두 설명 모두 게임과 저장 세션에서 읽기만 허용해도 성공했다. 같은 권한으로 값을 요청하면 입력 소비 전에 거부했다.
+- 다음은 `813fe92`의 관절 계층 컴파일과 자세 입력이다. 코어 검사기와 기준 자세·발끝 위치·오류 파일을 비교한다. UI·수식이 추가된 설치본과 전체 테스트는 별도로 다시 실행한다.
+
 ## 2026-12-20 KST · H112a · 수식·조건의 작성과 재사용
 
 - `packages/cli/src/{core-rules,expression-authoring,observations}.ts`, `tests/{expression-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `README.md`와 `guides/commands.ko.md`. `create|compose|validate formula`와 `predicate`는 참조·이벤트 필드·시계·사인파·수치 연산·비교·논리식을 코어 생성자로 조립한다. `query … --emit value --pass-through`는 0과 false도 그대로 전달한다. 게임 연결 전에는 선언을 검사하고, 수치 계산과 오류 판정은 실제 계획에 맡긴다.
