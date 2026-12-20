@@ -7,6 +7,7 @@ import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { parse as parseYaml } from 'yaml'
 import { ridgeInputs } from './ridge-inputs.mjs'
+import { sprayInputs } from './vfx-inputs.mjs'
 import { gaitInputs } from './gait-inputs.mjs'
 
 export async function bundleWorker(dir) {
@@ -486,6 +487,11 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const sprayFile = builtins + 'spray.vfx.yaml'
   const deckHit = builtins + 'deck.emission.json'
   const splash = { file: sprayFile, emission: deckHit }
+  const drops = sprayInputs(parseYaml(await get(join(dir, sprayFile))))
+  for (const [name, content] of drops.files) {
+    files.push([name, content])
+    await writeFile(join(dir, name), content)
+  }
   const sprayOverride = 'spray-override.json'
   const streaks = cli(['create', 'vfx-layer', 'water', '--preset', 'sparks', '--count', '6']).value
   files.push([sprayOverride, JSON.stringify(streaks)])
@@ -1259,6 +1265,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       resource: { kind: 'surface' },
       arguments: { file: rampFile, field: deckFile, radius: radiusFile },
     },
+    ...drops.examples.map(([id, argv]) => cli([...argv, '--emit-command', '--request-id', id])),
     {
       ...request,
       requestId: 'deck-explicit',
@@ -1955,6 +1962,7 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('deck-explicit').value, JSON.parse(await get(join(dir, deckHit))))
     assert.deepEqual(byId.get('deck-sampled').value, { ...dockSurface, seed: 0 })
     assert.deepEqual(byId.get('deck-shift').value, byId.get('deck-sampled').value)
+    for (const [id, , expected] of drops.examples) assert.deepEqual(byId.get(id).value, expected)
     assert.deepEqual(byId.get('metal-water').value, streaks)
     assert.deepEqual(
       byId.get('metal-mix').value.parts.map((x) => x.id),

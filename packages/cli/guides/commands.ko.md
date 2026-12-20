@@ -1057,6 +1057,39 @@ node -e "const a=require('node:assert/strict'), effect=require('./metal-hit.json
 
 `create vfx`에서 `--base`를 생략하면 빈 효과로 시작한다. `create vfx-layer`의 프리셋은 `sparks`, `dust`, `flash`, `shockwave`, `decal`이다. `--count`는 불꽃과 먼지에 쓴다. `create vfx`와 `compose vfx`는 `--with`에 레이어·효과·병렬 그룹·편집 명령 하나 또는 순서가 있는 배열을 받는다. 서로를 참조하는 레이어는 함께 넘긴다. `compose vfx`에는 `--with`, `--replace`, `--remove` 중 하나를 지정한다.
 
+### 물방울 효과를 처음부터 조립하기
+
+분사 속도 3m/s, 분사각 0도, 수직 가속도 −9.81m/s²를 물리량으로 지정한다. 반경은 250ms까지 커지고 불투명도는 500ms까지 줄어든다. 파문은 물방울의 수명이 끝나고 10ms 뒤에 나타난다.
+
+```sh
+everlight create measure --unit deg --value 0 --pass-through > cone.json
+everlight create measure --unit m/s2 --value -9.81 --pass-through > pull.json
+everlight create measure --unit m/s --value 3 --pass-through |
+  everlight create vfx-motion spray --speed - --spread cone.json --acceleration pull.json \
+    --count 3 --pass-through > jet.json
+splash_key() {
+  everlight create measure --unit "$1" --value "$2" --pass-through |
+    everlight create keyframe --stdin --at "$3" --pass-through
+}
+splash_key m 0.03 0s > small.key.json
+splash_key m 0.08 250ms |
+  everlight create track -f small.key.json --with - --unit m --pass-through > size.track.json
+splash_key normalized 1 0s > opaque.key.json
+splash_key normalized 0 500ms |
+  everlight create track -f opaque.key.json --with - --unit normalized --pass-through > fade.track.json
+everlight create vfx-appearance --shape disc --color '#ddeeff' \
+  --radius size.track.json --opacity fade.track.json --pass-through |
+  everlight create vfx-layer water --motion jet.json --appearance - --pass-through > water.json
+everlight create vfx-layer ripple --preset shockwave --pass-through |
+  everlight compose vfx-layer --stdin --after water --delay 10ms --pass-through > ripple.json
+node -p "JSON.stringify([require('./ripple.json'),require('./water.json')])" |
+  everlight create vfx Spray --with - --pass-through > spray-again.json
+everlight compile vfx -f examples/spray.vfx.yaml --pass-through > spray-original.json
+node -e "require('node:assert/strict').deepEqual(require('./spray-again.json'),require('./spray-original.json'))"
+```
+
+`create vfx-motion stationary`는 움직이지 않는 입자를 선언한다. `spray`의 `--speed`에는 m/s 단위의 식이나 범위, `--spread`에는 deg 또는 rad 단위의 반각을 쓴다. 반경과 불투명도에는 한 번 재생하는 `once` 트랙이 필요하다. `compose vfx-layer`로 의존 대상과 지연을 거듭 추가할 수 있다. 모든 의존 대상의 존재 여부와 순환은 효과로 합친 시점에 검사한다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.

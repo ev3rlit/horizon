@@ -13,8 +13,9 @@ import {
 import { passThrough, readFile } from './contracts.js'
 import { activeMember } from './declaration-edits.js'
 import { source } from './input.js'
-import { reject } from './protocol.js'
+import { inputFile, reject } from './protocol.js'
 import { operation, type IdentifierQuery, type Resource } from './registry.js'
+import { customLayer, timeLayer } from './vfx-particles.js'
 import { prepareEffect } from './vfx-plan.js'
 
 const subject = z.strictObject({ ...source, passThrough })
@@ -30,22 +31,32 @@ export const vfxLayers: Resource = {
   summary: 'Effective particle layers with motion, color and reusable animation tracks',
   identifier: vfxSchema.shape.id,
   identifiers: layerNames,
-  schemas: { 'vfx-layer': layerSchema, 'vfx-motion': motion, 'vfx-appearance': paintSchema },
+  schemas: { 'vfx-layer': layerSchema },
   operations: [
     operation({
       verb: 'create',
       id: 'required',
       effect: 'read',
       permissions: ['read'],
-      summary: 'Declare an engine particle preset under a reusable layer name',
+      argumentPermissions: { motion: ['filesystem'], appearance: ['filesystem'] },
+      summary: 'Name a preset or combine motion and appearance into a reusable layer',
       args: z.strictObject({
-        preset: z.enum(['sparks', 'dust', 'flash', 'shockwave', 'decal']),
+        preset: z.enum(['sparks', 'dust', 'flash', 'shockwave', 'decal']).optional(),
+        motion: inputFile('Particle motion (- for stdin)').optional(),
+        appearance: inputFile('Shape, color and tracks (- for stdin)').optional(),
         count: spraySchema.shape.count.optional(),
         passThrough,
       }),
-      conditions: [{ when: 'count', then: { choices: { preset: ['sparks', 'dust'] } } }],
+      conditions: [
+        {
+          when: 'preset',
+          then: { exclude: ['motion', 'appearance'] },
+          otherwise: { require: ['motion', 'appearance'] },
+        },
+        { when: 'count', then: { require: ['preset'], choices: { preset: ['sparks', 'dust'] } } },
+      ],
       result: layerSchema,
-      run({ command }, { preset, count }) {
+      run({ command, env }, { preset, count, motion, appearance }) {
         const name = command.resource.id!
         switch (preset) {
           case 'sparks':
@@ -58,9 +69,12 @@ export const vfxLayers: Resource = {
             return shockwave(name)
           case 'decal':
             return decal(name)
+          default:
+            return customLayer(env, name, motion!, appearance!)
         }
       },
     }),
+    timeLayer,
     operation({
       ...readFile,
       verb: 'get',

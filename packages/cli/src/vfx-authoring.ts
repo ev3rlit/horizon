@@ -6,7 +6,7 @@ import {
   impactVfx,
   layerSchema,
   removeLayer,
-  replacementLayer,
+  replaceLayer,
   vfxSchema,
   type EffectPart,
 } from './core-vfx.js'
@@ -74,7 +74,7 @@ export const effectRecipes = [
       }
       if (args.replace) {
         const extra = await readOperand(files, args.replace, 'replace')
-        const change = replacementLayer(extra.interpret(layerSchema.parse))
+        const change = replaceLayer(extra.interpret(layerSchema.parse))
         const diagnose = overlaidSource(doc.diagnose, ['parts', count, 'layer'], extra.diagnose)
         return located(diagnose, () => compile(id, parts, [change]))
       }

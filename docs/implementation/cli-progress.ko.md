@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H121e · 물리량과 키프레임에서 방출·외형·시각 조립
+
+- `packages/cli/src/{core-vfx,index,vfx-authoring,vfx-layers,vfx-particles}.ts`, `tests/{vfx-particles.test.ts,vfx-inputs.mjs,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 안내서. `create vfx-motion spray|stationary`, `create vfx-appearance`, `create vfx-layer --motion … --appearance …`, `compose vfx-layer --after … --delay …`. 독립 조각은 엔진의 정지 동작 또는 기본 외형과 한 레이어로 컴파일해 검사한다. 레이어 간 의존 관계는 실제 효과를 조립할 때 해석한다.
+- 사전 4건 실패. `--delay`에서 생긴 값이 원문의 배열로 잘못 연결되던 문제를 별도 확인·수정했다. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{vfx-particles,vfx-layers,vfx-authoring,vfx,emissions,completion-conditions,command-schema}.test.ts` 31건 통과. 물리량과 두 트랙에서 다시 만든 효과와 `examples/spray.vfx.yaml`의 IR, 250·500·510·830ms 프레임 일치. 단위·각도·범위·재생 방식과 지연 정밀도 오류의 원문 위치도 검사했다. `npm --prefix packages/cli run test:schemas` 826개 컴파일·1,074건 승인·1,037건 거부. 예제와 링크 98개 통과.
+- 설치 확인용 `music-pcm-isolated` 배포본과 `9f9a86c`의 VFX·오디오 소스가 일치했다. `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-h121-music-pcm.0.2.0.tgz npm --offline --no-update-notifier --prefix packages/cli run test:browser`와 전체 검사 결과는 다음 기록에 남긴다. 다음 기능은 겹쳐 발생한 효과를 시각별로 조회하고 종료·공백·동시 시각의 결과를 검사기와 대조하는 것이다.
+
 ## 2026-12-20 KST · H121d · 충격 효과 조립과 레이어 교체
 
 - `packages/cli/src/{core-vfx,vfx,vfx-authoring,vfx-layers,inspection-authoring,ordered-parts}.ts`, `tests/{vfx-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 안내서. `create vfx <ID> --base impact`, `create vfx-layer <ID> --preset sparks --count 6` 및 `compose vfx`의 `--with`·`--replace`·`--remove`. 파일 입력과 조각 배열을 먼저 결합한 뒤 `vfxResult`와 `compileVfxResult`로 검사한다. 지운 대상을 참조하는 이전 선언의 오류와 교체 파일의 오류를 분리했다.

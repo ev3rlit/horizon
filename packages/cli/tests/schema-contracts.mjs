@@ -11,6 +11,7 @@ import { localEnvironment } from '../src/node.ts'
 import { workspaceResources } from '../src/workspace.ts'
 import { root, scout } from './process.ts'
 import { ridgeInputs } from './ridge-inputs.mjs'
+import { sprayInputs } from './vfx-inputs.mjs'
 import { gaitInputs } from './gait-inputs.mjs'
 
 const registry = createRegistry(...workspaceResources)
@@ -1398,6 +1399,23 @@ try {
     conflict.arguments.replace = 'layer.json'
     sample(key('compose', 'vfx', 'command'), 'cannot remove and replace at once', conflict, false)
     const layers = await success(['get', 'vfx-layer', ...args.slice(1)])
+    const drops = sprayInputs({ parts: layers.value })
+    for (const [, argv, expected] of drops.examples) {
+      const result = await success(argv, {
+        ...env,
+        read: async (file) => drops.files.get(file) ?? env.read(file),
+      })
+      assert.deepEqual(result.value, expected)
+    }
+    const missingMotion = request(drops.examples[3][1])
+    delete missingMotion.arguments.motion
+    sample(key('create', 'vfx-layer', 'command'), 'paint alone', missingMotion, false)
+    const noGravity = request(drops.examples[0][1])
+    delete noGravity.arguments.acceleration
+    sample(key('create', 'vfx-motion', 'command'), 'spray missing acceleration', noGravity, false)
+    const extra = request(['create', 'vfx-motion', 'stationary'])
+    extra.arguments.speed = 'drop-speed.json'
+    sample(key('create', 'vfx-motion', 'command'), 'stationary speed', extra, false)
     const explained = await success(['explain', ...args])
     assert.deepEqual(explained.value.layers[1].source.source, ['parts', 1])
     for (const emit of ['motion', 'appearance', 'radius', 'opacity', 'layer']) {
