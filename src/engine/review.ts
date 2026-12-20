@@ -118,6 +118,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     const source = 'read' in input ? input : read(input)
     let wiring: SignalPlan | undefined
     let part: Linked['part']
+    let withSurface = false
     let links: SignalPlan['links'] | undefined
     const failure = (error: EngineIssue): ReviewFailure => ({
       ok: false,
@@ -190,6 +191,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
           part.values = part.analysis
             ? [read('amplitude', 'normalized')]
             : [read('height', 'm'), read('velocity', 'm/s'), read('gravity', 'm/s2')]
+          if (withSurface) part.values.push(read('floor', 'm'), read('grounded', 'normalized'))
         }
         if (links && linked.signals) {
           linked.signals.values = links.slice(0, 8).map(({ target, output }) => {
@@ -316,7 +318,10 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         const { ir } = compiled
         kind = ir.kind
         part = { id: ir.id, clock: ir.clock, ...(ir.kind === 'meter' && { analysis: ir.analysis }) }
-        if (kind === 'verticalBody') source.trace('entities', 0, ['id'], motionSource)
+        if (ir.kind === 'verticalBody') {
+          withSurface = ir.floor !== undefined
+          source.trace('entities', 0, ['id'], motionSource)
+        }
         plan = compileGame(game(compiled.entity))
       } else if (tag === 'signals') {
         kind = 'signals'

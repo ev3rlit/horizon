@@ -18,6 +18,7 @@ import {
   ok,
   issue,
   type Result,
+  type Output,
 } from '../src/engine/composition'
 import {
   scenario,
@@ -28,12 +29,17 @@ import {
   scenarioSchema,
 } from '../src/engine/scenario'
 import { signal, bind, inlet, atTick, cadence, remap, wire, wireResult } from '../src/engine/signals'
-import { normalized, quantity, accelerationRange, per } from '../src/engine/units'
+import { normalized, quantity, accelerationRange, range, per } from '../src/engine/units'
 import {
   audioMeter,
   compileMeter,
   compileMotion,
   verticalBody,
+  floorAt,
+  compileDomain,
+  domain,
+  tone,
+  flash,
   domainFeatures,
 } from '../src/engine/domains'
 import { reviewer } from '../src/engine/review'
@@ -226,3 +232,36 @@ for (const format of ['json', 'yaml'] as const)
       assert.deepEqual(result.locations[1].source, ['compose', 1, 'options', 'gravity', 'right'])
     },
   )
+
+test('The same recorded sound drives a landing. Optional presentation routes never change contact or duplicate the event after restore', () => {
+  const floor = floorAt(quantity('m', 97.875), range('m', -100, 200), 'land')
+  const rock = gameFeatures.use('verticalBody', { id: 'Rock', clock: physics, ...shape, floor })
+  const spec = scenario(base, group[0], rock, chain, order)
+  const compiled = compileScenario(spec, { features: libraryOnly })
+  assert.deepEqual(compileScenario(compiled.ir).ir, compiled.ir)
+  const sound = tone('land', { frequency: 330, gain: 0.05, duration: seconds(0.15) })
+  const light = flash('land', { color: '#e8ffe8', duration: seconds(0.25) })
+  const fired: Output[] = []
+  const run = compiled.create({ onEmit: (o) => fired.push(o) })
+  run.advanceTo(0.9)
+  assert.equal(fired.length, 0)
+  const saved = JSON.parse(JSON.stringify(run.snapshot()))
+  run.advanceTo(2)
+  assert.equal(fired.length, 1)
+  assert.equal(fired[0].time, 1)
+  assert.ok(Math.abs(fired[0].value - 6.5) < 1e-9)
+  for (const routes of [[sound, light], [sound], []]) {
+    const plan = compileDomain(domain(compiled.ir.game, routes))
+    const events: Output[] = []
+    const copy = plan.game.restore(saved, { onEmit: (o) => events.push(o) })
+    copy.advanceTo(2)
+    assert.deepEqual(copy.snapshot(), run.snapshot())
+    assert.deepEqual(events, fired)
+    assert.deepEqual(
+      plan.present(events).map((row) => row.route),
+      routes,
+    )
+    copy.dispose()
+  }
+  run.dispose()
+})

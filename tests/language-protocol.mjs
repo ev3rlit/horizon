@@ -380,6 +380,25 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
         .diagnostics,
       [],
     )
+    const supported = JSON.stringify({
+      ...JSON.parse(fallingDocument),
+      gravity: amount('m/s2', 4),
+      floor: {
+        kind: 'floor',
+        height: amount('m', 102),
+        accepts: { unit: 'm', min: -200, max: 200 },
+        impact: 'land',
+      },
+    })
+    const editSurface = async (version, text) => (await change(falling, version, { text })).diagnostics
+    const [under] = await editSurface(3, supported)
+    assert.equal(under.code, 'motion.penetration')
+    assert.deepEqual(under.data.source, ['height'])
+    const timedSurface = supported.replace('"m","value":102', '"s","value":98')
+    const [wrongDimension] = await editSurface(4, timedSurface)
+    assert.equal(wrongDimension.code, 'unit.mismatch')
+    assert.deepEqual(wrongDimension.data.source, ['floor', 'height'])
+    assert.deepEqual(await editSurface(5, timedSurface.replace('"s","value":98', '"m","value":98')), [])
     await close(falling)
     const port = (entity, component) => ({
       ref: { kind: 'ref', entity, component },

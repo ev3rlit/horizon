@@ -19,6 +19,8 @@ import {
 import {
   audioMeter,
   verticalBody,
+  floorAt,
+  withFloor,
   domainFeatures,
   compileMeter,
   compileMotion,
@@ -190,6 +192,10 @@ const shape = {
   accepts: accelerationRange(0, 20),
 }
 const falling = verticalBody('Stone', pulse, shape)
+const ground = (level) => floorAt(quantity('m', level), range('m', -200, 200), 'impact')
+const contactText = stringify(withFloor(falling, ground(99.5)))
+const contactFile = join(output, 'landing.motion.yaml')
+await writeFile(contactFile, contactText)
 const overflow = verticalBody('Stone', cadence('physics', frequency(1)), {
   ...shape,
   height: quantity('m', Number.MAX_VALUE),
@@ -239,6 +245,7 @@ const samples = [
   ['bad-level.signals.json', JSON.stringify(connected(2), null, 2)],
   ['wrong.scenario.json', JSON.stringify(wrong, null, 2)],
   ['overflow.motion.json', JSON.stringify(overflow, null, 2)],
+  ['below.motion.yaml', stringify(withFloor(falling, ground(110)))],
   ['fast.meter.yaml', stringify({ ...music, clock: cadence('recording', frequency(1001)) })],
   ['zero.motion.yaml', stringify({ ...falling, gravity: per(quantity('N', 12), quantity('kg', 0)) })],
   ['zero.measure.yaml', stringify(per(quantity('m', 100), quantity('s', 0))), '--ir'],
@@ -300,6 +307,10 @@ for (const [name, text, ...args] of samples) {
   if (name === 'edge.measure.json') {
     assert.equal(result.error.code, 'field.outside')
     assert.deepEqual(result.locations[0].source, ['at', 'x'])
+  }
+  if (name === 'below.motion.yaml') {
+    assert.equal(result.error.code, 'motion.penetration')
+    assert.deepEqual(result.locations[0].source, ['height'])
   }
   if (name === 'overflow.motion.json') {
     assert.equal(result.error.code, 'math.nonFinite')
@@ -514,6 +525,26 @@ async function check(page, app) {
     'Stone.gravity · 4 m/s²',
   ])
   await page.screenshot({ path: join(output, 'motion.png') })
+  const contactPreview = await summary(contactFile, contactText)
+  assert.deepEqual(contactPreview.slice(0, -1), [
+    '수직 운동',
+    'physics',
+    '1초에 60회',
+    '0.5초',
+    '1',
+    '1',
+    '1',
+    '0',
+  ])
+  const contactValues = await panel.locator('[data-signal]').allTextContents()
+  assert.deepEqual(contactValues, [
+    'Stone.height · 99.5 m',
+    'Stone.velocity · 0 m/s',
+    'Stone.gravity · 4 m/s²',
+    'Stone.floor · 99.5 m',
+    'Stone.grounded · 1 (정규화)',
+  ])
+  await page.screenshot({ path: join(output, 'landing.png') })
   const storyPreview = await summary(storyFile, storyText)
   assert.deepEqual(storyPreview, [
     '시나리오',
@@ -778,6 +809,7 @@ async function check(page, app) {
         meterPreview,
         motionPreview,
         motionValues,
+        contactValues,
         storyPreview,
         plugins,
         started,

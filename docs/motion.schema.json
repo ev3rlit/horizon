@@ -107,6 +107,69 @@
         "max"
       ],
       "additionalProperties": false
+    },
+    "floor": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "floor"
+        },
+        "height": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "accepts": {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "enum": [
+                "normalized",
+                "ratio",
+                "m",
+                "cm",
+                "km",
+                "s",
+                "ms",
+                "kg",
+                "g",
+                "m/s",
+                "km/h",
+                "m/s2",
+                "N",
+                "Hz",
+                "rad",
+                "deg",
+                "K",
+                "degC",
+                "deltaK"
+              ]
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "unit",
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "impact": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        }
+      },
+      "required": [
+        "kind",
+        "height",
+        "accepts"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

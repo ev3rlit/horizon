@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { declarationWriter } from '../src/engine/authoring'
 import { frequency, type Result } from '../src/engine/composition'
-import { audioMeter, peak, verticalBody } from '../src/engine/domains'
+import { audioMeter, peak, verticalBody, floorAt, withFloor } from '../src/engine/domains'
 import { languageTools } from '../src/engine/language'
 import { reviewer, type DeclarationText } from '../src/engine/review'
 import { cadence } from '../src/engine/signals'
-import { quantity, per, accelerationRange } from '../src/engine/units'
+import { quantity, per, accelerationRange, range } from '../src/engine/units'
 import { reviewSource } from '../src/studio/source-review'
 
 const studio = reviewer()
@@ -90,6 +90,33 @@ for (const format of ['yaml', 'json'] as const) {
         assert.equal(review.error.code, code)
         assert.deepEqual(review.locations[0].source, path)
       }
+    },
+  )
+  test(
+    format + ' · a floor reports support and speed in the same preview that finds invalid elevations',
+    () => {
+      const floor = floorAt(quantity('m', 98), range('m', -200, 200), 'land')
+      const body = withFloor(rock, floor)
+      const doc = write(body)
+      const report = studio.preview({ ...doc, through: 1.5 })
+      if (!report.ok) assert.fail(JSON.stringify(report.error))
+      assert.equal(report.outputs, 1)
+      assert.deepEqual(report.part?.values?.slice(-2), [
+        { target: 'Stone.floor', value: 98, unit: 'm' },
+        { target: 'Stone.grounded', value: 1, unit: 'normalized' },
+      ])
+      const invalid = write({ ...body, floor: { ...floor, height: quantity('s', 1) } })
+      const result = studio.preview({ ...invalid, through: 1.5 })
+      if (result.ok) assert.fail()
+      assert.equal(result.error.code, 'unit.mismatch')
+      assert.deepEqual(result.locations[0].source, ['floor', 'height'])
+      assert.deepEqual(result.locations, language.diagnostics(invalid))
+      const high = write(withFloor(rock, floorAt(quantity('m', 101), range('m', -200, 200))))
+      const rejected = studio.validate(high)
+      if (rejected.ok) assert.fail()
+      assert.equal(rejected.error.code, 'motion.penetration')
+      assert.deepEqual(rejected.locations[0].source, ['height'])
+      assert.deepEqual(rejected.locations, language.diagnostics(high))
     },
   )
   test(

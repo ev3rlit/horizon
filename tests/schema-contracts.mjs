@@ -14,7 +14,8 @@ import {
   issue,
 } from '../src/engine/composition/index.ts'
 import { clock, instant, rate } from '../src/engine/chrono/index.ts'
-import { axis, lattice, scalarField, space } from '../src/engine/field/index.ts'
+import { compileMotion, floorAt, verticalBody, withFloor } from '../src/engine/domains/index.ts'
+import { axis, lattice, scalarField, space, point, sample } from '../src/engine/field/index.ts'
 import { expectValue, intent, evaluateIntent } from '../src/engine/intent/index.ts'
 import { compileScenario, scenario } from '../src/engine/scenario.ts'
 import {
@@ -53,6 +54,25 @@ const x = signal(ref('Gauge', 'east'), range('m', 0, 4), 'locate', 'Hill')
 const zed = signal(ref('Gauge', 'south'), range('m', 0, 4), 'locate', 'Hill')
 const atHeight = reframe(lookup(height, x, zed), 'scalar', 'Hill', quantity('m', 0))
 const tick = cadence('read', frequency(2))
+const surface = withFloor(
+  verticalBody('Stone', tick, {
+    height: quantity('m', 5),
+    gravity: quantity('m/s2', 4),
+    accepts: range('m/s2', 0, 10),
+  }),
+  floorAt(sample(height, point(hill, 3, 1)), range('m', 0, 4), 'impact'),
+)
+accept('motion', surface, 'sampled floor')
+accept('game', game(compileMotion(surface).entity), 'floor constraints')
+reject('motion', surface, 'invalid impact id', (data) => {
+  data.floor.impact = 'not an id'
+})
+reject('motion', surface, 'missing nested measurement', (data) => {
+  delete data.floor.height
+})
+reject('motion', surface, 'wrong nested kind', (data) => {
+  data.floor.height.kind = 'meter'
+})
 const link = bind(inlet(gauge, range('m/s', 0, 20), tick), atTick(tick, lookup(wind, x, atHeight)))
 const doc = signals('Link', game(body), link)
 const config = clock(instant('2026-12-20T00:00:00Z'), rate('1s'))

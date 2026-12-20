@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import { decodeElevation, readElevation } from '../src/engine/elevation.ts'
 import { point, compileField, elevationPatch, sample } from '../src/engine/field/index.ts'
 import { quantity, accelerationRange, range, sum } from '../src/engine/units/index.ts'
-import { compileMotion, verticalBody } from '../src/engine/domains/index.ts'
+import { compileMotion, verticalBody, floorAt, withFloor } from '../src/engine/domains/index.ts'
 import {
   compileGame,
   frequency,
@@ -99,6 +99,51 @@ function follow(patch, lattice, terrain, east, south) {
   copy.dispose()
   return { doc, inputs, count: expected.length }
 }
+// Compare the contact step with the independent, unmodified R16 sampler.
+// A free fall of two metres under 4 m/s² hits at 1 s with speed 4 m/s.
+function checkSurface(field, terrain) {
+  const { space, x, z } = field.lattice
+  const limits = range('m', field.bounds.min - 1, field.bounds.max + 1)
+  let cases = 0,
+    worstSpeed = 0
+  for (let i = 0; i < 12; i++) {
+    const pos = point(space, x.min + (i * (x.max - x.min)) / 11, z.max - (i * (z.max - z.min)) / 11)
+    const expected = readElevation(terrain, pos.x, pos.z)
+    const floor = take(field.read(pos))
+    assert.equal(floor.value, expected)
+    for (const rate of [1, 7, 30, 60, 120, 240]) {
+      const motion = compileMotion(
+        withFloor(
+          verticalBody('Crate', cadence('step', frequency(rate)), {
+            height: quantity('m', expected + 2),
+            gravity: quantity('m/s2', 4),
+            accepts: accelerationRange(0, 20),
+          }),
+          floorAt(floor, limits, 'impact'),
+        ),
+      )
+      const hits = []
+      const run = compileGame(game(motion.entity)).create({ onEmit: (event) => hits.push(event) })
+      run.advanceTo(0.999999)
+      assert.equal(hits.length, 0)
+      run.advanceTo(1)
+      assert.equal(hits.length, 1)
+      assert.equal(hits[0].time, 1)
+      assert.equal(hits[0].name, 'impact')
+      worstSpeed = Math.max(worstSpeed, Math.abs(hits[0].value - 4))
+      assert.ok(worstSpeed < 1e-9)
+      assert.equal(run.read(ref('Crate', 'height')), expected)
+      assert.equal(run.read(ref('Crate', 'grounded')), 1)
+      run.advanceTo(2)
+      assert.equal(hits.length, 1)
+      assert.equal(run.read(ref('Crate', 'height')), expected)
+      assert.equal(run.read(ref('Crate', 'velocity')), 0)
+      run.dispose()
+      cases++
+    }
+  }
+  return { cases, worstSpeed }
+}
 const reports = []
 for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen', 'stokksnes']) {
   const bytes = await readFile(join('worlds', 'relief', id + '.r16.gz'))
@@ -179,6 +224,12 @@ for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen',
     report.maxDifference = Math.max(report.maxDifference, delta)
     report.landings++
     if (column === mid) {
+      report.contact = checkSurface(field, decoded)
+      const constrained = withFloor(
+        body,
+        floorAt(sample(patch, here), range('m', field.bounds.min - 1, field.bounds.max + 1), 'impact'),
+      )
+      await writeFile(join(out, id + '.surface.json'), take(write(constrained)))
       await writeFile(join(out, id + '.field.json'), text)
       await writeFile(join(out, id + '.motion.json'), take(write(body)))
       await writeFile(join(out, id + '.signals.json'), take(write(track.doc)))

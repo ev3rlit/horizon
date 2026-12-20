@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 수직 운동의 지면 제약과 접촉 신호
+
+- `3199b4b` 뒤 `src/engine/domains/motion.ts`의 `withFloor(body, floorAt(height, accepts, impact))`가 기존 ECS 규칙으로 정지·재낙하·선택한 속력 출력을 만든다. 도메인 기능과 독립 문서에 같은 옵션이 적용된다. `src/engine/review.ts`와 [가이드](../domains.ko.md), `motion.schema.json`을 갱신했다. 기존 자유 낙하는 그대로다. 지면은 스텝 단위로 고정한다. 하강 시 끝에서 0.5 µs 미만의 잔여 시간까지 해당 스텝으로 본다. 발판의 수평 이동과 반발은 범위 밖이다.
+- `artifacts/engine/surface-red.log`에는 새 조합이 없었다. `tests/composition-surface.test.ts`는 192가지 초기 조건·주기의 해석해와 하강·상승·지면 교체·복원·신호 동시 읽기를 대조했다. `surface-oracle.log`의 `OUT=artifacts/engine/surface-oracle npm run test:field:survey`에서 실제 지형 6개·12곳·6주기 모두 1초에 한 번 착지하고 2초까지 정지했다. 최악의 속력 오차는 5.48×10⁻¹³ m/s다. `tests/composition-scenario-wiring.test.ts`에서 녹음 입력에 따른 중력 변화 후 6.5 m/s 착지와 선택한 톤·섬광의 독립성을 확인했다.
+- `surface-preview-red.log`의 누락된 두 열은 `tests/composition-part-review.test.ts`와 `tests/language-protocol.mjs`에서 진단과 함께 확인했다. `surface-preview.log` 언어 45건·월드 11개, `surface-scenario.log`의 빈 배열 단언으로 좁혀진 타입을 고친 뒤 `surface-checked.log`에서 타입·합성 507건·`tests/schema-contracts.mjs`의 Go 스키마 35개 수락 23건 거부 16건 통과. `surface-install.log` 설치본·문서 예제, `tests/studio-source.mjs`의 `surface-studio/result.json`과 `landing.png`에 0.5초·99.5 m·속도 0과 원문 선택 22건, 종료 작업자 40개를 확인했다. 별도 작업의 `world.schema.json`·CLI·추가 월드를 보존했다.
+- 다음은 현재 시각을 데이터 의존성으로 표현하고, 재생 시각에 따라 키프레임과 접촉 반응을 계산할 수 있는 공통 연산을 검증한다. 묶음 통합 때 전체 검사와 패키지·그래픽 경로를 다시 실행한다.
+
 ## 2026-12-20 KST · 표현 범위를 벗어나는 산술의 복구와 제곱근
 
 - `8a5b93d` 뒤 `src/engine/composition/{algebra,index}.ts`의 `magnitude`가 유한한 값으로 길이를 계산하다 범위를 넘으면 `math.nonFinite`로 복구할 수 있게 했다. `interpolate`는 양 끝값을 그대로 반환하고 중간 차나 곱이 넘으면 스케일을 조정한다. `squareRoot`는 음수에서 `math.negativeRoot`와 원인을 반환한다. [대수](../algebra.ko.md)에 합성 예제를 추가했다.
