@@ -14,7 +14,7 @@ import {
   replaySchema,
   restoreGame,
   scenarioSchema,
-  seconds,
+  errorSchema,
   snapshotSchema,
   taskSchema,
   verifyReplay,
@@ -25,6 +25,11 @@ import { portUseSchema } from './core-signals.js'
 import { inspectSession, resume } from './checkpoints.js'
 import { comparisonInputs, readSource, readOperand, source } from './input.js'
 import {
+  advance,
+  atOrTick,
+  calendarReading,
+  tick,
+  timeline,
   author,
   elapsed,
   eventFields,
@@ -55,6 +60,8 @@ import { cueResource, storyRecipes, storySchemas } from './scenario-authoring.js
 const execution = z.strictObject({
   seed: z.uint32(),
   time: z.string().optional(),
+  tick: tick.optional(),
+  clockError: errorSchema.optional(),
   state,
   graph,
   ...eventFields,
@@ -71,13 +78,17 @@ const links = z.array(
   }),
 )
 function executionResult(kind: keyof typeof executables) {
-  if (kind === 'scenario')
-    return execution.extend({
+  if (kind === 'scenario') {
+    const result = execution.extend({
       kind: z.literal('scenario'),
-      time: z.string(),
       inputs: replaySchema,
       links: links.optional(),
     })
+    return z.union([
+      result.omit({ clockError: true }).extend({ time: z.string() }),
+      result.omit({ time: true }).extend({ tick, clockError: errorSchema }),
+    ])
+  }
   if (kind === 'signals') return execution.extend({ kind: z.literal('signals'), links })
   return execution.extend({ kind: z.literal(kind === 'motion' ? 'verticalBody' : kind) })
 }
@@ -189,10 +200,10 @@ function executable(kind: keyof typeof executables): Resource {
   const { aliases, summary, schemas, recipes, input: inputs } = executables[kind]
   const playback =
     kind === 'scenario'
-      ? { ...author, at: play.at, trace: play.trace }
+      ? { ...author, ...timeline, trace: play.trace }
       : {
           ...inputs,
-          at: play.at,
+          ...timeline,
           trace: play.trace,
           seed: play.seed,
           clock: play.clock,
@@ -324,17 +335,18 @@ function executable(kind: keyof typeof executables): Resource {
               ? { ...playback, replay: play.replay.unwrap() }
               : playback,
           ),
+          conditions: [atOrTick],
           result: executionResult(kind),
           async run({ env }, args) {
             const data = await program(env, args, kind)
-            return simulate(data, args.trace, (run) => ({
+            return simulate(data, args, (run) => ({
               kind: data.kind === 'motion' ? data.ir.kind : data.kind,
               seed: data.seed,
               graph: data.plan.graph,
               ...('links' in data && data.links && { links: data.links }),
               state: run.inspect(),
               ...(data.kind === 'scenario' && { inputs: data.inputs }),
-              ...(data.clock && { time: data.clock.timeAt(seconds(run.time)).toJSON() }),
+              ...(data.clock && calendarReading(data.clock, run)),
             }))
           },
         }),
@@ -441,22 +453,28 @@ const snapshot: Resource = {
       args: z.strictObject({
         ...author,
         replay: play.replay,
-        at: play.at,
+        ...timeline,
         seed: play.seed,
         clock: play.clock,
         passThrough,
       }),
+      conditions: [atOrTick],
       result: snapshotSchema,
       async run({ env }, args) {
         const data = await program(env, args)
         const events = observe(false, undefined, data.diagnose)
         const run = prepare(data, events.observers)
         try {
-          const result = run.tryAdvanceTo(data.at)
+          const result = advance(run, data.at, args.tick)
           if (!result.ok)
             throw new ObservedFailure(
               result.error,
-              { state: run.inspect(), replayCursor: run.replayCursor, ...events.report() },
+              {
+                state: run.inspect(),
+                ...(args.tick !== undefined && { tick: run.tick }),
+                replayCursor: run.replayCursor,
+                ...events.report(),
+              },
               data.diagnose(result.error),
             )
           return unwrap(run.trySnapshot())
@@ -469,8 +487,14 @@ const snapshot: Resource = {
       ...runFile,
       verb: 'inspect',
       summary: 'Restore a snapshot and optionally advance it to a later time',
-      args: z.strictObject({ ...source, at: play.at, trace: play.trace }),
-      result: z.strictObject({ kind: z.literal('snapshot'), state, ...eventFields }),
+      args: z.strictObject({ ...source, ...timeline, trace: play.trace }),
+      conditions: [atOrTick],
+      result: z.strictObject({
+        kind: z.literal('snapshot'),
+        tick: tick.optional(),
+        state,
+        ...eventFields,
+      }),
       async run({ env }, args) {
         const input = await readSource(env, args)
         return { kind: 'snapshot', ...resume(input.value, args, input.diagnose) }

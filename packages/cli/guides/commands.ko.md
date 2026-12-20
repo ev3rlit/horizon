@@ -298,6 +298,22 @@ everlight query formula Scout --stdin --expression examples/scout.formula.yaml \
 
 스냅샷에는 지난 출력 이력이 없다. `--trace`도 복원 뒤의 관찰만 보여 준다. 이전 시각은 `runtime.time`으로 거절한다. 스냅샷을 읽을 때는 `--replay`, `--seed`, `--clock`, `--data`, `--plugins`를 추가할 수 없다. 공간 질의에는 물체 선언까지 보존한 도메인 세션이나 원본 도메인이 필요하다.
 
+### 같은 초로 보이는 두 틱 구분하기
+
+`simulate`·`replay`의 게임, 시나리오, 재생 시계, 신호, 음량계, 수직 운동과 `create snapshot`·`inspect snapshot`에서 `--tick`으로 절대 시각을 지정할 수 있다. 단위는 정수 마이크로초다. `--at`과 동시에 지정할 수 없다.
+
+```sh
+lateBell=examples/bell.game.yaml
+everlight create replay --game "$lateBell" --event move --at 250ms --value 9007112854740990 --pass-through |
+  everlight create snapshot -f "$lateBell" --replay - --tick 9007112854740989 --pass-through > late.snapshot.json
+everlight inspect snapshot -f late.snapshot.json --tick 9007112854740989 --json > before.frame.json
+everlight inspect snapshot -f late.snapshot.json --tick 9007112854740990 --json > after.frame.json
+node -e "const a=require('./before.frame.json').value,b=require('./after.frame.json').value,check=require('node:assert/strict');check.equal(a.state.time,b.state.time);check.equal(a.tick+1,b.tick);check.deepEqual(a.outputs,[]);check.deepEqual(b.outputs.map(e=>e.value),[b.tick])"
+```
+
+- `--tick`을 지정하면 출력의 `tick`은 실제 도달한 시각이다. 실행 중간에 멈추면 `observed.tick`을 확인한다. 소수 초 필드가 같은 두 시각도 구분된다. 저장본은 항상 엔진의 `tick`을 포함한다.
+- 달력의 시간 변환 범위는 별도다. 현재 공개 `clock.timeAt`은 86,400초까지 받는다. 그보다 늦은 시각을 지정하면 게임 결과와 틱은 유지하고 달력 문자열 `time` 또는 `worldTime` 대신 `clockError.code`에 `clock.range`를 보고한다.
+
 ### 규칙을 분리해 다시 연결하기
 
 `get rules`로 조회한 `Shutter/West#shoot`는 서쪽 카메라에 할당된 규칙이다. 여기서 `shoot`가 원래 규칙의 이름이다. 같은 촬영 주기와 효과를 새 시스템에 연결한다.

@@ -21,17 +21,18 @@ import {
   projectRun,
   programSource,
   simulate,
+  type PlaybackTime,
   type Playback,
   type Program,
 } from './program.js'
 
-export function resume(snapshot: unknown, args: { at?: string; trace?: boolean }, diagnose?: Diagnose) {
+export function resume(snapshot: unknown, args: PlaybackTime, diagnose?: Diagnose) {
   return projectSnapshot(snapshot, args, diagnose, () => (run) => ({ state: run.inspect() }))
 }
 
 export function projectSnapshot<T>(
   snapshot: unknown,
-  args: { at?: string; trace?: boolean },
+  args: PlaybackTime,
   diagnose: Diagnose | undefined,
   bind: (ir: Simulation['ir']) => (run: Simulation) => T,
   id?: string,
@@ -40,7 +41,7 @@ export function projectSnapshot<T>(
   const events = observe(args.trace, id, diagnose)
   const restore = () => restoreGame(snapshot, events.observers)
   const run = diagnose ? located(diagnose, restore) : restore()
-  return projectRun(run, at, events, bind, diagnose)
+  return projectRun(run, { at, tick: args.tick }, events, bind, diagnose)
 }
 
 export function isSnapshot(raw: unknown) {
@@ -64,7 +65,7 @@ export async function projectSource<T>(
     return projectSnapshot(input.value, args, input.diagnose, bind, id)
   }
   const data = await programSource(env, args, input)
-  return simulate(data, args.trace, bind(data.plan.ir, data), id)
+  return simulate(data, args, bind(data.plan.ir, data), id)
 }
 
 const prefix = '.everlight.session.',

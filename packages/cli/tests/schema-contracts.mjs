@@ -69,6 +69,55 @@ try {
   }
   const examples = 'packages/cli/examples/'
   const finalTick = 9007112854740991
+  {
+    const move = [{ at: 0.25, event: 'move', value: finalTick - 1 }]
+    const host = { ...env, stdin: async () => JSON.stringify(move) }
+    const source = ['-f', examples + 'bell.game.yaml', '--replay', '-']
+    const seek = ['--tick', String(finalTick - 1)]
+    const snapshot = await success(
+      ['create', 'snapshot', ...source, '--tick', String(finalTick - 2)],
+      host,
+    )
+    const reopened = await success(['inspect', 'snapshot', '--stdin', ...seek], {
+      ...env,
+      stdin: async () => JSON.stringify(snapshot.value),
+    })
+    for (const verb of ['simulate', 'replay']) {
+      const result = await success([verb, 'game', ...source, ...seek], host)
+      assert.deepEqual(reopened.value.outputs, result.value.outputs)
+      assert.equal(result.value.tick, finalTick - 1)
+    }
+    for (const [verb, kind] of [
+      ['create', 'snapshot'],
+      ['inspect', 'snapshot'],
+      ['simulate', 'game'],
+      ['replay', 'scenario'],
+    ]) {
+      for (const bad of [
+        ['--tick', '-1'],
+        ['--tick', '1.25'],
+        ['--tick', String(finalTick + 1)],
+        ['--tick', '0', '--at', '0s'],
+      ]) {
+        sample(
+          key(verb, kind, 'command'),
+          'invalid exact time ' + bad.join(' '),
+          request([verb, kind, '--stdin', ...bad]),
+          false,
+        )
+      }
+    }
+    const late = await success([
+      'simulate',
+      'game',
+      '-f',
+      examples + 'stopwatch.game.yaml',
+      '--clock',
+      'works/expedition.clock.yaml',
+      ...seek,
+    ])
+    assert.equal(late.value.clockError.code, 'clock.range')
+  }
   const timer = ['step', 'session', 'stopwatch']
   for (const value of [0, finalTick - 1, finalTick, finalTick + 1, -1, 1.5])
     sample(

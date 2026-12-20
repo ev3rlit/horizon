@@ -13,8 +13,7 @@ import {
   readSave,
   replaySchema,
   restoreGame,
-  snapshotSchema,
-  seconds,
+  errorSchema,
   type Simulation,
   type Result,
 } from './core.js'
@@ -42,7 +41,7 @@ import { serializeJSON } from './json.js'
 import { watchEvents } from './watch.js'
 import { eventDiscovery, eventIdentifiers, eventSchemas } from './event-fields.js'
 import { journal, sessionRef, type Action } from './journal.js'
-import { elapsed, play, prepare, program } from './program.js'
+import { advance, atOrTick, calendarReading, elapsed, play, prepare, program, tick } from './program.js'
 import { checkCancelled, name, ObservedFailure, reject, text, type Environment } from './protocol.js'
 import { operation, type Call, type Resource } from './registry.js'
 
@@ -59,12 +58,11 @@ const editReport = z.strictObject({
   despawned: z.array(z.string()),
   cancelledWaits: z.int().nonnegative(),
 })
-const tick = snapshotSchema.shape.tick.describe('Absolute simulation tick in integer microseconds')
-const atOrTick = { when: 'tick', then: { exclude: ['at'] } }
 const statusSchema = sessionRef.extend({
   tick,
   state,
   worldTime: z.string().optional(),
+  clockError: errorSchema.optional(),
 })
 const publication = statusSchema.extend({
   baseRevision: z.string().nullable(),
@@ -75,11 +73,12 @@ const publication = statusSchema.extend({
 })
 const batched = publication.extend({ delivery: deliveryReportSchema })
 function status(run: Simulation, doc: Session, revision: string) {
+  const calendar = doc.clock && calendarReading(compileClock(doc.clock), run)
   return {
     ...reference(doc, revision),
     tick: run.tick,
     state: run.inspect(),
-    ...(doc.clock && { worldTime: compileClock(doc.clock).timeAt(seconds(run.time)).toJSON() }),
+    ...(calendar && (calendar.clockError ? calendar : { worldTime: calendar.time })),
   }
 }
 function acceptance(run: Simulation, log: ReturnType<typeof journal>) {
@@ -287,8 +286,7 @@ const session: Resource = {
         try {
           located(data.diagnose, () => {
             const accept = acceptance(run, log)
-            if (tick === undefined) accept(run.tryAdvanceTo(data.at))
-            else accept(run.tryAdvanceToTick(tick))
+            accept(advance(run, data.at, tick))
           })
           return await publish(env, {
             id,

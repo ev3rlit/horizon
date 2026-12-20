@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import {
   asIssue,
+  issue,
+  snapshotSchema,
   compileClock,
   compileGame,
   compileDomain,
@@ -57,8 +59,37 @@ export const play = {
   seed: z.uint32().optional(),
   trace: z.boolean().describe('Include changes, effects and decisions').optional(),
 }
-export type Playback = z.infer<z.ZodObject<typeof play>>
+export const tick = snapshotSchema.shape.tick.describe(
+  'Absolute simulation tick in integer microseconds',
+)
+export const atOrTick = { when: 'tick', then: { exclude: ['at'] } }
+export const timeline = { at: play.at, tick: tick.optional() }
+export const exactPlay = { ...play, ...timeline }
+export type Playback = z.infer<z.ZodObject<typeof exactPlay>>
+export type PlaybackTime = Pick<Playback, 'at' | 'tick' | 'trace'>
 type Clock = ReturnType<typeof compileClock>
+
+// An elapsed calendar duration has a smaller domain than the ECS clock.
+// Keep the simulation result usable if the optional projection is out of range.
+export function calendarReading(clock: Clock, run: Simulation) {
+  let elapsed
+  try {
+    elapsed = seconds(run.time)
+  } catch (error) {
+    if (!(error instanceof z.ZodError)) throw error
+    return {
+      clockError: issue('clock.range', {
+        kind: 'failure',
+        phase: 'runtime',
+        path: ['tick'],
+        context: { tick: run.tick },
+        cause: asIssue(error, 'validation', 'time.invalid'),
+        message: '현재 틱을 코어의 달력 시간으로 변환할 수 없습니다.',
+      }),
+    }
+  }
+  return { time: clock.timeAt(elapsed).toJSON() }
+}
 
 export function elapsed(value: string, clock?: Clock, path: SourcePath = ['arguments', 'at']) {
   try {
@@ -299,22 +330,26 @@ export function observe(trace = false, entity?: string, diagnose?: Diagnose) {
   }
 }
 
+export function advance(run: Simulation, at: number, tick?: number) {
+  return tick === undefined ? run.tryAdvanceTo(at) : run.tryAdvanceToTick(tick)
+}
+
 export function simulate<T>(
   data: Program,
-  trace: boolean | undefined,
+  { trace, tick }: PlaybackTime,
   project: (sim: Simulation) => T,
   id?: string,
 ) {
   const { at, diagnose } = data
   const events = observe(trace, id, diagnose)
-  return projectRun(prepare(data, events.observers), at, events, () => project, diagnose)
+  return projectRun(prepare(data, events.observers), { at, tick }, events, () => project, diagnose)
 }
 
 /** Both new and restored simulations are private. Return a bounded projection
  * of the interrupted state even when the engine stopped between peers. */
 export function projectRun<T>(
   run: Simulation,
-  at: Program['at'] | undefined,
+  { at, tick }: { at?: number; tick?: number },
   events: ReturnType<typeof observe>,
   bind: (ir: Simulation['ir']) => (sim: Simulation) => T,
   diagnose?: Diagnose,
@@ -323,7 +358,9 @@ export function projectRun<T>(
     // Bind before advancing, including after restoration. Invalid readers
     // must not dispatch inputs and must still release their private run.
     const project = bind(run.ir)
-    const result = at === undefined ? undefined : run.tryAdvanceTo(at)
+    const result =
+      at === undefined && tick === undefined ? undefined : advance(run, at ?? run.time, tick)
+    const position = tick === undefined ? {} : { tick: run.tick }
     if (result && !result.ok) {
       // The inspection itself can fail (for example a user formula at the
       // stopped frame). The first error still belongs to the simulation.
@@ -340,11 +377,11 @@ export function projectRun<T>(
       }
       throw new ObservedFailure(
         result.error,
-        { ...partial, ...events.report(), replayCursor: run.replayCursor },
+        { ...partial, ...position, ...events.report(), replayCursor: run.replayCursor },
         diagnose?.(result.error),
       )
     }
-    return { ...project(run), ...events.report() }
+    return { ...project(run), ...position, ...events.report() }
   } finally {
     run.dispose()
   }

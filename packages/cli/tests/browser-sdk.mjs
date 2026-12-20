@@ -575,6 +575,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'bell-exact',
+      verb: 'simulate',
+      resource: { kind: 'game' },
+      arguments: { file: bellGame, replay: bellReplay, tick: 750000 },
+    },
+    {
+      ...request,
       requestId: 'build-deadline',
       verb: 'create',
       resource: { kind: 'trigger' },
@@ -1332,6 +1339,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('lift-extract').value, liftOps[3].seconds)
     const bell = byId.get('bell-due').value
     assert.equal(bell.due, 750000)
+    const exact = byId.get('bell-exact').value
+    assert.equal(exact.tick, bell.due)
+    assert.deepEqual(
+      exact.outputs.map((event) => event.value),
+      [bell.due],
+    )
     assert.deepEqual(bell.trigger, byId.get('build-deadline').value)
     assert.deepEqual(byId.get('cue-trigger').value, { kind: 'frequency', count: 3, window: 2 })
     assert.equal(byId.get('lift-control').value.state.values['Lift.position'], 375000)

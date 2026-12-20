@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H107a · 게임과 스냅샷에서 정수 틱으로 실행하고 복원하기
+
+- `packages/cli/src/{program,checkpoints,declarations,sessions,routes}.ts`, `tests/{absolute-time.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `simulate`·`replay`와 스냅샷이 코어의 `tryAdvanceToTick`을 사용한다. `--at`과 `--tick`은 함께 받을 수 없다. 성공과 실행 중단 모두 실제 도달한 틱을 돌려준다. 기존 초 입력에는 필드를 추가하지 않는다.
+- 구현 전 3건 실패. 격리 사본에 작품과 지형이 빠져 생긴 경로 오류는 실제 작업본에서 다시 검사했다. 전용 tsc, `node --import tsx --test packages/cli/tests/{absolute-time,session-ticks,checkpoint,playhead,completion-conditions,session,deadlines}.test.ts` 26건, `npm --prefix packages/cli run test:schemas` 652개·수락 607건·거부 750건 및 새 가이드 통과. `9007112854740989`와 다음 틱의 `state.time`은 같아도 다음 틱에만 한 번 울리며 SDK와 저장본 복원이 코어 직접 실행과 일치했다. Chrome의 새 요청은 다음 패키지 검사에 포함한다.
+- 코어 연동 요청. `node --import tsx --input-type=module -e "import {seconds} from './src/engine/composition/index.ts'; console.log(seconds(86400.000001))"`에서 `too_big`을 확인했다. ECS는 이 틱에서 정상 진행한다. `compileClock(...).timeAt(Seconds)`로는 하루 이후의 세계 시각을 구할 수 없다. `timeAtTick` 또는 범위 실패를 돌려주는 공개 변환 계약을 요청한다. 그때까지 유효한 게임·세션의 상태와 출력은 보존하고 `clockError`로 원인을 반환한다.
+- 다음은 엔티티·타이머·수식·경로 및 슬롯 조회에도 같은 시각을 적용한다. 세션과 틱을 섞으면 거부하고 조회 전후 저장 파일은 동일해야 한다.
+
 ## 2026-12-20 KST · H106a · 같은 상대 주소를 가진 플러그인 오류의 원문 복구
 
 - `packages/cli/src/locations.ts`. 코어의 기능 투영을 재사용할 때 `generated` 행만 두 번째 조회를 생략한다. 원인 오류와 부모가 같은 상대 경로를 쓸 때도 각 행을 현재 파일 기준으로 다시 찾아야 한다.

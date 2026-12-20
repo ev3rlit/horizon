@@ -92,7 +92,7 @@ export const routes: Resource = {
         if (data.kind !== 'domain') reject('input.kind', ['kind'], '도메인 선언이 필요합니다.')
         const plan = located(diagnose, () => compileNavigation(navigation.value, data.domain, id))
         if (verb === 'explain') return report(id, plan)
-        return simulate(data, false, (run) => ({
+        return simulate(data, {}, (run) => ({
           result: located(diagnose, () => report(id, plan, run)),
         })).result
       },
