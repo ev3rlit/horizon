@@ -979,3 +979,56 @@ test('Disposing or replacing a live world from a simulation receiver cannot tear
   await engine.dispose()
   assert.deepEqual(events.slice(-3), ['draw Boreal Reach', 'free Boreal Reach', 'closed'])
 })
+
+test('Recording revision distinguishes a stored denial from an unbound attempt, seeks and same-size replacements', async () => {
+  const { entity, component, when, event, ref, reject, emit, increment, game } =
+    await import('../src/engine/composition/index')
+  const { engine } = setup()
+  const source = JSON.parse(a)
+  source.simulation = {
+    game: game(
+      entity(
+        'Bell',
+        component('hits', 0),
+        when(event('hit'), increment('hits', 1), emit('ring')),
+        when(event('blocked'), reject('bell.busy')),
+      ),
+    ),
+    bindings: [],
+    inputs: [{ at: 1, event: 'hit' }],
+  }
+  try {
+    await engine.load(source)
+    const heard: number[] = []
+    engine.subscribeOutput(() => heard.push(engine.recordingRevision))
+    assert.equal(engine.recordingRevision, 0)
+    engine.seekFrame(48)
+    assert.equal(engine.read(ref('Bell', 'hits')), 1)
+    assert.equal(engine.recordingRevision, 0)
+    assert.ok(engine.trySend('hit').ok)
+    assert.deepEqual(heard, [1])
+    engine.seekFrame(24)
+    assert.equal(engine.trySend('missing').ok, false)
+    assert.equal(engine.trySend('hit', NaN).ok, false)
+    assert.equal(engine.recordingRevision, 1)
+    assert.equal(engine.recording().at(-1)?.at, 2)
+    assert.equal(engine.trySend('blocked').ok, false)
+    assert.equal(engine.recordingRevision, 2)
+    assert.equal(engine.recording().length, 2)
+    assert.equal(engine.recording().at(-1)?.at, 1)
+    assert.equal(engine.recording().at(-1)?.event, 'blocked')
+    engine.seekFrame(72)
+    engine.draw()
+    assert.equal(engine.read(ref('Bell', 'hits')), 1)
+    assert.equal(engine.recordingRevision, 2)
+    await engine.load({ ...source, name: 'Chimes' }, true)
+    assert.equal(engine.recordingRevision, 2)
+    assert.ok(engine.restartSimulation().ok)
+    assert.equal(engine.recordingRevision, 3)
+    assert.deepEqual(engine.recording(), source.simulation.inputs)
+    await engine.load(source)
+    assert.equal(engine.recordingRevision, 0)
+  } finally {
+    await engine.dispose()
+  }
+})

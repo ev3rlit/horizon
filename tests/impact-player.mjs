@@ -4,11 +4,13 @@ import { PNG } from 'pngjs'
 import { browserTest } from './browser.mjs'
 import { launch } from './launch.mjs'
 import { checkPlayerModules } from './player-modules.mjs'
+import { observeBursts, branchProbe } from './impact-vfx.mjs'
 import { attachAudioProbe } from './player-sound-probe.mjs'
 import { parseWorld } from '../src/engine/world.ts'
 import { compileGame } from '../src/engine/composition/index.ts'
 import { impact, health, heat, shield } from '../src/plugins/impact.ts'
 
+const off = process.env.VFX_OFF === '1'
 const dir = process.env.OUT ?? 'artifacts/engine/impact'
 await mkdir(dir, { recursive: true })
 const world = impact.attach(parseWorld(await readFile('worlds/01-boreal.json', 'utf8')))
@@ -145,9 +147,11 @@ async function probe(page, visit) {
   })
   const item = (id) => page.locator('[data-widget="' + id + '"]')
   const states = replay()
+  const bursts = observeBursts(page, dir, off)
   async function checkAim(step, tag, angle, frame) {
     const hits = states[step].hits.length
     if (frame !== undefined) await seek(page, frame)
+    await bursts.inspect(tag, frame)
     const measured = await direction(item('health'))
     const delta = Math.abs(((measured.degrees - angle + 135) % 90) - 45)
     const reading = { step, tag, frame, angle, ...measured, delta }
@@ -155,7 +159,7 @@ async function probe(page, visit) {
     await page.screenshot({ path: dir + '/aim-' + tag + '.png' })
     assert.ok(measured.strength > 0.05 && delta < 4, JSON.stringify(reading))
     const signals = await page.evaluate(() => window.signals())
-    assert.equal(signals.flashes, hits)
+    assert.equal(signals.flashes, off ? 0 : hits)
     assert.equal(signals.pitches.length, hits)
     assert.equal(Number(await item('health').getAttribute('aria-valuenow')), states[step].hp / 100)
   }
@@ -239,7 +243,7 @@ async function probe(page, visit) {
         state.shield ? '방어막 해제' : '방어막 켜기',
       )
       assert.ok(Math.abs(pixel.filled - (pixel.width * hp) / 100) <= 2)
-      assert.equal(signals.flashes, hits.length)
+      assert.equal(signals.flashes, off ? 0 : hits.length)
       assert.deepEqual(
         signals.pitches,
         hits.map(() => 220),
@@ -253,6 +257,8 @@ async function probe(page, visit) {
         await checkAim(i, 'hit', 42, 2)
         await checkAim(i, 'return', -15, 4)
         await checkAim(i, 'rest', 0, 6)
+        await seek(page, 24)
+        await bursts.absent()
         await checkAim(i, 'replay', 42, 2)
         await seek(page, 0)
       }
@@ -278,11 +284,14 @@ async function probe(page, visit) {
         await page.waitForFunction(() => window.fieldInfo().every((v) => v.state === 'closed'))
       }
     }
+    await branchProbe(page, dir, off, bursts, seek)
     await page.keyboard.press('n')
     await page.waitForFunction(() => document.title.includes('Solace'), undefined, { timeout: 90000 })
     assert.equal(await item('health').getAttribute('aria-valuenow'), '1')
     await page.waitForFunction(() => window.fieldInfo().every((v) => v.state === 'closed'))
+    await bursts.absent()
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+    await bursts.absent()
     assert.equal(await page.locator('canvas.game-ui').count(), 0)
     assert.equal(await item('fire').count(), 0)
     assert.deepEqual(errors, [])
@@ -291,6 +300,7 @@ async function probe(page, visit) {
     await page.screenshot({ path: dir + '/failure.png' })
     throw error
   } finally {
+    await bursts.save()
     await writeFile(dir + '/angles.json', JSON.stringify(angles, null, 2))
     await writeFile(dir + '/play.json', JSON.stringify(report, null, 2))
   }
@@ -302,6 +312,7 @@ if (process.env.ASAR) {
     '--paused',
     '--world=01-boreal.json',
     '--ui=impact',
+    ...(off ? ['--vfx=off'] : []),
   ])
   try {
     await probe(await app.firstWindow(), async () => {})
@@ -314,7 +325,10 @@ if (process.env.ASAR) {
     try {
       await probe(page, () =>
         page.goto(
-          url + '/player.html?world=01-boreal.json&paused=1&ui=impact' + (process.env.GL ? '&gl' : ''),
+          url +
+            '/player.html?world=01-boreal.json&paused=1&ui=impact' +
+            (off ? '&vfx=off' : '') +
+            (process.env.GL ? '&gl' : ''),
         ),
       )
     } finally {

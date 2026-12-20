@@ -108,3 +108,20 @@ npm start -- --player --paused --world=01-boreal.json --ui=impact
 체력이 내려가면 `playWhen(decreased(health))`가 피격 시계를 시작합니다. 체력 왼쪽 조준점이 80ms에 42도, 160ms에 −15도를 지나 250ms에 돌아옵니다. 일시 정지 중 첫 명중 후 J로 2·4·6프레임을 차례로 확인하세요. 2프레임으로 되돌려도 소리가 반복되지 않습니다. 진행 중에 발사기가 고장 나면 이전 명중의 시계가 유지됩니다.
 
 `npm run test:ui:impact`는 헤드리스 실행과 실제 클릭 12회의 상태를 비교합니다. 검사 페이지에서 오디오 신호를 별도 스트림으로 받아 레벨을 측정하고, Canvas의 조준점 픽셀로 각도를 측정합니다. 스피커와 운영체제 볼륨은 조작하지 않습니다. 패키징 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:impact`로 Electron을 검사합니다.
+
+### 충격 표시와 입력 기록
+
+[입자 기록](vfx.ko.md#여러-충격을-같은-기록에서-탐색하기)은 `Range` 공간에서 충돌한 표적이 직접 내보낸 `contact`만 받습니다. 카메라는 원점에서 +Z를 바라보고 세로 화각은 48도입니다. 표적의 중심은 `[0, 0, 8]`, 첫 충돌점은 `[0, 0, 7]`입니다. 불꽃은 순간 속도 방향으로 선을 긋고 원은 접촉면의 법선에 맞춥니다. 배경 지형의 깊이 가림, 광원이나 표면 재질 변경은 포함하지 않습니다.
+
+- `npm start -- --player --paused --world=01-boreal.json --ui=impact --vfx=off`로 열면 섬광과 충격 입자를 끕니다. 브라우저에서는 `&vfx=off`를 사용합니다. 이때도 발사 조건, 노출, 조준점, 효과음은 유지됩니다. 운영체제의 동작 줄이기를 켜면 입자와 순간 섬광, 장식용 조준점 회전까지 생략합니다.
+- 한 번 맞힌 뒤 J로 2·4·6·24프레임을 살펴보세요. 원이 커진 뒤 입자와 자국이 사라집니다. 다시 2프레임으로 돌아가면 처음 그린 위치로 복원됩니다. 탐색으로 소리를 새로 내지 않습니다.
+- `recordingRevision`이 바뀐 명령만 충격 기록에 반영합니다. 과거로 돌아가 다른 명령을 내리면 이후 효과가 사라집니다. 방어막에 막혀도 입력 자체가 기록되면 같은 기준을 적용합니다. 장치가 그리기에 실패하면 `presentation.vfx`에 `phase: "effect"`, `context.committed: true`와 원인을 담습니다. 다음 프레임은 확정된 기록에서 다시 그립니다. 게임 명령을 재시도하지 않습니다.
+
+```sh
+npm run test:ui:impact
+GL=1 npm run test:ui:impact
+VFX_OFF=1 npm run test:ui:impact
+ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:impact
+```
+
+검사는 `bursts.json`에 128방향으로 읽은 충격파 반경과 표시 범위를, `branch.json`에 시간 이동·입력 교체·장치 오류 전후의 체력과 재생 횟수를 기록합니다. `OUT`으로 실행별 저장 경로를 바꿀 수 있습니다.

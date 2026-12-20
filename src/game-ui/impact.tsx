@@ -3,6 +3,8 @@ import type { EngineIssue } from '../engine/result'
 import { parseWorld } from '../engine/world'
 import { impact, health, shield } from '../plugins/impact'
 import { overlay } from './canvas'
+import { impactVfx, space } from '../engine/vfx'
+import { contactLayer } from './vfx'
 import { presentationHost } from './presentation'
 import { gameRoot, Panel, Text, UIBoundary } from './react'
 import { ImpactHud, impactMessage } from './impact-hud'
@@ -19,7 +21,15 @@ export function attachUI(
   const link = impact.connect(engine)
   const view = overlay(surface, { game: impact.game, command, onError })
   const root = gameRoot(view.ui, { onError })
-  let devices = presentationHost(onError)
+  const enabled = launch.get('vfx') !== 'off'
+  const visuals = enabled
+    ? contactLayer(
+        surface,
+        { space: space('Range', 'm'), verticalDegrees: 48, output: 'contact', effect: impactVfx() },
+        onError,
+      )
+    : undefined
+  let devices = presentationHost(onError, enabled)
   let epoch = 0,
     lastTime = 0,
     message = initial,
@@ -28,16 +38,22 @@ export function attachUI(
     stop: undefined | (() => void)
   function resetDevices() {
     devices.dispose()
-    devices = presentationHost(onError)
+    devices = presentationHost(onError, enabled)
   }
   function command(id: string) {
+    const before = engine.recordingRevision
     const outcome = id === 'restart' ? engine.restartSimulation() : link.act(id)
+    if (visuals && id !== 'restart' && engine.recordingRevision !== before) {
+      const receipt = outcome.ok && typeof outcome.value !== 'number' ? outcome.value : undefined
+      visuals.record(engine.clock.time, engine.world!.seed, receipt)
+    }
     warning = !outcome.ok
     if (!outcome.ok) {
       const title = impactMessage(outcome.error.code)
       message = title ?? outcome.error.code
       if (title === undefined) onError(outcome.error)
     } else if (id === 'restart') {
+      visuals?.reset()
       resetDevices()
       message = initial
       lastTime = 0
@@ -53,6 +69,7 @@ export function attachUI(
   const unsubscribe = engine.subscribeFrame(({ frame, generation }) => {
     if (epoch !== generation) {
       stop?.()
+      visuals?.reset()
       resetDevices()
       stop = engine.subscribeOutput((output) => devices.present(impact.present([output])))
       epoch = generation
@@ -86,6 +103,7 @@ export function attachUI(
     }
     const shown = view.ui.tryPresent(frame, engine)
     if (!shown.ok) onError(shown.error)
+    visuals?.present(frame.t)
   }, onError)
   return {
     poll: view.poll,
@@ -98,6 +116,7 @@ export function attachUI(
       stop?.()
       unsubscribe()
       devices.dispose()
+      visuals?.dispose()
       root.dispose()
       view.dispose()
     },

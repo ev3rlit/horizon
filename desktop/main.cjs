@@ -23,7 +23,7 @@ if (args.includes('--micro')) location.searchParams.set('micro', '1')
 if (args.includes('--river-flow')) location.searchParams.set('river-flow', '1')
 if (args.includes('--gate')) location.searchParams.set('gate', '1')
 if (args.includes('--paused')) location.searchParams.set('paused', '1')
-if (player) for (const key of ['ui', 'replay']) {
+if (player) for (const key of ['ui', 'replay', 'vfx']) {
   const value = flag(key)
   if (value) location.searchParams.set(key, value)
 }

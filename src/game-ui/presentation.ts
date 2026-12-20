@@ -3,7 +3,7 @@ import { asIssue, issue, type EngineIssue } from '../engine/result'
 
 /** Device resources belong to a single mounted scene. Creating the host does
  * not create an AudioContext. A live command, never a cursor seek, starts it. */
-export function presentationHost(report: (error: EngineIssue) => void) {
+export function presentationHost(report: (error: EngineIssue) => void, visuals = true) {
   let context: AudioContext | undefined
   const flashes = new Set<HTMLElement>()
   let disposed = false
@@ -64,7 +64,7 @@ export function presentationHost(report: (error: EngineIssue) => void) {
       for (const { route } of items) {
         try {
           if (route.kind === 'tone') sound(route)
-          else flash(route)
+          else if (visuals) flash(route)
         } catch (error) {
           failed(error, route)
         }

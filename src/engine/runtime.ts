@@ -137,6 +137,11 @@ export class Runtime {
       throw new EngineFault(issue('runtime.unavailable', { kind: 'rejection' }))
     return this.playback.subscribeError(listener)
   }
+  /** Compare within one playback generation to detect a live branch,
+   * even when the new input was rejected or replaced a single future one. */
+  get recordingRevision() {
+    return this.playback?.recordingRevision ?? 0
+  }
   recording() {
     return this.playback?.recording() ?? []
   }

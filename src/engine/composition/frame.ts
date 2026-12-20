@@ -172,6 +172,7 @@ export function timeline(score: Score, seed: number) {
   let disposed = false
   const live: GameInput[] = []
   let cursor = 0
+  let revision = 0
   function idle() {
     if (disposed) throw new EngineFault(issue('timeline.disposed'))
     if (active) throw new EngineFault(issue('timeline.reentrant', { kind: 'rejection' }))
@@ -246,6 +247,10 @@ export function timeline(score: Score, seed: number) {
     restart() {
       reset()
       live.length = 0
+      revision++
+    },
+    get recordingRevision() {
+      return revision
     },
     read(t: number, ref: Ref) {
       seek(t)
@@ -280,6 +285,9 @@ export function timeline(score: Score, seed: number) {
         live.length = cursor
         live.push(input)
         cursor++
+        // Delivery and game rules can fail after the input was recorded.
+        // Publish the revision before observers see this command's outputs.
+        revision++
         return deliver(() => state.run.send(event, input.value, entity))
       })
     },

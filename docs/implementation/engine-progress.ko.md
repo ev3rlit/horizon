@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 표적의 명중·거부·되감기를 Player 화면에서 재현
+
+- `e921062`의 기록을 `src/game-ui/{impact.tsx,presentation.ts,vfx.ts}`의 선택형 화면에 연결했다. `src/engine/{composition/frame.ts,runtime.ts}`에서 새 명령이 기록되는 시점을 `recordingRevision`으로 알린다. 과거에서 같은 길이의 입력으로 덮어쓰거나 방어막에 거절돼도 미래 입자를 자른다. `desktop/main.cjs`는 Player의 `--vfx=off`를 전달한다. [사용법과 투영 한계](../game-ui.ko.md) 및 [도메인](../domains.ko.md)을 갱신했다. 기존 지형, 실행 인자와 작업 트리의 다른 변경은 그대로 뒀다.
+- `tests/{runtime.test.ts,impact-player.mjs,impact-vfx.mjs}`와 `artifacts/engine/{take-revision-red,vfx-ui-red,vfx-branch}.log`에서 누락된 분기, 화면과 포커스 동작을 확인했다. `vfx-verified.log` Chrome WebGPU·WebGL·효과 끔, `vfx-impact-asar.log` Electron 켬·끔에서 각 12개 입력과 7개 분기·오류 관측의 체력과 7회 소리가 일치했다. 128방향 충격파 반경의 최대 오차는 Chrome 0.44 px, Electron 0.91 px였다. `arc` 실패를 주입했을 때 `presentation.vfx`가 확정 여부와 원인을 알렸고 다음 화면은 소리나 발사 재시도 없이 복원됐다. 각 실행의 `bursts.json`과 `branch.json`에 기록했다.
+- `vfx-ui-links.log` 타입·UI 44건·합성 736건·11월드, `vfx-ui-isolated.log` 분리된 타입·UI·9월드·코어 빌드, `vfx-ui-installed.log` 임시 설치, `vfx-verified.log` Studio·프레임 파이프라인, `vfx-ui-package.log` 패키징, `vfx-impact-asar.log` Player, `vfx-ui-global.log` 전체 1,154건 통과. `take-revision-{before,first}.log`의 8,192개 대상 입력 중앙값은 5.624/6.025 ms였다. 이 경로는 녹화 편집을 측정하지 않는다.
+- 다음은 [오디오](../roadmap/motion.ko.md#audio) 전환을 게임 출력에 연결한다. 이미 전환 중인 세 음원의 연속성, 출력이 사라지는 원자적 실패, 탐색과 블록 분할, 실측 녹음에 대한 독립 검사를 완료 기준으로 둔다.
+
 ## 2026-12-20 KST · 연속 명중 기록의 합성·탐색과 부분 편집
 
 - `a9d4eb5` 뒤 `src/engine/vfx/{sequence,contact,compile,index}.ts`에 [충돌 출력과 방출 기록](../vfx.ko.md#충돌-판정과-연결하기)을 연결했다. `onContact`가 충돌 대상의 출력 시각, 충돌점과 법선을 결합한다. `branch`는 현재 시각까지의 불변 발생 기록을 재사용하고 미래만 교체한다. 한 번에 16,384개 슬롯 이내로 제한하고 활성 구간의 초속만 보관한다. 전체 기록은 4,096회까지 받는다.
