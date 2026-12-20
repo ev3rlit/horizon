@@ -10,6 +10,8 @@ import {
   game,
   gameTime,
   gameTick,
+  event,
+  payload,
   derive,
   ref,
   frequency,
@@ -22,6 +24,10 @@ import {
   blendAt,
   blendTree,
   compileBlendTree,
+  playhead as makePlayhead,
+  playWhen,
+  seekWhen,
+  compilePlayhead,
   track,
   keyframe,
   pingPong,
@@ -76,6 +82,15 @@ reject('game', integerClock, 'tick cannot carry a second clock', (data) => {
 reject('game', timer, 'clock payload', (data) => {
   data.entities[0].components[0].value.time = 5
 })
+const cursor = makePlayhead('Studio', playWhen(event('start')), seekWhen(event('position'), payload()))
+accept('playhead', cursor, 'event-controlled clock')
+reject('playhead', cursor, 'missing position', (doc) => {
+  delete doc.controls[1].seconds
+})
+reject('playhead', cursor, 'event name is a string', (doc) => {
+  doc.controls[0].trigger.name = 2
+})
+accept('game', game(compilePlayhead(cursor).entity), 'lowered clock with output ports')
 const gauge = ref('Gauge', 'speed')
 const body = entity('Gauge', component('east', 3), component('south', 1), component('speed', 0))
 const x = signal(ref('Gauge', 'east'), range('m', 0, 4), 'locate', 'Hill')

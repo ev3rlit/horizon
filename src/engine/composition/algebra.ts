@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isDuration, ticks } from '../chrono/ticks.js'
 import { checkTree, freeze } from '../declarations.js'
 import {
   EngineFault,
@@ -207,6 +208,20 @@ const mix = primitive({
       : err(issue('math.nonFinite', { context: { from, to, amount } }))
   },
 })
+const duration = primitive({
+  id: 'time.durationTicks',
+  version: 1,
+  parameters: ['seconds'],
+  options: z.null(),
+  failures: [{ code: 'time.duration', kind: 'rejection' }],
+  bind: () => (seconds) =>
+    isDuration(seconds)
+      ? canonical(ticks(seconds))
+      : err(issue('time.duration', { kind: 'rejection', context: { seconds } })),
+})
+/** Convert an authored interval to the nearest integer microsecond. */
+export const durationTicks = (seconds: Expression) => duration(null, seconds)
+
 const convex = primitive({
   id: 'math.blend',
   version: 1,
@@ -305,6 +320,7 @@ export const standardAlgebra = algebra(
   animationSample,
   convex,
   animationBlend,
+  duration,
 )
 export type CompileOptions = { algebra?: Algebra }
 export type OperationSite = {

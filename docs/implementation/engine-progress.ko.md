@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 게임 전체를 멈추지 않고 동작별로 시간을 제어하는 재생 시계
+
+- `44e3123` 뒤 `src/engine/animation/playhead.ts`에서 선언 합성과 `Result`를 지원한다. `playWhen`·`pauseWhen`·`resumeWhen`·`stopWhen`·`seekWhen`이 일반 ECS 규칙으로 변환된다. `gameTick` 기준 시작 시각과 누적 위치, 재생 여부만 기록한다. `durationTicks`는 잘못된 탐색을 `time.duration`으로 거부한다. `domains/features.ts`·[사용 예](../animation.ko.md#동작-하나만-멈추고-이어서-재생하기)·`scripts/{schema,core-package,inspect-game}`과 코어에 포함했다.
+- `artifacts/engine/playhead-clocks-red.log`에서 `frequency(2)`와 0.5초 주기가 각각 실행된 문제를 재현했다. 정수 마이크로초 주기의 기약 분수가 같으면 `animation.controlConflict`로 거부한다. `tests/composition-playhead.test.ts`에서 JSON과 YAML 각각 4,096회 탐색·재생·정지를 정수 모델과 비교하고 네 번 복원했다. 시나리오와 배포용 게임은 승강대 바닥 높이가 9개 시점에서 일치했다. 원래 재생 중이던 시계에 음수 탐색을 전달해도 원점과 위치가 유지된다.
+- `playhead-suite.log`에서 CLI 카탈로그 항목 누락으로 1건 실패했다. `tests/composition-replay.test.ts`에서 새 이름과 위치까지 검사해 `playhead-catalog.log` 합성 576건 통과. 뒤이어 도입한 편집기 테스트 6건은 먼저 실패했고 `head-language-fixed.log`에서 언어 검사 66건과 `npm run check`가 통과했다. `playhead-schema.log`의 `npm run schema`, `test:schemas`(39종, 수용·거부 각 34건), `worlds:check` 11개, `playhead-guide.log` 예제 6개 통과. `playhead-installed.log`에서 `npm_config_offline=true npm run test:consumer`로 설치한 패키지의 타입, CLI 재생과 새 스키마를 검증했다. 편집기 통합 전 빌드다.
+- 기존 월드·패키지·다른 CLI 변경은 보존하고 `tests/consumer.mjs`의 시계 검사 부분만 분리했다. 다음은 `reviewer`·언어 서버·Studio에서 탐색 입력의 원본 필드와 정지된 위치가 일치하는지 검증하고 기록하는 일이다.
+
 ## 2026-12-20 KST · 초 단위에서 겹치는 실행 시각과 실패한 방 저장 수정
 
 - `51865e6` 뒤 `src/engine/chrono/ticks.ts`와 `composition/{schema,dsl,calculation,plan,input,simulation,snapshot,observation,recording,frame}.ts`, `plugins/access.ts`에서 `gameTick()`과 `run.tick`으로 정수 마이크로초를 읽는다. `advanceToTick`과 `tryAdvanceToTick`, [수식과 재생](../algebra.ko.md#정수-시각으로-두-사건의-간격-재기), [서버와 저장 방](../network.ko.md)에 연결했다. `network/{server,room}.ts`에서 호스트 거부가 상태나 출력에 영향을 주지 않을 때 저장하지 않는다. 원격 거부의 수신증과 실제로 소비한 예약은 저장한다.

@@ -23,7 +23,7 @@ import { trialsSchema, trialReportSchema } from 'everlight-engine/trials'
 import { measureSchema } from 'everlight-engine/units'
 import { signalsSchema } from 'everlight-engine/signals'
 import { fieldSchema } from 'everlight-engine/field'
-import { blendTreeSchema, clipSchema, trackSchema } from 'everlight-engine/animation'
+import { blendTreeSchema, clipSchema, trackSchema, playheadSchema } from 'everlight-engine/animation'
 import { uiSchema } from 'everlight-engine/ui'
 import { taskSchema } from 'everlight-engine/tasks'
 import { clockSchema } from 'everlight-engine/time'
@@ -68,6 +68,7 @@ for (const [name, schema] of Object.entries({
   track: trackSchema,
   clip: clipSchema,
   blendTree: blendTreeSchema,
+  playhead: playheadSchema,
   ui: uiSchema,
 }))
   await writeFile(

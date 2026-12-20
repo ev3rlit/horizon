@@ -264,6 +264,7 @@ test('Machine interface round trips YAML and JSON, reproduces replay and emits s
       'meridian',
       'polarRelay',
       'deformationLab',
+      'playhead',
       'audioMeter',
       'verticalBody',
     ])

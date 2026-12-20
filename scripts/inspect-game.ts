@@ -86,6 +86,8 @@ import {
   compileBlendTree,
   inspectBlendTree,
   blendTreeSchema,
+  playheadSchema,
+  compilePlayhead,
 } from '../src/engine/animation'
 import { compileField, fieldSchema, inspectField } from '../src/engine/field'
 import { uiSchema } from '../src/engine/ui'
@@ -189,7 +191,7 @@ async function inspect() {
         'everlight-inspect <measure|field> [--ir]',
         'everlight-inspect <track|clip> [--at=<duration>|--ir]',
         'everlight-inspect <blendTree> [--at=<duration> --driver=<number in declared unit>|--ir]',
-        'everlight-inspect <meter|motion> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
+        'everlight-inspect <meter|motion|playhead> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <trials> [--at=<seconds|duration>] [--ir|--workers=<1..16>]',
         'everlight-inspect <streaming> [--ir|--at=<seconds|duration>]',
         'everlight-inspect <domain> --behavior=<file> [--at=<seconds>] [--replay=<file>] [--trace]',
@@ -207,7 +209,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|track|clip|blendTree|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|track|clip|blendTree|playhead|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -299,6 +301,7 @@ async function inspect() {
         'track',
         'clip',
         'blendTree',
+        'playhead',
         'ui',
       ])
       .parse(values.schema)
@@ -340,6 +343,7 @@ async function inspect() {
       track: trackSchema,
       clip: clipSchema,
       blendTree: blendTreeSchema,
+      playhead: playheadSchema,
       ui: uiSchema,
     }[schema].toJSONSchema({
       io: 'input',
@@ -738,13 +742,10 @@ async function inspect() {
   const tag = document && typeof document === 'object' && 'kind' in document ? document.kind : undefined
   const wiring = tag === 'signals' ? compileSignals(document) : undefined
   const links = wiring?.links ?? scenario?.links
+  const head = tag === 'playhead' ? compilePlayhead(document) : undefined
   const part =
-    tag === 'meter'
-      ? compileMeter(document)
-      : tag === 'verticalBody'
-        ? compileMotion(document)
-        : undefined
-  project = tag === 'verticalBody' ? motionSource : wiring?.sourcePath
+    tag === 'meter' ? compileMeter(document) : tag === 'verticalBody' ? compileMotion(document) : head
+  project = tag === 'verticalBody' ? motionSource : (head?.sourcePath ?? wiring?.sourcePath)
   const plan =
     wiring?.game ??
     (part && compileGame(game(part.entity))) ??

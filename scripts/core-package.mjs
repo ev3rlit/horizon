@@ -144,6 +144,7 @@ try {
     'track.schema.json',
     'clip.schema.json',
     'blendTree.schema.json',
+    'playhead.schema.json',
     'animation.ko.md',
     'ui.schema.json',
     'composition.ko.md',

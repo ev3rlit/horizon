@@ -168,7 +168,18 @@ try {
     sum(distance(meters(1)), elapsed(seconds(1)))
     import {audioMeter,compileMeter,compileMotion,verticalBody,rms,withFloor,floorAt} from 'everlight-engine/domains'
     import {track,keyframe,compileTrack,sampleTrack} from 'everlight-engine/animation'
-    import {gameTime} from 'everlight-engine/composition'
+    import {gameTime,gameTick,durationTicks} from 'everlight-engine/composition'
+    import {playhead,playWhen,pauseWhen,seekWhen,compilePlayhead} from 'everlight-engine/animation'
+    const cursorPlan=compilePlayhead(playhead('Rise',playWhen(event('start')),pauseWhen(event('hold')),seekWhen(event('scrub'),payload())))
+    const cursorSignal:Signal<'s','simulation'>=cursorPlan.time
+    const cursorRun=compileGame(game(cursorPlan.entity,entity('Metered',derive('timestamp',gameTick()),derive('ticks',durationTicks(.25))))).create()
+    const moved:Result<number>=cursorRun.tryAdvanceToTick(1234)
+    const exactInstant:number=cursorRun.tick
+    cursorRun.dispose()
+    // @ts-expect-error Controls require explicit game triggers.
+    playWhen('land')
+    // @ts-expect-error Position is a numeric expression, not a string-encoded action.
+    seekWhen(event('scrub'),'reset')
     const liftTrack=track('m', keyframe(seconds(0),quantity('m',0)),keyframe(seconds(0.25),quantity('m',2)))
     const lift=compileTrack(liftTrack)
     const travel:Result<Quantity<'m'>>=lift.read(0.125)
@@ -300,6 +311,7 @@ try {
     import {wireResult} from 'everlight-engine/signals'
     import {scenarioResult, type Scenario} from 'everlight-engine/scenario'
     const domain = library(domainFeatures)
+    domain.use('playhead',{id:'Lift',controls:cursorPlan.ir.controls})
     const falling: Result<Scenario> = scenarioResult({clock:day.ir},
       domain.use('audioMeter',{id:'Radio',clock:monitor.ir.clock}),
       domain.use('verticalBody',{id:'Body',clock:physics,height:body.ir.height,gravity:body.ir.gravity,accepts:body.ir.accepts}),
@@ -367,7 +379,7 @@ try {
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
     import {fieldSchema} from 'everlight-engine/field'
-    import {trackSchema,clipSchema,blendTreeSchema} from 'everlight-engine/animation'
+    import {trackSchema,clipSchema,blendTreeSchema,playheadSchema} from 'everlight-engine/animation'
     import {uiSchema,Screen} from 'everlight-engine/ui'
     import {taskSchema} from 'everlight-engine/tasks'
     const screen=new Screen()
@@ -378,7 +390,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -511,6 +523,7 @@ try {
     if (i===2)await writeFile(join(root,'ride.signals.json'),text)
     if (i===3)await writeFile(join(root,'stride.clip.json'),text)
     if (i===4)await writeFile(join(root,'gait.blendTree.json'),text)
+    if (i===5)await writeFile(join(root,'lift.playhead.json'),text)
   }
   const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/field.ko.md'), 'utf8')
   for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
@@ -557,6 +570,15 @@ try {
   assert.deepEqual(stride.pose.clearance,{kind:'quantity',unit:'m',value:0.16})
   assert.deepEqual(stride.pose.pitch,{kind:'quantity',unit:'deg',value:5})
   assert.equal(inspect('stride.clip.json','--ir').channels[0].track.mode,'pingPong')
+  const clockPreview=inspect('lift.playhead.json','--at=1s')
+  assert.equal(clockPreview.kind,'playhead')
+  assert.equal(clockPreview.state.values['Lift.elapsed'],0.5)
+  assert.equal(clockPreview.state.values['Lift.playing'],1)
+  assert.equal(inspect('lift.playhead.json','--ir').entities[0].id,'Lift')
+  await writeFile(join(root,'scrub.json'),JSON.stringify([{event:'scrub',at:1,value:3}]))
+  const scrubbed=inspect('lift.playhead.json','--at=1250ms','--replay=scrub.json')
+  assert.equal(scrubbed.state.values['Lift.position'],3250000)
+  assert.deepEqual(inspect('--schema=playhead'),JSON.parse(await readFile('docs/playhead.schema.json','utf8')))
   const treePreview=inspect('gait.blendTree.json','--at=500ms','--driver=5')
   assert.deepEqual(treePreview.blendTree.stops,[0,3,7])
   assert.deepEqual(treePreview.driver,{kind:'quantity',unit:'m/s',value:5})

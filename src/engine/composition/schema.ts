@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { maxDurationSeconds } from '../chrono/ticks.js'
 import { commandInputSchema } from './argument.js'
 import { errorCode, errorKind, type ErrorSelector } from '../result.js'
 import { rangeSchema } from '../units/range.js'
@@ -6,9 +7,9 @@ import { id } from '../identifier.js'
 
 export { id }
 const scalar = z.number()
-export const timeUnit = scalar.min(0).max(86400).brand<'Seconds'>()
+export const timeUnit = scalar.min(0).max(maxDurationSeconds).brand<'Seconds'>()
 export const probability = scalar.min(0).max(1).brand<'Probability'>()
-const interval = scalar.min(0.001).max(86400).brand<'Seconds'>()
+const interval = scalar.min(0.001).max(maxDurationSeconds).brand<'Seconds'>()
 export type Seconds = z.infer<typeof timeUnit>
 export type Probability = z.infer<typeof probability>
 export const fieldSchema = z.strictObject({ kind: z.literal('field'), id, input: commandInputSchema })

@@ -48,3 +48,20 @@ export {
   type BlendStop,
   type BlendTree,
 } from './tree.js'
+
+export {
+  controlSchema,
+  playheadSchema,
+  playhead,
+  playheadResult,
+  playWhen,
+  pauseWhen,
+  resumeWhen,
+  stopWhen,
+  seekWhen,
+  compilePlayhead,
+  compilePlayheadResult,
+  type Control,
+  type Playhead,
+  type PlayheadPlan,
+} from './playhead.js'

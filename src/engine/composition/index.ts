@@ -44,6 +44,7 @@ export {
   algebra,
   primitive,
   standardAlgebra,
+  durationTicks,
   magnitude,
   squareRoot,
   interpolate,

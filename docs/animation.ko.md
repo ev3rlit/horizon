@@ -1,6 +1,6 @@
 # 시간에 따른 값의 변화
 
-[Game Algebra](algebra.ko.md) · [단위 계산](units.ko.md) · [키프레임 스키마](track.schema.json) · [클립 스키마](clip.schema.json) · [블렌드 트리 스키마](blendTree.schema.json)
+[Game Algebra](algebra.ko.md) · [단위 계산](units.ko.md) · [키프레임 스키마](track.schema.json) · [클립 스키마](clip.schema.json) · [블렌드 트리 스키마](blendTree.schema.json) · [재생 시계 스키마](playhead.schema.json)
 
 `everlight-engine/animation`의 `track`은 시간을 입력받아 한 단위의 값을 내는 선언이다. 같은 트랙을 임의의 시각에서 읽고, 게임의 파생 값으로 연결하고, JSON이나 YAML로 저장할 수 있다.
 
@@ -208,6 +208,60 @@ console.log(JSON.stringify(gait))
 - `blendTree`에 한 단위로 계산되는 기준점 2~128개를 오름차순으로 넣는다. 범위를 벗어나면 양끝 클립 중 가까운 쪽을 선택한다. 같은 위치가 두 번 나오거나 순서가 뒤집히면 `animation.stopOrder`에 해당 기준점의 경로를 담는다. `blendTreeResult`는 합성 중에 받은 실패도 보존한다.
 - 첫 클립의 채널 이름과 단위가 출력 계약이다. 다음 클립의 채널 순서는 달라도 된다. 빠진 이름은 `animation.channelMissing`, 추가된 이름은 `animation.channelUnknown`, 단위가 다르면 `unit.mismatch`다. 각 트랙의 반복과 재생 시간은 그대로 유지된다. 회전도 선언한 각도 값을 선형 보간한다.
 - `plan.signals(time, speed)`는 같은 시계의 초 신호와 축 신호를 받는다. 필요한 채널을 `bind`로 골라 연결한다. 각 채널에는 `animation.blend` 연산 하나와 두 입력이 남는다. 실행할 때는 기준점을 이진 탐색하고 이웃한 트랙을 최대 두 개 읽는다. `npm run bench:animation`은 8개 기준점과 4개 채널을 3,600틱 동안 직접 합성한 `blend` 연쇄와 대조한다.
+
+## 동작 하나만 멈추고 이어서 재생하기
+
+`playhead`로 만든 시계는 게임 시각과 별도로 재생 위치를 기억한다. 다음 승강대는 게임 시작과 함께 움직이고 250 ms에 멈춘다. 750 ms에 다시 출발한다. 게임이 1초에 도달했을 때 승강대가 움직인 시간은 0.5초다.
+
+```js
+import assert from 'node:assert/strict'
+import { at, compileGame, event, game, payload, seconds } from 'everlight-engine/composition'
+import {
+  compilePlayheadResult, playhead, playWhen, pauseWhen, resumeWhen, stopWhen, seekWhen,
+} from 'everlight-engine/animation'
+
+const ride = playhead('Lift',
+  playWhen(at(seconds(0))),
+  pauseWhen(at(seconds(0.25))),
+  resumeWhen(at(seconds(0.75))),
+)
+const manual = playhead(ride,
+  seekWhen(event('scrub'), payload()),
+  stopWhen(event('reset')),
+)
+const result = compilePlayheadResult(manual)
+if (!result.ok) assert.fail(JSON.stringify(result.error))
+const head = result.value
+const run = compileGame(game(head.entity)).create()
+run.advanceTo(1)
+assert.equal(run.read(head.position), 500_000)
+assert.equal(run.read(head.time.source.ref), 0.5)
+assert.equal(run.trySend('scrub', -1).error.code, 'time.duration')
+assert.equal(run.read(head.position), 500_000)
+run.send('scrub', 2)
+run.advanceTo(1.25)
+assert.equal(run.read(head.time.source.ref), 2.25)
+run.send('reset')
+assert.equal(run.read(head.playing.source.ref), 0)
+run.dispose()
+console.log(JSON.stringify(manual))
+```
+
+`everlight-inspect lift.playhead.json --at=1s`로 확인한다. `--replay`는 게임과 같은 입력 배열을 받는다. `--ir`로 얻은 게임에는 실행에 필요한 ECS 열과 규칙이 들어 있다. `playheadResult`로 기존 선언과 제어 명령의 `Result`를 합성할 수 있다.
+
+| 명령 | 재생 위치와 상태 |
+| --- | --- |
+| `playWhen(trigger)` | 매번 0에서 시작한다. |
+| `pauseWhen(trigger)` | 현재 위치를 보존한다. 이미 멈췄으면 그대로 둔다. |
+| `resumeWhen(trigger)` | 보존한 위치부터 이어서 재생한다. 이미 재생 중이면 그대로 둔다. |
+| `stopWhen(trigger)` | 0으로 돌아가 정지한다. |
+| `seekWhen(trigger, seconds)` | 정지·재생 상태를 유지하고 초 단위 식의 결과로 이동한다. |
+
+- 초기 위치는 0이고 정지 상태다. `head.time`은 초 신호, `head.playing`은 0 또는 1인 신호다. 두 신호 모두 `simulation` 시계를 사용한다. `animate(lift, head.time)`, `clipPlan.signals(head.time)` 또는 `treePlan.signals(head.time, speed)`로 연결한다.
+- `head.position`은 [정수 마이크로초](algebra.ko.md#정수-시각으로-두-사건의-간격-재기) 위치의 ECS 참조다. 재생 중에는 현재 틱과 시작 틱의 차이를 마지막 위치에 더한다. 시각이 아주 크면 서로 다른 정수 위치가 같은 초로 표시될 수 있다. 초 신호의 상한은 마이크로초로 반올림 가능한 마지막 값 `(Number.MAX_SAFE_INTEGER - 1) / 1e6`이다.
+- 탐색 범위는 0~86,400초다. `durationTicks(seconds)`가 가장 가까운 마이크로초로 반올림한다. 정적인 잘못된 위치는 컴파일 때, 동적인 입력은 실행 때 `time.duration`으로 거부한다. 잘못된 탐색은 기존 위치와 시작 시각을 모두 보존한다.
+- 같은 이벤트 이름, 마이크로초로 환산한 동일 시각, 주기가 같은 반복, 동일 조건의 중복은 `animation.controlConflict`다. 서로 다른 주기가 특정 시각에 만날 때는 선언 순서로 처리한다. 일반 규칙처럼 같은 시각의 타이머들이 실행된 뒤 예약 입력을 소비한다.
+- 시나리오에서는 `library(domainFeatures).use('playhead', { id: manual.id, controls: manual.controls })`로 이 시계를 추가할 수 있다. 다른 엔티티의 접촉 조건 등을 참조했다면 그 엔티티를 함께 조립할 때 참조를 검사한다. 입력 시계와 물리 시계의 주기를 명시적으로 맞추려면 위 승강대 예제처럼 `atTick`을 사용한다.
 
 ## 재생 규칙
 
