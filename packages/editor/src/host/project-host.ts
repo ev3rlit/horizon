@@ -16,6 +16,7 @@ export type Snapshot = {
 }
 export type Write = {
   session: string
+  identity: string
   documentId: string
   revision: number
   path: string

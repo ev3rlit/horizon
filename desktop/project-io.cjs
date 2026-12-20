@@ -1,7 +1,7 @@
 const path = require('node:path')
 const { createHash, randomUUID } = require('node:crypto')
 const { constants } = require('node:fs')
-const { parseDocument } = require('yaml')
+const { parseDocument, visit, isAlias } = require('yaml')
 const { replaceFile } = require('./files.cjs')
 
 const manifest = 'everlight.project.json'
@@ -144,17 +144,37 @@ async function read(io, project, file) {
   }
   return { ...value, documentId }
 }
-function world(text, file) {
+function hasAnnotations(doc) {
+  if (doc.comment != null || doc.commentBefore != null || doc.directives.yaml.explicit) return true
+  let annotated = false
+  visit(doc, (_key, node) => {
+    if (
+      node?.comment != null ||
+      node?.commentBefore != null ||
+      node?.anchor ||
+      node?.tag ||
+      isAlias(node)
+    ) {
+      annotated = true
+      return visit.BREAK
+    }
+  })
+  return annotated
+}
+function world(text, file, original = false) {
   if (typeof text !== 'string' || Buffer.byteLength(text) > limit)
     fail('limit', '4 MiB 이하의 월드만 저장할 수 있습니다.')
-  let data
+  let data, lossy
   try {
     if (/\.json$/i.test(file)) data = JSON.parse(text.replace(/^\uFEFF/, ''))
     else {
       const doc = parseDocument(text, { schema: 'core', uniqueKeys: true, stringKeys: true })
+      if (original) lossy = hasAnnotations(doc)
       if (!doc.errors.length && !doc.warnings.length) data = doc.toJS({ maxAliasCount: 0 })
     }
   } catch {}
+  if (lossy)
+    fail('lossy', 'YAML 주석, 태그, 앵커 또는 지시문을 보존할 수 없습니다. 사본으로 저장하세요.')
   if (
     data?.version !== 1 ||
     typeof data.name !== 'string' ||
@@ -176,14 +196,15 @@ async function write(io, project, request, active) {
   world(text, file)
   const check = async () => {
     const current = await snapshot(io, project, file)
-    if (current.value.hash !== request.hash) fail('conflict', '디스크에서 파일이 변경되었습니다.')
+    if (current.value.hash !== request.hash || current.value.identity !== request.identity)
+      fail('conflict', '디스크에서 파일이 변경되었습니다. 내용을 비교하세요.')
     if (current.value.readOnly) fail('readonly', '파일이 읽기 전용입니다.')
     await io.access(current.target, constants.W_OK)
     active()
     return current
   }
   const { target, stat, value } = await check()
-  world(value.text, file)
+  world(value.text, file, true)
   const stored = await replaceFile(target, text, { mode: Number(stat.mode) }, check, io)
   return { documentId, revision, path: file, hash: hash(text), identity: identity(stored) }
 }

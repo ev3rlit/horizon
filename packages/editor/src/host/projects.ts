@@ -3,6 +3,8 @@ import { sameData } from '../../../../src/engine/declarations'
 import type { World } from '../../../../src/engine/world'
 import type { Editor } from '../model/editor'
 import { checkpoint } from '../model/changes'
+import { planSave } from '../model/storage'
+import { reject, type DocumentState } from '../model/edit'
 import { checkProject, openWorld, type Manifest } from '../model/project'
 import { initialExplorer, parents, type ExplorerState } from '../model/explorer'
 import { request, type FileEntry, type ProjectHost, type Snapshot } from './project-host'
@@ -24,6 +26,12 @@ export class Projects {
   retryPath?: string
   focusPath?: string
   opening = false
+  savedRevision = 0
+  private writes?: Promise<boolean>
+  get saving() {
+    return !!this.writes
+  }
+  failedSave = false
   prompt?: Prompt
   private saved: World
   private layout: ReturnType<typeof checkpoint>
@@ -52,7 +60,73 @@ export class Projects {
     return this.editor.pendingCount + this.editor.unsavedWidgets
   }
   get unsaved() {
-    return this.dirty || this.layoutChanged || this.drafts > 0 || this.editor.busy
+    return this.saving || this.dirty || this.layoutChanged || this.drafts > 0 || this.editor.busy
+  }
+  async save(): Promise<boolean> {
+    const { editor, host, folder, file } = this
+    if (!host || !folder || !file) return false
+    if (editor.busy) {
+      if (!(await editor.settled()).ok || editor !== this.editor) return false
+      return this.save()
+    }
+    const state = editor.game
+    const previous = this.writes
+    const current = () =>
+      folder === this.folder &&
+      editor === this.editor &&
+      file.documentId === this.file?.documentId &&
+      file.path === this.file.path
+    const write = async (game: DocumentState) => {
+      // Only a successful write to this same open document can advance
+      // the queued request's base. A watcher must never silently rebase it.
+      if (previous && !(await previous)) throw new EngineFault(this.error ?? issue('project.previous'))
+      if (!current()) reject('project.expired', [], '저장할 문서가 바뀌었습니다.')
+      const base = previous ? this.file! : file
+      if (sameData(game.world, this.saved)) return
+      const plan = planSave(folder.session, base, game)
+      const receipt = await request(host, { kind: 'write', ...plan })
+      if (
+        !current() ||
+        receipt.revision !== plan.revision ||
+        receipt.path !== plan.path ||
+        receipt.documentId !== plan.documentId
+      )
+        reject('project.response', [], '저장 결과가 현재 문서와 일치하지 않습니다.')
+      this.file = {
+        ...base,
+        text: plan.text,
+        hash: receipt.hash,
+        identity: receipt.identity,
+        readOnly: false,
+      }
+      this.saved = game.world
+      this.savedRevision = plan.revision
+    }
+    const work = async () => {
+      try {
+        if (this.drafts) reject('draft.pending', [], '입력을 먼저 적용하거나 취소하세요.')
+        await write(state)
+        return true
+      } catch (error) {
+        if (current()) {
+          this.failedSave = true
+          this.report(error)
+        }
+        return false
+      }
+    }
+    if (!previous) this.report()
+    // Capture the input set in the shortcut's own turn, before a second
+    // keystroke can introduce a draft at the following revision.
+    const job = work()
+    this.writes = job
+    editor.notify()
+    try {
+      return await job
+    } finally {
+      if (this.writes === job) this.writes = undefined
+      editor.notify()
+    }
   }
   exportedWorld() {
     if (!this.file) this.saved = this.editor.game.world
@@ -64,6 +138,7 @@ export class Projects {
   }
   report(error?: unknown) {
     this.retryPath = undefined
+    if (!error) this.failedSave = false
     this.error = error ? asIssue(error, 'effect', 'project.failure') : undefined
     this.editor.notify()
   }
@@ -96,6 +171,7 @@ export class Projects {
     }
   }
   private async leave(target: string) {
+    if (this.writes && !(await this.writes)) return false
     if (!(await this.editor.settled()).ok) return false
     if (!this.unsaved) return true
     return new Promise<boolean>((resolve) => {
@@ -197,6 +273,8 @@ export class Projects {
       this.file = 'documentId' in file ? file : undefined
       this.editor = next.editor
       this.saved = this.editor.game.world
+      this.savedRevision = 0
+      this.failedSave = false
       this.layout = checkpoint(this.editor)
       this.error = undefined
       next.publish()

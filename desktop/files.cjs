@@ -54,22 +54,39 @@ async function replaceFile(file, source, existing, beforePublish, io = fs) {
   // A sibling temporary file keeps rename on the target volume. Only
   // publish a complete, flushed document. Keep the old copy on failure.
   const temp = path.join(path.dirname(file), '.everlight-' + randomUUID() + '.tmp')
-  const handle = await io.open(temp, 'wx', 0o600)
-  let identity
+  let handle, identity
+  let stage = 'create'
   try {
+    handle = await io.open(temp, 'wx', 0o600)
     try {
+      stage = 'write'
       await handle.writeFile(source, 'utf8')
       if (existing && process.platform !== 'win32') await handle.chmod(existing.mode & 0o777)
+      stage = 'sync'
       await handle.sync()
       if (beforePublish) identity = await handle.stat({ bigint: true })
     } finally {
       await handle.close()
     }
-    if (beforePublish) await beforePublish()
+    stage = 'check'
+    if (beforePublish) {
+      const actual = await io.lstat(temp, { bigint: true })
+      if (
+        !actual.isFile() ||
+        actual.nlink !== 1n ||
+        actual.dev !== identity.dev ||
+        actual.ino !== identity.ino ||
+        actual.mtimeNs !== identity.mtimeNs
+      )
+        throw new Error('임시 파일이 변경되었습니다.')
+      await beforePublish()
+    }
+    stage = 'replace'
     await io.rename(temp, file)
     return identity
   } catch (error) {
-    await io.rm(temp, { force: true }).catch(() => {})
+    if (handle) await io.rm(temp, { force: true }).catch(() => {})
+    if (beforePublish && error instanceof Error) error.stage = stage
     throw error
   }
 }

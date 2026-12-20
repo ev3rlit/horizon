@@ -1,5 +1,11 @@
 # Everlight Editor · Project Explorer 개발 기록
 
+## 2026-12-20 13:47 KST · M1.4 · 진행 중
+
+- 원본 저장 트랜잭션을 `src/model/storage.ts`, `src/host/{projects,project-host}.ts`와 `desktop/{files,project,project-io}.cjs`에 연결했다. [최소 실패](../../artifacts/editor/project-explorer/04-save/red.log) 후 저장한 리비전과 현재 리비전을 분리했다. 직렬화·재해석으로 선언 전체를 대조하고 YAML 주석·태그·지시문·앵커가 있으면 중단한다. 디스크 SHA-256과 파일 식별값을 임시 파일 생성 전과 교체 직전에 검사한다. 마지막 검사와 rename 사이에는 외부 쓰기를 막을 원자적 조건부 교체가 없어 경쟁 가능성이 남는다.
+- [실패 주입 12건](../../artifacts/editor/project-explorer/04-save/io-red.log)에서 단계별 진단과 주석·같은 바이트의 교체 감지가 빠졌다. 추가 수정을 거친 뒤 연속 저장에서는 [다음 입력을 이전 요청에서 감지](../../artifacts/editor/project-explorer/04-save/transaction.log)했다. 저장 명령 시점에 초안 여부를 판정하도록 바꿨다. `node --import tsx --test packages/editor/tests/project/{save,files}.test.mjs` [19/19](../../artifacts/editor/project-explorer/04-save/transaction-fixed.log). 510 응답 지연 중 520 편집, 3회 연속 저장, 권한·읽기 전용·임시 파일 생성·쓰기·동기화·교체 실패와 재시도, 원본 바이트와 임시 파일 정리를 확인했다. 에디터 타입 검사와 `test:project` 34/34, `node --test tests/files.test.mjs` 2/2.
+- 아직 원본 저장 UI, 초안과 종료 처리, 외부 변경 안내는 미완료다. 다음 명령은 `node --import tsx --test packages/editor/tests/project/drafts.test.mjs`다. 두 도구의 초안을 함께 적용하고 실패 시 편집 값과 원본을 보존한다.
+
 ## 2026-12-20 13:43 KST · M1.3 · 통과
 
 - 에디터 내부의 `src/model/explorer.ts`가 경로 트리와 이동 명령을 계산한다. `ui/Explorer.tsx`, `explorer.css`, `App.tsx`, `ProjectActions.tsx`, `host/projects.ts`가 메뉴·키보드와 기존 세션 교체를 연결한다. 같은 파일을 누르면 기존 문서를 사용한다. 서로 다른 파일에 별도 문서 ID를 부여하며 한 번에 하나만 편집한다. 엔진과 CLI는 수정하지 않았다.

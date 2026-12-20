@@ -19,7 +19,14 @@ function problem(error) {
     EROFS: ['readonly', '파일 시스템이 읽기 전용입니다.'],
     ENOSPC: ['space', '디스크에 여유 공간이 없습니다.'],
     ELOOP: ['scope', '링크 경로는 열 수 없습니다.'],
-  }[error?.code] ?? ['io', '프로젝트 파일 작업을 완료하지 못했습니다. 다시 시도하세요.']
+  }[error?.code] ??
+    {
+      create: ['create', '임시 파일을 만들 수 없습니다. 폴더의 쓰기 권한을 확인하세요.'],
+      write: ['write', '임시 파일에 쓰지 못했습니다. 원본을 유지합니다.'],
+      sync: ['sync', '임시 파일을 디스크에 동기화하지 못했습니다. 원본을 유지합니다.'],
+      check: ['check', '교체 전에 파일 상태를 확인할 수 없습니다. 다시 시도하세요.'],
+      replace: ['replace', '원본을 교체하지 못했습니다. 파일을 사용하는 앱을 확인하세요.'],
+    }[error?.stage] ?? ['io', '프로젝트 파일 작업을 완료하지 못했습니다. 다시 시도하세요.']
   return new ProjectFault(code, message).issue
 }
 function observe(root, notify) {
