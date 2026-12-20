@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { abilities } from '../src/engine/gameplay'
 import {
   add,
   atLeast,
@@ -97,4 +98,4 @@ export const orchard = plugin(
   needs('simulation.forest', 1),
   needs('gameplay.harvest', 1),
 )
-export const gamePlugins = registry(forest, picking, orchard)
+export const gamePlugins = registry(forest, picking, orchard, abilities)

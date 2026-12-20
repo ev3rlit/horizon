@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
 import { parse as parseYaml } from 'yaml'
+import { checkGameplay } from './gameplay-consumer.mjs'
 import { exerciseLanguageServer } from './language-protocol.mjs'
 
 const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
@@ -105,6 +106,12 @@ try {
     import { field, integerInput, numberInput, payload, emit, multiply, cue, type EventValue } from 'everlight-engine/composition'
     import {batch,message,cues,targeted,type EventBuffer} from 'everlight-engine/composition'
     import {ability,spend,damage,cooldown,ready} from 'everlight-engine/gameplay'
+    import {combatant, strike, abilities} from 'everlight-engine/gameplay'
+    import {registry as pluginRegistry} from 'everlight-engine/plugins'
+    pluginRegistry(abilities)
+    const readyGame: Result<Game> = gameResult(
+      combatant({id:'Tower',health:10}),combatant({id:'Scout',health:5,energy:4}),
+      strike({id:'fire',actor:'Scout',cost:2,damage:3,cooldown:'1s'}))
     const useFuel = ability(spend(ref('fuel'),1),cooldown(ref('until'),seconds(2)),damage(ref('hull'),3))
     const land = when(targeted(event('land')),useFuel)
     const available = ready(ref('until'))
@@ -866,6 +873,7 @@ try {
   ]
   const runData = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-data', ...args))
   const inspect = (...args) => JSON.parse(npm('exec', '--offline', '--', 'everlight-inspect', ...args))
+  await checkGameplay({root,name,inspect,run,guide:gameplayGuide})
   const liftPreview=inspect('lift.track.json','--at=250ms')
   assert.equal(liftPreview.kind,'track')
   assert.deepEqual(liftPreview.value,{kind:'quantity',unit:'m',value:0.625})

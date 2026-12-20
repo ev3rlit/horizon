@@ -4,6 +4,8 @@
 
 숲의 성장을 관찰할 때는 `simulation.forest`만 선택합니다. 과수원에서 열매를 따려면 성장과 수확을 함께 요구하는 `genre.orchard`를 선택합니다. 선택으로 사용할 수 있는 기능이 정해지고, `compose`에서 호출한 기능만 게임에 들어갑니다.
 
+[능력 사용과 피격](gameplay.ko.md#선택-파일과-시나리오)에는 `gameplay.abilities` 1판을 선택합니다. 약속한 대상 지정, 비용과 대기 시간까지 같은 게임 선언에 기록됩니다.
+
 ## 도구에서 재현하기
 
 작업 트리에서는 `everlight-inspect`를 `node --import tsx scripts/inspect-game.ts`로 바꿔 쓰세요. 설치본의 사례 파일은 `node_modules/everlight-engine/works`에 있습니다.

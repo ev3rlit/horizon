@@ -74,6 +74,7 @@ try {
             ['ai', 'ai'],
             ['persistence', 'persistence'],
             ['plugins', 'plugins'],
+            ['gameplay', 'gameplay'],
             ['streaming', 'streaming'],
             ['trials', 'trials'],
             ['trials/node', 'trials/node'],

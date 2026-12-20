@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 선택한 전투 규칙을 배포하고 재시도·복원·리플레이 대조
+
+- `src/engine/gameplay/{combat,index}.ts`와 `works/plugins.ts`에 선택형 `gameplay.abilities@1`을 추가했다. `combatant`와 `strike`는 편집 가능한 `vitality`·`energyPool`·`ability` 등으로 펼친다. 공통 코어와 실행기는 전투 명칭을 모른다. `docs/{gameplay,plugins}.ko.md`의 두 YAML과 JS 예제, `scripts/core-package.mjs` 및 독립 설치 검사를 함께 바꿨다. 같은 등록을 위한 `packages/cli/build.mjs`의 한 줄은 병행 작업 커밋 `736e7e1`에 들어갔다. `tests/consumer.mjs`의 기존 월드 변경은 별도 보존했다.
+- `combat-alias-red.log`에서 방패 이벤트 하나를 편집하면 이후 생성한 개체의 값 범위까지 변했다. 필드 생성을 각 `vitality` 호출로 옮겼다. `tests/composition-combat.test.ts`에서 사망, 방패, 공유 대기, 충돌·봇, 원문 편집을 검증했다. `tests/composition-combat-model.test.ts`의 정수 모델은 3명·공격 6종의 입력 4,608개, 동시 만료 55회, JSON 복원 240회를 대조한다. `combat-model.log`에서 발사 466회와 거부 2,675회의 상태·출력·오류 순서가 리플레이와 일치했다.
+- `tests/network-gameplay.test.ts`는 실제 HTTP로 방패, 대상 위조, 응답 유실, 방 재개와 재확인을 거쳤다. 화살 두 발로 체력 10→0, 에너지 7→1, 공개 체력만 관전자에게 전달했다. 방 저장소는 메모리이며 서버 프로세스 재시작은 이 검사 범위 밖이다. `artifacts/engine/combat-suite.log`의 `npm run test:network` 45건, `npm test` 1,291건과 `combat-live.log`의 타입·합성 870건·월드 11개가 통과했다. 독립 모델은 이후 추가해 단독 실행과 타입 검사를 통과했다.
+- `role-iso.log`에서 격리 합성 850건, 언어 157건을 확인했다. `role-installed.log`의 독립 설치는 플러그인 디렉터리를 제거한 뒤 새 프로세스에서 동일한 시나리오·보행을 재실행해 통과했다. 별도 CLI 설치 가이드 검사는 진행 중이다. 다음 검증은 Studio·언어 서버에서 두 파일을 연결해 잘못된 비용과 시간의 원문 선택 및 수정 결과를 대조하는 것이다.
+
 ## 2026-12-20 KST · 규칙 안의 잘못된 참조를 원문 토큰과 연결
 
 - 공격자를 `Absent`로 잘못 입력하면 공격 이름 `arrow`가 선택되었다. `artifacts/engine/combat-first.log`와 `ref-red.log`에 JSON·YAML 편집과 중첩 읽기·쓰기 실패를 재현했다. `src/engine/composition/{calculation,plan}.ts`는 규칙 전체로 뭉치던 참조 경로를 `entity`·`component`·`relation`에서 끝내고, 컴파일 오류의 기존 코드와 새 `context.entity`·`subject`·`access`·`reason`을 돌려준다. 한 시스템을 여러 개체에 연결할 때 실패한 행도 구분된다.
