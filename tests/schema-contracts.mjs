@@ -86,6 +86,7 @@ import {
   replaceReadout,
   valueAt,
 } from '../src/engine/inspection/index.ts'
+import { impactVfx, vfx, sparks, removeLayer, replaceLayer, emission } from '../src/engine/vfx/index.ts'
 import { range, quantity } from '../src/engine/units/index.ts'
 
 const cases = []
@@ -394,6 +395,37 @@ const run = program.create()
 run.advanceTo(1)
 assert.equal(run.read(gauge), 12)
 accept('clock', config)
+const burst = vfx('Metal', impactVfx(), removeLayer('dust'), replaceLayer(sparks('sparks', 6)))
+accept('vfx', burst, 'composed emitter with two explicit edits')
+reject('vfx', burst, 'duration outside the authored clock', (doc) => {
+  doc.parts[2].layer.delays = [86400.01]
+})
+reject('vfx', burst, 'injected field on nested operation', (doc) => {
+  doc.parts[0].parts[0].parts[1].fn = 'bad'
+})
+reject('vfx', burst, 'fractional burst', (doc) => {
+  doc.parts[2].layer.motion.count = 2.25
+})
+reject('vfx', burst, 'invalid nested easing', (doc) => {
+  doc.parts[2].layer.appearance.opacity.keys[0].ease.kind = 'unknown'
+})
+reject('vfx', burst, 'injected paint', (doc) => {
+  doc.parts[2].layer.appearance.color = 'url(file://x)'
+})
+reject('vfx', burst, 'unknown edit kind', (doc) => {
+  doc.parts[1].kind = 'execute'
+})
+const hit = emission(space('Deck', 'm'), [1, 2, 3], [0, 1, 0], 0xffffffff)
+accept('emission', hit, 'spatial burst origin and private seed')
+reject('emission', hit, 'implicit space conversion', (doc) => {
+  doc.space.unit = 'cm'
+})
+reject('emission', hit, 'short normal', (doc) => {
+  doc.normal.pop()
+})
+reject('emission', hit, 'invalid seed', (doc) => {
+  doc.seed++
+})
 const panel = inspector(
   'Short',
   surfaceInspector(),

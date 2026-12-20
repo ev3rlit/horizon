@@ -104,6 +104,7 @@ import {
   inspectSurface,
   type Point,
 } from '../src/engine/field'
+import { compileVfx, inspectVfx, vfxSchema, emissionSchema, type Emission } from '../src/engine/vfx'
 import { compileInspector, inspectorSchema, type InspectorPlan } from '../src/engine/inspection'
 import { uiSchema } from '../src/engine/ui'
 import { taskSchema } from '../src/engine/tasks'
@@ -176,6 +177,7 @@ async function inspect() {
       driver: { type: 'string' },
       pose: { type: 'string' },
       point: { type: 'string' },
+      emission: { type: 'string' },
       inspector: { type: 'string' },
       input: { type: 'string' },
       clock: { type: 'string' },
@@ -211,6 +213,7 @@ async function inspect() {
         'everlight-inspect <signals> [--at=<duration>] [--replay=<file>] [--trace] [--ir|--verify|--snapshot]',
         'everlight-inspect <measure> [--ir]',
         'everlight-inspect <field|surface> [--point=<file>|--inspector=<file>|--ir]',
+        'everlight-inspect <vfx> [--emission=<file> [--at=<duration>]|--inspector=<file>|--ir]',
         'everlight-inspect <inspector> [--input=<file>|--ir]',
         'everlight-inspect <skeleton> [--pose=<file>|--ir]',
         'everlight-inspect <track|clip> [--at=<duration>|--ir]',
@@ -234,7 +237,7 @@ async function inspect() {
         'everlight-inspect --search=<terms>',
         'everlight-inspect <intent> [--data=<bundle>] [--solve] [--ir]',
         'everlight-inspect <scenario> --edit=<edit> [--data=<bundle>]',
-        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|surface|inspector|track|clip|blendTree|playhead|skeleton|rig|ui>',
+        'everlight-inspect --schema=<game|world|clock|replay|recording|batch|delivery|bundle|query|scenario|error|failures|changes|snapshot|task|domain|meter|motion|intent|edit|network|protocol|room|behavior|persistence|save|plugins|pluginLock|streaming|trials|trialReport|measure|signals|field|surface|vfx|emission|inspector|track|clip|blendTree|playhead|skeleton|rig|ui>',
       ],
       files: ['json', 'yaml', 'yml'],
       output: 'JSON',
@@ -244,6 +247,11 @@ async function inspect() {
     if (values[option] !== undefined && Object.keys(values).length > 1)
       throw new EngineFault(issue('inspector.option', { phase: 'validation', context: { option } }))
   }
+  if (
+    values.emission !== undefined &&
+    Object.keys(values).some((key) => !['emission', 'at'].includes(key))
+  )
+    throw new EngineFault(issue('vfx.option', { phase: 'validation', context: { option: 'emission' } }))
   if (values.point !== undefined && Object.keys(values).some((key) => key !== 'point'))
     throw new EngineFault(issue('field.option', { phase: 'validation', context: { option: 'point' } }))
   if (values.pose !== undefined && Object.keys(values).some((key) => key !== 'pose'))
@@ -337,6 +345,8 @@ async function inspect() {
         'signals',
         'field',
         'surface',
+        'vfx',
+        'emission',
         'inspector',
         'track',
         'clip',
@@ -383,6 +393,8 @@ async function inspect() {
       signals: signalsSchema,
       field: fieldSchema,
       surface: surfaceSchema,
+      vfx: vfxSchema,
+      emission: emissionSchema,
       inspector: inspectorSchema,
       track: trackSchema,
       clip: clipSchema,
@@ -409,6 +421,36 @@ async function inspect() {
     if (!result.ok) throw new EngineFault(result.error)
     return { id: ir.id, rows, steps, values: result.value }
   }
+  if (document && typeof document === 'object' && 'kind' in document && document.kind === 'vfx') {
+    const option = Object.keys(values).find(
+      (key) => !['at', 'ir', 'emission', 'inspector'].includes(key),
+    )
+    if (option || (values.at !== undefined && values.emission === undefined))
+      throw new EngineFault(
+        issue('vfx.option', { phase: 'validation', context: { option: option ?? 'at' } }),
+      )
+    const plan = compileVfx(document)
+    if (values.ir) return plan.ir
+    const info = { ok: true, kind: 'vfx', vfx: inspectVfx(plan) }
+    if (values.inspector !== undefined) {
+      const inspection = await read(values.inspector, (raw) =>
+        inspectRows(compileInspector(raw), info.vfx),
+      )
+      return { ...info, inspection }
+    }
+    if (values.emission === undefined) return info
+    const time = values.at === undefined ? 0 : elapsed(values.at)
+    const run = await read(values.emission, (raw) => {
+      const start = plan.spawn(raw as Emission)
+      if (!start.ok) throw new EngineFault(start.error)
+      return start.value
+    })
+    const frame = run.read(time)
+    if (!frame.ok) throw new EngineFault(frame.error)
+    return { ...info, frame: frame.value }
+  }
+  if (values.emission !== undefined)
+    throw new EngineFault(issue('vfx.option', { phase: 'validation', context: { option: 'emission' } }))
   if (document && typeof document === 'object' && 'kind' in document && document.kind === 'inspector') {
     const option = Object.keys(values).find((key) => key !== 'ir' && key !== 'input')
     if (option)

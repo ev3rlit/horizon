@@ -1,22 +1,16 @@
 import { EngineFault, issue, type SourcePath } from '../result.js'
 import { canonical } from '../interval.js'
 import type { Direction, JointTransform } from './joint.js'
-
-export type Triple = readonly [number, number, number]
+import { normalized3, type Triple } from '../direction.js'
+export type { Triple } from '../direction.js'
 
 export function unitAxis(source: Direction, path: SourcePath): Triple {
   if (source === 'x') return [1, 0, 0]
   if (source === 'y') return [0, 1, 0]
   if (source === 'z') return [0, 0, 1]
-  // Normalize in two steps so neither subnormal nor huge coordinates
-  // can silently turn a direction into a non-unit axis.
-  const scale = Math.max(...source.map(Math.abs))
-  if (!scale) throw new EngineFault(issue('animation.axis', { phase: 'compile', path }))
-  const x = source[0] / scale,
-    y = source[1] / scale,
-    z = source[2] / scale
-  const length = Math.hypot(x, y, z)
-  return [x / length, y / length, z / length]
+  const axis = normalized3(source)
+  if (!axis) throw new EngineFault(issue('animation.axis', { phase: 'compile', path }))
+  return axis
 }
 
 export type Transforms = { positions: Float64Array; rotations: Float64Array }

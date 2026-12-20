@@ -1,0 +1,102 @@
+# 충격의 순간부터 입자를 재생하기
+
+`everlight-engine/vfx`로 충격 효과를 조립한다. [효과 선언](vfx.schema.json)에 무엇을 방출할지 기록하고, [발생 기록](emission.schema.json)에 공간·위치·법선과 난수 시드를 담는다. 같은 효과를 서로 다른 충격에 여러 번 쓸 수 있다. 판정 결과를 바꾸거나 시간을 전진시키는 연산은 이 선언에 없다.
+
+## 기본 효과에서 필요한 부분 바꾸기
+
+금속 표면에서는 먼지와 섬광을 빼고 불꽃을 여섯 개로 줄인다. 아래 표준 출력을 `metal.vfx.json`으로 저장한다.
+
+```js
+import {
+  vfx, impactVfx, removeLayer, replaceLayer, sparks,
+} from 'everlight-engine/vfx'
+
+const metal = vfx('Metal',
+  impactVfx(),
+  removeLayer('dust'),
+  removeLayer('flash'),
+  replaceLayer(sparks('sparks', 6)),
+)
+console.log(JSON.stringify(metal, null, 2))
+```
+
+`impactVfx()`는 `vfx('Impact', parallel(sparks(), dust(), lightFlash(), shockwave(), decal()))`과 같다. `parallel`은 원문 경로를 남기는 그룹이다. 중첩한 그룹과 효과는 같은 이름 공간을 공유한다. 교체한 층은 기존 그리기 순서를 유지한다. 제거한 뒤 같은 ID를 다시 추가하면 맨 끝으로 간다. 모든 층을 제거해도 유효하며 이 경우 수명과 필요한 입자 슬롯 수는 0이다.
+
+충격이 갑판 위에서 발생했다고 하자. 아래 출력을 `hit.emission.json`으로 저장한다.
+
+```js
+import { emission, space } from 'everlight-engine/vfx'
+
+const hit = emission(space('Deck', 'm'), [2, 0.03, -1], [0, 1, 0], 1234)
+console.log(JSON.stringify(hit, null, 2))
+```
+
+```sh
+everlight-inspect metal.vfx.json
+everlight-inspect metal.vfx.json --emission=hit.emission.json --at=100ms
+everlight-inspect metal.vfx.json --ir
+everlight-inspect --schema=vfx
+everlight-inspect --schema=emission
+```
+
+첫 명령은 실행 순서 `order`, 편집 이력 `steps`, 층별 시작·종료 시각과 슬롯 `layers`, 총 슬롯 `capacity`를 출력한다. 100 ms에는 불꽃 여섯 개와 충격파·자국 한 개씩이 남아 있다. 입자의 위치와 속도는 `frame.layers[].points`에서 확인한다. `--at`은 발생 후 경과 시간이다. 생략하면 0초다. 원본이나 발생 기록에 오류가 있으면 `error`와 해당 파일의 `locations`를 함께 읽는다.
+
+## 방출 속도와 수명 직접 만들기
+
+갑판에서 물방울이 수직으로 튄 뒤 10 ms 후에 작은 파문이 번지게 한다. 의존하는 층을 먼저 써도 된다. 아래 예제에서 `read`에 넘기는 값은 초 단위다.
+
+```js
+import assert from 'node:assert/strict'
+import { seconds } from 'everlight-engine/composition'
+import { track, keyframe } from 'everlight-engine/animation'
+import { quantity } from 'everlight-engine/units'
+import {
+  after, delay, appearance, particles, spray, shockwave, vfx,
+  compileVfxResult, emission, space,
+} from 'everlight-engine/vfx'
+
+const size = track('m',
+  keyframe(seconds(0), quantity('m', 0.03)),
+  keyframe(seconds(0.25), quantity('m', 0.08)),
+)
+const fade = track('normalized',
+  keyframe(seconds(0), quantity('normalized', 1)),
+  keyframe(seconds(0.5), quantity('normalized', 0)),
+)
+const water = particles('water',
+  spray(3, quantity('m/s', 3), quantity('deg', 0), quantity('m/s2', -9.81)),
+  appearance('disc', '#ddeeff', size, fade),
+)
+const wave = after('water', delay(seconds(0.01), shockwave('ripple')))
+const plan = compileVfxResult(vfx('Spray', wave, water))
+assert.ok(plan.ok)
+const run = plan.value.spawn(emission(space('Deck', 'm'), [2, 0.03, -1], [0, 1, 0], 1234))
+assert.ok(run.ok)
+const late = run.value.read(0.51)
+assert.ok(late.ok)
+assert.equal(late.value.layers[0].id, 'ripple')
+const early = run.value.read(0.25)
+assert.ok(early.ok)
+const y = 0.03 + 3 * 0.25 - 4.905 * 0.25 ** 2
+assert.ok(Math.abs(early.value.layers[0].points[0].position[1] - y) < 1e-15)
+const out = plan.value.createBuffer()
+assert.ok(run.value.readInto(out, 0.25).ok)
+assert.deepEqual([...out.ages], [-1, 0.25])
+```
+
+- `spray`는 입자 수, 초속(`quantity` 또는 `range('m/s', min, max)`), 법선부터 잰 원뿔 반각(0~180도 또는 대응하는 라디안), 위쪽 Y축의 가속도를 받는다. `stationary()`는 위치가 고정된 한 점을 만든다. 형상은 `disc`, `streak`, `cloud`, `glow`, `ring`, `mark` 중 하나다. 색은 `#RRGGBB`로 기록한다. 빛을 비추거나 표면에 투영하는 방법은 화면을 그리는 쪽에서 정한다.
+- `appearance`의 두 [곡선](animation.ko.md)은 한 번만 재생한다. 반경은 음수가 될 수 없고 불투명도는 0~1이다. 더 긴 곡선의 끝에서 층이 사라진다. 짧은 곡선은 마지막 값을 유지한다.
+- `after`를 겹치면 지정한 모든 층이 끝날 때까지 기다린다. `delay`들을 더한 만큼 더 기다린다. 시작은 포함하고 끝은 제외한다. 정수 마이크로초로 표현할 수 있는 키와 대기만 허용하며, 전체 종료 시각은 86,400초 이내다. 편집 후 사라진 의존성은 `vfx.dependency`, 순환은 `vfx.cycle`로 거부한다.
+- 발생 기록은 미터 단위, XYZ 순서다. 법선은 길이 0을 거부하고 정규화한다. 부호 없는 32비트 시드와 층 ID로 난수열을 정한다. 원뿔의 입체각과 속력 구간에 균일하게 표본을 배치한다. 다른 층의 순서나 개수는 이 표본을 바꾸지 않는다. 다른 장치에서 초월함수의 마지막 비트까지 같다는 보장은 없다.
+- `read`는 불변 프레임을 돌려준다. 발생 전이나 수명이 끝난 시각에는 빈 배열을 돌려준다. `readInto`는 같은 계획의 발생 기록끼리 버퍼를 재사용할 수 있다. `positions`와 `velocities`는 슬롯당 XYZ 세 칸씩, `ages`·`radii`·`opacities`는 층마다 한 칸씩이다. 비활성 층은 나이 -1, 나머지 열 0이다. 계획당 16,384점까지 허용한다. 잘못된 버퍼, 시각 또는 수치 범위 오류가 생기면 이전 출력이 보존된다.
+
+## 팀 전용 검사 항목
+
+계획에서 이름과 슬롯 수만 뽑는다. 아래 출력을 `parts.inspector.json`으로 저장하고 `everlight-inspect metal.vfx.json --inspector=parts.inspector.json`을 실행하면 `Metal · 8개`가 표시된다.
+
+```js
+import { inspector, readout, valueAt } from 'everlight-engine/inspection'
+console.log(JSON.stringify(inspector('Budget',
+  readout('count', '입자 슬롯', valueAt('id'), ' · ', valueAt('capacity'), '개'),
+)))
+```

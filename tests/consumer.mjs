@@ -119,6 +119,21 @@ try {
     // @ts-expect-error The record does not declare this key.
     selectTick('frames',0,'time')
     const summit = space('Summit', 'm')
+    import {vfx,compileVfx,impactVfx,removeLayer,spray,emission,delay,sparks,type VfxFrame} from 'everlight-engine/vfx'
+    const mutedFlash = compileVfx(vfx('Metal',impactVfx(),removeLayer('flash')))
+    const metalHit = mutedFlash.spawn(emission(summit,[0,1,2],[0,1,0],111))
+    if(metalHit.ok){
+      const rush:Result<VfxFrame> = metalHit.value.read(.125)
+      metalHit.value.readInto(mutedFlash.createBuffer(),0)
+    }
+    // @ts-expect-error The frame of emission is in meters.
+    emission(space('Wall','cm'),[1,1,0],[0,0,1],1)
+    // @ts-expect-error A wait uses a duration with a unit.
+    delay(100, sparks())
+    // @ts-expect-error The spread is an angle.
+    spray(2,quantity('m/s',3),quantity('s',1),quantity('m/s2',0))
+    // @ts-expect-error Convert speed to m/s first.
+    spray(2,quantity('km/h',3),quantity('deg',1),quantity('m/s2',0))
     const sites = lattice(summit, axis(-10, 10, 3), axis(0,4,2))
     const weather: Field<typeof summit, 'degC'> = scalarField(sites,'degC',[-10,-5,0,-2,3,8])
     const spot = point(summit,5,2)
@@ -494,6 +509,7 @@ try {
     import {trialsSchema,trialReportSchema} from 'everlight-engine/trials'
     import {measureSchema} from 'everlight-engine/units'
     import {signalsSchema} from 'everlight-engine/signals'
+    import {vfxSchema,emissionSchema} from 'everlight-engine/vfx'
     import {inspectorSchema} from 'everlight-engine/inspection'
     import {fieldSchema,surfaceSchema} from 'everlight-engine/field'
     import {trackSchema,clipSchema,blendTreeSchema,playheadSchema,skeletonSchema,rigSchema} from 'everlight-engine/animation'
@@ -507,7 +523,7 @@ try {
     assert.throws(()=>import.meta.resolve('react-reconciler'))
     import { scenarioSchema } from 'everlight-engine/scenario'
     import {errorSchema} from 'everlight-engine/result'
-    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,inspector:inspectorSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema})) {
+    for (const [name, schema] of Object.entries({world: worldSchema, game: gameSchema, replay: replaySchema, recording: recordingSchema, batch:eventBatchSchema, delivery:deliveryReportSchema, clock: clockSchema, bundle: bundleSchema, query: querySchema, scenario: scenarioSchema, error:errorSchema, failures:failureReportSchema, changes:changeSchema, snapshot:snapshotSchema,task:taskSchema,domain:domainSchema,meter:meterSchema,motion:motionSchema,intent:intentSchema,edit:editSchema,network:networkSchema,protocol:protocolSchema,room:roomSchema,behavior:behaviorSchema,persistence:persistenceSchema,save:saveSchema,plugins:pluginSchema,pluginLock:pluginLockSchema,streaming:streamingSchema,trials:trialsSchema,trialReport:trialReportSchema,measure:measureSchema,signals:signalsSchema,field:fieldSchema,surface:surfaceSchema,vfx:vfxSchema,emission:emissionSchema,inspector:inspectorSchema,track:trackSchema,clip:clipSchema,blendTree:blendTreeSchema,playhead:playheadSchema,skeleton:skeletonSchema,rig:rigSchema,ui:uiSchema})) {
       const file = import.meta.resolve('everlight-engine/schemas/' + name + '.json')
       assert.deepEqual(JSON.parse(await readFile(new URL(file), 'utf8')), schema.toJSONSchema({io: 'input'}))
     }
@@ -650,6 +666,14 @@ try {
     if (i===9)await writeFile(join(root,'grab.rig.json'),text)
     if (i===10)await writeFile(join(root,'step.rig.json'),text)
   }
+  const vfxGuide = await readFile(join(root, 'node_modules', name, 'docs/vfx.ko.md'), 'utf8')
+  for (const [i, block] of vfxGuide.split('```js\n').slice(1).entries()) {
+    const script = 'vfx-' + i + '.mjs'
+    await writeFile(join(root, script), block.split('```')[0])
+    const text = run(script)
+    const target = ['metal.vfx.json', 'hit.emission.json', null, 'parts.inspector.json'][i]
+    if (target) await writeFile(join(root, target), text)
+  }
   const toolGuide = await readFile(join(root, 'node_modules', name, 'docs/inspection.ko.md'), 'utf8')
   for (const [i, block] of toolGuide.split('```js\n').slice(1).entries()) {
     const script = 'inspector-' + i + '.mjs'
@@ -707,6 +731,36 @@ try {
   assert.deepEqual(restPose.rest.joints.Toe.position,[0,0,.2])
   assert.deepEqual(inspect('walker.skeleton.json','--ir'),JSON.parse(await readFile(join(root,'walker.skeleton.json'),'utf8')))
   await writeFile(join(root,'stride.pose.json'),JSON.stringify(stride.pose))
+  const metal = inspect('metal.vfx.json', '--emission=hit.emission.json', '--at=100ms')
+  assert.equal(metal.vfx.capacity, 8)
+  assert.deepEqual(metal.vfx.order, ['sparks', 'shockwave', 'decal'])
+  assert.deepEqual(metal.frame.layers.map(l => [l.id, l.points.length]), [['sparks',6], ['shockwave',1], ['decal',1]])
+  assert.deepEqual(metal.frame.space, {id:'Deck',unit:'m'})
+  assert.equal(metal.frame.time, 0.1)
+  assert.deepEqual(metal.vfx.steps.at(-1).previous, ['parts',0,'parts',0,'parts',0])
+  assert.equal(inspect('metal.vfx.json','--ir').parts[0].id,'Impact')
+  assert.equal(inspect('metal.vfx.json','--inspector=parts.inspector.json').inspection.values[0].value,'Metal · 8개')
+  for(const kind of ['vfx','emission'])
+    assert.deepEqual(inspect('--schema='+kind),JSON.parse(await readFile('docs/'+kind+'.schema.json','utf8')))
+  await writeFile(join(root,'wall.hit.yaml'),'space: {id: Wall, unit: m}\nposition: [1, 2, 3]\nnormal: [0, 0, 0]\nseed: 1\n')
+  const invalidBurst = JSON.parse(await readFile(join(root,'metal.vfx.json'),'utf8'))
+  invalidBurst.parts.at(-1).layer.after = ['dust']
+  await writeFile(join(root,'broken.vfx.json'),JSON.stringify(invalidBurst,null,2))
+  for(const [file, option, code, source] of [
+    ['metal.vfx.json','--emission=wall.hit.yaml','vfx.normal','wall.hit.yaml'],
+    ['broken.vfx.json','--emission=hit.emission.json','vfx.dependency','broken.vfx.json'],
+    ['metal.vfx.json','--at=200ms','vfx.option'],
+    ['walker.rig.json','--emission=hit.emission.json','vfx.option'],
+  ]){
+    const failed = spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs',file,option],{cwd:root,encoding:'utf8'})
+    assert.equal(failed.status,1,failed.stderr)
+    const answer = JSON.parse(failed.stdout)
+    assert.equal(answer.error.code,code)
+    if(source){
+      assert.equal(answer.locations[0].file,source)
+      assert.equal(answer.locations[0].match,'exact')
+    }
+  }
   const walking=inspect('walker.skeleton.json','--pose=stride.pose.json')
   assert.deepEqual(walking.pose.joints.Ankle.position,[0,.24,0])
   assert.deepEqual(inspect('--schema=skeleton'),JSON.parse(await readFile('docs/skeleton.schema.json','utf8')))

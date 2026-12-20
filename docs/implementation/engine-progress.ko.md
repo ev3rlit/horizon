@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 충격 효과를 합성하고 발생 기록에서 직접 탐색하기
+
+- `1ca6a8e` 뒤 `src/engine/vfx/`에 [충격 효과 선언](../vfx.ko.md)과 `everlight-engine/vfx`를 추가했다. 스키마·공개 합성·편집 출처·의존 순서·배치·위치 계산을 분리했다. `impactVfx()`는 사용자가 조립하는 것과 같은 다섯 층이며 `after`는 모든 선행 층의 종료를 기다린다. `direction.ts`에 기존 관절 축 정규화를 옮겨 방출 법선에도 사용한다. 렌더러나 시뮬레이션을 실행하지 않아도 위치·속도·불투명도와 반경을 구할 수 있다.
+- `artifacts/engine/vfx-graph-red.log`의 경로 미구현 후 `vfx-graph-first.log`에서 JSON·YAML과 편집 테스트 6건이 통과했다. `vfx-atomic-first.log`에서 외부 버퍼 분리·후반 오버플로·재시도, `vfx-cone-reference.log`에서 총 11건을 확인했다. [독립 계산](../../tests/composition-vfx-cone.test.ts)으로 법선 7종·반각 5종, 입자 35,840개의 215,040개 시각 표본을 비교했다. 최대 위치 차 4.44×10⁻¹⁶ m, 속도 차 0. 다른 런타임의 삼각함수까지 비트가 같다고 가정하지 않는다.
+- `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`, `docs/{vfx,emission}.schema.json`, `tests/{consumer,schema-contracts}.mjs`에 두 규격을 추가했다. `vfx-schema-first.log`에서 Go 검사기 45종·정상 48·거부 79건, `vfx-guide-first.log`의 덧셈 순서에 따른 5.55×10⁻¹⁷ m 차이는 물리식 비교에 10⁻¹⁵ m 허용 오차를 명시했다. `vfx-guide.log`에서 문서 4건 통과.
+- `vfx-core-main.log`에서 타입·합성 729건·11월드 통과. `vfx-core-isolated.log`에서 독립 빌드·타입·스키마 45종(정상 46·거부 79)·9월드, `vfx-installed.log`에서 `npm run test:consumer` 설치 후 타입·CLI·문서·정확한 원문 파일 진단 통과. 기존 월드 스키마·추가 월드·별도 명령은 보존했다.
+- 다음은 확정된 사격 결과의 충돌점·법선과 같은 대상의 출력 시각을 연결한다. 방어막·실패가 입자를 만들지 않는지, 다른 시각으로 이동하거나 표시를 끈 뒤에도 판정과 소리가 같은지 헤드리스와 Player에서 검증한다.
+
 ## 2026-12-20 KST · 시각 효과와 공유할 편집 연산과 난수 순서
 
 - `45d3f0e` 다음으로 `src/engine/composition/overrides.ts`에 중첩 목록과 추가·교체·제거의 순서, 이전 선언 위치를 모았다. `inspection/index.ts`는 검사 행 해석만 공급한다. `random.ts`의 순수 정수 연산을 `composition/simulation.ts`가 가져오며 난수 상태는 개별 실행에 남는다. 지면부터 발목 검사까지 [로드맵 근거](../roadmap/verified-engine.ko.md)를 갱신했다.
