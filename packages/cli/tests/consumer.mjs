@@ -128,13 +128,13 @@ try {
   // revisions produced by earlier snippets, and only use disposable copies.
   // Check both installed guides against the same checkout before the long
   // shell walkthrough. All following checks execute that verified pair.
-  async function guide(file) {
+  async function verifiedGuide(file) {
     const source = await readFile(join(root, 'packages/cli/guides', file), 'utf8')
     const installed = await readFile(join(dir, 'node_modules/@everlight/cli/guides', file), 'utf8')
     assert.equal(installed, source, 'Guide changed since packaging: ' + file)
     return installed
   }
-  const [manual, sdkGuide] = await Promise.all(['commands.ko.md', 'sdk.ko.md'].map(guide))
+  const [manual, sdkGuide] = await Promise.all(['commands.ko.md', 'sdk.ko.md'].map(verifiedGuide))
   function snippets(source, language) {
     return [...source.matchAll(/^```(\w+)\n([\s\S]*?)^```$/gm)]
       .filter(([, lang]) => lang === language)

@@ -1,5 +1,10 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H99a · 전체 회귀 재검사와 설치 예제 분리
+
+- `packages/cli/tests/consumer.mjs`에서 예제 결과 변수 `guide`와 충돌한 함수 이름을 `verifiedGuide`로 고쳤다. `node --check`로 CLI의 빌드·테스트·예제 mjs를 모두 확인했다. `npm --prefix packages/cli run test:browser`의 첫 시도는 함수명 중복으로 실패했고 고친 검사기로 같은 설치본을 재실행 중이다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/*.test.ts`를 CLI 소스 `fda2a5f`에서 실행해 489건 모두 통과했다. `artifacts/cli/phase-h99-full.log`에 기록했다. H97의 여섯 건도 통과했다. 다음 기능은 전체 실행과 겹치지 않도록 CLI 사본에서 준비하고 본 경로에서 다시 확인한다.
+
 ## 2026-12-20 KST · H99 · 정수 마이크로초로 세션 체크포인트 진행
 
 - `packages/cli/src/{sessions,journal}.ts`, `tests/{session-ticks.test.ts,action-values.test.ts,batch-session.test.ts,consumer.mjs,schema-contracts.mjs}`, `examples/stopwatch.game.yaml`과 명령 가이드. `create/step session --tick N`은 코어 스냅샷의 정수 범위와 `tryAdvanceToTick`을 쓴다. `--at`과 배타적이다. 세션 응답·실패 관측·새 세션 게시 이벤트에 실제 `tick`을 담고 기존 이력은 그대로 읽는다.
