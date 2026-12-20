@@ -711,6 +711,34 @@ try {
     const body = ['skeleton', '-f', walker]
     const host = { ...env, stdin: async () => JSON.stringify(pose.value) }
     const info = await success(['validate', ...body])
+    const operand = (data) => ({ ...env, stdin: async () => JSON.stringify(data) })
+    const rows = await success(['get', 'joints', '-f', walker])
+    const toeSteps = await success(['export', 'joint', 'Toe', '-f', walker, '--emit', 'steps'])
+    const joint = await success(
+      ['create', 'joint', 'Toe', '--parent', 'Ankle', '--stdin'],
+      operand(toeSteps.value),
+    )
+    const blank = await success(['create', 'joint', 'Toe', '--parent', 'Ankle'])
+    const rebuilt = await success(['compose', 'joint', '--stdin', '--with', 'offset.json'], {
+      ...operand(blank.value),
+      read: async () => JSON.stringify(toeSteps.value),
+    })
+    assert.deepEqual(rebuilt.value, joint.value)
+    const partial = await success(
+      ['create', 'skeleton', 'Walker', '--unit', 'm', '--stdin'],
+      operand(joint.value),
+    )
+    const linked = await success(['compose', 'skeleton', '--stdin', '--with', 'parent.json'], {
+      ...operand(partial.value),
+      read: async () => JSON.stringify(rows.value[1]),
+    })
+    assert.deepEqual(linked.value.joints, rows.value)
+    const invalidParent = structuredClone(joint)
+    invalidParent.value.parent = 12
+    sample(key('create', 'joint', 'response'), 'numeric parent name', invalidParent, false)
+    const invalidLength = request(['create', 'skeleton', 'Walker', '--unit', 'm', '--stdin'])
+    invalidLength.arguments.unit = 'deg'
+    sample(key('create', 'skeleton', 'command'), 'angular joint positions', invalidLength, false)
     assert.deepEqual(info.value.order, ['Ankle', 'Toe'])
     for (const emit of ['skeleton', 'inputs', 'rest'])
       await success(['compile', ...body, '--emit', emit])

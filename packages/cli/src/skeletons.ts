@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { unitSchema } from './core.js'
+import { skeletonRecipes } from './skeleton-authoring.js'
 import {
   compileSkeletonResult,
   inspectSkeleton,
@@ -70,6 +71,7 @@ export const skeleton: Resource = {
   schemas: { skeleton: skeletonSchema, 'skeleton-summary': summary, 'joint-pose': pose },
   suggestions: { joint: names },
   operations: [
+    ...skeletonRecipes,
     operation({
       ...readFile,
       verb: 'validate',

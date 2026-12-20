@@ -678,6 +678,29 @@ node -e "const a=require('node:assert/strict'),v=require('./walker.rest.json').v
 - `--pose`가 없으면 각 입력을 0으로 둔 기준 자세를 읽는다. `inspect skeleton`은 선언 순서와 계산 순서, 채널별 단위와 사용 위치를 포함한다. `query skeleton`에서 `--joint`를 생략하면 모든 관절이 나온다. 위치는 `space.unit`, 회전은 `[x,y,z,w]` 순서의 단위 쿼터니언이다.
 - `--pose`는 채널 이름별 수량을 받는다. `get schema pose`로 입력 모양을, `get schema joint-pose`로 계산 결과를 확인한다. 필요한 채널과 단위는 `compile skeleton --emit inputs`에 나온다. 추가 채널은 허용한다. 선언한 각도가 `deg`일 때 `rad`를 보내면 `unit.mismatch`와 해당 입력 위치가 돌아온다.
 
+### 뒤에 오는 부모 관절 연결하기
+
+발끝만 먼저 저장했다가 같은 좌표계를 사용하는 발목을 나중에 합친다. 각각의 변환 순서와 단위는 그대로 유지된다.
+
+```sh
+walker=examples/walker.skeleton.yaml
+everlight export joint Toe -f "$walker" --emit steps --pass-through |
+  everlight create joint Toe --parent Ankle --stdin --pass-through |
+  everlight create skeleton Walker --unit m --stdin --pass-through > toes.json
+everlight export joint Ankle -f "$walker" --pass-through |
+  everlight compose skeleton -f toes.json --with - --pass-through |
+  everlight validate skeleton --stdin --pass-through > foot.json
+everlight get joints -f foot.json --pass-through > joints.json
+everlight compile skeleton -f "$walker" --pass-through > checked.walker.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./foot.json'),require('./checked.walker.json'))
+  a.deepEqual(require('./joints.json').map(j=>j.id),['Toe','Ankle'])"
+```
+
+- `create joint`에서 `--parent`를 생략하면 뿌리 관절이다. 단계 한 개나 배열을 읽는다. 빈 관절도 만들 수 있다. `compose joint --with`는 이동과 회전 단계를 원래 순서 뒤에 더한다.
+- `create skeleton`과 `compose skeleton`은 관절, 계층 조각, 두 종류가 섞인 배열을 받는다. 전체 관절은 최대 512개, 관절별 변환은 32개다. 좌표계 이름과 길이 단위가 다른 조각은 조립할 수 없다. `toes.json`만 검사하면 아직 `Ankle`이 없어서 `animation.parent`가 된다.
+- `get joints`는 선언 순서를 유지한다. 계산 순서는 `inspect skeleton`의 `skeleton.order`를 확인한다. `export joint`는 요청한 이름이 중복되어 있으면 `joint.ambiguous`로 거부한다.
+
 ### 속도별 자세와 기준점 읽기
 
 `gait.blendTree.yaml`은 정지·걷기·달리기를 각각 0, 3, 7 m/s에 놓는다. 걷기의 원자료는 10.8 km/h를 m/s로 바꾸는 식이다. 걷기 클립에서 채널 순서를 뒤집어도 같은 이름끼리 대응한다.

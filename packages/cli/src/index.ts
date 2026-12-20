@@ -11,6 +11,7 @@ import { field } from './fields.js'
 import { track } from './tracks.js'
 import { clip } from './clips.js'
 import { skeleton } from './skeletons.js'
+import { jointResource } from './skeleton-authoring.js'
 import { blendTree } from './blend-trees.js'
 import { blendStops } from './blend-authoring.js'
 import { channels } from './clip-authoring.js'
@@ -69,6 +70,7 @@ export function createRegistry(...extensions: Resource[]) {
     blendTree,
     blendStops,
     skeleton,
+    jointResource,
     elevation,
     ...coordinates,
     routes,

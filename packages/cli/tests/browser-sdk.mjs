@@ -682,6 +682,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'walker-ankle',
+      verb: 'export',
+      resource: { kind: 'joint', id: 'Ankle' },
+      arguments: { file: walkerSkeleton, emit: 'steps' },
+    },
+    {
+      ...request,
       requestId: 'walker-rest',
       verb: 'inspect',
       resource: { kind: 'skeleton' },
@@ -1521,6 +1528,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     const dialItems = byId.get('lift-dial').value.items
     assert.equal(dialItems.find((row) => row.id === 'needle').radians, Math.PI / 6)
     assert.equal(dialItems.find((row) => row.id === 'position').text, '0.5')
+    assert.deepEqual(
+      byId.get('walker-ankle').value.map((move) => move.kind),
+      ['offset', 'slide', 'turn'],
+    )
     assert.deepEqual(byId.get('walker-rest').value.rest.joints.Toe.position, [0, 0, 0.2])
     assert.ok(Math.abs(byId.get('walker-toe').value.position[1] - 0.1428732756031287) < 1e-12)
     assert.deepEqual(byId.get('lift-range').value.reads, ['Lift.elapsed'])

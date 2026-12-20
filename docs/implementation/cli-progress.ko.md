@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H113b · 선언 순서를 유지하는 관절 조립
+
+- `packages/cli/src/{core-animation,index,skeletons,skeleton-authoring}.ts`, `tests/{skeleton-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `create|compose skeleton`에 관절과 계층 조각을 섞어 전달한다. `get joints`와 `export joint`로 선언 또는 단계만 추출한다. `create|compose joint`는 부모와 변환 순서를 유지한다. 모든 부모가 모이기 전에도 조립할 수 있다.
+- 미지원 명령 3건을 재현했다. 엔진 `skeletonResult`의 좌표계와 기존 계층 타입 추론을 분리하고, 입력은 공개 스키마로 읽고 조립 결과도 다시 검사한다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{skeleton,skeleton-authoring,clip-authoring,track-authoring,command-schema,completion-conditions}.test.ts` 25건 통과. `npm --prefix packages/cli run test:schemas` 700개 컴파일, 763건 승인·848건 거부. 같은 ID가 두 번 나오면 내보내기를 거부한다. 잘못된 공간과 33번째 변환·513번째 관절의 입력 위치를 확인했다. 안내서에서 부모를 나중에 합친 결과와 원래 컴파일 결과 일치.
+- 다음은 리그와 공통 미리보기다. `compileRigResult`로 클립 및 블렌드 트리를 연결하고, 별도 자세 입력과 직접 연결한 결과 및 `Screen`과 무관하게 읽은 원문 위치를 비교한다. 새 관절 명령의 설치본·브라우저 검사는 다음 묶음에서 진행한다.
+
 ## 2026-12-20 KST · H113a · 관절 계층과 채널별 자세 읽기
 
 - H112b `86fe508`에서 전용 tsc와 `node --import tsx --test packages/cli/tests/*.test.ts` 555건 통과. `npm --offline --no-update-notifier --prefix packages/cli run test:browser`로 UI·수식을 포함한 설치본 Chrome 159 응답 128건 일치, 작업자 5개 종료, 명령 안내서 115블록·SDK 3블록·링크 72개 확인. 관절 명령은 이 실행에 포함되지 않는다.
