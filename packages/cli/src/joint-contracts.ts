@@ -3,6 +3,7 @@ import { unitSchema } from './core.js'
 import {
   skeletonSchema,
   constraintSchema,
+  type ContactSample,
   type ConstraintResult,
   type ConstraintStep,
   type JointPose,
@@ -61,6 +62,14 @@ export const constraintResult = constraintKey.extend({
   distance: z.number().nonnegative(),
   residual: z.number().nonnegative(),
 }) satisfies z.ZodType<ConstraintResult>
+const vector = jointTransform.shape.position
+export const contactSample = z.strictObject({
+  index: constraintIndex,
+  position: vector,
+  normal: vector,
+  clearance: z.number().nonnegative(),
+  goal: vector,
+}) satisfies z.ZodType<ContactSample>
 export const constraintTrace = z.strictObject({
   steps: z.array(constraintStep),
   results: z.array(constraintResult),

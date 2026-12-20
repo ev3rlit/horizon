@@ -764,6 +764,8 @@ node -e "const a=require('node:assert/strict'),p=require('./toe.path.json')
 
 ### 팔이 손잡이에 닿는지 확인하기
 
+지면에 목표를 투영하는 제약을 쓰는 경우 `inspect rig --trace`의 `contacts`에 제약 번호, 접촉 위치, 지면 법선, 간격과 보정된 목표를 담는다. `get schema contact-sample`로 한 항목의 구조를 확인한다. 아래 손잡이처럼 투영하지 않는 제약에서는 이 필드가 없다.
+
 `grab.rig.yaml`은 길이가 각각 1m인 위팔과 아래팔로 움직이는 손잡이를 잡는 예제다. `Wrist`가 닿지 않으면 `outside: clamp`에 따라 닿을 수 있는 가장 가까운 지점까지 팔을 편다.
 
 ```sh

@@ -5,6 +5,7 @@ import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readSource, source, type Source } from './input.js'
 import {
   constraintTrace,
+  contactSample,
   jointId,
   jointPose,
   jointReading,
@@ -52,8 +53,12 @@ async function read(
   const driver = control?.driver
   const frame = located(overlaidSource(doc.diagnose, ['driver'], control?.doc?.diagnose), () => {
     if (!args.trace) return { pose: unwrap(plan.read(time, driver)) }
-    const { pose, constraints } = unwrap(plan.trace(time, driver))
-    return { pose, constraints: { steps: plan.constraints, results: constraints } }
+    const { pose, constraints, contacts } = unwrap(plan.trace(time, driver))
+    return {
+      pose,
+      constraints: { steps: plan.constraints, results: constraints },
+      ...(contacts && { contacts }),
+    }
   })
   return { plan, time, ...frame, ...(driver && { driver }) }
 }
@@ -67,6 +72,7 @@ export const rigs: Resource = {
     'rig-summary': rigSummary,
     'rig-constraint': constraintSchema,
     'constraint-trace': constraintTrace,
+    'contact-sample': contactSample,
     'rig-motion': motion,
     'rig-timeline': timeline,
     'joint-trace': jointTrace,
@@ -146,7 +152,10 @@ export const rigs: Resource = {
       verb: 'inspect',
       summary: 'Inspect channel bindings, driver and joint pose at a time',
       args: sample.extend({
-        trace: z.boolean().describe('Include constraint execution order and reach distances').optional(),
+        trace: z
+          .boolean()
+          .describe('Include constraint execution order, reach distances and surface contacts')
+          .optional(),
       }),
       conditions: driverConditions,
       result: z.strictObject({
@@ -156,6 +165,7 @@ export const rigs: Resource = {
         driver: quantitySchema.optional(),
         pose: jointPose,
         constraints: constraintTrace.optional(),
+        contacts: z.array(contactSample).nonempty().optional(),
       }),
       async run({ env }, args) {
         const { plan, ...sample } = await read(env, args)

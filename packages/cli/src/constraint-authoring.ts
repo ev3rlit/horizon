@@ -33,7 +33,9 @@ export async function appendConstraints(doc: SourceDocument, env: Environment, f
   const base = doc.interpret((raw) => unwrap(compileRigResult(raw))).ir
   const extra = await readOperand(env, file, 'with')
   if (empty.safeParse(extra.value).success) return base
-  const additions = parts.read(extra)
+  // JSON measures are not branded with the skeleton's distance unit.
+  // Pass the parsed wire nodes only to the engine builder and compiler.
+  const additions = parts.read(extra) as NonNullable<Rig['constraints']>
   const diagnose = orderedOrigins('constraints', doc, base.constraints?.length ?? 0, false, extra)
   return located(diagnose, () => {
     const updated = unwrap(constrainResult<Rig['skeleton'], Rig['motion']>(base, additions))

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H117f · 리그의 지면 투영과 접촉 보고
+
+- `packages/cli/src/{core-animation,constraint-authoring,joint-contracts,rigs}.ts`, `tests/{rig-contact.test.ts,schema-contracts.mjs}`, `guides/commands.ko.md`. 코어에 추가된 `projectOn` 제약으로 단위가 아직 결정되지 않은 측정식이 입력 스키마에 포함돼 타입 검사가 실패했다. 파싱한 제약을 `constrainResult`에 넘기는 경계만 좁히고 `compileRigResult`로 단위와 공간이 일치해야만 결과를 반환한다. `inspect rig --trace`는 코어에서 생긴 접촉만 `contacts`로 내보낸다.
+- 수정 전 간격·법선 누락을 재현했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{rig-contact,rig-constraints,rig,rig-replace,rig-trace,constraint-authoring,conditions,command-schema}.test.ts` 31건, `npm --prefix packages/cli run test:schemas` 754개 컴파일, 872건 승인·928건 거부. 250ms의 접점 `[1,0.25,0]`과 간격 0.15m를 기존 검사기와 대조했다. 초 단위의 간격은 추가 파일의 `projection.clearance.unit`에서 거부된다.
+- H117e 전체 실행 중 `src/engine/animation/rig.ts` 교체 시점에 `compileRig`를 불러오지 못해 607/608건이었다. 해당 검사 7건은 별도 및 현재 묶음에서 통과했다. 다음은 검사 도구 이력과 값의 연결 및 코어 사본을 고정한 전체 재실행이다. 현재 투영은 코어 작업 트리에서 확인했으며 패키지 검사는 별도다.
+
 ## 2026-12-20 KST · H117e · 카메라 변경안 고정과 버전이 있는 적용·취소
 
 - `packages/cli/src/{input,camera-authoring,camera-edits,cameras}.ts`, `tests/{camera-edits.test.ts,schema-contracts.mjs}`, `README.md`와 `guides/commands.ko.md`. `plan|diff|set|apply camera`와 `diff|apply camera-edit`는 전체 경로를 기준 버전에 묶어 입력 자세 파일이 없어도 같은 키를 적용한다. 변경안, 취소와 재적용 모두 저장 직전까지 버전을 확인한다. 실제 쓰기 전에는 원문을 다시 읽는 경로로 월드의 일치 여부를 검사한다.

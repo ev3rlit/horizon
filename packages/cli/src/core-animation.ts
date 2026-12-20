@@ -6,6 +6,7 @@ export {
   twoBone,
   twoBoneSchema,
   reach,
+  type ContactSample,
   type ConstraintResult,
   type ConstraintStep,
   inspectRig,

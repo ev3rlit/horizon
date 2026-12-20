@@ -833,6 +833,30 @@ try {
       ['create', 'constraint', '--target', 'Handle', '--outside', 'clamp', '--stdin'],
       operand(chain.value),
     )
+    const projected = structuredClone((await success(['compile', ...arm])).value)
+    const deck = JSON.parse(await env.read(examples + 'ridge.air.json'))
+    deck.lattice.space.id = 'Deck'
+    deck.unit = 'm'
+    projected.constraints[0].projection = {
+      kind: 'projectOn',
+      surface: {
+        kind: 'surface',
+        version: 1,
+        field: deck,
+        radius: { kind: 'quantity', unit: 'm', value: 0.1 },
+      },
+      clearance: { kind: 'quantity', unit: 'm', value: 0.15 },
+    }
+    const contact = await success(
+      ['inspect', 'rig', '--trace', '--at', '250ms', '--stdin'],
+      operand(projected),
+    )
+    const noUp = structuredClone(contact)
+    noUp.value.contacts[0].normal.pop()
+    sample(key('inspect', 'rig', 'response'), 'incomplete surface normal', noUp, false)
+    const buried = structuredClone(contact)
+    buried.value.contacts[0].clearance = -0.1
+    sample(key('inspect', 'rig', 'response'), 'negative clearance', buried, false)
     const declared = await success(['get', 'constraints', '-f', armFile])
     assert.deepEqual(declared.value, [aim.value])
     const both = request(['compose', 'rig', '-f', armFile, '--with', 'more.json'])
