@@ -148,3 +148,50 @@ test('Scaling a swept contact down preserves its time, finite normal and misses'
     assert.ok(Math.abs(center.normal[0] + Math.SQRT1_2) < 1e-14)
   }
 })
+
+test('A long sweep preserves the local normal and point of a grazing contact', () => {
+  const z = 0.5 - 1e-9
+  const reach = Math.sqrt((0.5 - z) * (0.5 + z))
+  for (const extent of [1, 1e6, 1e10, 1e12]) {
+    const hit = sweepSphere([-extent, 0, z], [extent, 0, z], 0.25, [0, 0, 0], 0.25)
+    assert.ok(hit)
+    assert.ok(Math.abs(hit.normal[0] + reach * 2) < 1e-14, String(extent))
+    assert.ok(Math.abs(hit.point[0] + reach / 2) < 1e-14)
+    assert.ok(Math.abs(hit.point[2] - z / 2) < 1e-14)
+    const oblique = sweepSphere(
+      [-extent, -extent, 0],
+      [extent, extent, 0],
+      0.25,
+      [0.125, -0.125, 0],
+      0.25,
+    )
+    assert.ok(oblique)
+    const chord = Math.sqrt(0.5 ** 2 - 2 * 0.125 ** 2)
+    assert.ok(Math.abs(oblique.normal[0] + (0.125 + chord * Math.SQRT1_2) * 2) < 1e-14)
+    assert.ok(Math.abs(oblique.normal[1] - (0.125 - chord * Math.SQRT1_2) * 2) < 1e-14)
+  }
+})
+
+test('An oblique sweep resolves both sides of a tangent before rounding world coordinates', () => {
+  for (const length of [1, 1e5, 1e9, 1e10, 1e11]) {
+    for (const gap of [0.1, 0.5 - 1e-7, 0.5, 0.5 + 1e-7]) {
+      const hit = sweepSphere(
+        [-3 * length, -4 * length, 0],
+        [3 * length, 4 * length, 0],
+        0.25,
+        [-gap * 0.8, gap * 0.6, 0],
+        0.25,
+      )
+      if (gap > 0.5) assert.equal(hit, undefined)
+      else {
+        assert.ok(hit, String(length))
+        const reach = Math.sqrt((0.5 - gap) * (0.5 + gap))
+        assert.ok(
+          Math.abs(hit.normal[0] - 2 * (gap * 0.8 - 0.6 * reach)) < 1e-11,
+          JSON.stringify({ length, gap, hit }),
+        )
+        assert.ok(Math.abs(hit.normal[1] - 2 * (-gap * 0.6 - 0.8 * reach)) < 1e-11)
+      }
+    }
+  }
+})

@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 긴 선분의 접촉점과 법선 보존
+
+- Polar Relay의 기존 평면 이동을 조사하면서 공용 `sweepSphere`가 긴 선분의 충돌 비율을 먼저 반올림해 스치는 각도를 잃는 사례를 재현했다. `src/engine/domains/{physics,segment}.ts`에서 중심 기준 좌표를 보정하고 현과 법선을 구한다. `docs/domains.ko.md`와 `tests/composition-domain.test.ts`에 축 방향과 3:4 대각선 검사를 추가했다. 타 도메인과 공유하므로 이 수정부터 분리한다.
+- `artifacts/engine/sphere-oblique-red.log`와 `sphere-oblique-precision-red.log`가 수정 전 차이를 보인다. `sphere-local.log`에서 기존 Door의 비율이 한 자리 달라져 최종 나눗셈을 한 번만 하도록 바꿨다. `sphere-roundtrip.log`에서 관련 58건, `npm run check`, 합성 831건(개발 중인 이동 검사 포함), 월드 11개와 코어 빌드가 통과했다. `sphere-iso.log`의 격리된 47건·타입·월드 9개와 `sphere-installed.log`의 독립 설치 검사도 통과했다.
+- 다음은 `src/engine/physics`에서 원판의 이동과 미끄러짐을 선언하고 TS·JSON·YAML, Go 스키마 및 독립 거리 검사로 대조하는 일이다. `artifacts/engine/relay-baseline.mjs`에서 2,751개 배치물과 기존 위치 판정 40,035건을 기록했다. `src/level/walk.ts` 등 기존 장면 파일은 변경하지 않았다.
+
 ## 2026-12-20 KST · 오디오 경로와 목표값을 원문에서 확인하기
 
 - `326973f`의 녹음이나 장치 없이 `reviewer.validate/preview`에서 합성한 오디오 그래프의 연결, 단계별 입력 원문, 교체된 최종 출력과 미사용 선언을 읽는다. `src/engine/review-audio.ts`의 `audioGraphReviewSchema`를 `packages/cli/src/{core,review}.ts`와 공유한다. `preview source --controls`가 목표값을 검증한다. 별도 작업의 CLI 오디오 명령과 예제 파일은 건드리지 않았다.

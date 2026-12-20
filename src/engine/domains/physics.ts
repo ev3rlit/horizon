@@ -1,3 +1,5 @@
+import { localAt } from './segment.js'
+
 export type Point = readonly [number, number, number]
 export type Contact = Readonly<{ fraction: number; normal: Point; point: Point }>
 
@@ -35,7 +37,8 @@ export function sweepSphere(
     throw new RangeError('구의 반지름과 질의 반경을 확인하세요.')
   let relative = minus(from, center),
     motion = minus(to, from)
-  let total = radius + bodyRadius
+  let total = radius + bodyRadius,
+    scaled = false
   if (total < 1e-140) {
     // The contact fraction and normal are dimensionless. Normalize a tiny
     // scene before squared lengths lose all significant bits.
@@ -43,28 +46,42 @@ export function sweepSphere(
     if (extent < 1e-140) {
       relative = divide(relative, extent)
       motion = divide(motion, extent)
+      scaled = true
       total /= extent
     }
   }
   const travel = length(motion)
-  let fraction = 0
+  let fraction = 0,
+    delta = relative
   if (length(relative) > total) {
     if (travel === 0) return
     const axis = direction(motion, travel),
       along = -dot(relative, axis)
     if (along < 0) return
-    const gap = length(offset(relative, axis, along))
+    // Form the closest point in a frame local to the obstacle. Using the
+    // rounded hit time to reconstruct the normal loses shallow contacts.
+    const t = Math.min(1, along / travel)
+    const local: Point = scaled
+      ? offset(relative, motion, t)
+      : [
+          localAt(from[0], to[0], center[0], t),
+          localAt(from[1], to[1], center[1], t),
+          localAt(from[2], to[2], center[2], t),
+        ]
+    const correction = -dot(local, axis)
+    const closest = offset(local, axis, correction)
+    const gap = length(closest)
     if (gap > total) return
     const chord =
       total < 1e-140
         ? Math.sqrt(total - gap) * Math.sqrt(total + gap)
         : Math.sqrt((total - gap) * (total + gap))
-    const entry = along - chord
-    if (entry > travel) return
-    fraction = Math.max(0, entry / travel)
+    const entry = correction - chord
+    if (entry > (1 - t) * travel) return
+    fraction = Math.max(0, Math.min(1, (t * travel + entry) / travel))
+    delta = offset(closest, axis, -chord)
   }
-  const delta = offset(relative, motion, fraction),
-    distance = length(delta)
+  const distance = length(delta)
   const normal: Point = distance
     ? direction(delta, distance)
     : travel
