@@ -106,6 +106,7 @@ assert.deepEqual(incorrect.error.path, ['bindings', 0, 'target', 'range', 'unit'
 | 함수 | 의미 |
 | --- | --- |
 | `atTick(physics, input)` | 물리 틱에 가장 최근까지 저장된 값 읽기 |
+| `animate(lift, time)` | 초 단위의 신호를 [트랙의 재생 위치](animation.ko.md#움직이는-바닥과-물체-연결하기)로 사용하고 값의 단위와 범위를 얻기 |
 | `convert(input, 'm')` | 길이를 미터로 환산하기 |
 | `convert(input, 'K')` | 섭씨 측정값과 도달 가능한 구간의 양 끝에 273.15를 더해 켈빈으로 환산하기 |
 | `reframe(input, 'up', 'down', quantity('m', 5), -1)` | 위쪽이 양인 축에서 아래쪽이 양인 축으로 `5 m − 입력` 적용 |

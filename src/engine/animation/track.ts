@@ -100,6 +100,11 @@ function frameTick(time: number, index: number, previous: number, path: SourcePa
   return tick
 }
 
+export function animationTick(time: number) {
+  const tick = typeof time === 'number' ? Math.round(time * 1e6) : NaN
+  return Number.isSafeInteger(tick) ? tick : undefined
+}
+
 /** Resolve measures once. Sampling uses only the integer clock and dense
  * per-property columns. No cursor or direction survives between queries. */
 export function prepareTrack(data: Data, path: SourcePath = []) {
@@ -124,8 +129,8 @@ export function prepareTrack(data: Data, path: SourcePath = []) {
   }
   const columns = { ticks: times, values, easing }
   function locate(time: number): number | Failure {
-    let t = typeof time === 'number' ? Math.round(time * 1e6) : NaN
-    if (!Number.isSafeInteger(t))
+    let t = animationTick(time)
+    if (t === undefined)
       return err(
         issue('animation.time', {
           kind: 'rejection',
@@ -158,6 +163,8 @@ export function prepareTrack(data: Data, path: SourcePath = []) {
     )
   }
   return {
+    // References to evaluated units are safe only after every key was checked.
+    ir: data as Track,
     duration: keys[keys.length - 1].at,
     bounds: Object.freeze({ unit, min, max }),
     sample,
@@ -181,15 +188,14 @@ export function compileTrack(input: unknown): TrackPlan
 export function compileTrack(input: unknown): TrackPlan {
   checkTree(input)
   const ir = freeze(trackSchema.parse(input))
-  const { duration, bounds, sample, preview } = prepareTrack(ir)
+  const parts = prepareTrack(ir)
   return Object.freeze({
-    // References to evaluated units are safe only after every key was checked.
-    ir: ir as Track,
-    duration,
-    bounds,
-    preview,
+    ir: parts.ir,
+    duration: parts.duration,
+    bounds: parts.bounds,
+    preview: parts.preview,
     read(time: number) {
-      const n = sample(time)
+      const n = parts.sample(time)
       return typeof n === 'number' ? ok(Object.freeze(quantity(ir.unit, n))) : n
     },
   })

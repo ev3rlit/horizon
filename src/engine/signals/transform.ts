@@ -1,5 +1,6 @@
 import { add, multiply } from '../composition/dsl.js'
-import { mapRange, coordinates, sampleAt } from '../composition/algebra.js'
+import { mapRange, coordinates, sampleAt, sampleTrack } from '../composition/algebra.js'
+import { animationTick, prepareTrack } from '../animation/track.js'
 import { frequencyOf } from '../composition/frequency.js'
 import { invalid, fits } from '../composition/ports.js'
 import type { Expression } from '../composition/schema.js'
@@ -18,7 +19,7 @@ function image(from: Range, unit: Unit, fn: (v: number) => number, path: SourceP
     hi = fn(from.max)
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) invalid('math.nonFinite', path, { unit })
   const result = { unit, min: Math.min(lo, hi), max: Math.max(lo, hi) }
-  // A field with a single distinct value has a point as its image.
+  // A constant field or track has a point as its image.
   // Source contracts and the two ends of a remap still need positive width.
   if (from.min === from.max) checkedValue(unit, result.min, path)
   else checkRange(result, path)
@@ -76,6 +77,25 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
         sampled = true
         clock = step.clock
         trace.clock = [...at, 'clock']
+        break
+      }
+      case 'animate': {
+        checkUnit(output.unit, 's', trace.unit)
+        if (space !== 'scalar')
+          invalid('signal.space', trace.space, { actual: space, expected: 'scalar' })
+        for (const end of ['min', 'max'] as const) {
+          if (animationTick(output[end]) !== undefined) continue
+          // Only the source and remap declare explicit bounds. The image
+          // of e.g. a nested track has no authored "keys.max" to select.
+          const field = trace.range.at(-1)
+          const atTime = field === 'range' || field === 'to' ? [...trace.range, end] : trace.range
+          invalid('animation.time', atTime, { time: output[end] })
+        }
+        const track = prepareTrack(step.track, [...at, 'track'])
+        value = sampleTrack(track.ir, value)
+        output = track.bounds
+        trace.range = [...at, 'track', 'keys']
+        trace.unit = [...at, 'track', 'unit']
         break
       }
       case 'convert': {

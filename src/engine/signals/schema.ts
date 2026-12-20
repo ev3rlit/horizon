@@ -11,6 +11,7 @@ import { withParts, type ResultPart } from '../composition/parts.js'
 import type { Part } from '../composition/dsl.js'
 import type { Result } from '../result.js'
 import { fieldSchema, type Field, type Space } from '../field/scalar.js'
+import { trackSchema, type Track } from '../animation/track.js'
 import type { LinearUnit } from '../units/catalog.js'
 import {
   quantitySchema,
@@ -48,6 +49,7 @@ const sourceSchema = z.strictObject({ ...port, clock: z.union([id, cadenceSchema
 export const inletSchema = z.strictObject({ kind: z.literal('inlet'), ...port, clock: cadenceSchema })
 const unary = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('sample'), clock: cadenceSchema }),
+  z.strictObject({ kind: z.literal('animate'), track: trackSchema }),
   z.strictObject({ kind: z.literal('convert'), to: unitSchema }),
   z.strictObject({ kind: z.literal('remap'), from: rangeSchema, to: rangeSchema }),
   z.strictObject({
@@ -164,6 +166,10 @@ export function atTick<C extends Cadence, U extends Unit, F extends string>(
   input: Signal<U, Clock, F>,
 ) {
   return transform<U, C, F>(input, { kind: 'sample', clock })
+}
+/** Map a playhead in seconds to a value without changing its clock. */
+export function animate<U extends Unit, C extends Clock>(track: Track<U>, time: Signal<'s', C>) {
+  return transform<U, C, 'scalar'>(time, { kind: 'animate', track })
 }
 export function convert<
   U extends Unit,

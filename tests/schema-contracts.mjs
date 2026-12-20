@@ -22,6 +22,7 @@ import { axis, lattice, scalarField, space, point, sample } from '../src/engine/
 import { expectValue, intent, evaluateIntent } from '../src/engine/intent/index.ts'
 import { compileScenario, scenario } from '../src/engine/scenario.ts'
 import {
+  animate,
   atTick,
   bind,
   cadence,
@@ -70,6 +71,19 @@ const curve = pingPong(
   ),
 )
 accept('track', curve, 'animated altitude')
+const playhead = signal(ref('Meter', 'seconds'), range('s', 0, 30), 'simulation')
+const lift = signals(
+  'Lift',
+  game(timer.entities, entity('Cabin', component('height', 0))),
+  bind(inlet(ref('Cabin', 'height'), range('m', 0, 5), tick), atTick(tick, animate(curve, playhead))),
+)
+accept('signals', lift, 'clock-driven track')
+reject('signals', lift, 'bad keyframe inside signal', (data) => {
+  data.bindings[0].signal.steps[0].track.keys[1].ease.kind = 'bouncy'
+})
+reject('signals', lift, 'missing nested track', (data) => {
+  delete data.bindings[0].signal.steps[0].track
+})
 accept('game', game(entity('Wave', derive('height', sampleTrack(curve, gameTime())))), 'tracked value')
 reject('track', curve, 'missing value', (doc) => {
   delete doc.keys[0].value

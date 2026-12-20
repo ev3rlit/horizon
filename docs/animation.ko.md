@@ -80,6 +80,48 @@ copy.dispose()
 run.dispose()
 ```
 
+## 움직이는 바닥과 물체 연결하기
+
+[신호](signals.ko.md)의 `animate`는 초 단위 입력을 받아 키프레임의 단위로 돌려준다. 입력 시계는 그대로 유지한다. `atTick`으로 물리 틱에 맞춘 뒤 `bind`로 물체의 바닥에 연결한다. 물체가 바닥에 실려 올라가다가 1초에 바닥이 하강하기 시작한다. 1.25초에 바닥은 3.375 m, 자유 낙하하는 물체는 3.75 m에 있다.
+
+```js
+import assert from 'node:assert/strict'
+import { derive, entity, frequency, game, gameTime, ref, seconds } from 'everlight-engine/composition'
+import { compileMotion, floorAt, verticalBody, withFloor } from 'everlight-engine/domains'
+import { accelerationRange, quantity, range } from 'everlight-engine/units'
+import { keyframe, pingPong, smoothStep, track } from 'everlight-engine/animation'
+import { animate, atTick, bind, cadence, compileSignalsResult, expose, signal, signals } from 'everlight-engine/signals'
+
+const physics = cadence('physics', frequency(4))
+const time = signal(ref('Stage', 'elapsed'), range('s', 0, 86400), 'simulation')
+const stage = expose(entity('Stage', derive('elapsed', gameTime())), time)
+const m = n => quantity('m', n)
+const lift = pingPong(track('m',
+  keyframe(seconds(0), m(0), smoothStep()),
+  keyframe(seconds(1), m(4)),
+))
+const stone = compileMotion(withFloor(
+  verticalBody('Stone', physics, {
+    height: m(0), gravity: quantity('m/s2', 8), accepts: accelerationRange(0, 20),
+  }),
+  floorAt(m(0), range('m', 0, 4)),
+))
+const ride = signals('Ride', game(stage, stone.entity),
+  bind(stone.floor, atTick(physics, animate(lift, time))))
+const plan = compileSignalsResult(ride)
+if (!plan.ok) assert.fail(JSON.stringify(plan.error))
+const run = plan.value.game.create()
+run.advanceTo(1.25)
+assert.equal(run.read(ref('Stone', 'floor')), 3.375)
+assert.equal(run.read(ref('Stone', 'height')), 3.75)
+run.dispose()
+console.log(JSON.stringify(ride))
+```
+
+예제 출력을 `ride.signals.json`에 저장한 뒤 `everlight-inspect ride.signals.json --at=1250ms`로 확인할 수 있다. 연결을 검사할 때 모든 키의 값이 입력 포트에 들어가야 한다. 상수 트랙은 한 점을 출력 범위로 가진다.
+
+`animate`의 입력은 시간이 줄어들어도 된다. `animate(lift, animate(warp, time))`에서 안쪽 트랙의 단위는 초다. [음량계](domains.ko.md)처럼 시간이 아닌 입력을 쓰려면 `remap(meter.amplitude, normalized(), range('s', 0, 1))`으로 명시적으로 구간을 지정한다. 이 경우 진폭 0.25가 가리키는 위치는 트랙의 0.25초다.
+
 ## 재생 규칙
 
 - `keyframe(at, value, ease)`의 `at`은 경과 초다. 첫 키는 0초, 다음 키는 앞선 키보다 늦어야 한다. 최소 간격은 1 µs다. 한 트랙에는 키 2~4,096개를 담는다. `track(base, ...keys)`로 뒤에 키를 더한다. `trackResult`는 조립 중 받은 실패를 보존한다.

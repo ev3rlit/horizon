@@ -180,6 +180,16 @@ try {
     const body = compileMotion(verticalBody('Body',physics,{height:distance(meters(100)),gravity:quantity('m/s2',2),accepts:accelerationRange(0,20)}))
     const floor=compileMotion(withFloor(body.ir,floorAt(quantity('m',10),range('m',0,100),'hit')))
     const contactClock:'physics'=floor.floor.clock.id
+    import {animate} from 'everlight-engine/signals'
+    const headSignal=signal(ref('Cabin','time'),range('s',0,60),'film')
+    const cabinHeight:Signal<'m','film'>=animate(liftTrack,headSignal)
+    bind(floor.floor,atTick(physics,cabinHeight))
+    // @ts-expect-error An amplitude is not a time in seconds.
+    animate(liftTrack,level)
+    // @ts-expect-error A playhead has no spatial frame.
+    animate(liftTrack,signal(ref('Cabin','time'),range('s',0,60),'film','stage'))
+    // @ts-expect-error A height cannot feed an acceleration port.
+    bind(floor.gravity,atTick(physics,cabinHeight))
     bind(inlet(ref('Lamp','lit'),normalized(),physics),floor.grounded)
     const recording=monitor.read(48000,new Float32Array(48000))
     const entered=signals('Wire',game(monitor.entity,body.entity),bind(body.gravity,gravityFrom(monitor.amplitude)))
@@ -448,6 +458,7 @@ try {
     await writeFile(join(root, script), block.split('```')[0])
     const text=run(script)
     if (i===0)await writeFile(join(root,'lift.track.json'),text)
+    if (i===2)await writeFile(join(root,'ride.signals.json'),text)
   }
   const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/field.ko.md'), 'utf8')
   for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
@@ -485,6 +496,10 @@ try {
   assert.deepEqual(liftPreview.value,{kind:'quantity',unit:'m',value:0.625})
   assert.equal(liftPreview.track.keys,2)
   assert.equal(inspect('lift.track.json','--ir').mode,'pingPong')
+  const ride=inspect('ride.signals.json','--at=1250ms')
+  assert.equal(ride.state.values['Stone.floor'],3.375)
+  assert.equal(ride.state.values['Stone.height'],3.75)
+  assert.equal(ride.links[0].output.unit,'m')
   await writeFile(join(root, 'harbor.mjs'), `
     import { game, entity, component, ref } from 'everlight-engine/composition'
     import { trial, trials } from 'everlight-engine/trials'

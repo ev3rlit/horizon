@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 트랙을 신호로 연결해 물리 입력 제어
+
+- `1778d48` 뒤 `src/engine/signals/{schema,transform}.ts`·`animation/track.ts`에 `animate(track, time)`을 추가했다. 스칼라 초를 받고 시계를 보존한다. 모든 키의 범위로 입력을 검사하며, 스키마는 `signals`·`scenario`·`intent` 3종을 갱신했다. [움직이는 바닥](../animation.ko.md#움직이는-바닥과-물체-연결하기)과 [변환](../signals.ko.md)에 설치본 예제를 넣었다.
+- `tests/composition-animated-signal.test.ts`는 `artifacts/engine/animate-red.log`에서 내보내기 누락을 재현했다. `animate-first.log`의 음량 페이지와 YAML 별칭을 확인해 `inputs`와 엔진 작성기를 사용했다. 5건에서 4 Hz의 승강대와 낙하체, PCM 진폭을 키 위치로 지정한 중력, 두 트랙의 시간 역전, 잘못된 시간 경로와 복원 검증. `animate-schema.log`에서 타입, 코어 빌드와 Go 검사기 36개 스키마·수락 27·거부 22건. `animate-scoped.log`에서 독립 변경분의 타입·9개 월드·합성 511건, 재생성한 스키마 3개와 기준 월드의 바이트 일치 확인. `animate-live.log`에서 11개 월드와 합성 531건, `animate-guide.log` 가이드 7개, `animate-install.log` 설치한 CLI의 1.25초 바닥 3.375 m, 물체 3.75 m 확인. `tests/consumer.mjs`는 신규 타입 검사와 CLI만 분리하고 기존 월드 검사를 보존했다.
+- 다음은 `src/meridian/light.wgsl`에서 보폭·발 높이·자세를 함께 읽는 요구를 여러 단위의 트랙으로 표현한다. 한 시각에서 독립 트랙과 결과가 같고, 클립을 재합성한 뒤 개별 채널을 시계에 연결할 수 있어야 한다.
+
 ## 2026-12-20 KST · 트랙을 원문으로 추적하고 Studio에서 탐색
 
 - `7c16b85` 뒤 `src/engine/animation/{curve,track,index}.ts`에 실행기와 검사기가 함께 쓰는 보간식과 직렬화 가능한 검사용 열을 추가했다. `review.ts`·`language/index.ts`·`src/studio/{SourceInspector,TrackPlot}.tsx`와 CSS, [트랙 안내](../animation.ko.md)·[언어 서버 안내](../language-server.ko.md)와 [검증 기록](../roadmap/verified-engine.ko.md)을 갱신했다. 시각을 탐색할 때 계산을 의뢰하는 작업자를 추가로 생성하지 않는다.
