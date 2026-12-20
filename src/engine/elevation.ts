@@ -1,5 +1,5 @@
 import { channels } from './drainage.js'
-import { clamp } from './time.js'
+import { monotoneFloatGrid } from './field/grid.js'
 
 export interface ElevationGrid {
   id: string
@@ -48,32 +48,10 @@ export async function decodeElevation(id: string, bytes: Uint8Array<ArrayBuffer>
   }
 }
 
-// Monotone on each segment, even at cliffs with a flat top. The harmonic
-// mean of the two secants is a slope limiter for equal sample spacing.
-function slope(a: number, b: number) {
-  return a * b > 0 ? (2 * a * b) / (a + b) : 0
-}
-function cubic(p: number, q: number, r: number, s: number, u: number) {
-  const a = slope(q - p, r - q),
-    b = slope(r - q, s - r)
-  return q + (r - q) * u * u * (3 - 2 * u) + u * (1 - u) * ((1 - u) * a - u * b)
-}
 export function readElevation(grid: ElevationGrid, x: number, z: number, h = grid.heights) {
   const n = grid.side
   const scale = (n - 1) / 32000
-  const ix = clamp((x + 16000) * scale, 0, n - 1),
-    iz = clamp((z + 16000) * scale, 0, n - 1)
-  const i = Math.floor(ix),
-    j = Math.floor(iz)
-  function row(z: number) {
-    const k = clamp(z, 0, n - 1) * n
-    return cubic(
-      h[k + Math.max(0, i - 1)],
-      h[k + i],
-      h[k + Math.min(n - 1, i + 1)],
-      h[k + Math.min(n - 1, i + 2)],
-      ix - i,
-    )
-  }
-  return cubic(row(j - 1), row(j), row(j + 1), row(j + 2), iz - j)
+  const ix = Math.min(n - 1, Math.max(0, (x + 16000) * scale)),
+    iz = Math.min(n - 1, Math.max(0, (z + 16000) * scale))
+  return monotoneFloatGrid(h, n, n, ix, iz)
 }

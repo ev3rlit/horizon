@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 높이와 기온에 공통으로 쓰는 직사각 격자 보간
+
+- `60d6003` 다음 단계로 `src/engine/elevation.ts`의 단조 3차 보간을 `src/engine/field/grid.ts`로 옮겼다. 축 단위와 영역 정책은 호출자가 결정한다. 최근접과 쌍선형 보간, 가로·세로의 표본 수가 다른 격자와 두 정밀도를 지원한다. `tests/composition-grid.test.ts`의 평면, 절벽, 바깥 좌표, 별도 물길 표본, 극단적인 수치를 대조했다.
+- `artifacts/engine/field-grid-red.log`와 `field-extreme-red.log`에서 공통 모듈 누락과 두 유한수의 차가 넘치는 `NaN`을 확인했다. 64비트 값은 중심 기울기에 대한 비율로 계산한다. 32비트 지형에는 기존 계산 순서를 유지했다. `field-grid-wide.log`의 재귀 반환 타입을 명시했고, `field-grid-wide2.log`에서 위치마다 정밀도 분기를 둔 경우 131,072회 읽기의 중앙값이 22.60→23.47 ms였다. 보간기를 미리 선택한 `field-grid-bind.log`에서는 23.03→22.93 ms였다. 각각 같은 프로세스에서 30회씩 측정했다. 속도 향상을 단정하지 않는다.
+- `node artifacts/engine/field-terrain.mjs`에서 6개 고도 자료의 786,432개 좌표 및 격자 꼭짓점의 값이 이전 빌드와 정확히 일치했다. 코어 빌드, 지형과 격자 9건, `field-grid-core.log`의 `npm run check`·합성 466건·11개 월드가 통과했다. 패키지 설치는 다음 공개 API와 함께 검사한다. 다음은 같은 `sample` 식을 두 공간 필드에 적용하여 단위와 좌표계를 보존하고 계산식과 재합성하는 것이다.
+
 ## 2026-12-20 KST · 기온과 변화량을 구분하는 단위 식 및 ECS 신호
 
 - `93d73a4` 이후 헌법 6장의 공통 공간 필드 준비로 `src/engine/units/{catalog,index,range}.ts`와 `signals/{schema,transform}.ts`를 변경했다. [NIST 8.5절](https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-8)의 기준점 이동을 `convert` 한 곳에서 정의한다. 측정값 `celsius`·`kelvin`을 빼면 `temperatureDelta`가 된다. 온도차는 부호와 배율을 허용한다. 측정값 + 측정값은 `unit.operation`, 절대 영도 미만의 측정값·구간은 `unit.absoluteZero`이다.
