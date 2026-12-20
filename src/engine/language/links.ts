@@ -106,6 +106,15 @@ function sweepFilter(root: unknown, layer: unknown, graph: GameGraph) {
   return (id: string, name: string) => targets.has(id) && receivers.get(name)?.size === targets.size
 }
 
+// A lookup's Z input is a full signal pipeline, including further lookups.
+// Stop at the exact reference so field declarations cannot introduce links.
+function signalOutlet(path: SourcePath) {
+  if (path[2] !== 'signal') return false
+  let i = 3
+  while (path[i] === 'steps' && typeof path[i + 1] === 'number' && path[i + 2] === 'z') i += 3
+  return path[i] === 'source' && path[i + 1] === 'ref' && path.length === i + 3
+}
+
 /** A single binding table serves completion and navigation. Outside an
  * effect, link only the independent game subtree, never the unfinished
  * event, command, recording, body or deferred asset. */
@@ -136,8 +145,7 @@ export function links(focus: Focus) {
       (host && path[0] === 'bodies' && path.length === 3))
   const binding = kind === 'signals' && path[0] === 'bindings'
   const inlet = binding && path[2] === 'target' && path[3] === 'ref' && path.length === 5
-  const outlet =
-    binding && path[2] === 'signal' && path[3] === 'source' && path[4] === 'ref' && path.length === 6
+  const outlet = binding && signalOutlet(path)
   const signal =
     !key &&
     (field === 'entity' || field === 'component') &&

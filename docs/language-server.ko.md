@@ -25,7 +25,7 @@ compose:
 
 [단위 계산](units.ko.md)은 재귀 식 안에서도 단위 후보를 보여 줍니다. 예를 들어 100 m를 5 kg으로 나누면 `unit.operation`이 분모를 가리킵니다. `kg`를 `s`로 고치면 그 자리에서 오류가 사라집니다. `.measure.yaml`이나 `.measure.json` 이름을 쓰면 루트 연산을 작성하는 도중에도 해당 스키마로 완성합니다.
 
-[신호 연결](signals.ko.md)에서 `bindings[].signal.source.ref`와 `bindings[].target.ref`를 편집하면 파일의 `game`에 선언한 엔티티와 컴포넌트로 이동할 수 있습니다. 읽기에는 파생값도 제안하고, 쓰기에는 수정 가능한 컴포넌트만 제안합니다. 연결 시점에 단위·범위·시계·좌표계를 확인합니다. 입력이 갱신된 뒤의 범위 위반은 Studio에서 해당 시각을 실행해 확인합니다.
+[신호 연결](signals.ko.md)에서 `bindings[].signal.source.ref`와 `bindings[].target.ref`를 편집하면 파일의 `game`에 선언한 엔티티와 컴포넌트로 이동할 수 있습니다. `lookup`을 사용한 경우 `steps[].z.source.ref` 안에서도 같은 기능을 사용할 수 있습니다. 중첩한 조회의 각 좌표도 추적합니다. 읽기에는 파생값도 제안하고, 쓰기에는 수정 가능한 컴포넌트만 제안합니다. 연결 시점에 단위·범위·시계·좌표계를 확인합니다. 입력이 갱신된 뒤의 범위 위반은 Studio에서 해당 시각을 실행해 확인합니다.
 
 [음량계와 수직 운동](domains.ko.md)은 단독 선언으로도 검사합니다. `kind: meter`에서는 `analysis.kind`에 `rms`와 `peak`를 제안하고, `kind: verticalBody`에서는 높이·속도·중력 식의 단위와 범위를 검증합니다. 작성 중인 파일 이름에 `.meter.` 또는 `.motion.`을 넣으면 루트 타입을 완성하기 전에도 해당 항목을 제안합니다.
 

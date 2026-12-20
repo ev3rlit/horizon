@@ -10,6 +10,7 @@ import {
 import { withParts, type ResultPart } from '../composition/parts.js'
 import type { Part } from '../composition/dsl.js'
 import type { Result } from '../result.js'
+import { fieldSchema, type Field, type Space } from '../field/scalar.js'
 import type { LinearUnit } from '../units/catalog.js'
 import {
   quantitySchema,
@@ -45,7 +46,7 @@ export type Address = z.infer<typeof address>
 const port = { ref: address, range: rangeSchema, space: id }
 const sourceSchema = z.strictObject({ ...port, clock: z.union([id, cadenceSchema]) })
 export const inletSchema = z.strictObject({ kind: z.literal('inlet'), ...port, clock: cadenceSchema })
-const stepSchema = z.discriminatedUnion('kind', [
+const unary = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('sample'), clock: cadenceSchema }),
   z.strictObject({ kind: z.literal('convert'), to: unitSchema }),
   z.strictObject({ kind: z.literal('remap'), from: rangeSchema, to: rangeSchema }),
@@ -55,6 +56,24 @@ const stepSchema = z.discriminatedUnion('kind', [
     to: id,
     offset: quantitySchema,
     direction: z.union([z.literal(1), z.literal(-1)]),
+  }),
+])
+type Pipeline<Source, Transform> = {
+  kind: 'signal'
+  source: Source
+  steps: (
+    Transform | { kind: 'lookup'; field: z.infer<typeof fieldSchema>; z: Pipeline<Source, Transform> }
+  )[]
+}
+type Data = Pipeline<z.output<typeof sourceSchema>, z.output<typeof unary>>
+type Input = Pipeline<z.input<typeof sourceSchema>, z.input<typeof unary>>
+type Step = Data['steps'][number]
+const stepSchema = z.discriminatedUnion('kind', [
+  ...unary.options,
+  z.strictObject({
+    kind: z.literal('lookup'),
+    field: fieldSchema,
+    z: z.lazy((): z.ZodType<Data, Input> => signalSchema),
   }),
 ])
 export const signalSchema = z.strictObject({
@@ -81,8 +100,6 @@ export type Signals = z.infer<typeof signalsSchema>
 export type Binding = z.infer<typeof bindingSchema>
 export type Normalized = 'normalized'
 export type Acceleration = 'm/s2'
-type Data = z.infer<typeof signalSchema>
-type Step = z.infer<typeof stepSchema>
 declare const output: unique symbol
 /** Metadata describes the result in TS. A wire document only stores the
  * source and the transformations, so it cannot lie about its final unit. */
@@ -171,6 +188,16 @@ export function reframe<U extends LinearUnit, C extends Clock, F extends string,
   direction: 1 | -1 = 1,
 ) {
   return transform<U, C, G>(input, { kind: 'reframe', from, to, offset, direction })
+}
+
+/** Sample both axes on one clock. Horizontal frame and length come
+ * from the field, the result is a scalar in the field's value unit. */
+export function lookup<S extends Space, U extends Unit, C extends Clock>(
+  field: Field<S, U>,
+  x: Signal<NoInfer<S['unit']>, C, NoInfer<S['id']>>,
+  z: Signal<NoInfer<S['unit']>, NoInfer<C>, NoInfer<S['id']>>,
+) {
+  return transform<U, C, 'scalar'>(x, { kind: 'lookup', field, z })
 }
 
 export function bind<U extends Unit, C extends Cadence, F extends string>(

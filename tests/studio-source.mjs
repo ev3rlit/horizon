@@ -12,6 +12,7 @@ import {
   inlet,
   cadence,
   remap,
+  lookup,
   signals,
   wire,
 } from '../src/engine/signals/index.ts'
@@ -24,7 +25,7 @@ import {
 } from '../src/engine/domains/index.ts'
 import { scenario, cueAt } from '../src/engine/scenario.ts'
 import { clock, instant, rate } from '../src/engine/chrono/index.ts'
-import { quantity, per, normalized, accelerationRange } from '../src/engine/units/index.ts'
+import { quantity, per, normalized, accelerationRange, range } from '../src/engine/units/index.ts'
 import { axis, lattice, point, sample, scalarField, space } from '../src/engine/field/index.ts'
 import { memoryStore } from '../src/engine/persistence/index.ts'
 import { trials, trial } from '../src/engine/trials/index.ts'
@@ -153,6 +154,28 @@ await writeFile(measureFile, measureText)
 const ridge = space('Ridge', 'm')
 const stations = lattice(ridge, axis(-10, 10, 3), axis(0, 4, 2))
 const breeze = scalarField(stations, 'degC', [-10, -5, 0, -2, 3, 8])
+const survey = (south) =>
+  signals(
+    'Survey',
+    game(
+      entity('GPS', component('east', 5), component('south', south)),
+      entity('Gauge', component('air', 0)),
+    ),
+    bind(
+      inlet(ref('Gauge', 'air'), range('degC', -10, 8), pulse),
+      atTick(
+        pulse,
+        lookup(
+          breeze,
+          signal(ref('GPS', 'east'), range('m', -10, 10), 'gps', 'Ridge'),
+          signal(ref('GPS', 'south'), range('m', 0, 4), 'gps', 'Ridge'),
+        ),
+      ),
+    ),
+  )
+const surveyFile = join(output, 'ridge.signals.json')
+const surveyText = JSON.stringify(survey(2), null, 2)
+await writeFile(surveyFile, surveyText)
 const fieldText = stringify(breeze)
 const fieldFile = join(output, 'wind.field.yaml')
 const stationText = JSON.stringify(sample(breeze, point(ridge, 5, 2)), null, 2)
@@ -212,6 +235,7 @@ const samples = [
   ['storage.yaml', stringify(shared), '--peer=Ada'],
   ['broken-order.json', JSON.stringify(invalid, null, 2)],
   ['route.yaml', duplicate],
+  ['missed.signals.json', JSON.stringify(survey(5), null, 2)],
   ['bad-level.signals.json', JSON.stringify(connected(2), null, 2)],
   ['wrong.scenario.json', JSON.stringify(wrong, null, 2)],
   ['overflow.motion.json', JSON.stringify(overflow, null, 2)],
@@ -265,6 +289,10 @@ for (const [name, text, ...args] of samples) {
   )
   assert.equal(run.status, 1, run.stderr)
   const result = JSON.parse(run.stdout)
+  if (name === 'missed.signals.json') {
+    assert.equal(result.error.code, 'signal.outOfRange')
+    assert.deepEqual(result.locations[0].source, ['bindings', 0, 'signal', 'steps', 0, 'z', 'source'])
+  }
   if (name === 'cold.field.yaml') {
     assert.equal(result.error.code, 'unit.absoluteZero')
     assert.deepEqual(result.locations[0].source, ['values', 3])
@@ -427,6 +455,19 @@ async function check(page, app) {
   const stationPreview = await summary(stationFile, stationText)
   assert.deepEqual(stationPreview, ['단위 계산', '1.5 °C'])
   await page.screenshot({ path: join(output, 'station.png') })
+  const positionPreview = await summary(surveyFile, surveyText)
+  assert.deepEqual(positionPreview, [
+    '신호 연결',
+    '1',
+    '1',
+    '0.5초',
+    '3',
+    '1',
+    '0',
+    '0',
+    'Gauge.air · 1.5 °C',
+  ])
+  await page.screenshot({ path: join(output, 'lookup.png') })
   const signalPreview = await summary(wiringFile, wiringText)
   assert.deepEqual(signalPreview, [
     '신호 연결',
@@ -732,6 +773,7 @@ async function check(page, app) {
         calculated,
         mapPreview,
         stationPreview,
+        positionPreview,
         signalPreview,
         meterPreview,
         motionPreview,

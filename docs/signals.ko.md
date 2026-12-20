@@ -109,6 +109,7 @@ assert.deepEqual(incorrect.error.path, ['bindings', 0, 'target', 'range', 'unit'
 | `convert(input, 'm')` | 길이를 미터로 환산하기 |
 | `convert(input, 'K')` | 섭씨 측정값과 도달 가능한 구간의 양 끝에 273.15를 더해 켈빈으로 환산하기 |
 | `reframe(input, 'up', 'down', quantity('m', 5), -1)` | 위쪽이 양인 축에서 아래쪽이 양인 축으로 `5 m − 입력` 적용 |
+| `lookup(air, east, south)` | 같은 시간 기준의 X·Z 좌표에서 필드를 읽고 값의 단위를 보존하기 |
 | `remap(input, range(0, 1), accelerationRange(2, 20))` | 정규화한 값 0~1을 가속도 2~20 m/s²로 선형 변환 |
 
 `reframe`은 1차원에서 원점과 축 방향을 바꾼다. 기본 좌표계는 `scalar`이다. 오프셋의 단위는 원래 신호와 일치해야 한다. [온도 측정값](units.ko.md#기온과-온도차)은 축을 반전하거나 이동할 수 없으며 눈금은 `convert`로 바꾼다. 다음 예제에서는 바닥을 기준으로 측정한 높이 200 cm를 수면 기준 깊이 3 m로 읽는다.
@@ -133,11 +134,11 @@ run.dispose()
 ## 실행과 오류
 
 - `signals(existing, ...more)`로 연결을 덧붙인다. `signalsResult('Link', gameResult(...), ...bindings)`는 조립 중 발생한 오류를 유지한다. `compileSignalsResult`는 선언, 연결과 실행 계획을 검사한다. `plan.ir`은 원본 선언, `plan.game.ir`은 독립적으로 실행·저장할 수 있는 게임이다.
-- `plan.links`에 원본 연결 번호, 생성된 규칙 이름, 읽고 쓰는 컴포넌트와 실제 도달 범위가 있다. 선형 변환은 구간의 두 끝을 계산한다. 입력 범위가 변환의 정의역을 벗어나거나 결과가 수신 범위를 넘어가면 `signal.range`로 거부한다. 수신 범위가 컴포넌트의 제한보다 넓으면 `signal.bounds`이다.
+- `plan.links`에 원본 연결 번호, 생성된 규칙 이름, 읽고 쓰는 컴포넌트와 출력 범위가 있다. 두 좌표를 읽을 때는 첫 출처인 `source`와 모든 출처를 읽는 순서대로 담은 `sources`를 함께 제공한다. 선형 변환은 구간의 두 끝을 계산한다. 입력 범위가 변환의 정의역을 벗어나거나 결과가 수신 범위를 넘어가면 `signal.range`로 거부한다. 수신 범위가 컴포넌트의 제한보다 넓으면 `signal.bounds`이다.
 - 단위는 [단위 연산](units.ko.md)을 따른다. `unit.mismatch`, `signal.space`, `signal.clock`은 빠뜨린 변환을 확인할 위치를 제공한다. 같은 주기 이름의 횟수와 구간도 일치해야 한다. 동일 컴포넌트를 여러 곳에 선언하면 범위·좌표계·시간 기준을 공유한다. 한 신호 선언에서 같은 대상을 두 번 쓰면 `signal.writer`로 거부한다. 게임의 일반 규칙이나 기간 효과가 해당 값을 바꿀 수 있으므로 읽을 때도 검사한다.
 - 주기마다 하나의 규칙을 만든다. 첫 틱은 첫 번째 간격이 지난 시점이다. 한 규칙은 모두 쓰기 전 상태를 읽는다. 하나라도 입력 범위를 벗어나면 `signal.outOfRange`로 그 규칙의 모든 쓰기를 거부한다. 이미 소비한 틱은 재시도하지 않는다. 다음 틱에 올바른 값으로 복구할 수 있다. 오류의 실행 경로를 `plan.sourcePath(error.path)` 또는 `source.diagnoseWith(plan.sourcePath)(error)`로 원본에 대응시킨다.
 - 여러 주기가 겹치면 최초 연결 순으로 실행한다. 각 주기가 적용한 값은 다음 주기에서 읽을 수 있다. 그 뒤 기존 게임의 같은 시각 타이머와 녹화 입력이 순서대로 실행된다. 한 변환열에는 `atTick`을 한 번만 넣는다. 여러 단계에서 다른 주기로 값을 유지해야 한다면 중간 컴포넌트에 연결해 다시 읽는다.
-- 연결 1개당 변환 16개, 주기 1개당 연결 32개, 선언당 주기 128개가 한도다. 게임의 전체 선언 크기 제한도 적용된다. 연결 그룹은 원본 게임에 없는 이름의 엔티티 1개를 사용한다. 직접 컴포넌트가 없어 기존 시스템 쿼리에 참여하지 않는다.
+- 각 신호의 변환은 16개까지, 선언당 주기는 128개까지 허용한다. 한 주기에서 읽는 입력마다 검사 1개, 연결마다 쓰기 1개를 합쳐 최대 64개 효과를 실행한다. 입력 하나를 받는 연결은 32개, 두 좌표로 값을 찾는 연결은 21개까지 한 주기에 넣을 수 있다. 게임의 전체 선언 크기 제한도 적용된다. 연결 그룹은 원본 게임에 없는 이름의 엔티티 1개를 사용한다. 직접 컴포넌트가 없어 기존 시스템 쿼리에 참여하지 않는다.
 
 ## 검사기
 
@@ -149,3 +150,44 @@ everlight-inspect gravity.game.json --at=1s --verify
 ```
 
 `--schema=signals`는 [구조 스키마](signals.schema.json)를 출력한다. `--ir`로 내보낸 게임은 `math.remap`을 포함한 [기본 연산](algebra.ko.md)만으로 같은 동작을 재현한다. `--replay`와 `--snapshot`도 일반 게임과 동일하게 쓸 수 있다.
+
+## 움직이는 센서에서 기온 읽기
+
+`lookup`은 [공간 필드](field.ko.md)와 두 신호를 받는다. 두 신호의 좌표계 이름과 길이 단위가 필드에 맞아야 한다. 두 신호의 시간 기준도 서로 같아야 한다. 아래에서는 센서가 보낸 남쪽 좌표를 미터로 환산하고, 위치에서 기온을 읽고, 1초에 네 번 계기판에 켈빈으로 표시한다.
+
+```js
+import assert from 'node:assert/strict'
+import { component, entity, game, event, when, payload, ref, set, frequency } from 'everlight-engine/composition'
+import { axis, lattice, scalarField, space } from 'everlight-engine/field'
+import { range } from 'everlight-engine/units'
+import { signal, inlet, expose, lookup, convert, atTick, cadence, bind, signals, compileSignals } from 'everlight-engine/signals'
+
+const ridge = space('Ridge', 'm')
+const stations = lattice(ridge, axis(-10, 10, 3), axis(0, 4, 2))
+const air = scalarField(stations, 'degC', [-10,-5,0, -2,3,8])
+const east = signal(ref('Probe','x'), range('m',-10,10), 'gps', ridge.id)
+const south = signal(ref('Probe','z'), range('cm',0,400), 'gps', ridge.id)
+const tick = cadence('display', frequency(4))
+const display = inlet(ref('Gauge','air'), range('K',260,290), tick)
+const probe = expose(entity('Probe', component('x',5), component('z',200),
+  when(event('move'), set('z', payload()))), east, south)
+const gauge = expose(entity('Gauge', component('air',270)), display)
+
+const temperature = lookup(air, east, convert(south, 'm'))
+const link = bind(display, convert(atTick(tick, temperature), 'K'))
+const plan = compileSignals(signals('Survey', game(probe, gauge), link))
+assert.deepEqual(plan.links[0].sources, ['Probe.x','Probe.z'])
+const run = plan.game.create()
+run.advanceTo(0.25)
+assert.equal(run.read(display.ref), 274.65)
+run.send('move', 400)
+run.advanceTo(0.5)
+assert.equal(run.read(display.ref), 278.65)
+run.dispose()
+```
+
+- 두 입력을 서로 다른 시계에서 읽을 때는 `atTick`으로 각 신호를 같은 주기에 맞추고 `lookup`에 전달한다. 두 신호가 이미 같은 시간 기준을 쓰면 예제처럼 조회 결과를 한 번만 맞추면 된다.
+- `edge: 'reject'` 필드는 각 좌표의 범위가 조회 영역 안에 들어와야 한다. `'clamp'`는 더 넓은 범위를 받아 경계에 제한한다. 실제 입력이 신호 자체의 선언 범위를 벗어나면 두 경우 모두 `signal.outOfRange`로 거부한다. 이때 `plan.sourcePath(error.path)`는 어느 좌표가 문제인지 원래 신호의 위치를 가리킨다.
+- 결과는 `scalar` 공간의 수치 신호다. 단위는 필드가 선언한 단위를 사용하고, 안전한 범위는 조회할 수 있는 격자 전체의 최솟값과 최댓값을 사용한다. 일정한 필드에서는 두 끝이 같다. 다른 필드의 좌표로 사용할 때는 `reframe`으로 좌표계와 원점을 지정한다. 두 번째 좌표는 `steps[].z`에 같은 형식의 신호로 저장한다.
+
+`npm run test:schemas`는 Go 게임 데이터 도구에 고정된 JSON Schema 검증기로 공개 스키마를 컴파일한다. 중첩된 필드 조회가 있는 연결, 시나리오와 목표 선언에서 정상 문서와 두 번째 축이 잘못된 문서를 구분하는지 검사한다.

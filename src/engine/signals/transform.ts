@@ -1,8 +1,9 @@
 import { add, multiply } from '../composition/dsl.js'
-import { mapRange } from '../composition/algebra.js'
+import { mapRange, coordinates, sampleAt } from '../composition/algebra.js'
 import { frequencyOf } from '../composition/frequency.js'
 import { invalid, fits } from '../composition/ports.js'
 import type { Expression } from '../composition/schema.js'
+import { prepare, type Space } from '../field/scalar.js'
 import { sameData } from '../declarations.js'
 import { interpolateRange } from '../interval.js'
 import type { SourcePath } from '../result.js'
@@ -17,25 +18,56 @@ function image(from: Range, unit: Unit, fn: (v: number) => number, path: SourceP
     hi = fn(from.max)
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) invalid('math.nonFinite', path, { unit })
   const result = { unit, min: Math.min(lo, hi), max: Math.max(lo, hi) }
-  checkRange(result, path)
+  // A field with a single distinct value has a point as its image.
+  // Source contracts and the two ends of a remap still need positive width.
+  if (from.min === from.max) checkedValue(unit, result.min, path)
+  else checkRange(result, path)
   return result
 }
 
-export function lower(binding: Binding, index: number) {
-  const { signal, target } = binding
+type Pipeline = Binding['signal']
+type Read = { source: Pipeline['source']; path: SourcePath }
+type Trace = { space: SourcePath; unit: SourcePath; range: SourcePath; clock: SourcePath }
+function axis(
+  actual: string,
+  output: Range,
+  trace: Trace,
+  expected: Space,
+  extent: { min: number; max: number },
+  reject: boolean,
+) {
+  if (actual !== expected.id) invalid('signal.space', trace.space, { actual, expected: expected.id })
+  checkUnit(output.unit, expected.unit, trace.unit)
+  if (reject) fits(output, extent, trace.range)
+}
+
+type Reading = {
+  value: Expression
+  output: Range
+  space: string
+  clock: Pipeline['source']['clock']
+  sampled: boolean
+  trace: Trace
+}
+function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
   const { source } = signal
   let value: Expression = source.ref,
     output = source.range,
     space = source.space,
     clock = source.clock
-  const path = ['bindings', index]
-  const origin = [...path, 'signal', 'source']
-  const destination = [...path, 'target']
+  const origin = [...path, 'source']
+  reads.push({ source, path: origin })
+  const trace: Trace = {
+    space: [...origin, 'space'],
+    unit: [...origin, 'range', 'unit'],
+    range: [...origin, 'range'],
+    clock: [...origin, 'clock'],
+  }
   checkRange(output, [...origin, 'range'])
   if (typeof clock !== 'string') frequencyOf(clock.trigger, [...origin, 'clock', 'trigger'])
   let sampled = false
   for (const [i, step] of signal.steps.entries()) {
-    const at = [...path, 'signal', 'steps', i]
+    const at = [...path, 'steps', i]
     switch (step.kind) {
       case 'sample': {
         // Cascaded sample-and-hold needs an actual state slot, not two labels.
@@ -43,11 +75,14 @@ export function lower(binding: Binding, index: number) {
         frequencyOf(step.clock.trigger, [...at, 'clock', 'trigger'])
         sampled = true
         clock = step.clock
+        trace.clock = [...at, 'clock']
         break
       }
       case 'convert': {
         const { factor, offset } = conversion(output.unit, step.to, [...at, 'to'])
         output = image(output, step.to, (x) => x * factor + offset, at)
+        trace.range = at
+        trace.unit = [...at, 'to']
         if (factor !== 1) value = multiply(value, factor)
         if (offset !== 0) value = add(value, offset)
         break
@@ -58,6 +93,8 @@ export function lower(binding: Binding, index: number) {
         checkUnit(step.from.unit, output.unit, [...at, 'from', 'unit'])
         fits(output, step.from, [...at, 'from'])
         output = image(output, step.to.unit, (x) => interpolateRange(x, step.from, step.to), at)
+        trace.range = [...at, 'to']
+        trace.unit = [...at, 'to', 'unit']
         value = mapRange(value, step.from, step.to)
         break
       }
@@ -71,10 +108,37 @@ export function lower(binding: Binding, index: number) {
         output = image(output, output.unit, (x) => offset + step.direction * x, at)
         value = add(offset, multiply(step.direction, value))
         space = step.to
+        trace.space = [...at, 'to']
+        trace.range = at
+        break
+      }
+      case 'lookup': {
+        const z = walk(step.z, [...at, 'z'], reads)
+        const { lattice, bounds } = prepare(step.field, [...at, 'field'])
+        const reject = step.field.edge === 'reject'
+        axis(space, output, trace, lattice.space, lattice.x, reject)
+        axis(z.space, z.output, z.trace, lattice.space, lattice.z, reject)
+        if (!sameData(clock, z.clock))
+          invalid('signal.clock', z.trace.clock, { expected: clock, actual: z.clock })
+        sampled ||= z.sampled
+        value = sampleAt(step.field, coordinates(lattice.space, value, z.value))
+        output = bounds
+        space = 'scalar'
+        trace.space = at
+        trace.range = [...at, 'field', 'values']
+        trace.unit = [...at, 'field', 'unit']
         break
       }
     }
   }
+  return { value, output, space, clock, sampled, trace }
+}
+
+export function lower({ signal, target }: Binding, index: number) {
+  const reads: Read[] = []
+  const path = ['bindings', index]
+  const destination = [...path, 'target']
+  const { value, output, space, clock } = walk(signal, [...path, 'signal'], reads)
   checkRange(target.range, [...destination, 'range'])
   checkUnit(target.range.unit, output.unit, [...destination, 'range', 'unit'])
   fits(output, target.range, [...destination, 'range'])
@@ -83,5 +147,5 @@ export function lower(binding: Binding, index: number) {
   frequencyOf(target.clock.trigger, [...destination, 'clock', 'trigger'])
   if (!sameData(clock, target.clock))
     invalid('signal.clock', [...destination, 'clock'], { expected: target.clock, actual: clock })
-  return { value, output }
+  return { value, output, reads }
 }

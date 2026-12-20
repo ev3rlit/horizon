@@ -159,3 +159,10 @@ resumed.dispose()
 ```
 
 실행 중 실패한 호출 위치는 `path`, 문제가 된 축과 좌표는 `cause.path`와 `cause.context`에서 읽는다. 한 행동에서 여러 값을 함께 바꿀 때는 [`atomic`과 `recover`](algebra.ko.md)를 조합해 영역 밖에서 전부 취소하고 다른 행동을 실행할 수 있다. 수치 식에 직접 좌표를 넣을 때는 선언자가 좌표의 단위를 맞춘다. 단위가 붙은 고정 위치 계산은 `sample`을 사용한다.
+
+두 좌표를 갱신하는 컴포넌트가 서로 다른 단위와 주기를 선언하면 [`lookup`과 신호 변환](signals.ko.md#움직이는-센서에서-기온-읽기)을 쓴다. `npm run test:field:survey`는 지형 여섯 곳의 구역별 원본 높이와 60 Hz 관측값을 대조한다. 각 지형의 중앙 구역을 `.signals.json`과 `.replay.json`으로도 저장한다.
+
+```sh
+npm run test:field:survey
+npm run game:inspect -- artifacts/field-survey/jungfrau.signals.json --replay=artifacts/field-survey/jungfrau.replay.json --at=4s --verify
+```

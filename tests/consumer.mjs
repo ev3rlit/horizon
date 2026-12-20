@@ -141,6 +141,20 @@ try {
     import {bind, signal, inlet, cadence, atTick, remap, signals, compileSignals, type Signal, type Normalized} from 'everlight-engine/signals'
     import {normalized, accelerationRange} from 'everlight-engine/units'
     const physics = cadence('physics',frequency(60))
+    import {lookup} from 'everlight-engine/signals'
+    import {range} from 'everlight-engine/units'
+    const east=signal(ref('Probe','x'),range('m',-10,10),'gps','Summit')
+    const south=signal(ref('Probe','z'),range('m',0,4),'gps','Summit')
+    const reading:Signal<'degC','gps'>=lookup(weather,east,south)
+    const monitorAir=inlet(ref('Probe','air'),range('degC',-15,10),physics)
+    compileSignals(signals('Survey',game(entity('Probe',component('x',5),component('z',2),component('air',0))),
+      bind(monitorAir,atTick(physics,reading))))
+    // @ts-expect-error Project the second position signal onto the same clock first.
+    lookup(weather,east,atTick(physics,south))
+    // @ts-expect-error The map expects both coordinates in metres.
+    lookup(weather,east,signal(ref('Probe','z'),range('cm',0,400),'gps','Summit'))
+    // @ts-expect-error Equal units do not imply equal frames.
+    lookup(weather,signal(ref('Probe','x'),range('m',-10,10),'gps','Coast'),south)
     const level = signal(ref('Audio','amplitude'),normalized(),'audio')
     const gravity = inlet(ref('Body','gravity'),accelerationRange(0,20),physics)
     const gravityFrom = (x:Signal<Normalized>) => remap(atTick(physics,x),normalized(),accelerationRange(2,20))

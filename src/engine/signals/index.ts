@@ -12,11 +12,18 @@ import { usingPorts } from './ports.js'
 export * from './schema.js'
 export { expose, exposeResult, requiresPorts, requiresPortsResult } from './ports.js'
 
-type Group = { clock: Cadence; effects: Effect[]; bindings: number[]; ports: PortUse[] }
+type Group = {
+  clock: Cadence
+  first: number
+  effects: Effect[]
+  origins: SourcePath[]
+  ports: PortUse[]
+}
 export type SignalLink = Readonly<{
   index: number
   rule: string
   source: string
+  sources?: readonly string[]
   target: string
   output: Range
 }>
@@ -71,41 +78,52 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
   }
 
   for (const [index, binding] of ir.bindings.entries()) {
-    const {
-      signal: { source },
-      target,
-    } = binding
-    const origin = ['bindings', index, 'signal', 'source']
+    const { target } = binding
     const destination = ['bindings', index, 'target']
-    const from = resolve(source, 'output', origin),
-      to = resolve(target, 'input', destination)
+    const primary = resolve(binding.signal.source, 'output', ['bindings', index, 'signal', 'source'])
+    const to = resolve(target, 'input', destination)
     if (writers.has(to.name)) invalid('signal.writer', [...destination, 'ref'], { component: to.name })
     if (to.part.kind !== 'component')
       invalid('signal.readOnly', [...destination, 'ref'], { component: to.name })
-    const { value, output } = lower(binding, index)
+    const { value, output, reads } = lower(binding, index)
     if (to.part.bounds) fits(target.range, to.part.bounds, [...destination, 'range'], 'signal.bounds')
-    declare(from.name, source, origin)
-    declare(to.name, target, destination)
     writers.add(to.name)
     const { clock } = target
     let group = groups.get(clock.id)
     if (!group) {
-      group = { clock, effects: [], bindings: [], ports: [] }
+      group = { clock, first: index, effects: [], origins: [], ports: [] }
       groups.set(clock.id, group)
     }
-    if (group.bindings.length >= 32 || groups.size > 128)
+    // Every coordinate contributes a check, followed by one simultaneous
+    // write per binding. Keep the path of each effect, including nested reads.
+    if (group.effects.length + reads.length + 1 > 64 || groups.size > 128)
       invalid('signal.capacity', destination, { clock: clock.id })
-    group.bindings.push(index)
-    if (from.part.port) group.ports.push({ ...from.part.port, ref: source.ref, direction: 'output' })
+    const sources: string[] = []
+    for (const { source, path } of reads) {
+      const from = source === binding.signal.source ? primary : resolve(source, 'output', path)
+      declare(from.name, source, path)
+      sources.push(from.name)
+      if (from.part.port) group.ports.push({ ...from.part.port, ref: source.ref, direction: 'output' })
+      group.effects.push(
+        ensure(between(source.ref, source.range.min, source.range.max), 'signal.outOfRange'),
+      )
+      group.origins.push(path)
+    }
+    declare(to.name, target, destination)
     if (to.part.port) group.ports.push({ ...to.part.port, ref: target.ref, direction: 'input' })
-    group.effects.push(
-      ensure(between(source.ref, source.range.min, source.range.max), 'signal.outOfRange'),
-      set(target.ref, value),
-    )
-    links.push({ index, rule: ir.id + '#' + clock.id, source: from.name, target: to.name, output })
+    group.effects.push(set(target.ref, value))
+    group.origins.push(destination)
+    links.push({
+      index,
+      rule: ir.id + '#' + clock.id,
+      source: sources[0],
+      ...(sources.length > 1 && { sources }),
+      target: to.name,
+      output,
+    })
   }
   const ordered = [...groups.values()]
-  const origins = ordered.map((group) => group.bindings)
+  const origins = ordered.map(({ first, origins }) => ({ first, paths: origins }))
   const controller = entity(
     ir.id,
     ordered.map(({ clock, effects, ports }) =>
@@ -118,10 +136,8 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
     const group = path[2] === 'rules' && typeof path[3] === 'number' ? origins[path[3]] : undefined
     if (!group) return ['id']
     const effect = path[4] === 'effects' && typeof path[5] === 'number' ? path[5] : undefined
-    if (effect === undefined) return ['bindings', group[0], 'target', 'clock']
-    const index = group[Math.floor(effect / 2)]
-    if (index === undefined) return ['bindings']
-    return effect % 2 === 0 ? ['bindings', index, 'signal', 'source'] : ['bindings', index, 'target']
+    if (effect === undefined) return ['bindings', group.first, 'target', 'clock']
+    return group.paths[effect]?.slice() ?? ['bindings']
   }
   try {
     const game = compileGame({ ...ir.game, entities: [controller, ...ir.game.entities] }, options)

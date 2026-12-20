@@ -4,10 +4,37 @@ import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { decodeElevation, readElevation } from '../src/engine/elevation.ts'
 import { point, compileField, elevationPatch, sample } from '../src/engine/field/index.ts'
-import { quantity, accelerationRange, sum } from '../src/engine/units/index.ts'
+import { quantity, accelerationRange, range, sum } from '../src/engine/units/index.ts'
 import { compileMotion, verticalBody } from '../src/engine/domains/index.ts'
-import { compileGame, frequency, game, ref, restoreGame } from '../src/engine/composition/index.ts'
-import { cadence } from '../src/engine/signals/index.ts'
+import {
+  compileGame,
+  frequency,
+  game,
+  ref,
+  restoreGame,
+  entity,
+  component,
+  field as eventField,
+  when,
+  set,
+  cue,
+  numberInput,
+  emit,
+  payload,
+  seconds,
+  event,
+} from '../src/engine/composition/index.ts'
+import {
+  cadence,
+  atTick,
+  bind,
+  compileSignals,
+  expose,
+  inlet,
+  lookup,
+  signal,
+  signals,
+} from '../src/engine/signals/index.ts'
 import { declarationWriter, declarationSource } from '../src/engine/authoring.ts'
 
 const out = process.env.OUT ?? 'artifacts/field-survey'
@@ -22,6 +49,56 @@ function next() {
   return seed / 2 ** 32
 }
 const write = declarationWriter('json')
+// Move between clock beats. Every reading must equal the original terrain
+// at that tick, including the first reading after restoring the controller.
+function follow(patch, lattice, terrain, east, south) {
+  const { space, x, z } = lattice
+  const clock = cadence('survey', frequency(60))
+  const coord = (name, axis) =>
+    signal(ref('Position', name), range('m', axis.min, axis.max), 'gps', space.id)
+  const u = coord('x', x),
+    v = coord('z', z)
+  const key = (name, axis) => eventField(name, numberInput(axis.min, axis.max))
+  const X = key('x', x),
+    Z = key('z', z)
+  const source = expose(
+    entity(
+      'Position',
+      component('x', x.min),
+      component('z', z.min),
+      when(event('locate', X, Z), set('x', payload(X)), set('z', payload(Z))),
+    ),
+    u,
+    v,
+  )
+  const height = inlet(ref('Gauge', 'height'), range('m', -1024, 8192), clock)
+  const receiver = expose(
+    entity('Gauge', component('height', 0), when(clock.trigger, emit('reading', ref('height')))),
+    height,
+  )
+  const doc = signals('Survey', game(source, receiver), bind(height, atTick(clock, lookup(patch, u, v))))
+  const plan = compileSignals(take(declarationSource(take(write(doc)), 'json').read()))
+  const inputs = Array.from({ length: 240 }, (_, i) =>
+    cue(seconds((i + 0.5) / 60), 'locate', { x: east[i], z: south[i] }),
+  )
+  const expected = inputs.map(({ value: { x, z } }) => readElevation(terrain, x, z))
+  const readings = []
+  const original = plan.game.create({ inputs, onEmit: (event) => readings.push(event.value) })
+  original.advanceTo(2)
+  assert.deepEqual(readings, expected.slice(0, 120))
+  const tail = []
+  const copy = restoreGame(JSON.parse(JSON.stringify(original.snapshot())), {
+    onEmit: (event) => tail.push(event.value),
+  })
+  original.advanceTo(4)
+  for (const t of [2.000001, 2.01, 2.6, 3.45, 4]) copy.advanceTo(t)
+  assert.deepEqual(readings, expected)
+  assert.deepEqual(tail, expected.slice(120))
+  assert.deepEqual(original.snapshot(), copy.snapshot())
+  original.dispose()
+  copy.dispose()
+  return { doc, inputs, count: expected.length }
+}
 const reports = []
 for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen', 'stokksnes']) {
   const bytes = await readFile(join('worlds', 'relief', id + '.r16.gz'))
@@ -29,7 +106,16 @@ for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen',
   const side = Math.sqrt(reference.length / 2)
   const decoded = await decodeElevation(id, bytes)
   const mid = (side - 1) / 2
-  const report = { id, side, patches: 0, vertices: 0, samples: 0, landings: 0, maxDifference: 0 }
+  const report = {
+    id,
+    side,
+    patches: 0,
+    vertices: 0,
+    samples: 0,
+    moving: 0,
+    landings: 0,
+    maxDifference: 0,
+  }
   // The two central patches share a boundary. The outer ones include
   // globally clamped neighbours along opposite map edges.
   for (const [column, row] of [
@@ -73,6 +159,8 @@ for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen',
     report.vertices += count
     report.samples += n
     report.patches++
+    const track = follow(patch, field.lattice, decoded, east, south)
+    report.moving += track.count
     const here = point(space, east[7], south[7])
     const body = verticalBody('Probe', cadence('physics', frequency(60)), {
       height: sum(sample(patch, here), quantity('m', 2)),
@@ -93,6 +181,8 @@ for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen',
     if (column === mid) {
       await writeFile(join(out, id + '.field.json'), text)
       await writeFile(join(out, id + '.motion.json'), take(write(body)))
+      await writeFile(join(out, id + '.signals.json'), take(write(track.doc)))
+      await writeFile(join(out, id + '.replay.json'), take(write(track.inputs)))
     }
     sim.dispose()
     replay.dispose()

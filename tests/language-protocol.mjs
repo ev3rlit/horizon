@@ -21,6 +21,7 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
   })
   session.listen()
   const next = async (method, params) => {
+    for (const update of params.contentChanges ?? []) assert.equal(typeof update.text, 'string', method)
     const received = new Promise((resolve, reject) => {
       const timer = setTimeout(
         () => reject(Error('No diagnostics after ' + method + ' ' + stderr)),
@@ -414,6 +415,41 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     const wrongAxis = (await change(wireUri, 2, atTarget)).diagnostics[0]
     assert.equal(wrongAxis.code, 'signal.space')
     assert.deepEqual(wrongAxis.data.source, ['bindings', 0, 'target', 'space'])
+    const terrain = JSON.parse(content)
+    const gps = cell('GPS', 'east')
+    gps.components.push({ kind: 'component', id: 'south', initial: 0 })
+    terrain.game.entities[0] = gps
+    const locate = (name) => ({
+      ...port('GPS', name),
+      space: 'Ridge',
+      range: { unit: 'm', min: 0, max: 1 },
+    })
+    const segment = { min: 0, max: 1, count: 2 }
+    const humidity = {
+      kind: 'scalarField',
+      version: 1,
+      lattice: { space: { id: 'Ridge', unit: 'm' }, x: segment, z: segment },
+      unit: 'normalized',
+      values: [0, 0, 1, 1],
+      filter: 'linear',
+      edge: 'reject',
+    }
+    const bottom = { kind: 'signal', source: locate('south'), steps: [] }
+    terrain.bindings[0].signal = {
+      kind: 'signal',
+      source: locate('east'),
+      steps: [{ kind: 'lookup', field: humidity, z: bottom }],
+    }
+    const mapText = JSON.stringify(terrain)
+    assert.deepEqual((await change(wireUri, 3, { text: mapText })).diagnostics, [])
+    const south = mapText.indexOf('"south"')
+    assert.deepEqual(await definitions(wireUri, column(mapText.lastIndexOf('"south"') + 2)), [
+      { uri: wireUri, range: range(south, south + 7) },
+    ])
+    bottom.source.space = 'River'
+    const other = (await change(wireUri, 4, { text: JSON.stringify(terrain) })).diagnostics[0]
+    assert.equal(other.code, 'signal.space')
+    assert.deepEqual(other.data.source, ['bindings', 0, 'signal', 'steps', 0, 'z', 'source', 'space'])
     await close(wireUri)
     const closed = await close(uri)
     assert.equal(closed.uri, uri)

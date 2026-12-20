@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 두 위치 신호가 같은 순간의 공간 필드를 읽는 규칙
+
+- `dd65887` 뒤 `signals/{schema,transform,index}.ts`의 `lookup(field,x,z)`은 프레임·길이·시계·조회 구간을 두 축에서 각각 검사한다. 결과는 필드 단위의 스칼라 신호이므로 다시 변환하거나 좌표로 쓸 수 있다. 시계당 입력 검사와 쓰기를 합쳐 64개까지 동시에 적용한다. `language/links.ts`는 중첩 입력도 제안하고 정의로 이동한다. [신호](../signals.ko.md)·[필드](../field.ko.md)·[언어 서버](../language-server.ko.md)와 생성 스키마 3개를 갱신했다. 타인의 지형·CLI·추가 월드 부분은 제외했다.
+- `artifacts/engine/lookup-first.log`의 0.5초 불일치는 같은 시각에 예약 입력이 타이머 다음에 온다는 규칙으로 확인했다. 잘못된 양쪽 포트는 기존처럼 출처를 먼저 보고한다. `lookup-lsp-red.log`에서 중첩된 Z의 원문 위치가 비어 있었다. `tests/language-protocol.mjs`의 새 검사에서 같은 변수명과 잘못된 전체 편집 메시지를 수정했고 `lookup-stdio-edits.log`의 stdio 포함 43건이 통과했다. `tests/composition-lookup.test.ts` 포함 `lookup-lsp.log`에서 합성 495건, 타입 통과.
+- `npm run test:schemas`는 `tests/{schema-contracts.mjs,check-schemas.go}`로 고정된 Go 검증기를 호출한다. 공개 스키마 35개, 수락 21건과 거부 13건. `lookup-clean.log`의 별도 복사본은 재생성한 스키마 3개가 일치했고 9개 월드·36건·고도 6개가 통과했다. `lookup-survey.log`와 `lookup-cli-survey.log`에서 이동하는 좌표를 원본 5,760회와 대조하고 CLI 재생 6개가 각 481프레임, 출력 240개, 오류 0개로 끝났다.
+- `lookup-integrated.log`의 `npm test` 903건, `lookup-install.log`의 설치본과 예제, `lookup-package.log`의 패키징 통과. `lookup-studio-resume.log`와 `lookup-asar.log`에서 Chrome·Electron 모두 0.5초에 1.5 °C를 표시했다. 원문 21개 선택 대조, 작업자 38개 중 잔류 0개, Player의 11개 월드·재개·잘못된 데이터 복구 통과. GL·합성 편집기·프레임 검사는 별도 실행 중이다.
+- 다음은 수직 운동과 고도 신호의 접촉 제약이다. `node artifacts/engine/pre-surface/baseline.mjs`에서 지형 6개·위치 12개·주기 6개를 대조했다. 2 m 높이, 중력 4 m/s²로 1초 후 432개 중 140개가 최대 4.55×10⁻¹³ m 높게 남아, 단순 비교라면 한 틱 늦어진다. 자유 낙하의 기존 동작을 유지하면서 선택한 경우만 지면까지의 접촉 속도를 한 번 전달하고 정지시킬 것이다.
+
 ## 2026-12-20 KST · 함께 움직이는 좌표와 연산별 오류 종류
 
 - `f30d40c` 이후 `composition/{algebra,index,failure-paths}.ts`에 `coordinates`, `sampleAt`, 기본 연산 `field.sample`을 연결했다. `primitive`의 `bind`가 함수·`ok`·`err`을 모두 받는다. 설정 오류는 호출 원본과 옵션 경로를 이어 붙인다. 코드에 `kind`를 함께 선언하면 분석과 실행 모두 그 종류를 지킨다. 잘못된 종류는 `operation.contract`이다. 기존 문자열 선언은 네 종류로 분석한다.

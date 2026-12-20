@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { readdir, readFile } from 'node:fs/promises'
+import { z } from 'zod'
+import {
+  defineFeature,
+  library,
+  entity,
+  component,
+  game,
+  ref,
+  frequency,
+  seconds,
+  issue,
+} from '../src/engine/composition/index.ts'
+import { clock, instant, rate } from '../src/engine/chrono/index.ts'
+import { axis, lattice, scalarField, space } from '../src/engine/field/index.ts'
+import { expectValue, intent, evaluateIntent } from '../src/engine/intent/index.ts'
+import { compileScenario, scenario } from '../src/engine/scenario.ts'
+import {
+  atTick,
+  bind,
+  cadence,
+  inlet,
+  lookup,
+  reframe,
+  signal,
+  signals,
+  wire,
+  compileSignals,
+} from '../src/engine/signals/index.ts'
+import { range, quantity } from '../src/engine/units/index.ts'
+
+const cases = []
+function accept(schema, input, label = 'portable') {
+  cases.push({ schema, input, label, valid: true })
+}
+function reject(schema, input, label, mutate) {
+  const invalid = structuredClone(input)
+  mutate(invalid)
+  cases.push({ schema, input: invalid, label, valid: false })
+}
+
+// The second axis is itself a lookup. Each exported schema has a different
+// root, so a misplaced recursive reference can silently validate the wrong type.
+const hill = space('Hill', 'm')
+const map = lattice(hill, axis(0, 4, 2), axis(0, 4, 2))
+const height = scalarField(map, 'm', [0, 2, 2, 4])
+const wind = scalarField(map, 'm/s', [10, 10, 14, 14])
+const gauge = ref('Gauge', 'speed')
+const body = entity('Gauge', component('east', 3), component('south', 1), component('speed', 0))
+const x = signal(ref('Gauge', 'east'), range('m', 0, 4), 'locate', 'Hill')
+const zed = signal(ref('Gauge', 'south'), range('m', 0, 4), 'locate', 'Hill')
+const atHeight = reframe(lookup(height, x, zed), 'scalar', 'Hill', quantity('m', 0))
+const tick = cadence('read', frequency(2))
+const link = bind(inlet(gauge, range('m/s', 0, 20), tick), atTick(tick, lookup(wind, x, atHeight)))
+const doc = signals('Link', game(body), link)
+const config = clock(instant('2026-12-20T00:00:00Z'), rate('1s'))
+const features = library({ gauge: defineFeature(z.strictObject({}), () => body) })
+const story = scenario({ clock: config }, features.use('gauge', {}), wire('Link', link))
+const requirement = intent(story, expectValue(seconds(1), gauge, 12))
+const evaluated = evaluateIntent(requirement, { features })
+assert.ok(evaluated.ok && evaluated.value.passed, JSON.stringify(evaluated))
+const program = compileScenario(story, { features })
+const compiled = compileSignals(doc)
+assert.deepEqual(compiled.game.ir, program.ir.game)
+const run = program.create()
+run.advanceTo(1)
+assert.equal(run.read(gauge), 12)
+accept('clock', config)
+accept('field', wind)
+accept('game', compiled.game.ir)
+accept('scenario', program.ir, 'linked')
+accept('snapshot', run.snapshot())
+accept('failures', compiled.game.failurePaths().value)
+run.dispose()
+const bad = issue('signal.outOfRange', {
+  kind: 'rejection',
+  cause: issue('field.outside', { path: ['z'], context: { value: 5 } }),
+})
+accept('error', bad)
+reject('error', bad, 'unknown inner kind', (doc) => {
+  doc.cause.kind = 'unknown'
+})
+for (const [name, source, group] of [
+  ['signals', doc, (data) => data],
+  ['scenario', story, (data) => data.wiring],
+  ['intent', requirement, (data) => data.source.wiring],
+]) {
+  accept(name, source, 'nested position')
+  const step = (data) => group(data).bindings[0].signal.steps[0]
+  reject(name, source, 'missing second axis', (data) => {
+    delete step(data).z
+  })
+  reject(name, source, 'unknown nested unit', (data) => {
+    step(data).z.steps[0].z.source.range.unit = 'volts'
+  })
+  reject(name, source, 'foreign declaration in place of a signal', (data) => {
+    step(data).z.steps[0].z = height
+  })
+  reject(name, source, 'extra field key', (data) => {
+    step(data).z.steps[0].field.stray = 1
+  })
+}
+for (const name of (await readdir('worlds')).filter((file) => /^\d+-.+\.json$/.test(file)).sort()) {
+  accept('world', JSON.parse(await readFile('worlds/' + name, 'utf8')), name)
+}
+const verifier = spawnSync('go', ['run', '-mod=readonly', '../../tests/check-schemas.go'], {
+  cwd: 'tools/game-data',
+  input: JSON.stringify(cases),
+  encoding: 'utf8',
+})
+if (verifier.error) throw verifier.error
+assert.equal(verifier.status, 0, verifier.stderr)
+process.stdout.write(verifier.stdout)
