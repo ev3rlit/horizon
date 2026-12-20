@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { z } from 'zod'
 import { parse, stringify } from 'yaml'
 import {
   add,
+  algebra,
   and,
   bounds,
   compileGame,
@@ -23,8 +25,10 @@ import {
   gameTick,
   guard,
   increment,
+  local,
   microseconds,
   payload,
+  primitive,
   ref,
   related,
   relation,
@@ -34,6 +38,7 @@ import {
   targeted,
   wait,
   when,
+  withValue,
   type Effect,
   type Output,
   type Result,
@@ -265,5 +270,79 @@ test('The compiler sees ordinary effect paths, reads, writes and unsupported wor
   assert.deepEqual(
     ability(parts, emit('label', add(1, life))),
     ability(...parts, emit('label', add(1, life))),
+  )
+})
+
+test('An ability quotes each variable amount once and preserves gate order and shadowing', () => {
+  const calls: [string, number][] = []
+  const quote = primitive({
+    id: 'archer.quote',
+    version: 1,
+    parameters: ['amount'],
+    options: z.enum(['cost', 'damage']),
+    bind: (label) => (amount) => {
+      calls.push([label, amount])
+      return amount
+    },
+  })
+  const barrel = ref('ammo')
+  const target = ref('health')
+  const price = local('cost')
+  const power = local('damage')
+  const program = game(
+    entity(
+      'Tower',
+      component('ammo', 9),
+      component('health', 5),
+      when(
+        event('use'),
+        withValue(
+          price,
+          payload(),
+          withValue(
+            power,
+            payload(),
+            ability(
+              spend(barrel, quote('cost', price)),
+              damage(target, quote('damage', power)),
+              emit('receipt', add(price, power)),
+            ),
+          ),
+        ),
+      ),
+    ),
+  )
+  const plan = compileGame(parse(stringify(program, { aliasDuplicateObjects: false })), {
+    algebra: algebra(quote),
+  })
+  const run = plan.create()
+  assert.equal(calls.length, 0)
+  const stats = () => [run.read(ref('Tower', 'ammo')), run.read(ref('Tower', 'health'))]
+  assert.equal(run.send('use', 3)[0].value, 6)
+  assert.deepEqual(calls.splice(0), [
+    ['cost', 3],
+    ['damage', 3],
+  ])
+  assert.deepEqual(stats(), [6, 2])
+  assert.deepEqual(issue(run.trySend('use', 7), 'ability.resource').context.details, {
+    available: 6,
+    required: 7,
+  })
+  assert.deepEqual(calls.splice(0), [['cost', 7]])
+  assert.deepEqual(issue(run.trySend('use', -1), 'ability.cost').context.details, { required: -1 })
+  assert.deepEqual(calls.splice(0), [['cost', -1]])
+  assert.equal(run.send('use', 2)[0].value, 4)
+  assert.deepEqual(calls.splice(0), [
+    ['cost', 2],
+    ['damage', 2],
+  ])
+  assert.deepEqual(stats(), [4, 0])
+  issue(run.trySend('use', 1), 'target.depleted')
+  assert.deepEqual(calls.splice(0), [['cost', 1]])
+  assert.deepEqual(stats(), [4, 0])
+  assert.equal(plan.graph.operations.length, 2)
+  assert.equal(
+    read(plan.failurePaths()).rules[0].unhandled.filter((x) => x.code === 'operation.contract').length,
+    2,
   )
 })

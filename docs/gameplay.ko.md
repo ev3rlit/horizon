@@ -57,6 +57,31 @@ run.dispose()
 | `cooldown(until, delay)` | 재사용이 이르면 `ability.cooldown`, 정수 틱으로 반올림한 간격이 0이면 `ability.duration`입니다. |
 | `damage(health, amount)` | 체력이 이미 0 이하면 `target.depleted`, 피해량이 0 이하면 `ability.damage`입니다. 체력은 0까지만 줄어듭니다. |
 
+`spend`와 `damage`는 각 단계에 도달했을 때 비용과 피해량을 한 번씩 계산합니다. 변동 수식은 [`withValue`](algebra.ko.md#여러-단계에서-같은-값-쓰기)로 펼쳐집니다. 지출을 거부할 때 `required`에도 검사에 사용한 가격이 들어갑니다. 대상 체력이 0이면 피해량을 계산하지 않습니다. 가격과 피해가 같은 기준값을 써야 한다면 호출하는 쪽에서 한 번 묶으세요.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  compileGame, component, entity, event, game, local, multiply, ref, when, withValue,
+} from 'everlight-engine/composition'
+import { ability, damage, spend } from 'everlight-engine/gameplay'
+
+const energy = ref('Archer', 'energy')
+const health = ref('Target', 'health')
+const power = local('power')
+const shot = withValue(power, multiply(energy, 0.5),
+  ability(spend(energy, power), damage(health, power)),
+)
+const run = compileGame(game(
+  entity('Archer', component('energy', 8), when(event('fire'), shot)),
+  entity('Target', component('health', 9)),
+)).create()
+run.send('fire')
+assert.deepEqual([run.read(energy), run.read(health)], [4, 5])
+run.send('fire')
+assert.deepEqual([run.read(energy), run.read(health)], [2, 3])
+```
+
 잔액과 체력은 일시 효과를 씌우지 않은 이산 값으로 두고, 하한은 0 또는 무제한으로 둡니다. 할인이나 증폭은 비용·피해량 수식에 적용합니다. `readyAt`은 범위 제한 없이 쓰는 전용 시각 열입니다. 입력이 잘못된 경우와 사용이 거부된 경우는 오류 코드와 발생 위치로 구분합니다. `affords`와 `ready`는 AI나 화면이 미리 확인할 수 있는 조건이며, 실행할 때에도 같은 상태를 검사합니다.
 
 `ability(a, b)`는 `atomic(sequence(a, b))`로 펼쳐집니다. `wait`와 난수 추첨, 일시 효과의 추가·해제처럼 원자적 범위에서 허용하지 않는 연산이 있으면 컴파일 단계에서 `atomic.unsupported`를 받습니다. 피격 표시는 `emit`이나 `decreased`로 알리고, 실제 재생은 확정된 결과를 받는 호스트가 담당합니다. 외부 장치 오류와 다른 수신 규칙까지 되돌리지는 않습니다.

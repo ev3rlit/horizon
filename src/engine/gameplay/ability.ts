@@ -10,11 +10,13 @@ import {
   ensure,
   gameTick,
   increment,
+  local,
   maximum,
   minimum,
   multiply,
   sequence,
   set,
+  withValue,
   type Effect,
   type Expression,
   type Location,
@@ -31,14 +33,24 @@ export const ability = (...steps: Part<Effect>[]) => atomic(sequence(...steps))
 export const affords = (balance: Location, amount: Expression) =>
   and(above(amount, 0), atLeast(balance, amount))
 
+// Only the argument is supplied by the caller, and it is evaluated before
+// introducing our name. No caller-provided effect enters the inner scope.
+function quoted(name: string, amount: Expression, steps: (value: Expression) => Effect[]): Effect[] {
+  if (typeof amount === 'number' || amount.kind === 'local') return steps(amount)
+  const value = local(name)
+  return [withValue(value, amount, sequence(steps(value)))]
+}
+
 export const spend = (balance: Location, amount: Expression) =>
   sequence(
-    ensure(above(amount, 0), reason('ability.cost', detail('required', amount))),
-    ensure(
-      atLeast(balance, amount),
-      reason('ability.resource', detail('available', balance), detail('required', amount)),
-    ),
-    increment(balance, multiply(-1, amount)),
+    quoted('cost', amount, (cost) => [
+      ensure(above(cost, 0), reason('ability.cost', detail('required', cost))),
+      ensure(
+        atLeast(balance, cost),
+        reason('ability.resource', detail('available', balance), detail('required', cost)),
+      ),
+      increment(balance, multiply(-1, cost)),
+    ]),
   )
 
 /** Absolute microsecond columns can be shared by several actions and observed
@@ -66,6 +78,8 @@ export function cooldown(until: Location, delay: Seconds): Effect {
 export const damage = (life: Location, amount: Expression) =>
   sequence(
     ensure(above(life, 0), reason('target.depleted', detail('health', life))),
-    ensure(above(amount, 0), reason('ability.damage', detail('damage', amount))),
-    increment(life, multiply(-1, minimum(life, amount))),
+    quoted('damage', amount, (hit) => [
+      ensure(above(hit, 0), reason('ability.damage', detail('damage', hit))),
+      increment(life, multiply(-1, minimum(life, hit))),
+    ]),
   )

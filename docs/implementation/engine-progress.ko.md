@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 공격 한 번에 비용과 피해 수식을 한 번씩 평가
+
+- `55766b3` 다음으로 `src/engine/gameplay/ability.ts`의 지출과 피해를 공개 합성 연산으로 구성했다. `artifacts/engine/ability-cost-before.log`와 `ability-quote-red.log`에서 같은 수식이 세 번과 두 번 호출되던 입력을 재현했다. 비용은 자원 검사 전에, 피해는 대상 생존을 확인한 뒤 `withValue`로 계산한다. 상수와 이미 붙잡은 값은 그대로 쓴다. 같은 이름의 호출자 변수는 초기값과 바깥 효과에서 원래 선언을 읽는다.
+- `tests/composition-ability.test.ts`에서 첫 명중의 연산 등록 위치가 8개에서 2개, 실행 횟수는 각각 1회로 바뀌었다. 부족·음수·사망 판정의 값과 미실행, 원자적 취소도 확인했다. `docs/gameplay.ko.md`에 가격과 피해가 에너지의 절반을 함께 쓰는 예제를 추가했다. `ability-guide.log`에서 세 예제가 실행됐다.
+- `ability-quote.log`와 `ability-iso.log`의 관련 21건, `ability-live.log`의 `npm run check`·`build:core`·`worlds:check` 11개·`test:composition` 932건, `ability-net.log`의 실제 HTTP 응답 유실·재시작·관전자 검사가 통과했다. `ability-installed.log`는 두 커밋의 독립 설치와 플러그인 제거 검사가 진행 중이다.
+- 다음은 [인벤토리 저장·접속 복구](../roadmap/state.ko.md#검증-예시)다. `inventory-before.log`에서 일반 증가 연산의 범위 제한 때문에 4개 차감 후 1개만 입고, 부족한 재고 2개로 4개 입고, 안전한 정수 한도와 소수 단위 사례를 확인했다. 정수 조건과 수량 일치 검사를 합성해 실패 시 두 열 모두 원상태가 되고 소유자에게만 수량이 보이는지 검증한다.
+
 ## 2026-12-20 KST · 지역 이름이 가리키는 원문과 오류 위치 연결
 
 - `e6348db`의 독립 설치 `artifacts/engine/locals-installed.log`가 통과했다. `locals-lsp-red.log`에서 JSON과 YAML의 가장 가까운 선언으로 이동하지 못하던 경우를 확인했다.
