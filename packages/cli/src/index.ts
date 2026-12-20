@@ -50,6 +50,7 @@ import { declarations } from './declarations.js'
 import { recording } from './recordings.js'
 import { batchResources } from './batches.js'
 import { effects, handlers } from './effect-authoring.js'
+import { boosts } from './boosts.js'
 import { reasonResources } from './reason-authoring.js'
 import { triggerResources } from './triggers.js'
 import { timers } from './timers.js'
@@ -85,6 +86,7 @@ export function createRegistry(...extensions: Resource[]) {
     timers,
     ...triggerResources,
     effects,
+    boosts,
     handlers,
     ...reasonResources(),
     ...observations,

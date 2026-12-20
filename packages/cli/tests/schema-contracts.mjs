@@ -1065,10 +1065,71 @@ try {
     sample(key('compose', 'effect', 'response'), 'invalid local declaration id', broken, false)
   }
   {
+    const create = ['create', 'boost', 'Cart.speed', '--duration', '3s']
+    const base = await success([...create, '--value', '-1'])
+    await success(
+      [
+        'create',
+        'boost',
+        'speed',
+        '--via',
+        'cart',
+        '--duration',
+        '2s',
+        '--curve',
+        'pulse',
+        '--expression',
+        '-',
+      ],
+      {
+        ...env,
+        stdin: async () => JSON.stringify({ kind: 'ref', component: 'force' }),
+      },
+    )
+    const named = ['compose', 'boost', 'mud', '--stdin']
+    const host = { ...env, stdin: async () => JSON.stringify(base.value) }
+    for (const args of [
+      [],
+      ['--mode', 'refresh'],
+      ['--mode', 'replace', '--owner', 'target'],
+      ['--mode', 'stack', '--limit', '2'],
+    ])
+      await success([...named, ...args], host)
+    for (const argv of [
+      create,
+      [...create, '--value', '0', '--expression', '-'],
+      ['create', 'boost', 'Depot.block.count', '--duration', '1s', '--value', '3'],
+      [...named, '--mode', 'stack'],
+      [...named, '--mode', 'stack', '--limit', '0'],
+      [...named, '--limit', '1'],
+      [...named, '--mode', 'refresh', '--limit', '2'],
+    ]) {
+      const cmd = request(argv)
+      assert.equal((await execute(cmd, host, registry)).ok, false)
+      sample(key(cmd.verb, 'boost', 'command'), argv.join(' '), cmd, false)
+    }
+    const bad = structuredClone(base)
+    bad.value = { kind: 'emit', name: 'speed', value: 1 }
+    sample(key('create', 'boost', 'response'), 'other effects are not boosts', bad, false)
+  }
+  {
     const inputs = { ...env, stdin: async () => JSON.stringify({ kind: 'ref', component: 'fuel' }) }
     const actions = []
-    for (const mode of ['set', 'increment', 'emit', 'wait', 'spend', 'damage', 'cooldown'])
-      for (let bits = 0; bits < 16; bits++) {
+    // Allowed masks are independent of the registry conditions below.
+    const write = [1, 2, 5, 6]
+    const remove = [16, 20]
+    for (const [mode, allowed] of Object.entries({
+      set: write,
+      increment: write,
+      emit: [1, 2],
+      wait: [0],
+      spend: write,
+      damage: write,
+      cooldown: [8, 12],
+      cancel: remove,
+      dispel: remove,
+    }))
+      for (let bits = 0; bits < 32; bits++) {
         const argv = [
           'create',
           'effect',
@@ -1078,16 +1139,9 @@ try {
           ...(bits & 2 ? ['--expression', '-'] : []),
           ...(bits & 4 ? ['--via', 'supply'] : []),
           ...(bits & 8 ? ['--duration', '125ms'] : []),
+          ...(bits & 16 ? ['--group', 'mud'] : []),
         ]
-        const amount = argv.includes('--value') !== argv.includes('--expression')
-        const delay = argv.includes('--duration')
-        const valid =
-          mode === 'wait'
-            ? bits === 0
-            : mode === 'cooldown'
-              ? delay && !argv.includes('--value') && !argv.includes('--expression')
-              : !delay && amount && !(mode === 'emit' && argv.includes('--via'))
-        if (valid) actions.push((await success(argv, inputs)).value)
+        if (allowed.includes(bits)) actions.push((await success(argv, inputs)).value)
         else {
           const command = request(argv)
           assert.equal((await execute(command, inputs, registry)).ok, false)

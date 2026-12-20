@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { expressionSchema, gameSchema, conditionSchema, errorCode, errorKind } from './core.js'
 import {
   atomic,
+  cancel,
+  dispel,
   chance,
   guard,
   immuneWhen,
@@ -34,6 +36,7 @@ const operand = ['arguments', 'operand']
 const groups = { sequence, parallel, atomic }
 const guarded = { guard, 'immune-when': immuneWhen }
 const changes = { set, increment, spend, damage }
+const removals = { cancel, dispel }
 const captureModes = scoped ? (['with-value'] as const) : ([] as const)
 const refusalModes = reasons ? (['ensure', 'reject', 'fail'] as const) : ([] as const)
 
@@ -99,13 +102,24 @@ export const effects: Resource = {
       effect: 'read',
       permissions: ['read'],
       argumentPermissions: { expression: ['filesystem'] },
-      summary: 'Declare a write, output, wait, resource cost, cooldown or damage',
+      summary: 'Declare a write, output, wait, cost, cooldown, damage or boost removal',
       positional: ['mode', 'operand'],
       args: z.strictObject({
-        mode: z.enum(['set', 'increment', 'emit', 'wait', 'spend', 'damage', 'cooldown']),
+        mode: z.enum([
+          'set',
+          'increment',
+          'emit',
+          'wait',
+          'spend',
+          'damage',
+          'cooldown',
+          'cancel',
+          'dispel',
+        ]),
         operand: text.describe('Component, Entity.component, event output name or wait duration'),
         via: entityId.describe('Relation to a component on another entity').optional(),
         duration: text.describe('Cooldown interval, e.g. 250ms').optional(),
+        group: entityId.describe('Named boost group for cancel or dispel').optional(),
         value: z.number().describe('Constant for a write, output, cost or damage').optional(),
         expression: inputFile('Formula for a write, output, cost or damage (- for stdin)').optional(),
         passThrough,
@@ -114,8 +128,8 @@ export const effects: Resource = {
         {
           when: 'mode',
           is: 'wait',
-          then: { exclude: ['value', 'expression', 'via'] },
-          otherwise: { oneOf: ['value', 'expression', 'duration'] },
+          then: { exclude: ['value', 'expression', 'via', 'group'] },
+          otherwise: { oneOf: ['value', 'expression', 'duration', 'group'] },
         },
         {
           when: 'mode',
@@ -123,12 +137,16 @@ export const effects: Resource = {
           then: { require: ['duration'] },
           otherwise: { exclude: ['duration'] },
         },
+        { when: 'group', then: { choices: { mode: Object.keys(removals) } } },
+        ...Object.keys(removals).map((is) => ({ when: 'mode', is, then: { require: ['group'] } })),
         { when: 'mode', is: 'emit', then: { exclude: ['via'] } },
       ],
       result: item,
       async run({ env }, args) {
         if (args.mode === 'wait')
           return parse(item, wait(elapsed(args.operand, undefined, operand)), operand)
+        if (args.mode === 'cancel' || args.mode === 'dispel')
+          return removals[args.mode](componentLocation(args.operand, args.via), args.group!)
         if (args.mode === 'cooldown')
           return cooldown(
             componentLocation(args.operand, args.via),

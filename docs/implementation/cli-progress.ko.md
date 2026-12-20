@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H135b · 기간 효과의 중첩·소유권·취소와 해제
+
+- `src/{core-rules,boosts,effect-authoring,index}.ts`에 `create boost`, `compose boost`, `create effect cancel|dispel`을 등록했다. 기존 코어 효과 스키마를 `boost`에 한정하며, 이름과 소유권을 붙인 결과도 다시 합성할 수 있다. `tests/{boost-authoring.test.ts,schema-contracts.mjs}`, 명령 가이드와 README를 갱신했다.
+- 등록 전 3건 실패. 첫 검사에서는 테스트의 암시적 타입 오류와 필수 그룹이 빠진 경우의 기대 코드 오기를 고쳤다. 1ms 미만 기간의 중복 경로도 바로잡았다. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{boost-authoring,ability-authoring,conditional-effects,completion-conditions,effect-authoring}.test.ts` 18/18 통과. 주소 스키마 추가 후 `boost-authoring,completion-conditions,effect-authoring` 11/11 재통과. 명령 115개·부분 할당 11,234개 일치. `npm --prefix packages/cli run test:schemas` 1,041개 컴파일, 1,653개 수락, 1,803개 거부. 링크 146개와 셸 예제 통과.
+- 200ms에 저장하고 두 시점으로 복원해 속도 5→7→10과 `evict`·`cancel`·`dispel` 기록을 직접 실행 및 재생 결과와 대조했다. `refresh`·`replace`·`pulse`와 충돌 오류도 검사했다. 별도 설치 검사에서 가이드와 Worker의 프로젝트 경로가 다른 문제를 확인했고 수정 검증 중이다. 다음은 저장 세션과 스냅샷에서 활성 감속을 이름·소유자·출처별로 조회하고 정확한 만료 틱을 검사하는 일이다.
+
 ## 2026-12-20 KST · H135a · 실행 생략과 면역 거부, 확률 분기 복원
 
 - `src/{core-rules,effect-authoring}.ts`에 `guard`, `immune-when`, `chance`를 추가했다. 조건은 `--with`의 선언이고 확률은 `--probability`로 전달하는 0~1의 수다. 판단과 난수 생성은 코어가 담당한다. `tests/{conditional-effects.test.ts,schema-contracts.mjs}`, 명령 가이드와 README를 갱신했다.

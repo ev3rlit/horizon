@@ -780,6 +780,51 @@ node -e "const a=require('node:assert/strict')
 
 `guard`는 `--with`의 조건이 거짓이면 본문을 생략하고 성공한다. `immune-when`은 조건이 참이면 `effect.immune`으로 거부한다. 같은 조건 파일을 사용할 때 참과 거짓이 의미하는 바를 구별한다. `chance`는 해당 분기에 도달할 때만 난수를 뽑는다. 스냅샷은 그때까지 사용한 난수 상태를 보관한다. 원자적 효과 내부의 난수 사용은 게임을 컴파일할 때 `atomic.unsupported`로 거부된다.
 
+### 양쪽 바퀴의 감속을 따로 취소하거나 함께 해제하기
+
+수레의 기본 속도는 10이다. 바퀴마다 진흙을 밟을 때 3초간 감속하고, 같은 대상의 `mud`는 두 겹까지만 남긴다. 왼쪽만 털 때는 `cancel`로 왼쪽 바퀴가 건 감속을 취소한다. 세차할 때는 `dispel`로 그룹 전체를 씻어낸다.
+
+```sh
+everlight create formula payload --pass-through |
+  everlight create boost Cart.speed --expression - --duration 3s --pass-through |
+  everlight compose boost mud --stdin --mode stack --limit 2 --owner source --pass-through > cart.mud.json
+everlight create effect cancel Cart.speed --group mud --pass-through > cart.remove.json
+everlight create effect dispel Cart.speed --group mud --pass-through > cart.wash.json
+for event in mud remove wash; do
+  everlight create trigger event "$event" --target required --pass-through |
+    everlight create rule "$event" --stdin --effects "cart.$event.json" --pass-through > "cart.$event.rule.json"
+done
+everlight create component speed --initial 10 --pass-through > cart.speed.json
+everlight create entity Cart --pass-through |
+  everlight compose entity Cart --stdin --with cart.speed.json --pass-through |
+  everlight compose entity Cart --stdin --with cart.wash.rule.json --pass-through |
+  everlight create game --stdin --pass-through > cart.base.json
+for wheel in Left Right; do
+  everlight create entity "$wheel" --pass-through |
+    everlight compose entity "$wheel" --stdin --with cart.mud.rule.json --pass-through |
+    everlight compose entity "$wheel" --stdin --with cart.remove.rule.json --pass-through > "$wheel.cart.json"
+done
+everlight compose game -f cart.base.json --with Left.cart.json --pass-through |
+  everlight compose game --stdin --with Right.cart.json --pass-through > cart.game.json
+everlight create replay --game cart.game.json --event mud --entity Left --at 0s --value -1 --pass-through |
+  everlight compose replay --game cart.game.json --stdin --event mud --entity Right --at 100ms --value -3 --pass-through |
+  everlight compose replay --game cart.game.json --stdin --event mud --entity Left --at 200ms --value -2 --pass-through |
+  everlight compose replay --game cart.game.json --stdin --event remove --entity Left --at 300ms --pass-through |
+  everlight compose replay --game cart.game.json --stdin --event wash --entity Cart --at 400ms --pass-through > cart.replay.json
+everlight create snapshot -f cart.game.json --replay cart.replay.json --at 200ms --pass-through > cart.saved.json
+for ms in 200 300 400; do
+  everlight inspect snapshot -f cart.saved.json --at "${ms}ms" --trace --json > "cart.$ms.json"
+done
+node -e "const a=require('node:assert/strict')
+  const states=[200,300,400].map(t=>require('./cart.'+t+'.json').value)
+  a.deepEqual(states.map(s=>s.state.values['Cart.speed']),[5,7,10])
+  a.deepEqual(states[2].effects.map(e=>[e.kind,e.amount]),[['cancel',-2],['dispel',-3]])"
+```
+
+`create boost`의 `--value`는 고정 수치, `--expression`은 적용할 때 읽을 수식이다. `--curve hold`가 기본이며 `pulse`는 중간 시점에 최대 강도에 도달한다. 기간은 1ms 이상이어야 한다.
+
+`compose boost`는 기존 효과를 받아 이름과 정책을 정한다. 같은 대상과 이름에 서로 다른 정책을 지정하면 게임을 컴파일할 때 `effect.conflict`가 발생한다. `--mode stack --limit 2`는 세 번째 효과를 적용할 때 가장 오래된 효과를 밀어낸다. `refresh`는 기존 강도와 소유자를 유지하고 시간을 다시 세며, `replace`는 새 강도와 소유자를 사용한다. 처음 이름을 붙일 때의 기본값은 `replace`와 `--owner source`다. 기존에 이름 붙인 효과를 다시 합성할 때 생략한 정책은 유지된다. `--owner target`은 효과의 수명을 대상에 연결한다. `cancel`은 효과를 발생시킨 개체와 세대가 일치할 때만 적용된다.
+
 ### 대기 중인 효과를 저장하고 이어서 실행하기
 
 연료를 4로 채우고 125ms를 기다린다. 이어서 1을 쓰고 잔량을 한 번 출력한다. 먼저 두 묶음을 선언하고 `sequence`로 둘을 합친다.
