@@ -855,6 +855,33 @@ node -e "const a=require('node:assert/strict'), v=require('./airborne.json').val
 
 `connect track --signal`은 원래 시계를 유지하며 신호에 `animate` 단계를 추가한다. `--expression`과 동시에 사용할 수 없다. 시간 신호는 초 단위이고 좌표계는 `scalar`여야 한다. 다른 단위의 입력은 값의 의미에 맞게 명시적으로 바꾼다. 예를 들어 정규화된 진폭을 0~1초 범위로 옮기려면 먼저 `compose port`로 `remap`을 붙인다. 실제 포트와 범위는 `create signals`로 연결할 때 확인한다.
 
+### 보행 자세를 시계에 연결하기
+
+`Stage.elapsed`의 시각을 두 채널이 함께 읽는다. `ankle.inlets.yaml`은 `clearance`를 `Ankle.height`에, `pitch`를 `Ankle.pitch`에 보낸다. 각 포트는 1초에 네 번 갱신된다.
+
+```sh
+everlight compose game -f examples/stage.entity.yaml --with examples/ankle.entity.yaml \
+  --pass-through > gait.game.json
+everlight export port Stage.elapsed -f gait.game.json --emit signal --pass-through |
+  everlight connect clip -f examples/stride.clip.yaml --signal - \
+    --targets examples/ankle.inlets.yaml --sample --pass-through |
+  everlight create signals Step --stdin --game gait.game.json --pass-through > gait.signals.json
+everlight simulate signals -f gait.signals.json --at 490ms --json > gait.tick.json
+everlight create snapshot -f gait.signals.json --at 475ms --pass-through |
+  everlight inspect snapshot --stdin --at 750ms --json > gait.resume.json
+node -e "const a=require('node:assert/strict')
+  const early=require('./gait.tick.json').value.state.values
+  const late=require('./gait.resume.json').value.state.values
+  a.equal(early['Ankle.height'],0.16)
+  a.equal(early['Ankle.pitch'],5)
+  a.equal(late['Ankle.height'],0.16)
+  a.equal(late['Ankle.pitch'],30)"
+```
+
+- `connect clip --signal`의 기본 결과는 채널별 신호 모음이다. `--channel pitch`는 한 신호만 반환해 `connect port`에 넘길 수 있다.
+- `--targets`는 `get schema clip-targets` 형식의 입력 포트를 받아 채널 순서대로 연결 배열을 만든다. 필요한 채널만 지정할 수 있다. `--channel`과 함께 쓰지 않는다. `--sample`은 포트마다 해당 시계에 맞춘 표본 추출을 추가한다.
+- 원래 신호의 변환은 유지된다. 여러 채널이 같은 신호를 복제하면 전체 선언이 엔진의 크기 제한을 넘을 수 있다. 이때는 필요한 채널만 골라 연결한다. `create signals`가 게임을 기준으로 단위·범위·시계를 확인한다.
+
 ### 시계와 입력을 넣어 시나리오 만들기
 
 지금까지 만든 부품을 하나의 원문으로 합친다. 먼저 두 기능 호출을 만들고, 23시 30분에 진폭을 바꾸는 입력과 `fall.wiring.json`을 연결한다.

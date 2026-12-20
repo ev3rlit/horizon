@@ -204,6 +204,29 @@ try {
     ...env,
     stdin: async () => JSON.stringify(stage.value),
   })
+  const playheadEnv = { ...env, stdin: async () => JSON.stringify(seconds.value) }
+  const connect = ['connect', 'clip', '-f', stride, '--signal', '-']
+  const pair = await success(connect, playheadEnv)
+  const single = await success([...connect, '--channel', 'pitch'], playheadEnv)
+  assert.deepEqual(pair.value.pitch, single.value)
+  const endpoints = ['--targets', examples + 'ankle.inlets.yaml', '--sample']
+  const sampled = await success([...connect, ...endpoints], playheadEnv)
+  assert.deepEqual(
+    sampled.value.map((row) => row.target.ref.component),
+    ['height', 'pitch'],
+  )
+  sample(
+    key('connect', 'clip', 'command'),
+    'sample without targets',
+    request([...connect, '--sample']),
+    false,
+  )
+  sample(
+    key('connect', 'clip', 'command'),
+    'channel with targets',
+    request([...connect, ...endpoints, '--channel', 'pitch']),
+    false,
+  )
   const driver = await success(['connect', 'track', '-f', lift, '--signal', '-'], {
     ...env,
     stdin: async () => JSON.stringify(seconds.value),

@@ -497,6 +497,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   )
   await writeFile(join(dir, playhead), playheadDoc)
   files.push([playhead, playheadDoc])
+  const rigInlets = builtins + 'ankle.inlets.yaml'
+  files.push([rigInlets, await get(join(dir, rigInlets))])
   const ledge = builtins + 'ledge.floor.yaml'
   const landing = 'landing.motion.json'
   const supported = JSON.stringify(cli(['compose', 'motion', '-f', stone, '--floor', ledge]).value)
@@ -518,6 +520,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   await writeFile(join(dir, overflow), fault)
   files.push([overflow, fault])
   const freight = [
+    {
+      ...request,
+      requestId: 'stride-drive',
+      verb: 'connect',
+      resource: { kind: 'clip' },
+      arguments: { file: stride, signal: playhead },
+    },
+    {
+      ...request,
+      requestId: 'stride-links',
+      verb: 'connect',
+      resource: { kind: 'clip' },
+      arguments: { file: stride, signal: playhead, targets: rigInlets, sample: true },
+    },
     {
       ...request,
       requestId: 'stride-channels',
@@ -1176,6 +1192,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(curve.position, 0.25)
     assert.deepEqual(curve.ticks, [0, 1000000])
     assert.deepEqual(curve.values, [0, 4])
+    const linkedPose = byId.get('stride-links').value
+    assert.deepEqual(
+      linkedPose.map((row) => row.target.ref.component),
+      ['height', 'pitch'],
+    )
+    assert.deepEqual(linkedPose[1].signal.steps[0], byId.get('stride-drive').value.pitch.steps[0])
+    assert.equal(linkedPose[0].signal.steps[1].clock.id, 'rig')
     assert.equal(byId.get('platform-driver').value.steps[0].kind, 'animate')
     assert.equal(byId.get('platform-driver').value.source.clock, 'simulation')
     assert.equal(byId.get('platform-formula').value.id, 'animation.sample')

@@ -18,11 +18,27 @@ export const transformSchemas = {
 // JSON input cannot carry the type-level output of a transformed signal.
 // Construct data using the public schemas. The linker infers its actual unit,
 // space, range and clock when the game and all other writes are known.
+export function appendSignal(signal: z.output<typeof signalSchema>, additions: z.output<typeof steps>) {
+  return { ...signal, steps: [...signal.steps, ...additions] }
+}
 export function extendSignal(doc: SourceDocument) {
   const signal = doc.interpret(signalSchema.parse)
   return (additions: z.output<typeof steps>) =>
-    doc.interpret(() => signalSchema.parse({ ...signal, steps: [...signal.steps, ...additions] }))
+    doc.interpret(() => signalSchema.parse(appendSignal(signal, additions)))
 }
+
+export function portBinding(
+  signal: z.output<typeof signalSchema>,
+  target: z.output<typeof inletSchema>,
+  sample?: boolean,
+  remap?: z.output<typeof ranges>,
+): z.output<typeof binding> {
+  const extra: z.output<typeof steps> = []
+  if (sample) extra.push({ kind: 'sample', clock: target.clock })
+  if (remap) extra.push({ kind: 'remap', ...remap })
+  return { kind: 'bind', target, signal: appendSignal(signal, extra) }
+}
+
 export const composePort = operation({
   ...readFile,
   verb: 'compose',
@@ -60,12 +76,9 @@ export const connectPort = operation({
     const files = comparisonInputs(env)
     const signal = (await readSource(files, args)).interpret(signalSchema.parse)
     const target = (await readOperand(files, args.target, 'target')).interpret(inletSchema.parse)
-    const steps = [...signal.steps]
-    if (args.sample) steps.push({ kind: 'sample', clock: target.clock })
-    if (args.remap) {
-      const map = (await readOperand(files, args.remap, 'remap')).interpret(ranges.parse)
-      steps.push({ kind: 'remap', ...map })
-    }
-    return binding.parse({ kind: 'bind', target, signal: { ...signal, steps } })
+    const map = args.remap
+      ? (await readOperand(files, args.remap, 'remap')).interpret(ranges.parse)
+      : undefined
+    return binding.parse(portBinding(signal, target, args.sample, map))
   },
 })

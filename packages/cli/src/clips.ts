@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { quantitySchema } from './core.js'
 import { clipSchema, inspectClip } from './core-animation.js'
 import { clipSummary, pose } from './track-contracts.js'
+import { clipSignalSchemas, connectClip } from './clip-signals.js'
 import { passThrough, readFile } from './contracts.js'
 import { source } from './input.js'
 import { clipRecipes, prepareClip as prepare, selectChannel } from './clip-authoring.js'
@@ -17,9 +18,10 @@ export const clip: Resource = {
   kind: 'clip',
   aliases: ['clips'],
   summary: 'Named tracks read at one time with their own units, durations and playback modes',
-  schemas: { clip: clipSchema, 'clip-summary': clipSummary, pose },
+  schemas: { clip: clipSchema, 'clip-summary': clipSummary, pose, ...clipSignalSchemas },
   operations: [
     ...clipRecipes,
+    connectClip,
     operation({
       ...readFile,
       verb: 'validate',

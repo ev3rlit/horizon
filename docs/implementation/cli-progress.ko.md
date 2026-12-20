@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H92 · 한 재생 위치에서 여러 채널 구동과 포트 연결
+
+- `packages/cli/src/{clip-signals,clips,connection}.ts`, `examples/ankle.{entity,inlets}.yaml`, `tests/{clip-signals.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `connect clip --signal`은 초 단위 직접 신호에 `ClipPlan.signals`를 사용한다. 변환된 신호는 기존 변환 뒤에 채널별 `animate`를 추가해 게임 링커가 검사하도록 한다. `--channel`은 신호 하나를, `--targets`는 명시한 입력들에 대한 연결 배열을 클립 순서대로 돌려준다. `--sample`은 수신 포트의 시계에 맞춘다.
+- 추가 전 4건 실패. 시계 불일치의 실제 코어 경로가 수신 포트였으므로 `compileSignalsResult` 전체 오류 및 위치와 대조했다. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{clip-signals,animated-signal,wiring,signal-authoring,clip-authoring,clips,conditions}.test.ts` 31건 통과. 4 Hz에서 0.49초까지 5°, 0.5초부터 30°를 유지한다. 0.475초부터 복원한 0.75초의 결과도 일치했다. 역방향 시간·일부 채널 선택·16단계 초과·128개 채널로 큰 시간 신호를 복제할 때 `declaration.limit`과 단일 선택 성공도 확인했다.
+- 가이드 실행, `npm --prefix packages/cli run test:schemas` 594개·수락 410건·거부 631건, H90 시점 `node --import tsx --test packages/cli/tests/*.test.ts` 455건 통과. 설치본 검사 진행 중. 다음은 코어 `a6c5953`의 걷기·달리기 신호를 속도에 따라 섞고 범위 초과 시 직전 자세와 다음 틱 복구를 검증한다.
+
 ## 2026-12-20 KST · H91 · 이름 붙인 트랙과 여러 클립을 한 선언으로 조립
 
 - `packages/cli/src/{clip-authoring,clips,completion,core-animation,index}.ts`, `tests/{clip-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `get channels`, `create/export channel`, `create/compose clip`을 등록했다. 채널과 클립 배열을 순서대로 모아 각 원본의 경로를 기록하고 `compileClipResult`로 한 번에 검사한다. `export channel --emit track`으로 꺼낸 트랙은 다시 이름을 붙일 수 있다.

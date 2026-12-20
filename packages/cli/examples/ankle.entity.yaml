@@ -1,0 +1,6 @@
+kind: entity
+id: Ankle
+components:
+  - {kind: component, id: height, initial: 0}
+  - {kind: component, id: pitch, initial: -20}
+rules: []
