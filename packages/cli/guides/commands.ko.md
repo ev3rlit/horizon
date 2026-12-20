@@ -972,6 +972,30 @@ node -e "const a=require('node:assert/strict'), v=require('./lift.resume.json').
 - `--emit time`은 초 단위 신호로 트랙·클립·블렌드 트리의 `--signal`에 연결한다. `--emit playing`은 0 또는 1의 정규화 신호다. `--emit position`은 정수 마이크로초 위치를 읽는 참조식이다.
 - 예제 입력은 1.25초에 `scrub`으로 0.125초 위치를 지정한다. 1.5초에는 375,000 µs가 되고 1.75초에 `reset`으로 0에서 정지한다. `validate source`는 재생하지 않으며 `preview source`는 지정 시점까지 재생한 상태를 보여 준다.
 
+### 재생 제어 조립하기
+
+`get controls`로 선언 순서대로 제어를 꺼내 다른 이름의 시계를 만들 수 있다. 아래 예제는 시작 조건만 남긴 뒤 기존 탐색 식과 트리거를 다시 결합한다.
+
+```sh
+liftClock=examples/lift.playhead.yaml
+everlight get controls -f "$liftClock" --pass-through |
+  everlight create playhead Standby --stdin --pass-through > standby.playhead.json
+everlight export control 0 -f "$liftClock" --emit trigger --pass-through |
+  everlight create control play --stdin --pass-through |
+  everlight create playhead Car --stdin --pass-through > car.playhead.json
+everlight export control 3 -f "$liftClock" --emit seconds --pass-through > jump.seconds.json
+everlight export control 3 -f "$liftClock" --emit trigger --pass-through |
+  everlight create control seek --stdin --expression jump.seconds.json --pass-through |
+  everlight compose playhead -f car.playhead.json --with - --pass-through > jump.playhead.json
+everlight create replay --game jump.playhead.json --at 400ms --event scrub --value 2 --pass-through |
+  everlight replay playhead -f jump.playhead.json --replay - --at 500ms --json > jumped.json
+node -e "const a=require('node:assert/strict')
+  a.equal(require('./standby.playhead.json').controls.length,5)
+  a.equal(require('./jumped.json').value.state.values['Car.position'],2100000)"
+```
+
+`export control`의 번호는 0부터 시작한다. 기본 결과는 제어 전체다. `create control`은 `play`·`pause`·`resume`·`stop`·`seek` 중 하나와 게임 트리거를 받는다. `seek`에만 `--expression`으로 초 단위 수식 파일을 지정한다. `create playhead`는 제어 하나나 배열을 받고 `--with`로 다른 제어를 추가할 수 있다. `compose playhead`는 기존 시계에 추가한다. 한 시계에는 1~128개가 필요하며 같은 이벤트나 같은 시각·주기를 중복 등록할 수 없다. 서로 다른 주기가 한 시점에 겹치면 선언 순서대로 실행된다.
+
 ### 보행 자세를 시계에 연결하기
 
 `Stage.elapsed`의 시각을 두 채널이 함께 읽는다. `ankle.inlets.yaml`은 `clearance`를 `Ankle.height`에, `pitch`를 `Ankle.pitch`에 보낸다. 각 포트는 1초에 네 번 갱신된다.

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H101 · 재생 제어 추출과 순서 보존 합성
+
+- `packages/cli/src/{playhead-authoring,core-animation,declarations,ordered-parts}.ts`, `tests/{playhead-authoring.test.ts,schema-contracts.mjs,browser-sdk.mjs}`와 명령 가이드. `get controls`, `export control 3 --emit trigger|seconds`, `create control seek --expression …`, `create/compose playhead`를 추가했다. 재생 제어 하나와 배열을 모두 받고 원래 제어 순서를 보존한다. 초 단위 식은 탐색에만 지정한다.
+- 구현 전 3건 실패. 전용 tsc, `node --import tsx --test packages/cli/tests/{playhead-authoring,playhead-review,playhead,completion-conditions,track-authoring,blend-authoring}.test.ts` 20건, `npm --prefix packages/cli run test:schemas` 634개·수락 519건·거부 689건, 가이드 통과. 5개 제어로 원본을 재현하고, 2 Hz와 0.5초의 충돌, 뒤에 붙인 배열의 원문 위치, 128개 상한, 입력 중복을 검사했다. 예제는 400 ms에 2초를 지정해 500 ms에 2,100,000 µs에 도달한다.
+- 설치본은 `0d62df4`의 미리보기 분기가 엔진 tarball에 들어간 뒤 재검증한다. 다음은 타이머와 입력 필드를 트리거 선언으로 만들고 제어·엔티티 규칙에 공통으로 쓰는 것이다. 같은 트리거를 SDK와 CLI에서 만들고 실제 게임의 입력 검증과 시간표를 대조한다.
+
 ## 2026-12-20 KST · H100 · 동작별 재생 시계와 승강대 연결
 
 - `packages/cli/src/{core-animation,declarations,program,review}.ts`, `examples/lift.{playhead.yaml,controls.json}`, `tests/{playhead.test.ts,playhead-review.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. 코어 `bbe0e54`의 `playhead`를 게임 입력으로 받으며 `validate/compile/explain/simulate/replay`와 엔티티·세션·스냅샷 조회에 연결했다. 자기완결 게임, 부분 엔티티, 시나리오 호출, 정수 위치 참조, 초·상태 신호를 내보낸다. `0d62df4`의 Studio 검토 결과와 탐색 필드 위치도 지원한다.

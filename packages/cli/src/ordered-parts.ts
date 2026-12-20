@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { SourceDocument } from './input.js'
 import { mapSources } from './locations.js'
 
-// Both animation keys and driver stops allow a standalone member or a
+// Animation keys, driver stops and controls accept one member or a
 // nonempty list. Parse that shape directly so errors keep the input index.
 export function orderedParts<T extends z.ZodType>(item: T) {
   const list = z.array(item).nonempty()

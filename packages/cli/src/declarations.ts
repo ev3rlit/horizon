@@ -19,7 +19,8 @@ import {
   taskSchema,
   verifyReplay,
 } from './core.js'
-import { compilePlayheadResult, playheadSchema } from './core-animation.js'
+import { playheadSchema } from './core-animation.js'
+import { controls, playheadRecipes, prepareHead } from './playhead-authoring.js'
 import { portUseSchema } from './core-signals.js'
 import { inspectSession, resume } from './checkpoints.js'
 import { comparisonInputs, readSource, readOperand, source } from './input.js'
@@ -118,7 +119,7 @@ const executables = {
     summary: 'Independent animation clock controlled by game triggers',
     input: source,
     schemas: { playhead: playheadSchema },
-    recipes: [],
+    recipes: playheadRecipes,
   },
   signals: {
     aliases: ['signal'],
@@ -201,7 +202,9 @@ function executable(kind: keyof typeof executables): Resource {
     kind,
     aliases,
     summary,
-    ...(kind === 'motion' || kind === 'meter' ? { identifier: meterSchema.shape.id } : {}),
+    ...(kind === 'motion' || kind === 'meter' || kind === 'playhead'
+      ? { identifier: entity.shape.id }
+      : {}),
     schemas,
     operations: [
       ...recipes,
@@ -248,9 +251,7 @@ function executable(kind: keyof typeof executables): Resource {
           // Controls may refer to peers supplied by the enclosing game.
           // Export the checked part without requiring that host to exist yet.
           if (kind === 'playhead' && args.emit && args.emit !== 'game') {
-            const head = (await readSource(env, args)).interpret((value) =>
-              unwrap(compilePlayheadResult(value)),
-            )
+            const head = await prepareHead(env, args)
             if (args.emit === 'feature')
               return gameFeatures.use('playhead', { id: head.ir.id, controls: head.ir.controls })
             if (
@@ -509,6 +510,7 @@ export const declarations = [
   executable('meter'),
   executable('motion'),
   executable('playhead'),
+  controls,
   floor,
   ...memberResources,
   portResource,

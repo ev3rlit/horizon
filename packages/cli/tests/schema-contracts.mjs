@@ -212,6 +212,42 @@ try {
     '1500ms',
   ])
   assert.equal(restoredLift.value.state.values['Lift.position'], 375000)
+  const actionList = (await success(['get', 'controls', '-f', liftClock])).value
+  const jumpPart = ['export', 'control', '3', '-f', liftClock, '--emit']
+  const scrub = (await success([...jumpPart, 'trigger'])).value
+  const destination = (await success([...jumpPart, 'seconds'])).value
+  const seek = (
+    await success(['create', 'control', 'seek', '--stdin', '--expression', 'position.json'], {
+      ...env,
+      stdin: async () => JSON.stringify(scrub),
+      read: async () => JSON.stringify(destination),
+    })
+  ).value
+  assert.deepEqual(seek, actionList[3])
+  const short = (
+    await success(['create', 'playhead', 'Lift', '--stdin'], {
+      ...env,
+      stdin: async () => JSON.stringify(actionList.slice(0, 3)),
+    })
+  ).value
+  const longer = await success(['compose', 'playhead', '--stdin', '--with', 'ends.json'], {
+    ...env,
+    stdin: async () => JSON.stringify(short),
+    read: async () => JSON.stringify(actionList.slice(3)),
+  })
+  assert.deepEqual(longer.value.controls, actionList)
+  sample(
+    key('create', 'control', 'command'),
+    'missing seek destination',
+    request(['create', 'control', 'seek', '--stdin']),
+    false,
+  )
+  sample(
+    key('create', 'control', 'command'),
+    'unexpected pause destination',
+    request(['create', 'control', 'pause', '-f', 't.json', '--expression', '-']),
+    false,
+  )
   const previewHost = { ...env, permissions: [...env.permissions, 'preview'] }
   const head = await success(['preview', 'source', '-f', liftClock, '--at', '750ms'], previewHost)
   const badState = structuredClone(head)

@@ -552,6 +552,20 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'lift-operations',
+      verb: 'get',
+      resource: { kind: 'control' },
+      arguments: { file: liftClock },
+    },
+    {
+      ...request,
+      requestId: 'lift-extract',
+      verb: 'export',
+      resource: { kind: 'control', id: '3' },
+      arguments: { file: liftClock, emit: 'seconds' },
+    },
+    {
+      ...request,
       requestId: 'lift-control',
       verb: 'replay',
       resource: { kind: 'playhead' },
@@ -1287,6 +1301,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('tree-pose').value.blendTree.stops, [0, 3, 7])
     assert.equal(byId.get('tree-pose').value.pose.angle.value, 40)
     assert.equal(byId.get('tree-heel').value.value, 0.125)
+    const liftOps = byId.get('lift-operations').value
+    assert.deepEqual(
+      liftOps.map(({ kind }) => kind),
+      ['play', 'pause', 'resume', 'seek', 'stop'],
+    )
+    assert.deepEqual(byId.get('lift-extract').value, liftOps[3].seconds)
     assert.equal(byId.get('lift-control').value.state.values['Lift.position'], 375000)
     assert.deepEqual(byId.get('lift-clock').value.playhead.state, { playing: false, position: 250000 })
     const gaitLinks = byId.get('tree-rig').value

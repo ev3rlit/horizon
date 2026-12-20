@@ -2,6 +2,13 @@
 export {
   compilePlayheadResult,
   playheadSchema,
+  playheadResult,
+  controlSchema,
+  playWhen,
+  pauseWhen,
+  resumeWhen,
+  stopWhen,
+  seekWhen,
   blendTreeSchema,
   type BlendPreview,
   type BlendPlan,
