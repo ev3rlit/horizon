@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E24c · B의 관계 집계와 복원한 실행 계획
+
+- `packages/cli/src/{core-queries,expression-authoring}.ts`에 공개 `count`를 쓰는 `create formula count Contains [--entity A] [--where '{"slot":1}']`를 추가했다. `tests/relational-formulas.test.ts`에서 소유권 이전 전후 A·B의 사용량, 역방향 소유자 수와 필터 결과가 `[1,0,1,1] → [0,1,1,0]`이며 직접 실행과 일치했다. 잘못된 필드와 출발점도 엔진 진단과 대조했다.
+- `guides/commands.ko.md`의 셸 실행에서 `query formula --session`이 `observation.stale`로 실패했다. `src/{checkpoints,observation-source}.ts`에서 별도로 다시 컴파일하던 경로를 제거했다. `GamePlan.restore`와 수식·조건식이 같은 그래프를 사용한다. 세션·스냅샷 전후 및 원본 보존 확인. 문서의 B 슬롯 수 0→1, 검 소유자 1.
+- `node --import tsx --test --test-concurrency=2 packages/cli/tests/{relational-formulas,observation-source,observation-locations,checkpoint,resume-locations,signal-observation,observations,relation-edits}.test.ts` 25/25. 자동완성 포함 9/9, 타입 검사, `test:schemas` 1,095개 컴파일·1,712개 승인·1,903개 거부 통과. `artifacts/cli/phase-e24c-{count-before,restore-before,restore,aggregate,wire}.log` 및 `phase-e24c-sample.path`.
+- E23 통합 사본 896/897, 유일한 `create effect path`를 f2974ce에서 고쳤다. 최신 사본 전체 검사 `phase-e24c-all.log` 진행 중. 보관한 코어 패키지와 같은 시점의 소스에서 현재와 다른 `relations.ts` 한 곳은 공백 정리 후 JS 출력이 같았다(`phase-e24c-engine-comparison.log`). 다음은 A 전체를 CLI 명령으로 작성해 YAML·JSON·TS와 대조하는 것이다.
+
 ## 2026-12-20 KST · E24b · B·C 소유권 이전과 관계 필드 변경
 
 - `packages/cli/src/{core-changes,relation-authoring}.ts`에서 `connect relation`·`disconnect relation`·`patch relation`을 공개 `connect`·`disconnect`·`updateLink`와 `changes`에 연결했다. 반환한 변경 목록은 읽기 권한으로 작성하고 기존 `plan/apply changes`를 통해서만 세션을 바꾼다. `--if-present`에서도 대상이 둘이면 모호성을 거부한다.

@@ -5,7 +5,8 @@ import {
   compileDomain,
   domainSchema,
   EngineFault,
-  restoreGame,
+  compileGame,
+  type GamePlan,
   snapshotSchema,
   type Simulation,
   type DomainPlan,
@@ -31,10 +32,9 @@ export function resume(snapshot: unknown, args: PlaybackTime, diagnose?: Diagnos
   return projectSnapshot(snapshot, args, diagnose, () => (run) => ({ state: run.inspect() }))
 }
 
-// Both a linked plan and a restored simulation expose the current layout.
-// Bind a projection to that layout once, before dispatching replay inputs.
-type Layout = Pick<Simulation, 'ir' | 'fields'>
-type Projection<T> = (layout: Layout, program?: Program) => (run: Simulation) => T
+// Relation observations belong to one linked graph. Even a second plan
+// compiled from identical IR is a different graph to the engine.
+type Projection<T> = (plan: GamePlan, program?: Program) => (run: Simulation) => T
 
 export function projectSnapshot<T>(
   snapshot: unknown,
@@ -45,9 +45,13 @@ export function projectSnapshot<T>(
 ) {
   const at = args.at === undefined ? undefined : elapsed(args.at)
   const events = observe(args.trace, id, diagnose)
-  const restore = () => restoreGame(snapshot, events.observers)
-  const run = diagnose ? located(diagnose, restore) : restore()
-  return projectRun(run, { at, tick: args.tick }, events, () => bind(run), diagnose)
+  const restore = () => {
+    const saved = snapshotSchema.parse(snapshot)
+    const plan = compileGame(saved.game)
+    return { plan, run: plan.restore(saved, events.observers) }
+  }
+  const { plan, run } = diagnose ? located(diagnose, restore) : restore()
+  return projectRun(run, { at, tick: args.tick }, events, () => bind(plan), diagnose)
 }
 
 export function isSnapshot(raw: unknown) {
@@ -55,8 +59,8 @@ export function isSnapshot(raw: unknown) {
 }
 
 /** A checkpoint already owns the replay cursor, seed, linked game and clock
- * position. Restore it once. Only a fresh declaration has an external plan
- * and may supply domain metadata or authoring inputs. */
+ * position. Restore it once. Only a fresh declaration may supply domain
+ * metadata or authoring inputs. */
 export async function projectSource<T>(
   env: Environment,
   args: Playback,
@@ -82,8 +86,8 @@ export function inspectSubject<T extends object>(
 ) {
   assertSessionSource(command)
   if (command.context.session)
-    return inspectSession(env, command.context.session, (run, doc, revision) => ({
-      ...bind(run)(run),
+    return inspectSession(env, command.context.session, (run, doc, revision, _domain, plan) => ({
+      ...bind(plan)(run),
       ...lastObservations(doc, entity, options.trace),
       session: reference(doc, revision),
     }))
@@ -187,12 +191,16 @@ export function reference({ id, generation, latest }: Session, revision: string)
 export function sessionDomain(doc: Session, game = doc.checkpoint.game) {
   if (doc.domain) return compileDomain({ ...doc.domain, game })
 }
-export function attached<T>(doc: Session, project: (run: Simulation, domain?: DomainPlan) => T) {
+export function attached<T>(
+  doc: Session,
+  project: (run: Simulation, domain: DomainPlan | undefined, plan: GamePlan) => T,
+) {
   if (doc.clock) compileClock(doc.clock)
   const domain = sessionDomain(doc)
-  const run = domain ? domain.game.restore(doc.checkpoint) : restoreGame(doc.checkpoint)
+  const plan = domain?.game ?? compileGame(doc.checkpoint.game)
+  const run = plan.restore(doc.checkpoint)
   try {
-    return project(run, domain)
+    return project(run, domain, plan)
   } finally {
     run.dispose()
   }
@@ -200,8 +208,14 @@ export function attached<T>(doc: Session, project: (run: Simulation, domain?: Do
 export async function inspectSession<T>(
   env: Environment,
   id: string,
-  project: (run: Simulation, doc: Session, revision: string, domain?: DomainPlan) => T,
+  project: (
+    run: Simulation,
+    doc: Session,
+    revision: string,
+    domain: DomainPlan | undefined,
+    plan: GamePlan,
+  ) => T,
 ) {
   const { value, revision } = await readSession(env, id)
-  return attached(value, (run, domain) => project(run, value, revision, domain))
+  return attached(value, (run, domain, plan) => project(run, value, revision, domain, plan))
 }

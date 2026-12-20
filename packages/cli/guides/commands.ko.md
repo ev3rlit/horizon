@@ -3582,6 +3582,22 @@ node -e "const a=require('node:assert/strict')
 
 `--require-link Owns --from A --to Sword`로 같은 조건을 정방향으로 표현할 수 있다. 이전이 끝난 뒤 두 조건 모두 `relation.required`로 거절된다. `--at-revision`은 엔진의 구조 버전, `--expected-revision`은 세션 파일 버전이다.
 
+### 소유자와 보관 슬롯 수를 수식으로 읽기
+
+위의 검 이전 결과를 사용한다. `count`는 현재 엔티티의 관계를 센다. `--entity`로 출발점을 고정하면 다른 엔티티에서 평가해도 그 출발점을 쓴다. `--where`에는 정확히 일치해야 하는 관계 필드를 JSON으로 준다.
+
+```sh
+everlight create formula count Owns --entity B --where '{"slot":3}' --pass-through > occupied.formula.json
+everlight query formula Sword -f custody.json --expression occupied.formula.json --emit value --json > before-count.json
+everlight query formula Sword --session custody --expression occupied.formula.json --emit value --json > after-count.json
+everlight create formula count owner --pass-through |
+  everlight query formula Sword --session custody --expression - --emit value --json > owner-count.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(['before','after','owner'].map(key=>require('./'+key+'-count.json').value),[0,1,1])"
+```
+
+`create component usedSlots --expression occupied.formula.json`처럼 계산 컴포넌트로 만들 수도 있다. 게임에 등록하지 않은 관계 이름이나 출발점은 연결할 때 `query.reference`로, 알려지지 않은 관계 필드는 `query.field`로 거절된다.
+
 ### 아이템의 저장 필드를 한 번에 변경하기
 
 `create change --store`는 실행 중인 엔티티의 문자열, 참조, 불리언, 맵, 배열 같은 저장 필드에 쓸 값을 JSON으로 받는다. 문자열 값은 `--value '"fine"'`처럼 따옴표까지 전달한다. 수치는 게임 규칙의 효과로 변경한다. 선언의 초기값은 `edit game`에서 따로 편집한다.

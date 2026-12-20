@@ -23,6 +23,8 @@ import {
   sine,
   squareRoot,
 } from './core-rules.js'
+import { count } from './core-queries.js'
+import { edge } from './related.js'
 import { fieldOperand, fieldOptions } from './field-operand.js'
 import { affords, ready, remainingTicks, gameplayColumn } from './core-gameplay.js'
 import { passThrough, readFile } from './contracts.js'
@@ -41,13 +43,14 @@ const create = operation({
   permissions: ['read'],
   argumentPermissions: reported ? { fallback: ['filesystem'] } : undefined,
   summary:
-    'Declare a reference, literal, payload, clock or sine wave' +
+    'Declare a reference, relation count, literal, payload, clock or sine wave' +
     (reported ? ', caught value' : '') +
     (scoped ? ', local value' : ''),
   positional: ['mode', 'operand'],
   args: z.strictObject({
     mode: z.enum([
       'ref',
+      'count',
       'literal',
       'payload',
       'game-time',
@@ -58,12 +61,16 @@ const create = operation({
     ]),
     operand: text
       .describe(
-        'Component, Entity.component, payload field or sine period' +
+        'Component, Entity.component, relation name, payload field or sine period' +
           (reported ? ', detail name' : '') +
           (scoped ? ', local name' : ''),
       )
       .optional(),
     ...fieldOptions,
+    entity: entityId.describe('Entity to count links from (defaults to the current entity)').optional(),
+    where: edge.shape.fields
+      .describe('JSON object of exact link field values to match')
+      .meta({ examples: [{ slot: 1 }] }),
     value: z
       .number()
       .describe(reported ? 'Numeric literal or fallback for a missing detail' : 'Numeric literal')
@@ -76,6 +83,12 @@ const create = operation({
   }),
   conditions: [
     { when: 'mode', is: 'ref', then: { require: ['operand'] }, otherwise: { exclude: ['via', 'path'] } },
+    {
+      when: 'mode',
+      is: 'count',
+      then: { require: ['operand'] },
+      otherwise: { exclude: ['entity', 'where'] },
+    },
     ...localModes.map((is) => ({ when: 'mode', is, then: { require: ['operand'] } })),
     { when: 'mode', is: 'sine', then: { require: ['operand'] }, otherwise: { exclude: ['phase'] } },
     {
@@ -102,6 +115,11 @@ const create = operation({
     switch (args.mode) {
       case 'ref':
         return fieldOperand(args.operand!, args)
+      case 'count':
+        return count(parse(edge.shape.relation, args.operand, operand), {
+          ...(args.entity && { entity: args.entity }),
+          ...(args.where && { where: args.where }),
+        })
       case 'literal':
         return args.value!
       case 'payload':
