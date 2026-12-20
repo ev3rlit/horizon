@@ -14,6 +14,7 @@ import { readouts } from './inspection-authoring.js'
 import { emissions } from './emissions.js'
 import { particleParts } from './vfx-particles.js'
 import { vfxLayers } from './vfx-layers.js'
+import { vfxSequences } from './vfx-sequences.js'
 import { effectsVfx } from './vfx.js'
 import { track } from './tracks.js'
 import { clip } from './clips.js'
@@ -78,6 +79,7 @@ export function createRegistry(...extensions: Resource[]) {
     inspection,
     readouts,
     effectsVfx,
+    vfxSequences,
     vfxLayers,
     ...particleParts,
     emissions,

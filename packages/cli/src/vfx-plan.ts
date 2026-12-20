@@ -1,6 +1,6 @@
 import { asIssue, span } from './core.js'
 import { compileVfxResult, spawnEffect, vfx, type VfxPlan } from './core-vfx.js'
-import { readOperand, readSource, type Source } from './input.js'
+import { readOperand, readSource, type Source, type SourceDocument, type Diagnose } from './input.js'
 import { reject, text, unwrap, type Environment } from './protocol.js'
 
 export const frameTime = text.describe('Elapsed seconds or duration (default 0)').optional()
@@ -24,6 +24,12 @@ export function visualTime(at = '0') {
   if (time < 0 || !Number.isFinite(time))
     reject('vfx.time', ['arguments', 'at'], '발생 후 경과 시간은 0 이상이어야 합니다.', { option: 'at' })
   return time
+}
+
+// An invalid playback clock belongs to the request. Other calculation
+// failures carry the address of the declaration evaluated by the engine.
+export function frameSource(doc: SourceDocument): Diagnose {
+  return (error) => (error.code === 'vfx.time' ? [] : doc.diagnose(error))
 }
 
 export async function prepareEffect(env: Environment, args: Source) {

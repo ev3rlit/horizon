@@ -1,0 +1,132 @@
+{
+  "kind": "vfxSequence",
+  "version": 1,
+  "effect": {
+    "kind": "vfx",
+    "version": 1,
+    "id": "Brass",
+    "parts": [
+      {
+        "kind": "particles",
+        "id": "hot",
+        "motion": {
+          "kind": "spray",
+          "count": 12,
+          "speed": {
+            "unit": "m/s",
+            "min": 2.4,
+            "max": 6
+          },
+          "spread": {
+            "kind": "quantity",
+            "unit": "deg",
+            "value": 68
+          },
+          "acceleration": {
+            "kind": "quantity",
+            "unit": "m/s2",
+            "value": -9.81
+          }
+        },
+        "appearance": {
+          "shape": "streak",
+          "color": "#ffd389",
+          "radius": {
+            "kind": "track",
+            "version": 1,
+            "unit": "m",
+            "mode": "once",
+            "keys": [
+              {
+                "kind": "keyframe",
+                "at": 0,
+                "value": {
+                  "kind": "quantity",
+                  "unit": "m",
+                  "value": 0.026
+                },
+                "ease": {
+                  "kind": "linear"
+                }
+              },
+              {
+                "kind": "keyframe",
+                "at": 0.35,
+                "value": {
+                  "kind": "quantity",
+                  "unit": "m",
+                  "value": 0.006
+                },
+                "ease": {
+                  "kind": "linear"
+                }
+              }
+            ]
+          },
+          "opacity": {
+            "kind": "track",
+            "version": 1,
+            "unit": "normalized",
+            "mode": "once",
+            "keys": [
+              {
+                "kind": "keyframe",
+                "at": 0,
+                "value": {
+                  "kind": "quantity",
+                  "unit": "normalized",
+                  "value": 1
+                },
+                "ease": {
+                  "kind": "smoothStep"
+                }
+              },
+              {
+                "kind": "keyframe",
+                "at": 0.35,
+                "value": {
+                  "kind": "quantity",
+                  "unit": "normalized",
+                  "value": 0
+                },
+                "ease": {
+                  "kind": "linear"
+                }
+              }
+            ]
+          }
+        },
+        "after": [],
+        "delays": []
+      }
+    ]
+  },
+  "bursts": [
+    {
+      "kind": "burst",
+      "at": 0.25,
+      "input": {
+        "space": {
+          "id": "Wall",
+          "unit": "m"
+        },
+        "position": [0, 2, 7],
+        "normal": [0, 0, -1],
+        "seed": 41
+      }
+    },
+    {
+      "kind": "burst",
+      "at": 0.4,
+      "input": {
+        "space": {
+          "id": "Wall",
+          "unit": "m"
+        },
+        "position": [1, 2, 6],
+        "normal": [-1, 0, 0],
+        "seed": 42
+      }
+    }
+  ]
+}

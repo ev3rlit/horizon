@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H122a · 겹친 입자 기록을 원하는 시각에서 읽기
+
+- `packages/cli/src/{core-vfx,index,vfx,vfx-plan,vfx-sequences}.ts`, `examples/ricochet.vfx-sequence.json`, `tests/{vfx-sequence.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 안내서. `validate|compile|inspect|query vfx-sequence`가 `compileVfxSequenceResult`와 `plan.read`를 사용한다. [코어 예제](../vfx.ko.md#여러-충격을-같은-기록에서-탐색하기)를 공개 API로 생성했다. `--inspector`는 기록 요약에 적용한다.
+- 사전 3건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{vfx-sequence,vfx,command-schema,completion-conditions}.test.ts` 19건, `npm --prefix packages/cli run test:schemas` 834개 컴파일·1,090건 승인·1,047건 거부. 안내서와 링크 99개 통과. 500ms의 두 프레임, 600ms의 슬롯 재사용, 같은 틱의 순서와 공백, 하루를 넘긴 재생, 시간 역전·정밀도·겹침·중첩 원문 오류를 검사기·SDK·CLI로 대조했다.
+- `1b092d4` 사본의 설치 검사는 진행 중이다. 전체 테스트의 `absolute-time.test.ts` 첫 사례가 실패했으나 같은 사본에서 `node --import tsx --test --test-name-pattern 'advance to distinct adjacent' packages/cli/tests/absolute-time.test.ts`는 통과했다. 전체 종료 로그로 최초 실패 원인을 확인한다. 다음은 발생 기록을 생성하고 같은 시각을 포함해 분기한 결과를 코어 `plan.branch`와 대조한다.
+
 ## 2026-12-20 KST · H121e · 물리량과 키프레임에서 방출·외형·시각 조립
 
 - `packages/cli/src/{core-vfx,index,vfx-authoring,vfx-layers,vfx-particles}.ts`, `tests/{vfx-particles.test.ts,vfx-inputs.mjs,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 안내서. `create vfx-motion spray|stationary`, `create vfx-appearance`, `create vfx-layer --motion … --appearance …`, `compose vfx-layer --after … --delay …`. 독립 조각은 엔진의 정지 동작 또는 기본 외형과 한 레이어로 컴파일해 검사한다. 레이어 간 의존 관계는 실제 효과를 조립할 때 해석한다.

@@ -1331,6 +1331,24 @@ try {
     },
   )
   {
+    const args = ['vfx-sequence', '-f', examples + 'ricochet.vfx-sequence.json']
+    await success(['validate', ...args])
+    const raw = await success(['validate', ...args, '--pass-through'])
+    const recording = await success(['compile', ...args])
+    assert.deepEqual(raw.value, recording.value)
+    const report = await success(['inspect', ...args])
+    assert.equal(report.value.sequence.peak, 24)
+    const sampleAt = await success(['inspect', ...args, '--at', '500ms'])
+    const frames = await success(['query', ...args, '--at', '500ms'])
+    assert.deepEqual(sampleAt.value.frames, frames.value)
+    const broken = structuredClone(frames)
+    broken.value[1].index = -1
+    sample(key('query', 'vfx-sequence', 'response'), 'negative burst index', broken, false)
+    const invalid = request(['inspect', ...args, '--at', '0'])
+    invalid.arguments.inspector = 'panel.json'
+    sample(key('inspect', 'vfx-sequence', 'command'), 'summary inspection and frame', invalid, false)
+  }
+  {
     const args = ['emission', '-f', examples + 'deck.emission.json']
     const raw = [
       'create',

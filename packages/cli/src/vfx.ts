@@ -9,7 +9,7 @@ import { operation, type Resource } from './registry.js'
 import { effectColumns, effectFrame, effectSummary, locatedEffect } from './vfx-contracts.js'
 import { effectRecipes, layerParts } from './vfx-authoring.js'
 import { layerNames } from './vfx-layers.js'
-import { frameTime, launch, prepareEffect, visualTime } from './vfx-plan.js'
+import { frameTime, launch, prepareEffect, visualTime, frameSource } from './vfx-plan.js'
 
 const subject = z.strictObject({ ...source, passThrough })
 const emission = inputFile('Emission with a position, surface normal and seed (- for stdin)')
@@ -25,9 +25,7 @@ async function sample(
 ) {
   const time = visualTime(at)
   const run = await launch(env, plan, file)
-  // An invalid clock belongs to the request. Calculation failures carry
-  // the address of the layer whose motion the engine evaluated.
-  const diagnose: typeof doc.diagnose = (error) => (error.code === 'vfx.time' ? [] : doc.diagnose(error))
+  const diagnose = frameSource(doc)
   return {
     frame: () => located(diagnose, () => unwrap(run.read(time))),
     columns: () =>

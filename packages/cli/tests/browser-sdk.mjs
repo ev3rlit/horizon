@@ -487,7 +487,16 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const sprayFile = builtins + 'spray.vfx.yaml'
   const deckHit = builtins + 'deck.emission.json'
   const splash = { file: sprayFile, emission: deckHit }
-  const drops = sprayInputs(parseYaml(await get(join(dir, sprayFile))))
+  const sprayDeclaration = parseYaml(await get(join(dir, sprayFile)))
+  const ricochetFile = builtins + 'ricochet.vfx-sequence.json'
+  const ricochetSource = await get(join(dir, ricochetFile))
+  files.push([ricochetFile, ricochetSource])
+  // A zero-width spray makes the cross-platform velocity comparison exact.
+  const doubleSpray = 'double-spray.json'
+  const shower = JSON.stringify({ ...JSON.parse(ricochetSource), effect: sprayDeclaration })
+  await writeFile(join(dir, doubleSpray), shower)
+  files.push([doubleSpray, shower])
+  const drops = sprayInputs(sprayDeclaration)
   for (const [name, content] of drops.files) {
     files.push([name, content])
     await writeFile(join(dir, name), content)
@@ -1265,6 +1274,27 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       resource: { kind: 'surface' },
       arguments: { file: rampFile, field: deckFile, radius: radiusFile },
     },
+    {
+      ...request,
+      requestId: 'brass-plan',
+      verb: 'inspect',
+      resource: { kind: 'vfx-sequence' },
+      arguments: { file: ricochetFile },
+    },
+    {
+      ...request,
+      requestId: 'shower-at',
+      verb: 'query',
+      resource: { kind: 'vfx-sequence' },
+      arguments: { file: doubleSpray, at: '500ms' },
+    },
+    {
+      ...request,
+      requestId: 'shower-gap',
+      verb: 'query',
+      resource: { kind: 'vfx-sequence' },
+      arguments: { file: doubleSpray, at: '750ms' },
+    },
     ...drops.examples.map(([id, argv]) => cli([...argv, '--emit-command', '--request-id', id])),
     {
       ...request,
@@ -1962,6 +1992,18 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('deck-explicit').value, JSON.parse(await get(join(dir, deckHit))))
     assert.deepEqual(byId.get('deck-sampled').value, { ...dockSurface, seed: 0 })
     assert.deepEqual(byId.get('deck-shift').value, byId.get('deck-sampled').value)
+    assert.equal(byId.get('brass-plan').value.sequence.peak, 24)
+    assert.deepEqual(
+      byId.get('shower-at').value.map((x) => [x.index, x.frame.time]),
+      [
+        [0, 0.25],
+        [1, 0.1],
+      ],
+    )
+    assert.deepEqual(
+      byId.get('shower-gap').value.map((x) => x.index),
+      [1],
+    )
     for (const [id, , expected] of drops.examples) assert.deepEqual(byId.get(id).value, expected)
     assert.deepEqual(byId.get('metal-water').value, streaks)
     assert.deepEqual(

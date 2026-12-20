@@ -1090,6 +1090,25 @@ node -e "require('node:assert/strict').deepEqual(require('./spray-again.json'),r
 
 `create vfx-motion stationary`는 움직이지 않는 입자를 선언한다. `spray`의 `--speed`에는 m/s 단위의 식이나 범위, `--spread`에는 deg 또는 rad 단위의 반각을 쓴다. 반경과 불투명도에는 한 번 재생하는 `once` 트랙이 필요하다. `compose vfx-layer`로 의존 대상과 지연을 거듭 추가할 수 있다. 모든 의존 대상의 존재 여부와 순환은 효과로 합친 시점에 검사한다.
 
+### 겹친 충격을 같은 시각에서 읽기
+
+`examples/ricochet.vfx-sequence.json`에는 벽에 부딪히는 불꽃 묶음 두 개가 있다. `--at`은 기록 전체에서의 시각이다. `frames`의 `index`는 기록 순서, `at`은 해당 묶음의 발생 시각, `frame.time`은 발생 후 경과한 시간이다.
+
+```sh
+everlight validate vfx-sequence -f examples/ricochet.vfx-sequence.json --pass-through |
+  everlight compile vfx-sequence --stdin --pass-through > ricochet.json
+everlight inspect vfx-sequence -f ricochet.json --at 500ms --pass-through > ricochet-at.json
+everlight query vfx-sequence -f ricochet.json --at 600ms --pass-through > ricochet-later.json
+everlight query vfx-sequence -f ricochet.json --at 250ms --pass-through > ricochet-early.json
+node -e "const a=require('node:assert/strict'), hit=require('./ricochet-at.json')
+  a.deepEqual(hit.sequence,{effect:'Brass',bursts:2,duration:0.75,peak:24})
+  a.deepEqual(hit.frames.map(f=>[f.index,f.at,f.frame.time]),[[0,0.25,0.25],[1,0.4,0.1]])
+  a.deepEqual(require('./ricochet-later.json').map(f=>f.index),[1])
+  a.deepEqual(require('./ricochet-early.json').map(f=>f.index),[0])"
+```
+
+`inspect vfx-sequence`는 `--at`을 생략하면 계획 요약만 돌려준다. `--inspector`로 `effect`, `bursts`, `duration`, `peak`를 읽을 수 있다. `query vfx-sequence`의 기본 시각은 0초다. 지연 중인 효과도 슬롯을 예약하지만 그 시각에 보이는 입자가 없으면 결과에서 빠진다. 재생 시각을 앞뒤로 바꿔도 기록은 그대로다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.

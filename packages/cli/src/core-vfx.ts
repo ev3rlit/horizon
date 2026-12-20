@@ -15,6 +15,10 @@ import { objectSchema, variant } from './schema-variants.js'
 export { vfxSchema, sparks }
 export {
   compileVfxResult,
+  compileVfxSequenceResult,
+  inspectVfxSequence,
+  vfxSequenceSchema,
+  type BurstFrame,
   inspectVfx,
   emissionSchema,
   space,
