@@ -640,6 +640,7 @@ async function inspect() {
   }
   const tag = document && typeof document === 'object' && 'kind' in document ? document.kind : undefined
   const wiring = tag === 'signals' ? compileSignals(document) : undefined
+  const links = wiring?.links ?? scenario?.links
   const part =
     tag === 'meter'
       ? compileMeter(document)
@@ -674,7 +675,7 @@ async function inspect() {
     ok: outcome.ok,
     ...(!outcome.ok && { error: outcome.error, issues: [outcome.error] }),
     kind: part?.ir.kind ?? (wiring ? 'signals' : scenario ? 'scenario' : 'game'),
-    ...(wiring && { links: wiring.links }),
+    ...(links && { links }),
     ...(scenario && { inputs: scenario.ir.inputs }),
     time: clock?.timeAt(seconds(run.time)),
     seed,

@@ -10,6 +10,7 @@ import {
   type InstantSpec,
 } from './chrono/index.js'
 import type { Part } from './composition/dsl.js'
+import { withParts, type ResultPart } from './composition/parts.js'
 import { expandGame, type GameLibrary, type TraceSource } from './composition/library.js'
 import { CompositionError, ticks } from './composition/plan.js'
 import { checkValue } from './composition/fields.js'
@@ -22,10 +23,17 @@ import {
   type Seconds,
 } from './composition/schema.js'
 import { compileGame } from './composition/simulation.js'
+import {
+  compileSignalsResult,
+  signals,
+  wiringSchema,
+  type Wiring,
+  type SignalLink,
+} from './signals/index.js'
 import { querySchema, type Query } from './game-data/schema.js'
 import type { Catalogs } from './game-data/catalog.js'
 import { checkTree, freeze } from './declarations.js'
-import { attempt, EngineFault } from './result.js'
+import { attempt, EngineFault, type Result } from './result.js'
 import type { CompileOptions } from './composition/algebra.js'
 
 const header = {
@@ -47,6 +55,7 @@ const orderRow = scheduled.extend({ id: z.union([z.string(), z.number()]).option
 export const sourceSchema = z.strictObject({
   ...header,
   schemaVersion: z.int().positive().optional(),
+  wiring: wiringSchema.optional(),
   compose: z.array(feature).min(1).max(1024),
   inputs: z
     .array(z.union([scheduled, orders]))
@@ -61,7 +70,7 @@ export type ScenarioIR = z.infer<typeof programSchema>
 type Config = { clock: ClockSpec; seed?: number; schemaVersion?: number }
 type Call = { use: string; options: unknown } | { use: string; from: Query }
 export type Moment = Seconds | InstantSpec | string
-export type ScenarioPart = Call | z.infer<typeof scheduled> | z.infer<typeof orders>
+export type ScenarioPart = Call | Wiring | z.infer<typeof scheduled> | z.infer<typeof orders>
 
 /** Calendar and catalog references are resolved during authoring, never on the hot path. */
 export const cueAt = (at: Moment, event: string, value: EventValue = 1, entity?: string) =>
@@ -71,13 +80,35 @@ export const cuesFrom = (from: Query) => ({ from })
 export function scenario(base: Config | Scenario, ...parts: Part<ScenarioPart>[]): Scenario {
   const compose: Call[] = 'compose' in base ? [...base.compose] : []
   const inputs = 'inputs' in base ? [...base.inputs] : []
+  const previous = 'wiring' in base ? base.wiring : undefined
+  let wiring = previous && { ...previous, bindings: [...previous.bindings] }
   for (const part of parts.flat()) {
     if ('use' in part) compose.push(part)
-    else inputs.push(part)
+    else if ('kind' in part) {
+      if (part.kind !== 'wiring' || !Array.isArray(part.bindings)) wiringSchema.parse(part)
+      if (wiring && wiring.id !== part.id)
+        throw new CompositionError(
+          ['wiring', 'id'],
+          '한 시나리오의 연결 그룹에는 같은 이름이 필요합니다.',
+          'signal.group',
+          'validation',
+        )
+      wiring ??= { ...part, bindings: [] }
+      for (const binding of part.bindings) wiring.bindings.push(binding)
+    } else inputs.push(part)
   }
-  const doc = { ...base, version: 1, kind: 'scenario', compose, inputs }
+  const doc = { ...base, version: 1, kind: 'scenario', compose, inputs, ...(wiring && { wiring }) }
   checkTree(doc)
   return freeze(sourceSchema.parse(doc))
+}
+
+export function scenarioResult(
+  base: Config | Scenario | Result<Config | Scenario>,
+  ...parts: ResultPart<ScenarioPart>[]
+) {
+  return withParts<Config | Scenario | ScenarioPart, Scenario>([base, ...parts], ([config, ...items]) =>
+    scenario(config as Config | Scenario, items as ScenarioPart[]),
+  )
 }
 
 export type ScenarioSources = CompileOptions & {
@@ -133,6 +164,7 @@ export function compileScenario(
       throw new CompositionError(path, '조회한 행이 없습니다. ' + query.select.collection)
     return rows
   }
+  const origins: { entities: Path[]; systems: Path[] } = { entities: [], systems: [] }
   function expand(source: Scenario) {
     if (!features) throw new CompositionError(['compose'], '기능 라이브러리가 필요합니다.')
     const calls: { use: string; options: unknown }[] = []
@@ -158,11 +190,15 @@ export function compileScenario(
       return expandGame(
         features,
         { version: 1, compose: calls },
-        traceSource &&
-          ((group, index, path) => {
-            const call = path[1]
-            if (typeof call === 'number' && paths[call]) traceSource(group, index, paths[call])
-          }),
+        traceSource || source.wiring
+          ? (group, index, path) => {
+              const call = path[1]
+              if (typeof call !== 'number' || !paths[call]) return
+              const origin = paths[call]
+              if (source.wiring) origins[group][index] = origin
+              traceSource?.(group, index + Number(!!source.wiring && group === 'entities'), origin)
+            }
+          : undefined,
       )
     } catch (error) {
       if (
@@ -189,7 +225,32 @@ export function compileScenario(
       )
     }
   }
-  const plan = compileGame('game' in doc ? doc.game : expand(doc), { algebra })
+  let links: readonly SignalLink[] | undefined
+  function link(source: Scenario | ScenarioIR) {
+    if ('game' in source) return compileGame(source.game, { algebra })
+    const base = expand(source)
+    if (!source.wiring) return compileGame(base, { algebra })
+    const { id, bindings } = source.wiring
+    const result = compileSignalsResult(signals(id, base, bindings), { algebra })
+    if (!result.ok) {
+      const { error } = result
+      const [where, group, index] = error.path
+      if (where === 'game') {
+        const origin =
+          (group === 'entities' || group === 'systems') && typeof index === 'number'
+            ? origins[group][index]
+            : undefined
+        throw new EngineFault({ ...error, path: origin ?? ['compose'] })
+      }
+      throw new EngineFault({ ...error, path: ['wiring', ...error.path] })
+    }
+    const wired = result.value
+    const project = wired.sourcePath
+    traceSource?.('entities', 0, ['wiring'], (path) => ['wiring', ...project(path)])
+    links = wired.links
+    return wired.game
+  }
+  const plan = link(doc)
   const inputs: GameInput[] = []
   function append({ at, ...input }: z.infer<typeof scheduled>, path: Path) {
     if (inputs.length >= 4096) throw new CompositionError(path, '입력은 4,096개까지 사용할 수 있습니다.')
@@ -222,5 +283,5 @@ export function compileScenario(
   checkTree(ir)
   const bound = plan.withInputs({ seed: ir.seed, inputs: ir.inputs })
   if (!bound.ok) throw new EngineFault(bound.error)
-  return Object.freeze({ ...bound.value, ir, clock, plan, elapsedAt })
+  return Object.freeze({ ...bound.value, ir, clock, plan, elapsedAt, ...(links && { links }) })
 }

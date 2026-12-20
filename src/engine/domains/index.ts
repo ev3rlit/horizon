@@ -9,6 +9,7 @@ export type { GamePort, Hit, Presentation, Receipt } from './execution.js'
 export * from './physics.js'
 export * from './audio.js'
 export * from './motion.js'
+export { domainFeatures } from './features.js'
 export * from './schema.js'
 
 export function compileDomain(source: unknown) {

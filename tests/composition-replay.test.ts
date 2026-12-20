@@ -258,7 +258,15 @@ test('Machine interface round trips YAML and JSON, reproduces replay and emits s
     const names = cli('--catalog').properties.compose.items.oneOf.map(
       (item: { properties: { use: { const: string } } }) => item.properties.use.const,
     )
-    assert.deepEqual(names, ['traveller', 'crosswind', 'meridian', 'polarRelay', 'deformationLab'])
+    assert.deepEqual(names, [
+      'traveller',
+      'crosswind',
+      'meridian',
+      'polarRelay',
+      'deformationLab',
+      'audioMeter',
+      'verticalBody',
+    ])
     const json = join(temp, 'expedition.json')
     writeFileSync(json, JSON.stringify(ir))
     const a = cli(input, replay, '--at=5.5', '--trace')

@@ -197,6 +197,58 @@ assert.deepEqual([...shift.value].map(f => f.tick), [0, 1000000, 2000000, 250000
 
 조회 결과가 비어 있거나 카탈로그 버전, 행, 시각 또는 이벤트가 잘못되면 원본 경로를 보고합니다. 최대 기능 호출 1,024건과 입력 4,096건은 펼친 후의 길이입니다. `npm run data:build`는 프로젝트의 `works/*.scenario.yaml`, `.yml`, `.json`을 새 데이터로 컴파일해 확인한 뒤 카탈로그를 교체합니다. [시나리오 스키마](scenario.schema.json)는 `everlight-engine/schemas/scenario.json`에서도 읽을 수 있습니다.
 
+### 시나리오에서 음량과 중력 연결하기
+
+`wire`는 게임을 아직 만들지 않은 단계에서 [신호 연결](signals.ko.md)을 묶습니다. `scenario`에 같은 이름의 묶음을 더하면 기존 선언 순서대로 이어집니다. `compileScenarioResult`가 카탈로그와 기능을 펼친 뒤 주소와 단위, 범위, 시계를 대조합니다. 등록할 기능은 호스트가 `library`로 정합니다. 기본 검사기에는 `audioMeter`와 `verticalBody`가 포함됩니다.
+
+아래 예제는 시나리오 원문을 YAML로 출력합니다. 시계에서 30분이 지나면 실행 시간은 0.5초입니다. 같은 시각의 타이머가 끝난 뒤 진폭이 0.5로 바뀌므로 중력은 31번째 물리 틱부터 11 m/s²입니다. 1초가 되면 높이는 97.875 m입니다.
+
+```js
+import assert from 'node:assert/strict'
+import { clock, instant, rate } from 'everlight-engine/time'
+import { frequency, library, ref } from 'everlight-engine/composition'
+import { audioMeter, verticalBody, compileMeter, compileMotion, domainFeatures } from 'everlight-engine/domains'
+import { quantity, normalized, accelerationRange } from 'everlight-engine/units'
+import { cadence, atTick, remap, bind, wireResult } from 'everlight-engine/signals'
+import { scenarioResult, cueAt, compileScenarioResult } from 'everlight-engine/scenario'
+import { declarationWriter } from 'everlight-engine/authoring'
+
+const features = library(domainFeatures)
+const physics = cadence('physics', frequency(60))
+const input = cadence('recording', frequency(2))
+const shape = { height: quantity('m', 100), gravity: quantity('m/s2', 4), accepts: accelerationRange(0, 20) }
+const music = compileMeter(audioMeter('Music', input))
+const rock = compileMotion(verticalBody('Rock', physics, shape))
+const gravityFrom = source => remap(atTick(physics, source), normalized(), accelerationRange(2, 20))
+const story = scenarioResult(
+  { clock: clock(instant('2026-12-19T23:00:00Z'), rate('1h')) },
+  features.use('audioMeter', { id: 'Music', clock: input }),
+  features.use('verticalBody', { id: 'Rock', clock: physics, ...shape }),
+  wireResult('Link', bind(rock.gravity, gravityFrom(music.amplitude))),
+  cueAt('2026-12-19T23:30:00Z', 'amplitudeSample', { level: 0.5 }, 'Music'),
+)
+if (!story.ok) assert.fail(JSON.stringify(story.error))
+const compiled = compileScenarioResult(story.value, { features })
+if (!compiled.ok) assert.fail(JSON.stringify(compiled.error))
+const offline = compileScenarioResult(JSON.parse(JSON.stringify(compiled.value.ir)))
+if (!offline.ok) assert.fail(JSON.stringify(offline.error))
+const run = offline.value.create()
+run.advanceTo(1)
+assert.ok(Math.abs(run.read(ref('Rock', 'height')) - 97.875) < 1e-9)
+run.dispose()
+const yaml = declarationWriter('yaml')(story.value)
+if (!yaml.ok) assert.fail(JSON.stringify(yaml.error))
+console.log(yaml.value)
+```
+
+`wireResult`와 `scenarioResult`는 앞에서 실패한 부품을 받으면 그 오류를 그대로 반환합니다. 연결 그룹 이름을 섞으면 `signal.group`, 같은 값을 두 번 쓰면 컴파일 시 `signal.writer`가 발생합니다. 원문에는 `wiring.bindings`와 기능 옵션이 남습니다. 배포용 `--ir`에는 연결 규칙이 일반 게임 규칙으로 포함되어 원래 기능 목록 없이 재생할 수 있습니다. 원음은 포함하지 않습니다.
+
+```sh
+npm exec -- everlight-inspect drop.scenario.yaml --at=1s --trace
+npm exec -- everlight-inspect drop.scenario.yaml --ir > drop.json
+npm exec -- everlight-inspect drop.json --verify
+```
+
 ## 5. 재현과 호환 범위
 
 ```sh

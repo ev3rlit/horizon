@@ -3,6 +3,7 @@ import { asIssue, causedBy, issue, type EngineIssue } from './result.js'
 import {
   compileGame,
   expandGame,
+  ref,
   restoreGame,
   type GamePlan,
   type GameInput,
@@ -97,6 +98,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     }
     const source = 'read' in input ? input : read(input)
     let wiring: SignalPlan | undefined
+    let links: SignalPlan['links'] | undefined
     const failure = (error: EngineIssue): ReviewFailure => ({
       ok: false,
       error,
@@ -139,10 +141,10 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
           entities: run.ir.entities.length,
           rules: run.graph.rules.length,
           ...(lock && { plugins: lock }),
-          ...(wiring && {
+          ...(links && {
             signals: {
-              bindings: wiring.links.length,
-              clocks: new Set(wiring.links.map((x) => x.rule)).size,
+              bindings: links.length,
+              clocks: new Set(links.map((x) => x.rule)).size,
             },
           }),
           ...(save && {
@@ -157,13 +159,12 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         if (!execute) return linked
         const step = run.tryAdvanceTo(time)
         if (!step.ok) return failure(step.error)
-        if (wiring && linked.signals) {
-          const { ir, links } = wiring
-          linked.signals.values = links.slice(0, 8).map(({ index, target, output }) => ({
-            target,
-            value: run.read(ir.bindings[index].target.ref),
-            unit: output.unit,
-          }))
+        if (links && linked.signals) {
+          linked.signals.values = links.slice(0, 8).map(({ target, output }) => {
+            // Component and entity IDs exclude the address separator.
+            const [entity, component] = target.split('.')
+            return { target, value: run.read(ref(entity, component)), unit: output.unit }
+          })
         }
         return { ...linked, time: run.time, outputs, recovered }
       } finally {
@@ -259,6 +260,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         kind = 'scenario'
         const compiled = compileScenario(doc, { features, data, traceSource: source.trace })
         plan = compiled.plan
+        links = compiled.links
         seed = compiled.ir.seed
         inputs = compiled.ir.inputs
       } else if (object && 'terrain' in object) {
@@ -275,6 +277,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
       } else if (tag === 'signals') {
         kind = 'signals'
         wiring = compileSignals(doc)
+        links = wiring.links
         plan = wiring.game
       } else if (tag === 'domain') {
         kind = 'domain'

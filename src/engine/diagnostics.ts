@@ -36,9 +36,10 @@ const samePath = (a: SourcePath, b: SourcePath) =>
 export function declarationSource(text: string, format: 'json' | 'yaml', file?: string) {
   const parser = sourceText(text, format)
   const document = attempt(parser.read, 'validation', 'declaration.invalid')
-  const calls: { entities: SourcePath[]; systems: SourcePath[] } = { entities: [], systems: [] }
-  const trace: TraceSource = (group, index, origin) => {
-    calls[group][index] = [...origin]
+  type CallSite = { origin: SourcePath; project?: (path: SourcePath) => SourcePath }
+  const calls: { entities: CallSite[]; systems: CallSite[] } = { entities: [], systems: [] }
+  const trace: TraceSource = (group, index, origin, project) => {
+    calls[group][index] = { origin: [...origin], project }
   }
   let position: ReturnType<typeof lineIndex> | undefined
 
@@ -66,7 +67,9 @@ export function declarationSource(text: string, format: 'json' | 'yaml', file?: 
     )
       source = ['snapshot', ...path]
     if (!base.length && (group === 'entities' || group === 'systems') && typeof index === 'number') {
-      origin = project?.([...path]) ?? calls[group][index]
+      const site = calls[group][index]
+      const map = project ?? site?.project
+      origin = map?.([...path]) ?? site?.origin
       if (origin) source = [...origin]
       else if (!parser.range([group])) {
         for (const prefix of [['game'], ['simulation', 'game'], ['snapshot', 'game']]) {

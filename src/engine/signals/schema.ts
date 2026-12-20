@@ -60,12 +60,15 @@ const bindingSchema = z.strictObject({
   target: inletSchema,
   signal: signalSchema,
 })
+const bindings = z.array(bindingSchema).min(1).max(4096)
+export const wiringSchema = z.strictObject({ kind: z.literal('wiring'), id, bindings })
+export type Wiring = z.infer<typeof wiringSchema>
 export const signalsSchema = z.strictObject({
   kind: z.literal('signals'),
   version: z.literal(1),
   id,
   game: gameSchema,
-  bindings: z.array(bindingSchema).min(1).max(4096),
+  bindings,
 })
 export type Signals = z.infer<typeof signalsSchema>
 export type Binding = z.infer<typeof bindingSchema>
@@ -168,6 +171,16 @@ export function bind<U extends Unit, C extends Cadence, F extends string>(
   input: Signal<NoInfer<U>, NoInfer<C>, NoInfer<F>>,
 ): Binding {
   return { kind: 'bind', target, signal: input }
+}
+/** Describe connections independently of the game that will provide the ports. */
+export function wire(base: string | Wiring, ...parts: Part<Binding>[]): Wiring {
+  const group = typeof base === 'string' ? { kind: 'wiring' as const, id: base, bindings: [] } : base
+  return { ...group, bindings: [...group.bindings, ...parts.flat()] }
+}
+export function wireResult(base: string | Wiring | Result<Wiring>, ...parts: ResultPart<Binding>[]) {
+  return withParts<string | Wiring | Binding, Wiring>([base, ...parts], ([group, ...bindings]) =>
+    wiringSchema.parse(wire(group as string | Wiring, bindings as Binding[])),
+  )
 }
 type NewWiring = [id: string, game: Game, ...bindings: Part<Binding>[]]
 type MoreWiring = [previous: Signals, ...bindings: Part<Binding>[]]

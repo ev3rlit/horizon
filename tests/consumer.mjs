@@ -169,6 +169,18 @@ try {
     day.timeAt(duration('1s500ms'))
     const spec = scenario({clock:day.ir},{use:'gauge',options:{id:'Snow'}},cueAt('20s','sample'))
     const whenOpen: number = compileScenario(spec).elapsedAt('20s')
+    import {library} from 'everlight-engine/composition'
+    import {domainFeatures} from 'everlight-engine/domains'
+    import {wireResult} from 'everlight-engine/signals'
+    import {scenarioResult, type Scenario} from 'everlight-engine/scenario'
+    const domain = library(domainFeatures)
+    const falling: Result<Scenario> = scenarioResult({clock:day.ir},
+      domain.use('audioMeter',{id:'Radio',clock:monitor.ir.clock}),
+      domain.use('verticalBody',{id:'Body',clock:physics,height:body.ir.height,gravity:body.ir.gravity,accepts:body.ir.accepts}),
+      wireResult('Wire',bind(body.gravity,gravityFrom(monitor.amplitude))))
+    if (falling.ok) compileScenario(falling.value,{features:domain})
+    // @ts-expect-error A cadence is required to place this feature on the measurement clock.
+    domain.use('audioMeter',{id:'Radio'})
     // @ts-expect-error Require a branded duration, a text duration or a declared instant.
     cueAt(1, 'sample')
     // @ts-expect-error A raw number is not a duration.
@@ -298,7 +310,8 @@ try {
   for (const [i, block] of toolsGuide.split('```js\n').slice(1).entries()) {
     const script = 'tools-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
-    run(script)
+    const text = run(script)
+    if (block.includes('wireResult(')) await writeFile(join(root, 'drop.scenario.yaml'),text)
   }
   const domainGuide = await readFile(join(root, 'node_modules', name, 'docs/domains.ko.md'), 'utf8')
   for (const [i, block] of domainGuide.split('```js\n').slice(1).entries()) {
@@ -436,6 +449,16 @@ try {
   assert.equal(drop.kind,'verticalBody')
   assert.ok(Math.abs(drop.state.values['Cargo.height']-92)<1e-9)
   assert.deepEqual(inspect('fall.motion.json','--ir').entities.map(item=>item.id),['Cargo'])
+  const connected = inspect('drop.scenario.yaml','--at=1s','--trace')
+  assert.equal(connected.kind,'scenario')
+  assert.equal(connected.links[0].target,'Rock.gravity')
+  assert.equal(connected.state.values['Rock.gravity'],11)
+  assert.ok(Math.abs(connected.state.values['Rock.height']-97.875)<1e-9)
+  const dropProgram = inspect('drop.scenario.yaml','--ir')
+  assert.ok(!('wiring' in dropProgram) && !('compose' in dropProgram))
+  await writeFile(join(root,'drop.json'),JSON.stringify(dropProgram))
+  assert.deepEqual(inspect('drop.json','--at=1s').state,connected.state)
+  assert.equal(inspect('drop.json','--verify').ok,true)
   const harborReport = inspect('harbor.trials.json')
   assert.equal(harborReport.ok, true)
   assert.deepEqual(harborReport.runs[0].result.value.values['Harbor.stock'], [4, 4, 4])

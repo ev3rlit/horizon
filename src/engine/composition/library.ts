@@ -8,7 +8,13 @@ import type { SourcePath } from '../result.js'
 
 type ExpandedPart = (call: number, part: number) => void
 export type GameLibrary = { expand(document: unknown, record?: ExpandedPart): readonly GamePart[] }
-export type TraceSource = (group: 'entities' | 'systems', index: number, origin: SourcePath) => void
+export type TraceSource = (
+  group: 'entities' | 'systems',
+  index: number,
+  origin: SourcePath,
+  // One generated controller may represent multiple source declarations.
+  project?: (path: SourcePath) => SourcePath,
+) => void
 
 /** An optional observer keeps source locations in the authoring process only. */
 export function expandGame(features: GameLibrary, document: unknown, trace?: TraceSource) {

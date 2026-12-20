@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 기능 확장 뒤 신호를 연결하는 시나리오와 단독 배포본
+
+- `0990724`에서 이어 `src/engine/{scenario,diagnostics,review,composition/library,signals/schema,units/index,domains/{features,index,motion}}.ts`, `works/features.ts`, `scripts/inspect-game.ts`, 시나리오·의도 스키마, `docs/time-and-data.ko.md`와 관련 테스트 3개를 갱신했다. CLI와 월드 파일, 소비 테스트의 다른 월드 두 줄은 보존했다. `wireResult`와 `scenarioResult`가 전달받은 실패를 보존한다. 기존 다섯 기능 순서를 유지하고 음량계와 수직 운동을 등록했다.
+- `tests/composition-scenario-wiring.test.ts`에서 YAML·JSON 원문, 등록된 라이브러리와 독립 라이브러리, 배포본의 재생·복원 및 오류 위치를 대조했다. 실행 0.5초에 들어온 진폭은 다음 60 Hz 물리 틱에서 반영됐다. 1초의 중력은 11 m/s², 높이는 97.875 m였다. 연결 규칙은 게임 IR로 내려가며 원문과 호스트 함수는 배포본에 들어가지 않는다.
+- `artifacts/engine/{scenario-wire-red,wire-result-red,wire-tests,wire-cases,wire-cli}.log`에 새 함수 부재, 생성 스키마와 목록 갱신 누락, 별도 CLI의 기존 응답 스키마가 추가 필드를 거부한 기록이 있다. 공개 응답 모양을 유지했다. `wire-{schemas,comp,cli2,isolated,full,consumer}.log`에서 `check`, `build:core`, `schema`, `worlds:check` 11개, `test:composition` 443건, CLI 타입 검사와 관련 19건, `npm test` 851건과 `test:consumer` 통과. 분리본에서 두 스키마 일치, 타입, 월드 9개와 회귀 32건 통과.
+- 다음 작업은 `artifacts/engine/forged-port.mjs`의 잘못된 연결 3개를 컴파일 단계에서 거부하는 것이다. `forged-port-before.log`에서 연결 양쪽이 서로 맞더라도 실제 기능의 단위·시계·방향과 어긋날 수 있었다. 중력에 진폭 0.5가 그대로 들어가 높이가 94.5 m 대신 99.75 m가 된다. 기능의 포트 계약을 직렬화해 비교하고 정상 재생을 보존한다.
+
 ## 2026-12-20 KST · PCM 진폭과 수직 운동을 신호로 연결하고 실제 녹음으로 대조
 
 - `0c7a70e` 이후 `src/engine/domains/{audio,motion,index}.ts`에 `audioMeter`와 `verticalBody`를 추가했다. RMS 또는 피크로 1~32채널의 정규화 PCM을 분석하고 ECS 입력으로 기록한다. 잘못된 블록은 스트림 상태에 반영하지 않는다. 한 물리 단계에서 높이와 속도가 같은 초기값을 읽는다. 자유 낙하만 다루며 지면 접촉과 공기 저항은 포함하지 않는다. 원음과 처리 중인 구간은 호스트가 소유한다.

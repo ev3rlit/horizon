@@ -16,19 +16,7 @@ import {
 } from '../units/index.js'
 import { checkRange, checkUnit, checkWithin } from '../units/range.js'
 
-type InitialValues<T> = {
-  height: T
-  velocity: T
-  gravity: T
-}
-export type Motion = InitialValues<z.infer<typeof measureSchema>> & {
-  kind: 'verticalBody'
-  version: 1
-  id: string
-  clock: Cadence
-  accepts: Range
-}
-export const motionSchema: z.ZodType<Motion> = z.strictObject({
+export const motionSchema = z.strictObject({
   kind: z.literal('verticalBody'),
   version: z.literal(1),
   id,
@@ -38,6 +26,10 @@ export const motionSchema: z.ZodType<Motion> = z.strictObject({
   gravity: measureSchema,
   accepts: rangeSchema,
 })
+export const motionOptions = motionSchema
+  .omit({ kind: true, version: true })
+  .extend({ velocity: measureSchema.default(quantity('m/s', 0)) })
+export type Motion = z.infer<typeof motionSchema>
 export type VerticalOptions = {
   height: Measure<'m'>
   velocity?: Measure<'m/s'>

@@ -26,10 +26,10 @@ export const quantitySchema = z.strictObject({
 })
 export type Quantity<U extends Unit = Unit> = Readonly<{ kind: 'quantity'; unit: U; value: number }>
 type Operation =
-  | { kind: 'sum' | 'difference' | 'times' | 'per'; left: Node; right: Node }
-  | { kind: 'convert'; source: Node; to: Unit }
-  | { kind: 'remap'; source: Node; from: Range; to: Range }
-type Node = Quantity | Operation
+  | { kind: 'sum' | 'difference' | 'times' | 'per'; left: MeasureNode; right: MeasureNode }
+  | { kind: 'convert'; source: MeasureNode; to: Unit }
+  | { kind: 'remap'; source: MeasureNode; from: Range; to: Range }
+export type MeasureNode = Quantity | Operation
 
 /** The inferred unit never enters the declaration. Recompute it from
  * validated operands when a document crosses a process boundary. */
@@ -38,7 +38,7 @@ export type Measure<U extends Unit = Unit> =
   Quantity<U> | (Readonly<Operation> & { readonly [evaluated]: U })
 const binaryKinds = z.enum(['sum', 'difference', 'times', 'per'])
 export const measureKindSchema = z.enum(['quantity', ...binaryKinds.options, 'convert', 'remap'])
-export const measureSchema: z.ZodType<Node> = z.lazy(() =>
+export const measureSchema: z.ZodType<MeasureNode, MeasureNode> = z.lazy(() =>
   z.discriminatedUnion('kind', [
     quantitySchema,
     z.strictObject({
@@ -88,7 +88,7 @@ export const remap = <U extends Unit, V extends Unit>(
   to: Range<V>,
 ) => operation<V>({ kind: 'remap', source, from, to })
 
-function reduce(node: Node, path: SourcePath): Quantity {
+function reduce(node: MeasureNode, path: SourcePath): Quantity {
   if (node.kind === 'quantity') {
     return quantity(node.unit, checkedValue(node.unit, node.value, [...path, 'value']))
   }

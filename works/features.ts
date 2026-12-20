@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { domainFeatures } from '../src/engine/domains'
 import {
   add,
   below,
@@ -82,4 +83,5 @@ export const featuresFor = (data: Catalogs) =>
         ),
       ({ force }) => contactLab(data, force),
     ),
+    ...domainFeatures,
   })
