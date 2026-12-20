@@ -28,6 +28,7 @@ const api = new Map([
   ['runtime', 'core'],
   ['elevation', 'core'],
   ['time', 'core'],
+  ['shot', 'core'],
   ['tasks', 'tasks'],
   ['ui', 'ui'],
   ['domains', 'domains'],

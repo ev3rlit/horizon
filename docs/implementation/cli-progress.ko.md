@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H117a · 카메라 경로와 저장한 시점의 독립 조회
+
+- `packages/cli/src/{core-camera,camera-frame,cameras,headless,index}.ts`, `build.mjs`, `tests/{camera.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `README.md`와 `guides/commands.ko.md`. `get|query|inspect camera`, `get|export|inspect bookmark`가 `defineWorld`와 공개 `cameraAt`·`FlyCamera`·`Transport`·`shot`을 사용한다. 지형과 게임을 로드하지 않고 시간·프레임·저장한 시점 중 하나를 선택한다. 경로 끝이 정수 프레임이 아닌 경우에도 실제 길이를 넘지 않는다.
+- 구현 전 4건 실패. Krossá의 경로와 북마크가 다르다는 가정은 틀려서, 동일한 경우와 Stokksnes의 `still`처럼 실제로 다른 경우를 모두 검사했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{camera,command-schema,completion-conditions,world-playback,constraint-review,surface-review}.test.ts` 24건 통과. 11개 월드의 경로 33개와 북마크 61개가 코어와 일치했다. `npm --prefix packages/cli run test:schemas` 736개 컴파일, 841건 승인·898건 거부. 설치 안내서 링크 79개와 15초 예제 통과.
+- H116c 전체 검사는 공유 코드의 `surfaceSummarySchema` 내보내기가 갱신되는 동안 437건 통과·76건 실패했다. 현재 소스에서 해당 가져오기와 표면 검사는 통과했다. 설치본 Chrome에서 `grip-preview`의 팔꿈치와 손목 회전에 약 3×10⁻¹⁶ 차이가 있었다. 다음은 그 부동소수점 오차만 허용하고 다른 모든 속성의 완전 일치를 유지한 뒤 전체 검사를 재실행한다. 현재 tarball은 `traceConstraints`를 포함하지만 새 표면 스키마는 아직 없다.
+
 ## 2026-12-20 KST · H116c · Studio와 같은 목표 관절 원문 위치
 
 - `packages/cli/src/{core,review}.ts`, `tests/{constraint-review.test.ts,schema-contracts.mjs}`, `README.md`, `guides/commands.ko.md`. `674d81f`의 Studio 어댑터와 같이 `reviewer().preview`에 `traceConstraints: true`를 요청한다. `posture.constraints`에는 손목과 목표 이름, 실행 결과, 의존 관계, 목표의 원문 구간이 포함된다. 동작 작성과 검토의 가이드 링크를 보강했다.

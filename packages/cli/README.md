@@ -51,7 +51,7 @@ node --import tsx packages/cli/src/main.ts inspect entity Scout --session summit
 | 신호와 화면 | [연결한 신호 읽기](guides/commands.ko.md#수신기-없이-승강대-높이-읽기) · [마커 예약](guides/commands.ko.md#마커를-조립하고-재예약-확인하기) · [상태에 따른 아이콘 회전](guides/commands.ko.md#승강대의-표시-바늘과-경과-시간-읽기) |
 | 입력과 세션 | [필드 검사](guides/commands.ko.md#입력-이벤트와-값의-범위-확인하기) · [입력 작성](guides/commands.ko.md#입력을-한-건씩-만들고-합치기) · [묶음 예약](guides/commands.ko.md#여러-입력을-한-시각에-예약하기) · [부분 전송과 재개](guides/commands.ko.md#묶음-일부를-보내고-이어서-실행하기) · [세션과 구독](guides/commands.ko.md#세션과-이벤트) |
 | 반복 실험 | [재생 명세](guides/commands.ko.md#입력과-관찰-시각을-한-문서로-넘기기) · [관찰 주기](guides/commands.ko.md#촬영-시각에-맞춰-관찰하기) · [여러 시드](guides/commands.ko.md#여러-시드로-실행하고-필요한-값만-모으기) · [관찰 시각 제한](guides/commands.ko.md#실험을-원하는-시각까지만-관찰하기) · [Node 작업자](guides/commands.ko.md#작업자를-지정해-같은-결과-얻기) |
-| 월드와 작업 공간 | [변경안 확정](guides/commands.ko.md#boreal-변경안-확정하기) · [구역 전환](guides/commands.ko.md#구역을-떠났다가-돌아오기) · [다른 프로세스에서 이어 하기](guides/commands.ko.md#다른-프로세스에서-부두로-돌아오기) · [작업 공간 편집](guides/commands.ko.md#작업-공간을-별도로-편집하기) |
+| 월드와 작업 공간 | [카메라와 북마크](guides/commands.ko.md#카메라-경로와-북마크-읽기) · [변경안 확정](guides/commands.ko.md#boreal-변경안-확정하기) · [구역 전환](guides/commands.ko.md#구역을-떠났다가-돌아오기) · [다른 프로세스에서 이어 하기](guides/commands.ko.md#다른-프로세스에서-부두로-돌아오기) · [작업 공간 편집](guides/commands.ko.md#작업-공간을-별도로-편집하기) |
 | 도메인과 네트워크 | [경로, 입력과 네트워크](guides/commands.ko.md#도메인-경로-입력과-네트워크) · [주문 항목](guides/commands.ko.md#고객이-지정할-수-있는-주문-항목-확인하기) · [로컬 방](guides/commands.ko.md#방을-저장하고-조회하기) |
 | 자동화와 확장 | [명령 파일](guides/commands.ko.md#명령-파일과-오류) · [파이프라인](guides/commands.ko.md#저장한-명령으로-파이프라인-만들기) · [매표소 확장](guides/sdk.ko.md#매표소-명령을-한-번에-등록하기) · [브라우저 작업자](guides/sdk.ko.md#브라우저에서-실험을-여러-작업자로-나누기) |
 

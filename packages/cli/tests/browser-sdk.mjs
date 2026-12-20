@@ -694,6 +694,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'view-frame',
+      verb: 'inspect',
+      resource: { kind: 'camera' },
+      arguments: { file: sceneFile, frame: 360 },
+    },
+    {
+      ...request,
       requestId: 'grip-chain',
       verb: 'export',
       resource: { kind: 'constraint', id: '0' },
@@ -1601,6 +1608,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       ['offset', 'slide', 'turn'],
     )
     assert.deepEqual(byId.get('ankle-rotation').value, byId.get('walker-ankle').value[2])
+    assert.deepEqual(byId.get('view-frame').value.pose.eye, [-42.5, 370, 1160])
+    assert.equal(byId.get('view-frame').value.timecode, '00:15:00')
     assert.deepEqual(byId.get('grip-chain').value, byId.get('grip-two').value)
     assert.deepEqual(byId.get('grip-preview').value.posture.pose.joints.Wrist.position, [1, 0, 0])
     assert.equal(byId.get('grip-clamp').value.constraints.results[0].residual, 1)

@@ -42,6 +42,7 @@ import { project } from './project.js'
 import { catalog } from './query.js'
 import { sessionResources } from './sessions.js'
 import { worldResources } from './world.js'
+import { cameraResources } from './cameras.js'
 import { Registry, type Resource } from './registry.js'
 
 export * from './protocol.js'
@@ -88,6 +89,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...trialResources,
     sourceReview,
     ...worldResources,
+    ...cameraResources,
     ...domainResources,
     ...networkResources,
     ...roomResources,

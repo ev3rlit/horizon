@@ -1883,6 +1883,26 @@ fi
 - `--navigation`의 비용·명령 오류는 경로 파일을 가리킨다. UI 패널을 합칠 때 중복 ID의 `path`는 합친 트리의 인덱스이며 `source`는 원래 패널 파일의 인덱스다. UI 입력은 `actions` 아래의 경로와 원본 배열의 위치를 함께 보존한다.
 - 경로와 범위는 문서를 읽은 시점 기준이다. 실행 중인 세션의 저장 상태만으로 최초 선언 파일의 위치를 추측하지 않는다.
 
+## 카메라 경로와 북마크 읽기
+
+카메라 조회에는 지형 생성이나 게임 실행이 필요 없다. `inspect camera`는 시간 코드와 전체 길이, 마지막 프레임을 보여 주고 `query camera`는 카메라의 위치·주시점·시야각을 반환한다.
+
+```sh
+pass=examples/starter.world.json
+everlight get camera -f "$pass" --pass-through > pass.keys.json
+everlight inspect camera -f "$pass" --frame 360 --json > pass.frame.json
+everlight query camera -f "$pass" --at 15s --pass-through > pass.pose.json
+node -e "const a=require('node:assert/strict'),view=require('./pass.frame.json').value
+  a.deepEqual([view.fps,view.lastFrame,view.timecode],[24,720,'00:15:00'])
+  a.equal(view.keys,require('./pass.keys.json').length)
+  a.deepEqual(view.pose,require('./pass.pose.json'))
+  a.deepEqual(view.pose.eye,[-42.5,370,1160])"
+```
+
+- `--frame`은 0부터 시작한다. `--at`은 초나 기간이다. `--bookmark`는 저장한 카메라와 프레임을 함께 사용한다. 셋 중 하나만 지정하며 생략하면 첫 프레임을 읽는다. 연속 시각을 가장 가까운 프레임으로 표시하므로 마지막 프레임의 시간이 경로 끝을 넘으면 실제 끝 시각을 사용한다.
+- 저장소에서 `everlight get bookmarks --world 04-stokksnes --json`으로 목록을 보고 `everlight inspect bookmark still --world 04-stokksnes --json`으로 복원한다. 카메라 경로의 같은 번호와 다른 시점일 수 있다. 원래 선언을 추출하려면 `export bookmark still`을 쓴다.
+- `--world 01-boreal`은 프로젝트의 `worlds/01-boreal.json`을 가리킨다. 다른 경로는 `--file`로, 전체 월드 JSON이나 YAML은 `--stdin`으로 읽을 수 있다.
+
 ## Boreal 변경안 확정하기
 
 ```sh

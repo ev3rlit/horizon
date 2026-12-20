@@ -15,7 +15,9 @@ import { loadRelief, relief } from './elevation.js'
 import { runFile } from './contracts.js'
 import { document, documents, publishDocument, edit, encode, expectRevision } from './documents.js'
 import { decode, readSource, source, type SourceDocument, type Diagnose } from './input.js'
-import { elapsed, eventFields, observe, play } from './program.js'
+import { eventFields, observe, play } from './program.js'
+import { worldTime } from './camera-frame.js'
+export { worldTime } from './camera-frame.js'
 import { checkCancelled, identifier, reject, text, type Environment } from './protocol.js'
 import { operation } from './registry.js'
 
@@ -84,16 +86,6 @@ const frameReport = z.strictObject({
   omitted: eventFields.omitted,
   diagnosticLocations: eventFields.diagnosticLocations,
 })
-export function worldTime(world: World, at?: string) {
-  const duration = world.camera.at(-1)!.at
-  const t = at === undefined ? duration : elapsed(at)
-  if (t > duration)
-    reject('world.duration', ['arguments', 'at'], '카메라 타임라인의 끝을 초과합니다.', {
-      duration,
-      requested: t,
-    })
-  return t
-}
 
 /** Consume the frame committed by Runtime. No canvas or device is created. */
 export function runWorld(resolve: WorldSource = worldDocument, defaultResource = false) {

@@ -701,6 +701,22 @@ try {
     request([...samplePose, '--measure', '-', '--driver', '3']),
     false,
   )
+  {
+    const world = ['--world', '03-krossa']
+    const pathFrame = await success(['inspect', 'camera', ...world, '--frame', '480'])
+    const free = await success(['query', 'camera', ...world, '--bookmark', 'braids'])
+    const bookmark = await success(['inspect', 'bookmark', 'braids', ...world])
+    assert.deepEqual(free.value, bookmark.value.pose)
+    await success(['get', 'camera', ...world])
+    await success(['get', 'bookmarks', ...world])
+    await success(['export', 'bookmark', 'braids', ...world])
+    const noLens = structuredClone(pathFrame)
+    delete noLens.value.pose.fov
+    sample(key('inspect', 'camera', 'response'), 'missing field of view', noLens, false)
+    const mixed = request(['query', 'camera', ...world, '--bookmark', 'braids'])
+    mixed.arguments.at = '20s'
+    sample(key('query', 'camera', 'command'), 'bookmark and explicit time', mixed, false)
+  }
   const stride = examples + 'stride.clip.yaml'
   for (const verb of ['validate', 'compile', 'inspect']) await success([verb, 'clip', '-f', stride])
   const pose = await success(['query', 'clip', '-f', stride, '--at', '750ms'])
