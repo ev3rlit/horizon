@@ -112,6 +112,7 @@ Bash에서는 `source node_modules/@everlight/cli/completions/everlight.bash`를
 ```sh
 ./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json
 node --import tsx --test packages/cli/tests/*.test.ts
+npm --prefix packages/cli run test:schemas
 npm --prefix packages/cli run test:consumer
 npm --prefix packages/cli run test:browser
 npm --prefix packages/cli run test:worlds
@@ -121,6 +122,8 @@ npm --prefix packages/cli run bench:authoring
 ```
 
 `test:audio`는 FFmpeg와 FFprobe를 사용해 저장소의 `water.ogg`와 `wind.ogg`를 디코딩한다. 파일과 파이프에서 같은 입력 기록이 나오는지 확인하고, 100ms별 실효값·피크를 FFmpeg의 `astats`와 대조한다. 물체의 마지막 높이·속도와 중간에 저장해 다시 시작한 결과도 확인한다. 측정 결과는 `artifacts/cli/field-audio.json`에 남긴다. 실행 명령 자체는 외부 디코더를 호출하지 않는다.
+
+`test:schemas`는 모든 명령과 응답의 JSON Schema를 임시 디렉터리에 내보내고 저장소의 Go 검사기로 독립 검증한다. Go와 `tools/game-data`의 모듈 캐시가 필요하다. 네트워크에서 새로 받지 않는다. 전체 스키마의 공통 요청·실패 형식과 Scout, 시나리오, 필드, 신호, 단위, PCM의 개별 사례를 확인한다. 코어 스키마 파일은 갱신하지 않는다.
 
 `bench:authoring`은 같은 드론의 복귀 행동을 [공개 API 코드](examples/flight.mjs)와 [명령 JSON](examples/flight.command.json)으로 만든다. 각 2회 준비 후 순서를 바꾸며 새 프로세스를 20회씩 실행한다. 두 결과의 IR, 직행·우회·도착 상태의 경로와 착륙 출력 1회를 확인한다. 잘못된 도착 행동도 검사가 잡는지 먼저 확인한다. `artifacts/cli/authoring.json`에 두 입력의 바이트 수와 줄 수, 프로세스 시작부터 결과 수신·공통 검사기의 첫 판단·모든 시나리오 검증까지의 시간을 따로 기록한다. 지도와 도메인은 양쪽이 공유한다.
 

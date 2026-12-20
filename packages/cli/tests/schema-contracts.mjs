@@ -1,0 +1,216 @@
+// Validate the command service's JSON output independently of Zod. The
+// repository's Go checker looks up ../../docs relative to its working
+// directory. Give it a disposable tree containing only CLI-owned exports.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { createRegistry, execute, operationSchema } from '../src/index.ts'
+import { parseArgv } from '../src/argv.ts'
+import { localEnvironment } from '../src/node.ts'
+import { workspaceResources } from '../src/workspace.ts'
+import { root, scout } from './process.ts'
+
+const registry = createRegistry(...workspaceResources)
+const env = localEnvironment(root, { permissions: ['read', 'filesystem', 'execute'] })
+const reports = join(root, 'artifacts/cli')
+await mkdir(reports, { recursive: true })
+const stage = await mkdtemp(join(reports, 'schemas-'))
+const cwd = join(stage, 'tools/game-data')
+const docs = join(stage, 'docs')
+const file = join(stage, 'check-schemas')
+const schemas = new Set()
+const cases = []
+const sample = (schema, label, input, valid) => {
+  assert.ok(schemas.has(schema), schema)
+  cases.push({ schema, label, input, valid })
+}
+const key = (verb, kind, side) => [verb, kind, side].join('_')
+function request(argv) {
+  return parseArgv(argv, registry, 'schema-check', root).command
+}
+async function success(argv) {
+  const command = request(argv)
+  const response = await execute(command, env, registry)
+  assert.ok(response.ok, JSON.stringify(response))
+  sample(key(command.verb, command.resource.kind, 'command'), 'valid request', command, true)
+  sample(key(command.verb, command.resource.kind, 'response'), 'actual result', response, true)
+  return response
+}
+try {
+  await mkdir(cwd, { recursive: true })
+  await mkdir(docs)
+  const probe = request(scout)
+  const failure = await execute({}, env, registry)
+  assert.equal(failure.ok, false)
+  for (const { kind, operations } of registry.list()) {
+    for (const { verb } of operations) {
+      for (const side of ['command', 'response']) {
+        const id = key(verb, kind, side)
+        assert.ok(!schemas.has(id), id)
+        schemas.add(id)
+        const doc = operationSchema(registry, verb, kind, side)
+        await writeFile(join(docs, id + '.schema.json'), JSON.stringify(doc))
+        if (side === 'command')
+          sample(
+            id,
+            'invalid protocol version',
+            { ...probe, verb, resource: { kind }, protocolVersion: '0' },
+            false,
+          )
+        else {
+          sample(id, 'actual rejection', failure, true)
+          sample(id, 'failure carrying a success value', { ...failure, value: {} }, false)
+        }
+      }
+    }
+  }
+  const examples = 'packages/cli/examples/'
+  const scoutDoc = JSON.parse(
+    await readFile(join(root, 'docs/features/verb-first-cli/inspect-scout.command.json'), 'utf8'),
+  )
+  sample(key('inspect', 'entity', 'command'), 'proposal example', scoutDoc, true)
+  sample(
+    key('inspect', 'entity', 'command'),
+    'accepted alias',
+    { ...scoutDoc, resource: { ...scoutDoc.resource, kind: 'ent' } },
+    true,
+  )
+  sample(
+    key('inspect', 'entity', 'command'),
+    'extra context revision',
+    { ...scoutDoc, context: { ...scoutDoc.context, expectedRevision: 'initial' } },
+    false,
+  )
+  const status = await success(scout)
+  assert.equal(status.value.status.values.speed, 3.2)
+  sample(
+    key('inspect', 'entity', 'response'),
+    'an invalid success value',
+    { ...status, value: 0 },
+    false,
+  )
+  const story = await success(['compile', 'scenario', '-f', examples + 'fall.scenario.yaml'])
+  sample(
+    key('compile', 'scenario', 'response'),
+    'invalid compiled clock',
+    { ...story, value: { ...story.value, clock: 0 } },
+    false,
+  )
+  await success(['simulate', 'scenario', '-f', examples + 'fall.scenario.yaml', '--at', '1s'])
+  await success(['inspect', 'field', '-f', examples + 'ridge.air.json'])
+  await success([
+    'query',
+    'field',
+    '-f',
+    examples + 'ridge.air.json',
+    '--point',
+    examples + 'ridge.point.json',
+    '--emit',
+    'measure',
+  ])
+  const outside = await execute(
+    request(['query', 'field', '-f', examples + 'ridge.air.json', '--point', '-']),
+    {
+      ...env,
+      stdin: async () => JSON.stringify({ space: { id: 'Ridge', unit: 'm' }, x: 0, z: 8 }),
+    },
+    registry,
+  )
+  assert.equal(outside.error.code, 'field.outside')
+  const [location] = outside.locations
+  sample(key('query', 'field', 'response'), 'coordinate error', outside, true)
+  sample(
+    key('query', 'field', 'response'),
+    'invalid source range',
+    { ...outside, locations: [{ ...location, start: { ...location.start, line: 0 } }] },
+    false,
+  )
+  await success(['compile', 'signals', '-f', examples + 'gravity.signals.yaml'])
+  await success(['compose', 'measure', 'convert', '-f', examples + 'cruise.measure.yaml', '--to', 'm/s'])
+  const meter = request(['query', 'meter', '-f', examples + 'music.meter.yaml', '--pcm', 'track.raw'])
+  for (const encoding of [undefined, 'document', 'f32le', 'unknown'])
+    for (const rate of [true, false])
+      for (const channels of [true, false]) {
+        const args = {
+          ...meter.arguments,
+          ...(encoding && { encoding }),
+          ...(rate && { sampleRate: 48000 }),
+          ...(channels && { channels: 2 }),
+        }
+        const valid =
+          encoding === 'f32le' ? rate && channels : encoding !== 'unknown' && !rate && !channels
+        sample(
+          key('query', 'meter', 'command'),
+          JSON.stringify(args),
+          { ...meter, arguments: args },
+          valid,
+        )
+      }
+  for (const op of ['convert', 'sum']) {
+    const command = request(['compose', 'measure', op, '--stdin'])
+    for (const to of [true, false])
+      for (const right of [true, false]) {
+        const args = {
+          ...command.arguments,
+          ...(to && { to: 'm' }),
+          ...(right && { with: 'distance.json' }),
+        }
+        sample(
+          key('compose', 'measure', 'command'),
+          JSON.stringify(args),
+          { ...command, arguments: args },
+          op === 'convert' ? to && !right : !to && right,
+        )
+      }
+  }
+  for (const [argv, valid] of [
+    [['create', 'recording', '-f', 'game.yaml', '--step', '1s'], true],
+    [['create', 'recording', '-f', 'game.yaml', '--step', '1s', '--frequency', '1'], false],
+    [['create', 'recording', '-f', 'game.yaml', '--window', '1s'], false],
+    [['create', 'recording', '-f', 'game.yaml', '--frequency', '1', '--window', '1s'], true],
+    [['create', 'port', 'Probe.x', '--direction', 'input', '--cadence', 'motion', '--stdin'], false],
+    [
+      [
+        'create',
+        'port',
+        'Probe.x',
+        '--direction',
+        'input',
+        '--cadence',
+        'motion',
+        '--frequency',
+        '60',
+        '--stdin',
+      ],
+      true,
+    ],
+  ]) {
+    const command = request(argv)
+    sample(key(command.verb, command.resource.kind, 'command'), argv.join(' '), command, valid)
+  }
+  execFileSync('go', ['build', '-mod=readonly', '-o', file, '../../tests/check-schemas.go'], {
+    cwd: join(root, 'tools/game-data'),
+    env: {
+      ...process.env,
+      GOCACHE: join(reports, 'go-build'),
+      GOWORK: 'off',
+      GOTOOLCHAIN: 'local',
+      GOPROXY: 'off',
+    },
+  })
+  const summary = execFileSync(file, [], { cwd, input: JSON.stringify(cases), encoding: 'utf8' })
+  const accepted = cases.filter((c) => c.valid).length
+  assert.equal(
+    summary.trim(),
+    schemas.size +
+      ' schemas compiled, ' +
+      accepted +
+      ' accepted, ' +
+      (cases.length - accepted) +
+      ' rejected',
+  )
+  process.stdout.write(summary)
+} finally {
+  await rm(stage, { recursive: true, force: true })
+}

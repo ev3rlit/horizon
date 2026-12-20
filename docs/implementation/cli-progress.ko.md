@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H80a · 별도 JSON Schema 구현으로 명령과 응답 검사
+
+- `packages/cli/tests/schema-contracts.mjs`, `package.json`, README. 기본·작업 공간 등록소의 각 요청과 응답을 격리 경로에 내보낸다. 코어 세션에서 제공한 `tests/check-schemas.go`를 `-mod=readonly`와 `GOPROXY=off`로 빌드해 별도 프로세스에서 검증한다. 저장소의 코어 스키마·Go 모듈과 배포 패키지는 수정하지 않는다.
+- `npm --prefix packages/cli run test:schemas` 통과. 269개 동작의 스키마 538개 컴파일, 수락 294건·거부 564건 모두 기대대로 판정(`phase-h80a-repeat.log`). 전체 요청·응답의 공통 오류 계약, 실제 Scout·낙하·공간 조회·신호·단위 결과, 잘못된 진단 위치, PCM 16가지, 녹화·포트 등의 인자 조합을 포함한다. 모든 개별 동작의 정상 실행을 의미하지 않는다. 개발자 검사에만 로컬 Go와 모듈 캐시가 필요하다.
+- 다음은 `query field --columns`를 `readMany`에 연결한다. 같은 위치의 개별 결과와 수치가 같고, 오류 한 건이 있으면 결과 없이 해당 인덱스를 가리켜야 한다.
+
 ## 2026-12-20 KST · H80 · 옵션 조합을 저장·연결·실행 전에 검사
 
 - `packages/cli/src/{conditions,registry,index,service,argv,cli}.ts`의 `conditions`를 `src/{measures,pcm,pcm-stream,port-authoring,recordings}.ts`에 적용하고 `tests/conditions.test.ts`와 두 가이드를 추가·갱신했다. 등록 시 참조 이름과 선택지를 검증하고 규칙 배열을 복사·동결한다. 같은 조건에서 도움말, 실행용 Zod 검사와 이식 가능한 `allOf`·`anyOf`를 생성한다.
