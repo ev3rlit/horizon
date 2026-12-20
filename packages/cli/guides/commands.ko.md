@@ -3364,6 +3364,46 @@ everlight rollback session summit -f five.json --expected-revision "$revision"
 - `--follow --limit 1 --timeout 5000`을 붙이면 다음 일치 이벤트까지 최대 5초간 기다린다. 대기 중 취소는 Ctrl+C다. 다른 프로세스도 같은 로컬 프로젝트를 지정해야 한다.
 - 실패의 `error.context.committed`는 엔진 내부에서 해당 입력이 남긴 효과다. `observed.applied`는 파일 저장 여부다. 일부 효과가 있던 실패도 파일 세션에는 게시하지 않는다.
 
+### 아이템의 저장 필드를 한 번에 변경하기
+
+`create change --store`는 실행 중인 엔티티의 문자열, 참조, 불리언, 맵, 배열 같은 저장 필드에 쓸 값을 JSON으로 받는다. 문자열 값은 `--value '"fine"'`처럼 따옴표까지 전달한다. 수치는 게임 규칙의 효과로 변경한다. 선언의 초기값은 `edit game`에서 따로 편집한다.
+
+아래 예제의 검은 `Stock.labels` 맵과 선택적인 `Stock.note` 필드를 가진다. 두 변경을 합친 뒤 엔진이 두 필드와 구조 버전을 함께 검사한다. 미리보기에서는 파일을 쓰지 않는다.
+
+```sh
+cat > sword.type.yaml <<'YAML'
+type: struct
+fields:
+  labels:
+    type: map
+    key: { type: string }
+    value: { type: string }
+    default: []
+  note: { type: string, optional: true, nullable: true }
+YAML
+everlight create component Stock --type sword.type.yaml --pass-through > stock-column.json
+everlight create entity Sword --pass-through |
+  everlight compose entity Sword --stdin --with stock-column.json --pass-through |
+  everlight create game --stdin --pass-through > smithy.game.json
+everlight create session smithy -f smithy.game.json --json > smithy.json
+base=$(node -p "require('./smithy.json').value.revision")
+layout=$(node -p "require('./smithy.json').value.structureRevision")
+everlight create change --at-revision "$layout" --store Sword.Stock.labels \
+  --value '[["rank","fine"],["hue","blue"]]' --pass-through > labels.changes.json
+everlight create change --store Sword.Stock.note --value null --pass-through |
+  everlight compose changes -f labels.changes.json --with - --pass-through > sword.changes.json
+everlight plan changes --session smithy -f sword.changes.json --read-only --json > smithy-preview.json
+everlight apply changes --session smithy -f sword.changes.json \
+  --expected-revision "$base" --json > smithy-applied.json
+everlight inspect entity Sword --session smithy --json > sword.json
+node -e "const a=require('node:assert/strict'), v=require('./sword.json').value.status.values
+a.deepEqual(require('./smithy-applied.json').value,{...require('./smithy-preview.json').value,applied:true})
+a.deepEqual(v['Stock.labels'],[['hue','blue'],['rank','fine']])
+a.equal(v['Stock.note'],null)"
+```
+
+`create changes -f`에는 기존 변경 한 건 또는 목록을 넣어도 된다. `--at-revision`은 목록 맨 앞에 구조 버전 조건을 추가한다. `compose changes`는 두 입력의 순서를 보존한다. 관계, 저장 필드와 이벤트 묶음을 함께 적용할 때도 하나라도 실패하면 전체를 게시하지 않는다. `watch events --session smithy --filter entity.store`에서 바뀐 엔티티, 컴포넌트와 필드 경로를 볼 수 있다.
+
 ### 같은 실행을 처음부터 다시 시작하기
 
 `restart session`은 세션을 만들 때 연결한 게임, 시드와 예약 입력을 사용해 0틱에서 다시 시작한다. 시나리오의 달력과 도메인의 행동 연결도 유지한다. 시작 뒤에 보낸 입력과 구조 변경은 재적용하지 않는다. 이벤트 이력의 순번은 계속 증가하므로 이전 커서에서 `session.restarted`를 볼 수 있다.

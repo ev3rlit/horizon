@@ -30,6 +30,7 @@ import {
   validateHistory,
   type Session,
 } from './checkpoints.js'
+import { changeRecipes } from './change-authoring.js'
 import { actionDiscovery, visibleActions } from './action-discovery.js'
 import { deliver, onError } from './delivery.js'
 import { readFile, runFile, state } from './contracts.js'
@@ -442,31 +443,34 @@ export const sendBatch = operation({
 const changes: Resource = {
   kind: 'change',
   aliases: ['changes'],
-  summary: 'An atomic batch of ECS structural changes',
-  operations: (['plan', 'apply'] as const).map((verb) =>
-    operation({
-      ...control,
-      verb,
-      session: 'required',
-      effect: verb === 'plan' ? 'preview' : 'edit',
-      previewPermissions: verb === 'plan' ? undefined : control.previewPermissions,
-      permissions: verb === 'plan' ? control.previewPermissions : [...control.permissions, 'edit'],
-      summary:
-        verb === 'plan'
-          ? 'Preview an ECS edit'
-          : 'Apply a validated batch to an explicit session revision',
-      args: z.strictObject({ ...source, ...(verb === 'apply' && { dryRun }) }),
-      result: publication,
-      run: (call, args) =>
-        transition(call, 'edited', verb === 'plan' || args.dryRun === true, async () => {
-          const input = await readSource(call.env, args)
-          const batch = input.interpret(changeSchema.parse)
-          const diagnose = overlaidSource(input.diagnose, ['changes'], input.diagnose)
-          return ({ run, accept }) =>
-            located(diagnose, () => ({ edit: accept(run.edit(batch)), changes: batch }))
-        }),
-    }),
-  ),
+  summary: 'Atomic structural edits, stored data and event batches',
+  operations: [
+    ...changeRecipes,
+    ...(['plan', 'apply'] as const).map((verb) =>
+      operation({
+        ...control,
+        verb,
+        session: 'required',
+        effect: verb === 'plan' ? 'preview' : 'edit',
+        previewPermissions: verb === 'plan' ? undefined : control.previewPermissions,
+        permissions: verb === 'plan' ? control.previewPermissions : [...control.permissions, 'edit'],
+        summary:
+          verb === 'plan'
+            ? 'Preview an ECS edit'
+            : 'Apply a validated batch to an explicit session revision',
+        args: z.strictObject({ ...source, ...(verb === 'apply' && { dryRun }) }),
+        result: publication,
+        run: (call, args) =>
+          transition(call, 'edited', verb === 'plan' || args.dryRun === true, async () => {
+            const input = await readSource(call.env, args)
+            const batch = input.interpret(changeSchema.parse)
+            const diagnose = overlaidSource(input.diagnose, ['changes'], input.diagnose)
+            return ({ run, accept }) =>
+              located(diagnose, () => ({ edit: accept(run.edit(batch)), changes: batch }))
+          }),
+      }),
+    ),
+  ],
 }
 const action: Resource = {
   kind: 'action',

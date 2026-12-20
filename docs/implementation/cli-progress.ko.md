@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E11 · 저장 필드와 소유권 변경을 하나의 트랜잭션으로 합성 (EML-2·4·6·8, 사례 B·C)
+
+- `src/{core-changes,change-authoring,sessions}.ts`, `tests/{change-authoring.test.ts,schema-contracts.mjs}`, `guides/commands.ko.md`. `create change --store Sword.Stock.labels --value '[]'`는 공개 `store`를 사용한다. `--at-revision`으로 구조 버전 조건을 앞에 붙인다. `compose changes`는 이벤트 묶음과 구조 변경을 순서대로 평탄화한다. 두 명령의 결과는 다시 합성하거나 `plan changes`와 `apply changes`에 보낼 수 있다. 저장 가능 여부, 맵 순서와 원자성은 기존 엔진에서 판정한다.
+- `artifacts/cli/phase-e11-store-before.log`는 미지원 3건. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{change-authoring,completion-conditions,structural-transaction}.test.ts` 통과 9/9. 검 소유권 Ana→Bea, 맵 정렬과 null 보존, 이력에 값 없이 필드 경로만 기록, 잘못된 마지막 저장 3건은 파일 전체 불변. 두 번째 입력의 없는 키는 `path`에 누락 키까지, `source`에 실제 부모 위치를 보고한다.
+- `npm --prefix packages/cli run test:schemas` 1,055개 컴파일, 1,682개 수락, 1,848개 거절. `phase-e11-{guards,schemas}.log`와 `phase-e11-sample.path`의 문서 예제 및 링크 147개 통과. 새 엔진 패키지로 독립 소비자 검사 중이다. 다음은 같은 실행에서 원본 위치, 생성 초기값과 현재 필드 값을 나란히 확인하는 작업이다.
+
 ## 2026-12-20 KST · E10 · 실행 시작점과 저장 상태 분리 (EML-10, 사례 A)
 
 - `src/{sessions,checkpoints,journal}.ts`, `tests/model-restart.test.ts`, `guides/commands.ko.md`. `restart session <id>`는 원본 파일을 읽지 않고 처음 연결한 게임과 시드, 예약 입력으로 0틱까지 실행한다. 편집·롤백으로 이 세 값이 달라진 동안에만 시작 입력을 체크포인트와 따로 보관한다. 미리보기와 실제 적용은 같은 복원 검사를 거치며 게시할 때 파일 리비전을 요구한다. 기존 이벤트 순번은 유지한다.

@@ -691,6 +691,37 @@ try {
     '--emit',
     'measure',
   ])
+  {
+    const args = [
+      'create',
+      'change',
+      '--store',
+      'Sword.Stock.info.note',
+      '--value',
+      'null',
+      '--at-revision',
+      '7',
+    ]
+    const stored = await success(args)
+    assert.equal(stored.value[1].value, null)
+    const composed = await success(['compose', 'changes', '-f', 'guard.json', '--with', '-'], {
+      ...env,
+      read: async () => JSON.stringify(stored.value[0]),
+      stdin: async () => JSON.stringify(stored.value.slice(1)),
+    })
+    assert.deepEqual(composed.value, stored.value)
+    for (const [reason, options] of [
+      ['typed value missing', args.slice(0, 4)],
+      ['unqualified field', ['create', 'change', '--store', 'Stock', '--value', 'false']],
+      ['file plus store', [...args, '-f', 'bad.json']],
+      ['invalid revision', [...args.slice(0, -1), '0']],
+      ['standalone value', ['create', 'change', '--stdin', '--value', 'false']],
+    ])
+      sample(key('create', 'change', 'command'), reason, request(options), false)
+    const invalid = structuredClone(composed)
+    delete invalid.value[1].target.entity
+    sample(key('compose', 'change', 'response'), 'missing owner in the stored field', invalid, false)
+  }
   const started = await success([
     'create',
     'component',
