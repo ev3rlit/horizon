@@ -299,6 +299,48 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
     await close(measure)
     const wireUri = 'untitled:gravity.signals.json'
     const tick = { kind: 'cadence', id: 'physics', trigger: { kind: 'frequency', count: 60, window: 1 } }
+    const microphone = 'untitled:music.meter.yaml'
+    const recording = [
+      'kind: meter',
+      'version: 1',
+      'id: Music',
+      'clock: { kind: cadence, id: audio, trigger: {kind: frequency, count: 2, window: 1} }',
+      'analysis: { kind: pe }',
+    ]
+    const badMode = (await open(microphone, 'yaml', recording.join('\n'))).diagnostics[0]
+    assert.equal(badMode.code, 'schema.invalid')
+    assert.deepEqual(badMode.data.source, ['analysis', 'kind'])
+    const mode = (await complete(microphone, row(4, recording[4].indexOf('pe') + 2))).items.find(
+      (i) => i.label === 'peak',
+    )
+    assert.ok(mode)
+    assert.deepEqual(
+      (await change(microphone, 2, { range: mode.textEdit.range, text: mode.textEdit.newText }))
+        .diagnostics,
+      [],
+    )
+    await close(microphone)
+    const falling = 'untitled:stone.motion.json'
+    const amount = (unit, value) => ({ kind: 'quantity', unit, value })
+    const fallingDocument = JSON.stringify({
+      kind: 'verticalBody',
+      version: 1,
+      clock: tick,
+      id: 'Stone',
+      height: amount('m', 100),
+      velocity: amount('m/s', 0),
+      gravity: { kind: 'per', left: amount('N', 12), right: amount('kg', 0) },
+      accepts: { unit: 'm/s2', min: 0, max: 20 },
+    })
+    const zeroMass = (await open(falling, 'json', fallingDocument)).diagnostics[0]
+    assert.equal(zeroMass.code, 'math.divideByZero')
+    assert.deepEqual(zeroMass.data.source, ['gravity', 'right'])
+    assert.deepEqual(
+      (await change(falling, 2, replace(fallingDocument, '"kg","value":0', '"kg","value":3')))
+        .diagnostics,
+      [],
+    )
+    await close(falling)
     const port = (entity, component) => ({
       ref: { kind: 'ref', entity, component },
       clock: tick,

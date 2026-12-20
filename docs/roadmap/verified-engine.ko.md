@@ -1,5 +1,19 @@
 # 엔진 로드맵 검증 기록
 
+## 2026-12-20 KST · 단위와 시계를 포함하는 도메인 합성
+
+`a9db9f7` 이후 `996e79c`의 구현과 실제 배포본 검사 결과를 추가한다. 번호는 아래와 같이 기존 로드맵 단계를 따른다.
+
+| 목표 | 실행 근거 | 검증 경계 |
+| --- | --- | --- |
+| 0 · 합성과 오류 | [부품 조립](../../tests/composition-assembly.test.ts)에서 잘못된 입력의 원인을 유지한다. [월드 재생](../../tests/composition-playback.test.ts)에서 이미 소비한 거부가 그다음 입력을 막지 않는다. | 컴파일 실패나 아직 소비하지 않은 입력에서의 중단은 구분한다. |
+| 0 · 단위와 신호 | [단위가 있는 계산](../../tests/composition-units.test.ts)과 [주기·좌표 변환](../../tests/composition-signals.test.ts)으로 같은 함수를 다른 원천에 적용했다. [입출력 조건](../../tests/composition-ports.test.ts)은 구조 변경과 복원 때 다시 검사한다. | 등록한 수치 단위와 1차원 좌표 변환을 지원한다. 한 연결 안의 연쇄 표본화는 거부한다. |
+| 1 · 시간 | [주파수](../../tests/composition-frequency.test.ts)와 [관측 주기](../../tests/composition-observation-rate.test.ts)로 예약한 시점, 같은 시점의 순서와 중간 복원을 비교했다. | 정수 시계의 예약 시점이 대상이다. 장치의 실시간 지연은 측정하지 않는다. |
+| 3 · 음향과 물리 | [시나리오](../../tests/composition-scenario-wiring.test.ts)에서 음량으로 중력을 제어했다. [두 녹음의 FFmpeg 대조](../../tests/audio-motion.mjs)에서 진폭 950개와 5,700틱 뒤의 높이를 확인했다. | PCM의 RMS·peak와 수직 등가속도 구간이 대상이다. 장치에서 녹음하거나 지면과 충돌하는 과정은 범위 밖이다. |
+| 5 · 제작 도구 | [표준 입출력 언어 서버](../../tests/language-protocol.mjs)의 자동 완성과 수정, [Studio](../../tests/studio-source.mjs)의 원문 선택 18건을 CLI와 대조했다. WebGPU, WebGL, Electron에서 각각 검사 작업자 32개가 모두 종료됐다. | 독립 음량계는 입력이 없어 진폭이 0이다. 녹음 신호는 엔진 입력으로 검사했다. |
+
+재실행에는 `npm run test:composition`, `test:domains:audio`, `test:language`, `test:studio:source`를 사용한다. `996e79c`의 작업 트리에서 합성 458건, 언어 39건, 전체 866건과 설치 소비자가 통과했다. [작업 기록](../implementation/engine-progress.ko.md)에 패키징 및 렌더러별 재검사 결과를 남겼다.
+
 ## 2026-12-20 KST · 추가로 확인한 범위
 
 `32d3d43` 이후 `a9db9f7`까지의 검증이다. 아래 범위는 그 시점의 원래 조사표에 추가한다. 각 행은 개별 사용 사례를 가리킨다.

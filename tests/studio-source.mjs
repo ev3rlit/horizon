@@ -5,7 +5,25 @@ import { spawnSync } from 'node:child_process'
 import { browserTest } from './browser.mjs'
 import { launch } from './launch.mjs'
 import { stringify } from 'yaml'
-import { bind, atTick, signal, inlet, cadence, remap, signals } from '../src/engine/signals/index.ts'
+import {
+  bind,
+  atTick,
+  signal,
+  inlet,
+  cadence,
+  remap,
+  signals,
+  wire,
+} from '../src/engine/signals/index.ts'
+import {
+  audioMeter,
+  verticalBody,
+  domainFeatures,
+  compileMeter,
+  compileMotion,
+} from '../src/engine/domains/index.ts'
+import { scenario, cueAt } from '../src/engine/scenario.ts'
+import { clock, instant, rate } from '../src/engine/chrono/index.ts'
 import { quantity, per, normalized, accelerationRange } from '../src/engine/units/index.ts'
 import { memoryStore } from '../src/engine/persistence/index.ts'
 import { trials, trial } from '../src/engine/trials/index.ts'
@@ -22,6 +40,7 @@ import {
 } from '../src/engine/network/index.ts'
 import {
   game,
+  library,
   frequency,
   entity,
   component,
@@ -130,6 +149,43 @@ await writeFile(wiringFile, wiringText)
 const measureText = stringify(per(quantity('m', 100), quantity('s', 5)))
 const measureFile = join(output, 'speed.measure.yaml')
 await writeFile(measureFile, measureText)
+const sound = cadence('recording', frequency(2))
+const music = audioMeter('Music', sound)
+const shape = {
+  height: quantity('m', 100),
+  gravity: per(quantity('N', 12), quantity('kg', 3)),
+  accepts: accelerationRange(0, 20),
+}
+const falling = verticalBody('Stone', pulse, shape)
+const overflow = verticalBody('Stone', cadence('physics', frequency(1)), {
+  ...shape,
+  height: quantity('m', Number.MAX_VALUE),
+  velocity: quantity('m/s', Number.MAX_VALUE),
+})
+const tools = library(domainFeatures)
+const adjusted = remap(
+  atTick(pulse, compileMeter(music).amplitude),
+  normalized(),
+  accelerationRange(2, 20),
+)
+const drop = scenario(
+  { clock: clock(instant('2026-12-20T00:00:00Z'), rate('1h')) },
+  tools.use('audioMeter', { id: 'Music', clock: sound }),
+  tools.use('verticalBody', { id: 'Stone', clock: pulse, ...shape }),
+  wire('Link', bind(compileMotion(falling).gravity, adjusted)),
+  cueAt('250ms', 'amplitudeSample', { level: 0.5 }, 'Music'),
+)
+const wrong = structuredClone(drop)
+wrong.wiring.bindings[0].target.range.unit = 'm'
+const meterText = stringify(music)
+const motionText = stringify(falling)
+const storyText = JSON.stringify(drop, null, 2)
+const meterFile = join(output, 'music.meter.yaml')
+const motionFile = join(output, 'stone.motion.yaml')
+const storyFile = join(output, 'fall.scenario.json')
+await writeFile(meterFile, meterText)
+await writeFile(motionFile, motionText)
+await writeFile(storyFile, storyText)
 const coast = streaming(
   'Route',
   grid(meters(32)),
@@ -147,6 +203,10 @@ const samples = [
   ['broken-order.json', JSON.stringify(invalid, null, 2)],
   ['route.yaml', duplicate],
   ['bad-level.signals.json', JSON.stringify(connected(2), null, 2)],
+  ['wrong.scenario.json', JSON.stringify(wrong, null, 2)],
+  ['overflow.motion.json', JSON.stringify(overflow, null, 2)],
+  ['fast.meter.yaml', stringify({ ...music, clock: cadence('recording', frequency(1001)) })],
+  ['zero.motion.yaml', stringify({ ...falling, gravity: per(quantity('N', 12), quantity('kg', 0)) })],
   ['zero.measure.yaml', stringify(per(quantity('m', 100), quantity('s', 0))), '--ir'],
 ]
 const orchard = await readFile('works/orchard.scenario.yaml', 'utf8')
@@ -193,6 +253,15 @@ for (const [name, text, ...args] of samples) {
   )
   assert.equal(run.status, 1, run.stderr)
   const result = JSON.parse(run.stdout)
+  if (name === 'overflow.motion.json') {
+    assert.equal(result.error.code, 'math.nonFinite')
+    assert.deepEqual(result.locations[0].source, ['height'])
+  }
+  if (name === 'wrong.scenario.json')
+    assert.deepEqual(result.locations[0].source, ['wiring', 'bindings', 0, 'target', 'range', 'unit'])
+  if (name === 'zero.motion.yaml') assert.deepEqual(result.locations[0].source, ['gravity', 'right'])
+  if (name === 'fast.meter.yaml')
+    assert.deepEqual(result.locations[0].source, ['clock', 'trigger', 'count'])
   if (name === 'camp.json') {
     assert.deepEqual(
       result.locations.map((x) => x.code),
@@ -336,6 +405,52 @@ async function check(page, app) {
     'Body.gravity · 11 m/s²',
   ])
   await page.screenshot({ path: join(output, 'gravity.png') })
+  const meterPreview = await summary(meterFile, meterText)
+  assert.deepEqual(meterPreview, [
+    '음량계',
+    'recording',
+    '1초에 2회',
+    'RMS',
+    '0.5초',
+    '1',
+    '1',
+    '0',
+    '0',
+    'Music.amplitude · 0 (정규화)',
+  ])
+  assert.match(await panel.innerText(), /초깃값 · 소리 입력 없음/)
+  await page.screenshot({ path: join(output, 'meter.png') })
+  const motionPreview = await summary(motionFile, motionText)
+  assert.deepEqual(motionPreview.slice(0, -1), [
+    '수직 운동',
+    'physics',
+    '1초에 60회',
+    '0.5초',
+    '1',
+    '1',
+    '0',
+    '0',
+  ])
+  const motionValues = await panel.locator('[data-signal]').allTextContents()
+  assert.deepEqual(motionValues, [
+    'Stone.height · 99.5 m',
+    'Stone.velocity · -2 m/s',
+    'Stone.gravity · 4 m/s²',
+  ])
+  await page.screenshot({ path: join(output, 'motion.png') })
+  const storyPreview = await summary(storyFile, storyText)
+  assert.deepEqual(storyPreview, [
+    '시나리오',
+    '1',
+    '1',
+    '0.5초',
+    '3',
+    '3',
+    '0',
+    '0',
+    'Stone.gravity · 11 m/s²',
+  ])
+  await page.screenshot({ path: join(output, 'scenario.png') })
   const coastPreview = await summary(join(output, 'coast.streaming.yaml'), coastText)
   assert.deepEqual(coastPreview, [
     '구역 선언',
@@ -580,6 +695,10 @@ async function check(page, app) {
         selected,
         calculated,
         signalPreview,
+        meterPreview,
+        motionPreview,
+        motionValues,
+        storyPreview,
         plugins,
         started,
         workers: workers.size,

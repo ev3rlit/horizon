@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 음량과 운동 선언을 실제 언어 서버·Studio·Player에서 확인
+
+- `996e79c`의 기능을 `tests/language-protocol.mjs`·`tests/studio-source.mjs`에서 검증했다. 표준 입출력 언어 서버는 `pe`를 `peak`로 완성하고, 잘못된 질량 0을 3으로 바꾸면 나눗셈 오류를 지운다. 첫 실행에서 중복된 테스트 지역 변수 이름을 고쳤다. `artifacts/engine/part-lsp2.log`에서 `npm run test:language` 39건 통과.
+- `part-{studio,gl,studio-asar}/result.json` 및 `motion.png`에서 0.5초의 높이 99.5 m와 속도 −2 m/s, 신호 연결 뒤 중력 11 m/s²를 검사했다. CLI와 원문 오류 선택 18건 일치. WebGPU·WebGL·패키징한 Electron에서 각각 연 검사 작업자 32개가 모두 종료됐다. `part-gl.log`에서 `test:composition:studio`와 `test:frame-pipeline`도 통과했다.
+- `part-{package,player,consumer,full}.log`에서 `npm run package`, 설치 소비자, 패키징한 Player 11개 월드와 데이터 복구, `npm test` 866건 통과. `docs/roadmap/verified-engine.ko.md`에 검증한 범위와 한계를 추가했다. 다음 작업은 헌법 6장의 공간 필드를 위해 섭씨와 켈빈의 기준점, 온도차와 절대 영도 검사를 단위 식과 신호에서 공유하는 것이다.
+
 ## 2026-12-20 KST · 음량계와 수직 운동 선언을 검사기·언어 도구·Studio·CLI에서 공유
 
 - `f49dafd` 이후 `src/engine/{domains/motion,language/index,review}.ts`·`scripts/inspect-game.ts`·`src/studio/SourceInspector.tsx`에 `meter`와 `verticalBody` 원문 검사를 연결했다. 정적 검사에서는 시계와 분석 방식만 확인하고 재생한 뒤에만 단위가 있는 값을 읽는다. 소리 입력이 없으면 진폭은 초깃값 0이다. 운동 중 산술 한계가 발생하면 원문의 높이나 속도에 연결한다.
