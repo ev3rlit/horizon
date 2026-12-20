@@ -1396,6 +1396,22 @@ try {
     const input = await success(['validate', ...args, '--pass-through'])
     for (const emit of ['music', 'outputs', 'transitions'])
       await success(['compile', ...args, '--emit', emit])
+    const cut = await success(['branch', ...args, '--at', '1s'])
+    assert.deepEqual(cut.value.outputs, input.value.outputs.slice(0, 2))
+    const port = examples + 'port.music.yaml'
+    const swapped = await success(['compose', ...args, '--music', port])
+    const fresh = await success(['create', 'soundtrack', '-f', port, '--with', 'alerts.json'], {
+      ...env,
+      read: async (file) =>
+        file === 'alerts.json' ? JSON.stringify(input.value.outputs) : env.read(file),
+    })
+    assert.deepEqual(fresh.value, swapped.value)
+    const missingCut = request(['branch', ...args, '--at', '1s'])
+    delete missingCut.arguments.at
+    sample(key('branch', 'soundtrack', 'command'), 'no branch point', missingCut, false)
+    const noChanges = request(['compose', ...args, '--music', port])
+    delete noChanges.arguments.music
+    sample(key('compose', 'soundtrack', 'command'), 'no music edits', noChanges, false)
     const info = await success(['inspect', ...args, '--at', '1500ms'])
     const at = await success(['query', ...args, '--at', '1s500ms'])
     assert.deepEqual(info.value.frame, at.value)

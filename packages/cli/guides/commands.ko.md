@@ -1459,6 +1459,26 @@ node -e "const a=require('node:assert/strict'), r=require('./watch-mix.json')
 
 `inspect soundtrack`은 시각을 생략하면 계획만 돌려준다. `--at`에는 0 이상의 시각을 쓴다. `--inspector`는 요약의 `music`, `outputs`, `transitions`와 `duration`에 적용한다. `query soundtrack`은 코어 재생기의 전체 시각 범위를 지원한다. 기본값은 0초다. 음수 시각에는 첫 음원만 들리고 24시간을 넘어 끝나는 전환도 조회할 수 있다.
 
+### 같은 신호로 다른 음악 재생하기
+
+앞서 분리한 망루 음악과 세 출력을 다시 합친 뒤 항구의 음악으로 바꾼다. 두 기록은 같은 1.5초에 복귀를 시작한다. 항구에서는 복귀 시간이 3초여서 4.5초에 끝난다. 원본은 6.5초까지 걸린다.
+
+```sh
+everlight compile soundtrack -f watch.soundtrack.json --emit music --pass-through |
+  everlight create soundtrack --stdin --with watch-outputs.json --pass-through > watch-again.json
+everlight compose soundtrack -f watch-again.json --music port.music.json --pass-through |
+  everlight inspect soundtrack --stdin --pass-through > port-take.json
+everlight branch soundtrack -f watch.soundtrack.json --at 1s --pass-through > alarm-only.json
+everlight query soundtrack -f alarm-only.json --at 2s --pass-through > siren.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./watch-again.json'),require('./watch.soundtrack.json'))
+  a.equal(require('./port-take.json').soundtrack.duration,4.5)
+  a.deepEqual(require('./alarm-only.json').outputs.map(o=>o.name),['engage','alarm'])
+  a.deepEqual(require('./siren.json').gains,[0,0,1])"
+```
+
+`--with`에는 한 출력 또는 시간 순서대로 정렬한 배열을 전달한다. `compose soundtrack`은 기존 출력 뒤에 덧붙인다. `branch soundtrack`은 기준 틱까지 온 출력을 전부 남긴다. 같은 시각의 추가 출력은 그 뒤에 들어간다. `--with`를 생략하면 그 시각 뒤의 기록이 사라진다. 최대 4,096건 제한은 남긴 출력과 추가 출력의 합계에 적용된다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.

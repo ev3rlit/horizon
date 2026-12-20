@@ -24,7 +24,7 @@ import {
   type SourceDocument,
 } from './input.js'
 import { overlaidSource } from './locations.js'
-import { orderedOrigins, orderedParts } from './ordered-parts.js'
+import { timelineEntries } from './ordered-parts.js'
 import { elapsed, entityId } from './program.js'
 import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
@@ -33,7 +33,7 @@ import { prepareEffect, prepareSequence, visualTime } from './vfx-plan.js'
 const subject = z.strictObject({ ...source, passThrough })
 const { bursts } = vfxSequenceSchema.shape
 const burst = bursts.element
-const entries = orderedParts(burst, bursts)
+const entries = timelineEntries('bursts', bursts)
 const operand = inputFile('One burst or an ordered burst list (- for stdin)')
 const time = text.describe('Absolute time from the start of the recording')
 
@@ -45,14 +45,17 @@ async function assemble(
   effectDoc?: SourceDocument,
 ) {
   const count = base.kind === 'vfx' ? 0 : base.bursts.length
-  const extra = withFile ? await readOperand(env, withFile, 'with') : undefined
-  const additions = extra ? entries.read(extra) : []
-  const fromEffect = overlaidSource(doc.diagnose, ['effect'], effectDoc?.diagnose)
-  const diagnose = orderedOrigins('bursts', doc, count, false, extra, fromEffect)
-  return located(diagnose, () => {
-    const value = unwrap(vfxSequenceResult(base, additions))
-    return unwrap(compileVfxSequenceResult(value)).ir
-  })
+  return entries.append(
+    env,
+    doc,
+    count,
+    withFile,
+    (additions) => {
+      const value = unwrap(vfxSequenceResult(base, additions))
+      return unwrap(compileVfxSequenceResult(value)).ir
+    },
+    overlaidSource(doc.diagnose, ['effect'], effectDoc?.diagnose),
+  )
 }
 export const sequenceRecipes = [
   operation({
@@ -95,14 +98,15 @@ export const sequenceRecipes = [
       const files = comparisonInputs(env)
       const time = visualTime(args.at)
       const { plan, doc } = await prepareSequence(files, args)
-      // The engine decides the inclusive prefix, including rounding and
-      // ties. Use its retained count to project errors into the new input.
       const retained = unwrap(plan.branch(time))
       if (!args.with) return retained.ir
-      const extra = await readOperand(files, args.with, 'with')
-      const additions = entries.read(extra)
-      const diagnose = orderedOrigins('bursts', doc, retained.ir.bursts.length, false, extra)
-      return located(diagnose, () => unwrap(retained.branch(time, additions)).ir)
+      return entries.append(
+        files,
+        doc,
+        retained.ir.bursts.length,
+        args.with,
+        (additions) => unwrap(retained.branch(time, additions)).ir,
+      )
     },
   }),
 ]

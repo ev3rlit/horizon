@@ -17,6 +17,7 @@ import { musicSummary, prepareSoundtrack } from './music-plan.js'
 import { frameTime, presentationSeconds, presentationTime } from './presentation-time.js'
 import { unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
+import { reports, soundtrackRecipes } from './soundtrack-authoring.js'
 
 const { kind, outputs } = soundtrackSchema.shape
 const id = musicSchema.shape.id
@@ -53,8 +54,10 @@ export const soundtracks: Resource = {
     'soundtrack-summary': summary,
     'music-frame': sampled,
     'music-transition': transition,
+    'soundtrack-output': reports.schema,
   },
   operations: [
+    ...soundtrackRecipes,
     operation({
       ...readFile,
       verb: 'validate',

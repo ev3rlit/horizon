@@ -485,7 +485,13 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   const dockPoint = builtins + 'dock.point.json'
   const dockRoute = builtins + 'dock.route.yaml'
   const watchFile = builtins + 'watch.soundtrack.json'
-  files.push([watchFile, await get(join(dir, watchFile))])
+  const watchText = await get(join(dir, watchFile))
+  files.push([watchFile, watchText])
+  const recorded = JSON.parse(watchText)
+  const watchReports = 'watch-outputs.json'
+  const watchSignals = JSON.stringify(recorded.outputs)
+  files.push([watchReports, watchSignals])
+  await writeFile(join(dir, watchReports), watchSignals)
   const portScore = builtins + 'port.music.yaml'
   files.push([portScore, await get(join(dir, portScore))])
   const formsFile = builtins + 'harbor.schemaSet.yaml'
@@ -1307,6 +1313,9 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       arguments: { file: doubleSpray, at: '750ms' },
     },
     ...[
+      ['watch-new', ['create', 'soundtrack', '-f', portScore, '--with', watchReports]],
+      ['watch-swap', ['compose', 'soundtrack', '-f', watchFile, '--music', portScore]],
+      ['watch-cut', ['branch', 'soundtrack', '-f', watchFile, '--at', '1s']],
       ['watch-plan', ['inspect', 'soundtrack', '-f', watchFile, '--at', '1s500ms']],
       ['watch-transitions', ['compile', 'soundtrack', '-f', watchFile, '--emit', 'transitions']],
       ['watch-frame', ['query', 'soundtrack', '-f', watchFile, '--at', '1500ms']],
@@ -2036,6 +2045,8 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       byId.get('shower-gap').value.map((x) => x.index),
       [1],
     )
+    assert.deepEqual(byId.get('watch-swap').value, byId.get('watch-new').value)
+    assert.deepEqual(byId.get('watch-cut').value.outputs, recorded.outputs.slice(0, 2))
     assert.deepEqual(byId.get('watch-plan').value.frame, byId.get('watch-frame').value)
     assert.deepEqual(
       byId.get('watch-plan').value.soundtrack.transitions,

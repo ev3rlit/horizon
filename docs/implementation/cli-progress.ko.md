@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H124c · 게임 출력으로 사운드트랙 만들기와 과거 분기
+
+- `src/{soundtrack-authoring,soundtracks,core-audio,ordered-parts,vfx-sequence-authoring}.ts`, `tests/{soundtrack-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드에 `create/compose/branch soundtrack`을 추가했다. `--with`로 받은 출력 순서와 같은 시각의 순서를 그대로 코어에 전달한다. `--music`으로 원본 출력을 새 악보에서 재사용하고, `branch --at`은 해당 시각까지 남긴 뒤 새 출력을 검증한다. 시각을 반올림하거나 과거를 덮어쓰지 않는다.
+- 구현 전 새 테스트 4건 실패, 구현 후 `node --import tsx --test packages/cli/tests/{music,soundtrack,soundtrack-authoring,vfx-sequence,vfx-sequence-authoring,command-schema,completion-conditions}.test.ts` 30/30, CLI 타입 검사와 가이드 실행, 링크 107개, `npm --prefix packages/cli run test:schemas` 896개 컴파일, 허용 1,209건/거부 1,127건 통과. 4,096건 보존 후 추가 거부와 잘라낸 뒤 허용, 역순·정밀도 오류 위치, 망루 출력의 항구 악보 재생을 검사했다.
+- 직전 `39d89fd` 아카이브를 엔진 0.2.0(`0cf6cdb6`)으로 오프라인 설치해 `test:browser`에서 Chrome 응답 206건, 예제 151개, 링크 106개를 검증했다. 이번 새 명령도 후속 설치 검증에 포함한다. 다음은 편집 요청에 프로젝트 스키마 적용과 실제 게임 출력 추출이다.
+
 ## 2026-12-20 KST · H124b · 출력 전환을 따라 재생 기록의 게인 읽기
 
 - `packages/cli/src/{core-audio,index,music-plan,soundtracks,presentation-time,vfx-plan}.ts`, `examples/watch.soundtrack.json`, `tests/{soundtrack.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 [망루 예제](../../packages/cli/guides/commands.ko.md#경보가-전환을-가로챈-시각-읽기). `validate|compile|inspect|query soundtrack`과 `--emit music|outputs|transitions`, 검사 패널을 연결했다. `inspect`는 기준 검사기처럼 0 이상만 받는다. `query`는 코어 `read`의 음수 시각도 지원한다. 입자와 음악에서 기간 해석을 공유하고 틱 반올림은 코어에 맡긴다.

@@ -10,5 +10,9 @@ export {
   musicSchema,
   maxStems,
   soundtrackSchema,
+  soundtrack,
+  soundtrackResult,
+  type Music,
+  type Soundtrack,
   type MusicPlan,
 } from '../../../src/engine/audio/index.js'

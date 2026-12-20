@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import type { SourceDocument } from './input.js'
+import { located, readOperand, type SourceDocument } from './input.js'
+import type { Environment } from './protocol.js'
 import { mapSources } from './locations.js'
 
 // A single append, replacement or removal has an unambiguous source.
@@ -17,6 +18,29 @@ export function orderedParts<T extends z.ZodType>(
     schema: z.union([item, list]),
     read(doc: SourceDocument) {
       return doc.interpret((value) => (Array.isArray(value) ? list.parse(value) : [item.parse(value)]))
+    },
+  }
+}
+
+// The engine chooses how many entries a branch retains, including ties.
+// Project any later indices back to the original append operand.
+export function timelineEntries<T extends z.ZodType>(field: string, list: z.ZodArray<T>) {
+  const entries = orderedParts(list.element, list)
+  return {
+    schema: entries.schema,
+    async append<R>(
+      env: Environment,
+      doc: SourceDocument,
+      count: number,
+      withFile: string | undefined,
+      assemble: (items: z.output<T>[]) => R,
+      diagnose = doc.diagnose,
+    ) {
+      const extra = withFile ? await readOperand(env, withFile, 'with') : undefined
+      const additions = extra ? entries.read(extra) : []
+      return located(orderedOrigins(field, doc, count, false, extra, diagnose), () =>
+        assemble(additions),
+      )
     },
   }
 }
