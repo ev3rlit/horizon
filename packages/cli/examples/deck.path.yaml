@@ -1,0 +1,20 @@
+- space:
+    id: Deck
+    unit: m
+  x: 1
+  z: 2
+- space:
+    id: Deck
+    unit: m
+  x: 5
+  z: 4
+- space:
+    id: Deck
+    unit: m
+  x: 1
+  z: 4
+- space:
+    id: Deck
+    unit: m
+  x: 1
+  z: 4

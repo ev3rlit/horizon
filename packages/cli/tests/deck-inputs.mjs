@@ -4,6 +4,9 @@ export function deckInputs(file, visitor, cross) {
   const [shift] = visitor.parts
   const [rail, fittings] = shift.parts
   const [screen, post] = fittings.parts
+  const returnTo = { ...cross.from, z: cross.to.z }
+  const walk = [cross.from, cross.to, returnTo, returnTo]
+  const follow = ['simulate', 'controller', '-f', file, '--input', 'visit-path.json', '--emit']
   const files = new Map(
     Object.entries({
       'visit-disc.json': visitor.radius,
@@ -17,9 +20,30 @@ export function deckInputs(file, visitor, cross) {
       'visit-single.json': { kind: 'obstacles', parts: [rail] },
       'visit-from.json': cross.from,
       'visit-to.json': cross.to,
+      'visit-path.json': walk,
     }).map(([name, doc]) => [name, JSON.stringify(doc)]),
   )
   const examples = [
+    ['visitor-states', [...follow, 'states'], ['slid', 'arrived', 'arrived']],
+    [
+      'visitor-positions',
+      [...follow, 'positions'],
+      [walk[0], { ...cross.to, x: 2.75 }, returnTo, returnTo],
+    ],
+    [
+      'visitor-contacts',
+      [...follow, 'contacts'],
+      [
+        {
+          step: 0,
+          leg: 0,
+          id: 'screen',
+          source: ['parts', 0, 'parts', 3, 'obstacle'],
+          point: { ...cross.from, x: 3, z: 2.875 },
+          normal: [-1, 0],
+        },
+      ],
+    ],
     ['visitor-active', ['get', 'obstacles', '-f', file], [rail, shift.parts[3].obstacle]],
     ['visitor-wall', ['export', 'obstacle', 'screen', '-f', file], shift.parts[3].obstacle],
     [

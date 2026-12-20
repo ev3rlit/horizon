@@ -1815,6 +1815,30 @@ node -e "const a=require('node:assert/strict'), objects=require('./deck-active.j
 
 `create controller --with deck-active.json`으로 현재 배치를 다른 컨트롤러에 재사용할 수 있다. 원래 교체·제거 과정도 필요하면 `compile controller`의 전체 선언을 보관한다. `compose controller --remove`에 제공되는 이름도 최신 배치를 따른다.
 
+### 실제 도착점에서 다음 목표로 이동하기
+
+`simulate controller`는 첫 점에서 출발해 나머지 절대 좌표를 차례로 방문한다. 예제에서 방문자는 칸막이를 통과할 수 없어 `(2.75, 4)`에 도착한다. 이곳에서 `(1, 4)`로 돌아온 뒤 같은 좌표를 한 번 더 지정하면 거리는 늘지 않는다.
+
+```sh
+walkDeck=examples/deck.controller.yaml
+stops=examples/deck.path.yaml
+everlight simulate controller -f "$walkDeck" --input "$stops" --pass-through > walk.json
+everlight simulate controller -f "$walkDeck" --input "$stops" --emit contacts --pass-through > touches.json
+everlight simulate controller -f "$walkDeck" --input "$stops" --emit position --pass-through |
+  everlight query controller open -f "$walkDeck" --input - --pass-through > finish.json
+node -e "const a=require('node:assert/strict'), r=require('./walk.json'), c=require('./touches.json')
+  a.deepEqual(r.steps.map(s=>s.movement.state),['slid','arrived','arrived'])
+  a.equal(r.steps[1].movement.legs[0].from.x,2.75)
+  a.equal(r.steps[2].movement.distance,0)
+  a.equal(r.distance,Math.hypot(1.75,0.875)+1.125+1.75)
+  a.deepEqual(c.map(h=>[h.step,h.leg,h.id]),[[0,0,'screen']])
+  a.equal(require('./finish.json'),true)"
+```
+
+- `get schema waypoints`는 시작점을 포함한 2~4,096개 점의 형식을 설명한다. 모두 컨트롤러와 같은 좌표계와 길이 단위를 쓴다. `get schema controller-route`로 전체 결과 형식을 조회한다.
+- `--emit positions`는 출발점과 각 이동 직후 위치, `position`은 마지막 위치, `distance`는 실제 이동한 거리의 합, `states`는 각 이동의 상태다. `blocked`와 `limit`도 도달 위치가 있어 다음 목표로 계속한다. `contacts`의 `step`과 `leg`는 각각 이동과 그 안의 구간을 0부터 센다.
+- 실행 중 좌표가 거부되면 오류의 원래 경로, `observed.step`과 입력 위치를 반환한다. 완성된 경로만 성공 결과로 내보낸다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.

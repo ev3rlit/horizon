@@ -1495,6 +1495,14 @@ try {
     const view = await success(['inspect', ...args, '--input', cross])
     const motion = await success(['query', ...args, '--input', cross])
     assert.deepEqual(view.value.movement, motion.value)
+    const follow = ['simulate', ...args, '--input', examples + 'deck.path.yaml']
+    const route = await success(follow)
+    assert.deepEqual(route.value.steps[0].movement, motion.value)
+    for (const emit of ['position', 'distance'])
+      assert.deepEqual((await success([...follow, '--emit', emit])).value, route.value[emit])
+    const brokenPath = structuredClone(route)
+    brokenPath.value.steps[1].movement.distance = -1
+    sample(key('simulate', 'controller', 'response'), 'negative leg length', brokenPath, false)
     const first = await success(['query', 'controller', 'cast', '-f', file, '--input', cross])
     assert.deepEqual(first.value, motion.value.legs[0].hit)
     for (const key of ['position', 'distance', 'state', 'legs']) {

@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H128d · 미끄러짐과 정지 이후에도 이어지는 연속 이동
+
+- `src/{core-physics,controllers,controller-route}.ts`, `examples/deck.path.yaml`, `tests/{controller-route.test.ts,deck-inputs.mjs,schema-contracts.mjs}`와 README·명령 가이드에 `simulate controller`를 추가했다. `waypoints`의 첫 점에서 시작해 동일한 계획의 `move`를 반복한다. 각 목표의 실제 도착점에서 다음 요청을 시작하며 상태·위치·거리·접촉을 따로 추출할 수 있다. `--emit positions`는 다시 입력할 수 있다.
+- 구현 전 3건 실패. `a04f134` 코어 검토 계약에서 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{controller-route,controller-review}.test.ts` 6/6, 타입 검사, `npm --prefix packages/cli run test:schemas` 스키마 1,001개와 허용 1,445/거부 1,307건, `get schema waypoints`·`controller-route`와 가이드 실행·링크 127개 통과. `slid/blocked/limit` 뒤의 출발점, 정지 구간, 복수 접촉, 잘못된 마지막 좌표, 시작점 겹침, 권한과 취소를 검증했다.
+- H128b 전체 재검사 중 `watch` SIGINT·유휴 제한 검사 1건 실패. 종료 후 단언을 확인해 보강한다. 이번 변경의 설치본 검사는 아직이다. 다음은 Polar Relay의 실제 배치를 사용해 여러 구간이 장애물이나 난간을 침범하지 않는지 별도로 검증한다.
+
 ## 2026-12-20 KST · H128c · 유효 장애물 추출과 원문 위치, 삭제 후보
 
 - `src/{member-access,obstacles,controllers}.ts`에서 `get obstacles`와 `export/resolve obstacle`, 삭제 후보 자동완성을 연결했다. 교체 이력은 `compile controller`에 남고 현재 배치는 `create controller --with`로 다시 사용할 수 있다. `tests/{obstacles.test.ts,browser-sdk.mjs,deck-inputs.mjs,schema-contracts.mjs}`와 README·명령 가이드에 예제를 추가했다.

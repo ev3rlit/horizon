@@ -23,6 +23,7 @@ export {
   stop,
   removeObstacle,
   replaceObstacle,
+  type Contact,
   type ControllerPlan,
   type Movement,
   type Response,

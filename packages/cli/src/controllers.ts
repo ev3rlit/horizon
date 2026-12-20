@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { controllerSchema, inspectController } from './core-physics.js'
 import { obstacleAccess } from './obstacles.js'
+import { controllerRoute, simulateController, waypoints } from './controller-route.js'
 import { controllerRecipes } from './controller-authoring.js'
 import {
   controllerSummary,
@@ -33,9 +34,12 @@ export const controllers: Resource = {
     'controller-plan': controllerSummary,
     movement,
     collision,
+    waypoints,
+    'controller-route': controllerRoute,
   },
   operations: [
     ...controllerRecipes,
+    simulateController,
     operation({
       ...readFile,
       verb: 'validate',
