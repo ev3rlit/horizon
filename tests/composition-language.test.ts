@@ -3,7 +3,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 import { parse } from 'yaml'
-import { component, defineFeature, entity, library } from '../src/engine/composition'
+import {
+  component,
+  compose,
+  declares,
+  defineFeature,
+  entity,
+  library,
+  refersTo,
+  symbols,
+} from '../src/engine/composition'
 import { languageTools } from '../src/engine/language'
 import { gameFeatures } from '../works/library'
 import { openCatalogs } from '../src/engine/game-data'
@@ -135,3 +144,89 @@ test('Do not offer completions in prose or duplicate a property, and reject inva
   assert.deepEqual(complete('{"version":1,"message":"use: tr|"}', 'json').labels, [])
   assert.deepEqual(complete('compose: [] # tra|').labels, [])
 })
+
+for (const format of ['json', 'yaml'] as const)
+  test(
+    format + ' · linking plugin option names needs no expansions, class names or neighboring document',
+    () => {
+      let calls = 0
+      const build = () => {
+        calls++
+        return entity('Light', component('power', 1))
+      }
+      const light = defineFeature(
+        z.strictObject({
+          name: z
+            .string()
+            .meta(symbols(compose(declares('fixture'), declares('dimmer', 'dial', 'power')))),
+          dial: z.boolean().optional(),
+          power: z.number().optional(),
+        }),
+        build,
+      )
+      const switchboard = defineFeature(
+        z.strictObject({
+          channel: z.string().meta(symbols(refersTo('dimmer'))),
+          room: z.string().meta(symbols(refersTo('fixture'))),
+          lamp: z.string().meta(symbols(refersTo('fixture'), refersTo('dimmer'))),
+        }),
+        build,
+      )
+      const ignored = defineFeature(
+        z.strictObject({
+          name: z
+            .string()
+            .meta({ 'x-everlight-symbols': [{ kind: 'declare', space: 'fixture', requires: 5 }] }),
+        }),
+        build,
+      )
+      const own = languageTools({
+        features: library({ bulb: light, beacon: light, panel: switchboard, ignored }),
+      })
+      const bulb = (name: string, dial?: boolean, power?: number | null, use = 'bulb') => ({
+        use,
+        options: { name, dial, power },
+      })
+      const source = {
+        compose: [
+          { use: 'panel', options: { room: 'Hall', channel: 'Dim', lamp: 'Hall' } },
+          bulb('Dim', false, 0),
+          bulb('Hall', true),
+          bulb('Null', true, null),
+          bulb('true', true, 2, 'beacon'),
+          bulb('Dim', true, 3, 'beacon'),
+          bulb('bad label', true, 1),
+          bulb('Foreign', true, 2, 'other'),
+          bulb('Malformed', true, 2, 'ignored'),
+        ],
+      }
+      const text = JSON.stringify({ compose: [bulb('Outer', true, 2)], source }, null, 2)
+      const root = { name: 'nested.' + format, format, text }
+      const channel = text.indexOf('"Dim"') + 1
+      const offer = (position: number) =>
+        complete(text.slice(0, position) + '|' + text.slice(position), format, own)
+      const items = offer(channel)
+      assert.deepEqual(items.labels, ['Dim', 'true'])
+      assert.equal(parse(items.apply('true')).source.compose[0].options.channel, 'true')
+      assert.deepEqual(offer(text.indexOf('"Hall"') + 1).labels, ['Dim', 'Hall', 'Null', 'true'])
+      assert.deepEqual(offer(text.indexOf('"Hall"', channel) + 1).labels, [
+        'Dim',
+        'Hall',
+        'Null',
+        'true',
+      ])
+      const selected = own.definitions(root, channel + 1)
+      if (!selected.ok) assert.fail(selected.error.code)
+      assert.deepEqual(
+        selected.value.map((s) => s.path),
+        [1, 5].map((i) => ['source', 'compose', i, 'options', 'name']),
+      )
+      assert.deepEqual(
+        selected.value.map((s) => text.slice(s.start, s.end)),
+        ['"Dim"', '"Dim"'],
+      )
+      assert.deepEqual(service.definitions(root, channel + 1), { ok: true, value: [] })
+      assert.deepEqual(complete(text.slice(0, channel) + '|' + text.slice(channel), format).labels, [])
+      assert.equal(calls, 0)
+    },
+  )

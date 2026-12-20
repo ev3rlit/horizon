@@ -6,6 +6,7 @@ import {
   component,
   compose,
   deadline,
+  declares,
   defineFeatureResult,
   duration,
   emit,
@@ -23,8 +24,10 @@ import {
   ok,
   payload,
   ref,
+  refersTo,
   rule,
   set,
+  symbols,
   system,
   targeted,
   when,
@@ -55,7 +58,7 @@ export const energyPool = (capacity: number) =>
 
 const character = z
   .strictObject({
-    id,
+    id: id.meta(symbols(declares('combat.actor', 'energy'))),
     health: positive,
     shielded: z.boolean().default(false),
     energy: positive.optional(),
@@ -79,7 +82,7 @@ export const combatant = defineFeatureResult(
 const attack = z
   .strictObject({
     id: id.describe('Unique event and system name. The names rest and shield belong to combatants.'),
-    actor: id,
+    actor: id.meta(symbols(refersTo('combat.actor'))),
     cost: positive,
     damage: positive,
     cooldown: z

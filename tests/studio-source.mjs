@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { browserTest } from './browser.mjs'
+import { checkGameplay, gameplayCases } from './studio-gameplay.mjs'
 import { checkController } from './studio-controller.mjs'
 import { checkAudioGraph } from './studio-audio.mjs'
 import { checkMusic, checkParticles } from './studio-media.mjs'
@@ -497,19 +498,20 @@ const orchard = await readFile('works/orchard.scenario.yaml', 'utf8')
 const tooMany = orchard.replace('trees: 2,', 'trees: 20,')
 const selection = await readFile('works/orchard.plugins.yaml', 'utf8')
 const missing = selection.replace('genre.orchard', 'genre.unknown').replaceAll('\n', '\r\n')
-async function inspectPlugins(plugins, source, expected) {
-  const scenario = join(output, 'orchard.scenario.yaml')
-  const path = join(output, 'orchard.plugins.yaml')
+async function inspectPlugins(plugins, source, expected, name = 'orchard', at = '3s') {
+  const scenario = join(output, name + '.scenario.yaml')
+  const path = join(output, name + '.plugins.yaml')
   await writeFile(scenario, source)
   await writeFile(path, plugins)
   const run = spawnSync(
     process.execPath,
-    ['--import', 'tsx', 'scripts/inspect-game.ts', scenario, '--plugins=' + path, '--at=3s'],
+    ['--import', 'tsx', 'scripts/inspect-game.ts', scenario, '--plugins=' + path, '--at=' + at],
     { encoding: 'utf8' },
   )
   assert.equal(run.status, expected, run.stderr)
   return JSON.parse(run.stdout)
 }
+const gameplayFiles = await gameplayCases(inspectPlugins)
 const unlinked = await inspectPlugins(missing, orchard, 1)
 const failed = await inspectPlugins(selection, tooMany, 1)
 const linked = await inspectPlugins(selection, orchard, 0)
@@ -1380,7 +1382,22 @@ async function check(page, app) {
   await report.filter({ hasText: '문제' }).waitFor()
   assert.equal(await select(0), 'grove')
   assert.equal(await selectionTab.count(), 0)
-  const plugins = { missingRanges, rejected, packages }
+  const gameplay = await checkGameplay({
+    page,
+    panel,
+    editor,
+    time,
+    output,
+    mainFile,
+    mainTab,
+    selectionTab,
+    show,
+    start,
+    report,
+    assertSource,
+    files: gameplayFiles,
+  })
+  const plugins = { missingRanges, rejected, packages, gameplay }
   await editor.fill(fixed)
   // The worker can finish before a second Playwright round trip on a busy GPU.
   // Cancel in the same task, after React's discrete update and before delivery.

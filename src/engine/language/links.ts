@@ -6,11 +6,11 @@ import { compileGameResult } from '../composition/simulation.js'
 import type { GameGraph } from '../composition/plan.js'
 import type { SourcePath } from '../result.js'
 import type { Cursor } from './cursor.js'
+import { optionLinks, type FeatureLookup } from './feature-links.js'
 import { partLinks } from './part-links.js'
 import { descend, suggest, type Suggestion } from './suggest.js'
 
 type Focus = Pick<Cursor, 'key' | 'path' | 'root'>
-type FeatureKind = (name: unknown) => string | undefined
 type Reference = {
   paths: Map<string, SourcePath>
   input?: EventField['input']
@@ -49,13 +49,13 @@ function sourcePath(root: unknown, path: SourcePath): SourcePath {
 
 /** Resolve the enclosing event directly. The effect being edited is incomplete,
  * so it must not be sent to a compiler or a registered operation. */
-function localFields({ path, root }: Focus, featureKind?: FeatureKind) {
+function localFields({ path, root }: Focus, lookup?: FeatureLookup) {
   if (descend(root, [...path.slice(0, -1), 'kind']) !== 'payload') return
   const composed = path[0] === 'compose' && typeof path[1] === 'number' && path[2] === 'options'
   const start = composed ? 3 : 0
   if (path.includes('options', start)) return
   const kind = composed
-    ? featureKind?.(descend(root, ['compose', path[1], 'use']))
+    ? lookup?.(descend(root, ['compose', path[1], 'use']))?.kind
     : descend(root, ['kind'])
   let trigger: SourcePath
   if (kind === 'playhead') {
@@ -326,10 +326,16 @@ function driveReferences(root: unknown, path: SourcePath, dimension: 'angle' | '
 /** A single binding table serves completion and navigation. Outside an
  * effect, link only the independent game subtree, never the unfinished
  * event, command, recording, body or deferred asset. */
-export function links(focus: Focus, featureKind?: FeatureKind) {
+export function links(focus: Focus, lookup?: FeatureLookup) {
   const { key, path, root } = focus
   const kind = descend(root, ['kind'])
   const field = path.at(-1)
+  const options = lookup && optionLinks(focus, lookup)
+  if (options) {
+    const refs = references()
+    for (const { name, path } of options) refs.add(name, path)
+    return refs.names
+  }
   const parts = partLinks(focus)
   if (parts) {
     const refs = references()
@@ -338,7 +344,7 @@ export function links(focus: Focus, featureKind?: FeatureKind) {
   }
   if (kind === 'blendTree') return blendChannels(focus)
   if (kind === 'skeleton' || kind === 'rig') return jointReferences(focus, kind === 'rig')
-  if (!key && field === 'field') return localFields(focus, featureKind)
+  if (!key && field === 'field') return localFields(focus, lookup)
   const host = kind === 'domain' || kind === 'network'
   if (!key && kind === 'network' && path[0] === 'grants' && path.length === 3 && field === 'action')
     return grantTargets(focus)
@@ -432,9 +438,9 @@ export function links(focus: Focus, featureKind?: FeatureKind) {
 export function linkedSuggestions(
   point: Cursor,
   json: boolean,
-  featureKind?: FeatureKind,
+  lookup?: FeatureLookup,
 ): Suggestion[] | undefined {
-  const names = links(point, featureKind)
+  const names = links(point, lookup)
   if (!names) return
   const local = { ...point, path: [], root: descend(point.root, point.path) }
   if (point.key) {

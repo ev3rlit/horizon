@@ -18,6 +18,7 @@ export {
 } from './buffer.js'
 export { integerInput, numberInput, type CommandInput } from './argument.js'
 export * from './library.js'
+export { declares, refersTo, symbols, symbolSchema, type OptionSymbol } from './symbols.js'
 export * from './world.js'
 export * from './simulation.js'
 export type { PlaybackDiagnostic } from './playback.js'

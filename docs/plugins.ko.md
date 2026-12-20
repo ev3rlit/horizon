@@ -96,3 +96,44 @@ assert.deepEqual(missing.error.path, ['requires', 0])
 접근 범위는 컴포넌트 이름 기준입니다. 조회, 관계를 경유한 읽기, 파생식, 값 선언과 변경, 복구 분기를 모두 살핍니다. 현재 대상이 없는 동적 시스템도 검사합니다. `raises`는 `reject`, `fail`, `ensure`에서 명시한 코드에 적용됩니다. 산술 오류 등 실행기가 만드는 진단은 별도로 전달됩니다. 생성된 규칙은 이후에도 공통 게임 컴파일러의 참조와 충돌 검사를 받습니다.
 
 호스트가 신뢰하는 구현만 등록합니다. 위 권한은 생성된 선언을 검사하는 계약입니다. JavaScript 함수 내부의 파일·네트워크 접근을 격리하지 않습니다. 선택 문서에는 코드 경로와 설치 URL을 넣을 수 없습니다. 원격 설치와 배포는 다루지 않습니다.
+
+## 옵션에서 다른 개체를 가리키기
+
+방앗간과 제빵소를 같은 목록에 넣습니다. 제빵소가 밀가루를 받을 수 있는 곳은 제분량을 지정한 방앗간입니다. 이 조건은 입력 스키마에 `declares`와 `refersTo`로 기록합니다. 편집기는 `from`의 값을 입력할 때 해당 방앗간을 찾고, 실행기는 펼쳐진 `ref`의 실제 대상을 검사합니다.
+
+```js
+import assert from 'node:assert/strict'
+import { z } from 'zod'
+import {
+  compose, declares, refersTo, symbols, defineFeature, library, entity,
+  component, when, event, emit, ref, expandGame, compileGame,
+} from 'everlight-engine/composition'
+import { languageTools } from 'everlight-engine/language'
+
+const stores = compose(declares('workshop'), declares('flour.store', 'flour'))
+const mill = defineFeature(z.strictObject({
+  name: z.string().meta(symbols(stores)), flour: z.int().nonnegative().optional(),
+}), ({name, flour}) => entity(name, flour === undefined ? [] : component('flour', flour)))
+const bakery = defineFeature(z.strictObject({
+  from: z.string().meta(symbols(refersTo('flour.store'))),
+}), ({from}) => entity('Bakery', when(event('check'), emit('stock', ref(from, 'flour')))))
+const features = library({mill, bakery})
+const source = {version: 1, compose: [
+  features.use('bakery', {from: 'Quay'}),
+  features.use('mill', {name: 'Hill'}),
+  features.use('mill', {name: 'Quay', flour: 4}),
+]}
+const text = JSON.stringify(source)
+const doc = {name: 'town.json', format: 'json', text}
+const tools = languageTools({features})
+const cursor = text.indexOf('Quay')
+assert.deepEqual(tools.complete(doc, cursor).value.map(s => s.label), ['Quay'])
+assert.deepEqual(tools.definitions(doc, cursor).value[0].path, ['compose', 2, 'options', 'name'])
+const run = compileGame(expandGame(features, source)).create()
+assert.equal(run.send('check')[0].value, 4)
+run.dispose()
+```
+
+표시는 해당 `compose` 목록과 `options` 바로 아래의 식별자에만 적용됩니다. `declares`의 두 번째 인수부터는 같은 옵션에 필요한 필드 이름입니다. `0`과 `false`도 값이 있는 것으로 봅니다. `null`과 생략한 필드는 후보에서 제외합니다. 여러 이름 공간을 `symbols`에 함께 넣으면 일치하는 이름을 한 번씩 제안합니다. 중복 선언을 편집하는 동안에는 모든 정의 위치를 돌려줍니다.
+
+카탈로그의 `x-everlight-symbols`는 [기호 스키마](../src/engine/composition/symbols.ts)를 따릅니다. 설정에 잘못된 표시가 있으면 해당 필드의 힌트를 건너뜁니다. 정적 후보는 등록한 기능과 원문에서만 찾으며, 데이터 조회로 채워질 값이나 기본값은 펼칠 때 확정됩니다.

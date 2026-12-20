@@ -14,7 +14,7 @@ test(
   },
 )
 
-for (const id of ['simulation.forest', 'simulation.missing']) {
+for (const id of ['simulation.forest', 'simulation.missing', 'gameplay.abilities']) {
   test(
     'LSP initializes from a pinned selection or returns the typed error for ' + id,
     { timeout: 20000 },

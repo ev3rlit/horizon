@@ -45,6 +45,7 @@ import { compileInspector, inspectorSchema } from '../inspection/index.js'
 import { bundleSchema, querySchema, openCatalogs, type Catalogs } from '../game-data/index.js'
 import { schemaSetSchema, standardSchemas, type SchemaPlan } from '../schemas/index.js'
 import { cursor } from './cursor.js'
+import { featureLookup } from './feature-links.js'
 import { linkedSuggestions, links } from './links.js'
 import { descend, suggest, type Suggestion } from './suggest.js'
 export type { Suggestion } from './suggest.js'
@@ -126,24 +127,7 @@ export function languageTools({
   const tools = reviewer({ features, data })
   const schemas = new Map<z.ZodType, object>()
   let library: object | undefined
-  let kinds: Map<string, string> | undefined
-  // The authoring catalog follows registrations, including aliases. Do not
-  // run arbitrary feature expansions on a partially edited payload.
-  function featureKind(name: unknown) {
-    if (!features || typeof name !== 'string') return
-    if (!kinds) {
-      library ??= features.catalog()
-      const calls = descend(library, ['properties', 'compose', 'items', 'oneOf'])
-      kinds = new Map()
-      if (Array.isArray(calls))
-        for (const call of calls) {
-          const use = descend(call, ['properties', 'use', 'const'])
-          const kind = descend(call, ['properties', 'options', 'x-everlight-kind'])
-          if (typeof use === 'string' && typeof kind === 'string') kinds.set(use, kind)
-        }
-    }
-    return kinds.get(name)
-  }
+  const lookup = featureLookup(() => (library ??= features?.catalog()))
   function diagnostics(doc: DeclarationText): readonly Diagnostic[] {
     const source = declarationSource(doc.text, doc.format, doc.name)
     const result = source.read()
@@ -179,7 +163,7 @@ export function languageTools({
         checkTree(root)
         const point = source.token(offset)
         if (!point) return []
-        const references = links({ ...point, root }, featureKind)?.get(point.label)
+        const references = links({ ...point, root }, lookup)?.get(point.label)
         if (!references) return []
         const targets: Definition[] = []
         for (const path of references.paths.values()) {
@@ -206,10 +190,10 @@ export function languageTools({
           ? { ...point, key: false }
           : undefined
       if (scalar) {
-        const values = linkedSuggestions(scalar, false, featureKind)
+        const values = linkedSuggestions(scalar, false, lookup)
         if (values) return ok(values)
       }
-      const named = linkedSuggestions(point, doc.format === 'json', featureKind)
+      const named = linkedSuggestions(point, doc.format === 'json', lookup)
       if (named) return ok(named)
       const where = point.path.lastIndexOf('compose')
       if (

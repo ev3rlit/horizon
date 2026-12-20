@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 플러그인 옵션 간 참조와 시나리오 수정 경로
+
+- `d15abc9`의 격리 설치와 CLI 가이드 167개가 `role-installed.log`에서 통과했다. 잘못된 사수 이름을 편집하면 올바른 원문에 밑줄은 생겼지만 자동 완성 후보가 비었다(`combat-lsp-red.log`). `src/engine/composition/symbols.ts`의 `symbols(declares(...))`와 `symbols(refersTo(...))`, `language/{feature-links,index,links}.ts`를 통해 플러그인의 이름과 기능을 모르는 편집기도 같은 목록의 후보와 원문 정의를 찾는다. `gameplay/combat.ts`가 이 방식을 사용한다.
+- `tests/composition-language.test.ts`에서 복수 이름 공간·별칭·중복 정의·중첩·누락·잘못된 힌트를 대조했다. `tests/language-{server.test,protocol}.mjs`와 `tests/consumer.mjs`에서 1ns·잘못 쓴 이름을 고치고 `Ranger`로 이동한다. `docs/{plugins,language-server}.ko.md`의 방앗간 예제와 기존 가이드의 JS 4개가 `symbols-docs.log`에서 통과했다. `symbols-iso.log`는 독립 체크아웃에서 타입·언어 160건·합성 853건·월드 9개·코어 빌드를 통과했다.
+- `tests/studio-{source,gameplay}.mjs`에서 문서 YAML을 직접 열고 잘못된 발사 비용·사수·대기·재발사를 검사했다. `artifacts/engine/combat-{ui,gl,asar}/result.json` 세 환경 모두 CLI와 원문 범위가 같고, 창을 닫고 남은 검사 워커와 페이지 오류는 0이다. `combat-gl.log`의 프레임 복원 최대 차이 0, Studio 합성, `combat-package.log`의 패키징, `combat-asar.log`의 Player 11개 월드도 확인했다. `docs/roadmap/verified-engine.ko.md`에 독립 관측과 경계를 기록했다.
+- 설치형 소비자 재검사 `symbols-installed.log`는 진행 중이다. 다음 작업은 `reason-red.log`에서 재현한 `detail` 연산 부재를 해결하는 것이다. 비용 거부 순간의 수치, 원자적 취소 후 실제 값과 유실 응답 재시도를 대조한다. 일반 계산 실패가 기존 거부 사유를 가리지 않고, 취소·불변식 위반은 반드시 전파되어야 한다.
+
 ## 2026-12-20 KST · 선택한 전투 규칙을 배포하고 재시도·복원·리플레이 대조
 
 - `src/engine/gameplay/{combat,index}.ts`와 `works/plugins.ts`에 선택형 `gameplay.abilities@1`을 추가했다. `combatant`와 `strike`는 편집 가능한 `vitality`·`energyPool`·`ability` 등으로 펼친다. 공통 코어와 실행기는 전투 명칭을 모른다. `docs/{gameplay,plugins}.ko.md`의 두 YAML과 JS 예제, `scripts/core-package.mjs` 및 독립 설치 검사를 함께 바꿨다. 같은 등록을 위한 `packages/cli/build.mjs`의 한 줄은 병행 작업 커밋 `736e7e1`에 들어갔다. `tests/consumer.mjs`의 기존 월드 변경은 별도 보존했다.

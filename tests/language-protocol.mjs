@@ -189,6 +189,50 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       assert.equal(stderr, '')
       return { suggested: keys }
     }
+    if (plugins?.requires[0].id === 'gameplay.abilities') {
+      const project = [
+        '# 🎯 actor',
+        'version: 1',
+        'compose:',
+        '  - use: combatant',
+        '    options: {id: Tower, health: 6}',
+        '  - use: combatant',
+        '    options: {id: Ranger, health: 6, energy: 7}',
+        '  - use: strike',
+        '    options: {id: shoot, actor: Lost, cost: 3, damage: 7, cooldown: 1ns}',
+      ]
+      const cast = project[8]
+      const duration = cast.indexOf('1ns')
+      const broken = await open(yaml, 'yaml', project.join('\r\n'))
+      const cause = broken.diagnostics.find((d) => d.code === 'ability.duration')
+      assert.ok(cause, JSON.stringify(broken))
+      assert.deepEqual(cause.range, { start: row(8, duration), end: row(8, duration + 3) })
+      const fixed = await change(yaml, 2, { range: cause.range, text: '250ms' })
+      const actor = cast.indexOf('Lost')
+      const location = { start: row(8, actor), end: row(8, actor + 4) }
+      assert.equal(fixed.diagnostics[0].code, 'composition.invalid', JSON.stringify(fixed))
+      assert.deepEqual(fixed.diagnostics[0].range, location)
+      const choices = await complete(yaml, location.start)
+      const suggested = choices.items.map((x) => x.label)
+      assert.deepEqual(suggested, ['Ranger'])
+      const edit = choices.items[0].textEdit
+      assert.deepEqual(edit.range, location)
+      assert.deepEqual(
+        (await change(yaml, 3, { range: edit.range, text: edit.newText })).diagnostics,
+        [],
+      )
+      const origin = project[6].indexOf('Ranger')
+      assert.deepEqual(await definitions(yaml, row(8, actor + 2)), [
+        { uri: yaml, range: { start: row(6, origin), end: row(6, origin + 6) } },
+      ])
+      assert.deepEqual((await close(yaml)).diagnostics, [])
+      await session.sendRequest('shutdown')
+      await session.sendNotification('exit')
+      const [code] = await closing
+      assert.equal(code, 0, stderr)
+      assert.equal(stderr, '')
+      return { suggested }
+    }
     if (plugins) {
       const declaration = 'version: 1\ncompose:\n  - use: gr\n    options: {id: Pear, trees: 2}\n'
       const diagnostic = await open(yaml, 'yaml', declaration)

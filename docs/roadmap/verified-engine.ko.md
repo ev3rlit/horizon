@@ -1,5 +1,18 @@
 # 엔진 로드맵 검증 기록
 
+## 2026-12-20 KST · 대상이 있는 능력과 재사용 대기
+
+`db91c3f`의 수신자 지정과 `6c60b61`의 자원·시간·피해 효과를 `d15abc9`의 [전투 플러그인](../gameplay.ko.md)에서 조합했다. 같은 시나리오를 플러그인이 없는 설치에서도 재생했다.
+
+| 검증 범위 | 확인한 결과 | 경계 |
+| --- | --- | --- |
+| 1·3 · 전투와 시간 | [정수 모델](../../tests/composition-combat-model.test.ts)에서 3명의 공격 6종에 입력 4,608개를 보냈다. 명중 466회와 거부 2,675회의 결과 및 동시 만료 55회가 일치했다. | 체력·에너지·방패를 이산 열에 보관하고, 한 사수는 하나의 대기 시각을 공유한다. |
+| 3 · 충돌과 행동 | [가장 가까운 표적을 고르는 검사](../../tests/composition-combat.test.ts)에서 방패가 막으면 비용·재사용 예약·소리·섬광 없이 거부했다. 봇은 방패와 에너지 부족에 다른 행동으로 대응했다. | 구 궤적의 첫 접촉을 확인한다. 팀과 자해 판정은 게임이 정한다. |
+| 3·4 · 복원과 동기화 | JSON 체크포인트 240회와 기록 재생을 대조했다. [HTTP 검사](../../tests/network-gameplay.test.ts)에서 첫 명중 응답을 버리고 방을 재개한 후에도 화살 두 발의 피해와 지출만 남았다. | 메모리 저장소를 유지한 채 방을 닫고 다시 열었다. 관전자에게는 체력만 복제했다. |
+| 5 · 저작과 검사 | [Studio](../../tests/studio-gameplay.mjs)와 CLI에서 `Lost`, `1ns`, `8`, `250ms`를 선택해 수정했다. [언어 서버](../../tests/language-protocol.mjs)에서 에너지가 있는 사수를 완성하고 정의로 이동했다. | 언어 서버는 선택된 스키마와 같은 목록의 원문으로 후보를 만들며, 시나리오의 입력은 Studio와 CLI가 실행한다. |
+
+`npm run test:composition`, `npm run test:network`, `npm run test:language`, `npm run test:studio:source`, `npm run test:consumer`로 재현한다. `artifacts/engine`의 `combat-model.log`, `combat-suite.log`와 `combat-{ui,gl,asar}/result.json`에 관측 결과를 남겼다.
+
 ## 2026-12-20 KST · 보행과 접촉
 
 `0619090`의 구 충돌 계산과 `d3c4e21`의 [평면 이동](../physics.ko.md)을 [갑판 투영](../../src/level/clearance.ts)에 연결했다. 벽과 기둥의 근사 방식은 장면이 정하고, 원판이 실제로 움직일 수 있는 구간은 엔진이 구한다.

@@ -178,3 +178,9 @@ assert.deepEqual(review.posture.pose.joints.Toe.position, [0, 0.1, 0.2])
 - `useSchema.key`에서는 호스트가 설치한 검증기 이름을 제안합니다. `id`에 쓰는 프로젝트 별칭과 구분합니다.
 
 작성 중인 입력은 이름과 편집 순서만 읽습니다. 완성된 문서는 컴파일러로 검사합니다. `music.target`, `vfx.dependency`, `inspector.unknown` 같은 오류는 해당 원문 위치를 가리킵니다. 진단을 만들기 위해 소리를 재생하거나 입자를 생성하지 않습니다.
+
+## 선택한 플러그인의 참조 완성
+
+`initializationOptions.plugins`에 [전투 선택 파일](gameplay.ko.md#선택-파일과-시나리오)의 내용을 전달합니다. `strike`에서 `actor: Lost`를 입력하면 `composition.invalid`가 `Lost`를 가리킵니다. 값의 첫 글자 앞에서 완성을 요청하면 에너지를 지정한 `Ranger`가 나옵니다. 바꾼 뒤 정의로 이동하면 첫 번째 `combatant`의 `id`가 선택됩니다. `cooldown: 1ns`의 원인 `ability.duration`도 해당 값에 표시됩니다.
+
+[필드의 이름 공간과 참조](plugins.ko.md#옵션에서-다른-개체를-가리키기)는 기능을 등록한 쪽이 선언합니다. 편집 중에는 선택한 카탈로그의 정보만 사용합니다. 실제 피해나 재사용 가능 여부는 입력을 실행하는 시나리오 검사에서 확인합니다.

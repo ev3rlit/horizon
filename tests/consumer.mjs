@@ -30,6 +30,10 @@ try {
     kind:'plugins',version:1,requires:[{id:'simulation.forest',version:1}]
   })
   assert.deepEqual(chosen.suggested,['grove'])
+  const shot=await exerciseLanguageServer(join(root,'node_modules','.bin','everlight-lsp'),['--stdio'],root,{
+    kind:'plugins',version:1,requires:[{id:'gameplay.abilities',version:1}]
+  })
+  assert.deepEqual(shot.suggested,['Ranger'])
   const notices=await readFile(join(root,'node_modules',name,'THIRD-PARTY-NOTICES.txt'),'utf8')
   for(const entry of ['vscode-jsonrpc','vscode-languageserver','vscode-languageserver-protocol','vscode-languageserver-types','vscode-languageserver-textdocument'])
     assert.ok(notices.includes(entry+' '),entry)
