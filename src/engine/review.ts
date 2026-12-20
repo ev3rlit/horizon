@@ -25,6 +25,7 @@ import {
 } from './domains/index.js'
 import { compileStreaming, type StreamSummary } from './streaming/index.js'
 import { measureKindSchema, measureResult, quantitySchema, type Quantity } from './units/index.js'
+import { compileTrack, inspectTrack, type TrackPreview } from './animation/index.js'
 import { compileField, inspectField } from './field/index.js'
 import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
@@ -60,6 +61,7 @@ type Linked = {
     | 'trials'
     | 'measure'
     | 'scalarField'
+    | 'track'
     | 'signals'
     | 'meter'
     | 'verticalBody'
@@ -72,6 +74,7 @@ type Linked = {
   trials?: { runs: number; signals: number }
   measure?: Quantity
   field?: ReturnType<typeof inspectField>
+  track?: ReturnType<typeof inspectTrack> & { preview?: TrackPreview }
   part?: z.infer<typeof partSummarySchema>
   signals?: {
     bindings: number
@@ -208,6 +211,16 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     try {
       const object = doc && typeof doc === 'object' ? doc : undefined
       const tag = object && 'kind' in object ? object.kind : undefined
+      if (tag === 'track') {
+        const plan = compileTrack(doc)
+        const track = inspectTrack(plan)
+        const linked: Linked = { ok: true, kind: 'track', entities: 0, rules: 0, track }
+        if (!execute) return linked
+        const time = Math.round((through ?? 0) * 1e6) / 1e6
+        const preview = plan.preview(time)
+        if (!preview.ok) return failure(preview.error)
+        return { ...linked, time, outputs: 0, recovered: 0, track: { ...track, preview: preview.value } }
+      }
       if (tag === 'scalarField') {
         const field = inspectField(compileField(doc))
         const linked: Linked = { ok: true, kind: 'scalarField', entities: 0, rules: 0, field }

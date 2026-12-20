@@ -103,3 +103,5 @@ assert.deepEqual(tools.diagnostics({ ...file, text }), [])
 ```
 
 `complete(file, offset)`는 UTF-16 오프셋을 받아 `Result`에 제안을 담습니다. 제안의 `start`부터 `end` 직전까지를 `text`로 바꾸세요. `diagnostics(file)`의 위치는 Studio와 같은 1부터 시작하는 행과 열, 0부터 시작하는 오프셋입니다. 표준 입출력 연동과 문서 변경 검사는 `npm run test:language`, 설치한 명령과 예제 검사는 `npm run test:consumer`로 실행합니다.
+
+[키프레임 트랙](animation.ko.md)은 `.track.json`·`.track.yaml` 파일과 `kind: track`으로 판별합니다. `mode`에 한 번·반복·왕복 재생을, `keys[i].ease.kind`에 구간 보간 방식을 제안합니다. 입력한 글자로 후보를 좁힐 수 있습니다. 시각 순서, 마이크로초 정밀도, 키 값의 단위와 산술 오류를 Studio 검사와 같은 위치에 표시합니다.

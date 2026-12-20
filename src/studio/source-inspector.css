@@ -366,3 +366,87 @@
     padding-inline: 5px;
   }
 }
+
+.source-report .source-curve {
+  margin: 0;
+  padding: 8px 12px 10px;
+  border: 1px solid #363f4b;
+  border-radius: 8px;
+  background: #151920;
+}
+.source-curve figcaption,
+.source-curve-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.source-curve output {
+  color: #ffca87;
+  font: 600 13px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.source-curve button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+  padding: 0;
+}
+.source-curve button svg {
+  width: 17px;
+  height: 17px;
+}
+.source-curve-chart {
+  position: relative;
+  height: 128px;
+  margin: 10px 6px 4px;
+}
+.source-curve-chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.source-curve-chart input[type='range'] {
+  appearance: none;
+  position: absolute;
+  inset: 0 -6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: calc(100% + 12px);
+  height: 100%;
+  background: transparent;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.source-curve-chart input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 20px;
+}
+.source-curve-chart input::-moz-range-thumb {
+  width: 12px;
+  height: 20px;
+}
+.source-curve-chart:focus-within {
+  outline: 2px solid #ffca87;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.source-report .source-curve-axis span {
+  font: 12px/1.6 var(--mono);
+  color: #b0bac9;
+}
+
+@media (max-width: 685px) {
+  .source-report .source-curve {
+    padding: 3px 10px 5px;
+  }
+  .source-curve-chart {
+    height: clamp(64px, 11dvh, 100px);
+    margin-block: 5px 3px;
+  }
+}

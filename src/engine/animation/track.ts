@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
-import { canonical } from '../interval.js'
+import { readCurve, easingCode, type TrackPreview } from './curve.js'
 import {
   attempt,
   EngineFault,
@@ -100,14 +100,6 @@ function frameTick(time: number, index: number, previous: number, path: SourcePa
   return tick
 }
 
-function interpolate(a: number, b: number, t: number) {
-  if (a === b || t === 0) return a
-  if (t === 1) return b
-  if (a === -b) return canonical((2 * t - 1) * b)
-  const value = Math.sign(a) !== Math.sign(b) ? a * (1 - t) + b * t : a + (b - a) * t
-  return canonical(Math.min(Math.max(a, b), Math.max(Math.min(a, b), value)))
-}
-
 /** Resolve measures once. Sampling uses only the integer clock and dense
  * per-property columns. No cursor or direction survives between queries. */
 export function prepareTrack(data: Data, path: SourcePath = []) {
@@ -128,9 +120,10 @@ export function prepareTrack(data: Data, path: SourcePath = []) {
     min = Math.min(n, min)
     max = Math.max(n, max)
     values[i] = n
-    easing[i] = key.ease.kind === 'hold' ? 0 : key.ease.kind === 'linear' ? 1 : 2
+    easing[i] = easingCode[key.ease.kind]
   }
-  function sample(time: number): number | Failure {
+  const columns = { ticks: times, values, easing }
+  function locate(time: number): number | Failure {
     let t = typeof time === 'number' ? Math.round(time * 1e6) : NaN
     if (!Number.isSafeInteger(t))
       return err(
@@ -140,28 +133,36 @@ export function prepareTrack(data: Data, path: SourcePath = []) {
           context: Number.isFinite(time) ? { time } : {},
         }),
       )
-    if (t <= 0) return values[0]
-    let left = 0,
-      right = times.length - 1
-    if (t >= duration) {
-      if (mode === 'once') return values[right]
-      if (mode === 'loop') t %= duration
-      else {
-        t %= duration * 2
-        if (t >= duration) t = duration * 2 - t
-      }
-    }
-    if (t === duration) return values[right]
-    while (right - left > 1) {
-      const mid = (left + right) >>> 1
-      if (t < times[mid]) right = mid
-      else left = mid
-    }
-    if (!easing[left] || times[left] === t) return values[left]
-    const u = (t - times[left]) / (times[right] - times[left])
-    return interpolate(values[left], values[right], easing[left] === 1 ? u : u * u * (3 - 2 * u))
+    if (t <= 0) return 0
+    if (t < duration) return t
+    if (mode === 'once') return duration
+    if (mode === 'loop') return t % duration
+    t %= duration * 2
+    return t >= duration ? duration * 2 - t : t
   }
-  return { duration: keys[keys.length - 1].at, bounds: Object.freeze({ unit, min, max }), sample }
+  function sample(time: number) {
+    const t = locate(time)
+    return typeof t === 'number' ? readCurve(columns, t) : t
+  }
+  function preview(time: number): Result<TrackPreview> {
+    const t = locate(time)
+    if (typeof t !== 'number') return t
+    return ok(
+      Object.freeze({
+        position: t / 1e6,
+        value: readCurve(columns, t),
+        ticks: Object.freeze(Array.from(times)),
+        values: Object.freeze(Array.from(values)),
+        easing: Object.freeze(Array.from(easing)),
+      }),
+    )
+  }
+  return {
+    duration: keys[keys.length - 1].at,
+    bounds: Object.freeze({ unit, min, max }),
+    sample,
+    preview,
+  }
 }
 
 export type TrackPlan<U extends Unit = Unit> = Readonly<{
@@ -169,6 +170,7 @@ export type TrackPlan<U extends Unit = Unit> = Readonly<{
   duration: Seconds
   bounds: Range<U>
   read(time: number): Result<Quantity<U>>
+  preview(time: number): Result<TrackPreview>
 }>
 export function inspectTrack({ ir, duration, bounds }: TrackPlan) {
   return Object.freeze({ unit: ir.unit, mode: ir.mode, duration, keys: ir.keys.length, bounds })
@@ -179,12 +181,13 @@ export function compileTrack(input: unknown): TrackPlan
 export function compileTrack(input: unknown): TrackPlan {
   checkTree(input)
   const ir = freeze(trackSchema.parse(input))
-  const { duration, bounds, sample } = prepareTrack(ir)
+  const { duration, bounds, sample, preview } = prepareTrack(ir)
   return Object.freeze({
     // References to evaluated units are safe only after every key was checked.
     ir: ir as Track,
     duration,
     bounds,
+    preview,
     read(time: number) {
       const n = sample(time)
       return typeof n === 'number' ? ok(Object.freeze(quantity(ir.unit, n))) : n

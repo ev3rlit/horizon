@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 트랙을 원문으로 추적하고 Studio에서 탐색
+
+- `7c16b85` 뒤 `src/engine/animation/{curve,track,index}.ts`에 실행기와 검사기가 함께 쓰는 보간식과 직렬화 가능한 검사용 열을 추가했다. `review.ts`·`language/index.ts`·`src/studio/{SourceInspector,TrackPlot}.tsx`와 CSS, [트랙 안내](../animation.ko.md)·[언어 서버 안내](../language-server.ko.md)와 [검증 기록](../roadmap/verified-engine.ko.md)을 갱신했다. 시각을 탐색할 때 계산을 의뢰하는 작업자를 추가로 생성하지 않는다.
+- `artifacts/engine/track-review-red.log`에 미구현 미리보기 5건, `track-lsp-filter.log`에 `tests/composition-animation-review.test.ts`와 `tests/language-protocol.mjs` 등 50건 통과를 남겼다. `track-studio/track-narrow.png`에서 390px 화면의 끝 눈금이 잘려 CSS를 고치고 `tests/studio-source.mjs`에 경계 검사를 추가했다. `track-display/track-narrow.png`에서 수정 결과를 확인했다.
+- `track-integration.log` 타입·합성 526건·11개 월드·전체 934건, `track-display-install.log` 설치본, `track-display.log` Studio·합성 편집기·프레임, `track-gl.log` WebGL 2 Studio, `track-release.log` 패키징, `track-asar.log` Electron Studio와 Player 통과. Studio 원문 진단 23개를 CLI와 대조하고 작업자가 모두 종료됨을 확인했다. 동시 작업 중인 `packages/cli` 변경은 별도다.
+- 다음은 트랙을 입력 시각 신호와 합성한다. 물리 시계에서 움직이는 바닥 높이와 음량에 따른 중력을 읽고, 단위와 시계 오류를 원래 입력까지 추적한다.
+
 ## 2026-12-20 KST · 단위가 있는 키프레임 트랙과 공통 시각 샘플링
 
 - `52a7cba` 뒤 `src/engine/animation/{track,index}.ts`와 `composition/algebra.ts`에 `track` 합성, 3개 재생 모드, 3개 구간 보간, 시간·단위 검증, 열 기반 이진 탐색과 `animation.sample`을 추가했다. 측정식은 링크할 때 한 번 계산하고 키 시각은 정수 마이크로초다. 실행 상태에 마지막 조회 위치를 보관하지 않는다. `scripts/{schema.mjs,core-package.mjs,inspect-game.ts}`에서 [독립 선언](../track.schema.json)·[사용법](../animation.ko.md)·`--at`와 `--ir`을 제공한다. `package.json`·`tests/consumer.mjs`는 해당 기능만 분리했다.

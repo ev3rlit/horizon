@@ -17,3 +17,5 @@ export {
   type TrackPlan,
 } from './track.js'
 export { sampleTrack } from '../composition/algebra.js'
+
+export type { TrackPreview } from './curve.js'

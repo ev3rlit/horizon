@@ -298,6 +298,33 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       [],
     )
     await close(measure)
+    const lift = 'untitled:lift.track.json'
+    const pose = (at, y, ease) => ({
+      kind: 'keyframe',
+      at,
+      value: { kind: 'quantity', unit: 'm', value: y },
+      ease: { kind: ease },
+    })
+    const ride = JSON.stringify({
+      kind: 'track',
+      version: 1,
+      unit: 'm',
+      mode: 'pingPong',
+      keys: [pose(0, 0, 'smoothStep'), pose(0, 4, 'linear')],
+    })
+    const [sameTick] = (await open(lift, 'json', ride)).diagnostics
+    assert.equal(sameTick.code, 'animation.order')
+    assert.deepEqual(sameTick.data.source, ['keys', 1, 'at'])
+    const easingAt = ride.indexOf('smoothStep')
+    const curves = (await complete(lift, column(easingAt))).items
+    const filteredCurves = (await complete(lift, column(easingAt + 1))).items
+    assert.deepEqual(
+      filteredCurves.map((v) => v.label),
+      ['smoothStep'],
+    )
+    assert.deepEqual(curves.map((v) => v.label).sort(), ['hold', 'linear', 'smoothStep'])
+    assert.deepEqual((await change(lift, 2, { range: sameTick.range, text: '1' })).diagnostics, [])
+    await close(lift)
     const spatial = 'untitled:ridge.field.json'
     const ridge = { id: 'Ridge', unit: 'm' }
     const weather = {

@@ -19,6 +19,7 @@ import type { Diagnostic } from '../engine/authoring'
 import type { World } from '../engine/world'
 import type { Unit } from '../engine/units'
 import { review } from './review-task'
+import { TrackPlot } from './TrackPlot'
 import type { Review, ReviewRequest } from './source-review'
 import './source-inspector.css'
 
@@ -43,6 +44,7 @@ const labels = {
   trials: '반복 실험',
   measure: '단위 계산',
   scalarField: '공간 필드',
+  track: '키프레임 트랙',
   signals: '신호 연결',
   meter: '음량계',
   verticalBody: '수직 운동',
@@ -452,6 +454,29 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   )}
                 </>
               )}
+              {result.track && result.track.preview && (
+                <>
+                  <dt>재생 방식</dt>
+                  <dd>{{ once: '한 번', loop: '반복', pingPong: '왕복' }[result.track.mode]}</dd>
+                  <dt>키프레임</dt>
+                  <dd>{result.track.keys}개</dd>
+                  <dt>검사 시각</dt>
+                  <dd>{result.time}초</dd>
+                  <dt>검사 결과</dt>
+                  <dd>
+                    {Number(result.track.preview.value.toPrecision(12))} {unitLabel(result.track.unit)}
+                  </dd>
+                  <dt className="source-packages">구간 탐색</dt>
+                  <dd className="source-packages">
+                    <TrackPlot
+                      preview={result.track.preview}
+                      min={result.track.bounds.min}
+                      max={result.track.bounds.max}
+                      unit={unitLabel(result.track.unit)}
+                    />
+                  </dd>
+                </>
+              )}
               {result.field && (
                 <>
                   <dt>좌표계</dt>
@@ -553,7 +578,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   )}
                 </>
               )}
-              {!result.measure && !result.field && (
+              {!result.measure && !result.field && !result.track && (
                 <>
                   <dt>{result.trials ? '최종 관측 시각' : '실행 시각'}</dt>
                   <dd>{result.time}초</dd>

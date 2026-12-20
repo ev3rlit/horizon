@@ -28,6 +28,7 @@ import {
 import { scenario, cueAt } from '../src/engine/scenario.ts'
 import { clock, instant, rate } from '../src/engine/chrono/index.ts'
 import { quantity, per, normalized, accelerationRange, range } from '../src/engine/units/index.ts'
+import { track, keyframe, pingPong, smoothStep, hold } from '../src/engine/animation/index.ts'
 import { axis, lattice, point, sample, scalarField, space } from '../src/engine/field/index.ts'
 import { memoryStore } from '../src/engine/persistence/index.ts'
 import { trials, trial } from '../src/engine/trials/index.ts'
@@ -178,6 +179,18 @@ const survey = (south) =>
 const surveyFile = join(output, 'ridge.signals.json')
 const surveyText = JSON.stringify(survey(2), null, 2)
 await writeFile(surveyFile, surveyText)
+const lift = pingPong(
+  track(
+    'm',
+    keyframe(seconds(0), quantity('m', 0), smoothStep()),
+    keyframe(seconds(0.5), quantity('m', 4), hold()),
+    keyframe(seconds(0.75), quantity('m', 3)),
+    keyframe(seconds(1), quantity('m', 0)),
+  ),
+)
+const liftText = stringify(lift)
+const liftFile = join(output, 'lift.track.yaml')
+await writeFile(liftFile, liftText)
 const fieldText = stringify(breeze)
 const fieldFile = join(output, 'wind.field.yaml')
 const stationText = JSON.stringify(sample(breeze, point(ridge, 5, 2)), null, 2)
@@ -246,6 +259,7 @@ const samples = [
   ['wrong.scenario.json', JSON.stringify(wrong, null, 2)],
   ['overflow.motion.json', JSON.stringify(overflow, null, 2)],
   ['below.motion.yaml', stringify(withFloor(falling, ground(110)))],
+  ['order.track.yaml', stringify(track(lift, keyframe(seconds(0.75), quantity('m', 2))))],
   ['fast.meter.yaml', stringify({ ...music, clock: cadence('recording', frequency(1001)) })],
   ['zero.motion.yaml', stringify({ ...falling, gravity: per(quantity('N', 12), quantity('kg', 0)) })],
   ['zero.measure.yaml', stringify(per(quantity('m', 100), quantity('s', 0))), '--ir'],
@@ -307,6 +321,10 @@ for (const [name, text, ...args] of samples) {
   if (name === 'edge.measure.json') {
     assert.equal(result.error.code, 'field.outside')
     assert.deepEqual(result.locations[0].source, ['at', 'x'])
+  }
+  if (name === 'order.track.yaml') {
+    assert.equal(result.error.code, 'animation.order')
+    assert.deepEqual(result.locations[0].source, ['keys', 4, 'at'])
   }
   if (name === 'below.motion.yaml') {
     assert.equal(result.error.code, 'motion.penetration')
@@ -451,6 +469,41 @@ async function check(page, app) {
   const calculated = await summary(measureFile, measureText)
   assert.deepEqual(calculated, ['단위 계산', '20 m/s'])
   await page.screenshot({ path: join(output, 'speed.png') })
+  const trackPreview = await summary(liftFile, liftText)
+  assert.deepEqual(trackPreview.slice(0, -1), ['키프레임 트랙', '왕복', '4개', '0.5초', '4 m'])
+  const slider = panel.getByRole('slider', { name: '구간 탐색' })
+  const readout = panel.locator('[data-track-readout]')
+  const recordStart = started
+  assert.equal(await readout.innerText(), '0.5초 · 4 m')
+  await panel.getByRole('button', { name: '다음 키' }).click()
+  assert.equal(await readout.innerText(), '0.75초 · 3 m')
+  await slider.press('End')
+  assert.equal(await readout.innerText(), '1초 · 0 m')
+  await slider.press('Home')
+  assert.equal(await readout.innerText(), '0초 · 0 m')
+  await slider.press('ArrowRight')
+  assert.equal(await slider.getAttribute('aria-valuetext'), '0.01초 · 0.004736 m')
+  const rectangle = await slider.boundingBox()
+  await slider.click({ position: { x: rectangle.width / 2, y: rectangle.height / 2 } })
+  assert.ok(Math.abs(Number(await slider.inputValue()) - 500000) < 8000)
+  await slider.press('End')
+  await panel.getByRole('button', { name: '이전 키' }).click()
+  assert.equal(await readout.innerText(), '0.75초 · 3 m')
+  assert.equal(started, recordStart)
+  assert.equal(await time.inputValue(), '0.5')
+  await page.screenshot({ path: join(output, 'track.png') })
+  if (!app) {
+    const previous = page.viewportSize()
+    await page.setViewportSize({ width: 390, height: 790 })
+    const mobilePlot = panel.locator('.source-curve')
+    await mobilePlot.scrollIntoViewIfNeeded()
+    const axes = await mobilePlot.locator('.source-curve-axis').boundingBox()
+    const chartArea = await panel.locator('.source-report dl').boundingBox()
+    assert.ok(axes.y + axes.height <= chartArea.y + chartArea.height + 1)
+    assert.ok(await panel.locator('.source-curve').evaluate((n) => n.scrollWidth <= n.clientWidth + 1))
+    await page.screenshot({ path: join(output, 'track-narrow.png') })
+    await page.setViewportSize(previous)
+  }
   const mapPreview = await summary(fieldFile, fieldText)
   assert.deepEqual(mapPreview, [
     '공간 필드',
@@ -802,6 +855,7 @@ async function check(page, app) {
         studyPreview,
         selected,
         calculated,
+        trackPreview,
         mapPreview,
         stationPreview,
         positionPreview,
