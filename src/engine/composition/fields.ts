@@ -22,6 +22,24 @@ export function matchesChange(direction: ChangeTrigger['direction'], before: num
 export type EventRoutes = {
   accepts(event: string, entity?: string): boolean
   fieldsFor(event: string): Fields
+  requiresTarget(event: string): boolean
+}
+
+/** Hosts that bind an event without dispatching it use the same diagnostic as live input. */
+export function missingTarget(
+  routes: Pick<EventRoutes, 'requiresTarget'>,
+  event: string,
+  entity?: string,
+  source?: SourcePath,
+) {
+  if (entity === undefined && routes.requiresTarget(event))
+    return issue('input.targetRequired', {
+      kind: 'rejection',
+      phase: source ? 'compile' : 'runtime',
+      path: [...(source ?? []), 'entity'],
+      context: { event, committed: false },
+      message: '이 이벤트를 받을 개체를 지정하세요. ' + event,
+    })
 }
 
 export function indexFields(fields: readonly EventField[]) {
@@ -34,10 +52,10 @@ export function indexFields(fields: readonly EventField[]) {
   return { byName }
 }
 
-/** A broadcast has one contract, even when it targets multiple components.
- * Match by field name so declaration order stays a presentation choice. */
+/** Each event name has one addressing and payload contract, even for systems
+ * that have no recipients yet. Compare fields by name, independently of order. */
 export function eventContracts() {
-  const known = new Map<string, Map<string, EventField['input']> | undefined>()
+  const known = new Map<string, { fields?: Map<string, EventField['input']>; target?: 'required' }>()
   return (trigger: Trigger, source: SourcePath) => {
     if (trigger.kind !== 'event') return
     const { name, fields } = trigger
@@ -51,11 +69,18 @@ export function eventContracts() {
       )
     }
     const byName = checked?.byName
-    if (!known.has(name)) {
-      known.set(name, byName)
+    const contract = known.get(name)
+    if (!contract) {
+      known.set(name, { fields: byName, target: trigger.target })
       return
     }
-    const original = known.get(name)
+    if (contract.target !== trigger.target)
+      throw new CompositionError(
+        [...source, 'trigger', 'target'],
+        '같은 이벤트에서 대상 지정 여부가 다릅니다. ' + name,
+        'input.contract',
+      )
+    const original = contract.fields
     if (
       original?.size !== byName?.size ||
       fields?.some(({ id, input }) => {

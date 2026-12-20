@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 한 개체를 지정해야 하는 입력 계약
+
+- 기존 전체 전송에서 대상이 두 개이고 화살이 하나면 첫 체력이 줄고 두 번째에서 `bow.empty`가 났다. 두 발이면 양쪽이 맞았다. `artifacts/engine/target-before.log`에 기록했다. `targeted(event(...))`는 발신 시 `entity`가 없으면 첫 규칙 전에 `input.targetRequired`를 반환한다. 일반 이벤트는 계속 전체 전송할 수 있다. 같은 개체의 여러 규칙은 별도 실행하며 원자성은 `atomic`으로 선언한다.
+- `src/engine/composition/{dsl,schema,plan,fields,input,frame,simulation}.ts`, `src/engine/{domains/execution,scenario}.ts`에 계약을 연결했다. 대상이 필수면 전체 수신 목록을 보관하지 않는다. `docs/algebra.ko.md`, `tests/composition-targeted.test.ts`, `tests/schema-contracts.mjs`와 생성한 스키마 13개를 갱신했다. `world.schema.json`은 별도 격리 생성한 8줄만 포함했다.
+- `artifacts/engine/target-routed.log`에서 입력·버퍼·도메인 34건, 타입, 합성 855건과 월드 11개가 통과했다. `target-route-iso.log`는 격리한 타입, Go 스키마 51종(허용 55·거부 105), 언어 157건과 입력 34건이다. `target-route-installed.log`에서 `npm run test:consumer`가 설치본의 예제까지 통과했다. 같은 머신의 `npm run bench:composition`에서 4,096개체 8,192회 중앙값은 5.678→5.718 ms였다. `target-{before,after}-bench.log`의 편차가 커 성능 개선을 주장하지 않는다. 앞 단계에서 대기 중이던 격리 CLI 검증도 `controller-review-installed.log`의 가이드 165개가 끝까지 통과했다.
+- 다음은 `src/engine/gameplay/ability.ts`에 시도한 비용·대기·피해 조합을 독립 설치와 실제 기존 발사 경로에서 확인하는 것이다. 현재 별도 작업 파일의 첫 테스트 4건과 타입이 통과했다.
+
 ## 2026-12-20 KST · Studio의 이동 경로와 장애물 원문 연결
 
 - `src/studio/{SourceInspector,ControllerPlot,ControllerMap}.tsx`와 `controller-plane.ts`, `controller-plot.css`에서 같은 비율의 평면도와 좌표 입력, 이동 구간, 접촉 법선, 장애물 변경 이력을 연결했다. 거부된 출발점도 남겨 두고 선택으로 고친다. 시간차로 도착한 이전 결과는 버린다. 큰 좌표에서도 반지름에 비해 표시 오차가 크면 유효 자릿수를 유지한다. `docs/physics.ko.md`와 `tests/{studio-controller,studio-source}.mjs`, `tests/composition-controller-plane.test.ts`에 예와 회귀를 남겼다.

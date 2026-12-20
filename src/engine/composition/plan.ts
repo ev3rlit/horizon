@@ -145,7 +145,14 @@ export function linkGame(game: Game, registry: Algebra) {
   const paths = new Map<string, Path>()
   const writable = new Set<string>()
   const graph = new Map<string, string[]>([[clock, []]])
-  const events = new Map<string, { all: Action[]; targets: Map<string, Action[]> }>()
+  const events = new Map<
+    string,
+    {
+      broadcast?: Action[]
+      targets: Map<string, Action[]>
+      fields: Action['fields']
+    }
+  >()
   const timers: Schedule[] = []
   const deadlines = new Map<number, Path>()
   const observedChanges = new Set<number>()
@@ -426,10 +433,11 @@ export function linkGame(game: Game, registry: Algebra) {
         // A single-entity input should never scan the entire ECS query.
         let routes = events.get(trigger.name)
         if (!routes) {
-          routes = { all: [], targets: new Map() }
+          // Only a broadcastable contract needs a second index of every action.
+          routes = { broadcast: trigger.target ? undefined : [], targets: new Map(), fields }
           events.set(trigger.name, routes)
         }
-        routes.all.push(action)
+        routes.broadcast?.push(action)
         const actions = routes.targets.get(entity)
         if (actions) actions.push(action)
         else routes.targets.set(entity, [action])
@@ -670,9 +678,14 @@ export function linkGame(game: Game, registry: Algebra) {
     timers,
     deadlines,
     observedChanges,
+    fieldsFor: (event: string) => events.get(event)?.fields,
+    requiresTarget(event: string) {
+      const routes = events.get(event)
+      return routes !== undefined && routes.broadcast === undefined
+    },
     actionsFor(event: string, entity?: string) {
       const routes = events.get(event)
-      return entity === undefined ? routes?.all : routes?.targets.get(entity)
+      return entity === undefined ? routes?.broadcast : routes?.targets.get(entity)
     },
   }
 }

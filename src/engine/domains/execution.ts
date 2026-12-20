@@ -1,4 +1,5 @@
 import { asIssue, EngineFault, issue, ok, err, type Result, type SourcePath } from '../result.js'
+import { missingTarget } from '../composition/fields.js'
 import type { GamePlan, Output } from '../composition/simulation.js'
 import type { Ref, EventValue } from '../composition/schema.js'
 import { defaultFault, bindingFault, commandValue } from './parameters.js'
@@ -88,8 +89,11 @@ export function linkDomain(
       for (const body of bodies)
         if (!game.accepts(op.event, body.entity))
           problem('domain.event', ['commands', i, 'event'], body.entity + '.' + op.event)
-    } else if (!game.accepts(op.event, op.entity))
+    } else if (!game.accepts(op.event, op.entity)) {
+      const error = missingTarget(game, op.event, op.entity, ['commands', i])
+      if (error) throw new EngineFault(error)
       problem('domain.event', ['commands', i, 'event'], op.event)
+    }
     const binding = bindingFault(op, game.fieldsFor(op.event))
     if (binding) problem(binding.code, ['commands', i, ...binding.path], op.id)
   })

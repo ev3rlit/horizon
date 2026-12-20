@@ -15,6 +15,7 @@ import {
   decreased,
   emit,
   event,
+  targeted,
   payload,
   derive,
   ref,
@@ -180,6 +181,11 @@ reject('skeleton', actor, 'unknown transform', (doc) => {
 })
 const timer = game(entity('Meter', derive('seconds', gameTime())))
 accept('game', timer, 'simulation clock')
+const addressed = game(entity('Bell', when(targeted(event('press')), emit('ring'))))
+accept('game', addressed, 'an input must bind one recipient')
+reject('game', addressed, 'unknown event target policy', (doc) => {
+  doc.entities[0].rules[0].trigger.target = 'random'
+})
 const integerClock = game(entity('Watch', derive('elapsed', gameTick())))
 const bell = game(entity('Bell', component('ringAt', 15), when(deadline(ref('ringAt')), emit('ring'))))
 accept('game', bell, 'one replaceable absolute deadline')

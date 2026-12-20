@@ -233,9 +233,35 @@ assert.equal([...replay.value].at(-1).outputs[0].value, 7.5)
 
 필드는 이벤트마다 1~32개이며 모두 필수입니다. `integerInput`은 안전한 정수, `numberInput`은 유한한 숫자를 받고 양 끝값을 포함합니다. 필드를 생략한 `event('refund')`는 기존처럼 `payload()`로 숫자 하나를 읽습니다. 값을 보내지 않으면 1입니다. `plan.accepts(name, entity)`로 대상을 확인한 후 `plan.fieldsFor(name)`으로 필드 배열을 얻습니다. 숫자 하나를 받는 이벤트는 `undefined`를 반환합니다.
 
-같은 이름으로 전체에 전송할 수 있으므로 모든 수신자의 필드 이름·종류·범위가 일치해야 합니다. 순서는 자유입니다. 규칙의 필드 참조가 잘못되면 `input.unknownField`, 수신자 선언이 다르면 `input.contract`로 컴파일에 실패합니다. 선언과 다른 형태의 입력은 `input.value`, 누락·추가·범위 오류는 `input.field`로 거부합니다. 검증은 첫 규칙 전에 끝납니다. 예약된 입력의 오류 경로에는 `inputs`의 위치가, `cuesFrom`으로 가져온 행에는 원래 쿼리 안의 순번도 들어갑니다.
+같은 이벤트 이름을 쓰는 모든 수신자의 대상 지정 방식과 필드 이름·종류·범위가 일치해야 합니다. 순서는 자유입니다. 규칙의 필드 참조가 잘못되면 `input.unknownField`, 수신자 선언이 다르면 `input.contract`로 컴파일에 실패합니다. 선언과 다른 형태의 입력은 `input.value`, 누락·추가·범위 오류는 `input.field`로 거부합니다. 검증은 첫 규칙 전에 끝납니다. 예약된 입력의 오류 경로에는 `inputs`의 위치가, `cuesFrom`으로 가져온 행에는 원래 쿼리 안의 순번도 들어갑니다.
 
 `wait`, `parallel`, `recover`는 최초 입력을 저장과 복원 이후에도 유지합니다. 시간과 신호 변화로 시작된 독립 규칙은 이 값을 이어받지 않습니다. 시나리오의 `cueAt`, 월드 타임라인, 활성 구역과 네트워크 방 호스트의 `send`도 같은 형식을 받습니다. 클라이언트에서 여러 필드를 전송하려면 [`recordInput`으로 공개 필드를 선언한 도메인 명령](domains.ko.md#손님이-정할-수-있는-주문-항목)을 사용합니다. `clientInput`은 단일 신호에 숫자 한 개를 보냅니다.
+
+## 수신자를 한 개체로 제한하기
+
+`event('deliver')`에 대상을 지정하지 않으면 모든 수신자에게 전달됩니다. 창고 한 곳에만 물건을 보내려면 `targeted`로 목적지 지정을 입력 계약에 넣습니다. 수신 가능한 창고가 하나여도 목적지는 필수입니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  compileGame, game, entity, component, when, event, targeted, increment, payload, ref,
+} from 'everlight-engine/composition'
+
+const receive = targeted(event('deliver'))
+const store = id => entity(id, component('stock', 0), when(receive, increment('stock', payload())))
+const plan = compileGame(game(store('Quay'), store('Depot')))
+assert.equal(plan.requiresTarget('deliver'), true)
+assert.equal(plan.accepts('deliver'), false)
+assert.equal(plan.accepts('deliver', 'Quay'), true)
+const run = plan.create()
+assert.equal(run.trySend('deliver', 3).error.code, 'input.targetRequired')
+run.send('deliver', 3, 'Quay')
+assert.equal(run.read(ref('Quay', 'stock')), 3)
+assert.equal(run.read(ref('Depot', 'stock')), 0)
+run.dispose()
+```
+
+저장되는 선언은 `{ "kind": "event", "name": "deliver", "target": "required" }`입니다. 같은 개체에 속한 수신 규칙은 기존 순서로 실행됩니다. 여러 규칙을 한꺼번에 되돌려야 한다면 한 규칙 안에 `atomic`으로 묶으세요. 대상 없이 보낸 입력은 첫 규칙 실행 전에 거부되며 오류가 `entity` 위치를 가리킵니다. [도메인 명령](domains.ko.md)은 개체를 지정하거나 충돌 검사로 첫 접촉 대상을 선택합니다. 이미 선택한 대상에 대한 권한은 [네트워크 명령](network.ko.md)에서 별도로 검사합니다.
 
 ## 한 틱의 여러 명령을 처리하기
 

@@ -181,6 +181,7 @@ const trigger = z.discriminatedUnion('kind', [
       kind: z.literal('event'),
       name: id,
       label: z.string().trim().min(1).max(48).optional(),
+      target: z.literal('required').optional(),
       fields: z.array(fieldSchema).min(1).max(32).optional(),
     }),
     z.strictObject({ kind: z.literal('at'), time: timeUnit }),

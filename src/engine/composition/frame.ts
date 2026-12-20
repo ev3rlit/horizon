@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { limits } from '../limits.js'
-import { captureValue, invalidValue } from './fields.js'
+import { captureValue, invalidValue, missingTarget } from './fields.js'
 import type { World } from '../world.js'
 import { attempt, EngineFault, issue, type EngineIssue } from '../result.js'
 import { receivers } from '../subscription.js'
@@ -85,13 +85,14 @@ export const simulationSchema = score.superRefine((data, ctx) => {
   }
   const seen = new Set<Channel>()
   for (const [i, { event, entity, value }] of (data.inputs ?? []).entries()) {
-    if (!plan.accepts(event, entity))
+    if (!plan.accepts(event, entity)) {
+      const error = missingTarget(plan, event, entity, ['inputs', i])
       ctx.addIssue({
         code: 'custom',
-        path: ['inputs', i],
-        message: '연결되지 않은 입력 이벤트 ' + event,
+        path: error ? [...error.path] : ['inputs', i],
+        message: error?.message ?? '연결되지 않은 입력 이벤트 ' + event,
       })
-    else {
+    } else {
       const bad = invalidValue(plan.fieldsFor(event), value)
       if (bad !== undefined)
         ctx.addIssue({
@@ -269,6 +270,8 @@ export function timeline(score: Score, seed: number) {
     trySend(t: number, event: string, value: EventValue = 1, entity?: string) {
       return attempt(() => {
         idle()
+        const targetError = missingTarget(plan, event, entity)
+        if (targetError) throw new EngineFault(targetError)
         const input = inputSchema.parse({
           at: requestedTick(t, state.run.tick, true) / 1e6,
           event,

@@ -14,7 +14,7 @@ import { resolveOrigin } from './origin.js'
 import { withParts, type ResultPart } from './composition/parts.js'
 import { expandGame, type GameLibrary, type TraceSource } from './composition/library.js'
 import { CompositionError, ticks } from './composition/plan.js'
-import { checkValue } from './composition/fields.js'
+import { checkValue, missingTarget } from './composition/fields.js'
 import {
   gameSchema,
   inputSchema,
@@ -274,8 +274,11 @@ export function compileScenario(
   const inputs: GameInput[] = []
   function append({ at, ...input }: z.infer<typeof scheduled>, path: Path) {
     if (inputs.length >= 4096) throw new CompositionError(path, '입력은 4,096개까지 사용할 수 있습니다.')
-    if (!plan.accepts(input.event, input.entity))
+    if (!plan.accepts(input.event, input.entity)) {
+      const error = missingTarget(plan, input.event, input.entity, path)
+      if (error) throw new EngineFault(error)
       throw new CompositionError([...path, 'event'], '연결되지 않은 입력 이벤트 ' + input.event)
+    }
     checkValue(plan.fieldsFor(input.event), input.value, input.event, input.entity, path)
     const time = atPath([...path, 'at'], () => elapsedAt(at))
     inputs.push({ ...input, at: ticks(time) / 1e6 })

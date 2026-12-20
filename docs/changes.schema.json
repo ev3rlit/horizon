@@ -386,6 +386,10 @@
                                   "minLength": 1,
                                   "maxLength": 48
                                 },
+                                "target": {
+                                  "type": "string",
+                                  "const": "required"
+                                },
                                 "fields": {
                                   "minItems": 1,
                                   "maxItems": 32,

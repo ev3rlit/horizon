@@ -189,7 +189,8 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
   )
   const routes: EventRoutes = {
     accepts: (event, entity) => layout.actionsFor(event, entity) !== undefined,
-    fieldsFor: (event) => layout.actionsFor(event)?.[0].fields,
+    fieldsFor: layout.fieldsFor,
+    requiresTarget: layout.requiresTarget,
   }
   function prepare(options: SimulationOptions = {}) {
     return new Simulation(layout, options, prepareInputs(options.inputs, routes))
@@ -1412,7 +1413,7 @@ class Simulation {
   private dispatch(name: string, value: EventValue = 1, entity?: string, prepared?: Sent) {
     this.committed = false
     const actions = this.layout.actionsFor(name, entity)
-    if (!actions) unknownEvent(name, entity)
+    if (!actions) unknownEvent(this.layout, name, entity)
     // Replay and restore already validated and detached every pending input.
     if (
       this.direct &&
@@ -1444,7 +1445,7 @@ class Simulation {
             if (entity && typeof entity !== 'string' && !this.alive(entity)) this.stale(entity.id)
             const id = typeof entity === 'string' ? entity : entity?.id
             const actions = this.layout.actionsFor(event, id)
-            if (!actions) unknownEvent(event, id, path)
+            if (!actions) unknownEvent(this.layout, event, id, path)
             return { fields: actions[0].fields, ...(id !== undefined && { target: this.handle(id) }) }
           },
           send: (event, value, target, capture) => this.sendInput(event, value, target, capture),

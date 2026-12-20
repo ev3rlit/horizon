@@ -133,6 +133,11 @@ export function event(
     ...(fields.length && { fields }),
   }
 }
+/** Require an explicit entity or a resolved contact before running any recipient. */
+export const targeted = (trigger: ReturnType<typeof event>) => ({
+  ...trigger,
+  target: 'required' as const,
+})
 export function cue(at: Seconds, event: string, value: EventValue = 1, entity?: string): GameInput {
   return entity === undefined ? { at, event, value } : { at, event, value, entity }
 }

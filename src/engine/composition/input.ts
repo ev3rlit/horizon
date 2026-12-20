@@ -2,7 +2,7 @@ import { lastSimulationTick, ticks } from '../chrono/ticks.js'
 import { walkData } from '../declarations.js'
 import { asIssue, schemaIssue, EngineFault, issue, type SourcePath } from '../result.js'
 import { replaySchema, type GameInput } from './schema.js'
-import { checkValue, type EventRoutes } from './fields.js'
+import { checkValue, missingTarget, type EventRoutes } from './fields.js'
 
 export type ErrorHandling = 'handled' | 'unhandled'
 export type TriggerSource = 'input' | 'timer' | 'continuation' | 'clock'
@@ -43,7 +43,14 @@ export function checkedTick(target: number, currentTick: number, rewind = false,
   )
 }
 
-export function unknownEvent(event: string, entity?: string, source?: SourcePath): never {
+export function unknownEvent(
+  routes: Pick<EventRoutes, 'requiresTarget'>,
+  event: string,
+  entity?: string,
+  source?: SourcePath,
+): never {
+  const error = missingTarget(routes, event, entity, source)
+  if (error) throw new EngineFault(error)
   // A replay binds the event and target together. Point at the entire
   // command because either field may be responsible for a missing route.
   const path: SourcePath = source ?? ['event']
@@ -78,7 +85,7 @@ export function prepareInputs(source: readonly GameInput[] | undefined, routes: 
 }
 export function checkInputs(inputs: readonly GameInput[], routes: EventRoutes) {
   for (const [i, { event, entity, value }] of inputs.entries()) {
-    if (!routes.accepts(event, entity)) unknownEvent(event, entity, ['inputs', i])
+    if (!routes.accepts(event, entity)) unknownEvent(routes, event, entity, ['inputs', i])
     checkValue(routes.fieldsFor(event), value, event, entity, ['inputs', i])
   }
 }
