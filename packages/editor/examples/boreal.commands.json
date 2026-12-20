@@ -1,0 +1,41 @@
+{
+  "kind": "everlight.commands",
+  "version": 1,
+  "id": "compare-guards",
+  "base": { "document": "worlds/01-boreal.json", "game": 0, "layout": 0 },
+  "steps": [
+    { "id": "tree", "kind": "tool.add", "as": "overview", "tool": "hierarchy", "position": [-380, 0] },
+    {
+      "id": "dock",
+      "requires": ["tree"],
+      "kind": "workspace.edit",
+      "changes": [{ "kind": "dock", "id": "overview", "to": "view", "side": "left", "ratio": 0.31 }]
+    },
+    {
+      "id": "east",
+      "kind": "game.edit",
+      "change": {
+        "kind": "field",
+        "document": "world",
+        "revision": 0,
+        "id": "east-guard",
+        "property": "height",
+        "value": 510,
+        "unit": "m"
+      }
+    },
+    {
+      "id": "west",
+      "kind": "game.edit",
+      "change": {
+        "kind": "field",
+        "document": "world",
+        "revision": 0,
+        "id": "west-guard",
+        "property": "height",
+        "value": 530,
+        "unit": "m"
+      }
+    }
+  ]
+}

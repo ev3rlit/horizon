@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import { run, ready, stats, settle } from './launch.mjs'
+import { button, click, download, drag, shot, tool } from './actions.mjs'
+const count = (page) => page.getByRole('tablist', { name: '캔버스 탭', exact: true }).count()
+const tab = (page, name) => page.getByRole('tab', { name, exact: true })
+await run(async ({ open, dir, save }) => {
+  const page = await open(1680, 992, '&sample=two-canvases')
+  await ready(page)
+  assert.equal(
+    await count(page),
+    2,
+    'the comparison sample should start with two independent canvas groups',
+  )
+  await page.waitForFunction(() => window.editorMetrics().views.filter((v) => v.draws > 0).length === 2)
+  await tool(page, 'surface').waitFor()
+  for (const name of ['구조물', '설경'])
+    assert.equal(await tab(page, name).getAttribute('aria-selected'), 'true')
+  const initial = await stats(page)
+  assert.equal(initial.layoutRevision, 0)
+  assert.equal(initial.revision, 0)
+  assert.equal(await button(page, '배치 실행 취소').isDisabled(), true)
+  const layout = await download(page, dir, button(page, '배치 저장'), 'sample.editor.json')
+  const second = initial.views.find((v) => v.id !== 'view').id
+  const selection = tool(page, second).getByLabel('장면 선택')
+  assert.equal(await selection.inputValue(), 'west-guard')
+  await selection.selectOption('east-guard')
+  assert.equal(await tool(page, 'view').getByLabel('장면 선택').inputValue(), 'west-guard')
+  await drag(page, tool(page, second).locator('canvas.scene'), 62, 12)
+  const moved = await stats(page)
+  const pose = (state, id) => state.views.find((v) => v.id === id).pose
+  assert.deepEqual(pose(moved, 'view'), pose(initial, 'view'))
+  assert.notDeepEqual(pose(moved, second), pose(initial, second))
+  await shot(page, dir, 'compare')
+  await tab(page, '설경').click({ button: 'right' })
+  await click(page, '모든 그룹 합치기')
+  assert.equal(await count(page), 1)
+  await tab(page, '설경').press('Control+Backslash')
+  await settle(page)
+  assert.equal(await count(page), 2)
+  const split = await stats(page)
+  assert.equal(split.installations, initial.installations)
+  assert.deepEqual(pose(split, second), pose(moved, second))
+  assert.equal(await selection.inputValue(), 'east-guard')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await settle(page)
+  await tab(page, '설경').click()
+  assert.equal(await count(page), 1)
+  await shot(page, dir, 'compact')
+  await page.close()
+  const review = await open(1440, 900, '&sample=unknown')
+  await ready(review)
+  assert.equal(await count(review), 1)
+  await click(review, '프로젝트 메뉴')
+  await click(review, '명령 검토')
+  await click(review, '두 캔버스 예제')
+  await click(review, '변경 검토')
+  await click(review, '선택한 변경 적용')
+  await tool(review, 'surface').waitFor()
+  assert.deepEqual(
+    await download(review, dir, button(review, '배치 저장'), 'reviewed.editor.json'),
+    layout,
+  )
+  assert.equal((await stats(review)).revision, 0)
+  await review.close()
+  const picker = await open(390, 844, '&project=open&sample=two-canvases')
+  await button(picker, '월드 파일 선택').waitFor()
+  const link = picker.getByRole('link', { name: '두 캔버스 예제' })
+  assert.equal(await link.getAttribute('href'), './?sample=two-canvases')
+  await shot(picker, dir, 'choose')
+  await save('report', { initial, moved, split })
+  console.log('PASS local sample URL, reviewed equivalent, group merge, resplit & narrow tabs', dir)
+})

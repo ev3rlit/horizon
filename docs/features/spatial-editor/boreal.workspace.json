@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "boreal-comparison",
+  "documents": {
+    "world": "worlds/01-boreal.json"
+  },
+  "objects": [
+    { "id": "view", "kind": "viewport", "document": "world", "selectionScope": "scene" },
+    {
+      "id": "pinned",
+      "kind": "inspector",
+      "document": "world",
+      "target": { "kind": "feature", "id": "east-guard" }
+    },
+    {
+      "id": "following",
+      "kind": "inspector",
+      "document": "world",
+      "target": { "kind": "selection", "scope": "scene" }
+    }
+  ],
+  "layout": {
+    "kind": "canvas",
+    "children": [
+      {
+        "position": [0, 0],
+        "size": [960, 640],
+        "content": { "ref": "view" }
+      },
+      {
+        "position": [984, 0],
+        "size": [360, 640],
+        "content": {
+          "kind": "split",
+          "axis": "vertical",
+          "ratio": 0.5,
+          "children": [{ "ref": "pinned" }, { "ref": "following" }]
+        }
+      }
+    ]
+  }
+}

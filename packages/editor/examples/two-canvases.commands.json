@@ -1,0 +1,44 @@
+{
+  "kind": "everlight.commands",
+  "version": 1,
+  "id": "view-and-surface",
+  "base": { "document": "worlds/01-boreal.json", "game": 0, "layout": 0 },
+  "steps": [
+    { "id": "second", "kind": "workspace.tab", "action": { "kind": "new", "at": "canvas-1" } },
+    {
+      "id": "title",
+      "kind": "workspace.tab",
+      "action": { "kind": "rename", "id": "canvas-2", "title": "설경" },
+      "requires": ["second"]
+    },
+    {
+      "id": "terrain",
+      "kind": "tool.add",
+      "tool": "terrain",
+      "as": "surface",
+      "canvas": "canvas-2",
+      "requires": ["second"]
+    },
+    {
+      "id": "place",
+      "kind": "workspace.edit",
+      "canvas": "canvas-2",
+      "changes": [
+        { "kind": "place", "id": "surface", "position": [984, 0] },
+        { "kind": "resize", "id": "surface", "size": [385, 640] }
+      ],
+      "requires": ["terrain"]
+    },
+    {
+      "id": "building",
+      "kind": "workspace.tab",
+      "action": { "kind": "rename", "id": "canvas-1", "title": "구조물" }
+    },
+    {
+      "id": "compare",
+      "kind": "workspace.tab",
+      "action": { "kind": "move", "id": "canvas-2", "to": "canvas-1", "side": "right" },
+      "requires": ["second"]
+    }
+  ]
+}

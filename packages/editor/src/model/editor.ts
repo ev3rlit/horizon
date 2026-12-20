@@ -1,0 +1,708 @@
+import type { TextView } from './reading'
+import { sameData } from '../../../../src/engine/declarations'
+import { baseOf, checkBase, prepare, type Plan, type Permissions, type Review } from './commands'
+import type { Pose } from '../../../../src/engine/world'
+import { parameters, type Parameter } from './parameters'
+import { beginPosition, positionChange, type Motion, type Axis } from './position'
+import { WidgetFile } from './widgets'
+import { bindSignals } from './signals'
+import { declarationSource } from '../../../../src/engine/authoring'
+import { changeTabs, deckOf, pageFor, scopeOf, visibleSheets, type TabCommand } from './canvases'
+import { newId, registered, type Kind } from './registry'
+import {
+  asIssue,
+  attempt,
+  err,
+  issue,
+  ok,
+  type EngineIssue,
+  type Result,
+} from '../../../../src/engine/result'
+import { defineWorld, type World } from '../../../../src/engine/world'
+import { History, type Direction } from '../../../../src/studio/history'
+import {
+  beginField,
+  planWorld,
+  reject,
+  resolveTarget,
+  type DocumentState,
+  type Property,
+  type WorldCommand,
+} from './edit'
+import { defineWorkspace, type Workspace, type WorkspaceChange } from './workspace'
+
+import {
+  annotate,
+  addInSheet,
+  emptyNotes,
+  openPackage,
+  savePackage,
+  editSheet,
+  validateNotes,
+  type Annotation,
+  type Desk,
+} from './package'
+
+type CopyDraft = {
+  id: string
+  as: string
+  offset: string
+  document: string
+  revision: number
+  scope?: string
+}
+export type Draft = { field: ReturnType<typeof beginField>; text: string }
+type ParameterDraft = { document: string; revision: number; values: Partial<Record<Parameter, string>> }
+export type Context =
+  | { kind: 'rule'; owner: string; rule: string }
+  | { kind: 'lens'; at: number; pose: Pose }
+  | { kind: 'ui'; revision: number }
+export type SourceDraft = {
+  document: string
+  revision: number
+  format: 'json' | 'yaml'
+  text: string
+  context?: Context
+}
+type Event = {
+  action: string
+  area: 'workspace' | 'game' | 'session' | 'commands'
+  revision: number
+  error?: EngineIssue
+}
+export class Editor {
+  game: DocumentState
+  workspace: Workspace
+  notes: Desk['notes']
+  layoutRevision = 0
+  private focusedTab = 'canvas-1'
+  get activeTab() {
+    const sheets = visibleSheets(deckOf(this))
+    return sheets.find((s) => s.id === this.focusedTab) ?? sheets[0]
+  }
+  focusTab(id: string) {
+    if (id === this.focusedTab || !visibleSheets(deckOf(this)).some((t) => t.id === id)) return
+    this.focusedTab = id
+    this.notify()
+  }
+  tab(command: TabCommand) {
+    if (this.atomic) return this.locked()
+    return this.log(
+      'workspace',
+      'canvas.' + command.kind,
+      attempt(
+        () => {
+          const { desk, focus } = changeTabs(this, command)
+          this.commitDesk(this.checkedDesk(desk), undefined, command.kind === 'select')
+          this.focusedTab = focus
+        },
+        'validation',
+        'canvas.invalid',
+      ),
+    )
+  }
+  private reviews = new WeakMap<Review, Plan>()
+  private atomic = false
+  private group?: {
+    id: string
+    direction: Direction
+    layout: boolean
+    game: boolean
+    base: Review['base']
+  }
+  private past: Desk[] = []
+  private future: Desk[] = []
+  readonly history = new History()
+  readonly selections: Record<string, string> = Object.create(null)
+  private widgets = new Map<string, WidgetFile>()
+  readonly copies = new Map<string, CopyDraft>()
+  readonly motions = new Map<string, Motion>()
+  readonly drafts = new Map<string, Draft>()
+  readonly sources = new Map<string, SourceDraft>()
+  readonly properties = new Map<string, ParameterDraft>()
+  readonly signalSources = new Map<string, string>()
+  readonly textViews = new Map<string, TextView>()
+  readonly scroll = new Map<string, [number, number]>()
+  readonly events: Event[] = []
+  hasPending(id: string) {
+    return (
+      this.motions.has(id) ||
+      this.drafts.has(id) ||
+      this.sources.has(id) ||
+      this.properties.has(id) ||
+      this.copies.has(id) ||
+      !!this.widgets.get(id)?.dirty
+    )
+  }
+  get pendingCount() {
+    return (
+      this.drafts.size + this.sources.size + this.properties.size + this.copies.size + this.motions.size
+    )
+  }
+  get unsavedWidgets() {
+    return [...this.widgets.values()].filter((f) => f.dirty).length
+  }
+  widget(id: string) {
+    const existing = this.widgets.get(id)
+    if (existing) return existing
+    if (this.kind(id) !== 'ui') reject('tool.unsupported', ['objects', id], '게임 UI 도구를 선택하세요.')
+    const file = new WidgetFile()
+    this.widgets.set(id, file)
+    return file
+  }
+  beginCopy(tool: string) {
+    if (this.atomic) return this.locked()
+    const id = this.target(tool)
+    const slot = this.workspace.objects.find((t) => t.id === tool)
+    if (!id || slot?.kind !== 'inspector' || this.kind(tool) !== 'hierarchy' || this.copies.has(tool))
+      return
+    const scope = slot.target.kind === 'selection' ? slot.target.scope : undefined
+    this.copies.set(tool, {
+      id,
+      as: id + '-copy',
+      offset: '180',
+      document: slot.document,
+      revision: this.game.revision,
+      scope,
+    })
+    this.notify()
+  }
+  updateCopy(tool: string, change: Partial<Pick<CopyDraft, 'as' | 'offset'>>) {
+    if (this.atomic) return this.locked()
+    const draft = this.copies.get(tool)
+    if (!draft) return
+    this.copies.set(tool, { ...draft, ...change })
+    this.notify()
+  }
+  async commitCopy(tool: string) {
+    const draft = this.copies.get(tool)
+    if (!draft) return ok(undefined)
+    const { id, document, revision, offset, scope } = draft
+    const as = draft.as.trim()
+    const result = await this.edit([
+      { kind: 'copyFeature', document, revision, id, as },
+      {
+        kind: 'translate',
+        document,
+        revision,
+        id: as,
+        by: [offset.trim() ? Number(offset) : NaN, 0, 0],
+        unit: 'm',
+      },
+    ])
+    if (result.ok && this.copies.get(tool) === draft) {
+      this.discard(tool)
+      if (scope) this.select(scope, as)
+      else this.chooseFeature(tool, as)
+    }
+    return result
+  }
+  setParameter(id: string, path: Parameter, value: string, basis = this.game) {
+    if (this.atomic) return this.locked()
+    const draft = this.properties.get(id) ?? { document: basis.id, revision: basis.revision, values: {} }
+    this.properties.set(id, { ...draft, values: { ...draft.values, [path]: value } })
+    this.notify()
+  }
+  async commitParameters(id: string) {
+    const draft = this.properties.get(id)
+    if (!draft) return ok(undefined)
+    const { document, revision, values } = draft
+    const edits = (Object.keys(values) as Parameter[]).map((path) => {
+      const { unit, type } = parameters[path]
+      const raw = values[path]!.trim()
+      return {
+        kind: 'parameter' as const,
+        document,
+        revision,
+        path,
+        unit,
+        value: type === 'color' ? raw : raw ? Number(raw) : NaN,
+      }
+    })
+    const result = await this.edit(edits)
+    if (result.ok && this.properties.get(id) === draft) this.discard(id)
+    return result
+  }
+  async connect(id: string, initial: string) {
+    if (this.kind(id) !== 'signals')
+      return this.log<void>('game', 'connect', err(issue('tool.unsupported')))
+    const source = this.sources.get(id)
+    const text = source?.text ?? this.signalSources.get(id) ?? initial
+    const change = bindSignals(
+      { ...this.game, ...(source && { revision: source.revision, id: source.document }) },
+      text,
+    )
+    if (!change.ok) return this.log<void>('game', 'connect', change)
+    const result = await this.edit([change.value])
+    if (result.ok && this.workspace.objects.some((t) => t.id === id) && this.kind(id) === 'signals') {
+      this.signalSources.set(id, text)
+      if (this.sources.get(id) === source) this.discard(id)
+    }
+    return result
+  }
+  kind(id: string): Kind {
+    const custom = this.notes.tools.find((t) => t.id === id)
+    if (custom) return registered(custom.kind)
+    const tool = this.workspace.objects.find((t) => t.id === id)
+    if (!tool) reject('workspace.tool', ['objects', id], '도구를 찾을 수 없습니다.')
+    return tool.kind
+  }
+  chooseFeature(tool: string, id: string) {
+    const slot = this.workspace.objects.find((t) => t.id === tool)
+    if (slot?.kind !== 'inspector' || !this.game.world.architecture.features.some((f) => f.id === id))
+      return
+    if (slot.target.kind === 'selection') this.select(slot.target.scope, id)
+    else if (this.kind(tool) === 'hierarchy') {
+      this.layout(
+        [{ kind: 'target', id: tool, target: { kind: 'feature', id } }],
+        pageFor(this, tool).id,
+      )
+    }
+  }
+  openToolTab(name: Kind): Result<string> {
+    const page = this.activeTab.id
+    const view = scopeOf(this, page).objects.find((t) => t.kind === 'viewport')
+    const id = newId(this.workspace, name)
+    const current = view
+      ? this.selections[view.document + '/' + view.selectionScope]
+      : this.target(scopeOf(this, page).objects[0].id)
+    const pin =
+      name === 'inspector' || name === 'hierarchy'
+        ? (current ?? this.game.world.architecture.features[0]?.id)
+        : undefined
+    const result = this.tab({
+      kind: 'open',
+      at: page,
+      tool: name,
+      as: id,
+      pin,
+      title: name === 'inspector' ? pin?.slice(0, 64) : undefined,
+    })
+    return result.ok ? ok(id) : result
+  }
+  addTool(name: string, position?: [number, number], as?: string): Result<string> {
+    let id = ''
+    const result = this.replaceLayout(() => {
+      const kind = registered(name)
+      id = as ?? newId(this.workspace, kind)
+      return addInSheet(this, this.activeTab.id, kind, id, position)
+    }, 'add.' + name)
+    return result.ok ? ok(id) : result
+  }
+  text(id: string, format: SourceDraft['format'], text: string, context?: Context) {
+    if (this.atomic) return this.locked()
+    const before = this.sources.get(id)
+    this.sources.set(id, {
+      document: before?.document ?? this.game.id,
+      revision: before?.revision ?? this.game.revision,
+      format,
+      text,
+      context: before?.context ?? context,
+    })
+    this.notify()
+  }
+  async commitText(id: string) {
+    if (this.kind(id) !== 'declaration')
+      return this.log<void>('game', 'replace', err(issue('tool.unsupported')))
+    const source = this.sources.get(id)
+    if (!source) return ok(undefined)
+    const parsed = declarationSource(source.text, source.format).read()
+    if (!parsed.ok) return this.log<void>('game', 'parse', parsed)
+    const result = await this.edit([
+      { kind: 'replace', revision: source.revision, document: source.document, world: parsed.value },
+    ])
+    if (result.ok && this.sources.get(id) === source) this.discard(id)
+    return result
+  }
+  private listeners = new Set<() => void>()
+  private version = 0
+  private pending?: Promise<Result<void>>
+  get busy() {
+    return !!this.pending
+  }
+  error?: EngineIssue
+  constructor(
+    workspace: Workspace,
+    world: World,
+    private install: (world: World) => Promise<void>,
+    readonly original?: { name: string; text: string },
+    notes = emptyNotes(),
+  ) {
+    this.workspace = defineWorkspace(workspace)
+    this.notes = validateNotes(this.workspace, notes)
+    this.game = { id: 'world', revision: 0, world: defineWorld(world) }
+    this.syncSelections(this.workspace)
+  }
+  private syncSelections(workspace: Workspace) {
+    const scopes = new Set(
+      workspace.objects.flatMap((t) =>
+        t.kind === 'viewport' ? [t.document + '/' + t.selectionScope] : [],
+      ),
+    )
+    for (const key of Object.keys(this.selections)) if (!scopes.has(key)) delete this.selections[key]
+    const features = this.game.world.architecture.features
+    const initial = features.find((f) => f.id === 'west-guard') ?? features[1] ?? features[0]
+    if (initial?.id) for (const key of scopes) this.selections[key] ??= initial.id
+  }
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+  snapshot = () => this.version
+  notify = () => {
+    this.version++
+    this.listeners.forEach((fn) => fn())
+  }
+  private log<T>(area: Event['area'], action: string, outcome: Result<T>): Result<T> {
+    this.error = outcome.ok ? undefined : outcome.error
+    this.events.push({
+      area,
+      action,
+      revision: this.game.revision,
+      ...(this.error && { error: this.error }),
+    })
+    if (this.events.length > 100) this.events.shift()
+    this.notify()
+    return outcome
+  }
+  report(error: unknown) {
+    this.log('session', 'report', err(asIssue(error, 'effect', 'editor.failure')))
+  }
+  target(id: string) {
+    const tool = this.workspace.objects.find((t) => t.id === id)
+    return tool && resolveTarget(tool, this.selections)
+  }
+  select(scope: string, id: string) {
+    if (!this.game.world.architecture.features.some((f) => f.id === id)) return
+    this.selections[this.game.id + '/' + scope] = id
+    this.notify()
+  }
+  beginMotion(tool: string) {
+    if (this.atomic) return this.locked()
+    return this.log(
+      'session',
+      'position.begin',
+      attempt(
+        () => {
+          if (this.hasPending(tool))
+            reject('draft.pending', ['objects', tool], '열린 초안을 먼저 적용하거나 취소하세요.')
+          const slot = this.workspace.objects.find((t) => t.id === tool)
+          if (!slot || !['viewport', 'inspector'].includes(this.kind(tool)))
+            reject('tool.unsupported', ['objects', tool], '위치를 편집할 도구가 없습니다.')
+          const target =
+            slot.kind === 'viewport'
+              ? this.selections[slot.document + '/' + slot.selectionScope]
+              : this.target(tool)
+          const feature = this.game.world.architecture.features.find((f) => f.id && f.id === target)
+          if (!feature)
+            reject('feature.missing', ['architecture', 'features', target ?? ''], '구조물을 선택하세요.')
+          this.motions.set(tool, beginPosition(this.game, feature))
+        },
+        'validation',
+        'position.invalid',
+      ),
+    )
+  }
+  moveAxis(tool: string, axis: Axis, text: string) {
+    if (this.atomic) return this.locked()
+    const current = this.motions.get(tool)
+    if (!current) return
+    const values: Motion['values'] = [...current.values]
+    values[axis] = text
+    this.motions.set(tool, { ...current, values })
+    this.notify()
+  }
+  async commitMotion(tool: string) {
+    const draft = this.motions.get(tool)
+    if (!draft) return ok(undefined)
+    const change = positionChange(draft)
+    const invalid = change.by.findIndex((n) => !Number.isFinite(n))
+    if (invalid !== -1)
+      return this.log<void>(
+        'game',
+        'position',
+        err(
+          issue('position.number', {
+            kind: 'rejection',
+            phase: 'validation',
+            path: ['architecture', 'features', draft.id, draft.property, invalid],
+            message: 'XYZ'[invalid] + ' 좌표를 m 단위 숫자로 입력하세요.',
+          }),
+        ),
+      )
+    const result = await this.edit([change])
+    if (result.ok && this.motions.get(tool) === draft) this.discard(tool)
+    return result
+  }
+  input(tool: string, property: Property, text: string, binding?: Draft['field']) {
+    if (this.atomic) return this.locked()
+    const draft = this.drafts.get(tool)
+    const id = this.target(tool)
+    if (!id || this.motions.has(tool) || (draft && draft.field.property !== property)) return
+    this.drafts.set(tool, {
+      field: draft?.field ?? binding ?? beginField(this.game, id, property),
+      text,
+    })
+    this.notify()
+  }
+  discard(tool: string) {
+    this.motions.delete(tool)
+    this.copies.delete(tool)
+    this.properties.delete(tool)
+    this.drafts.delete(tool)
+    this.sources.delete(tool)
+    this.error = undefined
+    this.notify()
+  }
+  async commit(tool: string) {
+    const draft = this.drafts.get(tool)
+    if (!draft) return ok(undefined)
+    const result = await this.edit([
+      { ...draft.field, value: draft.text.trim() ? Number(draft.text) : NaN },
+    ])
+    if (result.ok && this.drafts.get(tool) === draft) this.discard(tool)
+    return result
+  }
+  async settled() {
+    return this.pending ?? ok(undefined)
+  }
+  private publish(next: DocumentState, action: string, direction?: Direction, complete?: () => void) {
+    const before = this.game.world
+    const area = complete ? 'commands' : 'game'
+    if (sameData(next.world, before)) {
+      complete?.()
+      return Promise.resolve(this.log(area, action, ok(undefined)))
+    }
+    this.atomic = !!complete
+    const run = async (): Promise<Result<void>> => {
+      try {
+        await this.install(next.world)
+        if (direction) this.history.commit(direction, before)
+        else this.history.remember(before)
+        this.game = next
+        complete?.()
+        return ok(undefined)
+      } catch (error) {
+        return err(asIssue(error, 'effect', 'world.install'))
+      }
+    }
+    this.pending = run().then((result) => {
+      this.pending = undefined
+      this.atomic = false
+      return this.log(area, action, result)
+    })
+    this.notify()
+    return this.pending
+  }
+  private locked() {
+    return this.log<void>(
+      'game',
+      'busy',
+      err(issue('document.busy', { kind: 'rejection', message: '이전 변경 적용 중입니다.' })),
+    )
+  }
+  async edit(changes: readonly WorldCommand[]) {
+    if (this.busy) return this.locked()
+    const plan = planWorld(this.game, changes)
+    if (!plan.ok) return this.log<void>('game', 'edit', plan)
+    return this.publish(plan.value, 'edit')
+  }
+  async travelGame(direction: Direction) {
+    if (this.busy) return this.locked()
+    const item = this.history.peek(direction)
+    if (!item) return ok(undefined)
+    return this.publish(
+      { ...this.game, revision: this.game.revision + 1, world: defineWorld(JSON.parse(item)) },
+      direction,
+      direction,
+    )
+  }
+  canLayout(direction: Direction) {
+    return !!(direction === 'undo' ? this.past : this.future).length
+  }
+  layout(changes: readonly WorkspaceChange[], page = this.activeTab.id) {
+    return this.replaceLayout(
+      () => editSheet(this, page, changes),
+      changes.map((c) => c.kind).join(','),
+      undefined,
+      changes.every((c) => c.kind === 'activate'),
+    )
+  }
+  annotate(command: Annotation) {
+    return this.replaceLayout(
+      () => ({ workspace: this.workspace, notes: annotate(this, command) }),
+      command.kind,
+    )
+  }
+  exportLayout() {
+    return savePackage(this)
+  }
+  openLayout(input: unknown) {
+    return this.replaceLayout(() => openPackage(input), 'open')
+  }
+  travelLayout(direction: Direction) {
+    const stack = direction === 'undo' ? this.past : this.future
+    if (!stack.length) return ok(undefined)
+    return this.replaceLayout(() => stack.at(-1)!, direction, direction)
+  }
+  private checkedDesk({ workspace: next, notes }: Desk): Desk {
+    const metadata = validateNotes(next, notes)
+    if (!sameData(next.documents, this.workspace.documents))
+      reject('workspace.document', ['documents'], '열린 월드와 작업 공간의 문서 참조가 다릅니다.')
+    for (const [id, file] of this.widgets) {
+      if (file.dirty && metadata.tools.find((t) => t.id === id)?.kind !== 'ui')
+        reject(
+          'ui.unsaved',
+          ['objects', id],
+          '게임 UI에서 선언을 저장하거나 이전 저장본으로 복원하세요.',
+        )
+    }
+    for (const id of [
+      ...this.motions.keys(),
+      ...this.drafts.keys(),
+      ...this.sources.keys(),
+      ...this.properties.keys(),
+      ...this.copies.keys(),
+    ]) {
+      const incoming =
+        metadata.tools.find((t) => t.id === id)?.kind ?? next.objects.find((t) => t.id === id)?.kind
+      if (incoming !== this.kind(id))
+        reject('draft.pending', ['objects', id], '먼저 입력을 적용하거나 취소하세요.')
+    }
+    return { workspace: next, notes: metadata }
+  }
+  private commitDesk(
+    { workspace: next, notes: metadata }: Desk,
+    direction?: Direction,
+    navigation = false,
+  ) {
+    const current = this.workspace
+    if (sameData(next, current) && sameData(metadata, this.notes)) return
+    if (!navigation) {
+      if (direction === 'undo') this.past.pop()
+      if (direction === 'redo') this.future.pop()
+      if (!direction) this.future = []
+      const stack = direction === 'undo' ? this.future : this.past
+      stack.push({ workspace: current, notes: this.notes })
+      if (stack.length > 64) stack.shift()
+    }
+    for (const { id } of current.objects) {
+      const incoming =
+        metadata.tools.find((t) => t.id === id)?.kind ?? next.objects.find((t) => t.id === id)?.kind
+      if (incoming !== this.kind(id)) {
+        this.widgets.delete(id)
+        this.signalSources.delete(id)
+        this.scroll.delete(id)
+        this.textViews.delete(id)
+      }
+    }
+    this.syncSelections(next)
+    this.workspace = next
+    this.notes = metadata
+    // Selection is serialized, so an earlier approval must be reviewed
+    // again. It has no undo entry and cannot supersede an applied group.
+    if (
+      navigation &&
+      this.group?.base.layout === this.layoutRevision &&
+      this.group.base.game === this.game.revision
+    ) {
+      this.group = { ...this.group, base: { ...this.group.base, layout: this.layoutRevision + 1 } }
+    }
+    this.layoutRevision++
+  }
+  private replaceLayout(resolve: () => Desk, action: string, direction?: Direction, navigation = false) {
+    if (this.atomic) return this.locked()
+    return this.log(
+      'workspace',
+      action,
+      attempt(
+        () => {
+          this.commitDesk(this.checkedDesk(resolve()), direction, navigation)
+        },
+        'validation',
+        'workspace.invalid',
+      ),
+    )
+  }
+  review(input: unknown, permissions: Permissions, steps?: readonly string[]): Result<Review> {
+    const plan = prepare(this, input, permissions, steps)
+    if (!plan.ok) return plan
+    const checked = attempt(() => this.checkedDesk(plan.value.desk), 'validation', 'commands.invalid')
+    if (!checked.ok) return checked
+    this.reviews.set(plan.value.review, plan.value)
+    return ok(plan.value.review)
+  }
+  cancelReview(review: Review) {
+    this.reviews.delete(review)
+  }
+  applyReview(review: Review): Promise<Result<void>> {
+    if (this.busy) return Promise.resolve(this.locked())
+    const plan = this.reviews.get(review)
+    this.reviews.delete(review)
+    const validated = attempt(
+      () => {
+        if (!plan) reject('commands.approval', ['steps'], '승인을 취소했거나 이미 처리한 명령입니다.')
+        checkBase(baseOf(this), review.base)
+        return { game: plan.game, desk: this.checkedDesk(plan.desk) }
+      },
+      'validation',
+      'commands.invalid',
+    )
+    if (!validated.ok) return Promise.resolve(this.log<void>('commands', 'approve', validated))
+    const { game, desk } = validated.value
+    return this.publish(game, 'apply.' + review.id, undefined, () => {
+      this.commitDesk(desk)
+      const base = baseOf(this)
+      if (base.layout !== review.base.layout || base.game !== review.base.game)
+        this.group = {
+          id: review.id,
+          direction: 'undo',
+          base,
+          layout: base.layout !== review.base.layout,
+          game: base.game !== review.base.game,
+        }
+    })
+  }
+  canGroup(direction: Direction) {
+    const g = this.group
+    return (
+      !!g &&
+      g.direction === direction &&
+      g.base.game === this.game.revision &&
+      g.base.layout === this.layoutRevision &&
+      (!g.layout || this.canLayout(direction)) &&
+      (!g.game || !!this.history.peek(direction))
+    )
+  }
+  async travelGroup(direction: Direction) {
+    if (this.busy) return this.locked()
+    const saved = this.group
+    const state = attempt(
+      () => {
+        if (!saved || !this.canGroup(direction))
+          reject('commands.intervening', ['base'], '이후 변경이 있어 그룹으로 되돌릴 수 없습니다.')
+        const desk = saved.layout
+          ? this.checkedDesk((direction === 'undo' ? this.past : this.future).at(-1)!)
+          : undefined
+        const game = saved.game
+          ? {
+              ...this.game,
+              revision: this.game.revision + 1,
+              world: defineWorld(JSON.parse(this.history.peek(direction)!)),
+            }
+          : this.game
+        return { game, desk, group: saved }
+      },
+      'validation',
+      'commands.invalid',
+    )
+    if (!state.ok) return this.log<void>('commands', direction, state)
+    const { game, desk, group } = state.value
+    return this.publish(game, direction + '.' + group.id, direction, () => {
+      if (desk) this.commitDesk(desk, direction)
+      this.group = { ...group, base: baseOf(this), direction: direction === 'undo' ? 'redo' : 'undo' }
+    })
+  }
+}

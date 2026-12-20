@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict'
+import { run, ready, stats, settle } from './launch.mjs'
+import { add, button, click, download, shot, tool } from './actions.mjs'
+
+async function show(page) {
+  await click(page, '프로젝트 메뉴')
+  await click(page, '변경 공유')
+}
+const close = (page) => click(page.getByRole('dialog'), '닫기')
+async function connect(page) {
+  await ready(page)
+  await click(page, '오른쪽으로 분할')
+  await page.getByRole('tab', { name: '캔버스 2' }).waitFor()
+  await show(page)
+  await click(page, '이 탭 연결')
+  await click(page, '공유 기준 갱신')
+  await close(page)
+}
+async function send(source, target) {
+  await show(source)
+  await click(source, '연결된 탭에 보내기')
+  await close(source)
+  await target.waitForFunction(() => window.editorMetrics().share.received === 1)
+  await show(target)
+}
+async function apply(page) {
+  await click(page, '병합 검토')
+  await click(page, '병합 적용')
+  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  await settle(page)
+}
+await run(async ({ open, dir, save }) => {
+  const a = await open(1600, 968)
+  await connect(a)
+  const b = await open(1600, 968, '', a)
+  await connect(b)
+  await a.keyboard.press('Alt+1')
+  await add(a, '지형 · 조명')
+  await b.keyboard.press('Alt+2')
+  await add(b, '에셋 · 재질')
+  const before = await stats(b)
+  await send(a, b)
+  await apply(b)
+  const merged = await download(b, dir, button(b, '배치 저장'), 'two.editor.json')
+  const [left, right] = merged.workspace.layout.children.map((group) => JSON.stringify(group))
+  assert.match(left, /terrain-1/)
+  assert.doesNotMatch(left, /assets-1/)
+  assert.match(right, /assets-1/)
+  assert.doesNotMatch(right, /terrain-1/)
+  assert.deepEqual(merged.notes.tools.map((t) => t.id).sort(), ['assets-1', 'terrain-1'])
+  await shot(b, dir, 'merged')
+  await click(b, '프로젝트 메뉴')
+  await click(b, '그룹 실행 취소')
+  await settle(b)
+  assert.deepEqual((await stats(b)).workspace, before.workspace)
+  await b.keyboard.press('Alt+1')
+  await add(b, '계층')
+  await send(a, b)
+  await b.getByText('workspace.tabs.canvas-1.contents', { exact: true }).waitFor()
+  assert.ok(await button(b, '병합 검토').isDisabled())
+  await shot(b, dir, 'conflict')
+  const choices = b.locator('.disputes')
+  assert.ok(
+    await choices.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    'conflict options cannot overflow',
+  )
+  assert.match(await button(b, '내 값 사용').innerText(), /hierarchy-1/)
+  assert.match(await button(b, '받은 값 사용').innerText(), /terrain-1/)
+  assert.match(await button(b, '내 값 사용').innerText(), /계층/)
+  assert.match(await button(b, '받은 값 사용').innerText(), /지형 · 조명/)
+  await choices.getByText('원본 값 비교', { exact: true }).click()
+  await choices
+    .getByText(/"selectionScope"/)
+    .first()
+    .waitFor()
+  await choices.getByText('원본 값 비교', { exact: true }).click()
+  await b.setViewportSize({ width: 375, height: 812 })
+  await shot(b, dir, 'mobile')
+  assert.ok(await choices.evaluate((el) => el.scrollWidth <= el.clientWidth))
+  await b.setViewportSize({ width: 1600, height: 968 })
+  await click(b, '받은 값 사용')
+  await apply(b)
+  const accepted = await download(b, dir, button(b, '배치 저장'), 'accepted.editor.json')
+  assert.deepEqual(accepted, merged)
+  assert.equal(await tool(b, 'hierarchy-1').count(), 0)
+  const final = await stats(b)
+  assert.equal(final.revision, 0)
+  assert.equal(final.installations, before.installations)
+  await save('report', { before, final })
+  console.log('PASS independent canvas edits, tab composition conflict, scoped undo', dir)
+})
