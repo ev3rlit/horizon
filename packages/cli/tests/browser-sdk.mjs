@@ -494,6 +494,9 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
   await writeFile(join(dir, watchReports), watchSignals)
   const portScore = builtins + 'port.music.yaml'
   files.push([portScore, await get(join(dir, portScore))])
+  const unfinishedScore = 'dusk.arrangement.json'
+  await writeFile(join(dir, unfinishedScore), '{}')
+  files.push([unfinishedScore, '{}'])
   const formsFile = builtins + 'harbor.schemaSet.yaml'
   files.push([formsFile, await get(join(dir, formsFile))])
   const sprayFile = builtins + 'spray.vfx.yaml'
@@ -1322,6 +1325,11 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       ['score-static', ['inspect', 'music', '-f', portScore]],
       ['score-steps', ['explain', 'music', '-f', portScore]],
       ['score-routes', ['compile', 'music', '-f', portScore, '--emit', 'routes']],
+      [
+        'forms-complete',
+        ['complete', 'source', '-f', unfinishedScore, '--offset', '1', '--schemas', formsFile],
+      ],
+      ['forms-diagnose', ['diagnose', 'source', '-f', portScore, '--schemas', formsFile]],
       ['forms-view', ['inspect', 'schema-set', '-f', formsFile]],
       ['forms-locate', ['resolve', 'document-type', 'arrangement', '-f', formsFile]],
       ['forms-check', ['validate', 'document-type', '-f', formsFile, '--input', harbor]],

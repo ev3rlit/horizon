@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H123d · 편집 요청별 프로젝트 스키마
+
+- `src/review.ts`에서 `complete source`와 `diagnose source`의 `--schemas`를 코어 `languageTools({schemas})`에 연결했다. 요청마다 스키마와 텍스트를 한 번씩 읽고 캐시를 폐기한다. `resolve source`의 정의 탐색은 문서 자체에 대한 연산으로 유지했다. `tests/{schema-language.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 README, 명령 가이드를 갱신했다.
+- `node --import tsx --test packages/cli/tests/{schema-language,language,document-types,schema-sets,command-schema,completion-conditions}.test.ts` 25/25(새 옵션은 구현 전 2건 실패), 타입 검사, 예제 실행과 링크 108개 통과. 두 프로젝트의 동시 요청, 자체 참조 1회 읽기, ID 교체 후 제거 위치, JSON/YAML, 표준 입력 충돌과 오류 파일을 검증했다. `npm --prefix packages/cli run test:schemas` 896개 컴파일, 허용 1,213/거부 1,127건. 설치판 Worker의 추가 2건은 다음 설치 검사에서 확인한다.
+- **코어 연동 요청**. CLI 예제 폴더를 복사하고 `printf '{}' > dusk.arrangement.json`을 실행한다. `everlight complete source -f dusk.arrangement.json --offset 1 --schemas examples/harbor.schemaSet.yaml --json`은 음악 필드 `kind/version/id/parts`를 제안한다. 같은 입력의 `everlight diagnose source -f dusk.arrangement.json --schemas examples/harbor.schemaSet.yaml --json`은 `version/entities/systems`를 보고한다. `everlight validate document-type -f examples/harbor.schemaSet.yaml --input dusk.arrangement.json --json`과 같이 음악 필드를 기대한다. `languageTools.diagnostics`가 연결 검증을 위임하는 `reviewer.validate`에도 모음이 선택한 형식을 유지하는 공개 계약이 필요하다. CLI는 현재 원 응답을 전달한다.
+- 다음은 게임 재생에서 실제로 커밋된 출력만 추출해 악보에 전달하고 실패한 트랜잭션의 출력이 유출되지 않는지 검사한다.
+
 ## 2026-12-20 KST · H124c · 게임 출력으로 사운드트랙 만들기와 과거 분기
 
 - `src/{soundtrack-authoring,soundtracks,core-audio,ordered-parts,vfx-sequence-authoring}.ts`, `tests/{soundtrack-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드에 `create/compose/branch soundtrack`을 추가했다. `--with`로 받은 출력 순서와 같은 시각의 순서를 그대로 코어에 전달한다. `--music`으로 원본 출력을 새 악보에서 재사용하고, `branch --at`은 해당 시각까지 남긴 뒤 새 출력을 검증한다. 시각을 반올림하거나 과거를 덮어쓰지 않는다.

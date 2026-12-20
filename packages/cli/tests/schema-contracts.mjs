@@ -71,6 +71,27 @@ try {
   const examples = 'packages/cli/examples/'
   {
     const form = ['-f', examples + 'harbor.schemaSet.yaml']
+    const source = 'dusk.arrangement.json'
+    const suggestions = await success(
+      ['complete', 'source', '-f', source, '--offset', '1', '--schemas', form[1]],
+      {
+        ...env,
+        read: async (file) => (file === source ? '{}' : env.read(file)),
+      },
+    )
+    assert.deepEqual(
+      suggestions.value.map((item) => item.label),
+      ['kind', 'version', 'id', 'parts'],
+    )
+    const score = await success([
+      'diagnose',
+      'source',
+      '-f',
+      examples + 'port.music.yaml',
+      '--schemas',
+      form[1],
+    ])
+    assert.equal(score.value.valid, true)
     const raw = await success(['compile', 'schema-set'])
     assert.ok(raw.value.parts.length > 0)
     const checked = await success(['validate', 'schema-set', ...form])

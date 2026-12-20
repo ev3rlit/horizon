@@ -125,6 +125,24 @@ node -e "const a=require('node:assert/strict')
 
 문서 형식 ID를 지정하면 그 검증기를 쓴다. 생략하면 문서의 `kind`, 파일명 순서로 확인한다. 둘 다 없거나 모음에 맞는 항목이 없으면 `document-type.unmatched`로 종료한다. 특히 표준 입력의 배열에는 `replay`처럼 형식을 직접 지정한다. 구조 검사는 선언의 필드와 값만 확인한다. 다른 이름과의 연결, 단위 관계, 실행 조건은 이어서 해당 리소스의 `validate`로 검사한다.
 
+## 편집 중인 파일에 프로젝트 스키마 적용하기
+
+`complete source`와 `diagnose source`의 `--schemas`는 이 요청에 사용할 형식 모음을 받는다. 다음 예는 빈 `.spark.json`에서 방출 지점의 필드를 제안받고, 내용을 채운 뒤 같은 규칙으로 진단한다.
+
+```sh
+everlight create document-type spark --key emission --pass-through |
+  everlight create schema-set Dock --with - --pass-through > dock.schemaSet.json
+printf '{}' > foam.spark.json
+everlight complete source -f foam.spark.json --offset 1 --schemas dock.schemaSet.json --json > foam-suggestions.json
+cp examples/deck.emission.json foam.spark.json
+everlight diagnose source -f foam.spark.json --schemas dock.schemaSet.json --json > foam-check.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./foam-suggestions.json').value.map(item=>item.label),['space','position','normal','seed'])
+  a.equal(require('./foam-check.json').value.valid,true)"
+```
+
+`--schemas -`로 형식 모음을 전달할 때는 편집 중인 파일에 `-f`를 쓴다. 편집 진단은 문서에 문제가 있어도 `value.valid`와 `diagnostics`를 반환한다. 모음 자체를 연결할 수 없으면 해당 파일의 오류로 명령이 실패한다. `kind`를 빠뜨린 악보처럼 연결 검사가 필요한 초안은 파일명으로 완성 후보를 찾더라도 진단이 게임 기준으로 나올 수 있다. 이때 `validate document-type`으로 해당 파일의 구조를 확인한다.
+
 ## 등록한 패키지를 골라 의존성 확인하기
 
 ```sh

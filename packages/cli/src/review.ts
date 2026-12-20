@@ -51,6 +51,7 @@ import {
 } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { roomSummary } from './room-storage.js'
+import { linkSchemas } from './schema-sets.js'
 import { saveInfo } from './saves.js'
 import {
   blendPreview,
@@ -182,8 +183,23 @@ function result<T extends { ok: true }>(value: T | ReviewFailure) {
   return report
 }
 
-async function language(env: Environment, args: Playback) {
-  return languageTools({ ...(await scenarioSources(env, args)), registry: installed(env) })
+const editing = {
+  ...author,
+  schemas: inputFile('Project schema set for this editor request (- for stdin)').optional(),
+}
+async function language(env: Environment, args: Playback & { schemas?: string }) {
+  const files = comparisonInputs(env)
+  const input = await readDeclarationText(files, args, { editing: true })
+  const schemas = args.schemas
+    ? linkSchemas(await readOperand(files, args.schemas, 'schemas'))
+    : undefined
+  const tools = languageTools({
+    ...(await scenarioSources(files, args)),
+    registry: installed(files),
+    schemas,
+  })
+  checkCancelled(env.signal)
+  return { input, tools }
 }
 
 // The reviewer knows the document kind. It permits a final fade or burst
@@ -219,7 +235,7 @@ export const sourceReview: Resource = {
       verb: 'complete',
       summary: 'Suggest edits for JSON or YAML at a UTF-16 offset, defaulting to the end',
       args: z.strictObject({
-        ...author,
+        ...editing,
         offset: z
           .int()
           .nonnegative()
@@ -228,9 +244,7 @@ export const sourceReview: Resource = {
       }),
       result: z.array(suggestion),
       async run({ env }, args) {
-        const input = await readDeclarationText(env, args, { editing: true })
-        const tools = await language(env, args)
-        checkCancelled(env.signal)
+        const { input, tools } = await language(env, args)
         return unwrap(tools.complete(input, args.offset ?? input.text.length))
       },
     }),
@@ -258,16 +272,14 @@ export const sourceReview: Resource = {
       ...readFile,
       verb: 'diagnose',
       summary: 'Return editor diagnostics for an in-progress declaration without running it',
-      args: z.strictObject(author),
+      args: z.strictObject(editing),
       result: z.strictObject({
         valid: z.boolean(),
         diagnostics: z.array(locationSchema),
         locationSummary: locationSummary.optional(),
       }),
       async run({ env }, args) {
-        const input = await readDeclarationText(env, args, { editing: true })
-        const tools = await language(env, args)
-        checkCancelled(env.signal)
+        const { input, tools } = await language(env, args)
         const { entries: diagnostics, ...summary } = displayLocations(tools.diagnostics(input))
         return { valid: diagnostics.length === 0, diagnostics, ...summary }
       },
