@@ -1,5 +1,12 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H134c · 안전한 정수 범위로 분할 수량 판단
+
+- `src/{core-rules,expression-authoring}.ts`가 코어 `cf455c0`의 `isSafeInteger`를 감지해 `create predicate safe-integer`를 등록한다. 수식·조건에 필요한 피연산자 수에서 명령 스키마와 자동완성 조건을 함께 만든다. `tests/{integer-predicate.test.ts,schema-contracts.mjs}`, 명령 가이드와 README를 갱신했다.
+- 등록 전 3건 실패. `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`과 `node --import tsx --test --test-concurrency=2 packages/cli/tests/{integer-predicate,ability-query,expression-authoring,completion-conditions}.test.ts` 17/17 통과. 명령 113개·부분 할당 10,774개 일치. `npm --prefix packages/cli run test:schemas` 1,037개 컴파일, 1,621개 수락, 1,612개 거부. 문서 링크 144개와 두 개씩 묶는 셸 예제가 통과했다.
+- 직접 평가와 SDK에서 양쪽 경계 ±(2⁵³−1), 초과값, 음수·0·소수·최소 양수와 최대 수가 일치했다. `above`와 합성해 양의 정수 묶음만 허용했다. 재고 100과 대기 중인 25를 각각 조회하면 참과 거짓이다.
+- 앞서 `c1a1ce4`에서 `npm --offline --prefix packages/cli run check` 및 `npm --offline --prefix packages/cli test`를 실행한 사본은 807/807 통과(월드 9개·경로 27프레임·북마크 37개). `9d3c281`의 설치·Worker 검사는 진행 중이다. 새 정수 연산이 든 설치본은 다음 코어 패키지를 기다린다. 다음은 같은 조건에서 실행 생략과 면역 거부를 구별하고 확률 분기의 저장·재생을 대조하는 일이다.
+
 ## 2026-12-20 KST · H134b · 주문마다 한 번 계산하고 대기 뒤 같은 수량 사용
 
 - `src/{core-rules,expression-authoring,effect-authoring}.ts`에 코어가 두 빌더를 모두 제공할 때만 `create formula local 이름`과 `compose effect with-value 이름`을 등록한다. 초기식은 `--expression` 또는 `--value`로 지정하고 `--with`는 추가 효과를 받는다. `tests/{local-authoring.test.ts,schema-contracts.mjs,browser-sdk.mjs}`, 명령 가이드와 README를 갱신했다.

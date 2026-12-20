@@ -731,6 +731,25 @@ node -e "const a=require('node:assert/strict'),r=require('./depot.done.json').va
 
 `explain rule`의 `bindings`는 각 선언의 위치와 사용 위치를 연결한다. 저장한 수량은 재개 시점의 재고로 재계산할 수 없으므로 신뢰하는 스냅샷을 사용한다. 코어가 `local`과 `withValue`를 함께 제공할 때 두 작성 모드가 등록된다.
 
+### 묶음으로 나누어떨어지는 수량인지 검사하기
+
+앞에서 만든 창고에서 두 개씩 한 묶음으로 포장할 수 있는지 조회한다. 배송 전에는 50묶음이 되지만 예약 후 남은 25개는 한 개가 남는다. `safe-integer`는 식의 결과를 반올림하지 않는다.
+
+```sh
+everlight create predicate safe-integer -f depot.half.json --pass-through > depot.whole.json
+everlight create predicate above -f depot.half.json --value 0 --pass-through |
+  everlight compose predicate and --stdin --with depot.whole.json --pass-through > depot.pairs.json
+everlight query predicate Depot -f depot.game.json --at 0s --expression depot.pairs.json \
+  --emit value --pass-through > depot.before.json
+everlight query predicate Depot -f depot.wait.json --at 50ms --expression depot.pairs.json \
+  --emit value --pass-through > depot.after.json
+node -e "const a=require('node:assert/strict')
+  a.equal(require('./depot.before.json'),true)
+  a.equal(require('./depot.after.json'),false)"
+```
+
+`safe-integer`만 사용하면 0과 음수도 허용한다. 하한과 상한은 각각 −9,007,199,254,740,991과 9,007,199,254,740,991이다. 양수 조건은 `above`로 따로 선언한다. 입력 이벤트가 처음부터 정수만 받는다면 `create event-field take --type integer --min 1 --max 20`처럼 허용 범위를 지정한다. 이 조회 조건에는 코어의 `isSafeInteger`가 필요하다.
+
 ### 대기 중인 효과를 저장하고 이어서 실행하기
 
 연료를 4로 채우고 125ms를 기다린다. 이어서 1을 쓰고 잔량을 한 번 출력한다. 먼저 두 묶음을 선언하고 `sequence`로 둘을 합친다.

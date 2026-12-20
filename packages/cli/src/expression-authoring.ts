@@ -18,6 +18,7 @@ import {
   or,
   payload,
   reported,
+  safeInteger,
   scoped,
   sine,
   squareRoot,
@@ -134,7 +135,28 @@ const right = {
   with: inputFile('Right-hand formula (- for stdin)').optional(),
   value: z.number().describe('Right-hand numeric literal').optional(),
 }
-const binary = { oneOf: ['with', 'value'] }
+function operandModes<const B extends string, const U extends string>(
+  binary: readonly B[],
+  unary: readonly U[],
+) {
+  return {
+    mode: z.enum([...binary, ...unary]),
+    conditions: [
+      // The right operand is exclusive even before a mode is selected.
+      { when: 'with', then: { exclude: ['value'] } },
+      ...binary.map((is) => ({ when: 'mode', is, then: { oneOf: ['with', 'value'] } })),
+      ...unary.map((is) => ({ when: 'mode', is, then: { exclude: ['with', 'value'] } })),
+    ],
+  }
+}
+const calculations = operandModes(
+  ['add', 'multiply', 'divide', 'min', 'max', 'magnitude'],
+  ['square-root', 'remaining-ticks'],
+)
+const comparisons = operandModes(
+  ['above', 'below', 'equals', 'at-least', 'affords'],
+  ['ready', ...(safeInteger ? (['safe-integer'] as const) : [])],
+)
 async function operands<S extends z.ZodType>(
   env: Environment,
   args: Source & { with?: string; value?: number },
@@ -155,29 +177,11 @@ const calculate = operation({
   summary: 'Combine formulas or read remaining-ticks from a cooldown component reference',
   args: z.strictObject({
     ...source,
-    mode: z.enum([
-      'add',
-      'multiply',
-      'divide',
-      'min',
-      'max',
-      'magnitude',
-      'square-root',
-      'remaining-ticks',
-    ]),
+    mode: calculations.mode,
     ...right,
     passThrough,
   }),
-  conditions: [
-    // The right operand is exclusive even before a mode is selected.
-    { when: 'with', then: { exclude: ['value'] } },
-    ...Object.keys(arithmetic).map((is) => ({ when: 'mode', is, then: binary })),
-    ...['square-root', 'remaining-ticks'].map((is) => ({
-      when: 'mode',
-      is,
-      then: { exclude: ['with', 'value'] },
-    })),
-  ],
+  conditions: calculations.conditions,
   result: expressionSchema,
   async run({ env }, args) {
     if (args.mode === 'remaining-ticks') {
@@ -192,14 +196,16 @@ const compare = operation({
   ...readFile,
   verb: 'create',
   positional: ['mode'],
-  summary: 'Compare formulas, check a balance with affords or check a deadline with ready',
+  summary: safeInteger
+    ? 'Compare formulas or check a balance, a deadline or a safe integer'
+    : 'Compare formulas or check a balance or deadline',
   args: z.strictObject({
     ...source,
-    mode: z.enum(['above', 'below', 'equals', 'at-least', 'ready', 'affords']),
+    mode: comparisons.mode,
     ...right,
     passThrough,
   }),
-  conditions: [{ when: 'mode', is: 'ready', then: { exclude: ['with', 'value'] }, otherwise: binary }],
+  conditions: comparisons.conditions,
   result: conditionSchema,
   async run({ env }, args) {
     if (args.mode === 'ready' || args.mode === 'affords') {
@@ -207,7 +213,7 @@ const compare = operation({
       return args.mode === 'ready' ? ready(left) : affords(left, right!)
     }
     const { left, right } = await operands(env, args, expressionSchema)
-    return comparison[args.mode](left, right!)
+    return args.mode === 'safe-integer' ? safeInteger!(left) : comparison[args.mode](left, right!)
   },
 })
 const predicates = orderedParts(conditionSchema)

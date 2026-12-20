@@ -21,6 +21,9 @@ export const scoped =
     ? { local: composition.local, bind: composition.withValue }
     : undefined
 
+export const safeInteger =
+  typeof composition.isSafeInteger === 'function' ? composition.isSafeInteger : undefined
+
 export const reported =
   typeof composition.reported === 'function' && composition.errorDetailSchema
     ? { build: composition.reported, id: composition.errorDetailSchema.shape.id }

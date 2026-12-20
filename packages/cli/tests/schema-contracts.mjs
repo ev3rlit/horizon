@@ -358,13 +358,14 @@ try {
       const speed = (await success([...create, 'ref', 'speed'])).value
       const remaining = ['compose', 'formula', 'remaining-ticks', '--stdin']
       const due = ['create', 'predicate', 'ready', '--stdin']
+      const whole = ['create', 'predicate', 'safe-integer', '--stdin']
       const afford = ['create', 'predicate', 'affords', '--stdin']
       const price = ['--with', examples + 'scout.formula.yaml']
       const zero = ['--value', '0']
-      for (const argv of [remaining, due, [...afford, ...zero], [...afford, ...price]])
+      for (const argv of [remaining, due, whole, [...afford, ...zero], [...afford, ...price]])
         await success(argv, pipe(speed))
       for (const argv of [
-        ...[remaining, due].flatMap((args) => [
+        ...[remaining, due, whole].flatMap((args) => [
           [...args, ...zero],
           [...args, ...price],
         ]),
