@@ -62,6 +62,7 @@ const links = z.array(
     index: z.int().nonnegative(),
     rule: z.string(),
     source: z.string(),
+    sources: z.array(z.string()).min(2).optional(),
     target: z.string(),
     output: rangeSchema,
   }),

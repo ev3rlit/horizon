@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H81b · 이동 좌표 신호의 양쪽 원본 보존
+
+- `packages/cli/src/declarations.ts`와 `tests/field-signals.test.ts`. 두 신호를 합치는 코어 `lookup`의 `links[i].sources`가 응답 스키마에서 빠져 `explain signals`가 `command.result`로 실패했다. 첫 주소 `source`와 두 개 이상일 때의 순서 있는 `sources`를 함께 보존한다. 단일 원본 응답에는 배열을 추가하지 않는다.
+- 구현 전 2건 중 1건 실패. 전용 tsc와 `node --import tsx --test packages/cli/tests/{field-signals,signals,scenario-wiring}.test.ts` 12건 통과. cm→m 변환 후 기온을 읽는 4Hz 계기판이 0.25초 274.65K, 0.5초 278.65K다. 독립 검사기와 재생 결과가 같고 축 범위 위반은 `bindings[0].signal.steps[0].z.source`를 가리킨다. 설치본의 이 새 입력은 후속 통합에서 검사한다.
+- 다음은 같은 격자에 두 종류의 관측값을 붙여 기온 원문을 복원하고 지면 높이를 측정한다.
+
 ## 2026-12-20 KST · H81 · 여러 좌표를 순서대로 한 번에 조회
 
 - `packages/cli/src/fields.ts`, `examples/ridge.route.yaml`, `tests/{field-columns.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `query field --columns`는 같은 좌표계의 X·Z 배열을 `Float64Array`로 옮겨 `plan.readMany`에 전달하고 단위와 값 배열만 내보낸다. 원소 0~65,536개를 지원한다. `--point`와 `--columns` 중 하나만 지정하고 `--emit`은 단일 지점에만 허용한다.
