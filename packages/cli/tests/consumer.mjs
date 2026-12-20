@@ -17,6 +17,11 @@ const { tarball } = JSON.parse(await readFile(join(output, 'build.json'), 'utf8'
 const engineFile = 'everlight-engine-' + manifest.dependencies['everlight-engine'] + '.tgz'
 const engineSource = resolve(root, process.env.EVERLIGHT_ENGINE_TARBALL ?? join('artifacts', engineFile))
 assert.ok(engineSource.endsWith('.tgz'), 'EVERLIGHT_ENGINE_TARBALL must point to a local .tgz file')
+const modelsOnly = process.argv.includes('--models-only')
+assert.ok(
+  !(modelsOnly && process.argv.includes('--browser')),
+  'Use --models-only or --browser separately',
+)
 const dir = await mkdtemp(join(tmpdir(), 'everlight-cli-consumer-'))
 const execute = (bin, args) =>
   execFileSync(bin, args, {
@@ -25,7 +30,7 @@ const execute = (bin, args) =>
     timeout: 60000,
     stdio: ['ignore', 'pipe', 'inherit'],
   })
-try {
+async function verifyInstallation() {
   // Several snapshots can share a version during development. Install and
   // fingerprint the same private copy even if the original is republished.
   const engine = join(dir, engineFile)
@@ -130,6 +135,12 @@ try {
     return JSON.parse(result.stdout)
   }
   const modelResults = await verifyModels(dir, cli, await models(dir))
+  if (modelsOnly) {
+    console.log(
+      JSON.stringify({ tarball, engine: installedEngine.version, engineSha256, models: modelResults }),
+    )
+    return
+  }
   const webTrials = process.argv.includes('--browser')
     ? await (await import('./browser-trials.mjs')).verifyBrowserTrials(dir, cli)
     : undefined
@@ -845,6 +856,9 @@ try {
   }
   await writeFile(join(output, 'consumer.json'), JSON.stringify(report, null, 2) + '\n')
   console.log(report)
+}
+try {
+  await verifyInstallation()
 } finally {
   await rm(dir, { recursive: true, force: true })
 }

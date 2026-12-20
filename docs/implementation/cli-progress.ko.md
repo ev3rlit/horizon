@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E20c · EML-6·9·10 배포본별 소유권 회귀 분리
+
+- `tests/consumer.mjs`와 `README.md`에 `npm --prefix packages/cli run test:consumer -- --models-only`를 추가했다. 같은 오프라인 설치와 SDK 타입 검사 및 실제 바이너리로 A~F를 실행하고 패키지 지문을 함께 출력한다. 브라우저 옵션과 함께 주면 명시적으로 거절한다.
+- 동일한 CLI 설치 파일에서 `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-e20-0.2.0.tgz`로 6/6, 소유자 B와 이전 1건, 재고 5/10을 확인했다(`phase-e20c-installed.log`). `phase-e11-0.2.0.tgz`는 `referenceSchema` 공개 이전이라 현재 CLI를 불러올 때 종료 1이다(`phase-e20c-before.log`). 버전 0.2.0만 같다고 같은 API로 간주하지 않는다.
+- 별도 패키지 경계에서 공개 `compileGame`으로 같은 Owns(A→Sword)와 `requireLink(Sword,owner,id)` 후 이전을 대조했다. 이전 배포본은 자기 자신을 승인하고 A를 거절했다. 최신 배포본은 B·자기 자신을 거절하고 A만 승인했다. 거절 시 스냅샷은 일치했다(`artifacts/cli/phase-e20c-{inverse.mjs,delta.log}`). 새 배포본의 전체 브라우저 검증은 미실행이다. 다음은 `rule.access`의 선언·추출과 누락 시 진단을 검사한다.
+
 ## 2026-12-20 KST · E20b · EML-4·6·8 소유권의 정방향과 역방향 조건
 
 - `src/{core-changes,change-authoring}.ts`에 `create change --require-link owner --from Sword --to A`를 추가했다. `--at-revision`과 함께 목록의 앞에 넣을 수 있다. 판정은 현재 세션을 복원한 코어가 수행한다. `tests/{inverse-guard.test.ts,model-check.mjs,schema-contracts.mjs}`와 `README.md`·`guides/commands.ko.md`에서 정방향과 역방향을 확인한다.

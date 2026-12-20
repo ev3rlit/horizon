@@ -69,6 +69,15 @@ npm --prefix packages/cli run test:models
 
 각 사례에 `ok`와 관측값이 있는 JSON을 출력한다. 하나라도 어긋나면 나머지 사례도 검사한 뒤 실패로 종료한다. `test:encounter`는 A의 JSON·YAML만 빠르게 검사한다.
 
+설치본의 모델만 검사하려면 코어에서 만든 패키지 경로를 지정한다. 같은 버전으로 다시 빌드된 파일은 출력의 `engineSha256`으로 구별한다.
+
+```sh
+EVERLIGHT_ENGINE_TARBALL=/absolute/path/everlight-engine-0.2.0.tgz \
+  npm --prefix packages/cli run test:consumer -- --models-only
+```
+
+이 명령은 CLI를 빌드하고 빈 임시 프로젝트에 두 패키지를 오프라인으로 설치한다. 공개 타입과 실행 파일로 A~F를 대조한다. 전체 안내서와 브라우저 검증은 `test:browser`로 실행한다.
+
 | 사례 | 확인하는 동작 |
 | --- | --- |
 | A | TypeScript·JSON·YAML로 같은 전투를 실행한다. 피해, 거절, 이벤트, 생존자와 이름을 바꾼 두 번째 게임을 대조한다. 필드 초기값과 현재값, 소유자와 관전자의 복제 범위도 확인한다. |
