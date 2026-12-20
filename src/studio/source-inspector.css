@@ -672,3 +672,43 @@
     margin-top: 6px;
   }
 }
+
+.joint-targets {
+  margin-top: 9px;
+  display: grid;
+  gap: 4px;
+}
+.joint-targets button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 14px;
+  gap: 8px;
+  color: #e2e9f1;
+  font: 12px var(--mono);
+  text-align: left;
+  height: auto;
+  min-height: 32px;
+  padding-block: 6px;
+  align-items: center;
+  background: #222a33;
+}
+.joint-targets button:hover,
+.joint-targets button:focus-visible {
+  background: #303b46;
+}
+.joint-targets span {
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.joint-targets strong {
+  color: #98e4d5;
+  font-weight: 500;
+  font-family: var(--sans, sans-serif);
+}
+.joint-targets [data-result='clamped'] strong {
+  color: #ffbe80;
+}
+.joint-targets svg {
+  width: 14px;
+  height: 14px;
+  color: #acbaca;
+}

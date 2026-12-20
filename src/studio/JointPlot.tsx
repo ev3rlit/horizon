@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { LocateFixed } from 'lucide-react'
+import type { ConstraintInspection } from '../engine/review'
 import type { JointPose } from '../engine/animation'
 import type { SourceSpan } from '../engine/authoring'
 import type { Quantity, Unit } from '../engine/units'
@@ -14,7 +15,12 @@ export type JointSelection = { joint?: string; plane?: number; driver?: Quantity
 type Bone = { id: string; parent: string | null }
 type Props = {
   joints: readonly Bone[]
-  posture: { pose: JointPose; sources: readonly SourceSpan[]; driver?: Quantity }
+  posture: {
+    pose: JointPose
+    sources: readonly SourceSpan[]
+    driver?: Quantity
+    constraints?: ConstraintInspection[]
+  }
   view: JointSelection
   change: (next: JointSelection) => void
   reveal: (target: SourceSpan) => void
@@ -52,7 +58,7 @@ function project(joints: readonly Bone[], pose: JointPose, view: number) {
 }
 
 export function JointPlot({ joints, posture, view, change, apply, reveal, unitLabel }: Props) {
-  const { pose, sources, driver } = posture
+  const { pose, sources, driver, constraints } = posture
   const plane = view.plane ?? 0
   const points = useMemo(() => project(joints, pose, plane), [joints, pose, plane])
   const current = Math.max(
@@ -103,6 +109,34 @@ export function JointPlot({ joints, posture, view, change, apply, reveal, unitLa
               strokeLinecap="round"
               stroke={selected.id === id ? '#ffca87' : '#68baae'}
             />
+          )
+        })}
+        {constraints?.map(({ tip, target, result }) => {
+          const from = points.get(tip)!,
+            goal = points.get(target)!
+          const missed = result.status === 'clamped'
+          return (
+            <g
+              key={result.index}
+              pointerEvents="none"
+              aria-hidden="true"
+              fill="none"
+              stroke={missed ? '#ffba73' : '#8bdccd'}
+            >
+              {missed && (
+                <line
+                  data-reach-gap
+                  data-residual={result.residual}
+                  x1={from.x}
+                  y1={from.y}
+                  x2={goal.x}
+                  y2={goal.y}
+                  strokeDasharray="3 4"
+                  strokeWidth={1.8}
+                />
+              )}
+              <circle cx={goal.x} cy={goal.y} r={8} strokeWidth={1.4} />
+            </g>
           )
         })}
         {joints.map(({ id }, i) => {
@@ -180,6 +214,36 @@ export function JointPlot({ joints, posture, view, change, apply, reveal, unitLa
               .join(' · ')}
           </div>
         </details>
+        {constraints && (
+          <div className="joint-targets" role="group" aria-label="도달 결과">
+            {constraints.map(({ tip, target, result, source }) => {
+              const state =
+                result.status === 'clamped'
+                  ? Number(result.residual.toPrecision(5)) + ' ' + pose.space.unit + ' 남음'
+                  : '도달'
+              return (
+                <button
+                  key={result.index}
+                  type="button"
+                  data-constraint={result.index}
+                  data-result={result.status}
+                  aria-label={tip + '에서 ' + target + '까지 · ' + state + ' · 목표 원문으로 이동'}
+                  title={tip + ' → ' + target + ' · ' + state + ' · 목표 원문으로 이동'}
+                  onClick={() => {
+                    change({ ...view, joint: tip })
+                    reveal(source)
+                  }}
+                >
+                  <span>
+                    {tip} → {target}
+                  </span>
+                  <strong>{state}</strong>
+                  <LocateFixed aria-hidden="true" />
+                </button>
+              )
+            })}
+          </div>
+        )}
         {driver && (
           <form
             className="joint-driver"

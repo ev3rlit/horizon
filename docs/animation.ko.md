@@ -453,6 +453,7 @@ everlight-inspect --schema=rig
 import assert from 'node:assert/strict'
 import { seconds } from 'everlight-engine/composition'
 import { quantity } from 'everlight-engine/units'
+import { reviewer } from 'everlight-engine/review'
 import {
   space, skeleton, joint, offset, slide, drive, clip, channel, track, keyframe,
   rig, constrain, twoBone, reach, compileRigResult,
@@ -478,7 +479,14 @@ const far = compiled.value.trace(0.75)
 if (!far.ok) assert.fail(JSON.stringify(far.error))
 assert.deepEqual(far.value.pose.joints.Wrist.position, [2, 0, 0])
 assert.equal(far.value.constraints[0].residual, 1)
-console.log(JSON.stringify(grab))
+const text = JSON.stringify(grab)
+const file = { name: 'grab.rig.json', text, format: 'json' }
+const review = reviewer().preview({ ...file, through: 0.75, traceConstraints: true })
+if (!review.ok) assert.fail(JSON.stringify(review.error))
+const [grip] = review.posture.constraints
+assert.equal(grip.result.residual, 1)
+assert.equal(text.slice(grip.source.start.offset, grip.source.end.offset), '"Handle"')
+console.log(text)
 ```
 
 출력을 `grab.rig.json`으로 저장하고 `everlight-inspect grab.rig.json --at=750ms --trace`로 실행하면 `constraints.steps`에 제약별 읽기·쓰기와 선행 제약 번호가, `constraints.results`에 실제 목표 거리와 남은 거리가 나타난다. 번호는 선언 배열의 0부터 시작하는 인덱스다.
@@ -488,3 +496,9 @@ console.log(JSON.stringify(grab))
 - `reach(arm, 'Handle')`은 범위를 벗어나면 `animation.unreachable`과 목표 참조의 위치, 거리와 한계를 반환한다. `'clamp'`를 쓰면 가장 가까운 지점까지 팔을 옮기고 `clamped`와 남은 거리 `residual`을 기록한다. 각 관절에 딸린 물체도 회전한다. 손목 각도는 아래팔 회전을 따른다.
 - `constrain`으로 결과를 다시 합성할 수 있다. 앞선 조각의 오류를 전달하려면 `constrainResult`를 쓴다. 한 손에 붙은 물건을 다른 손이 잡을 때는 물건을 먼저 움직인다. 서로의 결과에 의존하면 `animation.constraintCycle`, 같은 관절을 두 제약이 상충하게 돌리면 `animation.constraintConflict`가 된다.
 - `plan.rest`와 새 버퍼는 모든 입력이 0인 기준 자세다. `read`, `readInto`, `trace`는 해당 시각의 동작을 계산한 뒤 제약을 적용한다. 뒤쪽 제약이 실패해도 `readInto`에 전달한 기존 자세를 유지한다.
+
+### 손목과 목표 사이의 거리 확인하기
+
+Studio에서 `grab.rig.json`을 열어 0.25초를 검사하면 손목과 목표가 겹쳐 `도달`이 보인다. 0.75초로 옮기면 두 점이 갈라지고 주황색 점선이 남은 거리를 표시한다. `Wrist → Handle` 행을 누르면 손목 좌표가 나타나며 왼쪽 편집기에서 제약의 목표 이름 `Handle`이 선택된다. 손잡이의 관절 선언을 찾아가려면 [정의로 이동](language-server.ko.md#제약에-쓸-관절-찾기)을 사용한다.
+
+`reviewer().preview`에 `traceConstraints: true`를 전달하면 제약이 있는 자세의 `posture.constraints`에서 계산 순서대로 결과를 얻는다. `result.index`와 `after`는 원래 선언 순서의 번호이며 `source`는 목표가 작성된 위치다. 옵션을 생략하면 자세와 관절 위치만 반환한다. 범위를 벗어난 목표를 거부하도록 선언한 경우 `validate`로 구조를 먼저 확인하고 `preview`에 실제 시각을 전달해 도달 여부를 확인할 수 있다.

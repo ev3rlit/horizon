@@ -1,5 +1,12 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · Studio에서 제약 원문과 도달 거리 확인
+
+- `4e2be58`에 이어 `src/engine/review.ts`의 선택적 `traceConstraints`와 `language/links.ts`, `src/studio/{source-review,JointPlot,source-inspector.css}`, [가이드](../animation.ko.md#손목과-목표-사이의-거리-확인하기)를 갱신했다. 기준 자세·기본 검사 응답은 보존했다. 작업 중 변경된 `rule/constitution.md` 779행 전문을 다시 확인했다. 신규 3.9–3.12는 기본 제공 기능과 도구를 같은 공개 규격으로 합성하고 탐색·편집하도록 요구한다. 진행 중인 별도 CLI·Editor 작업을 건드리지 않았다.
+- `artifacts/engine/constraint-review-red.log`의 4건과 `rig-channel-red.log`의 누락된 채널 제안을 재현하고 수정했다. `constraint-lsp.log`의 언어 85건·타입·빌드, `constraint-recheck.log`의 합성 682건·11월드, `constraint-all.log`의 전체 1,100건 통과. 마지막 혼합 채널 회귀 검사는 개별 언어와 전체 모음에 포함했다. `constraint-guide.log`에서 예제 13개, `constraint-isolated.log`와 `constraint-consumer.log`에서 분리한 9월드·언어·패키지 설치와 CLI를 확인했다.
+- `constraint-review-gpu/grip.png`에서 점선, 1 m 남음과 목표 원문 80행을 확인했다. `constraint-review-gl.log`, `constraint-package.log`, `constraint-release-asar.log`의 Studio 합성, 두 렌더러 프레임 복원, ASAR 및 Player 검사가 통과했다. [검증 범위](../roadmap/verified-engine.ko.md)를 갱신했다.
+- 다음은 `src/engine/terrain.ts`의 양방향 높이 차분을 `Field`의 공개 합성 연산으로 만들고 평면과 원본 R16의 높이·법선으로 대조한다. 이어 사용자가 직접 조합·교체할 수 있는 목표 투영과 방향 정렬로 `footIK`를 구성한다. 기본 보정 선언과 검사 도구의 출처·변경 관계를 보존한다.
+
 ## 2026-12-20 KST · 두 마디 역운동학과 도달 정책
 
 - `4f9fb35` 이후 `src/engine/animation/{rig,rigid,constraints,two-bone}.ts`에 `constrain(rig, reach(twoBone(...), target))`을 추가했다. 굽힘 방향은 선언 좌표계의 방향 벡터다. 길이와 부착물을 보존하고 의존 순서대로 해결한다. `reject`와 `clamp`의 차이, 기준 자세와 출력 버퍼의 확정 시점, `--trace` 사용법은 [애니메이션 가이드](../animation.ko.md#두-마디-팔로-움직이는-손잡이-잡기)에 있다. `scripts/inspect-game.ts`와 `docs/rig.schema.json`을 갱신했다. 기존 요약과 자세 형식, 별도 CLI와 편집기 변경, 기존 월드 변경을 보존했다.

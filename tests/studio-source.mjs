@@ -32,6 +32,10 @@ import {
   channel,
   skeleton,
   rig,
+  reach,
+  twoBone,
+  constrain,
+  slide,
   joint,
   turn,
   offset,
@@ -289,6 +293,28 @@ function strideAt(speed, amplitude) {
 const walker = rig(explorer, blendTree('m/s', strideAt(0, 0), strideAt(3, 20), strideAt(7, 40)))
 const walkerFile = join(output, 'explorer.rig.yaml')
 const walkerText = stringify(walker)
+const grabBody = skeleton(
+  space('Workshop', 'm'),
+  joint('Shoulder', null),
+  joint('Elbow', 'Shoulder', offset('m', 1, 0, 0)),
+  joint('Wrist', 'Elbow', offset('m', 1, 0, 0)),
+  joint('Handle', null, slide('x', drive('distance', 'm'))),
+)
+const grab = constrain(
+  rig(
+    grabBody,
+    clip(
+      channel(
+        'distance',
+        track('m', keyframe(seconds(0), quantity('m', 0)), keyframe(seconds(1), quantity('m', 4))),
+      ),
+    ),
+  ),
+  reach(twoBone('Shoulder', 'Elbow', 'Wrist', 'y'), 'Handle', 'clamp'),
+)
+const grabFile = join(output, 'reach.rig.yaml')
+const grabText = stringify(grab)
+await writeFile(grabFile, grabText.replaceAll('\n', '\r\n'))
 const bodyFile = join(output, 'explorer.skeleton.json')
 const bodyText = JSON.stringify(explorer, null, 2)
 await writeFile(walkerFile, walkerText.replaceAll('\n', '\r\n'))
@@ -838,6 +864,26 @@ async function check(page, app) {
   await panel.locator('[data-joint-driver="5"]').waitFor()
   assert.equal(await chosen.inputValue(), 'RightKnee')
   assert.ok(Math.abs((await coordinate('y')) - 0.513) < 1e-12)
+  const reachView = await summary(grabFile, grabText)
+  assert.equal(reachView[0], '관절 애니메이션')
+  const grasp = diagram.locator('[data-constraint="0"]')
+  assert.equal(await grasp.getAttribute('data-result'), 'reached')
+  assert.equal(await diagram.locator('[data-reach-gap]').count(), 0)
+  await time.fill('0.75')
+  await start.click()
+  await diagram.locator('[data-result="clamped"]').waitFor({ timeout: 4000 })
+  assert.match(await grasp.innerText(), /1 m 남음/)
+  const gap = diagram.locator('[data-reach-gap]')
+  assert.equal(await gap.count(), 1)
+  assert.equal(Number(await gap.getAttribute('data-residual')), 1)
+  const beforeJump = started
+  await grasp.click()
+  assert.equal(await chosen.inputValue(), 'Wrist')
+  assert.equal(await coordinate('x'), 2)
+  assert.equal(await selectedText(), 'Handle')
+  assert.equal(await editor.evaluate((e) => e.selectionStart), grabText.lastIndexOf('Handle'))
+  assert.equal(started, beforeJump)
+  await page.screenshot({ path: join(output, 'grip.png') })
   await time.fill('0.5')
   const mapPreview = await summary(fieldFile, fieldText)
   assert.deepEqual(mapPreview, [
@@ -1194,6 +1240,7 @@ async function check(page, app) {
         clipPreview,
         restJoints,
         rigView,
+        reachView,
         mapPreview,
         stationPreview,
         positionPreview,

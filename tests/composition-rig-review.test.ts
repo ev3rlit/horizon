@@ -197,3 +197,22 @@ test('Exact source spans support successful declarations and reject unknown or u
   assert.equal(touched, false)
   assert.equal(declarationSource('[', 'json').span([]).ok, false)
 })
+
+test('A partially edited blend tree only offers drive names with a matching channel at every stop', () => {
+  for (const format of ['json', 'yaml'] as const) {
+    for (const edit of ['missing', 'mismatched', 'duplicate']) {
+      const data = structuredClone(gait)
+      const second = data.motion.stops[1].clip.channels
+      if (edit === 'missing') second.shift()
+      else if (edit === 'mismatched') Object.assign(second[0].track, { unit: 'rad' })
+      else second.push(structuredClone(second[0]))
+      const doc = { name: 'stride.rig.' + format, format, text: take(declarationWriter(format)(data)) }
+      const driveAt = doc.text.indexOf('pitch')
+      assert.deepEqual(take(tools.complete(doc, driveAt)), [], edit + ' ' + format)
+      assert.deepEqual(
+        take(tools.complete(doc, doc.text.indexOf('height'))).map((x) => x.label),
+        ['height'],
+      )
+    }
+  }
+})

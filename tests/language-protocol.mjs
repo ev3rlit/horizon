@@ -415,6 +415,35 @@ export async function exerciseLanguageServer(command, args, cwd = process.cwd(),
       await definitions(rigUri, column(destinations[0] + 2)),
       destinations.slice(1).map((start) => ({ uri: rigUri, range: range(start, start + 8) })),
     )
+    const linkedWalk = JSON.parse(corrected)
+    linkedWalk.skeleton.joints.push({ kind: 'joint', id: 'Landing', parent: null, steps: [] })
+    linkedWalk.constraints = [
+      {
+        kind: 'reach',
+        chain: { kind: 'twoBone', root: 'Hip', hinge: 'Ankle', tip: 'Toe', pole: 'z' },
+        target: 'Toe',
+        outside: 'reject',
+      },
+    ]
+    const cyclic = JSON.stringify(linkedWalk)
+    const [cycle] = (await change(rigUri, 3, { text: cyclic })).diagnostics
+    assert.equal(cycle.code, 'animation.constraintCycle')
+    assert.deepEqual(cycle.data.source, ['constraints', 0, 'target'])
+    const alternatives = (await complete(rigUri, column(cyclic.lastIndexOf('Toe')))).items
+    assert.deepEqual(
+      alternatives.map((x) => x.label),
+      ['Landing'],
+    )
+    const correction = alternatives[0].textEdit
+    assert.deepEqual(
+      (await change(rigUri, 4, { range: correction.range, text: correction.newText })).diagnostics,
+      [],
+    )
+    const solved = cyclic.replace('"target":"Toe"', '"target":"Landing"')
+    const landing = solved.indexOf('"Landing"')
+    assert.deepEqual(await definitions(rigUri, column(solved.lastIndexOf('Landing') + 1)), [
+      { uri: rigUri, range: range(landing, landing + 9) },
+    ])
     await close(rigUri)
     const changedDoc = 'untitled:changed.game.json'
     const watchText = JSON.stringify({

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { declarationSource, type Diagnostic, type SourceSpan } from './authoring.js'
-import { asIssue, causedBy, EngineFault, issue, type EngineIssue } from './result.js'
+import { asIssue, causedBy, EngineFault, issue, type EngineIssue, type SourcePath } from './result.js'
 import {
   compileGame,
   expandGame,
@@ -43,6 +43,7 @@ import {
   inspectBlendTree,
   type BlendPreview,
   type JointPose,
+  type ConstraintResult,
   compileSkeleton,
   inspectSkeleton,
   compileRig,
@@ -59,7 +60,18 @@ import { ticks } from './chrono/ticks.js'
 
 export type DeclarationText = { name: string; format: 'json' | 'yaml'; text: string }
 export type ReviewInput = DeclarationText & { plugins?: DeclarationText }
-export type ReviewRequest = ReviewInput & { through?: number; driver?: Measure }
+export type ReviewRequest = ReviewInput & {
+  through?: number
+  driver?: Measure
+  traceConstraints?: boolean
+}
+export type ConstraintInspection = {
+  tip: string
+  target: string
+  result: ConstraintResult
+  after: readonly number[]
+  source: SourceSpan
+}
 const reading = quantitySchema.omit({ kind: true }).extend({ target: z.string().min(1) })
 export const partSummarySchema = meterSchema.pick({ id: true, clock: true }).extend({
   analysis: meterSchema.shape.analysis.optional(),
@@ -110,7 +122,12 @@ type Linked = {
   blendTree?: ReturnType<typeof inspectBlendTree> & { preview?: BlendPreview }
   skeleton?: ReturnType<typeof inspectSkeleton>
   rig?: ReturnType<typeof inspectRig>
-  posture?: { pose: JointPose; sources: readonly SourceSpan[]; driver?: Quantity }
+  posture?: {
+    pose: JointPose
+    sources: readonly SourceSpan[]
+    driver?: Quantity
+    constraints?: ConstraintInspection[]
+  }
   playhead?: {
     id: string
     controls: number
@@ -319,7 +336,13 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         const prefix = tag === 'rig' ? ['skeleton'] : []
         const time = tag === 'rig' ? Math.round((through ?? 0) * 1e6) / 1e6 : 0
         let pose = plan.rest
+        let constraints: ConstraintInspection[] | undefined
         let driver: Quantity | undefined
+        const span = (path: SourcePath) => {
+          const entry = source.span(path)
+          if (!entry.ok) throw new EngineFault(entry.error)
+          return entry.value
+        }
         if ('bindings' in plan) {
           if (!plan.driver && control !== undefined) return invalidDriver()
           if (plan.driver) {
@@ -334,25 +357,36 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
               }
             driver = selected.value
           }
-          const frame = plan.read(time, driver)
+          const frame =
+            'traceConstraints' in input && input.traceConstraints && plan.constraints.length
+              ? plan.trace(time, driver)
+              : plan.read(time, driver)
           if (!frame.ok)
             return frame.error.path[0] === 'driver'
               ? { ok: false, locations: [], error: frame.error }
               : failure(frame.error)
-          pose = frame.value
+          if ('constraints' in frame.value) {
+            pose = frame.value.pose
+            constraints = frame.value.constraints.map((result, i) => {
+              const declaration = plan.ir.constraints![result.index]
+              return {
+                tip: declaration.chain.tip,
+                target: declaration.target,
+                result,
+                after: plan.constraints[i].after,
+                source: span(['constraints', result.index, 'target']),
+              }
+            })
+          } else pose = frame.value
         }
         const joints = 'bindings' in plan ? plan.ir.skeleton.joints : plan.ir.joints
-        const sources = joints.map((_, i) => {
-          const entry = source.span([...prefix, 'joints', i, 'id'])
-          if (!entry.ok) throw new EngineFault(entry.error)
-          return entry.value
-        })
+        const sources = joints.map((_, i) => span([...prefix, 'joints', i, 'id']))
         return {
           ...linked,
           time,
           outputs: 0,
           recovered: 0,
-          posture: { pose, sources, ...(driver && { driver }) },
+          posture: { pose, sources, ...(driver && { driver }), ...(constraints && { constraints }) },
         }
       }
       if (tag === 'blendTree') {

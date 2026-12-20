@@ -180,41 +180,77 @@ function blendChannels({ key, path: absolute, root }: Focus, prefix: SourcePath 
   return refs.names
 }
 
+// A half-written skeleton still has enough information for exact links.
+// Walk the children by index so even duplicate names and cycles terminate.
+function jointTable(root: unknown, prefix: SourcePath) {
+  const base = [...prefix, 'joints']
+  const rows = descend(root, base)
+  if (!Array.isArray(rows) || rows.length > 512) return
+  const names = rows.map((row) => descend(row, ['id']))
+  const parents = rows.map((row) => descend(row, ['parent']))
+  const children = new Map<unknown, number[]>()
+  for (const [i, parent] of parents.entries()) {
+    if (typeof parent !== 'string') continue
+    const group = children.get(parent) ?? []
+    group.push(i)
+    children.set(parent, group)
+  }
+  return {
+    names,
+    children: (i: number) => children.get(names[i]) ?? [],
+    subtree(starts: number[]) {
+      const blocked = new Set(starts)
+      for (const i of blocked) for (const child of children.get(names[i]) ?? []) blocked.add(child)
+      return blocked
+    },
+    select(accept: (i: number, parent: unknown) => boolean) {
+      const refs = references()
+      for (const [i, name] of names.entries())
+        if (typeof name === 'string' && id.safeParse(name).success && accept(i, parents[i]))
+          refs.add(name, [...base, i, 'id'])
+      return refs.names
+    },
+  }
+}
+
+function constraintReferences({ root, path }: Focus) {
+  const [, index, slot, key] = path
+  if (typeof index !== 'number' || index >= 128) return
+  const base = path.slice(0, 2)
+  const table = jointTable(root, ['skeleton'])
+  if (!table) return
+  const start = descend(root, [...base, 'chain', 'root'])
+  if (slot === 'target' && path.length === 3) {
+    const blocked = table.subtree(table.names.flatMap((name, i) => (name === start ? [i] : [])))
+    return table.select((i) => !blocked.has(i))
+  }
+  if (slot !== 'chain' || path.length !== 4) return
+  if (key === 'root')
+    return table.select((i) => table.children(i).some((j) => table.children(j).length > 0))
+  if (key === 'hinge')
+    return table.select((i, parent) => parent === start && table.children(i).length > 0)
+  if (key === 'tip') {
+    const hinge = descend(root, [...base, 'chain', 'hinge'])
+    return table.select((_, parent) => parent === hinge)
+  }
+}
+
 function jointReferences(focus: Focus, rig: boolean) {
   const { key, path, root } = focus
   if (key) return
   if (rig && path[0] === 'motion' && descend(root, ['motion', 'kind']) === 'blendTree')
     return blendChannels(focus, ['motion'])
   const prefix: SourcePath = rig ? ['skeleton'] : []
+  if (rig && path[0] === 'constraints') return constraintReferences(focus)
   if (rig && path[0] !== 'skeleton') return
   const local = path.slice(prefix.length)
   const [group, index, slot] = local
   if (group !== 'joints' || typeof index !== 'number') return
   if (slot === 'parent' && local.length === 3) {
-    const joints = descend(root, [...prefix, 'joints'])
-    if (!Array.isArray(joints) || joints.length > 512) return
-    const children = new Map<unknown, number[]>()
-    for (const [i, row] of joints.entries()) {
-      const parent = descend(row, ['parent'])
-      if (typeof parent !== 'string') continue
-      const ids = children.get(parent) ?? []
-      ids.push(i)
-      children.set(parent, ids)
-    }
-    // The current parent field is unfinished. Reject a proposed link only
-    // if following children from this joint already reaches the candidate.
-    const blocked = new Set([index])
-    for (const i of blocked) {
-      const name = descend(joints[i], ['id'])
-      for (const child of children.get(name) ?? []) blocked.add(child)
-    }
-    const refs = references()
-    for (const [i, row] of joints.entries()) {
-      const name = descend(row, ['id'])
-      if (!blocked.has(i) && typeof name === 'string' && id.safeParse(name).success)
-        refs.add(name, [...prefix, 'joints', i, 'id'])
-    }
-    return refs.names
+    const table = jointTable(root, prefix)
+    if (!table) return
+    const blocked = table.subtree([index])
+    return table.select((i) => !blocked.has(i))
   }
   if (
     !rig ||
@@ -239,22 +275,37 @@ function jointReferences(focus: Focus, rig: boolean) {
       : label === 'blendTree' && Array.isArray(stops) && stops.length <= 128
         ? stops.map((_, i) => ['motion', 'stops', i, 'clip', 'channels'])
         : []
+  // All stops must offer exactly one matching channel in the same unit.
+  // Invalid siblings remain editable without supplying a misleading binding.
+  const units = new Map<string, unknown>()
   for (const [i, source] of groups.entries()) {
     const channels = descend(root, source)
-    if (!Array.isArray(channels) || channels.length > 128) continue
+    if (!Array.isArray(channels) || channels.length > 128) {
+      refs.names.clear()
+      break
+    }
+    const seen = new Set<string>()
     for (const [j, c] of channels.entries()) {
       const name = descend(c, ['id'])
       if (typeof name !== 'string' || !id.safeParse(name).success || (i > 0 && !refs.names.has(name)))
         continue
+      if (seen.has(name)) {
+        refs.names.delete(name)
+        continue
+      }
+      seen.add(name)
       const unit = descend(c, ['track', 'unit'])
       if (
+        (i > 0 && units.get(name) !== unit) ||
         (expected && unit !== expected) ||
         (op === 'turn' && unit !== 'deg' && unit !== 'rad') ||
         (op === 'slide' && unit !== length)
       )
         continue
+      units.set(name, unit)
       refs.add(name, [...source, j, 'id'])
     }
+    for (const [name, ref] of refs.names) if (ref.paths.size !== i + 1) refs.names.delete(name)
   }
   return refs.names
 }
