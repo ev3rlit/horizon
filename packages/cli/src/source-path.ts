@@ -5,9 +5,10 @@ import { documentSource, readDeclarationText, source } from './input.js'
 import { reject, unwrap } from './protocol.js'
 import { operation } from './registry.js'
 
-export const sourcePath = sourceSpanSchema.shape.source.describe(
-  'Exact JSON array of object keys and zero-based list indices, e.g. ["entities",0,"id"]',
-)
+export const sourcePath = sourceSpanSchema.shape.source.meta({
+  description: 'Exact JSON array of object keys and zero-based list indices, e.g. ["entities",0,"id"]',
+  examples: [['entities', 0, 'id']],
+})
 
 export function selection(input: Awaited<ReturnType<typeof readDeclarationText>>, path: SourcePath) {
   const doc = documentSource(input.text, input.name, input.format)

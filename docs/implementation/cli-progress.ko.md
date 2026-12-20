@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H132c 후속 · 원문 선택 옵션의 기계 판독 예제
+
+- 전체 자동완성 조건 검사에서 `resolve source --path`의 예제가 없어 기본 문자열을 배열에 대입하는 실패를 찾았다. `src/source-path.ts`에 `examples: [["entities",0,"id"]]`를 선언했다. `get schema command --verb resolve --resource source --json`에서 배열 타입과 예제를 확인했다. `ea340ab`의 사본에 이 파일만 반영한 `tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test packages/cli/tests/{completion-conditions,source-path}.test.ts` 8/8, 113개 명령의 부분 인자 10,478건 통과.
+- `9c40924`와 코어 `0120276` 배포본(`0.2.0`, SHA-256 `f228fd6be6160da9f59283ed2afd5d5b4d6a2c8022d450d52786cd1b02a354c2`)을 새로 설치한 `npm --prefix packages/cli run test:browser`에서 Chrome 159 응답 273건, 가이드 176블록·링크 139개 통과. 빵집의 두 참조 위치와 훈련장 거부 수치도 포함했다. H132d 복수 참조 진단은 이 배포본의 확인 범위 밖이다.
+- 공유 작업본에서는 `src/engine/composition/simulation.ts:1015`에서 추가 중인 `withValue` 분기의 TS2322가 발생했다. 코어는 수정하지 않았다. 다음은 새 기술 조합의 공개 스키마와 실제 저장·취소 경로를 재검증하는 일이다.
+
 ## 2026-12-20 KST · H132d · 여러 참조 오류와 영향받는 개체 수
 
 - `src/{core-references,locations,diagnostics,cli}.ts`에서 코어 `611c931`이 추가한 `referenceReport`를 사용한다. 위치의 `reference`와 첫 위치의 `referenceIncomplete`를 보존한다. `explain error`는 검증된 보고서를 각 진단의 `references`로 꺼낸다. 원래 오류는 `validate error --pass-through`로 전달한다. `get schema reference-site`와 `get schema reference-report` 및 텍스트의 접근 종류·개체 수·대표 대상 표시를 추가했다.
