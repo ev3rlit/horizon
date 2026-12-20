@@ -78,14 +78,15 @@ export function mapSources(
       const target = locate(item.path)
       if (!target) return item
       const { path, diagnose } = target
-      // Reuse the complete diagnostic when no address changed. A second
-      // pass would run a feature projector twice and drop the cause context.
+      // Reuse a projected address. An ordinary cause can have the same
+      // relative path but still need a new base in this document.
       if (
+        item.match === 'generated' &&
         diagnose === main &&
         path.length === item.path.length &&
         path.every((key, i) => key === item.path[i])
       )
-        return target.ancestor && item.match === 'exact' ? { ...item, match: 'ancestor' as const } : item
+        return item
       const relative = issue(item.code, {
         kind: item.kind,
         phase: item.phase,

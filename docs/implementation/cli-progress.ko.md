@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H106a · 같은 상대 주소를 가진 플러그인 오류의 원문 복구
+
+- `packages/cli/src/locations.ts`. 코어의 기능 투영을 재사용할 때 `generated` 행만 두 번째 조회를 생략한다. 원인 오류와 부모가 같은 상대 경로를 쓸 때도 각 행을 현재 파일 기준으로 다시 찾아야 한다.
+- H106 상태에서 `node --import tsx --test packages/cli/tests/*.test.ts` 519건 중 518건 통과. `plugin-compose.test.ts`에서 `trees` 대신 루트가 선택된 1건을 단독 재현했다. 수정 후 전용 tsc, `node --import tsx --test packages/cli/tests/{plugin-compose,feature-locations,diagnostics,project-locations,scenario-authoring}.test.ts` 25건 통과. H106 설치본의 `npm --offline --no-update-notifier --prefix packages/cli run test:browser`는 Chrome 112응답·가이드 110블록·링크 68개·Worker 5개 종료를 확인했다. 수정 후 전체와 설치본은 다시 검사한다.
+- 다음은 `--tick`으로 긴 실행 시각의 예약 전후를 확인한다. 저장본과 실시간 실행의 결과가 일치하고 달력의 표시 범위를 넘겨도 예약 결과를 잃지 않아야 한다.
+
 ## 2026-12-20 KST · H106 · 컴포넌트 값으로 재예약하는 동적 타이머
 
 - `packages/cli/src/{component-authoring,core-rules,effect-authoring,timers,triggers}.ts`, `examples/bell.{game.yaml,replay.json}`, `tests/{deadlines.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. 코어 `6471c4f`의 공개 `deadline`과 게임 스키마를 함께 확인해 트리거와 조회를 등록한다. 지역·다른 엔티티·관계의 시각 참조를 효과와 공유한다. 예약과 취소 규칙은 엔진이 결정한다.
