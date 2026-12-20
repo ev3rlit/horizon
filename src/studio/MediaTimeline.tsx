@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { ticks } from '../engine/chrono/ticks'
+import type { MediaWindow } from '../engine/review'
 import type { SourceSpan } from '../engine/authoring'
 
 export type MediaActions = {
@@ -10,25 +10,15 @@ export type MediaActions = {
 export function MediaTimeline({
   time,
   duration,
-  stops,
+  window,
   seek,
 }: {
   time: number
   duration: number
-  stops: Iterable<number>
+  window?: MediaWindow
   seek: MediaActions['seek']
 }) {
-  // No frame-rate scale. Simultaneous events share one seek position but
-  // each has its own source link in the list.
-  const now = ticks(time)
-  let before: number | undefined, after: number | undefined
-  const add = (tick: number) => {
-    if (tick < now && (before === undefined || before < tick)) before = tick
-    if (tick > now && (after === undefined || after > tick)) after = tick
-  }
-  add(0)
-  add(ticks(duration))
-  for (const tick of stops) add(tick)
+  const { previousTick: before, nextTick: after } = window ?? {}
   return (
     <div className="media-time">
       <button
@@ -59,11 +49,13 @@ export function MediaRows<T>({
   items,
   current = 0,
   label,
+  controls,
   children,
 }: {
   items: readonly T[]
   current?: number
   label: string
+  controls?: ReactNode
   children: (item: T, index: number) => ReactNode
 }) {
   const [page, move] = useState(() => Math.floor(Math.max(0, current) / pageSize))
@@ -73,7 +65,7 @@ export function MediaRows<T>({
   return (
     <>
       <dt className="source-packages media-section">
-        {label} · {items.length}개
+        {label} · {items.length}개{controls}
         {pages > 1 && (
           <div>
             <button

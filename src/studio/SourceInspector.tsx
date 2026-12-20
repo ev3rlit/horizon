@@ -26,6 +26,7 @@ import { TrackPlot } from './TrackPlot'
 import { JointPlot, type JointSelection } from './JointPlot'
 import { BlendPlot } from './BlendPlot'
 import { MusicPlot } from './MusicPlot'
+import { VfxPlot } from './VfxPlot'
 import type { Review } from './source-review'
 import type { DeclarationText as Draft } from '../engine/review'
 import './source-inspector.css'
@@ -45,6 +46,8 @@ const labels = {
   measure: '단위 계산',
   scalarField: '공간 필드',
   surface: '지면',
+  vfx: '입자 효과',
+  vfxSequence: '방출 기록',
   music: '음악 구성',
   soundtrack: '음악 재생 기록',
   track: '키프레임 트랙',
@@ -101,6 +104,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
   const [selected, select] = useState<number>()
   const [scroll, move] = useState(0)
   const [through, seek] = useState('')
+  const [executionOrder, orderLayers] = useState(false)
   const [jointView, poseAt] = useState<JointSelection>({})
   const count = useMemo(() => 1 + (doc.text.match(/\r\n?|\n/g)?.length ?? 0), [doc.text])
   const first = Math.floor(scroll / leading)
@@ -471,6 +475,16 @@ export default function SourceInspector({ world, close }: { world: World; close:
             <dl>
               <dt>선언</dt>
               <dd>{labels[result.kind]}</dd>
+              {result.vfx && (
+                <VfxPlot
+                  vfx={result.vfx}
+                  time={result.time}
+                  executionOrder={executionOrder}
+                  orderLayers={orderLayers}
+                  go={go}
+                  seek={(tick) => void run(tick)}
+                />
+              )}
               {result.music && (
                 <MusicPlot music={result.music} go={go} seek={(tick) => void run(tick)} />
               )}
@@ -679,6 +693,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
                 </>
               )}
               {!result.measure &&
+                !result.vfx &&
                 !result.music &&
                 !result.track &&
                 !result.clip &&

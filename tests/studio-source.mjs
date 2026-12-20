@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { browserTest } from './browser.mjs'
-import { checkMusic } from './studio-media.mjs'
+import { checkMusic, checkParticles } from './studio-media.mjs'
 import { launch } from './launch.mjs'
 import { stringify } from 'yaml'
 import {
@@ -759,6 +759,7 @@ async function check(page, app) {
     return panel.locator('.source-report dd').allTextContents()
   }
   const mix = await checkMusic({ page, panel, editor, time, summary, output })
+  const bursts = await checkParticles({ page, panel, editor, time, summary, output })
   const calculated = await summary(measureFile, measureText)
   assert.deepEqual(calculated, ['단위 계산', '20 m/s'])
   await page.screenshot({ path: join(output, 'speed.png') })
@@ -1413,6 +1414,7 @@ async function check(page, app) {
         selected,
         calculated,
         mix,
+        bursts,
         trackPreview,
         clipPreview,
         restJoints,

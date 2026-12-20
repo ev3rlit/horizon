@@ -2,14 +2,6 @@ import { LocateFixed } from 'lucide-react'
 import type { MusicReview } from '../engine/review'
 import { MediaRows, MediaTimeline, type MediaActions } from './MediaTimeline'
 
-function* moments({ transitions }: MusicReview) {
-  for (const [index, t] of transitions.entries()) {
-    yield t.tick
-    // The planned end of an interrupted fade is no longer an audible stop.
-    if (t.tick + t.length <= (transitions[index + 1]?.tick ?? Infinity)) yield t.tick + t.length
-  }
-}
-
 export function MusicPlot({ music, go, seek }: { music: MusicReview } & MediaActions) {
   const { stems, routes, outputs, transitions, frame } = music
   if (!frame) return null
@@ -31,7 +23,7 @@ export function MusicPlot({ music, go, seek }: { music: MusicReview } & MediaAct
             <MediaTimeline
               time={frame.time}
               duration={music.duration}
-              stops={moments(music)}
+              window={music.window}
               seek={seek}
             />
           </dd>

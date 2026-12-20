@@ -190,3 +190,5 @@ assert.equal(text.slice(start.offset, end.offset), '"dock"')
 everlight validate source -f watch.soundtrack.json --json
 everlight preview source -f watch.soundtrack.json --at 1s500ms --json
 ```
+
+`preview`가 돌려주는 `music.window.previousTick`과 `nextTick`은 현재 시각을 제외하고 양쪽에서 가장 가까운 전환 경계다. 단위는 마이크로초다. 해당 방향에 이동할 시점이 없으면 키를 생략한다. `transitions[].length`는 원래 전환 길이이며, 중단된 전환에서 더는 들리지 않는 종료 시점은 탐색에서 빠진다.

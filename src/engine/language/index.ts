@@ -39,7 +39,7 @@ import { surfaceSchema } from '../field/surface.js'
 import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { reportNodes } from '../trials/capture.js'
 import { musicSchema, soundtrackSchema } from '../audio/index.js'
-import { compileVfx, compileVfxSequence, vfxSchema, vfxSequenceSchema } from '../vfx/index.js'
+import { vfxSchema, vfxSequenceSchema } from '../vfx/index.js'
 import { compileInspector, inspectorSchema } from '../inspection/index.js'
 import { bundleSchema, querySchema, openCatalogs, type Catalogs } from '../game-data/index.js'
 import { schemaSetSchema, standardSchemas, type SchemaPlan } from '../schemas/index.js'
@@ -52,14 +52,14 @@ export type Definition = { path: SourcePath; start: number; end: number }
 const staticChecks = new Map<z.ZodType, (input: unknown) => unknown>([
   [clockSchema, compileClock],
   [bundleSchema, openCatalogs],
-  [vfxSchema, compileVfx],
-  [vfxSequenceSchema, compileVfxSequence],
   [inspectorSchema, compileInspector],
 ])
 const linked = new Set<z.ZodType>([
   worldSchema,
   musicSchema,
   soundtrackSchema,
+  vfxSchema,
+  vfxSequenceSchema,
   gameSchema,
   networkSchema,
   roomSchema,

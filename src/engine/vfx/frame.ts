@@ -16,6 +16,9 @@ export type VisibleLayer = Readonly<{
   opacity: number
   points: readonly Particle[]
 }>
+export type LayerSample = Pick<VisibleLayer, 'id' | 'age' | 'radius' | 'opacity'> &
+  Readonly<{ count: number }>
+export type VfxProfile = Readonly<{ time: number; layers: readonly LayerSample[] }>
 export type VfxFrame = Readonly<{
   space: Emission['space']
   normal: Vector
@@ -54,9 +57,37 @@ function allocate(capacity: number, count: number) {
   })
   return { buffer, packed }
 }
-function evaluate(batches: Batch[], launch: Launch, time: number, target: VfxBuffer) {
+function frameTick(time: number) {
   const tick = animationTick(time)
   if (tick === undefined) throw new EngineFault(issue('vfx.time', { kind: 'rejection', path: ['time'] }))
+  return tick
+}
+
+function ageAt(b: Batch, tick: number) {
+  return tick < b.start || tick >= b.end ? -1 : tick - b.start
+}
+
+/** Motion and launch inputs are independent of the authored envelopes.
+ * Sampling them should not generate velocities or alter a simulation buffer. */
+function profile(batches: Batch[], time: number) {
+  const tick = frameTick(time)
+  const layers: LayerSample[] = []
+  for (const b of batches) {
+    const elapsed = ageAt(b, tick)
+    if (elapsed < 0) continue
+    layers.push({
+      id: b.id,
+      count: b.count,
+      age: elapsed / 1e6,
+      radius: b.radius(elapsed),
+      opacity: b.opacity(elapsed),
+    })
+  }
+  return freeze({ time: canonical(tick / 1e6), layers })
+}
+
+function evaluate(batches: Batch[], launch: Launch, time: number, target: VfxBuffer) {
+  const tick = frameTick(time)
   const {
     data: { position },
     initial,
@@ -66,7 +97,8 @@ function evaluate(batches: Batch[], launch: Launch, time: number, target: VfxBuf
     const b = batches[row]
     const first = 3 * b.offset,
       end = first + 3 * b.count
-    if (tick < b.start || tick >= b.end) {
+    const elapsed = ageAt(b, tick)
+    if (elapsed < 0) {
       if (ages[row] >= 0) {
         ages[row] = -1
         radii[row] = opacities[row] = 0
@@ -75,7 +107,6 @@ function evaluate(batches: Batch[], launch: Launch, time: number, target: VfxBuf
       }
       continue
     }
-    const elapsed = tick - b.start
     const t = elapsed / 1e6
     ages[row] = t
     radii[row] = b.radius(elapsed)
@@ -161,5 +192,6 @@ export function sampler(batches: Batch[], layers: LayerLayout[], capacity: numbe
     return freeze({ input: launch.data, normal: launch.normal, read, readInto })
   }
   const spawn = (input: Emission) => attempt(() => instance(input), 'runtime', 'vfx.spawn')
-  return { spawn, createBuffer }
+  const sample = (time: number) => attempt(() => profile(batches, time), 'runtime', 'vfx.profile')
+  return { spawn, createBuffer, sample }
 }

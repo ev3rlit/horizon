@@ -155,3 +155,41 @@ run.dispose()
 ```
 
 `read(t)`는 기록을 편집하지 않고 해당 시각에 보이는 층만 반환한다. `branch(t, ...추가분)`는 t까지의 발생을 모두 유지하고 이후 기록을 추가분으로 교체한 새 계획을 반환한다. 추가분을 비우면 t 뒤의 기록을 지운다. 현재 시각보다 이른 추가분, 시간 순서가 뒤집힌 기록, 동시 슬롯 초과는 각각 `vfx.past`, `vfx.order`, `vfx.overlap`으로 구별한다. 실패해도 원래 계획을 그대로 쓸 수 있다. `npm run bench:vfx`로 편집 비용과 입자 좌표를 객체·버퍼로 읽는 비용을 따로 측정할 수 있다.
+
+## 발생 위치를 정하기 전 수명과 크기 확인하기
+
+`compileVfx(effect).sample(time)`은 방출 후 경과 시간을 초로 받는다. 활성 구간은 시작을 포함하고 끝을 제외한다. `age`는 해당 층이 시작한 뒤 지난 시간이며 `radius`는 미터, `opacity`는 0부터 1까지다. 이 값과 입자 수는 난수 시드·공간·운동 방향이 없어도 정해진다. 좌표와 속도는 `spawn` 이후에 계산한다.
+
+```js
+import assert from 'node:assert/strict'
+import { seconds } from 'everlight-engine/composition'
+import { after, compileVfx, delay, lightFlash, sparks, vfx } from 'everlight-engine/vfx'
+import { reviewer, vfxReviewSchema } from 'everlight-engine/review'
+
+const effect = vfx('Pier',
+  delay(seconds(0.01), after('flash', sparks('spray', 3))),
+  lightFlash(),
+)
+const plan = compileVfx(effect)
+const gap = plan.sample(0.09)
+assert.ok(gap.ok)
+assert.deepEqual(gap.value.layers, [])
+const report = reviewer().preview({
+  format: 'json', text: JSON.stringify(effect), name: 'pier.json', through: 0.1,
+})
+assert.ok(report.ok)
+const view = vfxReviewSchema.parse(report.vfx)
+assert.deepEqual(view.order, ['flash', 'spray'])
+assert.equal(view.layers[0].id, 'spray')
+assert.equal(view.frame.particles, 3)
+assert.deepEqual(view.window, { previousTick: 90000, nextTick: 450000 })
+```
+
+```sh
+everlight-inspect metal.vfx.json --profile --at=100ms
+everlight preview source -f ricochet.vfxSequence.json --at 500ms --json
+```
+
+`--profile`과 `--emission`은 따로 사용한다. `validate`는 층과 원문을 연결하고, `preview`는 선택 시각의 활성 층과 인접한 변화 시점(마이크로초)을 더한다. 기록의 `frame.active[].burst`는 0부터 세는 방출 인덱스다. 같은 시각의 방출도 각각 표시한다. `capacity`는 한 번 방출할 때의 슬롯 수이고 `peak`는 겹친 방출이 동시에 예약하는 최대 슬롯 수다. 두 값 모두 현재 활성 입자 수와 다를 수 있다.
+
+Studio **선언 검사**의 층 정렬에서 그리기 순서와 실행 순서를 바꿀 수 있다. 가로 막대는 한 번 방출한 뒤의 상대 구간을 나타낸다. 층 이름은 실제 적용한 정의로, 방출 이름은 해당 시각의 원문으로 이동한다. 앞뒤 화살표는 기록 전체에서 이웃한 시작·종료 시각을 찾는다.

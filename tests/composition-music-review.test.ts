@@ -145,3 +145,19 @@ test('validation and preview point to the same edited target even inside a recor
     assert.equal(pick(input.text, pass.locations[0]), 'mist')
   }
 })
+
+test('navigation ignores cancelled fade ends, keeps the final tail and skips equal launch times', () => {
+  const score = music('Port', theme, onOutput('long', crossfade('bell', seconds(7))))
+  const doc = json(soundtrack(score, cue(1, 'dock'), cue(2, 'ring'), cue(2, 'long')))
+  for (const [through, window] of [
+    [0, { nextTick: 1000000 }],
+    [1.5, { previousTick: 1000000, nextTick: 2000000 }],
+    [2, { previousTick: 1000000, nextTick: 9000000 }],
+    [3, { previousTick: 2000000, nextTick: 9000000 }],
+    [9, { previousTick: 2000000 }],
+  ] as const) {
+    const result = tools.preview({ ...doc, through })
+    if (!result.ok) assert.fail(result.error.code)
+    assert.deepEqual(result.music?.window, window)
+  }
+})

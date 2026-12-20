@@ -123,6 +123,7 @@ export {
 export { languageTools, type Suggestion, type Definition } from '../../../src/engine/language/index.js'
 export {
   musicReviewSchema,
+  vfxReviewSchema,
   partSummarySchema,
   reviewer,
   type ReviewFailure,

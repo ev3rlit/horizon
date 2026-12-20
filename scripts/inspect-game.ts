@@ -152,6 +152,7 @@ async function inspect() {
       pose: { type: 'string' },
       point: { type: 'string' },
       emission: { type: 'string' },
+      profile: { type: 'boolean' },
       inspector: { type: 'string' },
       input: { type: 'string' },
       clock: { type: 'string' },
@@ -191,7 +192,7 @@ async function inspect() {
         'everlight-inspect <music> [--inspector=<file>|--ir]',
         'everlight-inspect <soundtrack> [--at=<duration>|--inspector=<file>|--ir]',
         'everlight-inspect <vfxSequence> [--at=<duration>|--inspector=<file>|--ir]',
-        'everlight-inspect <vfx> [--emission=<file> [--at=<duration>]|--inspector=<file>|--ir]',
+        'everlight-inspect <vfx> [--profile [--at=<duration>]|--emission=<file> [--at=<duration>]|--inspector=<file>|--ir]',
         'everlight-inspect <inspector> [--input=<file>|--ir]',
         'everlight-inspect <skeleton> [--pose=<file>|--ir]',
         'everlight-inspect <track|clip> [--at=<duration>|--ir]',
@@ -227,11 +228,13 @@ async function inspect() {
     if (values[option] !== undefined && Object.keys(values).length > 1)
       throw new EngineFault(issue('inspector.option', { phase: 'validation', context: { option } }))
   }
-  if (
-    values.emission !== undefined &&
-    Object.keys(values).some((key) => !['emission', 'at'].includes(key))
-  )
-    throw new EngineFault(issue('vfx.option', { phase: 'validation', context: { option: 'emission' } }))
+  for (const option of ['emission', 'profile'] as const) {
+    if (
+      values[option] !== undefined &&
+      Object.keys(values).some((key) => key !== option && key !== 'at')
+    )
+      throw new EngineFault(issue('vfx.option', { phase: 'validation', context: { option } }))
+  }
   if (values.point !== undefined && Object.keys(values).some((key) => key !== 'point'))
     throw new EngineFault(issue('field.option', { phase: 'validation', context: { option: 'point' } }))
   if (values.pose !== undefined && Object.keys(values).some((key) => key !== 'pose'))
@@ -311,6 +314,11 @@ async function inspect() {
       : path === 'polar-relay'
         ? polarWalk
         : await read(path, (raw) => raw, 'main')
+  if (
+    values.profile &&
+    !(document && typeof document === 'object' && 'kind' in document && document.kind === 'vfx')
+  )
+    throw new EngineFault(issue('vfx.option', { phase: 'validation', context: { option: 'profile' } }))
   function inspectRows({ ir, rows, steps, read }: InspectorPlan, input: unknown) {
     const result = read(input)
     if (!result.ok) throw new EngineFault(result.error)
@@ -389,9 +397,9 @@ async function inspect() {
   }
   if (document && typeof document === 'object' && 'kind' in document && document.kind === 'vfx') {
     const option = Object.keys(values).find(
-      (key) => !['at', 'ir', 'emission', 'inspector'].includes(key),
+      (key) => !['at', 'ir', 'emission', 'profile', 'inspector'].includes(key),
     )
-    if (option || (values.at !== undefined && values.emission === undefined))
+    if (option || (values.at !== undefined && values.emission === undefined && !values.profile))
       throw new EngineFault(
         issue('vfx.option', { phase: 'validation', context: { option: option ?? 'at' } }),
       )
@@ -404,8 +412,13 @@ async function inspect() {
       )
       return { ...info, inspection }
     }
-    if (values.emission === undefined) return info
     const time = values.at === undefined ? 0 : presentationTime(values.at, 'vfx')
+    if (values.profile) {
+      const profile = plan.sample(time)
+      if (!profile.ok) throw new EngineFault(profile.error)
+      return { ...info, profile: profile.value }
+    }
+    if (values.emission === undefined) return info
     const run = await read(values.emission, (raw) => {
       const start = plan.spawn(raw as Emission)
       if (!start.ok) throw new EngineFault(start.error)

@@ -2,7 +2,7 @@ import { freeze } from '../declarations.js'
 import { attempt, type Result } from '../result.js'
 import type { EditStep } from '../composition/overrides.js'
 import type { Seconds } from '../composition/schema.js'
-import { sampler, type VfxBuffer, type VfxInstance } from './frame.js'
+import { sampler, type VfxBuffer, type VfxInstance, type VfxProfile } from './frame.js'
 import { prepareVfx, type LayerLayout } from './plan.js'
 import type { Vfx, Emission } from './schema.js'
 
@@ -13,6 +13,7 @@ export type VfxPlan = Readonly<{
   order: readonly string[]
   duration: Seconds
   capacity: number
+  sample(time: number): Result<VfxProfile>
   createBuffer(): VfxBuffer
   spawn(input: Emission): Result<VfxInstance>
 }>

@@ -1,5 +1,13 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 방출 기록의 활성 구간과 실제 입자 수 대조
+
+- `477786a` 뒤 `src/engine/vfx/{frame,compile,index,schema}.ts`에 방출 없이 층의 나이, 크기, 불투명도, 입자 수만 샘플링하는 `sample`을 추가했다. `src/engine/{review-media,review,language/index}.ts`와 `packages/cli/src/{core,review}.ts`에서 방출·시각·편집 후 남은 층의 원문을 연결한다. 음악과 입자에 같은 `window`를 사용한다. 방출마다 모든 시점을 만들지 않고 층의 경계별로 이웃하는 방출을 찾는다. `scripts/inspect-game.ts`의 `--profile`은 원래의 `--emission`과 구분한다. `docs/{vfx,audio}.ko.md`에 예제와 단위를 기록했다.
+- `tests/composition-{vfx-profile,vfx-review,music-review}.test.ts`에서 방출과 열 버퍼의 2,622표본, JSON·YAML의 0.19초 빈 구간과 동시 방출·종료·자정 경계를 대조했다. `artifacts/engine/vfx-review-first.log`의 테스트 타입 추론, `vfx-cli-review-red.log`의 자동 YAML 별칭, `vfx-cli-review-response-red.log`의 응답 누락을 수정했다. `packages/cli/tests/vfx-review.test.ts`는 같은 발생 객체도 선언 저장기로 분리된 원문 위치에 내보낸다. `fx-cli-verify.log` 타입과 CLI 47건, `fx-profile-cli-red.json`의 미인식 옵션에서 `fx-profile-cli.json`의 정상 조회로 바뀐 것을 확인했다.
+- `src/studio/{SourceInspector,MediaTimeline,MusicPlot,VfxPlot}.tsx`와 `source-inspector.css`, `tests/studio-{source,media}.mjs`를 연결했다. `vfx-studio-red.log`의 누락 이후 `vfx-studio-first.log`에서 활성 5개와 예약 15개가 구분됐다. 번호 혼동을 막으려 그리기 순서와 실행 순서의 선택을 추가했다. `vfx-ui-ordered.log`에서 Chrome WebGPU·WebGL, `fx-ui-asar.log`에서 패키지 Studio와 Player 11월드가 통과했다. `vfx-ui-ordered/bursts{,-narrow}.png`에 화면을 남겼다.
+- `fx-check.log` 타입, 언어 145건, 합성 798건, 11월드, `fx-schema.log` 재생성 전후 무차이, Go 49종·52허용·95거부, 빌드와 패키징, `fx-full.log` 전체 1,218건 통과. `tests/consumer.mjs`의 다른 변경을 보존하고 `fx-iso.log`에서 38건과 9월드, `fx-installed.log`에서 `npm run test:consumer`의 설치 후 예제·공개 타입·CLI가 통과했다.
+- 다음은 `src/player/ambience.ts`의 바람·강물, 필터와 좌우 배치, 음량 동작을 그래프로 추출한다. 기존 녹음의 반복 경계까지 독립적인 오프라인 재생과 대조하고 장치 실패를 데이터로 보존한다.
+
 ## 2026-12-20 KST · 전환을 만든 출력에서 음악 정의까지 추적
 
 - `101240b` 뒤 `artifacts/engine/music-review-red.log`에서 JSON·YAML 음악이 게임으로 분류돼 `music.target`과 정확한 원문 위치를 잃는 등 8개 사례를 재현했다. `src/engine/{review,review-media,language/index,diagnostics,authoring}.ts`와 `audio/{envelope,soundtrack}.ts`에서 전환 규칙과 실제 출력을 구별하고 게인을 동일하게 읽는다. `musicReviewSchema`, `sourceSpanSchema`로 응답을 검사하며 `packages/cli/src/{core,locations,review}.ts`에서도 같은 범위를 사용한다. `docs/audio.ko.md`에 24시간 1초의 예제를 추가했다.

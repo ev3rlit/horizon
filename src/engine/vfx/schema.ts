@@ -20,9 +20,11 @@ const motion = z.discriminatedUnion('kind', [
   }),
 ])
 const shape = z.enum(['disc', 'streak', 'cloud', 'glow', 'ring', 'mark'])
-const paint = z.strictObject({
+export const layerStyleSchema = z.strictObject({
   shape,
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+})
+const paint = layerStyleSchema.extend({
   radius: trackSchema,
   opacity: trackSchema,
 })

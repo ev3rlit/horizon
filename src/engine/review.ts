@@ -58,8 +58,14 @@ import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
 import { seconds } from './chrono/units.js'
 import { ticks, maxDurationSeconds } from './chrono/ticks.js'
-import { reviewMusic, type MusicReview } from './review-media.js'
-export { musicReviewSchema, type MusicReview } from './review-media.js'
+import { reviewMusic, reviewVfx, type MusicReview, type VfxReview } from './review-media.js'
+export {
+  musicReviewSchema,
+  vfxReviewSchema,
+  type MusicReview,
+  type VfxReview,
+  type MediaWindow,
+} from './review-media.js'
 
 export type DeclarationText = { name: string; format: 'json' | 'yaml'; text: string }
 export type ReviewInput = DeclarationText & { plugins?: DeclarationText }
@@ -104,6 +110,8 @@ type Linked = {
     | 'measure'
     | 'scalarField'
     | 'surface'
+    | 'vfx'
+    | 'vfxSequence'
     | 'music'
     | 'soundtrack'
     | 'track'
@@ -125,6 +133,7 @@ type Linked = {
   measure?: Quantity
   field?: ReturnType<typeof inspectField>
   surface?: ReturnType<typeof inspectSurface>
+  vfx?: VfxReview
   music?: MusicReview
   track?: ReturnType<typeof inspectTrack> & { preview?: TrackPreview }
   clip?: ReturnType<typeof inspectClip> & { pose?: Pose }
@@ -220,7 +229,8 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
     const object = doc && typeof doc === 'object' ? doc : undefined
     const tag = object && 'kind' in object ? object.kind : undefined
     // Media can finish a final fade or burst after the last scheduled event.
-    const limit = tag === 'soundtrack' ? 2 * maxDurationSeconds : maxDurationSeconds
+    const limit =
+      tag === 'soundtrack' || tag === 'vfxSequence' ? 2 * maxDurationSeconds : maxDurationSeconds
     if (
       execute &&
       through !== undefined &&
@@ -342,10 +352,14 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         if (!entry.ok) throw new EngineFault(entry.error)
         return entry.value
       }
-      if (tag === 'music' || tag === 'soundtrack') {
+      if (tag === 'music' || tag === 'soundtrack' || tag === 'vfx' || tag === 'vfxSequence') {
         const time = ticks(through ?? 0) / 1e6
-        const music = reviewMusic(tag, doc, span, execute ? time : undefined)
-        const linked: Linked = { ok: true, kind: tag, entities: 0, rules: 0, music }
+        const sample = execute ? time : undefined
+        const report =
+          tag === 'music' || tag === 'soundtrack'
+            ? { music: reviewMusic(tag, doc, span, sample) }
+            : { vfx: reviewVfx(tag, doc, span, sample) }
+        const linked: Linked = { ok: true, kind: tag, entities: 0, rules: 0, ...report }
         return execute ? { ...linked, time, outputs: 0, recovered: 0 } : linked
       }
       if (tag === 'skeleton' || tag === 'rig') {

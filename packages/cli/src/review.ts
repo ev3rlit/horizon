@@ -6,9 +6,9 @@ import {
   languageTools,
   measureResult,
   musicReviewSchema,
+  vfxReviewSchema,
   partSummarySchema,
   sourceSpanSchema,
-  span,
   pluginLockSchema,
   quantitySchema,
   reviewer,
@@ -37,6 +37,7 @@ import {
   source,
 } from './input.js'
 import { installed } from './packages.js'
+import { presentationSeconds } from './presentation-time.js'
 import { displayLocations, locationSchema, locationSummary } from './locations.js'
 import { author, elapsed, eventFields, scenarioSources, type Playback } from './program.js'
 import {
@@ -106,6 +107,8 @@ const linked = z.strictObject({
     'measure',
     'scalarField',
     'surface',
+    'vfx',
+    'vfxSequence',
     'music',
     'soundtrack',
     'track',
@@ -128,6 +131,7 @@ const linked = z.strictObject({
   field: fieldSummarySchema.optional(),
   surface: surfaceSummarySchema.optional(),
   music: musicReviewSchema.optional(),
+  vfx: vfxReviewSchema.optional(),
   track: trackSummary.extend({ preview: trackPreview.optional() }).optional(),
   clip: clipSummary.extend({ pose: pose.optional() }).optional(),
   blendTree: blendSummary.extend({ preview: blendPreview.optional() }).optional(),
@@ -182,18 +186,11 @@ async function language(env: Environment, args: Playback) {
   return languageTools({ ...(await scenarioSources(env, args)), registry: installed(env) })
 }
 
-// A recorded transition may outlast the final game tick. Keep the
-// regular argument diagnostics and duration precision for all other inputs.
+// The reviewer knows the document kind. It permits a final fade or burst
+// past the scheduling limit while retaining the game's duration rules.
 function previewTime(at: string) {
-  const value = Number(at)
-  if (Number.isFinite(value)) return value > 86400 ? value : elapsed(at)
-  try {
-    const time = span(at)
-    if (time.Nanoseconds() % 1000n === 0n && time.Seconds() > 86400) return time.Seconds()
-  } catch {
-    // Delegate malformed input to the common clock diagnostic below.
-  }
-  return elapsed(at)
+  const time = presentationSeconds(at)
+  return time > 86400 ? time : elapsed(at)
 }
 
 async function review(env: Environment, args: Playback) {
@@ -215,7 +212,7 @@ export const sourceReview: Resource = {
   kind: 'source',
   aliases: ['declaration'],
   summary:
-    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, surfaces, music, soundtracks, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
+    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, surfaces, visual effects, bursts, music, soundtracks, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
   operations: [
     operation({
       ...readFile,

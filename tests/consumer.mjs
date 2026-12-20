@@ -154,6 +154,14 @@ try {
     soundtrack(themeMusic,{source:'wind'})
     import {vfx,compileVfx,impactVfx,removeLayer,spray,emission,delay,sparks,type VfxFrame} from 'everlight-engine/vfx'
     const mutedFlash = compileVfx(vfx('Metal',impactVfx(),removeLayer('flash')))
+    import {type VfxProfile} from 'everlight-engine/vfx'
+    const envelopes:Result<VfxProfile>=mutedFlash.sample(.1)
+    import {type VfxReview,vfxReviewSchema} from 'everlight-engine/review'
+    const reviewed=reviewer().preview({name:'metal.json',format:'json',text:JSON.stringify(mutedFlash.ir)})
+    if(reviewed.ok) {
+      const checked:VfxReview=vfxReviewSchema.parse(reviewed.vfx)
+      if(checked.window?.nextTick === 0) throw Error('Expected the following change')
+    }
     const metalHit = mutedFlash.spawn(emission(summit,[0,1,2],[0,1,0],111))
     if(metalHit.ok){
       const rush:Result<VfxFrame> = metalHit.value.read(.125)
@@ -815,6 +823,9 @@ try {
   await writeFile(join(root,'reverse.soundtrack.json'),JSON.stringify(lateTheme,null,2))
   const metal = inspect('metal.vfx.json', '--emission=hit.emission.json', '--at=100ms')
   assert.equal(metal.vfx.capacity, 8)
+  const profile=inspect('metal.vfx.json','--profile','--at=100ms').profile
+  assert.deepEqual(profile,{time:.1,layers:metal.frame.layers.map(({id,radius,age,opacity,points})=>({id,radius,age,opacity,count:points.length}))})
+  assert.equal(inspect('metal.vfx.json','--profile').profile.time,0)
   assert.deepEqual(metal.vfx.order, ['sparks', 'shockwave', 'decal'])
   assert.deepEqual(metal.frame.layers.map(l => [l.id, l.points.length]), [['sparks',6], ['shockwave',1], ['decal',1]])
   assert.deepEqual(metal.frame.space, {id:'Deck',unit:'m'})
@@ -850,6 +861,8 @@ try {
     ['ricochet.vfxSequence.json','--emission=hit.emission.json','vfx.option'],
     ['broken.vfx.json','--emission=hit.emission.json','vfx.dependency','broken.vfx.json'],
     ['metal.vfx.json','--at=200ms','vfx.option'],
+    ['walker.rig.json','--profile','vfx.option'],
+    ['ricochet.vfxSequence.json','--profile','vfx.option'],
     ['walker.rig.json','--emission=hit.emission.json','vfx.option'],
   ]){
     const failed = spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs',file,option],{cwd:root,encoding:'utf8'})
