@@ -333,6 +333,31 @@ run.dispose()
 
 `npm run bench:composition`은 대상별 이벤트 처리를 검사합니다. 코어 빌드 후 `node tests/composition-fold-bench.mjs`는 설정값과 수량으로 출하 대금을 계산합니다. 준비 실행 두 번과 측정 일곱 번 모두 최종 잔액을 대조합니다.
 
+## 크기와 제곱근
+
+`squareRoot(value)`는 음수에서 `math.negativeRoot`를 돌려줍니다. `magnitude(x, y)`는 두 수의 제곱합에 제곱근을 적용한 값입니다. `interpolate(from, to, amount)`는 0과 1에서 각각 원래 끝값을 돌려주고 그 구간 밖에서는 외삽합니다. 유한한 두 끝값 사이의 차가 수치 범위를 넘어가면 크기를 절반으로 줄여 계산하고 결과를 원래 크기로 복원합니다.
+
+`magnitude`와 `interpolate`의 결과 자체를 유한한 수로 표현할 수 없으면 `math.nonFinite`입니다. 두 오류는 모두 `failure` 종류입니다. 원래 연산의 입력은 `cause.context`에 있습니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  compileGame, game, entity, component, when, event, set, squareRoot, magnitude,
+  payload, recover, onError, emit, ref,
+} from 'everlight-engine/composition'
+
+const plan = compileGame(game(entity('Meter', component('speed', 0),
+  when(event('energy'),
+    recover(set('speed', magnitude(3, squareRoot(payload()))),
+      onError('math.negativeRoot', emit('invalid')))))))
+const run = plan.create()
+assert.equal(run.send('energy', -1)[0].name, 'invalid')
+assert.equal(run.read(ref('Meter', 'speed')), 0)
+run.send('energy', 16)
+assert.equal(run.read(ref('Meter', 'speed')), 5)
+run.dispose()
+```
+
 ## 경계가 있는 수치 변환
 
 `mapRange(input, bounds(0, 1), bounds(2, 20))`은 입력값을 선형 변환하는 순수 연산 `math.remap`이다. 두 구간은 양의 유한한 폭을 가져야 한다. 구간 밖의 값은 `math.outOfRange` 오류를 반환하며 원인에 값과 구간을 담는다. 물리량과 좌표계, 서로 다른 갱신 주기를 함께 검사하려면 [신호 연결](signals.ko.md)을 쓴다.

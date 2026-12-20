@@ -23,7 +23,7 @@ import {
   type Field,
   type Space,
 } from '../field/scalar.js'
-import { finiteSpan, interpolateRange } from '../interval.js'
+import { canonical, finiteSpan, interpolateRange } from '../interval.js'
 import type { Bounds, Call, Expression } from './schema.js'
 
 type Tuple<Names extends readonly string[], T> = { -readonly [K in keyof Names]: T }
@@ -180,15 +180,41 @@ const length2 = primitive({
   version: 1,
   parameters: ['x', 'y'],
   options: z.null(),
-  bind: () => Math.hypot,
+  failures: [{ code: 'math.nonFinite', kind: 'failure' }],
+  bind: () => (x, y) => {
+    const value = Math.hypot(x, y)
+    return Number.isFinite(value) ? value : err(issue('math.nonFinite', { context: { x, y } }))
+  },
 })
 const mix = primitive({
   id: 'math.interpolate',
   version: 1,
   parameters: ['from', 'to', 'amount'],
   options: z.null(),
-  bind: () => (from, to, t) => from + (to - from) * t,
+  failures: [{ code: 'math.nonFinite', kind: 'failure' }],
+  bind: () => (from, to, amount) => {
+    if (amount === 0) return from
+    if (amount === 1) return to
+    const value = from + (to - from) * amount
+    if (Number.isFinite(value)) return value
+    // A representable result can have a difference or product up to twice
+    // the largest finite value. Rescale only the overflowing path.
+    const scaled = 2 * (from / 2 + (to / 2 - from / 2) * amount)
+    return Number.isFinite(scaled)
+      ? scaled
+      : err(issue('math.nonFinite', { context: { from, to, amount } }))
+  },
 })
+const sqrt = primitive({
+  id: 'math.sqrt',
+  version: 1,
+  parameters: ['value'],
+  options: z.null(),
+  failures: [{ code: 'math.negativeRoot', kind: 'failure' }],
+  bind: () => (value) =>
+    value < 0 ? err(issue('math.negativeRoot', { context: { value } })) : canonical(Math.sqrt(value)),
+})
+export const squareRoot = (value: Expression) => sqrt(null, value)
 export const magnitude = (x: Expression, y: Expression) => length2(null, x, y)
 export const interpolate = (from: Expression, to: Expression, amount: Expression) =>
   mix(null, from, to, amount)
@@ -238,7 +264,7 @@ export const sampleAt = <S extends Space>(
   field: Field<S>,
   at: { space: NoInfer<S>; x: Expression; z: Expression },
 ) => readField({ field, space: at.space }, at.x, at.z)
-export const standardAlgebra = algebra(length2, mix, transfer, readField)
+export const standardAlgebra = algebra(length2, mix, transfer, readField, sqrt)
 export type CompileOptions = { algebra?: Algebra }
 export type OperationSite = {
   id: string

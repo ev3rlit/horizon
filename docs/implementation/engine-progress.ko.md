@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 표현 범위를 벗어나는 산술의 복구와 제곱근
+
+- `8a5b93d` 뒤 `src/engine/composition/{algebra,index}.ts`의 `magnitude`가 유한한 값으로 길이를 계산하다 범위를 넘으면 `math.nonFinite`로 복구할 수 있게 했다. `interpolate`는 양 끝값을 그대로 반환하고 중간 차나 곱이 넘으면 스케일을 조정한다. `squareRoot`는 음수에서 `math.negativeRoot`와 원인을 반환한다. [대수](../algebra.ko.md)에 합성 예제를 추가했다.
+- `tests/composition-numeric.test.ts`의 실패를 `artifacts/engine/numeric-{overflow,root}-red.log`에 기록했다. `numeric-root.log`에서 집중 19건, 타입·코어·합성 498건·월드 11개가 통과했다. 작업 트리에서 직접 실행한 문서의 16번째 예제는 설치 후에만 제공하는 `everlight-engine/worlds`를 참조한다. `numeric-install.log`에서 실제 설치본의 예제를 포함한 `test:consumer`가 통과했다. 직전 `lookup-browser.log`의 Studio·합성 편집기·WebGL 2·WebGPU 깊이 비교도 통과했다.
+- 다음은 `verticalBody`가 연결된 지면의 높이를 읽고 착지 여부와 충돌 속도를 발행하도록 표준 ECS 연산으로 합성해 검증한다.
+
 ## 2026-12-20 KST · 두 위치 신호가 같은 순간의 공간 필드를 읽는 규칙
 
 - `dd65887` 뒤 `signals/{schema,transform,index}.ts`의 `lookup(field,x,z)`은 프레임·길이·시계·조회 구간을 두 축에서 각각 검사한다. 결과는 필드 단위의 스칼라 신호이므로 다시 변환하거나 좌표로 쓸 수 있다. 시계당 입력 검사와 쓰기를 합쳐 64개까지 동시에 적용한다. `language/links.ts`는 중첩 입력도 제안하고 정의로 이동한다. [신호](../signals.ko.md)·[필드](../field.ko.md)·[언어 서버](../language-server.ko.md)와 생성 스키마 3개를 갱신했다. 타인의 지형·CLI·추가 월드 부분은 제외했다.

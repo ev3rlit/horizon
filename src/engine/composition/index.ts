@@ -45,6 +45,7 @@ export {
   primitive,
   standardAlgebra,
   magnitude,
+  squareRoot,
   interpolate,
   mapRange,
   coordinates,
