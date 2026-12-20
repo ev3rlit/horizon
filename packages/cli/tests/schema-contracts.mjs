@@ -5,6 +5,17 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import {
+  audioGraph,
+  bus,
+  compileAudioGraph,
+  control,
+  gain,
+  looping,
+  mix,
+  speaker,
+} from '../../../src/engine/audio/index.ts'
+import { normalized } from '../../../src/engine/units/index.ts'
 import { createRegistry, execute, operationSchema } from '../src/index.ts'
 import { parseArgv } from '../src/argv.ts'
 import { localEnvironment } from '../src/node.ts'
@@ -24,6 +35,11 @@ const docs = join(stage, 'docs')
 const file = join(stage, 'check-schemas')
 const schemas = new Set()
 const cases = []
+async function saveSchema(id, doc) {
+  assert.ok(!schemas.has(id), id)
+  schemas.add(id)
+  await writeFile(join(docs, id + '.schema.json'), JSON.stringify(doc))
+}
 const sample = (schema, label, input, valid) => {
   assert.ok(schemas.has(schema), schema)
   cases.push({ schema, label, input, valid })
@@ -50,10 +66,7 @@ try {
     for (const { verb } of operations) {
       for (const side of ['command', 'response']) {
         const id = key(verb, kind, side)
-        assert.ok(!schemas.has(id), id)
-        schemas.add(id)
-        const doc = operationSchema(registry, verb, kind, side)
-        await writeFile(join(docs, id + '.schema.json'), JSON.stringify(doc))
+        await saveSchema(id, operationSchema(registry, verb, kind, side))
         if (side === 'command')
           sample(
             id,
@@ -1515,6 +1528,41 @@ try {
     const controls = ['--input', examples + 'valley.levels.yaml']
     await success(['validate', ...args])
     const ir = await success(['validate', ...args, '--pass-through'])
+    // Export each plan-specific input schema, then check it with the Go validator.
+    // The reference verdict comes from the compiled engine, independently of Zod.
+    const front = bus(
+      'front',
+      looping('wind'),
+      gain(control('constructor', normalized())),
+      gain(control('toString', normalized())),
+    )
+    const shared = audioGraph('Shared', front, speaker('out', mix('front')))
+    const steady = audioGraph('Steady', extra.value, output.value)
+    for (const graph of [ir.value, shared, steady]) {
+      const plan = compileAudioGraph(graph)
+      const name = 'controls_' + plan.ir.id
+      virtual.set('graph.json', JSON.stringify(graph))
+      const describe = ['describe', 'audio-graph', '-f', 'graph.json']
+      const preview = await success(describe, host)
+      const exported = await success([...describe, '--emit', 'schema'], host)
+      assert.deepEqual(preview.value.inputSchema, exported.value)
+      await saveSchema(name, exported.value)
+      const compare = (label, levels) => sample(name, label, levels, plan.sample(levels).ok)
+      const lows = Object.fromEntries(plan.controls.map((c) => [c.id, c.range.min]))
+      const highs = Object.fromEntries([...plan.controls].reverse().map((c) => [c.id, c.range.max]))
+      compare('lower bounds', lows)
+      compare('reverse order, upper bounds', highs)
+      compare('unexpected input', { ...lows, unexpected: 1 })
+      compare('array', [])
+      compare('null', null)
+      for (const { id, range } of plan.controls) {
+        const missing = { ...lows }
+        delete missing[id]
+        compare('missing ' + id, missing)
+        for (const value of [range.min - 1, range.max + 1, String(range.min), null, false])
+          compare('invalid ' + id + ' ' + JSON.stringify(value), { ...lows, [id]: value })
+      }
+    }
     assert.deepEqual((await success(['compile', ...args])).value, ir.value)
     const queried = await success(['query', ...args, ...controls])
     const view = await success(['inspect', ...args, ...controls])

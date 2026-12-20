@@ -1390,6 +1390,7 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
           '250ms',
         ],
       ],
+      ['valley-input-schema', ['describe', 'audio-graph', '-f', valleyGraph, '--emit', 'schema']],
       ['valley-chain', ['export', 'audio-bus', 'river', '-f', valleyGraph, '--emit', 'stages']],
       ['valley-out-source', ['resolve', 'audio-speaker', 'main', '-f', valleyGraph]],
       ['valley-targets', ['get', 'audio-controls', '-f', valleyGraph]],
@@ -2193,6 +2194,9 @@ export async function verifyWorker(bundle, { dir, cli, params, scout }) {
       0,
       'value',
     ])
+    const inputs = byId.get('valley-input-schema').value
+    assert.deepEqual(inputs.required, ['high', 'wind', 'cutoff', 'side', 'water'])
+    assert.equal(inputs.properties.cutoff.maximum, 9500)
     const soundscape = byId.get('valley-audio').value
     assert.deepEqual(soundscape.values, [4000, 0.4, 2150, -0.33, 0.7])
     assert.deepEqual(byId.get('valley-values').value, soundscape.values)

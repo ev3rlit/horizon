@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H126e · 실행할 그래프마다 제어 입력 스키마 제공
+
+- `src/audio-graphs.ts`의 `describe audio-graph [--emit schema]`가 현재 계획의 녹음 ID, 슬롯과 이름·단위·경곗값을 반영한 JSON Schema를 반환한다. `tests/{audio-input-schema.test.ts,browser-sdk.mjs,schema-contracts.mjs}`에 명령, 동적 스키마와 Worker 검사를 추가하고 README와 가이드에 사용 예를 실었다.
+- 구현 전 3건 실패. `node --import tsx --test packages/cli/tests/{audio-input-schema,audio-graph,command-schema}.test.ts` 14/14, 타입 검사, 가이드와 링크 118개 통과. `npm --prefix packages/cli run test:schemas`는 명령·응답 스키마 966개와 세 그래프의 동적 스키마를 컴파일해 허용 1,364/거부 1,266건 통과. 이 중 57개는 원본 계곡, `constructor`와 `toString`을 쓰는 선언, 제어 없는 선언의 `plan.sample` 결과와 Go 판정을 대조했다.
+- 입력의 구조와 숫자 범위만 표현한다. 장치 표본율과 녹음의 유효성은 `connectAudio`에서 확인한다. 다음은 선택형 오프라인 음향 실행 호스트를 연결해 실제 Web Audio에서 재생 시작·값 변경·감쇠·정리 결과를 대조한다.
+
 ## 2026-12-20 KST · H126d · 최종 배선에서 부품을 재사용하고 공유 제어 추적하기
 
 - `src/{member-access,music-members,audio-members,audio-graph-authoring,audio-stage,audio-graphs}.ts`에서 악보와 음향 그래프가 같은 `get/export/resolve` 연산으로 코어의 최종 주소를 읽는다. `audio-bus`, `audio-speaker`, `audio-control`과 `export audio-bus --emit stages`를 추가했다. 제어의 첫 선언은 `resolve`에서, 슬롯별 모든 사용처와 시간 상수는 `explain audio-control`에서 본다. `tests/{audio-members.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 README, 명령 가이드 갱신.

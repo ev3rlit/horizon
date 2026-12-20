@@ -8,13 +8,28 @@ import { locateEdits } from './declaration-edits.js'
 import { comparisonInputs, source } from './input.js'
 import { evaluatedInspection, inspectorInput, inspectSummary } from './inspection.js'
 import { inputFile } from './protocol.js'
-import { operation, type Resource } from './registry.js'
+import { jsonSchema, operation, type Resource } from './registry.js'
 
 const { id, kind } = audioGraphSchema.shape
 const { buses, assets, output, controls, steps, unused } = audioSummary.shape
 const subject = z.strictObject({ ...source, passThrough })
 const input = inputFile('Current values keyed by active control ID (- for stdin)')
 const samples = z.array(z.number())
+const inputSchema = z.strictObject({
+  $schema: z.string(),
+  type: z.literal('object'),
+  additionalProperties: z.literal(false),
+  required: z.array(id).optional(),
+  properties: z.record(
+    id,
+    z.strictObject({
+      type: z.literal('number'),
+      minimum: z.number(),
+      maximum: z.number(),
+      description: z.string(),
+    }),
+  ),
+})
 const count = z.int().nonnegative()
 export const audioGraphs: Resource = {
   kind: 'audio-graph',
@@ -30,6 +45,26 @@ export const audioGraphs: Resource = {
   },
   operations: [
     ...graphRecipes,
+    operation({
+      ...readFile,
+      verb: 'describe',
+      summary: 'Describe the required recordings and the JSON Schema for this graph’s control values',
+      args: subject.extend({
+        emit: z.literal('schema').describe('Return only the input value schema').optional(),
+      }),
+      result: z.union([z.strictObject({ id, assets, controls, inputSchema }), inputSchema]),
+      async run({ env }, args) {
+        const { plan } = await prepareGraph(env, args)
+        const fields = plan.controls.map(({ id, range }) => [
+          id,
+          z.number().min(range.min).max(range.max).describe(range.unit),
+        ])
+        const schema = jsonSchema(z.strictObject(Object.fromEntries(fields)))
+        return args.emit === 'schema'
+          ? schema
+          : { id: plan.ir.id, assets: plan.assets, controls: plan.controls, inputSchema: schema }
+      },
+    }),
     operation({
       ...readFile,
       verb: 'validate',

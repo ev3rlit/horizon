@@ -1710,6 +1710,20 @@ node -e "const a=require('node:assert/strict'), cutoff=require('./cutoff-uses.js
 - `get audio-controls`, `export audio-control`, `resolve audio-control`은 슬롯마다 처음 연결된 제어를 사용한다. `explain audio-control`은 같은 슬롯을 쓰는 모든 처리 단계의 버스, 단계 번호, 시간 상수와 원문 범위를 보여준다.
 - `get audio-buses`에는 출력에 연결된 버스만 들어간다. `compile audio-graph --emit unused`로 나머지 버스 ID를 볼 수 있다. `compose audio-graph --remove`의 자동완성은 미사용 버스를 포함한다. 실제 제거 후 배선은 다시 검증한다.
 
+### 그래프에 맞는 제어 입력 스키마 받기
+
+`describe audio-graph`는 입력할 녹음 ID, 제어 슬롯과 `inputSchema`를 함께 출력한다. `--emit schema`를 붙이면 해당 그래프의 제어값에 적용할 JSON Schema만 얻는다. 녹음 파일이나 장치를 열기 전에 편집기와 자동화 도구가 입력을 검사할 수 있다.
+
+```sh
+everlight describe audio-graph -f examples/valley.audioGraph.yaml --emit schema --pass-through > valley-controls.schema.json
+node -e "const a=require('node:assert/strict'), s=require('./valley-controls.schema.json')
+  a.deepEqual(s.required,['high','wind','cutoff','side','water'])
+  a.deepEqual([s.properties.cutoff.minimum,s.properties.cutoff.maximum,s.properties.cutoff.description],[100,9500,'Hz'])
+  a.equal(s.additionalProperties,false)"
+```
+
+입력은 제어 이름으로 값을 찾으므로 키의 순서는 자유롭다. 경곗값을 포함하며 이름이 같은 슬롯은 한 번만 입력한다. 고정값만 있는 그래프에는 빈 객체 `{}`를 넣는다. 그래프 편집으로 출력에 연결된 제어가 달라지면 스키마를 다시 받는다. 최종 값 판정은 `query audio-graph --input`에서 엔진이 수행한다.
+
 ## 음량계와 수직 운동 실행하기
 
 음량계는 녹음에서 측정한 `amplitudeSample` 이벤트의 `level`을 받아 0~1 사이의 진폭을 저장한다. 수직 운동은 위를 양의 방향으로 둔다. 예제의 돌은 100m에서 정지한 상태로 출발한다. 중력의 크기는 12N을 3kg으로 나눈 4m/s²다.
