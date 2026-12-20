@@ -56,6 +56,11 @@ function alternatives(args: z.ZodObject, { when, is, then, otherwise }: Argument
     )
     if (remaining.length) other = { enum: remaining }
   }
+  // Some readers merge the accepted keys of intersected objects. Mirror
+  // a closed base's key set in every branch, leaving field types on the
+  // base. Open extension objects must continue accepting their own keys.
+  const closed = args.def.catchall instanceof z.ZodNever
+  const allowed = closed ? Object.keys(args.shape) : undefined
   function branch(active: boolean, terms?: Terms) {
     const required = [...(terms?.require ?? [])]
     const excluded = terms?.exclude ?? []
@@ -63,11 +68,13 @@ function alternatives(args: z.ZodObject, { when, is, then, otherwise }: Argument
     if (terms && (!names.length || names.includes(when) || new Set(names).size !== names.length))
       throw Error('Invalid condition targets for ' + when)
     for (const key of names) field(key)
-    const properties: Record<string, unknown> = Object.fromEntries(required.map((key) => [key, {}]))
+    const properties: Record<string, unknown> = Object.fromEntries(
+      (allowed ?? required).map((key) => [key, {}]),
+    )
     for (const key of excluded) properties[key] = false
     properties[when] = active ? (is === undefined ? {} : { const: is }) : other
     if (active) required.push(when)
-    return { type: 'object', properties, required, additionalProperties: true }
+    return { type: 'object', properties, required, additionalProperties: !closed }
   }
   return {
     anyOf: [

@@ -54,6 +54,58 @@ test('a scoped request schema accepts the documented Scout request, aliases and 
     assert.equal(accepts.safeParse({ ...sample, ...diff }).success, false, JSON.stringify(diff))
 })
 
+test('argument conditions keep the same closed or open object after a JSON Schema round trip', () => {
+  const registry = createRegistry()
+  for (const [verb, resource, initial] of [
+    ['inspect', 'entity', { file: 'night.json', tick: 0 }],
+    ['get', 'timer', { stdin: true, at: '5s', limit: 3 }],
+    ['create', 'trigger', { mode: 'frequency', count: 60 }],
+    ['create', 'effect', { mode: 'set', operand: 'fuel', value: 1 }],
+    ['query', 'formula', { file: 'night.json', expression: 'reading.json', tick: 1 }],
+  ] as const) {
+    const args = registry.resolve(verb, resource).op.args
+    const converted = z.fromJSONSchema(z.toJSONSchema(args, { io: 'input' }))
+    const probe = { ...initial, unregistered: true }
+    for (const check of [args, converted]) {
+      assert.ok(check.safeParse(initial).success, verb + ' ' + resource)
+      assert.equal(check.safeParse(probe).success, false, verb + ' ' + resource)
+    }
+  }
+  for (const open of [true, false]) {
+    const shape = {
+      now: z.boolean().optional(),
+      later: z.boolean().optional(),
+      note: z.string().optional(),
+    }
+    const op = operation({
+      verb: 'choose',
+      summary: 'Select a time',
+      effect: 'read',
+      permissions: ['read'],
+      args: open ? z.looseObject(shape) : z.strictObject(shape),
+      conditions: [{ when: 'now', then: { exclude: ['later'] } }],
+      result: z.boolean(),
+      run: () => true,
+    })
+    const check = z.fromJSONSchema(z.toJSONSchema(op.args, { io: 'input' }))
+    for (const input of [
+      {},
+      { now: false },
+      { now: true, note: 'day' },
+      { later: true },
+      { other: 1 },
+      { now: true, other: 'day' },
+      { now: true, later: false },
+    ]) {
+      assert.equal(
+        check.safeParse(input).success,
+        op.args.safeParse(input).success,
+        JSON.stringify({ open, input }),
+      )
+    }
+  }
+})
+
 test('response schemas cover actual Scout status, located errors and a failed request without an ID', async () => {
   const registry = createRegistry()
   const schema = cli(['get', 'schema', 'response', '--resource', 'entities', '--verb', 'inspect']).value

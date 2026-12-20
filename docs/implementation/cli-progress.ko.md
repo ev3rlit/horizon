@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H108a-1 · 스키마를 다시 읽을 때 미등록 인자 거부
+
+- `packages/cli/src/conditions.ts`와 `tests/command-schema.test.ts`. Zod가 교집합의 한쪽에서 허용한 키는 유지하므로 닫힌 명령의 조건 분기도 같은 키 집합으로 제한했다. 개방형 확장은 추가 키를 계속 받을 수 있다.
+- `node --import tsx --test packages/cli/tests/*.test.ts`는 H108a와 매니페스트 변경 `a2f72c8` 상태에서 529건 중 528건 통과. 실제 서비스가 거부한 `arguments.danger`를 스키마로 되읽을 때 허용한 1건을 재현했다. 수정 후 전용 tsc와 `node --import tsx --test packages/cli/tests/{command-schema,completion-conditions,completion,query-ticks,triggers,effect-authoring}.test.ts` 27건 통과. 수정 전 `npm --offline --no-update-notifier --prefix packages/cli run test:browser`는 Chrome 115응답·가이드 112블록·링크 68개·Worker 5개 종료 확인. 전체는 다음 묶음에서 다시 실행한다.
+- 다음은 매니페스트 `validate_project_response`를 거부한 Go 검사다. 기존 경로 규칙과 프로젝트 이름을 유지하고 편집기와 CLI가 같은 결과를 받아야 한다.
+
 ## 2026-12-20 KST · H108a · 재생 마커와 실제 예약 순서, Studio 버튼 대조
 
 - `packages/cli/src/{declarations,review,timers}.ts`, `examples/arrival.playhead.yaml`, `tests/{marker-review.test.ts,timers.test.ts,schema-contracts.mjs,browser-sdk.mjs,studio-locations.mjs}`, 명령 가이드. `e6af825`·`ff354b9`의 재생 옵션과 예약 목록을 사용한다. `compile playhead --emit feature`는 마커를 유지하며 `get timers`는 `timerQueue()` 순서를 따른다. 소스 미리보기에서 재생 위치·다음 예약·실제 최근 출력 8건을 구별한다.
