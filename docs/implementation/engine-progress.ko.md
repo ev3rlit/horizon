@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · Studio의 이동 경로와 장애물 원문 연결
+
+- `src/studio/{SourceInspector,ControllerPlot,ControllerMap}.tsx`와 `controller-plane.ts`, `controller-plot.css`에서 같은 비율의 평면도와 좌표 입력, 이동 구간, 접촉 법선, 장애물 변경 이력을 연결했다. 거부된 출발점도 남겨 두고 선택으로 고친다. 시간차로 도착한 이전 결과는 버린다. 큰 좌표에서도 반지름에 비해 표시 오차가 크면 유효 자릿수를 유지한다. `docs/physics.ko.md`와 `tests/{studio-controller,studio-source}.mjs`, `tests/composition-controller-plane.test.ts`에 예와 회귀를 남겼다.
+- `artifacts/engine/controller-plot-iso.log`의 격리한 타입·컨트롤러 24건·월드 9개, `controller-plot-check.log`의 작업 트리 타입·합성 849건과 `controller-all.log`의 `npm test` 1,269건이 통과했다. `controller-ui-gpu.log`의 원문 검사, 합성 Studio, 프레임 검사에서 WebGPU와 WebGL 2 두 월드 복원 오차는 0이었다. `controller-ui-first`는 WebGL 2, `controller-ui-gpu`는 WebGPU의 사진이다. `npm run package` 후 `controller-view-asar.log`에서 설치형 원문 검사와 Player 11개 월드를 확인했다. 별도 CLI 설치 검사는 계속 중이다.
+- 다음은 3단계의 선택형 능력 조합이다. 발사 주체의 자원·대기 시각을 대상의 체력과 함께 확정하고, 방어 중이거나 자원이 부족하면 효과·예약을 남기지 않는지 확인한다. 같은 코어에서 전투 선언을 제거한 경로도 비교한다.
+
 ## 2026-12-20 KST · 검사기와 CLI가 이동의 접촉·편집 위치를 공유
 
 - `src/engine/{review,review-controller}.ts`가 이동 기록의 원문 범위와 형상·구간 스키마를 제공한다. `packages/cli/src/{controller-plan,core,review}.ts`에서 기존 도구의 중복 조립을 없앴다. `preview source --move`와 `explain controller --input`이 같은 결과를 낸다. `controller.overlap`은 입력 파일의 출발점과 장애물의 원문을 모두 표시한다. 입력에만 있는 오류는 장면 파일로 전가하지 않는다.

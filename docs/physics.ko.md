@@ -85,3 +85,9 @@ everlight-inspect deck.controller.json --input=cross.yaml
 `everlight-engine/review`의 `reviewer().validate(doc)`는 마지막에 남은 형상과 편집 순서를 반환한다. `reviewer().preview({ ...doc, move })`에 `{ from, to }`를 주면 `controller.movement`에서 이동 결과와 각 접촉의 원문 범위를 읽을 수 있다. `doc`에는 파일 이름 `name`과 형식 `format`, 원문 `text`를 넣는다. `contact.source.start.offset`부터 `end.offset` 직전까지가 최종 장애물 선언이다. 어느 편집에서 교체했는지는 `steps`의 `source`와 `previous`로 확인한다.
 
 프로젝트 CLI에서도 `everlight preview source -f deck.controller.json --move cross.yaml --json`으로 같은 결과를 읽는다. `everlight explain controller -f deck.controller.json --input cross.yaml --json`이 돌려주는 설명과 `controller` 값이 같다. 막힌 곳에서 출발하면 `controller.overlap`의 첫 진단은 `cross.yaml`의 `from`, 다음 진단은 장애물의 원문을 가리킨다. 요청 좌표에만 문제가 있는 경우에는 그 입력 파일만 표시한다.
+
+## Studio에서 걸어 볼 경로 정하기
+
+**선언 검사**에서 이동 선언을 열고 **검사 실행**을 누른다. 평면도에서 가로는 X, 아래쪽은 Z다. 출발과 목표 좌표는 입력란에서 바꾸거나 **출발** 또는 **목표**를 선택하고 지도 위를 누른다. 처음 제안한 위치에는 장애물이 있을 수 있다. **경로 검사** 전까지는 이동하지 않는다.
+
+회색 점선이 요청한 변위다. 민트색 선은 실제로 진행한 구간이며 주황색 점은 접촉 당시 원판의 중심이다. **접촉** 목록은 장애물 표면의 좌표와 법선을 보여 준다. 접촉을 선택하면 해당 원문이 선택된다. **장애물 편집**의 **이전** 버튼으로 교체 또는 삭제 직전 형상도 찾을 수 있다. **여기서 출발**을 누르면 마지막 위치를 다음 이동의 출발점으로 사용한다. 이 과정은 선언 원문과 열린 월드를 바꾸지 않는다.

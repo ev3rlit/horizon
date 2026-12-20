@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { browserTest } from './browser.mjs'
+import { checkController } from './studio-controller.mjs'
 import { checkAudioGraph } from './studio-audio.mjs'
 import { checkMusic, checkParticles } from './studio-media.mjs'
 import { launch } from './launch.mjs'
@@ -759,6 +760,7 @@ async function check(page, app) {
     await report.filter({ hasText: '검사 통과' }).waitFor()
     return panel.locator('.source-report dd').allTextContents()
   }
+  const controller = await checkController({ page, panel, editor, time, summary, output })
   const audioGraph = await checkAudioGraph({ page, panel, editor, time, summary, output })
   const mix = await checkMusic({ page, panel, editor, time, summary, output })
   const bursts = await checkParticles({ page, panel, editor, time, summary, output })
@@ -1415,6 +1417,7 @@ async function check(page, app) {
         studyPreview,
         selected,
         calculated,
+        controller,
         audioGraph,
         mix,
         bursts,

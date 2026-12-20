@@ -25,6 +25,7 @@ import { review } from './review-task'
 import { TrackPlot } from './TrackPlot'
 import { JointPlot, type JointSelection } from './JointPlot'
 import { BlendPlot } from './BlendPlot'
+import { ControllerPlot } from './ControllerPlot'
 import { AudioPlot } from './AudioPlot'
 import { MusicPlot } from './MusicPlot'
 import { VfxPlot } from './VfxPlot'
@@ -498,6 +499,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
                   seek={(tick) => void run(tick)}
                 />
               )}
+              {result.controller && <ControllerPlot scene={result.controller} doc={main} go={go} />}
               {result.audioGraph && (
                 <AudioPlot
                   graph={result.audioGraph}
@@ -714,6 +716,7 @@ export default function SourceInspector({ world, close }: { world: World; close:
               )}
               {!result.measure &&
                 !result.vfx &&
+                !result.controller &&
                 !result.audioGraph &&
                 !result.music &&
                 !result.track &&
