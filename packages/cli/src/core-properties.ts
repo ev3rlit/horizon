@@ -1,2 +1,2 @@
 // Public type constructors from everlight-engine/composition.
-export { numeric } from '../../../src/engine/composition/index.js'
+export { constraint, numeric, property, struct } from '../../../src/engine/composition/index.js'

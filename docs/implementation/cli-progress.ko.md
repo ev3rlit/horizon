@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E19 · EML-1·2·4·9 필드와 제약을 가진 구조체 재사용
+
+- `src/{core-properties,struct-authoring,declarations}.ts`가 공개 `property`·`constraint`·`struct`에 연결된다. `create property`, `create/compose struct`에서 필드·제약·기존 구조체를 함께 합성한다. 필드로 감싸면 중첩하고 구조체 자체를 주면 멤버를 합친다. 제약 실행 순서는 유지한다.
+- `tests/struct-parts.test.ts` 도입 전 리소스 누락과 도입 중 비어 있는 옵션 조건 배열 오류를 재현했다. 선택 조건이 없는 명령에서 해당 속성을 생략했다. `node --import tsx --test packages/cli/tests/{struct-parts,numeric-parts,typed-components,registry-batch,command-schema}.test.ts` 15/15, CLI 타입 검사와 `npm --prefix packages/cli run test:schemas` 1,069개 컴파일·1,697개 승인·1,873개 거부 통과. 비용 지불 후 Health.ratio 1, Mana.ratio 0.75. 한도 초과 입력 `component.constraint`, 같은 필드의 두 원문 경로를 확인했다.
+- `guides/commands.ko.md`의 Reserve 블록을 별도 실행해 필드 둘과 제약 하나, 링크 147개 확인. 근거 `artifacts/cli/phase-e19-{struct-before,types,shapes,final,check}.log`. 설치본 전체 검사는 E17 사본까지 진행 중이다. 다음은 로컬과 관계 경유 필드를 수식·효과·트리거에서 참조하고 실제 값과 이벤트까지 대조한다.
+
 ## 2026-12-20 KST · E18 · EML-1·2·9 수치 타입의 속성 합성
 
 - `src/{core-properties,type-authoring,declarations}.ts`에서 `create/compose/override numeric`을 등록했다. CLI는 부분 입력과 파일 투영을 다루고 공개 `numeric`이 속성을 수집하고 공급자·교체·범위를 판정한다. 완성값은 `create component --type`이나 다음 합성에 다시 쓸 수 있다.

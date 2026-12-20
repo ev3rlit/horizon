@@ -266,6 +266,33 @@ node -e "const a=require('node:assert/strict')
 
 `default`·`initialize`·`computed`는 한 필드에서 같은 자리를 쓴다. 두 개를 공급하면 `field.duplicate`, 공급한 적이 없는 속성을 교체하면 `field.missing`이다. 배열 안의 `{"kind":"override","item":{"default":0.8}}`은 원래 속성 앞에도 올 수 있다. `get schema numeric-part`에서 허용한 속성을 확인한다.
 
+### 수치 타입을 구조체의 필드로 조립하기
+
+`create property`는 필드에 이름을 붙인다. `create struct`와 `compose struct`에는 필드, `{"kind":"constraint","condition":…}` 형태의 제약, 완성된 구조체 또는 이를 섞은 배열을 넣을 수 있다. 다른 구조체를 필드로 감싸려면 먼저 `create property`를 거친다. `--condition`에는 `create predicate`의 결과나 그 배열을 준다.
+
+```sh
+printf '%s\n' '{"type":"number","min":0,"default":70}' |
+  everlight create property current --stdin --pass-through |
+  everlight create struct --stdin --pass-through > reserve.base.json
+printf '%s\n' '{"type":"number","exclusiveMin":0,"default":100}' |
+  everlight create property maximum --stdin --pass-through > reserve.maximum.json
+cat > reserve.limit.yaml <<'YAML'
+kind: not
+condition:
+  kind: above
+  left: { kind: ref, component: Reserve, path: [current] }
+  right: { kind: ref, component: Reserve, path: [maximum] }
+YAML
+everlight compose struct -f reserve.base.json --with reserve.maximum.json \
+  --condition reserve.limit.yaml --pass-through |
+  everlight create component Reserve --type - --pass-through > reserve.column.json
+node -e "const a=require('node:assert/strict'), s=require('./reserve.column.json').schema
+  a.deepEqual(Object.keys(s.fields),['current','maximum'])
+  a.equal(s.constraints.length,1)"
+```
+
+공개 `struct` 함수는 필드 이름을 정렬하고 제약의 선언 순서를 유지한다. 같은 이름의 필드는 `field.duplicate`로 거절된다. 필드 참조와 초기값이 제약을 만족하는지는 실제 배치를 포함한 `create game`에서 확인한다.
+
 ### 같은 배치에서 지정한 초기값 교체하기
 
 `create values`는 컴포넌트 한 개에 공급할 값을 만든다. `compose entity`로 서로 다른 필드를 합칠 수 있다. 이미 공급한 필드를 바꿀 때는 같은 이름으로 `override entity`를 호출한다. 아래에서는 `maximum`을 유지하며 `current`만 45에서 47로 바꾼다.
