@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { expressionSchema, quantitySchema } from './core.js'
+import { expressionSchema, quantitySchema, signalSchema } from './core.js'
+import { extendSignal } from './connection.js'
 import { trackSummary as summary, trackPreview } from './track-contracts.js'
 import {
   compileTrackResult,
@@ -78,14 +79,20 @@ export const track: Resource = {
     operation({
       ...readFile,
       verb: 'connect',
-      summary: 'Build a game formula using elapsed simulation time or a supplied expression in seconds',
+      summary: 'Drive a track with game time, an expression, or a signal in seconds',
       args: input.extend({
+        signal: inputFile('Playhead signal in seconds (- for stdin), returns a signal').optional(),
         expression: inputFile('Time expression (- for stdin), defaults to gameTime').optional(),
       }),
-      result: expressionSchema,
+      conditions: [{ when: 'signal', then: { exclude: ['expression'] } }],
+      result: z.union([expressionSchema, signalSchema]),
       async run({ env }, args) {
         const files = comparisonInputs(env)
         const plan = await prepare(files, args)
+        if (args.signal) {
+          const extend = extendSignal(await readOperand(files, args.signal, 'signal'))
+          return extend([{ kind: 'animate', track: plan.ir }])
+        }
         const time = args.expression
           ? (await readOperand(files, args.expression, 'expression')).interpret(expressionSchema.parse)
           : gameTime()

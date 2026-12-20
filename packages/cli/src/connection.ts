@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { signalSchema, signalsSchema } from './core.js'
 import { inletSchema } from './core-signals.js'
 import { passThrough, readFile } from './contracts.js'
-import { comparisonInputs, readOperand, readSource, source } from './input.js'
+import { comparisonInputs, readOperand, readSource, source, type SourceDocument } from './input.js'
 import { ranges } from './measures.js'
 import { inputFile } from './protocol.js'
 import { operation } from './registry.js'
@@ -18,10 +18,15 @@ export const transformSchemas = {
 // JSON input cannot carry the type-level output of a transformed signal.
 // Construct data using the public schemas. The linker infers its actual unit,
 // space, range and clock when the game and all other writes are known.
+export function extendSignal(doc: SourceDocument) {
+  const signal = doc.interpret(signalSchema.parse)
+  return (additions: z.output<typeof steps>) =>
+    doc.interpret(() => signalSchema.parse({ ...signal, steps: [...signal.steps, ...additions] }))
+}
 export const composePort = operation({
   ...readFile,
   verb: 'compose',
-  summary: 'Append sampling, conversion, remapping or coordinate steps to a signal',
+  summary: 'Append sampling, conversion, remapping, field or track steps to a signal',
   args: z.strictObject({
     ...source,
     with: inputFile('Signal step or ordered list of steps (- for stdin)'),
@@ -30,12 +35,12 @@ export const composePort = operation({
   result: signalSchema,
   async run({ env }, args) {
     const files = comparisonInputs(env)
-    const signal = (await readSource(files, args)).interpret(signalSchema.parse)
+    const extend = extendSignal(await readSource(files, args))
     const doc = await readOperand(files, args.with, 'with')
     const additions = doc.interpret((value) =>
       Array.isArray(value) ? steps.parse(value) : [step.parse(value)],
     )
-    return signalSchema.parse({ ...signal, steps: [...signal.steps, ...additions] })
+    return extend(additions)
   },
 })
 

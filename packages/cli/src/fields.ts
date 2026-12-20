@@ -11,6 +11,7 @@ import {
   windowSchema,
 } from './core-field.js'
 import { createField } from './field-authoring.js'
+import { extendSignal } from './connection.js'
 import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, readOperand, readSource, source, type Source } from './input.js'
 import { inputFile, unwrap, type Environment } from './protocol.js'
@@ -54,14 +55,9 @@ export const field: Resource = {
       async run({ env }, args) {
         const files = comparisonInputs(env)
         const { ir: field } = await prepare(files, args)
-        const axis = await readOperand(files, args.x, 'x')
-        const x = axis.interpret(signalSchema.parse)
+        const extend = extendSignal(await readOperand(files, args.x, 'x'))
         const z = (await readOperand(files, args.z, 'z')).interpret(signalSchema.parse)
-        // The public wire format carries no phantom output types. The linker
-        // resolves unit, space and clock on both axes when given a game.
-        return axis.interpret(() =>
-          signalSchema.parse({ ...x, steps: [...x.steps, { kind: 'lookup', field, z }] }),
-        )
+        return extend([{ kind: 'lookup', field, z }])
       },
     }),
     operation({

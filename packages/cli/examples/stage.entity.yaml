@@ -1,0 +1,12 @@
+kind: entity
+id: Stage
+components:
+  - kind: derive
+    id: elapsed
+    value: {kind: gameTime}
+    port:
+      direction: output
+      range: {unit: s, min: 0, max: 86400}
+      space: scalar
+      clock: simulation
+rules: []

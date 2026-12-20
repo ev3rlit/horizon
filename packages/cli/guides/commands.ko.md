@@ -753,7 +753,7 @@ node -e "const v=require('./fall.chorus.json').value
   require('node:assert/strict').equal(v.state.values['Stone.height'],97.875)"
 ```
 
-- `compose port --with`는 출력 신호에 변환 한 개 또는 배열을 순서대로 덧붙인다. `get schema signal-step`에서 `sample`, `convert`, `remap`, `reframe`, `lookup`의 형식을 확인한다. 위의 `connect port`에서 `--sample`과 `--remap`을 지정하면 기존 변환 뒤에 두 단계가 이 순서로 추가된다.
+- `compose port --with`는 출력 신호에 변환 한 개 또는 배열을 순서대로 덧붙인다. `get schema signal-step`에서 `sample`, `convert`, `remap`, `reframe`, `lookup`, `animate`의 형식을 확인한다. 위의 `connect port`에서 `--sample`과 `--remap`을 지정하면 기존 변환 뒤에 두 단계가 이 순서로 추가된다.
 - `connect port`는 한 연결을 만든다. `create wiring`은 연결 한 개나 배열에 이름을 붙이고 `compose wiring --with`는 기존 묶음 뒤에 연결을 추가한다. 이 단계에서는 선언 구조를 검사한다.
 - `validate wiring --game`은 실제 게임의 포트, 변환 결과, 시계, 중복 쓰기를 검사한다. `compile wiring --game`의 기본 결과는 독립 실행할 게임 IR이다. `--emit signals`를 붙이면 원래 게임과 연결 선언이 함께 남는다.
 
@@ -785,6 +785,31 @@ node -e "const a=require('node:assert/strict'), v=require('./after-move.json').v
 ```
 
 `connect field` 검사는 필드의 표본과 두 신호의 선언 구조를 다룬다. 출력은 X 신호 뒤에 필드와 Z 신호를 담은 `lookup` 단계를 붙인 신호다. `create signals`에서 실제 게임에 연결하면 두 축의 시계·단위·좌표계와 허용 범위를 함께 검사한다. 이동 입력이 0.3초에 Z를 2 m에서 4 m로 바꾸므로 첫 표시는 1.5°C, 다음 표시는 5.5°C에 해당한다.
+
+### 승강대 신호로 바닥 움직이기
+
+`Stage.elapsed`의 값은 게임의 경과 초다. 이 신호를 승강대 트랙의 재생 위치로 쓰고 4 Hz 물리 시계에서 높이를 읽어 `Stone.floor`에 연결한다.
+
+```sh
+rider=examples/rider.motion.yaml
+everlight compile motion -f "$rider" --emit entity --pass-through |
+  everlight compose game -f examples/stage.entity.yaml --with - --pass-through > platform.game.json
+everlight compile motion -f "$rider" --emit floor --pass-through > platform.in.json
+everlight export port Stage.elapsed -f platform.game.json --emit signal --pass-through > now.signal.json
+everlight connect track -f examples/lift.track.yaml --signal now.signal.json --pass-through |
+  everlight connect port --stdin --target platform.in.json --sample --pass-through |
+  everlight create signals Ride --game platform.game.json --stdin --pass-through > ride.signals.json
+everlight simulate signals -f ride.signals.json --at 1.25s --json > airborne.json
+everlight create snapshot -f ride.signals.json --at 1.25s --pass-through |
+  everlight inspect snapshot --stdin --at 3s --json > landed.json
+node -e "const a=require('node:assert/strict'), v=require('./airborne.json').value.state.values
+  a.deepEqual([v['Stone.floor'],v['Stone.height'],v['Stone.grounded']],[3.375,3.75,0])
+  a.deepEqual(require('./landed.json').value.outputs.map(o=>[o.time,o.name,o.value]),[[2,'land',8]])"
+```
+
+1초에 바닥과 돌이 함께 4 m에 닿는다. 1.25초에는 바닥이 돌보다 0.375 m 아래에 있다. 도중에 저장했다가 다시 시작해도 2초에 8 m/s로 한 번 착지한다.
+
+`connect track --signal`은 원래 시계를 유지하며 신호에 `animate` 단계를 추가한다. `--expression`과 동시에 사용할 수 없다. 시간 신호는 초 단위이고 좌표계는 `scalar`여야 한다. 다른 단위의 입력은 값의 의미에 맞게 명시적으로 바꾼다. 예를 들어 정규화된 진폭을 0~1초 범위로 옮기려면 먼저 `compose port`로 `remap`을 붙인다. 실제 포트와 범위는 `create signals`로 연결할 때 확인한다.
 
 ### 시계와 입력을 넣어 시나리오 만들기
 

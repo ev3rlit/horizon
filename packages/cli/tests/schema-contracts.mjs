@@ -158,6 +158,22 @@ try {
     ])
     if (verb === 'query') assert.deepEqual(output.value, { kind: 'quantity', unit: 'm', value: 0.625 })
   }
+  const stage = await success(['create', 'game', '-f', examples + 'stage.entity.yaml'])
+  const seconds = await success(['export', 'port', 'Stage.elapsed', '--emit', 'signal', '--stdin'], {
+    ...env,
+    stdin: async () => JSON.stringify(stage.value),
+  })
+  const driver = await success(['connect', 'track', '-f', lift, '--signal', '-'], {
+    ...env,
+    stdin: async () => JSON.stringify(seconds.value),
+  })
+  assert.equal(driver.value.steps[0].kind, 'animate')
+  sample(
+    key('connect', 'track', 'command'),
+    'ambiguous playhead',
+    request(['connect', 'track', '-f', lift, '--signal', 'clock.json', '--expression', 'expr.json']),
+    false,
+  )
   const upper = await success(['export', 'keyframe', '1', '-f', lift])
   const lower = await success(['create', 'keyframe', '--stdin', '--at', '0', '--ease', 'smoothStep'], {
     ...env,

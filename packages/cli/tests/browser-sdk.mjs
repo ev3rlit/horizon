@@ -486,6 +486,15 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const stone = builtins + 'stone.motion.yaml'
   const lift = builtins + 'lift.track.yaml'
   files.push([lift, await get(join(dir, lift))])
+  const stageGame = 'platform-source.json'
+  const stageDoc = cli(['create', 'game', '-f', builtins + 'stage.entity.yaml']).value
+  await writeFile(join(dir, stageGame), JSON.stringify(stageDoc))
+  const playhead = 'now.signal.json'
+  const playheadDoc = JSON.stringify(
+    cli(['export', 'port', 'Stage.elapsed', '-f', stageGame, '--emit', 'signal']).value,
+  )
+  await writeFile(join(dir, playhead), playheadDoc)
+  files.push([playhead, playheadDoc])
   const ledge = builtins + 'ledge.floor.yaml'
   const landing = 'landing.motion.json'
   const supported = JSON.stringify(cli(['compose', 'motion', '-f', stone, '--floor', ledge]).value)
@@ -534,6 +543,13 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
       verb: 'preview',
       resource: { kind: 'source' },
       arguments: { file: lift, at: '1.75s' },
+    },
+    {
+      ...request,
+      requestId: 'platform-driver',
+      verb: 'connect',
+      resource: { kind: 'track' },
+      arguments: { file: lift, signal: playhead },
     },
     {
       ...request,
@@ -1105,6 +1121,8 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.equal(curve.position, 0.25)
     assert.deepEqual(curve.ticks, [0, 1000000])
     assert.deepEqual(curve.values, [0, 4])
+    assert.equal(byId.get('platform-driver').value.steps[0].kind, 'animate')
+    assert.equal(byId.get('platform-driver').value.source.clock, 'simulation')
     assert.equal(byId.get('platform-formula').value.id, 'animation.sample')
     assert.deepEqual(byId.get('support-stone').value, JSON.parse(supported))
     const impact = byId.get('touchdown').value

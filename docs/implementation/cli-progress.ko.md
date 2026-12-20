@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H89 · 승강대 트랙을 시간 신호와 물리 시계에 연결
+
+- `packages/cli/src/{connection,fields,tracks}.ts`, `examples/{stage.entity,rider.motion}.yaml`, `tests/{animated-signal.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드. `connect track --signal`은 시간 신호의 변환 뒤에 `animate`를 붙인다. `--expression`과 함께 지정할 수 없다. `compose port`, `connect field`와 입력 검사·길이 초과 진단을 공유한다. 실제 게임에 연결할 때 코어가 시간 단위와 값 범위·시계를 검사한다.
+- 구현 전 추가 검사 2건 실패, 기존 연결 진단은 통과. 전용 tsc와 `node --import tsx --test packages/cli/tests/{animated-signal,tracks,track-authoring,field-signals,wiring,signal-authoring}.test.ts` 22건 통과. 실제 SDK `animate`와 조립 결과가 같다. 4 Hz 승강대에서 1.25초에 바닥 3.375 m, 돌 3.75 m로 분리된다. 검사기와 재생 결과가 일치하고 복원 후 2초에 8 m/s로 한 번 착지한다. 역방향 시간 트랙도 다시 합성된다.
+- 가이드 실행과 `npm --prefix packages/cli run test:schemas` 574개 컴파일, 수락 370건·거부 607건 통과. 설치본은 검사 중이다. 다음은 실녹음 진폭을 초 단위 재생 위치로 바꾸고 비선형 중력 곡선의 물리 결과를 독립 계산과 대조한다.
+
 ## 2026-12-20 KST · H88 · 키프레임으로 트랙을 만들고 다시 합성
 
 - `packages/cli/src/{core-animation,index,tracks,track-authoring}.ts`, `tests/{track-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `create keyframe`은 측정식을 검사해 그대로 저장한다. `create track`은 키 한 개나 배열과 선택적 추가 입력을 받고 `compose track`은 키 추가와 재생 방식 변경을 지원한다. `export keyframe 1`은 두 번째 키를 재사용 가능한 선언으로 반환한다. 합친 키의 시각·단위 판정은 `compileTrackResult`에서 처리한다.
