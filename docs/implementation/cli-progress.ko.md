@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H136a · 화면 출력의 수명과 파일 버전 검사 공유
+
+- `src/capture.ts`의 렌더러 획득·월드 준비·PNG 읽기·해제 후 버전 검사를 `src/viewport-output.ts`로 분리했다. 한 Runtime에서 순서대로 프레임을 읽고, 추가 장치의 정리도 코어의 `defer`를 통해 파일 확정 전 완료할 수 있다. `build.mjs`는 새 모듈이 기본 엔트리에 들어가지 않도록 검사한다.
+- `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`, `node --import tsx --test packages/cli/tests/capture.test.ts` 6/6, `npm --prefix packages/cli run build`, `npm --prefix packages/cli run test:capture-live` 통과. Chrome 159 WebGL 2의 Boreal 216프레임과 ridge 시점 차이는 129,581픽셀, 직접 캡처 대비 차이는 0이다. 만료된 버전은 `revision.conflict`다. `artifacts/cli/capture-J0eR1g`에 PNG를 보관했다.
+- 공개 렌더러 팩터리 인계는 유지한다. 아직 녹화 명령은 없다. 다음은 인코더가 있는 호스트에서만 `record viewport main`을 제공하고 프레임 범위·순차 입력·취소·경합 시 파일 보존을 검증하는 일이다.
+
 ## 2026-12-20 KST · H135d · 설치본의 활성 효과와 Scout 원본 대조
 
 - `8a41e20` 사본에서 `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-h135-zero.0.2.0.tgz npm --offline --no-update-notifier --prefix packages/cli run test:browser`를 실행했다. `abe76ef`와 대조했던 같은 패키지로 설치·타입·CLI·브라우저 검증이 통과했다. Chrome 159 Worker 290응답에 정수 판정·조건부 효과·감속 조회를 포함한다. 설치된 가이드의 링크 147개와 실행 블록 185개(명령 182, SDK 3)를 확인했다. 로그는 `artifacts/cli/phase-h135c-install-browser.log`에 있다.

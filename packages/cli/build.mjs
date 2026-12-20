@@ -83,7 +83,7 @@ function checkEntrypoints({ outputs }) {
       if (
         name !== 'capture' &&
         Object.keys(chunk.inputs).some((src) =>
-          /packages\/cli\/src\/(capture|png-readback)\.ts$/.test(src),
+          /packages\/cli\/src\/(capture|viewport-output|png-readback)\.ts$/.test(src),
         )
       )
         throw Error('Capture reached from ' + name)
