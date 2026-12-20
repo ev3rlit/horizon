@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H121d · 충격 효과 조립과 레이어 교체
+
+- `packages/cli/src/{core-vfx,vfx,vfx-authoring,vfx-layers,inspection-authoring,ordered-parts}.ts`, `tests/{vfx-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 안내서. `create vfx <ID> --base impact`, `create vfx-layer <ID> --preset sparks --count 6` 및 `compose vfx`의 `--with`·`--replace`·`--remove`. 파일 입력과 조각 배열을 먼저 결합한 뒤 `vfxResult`와 `compileVfxResult`로 검사한다. 지운 대상을 참조하는 이전 선언의 오류와 교체 파일의 오류를 분리했다.
+- 사전 4건 실패. 프리셋의 방출 방식과 엔진의 읽기 전용 배열에 맞춰 타입을 수정했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{vfx-authoring,vfx-layers,vfx,inspection-authoring,completion-conditions,command-schema}.test.ts` 27건, `npm --prefix packages/cli run test:schemas` 820개 컴파일·1,061건 승인·1,028건 거부. 예제 및 링크 97개 통과. [금속 예제](../vfx.ko.md#기본-효과에서-필요한-부분-바꾸기)의 선언과 100ms 입자 6+1+1을 코어의 직접 실행과 대조했다. 입력 원문 보존·전방 참조·조건 및 권한 거부도 확인했다.
+- 설치본 검사는 새 레이어 작성 기능과 묶어서 실행한다. 다음은 실제 물리량과 키프레임 트랙을 이용해 물방울·파문을 처음부터 만들고 예제와 동일한 IR·프레임을 얻는 것이다.
+
 ## 2026-12-20 KST · H121c · 활성 레이어·교체 이력·애니메이션 곡선 내보내기
 
 - `packages/cli/src/{declaration-edits,index,inspection,inspection-authoring,vfx,vfx-contracts,vfx-layers}.ts`, `tests/{vfx-layers.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 안내서. `get vfx-layers`·`export vfx-layer`는 컴파일러가 결정한 활성 경로를 읽는다. `explain vfx`는 편집 연산, 직전 정의와 최종 레이어 각각의 범위를 반환한다. 검사 도구와 선언 경로 탐색 및 원문 위치 계산을 공유한다.

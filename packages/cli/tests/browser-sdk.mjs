@@ -486,6 +486,10 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
   const sprayFile = builtins + 'spray.vfx.yaml'
   const deckHit = builtins + 'deck.emission.json'
   const splash = { file: sprayFile, emission: deckHit }
+  const sprayOverride = 'spray-override.json'
+  const streaks = cli(['create', 'vfx-layer', 'water', '--preset', 'sparks', '--count', '6']).value
+  files.push([sprayOverride, JSON.stringify(streaks)])
+  await writeFile(join(dir, sprayOverride), JSON.stringify(streaks))
   const sampledDeck = 'sampled-deck.json'
   const dockSurface = cli(['query', 'surface', '-f', rampFile, '--point', dockPoint]).value
   files.push([sampledDeck, JSON.stringify(dockSurface)])
@@ -1278,6 +1282,27 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     },
     {
       ...request,
+      requestId: 'metal-water',
+      verb: 'create',
+      resource: { kind: 'vfx-layer', id: 'water' },
+      arguments: { preset: 'sparks', count: 6 },
+    },
+    {
+      ...request,
+      requestId: 'metal-mix',
+      verb: 'create',
+      resource: { kind: 'vfx', id: 'Mix' },
+      arguments: { base: 'impact', with: sprayFile },
+    },
+    {
+      ...request,
+      requestId: 'metal-shift',
+      verb: 'compose',
+      resource: { kind: 'vfx' },
+      arguments: { file: sprayFile, replace: sprayOverride },
+    },
+    {
+      ...request,
       requestId: 'spray-source',
       verb: 'explain',
       resource: { kind: 'vfx' },
@@ -1930,6 +1955,12 @@ export async function verifyWorker(bundle, { dir, root, cli, params, scout }) {
     assert.deepEqual(byId.get('deck-explicit').value, JSON.parse(await get(join(dir, deckHit))))
     assert.deepEqual(byId.get('deck-sampled').value, { ...dockSurface, seed: 0 })
     assert.deepEqual(byId.get('deck-shift').value, byId.get('deck-sampled').value)
+    assert.deepEqual(byId.get('metal-water').value, streaks)
+    assert.deepEqual(
+      byId.get('metal-mix').value.parts.map((x) => x.id),
+      ['Impact', 'Spray'],
+    )
+    assert.deepEqual(byId.get('metal-shift').value.parts.at(-1).layer, streaks)
     assert.deepEqual(byId.get('spray-source').value.layers[1].source.source, ['parts', 1])
     assert.equal(byId.get('spray-opacity').value.unit, 'normalized')
     assert.deepEqual(byId.get('spray-delay').value.vfx.order, ['water', 'ripple'])

@@ -1377,6 +1377,26 @@ try {
   {
     const args = ['vfx', '-f', examples + 'spray.vfx.yaml']
     const impact = [...args, '--emission', examples + 'deck.emission.json']
+    const fresh = ['create', 'vfx', 'Metal']
+    const preset = ['create', 'vfx-layer', 'water', '--preset']
+    const sparks = await success([...preset, 'sparks', '--count', '6'])
+    const dust = await success([...preset, 'dust'])
+    await success([...preset, 'flash'])
+    await success(fresh)
+    await success([...fresh, '--base', 'impact', '--with', args[2]])
+    const change = await success(['compose', ...args, '--replace', '-'], {
+      ...env,
+      stdin: async () => JSON.stringify(sparks.value),
+    })
+    assert.deepEqual(change.value.parts.at(-1).layer, sparks.value)
+    await success(['compose', ...args, '--remove', 'ripple'])
+    await success([...fresh, '--with', '-'], { ...env, stdin: async () => JSON.stringify([dust.value]) })
+    const fixed = request([...preset, 'flash'])
+    fixed.arguments.count = 3
+    sample(key('create', 'vfx-layer', 'command'), 'single stationary flash', fixed, false)
+    const conflict = request(['compose', ...args, '--remove', 'ripple'])
+    conflict.arguments.replace = 'layer.json'
+    sample(key('compose', 'vfx', 'command'), 'cannot remove and replace at once', conflict, false)
     const layers = await success(['get', 'vfx-layer', ...args.slice(1)])
     const explained = await success(['explain', ...args])
     assert.deepEqual(explained.value.layers[1].source.source, ['parts', 1])

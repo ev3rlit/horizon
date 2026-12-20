@@ -1,5 +1,15 @@
 import { z } from 'zod'
-import { layerSchema, paintSchema, vfxSchema } from './core-vfx.js'
+import {
+  layerSchema,
+  paintSchema,
+  vfxSchema,
+  sparks,
+  dust,
+  lightFlash,
+  shockwave,
+  decal,
+  spraySchema,
+} from './core-vfx.js'
 import { passThrough, readFile } from './contracts.js'
 import { activeMember } from './declaration-edits.js'
 import { source } from './input.js'
@@ -22,6 +32,35 @@ export const vfxLayers: Resource = {
   identifiers: layerNames,
   schemas: { 'vfx-layer': layerSchema, 'vfx-motion': motion, 'vfx-appearance': paintSchema },
   operations: [
+    operation({
+      verb: 'create',
+      id: 'required',
+      effect: 'read',
+      permissions: ['read'],
+      summary: 'Declare an engine particle preset under a reusable layer name',
+      args: z.strictObject({
+        preset: z.enum(['sparks', 'dust', 'flash', 'shockwave', 'decal']),
+        count: spraySchema.shape.count.optional(),
+        passThrough,
+      }),
+      conditions: [{ when: 'count', then: { choices: { preset: ['sparks', 'dust'] } } }],
+      result: layerSchema,
+      run({ command }, { preset, count }) {
+        const name = command.resource.id!
+        switch (preset) {
+          case 'sparks':
+            return sparks(name, count)
+          case 'dust':
+            return dust(name, count)
+          case 'flash':
+            return lightFlash(name)
+          case 'shockwave':
+            return shockwave(name)
+          case 'decal':
+            return decal(name)
+        }
+      },
+    }),
     operation({
       ...readFile,
       verb: 'get',

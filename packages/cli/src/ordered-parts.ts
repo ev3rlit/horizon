@@ -2,6 +2,11 @@ import { z } from 'zod'
 import type { SourceDocument } from './input.js'
 import { mapSources } from './locations.js'
 
+// A single append, replacement or removal has an unambiguous source.
+export const editChoice = [
+  { when: 'remove', then: { exclude: ['with', 'replace'] }, otherwise: { oneOf: ['with', 'replace'] } },
+] as const
+
 // Parse one member or its list directly so errors keep the input index.
 // When available, reuse the engine's list schema, including its capacity.
 export function orderedParts<T extends z.ZodType>(

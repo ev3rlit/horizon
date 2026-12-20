@@ -7,6 +7,8 @@ import { evaluatedInspection, inspectorInput, inspectSummary } from './inspectio
 import { inputFile, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 import { effectColumns, effectFrame, effectSummary, locatedEffect } from './vfx-contracts.js'
+import { effectRecipes, layerParts } from './vfx-authoring.js'
+import { layerNames } from './vfx-layers.js'
 import { frameTime, launch, prepareEffect, visualTime } from './vfx-plan.js'
 
 const subject = z.strictObject({ ...source, passThrough })
@@ -46,13 +48,17 @@ export const effectsVfx: Resource = {
   kind: 'vfx',
   aliases: ['visual-effect', 'visual-effects'],
   summary: 'Seeded particle effects, dependency order and elapsed frames',
+  identifier: id,
+  suggestions: { remove: layerNames },
   schemas: {
     vfx: vfxSchema,
+    'vfx-part': layerParts.schema,
     'vfx-frame': effectFrame,
     'vfx-columns': effectColumns,
     'vfx-plan': effectSummary,
   },
   operations: [
+    ...effectRecipes,
     operation({
       ...readFile,
       verb: 'validate',

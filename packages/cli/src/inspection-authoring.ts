@@ -22,7 +22,7 @@ import { passThrough, readFile } from './contracts.js'
 import { comparisonInputs, located, readOperand, source } from './input.js'
 import { openInspection, readoutNames, rowIndex } from './inspection-plan.js'
 import { overlaidSource } from './locations.js'
-import { orderedOrigins, orderedParts } from './ordered-parts.js'
+import { editChoice, orderedOrigins, orderedParts } from './ordered-parts.js'
 import { inputFile, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -68,13 +68,7 @@ export const inspectionRecipes = [
       replace: inputFile('Readout with the same ID as an active row (- for stdin)').optional(),
       remove: id.optional(),
     }),
-    conditions: [
-      {
-        when: 'remove',
-        then: { exclude: ['with', 'replace'] },
-        otherwise: { oneOf: ['with', 'replace'] },
-      },
-    ],
+    conditions: editChoice,
     result: inspectorSchema,
     async run({ env }, args) {
       const files = comparisonInputs(env)

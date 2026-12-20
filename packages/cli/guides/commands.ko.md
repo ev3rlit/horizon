@@ -1038,6 +1038,25 @@ node -e "const a=require('node:assert/strict')
 
 `export vfx-layer`는 기본으로 레이어 전체를 내보낸다. `--emit`으로 `motion`, `appearance`, `radius`, `opacity`를 선택할 수 있다.
 
+### 금속에 부딪히는 효과 만들기
+
+엔진의 기본 충격 효과를 넣고 먼지와 섬광을 제거한다. 같은 ID의 불꽃 레이어를 교체하면 슬롯 순서는 유지된다. 명령은 새 선언을 반환하므로 원본을 보관하고 다른 변형도 만들 수 있다.
+
+```sh
+everlight create vfx Metal --base impact --pass-through |
+  everlight compose vfx --stdin --remove dust --pass-through |
+  everlight compose vfx --stdin --remove flash --pass-through > quiet.vfx.json
+everlight create vfx-layer sparks --preset sparks --count 6 --pass-through |
+  everlight compose vfx -f quiet.vfx.json --replace - --pass-through > metal.vfx.json
+everlight inspect vfx -f metal.vfx.json --emission examples/deck.emission.json \
+  --at 100ms --pass-through > metal-hit.json
+node -e "const a=require('node:assert/strict'), effect=require('./metal-hit.json')
+  a.equal(effect.vfx.capacity,8)
+  a.deepEqual(effect.frame.layers.map(x=>[x.id,x.points.length]),[['sparks',6],['shockwave',1],['decal',1]])"
+```
+
+`create vfx`에서 `--base`를 생략하면 빈 효과로 시작한다. `create vfx-layer`의 프리셋은 `sparks`, `dust`, `flash`, `shockwave`, `decal`이다. `--count`는 불꽃과 먼지에 쓴다. `create vfx`와 `compose vfx`는 `--with`에 레이어·효과·병렬 그룹·편집 명령 하나 또는 순서가 있는 배열을 받는다. 서로를 참조하는 레이어는 함께 넘긴다. `compose vfx`에는 `--with`, `--replace`, `--remove` 중 하나를 지정한다.
+
 ## 단위가 있는 식 계산하기
 
 100m를 5초에 이동한 속도를 계산하고 km/h로 바꾼다. `compose measure`는 계산 과정을 보존한다. `validate measure --pass-through`로 검증한 식을 저장하고, `query measure`로 필요할 때 값을 구한다.
