@@ -15,8 +15,8 @@ import {
   type MusicPart,
 } from './core-audio.js'
 import { passThrough, readFile } from './contracts.js'
-import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
-import { editChoice, editParts, orderedOrigins, orderedParts } from './ordered-parts.js'
+import { comparisonInputs, readSource, source } from './input.js'
+import { editChoice, orderedEditor, orderedParts } from './ordered-parts.js'
 import { stemAccess, routeAccess } from './music-members.js'
 import { elapsed } from './program.js'
 import { inputFile, reject, text, unwrap } from './protocol.js'
@@ -31,6 +31,14 @@ function compile(name: string, prefix: MusicPart[], additions: MusicPart[]) {
   return unwrap(compileMusicResult(declaration)).ir
 }
 
+const editor = orderedEditor({
+  read: scoreParts.read,
+  compile,
+  field: 'route',
+  replace: (extra) => replaceRoute(extra.interpret(musicRouteSchema.parse)),
+  remove: (id, scope) => (scope === 'stem' ? removeStem(id) : removeRoute(id)),
+})
+
 export const scoreRecipes = [
   operation({
     ...readFile,
@@ -39,12 +47,8 @@ export const scoreRecipes = [
     summary: 'Create an adaptive score with at least one active stem',
     args: z.strictObject({ with: operand, passThrough }),
     result: musicSchema,
-    async run({ command, env }, args) {
-      const doc = await readOperand(env, args.with, 'with')
-      const parts = scoreParts.read(doc)
-      return located(orderedOrigins('parts', doc, parts.length, true), () =>
-        compile(command.resource.id!, [], parts),
-      )
+    run({ env, command }, args) {
+      return editor.create(env, command.resource.id!, args.with)
     },
   }),
   operation({
@@ -68,19 +72,7 @@ export const scoreRecipes = [
       const files = comparisonInputs(env)
       const doc = await readSource(files, args)
       const base = doc.interpret(musicSchema.parse)
-      return editParts<MusicPart, typeof base>(
-        files,
-        args,
-        doc,
-        base.parts.length,
-        {
-          read: scoreParts.read,
-          field: 'route',
-          replace: (extra) => replaceRoute(extra.interpret(musicRouteSchema.parse)),
-          remove: args.scope === 'stem' ? removeStem : removeRoute,
-        },
-        (items) => compile(base.id, base.parts, items),
-      )
+      return editor.compose(files, args, doc, base)
     },
   }),
 ]

@@ -19,10 +19,9 @@ import {
 } from './core-inspection.js'
 import { activeMember } from './declaration-edits.js'
 import { passThrough, readFile } from './contracts.js'
-import { comparisonInputs, located, readOperand, source } from './input.js'
+import { comparisonInputs, source } from './input.js'
 import { openInspection, readoutNames, rowIndex } from './inspection-plan.js'
-import { overlaidSource } from './locations.js'
-import { editChoice, orderedOrigins, orderedParts } from './ordered-parts.js'
+import { editChoice, orderedEditor, orderedParts } from './ordered-parts.js'
 import { inputFile, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
@@ -34,6 +33,14 @@ function compile(name: string, prefix: InspectorPart[], additions: InspectorPart
   const declaration = unwrap(inspectorResult(name, prefix, additions))
   return unwrap(compileInspectorResult(declaration)).ir
 }
+
+const editor = orderedEditor({
+  read: parts.read,
+  compile,
+  field: 'row',
+  replace: (extra) => replaceReadout(extra.interpret(readoutSchema.parse)),
+  remove: removeReadout,
+})
 
 export const inspectionRecipes = [
   operation({
@@ -49,14 +56,9 @@ export const inspectionRecipes = [
       passThrough,
     }),
     result: inspectorSchema,
-    async run({ env, command }, args) {
-      const name = command.resource.id!
+    run({ env, command }, args) {
       const prefix = args.base ? [args.base === 'field' ? fieldInspector() : surfaceInspector()] : []
-      if (!args.with) return compile(name, prefix, [])
-      const extra = await readOperand(env, args.with, 'with')
-      const additions = parts.read(extra)
-      const diagnose = orderedOrigins('parts', extra, prefix.length, false, extra)
-      return located(diagnose, () => compile(name, prefix, additions))
+      return editor.create(env, command.resource.id!, args.with, prefix)
     },
   }),
   operation({
@@ -74,22 +76,9 @@ export const inspectionRecipes = [
       const files = comparisonInputs(env)
       const {
         doc,
-        plan: { ir },
+        plan: { ir: base },
       } = await openInspection(files, args)
-      const count = ir.parts.length
-      if (args.remove) return compile(ir.id, ir.parts, [removeReadout(args.remove)])
-      if (args.replace) {
-        const extra = await readOperand(files, args.replace, 'replace')
-        const update = replaceReadout(extra.interpret(readoutSchema.parse))
-        const diagnose = overlaidSource(doc.diagnose, ['parts', count, 'row'], extra.diagnose)
-        return located(diagnose, () => compile(ir.id, ir.parts, [update]))
-      }
-      const extra = await readOperand(files, args.with!, 'with')
-      // A nested inspector may refer to rows in the existing prefix. Resolve
-      // the complete sequence only after joining the two declarations.
-      const additions = parts.read(extra)
-      const diagnose = orderedOrigins('parts', doc, count, false, extra)
-      return located(diagnose, () => compile(ir.id, ir.parts, additions))
+      return editor.compose(files, args, doc, base)
     },
   }),
 ]

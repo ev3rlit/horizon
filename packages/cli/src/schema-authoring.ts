@@ -12,9 +12,8 @@ import {
   type SchemaPart,
 } from './core-schemas.js'
 import { passThrough, readFile } from './contracts.js'
-import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
-import { overlaidSource } from './locations.js'
-import { editChoice, orderedOrigins, orderedParts } from './ordered-parts.js'
+import { comparisonInputs, readSource, source } from './input.js'
+import { editChoice, orderedEditor, orderedParts } from './ordered-parts.js'
 import { inputFile, unwrap } from './protocol.js'
 import { operation } from './registry.js'
 
@@ -46,6 +45,14 @@ export const createType = operation({
   },
 })
 
+const editor = orderedEditor({
+  read: schemaEdits.read,
+  compile,
+  field: 'entry',
+  replace: (extra) => replaceSchema(extra.interpret(schemaRef.parse)),
+  remove: removeSchema,
+})
+
 export const schemaRecipes = [
   operation({
     verb: 'create',
@@ -56,15 +63,9 @@ export const schemaRecipes = [
     summary: 'Create a catalog, optionally nesting the standard set before applying ordered edits',
     args: z.strictObject({ base: z.literal('standard').optional(), with: operand, passThrough }),
     result: schemaSetSchema,
-    async run({ env, command }, args) {
+    run({ env, command }, args) {
       const prefix = args.base ? [standardSchemas.ir] : []
-      const name = command.resource.id!
-      if (!args.with) return compile(name, prefix, [])
-      const extra = await readOperand(env, args.with, 'with')
-      const additions = schemaEdits.read(extra)
-      return located(orderedOrigins('parts', extra, prefix.length, false, extra), () =>
-        compile(name, prefix, additions),
-      )
+      return editor.create(env, command.resource.id!, args.with, prefix)
     },
   }),
   operation({
@@ -83,28 +84,8 @@ export const schemaRecipes = [
     async run({ env }, args) {
       const files = comparisonInputs(env)
       const doc = await readSource(files, args)
-      // A later removal or replacement can repair an unresolved binding.
-      // Resolve keys and tags only after all the edits have been assembled.
-      const { id, parts } = doc.interpret(schemaSetSchema.parse)
-      const count = parts.length
-      if (args.remove) {
-        const edit = removeSchema(args.remove)
-        return located(
-          (error) => (error.path[0] === 'parts' && error.path[1] === count ? [] : doc.diagnose(error)),
-          () => compile(id, parts, [edit]),
-        )
-      }
-      if (args.replace) {
-        const extra = await readOperand(files, args.replace, 'replace')
-        const edit = replaceSchema(extra.interpret(schemaRef.parse))
-        const diagnose = overlaidSource(doc.diagnose, ['parts', count, 'entry'], extra.diagnose)
-        return located(diagnose, () => compile(id, parts, [edit]))
-      }
-      const extra = await readOperand(files, args.with!, 'with')
-      const additions = schemaEdits.read(extra)
-      return located(orderedOrigins('parts', doc, count, false, extra), () =>
-        compile(id, parts, additions),
-      )
+      const base = doc.interpret(schemaSetSchema.parse)
+      return editor.compose(files, args, doc, base)
     },
   }),
 ]

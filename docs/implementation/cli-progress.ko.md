@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H124h · 순서가 있는 편집의 진단 경로 공유
+
+- `src/ordered-parts.ts`의 `orderedEditor`에 생성, 추가, 교체, 삭제와 입력별 진단 매핑을 모았다. `src/{music-authoring,vfx-authoring,inspection-authoring,schema-authoring}.ts`는 각 도메인의 공개 생성자·컴파일러와 교체 필드를 제공한다. 명령에서 지시한 삭제에 실제 파일 범위를 만들어 붙이지 않는다. 파일을 읽는 시점과 도메인별 원본 검증 순서를 유지했다.
+- `node --import tsx --test --test-concurrency=2 packages/cli/tests/{music-authoring,music-members,music,vfx-authoring,schema-authoring,inspection-authoring,completion,command-schema,completion-conditions}.test.ts` 36/36과 전용 타입 검사 통과. 조건 있는 명령 96개의 부분 인자 조합 8,140개를 검사했다. 프로토콜과 사용법에는 변경이 없다. 직전 분리 사본의 전수 검사는 계속 진행 중이다.
+- 다음은 `mix soundtrack`의 음원별 PCM 입력 검증, 과부하 정책과 직접 호출 비교를 마치고 기존 계측기에 연결한다. PCM 검사 파일의 첫 타입 오류는 별도 작업에서 수정 중이다.
+
 ## 2026-12-20 KST · H124g · 활성 음악 선언 가져오기와 원문 찾기
 
 - `src/{music-members,music-authoring,music,completion,registry}.ts`, `tests/{music-members.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 가이드를 갱신했다. `get/export/resolve music-stem`과 `music-route`는 코어 계획에 남은 원문 경로에서 실제 선언 또는 위치를 추출한다. `compose music --scope route --remove`는 활성 경로만 제안한다.

@@ -24,35 +24,46 @@ export function orderedParts<T extends z.ZodType>(
 
 // Resolve dependencies on the completed list. A replacement owns only
 // its nested member, while a CLI removal has no range in either file.
-export async function editParts<T, R>(
-  files: Environment,
-  args: { remove?: string; replace?: string; with?: string },
-  doc: SourceDocument,
-  count: number,
-  edit: {
-    read: (doc: SourceDocument) => T[]
-    field: string
-    replace: (replacement: SourceDocument) => T
-    remove: (name: string) => T
-  },
-  assemble: (parts: T[]) => R,
-) {
-  if (args.remove) {
-    const change = edit.remove(args.remove)
-    return located(
-      (error) => (error.path[0] === 'parts' && error.path[1] === count ? [] : doc.diagnose(error)),
-      () => assemble([change]),
-    )
+export function orderedEditor<T, R>(edit: {
+  read: (doc: SourceDocument) => T[]
+  compile: (name: string, prefix: T[], additions: T[]) => R
+  field: string
+  replace: (replacement: SourceDocument) => T
+  remove: (name: string, scope?: string) => T
+}) {
+  async function create(env: Environment, name: string, withFile?: string, prefix: T[] = []) {
+    if (!withFile) return edit.compile(name, prefix, [])
+    const extra = await readOperand(env, withFile, 'with')
+    const additions = edit.read(extra)
+    const diagnose = orderedOrigins('parts', extra, prefix.length, false, extra)
+    return located(diagnose, () => edit.compile(name, prefix, additions))
   }
-  if (args.replace) {
-    const extra = await readOperand(files, args.replace, 'replace')
-    const change = edit.replace(extra)
-    const diagnose = overlaidSource(doc.diagnose, ['parts', count, edit.field], extra.diagnose)
-    return located(diagnose, () => assemble([change]))
+  async function compose(
+    files: Environment,
+    args: { remove?: string; replace?: string; with?: string; scope?: string },
+    doc: SourceDocument,
+    base: { id: string; parts: T[] },
+  ) {
+    const count = base.parts.length
+    const assemble = (changes: T[]) => edit.compile(base.id, base.parts, changes)
+    if (args.remove) {
+      const change = edit.remove(args.remove, args.scope)
+      return located(
+        (error) => (error.path[0] === 'parts' && error.path[1] === count ? [] : doc.diagnose(error)),
+        () => assemble([change]),
+      )
+    }
+    if (args.replace) {
+      const extra = await readOperand(files, args.replace, 'replace')
+      const change = edit.replace(extra)
+      const diagnose = overlaidSource(doc.diagnose, ['parts', count, edit.field], extra.diagnose)
+      return located(diagnose, () => assemble([change]))
+    }
+    const extra = await readOperand(files, args.with!, 'with')
+    const additions = edit.read(extra)
+    return located(orderedOrigins('parts', doc, count, false, extra), () => assemble(additions))
   }
-  const extra = await readOperand(files, args.with!, 'with')
-  const additions = edit.read(extra)
-  return located(orderedOrigins('parts', doc, count, false, extra), () => assemble(additions))
+  return { create, compose }
 }
 
 // The engine chooses how many entries a branch retains, including ties.

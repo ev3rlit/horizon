@@ -11,9 +11,8 @@ import {
   type EffectPart,
 } from './core-vfx.js'
 import { passThrough, readFile } from './contracts.js'
-import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
-import { overlaidSource } from './locations.js'
-import { editChoice, orderedOrigins, orderedParts } from './ordered-parts.js'
+import { comparisonInputs, readSource, source } from './input.js'
+import { editChoice, orderedEditor, orderedParts } from './ordered-parts.js'
 import { inputFile, unwrap } from './protocol.js'
 import { operation } from './registry.js'
 
@@ -23,6 +22,14 @@ function compile(name: string, prefix: EffectPart[], additions: EffectPart[]) {
   const declaration = unwrap(assembleEffect(name, prefix, additions))
   return unwrap(compileVfxResult(declaration)).ir
 }
+const editor = orderedEditor({
+  read: layerParts.read,
+  compile,
+  field: 'layer',
+  replace: (extra) => replaceLayer(extra.interpret(layerSchema.parse)),
+  remove: removeLayer,
+})
+
 export const effectRecipes = [
   operation({
     verb: 'create',
@@ -33,15 +40,9 @@ export const effectRecipes = [
     summary: 'Start an empty effect or extend the engine impact preset with ordered declarations',
     args: z.strictObject({ base: z.enum(['impact']).optional(), with: operand.optional(), passThrough }),
     result: vfxSchema,
-    async run({ env, command }, args) {
-      const name = command.resource.id!
+    run({ env, command }, args) {
       const prefix = args.base ? [impactVfx()] : []
-      if (!args.with) return compile(name, prefix, [])
-      const extra = await readOperand(env, args.with, 'with')
-      const parts = layerParts.read(extra)
-      return located(orderedOrigins('parts', extra, prefix.length, false, extra), () =>
-        compile(name, prefix, parts),
-      )
+      return editor.create(env, command.resource.id!, args.with, prefix)
     },
   }),
   operation({
@@ -60,28 +61,8 @@ export const effectRecipes = [
     async run({ env }, args) {
       const files = comparisonInputs(env)
       const doc = await readSource(files, args)
-      // Resolve only after merging. A layer can refer to an ID added by
-      // the operand, or a removal can invalidate an earlier dependency.
-      const { id, parts } = doc.interpret(vfxSchema.parse)
-      const count = parts.length
-      if (args.remove) {
-        const change = removeLayer(args.remove)
-        // The appended remove instruction has no corresponding file range.
-        return located(
-          (error) => (error.path[0] === 'parts' && error.path[1] === count ? [] : doc.diagnose(error)),
-          () => compile(id, parts, [change]),
-        )
-      }
-      if (args.replace) {
-        const extra = await readOperand(files, args.replace, 'replace')
-        const change = replaceLayer(extra.interpret(layerSchema.parse))
-        const diagnose = overlaidSource(doc.diagnose, ['parts', count, 'layer'], extra.diagnose)
-        return located(diagnose, () => compile(id, parts, [change]))
-      }
-      const extra = await readOperand(files, args.with!, 'with')
-      const additions = layerParts.read(extra)
-      const diagnose = orderedOrigins('parts', doc, count, false, extra)
-      return located(diagnose, () => compile(id, parts, additions))
+      const base = doc.interpret(vfxSchema.parse)
+      return editor.compose(files, args, doc, base)
     },
   }),
 ]
