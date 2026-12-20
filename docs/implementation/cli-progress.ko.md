@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E21 · EML-4·9 규칙의 접근 선언과 실제 의존성
+
+- `src/{rule-authoring,members}.ts`에서 `create rule --access`, `get schema rule-access`, `export rule --emit access`와 `explain rule`을 연결했다. 이름이 없는 규칙도 선언을 유지한다. `compose rule`로 효과를 덧붙인 뒤 게임으로 연결할 때 실제 읽기·쓰기·발행·관계 접근을 코어가 확인한다. `members.ts`의 병행 변경은 분리했다.
+- `tests/rule-access.test.ts`에서 도입 전 `option.unknown`을 재현했다. 네 목록을 하나씩 비워 `compileGameResult`와 동일한 `rule.access` 및 원문 위치를 확인했다. `node --import tsx --test packages/cli/tests/{rule-access,rule-authoring,members,field-operands}.test.ts` 12/12, 전용 타입 검사와 `test:schemas` 1,069개 컴파일·1,699개 승인·1,877개 거부 통과. `guides/commands.ko.md`의 Medic 블록에서 로컬 접근과 `Medic.Health.current` 바인딩 및 38을 확인했다. 근거 `artifacts/cli/phase-e21-{access-before,declarations,schemas}.log`.
+- 다음은 `query`와 `refine`으로 이름 있는 질의를 조립하고 `get entities --named`에서 동적 결과와 명시한 정렬·제한을 검증하는 것이다.
+
 ## 2026-12-20 KST · E20c · EML-6·9·10 배포본별 소유권 회귀 분리
 
 - `tests/consumer.mjs`와 `README.md`에 `npm --prefix packages/cli run test:consumer -- --models-only`를 추가했다. 같은 오프라인 설치와 SDK 타입 검사 및 실제 바이너리로 A~F를 실행하고 패키지 지문을 함께 출력한다. 브라우저 옵션과 함께 주면 명시적으로 거절한다.

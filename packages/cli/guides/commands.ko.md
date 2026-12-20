@@ -592,19 +592,32 @@ node -e "const a=require('node:assert/strict')
 ```sh
 everlight create formula ref Health --path '["current"]' --pass-through > medic.current.json
 everlight create effect increment Health --path '["current"]' --value -7 --pass-through > medic.loss.json
+cat > medic.access.yaml <<'YAML'
+reads: [{ kind: ref, component: Health, path: [current] }]
+writes: [{ kind: ref, component: Health, path: [current] }]
+emits: []
+YAML
 everlight create trigger event injury --pass-through |
-  everlight create rule treat --stdin --effects medic.loss.json --pass-through |
+  everlight create rule treat --stdin --effects medic.loss.json --access medic.access.yaml --pass-through |
   everlight compose entity Medic -f medic.json --with - --pass-through |
   everlight create game --stdin --pass-through > medic.game.json
 printf '%s\n' '[{"at":0.5,"event":"injury","entity":"Medic","value":0}]' > medic.replay.json
 everlight query formula Medic -f medic.game.json --replay medic.replay.json --at 1s \
   --expression medic.current.json --emit value --pass-through > medic.after.json
-node -e "require('node:assert/strict').equal(require('./medic.after.json'),38)"
+everlight export rule 'Medic#treat' -f medic.game.json --emit access --pass-through > medic.local.json
+everlight explain rule 'Medic#treat' -f medic.game.json --json > medic.bound.json
+node -e "const a=require('node:assert/strict'), v=require('./medic.bound.json').value
+  a.equal(require('./medic.after.json'),38)
+  a.deepEqual(v.access,require('./medic.local.json'))
+  a.deepEqual(v.reads,['Medic.Health.current'])
+  a.deepEqual(v.writes,v.reads)"
 ```
 
 - `create formula ref Health --via ally --path '["pool","current"]'`은 `ally` 관계를 따라간 뒤 `Health.pool.current`를 읽는다.
 - 소유자를 지정하면 `create formula ref Medic.Health.current`처럼 전체 주소를 쓸 수 있다. 주소 안의 필드와 `--path`를 동시에 지정할 수 없다.
 - `create trigger changed`와 `deadline`, `create boost`, 컴포넌트를 대상으로 하는 `create effect`에도 같은 경로를 쓴다. 깊이는 1~32이며 각 원소는 엔진 식별자 하나다.
+- `create rule --access`는 `get schema rule-access`에 맞는 `reads`·`writes`·`emits`와 선택적인 `relations`를 받는다. `increment`는 이전 값을 읽고 새 값을 쓰므로 두 목록에 모두 지정한다. 관계 개수를 읽으면 그 이름을 `relations`에 넣는다. 게임에 연결할 때 선언에서 빠진 접근은 `rule.access`로 거절된다.
+- `compose rule`은 원래 선언을 유지한다. `export rule --emit access`는 재사용할 로컬 계약을 돌려주며 선언이 없으면 `rule.access.missing`을 반환한다. `explain rule`은 그 계약과 연결된 필드 경로·출력·관계 읽기를 함께 보여 준다.
 
 ### 같은 초로 보이는 두 틱 구분하기
 

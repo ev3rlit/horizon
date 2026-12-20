@@ -136,6 +136,7 @@ const ruleResource: Resource = {
   schemas: {
     rule,
     'rule-ports': rule.shape.ports.unwrap(),
+    'rule-access': rule.shape.access.unwrap(),
   },
   identifiers: identifiers((plan) => plan.graph.rules.map((row) => row.id)),
   operations: [
@@ -144,13 +145,19 @@ const ruleResource: Resource = {
       ...view,
       verb: 'export',
       id: 'required',
-      summary: 'Return a bound rule declaration, its trigger, effects or port contracts',
+      summary: 'Return a bound rule declaration, trigger, effects, access or port contracts',
       args: z.strictObject({
         ...author,
-        emit: z.enum(['rule', 'trigger', 'effects', 'ports']).optional(),
+        emit: z.enum(['rule', 'trigger', 'effects', 'ports', 'access']).optional(),
         passThrough,
       }),
-      result: z.union([rule, rule.shape.trigger, rule.shape.effects, rule.shape.ports.unwrap()]),
+      result: z.union([
+        rule,
+        rule.shape.trigger,
+        rule.shape.effects,
+        rule.shape.ports.unwrap(),
+        rule.shape.access.unwrap(),
+      ]),
       async run(call, args) {
         const { plan } = await inspect(call, args)
         const id = call.command.resource.id!
@@ -158,6 +165,10 @@ const ruleResource: Resource = {
         if (!item) reject('rule.missing', ['resource', 'id'], '일치하는 선언이 없습니다.', { id })
         if (!args.emit || args.emit === 'rule') return item
         const part = item[args.emit]
+        if (!part && args.emit === 'access')
+          reject('rule.access.missing', ['arguments', 'emit'], '이 규칙에는 접근 선언이 없습니다.', {
+            id,
+          })
         if (!part)
           reject('rule.ports', ['arguments', 'emit'], '이 규칙에는 포트 계약이 없습니다.', { id })
         return part
@@ -193,6 +204,7 @@ const ruleResource: Resource = {
         detailReads: ids.optional(),
         reported: z.array(report).optional(),
         bindings: z.array(binding).optional(),
+        access: rule.shape.access,
         ports: z.array(portUseSchema).optional(),
         ...context,
       }),
@@ -202,8 +214,14 @@ const ruleResource: Resource = {
         const row = plan.graph.rules.find((r) => r.id === id)
         if (!row) reject('rule.missing', ['resource', 'id'], '연결된 규칙을 찾을 수 없습니다.', { id })
         const system = owner(plan, row)
-        const ports = ruleAt(plan, row.path)?.ports
-        return { ...row, ...(system && { system }), ...(ports && { ports }), ...ref }
+        const { ports, access } = ruleAt(plan, row.path) ?? {}
+        return {
+          ...row,
+          ...(system && { system }),
+          ...(access && { access }),
+          ...(ports && { ports }),
+          ...ref,
+        }
       },
     }),
   ],

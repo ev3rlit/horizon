@@ -9,7 +9,7 @@ import { inputFile } from './protocol.js'
 import { operation } from './registry.js'
 
 const declaration = gameSchema.shape.entities.element.shape.rules.element
-const { id, trigger, ports } = declaration.shape
+const { id, trigger, ports, access } = declaration.shape
 const actions = inputFile('One effect or a nonempty ordered list (- for stdin)')
 
 export const ruleRecipes = [
@@ -18,10 +18,11 @@ export const ruleRecipes = [
     verb: 'create',
     id: 'optional',
     identifier: id.unwrap().describe('Local rule name, omitted for anonymous rules'),
-    summary: 'Pair a trigger with ordered effects and optional port contracts',
+    summary: 'Pair a trigger with ordered effects and optional access and port contracts',
     args: z.strictObject({
       ...source,
       effects: actions,
+      access: inputFile('Declared reads, writes, emitted events and relations (- for stdin)').optional(),
       ports: inputFile('List of port contracts from export rule --emit ports').optional(),
       passThrough,
     }),
@@ -32,7 +33,10 @@ export const ruleRecipes = [
       const steps = effectParts.read(await readOperand(files, args.effects, 'effects'))
       const body = when(start, steps)
       const name = command.resource.id
-      const item = name ? rule(name, body) : body
+      const allowed = args.access
+        ? (await readOperand(files, args.access, 'access')).interpret(access.unwrap().parse)
+        : undefined
+      const item = name ? rule(name, body, allowed) : allowed ? { ...body, access: allowed } : body
       if (!args.ports) return item
       const required = (await readOperand(files, args.ports, 'ports')).interpret(ports.unwrap().parse)
       return { ...item, ports: required }
@@ -41,7 +45,7 @@ export const ruleRecipes = [
   operation({
     ...readFile,
     verb: 'compose',
-    summary: 'Append effects without changing the trigger, name or port contracts',
+    summary: 'Append effects while keeping the trigger, name, access and port contracts',
     args: z.strictObject({ ...source, with: actions, passThrough }),
     result: declaration,
     async run({ env }, args) {
