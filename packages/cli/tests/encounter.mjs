@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { createRegistry } from '../src/index.ts'
 import { runCli } from '../src/cli.ts'
 import { localEnvironment } from '../src/node.ts'
-import { buildEncounter, verifyEncounter } from './encounter-check.mjs'
+import { verifyEncounter } from './encounter-check.mjs'
 
 const project = await mkdtemp(join(tmpdir(), 'everlight-encounter-'))
 try {
@@ -19,9 +19,7 @@ try {
     assert.equal(response.stdout.trimEnd().split('\n').length, 1)
     return JSON.parse(response.stdout)
   }
-  if (process.argv.includes('--emit-game'))
-    console.log(JSON.stringify(await buildEncounter(project, cli), null, 2))
-  else console.log(JSON.stringify(await verifyEncounter(project, cli)))
+  console.log(JSON.stringify(await verifyEncounter(project, cli)))
 } finally {
   await rm(project, { recursive: true, force: true })
 }

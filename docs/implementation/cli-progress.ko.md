@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-21 KST · E30 · B와 C의 CLI 조립본을 실제 실행 입력으로 사용
+
+- `packages/cli/examples/{authoring,encounter,inventory,equipment}.mjs`에서 A의 Character와 B·C의 Stock, Storage, 카탈로그, 관계 정의를 재사용한다. `tests/{example-commands,emit-example,encounter,encounter-check,model-check,consumer}.mjs`, `package.json`, README에 명령 예제와 별도 소비자 검사를 연결했다. CLI 명령 외에 준비된 게임이나 엔진 빌더를 예제의 입력으로 주지 않는다.
+- `npm --prefix packages/cli run -s example:inventory`, `example:equipment`, `example:encounter` 출력 통과. A는 원본 JSON, B와 C는 각각 소스 공개 API의 전체 IR과 같다. `npm --prefix packages/cli run test:models` A~F, `test:encounter`, 링크 150개 및 변경한 스크립트의 Prettier 검사 통과. `artifacts/cli/phase-e30-{examples,final-models,encounter}.log` 참조. B의 라벨과 수식어는 잘못된 연속 변경과 소유자 교체 뒤에도 유지되고 같은 계획에서 새로 실행하면 빈 배열이다.
+- E30의 12개 변경 파일이 동일한 사본에서 두 패키지의 `test:consumer -- --models-only`를 실행 중이다. 다음은 재고 이동과 양도 명령을 CLI 조립본으로 바꾸고 늦은 거절, 재시도와 지연 알림을 비교한다.
+
 ## 2026-12-21 KST · E30a · 장비 관계를 첫 인스턴스보다 먼저 조립하기
 
 - B·C의 `game(catalog(definitions), Contains, Equipped)`는 재사용 가능한 게임 조각이다. 기존 CLI가 `Stock.definition`을 공급하기 전에 연결해 `relation.asset`으로 거부했다. `packages/cli/src/game-authoring.ts`에서 `create game`, `compose game`, `override game`에 `--fragment`를 추가했다. 이때만 `gameResult`의 성공 결과를 연결 전 반환한다. 입력·합성 검사와 기본 연결, 세션의 전체 컴파일은 그대로다. 공유 파일의 초기값 편집 부분은 별도 세션이 유지한다.

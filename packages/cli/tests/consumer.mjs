@@ -135,8 +135,14 @@ async function verifyInstallation() {
     return JSON.parse(result.stdout)
   }
   const modelResults = await verifyModels(dir, cli, await models(dir))
-  const example = JSON.parse(execute(process.execPath, [join(installed, 'examples/encounter.mjs')]))
-  assert.deepEqual(example, JSON.parse(await readFile(join(dir, 'encounter.cli.json'), 'utf8')))
+  for (const [name, input] of [
+    ['encounter', 'encounter.cli.json'],
+    ['inventory', 'inventory.game.json'],
+    ['equipment', 'equipment.game.json'],
+  ]) {
+    const example = JSON.parse(execute(process.execPath, [join(installed, 'examples', name + '.mjs')]))
+    assert.deepEqual(example, JSON.parse(await readFile(join(dir, input), 'utf8')))
+  }
   if (modelsOnly) {
     console.log(
       JSON.stringify({ tarball, engine: installedEngine.version, engineSha256, models: modelResults }),

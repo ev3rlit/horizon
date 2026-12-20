@@ -1,7 +1,8 @@
 // Run with Node 24 in a project with @everlight/cli installed.
-// Each step consumes only complete documents returned by earlier commands.
-export async function authorEncounter(run) {
-  const pipe = (argv, value) => run(argv, { '-': value })
+import { declarations, printExample } from './authoring.mjs'
+
+export async function authorCharacter(run) {
+  const { pipe, template } = declarations(run)
   const numeric = (attributes) =>
     pipe(['create', 'numeric', '--stdin'], { type: 'number', ...attributes })
   const property = async (name, attributes) =>
@@ -35,9 +36,16 @@ export async function authorEncounter(run) {
     'regen.json': await property('regeneration', { default: 0, min: 0 }),
   })
   const health = await pipe(['create', 'component', 'Health', '--type', '-'], pool)
+  const character = await template('Character', health)
+  return { character, health, current }
+}
+
+export async function authorEncounter(run) {
+  const { pipe, initial, extend, template } = declarations(run)
+  const { character, health, current } = await authorCharacter(run)
   const mass = await pipe(
     ['create', 'component', 'Mass', '--type', '-'],
-    await numeric({ unit: 'kg', exclusiveMin: 0 }),
+    await pipe(['create', 'numeric', '--stdin'], { type: 'number', unit: 'kg', exclusiveMin: 0 }),
   )
 
   const amount = await run([
@@ -77,14 +85,6 @@ export async function authorEncounter(run) {
     alive,
   )
 
-  const initial = (component, value) => pipe(['create', 'values', component, '--stdin'], value)
-  const extend = (id, base, ...parts) =>
-    run(['compose', 'entity', id, '--stdin', '--with', 'parts.json'], {
-      '-': base,
-      'parts.json': parts,
-    })
-  const template = async (id, component) => extend(id, await run(['create', 'entity', id]), component)
-  const character = await template('Character', health)
   const bridge = await template('Bridge', health)
   const rock = await template('Rock', mass)
   const elite = await extend('Elite', character, await initial('Health', { current: 150, maximum: 150 }))
@@ -96,30 +96,4 @@ export async function authorEncounter(run) {
   return pipe(['create', 'game', '--stdin'], [rowan, mira, gate, stone, system, living])
 }
 
-// The installed example uses the public command service with private inputs.
-// Write the finished game to stdout only after every step succeeds.
-if (import.meta.main) {
-  const { createRegistry, execute } = await import('@everlight/cli')
-  const { parseArgv } = await import('@everlight/cli/cli')
-  const registry = createRegistry()
-  const game = await authorEncounter(async (argv, files = {}) => {
-    async function read(name) {
-      if (!Object.hasOwn(files, name)) throw Error('Missing operand ' + name)
-      return JSON.stringify(files[name])
-    }
-    const { command } = parseArgv(argv, registry, 'encounter')
-    const response = await execute(
-      command,
-      {
-        project: '.',
-        permissions: Object.keys(files).length ? ['read', 'filesystem'] : ['read'],
-        read,
-        stdin: () => read('-'),
-      },
-      registry,
-    )
-    if (!response.ok) throw Error(argv.join(' ') + ' ' + JSON.stringify(response.error))
-    return response.value
-  })
-  process.stdout.write(JSON.stringify(game, null, 2) + '\n')
-}
+if (import.meta.main) await printExample(authorEncounter)

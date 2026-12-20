@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { authorEncounter } from '../examples/encounter.mjs'
+import { exampleCommands } from './example-commands.mjs'
 
 const source = resolve(
   import.meta.dirname,
@@ -16,29 +17,8 @@ function reason({ code, context, path }) {
   assert.fail(code)
 }
 
-// Exercise real file and stdin arguments. In the consumer, each step runs
-// the installed executable. No prepared game is an input to this recipe.
-export async function buildEncounter(dir, cli) {
-  let next = 0
-  return authorEncounter(async (argv, operands = {}) => {
-    const args = [...argv]
-    let body = ''
-    for (const [name, value] of Object.entries(operands)) {
-      if (name === '-') body = JSON.stringify(value)
-      else {
-        const index = args.indexOf(name)
-        assert.notEqual(index, -1, name)
-        const file = 'encounter-part-' + next++ + '.json'
-        await writeFile(join(dir, file), JSON.stringify(value), { flag: 'wx' })
-        args[index] = file
-      }
-    }
-    return (await cli(args, 0, body)).value
-  })
-}
-
 export async function verifyEncounter(dir, cli, typed) {
-  const authored = await buildEncounter(dir, cli)
+  const authored = await authorEncounter(exampleCommands(dir, cli, 'encounter'))
   const expected = JSON.parse(await read('expected.json'))
   const files = [
     ['yaml', 'encounter.model.yaml', await read('encounter.model.yaml')],

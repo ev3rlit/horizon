@@ -79,6 +79,17 @@ npm --prefix packages/cli run -s example:encounter |
 
 설치된 프로젝트에서는 `node node_modules/@everlight/cli/examples/encounter.mjs`로 같은 게임을 출력한다. `test:models`는 CLI로 만든 게임의 컴파일 결과와 다섯 번의 입력 결과를 YAML·JSON·TypeScript와 대조한다. 피해가 확정된 뒤 생존자는 Mira 150과 Rowan 100이다.
 
+[인벤토리](examples/inventory.mjs)와 [장비](examples/equipment.mjs)는 같은 `Character`, `Stock`, `Storage`와 카탈로그를 재사용한다. 첫 명령은 A가 소유하고 장착한 검을 조회한다. 두 번째 명령은 장비 개체별 정적 정의와 수량을 보여 준다.
+
+```sh
+npm --prefix packages/cli run -s example:inventory |
+  node --import tsx packages/cli/src/main.ts get relations --stdin --from A --json
+npm --prefix packages/cli run -s example:equipment |
+  node --import tsx packages/cli/src/main.ts get entities --stdin --with Stock --select Stock.definition,Stock.quantity --json
+```
+
+설치한 패키지에서는 `node node_modules/@everlight/cli/examples/inventory.mjs`와 `node node_modules/@everlight/cli/examples/equipment.mjs`로 각 게임의 JSON을 출력한다. 먼저 `create game --fragment`로 카탈로그와 두 관계 타입을 묶는다. 마지막 `compose game`에서 실제 보관함과 아이템을 배치하고 타입과 제약을 모두 연결한다.
+
 설치본의 모델만 검사하려면 코어에서 만든 패키지 경로를 지정한다. 같은 버전으로 다시 빌드된 파일은 출력의 `engineSha256`으로 구별한다.
 
 ```sh

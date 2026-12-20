@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { verifyEncounter } from './encounter-check.mjs'
+import { exampleCommands } from './example-commands.mjs'
+import { itemGames } from '../examples/inventory.mjs'
 
 // Every operation opens the committed session again. The input model is only
 // used at creation. A rejected command must leave the complete file unchanged.
@@ -243,8 +245,16 @@ async function encounter(dir, cli, { engine, character }) {
   }
 }
 
-async function inventory(dir, cli, { engine, inventory: m }) {
-  const pack = await start(dir, cli, 'inventory', m.inventory)
+async function inventory(dir, cli, { engine, inventory: m, items }) {
+  const game = await (await items()).inventory()
+  assert.deepEqual(game, engine.compileGame(m.inventory).ir)
+  const pack = await start(dir, cli, 'inventory', game)
+  const exported = (await cli(['export', 'catalog', '--session', 'inventory'])).value
+  assert.deepEqual(exported, m.definitions)
+  assert.deepEqual(
+    (await cli(['compile', 'catalog', '--stdin'], 0, JSON.stringify(exported))).value,
+    engine.catalog(m.definitions),
+  )
   const send = (to) => m.transfer(pack.revision, 'A', to, 'S')
   await pack.edit(send('B'), 'component.constraint')
   await pack.edit(engine.connect('C', m.owns('S')), 'relation.owned')
@@ -267,6 +277,28 @@ async function inventory(dir, cli, { engine, inventory: m }) {
     { id: 'T', values: { 'Stock.definition': 'ore', 'Stock.quantity': 9 } },
   ]
   assert.deepEqual(await amounts(), original)
+  const store = async (name, value) =>
+    (await cli(['create', 'change', '--store', 'S.Stock.' + name, '--value', JSON.stringify(value)]))
+      .value
+  const labels = [['smith', 'Ari']]
+  const enchant = [{ name: 'power', amount: 2 }]
+  await pack.edit([...(await store('labels', labels)), ...(await store('modifiers', enchant))])
+  await pack.edit(
+    [...(await store('labels', [])), ...(await store('modifiers', [...enchant, ...enchant]))],
+    'field.invalid',
+  )
+  const originalRun = engine.compileGame(game).create()
+  const currentRun = engine.restoreGame(await pack.checkpoint())
+  try {
+    for (const [field, value] of Object.entries({ labels, modifiers: enchant })) {
+      const target = engine.ref('S', 'Stock', field)
+      assert.deepEqual(currentRun.value(target), value)
+      assert.deepEqual(originalRun.value(target), [])
+    }
+  } finally {
+    currentRun.dispose()
+    originalRun.dispose()
+  }
   await pack.edit(engine.disconnect('B', 'Contains', 'T'))
   const toB = send('B'),
     toC = send('C')
@@ -308,6 +340,9 @@ async function inventory(dir, cli, { engine, inventory: m }) {
     ['A', 'B'].map((id) => pack.state.values[id + '.Storage.remaining']),
     [1, 0],
   )
+  const moved = (await cli(['inspect', 'entity', 'S', '--session', 'inventory'])).value.status.values
+  assert.deepEqual(moved['Stock.labels'], labels)
+  assert.deepEqual(moved['Stock.modifiers'], enchant)
   await pack.check()
 
   const bins = await start(dir, cli, 'stockroom', m.stockroom)
@@ -331,8 +366,10 @@ async function inventory(dir, cli, { engine, inventory: m }) {
   return { owner, balances: bins.state.values, events: await pack.outputs() }
 }
 
-async function equipment(dir, cli, { equipment: m }) {
-  const pack = await start(dir, cli, 'equipment', m.equipment)
+async function equipment(dir, cli, { engine, equipment: m, items }) {
+  const game = await (await items()).equipment()
+  assert.deepEqual(game, engine.compileGame(m.equipment).ir)
+  const pack = await start(dir, cli, 'equipment', game)
   const slots = async () => (await pack.edges('A', 'Equipped')).map((e) => [e.fields.slot, e.to])
   for (const [item, slot] of [
     ['Axe', 'mainHand'],
@@ -455,6 +492,9 @@ async function factory(dir, cli, { factory: m }) {
 export async function verifyModels(dir, cli, examples) {
   const report = {}
   const failures = []
+  // Build the shared declarations once. Both games place their own entities.
+  let kit
+  const items = () => (kit ??= itemGames(exampleCommands(dir, cli, 'stock')))
   for (const [key, verify] of Object.entries({
     A: encounter,
     B: inventory,
@@ -464,7 +504,7 @@ export async function verifyModels(dir, cli, examples) {
     F: factory,
   })) {
     try {
-      report[key] = { ok: true, ...(await verify(dir, cli, examples)) }
+      report[key] = { ok: true, ...(await verify(dir, cli, { ...examples, items })) }
     } catch (error) {
       report[key] = { ok: false, error: error.message }
       failures.push(new Error(key + ' ' + verify.name, { cause: error }))
