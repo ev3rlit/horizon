@@ -189,6 +189,33 @@ try {
   const badColumn = structuredClone(slice)
   badColumn.value.blendTree.preview.channels[0].values[0] = '0m'
   sample(key('preview', 'source', 'response'), 'typed value in a numeric column', badColumn, false)
+  const atStop = async (index, mode = 'stop') =>
+    (await success(['export', 'blend-stop', String(index), '-f', gaitTree, '--emit', mode])).value
+  const stopClip = await atStop(1, 'clip')
+  const stopAxis = await atStop(1, 'measure')
+  const middle = await success(['create', 'blend-stop', '--stdin', '--measure', 'axis.json'], {
+    ...env,
+    stdin: async () => JSON.stringify(stopClip),
+    read: async () => JSON.stringify(stopAxis),
+  })
+  const idle = await atStop(0)
+  const run = await atStop(2)
+  const stroll = await success(['create', 'blend-tree', '--unit', 'm/s', '--stdin'], {
+    ...env,
+    stdin: async () => JSON.stringify([idle, middle.value]),
+  })
+  const rebuiltTree = await success(['compose', 'blend-tree', '--stdin', '--with', 'more.json'], {
+    ...env,
+    stdin: async () => JSON.stringify(stroll.value),
+    read: async () => JSON.stringify(run),
+  })
+  assert.equal(rebuiltTree.value.stops.length, 3)
+  sample(
+    key('export', 'blend-stop', 'command'),
+    'fractional index',
+    request(['export', 'blend-stop', '0.5', '-f', gaitTree]),
+    false,
+  )
   const samplePose = ['query', 'blend-tree', '-f', gaitTree, '--at', '500ms']
   const mid = await success([...samplePose, '--driver', '5'])
   assert.equal(mid.value.heel.value, 0.25)

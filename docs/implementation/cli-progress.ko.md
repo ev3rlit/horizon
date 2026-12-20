@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H96 · 기준점과 속도 식을 꺼내 트리 재조립
+
+- `packages/cli/src/{blend-authoring,blend-trees,index,ordered-parts,track-authoring}.ts`, `tests/{blend-authoring.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. `create/export blend-stop`으로 클립과 측정식을 합치거나 따로 꺼낼 수 있다. `create/compose blend-tree`는 단일 기준점과 배열을 받아 전체를 다시 컴파일한다. 키프레임과 기준점의 배열 입력 파싱·오류 위치 계산을 공유한다.
+- 구현 전 3건 실패. 파일에서 읽은 기준점의 타입을 검사할 때 축을 m/s로 고정하던 테스트를 실제 계획의 `ir.unit`으로 바꿨다. 전용 tsc 및 `node --import tsx --test packages/cli/tests/{blend-authoring,blend-trees,blend-review,track-authoring,clip-authoring,tracks}.test.ts` 20건, 가이드 전체 트리 재조립과 `npm --prefix packages/cli run test:schemas` 612개·수락 465건·거부 657건 통과. 원래 10.8 km/h 변환식, 128개 상한, 채널 누락·순서·단위·0으로 나누기와 두 번째 파일의 위치를 확인했다.
+- 코어 `51865e6`에 H95a 미리보기 계약이 반영됐다. 설치본은 다음 묶음에서 확인한다. 다음은 재생 시각과 m/s 축의 신호를 트리에 연결해 두 채널을 동시에 구동하고 직접 조회 및 스냅샷 복원과 대조한다.
+
 ## 2026-12-20 KST · H95a · 고정 시각에서 보행 기준점별 채널 비교
 
 - `packages/cli/src/{blend-trees,track-contracts,core-animation,review}.ts`, `tests/{blend-review.test.ts,browser-sdk.mjs,schema-contracts.mjs}`와 명령 가이드. 현재 체크아웃의 `BlendPreview`로 `preview source`와 `get schema blend-preview`를 연결했다. 컴파일 결과의 원문 기준 위치와 검토 함수의 모든 기준점별 값을 전달한다.

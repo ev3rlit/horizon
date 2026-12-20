@@ -504,6 +504,25 @@ node -e "const a=require('node:assert/strict'), v=require('./gait.info.json').va
 
 `--driver`는 트리에 선언된 단위로 읽는 숫자다. `--measure`는 그 단위로 계산되는 식이다. 둘 중 하나를 지정하거나 생략해 첫 기준점을 선택한다. 축의 범위를 벗어나면 가장 가까운 끝의 클립을 사용한다. `query blend-tree`는 `--at`이 필요하며 `--channel`을 생략하면 전체 자세를 돌려준다. `get schema blend-tree`로 엔진의 `blendTree` 선언 형식을 확인할 수 있다.
 
+### 기준점 조립하기
+
+기존 트리에서 정지와 달리기 기준점은 그대로 꺼낸다. 걷기는 클립과 속도 식을 각각 추출해 다시 결합한다.
+
+```sh
+everlight export blend-stop 0 -f gait.tree.json --pass-through > idle.stop.json
+everlight export blend-stop 1 -f gait.tree.json --emit measure --pass-through > walk.speed.json
+everlight export blend-stop 1 -f gait.tree.json --emit clip --pass-through |
+  everlight create blend-stop --stdin --measure walk.speed.json --pass-through |
+  everlight create blend-tree --unit m/s -f idle.stop.json --with - --pass-through > stroll.tree.json
+everlight export blend-stop 2 -f gait.tree.json --pass-through |
+  everlight compose blend-tree -f stroll.tree.json --with - --pass-through > rebuilt.tree.json
+node -e "const a=require('node:assert/strict')
+  a.deepEqual(require('./rebuilt.tree.json'),require('./gait.tree.json'))
+  a.equal(require('./walk.speed.json').source.unit,'km/h')"
+```
+
+`create blend-tree`는 기준점 하나나 배열을 읽고 `--with`가 있으면 뒤에 이어 붙인다. `compose blend-tree`는 기존 트리에 기준점 하나나 배열을 더한다. 한 트리에 2~128개가 필요하며 각 측정식을 같은 단위로 계산한 값이 앞의 값보다 커야 한다. 첫 클립의 채널 이름과 단위가 나머지 클립에도 있어야 한다. `export blend-stop`의 번호는 0부터 시작한다.
+
 ### 한 시각에서 기준점별 값 비교하기
 
 `preview source`는 시각을 고정하고 각 기준점의 값을 채널별 배열로 돌려준다. `get schema blend-preview`로 배열 형식을 확인한다. 마지막 클립의 `heel`이 어느 선언과 대응하는지 찾으려면 `resolve source`에 원문 안의 UTF-16 위치를 전달한다.

@@ -1,13 +1,9 @@
 import { z } from 'zod'
 import { measureResult, quantity, quantitySchema } from './core.js'
-import {
-  blendTreeSchema,
-  clipSchema,
-  compileBlendTreeResult,
-  inspectBlendTree,
-} from './core-animation.js'
+import { blendTreeSchema, clipSchema, inspectBlendTree } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
-import { comparisonInputs, located, readOperand, readSource, source, type Source } from './input.js'
+import { comparisonInputs, located, readOperand, source } from './input.js'
+import { prepareTree, treeRecipes } from './blend-authoring.js'
 import { remapSource } from './locations.js'
 import { elapsed } from './program.js'
 import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
@@ -23,11 +19,6 @@ const sample = input.extend({
   measure: inputFile('Expression yielding the driver quantity (- for stdin)').optional(),
 })
 const conditions = [{ when: 'driver', then: { exclude: ['measure'] } }]
-
-export async function prepareTree(env: Environment, args: Source) {
-  const doc = await readSource(env, args)
-  return doc.interpret((value) => unwrap(compileBlendTreeResult(value)))
-}
 
 async function readPose(env: Environment, args: z.output<typeof sample>) {
   const time = elapsed(args.at ?? '0')
@@ -59,6 +50,7 @@ export const blendTree: Resource = {
     'blend-preview': blendPreview,
   },
   operations: [
+    ...treeRecipes,
     operation({
       ...readFile,
       verb: 'validate',

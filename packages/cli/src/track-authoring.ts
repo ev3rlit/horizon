@@ -9,22 +9,15 @@ import {
   trackSchema,
 } from './core-animation.js'
 import { passThrough, readFile } from './contracts.js'
-import {
-  comparisonInputs,
-  located,
-  readOperand,
-  readSource,
-  source,
-  type SourceDocument,
-} from './input.js'
-import { mapSources } from './locations.js'
+import { comparisonInputs, located, readOperand, readSource, source } from './input.js'
+import { orderedOrigins, orderedParts } from './ordered-parts.js'
 import { elapsed } from './program.js'
 import { inputFile, reject, text, unwrap, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 const { keys, unit, mode } = trackSchema.shape
 const key = keys.element
-const list = z.array(key).nonempty()
+const parts = orderedParts(key)
 const easing = { linear, hold, smoothStep }
 const input = z.strictObject({ ...source, passThrough })
 
@@ -36,7 +29,7 @@ export const keyframes: Resource = {
     .regex(/^(0|[1-9][0-9]*)$/)
     .describe('Zero-based key index'),
   summary: 'A timed measure with an easing curve for the following interval',
-  schemas: { keyframe: key, 'track-keys': z.union([key, list]) },
+  schemas: { keyframe: key, 'track-keys': parts.schema },
   operations: [
     operation({
       ...readFile,
@@ -88,33 +81,20 @@ const additions = input.extend({
 })
 const create = additions.extend({ unit })
 type Options = z.output<typeof additions> | z.output<typeof create>
-function readKeys(doc: SourceDocument) {
-  return doc.interpret((value) => (Array.isArray(value) ? list.parse(value) : [key.parse(value)]))
-}
 
 async function assemble(env: Environment, args: Options) {
   const files = comparisonInputs(env)
   const base = await readSource(files, args)
   const first =
-    'unit' in args ? { ...newTrack(args.unit), keys: readKeys(base) } : base.interpret(trackSchema.parse)
+    'unit' in args
+      ? { ...newTrack(args.unit), keys: parts.read(base) }
+      : base.interpret(trackSchema.parse)
   const extra = args.with ? await readOperand(files, args.with, 'with') : undefined
-  const more = extra ? readKeys(extra) : []
+  const more = extra ? parts.read(extra) : []
   const count = first.keys.length
   // Key expressions from files are unbranded until linked. Keep their
   // original tree and let the compiler check every unit and interval once.
-  const diagnose = mapSources(base.diagnose, ([name, index, ...rest]) => {
-    if (name !== 'keys') return
-    if (typeof index !== 'number')
-      return { diagnose: (extra ?? base).diagnose, path: [], ancestor: true }
-    const appended = index >= count
-    if (!appended && !('unit' in args)) return
-    const doc = appended ? extra : base
-    if (!doc) return
-    return {
-      diagnose: doc.diagnose,
-      path: Array.isArray(doc.value) ? [appended ? index - count : index, ...rest] : rest,
-    }
-  })
+  const diagnose = orderedOrigins('keys', base, count, 'unit' in args, extra)
   const doc = { ...first, mode: args.mode ?? first.mode, keys: [...first.keys, ...more] }
   return located(diagnose, () => unwrap(compileTrackResult(doc)).ir)
 }
