@@ -90,8 +90,23 @@ export type Resource = {
   suggestions?: Readonly<Record<string, IdentifierProvider>>
   operations: readonly Operation[]
 }
-export function jsonSchema(schema: z.ZodType) {
-  return z.toJSONSchema(schema, { io: 'input' })
+// Go's regexp parser limits nested counted repeats to a product of 1000.
+// A path suffix contains a 63-character repeat. Three adjacent groups of
+// up to 11 suffixes express exactly the same range as up to 33 in one group.
+// Only change the portable representation, including inside identifier unions.
+const segment = String.raw`(?:\.[A-Za-z][A-Za-z0-9_-]{0,63})`
+export function jsonSchema(schema: z.ZodType, io: 'input' | 'output' = 'input') {
+  return z.toJSONSchema(schema, {
+    io,
+    override({ jsonSchema }) {
+      const pattern = jsonSchema.pattern
+      if (typeof pattern !== 'string' || !pattern.includes(segment)) return
+      const rest = (segment + '{0,11}').repeat(2)
+      jsonSchema.pattern = pattern
+        .replaceAll(segment + '{0,33}', segment + '{0,11}' + rest)
+        .replaceAll(segment + '{1,33}', segment + '{1,11}' + rest)
+    },
+  })
 }
 export function describeOperation(op: Operation) {
   const { args, result, identifier, invoke: _, ...policy } = op
@@ -99,7 +114,7 @@ export function describeOperation(op: Operation) {
     ...policy,
     ...(identifier && { identifier: jsonSchema(identifier) }),
     arguments: jsonSchema(args),
-    result: z.toJSONSchema(result, { io: 'output' }),
+    result: jsonSchema(result, 'output'),
   }
 }
 export function describeResource(resource: Resource) {

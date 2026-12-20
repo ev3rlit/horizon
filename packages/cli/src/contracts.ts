@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { snapshotSchema } from './core.js'
+import { signalKeySchema, snapshotSchema } from './core.js'
 export const readFile = { effect: 'read', permissions: ['read', 'filesystem'] } as const
 export const runFile = { effect: 'execute', permissions: ['read', 'filesystem', 'execute'] } as const
 export const passThrough = z.boolean().describe('On success, forward the declaration alone').optional()
@@ -16,7 +16,7 @@ export const activeBoost = layer
     pulse: true,
   })
   .extend({
-    target: z.templateLiteral([layer.shape.source, '.', layer.shape.source]),
+    target: signalKeySchema,
     start: z.number().nonnegative().describe('Start time in seconds'),
     end: z.number().positive().describe('Exclusive expiry in seconds'),
   })

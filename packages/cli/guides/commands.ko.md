@@ -821,6 +821,8 @@ node -e "const a=require('node:assert/strict')
   a.deepEqual(states[2].effects.map(e=>[e.kind,e.amount]),[['cancel',-2],['dispel',-3]])"
 ```
 
+구조체의 수치 필드에는 `Bell.Sound.radius`처럼 엔티티부터 시작하는 전체 경로를 쓴다. `create boost Bell.Sound.radius --duration 1s --value 2`로 선언하고 `get boosts --target Bell.Sound.radius -f bell.json`으로 조회할 수 있다. `create trigger deadline Bell.Schedule.due`처럼 마감 시각을 담은 필드도 같은 방식으로 가리킨다. 선언 JSON에서는 `entity`, `component`, `path` 배열을 구분한다.
+
 `create boost`의 `--value`는 고정 수치, `--expression`은 적용할 때 읽을 수식이다. `--curve hold`가 기본이며 `pulse`는 중간 시점에 최대 강도에 도달한다. 기간은 1ms 이상이어야 한다.
 
 `compose boost`는 기존 효과를 받아 이름과 정책을 정한다. 같은 대상과 이름에 서로 다른 정책을 지정하면 게임을 컴파일할 때 `effect.conflict`가 발생한다. `--mode stack --limit 2`는 세 번째 효과를 적용할 때 가장 오래된 효과를 밀어낸다. `refresh`는 기존 강도와 소유자를 유지하고 시간을 다시 세며, `replace`는 새 강도와 소유자를 사용한다. 처음 이름을 붙일 때의 기본값은 `replace`와 `--owner source`다. 기존에 이름 붙인 효과를 다시 합성할 때 생략한 정책은 유지된다. `--owner target`은 효과의 수명을 대상에 연결한다. `cancel`은 효과를 발생시킨 개체와 세대가 일치할 때만 적용된다.

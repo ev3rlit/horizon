@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { expressionSchema, gameSchema } from './core.js'
+import { expressionSchema, gameSchema, signalKeySchema } from './core.js'
 import { boost, effect, ownedBy, refresh, replace, stack } from './core-rules.js'
-import { componentLocation, qualifiedComponent } from './component-authoring.js'
+import { componentLocation } from './component-authoring.js'
 import { activeBoost, passThrough, readFile } from './contracts.js'
 import { inspectPlayback } from './checkpoints.js'
 import { list, page, slice } from './members.js'
@@ -31,7 +31,7 @@ export const boosts: Resource = {
       args: list
         .extend({
           ...exactPlay,
-          target: qualifiedComponent.meta({ examples: ['Cart.speed'] }).optional(),
+          target: signalKeySchema.meta({ examples: ['Cart.speed', 'Bell.Sound.radius'] }).optional(),
           group: entityId.describe('Named boost policy').optional(),
           owner: entityId.describe('Entity whose lifetime controls the layer').optional(),
           source: entityId
@@ -49,9 +49,14 @@ export const boosts: Resource = {
             })
           const state = run.inspect()
           if (args.target && !Object.hasOwn(state.values, args.target))
-            reject('component.missing', ['arguments', 'target'], 'entity.component를 확인하세요.', {
-              id: args.target,
-            })
+            reject(
+              'component.missing',
+              ['arguments', 'target'],
+              '엔티티와 수치 필드 경로를 확인하세요.',
+              {
+                id: args.target,
+              },
+            )
           // A target-owned layer can outlive the entity that applied it.
           const matches = state.boosts.filter(
             (row) =>
@@ -69,8 +74,8 @@ export const boosts: Resource = {
       verb: 'create',
       id: 'required',
       identifier: z
-        .templateLiteral([z.union([entityId, qualifiedComponent])])
-        .describe('Component or Entity.component'),
+        .templateLiteral([z.union([entityId, signalKeySchema])])
+        .describe('Component or qualified numeric field, e.g. Bell.Sound.radius'),
       effect: 'read',
       permissions: ['read'],
       argumentPermissions: { expression: ['filesystem'] },

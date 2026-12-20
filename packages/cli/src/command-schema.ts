@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { errorSchema } from './core.js'
 import { locationSchema } from './locations.js'
 import { commandSchema, contextSchema, identifier, name, type Response } from './protocol.js'
-import type { Registry } from './registry.js'
+import { jsonSchema, type Registry } from './registry.js'
 
 const { protocolVersion, requestId } = commandSchema.shape
 
@@ -31,7 +31,7 @@ export function operationSchema(
   side: 'command' | 'response' = 'command',
 ) {
   const { resource, op } = registry.resolve(verb, kind)
-  if (side === 'response') return z.toJSONSchema(envelope(op.result), { io: 'output' })
+  if (side === 'response') return jsonSchema(envelope(op.result), 'output')
   const shape = op.identifier ?? resource.identifier
   const id = shape ? z.intersection(identifier, shape) : identifier
   const { project, mode, expectedRevision } = contextSchema.shape
@@ -49,5 +49,5 @@ export function operationSchema(
       ...(op.revision && { expectedRevision }),
     }),
   })
-  return z.toJSONSchema(request, { io: 'input' })
+  return jsonSchema(request)
 }

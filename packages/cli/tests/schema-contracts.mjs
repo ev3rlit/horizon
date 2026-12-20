@@ -20,6 +20,8 @@ import {
   entity,
   event,
   game,
+  signalKeySchema,
+  referenceSiteSchema,
   rule as namedRule,
   targeted,
   when,
@@ -789,10 +791,26 @@ try {
     })
     const entry = explanation.value.diagnostics[0]
     assert.equal(entry.references.total, 6)
+    const long = 'a'.repeat(64)
+    for (const [subject, valid] of [
+      ['A.B.C', true],
+      [Array(34).fill(long).join('.'), true],
+      [Array(35).fill('x').join('.'), false],
+      ['A.' + long + 'x', false],
+    ]) {
+      const nested = structuredClone(issue)
+      const reference = nested.locations[0].reference
+      reference.examples[0].subject = subject
+      assert.equal(referenceSiteSchema.safeParse(reference).success, valid)
+      sample(keyName, 'reference subject ' + subject.length, nested, valid)
+      const target = request(['get', 'boosts', '-f', scout[4], '--target', subject])
+      assert.equal(signalKeySchema.safeParse(subject).success, valid)
+      sample(key('get', 'boost', 'command'), 'target ' + subject.length, target, valid)
+    }
     for (const [label, change] of [
       ['no rows', (v) => (v.reference.affected = 0)],
       ['unknown access', (v) => (v.reference.access = 'execute')],
-      ['invalid subject', (v) => (v.reference.examples[0].subject = 'A.B.C')],
+      ['empty field path token', (v) => (v.reference.examples[0].subject = 'A.B..C')],
       ['too many reasons', (v) => (v.reference.examples = Array(3).fill(v.reference.examples[0]))],
       ['false incomplete flag', (v) => (v.referenceIncomplete = false)],
     ]) {
@@ -1168,6 +1186,21 @@ try {
   {
     const create = ['create', 'boost', 'Cart.speed', '--duration', '3s']
     const base = await success([...create, '--value', '-1'])
+    const nested = await success([
+      'create',
+      'boost',
+      'Depot.block.count',
+      '--duration',
+      '1s',
+      '--value',
+      '3',
+    ])
+    assert.deepEqual(nested.value.target, {
+      kind: 'ref',
+      entity: 'Depot',
+      component: 'block',
+      path: ['count'],
+    })
     await success(
       [
         'create',
@@ -1199,7 +1232,7 @@ try {
     for (const argv of [
       create,
       [...create, '--value', '0', '--expression', '-'],
-      ['create', 'boost', 'Depot.block.count', '--duration', '1s', '--value', '3'],
+      ['create', 'boost', 'Depot.block..count', '--duration', '1s', '--value', '3'],
       [...named, '--mode', 'stack'],
       [...named, '--mode', 'stack', '--limit', '0'],
       [...named, '--limit', '1'],

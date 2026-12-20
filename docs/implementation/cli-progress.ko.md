@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · E7c · 보정과 마감 시각의 중첩 필드 경로 (EML-5·7·8)
+
+- `src/{boosts,contracts}.ts`에서 보정의 생성 대상·조회 필터·활성 결과에 엔진 `signalKeySchema`를 연결했다. `tests/field-timers.test.ts`의 `Bell.Sound.radius`가 생성에서 `schema.invalid`, 엔티티 조회에서 `command.result`를 냈던 것을 고쳤다(`phase-e7c-field-before.log`). `guides/commands.ko.md`에 경로 사용법을 추가했다.
+- `node --import tsx --test --test-concurrency=2 packages/cli/tests/{field-timers,deadlines,boost-authoring,effect-authoring}.test.ts` 12/12. 0.5초부터 반경 3→5, 1초 알람 1회, 스냅샷으로 1.5초에 3 복원, 알람 추가 0회. 코어 세션에서 갱신한 마감·효과의 기존 경로 검사와 통합했다. `{field-timers,command-schema,reference-report,entity-fields}`도 14/14, `tsc --noEmit -p packages/cli/tsconfig.json` 통과.
+- `npm --prefix packages/cli run test:schemas`에서 외부 Go 검사기가 `reference.examples[].subject`의 63×33 중첩 반복을 거절했다(`phase-e7c-schema.log`). `src/{command-schema,registry}.ts`의 JSON Schema 출력에서만 33개 경로 구간을 최대 11개씩 세 묶음으로 표현했다. `tests/schema-contracts.mjs`로 부모와 필드를 합쳐 64자씩 34구간, 35구간, 65자 및 빈 토큰을 실행 스키마와 대조했다. 1,049개 컴파일, 허용 1,675건, 거절 1,836건(`phase-e7c-schema2.log`). 코어가 직접 발행하는 스키마도 같은 제한을 고려해야 한다. 다음은 다중 연결과 원본 A~F 검증이다.
+
 ## 2026-12-20 KST · E7b · 새 필드 인덱스를 그래프 응답에 보존 (EML-7·8)
 
 - 코어가 `Simulation.fields`와 `graph.stored`를 추가했다. 코어 세션에서 `linked-entity.ts`와 `query.ts`도 그 계약에 맞게 갱신 중이다. 해당 작업은 포함하지 않고 `src/contracts.ts`의 게임 그래프 결과 계약을 맞췄다. `tests/stored-fields.test.ts`에서 먼저 `explain game`이 `stored`를 알 수 없는 키로 거부한 것을 확인했다(`artifacts/cli/phase-e7b-graph-before.log`).
