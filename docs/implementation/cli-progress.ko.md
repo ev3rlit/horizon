@@ -1,5 +1,11 @@
 # Everlight Verb-First CLI 개발 기록
 
+## 2026-12-20 KST · H115a · 선택한 열거값에 따라 인자 후보 제한
+
+- `packages/cli/src/conditions.ts`, `tests/{argument-choices,completion-conditions}.test.ts`, `guides/sdk.ko.md`. `conditions`의 분기에서 `choices`로 다른 인자의 허용 문자열 열거값을 좁힐 수 있다. 생략 가능 여부는 `require`와 별개다. 등록 시 누락된 필드, 열거값이 아닌 필드, 빈 목록, 중복, 자기 참조와 제외 조건 충돌을 검사한다. SDK, JSON Schema, 도움말, 완성이 같은 선언을 읽는다.
+- 추가 전 등록에 실패했다. 선택값과 생략 조합 30가지를 직접 파서와 재수입한 JSON Schema 양쪽에서 대조했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{argument-choices,argument-alternatives,completion-conditions,completion,command-schema}.test.ts` 20건 통과. 기존 조건부 명령 52개의 부분 입력 2,508가지 대조. 구조화 입력은 계약의 첫 예제도 검증에 사용할 수 있다. 사용자 정의 명령의 임의 복합 조건에 대한 완전성은 보장하지 않는다.
+- 다음은 `create joint-step`에 실제 각도·길이 단위를 적용하고 구동 채널에서 전체 예제 계층을 재구성하는 것이다.
+
 ## 2026-12-20 KST · H114c · 관절 하나의 시각별 경로와 취소
 
 - `packages/cli/src/{rigs,rig-trace}.ts`, `tests/{rig-trace.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `trace rig --joint Toe --timeline -`는 전체 입력을 읽고 요청마다 `createBuffer` 하나에 `readInto`로 계산한다. 위치 3개와 회전 4개만 행별로 복사한다. 순서·중복을 유지하고 각 행의 생략한 구동값은 첫 기준점으로 돌아간다. CLI의 단일 응답 한도는 1~4096개로 정했다.

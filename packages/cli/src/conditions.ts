@@ -8,6 +8,7 @@ const terms = z
     require: keys,
     exclude: keys,
     oneOf: z.array(z.string()).min(2).readonly().optional(),
+    choices: z.record(z.string(), z.array(z.string()).min(1).readonly()).readonly().optional(),
   })
   .readonly()
 const condition = z
@@ -24,11 +25,12 @@ type Terms = z.output<typeof terms>
 // Expand only the alternatives of a single branch, never the product of
 // independent conditions. Share these terms with schema and shell projection.
 function branches(terms?: Terms): (Terms | undefined)[] {
-  const choices = terms?.oneOf
-  if (!choices) return [terms]
-  return choices.map((key, index) => ({
+  const alternatives = terms?.oneOf
+  if (!alternatives) return [terms]
+  return alternatives.map((key, index) => ({
     require: [...(terms.require ?? []), key],
-    exclude: [...(terms.exclude ?? []), ...choices.filter((_, i) => i !== index)],
+    exclude: [...(terms.exclude ?? []), ...alternatives.filter((_, i) => i !== index)],
+    choices: terms.choices,
   }))
 }
 
@@ -65,16 +67,39 @@ function alternatives(args: z.ZodObject, { when, is, then, otherwise }: Argument
     const required = [...(terms?.require ?? [])]
     const excluded = terms?.exclude ?? []
     const names = [...required, ...excluded]
-    if (terms && (!names.length || names.includes(when) || new Set(names).size !== names.length))
+    const limited = Object.entries(terms?.choices ?? {})
+    if (
+      terms &&
+      ((!names.length && !limited.length) ||
+        names.includes(when) ||
+        new Set(names).size !== names.length)
+    )
       throw Error('Invalid condition targets for ' + when)
     for (const key of names) field(key)
     const properties: Record<string, unknown> = Object.fromEntries(
       (allowed ?? required).map((key) => [key, {}]),
     )
+    for (const [key, values] of limited) {
+      const schema = z.toJSONSchema(field(key), { io: 'input' })
+      if (
+        key === when ||
+        !schema.enum ||
+        new Set(values).size !== values.length ||
+        values.some((value) => !schema.enum?.includes(value))
+      )
+        throw Error('Invalid condition choices for ' + key)
+      properties[key] = { enum: values }
+    }
     for (const key of excluded) properties[key] = false
     properties[when] = active ? (is === undefined ? {} : { const: is }) : other
     if (active) required.push(when)
     return { type: 'object', properties, required, additionalProperties: !closed }
+  }
+  for (const terms of [then, otherwise]) {
+    if (!terms?.choices) continue
+    const keys = Object.keys(terms.choices)
+    if (!keys.length || keys.some((key) => terms.exclude?.includes(key)))
+      throw Error('Invalid condition choices for ' + when)
   }
   return {
     anyOf: [
@@ -115,7 +140,15 @@ export function completionChoices(
   const present = (set: Set<Value>) => set.size > Number(set.has(undefined))
   const fits = (terms?: Terms) =>
     !terms?.require?.some((key) => !present(domain(key))) &&
-    !terms?.exclude?.some((key) => !domain(key).has(undefined))
+    !terms?.exclude?.some((key) => !domain(key).has(undefined)) &&
+    (!terms?.choices ||
+      Object.entries(terms.choices).every(([key, choices]) => {
+        const set = domain(key)
+        return (
+          (set.has(undefined) && !terms.require?.includes(key)) ||
+          choices.some((value) => set.has(value))
+        )
+      }))
   const constraints = (rules ?? []).map((rule) => ({
     rule,
     yes: branches(rule.then),
@@ -139,18 +172,30 @@ export function completionChoices(
         }
       }
       if (!possible.size) return () => false
-      // Only obligations common to every remaining branch are certain.
+      // Retain a value (including omission) if any remaining branch
+      // accepts it. A key unrestricted on the first path needs no pruning.
       const paths = [...possible]
-      for (const key of paths[0]?.require ?? []) {
-        if (paths.every((path) => path?.require?.includes(key)) && domain(key).delete(undefined))
-          changed = true
-      }
-      for (const key of paths[0]?.exclude ?? []) {
+      const first = paths[0]
+      if (!first) continue
+      const keys = new Set([
+        ...(first.require ?? []),
+        ...(first.exclude ?? []),
+        ...Object.keys(first.choices ?? {}),
+      ])
+      for (const key of keys) {
         const set = domain(key)
-        if (paths.every((path) => path?.exclude?.includes(key)) && present(set)) {
-          set.clear()
-          set.add(undefined)
-          changed = true
+        for (const value of set) {
+          const allowed = paths.some((path) => {
+            if (value === undefined) return !path?.require?.includes(key)
+            if (path?.exclude?.includes(key)) return false
+            const choices =
+              path?.choices && Object.hasOwn(path.choices, key) ? path.choices[key] : undefined
+            return !choices || choices.includes(value)
+          })
+          if (!allowed) {
+            set.delete(value)
+            changed = true
+          }
         }
       }
     }
@@ -171,6 +216,9 @@ export function describeCondition(rule: ArgumentCondition) {
       ...(terms.require ? ['requires ' + terms.require.map(flagName).join(', ')] : []),
       ...(terms.oneOf ? ['requires exactly one of ' + terms.oneOf.map(flagName).join(', ')] : []),
       ...(terms.exclude ? ['excludes ' + terms.exclude.map(flagName).join(', ')] : []),
+      ...Object.entries(terms.choices ?? {}).map(
+        ([key, values]) => 'limits ' + flagName(key) + ' to ' + values.join(', '),
+      ),
     ].join(' and ')
   }
   const yes = rule.then ? label(rule) + ' ' + words(rule.then) : ''
@@ -194,7 +242,12 @@ export function withConditions<A extends z.ZodObject>(
       const branch = active ? rule.then : rule.otherwise
       if (!branch) continue
       const chosen = branch.oneOf?.filter((key) => Object.hasOwn(values, key))
-      const conflict = branch.exclude?.find((key) => Object.hasOwn(values, key)) ?? chosen?.[1]
+      const conflict =
+        branch.exclude?.find((key) => Object.hasOwn(values, key)) ??
+        chosen?.[1] ??
+        Object.entries(branch.choices ?? {}).find(
+          ([key, list]) => Object.hasOwn(values, key) && !list.some((choice) => choice === values[key]),
+        )?.[0]
       const key =
         conflict ??
         branch.require?.find((key) => !Object.hasOwn(values, key)) ??

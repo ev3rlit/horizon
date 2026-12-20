@@ -49,6 +49,8 @@ else console.error(result.error.code, result.error.phase, result.error.path)
 
 `operation`의 `conditions`에 인자 이름을 쓴다. `when`만 쓰면 해당 인자가 명시됐는지 확인한다. `is`를 붙이면 열거형 또는 불리언 값과 비교한다. 생략한 인자는 `otherwise`를 따른다. `require`는 모두 필요하고 `exclude`는 어느 것도 함께 지정할 수 없다. `oneOf`는 후보 중 정확히 하나를 지정한다. 예를 들어 `otherwise: { oneOf: ['value', 'expression'] }`은 숫자 0도 명시한 값으로 취급하며 식 파일과 함께 쓰면 거부한다. 여러 조건은 모두 만족해야 한다.
 
+`choices`는 해당 인자를 지정한 경우에만 허용할 열거값을 좁힌다. `{ when: 'mode', is: 'turn', then: { choices: { unit: ['deg', 'rad'] } } }`를 등록하면 회전 모드에서 각도 단위만 허용한다. 단위 필수 여부는 `require`로 따로 정한다. 후보는 원래 필드가 선언한 문자열 열거값의 일부여야 하며 중복이나 빈 목록은 거부된다. 자동 완성은 먼저 입력한 단위에 따라 모드 후보도 걸러 낸다.
+
 ```js
 import { z } from 'zod'
 import { createRegistry, execute, operation } from '@everlight/cli'

@@ -132,6 +132,7 @@ test('project every built-in option condition against all partial flag and enum 
             ...(terms?.require ?? []),
             ...(terms?.exclude ?? []),
             ...(terms?.oneOf ?? []),
+            ...Object.keys(terms?.choices ?? {}),
           ]),
         ]),
       )
@@ -142,13 +143,14 @@ test('project every built-in option condition against all partial flag and enum 
       for (const [key, field] of Object.entries<z.ZodType>(op.args.shape)) {
         if (!keys.has(key) && field.safeParse(undefined).success) continue
         const schema = z.toJSONSchema(field, { io: 'input' })
-        const samples = schema.enum ?? [
-          schema.type === 'boolean'
-            ? true
-            : schema.type === 'integer' || schema.type === 'number'
-              ? 1
-              : 'example',
-        ]
+        const samples = schema.enum ??
+          schema.examples?.slice(0, 1) ?? [
+            schema.type === 'boolean'
+              ? true
+              : schema.type === 'integer' || schema.type === 'number'
+                ? 1
+                : 'example',
+          ]
         for (const value of samples)
           assert.ok(field.safeParse(value).success, [op.verb, kind, key].join(' '))
         if (keys.has(key)) fields[key] = samples
