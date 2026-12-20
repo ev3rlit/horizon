@@ -55,7 +55,7 @@ type Reading = {
   output: Range
   space: string
   clock: Pipeline['source']['clock']
-  sampled: boolean
+  sampled: SourcePath | undefined
   trace: Trace
 }
 function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
@@ -74,7 +74,7 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
   }
   checkRange(output, [...origin, 'range'])
   if (typeof clock !== 'string') frequencyOf(clock.trigger, [...origin, 'clock', 'trigger'])
-  let sampled = false
+  let sampled: SourcePath | undefined
   for (const [i, step] of signal.steps.entries()) {
     const at = [...path, 'steps', i]
     switch (step.kind) {
@@ -82,7 +82,7 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
         // Cascaded sample-and-hold needs an actual state slot, not two labels.
         if (sampled) invalid('signal.resample', at)
         frequencyOf(step.clock.trigger, [...at, 'clock', 'trigger'])
-        sampled = true
+        sampled = at
         clock = step.clock
         trace.clock = [...at, 'clock']
         break
@@ -211,6 +211,15 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
     }
   }
   return { value, output, space, clock, sampled, trace }
+}
+
+export function projection(signal: Pipeline) {
+  const reads: Read[] = []
+  const { value, output, space, clock, sampled, trace } = walk(signal, [], reads)
+  // A read cannot create a new sample-and-hold stage. Its input can
+  // already be a published component updated on a discrete cadence.
+  if (sampled) invalid('signal.sampleRequiresState', sampled)
+  return { value, output, space, clock, reads, trace }
 }
 
 export function lower({ signal, target }: Binding, index: number) {

@@ -150,3 +150,5 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
 export const compileSignalsResult = (input: unknown, options?: CompileOptions) =>
   attempt(() => compileSignals(input, options), 'compile', 'signal.invalid')
 export type SignalPlan = ReturnType<typeof compileSignals>
+
+export { observeSignal, type SignalObservation } from './observe.js'

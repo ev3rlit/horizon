@@ -1,5 +1,11 @@
 # Everlight 엔진 개발 기록
 
+## 2026-12-20 KST · 표시기에서 같은 ECS 신호 읽기
+
+- `dd411ca` 뒤 `signals/{observe,transform,index}.ts`에 [observeSignal](../signals.ko.md#쓰기-없이-신호-읽기)을 추가했다. 출력 계약과 읽기 전용 수식을 연결하고 분기별로 중복되는 원본을 평가당 한 번만 읽는다. 표본을 유지할 상태가 필요한 `atTick`은 중첩 위치에서 거부한다. 복원된 게임이 연결 당시와 다른 단위를 공개하면 `observation.stale`에 원래 오류를 붙인다.
+- `artifacts/engine/observation-signal-red.log`에서 미구현, `observation-host-red.log`에서 외부 객체 최상위만 고정하고 내부 단위를 변경한 뒤에도 성공하던 문제를 확인했다. `composition/plan.ts`가 검증한 계약만 재사용한다. `observation-host-fix.log`에서 관련 14건·타입·코어 빌드, `observation-guide.log`에서 예제 6개, `observation-engine.log`에서 합성 648건·월드 11개, `observation-installed.log`에서 외부 ESM 설치·타입·예제가 통과했다. 소비자 파일에서는 이번 API 검사만 분리했다.
+- 다음은 `tests/ui-signal.test.tsx`의 `ui-signal-red.log` 실패 4건을 메모리·Canvas 모두에서 해결하고 `src/plugins/impact.ts`에서 체력이 내려간 시각을 0으로 삼는 동작을 연결한다. 표시 실패 뒤 이미 확정한 게임 명령이 다시 실행되어서는 안 된다.
+
 ## 2026-12-20 KST · 유효 값의 변화와 피격 시계
 
 - `ff354b9` 뒤 [changed·increased·decreased](../algebra.ko.md)를 추가했다. `composition/{dsl,fields,plan,simulation,continuation}.ts`는 관찰하는 이산 열의 전파 전후를 한 쌍으로 전달한다. 같은 단계의 상쇄와 초기화는 제외하고 `sequence`는 각 단계로 나눈다. 원자적 거부 시 연쇄된 재생·예약·출력을 함께 되돌린다. `language/links.ts`, 플러그인 접근 검사와 `animation/playhead.ts`에도 같은 참조를 사용한다.

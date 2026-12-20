@@ -122,6 +122,11 @@ export type GameGraph = {
   rules: RuleInfo[]
 }
 
+// Only engine-owned declarations reach this point after validation and
+// freezing. A host's shallow Object.freeze is not evidence of a stable port.
+const contracts = new WeakMap<Game, ReadonlyMap<string, PortContract>>()
+export const publishedPorts = (ir: Game) => contracts.get(ir)
+
 /** Resolve symbolic references and joins once. State is laid out by component,
  * densely, without allocating entityCount × componentCount cells for sparse data. */
 export function linkGame(game: Game, registry: Algebra) {
@@ -647,6 +652,7 @@ export function linkGame(game: Game, registry: Algebra) {
     })),
     rules,
   }
+  contracts.set(game, published)
   return {
     ir: game,
     registry,

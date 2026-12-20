@@ -232,3 +232,35 @@ run.dispose()
 - 결과는 `scalar` 공간의 수치 신호다. 단위는 필드가 선언한 단위를 사용하고, 안전한 범위는 조회할 수 있는 격자 전체의 최솟값과 최댓값을 사용한다. 일정한 필드에서는 두 끝이 같다. 다른 필드의 좌표로 사용할 때는 `reframe`으로 좌표계와 원점을 지정한다. 두 번째 좌표는 `steps[].z`에 같은 형식의 신호로 저장한다.
 
 `npm run test:schemas`는 Go 게임 데이터 도구에 고정된 JSON Schema 검증기로 공개 스키마를 컴파일한다. 중첩된 필드 조회가 있는 연결, 시나리오와 목표 선언에서 정상 문서와 두 번째 축이 잘못된 문서를 구분하는지 검사한다.
+
+## 쓰기 없이 신호 읽기
+
+표시기와 검사기는 `observeSignal(plan, signal)`로 게임의 공개 출력에 연결한다. 위치와 혼합 비율처럼 여러 갈래에 나타나는 같은 열은 한 번만 읽는다. 결과의 `output`은 값의 단위와 가능한 범위, `space`는 좌표계, `clock`은 시간 기준이다. `evaluate(run)`은 지금 상태를 읽어 `Result<number>`를 반환한다. 화면을 그리는 횟수는 예약 시각과 게임 상태에 영향을 주지 않는다.
+
+```js
+import assert from 'node:assert/strict'
+import { compileGame, game, at, seconds } from 'everlight-engine/composition'
+import { compilePlayhead, playhead, playWhen, track, keyframe } from 'everlight-engine/animation'
+import { animate, observeSignal } from 'everlight-engine/signals'
+import { quantity } from 'everlight-engine/units'
+
+const dial = compilePlayhead(playhead('Dial', playWhen(at(seconds(1)))))
+const spin = track('deg',
+  keyframe(seconds(0), quantity('deg', 0)),
+  keyframe(seconds(2), quantity('deg', 180)))
+const plan = compileGame(game(dial.entity))
+const angle = observeSignal(plan, animate(spin, dial.time))
+assert.equal(angle.ok, true)
+assert.equal(angle.value.output.unit, 'deg')
+assert.deepEqual(angle.value.reads, ['Dial.elapsed'])
+const run = plan.create()
+run.advanceTo(1.5)
+const before = run.snapshot()
+assert.deepEqual(angle.value.evaluate(run), {ok:true, value:45})
+assert.deepEqual(run.snapshot(), before)
+run.dispose()
+```
+
+- `expose`로 공개한 출력만 관찰한다. 변환의 중간 단계에서 단위·좌표계가 맞지 않거나 출력이 아닌 포트를 읽으면 관찰 계획을 만들 때 해당 선언 위치로 오류를 돌려준다.
+- `atTick`으로 표본을 유지하려면 `bind`로 ECS 열에 먼저 저장한다. 관찰 중에는 표본 시계를 새로 만들 수 없으므로 중첩된 분기에서도 `signal.sampleRequiresState`가 된다.
+- `evaluate`에는 `read(ref)`만 있는 호스트도 전달할 수 있다. 이때 포트 계약은 연결한 계획을 따르며 모든 원본의 범위를 검사한다. 게임 선언 `ir`도 제공하면 복원이나 구조 변경으로 계약이 바뀌었는지 값을 읽기 전에 확인한다. 계약이 달라지면 `observation.stale`의 `cause`에서 원인을 읽는다. 호스트가 값을 읽는 중 실패하면 `observation.read`에 원래 오류가 남는다.

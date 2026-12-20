@@ -191,14 +191,14 @@ try {
     const market=defineFeature(z.strictObject({name:z.string()}), ({name})=>entity(name),locateClosing)
     market({name:'Shop'})
     const cursorSignal:Signal<'s','simulation'>=cursorPlan.time
-    const cursorRun=compileGame(game(cursorPlan.entity,entity('Metered',derive('timestamp',gameTick()),derive('ticks',durationTicks(.25))))).create()
+    const cursorGame=compileGame(game(cursorPlan.entity,entity('Metered',derive('timestamp',gameTick()),derive('ticks',durationTicks(.25)))))
+    const cursorRun=cursorGame.create()
     const moved:Result<number>=cursorRun.tryAdvanceToTick(1234)
     import type { ScheduledTimer } from 'everlight-engine/composition'
     const nextTimers:Result<readonly ScheduledTimer[]>=cursorRun.timerQueue()
     // @ts-expect-error A scheduler observation is immutable.
     if (nextTimers.ok) nextTimers.value[0].due=0
     const exactInstant:number=cursorRun.tick
-    cursorRun.dispose()
     // @ts-expect-error Controls require explicit game triggers.
     playWhen('land')
     // @ts-expect-error Position is a numeric expression, not a string-encoded action.
@@ -217,6 +217,14 @@ try {
     import {animate} from 'everlight-engine/signals'
     const headSignal=signal(ref('Cabin','time'),range('s',0,60),'film')
     const cabinHeight:Signal<'m','film'>=animate(liftTrack,headSignal)
+    import {observeSignal, type SignalObservation} from 'everlight-engine/signals'
+    const projected:Result<SignalObservation<'m'>>=observeSignal(cursorGame, animate(liftTrack,cursorPlan.time))
+    if(projected.ok) {
+      const sampled:Result<number>=projected.value.evaluate(cursorRun)
+      // @ts-expect-error The published track has a length unit.
+      const degrees:'deg'=projected.value.output.unit
+    }
+    cursorRun.dispose()
     import {blend,clamp} from 'everlight-engine/signals'
     const amountSignal=signal(ref('Cabin','amount'),normalized(),'film')
     const blended:Signal<'m','film'>=blend(cabinHeight,cabinHeight,clamp(amountSignal,normalized()))
