@@ -1,0 +1,153 @@
+{
+  "runs": 3,
+  "total": 60,
+  "pass": 59,
+  "over": [
+    {
+      "count": 1000,
+      "name": "publish.medianMs",
+      "series": [
+        0.081156,
+        0.078771,
+        0.087739
+      ],
+      "baseline": 0.072667,
+      "limit": 0.0799337,
+      "actual": 0.081156
+    }
+  ],
+  "summary": [
+    {
+      "count": 100,
+      "regions": 1,
+      "peakProcessKiB": 121136,
+      "compile": {
+        "medianMs": 3.038166,
+        "p95Ms": 3.358333
+      },
+      "broadcast": {
+        "medianMs": 0.030604,
+        "p95Ms": 0.040677,
+        "sampledBytesPerTick": 40098,
+        "itemsPerSecond": 3267547
+      },
+      "targeted": {
+        "medianMs": 0.000314,
+        "p95Ms": 0.000438,
+        "sampledBytesPerTick": 577,
+        "itemsPerSecond": 3184713
+      },
+      "publish": {
+        "medianMs": 0.014781,
+        "p95Ms": 0.0185,
+        "sampledBytesPerTick": 35150,
+        "itemsPerSecond": 6765442
+      },
+      "connect": {
+        "medianMs": 3.168,
+        "p95Ms": 4.291458,
+        "sampledBytesPerTick": 4666480,
+        "itemsPerSecond": 316
+      }
+    },
+    {
+      "count": 1000,
+      "regions": 1,
+      "peakProcessKiB": 317712,
+      "compile": {
+        "medianMs": 27.791292,
+        "p95Ms": 30.527916
+      },
+      "broadcast": {
+        "medianMs": 0.12824,
+        "p95Ms": 0.215386,
+        "sampledBytesPerTick": 5722,
+        "itemsPerSecond": 7797879
+      },
+      "targeted": {
+        "medianMs": 0.000263,
+        "p95Ms": 0.000276,
+        "sampledBytesPerTick": 340,
+        "itemsPerSecond": 3802281
+      },
+      "publish": {
+        "medianMs": 0.081156,
+        "p95Ms": 0.145479,
+        "sampledBytesPerTick": 93010,
+        "itemsPerSecond": 12321948
+      },
+      "connect": {
+        "medianMs": 26.619958,
+        "p95Ms": 31.111375,
+        "sampledBytesPerTick": 42114192,
+        "itemsPerSecond": 38
+      }
+    },
+    {
+      "count": 10000,
+      "regions": 5,
+      "peakProcessKiB": 1535168,
+      "compile": {
+        "medianMs": 235.874,
+        "p95Ms": 244.955875
+      },
+      "broadcast": {
+        "medianMs": 4.017146,
+        "p95Ms": 4.175698,
+        "sampledBytesPerTick": 4258,
+        "itemsPerSecond": 2489329
+      },
+      "targeted": {
+        "medianMs": 0.001046,
+        "p95Ms": 0.001645,
+        "sampledBytesPerTick": 398,
+        "itemsPerSecond": 4780115
+      },
+      "publish": {
+        "medianMs": 1.655136,
+        "p95Ms": 1.988677,
+        "sampledBytesPerTick": 949998,
+        "itemsPerSecond": 6041800
+      },
+      "connect": {
+        "medianMs": 219.000666,
+        "p95Ms": 222.891041,
+        "sampledBytesPerTick": 411060152,
+        "itemsPerSecond": 23
+      }
+    },
+    {
+      "count": 100000,
+      "regions": 50,
+      "peakProcessKiB": 4428096,
+      "compile": {
+        "medianMs": 2302.811917,
+        "p95Ms": 2328.968208
+      },
+      "broadcast": {
+        "medianMs": 81.321833,
+        "p95Ms": 99.114042,
+        "sampledBytesPerTick": 13540,
+        "itemsPerSecond": 1229682
+      },
+      "targeted": {
+        "medianMs": 0.020143,
+        "p95Ms": 0.021619,
+        "sampledBytesPerTick": 2484,
+        "itemsPerSecond": 2482252
+      },
+      "publish": {
+        "medianMs": 39.183115,
+        "p95Ms": 40.089,
+        "sampledBytesPerTick": 9862634,
+        "itemsPerSecond": 2552120
+      },
+      "connect": {
+        "medianMs": 2731.269,
+        "p95Ms": 3415.513375,
+        "sampledBytesPerTick": 4109235896,
+        "itemsPerSecond": 18
+      }
+    }
+  ]
+}

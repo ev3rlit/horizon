@@ -171,13 +171,13 @@ Bash에서는 `source node_modules/@everlight/cli/completions/everlight.bash`를
 | `--emit-command` | 대상 명령을 실행하지 않고 정규 명령 선언 한 건을 내보낸다. [여러 명령을 하나로 합성](guides/commands.ko.md#저장한-명령으로-파이프라인-만들기)할 수 있다. |
 | `watch events --format ndjson` | 확정된 이벤트를 줄마다 한 건씩 전달한다. 중간에 실패하면 stderr에 오류 응답 한 건을 쓰고 1로 종료한다. |
 
-전달할 선언과 편집한 문서는 코어의 `declarationWriter`로 내보낸다. JSON은 한 줄로 전달하고 저장하는 파일에는 들여쓰기를 적용한다. YAML은 공유된 수식을 위치마다 펼치고 문자열에 따옴표를 붙인다. 출력기 한도는 JSON 트리 깊이 64, 노드 250,000개와 4 MiB다. 압축한 JSON이 작아도 출력 과정의 들여쓰기나 공유된 값의 확장으로 한도를 초과할 수 있다.
+전달할 선언과 편집한 문서는 코어의 `declarationWriter`로 내보낸다. JSON은 한 줄로 전달하고 저장하는 파일에는 들여쓰기를 적용한다. YAML은 공유된 수식을 위치마다 펼치고 문자열에 따옴표를 붙인다. 출력기 한도는 JSON 트리 깊이 64, 노드 250,000개와 4 MiB다. 게임의 `entities`는 엔티티별로 노드 예산을 적용한다. 압축한 JSON이 작아도 출력 과정의 들여쓰기나 공유된 값의 확장으로 한도를 초과할 수 있다.
 
 파일은 `-f` 또는 `--file`로 지정한다. `--stdin`과 `-f -`는 표준 입력으로 완결된 문서 하나를 읽는다. `.json`, `.yaml`, `.yml`을 지원한다. 표준 입력이 `{` 또는 `[`로 시작하면 JSON으로 해석한다. 중괄호를 쓴 YAML은 `--input-format yaml`로 명시한다. 중복 키, YAML 별칭, 잘린 문서, 보조 입력과의 표준 입력 중복을 거부한다. 명령은 비대화형이다. `--timeout`은 표준 입력 및 이벤트 구독의 밀리초 대기 한도다. 기본은 10,000이고 범위는 1~600,000이다. 동기 컴파일의 CPU 시간은 제한하지 않는다.
 
 ## 쓰기와 권한
 
-- `--project` 또는 `--context`로 기존 로컬 디렉터리를 선택한다. 기본값은 현재 디렉터리 `.`다. 파일과 세션은 그 범위를 사용한다. Node 호스트는 UTF-8 문서에 4 MiB, 바이너리 파일에 16 MiB의 읽기·쓰기 한도를 적용한다.
+- `--project` 또는 `--context`로 기존 로컬 디렉터리를 선택한다. 기본값은 현재 디렉터리 `.`다. 파일과 세션은 그 범위를 사용한다. Node 호스트의 기본 읽기·쓰기 한도는 UTF-8 문서 4 MiB와 바이너리 파일 16 MiB다. 엔티티 수에는 고정 상한이 없다. 큰 로컬 게임은 `EVERLIGHT_MAX_INPUT_BYTES=67108864 everlight validate game --file stations.json --json`처럼 파일과 표준 입력의 UTF-8 읽기 예산을 지정한다. 양의 안전한 정수를 바이트 단위로 받으며 쓰기·바이너리·원격 요청 한도는 그대로다.
 - [로컬 방에 주문](guides/commands.ko.md#원래-주문을-재실행하지-않고-확인하기)한 뒤 응답을 잃거나 서버가 주문을 거부하면 종료 코드 1이어도 처리 기록이 저장될 수 있다. `observed.applied`를 확인하고 같은 주문을 다시 보내기 전에 `confirm room`으로 원래 처리 결과를 조회한다.
 - `--read-only`는 조회, 비공개 실행, 계획과 지원되는 `--dry-run`만 허용한다. 저장한 명령은 호스트의 프로젝트와 권한을 변경할 수 없다. `validate command --locations`와 `--request 파일 --locations`로 오류가 발생한 요청 필드를 찾는다. `--request`에 제공한 명령은 현재 권한으로 실행되므로 출처를 확인한다.
 - 수정 시 `--expected-revision`에 원본을 읽을 때 받은 버전을 넣는다. 생성은 새 파일 전용이다. 변경안에 이미 버전이 있으면 명령에 반복하지 않아도 된다. 보통 `baseRevision`은 현재 파일, `nextRevision`은 저장 후보를 가리킨다. 세션에서는 `revision`이 결과의 버전이다. [저장 슬롯](guides/commands.ko.md#저장-슬롯-갱신하기)은 정수 저장 번호로 갱신하며 원본 세션을 고정할 때는 `--session-revision`을 함께 준다.
@@ -223,3 +223,42 @@ npm --prefix packages/cli run bench:authoring
 이 비교의 입력은 미리 작성한 파일이다. 코드 예제에는 파일 읽기와 출력 코드가 들어 있고 명령 예제는 공통 CLI가 처리한다. 바이트 수는 토큰 수와 다르다. 모델을 호출하지 않으므로 모델 생성 시간, 사용 토큰, 비용과 편집 횟수는 `null`로 둔다.
 
 `test:worlds`는 기존 배포 코어와 예제 로더를 사용해 월드별 지형·프레임·게임 상태를 비교한다. `bench`는 새 프로세스, 로드된 서비스, 엔진, 세션, 파이프라인을 구분하고 표본을 `artifacts/cli/bench.json`에 쓴다. 선택 검사 `test:studio`와 `test:studio-live`는 로컬 Vite, Playwright와 Chrome을 사용한다. 전자는 GUI 저장본과 선언 검사 창에서 실제로 선택되는 오류 위치를 CLI와 대조한다. 후자는 임시 사본에서 실제 파일 갱신과 화면 변화, 미저장 편집 충돌을 검사한다. `npm --prefix packages/cli run test:browser`는 설치본에서 [SDK Worker](examples/worker.mjs)를 번들로 만들고 오프라인 Chrome에서 실행해 CLI와 응답을 대조한다. 브라우저를 사용하는 검사에서는 `CHROMIUM_PATH`로 Chrome 실행 파일을 지정할 수 있다.
+
+## 게임 실행 계획 설명
+
+`explain`은 선언을 연결하고 입력을 보내거나 시뮬레이션을 시작하지 않는다. `plan`은 전체 개요, `dependencies`는 읽기·쓰기와 충돌 가능성, `effects`는 후보 변경·발행·실패·복구 위치, `optimization`은 적용·보류한 최적화와 판단 근거를 보여 준다. 네 명령 모두 SDK의 `GamePlan.explain`과 같은 ID와 보고서 스키마를 쓴다.
+
+```sh
+everlight explain plan works/expedition.compose.yaml --locations --json
+everlight explain dependencies works/expedition.compose.yaml --unit Scout.speed --json
+everlight explain effects --file works/expedition.compose.yaml --unit 'Scout#1' --json
+everlight explain optimization works/expedition.compose.yaml --offset 0 --limit 10
+```
+
+입력은 파일 위치, `--file`, `--stdin` 또는 `--session` 중 하나로 선택한다. `--unit`에는 규칙 또는 값의 ID를 쓰며 페이지 이동에는 `--offset`과 `--limit`을 쓴다. 한 번에 1~200개를 조회한다. `--locations`는 파일과 표준 입력의 원문 위치를 보고서에 덧붙인다. 각 리소스에는 읽기·쓰기 개수와 처음 8개 ID를 표시한다. 외부 연산을 포함하면 접근 범위를 미상으로 표시한다.
+
+### 실행된 계산과 변경 이유
+
+```sh
+everlight explain cause Scout.speed works/expedition.compose.yaml --replay works/expedition.replay.json --at 5.5s --locations --json
+everlight inspect telemetry works/expedition.compose.yaml --replay works/expedition.replay.json --at 5.5s --level summary --json
+```
+
+`explain cause`는 실제 읽은 값, 계산, 이전 변경과 대기 후 재개를 하나의 기록에서 찾는다. `inspect telemetry`는 집계와 남아 있는 전체 기록을 반환한다. 두 명령의 기본 수집 수준은 `detail`이다. `--level off|summary|detail`, `--capacity 2048`, `--sample-every 1`로 조정한다. 보관 한도는 1~65,536개다. `coverage: partial`이거나 `omitted`가 양수이면 표시되지 않은 기록이 있을 수 있다. `--locations`를 지정하면 원문 경로별 파일과 위치도 반환한다.
+
+### 신호 연결과 월드 재생
+
+`edit signals`는 대상 기준으로 입력이나 변환 단계만 수정할 수 있다. 다음 예시는 중력의 입력을 `Player.tension`으로 교체하고 1초 시점의 값 15.5를 조회한다. 원본 파일은 그대로 남는다.
+
+```sh
+printf '%s\n' '{"kind":"source","target":{"kind":"ref","entity":"Body","component":"gravity"},"source":{"ref":{"kind":"ref","entity":"Player","component":"tension"},"range":{"unit":"normalized","min":0,"max":1},"clock":"behavior","space":"scalar"}}' |
+  everlight edit signals -f packages/cli/examples/gravity.signals.yaml --with - --pass-through |
+  everlight explain cause Body.gravity --stdin --at 1s --json
+```
+
+에디터에서 내보낸 [월드와 녹음](../../docs/measurements/semantic-kernel/authoring/)도 읽을 수 있다. 월드에서 `--replay`는 편집 시 작성한 입력을 포함한 전체 기록이다. 원본 입력을 다시 더하지 않는다. `--tick`은 정수 틱을 지정한다.
+
+```sh
+dir=docs/measurements/semantic-kernel/authoring
+everlight explain cause Pilot.Health -f "$dir/flight.world.json" --replay "$dir/recording.json" --tick 625000 --locations --json
+```

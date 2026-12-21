@@ -179,7 +179,7 @@ console.log(copy.ir.entities[0].id)
 
 `declarationWriter('json')`과 `declarationWriter('yaml')`은 선언을 받아 `Result<string>`을 반환하는 함수입니다. `flatMap(encode)`로 앞 단계의 실패를 보존할 수 있습니다. 같은 수식 객체를 여러 곳에 써도 각 위치에 내용을 풀어 씁니다. 따라서 별칭을 허용하지 않는 읽기 함수로 다시 열고 각 위치를 따로 진단할 수 있습니다. 출력할 때 서식과 주석은 보존하지 않습니다.
 
-깊이 64, 펼친 값 25만 개, UTF-8 출력 4 MiB 안에서 사용하세요. 순환 참조는 `declaration.cycle`, 중간이 비어 있는 배열과 함수·접근자·유한하지 않은 수 등은 `declaration.value`, 한도 초과는 `declaration.limit`으로 위치를 알려 줍니다. 선언 자체의 의미는 `compileGameResult` 등 해당 도메인 컴파일러로 검사하세요.
+깊이 64, 펼친 값 25만 개를 검사합니다. 게임의 `entities` 배열에서는 각 엔티티에 값 25만 개를 따로 적용합니다. UTF-8 출력은 기본 4 MiB이며 큰 로컬 파일은 `declarationWriter('json', { maxBytes: 64 * 1024 * 1024 })`처럼 바이트 예산을 지정하세요. 순환 참조는 `declaration.cycle`, 중간이 비어 있는 배열과 함수·접근자·유한하지 않은 수 등은 `declaration.value`, 한도 초과는 `declaration.limit`으로 위치를 알려 줍니다. 선언 자체의 의미는 `compileGameResult` 등 해당 도메인 컴파일러로 검사하세요.
 
 다음 선언은 두 가지 함수를 이름으로 선택합니다.
 
@@ -204,7 +204,7 @@ compose:
 - `plan.ir`와 `plan.graph`는 읽기 전용 스냅샷입니다. 그래프는 컬럼 배치, 관계, 제약, 읽기·쓰기, 출력과 원본 경로를 노출합니다. 지형, 바위, 식생, 건축물, 노이즈 생성도 같은 위상 정렬을 사용합니다.
 - 월드의 `bind`는 구름량, 대기 밀도, 태양 방위각·고도, 블룸, 노출에 변화량을 더합니다. 결과는 엔진의 허용 범위로 제한됩니다. 지형을 다시 생성하지 않고 기본 조명 설정을 유지합니다. 블룸 기본값 0은 해당 패스를 끈다는 뜻입니다. 날씨에 양수 보정이 있어도 꺼진 블룸은 다시 켜지지 않습니다.
 - 현재 실행 계획은 정적인 엔티티 구성과 이름 붙은 단일 대상 관계, 숫자 입력을 지원합니다. 렌더러와 접촉 계산, GPU 버퍼, 오디오 장치의 구현은 실행 어댑터에 남습니다. 호스트 함수나 실행 중인 GPU 자원이 JSON으로 저장되지는 않습니다.
-- 한 문서는 최대 8,192개 엔티티, 256개 시스템, 한 리플레이는 4,096개 입력을 지원합니다. 한 번의 시간 이동은 타이머 실행 100,000회, 활성 보정은 16,384개로 제한됩니다. 시간 간격은 최소 1 ms입니다. 이 값들은 입력 한도이며 성능 측정치는 아닙니다.
+- 한 게임 선언의 엔티티 수에는 고정 상한이 없습니다. 구조 변경 후와 저장·복원 시에도 같은 원칙을 적용합니다. 실제 수용량은 가용 메모리와 규칙·관계의 전개 비용에 따라 달라집니다. [단일 게임 10만 개 검증](implementation/semantic-kernel.ko.md#단일-게임의-엔티티-수)을 참고하세요. 한 게임은 최대 256개 시스템, 한 리플레이는 4,096개 입력을 지원합니다. 한 번의 시간 이동은 타이머 실행 100,000회, 활성 보정은 16,384개로 제한됩니다. 시간 간격은 최소 1 ms입니다. 이 값들은 입력 한도이며 성능 측정치는 아닙니다.
 
 ## 검증
 
@@ -225,3 +225,28 @@ npm run bench:composition
 `test:composition`은 선언의 합성 법칙, 단위, 관계와 제약, 순환, 시각 경계, 난수 재현, JSON·YAML 동치, 실제 월드와 보행 어댑터를 검사합니다. Studio 검사는 실제 브라우저에서 내보낸 프레임과 저장한 문서를 사용합니다. `test:composition:worlds`는 11개 작품을 각각 열고 `artifacts/composition/index.html`에 비교 갤러리를 만듭니다. 시스템 Chrome을 사용하려면 `CHROMIUM_PATH`를 지정하세요. `test:consumer`는 별도 디렉터리에 tarball을 설치하고 이 문서의 JavaScript 예제와 타입, 스키마, 두 CLI를 검사합니다.
 
 `test:frame-pipeline`은 WebGPU와 WebGL2로 블룸을 껐을 때의 패스, 출력, 자원 복구를 확인합니다. `bench:composition`은 관측소를 64개, 1,024개, 4,096개로 늘려 가며 대상이 지정된 입력 8,192건의 처리 시간을 측정합니다. 이벤트별로 전체 구독자와 대상별 구독자를 미리 구분합니다. 한 번 예열한 뒤 다섯 번의 측정값과 중앙값을 내고 매회 모든 관측소의 파생 값을 대조합니다. 컴파일 시간은 따로 기록하며 렌더링과 입출력 시간은 제외합니다.
+
+## 실행 계획과 상태 변화의 원인 조회하기
+
+같은 `createGameCompiler()`를 유지하면 다음 `compile`에서 변경된 부분과 재사용한 부분을 `report`로 확인할 수 있다. `plan.explain`은 실행 전에 내린 판단을, `sim.explainCause`는 실제로 확정한 값의 근거를 보여 준다.
+
+```js
+import { component, createGameCompiler, entity, event, game, increment, ref, when } from 'everlight-engine/composition'
+
+const source = game(entity('Pilot', component('Health', 100),
+  when(event('wound'), increment('Health', -15))))
+const compiler = createGameCompiler()
+const { plan } = compiler.compile(source, {
+  telemetry: { level: 'detail', sampleEvery: 1, capacity: 256 },
+})
+const explanation = plan.explain({ topic: 'plan' })
+if (!explanation.ok) throw Error(explanation.error.code)
+const sim = plan.create()
+for (let i = 0; i < 3; i++) sim.send('wound')
+const cause = sim.explainCause(ref('Pilot', 'Health'))
+if (!cause.ok) throw Error(cause.error.code)
+console.log(cause.value.value)
+sim.dispose()
+```
+
+`sim.telemetry()`의 집계와 인과 기록은 [공통 스키마](schemas.ko.md)로 읽는다. `coverage`와 `omitted`를 함께 보고 기록이 없는 부분은 추측하지 않는다. `timeline`에서 정확한 정수 시각까지 재생할 때는 `tryPlayToTick`을 사용한다. `publisher`에 연결한 외부 수신자가 실패하면 확정된 상태가 남으므로 동일 입력을 다시 보내지 않는다. 전달 키와 수신자의 중복 처리 계약에 따라 미전달 건만 재시도한다.

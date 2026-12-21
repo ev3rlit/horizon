@@ -26,6 +26,8 @@ export {
 } from '../../../src/engine/ai/index.js'
 export {
   compileSignalsResult,
+  editSignals,
+  signalEditSchema,
   cadence,
   signalsSchema,
   wiringSchema,
@@ -161,6 +163,13 @@ export {
   changeSchema,
   type StructuralChange,
   compareReplays,
+  telemetryOptionsSchema,
+  telemetryReportSchema,
+  causeReportSchema,
+  type TelemetryOptions,
+  explanationOptionsSchema,
+  planExplanationSchema,
+  type ExplanationOptions,
   compileGame,
   compileGameResult,
   referenceReport,

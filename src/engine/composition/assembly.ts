@@ -1,3 +1,4 @@
+import { checkGameTree } from './game-tree.js'
 import { checkTree, sameData } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
 import type { GamePart } from './dsl.js'
@@ -195,7 +196,7 @@ export function assembleGame(
   const source: Game = { version: 1, entities: [], systems: [] }
   for (const [part, node] of parts.entries()) {
     if ('version' in node) {
-      checkTree(node)
+      checkGameTree(node)
       const fragment = gameSchema.parse(node)
       if (fragment.types)
         mergeDefinitions((source.types ??= {}), fragment.types, ['parts', part, 'types'])
@@ -205,7 +206,7 @@ export function assembleGame(
         for (const group of ['entities', 'systems'] as const)
           for (let i = 0; i < fragment[group].length; i++)
             record(group, source[group].length + i, part, i)
-      source.entities.push(...fragment.entities)
+      for (const entity of fragment.entities) source.entities.push(entity)
       source.systems.push(...fragment.systems)
       if (fragment.catalog) {
         if (source.catalog && !sameData(source.catalog, fragment.catalog))
@@ -236,6 +237,6 @@ export function assembleGame(
       source.systems.push(node)
     } else throw new TypeError('game에는 엔티티, 시스템, 게임 선언을 합성할 수 있습니다.')
   }
-  checkTree(source)
+  checkGameTree(source)
   return collectDefinitions(gameSchema.parse(source))
 }

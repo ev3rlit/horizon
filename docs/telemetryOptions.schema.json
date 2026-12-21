@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "level": {
+      "default": "off",
+      "type": "string",
+      "enum": [
+        "off",
+        "summary",
+        "detail"
+      ]
+    },
+    "capacity": {
+      "default": 2048,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65536
+    },
+    "sampleEvery": {
+      "default": 1,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,6 +1,8 @@
 import { attempt, EngineFault } from '../result.js'
-import { checkTree, freeze } from '../declarations.js'
+import { checkGameTree } from '../composition/game-tree.js'
+import { freeze } from '../declarations.js'
 import { world } from '../composition/world.js'
+import type { CompileOptions } from '../composition/algebra.js'
 import { compileGameResult, type SimulationOptions } from '../composition/simulation.js'
 import type { World } from '../world.js'
 import { domainSchema } from './schema.js'
@@ -12,10 +14,10 @@ export * from './motion.js'
 export { domainFeatures } from './features.js'
 export * from './schema.js'
 
-export function compileDomain(source: unknown) {
-  checkTree(source)
+export function compileDomain(source: unknown, options?: CompileOptions) {
+  checkGameTree(source)
   const ir = freeze(domainSchema.parse(source))
-  const result = compileGameResult(ir.game)
+  const result = compileGameResult(ir.game, options)
   if (!result.ok) throw new EngineFault({ ...result.error, path: ['game', ...result.error.path] })
   const game = result.value
   const { connect, present } = linkDomain(game, ir)
@@ -31,6 +33,6 @@ export function compileDomain(source: unknown) {
     },
   })
 }
-export const compileDomainResult = (source: unknown) =>
-  attempt(() => compileDomain(source), 'compile', 'domain.invalid')
+export const compileDomainResult = (source: unknown, options?: CompileOptions) =>
+  attempt(() => compileDomain(source, options), 'compile', 'domain.invalid')
 export type DomainPlan = ReturnType<typeof compileDomain>

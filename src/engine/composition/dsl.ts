@@ -496,4 +496,4 @@ export const systemResult = (id: string, query: string[], ...parts: ResultPart<R
     checkTree(query)
     return gameSchema.shape.systems.element.parse(system(id, query, items))
   })
-export const gameResult = (...parts: ResultPart<GamePart>[]) => withParts(parts, assembleGame)
+export const gameResult = (...parts: ResultPart<GamePart>[]) => withParts(parts, assembleGame, 'game')

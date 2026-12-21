@@ -1,9 +1,18 @@
+import type { Algebra } from '../composition/algebra.js'
+import { scheduler } from './schedule.js'
+export {
+  trialScheduleSchema,
+  type TrialSchedule,
+  type ScheduleOptions,
+  type ScheduledTrials,
+  type TrialChanges,
+} from './schedule.js'
 import { keyOf } from '../composition/plan.js'
 import { compileGameResult } from '../composition/simulation.js'
 import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
 import { readTrials, type TrialReport } from './schema.js'
 import { capture, collect } from './capture.js'
-import { dispatchTrials, type TrialPool, type DispatchOptions } from './dispatch.js'
+import { dispatchTrials } from './dispatch.js'
 export type { TrialPool, DispatchOptions } from './dispatch.js'
 export { maxTrialWorkers } from './dispatch.js'
 export * from './schema.js'
@@ -16,9 +25,9 @@ function invalid(code: string, path: SourcePath): never {
   throw new EngineFault(issue(code, { phase: 'compile', path }))
 }
 
-export function compileTrials(source: unknown) {
+export function compileTrials(source: unknown, options: { algebra?: Algebra } = {}) {
   const ir = readTrials(source)
-  const game = unwrap(compileGameResult(ir.game), ['game'])
+  const game = unwrap(compileGameResult(ir.game, { algebra: options.algebra }), ['game'])
   const names = new Set<string>()
   for (const [i, signal] of ir.signals.entries()) {
     if (!signal.entity || !game.has(signal)) invalid('trial.signal', ['signals', i])
@@ -36,15 +45,18 @@ export function compileTrials(source: unknown) {
       yield { id: ir.runs[index].id, result: capture(plan, ir.signals, index) }
     }
   }
+  const run = (): Result<TrialReport> => attempt(() => collect(observe()), 'runtime', 'trial.failed')
   return Object.freeze({
     ir,
     game,
-    run: (): Result<TrialReport> => attempt(() => collect(observe()), 'runtime', 'trial.failed'),
-    dispatch: (pool: TrialPool, options?: DispatchOptions) => dispatchTrials(ir, plans, pool, options),
+    run,
+    ...scheduler(ir, game.graph, plans[0], run, (pool, options, partition) =>
+      dispatchTrials(ir, plans, pool, options, partition),
+    ),
   })
 }
-export const compileTrialsResult = (source: unknown) =>
-  attempt(() => compileTrials(source), 'compile', 'trial.invalid')
+export const compileTrialsResult = (source: unknown, options?: { algebra?: Algebra }) =>
+  attempt(() => compileTrials(source, options), 'compile', 'trial.invalid')
 export type TrialPlan = ReturnType<typeof compileTrials>
 
 export function executeTrials(source: unknown): Result<TrialReport> {

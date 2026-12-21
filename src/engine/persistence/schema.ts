@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { checkGameTree, checkSnapshotTree } from '../composition/game-tree.js'
 import { checkTree, freeze } from '../declarations.js'
 import { id, referenceSchema, type Ref } from '../composition/schema.js'
 import { snapshotSchema } from '../composition/snapshot.js'
@@ -51,8 +52,8 @@ export const saveSchema = z.strictObject({
 })
 export type Save = z.infer<typeof saveSchema>
 export function readSave(doc: unknown): Save {
-  checkTree(doc, 4_000_016, 81)
+  checkSnapshotTree(doc, 'save')
   const saved = saveSchema.parse(doc)
-  checkTree(saved.snapshot.game)
+  checkGameTree(saved.snapshot.game)
   return freeze(saved)
 }

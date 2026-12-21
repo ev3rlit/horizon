@@ -1,3 +1,4 @@
+import { requestedTick } from './input.js'
 import { diagnosticLimit } from '../diagnostic-page.js'
 import { EngineFault, type EngineIssue } from '../result.js'
 import type { ErrorHandling, Simulation } from './simulation.js'
@@ -33,10 +34,13 @@ export function playbackHistory() {
  * the scheduler or replay cursor actually consumed that unit of work.
  * Never retry a clock sample, delivery failure, cancellation or invariant. */
 export function advancePlayback(run: Simulation, through: number) {
+  advancePlaybackToTick(run, requestedTick(through, run.tick))
+}
+export function advancePlaybackToTick(run: Simulation, through: number) {
   for (;;) {
     const cursor = run.replayCursor
     try {
-      run.advanceTo(through)
+      run.advanceToTick(through)
       return
     } catch (failure) {
       if (!(failure instanceof EngineFault)) throw failure

@@ -28,6 +28,22 @@ export function gamePanel(
   })
 }
 export const authorTools = [
+  gamePanel('rule-graph', '규칙 그래프', [430, 510], ['inspect'], ['read']),
+  gamePanel(
+    'execution-trace',
+    '실행 추적',
+    [460, 530],
+    ['inspect', 'start', 'pause', 'resume', 'restart', 'latest', 'stop'],
+    ['read', 'run'],
+  ),
+  declarePanel({
+    id: 'execution-metrics',
+    title: '실행 지표',
+    version: 1,
+    renderer: 'execution-metrics',
+    size: [360, 360],
+    commands: ['dock', 'duplicate', 'close', 'inspect'],
+  }),
   gamePanel(
     'runtime-inspector',
     '실행 인스펙터',

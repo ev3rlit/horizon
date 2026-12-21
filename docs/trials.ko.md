@@ -98,3 +98,30 @@ const report = await plan.dispatch(webWorkers(2))
 ## 실행 비용 확인하기
 
 `npm run bench:trials`는 같은 선언에서 순차 실행과 작업자 4개 실행을 ABBA 순서로 세 번 반복합니다. 시간에 작업자 시작·게임 재컴파일·데이터 복사·검사·종료를 포함합니다. 매회 입항 횟수로 계산한 독립적인 기대값과 전체 보고서를 대조합니다. [최대 상주 메모리](https://nodejs.org/docs/latest-v24.x/api/process.html#processresourceusage)는 각 모드를 별도 프로세스에서 한 번 실행해 측정합니다. 짧은 실행은 작업자 시작 비용이 커서 기본 순차 실행을 권합니다.
+
+## 같은 선언의 실행 방식 선택과 워커 재사용
+
+`plan.select({ pool })`는 입력을 실행하지 않고 선택 근거와 작업별 실행 번호를 반환합니다. `await plan.schedule({ mode, pool })`은 성공하면 `value.schedule`과 `value.report`를 제공합니다. 기본 `auto`는 연결된 사건별 규칙 수, 입력과 표본 수, 워커 준비 여부를 고려합니다. `serial` 또는 `parallel`로 같은 계획을 비교할 수 있습니다. 워커가 없거나 호스트 연산이 포함되면 순차 경로를 사용합니다. 한 게임의 확정 순서는 그대로 유지합니다.
+
+여러 녹음은 녹음 단위로 나눕니다. 녹음이 하나여도 같은 구성의 엔티티가 수치 입력을 함께 받고, 각자 자신의 값만 쓰거나 계산한다면 행 단위 분할을 시도합니다. `jobs[].rows`의 `start`는 포함하고 `end`는 제외합니다. 계산 범위를 증명하기 어렵거나 사건 방출, 시간 규칙, 관계 또는 교차 참조가 있으면 순차로 실행합니다. 원시 `dispatch`의 분할 단위는 기존대로 녹음입니다.
+
+```js
+import { component, entity, game, ref } from 'everlight-engine/composition'
+import { compileTrials, seeds, trials } from 'everlight-engine/trials'
+import { nodeTrialPool } from 'everlight-engine/trials/node'
+
+const source = game(entity('Port', component('stock', 7)))
+const plan = compileTrials(trials(source, ref('Port', 'stock'), seeds('day', { through: 1 }, 3, 8)))
+const pool = nodeTrialPool(2)
+try {
+  const result = await plan.schedule({ pool })
+  if (!result.ok) throw Error(result.error.code)
+  console.log(result.value.schedule.reason, result.value.report.length, pool.inspect())
+} finally {
+  await pool.close()
+}
+```
+
+`nodeTrialPool`은 요청을 받을 때 필요한 만큼만 워커를 시작합니다. 같은 계획과 같은 분할은 워커별로 최근 하나를 보관해 재사용합니다. 사용 중인 슬롯에 동시에 다른 요청을 넣으면 `worker.busy`를 원인으로 보고합니다. 중단되거나 종료된 작업은 임의로 다시 실행하지 않습니다. `nodeWorkers`는 기존처럼 요청 종료 시 워커를 정리합니다.
+
+`await plan.edit(sim, (trace, id, index) => commands, { pool })`는 실행별 결과를 선언 순서로 받아 하나의 구조 편집으로 제출합니다. 콜백은 외부 효과 없이 명령 배열만 반환해야 합니다. 모든 결과가 확인된 뒤 콜백을 호출하며, 미처리 오류가 있는 실행은 편집에 사용하지 않습니다. 시작 시점의 구조 세대 검사 한 건을 포함해 기존 편집 한도를 적용합니다. 실행 결과가 다른 수치에 의존하면 게임의 검증 규칙도 함께 선언하세요.

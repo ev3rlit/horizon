@@ -1,0 +1,29 @@
+{
+  "frozenAt": "2026-12-21T10:40:38+00:00",
+  "base": "5b2f5e3fdd28214fd2e78f16989e280bfd75993a",
+  "engine": {
+    "count": 272,
+    "sha256": "0f4f46a1c219a8f9cb62196e86e8f1540d6cac1a2bd37683d5376121ab736a11"
+  },
+  "package": "everlight-engine-0.2.0.tgz",
+  "packageSha256": "ab16b13744098d364a08d906b770a7677e6efa6fed9653a6e5a266a1e85a3d1a",
+  "contents": {
+    "count": 1322,
+    "sha256": "7a77975a28a18eb313f20f4a9b79f4e3e560db23b446d11a46c345a9febb2bd6"
+  },
+  "publicDocs": {
+    "count": 90,
+    "sha256": "b911413ccef87fe05a479763cca8106a30913ed8f4576d4185f72ce33651747d"
+  },
+  "dependencies": {
+    "everlight-engine": "0.2.0",
+    "jsonc-parser": "3.3.1",
+    "temporal-polyfill": "1.0.8",
+    "temporal-spec": "1.0.1",
+    "temporal-utils": "1.0.4",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "node": "v24.18.0",
+  "npm": "11.16.0"
+}

@@ -87,3 +87,12 @@ npm run test:consumer
 ```
 
 첫 명령은 선택한 표준 항목마다 `docs/이름.schema.json`을 쓴다. 나머지 검사는 Go의 독립 JSON Schema 검증, JSON·YAML 자동완성과 진단, 실제 표준 입출력 서버 및 설치된 패키지의 공개 경로를 대조한다.
+
+## Semantic Kernel의 공통 자료형
+
+| 작업 | JSON Schema |
+| --- | --- |
+| 합성과 편집 | [연결 계약](connection.schema.json), [확장 이력](expansion.schema.json), [신호 편집](signalEdit.schema.json) |
+| 컴파일과 실행 | [컴파일 보고서](compilation.schema.json), [계획 설명](explanation.schema.json), [실행 분할](trialSchedule.schema.json) |
+| 외부 효과 | [수신자 정책](publisher.schema.json), [전달 기록](publication.schema.json) |
+| 관측 | [수집 설정](telemetryOptions.schema.json), [실행 기록](telemetry.schema.json), [상태 원인](cause.schema.json) |

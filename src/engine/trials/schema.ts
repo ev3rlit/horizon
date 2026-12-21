@@ -12,6 +12,7 @@ import {
 import { recordingSchema, type Recording } from '../composition/recording.js'
 import { outputSchema, effectChangeSchema, decisionSchema } from '../composition/events.js'
 import { errorSchema, resultSchema } from '../result.js'
+import { gameTable } from '../composition/game-tree.js'
 import { freeze, walkData } from '../declarations.js'
 
 const run = z.strictObject({ kind: z.literal('trial'), id, recording: recordingSchema })
@@ -47,7 +48,7 @@ export function trials(base: Game | Trials, ...parts: Part<Trial | Ref>[]): Tria
   return readTrials({ kind: 'trials', version: 1, game, signals, runs })
 }
 export function readTrials(source: unknown): Trials {
-  walkData(source, { independent: (path) => path.length === 1 && path[0] === 'game' })
+  walkData(source, { table: gameTable, independent: (path) => path.length === 1 && path[0] === 'game' })
   return freeze(trialsSchema.parse(source))
 }
 

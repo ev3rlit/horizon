@@ -1,0 +1,482 @@
+[
+  {
+    "count": 100,
+    "name": "peakProcessKiB",
+    "reference": 121200,
+    "limit": 133320,
+    "actual": 121136,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "compile.medianMs",
+    "reference": 3.023875,
+    "limit": 3.3262625,
+    "actual": 3.038166,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "compile.p95Ms",
+    "reference": 3.568083,
+    "limit": 4.2816996000000005,
+    "actual": 3.358333,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "broadcast.medianMs",
+    "reference": 0.031021,
+    "limit": 0.035979000000000004,
+    "actual": 0.030604,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "broadcast.p95Ms",
+    "reference": 0.044052,
+    "limit": 0.06136400000000001,
+    "actual": 0.040677,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "broadcast.sampledBytesPerTick",
+    "reference": 40380,
+    "limit": 59670.984422781534,
+    "actual": 40098,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "targeted.medianMs",
+    "reference": 0.000294,
+    "limit": 0.0003234,
+    "actual": 0.000314,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "targeted.p95Ms",
+    "reference": 0.000423,
+    "limit": 0.0005076,
+    "actual": 0.000438,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "targeted.sampledBytesPerTick",
+    "reference": 387,
+    "limit": 623.067786874872,
+    "actual": 577,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "publish.medianMs",
+    "reference": 0.014771,
+    "limit": 0.016458999999999998,
+    "actual": 0.014781,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "publish.p95Ms",
+    "reference": 0.018,
+    "limit": 0.021599999999999998,
+    "actual": 0.0185,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "publish.sampledBytesPerTick",
+    "reference": 40626,
+    "limit": 59975.65674114143,
+    "actual": 35150,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "connect.medianMs",
+    "reference": 3.079917,
+    "limit": 3.5048329999999996,
+    "actual": 3.168,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "connect.p95Ms",
+    "reference": 4.503208,
+    "limit": 5.4038496,
+    "actual": 4.291458,
+    "pass": true
+  },
+  {
+    "count": 100,
+    "name": "connect.sampledBytesPerTick",
+    "reference": 4714008,
+    "limit": 5317080,
+    "actual": 4666480,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "peakProcessKiB",
+    "reference": 317792,
+    "limit": 349571.2,
+    "actual": 317712,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "compile.medianMs",
+    "reference": 26.817,
+    "limit": 29.653750000000002,
+    "actual": 27.791292,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "compile.p95Ms",
+    "reference": 29.791958,
+    "limit": 35.7503496,
+    "actual": 30.527916,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "broadcast.medianMs",
+    "reference": 0.126385,
+    "limit": 0.1390235,
+    "actual": 0.12824,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "broadcast.p95Ms",
+    "reference": 0.223844,
+    "limit": 0.27574,
+    "actual": 0.215386,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "broadcast.sampledBytesPerTick",
+    "reference": 5596,
+    "limit": 16788,
+    "actual": 5722,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "targeted.medianMs",
+    "reference": 0.000264,
+    "limit": 0.0002904,
+    "actual": 0.000263,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "targeted.p95Ms",
+    "reference": 0.000269,
+    "limit": 0.0003228,
+    "actual": 0.000276,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "targeted.sampledBytesPerTick",
+    "reference": 421,
+    "limit": 667.2194143441983,
+    "actual": 340,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "publish.medianMs",
+    "reference": 0.072667,
+    "limit": 0.0799337,
+    "actual": 0.081156,
+    "pass": false
+  },
+  {
+    "count": 1000,
+    "name": "publish.p95Ms",
+    "reference": 0.147042,
+    "limit": 0.1764504,
+    "actual": 0.145479,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "publish.sampledBytesPerTick",
+    "reference": 92630,
+    "limit": 121847.76993543484,
+    "actual": 93010,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "connect.medianMs",
+    "reference": 25.675708,
+    "limit": 28.590125999999998,
+    "actual": 26.619958,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "connect.p95Ms",
+    "reference": 29.427458,
+    "limit": 35.3129496,
+    "actual": 31.111375,
+    "pass": true
+  },
+  {
+    "count": 1000,
+    "name": "connect.sampledBytesPerTick",
+    "reference": 41708632,
+    "limit": 45879495.2,
+    "actual": 42114192,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "peakProcessKiB",
+    "reference": 1537120,
+    "limit": 1690832,
+    "actual": 1535168,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "compile.medianMs",
+    "reference": 234.827208,
+    "limit": 258.3099288,
+    "actual": 235.874,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "compile.p95Ms",
+    "reference": 250.702667,
+    "limit": 300.8432004,
+    "actual": 244.955875,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "broadcast.medianMs",
+    "reference": 4.145667,
+    "limit": 4.866352999999999,
+    "actual": 4.017146,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "broadcast.p95Ms",
+    "reference": 4.495021,
+    "limit": 5.394025200000001,
+    "actual": 4.175698,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "broadcast.sampledBytesPerTick",
+    "reference": 4698,
+    "limit": 16590,
+    "actual": 4258,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "targeted.medianMs",
+    "reference": 0.001052,
+    "limit": 0.001192,
+    "actual": 0.001046,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "targeted.p95Ms",
+    "reference": 0.001753,
+    "limit": 0.0021036,
+    "actual": 0.001645,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "targeted.sampledBytesPerTick",
+    "reference": 242,
+    "limit": 428.6761902332486,
+    "actual": 398,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "publish.medianMs",
+    "reference": 1.778063,
+    "limit": 2.1315649999999997,
+    "actual": 1.655136,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "publish.p95Ms",
+    "reference": 2.01075,
+    "limit": 2.4128999999999996,
+    "actual": 1.988677,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "publish.sampledBytesPerTick",
+    "reference": 1021780,
+    "limit": 1166800,
+    "actual": 949998,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "connect.medianMs",
+    "reference": 217.557209,
+    "limit": 239.3129299,
+    "actual": 219.000666,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "connect.p95Ms",
+    "reference": 220.66375,
+    "limit": 264.7965,
+    "actual": 222.891041,
+    "pass": true
+  },
+  {
+    "count": 10000,
+    "name": "connect.sampledBytesPerTick",
+    "reference": 413538928,
+    "limit": 454892820.8,
+    "actual": 411060152,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "peakProcessKiB",
+    "reference": 4426784,
+    "limit": 4869462.4,
+    "actual": 4428096,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "compile.medianMs",
+    "reference": 2293.107292,
+    "limit": 2522.4180212,
+    "actual": 2302.811917,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "compile.p95Ms",
+    "reference": 2308.6895,
+    "limit": 2770.4274,
+    "actual": 2328.968208,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "broadcast.medianMs",
+    "reference": 101.780594,
+    "limit": 111.95865339999999,
+    "actual": 81.321833,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "broadcast.p95Ms",
+    "reference": 127.183562,
+    "limit": 152.6202744,
+    "actual": 99.114042,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "broadcast.sampledBytesPerTick",
+    "reference": 14614,
+    "limit": 26219.284313621964,
+    "actual": 13540,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "targeted.medianMs",
+    "reference": 0.020632,
+    "limit": 0.022965999999999997,
+    "actual": 0.020143,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "targeted.p95Ms",
+    "reference": 0.022172,
+    "limit": 0.026606400000000002,
+    "actual": 0.021619,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "targeted.sampledBytesPerTick",
+    "reference": 2612,
+    "limit": 3225.2927522806704,
+    "actual": 2484,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "publish.medianMs",
+    "reference": 38.950427,
+    "limit": 42.845469699999995,
+    "actual": 39.183115,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "publish.p95Ms",
+    "reference": 39.810333,
+    "limit": 47.7723996,
+    "actual": 40.089,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "publish.sampledBytesPerTick",
+    "reference": 9891636,
+    "limit": 10880799.6,
+    "actual": 9862634,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "connect.medianMs",
+    "reference": 2508.787625,
+    "limit": 2759.6663875,
+    "actual": 2731.269,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "connect.p95Ms",
+    "reference": 3391.085667,
+    "limit": 4302.773001,
+    "actual": 3415.513375,
+    "pass": true
+  },
+  {
+    "count": 100000,
+    "name": "connect.sampledBytesPerTick",
+    "reference": 4098437568,
+    "limit": 4508281324.8,
+    "actual": 4109235896,
+    "pass": true
+  }
+]

@@ -1,0 +1,782 @@
+{
+  "seed": 17,
+  "packages": [
+    "everlight-engine"
+  ],
+  "formats": [
+    "json",
+    "yaml"
+  ],
+  "experiments": {
+    "music": {
+      "declaration": "5e72d71504e045e203d22f06af493b65004048c6f5d88031fbc93fab6f4fead4",
+      "result": [
+        {
+          "amplitude": 0,
+          "hz": 0,
+          "initial": "0c0bad2f3508be2912369f9c59e4d695b01e85eda94219da03a53d3731fe90c7",
+          "checkpoints": [
+            {
+              "tick": 125000,
+              "gravity": 2,
+              "height": 25,
+              "velocity": 0,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 250000,
+              "gravity": 2,
+              "height": 24.9375,
+              "velocity": -0.5,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 375000,
+              "gravity": 2,
+              "height": 24.9375,
+              "velocity": -0.5,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 500000,
+              "gravity": 2,
+              "height": 24.75,
+              "velocity": -1,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 625000,
+              "gravity": 2,
+              "height": 24.75,
+              "velocity": -1,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 750000,
+              "gravity": 2,
+              "height": 24.4375,
+              "velocity": -1.5,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 875000,
+              "gravity": 2,
+              "height": 24.4375,
+              "velocity": -1.5,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 1000000,
+              "gravity": 2,
+              "height": 24,
+              "velocity": -2,
+              "exposure": 0.91,
+              "bend": 0
+            }
+          ],
+          "final": "84ae1c3bef3a5a645242c18b9a4890fd2f241ae3e832e095339e36d121d8d9ac",
+          "observation": {
+            "target": "Pollen.height",
+            "coverage": "recorded",
+            "records": 60,
+            "metrics": {
+              "stages": 18,
+              "evaluations": 142,
+              "changes": 8,
+              "outputs": 0,
+              "failures": 0,
+              "attempted": 170,
+              "omitted": 0
+            },
+            "trace": "72e2f8ca1461a34d691febe38ac012fc542006b3336bba6ce08ea6690cf63f0b",
+            "paths": [
+              "Pollen#integrate"
+            ]
+          }
+        },
+        {
+          "amplitude": 0.5,
+          "hz": 64,
+          "initial": "7100104f4e722b5c7805244a0ab511b06f18ff9d0a811ed4cfe75332a417285a",
+          "checkpoints": [
+            {
+              "tick": 125000,
+              "gravity": 2,
+              "height": 25,
+              "velocity": 0,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 250000,
+              "gravity": 2,
+              "height": 24.9375,
+              "velocity": -0.5,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 375000,
+              "gravity": 2,
+              "height": 24.9375,
+              "velocity": -0.5,
+              "exposure": 1.4100000000000001,
+              "bend": 0.125
+            },
+            {
+              "tick": 500000,
+              "gravity": 11,
+              "height": 24.46875,
+              "velocity": -3.25,
+              "exposure": 1.4100000000000001,
+              "bend": 0.125
+            },
+            {
+              "tick": 625000,
+              "gravity": 11,
+              "height": 24.46875,
+              "velocity": -3.25,
+              "exposure": 1.4100000000000001,
+              "bend": 0.125
+            },
+            {
+              "tick": 750000,
+              "gravity": 11,
+              "height": 23.3125,
+              "velocity": -6,
+              "exposure": 1.4100000000000001,
+              "bend": 0.125
+            },
+            {
+              "tick": 875000,
+              "gravity": 11,
+              "height": 23.3125,
+              "velocity": -6,
+              "exposure": 1.4100000000000001,
+              "bend": 0.125
+            },
+            {
+              "tick": 1000000,
+              "gravity": 11,
+              "height": 21.46875,
+              "velocity": -8.75,
+              "exposure": 1.4100000000000001,
+              "bend": 0.125
+            }
+          ],
+          "final": "1a1430f7899b9fea44386caa37074fde01a2e5688cfc3ad155a4934c65346779",
+          "observation": {
+            "target": "Pollen.height",
+            "coverage": "recorded",
+            "records": 71,
+            "metrics": {
+              "stages": 18,
+              "evaluations": 142,
+              "changes": 13,
+              "outputs": 0,
+              "failures": 0,
+              "attempted": 175,
+              "omitted": 0
+            },
+            "trace": "171e3da34d123175017204ec7108566c7cce4517943c8b8a068769a09721be96",
+            "paths": [
+              "Pollen#integrate",
+              "Band#0",
+              "Score#physics"
+            ]
+          }
+        },
+        {
+          "amplitude": 0.5,
+          "hz": 128,
+          "initial": "1a37e2848e3f33c1481c6b7efe63d3ceffc55fb8db758a8fe7e08b4b4f4bf7e1",
+          "checkpoints": [
+            {
+              "tick": 125000,
+              "gravity": 2,
+              "height": 25,
+              "velocity": 0,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 250000,
+              "gravity": 2,
+              "height": 24.9375,
+              "velocity": -0.5,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 375000,
+              "gravity": 2,
+              "height": 24.9375,
+              "velocity": -0.5,
+              "exposure": 1.4100000000000001,
+              "bend": 0.25
+            },
+            {
+              "tick": 500000,
+              "gravity": 11,
+              "height": 24.46875,
+              "velocity": -3.25,
+              "exposure": 1.4100000000000001,
+              "bend": 0.25
+            },
+            {
+              "tick": 625000,
+              "gravity": 11,
+              "height": 24.46875,
+              "velocity": -3.25,
+              "exposure": 1.4100000000000001,
+              "bend": 0.25
+            },
+            {
+              "tick": 750000,
+              "gravity": 11,
+              "height": 23.3125,
+              "velocity": -6,
+              "exposure": 1.4100000000000001,
+              "bend": 0.25
+            },
+            {
+              "tick": 875000,
+              "gravity": 11,
+              "height": 23.3125,
+              "velocity": -6,
+              "exposure": 1.4100000000000001,
+              "bend": 0.25
+            },
+            {
+              "tick": 1000000,
+              "gravity": 11,
+              "height": 21.46875,
+              "velocity": -8.75,
+              "exposure": 1.4100000000000001,
+              "bend": 0.25
+            }
+          ],
+          "final": "d55fef869a41c200c3faf951c415fc745b47915f53ec6d0a0129179abf29a7d7",
+          "observation": {
+            "target": "Pollen.height",
+            "coverage": "recorded",
+            "records": 71,
+            "metrics": {
+              "stages": 18,
+              "evaluations": 142,
+              "changes": 13,
+              "outputs": 0,
+              "failures": 0,
+              "attempted": 175,
+              "omitted": 0
+            },
+            "trace": "333821bddc252010b589629c3a0698f0961c542437ddf4ecf545ec4cd7f741fb",
+            "paths": [
+              "Pollen#integrate",
+              "Band#0",
+              "Score#physics"
+            ]
+          }
+        },
+        {
+          "amplitude": 1,
+          "hz": 128,
+          "initial": "c8ee6766f361be3412bdc4f787119b843296154d0668f0d0ec98341e74336647",
+          "checkpoints": [
+            {
+              "tick": 125000,
+              "gravity": 2,
+              "height": 25,
+              "velocity": 0,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 250000,
+              "gravity": 2,
+              "height": 24.9375,
+              "velocity": -0.5,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 375000,
+              "gravity": 2,
+              "height": 24.9375,
+              "velocity": -0.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.25
+            },
+            {
+              "tick": 500000,
+              "gravity": 20,
+              "height": 24.1875,
+              "velocity": -5.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.25
+            },
+            {
+              "tick": 625000,
+              "gravity": 20,
+              "height": 24.1875,
+              "velocity": -5.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.25
+            },
+            {
+              "tick": 750000,
+              "gravity": 20,
+              "height": 22.1875,
+              "velocity": -10.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.25
+            },
+            {
+              "tick": 875000,
+              "gravity": 20,
+              "height": 22.1875,
+              "velocity": -10.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.25
+            },
+            {
+              "tick": 1000000,
+              "gravity": 20,
+              "height": 18.9375,
+              "velocity": -15.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.25
+            }
+          ],
+          "final": "f7b937cfcdf1228e42086be3a70052cccdc1975e65af0422158e829f9569f5f0",
+          "observation": {
+            "target": "Pollen.height",
+            "coverage": "recorded",
+            "records": 71,
+            "metrics": {
+              "stages": 18,
+              "evaluations": 142,
+              "changes": 13,
+              "outputs": 0,
+              "failures": 0,
+              "attempted": 175,
+              "omitted": 0
+            },
+            "trace": "cac66171bf95f4d48c7a5cadf7c6d6d19aab34e6a9c7dc8e90430ef891027873",
+            "paths": [
+              "Pollen#integrate",
+              "Band#0",
+              "Score#physics"
+            ]
+          }
+        },
+        {
+          "amplitude": 1,
+          "hz": 256,
+          "initial": "d46574865b2c6ce21329f3c3bb58196c2151aedd4eb7c8c7602317e945d08765",
+          "checkpoints": [
+            {
+              "tick": 125000,
+              "gravity": 2,
+              "height": 25,
+              "velocity": 0,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 250000,
+              "gravity": 2,
+              "height": 24.9375,
+              "velocity": -0.5,
+              "exposure": 0.91,
+              "bend": 0
+            },
+            {
+              "tick": 375000,
+              "gravity": 2,
+              "height": 24.9375,
+              "velocity": -0.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.5
+            },
+            {
+              "tick": 500000,
+              "gravity": 20,
+              "height": 24.1875,
+              "velocity": -5.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.5
+            },
+            {
+              "tick": 625000,
+              "gravity": 20,
+              "height": 24.1875,
+              "velocity": -5.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.5
+            },
+            {
+              "tick": 750000,
+              "gravity": 20,
+              "height": 22.1875,
+              "velocity": -10.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.5
+            },
+            {
+              "tick": 875000,
+              "gravity": 20,
+              "height": 22.1875,
+              "velocity": -10.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.5
+            },
+            {
+              "tick": 1000000,
+              "gravity": 20,
+              "height": 18.9375,
+              "velocity": -15.5,
+              "exposure": 1.9100000000000001,
+              "bend": 0.5
+            }
+          ],
+          "final": "3f822ed302971d662276b9b0213806d6feafb6dc41b0aada67c382f5982c8ba4",
+          "observation": {
+            "target": "Pollen.height",
+            "coverage": "recorded",
+            "records": 71,
+            "metrics": {
+              "stages": 18,
+              "evaluations": 142,
+              "changes": 13,
+              "outputs": 0,
+              "failures": 0,
+              "attempted": 175,
+              "omitted": 0
+            },
+            "trace": "a58508af2669c7292e544a44c8a827fcbaf941c4a6f08a7c0d80845b110674dd",
+            "paths": [
+              "Pollen#integrate",
+              "Band#0",
+              "Score#physics"
+            ]
+          }
+        }
+      ]
+    },
+    "bridge": {
+      "declaration": "caff16961fa951e00f78b53fba484addb1d6fb64b642de33c348258f1f135008",
+      "result": {
+        "initial": "0111ba28f99abd88cc5601dcf5a8912ce27a921bb7351a9547095abc95dc2c0c",
+        "checkpoints": [
+          {
+            "generation": 1,
+            "timber": 3,
+            "count": 0,
+            "reachable": false
+          },
+          {
+            "generation": 2,
+            "timber": 0,
+            "count": 1,
+            "reachable": true
+          },
+          {
+            "generation": 3,
+            "timber": 0,
+            "count": 0,
+            "reachable": false
+          }
+        ],
+        "failures": [
+          "site.flooded",
+          "ecs.staleRevision",
+          "site.shortage"
+        ],
+        "output": [
+          "built"
+        ],
+        "observation": {
+          "target": "Bank.timber",
+          "coverage": "partial",
+          "records": 0,
+          "metrics": {
+            "stages": 0,
+            "evaluations": 0,
+            "changes": 0,
+            "outputs": 0,
+            "failures": 0,
+            "attempted": 1,
+            "omitted": 0
+          },
+          "trace": "ae62cd33cc99108e95f9cbe79d9e4bcc0678c2bb909768447b28bb0671ddd3c9",
+          "paths": []
+        },
+        "final": "4f35f73443397e90d34ee903ceb385879781ee081ebb3c7740d25f03cf680648"
+      }
+    },
+    "orchard": {
+      "declaration": "bc2982a2b9da407a5e2658766ceee2ffaaae956171f3e0fab612aabd8176d3a1",
+      "result": [
+        {
+          "rain": 0,
+          "initial": "5c78a53785144a7567593f9ca29b187058e5c981f015bdc350a9109ab6703b0e",
+          "checkpoints": [
+            {
+              "day": 1,
+              "soil": 0,
+              "growth": 0,
+              "command": "wait"
+            },
+            {
+              "day": 2,
+              "soil": 0,
+              "growth": 0,
+              "command": "wait"
+            },
+            {
+              "day": 3,
+              "soil": 0,
+              "growth": 0,
+              "command": "wait"
+            },
+            {
+              "day": 4,
+              "soil": 0,
+              "growth": 0,
+              "command": "wait"
+            },
+            {
+              "day": 5,
+              "soil": 0,
+              "growth": 0,
+              "command": "wait"
+            },
+            {
+              "day": 6,
+              "soil": 0,
+              "growth": 0,
+              "command": "wait"
+            }
+          ],
+          "final": "026cc8e3edb70aff9ae182776b3628b57cba370cd42326fdf203ca8404e733fa",
+          "observation": {
+            "target": "Orchard.growth",
+            "coverage": "initial",
+            "records": 0,
+            "metrics": {
+              "stages": 18,
+              "evaluations": 51,
+              "changes": 2,
+              "outputs": 6,
+              "failures": 0,
+              "attempted": 83,
+              "omitted": 0
+            },
+            "trace": "0d26c71e3cf95c613cb67848d8ebb1bbc360476aed5984eb27730bcc76b8a7a8",
+            "paths": []
+          }
+        },
+        {
+          "rain": 1,
+          "initial": "cef9f9ece5c33f560c0296211730511a0cbcf89813f8f897617bc9527d18ae53",
+          "checkpoints": [
+            {
+              "day": 1,
+              "soil": 0.5,
+              "growth": 0.375,
+              "command": "wait"
+            },
+            {
+              "day": 2,
+              "soil": 1,
+              "growth": 1.125,
+              "command": "wait"
+            },
+            {
+              "day": 3,
+              "soil": 1.5,
+              "growth": 2.25,
+              "command": "wait"
+            },
+            {
+              "day": 4,
+              "soil": 2,
+              "growth": 3.75,
+              "command": "forage"
+            },
+            {
+              "day": 5,
+              "soil": 2.5,
+              "growth": 5.625,
+              "command": "forage"
+            },
+            {
+              "day": 6,
+              "soil": 3,
+              "growth": 7.875,
+              "command": "forage"
+            }
+          ],
+          "final": "030faa4a7218226fa952d344314b44a75e3f99a4074318d6949a47de7ce1bdf2",
+          "observation": {
+            "target": "Orchard.growth",
+            "coverage": "recorded",
+            "records": 72,
+            "metrics": {
+              "stages": 18,
+              "evaluations": 51,
+              "changes": 15,
+              "outputs": 6,
+              "failures": 0,
+              "attempted": 96,
+              "omitted": 0
+            },
+            "trace": "aa8f457bd193c6bd97169ef3d979dc692587532cfb9e444dbe72db156c591066",
+            "paths": [
+              "Orchard.air",
+              "Orchard.rain",
+              "Orchard.light",
+              "Orchard#0"
+            ]
+          }
+        },
+        {
+          "rain": 2,
+          "initial": "ecfc012e075be09ed64a997494da971a18f551cbddecd83b0fa274909c2660d1",
+          "checkpoints": [
+            {
+              "day": 1,
+              "soil": 1,
+              "growth": 0.75,
+              "command": "wait"
+            },
+            {
+              "day": 2,
+              "soil": 2,
+              "growth": 2.25,
+              "command": "wait"
+            },
+            {
+              "day": 3,
+              "soil": 3,
+              "growth": 4.5,
+              "command": "forage"
+            },
+            {
+              "day": 4,
+              "soil": 4,
+              "growth": 7.5,
+              "command": "forage"
+            },
+            {
+              "day": 5,
+              "soil": 5,
+              "growth": 11.25,
+              "command": "forage"
+            },
+            {
+              "day": 6,
+              "soil": 6,
+              "growth": 15.75,
+              "command": "forage"
+            }
+          ],
+          "final": "4dcfea00fcc83ad74bc09ea56f37ebac07a39d3a9fadd8ca07df62e6dd5052d4",
+          "observation": {
+            "target": "Orchard.growth",
+            "coverage": "recorded",
+            "records": 72,
+            "metrics": {
+              "stages": 18,
+              "evaluations": 51,
+              "changes": 15,
+              "outputs": 6,
+              "failures": 0,
+              "attempted": 96,
+              "omitted": 0
+            },
+            "trace": "a59e820756b16cbe78563f0b35f6c8c3c6d461f0a016f34ad9f297393cfdc2d3",
+            "paths": [
+              "Orchard.air",
+              "Orchard.rain",
+              "Orchard.light",
+              "Orchard#0"
+            ]
+          }
+        },
+        {
+          "rain": 8,
+          "initial": "0312cb5c2e43708ec3670d0981fcc8e9f18278a6e189532e4eefb3a46bba8f38",
+          "checkpoints": [
+            {
+              "day": 1,
+              "soil": 4,
+              "growth": 3,
+              "command": "forage"
+            },
+            {
+              "day": 2,
+              "soil": 8,
+              "growth": 9,
+              "command": "forage"
+            },
+            {
+              "day": 3,
+              "soil": 12,
+              "growth": 18,
+              "command": "forage"
+            },
+            {
+              "day": 4,
+              "soil": 16,
+              "growth": 30,
+              "command": "forage"
+            },
+            {
+              "day": 5,
+              "soil": 20,
+              "growth": 45,
+              "command": "forage"
+            },
+            {
+              "day": 6,
+              "soil": 24,
+              "growth": 63,
+              "command": "forage"
+            }
+          ],
+          "final": "5f89219232cafc9b419819e1c5e777c03e1176c6edfac623f326f42864437408",
+          "observation": {
+            "target": "Orchard.growth",
+            "coverage": "recorded",
+            "records": 72,
+            "metrics": {
+              "stages": 18,
+              "evaluations": 51,
+              "changes": 15,
+              "outputs": 6,
+              "failures": 0,
+              "attempted": 96,
+              "omitted": 0
+            },
+            "trace": "56996d26704f9df49f5cde9a9053df43d38068a28f16f90037152211186c5b9b",
+            "paths": [
+              "Orchard.air",
+              "Orchard.rain",
+              "Orchard.light",
+              "Orchard#0"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

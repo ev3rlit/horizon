@@ -1,3 +1,7 @@
+import { optimizationSettings, type OptimizationSettings } from './optimization.js'
+import { collection, type Collection, type Recorder } from './telemetry.js'
+import type { RuleCache } from './incremental.js'
+import { gameWorkBudget } from './game-tree.js'
 import { linkRelations, type Edge } from './relations.js'
 import { openCatalogs } from '../game-data/catalog.js'
 import { checkedData, checkType } from './data.js'
@@ -57,6 +61,7 @@ export { keyOf }
 export { ticks }
 export type LocalValue = { readonly value: number; readonly outer?: LocalValue }
 export type Context = {
+  recorder?: Recorder
   values: Float64Array
   tick: number
   payload: EventValue
@@ -176,7 +181,14 @@ export const publishedPorts = (ir: Game) => contracts.get(ir)
 
 /** Resolve symbolic references and joins once. State is laid out by component,
  * densely, without allocating entityCount × componentCount cells for sparse data. */
-export function linkGame(game: Game, registry: Algebra) {
+export function linkGame(
+  game: Game,
+  registry: Algebra,
+  settings: OptimizationSettings = optimizationSettings(),
+  capture: Collection = collection(),
+  cache?: RuleCache,
+) {
+  const optimized = { pruned: 0, reused: 0, fused: 0 }
   const actions = new Map<string, Action>()
   const policies = new Map<string, EffectPolicy>()
   const shapes = new Map<string, GameGraph['archetypes'][number]>()
@@ -234,8 +246,7 @@ export function linkGame(game: Game, registry: Algebra) {
   const layout: GameGraph['columns'] = []
   const slots = new Map<string, number>()
   const names: string[] = []
-  const limit = 250000
-  let work = limit
+  let work = gameWorkBudget(game)
   const bindings = { entities, links, writable, slots, columns, members, definitions: game.types }
   function charge(path: Path) {
     if (--work < 0) throw new CompositionError(path, '실행 계획의 크기 한도를 초과했습니다.')
@@ -359,7 +370,7 @@ export function linkGame(game: Game, registry: Algebra) {
       // During the source survey, report a dangling endpoint once at its
       // declaration, even when several effects refer to the same edge.
       for (const edge of relations) links.set(edge.from + '.' + edge.relation, edge.to)
-      throw referenceError(game, bindings, from, path, 'relation', { member: 'to', subject: to }, limit)
+      throw referenceError(game, bindings, from, path, 'relation', { member: 'to', subject: to })
     }
   const relationships = linkRelations(game, dataScope, relations, links, stored)
   const initial = new Float64Array(slots.size)
@@ -389,7 +400,6 @@ export function linkGame(game: Game, registry: Algebra) {
           write ? [...path, 'target'] : path,
           write ? 'write' : 'read',
           slot,
-          limit,
         )
       if (write) writes.add(names[slot])
       return slot
@@ -398,6 +408,9 @@ export function linkGame(game: Game, registry: Algebra) {
     function calculate(reads: Set<string>) {
       const calculationPlan = calculation<Context>({
         folded,
+        settings,
+        optimized,
+        detail: capture.level !== 'off',
         registry,
         input,
         source,
@@ -438,6 +451,14 @@ export function linkGame(game: Game, registry: Algebra) {
         read(node, path) {
           const slot = locate(node, path)
           reads.add(names[slot])
+          if (capture.level !== 'off') {
+            const source = names[slot]
+            return (ctx) => {
+              const value = ctx.values[slot]
+              ctx.recorder?.note({ kind: 'read', source, value }, path)
+              return value
+            }
+          }
           return (ctx) => ctx.values[slot]
         },
       })
@@ -651,24 +672,8 @@ export function linkGame(game: Game, registry: Algebra) {
     if (trigger.kind === 'frequency') rates.set(trigger, frequencyOf(trigger, [...path, 'trigger']))
     else declareEvent(trigger, path)
   }
-  function register(entity: string, id: string, path: Path, rule: Rule) {
-    if (rule.id) {
-      if (namedRules.has(id)) throw new CompositionError([...path, 'id'], '중복 규칙 ' + id)
-      namedRules.add(id)
-    }
-    const { trigger } = rule
-    const fields =
-      trigger.kind === 'event' ? trigger.fields : trigger.kind === 'changed' ? changeFields : undefined
-    const compiler = scope(entity, path, fields ?? trigger.kind === 'event')
-    const action: Action = {
-      id,
-      entity,
-      path,
-      fields,
-      instructions: compiler.instructions(rule.effects),
-    }
-    actions.set(id, action)
-    let watches: string[] | undefined
+  function schedule(action: Action, trigger: Trigger) {
+    const { entity, fields } = action
     switch (trigger.kind) {
       case 'event': {
         // Broadcast and targeted delivery keep identical declaration order.
@@ -688,16 +693,6 @@ export function linkGame(game: Game, registry: Algebra) {
       case 'at':
         timers.push({ first: ticks(trigger.time), period: 0, action })
         break
-      case 'deadline': {
-        const origin = [...path, 'trigger', 'tick']
-        const slot = compiler.locate(trigger.tick, origin)
-        compiler.reads.add(names[slot])
-        if (!deadlines.has(slot)) deadlines.set(slot, origin)
-        // Only strictly future instants can run. This is a temporal
-        // dependency, so a rule can safely rearm its own column.
-        timers.push({ first: Infinity, period: 0, action, deadline: slot })
-        break
-      }
       case 'every': {
         const period = ticks(trigger.period)
         timers.push({ first: period, period, action })
@@ -713,6 +708,64 @@ export function linkGame(game: Game, registry: Algebra) {
           origin: 0,
           action,
         })
+        break
+      }
+    }
+  }
+  function register(entity: string, id: string, path: Path, rule: Rule) {
+    if (rule.id) {
+      if (namedRules.has(id)) throw new CompositionError([...path, 'id'], '중복 규칙 ' + id)
+      namedRules.add(id)
+    }
+    const hit = cache?.get(id, path, rule, work)
+    if (hit) {
+      work -= hit.cost
+      folded.expressions += hit.expressions
+      folded.predicates += hit.predicates
+      optimized.pruned += hit.pruned
+      optimized.reused += hit.reused
+      optimized.fused += hit.fused
+      for (const operation of hit.operations) operations.push(operation)
+      actions.set(id, hit.action)
+      schedule(hit.action, rule.trigger)
+      rules.push(hit.info)
+      return
+    }
+    const startWork = work,
+      startOperations = operations.length
+    const expressions = folded.expressions,
+      predicates = folded.predicates
+    const pruned = optimized.pruned,
+      reused = optimized.reused,
+      fused = optimized.fused
+    const { trigger } = rule
+    const fields =
+      trigger.kind === 'event' ? trigger.fields : trigger.kind === 'changed' ? changeFields : undefined
+    const compiler = scope(entity, path, fields ?? trigger.kind === 'event')
+    const action: Action = {
+      id,
+      entity,
+      path,
+      fields,
+      instructions: compiler.instructions(rule.effects),
+    }
+    actions.set(id, action)
+    let watches: string[] | undefined
+    switch (trigger.kind) {
+      case 'event':
+      case 'at':
+      case 'every':
+      case 'frequency':
+        schedule(action, trigger)
+        break
+      case 'deadline': {
+        const origin = [...path, 'trigger', 'tick']
+        const slot = compiler.locate(trigger.tick, origin)
+        compiler.reads.add(names[slot])
+        if (!deadlines.has(slot)) deadlines.set(slot, origin)
+        // Only strictly future instants can run. This is a temporal
+        // dependency, so a rule can safely rearm its own column.
+        timers.push({ first: Infinity, period: 0, action, deadline: slot })
         break
       }
       default: {
@@ -803,6 +856,18 @@ export function linkGame(game: Game, registry: Algebra) {
       handlers: compiler.handlers,
       ...(compiler.reported.length && { reported: compiler.reported }),
       ...(compiler.declarations.length && { bindings: compiler.declarations }),
+    })
+    cache?.put({
+      action,
+      rule,
+      info: rules[rules.length - 1],
+      cost: startWork - work,
+      expressions: folded.expressions - expressions,
+      predicates: folded.predicates - predicates,
+      pruned: optimized.pruned - pruned,
+      reused: optimized.reused - reused,
+      fused: optimized.fused - fused,
+      operations: operations.slice(startOperations),
     })
   }
   const initialize = new Map<string, Compute>()
@@ -1159,6 +1224,10 @@ export function linkGame(game: Game, registry: Algebra) {
     registry,
     actions,
     description,
+    settings,
+    optimized,
+    collection: capture,
+    tracePaths: capture.level === 'detail' ? paths : undefined,
     derivedFailures,
     slots,
     names,

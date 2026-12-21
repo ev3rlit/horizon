@@ -38,8 +38,12 @@ try {
     },
   }
   await writeFile(join(root, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
-  for (const dir of ['dist/core', 'src/engine', 'worlds', 'examples'])
+  for (const dir of ['dist/core', 'src/engine', 'worlds'])
     await cp(dir, join(root, dir), { recursive: true })
+  // Standalone renderer projects can have their own dependencies and caches.
+  // Ship just the headless entry points supported by this package.
+  for (const file of ['check-world.mjs', 'cloud-light.mjs', 'compile.mjs', 'headless.mjs'])
+    await cp(join('examples', file), join(root, 'examples', file))
   // Both programs use the installed engine and trusted registrations.
   // Only the language server imports the bundled protocol implementation.
   await build({

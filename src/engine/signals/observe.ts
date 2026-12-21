@@ -1,3 +1,4 @@
+import { checkGameTree } from '../composition/game-tree.js'
 import { checkTree, freeze } from '../declarations.js'
 import { checkPortUse, invalid } from '../composition/ports.js'
 import { keyOf, publishedPorts } from '../composition/plan.js'
@@ -23,7 +24,7 @@ export type SignalObservation<U extends Unit = Unit> = Readonly<{
 }>
 
 function externalPorts(game: Game) {
-  checkTree(game)
+  checkGameTree(game)
   const entries = new Map<string, PortContract>()
   for (const row of gameSchema.parse(game).entities)
     for (const part of row.components) if (part.port) entries.set(row.id + '.' + part.id, part.port)

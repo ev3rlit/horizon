@@ -81,8 +81,10 @@ export function referenceError(
   path: SourcePath,
   access: ReferenceSite['access'],
   problem: Missing,
-  limit: number,
 ) {
+  // Reporting a broken declaration must remain bounded even when the
+  // expanded game plan has a much larger per-entity work allowance.
+  let limit = 250_000
   const first = site(path, access, entity, problem)
   const result: ReferenceReport = { sites: [first], total: 1, omitted: 0, complete: true }
   function add(row: ReferenceSite) {

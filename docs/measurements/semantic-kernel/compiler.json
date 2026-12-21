@@ -1,0 +1,620 @@
+{
+  "meta": {
+    "node": "v24.18.0",
+    "os": [
+      "darwin",
+      "25.2.0",
+      "arm64"
+    ],
+    "cpu": "Apple M1 Max",
+    "cores": 10,
+    "memoryBytes": 34359738368,
+    "workers": 0,
+    "trace": false,
+    "warmups": 2,
+    "maxOldSpaceMiB": 12288,
+    "units": "ms per compile or execution batch"
+  },
+  "compiler": [
+    {
+      "size": 100,
+      "reused": 99,
+      "compiled": 1,
+      "full": {
+        "medianMs": 4.91321,
+        "p95Ms": 5.63867,
+        "samplesMs": [
+          5.63867,
+          4.91321,
+          4.84908,
+          5.14187,
+          4.77683
+        ]
+      },
+      "incremental": {
+        "medianMs": 4.50204,
+        "p95Ms": 5.34883,
+        "samplesMs": [
+          5.34883,
+          4.38946,
+          4.50204,
+          3.87021,
+          4.56508
+        ]
+      },
+      "peakProcessKiB": 98416
+    },
+    {
+      "size": 1000,
+      "reused": 999,
+      "compiled": 1,
+      "full": {
+        "medianMs": 39.12046,
+        "p95Ms": 58.15258,
+        "samplesMs": [
+          58.15258,
+          42.30442,
+          37.677,
+          39.12046,
+          37.96517
+        ]
+      },
+      "incremental": {
+        "medianMs": 31.66579,
+        "p95Ms": 34.65117,
+        "samplesMs": [
+          34.65117,
+          33.01529,
+          31.45479,
+          31.66579,
+          30.75658
+        ]
+      },
+      "peakProcessKiB": 235840
+    },
+    {
+      "size": 10000,
+      "reused": 9999,
+      "compiled": 1,
+      "full": {
+        "medianMs": 354.17179,
+        "p95Ms": 355.99254,
+        "samplesMs": [
+          355.99254,
+          344.79796,
+          354.17179,
+          350.96133,
+          354.77429
+        ]
+      },
+      "incremental": {
+        "medianMs": 308.01167,
+        "p95Ms": 316.36717,
+        "samplesMs": [
+          303.75004,
+          308.01167,
+          298.23192,
+          311.73658,
+          316.36717
+        ]
+      },
+      "peakProcessKiB": 554528
+    },
+    {
+      "size": 100000,
+      "reused": 99999,
+      "compiled": 1,
+      "full": {
+        "medianMs": 4118.42554,
+        "p95Ms": 4176.07471,
+        "samplesMs": [
+          4118.42554,
+          3976.3215,
+          4176.07471,
+          4093.34829,
+          4128.54683
+        ]
+      },
+      "incremental": {
+        "medianMs": 3660.71608,
+        "p95Ms": 3728.61962,
+        "samplesMs": [
+          3660.71608,
+          3643.211,
+          3705.20704,
+          3644.92167,
+          3728.61962
+        ]
+      },
+      "peakProcessKiB": 3488768
+    }
+  ],
+  "candidates": [
+    {
+      "name": "reference",
+      "optimizations": {
+        "foldConstants": false,
+        "prunePredicates": false,
+        "reuseOperands": false,
+        "fuseArithmetic": false
+      },
+      "size": 1024,
+      "compile": {
+        "medianMs": 39.73408,
+        "p95Ms": 44.46117,
+        "samplesMs": [
+          44.46117,
+          41.03058,
+          39.73408,
+          40.73004,
+          38.27558,
+          37.99254,
+          37.02258
+        ]
+      },
+      "batch": 128,
+      "execute": {
+        "medianMs": 79.43937,
+        "p95Ms": 84.70342,
+        "samplesMs": [
+          76.06071,
+          73.63354,
+          79.43937,
+          76.66896,
+          73.53617,
+          74.16338,
+          77.87033,
+          82.54996,
+          83.57021,
+          81.62987,
+          79.96996,
+          84.70342,
+          83.39033
+        ]
+      },
+      "decisions": [
+        {
+          "name": "constant-folding",
+          "status": "deferred",
+          "count": 0,
+          "reason": "disabled"
+        },
+        {
+          "name": "predicate-pruning",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "operand-reuse",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "arithmetic-fusion",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "dirty-tracking",
+          "status": "deferred",
+          "count": 0,
+          "reason": "no-dependent-node"
+        },
+        {
+          "name": "parallel-dispatch",
+          "status": "deferred",
+          "count": 0,
+          "reason": "ordered-simulation-commits"
+        }
+      ]
+    },
+    {
+      "name": "constants",
+      "optimizations": {
+        "foldConstants": true,
+        "prunePredicates": false,
+        "reuseOperands": false,
+        "fuseArithmetic": false
+      },
+      "size": 1024,
+      "compile": {
+        "medianMs": 37.00175,
+        "p95Ms": 38.0965,
+        "samplesMs": [
+          38.0965,
+          37.00175,
+          37.94596,
+          37.03529,
+          34.50992,
+          35.08142,
+          36.40446
+        ]
+      },
+      "batch": 128,
+      "execute": {
+        "medianMs": 62.725,
+        "p95Ms": 65.56175,
+        "samplesMs": [
+          62.725,
+          61.70546,
+          62.83842,
+          64.757,
+          62.16854,
+          63.04688,
+          62.12646,
+          61.40629,
+          64.46133,
+          61.99679,
+          64.91846,
+          61.18062,
+          65.56175
+        ]
+      },
+      "decisions": [
+        {
+          "name": "constant-folding",
+          "status": "applied",
+          "count": 3072,
+          "reason": "finite-constant-operands"
+        },
+        {
+          "name": "predicate-pruning",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "operand-reuse",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "arithmetic-fusion",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "dirty-tracking",
+          "status": "deferred",
+          "count": 0,
+          "reason": "no-dependent-node"
+        },
+        {
+          "name": "parallel-dispatch",
+          "status": "deferred",
+          "count": 0,
+          "reason": "ordered-simulation-commits"
+        }
+      ]
+    },
+    {
+      "name": "pruning",
+      "optimizations": {
+        "foldConstants": true,
+        "prunePredicates": true,
+        "reuseOperands": false,
+        "fuseArithmetic": false
+      },
+      "size": 1024,
+      "compile": {
+        "medianMs": 34.1055,
+        "p95Ms": 35.29296,
+        "samplesMs": [
+          34.65038,
+          35.29296,
+          34.1055,
+          34.5945,
+          33.90629,
+          33.87079,
+          33.94083
+        ]
+      },
+      "batch": 128,
+      "execute": {
+        "medianMs": 54.31392,
+        "p95Ms": 58.22229,
+        "samplesMs": [
+          57.68608,
+          58.22229,
+          53.36733,
+          55.12125,
+          54.31392,
+          54.07146,
+          52.6995,
+          52.39629,
+          52.89937,
+          53.43842,
+          54.57004,
+          56.78454,
+          57.96683
+        ]
+      },
+      "decisions": [
+        {
+          "name": "constant-folding",
+          "status": "applied",
+          "count": 3072,
+          "reason": "finite-constant-operands"
+        },
+        {
+          "name": "predicate-pruning",
+          "count": 2048,
+          "status": "applied",
+          "reason": "neutral-or-unreachable"
+        },
+        {
+          "name": "operand-reuse",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "arithmetic-fusion",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "dirty-tracking",
+          "status": "deferred",
+          "count": 0,
+          "reason": "no-dependent-node"
+        },
+        {
+          "name": "parallel-dispatch",
+          "status": "deferred",
+          "count": 0,
+          "reason": "ordered-simulation-commits"
+        }
+      ]
+    },
+    {
+      "name": "reuse",
+      "optimizations": {
+        "foldConstants": true,
+        "prunePredicates": false,
+        "reuseOperands": true,
+        "fuseArithmetic": false
+      },
+      "size": 1024,
+      "compile": {
+        "medianMs": 35.30383,
+        "p95Ms": 37.37579,
+        "samplesMs": [
+          36.41558,
+          37.37579,
+          36.20808,
+          34.95779,
+          35.30383,
+          33.98467,
+          33.63321
+        ]
+      },
+      "batch": 128,
+      "execute": {
+        "medianMs": 62.73958,
+        "p95Ms": 64.80163,
+        "samplesMs": [
+          61.15692,
+          60.78783,
+          59.39058,
+          61.73763,
+          61.66379,
+          64.80163,
+          64.32937,
+          63.89867,
+          61.28271,
+          62.73958,
+          64.03975,
+          64.70192,
+          63.42679
+        ]
+      },
+      "decisions": [
+        {
+          "name": "constant-folding",
+          "status": "applied",
+          "count": 3072,
+          "reason": "finite-constant-operands"
+        },
+        {
+          "name": "predicate-pruning",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "operand-reuse",
+          "count": 1024,
+          "status": "applied",
+          "reason": "identical-pure-siblings"
+        },
+        {
+          "name": "arithmetic-fusion",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "dirty-tracking",
+          "status": "deferred",
+          "count": 0,
+          "reason": "no-dependent-node"
+        },
+        {
+          "name": "parallel-dispatch",
+          "status": "deferred",
+          "count": 0,
+          "reason": "ordered-simulation-commits"
+        }
+      ]
+    },
+    {
+      "name": "fusion",
+      "optimizations": {
+        "foldConstants": true,
+        "prunePredicates": false,
+        "reuseOperands": false,
+        "fuseArithmetic": true
+      },
+      "size": 1024,
+      "compile": {
+        "medianMs": 34.55654,
+        "p95Ms": 35.40962,
+        "samplesMs": [
+          34.55654,
+          33.92075,
+          34.85896,
+          34.79129,
+          33.81425,
+          35.40962,
+          34.11404
+        ]
+      },
+      "batch": 128,
+      "execute": {
+        "medianMs": 64.42429,
+        "p95Ms": 65.87296,
+        "samplesMs": [
+          64.12692,
+          62.45425,
+          65.87296,
+          64.74454,
+          64.42429,
+          64.49962,
+          65.28438,
+          65.48271,
+          64.44004,
+          62.72008,
+          62.37288,
+          60.32796,
+          62.99771
+        ]
+      },
+      "decisions": [
+        {
+          "name": "constant-folding",
+          "status": "applied",
+          "count": 3072,
+          "reason": "finite-constant-operands"
+        },
+        {
+          "name": "predicate-pruning",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "operand-reuse",
+          "count": 0,
+          "status": "deferred",
+          "reason": "disabled"
+        },
+        {
+          "name": "arithmetic-fusion",
+          "count": 1024,
+          "status": "applied",
+          "reason": "checked-multiply-add"
+        },
+        {
+          "name": "dirty-tracking",
+          "status": "deferred",
+          "count": 0,
+          "reason": "no-dependent-node"
+        },
+        {
+          "name": "parallel-dispatch",
+          "status": "deferred",
+          "count": 0,
+          "reason": "ordered-simulation-commits"
+        }
+      ]
+    },
+    {
+      "name": "all",
+      "optimizations": {
+        "foldConstants": true,
+        "prunePredicates": true,
+        "reuseOperands": true,
+        "fuseArithmetic": true
+      },
+      "size": 1024,
+      "compile": {
+        "medianMs": 35.535,
+        "p95Ms": 36.90125,
+        "samplesMs": [
+          34.08979,
+          35.535,
+          34.10896,
+          34.59712,
+          36.58917,
+          35.93367,
+          36.90125
+        ]
+      },
+      "batch": 128,
+      "execute": {
+        "medianMs": 56.60054,
+        "p95Ms": 58.13912,
+        "samplesMs": [
+          57.73808,
+          55.40446,
+          55.00608,
+          56.60054,
+          54.01346,
+          55.38592,
+          56.98092,
+          57.46938,
+          58.06967,
+          57.61862,
+          58.13912,
+          52.8635,
+          53.38937
+        ]
+      },
+      "decisions": [
+        {
+          "name": "constant-folding",
+          "status": "applied",
+          "count": 3072,
+          "reason": "finite-constant-operands"
+        },
+        {
+          "name": "predicate-pruning",
+          "count": 2048,
+          "status": "applied",
+          "reason": "neutral-or-unreachable"
+        },
+        {
+          "name": "operand-reuse",
+          "count": 1024,
+          "status": "applied",
+          "reason": "identical-pure-siblings"
+        },
+        {
+          "name": "arithmetic-fusion",
+          "count": 0,
+          "status": "deferred",
+          "reason": "no-eligible-expression"
+        },
+        {
+          "name": "dirty-tracking",
+          "status": "deferred",
+          "count": 0,
+          "reason": "no-dependent-node"
+        },
+        {
+          "name": "parallel-dispatch",
+          "status": "deferred",
+          "count": 0,
+          "reason": "ordered-simulation-commits"
+        }
+      ]
+    }
+  ]
+}

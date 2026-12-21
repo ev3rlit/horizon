@@ -3,6 +3,7 @@ import {
   cadenceSchema,
   gameSchema,
   id,
+  portSchema,
   referenceSchema,
   type FrequencyTrigger,
   type Game,
@@ -45,8 +46,8 @@ export const cadence = <const Id extends string>(id: Id, trigger: FrequencyTrigg
 
 const address = referenceSchema.required({ entity: true })
 export type Address = z.infer<typeof address>
-const port = { ref: address, range: rangeSchema, space: id }
-const sourceSchema = z.strictObject({ ...port, clock: z.union([id, cadenceSchema]) })
+const port = { ref: address, range: portSchema.shape.range, space: portSchema.shape.space }
+const sourceSchema = z.strictObject({ ...port, clock: portSchema.shape.clock })
 export const inletSchema = z.strictObject({ kind: z.literal('inlet'), ...port, clock: cadenceSchema })
 const unary = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('sample'), clock: cadenceSchema }),
@@ -122,6 +123,15 @@ export const signalsSchema = z.strictObject({
 })
 export type Signals = z.infer<typeof signalsSchema>
 export type Binding = z.infer<typeof bindingSchema>
+/** Stable target addresses survive independent reordering in a document. */
+export const signalEditSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('add'), binding: bindingSchema }),
+  z.strictObject({ kind: z.literal('replace'), target: address, binding: bindingSchema }),
+  z.strictObject({ kind: z.literal('remove'), target: address }),
+  z.strictObject({ kind: z.literal('source'), target: address, source: sourceSchema }),
+  z.strictObject({ kind: z.literal('steps'), target: address, steps: signalSchema.shape.steps }),
+])
+export type SignalEdit = z.input<typeof signalEditSchema>
 export type Normalized = 'normalized'
 export type Acceleration = 'm/s2'
 declare const output: unique symbol
@@ -284,7 +294,10 @@ export function signalsResult(
   base: Game | Result<Game>,
   ...bindings: ResultPart<Binding>[]
 ) {
-  return withParts<Game | Binding, Signals>([base, ...bindings], ([game, ...parts]) =>
-    signalsSchema.parse({ kind: 'signals', version: 1, id, game, bindings: parts }),
+  return withParts<Game | Binding, Signals>(
+    [base, ...bindings],
+    ([game, ...parts]) =>
+      signalsSchema.parse({ kind: 'signals', version: 1, id, game, bindings: parts }),
+    'game',
   )
 }

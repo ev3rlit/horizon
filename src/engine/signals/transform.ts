@@ -10,7 +10,7 @@ import {
 import { prepareBlendChannel } from '../animation/blend.js'
 import { animationTick, prepareTrack } from '../animation/track.js'
 import { frequencyOf } from '../composition/frequency.js'
-import { invalid, fits } from '../composition/ports.js'
+import { checkFlow, invalid, fits } from '../composition/ports.js'
 import type { Expression } from '../composition/schema.js'
 import { prepare, type Space } from '../field/scalar.js'
 import { sameData } from '../declarations.js'
@@ -58,7 +58,12 @@ type Reading = {
   sampled: SourcePath | undefined
   trace: Trace
 }
-function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
+function walk(
+  signal: Pipeline,
+  path: SourcePath,
+  reads: Read[],
+  origins?: WeakMap<object, SourcePath>,
+): Reading {
   const { source } = signal
   let value: Expression = source.ref,
     output = source.range,
@@ -66,6 +71,7 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
     clock = source.clock
   const origin = [...path, 'source']
   reads.push({ source, path: origin })
+  origins?.set(value, origin)
   const trace: Trace = {
     space: [...origin, 'space'],
     unit: [...origin, 'range', 'unit'],
@@ -77,6 +83,7 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
   let sampled: SourcePath | undefined
   for (const [i, step] of signal.steps.entries()) {
     const at = [...path, 'steps', i]
+    const before: Expression = value
     switch (step.kind) {
       case 'sample': {
         // Cascaded sample-and-hold needs an actual state slot, not two labels.
@@ -101,7 +108,7 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
           invalid('animation.time', atTime, { time: output[end] })
         }
         if (step.kind === 'blendTracks') {
-          const driver = walk(step.driver, [...at, 'driver'], reads)
+          const driver = walk(step.driver, [...at, 'driver'], reads, origins)
           checkUnit(driver.output.unit, step.channel.driverUnit, driver.trace.unit)
           if (driver.space !== 'scalar')
             invalid('signal.space', driver.trace.space, { expected: 'scalar', actual: driver.space })
@@ -132,8 +139,8 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
         break
       }
       case 'blend': {
-        const other = walk(step.other, [...at, 'other'], reads)
-        const weight = walk(step.weight, [...at, 'weight'], reads)
+        const other = walk(step.other, [...at, 'other'], reads, origins)
+        const weight = walk(step.weight, [...at, 'weight'], reads, origins)
         checkUnit(other.output.unit, output.unit, other.trace.unit)
         checkUnit(weight.output.unit, 'normalized', weight.trace.unit)
         for (const [branch, expected] of [
@@ -192,7 +199,7 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
         break
       }
       case 'lookup': {
-        const z = walk(step.z, [...at, 'z'], reads)
+        const z = walk(step.z, [...at, 'z'], reads, origins)
         const { lattice, bounds } = prepare(step.field, [...at, 'field'])
         const reject = step.field.edge === 'reject'
         axis(space, output, trace, lattice.space, lattice.x, reject)
@@ -209,6 +216,7 @@ function walk(signal: Pipeline, path: SourcePath, reads: Read[]): Reading {
         break
       }
     }
+    if (value !== before && typeof value === 'object') origins?.set(value, at)
   }
   return { value, output, space, clock, sampled, trace }
 }
@@ -226,14 +234,21 @@ export function lower({ signal, target }: Binding, index: number) {
   const reads: Read[] = []
   const path = ['bindings', index]
   const destination = [...path, 'target']
-  const { value, output, space, clock } = walk(signal, [...path, 'signal'], reads)
-  checkRange(target.range, [...destination, 'range'])
-  checkUnit(target.range.unit, output.unit, [...destination, 'range', 'unit'])
-  fits(output, target.range, [...destination, 'range'])
-  if (space !== target.space)
-    invalid('signal.space', [...destination, 'space'], { expected: target.space, actual: space })
-  frequencyOf(target.clock.trigger, [...destination, 'clock', 'trigger'])
-  if (!sameData(clock, target.clock))
-    invalid('signal.clock', [...destination, 'clock'], { expected: target.clock, actual: clock })
-  return { value, output, reads }
+  const origins = new WeakMap<object, SourcePath>()
+  const { value, output, space, clock } = walk(signal, [...path, 'signal'], reads, origins)
+  // Walk the generated value, retaining the nearest authored transform
+  // until a nested operand reaches its own input or transformation.
+  function sourceOf(tail: SourcePath) {
+    if (tail[0] !== 'value') return destination.slice()
+    let term: unknown = value
+    let source = destination
+    for (let i = 1; term && typeof term === 'object'; i++) {
+      source = origins.get(term) ?? source
+      if (i >= tail.length || !Object.hasOwn(term, tail[i])) break
+      term = Reflect.get(term, tail[i])
+    }
+    return source.slice()
+  }
+  checkFlow({ range: output, space, clock }, target, destination)
+  return { value, output, reads, sourceOf }
 }

@@ -1,0 +1,26 @@
+{
+  "base": "5b2f5e3fdd28214fd2e78f16989e280bfd75993a",
+  "engine": {
+    "count": 272,
+    "sha256": "ad0ecefc974a00cc1de14ef7b2780b9a7df9cd6e6f651583ef222511b1ecaf21"
+  },
+  "package": "everlight-engine-0.2.0.tgz",
+  "packageSha256": "28d64ec14dee4868f383393610a4aa381c274c1142d79da299f8af7623fa770a",
+  "contents": {
+    "count": 1322,
+    "sha256": "ffe2e999ace350661b07c7f85fef58a13bebf53cefa9e035c65071ecef5d775f"
+  },
+  "publicDocs": {
+    "count": 90,
+    "sha256": "b911413ccef87fe05a479763cca8106a30913ed8f4576d4185f72ce33651747d"
+  },
+  "differencesFromBlind": [
+    "dist/core/composition/simulation.js",
+    "dist/core/composition/structure.js",
+    "dist/core/composition/simulation.d.ts.map",
+    "dist/core/composition/structure.d.ts.map",
+    "dist/core/composition/simulation.d.ts",
+    "src/engine/composition/simulation.ts",
+    "src/engine/composition/structure.ts"
+  ]
+}

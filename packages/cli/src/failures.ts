@@ -1,34 +1,18 @@
 import { z } from 'zod'
-import { failureReportSchema, issue, type FailureReport, type SourcePath } from './core.js'
+import { failureReportSchema, type FailureReport } from './core.js'
 import { assertSessionSource } from './checkpoints.js'
 import { passThrough, readFile } from './contracts.js'
 import { readSource, source, type Diagnose } from './input.js'
-import { locationSchema } from './locations.js'
+import { locationSpan as span, positionTable } from './locations.js'
 import { author } from './program.js'
 import { inspectPlan } from './plan-source.js'
 import { reject, unwrap } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
-const span = locationSchema.pick({
-  file: true,
-  path: true,
-  source: true,
-  origin: true,
-  match: true,
-  start: true,
-  end: true,
-})
-
 // The engine report contains possible paths, not observed errors. Return one
 // source range per distinct path, including handlers and indirect writers.
 function positions(report: FailureReport, diagnose: Diagnose) {
-  const spans = new Map<string, z.output<typeof span>>()
-  function add(path: SourcePath) {
-    const key = JSON.stringify(path)
-    if (spans.has(key)) return
-    const { file, source, origin, match, start, end } = diagnose(issue('analysis.location', { path }))[0]
-    spans.set(key, { path, source, match, start, end, ...(file && { file }), ...(origin && { origin }) })
-  }
+  const { add, entries } = positionTable(diagnose)
   for (const rule of report.rules) {
     add(rule.path)
     for (const routes of [rule.handled, rule.unhandled]) {
@@ -39,7 +23,7 @@ function positions(report: FailureReport, diagnose: Diagnose) {
     }
     for (const route of rule.handled) add(route.handler)
   }
-  return [...spans.values()]
+  return entries()
 }
 
 export const failures: Resource = {

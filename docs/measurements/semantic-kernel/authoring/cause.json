@@ -1,0 +1,249 @@
+{
+  "kind": "game.cause",
+  "version": 1,
+  "target": "Pilot.Health",
+  "tick": 677400,
+  "value": 55,
+  "origin": "initial",
+  "omitted": 0,
+  "coverage": "recorded",
+  "entries": [
+    {
+      "seq": 1,
+      "stage": 1,
+      "tick": 125000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "stage"
+      }
+    },
+    {
+      "seq": 2,
+      "stage": 1,
+      "tick": 125000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0,
+        "trigger"
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "input",
+        "event": "damage",
+        "value": 1
+      }
+    },
+    {
+      "seq": 3,
+      "stage": 1,
+      "tick": 125000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0,
+        "effects",
+        0,
+        "value"
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "compute",
+        "op": "literal",
+        "value": -15
+      }
+    },
+    {
+      "seq": 4,
+      "stage": 1,
+      "tick": 125000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "change",
+        "target": "Pilot.Health",
+        "before": 100,
+        "after": 85
+      }
+    },
+    {
+      "seq": 5,
+      "stage": 2,
+      "tick": 375000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "stage"
+      }
+    },
+    {
+      "seq": 6,
+      "stage": 2,
+      "tick": 375000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0,
+        "trigger"
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "input",
+        "event": "damage",
+        "value": 1
+      }
+    },
+    {
+      "seq": 7,
+      "stage": 2,
+      "tick": 375000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0,
+        "effects",
+        0,
+        "value"
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "compute",
+        "op": "literal",
+        "value": -15
+      }
+    },
+    {
+      "seq": 8,
+      "stage": 2,
+      "tick": 375000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "change",
+        "target": "Pilot.Health",
+        "before": 85,
+        "after": 70
+      }
+    },
+    {
+      "seq": 9,
+      "stage": 3,
+      "tick": 625000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "stage"
+      }
+    },
+    {
+      "seq": 10,
+      "stage": 3,
+      "tick": 625000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0,
+        "trigger"
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "input",
+        "event": "damage",
+        "value": 1
+      }
+    },
+    {
+      "seq": 11,
+      "stage": 3,
+      "tick": 625000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0,
+        "effects",
+        0,
+        "value"
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "compute",
+        "op": "literal",
+        "value": -15
+      }
+    },
+    {
+      "seq": 12,
+      "stage": 3,
+      "tick": 625000,
+      "unit": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0
+      ],
+      "state": "committed",
+      "data": {
+        "kind": "change",
+        "target": "Pilot.Health",
+        "before": 70,
+        "after": 55
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": 8,
+      "to": 12,
+      "kind": "previous"
+    },
+    {
+      "from": 4,
+      "to": 8,
+      "kind": "previous"
+    }
+  ]
+}

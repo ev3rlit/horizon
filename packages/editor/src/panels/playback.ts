@@ -2,11 +2,17 @@ import { z } from 'zod'
 import { timeline, type Timeline } from '../../../../src/engine/composition/frame'
 import { eventValueSchema, id, type EventValue } from '../../../../src/engine/composition/schema'
 import { ref } from '../../../../src/engine/composition/dsl'
+import {
+  telemetryOptionsSchema,
+  type TelemetryOptions,
+} from '../../../../src/engine/composition/telemetry'
+import type { Ref } from '../../../../src/engine/composition/schema'
 import { attempt, EngineFault, type EngineIssue } from '../../../../src/engine/result'
 import { checkTree } from '../../../../src/engine/declarations'
 import { reject, type DocumentState } from '../model/edit'
 export const runCommand = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.enum(['start', 'stop', 'pause', 'resume', 'restart', 'latest']) }),
+  z.strictObject({ kind: z.enum(['start', 'latest']), telemetry: telemetryOptionsSchema.optional() }),
+  z.strictObject({ kind: z.enum(['stop', 'pause', 'resume', 'restart']) }),
   z.strictObject({ kind: z.literal('step'), seconds: z.number().positive().max(60) }),
   z.strictObject({ kind: z.literal('send'), entity: id, event: id, value: eventValueSchema.default(1) }),
 ])
@@ -19,6 +25,23 @@ type Action = Extract<
 export class Playback {
   baseline?: DocumentState
   private runtime?: Timeline
+  private collection?: TelemetryOptions
+  private runId = 0
+  get session() {
+    return this.runId
+  }
+  get level() {
+    return this.collection?.level ?? 'off'
+  }
+  telemetry() {
+    return this.runtime?.telemetry()
+  }
+  explainCause(target: Ref) {
+    return this.runtime?.explainCause(target)
+  }
+  recording() {
+    return this.runtime?.recording()
+  }
   private cleanups: Array<() => void> = []
   recent: Recent[] = []
   private inputs = 0
@@ -36,11 +59,11 @@ export class Playback {
     this.recent.unshift(entry)
     if (this.recent.length > 32) this.recent.pop()
   }
-  private start(baseline: DocumentState) {
+  private start(baseline: DocumentState, telemetry?: TelemetryOptions) {
     const { simulation: score, seed } = baseline.world
     if (!score || score.enabled === false)
       reject('runtime.disabled', ['simulation'], '시뮬레이션이 활성화된 게임을 여세요.')
-    const next = timeline(score, seed)
+    const next = timeline(score, seed, { telemetry })
     const routes = new Map<string, Map<string, Action>>()
     for (const { entity, trigger } of next.inspect(0).graph.rules) {
       if (trigger.kind !== 'event') continue
@@ -51,6 +74,8 @@ export class Playback {
     this.dispose()
     this.baseline = baseline
     this.runtime = next
+    this.collection = telemetry
+    this.runId++
     this.routes = routes
     this.playing = true
     this.cleanups = [
@@ -73,12 +98,12 @@ export class Playback {
           return '실행 사본을 닫았습니다.'
         }
         if (cmd.kind === 'start' || cmd.kind === 'latest') {
-          this.start(document)
+          this.start(document, cmd.telemetry ?? (cmd.kind === 'latest' ? this.collection : undefined))
           return '편집본 v' + document.revision + ' 실행'
         }
         if (!this.runtime || !this.baseline) reject('runtime.stopped', [], '먼저 플레이를 시작하세요.')
         if (cmd.kind === 'restart') {
-          this.start(this.baseline)
+          this.start(this.baseline, this.collection)
           return '실행 기준 v' + this.baseline.revision + '에서 다시 시작'
         }
         if (cmd.kind === 'send') {
@@ -164,6 +189,7 @@ export class Playback {
     }
     this.baseline = undefined
     this.runtime = undefined
+    this.collection = undefined
     this.error = undefined
     this.last = undefined
     this.time = 0

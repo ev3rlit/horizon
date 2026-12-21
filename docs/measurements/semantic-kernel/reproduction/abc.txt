@@ -1,0 +1,11 @@
+✔ A: the same recording drives gravity, particle position, light exposure and reed angle on separate clocks (86.107709ms)
+✔ B: the first of two competing bridge sites consumes timber and opens a route, removal closes it (71.068125ms)
+✔ C: rainfall alone shifts the first foraging day. Restoring mid-season preserves moisture, growth and decisions (96.856166ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4520.009792

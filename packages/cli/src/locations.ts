@@ -125,3 +125,26 @@ export function mapSources(
       }
     })
 }
+
+export const locationSpan = locationSchema.pick({
+  file: true,
+  path: true,
+  source: true,
+  origin: true,
+  match: true,
+  start: true,
+  end: true,
+})
+
+export function positionTable(diagnose: Diagnose) {
+  const spans = new Map<string, z.output<typeof locationSpan>>()
+  function add(path: SourcePath) {
+    const key = JSON.stringify(path)
+    if (spans.has(key)) return
+    const at = diagnose(issue('analysis.location', { path }))[0]
+    if (!at) return
+    const { file, source, origin, match, start, end } = at
+    spans.set(key, { path, source, match, start, end, ...(file && { file }), ...(origin && { origin }) })
+  }
+  return { add, entries: () => [...spans.values()] }
+}

@@ -23,6 +23,33 @@ export * from './library.js'
 export { declares, refersTo, symbols, symbolSchema, type OptionSymbol } from './symbols.js'
 export * from './world.js'
 export * from './simulation.js'
+export {
+  telemetryOptionsSchema,
+  telemetryReportSchema,
+  causeReportSchema,
+  type TelemetryOptions,
+  type TelemetryReport,
+  type CauseReport,
+  type TraceEntry,
+} from './telemetry.js'
+export { optimizationSchema, type Optimizations } from './optimization.js'
+export { compilationReportSchema, type CompilationReport } from './incremental.js'
+export {
+  explanationOptionsSchema,
+  planExplanationSchema,
+  type ExplanationOptions,
+  type PlanExplanation,
+} from './explanation.js'
+export {
+  publisher,
+  publisherSchema,
+  publicationSchema,
+  type Publisher,
+  type PublisherSpec,
+  type Publication,
+} from './publication.js'
+export { checkConnection, connectionSchema } from './ports.js'
+export { normalizeGame, compareGames } from './semantics.js'
 export type { PlaybackDiagnostic } from './playback.js'
 export type { Observation, ObservationPort } from './observation.js'
 export * from './verifier.js'
@@ -86,6 +113,8 @@ export {
 } from './frame.js'
 export {
   gameSchema,
+  portSchema,
+  type PortContract,
   initialChangeSchema,
   referenceSchema,
   signalKeySchema,

@@ -76,8 +76,8 @@ async function readBytes(base: string, file: string, limit: number, signal?: Abo
   }
 }
 
-async function readFile(base: string, file: string, signal?: AbortSignal) {
-  const data = await readBytes(base, file, size, signal)
+async function readFile(base: string, file: string, signal?: AbortSignal, limit = size) {
+  const data = await readBytes(base, file, limit, signal)
   return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data)
 }
 
@@ -238,9 +238,12 @@ export function localEnvironment(
       | 'migrations'
       | 'trialPool'
     >
-  > = {},
+  > & { maxInputBytes?: number } = {},
 ): Environment {
   const base = resolve(project)
+  const { maxInputBytes = size, ...host } = options
+  if (!Number.isSafeInteger(maxInputBytes) || maxInputBytes < 1)
+    reject('input.limit', ['maxInputBytes'], '읽을 수 있는 최대 바이트 수는 양의 정수여야 합니다.')
   const writer =
     (apply: boolean, binary = false) =>
     async (file: string, expected: string | null, next: Content) => {
@@ -265,7 +268,7 @@ export function localEnvironment(
     project,
     permissions,
     trialPool: nodeWorkers,
-    ...options,
+    ...host,
     subscribeFile: (file) => subscribe(base, file),
     async listFiles() {
       const entries = await readdir(base, { withFileTypes: true })
@@ -284,7 +287,7 @@ export function localEnvironment(
       if (!dir.isDirectory())
         reject('context.project', ['context', 'project'], '프로젝트 디렉터리를 지정하세요.', { project })
     },
-    read: (file) => readFile(base, file, options.signal),
+    read: (file) => readFile(base, file, options.signal, maxInputBytes),
     readBinary: (file) => readBytes(base, file, binarySize, options.signal),
     readChunks: (file, limit, signal) => readChunks(base, file, limit, signal),
     documents: {
@@ -316,7 +319,7 @@ export async function* readStdinBytes(signal: AbortSignal): AsyncIterable<Uint8A
   }
 }
 
-export function readStdin(timeout: number, signal?: AbortSignal): Promise<string> {
+export function readStdin(timeout: number, signal?: AbortSignal, limit = size): Promise<string> {
   checkCancelled(signal)
   const stream = process.stdin
   if (stream.isTTY)
@@ -352,7 +355,7 @@ export function readStdin(timeout: number, signal?: AbortSignal): Promise<string
     }
     function onData(chunk: Buffer) {
       try {
-        checkSize((bytes += chunk.length))
+        checkSize((bytes += chunk.length), limit)
         chunks.push(chunk)
       } catch (error) {
         onError(error)

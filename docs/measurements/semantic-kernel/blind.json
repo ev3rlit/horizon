@@ -1,0 +1,21 @@
+{
+  "assignedAt": "2026-12-21T10:42:50Z",
+  "submittedAt": "2026-12-21T10:44:21Z",
+  "seed": 17,
+  "frozen": "freeze.json",
+  "beforeAssignment": {
+    "requirements.ko.md": "78efc8116fc1ba6540039a18e550debb0c1edb2e14598d952bda12022c7e4464",
+    "judge.mjs": "5596751b6c0d5209be71169dbc23fd69c3041876ff49a41f6407843613022987"
+  },
+  "submission": {
+    "submit.mjs": "fa3cb05b2f15b6697f83c367662d238f8b5e2c23feb70336e554e53f179fa810",
+    "proof.test.mjs": "3f7de432a25a6cdd587aab8e5847841f213f80d6af6c628cea12c1369a93766a"
+  },
+  "result": {
+    "ok": true,
+    "cases": 7,
+    "modes": 3,
+    "checks": 538
+  },
+  "selfTests": 26
+}

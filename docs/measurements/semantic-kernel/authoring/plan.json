@@ -1,0 +1,118 @@
+{
+  "kind": "game.explanation",
+  "version": 1,
+  "topic": "plan",
+  "summary": {
+    "backend": "javascript",
+    "scheduler": "serial",
+    "layout": "columns",
+    "slots": 1,
+    "archetypes": 1,
+    "rules": 1,
+    "nodes": 2,
+    "operations": 0,
+    "hostOperations": [],
+    "unknownAccess": false
+  },
+  "page": {
+    "offset": 0,
+    "limit": 1,
+    "total": 3
+  },
+  "units": [
+    {
+      "id": "Pilot#wound",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0
+      ],
+      "kind": "rule",
+      "reads": [
+        "Pilot.Health"
+      ],
+      "writes": [
+        "Pilot.Health"
+      ],
+      "relations": [],
+      "unknownAccess": false,
+      "determinism": "deterministic",
+      "trigger": "event",
+      "instructions": [
+        {
+          "kind": "increment",
+          "path": [
+            "entities",
+            0,
+            "rules",
+            0,
+            "effects",
+            0
+          ],
+          "boundary": "candidate",
+          "target": "Pilot.Health"
+        }
+      ],
+      "failures": [],
+      "handlers": [],
+      "emits": []
+    }
+  ],
+  "resources": [
+    {
+      "id": "Pilot.Health",
+      "readers": {
+        "count": 1,
+        "examples": [
+          "Pilot#wound"
+        ]
+      },
+      "writers": {
+        "count": 1,
+        "examples": [
+          "Pilot#wound"
+        ]
+      },
+      "conflicts": []
+    }
+  ],
+  "optimizations": [
+    {
+      "name": "constant-folding",
+      "status": "deferred",
+      "count": 0,
+      "reason": "no-eligible-expression"
+    },
+    {
+      "name": "predicate-pruning",
+      "count": 0,
+      "status": "deferred",
+      "reason": "no-eligible-expression"
+    },
+    {
+      "name": "operand-reuse",
+      "count": 0,
+      "status": "deferred",
+      "reason": "disabled"
+    },
+    {
+      "name": "arithmetic-fusion",
+      "count": 0,
+      "status": "deferred",
+      "reason": "disabled"
+    },
+    {
+      "name": "dirty-tracking",
+      "status": "deferred",
+      "count": 0,
+      "reason": "no-dependent-node"
+    },
+    {
+      "name": "parallel-dispatch",
+      "status": "deferred",
+      "count": 0,
+      "reason": "ordered-simulation-commits"
+    }
+  ]
+}

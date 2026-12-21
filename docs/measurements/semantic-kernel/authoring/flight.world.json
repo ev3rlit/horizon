@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "name": "Flight",
+  "seed": 741,
+  "simulation": {
+    "game": {
+      "version": 1,
+      "entities": [
+        {
+          "kind": "entity",
+          "id": "Pilot",
+          "components": [
+            {
+              "kind": "component",
+              "id": "Health",
+              "initial": 100
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "id": "wound",
+              "trigger": {
+                "kind": "event",
+                "name": "damage"
+              },
+              "effects": [
+                {
+                  "kind": "increment",
+                  "target": {
+                    "kind": "ref",
+                    "component": "Health"
+                  },
+                  "value": -15
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "systems": []
+    },
+    "bindings": [],
+    "inputs": [
+      {
+        "at": 0.125,
+        "event": "damage",
+        "entity": "Pilot",
+        "value": 1
+      },
+      {
+        "at": 0.375,
+        "event": "damage",
+        "entity": "Pilot",
+        "value": 1
+      },
+      {
+        "at": 0.625,
+        "event": "damage",
+        "entity": "Pilot",
+        "value": 1
+      }
+    ]
+  },
+  "terrain": {
+    "profile": "alpine",
+    "relief": 2100,
+    "frequency": 2650,
+    "valley": 1850,
+    "rock": "#26333c",
+    "high": "#b7d2de",
+    "snowLine": 825
+  },
+  "water": {
+    "level": 38,
+    "color": "#063644"
+  },
+  "environment": {
+    "zenith": "#103456",
+    "horizon": "#92b1c4",
+    "sun": "#ffdfa6",
+    "azimuth": -20,
+    "elevation": 10,
+    "haze": 1,
+    "clouds": 0.47,
+    "wind": 17
+  },
+  "architecture": {
+    "alloy": "#25313d",
+    "trim": "#52616b",
+    "signal": "#ffab53",
+    "features": [
+      {
+        "id": "causeway",
+        "kind": "viaduct",
+        "path": [
+          [
+            -115,
+            168,
+            3100
+          ],
+          [
+            -610,
+            188,
+            1390
+          ],
+          [
+            -760,
+            218,
+            -320
+          ],
+          [
+            50,
+            265,
+            -2450
+          ],
+          [
+            210,
+            374,
+            -4950
+          ],
+          [
+            -2100,
+            600,
+            -8000
+          ]
+        ],
+        "width": 107,
+        "spans": 42,
+        "pylon": 154
+      },
+      {
+        "id": "corona",
+        "kind": "halo",
+        "center": [
+          1180,
+          350,
+          -1470
+        ],
+        "radius": 1120,
+        "yaw": -47,
+        "tilt": -14,
+        "width": 125,
+        "segments": 132
+      },
+      {
+        "id": "east-guard",
+        "kind": "spire",
+        "base": [
+          130,
+          0,
+          -2130
+        ],
+        "height": 470,
+        "width": 85,
+        "yaw": 25
+      },
+      {
+        "id": "west-guard",
+        "kind": "spire",
+        "base": [
+          -95,
+          0,
+          -2170
+        ],
+        "height": 470,
+        "width": 85,
+        "yaw": 25
+      }
+    ]
+  },
+  "camera": [
+    {
+      "eye": [
+        -100,
+        394,
+        2340
+      ],
+      "target": [
+        100,
+        196,
+        -1300
+      ],
+      "fov": 51,
+      "at": 0
+    },
+    {
+      "eye": [
+        -361,
+        265,
+        1160
+      ],
+      "target": [
+        440,
+        360,
+        -1750
+      ],
+      "fov": 50,
+      "at": 9
+    },
+    {
+      "eye": [
+        -407,
+        146,
+        -180
+      ],
+      "target": [
+        1050,
+        518,
+        -1920
+      ],
+      "fov": 58,
+      "at": 19
+    },
+    {
+      "eye": [
+        380,
+        323,
+        -1420
+      ],
+      "target": [
+        1240,
+        830,
+        -2340
+      ],
+      "fov": 64,
+      "at": 30
+    }
+  ],
+  "render": {
+    "bloom": 0.18,
+    "terrainCells": 384,
+    "exposure": 0.91,
+    "resolution": 1
+  }
+}

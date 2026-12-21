@@ -30,7 +30,7 @@ const part = z.union([
   gameSchema,
   z.strictObject({ kind: z.literal('override'), item: member }),
 ])
-export const fragmentSchema = z.union([part, z.array(part).max(8192)])
+export const fragmentSchema = z.union([part, z.array(part)])
 const componentList = z.array(id).max(1024)
 const contract = z.strictObject({
   use: errorCode,

@@ -1,3 +1,14 @@
+import { ruleIndex, type RuleIndex, type CompilationReport } from './incremental.js'
+import {
+  collection,
+  Recorder,
+  causeOf,
+  noTelemetry,
+  type Collection,
+  type TelemetryReport,
+  type CauseReport,
+} from './telemetry.js'
+import { optimizationSettings, type OptimizationSettings } from './optimization.js'
 import { collectDefinitions } from './assembly.js'
 import { storedValues } from './data.js'
 import { editInputs, type FieldSource, type FieldDescription } from './model.js'
@@ -43,6 +54,7 @@ import {
   type Group,
   type Branch,
 } from './continuation.js'
+import { checkGameTree } from './game-tree.js'
 import { checkTree, freeze } from '../declarations.js'
 import {
   gameSchema,
@@ -70,6 +82,7 @@ import {
 export type { ErrorHandling, TriggerSource } from './input.js'
 import {
   keyOf,
+  instructionsIn,
   linkGame,
   ticks,
   type Context,
@@ -91,6 +104,8 @@ import { parallelFailure, ParallelFailures, belongsTo, type BranchState } from '
 import { observations } from './observation.js'
 import { recordings } from './recording.js'
 import { explain, handlerIndex } from './reason.js'
+import { bindPublishers, type Publisher } from './publication.js'
+import { explainPlan, type ExplanationOptions } from './explanation.js'
 import { failurePaths } from './failure-paths.js'
 import { algebra, standardAlgebra, type CompileOptions } from './algebra.js'
 
@@ -107,6 +122,8 @@ export type Trace = {
 export type SimulationOptions = {
   seed?: number
   inputs?: readonly GameInput[]
+  /** Explicit host receivers for committed output and modifier lifecycles. */
+  publishers?: readonly Publisher[]
   onEffect?: (event: EffectChange) => void
   onEmit?: (output: Output) => void
   onChange?: (trace: Trace) => void
@@ -130,6 +147,7 @@ type Before = {
   list?: Modifier[]
 }
 type Stage = {
+  parent?: number
   action: Action
   body: Instruction[]
   payload: EventValue
@@ -180,6 +198,7 @@ export interface GamePlan
     SimulationFactory<SimulationOptions> {
   readonly ir: Game
   readonly graph: GameGraph
+  explain(options?: ExplanationOptions): ReturnType<typeof explainPlan>
   failurePaths(rule?: string): ReturnType<typeof failurePaths>
   has(ref: Ref): boolean
   sourceOf(ref: Ref): FieldSource | undefined
@@ -197,7 +216,9 @@ export function restoreGame(
   const saved = readSnapshot(snapshot)
   const layout = linkGame(
     freeze(saved.game),
-    options.algebra ? algebra(standardAlgebra, options.algebra) : standardAlgebra,
+    registry(options),
+    optimizationSettings(options.optimizations),
+    collection(options.telemetry),
   )
   freeze(layout.description)
   return Simulation.from(layout, saved, observers)
@@ -206,13 +227,80 @@ export const restoreGameResult = (snapshot: unknown, observers?: Observers, opti
   attempt(() => restoreGame(snapshot, observers, options), 'validation', 'snapshot.invalid')
 export const compileGameResult = (source: unknown, options?: CompileOptions) =>
   attempt(() => compileGame(source, options), 'compile', 'composition.invalid')
+function gameIR(source: unknown) {
+  checkGameTree(source)
+  return freeze(collectDefinitions(gameSchema.parse(source)))
+}
+function registry(options: CompileOptions) {
+  return options.algebra ? algebra(standardAlgebra, options.algebra) : standardAlgebra
+}
 export function compileGame(source: unknown, options: CompileOptions = {}): GamePlan {
-  checkTree(source)
-  const ir = freeze(collectDefinitions(gameSchema.parse(source)))
-  const layout = linkGame(
-    ir,
-    options.algebra ? algebra(standardAlgebra, options.algebra) : standardAlgebra,
+  return gamePlan(
+    linkGame(
+      gameIR(source),
+      registry(options),
+      optimizationSettings(options.optimizations),
+      collection(options.telemetry),
+    ),
+    options,
   )
+}
+
+export type GameCompilation = Readonly<{ plan: GamePlan; report: CompilationReport }>
+/** Cache one successful version. Invalid edits never replace the last good
+ * version, and simulations still get fresh stores, timers and RNG streams. */
+export function createGameCompiler() {
+  let previous:
+    | {
+        ir: Game
+        index: RuleIndex
+        settings: OptimizationSettings
+        capture: Collection
+        algebra: CompileOptions['algebra']
+      }
+    | undefined
+  let active = false
+  function compile(source: unknown, options: CompileOptions = {}): GameCompilation {
+    if (active) busy()
+    active = true
+    try {
+      const ir = gameIR(source)
+      const settings = optimizationSettings(options.optimizations)
+      const capture = collection(options.telemetry)
+      const changed =
+        previous && previous.algebra !== options.algebra
+          ? 'registry'
+          : previous &&
+              (JSON.stringify(previous.settings) !== JSON.stringify(settings) ||
+                previous.capture.level !== capture.level)
+            ? 'options'
+            : undefined
+      const cache = ruleIndex(ir, previous, changed)
+      const plan = gamePlan(linkGame(ir, registry(options), settings, capture, cache), options)
+      const { index, report } = cache.finish()
+      previous = { ir, index, settings, capture, algebra: options.algebra }
+      return Object.freeze({ plan, report })
+    } finally {
+      active = false
+    }
+  }
+  return Object.freeze({
+    compile,
+    tryCompile: (source: unknown, options?: CompileOptions) =>
+      attempt(() => compile(source, options), 'compile', 'composition.invalid'),
+    clear() {
+      if (active) busy()
+      previous = undefined
+    },
+  })
+}
+function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
+  const { ir } = layout
+  const compileOptions = {
+    algebra: options.algebra,
+    optimizations: layout.settings,
+    telemetry: layout.collection,
+  }
   const routes: EventRoutes = {
     accepts: (event, entity) => layout.actionsFor(event, entity) !== undefined,
     fieldsFor: layout.fieldsFor,
@@ -239,6 +327,7 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
     ir,
     graph: freeze(layout.description),
     ...observations(layout),
+    explain: (query?: ExplanationOptions) => explainPlan(layout, query),
     failurePaths: (rule?: string) => failurePaths(layout, rule),
     has: (ref: Ref) => layout.slots.has(keyOf(ref)),
     sourceOf: (ref: Ref) => {
@@ -253,7 +342,7 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
     withInitial(...parts: Part<InitialChange>[]) {
       checkTree(parts)
       const updates = initialChangeSchema.array().min(1).parse(parts.flat())
-      return compileGame(editInputs(ir, layout.sources, updates), options)
+      return compileGame(editInputs(ir, layout.sources, updates), compileOptions)
     },
     ...routes,
     checkDuration,
@@ -291,6 +380,7 @@ class Simulation {
   private buffers?: BufferOwner
   // Per input, including every broadcast target. Output visibility cannot
   // depend on whether a headless host installed an observer.
+  private publishTo?: ReturnType<typeof bindPublishers>
   private committed = false
   private emitted = false
   private readonly lifecycle: EffectChange[] = []
@@ -337,10 +427,15 @@ class Simulation {
     private inputs: GameInput[],
     restoring = false,
   ) {
+    if (options.publishers?.length) {
+      this.options = { ...options, publishers: [...options.publishers] }
+      this.publishTo = bindPublishers(this.options.publishers!)
+    }
     this.seed = canonical(options.seed ?? 0)
     if (!Number.isInteger(this.seed) || this.seed < 0 || this.seed > 0xffffffff) invalidSeed()
     this.base = layout.initial.slice()
     this.ctx = { values: layout.initial.slice(), tick: 0, payload: 0 }
+    if (layout.collection.level !== 'off') this.ctx.recorder = new Recorder(layout.collection)
     this.schedule = new Scheduler(layout.timers)
     if (inputs.length) this.wake = ticks(inputs[0].at)
     this.dirty = new Uint8Array(layout.steps.length)
@@ -351,6 +446,7 @@ class Simulation {
     if (restoring) return
     this.initializeFields()
     this.initialize()
+    this.ctx.recorder?.finish(0, true)
   }
   static from(layout: Layout, s: Snapshot, observers: Observers) {
     const parts = unpack(layout, s)
@@ -370,6 +466,7 @@ class Simulation {
     for (const { due, resume } of parts.pending) run.schedule.defer(due, resume)
     for (const slot of run.modifiers.keys()) run.refresh(slot, '$restore')
     run.initialize(parts.checkDeadlines)
+    run.ctx.recorder?.reset('restore')
     run.causes = s.causes
     run.findNext()
     return run
@@ -420,6 +517,7 @@ class Simulation {
           const candidate = Simulation.from(this.layout, readSnapshot(data), this.options)
           this.detachListeners()
           this.adopt(candidate)
+          this.ctx.recorder?.reset('rollback')
           return this.time
         } finally {
           this.end()
@@ -444,6 +542,8 @@ class Simulation {
     this.disposed = true
     this.detachListeners()
     this.options = {}
+    this.publishTo = undefined
+    this.ctx.recorder = undefined
     this.data.clear()
     this.inputs = []
     this.schedule = new Scheduler<Resume>([])
@@ -553,6 +653,18 @@ class Simulation {
   }
   get time() {
     return this.ctx.tick / 1e6
+  }
+  telemetry(): TelemetryReport {
+    this.usable()
+    if (this.active) busy()
+    return this.ctx.recorder?.report() ?? noTelemetry()
+  }
+  explainCause(target: Ref): Result<CauseReport> {
+    return attempt(() => {
+      const report = this.telemetry()
+      const slot = this.slot(target)
+      return causeOf(report, this.layout.names[slot], this.tick, this.ctx.values[slot])
+    })
   }
   get tick() {
     return this.ctx.tick
@@ -715,7 +827,10 @@ class Simulation {
             layout,
             {
               seed: this.seed,
-              onEffect: this.options.onEffect ? (e) => lives.push(e) : undefined,
+              onEffect:
+                this.options.onEffect || this.publishTo || this.ctx.recorder
+                  ? (e) => lives.push(e)
+                  : undefined,
               onEmit: (o) => outputs.push(o),
               onDecision: this.options.onDecision ? (d) => decisions.push(d) : undefined,
               onError: this.options.onError ? (e) => errors.push(e) : undefined,
@@ -791,7 +906,7 @@ class Simulation {
             if (this.options.onChange)
               this.traces.push({ time: this.time, target: key, before, after, rule: '$structure' })
           }
-          if (this.options.onEffect) {
+          if (this.options.onEffect || this.publishTo || this.ctx.recorder) {
             for (const [slot, mods] of this.modifiers) {
               const key = this.layout.names[slot]
               for (const m of mods) {
@@ -806,10 +921,11 @@ class Simulation {
           for (const [slot, group] of this.listeners)
             if (!retained(this.layout.names[slot])) for (const stop of group.values()) stop()
           this.adopt(next)
+          this.ctx.recorder?.reset('edit')
           committed = true
           this.outputs = outputs
-          this.decisions.push(...decisions)
-          this.diagnostics.push(...errors)
+          for (const decision of decisions) this.decisions.push(decision)
+          for (const error of errors) this.diagnostics.push(error)
           this.flush()
           return freeze({
             generation: this.revision,
@@ -862,7 +978,8 @@ class Simulation {
   }
 
   private mark(indices: number[]) {
-    for (const i of indices) {
+    for (let index = 0; index < indices.length; index++) {
+      const i = indices[index]
       this.dirty[i] = 1
       this.earliest = Math.min(this.earliest, i)
       this.latest = Math.max(this.latest, i)
@@ -881,9 +998,15 @@ class Simulation {
     after = finite(after, target)
     this.ctx.values[slot] = after
     this.causes[slot] = rule
+    this.ctx.recorder?.note(
+      { kind: 'change', target, before, after },
+      this.layout.actions.get(rule)?.path ?? this.layout.tracePaths?.get(target),
+      rule,
+    )
     if (this.listeners.has(slot) && !this.previous.has(slot)) this.previous.set(slot, before)
     if (this.options.onChange) this.traces.push({ time: this.time, target, before, after, rule })
-    this.mark(this.layout.dependents[slot])
+    const dependents = this.layout.dependents[slot]
+    if (dependents.length) this.mark(dependents)
   }
   private settle(initial = false) {
     // Downstream reactions always have a higher rank. A diamond therefore
@@ -893,6 +1016,10 @@ class Simulation {
       this.dirty[i] = 0
       const step = this.layout.steps[i]
       if (step.kind === 'derive') {
+        if (this.ctx.recorder) {
+          const id = this.layout.names[step.slot]
+          this.ctx.recorder.enter(id, this.layout.tracePaths?.get(id))
+        }
         const value = step.compute(this.ctx)
         if (!initial && value !== this.ctx.values[step.slot]) this.remember(step.slot)
         this.publish(step.slot, value, this.layout.names[step.slot])
@@ -906,6 +1033,7 @@ class Simulation {
         this.ctx.payload = { before, after }
         this.run(step.action)
       } else {
+        this.ctx.recorder?.enter(step.action.id, step.action.path)
         const enabled = Number(step.test(this.ctx))
         const rise = !initial && enabled && !this.edges[i]
         if (!initial && enabled !== this.edges[i]) this.changedEdges.push(i)
@@ -929,7 +1057,7 @@ class Simulation {
       let size = 0
       for (const modifier of list) {
         if (modifier.end <= this.tick) {
-          if (this.options.onEffect)
+          if (this.options.onEffect || this.publishTo || this.ctx.recorder)
             notify(this.lifecycle, 'expire', this.time, this.layout.names[slot], modifier)
           this.modifierCount--
           rule = modifier.rule
@@ -954,7 +1082,7 @@ class Simulation {
     }
     this.publish(slot, constrain(this.layout, slot, value), rule)
   }
-  private complete(done?: Done) {
+  private complete(done?: Done, parent = this.ctx.recorder?.currentStage) {
     while (done) {
       if (done.kind === 'join') {
         if (this.staging) this.completedJoins.push(done)
@@ -970,7 +1098,7 @@ class Simulation {
         const { action, sequence, index, payload, recovery } = done
         const stages = sequence.stages
         const tail = index + 1 < stages.length ? { ...done, index: index + 1 } : done.done
-        this.ready.push({ action, body: stages[index], payload, recovery, done: tail })
+        this.ready.push({ action, body: stages[index], payload, recovery, done: tail, parent })
         return
       }
     }
@@ -1057,6 +1185,7 @@ class Simulation {
     } else if (op.kind === 'parallel') this.parallel(action, op, complete, recovery)
     else if (op.kind === 'atomic') {
       this.ready.push({
+        parent: this.ctx.recorder?.currentStage,
         action,
         body: op.body,
         payload: this.ctx.payload,
@@ -1089,7 +1218,14 @@ class Simulation {
         parent: recovery,
         trap: op,
       }
-      this.ready.push({ action, body: op.body, payload, done: complete, recovery: boundary })
+      this.ready.push({
+        action,
+        body: op.body,
+        payload,
+        done: complete,
+        recovery: boundary,
+        parent: this.ctx.recorder?.currentStage,
+      })
     } else if ('code' in op) {
       if (op.kind === 'ensure' && op.test(this.ctx)) this.complete(complete)
       else throw new EngineFault(explain(op, this.ctx))
@@ -1105,6 +1241,7 @@ class Simulation {
       this.committed = true
       const roll = sampleStream(state)
       const accepted = roll < op.probability
+      this.ctx.recorder?.note({ kind: 'test', op: 'chance', accepted, sample: roll }, op.path)
       if (this.options.onDecision)
         this.decisions.push({
           time: this.time,
@@ -1121,21 +1258,24 @@ class Simulation {
       this.complete(complete)
     } else {
       const value = finite(op.value(this.ctx), action.id)
-      if (op.kind === 'emit') {
-        this.emitted = true
-        if (this.options.onEmit || this.direct)
-          this.outputs.push(
-            Object.freeze({
-              time: this.time,
-              rule: action.id,
-              entity: action.entity,
-              name: op.name,
-              value,
-            }),
-          )
-      } else this.writes.push({ op, value })
+      if (op.kind === 'emit') this.enqueueOutput(action, op, value)
+      else this.writes.push({ op, value })
       this.complete(complete)
     }
+  }
+  private enqueueOutput(action: Action, op: Extract<Instruction, { kind: 'emit' }>, value: number) {
+    this.emitted = true
+    this.ctx.recorder?.note({ kind: 'output', name: op.name, value }, op.path)
+    if (this.options.onEmit || this.publishTo || this.direct)
+      this.outputs.push(
+        Object.freeze({
+          time: this.time,
+          rule: action.id,
+          entity: action.entity,
+          name: op.name,
+          value,
+        }),
+      )
   }
   private assign(
     action: Action,
@@ -1168,7 +1308,7 @@ class Simulation {
       this.base,
       this.modifiers,
       this.modifierCount,
-      this.options.onEffect ? this.lifecycle : undefined,
+      this.options.onEffect || this.publishTo || this.ctx.recorder ? this.lifecycle : undefined,
     )
     this.modifierCount = batch.count
     for (const [slot, { base, list }] of batch.pending) {
@@ -1198,9 +1338,13 @@ class Simulation {
     if (effects) row.list = this.modifiers.get(slot)
   }
   private run(action: Action, body = action.instructions, done?: Done, recovery?: Recovery) {
+    this.ctx.recorder?.enter(action.id, action.path)
     try {
-      // A solitary scalar write needs no buffer or continuation to join.
+      // A lone output has no pending writes or continuations to join.
+      // Keep it staged until validation, just like the general case.
       const op = body[0]
+      if (!done && body.length === 1 && op.kind === 'emit')
+        return this.enqueueOutput(action, op, finite(op.value(this.ctx), action.id))
       if (
         !done &&
         body.length === 1 &&
@@ -1231,6 +1375,7 @@ class Simulation {
     done?: Done,
     recovery?: Recovery,
     at = this.tick,
+    parent?: number,
   ) {
     const now = this.tick,
       count = this.modifierCount,
@@ -1238,6 +1383,19 @@ class Simulation {
       ready = this.ready.length,
       trace = this.traces.length,
       effects = this.lifecycle.length
+    const recorder = this.ctx.recorder
+    const mark = recorder?.begin(at, action?.id ?? '$time', action?.path, parent) ?? 0
+    if (recorder && action && !body) {
+      const [group, row, , index] = action.path
+      const owner =
+        group === 'entities' ? this.layout.ir.entities[Number(row)] : this.layout.ir.systems[Number(row)]
+      const trigger = owner.rules[Number(index)].trigger
+      if (trigger.kind === 'event')
+        recorder.note({ kind: 'input', event: trigger.name, value: this.ctx.payload }, [
+          ...action.path,
+          'trigger',
+        ])
+    }
     this.staging = true
     try {
       if (action) this.run(action, body, done, recovery)
@@ -1255,8 +1413,27 @@ class Simulation {
       if (!this.atomicDepth) this.layout.validate(this.ctx)
       if (this.emitted || this.touched || this.deferrals.length || this.changedEdges.length)
         this.committed = true
-      for (const { time, resume } of this.deferrals) this.schedule.defer(time, resume)
+      if (this.deferrals.length)
+        for (const { time, resume } of this.deferrals) {
+          recorder?.defer(resume)
+          this.schedule.defer(time, resume)
+        }
+      if (recorder) {
+        for (let i = effects; i < this.lifecycle.length; i++) {
+          const change = this.lifecycle[i]
+          recorder.note(
+            { kind: 'effect', change },
+            this.layout.actions.get(change.rule)?.path ?? [],
+            change.rule,
+          )
+        }
+        if (!this.atomicDepth) recorder.finish(mark, true)
+      }
     } catch (error) {
+      if (recorder) {
+        recorder.finish(mark, false)
+        recorder.problem(asIssue(error))
+      }
       for (let i = this.touched - 1; i >= 0; i--) {
         const entry = this.journal[i],
           slot = entry.slot
@@ -1315,6 +1492,7 @@ class Simulation {
   /** Atomic declarations are synchronous. Only values reachable from their
    * compiled write set are journaled; unrelated ECS columns never get copied. */
   private transaction(task: Stage, block: Extract<Instruction, { kind: 'atomic' }>) {
+    const traceStart = this.ctx.recorder?.mark ?? 0
     const { slots, edges } = block.save
     const undo = slots.map((slot) => ({
       slot,
@@ -1334,10 +1512,14 @@ class Simulation {
     this.failures = new ParallelFailures()
     try {
       this.atomicDepth++
-      this.stage(task.action, block.body)
+      this.stage(task.action, block.body, undefined, undefined, this.tick, task.parent)
       this.drain()
-      if (this.atomicDepth === 1) this.layout.validate(this.ctx)
+      if (this.atomicDepth === 1) {
+        this.layout.validate(this.ctx)
+        this.ctx.recorder?.finish(traceStart, true)
+      }
     } catch (error) {
+      this.ctx.recorder?.finish(traceStart, false)
       for (const entry of undo) {
         this.base[entry.slot] = entry.base
         this.ctx.values[entry.slot] = entry.value
@@ -1388,11 +1570,24 @@ class Simulation {
       const branch = handlers[index]
       this.abandon(frame)
       const { action, payload, done, parent } = frame
+      this.ctx.recorder?.note(
+        { kind: 'recover', code: problem.code },
+        [...frame.trap.path, 'handlers', index],
+        action.id,
+        'observed',
+      )
       if (this.options.onError) this.diagnostics.push(problem)
       // A handler gets the outer continuation. Its own failure crosses the
       // original boundary with the original error attached as a cause.
       const recovery: Recovery = { action, payload, done, parent, cause: problem }
-      this.ready.push({ action, payload, body: branch.body, done, recovery })
+      this.ready.push({
+        action,
+        payload,
+        body: branch.body,
+        done,
+        recovery,
+        parent: this.ctx.recorder?.currentStage,
+      })
       return
     }
     throw new EngineFault(problem)
@@ -1418,7 +1613,7 @@ class Simulation {
         }
         try {
           if (transaction) this.transaction(task, transaction)
-          else this.stage(action, body, done, recovery)
+          else this.stage(action, body, done, recovery, this.tick, task.parent)
         } catch (error) {
           this.recoverStage(error, recovery)
         } finally {
@@ -1447,12 +1642,50 @@ class Simulation {
       !interruption
     )
       return noOutputs
-    let failures: unknown[] | undefined
-    const deliver = <T>(fn: (item: T) => void, item: T) => {
+    return this.deliverBatch(interruption, capture)
+  }
+  // Only allocate the receiver closures when something needs delivery.
+  private deliverBatch(interruption?: EngineIssue, capture?: Sent) {
+    let failures = 0
+    let firstFailure: unknown
+    let failedPath: Action['path'] = []
+    // Resolve the emitting instruction only on a failed delivery. Identical
+    // names in different branches are ambiguous, so keep their owning rule.
+    const failed = (error: unknown, site?: string | Action['path'], output?: string) => {
+      if (++failures !== 1) return
+      firstFailure = error
+      if (site === undefined) return
+      if (typeof site !== 'string') {
+        failedPath = site
+        return
+      }
+      const action = this.layout.actions.get(site)
+      if (!action) {
+        failedPath = this.layout.description.nodes.find((row) => row.id === site)?.path ?? []
+        return
+      }
+      failedPath = action.path
+      if (output === undefined) return
+      let match: Action['path'] | undefined
+      for (const op of instructionsIn(action.instructions)) {
+        if (op.kind !== 'emit' || op.name !== output) continue
+        if (match) return
+        match = op.path
+      }
+      if (match) failedPath = match
+    }
+    let delivered = 0
+    const deliver = <T>(
+      fn: (item: T) => void,
+      item: T,
+      site: string | Action['path'],
+      name?: string,
+    ) => {
+      delivered++
       try {
         fn(item)
       } catch (error) {
-        ;(failures ??= []).push(error)
+        failed(error, site, name)
       }
     }
     for (const [slot, before] of this.previous) {
@@ -1460,27 +1693,46 @@ class Simulation {
       const listeners = this.listeners.get(slot)
       if (before !== value && listeners)
         for (const fn of [...listeners.keys()]) {
+          delivered++
           try {
             fn(value, before)
           } catch (error) {
-            ;(failures ??= []).push(error)
+            failed(error, this.layout.names[slot])
           }
         }
     }
     this.previous.clear()
-    for (const decision of this.decisions) deliver(this.options.onDecision!, decision)
+    for (const decision of this.decisions) deliver(this.options.onDecision!, decision, decision.rule)
     this.decisions.length = 0
-    for (const trace of this.traces) deliver(this.options.onChange!, trace)
+    for (const trace of this.traces) deliver(this.options.onChange!, trace, trace.rule)
     this.traces.length = 0
-    for (const change of this.lifecycle) deliver(this.options.onEffect!, change)
+    if (this.publishTo)
+      delivered += (this.options.publishers?.length ?? 0) * (this.lifecycle.length + this.outputs.length)
+    let retryable = 0
+    if (this.publishTo && (this.lifecycle.length || this.outputs.length))
+      this.publishTo(this.tick, this.revision, this.lifecycle, this.outputs, (problem, item) => {
+        if (problem.context.retryable === true) retryable++
+        failed(new EngineFault(problem), item.rule, 'name' in item ? item.name : undefined)
+      })
+    if (this.options.onEffect)
+      for (const change of this.lifecycle) deliver(this.options.onEffect, change, change.rule)
     this.lifecycle.length = 0
-    if (this.options.onEmit) for (const output of this.outputs) deliver(this.options.onEmit, output)
+    if (this.options.onEmit)
+      for (const output of this.outputs) deliver(this.options.onEmit, output, output.rule, output.name)
     const report = this.options.onError
     if (report) {
-      for (const diagnostic of this.diagnostics) deliver((e) => report(e, 'handled'), diagnostic)
-      if (interruption) deliver((e) => report(e, 'unhandled'), interruption)
+      for (const diagnostic of this.diagnostics)
+        deliver((e) => report(e, 'handled'), diagnostic, diagnostic.path)
+      if (interruption) deliver((e) => report(e, 'unhandled'), interruption, interruption.path)
     }
     this.diagnostics.length = 0
+    if (delivered)
+      this.ctx.recorder?.note(
+        { kind: 'delivery', count: delivered, failed: failures, retryable },
+        failedPath,
+        '$publish',
+        'observed',
+      )
     if (capture && this.outputs.length && (failures || interruption))
       capture.outputs = Object.freeze(this.outputs.slice())
     if (failures) {
@@ -1489,8 +1741,9 @@ class Simulation {
         issue('delivery.failed', {
           phase: 'effect',
           message: '확정된 변경을 전달하지 못했습니다.',
-          context: { committed: true, tick: this.tick, count: failures.length },
-          cause: asIssue(failures[0], 'effect', 'delivery.receiver'),
+          path: failedPath,
+          context: { committed: true, tick: this.tick, count: failures, retryable },
+          cause: asIssue(firstFailure, 'effect', 'delivery.receiver'),
         }),
       )
     }
@@ -1567,9 +1820,11 @@ class Simulation {
       (actions[0].fields || !Number.isFinite(value))
     )
       value = captureValue(actions[0].fields, value, name, entity)
-    for (const action of actions) {
+    // The linked handler list is immutable during dispatch. Use its slots
+    // directly so a broadcast does not allocate an iterator result per rule.
+    for (let index = 0; index < actions.length; index++) {
       this.ctx.payload = value
-      this.stage(action)
+      this.stage(actions[index])
       if (this.ready.length) this.drain()
       this.commitDeadlines()
     }
@@ -1673,7 +1928,7 @@ class Simulation {
           const next = this.schedule.take()
           source = 'done' in next ? 'continuation' : 'timer'
           this.committed = false
-          if ('done' in next) this.complete(next.done)
+          if ('done' in next) this.complete(next.done, this.ctx.recorder?.parent(next) ?? 0)
           else {
             remaining--
             this.ctx.payload = 0

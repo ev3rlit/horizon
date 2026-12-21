@@ -72,7 +72,6 @@
           }
         },
         "entities": {
-          "maxItems": 8192,
           "type": "array",
           "items": {
             "type": "object",

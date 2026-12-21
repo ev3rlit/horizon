@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { explainOperation } from './plan-explanations.js'
 import { expressionSchema, gameSchema, conditionSchema, errorCode, errorKind } from './core.js'
 import {
   atomic,
@@ -97,6 +98,10 @@ export const effects: Resource = {
   summary: 'A typed rule action or an explicit group of actions',
   schemas: { effect: item, effects: effectParts.schema },
   operations: [
+    explainOperation(
+      'effects',
+      'Inspect possible effects, failures and recovery paths in a linked game',
+    ),
     operation({
       verb: 'create',
       effect: 'read',

@@ -5,6 +5,7 @@ import { samplingCursor, type ReplayPlan } from '../composition/recording.js'
 import { freeze, walkData } from '../declarations.js'
 import { asIssue, EngineFault, err, issue, ok, resultSchema } from '../result.js'
 import { runTask, task, timeout, type TaskContext, type TaskOptions, type TaskSpec } from '../tasks.js'
+import { joinRows, type RowPartition } from './rows.js'
 import { captureNodes, reportLimit, reportNodes } from './capture.js'
 import { trialReportSchema, type Trials, type TrialReport, type TrialTrace } from './schema.js'
 
@@ -12,11 +13,13 @@ import { trialReportSchema, type Trials, type TrialReport, type TrialTrace } fro
  * One task attempt owns the lifetime of all its partitions. */
 export interface TrialPool {
   readonly size: number
+  /** True only if this exact partition is still resident in the worker. */
+  prepared?(partition: Trials, slot: number): boolean
   run(partition: Trials, context: TaskContext, slot: number): Promise<unknown>
 }
 export type DispatchOptions = TaskOptions & { task?: TaskSpec }
 export const maxTrialWorkers = 16
-const usual = task('trials', timeout(seconds(30)))
+export const usual = task('trials', timeout(seconds(30)))
 const response = resultSchema(z.array(z.unknown()).max(2048))
 
 function invalid(slot: number, index?: number): never {
@@ -101,11 +104,28 @@ function readRow(raw: unknown, slot: number, index: number) {
   }
 }
 
+// Cache only the last width. All nested inputs were detached and frozen by
+// readTrials. A public pool must not infer immutability from Object.freeze
+// on an arbitrary host object.
+const trusted = new WeakSet<Trials>()
+const grouped = new WeakMap<Trials, Trials[]>()
+export const trustedPartition = (part: Trials) => trusted.has(part)
+export function partitions(ir: Trials, width: number) {
+  const previous = grouped.get(ir)
+  if (previous?.length === width) return previous
+  const parts = Array.from({ length: width }, (): Trials => ({ ...ir, runs: [] }))
+  for (const [i, run] of ir.runs.entries()) parts[i % width].runs.push(run)
+  for (const part of parts) trusted.add(freeze(part))
+  grouped.set(ir, parts)
+  return parts
+}
+
 export function dispatchTrials(
   ir: Trials,
   plans: ReplayPlan[],
   pool: TrialPool,
   options: DispatchOptions = {},
+  partition?: RowPartition,
 ) {
   return runTask<TrialReport>(
     options.task ?? usual,
@@ -115,11 +135,12 @@ export function dispatchTrials(
         const { size } = pool
         if (!Number.isSafeInteger(size) || size < 1 || size > maxTrialWorkers)
           return err(issue('trial.size', { phase: 'validation', kind: 'rejection', path: ['size'] }))
-        const width = Math.min(size, plans.length)
-        const names = ir.signals.map((s) => keyOf(s))
-        const parts = Array.from({ length: width }, (): Trials => ({ ...ir, runs: [] }))
-        for (const [i, run] of ir.runs.entries()) parts[i % width].runs.push(run)
+        const width = partition?.parts.length ?? Math.min(size, plans.length)
+        if (width > size) invalid(size)
+        const parts = partition?.parts ?? partitions(ir, width)
+        if (partition) for (const part of parts) trusted.add(part)
         const rows: TrialReport = []
+        const traces: TrialTrace[] = []
         let remaining = reportNodes - 1
         const cancel = new AbortController()
         const signal = AbortSignal.any([ctx.signal, cancel.signal])
@@ -127,7 +148,7 @@ export function dispatchTrials(
         async function receive(part: Trials, slot: number) {
           let raw: unknown
           try {
-            raw = await pool.run(freeze(part), context, slot)
+            raw = await pool.run(part, context, slot)
           } catch (error) {
             throw new EngineFault(
               issue('trial.worker', {
@@ -138,13 +159,14 @@ export function dispatchTrials(
             )
           }
           if (signal.aborted) return
+          const names = part.signals.map((s) => keyOf(s))
           const { reply, rowNodes } = readReply(raw, slot)
           if (!reply.ok) throw new EngineFault(reply.error)
           if (reply.value.length !== part.runs.length) invalid(slot)
           remaining -= rowNodes
           if (remaining < 0) reportLimit()
           for (const [i, value] of reply.value.entries()) {
-            const index = slot + i * width
+            const index = partition ? 0 : slot + i * width
             const row = readRow(value, slot, index)
             if (row.id !== ir.runs[index].id) invalid(slot, index)
             if (row.result.ok) {
@@ -154,12 +176,20 @@ export function dispatchTrials(
               if (path.length !== 2 || path[0] !== 'runs' || path[1] !== i) invalid(slot, index)
               path[1] = index
             }
-            rows[index] = row
+            if (partition) {
+              if (!row.result.ok) invalid(slot, index)
+              traces[slot] = row.result.value
+            } else rows[index] = row
           }
         }
         try {
           await Promise.all(parts.map(receive))
           if (signal.aborted) return err(signal.reason)
+          if (partition) {
+            const merged = joinRows(ir, partition, traces)
+            if (!merged) invalid(0, 0)
+            rows.push({ id: ir.runs[0].id, result: ok(merged) })
+          }
           return ok(freeze(rows))
         } catch (error) {
           const failure = asIssue(error, 'effect', 'trial.worker')

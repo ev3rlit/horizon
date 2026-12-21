@@ -1,3 +1,4 @@
+import { gameWorkBudget } from './game-tree.js'
 import { z } from 'zod'
 import { freeze } from '../declarations.js'
 import {
@@ -135,13 +136,12 @@ export function failurePaths(layout: Layout, rule?: string) {
       for (const action of layout.actions.values())
         for (const op of instructionsIn(action.instructions))
           if (op.kind === 'boost') modified.add(op.slot)
-      let remaining = 250000
+      const limit = gameWorkBudget(layout.ir)
+      let remaining = limit
       function charge(path: Path, cost = 1) {
         remaining -= cost
         if (remaining < 0)
-          throw new EngineFault(
-            issue('analysis.limit', { phase: 'compile', path, context: { limit: 250000 } }),
-          )
+          throw new EngineFault(issue('analysis.limit', { phase: 'compile', path, context: { limit } }))
       }
       const rows: Row[] = []
       for (const { id, entity, path } of selected) {

@@ -1,5 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { cp, mkdtemp, readFile, writeFile, rm, readdir } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { cp, mkdtemp, realpath, readFile, writeFile, rm, readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
@@ -9,13 +10,49 @@ import { exerciseLanguageServer } from './language-protocol.mjs'
 
 const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
 const tarball = resolve('artifacts', name + '-' + version + '.tgz')
-const root = await mkdtemp(join(tmpdir(), 'everlight-consumer-'))
+const root = await realpath(await mkdtemp(join(tmpdir(), 'everlight-consumer-')))
 try {
   await writeFile(join(root, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
   const npm = (...args) =>
     execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd: root, encoding: 'utf8' })
   npm('install', '--ignore-scripts', '--no-audit', '--no-fund', tarball)
   const tree = JSON.parse(npm('ls', '--json', '--all'))
+  await cp('tests/fixtures/semantic-kernel-worlds', join(root, 'fixtures/semantic-kernel-worlds'), {
+    recursive: true,
+  })
+  await cp('tests/semantic-kernel-experiments.mjs', join(root, 'emergence.mjs'))
+  const emergence = execFileSync(
+    process.execPath,
+    ['--permission', '--allow-fs-read=' + root, 'emergence.mjs'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  await writeFile(resolve('artifacts', 'semantic-kernel-experiments.json'), emergence)
+  assert.deepEqual(
+    JSON.parse(emergence),
+    JSON.parse(await readFile('docs/measurements/semantic-kernel/experiments.json', 'utf8')),
+  )
+  console.log('Verified isolated cross-domain experiments, snapshots and observations')
+  const blind = JSON.parse(await readFile('docs/measurements/semantic-kernel/blind.json', 'utf8'))
+  const exercise = join(root, 'blind')
+  await cp('tests/fixtures/semantic-kernel-blind', exercise, { recursive: true })
+  for (const [file, expected] of Object.entries({ ...blind.beforeAssignment, ...blind.submission })) {
+    const bytes = await readFile(join(exercise, file))
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, file)
+  }
+  const assessment = execFileSync(
+    process.execPath,
+    ['--permission', '--allow-fs-read=' + root, 'judge.mjs'],
+    { cwd: exercise, encoding: 'utf8' },
+  )
+  assert.deepEqual(JSON.parse(assessment), blind.result)
+  console.log('Verified the original blind exercise against the installed package')
+  npm('install', '--ignore-scripts', '--install-links', '--no-audit', '--no-fund',
+    resolve('tests/fixtures/semantic-kernel-plugin'))
+  execFileSync(process.execPath, ['--input-type=module'], {
+    cwd: root,
+    input: await readFile('tests/semantic-kernel-extension.mjs', 'utf8'),
+    stdio: ['pipe', 'inherit', 'inherit'],
+  })
   await cp('docs/features/entity-modeling-language/examples', join(root, 'examples'), {
     recursive: true,
   })
@@ -104,7 +141,13 @@ try {
     'zod',
   ])
   const guide = await readFile('docs/core.ko.md', 'utf8')
-  const sample = guide.split('```js\n')[1].split('```')[0]
+  const guideExamples = [...guide.matchAll(/```js\n([\s\S]*?)```/g)].map(([, code]) => code)
+  function exampleContaining(fragment) {
+    const matches = guideExamples.filter((code) => code.includes(fragment))
+    assert.equal(matches.length, 1, fragment)
+    return matches[0]
+  }
+  const sample = exampleContaining('evaluate(world, 9)')
   await writeFile(join(root, 'survey.mjs'), sample)
   const run = (script) => execFileSync(process.execPath, [script], { cwd: root, encoding: 'utf8' })
   // Every example shipped in the isolated package must be usable without
@@ -148,7 +191,7 @@ try {
     'utf8',
   )
   const blocks = compositionGuide.split('```js\n').slice(1)
-  const expected = ['4.5\n3', 'Early light', 'Scout']
+  const expected = ['4.5\n3', 'Early light', 'Scout', '55']
   assert.equal(blocks.length, expected.length)
   for (const [i, block] of blocks.entries()) {
     const file = 'composition-' + i + '.mjs'
@@ -1506,17 +1549,17 @@ root:
   const output = run('survey.mjs')
   assert.match(output, /Boreal Reach/)
   assert.match(output, /294912 3351/)
-  const relief = guide.split('```js\n')[2].split('```')[0]
+  const relief = exampleContaining('surveyCamera(w, terrain)')
   await writeFile(join(root, 'relief.mjs'), relief)
   assert.match(run('relief.mjs'), /Landmannalaugar 721 5\.679/)
-  const line = guide.split('```js\n')[3].split('```')[0]
+  const line = exampleContaining('lineFromTrack(world.camera)')
   await writeFile(join(root, 'line.mjs'), line)
   assert.deepEqual(JSON.parse(run('line.mjs')).terrain.elevation.detailLine, {
     from: [-52, 62],
     to: [1011, -260],
     radius: 256,
   })
-  const wide = guide.split('```js\n')[4].split('```')[0]
+  const wide = exampleContaining('field.surround = true')
   await writeFile(join(root, 'wide.mjs'), wide)
   assert.match(run('wide.mjs'), /추가 정점 38512/)
   const both = run('node_modules/everlight-engine/examples/headless.mjs')

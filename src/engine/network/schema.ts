@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { withParts, type ResultPart } from '../composition/parts.js'
+import { checkGameTree } from '../composition/game-tree.js'
 import { checkTree, freeze } from '../declarations.js'
 import {
   gameSchema,
@@ -93,7 +94,7 @@ export type Authority = z.infer<typeof authority>
 export type NetworkPart =
   Network | GamePart | Field | ReplicationContract | Domain | DomainCommand | Body | Grant
 export const networkResult = (...parts: ResultPart<NetworkPart>[]) =>
-  withParts(parts, (items) => network(items))
+  withParts(parts, (items) => network(items), 'game')
 export const serverOnly = (): Authority => ({ kind: 'server' })
 export const clientInput = (peer: string, event: string): Authority => ({ kind: 'client', peer, event })
 export const visibleTo = (...peers: string[]): Policy => ({ kind: 'visible', peers })
@@ -116,7 +117,7 @@ export function network(...parts: Part<NetworkPart>[]): Network {
   for (const [index, p] of parts.flat().entries()) {
     if (!('kind' in p)) games.add(index, p)
     else if (p.kind === 'network' || p.kind === 'domain') {
-      checkTree(p)
+      checkGameTree(p)
       // The headless host evaluates gameplay and contact queries. Routes and
       // graphics bindings belong to the presentation consuming these rules.
       const data = p.kind === 'network' ? networkSchema.parse(p) : domainSchema.parse(p)
@@ -145,7 +146,7 @@ export function network(...parts: Part<NetworkPart>[]): Network {
     ...(commands.length && { commands }),
     ...(grants.length && { grants }),
   }
-  checkTree(doc)
+  checkGameTree(doc)
   return networkSchema.parse(doc)
 }
 

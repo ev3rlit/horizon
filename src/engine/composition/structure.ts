@@ -3,6 +3,7 @@ import { removeEntities } from './relations.js'
 import { placementOf } from './model.js'
 import { definitionsOf } from './assembly.js'
 import { z } from 'zod'
+import { checkGameTree } from './game-tree.js'
 import { checkTree, freeze } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
 import {
@@ -46,7 +47,8 @@ const command = z.discriminatedUnion('kind', [
     fields: z.record(id, operationOptions),
   }),
 ])
-export const changeSchema = z.array(command).min(1).max(8192)
+export const maxStructuralChanges = 8192
+export const changeSchema = z.array(command).min(1).max(maxStructuralChanges)
 export type StructuralChange = z.infer<typeof command>
 export type EntityHandle = Readonly<{ id: string; generation: number }>
 export type EditReport = Readonly<{
@@ -136,7 +138,8 @@ function changedComponent(
 export function restructure(old: Layout, batch: readonly StructuralChange[], revision: number) {
   const events: EventMessage[] = []
   const definitions = definitionsOf(old.ir)
-  const members = new Map(old.ir.entities.map((e) => [e.id, e]))
+  const members = new Map<string, Entity>()
+  for (const entity of old.ir.entities) members.set(entity.id, entity)
   const spawned = new Set<string>(),
     despawned = new Set<string>(),
     reset = new Set<string>()
@@ -240,15 +243,12 @@ export function restructure(old: Layout, batch: readonly StructuralChange[], rev
     }
   }
   const ir = definitions.build([...members.values()])
-  checkTree(ir)
-  if (
-    ir.entities.length > 8192 ||
-    ir.entities.some((e) => e.components.length > 128 || (e.relations?.length ?? 0) > 128)
-  )
+  checkGameTree(ir)
+  if (ir.entities.some((e) => e.components.length > 128 || (e.relations?.length ?? 0) > 128))
     throw new EngineFault(issue('ecs.capacity', { phase: 'compile', path: ['changes'] }))
   let layout: Layout
   try {
-    layout = linkGame(freeze(ir), old.registry)
+    layout = linkGame(freeze(ir), old.registry, old.settings, old.collection)
   } catch (error) {
     if (error instanceof EngineFault) {
       const path = changedComponent(error.data.path, ir.entities, batch)
@@ -268,11 +268,12 @@ export function restructure(old: Layout, batch: readonly StructuralChange[], rev
   }
   freeze(layout.description)
   const retained = (key: string) =>
-    !reset.has(key.split('.', 2).join('.')) &&
-    !spawned.has(key.split('.')[0]) &&
+    (!reset.size || !reset.has(key.split('.', 2).join('.'))) &&
+    (!spawned.size || !spawned.has(key.split('.')[0])) &&
     ((old.slots.has(key) && layout.slots.has(key)) || (old.stored.has(key) && layout.stored.has(key)))
   const rules = new Set<string>()
-  const previous = new Map(old.description.rules.map((info) => [info.id, info]))
+  const previous = new Map<string, (typeof old.description.rules)[number]>()
+  for (const info of old.description.rules) previous.set(info.id, info)
   for (const rule of layout.description.rules) {
     const before = previous.get(rule.id)
     if (!before || spawned.has(rule.entity)) continue

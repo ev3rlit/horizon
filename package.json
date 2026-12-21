@@ -58,7 +58,7 @@
     "test:network:browser": "node --import tsx tests/network-browser.mjs",
     "test:persistence:browser": "node tests/persistence-browser.mjs",
     "test:streaming:browser": "node --import tsx tests/streaming-browser.mjs",
-    "test:trials": "npm run build:core && node --import tsx --test tests/composition-trial*.test.ts && node tests/trials-node.mjs",
+    "test:trials": "npm run build:core && node --import tsx --test tests/composition-trial*.test.ts && node tests/trials-node.mjs && node tests/trials-pool.mjs",
     "test:trials:browser": "npm run build:core && node tests/trials-browser.mjs",
     "test:streaming": "npm run build:core && node --import tsx --test tests/composition-streaming*.test.ts && node --expose-gc tests/subscription-lifetime.mjs && node --expose-gc tests/streaming-lifetime.mjs",
     "test:network": "node --import tsx --test tests/composition-network*.test.ts tests/network-*.test.ts",

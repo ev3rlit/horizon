@@ -1,5 +1,13 @@
 import { z } from 'zod'
-import { compileSignalsResult, gameSchema, signals, signalsResult, signalsSchema } from './core.js'
+import {
+  compileSignalsResult,
+  editSignals,
+  signalEditSchema,
+  gameSchema,
+  signals,
+  signalsResult,
+  signalsSchema,
+} from './core.js'
 import { passThrough, readFile } from './contracts.js'
 import {
   comparisonInputs,
@@ -44,6 +52,43 @@ function origins(base: SourceDocument, additional: SourceDocument, start: number
 }
 
 export const signalRecipes = [
+  operation({
+    ...readFile,
+    verb: 'edit',
+    summary:
+      'Replace a signal source or transformation chain by target address, or add, replace and remove a binding',
+    args: z.strictObject({
+      ...source,
+      with: inputFile('Signal edit addressed by target reference (- for stdin)'),
+      passThrough,
+    }),
+    result: signalsSchema,
+    async run({ env }, args) {
+      const files = comparisonInputs(env)
+      const base = await readSource(files, args)
+      const previous = base.interpret(signalsSchema.parse)
+      const doc = await readOperand(files, args.with, 'with')
+      const edit = doc.interpret(signalEditSchema.parse)
+      let row = -1
+      const diagnose = mapSources(base.diagnose, ([root, index, ...rest]) => {
+        if (root === 'edit')
+          return { diagnose: doc.diagnose, path: index === undefined ? [] : [index, ...rest] }
+        if (root !== 'bindings' || typeof index !== 'number' || row < 0) return
+        if (edit.kind === 'remove' && index >= row)
+          return { diagnose: base.diagnose, path: ['bindings', index + 1, ...rest] }
+        if (index !== row) return
+        if (edit.kind === 'replace' || edit.kind === 'add')
+          return { diagnose: doc.diagnose, path: ['binding', ...rest] }
+        if (rest[0] === 'signal' && rest[1] === edit.kind)
+          return { diagnose: doc.diagnose, path: rest.slice(1) }
+      })
+      return located(diagnose, () =>
+        editSignals(previous, edit, {}, (index) => {
+          row = index
+        }),
+      )
+    },
+  }),
   operation({
     ...readFile,
     verb: 'create',

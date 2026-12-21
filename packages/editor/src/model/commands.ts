@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { checkTree, freeze } from '../../../../src/engine/declarations'
+import { walkData, freeze } from '../../../../src/engine/declarations'
 import { attempt, EngineFault } from '../../../../src/engine/result'
 import { planWorld, reject, worldCommand, type DocumentState, type WorldCommand } from './edit'
 import {
@@ -69,7 +69,17 @@ export function replay(source: Desk): Commands {
 export function readCommands(input: unknown) {
   return attempt(
     () => {
-      checkTree(input)
+      walkData(input, {
+        table: (path) =>
+          path.length === 7 &&
+          path[0] === 'steps' &&
+          typeof path[1] === 'number' &&
+          path[2] === 'change' &&
+          path[3] === 'world' &&
+          path[4] === 'simulation' &&
+          path[5] === 'game' &&
+          path[6] === 'entities',
+      })
       const value = commandSchema.parse(structuredClone(input))
       const known = new Set<string>()
       for (const [i, step] of value.steps.entries()) {

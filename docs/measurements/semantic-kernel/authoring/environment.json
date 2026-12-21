@@ -1,0 +1,28 @@
+{
+  "node": "v24.18.0",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "mode": "production",
+  "headless": true,
+  "softwareRequested": true,
+  "pages": [
+    {
+      "profile": 1,
+      "version": "159.0.8154.108",
+      "width": 1360,
+      "height": 880,
+      "dpr": 1,
+      "forcedGL": false,
+      "query": ""
+    },
+    {
+      "profile": 2,
+      "version": "159.0.8154.108",
+      "width": 1570,
+      "height": 956,
+      "dpr": 1,
+      "forcedGL": false,
+      "query": "&project=open"
+    }
+  ]
+}

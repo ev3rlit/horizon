@@ -1,0 +1,285 @@
+{
+  "algebra": {
+    "expr": {
+      "kind": "call",
+      "id": "sensor.scale",
+      "version": 1,
+      "options": null,
+      "args": [
+        3
+      ]
+    },
+    "outputs": [
+      6,
+      6,
+      6
+    ],
+    "otherHost": 9,
+    "missing": {
+      "code": "operation.missing",
+      "kind": "failure",
+      "phase": "compile",
+      "path": [
+        "entities",
+        0,
+        "components",
+        0,
+        "value"
+      ]
+    },
+    "version": {
+      "code": "operation.version",
+      "kind": "failure",
+      "phase": "compile",
+      "path": [
+        "entities",
+        0,
+        "components",
+        0,
+        "value",
+        "version"
+      ]
+    },
+    "violation": {
+      "code": "operation.contract",
+      "kind": "invariant",
+      "phase": "runtime",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0,
+        "effects",
+        0,
+        "value"
+      ],
+      "committed": false
+    }
+  },
+  "eml": {
+    "accepted": {
+      "generation": 2,
+      "spawned": [],
+      "despawned": [],
+      "cancelledWaits": 0
+    },
+    "duplicate": {
+      "code": "ecs.duplicate",
+      "kind": "rejection",
+      "phase": "compile",
+      "path": [
+        "changes",
+        0,
+        "relation"
+      ],
+      "committed": false
+    },
+    "rollback": true,
+    "badRef": {
+      "code": "composition.invalid",
+      "kind": "failure",
+      "phase": "compile",
+      "path": [
+        "entities",
+        0,
+        "components",
+        0,
+        "value",
+        "component"
+      ]
+    },
+    "schemaAccepts8192And8193": [
+      true,
+      false
+    ]
+  },
+  "signal": {
+    "runs": [
+      11,
+      11,
+      11
+    ],
+    "link": {
+      "index": 0,
+      "rule": "Link#physics",
+      "source": "Mic.level",
+      "target": "Drop.gravity",
+      "output": {
+        "unit": "m/s2",
+        "min": 2,
+        "max": 20
+      }
+    },
+    "generatedSetOperandOrigin": [
+      "bindings",
+      0,
+      "target"
+    ],
+    "missing": [
+      {
+        "code": "signal.clock",
+        "kind": "failure",
+        "phase": "compile",
+        "path": [
+          "bindings",
+          0,
+          "target",
+          "clock"
+        ]
+      },
+      {
+        "code": "unit.mismatch",
+        "kind": "failure",
+        "phase": "compile",
+        "path": [
+          "bindings",
+          0,
+          "signal",
+          "steps",
+          1,
+          "from",
+          "unit"
+        ]
+      },
+      {
+        "code": "signal.space",
+        "kind": "failure",
+        "phase": "compile",
+        "path": [
+          "bindings",
+          0,
+          "target",
+          "space"
+        ]
+      }
+    ]
+  },
+  "field": {
+    "before": 1.5,
+    "frame": {
+      "code": "field.space",
+      "kind": "failure",
+      "phase": "compile",
+      "path": [
+        "entities",
+        0,
+        "components",
+        1,
+        "value",
+        "options",
+        "space",
+        "id"
+      ],
+      "cause": "field.space"
+    },
+    "outside": {
+      "code": "field.outside",
+      "kind": "rejection",
+      "phase": "runtime",
+      "path": [
+        "entities",
+        0,
+        "components",
+        1,
+        "value"
+      ],
+      "committed": false,
+      "cause": "field.outside"
+    },
+    "rollback": true
+  },
+  "effects": {
+    "denied": {
+      "code": "parallel.failed",
+      "kind": "rejection",
+      "phase": "runtime",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        1,
+        "effects",
+        0
+      ],
+      "committed": false
+    },
+    "branches": [
+      "first",
+      "second",
+      "ready"
+    ],
+    "divide": {
+      "code": "math.divideByZero",
+      "kind": "failure",
+      "phase": "runtime",
+      "path": [
+        "entities",
+        0,
+        "rules",
+        0,
+        "effects",
+        0,
+        "effects",
+        2,
+        "value"
+      ],
+      "committed": true
+    },
+    "delivery": {
+      "code": "delivery.failed",
+      "kind": "failure",
+      "phase": "effect",
+      "path": [],
+      "committed": true,
+      "cause": "delivery.receiver"
+    },
+    "values": [
+      1,
+      2,
+      3
+    ],
+    "outputs": [
+      "m",
+      "m"
+    ]
+  },
+  "authoring": {
+    "seed": 0,
+    "reads": [
+      "Scout.pace",
+      "Scout.warmth"
+    ],
+    "changes": [
+      {
+        "time": 5.5,
+        "target": "Scout.insulation",
+        "before": 20,
+        "after": 0,
+        "rule": "Scout#shelter"
+      },
+      {
+        "time": 5.5,
+        "target": "Scout.warmth",
+        "before": 60,
+        "after": 40,
+        "rule": "Scout.warmth"
+      },
+      {
+        "time": 5.5,
+        "target": "Scout.speed",
+        "before": 4,
+        "after": 3.2,
+        "rule": "Scout.speed"
+      }
+    ],
+    "outputs": [
+      {
+        "time": 5.5,
+        "rule": "Scout#1",
+        "entity": "Scout",
+        "name": "cold",
+        "value": 3.2
+      }
+    ]
+  }
+}

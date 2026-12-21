@@ -174,7 +174,37 @@ export const gameplay = declareCanvas({
     },
   ],
 })
-export const factory = freeze([worldCanvas, gameplay, towers])
+export const analysisCanvas = compose(
+  transform(add('graph', 'rule-graph')),
+  transform(add('trace', 'execution-trace')),
+  transform(add('metrics', 'execution-metrics')),
+  transform(add('time', 'timeline')),
+  transform(add('links', 'signals')),
+  transform(bind('tree', 'graph')),
+  transform(bind('tree', 'trace')),
+  transform({
+    kind: 'arrange',
+    layout: {
+      kind: 'canvas',
+      children: [
+        tile(0, 0, 255, 748, view('tree')),
+        tile(271, 0, 560, 748, {
+          kind: 'split',
+          axis: 'vertical',
+          ratio: 0.52,
+          children: [view('view'), tabs('trace', 'console', 'live', 'issues')],
+        }),
+        tile(847, 0, 407, 748, {
+          kind: 'split',
+          axis: 'vertical',
+          ratio: 0.55,
+          children: [tabs('graph', 'props', 'rules', 'links'), tabs('metrics', 'time')],
+        }),
+      ],
+    },
+  }),
+)(derive(gameplay, 'execution', '실행 분석'))
+export const factory = freeze([worldCanvas, gameplay, towers, analysisCanvas])
 function validatePlan(
   members: Member[],
   layout: Layout | undefined,

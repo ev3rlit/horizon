@@ -31,6 +31,7 @@ import {
   type Trace,
   type Simulation,
   type SimulationOptions,
+  type TelemetryOptions,
 } from './core.js'
 import { activeBoost } from './contracts.js'
 import { compilePlayheadResult } from './core-animation.js'
@@ -128,6 +129,7 @@ export async function programSource(
   args: Playback,
   main: Awaited<ReturnType<typeof readSource>>,
   kind?: ProgramKind,
+  telemetry?: TelemetryOptions,
 ) {
   const doc = main.value
   const tag = doc && typeof doc === 'object' && 'kind' in doc ? doc.kind : undefined
@@ -155,7 +157,7 @@ export async function programSource(
         reject('input.conflict', ['arguments', key], '시나리오에 포함된 시계, 입력과 시드를 사용하세요.')
     const sources = await scenarioSources(env, args)
     const { ir, plan, clock, links } = main.interpret((value) =>
-      compileScenario(value, { ...sources, traceSource: main.trace }),
+      compileScenario(value, { ...sources, traceSource: main.trace, telemetry }),
     )
     const at = args.at === undefined ? seconds(ir.inputs.at(-1)?.at ?? 0) : elapsed(args.at, clock)
     return {
@@ -194,7 +196,7 @@ export async function programSource(
     // back to height or velocity. Replay cues live in another source.
     if (actual === 'motion') main.trace('entities', 0, ['id'], motionSource)
     const project = actual === 'motion' ? diagnose : projectSource(() => [])
-    const plan = located(project, () => compileGame(game(part.entity)))
+    const plan = located(project, () => compileGame(game(part.entity), { telemetry }))
     return {
       kind: actual,
       doc,
@@ -211,7 +213,7 @@ export async function programSource(
   if (actual === 'playhead') {
     const part = main.interpret((raw) => unwrap(compilePlayheadResult(raw)))
     const project = projectSource(main.diagnoseWith(part.sourcePath))
-    const plan = located(project, () => compileGame(game(part.entity)))
+    const plan = located(project, () => compileGame(game(part.entity), { telemetry }))
     return {
       kind: actual,
       doc,
@@ -226,7 +228,7 @@ export async function programSource(
     } as const
   }
   if (actual === 'signals') {
-    const wiring = main.interpret((value) => unwrap(compileSignalsResult(value)))
+    const wiring = main.interpret((value) => unwrap(compileSignalsResult(value, { telemetry })))
     // The lowering adds a controller and shifts ordinary entity paths. A
     // replay input remains in its own document, not in the generated game.
     const project = projectSource(main.diagnoseWith(wiring.sourcePath))
@@ -244,7 +246,7 @@ export async function programSource(
     }
   }
   if (actual === 'domain') {
-    const domain = main.interpret(compileDomain)
+    const domain = main.interpret((value) => compileDomain(value, { telemetry }))
     return {
       kind: 'domain' as const,
       domain,
@@ -264,6 +266,7 @@ export async function programSource(
       value && typeof value === 'object' && 'compose' in value
         ? expandGame(features, value, main.trace)
         : value,
+      { telemetry },
     ),
   )
   return {

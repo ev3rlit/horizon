@@ -1,0 +1,1134 @@
+{
+  "meta": {
+    "node": "v24.18.0",
+    "os": [
+      "darwin",
+      "25.2.0",
+      "arm64"
+    ],
+    "cpu": "Apple M1 Max",
+    "cores": 10,
+    "memoryBytes": 34359738368,
+    "workers": 2,
+    "warmups": 1,
+    "repeats": 5,
+    "maxOldSpaceMiB": 8192,
+    "trace": false,
+    "seed": "trial index",
+    "units": "ms per complete schedule",
+    "cold": "one observation per fresh pool",
+    "workload": "Same input and game for all modes per size. Deliberately different event counts across sizes."
+  },
+  "results": [
+    {
+      "size": 100,
+      "steps": 8,
+      "runs": 4,
+      "automatic": {
+        "ms": 5.46258,
+        "plan": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "auto",
+          "selected": "serial",
+          "reason": "small-workload",
+          "resident": false,
+          "estimate": {
+            "activations": 3200,
+            "samples": 40,
+            "threshold": 3046240
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "cold": {
+        "ms": 126.16908,
+        "plan": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "parallel",
+          "selected": "parallel",
+          "reason": "requested",
+          "resident": false,
+          "estimate": {
+            "activations": 3200,
+            "samples": 40,
+            "threshold": 3046240
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "selected": {
+        "parallel": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "parallel",
+          "selected": "parallel",
+          "reason": "requested",
+          "resident": true,
+          "estimate": {
+            "activations": 3200,
+            "samples": 40,
+            "threshold": 20640
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        },
+        "auto": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "auto",
+          "selected": "serial",
+          "reason": "small-workload",
+          "resident": true,
+          "estimate": {
+            "activations": 3200,
+            "samples": 40,
+            "threshold": 20640
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        },
+        "serial": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "serial",
+          "selected": "serial",
+          "reason": "requested",
+          "resident": false,
+          "estimate": {
+            "activations": 3200,
+            "samples": 40,
+            "threshold": 3046240
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "times": {
+        "serial": {
+          "median": 4.26883,
+          "p95": 4.61392,
+          "samples": [
+            1.41171,
+            4.61117,
+            4.26883,
+            4.61392,
+            1.94171
+          ]
+        },
+        "auto": {
+          "median": 3.99592,
+          "p95": 4.24042,
+          "samples": [
+            3.64629,
+            4.21571,
+            4.24042,
+            3.99592,
+            3.60913
+          ]
+        },
+        "parallel": {
+          "median": 1.35983,
+          "p95": 1.51521,
+          "samples": [
+            1.51521,
+            1.35983,
+            1.39283,
+            1.15008,
+            1.20321
+          ]
+        }
+      },
+      "threads": [
+        {
+          "slot": 0,
+          "threadId": 1,
+          "busy": false,
+          "completed": 7,
+          "reused": 6
+        },
+        {
+          "slot": 1,
+          "threadId": 2,
+          "busy": false,
+          "completed": 7,
+          "reused": 6
+        }
+      ],
+      "efficiency": 1.56962,
+      "peakProcessKiB": 181248
+    },
+    {
+      "size": 1000,
+      "steps": 512,
+      "runs": 4,
+      "automatic": {
+        "ms": 224.51304,
+        "plan": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "auto",
+          "selected": "serial",
+          "reason": "small-workload",
+          "resident": false,
+          "estimate": {
+            "activations": 2048000,
+            "samples": 2056,
+            "threshold": 3308896
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "cold": {
+        "ms": 305.71917,
+        "plan": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "parallel",
+          "selected": "parallel",
+          "reason": "requested",
+          "resident": false,
+          "estimate": {
+            "activations": 2048000,
+            "samples": 2056,
+            "threshold": 3308896
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "selected": {
+        "parallel": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "parallel",
+          "selected": "parallel",
+          "reason": "requested",
+          "resident": true,
+          "estimate": {
+            "activations": 2048000,
+            "samples": 2056,
+            "threshold": 52896
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        },
+        "auto": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "auto",
+          "selected": "parallel",
+          "reason": "independent-runs",
+          "resident": true,
+          "estimate": {
+            "activations": 2048000,
+            "samples": 2056,
+            "threshold": 52896
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        },
+        "serial": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "serial",
+          "selected": "serial",
+          "reason": "requested",
+          "resident": false,
+          "estimate": {
+            "activations": 2048000,
+            "samples": 2056,
+            "threshold": 3308896
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "times": {
+        "serial": {
+          "median": 222.29621,
+          "p95": 223.06804,
+          "samples": [
+            221.01471,
+            222.29621,
+            223.06804,
+            218.77933,
+            222.76833
+          ]
+        },
+        "auto": {
+          "median": 117.22675,
+          "p95": 118.88833,
+          "samples": [
+            118.88833,
+            116.03046,
+            117.22675,
+            113.0615,
+            117.44033
+          ]
+        },
+        "parallel": {
+          "median": 114.74183,
+          "p95": 116.46467,
+          "samples": [
+            116.46467,
+            114.74183,
+            113.12546,
+            114.34479,
+            116.38912
+          ]
+        }
+      },
+      "threads": [
+        {
+          "slot": 0,
+          "threadId": 1,
+          "busy": false,
+          "completed": 13,
+          "reused": 12
+        },
+        {
+          "slot": 1,
+          "threadId": 2,
+          "busy": false,
+          "completed": 13,
+          "reused": 12
+        }
+      ],
+      "efficiency": 0.96868,
+      "peakProcessKiB": 341248
+    },
+    {
+      "size": 10000,
+      "steps": 16,
+      "runs": 4,
+      "automatic": {
+        "ms": 182.66058,
+        "plan": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "auto",
+          "selected": "serial",
+          "reason": "small-workload",
+          "resident": false,
+          "estimate": {
+            "activations": 640000,
+            "samples": 72,
+            "threshold": 5581152
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "cold": {
+        "ms": 657.11854,
+        "plan": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "parallel",
+          "selected": "parallel",
+          "reason": "requested",
+          "resident": false,
+          "estimate": {
+            "activations": 640000,
+            "samples": 72,
+            "threshold": 5581152
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "selected": {
+        "parallel": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "parallel",
+          "selected": "parallel",
+          "reason": "requested",
+          "resident": true,
+          "estimate": {
+            "activations": 640000,
+            "samples": 72,
+            "threshold": 21152
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        },
+        "auto": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "auto",
+          "selected": "parallel",
+          "reason": "independent-runs",
+          "resident": true,
+          "estimate": {
+            "activations": 640000,
+            "samples": 72,
+            "threshold": 21152
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        },
+        "serial": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "serial",
+          "selected": "serial",
+          "reason": "requested",
+          "resident": false,
+          "estimate": {
+            "activations": 640000,
+            "samples": 72,
+            "threshold": 5581152
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "times": {
+        "serial": {
+          "median": 176.64004,
+          "p95": 178.22508,
+          "samples": [
+            173.294,
+            178.22508,
+            176.64004,
+            175.82975,
+            177.09054
+          ]
+        },
+        "auto": {
+          "median": 140.12604,
+          "p95": 140.56542,
+          "samples": [
+            139.28454,
+            136.50567,
+            140.12604,
+            140.413,
+            140.56542
+          ]
+        },
+        "parallel": {
+          "median": 144.676,
+          "p95": 155.14496,
+          "samples": [
+            140.44954,
+            155.14496,
+            144.676,
+            145.78392,
+            142.34817
+          ]
+        }
+      },
+      "threads": [
+        {
+          "slot": 0,
+          "threadId": 1,
+          "busy": false,
+          "completed": 13,
+          "reused": 12
+        },
+        {
+          "slot": 1,
+          "threadId": 2,
+          "busy": false,
+          "completed": 13,
+          "reused": 12
+        }
+      ],
+      "efficiency": 0.61047,
+      "peakProcessKiB": 968768
+    },
+    {
+      "size": 100000,
+      "steps": 4,
+      "runs": 4,
+      "automatic": {
+        "ms": 2240.90687,
+        "plan": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "auto",
+          "selected": "serial",
+          "reason": "small-workload",
+          "resident": false,
+          "estimate": {
+            "activations": 1600000,
+            "samples": 24,
+            "threshold": 28620384
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "cold": {
+        "ms": 6183.07625,
+        "plan": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "parallel",
+          "selected": "parallel",
+          "reason": "requested",
+          "resident": false,
+          "estimate": {
+            "activations": 1600000,
+            "samples": 24,
+            "threshold": 28620384
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "selected": {
+        "parallel": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "parallel",
+          "selected": "parallel",
+          "reason": "requested",
+          "resident": true,
+          "estimate": {
+            "activations": 1600000,
+            "samples": 24,
+            "threshold": 20384
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        },
+        "auto": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "auto",
+          "selected": "parallel",
+          "reason": "independent-runs",
+          "resident": true,
+          "estimate": {
+            "activations": 1600000,
+            "samples": 24,
+            "threshold": 20384
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        },
+        "serial": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "serial",
+          "selected": "serial",
+          "reason": "requested",
+          "resident": false,
+          "estimate": {
+            "activations": 1600000,
+            "samples": 24,
+            "threshold": 28620384
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "times": {
+        "serial": {
+          "median": 1983.78675,
+          "p95": 2225.53217,
+          "samples": [
+            1981.28025,
+            1983.78675,
+            2102.04821,
+            2225.53217,
+            1941.72554
+          ]
+        },
+        "auto": {
+          "median": 889.28954,
+          "p95": 942.25842,
+          "samples": [
+            942.25842,
+            886.79104,
+            889.28954,
+            900.12587,
+            889.12129
+          ]
+        },
+        "parallel": {
+          "median": 913.348,
+          "p95": 1374.12679,
+          "samples": [
+            1374.12679,
+            882.85071,
+            892.26013,
+            913.89846,
+            913.348
+          ]
+        }
+      },
+      "threads": [
+        {
+          "slot": 0,
+          "threadId": 1,
+          "busy": false,
+          "completed": 13,
+          "reused": 12
+        },
+        {
+          "slot": 1,
+          "threadId": 2,
+          "busy": false,
+          "completed": 13,
+          "reused": 12
+        }
+      ],
+      "efficiency": 1.086,
+      "peakProcessKiB": 5176400
+    },
+    {
+      "size": 1000,
+      "steps": 1536,
+      "runs": 4,
+      "automatic": {
+        "ms": 534.89079,
+        "plan": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "auto",
+          "selected": "parallel",
+          "reason": "independent-runs",
+          "resident": false,
+          "estimate": {
+            "activations": 6144000,
+            "samples": 6152,
+            "threshold": 3374432
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "cold": {
+        "ms": 513.56783,
+        "plan": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "parallel",
+          "selected": "parallel",
+          "reason": "requested",
+          "resident": false,
+          "estimate": {
+            "activations": 6144000,
+            "samples": 6152,
+            "threshold": 3374432
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "selected": {
+        "parallel": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "parallel",
+          "selected": "parallel",
+          "reason": "requested",
+          "resident": true,
+          "estimate": {
+            "activations": 6144000,
+            "samples": 6152,
+            "threshold": 118432
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        },
+        "auto": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "auto",
+          "selected": "parallel",
+          "reason": "independent-runs",
+          "resident": true,
+          "estimate": {
+            "activations": 6144000,
+            "samples": 6152,
+            "threshold": 118432
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                2
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            },
+            {
+              "slot": 1,
+              "runs": [
+                1,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        },
+        "serial": {
+          "kind": "trials.schedule",
+          "version": 1,
+          "requested": "serial",
+          "selected": "serial",
+          "reason": "requested",
+          "resident": false,
+          "estimate": {
+            "activations": 6144000,
+            "samples": 6152,
+            "threshold": 3374432
+          },
+          "jobs": [
+            {
+              "slot": 0,
+              "runs": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "reads": "immutable-plan",
+              "writes": "private-simulations"
+            }
+          ],
+          "join": "declaration-order"
+        }
+      },
+      "times": {
+        "serial": {
+          "median": 622.32454,
+          "p95": 626.25392,
+          "samples": [
+            622.32454,
+            626.25392,
+            621.03333,
+            608.80283,
+            624.54592
+          ]
+        },
+        "auto": {
+          "median": 338.52825,
+          "p95": 339.56492,
+          "samples": [
+            339.56492,
+            338.75167,
+            337.05479,
+            329.90587,
+            338.52825
+          ]
+        },
+        "parallel": {
+          "median": 335.90467,
+          "p95": 342.03033,
+          "samples": [
+            342.03033,
+            330.00917,
+            335.75721,
+            336.56887,
+            335.90467
+          ]
+        }
+      },
+      "threads": [
+        {
+          "slot": 0,
+          "threadId": 3,
+          "busy": false,
+          "completed": 13,
+          "reused": 12
+        },
+        {
+          "slot": 1,
+          "threadId": 4,
+          "busy": false,
+          "completed": 13,
+          "reused": 12
+        }
+      ],
+      "efficiency": 0.92634,
+      "peakProcessKiB": 372048
+    }
+  ]
+}

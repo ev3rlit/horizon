@@ -1,0 +1,631 @@
+{
+  "score": {
+    "kind": "signals",
+    "version": 1,
+    "id": "Score",
+    "game": {
+      "version": 1,
+      "entities": [
+        {
+          "kind": "entity",
+          "id": "Pollen",
+          "components": [
+            {
+              "kind": "component",
+              "id": "height",
+              "initial": 25
+            },
+            {
+              "kind": "component",
+              "id": "velocity",
+              "initial": 0
+            },
+            {
+              "kind": "component",
+              "id": "gravity",
+              "initial": 2,
+              "bounds": {
+                "min": 2,
+                "max": 20
+              },
+              "port": {
+                "direction": "input",
+                "range": {
+                  "unit": "m/s2",
+                  "min": 2,
+                  "max": 20
+                },
+                "space": "scalar",
+                "clock": {
+                  "kind": "cadence",
+                  "id": "physics",
+                  "trigger": {
+                    "kind": "frequency",
+                    "count": 4,
+                    "window": 1
+                  }
+                }
+              }
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "id": "integrate",
+              "trigger": {
+                "kind": "frequency",
+                "count": 4,
+                "window": 1
+              },
+              "effects": [
+                {
+                  "kind": "set",
+                  "target": {
+                    "kind": "ref",
+                    "component": "height"
+                  },
+                  "value": {
+                    "kind": "add",
+                    "left": {
+                      "kind": "ref",
+                      "component": "height"
+                    },
+                    "right": {
+                      "kind": "multiply",
+                      "left": 0.25,
+                      "right": {
+                        "kind": "add",
+                        "left": {
+                          "kind": "ref",
+                          "component": "velocity"
+                        },
+                        "right": {
+                          "kind": "multiply",
+                          "left": 0.5,
+                          "right": {
+                            "kind": "multiply",
+                            "left": {
+                              "kind": "ref",
+                              "component": "gravity"
+                            },
+                            "right": -0.25
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "set",
+                  "target": {
+                    "kind": "ref",
+                    "component": "velocity"
+                  },
+                  "value": {
+                    "kind": "add",
+                    "left": {
+                      "kind": "ref",
+                      "component": "velocity"
+                    },
+                    "right": {
+                      "kind": "multiply",
+                      "left": {
+                        "kind": "ref",
+                        "component": "gravity"
+                      },
+                      "right": -0.25
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "entity",
+          "id": "Band",
+          "components": [
+            {
+              "kind": "component",
+              "id": "amplitude",
+              "initial": 0,
+              "bounds": {
+                "min": 0,
+                "max": 1
+              },
+              "port": {
+                "direction": "output",
+                "range": {
+                  "unit": "normalized",
+                  "min": 0,
+                  "max": 1
+                },
+                "space": "scalar",
+                "clock": {
+                  "kind": "cadence",
+                  "id": "analysis",
+                  "trigger": {
+                    "kind": "frequency",
+                    "count": 4,
+                    "window": 1
+                  }
+                }
+              }
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "trigger": {
+                "kind": "event",
+                "name": "amplitudeSample",
+                "fields": [
+                  {
+                    "kind": "field",
+                    "id": "level",
+                    "input": {
+                      "kind": "number",
+                      "min": 0,
+                      "max": 1
+                    }
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "kind": "set",
+                  "target": {
+                    "kind": "ref",
+                    "component": "amplitude"
+                  },
+                  "value": {
+                    "kind": "payload",
+                    "field": "level"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "entity",
+          "id": "Tone",
+          "components": [
+            {
+              "kind": "component",
+              "id": "pitch",
+              "initial": 0,
+              "bounds": {
+                "min": 0,
+                "max": 256
+              },
+              "port": {
+                "direction": "output",
+                "range": {
+                  "unit": "Hz",
+                  "min": 0,
+                  "max": 256
+                },
+                "space": "scalar",
+                "clock": {
+                  "kind": "cadence",
+                  "id": "analysis",
+                  "trigger": {
+                    "kind": "frequency",
+                    "count": 4,
+                    "window": 1
+                  }
+                }
+              }
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "trigger": {
+                "kind": "event",
+                "name": "pitch"
+              },
+              "effects": [
+                {
+                  "kind": "set",
+                  "target": {
+                    "kind": "ref",
+                    "component": "pitch"
+                  },
+                  "value": {
+                    "kind": "payload"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "entity",
+          "id": "Canopy",
+          "components": [
+            {
+              "kind": "component",
+              "id": "light",
+              "initial": 0,
+              "port": {
+                "direction": "input",
+                "range": {
+                  "unit": "normalized",
+                  "min": 0,
+                  "max": 1
+                },
+                "space": "scalar",
+                "clock": {
+                  "kind": "cadence",
+                  "id": "display",
+                  "trigger": {
+                    "kind": "frequency",
+                    "count": 8,
+                    "window": 1
+                  }
+                }
+              }
+            },
+            {
+              "kind": "component",
+              "id": "bend",
+              "initial": 0,
+              "port": {
+                "direction": "input",
+                "range": {
+                  "unit": "rad",
+                  "min": 0,
+                  "max": 0.5
+                },
+                "space": "scalar",
+                "clock": {
+                  "kind": "cadence",
+                  "id": "display",
+                  "trigger": {
+                    "kind": "frequency",
+                    "count": 8,
+                    "window": 1
+                  }
+                }
+              }
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "systems": []
+    },
+    "bindings": [
+      {
+        "kind": "bind",
+        "target": {
+          "kind": "inlet",
+          "ref": {
+            "kind": "ref",
+            "entity": "Pollen",
+            "component": "gravity"
+          },
+          "range": {
+            "unit": "m/s2",
+            "min": 2,
+            "max": 20
+          },
+          "clock": {
+            "kind": "cadence",
+            "id": "physics",
+            "trigger": {
+              "kind": "frequency",
+              "count": 4,
+              "window": 1
+            }
+          },
+          "space": "scalar"
+        },
+        "signal": {
+          "kind": "signal",
+          "source": {
+            "ref": {
+              "kind": "ref",
+              "entity": "Band",
+              "component": "amplitude"
+            },
+            "range": {
+              "unit": "normalized",
+              "min": 0,
+              "max": 1
+            },
+            "clock": {
+              "kind": "cadence",
+              "id": "analysis",
+              "trigger": {
+                "kind": "frequency",
+                "count": 4,
+                "window": 1
+              }
+            },
+            "space": "scalar"
+          },
+          "steps": [
+            {
+              "kind": "sample",
+              "clock": {
+                "kind": "cadence",
+                "id": "physics",
+                "trigger": {
+                  "kind": "frequency",
+                  "count": 4,
+                  "window": 1
+                }
+              }
+            },
+            {
+              "kind": "remap",
+              "from": {
+                "unit": "normalized",
+                "min": 0,
+                "max": 1
+              },
+              "to": {
+                "unit": "m/s2",
+                "min": 2,
+                "max": 20
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "bind",
+        "target": {
+          "kind": "inlet",
+          "ref": {
+            "kind": "ref",
+            "entity": "Canopy",
+            "component": "light"
+          },
+          "range": {
+            "unit": "normalized",
+            "min": 0,
+            "max": 1
+          },
+          "clock": {
+            "kind": "cadence",
+            "id": "display",
+            "trigger": {
+              "kind": "frequency",
+              "count": 8,
+              "window": 1
+            }
+          },
+          "space": "scalar"
+        },
+        "signal": {
+          "kind": "signal",
+          "source": {
+            "ref": {
+              "kind": "ref",
+              "entity": "Band",
+              "component": "amplitude"
+            },
+            "range": {
+              "unit": "normalized",
+              "min": 0,
+              "max": 1
+            },
+            "clock": {
+              "kind": "cadence",
+              "id": "analysis",
+              "trigger": {
+                "kind": "frequency",
+                "count": 4,
+                "window": 1
+              }
+            },
+            "space": "scalar"
+          },
+          "steps": [
+            {
+              "kind": "sample",
+              "clock": {
+                "kind": "cadence",
+                "id": "display",
+                "trigger": {
+                  "kind": "frequency",
+                  "count": 8,
+                  "window": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "bind",
+        "target": {
+          "kind": "inlet",
+          "ref": {
+            "kind": "ref",
+            "entity": "Canopy",
+            "component": "bend"
+          },
+          "range": {
+            "unit": "rad",
+            "min": 0,
+            "max": 0.5
+          },
+          "clock": {
+            "kind": "cadence",
+            "id": "display",
+            "trigger": {
+              "kind": "frequency",
+              "count": 8,
+              "window": 1
+            }
+          },
+          "space": "scalar"
+        },
+        "signal": {
+          "kind": "signal",
+          "source": {
+            "ref": {
+              "kind": "ref",
+              "entity": "Tone",
+              "component": "pitch"
+            },
+            "range": {
+              "unit": "Hz",
+              "min": 0,
+              "max": 256
+            },
+            "clock": {
+              "kind": "cadence",
+              "id": "analysis",
+              "trigger": {
+                "kind": "frequency",
+                "count": 4,
+                "window": 1
+              }
+            },
+            "space": "scalar"
+          },
+          "steps": [
+            {
+              "kind": "sample",
+              "clock": {
+                "kind": "cadence",
+                "id": "display",
+                "trigger": {
+                  "kind": "frequency",
+                  "count": 8,
+                  "window": 1
+                }
+              }
+            },
+            {
+              "kind": "remap",
+              "from": {
+                "unit": "Hz",
+                "min": 0,
+                "max": 256
+              },
+              "to": {
+                "unit": "rad",
+                "min": 0,
+                "max": 0.5
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "display": {
+    "kind": "bind",
+    "channel": "render.exposure",
+    "source": {
+      "kind": "ref",
+      "entity": "Canopy",
+      "component": "light"
+    }
+  },
+  "sampleRate": 2048,
+  "cases": [
+    {
+      "amplitude": 0,
+      "hz": 0,
+      "inputs": [
+        {
+          "at": 0.25,
+          "event": "amplitudeSample",
+          "value": {
+            "level": 0
+          },
+          "entity": "Band"
+        },
+        {
+          "at": 0.25,
+          "event": "pitch",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "amplitude": 0.5,
+      "hz": 64,
+      "inputs": [
+        {
+          "at": 0.25,
+          "event": "amplitudeSample",
+          "value": {
+            "level": 0.5
+          },
+          "entity": "Band"
+        },
+        {
+          "at": 0.25,
+          "event": "pitch",
+          "value": 64
+        }
+      ]
+    },
+    {
+      "amplitude": 0.5,
+      "hz": 128,
+      "inputs": [
+        {
+          "at": 0.25,
+          "event": "amplitudeSample",
+          "value": {
+            "level": 0.5
+          },
+          "entity": "Band"
+        },
+        {
+          "at": 0.25,
+          "event": "pitch",
+          "value": 128
+        }
+      ]
+    },
+    {
+      "amplitude": 1,
+      "hz": 128,
+      "inputs": [
+        {
+          "at": 0.25,
+          "event": "amplitudeSample",
+          "value": {
+            "level": 1
+          },
+          "entity": "Band"
+        },
+        {
+          "at": 0.25,
+          "event": "pitch",
+          "value": 128
+        }
+      ]
+    },
+    {
+      "amplitude": 1,
+      "hz": 256,
+      "inputs": [
+        {
+          "at": 0.25,
+          "event": "amplitudeSample",
+          "value": {
+            "level": 1
+          },
+          "entity": "Band"
+        },
+        {
+          "at": 0.25,
+          "event": "pitch",
+          "value": 256
+        }
+      ]
+    }
+  ]
+}

@@ -29,9 +29,14 @@ try {
     registry,
     randomUUID(),
     ({ command, timeout }) => {
+      const maxInputBytes =
+        process.env.EVERLIGHT_MAX_INPUT_BYTES === undefined
+          ? undefined
+          : Number(process.env.EVERLIGHT_MAX_INPUT_BYTES)
       const host = localEnvironment(command.context.project, {
+        maxInputBytes,
         signal: controller.signal,
-        stdin: () => readStdin(timeout, controller.signal),
+        stdin: () => readStdin(timeout, controller.signal, maxInputBytes),
         stdinBytes: readStdinBytes,
       })
       return withWorkspace ? { ...host, permissions: [...host.permissions, 'workspace'] } : host

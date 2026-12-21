@@ -1,0 +1,348 @@
+{
+  "ok": true,
+  "kind": "game",
+  "seed": 0,
+  "graph": {
+    "folded": {
+      "expressions": 0,
+      "predicates": 0
+    },
+    "archetypes": [
+      {
+        "components": [
+          "heat",
+          "insulation",
+          "pace",
+          "speed",
+          "warmth"
+        ],
+        "relations": [],
+        "entities": [
+          "Scout"
+        ]
+      }
+    ],
+    "operations": [],
+    "columns": [
+      {
+        "component": "heat",
+        "offset": 0,
+        "entities": [
+          "Scout"
+        ]
+      },
+      {
+        "component": "insulation",
+        "offset": 1,
+        "entities": [
+          "Scout"
+        ]
+      },
+      {
+        "component": "warmth",
+        "offset": 2,
+        "entities": [
+          "Scout"
+        ]
+      },
+      {
+        "component": "pace",
+        "offset": 3,
+        "entities": [
+          "Scout"
+        ]
+      },
+      {
+        "component": "speed",
+        "offset": 4,
+        "entities": [
+          "Scout"
+        ]
+      }
+    ],
+    "relations": [],
+    "order": [
+      "$time",
+      "Scout.heat",
+      "Scout.insulation",
+      "Scout.pace",
+      "Scout.warmth",
+      "Scout.speed",
+      "Scout#1"
+    ],
+    "nodes": [
+      {
+        "id": "$time",
+        "inputs": [],
+        "path": []
+      },
+      {
+        "id": "Scout.heat",
+        "inputs": [],
+        "path": [
+          "entities",
+          0,
+          "components",
+          0
+        ],
+        "bounds": {
+          "min": 0,
+          "max": 100
+        }
+      },
+      {
+        "id": "Scout.insulation",
+        "inputs": [],
+        "path": [
+          "entities",
+          0,
+          "components",
+          1
+        ]
+      },
+      {
+        "id": "Scout.pace",
+        "inputs": [],
+        "path": [
+          "entities",
+          0,
+          "components",
+          3
+        ]
+      },
+      {
+        "id": "Scout.warmth",
+        "inputs": [
+          "Scout.heat",
+          "Scout.insulation"
+        ],
+        "path": [
+          "entities",
+          0,
+          "components",
+          2
+        ]
+      },
+      {
+        "id": "Scout.speed",
+        "inputs": [
+          "Scout.pace",
+          "Scout.warmth"
+        ],
+        "path": [
+          "entities",
+          0,
+          "components",
+          4
+        ]
+      },
+      {
+        "id": "Scout#1",
+        "inputs": [
+          "Scout.speed",
+          "Scout.warmth"
+        ],
+        "path": [
+          "entities",
+          0,
+          "rules",
+          1
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "id": "Scout#shelter",
+        "entity": "Scout",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0
+        ],
+        "trigger": {
+          "kind": "event",
+          "name": "shelter"
+        },
+        "reads": [],
+        "writes": [
+          "Scout.insulation"
+        ],
+        "emits": [],
+        "failures": [],
+        "handlers": []
+      },
+      {
+        "id": "Scout#1",
+        "entity": "Scout",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          1
+        ],
+        "trigger": {
+          "kind": "below",
+          "left": {
+            "kind": "ref",
+            "component": "warmth"
+          },
+          "right": 45
+        },
+        "reads": [
+          "Scout.speed",
+          "Scout.warmth"
+        ],
+        "watches": [
+          "Scout.warmth"
+        ],
+        "writes": [],
+        "emits": [
+          "cold"
+        ],
+        "failures": [],
+        "handlers": []
+      },
+      {
+        "id": "Crosswind/Scout#0",
+        "entity": "Scout",
+        "path": [
+          "systems",
+          0,
+          "rules",
+          0
+        ],
+        "trigger": {
+          "kind": "every",
+          "period": 2
+        },
+        "reads": [
+          "Scout.heat"
+        ],
+        "writes": [
+          "Scout.heat"
+        ],
+        "emits": [],
+        "failures": [],
+        "handlers": []
+      }
+    ]
+  },
+  "state": {
+    "time": 5.5,
+    "waiting": 0,
+    "next": 6,
+    "values": {
+      "Scout.heat": 40,
+      "Scout.insulation": 0,
+      "Scout.warmth": 40,
+      "Scout.pace": 4,
+      "Scout.speed": 3.2
+    },
+    "causes": {
+      "Scout.heat": "Crosswind/Scout#0",
+      "Scout.insulation": "Scout#shelter",
+      "Scout.warmth": "Scout.warmth",
+      "Scout.pace": "Scout.pace",
+      "Scout.speed": "Scout.speed"
+    },
+    "boosts": []
+  },
+  "outputs": [
+    {
+      "time": 5.5,
+      "rule": "Scout#1",
+      "entity": "Scout",
+      "name": "cold",
+      "value": 3.2
+    }
+  ],
+  "changes": [
+    {
+      "time": 2,
+      "target": "Scout.heat",
+      "before": 60,
+      "after": 50,
+      "rule": "Crosswind/Scout#0"
+    },
+    {
+      "time": 2,
+      "target": "Scout.warmth",
+      "before": 60,
+      "after": 50,
+      "rule": "Scout.warmth"
+    },
+    {
+      "time": 2.5,
+      "target": "Scout.insulation",
+      "before": 0,
+      "after": 20,
+      "rule": "Scout#shelter"
+    },
+    {
+      "time": 2.5,
+      "target": "Scout.warmth",
+      "before": 50,
+      "after": 70,
+      "rule": "Scout.warmth"
+    },
+    {
+      "time": 4,
+      "target": "Scout.heat",
+      "before": 50,
+      "after": 40,
+      "rule": "Crosswind/Scout#0"
+    },
+    {
+      "time": 4,
+      "target": "Scout.warmth",
+      "before": 70,
+      "after": 60,
+      "rule": "Scout.warmth"
+    },
+    {
+      "time": 5.5,
+      "target": "Scout.insulation",
+      "before": 20,
+      "after": 0,
+      "rule": "Scout#shelter"
+    },
+    {
+      "time": 5.5,
+      "target": "Scout.warmth",
+      "before": 60,
+      "after": 40,
+      "rule": "Scout.warmth"
+    },
+    {
+      "time": 5.5,
+      "target": "Scout.speed",
+      "before": 4,
+      "after": 3.2,
+      "rule": "Scout.speed"
+    }
+  ],
+  "decisions": [],
+  "diagnostics": [],
+  "effects": [
+    {
+      "kind": "apply",
+      "time": 2.5,
+      "target": "Scout.insulation",
+      "rule": "Scout#shelter",
+      "source": "Scout",
+      "owner": "Scout",
+      "amount": 20
+    },
+    {
+      "kind": "expire",
+      "time": 5.5,
+      "target": "Scout.insulation",
+      "rule": "Scout#shelter",
+      "source": "Scout",
+      "owner": "Scout",
+      "amount": 20
+    }
+  ],
+  "omitted": 0
+}

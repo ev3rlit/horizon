@@ -1,0 +1,303 @@
+{
+  "orchard": {
+    "kind": "domain",
+    "version": 1,
+    "game": {
+      "version": 1,
+      "entities": [
+        {
+          "kind": "entity",
+          "id": "Orchard",
+          "components": [
+            {
+              "kind": "component",
+              "id": "soil",
+              "initial": 0
+            },
+            {
+              "kind": "component",
+              "id": "growth",
+              "initial": 0
+            },
+            {
+              "kind": "derive",
+              "id": "air",
+              "value": {
+                "kind": "call",
+                "id": "field.sample",
+                "version": 1,
+                "options": {
+                  "field": {
+                    "kind": "scalarField",
+                    "version": 1,
+                    "lattice": {
+                      "space": {
+                        "id": "Garden",
+                        "unit": "m"
+                      },
+                      "x": {
+                        "min": 0,
+                        "max": 2,
+                        "count": 2
+                      },
+                      "z": {
+                        "min": 0,
+                        "max": 2,
+                        "count": 2
+                      }
+                    },
+                    "unit": "degC",
+                    "values": [
+                      8,
+                      12,
+                      16,
+                      20
+                    ],
+                    "filter": "linear",
+                    "edge": "reject"
+                  },
+                  "space": {
+                    "id": "Garden",
+                    "unit": "m"
+                  }
+                },
+                "args": [
+                  1,
+                  1
+                ]
+              }
+            },
+            {
+              "kind": "derive",
+              "id": "rain",
+              "value": {
+                "kind": "call",
+                "id": "field.sample",
+                "version": 1,
+                "options": {
+                  "field": {
+                    "kind": "scalarField",
+                    "version": 1,
+                    "lattice": {
+                      "space": {
+                        "id": "Garden",
+                        "unit": "m"
+                      },
+                      "x": {
+                        "min": 0,
+                        "max": 2,
+                        "count": 2
+                      },
+                      "z": {
+                        "min": 0,
+                        "max": 2,
+                        "count": 2
+                      }
+                    },
+                    "unit": "ratio",
+                    "values": [
+                      0,
+                      1,
+                      1,
+                      0
+                    ],
+                    "filter": "linear",
+                    "edge": "reject"
+                  },
+                  "space": {
+                    "id": "Garden",
+                    "unit": "m"
+                  }
+                },
+                "args": [
+                  1,
+                  1
+                ]
+              }
+            },
+            {
+              "kind": "derive",
+              "id": "light",
+              "value": {
+                "kind": "call",
+                "id": "field.sample",
+                "version": 1,
+                "options": {
+                  "field": {
+                    "kind": "scalarField",
+                    "version": 1,
+                    "lattice": {
+                      "space": {
+                        "id": "Garden",
+                        "unit": "m"
+                      },
+                      "x": {
+                        "min": 0,
+                        "max": 2,
+                        "count": 2
+                      },
+                      "z": {
+                        "min": 0,
+                        "max": 2,
+                        "count": 2
+                      }
+                    },
+                    "unit": "normalized",
+                    "values": [
+                      0,
+                      1,
+                      1,
+                      1
+                    ],
+                    "filter": "linear",
+                    "edge": "reject"
+                  },
+                  "space": {
+                    "id": "Garden",
+                    "unit": "m"
+                  }
+                },
+                "args": [
+                  1,
+                  1
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "trigger": {
+                "kind": "every",
+                "period": 1
+              },
+              "effects": [
+                {
+                  "kind": "sequence",
+                  "effects": [
+                    {
+                      "kind": "increment",
+                      "target": {
+                        "kind": "ref",
+                        "component": "soil"
+                      },
+                      "value": {
+                        "kind": "ref",
+                        "component": "rain"
+                      }
+                    },
+                    {
+                      "kind": "guard",
+                      "condition": {
+                        "kind": "above",
+                        "left": {
+                          "kind": "ref",
+                          "component": "air"
+                        },
+                        "right": 10
+                      },
+                      "effects": [
+                        {
+                          "kind": "increment",
+                          "target": {
+                            "kind": "ref",
+                            "component": "growth"
+                          },
+                          "value": {
+                            "kind": "multiply",
+                            "left": {
+                              "kind": "ref",
+                              "component": "soil"
+                            },
+                            "right": {
+                              "kind": "ref",
+                              "component": "light"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "trigger": {
+                "kind": "event",
+                "name": "act"
+              },
+              "effects": [
+                {
+                  "kind": "emit",
+                  "name": "activity",
+                  "value": {
+                    "kind": "payload"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "systems": []
+    },
+    "bindings": [],
+    "bodies": [],
+    "commands": [
+      {
+        "kind": "command",
+        "id": "forage",
+        "event": "act",
+        "entity": "Orchard",
+        "value": 1
+      },
+      {
+        "kind": "command",
+        "id": "wait",
+        "event": "act",
+        "entity": "Orchard",
+        "value": 0
+      }
+    ],
+    "routes": []
+  },
+  "resident": {
+    "kind": "behavior",
+    "version": 1,
+    "entity": "Orchard",
+    "root": {
+      "kind": "selector",
+      "choices": [
+        {
+          "kind": "consider",
+          "condition": {
+            "kind": "not",
+            "condition": {
+              "kind": "below",
+              "left": {
+                "kind": "ref",
+                "component": "growth"
+              },
+              "right": 3
+            }
+          },
+          "action": {
+            "kind": "perform",
+            "command": "forage"
+          }
+        },
+        {
+          "kind": "perform",
+          "command": "wait"
+        }
+      ]
+    }
+  },
+  "rain": [
+    0,
+    1,
+    2,
+    8
+  ]
+}

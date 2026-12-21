@@ -1,8 +1,9 @@
-import { sameData } from '../declarations.js'
-import { EngineFault, issue, type ErrorContext, type SourcePath } from '../result.js'
+import { z } from 'zod'
+import { checkTree, freeze, sameData } from '../declarations.js'
+import { attempt, EngineFault, issue, type ErrorContext, type SourcePath } from '../result.js'
 import { checkRange, checkUnit, checkWithin } from '../units/range.js'
 import { frequencyOf } from './frequency.js'
-import type { Bounds, Component, PortContract, PortUse } from './schema.js'
+import { portSchema, type Bounds, type Component, type PortContract, type PortUse } from './schema.js'
 
 type Cadence = Exclude<PortContract['clock'], string>
 export function allowsPort(port: PortContract | undefined, direction: 'input' | 'output') {
@@ -20,6 +21,53 @@ export function fits(actual: Bounds, accepted: Bounds, path: SourcePath, code = 
       acceptedMin: accepted.min,
       acceptedMax: accepted.max,
     })
+}
+
+// A transformed output may have a smaller range than its destination, even
+// a single point. In contrast, a reference to a published port must match
+// its entire declared signature (matchPort below).
+type Signature = Omit<PortContract, 'direction'>
+export function checkFlow(source: Signature, target: Signature, path: SourcePath) {
+  checkRange(target.range, [...path, 'range'])
+  checkUnit(source.range.unit, target.range.unit, [...path, 'range', 'unit'])
+  fits(source.range, target.range, [...path, 'range'])
+  if (source.space !== target.space)
+    invalid('signal.space', [...path, 'space'], { expected: target.space, actual: source.space })
+  if (typeof target.clock === 'string')
+    invalid('signal.clock', [...path, 'clock'], { actual: target.clock })
+  frequencyOf(target.clock.trigger, [...path, 'clock', 'trigger'])
+  if (!sameData(source.clock, target.clock))
+    invalid('signal.clock', [...path, 'clock'], { expected: target.clock, actual: source.clock })
+}
+
+export const connectionSchema = z.strictObject({ source: portSchema, target: portSchema })
+/** Check a direct edge before either endpoint has an entity or a runtime.
+ * No sampling, unit conversion or coordinate conversion is implicit. */
+export function checkConnection(input: unknown) {
+  return attempt(
+    () => {
+      checkTree(input)
+      const pair = connectionSchema.parse(input)
+      for (const [side, direction] of [
+        ['source', 'output'],
+        ['target', 'input'],
+      ] as const) {
+        if (!allowsPort(pair[side], direction))
+          invalid('signal.direction', [side, 'direction'], {
+            requested: direction,
+            published: pair[side].direction,
+          })
+      }
+      const { source, target } = pair
+      checkRange(source.range, ['source', 'range'])
+      if (typeof source.clock !== 'string')
+        frequencyOf(source.clock.trigger, ['source', 'clock', 'trigger'])
+      checkFlow(source, target, ['target'])
+      return freeze(pair)
+    },
+    'compile',
+    'signal.invalid',
+  )
 }
 
 /** Clock names identify a cadence within the complete program, including

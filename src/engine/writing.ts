@@ -1,8 +1,9 @@
 import { stringify } from 'yaml'
+import { gameTable } from './composition/game-tree.js'
 import { walkData } from './declarations.js'
 import { attempt, EngineFault, issue, type Result, type SourcePath } from './result.js'
 
-const maxBytes = 4 * 1024 * 1024
+const defaultBytes = 4 * 1024 * 1024
 const utf8 = new TextEncoder()
 function invalid(code: string, path: SourcePath): never {
   throw new EngineFault(issue(code, { phase: 'validation', path }))
@@ -10,7 +11,7 @@ function invalid(code: string, path: SourcePath): never {
 
 /** Expand a shared value once per occurrence. Walk only own data properties,
  * so neither getters nor a custom serialization hook can run during export. */
-function jsonTree(root: unknown, pretty: boolean) {
+function jsonTree(root: unknown, pretty: boolean, maxBytes: number) {
   const parts: string[] = []
   let remaining = maxBytes
   function put(text: string, at: SourcePath) {
@@ -24,6 +25,7 @@ function jsonTree(root: unknown, pretty: boolean) {
     if (pretty) put('\n' + '  '.repeat(at.length), at)
   }
   walkData(root, {
+    table: gameTable,
     visitor: {
       scalar(value, at) {
         if (typeof value === 'string' && value.length > remaining) invalid('declaration.limit', at)
@@ -53,12 +55,16 @@ function jsonTree(root: unknown, pretty: boolean) {
 
 /** Produce portable source text for declarationReader and declarationSource.
  * Semantic validation is supplied by the host's chosen compiler. */
-export function declarationWriter(format: 'json' | 'yaml') {
+export function declarationWriter(
+  format: 'json' | 'yaml',
+  { maxBytes = defaultBytes }: { maxBytes?: number } = {},
+) {
   return (value: unknown): Result<string> =>
     attempt(
       () => {
         if (format !== 'json' && format !== 'yaml') invalid('declaration.format', [])
-        const json = jsonTree(value, format === 'json')
+        if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) invalid('declaration.limit', [])
+        const json = jsonTree(value, format === 'json', maxBytes)
         const text =
           format === 'json'
             ? json

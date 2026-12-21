@@ -14,7 +14,7 @@ import {
   Timer,
 } from 'lucide-react'
 import { declarationSource, type Diagnostic } from '../../../../src/engine/authoring'
-import { issue, type SourcePath } from '../../../../src/engine/result'
+import { EngineFault, issue, type SourcePath } from '../../../../src/engine/result'
 import { serializeWorld } from '../../../../src/engine/world'
 import { frameIndex } from '../../../../src/engine/shot'
 import { download } from '../../../../src/host/download'
@@ -22,7 +22,7 @@ import { readFile } from '../../../../src/host/platform'
 import boreal from '../../../../works/01-boreal.ts?raw'
 import initialSignal from '../../../cli/examples/gravity.signals.yaml?raw'
 import { planWorld } from '../model/edit'
-import { inspectSignals, connectionState } from '../model/signals'
+import { inspectSignals, connectionState, replaceSignalInput } from '../model/signals'
 import { Button } from './controls'
 import type { ToolProps } from './Properties'
 
@@ -195,9 +195,9 @@ export function Signals({ editor, id, scene }: ToolProps) {
   )
   const present = state === 'installed'
   const value = (target: string) => {
-    const [entity, component] = target.split('.')
+    const [entity, component, ...path] = target.split('.')
     try {
-      return scene.runtime.read({ kind: 'ref', entity, component })
+      return scene.runtime.read({ kind: 'ref', entity, component, ...(path.length && { path }) })
     } catch {
       return undefined
     }
@@ -267,6 +267,26 @@ export function Signals({ editor, id, scene }: ToolProps) {
               </div>
               {show && (
                 <div className="port-details">
+                  {links.length > 1 && (
+                    <label className="source-switch">
+                      입력 교체
+                      <select
+                        aria-label={target.name + ' 입력 교체'}
+                        value={index}
+                        onChange={(event) => {
+                          const result = replaceSignalInput(text, index, Number(event.target.value))
+                          if (result.ok) editor.text(id, 'yaml', result.value)
+                          else editor.report(new EngineFault(result.error))
+                        }}
+                      >
+                        {links.map((link) => (
+                          <option key={link.index} value={link.index}>
+                            {link.inputs[0].name} · {link.inputs[0].unit} · {link.inputs[0].clock}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   {[...inputs, target].map((port, i) => (
                     <div key={i}>
                       <button

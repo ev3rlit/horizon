@@ -1,0 +1,922 @@
+{
+  "change": {
+    "kind": "source",
+    "target": {
+      "kind": "ref",
+      "entity": "Body",
+      "component": "gravity"
+    },
+    "source": {
+      "ref": {
+        "kind": "ref",
+        "entity": "Audio",
+        "component": "level"
+      },
+      "range": {
+        "unit": "normalized",
+        "min": 0,
+        "max": 1
+      },
+      "clock": "audio",
+      "space": "scalar"
+    }
+  },
+  "prior": {
+    "kind": "game.cause",
+    "version": 1,
+    "target": "Body.gravity",
+    "tick": 1000000,
+    "value": 15.5,
+    "origin": "initial",
+    "omitted": 0,
+    "coverage": "recorded",
+    "entries": [
+      {
+        "seq": 1,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "stage"
+        }
+      },
+      {
+        "seq": 2,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          0,
+          "condition",
+          "conditions",
+          0,
+          "condition",
+          "left"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Player.tension",
+          "value": 0.75
+        }
+      },
+      {
+        "seq": 3,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          0,
+          "condition",
+          "conditions",
+          1,
+          "condition",
+          "left"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Player.tension",
+          "value": 0.75
+        }
+      },
+      {
+        "seq": 4,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          0,
+          "condition"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "test",
+          "op": "and",
+          "accepted": true
+        }
+      },
+      {
+        "seq": 5,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          1,
+          "value",
+          "args",
+          0
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Player.tension",
+          "value": 0.75
+        }
+      },
+      {
+        "seq": 6,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          1,
+          "value"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "compute",
+          "op": "math.remap",
+          "value": 15.5,
+          "args": [
+            0.75
+          ]
+        }
+      },
+      {
+        "seq": 7,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          2,
+          "condition",
+          "conditions",
+          0,
+          "condition",
+          "left"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Player.tension",
+          "value": 0.75
+        }
+      },
+      {
+        "seq": 8,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          2,
+          "condition",
+          "conditions",
+          1,
+          "condition",
+          "left"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Player.tension",
+          "value": 0.75
+        }
+      },
+      {
+        "seq": 9,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          2,
+          "condition"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "test",
+          "op": "and",
+          "accepted": true
+        }
+      },
+      {
+        "seq": 10,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          3,
+          "value"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Player.tension",
+          "value": 0.75
+        }
+      },
+      {
+        "seq": 11,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "change",
+          "target": "Body.gravity",
+          "before": 2,
+          "after": 15.5
+        }
+      },
+      {
+        "seq": 12,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "change",
+          "target": "Display.gauge",
+          "before": 0,
+          "after": 0.75
+        }
+      }
+    ],
+    "edges": []
+  },
+  "diagnostic": {
+    "protocolVersion": "1",
+    "requestId": "6185ce08-e839-4399-9b17-d8f12bef448a",
+    "ok": false,
+    "error": {
+      "kind": "failure",
+      "code": "unit.mismatch",
+      "phase": "compile",
+      "path": [
+        "bindings",
+        0,
+        "target",
+        "range",
+        "unit"
+      ],
+      "context": {
+        "actual": "normalized",
+        "expected": "m/s2"
+      }
+    },
+    "locations": [
+      {
+        "code": "unit.mismatch",
+        "kind": "failure",
+        "phase": "compile",
+        "path": [
+          "bindings",
+          0,
+          "target",
+          "range",
+          "unit"
+        ],
+        "match": "exact",
+        "source": [
+          "bindings",
+          0,
+          "target",
+          "range",
+          "unit"
+        ],
+        "start": {
+          "offset": 1269,
+          "line": 41,
+          "column": 22
+        },
+        "end": {
+          "offset": 1273,
+          "line": 41,
+          "column": 26
+        },
+        "file": "invalid.signals.yaml"
+      }
+    ]
+  },
+  "selected": [
+    1269,
+    1273
+  ],
+  "repair": {
+    "kind": "steps",
+    "target": {
+      "kind": "ref",
+      "entity": "Body",
+      "component": "gravity"
+    },
+    "steps": [
+      {
+        "kind": "sample",
+        "clock": {
+          "kind": "cadence",
+          "id": "physics",
+          "trigger": {
+            "kind": "frequency",
+            "count": 60,
+            "window": 1
+          }
+        }
+      },
+      {
+        "kind": "remap",
+        "from": {
+          "unit": "normalized",
+          "min": 0,
+          "max": 1
+        },
+        "to": {
+          "unit": "m/s2",
+          "min": 2,
+          "max": 20
+        }
+      }
+    ]
+  },
+  "repaired": {
+    "kind": "signals",
+    "version": 1,
+    "id": "Score",
+    "game": {
+      "version": 1,
+      "entities": [
+        {
+          "kind": "entity",
+          "id": "Audio",
+          "components": [
+            {
+              "kind": "component",
+              "id": "level",
+              "initial": 0.5
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "trigger": {
+                "kind": "event",
+                "name": "mix"
+              },
+              "effects": [
+                {
+                  "kind": "set",
+                  "target": {
+                    "kind": "ref",
+                    "component": "level"
+                  },
+                  "value": {
+                    "kind": "payload"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "entity",
+          "id": "Player",
+          "components": [
+            {
+              "kind": "component",
+              "id": "tension",
+              "initial": 0.75
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "trigger": {
+                "kind": "event",
+                "name": "alarm"
+              },
+              "effects": [
+                {
+                  "kind": "set",
+                  "target": {
+                    "kind": "ref",
+                    "component": "tension"
+                  },
+                  "value": {
+                    "kind": "payload"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "entity",
+          "id": "Body",
+          "components": [
+            {
+              "kind": "component",
+              "id": "gravity",
+              "initial": 2,
+              "bounds": {
+                "min": 0,
+                "max": 20
+              }
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "trigger": {
+                "kind": "frequency",
+                "count": 60,
+                "window": 1
+              },
+              "effects": [
+                {
+                  "kind": "emit",
+                  "name": "sample",
+                  "value": {
+                    "kind": "ref",
+                    "component": "gravity"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "entity",
+          "id": "Display",
+          "components": [
+            {
+              "kind": "component",
+              "id": "gauge",
+              "initial": 0
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "systems": []
+    },
+    "bindings": [
+      {
+        "kind": "bind",
+        "target": {
+          "kind": "inlet",
+          "ref": {
+            "kind": "ref",
+            "entity": "Body",
+            "component": "gravity"
+          },
+          "range": {
+            "unit": "m/s2",
+            "min": 0,
+            "max": 20
+          },
+          "space": "scalar",
+          "clock": {
+            "kind": "cadence",
+            "id": "physics",
+            "trigger": {
+              "kind": "frequency",
+              "count": 60,
+              "window": 1
+            }
+          }
+        },
+        "signal": {
+          "kind": "signal",
+          "source": {
+            "ref": {
+              "kind": "ref",
+              "entity": "Audio",
+              "component": "level"
+            },
+            "range": {
+              "unit": "normalized",
+              "min": 0,
+              "max": 1
+            },
+            "space": "scalar",
+            "clock": "audio"
+          },
+          "steps": [
+            {
+              "kind": "sample",
+              "clock": {
+                "kind": "cadence",
+                "id": "physics",
+                "trigger": {
+                  "kind": "frequency",
+                  "count": 60,
+                  "window": 1
+                }
+              }
+            },
+            {
+              "kind": "remap",
+              "from": {
+                "unit": "normalized",
+                "min": 0,
+                "max": 1
+              },
+              "to": {
+                "unit": "m/s2",
+                "min": 2,
+                "max": 20
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "bind",
+        "target": {
+          "kind": "inlet",
+          "ref": {
+            "kind": "ref",
+            "entity": "Display",
+            "component": "gauge"
+          },
+          "range": {
+            "unit": "normalized",
+            "min": 0,
+            "max": 1
+          },
+          "space": "scalar",
+          "clock": {
+            "kind": "cadence",
+            "id": "physics",
+            "trigger": {
+              "kind": "frequency",
+              "count": 60,
+              "window": 1
+            }
+          }
+        },
+        "signal": {
+          "kind": "signal",
+          "source": {
+            "ref": {
+              "kind": "ref",
+              "entity": "Player",
+              "component": "tension"
+            },
+            "range": {
+              "unit": "normalized",
+              "min": 0,
+              "max": 1
+            },
+            "space": "scalar",
+            "clock": "behavior"
+          },
+          "steps": [
+            {
+              "kind": "sample",
+              "clock": {
+                "kind": "cadence",
+                "id": "physics",
+                "trigger": {
+                  "kind": "frequency",
+                  "count": 60,
+                  "window": 1
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "next": {
+    "kind": "game.cause",
+    "version": 1,
+    "target": "Body.gravity",
+    "tick": 1000000,
+    "value": 11,
+    "origin": "initial",
+    "omitted": 0,
+    "coverage": "recorded",
+    "entries": [
+      {
+        "seq": 1,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "stage"
+        }
+      },
+      {
+        "seq": 2,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          0,
+          "condition",
+          "conditions",
+          0,
+          "condition",
+          "left"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Audio.level",
+          "value": 0.5
+        }
+      },
+      {
+        "seq": 3,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          0,
+          "condition",
+          "conditions",
+          1,
+          "condition",
+          "left"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Audio.level",
+          "value": 0.5
+        }
+      },
+      {
+        "seq": 4,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          0,
+          "condition"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "test",
+          "op": "and",
+          "accepted": true
+        }
+      },
+      {
+        "seq": 5,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          1,
+          "value",
+          "args",
+          0
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Audio.level",
+          "value": 0.5
+        }
+      },
+      {
+        "seq": 6,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          1,
+          "value"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "compute",
+          "op": "math.remap",
+          "value": 11,
+          "args": [
+            0.5
+          ]
+        }
+      },
+      {
+        "seq": 7,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          2,
+          "condition",
+          "conditions",
+          0,
+          "condition",
+          "left"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Player.tension",
+          "value": 0.75
+        }
+      },
+      {
+        "seq": 8,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          2,
+          "condition",
+          "conditions",
+          1,
+          "condition",
+          "left"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Player.tension",
+          "value": 0.75
+        }
+      },
+      {
+        "seq": 9,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          2,
+          "condition"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "test",
+          "op": "and",
+          "accepted": true
+        }
+      },
+      {
+        "seq": 10,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0,
+          "effects",
+          3,
+          "value"
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "read",
+          "source": "Player.tension",
+          "value": 0.75
+        }
+      },
+      {
+        "seq": 11,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "change",
+          "target": "Body.gravity",
+          "before": 2,
+          "after": 11
+        }
+      },
+      {
+        "seq": 12,
+        "tick": 16667,
+        "stage": 1,
+        "unit": "Score#physics",
+        "path": [
+          "entities",
+          0,
+          "rules",
+          0
+        ],
+        "state": "committed",
+        "data": {
+          "kind": "change",
+          "target": "Display.gauge",
+          "before": 0,
+          "after": 0.75
+        }
+      }
+    ],
+    "edges": []
+  }
+}

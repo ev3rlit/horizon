@@ -1,0 +1,127 @@
+{
+  "before": {
+    "version": 1,
+    "entities": [
+      {
+        "kind": "entity",
+        "id": "Pilot",
+        "components": [
+          {
+            "kind": "component",
+            "id": "Health",
+            "initial": 100
+          }
+        ],
+        "rules": [
+          {
+            "kind": "when",
+            "id": "wound",
+            "trigger": {
+              "kind": "event",
+              "name": "damage"
+            },
+            "effects": [
+              {
+                "kind": "increment",
+                "target": {
+                  "kind": "ref",
+                  "component": "Health"
+                },
+                "value": -20
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "systems": []
+  },
+  "after": {
+    "version": 1,
+    "entities": [
+      {
+        "kind": "entity",
+        "id": "Pilot",
+        "components": [
+          {
+            "kind": "component",
+            "id": "Health",
+            "initial": 100
+          }
+        ],
+        "rules": [
+          {
+            "kind": "when",
+            "id": "wound",
+            "trigger": {
+              "kind": "event",
+              "name": "damage"
+            },
+            "effects": [
+              {
+                "kind": "increment",
+                "target": {
+                  "kind": "ref",
+                  "component": "Health"
+                },
+                "value": -15
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "systems": []
+  },
+  "inputs": [
+    {
+      "at": 0.125,
+      "event": "damage",
+      "value": 1,
+      "entity": "Pilot"
+    },
+    {
+      "at": 0.375,
+      "event": "damage",
+      "value": 1,
+      "entity": "Pilot"
+    },
+    {
+      "at": 0.625,
+      "event": "damage",
+      "value": 1,
+      "entity": "Pilot"
+    }
+  ],
+  "checkpoints": [
+    {
+      "tick": 0,
+      "value": 100
+    },
+    {
+      "tick": 124999,
+      "value": 100
+    },
+    {
+      "tick": 125000,
+      "value": 85
+    },
+    {
+      "tick": 374999,
+      "value": 85
+    },
+    {
+      "tick": 375000,
+      "value": 70
+    },
+    {
+      "tick": 625000,
+      "value": 55
+    },
+    {
+      "tick": 677400,
+      "value": 55
+    }
+  ],
+  "unit": "Pilot#wound"
+}

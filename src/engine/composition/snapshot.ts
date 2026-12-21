@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { lastSimulationTick } from '../chrono/ticks.js'
 import { invalidValue } from './fields.js'
 import { occurrences } from './frequency.js'
-import { checkTree, sameData } from '../declarations.js'
+import { checkSnapshotTree, checkGameTree } from './game-tree.js'
+import { sameData } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
 import { gameSchema, replaySchema, scalar, storedChangeSchema } from './schema.js'
 import { flowSchema, restoreFlow, saveFlow } from './continuation.js'
@@ -20,27 +21,23 @@ export const snapshotSchema = z.strictObject({
   inputs: replaySchema,
   cursor: integer,
   revision: generation,
-  generations: z.array(generation).max(8192),
-  births: z.array(generation).max(250000),
-  base: z.array(scalar).max(250000),
-  data: z.array(storedChangeSchema).min(1).max(250000).optional(),
-  causes: z.array(z.string()).max(250000),
+  generations: z.array(generation),
+  births: z.array(generation),
+  base: z.array(scalar),
+  data: z.array(storedChangeSchema).min(1).optional(),
+  causes: z.array(z.string()),
   modifiers: z
     .array(z.strictObject({ slot: integer, layers: z.array(modifierSchema).min(1).max(16384) }))
     .max(16384),
-  streams: z.array(z.strictObject({ rule: z.string(), state: z.int32() })).max(250000),
-  timers: z
-    .array(z.strictObject({ rule: z.string(), due: integer, origin: integer.optional() }))
-    .max(250000),
+  streams: z.array(z.strictObject({ rule: z.string(), state: z.int32() })),
+  timers: z.array(z.strictObject({ rule: z.string(), due: integer, origin: integer.optional() })),
   flow: flowSchema,
 })
 export type Snapshot = z.infer<typeof snapshotSchema>
 export function readSnapshot(input: unknown) {
-  // Include the validated program plus numeric columns and suspended work.
-  // Keep the original limit for the program itself.
-  checkTree(input, 4_000_000, 80)
+  checkSnapshotTree(input)
   const saved = snapshotSchema.parse(input)
-  checkTree(saved.game)
+  checkGameTree(saved.game)
   return saved
 }
 function invalid(path: SourcePath, code = 'snapshot.invalid'): never {

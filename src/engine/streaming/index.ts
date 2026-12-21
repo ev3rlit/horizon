@@ -1,4 +1,5 @@
-import { checkTree, freeze } from '../declarations.js'
+import { checkGameTree } from '../composition/game-tree.js'
+import { freeze } from '../declarations.js'
 import { compileGame } from '../composition/simulation.js'
 import type { CompileOptions } from '../composition/algebra.js'
 import type { SaveStore } from '../persistence/store.js'
@@ -15,7 +16,7 @@ export type { ChunkView, StreamEvent, StreamOptions, Transition, StreamSession }
 /** Link inline games here. External declarations only consume runtime memory
  * while selected. Every cell has a separate ECS namespace and a local clock. */
 export function compileStreaming(source: unknown, options: CompileOptions = {}) {
-  checkTree(source)
+  checkGameTree(source)
   const ir = freeze(streamingSchema.parse(source))
   const { size, radius } = ir.grid
   const rows = new Map<number, Map<number, Cell>>()

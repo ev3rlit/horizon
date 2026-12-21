@@ -131,4 +131,4 @@ export function world(name: string, ...parts: Part<WorldPart>[]): World {
   })
 }
 export const worldResult = (name: string, ...parts: ResultPart<WorldPart>[]) =>
-  withParts(parts, (items) => world(name, items))
+  withParts(parts, (items) => world(name, items),'game')

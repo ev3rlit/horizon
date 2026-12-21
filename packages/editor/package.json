@@ -58,6 +58,7 @@
     "test:residency": "node tests/residency.mjs",
     "test:tool-tabs": "node tests/tool-tabs.mjs",
     "test:position": "node tests/position.mjs",
+    "test:semantic-kernel": "node --import tsx tests/semantic-kernel.mjs",
     "test:signals": "node tests/signals.mjs",
     "test:palette": "node tests/palette.mjs",
     "test:group-share": "node tests/group-share.mjs",

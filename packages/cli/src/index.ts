@@ -6,6 +6,8 @@ import { streamingResources } from './streaming.js'
 import { slots } from './slots.js'
 import { saveResources } from './saves.js'
 import { routes } from './routes.js'
+import { telemetryResources } from './telemetry.js'
+import { planResources } from './plan-explanations.js'
 import { observations } from './observations.js'
 import { outputs } from './outputs.js'
 import { measure } from './measures.js'
@@ -90,6 +92,8 @@ export function createRegistry(...extensions: Resource[]) {
     handlers,
     ...reasonResources(),
     ...observations,
+    ...planResources,
+    ...telemetryResources,
     outputs,
     measure,
     field,

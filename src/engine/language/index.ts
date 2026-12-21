@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 import { declarationSource, type Diagnostic } from '../authoring.js'
 import { sourceText } from '../source-text.js'
+import { checkGameTree } from '../composition/game-tree.js'
 import { checkTree, descend } from '../declarations.js'
 import {
   gameSchema,
@@ -156,7 +157,7 @@ export function languageTools({
     }
     try {
       if (schema === trialReportSchema) checkTree(result.value, reportNodes, 84)
-      else checkTree(result.value)
+      else checkGameTree(result.value)
       const check = staticChecks.get(schema)
       if (check) check(result.value)
       else if (schema === pluginSchema && registry) registry.link(result.value)
@@ -173,7 +174,7 @@ export function languageTools({
       () => {
         const source = sourceText(doc.text, doc.format)
         const root = source.read()
-        checkTree(root)
+        checkGameTree(root)
         const point = source.token(offset)
         if (!point) return []
         const references = links({ ...point, root }, lookup)?.get(point.label)

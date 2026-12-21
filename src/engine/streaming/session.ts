@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { checkTree, freeze } from '../declarations.js'
+import { checkGameTree } from '../composition/game-tree.js'
+import { freeze } from '../declarations.js'
 import type { Ref, EventValue } from '../composition/schema.js'
 import type { CompileOptions } from '../composition/algebra.js'
 import {
@@ -91,7 +92,7 @@ async function link(
     throw new EngineFault(issue('stream.loader', { phase: 'effect', kind: 'rejection' }))
   const data = await load(source.id, signal)
   check(signal)
-  checkTree(data)
+  checkGameTree(data)
   return compileGame(unwrap(assetResult.parse(data)), options)
 }
 

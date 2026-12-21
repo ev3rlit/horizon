@@ -1,6 +1,6 @@
 import { getLocation, getNodeValue, parseTree } from 'jsonc-parser'
 import { parseDocument } from 'yaml'
-import { checkTree } from '../declarations.js'
+import { checkGameTree } from '../composition/game-tree.js'
 import type { DeclarationText } from '../review.js'
 import type { SourcePath } from '../result.js'
 
@@ -57,7 +57,7 @@ export function cursor({ text, format }: DeclarationText, offset: number): Curso
     const temporary = before + marker + (likelyKey ? ': null' : '') + after
     const doc = parseDocument(temporary, { schema: 'core', stringKeys: true, uniqueKeys: true })
     root = doc.toJS({ maxAliasCount: 0 })
-    checkTree(root)
+    checkGameTree(root)
     target = find(root, marker)
   }
   if (!target) return

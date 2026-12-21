@@ -43,7 +43,8 @@ export async function inspectPlanSource(
         if (!score) reject('world.simulation', ['simulation'], '분석할 게임이 없습니다.')
         return compileGame(score.game)
       })
-      return { plan, diagnose: input.diagnose }
+      const prefix = 'terrain' in doc ? ['simulation', 'game'] : ['game']
+      return { plan, diagnose: input.diagnoseWith((path) => [...prefix, ...path]) }
     }
   }
   return programSource(env, args, input)

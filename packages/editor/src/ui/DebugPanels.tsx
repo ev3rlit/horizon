@@ -20,13 +20,13 @@ import { Failure } from './Failure'
 import { displayValue, linkedGame } from '../panels/controls'
 import { columnOf, isNumeric } from '../../../../src/engine/composition/model'
 
-export function PlayControls({ editor }: { editor: Editor }) {
+export function PlayControls({ editor, compact = false }: { editor: Editor; compact?: boolean }) {
   const run = editor.playback
   const send = (kind: string) => run.command(editor.game, { kind })
   const active = run.baseline
   const stale = !!active && active.revision !== editor.game.revision
   return (
-    <div className="play-controls">
+    <div className={compact ? 'play-controls compact' : 'play-controls'}>
       <div className="caption-row">
         <small className={stale ? 'unsaved' : ''}>
           편집 v{editor.game.revision} · {active ? '실행 v' + active.revision : '정지됨'}
@@ -61,11 +61,13 @@ export function PlayControls({ editor }: { editor: Editor }) {
           </>
         )}
       </div>
-      <small>
-        {active
-          ? '재시작은 실행 기준, 최신 적용은 현재 편집본의 초기값에서 시작합니다.'
-          : '편집본의 사본을 실행합니다. 정지하면 실행값은 사라집니다.'}
-      </small>
+      {!compact && (
+        <small>
+          {active
+            ? '재시작은 실행 기준, 최신 적용은 현재 편집본의 초기값에서 시작합니다.'
+            : '편집본의 사본을 실행합니다. 정지하면 실행값은 사라집니다.'}
+        </small>
+      )}
     </div>
   )
 }

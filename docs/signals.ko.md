@@ -264,3 +264,7 @@ run.dispose()
 - `expose`로 공개한 출력만 관찰한다. 변환의 중간 단계에서 단위·좌표계가 맞지 않거나 출력이 아닌 포트를 읽으면 관찰 계획을 만들 때 해당 선언 위치로 오류를 돌려준다.
 - `atTick`으로 표본을 유지하려면 `bind`로 ECS 열에 먼저 저장한다. 관찰 중에는 표본 시계를 새로 만들 수 없으므로 중첩된 분기에서도 `signal.sampleRequiresState`가 된다.
 - `evaluate`에는 `read(ref)`만 있는 호스트도 전달할 수 있다. 이때 포트 계약은 연결한 계획을 따르며 모든 원본의 범위를 검사한다. 게임 선언 `ir`도 제공하면 복원이나 구조 변경으로 계약이 바뀌었는지 값을 읽기 전에 확인한다. 계약이 달라지면 `observation.stale`의 `cause`에서 원인을 읽는다. 호스트가 값을 읽는 중 실패하면 `observation.read`에 원래 오류가 남는다.
+
+## 이름으로 연결 수정하기
+
+`everlight-engine/signals`의 `editSignals(document, edit)`와 `editSignalsResult(document, edit)`는 [편집 선언](signalEdit.schema.json)으로 원본을 유지한 채 새 선언을 만든다. `target`에 `ref('Body', 'gravity')`처럼 엔티티와 컴포넌트를 지정한다. `source`와 `steps`는 해당 부분만 바꾸고 `replace`는 연결 전체를 교체한다. `remove`는 대상을 지우며 `add`는 새 `binding`을 추가한다. 대상이 없거나 모호하면 편집이 실패한다. 잘못된 중간 단계도 교체해 복구할 수 있으며, 결과는 전체 연결의 단위와 참조를 다시 검증한다.

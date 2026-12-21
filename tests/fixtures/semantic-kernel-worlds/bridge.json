@@ -1,0 +1,320 @@
+{
+  "valley": {
+    "kind": "domain",
+    "version": 1,
+    "game": {
+      "version": 1,
+      "entities": [
+        {
+          "kind": "entity",
+          "id": "Bank",
+          "components": [
+            {
+              "kind": "component",
+              "id": "timber",
+              "initial": 3
+            },
+            {
+              "kind": "component",
+              "id": "flood",
+              "initial": 0
+            },
+            {
+              "kind": "derive",
+              "id": "bridges",
+              "value": {
+                "kind": "count",
+                "relation": "Occupies"
+              }
+            },
+            {
+              "kind": "component",
+              "id": "position",
+              "initial": 0
+            }
+          ],
+          "rules": [
+            {
+              "kind": "when",
+              "trigger": {
+                "kind": "event",
+                "name": "water"
+              },
+              "effects": [
+                {
+                  "kind": "set",
+                  "target": {
+                    "kind": "ref",
+                    "component": "flood"
+                  },
+                  "value": {
+                    "kind": "payload"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "trigger": {
+                "kind": "event",
+                "name": "cross"
+              },
+              "effects": [
+                {
+                  "kind": "set",
+                  "target": {
+                    "kind": "ref",
+                    "component": "position"
+                  },
+                  "value": {
+                    "kind": "payload"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "when",
+              "trigger": {
+                "kind": "event",
+                "name": "build"
+              },
+              "effects": [
+                {
+                  "kind": "ensure",
+                  "condition": {
+                    "kind": "below",
+                    "left": {
+                      "kind": "ref",
+                      "component": "flood"
+                    },
+                    "right": 1
+                  },
+                  "code": "site.flooded"
+                },
+                {
+                  "kind": "ensure",
+                  "condition": {
+                    "kind": "not",
+                    "condition": {
+                      "kind": "below",
+                      "left": {
+                        "kind": "ref",
+                        "component": "timber"
+                      },
+                      "right": 3
+                    }
+                  },
+                  "code": "site.shortage"
+                },
+                {
+                  "kind": "increment",
+                  "target": {
+                    "kind": "ref",
+                    "component": "timber"
+                  },
+                  "value": -3
+                },
+                {
+                  "kind": "emit",
+                  "name": "built",
+                  "value": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "systems": [],
+      "relationTypes": [
+        {
+          "kind": "relationType",
+          "id": "Occupies",
+          "from": [
+            "timber"
+          ],
+          "to": [
+            "width"
+          ],
+          "outgoing": {
+            "max": 1
+          },
+          "onTargetDelete": "detach"
+        }
+      ]
+    },
+    "bindings": [],
+    "bodies": [],
+    "commands": [
+      {
+        "kind": "command",
+        "id": "step",
+        "event": "cross",
+        "entity": "Bank",
+        "value": 1
+      },
+      {
+        "kind": "command",
+        "id": "arrive",
+        "event": "cross",
+        "entity": "Bank",
+        "value": 2
+      }
+    ],
+    "routes": []
+  },
+  "route": {
+    "kind": "navigate",
+    "map": {
+      "kind": "navigation",
+      "version": 1,
+      "passages": [
+        {
+          "kind": "passage",
+          "from": 0,
+          "to": 1,
+          "command": "step",
+          "cost": 1
+        },
+        {
+          "kind": "passage",
+          "from": 1,
+          "to": 2,
+          "command": "arrive",
+          "cost": 1,
+          "open": {
+            "kind": "above",
+            "left": {
+              "kind": "ref",
+              "component": "bridges"
+            },
+            "right": 0
+          }
+        }
+      ]
+    },
+    "from": 0,
+    "to": 2
+  },
+  "requests": [
+    [
+      {
+        "kind": "atRevision",
+        "revision": 1
+      },
+      {
+        "kind": "spawn",
+        "entity": {
+          "kind": "entity",
+          "id": "Wet",
+          "components": [
+            {
+              "kind": "component",
+              "id": "width",
+              "initial": 6
+            }
+          ],
+          "rules": []
+        }
+      },
+      {
+        "kind": "connect",
+        "id": "Bank",
+        "relation": {
+          "kind": "relation",
+          "id": "Occupies",
+          "to": "Wet"
+        }
+      },
+      {
+        "kind": "batch",
+        "version": 1,
+        "items": [
+          {
+            "event": "build",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "kind": "atRevision",
+        "revision": 1
+      },
+      {
+        "kind": "spawn",
+        "entity": {
+          "kind": "entity",
+          "id": "East",
+          "components": [
+            {
+              "kind": "component",
+              "id": "width",
+              "initial": 6
+            }
+          ],
+          "rules": []
+        }
+      },
+      {
+        "kind": "connect",
+        "id": "Bank",
+        "relation": {
+          "kind": "relation",
+          "id": "Occupies",
+          "to": "East"
+        }
+      },
+      {
+        "kind": "batch",
+        "version": 1,
+        "items": [
+          {
+            "event": "build",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "kind": "atRevision",
+        "revision": 1
+      },
+      {
+        "kind": "spawn",
+        "entity": {
+          "kind": "entity",
+          "id": "West",
+          "components": [
+            {
+              "kind": "component",
+              "id": "width",
+              "initial": 6
+            }
+          ],
+          "rules": []
+        }
+      },
+      {
+        "kind": "connect",
+        "id": "Bank",
+        "relation": {
+          "kind": "relation",
+          "id": "Occupies",
+          "to": "West"
+        }
+      },
+      {
+        "kind": "batch",
+        "version": 1,
+        "items": [
+          {
+            "event": "build",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  ]
+}

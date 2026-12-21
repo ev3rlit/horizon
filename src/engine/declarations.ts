@@ -46,6 +46,9 @@ export function walkData(
     // A game embedded in a world, or each row of a catalog, retains its
     // own limits while diagnostics keep the path in the enclosing file.
     independent?: (path: readonly (string | number)[]) => boolean
+    // Rows of an explicit table share paths, depth and cycle detection but
+    // have independent node budgets. Other arrays keep the document budget.
+    table?: (path: readonly (string | number)[]) => boolean
     // A numeric schema can collect all non-finite fields in one report.
     numbers?: 'schema'
     visitor?: Visitor
@@ -80,7 +83,9 @@ export function walkData(
       invalid('declaration.value', path)
     // Refuse a sparse array with a forged large extent before enumerating
     // or passing the length to a schema that allocates a same-sized array.
-    if (array && value.length > remaining) invalid('declaration.limit', path)
+    const table = array && options.table?.(path)
+    if (array && value.length > remaining && (!table || !Object.hasOwn(value, value.length - 1)))
+      invalid('declaration.limit', path)
     ancestors.add(value)
     visitor?.open(array, path)
     let count = 0
@@ -96,7 +101,12 @@ export function walkData(
         invalid('declaration.value', path)
       visitor?.entry(step, count, path)
       count++
-      if (independent?.(path)) {
+      if (table) {
+        const nodes = remaining
+        remaining = defaultNodes
+        visit(property.value)
+        remaining = nodes
+      } else if (independent?.(path)) {
         const nodes = remaining,
           depth = maxDepth
         remaining = defaultNodes

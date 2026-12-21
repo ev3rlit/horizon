@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { checkTree, freeze } from '../declarations.js'
+import { checkGameTree } from '../composition/game-tree.js'
+import { freeze } from '../declarations.js'
 import { sphereSchema, type Body } from '../domains/schema.js'
 import type { Part } from '../composition/dsl.js'
 import { gameSchema, id } from '../composition/schema.js'
@@ -46,6 +47,6 @@ export function chunk(
 }
 export function streaming(id: string, grid: Grid, ...parts: Part<Chunk>[]): Streaming {
   const ir = { kind: 'streaming', version: 1, id, grid, chunks: parts.flat() }
-  checkTree(ir)
+  checkGameTree(ir)
   return freeze(streamingSchema.parse(ir))
 }

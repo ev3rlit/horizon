@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { checkSnapshotTree } from '../composition/game-tree.js'
 import { checkTree, freeze } from '../declarations.js'
 import { id as slotSchema } from '../composition/schema.js'
 import { keyOf } from '../composition/model.js'
@@ -130,7 +131,7 @@ export function compilePersistence(source: unknown, store: SaveStore, migrations
       const converted = attempt(
         () => {
           const output = step.convert(snapshot)
-          checkTree(output, 4_000_016, 81)
+          checkSnapshotTree(output, 'conversion')
           const next = convertedResult.parse(output)
           if (!next.ok) throw new EngineFault(next.error)
           return freeze(readSnapshot(next.value))

@@ -1,3 +1,4 @@
+import { checkGameTree } from '../composition/game-tree.js'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { between, ensure, entity, rule, set, when } from '../composition/dsl.js'
 import { compileGame } from '../composition/simulation.js'
@@ -5,9 +6,17 @@ import { fieldAt, isNumeric, keyOf, placementOf, templatesOf } from '../composit
 import type { CompileOptions } from '../composition/algebra.js'
 import type { Component, Effect, PortContract, PortUse } from '../composition/schema.js'
 import { allowsPort, fits, invalid, matchPort, portClocks } from '../composition/ports.js'
-import { EngineFault, asIssue, attempt, type SourcePath } from '../result.js'
+import { EngineFault, asIssue, attempt, schemaIssue, issue, type SourcePath } from '../result.js'
 import { checkUnit, type Range } from '../units/range.js'
-import { signalsSchema, type Address, type Binding, type Cadence } from './schema.js'
+import {
+  signalsSchema,
+  signalEditSchema,
+  type SignalEdit,
+  type Signals,
+  type Address,
+  type Binding,
+  type Cadence,
+} from './schema.js'
 import { lower } from './transform.js'
 import { usingPorts } from './ports.js'
 export * from './schema.js'
@@ -17,7 +26,7 @@ type Group = {
   clock: Cadence
   first: number
   effects: Effect[]
-  origins: SourcePath[]
+  origins: (SourcePath | ((path: SourcePath) => SourcePath))[]
   ports: PortUse[]
 }
 export type SignalLink = Readonly<{
@@ -32,7 +41,7 @@ export type SignalLink = Readonly<{
 /** Every cadence is one simultaneous ECS rule. A controller with no
  * components runs before the original timers and matches no ECS query. */
 export function compileSignals(input: unknown, options: CompileOptions = {}) {
-  checkTree(input)
+  checkGameTree(input)
   const ir = freeze(signalsSchema.parse(input))
   const columns = new Map<string, Component>()
   const templates = templatesOf(ir.game)
@@ -105,7 +114,7 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
     if (writers.has(to.name)) invalid('signal.writer', [...destination, 'ref'], { component: to.name })
     if (to.part.kind === 'derive')
       invalid('signal.readOnly', [...destination, 'ref'], { component: to.name })
-    const { value, output, reads } = lower(binding, index)
+    const { value, output, reads, sourceOf } = lower(binding, index)
     if (to.part.kind === 'component' && to.part.bounds)
       fits(target.range, to.part.bounds, [...destination, 'range'], 'signal.bounds')
     writers.add(to.name)
@@ -133,7 +142,7 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
     declare(to.name, target, destination)
     if (to.part.port) group.ports.push({ ...to.part.port, ref: target.ref, direction: 'input' })
     group.effects.push(set(target.ref, value))
-    group.origins.push(destination)
+    group.origins.push(sourceOf)
     links.push({
       index,
       rule: ir.id + '#' + clock.id,
@@ -158,7 +167,8 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
     if (!group) return ['id']
     const effect = path[4] === 'effects' && typeof path[5] === 'number' ? path[5] : undefined
     if (effect === undefined) return ['bindings', group.first, 'target', 'clock']
-    return group.paths[effect]?.slice() ?? ['bindings']
+    const origin = group.paths[effect]
+    return typeof origin === 'function' ? origin(path.slice(6)) : (origin?.slice() ?? ['bindings'])
   }
   try {
     const game = compileGame({ ...ir.game, entities: [controller, ...ir.game.entities] }, options)
@@ -173,3 +183,50 @@ export const compileSignalsResult = (input: unknown, options?: CompileOptions) =
 export type SignalPlan = ReturnType<typeof compileSignals>
 
 export { observeSignal, type SignalObservation } from './observe.js'
+
+// Check the original shape first, but link only the candidate. This lets a
+// semantic edit repair a broken unit conversion without ever running it.
+export function editSignals(
+  input: unknown,
+  edit: SignalEdit,
+  options: CompileOptions = {},
+  record?: (index: number) => void,
+): Signals {
+  checkGameTree(input)
+  const candidate = signalsSchema.parse(input)
+  checkTree(edit)
+  const parsed = signalEditSchema.safeParse(edit)
+  if (!parsed.success) throw new EngineFault(schemaIssue(parsed.error, ['edit']))
+  const change = parsed.data
+  const rows = candidate.bindings
+  if (change.kind === 'add') {
+    record?.(rows.length)
+    rows.push(change.binding)
+  } else {
+    const name = keyOf(change.target)
+    const matches = (row: Binding) => keyOf(row.target.ref) === name
+    const index = rows.findIndex(matches)
+    if (index < 0 || rows.findLastIndex(matches) !== index)
+      throw new EngineFault(
+        issue(index < 0 ? 'signal.missingTarget' : 'signal.ambiguousTarget', {
+          kind: 'rejection',
+          phase: 'validation',
+          path: ['edit', 'target'],
+          context: { target: name },
+        }),
+      )
+    record?.(index)
+    if (change.kind === 'remove') {
+      if (rows.length === 1)
+        throw new EngineFault(
+          issue('signal.empty', { kind: 'rejection', phase: 'validation', path: ['edit', 'target'] }),
+        )
+      rows.splice(index, 1)
+    } else if (change.kind === 'replace') rows[index] = change.binding
+    else if (change.kind === 'source') rows[index].signal.source = change.source
+    else rows[index].signal.steps = change.steps
+  }
+  return compileSignals(candidate, options).ir
+}
+export const editSignalsResult = (input: unknown, edit: unknown, options?: CompileOptions) =>
+  attempt(() => editSignals(input, edit as SignalEdit, options), 'compile', 'signal.edit')

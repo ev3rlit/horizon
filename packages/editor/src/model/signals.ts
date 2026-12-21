@@ -1,8 +1,12 @@
 import { declarationSource } from '../../../../src/engine/authoring'
-import { checkTree, sameData } from '../../../../src/engine/declarations'
-import { attempt, type Result, type SourcePath } from '../../../../src/engine/result'
+import { sameData } from '../../../../src/engine/declarations'
+import { checkGameTree } from '../../../../src/engine/composition/game-tree'
+import { game as composeGame } from '../../../../src/engine/composition/dsl'
+import { keyOf } from '../../../../src/engine/composition/model'
+import { attempt, EngineFault, issue, type Result, type SourcePath } from '../../../../src/engine/result'
 import {
   compileSignalsResult,
+  editSignals,
   signalsSchema,
   type Binding,
   type SignalPlan,
@@ -30,13 +34,13 @@ const addresses = (ir: Signals) => {
     }),
   )
   return (port: Binding['signal']['source'], path: SourcePath): Endpoint => {
-    const name = port.ref.entity + '.' + port.ref.component
+    const name = keyOf(port.ref)
     return {
       name,
       path,
       unit: port.range.unit,
       clock: typeof port.clock === 'string' ? port.clock : port.clock.id,
-      definition: definitions.get(name),
+      definition: definitions.get(port.ref.entity + '.' + port.ref.component),
     }
   }
 }
@@ -60,6 +64,11 @@ export function inspectSignals(text: string) {
             signal.steps.forEach((step, i) => {
               const at = [...origin, 'steps', i]
               if (step.kind === 'lookup') visit(step.z, [...at, 'z'])
+              if (step.kind === 'blend') {
+                visit(step.other, [...at, 'other'])
+                visit(step.weight, [...at, 'weight'])
+              }
+              if (step.kind === 'blendTracks') visit(step.driver, [...at, 'driver'])
               steps.push({ name: step.kind, path: [...at, 'kind'] })
             })
           }
@@ -74,12 +83,42 @@ export function inspectSignals(text: string) {
           }
         })
       : []
-  return { source, result, links }
+  return { source, result, links, ir }
+}
+
+/** Use the same validated target edit as the CLI. Replace only the selected
+ * source range and keep the file's line endings, other bindings and comments.
+ * Reject ambiguous projections such as a shared YAML anchor. */
+export function replaceSignalInput(text: string, index: number, producer: number): Result<string> {
+  return attempt(
+    () => {
+      const { source, ir } = inspectSignals(text)
+      const current = ir?.bindings[index]
+      const input = ir?.bindings[producer]?.signal.source
+      const path = ['bindings', index, 'signal', 'source']
+      if (!ir || !current || !input)
+        throw new EngineFault(issue('signal.reference', { phase: 'validation', path }))
+      const edited = editSignals(ir, { kind: 'source', target: current.target.ref, source: input })
+      const span = source.span(path)
+      if (!span.ok) throw new EngineFault(span.error)
+      const { start, end } = span.value
+      const before = text.slice(start.offset, end.offset)
+      const suffix = before.slice(before.trimEnd().length)
+      const next = text.slice(0, start.offset) + JSON.stringify(input) + suffix + text.slice(end.offset)
+      const checked = signalPreview(next)
+      if (!checked.ok) throw new EngineFault(checked.error)
+      if (!sameData(checked.value.ir, edited))
+        throw new EngineFault(issue('signal.projection', { phase: 'validation', path }))
+      return next
+    },
+    'compile',
+    'signal.edit',
+  )
 }
 function readStructure(value: unknown) {
   const data = attempt(
     () => {
-      checkTree(value)
+      checkGameTree(value)
       return signalsSchema.parse(value)
     },
     'validation',
@@ -93,7 +132,12 @@ export function connectionState(world: World, ir: SignalPlan['game']['ir']) {
   const entities = new Map(game.entities.map((entity) => [entity.id, entity]))
   if (!ir.entities.some((e) => entities.has(e.id))) return 'new'
   return ir.entities.every((e) => sameData(entities.get(e.id), e)) &&
-    ir.systems.every((s) => game.systems.some((other) => sameData(s, other)))
+    ir.systems.every((s) => game.systems.some((other) => sameData(s, other))) &&
+    (ir.queries ?? []).every((q) => game.queries?.some((other) => sameData(q, other))) &&
+    (ir.relationTypes ?? []).every((r) => game.relationTypes?.some((other) => sameData(r, other))) &&
+    Object.entries(ir.types ?? {}).every(([k, v]) => sameData(game.types?.[k], v)) &&
+    Object.entries(ir.templates ?? {}).every(([k, v]) => sameData(game.templates?.[k], v)) &&
+    (!ir.catalog || sameData(game.catalog, ir.catalog))
     ? 'installed'
     : 'collision'
 }
@@ -106,7 +150,7 @@ export function bindSignals(base: DocumentState, text: string): Result<WorldComm
   return attempt(
     () => {
       const world = structuredClone(base.world)
-      const ir = structuredClone(result.value.game.ir)
+      const ir = result.value.game.ir
       const sim = (world.simulation ??= {
         game: { version: 1, entities: [], systems: [] },
         bindings: [],
@@ -115,8 +159,7 @@ export function bindSignals(base: DocumentState, text: string): Result<WorldComm
       for (const [i, e] of ir.entities.entries()) {
         if (ids.has(e.id)) reject('signal.duplicate', ['entities', i], e.id + ' 엔티티가 이미 있습니다.')
       }
-      sim.game.entities.push(...ir.entities)
-      sim.game.systems.push(...ir.systems)
+      sim.game = composeGame(sim.game, ir)
       return {
         kind: 'replace' as const,
         document: base.id,

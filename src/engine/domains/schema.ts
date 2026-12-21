@@ -3,7 +3,7 @@ import { withParts, type ResultPart } from '../composition/parts.js'
 import { commandInputSchema, type CommandInput } from './parameters.js'
 export { commandInputSchema, type CommandInput, recordInput, acceptsArgument } from './parameters.js'
 export { integerInput, numberInput } from '../composition/argument.js'
-import { checkTree } from '../declarations.js'
+import { checkGameTree } from '../composition/game-tree.js'
 import {
   gameSchema,
   id,
@@ -77,7 +77,7 @@ export type Sweep = z.infer<typeof sweepSchema>
 export type Route = Domain['routes'][number]
 export type DomainPart = Domain | GamePart | Binding | Body | Command | Route
 export const domainResult = (...parts: ResultPart<DomainPart>[]) =>
-  withParts(parts, (items) => domain(items))
+  withParts(parts, (items) => domain(items), 'game')
 export const sphere = (entity: string, center: Position, radius: number, layer = 'default'): Body => ({
   kind: 'sphere',
   entity,
@@ -151,7 +151,7 @@ export function domain(...parts: Part<DomainPart>[]): Domain {
     else
       switch (p.kind) {
         case 'domain': {
-          checkTree(p)
+          checkGameTree(p)
           const data = domainSchema.parse(p)
           games.add(index, data.game)
           bindings.push(...data.bindings)
@@ -179,6 +179,6 @@ export function domain(...parts: Part<DomainPart>[]): Domain {
       }
   }
   const data = { kind: 'domain', version: 1, game: games.build(), bindings, bodies, commands, routes }
-  checkTree(data)
+  checkGameTree(data)
   return domainSchema.parse(data)
 }

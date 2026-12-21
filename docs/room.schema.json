@@ -1383,7 +1383,6 @@
               }
             },
             "entities": {
-              "maxItems": 8192,
               "type": "array",
               "items": {
                 "type": "object",
@@ -4178,7 +4177,6 @@
           "maximum": 4294967295
         },
         "generations": {
-          "maxItems": 8192,
           "type": "array",
           "items": {
             "type": "integer",
@@ -4187,7 +4185,6 @@
           }
         },
         "births": {
-          "maxItems": 250000,
           "type": "array",
           "items": {
             "type": "integer",
@@ -4196,7 +4193,6 @@
           }
         },
         "base": {
-          "maxItems": 250000,
           "type": "array",
           "items": {
             "type": "number"
@@ -4204,7 +4200,6 @@
         },
         "data": {
           "minItems": 1,
-          "maxItems": 250000,
           "type": "array",
           "items": {
             "type": "object",
@@ -4253,7 +4248,6 @@
           }
         },
         "causes": {
-          "maxItems": 250000,
           "type": "array",
           "items": {
             "type": "string"
@@ -4340,7 +4334,6 @@
           }
         },
         "streams": {
-          "maxItems": 250000,
           "type": "array",
           "items": {
             "type": "object",
@@ -4362,7 +4355,6 @@
           }
         },
         "timers": {
-          "maxItems": 250000,
           "type": "array",
           "items": {
             "type": "object",

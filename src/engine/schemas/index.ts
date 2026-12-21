@@ -1,6 +1,12 @@
 import type { z } from 'zod'
 import { attempt, errorSchema, errorKind, type Result } from '../result.js'
 import { worldSchema } from '../world.js'
+import { connectionSchema } from '../composition/ports.js'
+import { expansionHistorySchema } from '../composition/library.js'
+import { compilationReportSchema } from '../composition/incremental.js'
+import { publisherSchema, publicationSchema } from '../composition/publication.js'
+import { planExplanationSchema } from '../composition/explanation.js'
+import { telemetryOptionsSchema, telemetryReportSchema, causeReportSchema } from '../composition/telemetry.js'
 import { gameSchema, replaySchema } from '../composition/schema.js'
 import { recordingSchema } from '../composition/recording.js'
 import { eventBatchSchema } from '../composition/batch.js'
@@ -22,9 +28,10 @@ import { behaviorSchema } from '../ai/schema.js'
 import { persistenceSchema, saveSchema } from '../persistence/schema.js'
 import { pluginSchema, pluginLockSchema } from '../plugins/schema.js'
 import { streamingSchema } from '../streaming/schema.js'
+import { trialScheduleSchema } from '../trials/schedule.js'
 import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { measureSchema, measureKindSchema } from '../units/index.js'
-import { signalsSchema } from '../signals/schema.js'
+import { signalsSchema, signalEditSchema } from '../signals/schema.js'
 import { musicSchema, soundtrackSchema } from '../audio/schema.js'
 import { controllerSchema } from '../physics/schema.js'
 import { modelSchema } from '../modeling/schema.js'
@@ -53,6 +60,15 @@ const declarations = {
   world: type(worldSchema),
   game: type(gameSchema),
   replay: type(replaySchema),
+  connection: type(connectionSchema),
+  expansion: type(expansionHistorySchema, 'game.expansion'),
+  compilation: type(compilationReportSchema, 'game.compilation'),
+  publisher: type(publisherSchema),
+  publication: type(publicationSchema),
+  explanation: type(planExplanationSchema, 'game.explanation'),
+  telemetryOptions: type(telemetryOptionsSchema),
+  telemetry: type(telemetryReportSchema, 'game.telemetry'),
+  cause: type(causeReportSchema, 'game.cause'),
   recording: type(recordingSchema),
   batch: type(eventBatchSchema, 'batch'),
   delivery: type(deliveryReportSchema),
@@ -82,8 +98,10 @@ const declarations = {
   trials: type(trialsSchema, 'trials'),
   trialReport: type(trialReportSchema),
   measure: type(measureSchema, ...measureKindSchema.options),
+  trialSchedule: type(trialScheduleSchema, 'trials.schedule'),
   signals: type(signalsSchema, 'signals'),
   controller: type(controllerSchema, 'controller'),
+  signalEdit: type(signalEditSchema),
   model: type(modelSchema, 'model3d'),
   audioGraph: type(audioGraphSchema, 'audioGraph'),
   music: type(musicSchema, 'music'),

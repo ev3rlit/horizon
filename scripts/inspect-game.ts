@@ -92,7 +92,9 @@ async function read<T>(
   role?: keyof typeof sources,
 ): Promise<T> {
   const text = await readFile(file, 'utf8')
-  if (Buffer.byteLength(text) > 4 * 1024 * 1024) throw new Error('입력은 4 MiB 이내여야 합니다.')
+  const limit = Number(process.env.EVERLIGHT_MAX_INPUT_BYTES ?? 4 * 1024 * 1024)
+  if (!Number.isSafeInteger(limit) || limit < 1 || Buffer.byteLength(text) > limit)
+    throw new Error('입력 크기와 EVERLIGHT_MAX_INPUT_BYTES를 확인하세요.')
   if (!/\.(json|ya?ml)$/i.test(file)) throw Error('JSON 또는 YAML 파일을 지정하세요.')
   const source = declarationSource(text, /\.json$/i.test(file) ? 'json' : 'yaml', file)
   reading = source

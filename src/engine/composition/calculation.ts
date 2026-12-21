@@ -1,3 +1,10 @@
+import type { Recorder } from './telemetry.js'
+import { sameData } from '../declarations.js'
+import {
+  optimizationSettings,
+  type OptimizationSettings,
+  type OptimizationCounts,
+} from './optimization.js'
 import { resultUnit, type Unit } from '../units/catalog.js'
 import { checkUnit } from '../units/range.js'
 import {
@@ -62,7 +69,31 @@ function constant(kind: Binary['kind'], a: number, b: number) {
       return Math.max(a, b)
   }
 }
+// Only repeatable native reads and arithmetic are candidates. A call into
+// an extension, a fallback or an effect must keep its exact evaluation count.
+function repeatable(node: Expression): boolean {
+  if (typeof node === 'number') return true
+  switch (node.kind) {
+    case 'add':
+    case 'multiply':
+    case 'min':
+    case 'max':
+      return repeatable(node.left) && repeatable(node.right)
+    case 'ref':
+    case 'related':
+    case 'gameTime':
+    case 'gameTick':
+    case 'payload':
+    case 'local':
+      return true
+    default:
+      return false
+  }
+}
 type Bindings<T> = {
+  detail?: boolean
+  settings?: OptimizationSettings
+  optimized?: OptimizationCounts
   folded: FoldCounts
   registry: Algebra
   source: Path
@@ -78,9 +109,12 @@ type Bindings<T> = {
 }
 /** Game instructions read prelinked slots. Read-only observations bind the
  * same algebra and predicates to a host-supplied port instead. */
-export function calculation<T extends { tick: number; payload: EventValue }>({
+export function calculation<T extends { tick: number; payload: EventValue; recorder?: Recorder }>({
   registry,
   folded,
+  settings = optimizationSettings(),
+  optimized,
+  detail = false,
   source,
   input,
   reads,
@@ -94,15 +128,59 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
 }: Bindings<T>) {
   type Compute = (context: T) => number
   type Predicate = (context: T) => boolean
+  // Even the reference executor must reject statically zero denominators
+  // at link time. Track their values independently of code specialization.
+  const known = settings.foldConstants ? undefined : new WeakMap<Compute, number>()
+  const products = settings.fuseArithmetic
+    ? new WeakMap<Compute, { left: Compute; right: Compute; path: Path }>()
+    : undefined
   const compute = (value: number | Compute): Compute => (typeof value === 'number' ? () => value : value)
   const test = (value: boolean | Predicate): Predicate =>
     typeof value === 'boolean' ? () => value : value
   function expression(node: Expression, path: Path = [...source, 'value']): Compute {
-    return compute(operand(node, path))
+    const value = operand(node, path)
+    if (detail && typeof value === 'number')
+      return (ctx) => {
+        ctx.recorder?.note(
+          { kind: 'compute', op: typeof node === 'number' ? 'literal' : node.kind, value },
+          path,
+        )
+        return value
+      }
+    return compute(value)
   }
   // Specialize only arithmetic with two known operands. Never reorder reads,
   // short-circuit a multiply by zero, or run a registered operation here.
   function operand(node: Expression, path: Path): number | Compute {
+    const op = linkOperand(node, path)
+    if (
+      !detail ||
+      typeof op === 'number' ||
+      typeof node === 'number' ||
+      node.kind === 'ref' ||
+      node.kind === 'related' ||
+      node.kind === 'call'
+    )
+      return op
+    const factor =
+      'left' in node
+        ? {
+            ...(typeof node.left === 'number' && { left: node.left }),
+            ...(typeof node.right === 'number' && { right: node.right }),
+          }
+        : {}
+    const run: Compute = (ctx) => {
+      const value = op(ctx)
+      ctx.recorder?.note({ kind: 'compute', op: node.kind, value, ...factor }, path)
+      return value
+    }
+    const knownValue = known?.get(op)
+    if (knownValue !== undefined) known!.set(run, knownValue)
+    const product = products?.get(op)
+    if (product) products!.set(run, product)
+    return run
+  }
+  function linkOperand(node: Expression, path: Path): number | Compute {
     charge?.(source)
     if (typeof node === 'number') return node
     switch (node.kind) {
@@ -116,7 +194,10 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
           // Expose portable values to host implementations. Standalone
           // arithmetic observations still follow native signed-zero rules.
           for (let i = 0; i < inputs.length; i++) values[i] = canonical(inputs[i](ctx))
-          return op.run(values)
+          const value = op.run(values)
+          if (detail)
+            ctx.recorder?.note({ kind: 'compute', op: node.id, args: values.slice(), value }, path)
+          return value
         }
       }
       case 'count':
@@ -178,11 +259,20 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
       default: {
         const a = operand(node.left, [...path, 'left'])
         const b = operand(node.right, [...path, 'right'])
-        if (node.kind === 'divide' && b === 0)
+        const leftValue = typeof a === 'number' ? a : known?.get(a)
+        const rightValue = typeof b === 'number' ? b : known?.get(b)
+        if (node.kind === 'divide' && rightValue === 0)
           throw new CompositionError(path, '0으로 나눌 수 없습니다.', 'math.divideByZero')
-        if (typeof a === 'number' && typeof b === 'number') {
-          const value = constant(node.kind, a, b)
+        if (leftValue !== undefined && rightValue !== undefined) {
+          const value = constant(node.kind, leftValue, rightValue)
           if (Number.isFinite(value)) {
+            if (known) {
+              const left = compute(a),
+                right = compute(b)
+              const run: Compute = (ctx) => constant(node.kind, left(ctx), right(ctx))
+              known.set(run, value)
+              return run
+            }
             folded.expressions++
             return value
           }
@@ -194,13 +284,56 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
         const left = compute(a),
           right = compute(b)
         if (node.kind !== 'min' && node.kind !== 'max') failures.push({ code: 'math.nonFinite', path })
+        if (
+          settings.reuseOperands &&
+          node.kind !== 'divide' &&
+          repeatable(node.left) &&
+          sameData(node.left, node.right)
+        ) {
+          if (optimized) optimized.reused++
+          if (node.kind === 'add')
+            return (ctx) => {
+              const v = left(ctx)
+              return checked(v + v, path)
+            }
+          if (node.kind === 'multiply')
+            return (ctx) => {
+              const v = left(ctx)
+              return checked(v * v, path)
+            }
+          return left
+        }
         switch (node.kind) {
-          case 'add':
+          case 'add': {
+            const product = products?.get(left)
+            if (product) {
+              if (optimized) optimized.fused++
+              // Keep both rounding points and both source paths. The
+              // addend is evaluated only after the product passed validation.
+              if (detail)
+                return (ctx) => {
+                  const a = product.left(ctx),
+                    b = product.right(ctx)
+                  const value = checked(a * b, product.path)
+                  ctx.recorder?.note(
+                    { kind: 'compute', op: 'multiply', left: a, right: b, value },
+                    product.path,
+                  )
+                  return checked(value + right(ctx), path)
+                }
+              return (ctx) =>
+                checked(checked(product.left(ctx) * product.right(ctx), product.path) + right(ctx), path)
+            }
             return (ctx) => checked(left(ctx) + right(ctx), path)
-          case 'multiply':
-            return (ctx) => checked(left(ctx) * right(ctx), path)
+          }
+          case 'multiply': {
+            const run: Compute = (ctx) => checked(left(ctx) * right(ctx), path)
+            products?.set(run, { left, right, path })
+            return run
+          }
           case 'divide': {
             if (typeof b === 'number') return (ctx) => checked(left(ctx) / b, path)
+            if (rightValue !== undefined) return (ctx) => checked(left(ctx) / right(ctx), path)
             const code = 'math.divideByZero'
             failures.push({ code, path })
             return (ctx) => {
@@ -219,7 +352,13 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
     }
   }
   function condition(node: Condition, path: Path = [...source, 'trigger']): Predicate {
-    return test(predicate(node, path))
+    const read = test(predicate(node, path))
+    if (!detail) return read
+    return (ctx) => {
+      const accepted = read(ctx)
+      ctx.recorder?.note({ kind: 'test', op: node.kind, accepted }, path)
+      return accepted
+    }
   }
   function foldedTest(value: boolean) {
     folded.predicates++
@@ -234,8 +373,28 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
     if ('conditions' in node) {
       // Still link every branch to check references and count compiler work.
       const children = node.conditions.map((term, i) => predicate(term, [...path, 'conditions', i]))
-      if (children.every((child) => typeof child === 'boolean'))
+      if (settings.foldConstants && children.every((child) => typeof child === 'boolean'))
         return foldedTest(node.kind === 'and' ? children.every(Boolean) : children.some(Boolean))
+      // Link all terms first. Eliminate neutral constants and the suffix
+      // after a known short circuit, never an earlier dynamic operand.
+      if (settings.prunePredicates && children.some((x) => typeof x === 'boolean')) {
+        const stop = node.kind === 'or'
+        const active: (boolean | Predicate)[] = []
+        for (const item of children) {
+          if (typeof item !== 'boolean') active.push(item)
+          else if (item === stop) {
+            active.push(item)
+            break
+          }
+        }
+        if (optimized) optimized.pruned += children.length - active.length
+        if (active.length === 1)
+          return typeof active[0] === 'boolean' ? foldedTest(active[0]) : active[0]
+        const terms = active.map(test)
+        return node.kind === 'and'
+          ? (ctx) => terms.every((f) => f(ctx))
+          : (ctx) => terms.some((f) => f(ctx))
+      }
       const terms = children.map(test)
       return node.kind === 'and'
         ? (ctx) => terms.every((term) => term(ctx))
@@ -243,7 +402,7 @@ export function calculation<T extends { tick: number; payload: EventValue }>({
     }
     const a = operand(node.left, [...path, 'left']),
       b = operand(node.right, [...path, 'right'])
-    if (typeof a === 'number' && typeof b === 'number')
+    if (settings.foldConstants && typeof a === 'number' && typeof b === 'number')
       return foldedTest(node.kind === 'above' ? a > b : node.kind === 'below' ? a < b : a === b)
     const left = compute(a),
       right = compute(b)

@@ -3,7 +3,8 @@ import { fps, frameIndex } from './shot.js'
 import { findNodeAtLocation, parseTree, type ParseError } from 'jsonc-parser'
 import { z } from 'zod'
 import { checkPlayback, simulationSchema } from './composition/frame.js'
-import { checkTree, walkData } from './declarations.js'
+import { checkGameTree, gameTable } from './composition/game-tree.js'
+import { walkData } from './declarations.js'
 
 const n = z.number()
 const bounded = ({ whole, min, max }: Range) => (whole ? z.int() : n).min(min).max(max)
@@ -687,7 +688,7 @@ export function parseWorld(source: string): World {
   } catch {
     throw new SyntaxError('JSON ' + locate(source)() + '올바른 JSON 형식이 아닙니다.')
   }
-  if (document && typeof document === 'object' && 'simulation' in document) checkTree(document.simulation)
+  if (document && typeof document === 'object' && 'simulation' in document) checkGameTree(document.simulation)
   const result = worldSchema.safeParse(document, { error: z.locales.ko().localeError })
   if (!result.success) {
     const where = locate(source)
@@ -702,7 +703,7 @@ export function parseWorld(source: string): World {
 }
 
 export function defineWorld(document: unknown): World {
-  walkData(document, { independent: (path) => path.length === 1 && path[0] === 'simulation' })
+  walkData(document, { table: gameTable, independent: (path) => path.length === 1 && path[0] === 'simulation' })
   return identify(worldSchema.parse(document))
 }
 

@@ -424,3 +424,93 @@
 .author-progress > span {
   overflow-wrap: anywhere;
 }
+
+.flow-graph,
+.flow-graph section,
+.trace-start,
+.trace-metrics,
+.trace-entries li {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.flow-graph section {
+  position: relative;
+  padding: 7px 10px;
+  border-inline-start: 2px solid var(--line);
+  background: #171a1f;
+}
+.flow-graph section:nth-child(2) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.flow-graph section + section::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -2px;
+  top: -6px;
+  height: 6px;
+  border-inline-start: 2px solid var(--line);
+}
+.trace-panel {
+  gap: 10px;
+}
+.trace-actions,
+.play-controls.compact,
+.trace-panel .author-target small {
+  display: flex;
+  align-items: center;
+}
+.trace-actions .play-controls {
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.trace-actions .caption-row {
+  flex-wrap: wrap;
+}
+.trace-choice .author-field {
+  flex: 1;
+  min-width: 0;
+}
+.trace-choice .author-field span {
+  flex: none;
+}
+.trace-choice .author-field select {
+  flex: 1;
+}
+.trace-entries code {
+  color: var(--accent);
+}
+@container (max-width: 300px) {
+  .trace-choice {
+    flex-wrap: wrap;
+  }
+  .trace-choice .author-field {
+    flex-basis: 100%;
+  }
+}
+.trace-start {
+  justify-items: start;
+  gap: 12px;
+}
+.trace-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+  gap: 12px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.trace-metrics dt {
+  color: var(--muted);
+}
+.trace-metrics dd {
+  margin: 4px 0 0;
+  color: var(--accent);
+  font: 16px var(--mono);
+}
+.trace-entries li {
+  gap: 2px;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 8px;
+}

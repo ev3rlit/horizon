@@ -1,0 +1,143 @@
+--- a/src/engine/composition/simulation.ts
++++ b/src/engine/composition/simulation.ts
+@@ -978,8 +978,7 @@
+   }
+
+   private mark(indices: number[]) {
+-    for (let index = 0; index < indices.length; index++) {
+-      const i = indices[index]
++    for (const i of indices) {
+       this.dirty[i] = 1
+       this.earliest = Math.min(this.earliest, i)
+       this.latest = Math.max(this.latest, i)
+@@ -1005,8 +1004,7 @@
+     )
+     if (this.listeners.has(slot) && !this.previous.has(slot)) this.previous.set(slot, before)
+     if (this.options.onChange) this.traces.push({ time: this.time, target, before, after, rule })
+-    const dependents = this.layout.dependents[slot]
+-    if (dependents.length) this.mark(dependents)
++    this.mark(this.layout.dependents[slot])
+   }
+   private settle(initial = false) {
+     // Downstream reactions always have a higher rank. A diamond therefore
+@@ -1258,24 +1256,22 @@
+       this.complete(complete)
+     } else {
+       const value = finite(op.value(this.ctx), action.id)
+-      if (op.kind === 'emit') this.enqueueOutput(action, op, value)
+-      else this.writes.push({ op, value })
++      if (op.kind === 'emit') {
++        this.emitted = true
++        this.ctx.recorder?.note({ kind: 'output', name: op.name, value }, op.path)
++        if (this.options.onEmit || this.publishTo || this.direct)
++          this.outputs.push(
++            Object.freeze({
++              time: this.time,
++              rule: action.id,
++              entity: action.entity,
++              name: op.name,
++              value,
++            }),
++          )
++      } else this.writes.push({ op, value })
+       this.complete(complete)
+     }
+-  }
+-  private enqueueOutput(action: Action, op: Extract<Instruction, { kind: 'emit' }>, value: number) {
+-    this.emitted = true
+-    this.ctx.recorder?.note({ kind: 'output', name: op.name, value }, op.path)
+-    if (this.options.onEmit || this.publishTo || this.direct)
+-      this.outputs.push(
+-        Object.freeze({
+-          time: this.time,
+-          rule: action.id,
+-          entity: action.entity,
+-          name: op.name,
+-          value,
+-        }),
+-      )
+   }
+   private assign(
+     action: Action,
+@@ -1340,11 +1336,8 @@
+   private run(action: Action, body = action.instructions, done?: Done, recovery?: Recovery) {
+     this.ctx.recorder?.enter(action.id, action.path)
+     try {
+-      // A lone output has no pending writes or continuations to join.
+-      // Keep it staged until validation, just like the general case.
++      // A solitary scalar write needs no buffer or continuation to join.
+       const op = body[0]
+-      if (!done && body.length === 1 && op.kind === 'emit')
+-        return this.enqueueOutput(action, op, finite(op.value(this.ctx), action.id))
+       if (
+         !done &&
+         body.length === 1 &&
+@@ -1413,11 +1406,10 @@
+       if (!this.atomicDepth) this.layout.validate(this.ctx)
+       if (this.emitted || this.touched || this.deferrals.length || this.changedEdges.length)
+         this.committed = true
+-      if (this.deferrals.length)
+-        for (const { time, resume } of this.deferrals) {
+-          recorder?.defer(resume)
+-          this.schedule.defer(time, resume)
+-        }
++      for (const { time, resume } of this.deferrals) {
++        recorder?.defer(resume)
++        this.schedule.defer(time, resume)
++      }
+       if (recorder) {
+         for (let i = effects; i < this.lifecycle.length; i++) {
+           const change = this.lifecycle[i]
+@@ -1642,10 +1634,6 @@
+       !interruption
+     )
+       return noOutputs
+-    return this.deliverBatch(interruption, capture)
+-  }
+-  // Only allocate the receiver closures when something needs delivery.
+-  private deliverBatch(interruption?: EngineIssue, capture?: Sent) {
+     let failures = 0
+     let firstFailure: unknown
+     let failedPath: Action['path'] = []
+@@ -1820,11 +1808,9 @@
+       (actions[0].fields || !Number.isFinite(value))
+     )
+       value = captureValue(actions[0].fields, value, name, entity)
+-    // The linked handler list is immutable during dispatch. Use its slots
+-    // directly so a broadcast does not allocate an iterator result per rule.
+-    for (let index = 0; index < actions.length; index++) {
++    for (const action of actions) {
+       this.ctx.payload = value
+-      this.stage(actions[index])
++      this.stage(action)
+       if (this.ready.length) this.drain()
+       this.commitDeadlines()
+     }
+--- a/src/engine/composition/structure.ts
++++ b/src/engine/composition/structure.ts
+@@ -138,8 +138,7 @@
+ export function restructure(old: Layout, batch: readonly StructuralChange[], revision: number) {
+   const events: EventMessage[] = []
+   const definitions = definitionsOf(old.ir)
+-  const members = new Map<string, Entity>()
+-  for (const entity of old.ir.entities) members.set(entity.id, entity)
++  const members = new Map(old.ir.entities.map((e) => [e.id, e]))
+   const spawned = new Set<string>(),
+     despawned = new Set<string>(),
+     reset = new Set<string>()
+@@ -268,12 +267,11 @@
+   }
+   freeze(layout.description)
+   const retained = (key: string) =>
+-    (!reset.size || !reset.has(key.split('.', 2).join('.'))) &&
+-    (!spawned.size || !spawned.has(key.split('.')[0])) &&
++    !reset.has(key.split('.', 2).join('.')) &&
++    !spawned.has(key.split('.')[0]) &&
+     ((old.slots.has(key) && layout.slots.has(key)) || (old.stored.has(key) && layout.stored.has(key)))
+   const rules = new Set<string>()
+-  const previous = new Map<string, (typeof old.description.rules)[number]>()
+-  for (const info of old.description.rules) previous.set(info.id, info)
++  const previous = new Map(old.description.rules.map((info) => [info.id, info]))
+   for (const rule of layout.description.rules) {
+     const before = previous.get(rule.id)
+     if (!before || spawned.has(rule.entity)) continue

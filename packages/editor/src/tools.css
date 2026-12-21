@@ -1023,3 +1023,17 @@ dialog:has(.exchange) {
     display: none;
   }
 }
+
+.source-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 4px 0 8px;
+}
+.source-switch select {
+  min-width: 0;
+  flex: 1;
+  height: 30px;
+}

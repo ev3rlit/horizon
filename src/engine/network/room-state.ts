@@ -4,6 +4,7 @@ import { outputSchema } from '../composition/events.js'
 import { snapshotSchema } from '../composition/snapshot.js'
 import { ticks } from '../composition/plan.js'
 import type { GamePlan } from '../composition/simulation.js'
+import { checkSnapshotTree, checkGameTree } from '../composition/game-tree.js'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
 import { networkSchema, receiptSchema, writeSchema, type Network } from './schema.js'
@@ -147,9 +148,9 @@ function checkOutputs(plan: RoomPlan, state: RoomState) {
   }
 }
 export function roomData(raw: unknown) {
-  checkTree(raw, 7_000_000, 82)
+  checkSnapshotTree(raw, 'room')
   const state = roomSchema.parse(raw)
-  checkTree(state.snapshot.game)
+  checkGameTree(state.snapshot.game)
   checkTree(state.policy)
   return freeze(state)
 }

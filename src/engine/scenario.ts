@@ -33,7 +33,8 @@ import {
 } from './signals/index.js'
 import { querySchema, type Query } from './game-data/schema.js'
 import type { Catalogs } from './game-data/catalog.js'
-import { checkTree, freeze } from './declarations.js'
+import { checkGameTree } from './composition/game-tree.js'
+import { freeze } from './declarations.js'
 import { attempt, EngineFault, type Result } from './result.js'
 import type { CompileOptions } from './composition/algebra.js'
 
@@ -99,7 +100,7 @@ export function scenario(base: Config | Scenario, ...parts: Part<ScenarioPart>[]
     } else inputs.push(part)
   }
   const doc = { ...base, version: 1, kind: 'scenario', compose, inputs, ...(wiring && { wiring }) }
-  checkTree(doc)
+  checkGameTree(doc)
   return freeze(sourceSchema.parse(doc))
 }
 
@@ -135,9 +136,9 @@ function atPath<T>(path: Path, read: () => T): T {
  * An exported program can be opened without a library, a catalog or a filesystem. */
 export function compileScenario(
   document: unknown,
-  { data, features, algebra, traceSource }: ScenarioSources = {},
+  { data, features, traceSource, ...options }: ScenarioSources = {},
 ) {
-  checkTree(document)
+  checkGameTree(document)
   // Select one exact schema so authoring diagnostics keep their original paths.
   const doc =
     document && typeof document === 'object' && 'game' in document
@@ -238,11 +239,11 @@ export function compileScenario(
   }
   let links: readonly SignalLink[] | undefined
   function link(source: Scenario | ScenarioIR) {
-    if ('game' in source) return compileGame(source.game, { algebra })
+    if ('game' in source) return compileGame(source.game, options)
     const base = expand(source)
-    if (!source.wiring) return compileGame(base, { algebra })
+    if (!source.wiring) return compileGame(base, options)
     const { id, bindings } = source.wiring
-    const result = compileSignalsResult(signals(id, base, bindings), { algebra })
+    const result = compileSignalsResult(signals(id, base, bindings), options)
     if (!result.ok) {
       const { error } = result
       const [where, group, index] = error.path
@@ -303,7 +304,7 @@ export function compileScenario(
     game: plan.ir,
     inputs,
   })
-  checkTree(ir)
+  checkGameTree(ir)
   const bound = plan.withInputs({ seed: ir.seed, inputs: ir.inputs })
   if (!bound.ok) throw new EngineFault(bound.error)
   return Object.freeze({ ...bound.value, ir, clock, plan, elapsedAt, ...(links && { links }) })

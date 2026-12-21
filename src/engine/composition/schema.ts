@@ -481,7 +481,7 @@ export const gameSchema = z.strictObject({
   version: z.literal(1),
   types: z.record(id, valueTypeSchema).optional(),
   templates: templates.optional(),
-  entities: z.array(entitySchema).max(8192),
+  entities: z.array(entitySchema),
   systems: z.array(system).max(256),
   queries: z.array(querySchema).max(256).optional(),
   relationTypes: z.array(relationTypeSchema).max(256).optional(),

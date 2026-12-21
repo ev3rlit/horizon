@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { gamePartsTable } from './game-tree.js'
 import { walkData } from '../declarations.js'
 import {
   attempt,
@@ -20,12 +21,17 @@ const envelope = resultSchema(z.unknown())
 /** Resolve only the outer envelopes. A component's options, input data and
  * errors in nested structures never become control flow. Keep dispatch and
  * schema validation in the ordinary constructors. */
-export function withParts<T, U>(parts: readonly ResultPart<T>[], build: (items: T[]) => U): Result<U> {
+export function withParts<T, U>(
+  parts: readonly ResultPart<T>[],
+  build: (items: T[]) => U,
+  mode: 'game' | 'default' = 'default',
+): Result<U> {
   return attempt(
     () => {
       const items: T[] = []
       walkData(parts, {
         prefix: ['parts'],
+        table: mode === 'game' ? gamePartsTable : undefined,
         checked(part, path) {
           const direct = path.length === 2 && !Array.isArray(part)
           const grouped = path.length === 3 && typeof path[2] === 'number'

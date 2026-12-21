@@ -55,8 +55,9 @@ export function linkingOrigin(
   for (const { value, input, path, feature } of parts) {
     const site = { diagnose: feature ? input.diagnoseWith(() => path) : input.diagnose, path }
     if (feature) {
-      if ('version' in value) generated.push(...value.entities)
-      else {
+      if ('version' in value) {
+        for (const item of value.entities) generated.push(item)
+      } else {
         const member = value.kind === 'override' ? value.item : value
         if (member.kind === 'entity') generated.push(member)
       }

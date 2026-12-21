@@ -1,3 +1,4 @@
+import { kernelExamples } from './semantic-kernel-schemas.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readdir, readFile } from 'node:fs/promises'
@@ -773,6 +774,7 @@ for (const [name, source, group] of [
 for (const name of (await readdir('worlds')).filter((file) => /^\d+-.+\.json$/.test(file)).sort()) {
   accept('world', JSON.parse(await readFile('worlds/' + name, 'utf8')), name)
 }
+kernelExamples(accept, reject)
 const verifier = spawnSync('go', ['run', '-mod=readonly', '../../tests/check-schemas.go'], {
   cwd: 'tools/game-data',
   input: JSON.stringify(cases),

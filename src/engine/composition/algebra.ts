@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import type { TelemetryOptions } from './telemetry.js'
+import type { Optimizations } from './optimization.js'
 import { isDuration, ticks } from '../chrono/ticks.js'
 import { checkTree, freeze } from '../declarations.js'
 import {
@@ -356,7 +358,11 @@ export const standardAlgebra = algebra(
   duration,
   safeInteger,
 )
-export type CompileOptions = { algebra?: Algebra }
+export type CompileOptions = {
+  algebra?: Algebra
+  optimizations?: Optimizations
+  telemetry?: TelemetryOptions
+}
 export type OperationSite = {
   id: string
   version: number

@@ -53,12 +53,16 @@ import { allSheets, deckOf, pageFor, scopeOf } from '../model/canvases'
 import { dockNames, floating } from '../model/docking'
 import { Button, Modal } from './controls'
 import { GameHierarchy, ComponentPanel, RuleEditor } from './GamePanels'
+import { ExecutionTrace, ExecutionMetrics, RuleGraph } from './Execution'
 import { RuntimeInspector, GameConsole, Problems } from './DebugPanels'
 import { ControlPanel } from './ControlPanel'
 import { Inspector } from './Inspector'
 import { Viewport, focusFeature } from './Viewport'
 
 const icons: Record<Kind, LucideIcon> = {
+  'rule-graph': Network,
+  'execution-trace': GitBranch,
+  'execution-metrics': Activity,
   'runtime-inspector': Bug,
   console: Terminal,
   problems: ListChecks,
@@ -90,6 +94,9 @@ const panels: Record<string, React.ComponentType<RenderProps>> = {
   play: IndependentPlay,
   ui: GameUI,
   controls: ControlPanel,
+  'rule-graph': RuleGraph,
+  'execution-trace': ExecutionTrace,
+  'execution-metrics': ExecutionMetrics,
   'runtime-inspector': RuntimeInspector,
   console: GameConsole,
   problems: Problems,

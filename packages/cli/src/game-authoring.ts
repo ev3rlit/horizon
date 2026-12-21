@@ -25,7 +25,7 @@ const named = z.discriminatedUnion('kind', [
   gameSchema.shape.entities.element,
   gameSchema.shape.systems.element,
 ])
-const replacements = z.array(named).max(8192)
+const replacements = z.array(named)
 const worldOnly = z.union([
   simulationSchema.shape.bindings.element,
   scenarioSchema.options[1],

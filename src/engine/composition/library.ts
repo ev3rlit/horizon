@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import { checkGameParts } from './game-tree.js'
 import { checkTree, freeze } from '../declarations.js'
-import { checkedPath } from '../origin.js'
+import { checkedPath, resolveOrigin } from '../origin.js'
 import type { Query } from '../game-data/schema.js'
 import { asIssue, attempt, EngineFault, issue, resultSchema, type Result } from '../result.js'
 import { defineFeature, type FeatureSource, type GamePart } from './dsl.js'
@@ -75,6 +76,55 @@ export function expandGame(features: GameLibrary, document: unknown, trace?: Tra
   }
 }
 
+const index = z.int().nonnegative()
+export const expansionHistorySchema = z.strictObject({
+  kind: z.literal('game.expansion'),
+  version: z.literal(1),
+  steps: z.array(
+    z.strictObject({
+      group: z.enum(['entities', 'systems']),
+      index,
+      origin: z.tuple([z.literal('compose'), index, z.literal('options')]),
+      change: z.discriminatedUnion('kind', [
+        z.strictObject({ kind: z.literal('add') }),
+        z.strictObject({ kind: z.literal('replace'), previous: index }),
+      ]),
+    }),
+  ),
+})
+export type ExpansionHistory = z.infer<typeof expansionHistorySchema>
+
+/** Preserve each layer of an assembled game. Only the data in history travels
+ * with an authoring report. Source projections stay with the host and can be
+ * queried for a superseded layer without invoking an expansion a second time. */
+export function expandGameWithHistory(features: GameLibrary, document: unknown) {
+  const history: ExpansionHistory = { kind: 'game.expansion', version: 1, steps: [] }
+  const projects: Array<Parameters<TraceSource>[3]> = []
+  const latest: Record<'entities' | 'systems', number[]> = { entities: [], systems: [] }
+  const ir = expandGame(features, document, (group, index, origin, project) => {
+    const previous = latest[group][index]
+    latest[group][index] = history.steps.length
+    history.steps.push({
+      group,
+      index,
+      origin: ['compose', origin[1] as number, 'options'],
+      change: previous === undefined ? { kind: 'add' } : { kind: 'replace', previous },
+    })
+    projects.push(project)
+  })
+  function sourceOf(path: SourcePath, step?: number) {
+    const checked = checkedPath(path)
+    const [group, index] = checked
+    if ((group !== 'entities' && group !== 'systems') || typeof index !== 'number') return
+    const at = step ?? latest[group][index]
+    if (!Number.isSafeInteger(at)) return
+    const entry = history.steps[at]
+    if (!entry || entry.group !== group || entry.index !== index) return
+    return freeze({ step: at, ...resolveOrigin(checked, entry.origin, projects[at]) })
+  }
+  return Object.freeze({ ir: freeze(ir), history: freeze(history), sourceOf })
+}
+
 type Feature = FeatureSource & { readonly declaration: z.ZodType }
 type Member<T> = T extends readonly (infer U)[] ? U : T
 const response = resultSchema(z.unknown())
@@ -90,7 +140,7 @@ export function defineFeatureResult<S extends z.ZodType, T>(
     const value = expand(options)
     let parsed
     try {
-      checkTree(value)
+      checkGameParts(value)
       parsed = response.parse(value)
     } catch {
       throw new EngineFault(issue('feature.invalidResult', { kind: 'invariant', phase: 'compile' }))
@@ -139,7 +189,7 @@ export function library<const Features extends Record<string, Feature>>(features
           continue
         }
         const parts: unknown = parsed.data.options
-        checkTree(parts)
+        checkGameParts(parts)
         const start = values.length
         if (Array.isArray(parts)) for (const part of parts) values.push(part)
         else values.push(parts as Output)
@@ -167,7 +217,7 @@ export function library<const Features extends Record<string, Feature>>(features
       }
     }
     if (problems.length) throw new z.ZodError(problems)
-    checkTree(values)
+    checkGameParts(values)
     return Object.freeze(values)
   }
   const describe = () =>

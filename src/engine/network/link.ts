@@ -1,4 +1,5 @@
-import { checkTree, freeze } from '../declarations.js'
+import { checkGameTree } from '../composition/game-tree.js'
+import { freeze } from '../declarations.js'
 import { compileGameResult } from '../composition/simulation.js'
 import { keyOf } from '../composition/plan.js'
 import { EngineFault } from '../result.js'
@@ -7,7 +8,7 @@ import { networkSchema } from './schema.js'
 import { bindActions } from './actions.js'
 import type { RoomPlan } from './room-state.js'
 export function linkNetwork(document: unknown): RoomPlan {
-  checkTree(document)
+  checkGameTree(document)
   const ir = freeze(networkSchema.parse(document))
   const compiled = compileGameResult(ir.game)
   if (!compiled.ok) throw new EngineFault({ ...compiled.error, path: ['game', ...compiled.error.path] })

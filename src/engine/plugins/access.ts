@@ -1,4 +1,4 @@
-import { checkTree } from '../declarations.js'
+import { checkGameParts } from '../composition/game-tree.js'
 import { EngineFault, attempt, issue, type SourcePath } from '../result.js'
 import type { GamePart } from '../composition/dsl.js'
 import type { ValueType } from '../composition/schema.js'
@@ -109,7 +109,7 @@ export function enforce(
     declaration: feature.declaration.transform((raw) => {
       const parsed = attempt(
         () => {
-          checkTree(raw)
+          checkGameParts(raw)
           return fragmentSchema.parse(raw)
         },
         'compile',

@@ -4,8 +4,8 @@ import { captureValue, invalidValue, missingTarget } from './fields.js'
 import type { World } from '../world.js'
 import { attempt, EngineFault, issue, type EngineIssue } from '../result.js'
 import { receivers } from '../subscription.js'
-import { advancePlayback, playbackHistory } from './playback.js'
-import { requestedTick } from './input.js'
+import { advancePlayback, advancePlaybackToTick, playbackHistory } from './playback.js'
+import { checkedTick, requestedTick } from './input.js'
 import {
   gameSchema,
   referenceSchema,
@@ -16,6 +16,7 @@ import {
   type Ref,
 } from './schema.js'
 import { CompositionError, keyOf, ticks } from './plan.js'
+import type { TelemetryOptions } from './telemetry.js'
 import { compileGame, type ErrorHandling, type GamePlan, type Output } from './simulation.js'
 
 // Only draw-time uniforms are writable here. Bindings are offsets to the
@@ -128,8 +129,11 @@ export function checkPlayback(score: Score, duration: number) {
   planFor(score).checkDuration(duration)
 }
 
-export function timeline(score: Score, seed: number) {
-  const plan = planFor(score)
+export function timeline(score: Score, seed: number, options: { telemetry?: TelemetryOptions } = {}) {
+  const plan =
+    options.telemetry === undefined
+      ? planFor(score)
+      : compileGame(score.game, { telemetry: options.telemetry })
   const bound = plan.withInputs({ seed, inputs: score.inputs })
   if (!bound.ok) throw new EngineFault(bound.error)
   const authored = bound.value
@@ -185,18 +189,18 @@ export function timeline(score: Score, seed: number) {
     cursor = 0
     before.run.dispose()
   }
-  function seek(t: number, play = false) {
+  function seek(t: number, play = false, rawTick = false) {
     idle()
     const now = state.run.tick
-    const target = requestedTick(t, now, true)
+    const target = rawTick ? checkedTick(t, now, true) : requestedTick(t, now, true)
     if (target < now) {
       reset()
       play = false
     }
-    if (play) deliver(() => advance(t, target))
-    else advance(t, target)
+    if (play) deliver(() => advance(target))
+    else advance(target)
   }
-  function advance(t: number, target: number) {
+  function advance(target: number) {
     while (cursor < live.length && ticks(live[cursor].at) <= target) {
       const input = live[cursor]
       advancePlayback(state.run, input.at)
@@ -210,7 +214,7 @@ export function timeline(score: Score, seed: number) {
       )
         throw new EngineFault(replayed.error)
     }
-    advancePlayback(state.run, t)
+    advancePlaybackToTick(state.run, target)
   }
   return {
     score,
@@ -228,6 +232,12 @@ export function timeline(score: Score, seed: number) {
     },
     playTo(t: number) {
       seek(t, true)
+    },
+    tryPlayToTick(tick: number) {
+      return attempt(() => {
+        seek(tick, true, true)
+        return state.run.tick
+      })
     },
     tryPlayTo(t: number) {
       return attempt(() => {
@@ -252,6 +262,15 @@ export function timeline(score: Score, seed: number) {
     },
     get recordingRevision() {
       return revision
+    },
+    // Query the current execution without seeking, replaying or publishing.
+    telemetry() {
+      idle()
+      return state.run.telemetry()
+    },
+    explainCause(target: Ref) {
+      idle()
+      return state.run.explainCause(target)
     },
     read(t: number, ref: Ref) {
       seek(t)

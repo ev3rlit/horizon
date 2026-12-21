@@ -44,3 +44,9 @@ npm --prefix packages/editor run test:panel-launcher
 ```
 
 [독립 앱 인수 시험](tests/panels/acceptance.mjs)이 출력한 `Evidence` 경로를 `npm --prefix packages/editor run test:panel-examples -- "<절대 경로>"`에 넘기면 실제 저장된 월드와 패널 파일을 사용해 완성본 두 개를 재구성한다. 이때 개인 프로필과 배치를 전달하지 않는다. [예제 검증](tests/panels/examples.mjs)은 두 앱을 별도 프로필로 열어 화면의 값과 저장 바이트를 대조한다. [독립 엔진 판독](tests/panels/read-game.mjs)은 GUI 코드 없이 같은 저장본에서 실행 결과를 검사한다.
+
+## 실행 분석 캔버스
+
+[`analysisCanvas`](src/panels/recipes.ts)는 뷰포트, 엔티티 인스펙터, 규칙 그래프, 신호, 타임라인, 실행 추적과 지표를 연결한다. 상세 수집으로 재생한 뒤 관심 컴포넌트를 선택하고 일시 정지하면 확정한 틱의 계산 근거와 수집에서 누락된 기록을 함께 확인할 수 있다. 신호 입력을 교체하면 해당 원문 노드만 바뀐다. 단위나 참조가 맞지 않으면 원문 진단으로 돌아가 수정한다.
+
+[재사용 검사](tests/semantic-kernel.test.ts)의 `cockpit`은 `derive`와 `override`로 지표 영역에 사용자 정의 `vitals` 패널을 연결한다. 패널 버전, 의존하는 기본 캔버스와 입력 핀은 키트로 공유한다. 프로젝트의 선택, 현재 재생 상태와 개인 배치는 분리한다. 읽기 권한으로는 편집을 확정할 수 없다.

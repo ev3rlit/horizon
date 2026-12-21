@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "trials.schedule"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "requested": {
+      "type": "string",
+      "enum": [
+        "serial",
+        "auto",
+        "parallel"
+      ]
+    },
+    "selected": {
+      "type": "string",
+      "enum": [
+        "serial",
+        "parallel"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "requested",
+        "unknown-host-access",
+        "no-workers",
+        "single-job",
+        "small-workload",
+        "independent-runs",
+        "independent-rows"
+      ]
+    },
+    "resident": {
+      "type": "boolean"
+    },
+    "estimate": {
+      "type": "object",
+      "properties": {
+        "activations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "threshold": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "activations",
+        "samples",
+        "threshold"
+      ],
+      "additionalProperties": false
+    },
+    "jobs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "rows": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "reads": {
+            "type": "string",
+            "const": "immutable-plan"
+          },
+          "writes": {
+            "type": "string",
+            "const": "private-simulations"
+          }
+        },
+        "required": [
+          "slot",
+          "runs",
+          "reads",
+          "writes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "join": {
+      "type": "string",
+      "const": "declaration-order"
+    }
+  },
+  "required": [
+    "kind",
+    "version",
+    "requested",
+    "selected",
+    "reason",
+    "resident",
+    "estimate",
+    "jobs",
+    "join"
+  ],
+  "additionalProperties": false
+}
