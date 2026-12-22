@@ -118,6 +118,71 @@ test('a delayed candidate keeps the previous frame and picks up intervening game
   assert.deepEqual(closed, ['ko', 'ja'])
   assert.equal(effects.stats().references, 0)
 })
+test('a screen mounted while its parent waits joins the same published frame', async () => {
+  const { live, child } = setup()
+  const started = gate(),
+    finish = gate()
+  const released: string[] = []
+  const view = transitions(live, [{ key: 'font' }], {
+    async load(_, id) {
+      if (id === 'ja') {
+        started.open()
+        await finish.waiting
+      }
+      return {
+        value: id,
+        release() {
+          released.push(id)
+        },
+      }
+    },
+  })
+  assert((await view.mount('game')).ok)
+  const change = view.apply('game', [set('locale', 'ja')])
+  await started.waiting
+  assert((await view.mount('preview')).ok)
+  assert.equal(view.resource('preview', 'font'), 'ko')
+  const frames: string[][] = []
+  child.subscribe('font', (value) => frames.push([String(value), view.resource('preview', 'font')]))
+  finish.open()
+  assert((await change).ok)
+  assert.deepEqual(frames, [['ja', 'ja']])
+  assert.equal(view.stats().references, 2)
+  assert.deepEqual(released, ['ko'])
+  live.dispose()
+  assert.deepEqual(released, ['ko', 'ja'])
+})
+test('initial preparation catches up if the parent commits before the first font is ready', async () => {
+  const { live, child } = setup()
+  const started = gate(),
+    finish = gate()
+  const released: string[] = []
+  const view = transitions(live, [{ key: 'font' }], {
+    async load(_, id) {
+      if (id === 'ko') {
+        started.open()
+        await finish.waiting
+      }
+      return {
+        value: id,
+        release() {
+          released.push(id)
+        },
+      }
+    },
+  })
+  const mounting = view.mount('preview')
+  await started.waiting
+  assert((await view.apply('game', [set('locale', 'ja')])).ok)
+  assert.equal(child.read('font'), 'ja')
+  assert.throws(() => view.resource('preview', 'font'), /context.notReady/)
+  finish.open()
+  assert((await mounting).ok)
+  assert.equal(view.resource('preview', 'font'), 'ja')
+  assert.deepEqual(released, ['ko'])
+  live.dispose()
+  assert.deepEqual(released, ['ko', 'ja'])
+})
 test('supersession and closing the scope drop a late lease exactly once, even across reuse of its ID', async () => {
   for (const close of [true, false]) {
     const { live, child } = setup()
