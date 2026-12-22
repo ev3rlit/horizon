@@ -56,6 +56,7 @@ import { boosts } from './boosts.js'
 import { reasonResources } from './reason-authoring.js'
 import { triggerResources } from './triggers.js'
 import { timers } from './timers.js'
+import { testResources } from './testing.js'
 import { trialResources } from './trials.js'
 import { entity } from './entities.js'
 import { domainResources } from './domains.js'
@@ -139,6 +140,7 @@ export function createRegistry(...extensions: Resource[]) {
     recording,
     ...batchResources,
     ...trialResources,
+    ...testResources,
     sourceReview,
     ...worldResources,
     ...cameraResources,

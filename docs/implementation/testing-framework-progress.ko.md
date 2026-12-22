@@ -54,3 +54,9 @@
 - `tests/testing-lifecycle.test.ts`의 C3 네 시험이 버전과 의존성이 선언된 가짜 프린터로 성공·불일치·실행 오류·취소 뒤의 구독, 예약 출력, 실행기와 대체 의존성 해제를 검사한다. 구독자가 없는 재생과 관측을 켠 실행의 스냅샷·난수·출력 순서를 비교했다.
 - 정리 오류가 취소를 덮고, 사전 취소 시 행 ID와 시드가 누락되는 실패를 먼저 확인했다(`c3-red.log`, `c3-identity-red.log`). `src/engine/testing/{index,calculation,world}.ts`에서 원 판정과 `test.cleanup`을 함께 보고하고 취소한 행도 식별한다.
 - 독립 타입 검사와 관련 회귀 종료 코드 0, 통과 42, 실패·건너뜀 0(`c3-regression.log`). A1~C3의 열 가지 조건을 검증했다. 다음 명령은 `node --import tsx --test packages/cli/tests/testing.test.ts`다.
+
+### D1 · Verb-First CLI
+
+- `packages/cli/src/testing.ts`를 기존 레지스트리와 패키지 빌드에 연결했다. 목록, 검증, 실행, 단일 ID와 `test.row` 선택, 저장한 보고서 검증을 지원한다. `docs/features/testing-framework/examples/`의 두 YAML은 입력 한 곳만 다르다.
+- `packages/cli/tests/testing.test.ts`의 D1 세 시험에서 실제 프로세스의 정상 묶음 종료 코드 0, 일부 실패·단독 실패·잘못된 선언·없는 ID 종료 코드 1, JSON 한 줄과 사람이 읽는 출력을 확인했다. 첫 차이는 `hit`의 500000 µs, 커서 1, `Player.hp` 기대 70, 실제 80, 조건 34행과 입력 24행이다.
+- 등록 전 `resource.unknown`(`d1-red.log`), 등록 후 CLI 타입 검사와 관련 회귀 종료 코드 0, 통과 33, 실패·건너뜀 0(`d1-regression.log`, `d1-human.err`). 다음 명령은 `node --import tsx --test packages/cli/tests/testing-parity.test.ts`다.

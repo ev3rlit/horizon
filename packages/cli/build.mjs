@@ -49,6 +49,7 @@ const api = new Map([
   ['animation', 'animation'],
   ['signals', 'signals'],
   ['trials', 'trials'],
+  ['testing', 'testing'],
   ['trials/node', 'trials/node'],
 ])
 function exportPath(path) {

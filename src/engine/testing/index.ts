@@ -18,10 +18,14 @@ export function compileTests(source: unknown, options: CompileOptions = {}) {
     const path = ['tests', i]
     if (ids.has(spec.id)) invalid('test.duplicate', [...path, 'id'])
     ids.add(spec.id)
-    if (spec.kind === 'calculation') return linkCalculation(spec, path, options)
+    if (spec.kind === 'calculation') {
+      const rows = linkCalculation(spec, path, options)
+      for (const row of rows) ids.add(row.address)
+      return rows
+    }
     const prepared = fixture(spec, path, options)
     replays.set(spec.id, prepared.replay)
-    return [{ id: spec.id, path, execute: linkWorld(spec, path, options, prepared) }]
+    return [{ id: spec.id, address: spec.id, path, execute: linkWorld(spec, path, options, prepared) }]
   })
   function run(selection: string | RunOptions = {}): TestReport {
     const settings = typeof selection === 'string' ? { id: selection } : selection
@@ -29,7 +33,7 @@ export function compileTests(source: unknown, options: CompileOptions = {}) {
     if (id !== undefined && !ids.has(id)) invalid('test.unknown', ['id'])
     const report = reporter(settings)
     for (const plan of plans) {
-      if (id !== undefined && id !== plan.id) continue
+      if (id !== undefined && id !== plan.id && id !== plan.address) continue
       const current = report.begin(plan.id, plan.path)
       try {
         plan.execute(current)
@@ -57,7 +61,7 @@ export function compileTests(source: unknown, options: CompileOptions = {}) {
     if (!plan) invalid(ids.has(id) ? 'test.notWorld' : 'test.unknown', ['id'])
     return plan
   }
-  return Object.freeze({ ir, run, replay })
+  return Object.freeze({ ir, run, replay, identifiers: Object.freeze([...ids]) })
 }
 export type TestPlan = ReturnType<typeof compileTests>
 export const compileTestsResult = (source: unknown, options?: CompileOptions) =>

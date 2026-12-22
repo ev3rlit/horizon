@@ -48,6 +48,7 @@ export function linkCalculation(spec: CalculationTest, base: SourcePath, options
   const final = contracts()
   return spec.rows.map(({ id, inputs }, i) => ({
     id: spec.id,
+    address: spec.id + '.' + id,
     path: [...base, 'rows', i],
     execute(current: Recorder) {
       const { row } = current
