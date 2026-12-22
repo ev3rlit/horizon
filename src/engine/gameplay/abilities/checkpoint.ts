@@ -3,7 +3,8 @@
 import { waitSchema } from './suspension.js'
 import { z } from 'zod'
 import { fail, finite, freeze, makeHandle, type Handle, type HandleKind } from './contracts.js'
-import { attribute, type DefinitionRegistry } from './definitions.js'
+import type { DefinitionRegistry } from './definitions.js'
+import { sameData } from '../../declarations.js'
 import { tag } from './tags.js'
 import { AttributeModel } from './attributes.js'
 import type { DataValue } from '../../composition/schema.js'
@@ -138,7 +139,8 @@ const row = z.strictObject({
   worldAnchor: count,
   stepAnchor: count,
   tagRelationships: z.array(value),
-  attributes: z.array(value),
+  attributeSets: z.array(text),
+  ranges: z.array(z.tuple([text, n.nullable(), n.nullable()])),
   bases: bag,
   stacks: counts,
   tags: z.array(z.strictObject({ handle: owner('Tag'), tag: text })),
@@ -168,30 +170,49 @@ const saved = z.strictObject({
   version: z.literal(1),
   sequence: count,
   advances: count,
-  fraction: n.min(-0.5).max(0.5),
+  fraction: n.min(-0.5).lt(0.5),
   random: count,
   actors: z.array(row),
   named: z.array(z.tuple([text, pos])),
   completions: z.strictObject({ sequence: count, seen: z.array(text) }),
 })
 export type SavedActor = z.infer<typeof row>
-export function unpackAbilities(input: DataValue) {
+export function unpackAbilities(
+  input: DataValue,
+  declared: readonly { id: string; timeOrder: number; attributes: readonly string[] }[],
+) {
   const checked = saved.safeParse(input)
   if (!checked.success) fail('InvalidCheckpoint', checked.error.issues[0].path.join('.'))
   const data = checked.data
-  let previous = 0
+  if (data.sequence < declared.length) fail('InvalidOwner')
+  let previous = 0,
+    named = 0
   for (const actor of data.actors) {
     if (actor.id <= previous || actor.id > data.sequence || actor.stepAnchor > data.advances)
       fail('InvalidOwner')
     previous = actor.id
+    const initial = declared[actor.id - 1]
+    if (initial) {
+      const entry = data.named[named++]
+      if (
+        entry?.[0] !== initial.id ||
+        entry[1] !== actor.id ||
+        actor.timeOrder !== initial.timeOrder ||
+        !sameData(actor.attributeSets, initial.attributes)
+      )
+        fail('InvalidActor')
+    }
   }
+  if (named !== data.named.length) fail('InvalidActor')
   return data
 }
 export function packValues(state: State, random: RandomStream): Record<string, unknown> {
   return {
-    attributes: state.model.definitions.map((a) =>
-      a.kind === 'Meta' ? { id: a.id, kind: a.kind, rules: a.rules } : a,
-    ),
+    // Bounds are mutable. Formulas, thresholds and rules come from the
+    // linked attribute sets, never from a second copy in every actor row.
+    ranges: state.model.definitions
+      .filter((a) => a.kind !== 'Meta')
+      .map((a) => [a.id, a.min ?? null, a.max ?? null]),
     bases: Object.fromEntries(Object.entries(state.attributes).map(([id, v]) => [id, v.base])),
     tags: [...state.tags.values()],
     stacks: [...state.stacks],
@@ -214,8 +235,39 @@ export function packValues(state: State, random: RandomStream): Record<string, u
     refundedCooldown: [...state.refundedCooldown],
   }
 }
-export function readModel(data: SavedActor) {
-  const model = new AttributeModel(data.attributes.map(attribute))
+export function readModel(data: SavedActor, registry: DefinitionRegistry) {
+  const group = (id: string) => {
+    const row = registry.get('AttributeSet', id)
+    if (row.kind !== 'AttributeSet') fail('InvalidDefinition')
+    return row.data.attributes
+  }
+  const all = data.attributeSets.flatMap(group)
+  for (const kit of data.sets) {
+    const added = registry.set(kit.definition).data.attributes.flatMap(group)
+    if (
+      !sameData(
+        added.map((a) => a.id),
+        kit.attributes,
+      )
+    )
+      fail('InvalidEquipment')
+    all.push(...added)
+  }
+  const ranges = new Map(data.ranges.map((bounds) => [bounds[0], bounds]))
+  if (ranges.size !== data.ranges.length) fail('InvalidRange')
+  const model = new AttributeModel(
+    all.map((definition) => {
+      if (definition.kind === 'Meta') return definition
+      const bounds = ranges.get(definition.id)
+      if (!bounds) fail('InvalidRange')
+      ranges.delete(definition.id)
+      const min = bounds[1] ?? undefined,
+        max = bounds[2] ?? undefined
+      if (min !== undefined && max !== undefined && min > max) fail('InvalidRange')
+      return definition.min === min && definition.max === max ? definition : { ...definition, min, max }
+    }),
+  )
+  if (ranges.size) fail('InvalidRange')
   const bases = new Map(Object.entries(data.bases))
   const attributes = model.stage(undefined, new Map(), bases)
   if (bases.size !== Object.keys(attributes).length) fail('InvalidAttributeCount')
@@ -290,6 +342,14 @@ export function readValues(
   const activations = indexed(
     data.activations.map((a): Activation => {
       if (grants.get(a.grant.id)?.definition.id !== a.definition) fail('MissingGrant')
+      if (
+        a.combat?.sourceId !== data.id ||
+        a.combat.targetId !== a.target ||
+        a.combat.abilityId !== a.grant.id ||
+        a.combat.abilityDefinition !== a.definition ||
+        a.combat.activationId !== a.handle.id
+      )
+        fail('InvalidCombatContext')
       const target = a.target === undefined ? undefined : resolve(a.target)
       if (a.target !== undefined && !target) fail('StaleTarget')
       return {

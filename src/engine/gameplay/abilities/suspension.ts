@@ -46,6 +46,8 @@ export type WaitGate = { readonly mode: 'all' | 'any'; readonly conditions: read
 /** Rebinding a wait only reconstructs subscriptions. No entry code, costs,
  * cues or random draws execute until an unfinished condition succeeds. */
 export interface AbilityContinuation {
+  /** Each active cast must have a saved wait at a checkpoint boundary. */
+  readonly requiresWait?: boolean
   gate(parameters: AbilityContext['parameters'], cursor: number): WaitGate
   resume(context: AbilityContext, cursor: number, winner: number): void
 }

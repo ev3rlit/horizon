@@ -145,6 +145,7 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
   },
   execute: (context) => execute(context, 0),
   continuation: Object.freeze({
+    requiresWait: true,
     gate(parameters: AbilityContext['parameters'], cursor: number) {
       const step = steps(parameters)[cursor]
       if (step?.op !== 'wait') fail('InvalidContinuation')

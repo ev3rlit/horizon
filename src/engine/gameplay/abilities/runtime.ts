@@ -811,7 +811,7 @@ export class AbilityRuntime {
               linked.data.random === 'simulation',
             )
             try {
-              if (saved !== undefined) runtime.restoreState(saved)
+              if (saved !== undefined) runtime.restoreState(saved, linked.data.actors)
               else
                 for (const entry of linked.data.actors) {
                   const actor = must(runtime.createSystem(entry.attributes, entry.timeOrder))
@@ -875,8 +875,8 @@ export class AbilityRuntime {
       completions: this.completions.save(),
     })
   }
-  private restoreState(state: DataValue) {
-    const data = unpackAbilities(state)
+  private restoreState(state: DataValue, declared: Parameters<typeof unpackAbilities>[1]) {
+    const data = unpackAbilities(state, declared)
     this.#systemSequence = data.sequence
     this.#advanceCount = data.advances
     this.#fraction = data.fraction
@@ -884,12 +884,13 @@ export class AbilityRuntime {
     this.completions.restore(data.completions)
     // Allocate identities first. Effects can have a source in a later row.
     for (const row of data.actors) {
-      const { model, attributes } = readModel(row)
+      const { model, attributes } = readModel(row, this.definitions)
       const actor = new AbilitySystem(
         schedulerAccess,
         this,
         row.id,
         row.timeOrder,
+        row.attributeSets,
         model,
         attributes,
         {
@@ -955,7 +956,16 @@ export class AbilityRuntime {
       const model = new AttributeModel(attributes),
         initial = model.stage(undefined)
       const id = checkedIncrement(this.#systemSequence)
-      const system = new AbilitySystem(schedulerAccess, this, id, timeOrder, model, initial, options)
+      const system = new AbilitySystem(
+        schedulerAccess,
+        this,
+        id,
+        timeOrder,
+        attributeSets,
+        model,
+        initial,
+        options,
+      )
       this.#systemSequence = id
       this.#systems.set(id, system)
       system.refreshClockLimit(schedulerAccess)
@@ -965,6 +975,9 @@ export class AbilityRuntime {
   }
   continuation(id: string) {
     return this.continuations.get(id) ?? fail('MissingContinuation', id)
+  }
+  requiresWait(id: string) {
+    return this.continuations.get(id)?.requiresWait === true
   }
   implementation(id: string) {
     const fn = this.implementations.get(id)
@@ -1240,17 +1253,20 @@ export class AbilitySystem {
   #effectDeadlines = new Deadlines<number>()
   #timerId = 0
   #waits = new Map<number, SavedWait>()
+  readonly #attributeSets: readonly string[]
   constructor(
     access: symbol,
     private readonly session: AbilityRuntime,
     readonly id: number,
     readonly timeOrder: number,
+    attributeSets: readonly string[],
     model: AttributeModel,
     initial: AttributeSnapshot,
     options: SystemOptions,
     restoring = false,
   ) {
     if (access !== schedulerAccess) fail('InvalidSchedulerAccess')
+    this.#attributeSets = Object.freeze([...attributeSets])
     this.#worldAnchor = session.run.tick
     this.#stepAnchor = session.advanceCount
     this.tagRelationships = options.tagRelationships
@@ -2289,8 +2305,11 @@ export class AbilitySystem {
     if (this.#random !== this.session.defaultRandom(access)) fail('ExternalRandomStream')
     const waits = [...this.#waits.values()]
     if (this.#timers.size !== waits.reduce((n, w) => n + w.timers.length, 0)) fail('ExternalTimer')
-    for (const a of this.#state.activations.values())
+    for (const a of this.#state.activations.values()) {
+      if (this.session.requiresWait(a.definition.data.implementation) && !this.#waits.has(a.handle.id))
+        fail('InvalidContinuation')
       if (a.scope.size !== Number(this.#waits.has(a.handle.id))) fail('ExternalCastResource')
+    }
     const policies = new Map<number, AbilityDefinition['data']['compensation']>()
     for (const r of this.#state.receipts.values()) {
       const policy = this.#commitPolicies.get(r.activation)
@@ -2308,6 +2327,7 @@ export class AbilitySystem {
       executing: this.#executing,
       paused: this.#paused,
       tagRelationships: this.tagRelationships,
+      attributeSets: this.#attributeSets,
       ...packValues(this.#state, this.#random),
       policies: [...policies],
       held: [...this.#heldInputs],
@@ -2373,6 +2393,9 @@ export class AbilitySystem {
   }
   reconnect(access: symbol) {
     if (access !== schedulerAccess) fail('InvalidSchedulerAccess')
+    for (const a of this.#state.activations.values())
+      if (this.session.requiresWait(a.definition.data.implementation) && !this.#waits.has(a.handle.id))
+        fail('InvalidContinuation')
     this.syncLiveCaptures(this.#state)
     // Map order is the original subscription order, not cast order.
     for (const wait of this.#waits.values()) this.bindWait(wait, true)
