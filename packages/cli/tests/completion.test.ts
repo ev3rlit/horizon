@@ -52,7 +52,20 @@ test('completion follows the executable registry and never runs extensions', asy
     return result.value
   }
   assert.deepEqual(await direct('pre'), ['predict', 'preview'])
-  assert.deepEqual(await direct('preview', ''), ['declaration', 'source'])
+  const previews = await direct('preview', '')
+  assert.ok(Array.isArray(previews))
+  // Resolving a name must preserve the distinction between running a source
+  // preview and reading an isolated context, without invoking either handler.
+  const byEffect = (effect: string) =>
+    previews.filter((name) => registry.resolve('preview', name).op.effect === effect)
+  const simulations = byEffect('preview')
+  const documents = byEffect('read')
+  assert.deepEqual(simulations, ['declaration', 'source'])
+  assert.deepEqual(documents, ['context', 'contexts'])
+  assert.deepEqual(previews, [...documents, ...simulations].sort())
+  assert.deepEqual(await direct('run', 'test'), ['test', 'tests'])
+  const broken = 'docs/features/testing-framework/examples/wrong-hit.tests.yaml'
+  assert.deepEqual(await direct('run', 'tests', '-f', broken, ''), ['hit', 'rest'])
   assert.deepEqual(await direct('predict', ''), ['forecast', 'forecasts'])
   assert.deepEqual(await direct('predict', 'forecasts', ''), ['Snow', 'Sun'])
   assert.deepEqual(await direct('predict', 'forecast', 'S', '--pe'), ['--period'])

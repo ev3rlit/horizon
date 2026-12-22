@@ -84,3 +84,9 @@
 
 - B2의 범위 조건이 실패할 때 일반 논리식 결과만 있어 별도로 관측 열을 찾아야 했다(`interval-red.log`). `src/engine/testing/checks.ts`가 같은 필드에 대한 양쪽 경계를 확인한 경우 원래 조건과 함께 `Player.hp`, 기대 `[0, 100]`, 실제 `-30`을 보인다. 진단을 위해 호스트 연산을 다시 실행하지 않는다.
 - `tests/testing-world.test.ts`를 포함한 `npm run test:testing`은 종료 코드 0, 통과 27, 실패·건너뜀 0이다(`interval.log`). 독립 타입 검사도 통과했다. 이 변경까지 반영한 전체 검증을 진행한다.
+
+### 최종 회귀 검사 · 등록 명령과 자동완성
+
+- 격리 사본에서 `npm test`는 통과 1,999, 실패·건너뜀 0이다. `npm run test:consumer`도 종료 코드 0이고 공개 예제 6개와 독립 프로세스의 복원 검사를 통과했다(`verified-root.log`, `verified-consumer.log`).
+- CLI 전체 검사에서 `completion follows the executable registry and never runs extensions`가 실패했다(`completion-red.log`). `63028e2a`에서 등록한 읽기 전용 `preview context`와 `preview source`의 실행 효과가 다르다. `packages/cli/tests/completion.test.ts`에서 원래의 시뮬레이션 후보 두 개를 유지하고 각 후보를 등록 연산으로 해석해 별칭·효과·정렬을 확인한다. 결함 선언을 실행하지 않고 `run test`와 별칭 및 두 ID도 제안하는지 검사한다.
+- 자동완성 단독 1건, `node --import tsx --test packages/cli/tests/context.test.ts`의 실제 컨텍스트 실행 2건 통과, 실패·건너뜀 0, `npm --prefix packages/cli run check` 종료 코드 0(`completion-verified-results.tsv`). 다음은 `npm --prefix packages/cli test` 전체를 재실행하고 진행 중인 설치본 검사를 확인한다.
