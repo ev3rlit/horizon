@@ -64,6 +64,7 @@
     "test:world-runtime": "node --import tsx --test tests/multi-world*.test.ts",
     "test:trials": "npm run build:core && node --import tsx --test tests/composition-trial*.test.ts && node tests/trials-node.mjs && node tests/trials-pool.mjs",
     "test:trials:browser": "npm run build:core && node tests/trials-browser.mjs",
+    "test:testing": "node --import tsx --test tests/testing-*.test.ts",
     "test:streaming": "npm run build:core && node --import tsx --test tests/composition-streaming*.test.ts && node --expose-gc tests/subscription-lifetime.mjs && node --expose-gc tests/streaming-lifetime.mjs",
     "test:network": "node --import tsx --test tests/composition-network*.test.ts tests/network-*.test.ts",
     "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
@@ -373,6 +374,10 @@
     "./trials/web": {
       "types": "./dist/core/trials/web.d.ts",
       "import": "./dist/core/trials/web.js"
+    },
+    "./testing": {
+      "types": "./dist/core/testing/index.d.ts",
+      "import": "./dist/core/testing/index.js"
     },
     "./units": {
       "types": "./dist/core/units/index.d.ts",

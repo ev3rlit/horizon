@@ -10,4 +10,6 @@
 
 ## 진행 상태
 
-A1~A4, B1~B3, C1~C3, D1~D3은 구현 전이다. 첫 재현 명령은 `node --import tsx --test tests/testing-world.test.ts`다. B1의 실패 위치부터 검증한다.
+- **B1 통과** — `tests/testing-world.test.ts`의 `B1: a reproducibly wrong hit`에서 최초 실패 위치, 시드, 범위 검사와 정상·대기 열을 확인했다. 모듈 생성 전 종료 코드 1(`b1-red.log`), 구현 후 통과 1(`b1.log`), 관련 회귀 포함 통과 21, 실패·건너뜀 0(`b1-regression.log`)이다.
+- `src/engine/testing/`에 게임의 수식 컴파일러와 리플레이를 이용한 선언·판정·보고서를 추가했다. `npm run check`, `npm run build:core` 및 `everlight-engine/testing`에서 `runTests` 가져오기는 종료 코드 0이다.
+- A1~A4, B2~B3, C1~C3, D1~D3은 남아 있다. 다음 명령은 `node --import tsx --test tests/testing-calculation.test.ts`다.
