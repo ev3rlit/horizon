@@ -7,7 +7,14 @@ export type { WorldHost, WorldView, ViewSpec, ViewSurface, MountView } from './v
 export { viewSchema } from './views.js'
 import { WorldRuntime } from './runtime.js'
 
-export { projectSchema, definitionSchema, clockSchema } from './definition.js'
+export type { FrameBudget } from './scheduler.js'
+export {
+  deriveWorld,
+  executionSchema,
+  projectSchema,
+  definitionSchema,
+  clockSchema,
+} from './definition.js'
 export type { WorldDefinition, WorldProject, ClockPolicy } from './definition.js'
 export type {
   WorldHandle,

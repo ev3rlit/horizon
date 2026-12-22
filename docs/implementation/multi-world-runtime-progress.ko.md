@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:02 KST · 3단계 · 스케줄러와 정책 합성
+
+- 2단계 코어 커밋은 `3709be13`이다. 가상 10초의 60 Hz·30 Hz·수동 월드가 각각 600·300·0회 진행했다. 숨김, 밀린 시간의 이월·폐기, 전체와 개별 예산, 우선순위, 지연된 월드의 다음 차례를 구분한다. 원본과 파생 정의의 TS·JSON·YAML 동작 및 오류 위치를 대조했다.
+- 120 Hz 입력 1,000번에서 333 µs가 누락되는 실패를 재현하고(`red-fraction.log`) 호스트 시간의 소수부를 이월하여 500번째 실행을 확인했다. `npm run test:world-runtime` 14/14, 전용 타입 검사 통과(`step3-schedule.log`).
+- 다음은 `node --import tsx --test tests/multi-world-messages.test.ts`로 연결 권한과 전달 경계를 검증한다.
+
 ## 2026-12-23 02:59 KST · 2단계 · 씬과 뷰의 수명
 
 - 1단계 커밋 `18992069` 이후 `tests/multi-world-scenes.test.ts`의 첫 4개 시험은 미지원 선언에서 실패했다(`red-scenes.log`). 한 월드의 시계로 여러 로컬 씬 배치를 진행하고, 시각 0 초기화에 실패한 교체는 이전 배치를 유지한다. 뷰는 읽기 전용 결과를 받고, 컨텍스트 자원 풀로 같은 에셋과 진행 중 요청을 공유한다.
@@ -28,7 +34,7 @@
 | --- | --- | --- |
 | 1 | 통과 · 정의와 인스턴스, 등록, 수명, 저장소, 시계, 동시 실행 | Multi-Instance Battle, World Lifecycle Test |
 | 2 | 코어 통과, 실제 화면 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
-| 3 | 대기 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
+| 3 | 실행 주기·그래프·예산 통과, 연결·병렬화 대기 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
 | 4 | 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
 | 5 | 대기 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
 

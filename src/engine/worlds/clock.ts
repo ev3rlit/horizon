@@ -11,28 +11,59 @@ export function interval(seconds: number) {
   const dt = ticks(seconds)
   if (!Number.isSafeInteger(dt) || seconds < 0 || dt > lastSimulationTick)
     throw new EngineFault(issue('world.time', { kind: 'rejection', path: ['seconds'] }))
-  return dt
+  return seconds * 1e6
 }
+
+/** Elapsed is the funded simulation time in integer microseconds. Position
+ * is the last committed instant. Never pay back pauses or hidden intervals. */
 export class WorldClock {
   steps = 0
   elapsed = 0
+  position = 0
+  discarded = 0
+  visible = true
+  deferred = 0
+  fraction = 0
+  submicro = 0
   constructor(readonly policy: ClockPolicy) {}
-  get next() {
-    return deadline(this.steps + 1, this.policy.hz)
+  target(manual = false) {
+    if (this.policy.mode === 'fixed') return deadline(this.steps + 1, this.policy.hz)
+    return manual ? this.position + deadline(1, this.policy.hz) : this.elapsed
   }
   get due() {
-    return this.next <= this.elapsed
+    return this.policy.mode === 'variable' ? this.position < this.elapsed : this.target() <= this.elapsed
   }
-  add(delta: number) {
-    const target = this.elapsed + this.policy.scale * delta
-    if (target > lastSimulationTick) throw new EngineFault(issue('world.time'))
-    this.elapsed = target
+  add(raw: number) {
+    // A renderer may supply 1/120 second each time. Discarding the fractional
+    // input on every call would miss the 500th tick after 1,000 frames.
+    const exact = raw + this.submicro
+    const delta = Math.round(exact)
+    let dt = delta,
+      fraction = this.fraction
+    if (this.policy.scale !== 1) {
+      // Carry fractional microseconds across calls, including decimal time scales.
+      const units = BigInt(delta) * BigInt(Math.round(this.policy.scale * 1e6)) + BigInt(this.fraction)
+      dt = Number(units / 1000000n)
+      fraction = Number(units % 1000000n)
+    }
+    if (this.elapsed + dt > lastSimulationTick) throw new EngineFault(issue('world.time'))
+    this.submicro = exact - delta
+    this.elapsed += dt
+    this.fraction = fraction
   }
   commit(manual: boolean) {
-    if (manual) this.elapsed += this.next - deadline(this.steps, this.policy.hz)
+    const target = this.target(manual)
+    if (manual) this.elapsed += target - this.position
+    this.position = target
     this.steps++
   }
+  discard() {
+    if (!this.due) return
+    this.discarded += this.elapsed - this.position
+    this.elapsed = this.position
+  }
   save() {
-    return { steps: this.steps, elapsed: this.elapsed }
+    const { steps, elapsed, discarded, visible, deferred, fraction, submicro } = this
+    return { steps, elapsed, discarded, visible, deferred, fraction, submicro }
   }
 }
