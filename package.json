@@ -57,6 +57,7 @@
     "test:ui:impact": "node --import tsx tests/impact-player.mjs",
     "test:ui:player": "node --import tsx tests/ui-player.mjs",
     "test:ui": "node --import tsx --test tests/ui-*.test.tsx tests/runtime.test.ts",
+    "test:context": "node --import tsx --test tests/context-*.test.ts",
     "test:network:browser": "node --import tsx tests/network-browser.mjs",
     "test:persistence:browser": "node tests/persistence-browser.mjs",
     "test:streaming:browser": "node --import tsx tests/streaming-browser.mjs",
@@ -371,6 +372,10 @@
     "./units": {
       "types": "./dist/core/units/index.d.ts",
       "import": "./dist/core/units/index.js"
+    },
+    "./context": {
+      "types": "./dist/core/context/index.d.ts",
+      "import": "./dist/core/context/index.js"
     },
     "./signals": {
       "types": "./dist/core/signals/index.d.ts",

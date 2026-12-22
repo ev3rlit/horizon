@@ -1,0 +1,46 @@
+import { attempt } from '../result.js'
+import { linkContexts, type ContextOperation } from './compile.js'
+import { createRuntime, type ContextOptions } from './runtime.js'
+export {
+  read,
+  literal,
+  call,
+  select,
+  set,
+  inherit,
+  contextSchema,
+  scopeSchema,
+  changesSchema,
+} from './schema.js'
+export type {
+  ContextProgram,
+  ContextInput,
+  DerivedContext,
+  ContextChange,
+  ContextUnit,
+  ContextValue,
+  Expression,
+  ScopeDefinition,
+  ValueType,
+} from './schema.js'
+export type { ContextOperation } from './compile.js'
+export type {
+  ContextRuntime,
+  ContextScope,
+  ContextOptions,
+  ContextPreview,
+  ContextCommit,
+  ScopeDelta,
+  WriteOptions,
+} from './runtime.js'
+
+export function compileContexts(source: unknown, operations?: readonly ContextOperation[]) {
+  const plan = linkContexts(source, operations)
+  return Object.freeze({
+    ir: plan.ir,
+    create: (options?: ContextOptions) => createRuntime(plan, options),
+  })
+}
+export const compileContextsResult = (...args: Parameters<typeof compileContexts>) =>
+  attempt(() => compileContexts(...args), 'compile', 'context.invalid')
+export type ContextPlan = ReturnType<typeof compileContexts>
