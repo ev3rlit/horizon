@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 04:51 KST · 인수 검증 단일 명령 · 배포본 설치까지 통과
+
+- 저장본 검사는 `03324bdd`로 커밋했다. `WORLD_EVIDENCE="$out/acceptance2" npm run test:world-runtime:all`의 13개 절차가 모두 종료 0이다. `acceptance2/acceptance.json`에 명령·환경·종료·경과를 저장한다. 실행 경로를 지정하지 않으면 매번 새 경로를 만들고, 같은 기록에 덮어쓰지 않는다.
+- 실행 시작 당시 커밋 기준의 월드 58건, CLI·편집기 5건, 도구 빌드, 헤드리스와 소켓, 화면 3종, 편집기, 부하와 복구, 패키징, 외부 설치 및 측정까지 검증했다. Metal에서 전투 3.783333초 유지, 미리보기 6.533333→7.733333초, 픽셀 변화 0 대 24,094다. SwiftShader에서도 12.716667초 유지, 미리보기 19.033333→22.033333초, 0 대 28,293이었다.
+- `acceptance2/editor/result.json`에서 전투 35→52틱, 미리보기 1.333333→5.366667초, 두 클라이언트의 실패 코드 `world.transition`과 최종 복원 주소 `game@7`을 확인했다. 이 실행 이후 추가된 저장본 검사는 최종 복사본에서 다시 검증한다. 전 범위 CLI 회귀도 계속 실행 중이다.
+
 ## 2026-12-23 04:50 KST · 복원 시 초기 사건과 수동 시간 일관성 검사
 
 - 스케줄러 수정은 `5005e50f`다. 별도 회귀 명령에서 SwiftShader의 첫 화면이 20초 제한을 넘겼다(`acceptance1/game-swiftshader/failure.txt`). 소프트웨어 렌더링에서 대기 한도를 90초로 조정하고 같은 조작을 반복했다. `acceptance2`의 Metal·SwiftShader·Canvas 2D·에디터·장치 복구가 통과했다. 설치본과 반복 측정은 진행 중이다.
