@@ -43,7 +43,7 @@ export const titles: Record<string, string> = {
   preview: '장비 미리보기',
   menu: '장비 선택',
 }
-export const helmets = ['', '붉은 깃', '황금 날개', '산양 뿔']
+export { helmets } from '../../../../examples/multi-world-runtime/cast'
 export type Control = 'start' | 'resume' | 'pause' | 'step' | 'stop' | 'reset' | 'dispose'
 export function available(row: Row | undefined, op: Control, manual = false) {
   if (!row) return false

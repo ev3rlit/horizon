@@ -43,6 +43,19 @@ await onSite('editor', async ({ context, page, capture, cli, click, mark, save }
   await shown('[data-session="live"]')
   await shown(panel('game@1', 'running'))
   await shown(panel('preview@2', 'running'))
+  for (const [key, name] of [
+    ['ownsPlume', '붉은 깃 보유'],
+    ['ownsWings', '황금 날개 보유'],
+    ['ownsHorns', '산양 뿔 보유'],
+  ]) {
+    const value = studio.locator('[data-component="Knight.' + key + '"]')
+    assert.equal(await value.getAttribute('title'), 'Knight.' + key)
+    assert.equal(await value.textContent(), '1')
+    assert.equal(
+      await studio.locator('.mw-cell').filter({ has: value }).locator('> span').textContent(),
+      name,
+    )
+  }
   await capture('01-worlds', studio)
   await control('pause')
   await shown(panel('game@1', 'paused'))
@@ -278,6 +291,19 @@ await onSite('editor', async ({ context, page, capture, cli, click, mark, save }
     await click('[data-control="step"]', local)
     await local.locator(panel('game@1', 'paused') + '[data-steps="' + (steps + 1) + '"]').waitFor()
     await capture('10-standalone', local)
+    await click('[data-member="ui@3"]', local)
+    await local.locator('.mw-inputs').getByRole('button', { name: '황금 날개' }).click()
+    await click('[data-member="preview@2"]', local)
+    await local.getByText('걸음 수', { exact: true }).waitFor()
+    await local.locator('[data-component="Knight.helm"]:text-is("2")').waitFor()
+    await local.getByRole('button', { name: '장착 요청' }).click()
+    await local.locator('[data-component="Knight.waiting"]:text-is("1")').waitFor()
+    await click('[data-member="game@1"]', local)
+    await local.locator(panel('game@1', 'paused') + '[data-steps="' + (steps + 1) + '"]').waitFor()
+    await click('[data-control="step"]', local)
+    await local.locator('[data-component="Knight.equipped"]:text-is("1")').waitFor()
+    assert.equal(await local.locator('[data-component="Knight.helm"]').textContent(), '2')
+    await capture('11-standalone-equipped', local)
     await local.close()
   } finally {
     await server.close()

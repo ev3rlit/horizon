@@ -16,7 +16,7 @@ export function timecode(t: number) {
     pair(Math.floor(units / 6000)) + ':' + pair(Math.floor(units / 100) % 60) + '.' + pair(units % 100)
   )
 }
-export const helms = ['', '붉은 깃', '황금 날개', '산양 뿔']
+export { helmets as helms } from './cast.js'
 export const options = [...document.querySelectorAll<HTMLButtonElement>('[data-helmet]')]
 export function setText(id: string, label: string) {
   const element = el(id)

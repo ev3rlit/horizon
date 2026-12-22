@@ -2,6 +2,7 @@
 // The game rules, clocks, allowed assets and routes are in project.yaml.
 const names = { battle: 'game', preview: 'preview', menu: 'ui' } as const
 const seed = 71
+export const helmets = Object.freeze(['', '붉은 깃', '황금 날개', '산양 뿔'])
 type Route = { id: string; from: string; to: string }
 type Host<H> = {
   instantiate(definition: string, id: string, seed: number): H
