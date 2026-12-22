@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 05:20 KST · 인수 조건별 증거와 위험 시험 대응
+
+- `7b1f3564`를 별도 경로에 풀어 `WORLD_EVIDENCE=…/acceptance3 npm run test:world-runtime:all`을 실행했다. 13개 절차 모두 종료 0이다. 런타임 61건, 도구 10건이 통과했고 건너뜀은 없다. 표준 GPU·소프트웨어·Canvas 2D 화면, 에디터와 독립 설치본을 확인했다.
+- [아래 대응표](#단계별-작업과-인수-상태)에 30개 작업, 12개 프로젝트, 14개 위험의 판정 근거를 기록했다. 제안서와 개발 명세는 그대로 유지했다.
+- 최신 누적 시각 시험까지 포함한 `3fd86e6e`의 별도 인수 검사(`acceptance4`)와 작업본 회귀(`matrix2`, `matrix3`)를 진행 중이다. 이어서 다른 검사가 끝난 경로에서 `npm run bench:world-runtime`으로 부하별 비용과 반환 수를 다시 잰다.
+
 ## 2026-12-23 05:14 KST · 누적 시각과 독립 대조 · 9만 회
 
 - 장비 응답 복구는 `7b1f3564`다. 이 커밋에 대응하는 두 격리 경로에서 작업본 회귀(`matrix2`)와 배포 검증(`acceptance3`)을 실행 중이다. 작업본에 로컬 원자료 41 MiB를 복사해 `npm test` 2,031/2,031, 건너뜀 0을 확인했다.
@@ -220,12 +226,75 @@
 
 ## 단계별 작업과 인수 상태
 
-| 단계 | 작업 | 인수 시험 |
-| --- | --- | --- |
-| 1 | 통과 · 정의와 인스턴스, 등록, 수명, 저장소, 시계, 동시 실행 | Multi-Instance Battle, World Lifecycle Test |
-| 2 | 통과 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
-| 3 | 통과 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
-| 4 | 통과 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
-| 5 | 코어, Node·Web 작업자 통과 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
+[제안서 19~21장](../features/multi-world-runtime/proposal.ko.md)의 순서다. 구현은 [월드 모듈](../../src/engine/worlds/index.ts), 사용법은 [공개 API](../features/multi-world-runtime/api.ko.md)에 있다. 아래 시험 열의 `기본`은 [multi-world.test.ts](../../tests/multi-world.test.ts), 짧은 이름은 `tests/multi-world-이름.test.ts`, `.mjs`는 `tests/multi-world-이름.mjs`다. 각 행은 한 작업을 판정한다.
 
-통합 예제, 브라우저, 외부 설치본과 초기 측정은 통과했다. 실패 경계 보강과 최종 회귀 검증은 진행 중이다.
+| 단계·번호 | 작업 | 결과와 구현 근거 | 시험 |
+| --- | --- | --- | --- |
+| 1.1 | 정의와 실행체 분리 | 통과. 동결한 선언과 게임 계획을 재사용하고 시드와 실행 상태를 분리한다. | 기본, contracts |
+| 1.2 | 월드 등록부 | 통과. 같은 이름의 중복 등록, 다른 런타임과 이전 세대의 핸들을 거절한다. | 기본, manager |
+| 1.3 | 수명 | 통과. 준비부터 해제까지의 전이와 시각 0 초기화, 실패 위치, 구독 반환을 검사했다. | 기본, snapshot |
+| 1.4 | 엔티티와 컴포넌트 저장소 | 통과. 같은 이름의 기사라도 다른 월드의 값과 대기 입력에 접근할 수 없다. | 기본, snapshot |
+| 1.5 | 월드 시계 | 통과. 정지 중 수동 틱이 다른 시계나 재개 직후 누적 시간에 영향을 주지 않는다. | 기본, scheduler |
+| 1.6 | 복수 월드 동시 실행 | 통과. 한 번의 `advance`로 진행한 B와 단독 실행 대조군이 같다. | 기본 |
+| 2.1 | 씬 정의와 배치 | 통과. 같은 선언을 쓰는 문마다 독립된 이름, 세대, 로컬 시간과 예약이 있다. | scenes |
+| 2.2 | 씬 합성 | 통과. 두 월드에 동·서문을 각각 놓고 한 배치에만 입력을 전달했다. | scenes |
+| 2.3 | 동적 로드와 해제 | 통과. 초기화 실패 시 기존 문을 유지하고 해제한 문의 예약과 입력을 끊는다. | scenes, snapshot |
+| 2.4 | 카메라와 뷰 | 통과. 보조 시점 추가와 미리보기 종료가 게임의 논리 틱을 추가하지 않는다. | scenes, browser.mjs, render.mjs |
+| 2.5 | GPU와 에셋 공유 | 통과. 장치와 모델은 빌려 쓰고, 자세·재질 값·렌더 타깃은 각 뷰에서 소유한다. | scenes, browser.mjs, render.mjs |
+| 2.6 | 헤드리스 실행 | 통과. 그래픽 장치 없이 화면에서 기록한 입력을 같은 틱까지 재생했다. | browser.mjs, consumer.mjs |
+| 3.1 | 스케줄러 | 통과. 시각 원천과 우선순위, 가시성, 밀린 작업의 실행 순서를 검증했다. | scheduler, clock |
+| 3.2 | 틱 주기 | 통과. 배율, 가변·고정 간격, 분수 마이크로초와 반올림 경계에서 누적 기한을 비교했다. | scheduler, clock, snapshot |
+| 3.3 | 의존성 그래프 | 통과. 게임의 읽기·쓰기·출력 그래프를 보존하고 추가 호스트 자원 접근을 작업별로 선언한다. | scheduler, workers, editor.mjs |
+| 3.4 | 월드 간 메시지 | 통과. 명시적 연결, 변환, 입력 검증, 순서, 순환 경로의 한 단계 전달을 확인했다. | messages, example |
+| 3.5 | 자원 예산 | 통과. 틱 수와 시간 상한에서 양보하고 잔여 지연과 폐기를 따로 기록한다. | scheduler, inspection |
+| 3.6 | 안전한 병렬 실행 | 통과. 충돌·외부 효과는 직렬로 처리하고 독립 분기만 작업자에 보낸다. | workers, browser.mjs |
+| 4.1 | 월드 관리자 | 통과. CLI와 에디터가 같은 명령, 검사 프레임, 진단과 저장 슬롯을 사용한다. | manager, live.mjs |
+| 4.2 | 다중 뷰포트 | 통과. 다른 월드 두 개와 같은 월드의 두 시점을 각각 확인했다. | editor.mjs |
+| 4.3 | 컨텍스트 검사기 | 통과. 언어 상속과 고정, 제공자 전환 전후에 게임 상태와 시간이 보존된다. | inspection, editor.mjs |
+| 4.4 | 프로파일러 | 통과. 월드별 지연, 입력 큐, 소유 버퍼, 틱과 뷰의 소요 시간을 기록한다. | inspection, bench.mjs |
+| 4.5 | CLI 명령 | 통과. 세대가 있는 주소로 실행을 제어하고 게임 연결 종료도 처리한다. | live.mjs, editor.mjs, consumer.mjs |
+| 4.6 | 로그와 메트릭 | 통과. 월드별 집계와 최근 사건·진단의 위치, 실패 시점과 요청자를 확인했다. | inspection, manager |
+| 5.1 | 캡처와 복원 | 통과. 준비한 후보를 검증한 뒤에만 교체하며 포맷과 시각이 잘못되면 기존 실행을 유지한다. | snapshot, manager |
+| 5.2 | 결정론 프로파일 | 통과. `composition-v1`의 시계, 물리, 난수, 예약과 메시지를 복원하고 알 수 없는 시스템을 진단한다. | snapshot, clock |
+| 5.3 | 상태 분기 | 통과. 원본과 형제 분기 상태를 보존하고 분기의 외부 요청은 기록한다. | fork, example |
+| 5.4 | 재생 | 통과. 도착한 입력 순서와 끝까지 대기 중인 입력을 보존하고 잘못된 기록은 거절한다. | fork, manager |
+| 5.5 | 상태 차이 | 통과. 변동 경로와 전후 값, 최대 차이 개수를 넘는 경우와 동일 상태를 확인했다. | fork, editor.mjs |
+| 5.6 | 병렬 시뮬레이션·평가 | 통과. Node와 브라우저의 실제 작업자, 직렬 대조군, 취소와 입력 재사용을 검사했다. | workers, bench.mjs, browser.mjs |
+
+### 12개 인수 조건
+
+`7b1f3564`의 커밋 파일만 사용했다. 증거 기준 경로는 `artifacts/multi-world-runtime/run.QDJhnPmF/acceptance3/`다. `acceptance.json`에 13개 명령, 시간과 종료 코드가 있다. 아래 영문은 테스트 이름의 검색 가능한 앞부분이다. 화면 시각과 체력은 해당 실행의 관측값이다. 다른 실행에서는 그 실행의 입력과 틱을 재생한 결과로 판정한다.
+
+| 프로젝트 | 독립 판정 시험 | 결과와 관측 증거 |
+| --- | --- | --- |
+| Multi-Instance Battle | 기본 · `Multi-Instance Battle: B is identical` | 통과. 체력 100·90 → 수동 60틱 뒤 90·90. A 재생성 후 100, 이전 엔티티 입력 거절. B의 전체 저장본과 출력 순서가 단독 실행과 같다. `runtime.log` |
+| World Lifecycle Test | 기본 · `World Lifecycle Test: failed preparation` | 통과. 잘못된 정의와 시드의 등록 0건. 100회 반복마다 시작 출력 1회, 정지 중 입력 1건, 해제 후 등록·예약·구독 등 카운터가 기준값과 같다. `runtime.log` |
+| 2D 게임 + UI World | scenes · `2D game and UI World`, `browser.mjs canvas` | 통과. 선택 1 → 취소 0, 재개 뒤 0.5초와 체력 100. Canvas 2D에서 장치 생성 0, 종료 후 남은 카운터 0. `game-canvas/result.json` |
+| 3D 게임 + Preview World | `browser.mjs default`, `browser.mjs swiftshader` | 통과. Metal에서 전투 3.5초 고정, 미리보기 5.633333 → 6.533333초. 변화 픽셀 0·26,786개. SwiftShader에서 0·29,917개. `game-default/04-frozen-a.png`, `05-frozen-b.png`, 두 환경의 `result.json` |
+| Multi-Scene Game | scenes · `Multi-Scene Game: two placements` | 통과. 서문만 열린 1초 시점에 잘못된 교체는 `door.jammed`로 실패한다. 동문 해제·재배치 뒤에도 서문은 원래 2초 예약에 닫힌다. `runtime.log` |
+| Shared Asset Test | scenes · `Shared Asset Test and Headless Simulation`, `render.mjs` | 통과. 뷰 셋이 모델과 텍스처 두 자원에 참조 6개를 갖는다. 마지막 해제 뒤 0개. 반복 렌더링에서 장치 1, 버퍼 60, 스테이지 16, 타깃 11개가 각각 생성 수와 반환 수가 같다. `render/released.json` |
+| Headless Simulation | `browser.mjs`의 `compareHeadless`, `headless.mjs` | 통과. Metal 실행의 210·234·289틱에서 시뮬레이션과 사건 순서를 헤드리스 대조군과 비교했다. `game-default/comparison.json`, `headless.log` |
+| Scheduler Test | scheduler · `Scheduler Test: independent virtual`, clock · `mixed clocks match` | 통과. 가상 10초를 1번과 2,000번으로 나눈 두 실행 모두 600·300·0회. 추가한 9개 시계 누적 기한 비교 90,000회는 `3fd86e6e`의 `../clock-differential-all.log`에 기록했다. |
+| Message Isolation Test | messages · `Message Isolation Test: only declared outputs`, `browser.mjs` | 통과. 무연결 전파 0건. 정지 중 대기, 재개 시 성공과 소유권 상실에 따른 거절 각 1회. 응답 재연결로 전투를 재판정하지 않는다. `runtime.log`, `game-default/reconnected.json` |
+| Multi-Viewport Editor | `editor.mjs`, manager · `World Manager: CLI and editor` | 통과. 전투 39 → 56틱, 미리보기 1.366667 → 5.3초. 두 클라이언트의 `world.transition` 일치, 복원 `game@7`, 새 월드 `trial@8`. `editor/result.json`, `editor/cli.json` |
+| Snapshot Test | snapshot · `Snapshot Test: JSON in a fresh runtime` | 통과. 다음 사건 `equipped`와 `opened`의 순서, 물리 값과 다음 난수, 예약, 대기 입력이 같다. 시작과 배치 사건의 중복 0건. `runtime.log` |
+| Fork Test | fork · `Fork Test: isolated attack and defense`, `headless.mjs`, `browser.mjs` | 통과. 고정 입력의 공격 결과는 내 체력 88·상대 74, 방어는 100·92다. 예측 중 파일·네트워크 전달 각 0건, 원본 실행에서만 각 1건. 브라우저 작업자 둘의 결과도 같은 시각의 직렬 결과와 같다. `headless.log`, `game-default/forecast.json` |
+
+### 제안서 21장의 위험을 검사한 방법
+
+| 위험 | 실패 조건과 확인 위치 |
+| --- | --- |
+| 월드 간 상태 오염 | A를 멈추고 해제·재생성하는 도중 B가 단독 대조군과 달라지면 실패한다. 기본 |
+| 전역 싱글턴 | 다른 런타임 핸들을 허용하거나 월드가 고정한 언어가 상위 언어로 바뀌면 실패한다. 기본, inspection |
+| 조기 해제 | 한 뷰가 끝나도 다른 사용자의 자원은 유지된다. 늦은 로드 결과와 마운트 실패의 참조도 반환한다. scenes |
+| 메모리 증가 | 1·4·16개 월드의 공유본과 개별본에서 자원 바이트, 소유 배열, 프로세스 메모리, 반환 수를 따로 본다. bench.mjs |
+| CPU 독점 | 시간 예산 소진이나 밀린 시간 폐기 뒤에도 순서를 양보한 월드가 차례를 얻어야 한다. scheduler |
+| GPU 과부하 | 보이는 뷰에 따른 제출 수를 비교하고 문맥 손실 시 2D로 전환한다. 복구가 전투 저장본을 바꾸면 실패한다. render.mjs |
+| 병렬 경쟁 | 쓰기 충돌·외부 효과가 있는 작업의 직렬 실행, 취소 후 다음 배치의 정상 완료를 확인한다. workers |
+| 참조 무효화 | 과거 월드·엔티티·배치·뷰 및 도구 명령이 새 세대에 도착하면 실패한다. 기본, scenes, manager |
+| 메시지 순서 | 동시 송신 순서, 큐 초과 진단과 순환 경로의 호출당 한 번 전달을 검사한다. messages |
+| 비결정성 | 시간 분할, 일시정지, JSON 교체 이후에도 정수 기한·시드·출력 순서를 비교한다. scheduler, clock, snapshot |
+| 불완전한 저장 | 미지원 처리기, 버전, 조작된 시각 0과 수동 시계의 부채를 거절하고 기존 상태를 검사한다. snapshot |
+| 외부 효과 중복 | 분기와 재생에서 요청만 수집하며 원본의 파일·네트워크 구독자 호출 수를 센다. fork |
+| 작업자 통신 비용 | 동일 입력 재전송 여부와 계산·왕복 시간을 따로 기록하고 직렬 결과와 대조한다. workers, bench.mjs |
+| API 복잡성 | 파생 전후 선언, TS·JSON·YAML의 진단 위치와 실제 설치본의 공개 타입을 검사한다. scheduler, contracts, consumer.mjs |
