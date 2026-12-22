@@ -802,3 +802,37 @@ p {
     max-width: 60vw;
   }
 }
+#save,
+#resume {
+  padding: 10px 18px;
+  border: 1px solid var(--brass);
+  border-radius: 10px;
+  background: #123332f2;
+  color: var(--cream);
+  font-size: 14px;
+  box-shadow: var(--frame);
+}
+#save {
+  margin-top: 12px;
+}
+#resume {
+  position: fixed;
+  left: 50%;
+  bottom: max(92px, calc(var(--pad) + 66px));
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+@media (pointer: coarse), (max-width: 680px) {
+  #resume {
+    bottom: 168px;
+  }
+}
+@media (max-height: 550px) {
+  #save,
+  #reroll {
+    margin-top: 8px;
+  }
+  #resume {
+    bottom: 70px;
+  }
+}

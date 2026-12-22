@@ -22,6 +22,11 @@ export function soundscape() {
   let context: AudioContext | undefined,
     enabled = true,
     last = -1
+  const active = new Set<() => void>()
+  function silence() {
+    for (const close of active) close()
+    active.clear()
+  }
   function play([a, b, type, d]: NonNullable<(typeof tones)['shot']>, volume: number) {
     if (!context || !enabled) return
     const o = context.createOscillator(),
@@ -34,10 +39,30 @@ export function soundscape() {
     g.gain.linearRampToValueAtTime(volume, t + 0.009)
     g.gain.exponentialRampToValueAtTime(0.0001, t + d)
     o.connect(g).connect(context.destination)
+    const close = () => {
+      o.stop()
+      o.disconnect()
+      g.disconnect()
+    }
+    o.onended = () => {
+      o.disconnect()
+      g.disconnect()
+      active.delete(close)
+    }
+    active.add(close)
     o.start(t)
     o.stop(t + d)
   }
   return {
+    reset(frame: number) {
+      silence()
+      last = frame ? Math.floor(frame / 22) : -1
+    },
+    dispose() {
+      silence()
+      void context?.close()
+      context = undefined
+    },
     unlock() {
       if (!window.AudioContext) return
       context ??= new AudioContext()
@@ -45,6 +70,7 @@ export function soundscape() {
     },
     toggle() {
       enabled = !enabled
+      if (!enabled) silence()
       return enabled
     },
     update(events: Effect[], frame: number) {

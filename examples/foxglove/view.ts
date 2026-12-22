@@ -404,6 +404,13 @@ export function createView(canvas: HTMLCanvasElement) {
   }
   return {
     draw,
+    reset() {
+      bursts.length = 0
+    },
+    dispose() {
+      window.removeEventListener('resize', resize)
+      renderer.dispose()
+    },
     screen(p: Point) {
       const v = new T.Vector3(p.x, 1.3, p.z).project(camera)
       return { x: ((1 + v.x) * innerWidth) / 2, y: ((1 - v.y) * innerHeight) / 2 }

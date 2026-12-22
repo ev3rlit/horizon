@@ -1,7 +1,7 @@
 import './style.css'
 import { createView } from './view'
 import { chart, synergy, guide } from './map'
-import { createRun, choose, step, reroll, dashDelay, type Effect } from './game'
+import { createRun, restoreRun, choose, step, reroll, dashDelay, type Effect } from './game'
 import { creatures, tick, skills, upgrades, waves } from './rules'
 import { soundscape } from './audio'
 import { icon, portrait } from './icons'
@@ -34,6 +34,7 @@ document.body.insertAdjacentHTML(
 <div id="hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</span><span class="touch">화면을 드래그해서 이동</span><em></em>자동 공격</div>
 <button id="dash" aria-label="돌진"><i></i>${icon('dash')}<b></b><small>SPACE</small></button>
 <div id="stick" hidden><i></i></div>
+<button id="resume" hidden>저장한 숲 이어하기</button>
 <div id="overlay" hidden></div>
 <div id="loading">여우숲을 불러오는 중…</div>
 `,
@@ -76,11 +77,55 @@ function togglePause() {
   else if (s.mode === 'play' || s.mode === 'ready') s.mode = 'pause'
   resetInput()
 }
-function restart() {
-  s = createRun(s.seed + 1)
+const slot = 'everlight.foxglove.checkpoint.v1'
+const resume = $('resume')
+function hasSave() {
+  try {
+    return !!localStorage.getItem(slot)
+  } catch {
+    return false
+  }
+}
+function save() {
+  if (!s.frame || (s.mode !== 'pause' && s.mode !== 'choose')) return
+  const button = $('save')
+  try {
+    localStorage.setItem(slot, JSON.stringify(s.stats.run.snapshot()))
+    button.textContent = '저장 완료 · ' + clock(s.frame)
+  } catch {
+    button.textContent = '저장 실패 · 저장 공간 확인'
+  }
+}
+function replaceRun(next: ReturnType<typeof createRun>) {
+  s.stats.run.dispose()
+  s = next
   prior = ''
   rack = ''
+  elapsed = 0
+  t = s.frame * tick
   resetInput()
+  audio.reset(s.frame)
+  view.reset()
+  $('map').replaceChildren()
+  document.querySelectorAll('.damage').forEach((e) => e.remove())
+  for (const id of ['notice', 'shade']) for (const a of $(id).getAnimations()) a.cancel()
+}
+function restart() {
+  if (s.mode === 'loss' || s.mode === 'victory') replaceRun(createRun(s.seed + 1))
+}
+resume.onclick = () => {
+  if (s.mode !== 'ready' || lost) return
+  try {
+    const next = restoreRun(JSON.parse(localStorage.getItem(slot) ?? 'null'))
+    if (!next.frame || (next.mode !== 'pause' && next.mode !== 'choose')) {
+      next.stats.run.dispose()
+      throw Error('Not an active checkpoint')
+    }
+    if (next.mode === 'pause') next.mode = 'play'
+    replaceRun(next)
+  } catch {
+    resume.textContent = '이어하기 실패 · 이동하면 새로 시작'
+  }
 }
 const clock = (frame: number) =>
   [Math.floor(frame / 3600), Math.floor(frame / 60) % 60]
@@ -91,6 +136,9 @@ function panel() {
   if (!active()) document.querySelectorAll('.damage').forEach((e) => e.remove())
   overlay.hidden = active()
   pause.toggleAttribute('disabled', !active())
+  sound.toggleAttribute('inert', !active())
+  resume.hidden = s.mode !== 'ready' || !hasSave()
+  resume.textContent = '저장한 숲 이어하기'
   dash.hidden = !active()
   $('hint').hidden = s.mode !== 'ready'
   overlay.replaceChildren()
@@ -123,16 +171,20 @@ function panel() {
  ${paused ? '<p class="guide">이동 WASD / 방향키 / 드래그　·　돌진 Space<br>청록색 제단은 레벨 상승, 보석 흡수, 다시 뽑기 1회를 줍니다.<br>10연속 처치 시 공격 속도 +40% · 정예 처치 시 보석 흡수<br>붉은 보석은 체력을 회복합니다.</p><p class="guide">' + guide() + '</p>' : ''}
  <button id="again">${paused ? '계속하기' : '다시 도전'}</button>`
  }
+ ${(paused || picking) && s.frame ? '<button id="save" aria-live="polite">여기까지 저장</button>' : ''}
  </section>`
+  if ($('save')) $('save').onclick = save
   if (picking) {
     overlay.querySelectorAll<HTMLButtonElement>('.choices button').forEach(
       (b, i) =>
         (b.onclick = () => {
+          if (prior !== 'choose') return
           choose(s, s.choices[i])
           prior = ''
         }),
     )
     $('reroll').onclick = () => {
+      if (prior !== 'choose') return
       reroll(s)
       prior = ''
     }
@@ -209,13 +261,19 @@ function feedback(events: Effect[]) {
 window.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return
   const key = e.code
+  if (
+    (key === 'Enter' || key === 'Space') &&
+    e.target instanceof HTMLButtonElement &&
+    e.target.matches(':focus-visible')
+  )
+    return
   if (move[key] || key === 'Space') e.preventDefault()
   if (e.repeat) return
   audio.unlock()
   if (key === 'Escape' || key === 'KeyP') togglePause()
   else if (s.mode === 'choose') {
     const choice = s.choices[Number(e.key) - 1]
-    if (choice) {
+    if (choice && prior === 'choose') {
       choose(s, choice)
       prior = ''
     }
@@ -268,6 +326,7 @@ dash.onclick = (e) => {
 sound.onclick = () => {
   const on = audio.toggle()
   sound.innerHTML = icon(on ? 'sound' : 'mute')
+  if (!sound.matches(':focus-visible')) sound.blur()
   sound.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기')
 }
 canvas.addEventListener('webglcontextlost', (e) => {
@@ -323,6 +382,16 @@ function loop(now: number) {
     audio.update(events, s.frame)
     $('loading').hidden = true
   }
-  requestAnimationFrame(loop)
+  frameRequest = requestAnimationFrame(loop)
 }
-requestAnimationFrame(loop)
+let frameRequest = requestAnimationFrame(loop)
+function dispose() {
+  cancelAnimationFrame(frameRequest)
+  s.stats.run.dispose()
+  audio.dispose()
+  view.dispose()
+}
+window.addEventListener('pagehide', (e) => {
+  if (!e.persisted) dispose()
+})
+import.meta.hot?.dispose(dispose)
