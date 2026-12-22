@@ -677,7 +677,7 @@
                 "submicro": {
                   "type": "number",
                   "minimum": -0.5,
-                  "maximum": 0.5
+                  "exclusiveMaximum": 0.5
                 }
               },
               "required": [

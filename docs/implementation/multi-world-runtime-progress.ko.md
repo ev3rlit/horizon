@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 04:50 KST · 복원 시 초기 사건과 수동 시간 일관성 검사
+
+- 스케줄러 수정은 `5005e50f`다. 별도 회귀 명령에서 SwiftShader의 첫 화면이 20초 제한을 넘겼다(`acceptance1/game-swiftshader/failure.txt`). 소프트웨어 렌더링에서 대기 한도를 90초로 조정하고 같은 조작을 반복했다. `acceptance2`의 Metal·SwiftShader·Canvas 2D·에디터·장치 복구가 통과했다. 설치본과 반복 측정은 진행 중이다.
+- 시간 0을 아직 처리하지 않은 배치와 처리한 본체를 섞은 저장본, 자동 진행 지연을 가진 수동 시계를 받아들이는 실패를 재현했다(`red-lifecycle-restore.log`). 이제 준비 상태의 예약과 시작 후 확정 시점, 수동 간격 및 이월량을 확인한다. 복원 실패 시 기존 참조·상태를 보존하고 잘못된 필드를 반환한다.
+- `npm run test:world-runtime` 61/61, 전용 타입 검사, `npm run test:schemas` 종료 0. 반 마이크로초 반올림의 음수 경계만 포함해 저장본과 내장 명령 두 스키마를 함께 수정했다. Go가 80개 스키마를 컴파일하고 유효 96건과 무효 175건을 판정했다(`lifecycle-restore2-*.log`, `lifecycle-schemas.log`). 다음은 통합 진입점과 사용 설명의 실행 확인이다.
+
 ## 2026-12-23 04:43 KST · 스케줄링 실패 경계 · 누락된 차례와 스케일 초과
 
 - 세션 정리는 `620eea4e`다. 진행 중인 통합 회귀에서 루트 2,025건 통과, 실패 0건, 로컬 Megascans 자료가 없는 1건만 건너뛰었다. 자료가 있는 원래 경로에서 `node --import tsx --test tests/coast.test.ts` 5/5를 별도로 확인했다. `test:trials` 17/17과 풀 회귀도 통과했다.

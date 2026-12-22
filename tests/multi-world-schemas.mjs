@@ -42,6 +42,8 @@ export async function worldExamples(accept, reject) {
       (s) => delete s.inbox[0].target.generation,
     )
     reject('worldSnapshot', saved, 'unknown nested clock', (s) => (s.policy.clock.mode = 'free'))
+    accept('worldSnapshot', { ...saved, clock: { ...saved.clock, submicro: -0.5 } }, 'rounded half tick')
+    reject('worldSnapshot', saved, 'half tick already credited', (s) => (s.clock.submicro = 0.5))
     const fork = { op: 'fork', source: saved, id: 'guard' }
     accept('worldCommand', fork, 'portable fork from an embedded snapshot')
     accept(

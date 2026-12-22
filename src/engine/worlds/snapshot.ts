@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { lastSimulationTick } from '../chrono/ticks.js'
+import { lastSimulationTick, ticks } from '../chrono/ticks.js'
 import { eventValueSchema } from '../composition/schema.js'
 import type { GamePlan } from '../composition/simulation.js'
 import { snapshotSchema, type Snapshot } from '../composition/snapshot.js'
@@ -21,7 +21,7 @@ export const savedClockSchema = z.strictObject({
   visible: z.boolean(),
   deferred: natural,
   fraction: natural.max(999999),
-  submicro: z.number().min(-0.5).max(0.5),
+  submicro: z.number().min(-0.5).lt(0.5),
 })
 const inputSchema = z.strictObject({
   scene: id.optional(),
@@ -112,9 +112,20 @@ export function readWorldSnapshot(source: unknown): WorldSnapshot {
       invalid(['clock'])
     if (elapsed < simulation.tick || steps > simulation.tick || (!steps && simulation.tick))
       invalid(['clock', 'elapsed'])
-    if (policy.clock.mode === 'fixed' && deadline(steps, policy.clock.hz) !== simulation.tick)
+    const manual = policy.clock.source === 'manual'
+    if (
+      (manual || policy.clock.mode === 'fixed') &&
+      deadline(steps, policy.clock.hz) !== simulation.tick
+    )
       invalid(['clock', 'steps'])
-    if (policy.clock.scale === 1 && fraction) invalid(['clock', 'fraction'])
+    if (manual) {
+      if (elapsed !== simulation.tick) invalid(['clock', 'elapsed'])
+      if (submicro) invalid(['clock', 'submicro'])
+      if (clock.deferred) invalid(['clock', 'deferred'])
+    }
+    if ((manual || policy.execution.catchUp === 'carry') && clock.discarded)
+      invalid(['clock', 'discarded'])
+    if ((manual || Number.isInteger(policy.clock.scale)) && fraction) invalid(['clock', 'fraction'])
     const seen = new Set<string>()
     for (const [i, place] of scenes.entries()) {
       if (seen.has(place.id)) invalid(['scenes', i, 'id'])
@@ -128,11 +139,29 @@ export function readWorldSnapshot(source: unknown): WorldSnapshot {
     return saved
   })
 }
+
+// Composition also supports snapshots of interrupted simulations. A world
+// checkpoint, however, is only published after a complete operation. Check
+// the scheduler against its linked triggers without replaying initializers.
+function validateTimers(plan: GamePlan, state: Snapshot, ready: boolean, path: SourcePath) {
+  if (!ready) {
+    if (state.timers.some((timer) => timer.due <= state.tick)) invalid([...path, 'timers'])
+    return
+  }
+  const initial = new Set(state.timers.filter((timer) => timer.due === 0).map((timer) => timer.rule))
+  for (const { id, trigger } of plan.graph.rules)
+    if (trigger.kind === 'at' && ticks(trigger.time) === 0 && !initial.has(id))
+      invalid([...path, 'timers'])
+}
+
 export function validateRestore(project: LinkedProject, def: LinkedWorld, saved: WorldSnapshot) {
   if (!sameData(policyOf(def), saved.policy)) invalid(['policy'])
   requirePortable(project, def.plan, ['simulation'])
+  const ready = saved.status === 'ready'
+  validateTimers(def.plan, saved.simulation, ready, ['simulation'])
   for (const [i, placement] of saved.scenes.entries()) {
     const plan = atSaveField(['scenes', i, 'scene'], () => project.scene(placement.scene))
     requirePortable(project, plan, ['scenes', i, 'simulation'])
+    validateTimers(plan, placement.simulation, ready, ['scenes', i, 'simulation'])
   }
 }
