@@ -90,3 +90,69 @@ test('equipment: forecast attack and defense, resume from the same turn, then re
   assert.equal(live.stats().worlds, 0)
   assert.equal(live.stats().subscriptions, 0)
 })
+
+test('equipment: losing another item cannot restore ownership of an earlier sale', () => {
+  const { live, game, messages } = open()
+  try {
+    for (const helm of [2, 3, 3]) {
+      live.post(game, 'equip', { helm }, live.entity(game, 'Knight'))
+      live.post(game, 'sell', helm)
+      live.step(game, 1)
+    }
+    live.post(game, 'equip', { helm: 2 }, live.entity(game, 'Knight'))
+    live.step(game, 1)
+    const state = live.inspect(game).values
+    assert.equal(state['Knight.helm'], 1)
+    assert.equal(state['Knight.equipped'], 0)
+    assert.equal(state['Knight.rejected'], 4)
+    assert.deepEqual(
+      messages.filter((m) => m.output.name === 'sold').map((m) => m.output.value),
+      [2, 3],
+    )
+  } finally {
+    live.close()
+  }
+})
+
+test('equipment: bad IDs from a host cannot change the current selection, equipment or waiting state', () => {
+  const { live, game, preview, ui } = open()
+  try {
+    for (const event of ['sync', 'choose']) live.post(ui, event, 0)
+    live.post(preview, 'tryOn', 1.5)
+    live.post(preview, 'sync', 4)
+    live.post(game, 'sell', -1)
+    live.step(game)
+    live.advance(0.2)
+    assert.equal(live.inspect(preview).values['Knight.helm'], 1)
+    assert.equal(live.inspect(ui).values['Rack.helm'], 1)
+    assert.equal(live.inspect(game).values['Knight.helm'], 1)
+    assert.equal(live.diagnostics().filter((d) => d.code === 'helmet.unknown').length, 5)
+    assert.equal(live.inspect(game).status, 'paused')
+  } finally {
+    live.close()
+  }
+})
+
+test('equipment: worn gear cannot be sold and restoring a checkpoint restores its inventory', () => {
+  const { live, game } = open()
+  try {
+    const initial = live.snapshot(game)
+    live.post(game, 'sell', 1)
+    live.post(game, 'sell', 2)
+    live.step(game)
+    const sold = live.snapshot(game)
+    assert.equal(live.inspect(game).values['Knight.ownsPlume'], 1)
+    assert.equal(live.inspect(game).values['Knight.ownsWings'], 0)
+    assert.equal(live.diagnostics().at(-1)?.code, 'helmet.inUse')
+    const request = {
+      steps: 1,
+      inputs: [{ step: 0, event: 'equip', target: 'Knight', value: { helm: 2 } }],
+    }
+    assert.equal(live.replay(sold, request).requests[0].output.name, 'denied')
+    const replacement = live.restore(initial, 'game', game)
+    assert.equal(live.replay(live.snapshot(replacement), request).requests[0].output.name, 'equipped')
+    assert.deepEqual(live.snapshot(replacement), initial)
+  } finally {
+    live.close()
+  }
+})
