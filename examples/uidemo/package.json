@@ -12,8 +12,8 @@
     "prepare-engine": "node ../../scripts/web-game.mjs",
     "predev": "npm run prepare-engine",
     "dev": "vite --host 127.0.0.1 --port 5190 --strictPort",
-    "pretest": "npm run prepare-engine",
-    "test": "node --import tsx --test *.test.ts",
+    "pretest": "npm run prepare-engine && npm --prefix ../saltwake run prepare-engine",
+    "test": "node --import tsx --test *.test.ts *.test.mjs",
     "build": "node ../../scripts/web-game.mjs build",
     "smoke": "node --import tsx smoke.mjs"
   },

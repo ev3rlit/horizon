@@ -1,3 +1,5 @@
+import { Office, MenuLinks, Quantity } from './office'
+import { purchase } from './economy'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight,
@@ -85,6 +87,7 @@ function Lobby() {
           </span>
         </B>
         <div className="flex gap-2">
+          <MenuLinks />
           <Resource item="ticket" />
           <Resource item="coin" />
           <Link to={5}>
@@ -188,6 +191,7 @@ function Dialog({ w }: { w: Screen }) {
                   fresh()
                   return true
                 }
+                if (o.op === 'buy') return purchase(s, o.index!, o.n!)
                 return false
               })
             }
@@ -197,6 +201,27 @@ function Dialog({ w }: { w: Screen }) {
         </div>
       ) : (
         <>
+          {w.id === 'U05' && <Quantity w={w} />}
+          {w.id === 'U04' &&
+            !item &&
+            current(s).profile &&
+            s.g.crew.map((m) => (
+              <B
+                key={m.id}
+                id={'pick' + m.id}
+                doit={() => {
+                  current(s).profile!.lead = m.id
+                  close()
+                }}
+              >
+                <Portrait id={m.id} />
+                {crew[m.id].name}
+              </B>
+            ))}
+          {w.id === 'U03' && (item === 'tea' || item === 'flower') && (
+            <B doit={() => go(s, 13, { hero: s.g.profile.lead, item })}>대표 대원에게 선물</B>
+          )}
+          {w.id === 'U04' && item === 'seal' && <Link to={21}>중복 모집으로 획득</Link>}
           {w.id === 'U06' && w.lines?.map((x, i) => <p key={i}>{x}</p>)}
           {w.id === 'U12' && (
             <>
@@ -254,11 +279,7 @@ function App() {
         (g.settings.quality ? '' : ' simple') +
         (g.cleared === 6 ? ' dawn' : '')
       }
-      onChange={() => {
-        queueMicrotask(() => {
-          act(() => {}, false)
-        })
-      }}
+      onChange={() => act(() => {}, false)}
       onFocus={(e) => {
         if (e.target.dataset.key) owner.focus = e.target.dataset.key
       }}
@@ -286,6 +307,21 @@ function App() {
             )}
           </header>
         )}
+        {s.notice && w === r && !g.fight && (
+          <div data-ui="U10" className="notice">
+            <B
+              id="notice"
+              doit={() => {
+                const mail = s.notice
+                s.notice = ''
+                go(s, 25, { mail })
+                g.mail.find((m) => m.id === mail)!.read = true
+              }}
+            >
+              <Mail />새 편지 도착
+            </B>
+          </div>
+        )}
         <div
           className="content"
           data-scroll
@@ -299,7 +335,9 @@ function App() {
             <Travel />
           ) : id >= 6 && id <= 8 ? (
             <Personnel />
-          ) : null}
+          ) : (
+            <Office />
+          )}
         </div>
       </section>
       {w !== r && (

@@ -682,3 +682,61 @@ output {
 .title .primary svg {
   color: white;
 }
+.submenu {
+  position: absolute;
+  right: 0;
+  top: 110%;
+  width: 36vw;
+  background: #f9fbfded;
+  padding: 0.85em;
+  border-radius: 0.65em;
+  box-shadow: 0 0.5em 2em #112a4944;
+}
+.submenu .btn {
+  flex-direction: column;
+  padding: 0.4em;
+}
+.lobbytop > div {
+  position: relative;
+}
+.options {
+  width: min(90%, 42em);
+  align-self: center;
+}
+.options input {
+  max-width: none;
+  flex: 1;
+}
+.mailbox > div {
+  max-height: 45vh;
+  overflow: auto;
+  padding: 0.4em;
+}
+.mailbox .btn {
+  flex-direction: column;
+  gap: 0;
+}
+article {
+  background: repeating-linear-gradient(transparent, transparent 1.92em, #d7dfe5 2em);
+  line-height: 2;
+  padding: 1em 2em;
+}
+.goods .btn {
+  min-height: 14vh;
+  text-align: left;
+  justify-content: start;
+}
+.goods svg {
+  width: 2em;
+  height: 2em;
+  color: #44709a;
+}
+.notice {
+  position: absolute;
+  top: 16%;
+  right: 4%;
+  z-index: 4;
+}
+.dock .flex > .btn {
+  padding-inline: 0.45em;
+}
