@@ -13,6 +13,8 @@
     "smoke": "node smoke.mjs",
     "playtest": "node smoke.mjs --measure",
     "prebalance": "npm run prepare-engine",
-    "balance": "node --import tsx balance.ts"
+    "balance": "node --import tsx balance.ts",
+    "prerestores": "npm run prepare-engine",
+    "restores": "node --import tsx restore.mjs"
   }
 }

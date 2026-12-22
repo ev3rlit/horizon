@@ -8,6 +8,7 @@
     "test": "node --import tsx --test game.test.ts models.test.ts checkpoint.test.ts",
     "smoke": "node smoke.mjs",
     "playtest": "node playtest.mjs",
-    "balance": "node --import tsx balance.ts"
+    "balance": "node --import tsx balance.ts",
+    "restores": "node --import tsx restore.mjs"
   }
 }

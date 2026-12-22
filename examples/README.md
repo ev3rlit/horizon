@@ -34,9 +34,11 @@ npm --prefix examples/inkfold run build
 npm --prefix examples/inkfold run smoke
 npm --prefix examples/inkfold run playtest
 npm --prefix examples/inkfold run balance
+npm --prefix examples/inkfold run restores
 ```
 
 - `test`는 규칙과 저장, `balance`는 여러 시드에서 선택에 따른 진행과 승패를 비교합니다.
+- `restores`는 같은 입력을 두 실행기에 보내며 한쪽만 저장하고 새로 엽니다. 각 작품에서 24개 시드로 전투와 선택, 단발 연출의 재생 여부를 대조합니다. 여우숲은 941, 소금등대는 973, 접힌 달은 1317에서 시작합니다. 한 번의 실패를 재현하려면 첫 시드와 횟수를 지정하세요. 예를 들어 `npm --prefix examples/inkfold run restores -- 1317 1`은 1317번 여정만 검사합니다.
 - `smoke`는 브라우저에서 입력과 화면을 검사합니다. 여우숲 수호전의 고정 시점 검사에는 개발 서버와 셰이더 검사가 포함됩니다.
 - `playtest`는 새 Chrome 프로필을 오프라인으로 열고 단일 HTML에서 실제 키, 마우스, 터치로 진행합니다. 긴 여정에는 빠른 화면 시계를 씁니다. 실제 속도의 반응 시간 측정과 영상·게임 소리 녹화는 서로 다른 실행으로 나눕니다. 여우숲 수호전의 정상 속도 계측은 `npm --prefix examples/foxglove run playtest -- --measure`로 실행하세요.
 - Chrome을 자동으로 찾지 못하면 `CHROMIUM_PATH`에 브라우저 실행 파일 경로를 지정하세요. 녹화에는 `ffmpeg`가 필요합니다. 실행 기록은 `artifacts/<작품명>-runs/`의 실행별 폴더에 남습니다. `GAME_HTML`과 `GAME_OUTPUT`으로 검사할 파일과 기록 경로를 따로 정할 수 있습니다.

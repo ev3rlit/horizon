@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict'
+import { restoreTrials, snapshot } from '../../scripts/restore-trials.mjs'
+import { harbor } from './harbor.ts'
+import { voyage } from './pilots.ts'
+import { watches } from './fleets.ts'
+
+restoreTrials(973, ({ seed, pick, at, compare }) => {
+  const style = seed % 3 === 0 ? 'crossfire' : 'lens'
+  const { orders, outcome } = voyage(seed, style, true)
+  const live = harbor(undefined, seed)
+  let resumed = harbor(undefined, seed)
+  const consume = () => assert.deepEqual(resumed.events.splice(0), live.events.splice(0))
+  const aim = (h) => h.state.towers.map((t) => [t.id, h.targets(t).map((ship) => ship.id)])
+  function reload() {
+    consume()
+    const previous = resumed.run
+    resumed = harbor(snapshot(previous))
+    previous.dispose()
+    assert.equal(resumed.events.length, 0)
+    compare(live.run, resumed.run)
+    assert.deepEqual(aim(resumed), aim(live))
+  }
+  try {
+    for (let level = 1; level <= watches.length && !live.terminal(); level++) {
+      const plan = orders.filter((o) => o.level === level)
+      for (const { command } of plan) {
+        if (!command) continue
+        at({ level, command })
+        assert.ok(live.order(command))
+        assert.ok(resumed.order(command))
+        reload()
+      }
+      assert.ok(live.start())
+      assert.ok(resumed.start())
+      consume()
+      for (let step = 0; step < 2200 && live.state.phase === 'sailing'; step++) {
+        at({ level, step })
+        if (pick(97) === 0) {
+          live.pause()
+          resumed.pause()
+          reload()
+          live.pause()
+          resumed.pause()
+        }
+        const order = plan.find((o) => o.step === step)
+        if (order) {
+          assert.ok(live.ring(order.lane))
+          assert.ok(resumed.ring(order.lane))
+          reload()
+        }
+        live.tick()
+        resumed.tick()
+        consume()
+        if (pick(83) === 0) reload()
+      }
+      assert.notEqual(live.state.phase, 'sailing')
+      reload()
+    }
+    assert.equal(live.state.phase, outcome)
+    return { outcome, tick: live.run.tick, kills: live.state.kills, silver: live.light.read('Silver') }
+  } finally {
+    live.run.dispose()
+    resumed.run.dispose()
+  }
+})
