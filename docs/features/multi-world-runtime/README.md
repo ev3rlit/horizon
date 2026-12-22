@@ -1,6 +1,6 @@
 # Everlight 멀티 월드 런타임
 
-[피처 목록](../README.md) · [공개 API](api.ko.md) · [CLI](../../../packages/cli/guides/live-world.ko.md) · [개발 기록과 인수 결과](../../implementation/multi-world-runtime-progress.ko.md)
+[피처 목록](../README.md) · [공개 API](api.ko.md) · [CLI](../../../packages/cli/guides/live-world.ko.md) · [측정 결과](measurements.ko.md) · [개발 기록과 인수 결과](../../implementation/multi-world-runtime-progress.ko.md)
 
 **전투가 멈춘 동안 장비 창의 기사는 계속 걷는다.** 한 런타임에서 전투(`game`, 60 Hz), 장비 미리보기(`preview`, 30 Hz), 선택 UI(`ui`, 60 Hz)를 독립적으로 진행한다. 세 월드는 시드 71로 시작한다. 장비의 소유권과 착용 결과는 전투 월드가 결정한다.
 
@@ -61,6 +61,8 @@ npm run sample:world-runtime
 | 공격과 방어의 결과를 비교 | 한 스냅샷에서 화면 없는 월드 두 개로 분기 | 같은 시작 상태에서 외부 출력을 요청 기록으로 남긴다. |
 
 ## 재현 명령
+
+[실행 비용과 자원 수명](measurements.ko.md)에서 1·4·16개 월드의 틱 시간, 에셋과 힙 사용량, 작업자 첫 실행과 재사용 비용, 브라우저의 뷰별 그리기 횟수를 확인할 수 있다.
 
 `npm run test:world-runtime:all`은 13개 절차를 차례로 실행한다. `artifacts/multi-world-runtime/acceptance-*/acceptance.json`에 환경과 단계별 명령·종료 코드·경과 시간을 기록한다. 같은 디렉터리에서 시드와 입력, 사건 기록, 스크린샷과 측정 원본을 찾을 수 있다. `WORLD_EVIDENCE`로 새 출력 경로를 지정할 수 있다.
 
