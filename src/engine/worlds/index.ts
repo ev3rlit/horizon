@@ -1,6 +1,10 @@
 import type { CompileOptions } from '../composition/algebra.js'
 import { attempt } from '../result.js'
 import { linkWorlds } from './definition.js'
+import type { WorldHost } from './views.js'
+export type { Placement } from './placements.js'
+export type { WorldHost, WorldView, ViewSpec, ViewSurface, MountView } from './views.js'
+export { viewSchema } from './views.js'
 import { WorldRuntime } from './runtime.js'
 
 export { projectSchema, definitionSchema, clockSchema } from './definition.js'
@@ -10,13 +14,17 @@ export type {
   WorldEntity,
   WorldOutput,
   WorldStatus,
+  WorldInspection,
   WorldSnapshot,
   WorldRuntime,
 } from './runtime.js'
 
 export function compileWorlds(source: unknown, options?: CompileOptions) {
   const project = linkWorlds(source, options)
-  return Object.freeze({ ...project, create: () => new WorldRuntime(project) })
+  return Object.freeze({
+    ...project,
+    create: <T = unknown>(host: WorldHost<T> = {}) => new WorldRuntime(project, host),
+  })
 }
 export const compileWorldsResult = (source: unknown, options?: CompileOptions) =>
   attempt(() => compileWorlds(source, options), 'compile', 'world.invalid')
