@@ -96,7 +96,7 @@ function pick(spot: number) {
 function toll(lane: Lane) {
   if (!game || menu?.focus) return
   const command: Order = { op: 'ring', lane }
-  const blocked = game.reason(command)
+  const blocked = game.quote(command).reason
   if (blocked) toast(blocked)
   else select(command)
 }

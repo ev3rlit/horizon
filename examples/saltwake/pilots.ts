@@ -18,7 +18,7 @@ export function voyage(seed: number, style: Strategy, record = false) {
       : { op: 'build' as const, kind: k, spot }
     if (h.order(command)) {
       if (record) orders.push({ level: h.state.watch + 1, command })
-      paid += h.cost(command)
+      paid += h.quote(command).price
     }
   }
   for (let wave = 0; wave < watches.length && !h.terminal(); wave++) {

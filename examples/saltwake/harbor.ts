@@ -1,16 +1,7 @@
 import { selectTargets, type Result, type AbilitySystem } from 'everlight-engine/gameplay'
 import { beacon, channels, distance, lanes, reefs, vector, type Lane, type Point } from './chart'
-import { abilities, book, plan, type Ship, type Tower } from './charter'
-import {
-  bellPrice,
-  buildings,
-  emplacements,
-  hulls,
-  stepSeconds,
-  timetable,
-  watches,
-  type TowerKind,
-} from './fleets'
+import { abilities, book, orders, plan, voyageSeed, type Order, type Ship, type Tower } from './charter'
+import { bellPrice, emplacements, hulls, stepSeconds, timetable, watches } from './fleets'
 
 export type Pulse = {
   kind:
@@ -36,10 +27,8 @@ export type Pulse = {
   target?: number
   source?: number
 }
-export type Order =
-  | { op: 'build'; spot: number; kind: TowerKind }
-  | { op: 'upgrade' | 'sell' | 'priority'; spot: number; id: number }
-  | { op: 'ring'; lane: Lane }
+export type { Order }
+const stepTicks = Math.round(stepSeconds * 1_000_000)
 export type Offer = { price: number; range: number; power: number; reason?: string }
 function take<T>(r: Result<T>) {
   if (r.status !== 'Succeeded' || r.notificationErrors.length) throw Error(JSON.stringify(r))
@@ -53,7 +42,10 @@ function grant(a: AbilitySystem, definition: string) {
 export const position = (b: Ship) => channels[b.lane].at(b.d)
 export const progress = (b: Ship) => b.d / channels[b.lane].length
 export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
-  const run = snapshot === undefined ? compiled.create({ seed }) : compiled.restore(snapshot)
+  const run =
+    snapshot === undefined
+      ? compiled.create({ seed: voyageSeed.parse(seed) })
+      : compiled.restore(snapshot)
   const api = run.processor(abilities),
     state = run.processor(book)
   if (snapshot === undefined) state.seed = seed
@@ -115,34 +107,30 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
     else return false
     return true
   }
-  function reason(o: Order): string | undefined {
+  function reason(o: Order, need: number): string | undefined {
     if (terminal()) return '이미 끝난 항해입니다'
     if (o.op === 'ring') {
       if (state.phase === 'plan') return '함대가 진입하면 종을 울릴 수 있어요'
-      if (!lanes.includes(o.lane) || !state.fleet.some((b) => b.lane === o.lane))
-        return '이 물길에는 배가 없어요'
+      if (!state.fleet.some((b) => b.lane === o.lane)) return '이 물길에는 배가 없어요'
       if (light.read('Echo') < bellPrice) return '종소리 ' + bellPrice + '개가 필요해요'
       if (cooldown() > 0) return '종이 아직 울리고 있어요'
       return
     }
-    if (!Number.isInteger(o.spot) || !reefs[o.spot]) return '건설할 암초를 고르세요'
     const t = towerAt(o.spot)
     if (o.op === 'build') {
       if (t) return '이미 건물이 있어요'
-      if (!buildings.includes(o.kind)) return '건물을 선택하세요'
     } else {
       if (!t || t.id !== o.id) return '이미 사라진 건물입니다'
       if (o.op === 'upgrade' && t.tier) return '최고 단계입니다'
       if (o.op === 'priority' && t.kind === 'lens') return '집광경은 포대를 지원합니다'
     }
-    const need = cost(o)
     if (need > light.read('Silver')) return '은화 ' + (need - light.read('Silver')) + '개 부족'
   }
-  function cost(o: Order) {
+  function priceOf(o: Order) {
     if (o.op === 'ring') return bellPrice
     if (o.op === 'build') return emplacements[o.kind].cost
-    const t = towerAt(o.spot)!
-    if (!t) return 0
+    const t = towerAt(o.spot)
+    if (!t || t.id !== o.id) return 0
     const v = emplacements[t.kind]
     return o.op === 'upgrade'
       ? v.upgrade
@@ -150,9 +138,16 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
         ? -Math.floor((v.cost + v.upgrade * t.tier) * 0.65)
         : 0
   }
-  function order(o: Order) {
-    if (reason(o)) return false
-    const price = cost(o)
+  function quote(raw: Order) {
+    const result = orders.safeParse(raw)
+    if (!result.success) return { command: undefined, price: 0, reason: '명령 형식이 올바르지 않습니다' }
+    const command = result.data
+    const price = priceOf(command)
+    return { command, price, reason: reason(command, price) }
+  }
+  function order(raw: Order) {
+    const { command: o, price, reason } = quote(raw)
+    if (!o || reason) return false
     if (o.op === 'ring') {
       take(light.tryActivate(bell, api.actor(o.lane)))
       for (const b of state.fleet)
@@ -186,7 +181,7 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
         if (t.kind === 'lens') detach(t)
         t.tier = 1
         configure(t)
-      } else {
+      } else if (o.op === 'sell') {
         if (t.kind === 'lens') detach(t)
         state.towers = state.towers.filter((b) => b !== t)
         take(actor(t.id).dispose())
@@ -293,7 +288,7 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
   }
   function tick() {
     if (state.phase !== 'sailing') return
-    const elapsed = (run.tick - state.departure) / 50000
+    const elapsed = (run.tick - state.departure) / stepTicks
     while (arrivals[state.sent] && elapsed >= arrivals[state.sent].at) {
       const { hull, lane } = arrivals[state.sent++],
         config = hulls[hull]
@@ -314,7 +309,7 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
       if (last < 0.82 && progress(b) >= 0.82)
         events.push({ kind: 'brace', p: position(b), target: b.id })
     }
-    run.advanceToTick(run.tick + 50000)
+    run.advanceToTick(run.tick + stepTicks)
     // Scheduled burns resolve before direct attacks. A ship destroyed on the
     // last defence line cannot also breach the lighthouse.
     reap()
@@ -349,8 +344,15 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
     }
   }
   try {
+    const permanent = new Set([light.id, ...lanes.map((lane) => api.actor(lane).id)])
     if (
-      api.resources().owners !== state.fleet.length + state.towers.length + 3 ||
+      state.seed !== run.initialSeed ||
+      run.tick % stepTicks !== 0 ||
+      state.departure % stepTicks !== 0 ||
+      api.resources().owners !== state.fleet.length + state.towers.length + permanent.size ||
+      [...state.fleet, ...state.towers].some((member) => permanent.has(member.id)) ||
+      (state.phase === 'victory' &&
+        (state.watch !== watches.length - 1 || state.fleet.length || state.sent !== arrivals.length)) ||
       state.sent > arrivals.length ||
       state.departure > run.tick ||
       state.fleet.some((b) => progress(b) >= 1 || health(b) <= 0) ||
@@ -378,8 +380,7 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
     view,
     order,
     ring,
-    reason,
-    cost,
+    quote,
     pause,
     targets,
     towerAt,

@@ -12,13 +12,13 @@ import {
   scalar,
   type GameplayContent,
 } from 'everlight-engine/gameplay'
-import { reefs } from './chart'
+import { lanes, reefs } from './chart'
 import { buildings, emplacements, lensRange, bellPrice, returnSeconds, watches } from './fleets'
 
 const identity = z.int().positive()
 const ship = z.strictObject({
   id: identity,
-  lane: z.enum(['north', 'south']),
+  lane: z.enum(lanes),
   d: z.number().nonnegative(),
   hull: z.enum(['skiff', 'kite', 'iron', 'shoal', 'whale']),
 })
@@ -28,11 +28,18 @@ const post = z.strictObject({
     .int()
     .min(0)
     .max(reefs.length - 1),
-  kind: z.enum(['bolt', 'fire', 'lens']),
+  kind: z.enum(buildings),
   tier: z.union([z.literal(0), z.literal(1)]),
   priority: z.enum(['near', 'strong']),
   tally: z.int().nonnegative(),
 })
+export const voyageSeed = z.int().positive().max(999999)
+export const orders = z.discriminatedUnion('op', [
+  ship.pick({ lane: true }).extend({ op: z.literal('ring') }),
+  post.pick({ spot: true, kind: true }).extend({ op: z.literal('build') }),
+  post.pick({ spot: true, id: true }).extend({ op: z.enum(['priority', 'upgrade', 'sell']) }),
+])
+export type Order = z.infer<typeof orders>
 export type Ship = z.infer<typeof ship>
 export type Tower = z.infer<typeof post>
 export const book = records(
@@ -40,7 +47,7 @@ export const book = records(
   1,
   z
     .strictObject({
-      seed: z.int().positive().max(999999),
+      seed: voyageSeed,
       phase: z.enum(['plan', 'sailing', 'paused', 'victory', 'loss']),
       watch: z
         .int()

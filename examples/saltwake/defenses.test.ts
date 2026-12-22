@@ -128,3 +128,43 @@ test('a paused forecast executes the same orders as real time, including DoT, wi
   assert.ok(gun.tally > 0)
   h.run.dispose()
 })
+
+test('unrecognized orders with a live tower ID can never pass for a sale', () => {
+  const h = harbor()
+  const tower = build(h, 2, 'bolt')
+  const before = save(h)
+  for (const command of [
+    { op: 'cancel', spot: 2, id: tower.id },
+    { op: 'upgrade', spot: 2, id: tower.id, kind: 'lens' },
+    { op: 'sell', spot: 2, id: tower.id, lane: 'north' },
+    { op: 'sell', id: tower.id, spot: '2' },
+    { op: 'build', spot: 3, kind: 'unknown' },
+    { op: 'ring', lane: 'east' },
+    {},
+    null,
+  ]) {
+    const order = command as Order
+    assert.equal(h.order(order), false)
+    assert.ok(preview(h, order).reason)
+    assert.deepEqual(save(h), before)
+    assert.equal(h.events.length, 1)
+  }
+  h.run.dispose()
+})
+
+test('a saved voyage must keep its seed, active fleet and fixed step aligned', () => {
+  const h = harbor()
+  h.start()
+  for (let i = 0; i < 12; i++) h.tick()
+  for (const fault of ['wrong seed', 'borrowed actor', 'incomplete step', 'early victory']) {
+    const data = save(h)
+    const state = data.processors.find((p: { id: string }) => p.id === 'Harbor').state
+    if (fault === 'wrong seed') state.seed++
+    else if (fault === 'borrowed actor') state.fleet[0].id = h.light.id
+    else if (fault === 'incomplete step') state.departure++
+    else state.phase = 'victory'
+    assert.throws(() => harbor(data), fault)
+  }
+  for (const seed of [0, 1.5, 1_000_000]) assert.throws(() => harbor(undefined, seed))
+  h.run.dispose()
+})

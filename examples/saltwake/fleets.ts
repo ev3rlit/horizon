@@ -112,5 +112,5 @@ export const buildings = Object.keys(emplacements) as TowerKind[]
 export const lensRange = [22, 36]
 export const bellPrice = 3
 export const returnSeconds = 3
-export const stepSeconds = 0.05
 export const horizon = 20
+export const stepSeconds = 1 / horizon

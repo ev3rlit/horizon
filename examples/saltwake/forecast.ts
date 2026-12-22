@@ -1,4 +1,4 @@
-import { channels, reefs, type Point } from './chart'
+import { channels, type Point } from './chart'
 import { harbor, position, type Harbor, type Order, type Offer } from './harbor'
 import { horizon, returnSeconds } from './fleets'
 
@@ -9,14 +9,13 @@ export type Projection = Offer & {
   echo?: number
   prevented?: number
 }
-export function preview(h: Harbor, o: Order): Projection {
-  const reason = h.reason(o)
-  const facts: Projection = { price: h.cost(o), range: 0, power: 0, reason, targets: [] }
+export function preview(h: Harbor, raw: Order): Projection {
+  const { command: o, price, reason } = h.quote(raw)
+  const facts: Projection = { price, range: 0, power: 0, reason, targets: [] }
+  if (!o) return facts
   if (
     reason &&
-    (o.op === 'ring' ||
-      !reefs[o.spot] ||
-      (o.op === 'build' ? !!h.towerAt(o.spot) : o.id !== h.towerAt(o.spot)?.id))
+    (o.op === 'ring' || (o.op === 'build' ? !!h.towerAt(o.spot) : o.id !== h.towerAt(o.spot)?.id))
   )
     return facts
   const save = h.run.snapshot()
