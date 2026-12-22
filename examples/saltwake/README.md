@@ -42,23 +42,36 @@ npm --prefix examples/saltwake run balance
 - `playtest`는 같은 저장 지점에서 정상 속도 계측 두 번과 화면·게임 소리 녹화 한 번을 분리합니다. 녹화에 `ffmpeg`가 필요합니다. 두 검사 모두 `CHROMIUM_PATH`로 Chrome 실행 파일을 지정할 수 있습니다. 결과는 `artifacts/saltwake-runs/`의 실행별 하위 폴더에 남습니다.
 - `GAME_OUT`으로 빌드 폴더를 바꿀 수 있습니다. 이때 검사 명령에는 해당 HTML의 절대 경로를 `GAME_HTML`에, 별도 증거 폴더를 `GAME_OUTPUT`에 지정합니다. `balance`는 시드 73~84에서 무대응, 작살 반복, 교차 사격, 집광경의 주문과 결과를 기록합니다.
 
-[선언](charter.ts)의 `Pierce`와 `Ignite`는 공통 `impact`에서 각각 갑주와 화상 효과를 파생합니다. `Ring`은 등대가 비용을 내고 선택한 물길에 `Return`을 적용합니다. [예측](forecast.ts)은 같은 저장에서 두 항해를 분기하여 실제 전투를 계산합니다. [재현 시험](replay.test.ts)은 조류만 정지시키는 파생 선언과 원본을 비교합니다. 배·포대·해도와 표지는 직접 그린 Canvas 2D 그림이며 [종과 합주](chimes.ts)는 Web Audio로 합성합니다.
-
 ## 항구 규칙을 읽고 실행하기
 
-[charter.ts](charter.ts)의 `program`에 항구의 동작과 입력 조건, 저장 불변식이 들어 있습니다. [harbor.ts](harbor.ts)는 화면과 기존 호출부가 쓰는 타입, 명령, 조회, 저장 파일 로딩을 연결합니다. 게임 실행에는 다음 세 선언을 사용합니다.
-
-| 선언 | 역할 |
+| 파일 | 변경할 내용 |
 | --- | --- |
-| [decisions.ts](decisions.ts) | 출항과 일시정지, 주문 견적과 거절 사유, 건설·강화·판매, 집광경 지원 관계, 종소리의 항로별 왕관 파괴 |
-| [artillery.ts](artillery.ts) | 사거리와 우선순위 질의, 주 표적 기준 폭발, 모든 포대의 표적과 피해량 확정, 재장전과 실제 피해 집계 |
-| [voyage.ts](voyage.ts) | 시드별 시간표, 출현과 이동, 사망과 보상, 등대 돌파, 밀물 전환과 승패, 저장 상태 검사 |
+| [content.ts](content.ts) | 해도, 함선, 밀물 편성, 포대 수치, 왕관고래의 역류 저항과 피격 반응 |
+| [abilities.ts](abilities.ts) | 갑주 파괴, 화상, 역류, 왕관 노출, 종의 비용과 재사용 시간 |
+| [game.ts](game.ts) | 경로 방어 규칙 조합, 경제와 보상, 항구 명령과 예측, 저장본 변환 |
 
-[엔진 단독 테스트](engine.test.ts)처럼 선언을 JSON으로 옮겨 다시 컴파일할 수 있습니다. 같은 공개 프로세서 등록이 필요합니다. GAS 연산은 `gameplayPorts`가 제공하고, 항구는 경로 보간과 입력 스키마 검사를 읽기 전용 연산으로 등록합니다. 해도 좌표와 누적 거리, 함선과 포대 수치, 출현 목록은 모두 선언에 포함됩니다.
+[독립 패키지](../../packages/compose/README.md)의 `defense`가 이 선언들을 공개 엔진 프로그램으로 변환합니다. `forecast`는 같은 저장에서 두 항해를 분기합니다. [파생 예제](rules.test.ts)는 북쪽 역류 중 매초 종소리를 한 개씩 돌려주는 단계를 추가하고 예측과 복원 결과를 비교합니다.
+
+```ts
+import { rows } from 'everlight-engine/composition'
+import { credit, every, insertStage, lt } from '@everlight/compose'
+import { defense } from '@everlight/compose/defense'
+import { loadout } from './abilities'
+import { game } from './game'
+
+const tide = insertStage(
+  game.module, 'after', 'Movement', 'TideGift',
+  every(rows.read('tick'), 1_000_000,
+    rows.when(lt(rows.view('flow', 'north'), 0), [credit('Beacon', 'Echo', 1, 6)])),
+)
+const variant = defense(game.config, loadout, tide)
+```
+
+[엔진 단독 테스트](engine.test.ts)처럼 선언을 JSON으로 옮겨 다시 컴파일할 수 있습니다. 같은 공개 프로세서 등록이 필요합니다. GAS 연산은 `gameplayPorts`가 제공하고, 경로 방어 패키지는 경로 보간과 입력 스키마 검사를 읽기 전용 연산으로 등록합니다. 해도 좌표와 누적 거리, 함선과 포대 수치, 출현 목록은 모두 선언에 포함됩니다.
 
 ```ts
 import { compileGame } from 'everlight-engine/composition'
-import { book, options, plan } from './charter'
+import { book, options, plan } from './game'
 
 const source = JSON.parse(JSON.stringify(plan.ir))
 const run = compileGame(source, options).create({ seed: 73 })
@@ -80,10 +93,23 @@ run.dispose()
 
 ### 이전 빌드와 대조하기
 
-[parity.test.ts](parity.test.ts)는 `7406f906`의 시드 73 네 전략에서 매 틱의 항구 상태·이벤트·등대 자원·쿨다운과 주기적인 전체 실행 상태를 기록한 기준값을 검사합니다. 저장되는 정적 선언은 새 규칙이 포함되어 달라졌습니다. [saves.ts](saves.ts)는 기존 저장의 초기 레코드를 새 선언에 연결하고 원래 GAS와 모든 동적 상태를 유지합니다. 엔진은 복원 시 전체 선언의 일치 여부와 항구 불변식을 다시 검사합니다.
+[parity.test.ts](parity.test.ts)는 `7406f906`의 시드 73 네 전략에서 매 틱의 항구 상태·이벤트·등대 자원·쿨다운과 주기적인 전체 실행 상태를 기록한 기준값을 검사합니다. 저장되는 정적 선언은 새 규칙이 포함되어 달라졌습니다. [upgradeSave](game.ts)는 초기 레코드만 있던 첫 형식과 `f9e4aa14`의 정적 규칙을 인식합니다. 후자는 출시 당시 JSON의 길이와 두 체크섬으로 식별하므로 키 순서가 달라지면 변환하지 않습니다. 원래 GAS와 동적 상태를 유지하며 임의의 다른 규칙은 변환하지 않습니다. 엔진은 복원 시 전체 선언의 일치 여부와 항구 불변식을 다시 검사합니다.
 
 이전 버전의 패키지를 별도로 준비한 체크아웃을 지정하면 전환 전 게임과 매 틱의 이벤트, 저장 전후의 실행 상태와 표적을 대조합니다.
 
 ```sh
 EVERLIGHT_BASELINE=/absolute/path/to/old-checkout npm --prefix examples/saltwake run restores -- 973 24
 ```
+
+### 전환 규모
+
+기준 `f9e4aa14`와 전환 커밋 `f55b7701`에서 Git이 추적하는 파일을 비교했습니다. 줄 수는 공백과 주석을 포함한 줄바꿈 개수입니다.
+
+| 범위 | 이전 파일 / 줄 | 전환 후 파일 / 줄 |
+| --- | ---: | ---: |
+| 규칙·콘텐츠·예측·저장 | 10 / 1,265 | 3 / 349 |
+| 화면·음향 포함 실행 TypeScript | 18 / 2,980 | 11 / 2,069 |
+| 별도 패키지 `packages/compose/src` | 0 / 0 | 10 / 1,505 |
+| 실행 TypeScript와 패키지 합계 | 18 / 2,980 | 21 / 3,574 |
+
+실행 TypeScript에서 `*.test.ts`, `balance.ts`, `pilots.ts`를 제외했습니다. 이전 규칙 파일은 charter, harbor, fleets, chart, artillery, voyage, expressions, decisions, forecast, saves입니다. 새 규칙 파일은 위 세 파일입니다. 예제 전체는 HTML, 설정, 문서, 검증 파일을 포함해 35개에서 28개로 줄었습니다. 시드 973~996에서 2,079회 복원 비교를 통과했고 승리 17회와 패배 7회가 일치했습니다.
