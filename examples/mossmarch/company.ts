@@ -17,7 +17,7 @@ export const hz = 20,
 export const seconds = 120,
   road = 1000,
   capacity = 12
-export const gateHealth = 180,
+export const gateHealth = 270,
   reserve = 12,
   initial = 7
 export const rallyPrice = 1,
@@ -26,6 +26,7 @@ export const rallyPrice = 1,
   harvest = 8
 export const patrol = 16,
   levy = 0.4
+export const tower = { reach: 235, power: 13, rest: 1.25 } as const
 export const ranks = {
   guard: {
     name: '방패병',
@@ -171,7 +172,7 @@ export const Lightning = s.chain(s.impact, {
 export const Salvo = s.compose(
   s.impact,
   'Watchtower',
-  s.append(s.cooldown(s.seconds(1.4), 'Cooldown.Tower')),
+  s.append(s.cooldown(s.seconds(tower.rest), 'Cooldown.Tower')),
 )
 export const Shot = { guard: s.impact, archer: Arrow, mage: Lightning.hit, bear: s.impact }
 const wait = s.effect('Signal.Rest', s.duration(s.seconds(recovery)), s.grantTag('Cooldown.Rally'))
