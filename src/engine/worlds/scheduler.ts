@@ -9,7 +9,7 @@ export const budgetSchema = z.strictObject({
 })
 export type FrameBudget = z.input<typeof budgetSchema>
 type Scheduled = {
-  readonly handle: { id: string }
+  readonly handle: { id: string; generation: number }
   readonly status: string
   readonly def: LinkedWorld
   readonly clock: WorldClock
@@ -44,7 +44,20 @@ export function schedule(
     try {
       clock.add(delta)
     } catch (error) {
-      failures.push(asIssue(error))
+      const problem = asIssue(error)
+      failures.push(
+        issue(problem.code, {
+          ...problem,
+          path: [...def.source, 'clock', ...problem.path],
+          context: {
+            ...problem.context,
+            ...world.handle,
+            operation: 'advance',
+            tick: clock.position,
+            committed: false,
+          },
+        }),
+      )
       continue
     }
     if (!clock.due) continue
@@ -85,10 +98,12 @@ export function schedule(
       active ||= world.clock.due && job.count < limit
     }
   }
-  for (const { world, policy, count } of jobs) {
-    if (policy.catchUp === 'discard' && world.status === 'running') world.clock.discard()
+  for (const { world, policy, count, limit } of jobs) {
+    // A caller can drop missed time without forfeiting the next opportunity
+    // to run. Only jobs eligible for this round earn scheduling priority.
     world.clock.deferred =
-      world.clock.due && !count ? Math.min(Number.MAX_SAFE_INTEGER, world.clock.deferred + 1) : 0
+      limit > 0 && !count ? Math.min(Number.MAX_SAFE_INTEGER, world.clock.deferred + 1) : 0
+    if (policy.catchUp === 'discard' && world.status === 'running') world.clock.discard()
   }
   return failures
 }
