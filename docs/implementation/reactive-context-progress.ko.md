@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 03:28 KST · 7단계 · CLI 연동과 교환 형식 통과
+
+- `packages/cli/src/context-tools.ts`가 기존 `get context`를 유지하면서 컨텍스트·번역 작업을 공통 서비스로 넘긴다. 별도 문서에만 적용하고 `--pass-through`로 다음 명령에 전달한다. 원본 파일과 실행 세션의 바이트를 비교했다.
+- `node --import tsx --test packages/cli/tests/context.test.ts packages/cli/tests/ui.test.ts` 6/6, CLI 스키마 검사 1,159개 컴파일·정상 1,760건·거절 1,967건, CLI·루트 타입 검사 통과. 최초 미지원 명령을 해결했고 병행 중이던 worlds 타입 오류도 재검사에서 해소됐다. `stage7-cli-recheck{1,2,3}.log`, `stage7-checked-schemas.log`, `tools/{inspect,trace,override,reject}.json`에 근거를 남겼다.
+- 다음 명령은 `npm --prefix packages/editor run test:context`다. 실제 편집기와 SDK·CLI의 판정을 비교한다.
+
 ## 2026-12-23 03:22 KST · 7단계 · 공통 검사 서비스 통과
 
 - `everlight-engine/context-tools`의 `openContextTools`가 불변 문서, 기준 버전과 호스트 권한을 분리한다. 미리보기 변경은 지정한 범위와 영향을 받는 자손이 모두 미리보기일 때만 허용한다. 검수본 가져오기는 새 실행 전체가 정상적으로 연결된 뒤에 교체한다.
