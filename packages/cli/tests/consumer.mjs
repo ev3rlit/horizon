@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path'
 import { bundleWorker, verifyWorker } from './browser-sdk.mjs'
 import { guideLinks } from './guide-links.mjs'
 import { models } from './model-inputs.mjs'
+import { verifyTesting } from './testing-consumer.mjs'
 import { verifyModels } from './model-check.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
@@ -153,6 +154,24 @@ async function verifyInstallation() {
     )
     return
   }
+  const authoring = 'node_modules/@everlight/cli/examples/authoring/'
+  const recordedPilot = cli([
+    'explain',
+    'cause',
+    'Pilot.Health',
+    '-f',
+    authoring + 'flight.world.json',
+    '--replay',
+    authoring + 'recording.json',
+    '--tick',
+    '625000',
+    '--locations',
+  ])
+  assert.deepEqual(
+    [recordedPilot.value.report.target, recordedPilot.value.report.tick],
+    ['Pilot.Health', 625000],
+  )
+  await verifyTesting({ root, dir, execute, cli })
   const webTrials = process.argv.includes('--browser')
     ? await (await import('./browser-trials.mjs')).verifyBrowserTrials(dir, cli)
     : undefined

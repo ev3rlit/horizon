@@ -66,3 +66,10 @@
 - `packages/cli/tests/testing-parity.test.ts`의 D2 세 시험이 계산 행의 고정 기대값·선택·재실행, 기존 `run trials`와 `verify recording` 및 `replay recording`, SDK·CLI 스키마 일치를 확인한다. 결함 입력에서 기존 도구는 [100, 80, 80]을 관측하고 재생 검증은 성공한다. 테스트는 기대 70과의 차이로 실패한다.
 - `src/engine/schemas/index.ts` 표준 형식에 `tests`, `testReport`를 추가하고 `docs/*.schema.json`과 `tests/testing-schemas.mjs`를 연동했다. 등록 전 미인식(`d2-red.log`)을 확인했다. `npm run test:schemas` 종료 코드 0, Go에서 스키마 66개 컴파일, 유효 80개와 무효 151개 판정 일치(`d2-schemas.log`). CLI 타입 검사와 관련 회귀 종료 코드 0, 통과 22, 실패·건너뜀 0(`d2-regression.log`).
 - 다음은 격리 작업본에서 `npm run package:core`와 `npm --prefix packages/cli run test:consumer`를 실행해 D3을 검증한다.
+
+### D3 · 설치된 두 패키지
+
+- 격리 사본에서 `npm run package:core`와 `npm --prefix packages/cli run build`로 새 배포본을 만들었다. 처음에는 npm 캐시 쓰기 제한이 있었고 권한을 적용한 재시도는 종료 코드 0이다. 기존 CLI 안내서의 저장소 밖 링크로 설치 검사가 중단돼 월드와 녹음 예제도 배포하고 같은 명령을 검사하도록 했다.
+- `packages/cli/tests/testing-consumer.mjs`의 `verifyTesting`은 임시 설치 경로와 빌드 파일을 대조하고 [공개 SDK 예제](../features/testing-framework/examples/health.mts)를 타입 검사한 뒤 파일 읽기를 임시 프로젝트로 제한해 실행한다. `D3 PASS`를 확인했다(`d3-consumer-retry.log`). 별도 임시 소비자에서도 정상·결함·단독 재시도의 종료 코드 0·1·1, SDK와 CLI 보고서 일치를 확인했다(`d3-smoke.log`, `d3-smoke-*.json`).
+- [안내서](../features/testing-framework/README.md)의 계산 행 예제와 설치된 CLI 명령도 실행했다. [개발 명세](../features/testing-framework/development.ko.md)에 관측 보장과 헌법 5.1·15.1절의 판단 근거를 남겼다.
+- 첫 사본의 전체 타입 검사 때 동시 작업인 `context-tools` 소스가 아직 없었다. 현 작업본에는 이 모듈이 추가되었다. 새 사본에서 `npm run check`부터 지시한 전체 검증을 다시 실행한다.

@@ -217,6 +217,15 @@ try {
   await writeFile(join(pkg, 'package.json'), JSON.stringify(distribution, null, 2) + '\n')
   await copyFile(join(here, 'README.md'), join(pkg, 'README.md'))
   await cp(join(here, 'examples'), join(pkg, 'examples'), { recursive: true })
+  const authored = join(pkg, 'examples/authoring')
+  await mkdir(authored)
+  for (const file of ['flight.world.json', 'recording.json'])
+    await copyFile(join(root, 'docs/measurements/semantic-kernel/authoring', file), join(authored, file))
+  for (const file of ['health.mts', 'health.tests.yaml', 'wrong-hit.tests.yaml'])
+    await copyFile(
+      join(root, 'docs/features/testing-framework/examples', file),
+      join(pkg, 'examples', file),
+    )
   await cp(join(here, 'guides'), join(pkg, 'guides'), { recursive: true })
   await cp(join(here, 'completions'), join(pkg, 'completions'), { recursive: true })
   await copyFile(
