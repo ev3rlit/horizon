@@ -156,3 +156,126 @@ export function credit(owner: Value, key: string, amount: Value, limit?: number)
   return r.invoke('base', owner, key, limit === undefined ? value : r.op('min', limit, value))
 }
 export { path, pointAt, distance, type Point } from './path.js'
+
+// A rule author can compose engine values and effects directly, without
+// embedding an evaluator or registering callbacks in the module.
+export const {
+  read,
+  get,
+  op,
+  view,
+  fields,
+  letIn,
+  eq,
+  not,
+  all,
+  any,
+  choose,
+  when,
+  each,
+  bind,
+  set,
+  patch,
+  insert,
+  remove,
+  invoke,
+  capture,
+  emit,
+  stage: block,
+} = r
+export const mod = (value: Value, divisor: Value) => op('mod', value, divisor)
+export const constants = (values: Record<string, DataValue>) =>
+  compose(...Object.entries(values).map(([id, value]) => constant(id, value)))
+export const queries = (values: Record<string, Value>) =>
+  compose(...Object.entries(values).map(([id, value]) => query(id, value)))
+export const checks = (values: Record<string, Value>) =>
+  compose(...Object.entries(values).map(([id, value]) => invariant(id, value)))
+export const project = (source: Value, as: string, columns: Record<string, Value>) =>
+  r.select('map', source, as, fields(columns))
+export const where = (source: Value, as: string, test: Value) => r.select('filter', source, as, test)
+export const first = (source: Value, as: string, test: Value) => r.select('find', source, as, test)
+export const some = (source: Value, as: string, test: Value) => r.select('some', source, as, test)
+export const sorted = (source: Value, as: string, key: Value) => r.select('sort', source, as, key)
+export const crosses = (previous: Value, current: Value, threshold: Value) =>
+  all(lt(previous, threshold), lte(threshold, current))
+
+/** Evaluate a complete projection once before the first write. Scalar columns
+ * capture values, while selected row references keep their identity. */
+export function batch(
+  phase: Phase,
+  id: string,
+  projection: string,
+  rows: Value,
+  as: string,
+  ...effects: Effect[]
+) {
+  return compose(query(projection, rows), stage(phase, id, each(view(projection), as, ...effects)))
+}
+
+/** Expand a periodic series at authoring time. Times use the caller's units. */
+export function series<T extends Record<string, DataValue>>(
+  count: number,
+  start: number,
+  step: number,
+  payload: T & { at?: never },
+) {
+  z.int().nonnegative().parse(count)
+  z.number().nonnegative().parse(start)
+  z.number().nonnegative().parse(step)
+  if (Object.hasOwn(payload, 'at')) throw Error('Reserved series key: at')
+  const fields: T = payload
+  return Array.from({ length: count }, (_, i) => ({
+    at: z.number().parse(start + i * step),
+    ...fields,
+  }))
+}
+
+/** Consume an ordered list exactly once using a saved integer cursor.
+ * The caller supplies the current time, time column and lexical names. */
+export function due(
+  source: Value,
+  {
+    cursor,
+    now,
+    as,
+    time = 'at',
+    list = 'schedule',
+    item = 'entry',
+  }: {
+    cursor: string
+    now: Value
+    as: string
+    time?: string
+    list?: string
+    item?: string
+  },
+  ...effects: Effect[]
+): Effect[] {
+  if (new Set([as, list, item]).size !== 3) throw Error('Conflicting schedule bindings')
+  return [
+    bind(list, source),
+    each(
+      where(read(list), item, lte(read(item + '.' + time), now)),
+      as,
+      when(eq(read(as), get(read(list), state(cursor))), [increment(cursor), ...effects]),
+    ),
+  ]
+}
+
+/** Synchronous host-side speculation. Never serialized into a rule.
+ * Release every branch even if opening or reading another branch fails. */
+export function speculate<T extends { run: { dispose(): void } }, R>(
+  open: () => T,
+  inspect: (fork: () => T) => R,
+): R {
+  const copies: T[] = []
+  try {
+    return inspect(() => {
+      const next = open()
+      copies.push(next)
+      return next
+    })
+  } finally {
+    for (const copy of copies.reverse()) copy.run.dispose()
+  }
+}
