@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { deriveAbility, inspectAbility, scalar } from 'everlight-engine/gameplay'
-import { plan, rules, compileBook } from './paper'
+import { inspectAbility, spells as s } from 'everlight-engine/gameplay'
+import { plan, rules, compileBook, Crease, Fold } from './paper'
 import { tale, type Tale, type Move } from './tale'
 import { apply, journey } from './pilgrims'
 import { damages, report } from './reading'
@@ -20,16 +20,9 @@ function close(t: Tale) {
   assert.ok(Object.values(t.api.resources()).every((n) => n === 0))
 }
 test('a folded archer reads the transferred hit from the paid crease, not the renderer', () => {
-  const transfer = deriveAbility(rules, { kind: 'Effect', id: 'Crease' }, 'ThinPaper', {
-    op: 'replace',
-    path: ['modifiers', 0, 'magnitude'],
-    value: scalar(0),
-  })
-  const thin = deriveAbility(transfer, { kind: 'Ability', id: 'Fold' }, 'Fold.Dry', {
-    op: 'replace',
-    path: ['implementation', 'parameters', 'steps', 1, 'effect'],
-    value: 'ThinPaper',
-  })
+  const transfer = s.compose(Crease, 'ThinPaper', s.change('Transfer', 0))
+  const dry = s.compose(Fold, 'Fold.Dry', s.replace(s.byStep('apply'), s.apply(s.self(), transfer)))
+  const thin = s.install({ ...rules, scheduling: 'sample' }, dry)
   const altered = compileBook({
     ...thin,
     actors: thin.actors!.map((a) => ({

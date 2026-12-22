@@ -4,14 +4,10 @@ import {
   AbilityRuntime,
   attributeSet,
   abilitySet,
-  cast,
-  contribution,
-  deriveAbility,
-  effect,
   gameplay,
-  impact,
   type GameplayContent,
 } from 'everlight-engine/gameplay'
+import * as s from 'everlight-engine/gameplay/spells'
 import { side } from './grid'
 import { charms, chapters, kinds, talismans } from './journey'
 
@@ -95,19 +91,62 @@ export const spine = AbilityRuntime.processor(
     },
   },
 )
-const strokes = deriveAbility(impact, { kind: 'Ability', id: 'Impact' }, 'Brush', {
-  op: 'add',
-  path: ['implementation', 'parameters', 'steps', 1],
-  value: { op: 'apply', effect: 'Wet', to: 'target' },
-})
 export const creaseCost = 1
 export const maxHealth = 9,
   maxInk = 3
-const refresh = { grouping: 'ByTarget', maxStacks: 1, overflow: 'Refresh' } as const
+
+// A turn is one simulation second. The paper clock stays still while choosing.
+const turns = (count: number) => s.duration(s.seconds(count))
+const refresh = s.stack({ by: 'target', maximum: 1, overflow: 'Refresh' })
+export const Draw = s.effect('Draw', s.execute('ink.draw'))
+export const Crease = s.effect(
+  'Crease',
+  turns(1),
+  s.change('Transfer', 1),
+  s.grantTag('Paper.Folded'),
+  s.cue('Crease.Rustle'),
+)
+export const Fold = s.ability(
+  'Fold',
+  s.commit('Paint', s.pay(s.cost('Ink', creaseCost))),
+  s.apply(s.self(), Crease),
+)
+const Wet = s.effect(
+  'Wet',
+  turns(2),
+  s.change('Vulnerable', 1),
+  s.grantTag('Ink.Wet'),
+  refresh,
+  s.cue('Ink.Blush'),
+)
+export const Brush = s.compose(s.impact, 'Brush', s.append(s.apply(s.target(), Wet)))
+export const Thorn = s.effect(
+  'Thorn',
+  turns(2),
+  s.every(s.seconds(1), s.damage(1)),
+  s.grantTag('Ink.Thorn'),
+  refresh,
+  s.cue('Ink.Drip'),
+)
+const Breathe = s.effect('Breathe', s.change('Ink', 2), s.cue('Stone.Grind'))
+const Walk = s.effect('Walk', s.change('Ink', 1), s.cue('Wings.Step'))
+const Shelter = s.effect('Shelter', turns(1), s.change('Guard', 1), s.grantTag('Paper.Cover'))
+export const Rest = s.ability('Rest', s.apply(s.recipient(), Breathe), s.apply(s.recipient(), Shelter))
+export const Step = s.ability('Step', s.apply(s.recipient(), Walk))
+const gifts = charms.flatMap((key) => {
+  const { attribute, strength } = talismans[key]
+  const gift = s.effect(
+    'Gift.' + key,
+    s.permanent(),
+    s.change(attribute, strength),
+    s.grantTag('Charm.' + key),
+  )
+  return [gift, abilitySet('Talisman.' + key, { effects: [{ definition: gift.id }] })]
+})
 export const rules: GameplayContent = {
-  ...strokes,
-  definitions: [
-    ...strokes.definitions,
+  ...s.catalog(
+    s.impact,
+    Brush,
     attributeSet(
       'Crane',
       { id: 'Health', base: maxHealth, min: 0, max: maxHealth },
@@ -118,50 +157,21 @@ export const rules: GameplayContent = {
       ...charms.map((k) => ({ id: talismans[k].attribute, base: k === 'brush' || k === 'cut' ? 2 : 0 })),
     ),
     attributeSet('Shadow', { id: 'Health', base: 3, min: 0 }, { id: 'Vulnerable', base: 0 }),
-    effect('Draw', {
-      executions: [{ kind: 'ExecutionCalculation', id: 'ink.draw', version: 1, parameters: {} }],
-    }),
-    contribution('Crease', 'Transfer', 1, {
-      duration: 1,
-      grantedTags: ['Paper.Folded'],
-      cue: 'Crease.Rustle',
-    }),
-    contribution('Wet', 'Vulnerable', 1, {
-      duration: 2,
-      grantedTags: ['Ink.Wet'],
-      stacking: refresh,
-      cue: 'Ink.Blush',
-    }),
-    contribution('Thorn', 'Health', -1, {
-      duration: 2,
-      period: 1,
-      grantedTags: ['Ink.Thorn'],
-      stacking: refresh,
-      cue: 'Ink.Drip',
-    }),
-    contribution('Breathe', 'Ink', 2, { cue: 'Stone.Grind' }),
-    contribution('Walk', 'Ink', 1, { cue: 'Wings.Step' }),
-    contribution('Shelter', 'Guard', 1, { duration: 1, grantedTags: ['Paper.Cover'] }),
-    cast(
-      'Fold',
-      { costs: [{ attribute: 'Ink', amount: creaseCost }] },
-      { op: 'commit', key: 'Paint' },
-      { op: 'apply', effect: 'Crease', to: 'owner' },
-    ),
-    cast('Rest', {}, { op: 'apply', effect: 'Breathe' }, { op: 'apply', effect: 'Shelter' }),
-    cast('Step', {}, { op: 'apply', effect: 'Walk' }),
-    ...charms.flatMap((key) => {
-      const v = talismans[key]
-      return [
-        contribution('Gift.' + key, v.attribute, v.strength, {
-          durationType: 'Infinite',
-          grantedTags: ['Charm.' + key],
-        }),
-        abilitySet('Talisman.' + key, { effects: [{ definition: 'Gift.' + key }] }),
-      ]
-    }),
+    Draw,
+    Crease,
+    Wet,
+    Thorn,
+    Breathe,
+    Walk,
+    Shelter,
+    Fold,
+    Rest,
+    Step,
+    ...gifts,
+  ),
+  actors: [
+    { id: 'Haneul', attributes: ['Crane'], grants: [Fold.id, s.impact.id, Brush.id, Step.id, Rest.id] },
   ],
-  actors: [{ id: 'Haneul', attributes: ['Crane'], grants: ['Fold', 'Impact', 'Brush', 'Step', 'Rest'] }],
   random: 'simulation',
 }
 export function compileBook(content: GameplayContent = rules) {

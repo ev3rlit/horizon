@@ -1,6 +1,12 @@
 import type { Result, AbilitySystem } from 'everlight-engine/gameplay'
+import { impact } from 'everlight-engine/gameplay/spells'
 import {
   book,
+  Brush,
+  Draw,
+  Rest,
+  Step,
+  Thorn,
   plan,
   spine,
   creaseCost,
@@ -40,7 +46,7 @@ function ok<T>(result: Result<T>) {
 }
 function drawPaths(hero: AbilitySystem, route: PathChoice[]) {
   const draw = (size: number) => {
-    ok(hero.apply('Draw'))
+    ok(hero.apply(Draw.id))
     return Math.floor(hero.read('Die') * size)
   }
   const available = charms.filter((c) => !route.some((r) => r.charm === c))
@@ -137,7 +143,7 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
     for (const [kind, at] of next.foes) {
       const shadow = ok(api.createSystem(['Shadow']))
       ok(shadow.setBase('Health', masks[kind].hp))
-      ok(shadow.grant('Impact'))
+      ok(shadow.grant(impact.id))
       state.foes.push({ id: shadow.id, kind, at })
     }
     state.marks = targets()
@@ -218,7 +224,7 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
       at: number,
       amount: number,
       cause: string,
-      stroke = 'Impact',
+      stroke = impact.id,
     ): Hit | undefined {
       const f = state.foes.find((f) => f.at === at)
       const target = at === state.at ? hero : f && actor(f.id)
@@ -279,19 +285,19 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
         break
       }
       case 'cut': {
-        const wound = hit(hero, order.cell, hero.read('Edge'), '붓끝', 'Brush')!
-        if (!wound.fallen && hero.read('Bleed')) ok(actor(wound.id).apply('Thorn', { source: hero }))
+        const wound = hit(hero, order.cell, hero.read('Edge'), '붓끝', Brush.id)!
+        if (!wound.fallen && hero.read('Bleed')) ok(actor(wound.id).apply(Thorn.id, { source: hero }))
         beats.push({ kind: 'cut', sheet: paint(), hits: [wound], cells: [order.cell] })
         reap()
         break
       }
       case 'rest': {
-        ok(hero.tryActivate(grant(hero, 'Rest')))
+        ok(hero.tryActivate(grant(hero, Rest.id)))
         beats.push({ kind: 'rest', sheet: paint(), hits: [], cells: [state.at] })
         break
       }
       case 'step': {
-        ok(hero.tryActivate(grant(hero, 'Step')))
+        ok(hero.tryActivate(grant(hero, Step.id)))
         state.at = order.cell
         beats.push({ kind: 'step', sheet: paint(), hits: [], cells: [state.at] })
         break
