@@ -28,6 +28,7 @@ import { behaviorSchema } from '../ai/schema.js'
 import { persistenceSchema, saveSchema } from '../persistence/schema.js'
 import { pluginSchema, pluginLockSchema } from '../plugins/schema.js'
 import { streamingSchema } from '../streaming/schema.js'
+import { testSuiteSchema, testReportSchema } from '../testing/schema.js'
 import { trialScheduleSchema } from '../trials/schedule.js'
 import { trialsSchema, trialReportSchema } from '../trials/schema.js'
 import { measureSchema, measureKindSchema } from '../units/index.js'
@@ -95,6 +96,8 @@ const declarations = {
   plugins: type(pluginSchema, 'plugins'),
   pluginLock: type(pluginLockSchema, 'plugin.lock'),
   streaming: type(streamingSchema, 'streaming'),
+  tests: type(testSuiteSchema, 'tests'),
+  testReport: type(testReportSchema, 'testReport'),
   trials: type(trialsSchema, 'trials'),
   trialReport: type(trialReportSchema),
   measure: type(measureSchema, ...measureKindSchema.options),

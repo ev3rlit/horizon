@@ -151,6 +151,7 @@ import {
   removeSchema,
   replaceSchema,
 } from '../src/engine/schemas/index.ts'
+import { testingExamples } from './testing-schemas.mjs'
 
 const cases = []
 function accept(schema, input, label = 'portable') {
@@ -775,6 +776,7 @@ for (const name of (await readdir('worlds')).filter((file) => /^\d+-.+\.json$/.t
   accept('world', JSON.parse(await readFile('worlds/' + name, 'utf8')), name)
 }
 kernelExamples(accept, reject)
+await testingExamples(accept, reject)
 const verifier = spawnSync('go', ['run', '-mod=readonly', '../../tests/check-schemas.go'], {
   cwd: 'tools/game-data',
   input: JSON.stringify(cases),

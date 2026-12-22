@@ -60,3 +60,9 @@
 - `packages/cli/src/testing.ts`를 기존 레지스트리와 패키지 빌드에 연결했다. 목록, 검증, 실행, 단일 ID와 `test.row` 선택, 저장한 보고서 검증을 지원한다. `docs/features/testing-framework/examples/`의 두 YAML은 입력 한 곳만 다르다.
 - `packages/cli/tests/testing.test.ts`의 D1 세 시험에서 실제 프로세스의 정상 묶음 종료 코드 0, 일부 실패·단독 실패·잘못된 선언·없는 ID 종료 코드 1, JSON 한 줄과 사람이 읽는 출력을 확인했다. 첫 차이는 `hit`의 500000 µs, 커서 1, `Player.hp` 기대 70, 실제 80, 조건 34행과 입력 24행이다.
 - 등록 전 `resource.unknown`(`d1-red.log`), 등록 후 CLI 타입 검사와 관련 회귀 종료 코드 0, 통과 33, 실패·건너뜀 0(`d1-regression.log`, `d1-human.err`). 다음 명령은 `node --import tsx --test packages/cli/tests/testing-parity.test.ts`다.
+
+### D2 · 독립 대조와 공개 스키마
+
+- `packages/cli/tests/testing-parity.test.ts`의 D2 세 시험이 계산 행의 고정 기대값·선택·재실행, 기존 `run trials`와 `verify recording` 및 `replay recording`, SDK·CLI 스키마 일치를 확인한다. 결함 입력에서 기존 도구는 [100, 80, 80]을 관측하고 재생 검증은 성공한다. 테스트는 기대 70과의 차이로 실패한다.
+- `src/engine/schemas/index.ts` 표준 형식에 `tests`, `testReport`를 추가하고 `docs/*.schema.json`과 `tests/testing-schemas.mjs`를 연동했다. 등록 전 미인식(`d2-red.log`)을 확인했다. `npm run test:schemas` 종료 코드 0, Go에서 스키마 66개 컴파일, 유효 80개와 무효 151개 판정 일치(`d2-schemas.log`). CLI 타입 검사와 관련 회귀 종료 코드 0, 통과 22, 실패·건너뜀 0(`d2-regression.log`).
+- 다음은 격리 작업본에서 `npm run package:core`와 `npm --prefix packages/cli run test:consumer`를 실행해 D3을 검증한다.
