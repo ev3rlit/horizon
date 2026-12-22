@@ -24,7 +24,6 @@ export type {
   WorldOutput,
   WorldStatus,
   WorldInspection,
-  WorldSnapshot,
   WorldRuntime,
 } from './runtime.js'
 
@@ -40,3 +39,5 @@ export const compileWorldsResult = (source: unknown, options?: CompileOptions) =
 export type WorldPlan = ReturnType<typeof compileWorlds>
 
 export type { WorldTrace } from './profile.js'
+
+export { worldSnapshotSchema, readWorldSnapshot, type WorldSnapshot } from './snapshot.js'

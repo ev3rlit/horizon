@@ -122,7 +122,14 @@ export function linkWorlds(input: unknown, options?: CompileOptions) {
     if ((rule.min ?? -Infinity) > (rule.max ?? Infinity)) invalid('max')
     routes.set(rule.id, rule)
   }
-  return Object.freeze({ ir, definition, scene, contextPlan, route: (name: string) => routes.get(name) })
+  return Object.freeze({
+    ir,
+    definition,
+    scene,
+    contextPlan,
+    customAlgebra: Boolean(options?.algebra),
+    route: (name: string) => routes.get(name),
+  })
 }
 export type LinkedProject = ReturnType<typeof linkWorlds>
 
