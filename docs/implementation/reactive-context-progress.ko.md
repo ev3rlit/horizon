@@ -1,5 +1,12 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 02:58 KST · 4단계 · 카탈로그와 문장 검증 통과
+
+- `src/engine/localization`과 패키지 진입점에 의미별 추출, 명시적 공유·이동, 영구 ID와 버전 이력, 번역 교환·검수, 언어 대체, 인자별 문장 연산을 추가했다. 잘못된 가져오기는 원본을 전혀 바꾸지 않는다.
+- 모듈이 없던 최초 재현은 `red-catalog.log`다. `npm run test:context` 25/25(로컬라이징 8건), `tests/game-data.test.ts` 6/6 통과. Node 24.18.0, ICU 78.3, tz 2026b, 미국 동부 시간대와 그레고리력으로 확인했다.
+- `stage4-check.log`의 잘못된 시험 인자 타입을 고쳐 컨텍스트 시험 전체의 타입 검사를 통과했다. 같은 시점의 `testing/calculation` 누락과 `multi-world-scenes` 참조 오류는 병행 변경으로 분리하고 전체 검사와 코어 빌드는 다시 확인한다.
+- 다음 명령은 `node --import tsx --test tests/context-inventory.test.ts`다. 한 게임의 수량 질의와 실제 Screen 세 개를 연결한다.
+
 ## 2026-12-23 02:52 KST · 3단계 · 일괄 변경과 자원 수명 통과
 
 - `scope.preview`에서 준비한 후보를 안전한 경계에서 확정한다. `transitions`는 마운트별 자원과 진행 중인 요청을 관리한다. `runTask` 재시도, 대체 후보, 마지막 소비자 해제, 확정 후 통지 실패, 늦은 응답, 표시 준비 중 게임 입력 변경, 별도 범위와 대기열을 시험했다.

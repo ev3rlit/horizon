@@ -387,6 +387,10 @@
       "types": "./dist/core/context/index.d.ts",
       "import": "./dist/core/context/index.js"
     },
+    "./localization": {
+      "types": "./dist/core/localization/index.d.ts",
+      "import": "./dist/core/localization/index.js"
+    },
     "./signals": {
       "types": "./dist/core/signals/index.d.ts",
       "import": "./dist/core/signals/index.js"
