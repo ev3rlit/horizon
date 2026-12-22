@@ -70,7 +70,7 @@ function Workspace({ client, frame, linked }: { client: Client; frame: WorldFram
             />
           ))}
         </div>
-        <Inputs row={row} run={run} />
+        <Inputs frame={frame} row={row} run={run} />
         <Journal frame={frame} row={row} tab={tab} choose={setTab} output={output} run={run} />
       </div>
       <Inspector frame={frame} row={row} run={run} />

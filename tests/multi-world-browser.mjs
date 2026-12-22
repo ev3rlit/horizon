@@ -308,6 +308,27 @@ await onSite('game', async ({ page, cli, click, capture, save, report, workers, 
   assert.equal((await cli(['pause', 'game@1'], 1)).code, 'world.stale')
   await visible('#field[data-rejected="0"][data-equipped="1"][data-helm="2"]')
   await capture('11-restored')
+  // Miss a reply on purpose. Regranting it must reconcile the preview
+  // without an extra equip or a second manual tick on the paused battle.
+  const restoredId = 'game@' + h.generation
+  const reply = ['worn', '--from', restoredId, '--to', 'preview@2']
+  await choose(1)
+  await click('#confirm')
+  await visible('#sell')
+  await cli(['disconnect', ...reply])
+  await cli(['step', restoredId, '--ticks', '1'])
+  await advancePreview()
+  const completed = await cli(['snapshot', restoredId])
+  assert.equal((await cli(['inspect', 'preview@2'])).values['Knight.waiting'], 1)
+  await cli(['connect', ...reply])
+  await visible('[data-helmet="2"]:enabled')
+  const recovered = await cli(['inspect', 'preview@2'])
+  assert.equal(recovered.values['Knight.waiting'], 0)
+  assert.equal(recovered.values['Knight.confirmed'], 1)
+  const equippedAfterReconnect = (await cli(['inspect', restoredId])).values['Knight.equipped']
+  assert.equal(equippedAfterReconnect, 2)
+  assert.deepEqual(await cli(['snapshot', restoredId]), completed)
+  await save('reconnected', { completed, recovered })
   await save('comparison', { headless, applied, denied, success, rejected, rows })
   const final = await stop()
   return {
@@ -321,6 +342,7 @@ await onSite('game', async ({ page, cli, click, capture, save, report, workers, 
     workers: workers.length,
     rows,
     restored: h,
+    equippedAfterReconnect,
     final,
   }
 })

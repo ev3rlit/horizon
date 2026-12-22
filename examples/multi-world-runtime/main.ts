@@ -9,7 +9,7 @@ import {
 } from 'everlight-engine/worlds'
 import { webWorldPool } from 'everlight-engine/worlds/web'
 import { assetHost } from './render.js'
-import { cast } from './cast.js'
+import { cast, equipmentControls } from './cast.js'
 import { connectHost } from './bridge.js'
 import { el, mountViews, options, helms, setText, showTime, timecode } from './presentation.js'
 
@@ -74,21 +74,10 @@ async function main() {
 
   function changed(op: string) {
     if (!['create', 'restore', 'reset', 'fork', 'dispose', 'connect', 'disconnect'].includes(op)) return
-    refresh(op)
     const old = observed
+    refresh(op, (target, helmet) => post(target, 'sync', helmet))
     observe()
-    const h = game()
-    if (old !== observed) {
-      latest = ''
-      if (h && !live.snapshot(h).inbox.some((item) => item.event === 'equip')) {
-        const equipped = live.inspect(h).values['Knight.helm']
-        // The host may refresh only the recipients still allowed to see
-        // equipment. A full inbox is a separate, observable post failure.
-        for (const target of [linked('worn') && preview(), linked('updated') && ui()])
-          if (target && ['running', 'paused'].includes(live.inspect(target).status))
-            post(target, 'sync', equipped)
-      }
-    }
+    if (old !== observed) latest = ''
     views.refresh()
   }
   function dispatch(command: WorldCommand) {
@@ -330,20 +319,17 @@ async function main() {
     showTime('preview-time', mirror.time)
     const locale = live.inspectContext('language', p).value
     setText('preview-locale', locale === 'ja' ? '試着' : locale === 'en' ? 'Preview' : '미리보기')
-    const waiting = mirror.values['Knight.waiting'] === 1
+    const { connected, waiting, canEdit, dirty, canRequest } = equipmentControls(
+      battle,
+      mirror,
+      rack,
+      linked,
+    )
     const pending = waiting && paused
-    const connected = ['select', 'equip', 'worn', 'refused', 'updated', 'cancelled'].every(linked)
-    const canEdit =
-      connected &&
-      rack?.status === 'running' &&
-      mirror.status === 'running' &&
-      !waiting &&
-      (active || paused)
     const selected = mirror.values['Knight.helm']
-    const dirty = selected !== mirror.values['Knight.confirmed']
     for (const option of options) option.disabled = !canEdit
     button('cancel').disabled = !canEdit || !dirty
-    button('confirm').disabled = !canEdit || !dirty || selected !== rack?.values['Rack.helm']
+    button('confirm').disabled = !canRequest
     button('sell').hidden = !pending
     if (!waiting) button('sell').disabled = false
     const message = !connected

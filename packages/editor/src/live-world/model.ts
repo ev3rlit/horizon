@@ -5,7 +5,7 @@ import {
   type WorldFrame,
   type WorldHandle,
 } from '../../../../src/engine/worlds'
-import { cast } from '../../../../examples/multi-world-runtime/cast'
+import { cast, equipmentControls, matchesRole } from '../../../../examples/multi-world-runtime/cast'
 
 export type Row = WorldFrame['worlds'][number]
 export type Index = 0 | 1
@@ -44,6 +44,19 @@ export const titles: Record<string, string> = {
   menu: '장비 선택',
 }
 export { helmets } from '../../../../examples/multi-world-runtime/cast'
+
+// Only the three example roles share the game UI's equipment workflow.
+// Manually created instances and isolated branches accept raw test inputs.
+export function equipment(frame: WorldFrame, selected: Row) {
+  const assigned = (row: Row) => row.mode === 'live' && matchesRole(row.definition, row.handle.id)
+  if (selected.definition === 'battle' || !assigned(selected)) return
+  const roles = frame.worlds.filter(assigned)
+  const role = (definition: string) => roles.find((row) => row.definition === definition)
+  const bound = (h: WorldHandle) => roles.some((row) => address(row.handle) === address(h))
+  return equipmentControls(role('battle'), role('preview'), role('menu'), (id) =>
+    frame.connections.some((edge) => edge.route === id && bound(edge.from) && bound(edge.to)),
+  )
+}
 export type Control = 'start' | 'resume' | 'pause' | 'step' | 'stop' | 'reset' | 'dispose'
 export function available(row: Row | undefined, op: Control, manual = false) {
   if (!row) return false
@@ -83,7 +96,9 @@ export function standalone(project: unknown) {
         result.ok &&
         ['create', 'restore', 'reset', 'dispose', 'fork', 'connect', 'disconnect'].includes(command.op)
       )
-        refresh(command.op)
+        refresh(command.op, (target, value) => {
+          manager.dispatch({ op: 'post', event: 'sync', target, value })
+        })
       return result
     },
     close: () => live.close(),

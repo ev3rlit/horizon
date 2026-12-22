@@ -15,7 +15,16 @@ import {
   X,
 } from 'lucide-react'
 import type { WorldFrame } from '../../../../src/engine/worlds'
-import { address, available, helmets, statuses, titles, type Row, type Control } from './model'
+import {
+  address,
+  available,
+  equipment,
+  helmets,
+  statuses,
+  titles,
+  type Row,
+  type Control,
+} from './model'
 import type { Run } from './Inspector'
 
 export function Registry({
@@ -222,11 +231,13 @@ export function Toolbar({ frame, row, run }: { frame: WorldFrame; row?: Row; run
   )
 }
 
-export function Inputs({ row, run }: { row?: Row; run: Run }) {
+export function Inputs({ frame, row, run }: { frame: WorldFrame; row?: Row; run: Run }) {
   if (!row) return null
   const target = row.handle
   const post = (event: string, value = 1) => run({ op: 'post', target, event, value })
   const disabled = !['running', 'paused', 'ready'].includes(row.status)
+  const gear = equipment(frame, row)
+  const locked = disabled || gear?.canEdit === false
   return (
     <div className="mw-inputs">
       <span>입력</span>
@@ -242,22 +253,38 @@ export function Inputs({ row, run }: { row?: Row; run: Run }) {
           </button>
         </>
       ) : row.definition === 'preview' ? (
-        <button className="button" disabled={disabled} onClick={() => post('confirm')}>
+        <button
+          className="button"
+          disabled={disabled || gear?.canRequest === false}
+          onClick={() => post('confirm')}
+        >
           장착 요청
         </button>
       ) : (
         <>
           {[1, 2, 3].map((n) => (
-            <button key={n} className="button" disabled={disabled} onClick={() => post('choose', n)}>
+            <button key={n} className="button" disabled={locked} onClick={() => post('choose', n)}>
               {helmets[n]}
             </button>
           ))}
-          <button className="button" disabled={disabled} onClick={() => post('cancel')}>
+          <button
+            className="button"
+            disabled={locked || gear?.dirty === false}
+            onClick={() => post('cancel')}
+          >
             취소
           </button>
         </>
       )}
-      <code>{row.mode === 'prediction' ? '예측 · 수동 진행' : '대기 ' + row.pending}</code>
+      <code>
+        {row.mode === 'prediction'
+          ? '예측 · 수동 진행'
+          : gear?.connected === false
+            ? '장비 연결 끊김'
+            : gear?.waiting
+              ? '장착 판정 대기'
+              : '대기 ' + row.pending}
+      </code>
     </div>
   )
 }
