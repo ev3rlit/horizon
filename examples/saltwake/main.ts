@@ -1,35 +1,362 @@
 import './style.css'
-import { harbor } from './harbor'
+import { harbor, type Harbor, type Order } from './harbor'
 import { chimes } from './chimes'
-import { sea } from './sea'
-import { lanes } from './chart'
-const game = harbor(),
-  scene = sea(document.querySelector('canvas')!),
-  sound = chimes()
-const id = (name: string) => document.getElementById(name)!
-const button = (name: string) => id(name) as HTMLButtonElement
+import { sea, vertical } from './sea'
+import { cover } from './cover'
+import { setupOrders } from './orders'
+import { lanes, reefs, height, width, waterway, type Lane } from './chart'
+import { bellPrice, emplacements, hulls, stepSeconds, watches } from './fleets'
+import { icon, type Glyph } from './glyphs'
+
+const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
+const id = (name: string) => find<HTMLElement>('#' + name)
+const btn = (name: string) => find<HTMLButtonElement>('#' + name)
+const label = (element: Element, value: string) => {
+  if (element.textContent !== value) element.textContent = value
+}
+const hidden = (element: HTMLElement, off: boolean) => {
+  if (element.hidden !== off) element.hidden = off
+}
+const disabled = (name: string, off: boolean) => {
+  const b = btn(name)
+  if (b.disabled !== off) b.disabled = off
+}
+const guide = find<HTMLDialogElement>('#guide'),
+  ending = find<HTMLDialogElement>('#ending')
+const slot = 'everlight.saltwake.harbor.v1'
+for (const el of document.querySelectorAll<HTMLElement>('[data-icon]'))
+  el.innerHTML = icon(el.dataset.icon as Glyph)
+const sound = chimes(),
+  page = cover(find('#cover'))
+let scene: ReturnType<typeof sea> | undefined
+let game: Harbor | undefined, menu: ReturnType<typeof setupOrders> | undefined
+let speed = 1,
+  clock = 0,
+  prev = performance.now(),
+  raf = 0
+let noticeUntil = 0,
+  oldMode = '',
+  status = '',
+  selection = -1
+try {
+  btn('resume').hidden = !localStorage.getItem(slot)
+} catch {}
+function toast(message: string) {
+  label(id('toast'), message)
+  id('toast').hidden = false
+  noticeUntil = Math.max(prev, performance.now()) + 2050
+}
 window.addEventListener('pointerdown', sound.unlock)
 window.addEventListener('keydown', sound.unlock)
-for (const l of lanes) button(l).onclick = () => game.ring(l)
-button('start').onclick = () => game.start()
-button('sound').onclick = () => (id('sound').textContent = sound.toggle() ? '소리 켜짐' : '소리 꺼짐')
-let prev = performance.now(),
-  elapsed = 0
-function frame(now: number) {
-  elapsed += Math.max(0, Math.min(0.25, (now - prev) / 1000))
-  prev = now
-  while (elapsed >= 0.05) {
-    game.tick()
-    elapsed -= 0.05
-  }
-  const events = game.events.splice(0)
-  for (const e of events) sound.play(e)
-  scene.draw(game, now / 1000, events)
-  button('start').disabled = game.state.phase !== 'plan'
-  for (const l of lanes)
-    button(l).disabled = !game.light.read('Echo') || !game.state.fleet.some((s) => s.lane === l)
-  id('lamp').textContent = '불빛 ' + game.light.read('Health') + ' / 8'
-  id('shipcount').textContent = '종소리 ' + game.light.read('Echo')
-  requestAnimationFrame(frame)
+btn('book').onclick = () => guide.showModal()
+btn('sound').onclick = () => {
+  const on = sound.toggle()
+  btn('sound').innerHTML = icon(on ? 'sound' : 'mute')
+  btn('sound').setAttribute('aria-label', (btn('sound').title = on ? '소리 끄기' : '소리 켜기'))
 }
-requestAnimationFrame(frame)
+btn('save').onclick = () => {
+  if (!game || game.terminal() || menu?.focus) return
+  if (game.state.phase === 'sailing') game.pause()
+  try {
+    localStorage.setItem(slot, JSON.stringify(game.run.snapshot()))
+    toast('항해 저장 완료 · ' + (game.state.watch + 1) + '번째 밀물')
+  } catch {
+    toast('저장하지 못했어요 · 브라우저 저장 공간 확인')
+  }
+}
+function close(message?: string) {
+  const spot = selection
+  menu?.clear()
+  selection = -1
+  id('orders').hidden = true
+  id('bridge').hidden = false
+  if (message) toast(message)
+  if (spot >= 0) btn('reef-' + spot).focus({ preventScroll: true })
+  status = ''
+  if (game) update(game)
+}
+function select(o: Order) {
+  if (!game || game.terminal() || guide.open || !menu) return
+  selection = o.op === 'ring' ? -1 : o.spot
+  menu.open(o)
+  id('orders').hidden = false
+  id('bridge').hidden = true
+  id('toast').hidden = true
+  status = ''
+  update(game)
+}
+function pick(spot: number) {
+  const t = game?.towerAt(spot)
+  if (menu?.focus && selection === spot) {
+    close()
+    return
+  }
+  select(t ? { op: 'upgrade', spot, id: t.id } : { op: 'build', spot, kind: 'bolt' })
+}
+function toll(lane: Lane) {
+  if (!game || menu?.focus) return
+  const command: Order = { op: 'ring', lane }
+  const blocked = game.reason(command)
+  if (blocked) toast(blocked)
+  else select(command)
+}
+function start() {
+  if (!game || game.terminal() || menu?.focus || guide.open) return
+  if (game.state.phase === 'plan') game.start()
+  else game.pause()
+  clock = 0
+  update(game)
+}
+btn('start').onclick = start
+btn('pause').onclick = start
+btn('speed').onclick = () => {
+  speed = speed === 1 ? 2 : speed === 2 ? 3 : 1
+  label(btn('speed'), '×' + speed)
+}
+for (const lane of lanes) btn(lane).onclick = () => toll(lane)
+window.addEventListener('blur', () => {
+  if (game?.state.phase === 'sailing') game.pause()
+})
+const plots = reefs.map((p, i) => {
+  const b = document.createElement('button')
+  b.id = 'reef-' + i
+  b.className = 'plot'
+  b.style.setProperty('--x', (p.x * 100) / width + '%')
+  b.style.setProperty('--y', (p.y * 100) / height + '%')
+  b.innerHTML = '<i></i>'
+  b.onclick = () => pick(i)
+  id('plots').append(b)
+  return b
+})
+function leave() {
+  game?.run.dispose()
+  menu?.clear()
+  sound.reset()
+  scene?.reset()
+}
+function enter(next: Harbor) {
+  if (!game) {
+    id('home').hidden = true
+    find('main').hidden = false
+    document.body.classList.add('playing')
+    find('.tools').append(id('utility'))
+    page.dispose()
+    scene = sea(find('#water'))
+  }
+  leave()
+  game = next
+  ending.close()
+  menu = setupOrders(game, id('orders'), close)
+  speed = 1
+  clock = 0
+  oldMode = ''
+  status = ''
+  selection = -1
+  noticeUntil = 0
+  label(btn('speed'), '×1')
+  close()
+  id('toast').hidden = true
+}
+btn('new').onclick = () => enter(harbor())
+btn('resume').onclick = () => {
+  try {
+    const next = harbor(JSON.parse(localStorage.getItem(slot) ?? 'null'))
+    if (next.terminal()) {
+      next.run.dispose()
+      throw Error('finished')
+    }
+    enter(next)
+  } catch {
+    label(id('opening'), '저장된 항해를 열 수 없습니다. 새 항로로 출발하세요.')
+  }
+}
+btn('again').onclick = () => enter(harbor(undefined, game!.state.seed))
+btn('other').onclick = () => enter(harbor(undefined, (game!.state.seed % 999999) + 1))
+ending.oncancel = (e) => e.preventDefault()
+window.addEventListener('keydown', (e) => {
+  if (e.repeat && (e.code === 'Space' || e.code === 'Enter')) e.preventDefault()
+  if (e.repeat || e.metaKey || e.altKey || e.ctrlKey || guide.open) return
+  if (ending.open) return
+  if (!game) {
+    if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) btn('new').click()
+    return
+  }
+  const digit = Number(e.key)
+  if (menu?.focus) {
+    if (e.code === 'Escape') close()
+    else if (
+      e.code === 'Enter' &&
+      (!(e.target instanceof HTMLButtonElement) || !id('orders').contains(e.target))
+    ) {
+      e.preventDefault()
+      btn('confirm').click()
+    } else if (digit >= 1 && digit <= 3)
+      id('orders').querySelectorAll<HTMLButtonElement>('[data-pick]')[digit - 1]?.click()
+  } else if (
+    e.code === 'Space' &&
+    !(e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible'))
+  ) {
+    e.preventDefault()
+    start()
+  } else if (e.code === 'KeyP' || (e.code === 'Escape' && game.state.phase !== 'plan')) start()
+  else if (digit >= 1 && digit <= 8) pick(digit - 1)
+  else if (e.code === 'KeyQ') toll('north')
+  else if (e.code === 'KeyE') toll('south')
+})
+function finish(g: Harbor) {
+  const won = g.state.phase === 'victory',
+    s = g.state
+  label(id('outcome'), won ? '제5야 · 동이 틀 무렵' : '제' + (s.watch + 1) + '야 · 꺼진 불빛')
+  label(ending.querySelector('h2')!, won ? '해협에 아침이 왔다' : '밀물에 잠긴 등대')
+  label(
+    id('epilogue'),
+    won
+      ? '마지막 파도가 잦아든다. 소금기 어린 불빛을 따라 고깃배들이 돌아온다.'
+      : hulls[s.lastBreach!].name +
+          ' 돌파 · ' +
+          (s.lastBreach === 'whale'
+            ? '강한 적을 조준하고 포대 앞에서 종으로 왕관을 깨세요.'
+            : s.watch === 2
+              ? '가운데에 불항아리를 세워 멀리 가기 전에 무리를 태우세요.'
+              : '두 물길이 만나는 암초를 지키고 가장 앞선 배를 되돌려 보세요.'),
+  )
+  label(id('tally'), '격침 ' + s.kills + '척　·　돌파 ' + s.escaped + '척　·　역류 ' + s.bells + '회')
+  ending.showModal()
+}
+function update(h: Harbor) {
+  const s = h.state,
+    planning = s.phase === 'plan',
+    stopped = s.phase === 'paused'
+  const ready = h.light.read('Echo'),
+    rest = h.cooldown(),
+    advice = watches[s.watch]
+  const available = !menu?.focus
+  const stats = [
+    h.run.tick,
+    s.phase,
+    s.watch,
+    s.kills,
+    s.towers.length,
+    ready,
+    selection,
+    h.light.read('Silver'),
+    vertical(),
+    available,
+  ].join()
+  if (stats === status) return
+  status = stats
+  if (oldMode !== s.phase) {
+    btn('pause').innerHTML = icon(stopped ? 'play' : 'pause')
+    btn('pause').setAttribute('aria-label', (btn('pause').title = stopped ? '계속하기' : '일시정지'))
+    btn('start').innerHTML = planning
+      ? '밀물 맞이' + icon('play')
+      : stopped
+        ? '계속하기' + icon('play')
+        : '정지' + icon('pause')
+    id('chart').classList.toggle('stopped', stopped)
+    oldMode = s.phase
+    if (h.terminal()) finish(h)
+  }
+  disabled('save', !available || h.terminal())
+  disabled('pause', !available || planning)
+  disabled('speed', !available)
+  label(id('lamp'), h.light.read('Health') + '/8')
+  label(id('silver'), String(h.light.read('Silver')))
+  label(id('echo'), ready + '/6')
+  label(id('watch'), s.watch + 1 + ' / ' + watches.length + '　' + advice.name)
+  const left = h.arrivals.length - s.sent + s.fleet.length
+  label(id('fleet'), stopped ? '작전 정지' : planning ? '선박 ' + left + '척' : '남은 배 ' + left + '척')
+  const fraction = 1 - left / h.arrivals.length
+  id('track').querySelector('i')!.style.width = 100 * fraction + '%'
+  for (const lane of lanes) {
+    const incoming = h.arrivals.slice(s.sent).filter((x) => x.lane === lane)
+    const count = s.fleet.filter((b) => b.lane === lane).length
+    const pending = incoming[0]
+    const text = planning ? incoming.length + '척' : h.view(lane) < 0 ? '역류 중' : count + '척'
+    const heading = (lane === 'north' ? '북' : '남') + ' · '
+    label(id(lane + '-count'), heading + text)
+    const b = btn(lane)
+    b.classList.toggle('dim', !count || rest > 0 || ready < bellPrice)
+    b.title = waterway[lane] + ' · ' + (pending ? '다음 ' + hulls[pending.hull].name : '진입 완료')
+    label(
+      b.querySelector('small')!,
+      rest > 0 ? rest.toFixed(1) + '초' : (lane === 'north' ? 'Q' : 'E') + ' · 3',
+    )
+  }
+  hidden(id('bridge').querySelector<HTMLElement>('.pair')!, planning)
+  const next = h.arrivals[s.sent]
+  const wave = next ? (next.lane === 'north' ? '북쪽 ' : '남쪽 ') + hulls[next.hull].name : '모두 진입'
+  const threat = s.fleet.find((b) => b.hull === 'whale')
+  const brief = planning
+    ? !s.towers.length
+      ? '빛나는 + 암초를 눌러 포대를 세우세요'
+      : s.watch === 0
+        ? '두 물길에서 등대를 지키세요'
+        : '다음 밀물 · ' + advice.name
+    : (stopped ? '작전 정지　·　' : '') + (next ? '다음 배 · ' : '') + wave
+  label(id('brief'), brief)
+  const tip = planning
+    ? advice.tip
+    : threat
+      ? '왕관고래는 종에 멈추며 4초간 갑주를 잃습니다.'
+      : '종소리 3개로 한 물길을 3초간 역류 · 5척 격침마다 +1'
+  label(id('tip'), tip)
+  hidden(id('boss'), !threat)
+  if (threat) {
+    id('boss').querySelector('i')!.style.width = (h.health(threat) / hulls.whale.hp) * 100 + '%'
+    label(
+      id('boss').querySelector('span')!,
+      h.actor(threat.id).read('Plate') === 0 ? '갑주 파괴' : String(h.health(threat)),
+    )
+  }
+  for (const [i, b] of plots.entries()) {
+    const tower = h.towerAt(i),
+      name = tower ? emplacements[tower.kind].name + (tower.tier ? ' 2단계' : ' 1단계') : '빈 암초'
+    const hint = i + 1 + '번 ' + name
+    if (b.title !== hint) {
+      b.title = hint
+      b.setAttribute('aria-label', hint)
+    }
+    b.classList.toggle('filled', !!tower)
+    b.classList.toggle('selected', selection === i)
+  }
+}
+function frame(now: number) {
+  const dt = Math.max(0, Math.min(0.25, (now - prev) / 1000))
+  prev = now
+  if (!game) page.draw(now / 1000)
+  else {
+    const s = game.state
+    if (!menu?.focus && !guide.open && s.phase === 'sailing') {
+      clock += dt * speed
+      while (clock + 1e-8 >= stepSeconds && s.phase === 'sailing') {
+        game.tick()
+        clock -= stepSeconds
+      }
+      sound.music(s.watch === 4)
+    }
+    const events = game.events.splice(0)
+    for (const e of events) {
+      sound.play(e)
+      if (e.kind === 'harvest') toast('밀물 방어 · 은화 +18　종소리 +1')
+      if (e.kind === 'crown') toast('왕관 파괴 · 4초 동안 갑주 해제')
+      if (e.kind === 'arrival') toast('등대 돌파 · 불빛 −' + e.value)
+    }
+    if (now >= noticeUntil) hidden(id('toast'), true)
+    scene!.draw(game, now / 1000, events, menu?.focus)
+    update(game)
+  }
+  raf = requestAnimationFrame(frame)
+}
+raf = requestAnimationFrame(frame)
+function dispose() {
+  cancelAnimationFrame(raf)
+  leave()
+  scene?.dispose()
+  page.dispose()
+  sound.dispose()
+}
+window.addEventListener('pagehide', (e) => {
+  if (!e.persisted) dispose()
+})
+import.meta.hot?.dispose(dispose)

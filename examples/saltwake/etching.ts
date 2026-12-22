@@ -55,7 +55,7 @@ export function fade(c: Brush, y: number, end: number, colors: string[]) {
   colors.forEach((k, i) => g.addColorStop(i / (colors.length - 1), k))
   return g
 }
-function offshore(c: Brush, p: Point, s: number, variant: number) {
+function offshore(c: Brush, p: Point, s: number, variant: number, spin: number) {
   local(
     c,
     p,
@@ -97,6 +97,7 @@ function offshore(c: Brush, p: Point, s: number, variant: number) {
       }
     },
     s,
+    spin,
   )
 }
 export function trail(c: Brush, lane: Lane, stroke: string, w: number) {
@@ -106,7 +107,7 @@ export function trail(c: Brush, lane: Lane, stroke: string, w: number) {
   c.lineWidth = w
   c.stroke()
 }
-function coast(c: Brush) {
+function coast(c: Brush, spin: number) {
   const sea = fade(c, 0, height, ['#061b35', '#0a4560', '#0c6570', '#0f5666', '#082843', '#061530'])
   c.fillStyle = sea
   c.fillRect(0, 0, width, height)
@@ -169,19 +170,19 @@ function coast(c: Brush) {
     [87, 306, 0.39],
     [876, 76, 0.31],
   ]) {
-    offshore(c, { x, y }, s, x % 5)
+    offshore(c, { x, y }, s, x % 5, spin)
   }
-  for (const [i, p] of reefs.entries()) offshore(c, p, 1.02, i)
-  offshore(c, { x: 985, y: 322 }, 1.98, 0)
-  offshore(c, { x: 1036, y: 325 }, 0.74, 1)
-  offshore(c, { x: 943, y: 340 }, 0.57, 2)
+  for (const [i, p] of reefs.entries()) offshore(c, p, 1.02, i, spin)
+  offshore(c, { x: 985, y: 322 }, 1.98, 0, spin)
+  offshore(c, { x: 1036, y: 325 }, 0.74, 1, spin)
+  offshore(c, { x: 943, y: 340 }, 0.57, 2, spin)
   const shade = c.createRadialGradient(530, 308, 260, 530, 308, 605)
   shade.addColorStop(0, '#010d2300')
   shade.addColorStop(1, '#010e2375')
   c.fillStyle = shade
   c.fillRect(0, 0, width, height)
 }
-export function plate(ratio: number) {
+export function plate(ratio: number, vertical: boolean) {
   const layer = document.createElement('canvas')
   layer.width = Math.round(width * ratio)
   layer.height = Math.round(height * ratio)
@@ -189,14 +190,14 @@ export function plate(ratio: number) {
   c.scale(ratio, ratio)
   c.lineJoin = 'round'
   c.lineCap = 'round'
-  coast(c)
+  coast(c, vertical ? Math.PI / 2 : 0)
   return layer
 }
-export function lighthouse(c: Brush, t: number, lit: boolean) {
+export function lighthouse(c: Brush, t: number, lit: boolean, vertical: boolean) {
   const lamp = { x: beacon.x + 20, y: beacon.y - 123 }
   c.save()
   c.translate(lamp.x, lamp.y)
-  c.rotate(Math.sin(t * 0.46) * 0.67)
+  c.rotate((vertical ? -Math.PI / 2 : 0) + Math.sin(t * 0.46) * 0.67)
   const beam = c.createLinearGradient(0, 0, -760, 0)
   beam.addColorStop(0, lit ? '#fff1a891' : '#e4715733')
   beam.addColorStop(1, '#fff4b200')

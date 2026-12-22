@@ -7,20 +7,109 @@
     <meta name="theme-color" content="#071c2c" />
   </head>
   <body>
-    <main>
-      <header>
+    <div id="home">
+      <canvas id="cover" aria-hidden="true"></canvas>
+      <section>
+        <div class="insignia"><i></i><span data-icon="light"></span><i></i></div>
+        <p class="name">SALTWAKE</p>
         <h1>소금등대</h1>
-        <strong id="shipcount"></strong><strong id="lamp"></strong><button id="sound">소리 켜짐</button>
+        <p class="story">두 물길에 포대를 세우고<br />다섯 번의 밀물에서 불빛을 지키세요.</p>
+        <div class="welcome">
+          <button class="gold" id="new">등대 지키기<span data-icon="arrow"></span></button>
+          <button id="resume" hidden>항해 이어가기</button>
+        </div>
+        <small id="opening" role="status"></small>
+      </section>
+    </div>
+    <main hidden>
+      <header>
+        <strong class="crest"><span data-icon="light"></span>소금등대</strong>
+        <div class="stat health" aria-label="등대 불빛">
+          <span data-icon="light"></span><b id="lamp"></b><small>불빛</small>
+        </div>
+        <div class="stat price" aria-label="은화">
+          <span data-icon="silver"></span><b id="silver"></b><small>은화</small>
+        </div>
+        <div class="stat chime" aria-label="종소리">
+          <span data-icon="bell"></span><b id="echo"></b><small>종소리</small>
+        </div>
+        <div class="tools">
+          <button id="speed" title="진행 속도">×1</button>
+          <button id="pause" aria-label="일시정지" title="일시정지 · Space" data-icon="pause"></button>
+          <button id="save" aria-label="항해 저장" title="항해 저장" data-icon="save"></button>
+        </div>
       </header>
-      <article>
-        <canvas aria-label="북쪽과 남쪽 물길이 동쪽의 소금등대로 이어지는 해협"></canvas>
-      </article>
+      <div id="chart">
+        <canvas id="water" aria-label="등대로 향하는 두 물길과 여덟 암초"></canvas>
+        <div id="plots"></div>
+        <div id="current"><strong id="watch"></strong><span id="fleet"></span></div>
+        <div id="track"><i></i></div>
+        <div id="north-count" class="flag"></div>
+        <div id="south-count" class="flag"></div>
+        <div id="boss" hidden>
+          <b>왕관고래</b>
+          <div><i></i></div>
+          <span></span>
+        </div>
+      </div>
       <footer>
-        <div><b>밀물종</b><span id="help">종을 울리면 한 물길이 3초간 거꾸로 흐릅니다.</span></div>
-        <button id="north">북쪽 역류</button><button id="south">남쪽 역류</button>
-        <button id="start">밀물 맞이</button>
+        <section id="bridge">
+          <div class="detail">
+            <strong id="toast" role="status" hidden></strong>
+            <strong id="brief"></strong>
+            <p id="tip"></p>
+          </div>
+          <div class="pair">
+            <button id="north" class="tide">
+              <span data-icon="bell"></span><b>북쪽 역류</b><small>Q</small>
+            </button>
+            <button id="south" class="tide">
+              <span data-icon="bell"></span><b>남쪽 역류</b><small>E</small>
+            </button>
+          </div>
+          <button id="start" class="gold">밀물 맞이<span data-icon="play"></span></button>
+        </section>
+        <section id="orders" hidden></section>
       </footer>
     </main>
+    <div id="utility">
+      <button id="book" title="항해 안내" data-icon="book" aria-label="항해 안내"></button>
+      <button id="sound" title="소리 끄기" data-icon="sound" aria-label="소리 끄기"></button>
+    </div>
+    <dialog id="guide">
+      <div class="insignia"><i></i><span data-icon="wave"></span><i></i></div>
+      <h2>등대지기의 수첩</h2>
+      <p>
+        <strong>항로를 지키세요.</strong> 선박이 등대에 닿으면 불빛이 줄어듭니다. 다섯 번째 밀물까지 한
+        칸이라도 남겨야 합니다.
+      </p>
+      <p>
+        <strong>황금빛 + 를 누르세요.</strong> 원하는 건물과 사거리를 보고 건설하세요. 물길이 가까운
+        가운데 두 섬에서 작살탑과 불항아리로 시작해 보세요.
+      </p>
+      <p>
+        <strong>포대를 다시 누르면</strong> 강화하거나, 선두와 체력 높은 적 중 누굴 먼저 쏠지 바꿀 수
+        있어요. 판매하면 은화의 65%를 돌려받습니다.
+      </p>
+      <p>
+        <strong>함선 5척마다 종소리 +1.</strong> 3개를 써서 한 물길을 3초간 되돌립니다. 왕관고래는
+        멈추면서 4초간 갑주가 깨집니다.
+      </p>
+      <p>
+        건설과 역류 선택 중에는 시간이 멈춰요. 저장하면 같은 브라우저와 같은 파일에서 이어갈 수 있습니다.
+      </p>
+      <p class="keys">1~8 암초 · Q / E 역류 · P 출항과 정지 · Esc 취소</p>
+      <form method="dialog"><button class="gold">확인</button></form>
+    </dialog>
+    <dialog id="ending">
+      <div class="insignia"><i></i><span data-icon="light"></span><i></i></div>
+      <p id="outcome"></p>
+      <h2></h2>
+      <p id="epilogue"></p>
+      <p id="tally"></p>
+      <button class="gold" id="again">같은 항로 다시 도전</button>
+      <button id="other">새 항로 열기</button>
+    </dialog>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

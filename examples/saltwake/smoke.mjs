@@ -1,0 +1,290 @@
+import assert from 'node:assert/strict'
+import { offline } from '../../scripts/offline-play.mjs'
+import { measure } from '../../scripts/play-metrics.mjs'
+const session = await offline('Saltwake')
+const { click, advance, press, capture, log } = session
+const measuring = process.argv.includes('--measure')
+const inspect = () =>
+  session.page.evaluate(() => {
+    const value = (k) => document.querySelector(k)?.textContent.trim()
+    return {
+      watch: value('#watch'),
+      fleet: value('#fleet'),
+      light: value('#lamp'),
+      silver: value('#silver'),
+      echo: value('#echo'),
+      boss: value('#boss span'),
+      north: value('#north-count'),
+      south: value('#south-count'),
+      towers: [...document.querySelectorAll('.filled')].map((e) => e.title),
+      ending: document.querySelector('#ending').open ? value('#ending h2') : null,
+    }
+  })
+async function checkpoint(name) {
+  await click('#save')
+  await advance(0)
+  assert.match(await session.page.locator('#toast').innerText(), /저장 완료/)
+  const match = await inspect()
+  await capture(name + '-saved')
+  log({ save: name, match })
+  await restore(match, name)
+  return match
+}
+async function restore(match, name) {
+  await session.open()
+  await click('#resume')
+  await advance(0)
+  assert.deepEqual(await inspect(), match)
+  assert.equal(await session.page.evaluate(() => window.playback.audio.started), 0)
+  await capture(name + '-restored')
+  log({ restore: match })
+}
+async function steps(n) {
+  if (n >= 5) await advance(250, Math.floor(n / 5))
+  if (n % 5) await advance((n % 5) * 50)
+}
+async function buy(spot, kind) {
+  await click('#reef-' + spot)
+  if (kind) await click('[data-pick=' + kind + ']')
+  else await click('[data-pick=upgrade]')
+  await advance(0)
+  if (!spot && kind === 'fire') await capture('mortar')
+  await click('#confirm')
+  await advance(0)
+}
+async function signal(lane) {
+  await click('#' + lane)
+  await advance(0)
+  const before = await inspect()
+  await click('#confirm')
+  await advance(0)
+  assert.equal(Number((await inspect()).echo.split('/')[0]), Number(before.echo.split('/')[0]) - 3)
+}
+async function normal(name, action) {
+  for (const trial of ['a', 'b', 'live'])
+    await measure(
+      session,
+      name + '-' + trial,
+      async (page) => {
+        await click('#resume')
+        await page.waitForTimeout(300)
+        await action(page)
+        log({ realTime: name, trial, match: await inspect() })
+      },
+      {
+        record: trial === 'live',
+        ready: async (page) => {
+          await page.locator('#resume').waitFor()
+          await page.waitForTimeout(260)
+        },
+      },
+    )
+}
+async function retry() {
+  await click('#again')
+  await advance(0)
+  const fresh = await inspect()
+  assert.equal(fresh.light, '8/8')
+  assert.equal(fresh.silver, '98')
+  assert.equal(fresh.echo, '3/6')
+  assert.deepEqual(fresh.towers, [])
+  assert.equal(fresh.ending, null)
+  await session.page.waitForFunction(() => !window.playback.audio.live, null, {
+    polling: 25,
+    timeout: 3000,
+  })
+  await session.resources()
+}
+async function touch() {
+  for (const [name, width, height] of [
+    ['portrait', 390, 844],
+    ['small', 360, 640],
+    ['landscape', 844, 390],
+    ['tablet', 768, 840],
+  ]) {
+    await session.open({ viewport: { width, height }, hasTouch: true, reducedMotion: 'reduce' })
+    const check = async (state) => {
+      await advance(100)
+      await session.layout(name + '-' + state, 'button,.detail')
+    }
+    await check('home')
+    await click('#sound', true)
+    await click('#new', true)
+    await check('plan')
+    await click('#reef-2', true)
+    await click('[data-pick=fire]', true)
+    await check('pick')
+    await click('#confirm', true)
+    await click('#reef-5', true)
+    await click('#confirm', true)
+    await click('#start', true)
+    await advance(200, 18)
+    await check('fleet')
+    await click('#north', true)
+    await check('preview')
+    await click('#confirm', true)
+    await advance(100, 4)
+    await check('reverse')
+    assert.match((await inspect()).north, /역류/)
+    assert.equal(await session.page.evaluate(() => window.playback.audio.started), 0)
+    await click('#sound', true)
+    assert.ok(await session.page.evaluate(() => window.playback.audio.started > 0))
+  }
+}
+async function main() {
+  await session.open()
+  log({ seed: 73 })
+  await session.layout('home')
+  await click('#book')
+  await capture('guide')
+  await click('#guide button')
+  await click('#new')
+  await advance(0)
+  await session.layout('first')
+  const first = await inspect()
+  await click('#reef-2')
+  await click('[data-pick=fire]')
+  await advance(0)
+  await session.layout('build')
+  await press('Escape')
+  await advance(0)
+  assert.deepEqual(await inspect(), first)
+  assert.equal(await session.page.evaluate(() => window.playback.audio.started), 0)
+  await buy(2, 'fire')
+  await buy(5, 'bolt')
+  await capture('batteries')
+  await click('#reef-1')
+  assert.match(await session.page.locator('#confirm').textContent(), /부족/)
+  await click('#cancel')
+  const choices = [
+    { invest: [], bells: [[295, 'south']], duration: 396 },
+    { invest: [[2]], bells: [[153, 'south']], duration: 522 },
+    {
+      invest: [[5]],
+      bells: [
+        [213, 'north'],
+        [364, 'south'],
+        [505, 'south'],
+      ],
+      duration: 558,
+    },
+    {
+      invest: [
+        [4, 'bolt'],
+        [7, 'bolt'],
+      ],
+      bells: [[288, 'north']],
+      duration: 653,
+    },
+    {
+      invest: [[3, 'bolt'], [6, 'bolt'], [4]],
+      bells: [
+        [216, 'north'],
+        [296, 'north'],
+      ],
+      duration: 806,
+    },
+  ]
+  for (const [i, w] of choices.entries()) {
+    for (const lot of w.invest) await buy(...lot)
+    const f = await inspect()
+    log({ wave: i + 1, f })
+    console.log('sail', i + 1, f.silver, f.light, f.echo)
+    assert.ok(f.watch.startsWith(String(i + 1) + ' / 5'))
+    await click('#start')
+    let at = 0
+    async function until(target) {
+      assert.ok(target >= at)
+      await steps(target - at)
+      at = target
+    }
+    if (!i) {
+      await until(100)
+      await capture('first-shot')
+      await press('KeyQ')
+      await advance(0)
+      const f = await inspect()
+      await advance(250, 10)
+      assert.deepEqual(f, await inspect())
+      await press('Escape')
+      assert.deepEqual(f, await inspect())
+    }
+    if (i === 2) {
+      await until(159)
+      await session.layout('crowd')
+      const match = await checkpoint('crowd')
+      if (measuring) {
+        await normal('crossing', async (page) => {
+          await click('#pause')
+          await page.waitForTimeout(2410)
+          await click('#north')
+          await page.waitForTimeout(540)
+          await click('#confirm')
+          await page.waitForTimeout(3250)
+        })
+        await restore(match, 'after-metrics')
+      }
+      await click('#pause')
+    }
+    for (const [t, lane] of w.bells) {
+      await until(t)
+      if (i === 4 && t === 216) await capture('whale')
+      await signal(lane)
+    }
+    if (i === 4) {
+      await until(487)
+      await capture('critical')
+      const match = await checkpoint('bell')
+      if (measuring) {
+        await normal('last-bell', async (page) => {
+          await click('#north')
+          await page.waitForTimeout(720)
+          await click('#confirm')
+          await click('#pause')
+          await page.waitForTimeout(5070)
+        })
+        return
+      }
+      await click('#pause')
+      await steps(640)
+      const lost = await inspect()
+      log({ lost })
+      assert.equal(lost.ending, '밀물에 잠긴 등대')
+      assert.match(await session.page.locator('#epilogue').textContent(), /왕관고래/)
+      await capture('loss')
+      await retry()
+      await restore(match, 'second-chance')
+      await click('#north')
+      await advance(0)
+      await session.layout('ring-0')
+      await click('#confirm')
+      await click('#pause')
+      for (let n = 1; n <= 6; n++) {
+        await until(487 + n * 3)
+        await capture('ring-' + n)
+      }
+    }
+    await until(w.duration)
+  }
+  const victory = await inspect()
+  log({ victory })
+  assert.equal(victory.ending, '해협에 아침이 왔다')
+  assert.equal(victory.light, '8/8')
+  assert.match(await session.page.locator('#tally').textContent(), /109척/)
+  await session.layout('win')
+  await retry()
+  await capture('retry')
+  for (let j = 0; j < 3; j++) {
+    await click('#start')
+    await steps(700)
+    assert.equal((await inspect()).ending, '밀물에 잠긴 등대')
+    await retry()
+  }
+  await touch()
+  console.log('offline victory, breach and retries passed')
+}
+try {
+  await main()
+} finally {
+  await session.close()
+}

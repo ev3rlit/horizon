@@ -150,6 +150,30 @@ export async function offline(game, options = {}) {
         playback: await page.evaluate(() => ({ ...window.playback, step: undefined })),
       })
     },
+    async layout(name, selector = 'button') {
+      const result = await page.evaluate((query) => {
+        const doc = document.documentElement
+        const blocked = [...(document.querySelector('dialog[open]') ?? document).querySelectorAll(query)]
+          .filter((el) => {
+            const { x, y, width, height } = el.getBoundingClientRect()
+            return (
+              width > 0 &&
+              height > 0 &&
+              (el.scrollWidth > el.clientWidth + 1 ||
+                !el.contains(document.elementFromPoint(x + width / 2, y + height / 2)))
+            )
+          })
+          .map((el) => el.id || el.textContent.trim())
+        return {
+          overflowX: doc.scrollWidth - innerWidth,
+          overflowY: doc.scrollHeight - innerHeight,
+          blocked,
+        }
+      }, selector)
+      log({ layout: name, ...result })
+      await session.capture(name)
+      assert.deepEqual(result, { overflowX: 0, overflowY: 0, blocked: [] }, name)
+    },
     async resources() {
       await cdp.send('HeapProfiler.collectGarbage')
       const { usedSize, embedderHeapUsedSize, backingStorageSize } =
