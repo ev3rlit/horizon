@@ -164,3 +164,28 @@ test('a derived north tide restores one echo per second in predictions and resum
     }
   }
 })
+
+test('a bounty during a silver bonus survives a reload without making the bonus permanent', () => {
+  const bonus = s.effect('Loan', s.duration(s.seconds(12)), s.change('Silver', 10))
+  const variant = compileHarbor(s.install(rules, bonus))
+  const h = harbor(undefined, 73, variant)
+  try {
+    assert.ok(h.order({ op: 'build', kind: 'bolt', spot: 2 }))
+    assert.equal(h.light.apply('Loan').status, 'Succeeded')
+    assert.equal(h.light.read('Silver'), 66)
+    assert.ok(h.start())
+    for (let i = 0; i < 240 && !h.state.kills; i++) h.tick()
+    assert.equal(h.state.kills, 1)
+    assert.equal(h.light.read('Silver'), 69)
+    assert.equal(h.light.readBase('Silver'), 59)
+    const resumed = harbor(JSON.parse(JSON.stringify(h.run.snapshot())), 73, variant)
+    try {
+      resumed.run.advanceToTick(12_050_000)
+      assert.equal(resumed.light.read('Silver'), 56 + 3 * resumed.state.kills)
+    } finally {
+      resumed.run.dispose()
+    }
+  } finally {
+    h.run.dispose()
+  }
+})

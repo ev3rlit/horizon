@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { checkpoint, reference, restoreTrials } from '../../scripts/restore-trials.mjs'
 import { harbor, preview, upgradeSave } from './game.ts'
 import { buildings, lanes, reefs, watches } from './content.ts'
@@ -8,6 +9,30 @@ const control = await reference(
   new URL('./harbor.ts', import.meta.url),
 )
 const { voyage } = await reference(new URL('./pilots.ts', import.meta.url))
+
+// Pin the source when verifying the c91ea6e5–722a6014 release. Other historical
+// checkouts can still be exercised without the release-specific assertion.
+if (process.env.EVERLIGHT_BASELINE_RELEASE === '722a6014') {
+  const old = control.harbor()
+  try {
+    old.start()
+    old.tick()
+    const original = JSON.parse(JSON.stringify(old.run.snapshot()))
+    const hash = createHash('sha256').update(JSON.stringify(original.game)).digest('hex')
+    assert.equal(hash, '136b24b2bfd6ab377bba0d42016428b77c8e6ce9c001d65369fff79a93611f23')
+    const before = structuredClone(original)
+    const migrated = upgradeSave(original)
+    assert.notEqual(migrated, original)
+    assert.deepEqual(original, before)
+    assert.equal(upgradeSave(migrated), migrated)
+    const parameters = original.game.processors.find((p) => p.id === 'Harbor').parameters
+    parameters.program.data.base.x++
+    assert.equal(upgradeSave(original), original)
+    assert.throws(() => harbor(original))
+  } finally {
+    old.run.dispose()
+  }
+}
 
 // Early versions exported preview from a separate file. When both game
 // modules expose it, exercise quotes before any branch is reloaded.

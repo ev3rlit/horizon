@@ -6,9 +6,9 @@ import { createHash } from 'node:crypto'
 import { voyage, type Strategy } from './pilots'
 
 // A change to the static plan can invalidate saved runs even if the four
-// strategies still win or lose at exactly the same tick. Recorded on c91ea6e5.
-test('the original serialized plan remains directly restorable without migration', () => {
-  const original = '136b24b2bfd6ab377bba0d42016428b77c8e6ce9c001d65369fff79a93611f23'
+// strategies still win or lose at exactly the same tick. restore.mjs checks the older plan.
+test('the base-aware plan restores directly without a migration', () => {
+  const original = '30fa78e815a76f116f990f5e0aa3c708b5f5912e3b79ede4162d2a8be8c053ba'
   const h = harbor()
   try {
     h.start()
