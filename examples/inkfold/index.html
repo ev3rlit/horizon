@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>접힌 달 · Inkfold</title>
+    <meta name="theme-color" content="#efe3c2" />
+  </head>
+  <body>
+    <div id="land" aria-hidden="true"></div>
+    <main>
+      <div id="paper">
+        <canvas id="board" aria-label="흰 학, 까마귀와 붉은 타격점이 있는 다섯 칸 격자"></canvas>
+      </div>
+      <section id="rail">
+        <small>달을 건너는 학 · 첫 장</small>
+        <h1>접힌 달</h1>
+        <div id="status"></div>
+        <h2 id="message"></h2>
+        <p id="description"></p>
+        <div id="controls">
+          <div id="choices">
+            <button id="across">좌우 접기</button><button id="down">상하 접기</button>
+          </div>
+          <div id="response" hidden>
+            <button id="cancel">펴기</button><button id="confirm" class="seal">접기 확정</button>
+          </div>
+          <button id="again" class="seal" hidden>다시 접기</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

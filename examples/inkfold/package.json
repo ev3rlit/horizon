@@ -1,0 +1,15 @@
+{
+  "name": "everlight-inkfold",
+  "standalone": "Inkfold",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-engine": "node ../../scripts/web-game.mjs",
+    "predev": "npm run prepare-engine",
+    "dev": "vite --host 127.0.0.1 --port 5188 --strictPort",
+    "build": "node ../../scripts/web-game.mjs build",
+    "pretest": "npm run prepare-engine",
+    "test": "node --import tsx --test *.test.ts",
+    "smoke": "node smoke.mjs"
+  }
+}

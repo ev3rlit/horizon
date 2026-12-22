@@ -1,0 +1,233 @@
+import {
+  type Brush,
+  type Point,
+  dry,
+  grain,
+  ink,
+  layer,
+  line,
+  local,
+  milk,
+  paper,
+  pine,
+  shape,
+  spot,
+  stamp,
+  cinnabar,
+} from './brush'
+import { crane, crow } from './birds'
+import { column, row, side, type Fold } from './paper'
+import type { Painting, Beat } from './tale'
+
+export const padding = 20,
+  extent = 600,
+  step = (extent - padding * 2) / side
+export const center = (cell: number) => ({
+  x: padding + (column(cell) + 0.5) * step,
+  y: padding + (row(cell) + 0.5) * step,
+})
+function ground(scale: number) {
+  const base = layer(extent * scale, extent * scale)
+  base.scale(scale, scale)
+  const rnd = grain(142)
+  base.fillStyle = '#f7edcf'
+  base.fillRect(0, 0, extent, extent)
+  for (let i = 0; i < 26; i++) {
+    const x = 600 * rnd(),
+      y = 600 * rnd()
+    const wash = base.createRadialGradient(x, y, 0, x, y, 170)
+    wash.addColorStop(0, i % 2 ? '#75461817' : '#fffdeeb0')
+    wash.addColorStop(1, '#fffdeb00')
+    base.fillStyle = wash
+    base.fillRect(x - 170, y - 170, 340, 340)
+  }
+  paper(base, extent, extent, 77, 1.6)
+  for (let i = 0; i < 4; i++) {
+    local(
+      base,
+      300,
+      300,
+      () => {
+        dry(base, -280, -280, 280, -280, 2.5, ink, 49 + i)
+        line(base, -286, -286, 286, -286, 1, '#9d7541')
+        shape(base, 'M-290 -252V-290H-252L-262 -287H-287V-262Z', ink)
+        shape(base, 'M-270 -270L-258 -270L-270 -258Z', '#be7448')
+      },
+      1,
+      (i * Math.PI) / 2,
+    )
+  }
+  for (let j = 1; j < side; j++) {
+    const p = padding + j * step
+    dry(base, p, 20, p, 580, 0.9, '#5b5d4259', 31 * j)
+    dry(base, 20, p, 580, p, 1, '#5b5d424d', 18 * j)
+    for (let k = 1; k < side; k++) {
+      local(base, p, padding + k * step, () => {
+        shape(base, 'M0 -5L5 0L0 5L-5 0Z', '#826538')
+        shape(base, 'M0 -3L3 0L0 3L-3 0Z', milk)
+      })
+    }
+  }
+  return base.canvas
+}
+function mark(c: Brush, cell: number, t: number) {
+  const p = center(cell)
+  local(c, p.x, p.y, () => {
+    c.fillStyle = '#c7402320'
+    c.fillRect(-55, -55, 110, 110)
+    stamp(c, 0, 0, 47 + Math.sin(t * 3) * 1.4, '#b93824af')
+    for (let i = 0; i < 4; i++)
+      local(c, 0, 0, () => shape(c, 'M-7 -54L0 -43L7 -54Z', cinnabar), 1, (i * Math.PI) / 2)
+    shape(c, 'M-25 -27L30 25L25 29L-29 -20ZM18 -23L-29 23L-23 26L29 -25Z', '#b8362375')
+  })
+}
+function warning(c: Brush, cell: number, level: number) {
+  const p = center(cell)
+  local(c, p.x, p.y, () => {
+    spot(c, -41, -39, 16, 16, milk)
+    spot(c, -41, -39, 14, 14, '#a7281e')
+    c.textAlign = 'center'
+    c.font = 'bold 18px Georgia,serif'
+    c.fillStyle = milk
+    c.fillText('−' + level, -41, -33)
+  })
+}
+function axis(c: Brush, fold: Fold, u: number) {
+  local(
+    c,
+    300,
+    300,
+    () => {
+      const x = Math.abs(Math.sin(u * Math.PI)) * 277
+      const g = c.createLinearGradient(-x - 28, 0, x + 28, 0)
+      g.addColorStop(0, '#2b352600')
+      g.addColorStop(0.45, '#23343c58')
+      g.addColorStop(0.48, '#fffbdfd9')
+      g.addColorStop(0.52, '#c2965eab')
+      g.addColorStop(1, '#fffbdd00')
+      c.fillStyle = g
+      c.fillRect(-x - 28, -280, x * 2 + 56, 560)
+      c.setLineDash([10, 6])
+      line(c, 0, -280, 0, 280, 2, pine)
+      c.setLineDash([])
+      for (const s of [-1, 1])
+        local(
+          c,
+          0,
+          0,
+          () => {
+            shape(c, 'M-11 -267L0 -254L11 -267L0 -261Z', pine)
+            shape(c, 'M-49 0L-32 -11L-35 -3H-10V3H-35L-32 11Z', pine)
+          },
+          1,
+          s === -1 ? Math.PI : 0,
+        )
+    },
+    1,
+    fold === 'across' ? 0 : -Math.PI / 2,
+  )
+}
+export type Action = { from: Painting; beat: Beat; progress: number; preview?: boolean }
+function location(a: Point, b: Point, t: number) {
+  const u = 0.5 - 0.5 * Math.cos(t * Math.PI),
+    lift = Math.sin(t * Math.PI)
+  const dist = Math.hypot(a.x - b.x, a.y - b.y)
+  return {
+    x: a.x + (b.x - a.x) * u + lift * Math.sign(a.y - b.y) * dist * 0.12,
+    y: a.y + (b.y - a.y) * u + lift * Math.sign(a.x - b.x) * dist * 0.17,
+    lift: lift * dist * 0.12,
+  }
+}
+export function page(canvas: HTMLCanvasElement) {
+  const c = canvas.getContext('2d', { alpha: false })!
+  const scale = 2
+  canvas.width = canvas.height = extent * scale
+  const base = ground(scale)
+  c.scale(scale, scale)
+  function render(sheet: Painting, t: number, action?: Action) {
+    c.drawImage(base, 0, 0, 600, 600)
+    c.textAlign = 'center'
+    for (const m of sheet.marks) {
+      const owner = sheet.figures.find((f) => f.id === m.from)
+      for (const cell of m.cells) {
+        const p = center(cell)
+        if (owner && !action) {
+          const a = center(owner.at)
+          c.setLineDash([6, 7])
+          c.lineDashOffset = -t * 18
+          line(c, a.x, a.y, p.x, p.y, 2.5, cinnabar)
+          c.setLineDash([])
+        }
+        mark(c, cell, t)
+      }
+    }
+    const beat = action?.beat,
+      u = action?.progress ?? 1
+    if (beat?.kind === 'fold') axis(c, beat.axis, u)
+    const draw = (at: number, prev: number, art: (c: Brush, t: number) => void, hp?: number) => {
+      const p = location(center(prev), center(at), u)
+      if (action?.preview && prev !== at) {
+        const a = center(prev)
+        c.save()
+        c.globalAlpha = 0.12
+        local(c, a.x, a.y, () => art(c, t))
+        c.restore()
+      }
+      local(c, p.x, p.y, () => {
+        spot(c, 0, 23, 38, 10, '#172f2b2f')
+        if (hp === undefined) {
+          spot(c, 0, 22, 33, 8, '#2c716e6c')
+          shape(c, 'M-6 39L0 45L6 39L0 41Z', pine)
+        }
+        const hit = beat?.kind === 'strike' && beat.cells.includes(at)
+        c.save()
+        if (hit && !hp && hp !== undefined) c.globalAlpha = 1 - u
+        local(
+          c,
+          hit ? Math.sin(u * 17) * (1 - u) * 7 : 0,
+          5 - p.lift,
+          () => art(c, t),
+          0.98 + p.lift * 0.005,
+        )
+        c.restore()
+        if (hp !== undefined && hp > 0) {
+          const w = hp > 7 ? 52 : hp * 7
+          line(c, -w / 2, 43, w / 2, 43, 7, ink)
+          line(c, -w / 2, 42, w / 2, 42, 4, cinnabar)
+          if (hp <= 7)
+            for (let i = 1; i < hp; i++) line(c, i * 7 - w / 2, 39, i * 7 - w / 2, 46, 1.5, ink)
+        }
+      })
+    }
+    for (const f of sheet.figures) {
+      const prev = action?.from.figures.find((b) => b.id === f.id)?.at ?? f.at
+      draw(f.at, prev, crow, f.hp)
+    }
+    draw(sheet.at, action?.from.at ?? sheet.at, crane)
+    for (const mark of sheet.marks) for (const cell of mark.cells) warning(c, cell, mark.power)
+    if (beat?.kind === 'strike')
+      for (const cell of beat.cells) {
+        const p = center(cell)
+        local(c, p.x, p.y, () => {
+          const rnd = grain(26)
+          c.globalAlpha = 1 - u
+          for (let i = 0; i < 34; i++) {
+            const a = rnd() * Math.PI * 2,
+              r = (0.2 + 0.8 * rnd()) * (22 + 88 * Math.sqrt(u))
+            spot(
+              c,
+              Math.cos(a) * r,
+              Math.sin(a) * r,
+              2 + 8 * rnd(),
+              0.9 + rnd() * 3,
+              i % 3 ? ink : cinnabar,
+              a,
+            )
+          }
+          dry(c, -56, 33, 58, -38, 8, ink, 12)
+          dry(c, -33, 42, 51, -25, 2, milk, 21)
+        })
+      }
+  }
+  return render
+}
