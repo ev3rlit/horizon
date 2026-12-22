@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 03:38 KST · 8단계 · 같은 입력의 전체 및 증분 경로 기준 측정
+
+- `OUT=artifacts/reactive-context/run.wgCidorp/bench-before2 npm run bench:context` 통과. `tests/context-bench.mjs`는 실제 인벤토리 식에 게임 범위 1개와 표시 범위 32개를 연결한다. 두 모드에 동일한 시드 19127과 다섯 변경열을 적용하고 각 단계의 순서·값·공급자·활성 분기를 먼저 비교한다. 준비 12회, 측정 60회씩 3묶음이다. 참조 인터프리터는 시간 비교에서 제외했다.
+- `tests/context-trace.mjs`에서 수량 변경을 `Forge.count → loc_0003 → remaining`까지 추적하고 대체 요청 1건을 취소했다. 마지막에 자원, 참조, 구독과 대기 요청이 0이다. 개별 ID는 trace에만 둔다.
+- 2,048개 범위당 세 자원 키 확인 시 `preview.read`가 매번 변경 목록을 처음부터 찾았다. 두 실행의 조회 중앙값은 15.239ms와 32.426ms(`bench-before`, `bench-before2`)로 편차가 컸다. 별도 인덱스 갱신 측정은 두 번째부터 포함했다. 다음 명령은 `node --import tsx --test tests/context-observation.test.ts`다. 후보 조회를 개선하고 같은 프로그램을 다시 측정한다.
+
 ## 2026-12-23 03:35 KST · 8단계 · 공개 통지 순서 수정
 
 - `node --import tsx --test tests/context-observation.test.ts`에서 입력 장치·배율·언어·수량을 역순으로 바꾸면 전체와 증분의 구독자 호출 순서가 달랐다(`red-order.log`). 최종 값만으로 드러나지 않는 차이다. 컴파일 시 선언 순번을 보존하고 변경된 키와 공급자만 정렬한다. 내부 평가·무효화 경로는 그대로 관측할 수 있다.
