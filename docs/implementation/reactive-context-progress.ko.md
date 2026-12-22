@@ -1,5 +1,14 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:45 KST · 완료 · 1~9단계 구현과 최종 검증 통과
+
+- 첫 실행은 `npm run demo:context` 후 `artifacts/reactive-context/demo/index.html`을 여는 것이다. 별도 음성이 없으면 `npm run demo:context -- --text-only`로 시작한다. [피처 개요](../features/reactive-context/README.md)와 [검증 결과·재현 명령](../features/reactive-context/verification.ko.md)을 연결했다.
+- 시작 `dfb75c50`, 실행 코드 `aeb68e97`, 브라우저 비교 `2c31fa8d`. 빌드·엔진·예제·패키지·스키마 관련 경로 64개의 격리본이 실행 코드와 바이트 단위로 같았다. 다른 세션이 같은 트리에서 수정한 파일과 커밋은 보존했다. 로컬 작업별 커밋만 남겼고 푸시·배포하지 않았다.
+- 신규 58/58, 기존 기준선 38/38, 합성 1,054/1,054, 작업 5/5, UI 48/48, 네트워크 47/47, CLI 최종 949/949, 편집기 115/115 통과. 최종 Node 명령별 실패·취소·생략·미완료 0건이다. 타입·스키마·빌드, 격리된 SDK·CLI 설치본, 편집기 실사용, Player·Impact·네트워크·Studio 및 새 브라우저 검사도 모두 통과했다.
+- Chrome의 Metal과 SwiftShader에서 각각 6/6, 화면 상태 15개와 입력 좌표 대조 통과. 데모는 두 경로에서 검사한 파일과 같다. 시드 19127로 720개 화면을 독립 해석기와 대조했고 서버 틱 전후 복원과 SQLite 재개가 연속 실행과 일치했다. [측정 결과](../features/reactive-context/measurements.ko.md)에 전체 변경에서의 비용도 남겼다.
+- `artifacts/reactive-context/run.wgCidorp/final/` 아래 `cli-tests.log`, `browser-{metal,software}/`, `editor/browser-9Qffgp/`, `cli/studio-VCJSOK/`, `bench/context.json`, `verified.json`에 결과가 있다. `node artifacts/reactive-context/run.wgCidorp/final/check-evidence.mjs`로 명령 37개와 증거 파일 40개를 확인했다. 초기에 종료 코드가 0이 아니던 설치 문서·번들 차이·소프트웨어 렌더러 확인은 각각 후속 검사로 해결했다.
+- 프롬프트의 필수 검사 중 미실행 항목은 없다. 별도 번역 담당자의 검수, 다른 물리 기기의 렌더링 및 합성 음성 재배포는 수행하지 않았다. 소스 변경 후에는 `npm run test:context`부터 [전체 순서](../features/reactive-context/verification.ko.md)를 반복한다.
+
 ## 2026-12-23 04:37 KST · 6단계 · 동일한 인벤토리를 Metal과 SwiftShader에서 대조
 
 - `e69c09e8`에서 `SOFTWARE_GPU=1`을 전달해도 새 인벤토리 시험은 Metal로 실행됐다(`final/red-software.log`). `tests/context-browser.mjs`가 Chrome 실행 시 소프트웨어 렌더러와 비가속 2D Canvas를 지정하게 하고 실제 경로를 확인했다. `examples/reactive-context/README.md`에 실행법을 추가했다.
