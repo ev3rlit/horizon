@@ -163,3 +163,81 @@ test('the same investment on an outer reef holds the first watch but leaves two 
   assert.deepEqual(sheltered[1], [8, 25, 2, 69])
   assert.deepEqual(exposed[1], [6, 23, 2, 63])
 })
+
+test('the 27-ship crossing restores the cooldown and chooses a moving target at fire time', () => {
+  // In the 73–84 balance runs this opening, with the mortar on the south
+  // reef, has a larger third watch than the northern opening above.
+  const h = harbor()
+  const upgrade = (spot: number) => assert.ok(h.order({ op: 'upgrade', spot, id: h.towerAt(spot)!.id }))
+  const sail = (step: number) => {
+    assert.ok(h.start())
+    for (let i = 0; h.state.phase === 'sailing' && i < 900; i++) {
+      if (i === step) assert.ok(h.ring('south'))
+      h.tick()
+    }
+    assert.equal(h.state.phase, 'plan')
+  }
+  assert.ok(h.order({ op: 'build', kind: 'fire', spot: 5 }))
+  assert.ok(h.order({ op: 'build', kind: 'bolt', spot: 2 }))
+  sail(350)
+  upgrade(5)
+  sail(191)
+  upgrade(2)
+  assert.ok(h.start())
+  for (let i = 0; i < 172; i++) h.tick()
+  assert.equal(h.run.tick, 56_800_000)
+  assert.equal(h.state.fleet.length, 27)
+  assert.ok(h.pause())
+  h.events.length = 0
+  const copy = harbor(save(h))
+  assert.equal(copy.events.length, 0)
+  const remaining = (s: Harbor) =>
+    [...s.state.towers, ...s.state.fleet].flatMap(({ id }) =>
+      s
+        .actor(id)
+        .snapshot()
+        .effects.map((e) => [id, e.definition, e.remaining]),
+    )
+  assert.deepEqual(remaining(copy), remaining(h))
+  assert.deepEqual(
+    remaining(copy).map(([id, effect, seconds]) => [id, effect, Math.round(Number(seconds) * 1000)]),
+    [
+      [5, 'Reload.bolt.T1', 350],
+      [35, 'Split', 1150],
+      [37, 'Split', 1700],
+      [39, 'Split', 2250],
+      [43, 'Split', 2800],
+    ],
+  )
+  for (const s of [h, copy]) {
+    assert.deepEqual(signal(s), [
+      [4, []],
+      [5, [45]],
+    ])
+    assert.deepEqual([s.light.read('Health'), s.light.read('Silver'), s.light.read('Echo')], [8, 31, 4])
+    assert.ok(s.pause())
+  }
+  let shot = false
+  for (let i = 172; i < 646; i++) {
+    const lane = i === 188 || i === 456 ? 'north' : i === 268 ? 'south' : undefined
+    for (const s of [h, copy]) {
+      s.events.length = 0
+      if (lane) assert.ok(s.ring(lane))
+      s.tick()
+    }
+    assert.deepEqual(copy.events, h.events)
+    assert.deepEqual(copy.state.fleet, h.state.fleet)
+    const bolt = copy.events.find((e) => e.kind === 'bolt')
+    if (!shot && bolt) {
+      // The closest ship at the checkpoint has moved out of range.
+      assert.deepEqual([copy.run.tick, bolt.source, bolt.target, bolt.value], [57_150_000, 5, 47, 29])
+      shot = true
+    }
+  }
+  assert.ok(shot)
+  assert.equal(copy.state.phase, 'plan')
+  assert.equal(copy.state.watch, 3)
+  assert.deepEqual(save(copy), save(h))
+  close(copy)
+  close(h)
+})
