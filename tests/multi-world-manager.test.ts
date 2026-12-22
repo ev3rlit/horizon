@@ -116,3 +116,37 @@ test('command schema rejects unknown fields, stale endpoints, accessors and exce
   assert.ok(manager.frame().history.length <= 64)
   live.close()
 })
+
+test('live frames pin the committed address and time even if a later command advances or replaces the world', () => {
+  const { manager, live, a, cli, editor } = start()
+  try {
+    assert.deepEqual(manager.frame().history[0].target, a)
+    editor({ op: 'pause', target: a })
+    editor({ op: 'step', target: a, count: 12 })
+    cli({ op: 'step', target: a, count: 3 })
+    const frame = manager.frame()
+    assert.deepEqual(frame.history.at(-2)?.result, {
+      handle: a,
+      time: 0.2,
+      steps: 12,
+      status: 'paused',
+      pending: 0,
+    })
+    assert.equal(frame.worlds[0].steps, 15)
+    cli({ op: 'reset', target: a })
+    const reset = manager.frame().history.at(-1)!
+    assert.deepEqual(reset.target, a)
+    assert.deepEqual(reset.result?.handle, manager.frame().worlds[0].handle)
+    assert.notEqual(reset.result?.handle.generation, a.generation)
+    assert.equal(reset.result?.steps, 0)
+    assert.deepEqual(
+      frame.contexts.map(({ key, value, provider }) => [key, value, provider]),
+      [['language', 'ko', null]],
+    )
+    editor({ op: 'context', changes: [{ kind: 'set', key: 'language', value: 'en' }] })
+    assert.equal(manager.frame().contexts[0].value, 'en')
+    assert.equal(frame.contexts[0].value, 'ko')
+  } finally {
+    live.close()
+  }
+})

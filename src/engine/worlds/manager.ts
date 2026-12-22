@@ -7,7 +7,7 @@ import { attempt, EngineFault, issue, type EngineIssue, type Result } from '../r
 import { diffWorlds } from './diff.js'
 import { reject, type WorldHandle } from './instance.js'
 import { worldReplaySchema } from './replay.js'
-import type { WorldRuntime } from './runtime.js'
+import type { WorldInspection, WorldRuntime } from './runtime.js'
 import { budgetSchema } from './scheduler.js'
 import { worldSnapshotSchema, type WorldSnapshot } from './snapshot.js'
 
@@ -71,6 +71,7 @@ export type WorldAction = Readonly<{
   source: WorldClient
   op: WorldCommand['op'] | 'invalid'
   target?: WorldHandle
+  result?: Pick<WorldInspection, 'handle' | 'time' | 'steps' | 'status' | 'pending'>
   error?: EngineIssue
 }>
 export function readWorldCommand(data: unknown): WorldCommand {
@@ -107,19 +108,23 @@ export function manageWorlds<T>(live: WorldRuntime<T>) {
     if (typeof input === 'string') return slots.get(input) ?? fail('slot', input)
     return 'kind' in input ? input : live.snapshot(resolve(input))
   }
+  function contexts(handle?: WorldHandle) {
+    return keys.map((key) => {
+      const { provider, value, path } = live.inspectContext(key, handle)
+      return { key, value, provider, path }
+    })
+  }
   function frame() {
     const worlds = live.list().map((handle) => ({
       ...live.inspect(handle),
       profile: live.profile(handle),
       trace: live.trace(handle).slice(-12),
-      contexts: keys.map((key) => {
-        const { provider, value, path } = live.inspectContext(key, handle)
-        return { key, value, provider, path }
-      }),
+      contexts: contexts(handle),
     }))
     return freeze({
       worlds,
       catalog,
+      contexts: contexts(),
       history: history.slice(),
       connections: live.connections(),
       slots: [...slots].map(([id, saved]) => ({
@@ -131,7 +136,7 @@ export function manageWorlds<T>(live: WorldRuntime<T>) {
       stats: live.stats(),
     })
   }
-  function execute(command: WorldCommand): unknown {
+  function execute(command: WorldCommand) {
     switch (command.op) {
       case 'list':
         return frame()
@@ -229,6 +234,19 @@ export function manageWorlds<T>(live: WorldRuntime<T>) {
       ['list', 'inspect', 'profile', 'trace', 'graph', 'requests'].includes(cmd.op)
     )
       return result
+    // Keep only the committed position of an inspection result. A later
+    // frame may have advanced, removed, or replaced the addressed instance.
+    const value = result.ok && result.value
+    const position =
+      value && typeof value === 'object' && 'handle' in value && 'steps' in value
+        ? {
+            handle: value.handle,
+            time: value.time,
+            steps: value.steps,
+            status: value.status,
+            pending: value.pending,
+          }
+        : undefined
     const target =
       cmd &&
       ('target' in cmd
@@ -238,13 +256,15 @@ export function manageWorlds<T>(live: WorldRuntime<T>) {
           : cmd.op === 'restore'
             ? cmd.replace
             : undefined)
+    const addressed = target ?? position?.handle
     if (history.length === 64) history.shift()
     history.push(
       freeze({
         sequence: ++sequence,
         source,
         op: cmd?.op ?? 'invalid',
-        ...(target && { target }),
+        ...(addressed && { target: addressed }),
+        ...(position && { result: position }),
         ...(!result.ok && { error: result.error }),
       }),
     )
