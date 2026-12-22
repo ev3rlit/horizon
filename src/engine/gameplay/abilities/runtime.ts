@@ -367,6 +367,11 @@ export interface AbilityContext {
   readonly actionId: string
   readonly caller: Readonly<Record<string, number>>
   suspend(cursor: number): Result<void>
+  /** A gate that is already true returns its winner inline. Otherwise it
+   * returns null and the continuation resumes later. */
+  waitAt(cursor: number): Result<number | null>
+  pendingWaits(): Result<readonly number[]>
+  cancelWait(cursor: number): Result<void>
   cancel(): Result<{ changed: boolean }>
   emitCue(cueTag: string, payload?: CuePayload): Result<void>
   readonly combat: CombatContext
@@ -1278,7 +1283,8 @@ export class AbilitySystem {
   #timerDeadlines = new Deadlines<number>()
   #effectDeadlines = new Deadlines<number>()
   #timerId = 0
-  #waits = new Map<number, SavedWait>()
+  // Insertion order spans all casts. Only keys cross the save boundary.
+  #waits = new Map<SavedWait, { cancel(): void } | undefined>()
   readonly #attributeSets: readonly string[]
   constructor(
     access: symbol,
@@ -2333,16 +2339,36 @@ export class AbilitySystem {
       active: this.#state.activations.size,
     }
   }
+  private validateWaits(restoring: boolean) {
+    const pending = new Map<number, Set<number>>()
+    for (const { activation, cursor } of this.#waits.keys()) {
+      const group = pending.get(activation) ?? new Set<number>()
+      if (group.has(cursor) || !this.#state.activations.has(activation)) fail('InvalidContinuation')
+      group.add(cursor)
+      pending.set(activation, group)
+    }
+    for (const a of this.#state.activations.values()) {
+      const id = a.definition.data.implementation
+      const cursors = pending.get(a.handle.id)
+      if (!cursors) {
+        if (this.session.requiresWait(id)) fail('InvalidContinuation')
+      } else {
+        const validate = this.session.continuation(id).validatePending
+        if (validate)
+          this.session.calculate(() =>
+            validate(a.definition.data.parameters, Object.freeze([...cursors])),
+          )
+        else if (cursors.size !== 1) fail('InvalidContinuation')
+      }
+      if (!restoring && a.scope.size !== (cursors?.size ?? 0)) fail('ExternalCastResource')
+    }
+  }
   checkpoint(access: symbol) {
     if (access !== schedulerAccess) fail('InvalidSchedulerAccess')
     if (this.#random !== this.session.defaultRandom(access)) fail('ExternalRandomStream')
-    const waits = [...this.#waits.values()]
+    const waits = [...this.#waits.keys()]
     if (this.#timers.size !== waits.reduce((n, w) => n + w.timers.length, 0)) fail('ExternalTimer')
-    for (const a of this.#state.activations.values()) {
-      if (this.session.requiresWait(a.definition.data.implementation) && !this.#waits.has(a.handle.id))
-        fail('InvalidContinuation')
-      if (a.scope.size !== Number(this.#waits.has(a.handle.id))) fail('ExternalCastResource')
-    }
+    this.validateWaits(false)
     return {
       id: this.id,
       timeOrder: this.timeOrder,
@@ -2376,10 +2402,7 @@ export class AbilitySystem {
     this.#paused = row.paused
     this.#nextId = row.nextId
     this.#timerId = row.timerId
-    for (const w of row.waits) {
-      if (this.#waits.has(w.activation)) fail('InvalidContinuation')
-      this.#waits.set(w.activation, w)
-    }
+    for (const w of row.waits) this.#waits.set(w, undefined)
     this.#inputEpochs = new Map(row.inputEpochs)
     this.#triggerEpochs = new Map(row.triggerEpochs)
     this.#heldInputs = new Set(row.held)
@@ -2426,12 +2449,10 @@ export class AbilitySystem {
   }
   reconnect(access: symbol) {
     if (access !== schedulerAccess) fail('InvalidSchedulerAccess')
-    for (const a of this.#state.activations.values())
-      if (this.session.requiresWait(a.definition.data.implementation) && !this.#waits.has(a.handle.id))
-        fail('InvalidContinuation')
+    this.validateWaits(true)
     this.syncLiveCaptures(this.#state)
     // Map order is the original subscription order, not cast order.
-    for (const wait of this.#waits.values()) this.bindWait(wait, true)
+    for (const wait of this.#waits.keys()) this.bindWait(wait, true)
   }
   snapshot() {
     return freeze({
@@ -4480,11 +4501,41 @@ export class AbilitySystem {
       suspend: (cursor: number) =>
         this.command(() => {
           this.requireActivation(handle)
-          if (this.#waits.has(handle.id)) fail('AlreadyWaiting')
+          for (const w of this.#waits.keys()) if (w.activation === handle.id) fail('AlreadyWaiting')
           this.bindWait(
             { activation: handle.id, cursor: integer(cursor), completed: [], timers: [] },
             false,
           )
+        }),
+      waitAt: (cursor: number) =>
+        this.command(() => {
+          const a = this.requireActivation(handle)
+          for (const w of this.#waits.keys())
+            if (
+              w.activation === handle.id &&
+              (w.cursor === cursor ||
+                !this.session.continuation(a.definition.data.implementation).validatePending)
+            )
+              fail('AlreadyWaiting')
+          return this.bindWait(
+            { activation: handle.id, cursor: integer(cursor), completed: [], timers: [] },
+            false,
+            true,
+          )
+        }),
+      pendingWaits: () =>
+        this.command(() => {
+          this.requireActivation(handle)
+          const cursors: number[] = []
+          for (const w of this.#waits.keys()) if (w.activation === handle.id) cursors.push(w.cursor)
+          return Object.freeze(cursors)
+        }),
+      cancelWait: (cursor: number) =>
+        this.command(() => {
+          this.requireActivation(handle)
+          for (const [w, task] of this.#waits)
+            if (w.activation === handle.id && w.cursor === cursor && task) return task.cancel()
+          fail('InvalidContinuation')
         }),
       combat: a.combat!,
       emitCue: (cueTag: string, payload: CuePayload = {}) =>
@@ -4679,14 +4730,15 @@ export class AbilitySystem {
       return task
     })
   }
-  private bindWait(wait: SavedWait, restoring: boolean) {
+  private bindWait(wait: SavedWait, restoring: boolean, inline = false): number | null {
     const a = this.#state.activations.get(wait.activation) ?? fail('InvalidContinuation')
     const registration = this.session.continuation(a.definition.data.implementation)
     const gate = this.session.calculate(() =>
       checkedGate(registration.gate(a.definition.data.parameters, wait.cursor)),
     )
     for (const condition of gate.conditions) if ('tag' in condition) this.#tag(condition.tag)
-    let installing = restoring
+    let installing = restoring || inline
+    let immediate: number | null = null
     const task = bindGate(
       this,
       gate,
@@ -4694,7 +4746,10 @@ export class AbilitySystem {
       restoring,
       (token, callback, cancel) => this.command(() => this.setTimer(token, callback, cancel)),
       (winner) => {
-        if (installing) return
+        if (installing) {
+          immediate = winner
+          return
+        }
         const active = this.#state.activations.get(wait.activation)
         if (!active) return
         try {
@@ -4704,7 +4759,7 @@ export class AbilitySystem {
           throw error
         }
       },
-      () => this.#waits.delete(wait.activation),
+      () => this.#waits.delete(wait),
     )
     // A lifetime edge survives cold restore. Losing the other actor ends
     // the channel now, even if the gate is waiting for an unrelated input.
@@ -4720,14 +4775,15 @@ export class AbilitySystem {
       )
       task.onTerminal(detach)
     }
-    if (!restoring) this.#waits.set(wait.activation, wait)
+    this.#waits.set(wait, task)
     const result = this.startTask(a.handle, task)
     installing = false
     if (result.status !== 'Succeeded') {
-      this.#waits.delete(wait.activation)
+      this.#waits.delete(wait)
       fail(result.failures[0].code)
     }
     if (restoring && task.state !== 'Running') fail('InvalidContinuation')
+    return immediate
   }
   private setTimer(token: TimerToken, callback: () => void, onSourceDisposed?: () => void) {
     const due = finite(token.due)

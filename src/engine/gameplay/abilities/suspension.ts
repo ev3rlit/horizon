@@ -48,6 +48,9 @@ export type WaitGate = { readonly mode: 'all' | 'any'; readonly conditions: read
 export interface AbilityContinuation {
   /** Each active cast must have a saved wait at a checkpoint boundary. */
   readonly requiresWait?: boolean
+  /** Opt in to simultaneous cursors. Validate their joint reachability
+   * at both checkpoint boundaries, before any subscriptions are rebound. */
+  validatePending?(parameters: AbilityContext['parameters'], cursors: readonly number[]): void
   gate(parameters: AbilityContext['parameters'], cursor: number): WaitGate
   resume(context: AbilityContext, cursor: number, winner: number): void
 }

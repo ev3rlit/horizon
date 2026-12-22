@@ -3,10 +3,16 @@ import { gateSchema, type WaitGate } from './suspension.js'
 import { CommandError, fail, type Result } from './contracts.js'
 import { tag } from './tags.js'
 import { areaSchema } from './area.js'
+import { branches, dominates, validateCursors, type Branch } from './branches.js'
 import type { AbilityContext, AbilityRegistration } from './runtime.js'
 
 const text = z.string().min(1)
 const op = z.discriminatedUnion('op', [
+  z.strictObject({
+    op: z.literal('fork'),
+    mode: z.enum(['all', 'any']),
+    lengths: z.array(z.int().positive().max(512)).min(2).max(64),
+  }),
   z.strictObject({
     op: z.literal('commit'),
     key: text,
@@ -35,16 +41,22 @@ const op = z.discriminatedUnion('op', [
 ])
 export const abilityProgram = z.strictObject({ steps: z.array(op).min(1).max(512) })
 type Step = z.infer<typeof op>
-type ReadonlyStep<S> = S extends { op: 'wait' }
-  ? {
-      readonly op: 'wait'
-      readonly until: WaitGate
-      readonly interrupt?: readonly number[]
-      readonly refund?: string
-    }
-  : S extends { op: 'commit' }
-    ? { readonly op: 'commit'; readonly key: string; readonly parts?: readonly ('Cost' | 'Cooldown')[] }
-    : Readonly<S>
+type ReadonlyStep<S> = S extends { op: 'fork' }
+  ? { readonly op: 'fork'; readonly mode: 'all' | 'any'; readonly lengths: readonly number[] }
+  : S extends { op: 'wait' }
+    ? {
+        readonly op: 'wait'
+        readonly until: WaitGate
+        readonly interrupt?: readonly number[]
+        readonly refund?: string
+      }
+    : S extends { op: 'commit' }
+      ? {
+          readonly op: 'commit'
+          readonly key: string
+          readonly parts?: readonly ('Cost' | 'Cooldown')[]
+        }
+      : Readonly<S>
 export type CastStep = ReadonlyStep<Step>
 const steps = (p: AbilityContext['parameters']) => p.steps as readonly CastStep[]
 const requireResult = <T>(r: Result<T>) => {
@@ -52,62 +64,115 @@ const requireResult = <T>(r: Result<T>) => {
     throw new CommandError(r.failures[0].code, r.failures[0].path, r.status === 'Rejected')
   return r.value
 }
-function execute(context: AbilityContext, start: number) {
+function execute(context: AbilityContext, resume?: { cursor: number; winner: number }) {
   const list = steps(context.parameters)
-  for (let i = start; i < list.length; i++) {
-    const step = list[i]
-    // The target identity was fixed on acceptance. Its lifetime may have
-    // ended during a flight or channel. Never redirect a lost hit to self.
-    const target = context.combat.targetId
-    if (target !== undefined && !requireResult(context.isTargetValid(target))) {
-      requireResult(context.cancel())
+  const tree = branches(list)
+  // Each live leaf has one wait. No stack, closure, or partially run
+  // instruction is serialized. A joined arm leaves no cursor behind.
+  function finishFork(index: number) {
+    const fork = tree.forks.get(index)!
+    for (const cursor of requireResult(context.pendingWaits())) {
+      if (cursor <= index || cursor >= fork.after) continue
+      if (fork.mode === 'all') return false
+      requireResult(context.cancelWait(cursor))
+    }
+    return true
+  }
+  function run(block: Branch, start: number): 'done' | 'pending' | 'cancelled' {
+    for (let i = start; i < block.end; i++) {
+      const step = list[i]
+      // The target identity was fixed on acceptance. Its lifetime may have
+      // ended during a flight or channel. Never redirect a lost hit to self.
+      const target = context.combat.targetId
+      if (
+        i !== resume?.cursor &&
+        target !== undefined &&
+        !requireResult(context.isTargetValid(target))
+      ) {
+        requireResult(context.cancel())
+        return 'cancelled'
+      }
+      switch (step.op) {
+        case 'fork': {
+          const fork = tree.forks.get(i)!
+          let pending = false
+          for (const arm of fork.children) {
+            const state = run(arm, arm.start)
+            if (state === 'cancelled') return state
+            if (state === 'done' && step.mode === 'any') {
+              if (pending) finishFork(i)
+              pending = false
+              break
+            }
+            if (state === 'pending') pending = true
+          }
+          if (pending) return 'pending'
+          i = fork.after - 1
+          break
+        }
+        case 'wait': {
+          const winner = i === resume?.cursor ? resume.winner : requireResult(context.waitAt(i))
+          if (winner === null) return 'pending'
+          if (step.interrupt?.includes(winner)) {
+            if (step.refund) requireResult(context.compensate(step.refund, 'Interrupt'))
+            requireResult(context.cancel())
+            return 'cancelled'
+          }
+          break
+        }
+        case 'cue':
+          requireResult(context.emitCue(step.tag))
+          break
+        case 'refund':
+          requireResult(context.compensate(step.payment, step.key))
+          break
+        case 'commit': {
+          const paid = context.commit(step.key, step.parts)
+          if (paid.status === 'Rejected') {
+            requireResult(context.cancel())
+            return 'cancelled'
+          }
+          requireResult(paid)
+          break
+        }
+        case 'apply': {
+          const receiver =
+            step.to === 'owner'
+              ? context.ownerId
+              : (target ?? (step.to === 'target' ? fail('MissingTarget') : context.ownerId))
+          const area = step.area && requireResult(context.selectArea(step.to!, step.area))
+          const setByCaller = { ...context.caller, ...step.values }
+          // Resolve the recipient list once per impact. Each effect still has
+          // its own application requirements, immunity and commit boundary.
+          for (const hit of area?.hits ?? [undefined]) {
+            const applied = context.applyTo(hit?.targetId ?? receiver, step.effect, {
+              setByCaller,
+              ...(hit && { combat: { origin: area!.origin, hit } }),
+            })
+            if (applied.status === 'Rejected') {
+              if (step.onDenied === 'skip') continue
+              requireResult(context.cancel())
+              return 'cancelled'
+            }
+            requireResult(applied)
+          }
+          break
+        }
+      }
+    }
+    return 'done'
+  }
+  let i = resume?.cursor ?? 0
+  let block = tree.enclosing[i]
+  while (run(block, i) === 'done') {
+    if (!block.join) {
+      requireResult(context.end())
       return
     }
-    switch (step.op) {
-      case 'wait':
-        requireResult(context.suspend(i))
-        return
-      case 'cue':
-        requireResult(context.emitCue(step.tag))
-        break
-      case 'refund':
-        requireResult(context.compensate(step.payment, step.key))
-        break
-      case 'commit': {
-        const paid = context.commit(step.key, step.parts)
-        if (paid.status === 'Rejected') {
-          requireResult(context.cancel())
-          return
-        }
-        requireResult(paid)
-        break
-      }
-      case 'apply': {
-        const receiver =
-          step.to === 'owner'
-            ? context.ownerId
-            : (target ?? (step.to === 'target' ? fail('MissingTarget') : context.ownerId))
-        const area = step.area && requireResult(context.selectArea(step.to!, step.area))
-        const setByCaller = { ...context.caller, ...step.values }
-        // Resolve the recipient list once per impact. Each effect still has
-        // its own application requirements, immunity and commit boundary.
-        for (const hit of area?.hits ?? [undefined]) {
-          const applied = context.applyTo(hit?.targetId ?? receiver, step.effect, {
-            setByCaller,
-            ...(hit && { combat: { origin: area!.origin, hit } }),
-          })
-          if (applied.status === 'Rejected') {
-            if (step.onDenied === 'skip') continue
-            requireResult(context.cancel())
-            return
-          }
-          requireResult(applied)
-        }
-        break
-      }
-    }
+    if (!finishFork(block.join.index)) return
+    i = block.join.after
+    block = block.join.parent
   }
-  requireResult(context.end())
 }
 
 /** Public registration, linked like a user implementation. The linear
@@ -128,9 +193,11 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
         throw error
       }
     }
-    const payments = new Set<string>()
+    const { enclosing } = branches(steps(parameters))
+    const payments = new Map<string, Branch[]>()
     for (const [i, step] of parsed.data.steps.entries()) {
       const at = 'steps.' + i + '.'
+      const available = (key: string) => payments.get(key)?.some((arm) => dominates(arm, enclosing[i]))
       switch (step.op) {
         case 'apply':
           try {
@@ -145,11 +212,15 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
           }
           for (const name of Object.keys(step.values ?? {})) check(name, at + 'values.' + name)
           break
-        case 'commit':
-          payments.add(check(step.key, at + 'key', tag))
+        case 'commit': {
+          const key = check(step.key, at + 'key', tag)
+          const sources = payments.get(key) ?? []
+          sources.push(enclosing[i])
+          payments.set(key, sources)
           if (step.parts && new Set(step.parts).size !== step.parts.length)
             fail('InvalidCommitParts', at + 'parts')
           break
+        }
         case 'cue':
           check(step.tag, at + 'tag')
           break
@@ -168,18 +239,21 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
             (step.until.mode !== 'any' || step.interrupt.some((n) => n >= step.until.conditions.length))
           )
             fail('InvalidInterrupt', at + 'interrupt')
-          if (step.refund && (!step.interrupt?.length || !payments.has(step.refund)))
+          if (step.refund && (!step.interrupt?.length || !available(step.refund)))
             fail('UnknownPayment', at + 'refund')
           break
         case 'refund':
           check(step.key, at + 'key', tag)
-          if (!payments.has(step.payment)) fail('UnknownPayment', at + 'payment')
+          if (!available(step.payment)) fail('UnknownPayment', at + 'payment')
       }
     }
   },
-  execute: (context) => execute(context, 0),
+  execute: (context) => execute(context),
   continuation: Object.freeze({
     requiresWait: true,
+    validatePending(parameters: AbilityContext['parameters'], cursors: readonly number[]) {
+      validateCursors(steps(parameters), cursors)
+    },
     gate(parameters: AbilityContext['parameters'], cursor: number) {
       const step = steps(parameters)[cursor]
       if (step?.op !== 'wait') fail('InvalidContinuation')
@@ -188,10 +262,7 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
     resume(context: AbilityContext, cursor: number, winner: number) {
       const step = steps(context.parameters)[cursor]
       if (step?.op !== 'wait') fail('InvalidContinuation')
-      if (step.interrupt?.includes(winner)) {
-        if (step.refund) requireResult(context.compensate(step.refund, 'Interrupt'))
-        requireResult(context.cancel())
-      } else execute(context, cursor + 1)
+      execute(context, { cursor, winner })
     },
   }),
   dependencies(parameters) {

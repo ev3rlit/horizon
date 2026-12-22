@@ -125,6 +125,8 @@ function linkImplementations(
     if (typeof item !== 'function' && item.continuation)
       continuations.set(id, {
         requiresWait: item.continuation.requiresWait,
+        validatePending:
+          item.continuation.validatePending && synchronous(item.continuation.validatePending),
         gate: synchronous(item.continuation.gate),
         resume: synchronous(item.continuation.resume),
       })
