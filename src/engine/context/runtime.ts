@@ -87,7 +87,7 @@ function inherited(node: RecordState, input: ContextInput): Supply {
   return { provider, value }
 }
 
-function delta(node: RecordState, change: Evaluation): ScopeDelta {
+function delta(node: RecordState, change: Evaluation, compare: LinkedContexts['compare']): ScopeDelta {
   const providers: string[] = []
   for (const [name, cell] of change.patch) {
     if (node.graph.get(name).provider !== cell.provider) providers.push(name)
@@ -96,8 +96,8 @@ function delta(node: RecordState, change: Evaluation): ScopeDelta {
     id: node.id,
     generation: node.generation,
     version: node.version + 1,
-    changed: [...change.changed],
-    providers,
+    changed: [...change.changed].sort(compare),
+    providers: providers.sort(compare),
     invalidated: [...change.invalidated],
     evaluated: [...change.evaluated],
   }
@@ -190,7 +190,7 @@ export function createRuntime(plan: LinkedContexts, options: ContextOptions = {}
     }
     const updates = [...supplies].map(([target, patch]) => {
       const change = target.graph.stage(patch, full)
-      const info = delta(target, change)
+      const info = delta(target, change, plan.compare)
       const previous = new Map(info.changed.map((key) => [key, target.graph.get(key).value]))
       return { target, change, info, previous }
     })
