@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 03:54 KST · 최종 검증 준비 · 선언·요청·응답 스키마 10개
+
+- `a153ee4a` 이후 `npm run test:schemas`에 10종 정상·오류 대조 사례를 추가해 표준 목록에 `context`가 없던 문제를 재현했다(`red-schema.log`). 실제 공개 Zod 선언을 레지스트리에 등록하고 해당 JSON Schema만 생성했다.
+- 현 작업 트리는 다른 작업의 장면·월드 편집을 포함한다. 76종 컴파일, 정상 입력 90건과 잘못된 입력 165건의 판정 일치. `node --import tsx --test tests/composition-schema-set.test.ts tests/composition-document-types.test.ts` 18/18(`schema-final{1,2}.log`). 외부 작업의 스키마와 테스트 변경은 이 커밋에서 제외한다.
+- 다음은 `npm run test:consumer`다. 문서의 공개 예제를 임시 설치에서 타입 검사하고 실행한 뒤 CLI 배포본과 격리 회귀 검사를 진행한다.
+
 ## 2026-12-23 03:49 KST · 9단계 · 권한 틱, 네트워크와 저장·복원 통과
 
 - `plan.simulation(keys)`가 틱 전용 폐쇄 부분 그래프를 만든다. `everlight-engine/network`의 `replicatedContexts`는 서버 숫자 입력을 기존 타입 열·원자 이벤트·서버 전용 복제 선언으로 내리고 `replay`로 같은 틱의 게임 입력 앞에 넣는다. 전용 스케줄러나 저장 형식을 추가하지 않았다.

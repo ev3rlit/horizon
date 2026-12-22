@@ -49,6 +49,11 @@ import { playheadSchema } from '../animation/playhead.js'
 import { skeletonSchema } from '../animation/joint.js'
 import { rigSchema } from '../animation/rig.js'
 import { uiSchema } from '../ui/schema.js'
+import { screenBindingsSchema } from '../ui/presentation.js'
+import { contextProfileSchema, contextSchema } from '../context/schema.js'
+import { contextDocumentSchema, contextReportSchema, toolRequestSchema } from '../context-tools/schema.js'
+import { catalogSchema, translationSheetSchema } from '../localization/catalog.js'
+import { contextReplicationSchema, contextScheduleSchema } from '../network/context.js'
 import { schemaSetSchema, schemaSet, useSchema } from './schema.js'
 import { link, type SchemaBindings, type SchemaPlan } from './compile.js'
 export * from './schema.js'
@@ -122,6 +127,16 @@ const declarations = {
   skeleton: type(skeletonSchema, 'skeleton'),
   rig: type(rigSchema, 'rig'),
   ui: type(uiSchema),
+  screenBindings: type(screenBindingsSchema),
+  contextProgram: type(contextSchema),
+  context: type(contextDocumentSchema),
+  contextProfile: type(contextProfileSchema, 'everlight.contextProfile'),
+  contextRequest: type(toolRequestSchema),
+  contextReport: type(contextReportSchema),
+  translationCatalog: type(catalogSchema),
+  translations: type(translationSheetSchema),
+  contextReplication: type(contextReplicationSchema),
+  contextSchedule: type(contextScheduleSchema),
   schemaSet: type(schemaSetSchema, 'schemaSet'),
 }
 const installed = Object.entries(declarations)
