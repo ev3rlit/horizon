@@ -19,3 +19,8 @@
 - `src/engine/testing/calculation.ts`와 `tests/testing-calculation.test.ts`에서 A1 행별 판정과 순수 실행, A2 중간 계약, A3 재합성을 검증했다. 초기 모듈 미구현 오류는 `a-red.log`, 네 시험과 B1·기존 연산 검사를 합친 통과 9, 실패·건너뜀 0은 `a-regression.log`에 있다. V8 호출 기록에서 순수 실행에 시뮬레이션과 렌더러가 없고 대조군에는 시뮬레이션이 나타난다.
 - 동시 작업 중인 월드·로컬라이징 파일에서 전체 검사 오류가 발생했다(`check-a.log`). 테스트 프레임워크의 독립 타입 검사는 종료 코드 0이다(`a-focused-tsc.log`). 전체 검사는 최종 단계에서 새로 실행한다.
 - 다음은 `node --import tsx --test tests/testing-validation.test.ts`로 A4를 검증한다.
+
+### A4 · 형식과 원본 위치
+
+- `tests/testing-validation.test.ts`의 A4 세 시험으로 TypeScript·JSON·YAML 결과, 두 텍스트 형식의 실패 위치, 잘못된 선언과 비데이터 입력 거절을 검증했다. 첫 실행에서 초와 밀리초를 암묵적으로 비교하는 문제가 드러났다(`a4-semantic-red.log`). `src/engine/testing/world.ts`에서 게임의 단위 추론을 사용해 거절한다.
+- `npm run test:testing` 종료 코드 0, 통과 8, 실패·건너뜀 0(`a4.log`)과 독립 타입 검사 종료 코드 0을 확인했다. 다음은 `node --import tsx --test tests/testing-world.test.ts`에서 B2의 동시각 회복 사례를 추가한다.
