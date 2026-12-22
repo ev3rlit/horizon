@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { freeze, walkData } from '../declarations.js'
+import { contextSchema, scopeSchema, type ContextProgram } from '../context/index.js'
+import { contextKey } from '../context/schema.js'
 import { id, qualifiedId } from '../identifier.js'
 import { errorCode, errorSchema } from '../result.js'
 import type { Part } from '../composition/dsl.js'
@@ -33,10 +35,26 @@ const rejection = z.strictObject({
 })
 const check = z.discriminatedUnion('kind', [everyFrame, instant, inputCheck, rejection])
 const gameDefinition: z.ZodType<Game> = gameSchema
+const program: z.ZodType<ContextProgram> = contextSchema
+const testContext = z.strictObject({
+  program,
+  values: scopeSchema.shape.values,
+  bindings: z
+    .array(
+      z.strictObject({
+        key: contextKey,
+        target: referenceSchema.required({ entity: true }),
+      }),
+    )
+    .min(1)
+    .max(128),
+})
+export type TestContext = z.infer<typeof testContext>
 const world = z.strictObject({
   kind: z.literal('world'),
   id,
   game: gameDefinition,
+  context: testContext.optional(),
   recording: recordingSchema,
   checks: z.array(check).min(1).max(256),
 })
@@ -119,6 +137,11 @@ export function worldTest(
   const data = { kind: 'world', id, game, recording, checks: checks.flat() }
   walkData(data)
   return freeze(world.parse(data))
+}
+export function withContext(spec: WorldTest, context: TestContext): WorldTest {
+  walkData(spec)
+  walkData(context)
+  return freeze(world.parse({ ...spec, context }))
 }
 export function readTests(source: unknown): TestSuite {
   walkData(source)

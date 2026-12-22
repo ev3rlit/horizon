@@ -36,3 +36,9 @@
 - `tests/testing-failures.test.ts`의 B3 네 시험을 추가했다. `src/engine/testing/report.ts`와 실행 계획이 명령별 거부 종류·코드·보호 상태, 미처리 오류, 관측 누락, 실행 중단과 취소를 구분한다. 전달할 결과가 한도를 넘으면 성공한 일부 행을 반환하지 않는다. 누락된 행과 프레임을 결과 스키마로 검출한다.
 - 신규·실패 전파·실험 시험 종료 코드 0, 통과 28, 실패·건너뜀 0(`b3-regression.log`). 전체 `npm run check` 재실행도 종료 코드 0(`check-b3.log`)이다.
 - 다음은 `node --import tsx --test tests/testing-fixtures.test.ts`로 C1~C3의 컨텍스트 격리와 시계 경계, 정리를 확인한다.
+
+### C1 · 독립 실행과 컨텍스트
+
+- `src/engine/testing/fixture.ts`와 `withContext`가 각 선언의 수치 컨텍스트를 초기 필드에 투영하고 범위를 해제한다. `compileTests(...).replay(id)`로 같은 입력과 시드를 독립 재생할 수 있다.
+- `tests/testing-fixtures.test.ts`의 C1 세 시험은 순서를 양쪽으로 바꿔 투영된 초기값과 예약·난수·출력을 단독 실행에 대조하고, 공개 `compileWorlds`에서 실제 정지·재개·해제와 로컬 덮어쓰기를 검증한다. 잘못된 키, 값, 대상은 실행 전에 거절한다.
+- 최초 미구현 종료 코드 1(`c1-red.log`), 독립 타입 검사와 신규·월드·컨텍스트·재생 회귀 검사 종료 코드 0, 통과 34, 실패·건너뜀 0(`c1-regression.log`). 다음 명령은 `node --import tsx --test tests/testing-time.test.ts`다.

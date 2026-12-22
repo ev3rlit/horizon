@@ -4,6 +4,7 @@ import { invalid } from './checks.js'
 import { linkCalculation } from './calculation.js'
 import { reporter, type RunOptions } from './report.js'
 import { readTests, type TestReport } from './schema.js'
+import { fixture } from './fixture.js'
 import { linkWorld } from './world.js'
 
 export * from './schema.js'
@@ -12,12 +13,15 @@ export type { RunOptions } from './report.js'
 export function compileTests(source: unknown, options: CompileOptions = {}) {
   const ir = readTests(source)
   const ids = new Set<string>()
+  const replays = new Map<string, ReturnType<typeof fixture>['replay']>()
   const plans = ir.tests.flatMap((spec, i) => {
     const path = ['tests', i]
     if (ids.has(spec.id)) invalid('test.duplicate', [...path, 'id'])
     ids.add(spec.id)
     if (spec.kind === 'calculation') return linkCalculation(spec, path, options)
-    return [{ id: spec.id, path, execute: linkWorld(spec, path, options) }]
+    const prepared = fixture(spec, path, options)
+    replays.set(spec.id, prepared.replay)
+    return [{ id: spec.id, path, execute: linkWorld(spec, path, options, prepared) }]
   })
   function run(selection: string | RunOptions = {}): TestReport {
     const settings = typeof selection === 'string' ? { id: selection } : selection
@@ -46,7 +50,12 @@ export function compileTests(source: unknown, options: CompileOptions = {}) {
     }
     return report.finish()
   }
-  return Object.freeze({ ir, run })
+  function replay(id: string) {
+    const plan = replays.get(id)
+    if (!plan) invalid(ids.has(id) ? 'test.notWorld' : 'test.unknown', ['id'])
+    return plan
+  }
+  return Object.freeze({ ir, run, replay })
 }
 export type TestPlan = ReturnType<typeof compileTests>
 export const compileTestsResult = (source: unknown, options?: CompileOptions) =>

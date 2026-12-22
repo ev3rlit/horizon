@@ -1,13 +1,13 @@
 import { ticks } from '../chrono/ticks.js'
 import type { CompileOptions } from '../composition/algebra.js'
+import type { fixture } from './fixture.js'
 import { dimensions } from '../composition/calculation.js'
 import { keyOf } from '../composition/model.js'
 import { advanceReplay } from '../composition/recording.js'
 import type { Ref } from '../composition/schema.js'
-import { compileGameResult } from '../composition/simulation.js'
 import type { EngineIssue, SourcePath } from '../result.js'
 import type { Unit } from '../units/catalog.js'
-import { assertion, expressions, invalid, unwrap } from './checks.js'
+import { assertion, expressions, invalid } from './checks.js'
 import type { Recorder } from './report.js'
 import type { TestFrame, WorldTest } from './schema.js'
 
@@ -31,9 +31,12 @@ function checkRejection(code: string, keys: string[], path: SourcePath) {
   }
 }
 
-export function linkWorld(spec: WorldTest, base: SourcePath, options: CompileOptions) {
-  const game = unwrap(compileGameResult(spec.game, options), [...base, 'game'])
-  const replay = unwrap(game.replay(spec.recording), [...base, 'recording'])
+export function linkWorld(
+  spec: WorldTest,
+  base: SourcePath,
+  options: CompileOptions,
+  { game, replay }: ReturnType<typeof fixture>,
+) {
   const fields = new Map<string, Ref>()
   const units = new Map<string, Unit>()
   const indexed = new Set<string>()
