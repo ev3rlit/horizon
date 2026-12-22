@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 03:22 KST · 7단계 · 공통 검사 서비스 통과
+
+- `everlight-engine/context-tools`의 `openContextTools`가 불변 문서, 기준 버전과 호스트 권한을 분리한다. 미리보기 변경은 지정한 범위와 영향을 받는 자손이 모두 미리보기일 때만 허용한다. 검수본 가져오기는 새 실행 전체가 정상적으로 연결된 뒤에 교체한다.
+- 최초 모듈 누락(`red-workbench.log`)을 재현한 뒤 SDK 3/3, `npm run test:context` 43/43과 대상 타입 검사 통과. `OUT=artifacts/reactive-context/run.wgCidorp/tools npm run demo:context -- --text-only`로 같은 예제의 `context.json`을 내보냈다. 전체 검사에는 병행 중인 `worlds/manager.ts`의 입력 타입 오류만 남았다(`stage7-check.log`).
+- 다음 명령은 `node --import tsx --test packages/cli/tests/context.test.ts`다. 기존 `get context`와 호환되는 CLI를 추가하고 편집기에서 같은 요청과 응답을 검증한다.
+
 ## 2026-12-23 03:18 KST · 6단계 · 실제 브라우저와 자원 수명 통과
 
 - [실행 예제와 자산 출처](../../examples/reactive-context/README.md), `src/game-ui/media.ts`, `tests/context-browser.mjs`를 추가했다. `npm run test:context` 40/40, 예제·컨텍스트 타입 검사 통과. 전체 타입 검사는 새 병행 시험 `multi-world-workers`의 아직 없는 모듈·타입 참조로 다시 실패해 최종 검사에서 재시도한다(`stage6-check.log`).

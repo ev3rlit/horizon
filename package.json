@@ -375,6 +375,10 @@
       "types": "./dist/core/units/index.d.ts",
       "import": "./dist/core/units/index.js"
     },
+    "./context-tools": {
+      "types": "./dist/core/context-tools/index.d.ts",
+      "import": "./dist/core/context-tools/index.js"
+    },
     "./context": {
       "types": "./dist/core/context/index.d.ts",
       "import": "./dist/core/context/index.js"
