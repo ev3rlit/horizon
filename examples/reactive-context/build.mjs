@@ -1,4 +1,5 @@
 import { build } from 'esbuild'
+import { tsImport } from 'tsx/esm/api'
 import { mkdir, readFile, writeFile, mkdtemp } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { join, resolve } from 'node:path'
@@ -7,6 +8,8 @@ import { fileURLToPath } from 'node:url'
 const here = fileURLToPath(new URL('.', import.meta.url))
 const out = resolve(process.env.OUT ?? 'artifacts/reactive-context/demo')
 await mkdir(out, { recursive: true })
+const { inventoryDocument } = await tsImport('./workbench.ts', import.meta.url)
+await writeFile(join(out, 'context.json'), JSON.stringify(inventoryDocument, null, 2) + '\n')
 const voices = {
   'ko-KR': 'Yuna',
   'en-US': 'Samantha',
