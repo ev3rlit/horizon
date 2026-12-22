@@ -202,3 +202,64 @@ test('adding variants in separate installation steps reuses definitions, retains
   assert.throws(() => s.install(content, s.ability(base.id, s.cue('Other'))), /Conflicting definitions/)
   assert.deepEqual(s.install(initial, other), next)
 })
+
+test('effect derivatives select attributes, including caller and periodic contributions, in edit order', () => {
+  const weak = s.compose(s.contactDamage, 'Dull', s.damage(2))
+  const training = s.compose(weak, 'Train', s.change('Health', 0))
+  const tip = s.compose(
+    s.impact,
+    'Blunt',
+    s.replace(s.byLabel('Contact'), s.apply(s.target(), training)),
+  )
+  const slow = s.effect(
+    'Chill',
+    s.duration(s.seconds(3)),
+    s.every(s.seconds(1), s.damage(2), s.change('Pace', -1)),
+  )
+  const blizzard = s.compose(slow, 'Winter', s.change('Pace', -4), s.damage(7))
+  assert.deepEqual(blizzard.origin?.paths, [
+    ['parts', 1, 'changes', 1],
+    ['parts', 1, 'changes', 0],
+  ])
+  assert.deepEqual(blizzard.parts[1], s.every(s.seconds(1), s.damage(7), s.change('Pace', -4)))
+  assert.deepEqual(slow.parts[1], s.every(s.seconds(1), s.damage(2), s.change('Pace', -1)))
+  assert.deepEqual(s.readEffect(parse(stringify(blizzard))), blizzard)
+  assert.deepEqual(s.library(blizzard).origins, [])
+  const parent = s.install({ definitions: [attributeSet('Life', { id: 'Health', base: 12 })] }, s.impact)
+  const variants = s.install(parent, weak, tip)
+  const plan = compileGame(gameplay(variants), { processors: [AbilityRuntime.processor()] })
+  const line = inspectAbility(plan.ir, { kind: 'Effect', id: training.id })
+  assert.equal(line.root, s.contactDamage.id)
+  assert.deepEqual(
+    line.ancestors.map((entry) => entry.from),
+    [weak.id, s.contactDamage.id],
+  )
+  assert.deepEqual(s.inspect(tip).effects[0].data.modifiers?.[0].magnitude, scalar(0))
+  assert.equal(s.inspect(s.impact).effects[0].data.modifiers?.[0].magnitude.kind, 'SetByCaller')
+  assert.deepEqual(s.install(variants, weak, tip), variants)
+})
+test('an effect edit must resolve to exactly one contribution of the requested attribute', () => {
+  const mixed = s.effect('Two', s.damage(2), s.callerChange('Health', 'Bonus'))
+  for (const [change, code] of [
+    [s.damage(3), 'AmbiguousSelection'],
+    [s.change('Mana', 3), 'UnknownSelection'],
+  ] as const) {
+    const result = s.composeResult(mixed, 'Other', change)
+    assert.ok(!result.ok)
+    assert.equal(result.error.code, 'spells.' + code)
+    assert.deepEqual(result.error.path, ['edits', 0])
+  }
+  assert.throws(() => s.compose(mixed, mixed.id, s.damage(3)))
+  assert.throws(() => s.library({ ...mixed, origin: { from: mixed.id, paths: [['parts', 1]] } }))
+  if (false) {
+    // @ts-expect-error an effect has no destination of its own
+    s.compose(mixed, s.damage(s.target(), 4))
+    // @ts-expect-error a modifier is not an ability edit
+    s.compose(s.impact, s.damage(4))
+  }
+})
+test('schema extensions retain previously serialized identities for local abilities and variants', () => {
+  const original = s.ability(s.cue('X'))
+  assert.equal(original.id, 'Local.ability.1bj4wid0d3loc')
+  assert.equal(s.compose(original, s.append(s.cue('Y'))).id, 'Local.ability.3vf0dyzf5anm5')
+})

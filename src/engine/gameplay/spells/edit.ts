@@ -1,17 +1,24 @@
 import { z } from 'zod'
-import { attempt, type SourcePath } from '../../result.js'
+import { attempt, type Result, type SourcePath } from '../../result.js'
 import { change, damage, type onComplete } from './builders.js'
 import {
   checked,
+  contribution,
   identify,
   identifier,
   problem,
+  read,
   readAbility,
+  readEffect,
   stepKind,
   stepSchema,
   type Ability,
+  type Contribution,
+  type Effect,
+  type EffectEdit,
   type Immutable,
   type Parts,
+  type Recipe,
   type Step,
 } from './model.js'
 
@@ -120,13 +127,52 @@ function apply(
   }
 }
 
+/** Each replacement addresses one attribute, including a nested period.
+ * Signed changes, damage and caller values all share this address space. */
+function revise(base: Effect, id: string | undefined, edits: readonly unknown[]) {
+  const changes = checked(z.array(contribution).min(1), edits, ['edits'])
+  const paths: SourcePath[] = []
+  const attribute = (value: Contribution) => (value.kind === 'damage' ? 'Health' : value.attribute)
+  const replacements = new Map(changes.map((c) => [attribute(c), c]))
+  const locations = new Map<string, SourcePath | null>()
+  const replace = (old: Contribution, path: SourcePath) => {
+    const key = attribute(old)
+    locations.set(key, locations.has(key) ? null : path)
+    return replacements.get(key) ?? old
+  }
+  const parts = base.parts.map((part, i) => {
+    if (part.kind === 'every')
+      return {
+        ...part,
+        changes: part.changes.map((old, j) => replace(old, ['parts', i, 'changes', j])),
+      }
+    if (part.kind === 'change' || part.kind === 'damage' || part.kind === 'callerChange')
+      return replace(part, ['parts', i])
+    return part
+  })
+  for (const [index, next] of changes.entries()) {
+    const key = attribute(next),
+      path = locations.get(key)
+    if (path === undefined) problem('UnknownSelection', ['edits', index], 'No change to ' + key)
+    if (path === null) problem('AmbiguousSelection', ['edits', index], 'More than one change to ' + key)
+    paths.push(path)
+  }
+  return identify(id, readEffect, { ...base, parts, origin: { from: base.id, paths } })
+}
+
 /** Select in source space, before loop expansion. An applied effect is a
  * separate definition, never an implicit part of the selection. */
-export function compose(source: Ability, ...[first, ...restEdits]: Parts<Edit>): Ability {
+function derive(source: Recipe, [first, ...restEdits]: Parts<Edit | EffectEdit>): Recipe {
   const id = typeof first === 'string' ? first : undefined
   const edits = typeof first === 'string' ? restEdits : [first, ...restEdits]
-  const base = readAbility(source)
-  if (id === base.id) problem('DuplicateAbility', ['id'], 'A derivative must have a distinct identity')
+  const base = read(source)
+  if (id === base.id)
+    problem(
+      base.kind === 'effect' ? 'DuplicateEffect' : 'DuplicateAbility',
+      ['id'],
+      'A derivative must have a distinct identity',
+    )
+  if (base.kind === 'effect') return revise(base, id, edits)
   const changes = checked(z.array(editSchema).min(1), edits, ['edits'])
   const paths: SourcePath[] = []
   let steps = base.steps,
@@ -187,5 +233,13 @@ export function compose(source: Ability, ...[first, ...restEdits]: Parts<Edit>):
     origin: { from: base.id, paths },
   })
 }
-export const composeResult = (source: Ability, ...edits: Parts<Edit>) =>
-  attempt(() => compose(source, ...edits), 'compile', 'spells.invalid')
+export function compose(source: Effect, ...edits: Parts<EffectEdit>): Effect
+export function compose(source: Ability, ...edits: Parts<Edit>): Ability
+export function compose(source: Recipe, ...edits: Parts<Edit | EffectEdit>) {
+  return derive(source, edits)
+}
+export function composeResult(source: Effect, ...edits: Parts<EffectEdit>): Result<Effect>
+export function composeResult(source: Ability, ...edits: Parts<Edit>): Result<Ability>
+export function composeResult(source: Recipe, ...edits: Parts<Edit | EffectEdit>) {
+  return attempt(() => derive(source, edits), 'compile', 'spells.invalid')
+}

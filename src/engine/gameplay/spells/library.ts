@@ -34,6 +34,10 @@ function build(inputs: readonly unknown[], existing?: ReadonlyMap<string, unknow
   }
   const origins: Library['origins'][number][] = []
   effects.validate()
+  for (const { id, origin } of effects.recipes()) {
+    if (origin && (effects.definitions.has(origin.from) || existing?.has('Effect.' + origin.from)))
+      origins.push({ kind: 'Effect', id, ...origin })
+  }
   for (const { id, origin } of abilities.values()) {
     if (origin && (abilities.has(origin.from) || existing?.has('Ability.' + origin.from)))
       origins.push({ kind: 'Ability', id, ...origin })

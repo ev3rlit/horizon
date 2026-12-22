@@ -54,9 +54,10 @@ const callerChange = z
       path: ['maximum'],
     },
   )
-const contribution = z.discriminatedUnion('kind', [damage, change, callerChange])
+export const contribution = z.discriminatedUnion('kind', [damage, change, callerChange])
 export type Impact = Readonly<z.infer<typeof damage | typeof change>>
 export type Contribution = Readonly<z.infer<typeof contribution>>
+export type EffectEdit = Contribution & { readonly to?: never }
 const grant = z.strictObject({ kind: z.literal('grantTag'), tag: identifier })
 const cue = z.strictObject({ kind: z.literal('cue'), tag: identifier })
 const extension = z.string().refine((value) => {
@@ -92,13 +93,24 @@ const effectPart = z.discriminatedUnion('kind', [
   }),
 ])
 export type EffectPart = Immutable<z.infer<typeof effectPart>> & { readonly to?: never }
+const origin = z.strictObject({
+  from: identifier,
+  paths: z.array(z.array(z.union([z.string().min(1), z.int().nonnegative()])).min(1)).min(1),
+})
+type Origin = Immutable<z.infer<typeof origin>>
 const header = { version: z.literal(1), id: identifier }
 const effect = z.strictObject({
   ...header,
   kind: z.literal('effect'),
   parts: z.array(effectPart).min(1),
+  origin: origin.optional(),
 })
-export type Effect = Readonly<Omit<z.infer<typeof effect>, 'parts'> & { parts: readonly EffectPart[] }>
+export type Effect = Readonly<
+  Omit<z.infer<typeof effect>, 'parts' | 'origin'> & {
+    parts: readonly EffectPart[]
+    origin?: Origin
+  }
+>
 const cost = z.strictObject({ attribute: identifier, amount: z.number().positive() })
 const pay = z.strictObject({ kind: z.literal('pay'), costs: z.array(cost).min(1) })
 const refund = z.strictObject({ kind: z.literal('refund'), payment: z.literal('current') })
@@ -182,10 +194,6 @@ export const stepKind = z.enum(
     'options' in kind ? kind.options : [kind.value],
   ),
 )
-const origin = z.strictObject({
-  from: identifier,
-  paths: z.array(z.array(z.union([z.string().min(1), z.int().nonnegative()])).min(1)).min(1),
-})
 const ability = z.strictObject({
   ...header,
   kind: z.literal('ability'),
@@ -207,7 +215,7 @@ export type Ability = Readonly<{
   whileCasting?: readonly string[]
   steps: readonly Step[]
   onComplete?: readonly Step[]
-  origin?: { readonly from: string; readonly paths: readonly (readonly (string | number)[])[] }
+  origin?: Origin
 }>
 export type Recipe = Effect | Ability
 export const schema: z.ZodType<Recipe> = z.discriminatedUnion('kind', [ability, effect])

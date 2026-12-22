@@ -124,6 +124,9 @@ function lower(recipe: Effect, path: SourcePath) {
 export class Effects {
   readonly definitions = new Map<string, ReturnType<typeof effect>>()
   private readonly explicit = new Map<string, Effect>()
+  recipes() {
+    return this.explicit.values()
+  }
   private readonly stacks: { id: string; count: number; path: SourcePath }[] = []
   reference(ref: Effect | string, count: number, path: SourcePath, field = 'effect') {
     const id = typeof ref === 'string' ? ref : this.add(ref, [...path, field])
@@ -147,6 +150,8 @@ export class Effects {
     if (this.definitions.has(id)) problem('EffectConflict', path, 'Conflicting effect definition ' + id)
   }
   add(recipe: Effect, path: SourcePath) {
+    if (recipe.origin?.from === recipe.id)
+      problem('CircularOrigin', [...path, 'origin', 'from'], 'An effect cannot derive from itself')
     const original = this.explicit.get(recipe.id)
     if (original && sameData(original, recipe)) return recipe.id
     this.unique(recipe.id, [...path, 'id'])

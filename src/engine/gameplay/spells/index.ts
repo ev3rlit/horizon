@@ -11,6 +11,8 @@ export {
   type Ability,
   type Effect,
   type EffectPart,
+  type EffectEdit,
+  contribution as effectEditSchema,
   type Destination,
   type Impact,
   type Contribution,
