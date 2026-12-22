@@ -26,6 +26,11 @@ export type ProcessorNotice = Readonly<{
 }>
 export interface ProcessorInstance<T> {
   readonly api: T
+  /** Resolve other typed partitions after every instance is open, including on restore. */
+  connect?(get: <U>(key: Processor<U>) => U): void
+  /** Select a committed action at the old clock, before any partition samples
+   * time. Selection is pure. A later failure cannot undo this action. */
+  beforeSample?(tick: number): (() => void) | undefined
   /** A pure request for the next clock sample, in absolute microseconds.
    * It must be strictly later than now. Return null while dormant. */
   nextTick?(now: number): number | null
@@ -163,6 +168,7 @@ export class Partitions {
         for (const sample of plan.samples ?? [])
           this.samples.set(keyOf(sample.signal), () => sample.read(instance.api))
       }
+      for (const instance of this.instances.values()) instance.connect?.((key) => this.get(key))
       // Rebinding subscriptions can use commands internally. Only published
       // command numbers survive a restore, regardless of registration order.
       if (sequence !== undefined) this.boundary.restoreSequence(sequence)
@@ -231,6 +237,15 @@ export class Partitions {
       return { id, version, state: structuredClone(state) }
     })
     return { processors, commandSequence: this.boundary.sequence }
+  }
+  beforeSample(tick: number, committed: () => void) {
+    for (const instance of this.instances.values()) {
+      const action = instance.beforeSample?.(tick)
+      if (action) {
+        committed()
+        action()
+      }
+    }
   }
   prepare(tick: number) {
     const changes: { id: string; commit: () => void }[] = []

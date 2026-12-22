@@ -1979,6 +1979,9 @@ class Simulation {
   }
   private sample(t: number) {
     if (t === this.tick) return
+    this.partitions?.beforeSample(t, () => {
+      this.committed = true
+    })
     const commit = this.partitions?.prepare(t)
     if (!this.layout.temporal.length && !this.modifiers.size) {
       this.ctx.tick = t

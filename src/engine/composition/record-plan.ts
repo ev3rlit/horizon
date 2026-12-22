@@ -1,0 +1,327 @@
+import type { Value, Effect, Program } from './record-language.js'
+import type { Processor, ProcessorDependencies } from './processor.js'
+
+type Row = Record<string, unknown>
+type Getter = <T>(key: Processor<T>) => T
+export interface Port {
+  kind: 'query' | 'command'
+  arity: number
+  dependencies: Partial<ProcessorDependencies>
+  open(get: Getter): (...args: unknown[]) => unknown
+}
+export type Ports = Record<string, Port>
+export function port<T extends unknown[]>(
+  kind: Port['kind'],
+  dependencies: Partial<ProcessorDependencies>,
+  arity: T['length'],
+  open: (get: Getter) => (...args: T) => unknown,
+): Port {
+  if (kind === 'query' && (dependencies.writes?.length || dependencies.emits?.length))
+    throw Error('Impure query')
+  return { kind, dependencies, arity, open: (get) => open(get) as (...args: unknown[]) => unknown }
+}
+function number(x: unknown) {
+  if (typeof x !== 'number' || !Number.isFinite(x)) throw Error('Expected finite number')
+  return x
+}
+function list(x: unknown): unknown[] {
+  if (!Array.isArray(x)) throw Error('Expected collection')
+  return x
+}
+function field(x: unknown, k: unknown) {
+  if (typeof k !== 'string' && typeof k !== 'number') throw Error('Invalid key')
+  return x && typeof x === 'object' && Object.hasOwn(x, k) ? Reflect.get(x, k) : undefined
+}
+const binary = (fn: (a: number, b: number) => number | boolean) => (x: unknown, y: unknown) =>
+  fn(number(x), number(y))
+const operations: Record<string, (...args: unknown[]) => unknown> = {
+  get: field,
+  eq: (x, y) => x === y,
+  not: (x) => !x,
+  length: (x) => list(x).length,
+  add: binary((a, b) => a + b),
+  sub: binary((a, b) => a - b),
+  mul: binary((a, b) => a * b),
+  div: binary((a, b) => a / b),
+  mod: binary((a, b) => a % b),
+  min: binary(Math.min),
+  max: binary(Math.max),
+  lt: binary((a, b) => a < b),
+  lte: binary((a, b) => a <= b),
+  floor: (x) => Math.floor(number(x)),
+  round: (x) => Math.round(number(x)),
+  hypot: binary(Math.hypot),
+  concat: (a, b) => String(a) + String(b),
+}
+type Frame = {
+  state: Row
+  input: unknown
+  tick: number
+  seed: number
+  locals: unknown[]
+  calls: ((...args: unknown[]) => unknown)[]
+  emit: (name: string, data: unknown) => void
+}
+type Eval = (f: Frame) => unknown
+type Scope = Map<string, number>
+const named = <T>(table: Record<string, T>, key: string): T => {
+  if (!Object.hasOwn(table, key)) throw Error('Unknown name ' + key)
+  return table[key]
+}
+
+// Compile paths, lexical scopes and external references once per plan. Nested
+// queries borrow the caller's frame but have disjoint local slots. A view
+// cannot capture command locals or contain writes.
+export function compileRecords(id: string, initial: Row, program: Program, ports: Ports) {
+  const reads = new Set<string>(),
+    writes = new Set<string>(),
+    emits = new Set<string>()
+  const links: Port[] = []
+  const views = new Map<string, Eval>(),
+    visiting = new Set<string>()
+  let slots = 0
+  function local(scope: Scope, name: string) {
+    if (['state', 'input', 'data', 'tick', 'seed'].includes(name) || scope.has(name))
+      throw Error('Duplicate binding ' + name)
+    const slot = slots++
+    scope.set(name, slot)
+    return slot
+  }
+  function column(key: string, write = false, table = false) {
+    if (!Object.hasOwn(initial, key) || (table && !Array.isArray(initial[key])))
+      throw Error('Unknown column ' + key)
+    ;(write ? writes : reads).add(id + '.' + key)
+  }
+  function external(name: string, kind: Port['kind'], args: Eval[]): Eval {
+    const p = named(ports, name)
+    if (p.kind !== kind || p.arity !== args.length) throw Error('Invalid ' + kind + ' ' + name)
+    for (const n of p.dependencies.reads ?? []) reads.add(n)
+    for (const n of p.dependencies.writes ?? []) writes.add(n)
+    for (const n of p.dependencies.emits ?? []) emits.add(n)
+    if (!links.includes(p)) links.push(p)
+    const index = links.indexOf(p)
+    return (f) => f.calls[index](...args.map((arg) => arg(f)))
+  }
+  function compileView(key: string): Eval {
+    if (visiting.has(key)) throw Error('Recursive view ' + key)
+    const found = views.get(key)
+    if (found) return found
+    visiting.add(key)
+    const read = expr(named(program.views, key), new Map())
+    views.set(key, read)
+    visiting.delete(key)
+    return read
+  }
+  function fields(entries: Record<string, Value>, scope: Scope): Eval {
+    const pairs = Object.entries(entries).map(([k, v]) => [k, expr(v, scope)] as const)
+    return (f) => {
+      const out: Row = {}
+      for (const [key, read] of pairs) out[key] = read(f)
+      return out
+    }
+  }
+  function expr(node: Value, scope: Scope): Eval {
+    if (node === null || typeof node !== 'object') return () => node
+    if ('read' in node) {
+      const [root, ...path] = node.read.split('.')
+      let read: Eval
+      if (root === 'state') {
+        if (!path.length) throw Error('Expected state column')
+        column(path[0])
+        read = (f) => f.state
+      } else if (root === 'data') {
+        named(program.data, path[0])
+        read = () => program.data
+      } else if (root === 'tick' || root === 'seed' || root === 'input') read = (f) => f[root]
+      else {
+        const slot = scope.get(root)
+        if (slot === undefined) throw Error('Unknown binding ' + root)
+        read = (f) => f.locals[slot]
+      }
+      if (!path.length) return read
+      return (f) => {
+        let v = read(f)
+        for (const k of path) v = field(v, k)
+        return v
+      }
+    }
+    if ('fields' in node) return fields(node.fields, scope)
+    if ('view' in node) {
+      const query = compileView(node.view),
+        input = expr(node.input, scope)
+      return (f) => {
+        const previous = f.input
+        f.input = input(f)
+        try {
+          return query(f)
+        } finally {
+          f.input = previous
+        }
+      }
+    }
+    if ('let' in node) {
+      const inner = new Map(scope),
+        slot = local(inner, node.let),
+        value = expr(node.value, scope),
+        body = expr(node.in, inner)
+      return (f) => {
+        f.locals[slot] = value(f)
+        return body(f)
+      }
+    }
+    if ('select' in node) {
+      const inner = new Map(scope),
+        slot = local(inner, node.as),
+        source = expr(node.from, scope),
+        by = expr(node.by, inner)
+      return (f) => {
+        const rows = list(source(f))
+        const test = (row: unknown) => {
+          f.locals[slot] = row
+          return by(f)
+        }
+        switch (node.select) {
+          case 'some':
+            return rows.some(test)
+          case 'find':
+            return rows.find(test)
+          case 'filter':
+            return rows.filter(test)
+          case 'map':
+            return rows.map(test)
+          case 'sort':
+            return rows
+              .map((row) => ({ row, key: number(test(row)) }))
+              .sort((a, b) => a.key - b.key)
+              .map((v) => v.row)
+        }
+      }
+    }
+    const args = node.args.map((arg) => expr(arg, scope))
+    if (node.op === 'all') return (f) => args.every((arg) => arg(f))
+    if (node.op === 'any') return (f) => args.some((arg) => arg(f))
+    if (node.op === 'choose') {
+      if (args.length !== 3) throw Error('Expected three branches')
+      return (f) => (args[0](f) ? args[1](f) : args[2](f))
+    }
+    if (!Object.hasOwn(operations, node.op)) return external(node.op, 'query', args)
+    const fn = operations[node.op]
+    if (fn.length !== args.length) throw Error('Invalid arity ' + node.op)
+    return (f) => {
+      const v = args.length === 1 ? fn(args[0](f)) : fn(args[0](f), args[1](f))
+      return typeof v === 'number' ? number(v) : v
+    }
+  }
+  function block(nodes: Effect[], outer: Scope = new Map()): Eval {
+    const scope = new Map(outer)
+    const steps = nodes.map((node): Eval => {
+      if ('stage' in node) return block(node.do, scope)
+      if ('when' in node) {
+        const condition = expr(node.when, scope),
+          yes = block(node.then, scope),
+          no = block(node.otherwise, scope)
+        return (f) => (condition(f) ? yes(f) : no(f))
+      }
+      if ('each' in node) {
+        const inner = new Map(scope),
+          slot = local(inner, node.as),
+          source = expr(node.each, scope),
+          body = block(node.do, inner)
+        return (f) => {
+          for (const row of list(source(f)).slice()) {
+            f.locals[slot] = row
+            body(f)
+          }
+        }
+      }
+      if ('bind' in node || 'invoke' in node) {
+        const value =
+          'bind' in node
+            ? expr(node.value, scope)
+            : external(
+                node.invoke,
+                'command',
+                node.args.map((arg) => expr(arg, scope)),
+              )
+        const name = 'bind' in node ? node.bind : node.as
+        if (!name) return value
+        const slot = local(scope, name)
+        return (f) => {
+          f.locals[slot] = value(f)
+        }
+      }
+      if ('emit' in node) {
+        emits.add(node.emit)
+        const value = expr(node.value, scope)
+        return (f) => f.emit(node.emit, value(f))
+      }
+      if ('set' in node) {
+        column(node.set, true)
+        const value = expr(node.value, scope)
+        return (f) => {
+          f.state[node.set] = value(f)
+        }
+      }
+      const key = 'insert' in node ? node.insert : 'remove' in node ? node.remove : node.table
+      column(key, true, true)
+      column(key)
+      const row = expr(node.row, scope)
+      if ('insert' in node) return (f) => list(f.state[key]).push(row(f))
+      const patch = 'patch' in node ? fields(node.patch, scope) : undefined
+      return (f) => {
+        const rows = list(f.state[key]),
+          item = row(f),
+          index = rows.indexOf(item)
+        if (index < 0) throw Error('Detached row in ' + key)
+        if (patch) Object.assign(item as object, patch(f))
+        else rows.splice(index, 1)
+      }
+    })
+    return (f) => {
+      for (const step of steps) step(f)
+    }
+  }
+  for (const key of Object.keys(program.views)) compileView(key)
+  const commands = new Map(Object.entries(program.commands).map(([k, v]) => [k, block(v)]))
+  const init = block(program.initialize ?? []),
+    valid = expr(program.invariant ?? true, new Map())
+  const clock = program.clock
+  const active = expr(clock?.active ?? false, new Map()),
+    before = block(clock?.before ?? []),
+    after = block(clock?.after ?? [])
+  return {
+    dependencies: { reads: [...reads], writes: [...writes], emits: [...emits] },
+    open(get: Getter, state: Row, seed: number, emit: Frame['emit']) {
+      const calls = links.map((p) => p.open(get))
+      const frame = (tick: number, input?: unknown): Frame => ({
+        tick,
+        input,
+        seed,
+        state,
+        calls,
+        emit,
+        locals: [],
+      })
+      return {
+        initialize(tick: number, fresh: boolean) {
+          const f = frame(tick)
+          if (fresh) init(f)
+          if (!valid(f)) throw Error('Invalid records ' + id)
+        },
+        read(key: string, tick: number, input?: unknown) {
+          const view = views.get(key)
+          if (!view) throw Error('Missing view ' + key)
+          return view(frame(tick, input))
+        },
+        command(key: string, tick: number, input?: unknown) {
+          const run = commands.get(key)
+          if (!run) throw Error('Missing command ' + key)
+          run(frame(tick, input))
+        },
+        active: (tick: number) => !!active(frame(tick)),
+        before: (tick: number) => before(frame(tick)),
+        after: (tick: number) => after(frame(tick)),
+      }
+    },
+  }
+}

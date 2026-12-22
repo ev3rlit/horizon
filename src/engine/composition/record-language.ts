@@ -1,0 +1,116 @@
+import { z } from 'zod'
+import { id, type DataValue } from './schema.js'
+
+// A lexical row is borrowed for a single iteration. Only explicit effects
+// can write a table or dispatch a command through a registered port.
+type Scalar = string | number | boolean | null
+export type Value =
+  | Scalar
+  | { read: string }
+  | { op: string; args: Value[] }
+  | { fields: Record<string, Value> }
+  | { from: Value; as: string; select: 'map' | 'filter' | 'find' | 'some' | 'sort'; by: Value }
+  | { let: string; value: Value; in: Value }
+  | { view: string; input: Value }
+
+export type Effect =
+  | { when: Value; then: Effect[]; otherwise: Effect[] }
+  | { each: Value; as: string; do: Effect[] }
+  | { bind: string; value: Value }
+  | { set: string; value: Value }
+  | { table: string; row: Value; patch: Record<string, Value> }
+  | { insert: string; row: Value }
+  | { remove: string; row: Value }
+  | { invoke: string; args: Value[]; as?: string }
+  | { emit: string; value: Value }
+  | { stage: string; do: Effect[] }
+
+const name = z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/)
+const path = z.string().regex(/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)*$/)
+export const valueSchema: z.ZodType<Value> = z.lazy(() =>
+  z.union([
+    z.string(),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.strictObject({ read: path }),
+    z.strictObject({ op: id, args: z.array(valueSchema) }),
+    z.strictObject({ fields: z.record(name, valueSchema) }),
+    z.strictObject({
+      from: valueSchema,
+      as: name,
+      select: z.enum(['map', 'filter', 'find', 'some', 'sort']),
+      by: valueSchema,
+    }),
+    z.strictObject({ let: name, value: valueSchema, in: valueSchema }),
+    z.strictObject({ view: id, input: valueSchema }),
+  ]),
+)
+export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
+  z.union([
+    z.strictObject({ when: valueSchema, then: effectSchema.array(), otherwise: effectSchema.array() }),
+    z.strictObject({ each: valueSchema, as: name, do: effectSchema.array() }),
+    z.strictObject({ bind: name, value: valueSchema }),
+    z.strictObject({ set: name, value: valueSchema }),
+    z.strictObject({ table: name, row: valueSchema, patch: z.record(name, valueSchema) }),
+    z.strictObject({ insert: name, row: valueSchema }),
+    z.strictObject({ remove: name, row: valueSchema }),
+    z.strictObject({ invoke: id, args: valueSchema.array(), as: name.optional() }),
+    z.strictObject({ emit: id, value: valueSchema }),
+    z.strictObject({ stage: id, do: effectSchema.array() }),
+  ]),
+)
+export const programSchema = z.strictObject({
+  data: z.record(name, z.json()),
+  views: z.record(id, valueSchema),
+  commands: z.record(id, effectSchema.array()),
+  initialize: effectSchema.array().optional(),
+  invariant: valueSchema.optional(),
+  clock: z
+    .strictObject({
+      interval: z.int().positive(),
+      active: valueSchema,
+      before: effectSchema.array(),
+      after: effectSchema.array(),
+    })
+    .optional(),
+})
+export type Program = z.infer<typeof programSchema>
+export const read = (path: string): Value => ({ read: path })
+export const op = (op: string, ...args: Value[]): Value => ({ op, args })
+export const fields = (fields: Record<string, Value>): Value => ({ fields })
+export const view = (view: string, input: Value = null): Value => ({ view, input })
+export const letIn = (name: string, value: Value, body: Value): Value => ({ let: name, value, in: body })
+export const select = (
+  select: 'map' | 'filter' | 'find' | 'some' | 'sort',
+  from: Value,
+  as: string,
+  by: Value,
+): Value => ({ select, from, as, by })
+export const choose = (condition: Value, yes: Value, no: Value) => op('choose', condition, yes, no)
+export const get = (value: Value, ...keys: Value[]) =>
+  keys.reduce<Value>((v, k) => op('get', v, k), value)
+export const eq = (a: Value, b: Value) => op('eq', a, b)
+export const not = (condition: Value) => op('not', condition)
+export const all = (...args: Value[]) => op('all', ...args)
+export const any = (...args: Value[]) => op('any', ...args)
+export const when = (when: Value, then: Effect[], otherwise: Effect[] = []): Effect => ({
+  when,
+  then,
+  otherwise,
+})
+export const each = (each: Value, as: string, ...body: Effect[]): Effect => ({ each, as, do: body })
+export const bind = (bind: string, value: Value): Effect => ({ bind, value })
+export const set = (set: string, value: Value): Effect => ({ set, value })
+export const patch = (table: string, row: Value, patch: Record<string, Value>): Effect => ({
+  table,
+  row,
+  patch,
+})
+export const insert = (insert: string, row: Value): Effect => ({ insert, row })
+export const remove = (remove: string, row: Value): Effect => ({ remove, row })
+export const invoke = (invoke: string, ...args: Value[]): Effect => ({ invoke, args })
+export const capture = (as: string, invoke: string, ...args: Value[]): Effect => ({ invoke, args, as })
+export const emit = (emit: string, value: Value): Effect => ({ emit, value })
+export const stage = (stage: string, ...effects: Effect[]): Effect => ({ stage, do: effects })
+export type Constants = Record<string, DataValue>
