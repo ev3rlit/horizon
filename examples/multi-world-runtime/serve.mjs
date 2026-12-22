@@ -203,13 +203,18 @@ export async function serveWorlds({
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  // npm may relay an interrupt that the terminal already sent directly.
+  // Keep every handler installed through asynchronous descriptor cleanup.
+  const { promise: stopped, resolve: stop } = Promise.withResolvers()
+  process.on('SIGINT', stop)
+  process.on('SIGTERM', stop)
+  process.on('SIGHUP', stop)
   const host = await serveWorlds({ port: Number(process.env.WORLD_PORT ?? 0) })
   console.log('전투와 장비 창을 먼저 엽니다. ' + host.url.href)
   console.log('같은 실행을 에디터로 봅니다. ' + host.url.href + 'editor/?sample=worlds')
   console.log(
     'node artifacts/cli/dist/everlight.mjs list live-worlds --live ' + host.session + ' --json',
   )
-  const stop = () => void host.close()
-  process.once('SIGINT', stop)
-  process.once('SIGTERM', stop)
+  await stopped
+  await host.close()
 }

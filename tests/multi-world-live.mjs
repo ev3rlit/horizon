@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
+import { existsSync } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { WebSocket } from 'ws'
@@ -133,3 +134,36 @@ try {
 await assert.rejects(stat(host.session), { code: 'ENOENT' })
 await assert.rejects(stat(dirname(host.session)), { code: 'ENOENT' })
 await host.close()
+
+// A terminal interrupt can reach the process directly and again via npm
+// while the server is still closing sockets and removing the descriptor.
+if (process.platform !== 'win32') {
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    const child = spawn(process.execPath, ['examples/multi-world-runtime/serve.mjs'], {
+      env: { ...process.env, WORLD_PORT: '0' },
+      stdio: ['ignore', 'pipe', 'inherit'],
+      timeout: 15000,
+    })
+    const closed = once(child, 'close')
+    let log = '',
+      session
+    for await (const chunk of child.stdout) {
+      log += chunk
+      session = log.match(/--live (\S+) --json/)?.[1]
+      if (!session) continue
+      assert.equal((await stat(session)).mode & 0o777, 0o600)
+      child.kill(signal)
+      if (signal === 'SIGINT') {
+        for (let i = 0; i < 8; i++) {
+          await new Promise(setImmediate)
+          if (!existsSync(session) || !child.kill(signal)) break
+        }
+      }
+      break
+    }
+    assert.ok(session, log)
+    const result = await closed
+    assert.deepEqual(result, [0, null], signal)
+    await assert.rejects(stat(dirname(session)), { code: 'ENOENT' })
+  }
+}
