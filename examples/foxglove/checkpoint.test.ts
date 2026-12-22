@@ -1,14 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { compileGame } from '../../src/engine/composition/index'
-import {
-  deriveAbility,
-  gameplay,
-  inspectAbility,
-  type ExecutionReport,
-} from '../../src/engine/gameplay/index'
+import { spells, gameplay, inspectAbility, type ExecutionReport } from '../../src/engine/gameplay/index'
 import { createRun, restoreRun, step, choose, reroll, type Run } from './game'
-import { abilities, forestContent } from './combat'
+import { abilities, forestContent, ForestStrike } from './combat'
 import { plan, foxOptions } from './rules'
 const circle = (i: number) => ({ x: Math.cos(i / 111), z: Math.sin(i / 111), dash: false })
 const still = { x: 0, z: 0, dash: false }
@@ -109,19 +104,15 @@ test('a real journey to the fifth wave restores the slam point, remaining warnin
   s.stats.run.dispose()
 })
 test('the first bolt reports its actual target, change and spell, and a derived strike leaves the original intact', () => {
-  const reduced = deriveAbility(forestContent, { kind: 'Effect', id: 'Impact.Damage' }, 'WeakHit', {
-    op: 'replace',
-    path: ['modifiers', 0, 'magnitude'],
-    value: { kind: 'Scalar', value: -2 },
-  })
-  const altered = deriveAbility(reduced, { kind: 'Ability', id: 'Forest.Strike' }, 'WeakBolt', {
-    op: 'replace',
-    path: ['implementation', 'parameters', 'steps', 0, 'effect'],
-    value: 'WeakHit',
-  })
+  const reduced = spells.compose(spells.contactDamage, 'WeakHit', spells.damage(2))
+  const weakBolt = spells.compose(
+    ForestStrike,
+    'WeakBolt',
+    spells.replace(spells.byLabel('Contact'), spells.apply(spells.target(), reduced)),
+  )
   const replacement = gameplay({
-    ...altered,
-    actors: [{ id: 'Guardian', attributes: [], grants: ['WeakBolt'] }],
+    ...spells.install({ ...forestContent, scheduling: 'sample' }, weakBolt),
+    actors: [{ id: 'Guardian', attributes: [], grants: [weakBolt.id] }],
   })
   const other = compileGame(
     {
@@ -131,6 +122,7 @@ test('the first bolt reports its actual target, change and spell, and a derived 
     foxOptions,
   )
   assert.equal(inspectAbility(other.ir, { kind: 'Ability', id: 'WeakBolt' }).root, 'Impact')
+  assert.equal(inspectAbility(other.ir, { kind: 'Effect', id: reduced.id }).root, 'Impact.Damage')
   for (const compiled of [plan, other, plan]) {
     const s = createRun(41, compiled)
     s.mode = 'play'

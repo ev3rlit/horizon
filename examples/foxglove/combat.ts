@@ -3,10 +3,8 @@ import { records, type Simulation } from '../../src/engine/composition/index'
 import {
   AbilityRuntime,
   gameplay,
-  impact,
-  deriveAbility,
   attributeSet,
-  contribution,
+  spells as s,
   type AbilitySystem,
   type Result,
 } from '../../src/engine/gameplay/index'
@@ -88,36 +86,38 @@ export const field = (wells: readonly { x: number; z: number }[]) =>
     choices: [],
   })
 
+const mark = (id: string, lifetime: number) =>
+  s.effect(
+    id,
+    s.duration(s.milliseconds(lifetime)),
+    s.change(id, 1),
+    s.grantTag('State.' + id),
+    s.stack({ by: s.source, maximum: 1, overflow: 'Refresh' }),
+  )
 const marks = {
-  hit: { id: 'Flinch', duration: 0.12 },
-  slow: { id: 'Frost', duration: 0.52 },
-  burn: { id: 'Ember', duration: 0.23 },
-  cut: { id: 'Thorn', duration: 0.33 },
+  hit: mark('Flinch', 120),
+  slow: mark('Frost', 520),
+  burn: mark('Ember', 230),
+  cut: mark('Thorn', 330),
 }
 const markNames = Object.keys(marks) as (keyof typeof marks)[]
-const hitWithFlinch = deriveAbility(impact, { kind: 'Ability', id: 'Impact' }, 'Forest.Strike', {
-  op: 'add',
-  path: ['implementation', 'parameters', 'steps', 1],
-  value: { op: 'apply', effect: marks.hit.id, to: 'target' },
-})
+export const ForestStrike = s.compose(
+  s.impact,
+  'Forest.Strike',
+  s.append(s.apply(s.target(), marks.hit)),
+)
 export const forestContent = {
-  ...hitWithFlinch,
-  actors: [{ id: 'Guardian', attributes: [], grants: ['Forest.Strike'] }],
-  definitions: [
-    ...hitWithFlinch.definitions,
+  ...s.catalog(
+    s.impact,
+    ForestStrike,
     attributeSet(
       'Creature',
       { id: 'Health', base: 1 },
       ...Object.values(marks).map(({ id }) => ({ id, base: 0 })),
     ),
-    ...Object.values(marks).map(({ id, duration }) =>
-      contribution(id, id, 1, {
-        duration,
-        grantedTags: ['State.' + id],
-        stacking: { grouping: 'BySource', maxStacks: 1, overflow: 'Refresh' },
-      }),
-    ),
-  ],
+    ...Object.values(marks),
+  ),
+  actors: [{ id: 'Guardian', attributes: [], grants: [ForestStrike.id] }],
 }
 export const forestRules = gameplay(forestContent)
 export const abilities = AbilityRuntime.processor()
