@@ -6,6 +6,9 @@ import { freeze } from '../declarations.js'
 import { id } from '../identifier.js'
 import { asIssue, EngineFault, issue, type EngineIssue } from '../result.js'
 import { receivers } from '../subscription.js'
+import type { ContextRuntime, ContextScope, ContextChange } from '../context/index.js'
+import { openContext, inspectContext, overrides } from './contexts.js'
+import { Profile } from './profile.js'
 import { WorldClock } from './clock.js'
 import { schedule, type FrameBudget } from './scheduler.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
@@ -39,6 +42,7 @@ function reject(code: string, handle?: WorldHandle, operation?: string): never {
 }
 
 class Instance {
+  readonly profile: Profile
   readonly placements: Placements
   readonly outputs = receivers<[WorldOutput]>()
   readonly clock: WorldClock
@@ -50,11 +54,14 @@ class Instance {
     readonly handle: WorldHandle,
     seed: number,
     readonly project: LinkedProject,
+    readonly context: ContextScope,
     router: Router,
     private report: (problem: EngineIssue) => void,
   ) {
+    this.profile = new Profile(handle)
     this.clock = new WorldClock(def.spec.clock)
     const onEmit = (output: Output, scene?: Placement) => {
+      this.profile.record(this.simulation.tick, 'output', output.name, scene?.id)
       if (!scene) router.publish(handle, output)
       try {
         this.outputs.deliver(
@@ -80,10 +87,15 @@ class Instance {
     )
     try {
       this.placements.install(def)
+      this.profile.record(0, 'lifecycle', 'ready')
     } catch (error) {
       this.dispose()
       throw error
     }
+  }
+  transition(status: WorldStatus) {
+    this.status = status
+    this.profile.record(this.simulation.tick, 'lifecycle', status)
   }
   require(operation: string, ...allowed: WorldStatus[]) {
     if (!allowed.includes(this.status)) reject('transition', this.handle, operation)
@@ -97,6 +109,7 @@ class Instance {
     if (this.inbox.length >= this.def.spec.capacity) reject('capacity', this.handle, 'post')
     if (!plan.accepts(event, target?.id)) unknownEvent(plan, event, target?.id)
     const data = captureValue(plan.fieldsFor(event), value, event, target?.id)
+    this.profile.record(this.simulation.tick, 'input', event, scene?.id)
     this.inbox.push({
       event,
       ...(scene && { scene: scene.id }),
@@ -112,8 +125,9 @@ class Instance {
     try {
       callback()
     } catch (error) {
-      this.status = 'failed'
+      this.transition('failed')
       const reason = asIssue(error)
+      this.profile.record(this.simulation.tick, 'error', reason.code)
       throw new EngineFault({
         ...reason,
         path: [...this.def.source, 'game', ...reason.path],
@@ -122,6 +136,7 @@ class Instance {
     }
   }
   tick(manual: boolean) {
+    const start = performance.now()
     this.execute('step', () => {
       // The router publishes new mail only after this dispatch boundary.
       // Consume once, keeping any unprocessed suffix after an execution fault.
@@ -148,6 +163,7 @@ class Instance {
       this.simulation.advanceToTick(this.clock.target(manual))
       this.placements.advance(this.simulation.tick)
       this.clock.commit(manual)
+      this.profile.ticks.record(start)
     })
   }
   snapshot() {
@@ -155,6 +171,7 @@ class Instance {
       kind: 'everlight.world' as const,
       version: 1 as const,
       definition: this.def.spec.id,
+      context: overrides(this.context, this.project.ir.contexts.inputs),
       simulation: this.simulation.snapshot(),
       scenes: this.placements.state(),
       clock: this.clock.save(),
@@ -163,6 +180,7 @@ class Instance {
     })
   }
   dispose() {
+    this.context.dispose()
     this.inbox.length = 0
     this.outputs.clear()
     this.placements.clear()
@@ -184,6 +202,8 @@ class Instance {
 }
 
 export class WorldRuntime<T = unknown> {
+  readonly #contexts: ContextRuntime
+  readonly #root: ContextScope
   readonly #now: () => number
   readonly #router = new Router((problem) => this.#report(problem))
   readonly #views: Views<T>
@@ -196,6 +216,8 @@ export class WorldRuntime<T = unknown> {
     private readonly project: LinkedProject,
     host: WorldHost<T>,
   ) {
+    this.#contexts = project.contextPlan.create()
+    this.#root = this.#contexts.open({ id: 'runtime', kind: 'runtime' })
     this.#now = host.now ?? (() => performance.now())
     this.#views = new Views(host, (problem) => this.#report(problem))
   }
@@ -224,6 +246,10 @@ export class WorldRuntime<T = unknown> {
     return instance
   }
   #report(problem: EngineIssue) {
+    const id = problem.context.to ?? problem.context.id
+    const world = typeof id === 'string' ? this.#instances.get(id) : undefined
+    if (world && world.status !== 'failed')
+      world.profile.record(world.simulation.tick, 'error', problem.code)
     if (this.#issues.length === 128) this.#issues.shift()
     this.#issues.push(problem)
   }
@@ -239,7 +265,7 @@ export class WorldRuntime<T = unknown> {
       connections: this.#router.size,
       scenes: 0,
       worlds: this.#instances.size,
-      subscriptions: 0,
+      subscriptions: this.#closed ? 0 : this.#contexts.stats().subscriptions,
       timers: 0,
       inputs: 0,
     }
@@ -261,11 +287,14 @@ export class WorldRuntime<T = unknown> {
   }
   #prepare(def: LinkedWorld, name: string, seed: number) {
     const handle = Object.freeze({ id: name, generation: ++this.#generation })
+    let context: ContextScope | undefined
     try {
-      return new Instance(def, handle, seed, this.project, this.#router, (problem) =>
+      context = openContext(this.#contexts, handle.generation, def.spec.context, ['context'])
+      return new Instance(def, handle, seed, this.project, context, this.#router, (problem) =>
         this.#report(problem),
       )
     } catch (error) {
+      context?.dispose()
       const reason = asIssue(error)
       throw new EngineFault({
         ...reason,
@@ -308,6 +337,49 @@ export class WorldRuntime<T = unknown> {
       ...world.simulation.inspect(),
     }
   }
+  inspectContext(key: string, handle?: WorldHandle) {
+    return inspectContext(handle ? this.#get(handle).context : this.#root, key, handle)
+  }
+  contextKeys() {
+    const { inputs, derived = [] } = this.project.ir.contexts
+    return [...inputs, ...derived].map((item) => item.id)
+  }
+  applyContext(changes: readonly ContextChange[], handle?: WorldHandle) {
+    return this.#mutate(() => (handle ? this.#get(handle).context : this.#root).apply(changes).version)
+  }
+  subscribeContext(
+    handle: WorldHandle,
+    key: string,
+    listener: Parameters<ContextScope['subscribe']>[1],
+  ) {
+    return this.#get(handle).context.subscribe(key, listener)
+  }
+  trace(handle: WorldHandle) {
+    return this.#get(handle).profile.trace()
+  }
+  profile(handle: WorldHandle) {
+    const { simulation, placements, clock, profile, inbox } = this.#get(handle)
+    const storage = simulation.storage()
+    for (const scene of placements.list()) {
+      const item = placements.get(scene).simulation.storage()
+      storage.entities += item.entities
+      storage.fields += item.fields
+      storage.bytes += item.bytes
+    }
+    return {
+      ticks: profile.ticks.inspect(),
+      frames: profile.frames.inspect(),
+      lagUs: clock.due ? clock.elapsed - clock.position : 0,
+      discardedUs: clock.discarded,
+      queued: inbox.length,
+      accepted: profile.accepted,
+      outputs: profile.outputs,
+      errors: profile.errors,
+      ownedStateBytes: storage.bytes,
+      entities: storage.entities,
+      fields: storage.fields,
+    }
+  }
   read(handle: WorldHandle, field: Ref) {
     return this.#get(handle).simulation.read(field)
   }
@@ -343,26 +415,26 @@ export class WorldRuntime<T = unknown> {
         world.simulation.advanceToTick(0)
         world.placements.advance(0)
       })
-      world.status = 'running'
+      world.transition('running')
     })
   }
   pause(handle: WorldHandle) {
     this.#idle()
     const world = this.#get(handle)
     world.require('pause', 'running')
-    world.status = 'paused'
+    world.transition('paused')
   }
   resume(handle: WorldHandle) {
     this.#idle()
     const world = this.#get(handle)
     world.require('resume', 'paused')
-    world.status = 'running'
+    world.transition('running')
   }
   stop(handle: WorldHandle) {
     this.#idle()
     const world = this.#get(handle)
     world.require('stop', 'running', 'paused')
-    world.status = 'stopped'
+    world.transition('stopped')
   }
   step(handle: WorldHandle, count = 1) {
     this.#mutate(() => {
@@ -422,7 +494,12 @@ export class WorldRuntime<T = unknown> {
     return this.#views.open(handle, this.#get(handle).def.spec.assets, spec, mount)
   }
   render(view: WorldView) {
-    this.#mutate(() => this.#views.draw(view, this.inspect(view.world)))
+    this.#mutate(() => {
+      const start = performance.now()
+      const world = this.#get(view.world)
+      this.#views.draw(view, this.inspect(view.world))
+      world.profile.frames.record(start)
+    })
   }
   closeView(view: WorldView) {
     this.#mutate(() => this.#views.close(view))
@@ -446,6 +523,7 @@ export class WorldRuntime<T = unknown> {
         world.dispose()
       }
       this.#instances.clear()
+      this.#contexts.dispose()
     })
   }
 }

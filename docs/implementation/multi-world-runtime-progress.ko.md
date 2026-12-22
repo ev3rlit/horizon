@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:09 KST · 4단계 · 컨텍스트와 프로파일러
+
+- 메시지 전달은 `e05cdc52`에 커밋했다. 기존 반응형 컨텍스트를 런타임과 월드 수명에 연결했다. 상속과 고정 값, 제공자 경로, 로컬 설정의 캡처를 검증했다. 언어 변경 전후 시계와 게임 스냅샷이 같았다.
+- 신규 시험 3개 실패(`red-inspect.log`) 후 월드·컨텍스트·게임 복원 68/68, 전용 타입 검사와 코어 선언 빌드 통과(`step4-regression.log`, `step4-types.log`, `step4-decl.log`). 지연, 큐, 회수 가능한 구독, 최근 256개 시간과 128개 트레이스를 인스턴스별로 검사한다. 소유 바이트는 게임·씬의 값, 세대와 전파 배열만 포함한다.
+- CLI와 에디터에서 같은 명령으로 복원까지 지원하도록 다음은 캡처 계약을 먼저 검증한다. `node --import tsx --test tests/multi-world-snapshot.test.ts`로 저장 시점 이후 난수·메시지·물리·씬을 대조한다.
+
 ## 2026-12-23 03:04 KST · 3단계 · 메시지 전달
 
 - 스케줄러 커밋은 `c3c381b2`다. 선언의 송수신 정의, 사건, 대상, 필드와 숫자 변환을 검증한 뒤 인스턴스 수명 간 연결을 허용한다. 한 진행 호출이 끝나면 확정된 출력만 수신 큐로 옮겨 순환 연결을 한 단계로 제한한다. 이미 접수한 요청은 수신자 소유다.
@@ -41,7 +47,7 @@
 | 1 | 통과 · 정의와 인스턴스, 등록, 수명, 저장소, 시계, 동시 실행 | Multi-Instance Battle, World Lifecycle Test |
 | 2 | 코어 통과, 실제 화면 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
 | 3 | 스케줄러·그래프·연결·예산 통과, 병렬화 대기 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
-| 4 | 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
+| 4 | 컨텍스트·프로파일러·로그 통과, 도구 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
 | 5 | 대기 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
 
 통합 예제, 브라우저, 배포 소비자, 측정과 최종 검증은 아직 실행 전이다.

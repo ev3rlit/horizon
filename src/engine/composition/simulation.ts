@@ -850,6 +850,22 @@ class Simulation {
     return stop
   }
 
+  /** Exact size of this instance's value, generation and propagation arrays.
+   * Excludes the shared plan, JS heap objects, and processor-owned storage. */
+  storage() {
+    this.usable()
+    return {
+      entities: this.layout.ir.entities.length,
+      fields: this.ctx.values.length,
+      bytes:
+        this.base.byteLength +
+        this.ctx.values.byteLength +
+        this.births.byteLength +
+        this.dirty.byteLength +
+        this.edges.byteLength,
+    }
+  }
+
   inspect() {
     const { names } = this.layout
     const due = this.due
