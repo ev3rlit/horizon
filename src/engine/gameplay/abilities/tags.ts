@@ -47,6 +47,10 @@ export function query(input: unknown = { op: 'All' }, depth = 0): TagQuery {
     queries: array(d.queries ?? []).map((q) => query(q, depth + 1)),
   })
 }
+export function visitQueryTags(q: TagQuery, visit: (value: Tag) => void): void {
+  for (const name of q.tags) visit(name)
+  for (const child of q.queries) visitQueryTags(child, visit)
+}
 export function evaluateQuery(q: TagQuery, has: (tag: Tag) => boolean): boolean {
   if (!q.tags.length && !q.queries.length) return q.op !== 'Any'
   const values = [...q.tags.map(has), ...q.queries.map((child) => evaluateQuery(child, has))]

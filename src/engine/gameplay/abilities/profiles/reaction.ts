@@ -1,5 +1,5 @@
 import { fail, finite, record } from '../contracts.js'
-import { evaluateQuery, matches, tag } from '../tags.js'
+import { evaluateQuery, matches, tag, visitQueryTags } from '../tags.js'
 import type { AbilityRegistration } from '../runtime.js'
 import { configured, enumeration, fields, id, number, optionalId, tagQuery, tags } from './parameters.js'
 export function eventEffect(): AbilityRegistration {
@@ -26,6 +26,13 @@ export function eventEffect(): AbilityRegistration {
   return {
     validate: (p, definitions) => {
       definitions.effect(config(p).effect)
+    },
+    dependencies: (p) => {
+      const c = config(p)
+      const reads = ['Effect.' + c.effect]
+      if (c.scaleAttribute) reads.push(c.scaleAttribute)
+      visitQueryTags(c.ignore, (name) => reads.push(name))
+      return { reads, writes: [], emits: [] }
     },
     execute: (context) => {
       const c = config(context.parameters),

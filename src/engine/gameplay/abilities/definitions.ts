@@ -1,3 +1,4 @@
+import { libraryDependencies } from './inspection.js'
 import {
   array,
   boundary,
@@ -745,37 +746,8 @@ export class DefinitionRegistry {
   find(kind: Definition['kind'], id: string) {
     return this.#values.get(kind + ':' + id)
   }
-  dependencies(inputs: readonly { output: string }[]) {
-    const reads = new Set(inputs.map((i) => 'output.' + i.output))
-    const writes = new Set<string>()
-    const emits = new Set<string>()
-    for (const d of this.#values.values()) {
-      if (d.kind === 'Ability') {
-        for (const c of d.data.costs) {
-          reads.add(c.attribute)
-          writes.add(c.attribute)
-        }
-        for (const t of d.data.ownedTags) writes.add(t)
-        for (const t of d.data.triggers) if ('tag' in t) reads.add(t.tag)
-        if (d.data.cooldown) reads.add(d.data.cooldown)
-        reads.add(d.data.implementation)
-      }
-      if (d.kind === 'Effect') {
-        if (d.data.cue) emits.add(d.data.cue)
-        for (const t of d.data.grantedTags) writes.add(t)
-        for (const m of d.data.modifiers) {
-          writes.add(m.attribute)
-          if (m.magnitude.kind === 'Attribute') reads.add(m.magnitude.from + '.' + m.magnitude.attribute)
-        }
-        for (const e of d.data.executions) reads.add(e.id)
-      }
-      if (d.kind === 'AttributeSet')
-        for (const a of d.data.attributes) {
-          if (a.maximumAttribute) reads.add(a.maximumAttribute)
-          for (const t of a.thresholds) writes.add(t.tag)
-        }
-    }
-    return { reads: [...reads], writes: [...writes], emits: [...emits] }
+  dependencies(inputs: readonly { output: string; event?: string }[]) {
+    return libraryDependencies(this.#values.values(), inputs)
   }
   #sealed = false
   #tags = new TagDictionary()

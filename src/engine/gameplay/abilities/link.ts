@@ -1,3 +1,4 @@
+import { calculationDependencies } from './inspection.js'
 import { sequenceAbility } from './program.js'
 import type { AbilityContinuation } from './suspension.js'
 import type { ProcessorDependencies } from '../../composition/processor.js'
@@ -35,6 +36,11 @@ export type GameplayContent = {
   }[]
 }
 const name = z.string().min(1)
+const dependencySchema = z.strictObject({
+  reads: z.array(name),
+  writes: z.array(name),
+  emits: z.array(name),
+})
 const content = z.strictObject({
   definitions: z.array(z.unknown()),
   profiles: z.array(z.enum(GAS_PROFILES)).default([]),
@@ -124,7 +130,10 @@ function linkImplementations(
   const calculations = new Calculations(options.extensions)
   const registry = definitions.seal(
     new Set(Object.keys(implementations)),
-    (ref) => calculations.validate(ref),
+    (ref) => {
+      calculations.validate(ref)
+      dependencies.push(calculationDependencies(calculations, ref))
+    },
     (definition, dictionary, attributes) => {
       const implementation = implementations[definition.data.implementation]
       if (typeof implementation !== 'function' && implementation) {
@@ -138,8 +147,6 @@ function linkImplementations(
               hasAttribute: (id: string) => attributes.has(id),
             }),
           )
-          if (implementation.dependencies)
-            dependencies.push(synchronous(implementation.dependencies)(definition.data.parameters))
         } catch (e) {
           if (e instanceof CommandError)
             fail(
@@ -150,6 +157,14 @@ function linkImplementations(
                 (e.path ? '.' + e.path : ''),
             )
           throw e
+        }
+        if (implementation.dependencies) {
+          const meta = dependencySchema.safeParse(
+            synchronous(implementation.dependencies)(definition.data.parameters),
+          )
+          if (!meta.success)
+            fail('InvalidDependencies', 'Ability.' + definition.id + '.data.implementation.id')
+          dependencies.push(meta.data)
         }
       }
     },
