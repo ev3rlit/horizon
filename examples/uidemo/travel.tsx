@@ -71,7 +71,7 @@ export function Travel() {
             ))}
           </div>
           <B id="free" doit={() => station(s, 6)}>
-            <TicketIcon />
+            <TrainFront />
             무료 훈련 · 승차권 +3
           </B>
         </div>
@@ -230,6 +230,13 @@ export function Travel() {
           <small>
             {a.name}　/　{a.number}
           </small>
+          {result!.win && (
+            <div className="seal" aria-hidden="true">
+              ARRIVED
+              <br />
+              {a.number}
+            </div>
+          )}
           <h2>{result!.win ? '배달 완료' : '배달 실패'}</h2>
           {result!.win ? (
             <>
@@ -272,9 +279,6 @@ export function Travel() {
         </div>
       )
   }
-}
-function TicketIcon() {
-  return <TrainFront />
 }
 export function Field() {
   const e = s.engine!,
@@ -348,6 +352,7 @@ export function Field() {
               </div>
               <img
                 className={hit?.delta && hit.delta < 0 ? 'struck' : ''}
+                data-sprite={ally ? f.team[i].id : undefined}
                 key={hit?.tick}
                 src={src(ally ? 'battle' + f.team[i].id : 'enemy' + foe)}
               />

@@ -47,6 +47,27 @@ async function session(width, height, mode = 'click', fixtureId) {
     await page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [slot, save(st)])
     await page.reload()
   }
+
+  if (mode === 'pad')
+    await page.evaluate(() => {
+      window.keys = Array.from({ length: 16 }, () => ({ pressed: false }))
+      Object.defineProperty(navigator, 'getGamepads', { value: () => [{ buttons: window.keys }] })
+    })
+  const press = async (code) => {
+    if (mode !== 'pad') return page.keyboard.press(code)
+    await page.evaluate(
+      async (i) => {
+        const frame = () => new Promise(requestAnimationFrame)
+        window.keys[i].pressed = true
+        await frame()
+        await frame()
+        window.keys[i].pressed = false
+        await frame()
+        await frame()
+      },
+      code === 'Tab' ? 13 : 0,
+    )
+  }
   const wait = (id) =>
     page
       .locator('[data-screen="' + id + '"],[data-ui="' + id + '"]')
@@ -67,13 +88,13 @@ async function session(width, height, mode = 'click', fixtureId) {
     await locator.waitFor()
     await log()
     if (mode === 'touch') await locator.tap()
-    else if (mode === 'keyboard') {
+    else if (mode === 'keyboard' || mode === 'pad') {
       let steps = 0
       while (!(await locator.evaluate((el) => document.activeElement === el))) {
         if (++steps > 50) throw Error('Keyboard cannot reach ' + id)
-        await page.keyboard.press('Tab')
+        await press('Tab')
       }
-      await page.keyboard.press('Enter')
+      await press('Enter')
     } else await locator.click()
   }
   const snap = async (name) => {
@@ -125,6 +146,7 @@ async function A(width, height, mode) {
   const { game: g, pages } = await data()
   assert.deepEqual([g.crew[0].lv, g.bag.ink, g.bag.coin, g.bag.ticket], [5, 0, 80, 1])
   assert.ok(pages.at(-1).route.sort)
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'hero0')
   results[mode] = {
     lv: g.crew[0].lv,
     bag: g.bag,
@@ -156,7 +178,9 @@ async function journey() {
   )
   await page.locator('#power').hover()
   await snap('formation')
-  await chain('ready', 'launch', 'auto')
+  await chain('slot0', 'hero1')
+  assert.deepEqual((await data()).game.party, [1, 0, 2])
+  await chain('slot0', 'hero0', 'ready', 'launch', 'auto')
   await wait('U13')
   await snap('guide')
   await click('skip')
@@ -345,7 +369,10 @@ async function tour() {
   assert.equal(results.cleanup.subscriptions, '1')
   assert.equal(results.cleanup.dialogs, 0)
   assert.equal(results.cleanup.captures, 0)
-  results.gamepad = 'mock A/B'
+  results.gamepad = 'simulated A/B/D-pad'
+  await chain('to5', 'english', 'apply')
+  assert.match(await page.locator('#to14').innerText(), /Depart/)
+  await snap('english')
   await context.close()
 }
 async function profile() {
@@ -428,6 +455,13 @@ async function loadTest() {
     )
   }
   results.roster8 = await measure('to6', '.card')
+  await page.locator('#hero7').scrollIntoViewIfNeeded()
+  const offset = await page.locator('[data-scroll]').evaluate((el) => el.scrollTop)
+  await click('hero7')
+  await click('back')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'hero7')
+  assert.ok(offset > 0)
+  assert.ok(Math.abs((await page.locator('[data-scroll]').evaluate((el) => el.scrollTop)) - offset) <= 1)
   await click('home')
   await click('to21')
   results.journal10000 = await measure('history', '.journal p')
@@ -479,6 +513,7 @@ try {
     const checks = await Promise.allSettled([
       A(844, 390, 'touch'),
       A(1280, 720, 'keyboard'),
+      A(1024, 576, 'pad'),
       tour(),
       journey(),
       boundaries(),

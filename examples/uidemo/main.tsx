@@ -45,7 +45,7 @@ import {
   counts,
   type Screen,
 } from './model'
-import { crew, stations, items } from './content'
+import { crew, stations, items, usage } from './content'
 import { Travel } from './travel'
 import { Personnel } from './personnel'
 import '@fontsource/cinzel/latin-600.css'
@@ -259,7 +259,14 @@ function Dialog({ w }: { w: Screen }) {
               </B>
             </>
           )}
-          {item && w.id === 'U03' && <p>보유 {s.g.bag[item]}개</p>}
+          {item && w.id === 'U04' && ['ink', 'book', 'tea', 'stamp', 'flower'].includes(item) && (
+            <Link to={24}>상점에서 구매</Link>
+          )}
+          {item && w.id === 'U03' && (
+            <p>
+              {usage[item]} · 보유 {s.g.bag[item]}개
+            </p>
+          )}
           {item && (w.id === 'U02' || w.id === 'U03') && (
             <B id="source" className="primary" doit={() => popup(s, 4, { item })}>
               획득처

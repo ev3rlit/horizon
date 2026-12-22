@@ -127,7 +127,7 @@ export function Collection() {
         <div className="row">
           <Tabs list={['해안 우편국', '등대 우편국']} />
           <strong>수집률 {g.crew.filter((a) => Math.floor(a.id / 4) === tab).length}/4</strong>
-          <B id="journal" doit={() => go(s, 25)}>
+          <B id="journal" doit={() => go(s, 25, { filter: 'personal' })}>
             개인 편지
           </B>
         </div>

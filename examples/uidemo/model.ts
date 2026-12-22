@@ -325,6 +325,15 @@ export function restore(raw: string) {
       game.fight.team.some((u, i) => u.id !== game.party[i])
     )
       throw Error('전투 경로 오류')
+    for (const unit of game.fight.team) {
+      const member = game.crew.find((m) => m.id === unit.id)!
+      if (
+        unit.hp !== 90 + member.lv * 5 ||
+        unit.skill !== member.skill ||
+        unit.attack !== power(member, game.equipment)
+      )
+        throw Error('편성 정보 오류')
+    }
     s.engine = battle(game.fight)
     if (game.guide && game.fight.tick >= 9) guide(s)
   } else if (r.page === 18 || (r.page === 20 && !game.result) || (r.page === 22 && !game.last.length))
@@ -337,6 +346,7 @@ export function go(s: State, id: number, args: Params = {}, replace = false) {
   if (id === 3) r.profile = { ...s.g.profile }
   if (id === 8) r.goal = Math.min(cap(who(s).rank), who(s).lv + 1)
 
+  if (current(s).page === 2) current(s).tab = 0
   if (id === 2 || id === 1) s.notice = ''
   nav.push(s.h, r, id <= 2 ? 'reset' : replace ? 'replace' : 'push')
 }
@@ -366,6 +376,10 @@ export function back(s: State) {
   }
   switch (current(s).page) {
     case 2:
+      if (current(s).tab) {
+        current(s).tab = 0
+        return
+      }
       return ask(s, '타이틀로 돌아갈까요? 진행 상황은 저장됩니다.', { op: 'title' })
     case 18:
       return go(s, 19)
@@ -403,7 +417,7 @@ export function launch(s: State, restart = false) {
     stage = current(s).stage ?? g.fight?.stage
   if (stage === undefined || current(s).page !== (restart ? 19 : 17) || s.h.windows.length) return false
   if (!unlocked(g, stage) || g.bag.ticket < cost(g, stage)) {
-    warn(s, '승차권이 부족해요. 무료 연습 선로에서 얻을 수 있어요.', 'ticket')
+    warn(s, '승차권이 부족해요. 무료 연습 선로에서 얻을 수 있어요.', restart ? undefined : 'ticket')
     return false
   }
   const run: Run = {

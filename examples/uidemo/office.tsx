@@ -299,9 +299,11 @@ export function Office() {
   if (r.page === 25) {
     const { unread, ready } = counts(g, now),
       m = g.mail.find((x) => x.id === r.mail)
-    const sorted = [...g.mail].sort((a, b) =>
-      r.sort ? (a.expiry || Infinity) - (b.expiry || Infinity) : a.from.localeCompare(b.from, 'ko'),
-    )
+    const sorted = g.mail
+      .filter((x) => r.filter !== 'personal' || x.hero !== undefined)
+      .sort((a, b) =>
+        r.sort ? (a.expiry || Infinity) - (b.expiry || Infinity) : a.from.localeCompare(b.from, 'ko'),
+      )
     const state = (x: (typeof sorted)[number]) =>
       x.taken
         ? '수령 완료'
@@ -316,10 +318,17 @@ export function Office() {
           <h3>
             미열람 {unread}　·　수령 가능 {ready}
           </h3>
+          {r.filter === 'personal' && <B doit={() => (r.filter = '')}>전체 우편 보기</B>}
           <B id="mailSort" doit={() => (r.sort = !r.sort)}>
             {r.sort ? '만료순' : '발신자순'}
           </B>
-          <B className="primary" id="bulk" disabled={!ready} doit={() => claimMail(s, Date.now())}>
+          <B
+            className="primary"
+            id="bulk"
+            hidden={r.filter === 'personal'}
+            disabled={!ready}
+            doit={() => claimMail(s, Date.now())}
+          >
             일괄 수령
           </B>
         </div>
@@ -379,7 +388,9 @@ export function Office() {
             ) : (
               <>
                 <MailOpen />
-                읽을 편지를 골라 주세요.
+                {sorted.length
+                  ? '읽을 편지를 골라 주세요.'
+                  : '영입이나 호감도 보상으로 개인 편지를 받아 보세요.'}
               </>
             )}
           </article>

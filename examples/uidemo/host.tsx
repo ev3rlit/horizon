@@ -1,4 +1,5 @@
 import {
+  Children,
   useState,
   useLayoutEffect,
   useSyncExternalStore,
@@ -253,6 +254,46 @@ export function Portrait({ id, full = false }: { id: number; full?: boolean }) {
     </span>
   )
 }
+const menuLabels: Record<string, string> = {
+  '새 게임': 'New Game',
+  이어하기: 'Continue',
+  설정: 'Settings',
+  대원: 'Crew',
+  모집: 'Recruit',
+  우편함: 'Mail',
+  출격: 'Depart',
+  게시판: 'News',
+  가방: 'Bag',
+  상점: 'Shop',
+  임무: 'Missions',
+  출석: 'Check in',
+  이벤트: 'Event',
+  '레벨 업': 'Level up',
+  돌파: 'Ascend',
+  '스킬 강화': 'Skill',
+  '장비 관리': 'Gear',
+  호감도: 'Bond',
+  저장: 'Save',
+  적용: 'Apply',
+  취소: 'Cancel',
+  확인: 'Confirm',
+  닫기: 'Close',
+  '기본값 복원': 'Defaults',
+  다음: 'Next',
+  건너뛰기: 'Skip',
+  재개: 'Resume',
+  재시작: 'Restart',
+  퇴장: 'Exit',
+  '역 상세로 복귀': 'Back to station',
+  '육성으로 복귀': 'Back to training',
+  획득처: 'Sources',
+  강화하기: 'Level up',
+  '출격 준비': 'Prepare',
+  '출격 확정': 'Depart',
+  '큰 글자': 'Large text',
+  '동작 줄이기': 'Reduce motion',
+  '고화질 효과': 'High detail',
+}
 export function B({
   doit,
   children,
@@ -275,7 +316,11 @@ export function B({
         }
       }}
     >
-      {children}
+      {s.g.settings.english
+        ? Children.map(children, (child) =>
+            typeof child === 'string' ? (menuLabels[child.trim()] ?? child) : child,
+          )
+        : children}
     </button>
   )
 }

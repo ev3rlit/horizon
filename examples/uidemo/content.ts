@@ -149,3 +149,15 @@ export const power = (m: Member, equipment: number[]) =>
 export const potency = (id: number, lv: number) =>
   [2, 85, 64, 2, 35, 8, 88, 3][id] + (lv - 1) * [1, 5, 15, 1, 10, 2, 20, 1][id]
 export const units = ['배', '%', ' HP', '초', '%', '', ' HP', '초']
+
+export const usage: Record<Item, string> = {
+  coin: '상점과 레벨 업에 쓰는 화폐',
+  ink: '목표 레벨당 3개 사용',
+  ticket: '일반 역 출격에 한 장 필요',
+  book: '스킬 강화에 사용',
+  stamp: '레벨 5에서 두 장으로 돌파',
+  invite: '한 장으로 대원 한 명 모집',
+  seal: '두 개로 미보유 대원 영입',
+  tea: '선물하면 호감도 +1',
+  flower: '선물하면 호감도 +2',
+}

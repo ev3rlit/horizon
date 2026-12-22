@@ -860,3 +860,48 @@ aside[data-ui='U13'] {
 .plate em:empty {
   display: none;
 }
+.actor img[data-sprite='1'] {
+  clip-path: polygon(0 0, 100% 0, 100% 54%, 90% 75%, 100% 100%, 0 100%);
+}
+.result {
+  position: relative;
+}
+.seal {
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  width: 6em;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transform: rotate(12deg);
+  border: double 0.28em;
+  border-radius: 50%;
+  color: var(--red);
+  font: bold 0.72em/1.2 Cinzel;
+  animation: stamp 0.27s ease-out;
+}
+@keyframes stamp {
+  from {
+    transform: rotate(15deg) scale(1.6);
+    opacity: 0;
+  }
+}
+.large .dock .btn {
+  font-size: 0.9em;
+}
+.large .dock .depart {
+  font-size: 1.4em;
+}
+@media (max-height: 520px) {
+  .large .dock .btn:not(.depart) {
+    flex-direction: column;
+    gap: 0.25em;
+  }
+  .large .submenu {
+    width: 40vw;
+  }
+}
+.btn[hidden] {
+  display: none;
+}

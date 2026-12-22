@@ -55,7 +55,7 @@ export function quantity(s: State, order: Order) {
     return warn(
       s,
       order.op === 'buy' ? quote(s.g, order.index!).reason : '선물이 부족해요',
-      order.op === 'buy' ? 'coin' : order.item,
+      order.op === 'buy' ? (s.g.stock[order.index!] ? 'coin' : order.item) : order.item,
     )
   popup(s, 5, { order, item: order.item, quantity: 1 })
 }

@@ -128,17 +128,16 @@ export function battle(save: Run) {
   function step() {
     tick++
     ok(gas.advance(0.25))
-    if (tick % 2 === 0)
-      for (const i of select(true)) {
-        const a = actors[i],
-          haste = Math.max(1, a.read('Haste'))
-        if (tick % 4 !== 0 && haste === 1) continue
-        const j = select(false, (b) => b.read('Mark'))[0]
-        if (j === undefined) break
-        const b = actors[j],
-          damage = save.team[i].attack - a.read('Weak') - Math.max(0, s.armor - b.read('Break'))
-        hit(j, damage * Math.max(1, haste / 2) * (1 + b.read('Mark') / 100), '기본 공격')
-      }
+    for (const i of select(true)) {
+      const a = actors[i],
+        haste = Math.max(1, a.read('Haste'))
+      if (Math.floor((tick * haste) / 4) === Math.floor(((tick - 1) * haste) / 4)) continue
+      const j = select(false, (b) => b.read('Mark'))[0]
+      if (j === undefined) break
+      const b = actors[j],
+        damage = save.team[i].attack - a.read('Weak') - Math.max(0, s.armor - b.read('Break'))
+      hit(j, damage * (1 + b.read('Mark') / 100), '기본 공격')
+    }
     if (tick % 20 === 16 && select(false).some((i) => !actors[i].read('Silence'))) {
       for (const i of select(true)) {
         const a = actors[i]
