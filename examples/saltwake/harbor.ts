@@ -1,114 +1,390 @@
-import { z } from 'zod'
-import { compileGame, game, records } from 'everlight-engine/composition'
+import { selectTargets, type Result, type AbilitySystem } from 'everlight-engine/gameplay'
+import { beacon, channels, distance, lanes, reefs, vector, type Lane, type Point } from './chart'
+import { abilities, book, plan, type Ship, type Tower } from './charter'
 import {
-  AbilityRuntime,
-  attributeSet,
-  gameplay,
-  cast,
-  contribution,
-  effect,
-  impact,
-  type Result,
-} from 'everlight-engine/gameplay'
-import { channels, type Lane, type Point } from './chart'
+  bellPrice,
+  buildings,
+  emplacements,
+  hulls,
+  stepSeconds,
+  timetable,
+  watches,
+  type TowerKind,
+} from './fleets'
 
-export const stepSeconds = 0.05
-const ship = z.strictObject({
-  id: z.int().positive(),
-  lane: z.enum(['north', 'south']),
-  d: z.number().nonnegative(),
-})
-export type Ship = z.infer<typeof ship>
-const book = records(
-  'Harbor',
-  1,
-  z.strictObject({
-    phase: z.enum(['plan', 'sailing', 'paused', 'victory', 'loss']),
-    departure: z.int().nonnegative(),
-    sent: z.int().nonnegative(),
-    fleet: z.array(ship).max(256),
-  }),
-)
-const abilities = AbilityRuntime.processor()
-const crew = gameplay({
-  definitions: [
-    ...impact.definitions,
-    attributeSet(
-      'Lantern',
-      { id: 'Health', base: 8, min: 0 },
-      { id: 'Echo', base: 3, min: 0, max: 6 },
-      { id: 'Silver', base: 90, min: 0 },
-    ),
-    attributeSet('Current', { id: 'Flow', base: 1 }),
-    attributeSet('Hull', { id: 'Health', base: 30, min: 0 }),
-    contribution('Return', 'Flow', -2.35, {
-      duration: 3,
-      grantedTags: ['Tide.Returning'],
-      cue: 'Tide.Crest',
-    }),
-    effect('Rest', { duration: 4, grantedTags: ['Cooldown.Bell'] }),
-    cast(
-      'Ring',
-      { costs: [{ attribute: 'Echo', amount: 3 }], cooldown: 'Rest' },
-      { op: 'commit', key: 'Sound' },
-      { op: 'apply', effect: 'Return', to: 'target' },
-    ),
-  ],
-  actors: [
-    { id: 'Beacon', attributes: ['Lantern'], grants: ['Ring', 'Impact'] },
-    { id: 'north', attributes: ['Current'] },
-    { id: 'south', attributes: ['Current'] },
-  ],
-})
-const plan = compileGame(game(crew, book.declare({ phase: 'plan', departure: 0, sent: 0, fleet: [] })), {
-  processors: [abilities, book],
-})
+export type Pulse = {
+  kind:
+    | 'ring'
+    | 'arrival'
+    | 'loss'
+    | 'victory'
+    | 'fire'
+    | 'bolt'
+    | 'sink'
+    | 'build'
+    | 'upgrade'
+    | 'sell'
+    | 'launch'
+    | 'harvest'
+    | 'crown'
+    | 'alarm'
+    | 'brace'
+  p: Point
+  lane?: Lane
+  from?: Point
+  value?: number
+  target?: number
+  source?: number
+}
+export type Order =
+  | { op: 'build'; spot: number; kind: TowerKind }
+  | { op: 'upgrade' | 'sell' | 'priority'; spot: number; id: number }
+  | { op: 'ring'; lane: Lane }
+export type Offer = { price: number; range: number; power: number; reason?: string }
 function take<T>(r: Result<T>) {
   if (r.status !== 'Succeeded' || r.notificationErrors.length) throw Error(JSON.stringify(r))
   return r.value
 }
-export type Pulse = { kind: 'ring' | 'arrival' | 'loss'; p: Point; lane?: Lane }
-export function harbor(snapshot?: unknown) {
-  const run = snapshot === undefined ? plan.create({ seed: 73 }) : plan.restore(snapshot)
+function grant(a: AbilitySystem, definition: string) {
+  const g = a.snapshot().abilities.find((a) => a.definition === definition)
+  if (!g) throw Error('Missing grant ' + definition)
+  return g.handle
+}
+export const position = (b: Ship) => channels[b.lane].at(b.d)
+export const progress = (b: Ship) => b.d / channels[b.lane].length
+export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
+  const run = snapshot === undefined ? compiled.create({ seed }) : compiled.restore(snapshot)
   const api = run.processor(abilities),
     state = run.processor(book)
-  const light = api.actor('Beacon'),
-    bell = light.snapshot().abilities.find((a) => a.definition === 'Ring')!.handle
+  if (snapshot === undefined) state.seed = seed
+  const light = api.actor('Beacon')
+  // The first granted action in the beacon loadout is its tide bell.
+  const bell = light.snapshot().abilities[0].handle
+  const actor = (id: number) => {
+    const current = api.resolveSystem(id)
+    if (!current) throw Error('Unregistered fleet member ' + id)
+    return current
+  }
+  let arrivals = timetable(state.watch, state.seed)
+  const terminal = () => state.phase === 'loss' || state.phase === 'victory'
   const view = (lane: Lane) => api.actor(lane).read('Flow')
+  const towerAt = (spot: number) => state.towers.find((t) => t.spot === spot)
   const events: Pulse[] = []
+  const health = (b: Ship) => actor(b.id).read('Health')
+  const cooldown = () => light.snapshot().effects.find((e) => e.definition === 'Rest')?.remaining || 0
+  function projections(source: Tower) {
+    return state.towers.filter(
+      (t) =>
+        t.kind === 'lens' &&
+        source.kind !== 'lens' &&
+        distance(reefs[t.spot], reefs[source.spot]) <= actor(t.id).read('Reach'),
+    )
+  }
+  function focus(t: Tower, lens: Tower) {
+    take(actor(t.id).apply('Focus.T' + lens.tier, { source: actor(lens.id) }))
+  }
+  // Remove only contributions made by this lighthouse lens. A second
+  // overlapping lens retains its handle, source and duration.
+  function detach(lens: Tower) {
+    for (const t of state.towers)
+      if (t.kind !== 'lens')
+        take(actor(t.id).removeEffects({ sourceId: lens.id, grantedTag: 'Lens.Active' }))
+  }
+  function configure(t: Tower) {
+    const v = emplacements[t.kind],
+      owner = actor(t.id)
+    take(owner.setBase('Power', v.power[t.tier]))
+    take(owner.setBase('Reach', v.range[t.tier]))
+    if (t.kind === 'lens') {
+      for (const gun of state.towers) if (projections(gun).includes(t)) focus(gun, t)
+    }
+  }
   function start() {
     if (state.phase !== 'plan') return false
     state.phase = 'sailing'
     state.departure = run.tick
+    events.push({ kind: 'launch', p: beacon, value: state.watch + 1 })
     return true
   }
-  function ring(lane: Lane) {
-    if (state.phase !== 'sailing' || !state.fleet.some((b) => b.lane === lane)) return false
-    const result = light.tryActivate(bell, api.actor(lane))
-    if (result.status === 'Rejected') return false
-    take(result)
-    events.push({ kind: 'ring', lane, p: channels[lane].at(channels[lane].length) })
+  function pause() {
+    if (state.phase === 'sailing') state.phase = 'paused'
+    else if (state.phase === 'paused') state.phase = 'sailing'
+    else return false
     return true
+  }
+  function reason(o: Order): string | undefined {
+    if (terminal()) return '이미 끝난 항해입니다'
+    if (o.op === 'ring') {
+      if (state.phase === 'plan') return '함대가 진입하면 종을 울릴 수 있어요'
+      if (!lanes.includes(o.lane) || !state.fleet.some((b) => b.lane === o.lane))
+        return '이 물길에는 배가 없어요'
+      if (light.read('Echo') < bellPrice) return '종소리 ' + bellPrice + '개가 필요해요'
+      if (cooldown() > 0) return '종이 아직 울리고 있어요'
+      return
+    }
+    if (!Number.isInteger(o.spot) || !reefs[o.spot]) return '건설할 암초를 고르세요'
+    const t = towerAt(o.spot)
+    if (o.op === 'build') {
+      if (t) return '이미 건물이 있어요'
+      if (!buildings.includes(o.kind)) return '건물을 선택하세요'
+    } else {
+      if (!t || t.id !== o.id) return '이미 사라진 건물입니다'
+      if (o.op === 'upgrade' && t.tier) return '최고 단계입니다'
+      if (o.op === 'priority' && t.kind === 'lens') return '집광경은 포대를 지원합니다'
+    }
+    const need = cost(o)
+    if (need > light.read('Silver')) return '은화 ' + (need - light.read('Silver')) + '개 부족'
+  }
+  function cost(o: Order) {
+    if (o.op === 'ring') return bellPrice
+    if (o.op === 'build') return emplacements[o.kind].cost
+    const t = towerAt(o.spot)!
+    if (!t) return 0
+    const v = emplacements[t.kind]
+    return o.op === 'upgrade'
+      ? v.upgrade
+      : o.op === 'sell'
+        ? -Math.floor((v.cost + v.upgrade * t.tier) * 0.65)
+        : 0
+  }
+  function order(o: Order) {
+    if (reason(o)) return false
+    const price = cost(o)
+    if (o.op === 'ring') {
+      take(light.tryActivate(bell, api.actor(o.lane)))
+      for (const b of state.fleet)
+        if (b.hull === 'whale' && b.lane === o.lane) {
+          take(actor(b.id).apply('Exposed', { source: light }))
+          events.push({ kind: 'crown', p: position(b), target: b.id })
+        }
+      state.bells++
+      events.push({ kind: 'ring', lane: o.lane, p: channels[o.lane].at(channels[o.lane].length) })
+      return true
+    }
+    const p = reefs[o.spot]
+    if (o.op === 'build') {
+      take(light.tryActivate(grant(light, 'Build.' + o.kind)))
+      const tower = take(api.createSystem(['Defense']))
+      const t: Tower = { id: tower.id, spot: o.spot, kind: o.kind, tier: 0, priority: 'near', tally: 0 }
+      state.towers.push(t)
+      if (t.kind !== 'lens') {
+        take(tower.grant(t.kind === 'bolt' ? 'Pierce' : 'Ignite'))
+        for (const lens of projections(t)) focus(t, lens)
+      }
+      configure(t)
+    } else {
+      const t = towerAt(o.spot)!
+      if (o.op === 'priority') {
+        t.priority = t.priority === 'near' ? 'strong' : 'near'
+        return true
+      }
+      if (o.op === 'upgrade') {
+        take(light.tryActivate(grant(light, 'Upgrade.' + t.kind)))
+        if (t.kind === 'lens') detach(t)
+        t.tier = 1
+        configure(t)
+      } else {
+        if (t.kind === 'lens') detach(t)
+        state.towers = state.towers.filter((b) => b !== t)
+        take(actor(t.id).dispose())
+        take(light.setBase('Silver', light.read('Silver') - price))
+      }
+    }
+    events.push({ kind: o.op, p, value: price })
+    return true
+  }
+  const ring = (lane: Lane) => order({ op: 'ring', lane })
+  const ships = () =>
+    state.fleet.map((b) => ({
+      actor: actor(b.id),
+      side: 'sea',
+      center: vector(position(b)),
+      radius: hulls[b.hull].radius,
+      ship: b,
+    }))
+  function targets(t: Tower, bodies = ships()) {
+    if (t.kind === 'lens') return []
+    const row = bodies.map((b) => ({
+      ...b,
+      priority: t.priority === 'near' ? progress(b.ship) : health(b.ship),
+    }))
+    const first = selectTargets(api, row, {
+      origin: vector(reefs[t.spot]),
+      radius: actor(t.id).read('Reach'),
+      side: 'shore',
+      relation: 'enemy',
+      order: 'priority',
+      limit: 1,
+      alive: 'Health',
+    })[0]
+    if (!first) return []
+    if (t.kind === 'bolt') return [first.body.ship]
+    return selectTargets(api, bodies, {
+      origin: first.body.center,
+      radius: 70,
+      side: 'shore',
+      relation: 'enemy',
+      order: 'nearest',
+      alive: 'Health',
+    }).map((h) => h.body.ship)
+  }
+  function volley() {
+    const ready = state.towers.filter((t) => t.kind !== 'lens' && !actor(t.id).read('Busy'))
+    if (!ready.length || !state.fleet.length) return
+    const bodies = ships()
+    // Reserve every target against the same formation. Both guns spend the
+    // reload even when the first harpoon is lethal. Settle each wreck once.
+    const orders = ready.map((t) => ({ t, hits: targets(t, bodies) })).filter((r) => r.hits.length)
+    const shots = orders.map(({ t, hits }) => ({
+      t,
+      targets: hits.map((b) => ({
+        b,
+        damage: Math.max(1, actor(t.id).read('Power') - actor(b.id).read('Plate')),
+      })),
+    }))
+    for (const { t, targets: group } of shots) {
+      const source = actor(t.id),
+        origin = reefs[t.spot],
+        spell = t.kind === 'bolt' ? 'Pierce' : 'Ignite'
+      const handle = grant(source, spell)
+      take(source.apply('Reload.' + t.kind + '.T' + t.tier))
+      let total = 0
+      for (const { b, damage } of group) {
+        const target = actor(b.id),
+          before = health(b)
+        if (!before) continue
+        take(
+          source.tryActivate(handle, target, {
+            setByCaller: { 'Impact.Change': -damage },
+            combat: {
+              sourceObject: spell,
+              origin: vector(origin),
+              hit: { targetId: b.id, point: vector(position(b)) },
+            },
+          }),
+        )
+        total += before - health(b)
+      }
+      t.tally += total
+      events.push({
+        kind: t.kind === 'bolt' ? 'bolt' : 'fire',
+        p: position(group[0].b),
+        from: origin,
+        value: total,
+        target: group[0].b.id,
+        source: t.id,
+      })
+    }
+  }
+  function reap() {
+    state.fleet = state.fleet.filter((b) => {
+      if (health(b) > 0) return true
+      take(actor(b.id).dispose())
+      state.kills++
+      const reward = hulls[b.hull].bounty
+      take(light.setBase('Silver', light.read('Silver') + reward))
+      if (state.kills % 5 === 0) take(light.setBase('Echo', Math.min(6, light.read('Echo') + 1)))
+      events.push({ kind: 'sink', p: position(b), value: reward, target: b.id })
+      return false
+    })
   }
   function tick() {
     if (state.phase !== 'sailing') return
-    if (state.sent < 10 && run.tick - state.departure >= state.sent * 900000) {
-      const hull = take(api.createSystem(['Hull']))
-      state.fleet.push({ id: hull.id, d: 0, lane: state.sent % 3 === 2 ? 'south' : 'north' })
-      state.sent++
+    const elapsed = (run.tick - state.departure) / 50000
+    while (arrivals[state.sent] && elapsed >= arrivals[state.sent].at) {
+      const { hull, lane } = arrivals[state.sent++],
+        config = hulls[hull]
+      const owner = take(api.createSystem(['Hull']))
+      take(owner.setBase('Health', config.hp))
+      take(owner.setBase('Plate', config.armor))
+      state.fleet.push({ id: owner.id, d: 0, lane, hull })
+      if (hull === 'whale') events.push({ kind: 'alarm', p: channels[lane].at(0), lane })
     }
-    for (const b of state.fleet) b.d = Math.max(0, b.d + view(b.lane) * 67 * stepSeconds)
+    const flow = { north: view('north'), south: view('south') }
+    for (const b of state.fleet) {
+      const dir = flow[b.lane]
+      const last = progress(b)
+      b.d = Math.max(
+        0,
+        b.d + (dir < 0 && b.hull === 'whale' ? 0 : dir) * hulls[b.hull].speed * stepSeconds,
+      )
+      if (last < 0.82 && progress(b) >= 0.82)
+        events.push({ kind: 'brace', p: position(b), target: b.id })
+    }
+    run.advanceToTick(run.tick + 50000)
+    // Scheduled burns resolve before direct attacks. A ship destroyed on the
+    // last defence line cannot also breach the lighthouse.
+    reap()
+    volley()
+    reap()
     state.fleet = state.fleet.filter((b) => {
-      const path = channels[b.lane]
-      if (b.d < path.length) return true
-      take(light.setBase('Health', light.read('Health') - 1))
-      take(api.resolveSystem(b.id)!.dispose())
-      events.push({ kind: 'arrival', p: path.at(path.length) })
-      if (!light.read('Health')) state.phase = 'loss'
+      if (progress(b) < 1) return true
+      take(actor(b.id).dispose())
+      const loss = Math.min(light.read('Health'), hulls[b.hull].leak)
+      take(light.setBase('Health', light.read('Health') - loss))
+      events.push({ kind: 'arrival', p: position(b), value: loss })
+      if (loss) state.lastBreach = b.hull
+      state.escaped++
       return false
     })
-    run.advanceToTick(run.tick + 50_000)
+    if (!light.read('Health')) {
+      state.phase = 'loss'
+      events.push({ kind: 'loss', p: beacon })
+    } else if (!state.fleet.length && state.sent === arrivals.length) {
+      if (state.watch === watches.length - 1) {
+        state.phase = 'victory'
+        events.push({ kind: 'victory', p: beacon })
+      } else {
+        state.watch++
+        arrivals = timetable(state.watch, state.seed)
+        state.sent = 0
+        state.phase = 'plan'
+        take(light.setBase('Silver', light.read('Silver') + 18))
+        take(light.setBase('Echo', Math.min(6, light.read('Echo') + 1)))
+        events.push({ kind: 'harvest', p: beacon, value: 18 })
+      }
+    }
   }
-  return { state, run, api, light, events, start, ring, tick, view }
+  try {
+    if (
+      api.resources().owners !== state.fleet.length + state.towers.length + 3 ||
+      state.sent > arrivals.length ||
+      state.departure > run.tick ||
+      state.fleet.some((b) => progress(b) >= 1 || health(b) <= 0) ||
+      state.towers.some((t) => actor(t.id).read('Reach') < emplacements[t.kind].range[t.tier]) ||
+      (state.phase === 'plan' && (state.sent || state.fleet.length)) ||
+      (state.phase === 'loss') !== (light.read('Health') === 0)
+    )
+      throw Error('Invalid harbor manifest')
+  } catch (error) {
+    run.dispose()
+    throw error
+  }
+  return {
+    state,
+    compiled,
+    run,
+    api,
+    light,
+    actor,
+    cooldown,
+    health,
+    events,
+    start,
+    tick,
+    view,
+    order,
+    ring,
+    reason,
+    cost,
+    pause,
+    targets,
+    towerAt,
+    terminal,
+    projections,
+    get arrivals() {
+      return arrivals
+    },
+  }
 }
 export type Harbor = ReturnType<typeof harbor>
