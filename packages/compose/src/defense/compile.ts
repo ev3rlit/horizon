@@ -67,7 +67,7 @@ export function loadout(c: Defense, { attacks, effects, action }: Loadout): Game
         'Defense',
         { id: 'Power', base: 0, min: 0 },
         { id: 'Reach', base: 0, min: 0 },
-        { id: 'Busy', base: 0, min: 0 },
+        { id: 'Busy', base: 0 },
       ),
       ...effects,
       ...supports,
