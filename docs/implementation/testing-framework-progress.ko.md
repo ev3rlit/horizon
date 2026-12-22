@@ -79,3 +79,8 @@
 - 첫 전체 검사에서 복사 시점에 없던 멀티 월드 예제와 제외된 로컬 Megascans 자료를 찾았다. 현재 작업본의 `31b5b905` 예제와 원래 자료를 반영해 관련 10개 및 루트 1,996개 전부 통과, 실패·건너뜀 0을 확인했다(`final-recheck-fixtures.log`, `final-root-refreshed.log`). 코어 소비자 검사도 종료 코드 0이다(`final-consumer.log`).
 - 보고서 길이를 유지하면서 행 ID, 틱, 입력 커서와 관측 값만 지우면 검증에 성공하던 A1·B3 반례를 확인했다(`report-integrity-red.log`). `src/engine/testing/schema.ts`와 `world.ts`에서 월드의 `columns`와 전후 관측을 대조하고 계산 단계별 반환값도 검사한다. 공개 JSON 스키마에서 프레임·사례의 필수 항목을 나눴다.
 - `npm run test:testing` 27개, CLI 및 스키마 관련 11개 통과, 실패·건너뜀 0, 독립 타입 검사 통과. Go 스키마 66개 컴파일, 유효 80건과 무효 155건의 판정 일치(`integrity-*.log`). 최종 명령은 변경한 소스와 스키마를 격리 사본에 다시 복사한 뒤 `npm run check`부터 재실행한다.
+
+### 추가 검증 · 범위 위반의 실제 값
+
+- B2의 범위 조건이 실패할 때 일반 논리식 결과만 있어 별도로 관측 열을 찾아야 했다(`interval-red.log`). `src/engine/testing/checks.ts`가 같은 필드에 대한 양쪽 경계를 확인한 경우 원래 조건과 함께 `Player.hp`, 기대 `[0, 100]`, 실제 `-30`을 보인다. 진단을 위해 호스트 연산을 다시 실행하지 않는다.
+- `tests/testing-world.test.ts`를 포함한 `npm run test:testing`은 종료 코드 0, 통과 27, 실패·건너뜀 0이다(`interval.log`). 독립 타입 검사도 통과했다. 이 변경까지 반영한 전체 검증을 진행한다.

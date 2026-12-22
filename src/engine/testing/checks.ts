@@ -47,6 +47,30 @@ function operand(expr: Expression, frame: TestFrame) {
   if (expr.kind === 'ref') return frame.values[name(expr)]
 }
 
+// The public between() helper lowers to two negated comparisons. Describe
+// that interval only when both operands address the same captured column.
+function interval(condition: Condition, frame: TestFrame) {
+  if (condition.kind !== 'and' || condition.conditions.length !== 2) return
+  const [first, second] = condition.conditions
+  if (first.kind !== 'not' || second.kind !== 'not') return
+  const low = first.condition,
+    high = second.condition
+  if (low.kind !== 'below' || high.kind !== 'above') return
+  if (
+    typeof low.left === 'number' ||
+    low.left.kind !== 'ref' ||
+    typeof high.left === 'number' ||
+    high.left.kind !== 'ref'
+  )
+    return
+  const target = name(low.left)
+  if (target !== name(high.left)) return
+  const min = operand(low.right, frame),
+    max = operand(high.right, frame)
+  if (min !== undefined && max !== undefined)
+    return { target, expected: '[' + min + ', ' + max + ']', actual: frame.values[target] }
+}
+
 export function assertion(
   compiler: ReturnType<typeof expressions>,
   condition: Condition,
@@ -59,6 +83,7 @@ export function assertion(
     if (accepts({ tick: frame.tick ?? 0, payload: 0, values: frame.values })) return
     const { tick, cursor } = frame
     // Never re-run a potentially failing host operation to format a diagnostic.
+    const range = interval(condition, frame)
     const direct = 'left' in condition
     const target =
       direct && typeof condition.left !== 'number' && condition.left.kind === 'ref'
@@ -74,9 +99,10 @@ export function assertion(
       ...(tick !== undefined && { tick }),
       ...(cursor !== undefined && { cursor }),
       ...(target && { target }),
-      ...(expected !== undefined && actual !== undefined
-        ? { expected, actual }
-        : { expected: true, actual: false }),
+      ...(range ??
+        (expected !== undefined && actual !== undefined
+          ? { expected, actual }
+          : { expected: true, actual: false })),
     })
   }
 }

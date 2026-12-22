@@ -91,6 +91,9 @@ test('B2: an invalid intermediate value cannot hide behind recovery in the same 
   assert.equal(row.failures[0].tick, 500000)
   assert.equal(row.failures[0].cursor, 1)
   assert.deepEqual(row.failures[0].path, ['tests', 0, 'checks', 0])
+  assert.equal(row.failures[0].target, 'Player.hp')
+  assert.equal(row.failures[0].expected, '[0, 100]')
+  assert.equal(row.failures[0].actual, -30)
   assert.deepEqual(
     row.trace.map((f) => [f.tick, f.cursor, f.before?.['Player.hp'], f.values['Player.hp']]),
     [
