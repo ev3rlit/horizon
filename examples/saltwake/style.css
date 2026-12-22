@@ -1,0 +1,75 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 55% 44%, #0b4354, #031420);
+  color: #fff0cb;
+  font:
+    16px 'Apple SD Gothic Neo',
+    'Malgun Gothic',
+    sans-serif;
+}
+main {
+  margin: auto;
+  max-width: min(100vw, calc((100dvh - 158px) * 1.8));
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+}
+h1 {
+  font:
+    900 32px 'AppleMyungjo',
+    serif;
+  letter-spacing: 0.07em;
+  margin: 0 auto 0 0;
+}
+article {
+  position: relative;
+  box-shadow:
+    0 0 0 1px #e6bd6e88,
+    0 0 0 7px #071b28,
+    0 0 0 8px #91826988;
+}
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.8;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  padding: 18px 0;
+  gap: 16px;
+}
+footer div {
+  margin-right: auto;
+}
+footer b,
+footer span {
+  display: block;
+}
+footer span {
+  font-size: 14px;
+  color: #9ac7cc;
+}
+button {
+  border: 1px solid #d6b363;
+  border-radius: 5px;
+  padding: 12px 19px;
+  font: inherit;
+  font-weight: 700;
+  color: #ffedbc;
+  background: #0a2b35;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#start {
+  background: #ebbc69;
+  color: #311f1b;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
