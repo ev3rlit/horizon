@@ -194,7 +194,7 @@ export const stepKind = z.enum(
     'options' in kind ? kind.options : [kind.value],
   ),
 )
-const ability = z.strictObject({
+export const abilitySchema = z.strictObject({
   ...header,
   kind: z.literal('ability'),
   name: display.optional(),
@@ -218,7 +218,7 @@ export type Ability = Readonly<{
   origin?: Origin
 }>
 export type Recipe = Effect | Ability
-export const schema: z.ZodType<Recipe> = z.discriminatedUnion('kind', [ability, effect])
+export const schema: z.ZodType<Recipe> = z.discriminatedUnion('kind', [abilitySchema, effect])
 
 export function checked<T>(schema: z.ZodType<T>, input: unknown, path: SourcePath = []): T {
   checkTree(input)
@@ -227,7 +227,7 @@ export function checked<T>(schema: z.ZodType<T>, input: unknown, path: SourcePat
   return freeze(parsed.data)
 }
 export const read = (input: unknown) => checked(schema, input)
-export const readAbility = (input: unknown): Ability => checked(ability, input)
+export const readAbility = (input: unknown): Ability => checked(abilitySchema, input)
 export const readEffect = (input: unknown): Effect => checked(effect, input)
 export type Parts<T> = [id: string, first: T, ...rest: T[]] | [first: T, ...rest: T[]]
 

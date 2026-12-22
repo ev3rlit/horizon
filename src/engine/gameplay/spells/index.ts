@@ -1,5 +1,6 @@
 export * from './builders.js'
 export { impact, contactDamage } from './impact.js'
+export { chain, chainSchema, readChain, chainHits, type Chain, type ChainTarget } from './chain.js'
 export { seconds, milliseconds, microseconds } from '../../chrono/units.js'
 export {
   schema,
