@@ -6,7 +6,8 @@ import { freeze } from '../declarations.js'
 import { id } from '../identifier.js'
 import { asIssue, EngineFault, issue, type EngineIssue } from '../result.js'
 import { receivers } from '../subscription.js'
-import { WorldClock, interval } from './clock.js'
+import { WorldClock } from './clock.js'
+import { schedule, type FrameBudget } from './scheduler.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
 
 import { Placements, type Placement } from './placements.js'
@@ -124,7 +125,7 @@ class Instance {
         const simulation = input.scene ? this.placements.find(input.scene).simulation : this.simulation
         simulation.send(input.event, input.value, input.target)
       }
-      this.simulation.advanceToTick(this.clock.next)
+      this.simulation.advanceToTick(this.clock.target(manual))
       this.placements.advance(this.simulation.tick)
       this.clock.commit(manual)
     })
@@ -163,6 +164,7 @@ class Instance {
 }
 
 export class WorldRuntime<T = unknown> {
+  readonly #now: () => number
   readonly #views: Views<T>
   readonly #instances = new Map<string, Instance>()
   readonly #issues: EngineIssue[] = []
@@ -173,6 +175,7 @@ export class WorldRuntime<T = unknown> {
     private readonly project: LinkedProject,
     host: WorldHost<T>,
   ) {
+    this.#now = host.now ?? (() => performance.now())
     this.#views = new Views(host, (problem) => this.#report(problem))
   }
   #idle() {
@@ -270,6 +273,7 @@ export class WorldRuntime<T = unknown> {
       definition: world.def.spec.id,
       status: world.status,
       ...world.clock.save(),
+      lag: world.clock.due ? world.clock.elapsed - world.clock.position : 0,
       pending: world.inbox.length,
       scenes: world.placements.inspect(),
       ...world.simulation.inspect(),
@@ -329,22 +333,15 @@ export class WorldRuntime<T = unknown> {
       for (let i = 0; i < count; i++) world.tick(true)
     })
   }
-  advance(seconds: number, source: 'virtual' | 'realtime' = 'virtual') {
+  setVisible(handle: WorldHandle, visible: boolean) {
+    this.#idle()
+    if (typeof visible !== 'boolean') reject('visibility', handle)
+    this.#get(handle).clock.visible = visible
+  }
+  advance(seconds: number, source: 'virtual' | 'realtime' = 'virtual', limits: FrameBudget = {}) {
     return this.#mutate(() => {
-      const delta = interval(seconds)
-      const failures: EngineIssue[] = []
-      for (const world of this.#instances.values()) {
-        if (world.status !== 'running' || world.clock.policy.source !== source) continue
-        try {
-          world.clock.add(delta)
-          let budget = 10000
-          while (world.clock.due && budget-- > 0) world.tick(false)
-        } catch (error) {
-          const problem = asIssue(error)
-          failures.push(problem)
-          this.#report(problem)
-        }
-      }
+      const failures = schedule(this.#instances.values(), seconds, source, limits, this.#now)
+      for (const failure of failures) this.#report(failure)
       return failures
     })
   }

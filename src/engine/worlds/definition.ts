@@ -8,8 +8,17 @@ import { asIssue, EngineFault, issue, type SourcePath } from '../result.js'
 
 export const clockSchema = z.strictObject({
   source: z.enum(['virtual', 'realtime', 'manual']).default('virtual'),
+  mode: z.enum(['fixed', 'variable']).default('fixed'),
   hz: z.int().min(1).max(1_000_000).default(60),
-  scale: z.number().min(0).max(1000).default(1),
+  scale: z.number().min(0).max(1000).multipleOf(0.000001).default(1),
+})
+export const executionSchema = z.strictObject({
+  priority: z.int().default(0),
+  visibility: z.enum(['always', 'visible']).default('always'),
+  maxSteps: z.int().min(1).max(1_000_000).default(10000),
+  backgroundSteps: z.int().nonnegative().optional(),
+  budgetMs: z.number().positive().optional(),
+  catchUp: z.enum(['carry', 'discard']).default('carry'),
 })
 export type ClockPolicy = z.infer<typeof clockSchema>
 const game: z.ZodType<Game> = gameSchema
@@ -19,6 +28,8 @@ export const definitionSchema = z.strictObject({
   scenes: z.array(z.strictObject({ id, scene: id })).default([]),
   assets: z.array(id).default([]),
   clock: clockSchema.prefault({}),
+  execution: executionSchema.prefault({}),
+  origin: z.strictObject({ base: id, replaced: z.array(z.enum(['clock', 'execution'])) }).optional(),
   capacity: z.int().min(1).max(65536).default(256),
 })
 export const projectSchema = z.strictObject({
@@ -85,3 +96,23 @@ export function linkWorlds(input: unknown, options?: CompileOptions) {
   return Object.freeze({ ir, definition, scene })
 }
 export type LinkedProject = ReturnType<typeof linkWorlds>
+
+/** Derive a serializable definition. The source need not travel with its
+ * variant, but tools can still point to the sections that were changed. */
+export function deriveWorld(
+  base: WorldDefinition,
+  name: string,
+  changes: Pick<WorldDefinition, 'clock' | 'execution'>,
+): WorldDefinition {
+  walkData([base, changes])
+  const replaced = Object.keys(changes)
+  return freeze(
+    definitionSchema.parse({
+      ...base,
+      id: name,
+      clock: { ...base.clock, ...changes.clock },
+      execution: { ...base.execution, ...changes.execution },
+      origin: { base: base.id, replaced },
+    }),
+  )
+}

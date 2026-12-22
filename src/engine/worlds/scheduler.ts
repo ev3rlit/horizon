@@ -1,0 +1,93 @@
+import { z } from 'zod'
+import { asIssue, EngineFault, issue, type EngineIssue } from '../result.js'
+import { interval, type WorldClock } from './clock.js'
+import type { LinkedWorld } from './definition.js'
+
+export const budgetSchema = z.strictObject({
+  maxSteps: z.int().nonnegative().optional(),
+  budgetMs: z.number().positive().optional(),
+})
+export type FrameBudget = z.input<typeof budgetSchema>
+type Scheduled = {
+  readonly handle: { id: string }
+  readonly status: string
+  readonly def: LinkedWorld
+  readonly clock: WorldClock
+  tick(manual: boolean): void
+}
+
+/** The unit of preemption is a complete simulation step. Run one step per
+ * eligible world per round. A world skipped by a shared cap gains precedence
+ * over worlds already served, then declared priority and stable ID decide. */
+export function schedule(
+  worlds: Iterable<Scheduled>,
+  seconds: number,
+  source: 'virtual' | 'realtime',
+  limits: FrameBudget,
+  now: () => number,
+) {
+  if (source !== 'virtual' && source !== 'realtime') throw new EngineFault(issue('world.source'))
+  const delta = interval(seconds)
+  const { maxSteps = Number.MAX_SAFE_INTEGER, budgetMs } = budgetSchema.parse(limits)
+  const end = budgetMs === undefined ? Infinity : now() + budgetMs
+  const failures: EngineIssue[] = []
+  const jobs = []
+  for (const world of worlds) {
+    const { clock, def } = world
+    const policy = def.spec.execution
+    if (
+      world.status !== 'running' ||
+      clock.policy.source !== source ||
+      (!clock.visible && policy.visibility === 'visible')
+    )
+      continue
+    try {
+      clock.add(delta)
+    } catch (error) {
+      failures.push(asIssue(error))
+      continue
+    }
+    if (!clock.due) continue
+    const limit = clock.visible
+      ? policy.maxSteps
+      : Math.min(policy.maxSteps, policy.backgroundSteps ?? Infinity)
+    jobs.push({ world, policy, limit, count: 0, spent: 0 })
+  }
+  jobs.sort(
+    (a, b) =>
+      b.world.clock.deferred - a.world.clock.deferred ||
+      b.policy.priority - a.policy.priority ||
+      (a.world.handle.id < b.world.handle.id ? -1 : 1),
+  )
+  let remaining = maxSteps
+  let active = true
+  rounds: while (active && remaining > 0) {
+    active = false
+    for (const job of jobs) {
+      const { world, policy, limit } = job
+      if (
+        !world.clock.due ||
+        job.count >= limit ||
+        world.status !== 'running' ||
+        (policy.budgetMs !== undefined && job.spent >= policy.budgetMs)
+      )
+        continue
+      if (!remaining || (budgetMs !== undefined && now() >= end)) break rounds
+      const start = policy.budgetMs === undefined ? 0 : now()
+      remaining--
+      job.count++
+      try {
+        world.tick(false)
+      } catch (error) {
+        failures.push(asIssue(error))
+      }
+      if (policy.budgetMs !== undefined) job.spent += now() - start
+      active ||= world.clock.due && job.count < limit
+    }
+  }
+  for (const { world, policy, count } of jobs) {
+    if (policy.catchUp === 'discard' && world.status === 'running') world.clock.discard()
+    world.clock.deferred = world.clock.due && !count ? world.clock.deferred + 1 : 0
+  }
+  return failures
+}

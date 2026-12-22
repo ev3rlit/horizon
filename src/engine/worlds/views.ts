@@ -19,6 +19,7 @@ export type WorldView = Readonly<{
   target: ViewSpec['target']
 }>
 export type WorldHost<T> = {
+  now?: () => number
   load?(id: string, signal: AbortSignal): Promise<ResourceLease<T>>
 }
 export type ViewSurface = {

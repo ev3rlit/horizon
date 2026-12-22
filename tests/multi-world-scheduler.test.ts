@@ -1,0 +1,143 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { parse, stringify } from 'yaml'
+import { at, component, emit, entity, game, increment, seconds, when } from '../src/engine/composition'
+import { compileWorlds, compileWorldsResult, deriveWorld, type WorldProject } from '../src/engine/worlds'
+
+const arena = game(
+  entity('Knight', component('hp', 100), when(at(seconds(1)), increment('hp', -1), emit('hit'))),
+)
+const project: WorldProject = {
+  version: 1,
+  definitions: [
+    { id: 'play', game: arena, clock: { hz: 60 }, execution: { priority: 5 } },
+    { id: 'preview', game: arena, clock: { hz: 30 } },
+    { id: 'editor', game: arena, clock: { source: 'manual' } },
+    { id: 'slow', game: arena, clock: { source: 'realtime', scale: 0.5 } },
+    { id: 'logic', game: arena, clock: { mode: 'variable', scale: 0.1 } },
+  ],
+}
+test('Scheduler Test: independent virtual, manual, real and scaled variable clocks do not drift', () => {
+  function run(intervals: number[]) {
+    const live = compileWorlds(project).create()
+    const handles = project.definitions.map(({ id }) => live.instantiate(id, id))
+    handles.forEach((h) => live.start(h))
+    for (const dt of intervals) assert.deepEqual(live.advance(dt), [])
+    const [play, preview, editor, slow, logic] = handles
+    assert.deepEqual(
+      handles.slice(0, 4).map((w) => live.inspect(w).steps),
+      [600, 300, 0, 0],
+    )
+    assert.equal(live.inspect(logic).time, 1)
+    assert.equal(live.inspect(logic).steps, intervals.length)
+    live.step(editor, 60)
+    live.advance(2, 'realtime')
+    assert.deepEqual(
+      [play, preview, editor, slow, logic].map((w) => live.inspect(w).time),
+      [10, 10, 1, 1, 1],
+    )
+    const result = live.snapshot(play)
+    live.close()
+    return result
+  }
+  assert.deepEqual(run([10]), run(Array.from({ length: 1000 }, () => [0.003333, 0.006667]).flat()))
+})
+
+test('first allocation respects priority, deferred work gets a turn, visibility and debt are explicit', () => {
+  const plan = compileWorlds({
+    ...project,
+    definitions: [
+      ...project.definitions,
+      { id: 'hide', game: arena, clock: { hz: 60 }, execution: { visibility: 'visible' } },
+      { id: 'fast', game: arena, execution: { maxSteps: 2, catchUp: 'discard' } },
+      { id: 'idle', game: arena, execution: { backgroundSteps: 2 } },
+    ],
+  })
+  const live = plan.create()
+  const [preview, play, hide, fast, idle] = ['preview', 'play', 'hide', 'fast', 'idle'].map((key) =>
+    live.instantiate(key, key),
+  )
+  for (const h of live.list()) live.start(h)
+  live.setVisible(hide, false)
+  live.setVisible(idle, false)
+  live.advance(1, 'virtual', { maxSteps: 1 })
+  assert.equal(live.inspect(play).steps, 1)
+  assert.equal(live.inspect(preview).steps, 0)
+  assert.equal(live.inspect(hide).elapsed, 0)
+  assert.equal(live.inspect(fast).discarded, 1e6)
+  for (let i = 0; i < 2; i++) live.advance(0, 'virtual', { maxSteps: 1 })
+  assert.ok(live.inspect(preview).steps > 0)
+  live.advance(0)
+  assert.equal(live.inspect(play).steps, 60)
+  assert.equal(live.inspect(preview).steps, 30)
+  assert.ok(live.inspect(idle).steps < 5)
+  live.setVisible(hide, true)
+  live.advance(1)
+  assert.equal(live.inspect(hide).steps, 60)
+  assert.equal(live.inspect(fast).steps, 2)
+  assert.equal(live.inspect(fast).discarded, 1e6 + 966667)
+  assert.ok(live.inspect(idle).lag > 0)
+  live.close()
+})
+
+test('a time budget yields between steps without cancelling the next due event', () => {
+  let time = 0
+  const live = compileWorlds(project).create({ now: () => time++ })
+  const a = live.instantiate('play', 'A')
+  live.start(a)
+  live.advance(2, 'virtual', { budgetMs: 10 })
+  assert.ok(live.inspect(a).steps > 0 && live.inspect(a).steps < 120)
+  live.advance(0)
+  assert.equal(live.inspect(a).steps, 120)
+  assert.throws(() => live.advance(-1), /world.time/)
+  assert.throws(() => live.advance(0, 'virtual', { maxSteps: -1 }))
+  live.close()
+})
+
+test('policy derivation retains source and game dependencies through TS, JSON and YAML', () => {
+  const derived = deriveWorld(project.definitions[0], 'slowPlay', { clock: { hz: 20 } })
+  const source = { ...project, definitions: [project.definitions[0], derived] }
+  function check(input: unknown) {
+    const plan = compileWorlds(input)
+    const { spec, plan: game } = plan.definition('slowPlay')
+    assert.equal(spec.origin?.base, 'play')
+    assert.equal(spec.execution.priority, 5)
+    assert.deepEqual(
+      game.graph.rules.map((r) => r.emits),
+      [['hit']],
+    )
+    const live = plan.create()
+    for (const name of ['play', 'slowPlay']) live.start(live.instantiate(name, name))
+    live.advance(1)
+    const result = live.list().map((h) => live.snapshot(h))
+    assert.deepEqual(
+      result.map((s) => s.clock.steps),
+      [60, 20],
+    )
+    assert.deepEqual(result[0].simulation, result[1].simulation)
+    live.close()
+    return result
+  }
+  const result = check(source)
+  assert.deepEqual(check(JSON.parse(JSON.stringify(source))), result)
+  assert.deepEqual(check(parse(stringify(source))), result)
+  const broken = {
+    ...source,
+    definitions: [source.definitions[0], { ...derived, scenes: [{ id: 'one', scene: 'unknown' }] }],
+  }
+  for (const input of [broken, JSON.parse(JSON.stringify(broken)), parse(stringify(broken))]) {
+    const rejection = compileWorldsResult(input)
+    if (rejection.ok) assert.fail()
+    assert.deepEqual(rejection.error.path, ['definitions', 1, 'scenes', 0, 'scene'])
+  }
+})
+
+test('sub-microsecond frame remainders survive repeated fractional host deltas', () => {
+  const live = compileWorlds(project).create()
+  const a = live.instantiate('play', 'A')
+  live.start(a)
+  for (let frame = 0; frame < 1000; frame++) live.advance(1 / 120)
+  assert.equal(live.inspect(a).elapsed, 8333333)
+  assert.equal(live.inspect(a).steps, 500)
+  live.close()
+})
