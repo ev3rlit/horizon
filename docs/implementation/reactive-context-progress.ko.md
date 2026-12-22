@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:15 KST · 1·5단계 추가 검증 · 세 화면의 변경 이력 차등 시험
+
+- `tests/context-screen-history.test.ts`에서 시드 19127의 설정·상속·자막·음성·수량·오류 입력 240개를 같은 게임에 순서대로 적용했다. `tests/context-reference.ts`는 매 단계 원본 선언과 별도 보관한 입력에서 새로 계산한다. 시험의 고정 원문과 복수형은 제품 카탈로그나 포맷터를 사용하지 않는다.
+- 720개 화면 상태에서 값·공급자·활성 읽기, 이름·문구·레이블·배율·테마와 자원 3개를 대조했다. 실제 수량 변경 24건과 잘못된 일괄 변경 21건이 포함됐다. 화면은 마지막까지 9개 자원을 참조했고 종료 뒤 참조와 수량 구독은 0이었다.
+- 최신 격리본의 `npm run test:context` 56/56, `npm run check` 및 `OUT="$out/bench" npm run bench:context` 통과(`final/history-{context,types}.log`, `final/bench/context.json`). 모든 비교에서 두 평가 방식의 결과와 통지 순서가 일치했다. 다음은 `npm --prefix packages/cli test`와 최종 문서 대조다.
+
 ## 2026-12-23 04:12 KST · 7단계 인도 문서 · 실제 CLI 출력과 편집기 조작법
 
 - `aeb68e97`에서 `npm run demo:context`로 `artifacts/reactive-context/demo/index.html`을 만들었다. 격리본과 작업 트리의 번들 크기가 달라 입력 229개를 비교했다. 별도 편집 중인 월드·투영 관련 입력이 달랐다(`final/demo-diff.log`). 두 빌드 모두 새 Chrome 프로필에서 5/5 통과했고 작업 트리에서 동일 음성으로 다시 검증한 HTML과 기본 경로의 HTML이 바이트 단위로 같다(`final/demo-hashes.txt`).
