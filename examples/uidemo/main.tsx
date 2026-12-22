@@ -41,6 +41,7 @@ import { Lobby } from './lobby'
 import '@fontsource/ibm-plex-mono/latin-600.css'
 import './style.css'
 import './rail.css'
+import './dossier.css'
 function Title() {
   return (
     <div className="title">
@@ -257,7 +258,7 @@ function App() {
               <small>{g.settings.english ? pages[id] : letters[id - 1]}</small>
             </div>
             {!g.fight && s.h.pages[0].route.page !== 1 && (
-              <div className="flex gap-2">
+              <div className={id === 7 ? 'rail-tools flex' : 'flex gap-2'}>
                 <Resource item="ticket" />
                 <Resource item="coin" />
                 <B label="홈" id="home" doit={() => go(s, 2)}>

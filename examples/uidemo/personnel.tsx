@@ -1,14 +1,14 @@
-import { ArrowRight, ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { s, B, Link, Portrait, Resource } from './host'
 import { current, go, back, selectParty, who, price, cap, reviewLevel, missing } from './model'
-import { crew, power } from './content'
+import { Dossier } from './dossier'
+import { crew, power, health } from './content'
 export function Personnel() {
   const { g } = s,
     r = current(s),
     m = who(s),
     hero = m.id,
     c = crew[hero],
-    index = g.crew.indexOf(m),
     attack = power(m, g.equipment)
   if (r.page === 6) {
     const all = g.crew.filter(
@@ -77,6 +77,7 @@ export function Personnel() {
       </div>
     )
   }
+  if (r.page === 7) return <Dossier />
   const target = r.goal ?? m.lv,
     bill = price(m.lv, target)
   return (
@@ -89,19 +90,6 @@ export function Personnel() {
           <small>
             {c.team} / {c.role} {m.rank ? '✦ 돌파' : ''}
           </small>
-          {r.page === 7 && (
-            <div className="flex gap-2">
-              {[-1, 1].map((d) => (
-                <B
-                  key={d}
-                  label={d < 0 ? '이전 대원' : '다음 대원'}
-                  doit={() => (r.hero = g.crew[(index + d + g.crew.length) % g.crew.length].id)}
-                >
-                  {d < 0 ? <ChevronLeft /> : <ChevronRight />}
-                </B>
-              ))}
-            </div>
-          )}
         </div>
         <h2>
           {c.name}{' '}
@@ -109,60 +97,32 @@ export function Personnel() {
             Lv.{m.lv} / {cap(m.rank)}
           </span>
         </h2>
-        {r.page === 7 ? (
-          <>
-            <p>
-              공격력 {attack}　 체력 {90 + m.lv * 5}　 호감도 {m.bond}
-            </p>
-            <p>
-              {c.skill} Lv.{m.skill}　·　{c.effect}
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {['레벨 업', '돌파', '스킬 강화', '장비 관리', '호감도'].map((name, i) => {
-                const id = [8, 9, 10, 11, 13][i]
-                return (
-                  <B
-                    key={id}
-                    id={'to' + id}
-                    className={i === 0 ? 'primary' : ''}
-                    doit={() => go(s, id, { hero })}
-                  >
-                    {name}
-                    <ArrowRight />
-                  </B>
-                )
-              })}
-            </div>
-          </>
+
+        <div className="row">
+          <strong>목표 Lv.{target}</strong>
+          <input
+            aria-label="목표 레벨"
+            type="range"
+            min={Math.min(m.lv + 1, cap(m.rank))}
+            max={cap(m.rank)}
+            value={target}
+            onChange={(e) => (r.goal = +e.target.value)}
+          />
+        </div>
+        <p>
+          공격력 {attack} → {power({ ...m, lv: target }, g.equipment)}　·　체력 {health(m.lv)} →{' '}
+          {health(target)}
+        </p>
+        <div className="row">
+          <Resource item="ink" /> / {bill.ink}
+          <Resource item="coin" /> / {bill.coin}
+        </div>
+        {target === m.lv ? (
+          <p>레벨 상한에 도달했습니다.</p>
         ) : (
-          <>
-            <div className="row">
-              <strong>목표 Lv.{target}</strong>
-              <input
-                aria-label="목표 레벨"
-                type="range"
-                min={Math.min(m.lv + 1, cap(m.rank))}
-                max={cap(m.rank)}
-                value={target}
-                onChange={(e) => (r.goal = +e.target.value)}
-              />
-            </div>
-            <p>
-              공격력 {attack} → {attack + (target - m.lv) * 2}　·　체력 {90 + m.lv * 5} →{' '}
-              {90 + target * 5}
-            </p>
-            <div className="row">
-              <Resource item="ink" /> / {bill.ink}
-              <Resource item="coin" /> / {bill.coin}
-            </div>
-            {target === m.lv ? (
-              <p>레벨 상한에 도달했습니다.</p>
-            ) : (
-              <B id="train" className="primary" doit={() => reviewLevel(s)}>
-                {missing(g, bill).length ? '재료 부족 · 획득처' : '강화하기'}
-              </B>
-            )}
-          </>
+          <B id="train" className="primary" doit={() => reviewLevel(s)}>
+            {missing(g, bill).length ? '재료 부족 · 획득처' : '강화하기'}
+          </B>
         )}
       </div>
     </div>

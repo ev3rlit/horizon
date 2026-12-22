@@ -144,6 +144,7 @@ export const gear = [
 ] as const
 export type Member = { id: number; lv: number; rank: number; skill: number; bond: number }
 export const member = (id: number): Member => ({ id, lv: 4, rank: 0, skill: 1, bond: 0 })
+export const health = (level: number) => 90 + level * 5
 export const power = (m: Member, equipment: number[]) =>
   12 + m.lv * 2 + gear.reduce((v, g, i) => v + (equipment[i] === m.id ? g[2] : 0), 0)
 export const potency = (id: number, lv: number) =>

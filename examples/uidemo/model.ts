@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { navigation, confirmOnce, type History } from 'everlight-engine/ui'
 import { battle, type Run } from './combat'
-import { crew, member, power, stations, items, describe, type Loot, type Item } from './content'
+import { crew, member, power, health, stations, items, describe, type Loot, type Item } from './content'
 
 export const slot = 'everlight.uidemo.v1'
 export const pages = [
@@ -293,6 +293,12 @@ export function create(game = initial(), start = 1) {
 export const current = (s: State) => s.h.pages.at(-1)!.route
 export const top = (s: State) => nav.top(s.h).route
 export const who = (s: State) => s.g.crew.find((m) => m.id === current(s).hero) ?? s.g.crew[0]
+export function assignLead(s: State) {
+  if (current(s).page !== 7 || top(s) !== current(s)) return
+  const { id } = who(s)
+  s.g.profile.lead = id
+  s.toast = crew[id].name + ' · 대표 대원으로 지정했습니다'
+}
 export function save(s: State) {
   const pages = s.h.pages.filter((e) => ![1, 3, 5, 19].includes(e.route.page))
   if (!pages.length) return
@@ -328,7 +334,7 @@ export function restore(raw: string) {
     for (const unit of game.fight.team) {
       const member = game.crew.find((m) => m.id === unit.id)!
       if (
-        unit.hp !== 90 + member.lv * 5 ||
+        unit.hp !== health(member.lv) ||
         unit.skill !== member.skill ||
         unit.attack !== power(member, game.equipment)
       )
@@ -428,7 +434,7 @@ export function launch(s: State, restart = false) {
     casts: [],
     team: g.party.map((id) => {
       const m = g.crew.find((x) => x.id === id)!
-      return { id, attack: power(m, g.equipment), hp: 90 + m.lv * 5, skill: m.skill }
+      return { id, attack: power(m, g.equipment), hp: health(m.lv), skill: m.skill }
     }),
   }
   let engine

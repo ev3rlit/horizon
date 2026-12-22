@@ -1,0 +1,407 @@
+.p7 {
+  color: var(--carbon);
+  background: #f2f4f4;
+}
+.p7:before {
+  opacity: 0.31;
+  background-position: left center;
+  mask-image: linear-gradient(90deg, black 0%, #0008 45%, transparent 71%);
+  filter: grayscale(0.75);
+}
+.p7 section {
+  position: relative;
+}
+.p7 header {
+  position: absolute;
+  top: max(4.5%, env(safe-area-inset-top));
+  left: max(var(--margin), env(safe-area-inset-left));
+  right: max(var(--margin), env(safe-area-inset-right));
+  padding: 0;
+  background: none;
+  border: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.p7 header > div {
+  pointer-events: auto;
+}
+.p7 #back {
+  background: var(--carbon);
+  color: white;
+}
+.p7 header small {
+  font-family: var(--rail-font);
+  color: #536372;
+}
+.p7 .content {
+  padding: 0;
+  overflow: hidden;
+}
+.print {
+  position: absolute;
+  inset: 0 44% 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  isolation: isolate;
+  background: radial-gradient(#17273736 0.8px, transparent 1px) 0 0 / 9px 9px;
+  mask-image: linear-gradient(90deg, black 90%, transparent);
+}
+.print:before {
+  content: '';
+  position: absolute;
+  inset: 0 28% 0 44%;
+  background: var(--signal);
+  transform: skew(-18deg);
+  z-index: -1;
+  border-right: 1.1vh solid #fff;
+  box-shadow: 0.5vh 0 0 var(--signal);
+}
+.print:after {
+  content: '';
+  position: absolute;
+  width: 33%;
+  height: 2.6%;
+  bottom: 14.75%;
+  background: #16233240;
+  border-radius: 100%;
+  filter: blur(0.5rem);
+  z-index: -1;
+}
+.watermark {
+  position: absolute;
+  left: 11%;
+  top: 18%;
+  line-height: 0.82;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: 26vw;
+  font-weight: 900;
+  letter-spacing: -0.085em;
+  color: transparent;
+  -webkit-text-stroke: 2px #1d2f4438;
+  transform: skew(-10deg);
+  z-index: -1;
+}
+.serial {
+  position: absolute;
+  left: 7%;
+  top: 29%;
+  writing-mode: vertical-rl;
+  display: flex;
+  align-items: center;
+  gap: 1.3em;
+  letter-spacing: 0.17em;
+}
+.serial i {
+  height: 11vh;
+  width: 1.5em;
+  background: repeating-linear-gradient(
+    0deg,
+    currentColor 0 1px,
+    transparent 1px 3px,
+    currentColor 3px 6px,
+    transparent 6px 8px
+  );
+}
+.print .figure {
+  position: absolute;
+  top: 2%;
+  height: 83%;
+  filter: drop-shadow(0.46em 0.38em 0 #fff) drop-shadow(0 0.6em 0.7em #18274124);
+  animation: arrive 0.25s ease-out;
+}
+.p7 .crew-strip {
+  position: absolute;
+  bottom: 4.5%;
+  left: 2%;
+  width: 52%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: min(0.55rem, 0.55vw);
+}
+.p7 .crew-strip .btn {
+  width: min(8.4vh, 4.65vw);
+  height: min(8.4vh, 4.65vw);
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  background: var(--carbon);
+  color: white;
+}
+.p7 .crew-strip .portrait {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: #b5c2cc;
+}
+.crew-strip .btn:not([aria-pressed='true']) .portrait {
+  filter: grayscale(0.5);
+  opacity: 0.8;
+}
+.p7 .crew-strip .btn[aria-pressed='true'] {
+  outline: 2px solid var(--carbon);
+  outline-offset: 2px;
+  translate: 0 -0.38rem;
+}
+.p7 .crew-strip [aria-pressed='true'] .portrait,
+.p7 .crew-strip .btn:hover .portrait {
+  background: var(--signal);
+  opacity: 1;
+  filter: none;
+}
+.p7 .crew-strip [aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  background: var(--signal);
+  height: 0.28rem;
+  inset: auto 0 0;
+}
+.dossier {
+  position: absolute;
+  right: var(--margin);
+  width: 39%;
+  top: 17%;
+  bottom: 6%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  animation: board 0.23s ease-out;
+}
+.file-name > div > div {
+  font-weight: 650;
+  font-size: 0.94em;
+}
+.file-name .rail-code {
+  color: white;
+  background: var(--carbon);
+  padding: 0.36em 0.75em;
+  font-size: 0.79em;
+}
+.file-name h2 {
+  font-size: 3.65em;
+  margin-top: 0.12em;
+  line-height: 1.04;
+}
+.file-name h2 span {
+  font: 600 0.27em var(--rail-font);
+  letter-spacing: 0.22em;
+  margin-left: 0.95em;
+}
+.p7 #assign {
+  background: transparent;
+  border: 1px solid #11203566;
+  font-size: 0.9em;
+  min-height: max(38px, 2.5em);
+}
+.p7 #assign:disabled {
+  background: var(--signal);
+  border: 0;
+  opacity: 1;
+}
+.readings {
+  display: grid;
+  grid-template-columns: 46% 1fr;
+  align-items: center;
+  padding: 2.7vh 0;
+  border-block: 1px solid #141c2752;
+  gap: 8%;
+}
+.grade {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  line-height: 1;
+  gap: 0.5em;
+  font-family: var(--rail-font);
+  color: #485363;
+}
+.grade b {
+  font:
+    900 3.45em/0.86 Arial,
+    sans-serif;
+  letter-spacing: -0.065em;
+  color: var(--carbon);
+}
+.grade .rail-code {
+  font-size: 1.1em;
+  color: var(--carbon);
+}
+.grade meter {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 0.46rem;
+  appearance: none;
+  background: #c9cfd4;
+}
+.grade meter::-webkit-meter-bar {
+  border: 0;
+  border-radius: 0;
+  background: #c9cfd4;
+  height: 100%;
+}
+.grade meter::-webkit-meter-optimum-value {
+  background: var(--carbon);
+}
+.grade meter::-moz-meter-bar {
+  background: var(--carbon);
+}
+.readings dl {
+  display: grid;
+  gap: 0.44em;
+}
+.readings dl > div,
+.readings dt {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.readings dd {
+  font: 600 1.36em/1 var(--rail-font);
+}
+.management,
+.training {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 0.58rem;
+}
+.p7 .management .btn,
+.p7 .training .btn {
+  padding: 0 1.32em;
+  background: #fff;
+  text-align: left;
+  height: 8.5vh;
+  gap: 0.55em;
+  border-bottom: 2px solid #17243429;
+}
+.p7 .management #to10 {
+  grid-column: 1/-1;
+  height: 11.6vh;
+}
+.management #to10 > svg:first-child {
+  background: var(--carbon);
+  color: var(--signal);
+  padding: 0.65em;
+  width: 3.1em;
+  height: 3.1em;
+}
+.management #to10 b {
+  display: block;
+  font-size: 1.14em;
+}
+.management #to10 b + span {
+  font-size: 0.86em;
+  font-weight: 500;
+}
+.management .rail-code {
+  font-size: 1em;
+  letter-spacing: 0;
+}
+.training {
+  grid-template-columns: 2fr 3fr;
+}
+.p7 .training .btn {
+  color: white;
+  background: var(--carbon);
+  height: 10.5vh;
+  font-size: 1.25em;
+  border: none;
+}
+.p7 .training .priority {
+  background: var(--signal);
+  color: var(--carbon);
+}
+.p7 .training .priority:hover:not(:disabled) {
+  background: #ffef80;
+}
+@media (max-height: 520px), (max-width: 1050px) {
+  .p7 header {
+    top: max(3%, env(safe-area-inset-top));
+  }
+  .p7 header small {
+    display: none;
+  }
+  .dossier {
+    top: 17%;
+    bottom: 4%;
+    width: 41.5%;
+  }
+  .file-name h2 {
+    font-size: 2.65em;
+  }
+  .file-name .flex {
+    font-size: 0.85em;
+  }
+  .file-name h2 span {
+    font-size: 0.31em;
+  }
+  .readings {
+    padding: 1.25vh 0;
+  }
+  .readings dl {
+    gap: 0.28em;
+  }
+  .grade b {
+    font-size: 2.6em;
+  }
+  .grade {
+    gap: 0.3em;
+  }
+  .p7 .training .btn {
+    padding-inline: 0.7em;
+    gap: 0.45em;
+  }
+  .p7 .management #to10 {
+    height: 13.8vh;
+  }
+  .management #to10 > svg:first-child {
+    width: 2.65em;
+    height: 2.65em;
+  }
+  .p7 .crew-strip {
+    bottom: 3%;
+    gap: 0.35vw;
+  }
+  .print .figure {
+    height: 82%;
+  }
+  .p7 .training .btn {
+    font-size: 1.12em;
+    height: 11.6vh;
+  }
+}
+.management .btn:not(#to10),
+.training .btn {
+  white-space: nowrap;
+}
+.p7 .crew-strip .btn:focus-visible {
+  outline: 3px solid #0985af;
+  outline-offset: 2px;
+}
+.p7 .crew-strip .btn[aria-pressed='true'] .portrait {
+  box-shadow: inset 0 -3px var(--signal);
+}
+@media (max-height: 520px), (max-width: 1050px) {
+  .p7 .management .btn {
+    padding-inline: 0.62em;
+    gap: 0.35em;
+  }
+  .p7 .management .rail-code {
+    font-size: 0.91em;
+  }
+  .p7 .file-name #assign {
+    padding-inline: 0.62em;
+  }
+
+  .large .management #to10 b {
+    font-size: 1em;
+  }
+  .p7 .crew-strip .btn[aria-pressed='true'] {
+    translate: 0 -0.18rem;
+  }
+  .p7.large header h3 {
+    font-size: 1.12em;
+  }
+}
