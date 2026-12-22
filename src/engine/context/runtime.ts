@@ -167,10 +167,10 @@ export function createRuntime(plan: LinkedContexts, options: ContextOptions = {}
       const spec = writable(plan, role, node.kind, key, [...path, 'key'])
       if ((spec.boundary === 'tick') !== (tick !== undefined))
         invalid('boundary', path, { key }, 'runtime')
+      if (change.kind === 'set') validateValue(spec, change.value, [...path, 'value'])
       const prior = writes.get(key)
       if (prior && !sameData(prior, change)) invalid('conflict', path, { key }, 'runtime')
       writes.set(key, change)
-      if (change.kind === 'set') validateValue(spec, change.value, [...path, 'value'])
       const same =
         change.kind === 'inherit'
           ? !node.local.has(key)
