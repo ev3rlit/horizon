@@ -35,7 +35,15 @@ type Entry<T> = {
   surface?: ViewSurface
 }
 function fault(code: string, world: WorldHandle, view: string): never {
-  throw new EngineFault(issue('world.' + code, { phase: 'effect', context: { id: world.id, view } }))
+  throw new EngineFault(issue('world.' + code, { phase: 'effect', context: { ...world, view } }))
+}
+
+function viewIssue(view: WorldView, error: unknown, code: string, committed: boolean) {
+  const problem = asIssue(error, 'effect', 'world.' + code)
+  return issue(problem.code, {
+    ...problem,
+    context: { ...problem.context, ...view.world, view: view.id, committed },
+  })
 }
 
 /** The renderer is a consumer of committed data. A view only owns its surface
@@ -90,7 +98,7 @@ export class Views<T> {
       return view
     } catch (error) {
       this.drop(entry)
-      throw error
+      throw new EngineFault(viewIssue(view, error, 'viewMount', false))
     }
   }
   private drop(entry: Entry<T>) {
@@ -99,7 +107,7 @@ export class Views<T> {
     try {
       entry.surface?.dispose()
     } catch (error) {
-      this.report(asIssue(error, 'effect', 'world.viewDispose'))
+      this.report(viewIssue(entry.view, error, 'viewDispose', true))
     } finally {
       for (const lease of entry.leases.reverse()) lease.release()
     }
@@ -112,6 +120,12 @@ export class Views<T> {
   }
   draw(view: WorldView, frame: WorldInspection) {
     const surface = this.entries.get(view)?.surface ?? fault('stale', view.world, view.id)
-    surface.draw(freeze(frame))
+    try {
+      surface.draw(freeze(frame))
+    } catch (error) {
+      const problem = viewIssue(view, error, 'viewDraw', true)
+      this.report(problem)
+      throw new EngineFault(problem)
+    }
   }
 }

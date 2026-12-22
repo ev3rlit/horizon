@@ -74,7 +74,9 @@ export class Router {
         context: {
           route: edge.route,
           from: edge.from.id,
+          fromGeneration: edge.from.generation,
           to: edge.to.id,
+          toGeneration: edge.to.generation,
           committed: true,
           delivered: false,
         },

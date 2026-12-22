@@ -86,7 +86,7 @@ export class Instance {
         this.report(
           issue('world.observer', {
             phase: 'effect',
-            context: { id: handle.id, committed: true },
+            context: { ...handle, ...(scene && { placement: scene.id }), committed: true },
             cause: asIssue(error, 'effect'),
           }),
         )
@@ -95,7 +95,7 @@ export class Instance {
     this.simulation = saved
       ? atSaveField(['simulation'], () => def.plan.restore(saved.simulation, { onEmit }))
       : def.plan.prepare({ seed, onEmit })
-    this.placements = new Placements(handle, seed, project.scene, onEmit, (simulation) =>
+    this.placements = new Placements(handle, seed, project, onEmit, (simulation) =>
       this.release(simulation),
     )
     try {
@@ -165,8 +165,8 @@ export class Instance {
       this.profile.record(this.simulation.tick, 'error', reason.code)
       throw new EngineFault({
         ...reason,
-        path: [...this.def.source, 'game', ...reason.path],
-        context: { ...reason.context, id: this.handle.id, operation, tick: this.simulation.tick },
+        path: reason.path[0] === 'scenes' ? reason.path : [...this.def.source, 'game', ...reason.path],
+        context: { ...reason.context, ...this.handle, operation, tick: this.simulation.tick },
       })
     }
   }
@@ -179,16 +179,19 @@ export class Instance {
       try {
         for (const input of this.inbox) {
           consumed++
-          const simulation = input.scene ? this.placements.find(input.scene).simulation : this.simulation
+          const place = input.scene ? this.placements.find(input.scene) : undefined
+          const simulation = place?.simulation ?? this.simulation
           const sent = simulation.trySend(input.event, input.value, input.target)
           if (sent.ok) continue
-          const problem = sent.error
+          const problem = place
+            ? this.placements.problem(place.handle, sent.error, simulation.tick)
+            : sent.error
           if (problem.kind !== 'rejection' || problem.context.committed === true)
             throw new EngineFault(problem)
           this.report(
             issue(problem.code, {
               ...problem,
-              context: { ...problem.context, id: this.handle.id, event: input.event, consumed: true },
+              context: { ...problem.context, ...this.handle, event: input.event, consumed: true },
             }),
           )
         }
@@ -240,7 +243,7 @@ export class Instance {
       this.report(
         issue('world.cleanup', {
           phase: 'effect',
-          context: { id: this.handle.id, committed: true },
+          context: { ...this.handle, committed: true },
           cause: asIssue(error, 'effect'),
         }),
       )

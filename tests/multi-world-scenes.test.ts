@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { EngineFault } from '../src/engine/result'
 import {
   component,
   entity,
@@ -259,4 +260,87 @@ test('2D game and UI World: select and cancel without advancing game rules or re
   assert.equal(live.inspect(gameWorld).time, 0.5)
   assert.equal(live.read(gameWorld, ref('Hero', 'hp')), 100)
   live.close()
+})
+
+test('a failing placement identifies the scene source, local tick and owner without touching a sibling', () => {
+  const steps = game(entity('Plate', component('uses', 0), when(at(seconds(0.25)), fail('plate.stuck'))))
+  const live = compileWorlds({
+    ...source,
+    scenes: [...source.scenes, { id: 'plate', game: steps }],
+  }).create()
+  try {
+    const a = live.instantiate('room', 'A'),
+      b = live.instantiate('room', 'B')
+    live.start(a)
+    live.start(b)
+    live.advance(0.5)
+    const plate = live.place(a, 'plate', 'entry')
+    const [failure] = live.advance(0.5)
+    assert.equal(failure.code, 'plate.stuck')
+    assert.deepEqual(failure.path.slice(0, 3), ['scenes', 2, 'game'])
+    assert.equal(failure.context.id, a.id)
+    assert.equal(failure.context.generation, a.generation)
+    assert.equal(failure.context.placement, plate.id)
+    assert.equal(failure.context.placementGeneration, plate.generation)
+    assert.equal(failure.context.sceneTick, 250_000)
+    assert.equal(failure.context.tick, 750_000)
+    assert.equal(live.inspect(a).status, 'failed')
+    assert.equal(live.inspect(b).time, 1)
+    assert.equal(live.profile(b).errors, 0)
+    const old = live.scenes(b)[0]
+    assert.throws(
+      () => live.place(b, 'broken', old.id, old),
+      (error: unknown) => {
+        if (!(error instanceof EngineFault)) return false
+        assert.deepEqual(error.path.slice(0, 3), ['scenes', 1, 'game'])
+        assert.equal(error.data.context.placement, old.id)
+        assert.equal(error.data.context.committed, false)
+        return true
+      },
+    )
+    assert.equal(live.scenes(b)[0], old)
+    assert.equal(live.inspect(b).status, 'running')
+  } finally {
+    live.close()
+  }
+})
+
+test('view failures after commit are attributed to their view and never to its replacement', async () => {
+  const live = compileWorlds(source).create()
+  try {
+    const a = live.instantiate('room', 'A')
+    live.start(a)
+    const target = await live.openView(a, { ...view, assets: [] }, () => ({
+      draw() {
+        throw Error('lost surface')
+      },
+      dispose() {
+        throw Error('cleanup failed')
+      },
+    }))
+    const saved = live.snapshot(a)
+    assert.throws(() => live.render(target), /lost surface/)
+    assert.deepEqual(live.snapshot(a), saved)
+    assert.equal(live.profile(a).errors, 1)
+    const b = live.restore(saved, 'A', a)
+    assert.equal(live.profile(b).errors, 0)
+    assert.deepEqual(
+      live
+        .diagnostics()
+        .map(({ code, context }) => [
+          code,
+          context.id,
+          context.generation,
+          context.view,
+          context.committed,
+        ]),
+      [
+        ['world.viewDraw', 'A', a.generation, view.id, true],
+        ['world.viewDispose', 'A', a.generation, view.id, true],
+      ],
+    )
+    assert.equal(live.stats().views, 0)
+  } finally {
+    live.close()
+  }
 })

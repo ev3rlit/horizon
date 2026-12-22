@@ -1,6 +1,6 @@
 import type { Output, Simulation } from '../composition/simulation.js'
 import { id } from '../identifier.js'
-import { EngineFault, issue } from '../result.js'
+import { EngineFault, issue, asIssue, type EngineIssue } from '../result.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
 import { atSaveField, type WorldSnapshot } from './snapshot.js'
 import type { WorldHandle } from './runtime.js'
@@ -20,7 +20,7 @@ export class Placements {
   constructor(
     private owner: WorldHandle,
     private seed: number,
-    private lookup: LinkedProject['scene'],
+    private project: LinkedProject,
     private emit: (output: Output, scene: Placement) => void,
     private release: (simulation: Simulation) => void,
   ) {}
@@ -35,11 +35,27 @@ export class Placements {
   find(key: string) {
     return this.entries.get(key) ?? fail('stale')
   }
+  problem(handle: Placement, reason: EngineIssue, sceneTick: number): EngineIssue {
+    const index = this.project.ir.scenes.findIndex((spec) => spec.id === handle.scene)
+    return issue(reason.code, {
+      ...reason,
+      path: ['scenes', index, 'game', ...reason.path],
+      context: {
+        ...reason.context,
+        id: this.owner.id,
+        generation: this.owner.generation,
+        scene: handle.scene,
+        placement: handle.id,
+        placementGeneration: handle.generation,
+        sceneTick,
+      },
+    })
+  }
   restore(scenes: WorldSnapshot['scenes']) {
     for (const [index, { id, scene, origin, simulation: saved }] of scenes.entries()) {
       const handle = Object.freeze({ world: this.owner, id, scene, generation: ++this.sequence })
       const simulation = atSaveField(['scenes', index, 'simulation'], () =>
-        this.lookup(scene).restore(saved, {
+        this.project.scene(scene).restore(saved, {
           onEmit: (output) => this.emit(output, handle),
         }),
       )
@@ -54,22 +70,27 @@ export class Placements {
     const previous = this.entries.get(name)
     if (replace && previous?.handle !== replace) fail('stale')
     if (previous && !replace) fail('duplicate')
-    const plan = this.lookup(scene)
+    const plan = this.project.scene(scene)
     const handle = Object.freeze({ world: this.owner, id: name, scene, generation: ++this.sequence })
     // Initial output is visible only after preparation and time-zero both succeed.
     let pending: Output[] | undefined = []
-    const simulation = plan.prepare({
-      seed: this.seed,
-      onEmit: (output) => {
-        if (pending) pending.push(output)
-        else this.emit(output, handle)
-      },
-    })
+    let simulation: Simulation | undefined
     try {
+      simulation = plan.prepare({
+        seed: this.seed,
+        onEmit: (output) => {
+          if (pending) pending.push(output)
+          else this.emit(output, handle)
+        },
+      })
       if (started) simulation.advanceToTick(0)
     } catch (error) {
-      this.release(simulation)
-      throw error
+      const problem = this.problem(handle, asIssue(error), simulation?.tick ?? 0)
+      if (simulation) this.release(simulation)
+      throw new EngineFault({
+        ...problem,
+        context: { ...problem.context, operation: 'place', tick: origin, committed: false },
+      })
     }
     this.entries.set(name, { simulation, origin, handle })
     if (previous) this.release(previous.simulation)
@@ -78,7 +99,13 @@ export class Placements {
     return handle
   }
   advance(tick: number) {
-    for (const { simulation, origin } of this.entries.values()) simulation.advanceToTick(tick - origin)
+    for (const { simulation, origin, handle } of this.entries.values()) {
+      try {
+        simulation.advanceToTick(tick - origin)
+      } catch (error) {
+        throw new EngineFault(this.problem(handle, asIssue(error), simulation.tick))
+      }
+    }
   }
   state(): WorldSnapshot['scenes'] {
     return [...this.entries.values()].map(({ handle, simulation, origin }) => ({
