@@ -10,6 +10,7 @@ import { WorldClock } from './clock.js'
 import { schedule, type FrameBudget } from './scheduler.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
 
+import { Router, type Connection } from './routes.js'
 import { Placements, type Placement } from './placements.js'
 import { Views, type MountView, type ViewSpec, type WorldHost, type WorldView } from './views.js'
 
@@ -49,10 +50,12 @@ class Instance {
     readonly handle: WorldHandle,
     seed: number,
     readonly project: LinkedProject,
+    router: Router,
     private report: (problem: EngineIssue) => void,
   ) {
     this.clock = new WorldClock(def.spec.clock)
     const onEmit = (output: Output, scene?: Placement) => {
+      if (!scene) router.publish(handle, output)
       try {
         this.outputs.deliver(
           Object.freeze({
@@ -120,10 +123,27 @@ class Instance {
   }
   tick(manual: boolean) {
     this.execute('step', () => {
-      while (this.inbox.length) {
-        const input = this.inbox.shift()!
-        const simulation = input.scene ? this.placements.find(input.scene).simulation : this.simulation
-        simulation.send(input.event, input.value, input.target)
+      // The router publishes new mail only after this dispatch boundary.
+      // Consume once, keeping any unprocessed suffix after an execution fault.
+      let consumed = 0
+      try {
+        for (const input of this.inbox) {
+          consumed++
+          const simulation = input.scene ? this.placements.find(input.scene).simulation : this.simulation
+          const sent = simulation.trySend(input.event, input.value, input.target)
+          if (sent.ok) continue
+          const problem = sent.error
+          if (problem.kind !== 'rejection' || problem.context.committed === true)
+            throw new EngineFault(problem)
+          this.report(
+            issue(problem.code, {
+              ...problem,
+              context: { ...problem.context, id: this.handle.id, event: input.event, consumed: true },
+            }),
+          )
+        }
+      } finally {
+        if (consumed) this.inbox.splice(0, consumed)
       }
       this.simulation.advanceToTick(this.clock.target(manual))
       this.placements.advance(this.simulation.tick)
@@ -165,6 +185,7 @@ class Instance {
 
 export class WorldRuntime<T = unknown> {
   readonly #now: () => number
+  readonly #router = new Router((problem) => this.#report(problem))
   readonly #views: Views<T>
   readonly #instances = new Map<string, Instance>()
   readonly #issues: EngineIssue[] = []
@@ -188,7 +209,11 @@ export class WorldRuntime<T = unknown> {
     try {
       return fn()
     } finally {
-      this.#busy = false
+      try {
+        this.#router.flush()
+      } finally {
+        this.#busy = false
+      }
     }
   }
   #get(handle: WorldHandle) {
@@ -211,6 +236,7 @@ export class WorldRuntime<T = unknown> {
   stats() {
     const stats = {
       ...this.#views.stats(),
+      connections: this.#router.size,
       scenes: 0,
       worlds: this.#instances.size,
       subscriptions: 0,
@@ -236,7 +262,9 @@ export class WorldRuntime<T = unknown> {
   #prepare(def: LinkedWorld, name: string, seed: number) {
     const handle = Object.freeze({ id: name, generation: ++this.#generation })
     try {
-      return new Instance(def, handle, seed, this.project, (problem) => this.#report(problem))
+      return new Instance(def, handle, seed, this.project, this.#router, (problem) =>
+        this.#report(problem),
+      )
     } catch (error) {
       const reason = asIssue(error)
       throw new EngineFault({
@@ -251,6 +279,7 @@ export class WorldRuntime<T = unknown> {
       const old = this.#get(handle)
       const next = this.#prepare(old.def, handle.id, old.simulation.initialSeed)
       this.#instances.set(handle.id, next)
+      this.#router.detach(handle)
       this.#views.detach(handle)
       old.dispose()
       return next.handle
@@ -294,6 +323,17 @@ export class WorldRuntime<T = unknown> {
   post(handle: WorldHandle, event: string, value: EventValue = 1, target?: WorldEntity) {
     this.#idle()
     this.#get(handle).post(event, value, target)
+  }
+  connect(route: string, from: WorldHandle, to: WorldHandle) {
+    this.#idle()
+    return this.#router.connect(this.project.route(route), this.#get(from), this.#get(to))
+  }
+  connections() {
+    return this.#router.list()
+  }
+  disconnect(connection: Connection) {
+    this.#idle()
+    this.#router.disconnect(connection)
   }
   start(handle: WorldHandle) {
     this.#mutate(() => {
@@ -391,6 +431,7 @@ export class WorldRuntime<T = unknown> {
     this.#mutate(() => {
       const world = this.#get(handle)
       this.#instances.delete(handle.id)
+      this.#router.detach(handle)
       this.#views.detach(handle)
       world.dispose()
     })
@@ -400,6 +441,7 @@ export class WorldRuntime<T = unknown> {
     this.#mutate(() => {
       this.#closed = true
       for (const world of this.#instances.values()) {
+        this.#router.detach(world.handle)
         this.#views.detach(world.handle)
         world.dispose()
       }
