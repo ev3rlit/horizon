@@ -19,6 +19,7 @@ function isWait(step: Step): step is Wait {
   return step.kind === 'wait' || step.kind === 'interrupt'
 }
 function receiver(to: Destination) {
+  if (to === 'recipient') return {}
   if (typeof to === 'string') return { to }
   const { center, relation, radius, limit } = to
   return {
@@ -36,11 +37,35 @@ export function lowerAbility(recipe: Ability, effects: Effects, prefix: SourcePa
     iterations: number[] = []
   const generated = new Map<Step, string>()
   const costs: (Price & { payment?: string })[] = []
+  const keys = new Set<string>()
+  const debits: { op: 'commit'; key: string; parts?: ['Cost'] }[] = []
   let base: readonly Price[] | undefined
   let payment = 0,
     size = 0,
     inFork = 0,
     cooldown: string | undefined
+  function reserve(key: string, path: SourcePath) {
+    if (keys.has(key))
+      problem(
+        'DuplicatePayment',
+        [...prefix, ...path],
+        'Receipt keys must be unique within a cast: ' + key,
+      )
+    keys.add(key)
+  }
+  function charge(key: string, price: readonly Price[], path: SourcePath) {
+    reserve(key, path)
+    // Only an unconditional first payment gates activation. A payment
+    // in a branch belongs to that arm and is tested when reached.
+    if (!costs.length && !inFork) {
+      base = price
+      costs.push(...price)
+    } else if (!sameData(base, price)) {
+      if (costs.length + price.length > 65536)
+        problem('CostLimit', [...prefix, ...path, 'payment'], 'Too many expanded costs')
+      for (const item of price) costs.push({ ...item, payment: key })
+    }
+  }
   function emit(step: CastStep, path: SourcePath) {
     if ((size += instructionCost(step)) > instructionLimit)
       problem(
@@ -87,19 +112,19 @@ export function lowerAbility(recipe: Ability, effects: Effects, prefix: SourcePa
           iterations.pop()
         }
         return
+      case 'commit': {
+        charge(step.key, step.payment.costs, path)
+        const entry = { op: 'commit' as const, key: step.key }
+        if (step.cooldown) {
+          if (cooldown)
+            problem('DuplicateCooldown', [...prefix, ...path], 'A cast can commit its cooldown once')
+          cooldown = effects.reference(step.cooldown, 1, [...prefix, ...path], 'cooldown')
+        } else debits.push(entry)
+        return emit(entry, path)
+      }
       case 'transaction': {
-        const key = 'Payment.' + ++payment,
-          price = step.payment.costs
-        // Only an unconditional first payment gates activation. A payment
-        // in a branch belongs to that arm and is tested when reached.
-        if (payment === 1 && !inFork) {
-          base = price
-          costs.push(...price)
-        } else if (!sameData(base, price)) {
-          if (costs.length + price.length > 65536)
-            problem('CostLimit', [...prefix, ...path, 'payment'], 'Too many expanded costs')
-          for (const item of price) costs.push({ ...item, payment: key })
-        }
+        const key = 'Payment.' + ++payment
+        charge(key, step.payment.costs, path)
         emit({ op: 'commit', key, parts: ['Cost'] }, [...path, 'payment'])
         const local: Scope = { key, handler: !!step.onInterrupt, interruptible: false }
         many(step.steps, [...path, 'steps'], local)
@@ -163,6 +188,7 @@ export function lowerAbility(recipe: Ability, effects: Effects, prefix: SourcePa
       case 'cooldown':
         if (cooldown)
           problem('DuplicateCooldown', [...prefix, ...path], 'A cast can commit its cooldown once')
+        reserve('Finish', path)
         cooldown = effects.lock(recipe.id + '.Lock', step.seconds, step.tag ?? 'Cooldown.' + recipe.id, [
           ...prefix,
           ...path,
@@ -174,6 +200,9 @@ export function lowerAbility(recipe: Ability, effects: Effects, prefix: SourcePa
   }
   many(recipe.steps, ['steps'])
   if (recipe.onComplete) many(recipe.onComplete, ['onComplete'])
+  // A plain commit uses the host's full receipt by default. If another
+  // step owns the cooldown it alone may start the clock, even in a fork.
+  if (cooldown) for (const entry of debits) entry.parts = ['Cost']
   const compensate = code.some((step) => step.op === 'wait' && step.refund !== undefined)
   const definition = cast(
     recipe.id,

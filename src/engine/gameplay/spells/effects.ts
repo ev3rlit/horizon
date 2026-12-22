@@ -125,8 +125,8 @@ export class Effects {
   readonly definitions = new Map<string, ReturnType<typeof effect>>()
   private readonly explicit = new Map<string, Effect>()
   private readonly stacks: { id: string; count: number; path: SourcePath }[] = []
-  reference(ref: Effect | string, count: number, path: SourcePath) {
-    const id = typeof ref === 'string' ? ref : this.add(ref, [...path, 'effect'])
+  reference(ref: Effect | string, count: number, path: SourcePath, field = 'effect') {
+    const id = typeof ref === 'string' ? ref : this.add(ref, [...path, field])
     if (count > 1) this.stacks.push({ id, count, path })
     return id
   }

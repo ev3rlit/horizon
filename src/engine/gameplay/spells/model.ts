@@ -34,7 +34,7 @@ const interval = timeUnit.refine(
 const count = z.int().min(1).max(512)
 const receiver = z.enum(['owner', 'target'])
 const area = areaSchema.extend({ kind: z.literal('area'), center: receiver })
-const destination = z.union([receiver, area])
+const destination = z.union([receiver, z.literal('recipient'), area])
 export type Destination = Readonly<z.infer<typeof destination>>
 const damage = z.strictObject({ kind: z.literal('damage'), amount: z.number().positive() })
 const change = z.strictObject({ kind: z.literal('change'), attribute: identifier, delta: z.number() })
@@ -125,6 +125,12 @@ const apply = z.strictObject({
   stacks: count.optional(),
   onDenied: z.enum(['skip', 'stop']).optional(),
 })
+const commit = z.strictObject({
+  kind: z.literal('commit'),
+  key: identifier,
+  payment: pay,
+  cooldown: z.union([identifier, effect]).optional(),
+})
 const actions = [
   cue,
   wait,
@@ -136,6 +142,7 @@ const actions = [
 type Action =
   | Immutable<z.infer<(typeof actions)[number]>>
   | Immutable<Omit<z.infer<typeof apply>, 'effect'> & { effect: string | Effect }>
+  | Readonly<{ kind: 'commit'; key: string; payment: Payment; cooldown?: string | Effect }>
 
 export type Step =
   | Action
@@ -155,6 +162,7 @@ export const stepSchema: z.ZodType<Step> = z.lazy(() => stepUnion)
 const stepUnion = z.discriminatedUnion('kind', [
   ...actions,
   apply,
+  commit,
   z.strictObject({ kind: z.literal('sequence'), steps: z.array(stepSchema).min(1) }),
   z.strictObject({ kind: z.enum(['parallel', 'race']), steps: z.array(stepSchema).min(2).max(64) }),
   z.strictObject({ kind: z.literal('repeat'), count, steps: z.array(stepSchema).min(1) }),

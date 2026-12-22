@@ -48,6 +48,12 @@ export const interrupt = (signal: Signal): Action<'interrupt'> => fragment({ kin
 export const cost = (attribute: string, amount: number): Price => fragment({ attribute, amount })
 export const mana = (amount: number) => cost('Mana', amount)
 export const pay = (...costs: [Price, ...Price[]]): Payment => fragment({ kind: 'pay', costs })
+/** Debit and optionally start a named lock in the very same receipt. */
+export const commit = (
+  key: string,
+  payment: Payment,
+  options: { cooldown?: string | Effect } = {},
+): Action<'commit'> => fragment({ kind: 'commit', key, payment, ...options })
 export const currentPayment = () => 'current' as const
 export const refund = (payment: ReturnType<typeof currentPayment>): Refund =>
   fragment({ kind: 'refund', payment })
@@ -71,6 +77,8 @@ export const cooldown = (seconds: Seconds, tag?: string): Action<'cooldown'> =>
   fragment({ kind: 'cooldown', seconds, ...(tag !== undefined && { tag }) })
 export const self = () => 'owner' as const
 export const target = () => 'target' as const
+/** Use the supplied target, or the owner for casts without a target. */
+export const recipient = () => 'recipient' as const
 export const source = 'source' as const
 export const radius = (
   radius: number,
