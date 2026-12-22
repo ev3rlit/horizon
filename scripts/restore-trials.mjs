@@ -1,8 +1,34 @@
 import assert from 'node:assert/strict'
+import { realpathSync } from 'node:fs'
+import { isAbsolute, join, relative } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+// Point at an independently built, trusted checkout to replay an older game.
+// Its imports (including its own installed engine) resolve from that checkout.
+const baseline = process.env.EVERLIGHT_BASELINE
+const root = fileURLToPath(new URL('../', import.meta.url))
+export function reference(url) {
+  if (!baseline) return import(url)
+  assert.ok(isAbsolute(baseline), 'EVERLIGHT_BASELINE must be an absolute checkout path')
+  const here = fileURLToPath(url)
+  const old = realpathSync(join(baseline, relative(root, here)))
+  assert.notEqual(old, realpathSync(here), 'The control must be a different checkout')
+  return import(pathToFileURL(old))
+}
 
 // Serialize the same values as the browser. Round-trip only the second run,
 // keeping the first world alive as the independent, uninterrupted control.
 export const snapshot = (run) => JSON.parse(JSON.stringify(run.snapshot()))
+
+// Check the new run before replacing it. A reload from the control must
+// never erase evidence of a divergent command, timer, RNG cursor or plan.
+export function checkpoint(control, current) {
+  const book = snapshot(current)
+  if (!baseline) return book
+  const old = snapshot(control)
+  assert.deepEqual(book, old)
+  return old
+}
 
 export function restoreTrials(firstSeed, play) {
   const [first = firstSeed, count = 24] = process.argv.slice(2).map(Number)

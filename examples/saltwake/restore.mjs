@@ -1,20 +1,21 @@
 import assert from 'node:assert/strict'
-import { restoreTrials, snapshot } from '../../scripts/restore-trials.mjs'
+import { checkpoint, reference, restoreTrials } from '../../scripts/restore-trials.mjs'
 import { harbor } from './harbor.ts'
-import { voyage } from './pilots.ts'
 import { watches } from './fleets.ts'
 
+const control = await reference(new URL('./harbor.ts', import.meta.url))
+const { voyage } = await reference(new URL('./pilots.ts', import.meta.url))
 restoreTrials(973, ({ seed, pick, at, compare }) => {
   const style = seed % 3 === 0 ? 'crossfire' : 'lens'
   const { orders, outcome } = voyage(seed, style, true)
-  const live = harbor(undefined, seed)
+  const live = control.harbor(undefined, seed)
   let resumed = harbor(undefined, seed)
   const consume = () => assert.deepEqual(resumed.events.splice(0), live.events.splice(0))
   const aim = (h) => h.state.towers.map((t) => [t.id, h.targets(t).map((ship) => ship.id)])
   function reload() {
     consume()
     const previous = resumed.run
-    resumed = harbor(snapshot(previous))
+    resumed = harbor(checkpoint(live.run, previous))
     previous.dispose()
     assert.equal(resumed.events.length, 0)
     compare(live.run, resumed.run)

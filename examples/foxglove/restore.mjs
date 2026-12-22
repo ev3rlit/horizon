@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict'
-import { restoreTrials, snapshot } from '../../scripts/restore-trials.mjs'
+import { checkpoint, reference, restoreTrials } from '../../scripts/restore-trials.mjs'
 import { createRun, restoreRun, step, choose, reroll } from './game.ts'
 
+const control = await reference(new URL('./game.ts', import.meta.url))
 restoreTrials(941, ({ seed, pick, at, compare }) => {
-  const live = createRun(seed)
+  const live = control.createRun(seed)
   let resumed = createRun(seed)
   const consume = () => assert.deepEqual(resumed.effects.splice(0), live.effects.splice(0))
   function reload() {
     consume()
     const previous = resumed.stats.run
-    resumed = restoreRun(snapshot(previous))
+    resumed = restoreRun(checkpoint(live.stats.run, previous))
     previous.dispose()
     assert.equal(resumed.effects.length, 0)
     compare(live.stats.run, resumed.stats.run)
@@ -24,18 +25,18 @@ restoreTrials(941, ({ seed, pick, at, compare }) => {
         return { mode, frame: live.frame, kills: live.stats.read('kills'), hp: live.stats.read('hp') }
       }
       const input = { x: Math.cos(frame / radius), z: Math.sin(frame / radius), dash: pick(115) === 0 }
-      step(live, input)
+      control.step(live, input)
       step(resumed, input)
       consume()
       while (live.mode === 'choose') {
         reload()
         if (pick(8) === 1) {
-          reroll(live)
+          control.reroll(live)
           reroll(resumed)
           reload()
         }
         const skill = live.choices[pick(live.choices.length)]
-        choose(live, skill)
+        control.choose(live, skill)
         choose(resumed, skill)
         consume()
       }
