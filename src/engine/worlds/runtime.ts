@@ -59,8 +59,13 @@ export class WorldRuntime<T = unknown> {
   }
   #report(problem: EngineIssue) {
     const id = problem.context.to ?? problem.context.id
+    const generation = problem.context.toGeneration ?? problem.context.generation
     const world = typeof id === 'string' ? this.#instances.get(id) : undefined
-    if (world && world.status !== 'failed')
+    if (
+      world &&
+      world.status !== 'failed' &&
+      (generation === undefined || generation === world.handle.generation)
+    )
       world.profile.record(world.simulation.tick, 'error', problem.code)
     if (this.#issues.length === 128) this.#issues.shift()
     this.#issues.push(problem)
@@ -135,7 +140,7 @@ export class WorldRuntime<T = unknown> {
       const reason = asIssue(error)
       throw new EngineFault({
         ...reason,
-        path: saved ? reason.path : [...def.source, ...reason.path],
+        path: saved || reason.path[0] === 'scenes' ? reason.path : [...def.source, ...reason.path],
         context: {
           ...reason.context,
           id: name,
