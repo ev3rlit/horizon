@@ -3,6 +3,7 @@
   "standalone": "Saltwake",
   "private": true,
   "type": "module",
+  "dependencies": { "@everlight/compose": "file:../../packages/compose" },
   "scripts": {
     "prepare-engine": "node ../../scripts/web-game.mjs",
     "predev": "npm run prepare-engine",

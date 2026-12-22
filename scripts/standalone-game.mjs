@@ -22,7 +22,7 @@ async function notices(modules, assets) {
       .split('/')
       .slice(0, rest.startsWith('@') ? 2 : 1)
       .join('/')
-    if (name === 'everlight-engine') continue
+    if (name === 'everlight-engine' || name === '@everlight/compose') continue
     packages.set(path.slice(0, start) + name, name)
   }
   for (const [folder, name] of [...packages].sort()) {
