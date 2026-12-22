@@ -1,6 +1,18 @@
 import { selectTargets, type Result, type AbilitySystem } from 'everlight-engine/gameplay'
 import { beacon, channels, distance, lanes, reefs, vector, type Lane, type Point } from './chart'
-import { abilities, book, orders, plan, voyageSeed, type Order, type Ship, type Tower } from './charter'
+import {
+  abilities,
+  book,
+  orders,
+  plan,
+  voyageSeed,
+  Exposed,
+  Ignite,
+  Pierce,
+  type Order,
+  type Ship,
+  type Tower,
+} from './charter'
 import { bellPrice, emplacements, hulls, stepSeconds, timetable, watches } from './fleets'
 
 export type Pulse = {
@@ -152,7 +164,7 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
       take(light.tryActivate(bell, api.actor(o.lane)))
       for (const b of state.fleet)
         if (b.hull === 'whale' && b.lane === o.lane) {
-          take(actor(b.id).apply('Exposed', { source: light }))
+          take(actor(b.id).apply(Exposed.id, { source: light }))
           events.push({ kind: 'crown', p: position(b), target: b.id })
         }
       state.bells++
@@ -166,7 +178,7 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
       const t: Tower = { id: tower.id, spot: o.spot, kind: o.kind, tier: 0, priority: 'near', tally: 0 }
       state.towers.push(t)
       if (t.kind !== 'lens') {
-        take(tower.grant(t.kind === 'bolt' ? 'Pierce' : 'Ignite'))
+        take(tower.grant(t.kind === 'bolt' ? Pierce.id : Ignite.id))
         for (const lens of projections(t)) focus(t, lens)
       }
       configure(t)
@@ -243,7 +255,7 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
     for (const { t, targets: group } of shots) {
       const source = actor(t.id),
         origin = reefs[t.spot],
-        spell = t.kind === 'bolt' ? 'Pierce' : 'Ignite'
+        spell = t.kind === 'bolt' ? Pierce.id : Ignite.id
       const handle = grant(source, spell)
       take(source.apply('Reload.' + t.kind + '.T' + t.tier))
       let total = 0

@@ -1,17 +1,7 @@
 import { z } from 'zod'
 import { compileGame, game, records } from 'everlight-engine/composition'
-import {
-  AbilityRuntime,
-  attributeSet,
-  gameplay,
-  cast,
-  contribution,
-  effect,
-  impact,
-  deriveAbility,
-  scalar,
-  type GameplayContent,
-} from 'everlight-engine/gameplay'
+import { AbilityRuntime, attributeSet, gameplay, type GameplayContent } from 'everlight-engine/gameplay'
+import * as s from 'everlight-engine/gameplay/spells'
 import { lanes, reefs } from './chart'
 import { buildings, emplacements, lensRange, bellPrice, returnSeconds, watches } from './fleets'
 
@@ -69,25 +59,74 @@ export const book = records(
     ),
 )
 export const abilities = AbilityRuntime.processor()
-const pierce = deriveAbility(impact, { kind: 'Ability', id: 'Impact' }, 'Pierce', {
-  op: 'add',
-  path: ['implementation', 'parameters', 'steps', 1],
-  value: { op: 'apply', effect: 'Split', to: 'target' },
-})
-const strikes = deriveAbility(pierce, { kind: 'Ability', id: 'Impact' }, 'Ignite', {
-  op: 'add',
-  path: ['implementation', 'parameters', 'steps', 1],
-  value: { op: 'apply', effect: 'Cinder', to: 'target' },
-})
+const refresh = s.stack({ by: 'target', maximum: 1, overflow: 'Refresh' })
+const Split = s.effect(
+  'Split',
+  s.duration(s.seconds(3)),
+  s.change('Plate', -4),
+  s.grantTag('Hull.Sundered'),
+  refresh,
+)
+const Cinder = s.effect(
+  'Cinder',
+  s.duration(s.seconds(2)),
+  s.every(s.milliseconds(500), s.damage(3)),
+  s.stack({ by: s.source, maximum: 1, overflow: 'Refresh', periodReset: 'Never' }),
+  s.grantTag('Deck.Burning'),
+  s.cue('Deck.Sparks'),
+)
+export const Pierce = s.compose(s.impact, 'Pierce', s.append(s.apply(s.target(), Split)))
+export const Ignite = s.compose(s.impact, 'Ignite', s.append(s.apply(s.target(), Cinder)))
+
+export const Return = s.effect(
+  'Return',
+  s.duration(s.seconds(returnSeconds)),
+  s.change('Flow', -2.35),
+  s.grantTag('Tide.Returning'),
+  s.cue('Tide.Crest'),
+)
+const Rest = s.effect('Rest', s.duration(s.seconds(4)), s.grantTag('Cooldown.Bell'))
+export const Exposed = s.effect(
+  'Exposed',
+  s.duration(s.seconds(4)),
+  s.change('Plate', -14),
+  refresh,
+  s.grantTag('Crown.Broken'),
+  s.cue('Crown.Break'),
+)
+export const Ring = s.ability(
+  'Ring',
+  s.commit('Sound', s.pay(s.cost('Echo', bellPrice)), { cooldown: Rest }),
+  s.apply(s.target(), Return),
+)
+
+const trade = (id: string, silver: number) =>
+  s.ability(id, s.commit('Buy', s.pay(s.cost('Silver', silver))), s.cue('Harbor.Paid'))
 const trades = buildings.flatMap((k) => [
-  { id: 'Build.' + k, cost: emplacements[k].cost },
-  { id: 'Upgrade.' + k, cost: emplacements[k].upgrade },
+  trade('Build.' + k, emplacements[k].cost),
+  trade('Upgrade.' + k, emplacements[k].upgrade),
 ])
-const stacking = { grouping: 'ByTarget', maxStacks: 1, overflow: 'Refresh' } as const
+const defenses = [0, 1].flatMap((tier) => [
+  s.effect(
+    'Focus.T' + tier,
+    s.permanent(),
+    s.grantTag('Lens.Active'),
+    s.change('Power', emplacements.lens.power[tier]),
+    s.change('Reach', lensRange[tier]),
+  ),
+  ...(['bolt', 'fire'] as const).map((k) =>
+    s.effect(
+      'Reload.' + k + '.T' + tier,
+      s.duration(s.seconds(emplacements[k].delay[tier])),
+      s.change('Busy', 1),
+    ),
+  ),
+])
 export const rules: GameplayContent = {
-  ...strikes,
-  definitions: [
-    ...strikes.definitions,
+  ...s.catalog(
+    s.impact,
+    Pierce,
+    Ignite,
     attributeSet(
       'Lantern',
       { id: 'Health', base: 8, min: 0, max: 8 },
@@ -102,56 +141,21 @@ export const rules: GameplayContent = {
       { id: 'Reach', base: 0, min: 0 },
       { id: 'Busy', base: 0 },
     ),
-    contribution('Return', 'Flow', -2.35, {
-      duration: returnSeconds,
-      grantedTags: ['Tide.Returning'],
-      cue: 'Tide.Crest',
-    }),
-    effect('Rest', { duration: 4, grantedTags: ['Cooldown.Bell'] }),
-    contribution('Split', 'Plate', -4, { duration: 3, stacking, grantedTags: ['Hull.Sundered'] }),
-    contribution('Exposed', 'Plate', -14, {
-      duration: 4,
-      stacking,
-      grantedTags: ['Crown.Broken'],
-      cue: 'Crown.Break',
-    }),
-    contribution('Cinder', 'Health', -3, {
-      duration: 2,
-      period: 0.5,
-      stacking: { grouping: 'BySource', maxStacks: 1, overflow: 'Refresh', periodReset: 'Never' },
-      grantedTags: ['Deck.Burning'],
-      cue: 'Deck.Sparks',
-    }),
-    ...[0, 1].flatMap((tier) => [
-      effect('Focus.T' + tier, {
-        durationType: 'Infinite',
-        grantedTags: ['Lens.Active'],
-        modifiers: [
-          { attribute: 'Power', operation: 'Add', magnitude: scalar(emplacements.lens.power[tier]) },
-          { attribute: 'Reach', operation: 'Add', magnitude: scalar(lensRange[tier]) },
-        ],
-      }),
-      ...(['bolt', 'fire'] as const).map((k) =>
-        contribution('Reload.' + k + '.T' + tier, 'Busy', 1, { duration: emplacements[k].delay[tier] }),
-      ),
-    ]),
-    cast(
-      'Ring',
-      { costs: [{ attribute: 'Echo', amount: bellPrice }], cooldown: 'Rest' },
-      { op: 'commit', key: 'Sound' },
-      { op: 'apply', effect: 'Return', to: 'target' },
-    ),
-    ...trades.map(({ id, cost }) =>
-      cast(
-        id,
-        { costs: [{ attribute: 'Silver', amount: cost }] },
-        { op: 'commit', key: 'Buy' },
-        { op: 'cue', tag: 'Harbor.Paid' },
-      ),
-    ),
-  ],
+    Return,
+    Rest,
+    Split,
+    Exposed,
+    Cinder,
+    ...defenses,
+    Ring,
+    ...trades,
+  ),
   actors: [
-    { id: 'Beacon', attributes: ['Lantern'], grants: ['Ring', 'Impact', ...trades.map((t) => t.id)] },
+    {
+      id: 'Beacon',
+      attributes: ['Lantern'],
+      grants: [Ring.id, s.impact.id, ...trades.map((t) => t.id)],
+    },
     { id: 'north', attributes: ['Current'] },
     { id: 'south', attributes: ['Current'] },
   ],

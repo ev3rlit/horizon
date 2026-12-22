@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { harbor, type Harbor } from './harbor'
-import { deriveAbility, inspectAbility, scalar } from 'everlight-engine/gameplay'
-import { rules, compileHarbor, plan } from './charter'
+import { inspectAbility, spells as s } from 'everlight-engine/gameplay'
+import { rules, compileHarbor, plan, Return, Ring } from './charter'
 import { voyage } from './pilots'
 import type { Lane } from './chart'
 import { hulls } from './fleets'
@@ -13,16 +13,9 @@ const close = (h: Harbor) => {
   assert.ok(Object.values(h.api.resources()).every((n) => n === 0))
 }
 test('the selected lane, grant, cost, source, tag and velocity are traceable to an independently replaceable declaration', () => {
-  const ebb = deriveAbility(rules, { kind: 'Effect', id: 'Return' }, 'Becalm', {
-    op: 'replace',
-    path: ['modifiers', 0, 'magnitude'],
-    value: scalar(-1),
-  })
-  const gentle = deriveAbility(ebb, { kind: 'Ability', id: 'Ring' }, 'Ring.Soft', {
-    op: 'replace',
-    path: ['implementation', 'parameters', 'steps', 1, 'effect'],
-    value: 'Becalm',
-  })
+  const ebb = s.compose(Return, 'Becalm', s.change('Flow', -1))
+  const soft = s.compose(Ring, 'Ring.Soft', s.replace(s.byStep('apply'), s.apply(s.target(), ebb)))
+  const gentle = s.install({ ...rules, scheduling: 'sample' }, soft)
   const calm = compileHarbor({
     ...gentle,
     actors: gentle.actors!.map((a) => ({
