@@ -65,6 +65,7 @@
     "test:persistence:browser": "node tests/persistence-browser.mjs",
     "test:streaming:browser": "node --import tsx tests/streaming-browser.mjs",
     "test:world-runtime": "node --import tsx --test tests/multi-world*.test.ts",
+    "sample:world-runtime": "npm run build:core && node examples/multi-world-runtime/headless.mjs",
     "test:world-runtime:live": "npm run build:core && npm --prefix packages/cli run build && node tests/multi-world-live.mjs",
     "test:world-runtime:browser": "npm run build:world-runtime && npm --prefix packages/cli run build && node tests/multi-world-browser.mjs",
     "test:world-runtime:editor": "npm run build:world-runtime:tools && node tests/multi-world-editor.mjs",
