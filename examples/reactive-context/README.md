@@ -24,3 +24,15 @@ Node.js 24에서 저장소 루트의 `npm run demo:context`를 실행하고 `art
 ```sh
 OUT=artifacts/reactive-context/captions node --test --test-name-pattern=text-only tests/context-browser.mjs
 ```
+
+같은 입력을 소프트웨어 렌더링으로 다시 검사하려면 별도 출력 디렉터리를 지정한다. `SOFTWARE_GPU=1`에서는 Chrome이 SwiftShader와 소프트웨어 Canvas 경로를 실제로 선택했는지 확인한다. 기본 실행은 브라우저가 고른 경로를 사용한다. 각 `browser.json`의 `environment.gpu`와 `environment.canvas`를 보고 실행 환경을 구별한다.
+
+```sh
+SOFTWARE_GPU=1 OUT=artifacts/reactive-context/software npm run test:context:browser
+```
+
+두 실행을 비교할 때는 같은 소스와 Chrome에서 같은 다섯 클립을 사용한다. 앞선 기본 실행이 출력한 `Local speech` 경로를 두 번째 실행의 `VOICE_DIR`로 지정하면 다시 합성하지 않는다. 아래 검사는 두 HTML과 컨텍스트 문서가 일치하는지 먼저 확인한다. 이후 15개 화면의 문구·줄바꿈·버전, 접근성 이름, 소리와 자막, 입력 영역을 대조한다. 버튼과 입력 영역은 차이가 1 CSS px 미만이어야 한다.
+
+```sh
+node tests/context-browser-compare.mjs artifacts/reactive-context/browser artifacts/reactive-context/software
+```
