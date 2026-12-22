@@ -1,4 +1,4 @@
-import { checkTree, freeze } from '../../declarations.js'
+import { checkTree, freeze, member, sameData } from '../../declarations.js'
 import { attempt } from '../../result.js'
 import type { GameplayContent } from '../abilities/link.js'
 import { Effects } from './effects.js'
@@ -9,7 +9,7 @@ export type Library = Required<Pick<GameplayContent, 'definitions' | 'profiles' 
 
 /** Linkable with the same gameplay processor as hand-authored casts and
  * extension implementations. Identical inline effects share one identity. */
-function build(inputs: readonly unknown[]): Library {
+function build(inputs: readonly unknown[], existing?: ReadonlyMap<string, unknown>): Library {
   checkTree(inputs)
   const effects = new Effects(),
     abilities = new Map<string, Ability>()
@@ -32,7 +32,8 @@ function build(inputs: readonly unknown[]): Library {
   }
   const origins: Library['origins'][number][] = []
   for (const { id, origin } of abilities.values()) {
-    if (origin && abilities.has(origin.from)) origins.push({ kind: 'Ability', id, ...origin })
+    if (origin && (abilities.has(origin.from) || existing?.has('Ability.' + origin.from)))
+      origins.push({ kind: 'Ability', id, ...origin })
   }
   const result: Library = {
     definitions: [...effects.definitions.values(), ...definitions],
@@ -46,16 +47,44 @@ export const library = (...recipes: Recipe[]) => build(recipes)
 export const libraryResult = (...inputs: unknown[]) =>
   attempt(() => build(inputs), 'compile', 'spells.invalid')
 
+function identity(entry: unknown) {
+  const kind = member(entry, 'kind'),
+    id = member(entry, 'id')
+  return typeof kind === 'string' && typeof id === 'string' ? kind + '.' + id : undefined
+}
+function index(entries: readonly unknown[]) {
+  const byId = new Map<string, unknown>()
+  for (const entry of entries) {
+    const key = identity(entry)
+    if (key) byId.set(key, entry)
+  }
+  return byId
+}
+/** Adding a derivative to an existing library is the same operation as
+ * loading it with its parent. Never overwrite a conflicting declaration. */
+function additions<T>(existing: ReadonlyMap<string, unknown>, entries: readonly T[], field: string) {
+  return entries.filter((entry, i) => {
+    const key = identity(entry)
+    if (!key || !existing.has(key)) return true
+    if (!sameData(existing.get(key), entry))
+      problem('DefinitionConflict', [field, i], 'Conflicting ' + field + ' entry ' + key)
+    return false
+  })
+}
 export function install(content: GameplayContent, ...recipes: Recipe[]): GameplayContent {
   checkTree(content)
-  const result = library(...recipes)
   const base = structuredClone(content)
-  return freeze({
+  const definitions = index(base.definitions),
+    origins = base.origins ?? []
+  const result = build(recipes, definitions)
+  const merged = {
     ...base,
-    definitions: [...base.definitions, ...result.definitions],
+    definitions: [...base.definitions, ...additions(definitions, result.definitions, 'definitions')],
     profiles: [...new Set([...(base.profiles ?? []), ...result.profiles])],
-    origins: [...(base.origins ?? []), ...result.origins],
-  })
+    origins: [...origins, ...additions(index(origins), result.origins, 'origins')],
+  }
+  checkTree(merged)
+  return freeze(merged)
 }
 
 export function inspect(input: Ability) {

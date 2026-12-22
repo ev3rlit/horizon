@@ -46,7 +46,7 @@ export function arena(mana = 40, health = 200) {
   )
 }
 export function cast(mage: AbilitySystem, ogre: AbilitySystem, ability: spells.Ability) {
-  const grant = mage.snapshot().abilities.find((row) => row.definition === ability.id)
+  const [grant] = mage.readGrants({ definition: ability.id })
   if (!grant) throw new Error('Missing grant ' + ability.id)
-  return mage.tryActivate(grant.handle, ogre)
+  return mage.tryActivate(grant, ogre)
 }
