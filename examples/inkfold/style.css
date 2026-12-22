@@ -238,6 +238,11 @@ h1 small,
   line-height: 1.3;
   margin: 20px auto;
 }
+#ending-label {
+  text-shadow:
+    0 0 5px var(--paper),
+    0 0 10px var(--milk);
+}
 #ending p {
   max-width: 23em;
   margin: 1.4em auto 0;

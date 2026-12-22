@@ -1,13 +1,42 @@
 import { type Brush, dry, grain, ink, layer, line, local, paper, shape, spot } from './brush'
 
-export function moon(c: Brush, x: number, y: number, r: number) {
+type Light = 'vermilion' | 'gold' | 'eclipse'
+function moon(c: Brush, x: number, y: number, r: number, light: Light) {
   const rnd = grain(109)
   c.save()
   c.translate(x, y)
   const wash = c.createLinearGradient(0, -r, 0, r)
-  wash.addColorStop(0, '#a22e20')
-  wash.addColorStop(0.54, '#c5462f')
-  wash.addColorStop(1, '#e7754b')
+  const palette = {
+    vermilion: ['#a22e20', '#c5462f', '#e7754b'],
+    gold: ['#fffdef', '#fff0b1', '#dda448'],
+    eclipse: ['#101f26', '#16292e', '#422d2f'],
+  }[light]
+  wash.addColorStop(0, palette[0])
+  wash.addColorStop(0.54, palette[1])
+  wash.addColorStop(1, palette[2])
+  if (light !== 'vermilion') {
+    const gold = light === 'gold'
+    const glow = c.createRadialGradient(0, 0, r * 0.9, 0, 0, r * 1.65)
+    glow.addColorStop(0, gold ? '#ffe69d' : '#c65d30')
+    glow.addColorStop(0.4, gold ? '#fceb9c88' : '#ab331e32')
+    glow.addColorStop(1, '#e8e9ad00')
+    c.fillStyle = glow
+    c.fillRect(-2 * r, -2 * r, 4 * r, 4 * r)
+    for (const [rad, weight] of gold
+      ? [
+          [1.04, 1.3],
+          [1.21, 0.68],
+          [1.28, 0.56],
+        ]
+      : [[1.008, 2]]) {
+      c.beginPath()
+      c.arc(0, 0, r * rad, 0, 2 * Math.PI)
+      c.strokeStyle = gold ? '#fff4c0ed' : '#f99e58'
+      c.lineWidth = weight
+      c.stroke()
+    }
+    if (!gold) spot(c, -r * 0.042, r * 0.027, r * 0.992, r * 0.992, '#e68843')
+  }
   c.beginPath()
   for (let j = 0; j < 400; j++) {
     const a = (j * Math.PI) / 200
@@ -18,7 +47,7 @@ export function moon(c: Brush, x: number, y: number, r: number) {
   c.fillStyle = wash
   c.fill()
   c.clip()
-  paper(c, 2 * r, 2 * r, 134, 1.4)
+  local(c, -r, -r, () => paper(c, 2 * r, 2 * r, 134, 1.4))
   for (let j = 0; j < 470; j++) {
     const u = (2 * rnd() - 1) * r,
       v = (2 * rnd() - 1) * r
@@ -29,7 +58,7 @@ export function moon(c: Brush, x: number, y: number, r: number) {
       u + r * rnd() * 0.26,
       v - 0.9,
       0.2 + 1.1 * rnd(),
-      j % 3 === 0 ? '#f6b17a2a' : '#64121b16',
+      j % 3 === 0 ? '#f6b17a2a' : light === 'gold' ? '#91610310' : '#64121b16',
     )
   }
   c.restore()
@@ -147,17 +176,32 @@ export function reeds(c: Brush, x: number, y: number, s: number) {
 }
 // The moon sits behind the mountains. Keep the detailed, translucent ink
 // wash at viewport size while changing only the sky between pages.
-export function scroll(w: number, h: number, hills: HTMLCanvasElement, opening = false) {
+export function scroll(w: number, h: number, hills: HTMLCanvasElement, opening: boolean, light: Light) {
   const c = layer(w, h)
   const color = c.createLinearGradient(0, 0, 0, h)
-  color.addColorStop(0, '#e3d2ae')
-  color.addColorStop(0.46, '#f2e7cd')
-  color.addColorStop(1, '#decc9e')
+  const dark = light === 'eclipse',
+    gold = light === 'gold'
+  color.addColorStop(0, dark ? '#586b73' : gold ? '#598e80' : '#e3d2ae')
+  color.addColorStop(0.46, dark ? '#b7b5a2' : gold ? '#ffe2a2' : '#f2e7cd')
+  color.addColorStop(1, dark ? '#4e676b' : gold ? '#ecbf6b' : '#decc9e')
   c.fillStyle = color
   c.fillRect(0, 0, w, h)
   const d = Math.min(w, h)
-  moon(c, opening ? w * 0.68 : w * 0.1, opening ? h * 0.29 : h * 0.24, d * (opening ? 0.224 : 0.117))
+  const wide = w > 1.01 * h
+  const left = light === 'vermilion' ? 0.68 : wide ? 0.719 : 0.535
+  const top = light === 'vermilion' ? 0.29 : wide ? 0.316 : 0.215
+  moon(
+    c,
+    opening ? w * left : w * 0.1,
+    opening ? h * top : h * 0.24,
+    d * (opening ? (gold ? 0.259 : 0.224) : 0.117),
+    light,
+  )
   c.drawImage(hills, 0, 0)
+  if (dark) {
+    c.fillStyle = '#152e3936'
+    c.fillRect(0, 0, w, h)
+  }
   return c.canvas
 }
 export function mountains(w: number, h: number) {

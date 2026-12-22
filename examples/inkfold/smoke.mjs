@@ -223,7 +223,7 @@ async function journey() {
   }
   const win = await inspect()
   assert.equal(win.result, '달을 놓아주다')
-  assert.match(win.record, /317.*14수.*11처치/)
+  assert.match(win.record, /317.*14수.*11처치.*숨 7/)
   log({ win })
   await layout('win')
   await reset()
@@ -344,6 +344,7 @@ async function touch() {
     assert.ok((await audio()).started > 0)
     await click('#retry', true)
     await began()
+    await defeat(size + '-loss')
   }
 }
 try {

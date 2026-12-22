@@ -1,5 +1,6 @@
 import { type Brush, grain, ink, line, local, milk, paper, shape, spot, stamp } from './brush'
 import { scroll, mountains, pineTree } from './land'
+import { river, shower } from './endings'
 
 const rust = '#b43922',
   jade = '#275044',
@@ -141,11 +142,17 @@ export function landscape(host: HTMLElement) {
     w = innerWidth
     h = innerHeight
     if (!hills || hills.width !== w || hills.height !== h) hills = mountains(w, h)
-    const back = scroll(w, h, hills, mode !== 'play')
+    const back = scroll(
+      w,
+      h,
+      hills,
+      mode !== 'play',
+      mode === 'won' ? 'gold' : mode === 'dead' ? 'eclipse' : 'vermilion',
+    )
     if (mode === 'home' || mode === 'won' || mode === 'dead') {
       const brush = back.getContext('2d')!
       const d = Math.min(w, h)
-      bough(brush, 0, 0, d / (w > h ? 805 : 540))
+      if (mode !== 'dead') bough(brush, 0, 0, d / (w > h ? 805 : mode === 'won' ? 980 : 540))
       c.canvas.width = w * 1.5
       c.canvas.height = h * 1.5
       c.setTransform(1.5, 0, 0, 1.5, 0, 0)
@@ -161,6 +168,12 @@ export function landscape(host: HTMLElement) {
     const wide = w > h * 1.01
     const a = wide ? w * 0.707 : w * 0.53,
       b = wide ? h * 0.49 : h * 0.267
+    const scale = Math.min(w * (wide ? 0.00112 : 0.00172), h * 0.00166)
+    if (mode === 'dead') {
+      local(c, a, h * (wide ? 0.686 : 0.365), () => river(c, t), scale)
+      shower(c, w, h, t)
+      return
+    }
     for (let j = 0; j < 7; j++) {
       const x = ((w * 0.54 + j * 0.077 * w + 12 * t) % (w + 150)) - 10
       const y = h * (0.135 + 0.084 * Math.sin(j * 0.84))
@@ -173,13 +186,29 @@ export function landscape(host: HTMLElement) {
         Math.sin(t * 1.1 + j) * 0.09,
       )
     }
+    if (mode === 'won') {
+      for (const [off, dy, size] of [
+        [-153, -27, 0.207],
+        [-187, 18, 0.134],
+        [-221, 51, 0.101],
+      ]) {
+        local(
+          c,
+          a + scale * off,
+          b + scale * dy + 5 * Math.sin(t + off),
+          () => soaring(c, t + off),
+          scale * size,
+          -0.19,
+        )
+      }
+    }
     local(
       c,
       a,
       b + Math.sin(t * 1.46) * 6,
       () => soaring(c, t),
-      Math.min(w * (wide ? 0.00112 : 0.00172), h * 0.00166),
-      -0.05,
+      scale * (mode === 'won' ? 0.77 : 1),
+      mode === 'won' ? -0.26 : -0.05,
     )
     for (let j = 0; j < 20; j++) {
       const x = (j * 1657.7 + t * 18) % (w * 1.07),
@@ -190,7 +219,7 @@ export function landscape(host: HTMLElement) {
         y,
         1.5 + (j % 3) * 0.65,
         ((0.38 * j) % 2.6) + 3.1,
-        j % 2 ? '#a6221ba3' : '#cb532f82',
+        mode === 'won' ? '#fff5ae' : j % 2 ? '#a6221ba3' : '#cb532f82',
         j + t * 0.7,
       )
     }
