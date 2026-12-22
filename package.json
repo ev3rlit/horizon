@@ -69,6 +69,7 @@
     "bench:world-runtime": "npm run build:core && node --expose-gc --import tsx tests/multi-world-bench.mjs",
     "test:world-runtime:live": "npm run build:core && npm --prefix packages/cli run build && node tests/multi-world-live.mjs",
     "test:world-runtime:browser": "npm run build:world-runtime && npm --prefix packages/cli run build && node tests/multi-world-browser.mjs",
+    "test:world-runtime:render": "npm run build:world-runtime && npm --prefix packages/cli run build && node tests/multi-world-render.mjs",
     "test:world-runtime:editor": "npm run build:world-runtime:tools && node tests/multi-world-editor.mjs",
     "test:world-runtime:consumer": "npm run package:core && npm --prefix packages/cli run build && node tests/multi-world-consumer.mjs --browser",
     "build:world-runtime": "npm run build:core && tsc -p examples/multi-world-runtime && node examples/multi-world-runtime/build.mjs",
