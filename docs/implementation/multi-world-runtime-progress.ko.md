@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:53 KST · 2·5단계 통합 · 브라우저와 헤드리스 실행 대조
+
+- 화면 구현은 `a2f27611`로 커밋했다. `node tests/multi-world-browser.mjs` 종료 0. 실제 버튼 조작과 빌드된 CLI를 사용했다. Apple M1 Max Metal의 `game2/`에서 전투 4.383333초가 유지되는 동안 미리보기는 7.666667초에서 9.2초로 진행했다. 두 PNG의 전투 표본 변화는 0픽셀, 다리 영역은 25,441픽셀이다. 비교 영역과 허용 오차는 시험 코드에 있다.
+- 망루 시점과 장비 창을 열고 닫고, 2D에서 선택을 취소했다. 263·293·361단계에서 헤드리스 실행과 렌더링된 전투의 전체 시뮬레이션 저장 데이터 및 출력 순서가 일치했다. 장착·거절 각 1회, Web Worker 두 개의 공격·방어 결과 및 외부 요청이 직렬 실행과 같았다. 4세대로 복원 후 1세대 명령은 거부했다. 메시·직물·타깃·작업자 해제와 잔여 수 0을 확인했다(`game2/{comparison,result,forecast,released,evidence}.json`).
+- WebGL을 끈 별도 실행은 전술 지도·투구 대체 표시·장착·해제를 통과했다(`canvas1/`). SwiftShader의 전체 조작은 별도 실행 중이다. 다음은 `node --import tsx --test packages/editor/tests/live-world.test.ts`로 두 에디터 뷰포트의 선택 수명과 조작을 검사한다.
+
 ## 2026-12-23 03:48 KST · 2단계 통합 · 전투와 장비 창의 실제 렌더링
 
 - 로컬 호스트는 `d32990b0`에 커밋했다. `npm run build:world-runtime` 종료 0(`demo-build.log`). 공개 API로 빌드한 게임과 Web Worker, 3D 전투·시착, 보조 시점, 2D 전술 지도 및 WebGL 미지원 시 투구 대체 보기를 추가했다. 렌더러 1개, 기사 버퍼 묶음 1개(12개 형상), 직물 1개를 두 장면이 이용한다.
@@ -93,9 +99,9 @@
 | 단계 | 작업 | 인수 시험 |
 | --- | --- | --- |
 | 1 | 통과 · 정의와 인스턴스, 등록, 수명, 저장소, 시계, 동시 실행 | Multi-Instance Battle, World Lifecycle Test |
-| 2 | 코어와 3D 화면 통과, 실행 대조 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
+| 2 | 통과 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
 | 3 | 통과 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
 | 4 | 관리 API·컨텍스트·프로파일러·CLI·로그 통과, 에디터 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
-| 5 | 코어와 Node 작업자 통과 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
+| 5 | 코어, Node·Web 작업자 통과 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
 
 통합 예제, 브라우저, 배포 소비자, 측정과 최종 검증은 아직 실행 전이다.
