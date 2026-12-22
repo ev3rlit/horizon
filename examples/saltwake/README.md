@@ -47,27 +47,28 @@ npm --prefix examples/saltwake run balance
 | 파일 | 변경할 내용 |
 | --- | --- |
 | [content.ts](content.ts) | 해도, 함선, 밀물 편성, 포대 수치, 왕관고래의 역류 저항과 피격 반응 |
-| [abilities.ts](abilities.ts) | 갑주 파괴, 화상, 역류, 왕관 노출, 종의 비용과 재사용 시간 |
-| [game.ts](game.ts) | 경로 방어 규칙 조합, 경제와 보상, 항구 명령과 예측, 저장본 변환 |
+| [abilities.ts](abilities.ts) | 갑주 파괴, 화상, 역류, 왕관 노출, 재장전, 집광경 효과, 구매와 종의 비용 |
+| [commands.ts](commands.ts) | 견적과 거절 사유, 건설·강화·판매, 지원 범위, 종의 적용 대상, 출항과 일시정지 |
+| [voyage.ts](voyage.ts) | 출현과 이동, 표적 선정, 일제 사격, 격침과 보상, 돌파와 승패, 저장 불변식 |
+| [game.ts](game.ts) | 선언 합성, 저장 스키마, 실행과 예측, 이전 저장본 변환 |
 
-[독립 패키지](../../packages/compose/README.md)의 `defense`가 이 선언들을 공개 엔진 프로그램으로 변환합니다. `forecast`는 같은 저장에서 두 항해를 분기합니다. [파생 예제](rules.test.ts)는 북쪽 역류 중 매초 종소리를 한 개씩 돌려주는 단계를 추가하고 예측과 복원 결과를 비교합니다.
+Saltwake가 `compose(chart, orders, voyage)`로 게임을 정의합니다. [범용 합성 패키지](../../packages/compose/README.md)의 `due`는 시간표에서 처리할 행을 찾고 `batch`는 같은 시점의 값을 먼저 계산합니다. 어느 배가 나타나고 어떤 포대가 누구에게 피해를 주는지는 `voyage.ts`에서 결정합니다. `preview`는 `speculate`로 원본과 독립된 분기를 열어 주문의 결과를 계산합니다.
+
+[파생 예제](rules.test.ts)는 북쪽 역류 중 매초 종소리를 한 개씩 돌려주는 단계를 추가하고 예측과 복원 결과를 비교합니다.
 
 ```ts
-import { rows } from 'everlight-engine/composition'
-import { credit, every, insertStage, lt } from '@everlight/compose'
-import { defense } from '@everlight/compose/defense'
-import { loadout } from './abilities'
-import { game } from './game'
+import { credit, every, insertStage, lt, read, view, when } from '@everlight/compose'
+import { module as harborRules, derive } from './game'
 
 const tide = insertStage(
-  game.module, 'after', 'Movement', 'TideGift',
-  every(rows.read('tick'), 1_000_000,
-    rows.when(lt(rows.view('flow', 'north'), 0), [credit('Beacon', 'Echo', 1, 6)])),
+  harborRules, 'after', 'Movement', 'TideGift',
+  every(read('tick'), 1_000_000,
+    when(lt(view('flow', 'north'), 0), [credit('Beacon', 'Echo', 1, 6)])),
 )
-const variant = defense(game.config, loadout, tide)
+const variant = derive(tide)
 ```
 
-[엔진 단독 테스트](engine.test.ts)처럼 선언을 JSON으로 옮겨 다시 컴파일할 수 있습니다. 같은 공개 프로세서 등록이 필요합니다. GAS 연산은 `gameplayPorts`가 제공하고, 경로 방어 패키지는 경로 보간과 입력 스키마 검사를 읽기 전용 연산으로 등록합니다. 해도 좌표와 누적 거리, 함선과 포대 수치, 출현 목록은 모두 선언에 포함됩니다.
+[엔진 단독 테스트](engine.test.ts)처럼 선언을 JSON으로 옮겨 다시 컴파일할 수 있습니다. 같은 공개 프로세서 등록이 필요합니다. GAS 연산은 `gameplayPorts`가 제공하고, Saltwake는 경로 보간과 입력 스키마 검사를 읽기 전용 연산으로 등록합니다. 해도 좌표와 누적 거리, 함선과 포대 수치, 출현 목록은 모두 선언에 포함됩니다.
 
 ```ts
 import { compileGame } from 'everlight-engine/composition'
@@ -93,7 +94,7 @@ run.dispose()
 
 ### 이전 빌드와 대조하기
 
-[parity.test.ts](parity.test.ts)는 `7406f906`의 시드 73 네 전략에서 매 틱의 항구 상태·이벤트·등대 자원·쿨다운과 주기적인 전체 실행 상태를 기록한 기준값을 검사합니다. 저장되는 정적 선언은 새 규칙이 포함되어 달라졌습니다. [upgradeSave](game.ts)는 초기 레코드만 있던 첫 형식과 `f9e4aa14`의 정적 규칙을 인식합니다. 후자는 출시 당시 JSON의 길이와 두 체크섬으로 식별하므로 키 순서가 달라지면 변환하지 않습니다. 원래 GAS와 동적 상태를 유지하며 임의의 다른 규칙은 변환하지 않습니다. 엔진은 복원 시 전체 선언의 일치 여부와 항구 불변식을 다시 검사합니다.
+[parity.test.ts](parity.test.ts)는 `7406f906`의 시드 73 네 전략에서 매 틱의 항구 상태·이벤트·등대 자원·쿨다운과 주기적인 전체 실행 상태를 기록한 기준값을 검사합니다. 이번 변경은 `c91ea6e5`의 직렬화된 엔진 선언을 그대로 유지합니다. 해당 커밋에서 기록한 SHA-256과 대조한 뒤 별도 변환 없이 엔진이 직접 복원하는지 검사합니다. [upgradeSave](game.ts)는 초기 레코드만 있던 첫 형식과 `f9e4aa14`의 정적 규칙을 인식합니다. 후자는 출시 당시 JSON의 길이와 두 체크섬으로 식별하므로 키 순서가 달라지면 변환하지 않습니다. 원래 GAS와 동적 상태를 유지하며 임의의 다른 규칙은 변환하지 않습니다. 엔진은 복원 시 전체 선언의 일치 여부와 항구 불변식을 다시 검사합니다.
 
 이전 버전의 패키지를 별도로 준비한 체크아웃을 지정하면 전환 전 게임과 매 틱의 이벤트, 저장 전후의 실행 상태와 표적을 대조합니다.
 
@@ -101,15 +102,18 @@ run.dispose()
 EVERLIGHT_BASELINE=/absolute/path/to/old-checkout npm --prefix examples/saltwake run restores -- 973 24
 ```
 
-### 전환 규모
+### 실제 도메인 코드 비교
 
-기준 `f9e4aa14`와 전환 커밋 `f55b7701`에서 Git이 추적하는 파일을 비교했습니다. 줄 수는 공백과 주석을 포함한 줄바꿈 개수입니다.
+Git이 추적하는 실행 TypeScript에서 `*.test.ts`, `balance.ts`, `pilots.ts`를 제외했습니다. 줄 수는 공백과 주석을 포함한 줄바꿈 개수입니다. 게임 도메인에는 규칙, 콘텐츠, 실행 연결, 예측, 저장 처리를 포함합니다. 디렉터리와 관계없이 디펜스 규칙을 모두 게임에 귀속했습니다.
 
-| 범위 | 이전 파일 / 줄 | 전환 후 파일 / 줄 |
-| --- | ---: | ---: |
-| 규칙·콘텐츠·예측·저장 | 10 / 1,265 | 3 / 349 |
-| 화면·음향 포함 실행 TypeScript | 18 / 2,980 | 11 / 2,069 |
-| 별도 패키지 `packages/compose/src` | 0 / 0 | 10 / 1,505 |
-| 실행 TypeScript와 패키지 합계 | 18 / 2,980 | 21 / 3,574 |
+| 집계 범위 | 합성 패키지 도입 전 `f9e4aa14` | 전환 직전 `c91ea6e5` | 게임이 규칙을 소유한 버전 `2382323f` |
+| --- | ---: | ---: | ---: |
+| 게임 도메인 | 10개 / 1,265줄 | 11개 / 1,646줄 | 5개 / 1,040줄 |
+| 범용 합성 패키지 소스 | 없음 | 2개 / 208줄 | 2개 / 331줄 |
+| 게임 도메인과 범용 합성 합계 | 10개 / 1,265줄 | 13개 / 1,854줄 | 7개 / 1,371줄 |
+| 예제 폴더의 실행 TS만 집계 | 18개 / 2,980줄 | 11개 / 2,069줄 | 13개 / 2,760줄 |
+| 예제 실행 TS와 패키지 소스 전체 | 18개 / 2,980줄 | 21개 / 3,574줄 | 15개 / 3,091줄 |
 
-실행 TypeScript에서 `*.test.ts`, `balance.ts`, `pilots.ts`를 제외했습니다. 이전 규칙 파일은 charter, harbor, fleets, chart, artillery, voyage, expressions, decisions, forecast, saves입니다. 새 규칙 파일은 위 세 파일입니다. 예제 전체는 HTML, 설정, 문서, 검증 파일을 포함해 35개에서 28개로 줄었습니다. 시드 973~996에서 2,079회 복원 비교를 통과했고 승리 17회와 패배 7회가 일치했습니다.
+전환 직전의 게임 도메인은 예제 세 파일 349줄과 별도 패키지 안의 디펜스 여덟 파일 1,297줄입니다. 현재는 위 표에 링크한 게임 파일 다섯 개가 전부입니다. 도메인 코드가 606줄(36.8%) 줄었고, 범용 연산에 123줄이 추가됐습니다. 예제 폴더 전체는 HTML, 문서, 설정, 검증 파일을 포함해 28개에서 30개로 늘었습니다.
+
+대조군이 `preview`를 제공할 때는 시드 73, 973, 996에서 출항 전, 항해 중, 일시정지, 종 사용 직후의 견적과 예측 420건도 비교합니다. 시드 973~996에서 전환 직전 버전과 저장·복원 2,079회를 대조했습니다. 승리 17회와 패배 7회가 일치했습니다.

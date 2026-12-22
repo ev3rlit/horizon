@@ -1,13 +1,59 @@
 import assert from 'node:assert/strict'
 import { checkpoint, reference, restoreTrials } from '../../scripts/restore-trials.mjs'
-import { harbor, upgradeSave } from './game.ts'
-import { watches } from './content.ts'
+import { harbor, preview, upgradeSave } from './game.ts'
+import { buildings, lanes, reefs, watches } from './content.ts'
 
 const control = await reference(
   new URL('./game.ts', import.meta.url),
   new URL('./harbor.ts', import.meta.url),
 )
 const { voyage } = await reference(new URL('./pilots.ts', import.meta.url))
+
+// Early versions exported preview from a separate file. When both game
+// modules expose it, exercise quotes before any branch is reloaded.
+if (process.env.EVERLIGHT_BASELINE && control.preview) {
+  for (const seed of [73, 973, 996]) compareForecasts(seed)
+}
+
+function compareForecasts(seed) {
+  const original = control.harbor(undefined, seed)
+  const current = harbor(undefined, seed)
+  function inspect() {
+    const orders = lanes.map((lane) => ({ op: 'ring', lane }))
+    for (const spot of reefs.keys()) {
+      const tower = original.towerAt(spot)
+      for (const kind of buildings) orders.push({ op: 'build', spot, kind })
+      if (tower)
+        for (const op of ['sell', 'upgrade', 'priority']) {
+          orders.push({ op, spot, id: tower.id }, { op, spot, id: tower.id + 50 })
+        }
+    }
+    const before = current.run.snapshot()
+    for (const order of orders) {
+      assert.deepEqual(current.quote(order), original.quote(order))
+      assert.deepEqual(preview(current, order), control.preview(original, order))
+    }
+    assert.deepEqual(current.run.snapshot(), before)
+  }
+  try {
+    inspect()
+    for (const h of [original, current]) {
+      assert.ok(h.order({ op: 'build', kind: 'fire', spot: 2 }))
+      assert.ok(h.order({ op: 'build', kind: 'lens', spot: 5 }))
+      assert.ok(h.start())
+      for (let i = 0; i < 145; i++) h.tick()
+    }
+    inspect()
+    for (const h of [original, current]) assert.ok(h.pause())
+    inspect()
+    for (const h of [original, current]) assert.ok(h.ring('north'))
+    inspect()
+  } finally {
+    original.run.dispose()
+    current.run.dispose()
+  }
+}
+
 restoreTrials(973, ({ seed, pick, at, compare }) => {
   const style = seed % 3 === 0 ? 'crossfire' : 'lens'
   const { orders, outcome } = voyage(seed, style, true)
