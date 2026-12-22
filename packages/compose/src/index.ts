@@ -135,3 +135,4 @@ export function credit(owner: Value, key: string, amount: Value, limit?: number)
   const value = add(attribute(owner, key), amount)
   return r.invoke('base', owner, key, limit === undefined ? value : r.op('min', limit, value))
 }
+export { path, pointAt, distance, type Point } from './path.js'
