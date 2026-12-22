@@ -7,7 +7,12 @@ import type {
   ScopeDefinition,
 } from '../src/engine/context/schema'
 
-export function reference(program: ContextProgram, scopes: ScopeDefinition[], scope: string) {
+export function reference(
+  program: ContextProgram,
+  scopes: ScopeDefinition[],
+  scope: string,
+  external?: (name: string, args: ContextValue[]) => ContextValue,
+) {
   const branches = new Map<string, Set<string>>()
   const providers = new Map<string, string | null>()
   const active = new Set<string>()
@@ -41,9 +46,10 @@ export function reference(program: ContextProgram, scopes: ScopeDefinition[], sc
         const name = String(interpret(e.select))
         return interpret(Object.hasOwn(e.cases, name) ? e.cases[name] : e.otherwise)
       }
-      const [a, b] = e.args.map((value) => Number(interpret(value)))
-      if (e.call === 'sum') return a + b
-      if (e.call === 'times') return a * b
+      const args = e.args.map(interpret)
+      if (e.call === 'sum') return Number(args[0]) + Number(args[1])
+      if (e.call === 'times') return Number(args[0]) * Number(args[1])
+      if (external) return external(e.call, args)
       throw Error('unsupported oracle operation')
     }
     const result = interpret(program.derived!.find((row) => row.id === key)!.value)
