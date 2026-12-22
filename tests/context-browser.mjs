@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { test, before, after } from 'node:test'
 
 const dir = resolve(process.env.OUT ?? 'artifacts/reactive-context/browser')
+const software = process.env.SOFTWARE_GPU === '1'
 const mac = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const executablePath =
   process.env.CHROMIUM_PATH ??
@@ -39,16 +40,22 @@ before(async () => {
     executablePath,
     chromiumSandbox: true,
     ignoreDefaultArgs: ['--enable-unsafe-swiftshader'],
+    args: software ? ['--use-angle=swiftshader', '--disable-accelerated-2d-canvas'] : [],
   })
   const cdp = await browser.newBrowserCDPSession()
   const { gpu } = await cdp.send('SystemInfo.getInfo')
   Object.assign(evidence.environment, {
     browser: browser.version(),
+    softwareRequested: software,
     gpu: gpu.auxAttributes?.glRenderer,
     canvas: gpu.featureStatus?.['2d_canvas'],
   })
   await cdp.detach()
   console.log(evidence.environment)
+  if (software) {
+    assert.match(evidence.environment.gpu, /SwiftShader/i)
+    assert.match(evidence.environment.canvas, /software/i)
+  }
 })
 after(async () => {
   await browser?.close()

@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:37 KST · 6단계 · 동일한 인벤토리를 Metal과 SwiftShader에서 대조
+
+- `e69c09e8`에서 `SOFTWARE_GPU=1`을 전달해도 새 인벤토리 시험은 Metal로 실행됐다(`final/red-software.log`). `tests/context-browser.mjs`가 Chrome 실행 시 소프트웨어 렌더러와 비가속 2D Canvas를 지정하게 하고 실제 경로를 확인했다. `examples/reactive-context/README.md`에 실행법을 추가했다.
+- 같은 Chrome 159.0.8154.113과 `VOICE_DIR`, 바이트가 동일한 배포본·검사용 HTML·자막 전용 HTML과 예제 문서로 `npm run test:context:browser`가 각 6/6, 생략 0, 종료 0이었다. `final/browser-metal`은 Apple M1 Max Metal과 Canvas `enabled`, `final/browser-software`는 SwiftShader와 `disabled_software`다. 소프트웨어 경로의 좁은 화면 `rtl.png`도 열어 확인했다.
+- `node tests/context-browser-compare.mjs "$out/browser-metal" "$out/browser-software"`로 15개 화면의 문구·줄바꿈·버전, 접근성 이름·자막·음성 순서가 일치하고 입력 좌표 차이가 최대 0 CSS px였다. 비교한 PNG 11개의 파일 바이트는 달랐다. Metal 결과를 두 번 넣은 잘못된 비교는 거절됐다. 다음은 최종 `npm --prefix packages/cli test`와 검증 보고서 대조다.
+
 ## 2026-12-23 04:31 KST · 7단계 인도 · 설치형 SDK·CLI 대조 명령과 실제 소비자 검증
 
 - `e59de06c` 이후 `docs/features/reactive-context/tools.ko.md`에 저장소 밖의 소비자에서 두 배포본을 오프라인 설치해 비교하는 Bash 블록을 추가했다. 블록 전체를 실행해 `play`, `previewEn`, `previewJa`의 응답이 일치했다(`final/installed-sample.log`).
