@@ -1,5 +1,5 @@
-import { channels, type Point } from './chart'
-import { harbor, position, type Harbor, type Order, type Offer } from './harbor'
+import { type Point } from './chart'
+import { harbor, type Harbor, type Order, type Offer } from './harbor'
 import { horizon, returnSeconds } from './fleets'
 
 export type Projection = Offer & {
@@ -42,7 +42,7 @@ export function preview(h: Harbor, raw: Order): Projection {
           .filter((b) => b.lane === o.lane)
           .flatMap((b) => {
             const end = copy.state.fleet.find((other) => other.id === b.id)
-            return end ? [{ from: position(b), to: channels[end.lane].at(end.d) }] : []
+            return end ? [{ from: h.position(b), to: copy.position(end) }] : []
           })
         facts.threats = copy.state.fleet.length
         facts.echo = copy.light.read('Echo')

@@ -1,4 +1,4 @@
-import { harbor, progress } from './harbor'
+import { harbor } from './harbor'
 import { hulls, watches, type TowerKind } from './fleets'
 import { type Lane } from './chart'
 export type Strategy = 'idle' | 'repeat' | 'crossfire' | 'lens'
@@ -58,12 +58,12 @@ export function voyage(seed: number, style: Strategy, record = false) {
     for (let i = 0; i < 2200 && h.state.phase === 'sailing'; i++) {
       if (style === 'crossfire' || style === 'lens') {
         const emergency = h.state.fleet
-          .filter((b) => progress(b) > 0.57 && h.view(b.lane) > 0)
-          .sort((a, b) => progress(b) - progress(a))
+          .filter((b) => h.progress(b) > 0.57 && h.view(b.lane) > 0)
+          .sort((a, b) => h.progress(b) - h.progress(a))
         const crown = h.state.fleet.find(
           (b) =>
             b.hull === 'whale' &&
-            progress(b) > 0.18 &&
+            h.progress(b) > 0.18 &&
             h.state.towers.some((t) => h.targets(t).some((x) => x.id === b.id)),
         )
         const first = crown ?? emergency[0]

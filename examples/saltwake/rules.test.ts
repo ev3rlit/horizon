@@ -1,8 +1,9 @@
+import { compileGame, rows } from 'everlight-engine/composition'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spells as s } from 'everlight-engine/gameplay'
 import { harbor } from './harbor'
-import { rules, compileHarbor, Return } from './charter'
+import { rules, compileHarbor, Return, plan, options, book, program } from './charter'
 
 test('replacing only a grant changes both quote and acceptance without spending a command on preview', () => {
   const lock = s.effect('ShortRest', s.duration(s.seconds(2)), s.grantTag('Cooldown.Short'))
@@ -37,5 +38,62 @@ test('replacing only a grant changes both quote and acceptance without spending 
     assert.ok(!h.order(order))
   } finally {
     h.run.dispose()
+  }
+})
+
+test('serialized game runs without harbor.tick, including a single large advance across burning and gun deadlines', () => {
+  const source = JSON.parse(JSON.stringify(plan.ir))
+  const direct = compileGame(source, options).create({ seed: 73 })
+  const world = direct.processor(book)
+  const stepped = harbor()
+  try {
+    const order = { op: 'build', kind: 'fire', spot: 2 } as const
+    assert.ok(world.command('order', order))
+    assert.ok(stepped.order(order))
+    assert.ok(world.command('start'))
+    assert.ok(stepped.start())
+    direct.advanceToTick(4_000_000)
+    for (let i = 0; i < 80; i++) stepped.tick()
+    assert.equal(world.state.sent, 5)
+    assert.deepEqual(direct.snapshot(), stepped.run.snapshot())
+    const ring = { op: 'ring', lane: 'north' } as const
+    assert.ok(world.command('order', ring))
+    assert.ok(stepped.order(ring))
+    direct.advanceToTick(13_000_000)
+    for (let i = 0; i < 180; i++) stepped.tick()
+    assert.deepEqual(world.events, stepped.events)
+    assert.ok(world.state.kills > 0)
+    assert.deepEqual(direct.snapshot(), stepped.run.snapshot())
+  } finally {
+    direct.dispose()
+    stepped.run.dispose()
+  }
+})
+
+test('a derived movement stage can be replaced independently of grants, battles and the original plan', () => {
+  const clock = program.clock!
+  const variant = compileHarbor(rules, {
+    ...program,
+    clock: {
+      ...clock,
+      before: clock.before.map((step) =>
+        'stage' in step && step.stage === 'Movement'
+          ? rows.stage('Movement', rows.emit('Still', rows.read('tick')))
+          : step,
+      ),
+    },
+  })
+  for (const p of [plan, variant, plan]) {
+    const run = p.create({ seed: 73 })
+    try {
+      const world = run.processor(book)
+      world.command('start')
+      run.advanceToTick(4000000)
+      assert.equal(world.state.fleet.length, 5)
+      assert.equal(world.state.fleet[0].d === 0, p === variant)
+      assert.equal(world.events.length, p === variant ? 81 : 1)
+    } finally {
+      run.dispose()
+    }
   }
 })

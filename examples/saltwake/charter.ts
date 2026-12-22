@@ -1,3 +1,5 @@
+import { artilleryViews } from './artillery'
+import { clock, manifest, voyageViews } from './voyage'
 import { commands, guards, decisionViews } from './decisions'
 import { z } from 'zod'
 import { compileGame, game, records, rows } from 'everlight-engine/composition'
@@ -170,7 +172,7 @@ export const rules: GameplayContent = {
 export const book = rows.rules(storage, {
   ...gameplayPorts(abilities),
   pointAt: rows.port('query', {}, 2, () => pointAt),
-  validOrder: rows.port('query', {}, 1, () => (input: unknown) => orders.safeParse(input).success),
+  parseOrder: rows.port('query', {}, 1, () => (input: unknown) => orders.safeParse(input).data),
 })
 export const program: rows.Program = {
   data: {
@@ -184,12 +186,17 @@ export const program: rows.Program = {
         return [lane, { length, points, lengths }]
       }),
     ),
+    entries: watches.map((w) => w.entries),
+    gaps: [0.9, 1, 1.1],
+    permanent: ['Beacon', ...lanes],
     bellSlot: 0,
     exposed: Exposed.id,
     pierce: Pierce.id,
     ignite: Ignite.id,
   },
-  views: decisionViews,
+  views: { ...decisionViews, ...artilleryViews, ...voyageViews },
+  invariant: manifest,
+  clock,
   guards,
   commands,
   initialize: [rows.set('seed', rows.read('seed'))],

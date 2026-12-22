@@ -3,7 +3,7 @@ import { halo, lighthouse, local, mark, oval, plate, trail, type Brush } from '.
 import { hulls } from './fleets'
 import { battery, ship } from './models'
 import type { Projection } from './forecast'
-import { position, progress, type Harbor, type Pulse, type Order } from './harbor'
+import { type Harbor, type Pulse, type Order } from './harbor'
 export type Focus = { order: Order; preview: Projection }
 const vertical = matchMedia('(max-aspect-ratio: 4/5) and (min-height: 610px)')
 function line(c: Brush, a: Point, b: Point, ink: string, w: number) {
@@ -166,7 +166,7 @@ export function sea(canvas: HTMLCanvasElement) {
         const b = h.state.fleet.find((b) => b.id === id),
           a = h.state.towers.find((t) => t.id === id)
         if (a) line(c, center, reefs[a.spot], hue, 2)
-        const p = b ? position(b) : a ? reefs[a.spot] : undefined
+        const p = b ? h.position(b) : a ? reefs[a.spot] : undefined
         if (p) oval(c, p.x, p.y, 31, 31, hue + '25', hue, 3)
       }
       if (planned.op === 'build') {
@@ -202,11 +202,11 @@ export function sea(canvas: HTMLCanvasElement) {
       }
     }
     for (const b of [...h.state.fleet].sort((a, b) => a.d - b.d)) {
-      const p = position(b),
+      const p = h.position(b),
         status = flags.get(b.id)!
       const info = hulls[b.hull],
         hp = h.health(b)
-      if (progress(b) > 0.82)
+      if (h.progress(b) > 0.82)
         oval(c, p.x, p.y, info.radius + 10, info.radius + 10, '#ff321b40', '#ff935c', 3)
       upright(p, () => {
         ship(c, p, b.hull, t + b.id, h.view(b.lane) < 0, status.burn, status.broken)

@@ -127,7 +127,21 @@ const towerReason = letIn(
     ],
   ),
 )
+const parsed = op('parseOrder', input)
 export const decisionViews = {
+  quote: letIn(
+    'command',
+    parsed,
+    choose(
+      v('command'),
+      r.fields({
+        command: v('command'),
+        price: view('price', v('command')),
+        reason: view('reason', v('command')),
+      }),
+      r.fields({ command: v('command'), price: 0, reason: '명령 형식이 올바르지 않습니다' }),
+    ),
+  ),
   towerAt: select('find', towers, 'row', eq(v('row.spot'), input)),
   projections: select(
     'filter',
@@ -228,7 +242,7 @@ const soundBell = r.stage(
 export const guards = {
   start: eq(phase, 'plan'),
   pause: any(eq(phase, 'sailing'), eq(phase, 'paused')),
-  order: all(op('validOrder', input), not(view('reason', input))),
+  order: all(parsed, not(view('reason', input))),
 }
 export const commands = {
   start: [

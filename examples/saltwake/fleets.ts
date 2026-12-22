@@ -8,7 +8,7 @@ export const hulls = {
   whale: { name: '왕관고래', hp: 1050, speed: 33, armor: 13, radius: 32, leak: 8, bounty: 50 },
 }
 export type Hull = keyof typeof hulls
-type Formation = { at: number; lane: Lane; hull: Hull }
+export type Formation = { at: number; lane: Lane; hull: Hull }
 const group = (lane: Lane, hull: Hull, count: number, at: number, interval: number): Formation[] =>
   Array.from({ length: count }, (_, i) => ({ at: at + i * interval, lane, hull }))
 export const watches = [
@@ -64,20 +64,6 @@ export const watches = [
     ],
   },
 ]
-export function timetable(wave: number, seed: number): Formation[] {
-  const layout = watches[wave]
-  const flip = wave > 0 && (Math.imul(seed, 11) + wave * 7) % 5 >= 3
-  // A visible forecast, fixed from the seed. Nothing advances while planning.
-  const gap = wave === 0 ? 1 : [0.9, 1, 1.1][(seed + wave) % 3]
-  return layout.entries
-    .map(({ at, lane, hull }) => ({
-      at: Math.round(at * gap),
-      lane: flip ? (lane === 'north' ? 'south' : 'north') : lane,
-      hull,
-    }))
-    .sort((a, b) => a.at - b.at)
-}
-
 export const emplacements = {
   bolt: {
     name: '작살탑',
