@@ -1,0 +1,11 @@
+{
+  "name": "everlight-mossmarch",
+  "standalone": "Mossmarch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-engine": "node ../../scripts/web-game.mjs",
+    "pretest": "npm run prepare-engine",
+    "test": "node --import tsx --test *.test.ts"
+  }
+}
