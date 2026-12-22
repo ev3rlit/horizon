@@ -82,3 +82,80 @@ test('creating or resetting an unrelated world does not regrant a revoked sample
     client.close()
   }
 })
+
+test('reconnecting during a selection preserves both the pending preview and the unconfirmed choice', () => {
+  const client = standalone(project)
+  try {
+    const frame = client.frame()
+    const target = frame.worlds[2].handle
+    const edge = frame.connections.find((edge) => edge.route === 'equip')!
+    assert.ok(client.dispatch({ op: 'post', target, event: 'choose', value: 2 }).ok)
+    for (const pending of [1, 0]) {
+      client.advance(1 / 60)
+      assert.equal(client.frame().worlds[1].pending, pending)
+      assert.ok(client.dispatch({ op: 'disconnect', ...edge }).ok)
+      assert.ok(client.dispatch({ op: 'connect', ...edge }).ok)
+      assert.equal(client.frame().worlds[2].pending, 0)
+    }
+    client.advance(0.1)
+    assert.equal(client.frame().worlds[2].values['Rack.helm'], 2)
+    assert.equal(client.frame().worlds[1].values['Knight.helm'], 2)
+    assert.equal(client.frame().worlds[0].values['Knight.helm'], 1)
+  } finally {
+    client.close()
+  }
+})
+
+for (const reply of ['worn', 'refused', 'updated', 'cancelled'] as const) {
+  test('reconnecting ' + reply + ' reconciles an unanswered request without deciding it again', () => {
+    const client = standalone(project)
+    try {
+      const initial = client.frame()
+      const [battle, preview, menu] = initial.worlds.map((w) => w.handle)
+      const edge = initial.connections.find((c) => c.route === reply)!
+      const game = () => client.frame().worlds[0]
+      const mirror = () => client.frame().worlds[1].values
+      const rack = () => client.frame().worlds[2].values
+      const denied = reply === 'refused' || reply === 'cancelled'
+      const advance = () => client.advance(1 / 30)
+      assert.ok(client.dispatch({ op: 'pause', target: battle }).ok)
+      assert.ok(client.dispatch({ op: 'post', target: menu, event: 'choose', value: 2 }).ok)
+      advance()
+      advance()
+      assert.ok(client.dispatch({ op: 'post', target: preview, event: 'confirm' }).ok)
+      advance()
+      assert.equal(game().pending, 1)
+      assert.ok(client.dispatch({ op: 'disconnect', ...edge }).ok)
+      assert.ok(client.dispatch({ op: 'connect', ...edge }).ok)
+      advance()
+      assert.equal(mirror()['Knight.waiting'], 1, 'a pending request must not be acknowledged early')
+      assert.equal(game().pending, 1)
+      assert.ok(client.dispatch({ op: 'disconnect', ...edge }).ok)
+      if (denied) assert.ok(client.dispatch({ op: 'post', target: battle, event: 'sell', value: 2 }).ok)
+      assert.ok(client.dispatch({ op: 'step', target: battle }).ok)
+      advance()
+      const decided = game()
+      const expected = denied ? 1 : 2
+      assert.equal(decided.values['Knight.helm'], expected)
+      assert.equal(decided.values[denied ? 'Knight.rejected' : 'Knight.equipped'], 1)
+      if (edge.to.id === preview.id) {
+        assert.equal(mirror()['Knight.waiting'], 1)
+        assert.equal(mirror()['Knight.confirmed'], 1)
+      } else {
+        assert.equal(mirror()['Knight.waiting'], 0)
+        assert.equal(rack()['Rack.confirmed'], 1)
+        assert.equal(rack()['Rack.helm'], 2)
+      }
+      assert.ok(client.dispatch({ op: 'connect', ...edge }).ok)
+      advance()
+      assert.equal(mirror()['Knight.waiting'], 0)
+      assert.equal(mirror()['Knight.confirmed'], expected)
+      assert.equal(mirror()['Knight.helm'], expected)
+      assert.equal(rack()['Rack.confirmed'], expected)
+      assert.equal(rack()['Rack.helm'], expected)
+      assert.deepEqual(game(), decided)
+    } finally {
+      client.close()
+    }
+  })
+}
