@@ -15,9 +15,10 @@ import {
   stamp,
   cinnabar,
 } from './brush'
-import { crane, crow } from './birds'
+import { crane } from './birds'
+import { spirits } from './masks'
 import { column, row, side, type Fold } from './grid'
-import type { Painting, Beat } from './tale'
+import type { Painting, Beat, Order } from './tale'
 
 export const padding = 20,
   extent = 600,
@@ -89,7 +90,7 @@ function warning(c: Brush, cell: number, level: number) {
     c.textAlign = 'center'
     c.font = 'bold 18px Georgia,serif'
     c.fillStyle = milk
-    c.fillText('−' + level, -41, -33)
+    c.fillText(level ? '−' + level : '0', -41, -33)
   })
 }
 function axis(c: Brush, fold: Fold, u: number) {
@@ -127,7 +128,57 @@ function axis(c: Brush, fold: Fold, u: number) {
     fold === 'across' ? 0 : -Math.PI / 2,
   )
 }
-export type Action = { from: Painting; beat: Beat; progress: number; preview?: boolean }
+export type Action = {
+  from: Painting
+  beat: Beat
+  progress: number
+  preview?: boolean
+  forecast?: Beat[]
+}
+function guide(c: Brush, m: Order, t: number) {
+  if (!('cell' in m)) return
+  const p = center(m.cell)
+  local(c, p.x, p.y, () => {
+    if (m.action === 'step') {
+      spot(c, 0, 3, 19, 19, '#fcf6debd')
+      spot(c, 0, 3, 16, 16, '#32695724')
+      shape(c, 'M-10 12L-5 -1L10 -11L7 5L-1 10L3 0Z', pine)
+      line(c, -10, 15, 3, -3, 2, pine)
+    } else {
+      for (let i = 0; i < 4; i++)
+        local(
+          c,
+          0,
+          0,
+          () => {
+            shape(c, 'M-53 -27L-53 -53L-27 -53L-47 -46Z', '#176750', milk, 1.4)
+          },
+          1,
+          (Math.PI / 2) * i,
+        )
+      local(c, -37, 37 + 1.5 * Math.sin(t * 2), () => {
+        spot(c, 0, 0, 15, 15, milk)
+        spot(c, 0, 0, 13.7, 13.7, pine)
+        shape(c, 'M-9 8L-4 0L4 -9L9 -6L0 4Z', milk)
+      })
+    }
+  })
+}
+function pool(c: Brush, pos: number, t: number) {
+  const p = center(pos)
+  local(c, p.x, p.y, () => {
+    spot(c, 0, 2, 42, 22, '#00869020')
+    spot(c, 0, 2, 34, 17, '#216d703a')
+    spot(c, 0, 2, 20, 11, '#186965a6')
+    for (let j = 0; j < 4; j++) {
+      const s = 30 + Math.sin(j + t * 2) * 6
+      line(c, -s, 8 + j * 4, s * 0.73, 7 + j * 4, 1.3, milk)
+    }
+    shape(c, 'M0 -33Q-28 0 -1 6Q23 5 0 -33Z', '#23847b', milk, 2)
+    shape(c, 'M-1 -21H2V-15H8V-12H2V-6H-1V-12H-7V-15H-1Z', milk)
+  })
+}
+
 function location(a: Point, b: Point, t: number) {
   const u = 0.5 - 0.5 * Math.cos(t * Math.PI),
     lift = Math.sin(t * Math.PI)
@@ -144,26 +195,33 @@ export function page(canvas: HTMLCanvasElement) {
   canvas.width = canvas.height = extent * scale
   const base = ground(scale)
   c.scale(scale, scale)
-  function render(sheet: Painting, t: number, action?: Action) {
+  function render(sheet: Painting, t: number, action?: Action, options: Order[] = []) {
     c.drawImage(base, 0, 0, 600, 600)
     c.textAlign = 'center'
-    for (const m of sheet.marks) {
-      const owner = sheet.figures.find((f) => f.id === m.from)
-      for (const cell of m.cells) {
-        const p = center(cell)
-        if (owner && !action) {
-          const a = center(owner.at)
-          c.setLineDash([6, 7])
-          c.lineDashOffset = -t * 18
-          line(c, a.x, a.y, p.x, p.y, 2.5, cinnabar)
-          c.setLineDash([])
-        }
-        mark(c, cell, t)
-      }
-    }
     const beat = action?.beat,
       u = action?.progress ?? 1
+    const display = action?.preview ? sheet : beat?.kind === 'fold' ? action!.from : sheet
+    const warnings = new Map<number, number>()
+    const preview = action?.forecast
+    for (const m of display.marks) {
+      if (beat && !action?.preview && beat.kind === 'strike' && beat.who !== m.from) continue
+      if (preview?.some((b) => b.kind === 'skip' && b.who === m.from)) continue
+      const owner = display.figures.find((f) => f.id === m.from)
+      if (!owner) continue
+      const focus = center(owner.at),
+        target = center(display.at)
+      for (const cell of m.cells) warnings.set(cell, (warnings.get(cell) ?? 0) + m.danger)
+      if (!beat && m.cells.length === 1) {
+        c.setLineDash([6, 7])
+        c.lineDashOffset = -t * 18
+        line(c, focus.x, focus.y, target.x, target.y, 2.3, '#b5423390')
+        c.setLineDash([])
+      }
+    }
+    for (const pos of warnings.keys()) mark(c, pos, t)
+    for (const pos of sheet.wells) pool(c, pos, t)
     if (beat?.kind === 'fold') axis(c, beat.axis, u)
+    for (const option of options) guide(c, option, t)
     const draw = (at: number, prev: number, art: (c: Brush, t: number) => void, hp?: number) => {
       const p = location(center(prev), center(at), u)
       if (action?.preview && prev !== at) {
@@ -179,7 +237,7 @@ export function page(canvas: HTMLCanvasElement) {
           spot(c, 0, 22, 33, 8, '#2c716e6c')
           shape(c, 'M-6 39L0 45L6 39L0 41Z', pine)
         }
-        const hit = beat?.kind === 'strike' && beat.cells.includes(at)
+        const hit = !action?.preview && beat?.hits.some((h) => h.at === at && h.damage)
         c.save()
         if (hit && !hp && hp !== undefined) c.globalAlpha = 1 - u
         local(
@@ -201,11 +259,33 @@ export function page(canvas: HTMLCanvasElement) {
     }
     for (const f of sheet.figures) {
       const prev = action?.from.figures.find((b) => b.id === f.id)?.at ?? f.at
-      draw(f.at, prev, crow, f.hp)
+      draw(f.at, prev, spirits[f.kind], f.hp)
+      if (u >= 1) {
+        const a = center(f.at)
+        local(c, a.x, a.y, () => {
+          const idx = sheet.marks.findIndex((m) => m.from === f.id)
+          if (idx >= 0) {
+            spot(c, 40, -39, 14, 14, milk)
+            spot(c, 40, -39, 12.5, 12.5, ink)
+            c.fillStyle = milk
+            c.font = 'bold 18px Georgia,serif'
+            c.fillText(String(idx + 1), 40, -33)
+          }
+          if (f.wet) spot(c, 36, 31, 6, 9, '#246583', 0.4)
+          if (f.thorn) shape(c, 'M25 45L34 22L43 43L35 38Z', cinnabar)
+        })
+      }
     }
     draw(sheet.at, action?.from.at ?? sheet.at, crane)
-    for (const mark of sheet.marks) for (const cell of mark.cells) warning(c, cell, mark.power)
-    if (beat?.kind === 'strike')
+    // Sum overlapping marks once. In a forecast show the resolved hit on
+    // the figure now standing there, including friendly fire and echoes.
+    if (preview) {
+      warnings.clear()
+      for (const reaction of preview)
+        for (const hit of reaction.hits) warnings.set(hit.at, (warnings.get(hit.at) ?? 0) + hit.damage)
+    }
+    for (const [cell, power] of warnings) warning(c, cell, power)
+    if (beat && ['strike', 'cut', 'echo', 'fog', 'thorn'].includes(beat.kind) && !action?.preview)
       for (const cell of beat.cells) {
         const p = center(cell)
         local(c, p.x, p.y, () => {

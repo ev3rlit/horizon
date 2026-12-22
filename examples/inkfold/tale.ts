@@ -12,7 +12,7 @@ export type Painting = {
   ink: number
   turn: number
   figures: (Figure & { hp: number; wet: boolean; thorn: boolean })[]
-  marks: Notice[]
+  marks: (Notice & { danger: number })[]
   wells: number[]
 }
 export type Hit = { id: number; at: number; damage: number; fallen: boolean }
@@ -43,6 +43,16 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
     return value
   }
   const grant = (source: AbilitySystem, id: string) => source.readGrants({ definition: id })[0]
+  // The mark shows the damage the crane would take on this cell. Its
+  // modifiers are the same ones used during the corresponding reaction.
+  const danger = (m: Notice) =>
+    Math.max(
+      0,
+      m.power -
+        actor(m.from).read('Vulnerable') -
+        hero.read('Guard') -
+        (hero.readTagCount('Paper.Folded') ? hero.read('Silk') : 0),
+    )
   function paint(): Painting {
     return {
       at: state.at,
@@ -58,7 +68,9 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
           thorn: !!a.readTagCount('Ink.Thorn'),
         }
       }),
-      marks: structuredClone(state.marks),
+      marks: state.marks
+        .filter((m) => api.resolveSystem(m.from))
+        .map((m) => ({ ...m, cells: [...m.cells], danger: danger(m) })),
       wells: [...state.wells],
     }
   }
@@ -270,13 +282,7 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
             actor(f.id).read('Vulnerable') +
             hero.read('Transfer') +
             (folded ? hero.read('Seal') : 0)
-          : Math.max(
-              0,
-              mark.power -
-                actor(source.id).read('Vulnerable') -
-                hero.read('Guard') -
-                (folded ? hero.read('Silk') : 0),
-            )
+          : danger(mark)
         const wound = hit(actor(source.id), at, power, masks[source.kind].name)
         if (wound) hits.push(wound)
       }

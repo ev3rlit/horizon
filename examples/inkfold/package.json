@@ -11,6 +11,7 @@
     "pretest": "npm run prepare-engine",
     "test": "node --import tsx --test *.test.ts",
     "smoke": "node smoke.mjs",
+    "playtest": "node smoke.mjs --measure",
     "prebalance": "npm run prepare-engine",
     "balance": "node --import tsx balance.ts"
   }

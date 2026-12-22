@@ -1,3 +1,4 @@
+import type { Beat } from './tale'
 export function koto() {
   let ac: AudioContext | undefined
   try {
@@ -87,11 +88,79 @@ export function koto() {
     string(827, 0, 0.06, 0.2)
     string(589, 0.045, 0.08, 0.32)
   }
+  let chord = 0,
+    next = Infinity
+  function action(b: Beat) {
+    if (!ac || !enabled) return
+    next = ac.currentTime + 2.7
+    if (b.kind === 'skip') return
+    const fell = b.hits.some((h) => h.fallen)
+    switch (b.kind) {
+      case 'fold':
+        hush()
+        crease()
+        break
+      case 'step':
+        string(349.23, 0, 0.071, 0.58)
+        break
+      case 'cut':
+        string(783.99, 0, 0.094, 0.34)
+        string(196, 0.02, 0.1, 0.4)
+        break
+      case 'rest':
+        string(146.83, 0, 0.1, 0.67)
+        string(220, 0.11, 0.11, 0.64)
+        break
+      case 'echo':
+        string(587.33)
+        string(880, 0.088, 0.065)
+        break
+      case 'well':
+        string(659.25)
+        string(987.77, 0.11, 0.062)
+        break
+      case 'fog':
+        string(65.41)
+        string(69.29, 0.06, 0.066)
+        break
+      case 'thorn':
+        string(246.94, 0, 0.08, 0.2)
+        break
+      case 'strike':
+        if (!b.hits.length) string(130.81, 0, 0.052, 0.34)
+        else strike()
+    }
+    if (fell) string(1046.5, 0.071, 0.045, 0.51)
+  }
+  function cadence(name: 'cleared' | 'dead' | 'won' | 'path') {
+    hush()
+    const tune = {
+      cleared: [293.66, 440, 587.33],
+      dead: [293.66, 246.94, 196, 130.81],
+      won: [293.66, 392, 440, 587.33, 880, 1174.6],
+      path: [220, 440],
+    }
+    for (const [j, hz] of tune[name].entries()) string(hz, 0.136 * j, 0.088, 1.72)
+    next = ac ? ac.currentTime + 4 : Infinity
+  }
+  function song() {
+    if (!ac || !enabled || ac.currentTime < next || ac.state !== 'running') return
+    next = ac.currentTime + 2.92
+    const root = [146.83, 196, 110, 130.81][chord % 4]
+    string(root, 0, 0.032, 3.3)
+    string(root * 3, 0.35, 0.023, 2)
+    if (chord % 2) string(root * 4, 0.79, 0.018, 1.77)
+    chord++
+  }
   return {
-    crease,
-    strike,
-    hush,
-    string,
+    action,
+    cadence,
+    song,
+    reset() {
+      next = Infinity
+      chord = 0
+      hush()
+    },
     unlock() {
       if (ac?.state === 'suspended') void ac.resume().catch(() => {})
     },

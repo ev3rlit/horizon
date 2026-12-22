@@ -1,126 +1,347 @@
 import './style.css'
-import { tale, type Turn, type Order } from './tale'
-import type { Fold } from './grid'
-import { scroll } from './land'
+import { tale, type Tale, type Turn, type Order, type Painting, type Beat } from './tale'
+import { landscape } from './cover'
+import { side } from './grid'
+import { chapters } from './journey'
 import { page } from './sheet'
 import { koto } from './koto'
+import { icon } from './icons'
+import { queue, advise, label, summary, timeline, report, beatName } from './reading'
+import { button, id, show, text, initialize, offer, collection, epilogue, cellLabel } from './pages'
 
-const id = (key: string) => document.getElementById(key)!
+initialize()
 const sound = koto(),
-  draw = page(id('board') as HTMLCanvasElement)
+  art = landscape(id('land'))
+const guide = id('guide') as HTMLDialogElement
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-function resize() {
-  id('land').replaceChildren(scroll(innerWidth, innerHeight))
+const slot = 'everlight.inkfold.album.v1'
+const draw = page(id('board') as HTMLCanvasElement)
+const tiles = Array.from({ length: side * side }, (_, i) => {
+  const el = document.createElement('button')
+  el.id = 'tile-' + i
+  el.hidden = true
+  el.style.gridColumn = String((i % side) + 1)
+  el.style.gridRow = String(Math.floor(i / side) + 1)
+  return el
+})
+id('cells').append(...tiles)
+let g: Tale | undefined,
+  face = 'home'
+let pending: { order: Order; turn: Turn } | undefined
+let playing: { turn: Turn; index: number; elapsed: number } | undefined
+let screen: Painting | undefined,
+  available: Order[] = [],
+  marked = -1,
+  lastFocus: HTMLElement | undefined
+let previous = performance.now(),
+  messageUntil = 0,
+  raf = 0
+function message(body: string) {
+  text('note', body)
+  show('note', true)
+  messageUntil = Math.max(previous, performance.now()) + 2000
 }
-resize()
-addEventListener('resize', resize)
-addEventListener('pointerdown', sound.unlock)
-addEventListener('keydown', sound.unlock)
-let game = tale(),
+function switchTo(key: 'home' | 'play' | 'fork' | 'ending') {
+  face = key
+  for (const name of ['home', 'play', 'fork', 'ending']) show(name, name === key)
+  const front = key === 'home' || key === 'ending'
+  document.body.className = front ? 'front' : key === 'fork' ? 'crossroads' : 'field'
+  show('stats', !front)
+  show('pouch', !front)
+  show('save', !front)
+  show('note', false)
+  art.resize(key === 'ending' ? g!.state.phase : key)
+}
+function stats(s: Painting) {
+  text('hp', s.hp)
+  text('ink', s.ink)
+  text('count', g!.state.route.length)
+}
+function buttons(mode: 'input' | 'preview' | 'resolve') {
+  show('moves', mode === 'input')
+  show('response', mode === 'preview')
+  show('resolving', mode === 'resolve')
+  show('cells', mode === 'input')
+  for (const k of ['save', 'help', 'pouch']) button(k).disabled = mode === 'resolve'
+  id('reading').classList.toggle('preview', mode === 'preview')
+}
+function ready(game: Tale) {
+  const s = game.state
   screen = game.paint()
-let preview: { order: Order; turn: Turn } | undefined
-let playback: { turn: Turn; start: number; struck: boolean } | undefined
-let now = performance.now()
-function ui() {
-  const victory = game.state.phase === 'cleared' && !playback
-  const finished = victory || (!screen.ink && !playback)
-  id('status').textContent = '숨 ' + screen.hp + ' / 9　·　먹 ' + screen.ink + ' / 3'
-  id('message').textContent = playback
-    ? '접히는 강'
-    : victory
-      ? '첫 그림자가 풀리다'
-      : finished
-        ? '먹이 말랐다'
-        : preview
-          ? preview.order.action === 'across'
-            ? '좌우로 접으면'
-            : '위아래로 접으면'
-          : '붉은 자리에서 벗어나세요'
-  id('description').textContent = playback
-    ? '먹물 자국에 깃이 떨어집니다.'
-    : victory
-      ? '까마귀의 깃이 스스로를 꿰뚫었습니다.'
-      : '먹 하나로 종이를 접습니다. 학과 적이 옮겨 가도 붉은 공격 자국은 남습니다.'
-  if (preview)
-    id('description').textContent =
-      '먹 −1　·　학은 무사합니다. ' +
-      (preview.turn.end.figures.length
-        ? '까마귀의 깃이 빈 곳을 칩니다.'
-        : '까마귀가 자기 깃에 맞아 쓰러집니다.')
-  id('choices').hidden = !!preview || !!playback || finished
-  id('response').hidden = !preview
-  id('again').hidden = !finished
-}
-function choose(action: Fold) {
-  if (preview || playback) return
-  const order = { action, revision: game.state.revision }
-  const turn = game.preview(order)
-  if (turn) preview = { order, turn }
-  ui()
-}
-id('across').onclick = () => choose('across')
-id('down').onclick = () => choose('down')
-id('cancel').onclick = () => {
-  preview = undefined
-  ui()
-}
-id('confirm').onclick = () => {
-  if (!preview || playback) return
-  const result = game.play(preview.order)
-  preview = undefined
-  if (!result) return
-  playback = { turn: result, start: now, struck: false }
-  screen = { ...result.before, ink: result.end.ink }
-  sound.crease()
-  ui()
-}
-id('again').onclick = () => {
-  game.run.dispose()
-  game = tale()
-  screen = game.paint()
-  sound.hush()
-  ui()
-}
-ui()
-function frame(at: number) {
-  now = at
-  const t = reduced.matches ? 0 : at / 1000
-  if (playback) {
-    const u = (at - playback.start) / (reduced.matches ? 175 : 520)
-    const beats = playback.turn.beats
-    if (u >= 1 && !playback.struck) {
-      sound.strike()
-      playback.struck = true
+  stats(screen)
+  buttons('input')
+  if (s.phase === 'cleared') {
+    switchTo('fork')
+    const revision = s.revision
+    offer(
+      game,
+      (i) => {
+        if (g !== game || !game.choose(i, revision)) return
+        marked = -1
+        sound.cadence('path')
+        ready(game)
+      },
+      (i) => (marked = i),
+      marked,
+    )
+    return
+  }
+  if (s.phase !== 'turn') {
+    switchTo('ending')
+    epilogue(game)
+    return
+  }
+  if (face !== 'play') switchTo('play')
+  const chapter = s.route.length
+  text('location', chapters[chapter])
+  text('counter', '제 ' + (chapter + 1) + ' 장')
+  id('leaves').innerHTML = chapters
+    .map((_, i) => '<i class="' + (i < chapter ? 'past' : i === chapter ? 'now' : '') + '"></i>')
+    .join('')
+  text('turn', s.turn + ' 수')
+  text('title', chapter === 0 && s.turn === 1 ? '학을 붉은 자리에서 구하세요' : '적의 차례 · 번호 순')
+  id('queue').innerHTML = queue(screen)
+  text('hint', advise(game))
+  available = game.options()
+  for (const el of tiles) {
+    el.hidden = true
+    el.onclick = null
+  }
+  for (const m of available)
+    if ('cell' in m) {
+      const el = tiles[m.cell]
+      el.hidden = false
+      el.title = cellLabel(m, game)
+      el.setAttribute('aria-label', el.title)
+      el.onclick = () => select(m)
     }
-    if (u >= 2) {
-      screen = playback.turn.end
-      playback = undefined
-      ui()
-      if (!screen.figures.length) {
-        sound.string(392)
-        sound.string(587, 0.14)
-        sound.string(880, 0.28)
+  for (const k of ['across', 'down'] as const) {
+    const reason = game.reason({ action: k, revision: s.revision })
+    button(k).disabled = !!reason
+    button(k).title = reason ?? '먹 하나로 학과 그림자의 위치를 뒤집습니다'
+  }
+}
+function enter(next: Tale, peek?: Order, choice = -1) {
+  g?.run.dispose()
+  g = next
+  sound.reset()
+  pending = playing = undefined
+  lastFocus = undefined
+  marked = choice
+  ready(next)
+  if (peek && next.state.phase === 'turn') select(peek)
+}
+function select(order: Order) {
+  if (!g || pending || playing || face !== 'play' || guide.open) return
+  const refusal = g.reason(order)
+  if (refusal) {
+    message(refusal)
+    return
+  }
+  const turn = g.preview(order)
+  if (!turn) return
+  show('note', false)
+  lastFocus = document.activeElement instanceof HTMLButtonElement ? document.activeElement : undefined
+  pending = { order, turn }
+  buttons('preview')
+  id('title').innerHTML = label(order, g)
+  id('queue').innerHTML = timeline(turn)
+  text('hint', summary(turn))
+  button('confirm').focus({ preventScroll: true })
+}
+function cancel() {
+  if (!pending || !g) return
+  pending = undefined
+  ready(g)
+  if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true })
+  lastFocus = undefined
+}
+const length: Record<Beat['kind'], number> = {
+  fold: 480,
+  step: 214,
+  rest: 225,
+  cut: 255,
+  well: 205,
+  echo: 310,
+  skip: 140,
+  strike: 324,
+  fog: 258,
+  thorn: 230,
+}
+function cue(t: Turn, index: number) {
+  const b = t.beats[index]
+  stats(b.sheet)
+  text('event', beatName(b, t) + ' · ' + report(b, t))
+  id('queue').innerHTML = timeline(t, index)
+  sound.action(b)
+}
+function confirm() {
+  if (!g || !pending || playing) return
+  const turn = g.play(pending.order)
+  pending = undefined
+  if (!turn) {
+    ready(g)
+    return
+  }
+  playing = { turn, index: 0, elapsed: 0 }
+  buttons('resolve')
+  cue(turn, 0)
+}
+id('confirm').onclick = confirm
+id('cancel').onclick = cancel
+for (const action of ['across', 'down', 'rest'] as const)
+  id(action).onclick = () => {
+    if (g) select({ action, revision: g.state.revision })
+  }
+id('new').onclick = () => enter(tale())
+id('retry').onclick = () => enter(tale(undefined, g!.state.seed))
+id('another').onclick = () => enter(tale(undefined, (g!.state.seed % 999999) + 1))
+id('sound').onclick = () => {
+  const on = sound.toggle()
+  const el = button('sound')
+  el.innerHTML = icon(on ? 'sound' : 'mute')
+  el.setAttribute('aria-label', (el.title = on ? '소리 끄기' : '소리 켜기'))
+}
+function openBook(items: boolean) {
+  if (playing || guide.open) return
+  if (items && g) collection(g)
+  show('manual', !items)
+  show('collection', items)
+  guide.showModal()
+  guide.scrollTop = 0
+}
+id('help').onclick = () => openBook(false)
+id('pouch').onclick = () => openBook(true)
+try {
+  show('resume', !!localStorage.getItem(slot))
+} catch {}
+function save() {
+  if (!g || playing || !['fork', 'play'].includes(face)) return
+  try {
+    localStorage.setItem(
+      slot,
+      JSON.stringify({ book: g.run.snapshot(), peek: pending?.order, choice: marked }),
+    )
+    message('여정 저장 완료 · 제' + (g.state.route.length + 1) + '장')
+  } catch {
+    message('저장하지 못했습니다. 브라우저의 저장 공간을 확인하세요.')
+  }
+}
+id('save').onclick = save
+id('resume').onclick = () => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(slot) ?? 'null')
+    if (!raw?.book) throw Error('empty')
+    const restored = tale(raw.book)
+    if (!['turn', 'cleared'].includes(restored.state.phase)) {
+      restored.run.dispose()
+      throw Error('finished')
+    }
+    enter(restored, raw.peek, Number.isInteger(raw.choice) ? raw.choice : -1)
+  } catch {
+    text('error', '이 여정은 열 수 없습니다. 첫 장부터 다시 시작하세요.')
+  }
+}
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || guide.open) return
+  if (e.repeat || playing) {
+    if (['Space', 'Enter'].includes(e.code)) e.preventDefault()
+    return
+  }
+  if (e.code === 'KeyS') {
+    save()
+    return
+  }
+  if (e.code === 'Escape' && pending) {
+    cancel()
+    return
+  }
+  if (e.code === 'KeyH') {
+    openBook(false)
+    return
+  }
+  if (!g || face !== 'play') return
+  if (pending) {
+    if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault()
+      confirm()
+    }
+    return
+  }
+  const move = ({ KeyQ: 'across', KeyE: 'down', KeyR: 'rest' } as const)[
+    e.code as 'KeyQ' | 'KeyE' | 'KeyR'
+  ]
+  if (move) {
+    select({ action: move, revision: g.state.revision })
+    return
+  }
+  const delta = (
+    { ArrowUp: -side, ArrowDown: side, ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>
+  )[e.code]
+  if (delta) {
+    e.preventDefault()
+    const order = available.find((m) => 'cell' in m && m.cell === g!.state.at + delta)
+    if (order) select(order)
+    else message('선택할 수 있는 이웃 칸을 고르세요.')
+  }
+})
+window.addEventListener('pointerdown', sound.unlock)
+window.addEventListener('keydown', sound.unlock)
+window.addEventListener('resize', () => art.resize())
+function advance(now: number) {
+  const dt = Math.max(0, Math.min(240, now - previous))
+  previous = now
+  if (now >= messageUntil && !id('note').hidden) show('note', false)
+  const t = reduced.matches ? 0 : now / 1000
+  if (playing && g) {
+    const player = playing
+    const turn = player.turn
+    const duration = () => (reduced.matches ? 112 : length[turn.beats[player.index].kind])
+    player.elapsed += dt
+    while (player.elapsed >= duration()) {
+      player.elapsed -= duration()
+      if (++player.index === turn.beats.length) {
+        playing = undefined
+        if (g.state.phase !== 'turn') sound.cadence(g.state.phase)
+        ready(g)
+        break
       }
-      draw(screen, t)
-    } else {
-      const i = u >= 1 ? 1 : 0
-      const beat = beats[i]
-      draw(beat.sheet, t, {
-        from: i ? beats[0].sheet : screen,
-        beat,
-        progress: reduced.matches ? 1 : u - i,
-      })
+      cue(turn, player.index)
     }
-  } else if (preview) {
-    const beat = preview.turn.beats[0]
-    draw(beat.sheet, t, { from: screen, beat, progress: 1, preview: true })
-  } else draw(screen, t)
+    if (playing) {
+      const i = player.index,
+        beat = turn.beats[i]
+      draw(beat.sheet, t, {
+        beat,
+        progress: reduced.matches ? 1 : player.elapsed / duration(),
+        from: i ? turn.beats[i - 1].sheet : turn.before,
+      })
+      return
+    }
+  }
+  if (face === 'play' && screen) {
+    if (pending) {
+      const step = pending.turn.beats[0]
+      draw(step.sheet, t, {
+        beat: step,
+        from: screen,
+        progress: 1,
+        preview: true,
+        forecast: pending.turn.beats,
+      })
+    } else draw(screen, t, undefined, available)
+  } else if (face !== 'fork') art.draw(t)
+  if (!pending && g && !guide.open) sound.song()
+}
+function frame(now: number) {
+  advance(now)
   raf = requestAnimationFrame(frame)
 }
-let raf = requestAnimationFrame(frame)
+switchTo('home')
+raf = requestAnimationFrame(frame)
 function dispose() {
   cancelAnimationFrame(raf)
-  game.run.dispose()
+  g?.run.dispose()
   sound.dispose()
 }
 addEventListener('pagehide', (e) => {

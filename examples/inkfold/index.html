@@ -6,29 +6,126 @@
     <title>접힌 달 · Inkfold</title>
     <meta name="theme-color" content="#efe3c2" />
   </head>
-  <body>
+  <body class="front">
     <div id="land" aria-hidden="true"></div>
-    <main>
-      <div id="paper">
-        <canvas id="board" aria-label="흰 학, 까마귀와 붉은 타격점이 있는 다섯 칸 격자"></canvas>
+    <header>
+      <div class="sig"><b>月</b><span>접힌 달</span></div>
+      <div id="stats" hidden>
+        <div class="hp"><span data-sign="heart"></span>숨 <b id="hp"></b><small>/ 9</small></div>
+        <div class="ink"><span data-sign="ink"></span>먹 <b id="ink"></b><small>/ 3</small></div>
       </div>
-      <section id="rail">
-        <small>달을 건너는 학 · 첫 장</small>
-        <h1>접힌 달</h1>
-        <div id="status"></div>
-        <h2 id="message"></h2>
-        <p id="description"></p>
-        <div id="controls">
-          <div id="choices">
-            <button id="across">좌우 접기</button><button id="down">상하 접기</button>
-          </div>
-          <div id="response" hidden>
-            <button id="cancel">펴기</button><button id="confirm" class="seal">접기 확정</button>
-          </div>
-          <button id="again" class="seal" hidden>다시 접기</button>
+      <div id="tools">
+        <button id="pouch" hidden title="모은 부적" aria-label="모은 부적">
+          <span data-sign="pouch"></span><small id="count"></small>
+        </button>
+        <button id="save" hidden title="여정 저장" aria-label="여정 저장" data-sign="save"></button>
+        <button id="help" title="두루마리 읽기" aria-label="두루마리 읽기" data-sign="book"></button>
+        <button id="sound" title="소리 끄기" aria-label="소리 끄기" data-sign="sound"></button>
+      </div>
+    </header>
+    <main>
+      <section id="home" class="opening">
+        <div class="kicker"><i></i>INKFOLD<i></i></div>
+        <h1>
+          접힌 달<small>月<br />印</small>
+        </h1>
+        <p>
+          종이를 접어 그림자의 화살을 돌려보내세요.<br />다섯 고개 너머, 달을 삼킨 사슴이 기다립니다.
+        </p>
+        <button class="seal" id="new">첫 장 펼치기 <span data-sign="right"></span></button>
+        <button id="resume" hidden>이어 읽기</button>
+        <div id="error" role="status"></div>
+      </section>
+      <section id="play" hidden>
+        <div id="paper">
+          <canvas id="board" aria-label="학과 그림자가 놓인 다섯 칸 격자"></canvas>
+          <div id="cells" role="group" aria-label="걸을 자리와 붓끝이 닿는 적"></div>
         </div>
+        <article id="rail">
+          <div class="chapter">
+            <div class="chapter-line">
+              <small id="counter"></small>
+              <span id="leaves"></span>
+            </div>
+            <h2 id="location"></h2>
+            <span id="turn"></span>
+          </div>
+          <div id="reading" aria-live="polite">
+            <h3 id="title"></h3>
+            <div id="queue"></div>
+            <p id="hint"></p>
+          </div>
+          <div id="commands">
+            <div id="moves">
+              <button id="across">
+                <span data-sign="across"></span><b>좌우 접기</b><small>먹 1</small>
+              </button>
+              <button id="down">
+                <span data-sign="down"></span><b>상하 접기</b><small>먹 1</small>
+              </button>
+              <button id="rest"><span data-sign="rest"></span><b>먹 갈기</b><small>먹 +2</small></button>
+            </div>
+            <div id="response" hidden>
+              <button id="cancel">취소</button>
+              <button id="confirm" class="seal">한 수 확정<span data-sign="right"></span></button>
+            </div>
+            <div id="resolving" hidden><i></i><b id="event"></b></div>
+          </div>
+        </article>
+      </section>
+      <section id="fork" hidden>
+        <div class="kicker" id="crossing"></div>
+        <h2 id="next"></h2>
+        <p>한 길에서 부적 하나를 얻습니다. 지나친 길은 사라집니다.</p>
+        <div id="paths"></div>
+        <button id="choose" class="seal" disabled>갈 길을 고르세요</button>
+      </section>
+      <section id="ending" class="opening" hidden>
+        <div class="kicker" id="ending-label"></div>
+        <h2 id="result"></h2>
+        <p id="poem"></p>
+        <div id="record"></div>
+        <button id="retry" class="seal">같은 여정</button>
+        <button id="another">다른 여정</button>
       </section>
     </main>
+    <p id="note" hidden role="status"></p>
+    <dialog id="guide">
+      <form method="dialog"><button aria-label="닫기" data-sign="close"></button></form>
+      <div id="manual">
+        <div class="kicker">두루마리 읽기</div>
+        <h2>달을 찾는 다섯 장</h2>
+        <p>
+          흰 학을 지켜 모든 그림자를 없애세요. 붉은 원은 이번 수에 맞을 자리입니다. 공격은 적의 번호
+          순으로 이어지고, 먼저 사라진 적은 공격하지 못합니다.
+        </p>
+        <h3>학이 먼저 움직입니다</h3>
+        <p>
+          <b>좌우 · 상하 접기</b>는 먹을 하나 씁니다. 학과 적만 뒤집히므로 붉은 원에 적을 올려 보세요.
+          접은 수에는 적이 공격 자국에서 피해를 1 더 받습니다.
+        </p>
+        <p>
+          <b>걷기</b>는 초록 잎이 있는 이웃 칸으로 이동하고 먹을 1 얻습니다. 샘에 닿으면 숨과 먹이 1씩 더
+          찹니다. 샘은 한 번만 마실 수 있습니다.
+        </p>
+        <p>
+          <b>붓끝</b> 문양이 있는 적은 눌러서 공격하세요. 기본 두 칸 안의 적에게 피해 2를 줍니다. 젖은
+          적은 이번과 다음 수에 학을 1 약하게 때리고, 다른 적의 공격 자국에서 1 더 다칩니다.
+        </p>
+        <p>
+          <b>먹 갈기</b>는 제자리에서 먹을 2 얻고 각 타격을 1씩 막습니다. 일곱 번째 수부터 적이 남아
+          있으면 달그늘이 숨을 하나씩 거둡니다.
+        </p>
+        <h3>적의 차례</h3>
+        <div id="bestiary"></div>
+        <p>
+          수와 결과를 미리 보고 확정하세요. 선택 중 시간은 흐르지 않습니다. 같은 브라우저와 같은 파일에서
+          마지막 저장을 이어 읽을 수 있습니다.
+        </p>
+        <p class="keys">Q · E 접기　R 먹 갈기　방향키 칸 선택　Enter 확정　Esc 취소　S 저장</p>
+      </div>
+      <div id="collection" hidden></div>
+    </dialog>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
