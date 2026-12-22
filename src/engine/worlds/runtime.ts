@@ -9,11 +9,19 @@ import { receivers } from '../subscription.js'
 import { WorldClock, interval } from './clock.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
 
+import { Placements, type Placement } from './placements.js'
+import { Views, type MountView, type ViewSpec, type WorldHost, type WorldView } from './views.js'
+
 export type WorldHandle = Readonly<{ id: string; generation: number }>
 export type WorldEntity = Readonly<{ world: WorldHandle; id: string; generation: number }>
-export type WorldOutput = Readonly<{ world: WorldHandle; output: Output }>
+export type WorldOutput = Readonly<{ world: WorldHandle; scene?: Placement; output: Output }>
 export type WorldStatus = 'ready' | 'running' | 'paused' | 'stopped' | 'failed'
-type Input = { event: string; value: EventValue; target?: { id: string; generation: number } }
+type Input = {
+  scene?: string
+  event: string
+  value: EventValue
+  target?: { id: string; generation: number }
+}
 
 function reject(code: string, handle?: WorldHandle, operation?: string): never {
   throw new EngineFault(
@@ -29,6 +37,7 @@ function reject(code: string, handle?: WorldHandle, operation?: string): never {
 }
 
 class Instance {
+  readonly placements: Placements
   readonly outputs = receivers<[WorldOutput]>()
   readonly clock: WorldClock
   readonly simulation: Simulation
@@ -38,41 +47,62 @@ class Instance {
     readonly def: LinkedWorld,
     readonly handle: WorldHandle,
     seed: number,
+    readonly project: LinkedProject,
     private report: (problem: EngineIssue) => void,
   ) {
     this.clock = new WorldClock(def.spec.clock)
-    this.simulation = def.plan.prepare({
-      seed,
-      onEmit: (output) => {
-        try {
-          this.outputs.deliver(Object.freeze({ world: handle, output: Object.freeze({ ...output }) }))
-        } catch (error) {
-          this.report(
-            issue('world.observer', {
-              phase: 'effect',
-              context: { id: handle.id, committed: true },
-              cause: asIssue(error, 'effect'),
-            }),
-          )
-        }
-      },
-    })
+    const onEmit = (output: Output, scene?: Placement) => {
+      try {
+        this.outputs.deliver(
+          Object.freeze({
+            world: handle,
+            ...(scene && { scene }),
+            output: Object.freeze({ ...output }),
+          }),
+        )
+      } catch (error) {
+        this.report(
+          issue('world.observer', {
+            phase: 'effect',
+            context: { id: handle.id, committed: true },
+            cause: asIssue(error, 'effect'),
+          }),
+        )
+      }
+    }
+    this.simulation = def.plan.prepare({ seed, onEmit })
+    this.placements = new Placements(handle, seed, project.scene, onEmit, (simulation) =>
+      this.release(simulation),
+    )
+    try {
+      this.placements.install(def)
+    } catch (error) {
+      this.dispose()
+      throw error
+    }
   }
   require(operation: string, ...allowed: WorldStatus[]) {
     if (!allowed.includes(this.status)) reject('transition', this.handle, operation)
   }
-  post(event: string, value: EventValue, target?: WorldEntity) {
+  post(event: string, value: EventValue, target?: WorldEntity, scene?: Placement) {
+    if (scene) this.placements.get(scene)
+    const plan = scene ? this.project.scene(scene.scene) : this.def.plan
     this.require('post', 'ready', 'running', 'paused')
     if (target && (target.world !== this.handle || !this.simulation.alive(target)))
       reject('stale', this.handle, 'post')
     if (this.inbox.length >= this.def.spec.capacity) reject('capacity', this.handle, 'post')
-    if (!this.def.plan.accepts(event, target?.id)) unknownEvent(this.def.plan, event, target?.id)
-    const data = captureValue(this.def.plan.fieldsFor(event), value, event, target?.id)
+    if (!plan.accepts(event, target?.id)) unknownEvent(plan, event, target?.id)
+    const data = captureValue(plan.fieldsFor(event), value, event, target?.id)
     this.inbox.push({
       event,
+      ...(scene && { scene: scene.id }),
       value: data,
       ...(target && { target: { id: target.id, generation: target.generation } }),
     })
+  }
+  cancelScene(name: string) {
+    for (let i = this.inbox.length - 1; i >= 0; i--)
+      if (this.inbox[i].scene === name) this.inbox.splice(i, 1)
   }
   execute(operation: string, callback: () => void) {
     try {
@@ -91,9 +121,11 @@ class Instance {
     this.execute('step', () => {
       while (this.inbox.length) {
         const input = this.inbox.shift()!
-        this.simulation.send(input.event, input.value, input.target)
+        const simulation = input.scene ? this.placements.find(input.scene).simulation : this.simulation
+        simulation.send(input.event, input.value, input.target)
       }
       this.simulation.advanceToTick(this.clock.next)
+      this.placements.advance(this.simulation.tick)
       this.clock.commit(manual)
     })
   }
@@ -103,6 +135,7 @@ class Instance {
       version: 1 as const,
       definition: this.def.spec.id,
       simulation: this.simulation.snapshot(),
+      scenes: this.placements.state(),
       clock: this.clock.save(),
       inbox: this.inbox.map((input) => ({ ...input })),
       status: this.status,
@@ -111,8 +144,12 @@ class Instance {
   dispose() {
     this.inbox.length = 0
     this.outputs.clear()
+    this.placements.clear()
+    this.release(this.simulation)
+  }
+  private release(simulation: Simulation) {
     try {
-      this.simulation.dispose()
+      simulation.dispose()
     } catch (error) {
       this.report(
         issue('world.cleanup', {
@@ -125,13 +162,19 @@ class Instance {
   }
 }
 
-export class WorldRuntime {
+export class WorldRuntime<T = unknown> {
+  readonly #views: Views<T>
   readonly #instances = new Map<string, Instance>()
   readonly #issues: EngineIssue[] = []
   #generation = 0
   #busy = false
   #closed = false
-  constructor(private readonly project: LinkedProject) {}
+  constructor(
+    private readonly project: LinkedProject,
+    host: WorldHost<T>,
+  ) {
+    this.#views = new Views(host, (problem) => this.#report(problem))
+  }
   #idle() {
     if (this.#closed) reject('closed')
     if (this.#busy) reject('busy')
@@ -163,12 +206,26 @@ export class WorldRuntime {
     return [...this.#instances.values()].map(({ handle }) => handle)
   }
   stats() {
-    const stats = { worlds: this.#instances.size, subscriptions: 0, timers: 0, inputs: 0 }
+    const stats = {
+      ...this.#views.stats(),
+      scenes: 0,
+      worlds: this.#instances.size,
+      subscriptions: 0,
+      timers: 0,
+      inputs: 0,
+    }
     for (const world of this.#instances.values()) {
       stats.subscriptions += world.outputs.size
-      const timers = world.simulation.timerQueue()
-      if (!timers.ok) throw new EngineFault(timers.error)
-      stats.timers += timers.value.length
+      const placements = world.placements.list()
+      stats.scenes += placements.length
+      for (const simulation of [
+        world.simulation,
+        ...placements.map((p) => world.placements.get(p).simulation),
+      ]) {
+        const timers = simulation.timerQueue()
+        if (!timers.ok) throw new EngineFault(timers.error)
+        stats.timers += timers.value.length
+      }
       stats.inputs += world.inbox.length
     }
     return stats
@@ -176,7 +233,7 @@ export class WorldRuntime {
   #prepare(def: LinkedWorld, name: string, seed: number) {
     const handle = Object.freeze({ id: name, generation: ++this.#generation })
     try {
-      return new Instance(def, handle, seed, (problem) => this.#report(problem))
+      return new Instance(def, handle, seed, this.project, (problem) => this.#report(problem))
     } catch (error) {
       const reason = asIssue(error)
       throw new EngineFault({
@@ -191,6 +248,7 @@ export class WorldRuntime {
       const old = this.#get(handle)
       const next = this.#prepare(old.def, handle.id, old.simulation.initialSeed)
       this.#instances.set(handle.id, next)
+      this.#views.detach(handle)
       old.dispose()
       return next.handle
     })
@@ -213,6 +271,7 @@ export class WorldRuntime {
       status: world.status,
       ...world.clock.save(),
       pending: world.inbox.length,
+      scenes: world.placements.inspect(),
       ...world.simulation.inspect(),
     }
   }
@@ -236,7 +295,10 @@ export class WorldRuntime {
     this.#mutate(() => {
       const world = this.#get(handle)
       world.require('start', 'ready')
-      world.execute('start', () => world.simulation.advanceToTick(0))
+      world.execute('start', () => {
+        world.simulation.advanceToTick(0)
+        world.placements.advance(0)
+      })
       world.status = 'running'
     })
   }
@@ -286,10 +348,53 @@ export class WorldRuntime {
       return failures
     })
   }
+  scenes(handle: WorldHandle) {
+    return this.#get(handle).placements.list()
+  }
+  place(handle: WorldHandle, scene: string, name: string, replace?: Placement) {
+    return this.#mutate(() => {
+      const world = this.#get(handle)
+      world.require('place', 'ready', 'running', 'paused')
+      const next = world.placements.place(
+        scene,
+        name,
+        world.simulation.tick,
+        world.status !== 'ready',
+        replace,
+      )
+      if (replace) world.cancelScene(name)
+      return next
+    })
+  }
+  unload(scene: Placement) {
+    this.#mutate(() => {
+      const world = this.#get(scene.world)
+      world.placements.unload(scene)
+      world.cancelScene(scene.id)
+    })
+  }
+  readScene(scene: Placement, field: Ref) {
+    return this.#get(scene.world).placements.get(scene).simulation.read(field)
+  }
+  postScene(scene: Placement, event: string, value: EventValue = 1) {
+    this.#idle()
+    this.#get(scene.world).post(event, value, undefined, scene)
+  }
+  async openView(handle: WorldHandle, spec: ViewSpec, mount: MountView<T>) {
+    this.#idle()
+    return this.#views.open(handle, this.#get(handle).def.spec.assets, spec, mount)
+  }
+  render(view: WorldView) {
+    this.#mutate(() => this.#views.draw(view, this.inspect(view.world)))
+  }
+  closeView(view: WorldView) {
+    this.#mutate(() => this.#views.close(view))
+  }
   dispose(handle: WorldHandle) {
     this.#mutate(() => {
       const world = this.#get(handle)
       this.#instances.delete(handle.id)
+      this.#views.detach(handle)
       world.dispose()
     })
   }
@@ -297,9 +402,13 @@ export class WorldRuntime {
     if (this.#closed) return
     this.#mutate(() => {
       this.#closed = true
-      for (const world of this.#instances.values()) world.dispose()
+      for (const world of this.#instances.values()) {
+        this.#views.detach(world.handle)
+        world.dispose()
+      }
       this.#instances.clear()
     })
   }
 }
 export type WorldSnapshot = ReturnType<WorldRuntime['snapshot']>
+export type WorldInspection = ReturnType<WorldRuntime['inspect']>

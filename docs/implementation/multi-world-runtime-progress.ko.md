@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 02:59 KST · 2단계 · 씬과 뷰의 수명
+
+- 1단계 커밋 `18992069` 이후 `tests/multi-world-scenes.test.ts`의 첫 4개 시험은 미지원 선언에서 실패했다(`red-scenes.log`). 한 월드의 시계로 여러 로컬 씬 배치를 진행하고, 시각 0 초기화에 실패한 교체는 이전 배치를 유지한다. 뷰는 읽기 전용 결과를 받고, 컨텍스트 자원 풀로 같은 에셋과 진행 중 요청을 공유한다.
+- 월드·씬·런타임·컨텍스트 자원 54/54, 전용 타입 검사와 코어 선언 빌드 통과(`step2.log`, `stage2-core.log`). 문 두 개, 대기 중 해제, 뷰 세 개의 참조 6→0, 헤드리스 대조와 별도 UI의 선택·취소를 검증했다. 실제 2D·3D 렌더링 검사는 통합 예제에서 계속한다.
+- 다음 명령은 `node --import tsx --test tests/multi-world-scheduler.test.ts`다. 독립적인 시간 원천과 예산, 과부하를 검사한다.
+
 ## 2026-12-23 02:56 KST · 1단계 · 수명과 격리 검증
 
 - 설계 문서는 `a0ff3415`에 분리했다. 이후 사용자 요청에 따라 검증을 마친 월드 작업 단위만 로컬 커밋한다.
@@ -21,7 +27,7 @@
 | 단계 | 작업 | 인수 시험 |
 | --- | --- | --- |
 | 1 | 통과 · 정의와 인스턴스, 등록, 수명, 저장소, 시계, 동시 실행 | Multi-Instance Battle, World Lifecycle Test |
-| 2 | 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
+| 2 | 코어 통과, 실제 화면 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
 | 3 | 대기 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
 | 4 | 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
 | 5 | 대기 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
