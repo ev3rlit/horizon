@@ -51,6 +51,7 @@ live.dispose()
 - 원문을 다시 추출할 때는 이전 카탈로그를 `extractCatalog(source, prior, options)`에 건넨다. 이동은 `options.moves`로 지정한다. 번역 시트는 수정한 행만 남겨도 된다. 원문 버전이나 인자 계약이 맞지 않으면 전체 가져오기가 거절된다.
 - `plan.ir`에는 데이터만 남는다. 사용자 연산은 ID·버전·입출력 타입을 선언하고 실행 환경에서 연결한다. `compileContextsResult`와 `scope.tryApply`는 오류를 `Result`로 반환한다.
 - `scope.inspect(key)`로 공급자·실제 읽기·가능한 의존성·평가 횟수를, `scope.trace(key)`로 현재 읽기 경로를 본다. `scope.subscribe(key, fn)`는 값이 달라질 때 호출된다. 상속값과 같은 값을 직접 지정해도 공급자 변경은 별도로 추적한다.
+- `plan.create({ captureCalls: true })`는 선택된 결과를 만든 등록 연산의 ID, 버전, 인자를 `inspect(key).invocation`에 남긴다. 진단 옵션은 기본적으로 꺼져 있다. 도구는 이 정보로 조건식에 가려진 자막의 요청 언어까지 보여 준다. 프로필이나 게임 저장본에는 인자를 기록하지 않는다.
 - `scope.profile()`로 로컬 설정만 저장해 새 실행의 `live.open(definition, { profile })`에서 복원한다. 범위·권한·제약을 다시 검사한다.
 
 ## 2. 준비된 자원과 한 프레임에 전환하기
