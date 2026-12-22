@@ -180,3 +180,4 @@ export {
   type Bounds,
 } from './schema.js'
 export { numeric, property, constraint, struct } from './properties.js'
+export { records } from './records.js'
