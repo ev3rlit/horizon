@@ -200,6 +200,18 @@ export function createRuntime(plan: LinkedContexts, options: ContextOptions = {}
       scopes: updates.map((u) => u.info),
     })
     let used = false
+    // Resource preparation samples several keys per mounted scope. Build the
+    // index only when a multi-scope candidate is actually sampled. Direct
+    // commits and single-screen edits pay no additional allocation.
+    let candidates: Map<RecordState, Evaluation> | undefined
+    function candidate(target: RecordState) {
+      if (updates.length < 2) return updates[0]?.target === target ? updates[0].change : undefined
+      if (!candidates) {
+        candidates = new Map()
+        for (const update of updates) candidates.set(update.target, update.change)
+      }
+      return candidates.get(target)
+    }
     const current = () => !used && !disposed && base === version && nodes.get(node.id) === node
     return Object.freeze({
       result,
@@ -207,7 +219,7 @@ export function createRuntime(plan: LinkedContexts, options: ContextOptions = {}
       read(scope: string, key: string) {
         if (!current()) invalid('stale', [node.id], {}, 'runtime')
         const target = find(scope)
-        return (updates.find((u) => u.target === target)?.change.get(key) ?? target.graph.get(key)).value
+        return (candidate(target)?.get(key) ?? target.graph.get(key)).value
       },
       commit() {
         writableNow(node)

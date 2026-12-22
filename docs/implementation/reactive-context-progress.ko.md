@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 03:41 KST · 8단계 · 후보 조회 최적화와 재측정 통과
+
+- 여러 범위가 바뀐 후보를 처음 조회할 때만 범위별 색인을 구성한다. 단일 범위·조회 없는 확정은 별도의 맵을 만들지 않는다. `npm run test:context` 45/45, `npm run check` 통과(`stage8-tests.log`, `stage8-check.log`). 재개방·상속 차단·후보 만료와 미지정 키도 확인했다.
+- `OUT=artifacts/reactive-context/run.wgCidorp/bench-after npm run bench:context`와 `bench-after2` 통과. [측정 기록](../features/reactive-context/measurements.ko.md)을 기준으로 전후 trace와 시나리오별 계수를 별도 비교했다. 2,048개 범위의 6,144회 조회 중앙값은 전 15.239/32.426ms, 후 1.115/1.468ms다. 실제 로딩 경과와 구분한다.
+- 다음 명령은 `node --import tsx --test tests/context-network.test.ts`다. 권한 설정을 기존 네트워크 게임 입력에 결합하고 틱 전후 저장·복원과 두 클라이언트의 결과를 대조한다.
+
 ## 2026-12-23 03:38 KST · 8단계 · 같은 입력의 전체 및 증분 경로 기준 측정
 
 - `OUT=artifacts/reactive-context/run.wgCidorp/bench-before2 npm run bench:context` 통과. `tests/context-bench.mjs`는 실제 인벤토리 식에 게임 범위 1개와 표시 범위 32개를 연결한다. 두 모드에 동일한 시드 19127과 다섯 변경열을 적용하고 각 단계의 순서·값·공급자·활성 분기를 먼저 비교한다. 준비 12회, 측정 60회씩 3묶음이다. 참조 인터프리터는 시간 비교에서 제외했다.
