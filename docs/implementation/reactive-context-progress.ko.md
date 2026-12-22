@@ -1,5 +1,12 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 03:18 KST · 6단계 · 실제 브라우저와 자원 수명 통과
+
+- [실행 예제와 자산 출처](../../examples/reactive-context/README.md), `src/game-ui/media.ts`, `tests/context-browser.mjs`를 추가했다. `npm run test:context` 40/40, 예제·컨텍스트 타입 검사 통과. 전체 타입 검사는 새 병행 시험 `multi-world-workers`의 아직 없는 모듈·타입 참조로 다시 실패해 최종 검사에서 재시도한다(`stage6-check.log`).
+- `OUT=artifacts/reactive-context/run.wgCidorp/browser npm run test:context:browser` 5/5를 두 번 확인했다. Chrome 159.0.8154.113, Apple M1 Max ANGLE Metal, 2D Canvas enabled, Asia/Seoul. `browser/index.html`은 배포 형식 로컬 실행본이고 `browser/browser.json`은 환경, 크기, 음성 사건과 실패 경로다. 첫 합성 후 같은 `VOICE_DIR`을 재사용했다.
+- `inventory.png`, `settings.png`, `pending.png`, `after.png`, `narrow.png`를 직접 열어 보았다. 360px에서 한국어 안내 줄바꿈과 자막 정렬, 준비 중 선택기의 표시 시점을 고친 뒤 다시 캡처했다. 독일어 150%, 아랍어·숫자, 일본어 200%, 로드 실패와 대체, 터치·키보드·접근성 트리, 발화 끝까지 자원 유지와 마지막 참조 반납을 확인했다. 언어별 전문 번역 검수와 사람의 음질 평가는 하지 않았다.
+- 다음 명령은 `node --import tsx --test tests/context-workbench.test.ts`다. 7단계의 공개 서비스와 CLI·편집기, 8~9단계 및 전체 검증이 남아 있다.
+
 ## 2026-12-23 03:08 KST · 6단계 · 자원 변형 선택 통과
 
 - `variant`가 유한한 조건 조합을 검사하고 구체성 → 우선순위 → 대체 순으로 기존 `select` 식에 결합한다. 가장 높은 순위가 같으면 해당 선언 경로와 일치한 조합을 빌드 오류로 돌려준다. 예제 이미지에 언어와 품질 축을 사용했다.

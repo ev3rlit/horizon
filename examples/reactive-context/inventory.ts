@@ -52,6 +52,7 @@ type Surface<T> = {
 }
 export type InventoryOptions<T> = {
   host: TransitionHost<T>
+  textOnly?: boolean
   initial?: readonly ViewId[]
   surface?: (id: ViewId, press: (command: string) => void) => Surface<T>
   onCommand?: (id: ViewId, command: string, accepted: boolean) => void
@@ -67,7 +68,11 @@ export async function openInventory<T>(options: InventoryOptions<T>) {
     values: { 'inventory.count': records.read('count') as number },
   })
   live.open(project)
-  const assets = transitions(live, resources, options.host)
+  const assets = transitions(
+    live,
+    options.textOnly ? resources.filter((r) => r.key !== 'voice') : resources,
+    options.host,
+  )
   const commands: string[] = []
   const views = new Map<ViewId, InventoryView>()
   let updates = 0,

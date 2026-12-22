@@ -58,6 +58,8 @@
     "test:ui:player": "node --import tsx tests/ui-player.mjs",
     "test:ui": "node --import tsx --test tests/ui-*.test.tsx tests/runtime.test.ts",
     "test:context": "node --import tsx --test tests/context-*.test.ts",
+    "demo:context": "node examples/reactive-context/build.mjs",
+    "test:context:browser": "node --test tests/context-browser.mjs",
     "test:network:browser": "node --import tsx tests/network-browser.mjs",
     "test:persistence:browser": "node tests/persistence-browser.mjs",
     "test:streaming:browser": "node --import tsx tests/streaming-browser.mjs",

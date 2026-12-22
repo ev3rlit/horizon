@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>공유 인벤토리 · Everlight</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap toolbar">
+      <div class="wordmark"><svg class="crest" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 2 24 15 36 20 24 25 20 38 16 25 4 20 16 15Z" fill="currentColor"/>
+        <path d="M6 6 17 12 20 2 23 12 34 6 29 17 36 20 29 23 34 34 23 28 20 38 17 28 6 34 11 23 4 20 11 17Z" fill="none" stroke="currentColor"/>
+        <path d="M20 12 23 20 20 28 17 20Z" fill="#172421"/>
+      </svg>EVERLIGHT</div>
+      <div class="actions">
+        <button id="pause" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 5v10M14 5v10"/></svg><span>일시정지</span></button>
+        <button id="reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/></svg>초기화</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div><h1>공유 인벤토리</h1>
+      <p>수량은 함께 바뀌고, 언어와 화면 설정은 각자 유지됩니다.</p></div>
+      <div class="counter" role="group" aria-label="공유 수량 조절">
+        <span>철검 수량</span>
+        <div class="stepper">
+          <button id="use" aria-label="철검 한 개 사용" disabled>−</button>
+          <output id="count" aria-label="철검 수량">2</output>
+          <button id="restock" aria-label="철검 한 개 추가" disabled>+</button>
+        </div>
+      </div>
+    </section>
+    <div id="views"></div>
+    <div class="notice">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h2l6-4v18l-6-5H4ZM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+      <div><span id="speaker">장착 자막</span><output role="status" id="subtitle">화면을 준비하고 있습니다.</output></div>
+      <span id="log"></span>
+    </div>
+    <p id="error" role="alert" hidden></p>
+  </main>
+  <template id="screen">
+    <article class="view" data-theme="dark">
+      <div class="card">
+        <div class="heading"><h2></h2>
+          <label class="language"><select class="locale" aria-label="표시 언어"></select></label>
+        </div>
+        <canvas class="art" width="720" height="420" aria-hidden="true"></canvas>
+        <div class="stage"><canvas class="surface"></canvas></div>
+      </div>
+      <div class="settings">
+        <label><span>테마</span><select class="theme" aria-label="테마">
+          <option value="dark">어둡게</option><option value="light">밝게</option><option value="inherit">상속</option>
+        </select></label>
+        <label><span>글자 크기</span><select class="scale" aria-label="글자 크기">
+          <option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option>
+        </select></label>
+        <button class="more" aria-label="세부 설정" title="세부 설정" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>
+        </button>
+      </div>
+    </article>
+  </template>
+  <dialog aria-labelledby="dialogTitle">
+    <form id="settings">
+      <div class="dialogHeading"><h2 id="dialogTitle"></h2><button id="cancel" type="button" aria-label="닫기">×</button></div>
+      <div class="controls">
+        <label>표시 언어<select name="locale.language"></select></label>
+        <label>글자 크기<select name="ui.textScale"></select></label>
+        <label>테마<select name="ui.theme"></select></label>
+        <label>이미지 품질<select name="ui.quality"><option value="high">높음</option><option value="low">간소화</option></select></label>
+        <label>음성 언어<select name="locale.voiceLanguage"></select></label>
+        <label>자막 언어<select name="locale.subtitleLanguage"></select></label>
+        <label>입력 장치<select name="hint.device"><option value="keyboard">키보드</option><option value="gamepad">게임패드</option><option value="touch">터치</option></select></label>
+        <p class="hint"></p>
+      </div>
+      <button type="submit" class="submit">한 번에 적용</button>
+    </form>
+  </dialog>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
