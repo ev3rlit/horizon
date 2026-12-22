@@ -26,6 +26,8 @@
 
 ## 실행 결과를 확인하는 방법
 
+공통 어빌리티 작성 API는 [불사조의 심판과 파생 능력](phoenix/ritual.ts)에서 볼 수 있습니다. 루트에서 `node --import tsx examples/phoenix/demo.ts`로 피격·침묵·완주를 비교하세요. [작성 안내](../docs/gameplay.ko.md#불사조의-심판-작성하기)에는 설치한 패키지로 실행하는 코드가 있습니다.
+
 예를 들어 접힌 달은 아래와 같이 검사합니다. 경로의 `inkfold`를 `foxglove`, `saltwake`로 바꿔 각각 검사할 수 있습니다.
 
 ```sh

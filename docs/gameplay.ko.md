@@ -2,6 +2,8 @@
 
 [입력과 효과](algebra.ko.md) · [충돌과 도메인 명령](domains.ko.md) · [플러그인](plugins.ko.md)
 
+반복 시전, 중단 환불, 화상과 광역 폭발을 조합하려면 [불사조의 심판 작성하기](#불사조의-심판-작성하기)에서 시작하세요.
+
 누가 자원을 쓰는지, 어느 개체가 피해를 받는지, 언제 다시 쓸 수 있는지를 각각 지정합니다. `everlight-engine/gameplay`의 동기 함수는 [일반 효과](../src/engine/gameplay/ability.ts)를 조립합니다. 결과는 `game`에 그대로 저장되며 배포한 게임을 실행하는 데 게임플레이 등록소가 필요하지 않습니다.
 
 ## 발사와 다음 발사 사이
@@ -231,3 +233,119 @@ copy.dispose()
 - 시간 입력은 초에서 가장 가까운 정수 마이크로초 틱으로 변환합니다. `advanceToTick`으로 정수 시각을 직접 지정할 수도 있습니다. `advance`는 한 틱보다 짧은 진행도 누적해 저장합니다. `correction`은 반올림된 시각에서 누적 요청 시각을 뺀 초 단위 보정량입니다. 예를 들어 0.25 µs를 요청하면 시계는 0틱에 머물고 보정량은 −0.25 µs입니다. 이때 저장하고 복원한 뒤 0.25 µs를 더 요청하면 1틱으로 반올림됩니다. 개체별 시각은 배율과 정지 기간을 반영합니다. 동일 선언과 등록, 시드, 초기값, 명령 순서와 진행 구간에서 재현합니다. 큰 구간 하나를 작은 여러 구간으로 나누면 효과별 처리 순서와 관측 시각이 달라질 수 있습니다. 안전한 틱 범위를 벗어나는 진행은 거절합니다.
 - 원본 0.5.0과 달라진 시간 경계가 두 곳 있습니다. `advance(1e16)`은 정수 마이크로초 범위를 초과해 `TimeResolutionExceeded`로 거절합니다. 유한한 `Number.MAX_VALUE`초짜리 효과와 예약은 0.125초 진행해도 남습니다. 원본은 허용 오차를 계산하면서 오버플로가 발생해 이때 효과를 만료시키고 예약을 실행했습니다. [시계 회귀 검사](../tests/gameplay/time.test.ts)에서 긴 기한과 실제로 배율 때문에 범위를 넘는 경우를 나눠 확인합니다.
 - `samples`에 `{ signal: ref('Kiln','fuel'), actor:'Workshop', attribute:'Fuel' }`을 추가하면 `run.readSample`로 확정된 값을 읽을 수 있습니다. 일반 구성요소와 서로 다른 이름 공간을 쓰세요. [네트워크](network.ko.md)의 `compileNetwork`에도 같은 등록을 넘기고 `replicate`, `serverOnly`, `visibleTo`로 전송 범위를 제한합니다. 입력 승인과 그 입력이 촉발한 시전의 성공 여부는 다릅니다. 영수증과 전체 저장본은 서버에 보관하세요.
+
+## 불사조의 심판 작성하기
+
+불사조의 심판은 한 번에 마나 10을 지불하고 1초 동안 시전합니다. 그 사이에 피격되거나 침묵에 걸리면 이번 지불만 돌려받습니다. 세 번 모두 적중하면 8초 동안 재사용을 막고 5초짜리 화상을 세 겹 남깁니다. 고대판은 타격을 다섯 번으로 늘리고 직접 피해를 1.5배로 바꾼 뒤, 끝까지 시전한 경우에만 폭발합니다.
+
+아래 TypeScript 예제는 설치한 패키지로 실행할 수 있습니다. `everlight-engine/gameplay`의 `spells`와 `everlight-engine/gameplay/spells`는 같은 작성 함수를 내보냅니다.
+
+```ts
+import { compileGame, restoreGame } from 'everlight-engine/composition'
+import { AbilityRuntime, attributeSet, gameplay, spells } from 'everlight-engine/gameplay'
+import {
+  ability, after, append, apply, compose, cooldown, cue, currentPayment, damage,
+  duration, effect, every, explosion, grantTag, interrupt, mana, modify, multiply,
+  name, onComplete, onEvent, onInterrupt, onTag, pay, race, radius, refund, repeat,
+  repeatCount, replace, seconds, sequence, source, stack, target, transaction, whileCasting,
+} from 'everlight-engine/gameplay/spells'
+
+const Burning = effect(
+  'Fire.Burn',
+  duration(seconds(5)),
+  every(seconds(1), damage(3)),
+  stack({ by: source, maximum: 3 }),
+  grantTag('State.Burning'),
+  cue('Fire.Flame'),
+)
+
+const FireRitual = ability(
+  'Fire.Ritual',
+  name('불사조의 심판'),
+  whileCasting(grantTag('State.Channeling')),
+  sequence(
+    cue('Fire.Raise'),
+    repeat(3, transaction(
+      pay(mana(10)),
+      race(after(seconds(1)), interrupt(onEvent('Hit')), interrupt(onTag('State.Silenced'))),
+      onInterrupt(refund(currentPayment())),
+      damage(target(), 12, { cue: 'Fire.Impact' }),
+    )),
+    cooldown(seconds(8)),
+    apply(target(), Burning, { stacks: 3 }),
+  ),
+)
+
+const AncientFireRitual = compose(
+  FireRitual,
+  'Fire.Ancient',
+  name('고대 불사조의 심판'),
+  replace(repeatCount(3), repeatCount(5)),
+  modify(damage, multiply(1.5)),
+  append(onComplete(explosion(radius(5), damage(100), { cue: 'Fire.Burst' }))),
+)
+
+const body = (side: string, x: number) => ({
+  side, center: [x, 0, 0] as const, radius: 0.5, alive: 'Health',
+})
+const content = spells.install({
+  definitions: [attributeSet('Stats',
+    { id: 'Mana', base: 60, min: 0 },
+    { id: 'Health', base: 300, min: 0 },
+  )],
+  actors: [
+    { id: 'Mage', attributes: ['Stats'], body: body('Blue', 0),
+      grants: [FireRitual.id, AncientFireRitual.id] },
+    { id: 'Ogre', attributes: ['Stats'], body: body('Red', 10) },
+    { id: 'Scout', attributes: ['Stats'], body: body('Red', 14) },
+    { id: 'Ally', attributes: ['Stats'], body: body('Blue', 11) },
+  ],
+}, FireRitual, AncientFireRitual)
+
+const engine = AbilityRuntime.processor()
+const options = { processors: [engine] }
+const run = compileGame(gameplay(content), options).create()
+const api = run.processor(engine)
+const mage = api.actor('Mage')
+const [grant] = mage.readGrants({ definition: AncientFireRitual.id })
+const result = mage.tryActivate(grant, api.actor('Ogre'))
+if (result.status !== 'Succeeded' || result.notificationErrors.length)
+  throw Error(JSON.stringify(result))
+
+run.advanceTo(1.65)
+const saved = JSON.stringify(run.snapshot())
+run.dispose()
+
+for (const hit of [true, false]) {
+  const copy = restoreGame(JSON.parse(saved), {}, options)
+  const actors = copy.processor(engine)
+  const caster = actors.actor('Mage')
+  if (hit) {
+    const sent = caster.send({ tag: 'Hit.Physical' })
+    if (sent.status !== 'Succeeded' || sent.notificationErrors.length)
+      throw Error(JSON.stringify(sent))
+  }
+  copy.advanceTo(13)
+  console.log(JSON.stringify([
+    caster.read('Mana'), actors.actor('Ogre').read('Health'),
+    actors.actor('Scout').read('Health'), actors.actor('Ally').read('Health'),
+  ]))
+  copy.dispose()
+}
+```
+
+피격 분기는 `[50,282,300,300]`, 완주 분기는 `[10,65,200,300]`을 출력합니다. 완주한 주 대상은 직접 피해 90과 폭발 피해 100, 화상 피해 45를 받습니다. 화상은 6초부터 만료 시각인 10초까지 매초 9씩 들어갑니다. 아군은 폭발에 맞지 않습니다.
+
+### 선언을 조합하고 검사하기
+
+- `ability`, `effect`, `compose`에서 ID를 생략할 수 있습니다. 같은 내용에는 같은 로컬 ID를 부여하지만 편집하면 ID가 달라집니다. 저장·배포할 콘텐츠에는 예제처럼 고정 ID를 주고, 번역할 표시 이름은 `name`으로 지정하세요.
+- `sequence`는 순서대로 실행합니다. `parallel`은 모든 분기가, `race`는 한 분기가 끝나면 다음 단계로 넘어갑니다. 각 분기에 다시 순차·병렬·경합을 넣을 수 있습니다. 동시에 시작하는 분기는 선언 순서로 실행하며, 같은 시각에 깨어나는 타이머는 등록 순서를 따릅니다. 경합이 끝나면 남은 대기를 취소합니다. 먼저 확정된 기여와 지불은 유지합니다.
+- `transaction`은 지불과 보상 범위를 묶습니다. `pay(cost('Paper', 2), cost('Ink', 1))`은 두 자원이 모두 충분할 때만 차감합니다. 첫 지불이 분기 바깥에 있으면 시전 수락 때도 검사합니다. 나중에 비용이 모자라면 그 자리에서 중단합니다. `currentPayment()`는 가장 가까운 지불을 가리킵니다. `interrupt`로 지정한 신호에만 `onInterrupt`가 적용됩니다. 대상 소멸이나 일반 취소는 지불을 되돌리지 않습니다.
+- `damage(target(), 12)`는 주 대상의 `Health`를 12 낮춥니다. `change(self(), 'Books', 1)`은 소유자의 `Books`를 1 높입니다. `every`와 `explosion` 안에서는 적용 대상이 이미 정해져 있어 `damage(3)` 또는 `change('Books', 1)`처럼 씁니다.
+- `radius(5)`는 주 대상 중심에서 시전자와 진영이 다른 개체를 찾습니다. `radius(5, { center: self(), relation: 'ally', limit: 2 })`처럼 중심과 진영, 최대 수를 바꿀 수 있습니다. `body.center`에 숫자 대신 속성 이름을 쓰면 적중 직전에 현재 좌표를 읽습니다. 두 구체가 접해도 포함하며, 거리와 개체 번호 순으로 고릅니다. `api.selectArea(mage, ogre, { radius: 5, relation: 'enemy' })`로 같은 규칙을 미리 볼 수 있습니다. 시전자와 중심 대상에 `body`가 필요합니다.
+- `compose`는 원본을 보존하고 편집을 순서대로 적용합니다. 반복을 펼치기 전의 본문을 검색하며 참조한 효과 안으로 들어가지 않습니다. `modify(damage, multiply(1.5))`는 원본의 직접 피해만 바꿉니다. 대상이 여럿이면 `named('Pulse', damage(target(), 12))`로 이름을 붙이고 `modify(byLabel('Pulse'), multiply(1.5))`로 지정하세요. `remove`, `replace`, `append`도 사용할 수 있습니다.
+- `spells.read`와 `spells.readEdit`은 JSON이나 YAML을 파싱한 값을 검사합니다. `spells.schema.toJSONSchema()`와 `spells.editSchema.toJSONSchema()`로 편집기용 스키마를 얻습니다. `spells.libraryResult(...recipes)`는 잘못된 필드와 합성 오류를 `error.code`와 `error.path`로 반환합니다. 외부 효과·속성 참조와 확장 등록은 `compileGameResult`에서 검사합니다.
+- `spells.inspect(FireRitual).instructions`의 `cursor`, `path`, `iterations`는 실행 위치를 원본 단계와 0부터 시작하는 반복 번호에 연결합니다. `spells.library`는 일반 `cast`와 `effect` 정의를 만들고, `spells.install`은 기존 콘텐츠에 추가합니다. 부모와 파생본을 함께 등록하면 `inspectAbility(plan.ir, { kind: 'Ability', id: 'Fire.Ancient' })`에서 계보를 볼 수 있습니다. 같은 ID의 동일한 화상은 한 번만 등록합니다.
+- 시전 하나의 프로그램은 반복과 중첩 적용을 펼친 뒤 최대 512개 명령입니다. 대기 시간은 1µs에서 24시간 사이의 정수 마이크로초로 지정합니다. `spells.install`은 기본으로 `scheduling: 'deadlines'`를 사용해 가장 이른 작업·효과 예약 시각마다 공통 시계를 진행합니다. 한 게임플레이 프로세서에 설치한 모든 능력에 적용됩니다. 기존 호스트의 갱신 구간에서만 처리하려면 설치할 콘텐츠에 `scheduling: 'sample'`을 지정하세요.
+
+저장소 루트에서 `node --import tsx examples/phoenix/demo.ts`를 실행하면 피격·침묵·완주 여섯 분기를 비교할 수 있습니다. `npm run test:gameplay`는 각 결제와 화상 주기의 복원을 검사하고, `npm run test:consumer`는 이 예제를 별도 설치본에서 검사합니다.
