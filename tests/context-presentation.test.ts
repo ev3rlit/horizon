@@ -3,9 +3,17 @@ import test from 'node:test'
 import { parse, stringify } from 'yaml'
 import { read, set, compileContexts } from '../src/engine/context'
 import { extractCatalog, openMessages } from '../src/engine/localization'
-import { bindScreen, localizeUI, Screen, textLayout, type Presentation } from '../src/engine/ui'
+import {
+  bindScreen,
+  localizeUI,
+  Screen,
+  textLayout,
+  type Presentation,
+  type ScreenBindings,
+} from '../src/engine/ui'
 import { book, inventory, program, binding } from '../examples/reactive-context/declaration'
 import { catalogueSource, inventoryTree } from '../examples/reactive-context/source'
+import { asIssue } from '../src/engine/result'
 
 test('the checked-in catalog matches the authoring tree, including an explicit caption shared with the label', () => {
   assert.deepEqual(extractCatalog(catalogueSource, book.catalog).catalog, book.catalog)
@@ -67,6 +75,38 @@ test('TS, JSON and YAML preserve declarations, the rendered branch, its inputs a
   }
 })
 
+test('invalid screen dependencies and locale tags reject before a frame or subscription is published', () => {
+  const live = compileContexts(
+    {
+      ...program,
+      inputs: [...program.inputs, { id: 'malformed', type: 'string', default: 'ko_KR' }],
+    },
+    book.operations,
+  ).create()
+  const scope = live.open({ id: 'player' })
+  const ui = new Screen()
+  ui.commit(inventory.tree)
+  const initial = ui.layouts
+  const invalid: [ScreenBindings, string, string[]][] = [
+    [{ ...binding, watch: ['missing'] }, 'context.missing', ['read', 'missing']],
+    [{ ...binding, locale: 'malformed' }, 'ui.context', ['player', 'malformed']],
+  ]
+  for (const [config, code, path] of invalid) {
+    assert.throws(
+      () => bindScreen(ui, scope, config),
+      (error) => {
+        const failure = asIssue(error)
+        assert.equal(failure.code, code)
+        assert.deepEqual(failure.path, path)
+        return true
+      },
+    )
+    assert.equal(ui.layouts, initial)
+    assert.equal(ui.presentation, undefined)
+    assert.equal(live.stats().subscriptions, 0)
+  }
+  live.dispose()
+})
 test('word wrapping preserves emoji and combining sequences and reports a single cluster too wide to render', () => {
   const style: Presentation = {
     version: 1,

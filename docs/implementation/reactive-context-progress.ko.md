@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:02 KST · 5단계 추가 검증 · 잘못된 화면 연결 거절
+
+- `e7c613ba`에서 추가 감시 키에 `missing`을 넣으면 기존에는 첫 화면을 그린 뒤 등록이 끝났다(`final/red-bind.log`). `bindScreen`이 모든 감시 키를 조회하고 번역 계층의 언어 태그 검사기를 공유한다.
+- `node --import tsx --test tests/context-presentation.test.ts tests/context-inventory.test.ts tests/context-impact.test.ts` 14/14 및 `npm run check` 통과(`final/bind*.log`). `context.missing`과 `ui.context` 경로를 각각 확인했다. 거절 시 첫 프레임·배치·구독 수에 변화가 없다.
+- 다음은 `npm --prefix packages/cli run test:consumer`에서 배포한 인벤토리 예제와 CLI 결과를 대조한다.
+
 ## 2026-12-23 04:01 KST · 패키지 검증 · 설치된 SDK의 공개 예제 네 개
 
 - 격리본에서 기존 배포 파일의 스키마 10개를 확인한 후 문서 부재로 실패했다(`final/red-installed.log`). `scripts/core-package.mjs`의 문서 목록에 `docs/features/reactive-context/api.ko.md`를 추가했다.
