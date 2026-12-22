@@ -156,6 +156,25 @@ export function checked<T>(schema: z.ZodType<T>, input: unknown, path: SourcePat
 export const read = (input: unknown) => checked(schema, input)
 export const readAbility = (input: unknown): Ability => checked(ability, input)
 export const readEffect = (input: unknown): Effect => checked(effect, input)
+export type Parts<T> = [id: string, first: T, ...rest: T[]] | [first: T, ...rest: T[]]
+
+/** Local recipes can go straight into apply/compose without a global
+ * counter. Hash the schema-normalized data in field order. A collision
+ * cannot silently alias two different definitions: the library compares
+ * the definitions themselves. Public, persistent content should name IDs. */
+export function identify<T extends Recipe>(
+  id: string | undefined,
+  parse: (data: unknown) => T,
+  data: object,
+): T {
+  const recipe = parse({ ...data, id: id ?? 'Local' })
+  if (id !== undefined) return recipe
+  const text = JSON.stringify(recipe)
+  let key = 14695981039346656037n
+  for (let i = 0; i < text.length; i++)
+    key = BigInt.asUintN(64, (key ^ BigInt(text.charCodeAt(i))) * 1099511628211n)
+  return parse({ ...recipe, id: 'Local.' + recipe.kind + '.' + key.toString(36) })
+}
 export function problem(code: string, path: SourcePath, message: string): never {
   throw new EngineFault(issue('spells.' + code, { phase: 'compile', path, message }))
 }

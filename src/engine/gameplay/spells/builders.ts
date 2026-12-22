@@ -5,6 +5,7 @@ import type { WaitCondition } from '../abilities/suspension.js'
 import {
   readAbility,
   readEffect,
+  identify,
   problem,
   type Ability,
   type Destination,
@@ -12,6 +13,7 @@ import {
   type EffectPart,
   type Impact,
   type Payment,
+  type Parts,
   type Price,
   type Refund,
   type Signal,
@@ -97,15 +99,24 @@ export const every = (seconds: Seconds, ...changes: [Impact, ...Impact[]]) =>
   fragment({ kind: 'every', seconds, changes })
 export const stack = (options: Omit<Extract<EffectPart, { kind: 'stack' }>, 'kind'>) =>
   fragment({ kind: 'stack', ...options })
-export const effect = (id: string, ...parts: [EffectPart, ...EffectPart[]]): Effect =>
-  readEffect({ version: 1, kind: 'effect', id, parts })
+export function effect(...[first, ...rest]: Parts<EffectPart>): Effect {
+  const id = typeof first === 'string' ? first : undefined
+  return identify(id, readEffect, {
+    version: 1,
+    kind: 'effect',
+    parts: id === undefined ? [first, ...rest] : rest,
+  })
+}
 
 export const name = (value: string) => fragment({ kind: 'name', value })
 type Tag = ReturnType<typeof grantTag>
 export const whileCasting = (...grants: [Tag, ...Tag[]]) => fragment({ kind: 'whileCasting', grants })
 export const onComplete = (...steps: Sequence) => fragment({ kind: 'onComplete', steps })
 export type AbilityPart = Step | ReturnType<typeof name | typeof whileCasting | typeof onComplete>
-export function ability(id: string, ...parts: [AbilityPart, ...AbilityPart[]]): Ability {
+export function ability(...[first, ...rest]: Parts<AbilityPart>): Ability {
+  const id = typeof first === 'string' ? first : undefined
+  const parts = typeof first === 'string' ? rest : [first, ...rest]
+  checkTree(parts)
   const steps: Step[] = [],
     tags: string[] = [],
     completion: Step[] = []
@@ -126,10 +137,9 @@ export function ability(id: string, ...parts: [AbilityPart, ...AbilityPart[]]): 
         steps.push(part)
     }
   }
-  return readAbility({
+  return identify(id, readAbility, {
     version: 1,
     kind: 'ability',
-    id,
     steps,
     ...(title !== undefined && { name: title }),
     ...(tags.length && { whileCasting: tags }),

@@ -3,11 +3,13 @@ import { attempt, type SourcePath } from '../../result.js'
 import { change, damage, type onComplete } from './builders.js'
 import {
   checked,
+  identify,
   identifier,
   problem,
   readAbility,
   stepSchema,
   type Ability,
+  type Parts,
   type Step,
 } from './model.js'
 
@@ -105,7 +107,9 @@ function apply(
 
 /** Select in source space, before loop expansion. An applied effect is a
  * separate definition, never an implicit part of the selection. */
-export function compose(source: Ability, id: string, ...edits: [Edit, ...Edit[]]): Ability {
+export function compose(source: Ability, ...[first, ...restEdits]: Parts<Edit>): Ability {
+  const id = typeof first === 'string' ? first : undefined
+  const edits = typeof first === 'string' ? restEdits : [first, ...restEdits]
   const base = readAbility(source)
   if (id === base.id) problem('DuplicateAbility', ['id'], 'A derivative must have a distinct identity')
   const changes = checked(z.array(editSchema).min(1), edits, ['edits'])
@@ -160,14 +164,13 @@ export function compose(source: Ability, id: string, ...edits: [Edit, ...Edit[]]
     if (!found) problem('UnknownSelection', at, 'No source step matches this edit')
   }
   const { onComplete: _, ...rest } = base
-  return readAbility({
+  return identify(id, readAbility, {
     ...rest,
-    id,
     ...(name && { name }),
     steps,
     ...(completion.length && { onComplete: completion }),
     origin: { from: base.id, paths },
   })
 }
-export const composeResult = (source: Ability, id: string, ...edits: [Edit, ...Edit[]]) =>
-  attempt(() => compose(source, id, ...edits), 'compile', 'spells.invalid')
+export const composeResult = (source: Ability, ...edits: Parts<Edit>) =>
+  attempt(() => compose(source, ...edits), 'compile', 'spells.invalid')

@@ -116,3 +116,73 @@ test('ambiguous, stale and ill-typed edits fail atomically and identify the fail
     TypeError,
   )
 })
+
+test('the short form supports anonymous inline effects and derivatives with deterministic, portable IDs', () => {
+  function declare() {
+    const burning = s.effect(
+      s.duration(s.seconds(5)),
+      s.every(s.seconds(1), s.damage(3)),
+      s.stack({ by: s.source, maximum: 3 }),
+      s.grantTag('State.Burning'),
+      s.cue('Fire.Flame'),
+    )
+    const ritual = s.ability(
+      s.name('불사조의 심판'),
+      s.whileCasting(s.grantTag('State.Channeling')),
+      s.sequence(
+        s.cue('Fire.Raise'),
+        s.repeat(
+          3,
+          s.transaction(
+            s.pay(s.mana(10)),
+            s.race(
+              s.after(s.seconds(1)),
+              s.interrupt(s.onEvent('Hit')),
+              s.interrupt(s.onTag('State.Silenced')),
+            ),
+            s.onInterrupt(s.refund(s.currentPayment())),
+            s.damage(s.target(), 12),
+          ),
+        ),
+        s.cooldown(s.seconds(8)),
+        s.apply(s.target(), burning, { stacks: 3 }),
+      ),
+    )
+    const ancient = s.compose(
+      ritual,
+      s.replace(s.repeatCount(3), s.repeatCount(5)),
+      s.modify(s.damage, s.multiply(1.5)),
+      s.append(s.onComplete(s.explosion(s.radius(5), s.damage(100)))),
+    )
+    return { burning, ritual, ancient }
+  }
+  const { burning, ritual, ancient } = declare()
+  s.ability(s.name('Created elsewhere'), s.cue('Tick'))
+  assert.deepEqual(declare(), { burning, ritual, ancient })
+  assert.notEqual(ritual.id, ancient.id)
+  assert.equal(ancient.origin?.from, ritual.id)
+  const body = (side: string) => ({ center: [0, 0, 0] as const, radius: 1, side })
+  const data = s.install(
+    {
+      definitions: [
+        attributeSet('Stock', { id: 'Mana', base: 60, min: 0 }, { id: 'Health', base: 300, min: 0 }),
+      ],
+      actors: [
+        { id: 'Caster', attributes: ['Stock'], grants: [ancient.id], body: body('A') },
+        { id: 'Aim', attributes: ['Stock'], body: body('B') },
+      ],
+    },
+    ritual,
+    ancient,
+  )
+  assert.equal(data.definitions.filter((d) => (d as { id: string }).id === burning.id).length, 1)
+  const mod = AbilityRuntime.processor()
+  const sim = compileGame(gameplay(parse(stringify(data))), { processors: [mod] }).create()
+  const actor = sim.processor(mod).actor('Caster'),
+    target = sim.processor(mod).actor('Aim')
+  assert.equal(actor.tryActivate(actor.readGrants()[0], target).status, 'Succeeded')
+  for (let i = 1; i <= 10; i++) sim.advanceTo(i)
+  assert.equal(target.read('Health'), 65)
+  assert.equal(actor.read('Mana'), 10)
+  sim.dispose()
+})
