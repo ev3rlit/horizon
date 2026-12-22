@@ -2,6 +2,11 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 04:39 KST · 라이브 호스트의 종료와 명령 수명
+
+- 렌더링 시험은 `256e18d0`에 커밋했다. 이 시점의 작업본을 별도 디렉터리에 복사해 최종 회귀 검증을 시작했다(`matrix1/exit.tsv`). 타입 검사·빌드·독립 스키마 종료 0.
+- `live-control-red.log`에서 세션 파일 삭제 후 빈 디렉터리가 남는 것을 확인했다. 호스트는 직접 만든 빈 경로만 정리하고 종료를 중복 호출할 수 있다. `node tests/multi-world-live.mjs` 종료 0(`live-control2.log`). 빌드한 CLI의 구조화된 장착 입력을 저장하고 복제본만 한 틱 진행했을 때 장착 1회, 원본 불변이었다. 처리 중 소유 탭 연결을 잃은 요청은 `world.offline`, 편집기 연결은 코드 1001로 닫혔다. 다음은 멀티 월드 전용 통합 회귀 명령을 연결한다.
+
 ## 2026-12-23 04:36 KST · 브라우저 부하와 WebGL 복구
 
 - 공유 슬롯과 경로는 `18f50b97`이다. `node tests/multi-world-render.mjs` 종료 0. M1 Max Metal, 1440×900, 배율 1에서 전투·장비 추가·망루 추가를 순환했다. 같은 저장본을 매번 복원하고 30프레임 예열 후 120개 간격을 세 번 관측했다. 9구간(153~159틱) 모두 같은 틱의 헤드리스 전투와 일치했다.
