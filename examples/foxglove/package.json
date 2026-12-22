@@ -6,6 +6,8 @@
     "dev": "vite --host 127.0.0.1 --port 5186",
     "build": "tsc --noEmit && vite build --outDir ../../artifacts/foxglove --emptyOutDir && node standalone.mjs",
     "test": "node --import tsx --test game.test.ts models.test.ts checkpoint.test.ts",
-    "smoke": "node smoke.mjs"
+    "smoke": "node smoke.mjs",
+    "playtest": "node playtest.mjs",
+    "balance": "node --import tsx balance.ts"
   }
 }

@@ -50,8 +50,15 @@ npm --prefix examples/foxglove run dev
 npm --prefix examples/foxglove test
 npm --prefix examples/foxglove run build
 npm --prefix examples/foxglove run smoke
+npm --prefix examples/foxglove run playtest
+npm --prefix examples/foxglove run balance
 ```
 
 빌드하면 `artifacts/foxglove/`에 정적 사이트와 오프라인 단일 파일 `Foxglove.html`을 생성합니다. 단일 파일은 브라우저에서 바로 열 수 있습니다.
 
 모델 회귀 검사는 이식 전 메시 24개의 위치·법선·색상을 [기준값](meshes.json)과 비교합니다. 절댓값이 10⁻¹⁰ 미만인 성분은 0으로 처리합니다. 게임 단위 테스트는 강화 비용, 피해, 이동 경계, 제단, 조합, 보스와 승패 재현성을 검사합니다. 브라우저 검사는 빌드 후 설치된 Chrome으로 실행합니다. 다른 Chromium을 쓰려면 `CHROMIUM_PATH`에 실행 파일 경로를 지정합니다. 오프라인 시작, 키보드와 포인터 입력, 강화 선택, 세로 화면과 보스전 캡처를 검사하며 이미지는 `artifacts/foxglove-checks/`에 저장합니다.
+
+
+`playtest`는 네트워크를 끈 새 Chrome 프로필에서 배포 HTML을 직접 엽니다. 마우스와 키보드로 가시 돌진과 여우불을 조합하고, 축복 선택과 3번째 웨이브에서 저장 후 브라우저를 완전히 닫았다가 재개합니다. 승리·패배·재도전 결과와 입력, 화면을 `artifacts/foxglove-runs/`에 남깁니다. 애니메이션 프레임의 시간을 앞당겨 진행하므로 실제 프레임 속도 측정과 구분합니다. 경로는 `GAME_HTML`, `GAME_OUTPUT`으로 지정할 수 있습니다.
+
+`balance`는 시드 41~52마다 제자리, 원형 이동과 첫 선택 반복, 적과 투사체에 반응하는 돌진과 조합 선택을 비교합니다. 제자리도 카드가 뜨면 첫 장을 받아 진행합니다. 각 판의 체력, 피해, 레벨과 선택한 강화를 JSON으로 출력합니다.
