@@ -269,6 +269,7 @@ export async function measure(session, name, play, { record = false, ready, prep
       memory: totalmem(),
       os: platform() + ' ' + release(),
       ...session.journal.findLast((e) => e.open).open,
+      surfaces: await session.surfaces(),
     },
     video,
     started,
@@ -293,6 +294,7 @@ export async function measure(session, name, play, { record = false, ready, prep
   await writeFile(join(output, name + '.json'), JSON.stringify({ summary, ...data }, null, 2))
   console.log(name, JSON.stringify(summary))
   assert.ok(summary.frameMs.n > 5 && inputs.length && sounds.length)
+  assert.ok(summary.machine.surfaces.length, 'no observed drawing context')
   assert.deepEqual(session.errors, [])
   return summary
 }

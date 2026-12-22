@@ -9,6 +9,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 
 function observe(controlled) {
+  // Track only real context requests. Never create a probe context on a
+  // game's canvas, or retain an offscreen canvas across a restart.
+  const contexts = new WeakMap()
+  const getContext = HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext = function (type, ...options) {
+    const context = getContext.call(this, type, ...options)
+    if (context) contexts.set(this, { type, context })
+    return context
+  }
   const audio = { started: 0, live: 0, peak: 0 }
   for (const type of [OscillatorNode, AudioBufferSourceNode]) {
     const start = type.prototype.start
@@ -21,6 +30,27 @@ function observe(controlled) {
     }
   }
   const state = { audio, frames: 0, now: 0 }
+  Object.defineProperty(state, 'surfaces', {
+    value: () =>
+      [...document.querySelectorAll('canvas')].flatMap((canvas) => {
+        const current = contexts.get(canvas)
+        if (!current) return []
+        const { type, context } = current
+        const box = canvas.getBoundingClientRect()
+        const ext = context.getExtension?.('WEBGL_debug_renderer_info')
+        return [
+          {
+            canvas: canvas.id || 'canvas',
+            type,
+            renderer: context.constructor.name,
+            pixels: [canvas.width, canvas.height],
+            css: [box.width, box.height],
+            attributes: context.getContextAttributes?.(),
+            ...(ext && { adapter: context.getParameter(ext.UNMASKED_RENDERER_WEBGL) }),
+          },
+        ]
+      }),
+  })
   window.playback = state
   if (!controlled) return
   const pending = new Map()
@@ -36,6 +66,22 @@ function observe(controlled) {
     for (const [number, fn] of [...pending]) {
       if (pending.delete(number)) fn(state.now)
     }
+  }
+}
+
+async function browserGraphics(context) {
+  const browser = context.browser()
+  if (!browser) return null
+  const system = await browser.newBrowserCDPSession()
+  try {
+    const { gpu } = await system.send('SystemInfo.getInfo')
+    return {
+      renderer: gpu.auxAttributes?.glRenderer,
+      canvas2d: gpu.featureStatus?.['2d_canvas'],
+      rasterization: gpu.featureStatus?.rasterization,
+    }
+  } finally {
+    await system.detach()
   }
 }
 export async function offline(game, options = {}) {
@@ -99,21 +145,19 @@ export async function offline(game, options = {}) {
       await page.goto(target, { waitUntil: 'load' })
       await page.evaluate(() => document.fonts.ready.then(() => true))
       if (controlled) await session.advance(0)
-      const machine = await page.evaluate(() => {
-        const gl = document.createElement('canvas').getContext('webgl2')
-        const ext = gl?.getExtension('WEBGL_debug_renderer_info')
-        const adapter = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : null
-        gl?.getExtension('WEBGL_lose_context')?.loseContext()
-        return {
-          adapter,
-          browser: navigator.userAgent,
-          width: innerWidth,
-          height: innerHeight,
-          dpr: devicePixelRatio,
-        }
-      })
+      const machine = await page.evaluate(() => ({
+        browser: navigator.userAgent,
+        width: innerWidth,
+        height: innerHeight,
+        dpr: devicePixelRatio,
+      }))
+      machine.graphics = await browserGraphics(context)
+      machine.surfaces = await session.surfaces()
       log({ open: machine, controlled })
       assert.deepEqual(errors, [])
+    },
+    async surfaces() {
+      return page.evaluate(() => window.playback.surfaces())
     },
     async advance(ms = 100, count = 1) {
       await page.evaluate(
@@ -147,6 +191,7 @@ export async function offline(game, options = {}) {
       await page.screenshot({ path: join(output, name + '.png'), timeout: 10000 })
       log({
         capture: name,
+        surfaces: await session.surfaces(),
         playback: await page.evaluate(() => ({ ...window.playback, step: undefined })),
       })
     },
