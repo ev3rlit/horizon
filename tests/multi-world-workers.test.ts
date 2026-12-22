@@ -124,3 +124,67 @@ test('worker pool: abort retires busy lanes; an invalid replay does not poison t
     await pool.close()
   }
 })
+
+test('worker messages reuse equal snapshots and return only mutable game and scene state', async () => {
+  const { worldPool } = await import('../src/engine/worlds/pool')
+  const { evaluator } = await import('../src/engine/worlds/worker')
+  const arena = plan.ir.definitions[0].game
+  const simulation = compileWorlds({
+    version: 1,
+    definitions: [
+      {
+        id: 'duel',
+        game: arena,
+        scenes: [
+          { id: 'left', scene: 'tower' },
+          { id: 'right', scene: 'tower' },
+        ],
+      },
+    ],
+    scenes: [{ id: 'tower', game: arena }],
+  })
+  const host = simulation.create()
+  const root = host.instantiate('duel', 'game')
+  host.start(root)
+  const a = host.snapshot(root)
+  host.advance(1)
+  const b = host.snapshot(root)
+  host.close()
+  const messages: { plan: boolean; checkpoint: boolean }[] = []
+  const replies: unknown[] = []
+  const pool = worldPool(1, (_, receive) => {
+    const run = evaluator(1)
+    return {
+      send(message) {
+        messages.push({ plan: !!message.ir, checkpoint: !!message.saved })
+        const reply = structuredClone(run(structuredClone(message)))
+        replies.push(structuredClone(reply))
+        receive(reply)
+      },
+      async terminate() {},
+    }
+  })
+  try {
+    for (const saved of [a, structuredClone(a), b]) {
+      const jobs = actions.slice(0, 2)
+      const actual = await evaluateWorlds(simulation, saved, jobs, { pool })
+      const serial = await evaluateWorlds(simulation, saved, jobs)
+      assert.deepEqual(actual.results, serial.results)
+      assert.ok(JSON.stringify(actual.results) === JSON.stringify(serial.results), 'same wire order')
+      assert.ok(Object.isFrozen(actual.results[0].snapshot.scenes[0].simulation.game))
+    }
+    assert.deepEqual(
+      messages.map((m) => m.plan),
+      [true, false, false, false, false, false],
+    )
+    assert.deepEqual(
+      messages.map((m) => m.checkpoint),
+      [true, false, false, false, true, false],
+    )
+    for (const reply of replies) {
+      assert.doesNotMatch(JSON.stringify(reply), /"game":/)
+    }
+  } finally {
+    await pool.close()
+  }
+})

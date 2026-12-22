@@ -2,6 +2,7 @@ import { attempt, EngineFault, issue } from '../result.js'
 import { compileWorlds, type WorldPlan } from './index.js'
 import type { JobMessage, WorkerReply } from './pool.js'
 import type { WorldSnapshot } from './snapshot.js'
+import { pack } from './transfer.js'
 
 export function evaluator(thread: number) {
   let plan: WorldPlan | undefined, previous: WorldSnapshot | undefined
@@ -16,7 +17,7 @@ export function evaluator(thread: number) {
       if (!plan || !previous) throw new EngineFault(issue('world.workerMissing'))
       const local = plan.create()
       try {
-        const result = local.replay(previous, replay)
+        const result = pack(local.replay(previous, replay))
         return { result, thread, computeMs: performance.now() - start }
       } finally {
         local.close()

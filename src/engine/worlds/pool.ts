@@ -1,11 +1,13 @@
+import { sameData } from '../declarations.js'
 import { EngineFault, issue, type Result } from '../result.js'
 import type { WorldPlan } from './index.js'
 import type { WorldReplay, ReplayResult } from './replay.js'
 import type { WorldSnapshot } from './snapshot.js'
 import { cancelled, type WorldRun } from './evaluate.js'
+import { unpack, type WorkerResult } from './transfer.js'
 
 export type JobMessage = { ir?: WorldPlan['ir']; saved?: WorldSnapshot; replay: WorldReplay }
-export type WorkerReply = Result<{ result: ReplayResult; computeMs: number; thread: number }>
+export type WorkerReply = Result<{ result: WorkerResult; computeMs: number; thread: number }>
 type Reply = Omit<WorldRun, 'id'> & { result: ReplayResult }
 type Port = { send(data: JobMessage): void; idle?(): void; terminate(): Promise<void> }
 type Start = (
@@ -79,6 +81,9 @@ export function worldPool(size: number, start: Start) {
       const lane = lanes.get(slot) ?? open(slot)
       if (lane.current) throw fault('Busy')
       const reused = lane.ir === ir
+      // Validation detaches a fresh, frozen copy for every evaluation. Compare
+      // content across batches and keep the identity fast path within one batch.
+      const reusedSnapshot = reused && sameData(lane.saved, saved)
       return new Promise<Reply>((resolve, reject) => {
         function abort() {
           retire(slot, lane, cancelled())
@@ -98,11 +103,26 @@ export function worldPool(size: number, start: Start) {
               reject(new EngineFault(reply.error))
               return
             }
+            let result: ReplayResult
+            try {
+              result = unpack(reply.value.result, saved)
+            } catch (error) {
+              retire(slot, lane, error)
+              reject(error)
+              return
+            }
             lane.completed++
             lane.ir = ir
             lane.saved = saved
             lane.thread = reply.value.thread
-            resolve({ ...reply.value, slot, elapsedMs: performance.now() - started, reused })
+            resolve({
+              ...reply.value,
+              result,
+              slot,
+              elapsedMs: performance.now() - started,
+              reused,
+              reusedSnapshot,
+            })
           },
           reject(error) {
             done()
@@ -113,7 +133,7 @@ export function worldPool(size: number, start: Start) {
           lane.port.send({
             replay,
             ...(!reused && { ir }),
-            ...((!reused || lane.saved !== saved) && { saved }),
+            ...(!reusedSnapshot && { saved }),
           })
         } catch (error) {
           retire(slot, lane, error)
