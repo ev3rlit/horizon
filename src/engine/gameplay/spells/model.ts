@@ -1,0 +1,161 @@
+import { z } from 'zod'
+import { exactTicks } from '../../chrono/ticks.js'
+import { timeUnit } from '../../composition/schema.js'
+import { checkTree, freeze } from '../../declarations.js'
+import { EngineFault, issue, schemaIssue, type SourcePath } from '../../result.js'
+import { areaSchema } from '../abilities/area.js'
+import { conditionSchema } from '../abilities/suspension.js'
+import { tag } from '../abilities/tags.js'
+
+/** Use the same identifier alphabet as the definition registry, including
+ * its pinned Unicode version. Display names never serve as lookup keys. */
+export const identifier = z.string().refine((value) => {
+  try {
+    tag(value)
+    return true
+  } catch {
+    return false
+  }
+}, 'Invalid gameplay identifier')
+const display = z.string().trim().min(1)
+const interval = timeUnit.refine(
+  (n) => n > 0 && exactTicks(n) !== undefined,
+  'Expected a positive whole number of microseconds',
+)
+const count = z.int().min(1).max(512)
+const receiver = z.enum(['owner', 'target'])
+const area = areaSchema.extend({ kind: z.literal('area'), center: receiver })
+const destination = z.union([receiver, area])
+export type Destination = Readonly<z.infer<typeof destination>>
+const damage = z.strictObject({ kind: z.literal('damage'), amount: z.number().positive() })
+const change = z.strictObject({ kind: z.literal('change'), attribute: identifier, delta: z.number() })
+const impact = z.discriminatedUnion('kind', [damage, change])
+export type Impact = Readonly<z.infer<typeof impact>>
+const grant = z.strictObject({ kind: z.literal('grantTag'), tag: identifier })
+const cue = z.strictObject({ kind: z.literal('cue'), tag: identifier })
+const effectPart = z.discriminatedUnion('kind', [
+  grant,
+  cue,
+  damage,
+  change,
+  z.strictObject({ kind: z.literal('duration'), seconds: interval }),
+  z.strictObject({ kind: z.literal('every'), seconds: interval, changes: z.array(impact).min(1) }),
+  z.strictObject({
+    kind: z.literal('stack'),
+    by: z.enum(['source', 'target']),
+    maximum: z.int().positive(),
+    overflow: z.enum(['Deny', 'Refresh']).optional(),
+  }),
+])
+export type EffectPart = Readonly<z.infer<typeof effectPart>>
+const header = { version: z.literal(1), id: identifier }
+const effect = z.strictObject({
+  ...header,
+  kind: z.literal('effect'),
+  parts: z.array(effectPart).min(1),
+})
+export type Effect = Readonly<Omit<z.infer<typeof effect>, 'parts'> & { parts: readonly EffectPart[] }>
+const cost = z.strictObject({ attribute: identifier, amount: z.number().positive() })
+const pay = z.strictObject({ kind: z.literal('pay'), costs: z.array(cost).min(1) })
+const refund = z.strictObject({ kind: z.literal('refund'), payment: z.literal('current') })
+export type Price = Readonly<z.infer<typeof cost>>
+export type Payment = Readonly<{ kind: 'pay'; costs: readonly Price[] }>
+export type Refund = Readonly<z.infer<typeof refund>>
+
+const wait = z.strictObject({
+  kind: z.literal('wait'),
+  until: conditionSchema.superRefine((c, ctx) => {
+    if (c.kind === 'delay' && !interval.safeParse(c.seconds).success)
+      ctx.addIssue({ code: 'custom', path: ['seconds'], message: 'Invalid cast interval' })
+    const key = 'tag' in c ? 'tag' : 'attribute' in c ? 'attribute' : undefined
+    if (key && !identifier.safeParse(Reflect.get(c, key)).success)
+      ctx.addIssue({ code: 'custom', path: [key], message: 'Invalid gameplay identifier' })
+  }),
+})
+export type Signal = Readonly<z.infer<typeof wait>>
+const direct = { to: destination, cue: identifier.optional() }
+const apply = z.strictObject({
+  kind: z.literal('apply'),
+  to: destination,
+  effect: z.union([identifier, effect]),
+  stacks: count.optional(),
+  onDenied: z.enum(['skip', 'stop']).optional(),
+})
+const actions = [
+  cue,
+  wait,
+  damage.extend(direct),
+  change.extend(direct),
+  z.strictObject({ kind: z.literal('interrupt'), signal: wait }),
+  z.strictObject({ kind: z.literal('cooldown'), seconds: interval, tag: identifier.optional() }),
+] as const
+type Action =
+  | Readonly<z.infer<(typeof actions)[number]>>
+  | Readonly<Omit<z.infer<typeof apply>, 'effect'> & { effect: string | Effect }>
+
+export type Step =
+  | Action
+  | { readonly kind: 'sequence' | 'parallel' | 'race'; readonly steps: readonly Step[] }
+  | { readonly kind: 'repeat'; readonly count: number; readonly steps: readonly Step[] }
+  | {
+      readonly kind: 'transaction'
+      readonly payment: Payment
+      readonly steps: readonly Step[]
+      readonly onInterrupt?: Refund
+    }
+  | { readonly kind: 'named'; readonly label: string; readonly step: Step }
+
+export const stepSchema: z.ZodType<Step> = z.lazy(() =>
+  z.discriminatedUnion('kind', [
+    ...actions,
+    apply,
+    z.strictObject({ kind: z.literal('sequence'), steps: z.array(stepSchema).min(1) }),
+    z.strictObject({ kind: z.enum(['parallel', 'race']), steps: z.array(stepSchema).min(2).max(64) }),
+    z.strictObject({ kind: z.literal('repeat'), count, steps: z.array(stepSchema).min(1) }),
+    z.strictObject({
+      kind: z.literal('transaction'),
+      payment: pay,
+      steps: z.array(stepSchema).min(1),
+      onInterrupt: refund.optional(),
+    }),
+    z.strictObject({ kind: z.literal('named'), label: identifier, step: stepSchema }),
+  ]),
+)
+const origin = z.strictObject({
+  from: identifier,
+  paths: z.array(z.array(z.union([z.string().min(1), z.int().nonnegative()])).min(1)).min(1),
+})
+const ability = z.strictObject({
+  ...header,
+  kind: z.literal('ability'),
+  name: display.optional(),
+  whileCasting: z.array(identifier).min(1).optional(),
+  steps: z.array(stepSchema).min(1),
+  onComplete: z.array(stepSchema).min(1).optional(),
+  origin: origin.optional(),
+})
+export type Ability = Readonly<{
+  version: 1
+  kind: 'ability'
+  id: string
+  name?: string
+  whileCasting?: readonly string[]
+  steps: readonly Step[]
+  onComplete?: readonly Step[]
+  origin?: { readonly from: string; readonly paths: readonly (readonly (string | number)[])[] }
+}>
+export type Recipe = Effect | Ability
+export const schema: z.ZodType<Recipe> = z.discriminatedUnion('kind', [ability, effect])
+
+export function checked<T>(schema: z.ZodType<T>, input: unknown, path: SourcePath = []): T {
+  checkTree(input)
+  const parsed = schema.safeParse(input)
+  if (!parsed.success) throw new EngineFault(schemaIssue(parsed.error, path))
+  return freeze(parsed.data)
+}
+export const read = (input: unknown) => checked(schema, input)
+export const readAbility = (input: unknown): Ability => checked(ability, input)
+export const readEffect = (input: unknown): Effect => checked(effect, input)
+export function problem(code: string, path: SourcePath, message: string): never {
+  throw new EngineFault(issue('spells.' + code, { phase: 'compile', path, message }))
+}

@@ -1,0 +1,95 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { parse, stringify } from 'yaml'
+import { z } from 'zod'
+import { spells as s } from '../../src/engine/gameplay/index.js'
+import { EngineFault } from '../../src/engine/result.js'
+
+const ready = s.onEvent('Machine.Ready')
+const recipe = s.ability(
+  'Press',
+  s.name('종이 만들기'),
+  s.whileCasting(s.grantTag('Busy')),
+  s.sequence(
+    s.cue('Belt'),
+    s.repeat(
+      2,
+      s.transaction(
+        s.pay(s.cost('Stock', 3)),
+        s.race(s.parallel(ready, s.after(s.seconds(1))), s.interrupt(s.onTag('Blocked'))),
+        s.onInterrupt(s.refund(s.currentPayment())),
+        s.change(s.self(), 'Paper', 1),
+      ),
+    ),
+    s.apply(s.self(), s.effect('Wet', s.duration(s.seconds(2)), s.grantTag('Drying'))),
+  ),
+)
+test('structured fragments survive JSON, YAML and schema export without functions or aliases', () => {
+  for (const source of [recipe, JSON.parse(JSON.stringify(recipe)), parse(stringify(recipe))]) {
+    const result = s.read(source)
+    assert.deepEqual(result, recipe)
+    assert.ok(result !== source && Object.isFrozen(result))
+    assert.ok(result.kind === 'ability' && Object.isFrozen(result.steps[0]))
+  }
+  assert.ok(Object.isFrozen(ready.until))
+  const data = z.toJSONSchema(s.schema)
+  assert.ok(JSON.stringify(data).includes('transaction'))
+  const input = { kind: 'tag', tag: 'Heating' } as const
+  const step = s.wait(input)
+  assert.ok(!Object.isFrozen(input))
+  assert.notEqual(step.until, input)
+})
+test('the plain-data boundary rejects executable, cyclic, sparse or overly deep sources before schema recursion', () => {
+  let inspected = false
+  const bad = {
+    get title() {
+      inspected = true
+      return 'forbidden'
+    },
+  }
+  assert.throws(() => s.read(bad), TypeError)
+  assert.equal(inspected, false)
+  assert.throws(() => s.read({ ...recipe, callback: () => {} }), TypeError)
+  const cycle: unknown[] = []
+  cycle.push(cycle)
+  assert.throws(() => s.read(cycle), RangeError)
+  assert.throws(() => s.read(new Array(100)), TypeError)
+  let nested: unknown = ready
+  for (let i = 0; i < 70; i++) nested = { kind: 'sequence', steps: [nested] }
+  assert.throws(() => s.read({ ...recipe, steps: [nested] }), RangeError)
+})
+test('schema diagnostics point at exact time, tags, identifiers and unknown action fields', () => {
+  const invalid = (input: unknown, ...path: (string | number)[]) =>
+    assert.throws(
+      () => s.read(input),
+      (error) => {
+        assert.ok(error instanceof EngineFault)
+        assert.equal(error.data.code, 'schema.invalid')
+        assert.deepEqual(error.path, path)
+        return true
+      },
+    )
+  invalid({ ...recipe, id: 'Not a key' }, 'id')
+  invalid({ ...recipe, steps: [s.after(s.seconds(0.0000001))] }, 'steps', 0, 'until', 'seconds')
+  invalid({ ...recipe, steps: [s.onTag('Enemy..Old')] }, 'steps', 0, 'until', 'tag')
+  invalid({ ...recipe, steps: [{ ...ready, debug: true }] }, 'steps', 0)
+  invalid({ ...recipe, steps: [s.repeat(0, ready)] }, 'steps', 0, 'count')
+  invalid({ ...recipe, steps: [s.damage(s.target(), -1)] }, 'steps', 0, 'amount')
+  invalid({ ...recipe, steps: [{ kind: 'race', steps: [ready] }] }, 'steps', 0, 'steps')
+  invalid({ ...recipe, version: 42 }, 'version')
+})
+// Negative contracts compile along with regular consumers.
+if (false) {
+  // @ts-expect-error duration values use the engine's Seconds unit
+  s.after(1)
+  // @ts-expect-error a naked magnitude has no recipient
+  s.ability('Bad', s.damage(3))
+  // @ts-expect-error a periodic change does not accept a second destination
+  s.every(s.seconds(1), s.damage(s.self(), 1))
+  // @ts-expect-error a missing payment cannot be silently inferred
+  s.transaction(ready, s.change(s.self(), 'Time', 2))
+  // @ts-expect-error a race requires at least two arms
+  s.race(ready)
+  // @ts-expect-error an onInterrupt clause has meaning only within a transaction
+  s.sequence(s.onInterrupt(s.refund(s.currentPayment())))
+}
