@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { parse, stringify } from 'yaml'
+import { compileGame } from '../../src/engine/composition/index.js'
+import {
+  AbilityRuntime,
+  attributeSet,
+  gameplay,
+  inspectAbility,
+  spells as s,
+} from '../../src/engine/gameplay/index.js'
+
+const mark = s.effect('Brand', s.duration(s.seconds(3)), s.every(s.seconds(1), s.damage(2)))
+const base = s.ability(
+  'Branding',
+  s.name('낙인'),
+  s.named('Warmup', s.cue('Fire.Raise')),
+  s.repeat(3, s.sequence(s.after(s.seconds(1)), s.named('Pulse', s.damage(s.target(), 12)))),
+  s.apply(s.target(), mark),
+)
+const replacements = [
+  s.name('큰 낙인'),
+  s.replace(s.repeatCount(3), s.repeatCount(5)),
+  s.modify(s.damage, s.multiply(1.5)),
+  s.append(s.onComplete(s.explosion(s.radius(5), s.damage(100)))),
+] as const
+const other = s.compose(base, 'Greater', ...replacements)
+const third = s.compose(
+  other,
+  'Quiet',
+  s.remove(s.byLabel('Warmup')),
+  s.modify(s.byLabel('Pulse'), s.multiply(2)),
+  s.replace(s.byStep('apply'), s.cue('Bell')),
+)
+const magnitudes = (ability: s.Ability) =>
+  s.inspect(ability).effects.map((e) => e.data.modifiers?.[0].magnitude)
+const scalar = (value: number) => ({ kind: 'Scalar', value })
+test('semantic edits affect one authored node before expansion and never mutate a shared effect', () => {
+  assert.deepEqual(magnitudes(base), [scalar(-12), scalar(-2)])
+  assert.deepEqual(magnitudes(other), [scalar(-18), scalar(-2), scalar(-100)])
+  assert.deepEqual(magnitudes(third), [scalar(-36), scalar(-100)])
+  assert.equal(s.inspect(base).instructions.filter((i) => i.step.op === 'wait').length, 3)
+  assert.equal(s.inspect(other).instructions.filter((i) => i.step.op === 'wait').length, 5)
+  assert.deepEqual(other.origin?.paths, [
+    ['name'],
+    ['steps', 1, 'count'],
+    ['steps', 1, 'steps', 0, 'steps', 1, 'step', 'amount'],
+    ['onComplete', 0],
+  ])
+  assert.equal(other.name, '큰 낙인')
+  assert.equal(third.name, other.name)
+  assert.equal(base.name, '낙인')
+  assert.ok(Object.isFrozen(base.steps[1]) && Object.isFrozen(other.origin?.paths[2]))
+  assert.equal(s.inspect(third).instructions.filter((i) => i.step.op === 'cue').length, 1)
+  assert.deepEqual(s.inspect(other).instructions.at(-1)?.path, ['onComplete', 0])
+  const applied = s.inspect(other).instructions.at(-1)?.step
+  assert.ok(applied?.op === 'apply')
+  assert.deepEqual(applied.area, { radius: 5, relation: 'enemy' })
+})
+test('the original, a derivative and its derivative link as independent definitions with ancestry', () => {
+  const mod = AbilityRuntime.processor()
+  const content = s.install(
+    { definitions: [attributeSet('Stats', { id: 'Health', base: 300 })] },
+    third,
+    base,
+    other,
+  )
+  const plan = compileGame(gameplay(content), { processors: [mod] })
+  const inspected = inspectAbility(plan.ir, { kind: 'Ability', id: 'Quiet' })
+  assert.equal(inspected.root, base.id)
+  assert.deepEqual(
+    inspected.ancestors.map((a) => a.from),
+    ['Greater', 'Branding'],
+  )
+  assert.deepEqual(inspected.ancestors[1].paths, other.origin?.paths)
+  assert.equal(content.definitions.filter((e) => (e as { id: string }).id === 'Brand').length, 1)
+  const standalone = s.library(third)
+  assert.deepEqual(standalone.origins, [])
+  assert.equal(s.inspect(third).recipe.origin?.from, 'Greater')
+})
+test('serialized edits replay without callable selectors or positional paths', () => {
+  for (const values of [JSON.parse(JSON.stringify(replacements)), parse(stringify(replacements))]) {
+    const [head, ...rest] = values.map(s.readEdit)
+    assert.deepEqual(s.compose(base, 'Greater', head, ...rest), other)
+    assert.deepEqual(values[2].match, { kind: 'step', step: 'damage' })
+  }
+  const ore = s.ability('Mine', s.change(s.self(), 'Ore', 4))
+  const rich = s.compose(ore, 'Rich', s.modify(s.change, s.multiply(3)), s.append(s.cue('Rock')))
+  assert.deepEqual(magnitudes(rich), [scalar(12)])
+  assert.deepEqual(magnitudes(ore), [scalar(4)])
+  assert.deepEqual(s.inspect(rich).instructions.at(-1)?.step, { op: 'cue', tag: 'Rock' })
+})
+test('ambiguous, stale and ill-typed edits fail atomically and identify the failing selector', () => {
+  const before = JSON.stringify(other)
+  const fail = (code: string, first: s.Edit, ...rest: s.Edit[]) => {
+    const result = s.composeResult(other, 'Broken', first, ...rest)
+    assert.ok(!result.ok)
+    assert.equal(result.error.code, code)
+    return result.error.path
+  }
+  assert.deepEqual(
+    fail('spells.AmbiguousSelection', s.name('변경'), s.modify(s.damage, s.multiply(2))),
+    ['edits', 1, 'match'],
+  )
+  assert.deepEqual(fail('spells.UnknownSelection', s.replace(s.repeatCount(3), s.repeatCount(7))), [
+    'edits',
+    0,
+    'match',
+  ])
+  fail('spells.InvalidSelection', s.modify(s.byLabel('Warmup'), s.multiply(1.5)))
+  fail('schema.invalid', s.remove(s.byStep('wait')), s.remove(s.byLabel('Pulse')))
+  assert.equal(JSON.stringify(other), before)
+  assert.equal(s.composeResult(base, base.id, s.name('복사')).ok, false)
+  assert.throws(
+    () => s.readEdit({ kind: 'modify', match: () => true, operation: s.multiply(2) }),
+    TypeError,
+  )
+})

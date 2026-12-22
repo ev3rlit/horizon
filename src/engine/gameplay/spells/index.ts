@@ -20,3 +20,19 @@ export {
 } from './model.js'
 export { library, libraryResult, install, inspect, type Library } from './library.js'
 export type { Instruction } from './program.js'
+export {
+  compose,
+  composeResult,
+  repeatCount,
+  byLabel,
+  byStep,
+  multiply,
+  modify,
+  replace,
+  remove,
+  append,
+  readEdit,
+  editSchema,
+  type Edit,
+  type Selector,
+} from './edit.js'

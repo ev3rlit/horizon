@@ -1,0 +1,173 @@
+import { z } from 'zod'
+import { attempt, type SourcePath } from '../../result.js'
+import { change, damage, type onComplete } from './builders.js'
+import {
+  checked,
+  identifier,
+  problem,
+  readAbility,
+  stepSchema,
+  type Ability,
+  type Step,
+} from './model.js'
+
+const count = z.strictObject({ kind: z.literal('repeatCount'), count: z.int().min(1).max(512) })
+const label = z.strictObject({ kind: z.literal('label'), label: identifier })
+const byKind = z.strictObject({ kind: z.literal('step'), step: z.string().min(1) })
+const selector = z.discriminatedUnion('kind', [count, label, byKind])
+const scale = z.strictObject({ kind: z.literal('multiply'), factor: z.number().positive() })
+export const editSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('name'), value: z.string().trim().min(1) }),
+  z.strictObject({ kind: z.literal('replaceCount'), match: count, value: count }),
+  z.strictObject({ kind: z.literal('replace'), match: selector, value: stepSchema }),
+  z.strictObject({ kind: z.literal('modify'), match: selector, operation: scale }),
+  z.strictObject({ kind: z.literal('remove'), match: selector }),
+  z.strictObject({
+    kind: z.literal('append'),
+    to: z.enum(['steps', 'onComplete']),
+    steps: z.array(stepSchema).min(1),
+  }),
+])
+export type Selector = Readonly<z.infer<typeof selector>>
+export type Edit = Readonly<z.infer<typeof editSchema>>
+type Count = z.infer<typeof count>
+type SelectorInput = Selector | typeof damage | typeof change
+
+export const repeatCount = (value: number) => checked(count, { kind: 'repeatCount', count: value })
+export const byLabel = (value: string) => checked(label, { kind: 'label', label: value })
+export const byStep = (kind: Step['kind']) => checked(byKind, { kind: 'step', step: kind })
+export const multiply = (factor: number) => checked(scale, { kind: 'multiply', factor })
+export const readEdit = (input: unknown): Edit => checked(editSchema, input)
+
+// Function references are conveniences only at this boundary. No callback
+// or function name is recorded, invoked, or needed to replay the edits.
+function select(input: SelectorInput) {
+  if (input === damage) return byStep('damage')
+  if (input === change) return byStep('change')
+  return checked(selector, input)
+}
+export function replace(match: Count, value: Count): Edit
+export function replace(match: SelectorInput, value: Step): Edit
+export function replace(input: SelectorInput, value: Count | Step): Edit {
+  const match = select(input)
+  return readEdit({ kind: value.kind === 'repeatCount' ? 'replaceCount' : 'replace', match, value })
+}
+export const modify = (match: SelectorInput, operation: z.infer<typeof scale>) =>
+  readEdit({ kind: 'modify', match: select(match), operation })
+export const remove = (match: SelectorInput) => readEdit({ kind: 'remove', match: select(match) })
+export const append = (action: Step | ReturnType<typeof onComplete>) =>
+  action.kind === 'onComplete'
+    ? readEdit({ kind: 'append', to: 'onComplete', steps: action.steps })
+    : readEdit({ kind: 'append', to: 'steps', steps: [action] })
+
+function matches(step: Step, match: Selector) {
+  switch (match.kind) {
+    case 'label':
+      return step.kind === 'named' && step.label === match.label
+    case 'step':
+      return step.kind === match.step
+    case 'repeatCount':
+      return step.kind === 'repeat' && step.count === match.count
+  }
+}
+type Transformation = Extract<Edit, { match: Selector }>
+function apply(
+  step: Step,
+  edit: Transformation,
+  path: SourcePath,
+  paths: SourcePath[],
+): Step | undefined {
+  switch (edit.kind) {
+    case 'remove':
+      paths.push(path)
+      return
+    case 'replace':
+      paths.push(path)
+      return edit.value
+    case 'replaceCount':
+      if (step.kind !== 'repeat') problem('InvalidSelection', path, 'Expected a repeat')
+      paths.push([...path, 'count'])
+      return { ...step, count: edit.value.count }
+    case 'modify': {
+      const k = edit.operation.factor
+      if (step.kind === 'damage') {
+        paths.push([...path, 'amount'])
+        return { ...step, amount: step.amount * k }
+      }
+      if (step.kind === 'change') {
+        paths.push([...path, 'delta'])
+        return { ...step, delta: step.delta * k }
+      }
+      problem('InvalidSelection', path, 'Multiply selects a damage or change step')
+    }
+  }
+}
+
+/** Select in source space, before loop expansion. An applied effect is a
+ * separate definition, never an implicit part of the selection. */
+export function compose(source: Ability, id: string, ...edits: [Edit, ...Edit[]]): Ability {
+  const base = readAbility(source)
+  if (id === base.id) problem('DuplicateAbility', ['id'], 'A derivative must have a distinct identity')
+  const changes = checked(z.array(editSchema).min(1), edits, ['edits'])
+  const paths: SourcePath[] = []
+  let steps = base.steps,
+    completion = base.onComplete ?? [],
+    name = base.name
+  for (const [index, edit] of changes.entries()) {
+    if (edit.kind === 'name') {
+      name = edit.value
+      paths.push(['name'])
+      continue
+    }
+    if (edit.kind === 'append') {
+      if (edit.to === 'steps') {
+        paths.push(['steps', steps.length])
+        steps = [...steps, ...edit.steps]
+      } else {
+        paths.push(['onComplete', completion.length])
+        completion = [...completion, ...edit.steps]
+      }
+      continue
+    }
+    let found = false
+    const at = ['edits', index, 'match']
+    const visitList = (list: readonly Step[], path: SourcePath): Step[] =>
+      list.flatMap((item, i) => visit(item, [...path, i]) ?? [])
+    const visit = (step: Step, path: SourcePath): Step | undefined => {
+      const selected = matches(step, edit.match)
+      if (selected) {
+        if (found)
+          problem('AmbiguousSelection', at, 'More than one source step matches. Select a unique label.')
+        found = true
+      }
+      // Visit the old subtree even for replacements. A second match
+      // inside it is ambiguous too. Never visit replacement data.
+      if (step.kind === 'named') {
+        const child = visit(step.step, [...path, 'step'])
+        if (selected && edit.match.kind === 'label' && edit.kind !== 'remove') {
+          const next = apply(step.step, edit, [...path, 'step'], paths)
+          return next && { ...step, step: next }
+        }
+        if (!selected) return child && { ...step, step: child }
+      } else if ('steps' in step) {
+        const children = visitList(step.steps, [...path, 'steps'])
+        if (!selected) return { ...step, steps: children }
+      }
+      return selected ? apply(step, edit, path, paths) : step
+    }
+    steps = visitList(steps, ['steps'])
+    completion = visitList(completion, ['onComplete'])
+    if (!found) problem('UnknownSelection', at, 'No source step matches this edit')
+  }
+  const { onComplete: _, ...rest } = base
+  return readAbility({
+    ...rest,
+    id,
+    ...(name && { name }),
+    steps,
+    ...(completion.length && { onComplete: completion }),
+    origin: { from: base.id, paths },
+  })
+}
+export const composeResult = (source: Ability, id: string, ...edits: [Edit, ...Edit[]]) =>
+  attempt(() => compose(source, id, ...edits), 'compile', 'spells.invalid')
