@@ -1,7 +1,7 @@
 // Exercise the actual npm payload from outside the repository. Missing
 // entry points or accidental imports of source files must fail here.
 import { execFileSync } from 'node:child_process'
-import { cp, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
@@ -16,8 +16,15 @@ try {
     }),
   )
   assert.ok(pack.files.every(({ path }) => /^(dist\/|package\.json$|README\.md$|LICENSE)/.test(path)))
+  const payload = pack.files
+    .map((file) => file.path)
+    .filter((path) => path.startsWith('dist/'))
+    .sort()
+  assert.deepEqual(payload, ['dist/index.d.ts', 'dist/index.js', 'dist/path.d.ts', 'dist/path.js'])
   await mkdir(target, { recursive: true })
   execFileSync('tar', ['-xf', join(cwd, pack.filename), '-C', target, '--strip-components=1'])
+  const manifest = JSON.parse(await readFile(join(target, 'package.json'), 'utf8'))
+  assert.deepEqual(Object.keys(manifest.exports), ['.'])
   await cp('node_modules/everlight-engine', join(modules, 'everlight-engine'), {
     recursive: true,
     dereference: true,
@@ -27,11 +34,11 @@ try {
   await writeFile(
     join(cwd, 'usage.mts'),
     `
- import {compose, query, lower, path, type Module} from '@everlight/compose'
- import {defense, defaultKeys, type Order, type Defense} from '@everlight/compose/defense'
+ import {compose, query, lower, path, type Module, series} from '@everlight/compose'
  const kit:Module=compose(query('answer',42))
- const order:Order<Defense & {keys:typeof defaultKeys}>={op:'cast',lane:'road'}
- if(!defense || order.op!=='cast'||lower(kit).views.answer!==42||path([[0,0],[1,0]]).length!==1) throw Error('Invalid payload')
+ const delivery=series(2,3,10,{amount:7})[1]
+ const total:number=delivery.at+delivery.amount
+ if(total!==20 || lower(kit).views.answer!==42 || path([[0,0],[1,0]]).length!==1) throw Error('Invalid payload')
  `,
   )
   execFileSync(
@@ -50,7 +57,7 @@ try {
   execFileSync(process.execPath, ['usage.mjs'], { cwd, stdio: 'inherit' })
   // Repeat the actual scenarios using only the published entry points.
   await cp('tests', join(cwd, 'tests'), { recursive: true })
-  execFileSync(process.execPath, ['--test', 'tests/compose.test.mjs', 'tests/defense.test.mjs'], {
+  execFileSync(process.execPath, ['--test', 'tests/compose.test.mjs', 'tests/schedule.test.mjs'], {
     cwd,
     stdio: 'inherit',
   })

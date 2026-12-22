@@ -28,14 +28,15 @@ const program = lower(rainy, { interval: 1_000_000, active: state('open') })
 - `moduleSchema`는 버전 1 JSON을 검사합니다. 같은 종류의 중복 이름, 존재하지 않는 편집 대상과 잘못된 시계는 오류입니다. 단계의 실행 순서는 초기화, 각 간격의 before, 엔진 시간 갱신, after입니다.
 - `lower`의 결과는 엔진의 `rows.Program`입니다. 상태 스키마와 외부 연산 포트를 선언한 `rows.rules`에 연결하고 `compileGame`으로 실행합니다. 포트 구현과 세션은 JSON에 포함되지 않습니다. 다른 환경에서는 같은 의미의 포트가 필요합니다.
 
-## 경로 방어 게임
+## 도메인에 독립적인 조합
 
-선택 진입점 `@everlight/compose/defense`는 경로별 출현, 이동, 건설, 지원 효과, 표적 선택, 동시 사격, 보상과 승패를 조합합니다. [단일 도로 예제](tests/defense.test.mjs)와 [Saltwake](../../examples/saltwake/game.ts)의 맵, 유닛, 능력, 비용과 문구는 각 게임이 소유합니다.
+[배송과 정산 예제](tests/schedule.test.mjs)는 물품 입고 시각을 선언하고 같은 잔액을 기준으로 여러 수령인의 정산 금액을 확정합니다.
 
-1. `path`와 `group`으로 경로와 대열을 만듭니다. `satisfies Defense`와 `defaultKeys` 또는 리터럴 키를 쓰면 주문에 허용되는 경로와 건물 이름이 추론됩니다. `defenseSchema`가 JSON 입력도 검사합니다.
-2. `defense(config, loadout)`에 공격 목록, 효과 목록과 경로 능력을 전달합니다. 기본 포격은 GAS의 `impact` 계약을 사용합니다. 기본 규칙은 기지 하나, 건물 두 단계, 경로 능력 한 슬롯을 전제로 합니다.
-3. `scenario(config)`는 편집 가능한 모듈을 만듭니다. 단계 추가나 교체 후 `defense(config, loadout, edited)`로 별도 게임을 만듭니다. 설정 자체가 바뀌면 새 설정으로 모듈을 다시 생성하세요. 다른 장르는 루트 조합 함수에서 시작할 수 있습니다.
-4. `open(game, snapshot?, seed?)`이 실행을 열고 `forecast(session, order, steps)`는 같은 계획의 복제본만 진행합니다. 사용이 끝나면 `session.run.dispose()`를 호출합니다. 저장본은 실행 계획에 결합되므로 게임 버전 간 변환은 해당 게임이 명시합니다.
+- `series(count, start, step, payload)`는 지정한 간격으로 데이터 행을 생성합니다. `at`는 예약된 시각 필드입니다. `sorted`로 정렬한 뒤 `due`에 현재 시각과 저장되는 커서 필드를 전달하면 도래한 행마다 한 번씩 효과를 실행합니다. 목록은 처리 중에 순서가 바뀌지 않아야 합니다.
+- `project`, `where`, `first`, `some`은 질의의 입력과 결과를 연결합니다. `batch`는 쓰기 전에 질의 결과 전체를 계산합니다. 계산한 수치는 고정되며 행 참조는 원래 대상을 가리킵니다. 효과는 순서대로 실행합니다.
+- `crosses(previous, current, threshold)`는 값이 기준 미만에서 기준 이상으로 바뀔 때 참입니다.
+- `speculate(open, inspect)`는 실행 측에서 동기적으로 비교할 분기를 열고 검사 종료 시 모두 해제합니다. 저장본과 분기 생성 함수는 호출자가 제공합니다. 이 함수는 실행 선언에 포함되지 않습니다.
+- `path`와 `pointAt`은 평면상의 곡선을 누적 거리로 조회합니다. 어떤 객체가 어떤 속도로 움직일지는 호출자가 결정합니다.
 
 ## 저장소에서 검증하기
 

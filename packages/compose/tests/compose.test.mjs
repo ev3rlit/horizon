@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { rows, records, compileGame } from 'everlight-engine/composition'
 import {
   compose,
+  path,
+  pointAt,
   command,
   stage,
   lower,
@@ -90,4 +92,27 @@ test('a new rule inherits its anchor phase and observes ordered writes after a J
     /Duplicate/,
   )
   assert.throws(() => compose({ ...garden, version: 2 }))
+})
+
+test('a sampled path is plain data and can be queried independently of any simulation', () => {
+  const curve = JSON.parse(
+    JSON.stringify(
+      path([
+        [0, 0],
+        [5, 0],
+        [10, 0],
+      ]),
+    ),
+  )
+  assert.deepEqual(pointAt(curve, -1), { x: 0, y: 0 })
+  assert.deepEqual(pointAt(curve, 6), { x: 6, y: 0 })
+  assert.deepEqual(pointAt(curve, 99), { x: 10, y: 0 })
+  assert.throws(
+    () =>
+      path([
+        [0, 0],
+        [0, 0],
+      ]),
+    /Degenerate/,
+  )
 })

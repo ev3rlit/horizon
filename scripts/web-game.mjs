@@ -2,7 +2,7 @@
 // Keep the compiler cache local to this game; no sibling game or root dist is read.
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync } from 'node:fs'
-import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import './prepare-engine.mjs'
@@ -26,6 +26,8 @@ if (entry.dependencies?.['@everlight/compose'] === 'file:../../packages/compose'
     execFileSync('npm', ['run', 'build'], { cwd: source, stdio: 'inherit' })
     await mkdir(target, { recursive: true })
     await writeFile(marker, 'Generated from the local composition package.\n')
+    // Drop removed exports from the generated distribution on upgrades.
+    await rm(join(target, 'dist'), { recursive: true, force: true })
     await cp(join(source, 'dist'), join(target, 'dist'), { recursive: true })
     await copyFile(join(source, 'package.json'), join(target, 'package.json'))
   }
