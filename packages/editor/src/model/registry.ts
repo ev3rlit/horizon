@@ -2,6 +2,7 @@ import { changeWorkspace, type Pair, type Workspace, type Tool, type Layout } fr
 import { sameData } from '../../../../src/engine/declarations'
 import { reject } from './edit'
 import { authorTools } from '../panels/game-tools'
+import { contextPanel } from '../panels/context'
 import { propertyPanel, rowsOf } from '../panels/controls'
 import { declarePanel, type PanelDefinition, type Values } from '../panels/definition'
 export { declarePanel } from '../panels/definition'
@@ -67,7 +68,7 @@ export const catalog = Object.fromEntries(
 ) as Record<string, PanelDefinition>
 
 type Library = { definitions?: PanelDefinition[] }
-export const builtins = [...Object.values(catalog), propertyPanel, ...authorTools]
+export const builtins = [...Object.values(catalog), propertyPanel, ...authorTools, contextPanel]
 export class PanelRegistry {
   private definitions = new Map<string, Map<number, PanelDefinition>>()
   constructor(extra: PanelDefinition[] = []) {
