@@ -14,6 +14,7 @@ import {
   type WorldInput,
   type WorldSnapshot,
 } from './snapshot.js'
+import { Requests, type Journal } from './replay.js'
 import { Profile } from './profile.js'
 import { WorldClock } from './clock.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
@@ -39,6 +40,8 @@ export function reject(code: string, handle?: WorldHandle, operation?: string): 
 }
 
 export class Instance {
+  readonly requests?: Requests
+  recording?: Journal
   readonly profile: Profile
   readonly placements: Placements
   readonly outputs = receivers<[WorldOutput]>()
@@ -56,17 +59,27 @@ export class Instance {
     private report: (problem: EngineIssue) => void,
     saved?: WorldSnapshot,
   ) {
+    if (saved?.mode === 'prediction') this.requests = new Requests()
     this.profile = new Profile(handle)
     this.clock = new WorldClock(def.spec.clock)
     const onEmit = (output: Output, scene?: Placement) => {
       this.profile.record(this.simulation.tick, 'output', output.name, scene?.id)
+      const value = Object.freeze({ ...output })
+      if (this.recording || this.requests) {
+        const row = Object.freeze({ output: value, ...(scene && { scene: scene.id }) })
+        this.recording?.requests.add(row)
+        if (this.requests) {
+          this.requests.add(row)
+          return
+        }
+      }
       if (!scene) router.publish(handle, output)
       try {
         this.outputs.deliver(
           Object.freeze({
             world: handle,
             ...(scene && { scene }),
-            output: Object.freeze({ ...output }),
+            output: value,
           }),
         )
       } catch (error) {
@@ -110,6 +123,10 @@ export class Instance {
       throw error
     }
   }
+  live(operation: string) {
+    if (this.requests) reject('isolated', this.handle, operation)
+    return this
+  }
   transition(status: WorldStatus) {
     this.status = status
     this.profile.record(this.simulation.tick, 'lifecycle', status)
@@ -133,6 +150,7 @@ export class Instance {
       value: data,
       ...(target && { target: { id: target.id, generation: target.generation } }),
     })
+    this.recording?.post(this.clock.steps, this.inbox[this.inbox.length - 1])
   }
   cancelScene(name: string) {
     for (let i = this.inbox.length - 1; i >= 0; i--)
@@ -194,6 +212,7 @@ export class Instance {
       ])
     return freeze<WorldSnapshot>({
       profile: 'composition-v1',
+      mode: this.requests ? 'prediction' : 'live',
       policy: policyOf(this.def),
       kind: 'everlight.world' as const,
       version: 1 as const,
@@ -207,6 +226,7 @@ export class Instance {
     })
   }
   dispose() {
+    this.recording = undefined
     this.context.dispose()
     this.inbox.length = 0
     this.outputs.clear()

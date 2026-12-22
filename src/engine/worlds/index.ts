@@ -41,3 +41,12 @@ export type WorldPlan = ReturnType<typeof compileWorlds>
 export type { WorldTrace } from './profile.js'
 
 export { worldSnapshotSchema, readWorldSnapshot, type WorldSnapshot } from './snapshot.js'
+export { diffWorlds, type WorldChange } from './diff.js'
+export {
+  worldReplaySchema,
+  readWorldReplay,
+  type WorldRecording,
+  type WorldReplay,
+  type ReplayResult,
+  type WorldRequest,
+} from './replay.js'

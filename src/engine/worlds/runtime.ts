@@ -4,6 +4,7 @@ import { asIssue, EngineFault, type EngineIssue } from '../result.js'
 import type { ContextRuntime, ContextScope, ContextChange } from '../context/index.js'
 import { openContext, inspectContext } from './contexts.js'
 import { readWorldSnapshot, validateRestore, type WorldSnapshot } from './snapshot.js'
+import { Journal, play, type ReplayResult, type WorldRecording } from './replay.js'
 import { schedule, type FrameBudget } from './scheduler.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
 import { Router, type Connection } from './routes.js'
@@ -140,6 +141,12 @@ export class WorldRuntime<T = unknown> {
   /** Validate an unpublished candidate before releasing any current owner.
    * A replacement must present the exact handle it expects to supersede. */
   restore(data: unknown, name: string, replace?: WorldHandle) {
+    return this.#recover(data, name, replace, false)
+  }
+  fork(data: unknown, name: string) {
+    return this.#recover(data, name, undefined, true)
+  }
+  #recover(data: unknown, name: string, replace: WorldHandle | undefined, prediction: boolean) {
     return this.#mutate(() => {
       if (!id.safeParse(name).success) reject('name')
       const old = replace ? this.#get(replace) : undefined
@@ -150,6 +157,12 @@ export class WorldRuntime<T = unknown> {
         const saved = readWorldSnapshot(data)
         const def = this.project.definition(saved.definition)
         validateRestore(this.project, def, saved)
+        if (prediction) {
+          if (saved.status !== 'paused' && saved.status !== 'running')
+            reject('transition', undefined, 'fork')
+          saved.status = 'paused'
+          saved.mode = 'prediction'
+        }
         next = this.#prepare(def, name, saved.simulation.seed, saved)
       } catch (error) {
         const reason = asIssue(error, 'validation', 'world.snapshot')
@@ -163,7 +176,7 @@ export class WorldRuntime<T = unknown> {
   }
   reset(handle: WorldHandle) {
     return this.#mutate(() => {
-      const old = this.#get(handle)
+      const old = this.#get(handle).live('reset')
       const next = this.#prepare(old.def, handle.id, old.simulation.initialSeed)
       return this.#install(next, old)
     })
@@ -181,6 +194,7 @@ export class WorldRuntime<T = unknown> {
     return {
       handle,
       definition: world.def.spec.id,
+      mode: world.requests ? ('prediction' as const) : ('live' as const),
       status: world.status,
       ...world.clock.save(),
       lag: world.clock.due ? world.clock.elapsed - world.clock.position : 0,
@@ -242,8 +256,41 @@ export class WorldRuntime<T = unknown> {
     this.#idle()
     return this.#get(handle).snapshot()
   }
+  requests(handle: WorldHandle) {
+    const requests = this.#get(handle).requests
+    if (!requests) reject('transition', handle, 'requests')
+    return requests.read()
+  }
+  replay(data: unknown, source: unknown): ReplayResult {
+    this.#idle()
+    const isolated = new WorldRuntime(this.project, {})
+    try {
+      return play(isolated, data, source)
+    } finally {
+      isolated.close()
+    }
+  }
+  record(handle: WorldHandle) {
+    this.#idle()
+    const world = this.#get(handle)
+    world.require('record', 'paused', 'running')
+    if (world.recording || world.clock.policy.mode !== 'fixed') reject('recording', handle)
+    const journal = (world.recording = new Journal(world.snapshot()))
+    return Object.freeze({
+      finish: (): WorldRecording => {
+        this.#idle()
+        if (world.recording !== journal) reject('recording', handle)
+        world.recording = undefined
+        if (world.status === 'failed') reject('recording', handle)
+        return journal.finish(world.clock.steps)
+      },
+      cancel: () => {
+        if (world.recording === journal) world.recording = undefined
+      },
+    })
+  }
   subscribe(handle: WorldHandle, listener: (message: WorldOutput) => void) {
-    return this.#get(handle).outputs.subscribe(listener)
+    return this.#get(handle).live('subscribe').outputs.subscribe(listener)
   }
   post(handle: WorldHandle, event: string, value: EventValue = 1, target?: WorldEntity) {
     this.#idle()
@@ -251,7 +298,11 @@ export class WorldRuntime<T = unknown> {
   }
   connect(route: string, from: WorldHandle, to: WorldHandle) {
     this.#idle()
-    return this.#router.connect(this.project.route(route), this.#get(from), this.#get(to))
+    return this.#router.connect(
+      this.project.route(route),
+      this.#get(from).live('connect'),
+      this.#get(to).live('connect'),
+    )
   }
   connections() {
     return this.#router.list()
@@ -280,7 +331,7 @@ export class WorldRuntime<T = unknown> {
   resume(handle: WorldHandle) {
     this.#idle()
     const world = this.#get(handle)
-    world.require('resume', 'paused')
+    world.live('resume').require('resume', 'paused')
     world.transition('running')
   }
   stop(handle: WorldHandle) {
@@ -316,7 +367,7 @@ export class WorldRuntime<T = unknown> {
   place(handle: WorldHandle, scene: string, name: string, replace?: Placement) {
     return this.#mutate(() => {
       const world = this.#get(handle)
-      world.require('place', 'ready', 'running', 'paused')
+      world.live('place').require('place', 'ready', 'running', 'paused')
       const next = world.placements.place(
         scene,
         name,
@@ -324,6 +375,7 @@ export class WorldRuntime<T = unknown> {
         world.status !== 'ready',
         replace,
       )
+      if (world.recording) world.recording.invalidated = true
       if (replace) world.cancelScene(name)
       return next
     })
@@ -331,7 +383,8 @@ export class WorldRuntime<T = unknown> {
   unload(scene: Placement) {
     this.#mutate(() => {
       const world = this.#get(scene.world)
-      world.placements.unload(scene)
+      world.live('unload').placements.unload(scene)
+      if (world.recording) world.recording.invalidated = true
       world.cancelScene(scene.id)
     })
   }
@@ -344,7 +397,7 @@ export class WorldRuntime<T = unknown> {
   }
   async openView(handle: WorldHandle, spec: ViewSpec, mount: MountView<T>) {
     this.#idle()
-    return this.#views.open(handle, this.#get(handle).def.spec.assets, spec, mount)
+    return this.#views.open(handle, this.#get(handle).live('view').def.spec.assets, spec, mount)
   }
   render(view: WorldView) {
     this.#mutate(() => {

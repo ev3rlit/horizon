@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:16 KST · 5단계 · 분기, 재생, 상태 차이
+
+- 저장과 복원은 `21480d50`에 커밋했다. `diffWorlds`가 없는 첫 실패(`red-fork.log`) 이후 예측은 정지 상태의 수동 분기로 만들었다. 연결, 효과 구독, 뷰 장착, 자동 재개를 차단하고 발생한 출력은 제한된 요청 목록에 남긴다. 고정 틱의 상대 순서로 기록하며 이미 수신한 메시지는 송신자가 사라져도 재생된다.
+- 공격·방어 결과 체력 93과 100, 예측 동안 파일·네트워크 쓰기 대조군 0회, 원본 실행에서 각 1회였다. 두 분기 해제 후 원본 캡처가 같고, 녹화한 입력의 미처리 꼬리까지 일치했다. 월드·기존 재생·스냅샷 44/44, 전용 타입 검사·코어 선언 빌드 통과(`step5-fork-all.log`, `step5f-types.log`, `step5f-decl.log`).
+- 다음은 `node --import tsx --test tests/multi-world-workers.test.ts`로 실제 작업자 풀에서 직렬 대조와 충돌 처리, 종료를 확인한다.
+
 ## 2026-12-23 03:13 KST · 5단계 · 저장과 복원
 
 - 컨텍스트와 프로파일러는 `93716313`에 커밋했다. 네이티브 소켓 시스템의 저장 훅 실행 등 첫 실패 4건(`red-snapshot.log`)과 명령 도중 캡처 시도(`red-settled.log`)를 재현했다. `composition-v1`은 기본 합성 연산과 데이터로 된 물리·시스템을 지원한다. 임의의 프로세서나 사용자 대수는 훅 호출 전에 누락된 계약을 진단한다.
@@ -54,6 +60,6 @@
 | 2 | 코어 통과, 실제 화면 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
 | 3 | 스케줄러·그래프·연결·예산 통과, 병렬화 대기 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
 | 4 | 컨텍스트·프로파일러·로그 통과, 도구 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
-| 5 | 저장·복원과 프로파일 통과, 분기 대기 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
+| 5 | 코어 통과, 작업자 대기 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
 
 통합 예제, 브라우저, 배포 소비자, 측정과 최종 검증은 아직 실행 전이다.
