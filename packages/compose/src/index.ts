@@ -151,8 +151,10 @@ export const every = (value: Value, count: number, ...effects: Effect[]) =>
 export const transition = (key: string, from: Value, to: Value, ...effects: Effect[]) =>
   r.when(r.eq(state(key), from), [r.set(key, to), ...effects])
 export const attribute = (owner: Value, key: string) => r.op('attribute', owner, key)
+export const attributeBase = (owner: Value, key: string) => r.op('attributeBase', owner, key)
+/** A permanent adjustment. Both delta and optional limit operate on the base. */
 export function credit(owner: Value, key: string, amount: Value, limit?: number) {
-  const value = add(attribute(owner, key), amount)
+  const value = add(attributeBase(owner, key), amount)
   return r.invoke('base', owner, key, limit === undefined ? value : r.op('min', limit, value))
 }
 export { path, pointAt, distance, type Point } from './path.js'

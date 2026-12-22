@@ -45,6 +45,7 @@ export function gameplayPorts(runtime: Processor<AbilityRuntime>): Ports {
   return {
     actorId: query(1, (api, id: Owner) => system(api, id).id),
     ownerCount: query(0, (api) => api.resources().owners),
+    attributeBase: query(2, (api, id: Owner, key: string) => system(api, id).readBase(key)),
     attribute: query(2, (api, id: Owner, key: string) => system(api, id).read(key)),
     activation: query(3, (api, id: Owner, key: Grant, target: Owner | null) => {
       const owner = system(api, id)

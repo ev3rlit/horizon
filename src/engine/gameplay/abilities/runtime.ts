@@ -2303,6 +2303,11 @@ export class AbilitySystem {
         reject('MissingReceipt'),
     )
   }
+  /** Persistent value before active effects are aggregated. */
+  readBase(id: string) {
+    this.alive()
+    return this.#state.attributes[id]?.base ?? fail('MissingAttribute', id)
+  }
   read(id: string) {
     this.alive()
     return this.#state.attributes[id]?.current ?? fail('MissingAttribute', id)
