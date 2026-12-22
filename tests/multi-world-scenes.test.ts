@@ -213,6 +213,79 @@ test('late asset loads and failed view mounts release every lease without touchi
   live.close()
 })
 
+test('replacing a world during a shared load only cancels its own pending view', async () => {
+  const plan = compileWorlds(source)
+  for (const waiting of view.assets) {
+    for (const shared of [false, true]) {
+      for (const drain of [false, true]) {
+        let unblock!: () => void
+        const gate = new Promise<void>((resolve) => {
+          unblock = resolve
+        })
+        const created: number[] = [],
+          released: number[] = [],
+          mounted: number[] = [],
+          closed: number[] = []
+        const live = plan.create({
+          async load(key: string) {
+            const token = created.length
+            created.push(token)
+            if (key === waiting) await gate
+            return {
+              value: token,
+              release() {
+                released.push(token)
+              },
+            }
+          },
+        })
+        const empty = live.stats()
+        const a = live.instantiate('room', 'A'),
+          b = live.instantiate('room', 'B')
+        live.start(a)
+        live.start(b)
+        const attach = (world: typeof a) =>
+          live.openView(world, view, (assets) => {
+            mounted.push(world.generation)
+            return {
+              draw(frame) {
+                assert.equal(frame.handle, world)
+                for (const token of assets.values()) assert.ok(!released.includes(token))
+              },
+              dispose() {
+                closed.push(world.generation)
+              },
+            }
+          })
+        const cancelled = assert.rejects(attach(a))
+        const sibling = shared ? attach(b) : undefined
+        await new Promise((resolve) => setImmediate(resolve))
+        assert.equal(created.length, view.assets.indexOf(waiting) + 1)
+        const next = live.restore(live.snapshot(a), 'A', a)
+        // A new borrower can join an immutable load before the old borrower's
+        // cancellation settles. Only a surviving sibling requires pool reuse.
+        if (drain) await cancelled
+        const replacement = attach(next)
+        unblock()
+        const [current, other] = await Promise.all([replacement, sibling, cancelled])
+        assert.ok(!mounted.includes(a.generation))
+        live.render(current)
+        live.dispose(next)
+        if (other) {
+          assert.equal(created.length, view.assets.length)
+          assert.equal(released.length, 0)
+          live.render(other)
+        }
+        live.close()
+        await new Promise((resolve) => setImmediate(resolve))
+        assert.deepEqual(released.sort(), created.sort())
+        assert.deepEqual(closed.sort(), mounted.sort())
+        assert.deepEqual(live.stats(), empty)
+      }
+    }
+  }
+})
+
 test('2D game and UI World: select and cancel without advancing game rules or resolving paused time', async () => {
   const menu = game(
     entity(

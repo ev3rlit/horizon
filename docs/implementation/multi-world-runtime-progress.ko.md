@@ -2,6 +2,13 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 05:24 KST · 에셋 대기 중 소유자 교체
+
+- 대응표는 `8d28cff6`이다. `matrix3`에서 `3fd86e6e`와 작업본을 함께 검증했다. 타입, 빌드, Go 스키마, 루트 2,032건, 실험 17건과 작업자 시나리오, 기존 월드 50건, 전용 62건이 모두 종료 0이다. 건너뛴 시험은 없다.
+- 공유 에셋을 로드하는 도중 A의 세대를 바꾸고 즉시 새 뷰를 열었다. 첫 부하 시험은 새 로드를 1회 예상했으나 추가 호출은 0회였다(`generation-stress.log` 62행의 단언). 마지막 대여자의 비동기 취소가 끝나기 전에 새 대여자가 같은 불변 에셋의 진행 중 요청에 합류할 수 있다. 이전 세대의 마운트 차단, 사용 중인 자원 보존, 최종 반환을 따로 판정했다.
+- 첫째·둘째 에셋의 대기, 다른 사용자의 유무, 취소 완료 전후 조합 8종을 각 125회 실행했다. `node --input-type=module < …/generation-stress-2.mjs`에서 취소 1,000건, 대여와 반환 각 2,625건, 마운트와 종료 각 1,500건, 그리기 2,000건, 잔여 참조 0건이다(`generation-stress-2.json`).
+- [상시 시험](../../tests/multi-world-scenes.test.ts)에는 8종을 한 번씩 넣었다. 전용 타입 검사, `npm run test:world-runtime` 63/63, 씬 시험 8/8씩 5회 통과(`shared-pending-*.log`). 다음은 전체 `npm test`에서 이 시험의 실행을 확인한다.
+
 ## 2026-12-23 05:20 KST · 인수 조건별 증거와 위험 시험 대응
 
 - `7b1f3564`를 별도 경로에 풀어 `WORLD_EVIDENCE=…/acceptance3 npm run test:world-runtime:all`을 실행했다. 13개 절차 모두 종료 0이다. 런타임 61건, 도구 10건이 통과했고 건너뜀은 없다. 표준 GPU·소프트웨어·Canvas 2D 화면, 에디터와 독립 설치본을 확인했다.
