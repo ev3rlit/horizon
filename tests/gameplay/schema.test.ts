@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Ajv2020 } from 'ajv/dist/2020.js'
-import { DefinitionRegistry, tag, extensionId } from '../../src/engine/gameplay/index.js'
+import { DefinitionRegistry, tag, extensionId, spells as s } from '../../src/engine/gameplay/index.js'
 const schema = JSON.parse(
   readFileSync(new URL('../../docs/gameplay/definition.schema.json', import.meta.url), 'utf8'),
 )
@@ -125,6 +125,29 @@ test('DATA-03 published JSON Schema independently accepts core definitions and R
     readFileSync(new URL('./fixtures/period-includes-expiry.json', import.meta.url), 'utf8'),
   )
   for (const d of fixture.definitions) assert.equal(validate(d), true, ajv.errorsText(validate.errors))
+})
+test('published schema and registry agree on emitted labels, prices and effect definitions', () => {
+  const spell = s.ability(
+    'Press',
+    s.name('전단 인쇄'),
+    s.transaction(s.pay(s.cost('Sheets', 2)), s.after(s.seconds(1))),
+    s.transaction(s.pay(s.cost('Ink', 1)), s.change(s.self(), 'Copies', 2)),
+    s.cooldown(s.seconds(1)),
+  )
+  const registry = new DefinitionRegistry()
+  for (const entry of s.library(spell).definitions) {
+    assert.equal(validate(entry), true, ajv.errorsText(validate.errors))
+    assert.equal(registry.prepare(entry).status, 'Succeeded')
+  }
+  const declared = s.inspect(spell).definition
+  for (const invalid of [
+    { displayName: '  ' },
+    { costs: [{ attribute: 'Ink', amount: 1, payment: 'Bad..Key' }] },
+  ]) {
+    const entry = { ...declared, data: { ...declared.data, ...invalid } }
+    assert.equal(validate(entry), false)
+    assert.equal(new DefinitionRegistry().prepare(entry).status, 'Error')
+  }
 })
 test('DATA-03 schema rejects malformed discriminants, unsupported fields and forbidden combinations', () => {
   const invalid = [

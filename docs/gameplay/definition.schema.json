@@ -1259,6 +1259,10 @@
         "implementation": {
           "$ref": "#/$defs/AbilityRef"
         },
+        "displayName": {
+          "type": "string",
+          "pattern": "\\S"
+        },
         "costs": {
           "type": "array",
           "items": {
@@ -1270,6 +1274,9 @@
               "amount": {
                 "type": "number",
                 "minimum": 0
+              },
+              "payment": {
+                "$ref": "#/$defs/tag"
               }
             },
             "required": [
