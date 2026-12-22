@@ -351,3 +351,62 @@ for (const hit of [true, false]) {
 저장소 루트에서 `node --import tsx examples/phoenix/demo.ts`를 실행하면 피격·침묵·완주 여섯 분기를 비교할 수 있습니다. `npm run test:gameplay`는 마나를 지불할 때마다, 그리고 화상 피해가 들어올 때마다 저장하고 복원합니다. `npm run test:consumer`는 별도 설치본에서 위 예제를 실행합니다.
 
 `npm run test:gameplay:browser`는 Node에서 1.65초에 저장한 시전을 오프라인 브라우저에서 6.5초까지 진행하고, 다시 Node에서 13초까지 진행합니다. 같은 시간 동안 Node에서만 실행한 결과와 선언, 알림 순서, 저장 상태를 비교합니다. 기본으로 Playwright의 Chromium 또는 설치된 Chrome을 사용하며 `CHROMIUM_PATH`로 실행 파일을 지정할 수 있습니다. Playwright에 Firefox와 WebKit도 설치되어 있다면 `npm run test:gameplay:browser -- chromium firefox webkit`으로 세 엔진을 함께 검사합니다.
+
+## 네 작품의 능력 조립하기
+
+세로 화면 RTS [도토리 원정대](../examples/mossmarch/company.ts)에서 궁수는 다음 번개를 강하게 만드는 표식을 남깁니다. [여우숲 수호전](../examples/foxglove/combat.ts)에서는 얼어붙은 적에게 같은 원리로 번개가 두 배의 피해를 줍니다. 아래 예제는 도토리를 지불해 표식을 남기고 세 병사에게 번개를 잇습니다. `chain`은 대상 선택 규칙과 한 번의 타격을 묶고, `chainHits`는 한 번에 한 대상과 배율을 돌려줍니다.
+
+```ts
+import { compileGame } from 'everlight-engine/composition'
+import { AbilityRuntime, attributeSet, gameplay } from 'everlight-engine/gameplay'
+import * as s from 'everlight-engine/gameplay/spells'
+
+const Mark = s.effect('Star', s.duration(s.seconds(3)), s.grantTag('Marked.Star'))
+const Breath = s.effect('Breath', s.duration(s.seconds(2)), s.grantTag('Cooldown.Aim'))
+const Aim = s.ability(
+  'Aim',
+  s.commit('Signal', s.pay(s.cost('Acorn', 1)), { cooldown: Breath }),
+  s.apply(s.target(), Mark),
+)
+const Lightning = s.chain(s.impact, {
+  reach: 5, jump: 3, hitsByLevel: [2, 3], alive: 'Health',
+  amplify: { tag: 'Marked.Star', multiplier: 1.5 },
+})
+const bolt = s.readChain(JSON.parse(JSON.stringify(Lightning)))
+const bodies = attributeSet('Body', { id: 'Health', base: 30, min: 0 },
+  { id: 'Acorn', base: 2, min: 0 })
+const engine = AbilityRuntime.processor()
+const plan = compileGame(gameplay({
+  ...s.catalog(bodies, Aim, bolt.hit),
+  actors: [
+    { id: 'Mage', attributes: ['Body'], grants: [Aim.id, bolt.hit.id] },
+    ...['Front', 'Middle', 'Rear'].map(id => ({ id, attributes: ['Body'] })),
+  ],
+}), { processors: [engine] })
+
+const run = plan.create()
+const api = run.processor(engine)
+const mage = api.actor('Mage')
+const line = ['Front', 'Middle', 'Rear'].map((id, i) => ({
+  actor: api.actor(id), center: [4 + i * 3, 0, 0] as const,
+}))
+const aim = mage.readGrants({ definition: Aim.id })[0]
+const hit = mage.readGrants({ definition: bolt.hit.id })[0]
+const cast = () => mage.tryActivate(aim, line[1].actor).status
+console.log(JSON.stringify([cast(), cast(), mage.read('Acorn')]))
+for (const { target, multiplier } of s.chainHits(bolt, api, 2, [0, 0, 0], line)) {
+  const result = mage.tryActivate(hit, target.actor, {
+    setByCaller: { 'Impact.Change': -10 * multiplier },
+  })
+  if (result.status !== 'Succeeded') throw Error(result.status)
+}
+console.log(JSON.stringify(line.map(({ actor }) => actor.read('Health'))))
+run.dispose()
+```
+
+첫 줄의 `["Succeeded","Rejected",1]`은 두 번째 표식이 재사용 대기 중에 거절되어 도토리를 한 번만 냈다는 뜻입니다. 두 번째 줄은 `[20,15,20]`입니다. 각 병사가 10씩, 가운데 병사만 표식으로 5를 더 잃었습니다.
+
+- **연쇄 대상**은 첫 접촉에서 `reach`, 그다음부터는 `jump` 이내의 가장 가까운 생존자입니다. 경계는 포함하며 동률이면 후보 목록 순서가 우선합니다. 같은 개체를 두 번 고르지 않습니다. 호출자가 진영과 길에 맞는 후보를 넘깁니다. 위치가 바뀌는 게임은 `center`를 현재 좌표를 읽는 접근자로 제공하세요. 직전 대상을 밀어낸 다음 반복을 재개하면 새 위치에서 이어집니다. 사라진 대상은 마지막 접촉점을 남깁니다. 저장할 데이터는 선언과 전투 상태입니다. 반복자와 개체 참조는 해당 실행에서만 씁니다.
+- **기본 공격**인 `s.impact`는 대상의 `State.Invulnerable`을 확인합니다. `Impact.Change`는 체력에 더하는 값이며 양수는 0으로 제한합니다. [소금등대](../examples/saltwake/charter.ts)의 `Ignite`는 `s.compose(s.impact, 'Ignite', s.append(s.apply(s.target(), Cinder)))`로 화상을 추가합니다. `periodReset: 'Never'`를 써서 같은 포대가 다시 맞혀도 다음 화상 시각은 유지합니다. 효과도 `s.compose(Return, 'WeakTide', s.change('Flow', -1))`처럼 속성 이름으로 편집할 수 있습니다.
+- **지불**을 나타내는 `commit`은 지정한 영수증 키로 비용과 재사용 대기를 함께 확정합니다. [접힌 달](../examples/inkfold/paper.ts)의 `Fold`는 먹 한 칸을 내고 `self()`에 한 수 동안 접힘을 남깁니다. `target()`은 명시적인 대상이 필요합니다. `recipient()`는 대상을 생략하면 시전자에게 적용하고, 대상이 있으면 그 개체에게 적용합니다. `permanent()`는 직접 제거할 때까지 유지되며 부적과 렌즈에 쓰입니다.
+- **정의 순서**를 지정하려면 `s.catalog`에 능력·효과와 `attributeSet`·`abilitySet`을 함께 넣습니다. 직접 넣은 정의의 순서를 보존하고 따로 넣지 않은 내부 효과를 첫 사용 전에 등록합니다. 원본과 파생본을 함께 넣으면 컴파일된 정의에서 바뀐 경로를 계보에 기록합니다. 원래 작성 위치는 `s.inspect`로 확인합니다. `catalog`는 시계 방식을 지정하지 않습니다. 기존 세 게임은 호스트의 진행 구간을 유지하며 도토리 원정대는 `scheduling: 'deadlines'`를 명시합니다. [이전 저장본 대조 절차](../examples/README.md#전환-전-저장본과-비교하기)로 호환성을 확인할 수 있습니다.

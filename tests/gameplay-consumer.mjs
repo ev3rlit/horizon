@@ -42,6 +42,8 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
   await writeFile(join(root, 'press.mts'), source)
   const phoenixGuide = guide.split('## 불사조의 심판 작성하기\n')[1].split('```ts\n')[1].split('```')[0]
   await writeFile(join(root, 'phoenix-guide.mts'), phoenixGuide)
+  const chainGuide = guide.split('## 네 작품의 능력 조립하기\n')[1].split('```ts\n')[1].split('```')[0]
+  await writeFile(join(root, 'chain-guide.mts'), chainGuide)
   // Keep the headless example executable from a fresh source checkout as
   // well as a separate project whose only engine dependency is the tarball.
   for (const file of ['ritual.ts', 'arena.ts']) {
@@ -90,6 +92,7 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
       'press.mts',
       'phoenix.mts',
       'phoenix-guide.mts',
+      'chain-guide.mts',
     ],
     { cwd: root, encoding: 'utf8' },
   )
@@ -128,6 +131,16 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
     [
       [50, 282, 300, 300],
       [10, 65, 200, 300],
+    ],
+  )
+  assert.deepEqual(
+    run('chain-guide.mjs')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line)),
+    [
+      ['Succeeded', 'Rejected', 1],
+      [20, 15, 20],
     ],
   )
   await writeFile(join(root, 'phoenix.json'), run('phoenix.mjs'))
