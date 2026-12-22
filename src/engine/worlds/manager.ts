@@ -270,7 +270,9 @@ export function manageWorlds<T>(live: WorldRuntime<T>) {
     )
     return result
   }
-  return Object.freeze({ frame, dispatch })
+  // The host can use the same frozen checkpoint as the command clients.
+  // Never keep a second copy alive after another client forgets the slot.
+  return Object.freeze({ frame, dispatch, saved: (slot: string) => slots.get(slot) })
 }
 export type WorldManager = ReturnType<typeof manageWorlds>
 export type WorldFrame = ReturnType<WorldManager['frame']>

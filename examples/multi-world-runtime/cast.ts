@@ -52,5 +52,9 @@ export function cast<H extends { id: string }>(live: Host<H>, routes: readonly R
     for (const [key, h] of next) assigned.set(key, h)
   }
   refresh('open')
-  return { resolve, refresh }
+  const linked = (id: string) => {
+    const route = routes.find((r) => r.id === id)
+    return !!route && enabled.has(id) && assigned.has(route.from) && assigned.has(route.to)
+  }
+  return { resolve, refresh, linked }
 }
