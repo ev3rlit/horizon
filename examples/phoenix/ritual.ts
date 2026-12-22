@@ -1,6 +1,4 @@
-import { spells } from '../../src/engine/gameplay/index.js'
-
-const {
+import {
   ability,
   effect,
   name,
@@ -38,7 +36,7 @@ const {
   onComplete,
   explosion,
   radius,
-} = spells
+} from '../../src/engine/gameplay/spells/index.js'
 
 export const Burning = effect(
   'Fire.Burn',

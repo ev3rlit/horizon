@@ -40,6 +40,42 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
     run.dispose()
   `
   await writeFile(join(root, 'press.mts'), source)
+  // Keep the headless example executable from a fresh source checkout as
+  // well as a separate project whose only engine dependency is the tarball.
+  for (const file of ['ritual.ts', 'arena.ts']) {
+    const example = await readFile(join('examples', 'phoenix', file), 'utf8')
+    const installed = example.replaceAll(
+      /\.\.\/\.\.\/src\/engine\/(gameplay(?:\/spells)?|composition)\/index\.js/g,
+      'everlight-engine/$1',
+    )
+    assert.ok(!installed.includes('src/engine'))
+    await writeFile(join(root, file), installed)
+  }
+  await writeFile(
+    join(root, 'phoenix.mts'),
+    `
+    import { arena, cast, module } from './arena.js'
+    import { AncientFireRitual, FireRitual } from './ritual.js'
+    import { spells } from 'everlight-engine/gameplay'
+    import { read, type Ability } from 'everlight-engine/gameplay/spells'
+    const saves = []
+    for (const recipe of [FireRitual, AncientFireRitual]) {
+      const restored=read(JSON.parse(JSON.stringify(recipe)))
+      if(restored.kind!=='ability')throw Error('invalid recipe')
+      const ability:Ability=restored
+      if(spells.inspect(ability).definition.id!==recipe.id)throw Error('incompatible entry points')
+      const run=(recipe===FireRitual?arena():arena(60,300)).create()
+      const api=run.processor(module)
+      const result=cast(api.actor('Mage'),api.actor('Ogre'),ability)
+      if(result.status!=='Succeeded'||result.notificationErrors.length)throw Error('cast failed')
+      run.advanceTo(1)
+      run.advanceTo(1.65)
+      saves.push(run.snapshot())
+      run.dispose()
+    }
+    console.log(JSON.stringify(saves))
+  `,
+  )
   const typecheck = spawnSync(
     process.execPath,
     [
@@ -51,6 +87,7 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
       '--target',
       'es2023',
       'press.mts',
+      'phoenix.mts',
     ],
     { cwd: root, encoding: 'utf8' },
   )
@@ -81,6 +118,35 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
     [0, 1],
     [1, 1],
   ])
+  await writeFile(join(root, 'phoenix.json'), run('phoenix.mjs'))
+  await writeFile(
+    join(root, 'resume-phoenix.mjs'),
+    `
+    import { readFileSync } from 'node:fs'
+    import { restoreGame } from 'everlight-engine/composition'
+    import { AbilityRuntime } from 'everlight-engine/gameplay'
+    const results=[]
+    const module=AbilityRuntime.processor()
+    for(const save of JSON.parse(readFileSync('phoenix.json','utf8'))){
+      for(const hit of [true,false]){
+        const sim=restoreGame(save,{},{processors:[module]}), api=sim.processor(module)
+        if(hit)api.actor('Mage').send({tag:'Hit'})
+        for(let t=2;t<=13;t++)sim.advanceTo(t)
+        const hp=id=>api.actor(id).read('Health')
+        results.push([api.actor('Mage').read('Mana'),hp('Ogre'),hp('Scout'),hp('Ally'),api.resources().scheduled])
+        sim.dispose()
+      }
+    }
+    console.log(JSON.stringify(results))
+  `,
+  )
+  assert.deepEqual(JSON.parse(run('resume-phoenix.mjs')), [
+    [30, 188, 200, 200, 0],
+    [10, 119, 200, 200, 0],
+    [50, 282, 300, 300, 0],
+    [10, 65, 200, 300, 0],
+  ])
+  console.log('Verified installed Phoenix recipes and both cold branches in a second process')
   console.log('Verified installed ability types, compilation diagnostics and cold process restoration')
   const [selection, scenario] = guide
     .split('```yaml\n')
@@ -144,6 +210,7 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
     import {compileNetwork,network,replicate,serverOnly} from 'everlight-engine/network'
     import {ref} from 'everlight-engine/core'
     await assert.rejects(import('everlight-engine/gameplay'),{code:'ERR_MODULE_NOT_FOUND'})
+    await assert.rejects(import('everlight-engine/gameplay/spells'),{code:'ERR_MODULE_NOT_FOUND'})
     const story=compileScenario(JSON.parse(readFileSync('range.json','utf8')))
     const outputs=[]
     const run=story.create({onEmit:o=>outputs.push(o)})

@@ -347,6 +347,10 @@
       "types": "./dist/core/gameplay/index.d.ts",
       "import": "./dist/core/gameplay/index.js"
     },
+    "./gameplay/spells": {
+      "types": "./dist/core/gameplay/spells/index.d.ts",
+      "import": "./dist/core/gameplay/spells/index.js"
+    },
     "./streaming": {
       "types": "./dist/core/streaming/index.d.ts",
       "import": "./dist/core/streaming/index.js"
