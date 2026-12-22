@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:22 KST · 4단계 · 공통 관리 API
+
+- 병렬 평가기는 `8a256274`에 커밋했다. 첫 신규 시험은 관리자 내보내기 부재로 실패했다(`red-manager.log`). `manageWorlds`로 직렬화된 명령에서 ID와 세대를 확인하고 활성 수명에만 전달한다. 월드별 상태, 관측, 제공자 경로, 진단, 최근 명령을 같은 프레임으로 읽는다. 스냅샷 슬롯과 명령 이력은 각각 64개로 제한했다.
+- `npm run test:world-runtime` 38/38, 타입 검사와 코어 선언 빌드 통과(`manager-all.log`, `manager-types.log`, `manager-decl.log`). 두 호출자를 흉내 낸 코어 시험으로 동일 오류·기록과 생성부터 복원까지 확인했다. 실제 프로세스와 화면은 다음 작업이다.
+- 다음은 `node --import tsx --test packages/cli/tests/live-world.test.ts`로 기존 CLI 명령 레지스트리의 실시간 월드 어댑터를 검증한다.
+
 ## 2026-12-23 03:19 KST · 3·5단계 · 실제 작업자 평가
 
 - 분기와 재생은 `eebe2b1d`에 커밋했다. Node 어댑터 누락 실패(`red-worker.log`)를 재현한 후 런타임이 빌릴 수 있는 작업자 풀을 구현했다. 독립 분기만 작업자에서 평가한다. 평가가 공유하는 읽기·쓰기의 충돌과 외부 효과는 선언 순서에서 직렬 처리한다. 실제 외부 쓰기는 예측 중 전달하지 않는다.
@@ -65,7 +71,7 @@
 | 1 | 통과 · 정의와 인스턴스, 등록, 수명, 저장소, 시계, 동시 실행 | Multi-Instance Battle, World Lifecycle Test |
 | 2 | 코어 통과, 실제 화면 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
 | 3 | 통과 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
-| 4 | 컨텍스트·프로파일러·로그 통과, 도구 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
+| 4 | 관리 API·컨텍스트·프로파일러·로그 통과, CLI·화면 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
 | 5 | 코어와 Node 작업자 통과 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
 
 통합 예제, 브라우저, 배포 소비자, 측정과 최종 검증은 아직 실행 전이다.

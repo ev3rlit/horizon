@@ -58,3 +58,14 @@ export {
   type WorldRun,
   type EvaluationReport,
 } from './evaluate.js'
+export {
+  manageWorlds,
+  worldCommandSchema,
+  worldAddressSchema,
+  readWorldCommand,
+  type WorldManager,
+  type WorldCommand,
+  type WorldAction,
+  type WorldClient,
+  type WorldFrame,
+} from './manager.js'
