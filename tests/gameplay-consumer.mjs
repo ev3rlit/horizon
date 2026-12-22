@@ -68,7 +68,6 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
       const api=run.processor(module)
       const result=cast(api.actor('Mage'),api.actor('Ogre'),ability)
       if(result.status!=='Succeeded'||result.notificationErrors.length)throw Error('cast failed')
-      run.advanceTo(1)
       run.advanceTo(1.65)
       saves.push(run.snapshot())
       run.dispose()
@@ -131,7 +130,7 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
       for(const hit of [true,false]){
         const sim=restoreGame(save,{},{processors:[module]}), api=sim.processor(module)
         if(hit)api.actor('Mage').send({tag:'Hit'})
-        for(let t=2;t<=13;t++)sim.advanceTo(t)
+        sim.advanceTo(13)
         const hp=id=>api.actor(id).read('Health')
         results.push([api.actor('Mage').read('Mana'),hp('Ogre'),hp('Scout'),hp('Ally'),api.resources().scheduled])
         sim.dispose()

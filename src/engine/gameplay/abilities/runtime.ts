@@ -741,6 +741,15 @@ export class AbilityRuntime {
   get time() {
     return this.run.time
   }
+  private nextTick(now: number) {
+    const due = this.#deadlines.first
+    if (!Number.isFinite(due)) return null
+    // A scaled local deadline may fall between two host ticks. Wake at the
+    // first tick that reaches it, using the very same comparison as prepare.
+    const floor = Math.floor(due * 1e6)
+    const tick = Math.max(now + 1, reached(floor / 1e6, due) ? floor : floor + 1)
+    return tick <= lastSimulationTick ? tick : null
+  }
   scheduleClockLimit(access: symbol, owner: AbilitySystem, limit: number) {
     if (access !== schedulerAccess) fail('InvalidSchedulerAccess')
     this.#clockLimits.set(owner, limit)
@@ -850,6 +859,9 @@ export class AbilityRuntime {
                 }
               return {
                 api: runtime,
+                ...(linked.data.scheduling === 'deadlines' && {
+                  nextTick: (now: number) => runtime.nextTick(now),
+                }),
                 prepare: (tick) => runtime.prepare(tick),
                 output(entity, name, value) {
                   let errors = 0

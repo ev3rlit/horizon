@@ -45,6 +45,27 @@ const cases = [
 ]
 for (const { recipe, mana, hp, pulses, damage, burst, final } of cases) {
   const plan = arena(mana, hp)
+  test(recipe.name + ' · a single seek visits all payment, impact, burn and expiry boundaries', () => {
+    const whole: ProcessorNotice[] = [],
+      stepped: ProcessorNotice[] = []
+    const direct = plan.create({ seed: 81, onNotice: (n) => whole.push(n) })
+    const split = plan.create({ seed: 81, onNotice: (n) => stepped.push(n) })
+    for (const sim of [direct, split]) {
+      const { mage, ogre } = people(sim)
+      ok(cast(mage, ogre, recipe))
+      assert.equal(sim.nextTick, 1000000)
+    }
+    direct.advanceTo(pulses + 8)
+    for (let t = 1; t <= pulses + 5; t++) split.advanceTo(t)
+    split.advanceTo(pulses + 8)
+    assert.deepEqual(serial(whole), serial(stepped))
+    assert.deepEqual(serial(direct.snapshot()), serial(split.snapshot()))
+    assert.equal(people(direct).ogre.read('Health'), final)
+    assert.equal(direct.nextTick, null)
+    clean(direct)
+    direct.dispose()
+    split.dispose()
+  })
   test(
     recipe.name + ' · costs, impact order, three burning stacks, final tick and exact cooldown',
     () => {
@@ -139,7 +160,6 @@ for (const { recipe, mana, hp, pulses, damage, burst, final } of cases) {
     const live = plan.create()
     const { mage, ogre } = people(live)
     ok(cast(mage, ogre, recipe))
-    live.advanceTo(1)
     live.advanceTo(1.65)
     const save = serial(live.snapshot())
     assert.deepEqual([mage.read('Mana'), ogre.read('Health')], [mana - 20, hp - damage])
@@ -280,4 +300,34 @@ test('the authoring layer has no callbacks or private execution path and preserv
       3,
     )
   }
+})
+
+test('a saved local clock wakes only after resume, rounds up a scaled deadline and drops the next on cancellation', () => {
+  const plan = arena()
+  const run = plan.create()
+  const { mage, ogre } = people(run)
+  ok(cast(mage, ogre, FireRitual))
+  run.advanceTo(0.25)
+  ok(mage.setPaused(true))
+  assert.equal(run.nextTick, null)
+  run.advanceTo(10.25)
+  const copy = plan.restore(serial(run.snapshot()))
+  const { mage: m, ogre: o } = people(copy)
+  assert.equal(copy.nextTick, null)
+  ok(m.setTimeScale(3))
+  ok(m.setPaused(false))
+  assert.equal(copy.nextTick, 10500000)
+  copy.advanceTo(10.5)
+  assert.equal(o.read('Health'), 188)
+  assert.equal(copy.nextTick, 10833334)
+  copy.advanceToTick(10833333)
+  assert.equal(o.read('Health'), 188)
+  copy.advanceToTick(10833334)
+  assert.equal(o.read('Health'), 176)
+  ok(m.send({ tag: 'Hit' }))
+  assert.equal(copy.nextTick, null)
+  assert.equal(m.read('Mana'), 20)
+  clean(copy)
+  copy.dispose()
+  run.dispose()
 })

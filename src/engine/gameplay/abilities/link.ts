@@ -18,6 +18,9 @@ import type { AbilityRegistration, AbilityImplementation, SessionOptions } from 
 export type Implementations = Readonly<Record<string, AbilityImplementation | AbilityRegistration>>
 export type GameplayContent = {
   definitions: readonly unknown[]
+  /** Existing content samples the host clock. Deadline mode also wakes
+   * the same simulation at the next active effect or task boundary. */
+  scheduling?: 'sample' | 'deadlines'
   profiles?: readonly GasProfile[]
   actors?: readonly {
     id: string
@@ -45,6 +48,7 @@ const dependencySchema = z.strictObject({
 })
 const content = z.strictObject({
   definitions: z.array(z.unknown()),
+  scheduling: z.enum(['sample', 'deadlines']).default('sample'),
   profiles: z.array(z.enum(GAS_PROFILES)).default([]),
   actors: z
     .array(

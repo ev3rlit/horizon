@@ -15,7 +15,6 @@ for (const ritual of [FireRitual, AncientFireRitual]) {
   const run = plan.create(),
     actors = run.processor(module)
   ok(cast(actors.actor('Mage'), actors.actor('Ogre'), ritual))
-  run.advanceTo(1)
   run.advanceTo(1.65)
   const save = JSON.stringify(run.snapshot())
   run.dispose()
@@ -27,7 +26,7 @@ for (const ritual of [FireRitual, AncientFireRitual]) {
     if (ending === '피격') ok(mage.send({ tag: 'Hit.Physical' }))
     if (ending === '침묵') ok(mage.apply(Silence.id))
     const end = ancient ? 5 : 3
-    for (let t = 2; t <= end + 5; t++) sim.advanceTo(t)
+    sim.advanceTo(end + 5)
     rows.push({
       능력: ritual.name,
       분기: ending,

@@ -5,7 +5,9 @@ import { Effects } from './effects.js'
 import { checked, problem, readAbility, schema, type Ability, type Recipe } from './model.js'
 import { lowerAbility } from './program.js'
 
-export type Library = Required<Pick<GameplayContent, 'definitions' | 'profiles' | 'origins'>>
+export type Library = Required<
+  Pick<GameplayContent, 'definitions' | 'profiles' | 'origins' | 'scheduling'>
+>
 
 /** Linkable with the same gameplay processor as hand-authored casts and
  * extension implementations. Identical inline effects share one identity. */
@@ -36,6 +38,7 @@ function build(inputs: readonly unknown[], existing?: ReadonlyMap<string, unknow
       origins.push({ kind: 'Ability', id, ...origin })
   }
   const result: Library = {
+    scheduling: 'deadlines',
     definitions: [...effects.definitions.values(), ...definitions],
     profiles: compensation ? ['gas.bonus-then-base'] : [],
     origins,
@@ -79,6 +82,7 @@ export function install(content: GameplayContent, ...recipes: Recipe[]): Gamepla
   const result = build(recipes, definitions)
   const merged = {
     ...base,
+    scheduling: base.scheduling ?? result.scheduling,
     definitions: [...base.definitions, ...additions(definitions, result.definitions, 'definitions')],
     profiles: [...new Set([...(base.profiles ?? []), ...result.profiles])],
     origins: [...origins, ...additions(index(origins), result.origins, 'origins')],

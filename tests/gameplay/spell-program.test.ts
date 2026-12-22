@@ -216,3 +216,20 @@ test('compile diagnostics reject conflicting definitions, invalid timing and unb
   assert.ok(!source.ok)
   assert.deepEqual(source.error.path, [0, 'steps', 0, 'to'])
 })
+
+test('a host can explicitly retain sampled scheduling when installing a spell', () => {
+  const recipe = s.ability('Press', s.repeat(3, s.after(s.seconds(1)), s.change(s.self(), 'Books', 1)))
+  const host = compileGame(
+    gameplay(s.install({ ...base, scheduling: 'sample' }, recipe)),
+    options,
+  ).create()
+  const actor = host.processor(mod).actor('Mill')
+  ok(actor.tryActivate(actor.readGrants()[0]))
+  assert.equal(host.nextTick, null)
+  host.advanceTo(3)
+  assert.equal(actor.read('Books'), 1)
+  host.advanceTo(4)
+  host.advanceTo(5)
+  assert.equal(actor.read('Books'), 3)
+  host.dispose()
+})
