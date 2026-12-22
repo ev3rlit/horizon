@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 05:14 KST · 누적 시각과 독립 대조 · 9만 회
+
+- 장비 응답 복구는 `7b1f3564`다. 이 커밋에 대응하는 두 격리 경로에서 작업본 회귀(`matrix2`)와 배포 검증(`acceptance3`)을 실행 중이다. 작업본에 로컬 원자료 41 MiB를 복사해 `npm test` 2,031/2,031, 건너뜀 0을 확인했다.
+- 시드 3571에서 9종의 정수 주파수·배율과 수동·가상·실시간 원천을 섞고, 불규칙한 10,000프레임에서 90,000회 비교했다. 누적 정수 마이크로초로 진행 가능한 마지막 기한을 역산하고 단계 수, 남은 배율, 시각, 지연, 125 ms 주기 상태 및 출력 수를 대조했다. 57회 JSON 교체와 수동 3,886틱을 포함하며 잔여 카운터는 0이다(`clock-oracle.json`).
+- 이를 [상시 회귀 시험](../../tests/multi-world-clock.test.ts)으로 고정했다. 전용 타입 검사와 `npm run test:world-runtime` 62/62가 종료 0이다(`clock-differential-*.log`). 최종 루트 회귀에도 새 시험을 포함한다.
+
 ## 2026-12-23 05:10 KST · 장비 응답 누락과 재연결
 
 - 장비 표시 커밋은 `310e7792`다. 전투에 요청이 들어간 뒤 응답을 끊으면 재연결 후에도 미리보기가 판정을 기다렸다. 거절 응답을 선택 UI에서 놓치면 실제 투구 1과 선택값 2가 달라졌다(`reconnect-red.log`, `reconnect-rack-red.log`). 연결을 해제해도 에디터가 요청 버튼을 켜 두는 문제도 재현했다(`editor-permission-red.log`).
