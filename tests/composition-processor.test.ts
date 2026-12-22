@@ -118,3 +118,134 @@ test('registrations are explicit and a malformed candidate does not displace a h
   assert.equal(api.read(), 10)
   run.dispose()
 })
+
+test('a processor alarm wakes a large clock advance, joins existing timer ticks once and follows restored state', () => {
+  const alarm: Processor<{ stop(): void }> = {
+    id: 'Work',
+    version: 1,
+    link: () => ({
+      dependencies: { reads: ['page'], writes: [], emits: ['bell', 'printed'] },
+      open(host, saved) {
+        type Due = number | null
+        let due: Due = saved === undefined ? 500000 : (saved as Due)
+        return {
+          api: {
+            stop() {
+              due = null
+            },
+          },
+          nextTick: () => due,
+          prepare(tick) {
+            if (tick !== due) return
+            return () => {
+              due = tick < 1500000 ? tick + 500000 : null
+              host.publish('bell', tick)
+            }
+          },
+          output(_entity, name) {
+            if (name === 'page') host.publish('printed', host.simulation().tick)
+          },
+          save: () => due,
+          dispose: () => {
+            due = null
+          },
+        }
+      },
+    }),
+  }
+  const plan = compileGame(source, { processors: [alarm] })
+  const record: ProcessorNotice[] = []
+  const sim = plan.create({ onNotice: (n) => record.push(n) })
+  sim.send('run')
+  assert.equal(sim.nextTick, 500000)
+  assert.equal(sim.inspect().next, 0.5)
+  sim.advanceTo(0.65)
+  const state = sim.snapshot()
+  sim.processor(alarm).stop()
+  assert.equal(sim.nextTick, 1000000)
+  assert.ok(sim.rollback(state).ok)
+  sim.advanceTo(3)
+  assert.deepEqual(
+    record.map((n) => [n.tick, n.name]),
+    [
+      [500000, 'bell'],
+      [1000000, 'bell'],
+      [1000000, 'printed'],
+      [1500000, 'bell'],
+    ],
+  )
+  assert.equal(sim.nextTick, null)
+  const cold = plan.restore(state)
+  cold.processor(alarm).stop()
+  cold.advanceTo(3)
+  assert.equal(cold.nextTick, null)
+  cold.dispose()
+  sim.dispose()
+})
+test('an invalid processor alarm cannot rewind, stall, recurse, or advance an idle clock while polling', () => {
+  for (const alarm of [
+    0,
+    -1,
+    0.5,
+    NaN,
+    Infinity,
+    Number.MAX_SAFE_INTEGER,
+    'nested',
+    'advance',
+  ] as const) {
+    let armed = false
+    const bad: Processor<null> = {
+      id: 'Work',
+      version: 1,
+      link: () => ({
+        dependencies: { reads: [], writes: [], emits: [] },
+        open: (host) => ({
+          api: null,
+          nextTick() {
+            if (!armed) return null
+            if (alarm === 'nested') return host.simulation().nextTick
+            if (alarm === 'advance') {
+              host.simulation().advanceTo(1)
+              return null
+            }
+            return alarm
+          },
+          save: () => null,
+          dispose() {},
+        }),
+      }),
+    }
+    const sim = compileGame(fragment, { processors: [bad] }).create()
+    armed = true
+    assert.throws(
+      () => sim.nextTick,
+      typeof alarm === 'number' ? /processor.deadline/ : /processor.busy/,
+    )
+    assert.equal(sim.tick, 0)
+    sim.dispose()
+  }
+})
+test('an unending processor alarm is limited per seek and can be resumed', () => {
+  const pulse: Processor<null> = {
+    id: 'Work',
+    version: 1,
+    link: () => ({
+      dependencies: { reads: [], writes: [], emits: [] },
+      open: () => ({
+        api: null,
+        nextTick: (now) => now + 1,
+        save: () => null,
+        dispose() {},
+      }),
+    }),
+  }
+  const sim = compileGame(fragment, { processors: [pulse] }).create()
+  const result = sim.tryAdvanceTo(0.100001)
+  assert.ok(!result.ok)
+  assert.equal(result.error.code, 'schedule.limit')
+  assert.equal(result.error.context.committed, true)
+  assert.equal(sim.tick, 100000)
+  sim.advanceToTick(100001)
+  assert.equal(sim.tick, 100001)
+  sim.dispose()
+})

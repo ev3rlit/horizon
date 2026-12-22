@@ -436,7 +436,7 @@ class Simulation {
   private pendingDeadlines?: Map<number, number>
   private waveStart?: Map<number, number>
   private get due() {
-    return Math.min(this.wake, this.schedule.due)
+    return Math.min(this.wake, this.schedule.due, this.partitions?.due ?? Infinity)
   }
   private active = false
   private branch = 0
@@ -710,7 +710,8 @@ class Simulation {
     return this.cursor
   }
   get nextTick() {
-    return Number.isFinite(this.due) ? this.due : null
+    const due = this.due
+    return Number.isFinite(due) ? due : null
   }
   /** Next armed occurrence of each timer, including unconsumed siblings.
    * Replay inputs, modifier expiry and wait continuations are separate. */
@@ -843,10 +844,11 @@ class Simulation {
 
   inspect() {
     const { names } = this.layout
+    const due = this.due
     return {
       time: this.time,
       waiting: this.schedule.waiting,
-      next: Number.isFinite(this.due) ? this.due / 1e6 : null,
+      next: Number.isFinite(due) ? due / 1e6 : null,
       values: Object.fromEntries(names.map((name, i) => [name, this.ctx.values[i]])),
       causes: Object.fromEntries(names.map((name, i) => [name, this.causes[i]])),
       boosts: [...this.modifiers].flatMap(([slot, list]) =>
@@ -2007,11 +2009,17 @@ class Simulation {
     this.committed = false
     try {
       if (this.schedule.due <= target) this.schedule.check(target)
-      let remaining = maxTimers
-      while (this.due <= target) {
-        const t = this.due
-        this.wake = Infinity
+      let remaining = maxTimers,
+        extraSamples = maxTimers
+      for (;;) {
         source = 'clock'
+        const t = this.due
+        if (t > target) break
+        // Dynamically requested samples cannot all be counted in advance.
+        // Bound them without charging a processor for an existing wake-up.
+        if (t < this.wake && t < this.schedule.due && --extraSamples < 0)
+          tooManyTimers(target, 'runtime', true)
+        this.wake = Infinity
         this.committed = false
         this.sample(t)
         while (this.schedule.due === t) {

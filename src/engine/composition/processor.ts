@@ -1,4 +1,5 @@
 import { CommandBoundary, type Diagnostics } from './command-boundary.js'
+import { lastSimulationTick } from '../chrono/ticks.js'
 import { checkTree, freeze } from '../declarations.js'
 import { EngineFault, asIssue, issue, type SourcePath } from '../result.js'
 import type { Output } from './events.js'
@@ -25,6 +26,9 @@ export type ProcessorNotice = Readonly<{
 }>
 export interface ProcessorInstance<T> {
   readonly api: T
+  /** A pure request for the next clock sample, in absolute microseconds.
+   * It must be strictly later than now. Return null while dormant. */
+  nextTick?(now: number): number | null
   prepare?(tick: number): (() => void) | undefined
   output?(entity: string, name: string, value: number): void
   save(): DataValue
@@ -106,6 +110,8 @@ export function validateProcessorLinks(game: Game, plans: readonly Linked[]) {
  * stale tick, listeners or command ports after the ownership transfer. */
 export class Partitions {
   private readonly instances = new Map<string, ProcessorInstance<unknown>>()
+  private readonly alarms: { id: string; read: (now: number) => number | null }[] = []
+  private readingAlarm = false
   readonly receivers: ((output: Output) => void)[] = []
   private readonly samples = new Map<string, () => number>()
   private readonly boundary: CommandBoundary
@@ -128,6 +134,7 @@ export class Partitions {
         for (const stop of overflow) stop()
       },
       () => {
+        if (this.readingAlarm) throw new EngineFault(issue('processor.busy'))
         for (const guard of guards) guard()
       },
       plans.find(({ plan }) => plan.commands?.diagnostics)?.plan.commands?.diagnostics,
@@ -150,6 +157,7 @@ export class Partitions {
           entry?.state,
         )
         this.instances.set(id, instance)
+        if (instance.nextTick) this.alarms.push({ id, read: instance.nextTick.bind(instance) })
         if (instance.output)
           this.receivers.push(({ entity, name, value }) => instance.output!(entity, name, value))
         for (const sample of plan.samples ?? [])
@@ -171,10 +179,34 @@ export class Partitions {
     this.deliver = deliver
   }
   checkMutation() {
+    if (this.readingAlarm) throw new EngineFault(issue('processor.busy'))
     if (this.boundary.busy) this.boundary.checkMutation()
   }
   checkIdle() {
-    if (this.boundary.busy) throw new EngineFault(issue('processor.busy'))
+    if (this.readingAlarm || this.boundary.busy) throw new EngineFault(issue('processor.busy'))
+  }
+  /** Ask only processors that opted in. Polling, cancellation, restore and
+   * owner transfer all read from the same authoritative state. */
+  get due() {
+    if (!this.alarms.length) return Infinity
+    if (this.readingAlarm) throw new EngineFault(issue('processor.busy'))
+    const now = this.owner.tick
+    let due = Infinity
+    this.readingAlarm = true
+    try {
+      for (const alarm of this.alarms) {
+        const value = alarm.read(now)
+        if (value === null) continue
+        if (!Number.isSafeInteger(value) || value <= now || value > lastSimulationTick)
+          throw new EngineFault(
+            issue('processor.deadline', { kind: 'invariant', context: { id: alarm.id, now } }),
+          )
+        due = Math.min(due, value)
+      }
+      return due
+    } finally {
+      this.readingAlarm = false
+    }
   }
   get<T>(key: Pick<Processor<T>, 'id' | 'version'> & Partial<Processor<T>>): T {
     const instance = this.instances.get(key.id)
@@ -232,6 +264,7 @@ export class Partitions {
   dispose() {
     this.deliver = undefined
     this.receivers.length = 0
+    this.alarms.length = 0
     let failure: EngineFault | undefined
     for (const [id, instance] of this.instances) {
       try {
