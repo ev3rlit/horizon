@@ -1,5 +1,12 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 03:06 KST · 5단계 · 게임 질의와 세 화면 통합 통과
+
+- `examples/reactive-context`의 Forge 게임에서 `iron_sword` 수량 뷰 하나를 구독한다. `localizeUI`로 같은 원문·참조를 공개 선언과 기존 UI 트리로 낮추고 `bindScreen`이 화면당 한 번 구독한다. Screen과 Canvas가 같은 버전의 글자 배치·포커스·접근성 이름·입력 영역을 사용한다.
+- 첫 실행은 예제 모듈 누락으로 실패(`red-inventory.log`). `npm run test:context` 38/38, `npm run test:ui` 48/48 통과(`stage5.log`, `stage5-ui.log`). 인벤토리 1~9는 각각 세 화면에서 출발한다. 지연 시험은 영어 자원을 먼저 반납해 콜드 로드를 재현한다. Impact는 언어 전환 유무에 따라 아홉 명령, 4건의 접촉, 오류와 전체 저장본이 같았다. 세 선언 형식과 글자 묶음·줄바꿈도 대조했다.
+- 병행 변경 중 발생했던 testing 모듈 참조·타입 오류는 현재 작업 트리에서 해소됐다. `npm run check`와 격리한 코어 선언 빌드도 재통과했다(`stage5-recheck.log`, `stage5-core-recheck.log`).
+- 여기까지는 메모리 화면과 통제된 공급자를 썼다. 다음 명령은 `node --import tsx --test tests/context-variants.test.ts`다. 6단계 실제 자원과 브라우저 입력·렌더링, 7~9단계 및 최종 검증은 남아 있다.
+
 ## 2026-12-23 02:58 KST · 4단계 · 카탈로그와 문장 검증 통과
 
 - `src/engine/localization`과 패키지 진입점에 의미별 추출, 명시적 공유·이동, 영구 ID와 버전 이력, 번역 교환·검수, 언어 대체, 인자별 문장 연산을 추가했다. 잘못된 가져오기는 원본을 전혀 바꾸지 않는다.

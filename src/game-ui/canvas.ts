@@ -1,4 +1,4 @@
-import { Screen, type DisplayItem, type ScreenOptions, type Rect } from '../engine/ui'
+import { Screen, type DisplayItem, type ScreenOptions, type Rect, type Presentation } from '../engine/ui'
 
 const palette = { primary: '#f3f9fb', secondary: '#bcced4', accent: '#8de2d1', warning: '#ffc390' }
 const symbols = new Map<string, Path2D>()
@@ -15,11 +15,56 @@ function rounded(ctx: CanvasRenderingContext2D, r: Rect, radius: number, color: 
   ctx.fillStyle = color
   ctx.fill()
 }
-function draw(ctx: CanvasRenderingContext2D, items: readonly DisplayItem[], reduceMotion: boolean) {
-  for (const { node, rect, focused, hovered, pressed, text, ratio, radians } of items) {
+function draw(
+  ctx: CanvasRenderingContext2D,
+  items: readonly DisplayItem[],
+  reduceMotion: boolean,
+  frame?: Presentation,
+  embedded = false,
+) {
+  const light = frame?.theme === 'light'
+  const ink = light
+    ? { primary: '#282420', secondary: '#615b50', accent: '#244d43', warning: '#88350b' }
+    : { primary: '#faf2df', secondary: '#c4bfae', accent: '#ebc786', warning: '#ffc390' }
+  const buttonInk = light ? '#faf5e9' : '#241d15'
+  for (const {
+    node,
+    rect,
+    focused,
+    hovered,
+    pressed,
+    text,
+    ratio,
+    radians,
+    typography,
+    inButton,
+  } of items) {
     const { x, y, width: w, height: h } = rect
+    if (embedded && node.kind === 'panel') continue
     ctx.save()
-    if (node.kind === 'panel') {
+    if (frame && node.kind === 'panel') {
+      rounded(ctx, rect, 16, light ? '#f8f2e6' : '#1a2125')
+    } else if (frame && node.kind === 'button') {
+      const base = light
+        ? pressed
+          ? '#13342d'
+          : hovered
+            ? '#3f685a'
+            : '#244d43'
+        : pressed
+          ? '#bc955b'
+          : hovered
+            ? '#ffe2a1'
+            : '#ebc786'
+      rounded(ctx, rect, 8, node.disabled ? (light ? '#635e56' : '#aaa598') : base)
+      if (focused) {
+        ctx.lineWidth = 2
+        ctx.strokeStyle = light ? '#244d43' : '#fff2d1'
+        ctx.beginPath()
+        ctx.roundRect(x - 3, y - 3, w + 6, h + 6, 10)
+        ctx.stroke()
+      }
+    } else if (node.kind === 'panel') {
       const field = ctx.createLinearGradient(x, y, x + w, y + h)
       field.addColorStop(0, 'rgba(25,44,50,0.96)')
       field.addColorStop(1, 'rgba(10,23,30,0.94)')
@@ -49,11 +94,26 @@ function draw(ctx: CanvasRenderingContext2D, items: readonly DisplayItem[], redu
         ctx.rotate(radians)
       ctx.scale(unit, unit)
       ctx.translate(-12, -12)
-      ctx.strokeStyle = palette[node.tone ?? 'primary']
+      ctx.strokeStyle = frame
+        ? inButton
+          ? buttonInk
+          : ink[node.tone ?? 'primary']
+        : palette[node.tone ?? 'primary']
       ctx.lineWidth = 2
       ctx.lineJoin = 'round'
       ctx.lineCap = 'round'
       ctx.stroke(shape(node.path))
+    } else if (node.kind === 'text' && frame && typography) {
+      ctx.fillStyle = inButton ? buttonInk : ink[node.tone ?? 'primary']
+      ctx.font = typography.font
+      ctx.direction = frame.direction
+      const align = node.align ?? 'start'
+      ctx.textAlign = align
+      ctx.textBaseline = 'middle'
+      const right = (align === 'start') === (frame.direction === 'rtl')
+      const origin = x + (align === 'center' ? w / 2 : right ? w : 0)
+      const lines = typography.lines.length ? typography.lines : [text ?? '']
+      lines.forEach((line, i) => ctx.fillText(line, origin, y + (i + 0.5) * typography.lineHeight))
     } else if (node.kind === 'text') {
       ctx.fillStyle = palette[node.tone ?? 'primary']
       const font = Math.round(h * (node.weight === 'bold' ? 0.74 : 0.68))
@@ -81,6 +141,9 @@ function draw(ctx: CanvasRenderingContext2D, items: readonly DisplayItem[], redu
 /** The canvas only covers the visible panels. Native elements mirror focus,
  * names and values for assistive technology. Engine rectangles own all hits. */
 export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions, 'paint'> = {}) {
+  const embedded = options.embedded ?? false
+  const container = embedded ? surface.parentElement : document.body
+  if (!container) throw Error('Attach the canvas before opening a screen.')
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   if (!ctx) throw Error('Canvas 2D를 사용할 수 없습니다.')
@@ -90,13 +153,25 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
   const mirror = document.createElement('section')
   mirror.setAttribute('aria-label', '게임 화면')
   mirror.style.cssText = 'position:fixed;inset:0;opacity:0;pointer-events:none;overflow:hidden;z-index:2'
-  document.body.append(canvas, mirror)
+  if (embedded) {
+    canvas.style.position = mirror.style.position = 'absolute'
+    mirror.setAttribute('aria-label', surface.getAttribute('aria-label') ?? '게임 화면')
+  }
+  container.append(canvas, mirror)
   const controls = new Map<string, HTMLElement>()
   const abort = new AbortController()
   const { signal } = abort
   let bounds = surface.getBoundingClientRect()
   let dpr = window.devicePixelRatio || 1
-  const ui = new Screen({ ...options, paint })
+  const ui = new Screen({
+    measure(text, font, direction) {
+      ctx.font = font
+      ctx.direction = direction
+      return ctx.measureText(text).width
+    },
+    ...options,
+    paint,
+  })
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   motion.addEventListener('change', () => ui.invalidate(), { signal })
   function paint(commands: readonly DisplayItem[]) {
@@ -118,10 +193,14 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
       canvas.width = canvas.height = 1
       return
     }
-    const left = Math.floor(Math.min(...panels.map((i) => i.rect.x))) - 20
-    const top = Math.floor(Math.min(...panels.map((i) => i.rect.y))) - 20
-    const width = Math.ceil(Math.max(...panels.map((i) => i.rect.x + i.rect.width))) - left + 20
-    const height = Math.ceil(Math.max(...panels.map((i) => i.rect.y + i.rect.height))) - top + 20
+    const padding = embedded ? 0 : 20
+    const left = Math.floor(Math.min(...panels.map((i) => i.rect.x))) - padding
+    const top = Math.floor(Math.min(...panels.map((i) => i.rect.y))) - padding
+    const width = Math.ceil(Math.max(...panels.map((i) => i.rect.x + i.rect.width))) - left + padding
+    const height = Math.ceil(Math.max(...panels.map((i) => i.rect.y + i.rect.height))) - top + padding
+    if (embedded) surface.style.height = height + 'px'
+    const dx = embedded ? 0 : bounds.left,
+      dy = embedded ? 0 : bounds.top
     const w = Math.ceil(width * dpr),
       h = Math.ceil(height * dpr)
     if (canvas.width !== w || canvas.height !== h) {
@@ -129,15 +208,21 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
       canvas.height = h
     }
     Object.assign(canvas.style, {
-      left: bounds.left + left + 'px',
-      top: bounds.top + top + 'px',
+      left: dx + left + 'px',
+      top: dy + top + 'px',
       width: width + 'px',
       height: height + 'px',
       display: 'block',
     })
     ctx.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr)
     ctx.clearRect(left, top, width, height)
-    draw(ctx, commands, motion.matches)
+    const frame = ui.presentation
+    if (frame) {
+      mirror.lang = frame.locale
+      mirror.dir = frame.direction
+      mirror.dataset.version = canvas.dataset.version = String(frame.version)
+    }
+    draw(ctx, commands, motion.matches, frame, embedded)
     for (const item of commands) {
       const { node, rect } = item
       if (node.kind === 'text' && node.announce && node.id) {
@@ -164,10 +249,12 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
         controls.set(node.id, el)
         el.dataset.kind = node.kind
         el.dataset.widget = node.id
-        el.tabIndex = -1
+        el.tabIndex = embedded && node.kind === 'button' ? 0 : -1
         if (node.kind === 'button') {
+          ;(el as HTMLButtonElement).type = 'button'
           const id = node.id
           el.addEventListener('focus', () => ui.focus(id))
+          if (embedded) el.addEventListener('blur', () => ui.focus())
           el.addEventListener('click', () => ui.press(id))
         } else {
           el.setAttribute('role', 'progressbar')
@@ -190,8 +277,8 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
         margin: '0',
         padding: '0',
         border: '0',
-        left: bounds.left + rect.x + 'px',
-        top: bounds.top + rect.y + 'px',
+        left: dx + rect.x + 'px',
+        top: dy + rect.y + 'px',
         height: rect.height + 'px',
         width: rect.width + 'px',
       })
@@ -200,7 +287,7 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
   function resize() {
     bounds = surface.getBoundingClientRect()
     dpr = window.devicePixelRatio || 1
-    if (bounds.width && bounds.height) ui.resize(bounds.width, bounds.height)
+    if (bounds.width && bounds.height) ui.resize(bounds.width, embedded ? 1 : bounds.height)
     ui.invalidate()
   }
   const observer = new ResizeObserver(resize)
@@ -209,6 +296,7 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
   resize()
   const pointer = (ev: PointerEvent) => {
     if (ev.target !== surface && !surface.hasPointerCapture(ev.pointerId)) return
+    if (embedded) bounds = surface.getBoundingClientRect()
     if (ev.type === 'pointerdown' && ev.button !== 0) return
     const x = ev.clientX - bounds.left,
       y = ev.clientY - bounds.top
@@ -225,7 +313,8 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
     if (!consumed) return
     if (kind === 'down') {
       surface.setPointerCapture(ev.pointerId)
-      surface.focus({ preventScroll: true })
+      const active = embedded && ui.focused ? controls.get(ui.focused) : surface
+      active?.focus({ preventScroll: true })
     }
     if ((kind === 'up' || kind === 'cancel') && surface.hasPointerCapture(ev.pointerId))
       surface.releasePointerCapture(ev.pointerId)
@@ -237,6 +326,13 @@ export function overlay(surface: HTMLCanvasElement, options: Omit<ScreenOptions,
   window.addEventListener(
     'keydown',
     (e) => {
+      // Embedded screens share the document's native tab order. Keyboard
+      // activation goes through the mirrored button's click exactly once.
+      if (embedded) {
+        if (e.repeat && mirror.contains(e.target as Node) && (e.code === 'Enter' || e.code === 'Space'))
+          evict(e)
+        return
+      }
       if (
         e.ctrlKey ||
         e.altKey ||
