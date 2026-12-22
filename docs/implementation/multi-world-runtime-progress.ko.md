@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:04 KST · 3단계 · 메시지 전달
+
+- 스케줄러 커밋은 `c3c381b2`다. 선언의 송수신 정의, 사건, 대상, 필드와 숫자 변환을 검증한 뒤 인스턴스 수명 간 연결을 허용한다. 한 진행 호출이 끝나면 확정된 출력만 수신 큐로 옮겨 순환 연결을 한 단계로 제한한다. 이미 접수한 요청은 수신자 소유다.
+- 타입 변환 후 거절이 다음 정상 입력을 막는 실패를 재현해 수정했다(`red-reject.log`). 연결 전 격리, 성공·거절·미리보기 선해제, 범위·용량 초과, 동시 순서, 순환, 잘못된 경로까지 `npm run test:world-runtime` 20/20 통과(`step3-msg.log`). 전용 타입 검사도 통과했다.
+- 다음은 `node --import tsx --test tests/multi-world-inspection.test.ts`로 관리 도구가 사용할 컨텍스트와 관측을 검증한다. 병렬 실행은 5단계의 분기 대조와 함께 확인한다.
+
 ## 2026-12-23 03:02 KST · 3단계 · 스케줄러와 정책 합성
 
 - 2단계 코어 커밋은 `3709be13`이다. 가상 10초의 60 Hz·30 Hz·수동 월드가 각각 600·300·0회 진행했다. 숨김, 밀린 시간의 이월·폐기, 전체와 개별 예산, 우선순위, 지연된 월드의 다음 차례를 구분한다. 원본과 파생 정의의 TS·JSON·YAML 동작 및 오류 위치를 대조했다.
@@ -34,7 +40,7 @@
 | --- | --- | --- |
 | 1 | 통과 · 정의와 인스턴스, 등록, 수명, 저장소, 시계, 동시 실행 | Multi-Instance Battle, World Lifecycle Test |
 | 2 | 코어 통과, 실제 화면 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
-| 3 | 실행 주기·그래프·예산 통과, 연결·병렬화 대기 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
+| 3 | 스케줄러·그래프·연결·예산 통과, 병렬화 대기 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
 | 4 | 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
 | 5 | 대기 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
 

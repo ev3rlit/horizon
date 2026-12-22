@@ -3,6 +3,7 @@ import type { CompileOptions } from '../composition/algebra.js'
 import { gameSchema, type Game } from '../composition/schema.js'
 import { compileGame, type GamePlan } from '../composition/simulation.js'
 import { freeze, walkData } from '../declarations.js'
+import { routeSchema } from './routes.js'
 import { id } from '../identifier.js'
 import { asIssue, EngineFault, issue, type SourcePath } from '../result.js'
 
@@ -34,6 +35,7 @@ export const definitionSchema = z.strictObject({
 })
 export const projectSchema = z.strictObject({
   version: z.literal(1),
+  routes: z.array(routeSchema).default([]),
   scenes: z.array(z.strictObject({ id, game })).default([]),
   definitions: z.array(definitionSchema).min(1),
 })
@@ -93,7 +95,23 @@ export function linkWorlds(input: unknown, options?: CompileOptions) {
     if (!entry) compileError('definition', ['definitions', name])
     return entry
   }
-  return Object.freeze({ ir, definition, scene })
+  const routes = new Map<string, z.output<typeof routeSchema>>()
+  for (const [i, rule] of ir.routes.entries()) {
+    const invalid = (field: string) => compileError('route', ['routes', i, field])
+    if (routes.has(rule.id)) invalid('id')
+    const sender = worlds.get(rule.from) ?? invalid('from')
+    const target = worlds.get(rule.to) ?? invalid('to')
+    if (!sender.plan.graph.rules.some((row) => row.emits.includes(rule.output))) invalid('output')
+    if (rule.target && !target.plan.ir.entities.some((entity) => entity.id === rule.target))
+      invalid('target')
+    if (!target.plan.accepts(rule.event, rule.target)) invalid('event')
+    const fields = target.plan.fieldsFor(rule.event)
+    if (fields ? fields.length !== 1 || fields[0].id !== rule.field : rule.field !== undefined)
+      invalid('field')
+    if ((rule.min ?? -Infinity) > (rule.max ?? Infinity)) invalid('max')
+    routes.set(rule.id, rule)
+  }
+  return Object.freeze({ ir, definition, scene, route: (name: string) => routes.get(name) })
 }
 export type LinkedProject = ReturnType<typeof linkWorlds>
 
