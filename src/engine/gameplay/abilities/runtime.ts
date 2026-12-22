@@ -420,6 +420,7 @@ export interface AbilityRegistration {
     parameters: Readonly<Record<string, unknown>>,
     definitions: Pick<DefinitionRegistry, 'effect'> & {
       readonly requiresTarget: boolean
+      readonly costs: AbilityDefinition['data']['costs']
       checkTag(value: string): string
       hasAttribute(id: string): boolean
       requireBody(center: 'owner' | 'target'): void
@@ -4290,8 +4291,9 @@ export class AbilitySystem {
     ability: Handle<'Ability'>,
     target: AbilitySystem | undefined,
     options: CastOptions,
+    payment?: string,
   ): ResourcePlan {
-    const requested = this.costs(definition.data.costs),
+    const requested = this.costs(definition.data.costs, payment),
       ref = definition.data.spendPolicy
     if (!ref) return resourcePlan(Object.fromEntries(requested))
     if (target && (target.status !== 'Alive' || target.session !== this.session)) reject('InvalidTarget')
@@ -4324,9 +4326,12 @@ export class AbilitySystem {
     )
     return resourcePlan(raw)
   }
-  private costs(values: readonly { attribute: string; amount: number }[]): Map<string, number> {
+  private costs(values: AbilityDefinition['data']['costs'], payment?: string): Map<string, number> {
+    const selected = payment && values.some((v) => v.payment === payment) ? payment : undefined
     const costs = new Map<string, number>()
-    for (const c of values) costs.set(c.attribute, finite((costs.get(c.attribute) ?? 0) + c.amount))
+    for (const c of values)
+      if (c.payment === selected)
+        costs.set(c.attribute, finite((costs.get(c.attribute) ?? 0) + c.amount))
     return costs
   }
   canActivate(
@@ -4926,7 +4931,10 @@ export class AbilitySystem {
         costs = previous ? [...previous.costs] : [],
         contributionCosts = previous ? [...previous.contributionCosts] : []
       const payment = missing.includes('Cost')
-        ? this.debitResources(this.#state, this.spendPlan(a.definition, a.level, a.grant, a.target, a))
+        ? this.debitResources(
+            this.#state,
+            this.spendPlan(a.definition, a.level, a.grant, a.target, a, key),
+          )
         : undefined
       let next = payment?.state ?? this.#state,
         cooldownHandle = previous?.cooldown,

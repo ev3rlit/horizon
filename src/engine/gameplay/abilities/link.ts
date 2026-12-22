@@ -150,6 +150,7 @@ function linkImplementations(
             Object.freeze({
               effect: (id: string) => definitions.effect(id),
               requiresTarget: definition.data.requiresTarget,
+              costs: definition.data.costs,
               checkTag: (value: string) => dictionary.check(value),
               hasAttribute: (id: string) => attributes.has(id),
               requireBody: (center: 'owner' | 'target') => {

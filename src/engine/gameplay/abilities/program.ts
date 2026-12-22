@@ -195,6 +195,7 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
     }
     const { enclosing } = branches(steps(parameters))
     const payments = new Map<string, Branch[]>()
+    const priced = new Set(library.costs.flatMap((c) => (c.payment ? [c.payment] : [])))
     for (const [i, step] of parsed.data.steps.entries()) {
       const at = 'steps.' + i + '.'
       const available = (key: string) => payments.get(key)?.some((arm) => dominates(arm, enclosing[i]))
@@ -214,6 +215,7 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
           break
         case 'commit': {
           const key = check(step.key, at + 'key', tag)
+          if (!step.parts || step.parts.includes('Cost')) priced.delete(key)
           const sources = payments.get(key) ?? []
           sources.push(enclosing[i])
           payments.set(key, sources)
@@ -247,6 +249,7 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
           if (!available(step.payment)) fail('UnknownPayment', at + 'payment')
       }
     }
+    if (priced.size) fail('UnknownPayment', 'steps')
   },
   execute: (context) => execute(context),
   continuation: Object.freeze({

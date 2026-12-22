@@ -162,6 +162,9 @@ export interface AbilityData {
   readonly costs: readonly {
     readonly attribute: string
     readonly amount: number
+    /** The complete price for this commit key. Unkeyed entries are the
+     * activation check and the default for all other commits. */
+    readonly payment?: string
   }[]
   readonly cooldown?: string
   readonly requirements: TagQuery
@@ -601,11 +604,15 @@ function prepare(input: unknown): Definition {
   validateParameters(parameters)
   const costs = array(data.costs ?? []).map((v, i) => {
     const c = record(v)
-    keys(c, ['attribute', 'amount'])
+    keys(c, ['attribute', 'amount', 'payment'])
     const path = 'data.costs[' + i + '].amount'
     const amount = finite(c.amount, path)
     if (amount < 0) fail('NegativeCost', path)
-    return { attribute: tag(c.attribute), amount }
+    return {
+      attribute: tag(c.attribute),
+      amount,
+      ...(c.payment === undefined ? {} : { payment: tag(c.payment) }),
+    }
   })
   const triggers: AbilityTrigger[] = array(data.triggers ?? []).map((v) => {
     const t = record(v)
