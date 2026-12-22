@@ -87,7 +87,8 @@ export function schedule(
   }
   for (const { world, policy, count } of jobs) {
     if (policy.catchUp === 'discard' && world.status === 'running') world.clock.discard()
-    world.clock.deferred = world.clock.due && !count ? world.clock.deferred + 1 : 0
+    world.clock.deferred =
+      world.clock.due && !count ? Math.min(Number.MAX_SAFE_INTEGER, world.clock.deferred + 1) : 0
   }
   return failures
 }

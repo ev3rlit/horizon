@@ -8,7 +8,7 @@ export function deadline(step: number, hz: number) {
   return Math.floor(step / hz) * 1e6 + Math.round(((step % hz) * 1e6) / hz)
 }
 export function interval(seconds: number) {
-  const dt = ticks(seconds)
+  const dt = Number.isFinite(seconds) ? ticks(seconds) : NaN
   if (!Number.isSafeInteger(dt) || seconds < 0 || dt > lastSimulationTick)
     throw new EngineFault(issue('world.time', { kind: 'rejection', path: ['seconds'] }))
   return seconds * 1e6
@@ -26,9 +26,19 @@ export class WorldClock {
   fraction = 0
   submicro = 0
   constructor(readonly policy: ClockPolicy) {}
+  // Only the phase within one second matters. Large step counters on a
+  // variable clock could otherwise overflow an absolute fixed-rate deadline.
+  private span(count: number) {
+    const hz = this.policy.hz
+    const phase = this.steps % hz
+    return deadline(phase + count, hz) - deadline(phase, hz)
+  }
+  canStep(count: number) {
+    return this.span(count) <= lastSimulationTick - this.elapsed
+  }
   target(manual = false) {
     if (this.policy.mode === 'fixed') return deadline(this.steps + 1, this.policy.hz)
-    return manual ? this.position + deadline(1, this.policy.hz) : this.elapsed
+    return manual ? this.position + this.span(1) : this.elapsed
   }
   get due() {
     return this.policy.mode === 'variable' ? this.position < this.elapsed : this.target() <= this.elapsed
@@ -59,7 +69,8 @@ export class WorldClock {
   }
   discard() {
     if (!this.due) return
-    this.discarded += this.elapsed - this.position
+    // This diagnostic can outlive many independent clock ranges.
+    this.discarded = Math.min(Number.MAX_SAFE_INTEGER, this.discarded + (this.elapsed - this.position))
     this.elapsed = this.position
   }
   save() {
