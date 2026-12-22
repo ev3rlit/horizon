@@ -51,3 +51,35 @@ test('whole and incremental evaluation publish the same effects in declaration o
   assert.deepEqual(delta.events[0], ['game', 'inventory.count', 0, 1, '1 item left'])
   assert.ok(delta.stats.evaluated < full.stats.evaluated)
 })
+
+test('multi-scope resource sampling sees settled candidates, shadowed siblings and no stale generations', () => {
+  const live = plan.create()
+  const parent = live.open({ id: 'root' })
+  const scopes = Array.from({ length: 128 }, (_, i) =>
+    live.open({
+      id: 'screen' + i,
+      parent: 'root',
+      ...(i % 3 === 0 && { values: { 'locale.language': 'ja-JP' } }),
+    }),
+  )
+  const pending = parent.preview([set('locale.language', 'en-US')])
+  for (const [i, scope] of scopes.entries()) {
+    const pinned = i % 3 === 0
+    assert.equal(pending.read(scope.id, 'font'), pinned ? 'ja-JP' : 'en-US')
+    assert.equal(pending.read(scope.id, 'item.name'), pinned ? '鉄の剣' : 'Iron Sword')
+    assert.equal(pending.read(scope.id, 'inventory.count'), 0)
+    assert.equal(scope.read('font'), pinned ? 'ja-JP' : 'ko-KR')
+  }
+  assert.throws(() => pending.read('missing', 'font'), /context.scope/)
+  assert.throws(() => pending.read(scopes[1].id, 'missing'), /context.missing/)
+  scopes[1].dispose()
+  const reopened = live.open({ id: 'screen1', parent: 'root' })
+  assert.throws(() => pending.read(reopened.id, 'font'), /context.stale/)
+  const single = reopened.preview([set('locale.language', 'ar-EG')])
+  assert.equal(single.read('root', 'font'), 'ko-KR')
+  assert.equal(single.read('screen1', 'font'), 'ar-EG')
+  single.commit()
+  assert.throws(() => single.read('screen1', 'font'), /context.stale/)
+  assert.equal(parent.preview([]).read('screen1', 'font'), 'ar-EG')
+  live.dispose()
+})
