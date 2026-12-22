@@ -1,5 +1,5 @@
 import { waterway } from './chart'
-import { buildings, emplacements, bellPrice, lensRange } from './fleets'
+import { buildings, emplacements, lensRange } from './fleets'
 import { preview } from './forecast'
 import { icon } from './glyphs'
 import type { Harbor, Order } from './harbor'
@@ -18,7 +18,7 @@ export function setupOrders(h: Harbor, box: HTMLElement, done: (message?: string
       confirm = '',
       options = ''
     if (o.op === 'ring') {
-      title = waterway[o.lane] + ' · 종소리 ' + bellPrice + '개'
+      title = waterway[o.lane] + ' · 종소리 ' + cost + '개'
       const ships = h.state.fleet.filter((b) => b.lane === o.lane)
       const boss = ships.some((b) => b.hull === 'whale')
       detail =
@@ -53,7 +53,7 @@ export function setupOrders(h: Harbor, box: HTMLElement, done: (message?: string
             '<span>' +
             emplacements[b].name +
             '</span><small>' +
-            emplacements[b].cost +
+            h.quote({ op: 'build', kind: b, spot: o.spot }).price +
             '</small></button>',
         )
         .join('')

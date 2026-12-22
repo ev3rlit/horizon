@@ -5,7 +5,7 @@ import { sea } from './sea'
 import { cover } from './cover'
 import { setupOrders } from './orders'
 import { lanes, reefs, height, width, waterway, type Lane } from './chart'
-import { bellPrice, emplacements, hulls, stepSeconds, watches } from './fleets'
+import { emplacements, hulls, stepSeconds, watches } from './fleets'
 import { icon, type Glyph } from './glyphs'
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
@@ -265,28 +265,30 @@ function update(h: Harbor) {
   label(id('silver'), String(h.light.read('Silver')))
   label(id('echo'), ready + '/6')
   label(id('watch'), s.watch + 1 + ' / ' + watches.length + '　' + advice.name)
-  const left = h.arrivals.length - s.sent + s.fleet.length
+  const arrivals = h.arrivals
+  const left = arrivals.length - s.sent + s.fleet.length
   label(id('fleet'), stopped ? '작전 정지' : planning ? '선박 ' + left + '척' : '남은 배 ' + left + '척')
-  const fraction = 1 - left / h.arrivals.length
+  const fraction = 1 - left / arrivals.length
   id('track').querySelector('i')!.style.width = 100 * fraction + '%'
   for (const lane of lanes) {
-    const incoming = h.arrivals.slice(s.sent).filter((x) => x.lane === lane)
+    const incoming = arrivals.slice(s.sent).filter((x) => x.lane === lane)
     const count = s.fleet.filter((b) => b.lane === lane).length
     const pending = incoming[0]
     const text = planning ? incoming.length + '척' : h.view(lane) < 0 ? '역류 중' : count + '척'
     const heading = (lane === 'north' ? '북' : '남') + ' · '
     label(id(lane + '-count'), heading + text)
     const b = btn(lane)
-    b.classList.toggle('dim', !count || rest > 0 || ready < bellPrice)
+    const offer = h.quote({ op: 'ring', lane })
+    b.classList.toggle('dim', Boolean(offer.reason))
     const hint = waterway[lane] + ' · ' + (pending ? '다음 ' + hulls[pending.hull].name : '진입 완료')
     if (b.title !== hint) b.title = hint
     label(
       b.querySelector('small')!,
-      rest > 0 ? rest.toFixed(1) + '초' : (lane === 'north' ? 'Q' : 'E') + ' · 3',
+      rest > 0 ? rest.toFixed(1) + '초' : (lane === 'north' ? 'Q' : 'E') + ' · ' + offer.price,
     )
   }
   hidden(id('bridge').querySelector<HTMLElement>('.pair')!, planning)
-  const next = h.arrivals[s.sent]
+  const next = arrivals[s.sent]
   const wave = next ? (next.lane === 'north' ? '북쪽 ' : '남쪽 ') + hulls[next.hull].name : '모두 진입'
   const threat = s.fleet.find((b) => b.hull === 'whale')
   const brief = planning
