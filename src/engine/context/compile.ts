@@ -195,6 +195,15 @@ export function linkContexts(source: unknown, functions: readonly ContextOperati
     done.add(id)
   }
   for (const key of calculations.keys()) visit(key)
-  return { ir, inputs, fields, calculations }
+  // Subscribers must not observe a different order when a branch changes
+  // or the evaluator chooses another traversal of the same declarations.
+  const ordinal = new Map(Array.from(fields.keys(), (key, index) => [key, index]))
+  return {
+    ir,
+    inputs,
+    fields,
+    calculations,
+    compare: (a: string, b: string) => ordinal.get(a)! - ordinal.get(b)!,
+  }
 }
 export type LinkedContexts = ReturnType<typeof linkContexts>
