@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  component,
+  emit,
+  entity,
+  event,
+  every,
+  game,
+  increment,
+  seconds,
+  when,
+} from '../src/engine/composition'
+import { compileWorlds, evaluateWorlds } from '../src/engine/worlds'
+import { nodeWorldPool } from '../src/engine/worlds/node'
+
+const plan = compileWorlds({
+  version: 1,
+  definitions: [
+    {
+      id: 'battle',
+      game: game(
+        entity(
+          'Knight',
+          component('hp', 100),
+          when(event('attack'), increment('hp', -4), emit('save', 1)),
+          when(event('defend'), increment('hp', 1), emit('save', 0)),
+          when(every(seconds(1)), increment('hp', -1), emit('hit')),
+        ),
+      ),
+    },
+  ],
+})
+const original = plan.create()
+const h = original.instantiate('battle', 'main', 17)
+original.start(h)
+original.advance(0.125)
+const saved = original.snapshot(h)
+original.close()
+const actions = ['attack', 'defend', 'attack', 'defend'].map((event, index) => ({
+  id: 'move' + index,
+  replay: { steps: 1200 + index, inputs: [{ step: index, event }] },
+}))
+
+test('worker pool: two real threads reuse linked plans, results match serial in declaration order', async () => {
+  const pool = nodeWorldPool(2)
+  try {
+    const serial = await evaluateWorlds(plan, saved, actions)
+    const parallel = await evaluateWorlds(plan, saved, actions, { pool })
+    assert.deepEqual(parallel.results, serial.results)
+    assert.deepEqual(
+      parallel.runs.map((r) => r.id),
+      actions.map((r) => r.id),
+    )
+    assert.equal(new Set(parallel.runs.map((r) => r.thread)).size, 2)
+    assert.ok(parallel.runs.every((r) => r.thread > 0 && r.elapsedMs >= r.computeMs))
+    assert.equal(parallel.runs.filter((r) => r.reused).length, 2)
+    assert.deepEqual(
+      pool.inspect().map((l) => l.completed),
+      [2, 2],
+    )
+    assert.ok(parallel.elapsedMs > 0)
+    assert.ok(serial.runs.every((r) => r.thread === 0))
+    const again = await evaluateWorlds(plan, saved, actions, { pool })
+    assert.deepEqual(again.results, serial.results)
+    assert.ok(again.runs.every((r) => r.reused))
+  } finally {
+    await pool.close()
+  }
+  assert.deepEqual(pool.inspect(), [])
+  await assert.rejects(evaluateWorlds(plan, saved, actions, { pool }), /world.workerClosed/)
+})
+
+test('worker pool: conflicting reads, writes and external effects are serialized; read-only groups share workers', async () => {
+  const pool = nodeWorldPool(3)
+  try {
+    const batch = [
+      { writes: ['loot'] },
+      { reads: ['loot'] },
+      { effects: ['publish'] },
+      { reads: ['score'] },
+      { reads: ['score'] },
+    ].map((access, i) => ({ ...actions[i % 4], id: 'task' + i, access }))
+    const report = await evaluateWorlds(plan, saved, batch, { pool })
+    assert.deepEqual(
+      report.runs.map((run) => run.thread === 0),
+      [true, true, true, false, false],
+    )
+    assert.notEqual(report.runs[3].thread, report.runs[4].thread)
+    assert.deepEqual(report.results, (await evaluateWorlds(plan, saved, batch)).results)
+    await assert.rejects(
+      evaluateWorlds(plan, saved, [actions[0], actions[0]], { pool }),
+      /world.duplicate/,
+    )
+  } finally {
+    await pool.close()
+  }
+})
+test('worker pool: abort retires busy lanes; an invalid replay does not poison the next batch', async () => {
+  const pool = nodeWorldPool(2)
+  try {
+    const cancel = new AbortController()
+    const pending = evaluateWorlds(
+      plan,
+      saved,
+      actions.map((a) => ({ ...a, replay: { steps: 1000000, inputs: [] } })),
+      { pool, signal: cancel.signal },
+    )
+    cancel.abort()
+    await assert.rejects(pending, /world.cancelled/)
+    assert.ok(pool.inspect().every((row) => !row.busy))
+    await assert.rejects(
+      evaluateWorlds(
+        plan,
+        saved,
+        [actions[0], { id: 'bad', replay: { steps: 1, inputs: [{ event: 'invalid', step: 0 }] } }],
+        { pool },
+      ),
+    )
+    const next = await evaluateWorlds(plan, saved, actions, { pool })
+    assert.equal(next.results.length, 4)
+    assert.ok(pool.inspect().every((row) => !row.busy))
+  } finally {
+    await pool.close()
+  }
+})

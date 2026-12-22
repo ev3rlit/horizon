@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:19 KST · 3·5단계 · 실제 작업자 평가
+
+- 분기와 재생은 `eebe2b1d`에 커밋했다. Node 어댑터 누락 실패(`red-worker.log`)를 재현한 후 런타임이 빌릴 수 있는 작업자 풀을 구현했다. 독립 분기만 작업자에서 평가한다. 평가가 공유하는 읽기·쓰기의 충돌과 외부 효과는 선언 순서에서 직렬 처리한다. 실제 외부 쓰기는 예측 중 전달하지 않는다.
+- `npm run test:world-runtime` 35/35, 전용 타입 검사와 코어 선언 빌드 통과(`workers-all.log`, `workers-types.log`, `workers-decl.log`). 취소와 재사용을 확인했다. 빌드한 Node 코어에서 17번 시드·분기 4개를 스레드 1·2에서 실행한 결과의 직렬 대조 차이는 0건이다(`workers-evidence.json`). 준비 비용을 포함한 첫 실행 125.41 ms와 재사용 3.25 ms는 단일 관측이며 반복 측정은 별도다.
+- Web Worker 어댑터의 실제 브라우저 검증은 통합 예제에서 진행한다. 다음 명령은 `node --import tsx --test tests/multi-world-manager.test.ts`다. 두 조작자가 같은 대상을 제어하고 오래된 세대 요청을 거부하는지 확인한다.
+
 ## 2026-12-23 03:16 KST · 5단계 · 분기, 재생, 상태 차이
 
 - 저장과 복원은 `21480d50`에 커밋했다. `diffWorlds`가 없는 첫 실패(`red-fork.log`) 이후 예측은 정지 상태의 수동 분기로 만들었다. 연결, 효과 구독, 뷰 장착, 자동 재개를 차단하고 발생한 출력은 제한된 요청 목록에 남긴다. 고정 틱의 상대 순서로 기록하며 이미 수신한 메시지는 송신자가 사라져도 재생된다.
@@ -58,8 +64,8 @@
 | --- | --- | --- |
 | 1 | 통과 · 정의와 인스턴스, 등록, 수명, 저장소, 시계, 동시 실행 | Multi-Instance Battle, World Lifecycle Test |
 | 2 | 코어 통과, 실제 화면 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
-| 3 | 스케줄러·그래프·연결·예산 통과, 병렬화 대기 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
+| 3 | 통과 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
 | 4 | 컨텍스트·프로파일러·로그 통과, 도구 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
-| 5 | 코어 통과, 작업자 대기 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
+| 5 | 코어와 Node 작업자 통과 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
 
 통합 예제, 브라우저, 배포 소비자, 측정과 최종 검증은 아직 실행 전이다.
