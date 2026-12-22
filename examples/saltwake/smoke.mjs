@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { offline } from '../../scripts/offline-play.mjs'
 import { repeatRestarts, restarts } from '../../scripts/play-restarts.mjs'
-import { measure } from '../../scripts/play-metrics.mjs'
+import { measure, recordJourney } from '../../scripts/play-metrics.mjs'
 const session = await offline('Saltwake')
 const { click, advance, press, capture, log } = session
 const measuring = process.argv.includes('--measure')
@@ -160,6 +160,36 @@ async function breach() {
   assert.equal(ending, '밀물에 잠긴 등대')
   return ending
 }
+const choices = [
+  { invest: [], bells: [[295, 'south']], duration: 396 },
+  { invest: [[2]], bells: [[153, 'south']], duration: 522 },
+  {
+    invest: [[5]],
+    bells: [
+      [213, 'north'],
+      [364, 'south'],
+      [505, 'south'],
+    ],
+    duration: 558,
+  },
+  {
+    invest: [
+      [4, 'bolt'],
+      [7, 'bolt'],
+    ],
+    bells: [[288, 'north']],
+    duration: 653,
+  },
+  {
+    invest: [[3, 'bolt'], [6, 'bolt'], [4]],
+    bells: [
+      [216, 'north'],
+      [296, 'north'],
+    ],
+    duration: 806,
+  },
+]
+const lastBell = 487
 async function main() {
   await session.open()
   log({ seed: 73 })
@@ -190,35 +220,6 @@ async function main() {
   await click('#reef-1')
   assert.match(await session.page.locator('#confirm').textContent(), /부족/)
   await click('#cancel')
-  const choices = [
-    { invest: [], bells: [[295, 'south']], duration: 396 },
-    { invest: [[2]], bells: [[153, 'south']], duration: 522 },
-    {
-      invest: [[5]],
-      bells: [
-        [213, 'north'],
-        [364, 'south'],
-        [505, 'south'],
-      ],
-      duration: 558,
-    },
-    {
-      invest: [
-        [4, 'bolt'],
-        [7, 'bolt'],
-      ],
-      bells: [[288, 'north']],
-      duration: 653,
-    },
-    {
-      invest: [[3, 'bolt'], [6, 'bolt'], [4]],
-      bells: [
-        [216, 'north'],
-        [296, 'north'],
-      ],
-      duration: 806,
-    },
-  ]
   for (const [i, w] of choices.entries()) {
     for (const lot of w.invest) await buy(...lot)
     const f = await inspect()
@@ -266,7 +267,7 @@ async function main() {
       await signal(lane)
     }
     if (i === 4) {
-      await until(487)
+      await until(lastBell)
       await capture('critical')
       const match = await checkpoint('bell')
       if (measuring) {
@@ -294,7 +295,7 @@ async function main() {
       await click('#confirm')
       await click('#pause')
       for (let n = 1; n <= 6; n++) {
-        await until(487 + n * 3)
+        await until(lastBell + n * 3)
         await capture('ring-' + n)
       }
     }
@@ -315,6 +316,118 @@ async function main() {
   await touch()
   console.log('offline victory, breach and retries passed')
 }
+// Swapping the opening reefs produces the largest crossing in the 48
+// strategy trials. Play to it independently of the last-bell branch.
+async function crowdedWatch() {
+  await session.open()
+  await click('#new')
+  await advance(0)
+  await buy(5, 'fire')
+  await buy(2, 'bolt')
+  for (const [bell, duration, upgrade] of [
+    [350, 407, 5],
+    [191, 557, 2],
+  ]) {
+    await click('#start')
+    await steps(bell)
+    await signal('south')
+    await steps(duration - bell)
+    await buy(upgrade)
+  }
+  await click('#start')
+  await steps(172)
+  const peak = await inspect()
+  assert.deepEqual([peak.fleet, peak.north, peak.south], ['남은 배 27척', '북 · 14척', '남 · 13척'])
+  assert.deepEqual([peak.light, peak.silver, peak.echo], ['8/8', '31', '4/6'])
+  await session.layout('peak')
+  const match = await checkpoint('peak')
+  if (measuring) {
+    await normal('peak', async (page) => {
+      await click('#pause')
+      await page.waitForTimeout(800)
+      await click('#north')
+      await page.waitForTimeout(640)
+      await click('#confirm')
+      await page.waitForTimeout(750)
+      assert.match((await inspect()).north, /역류/)
+      await page.waitForTimeout(2500)
+    })
+    await restore(match, 'peak-after-metrics')
+  }
+  await click('#pause')
+  await steps(16)
+  await signal('north')
+  await steps(80)
+  await signal('south')
+  await steps(188)
+  await signal('north')
+  await steps(190)
+  const next = await inspect()
+  assert.match(next.watch, /^4 \/ 5/)
+  assert.deepEqual([next.light, next.silver, next.echo], ['8/8', '117', '2/6'])
+  log({ peak, afterPeak: next })
+  await capture('peak-cleared')
+}
+async function film() {
+  await recordJourney(
+    session,
+    73,
+    (page) => page.locator('#new').waitFor(),
+    async ({ page, wait, report }) => {
+      await click('#new')
+      for (const [i, w] of choices.entries()) {
+        await wait(1180)
+        const before = await inspect()
+        assert.ok(before.watch.startsWith(String(i + 1) + ' / 5'))
+        await report('watch', before)
+        for (const [spot, kind] of i
+          ? w.invest
+          : [
+              [2, 'fire'],
+              [5, 'bolt'],
+            ]) {
+          await click('#reef-' + spot)
+          await wait(340)
+          if (kind === 'fire') await click('[data-pick=fire]')
+          await wait(720)
+          await click('#confirm')
+          await wait(460)
+        }
+        await wait(640)
+        assert.equal(await page.locator('#speed').textContent(), '×1')
+        await click('#start')
+        // Use the normal speed UI. Aim for the same bell windows as the
+        // accelerated run and recheck the actual cooldown on screen.
+        let start = performance.now()
+        const bells = i === 4 ? [...w.bells, [lastBell, 'north']] : w.bells
+        for (const [tick, lane] of bells) {
+          await wait(start + tick * 50 + 12 - performance.now())
+          const button = '#' + lane
+          await page.locator(button + ':not(.dim)').waitFor({ timeout: 3000 })
+          const pause = performance.now()
+          await click(button)
+          await wait(180)
+          const detail = await page.locator('#orders .detail').textContent()
+          await report('reversal', [i + 1, tick, lane, detail, (await inspect()).echo])
+          await wait(i === 4 ? 940 : 650)
+          await click('#confirm')
+          start += performance.now() - pause
+        }
+        await page.waitForFunction(
+          (expected) =>
+            document.querySelector('#ending').open ||
+            document.querySelector('#watch').textContent.startsWith(expected),
+          String(i + 2) + ' / 5',
+          { timeout: 48000 },
+        )
+        if ((await inspect()).ending) break
+      }
+      const end = await inspect()
+      await report('ending', end)
+      assert.equal(end.ending, '해협에 아침이 왔다')
+    },
+  )
+}
 try {
   if (restarts)
     await repeatRestarts(session, {
@@ -325,7 +438,11 @@ try {
       play: breach,
       reset: retry,
     })
-  else await main()
+  else if (process.argv.includes('--journey')) await film()
+  else {
+    await main()
+    await crowdedWatch()
+  }
 } finally {
   await session.close()
 }

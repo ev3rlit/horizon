@@ -1,7 +1,7 @@
 // Real-time measurement runs independently of video encoding. The browser is
 // driven through the same offline entry point and player-owned saves as smoke.
 import { join } from 'node:path'
-import { mkdir, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { cpus, release, platform, totalmem } from 'node:os'
@@ -112,10 +112,25 @@ const distribution = (values) => {
 }
 async function movie(session, name) {
   const { page, cdp, output } = session
+  // Long runs can produce thousands of frames. Keep timestamps in memory
+  // and acknowledge each frame after writing it, so Chrome limits the queue.
+  const folder = await mkdtemp(join(output, name + '-recording-'))
   const frames = []
+  const pending = new Set()
+  let failure
+  const store = (data, at) => {
+    const file = frames.length + '.jpg'
+    frames.push({ file, at })
+    return writeFile(join(folder, file), Buffer.from(data, 'base64'))
+  }
   const receive = ({ data, metadata, sessionId }) => {
-    frames.push({ data, at: metadata.timestamp * 1000 })
-    void cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
+    const job = store(data, metadata.timestamp * 1000)
+      .catch((error) => {
+        failure ??= error
+      })
+      .then(() => cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {}))
+      .finally(() => pending.delete(job))
+    pending.add(job)
   }
   cdp.on('Page.screencastFrame', receive)
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 89, everyNthFrame: 1 })
@@ -128,11 +143,13 @@ async function movie(session, name) {
     await cdp.send('Page.stopScreencast')
     cdp.off('Page.screencastFrame', receive)
     stopped = true
+    await Promise.all(pending)
+    if (failure) throw failure
   }
   const capture = async () => {
     const at = await page.evaluate(() => performance.timeOrigin + performance.now())
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 89 })
-    frames.push({ at, data })
+    await store(data, at)
   }
   async function hold() {
     await stopVideo()
@@ -151,13 +168,10 @@ async function movie(session, name) {
     frames.sort((a, b) => a.at - b.at)
     const at = await page.evaluate(() => performance.timeOrigin + performance.now())
     if (at > frames.at(-1).at + 33) await capture()
-    const folder = join(output, name + '-recording')
-    await mkdir(folder, { recursive: true })
     const entries = ['ffconcat version 1.0']
     for (let i = 0; i < frames.length; i++) {
-      await writeFile(join(folder, i + '.jpg'), Buffer.from(frames[i].data, 'base64'))
       entries.push(
-        "file '" + i + ".jpg'",
+        "file '" + frames[i].file + "'",
         'option framerate 1000',
         'duration ' +
           Math.max(0.001, ((frames[i + 1]?.at || frames[i].at + 33) - frames[i].at) / 1000).toFixed(5),
@@ -196,6 +210,10 @@ async function movie(session, name) {
         '17',
         '-preset',
         'veryfast',
+        // A MediaStream can omit quiet stretches. Materialize their PTS
+        // gaps so players that decode AAC sequentially stay synchronized.
+        '-af',
+        'aresample=async=1:first_pts=0,apad',
         '-c:a',
         'aac',
         '-b:a',
@@ -205,6 +223,19 @@ async function movie(session, name) {
         result,
       ],
       { cwd: folder },
+    )
+    // Decode the actual track. Even if timestamps match the picture,
+    // a stream with missing quiet packets is shorter when played back.
+    const pcm = execFileSync(
+      'ffmpeg',
+      ['-loglevel', 'error', '-i', result, '-vn', '-ac', '1', '-ar', '1000', '-f', 's16le', 'pipe:1'],
+      { maxBuffer: Math.ceil(3000 * (duration + 1)) },
+    )
+    const audioDuration = pcm.length / 2000
+    assert.ok(Math.abs(audioDuration - duration) < 0.1, 'recording lost audio time')
+    assert.ok(
+      pcm.some((byte) => byte !== 0),
+      'silent recording',
     )
     let still
     if (held) {
@@ -228,22 +259,26 @@ async function movie(session, name) {
           'pipe:1',
         ])
       const actual = pixels(result, (duration + begin) / 2)
-      const expected = pixels(join(folder, frames.length - 1 + '.jpg'))
+      const expected = pixels(join(folder, frames.at(-1).file))
       assert.equal(actual.length, 64 * 40)
       assert.equal(actual.length, expected.length)
       const error = actual.reduce((n, p, i) => n + Math.abs(p - expected[i]), 0) / actual.length
       assert.ok(error < 6, 'recorded screen diverges from the held page by ' + error)
       still = { begin, meanLumaError: error }
     }
-    await rm(folder, { recursive: true, force: true })
-    return {
-      frames: frames.length,
-      duration,
-      still,
-      audioOffset: offset,
-    }
+    return { frames: frames.length, duration, still, audioOffset: offset, audioDuration }
   }
-  return { hold, encode }
+  return {
+    hold,
+    encode,
+    async close() {
+      try {
+        await stopVideo()
+      } finally {
+        await rm(folder, { recursive: true, force: true })
+      }
+    },
+  }
 }
 export async function measure(session, name, play, { record = false, ready, prepare, ...options } = {}) {
   await session.open({ controlled: false, init: monitor, record, ...options })
@@ -251,50 +286,85 @@ export async function measure(session, name, play, { record = false, ready, prep
   await ready?.(page)
   await prepare?.(page)
   const recording = record ? await movie(session, name) : null
-  await cdp.send('Performance.enable')
-  const counters = async () =>
-    Object.fromEntries(
-      (await cdp.send('Performance.getMetrics')).metrics.map(({ name, value }) => [name, value]),
-    )
-  const before = await counters()
-  const started = await page.evaluate(() => window.measured.start())
-  await play(page, recording?.hold)
-  const data = await page.evaluate(() => window.measured.stop())
-  const after = await counters()
-  const video = await recording?.encode()
-  const { frames, inputs, sounds } = data
-  const summary = {
-    machine: {
-      cpu: cpus()[0].model,
-      memory: totalmem(),
-      os: platform() + ' ' + release(),
-      ...session.journal.findLast((e) => e.open).open,
-      surfaces: await session.surfaces(),
-    },
-    video,
-    started,
-    frameMs: distribution(
-      frames
-        .slice(1)
-        .map((f, i) => f.t - frames[i].t)
-        .filter((n) => n > 0),
-    ),
-    callbackMs: distribution(frames.map((f) => f.end - f.at)),
-    inputToFrameEndMs: distribution(inputs.filter((i) => i.end).map((i) => i.end - i.at)),
-    domChanges: frames.reduce((n, f) => n + f.mutations, 0),
-    workMs: Object.fromEntries(
-      ['ScriptDuration', 'LayoutDuration', 'RecalcStyleDuration', 'TaskDuration'].map((key) => [
-        key,
-        Number((1000 * (after[key] - before[key])).toFixed(3)),
-      ]),
-    ),
-    sounds: sounds.length,
-    live: await page.evaluate(() => window.playback.audio),
+  try {
+    await cdp.send('Performance.enable')
+    const counters = async () =>
+      Object.fromEntries(
+        (await cdp.send('Performance.getMetrics')).metrics.map(({ name, value }) => [name, value]),
+      )
+    const before = await counters()
+    const started = await page.evaluate(() => window.measured.start())
+    await play(page, recording?.hold)
+    const data = await page.evaluate(() => window.measured.stop())
+    const after = await counters()
+    const video = await recording?.encode()
+    const { frames, inputs, sounds } = data
+    const summary = {
+      machine: {
+        cpu: cpus()[0].model,
+        memory: totalmem(),
+        os: platform() + ' ' + release(),
+        ...session.journal.findLast((e) => e.open).open,
+        surfaces: await session.surfaces(),
+      },
+      video,
+      started,
+      frameMs: distribution(
+        frames
+          .slice(1)
+          .map((f, i) => f.t - frames[i].t)
+          .filter((n) => n > 0),
+      ),
+      callbackMs: distribution(frames.map((f) => f.end - f.at)),
+      inputToFrameEndMs: distribution(inputs.filter((i) => i.end).map((i) => i.end - i.at)),
+      domChanges: frames.reduce((n, f) => n + f.mutations, 0),
+      workMs: Object.fromEntries(
+        ['ScriptDuration', 'LayoutDuration', 'RecalcStyleDuration', 'TaskDuration'].map((key) => [
+          key,
+          Number((1000 * (after[key] - before[key])).toFixed(3)),
+        ]),
+      ),
+      sounds: sounds.length,
+      live: await page.evaluate(() => window.playback.audio),
+    }
+    await writeFile(join(output, name + '.json'), JSON.stringify({ summary, ...data }, null, 2))
+    console.log(name, JSON.stringify(summary))
+    assert.ok(summary.frameMs.n > 5 && inputs.length && sounds.length)
+    assert.ok(summary.machine.surfaces.length, 'no observed drawing context')
+    assert.deepEqual(session.errors, [])
+    return summary
+  } finally {
+    await recording?.close()
   }
-  await writeFile(join(output, name + '.json'), JSON.stringify({ summary, ...data }, null, 2))
-  console.log(name, JSON.stringify(summary))
-  assert.ok(summary.frameMs.n > 5 && inputs.length && sounds.length)
-  assert.ok(summary.machine.surfaces.length, 'no observed drawing context')
-  assert.deepEqual(session.errors, [])
-  return summary
+}
+
+// A normal-speed playthrough in a new, offline profile. Keep recording
+// separate from the two unrecorded performance trials for each scene.
+export async function recordJourney(session, seed, ready, play) {
+  const wait = (ms) => session.page.waitForTimeout(Math.max(0, ms))
+  const report = async (event, state) => {
+    const ms = Math.round(await session.page.evaluate(() => performance.now()))
+    session.log({ event, state, ms })
+    console.log(ms, event, state)
+  }
+  session.log({ seed })
+  return measure(
+    session,
+    'journey',
+    async (page, hold) => {
+      await wait(1550)
+      await play({ page, wait, report })
+      await wait(2480)
+      await hold()
+      await wait(1200)
+    },
+    {
+      record: true,
+      ready: async (page) => {
+        await ready(page)
+        assert.equal(await page.locator('#resume').isVisible(), false)
+        await wait(450)
+      },
+    },
+  )
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { offline } from '../../scripts/offline-play.mjs'
 import { repeatRestarts, restarts } from '../../scripts/play-restarts.mjs'
 
-import { measure } from '../../scripts/play-metrics.mjs'
+import { measure, recordJourney } from '../../scripts/play-metrics.mjs'
 const measuring = process.argv.includes('--measure')
 const run = await offline('Foxglove')
 const { advance, click, press, capture, log } = run
@@ -20,6 +20,16 @@ const priority = [
   '가지 번개',
 ]
 const learned = new Map()
+function preferred(choices) {
+  return (
+    priority.find(
+      (k) =>
+        choices.includes(k) &&
+        !(k === '여우불' && learned.get(k) >= 2) &&
+        !(k === '가시 돌진' && learned.has(k)),
+    ) || choices[0]
+  )
+}
 const peek = () =>
   run.page.evaluate(() => {
     const get = (id) => document.querySelector(id)?.textContent
@@ -187,13 +197,7 @@ async function fight() {
         return
       }
       if (!learned.size) await saveAndReturn('choice')
-      const pick =
-        priority.find(
-          (k) =>
-            f.choices.includes(k) &&
-            !(k === '여우불' && learned.get(k) >= 2) &&
-            !(k === '가시 돌진' && learned.has(k)),
-        ) || f.choices[0]
+      const pick = preferred(f.choices)
       const index = f.choices.indexOf(pick)
       if (pick === '여우불' && !learned.has(pick)) await capture('pact')
       learned.set(pick, (learned.get(pick) || 0) + 1)
@@ -352,8 +356,70 @@ async function journey() {
   assert.deepEqual(run.errors, [])
   console.log('offline journey passed', run.output)
 }
+async function film() {
+  await recordJourney(
+    run,
+    41,
+    (page) => page.locator('#loading').waitFor({ state: 'hidden' }),
+    async ({ page, wait, report }) => {
+      let held = false,
+        phase = 0,
+        nextDash = 0.15,
+        wave = ''
+      const start = performance.now()
+      let last = start
+      while (performance.now() - start < 195000) {
+        const state = await peek()
+        if (state.title) {
+          if (held) {
+            await page.mouse.up()
+            log({ pointer: 'up' })
+            held = false
+          }
+          if (!state.choices.length) {
+            await report('ending', state)
+            assert.equal(state.title, '숲을 지켜냈어요')
+            return
+          }
+          const pick = preferred(state.choices)
+          await report('blessing', [state.clock, pick, state.kills, state.hp])
+          learned.set(pick, (learned.get(pick) || 0) + 1)
+          await wait(pick === '여우불' || pick === '가시 돌진' ? 1160 : 760)
+          await press('Digit' + (1 + state.choices.indexOf(pick)))
+          await wait(57)
+          last = performance.now()
+          continue
+        }
+        if (state.wave !== wave) {
+          wave = state.wave
+          await report('wave', state)
+        }
+        if (!held) {
+          await page.mouse.move(640, 400)
+          await page.mouse.down()
+          log({ pointer: 'down', at: [640, 400] })
+          held = true
+        }
+        const now = performance.now()
+        phase += (now - last) / 1000
+        last = now
+        const angle = (phase * 60) / 111
+        const point = [640 + 100 * Math.cos(angle), 400 + 100 * Math.sin(angle)]
+        await page.mouse.move(...point)
+        log({ drag: point })
+        if (!state.dash && phase >= nextDash) {
+          await press('Space')
+          nextDash = phase + (learned.has('여우불') && learned.has('가시 돌진') ? 1.72 : 2.64)
+        }
+        await wait(68)
+      }
+      throw Error('unresolved boss')
+    },
+  )
+}
 try {
   if (restarts) await repeatRestarts(run, { play: standStill, reset: retry })
+  else if (process.argv.includes('--journey')) await film()
   else await journey()
 } finally {
   await run.close()

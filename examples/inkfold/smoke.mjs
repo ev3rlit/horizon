@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { offline } from '../../scripts/offline-play.mjs'
 import { repeatRestarts, restarts } from '../../scripts/play-restarts.mjs'
-import { measure } from '../../scripts/play-metrics.mjs'
+import { measure, recordJourney } from '../../scripts/play-metrics.mjs'
 const session = await offline('Inkfold')
 const { click, press, advance, log, capture } = session
 const metrics = process.argv.includes('--measure')
@@ -355,6 +355,40 @@ async function touch() {
     await defeat(size + '-loss')
   }
 }
+async function film() {
+  await recordJourney(
+    session,
+    317,
+    (page) => page.locator('#new').waitFor(),
+    async ({ page, wait, report }) => {
+      await click('#new')
+      for (const [i, move] of route.entries()) {
+        await wait(i === 0 ? 1570 : move === 'brook' ? 1120 : 650)
+        await select(move)
+        if (move === 'brook') {
+          await wait(1230)
+          const state = await inspect()
+          assert.equal(state.page, 'fork')
+          await report('fork', state.selected)
+          await click('#choose')
+        } else {
+          await wait(i === 7 ? 2100 : 920)
+          const state = await inspect()
+          assert.ok(state.confirming)
+          await report('turn', [state.location, state.turn, move, state.hint])
+          await click('#confirm')
+          await page.locator('#resolving').waitFor({ state: 'hidden', timeout: 8000 })
+          await wait(145)
+        }
+      }
+      await page.locator('#ending').waitFor()
+      const end = await inspect()
+      await report('ending', end)
+      assert.equal(end.result, '달을 놓아주다')
+      assert.match(end.record, /317.*14수.*11처치.*숨 7/)
+    },
+  )
+}
 try {
   if (restarts)
     await repeatRestarts(session, {
@@ -365,6 +399,7 @@ try {
       play: () => defeat(),
       reset,
     })
+  else if (process.argv.includes('--journey')) await film()
   else {
     await journey()
     if (!metrics) await touch()
