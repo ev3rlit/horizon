@@ -101,7 +101,9 @@ export async function onSite(name, test) {
       locale: 'ko-KR',
       serviceWorkers: 'block',
     })
-    context.setDefaultTimeout(20000)
+    // Software shader compilation and readback can take several seconds per
+    // frame on a busy host. Wait for the same DOM milestones on every backend.
+    context.setDefaultTimeout(graphics === 'swiftshader' ? 90000 : 20000)
     context.on('page', (tab) => {
       tab.on('pageerror', (error) => errors.push(error.stack ?? error.message))
       tab.on('console', (msg) => {
@@ -122,6 +124,7 @@ export async function onSite(name, test) {
     await page.goto(host.url.href)
     await page.locator('#loading').waitFor({ state: 'hidden' })
     await page.locator('#field[data-state="running"]').waitFor()
+    mark('ready', { graphics })
     const result = await test({
       host,
       page,
