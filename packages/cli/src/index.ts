@@ -60,6 +60,7 @@ import { trialResources } from './trials.js'
 import { entity } from './entities.js'
 import { domainResources } from './domains.js'
 import { ui } from './ui.js'
+import { localization } from './context-tools.js'
 import { networkResources } from './network.js'
 import { project } from './project.js'
 import { catalog } from './query.js'
@@ -147,6 +148,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...roomResources,
     ...streamingResources,
     ui,
+    localization,
     ...sessionResources,
     ...saveResources,
     slots,

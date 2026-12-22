@@ -14,6 +14,7 @@ import {
   worldSchema,
 } from './core.js'
 import { sessionDocument } from './checkpoints.js'
+import { scopeCommands } from './context-tools.js'
 import { entityQuerySchema } from './query.js'
 import { worldEditSchema } from './world.js'
 import { pluginFile, selectedFeatures } from './packages.js'
@@ -83,8 +84,12 @@ export const discovery: Resource[] = [
   {
     kind: 'context',
     aliases: ['contexts'],
-    summary: 'The project selected by the current host',
+    summary: 'Host project and isolated reactive context documents',
+    schemas: scopeCommands.schemas,
+    identifiers: scopeCommands.identifiers,
+    suggestions: scopeCommands.suggestions,
     operations: [
+      ...scopeCommands.operations,
       operation({
         ...read,
         verb: 'get',

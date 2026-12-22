@@ -35,6 +35,7 @@ import { offlineAudio } from '../src/audio.ts'
 import { workspaceResources } from '../src/workspace.ts'
 import { root, scout } from './process.ts'
 import { parse as parseYaml } from 'yaml'
+import { inventoryDocument } from '../../../examples/reactive-context/workbench.ts'
 import { deckInputs } from './deck-inputs.mjs'
 import { ridgeInputs } from './ridge-inputs.mjs'
 import { assertEffect, sprayInputs, burstInputs, contactInputs } from './vfx-inputs.mjs'
@@ -104,6 +105,29 @@ try {
     }
   }
   const examples = 'packages/cli/examples/'
+  {
+    const host = {
+      ...env,
+      permissions: [...env.permissions, 'preview', 'edit'],
+      read: async (file) => {
+        assert.equal(file, 'forge.json')
+        return JSON.stringify(inventoryDocument)
+      },
+    }
+    const file = ['-f', 'forge.json']
+    const target = ['context', 'locale.language', '--scope', 'previewJa']
+    await success(['inspect', ...target, ...file], host)
+    await success(['trace', 'context', 'inventory.remaining', '--scope', 'previewJa', ...file], host)
+    await success(['override', ...target, ...file, '--base', '1', '--value', '"en-US"'], host)
+    await success(['inherit', ...target, ...file, '--base', '1', '--pass-through'], host)
+    await success(['preview', 'context', ...file], host)
+    await success(['validate', 'localization', ...file, '--locale', 'en-US'], host)
+    const sheet = await success(['export', 'localization', ...file, '--locale', 'en-US'], host)
+    await success(['import', 'localization', ...file, '--base', '1', '--sheet', '-'], {
+      ...host,
+      stdin: async () => JSON.stringify(sheet.value.sheet),
+    })
+  }
   {
     const file = examples + 'starter.world.json'
     const args = ['-f', file, '--output', 'frame.png', '--dry-run']
