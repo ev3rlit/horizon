@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 05:01 KST · 가이드와 공개 API · 문서 그대로 실행
+
+- 호스트 종료 정리는 `a6a3004f`다. 피처 목록의 해당 행과 개요·실행 규약·기존 격리 예제, CLI 가이드를 연결했다. 헌법 5.1과 15.1에 따라 기존 게임·컨텍스트·자원 풀에서 재사용한 부분과 수명·시계·전달·분기의 추가 의미를 [공개 API](../features/multi-world-runtime/api.ko.md)에 기록했다.
+- 커밋 기준 복사본에서 `npm run build:core` 후 API 문서의 셸 블록, `npm run sample:world-runtime` 종료 0. `api.sh`, `api.log`, `sample.log`에서 같은 정의 두 개와 30 Hz 파생 정의, 공격 88/74와 방어 100/92를 재현한다. 로컬 문서 링크 53개와 npm 명령 13개를 확인했다(`guide-check.log`).
+- `npm run demo:world-runtime`에 인쇄된 주소로 두 탭을 열고 CLI의 list·pause·step·profile·resume을 실행했다. `game@1`은 76→93틱, 에디터에는 1.55초와 17틱 진행 이력이 표시됐다. 두 화면을 직접 확인했다(`demo-cli-results.json`, `demo-guide-{game,editor}.png`). 종료 후 지표는 전부 0이었다. 다음은 에디터의 보유 장비 표시와 최종 회귀 확인이다.
+
 ## 2026-12-23 05:01 KST · npm 인터럽트 처리 · 전체 회귀 1차
 
 - 전용 통합 검증은 `f1dd83cc`다. 최초 작업본 복사본의 `matrix1/exit.tsv` 16개 명령이 각각 종료 0이다. CLI 949/949, 지형 11개, Studio 224개 위치, 에디터 115/115와 Apple Metal에서 저장·CLI 검사·새 프로필 복원, 기존 기준선 50/50이 통과했다. 최초 루트 검사에서 자료가 빠진 1건은 카탈로그를 포함한 복사본으로 재확인한다.
