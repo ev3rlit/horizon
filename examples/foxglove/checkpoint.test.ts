@@ -1,0 +1,156 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { compileGame } from '../../src/engine/composition/index'
+import {
+  deriveAbility,
+  gameplay,
+  inspectAbility,
+  type ExecutionReport,
+} from '../../src/engine/gameplay/index'
+import { createRun, restoreRun, step, choose, reroll, type Run } from './game'
+import { abilities, forestContent } from './combat'
+import { plan, foxOptions } from './rules'
+const circle = (i: number) => ({ x: Math.cos(i / 111), z: Math.sin(i / 111), dash: false })
+const still = { x: 0, z: 0, dash: false }
+const save = (s: Run) => JSON.parse(JSON.stringify(s.stats.run.snapshot()))
+function play(s: Run) {
+  step(s, circle(s.frame))
+  while (s.mode === 'choose') choose(s, s.choices[0])
+}
+function compare(s: Run, frames = 150) {
+  const checkpoint = save(s)
+  const branch = restoreRun(checkpoint)
+  assert.deepEqual(branch.effects, [])
+  assert.deepEqual(save(branch), checkpoint)
+  assert.deepEqual(
+    branch.enemies.map((e) => [e.id, e.owner, e.hp, e.slow]),
+    s.enemies.map((e) => [e.id, e.owner, e.hp, e.slow]),
+  )
+  s.effects.length = 0
+  for (let i = 0; i < frames; i++) {
+    play(s)
+    play(branch)
+    assert.deepEqual(branch.effects.splice(0), s.effects.splice(0), 'presentation at frame ' + s.frame)
+  }
+  assert.deepEqual(save(branch), save(s))
+  const module = branch.stats.run.processor(abilities)
+  branch.stats.run.dispose()
+  assert.ok(Object.values(module.resources()).every((n) => n === 0))
+}
+test('same hero, different formation, projectile and drop produce distinct next ticks', () => {
+  const first = createRun()
+  first.mode = 'play'
+  const second = restoreRun(save(first))
+  second.enemies[0].x += 0.5
+  second.shots.push({ x: second.enemies[0].x, z: second.enemies[0].z, vx: 0, vz: 0, life: 1 })
+  second.drops.push({ x: 0, z: 0, xp: 1 })
+  const one = save(first),
+    two = save(second)
+  assert.deepEqual(one.base, two.base)
+  assert.notDeepEqual(one.processors, two.processors)
+  const a = restoreRun(one),
+    b = restoreRun(two)
+  step(a, still)
+  step(b, still)
+  assert.equal(b.stats.read('kills'), a.stats.read('kills') + 1)
+  assert.equal(b.stats.read('xp'), a.stats.read('xp') + 1)
+  two.processors.find((p: { id: string }) => p.id === 'Forest').state.enemies[0].owner = 1000
+  assert.throws(() => restoreRun(two))
+  for (const game of [first, second, a, b]) game.stats.run.dispose()
+})
+test('the mid-flight cast and a frozen choice with reroll resume without repeating any effects', () => {
+  const s = createRun()
+  step(s, circle(0))
+  assert.ok(s.shots.length > 0)
+  compare(s, 5)
+  while (s.mode === 'play' && s.frame < 1200) step(s, circle(s.frame))
+  assert.equal(s.mode, 'choose')
+  const branch = restoreRun(save(s)),
+    before = save(branch)
+  step(branch, still)
+  assert.deepEqual(save(branch), before)
+  reroll(s)
+  reroll(branch)
+  assert.deepEqual(s.choices, branch.choices)
+  choose(s, s.choices[0])
+  choose(branch, branch.choices[0])
+  assert.deepEqual(save(branch), save(s))
+  branch.stats.run.dispose()
+  compare(s)
+  s.stats.run.dispose()
+})
+test('shield consumption is saved before a second projectile and an expiring field', () => {
+  const s = createRun()
+  s.mode = 'play'
+  s.stats.send('collect', s.stats.read('cost'))
+  s.stats.send('learnshell')
+  // A blessing itself grants 0.55 s of invulnerability before the ward can break.
+  for (let i = 0; i < 40; i++) step(s, still)
+  s.effects.length = 0
+  s.seeds.push({ x: 0, z: 0, vx: 0, vz: 0, life: 1 })
+  step(s, still)
+  assert.ok(s.effects.some((e) => e.kind === 'block'))
+  assert.equal(s.blocked, false)
+  assert.equal(s.stats.read('hp'), 100)
+  s.seeds.push({ x: 0, z: 0, vx: 0, vz: 0, life: 1 })
+  s.fields.push({ kind: 'ice', r: 2, x: s.enemies[0].x, z: s.enemies[0].z, life: 0.15 })
+  compare(s, 68)
+  s.stats.run.dispose()
+})
+test('a real journey to the fifth wave restores the slam point, remaining warning, attempts and kills', () => {
+  const s = createRun()
+  while (s.frame < 6500 && !s.warning && (s.mode === 'play' || s.mode === 'ready')) {
+    play(s)
+    s.effects.length = 0
+  }
+  assert.ok(s.warning > 0)
+  assert.ok(s.enemies.some((e) => e.kind === 'elder'))
+  compare(s, 300)
+  s.stats.run.dispose()
+})
+test('the first bolt reports its actual target, change and spell, and a derived strike leaves the original intact', () => {
+  const reduced = deriveAbility(forestContent, { kind: 'Effect', id: 'Impact.Damage' }, 'WeakHit', {
+    op: 'replace',
+    path: ['modifiers', 0, 'magnitude'],
+    value: { kind: 'Scalar', value: -2 },
+  })
+  const altered = deriveAbility(reduced, { kind: 'Ability', id: 'Forest.Strike' }, 'WeakBolt', {
+    op: 'replace',
+    path: ['implementation', 'parameters', 'steps', 0, 'effect'],
+    value: 'WeakHit',
+  })
+  const replacement = gameplay({
+    ...altered,
+    actors: [{ id: 'Guardian', attributes: [], grants: ['WeakBolt'] }],
+  })
+  const other = compileGame(
+    {
+      ...plan.ir,
+      processors: plan.ir.processors!.map((x) => (x.id === 'Gameplay' ? replacement.processors![0] : x)),
+    },
+    foxOptions,
+  )
+  assert.equal(inspectAbility(other.ir, { kind: 'Ability', id: 'WeakBolt' }).root, 'Impact')
+  for (const compiled of [plan, other, plan]) {
+    const s = createRun(41, compiled)
+    s.mode = 'play'
+    const api = s.stats.run.processor(abilities)
+    const notes: ExecutionReport[] = []
+    for (const e of s.enemies)
+      api.resolveSystem(e.owner!)!.observe((n) => {
+        if (n.tag === 'Executed') notes.push(n.payload as ExecutionReport)
+      })
+    for (let i = 0; i < 60 && !notes.length; i++) step(s, still)
+    const report = notes[0]
+    assert.equal(report.combat?.sourceObject, 'bolt')
+    assert.equal(report.combat?.hit?.targetId, report.targetId)
+    assert.deepEqual(report.assetTags, ['Damage.Contact'])
+    const change = report.changes.find((c) => c.attribute === 'Health')!
+    const power = change.before!.current - change.after!.current
+    assert.equal(power, compiled === other ? 2 : 12)
+    assert.equal(s.effects.find((e) => e.kind === 'spark')!.value, power)
+    if (compiled === other)
+      assert.equal(api.resolveSystem(report.targetId)?.snapshot().tags['State.Flinch'], 1)
+    s.stats.run.dispose()
+  }
+})

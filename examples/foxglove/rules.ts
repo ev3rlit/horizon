@@ -1,3 +1,6 @@
+import { z } from 'zod'
+import { records } from '../../src/engine/composition/index'
+import { field as formation, forestRules, forestOptions } from './combat'
 import {
   add,
   atLeast,
@@ -112,12 +115,63 @@ const progression = compose(
     ),
   ),
 )
-export const plan = compileGame(game(entity('Fox', health, progression)))
-export function heroStats() {
-  const run = plan.create()
+const gauge = z.number()
+export const guardian = records(
+  'Guardian',
+  1,
+  z.strictObject({
+    hero: z.strictObject({
+      x: gauge,
+      z: gauge,
+      angle: gauge,
+      walking: z.boolean(),
+      immune: gauge,
+      dash: gauge,
+      cooldown: gauge,
+    }),
+    mode: z.enum(['ready', 'play', 'pause', 'choose', 'victory', 'loss']),
+    frame: z.int().nonnegative(),
+    rerolls: gauge,
+    round: gauge,
+    vacuum: gauge,
+    shock: gauge,
+    frost: gauge,
+    meteor: gauge,
+    ward: gauge,
+    blocked: z.boolean(),
+    streak: gauge,
+    streakTime: gauge,
+    fire: gauge,
+    pulse: gauge,
+  }),
+)
+const initial = guardian.declare({
+  hero: { x: 0, z: 0, angle: 0.34, walking: false, immune: 0, dash: 0, cooldown: 0 },
+  mode: 'ready',
+  frame: 0,
+  rerolls: 1,
+  round: 0,
+  vacuum: 0,
+  shock: 0,
+  frost: 0,
+  meteor: 0,
+  ward: 0,
+  blocked: false,
+  streak: 0,
+  streakTime: 0,
+  fire: 0,
+  pulse: 1,
+})
+export const foxOptions = { processors: [...forestOptions.processors, guardian] }
+export const plan = compileGame(
+  game(entity('Fox', health, progression), forestRules, formation(shrines), initial),
+  foxOptions,
+)
+export function heroStats(run = plan.create()) {
   const read = (key: Skill | 'hp' | 'capacity' | 'xp' | 'level' | 'kills' | 'cost') =>
     run.read(ref('Fox', key))
   return {
+    run,
     read,
     send: (key: 'hurt' | 'heal' | 'defeat' | 'collect' | `learn${Skill}`, amount = 1) =>
       run.send(key, amount),

@@ -1,6 +1,8 @@
+import { connectForest, type Enemy } from './combat'
 import { hash } from '../../src/engine/field-noise'
 import {
-  shrines,
+  plan,
+  guardian,
   creatures,
   dashCooldown,
   heroStats,
@@ -15,19 +17,6 @@ import {
 
 export type Point = { x: number; z: number }
 export type Input = Point & { dash: boolean }
-type Enemy = Point & {
-  id: number
-  kind: Species
-  hp: number
-  hit: number
-  burn: number
-  slow: number
-  cut: number
-  elite: boolean
-  reload: number
-}
-type Shot = Point & { vx: number; vz: number; life: number }
-type Drop = Point & { xp: number }
 export type Effect = Point & {
   end?: Point
   kind:
@@ -66,41 +55,51 @@ const start: [Species, number, number][] = [
   ['bat', -6.6, -5.1],
   ['bat', 8.6, -1.2],
 ]
-export function createRun(seed = 41) {
-  const hero = { x: 0, z: 0, angle: 0.34, walking: false, immune: 0, dash: 0, cooldown: 0 }
-  const state = {
-    hero,
-    stats: heroStats(),
-    seed,
-    mode: 'ready' as Mode,
-    frame: 0,
-    wave: 0,
-    serial: 0,
-    wells: shrines.map((p) => ({ ...p, used: false })),
-    rerolls: 1,
-    round: 0,
-    vacuum: 0,
-    shock: 0,
-    frost: 0,
-    meteor: 0,
-    ward: 0,
-    blocked: false,
-    streak: 0,
-    streakTime: 0,
-    fields: [] as (Point & { kind: 'ice' | 'comet'; r: number; life: number })[],
-    spawn: 1.6,
-    fire: 0,
-    pulse: 1,
-    warning: 0,
-    nextSlam: 0,
-    target: { x: 0, z: 0 },
-    seeds: [] as Shot[],
-    enemies: [] as Enemy[],
-    shots: [] as Shot[],
-    drops: [] as Drop[],
-    effects: [] as Effect[],
-    choices: [] as Skill[],
+export function createRun(seed = 41, compiled = plan) {
+  return connect(heroStats(compiled.create({ seed })), seed)
+}
+export function restoreRun(snapshot: unknown, compiled = plan) {
+  const run = compiled.restore(snapshot)
+  try {
+    const state = connect(heroStats(run))
+    if (
+      state.frame < 0 ||
+      (state.mode === 'choose') !== !!state.choices.length ||
+      (state.warning > 0 && !state.enemies.some((e) => e.kind === 'elder'))
+    )
+      throw Error('Invalid forest checkpoint')
+    return state
+  } catch (error) {
+    run.dispose()
+    throw error
   }
+}
+function connect(stats: ReturnType<typeof heroStats>, seed?: number) {
+  const heroState = () => stats.run.processor(guardian)
+  const state = connectForest(
+    stats.run,
+    Object.defineProperties(
+      { stats, effects: [] as Effect[] },
+      Object.fromEntries(
+        Object.keys(stats.run.processor(guardian)).map((name) => {
+          const fields = stats.run.processor(guardian)
+          const key = name as keyof typeof fields
+          return [
+            name,
+            {
+              enumerable: true,
+              get: () => fields[key],
+              set: (v: never) => {
+                fields[key] = v
+              },
+            },
+          ]
+        }),
+      ),
+    ) as { stats: typeof stats; effects: Effect[] } & ReturnType<typeof heroState>,
+  )
+  if (seed === undefined) return state
+  state.seed = seed
   for (const [kind, x, z] of start) spawn(state, kind, { x, z })
   for (const [x, z] of [
     [-2.7, 1.4],
@@ -115,19 +114,21 @@ export function createRun(seed = 41) {
 export type Run = ReturnType<typeof createRun>
 function spawn(s: Run, kind: Species, p: Point) {
   const elite = kind !== 'elder' && s.serial >= 30 && s.serial % 17 === 0
-  s.enemies.push({
-    kind,
-    x: p.x,
-    z: p.z,
-    id: s.serial++,
-    hp: creatures[kind].hp * (elite ? 4 : 1) * (kind === 'elder' ? 1 : 1 + s.wave * 0.24),
-    hit: 0,
-    burn: 0,
-    slow: 0,
-    cut: 0,
-    elite,
-    reload: 0.87,
-  })
+  s.enemies.push(
+    s.combat.deploy({
+      kind,
+      x: p.x,
+      z: p.z,
+      id: s.serial++,
+      hp: creatures[kind].hp * (elite ? 4 : 1) * (kind === 'elder' ? 1 : 1 + s.wave * 0.24),
+      hit: 0,
+      burn: 0,
+      slow: 0,
+      cut: 0,
+      elite,
+      reload: 0.87,
+    }),
+  )
 }
 function emit(s: Run, kind: Effect['kind'], p: Point, value = 0) {
   s.effects.push({ kind, x: p.x, z: p.z, value })
@@ -245,10 +246,6 @@ function pursue(s: Run) {
     const e = s.enemies[i],
       c = creatures[e.kind]
     if (dist(e, h) > 22) Object.assign(e, nearby(s, e.id))
-    e.cut = Math.max(0, e.cut - tick)
-    e.slow = Math.max(0, e.slow - tick)
-    e.hit = Math.max(0, e.hit - tick)
-    e.burn = Math.max(0, e.burn - tick)
     const angle =
       Math.atan2(h.x - e.x, h.z - e.z) + (e.kind === 'bat' ? 0.52 * Math.sin(time * 4 + e.id) : 0)
     const ranged = e.kind === 'bud'
@@ -304,14 +301,13 @@ export function orbit(s: Run, i: number) {
   const angle = s.frame * tick * 3.4 + (tau * i) / s.stats.read('wisp')
   return { x: s.hero.x + Math.cos(angle) * 2.15, z: s.hero.z + Math.sin(angle) * 2.15 }
 }
-function hit(s: Run, e: Enemy, damage: number, push: number) {
+function hit(s: Run, e: Enemy, damage: number, push: number, spell: Skill) {
   const power = Math.round(damage * (1 + 0.35 * s.stats.read('power')))
-  e.hp -= power
-  e.hit = 0.12
+  const applied = s.combat.strike(e, power, spell, s.hero)
   const ratio = (push / Math.max(dist(s.hero, e), 0.01)) * (e.kind === 'elder' ? 0.06 : 1)
   e.x += (e.x - s.hero.x) * ratio
   e.z += (e.z - s.hero.z) * ratio
-  emit(s, 'spark', e, power)
+  emit(s, 'spark', e, applied)
   if (e.hp > 0) return
   s.stats.send('defeat')
   s.streak++
@@ -359,8 +355,8 @@ function spells(s: Run, rate: number) {
       if (e.hp <= 0 || dist(e, f) > f.r) continue
       if (f.kind === 'ice') {
         e.slow = 0.52
-        if (s.frame % 36 === 0) hit(s, e, 3 * ice, 0)
-      } else if (f.life <= 0) hit(s, e, 23 + comet * 12, 0.65)
+        if (s.frame % 36 === 0) hit(s, e, 3 * ice, 0, 'ice')
+      } else if (f.life <= 0) hit(s, e, 23 + comet * 12, 0.65, 'comet')
     }
     if (f.life <= 0 && f.kind === 'comet') emit(s, 'comet', f, f.r)
     return f.life > 0
@@ -373,7 +369,7 @@ function spells(s: Run, rate: number) {
       if (!e || dist(from, e) > (i === 0 ? 10 : 5.8)) break
       seen.add(e)
       s.effects.push({ kind: 'chain', x: from.x, z: from.z, end: { x: e.x, z: e.z }, value: 0 })
-      hit(s, e, (8 + chain * 3) * (e.slow ? 2 : 1), 0.1)
+      hit(s, e, (8 + chain * 3) * (e.slow ? 2 : 1), 0.1, 'chain')
       from = e
     }
     if (seen.size) s.shock = 2.15 / rate
@@ -382,7 +378,7 @@ function spells(s: Run, rate: number) {
     for (const e of s.enemies) {
       if (e.hp > 0 && !e.cut && dist(e, h) < 1.65) {
         e.cut = 0.33
-        hit(s, e, 22 * thorn, 0.67)
+        hit(s, e, 22 * thorn, 0.67, 'thorn')
       }
     }
 }
@@ -409,7 +405,7 @@ function attacks(s: Run) {
     b.z += b.vz * tick
     b.life -= tick
     const target = s.enemies.find((e) => e.hp > 0 && dist(b, e) < creatures[e.kind].radius + 0.2)
-    if (target) hit(s, target, 12, 0.22)
+    if (target) hit(s, target, 12, 0.22, 'bolt')
     return !target && b.life > 0
   })
   const nova = read('nova'),
@@ -422,9 +418,9 @@ function attacks(s: Run) {
   }
   const wisps = Array.from({ length: read('wisp') }, (_, i) => orbit(s, i))
   for (const e of s.enemies) {
-    if (e.hp > 0 && pulse && dist(e, h) <= range) hit(s, e, 10 + 6 * nova, 1)
+    if (e.hp > 0 && pulse && dist(e, h) <= range) hit(s, e, 10 + 6 * nova, 1, 'nova')
     if (e.hp > 0 && !e.burn && wisps.some((p) => dist(e, p) < creatures[e.kind].radius + 0.4)) {
-      hit(s, e, 14, 0.45)
+      hit(s, e, 14, 0.45, 'wisp')
       e.burn = 0.23
     }
   }
@@ -462,6 +458,7 @@ export function step(s: Run, input: Input) {
   if (s.mode === 'ready' && (input.x || input.z || input.dash)) s.mode = 'play'
   if (s.mode !== 'play') return
   s.frame++
+  s.stats.run.advanceToTick(Math.round((s.frame * 1e6) / 60))
   s.streakTime = Math.max(0, s.streakTime - tick)
   if (!s.streakTime) s.streak = 0
   move(s, input)

@@ -5,9 +5,17 @@ const read = (file) => readFileSync(new URL(file, root), 'utf8')
 const page = read('index.html')
 const script = page.match(/<script[^>]*src="([^"]+)"[^>]*><\/script>/)
 const sheet = page.match(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/)
-const notices = ['three', 'zod', '@fontsource-variable/inter']
-  .map((pkg) => readFileSync(new URL('../../node_modules/' + pkg + '/LICENSE', import.meta.url), 'utf8'))
-  .join('\n')
+const notices =
+  ['three', 'zod', '@fontsource-variable/inter']
+    .map((pkg) =>
+      readFileSync(new URL('../../node_modules/' + pkg + '/LICENSE', import.meta.url), 'utf8'),
+    )
+    .join('\n') +
+  '\n' +
+  readFileSync(
+    new URL('../../src/engine/gameplay/abilities/UNICODE-LICENSE.txt', import.meta.url),
+    'utf8',
+  )
 const html = page
   .replace(
     script[0],
