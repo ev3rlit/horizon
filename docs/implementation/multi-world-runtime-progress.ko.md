@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:13 KST · 5단계 · 저장과 복원
+
+- 컨텍스트와 프로파일러는 `93716313`에 커밋했다. 네이티브 소켓 시스템의 저장 훅 실행 등 첫 실패 4건(`red-snapshot.log`)과 명령 도중 캡처 시도(`red-settled.log`)를 재현했다. `composition-v1`은 기본 합성 연산과 데이터로 된 물리·시스템을 지원한다. 임의의 프로세서나 사용자 대수는 훅 호출 전에 누락된 계약을 진단한다.
+- 새 런타임에서 JSON으로 복원한 뒤 입력, 난수, 예약 작업, 동적 씬, 로컬 설정, 높이와 속도, 순서를 연속 실행과 비교했다. 잘못된 저장본 12가지가 현재 뷰와 수명을 보존한다. 60 Hz 운동 법칙의 기준 시각은 `steps / 60`이다. 처음에는 마이크로초로 반올림한 시각을 분석식에 대입해 실패했다(`red-motion-time.log`). 물리량과 정수 기한을 따로 검증했다.
+- 월드·모션·프로세서·스냅샷 42/42, 전용 타입 검사와 코어 선언 빌드 통과(`step5-snapshot.log`, `step5-types.log`, `step5-decl.log`). 다음은 `node --import tsx --test tests/multi-world-fork.test.ts`로 효과 격리와 입력 재생을 확인한다.
+
 ## 2026-12-23 03:09 KST · 4단계 · 컨텍스트와 프로파일러
 
 - 메시지 전달은 `e05cdc52`에 커밋했다. 기존 반응형 컨텍스트를 런타임과 월드 수명에 연결했다. 상속과 고정 값, 제공자 경로, 로컬 설정의 캡처를 검증했다. 언어 변경 전후 시계와 게임 스냅샷이 같았다.
@@ -48,6 +54,6 @@
 | 2 | 코어 통과, 실제 화면 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
 | 3 | 스케줄러·그래프·연결·예산 통과, 병렬화 대기 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
 | 4 | 컨텍스트·프로파일러·로그 통과, 도구 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
-| 5 | 대기 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
+| 5 | 저장·복원과 프로파일 통과, 분기 대기 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
 
 통합 예제, 브라우저, 배포 소비자, 측정과 최종 검증은 아직 실행 전이다.

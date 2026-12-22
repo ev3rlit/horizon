@@ -2,6 +2,7 @@ import type { Output, Simulation } from '../composition/simulation.js'
 import { id } from '../identifier.js'
 import { EngineFault, issue } from '../result.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
+import { atSaveField, type WorldSnapshot } from './snapshot.js'
 import type { WorldHandle } from './runtime.js'
 
 export type Placement = Readonly<{ world: WorldHandle; id: string; scene: string; generation: number }>
@@ -33,6 +34,17 @@ export class Placements {
   }
   find(key: string) {
     return this.entries.get(key) ?? fail('stale')
+  }
+  restore(scenes: WorldSnapshot['scenes']) {
+    for (const [index, { id, scene, origin, simulation: saved }] of scenes.entries()) {
+      const handle = Object.freeze({ world: this.owner, id, scene, generation: ++this.sequence })
+      const simulation = atSaveField(['scenes', index, 'simulation'], () =>
+        this.lookup(scene).restore(saved, {
+          onEmit: (output) => this.emit(output, handle),
+        }),
+      )
+      this.entries.set(id, { simulation, handle, origin })
+    }
   }
   install(def: LinkedWorld) {
     for (const spec of def.spec.scenes) this.place(spec.scene, spec.id, 0, false)
@@ -68,7 +80,7 @@ export class Placements {
   advance(tick: number) {
     for (const { simulation, origin } of this.entries.values()) simulation.advanceToTick(tick - origin)
   }
-  state() {
+  state(): WorldSnapshot['scenes'] {
     return [...this.entries.values()].map(({ handle, simulation, origin }) => ({
       id: handle.id,
       scene: handle.scene,

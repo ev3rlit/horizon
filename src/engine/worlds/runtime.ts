@@ -1,205 +1,16 @@
-import { captureValue } from '../composition/fields.js'
-import { unknownEvent } from '../composition/input.js'
 import type { EventValue, Ref } from '../composition/schema.js'
-import type { Output, Simulation } from '../composition/simulation.js'
-import { freeze } from '../declarations.js'
 import { id } from '../identifier.js'
-import { asIssue, EngineFault, issue, type EngineIssue } from '../result.js'
-import { receivers } from '../subscription.js'
+import { asIssue, EngineFault, type EngineIssue } from '../result.js'
 import type { ContextRuntime, ContextScope, ContextChange } from '../context/index.js'
-import { openContext, inspectContext, overrides } from './contexts.js'
-import { Profile } from './profile.js'
-import { WorldClock } from './clock.js'
+import { openContext, inspectContext } from './contexts.js'
+import { readWorldSnapshot, validateRestore, type WorldSnapshot } from './snapshot.js'
 import { schedule, type FrameBudget } from './scheduler.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
-
 import { Router, type Connection } from './routes.js'
-import { Placements, type Placement } from './placements.js'
+import type { Placement } from './placements.js'
 import { Views, type MountView, type ViewSpec, type WorldHost, type WorldView } from './views.js'
-
-export type WorldHandle = Readonly<{ id: string; generation: number }>
-export type WorldEntity = Readonly<{ world: WorldHandle; id: string; generation: number }>
-export type WorldOutput = Readonly<{ world: WorldHandle; scene?: Placement; output: Output }>
-export type WorldStatus = 'ready' | 'running' | 'paused' | 'stopped' | 'failed'
-type Input = {
-  scene?: string
-  event: string
-  value: EventValue
-  target?: { id: string; generation: number }
-}
-
-function reject(code: string, handle?: WorldHandle, operation?: string): never {
-  throw new EngineFault(
-    issue('world.' + code, {
-      kind: 'rejection',
-      context: {
-        committed: false,
-        ...(handle && { id: handle.id, generation: handle.generation }),
-        ...(operation && { operation }),
-      },
-    }),
-  )
-}
-
-class Instance {
-  readonly profile: Profile
-  readonly placements: Placements
-  readonly outputs = receivers<[WorldOutput]>()
-  readonly clock: WorldClock
-  readonly simulation: Simulation
-  readonly inbox: Input[] = []
-  status: WorldStatus = 'ready'
-  constructor(
-    readonly def: LinkedWorld,
-    readonly handle: WorldHandle,
-    seed: number,
-    readonly project: LinkedProject,
-    readonly context: ContextScope,
-    router: Router,
-    private report: (problem: EngineIssue) => void,
-  ) {
-    this.profile = new Profile(handle)
-    this.clock = new WorldClock(def.spec.clock)
-    const onEmit = (output: Output, scene?: Placement) => {
-      this.profile.record(this.simulation.tick, 'output', output.name, scene?.id)
-      if (!scene) router.publish(handle, output)
-      try {
-        this.outputs.deliver(
-          Object.freeze({
-            world: handle,
-            ...(scene && { scene }),
-            output: Object.freeze({ ...output }),
-          }),
-        )
-      } catch (error) {
-        this.report(
-          issue('world.observer', {
-            phase: 'effect',
-            context: { id: handle.id, committed: true },
-            cause: asIssue(error, 'effect'),
-          }),
-        )
-      }
-    }
-    this.simulation = def.plan.prepare({ seed, onEmit })
-    this.placements = new Placements(handle, seed, project.scene, onEmit, (simulation) =>
-      this.release(simulation),
-    )
-    try {
-      this.placements.install(def)
-      this.profile.record(0, 'lifecycle', 'ready')
-    } catch (error) {
-      this.dispose()
-      throw error
-    }
-  }
-  transition(status: WorldStatus) {
-    this.status = status
-    this.profile.record(this.simulation.tick, 'lifecycle', status)
-  }
-  require(operation: string, ...allowed: WorldStatus[]) {
-    if (!allowed.includes(this.status)) reject('transition', this.handle, operation)
-  }
-  post(event: string, value: EventValue, target?: WorldEntity, scene?: Placement) {
-    if (scene) this.placements.get(scene)
-    const plan = scene ? this.project.scene(scene.scene) : this.def.plan
-    this.require('post', 'ready', 'running', 'paused')
-    if (target && (target.world !== this.handle || !this.simulation.alive(target)))
-      reject('stale', this.handle, 'post')
-    if (this.inbox.length >= this.def.spec.capacity) reject('capacity', this.handle, 'post')
-    if (!plan.accepts(event, target?.id)) unknownEvent(plan, event, target?.id)
-    const data = captureValue(plan.fieldsFor(event), value, event, target?.id)
-    this.profile.record(this.simulation.tick, 'input', event, scene?.id)
-    this.inbox.push({
-      event,
-      ...(scene && { scene: scene.id }),
-      value: data,
-      ...(target && { target: { id: target.id, generation: target.generation } }),
-    })
-  }
-  cancelScene(name: string) {
-    for (let i = this.inbox.length - 1; i >= 0; i--)
-      if (this.inbox[i].scene === name) this.inbox.splice(i, 1)
-  }
-  execute(operation: string, callback: () => void) {
-    try {
-      callback()
-    } catch (error) {
-      this.transition('failed')
-      const reason = asIssue(error)
-      this.profile.record(this.simulation.tick, 'error', reason.code)
-      throw new EngineFault({
-        ...reason,
-        path: [...this.def.source, 'game', ...reason.path],
-        context: { ...reason.context, id: this.handle.id, operation, tick: this.simulation.tick },
-      })
-    }
-  }
-  tick(manual: boolean) {
-    const start = performance.now()
-    this.execute('step', () => {
-      // The router publishes new mail only after this dispatch boundary.
-      // Consume once, keeping any unprocessed suffix after an execution fault.
-      let consumed = 0
-      try {
-        for (const input of this.inbox) {
-          consumed++
-          const simulation = input.scene ? this.placements.find(input.scene).simulation : this.simulation
-          const sent = simulation.trySend(input.event, input.value, input.target)
-          if (sent.ok) continue
-          const problem = sent.error
-          if (problem.kind !== 'rejection' || problem.context.committed === true)
-            throw new EngineFault(problem)
-          this.report(
-            issue(problem.code, {
-              ...problem,
-              context: { ...problem.context, id: this.handle.id, event: input.event, consumed: true },
-            }),
-          )
-        }
-      } finally {
-        if (consumed) this.inbox.splice(0, consumed)
-      }
-      this.simulation.advanceToTick(this.clock.target(manual))
-      this.placements.advance(this.simulation.tick)
-      this.clock.commit(manual)
-      this.profile.ticks.record(start)
-    })
-  }
-  snapshot() {
-    return freeze({
-      kind: 'everlight.world' as const,
-      version: 1 as const,
-      definition: this.def.spec.id,
-      context: overrides(this.context, this.project.ir.contexts.inputs),
-      simulation: this.simulation.snapshot(),
-      scenes: this.placements.state(),
-      clock: this.clock.save(),
-      inbox: this.inbox.map((input) => ({ ...input })),
-      status: this.status,
-    })
-  }
-  dispose() {
-    this.context.dispose()
-    this.inbox.length = 0
-    this.outputs.clear()
-    this.placements.clear()
-    this.release(this.simulation)
-  }
-  private release(simulation: Simulation) {
-    try {
-      simulation.dispose()
-    } catch (error) {
-      this.report(
-        issue('world.cleanup', {
-          phase: 'effect',
-          context: { id: this.handle.id, committed: true },
-          cause: asIssue(error, 'effect'),
-        }),
-      )
-    }
-  }
-}
+import { Instance, reject, type WorldHandle, type WorldEntity, type WorldOutput } from './instance.js'
+export type { WorldHandle, WorldEntity, WorldOutput, WorldStatus } from './instance.js'
 
 export class WorldRuntime<T = unknown> {
   readonly #contexts: ContextRuntime
@@ -285,33 +96,76 @@ export class WorldRuntime<T = unknown> {
     }
     return stats
   }
-  #prepare(def: LinkedWorld, name: string, seed: number) {
+  #prepare(def: LinkedWorld, name: string, seed: number, saved?: WorldSnapshot) {
     const handle = Object.freeze({ id: name, generation: ++this.#generation })
     let context: ContextScope | undefined
     try {
-      context = openContext(this.#contexts, handle.generation, def.spec.context, ['context'])
-      return new Instance(def, handle, seed, this.project, context, this.#router, (problem) =>
-        this.#report(problem),
+      context = openContext(this.#contexts, handle.generation, saved?.context ?? def.spec.context, [
+        'context',
+      ])
+      return new Instance(
+        def,
+        handle,
+        seed,
+        this.project,
+        context,
+        this.#router,
+        (problem) => this.#report(problem),
+        saved,
       )
     } catch (error) {
       context?.dispose()
       const reason = asIssue(error)
       throw new EngineFault({
         ...reason,
-        path: [...def.source, ...reason.path],
-        context: { ...reason.context, id: name, operation: 'prepare', committed: false },
+        path: saved ? reason.path : [...def.source, ...reason.path],
+        context: {
+          ...reason.context,
+          id: name,
+          operation: saved ? 'restore' : 'prepare',
+          committed: false,
+        },
       })
     }
+  }
+  #install(next: Instance, old?: Instance) {
+    this.#instances.set(next.handle.id, next)
+    if (old) {
+      this.#router.detach(old.handle)
+      this.#views.detach(old.handle)
+      old.dispose()
+    }
+    return next.handle
+  }
+  /** Validate an unpublished candidate before releasing any current owner.
+   * A replacement must present the exact handle it expects to supersede. */
+  restore(data: unknown, name: string, replace?: WorldHandle) {
+    return this.#mutate(() => {
+      if (!id.safeParse(name).success) reject('name')
+      const old = replace ? this.#get(replace) : undefined
+      if (replace && replace.id !== name) reject('stale', replace)
+      if (!old && this.#instances.has(name)) reject('duplicate')
+      let next: Instance
+      try {
+        const saved = readWorldSnapshot(data)
+        const def = this.project.definition(saved.definition)
+        validateRestore(this.project, def, saved)
+        next = this.#prepare(def, name, saved.simulation.seed, saved)
+      } catch (error) {
+        const reason = asIssue(error, 'validation', 'world.snapshot')
+        throw new EngineFault({
+          ...reason,
+          context: { ...reason.context, id: name, operation: 'restore', committed: false },
+        })
+      }
+      return this.#install(next, old)
+    })
   }
   reset(handle: WorldHandle) {
     return this.#mutate(() => {
       const old = this.#get(handle)
       const next = this.#prepare(old.def, handle.id, old.simulation.initialSeed)
-      this.#instances.set(handle.id, next)
-      this.#router.detach(handle)
-      this.#views.detach(handle)
-      old.dispose()
-      return next.handle
+      return this.#install(next, old)
     })
   }
   instantiate(definition: string, name: string, seed = 0) {
@@ -319,9 +173,7 @@ export class WorldRuntime<T = unknown> {
       if (!id.safeParse(name).success) reject('name')
       if (this.#instances.has(name)) reject('duplicate')
       const def = this.project.definition(definition)
-      const instance = this.#prepare(def, name, seed)
-      this.#instances.set(name, instance)
-      return instance.handle
+      return this.#install(this.#prepare(def, name, seed))
     })
   }
   inspect(handle: WorldHandle) {
@@ -387,6 +239,7 @@ export class WorldRuntime<T = unknown> {
     return Object.freeze({ world: handle, ...this.#get(handle).simulation.handle(name) })
   }
   snapshot(handle: WorldHandle) {
+    this.#idle()
     return this.#get(handle).snapshot()
   }
   subscribe(handle: WorldHandle, listener: (message: WorldOutput) => void) {
@@ -527,5 +380,4 @@ export class WorldRuntime<T = unknown> {
     })
   }
 }
-export type WorldSnapshot = ReturnType<WorldRuntime['snapshot']>
 export type WorldInspection = ReturnType<WorldRuntime['inspect']>
