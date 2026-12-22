@@ -161,6 +161,39 @@ fi
 
 배율 9는 허용 범위 0.75~2를 벗어나 종료 코드 1이 나온다. 예제의 다른 호출은 모두 종료 코드 0이다. 이 실패로 사본의 리비전과 플레이 상태가 바뀌지 않는다.
 
+## 저장소 밖에서 SDK와 CLI 대조하기
+
+루트에서 `npm run package:core`와 `npm --prefix packages/cli run build`를 차례로 실행하면 두 설치 파일이 생긴다. `npm run test:consumer`와 `npm --prefix packages/cli run test:consumer`를 이미 실행했다면 이 단계는 끝난 상태다. 다음 코드는 캐시에 있는 의존성과 두 설치 파일만 사용한다.
+
+```sh
+set -e -o pipefail
+core="$PWD/artifacts/everlight-engine-$(node -p "require('./package.json').version").tgz"
+cli="$PWD/artifacts/cli/$(node -p "require('./artifacts/cli/build.json').tarball")"
+consumer="$(mktemp -d)"
+printf '%s\n' "$consumer"
+(
+  cd "$consumer"
+  printf '%s\n' '{"private":true,"type":"module"}' > package.json
+  npm install --offline --ignore-scripts --no-audit --no-fund --no-package-lock "$core" "$cli"
+  file=node_modules/@everlight/cli/examples/forge.context.json
+  node_modules/.bin/everlight preview context --read-only -f "$file" --json > preview.json
+  node --input-type=module - "$file" <<'CHECK'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { openContextTools } from 'everlight-engine/context-tools'
+const read = file => JSON.parse(readFileSync(file, 'utf8'))
+const tool = openContextTools(read(process.argv[2]), { access: 'read' })
+const preview = tool.run({ action: 'preview' })
+assert.deepEqual(preview, read('preview.json').value)
+assert.deepEqual(preview.views.map(view => view.values['item.name']), ['철검', 'Iron Sword', '鉄の剣'])
+tool.dispose()
+console.log('PASS', preview.views.map(view => view.id))
+CHECK
+)
+```
+
+세 범위 `play`, `previewEn`, `previewJa`가 순서대로 출력된다. 이 검사에서 비교하는 값은 요청마다 달라지는 `requestId`를 제외한 `value` 전체다. [설치형 CLI 시험](../../../packages/cli/tests/context-consumer.mjs)은 상속과 거절, 번역 시트 왕복도 검사한다. [설치형 SDK 시험](../../../tests/context-package.mjs)은 내보낸 스키마 10개를 공개 검증기와 대조한다.
+
 ## 캔버스에서 재현하기
 
 1. `npm --prefix packages/editor run dev`로 편집기를 연다. **도구 추가 → 컨텍스트 · 번역**에서 **컨텍스트 문서 열기**로 위 `context.json`을 연다.
