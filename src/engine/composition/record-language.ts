@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { qualifiedId } from '../identifier.js'
 import { id, type DataValue } from './schema.js'
 
 // A lexical row is borrowed for a single iteration. Only explicit effects
@@ -35,7 +36,7 @@ export const valueSchema: z.ZodType<Value> = z.lazy(() =>
     z.null(),
     z.strictObject({ read: path }),
     z.strictObject({ op: id, args: z.array(valueSchema) }),
-    z.strictObject({ fields: z.record(name, valueSchema) }),
+    z.strictObject({ fields: z.record(qualifiedId(0), valueSchema) }),
     z.strictObject({
       from: valueSchema,
       as: name,
@@ -64,6 +65,7 @@ export const programSchema = z.strictObject({
   data: z.record(name, z.json()),
   views: z.record(id, valueSchema),
   commands: z.record(id, effectSchema.array()),
+  guards: z.record(id, valueSchema).optional(),
   initialize: effectSchema.array().optional(),
   invariant: valueSchema.optional(),
   clock: z

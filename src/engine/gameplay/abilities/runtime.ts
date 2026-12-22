@@ -2592,17 +2592,19 @@ export class AbilitySystem {
       return { removed: selected.map((e) => e.handle) }
     })
   }
+  readCooldown(handle: Handle<'Ability'>): ReturnType<AbilitySystem['snapshot']>['effects'] {
+    this.alive()
+    checkHandle(handle, this.id, 'Ability', this.#handles.Ability, this.#owner)
+    const grant = this.#state.grants.get(handle.id)
+    if (!grant) reject('RemovedAbility')
+    if (!grant.definition.data.cooldown) return []
+    const queries = this.session.definitions.effect(grant.definition.data.cooldown).data.grantedTags
+    return this.snapshot().effects.filter(
+      (e) => !e.inhibited && e.grantedTags.some((t) => queries.some((q) => matches(t, q))),
+    )
+  }
   getCooldown(handle: Handle<'Ability'>): Result<ReturnType<AbilitySystem['snapshot']>['effects']> {
-    return this.command(() => {
-      checkHandle(handle, this.id, 'Ability', this.#handles.Ability, this.#owner)
-      const grant = this.#state.grants.get(handle.id)
-      if (!grant) reject('RemovedAbility')
-      if (!grant.definition.data.cooldown) return []
-      const queries = this.session.definitions.effect(grant.definition.data.cooldown).data.grantedTags
-      return this.snapshot().effects.filter(
-        (e) => !e.inhibited && e.grantedTags.some((t) => queries.some((q) => matches(t, q))),
-      )
-    })
+    return this.command(() => this.readCooldown(handle))
   }
   captureSource(
     effectId: string,
@@ -4193,6 +4195,7 @@ export class AbilitySystem {
   ): {
     failures: Failure[]
     replacements: readonly Activation[]
+    payment?: ResourcePlan
     notEvaluated: readonly string[]
   } {
     const d = grant.definition.data,
@@ -4261,8 +4264,10 @@ export class AbilitySystem {
       failures.push({ code: 'MissingBody' })
     else if (target && !evaluateQuery(d.targetRequirements, (t) => (target.tagCounts().get(t) ?? 0) > 0))
       failures.push({ code: 'TargetRequirements' })
+    let payment: ResourcePlan | undefined
     try {
       const plan = this.spendPlan(grant.definition, grant.level, grant.handle, target, options)
+      payment = plan
       for (const [attribute, amount] of Object.entries(plan.base)) {
         const value = this.#state.attributes[attribute]
         if (!value) {
@@ -4295,7 +4300,7 @@ export class AbilitySystem {
       if (!this.requirement(ref, grant.definition, grant.level, target, 'Activate'))
         failures.push({ code: 'RequirementRejected', path: ref.id })
     }
-    return { failures, replacements, notEvaluated }
+    return { failures, replacements, notEvaluated, payment }
   }
   private spendPlan(
     definition: AbilityDefinition,
@@ -4345,6 +4350,16 @@ export class AbilitySystem {
       if (c.payment === selected)
         costs.set(c.attribute, finite((costs.get(c.attribute) ?? 0) + c.amount))
     return costs
+  }
+  /** Read the same checks and spend policy as activation without consuming an
+   * operation number. A quote is never a reservation. */
+  readActivation(handle: Handle<'Ability'>, target?: AbilitySystem, options: CastOptions = {}) {
+    this.alive()
+    checkHandle(handle, this.id, 'Ability', this.#handles.Ability, this.#owner)
+    const grant = this.#state.grants.get(handle.id)
+    if (!grant) reject('RemovedAbility')
+    const { failures, notEvaluated, payment } = this.activationPlan(grant, target, options)
+    return freeze({ allowed: failures.length === 0, failures, notEvaluated, payment })
   }
   canActivate(
     handle: Handle<'Ability'>,

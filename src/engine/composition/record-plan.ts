@@ -198,6 +198,7 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
       }
     }
     const args = node.args.map((arg) => expr(arg, scope))
+    if (node.op === 'array') return (f) => args.map((a) => a(f))
     if (node.op === 'all') return (f) => args.every((arg) => arg(f))
     if (node.op === 'any') return (f) => args.some((arg) => arg(f))
     if (node.op === 'choose') {
@@ -283,6 +284,11 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
   }
   for (const key of Object.keys(program.views)) compileView(key)
   const commands = new Map(Object.entries(program.commands).map(([k, v]) => [k, block(v)]))
+  const guards = new Map<string, Eval>()
+  for (const [key, guard] of Object.entries(program.guards ?? {})) {
+    if (!commands.has(key)) throw Error('Missing guarded command ' + key)
+    guards.set(key, expr(guard, new Map()))
+  }
   const init = block(program.initialize ?? []),
     valid = expr(program.invariant ?? true, new Map())
   const clock = program.clock
@@ -316,7 +322,11 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
         command(key: string, tick: number, input?: unknown) {
           const run = commands.get(key)
           if (!run) throw Error('Missing command ' + key)
-          run(frame(tick, input))
+          const f = frame(tick, input)
+          const guard = guards.get(key)
+          if (guard && !guard(f)) return false
+          run(f)
+          return true
         },
         active: (tick: number) => !!active(frame(tick)),
         before: (tick: number) => before(frame(tick)),

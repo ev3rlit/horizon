@@ -13,7 +13,7 @@ const source = z.strictObject({ initial: z.record(z.string(), z.json()), program
 export interface RuleSession<T> {
   state: T
   read(name: string, input?: unknown): unknown
-  command(name: string, input?: unknown): void
+  command(name: string, input?: unknown): boolean
   step(): void
   events: unknown[]
 }
