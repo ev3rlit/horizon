@@ -132,3 +132,34 @@ test('two different defences survive all five watches, while an empty sea and a 
     assert.equal(a.outcome, style === 'idle' || style === 'repeat' ? 'loss' : 'victory')
   }
 })
+
+test('the same investment on an outer reef holds the first watch but leaves two fast ships uncovered on the second', () => {
+  const initial = harbor()
+  const shared = save(initial)
+  close(initial)
+  function defend(spot: number) {
+    const h = harbor(shared)
+    assert.ok(h.order({ op: 'build', spot, kind: 'fire' }))
+    assert.ok(h.order({ op: 'build', spot: 5, kind: 'bolt' }))
+    const result = []
+    for (const at of [295, 153]) {
+      if (h.state.watch === 1) {
+        assert.ok(h.order({ op: 'upgrade', spot, id: h.towerAt(spot)!.id }))
+      }
+      assert.ok(h.start())
+      for (let step = 0; step < 900 && h.state.phase === 'sailing'; step++) {
+        if (step === at) assert.ok(h.ring('south'))
+        h.tick()
+      }
+      assert.equal(h.state.phase, 'plan')
+      result.push([h.light.read('Health'), h.state.kills, h.state.bells, h.light.read('Silver')])
+    }
+    close(h)
+    return result
+  }
+  const sheltered = defend(2)
+  const exposed = defend(0)
+  assert.deepEqual(sheltered[0], exposed[0])
+  assert.deepEqual(sheltered[1], [8, 25, 2, 69])
+  assert.deepEqual(exposed[1], [6, 23, 2, 63])
+})
