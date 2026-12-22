@@ -19,7 +19,7 @@ export type Run = {
   tick: number
   casts: [number, number][]
   auto: boolean
-  speed: number
+  speed: 1 | 2
 }
 function ok<T>(r: Result<T>) {
   if (r.status !== 'Succeeded') throw Error(JSON.stringify(r.failures))

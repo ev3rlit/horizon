@@ -1,0 +1,3 @@
+Everlight UI Demo
+Original artwork created for this demo with the built-in OpenAI image generation tool. Character and enemy sheets packaged as individual WebP sprites. No third-party characters or music. Sound effects are synthesized locally with Web Audio. No separate license to redistribute the game is granted.
+Cinzel (SIL OFL), React, React DOM, Lucide, Tailwind CSS and engine dependency notices are included in the standalone HTML.
