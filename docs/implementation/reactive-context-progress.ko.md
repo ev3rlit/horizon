@@ -1,5 +1,12 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:12 KST · 7단계 인도 문서 · 실제 CLI 출력과 편집기 조작법
+
+- `aeb68e97`에서 `npm run demo:context`로 `artifacts/reactive-context/demo/index.html`을 만들었다. 격리본과 작업 트리의 번들 크기가 달라 입력 229개를 비교했다. 별도 편집 중인 월드·투영 관련 입력이 달랐다(`final/demo-diff.log`). 두 빌드 모두 새 Chrome 프로필에서 5/5 통과했고 작업 트리에서 동일 음성으로 다시 검증한 HTML과 기본 경로의 HTML이 바이트 단위로 같다(`final/demo-hashes.txt`).
+- `docs/features/reactive-context/tools.ko.md`의 Bash 블록을 추출해 두 번째로 실행했다. CLI 응답·문서 14개와 가이드의 JSON 발췌 5개를 SDK와 대조해 일치했다(`artifacts/reactive-context/tools.CligaslO/`, `final/tools-check.log`). `api.ko.md`에 선택된 호출만 기록하는 진단 옵션을 설명했다.
+- 격리 환경에서 `test:ui:player` 19건, `test:ui:impact` 12입력, `test:network:browser`, `test:studio` 224위치와 `PRODUCTION=1 npm --prefix packages/editor run test:browser`를 통과했다. Studio는 SwiftShader, 다른 Chrome 예제는 Metal 환경이다. 증거는 `final/{player,impact,network,cli/studio-VCJSOK,editor/browser-ssl9Qo,editor/browser-9Qffgp,forge,demo-workspace}/`에 모았다.
+- 최신 격리본의 `npm run test:consumer`와 CLI 타입·스키마 1,159종(정상 1,760, 거절 1,967) 통과. 다음은 `npm --prefix packages/cli test` 및 설치형 CLI 전체 명령의 종료 상태를 확인한다.
+
 ## 2026-12-23 04:08 KST · 7·8단계 추가 검증 · 조건부 메시지의 실제 선택 언어
 
 - `60fcda26`에서 자막 언어를 `follow`로 두면 조건식 안의 요청 언어를 찾지 못해 추적에 `undefined`가 나왔다(`final/red-trace.log`). 선택된 결과를 만든 등록 연산의 ID·버전·인자를 도구에서만 `captureCalls`로 기록한다. 최종 값이 같아도 확정된 분기를 따라가며, 검사 시 콜백을 재실행하지 않는다. 호출 정보는 저장본에서 제외한다.
