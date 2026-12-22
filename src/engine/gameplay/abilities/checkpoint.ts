@@ -3,7 +3,7 @@
 import { waitSchema } from './suspension.js'
 import { z } from 'zod'
 import { fail, finite, freeze, makeHandle, type Handle, type HandleKind } from './contracts.js'
-import type { DefinitionRegistry } from './definitions.js'
+import type { AbilityDefinition, DefinitionRegistry } from './definitions.js'
 import { sameData } from '../../declarations.js'
 import { tag } from './tags.js'
 import { AttributeModel } from './attributes.js'
@@ -19,7 +19,7 @@ import type {
   CompensationReceipt,
 } from './runtime.js'
 import { Scope } from './tasks.js'
-import type { ContributionDebit } from './resources.js'
+import { debitKey, type ContributionDebit } from './resources.js'
 
 const count = z.int().nonnegative()
 const pos = z.int().positive()
@@ -103,6 +103,7 @@ const sets = z.strictObject({
   contributions: z.array(owner('Contribution')),
 })
 const receipt = z.strictObject({
+  definition: text,
   activation: owner('Activation'),
   key: text,
   parts: z
@@ -126,7 +127,6 @@ const compensation = z.strictObject({
   unavailableContributions: z.array(debitSchema),
 })
 const counts = z.array(z.tuple([text, count]))
-const allocations = z.array(z.tuple([text, bag]))
 const row = z.strictObject({
   id: pos,
   timeOrder: z.int(),
@@ -149,10 +149,7 @@ const row = z.strictObject({
   activations: z.array(casts),
   sets: z.array(sets),
   receipts: z.array(receipt),
-  policies: z.array(z.tuple([pos, value])),
   compensations: z.array(z.tuple([text, compensation])),
-  refundedContributions: allocations,
-  refundedBase: allocations,
   refundedCooldown: z.array(text),
   held: z.array(text),
   inputEpochs: counts,
@@ -206,7 +203,11 @@ export function unpackAbilities(
   if (named !== data.named.length) fail('InvalidActor')
   return data
 }
-export function packValues(state: State, random: RandomStream): Record<string, unknown> {
+export function packValues(
+  state: State,
+  random: RandomStream,
+  committed: WeakMap<Handle<'Activation'>, AbilityDefinition>,
+): Record<string, unknown> {
   return {
     // Bounds are mutable. Formulas, thresholds and rules come from the
     // linked attribute sets, never from a second copy in every actor row.
@@ -228,10 +229,11 @@ export function packValues(state: State, random: RandomStream): Record<string, u
     activations: [...state.activations.values()].map(({ scope, definition, target, ...a }) => {
       return { ...a, definition: definition.id, target: target?.id }
     }),
-    receipts: [...state.receipts.values()],
+    receipts: [...state.receipts.values()].map((r) => ({
+      ...r,
+      definition: committed.get(r.activation)?.id ?? fail('InvalidReceipt'),
+    })),
     compensations: [...state.compensations],
-    refundedContributions: [...state.refundedContributions],
-    refundedBase: [...state.refundedBase],
     refundedCooldown: [...state.refundedCooldown],
   }
 }
@@ -375,43 +377,55 @@ export function readValues(
     }),
   )
   const receipts = new Map<string, CommitReceipt>()
-  for (const entry of data.receipts) {
-    const key = entry.activation.id + ':' + entry.key
+  const committed = new WeakMap<Handle<'Activation'>, AbilityDefinition>()
+  for (const { definition, ...entry } of data.receipts) {
+    const key = entry.activation.id + ':' + tag(entry.key)
     if (receipts.has(key)) fail('DuplicateReceipt')
+    const activation = load(entry.activation)
+    const ability = registry.ability(definition)
+    const known = committed.get(activation) ?? activations.get(activation.id)?.definition
+    const contributionCosts = entry.contributionCosts.map(debit)
+    if (
+      (known && known !== ability) ||
+      new Set(entry.parts).size !== entry.parts.length ||
+      new Set(entry.costs.map((c) => tag(c.attribute))).size !== entry.costs.length ||
+      new Set(contributionCosts.map(debitKey)).size !== contributionCosts.length ||
+      (!entry.parts.includes('Cost') && (entry.costs.length || contributionCosts.length)) ||
+      Boolean(entry.cooldown) !== Boolean(entry.parts.includes('Cooldown') && ability.data.cooldown) ||
+      (entry.cooldownContribution && !entry.cooldown)
+    )
+      fail('InvalidReceipt')
+    if (entry.cooldown) {
+      const effect = effects.get(entry.cooldown.id)
+      if (effect && effect.definition.id !== ability.data.cooldown) fail('InvalidReceipt')
+    }
+    committed.set(activation, ability)
     receipts.set(
       key,
       freeze({
         ...entry,
-        activation: load(entry.activation),
+        activation,
+        contributionCosts,
         cooldown: entry.cooldown && load(entry.cooldown),
         cooldownContribution: entry.cooldownContribution && load(entry.cooldownContribution),
-        contributionCosts: entry.contributionCosts.map(debit),
       }),
     )
   }
   const compensations = new Map<string, CompensationReceipt>()
   for (const [key, c] of data.compensations) {
-    if (!receipts.has(c.activation.id + ':' + c.commitKey) || compensations.has(key))
+    const paid = c.activation.id + ':' + tag(c.commitKey)
+    if (!receipts.has(paid) || compensations.has(key) || key !== paid + ':' + tag(c.key))
       fail('InvalidCompensation')
     compensations.set(
       key,
       freeze({
         ...c,
+        requestedBase: Object.assign(Object.create(null), c.requestedBase),
         activation: load(c.activation),
         restoredContributions: c.restoredContributions.map(debit),
         unavailableContributions: c.unavailableContributions.map(debit),
       }),
     )
-  }
-  for (const [key, amounts] of data.refundedBase) {
-    const receipt = receipts.get(key)
-    if (
-      !receipt ||
-      Object.entries(amounts).some(
-        ([id, n]) => n < 0 || n > (receipt.costs.find((c) => c.attribute === id)?.baseSpent ?? 0),
-      )
-    )
-      fail('InvalidRefund')
   }
   for (const [id] of data.manual) load({ id, kind: 'Cue', systemId: data.id, generation: 1 })
   const state: State = {
@@ -424,11 +438,55 @@ export function readValues(
     compensations,
     tags: indexed(data.tags.map((t) => ({ handle: load(t.handle), tag: registry.tags.check(t.tag) }))),
     stacks: new Map(data.stacks),
-    refundedBase: new Map(data.refundedBase),
-    refundedCooldown: new Set(data.refundedCooldown),
-    refundedContributions: new Map(data.refundedContributions),
+    ...rebuildCredits(receipts, compensations, data.refundedCooldown),
   }
-  return { state, handles }
+  return { state, handles, committed }
+}
+
+// Rebuild the indexes from the ordered receipts. Both capped refunds and
+// unavailable sources consume credit, even if the displayed value did not rise.
+function rebuildCredits(
+  receipts: ReadonlyMap<string, CommitReceipt>,
+  compensations: ReadonlyMap<string, CompensationReceipt>,
+  cooldowns: readonly string[],
+) {
+  const refundedBase = new Map<string, Record<string, number>>()
+  const refundedContributions = new Map<string, Record<string, number>>()
+  const refundedCooldown = new Set(cooldowns)
+  if (refundedCooldown.size !== cooldowns.length) fail('InvalidRefund')
+  const removed = new Set<string>()
+  function credit(index: Map<string, Record<string, number>>, key: string) {
+    const current = index.get(key)
+    if (current) return current
+    const next: Record<string, number> = Object.create(null)
+    index.set(key, next)
+    return next
+  }
+  for (const c of compensations.values()) {
+    const key = c.activation.id + ':' + c.commitKey
+    const paid = receipts.get(key)!
+    const base = credit(refundedBase, key)
+    const bonuses = credit(refundedContributions, key)
+    for (const [id, amount] of Object.entries(c.requestedBase)) {
+      const spent = paid.costs.find((cost) => cost.attribute === id)?.baseSpent ?? 0
+      if (amount < 0 || amount > spent - (base[id] ?? 0)) fail('InvalidRefund')
+      base[id] = finite((base[id] ?? 0) + amount)
+    }
+    for (const item of [...c.restoredContributions, ...c.unavailableContributions]) {
+      const id = debitKey(item)
+      const paidBonus = paid.contributionCosts.find((d) => debitKey(d) === id)
+      if (!paidBonus || item.amount > paidBonus.amount - (bonuses[id] ?? 0)) fail('InvalidRefund')
+      bonuses[id] = finite((bonuses[id] ?? 0) + item.amount)
+    }
+    if (c.removedCooldown) {
+      if (!paid.cooldownContribution || !refundedCooldown.has(key) || removed.has(key))
+        fail('InvalidRefund')
+      removed.add(key)
+    }
+  }
+  for (const key of refundedCooldown)
+    if (!receipts.get(key)?.parts.includes('Cooldown') || !refundedBase.has(key)) fail('InvalidRefund')
+  return { refundedBase, refundedContributions, refundedCooldown }
 }
 
 /** The runtime uses undefined for optional members; data omits them. */

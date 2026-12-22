@@ -1183,7 +1183,7 @@ export class AbilitySystem {
   #effectInputs = new WeakMap<State['effects'], EffectInputs>()
   #resourceIndex = new WeakMap<State, ResourceView>()
 
-  #commitPolicies = new WeakMap<Handle<'Activation'>, AbilityDefinition['data']['compensation']>()
+  #committedAbilities = new WeakMap<Handle<'Activation'>, AbilityDefinition>()
   #nextId = 0
   #version = 0
   #localAnchor = 0
@@ -2310,11 +2310,6 @@ export class AbilitySystem {
         fail('InvalidContinuation')
       if (a.scope.size !== Number(this.#waits.has(a.handle.id))) fail('ExternalCastResource')
     }
-    const policies = new Map<number, AbilityDefinition['data']['compensation']>()
-    for (const r of this.#state.receipts.values()) {
-      const policy = this.#commitPolicies.get(r.activation)
-      if (policy) policies.set(r.activation.id, policy)
-    }
     return {
       id: this.id,
       timeOrder: this.timeOrder,
@@ -2328,8 +2323,7 @@ export class AbilitySystem {
       paused: this.#paused,
       tagRelationships: this.tagRelationships,
       attributeSets: this.#attributeSets,
-      ...packValues(this.#state, this.#random),
-      policies: [...policies],
+      ...packValues(this.#state, this.#random, this.#committedAbilities),
       held: [...this.#heldInputs],
       inputEpochs: [...this.#inputEpochs],
       triggerEpochs: [...this.#triggerEpochs],
@@ -2357,7 +2351,7 @@ export class AbilitySystem {
     this.#triggerEpochs = new Map(row.triggerEpochs)
     this.#heldInputs = new Set(row.held)
     this.#manualCues = new Map(row.manual as unknown as [number, CueState][])
-    const { state, handles } = readValues(
+    const { state, handles, committed } = readValues(
       row,
       this.#owner,
       this.session.definitions,
@@ -2366,11 +2360,7 @@ export class AbilitySystem {
       this.#state,
     )
     for (const h of handles.values()) this.remember(h)
-    for (const [id, policy] of row.policies) {
-      const handle = handles.get(id)
-      if (handle?.kind !== 'Activation') fail('InvalidReceipt')
-      this.#commitPolicies.set(handle as Handle<'Activation'>, extension(policy, 'CompensationPolicy'))
-    }
+    this.#committedAbilities = committed
     this.#state = state
     // Rebuild derived attributes from their authored ranges, debits and
     // modifiers. Dynamic maxima can exceed an unmodified initial maximum.
@@ -4877,7 +4867,7 @@ export class AbilitySystem {
       })
       const receipts = new Map(this.#state.receipts)
       receipts.set(receiptKey, receipt)
-      this.#commitPolicies.set(handle, a.definition.data.compensation)
+      this.#committedAbilities.set(handle, a.definition)
       this.install({ ...next, receipts }, [...notices, { tag: 'Committed', payload: receipt }])
       return receipt
     })
@@ -4905,7 +4895,7 @@ export class AbilitySystem {
         compensationKey = `${receiptKey}:${key}`,
         receipt = this.#state.receipts.get(receiptKey)
       if (!receipt) reject('MissingReceipt')
-      const supplied = policy ?? this.#commitPolicies.get(handle)
+      const supplied = policy ?? this.#committedAbilities.get(handle)?.data.compensation
       if (supplied === undefined) reject('MissingCompensationPolicy')
       const ref = freeze(extension(structuredClone(supplied), 'CompensationPolicy'))
       const normalize = (v: unknown): unknown =>
