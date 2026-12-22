@@ -25,7 +25,9 @@ definitions:
             - { kind: component, id: blocks, initial: 0 }
             - { kind: component, id: hits, initial: 0 }
             - { kind: component, id: helm, initial: 1 }
-            - { kind: component, id: lost, initial: 0 }
+            - { kind: component, id: ownsPlume, initial: 1 }
+            - { kind: component, id: ownsWings, initial: 1 }
+            - { kind: component, id: ownsHorns, initial: 1 }
             - { kind: component, id: equipped, initial: 0 }
             - { kind: component, id: rejected, initial: 0 }
           rules:
@@ -68,8 +70,35 @@ definitions:
             - kind: when
               trigger: { kind: event, name: sell }
               effects:
-                - { kind: set, target: &lost { kind: ref, component: lost }, value: &number { kind: payload } }
-                - { kind: emit, name: sold, value: *number }
+                - &checkHelmet
+                  kind: guard
+                  condition:
+                    kind: not
+                    condition:
+                      kind: or
+                      conditions:
+                        - &plume { kind: equals, left: &number { kind: payload }, right: 1 }
+                        - &wings { kind: equals, left: *number, right: 2 }
+                        - &horns { kind: equals, left: *number, right: 3 }
+                  effects: [{ kind: reject, code: helmet.unknown }]
+                - kind: guard
+                  condition: { kind: equals, left: *number, right: &helm { kind: ref, component: helm } }
+                  effects: [{ kind: reject, code: helmet.inUse }]
+                - kind: guard
+                  condition: { kind: and, conditions: [*plume, { kind: equals, left: &ownsPlume { kind: ref, component: ownsPlume }, right: 1 }] }
+                  effects:
+                    - { kind: set, target: *ownsPlume, value: 0 }
+                    - &sold { kind: emit, name: sold, value: *number }
+                - kind: guard
+                  condition: { kind: and, conditions: [*wings, { kind: equals, left: &ownsWings { kind: ref, component: ownsWings }, right: 1 }] }
+                  effects:
+                    - { kind: set, target: *ownsWings, value: 0 }
+                    - *sold
+                - kind: guard
+                  condition: { kind: and, conditions: [*horns, { kind: equals, left: &ownsHorns { kind: ref, component: ownsHorns }, right: 1 }] }
+                  effects:
+                    - { kind: set, target: *ownsHorns, value: 0 }
+                    - *sold
             - kind: when
               trigger:
                 kind: event
@@ -83,10 +112,18 @@ definitions:
                   effects:
                     - { kind: wait, duration: 0.001 }
                     - kind: guard
-                      condition: &gone { kind: equals, left: *lost, right: &item { kind: payload, field: helm } }
+                      condition: &gone
+                        kind: or
+                        conditions:
+                          - kind: and
+                            conditions: [{ kind: equals, left: &item { kind: payload, field: helm }, right: 1 }, { kind: equals, left: *ownsPlume, right: 0 }]
+                          - kind: and
+                            conditions: [{ kind: equals, left: *item, right: 2 }, { kind: equals, left: *ownsWings, right: 0 }]
+                          - kind: and
+                            conditions: [{ kind: equals, left: *item, right: 3 }, { kind: equals, left: *ownsHorns, right: 0 }]
                       effects:
                         - { kind: increment, target: { kind: ref, component: rejected }, value: 1 }
-                        - { kind: emit, name: denied, value: &helm { kind: ref, component: helm } }
+                        - { kind: emit, name: denied, value: *helm }
                     - kind: guard
                       condition: { kind: not, condition: *gone }
                       effects:
@@ -116,7 +153,7 @@ definitions:
               effects: [{ kind: increment, target: { kind: ref, component: strides }, value: 1 }]
             - kind: when
               trigger: { kind: event, name: tryOn }
-              effects: [{ kind: set, target: *helm, value: *number }]
+              effects: [*checkHelmet, { kind: set, target: *helm, value: *number }]
             - kind: when
               trigger: { kind: event, name: confirm }
               effects:
@@ -128,6 +165,7 @@ definitions:
             - kind: when
               trigger: { kind: event, name: sync }
               effects: &sync
+                - *checkHelmet
                 - { kind: set, target: *helm, value: *number }
                 - { kind: set, target: &confirmed { kind: ref, component: confirmed }, value: *number }
                 - { kind: set, target: *waiting, value: 0 }
@@ -149,6 +187,7 @@ definitions:
             - kind: when
               trigger: { kind: event, name: choose }
               effects:
+                - *checkHelmet
                 - { kind: set, target: *helm, value: *number }
                 - { kind: emit, name: selected, value: *number }
             - kind: when
