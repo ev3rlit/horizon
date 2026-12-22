@@ -123,6 +123,11 @@ function lower(recipe: Effect, path: SourcePath) {
 
 export class Effects {
   readonly definitions = new Map<string, ReturnType<typeof effect>>()
+  constructor(private readonly emit?: (definition: ReturnType<typeof effect>) => void) {}
+  private register(definition: ReturnType<typeof effect>) {
+    this.definitions.set(definition.id, definition)
+    this.emit?.(definition)
+  }
   private readonly explicit = new Map<string, Effect>()
   recipes() {
     return this.explicit.values()
@@ -156,20 +161,17 @@ export class Effects {
     if (original && sameData(original, recipe)) return recipe.id
     this.unique(recipe.id, [...path, 'id'])
     this.explicit.set(recipe.id, recipe)
-    this.definitions.set(recipe.id, lower(recipe, path))
+    this.register(lower(recipe, path))
     return recipe.id
   }
   hit(id: string, action: Impact & { cue?: string }, path: SourcePath) {
     this.unique(id, path)
-    this.definitions.set(
-      id,
-      effect(id, { modifiers: [modifier(action)], ...(action.cue && { cue: action.cue }) }),
-    )
+    this.register(effect(id, { modifiers: [modifier(action)], ...(action.cue && { cue: action.cue }) }))
     return id
   }
   lock(id: string, duration: number, tag: string, path: SourcePath) {
     this.unique(id, path)
-    this.definitions.set(id, effect(id, { duration, grantedTags: [tag] }))
+    this.register(effect(id, { duration, grantedTags: [tag] }))
     return id
   }
 }

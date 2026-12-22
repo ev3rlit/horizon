@@ -22,7 +22,16 @@ export {
   type Payment,
   type Refund,
 } from './model.js'
-export { library, libraryResult, install, inspect, type Library } from './library.js'
+export {
+  library,
+  libraryResult,
+  catalog,
+  install,
+  inspect,
+  type Library,
+  type CatalogEntry,
+  type Catalog,
+} from './library.js'
 export type { Instruction } from './program.js'
 export {
   compose,
