@@ -9,6 +9,7 @@ import { bundleWorker, verifyWorker } from './browser-sdk.mjs'
 import { guideLinks } from './guide-links.mjs'
 import { models } from './model-inputs.mjs'
 import { verifyTesting } from './testing-consumer.mjs'
+import { verifyContexts } from './context-consumer.mjs'
 import { verifyModels } from './model-check.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
@@ -172,6 +173,7 @@ async function verifyInstallation() {
     ['Pilot.Health', 625000],
   )
   await verifyTesting({ root, dir, execute, cli })
+  await verifyContexts({ dir, cli, execute, bin })
   const webTrials = process.argv.includes('--browser')
     ? await (await import('./browser-trials.mjs')).verifyBrowserTrials(dir, cli)
     : undefined

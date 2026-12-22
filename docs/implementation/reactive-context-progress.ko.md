@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:04 KST · 7단계 배포 검증 · 설치형 CLI의 세 언어 예제
+
+- CLI 빌드가 `examples/reactive-context/workbench.ts`에서 `@everlight/cli/examples/forge.context.json`을 생성한다. 에디터·브라우저와 같은 선언을 사용한다. 음성이나 브라우저 런타임은 패키지에 넣지 않는다.
+- `npm --prefix packages/cli run check` 통과. 별도 임시 폴더에서 `npm install --offline --ignore-scripts`로 실제 엔진·CLI 압축 파일을 설치했다. `packages/cli/tests/context-consumer.mjs`에서 세 수량 문구, 일본어 화면만 변경, 표준 입출력으로 상속 복구, 범위 오류, 영어 번역 교환과 원본 동일성을 확인했다(`final/cli-example.log`).
+- 전체 소비자 검사와 별도로 확인한 결과다. 다음은 `node --import tsx --test tests/context-workbench.test.ts`로 자막을 독립 설정했을 때 선택 언어 추적도 검증한다.
+
 ## 2026-12-23 04:02 KST · 5단계 추가 검증 · 잘못된 화면 연결 거절
 
 - `e7c613ba`에서 추가 감시 키에 `missing`을 넣으면 기존에는 첫 화면을 그린 뒤 등록이 끝났다(`final/red-bind.log`). `bindScreen`이 모든 감시 키를 조회하고 번역 계층의 언어 태그 검사기를 공유한다.

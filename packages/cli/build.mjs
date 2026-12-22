@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { chmod, copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join, relative, resolve } from 'node:path'
 import { build } from 'esbuild'
+import { tsImport } from 'tsx/esm/api'
 
 const here = import.meta.dirname
 const root = resolve(here, '../..')
@@ -220,6 +221,8 @@ try {
   await writeFile(join(pkg, 'package.json'), JSON.stringify(distribution, null, 2) + '\n')
   await copyFile(join(here, 'README.md'), join(pkg, 'README.md'))
   await cp(join(here, 'examples'), join(pkg, 'examples'), { recursive: true })
+  const { inventoryDocument } = await tsImport('../../examples/reactive-context/workbench.ts', import.meta.url)
+  await writeFile(join(pkg, 'examples/forge.context.json'), JSON.stringify(inventoryDocument, null, 2) + '\n')
   const authored = join(pkg, 'examples/authoring')
   await mkdir(authored)
   for (const file of ['flight.world.json', 'recording.json'])
