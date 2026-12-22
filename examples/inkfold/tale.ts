@@ -1,11 +1,19 @@
 import type { Result, AbilitySystem } from 'everlight-engine/gameplay'
-import { book, plan, spine, creaseCost, type Figure, type Notice } from './paper'
+import {
+  book,
+  plan,
+  spine,
+  creaseCost,
+  order as orderSchema,
+  type Order,
+  type Figure,
+  type Notice,
+} from './paper'
 import { column, row, distance, side, turnOver, type Fold } from './grid'
 import { chapters, charms, masks, paths, stage, threats, type PathChoice } from './journey'
 
-export type Move =
-  { action: Fold | 'rest' } | { action: 'step'; cell: number } | { action: 'cut'; cell: number }
-export type Order = { revision: number } & Move
+export type { Order }
+export type Move<T extends Order = Order> = T extends Order ? Omit<T, 'revision'> : never
 export type Painting = {
   at: number
   hp: number
@@ -29,6 +37,46 @@ function ok<T>(result: Result<T>) {
   if (result.status !== 'Succeeded' || result.notificationErrors.length)
     throw Error(JSON.stringify(result))
   return result.value
+}
+function drawPaths(hero: AbilitySystem, route: PathChoice[]) {
+  const draw = (size: number) => {
+    ok(hero.apply('Draw'))
+    return Math.floor(hero.read('Die') * size)
+  }
+  const available = charms.filter((c) => !route.some((r) => r.charm === c))
+  const offer = (path: PathChoice['path']): PathChoice => ({
+    path,
+    charm: available.splice(draw(available.length), 1)[0],
+    rotation: draw(4),
+    reverse: !!draw(2),
+  })
+  return [offer('brook'), offer('pass')]
+}
+
+// Only replay the small reward stream at the external bookmark boundary.
+// Never consume a die or issue an order on the resumed timeline.
+export function checkPaths(game: Tale) {
+  const { seed, route, offers } = game.state
+  if (!route.length && !offers.length) {
+    if (game.api.randomCursor !== 0) throw Error('Mismatched draw count')
+    return
+  }
+  const probe = plan.create({ seed })
+  try {
+    const hero = probe.processor(spine).actor('Haneul')
+    const same = (a: PathChoice, b: PathChoice) =>
+      a.path === b.path && a.charm === b.charm && a.rotation === b.rotation && a.reverse === b.reverse
+    for (const [i, taken] of route.entries()) {
+      const pair = drawPaths(hero, route.slice(0, i))
+      if (!pair.some((p) => same(p, taken))) throw Error('Unissued path')
+    }
+    if (offers.length && !drawPaths(hero, route).every((p, i) => same(p, offers[i])))
+      throw Error('Unissued offer')
+    if (probe.processor(spine).randomCursor !== game.api.randomCursor)
+      throw Error('Mismatched draw count')
+  } finally {
+    probe.dispose()
+  }
 }
 export function tale(saved?: unknown, seed = 317, compiled = plan) {
   if (saved === undefined && (!Number.isSafeInteger(seed) || seed < 1 || seed > 999999))
@@ -95,19 +143,8 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
     state.marks = targets()
     state.phase = 'turn'
   }
-  const draw = (size: number) => {
-    ok(hero.apply('Draw'))
-    return Math.floor(hero.read('Die') * size)
-  }
   function crossroads() {
-    const available = charms.filter((c) => !state.route.some((r) => r.charm === c))
-    const offer = (path: PathChoice['path']): PathChoice => ({
-      path,
-      charm: available.splice(draw(available.length), 1)[0],
-      rotation: draw(4),
-      reverse: !!draw(2),
-    })
-    state.offers = [offer('brook'), offer('pass')]
+    state.offers = drawPaths(hero, state.route)
     state.phase = 'cleared'
   }
   function choose(index: number, revision: number) {
@@ -126,6 +163,7 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
     return true
   }
   function reason(move: Order): string | undefined {
+    if (!orderSchema.safeParse(move).success) return '알 수 없는 수입니다.'
     if (state.phase !== 'turn' || move.revision !== state.revision) return '이미 끝난 수입니다.'
     switch (move.action) {
       case 'across':
@@ -136,7 +174,6 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
       case 'cut':
       case 'step': {
         const pos = move.cell
-        if (!Number.isInteger(pos) || pos < 0 || pos >= side * side) return '종이 안의 칸을 고르세요.'
         const enemy = state.foes.find((f) => f.at === pos)
         const d = distance(state.at, pos)
         if (move.action === 'cut') {
@@ -336,9 +373,16 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
     enter()
   } else
     try {
+      const formation = stage(state.route)
+      const total = state.route.reduce(
+        (n, _, i) => n + stage(state.route.slice(0, i)).foes.length,
+        formation.foes.length,
+      )
       if (
+        state.kills + state.foes.length !== total ||
+        state.wells.some((cell) => !formation.wells.includes(cell)) ||
         run.tick !== state.moves * 1_000_000 ||
-        state.seed !== (saved as { seed: number }).seed ||
+        state.seed !== run.initialSeed ||
         api.resources().owners !== 1 + state.foes.length ||
         state.foes.some((f) => f.id === hero.id || actor(f.id).read('Health') <= 0) ||
         (state.phase === 'turn') !== (!!hero.read('Health') && state.foes.length > 0) ||

@@ -45,3 +45,74 @@ test('a damaged bookmark cannot open a finished page, stale move or nonexistent 
   assert.throws(() => bookmark(JSON.stringify({ book: t.run.snapshot() })), /Finished journey/)
   t.run.dispose()
 })
+
+test('a pending fold has one exact shape, with no stale cell from a previous move', () => {
+  const t = tale()
+  const book = t.run.snapshot()
+  assert.throws(() =>
+    bookmark(JSON.stringify({ book, peek: { action: 'across', revision: 0, cell: 7 } })),
+  )
+  assert.throws(() =>
+    bookmark(JSON.stringify({ book, peek: { action: 'rest', revision: 0, confirm: true } })),
+  )
+  assert.deepEqual(t.run.snapshot(), book)
+  t.run.dispose()
+})
+
+test('a fork must contain one of each path in display order and consume exactly six draws', () => {
+  const t = tale()
+  t.play({ action: 'across', revision: 0 })
+  const original = t.run.snapshot()
+  for (const fault of [
+    'wrong cursor',
+    'reversed paths',
+    'two brooks',
+    'changed rotation',
+    'swapped charms',
+    'missing kill',
+  ]) {
+    const data = JSON.parse(JSON.stringify(original))
+    const p = data.processors.find((part: { id: string }) => part.id === 'Paper').state
+    const a = data.processors.find((part: { id: string }) => part.id === 'Gameplay').state
+    const [left, right] = p.offers
+    if (fault === 'wrong cursor') a.random += 1
+    if (fault === 'reversed paths') p.offers.reverse()
+    if (fault === 'two brooks') right.path = 'brook'
+    if (fault === 'changed rotation') left.rotation = (left.rotation + 1) % 4
+    if (fault === 'swapped charms') [left.charm, right.charm] = [right.charm, left.charm]
+    if (fault === 'missing kill') p.kills = 0
+    assert.throws(() => bookmark(JSON.stringify({ book: data, choice: 0 })), fault)
+  }
+  assert.deepEqual(t.run.snapshot(), original)
+  t.run.dispose()
+})
+
+test('a chosen path and the next formation can be verified without rerolling anything in the loaded run', () => {
+  const t = tale()
+  t.play({ action: 'across', revision: 0 })
+  t.choose(0, 1)
+  const original = t.run.snapshot()
+  for (const fault of ['changed reflection', 'extra spring', 'missing foe']) {
+    const data = JSON.parse(JSON.stringify(original))
+    const p = data.processors.find((part: { id: string }) => part.id === 'Paper').state
+    if (fault === 'changed reflection') p.route[0].reverse = !p.route[0].reverse
+    if (fault === 'extra spring')
+      p.wells.push(Array.from({ length: 25 }, (_, i) => i).find((n) => !p.wells.includes(n)))
+    if (fault === 'missing foe') p.kills++
+    assert.throws(() => bookmark(JSON.stringify({ book: data })), fault)
+  }
+  const copy = bookmark(JSON.stringify({ book: original })).game
+  assert.equal(copy.api.randomCursor, 6)
+  assert.deepEqual(copy.run.snapshot(), original)
+  assert.deepEqual(copy.paint(), t.paint())
+  t.run.dispose()
+  copy.run.dispose()
+})
+
+test('a book before the first fork has not rolled a die, even with a valid seed', () => {
+  const t = tale()
+  const data = JSON.parse(JSON.stringify(t.run.snapshot()))
+  data.processors.find((part: { id: string }) => part.id === 'Gameplay').state.random = 1
+  assert.throws(() => bookmark(JSON.stringify({ book: data })))
+  t.run.dispose()
+})

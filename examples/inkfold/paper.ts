@@ -19,6 +19,13 @@ const address = z
   .int()
   .min(0)
   .max(side * side - 1)
+const revision = z.int().nonnegative()
+export const order = z.discriminatedUnion('action', [
+  z.strictObject({ revision, action: z.enum(['across', 'down', 'rest']) }),
+  z.strictObject({ revision, action: z.literal('step'), cell: address }),
+  z.strictObject({ revision, action: z.literal('cut'), cell: address }),
+])
+export type Order = z.infer<typeof order>
 const identity = z.int().positive()
 const figure = z.strictObject({ id: identity, at: address, kind: z.enum(kinds) })
 const notice = z.strictObject({
@@ -42,7 +49,7 @@ export const book = records(
     .strictObject({
       seed: z.int().positive().max(999999),
       phase: z.enum(['turn', 'cleared', 'dead', 'won']),
-      revision: z.int().nonnegative(),
+      revision,
       moves: z.int().nonnegative(),
       turn: z.int().positive(),
       folds: z.int().nonnegative(),
@@ -79,6 +86,7 @@ export const spine = AbilityRuntime.processor(
           validate(parameters) {
             if (Object.keys(parameters).length) throw Error('Unexpected draw parameters')
           },
+          outputs: () => ['Die'],
           execute(context, output) {
             output.modify('Die', context.random(), 'Override')
           },
