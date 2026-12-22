@@ -2,7 +2,7 @@
 
 **피처 설계안 · 2026-12-23**
 
-[제안 배경과 범위](proposal.ko.md) · [선언과 실행 규약](design.ko.md) · [개발 순서와 완료 기준](development.ko.md) · [현재 UI 사용법](../../game-ui.ko.md)
+[Persistent 개발 프롬프트](../../ui-development-prompt.ko.md) · [제안 배경과 범위](proposal.ko.md) · [선언과 실행 규약](design.ko.md) · [개발 순서와 완료 기준](development.ko.md) · [현재 UI 사용법](../../game-ui.ko.md)
 
 **어떤 상황에 어떤 화면을 보여 줄지 게임이 선언한다.** 화면을 그리는 기술은 프로젝트가 선택한다. 씬을 바꿔도 채팅창을 유지할 수 있고, 같은 씬에서 전투 HUD를 관전 HUD로 교체할 수도 있다.
 
