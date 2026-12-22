@@ -153,9 +153,13 @@ for (let i = 0; i < repetitions; i++) batch()
 timing = false
 const end = performance.now(),
   hot = memory()
+// GC entries arrive in a later check phase. Drain both native and observer
+// callbacks before filtering, excluding the explicit post-batch collections.
+const retained = await collect()
+await setImmediate()
 await setImmediate()
 const natural = gcs.filter((g) => g.at >= begin && g.at < end)
-const retained = await collect()
+assert.ok(gcs.length > 0, 'GC observation unsupported')
 const gc = {
   count: natural.length,
   totalMs: natural.reduce((n, g) => n + g.ms, 0),
@@ -191,7 +195,7 @@ const verify = (a, expected) => {
 const health = 100000 - 2 * round
 for (const a of actors) verify(a, health)
 let bytes
-if (modern) {
+function exerciseSaves() {
   // Exercise live effects and a simultaneous deadline during every restore.
   for (const a of actors) ok(a.apply('Dot'))
   for (let i = 0; i <= saves; i++) {
@@ -211,6 +215,7 @@ if (modern) {
   }
   ok(session.advance(0.5))
 }
+if (modern) exerciseSaves()
 ok(session.dispose())
 let residues = 0
 for (const a of actors)
