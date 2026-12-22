@@ -14,6 +14,9 @@ export function receivers<Args extends unknown[]>() {
   type Listener = (...args: Args) => void
   const listeners = new Map<Listener, () => void>()
   return {
+    get size() {
+      return listeners.size
+    },
     subscribe(listener: Listener) {
       const known = listeners.get(listener)
       if (known) return known

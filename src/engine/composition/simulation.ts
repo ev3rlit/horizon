@@ -1,3 +1,4 @@
+import { EntityChanges, type Projection } from './entity-changes.js'
 import {
   linkProcessors,
   validateProcessorLinks,
@@ -404,6 +405,7 @@ class Simulation {
   private streams = new Map<string, number>()
   private modifiers = new Map<number, Modifier[]>()
   private listeners = new Map<number, Subscriptions>()
+  private entityChanges?: EntityChanges
   private readonly previous = new Map<number, number>()
   private outputs: Output[] = []
   private direct = false
@@ -594,6 +596,7 @@ class Simulation {
   }
   private detachListeners() {
     this.branch++
+    this.entityChanges?.close()
     if (this.buffers) {
       this.buffers.current = undefined
       this.buffers = undefined
@@ -805,6 +808,11 @@ class Simulation {
       return this.ctx.values[slot]
     }
   }
+  track(projection: Projection, visible: (id: string) => boolean) {
+    this.checkIdle()
+    this.entityChanges ??= new EntityChanges()
+    return this.entityChanges.track(this, projection, visible, (key) => this.layout.members.has(key))
+  }
   query(...required: string[]) {
     return (
       this.layout.columns
@@ -977,7 +985,7 @@ class Simulation {
             const before = this.ctx.values[previous],
               after = next.ctx.values[slot]
             if (before === after) continue
-            if (list) this.previous.set(slot, before)
+            if (list || this.entityChanges?.observes(key)) this.previous.set(slot, before)
             if (this.options.onChange)
               this.traces.push({ time: this.time, target: key, before, after, rule: '$structure' })
           }
@@ -996,6 +1004,7 @@ class Simulation {
           for (const [slot, group] of this.listeners)
             if (!retained(this.layout.names[slot])) for (const stop of group.values()) stop()
           this.adopt(next)
+          this.entityChanges?.edit(batch, spawned, despawned)
           this.ctx.recorder?.reset('edit')
           committed = true
           this.outputs = outputs
@@ -1078,7 +1087,8 @@ class Simulation {
       this.layout.actions.get(rule)?.path ?? this.layout.tracePaths?.get(target),
       rule,
     )
-    if (this.listeners.has(slot) && !this.previous.has(slot)) this.previous.set(slot, before)
+    if ((this.listeners.has(slot) || this.entityChanges?.observes(target)) && !this.previous.has(slot))
+      this.previous.set(slot, before)
     if (this.options.onChange) this.traces.push({ time: this.time, target, before, after, rule })
     const dependents = this.layout.dependents[slot]
     if (dependents.length) this.mark(dependents)
@@ -1710,6 +1720,7 @@ class Simulation {
     if (
       !this.lifecycle.length &&
       !this.previous.size &&
+      !this.entityChanges?.pending &&
       !this.outputs.length &&
       !this.traces.length &&
       !this.decisions.length &&
@@ -1763,6 +1774,8 @@ class Simulation {
         failed(error, site, name)
       }
     }
+    if (this.entityChanges?.active)
+      this.entityChanges.publish(this.previous, this.layout.names, this.ctx.values, failed)
     for (const [slot, before] of this.previous) {
       const value = this.ctx.values[slot]
       const listeners = this.listeners.get(slot)
@@ -1899,6 +1912,7 @@ class Simulation {
     if (this.failures.size) this.failures.clear()
     if (this.diagnostics.length) this.diagnostics.length = 0
     if (this.previous.size) this.previous.clear()
+    this.entityChanges?.reset()
   }
   private dispatch(name: string, value: EventValue = 1, entity?: string, prepared?: Sent) {
     this.committed = false

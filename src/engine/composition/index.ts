@@ -181,4 +181,5 @@ export {
 } from './schema.js'
 export { numeric, property, constraint, struct } from './properties.js'
 export { records } from './records.js'
+export { track, type ChangeSource, type ChangeSet, type RowEdit, type RowChange } from './change-set.js'
 export * as rows from './record-rules.js'

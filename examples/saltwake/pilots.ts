@@ -1,4 +1,4 @@
-import { hulls, watches, type TowerKind, type Lane } from './content'
+import { watches, type TowerKind } from './content'
 import { harbor } from './game'
 export type Strategy = 'idle' | 'repeat' | 'crossfire' | 'lens'
 export function voyage(seed: number, style: Strategy, record = false) {
@@ -22,10 +22,7 @@ export function voyage(seed: number, style: Strategy, record = false) {
   }
   for (let wave = 0; wave < watches.length && !h.terminal(); wave++) {
     const start = hullBefore()
-    const challenge = h.arrivals
-    const counts = (lane: Lane) =>
-      challenge.filter((b) => b.lane === lane).reduce((n, c) => n + hulls[c.hull].hp, 0)
-    const n = counts('north') >= counts('south')
+    const n = h.threats[0]?.lane !== 'south'
     let choices: [number, TowerKind][] = []
     if (style === 'repeat') choices = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i, 'bolt'])
     if (style === 'crossfire')

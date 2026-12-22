@@ -3,6 +3,7 @@
 | 피처 | 문서의 범위 |
 | --- | --- |
 | [Entity Modeling Language](entity-modeling-language/README.md) | **엔진 핵심 피처 설계안**. 스키마와 인스턴스를 분리하고 상태·관계·연산을 합성한다. [리팩토링 계획](entity-modeling-language/refactoring.ko.md) · [선언 예제와 완료 기준](entity-modeling-language/development.ko.md) · [Persistent 리팩토링 프롬프트](../entity-modeling-refactoring-prompt.ko.md) |
+| [선언형 집계와 반응형 질의](aggregation/README.md) | **엔진 핵심 피처**. 엔티티·관계·레코드를 그룹별로 집계하고 그 결과를 다른 질의, 게임 규칙, UI에서 재사용한다. [Saltwake 적용 예제](../../examples/saltwake/game.ts) · [집계 검증](../../tests/composition-aggregation.test.ts) |
 | [Verb-First CLI](verb-first-cli/README.md) | **핵심 개발 피처**. 공통 엔진 연산을 CLI로 먼저 검증하고 Studio와 SDK에서 재사용한다. [첫 개발 과제](verb-first-cli/development.ko.md)는 GUI 없이 Scout의 실행 상태를 조회하는 것이다. |
 | [공간형 게임 에디터](spatial-editor/README.md) | **핵심 개발 피처**. 무한 캔버스, 탭과 분할 화면에서 같은 도구를 합성한다. [첫 개발 과제](spatial-editor/development.ko.md)는 두 인스펙터로 한 월드를 편집하고 작업 공간을 복원하는 것이다. |
 | [데스크톱 통합과 Project Explorer](project-explorer/README.md) | **공간형 에디터 후속 피처**. [M1](project-explorer/development.ko.md)은 로컬 프로젝트 열기부터 YAML 원본 저장과 재시작 복원까지다. [Persistent 실행 프롬프트](../project-explorer-development-prompt.ko.md) |

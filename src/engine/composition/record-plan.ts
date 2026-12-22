@@ -2,6 +2,14 @@ import { asIssue, EngineFault, issue } from '../result.js'
 import { synchronous } from './command-boundary.js'
 import type { Value, Effect, Program } from './record-language.js'
 import type { Processor, ProcessorDependencies } from './processor.js'
+import type { RecordChanges } from './record-changes.js'
+import {
+  aggregatePlan,
+  convertQuantity,
+  ordered,
+  stats,
+  type AggregateStats,
+} from './aggregation-plan.js'
 
 type Row = Record<string, unknown>
 type Getter = <T>(key: Processor<T>) => T
@@ -38,6 +46,17 @@ const binary = (fn: (a: number, b: number) => number | boolean) => (x: unknown, 
   fn(number(x), number(y))
 const operations: Record<string, (...args: unknown[]) => unknown> = {
   get: field,
+  convertQuantity,
+  lookup: (x, k) => {
+    const value = field(x, k)
+    if (value === undefined) throw Error('Missing field or key ' + String(k))
+    return value
+  },
+  first: (x) => list(x)[0] ?? null,
+  limit: (x, n) => {
+    if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) throw Error('Invalid limit')
+    return list(x).slice(0, n)
+  },
   eq: (x, y) => x === y,
   not: (x) => !x,
   length: (x) => list(x).length,
@@ -55,7 +74,9 @@ const operations: Record<string, (...args: unknown[]) => unknown> = {
   hypot: binary(Math.hypot),
   concat: (a, b) => String(a) + String(b),
 }
-type Frame = {
+export type Frame = {
+  tracking?: RecordChanges
+  stats: AggregateStats
   state: Row
   input: unknown
   tick: number
@@ -64,7 +85,7 @@ type Frame = {
   calls: ((...args: unknown[]) => unknown)[]
   emit: (name: string, data: unknown) => void
 }
-type Eval = (f: Frame) => unknown
+export type Eval = (f: Frame) => unknown
 type Scope = Map<string, number>
 const named = <T>(table: Record<string, T>, key: string): T => {
   if (!Object.hasOwn(table, key)) throw Error('Unknown name ' + key)
@@ -74,7 +95,13 @@ const named = <T>(table: Record<string, T>, key: string): T => {
 // Compile paths, lexical scopes and external references once per plan. Nested
 // queries borrow the caller's frame but have disjoint local slots. A view
 // cannot capture command locals or contain writes.
-export function compileRecords(id: string, initial: Row, program: Program, ports: Ports) {
+export function compileRecords(
+  id: string,
+  initial: Row,
+  program: Program,
+  ports: Ports,
+  options: { fuse?: boolean } = {},
+) {
   const reads = new Set<string>(),
     writes = new Set<string>(),
     emits = new Set<string>()
@@ -82,6 +109,52 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
   const views = new Map<string, Eval>(),
     visiting = new Set<string>()
   let slots = 0
+  let fused = 0
+  const paths = new Set<string>()
+  const shapes = new Map<number, Set<string>>()
+  // The shape of an arbitrary port is dynamic. Projections and grouped
+  // rows have known columns even when the current collection is empty.
+  function rowSlot(scope: Scope, node: Extract<Value, { select: string }>) {
+    const slot = local(scope, node.as)
+    let from = node.from
+    while (from && typeof from === 'object') {
+      if ('op' in from && from.op === 'limit') from = from.args[0]
+      else if (
+        'select' in from &&
+        (from.select === 'filter' || from.select === 'order' || from.select === 'sort')
+      )
+        from = from.from
+      else break
+    }
+    if (from && typeof from === 'object' && 'select' in from) {
+      if (from.select === 'aggregate' && from.group)
+        shapes.set(slot, new Set([...Object.keys(from.group), ...Object.keys(from.metrics)]))
+      if (from.select === 'map' && from.by && typeof from.by === 'object' && 'fields' in from.by)
+        shapes.set(slot, new Set(Object.keys(from.by.fields)))
+    }
+    return slot
+  }
+  function lookupPath(node: Value, scope: Scope) {
+    const keys: string[] = []
+    while (node && typeof node === 'object' && 'op' in node && node.op === 'lookup') {
+      const key = node.args[1]
+      keys.unshift(typeof key === 'string' ? key : '*')
+      node = node.args[0]
+    }
+    if (!node || typeof node !== 'object' || !('read' in node)) return
+    const path = [node.read, ...keys]
+    paths.add(path.join('.'))
+    const slot = scope.get(node.read)
+    const columns = slot === undefined ? undefined : shapes.get(slot)
+    if (columns && keys[0] !== '*' && !columns.has(keys[0]))
+      throw new EngineFault(
+        issue('records.field', {
+          phase: 'compile',
+          path,
+          message: 'Unknown projected field ' + keys[0],
+        }),
+      )
+  }
   function local(scope: Scope, name: string) {
     if (['state', 'input', 'data', 'tick', 'seed'].includes(name) || scope.has(name))
       throw Error('Duplicate binding ' + name)
@@ -123,9 +196,41 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
       return out
     }
   }
+  // Fuse a pure projection or filter with its consumer. Keep ordering and
+  // materialization for operations such as sort, limit and named views.
+  type Stream = (frame: Frame, visit: (row: unknown) => void) => void
+  function stream(node: Value, scope: Scope): Stream {
+    if (
+      options.fuse !== false &&
+      node &&
+      typeof node === 'object' &&
+      'select' in node &&
+      (node.select === 'filter' || node.select === 'map' || node.select === 'flatMap')
+    ) {
+      const source = stream(node.from, scope)
+      const inner = new Map(scope),
+        slot = rowSlot(inner, node),
+        by = expr(node.by, inner)
+      fused++
+      return (f, visit) =>
+        source(f, (row) => {
+          f.locals[slot] = row
+          const value = by(f)
+          if (node.select === 'map') visit(value)
+          else if (node.select === 'flatMap') {
+            for (const item of list(value)) visit(item)
+          } else if (value) visit(row)
+        })
+    }
+    const read = expr(node, scope)
+    return (f, visit) => {
+      for (const row of list(read(f))) visit(row)
+    }
+  }
   function expr(node: Value, scope: Scope): Eval {
     if (node === null || typeof node !== 'object') return () => node
     if ('read' in node) {
+      paths.add(node.read)
       const [root, ...path] = node.read.split('.')
       let read: Eval
       if (root === 'state') {
@@ -172,9 +277,35 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
         return body(f)
       }
     }
+    if ('group' in node) {
+      const source = stream(node.from, scope)
+      const inner = new Map(scope),
+        slot = rowSlot(inner, node)
+      return aggregatePlan(
+        node,
+        source,
+        slot,
+        Object.entries(node.group ?? {}).map(([name, v]) => [name, expr(v, inner)]),
+        Object.entries(node.metrics).map(([name, m]) => {
+          const kind = m.kind
+          if (m.kind === 'count') return { name, kind }
+          if (m.kind !== 'fold') return { name, kind, read: expr(m.value, inner) }
+          const nested = new Map(inner),
+            acc = local(nested, m.accumulator)
+          return { name, kind, acc, initial: expr(m.initial, scope), read: expr(m.value, nested) }
+        }),
+      )
+    }
+    if ('order' in node) {
+      const inner = new Map(scope),
+        slot = rowSlot(inner, node),
+        source = expr(node.from, scope)
+      const keys = node.order.map((k) => expr(k.value, inner))
+      return (f) => ordered(list(source(f)), f, slot, node.order, keys)
+    }
     if ('select' in node) {
       const inner = new Map(scope),
-        slot = local(inner, node.as),
+        slot = rowSlot(inner, node),
         source = expr(node.from, scope),
         by = expr(node.by, inner)
       return (f) => {
@@ -192,6 +323,8 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
             return rows.filter(test)
           case 'map':
             return rows.map(test)
+          case 'flatMap':
+            return rows.flatMap((row) => list(test(row)))
           case 'sort':
             return rows
               .map((row) => ({ row, key: number(test(row)) }))
@@ -201,6 +334,7 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
       }
     }
     const args = node.args.map((arg) => expr(arg, scope))
+    if (node.op === 'lookup') lookupPath(node, scope)
     if (node.op === 'array') return (f) => args.map((a) => a(f))
     if (node.op === 'all') return (f) => args.every((arg) => arg(f))
     if (node.op === 'any') return (f) => args.some((arg) => arg(f))
@@ -211,7 +345,11 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
     if (!Object.hasOwn(operations, node.op)) return external(node.op, 'query', args)
     const fn = operations[node.op]
     if (fn.length !== args.length) throw Error('Invalid arity ' + node.op)
-    if (!['get', 'eq', 'not', 'concat', 'length'].includes(node.op)) {
+    if (
+      !['get', 'eq', 'not', 'concat', 'length', 'lookup', 'limit', 'first', 'convertQuantity'].includes(
+        node.op,
+      )
+    ) {
       for (const input of node.args) {
         if (input === null || typeof input !== 'object') number(input)
       }
@@ -221,6 +359,7 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
       return typeof v === 'number' ? number(v) : v
     }
   }
+  const replaced = new Set<string>()
   function block(nodes: Effect[], outer: Scope = new Map()): Eval {
     const scope = new Map(outer)
     const steps = nodes.map((node): Eval => {
@@ -282,6 +421,7 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
       }
       if ('set' in node) {
         column(node.set, true)
+        replaced.add(node.set)
         const value = expr(node.value, scope)
         return (f) => {
           f.state[node.set] = value(f)
@@ -291,15 +431,30 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
       column(key, true, true)
       column(key)
       const row = expr(node.row, scope)
-      if ('insert' in node) return (f) => list(f.state[key]).push(row(f))
+      if ('insert' in node)
+        return (f) => {
+          const table = f.tracking?.get(key),
+            item = row(f)
+          if (table) f.tracking!.record(table, item, undefined)
+          list(f.state[key]).push(item)
+        }
       const patch = 'patch' in node ? fields(node.patch, scope) : undefined
       return (f) => {
         const rows = list(f.state[key]),
           item = row(f),
-          index = rows.indexOf(item)
-        if (index < 0) throw Error('Detached row in ' + key)
-        if (patch) Object.assign(item as object, patch(f))
-        else rows.splice(index, 1)
+          table = f.tracking?.get(key)
+        if (patch) {
+          if (!(table ? table.members.has(item) : rows.includes(item)))
+            throw Error('Detached row in ' + key)
+          const value = patch(f)
+          if (table) f.tracking!.record(table, item, value)
+          Object.assign(item as object, value)
+        } else {
+          const index = rows.indexOf(item)
+          if (index < 0) throw Error('Detached row in ' + key)
+          if (table) f.tracking!.record(table, item, undefined, index)
+          rows.splice(index, 1)
+        }
       }
     })
     return (f) => {
@@ -313,17 +468,24 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
     if (!commands.has(key)) throw Error('Missing guarded command ' + key)
     guards.set(key, expr(guard, new Map()))
   }
-  const init = block(program.initialize ?? []),
-    valid = expr(program.invariant ?? true, new Map())
   const clock = program.clock
   const active = expr(clock?.active ?? false, new Map()),
     before = block(clock?.before ?? []),
     after = block(clock?.after ?? [])
+  // Initialization is already complete when the host first attaches a source.
+  const replaceable = new Set(replaced)
+  const init = block(program.initialize ?? []),
+    valid = expr(program.invariant ?? true, new Map())
   return {
+    replaceable,
+    analysis: { paths: [...paths], fused },
     dependencies: { reads: [...reads], writes: [...writes], emits: [...emits] },
-    open(get: Getter, state: Row, seed: number, emit: Frame['emit']) {
+    open(get: Getter, state: Row, seed: number, emit: Frame['emit'], tracking?: RecordChanges) {
       const calls = links.map((p) => synchronous(p.open(get)))
+      const counters = stats()
       const frame = (tick: number, input?: unknown): Frame => ({
+        tracking,
+        stats: counters,
         tick,
         input,
         seed,
@@ -333,6 +495,7 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
         locals: [],
       })
       return {
+        statistics: () => ({ ...counters }),
         initialize(tick: number, fresh: boolean) {
           const f = frame(tick)
           if (fresh) init(f)

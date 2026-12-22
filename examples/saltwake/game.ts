@@ -223,6 +223,23 @@ export type Pulse = {
   kind: string; p: Point; lane?: Lane; from?: Point; value?: number; target?: number; source?: number
 }
 type Formation = { at: number; lane: Lane; hull: Hull }
+type LaneThreat = { lane: Lane; enemies: number; totalHp: number; averageHp: number; strongestHp: number }
+// Project the settled arrival view for both the pilot and the HUD. This
+// read-only plan is independent of the serialized simulation program.
+const a = c.aggregation
+const threat = a.compileQuery({
+  data: { units: hulls },
+  value: a.pipe(
+    a.read('input'),
+    a.project({ lane: a.field('lane'), hp: a.lookup(data('units'), a.field('hull'), 'hp') }),
+    a.groupBy({ lane: a.field('lane') }, {
+      enemies: a.count(), totalHp: a.sum(a.field('hp')),
+      averageHp: a.avg(a.field('hp')), strongestHp: a.max(a.field('hp')),
+    }),
+    a.sortBy(a.desc('totalHp'), a.asc('lane')),
+  ),
+})
+export const threatByLane = (arrivals: readonly Formation[]) => threat.read(arrivals) as LaneThreat[]
 type Quote = { command?: Order; price: number; reason: string | null }
 const { reader, sender } = c
 export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
@@ -240,6 +257,7 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
     ...h, ...actions, light, ring, base: light, cast: ring, events: h.session.events as Pulse[],
     get units() { return h.state.fleet },
     get arrivals() { return h.session.read('arrivals') as Formation[] },
+    get threats(): LaneThreat[] { return threatByLane(this.arrivals) },
     quote(raw: Order) {
       const { command, price, reason } = h.session.read('quote', raw) as Quote
       return { command, price, reason: reason ?? undefined }

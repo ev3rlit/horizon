@@ -10,7 +10,7 @@ import {
   stepSeconds,
   watches,
 } from './content'
-import { harbor, type Harbor, type Order } from './game'
+import { harbor, threatByLane, type Harbor, type Order } from './game'
 import './style.css'
 import { chimes } from './chimes'
 import { sea } from './sea'
@@ -276,21 +276,23 @@ function update(h: Harbor) {
   label(id('echo'), ready + '/6')
   label(id('watch'), s.watch + 1 + ' / ' + watches.length + '　' + advice.name)
   const arrivals = h.arrivals
+  const threats = planning ? threatByLane(arrivals) : []
   const left = arrivals.length - s.sent + s.fleet.length
   label(id('fleet'), stopped ? '작전 정지' : planning ? '선박 ' + left + '척' : '남은 배 ' + left + '척')
   const fraction = 1 - left / arrivals.length
   id('track').querySelector('i')!.style.width = 100 * fraction + '%'
   for (const lane of lanes) {
-    const incoming = arrivals.slice(s.sent).filter((x) => x.lane === lane)
-    const count = s.fleet.filter((b) => b.lane === lane).length
-    const pending = incoming[0]
-    const text = planning ? incoming.length + '척' : h.view(lane) < 0 ? '역류 중' : count + '척'
+    const pending = arrivals.find((x, i) => i >= s.sent && x.lane === lane)
+    const threat = threats.find((row) => row.lane === lane)
+    const count = planning ? threat?.enemies ?? 0 : s.fleet.filter((b) => b.lane === lane).length
+    const text = !planning && h.view(lane) < 0 ? '역류 중' : count + '척'
     const heading = (lane === 'north' ? '북' : '남') + ' · '
     label(id(lane + '-count'), heading + text)
     const b = btn(lane)
     const offer = h.quote({ op: 'ring', lane })
     b.classList.toggle('dim', Boolean(offer.reason))
     const hint = waterway[lane] + ' · ' + (pending ? '다음 ' + hulls[pending.hull].name : '진입 완료')
+      + (threat ? ' · 총 체력 ' + threat.totalHp + ' HP' : '')
     if (b.title !== hint) b.title = hint
     label(
       b.querySelector('small')!,

@@ -5,12 +5,27 @@ import { id } from './schema.js'
 // A lexical row is borrowed for a single iteration. Only explicit effects
 // can write a table or dispatch a command through a registered port.
 type Scalar = string | number | boolean | null
+export type Metric =
+  | { kind: 'count' }
+  | { kind: 'sum' | 'avg' | 'min' | 'max' | 'distinct'; value: Value }
+  | { kind: 'fold'; initial: Value; accumulator: string; value: Value }
+export type Order = { value: Value; direction: 'asc' | 'desc' }
+export type Aggregate = {
+  select: 'aggregate'
+  from: Value
+  as: string
+  group: Record<string, Value> | null
+  metrics: Record<string, Metric>
+}
+type Selection = 'map' | 'filter' | 'find' | 'some' | 'sort' | 'flatMap'
 export type Value =
   | Scalar
   | { read: string }
   | { op: string; args: Value[] }
   | { fields: Record<string, Value> }
-  | { from: Value; as: string; select: 'map' | 'filter' | 'find' | 'some' | 'sort'; by: Value }
+  | { from: Value; as: string; select: Selection; by: Value }
+  | { select: 'order'; from: Value; as: string; order: Order[] }
+  | Aggregate
   | { let: string; value: Value; in: Value }
   | { view: string; input: Value }
 
@@ -37,14 +52,43 @@ export const valueSchema: z.ZodType<Value> = z.lazy(() =>
     z.strictObject({ read: path }),
     z.strictObject({ op: id, args: z.array(valueSchema) }),
     z.strictObject({ fields: z.record(qualifiedId(0), valueSchema) }),
-    z.strictObject({
-      from: valueSchema,
-      as: name,
-      select: z.enum(['map', 'filter', 'find', 'some', 'sort']),
-      by: valueSchema,
-    }),
+    z.discriminatedUnion('select', [
+      z.strictObject({
+        from: valueSchema,
+        as: name,
+        select: z.enum(['map', 'filter', 'find', 'some', 'sort', 'flatMap']),
+        by: valueSchema,
+      }),
+      z.strictObject({
+        from: valueSchema,
+        as: name,
+        select: z.literal('order'),
+        order: z
+          .array(z.strictObject({ value: valueSchema, direction: z.enum(['asc', 'desc']) }))
+          .min(1),
+      }),
+      z.strictObject({
+        from: valueSchema,
+        as: name,
+        select: z.literal('aggregate'),
+        group: z.record(name, valueSchema).nullable(),
+        metrics: z.record(name, metricSchema),
+      }),
+    ]),
     z.strictObject({ let: name, value: valueSchema, in: valueSchema }),
     z.strictObject({ view: id, input: valueSchema }),
+  ]),
+)
+export const metricSchema: z.ZodType<Metric> = z.lazy(() =>
+  z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('count') }),
+    z.strictObject({ kind: z.enum(['sum', 'avg', 'min', 'max', 'distinct']), value: valueSchema }),
+    z.strictObject({
+      kind: z.literal('fold'),
+      initial: valueSchema,
+      accumulator: name,
+      value: valueSchema,
+    }),
   ]),
 )
 export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
@@ -64,6 +108,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
 export const programSchema = z.strictObject({
   data: z.record(name, z.json()),
   views: z.record(id, valueSchema),
+  signals: z.array(id).optional(),
   commands: z.record(id, effectSchema.array()),
   guards: z.record(id, valueSchema).optional(),
   initialize: effectSchema.array().optional(),
@@ -83,12 +128,12 @@ export const op = (op: string, ...args: Value[]): Value => ({ op, args })
 export const fields = (fields: Record<string, Value>): Value => ({ fields })
 export const view = (view: string, input: Value = null): Value => ({ view, input })
 export const letIn = (name: string, value: Value, body: Value): Value => ({ let: name, value, in: body })
-export const select = (
-  select: 'map' | 'filter' | 'find' | 'some' | 'sort',
-  from: Value,
-  as: string,
-  by: Value,
-): Value => ({ select, from, as, by })
+export const select = (select: Selection, from: Value, as: string, by: Value): Value => ({
+  select,
+  from,
+  as,
+  by,
+})
 export const choose = (condition: Value, yes: Value, no: Value) => op('choose', condition, yes, no)
 export const get = (value: Value, ...keys: Value[]) =>
   keys.reduce<Value>((v, k) => op('get', v, k), value)
