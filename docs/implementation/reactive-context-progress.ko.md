@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:01 KST · 패키지 검증 · 설치된 SDK의 공개 예제 네 개
+
+- 격리본에서 기존 배포 파일의 스키마 10개를 확인한 후 문서 부재로 실패했다(`final/red-installed.log`). `scripts/core-package.mjs`의 문서 목록에 `docs/features/reactive-context/api.ko.md`를 추가했다.
+- `npm run test:consumer`가 만든 임시 프로젝트에서 설치된 문서와 원문 바이트를 대조하고, 스키마 10개의 공개 검증기와 파일을 확인했다. 범위와 복수형·자원 소유권·도구 권한·서버 입력의 네 블록을 포함한 공개 TypeScript 예제 14개가 타입 검사 및 실행을 통과했다(`final/core-consumer1.log`). 이 실행은 `b9f35a70` 전 소스를 사용했다.
+- 기존 소비자 나머지 항목은 실행 중이다. 다음은 `npm --prefix packages/cli run test:consumer`의 공개 예제와 전체 결과를 확인한 뒤 최신 전환 수정까지 포함해 재검증한다.
+
 ## 2026-12-23 04:00 KST · 3·6단계 추가 검증 · 전환 도중 화면 열기
 
 - `0c0854c2` 기준 격리본에서 `npm run check`, `npm run test:context` 50/50, `npm run test:schemas` 75종(정상 86, 거절 155) 통과. 같은 출력 폴더를 쓰지 않도록 `git archive`와 의존성의 로컬 복사본을 사용했다. 로그는 `artifacts/reactive-context/run.wgCidorp/final/` 아래에 있다.

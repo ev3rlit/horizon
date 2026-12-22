@@ -57,6 +57,21 @@ try {
     recursive: true,
   })
   const snippets = []
+  await cp('tests/context-package.mjs', join(root, 'context-package.mjs'))
+  execFileSync(process.execPath, ['--permission', '--allow-fs-read=' + root, 'context-package.mjs'], {
+    cwd: root,
+    stdio: 'inherit',
+  })
+  const contextGuide = join('docs', 'features', 'reactive-context', 'api.ko.md')
+  const installedGuide = await readFile(join(root, 'node_modules', name, contextGuide), 'utf8')
+  assert.equal(installedGuide, await readFile(contextGuide, 'utf8'))
+  const contexts = [...installedGuide.matchAll(/```ts\n([\s\S]*?)```/g)]
+  assert.equal(contexts.length, 4)
+  for (const [index, [, code]] of contexts.entries()) {
+    const file = `context-example-${index}.mts`
+    await writeFile(join(root, file), code)
+    snippets.push(file)
+  }
   for (const guideName of [
     'composition-algebra',
     'type-system',
