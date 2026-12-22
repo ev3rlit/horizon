@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:32 KST · 통합 예제 · 로컬 제어 연결
+
+- 예제 선언은 `31b5b905`에 커밋했다. 서버는 시뮬레이션을 따로 만들지 않는다. 게임 탭 한 곳의 관리자에게 CLI·에디터의 명령을 전달하고 응답과 프레임을 구분한다. CLI는 루프백에서 세션 키를 검사하며 브라우저 연결은 같은 출처만 허용한다.
+- 초기 모듈 누락과 샌드박스의 루프백 거부(`red-host.log`, `live-host.log`) 이후 격리된 빌드에서 코어·CLI 빌드와 실제 CLI 프로세스 검사 통과(`isolated-core.log`, `isolated-cli.log`, `live-host3.log`). 소켓으로 대체한 두 브라우저 역할과 CLI에서 게임 1세대의 13번째 단계, 0.216667초, 정지 상태가 일치했다. 미연결, 무권한과 세션 파일 제거도 확인했다.
+- 다음은 `examples/multi-world-runtime`의 실제 뷰를 빌드하고, 게임 탭·브라우저 작업자·에디터·CLI를 함께 시험한다.
+
 ## 2026-12-23 03:29 KST · 통합 예제 · 전투와 장비 선언
 
 - CLI 어댑터는 `675f7236`에 커밋했다. `examples/multi-world-runtime/project.yaml` 하나에 전투 60 Hz, 미리보기 30 Hz, UI 60 Hz, 언어, 공유 에셋과 연결 여섯 개를 선언했다. 첫 전투 단계에서 같은 시점의 판매 입력을 반영한 뒤 요청마다 1 ms 후 소유권을 검사한다.
