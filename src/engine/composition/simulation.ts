@@ -143,6 +143,13 @@ export type SimulationOptions = {
   onError?: (error: EngineIssue, handling: ErrorHandling) => void
 }
 export type Observers = Omit<SimulationOptions, 'inputs' | 'seed'>
+export type InputSample = {
+  tick: number
+  cursor: number
+  before: Record<string, number>
+  values: Record<string, number>
+}
+type InputCapture = { read: () => Record<string, number>; samples: InputSample[] }
 type Listener = (value: number, previous: number) => void
 type Subscriptions = Map<Listener, () => void>
 
@@ -1966,6 +1973,26 @@ class Simulation {
       return this.tick
     })
   }
+  /** Sample selected columns around recorded inputs without splitting a batch
+   * or running user callbacks inside dispatch. The failing input is included. */
+  inputSampler(fields: readonly Ref[]) {
+    this.checkIdle()
+    if (fields.length > 128) throw new EngineFault(issue('replay.columns', { phase: 'validation' }))
+    const slots = Array.from(fields, (ref) => ({ key: keyOf(ref), slot: this.slot(ref) }))
+    const revision = this.revision,
+      branch = this.branch
+    const read = () => Object.fromEntries(slots.map(({ key, slot }) => [key, this.ctx.values[slot]]))
+    return (tick: number) => {
+      const samples: InputSample[] = []
+      const result = attempt(() => {
+        this.checkIdle()
+        if (revision !== this.revision || branch !== this.branch) this.stale('replay')
+        this.advance(checkedTick(tick, this.tick), { read, samples })
+        return this.tick
+      })
+      return { result, samples }
+    }
+  }
   tryAdvanceTo(time: number) {
     return attempt(() => {
       this.advanceTo(time)
@@ -2019,7 +2046,7 @@ class Simulation {
     this.checkIdle()
     this.advance(checkedTick(tick, this.tick))
   }
-  private advance(target: number) {
+  private advance(target: number, capture?: InputCapture) {
     if (target === this.tick && this.due > target) return
     this.active = true
     let source: TriggerSource = 'clock'
@@ -2064,7 +2091,15 @@ class Simulation {
           }
           this.cursor++
           source = 'input'
-          this.dispatch(input.event, input.value, input.entity)
+          if (!capture) this.dispatch(input.event, input.value, input.entity)
+          else {
+            const before = capture.read()
+            try {
+              this.dispatch(input.event, input.value, input.entity)
+            } finally {
+              capture.samples.push({ tick: t, cursor: this.cursor, before, values: capture.read() })
+            }
+          }
         }
         this.flush()
       }

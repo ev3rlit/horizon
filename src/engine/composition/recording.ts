@@ -11,7 +11,13 @@ import type {
   SimulationFactory,
 } from './simulation.js'
 import { ticks } from './plan.js'
-import { frequencySchema, replaySchema, type FrequencyTrigger, type GameInput } from './schema.js'
+import {
+  frequencySchema,
+  replaySchema,
+  type FrequencyTrigger,
+  type GameInput,
+  type Ref,
+} from './schema.js'
 import { advanceFrequency, frequencyOf, type Frequency } from './frequency.js'
 import { checkInputs } from './input.js'
 import type { EventRoutes } from './fields.js'
@@ -158,16 +164,26 @@ export function samplingCursor({ stepTicks, frequency, sampleTicks }: ReplayPlan
 
 /** Yield the original clock boundaries plus the optional regular grid.
  * Interrupted inputs at the same tick remain distinct frames. */
-export function* advanceReplay(sim: Simulation, schedule: ReplayPlan['schedule']) {
+export function* advanceReplay(
+  sim: Simulation,
+  schedule: ReplayPlan['schedule'],
+  fields?: readonly Ref[],
+) {
   const end = schedule.endTick
+  const sampleInputs = fields && sim.inputSampler(fields)
   const nextSample = samplingCursor(schedule)
   let sample = nextSample()
   for (let n = 0; n < 200000; n++) {
     const target = Math.min(sample, end, sim.nextTick ?? Infinity)
-    const result = sim.tryAdvanceToTick(target)
+    const capture = sampleInputs?.(target)
+    const result = capture?.result ?? sim.tryAdvanceToTick(target)
     if (target === sample) sample = nextSample()
     const tick = sim.tick
-    yield { tick, ...(!result.ok && { error: result.error }) }
+    yield {
+      tick,
+      ...(!result.ok && { error: result.error }),
+      ...(capture && { inputs: capture.samples }),
+    }
     // A failed clock sample rolls back time. With no new input a retry
     // would hit the same expiry forever, so return after reporting it.
     if (!result.ok && (result.error.kind === 'invariant' || tick < target)) return

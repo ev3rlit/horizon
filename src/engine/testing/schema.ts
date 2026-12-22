@@ -18,7 +18,12 @@ import {
 
 const everyFrame = z.strictObject({ kind: z.literal('invariant'), condition: conditionSchema })
 const instant = z.strictObject({ kind: z.literal('at'), at: timeUnit, condition: conditionSchema })
-const check = z.discriminatedUnion('kind', [everyFrame, instant])
+const inputCheck = z.strictObject({
+  kind: z.literal('after'),
+  input: z.int().nonnegative(),
+  condition: conditionSchema,
+})
+const check = z.discriminatedUnion('kind', [everyFrame, instant, inputCheck])
 const gameDefinition: z.ZodType<Game> = gameSchema
 const world = z.strictObject({
   kind: z.literal('world'),
@@ -81,6 +86,12 @@ export const expectAt = (at: Seconds, condition: Condition): z.infer<typeof inst
   at,
   condition,
 })
+/** Index in the original recording, starting at zero. */
+export const expectAfter = (input: number, condition: Condition): z.infer<typeof inputCheck> => ({
+  kind: 'after',
+  input,
+  condition,
+})
 export function worldTest(
   id: string,
   game: Game,
@@ -107,6 +118,7 @@ const point = { tick: index.optional(), cursor: index.optional() }
 const frame = z.strictObject({
   ...point,
   stage: id.optional(),
+  before: z.record(qualifiedId(0), z.number()).optional(),
   values: z.record(qualifiedId(0), z.number()),
 })
 const failure = z.strictObject({
