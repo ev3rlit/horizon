@@ -1,8 +1,11 @@
-import { harbor, rules, compileHarbor, Return, plan, options, book, program } from './game'
+import { game, harbor, rules, compileHarbor, Return, plan, options, book, program } from './game'
 import { compileGame, rows } from 'everlight-engine/composition'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spells as s } from 'everlight-engine/gameplay'
+import { credit, every, insertStage, lt } from '@everlight/compose'
+import { defense, forecast, open } from '@everlight/compose/defense'
+import { loadout } from './abilities'
 
 test('replacing only a grant changes both quote and acceptance without spending a command on preview', () => {
   const lock = s.effect('ShortRest', s.duration(s.seconds(2)), s.grantTag('Cooldown.Short'))
@@ -113,4 +116,41 @@ test('loading v1 records retains full plan validation and never edits the origin
   ).parameters.program.clock.after = []
   assert.throws(() => harbor(tampered))
   h.run.dispose()
+})
+
+test('a derived north tide restores one echo per second in predictions and resumed play only', () => {
+  const tide = insertStage(
+    game.module,
+    'after',
+    'Movement',
+    'TideGift',
+    every(
+      rows.read('tick'),
+      1_000_000,
+      rows.when(lt(rows.view('flow', 'north'), 0), [credit('Beacon', 'Echo', 1, 6)]),
+    ),
+  )
+  const extra = defense(game.config, loadout, JSON.parse(JSON.stringify(tide)))
+  for (const variant of [extra, game]) {
+    const h = open(variant)
+    try {
+      h.start()
+      h.tick()
+      const order = { op: 'ring', lane: 'north' } as const
+      const before = h.run.snapshot()
+      const projection = forecast(h, order, 40)
+      assert.deepEqual(h.run.snapshot(), before)
+      assert.equal(projection.energy, variant === extra ? 2 : 0)
+      assert.ok(h.order(order))
+      const resumed = open(variant, JSON.parse(JSON.stringify(h.run.snapshot())))
+      try {
+        for (let i = 0; i < 40; i++) resumed.tick()
+        assert.equal(resumed.base.read('Echo'), projection.energy)
+      } finally {
+        resumed.run.dispose()
+      }
+    } finally {
+      h.run.dispose()
+    }
+  }
 })
