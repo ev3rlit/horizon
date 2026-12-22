@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:17 KST · 표준 편집 지원 · JSON과 YAML 진단 및 자동완성 통과
+
+- `tests/context-authoring.test.ts`가 `languageTools()`에 표준 계약 10개를 각각 JSON과 YAML로 전달한다. 문서·시트 최상위 키 자동완성, 한국어 파일명, 잘못된 `program.inputs[0].type`에 정확히 일치하는 소스 구간을 검사했다. 별도 언어 서버나 규칙은 추가하지 않았다.
+- `npm run test:context` 58/58, `npm run check`, `node --import tsx --test tests/composition-document-types.test.ts tests/composition-schema-set.test.ts` 18/18(`final/context-authoring.log`, `final/authoring-check.log`, `final/document-types.log`).
+- 첫 격리본의 CLI 소비자 검사는 기존 안내서의 명령 블록 197개, SDK 예제 3개와 새 인벤토리 동작을 포함해 통과했다. 다음은 `npm --prefix packages/cli test` 및 최신 배포본 소비자 실행의 종료 코드 확인이다.
+
 ## 2026-12-23 04:15 KST · 1·5단계 추가 검증 · 세 화면의 변경 이력 차등 시험
 
 - `tests/context-screen-history.test.ts`에서 시드 19127의 설정·상속·자막·음성·수량·오류 입력 240개를 같은 게임에 순서대로 적용했다. `tests/context-reference.ts`는 매 단계 원본 선언과 별도 보관한 입력에서 새로 계산한다. 시험의 고정 원문과 복수형은 제품 카탈로그나 포맷터를 사용하지 않는다.
