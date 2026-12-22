@@ -1,0 +1,28 @@
+{
+  "name": "@everlight/compose",
+  "version": "0.1.0",
+  "description": "Composable, serializable rule modules for Everlight",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "peerDependencies": {
+    "everlight-engine": "^0.2.0",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "prebuild": "node ../../scripts/prepare-engine.mjs",
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  }
+}

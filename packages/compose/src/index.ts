@@ -1,0 +1,137 @@
+import { rows as r, type DataValue } from 'everlight-engine/composition'
+import { z } from 'zod'
+
+export type Value = r.Value
+export type Effect = r.Effect
+export type Phase = 'initialize' | 'before' | 'after'
+const id = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/)
+const named = { id }
+const partSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ ...named, kind: z.literal('constant'), value: z.json() }),
+  z.strictObject({ ...named, kind: z.literal('query'), value: r.valueSchema }),
+  z.strictObject({
+    ...named,
+    kind: z.literal('command'),
+    guard: r.valueSchema,
+    effects: r.effectSchema.array(),
+  }),
+  z.strictObject({
+    ...named,
+    kind: z.literal('stage'),
+    phase: z.enum(['initialize', 'before', 'after']),
+    effects: r.effectSchema.array(),
+  }),
+  z.strictObject({ ...named, kind: z.literal('invariant'), value: r.valueSchema }),
+])
+export type Part = z.infer<typeof partSchema>
+export interface Module {
+  version: 1
+  parts: Part[]
+}
+type Piece = Part | Module
+export const moduleSchema: z.ZodType<Module> = z
+  .strictObject({ version: z.literal(1), parts: partSchema.array() })
+  .superRefine(({ parts }, ctx) => {
+    const seen = new Set<string>()
+    for (const [index, p] of parts.entries()) {
+      const key = p.kind + '.' + p.id
+      if (seen.has(key))
+        ctx.addIssue({ code: 'custom', path: ['parts', index], message: 'Duplicate ' + key })
+      seen.add(key)
+    }
+  })
+export const constant = (id: string, value: DataValue): Part => ({ kind: 'constant', id, value })
+export const query = (id: string, value: Value): Part => ({ kind: 'query', id, value })
+export const command = (id: string, guard: Value, ...effects: Effect[]): Part => ({
+  kind: 'command',
+  id,
+  guard,
+  effects,
+})
+export const stage = (phase: Phase, id: string, ...effects: Effect[]): Part => ({
+  kind: 'stage',
+  phase,
+  id,
+  effects,
+})
+export const invariant = (id: string, value: Value): Part => ({ kind: 'invariant', id, value })
+export function compose(...pieces: Piece[]): Module {
+  return moduleSchema.parse({ version: 1, parts: pieces.flatMap((p) => ('parts' in p ? p.parts : [p])) })
+}
+/** Retain ordering. Dropping a node uses an empty replacement list. A
+ * missing target is a broken edit, never an implicit append. */
+export function replace(
+  source: Module,
+  kind: Part['kind'],
+  id: string,
+  ...replacement: Piece[]
+): Module {
+  const parts = moduleSchema.parse(source).parts
+  const index = parts.findIndex((p) => p.kind === kind && p.id === id)
+  if (index < 0) throw Error('Missing ' + kind + '.' + id)
+  return compose(...parts.slice(0, index), ...replacement, ...parts.slice(index + 1))
+}
+export function lower(source: Module, clock?: { interval: number; active: Value }): r.Program {
+  const data: Record<string, DataValue> = {},
+    views: Record<string, Value> = {},
+    commands: Record<string, Effect[]> = {},
+    guards: Record<string, Value> = {}
+  const stages: Record<Phase, Effect[]> = { initialize: [], before: [], after: [] }
+  const checks: Value[] = []
+  for (const p of moduleSchema.parse(source).parts) {
+    switch (p.kind) {
+      case 'constant':
+        data[p.id] = p.value
+        break
+      case 'query':
+        views[p.id] = p.value
+        break
+      case 'command':
+        commands[p.id] = p.effects
+        guards[p.id] = p.guard
+        break
+      case 'stage':
+        stages[p.phase].push(r.stage(p.id, ...p.effects))
+        break
+      case 'invariant':
+        checks.push(p.value)
+        break
+    }
+  }
+  if (!clock && (stages.before.length || stages.after.length))
+    throw Error('Scheduled stages require a clock')
+  return r.programSchema.parse({
+    data,
+    views,
+    guards,
+    commands,
+    initialize: stages.initialize,
+    invariant: r.all(...checks),
+    ...(clock && { clock: { ...clock, before: stages.before, after: stages.after } }),
+  })
+}
+
+// Authoring functions only. Every result expands into ordinary public row IR.
+export const state = (key: string) => r.read('state.' + key)
+export const data = (key: string) => r.read('data.' + key)
+export const add = (a: Value, b: Value) => r.op('add', a, b)
+export const sub = (a: Value, b: Value) => r.op('sub', a, b)
+export const mul = (a: Value, b: Value) => r.op('mul', a, b)
+export const div = (a: Value, b: Value) => r.op('div', a, b)
+export const lt = (a: Value, b: Value) => r.op('lt', a, b)
+export const lte = (a: Value, b: Value) => r.op('lte', a, b)
+export const length = (a: Value) => r.op('length', a)
+export const concat = (a: Value, ...rest: Value[]) =>
+  rest.reduce<Value>((v, b) => r.op('concat', v, b), a)
+export const cases = (fallback: Value, ...pairs: [Value, Value][]) =>
+  pairs.reduceRight<Value>((next, [test, value]) => r.choose(test, value, next), fallback)
+export const increment = (key: string, amount: Value = 1) => r.set(key, add(state(key), amount))
+export const every = (value: Value, count: number, ...effects: Effect[]) =>
+  r.when(r.eq(r.op('mod', value, z.int().positive().parse(count)), 0), effects)
+export const transition = (key: string, from: Value, to: Value, ...effects: Effect[]) =>
+  r.when(r.eq(state(key), from), [r.set(key, to), ...effects])
+export const attribute = (owner: Value, key: string) => r.op('attribute', owner, key)
+export function credit(owner: Value, key: string, amount: Value, limit?: number) {
+  const value = add(attribute(owner, key), amount)
+  return r.invoke('base', owner, key, limit === undefined ? value : r.op('min', limit, value))
+}

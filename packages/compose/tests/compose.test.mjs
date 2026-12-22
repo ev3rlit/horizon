@@ -1,0 +1,63 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { z } from 'zod'
+import { rows, records, compileGame } from 'everlight-engine/composition'
+import {
+  compose,
+  command,
+  stage,
+  lower,
+  increment,
+  every,
+  transition,
+  state,
+  replace,
+  query,
+  constant,
+} from '@everlight/compose'
+
+const irrigation = compose(
+  command('open', rows.not(state('open')), rows.set('open', true)),
+  stage('before', 'Irrigate', increment('water', 2)),
+)
+const harvest = stage(
+  'after',
+  'Harvest',
+  every(state('water'), 4, increment('yield'), transition('open', true, false)),
+)
+const garden = compose(irrigation, harvest)
+function grow(input) {
+  const schema = z.strictObject({ water: z.number(), yield: z.number(), open: z.boolean() })
+  const bed = rows.rules(records('Bed', 1, schema))
+  const program = lower(JSON.parse(JSON.stringify(input)), { interval: 1000, active: state('open') })
+  const plan = compileGame(bed.declare({ water: 0, yield: 0, open: false }, program), {
+    processors: [bed],
+  })
+  const sim = plan.create()
+  try {
+    const api = sim.processor(bed)
+    assert.ok(api.command('open'))
+    assert.equal(api.command('open'), false)
+    sim.advanceToTick(2000)
+    return structuredClone(api.state)
+  } finally {
+    sim.dispose()
+  }
+}
+test('irrigation and harvest combine without any game, GAS or rendering dependency', () => {
+  const drip = replace(garden, 'stage', 'Irrigate', stage('before', 'Drip', increment('water')))
+  assert.deepEqual(grow(compose(drip, query('water', state('water')))), {
+    water: 2,
+    yield: 0,
+    open: true,
+  })
+  assert.deepEqual(grow(garden), { water: 4, yield: 1, open: false })
+  assert.deepEqual(grow(replace(garden, 'stage', 'Harvest')), { water: 4, yield: 0, open: true })
+})
+test('conflicts, missing stages, invalid clocks and non-data fail at authoring', () => {
+  assert.throws(() => compose(irrigation, garden))
+  assert.throws(() => replace(garden, 'query', 'missing'))
+  assert.throws(() => lower(garden))
+  assert.throws(() => lower(garden, { interval: 0, active: true }))
+  assert.throws(() => compose(constant('x', () => null)))
+})
