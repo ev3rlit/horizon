@@ -46,9 +46,9 @@ function take<T>(r: Result<T>) {
   return r.value
 }
 function grant(a: AbilitySystem, definition: string) {
-  const g = a.snapshot().abilities.find((a) => a.definition === definition)
+  const g = a.readGrants({ definition })[0]
   if (!g) throw Error('Missing grant ' + definition)
-  return g.handle
+  return g
 }
 export const position = (b: Ship) => channels[b.lane].at(b.d)
 export const progress = (b: Ship) => b.d / channels[b.lane].length
@@ -59,7 +59,7 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
   if (snapshot === undefined) state.seed = seed
   const light = api.actor('Beacon')
   // The first granted action in the beacon loadout is its tide bell.
-  const bell = light.snapshot().abilities[0].handle
+  const bell = light.readGrants()[0]
   const actor = (id: number) => {
     const current = api.resolveSystem(id)
     if (!current) throw Error('Unregistered fleet member ' + id)
@@ -71,7 +71,10 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
   const towerAt = (spot: number) => state.towers.find((t) => t.spot === spot)
   const events: Pulse[] = []
   const health = (b: Ship) => actor(b.id).read('Health')
-  const cooldown = () => light.snapshot().effects.find((e) => e.definition === 'Rest')?.remaining || 0
+  const cooldown = () =>
+    light.readTagCount('Cooldown.Bell')
+      ? (light.snapshot().effects.find((e) => e.definition === 'Rest')?.remaining ?? 0)
+      : 0
   function projections(source: Tower) {
     return state.towers.filter(
       (t) =>

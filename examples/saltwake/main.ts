@@ -1,7 +1,7 @@
 import './style.css'
 import { harbor, type Harbor, type Order } from './harbor'
 import { chimes } from './chimes'
-import { sea, vertical } from './sea'
+import { sea } from './sea'
 import { cover } from './cover'
 import { setupOrders } from './orders'
 import { lanes, reefs, height, width, waterway, type Lane } from './chart'
@@ -227,24 +227,13 @@ function update(h: Harbor) {
   const s = h.state,
     planning = s.phase === 'plan',
     stopped = s.phase === 'paused'
+  const available = !menu?.focus
+  const stats = [h.run.tick, s.phase, h.light.commitVersion, selection, available].join()
+  if (stats === status) return
+  status = stats
   const ready = h.light.read('Echo'),
     rest = h.cooldown(),
     advice = watches[s.watch]
-  const available = !menu?.focus
-  const stats = [
-    h.run.tick,
-    s.phase,
-    s.watch,
-    s.kills,
-    s.towers.length,
-    ready,
-    selection,
-    h.light.read('Silver'),
-    vertical(),
-    available,
-  ].join()
-  if (stats === status) return
-  status = stats
   if (oldMode !== s.phase) {
     btn('pause').innerHTML = icon(stopped ? 'play' : 'pause')
     btn('pause').setAttribute('aria-label', (btn('pause').title = stopped ? '계속하기' : '일시정지'))
@@ -277,7 +266,8 @@ function update(h: Harbor) {
     label(id(lane + '-count'), heading + text)
     const b = btn(lane)
     b.classList.toggle('dim', !count || rest > 0 || ready < bellPrice)
-    b.title = waterway[lane] + ' · ' + (pending ? '다음 ' + hulls[pending.hull].name : '진입 완료')
+    const hint = waterway[lane] + ' · ' + (pending ? '다음 ' + hulls[pending.hull].name : '진입 완료')
+    if (b.title !== hint) b.title = hint
     label(
       b.querySelector('small')!,
       rest > 0 ? rest.toFixed(1) + '초' : (lane === 'north' ? 'Q' : 'E') + ' · 3',

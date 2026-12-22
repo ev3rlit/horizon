@@ -5,7 +5,7 @@ import { battery, ship } from './models'
 import type { Projection } from './forecast'
 import { position, progress, type Harbor, type Pulse, type Order } from './harbor'
 export type Focus = { order: Order; preview: Projection }
-export const vertical = () => matchMedia('(max-aspect-ratio: 4/5) and (min-height: 610px)').matches
+const vertical = matchMedia('(max-aspect-ratio: 4/5) and (min-height: 610px)')
 function line(c: Brush, a: Point, b: Point, ink: string, w: number) {
   c.strokeStyle = ink
   c.lineWidth = w
@@ -71,13 +71,17 @@ export function sea(canvas: HTMLCanvasElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   function resize() {
     if (!canvas.clientWidth) return
-    verticalMap = vertical()
+    const rotated = vertical.matches
     const r = Math.max(
       1,
-      Math.min(2, (devicePixelRatio * canvas.clientWidth) / (verticalMap ? height : width)),
+      Math.min(2, (devicePixelRatio * canvas.clientWidth) / (rotated ? height : width)),
     )
-    canvas.width = Math.round((verticalMap ? height : width) * r)
-    canvas.height = Math.round((verticalMap ? width : height) * r)
+    const w = Math.round((rotated ? height : width) * r)
+    const h = Math.round((rotated ? width : height) * r)
+    if (fixed && canvas.width === w && canvas.height === h && rotated === verticalMap) return
+    verticalMap = rotated
+    canvas.width = w
+    canvas.height = h
     if (verticalMap)
       c.setTransform(0, -canvas.height / width, canvas.width / height, 0, 0, canvas.height)
     else c.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0)
@@ -190,10 +194,10 @@ export function sea(canvas: HTMLCanvasElement) {
       flags.clear()
       tick = h.run.tick
       for (const b of h.state.fleet) {
-        const tags = h.actor(b.id).snapshot().tags
+        const owner = h.actor(b.id)
         flags.set(b.id, {
-          burn: !!tags['Deck.Burning'],
-          broken: !!tags[b.hull === 'whale' ? 'Crown.Broken' : 'Hull.Sundered'],
+          burn: owner.readTagCount('Deck.Burning') > 0,
+          broken: owner.readTagCount(b.hull === 'whale' ? 'Crown.Broken' : 'Hull.Sundered') > 0,
         })
       }
     }
