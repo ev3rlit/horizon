@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}$"
+      }
+    },
+    "labels": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}$"
+      }
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}$"
+    },
+    "size": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}$"
+    },
+    "theme": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}$"
+    },
+    "direction": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}$"
+    },
+    "font": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}$"
+    },
+    "watch": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}(?:[.][A-Za-z][A-Za-z0-9_-]{0,63}){0,11}$"
+      }
+    }
+  },
+  "required": [
+    "locale",
+    "size",
+    "theme",
+    "direction",
+    "font"
+  ],
+  "additionalProperties": false
+}

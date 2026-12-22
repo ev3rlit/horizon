@@ -151,6 +151,7 @@ import {
   removeSchema,
   replaceSchema,
 } from '../src/engine/schemas/index.ts'
+import { contextExamples } from './context-schemas.mjs'
 
 const cases = []
 function accept(schema, input, label = 'portable') {
@@ -161,6 +162,8 @@ function reject(schema, input, label, mutate) {
   mutate(invalid)
   cases.push({ schema, input: invalid, label, valid: false })
 }
+
+contextExamples(accept, reject)
 
 // The second axis is itself a lookup. Each exported schema has a different
 // root, so a misplaced recursive reference can silently validate the wrong type.
