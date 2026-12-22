@@ -210,6 +210,7 @@ export interface GamePlan
   explain(options?: ExplanationOptions): ReturnType<typeof explainPlan>
   failurePaths(rule?: string): ReturnType<typeof failurePaths>
   has(ref: Ref): boolean
+  hasSample(ref: Ref): boolean
   sourceOf(ref: Ref): FieldSource | undefined
   fields(entity: string): readonly FieldDescription[]
   withInitial(...changes: Part<InitialChange>[]): GamePlan
@@ -342,6 +343,8 @@ function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
     explain: (query?: ExplanationOptions) => explainPlan(layout, query),
     failurePaths: (rule?: string) => failurePaths(layout, rule),
     has: (ref: Ref) => layout.slots.has(keyOf(ref)),
+    hasSample: (ref: Ref) =>
+      processors.some((p) => p.plan.samples?.some((s) => keyOf(s.signal) === keyOf(ref))),
     sourceOf: (ref: Ref) => {
       const field = layout.sources.get(keyOf(ref))
       if (!field) return
@@ -384,6 +387,12 @@ class Simulation {
     this.usable()
     if (!this.partitions) throw new EngineFault(issue('processor.missing', { context: { id: key.id } }))
     return this.partitions.get(key)
+  }
+  /** Sample a declared processor view at a settled command boundary. */
+  readSample(signal: Ref) {
+    this.usable()
+    if (!this.partitions) throw new EngineFault(issue('processor.sample'))
+    return this.partitions.sample(signal)
   }
   private base: Float64Array
   private readonly ctx: Context

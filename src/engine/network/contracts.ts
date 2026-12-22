@@ -56,7 +56,11 @@ export function bindFields(game: GamePlan, ir: Network) {
     const path = ['fields', index],
       { signal } = field,
       name = keyOf(signal)
-    if (!signal.entity || !game.has(signal)) problem('network.signal', [...path, 'signal'], name)
+    const sampled = game.hasSample(signal)
+    if (sampled && field.authority.kind !== 'server')
+      problem('network.readonly', [...path, 'authority'], name)
+    if (!signal.entity || (!game.has(signal) && !sampled))
+      problem('network.signal', [...path, 'signal'], name)
     if (fields.has(name)) problem('network.duplicate', [...path, 'signal'], name)
     fields.set(name, bind(field, path, name))
   }
@@ -69,7 +73,7 @@ export function bindFields(game: GamePlan, ir: Network) {
     for (const [j, request] of contract.fields.entries()) {
       const name = keyOf(request.signal)
       const at = ['contracts', i, 'fields', j]
-      if (!request.signal.entity || !game.has(request.signal))
+      if (!request.signal.entity || (!game.has(request.signal) && !game.hasSample(request.signal)))
         problem('network.signal', [...at, 'signal'], name)
       if (seen.has(name)) problem('network.duplicate', [...at, 'signal'], name)
       seen.add(name)

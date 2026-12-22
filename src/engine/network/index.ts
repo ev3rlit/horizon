@@ -1,3 +1,4 @@
+import type { CompileOptions } from '../composition/algebra.js'
 import { attempt } from '../result.js'
 import type { SimulationOptions, Observers } from '../composition/simulation.js'
 import type { Field } from './schema.js'
@@ -21,8 +22,8 @@ export type Column = {
 }
 /** Peers can submit a bound field input or a granted domain command.
  * Events, targets, collision geometry and rules stay on the host. */
-export function compileNetwork(document: unknown) {
-  const { ir, game, fields, actions } = linkNetwork(document)
+export function compileNetwork(document: unknown, options?: CompileOptions) {
+  const { ir, game, fields, actions } = linkNetwork(document, options)
   return Object.freeze({
     ir,
     graph: game.graph,
@@ -40,8 +41,8 @@ export function compileNetwork(document: unknown) {
       ),
   })
 }
-export const compileNetworkResult = (source: unknown) =>
-  attempt(() => compileNetwork(source), 'compile', 'network.invalid')
+export const compileNetworkResult = (source: unknown, options?: CompileOptions) =>
+  attempt(() => compileNetwork(source, options), 'compile', 'network.invalid')
 export type NetworkPlan = ReturnType<typeof compileNetwork>
 export type NetworkHost = ReturnType<NetworkPlan['server']>
 

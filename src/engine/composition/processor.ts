@@ -1,7 +1,8 @@
 import { CommandBoundary } from './command-boundary.js'
 import { checkTree, freeze } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
-import type { Game, DataValue } from './schema.js'
+import { referenceSchema, type Ref, type Game, type DataValue } from './schema.js'
+import { keyOf } from './plan.js'
 import type { Simulation } from './simulation.js'
 
 /**
@@ -35,6 +36,8 @@ export type ProcessorDependencies = Readonly<{
 }>
 export interface ProcessorPlan<T> {
   readonly dependencies: ProcessorDependencies
+  /** Explicit read-only views, separate from mutable component slots. */
+  readonly samples?: readonly { signal: Ref; read(api: T): number }[]
   open(host: ProcessorHost, saved: DataValue | undefined): ProcessorInstance<T>
 }
 export interface Processor<T = unknown> {
@@ -46,6 +49,8 @@ type Linked = { id: string; version: number; plan: ProcessorPlan<unknown> }
 export type ProcessorState = { id: string; version: number; state: DataValue }[]
 export function linkProcessors(game: Game, available: readonly Processor[] = []): Linked[] {
   const seen = new Set<string>()
+  const samples = new Set<string>()
+  const entities = new Set(game.entities.map((e) => e.id))
   return (game.processors ?? []).map(({ id, version, parameters }, index) => {
     const path = ['processors', index]
     const matches = available.filter((p) => p.id === id)
@@ -67,6 +72,15 @@ export function linkProcessors(game: Game, available: readonly Processor[] = [])
       )
     seen.add(id)
     const plan = matches[0].link(parameters, [...path, 'parameters'], game)
+    for (const sample of plan.samples ?? []) {
+      const signal = referenceSchema.required({ entity: true }).parse(sample.signal)
+      const key = keyOf(signal)
+      if (entities.has(signal.entity) || samples.has(key))
+        throw new EngineFault(
+          issue('processor.duplicateSample', { phase: 'compile', path, context: { name: key } }),
+        )
+      samples.add(key)
+    }
     return { id, version, plan }
   })
 }
@@ -75,6 +89,7 @@ export function linkProcessors(game: Game, available: readonly Processor[] = [])
  * stale tick, listeners or command ports after the ownership transfer. */
 export class Partitions {
   private readonly instances = new Map<string, ProcessorInstance<unknown>>()
+  private readonly samples = new Map<string, () => number>()
   private boundary?: CommandBoundary
   private owner: Simulation
   constructor(
@@ -102,6 +117,8 @@ export class Partitions {
           entry?.state,
         )
         this.instances.set(id, instance)
+        for (const sample of plan.samples ?? [])
+          this.samples.set(keyOf(sample.signal), () => sample.read(instance.api))
       }
     } catch (error) {
       this.dispose()
@@ -122,6 +139,13 @@ export class Partitions {
         issue('processor.missing', { context: { id: key.id, version: key.version } }),
       )
     return instance.api as T
+  }
+  sample(signal: Ref) {
+    if (this.boundary?.busy) throw new EngineFault(issue('processor.busy'))
+    const value = this.samples.get(keyOf(signal))?.()
+    if (value === undefined || !Number.isFinite(value))
+      throw new EngineFault(issue('processor.sample', { context: { name: keyOf(signal) } }))
+    return value
   }
   save(): ProcessorState {
     if (this.boundary?.busy) throw new EngineFault(issue('processor.busy'))
@@ -148,6 +172,7 @@ export class Partitions {
     this.deliver = undefined
     for (const instance of this.instances.values()) instance.dispose()
     this.instances.clear()
+    this.samples.clear()
   }
 }
 

@@ -50,7 +50,9 @@ export function createHost(
   const execution = actions.connect?.(run)
   const readers = [...fields.values()].map((column) => ({
     column,
-    read: run.reader(column.field.signal),
+    read: game.hasSample(column.field.signal)
+      ? () => run.readSample(column.field.signal)
+      : run.reader(column.field.signal),
   }))
   let closed = false,
     writing = false
@@ -243,7 +245,7 @@ export function createHost(
     },
     read(signal: Ref) {
       if (closed) deny('network.closed')
-      return run.read(signal)
+      return game.hasSample(signal) ? run.readSample(signal) : run.read(signal)
     },
     send(event: string, value: EventValue = 1, entity?: string) {
       return mutate(() => run.send(event, value, entity))

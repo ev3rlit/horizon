@@ -771,6 +771,13 @@ export class AbilityRuntime {
         const linked = linkContent(parameters, path, game, implementations, options, prepared)
         return {
           dependencies: linked.dependencies,
+          samples: linked.data.samples.map(({ signal, actor, attribute, missing }) => ({
+            signal,
+            read(api: AbilityRuntime) {
+              if (!api.#named.has(actor) && missing !== undefined) return missing
+              return api.actor(actor).read(attribute)
+            },
+          })),
           open(host, saved) {
             const runtime = new AbilityRuntime(
               linked.definitions,

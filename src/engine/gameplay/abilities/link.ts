@@ -4,7 +4,7 @@ import type { ProcessorDependencies } from '../../composition/processor.js'
 import { z } from 'zod'
 import { EngineFault, issue, type SourcePath } from '../../result.js'
 import { checkTree } from '../../declarations.js'
-import type { DataValue, Game } from '../../composition/schema.js'
+import { referenceSchema, type Ref, type DataValue, type Game } from '../../composition/schema.js'
 import { CommandError, fail, synchronous, record } from './contracts.js'
 import { DefinitionRegistry } from './definitions.js'
 import { Calculations, type CalculationExtensions } from './extensions.js'
@@ -23,6 +23,7 @@ export type GameplayContent = {
     sets?: readonly string[]
     timeOrder?: number
   }[]
+  samples?: readonly { signal: Ref; actor: string; attribute: string; missing?: number }[]
   inputs?: readonly { entity: string; output: string; actor: string; event: string }[]
   random?: 'simulation'
   origins?: readonly {
@@ -44,6 +45,16 @@ const content = z.strictObject({
         grants: z.array(name).default([]),
         sets: z.array(name).default([]),
         timeOrder: z.int().default(0),
+      }),
+    )
+    .default([]),
+  samples: z
+    .array(
+      z.strictObject({
+        signal: referenceSchema.required({ entity: true }),
+        actor: name,
+        attribute: name,
+        missing: z.number().optional(),
       }),
     )
     .default([]),
@@ -215,12 +226,12 @@ export function linkContent(
       implementations,
       options,
     )
-    const actors = new Set<string>()
+    const actors = new Map<string, Set<string>>()
     for (const [i, actor] of data.actors.entries()) {
       const where = ['actors', i]
       if (actors.has(actor.id)) problem('DuplicateActor', [...where, 'id'])
-      actors.add(actor.id)
       const attributes = new Set<string>()
+      actors.set(actor.id, attributes)
       for (const [j, id] of actor.attributes.entries()) {
         const group = definitions.find('AttributeSet', id)
         if (group?.kind !== 'AttributeSet')
@@ -246,6 +257,12 @@ export function linkContent(
               'attribute',
             ])
       }
+    }
+    for (const [i, sample] of data.samples.entries()) {
+      if (!actors.has(sample.actor)) problem('UnknownActor', ['samples', i, 'actor'])
+      if (!actors.get(sample.actor)?.has(sample.attribute))
+        problem('MissingAttribute', ['samples', i, 'attribute'])
+      dependencies.push({ reads: [sample.attribute], writes: [], emits: [] })
     }
     for (const [i, route] of data.inputs.entries()) {
       if (!actors.has(route.actor)) problem('UnknownActor', ['inputs', i, 'actor'])
