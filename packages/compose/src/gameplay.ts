@@ -50,14 +50,20 @@ export function activation(owner: Value, grant: Value, target: Value = null) {
     c.some(c.read('check.failures'), 'failure', c.eq(c.read('failure.code'), code))
   return {
     plan,
-    price,
-    denial: (fallback: Value, reasons: Record<string, Value> = {}) =>
+    price: (key: string) => price(key),
+    denial: (
+      fallback: Value,
+      reasons: Record<string, Value | ((cost: (key: string) => Value) => Value)> = {},
+    ) =>
       c.letIn(
         'check',
         plan,
         c.cases(
           null,
-          ...Object.entries(reasons).map(([code, reason]): [Value, Value] => [failure(code), reason]),
+          ...Object.entries(reasons).map(([code, reason]): [Value, Value] => [
+            failure(code),
+            typeof reason === 'function' ? reason((key) => price(key, c.read('check'))) : reason,
+          ]),
           [c.not(c.read('check.allowed')), fallback],
         ),
       ),
@@ -100,7 +106,7 @@ export function decision(
         ),
       ),
     ),
-    c.command(id, c.all(spec.parsed, c.not(c.view(reason, c.read('input')))), ...effects),
+    c.command(id, c.all(spec.parsed, c.eq(c.view(reason, c.read('input')), null)), ...effects),
   )
 }
 

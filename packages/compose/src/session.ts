@@ -54,7 +54,7 @@ export const reader =
   (input) =>
     session.read(name, input) as O
 export const sender =
-  <I = void>(name: string): Binding<I, boolean> =>
+  <I = void>(name: string): Binding<NoInfer<I>, boolean> =>
   (session) =>
   (input) =>
     session.command(name, input)

@@ -40,8 +40,15 @@ try {
   await writeFile(
     join(cwd, 'usage.mts'),
     `
- import {compose, query, lower, path, type Module, series, attributes, refs} from '@everlight/compose'
+ import {compose, query, lower, path, type Module, series, attributes, refs, bindings, sender} from '@everlight/compose'
  import {z} from 'zod'
+ const methods=bindings({state:{},events:[],read(){},step(){},command:()=>true},{
+   start:sender('start'), pay:sender<number>('pay')
+ })
+ methods.start()
+ methods.pay(7)
+ // @ts-expect-error amount required
+ methods.pay()
  const wallet=attributes('Wallet',{Money:0})
  wallet.write(1,{Money:2})
  // @ts-expect-error missing attribute
