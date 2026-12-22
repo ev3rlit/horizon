@@ -1,5 +1,12 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 03:34 KST · 7단계 · 편집기와 세 경로 일치 통과
+
+- `packages/editor`에서 ‘도구 추가 → 컨텍스트 · 번역’으로 분리한 사본을 연다. 범위 계층·공급자·활성/비활성 입력·영향 경로, 언어별 결과, 원문과 번역 이력, JSON/YAML 입력과 JSON 다운로드를 제공한다. 사본 수명은 패널 인스턴스와 같다.
+- 첫 실패는 도구 미등록(`red-editor.log`)이다. 첫 통과 캡처에서 전역 header 스타일 때문에 밝은 카드 제목이 어두워졌다. 이를 수정하고 회귀 검사를 추가했다. `npm --prefix packages/editor run test:context` 두 번 통과. `artifacts/editor/browser-w8miln`의 `contexts.png`, `translations.png`, `parity.json` 등에서 확인한다. 첫 캡처는 `browser-meAcUj`다. 언어 ko, 플레이 정지, 입력 0, 월드 버전 0, 세대·설치·뷰 인스턴스 1이 모두 유지됐다.
+- SDK·CLI·편집기에서 v1 배율 9의 `context.range`와 경로, 일본어 범위 영문 재정의 결과가 같다. 상속 복원, 중복 거절, 검수본 가져오기 후 사본을 대조했다. 파일 읽기 중 닫기와 세대 교체 등 패널 검사 4/4, 편집기 타입 검사 통과. ES2023에 없는 시험용 `Promise.withResolvers`는 실제 파일 비동기 읽기로 대체했다.
+- 다음 명령은 `npm run bench:context`다. 8단계에서 동일 입력에 대한 전체/증분 경로와 실제 자원·화면 계측을 대조한다. 9단계 및 최종 배포 빌드 회귀는 남아 있다.
+
 ## 2026-12-23 03:28 KST · 7단계 · CLI 연동과 교환 형식 통과
 
 - `packages/cli/src/context-tools.ts`가 기존 `get context`를 유지하면서 컨텍스트·번역 작업을 공통 서비스로 넘긴다. 별도 문서에만 적용하고 `--pass-through`로 다음 명령에 전달한다. 원본 파일과 실행 세션의 바이트를 비교했다.

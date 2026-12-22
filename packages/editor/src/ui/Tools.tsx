@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
   PencilLine,
+  Languages,
   Terminal,
   Bug,
   ListChecks,
@@ -19,6 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { PanelComposer } from './PanelComposer'
+import { ContextPanel } from './ContextPanel'
 import type { PanelDefinition } from '../panels/definition'
 import { nameOf } from '../panels/recipes'
 import { replaceMember } from '../panels/sheets'
@@ -60,6 +62,7 @@ import { Inspector } from './Inspector'
 import { Viewport, focusFeature } from './Viewport'
 
 const icons: Record<Kind, LucideIcon> = {
+  'reactive-context': Languages,
   'rule-graph': Network,
   'execution-trace': GitBranch,
   'execution-metrics': Activity,
@@ -86,6 +89,7 @@ const icons: Record<Kind, LucideIcon> = {
 }
 type RenderProps = Pick<Props, 'editor' | 'scene' | 'sessions' | 'tool' | 'reveal'> & { id: string }
 const panels: Record<string, React.ComponentType<RenderProps>> = {
+  'reactive-context': ContextPanel,
   inspector: ({ editor, id, scene }) => (
     <Inspector {...{ editor, id }} focus={(feature) => focusFeature(editor, scene, id, feature)} />
   ),

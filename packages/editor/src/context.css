@@ -1,0 +1,160 @@
+.context-tool {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.context-tool fieldset,
+.context-info,
+.context-line label:not(.context-load) {
+  display: grid;
+  min-inline-size: 0;
+  gap: 6px;
+}
+.context-tool fieldset {
+  padding: 0;
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+  border: none;
+  gap: 12px;
+}
+.context-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 7px;
+}
+.context-line > strong,
+.context-line > small {
+  align-self: center;
+}
+.context-line > strong,
+.context-line > label:not(.context-load),
+.context-line > select,
+.context-line > input {
+  flex: 1 1 108px;
+}
+.context-tool input,
+.context-tool select,
+.context-line button,
+.context-load {
+  min-width: 0;
+  min-height: 32px;
+  background: #14161b;
+  padding: 6px 9px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+.context-line button,
+.context-load {
+  background: #262a32;
+}
+.context-load {
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.context-load input {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+  width: 100%;
+}
+.context-tool :focus-visible,
+.context-load:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.context-line button[aria-pressed='true'],
+.context-line .context-change {
+  color: var(--accent);
+  border-color: #427a70;
+  background: #18302d;
+}
+.context-views {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr));
+}
+.context-views article,
+.context-info {
+  background: #13161b;
+  padding: 11px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  min-width: 0;
+}
+.context-views article[data-light='true'] {
+  background: #efeee7;
+  color: #19252d;
+}
+.context-caption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  gap: 4px;
+  flex-wrap: wrap;
+  opacity: 0.86;
+}
+.context-views summary {
+  font-size: 12px;
+}
+.context-tree ul {
+  list-style: none;
+  padding-inline-start: 14px;
+  margin: 3px 0;
+  border-inline-start: 1px solid var(--edge);
+}
+.context-tree button {
+  padding: 4px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.context-tree button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.context-form {
+  display: block;
+}
+.context-form code {
+  color: var(--muted);
+}
+.context-views article > div {
+  line-height: 1.4;
+  margin: 12px 0;
+  word-break: keep-all;
+}
+.context-views article > div > span {
+  display: inline-block;
+  font-size: 0.82em;
+  border: 1px solid;
+  padding: 2px 10px;
+  border-radius: 4px;
+  margin-top: 7px;
+}
+.context-tool small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.context-links button,
+.context-tool [role='status'] {
+  color: var(--accent);
+}
+.context-links button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  padding: 3px 6px;
+}
+.context-tool [role='alert'] {
+  color: var(--danger);
+}
+.context-tool summary {
+  cursor: pointer;
+}
+.context-tool pre {
+  white-space: pre-wrap;
+}
+.context-step {
+  border-inline-start: 2px solid var(--edge);
+  padding-inline-start: 9px;
+}
