@@ -1,5 +1,6 @@
 import { calculationDependencies } from './inspection.js'
 import { sequenceAbility } from './program.js'
+import { bodySchema, type BodyBinding } from './area.js'
 import type { AbilityContinuation } from './suspension.js'
 import type { ProcessorDependencies } from '../../composition/processor.js'
 import { z } from 'zod'
@@ -21,6 +22,7 @@ export type GameplayContent = {
   actors?: readonly {
     id: string
     attributes: readonly string[]
+    body?: BodyBinding
     grants?: readonly string[]
     sets?: readonly string[]
     timeOrder?: number
@@ -49,6 +51,7 @@ const content = z.strictObject({
       z.strictObject({
         id: name,
         attributes: z.array(name),
+        body: bodySchema.optional(),
         grants: z.array(name).default([]),
         sets: z.array(name).default([]),
         timeOrder: z.int().default(0),
@@ -127,6 +130,7 @@ function linkImplementations(
       })
   }
   const dependencies: ProcessorDependencies[] = []
+  const spatial = new Map<string, 'owner' | 'target'>()
   const calculations = new Calculations(options.extensions)
   const registry = definitions.seal(
     new Set(Object.keys(implementations)),
@@ -138,6 +142,7 @@ function linkImplementations(
       const implementation = implementations[definition.data.implementation]
       if (typeof implementation !== 'function' && implementation) {
         try {
+          let required: 'owner' | 'target' | undefined
           synchronous(implementation.validate)(
             definition.data.parameters,
             Object.freeze({
@@ -145,8 +150,13 @@ function linkImplementations(
               requiresTarget: definition.data.requiresTarget,
               checkTag: (value: string) => dictionary.check(value),
               hasAttribute: (id: string) => attributes.has(id),
+              requireBody: (center: 'owner' | 'target') => {
+                if (center === 'target' && !definition.data.requiresTarget) fail('MissingTarget')
+                if (required !== 'target') required = center
+              },
             }),
           )
+          if (required) spatial.set(definition.id, required)
         } catch (e) {
           if (e instanceof CommandError)
             fail(
@@ -192,7 +202,7 @@ function linkImplementations(
       synchronous(typeof callback === 'function' ? callback : callback.execute),
     ]),
   )
-  return { executors, continuations, dependencies }
+  return { executors, continuations, dependencies, spatial }
 }
 
 export function linkContent(
@@ -242,7 +252,7 @@ export function linkContent(
       ...settings,
       extensions: mergeExtensions(selected.extensions, settings.extensions),
     }
-    const { executors, continuations, dependencies } = linkImplementations(
+    const { executors, continuations, dependencies, spatial } = linkImplementations(
       definitions,
       implementations,
       options,
@@ -285,6 +295,7 @@ export function linkContent(
       const grant = (id: string, at: SourcePath) => {
         const d = definitions.find('Ability', id)
         if (d?.kind !== 'Ability') return problem('UnknownDefinition', at)
+        if (spatial.has(id) && !actor.body) problem('MissingBody', at)
         for (const [k, cost] of d.data.costs.entries())
           if (!attributes.has(cost.attribute))
             problem('MissingAttribute', [
@@ -298,6 +309,18 @@ export function linkContent(
       }
       actor.attributes.forEach((id, j) => add(id, [...where, 'attributes', j]))
       verify([...where, 'attributes'])
+      // A removable kit cannot provide a permanent spatial binding.
+      if (actor.body) {
+        const reads: string[] = []
+        const bind = (v: string | number, ...at: (string | number)[]) => {
+          if (typeof v !== 'string') return
+          if (!attributes.has(v)) problem('MissingAttribute', [...where, 'body', ...at])
+          reads.push(v)
+        }
+        actor.body.center.forEach((value, axis) => bind(value, 'center', axis))
+        if (actor.body.alive) bind(actor.body.alive, 'alive')
+        dependencies.push({ reads, writes: [], emits: [] })
+      }
       for (const [j, id] of actor.sets.entries()) {
         const at = [...where, 'sets', j]
         const set = definitions.find('AbilitySet', id)
@@ -337,6 +360,7 @@ export function linkContent(
       },
       executors,
       continuations,
+      spatial,
       options,
       dependencies: { reads: merged('reads'), writes: merged('writes'), emits: merged('emits') },
     }

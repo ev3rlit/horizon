@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { gateSchema, type WaitGate } from './suspension.js'
 import { CommandError, fail, type Result } from './contracts.js'
 import { tag } from './tags.js'
+import { areaSchema } from './area.js'
 import type { AbilityContext, AbilityRegistration } from './runtime.js'
 
 const text = z.string().min(1)
@@ -19,6 +20,7 @@ const op = z.discriminatedUnion('op', [
     op: z.literal('apply'),
     effect: text,
     to: z.enum(['owner', 'target']).optional(),
+    area: areaSchema.optional(),
     values: z.record(text, z.number()).optional(),
     onDenied: z.enum(['skip', 'stop']).optional(),
   }),
@@ -85,15 +87,22 @@ function execute(context: AbilityContext, start: number) {
           step.to === 'owner'
             ? context.ownerId
             : (target ?? (step.to === 'target' ? fail('MissingTarget') : context.ownerId))
-        const applied = context.applyTo(receiver, step.effect, {
-          setByCaller: { ...context.caller, ...step.values },
-        })
-        if (applied.status === 'Rejected') {
-          if (step.onDenied === 'skip') break
-          requireResult(context.cancel())
-          return
+        const area = step.area && requireResult(context.selectArea(step.to!, step.area))
+        const setByCaller = { ...context.caller, ...step.values }
+        // Resolve the recipient list once per impact. Each effect still has
+        // its own application requirements, immunity and commit boundary.
+        for (const hit of area?.hits ?? [undefined]) {
+          const applied = context.applyTo(hit?.targetId ?? receiver, step.effect, {
+            setByCaller,
+            ...(hit && { combat: { origin: area!.origin, hit } }),
+          })
+          if (applied.status === 'Rejected') {
+            if (step.onDenied === 'skip') continue
+            requireResult(context.cancel())
+            return
+          }
+          requireResult(applied)
         }
-        requireResult(applied)
         break
       }
     }
@@ -130,6 +139,10 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
             fail('UnknownDefinition', at + 'effect')
           }
           if (step.to === 'target' && !library.requiresTarget) fail('MissingTarget', at + 'to')
+          if (step.area) {
+            if (!step.to) fail('MissingCenter', at + 'to')
+            library.requireBody(step.to)
+          }
           for (const name of Object.keys(step.values ?? {})) check(name, at + 'values.' + name)
           break
         case 'commit':
@@ -185,7 +198,10 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
     const reads: string[] = [],
       emits: string[] = []
     for (const step of steps(parameters)) {
-      if (step.op === 'apply') reads.push('Effect.' + step.effect)
+      if (step.op === 'apply') {
+        reads.push('Effect.' + step.effect)
+        if (step.area) reads.push('Target.Body')
+      }
       if (step.op === 'cue') emits.push(step.tag)
       if (step.op === 'wait')
         for (const c of step.until.conditions) {

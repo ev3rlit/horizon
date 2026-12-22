@@ -113,6 +113,7 @@ import {
 } from './resources.js'
 
 import { copyTargets, type TargetData } from './targeting.js'
+import { queryArea, type AreaQuery, type AreaSelection, type BodyBinding } from './area.js'
 import { Deadlines } from './deadlines.js'
 
 export interface SystemOptions {
@@ -377,6 +378,7 @@ export interface AbilityContext {
   readonly ownerId: number
   readonly hasCommitments: boolean
   isTargetValid(id: number): Result<boolean>
+  selectArea(center: 'owner' | 'target', query: AreaQuery): Result<AreaSelection>
   readAttribute(id: string): Result<import('./attributes.js').AttributeValue>
   applyTo(targetId: number, effectId: string, options?: Omit<ApplyOptions, 'source'>): Result<ApplyValue>
   compensate(commitKey: string, key: string, policy?: unknown): Result<CompensationReceipt>
@@ -415,6 +417,7 @@ export interface AbilityRegistration {
       readonly requiresTarget: boolean
       checkTag(value: string): string
       hasAttribute(id: string): boolean
+      requireBody(center: 'owner' | 'target'): void
     },
   ): void
 }
@@ -648,6 +651,19 @@ export class AbilityRuntime {
     return this.#captures.get(capture)
   }
   #named = new Map<string, number>()
+  #bodies = new Map<number, BodyBinding>()
+  /** Read-only preview. Re-evaluated by the cast at the instant of impact. */
+  selectArea(caster: AbilitySystem, center: AbilitySystem, query: AreaQuery) {
+    return queryArea(this, this.#bodies, caster, center, query)
+  }
+  checkBodies(ability: string, owner: number, target?: number) {
+    const center = this.spatial.get(ability)
+    return (
+      !center ||
+      (this.#bodies.has(owner) &&
+        (center !== 'target' || (target !== undefined && this.#bodies.has(target))))
+    )
+  }
   get run(): Simulation {
     return this.#host.simulation()
   }
@@ -735,6 +751,7 @@ export class AbilityRuntime {
     readonly definitions: DefinitionRegistry,
     private readonly implementations: ReadonlyMap<string, AbilityImplementation>,
     private readonly continuations: ReadonlyMap<string, AbilityContinuation>,
+    private readonly spatial: ReadonlyMap<string, 'owner' | 'target'>,
     options: SessionOptions,
     host: ProcessorHost,
     seeded: boolean,
@@ -810,6 +827,7 @@ export class AbilityRuntime {
               linked.definitions,
               linked.executors,
               linked.continuations,
+              linked.spatial,
               linked.options,
               host,
               linked.data.random === 'simulation',
@@ -820,6 +838,7 @@ export class AbilityRuntime {
                 for (const entry of linked.data.actors) {
                   const actor = must(runtime.createSystem(entry.attributes, entry.timeOrder))
                   runtime.#named.set(entry.id, actor.id)
+                  if (entry.body) runtime.#bodies.set(actor.id, entry.body)
                   for (const set of entry.sets) must(actor.applySet(set))
                   for (const grant of entry.grants) must(actor.grant(grant))
                 }
@@ -879,7 +898,7 @@ export class AbilityRuntime {
       completions: this.completions.save(),
     })
   }
-  private restoreState(state: DataValue, declared: Parameters<typeof unpackAbilities>[1]) {
+  private restoreState(state: DataValue, declared: ReturnType<typeof linkContent>['data']['actors']) {
     const data = unpackAbilities(state, declared)
     this.#systemSequence = data.sequence
     this.#advanceCount = data.advances
@@ -909,6 +928,8 @@ export class AbilityRuntime {
     for (const [key, id] of data.named) {
       if (!this.#systems.has(id) || this.#named.has(key)) fail('InvalidActor')
       this.#named.set(key, id)
+      const body = declared[id - 1]?.body
+      if (body) this.#bodies.set(id, body)
     }
     for (const row of data.actors) this.#systems.get(row.id)!.hydrate(schedulerAccess, row)
     for (const actor of this.#systems.values()) actor.reconnect(schedulerAccess)
@@ -1031,6 +1052,7 @@ export class AbilityRuntime {
       this.#clockLimits.set(owner, Infinity)
     }
     this.#systems.delete(id)
+    this.#bodies.delete(id)
     for (const [key, actor] of this.#named) if (actor === id) this.#named.delete(key)
     this.setDependencies(schedulerAccess, id, [])
   }
@@ -4201,6 +4223,8 @@ export class AbilitySystem {
     if (target && (target.status !== 'Alive' || target.session !== this.session))
       failures.push({ code: 'InvalidTarget' })
     else if (!target && d.requiresTarget) failures.push({ code: 'MissingTarget' })
+    else if (!this.session.checkBodies(grant.definition.id, this.id, target?.id))
+      failures.push({ code: 'MissingBody' })
     else if (target && !evaluateQuery(d.targetRequirements, (t) => (target.tagCounts().get(t) ?? 0) > 0))
       failures.push({ code: 'TargetRequirements' })
     try {
@@ -4534,6 +4558,15 @@ export class AbilitySystem {
         a.definition.data.costs.length > 0 ||
         a.definition.data.cooldown !== undefined ||
         a.definition.data.spendPolicy !== undefined,
+      selectArea: (center: 'owner' | 'target', query: AreaQuery) =>
+        this.command(() => {
+          const active = this.requireActivation(handle)
+          return this.session.selectArea(
+            this,
+            center === 'owner' ? this : (active.target ?? reject('MissingTarget')),
+            query,
+          )
+        }),
       isTargetValid: (id: number) =>
         this.command(() => {
           this.requireActivation(handle)
@@ -4565,7 +4598,12 @@ export class AbilitySystem {
           const result = target.apply(id, {
             ...options,
             source: this,
-            combat: { ...a.combat, targetId, ...options.combat },
+            combat: {
+              ...a.combat,
+              targetId,
+              hit: a.combat?.hit?.targetId === targetId ? a.combat.hit : undefined,
+              ...options.combat,
+            },
             level: options.level ?? level,
             actionId: options.actionId ?? actionId,
             parentExecutionId: options.parentExecutionId ?? triggerEvent?.executionId,

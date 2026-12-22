@@ -102,3 +102,4 @@ export type { AbilityContinuation, WaitCondition, WaitGate } from './suspension.
 export * from './authoring.js'
 export { selectTargets, confirmTarget, type TargetBody, type TargetQuery } from './targeting.js'
 export { impact } from './impact.js'
+export { bodySchema, areaSchema, type AreaQuery, type BodyBinding, type AreaSelection } from './area.js'
