@@ -149,6 +149,7 @@ export type AbilityTrigger =
     }
 export type ActivationGroup = 'Independent' | 'ExclusiveReplaceable' | 'ExclusiveBlocking'
 export interface AbilityData {
+  readonly displayName?: string
   readonly spendPolicy?: ExtensionReference
   readonly compensation?: ExtensionReference
   readonly group: ActivationGroup
@@ -580,6 +581,7 @@ function prepare(input: unknown): Definition {
 
   keys(data, [
     'implementation',
+    'displayName',
     'costs',
     'cooldown',
     'requirements',
@@ -602,6 +604,11 @@ function prepare(input: unknown): Definition {
   if (ref.kind !== 'Ability' || ref.version !== 1) fail('UnknownExtension')
   const parameters = record(ref.parameters ?? {})
   validateParameters(parameters)
+  if (
+    data.displayName !== undefined &&
+    (typeof data.displayName !== 'string' || !data.displayName.trim())
+  )
+    fail('InvalidName', 'data.displayName')
   const costs = array(data.costs ?? []).map((v, i) => {
     const c = record(v)
     keys(c, ['attribute', 'amount', 'payment'])
@@ -634,6 +641,7 @@ function prepare(input: unknown): Definition {
     kind,
     id,
     data: {
+      ...(typeof data.displayName === 'string' && { displayName: data.displayName }),
       spendPolicy:
         data.spendPolicy === undefined ? undefined : extension(data.spendPolicy, 'ResourceSpendPolicy'),
       compensation:

@@ -1,0 +1,106 @@
+import { sameData } from '../../declarations.js'
+import type { SourcePath } from '../../result.js'
+import { effect, scalar, type EffectSpec } from '../abilities/authoring.js'
+import { problem, type Effect, type Impact } from './model.js'
+
+/** Damage is a spelling for a signed health contribution, not a privileged
+ * runtime operation. Arbitrary attributes use the very same modifier. */
+function modifier(value: Impact) {
+  const [attribute, delta] =
+    value.kind === 'damage'
+      ? (['Health', -value.amount] as const)
+      : ([value.attribute, value.delta] as const)
+  return { attribute, operation: 'Add' as const, magnitude: scalar(delta) }
+}
+
+function lower(recipe: Effect, path: SourcePath) {
+  const unique = new Set<string>()
+  const grantedTags: string[] = [],
+    changes: Impact[] = []
+  let duration: number | undefined,
+    period: number | undefined,
+    cue: string | undefined,
+    stacking: EffectSpec['stacking']
+  for (const [i, part] of recipe.parts.entries()) {
+    switch (part.kind) {
+      case 'grantTag':
+        grantedTags.push(part.tag)
+        continue
+      case 'change':
+      case 'damage':
+        changes.push(part)
+        continue
+    }
+    if (unique.has(part.kind))
+      problem('DuplicateClause', [...path, 'parts', i], 'Duplicate effect clause ' + part.kind)
+    unique.add(part.kind)
+    switch (part.kind) {
+      case 'duration':
+        duration = part.seconds
+        break
+      case 'cue':
+        cue = part.tag
+        break
+      case 'every':
+        period = part.seconds
+        changes.push(...part.changes)
+        break
+      case 'stack':
+        stacking = {
+          grouping: part.by === 'source' ? 'BySource' : 'ByTarget',
+          maxStacks: part.maximum,
+          ...(part.overflow && { overflow: part.overflow }),
+        }
+        break
+    }
+  }
+  if (!duration && (period || stacking || grantedTags.length))
+    problem(
+      'MissingDuration',
+      [...path, 'parts'],
+      'A repeating, stacked or tag-granting effect needs a duration',
+    )
+  if (period && recipe.parts.some((p) => p.kind === 'damage' || p.kind === 'change'))
+    problem(
+      'MixedTiming',
+      [...path, 'parts'],
+      'Put all periodic changes inside every or split the effects',
+    )
+  return effect(recipe.id, {
+    ...(duration && { duration }),
+    ...(period && { period }),
+    ...(cue && { cue }),
+    ...(stacking && { stacking }),
+    ...(grantedTags.length && { grantedTags }),
+    ...(changes.length && { modifiers: changes.map(modifier) }),
+  })
+}
+
+export class Effects {
+  readonly definitions = new Map<string, ReturnType<typeof effect>>()
+  private readonly explicit = new Map<string, Effect>()
+  private unique(id: string, path: SourcePath) {
+    if (this.definitions.has(id)) problem('EffectConflict', path, 'Conflicting effect definition ' + id)
+  }
+  add(recipe: Effect, path: SourcePath) {
+    const original = this.explicit.get(recipe.id)
+    if (original && sameData(original, recipe)) return recipe.id
+    this.unique(recipe.id, [...path, 'id'])
+    this.explicit.set(recipe.id, recipe)
+    this.definitions.set(recipe.id, lower(recipe, path))
+    return recipe.id
+  }
+  hit(id: string, action: Impact & { cue?: string }, path: SourcePath) {
+    this.unique(id, path)
+    this.definitions.set(
+      id,
+      effect(id, { modifiers: [modifier(action)], ...(action.cue && { cue: action.cue }) }),
+    )
+    return id
+  }
+  lock(id: string, duration: number, tag: string, path: SourcePath) {
+    this.unique(id, path)
+    this.definitions.set(id, effect(id, { duration, grantedTags: [tag] }))
+    return id
+  }
+}
