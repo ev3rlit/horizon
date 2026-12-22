@@ -1,11 +1,20 @@
 import { sameData } from '../../declarations.js'
 import type { SourcePath } from '../../result.js'
 import { effect, scalar, type EffectSpec } from '../abilities/authoring.js'
-import { problem, type Effect, type Impact } from './model.js'
+import { query } from '../abilities/tags.js'
+import { problem, type Contribution, type Effect, type Impact } from './model.js'
 
 /** Damage is a spelling for a signed health contribution, not a privileged
  * runtime operation. Arbitrary attributes use the very same modifier. */
-function modifier(value: Impact) {
+function modifier(value: Contribution) {
+  if (value.kind === 'callerChange') {
+    const { kind: _, attribute, ...caller } = value
+    return {
+      attribute,
+      operation: 'Add' as const,
+      magnitude: { kind: 'SetByCaller' as const, ...caller },
+    }
+  }
   const [attribute, delta] =
     value.kind === 'damage'
       ? (['Health', -value.amount] as const)
@@ -16,17 +25,36 @@ function modifier(value: Impact) {
 function lower(recipe: Effect, path: SourcePath) {
   const unique = new Set<string>()
   const grantedTags: string[] = [],
-    changes: Impact[] = []
+    assetTags: string[] = [],
+    blocked: string[] = [],
+    executions: NonNullable<EffectSpec['executions']>[number][] = [],
+    changes: Contribution[] = []
   let duration: number | undefined,
+    permanent = false,
     period: number | undefined,
     cue: string | undefined,
     stacking: EffectSpec['stacking']
   for (const [i, part] of recipe.parts.entries()) {
     switch (part.kind) {
+      case 'assetTag':
+        assetTags.push(part.tag)
+        continue
+      case 'unlessTargetHas':
+        blocked.push(...part.tags)
+        continue
+      case 'execute':
+        executions.push({
+          kind: 'ExecutionCalculation',
+          id: part.id,
+          version: 1,
+          parameters: part.parameters,
+        })
+        continue
       case 'grantTag':
         grantedTags.push(part.tag)
         continue
       case 'change':
+      case 'callerChange':
       case 'damage':
         changes.push(part)
         continue
@@ -34,7 +62,12 @@ function lower(recipe: Effect, path: SourcePath) {
     if (unique.has(part.kind))
       problem('DuplicateClause', [...path, 'parts', i], 'Duplicate effect clause ' + part.kind)
     unique.add(part.kind)
+    if (unique.has('permanent') && unique.has('duration'))
+      problem('ConflictingDuration', [...path, 'parts', i], 'Choose either duration or permanent')
     switch (part.kind) {
+      case 'permanent':
+        permanent = true
+        break
       case 'duration':
         duration = part.seconds
         break
@@ -50,28 +83,40 @@ function lower(recipe: Effect, path: SourcePath) {
           grouping: part.by === 'source' ? 'BySource' : 'ByTarget',
           maxStacks: part.maximum,
           ...(part.overflow && { overflow: part.overflow }),
+          ...(part.periodReset && { periodReset: part.periodReset }),
         }
         break
     }
   }
-  if (!duration && (period || stacking || grantedTags.length))
+  if (!duration && !permanent && (period || stacking || grantedTags.length))
     problem(
       'MissingDuration',
       [...path, 'parts'],
       'A repeating, stacked or tag-granting effect needs a duration',
     )
-  if (period && recipe.parts.some((p) => p.kind === 'damage' || p.kind === 'change'))
+  if ((duration || permanent) && !period && executions.length)
+    problem('MissingPeriod', [...path, 'parts'], 'Executions need an instant or repeating effect')
+  if (stacking?.periodReset && !period)
+    problem('MissingPeriod', [...path, 'parts'], 'Resetting a period needs a repeating effect')
+  if (
+    period &&
+    recipe.parts.some((p) => p.kind === 'damage' || p.kind === 'change' || p.kind === 'callerChange')
+  )
     problem(
       'MixedTiming',
       [...path, 'parts'],
       'Put all periodic changes inside every or split the effects',
     )
   return effect(recipe.id, {
+    ...(permanent && { durationType: 'Infinite' }),
     ...(duration && { duration }),
     ...(period && { period }),
     ...(cue && { cue }),
     ...(stacking && { stacking }),
     ...(grantedTags.length && { grantedTags }),
+    ...(assetTags.length && { assetTags }),
+    ...(blocked.length && { requirements: query({ op: 'None', tags: blocked }) }),
+    ...(executions.length && { executions }),
     ...(changes.length && { modifiers: changes.map(modifier) }),
   })
 }

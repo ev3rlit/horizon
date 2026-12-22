@@ -4,14 +4,17 @@ import { timeUnit } from '../../composition/schema.js'
 import { checkTree, freeze } from '../../declarations.js'
 import { EngineFault, issue, schemaIssue, type SourcePath } from '../../result.js'
 import { areaSchema } from '../abilities/area.js'
+import type { AbilityState } from '../abilities/runtime.js'
 import { conditionSchema } from '../abilities/suspension.js'
-import { tag } from '../abilities/tags.js'
+import { extensionId, tag } from '../abilities/tags.js'
 
 // Match the deep runtime freeze, including nested wait conditions. Keep
 // branded primitive units intact and leave the imported mutable schemas local.
 export type Immutable<T> = T extends string | number | boolean | null | undefined
   ? T
-  : { readonly [K in keyof T]: Immutable<T[K]> }
+  : T extends { kind: 'execute'; parameters: AbilityState }
+    ? Readonly<T>
+    : { readonly [K in keyof T]: Immutable<T[K]> }
 
 /** Use the same identifier alphabet as the definition registry, including
  * its pinned Unicode version. Display names never serve as lookup keys. */
@@ -35,22 +38,57 @@ const destination = z.union([receiver, area])
 export type Destination = Readonly<z.infer<typeof destination>>
 const damage = z.strictObject({ kind: z.literal('damage'), amount: z.number().positive() })
 const change = z.strictObject({ kind: z.literal('change'), attribute: identifier, delta: z.number() })
-const impact = z.discriminatedUnion('kind', [damage, change])
-export type Impact = Readonly<z.infer<typeof impact>>
+const callerChange = z
+  .strictObject({
+    kind: z.literal('callerChange'),
+    attribute: identifier,
+    tag: identifier,
+    minimum: z.number().optional(),
+    maximum: z.number().optional(),
+    defaultValue: z.number().optional(),
+  })
+  .refine(
+    ({ minimum, maximum }) => minimum === undefined || maximum === undefined || minimum <= maximum,
+    {
+      message: 'The caller range must be ordered',
+      path: ['maximum'],
+    },
+  )
+const contribution = z.discriminatedUnion('kind', [damage, change, callerChange])
+export type Impact = Readonly<z.infer<typeof damage | typeof change>>
+export type Contribution = Readonly<z.infer<typeof contribution>>
 const grant = z.strictObject({ kind: z.literal('grantTag'), tag: identifier })
 const cue = z.strictObject({ kind: z.literal('cue'), tag: identifier })
+const extension = z.string().refine((value) => {
+  try {
+    extensionId(value)
+    return true
+  } catch {
+    return false
+  }
+}, 'Invalid gameplay extension identifier')
+// The public state type is already deeply readonly, including recursive JSON.
+const parameters: z.ZodType<AbilityState> = z.record(z.string(), z.json())
 const effectPart = z.discriminatedUnion('kind', [
   grant,
   cue,
-  damage,
-  change,
+  ...contribution.options,
+  z.strictObject({ kind: z.literal('assetTag'), tag: identifier }),
+  z.strictObject({ kind: z.literal('unlessTargetHas'), tags: z.array(identifier).min(1) }),
+  z.strictObject({
+    kind: z.literal('execute'),
+    id: extension,
+    parameters,
+  }),
+  z.strictObject({ kind: z.literal('permanent') }),
   z.strictObject({ kind: z.literal('duration'), seconds: interval }),
-  z.strictObject({ kind: z.literal('every'), seconds: interval, changes: z.array(impact).min(1) }),
+  z.strictObject({ kind: z.literal('every'), seconds: interval, changes: z.array(contribution).min(1) }),
   z.strictObject({
     kind: z.literal('stack'),
     by: z.enum(['source', 'target']),
     maximum: z.int().positive(),
     overflow: z.enum(['Deny', 'Refresh']).optional(),
+    periodReset: z.enum(['OnApplication', 'Never']).optional(),
   }),
 ])
 export type EffectPart = Immutable<z.infer<typeof effectPart>> & { readonly to?: never }
@@ -144,6 +182,8 @@ const ability = z.strictObject({
   ...header,
   kind: z.literal('ability'),
   name: display.optional(),
+  assetTags: z.array(identifier).min(1).optional(),
+  unlessTargetHas: z.array(identifier).min(1).optional(),
   whileCasting: z.array(identifier).min(1).optional(),
   steps: z.array(stepSchema).min(1),
   onComplete: z.array(stepSchema).min(1).optional(),
@@ -154,6 +194,8 @@ export type Ability = Readonly<{
   kind: 'ability'
   id: string
   name?: string
+  assetTags?: readonly string[]
+  unlessTargetHas?: readonly string[]
   whileCasting?: readonly string[]
   steps: readonly Step[]
   onComplete?: readonly Step[]

@@ -1,6 +1,7 @@
 import type { Seconds } from '../../composition/schema.js'
 import { checkTree, freeze } from '../../declarations.js'
 import type { AreaQuery } from '../abilities/area.js'
+import type { AbilityState } from '../abilities/runtime.js'
 import type { WaitCondition } from '../abilities/suspension.js'
 import {
   readAbility,
@@ -8,6 +9,7 @@ import {
   identify,
   problem,
   type Ability,
+  type Contribution,
   type Destination,
   type Effect,
   type EffectPart,
@@ -109,11 +111,26 @@ export const apply = (
   options: { stacks?: number; onDenied?: 'skip' | 'stop' } = {},
 ): Action<'apply'> => fragment({ kind: 'apply', to, effect, ...options })
 export const grantTag = (tag: string) => fragment({ kind: 'grantTag', tag })
+export const assetTag = (tag: string) => fragment({ kind: 'assetTag', tag })
+export const unlessTargetHas = (...tags: [string, ...string[]]) =>
+  fragment({ kind: 'unlessTargetHas', tags: tags as readonly string[] })
+export const callerChange = (
+  attribute: string,
+  tag: string,
+  bounds: { minimum?: number; maximum?: number; defaultValue?: number } = {},
+): Extract<Contribution, { kind: 'callerChange' }> =>
+  fragment({ kind: 'callerChange', attribute, tag, ...bounds })
+export const execute = (
+  id: string,
+  parameters: AbilityState = {},
+): Extract<EffectPart, { kind: 'execute' }> => fragment({ kind: 'execute', id, parameters })
 export const cue = (tag: string) => fragment({ kind: 'cue', tag })
 export const duration = (seconds: Seconds) => fragment({ kind: 'duration', seconds })
+export const permanent = () => fragment({ kind: 'permanent' })
+type Tick = Contribution & { readonly to?: never }
 export const every = (
   seconds: Seconds,
-  ...changes: [Amount, ...Amount[]]
+  ...changes: [Tick, ...Tick[]]
 ): Extract<EffectPart, { kind: 'every' }> => fragment({ kind: 'every', seconds, changes })
 export const stack = (options: Omit<Extract<EffectPart, { kind: 'stack' }>, 'kind'>) =>
   fragment({ kind: 'stack', ...options })
@@ -132,17 +149,29 @@ export const whileCasting = (...grants: [Tag, ...Tag[]]) =>
   fragment({ kind: 'whileCasting', grants: grants as readonly Tag[] })
 export const onComplete = (...steps: Sequence) =>
   fragment({ kind: 'onComplete', steps: steps as readonly Step[] })
-export type AbilityPart = Step | ReturnType<typeof name | typeof whileCasting | typeof onComplete>
+export type AbilityPart =
+  | Step
+  | ReturnType<
+      typeof name | typeof whileCasting | typeof onComplete | typeof assetTag | typeof unlessTargetHas
+    >
 export function ability(...[first, ...rest]: Parts<AbilityPart>): Ability {
   const id = typeof first === 'string' ? first : undefined
   const parts = typeof first === 'string' ? rest : [first, ...rest]
   checkTree(parts)
   const steps: Step[] = [],
+    assetTags: string[] = [],
+    blocked: string[] = [],
     tags: string[] = [],
     completion: Step[] = []
   let title: string | undefined
   for (const [i, part] of parts.entries()) {
     switch (part.kind) {
+      case 'assetTag':
+        assetTags.push(part.tag)
+        break
+      case 'unlessTargetHas':
+        blocked.push(...part.tags)
+        break
       case 'name':
         if (title !== undefined) problem('DuplicateName', [i], 'One display name per ability')
         title = part.value
@@ -162,6 +191,8 @@ export function ability(...[first, ...rest]: Parts<AbilityPart>): Ability {
     kind: 'ability',
     steps,
     ...(title !== undefined && { name: title }),
+    ...(assetTags.length && { assetTags }),
+    ...(blocked.length && { unlessTargetHas: blocked }),
     ...(tags.length && { whileCasting: tags }),
     ...(completion.length && { onComplete: completion }),
   })

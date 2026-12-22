@@ -1,4 +1,5 @@
 export * from './builders.js'
+export { impact, contactDamage } from './impact.js'
 export { seconds, milliseconds, microseconds } from '../../chrono/units.js'
 export {
   schema,
@@ -12,6 +13,7 @@ export {
   type EffectPart,
   type Destination,
   type Impact,
+  type Contribution,
   type Step,
   type Signal,
   type Price,

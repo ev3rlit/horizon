@@ -2,6 +2,7 @@ import { sameData } from '../../declarations.js'
 import type { SourcePath } from '../../result.js'
 import { cast } from '../abilities/authoring.js'
 import { instructionCost, instructionLimit, type CastStep } from '../abilities/program.js'
+import { query } from '../abilities/tags.js'
 import type { WaitCondition } from '../abilities/suspension.js'
 import type { Effects } from './effects.js'
 import { problem, type Ability, type Destination, type Price, type Step } from './model.js'
@@ -178,6 +179,10 @@ export function lowerAbility(recipe: Ability, effects: Effects, prefix: SourcePa
     recipe.id,
     {
       ...(recipe.name && { displayName: recipe.name }),
+      ...(recipe.assetTags && { assetTags: recipe.assetTags }),
+      ...(recipe.unlessTargetHas && {
+        targetRequirements: query({ op: 'None', tags: recipe.unlessTargetHas }),
+      }),
       ...(recipe.whileCasting && { ownedTags: recipe.whileCasting }),
       ...(costs.length && { costs }),
       ...(cooldown && { cooldown }),
