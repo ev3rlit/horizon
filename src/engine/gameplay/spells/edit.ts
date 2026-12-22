@@ -7,38 +7,50 @@ import {
   identifier,
   problem,
   readAbility,
+  stepKind,
   stepSchema,
   type Ability,
+  type Immutable,
   type Parts,
   type Step,
 } from './model.js'
 
 const count = z.strictObject({ kind: z.literal('repeatCount'), count: z.int().min(1).max(512) })
 const label = z.strictObject({ kind: z.literal('label'), label: identifier })
-const byKind = z.strictObject({ kind: z.literal('step'), step: z.string().min(1) })
+const byKind = z.strictObject({ kind: z.literal('step'), step: stepKind })
 const selector = z.discriminatedUnion('kind', [count, label, byKind])
 const scale = z.strictObject({ kind: z.literal('multiply'), factor: z.number().positive() })
+const replacement = z.strictObject({ kind: z.literal('replace'), match: selector, value: stepSchema })
+const countReplacement = z.strictObject({ kind: z.literal('replaceCount'), match: count, value: count })
+const modification = z.strictObject({ kind: z.literal('modify'), match: selector, operation: scale })
+const removal = z.strictObject({ kind: z.literal('remove'), match: selector })
+const addition = z.strictObject({
+  kind: z.literal('append'),
+  to: z.enum(['steps', 'onComplete']),
+  steps: z.array(stepSchema).min(1),
+})
 export const editSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('name'), value: z.string().trim().min(1) }),
-  z.strictObject({ kind: z.literal('replaceCount'), match: count, value: count }),
-  z.strictObject({ kind: z.literal('replace'), match: selector, value: stepSchema }),
-  z.strictObject({ kind: z.literal('modify'), match: selector, operation: scale }),
-  z.strictObject({ kind: z.literal('remove'), match: selector }),
-  z.strictObject({
-    kind: z.literal('append'),
-    to: z.enum(['steps', 'onComplete']),
-    steps: z.array(stepSchema).min(1),
-  }),
+  countReplacement,
+  replacement,
+  modification,
+  removal,
+  addition,
 ])
 export type Selector = Readonly<z.infer<typeof selector>>
-export type Edit = Readonly<z.infer<typeof editSchema>>
-type Count = z.infer<typeof count>
+export type Edit = Immutable<z.infer<typeof editSchema>>
+type EditOf<K extends Edit['kind']> = Extract<Edit, { kind: K }>
+type Count = Readonly<z.infer<typeof count>>
+type Scale = Readonly<z.infer<typeof scale>>
 type SelectorInput = Selector | typeof damage | typeof change
 
-export const repeatCount = (value: number) => checked(count, { kind: 'repeatCount', count: value })
-export const byLabel = (value: string) => checked(label, { kind: 'label', label: value })
-export const byStep = (kind: Step['kind']) => checked(byKind, { kind: 'step', step: kind })
-export const multiply = (factor: number) => checked(scale, { kind: 'multiply', factor })
+export const repeatCount = (value: number): Count =>
+  checked(count, { kind: 'repeatCount', count: value })
+export const byLabel = (value: string): Readonly<z.infer<typeof label>> =>
+  checked(label, { kind: 'label', label: value })
+export const byStep = (kind: Step['kind']): Readonly<z.infer<typeof byKind>> =>
+  checked(byKind, { kind: 'step', step: kind })
+export const multiply = (factor: number): Scale => checked(scale, { kind: 'multiply', factor })
 export const readEdit = (input: unknown): Edit => checked(editSchema, input)
 
 // Function references are conveniences only at this boundary. No callback
@@ -48,19 +60,22 @@ function select(input: SelectorInput) {
   if (input === change) return byStep('change')
   return checked(selector, input)
 }
-export function replace(match: Count, value: Count): Edit
-export function replace(match: SelectorInput, value: Step): Edit
+export function replace(match: Count, value: Count): EditOf<'replaceCount'>
+export function replace(match: SelectorInput, value: Step): EditOf<'replace'>
 export function replace(input: SelectorInput, value: Count | Step): Edit {
   const match = select(input)
-  return readEdit({ kind: value.kind === 'repeatCount' ? 'replaceCount' : 'replace', match, value })
+  return value.kind === 'repeatCount'
+    ? checked(countReplacement, { kind: 'replaceCount', match, value })
+    : checked(replacement, { kind: 'replace', match, value })
 }
-export const modify = (match: SelectorInput, operation: z.infer<typeof scale>) =>
-  readEdit({ kind: 'modify', match: select(match), operation })
-export const remove = (match: SelectorInput) => readEdit({ kind: 'remove', match: select(match) })
-export const append = (action: Step | ReturnType<typeof onComplete>) =>
+export const modify = (match: SelectorInput, operation: Scale): EditOf<'modify'> =>
+  checked(modification, { kind: 'modify', match: select(match), operation })
+export const remove = (match: SelectorInput): EditOf<'remove'> =>
+  checked(removal, { kind: 'remove', match: select(match) })
+export const append = (action: Step | ReturnType<typeof onComplete>): EditOf<'append'> =>
   action.kind === 'onComplete'
-    ? readEdit({ kind: 'append', to: 'onComplete', steps: action.steps })
-    : readEdit({ kind: 'append', to: 'steps', steps: [action] })
+    ? checked(addition, { kind: 'append', to: 'onComplete', steps: action.steps })
+    : checked(addition, { kind: 'append', to: 'steps', steps: [action] })
 
 function matches(step: Step, match: Selector) {
   switch (match.kind) {

@@ -113,21 +113,28 @@ export type Step =
     }
   | { readonly kind: 'named'; readonly label: string; readonly step: Step }
 
-export const stepSchema: z.ZodType<Step> = z.lazy(() =>
-  z.discriminatedUnion('kind', [
-    ...actions,
-    apply,
-    z.strictObject({ kind: z.literal('sequence'), steps: z.array(stepSchema).min(1) }),
-    z.strictObject({ kind: z.enum(['parallel', 'race']), steps: z.array(stepSchema).min(2).max(64) }),
-    z.strictObject({ kind: z.literal('repeat'), count, steps: z.array(stepSchema).min(1) }),
-    z.strictObject({
-      kind: z.literal('transaction'),
-      payment: pay,
-      steps: z.array(stepSchema).min(1),
-      onInterrupt: refund.optional(),
-    }),
-    z.strictObject({ kind: z.literal('named'), label: identifier, step: stepSchema }),
-  ]),
+export const stepSchema: z.ZodType<Step> = z.lazy(() => stepUnion)
+const stepUnion = z.discriminatedUnion('kind', [
+  ...actions,
+  apply,
+  z.strictObject({ kind: z.literal('sequence'), steps: z.array(stepSchema).min(1) }),
+  z.strictObject({ kind: z.enum(['parallel', 'race']), steps: z.array(stepSchema).min(2).max(64) }),
+  z.strictObject({ kind: z.literal('repeat'), count, steps: z.array(stepSchema).min(1) }),
+  z.strictObject({
+    kind: z.literal('transaction'),
+    payment: pay,
+    steps: z.array(stepSchema).min(1),
+    onInterrupt: refund.optional(),
+  }),
+  z.strictObject({ kind: z.literal('named'), label: identifier, step: stepSchema }),
+])
+// Derive the selector vocabulary from the same discriminants as the
+// authoring format. Editors can offer every supported step without a
+// second, independently maintained list of strings.
+export const stepKind = z.enum(
+  stepUnion.options.flatMap<Step['kind']>(({ shape: { kind } }) =>
+    'options' in kind ? kind.options : [kind.value],
+  ),
 )
 const origin = z.strictObject({
   from: identifier,

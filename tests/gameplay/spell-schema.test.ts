@@ -89,6 +89,9 @@ test('exported schemas are consumable by an independent JSON Schema validator', 
   assert.equal(validate({ ...recipe, steps: [{ kind: 'cue', tag: 'Bell', debug: true }] }), false)
   assert.equal(edit(serial(s.modify(s.damage, s.multiply(1.5)))), true, ajv.errorsText(edit.errors))
   assert.equal(edit({ kind: 'remove', match: { kind: 'invalid' } }), false)
+  assert.equal(edit({ kind: 'remove', match: { kind: 'step', step: 'damge' } }), false)
+  for (const k of ['race', 'parallel', 'damage', 'transaction', 'named'] as const)
+    assert.equal(edit(serial(s.remove(s.byStep(k)))), true)
   function serial(data: unknown) {
     return JSON.parse(JSON.stringify(data))
   }
@@ -103,6 +106,22 @@ test('authoring functions preserve their concrete node types for tooling', () =>
   assert.equal(s.change('Coins', -1).delta, -1)
   assert.equal(s.after(s.seconds(1)).until.seconds, 1)
   assert.equal(s.onEvent('Hit').until.tag, 'Hit')
+  assert.equal(s.modify(s.damage, s.multiply(1.5)).operation.factor, 1.5)
+  assert.equal(s.replace(s.repeatCount(3), s.repeatCount(5)).value.count, 5)
+  assert.equal(s.append(s.onComplete(hit)).steps[0].kind, 'damage')
+})
+test('serialized selectors reject misspelled steps where the edit is read', () => {
+  const invalid = { kind: 'remove', match: { kind: 'step', step: 'damge' } }
+  assert.throws(
+    () => s.readEdit(invalid),
+    (error) => {
+      assert.ok(error instanceof EngineFault)
+      assert.deepEqual(error.path, ['match', 'step'])
+      return true
+    },
+  )
+  const edit = s.modify(s.damage, s.multiply(1.5))
+  assert.ok(Object.isFrozen(edit.operation) && Object.isFrozen(edit.match))
 })
 // Negative contracts compile along with regular consumers.
 if (false) {
@@ -120,6 +139,12 @@ if (false) {
   s.after(s.seconds(1)).until.seconds = 5
   // @ts-expect-error nested steps are immutable as well
   s.repeat(2, ready).steps.push(ready)
+  // @ts-expect-error edit operations are frozen along with the selection
+  s.modify(s.damage, s.multiply(1.5)).operation.factor = 2
+  // @ts-expect-error the appended block cannot be changed through the edit
+  s.append(s.onComplete(ready)).steps.push(ready)
+  // @ts-expect-error selectors name actual step kinds
+  s.byStep('damge')
   // @ts-expect-error a missing payment cannot be silently inferred
   s.transaction(ready, s.change(s.self(), 'Time', 2))
   // @ts-expect-error a race requires at least two arms
