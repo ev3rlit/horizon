@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
+import { lastSimulationTick } from '../src/engine/chrono/ticks'
 import { at, component, emit, entity, game, increment, seconds, when } from '../src/engine/composition'
 import { compileWorlds, compileWorldsResult, deriveWorld, type WorldProject } from '../src/engine/worlds'
 
@@ -140,4 +141,78 @@ test('sub-microsecond frame remainders survive repeated fractional host deltas',
   assert.equal(live.inspect(a).elapsed, 8333333)
   assert.equal(live.inspect(a).steps, 500)
   live.close()
+})
+
+test('manual steps on a variable clock use rational intervals even after an irregular frame and restore', () => {
+  const live = compileWorlds({
+    version: 1,
+    definitions: [{ id: 'field', game: arena, clock: { mode: 'variable', hz: 60 } }],
+  }).create()
+  try {
+    const a = live.instantiate('field', 'A')
+    live.start(a)
+    live.advance(0.123456)
+    live.pause(a)
+    live.step(a, 17)
+    const b = live.restore(live.snapshot(a), 'B')
+    live.step(a, 43)
+    for (let i = 0; i < 43; i++) live.step(b)
+    assert.equal(live.snapshot(a).simulation.tick, 1_123_456)
+    assert.deepEqual(live.snapshot(a), live.snapshot(b))
+  } finally {
+    live.close()
+  }
+})
+
+test('no manual step may commit inputs or outputs if its remaining clock range is too small', () => {
+  const live = compileWorlds(project).create()
+  try {
+    const a = live.instantiate('play', 'A')
+    live.start(a)
+    // Fund time but do not consume it yet. Check the entire manual batch
+    // before the first tick and keep the existing owner's save restorable.
+    live.advance((lastSimulationTick - 100_000) / 1e6, 'virtual', { maxSteps: 0 })
+    live.pause(a)
+    const events: string[] = []
+    live.subscribe(a, (msg) => events.push(msg.output.name))
+    const before = live.snapshot(a)
+    assert.throws(() => live.step(a, 60), /world.time/)
+    assert.deepEqual(events, [])
+    assert.deepEqual(live.snapshot(a), before)
+    assert.deepEqual(live.snapshot(live.restore(before, 'B')), before)
+  } finally {
+    live.close()
+  }
+})
+
+test('non-numeric wall intervals cannot be coerced into funded time', () => {
+  const live = compileWorlds(project).create()
+  try {
+    const a = live.instantiate('play', 'A')
+    live.start(a)
+    for (const value of [true, '1', null, NaN, Infinity])
+      assert.throws(() => live.advance(value as number), /world.time/)
+    assert.equal(live.inspect(a).elapsed, 0)
+  } finally {
+    live.close()
+  }
+})
+
+test('large discarded intervals saturate the metric without corrupting future saves', () => {
+  const live = compileWorlds({
+    version: 1,
+    definitions: [{ id: 'field', game: arena, execution: { catchUp: 'discard' } }],
+  }).create()
+  try {
+    const a = live.instantiate('field', 'A')
+    live.start(a)
+    for (let i = 0; i < 2; i++) assert.deepEqual(live.advance(5e9, 'virtual', { maxSteps: 0 }), [])
+    assert.equal(live.inspect(a).discarded, Number.MAX_SAFE_INTEGER)
+    const b = live.restore(live.snapshot(a), 'B')
+    live.advance(1)
+    assert.deepEqual(live.snapshot(a), live.snapshot(b))
+    assert.equal(live.inspect(a).steps, 60)
+  } finally {
+    live.close()
+  }
 })

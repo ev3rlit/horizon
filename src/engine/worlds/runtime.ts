@@ -362,6 +362,7 @@ export class WorldRuntime<T = unknown> {
       if (world.clock.policy.source === 'manual') world.require('step', 'running', 'paused')
       else world.require('step', 'paused')
       if (!Number.isSafeInteger(count) || count < 1 || count > 1_000_000) reject('steps', handle)
+      if (!world.clock.canStep(count)) reject('time', handle, 'step')
       for (let i = 0; i < count; i++) world.tick(true)
     })
   }
