@@ -76,11 +76,7 @@ test('a derived movement stage can be replaced independently of grants, battles 
     ...program,
     clock: {
       ...clock,
-      before: clock.before.map((step) =>
-        'stage' in step && step.stage === 'Movement'
-          ? rows.stage('Movement', rows.emit('Still', rows.read('tick')))
-          : step,
-      ),
+      before: rows.replaceStage(clock.before, 'Movement', rows.emit('Still', rows.read('tick'))),
     },
   })
   for (const p of [plan, variant, plan]) {

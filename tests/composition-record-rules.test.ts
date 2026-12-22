@@ -85,6 +85,7 @@ test('composition preserves the original, rejects impure views, bad links and ou
     op('debit', 1),
     op('double'),
     op('absent'),
+    op('add', 1, 'bad'),
     read('job.id'),
     read('state.missing'),
     r.view('bad'),
@@ -92,4 +93,33 @@ test('composition preserves the original, rejects impure views, bad links and ou
     assert.throws(() => plan({ ...program, views: { ...program.views, bad: invalid } }))
   assert.throws(() => plan({ ...program, commands: { x: [r.remove('total', 1)] } }))
   assert.throws(() => plan({ ...program, commands: { x: [r.invoke('double', 1)] } }))
+})
+
+test('stage edits are scoped and failures retain their nested declaration path', () => {
+  const original = program.clock!.before
+  assert.throws(() => r.replaceStage(original, 'lost'))
+  assert.throws(() => r.replaceStage([...original, ...original], 'consume'))
+  const nested = r.replaceStage(original, 'consume', r.stage('bad', r.remove('jobs', 42)))
+  const p = plan({ ...program, commands: { dispatch: nested } })
+  const run = p.create()
+  assert.throws(() => run.processor(machine).command('dispatch'), {
+    path: ['consume', 'bad'],
+  })
+  assert.deepEqual(run.processor(machine).state, state)
+  run.dispose()
+})
+test('observers cannot execute another command or snapshot half a rule', () => {
+  const p = plan({ ...program, commands: { start: [r.emit('notice', 1), r.set('running', true)] } })
+  let checked = false
+  const run = p.create({
+    onNotice() {
+      assert.throws(() => run.processor(machine).command('start'))
+      assert.throws(() => run.snapshot())
+      checked = true
+    },
+  })
+  assert.ok(run.processor(machine).command('start'))
+  assert.ok(checked)
+  assert.equal(run.processor(machine).state.running, true)
+  run.dispose()
 })

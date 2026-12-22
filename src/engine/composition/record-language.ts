@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { qualifiedId } from '../identifier.js'
-import { id, type DataValue } from './schema.js'
+import { id } from './schema.js'
 
 // A lexical row is borrowed for a single iteration. Only explicit effects
 // can write a table or dispatch a command through a registered port.
@@ -115,4 +115,11 @@ export const invoke = (invoke: string, ...args: Value[]): Effect => ({ invoke, a
 export const capture = (as: string, invoke: string, ...args: Value[]): Effect => ({ invoke, args, as })
 export const emit = (emit: string, value: Value): Effect => ({ emit, value })
 export const stage = (stage: string, ...effects: Effect[]): Effect => ({ stage, do: effects })
-export type Constants = Record<string, DataValue>
+
+/** Replace exactly one sibling stage. The resulting list can be edited again
+ * or nested in any block. Refuse silent no-ops and ambiguous edits. */
+export function replaceStage(source: readonly Effect[], name: string, ...body: Effect[]): Effect[] {
+  const matches = source.filter((item) => 'stage' in item && item.stage === name)
+  if (matches.length !== 1) throw Error('Expected one stage ' + name)
+  return source.map((item) => (item === matches[0] ? stage(name, ...body) : item))
+}

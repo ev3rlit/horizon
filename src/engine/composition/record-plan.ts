@@ -1,3 +1,5 @@
+import { asIssue, EngineFault, issue } from '../result.js'
+import { synchronous } from './command-boundary.js'
 import type { Value, Effect, Program } from './record-language.js'
 import type { Processor, ProcessorDependencies } from './processor.js'
 
@@ -90,7 +92,8 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
   function column(key: string, write = false, table = false) {
     if (!Object.hasOwn(initial, key) || (table && !Array.isArray(initial[key])))
       throw Error('Unknown column ' + key)
-    ;(write ? writes : reads).add(id + '.' + key)
+    const dependencies = write ? writes : reads
+    dependencies.add(id + '.' + key)
   }
   function external(name: string, kind: Port['kind'], args: Eval[]): Eval {
     const p = named(ports, name)
@@ -208,6 +211,11 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
     if (!Object.hasOwn(operations, node.op)) return external(node.op, 'query', args)
     const fn = operations[node.op]
     if (fn.length !== args.length) throw Error('Invalid arity ' + node.op)
+    if (!['get', 'eq', 'not', 'concat', 'length'].includes(node.op)) {
+      for (const input of node.args) {
+        if (input === null || typeof input !== 'object') number(input)
+      }
+    }
     return (f) => {
       const v = args.length === 1 ? fn(args[0](f)) : fn(args[0](f), args[1](f))
       return typeof v === 'number' ? number(v) : v
@@ -216,7 +224,23 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
   function block(nodes: Effect[], outer: Scope = new Map()): Eval {
     const scope = new Map(outer)
     const steps = nodes.map((node): Eval => {
-      if ('stage' in node) return block(node.do, scope)
+      if ('stage' in node) {
+        const body = block(node.do, scope)
+        return (f) => {
+          try {
+            return body(f)
+          } catch (error) {
+            const cause = asIssue(error)
+            throw new EngineFault(
+              issue('records.stage', {
+                path: [node.stage, ...cause.path],
+                context: { processor: id, tick: f.tick },
+                cause,
+              }),
+            )
+          }
+        }
+      }
       if ('when' in node) {
         const condition = expr(node.when, scope),
           yes = block(node.then, scope),
@@ -298,7 +322,7 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
   return {
     dependencies: { reads: [...reads], writes: [...writes], emits: [...emits] },
     open(get: Getter, state: Row, seed: number, emit: Frame['emit']) {
-      const calls = links.map((p) => p.open(get))
+      const calls = links.map((p) => synchronous(p.open(get)))
       const frame = (tick: number, input?: unknown): Frame => ({
         tick,
         input,

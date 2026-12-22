@@ -46,12 +46,22 @@ export function rules<T extends object>(book: ReturnType<typeof records<T>>, por
           const next = (tick: number) =>
             interval && current().active(tick) ? tick + interval - (tick % interval) : null
           let due: number | undefined
+          let executing = false
+          function execute<U>(operation: () => U): U {
+            if (executing) throw Error('Reentrant rule execution ' + id)
+            executing = true
+            try {
+              return operation()
+            } finally {
+              executing = false
+            }
+          }
           return {
             api: {
               state,
               events,
               read: (name, input) => current().read(name, now(), input),
-              command: (name, input) => current().command(name, now(), input),
+              command: (name, input) => execute(() => current().command(name, now(), input)),
               step() {
                 const tick = next(now())
                 if (tick !== null) host.simulation().advanceToTick(tick)
@@ -75,7 +85,7 @@ export function rules<T extends object>(book: ReturnType<typeof records<T>>, por
                 const old = now()
                 if (next(old) !== tick) return
                 return () => {
-                  current().before(old)
+                  execute(() => current().before(old))
                   due = tick
                 }
               },
@@ -83,11 +93,11 @@ export function rules<T extends object>(book: ReturnType<typeof records<T>>, por
                 if (due === tick)
                   return () => {
                     due = undefined
-                    current().after(tick)
+                    execute(() => current().after(tick))
                   }
               },
             }),
-            save: () => backing.save(),
+            save: () => execute(() => backing.save()),
             dispose() {
               live = undefined
               events.length = 0
