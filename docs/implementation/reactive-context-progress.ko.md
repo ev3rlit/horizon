@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 03:08 KST · 6단계 · 자원 변형 선택 통과
+
+- `variant`가 유한한 조건 조합을 검사하고 구체성 → 우선순위 → 대체 순으로 기존 `select` 식에 결합한다. 가장 높은 순위가 같으면 해당 선언 경로와 일치한 조합을 빌드 오류로 돌려준다. 예제 이미지에 언어와 품질 축을 사용했다.
+- `node --import tsx --test tests/context-{variants,inventory,presentation}.test.ts` 14/14, 대상 타입 검사 통과(`red-variants.log`, `stage6-variants.log`). macOS의 `say`는 샌드박스에서 0초 WAV를 반환했다. 로컬 음성 서비스 접근을 허용해 Yuna 1.729초를 확인했다. 합성본은 로컬 증거 폴더에만 둔다.
+- 다음은 `node examples/reactive-context/build.mjs`로 독립 실행 예제를 생성해 실제 폰트·이미지·음성 로더와 화면을 검사한다.
+
 ## 2026-12-23 03:06 KST · 5단계 · 게임 질의와 세 화면 통합 통과
 
 - `examples/reactive-context`의 Forge 게임에서 `iron_sword` 수량 뷰 하나를 구독한다. `localizeUI`로 같은 원문·참조를 공개 선언과 기존 UI 트리로 낮추고 `bindScreen`이 화면당 한 번 구독한다. Screen과 Canvas가 같은 버전의 글자 배치·포커스·접근성 이름·입력 영역을 사용한다.
