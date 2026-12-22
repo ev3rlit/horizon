@@ -1,3 +1,4 @@
+import { upgradeSave } from './saves.ts'
 import assert from 'node:assert/strict'
 import { checkpoint, reference, restoreTrials } from '../../scripts/restore-trials.mjs'
 import { harbor } from './harbor.ts'
@@ -15,10 +16,15 @@ restoreTrials(973, ({ seed, pick, at, compare }) => {
   function reload() {
     consume()
     const previous = resumed.run
-    resumed = harbor(checkpoint(live.run, previous))
+    const original = JSON.parse(JSON.stringify(live.run.snapshot()))
+    const migrated = { snapshot: () => upgradeSave(original) }
+    // Check all state before replacing the branch, then exercise the original
+    // on-disk format through the same loader as the browser.
+    const checked = checkpoint(migrated, previous)
+    resumed = harbor(process.env.EVERLIGHT_BASELINE ? original : checked)
     previous.dispose()
     assert.equal(resumed.events.length, 0)
-    compare(live.run, resumed.run)
+    compare(migrated, resumed.run)
     assert.deepEqual(aim(resumed), aim(live))
   }
   try {

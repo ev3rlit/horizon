@@ -1,3 +1,4 @@
+import { upgradeSave } from './saves'
 import type { Lane, Point } from './chart'
 import { abilities, book, plan, voyageSeed, type Order, type Ship, type Tower } from './charter'
 import type { Formation } from './fleets'
@@ -32,7 +33,7 @@ export function harbor(snapshot?: unknown, seed = 73, compiled = plan) {
   const run =
     snapshot === undefined
       ? compiled.create({ seed: voyageSeed.parse(seed) })
-      : compiled.restore(snapshot)
+      : compiled.restore(upgradeSave(snapshot))
   const api = run.processor(abilities),
     session = run.processor(book),
     state = session.state

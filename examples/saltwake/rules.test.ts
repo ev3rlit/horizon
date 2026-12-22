@@ -97,3 +97,25 @@ test('a derived movement stage can be replaced independently of grants, battles 
     }
   }
 })
+
+test('loading v1 records retains full plan validation and never edits the original save', () => {
+  const h = harbor()
+  h.start()
+  h.tick()
+  const old = JSON.parse(JSON.stringify(h.run.snapshot()))
+  const harborPart = old.game.processors.find((p: { id: string }) => p.id === 'Harbor')
+  harborPart.parameters = harborPart.parameters.initial
+  const untouched = structuredClone(old)
+  const restored = harbor(old)
+  assert.deepEqual(restored.run.snapshot(), h.run.snapshot())
+  assert.deepEqual(old, untouched)
+  restored.run.dispose()
+  harborPart.parameters.kills = 12
+  assert.throws(() => harbor(old))
+  const tampered = JSON.parse(JSON.stringify(h.run.snapshot()))
+  tampered.game.processors.find(
+    (p: { id: string }) => p.id === 'Harbor',
+  ).parameters.program.clock.after = []
+  assert.throws(() => harbor(tampered))
+  h.run.dispose()
+})
