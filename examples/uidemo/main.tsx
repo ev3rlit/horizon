@@ -1,3 +1,5 @@
+import { Collection, Reveal, RecruitLinks } from './collection-view'
+import { collect } from './collection'
 import { Office, MenuLinks, Quantity } from './office'
 import { purchase } from './economy'
 import { createRoot } from 'react-dom/client'
@@ -113,6 +115,10 @@ function Lobby() {
             <Users />
             대원
           </Link>
+          <Link to={21}>
+            <Mail />
+            모집
+          </Link>
           <Link to={25} dot={!!(mail.unread || mail.ready)}>
             <Mail />
             우편함
@@ -131,6 +137,7 @@ function Dialog({ w }: { w: Screen }) {
   const key = nav.top(s.h).key,
     item = w.item,
     close = () => back(s)
+  if (w.id === 'U07') return <Reveal />
   if (w.layer === 'transition')
     return (
       <div className="transitionView">
@@ -192,7 +199,7 @@ function Dialog({ w }: { w: Screen }) {
                   return true
                 }
                 if (o.op === 'buy') return purchase(s, o.index!, o.n!)
-                return false
+                return collect(s, o)
               })
             }
           >
@@ -201,6 +208,8 @@ function Dialog({ w }: { w: Screen }) {
         </div>
       ) : (
         <>
+          {w.id === 'U03' && w.lines?.map((line) => <p key={line}>{line}</p>)}
+          {w.id === 'U04' && w.hero !== undefined && <RecruitLinks />}
           {w.id === 'U05' && <Quantity w={w} />}
           {w.id === 'U04' &&
             !item &&
@@ -335,6 +344,8 @@ function App() {
             <Travel />
           ) : id >= 6 && id <= 8 ? (
             <Personnel />
+          ) : (id >= 9 && id <= 13) || id === 21 || id === 22 ? (
+            <Collection />
           ) : (
             <Office />
           )}

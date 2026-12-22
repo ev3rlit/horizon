@@ -30,7 +30,7 @@ const status = ['가속', '보호', '치료', '침묵', '표식', '파쇄', '기
 const attributes = ['Haste', 'Guard', 'Health', 'Silence', 'Mark', 'Break', 'Health', 'Clean']
 function skill({ id, skill }: Fighter) {
   const value = potency(id, skill),
-    duration = [3, 1.75, 0, value, 4, 5, 0, value][id]
+    duration = [3, 2, 0, value, 4, 5, 0, value][id]
   const mod = contribution('Buff' + id, attributes[id], id === 6 ? -value : value, {
     ...(duration ? { duration, grantedTags: ['State.' + status[id]] } : {}),
     ...(id === 7 ? { removeEffectsQuery: harmful, immunity: harmful } : {}),

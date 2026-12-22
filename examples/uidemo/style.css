@@ -740,3 +740,24 @@ article {
 .dock .flex > .btn {
   padding-inline: 0.45em;
 }
+.locked .portrait img {
+  filter: brightness(0) opacity(0.42);
+}
+.reveal {
+  max-height: 94dvh;
+  width: min(76vw, 50em);
+  padding: 2vh 5vw;
+  animation: enter 0.4s;
+}
+.reveal .poster {
+  height: 80vh;
+}
+.p22 .card {
+  width: 17%;
+}
+.p22 .card .portrait {
+  aspect-ratio: 1/1.05;
+}
+.p22 .sheet {
+  padding: 2em;
+}
