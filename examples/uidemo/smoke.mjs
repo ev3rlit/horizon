@@ -99,7 +99,10 @@ async function session(width, height, mode = 'click', fixtureId) {
   }
   const snap = async (name) => {
     await log()
-    await page.screenshot({ path: resolve(out, width + '-' + name + '.png'), animations: 'disabled' })
+    await page.screenshot({
+      path: resolve(out, page.viewportSize().width + '-' + name + '.png'),
+      animations: 'disabled',
+    })
   }
   const data = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), slot)
   return { context, page, click, snap, data, wait, log }
@@ -111,25 +114,20 @@ async function A(width, height, mode) {
   await wait('U11')
   await page.waitForSelector('[data-ui="U11"]', { state: 'detached' })
   await snap('lobby')
-  results['styling' + width] = await page.evaluate(() =>
-    ['.dock .flex', '.dock .primary', '.lobbytop'].map((selector) => {
-      const style = getComputedStyle(document.querySelector(selector))
-      return [style.display, style.gap, style.backgroundColor, style.fontSize]
-    }),
-  )
-  for (const id of [
-    'to6',
-    'sort',
-    'hero0',
-    'to8',
-    'train',
-    'source',
-    'source1',
-    'party',
-    'ready',
-    'launch',
-  ])
-    await click(id)
+  const styles = (selectors) =>
+    page.evaluate(
+      (list) =>
+        list.map((selector) => {
+          const style = getComputedStyle(document.querySelector(selector))
+          return [style.display, style.gap, style.backgroundColor, style.fontSize]
+        }),
+      selectors,
+    )
+  results['styling' + width] = await styles(['.dock .flex', '.dock .primary', '.lobbytop'])
+  for (const id of ['to6', 'sort', 'hero0']) await click(id)
+  await snap('detail')
+  results['detail' + width] = await styles(['.dossier', '.crew-strip', '#to8'])
+  for (const id of ['to8', 'train', 'source', 'source1', 'party', 'ready', 'launch']) await click(id)
   await wait('U14')
   seen.add('U14')
   seen.add('U11')
@@ -161,8 +159,9 @@ async function journey() {
     for (const id of ids) await click(id)
   }
   await snap('new')
+  await click('new')
+  await snap('lobby')
   await chain(
-    'new',
     'talk',
     'close',
     'to25',
@@ -329,7 +328,9 @@ async function tour() {
   await click('apply')
   await snap('large')
   const tones = await page.evaluate(() => window.tones)
-  await chain('to6', 'hero0', 'to10')
+  await chain('to6', 'hero0')
+  await snap('detail-large')
+  await click('to10')
   assert.equal(await page.evaluate(() => window.tones), tones)
   await snap('large-text')
   await click('home')
@@ -373,6 +374,8 @@ async function tour() {
   await chain('to5', 'english', 'apply')
   assert.match(await page.locator('#to14').innerText(), /Depart/)
   await snap('english')
+  await chain('duty', 'nextCrew')
+  await snap('detail-english')
   await context.close()
 }
 async function profile() {
@@ -472,6 +475,82 @@ async function loadTest() {
   await context.close()
 }
 
+async function dutyRoster() {
+  const { context, page, click, snap, data } = await session(844, 390, 'touch')
+  const g = fixture('D')
+  g.crew = Array.from({ length: 8 }, (_, id) => ({ ...g.crew[0], id }))
+  g.cleared = 3
+  g.crew[7].lv = 5
+  g.equipment[0] = 7
+  g.profile.name = '해안선의우체국국장입니다'
+  await page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [slot, save(create(g, 2))])
+  await page.reload()
+  await click('continue')
+  await click('to5')
+  await click('large')
+  await click('reduced')
+  await click('apply')
+  await click('quick26')
+  await click('home')
+  await click('quick24')
+  await click('home')
+  assert.match(await page.locator('#to14').innerText(), /등불 언덕/)
+  await click('to14')
+  assert.equal(await page.locator('.route .on').getAttribute('id'), 'stop3')
+  await click('home')
+  await click('duty')
+  await click('prevCrew')
+  assert.equal(await page.locator('.crew-strip [aria-pressed=true]').getAttribute('id'), 'crew7')
+  assert.deepEqual(await page.locator('dd').allTextContents(), ['28', '115'])
+  assert.match(await page.locator('#to9').getAttribute('class'), /priority/)
+  await snap('crew-eight')
+  await click('nextCrew')
+  assert.equal(await page.locator('.crew-strip [aria-pressed=true]').getAttribute('id'), 'crew0')
+  for (const m of g.crew) {
+    await click('crew' + m.id)
+    assert.equal((await data()).pages.at(-1).route.hero, m.id)
+    const name = await page.locator('.print img').getAttribute('alt')
+    assert.ok((await page.locator('h2').innerText()).includes(name))
+    assert.deepEqual(
+      await page.evaluate(() =>
+        [...document.querySelectorAll('section button')]
+          .filter((b) => {
+            const r = b.getBoundingClientRect()
+            return (
+              r.left < 0 ||
+              r.right > innerWidth ||
+              r.top < 0 ||
+              r.bottom > innerHeight ||
+              b.scrollWidth > b.clientWidth + 1 ||
+              b.scrollHeight > b.clientHeight + 1
+            )
+          })
+          .map((b) => b.id || b.getAttribute('aria-label')),
+      ),
+      [],
+    )
+    if (m.id) await click('assign')
+    await click('home')
+    assert.ok((await page.locator('#duty').innerText()).includes(name))
+    assert.equal((await data()).game.profile.lead, m.id)
+    await click('duty')
+    assert.equal((await data()).pages.at(-1).route.hero, m.id)
+  }
+  await page.reload()
+  await click('continue')
+  await page.waitForSelector('[data-ui="U11"]', { state: 'detached' })
+  assert.equal(await page.locator('.crew-strip [aria-pressed=true]').getAttribute('id'), 'crew7')
+  await click('to11')
+  assert.equal((await data()).pages.at(-1).route.hero, 7)
+  await click('home')
+  assert.equal((await data()).game.profile.lead, 7)
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await click('duty')
+  await snap('detail')
+  results.duty = { crew: g.crew.length, restoredLead: 7, selectedStation: 3 }
+  await context.close()
+}
+
 async function boundaries() {
   const { context, page, click, data } = await session(1280, 720, 'click', 'B')
   await click('continue')
@@ -508,6 +587,7 @@ try {
       ).readFile(resolve(process.env.GAME_OUTPUT, '../runs/results.json'), 'utf8'),
     )
     assert.deepEqual(previous.results.styling1280, results.styling1280)
+    assert.deepEqual(previous.results.detail1280, results.detail1280)
     console.log('Development and standalone CSS matched')
   } else {
     const checks = await Promise.allSettled([
@@ -522,6 +602,7 @@ try {
     assert.ok(checks.every((x) => x.status === 'fulfilled'))
     await profile()
     await loadTest()
+    await dutyRoster()
     console.log([...seen].sort(), results)
     assert.equal(seen.size, 43)
     assert.deepEqual(errors, [])

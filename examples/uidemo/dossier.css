@@ -29,6 +29,13 @@
   background: var(--carbon);
   color: white;
 }
+.p7.large header small {
+  display: none;
+}
+.p7 header h3 {
+  max-width: 15vw;
+  font-size: min(1.36em, 2.05vw);
+}
 .p7 header small {
   font-family: var(--rail-font);
   color: #536372;
