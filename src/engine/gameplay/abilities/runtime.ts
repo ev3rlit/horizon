@@ -2203,6 +2203,27 @@ export class AbilitySystem {
     this.alive()
     return this.#state.attributes[id]?.current ?? fail('MissingAttribute', id)
   }
+  /** Read-only projections never allocate an operation ID or dispatch notifications. */
+  readTagCount(value: string) {
+    this.alive()
+    return this.tagCounts().get(this.#tag(value)) ?? 0
+  }
+  readGrants(query: { definition?: string; tag?: string } = {}) {
+    this.alive()
+    if (query.tag !== undefined) this.#tag(query.tag)
+    const grants: Handle<'Ability'>[] = []
+    for (const g of this.#state.grants.values()) {
+      if (query.definition && g.definition.id !== query.definition) continue
+      if (
+        query.tag &&
+        !matches(g.definition.id, query.tag) &&
+        !g.definition.data.assetTags.some((t) => matches(t, query.tag!))
+      )
+        continue
+      grants.push(g.handle)
+    }
+    return grants
+  }
   resourcesInUse() {
     return {
       scheduled:
@@ -2640,10 +2661,10 @@ export class AbilitySystem {
     })
   }
   getTagCount(value: string): Result<number> {
-    return this.command(() => this.tagCounts().get(this.#tag(value)) ?? 0)
+    return this.command(() => this.readTagCount(value))
   }
   hasTag(value: string): Result<boolean> {
-    return this.command(() => (this.tagCounts().get(this.#tag(value)) ?? 0) > 0)
+    return this.command(() => this.readTagCount(value) > 0)
   }
   getTagStack(value: string): Result<number> {
     return this.command(() => this.#state.stacks.get(this.#tag(value)) ?? 0)
@@ -3953,17 +3974,7 @@ export class AbilitySystem {
     }
   }
   findAbilities(query: { definition?: string; tag?: string } = {}) {
-    return this.command(() => {
-      if (query.tag !== undefined) this.#tag(query.tag)
-      return [...this.#state.grants.values()]
-        .filter(
-          (g) =>
-            (!query.definition || g.definition.id === query.definition) &&
-            (!query.tag ||
-              [g.definition.id, ...g.definition.data.assetTags].some((t) => matches(t, query.tag!))),
-        )
-        .map((g) => g.handle)
-    })
+    return this.command(() => this.readGrants(query))
   }
   cancelAbilities(query: { definition?: string; tag?: string }) {
     return this.command(() => {

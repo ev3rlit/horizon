@@ -202,7 +202,7 @@ const engine = AbilityRuntime.processor()
 const plan = compileGame(kiln, { processors: [engine] })
 const run = plan.create({ seed: 317 })
 const shop = run.processor(engine).actor('Workshop')
-const start = shop.tryActivate(shop.snapshot().abilities[0].handle)
+const start = shop.tryActivate(shop.readGrants({ definition: 'Fire' })[0])
 assert.equal(start.status, 'Succeeded')
 assert.deepEqual(start.notificationErrors, [])
 run.advanceTo(0.4)
@@ -219,6 +219,7 @@ copy.dispose()
 
 - `contribution`은 한 속성에 부호 있는 값을 더합니다. 즉시 효과는 기본값을 바꾸며, 기간이 있는 효과는 기여를 회수합니다. 주기를 지정하면 해당 시각마다 실행합니다. 만료와 겹친 주기도 실행합니다. `effect`는 여러 변경, 조건, 스택, 후속 효과를 묶습니다. [휴대용 정의 스키마](gameplay/definition.schema.json)의 두 문자열 형식은 `tag`와 `extensionId`로 판정합니다. 기존 정의와의 호환성을 위해 스키마 식별자를 유지합니다. 참조와 확장 매개변수는 링크 단계에서 추가로 검사합니다.
 - `deriveAbility(content, {kind:'Effect', id:'Finish'}, 'Double', {op:'replace', path:['modifiers',0,'magnitude','value'], value:2})`는 원본과 파생본을 함께 담은 선언을 반환합니다. 경로는 정의의 `data`부터 시작합니다. `add`, `remove`, `replace`를 순서대로 실행하고 `inspectAbility`에서 부모와 변경 경로를 확인합니다. 후보가 여러 개면 ID가 필요합니다.
+- 화면을 그리거나 복원한 소유자의 기여를 확인할 때는 `read('Health')`, `readTagCount('State')`, `readGrants({ definition: 'Fire' })`를 사용합니다. 명령 번호와 난수 위치는 그대로입니다. 태그 수에는 자식 태그가 포함됩니다. 핸들은 부여한 순서로 반환하며, 아직 회수 대기 중인 능력의 활성화 가능 여부는 별도로 검사합니다. 명령 결과가 필요하면 `getTagCount`, `findAbilities`를 사용합니다.
 - `selectTargets`는 진영, 생존 속성, 반경과 구체 이동 검사를 조합합니다. `confirmTarget`이 최신 후보, 현재 실행기의 소유권과 활성화 조건을 다시 확인합니다. 이름은 선언의 식별자입니다. 동적 개체의 숫자 ID는 실행기 안에서만 유효합니다. 복원 뒤에는 새 실행기에서 핸들을 다시 조회합니다.
 - 시전 수락과 지불 확정은 분리됩니다. `commit`의 키마다 실제 소비와 쿨다운 기여를 한 번만 기록합니다. `refund`는 선언한 보상 정책과 잔액 범위 안에서 동작합니다. 지불 이후 대상 소멸로 취소되어도 이미 낸 비용은 자동으로 반환되지 않습니다. 명령 결과의 `status`, `stateCommitted`, `failures`, `notificationErrors`를 구분하세요. 여러 시점에 걸친 전체 시전을 소급 취소하지 않습니다. 영수증과 보상 키는 개체를 폐기할 때까지 남습니다.
 - 진행 중 저장하려면 `cast`의 `wait` 또는 `AbilityRegistration.continuation`을 사용합니다. 조건은 지연·태그·속성·입력·이벤트·통지·효과 종료이며 `all`은 완료한 항목을 유지합니다. `any`가 끝나면 나머지는 해제합니다. 같은 개체의 타이머는 등록 순으로 처리합니다. 시전에서 외부 리소스를 소유하거나 콜백 타이머·미결 호스트 완료·외부 난수열이 남으면 저장을 거절합니다. 외부 구독은 저장하지 않습니다. 복원한 화면은 `cues.subscribeWithSnapshot`의 지속 신호를 만든 뒤 `resume()`을 호출합니다.
