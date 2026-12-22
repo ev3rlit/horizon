@@ -54,7 +54,7 @@ npm --prefix examples/foxglove run playtest
 npm --prefix examples/foxglove run balance
 ```
 
-빌드하면 `artifacts/foxglove/`에 정적 사이트와 오프라인 단일 파일 `Foxglove.html`을 생성합니다. 단일 파일은 브라우저에서 바로 열 수 있습니다.
+빌드하면 `artifacts/foxglove/`에 정적 사이트와 오프라인 단일 파일 `Foxglove.html`을 생성합니다. 단일 파일은 브라우저에서 바로 열 수 있습니다. 사용한 패키지와 글꼴의 라이선스는 이 파일과 같은 폴더의 `THIRD-PARTY-NOTICES.txt`에 포함됩니다. 빌드 폴더를 `GAME_OUT`으로 지정한 경우 `smoke`와 `playtest`에 `GAME_HTML`로 HTML의 절대 경로를 넘기고 `GAME_OUTPUT`으로 검사 결과를 분리하세요.
 
 모델 회귀 검사는 이식 전 메시 24개의 위치·법선·색상을 [기준값](meshes.json)과 비교합니다. 절댓값이 10⁻¹⁰ 미만인 성분은 0으로 처리합니다. 게임 단위 테스트는 강화 비용, 피해, 이동 경계, 제단, 조합, 보스와 승패 재현성을 검사합니다. 브라우저 검사는 빌드 후 설치된 Chrome으로 실행합니다. 다른 Chromium을 쓰려면 `CHROMIUM_PATH`에 실행 파일 경로를 지정합니다. 오프라인 시작, 키보드와 포인터 입력, 강화 선택, 세로 화면과 보스전 캡처를 검사하며 이미지는 `artifacts/foxglove-checks/`에 저장합니다.
 

@@ -1,10 +1,16 @@
 import { chromium } from 'playwright'
 import { strict as assert } from 'node:assert'
 import { createServer } from 'vite'
+import { join, resolve } from 'node:path'
 import { mkdir } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const out = fileURLToPath(new URL('../../artifacts/foxglove-checks/', import.meta.url))
+const out = resolve(
+  process.env.GAME_OUTPUT || fileURLToPath(new URL('../../artifacts/foxglove-checks/', import.meta.url)),
+)
+const html = process.env.GAME_HTML
+  ? pathToFileURL(resolve(process.env.GAME_HTML))
+  : new URL('../../artifacts/foxglove/Foxglove.html', import.meta.url)
 await mkdir(out, { recursive: true })
 const server = await createServer({
   cacheDir: 'node_modules/.vite-checks',
@@ -26,8 +32,8 @@ try {
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text())
   })
-  const capture = async (name) => page.screenshot({ path: out + name + '.png' })
-  await page.goto(new URL('../../artifacts/foxglove/Foxglove.html', import.meta.url).href)
+  const capture = async (name) => page.screenshot({ path: join(out, name + '.png') })
+  await page.goto(html.href)
   await page.locator('#hint').waitFor()
   await page.locator('#loading').waitFor({ state: 'hidden' })
   await page.keyboard.press('Enter')

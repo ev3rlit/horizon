@@ -20,6 +20,8 @@
 | `npm --prefix examples/saltwake run build` | `artifacts/saltwake/Saltwake.html` |
 | `npm --prefix examples/inkfold run build` | `artifacts/inkfold/Inkfold.html` |
 
+빌드 위치는 `GAME_OUT`에 폴더의 절대 경로를 지정해 변경할 수 있습니다. 각 게임의 라이선스는 단일 HTML에 포함되며 사이트용 폴더에도 `THIRD-PARTY-NOTICES.txt`로 생성됩니다.
+
 저장은 각 작품에서 직접 합니다. 여우숲 수호전은 일시정지나 축복 선택 중에, 소금등대와 접힌 달은 화면 위의 저장 버튼으로 기록합니다. 작품마다 브라우저의 저장 공간을 따로 씁니다. 이어서 하려면 같은 브라우저 프로필에서 같은 파일 경로나 서버 주소를 여세요. 비공개 모드나 브라우저의 로컬 파일 정책에 따라 저장이 제한될 수 있습니다.
 
 ## 실행 결과를 확인하는 방법
