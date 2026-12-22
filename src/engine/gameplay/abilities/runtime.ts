@@ -18,7 +18,14 @@ import {
   type SavedActor,
 } from './checkpoint.js'
 import { compileGame, type Simulation } from '../../composition/simulation.js'
-import type { Processor, ProcessorHost } from '../../composition/processor.js'
+import {
+  bindGate,
+  checkedGate,
+  type SavedWait,
+  type AbilityContinuation,
+  type TimerToken,
+} from './suspension.js'
+import type { ProcessorDependencies, Processor, ProcessorHost } from '../../composition/processor.js'
 import { EngineFault, issue } from '../../result.js'
 import { lastSimulationTick } from '../../chrono/ticks.js'
 import { gameplay, linkContent, type Implementations } from './link.js'
@@ -357,6 +364,9 @@ export interface CompensationReceipt {
 }
 export interface AbilityContext {
   readonly actionId: string
+  readonly caller: Readonly<Record<string, number>>
+  suspend(cursor: number): Result<void>
+  cancel(): Result<{ changed: boolean }>
   emitCue(cueTag: string, payload?: CuePayload): Result<void>
   readonly combat: CombatContext
   readonly ability: Handle<'Ability'>
@@ -396,6 +406,8 @@ export interface AbilityContext {
 }
 export type AbilityImplementation = (context: AbilityContext) => void
 export interface AbilityRegistration {
+  readonly continuation?: AbilityContinuation
+  dependencies?(parameters: AbilityContext['parameters']): ProcessorDependencies
   execute: AbilityImplementation
   validate(
     parameters: Readonly<Record<string, unknown>>,
@@ -704,6 +716,7 @@ export class AbilityRuntime {
   private constructor(
     readonly definitions: DefinitionRegistry,
     private readonly implementations: ReadonlyMap<string, AbilityImplementation>,
+    private readonly continuations: ReadonlyMap<string, AbilityContinuation>,
     options: SessionOptions,
     host: ProcessorHost,
     seeded: boolean,
@@ -762,6 +775,7 @@ export class AbilityRuntime {
             const runtime = new AbilityRuntime(
               linked.definitions,
               linked.executors,
+              linked.continuations,
               linked.options,
               host,
               linked.data.random === 'simulation',
@@ -899,6 +913,9 @@ export class AbilityRuntime {
       this.dispatcher.committed()
       return system
     })
+  }
+  continuation(id: string) {
+    return this.continuations.get(id) ?? fail('MissingContinuation', id)
   }
   implementation(id: string) {
     const fn = this.implementations.get(id)
@@ -1171,6 +1188,7 @@ export class AbilitySystem {
   #timerDeadlines = new Deadlines<number>()
   #effectDeadlines = new Deadlines<number>()
   #timerId = 0
+  #waits = new Map<number, SavedWait>()
   constructor(
     access: symbol,
     private readonly session: AbilityRuntime,
@@ -2197,8 +2215,10 @@ export class AbilitySystem {
   checkpoint(access: symbol) {
     if (access !== schedulerAccess) fail('InvalidSchedulerAccess')
     if (this.#random !== this.session.defaultRandom(access)) fail('ExternalRandomStream')
-    if (this.#timers.size && ![...this.#state.activations.values()].some((a) => a.state?.continuation))
-      fail('ExternalTimer')
+    const waits = [...this.#waits.values()]
+    if (this.#timers.size !== waits.reduce((n, w) => n + w.timers.length, 0)) fail('ExternalTimer')
+    for (const a of this.#state.activations.values())
+      if (a.scope.size !== Number(this.#waits.has(a.handle.id))) fail('ExternalCastResource')
     const policies = new Map<number, AbilityDefinition['data']['compensation']>()
     for (const r of this.#state.receipts.values()) {
       const policy = this.#commitPolicies.get(r.activation)
@@ -2222,6 +2242,7 @@ export class AbilitySystem {
       inputEpochs: [...this.#inputEpochs],
       triggerEpochs: [...this.#triggerEpochs],
       timerId: this.#timerId,
+      waits,
       manual: [...this.#manualCues],
       cues: this.cues.save(),
     }
@@ -2236,6 +2257,10 @@ export class AbilitySystem {
     this.#paused = row.paused
     this.#nextId = row.nextId
     this.#timerId = row.timerId
+    for (const w of row.waits) {
+      if (this.#waits.has(w.activation)) fail('InvalidContinuation')
+      this.#waits.set(w.activation, w)
+    }
     this.#inputEpochs = new Map(row.inputEpochs)
     this.#triggerEpochs = new Map(row.triggerEpochs)
     this.#heldInputs = new Set(row.held)
@@ -2277,6 +2302,8 @@ export class AbilitySystem {
   reconnect(access: symbol) {
     if (access !== schedulerAccess) fail('InvalidSchedulerAccess')
     this.syncLiveCaptures(this.#state)
+    // Map order is the original subscription order, not cast order.
+    for (const wait of this.#waits.values()) this.bindWait(wait, true)
   }
   snapshot() {
     return freeze({
@@ -2593,6 +2620,16 @@ export class AbilitySystem {
       tags.delete(handle.id)
       this.install(this.stage({ ...this.#state, tags }))
       return { changed: true }
+    })
+  }
+  /** Only directly owned grants have a removable token. Tags from
+   * equipment, activations or effects retain their own lifetimes. */
+  getTagHandles(value: string): Result<readonly Handle<'Tag'>[]> {
+    return this.command(() => {
+      this.#tag(value)
+      return [...this.#state.tags.values()]
+        .filter((entry) => entry.tag === value)
+        .map((entry) => entry.handle)
     })
   }
   getTagCount(value: string): Result<number> {
@@ -4318,6 +4355,17 @@ export class AbilitySystem {
       actionId = triggerEvent?.actionId ?? `${this.id}:activation:${handle.id}`
     return freeze({
       actionId,
+      caller: a.setByCaller ?? {},
+      cancel: () => this.cancel(handle),
+      suspend: (cursor: number) =>
+        this.command(() => {
+          this.requireActivation(handle)
+          if (this.#waits.has(handle.id)) fail('AlreadyWaiting')
+          this.bindWait(
+            { activation: handle.id, cursor: integer(cursor), completed: [], timers: [] },
+            false,
+          )
+        }),
       combat: a.combat!,
       emitCue: (cueTag: string, payload: CuePayload = {}) =>
         this.command(() => {
@@ -4394,7 +4442,15 @@ export class AbilitySystem {
         this.command(() => {
           this.requireActivation(handle)
           integer(id, 1)
-          return this.session.resolveSystem(id) !== undefined
+          const target = this.session.resolveSystem(id)
+          return (
+            !!target &&
+            (a.target !== target ||
+              evaluateQuery(
+                a.definition.data.targetRequirements,
+                (t) => (target.tagCounts().get(t) ?? 0) > 0,
+              ))
+          )
         }),
       readAttribute: (id: string) =>
         this.command(() => {
@@ -4489,21 +4545,76 @@ export class AbilitySystem {
       return task
     })
   }
+  private bindWait(wait: SavedWait, restoring: boolean) {
+    const a = this.#state.activations.get(wait.activation) ?? fail('InvalidContinuation')
+    const registration = this.session.continuation(a.definition.data.implementation)
+    const gate = this.session.calculate(() =>
+      checkedGate(registration.gate(a.definition.data.parameters, wait.cursor)),
+    )
+    for (const condition of gate.conditions) if ('tag' in condition) this.#tag(condition.tag)
+    let installing = restoring
+    const task = bindGate(
+      this,
+      gate,
+      wait,
+      restoring,
+      (token, callback, cancel) => this.command(() => this.setTimer(token, callback, cancel)),
+      (winner) => {
+        if (installing) return
+        const active = this.#state.activations.get(wait.activation)
+        if (!active) return
+        try {
+          registration.resume(this.context(active), wait.cursor, winner)
+        } catch (error) {
+          this.endNow(active.handle, 'Failed', true)
+          throw error
+        }
+      },
+      () => this.#waits.delete(wait.activation),
+    )
+    // A lifetime edge survives cold restore. Losing the other actor ends
+    // the channel now, even if the gate is waiting for an unrelated input.
+    if (a.target && a.target !== this) {
+      const detach = must(
+        a.target.observe((n) => {
+          if (
+            (n.tag === 'SystemDisposed' || n.tag === 'SystemDeactivated') &&
+            this.#state.activations.has(wait.activation)
+          )
+            this.endNow(a.handle, 'Cancelled', true)
+        }),
+      )
+      task.onTerminal(detach)
+    }
+    if (!restoring) this.#waits.set(wait.activation, wait)
+    const result = this.startTask(a.handle, task)
+    installing = false
+    if (result.status !== 'Succeeded') {
+      this.#waits.delete(wait.activation)
+      fail(result.failures[0].code)
+    }
+    if (restoring && task.state !== 'Running') fail('InvalidContinuation')
+  }
+  private setTimer(token: TimerToken, callback: () => void, onSourceDisposed?: () => void) {
+    const due = finite(token.due)
+    if (due <= this.time) fail('TimeResolutionExceeded')
+    const id = token.id || (this.#timerId = checkedIncrement(this.#timerId))
+    if (id > this.#timerId || this.#timers.has(id)) fail('InvalidTimer')
+    token.id = id
+    this.#timers.set(id, { due, callback, onSourceDisposed })
+    this.#timerDeadlines.set(id, due)
+    this.refreshDeadline(schedulerAccess)
+    return () => {
+      this.#timers.delete(id)
+      this.#timerDeadlines.set(id, Infinity)
+      this.refreshDeadline(schedulerAccess)
+    }
+  }
   scheduleTask(delay: number, callback: () => void, onSourceDisposed?: () => void): Result<() => void> {
     return this.command(() => {
       if (finite(delay) <= 0) fail('InvalidDelay')
       if (typeof callback !== 'function') fail('InvalidCallback')
-      const due = finite(this.time + delay)
-      if (due <= this.time) fail('TimeResolutionExceeded')
-      const id = (this.#timerId = checkedIncrement(this.#timerId))
-      this.#timers.set(id, { due, callback, onSourceDisposed })
-      this.#timerDeadlines.set(id, due)
-      this.refreshDeadline(schedulerAccess)
-      return () => {
-        this.#timers.delete(id)
-        this.#timerDeadlines.set(id, Infinity)
-        this.refreshDeadline(schedulerAccess)
-      }
+      return this.setTimer({ id: 0, index: 0, due: this.time + delay }, callback, onSourceDisposed)
     })
   }
   timerSnapshot(access: symbol, target: number) {

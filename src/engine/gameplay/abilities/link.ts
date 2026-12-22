@@ -1,3 +1,6 @@
+import { sequenceAbility } from './program.js'
+import type { AbilityContinuation } from './suspension.js'
+import type { ProcessorDependencies } from '../../composition/processor.js'
 import { z } from 'zod'
 import { EngineFault, issue, type SourcePath } from '../../result.js'
 import { checkTree } from '../../declarations.js'
@@ -96,17 +99,41 @@ function linkImplementations(
     )
       fail('InvalidCallback')
   }
+  const continuations = new Map<string, AbilityContinuation>()
+  for (const [id, item] of Object.entries(implementations)) {
+    if (typeof item !== 'function' && item.continuation)
+      continuations.set(id, {
+        gate: synchronous(item.continuation.gate),
+        resume: synchronous(item.continuation.resume),
+      })
+  }
+  const dependencies: ProcessorDependencies[] = []
   const calculations = new Calculations(options.extensions)
   const registry = definitions.seal(
     new Set(Object.keys(implementations)),
     (ref) => calculations.validate(ref),
     (definition) => {
       const implementation = implementations[definition.data.implementation]
-      if (typeof implementation !== 'function' && implementation)
-        synchronous(implementation.validate)(
-          definition.data.parameters,
-          Object.freeze({ effect: (id: string) => definitions.effect(id) }),
-        )
+      if (typeof implementation !== 'function' && implementation) {
+        try {
+          synchronous(implementation.validate)(
+            definition.data.parameters,
+            Object.freeze({ effect: (id: string) => definitions.effect(id) }),
+          )
+          if (implementation.dependencies)
+            dependencies.push(synchronous(implementation.dependencies)(definition.data.parameters))
+        } catch (e) {
+          if (e instanceof CommandError)
+            fail(
+              e.code,
+              'Ability.' +
+                definition.id +
+                '.data.implementation.parameters' +
+                (e.path ? '.' + e.path : ''),
+            )
+          throw e
+        }
+      }
     },
     (definition) => {
       for (const magnitude of [definition.data.duration, definition.data.period])
@@ -126,12 +153,13 @@ function linkImplementations(
   )
   if (registry.status !== 'Succeeded') fail(registry.failures[0]!.code, registry.failures[0]!.path)
 
-  return new Map(
+  const executors = new Map(
     Object.entries(implementations).map(([id, callback]) => [
       id,
       synchronous(typeof callback === 'function' ? callback : callback.execute),
     ]),
   )
+  return { executors, continuations, dependencies }
 }
 
 export function linkContent(
@@ -163,16 +191,30 @@ export function linkContent(
     locations.set(String(value.kind) + '.' + value.id + '.data', i)
   }
   try {
+    const ancestry = new Map<string, string>()
+    for (const [i, entry] of data.origins.entries()) {
+      const id = entry.kind + '.' + entry.id + '.data',
+        parent = entry.kind + '.' + entry.from + '.data'
+      if (!locations.has(id) || !locations.has(parent) || ancestry.has(id))
+        problem('InvalidOrigin', ['origins', i])
+      ancestry.set(id, parent)
+      for (let key: string | undefined = parent; key; key = ancestry.get(key))
+        if (key === id) problem('CircularOrigin', ['origins', i, 'from'])
+    }
     const selected = createGasProfiles(data.profiles)
     const implementations = combine<AbilityRegistration | AbilityImplementation>(
-      selected.abilities,
+      { ...selected.abilities, 'everlight.sequence': sequenceAbility },
       host,
     )
     const options = {
       ...settings,
       extensions: mergeExtensions(selected.extensions, settings.extensions),
     }
-    const executors = linkImplementations(definitions, implementations, options)
+    const { executors, continuations, dependencies } = linkImplementations(
+      definitions,
+      implementations,
+      options,
+    )
     const actors = new Set<string>()
     for (const [i, actor] of data.actors.entries()) {
       const where = ['actors', i]
@@ -211,7 +253,18 @@ export function linkContent(
         problem('UnknownEntity', ['inputs', i, 'entity'])
       definitions.tags.check(route.event)
     }
-    return { data, definitions, executors, options, dependencies: definitions.dependencies(data.inputs) }
+    dependencies.unshift(definitions.dependencies(data.inputs))
+    const merged = (key: keyof ProcessorDependencies) => [
+      ...new Set(dependencies.flatMap((d) => d[key])),
+    ]
+    return {
+      data,
+      definitions,
+      executors,
+      continuations,
+      options,
+      dependencies: { reads: merged('reads'), writes: merged('writes'), emits: merged('emits') },
+    }
   } catch (error) {
     if (prepared || !(error instanceof CommandError)) throw error
     const address = error.path ?? ''

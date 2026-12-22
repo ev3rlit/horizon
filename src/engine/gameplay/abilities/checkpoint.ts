@@ -1,5 +1,6 @@
 // Only semantic state crosses the boundary. In particular, no listeners,
 // callback closures, renderer objects, host handles or linked functions.
+import { waitSchema } from './suspension.js'
 import { z } from 'zod'
 import { fail, finite, freeze, makeHandle, type Handle, type HandleKind } from './contracts.js'
 import { attribute, type DefinitionRegistry } from './definitions.js'
@@ -156,6 +157,7 @@ const row = z.strictObject({
   triggerEpochs: counts,
   manual: z.array(z.tuple([pos, value])),
   timerId: count,
+  waits: z.array(waitSchema),
   cues: z.strictObject({
     cursor: count,
     nextId: count,
@@ -204,7 +206,6 @@ export function packValues(state: State, random: RandomStream): Record<string, u
       return { ...g, definition: definition.id }
     }),
     activations: [...state.activations.values()].map(({ scope, definition, target, ...a }) => {
-      if (scope.size && !a.state?.continuation) fail('ExternalCastResource')
       return { ...a, definition: definition.id, target: target?.id }
     }),
     receipts: [...state.receipts.values()],

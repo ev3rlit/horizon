@@ -1,3 +1,7 @@
+import { sweepSphere } from '../../domains/physics.js'
+import type { AbilitySystem, CastOptions } from './runtime.js'
+import { type Handle, type Result, boundary, reject } from './contracts.js'
+
 import { fail, finite, freeze, integer } from './contracts.js'
 import { AbilityTask } from './tasks.js'
 import type { AbilityRuntime, HitData, Vector3 } from './runtime.js'
@@ -71,4 +75,89 @@ export class TargetSelectionTask extends AbilityTask<TargetData> {
       }),
     )
   }
+}
+
+export interface TargetBody {
+  readonly actor: AbilitySystem
+  readonly center: Vector3
+  readonly radius: number
+  readonly side: string
+  /** Larger numbers win before distance when order = 'priority'. */
+  readonly priority?: number
+}
+export interface TargetQuery {
+  readonly origin: Vector3
+  /** Without a destination, test a closed ball. With one, sweep it. */
+  readonly destination?: Vector3
+  readonly radius: number
+  readonly side: string
+  readonly relation: 'ally' | 'enemy' | 'any'
+  readonly order?: 'nearest' | 'priority' | 'contact'
+  readonly limit?: number
+  readonly alive?: string
+}
+/** Pure query over a single branch. Keep actor references in the preview
+ * only; combat reports and snapshots contain stable target IDs and hit data. */
+export function selectTargets<T extends TargetBody>(
+  runtime: AbilityRuntime,
+  bodies: readonly T[],
+  query: TargetQuery,
+) {
+  const count = query.limit === undefined ? bodies.length : integer(query.limit, 1)
+  const seen = new Set<number>()
+  const hits = []
+  for (const body of bodies) {
+    const { actor, side, radius, center } = body
+    if (runtime.resolveSystem(actor.id) !== actor || actor.status !== 'Alive') continue
+    if (query.relation !== 'any' && (side === query.side) !== (query.relation === 'ally')) continue
+    if (query.alive && actor.read(query.alive) <= 0) continue
+    if (seen.has(actor.id)) fail('DuplicateTarget')
+    seen.add(actor.id)
+    const contact = sweepSphere(
+      query.origin,
+      query.destination ?? query.origin,
+      query.radius,
+      center,
+      radius,
+    )
+    if (!contact) continue
+    const [x, y, z] = center,
+      [u, v, w] = query.origin
+    const distance = (x - u) ** 2 + (y - v) ** 2 + (z - w) ** 2
+    hits.push({
+      body,
+      distance,
+      priority: finite(body.priority ?? 0),
+      fraction: contact.fraction,
+      hit: { targetId: actor.id, point: contact.point, normal: contact.normal },
+    })
+  }
+  hits.sort(
+    (a, b) =>
+      (query.order === 'priority'
+        ? b.priority - a.priority
+        : query.order === 'contact'
+          ? a.fraction - b.fraction
+          : 0) ||
+      a.distance - b.distance ||
+      a.body.actor.id - b.body.actor.id,
+  )
+  return hits.slice(0, count)
+}
+export function confirmTarget(
+  runtime: AbilityRuntime,
+  owner: AbilitySystem,
+  grant: Handle<'Ability'>,
+  selected: AbilitySystem,
+  bodies: readonly TargetBody[],
+  query: TargetQuery,
+  options: CastOptions = {},
+): Result<Handle<'Activation'>> {
+  if (runtime.resolveSystem(owner.id) !== owner) return boundary(() => reject('InvalidSource'))
+  const hit = selectTargets(runtime, bodies, query).find((h) => h.body.actor === selected)?.hit
+  if (!hit) return boundary(() => reject('StaleTarget'))
+  return owner.tryActivate(grant, selected, {
+    ...options,
+    combat: { ...options.combat, origin: query.origin, hit },
+  })
 }

@@ -97,3 +97,7 @@ export {
 export { bindHost, bindAttribute, HostActionTask, type HostEvent } from './host.js'
 export { validateBundle } from './content.js'
 export { gameplay, type GameplayContent, type Implementations } from './link.js'
+export { abilityProgram, sequenceAbility, type CastStep } from './program.js'
+export type { AbilityContinuation, WaitCondition, WaitGate } from './suspension.js'
+export * from './authoring.js'
+export { selectTargets, confirmTarget, type TargetBody, type TargetQuery } from './targeting.js'

@@ -598,11 +598,12 @@ function prepare(input: unknown): Definition {
   if (ref.kind !== 'Ability' || ref.version !== 1) fail('UnknownExtension')
   const parameters = record(ref.parameters ?? {})
   validateParameters(parameters)
-  const costs = array(data.costs ?? []).map((v) => {
+  const costs = array(data.costs ?? []).map((v, i) => {
     const c = record(v)
     keys(c, ['attribute', 'amount'])
-    const amount = finite(c.amount)
-    if (amount < 0) fail('NegativeCost')
+    const path = 'data.costs[' + i + '].amount'
+    const amount = finite(c.amount, path)
+    if (amount < 0) fail('NegativeCost', path)
     return { attribute: tag(c.attribute), amount }
   })
   const triggers: AbilityTrigger[] = array(data.triggers ?? []).map((v) => {
