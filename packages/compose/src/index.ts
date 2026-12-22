@@ -56,7 +56,10 @@ export const stage = (phase: Phase, id: string, ...effects: Effect[]): Part => (
 })
 export const invariant = (id: string, value: Value): Part => ({ kind: 'invariant', id, value })
 export function compose(...pieces: Piece[]): Module {
-  return moduleSchema.parse({ version: 1, parts: pieces.flatMap((p) => ('parts' in p ? p.parts : [p])) })
+  return moduleSchema.parse({
+    version: 1,
+    parts: pieces.flatMap((p) => ('parts' in p ? moduleSchema.parse(p).parts : [p])),
+  })
 }
 /** Retain ordering. Dropping a node uses an empty replacement list. A
  * missing target is a broken edit, never an implicit append. */
@@ -70,6 +73,23 @@ export function replace(
   const index = parts.findIndex((p) => p.kind === kind && p.id === id)
   if (index < 0) throw Error('Missing ' + kind + '.' + id)
   return compose(...parts.slice(0, index), ...replacement, ...parts.slice(index + 1))
+}
+// The new stage inherits its anchor's clock phase. An extension can thus
+// follow a named event without depending on an array index or tick order.
+export function insertStage(
+  source: Module,
+  side: 'before' | 'after',
+  anchor: string,
+  id: string,
+  ...effects: Effect[]
+): Module {
+  const parts = moduleSchema.parse(source).parts
+  const index = parts.findIndex((p) => p.kind === 'stage' && p.id === anchor)
+  const target = parts[index]
+  if (target?.kind !== 'stage') throw Error('Missing stage.' + anchor)
+  const offset = side === 'before' ? index : index + 1
+  parts.splice(offset, 0, stage(target.phase, id, ...effects))
+  return moduleSchema.parse({ version: 1, parts })
 }
 export function lower(source: Module, clock?: { interval: number; active: Value }): r.Program {
   const data: Record<string, DataValue> = {},

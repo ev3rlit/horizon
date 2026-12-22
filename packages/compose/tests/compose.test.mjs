@@ -12,6 +12,7 @@ import {
   transition,
   state,
   replace,
+  insertStage,
   query,
   constant,
 } from '@everlight/compose'
@@ -60,4 +61,33 @@ test('conflicts, missing stages, invalid clocks and non-data fail at authoring',
   assert.throws(() => lower(garden))
   assert.throws(() => lower(garden, { interval: 0, active: true }))
   assert.throws(() => compose(constant('x', () => null)))
+})
+
+test('a new rule inherits its anchor phase and observes ordered writes after a JSON round trip', () => {
+  const bonus = insertStage(
+    garden,
+    'after',
+    'Irrigate',
+    'Bonus',
+    rows.when(rows.eq(state('water'), 4), [increment('yield', 2)]),
+  )
+  const early = insertStage(
+    garden,
+    'before',
+    'Irrigate',
+    'Bonus',
+    rows.when(rows.eq(state('water'), 4), [increment('yield', 2)]),
+  )
+  assert.equal(grow(bonus).yield, 3)
+  assert.equal(grow(early).yield, 1)
+  const rain = insertStage(garden, 'before', 'Harvest', 'Rain', rows.set('water', 4))
+  assert.deepEqual(grow(rain), { water: 4, yield: 1, open: false })
+  assert.equal(grow(insertStage(garden, 'after', 'Harvest', 'Rain', rows.set('water', 4))).yield, 0)
+  assert.equal(grow(garden).yield, 1)
+  assert.throws(() => insertStage(garden, 'after', 'Absent', 'Bonus', increment('water')), /Missing/)
+  assert.throws(
+    () => insertStage(garden, 'after', 'Harvest', 'Harvest', increment('water')),
+    /Duplicate/,
+  )
+  assert.throws(() => compose({ ...garden, version: 2 }))
 })
