@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#122f31" />
+    <title>도토리 원정대 · Mossmarch</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg?inline" />
+  </head>
+  <body>
+    <div hidden>
+      <img id="allies" alt="" src="./art/allies.webp" />
+      <img id="foes" alt="" src="./art/foes.webp" />
+      <img id="marchers" alt="" src="./art/march.webp" />
+      <img id="raiders" alt="" src="./art/raid.webp" />
+    </div>
+    <main id="game" aria-label="도토리 원정대" data-phase="ready" inert>
+      <header>
+        <button
+          id="help"
+          class="round"
+          aria-label="전투 안내"
+          title="전투 안내"
+          data-icon="book"
+        ></button>
+        <h1 id="brand"><i data-icon="acorn"></i>도토리 원정대</h1>
+        <div id="battlehead" hidden>
+          <span id="location"></span>
+          <span class="watch"
+            ><i data-icon="timer"></i><time id="time" aria-label="남은 시간">2:00</time></span
+          >
+        </div>
+        <button id="audio" class="round" aria-label="소리 끄기" data-icon="sound"></button>
+        <button id="speed" class="round" aria-label="두 배속으로 전환" hidden>×1</button>
+        <button id="pause" class="round" aria-label="일시 정지" data-icon="pause" hidden></button>
+      </header>
+      <section id="valley" aria-label="전장">
+        <canvas
+          id="map"
+          role="img"
+          aria-label="위쪽 붉은 성과 아래쪽 푸른 성 사이를 두 길이 잇습니다."
+        ></canvas>
+        <div id="red" class="life" aria-label="적 성 체력">
+          <i data-icon="castle"></i><span>270</span>
+        </div>
+        <div id="blue" class="life" aria-label="아군 성 체력">
+          <i data-icon="castle"></i><span>270</span>
+        </div>
+        <div id="scout" hidden>
+          <canvas id="opponent" aria-hidden="true"></canvas>
+          <div><span id="incoming"></span><small id="eta"></small></div>
+        </div>
+        <div id="ready">
+          <div class="selector">
+            <button id="prev" class="round" aria-label="이전 전장" data-icon="left"></button>
+            <div id="chapter">
+              <small id="rank"></small>
+              <h2 id="title"></h2>
+              <div id="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+            <button id="next" class="round" aria-label="다음 전장" data-icon="right"></button>
+          </div>
+          <p id="goal">붉은 성을 무너뜨리세요</p>
+          <button id="continue" class="action" hidden>이어하기</button>
+        </div>
+        <div id="tip"><i data-icon="hand"></i>카드를 눌러 출전</div>
+        <div id="notice" role="status" hidden></div>
+      </section>
+      <section id="command" aria-label="부대 지휘">
+        <div id="orders">
+          <div class="lanes" role="group" aria-label="출전 방향">
+            <button id="left" aria-pressed="true"><i data-icon="west"></i>왼쪽 길</button>
+            <button id="right" aria-pressed="false">오른쪽 길<i data-icon="east"></i></button>
+          </div>
+          <button id="rally" title="반대편 부대를 선택한 길로 집결">
+            <i data-icon="wind"></i><span>집결</span
+            ><small id="rally-cost"><i data-icon="acorn"></i>1</small><small id="rest" hidden></small>
+          </button>
+        </div>
+        <div id="supply">
+          <div id="wallet">
+            <i data-icon="acorn"></i><span id="gold">7</span><small id="max"></small>
+          </div>
+          <div id="bar" aria-hidden="true"></div>
+          <span id="troops"
+            ><i data-icon="helm"></i><span id="count">3</span><small id="capacity"></small
+          ></span>
+        </div>
+        <div id="cards" role="group" aria-label="병사 카드"></div>
+      </section>
+    </main>
+    <dialog id="sheet" aria-labelledby="heading">
+      <div id="paper">
+        <button id="close" class="round" data-icon="close" aria-label="닫기"></button>
+        <small id="eyebrow"></small>
+        <h2 id="heading"></h2>
+        <section id="guide" hidden>
+          <p>
+            길을 고르고 카드를 누르거나, 카드를 원하는 길에 끌어 놓으세요. 병사들은 스스로 싸웁니다. 붉은
+            성을 먼저 무너뜨리거나 시간이 끝날 때 성 체력을 더 많이 지키세요.
+          </p>
+          <div id="codex"></div>
+          <p id="harvest"></p>
+          <p id="signal"></p>
+          <p id="keys">← → 길 선택 · 1~4 출전 · 스페이스 집결 · P 일시 정지</p>
+        </section>
+        <section id="record" hidden>
+          <canvas id="hero" aria-hidden="true"></canvas>
+          <p id="score"></p>
+          <p id="stats"></p>
+        </section>
+        <div id="actions">
+          <button id="ok" class="action" hidden>확인</button>
+          <button id="resume" class="action" hidden>계속하기</button>
+          <button id="advance" class="action" hidden>다음 전장</button>
+          <button id="save" hidden>이 기기에 저장</button>
+          <button id="sound" hidden>소리 끄기</button>
+          <button id="retry" hidden>다시 도전</button>
+          <button id="home" hidden>전장 선택</button>
+        </div>
+        <p id="feedback" role="status" hidden></p>
+      </div>
+    </dialog>
+    <noscript>이 게임에는 자바스크립트가 필요합니다.</noscript>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
