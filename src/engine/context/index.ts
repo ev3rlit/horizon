@@ -9,11 +9,13 @@ export {
   set,
   inherit,
   contextSchema,
+  contextProfileSchema,
   scopeSchema,
   changesSchema,
 } from './schema.js'
 export type {
   ContextProgram,
+  ContextProfile,
   ContextInput,
   DerivedContext,
   ContextChange,
