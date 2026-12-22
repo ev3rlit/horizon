@@ -7,11 +7,12 @@ import { branches, dominates, validateCursors, type Branch } from './branches.js
 import type { AbilityContext, AbilityRegistration } from './runtime.js'
 
 const text = z.string().min(1)
+export const instructionLimit = 512
 const op = z.discriminatedUnion('op', [
   z.strictObject({
     op: z.literal('fork'),
     mode: z.enum(['all', 'any']),
-    lengths: z.array(z.int().positive().max(512)).min(2).max(64),
+    lengths: z.array(z.int().positive().max(instructionLimit)).min(2).max(64),
   }),
   z.strictObject({
     op: z.literal('commit'),
@@ -27,6 +28,7 @@ const op = z.discriminatedUnion('op', [
     effect: text,
     to: z.enum(['owner', 'target']).optional(),
     area: areaSchema.optional(),
+    stacks: z.int().positive().max(instructionLimit).optional(),
     values: z.record(text, z.number()).optional(),
     onDenied: z.enum(['skip', 'stop']).optional(),
   }),
@@ -39,7 +41,7 @@ const op = z.discriminatedUnion('op', [
     refund: text.optional(),
   }),
 ])
-export const abilityProgram = z.strictObject({ steps: z.array(op).min(1).max(512) })
+export const abilityProgram = z.strictObject({ steps: z.array(op).min(1).max(instructionLimit) })
 type Step = z.infer<typeof op>
 type ReadonlyStep<S> = S extends { op: 'fork' }
   ? { readonly op: 'fork'; readonly mode: 'all' | 'any'; readonly lengths: readonly number[] }
@@ -58,6 +60,7 @@ type ReadonlyStep<S> = S extends { op: 'fork' }
         }
       : Readonly<S>
 export type CastStep = ReadonlyStep<Step>
+export const instructionCost = (step: CastStep) => (step.op === 'apply' ? (step.stacks ?? 1) : 1)
 const steps = (p: AbilityContext['parameters']) => p.steps as readonly CastStep[]
 const requireResult = <T>(r: Result<T>) => {
   if (r.status !== 'Succeeded')
@@ -145,16 +148,18 @@ function execute(context: AbilityContext, resume?: { cursor: number; winner: num
           // Resolve the recipient list once per impact. Each effect still has
           // its own application requirements, immunity and commit boundary.
           for (const hit of area?.hits ?? [undefined]) {
-            const applied = context.applyTo(hit?.targetId ?? receiver, step.effect, {
-              setByCaller,
-              ...(hit && { combat: { origin: area!.origin, hit } }),
-            })
-            if (applied.status === 'Rejected') {
-              if (step.onDenied === 'skip') continue
-              requireResult(context.cancel())
-              return 'cancelled'
+            for (let n = 0; n < (step.stacks ?? 1); n++) {
+              const applied = context.applyTo(hit?.targetId ?? receiver, step.effect, {
+                setByCaller,
+                ...(hit && { combat: { origin: area!.origin, hit } }),
+              })
+              if (applied.status === 'Rejected') {
+                if (step.onDenied === 'skip') break
+                requireResult(context.cancel())
+                return 'cancelled'
+              }
+              requireResult(applied)
             }
-            requireResult(applied)
           }
           break
         }
@@ -196,19 +201,23 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
     const { enclosing } = branches(steps(parameters))
     const payments = new Map<string, { arm: Branch; cost: boolean }[]>()
     const priced = new Set(library.costs.flatMap((c) => (c.payment ? [c.payment] : [])))
+    let total = 0
     for (const [i, step] of parsed.data.steps.entries()) {
       const at = 'steps.' + i + '.'
+      if ((total += instructionCost(step)) > instructionLimit) fail('ProgramLimit', 'steps.' + i)
       const available = (key: string, requireCost = false) =>
         payments
           .get(key)
           ?.some(({ arm, cost }) => (!requireCost || cost) && dominates(arm, enclosing[i]))
       switch (step.op) {
-        case 'apply':
+        case 'apply': {
+          let maxStacks: number
           try {
-            library.effect(step.effect)
+            maxStacks = library.effect(step.effect).data.stacking.maxStacks
           } catch {
             fail('UnknownDefinition', at + 'effect')
           }
+          if ((step.stacks ?? 1) > maxStacks) fail('InvalidStacks', at + 'stacks')
           if (step.to === 'target' && !library.requiresTarget) fail('MissingTarget', at + 'to')
           if (step.area) {
             if (!step.to) fail('MissingCenter', at + 'to')
@@ -216,6 +225,7 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
           }
           for (const name of Object.keys(step.values ?? {})) check(name, at + 'values.' + name)
           break
+        }
         case 'commit': {
           const key = check(step.key, at + 'key', tag)
           const cost = !step.parts || step.parts.includes('Cost')

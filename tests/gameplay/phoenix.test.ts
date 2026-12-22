@@ -294,11 +294,10 @@ test('the authoring layer has no callbacks or private execution path and preserv
     const info = spells.inspect(recipe)
     assert.equal(info.definition.data.implementation.id, 'everlight.sequence')
     assert.equal(info.definition.data.requiresTarget, true)
-    assert.equal(
-      info.instructions.filter((row) => row.step.op === 'apply' && row.step.effect === Burning.id)
-        .length,
-      3,
+    const stacks = info.instructions.flatMap(({ step }) =>
+      step.op === 'apply' && step.effect === Burning.id ? [step.stacks] : [],
     )
+    assert.deepEqual(stacks, [3])
   }
 })
 
@@ -357,5 +356,37 @@ test('a changed payment cursor or missing receipt cannot rewind or skip a paid p
   assert.equal(mage.read('Mana'), 10)
   assert.equal(ogre.read('Health'), 119)
   clean(run)
+  run.dispose()
+})
+
+test('two channelers on one target keep independent three-stack burns and expiry clocks', () => {
+  const plan = arena(60, 300)
+  const run = plan.create()
+  const { mage, ogre, ally } = people(run)
+  const grant = ok(ally.grant(FireRitual.id))
+  ok(cast(mage, ogre, FireRitual))
+  run.advanceTo(0.5)
+  ok(ally.tryActivate(grant, ogre))
+  run.advanceTo(3.5)
+  const effects = ogre.snapshot().effects
+  assert.deepEqual(
+    effects.map((f) => [f.definition, f.sourceId, f.stackCount, f.remaining]),
+    [
+      [Burning.id, mage.id, 3, 4.5],
+      [Burning.id, ally.id, 3, 5],
+    ],
+  )
+  assert.equal(ogre.read('Health'), 228)
+  const branch = plan.restore(serial(run.snapshot()))
+  const { ogre: target } = people(branch)
+  branch.advanceTo(8)
+  assert.equal(target.read('Health'), 147)
+  assert.equal(target.readTagCount('State.Burning'), 1)
+  branch.advanceTo(8.5)
+  assert.equal(target.read('Health'), 138)
+  assert.equal(target.readTagCount('State.Burning'), 0)
+  branch.advanceTo(11.5)
+  clean(branch)
+  branch.dispose()
   run.dispose()
 })

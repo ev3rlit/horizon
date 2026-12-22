@@ -1,10 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
-import { compileGame } from '../../src/engine/composition/index.js'
+import { compileGame, compileGameResult } from '../../src/engine/composition/index.js'
 import {
   AbilityRuntime,
   attributeSet,
+  cast,
+  effect,
   gameplay,
   inspectAbility,
   spells as s,
@@ -232,4 +234,57 @@ test('a host can explicitly retain sampled scheduling when installing a spell', 
   host.advanceTo(5)
   assert.equal(actor.read('Books'), 3)
   host.dispose()
+})
+
+test('inline, forward, backward and external effect references all enforce the stack maximum', () => {
+  const stack = s.effect(
+    'Mark',
+    s.duration(s.seconds(3)),
+    s.stack({ by: s.source, maximum: 3 }),
+    s.change('Books', 1),
+  )
+  const request = (ref: s.Effect | string, n: number) =>
+    s.ability('Press', s.apply(s.self(), ref, { stacks: n }))
+  for (const input of [
+    [request(stack, 4)],
+    [request(stack.id, 4), stack],
+    [stack, request(stack.id, 4)],
+  ]) {
+    const out = s.libraryResult(...input)
+    assert.ok(!out.ok)
+    assert.equal(out.error.code, 'spells.InvalidStacks')
+    assert.deepEqual(out.error.path.slice(-3), ['steps', 0, 'stacks'])
+  }
+  const external = effect('Mark', { duration: 3, stacking: { grouping: 'BySource', maxStacks: 3 } })
+  const bad = compileGameResult(
+    gameplay(s.install({ ...base, definitions: [...base.definitions, external] }, request(stack.id, 4))),
+    options,
+  )
+  assert.ok(!bad.ok)
+  assert.equal(bad.error.code, 'gameplay.InvalidStacks')
+  assert.deepEqual(bad.error.path.slice(-3), ['steps', 0, 'stacks'])
+  const blowup = s.libraryResult(
+    s.ability('Long', s.repeat(171, s.apply(s.self(), stack, { stacks: 3 }))),
+  )
+  assert.ok(!blowup.ok)
+  assert.equal(blowup.error.code, 'spells.ProgramLimit')
+  const raw = cast(
+    'Big',
+    {},
+    ...Array.from({ length: 171 }, () => ({ op: 'apply' as const, effect: 'Mark', stacks: 3 })),
+  )
+  const limit = compileGameResult(
+    gameplay({ definitions: [...base.definitions, external, raw] }),
+    options,
+  )
+  assert.ok(!limit.ok)
+  assert.equal(limit.error.code, 'gameplay.ProgramLimit')
+  const copied = s.install(base, request('Mark', 3), stack)
+  const sim = compileGame(gameplay(copied), options).create()
+  const mill = sim.processor(mod).actor('Mill')
+  ok(mill.tryActivate(mill.readGrants()[0]))
+  assert.equal(mill.read('Books'), 3)
+  sim.advanceTo(3)
+  assert.equal(mill.read('Books'), 0)
+  sim.dispose()
 })

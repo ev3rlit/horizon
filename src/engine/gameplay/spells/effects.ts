@@ -79,6 +79,25 @@ function lower(recipe: Effect, path: SourcePath) {
 export class Effects {
   readonly definitions = new Map<string, ReturnType<typeof effect>>()
   private readonly explicit = new Map<string, Effect>()
+  private readonly stacks: { id: string; count: number; path: SourcePath }[] = []
+  reference(ref: Effect | string, count: number, path: SourcePath) {
+    const id = typeof ref === 'string' ? ref : this.add(ref, [...path, 'effect'])
+    if (count > 1) this.stacks.push({ id, count, path })
+    return id
+  }
+  validate() {
+    // A string can refer forward or name an external low-level definition.
+    // The processor validates the latter once all libraries are linked.
+    for (const { id, count, path } of this.stacks) {
+      const effect = this.definitions.get(id)
+      if (effect && count > (effect.data.stacking?.maxStacks ?? 1))
+        problem(
+          'InvalidStacks',
+          [...path, 'stacks'],
+          'The requested stack count exceeds this effect’s capacity',
+        )
+    }
+  }
   private unique(id: string, path: SourcePath) {
     if (this.definitions.has(id)) problem('EffectConflict', path, 'Conflicting effect definition ' + id)
   }

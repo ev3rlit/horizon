@@ -33,6 +33,7 @@ function build(inputs: readonly unknown[], existing?: ReadonlyMap<string, unknow
     compensation ||= result.compensate
   }
   const origins: Library['origins'][number][] = []
+  effects.validate()
   for (const { id, origin } of abilities.values()) {
     if (origin && (abilities.has(origin.from) || existing?.has('Ability.' + origin.from)))
       origins.push({ kind: 'Ability', id, ...origin })
@@ -95,5 +96,6 @@ export function inspect(input: Ability) {
   const recipe = readAbility(input)
   const effects = new Effects()
   const { definition, instructions } = lowerAbility(recipe, effects, [])
+  effects.validate()
   return freeze({ recipe, definition, instructions, effects: [...effects.definitions.values()] })
 }

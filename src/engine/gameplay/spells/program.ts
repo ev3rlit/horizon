@@ -1,7 +1,7 @@
 import { sameData } from '../../declarations.js'
 import type { SourcePath } from '../../result.js'
 import { cast } from '../abilities/authoring.js'
-import type { CastStep } from '../abilities/program.js'
+import { instructionCost, instructionLimit, type CastStep } from '../abilities/program.js'
 import type { WaitCondition } from '../abilities/suspension.js'
 import type { Effects } from './effects.js'
 import { problem, type Ability, type Destination, type Price, type Step } from './model.js'
@@ -37,10 +37,11 @@ export function lowerAbility(recipe: Ability, effects: Effects, prefix: SourcePa
   const costs: (Price & { payment?: string })[] = []
   let base: readonly Price[] | undefined
   let payment = 0,
+    size = 0,
     inFork = 0,
     cooldown: string | undefined
   function emit(step: CastStep, path: SourcePath) {
-    if (code.length >= 512)
+    if ((size += instructionCost(step)) > instructionLimit)
       problem(
         'ProgramLimit',
         [...prefix, ...path],
@@ -137,28 +138,17 @@ export function lowerAbility(recipe: Ability, effects: Effects, prefix: SourcePa
       }
       case 'apply': {
         const count = step.stacks ?? 1
-        const ref = step.effect
-        if (typeof ref !== 'string' && count > 1) {
-          const stack = ref.parts.find((p) => p.kind === 'stack')
-          if (!stack || count > stack.maximum)
-            problem(
-              'InvalidStacks',
-              [...prefix, ...path, 'stacks'],
-              'The requested stack count exceeds this effect’s capacity',
-            )
-        }
-        const id = typeof ref === 'string' ? ref : effects.add(ref, [...prefix, ...path, 'effect'])
-        for (let i = 0; i < count; i++)
-          emit(
-            {
-              op: 'apply',
-              effect: id,
-              ...receiver(step.to),
-              ...(step.onDenied && { onDenied: step.onDenied }),
-            },
-            path,
-          )
-        return
+        const id = effects.reference(step.effect, count, [...prefix, ...path])
+        return emit(
+          {
+            op: 'apply',
+            effect: id,
+            ...(count > 1 && { stacks: count }),
+            ...receiver(step.to),
+            ...(step.onDenied && { onDenied: step.onDenied }),
+          },
+          path,
+        )
       }
       case 'damage':
       case 'change': {
