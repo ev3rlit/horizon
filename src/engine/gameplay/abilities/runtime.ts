@@ -732,17 +732,15 @@ export class AbilityRuntime {
     this.settleLimit = integer(options.settleLimit ?? 128, 1)
     this.#periodLimit = integer(options.maxPeriodicExecutionsPerAdvance ?? 10000, 1)
     this.#transitionLimit = integer(options.maxTimedTransitionsPerAdvance ?? 10000, 1)
-    this.dispatcher = host.commands(
-      integer(options.maxNotificationsPerDrain ?? 10000, 1),
-      () => this.fault({ code: 'NotificationLimitExceeded' }),
-      () => {
+    this.dispatcher = host.commands({
+      onOverflow: () => this.fault({ code: 'NotificationLimitExceeded' }),
+      guard: () => {
         if (this.#calculating) {
           this.#calculationViolation = true
           fail('MutationDuringCalculation')
         }
       },
-      options.diagnostics,
-    )
+    })
     this.completions = new CompletionQueue(this.dispatcher)
   }
   /** The registry convenience form also links and runs through compileGame. */
@@ -752,7 +750,7 @@ export class AbilityRuntime {
     options: SessionOptions = {},
   ): Result<AbilityRuntime> {
     return boundary(() => {
-      const processor = AbilityRuntime.processor(implementations, options, definitions)
+      const processor = AbilityRuntime.registration(implementations, options, definitions)
       const plan = compileGame(gameplay({ definitions: definitions.source }), {
         processors: [processor],
       })
@@ -762,15 +760,26 @@ export class AbilityRuntime {
   static processor(
     implementations: Implementations = {},
     options: SessionOptions = {},
+  ): Processor<AbilityRuntime> {
+    return AbilityRuntime.registration(implementations, options)
+  }
+  private static registration(
+    implementations: Implementations,
+    options: SessionOptions,
     prepared?: DefinitionRegistry,
   ): Processor<AbilityRuntime> {
     return {
       id: 'Gameplay',
       version: 1,
-      link(parameters, path, game) {
-        const linked = linkContent(parameters, path, game, implementations, options, prepared)
+      link(parameters, path) {
+        const linked = linkContent(parameters, path, implementations, options, prepared)
         return {
           dependencies: linked.dependencies,
+          commands: {
+            limit: integer(linked.options.maxNotificationsPerDrain ?? 10000, 1),
+            diagnostics: linked.options.diagnostics,
+          },
+          validateStructure: linked.validateStructure,
           samples: linked.data.samples.map(({ signal, actor, attribute, missing }) => ({
             signal,
             read(api: AbilityRuntime) {
@@ -823,7 +832,6 @@ export class AbilityRuntime {
     return jsonValues({
       version: 1,
       sequence: this.#systemSequence,
-      operations: this.dispatcher.sequence,
       advances: this.#advanceCount,
       fraction: this.#fraction,
       random: this.#random.save(),
@@ -864,7 +872,6 @@ export class AbilityRuntime {
     }
     for (const row of data.actors) this.#systems.get(row.id)!.hydrate(schedulerAccess, row)
     for (const actor of this.#systems.values()) actor.reconnect(schedulerAccess)
-    this.dispatcher.restoreSequence(data.operations)
   }
   resources() {
     const owners = [...this.#systems.values()]

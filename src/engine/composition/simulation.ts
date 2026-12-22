@@ -1,5 +1,6 @@
 import {
   linkProcessors,
+  validateProcessorLinks,
   Partitions,
   processorDependencies,
   type Processor,
@@ -490,7 +491,10 @@ class Simulation {
     observers: Observers,
     processors: ReturnType<typeof linkProcessors>,
   ) {
-    if ((s.processors?.length ?? 0) !== processors.length)
+    if (
+      (s.processors?.length ?? 0) !== processors.length ||
+      (s.commandSequence !== undefined) !== Boolean(processors.length)
+    )
       throw new EngineFault(issue('snapshot.processor', { phase: 'validation', path: ['processors'] }))
     const parts = unpack(layout, s)
     const run = new Simulation(layout, { ...observers, seed: s.seed }, s.inputs, true, processors)
@@ -513,7 +517,13 @@ class Simulation {
     run.causes = s.causes
     run.findNext()
     if (processors.length)
-      run.partitions = new Partitions(run, processors, observers.onNotice, s.processors)
+      run.partitions = new Partitions(
+        run,
+        processors,
+        observers.onNotice,
+        s.processors,
+        s.commandSequence,
+      )
     return run
   }
   /** A checkpoint is a detached, transportable value. Original input callbacks
@@ -528,7 +538,7 @@ class Simulation {
         kind: 'everlight.snapshot',
         version: 1,
         game: this.ir,
-        ...(this.partitions && { processors: this.partitions.save() }),
+        ...this.partitions?.save(),
         tick: this.tick,
         seed: this.seed,
         inputs: this.inputs.map((input) => ({ ...input })),
@@ -866,6 +876,7 @@ class Simulation {
             batch,
             this.revision,
           )
+          validateProcessorLinks(layout.ir, this.processors)
           for (let i = this.cursor; i < this.inputs.length; i++) {
             const { event, entity, value } = this.inputs[i]
             const actions = layout.actionsFor(event, entity)

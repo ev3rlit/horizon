@@ -1,4 +1,4 @@
-import { CommandBoundary } from './command-boundary.js'
+import { CommandBoundary, type Diagnostics } from './command-boundary.js'
 import { checkTree, freeze } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
 import { referenceSchema, type Ref, type Game, type DataValue } from './schema.js'
@@ -13,7 +13,7 @@ import type { Simulation } from './simulation.js'
  */
 export type ProcessorHost = {
   simulation(): Simulation
-  commands(...options: ConstructorParameters<typeof CommandBoundary>): CommandBoundary
+  commands(hooks?: { guard?: () => void; onOverflow?: () => void }): CommandBoundary
   publish(name: string, value: unknown): void
 }
 export type ProcessorNotice = Readonly<{
@@ -36,6 +36,10 @@ export type ProcessorDependencies = Readonly<{
 }>
 export interface ProcessorPlan<T> {
   readonly dependencies: ProcessorDependencies
+  /** All clients use one sequence, one diagnostics sink and the tightest drain limit. */
+  readonly commands?: { limit?: number; diagnostics?: Diagnostics }
+  /** Check links that may be invalidated by an entity edit. Does not open a new instance. */
+  validateStructure?(game: Game): void
   /** Explicit read-only views, separate from mutable component slots. */
   readonly samples?: readonly { signal: Ref; read(api: T): number }[]
   open(host: ProcessorHost, saved: DataValue | undefined): ProcessorInstance<T>
@@ -49,9 +53,7 @@ type Linked = { id: string; version: number; plan: ProcessorPlan<unknown> }
 export type ProcessorState = { id: string; version: number; state: DataValue }[]
 export function linkProcessors(game: Game, available: readonly Processor[] = []): Linked[] {
   const seen = new Set<string>()
-  const samples = new Set<string>()
-  const entities = new Set(game.entities.map((e) => e.id))
-  return (game.processors ?? []).map(({ id, version, parameters }, index) => {
+  const plans = (game.processors ?? []).map(({ id, version, parameters }, index) => {
     const path = ['processors', index]
     const matches = available.filter((p) => p.id === id)
     const problem =
@@ -72,6 +74,21 @@ export function linkProcessors(game: Game, available: readonly Processor[] = [])
       )
     seen.add(id)
     const plan = matches[0].link(parameters, [...path, 'parameters'], game)
+    return { id, version, plan }
+  })
+  validateProcessorLinks(game, plans)
+  return plans
+}
+export function validateProcessorLinks(game: Game, plans: readonly Linked[]) {
+  if (!plans.length) return
+  const samples = new Set<string>()
+  const entities = new Set(game.entities.map((e) => e.id))
+  const sinks = new Set<Diagnostics>()
+  for (const [index, { plan }] of plans.entries()) {
+    const path = ['processors', index]
+    if (plan.commands?.diagnostics && sinks.add(plan.commands.diagnostics).size > 1)
+      throw new EngineFault(issue('processor.diagnostics', { phase: 'compile', path }))
+    plan.validateStructure?.(game)
     for (const sample of plan.samples ?? []) {
       const signal = referenceSchema.required({ entity: true }).parse(sample.signal)
       const key = keyOf(signal)
@@ -81,8 +98,7 @@ export function linkProcessors(game: Game, available: readonly Processor[] = [])
         )
       samples.add(key)
     }
-    return { id, version, plan }
-  })
+  }
 }
 
 /** The owner can move on rollback. A host must never keep a candidate's
@@ -90,16 +106,30 @@ export function linkProcessors(game: Game, available: readonly Processor[] = [])
 export class Partitions {
   private readonly instances = new Map<string, ProcessorInstance<unknown>>()
   private readonly samples = new Map<string, () => number>()
-  private boundary?: CommandBoundary
+  private readonly boundary: CommandBoundary
   private owner: Simulation
   constructor(
     owner: Simulation,
     readonly plans: readonly Linked[],
     private deliver?: (notice: ProcessorNotice) => void,
     saved?: ProcessorState,
+    sequence?: number,
   ) {
     this.owner = owner
     if (saved && saved.length !== plans.length) this.invalid()
+    const limits = plans.flatMap(({ plan }) => plan.commands?.limit ?? [])
+    const guards: (() => void)[] = []
+    const overflow: (() => void)[] = []
+    this.boundary = new CommandBoundary(
+      limits.length ? Math.min(...limits) : undefined,
+      () => {
+        for (const stop of overflow) stop()
+      },
+      () => {
+        for (const guard of guards) guard()
+      },
+      plans.find(({ plan }) => plan.commands?.diagnostics)?.plan.commands?.diagnostics,
+    )
     try {
       for (const [index, { id, version, plan }] of plans.entries()) {
         const entry = saved?.[index]
@@ -107,9 +137,10 @@ export class Partitions {
         const instance = plan.open(
           {
             simulation: () => this.owner,
-            commands: (...options) => {
-              if (this.boundary && options.length) throw new EngineFault(issue('processor.commands'))
-              return (this.boundary ??= new CommandBoundary(...options))
+            commands: (hooks) => {
+              if (hooks?.guard) guards.push(hooks.guard)
+              if (hooks?.onOverflow) overflow.push(hooks.onOverflow)
+              return this.boundary
             },
             publish: (name, value) =>
               this.deliver?.(Object.freeze({ processor: id, tick: this.owner.tick, name, value })),
@@ -120,6 +151,9 @@ export class Partitions {
         for (const sample of plan.samples ?? [])
           this.samples.set(keyOf(sample.signal), () => sample.read(instance.api))
       }
+      // Rebinding subscriptions can use commands internally. Only published
+      // command numbers survive a restore, regardless of registration order.
+      if (sequence !== undefined) this.boundary.restoreSequence(sequence)
     } catch (error) {
       this.dispose()
       throw error
@@ -141,19 +175,20 @@ export class Partitions {
     return instance.api as T
   }
   sample(signal: Ref) {
-    if (this.boundary?.busy) throw new EngineFault(issue('processor.busy'))
+    if (this.boundary.busy) throw new EngineFault(issue('processor.busy'))
     const value = this.samples.get(keyOf(signal))?.()
     if (value === undefined || !Number.isFinite(value))
       throw new EngineFault(issue('processor.sample', { context: { name: keyOf(signal) } }))
     return value
   }
-  save(): ProcessorState {
-    if (this.boundary?.busy) throw new EngineFault(issue('processor.busy'))
-    return this.plans.map(({ id, version }) => {
+  save() {
+    if (this.boundary.busy) throw new EngineFault(issue('processor.busy'))
+    const processors = this.plans.map(({ id, version }) => {
       const state = this.instances.get(id)!.save()
       checkTree(state, 4_000_000, 76)
       return { id, version, state: structuredClone(state) }
     })
+    return { processors, commandSequence: this.boundary.sequence }
   }
   prepare(tick: number) {
     const changes: (() => void)[] = []

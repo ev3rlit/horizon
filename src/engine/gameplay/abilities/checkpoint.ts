@@ -167,7 +167,6 @@ const row = z.strictObject({
 const saved = z.strictObject({
   version: z.literal(1),
   sequence: count,
-  operations: count,
   advances: count,
   fraction: n.min(-0.5).max(0.5),
   random: count,

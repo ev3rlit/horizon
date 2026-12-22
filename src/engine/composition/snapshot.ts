@@ -16,6 +16,7 @@ export const snapshotSchema = z.strictObject({
   kind: z.literal('everlight.snapshot'),
   version: z.literal(1),
   game: gameSchema,
+  commandSequence: integer.max(Number.MAX_SAFE_INTEGER - 1).optional(),
   processors: z
     .array(z.strictObject({ id, version: generation, state: operationOptions }))
     .min(1)

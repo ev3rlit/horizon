@@ -176,7 +176,6 @@ function linkImplementations(
 export function linkContent(
   parameters: DataValue,
   path: SourcePath,
-  game: Game,
   host: Implementations,
   settings: SessionOptions,
   prepared?: DefinitionRegistry,
@@ -266,8 +265,6 @@ export function linkContent(
     }
     for (const [i, route] of data.inputs.entries()) {
       if (!actors.has(route.actor)) problem('UnknownActor', ['inputs', i, 'actor'])
-      if (!game.entities.some((e) => e.id === route.entity))
-        problem('UnknownEntity', ['inputs', i, 'entity'])
       definitions.tags.check(route.event)
     }
     dependencies.unshift(definitions.dependencies(data.inputs))
@@ -277,6 +274,11 @@ export function linkContent(
     return {
       data,
       definitions,
+      validateStructure(game: Game) {
+        for (const [i, route] of data.inputs.entries())
+          if (!game.entities.some((e) => e.id === route.entity))
+            problem('UnknownEntity', ['inputs', i, 'entity'])
+      },
       executors,
       continuations,
       options,
