@@ -194,11 +194,14 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
       }
     }
     const { enclosing } = branches(steps(parameters))
-    const payments = new Map<string, Branch[]>()
+    const payments = new Map<string, { arm: Branch; cost: boolean }[]>()
     const priced = new Set(library.costs.flatMap((c) => (c.payment ? [c.payment] : [])))
     for (const [i, step] of parsed.data.steps.entries()) {
       const at = 'steps.' + i + '.'
-      const available = (key: string) => payments.get(key)?.some((arm) => dominates(arm, enclosing[i]))
+      const available = (key: string, requireCost = false) =>
+        payments
+          .get(key)
+          ?.some(({ arm, cost }) => (!requireCost || cost) && dominates(arm, enclosing[i]))
       switch (step.op) {
         case 'apply':
           try {
@@ -215,9 +218,10 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
           break
         case 'commit': {
           const key = check(step.key, at + 'key', tag)
-          if (!step.parts || step.parts.includes('Cost')) priced.delete(key)
+          const cost = !step.parts || step.parts.includes('Cost')
+          if (cost) priced.delete(key)
           const sources = payments.get(key) ?? []
-          sources.push(enclosing[i])
+          sources.push({ arm: enclosing[i], cost })
           payments.set(key, sources)
           if (step.parts && new Set(step.parts).size !== step.parts.length)
             fail('InvalidCommitParts', at + 'parts')
@@ -227,6 +231,11 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
           check(step.tag, at + 'tag')
           break
         case 'wait':
+          if (
+            step.until.payment &&
+            (!available(step.until.payment, true) || (step.refund && step.refund !== step.until.payment))
+          )
+            fail('UnknownPayment', at + 'until.payment')
           for (const [n, condition] of step.until.conditions.entries()) {
             const path = at + 'until.conditions.' + n + '.'
             if ('tag' in condition) check(condition.tag, path + 'tag')

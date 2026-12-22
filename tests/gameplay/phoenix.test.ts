@@ -331,3 +331,31 @@ test('a saved local clock wakes only after resume, rounds up a scaled deadline a
   copy.dispose()
   run.dispose()
 })
+
+test('a changed payment cursor or missing receipt cannot rewind or skip a paid pulse on restore', () => {
+  const plan = arena(),
+    run = plan.create()
+  const { mage, ogre } = people(run)
+  ok(cast(mage, ogre, FireRitual))
+  run.advanceTo(1.65)
+  const saved = serial(run.snapshot())
+  assert.equal(saved.processors[0].state.actors[0].waits[0].payment, 'Payment.2')
+  for (const corruption of ['back', 'skip', 'receipt', 'unbound', 'both']) {
+    const altered = serial(saved)
+    const actor = altered.processors[0].state.actors[0]
+    if (corruption === 'receipt') actor.receipts.pop()
+    else if (corruption === 'unbound') delete actor.waits[0].payment
+    else {
+      actor.waits[0].cursor = corruption === 'back' ? 2 : 8
+      if (corruption === 'both') actor.waits[0].payment = 'Payment.3'
+    }
+    assert.throws(() => plan.restore(altered))
+    assert.equal(run.rollback(altered).ok, false)
+    assert.deepEqual(serial(run.snapshot()), saved)
+  }
+  run.advanceTo(11)
+  assert.equal(mage.read('Mana'), 10)
+  assert.equal(ogre.read('Health'), 119)
+  clean(run)
+  run.dispose()
+})

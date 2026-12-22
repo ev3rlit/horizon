@@ -4753,6 +4753,14 @@ export class AbilitySystem {
     const gate = this.session.calculate(() =>
       checkedGate(registration.gate(a.definition.data.parameters, wait.cursor)),
     )
+    // The cursor alone is not sufficient: consecutive paid waits can have
+    // identical timers and conditions but refer to different receipts.
+    if (restoring && wait.payment !== gate.payment) fail('InvalidContinuation')
+    if (gate.payment) {
+      const paid = this.#state.receipts.get(wait.activation + ':' + gate.payment)
+      if (!paid?.parts.includes('Cost')) fail('MissingReceipt')
+      wait.payment = gate.payment
+    }
     for (const condition of gate.conditions) if ('tag' in condition) this.#tag(condition.tag)
     let installing = restoring || inline
     let immediate: number | null = null

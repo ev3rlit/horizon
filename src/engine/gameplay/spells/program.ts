@@ -62,7 +62,7 @@ export function lowerAbility(recipe: Ability, effects: Effects, prefix: SourcePa
     emit(
       {
         op: 'wait',
-        until: { mode, conditions },
+        until: { mode, conditions, ...(scope && { payment: scope.key }) },
         ...(interrupt.length && { interrupt }),
         ...(interrupt.length && scope?.handler && { refund: scope.key }),
       },

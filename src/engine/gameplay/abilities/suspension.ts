@@ -38,10 +38,16 @@ export const conditionSchema = z.discriminatedUnion('kind', [
 ])
 export const gateSchema = z.strictObject({
   mode: z.enum(['all', 'any']),
+  payment: text.optional(),
   conditions: z.array(conditionSchema).min(1).max(64),
 })
 export type WaitCondition = Readonly<z.infer<typeof conditionSchema>>
-export type WaitGate = { readonly mode: 'all' | 'any'; readonly conditions: readonly WaitCondition[] }
+export type WaitGate = {
+  readonly mode: 'all' | 'any'
+  readonly conditions: readonly WaitCondition[]
+  /** This suspension belongs to a paid transaction in the current cast. */
+  readonly payment?: string
+}
 
 /** Rebinding a wait only reconstructs subscriptions. No entry code, costs,
  * cues or random draws execute until an unfinished condition succeeds. */
@@ -57,6 +63,7 @@ export interface AbilityContinuation {
 export const waitSchema = z.strictObject({
   activation: pos,
   cursor: index,
+  payment: text.optional(),
   completed: z.array(index),
   timers: z.array(z.strictObject({ index, id: pos, due: z.number().positive() })),
 })
@@ -67,6 +74,7 @@ type Schedule = (timer: TimerToken, callback: () => void, cancel?: () => void) =
 export function checkedGate(input: WaitGate) {
   const parsed = gateSchema.safeParse(input)
   if (!parsed.success) fail('InvalidWait', parsed.error.issues[0].path.join('.'))
+  if (parsed.data.payment) tag(parsed.data.payment)
   for (const c of parsed.data.conditions) {
     if ('tag' in c) tag(c.tag)
     if ('attribute' in c) tag(c.attribute)
