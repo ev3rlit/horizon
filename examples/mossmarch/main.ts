@@ -35,6 +35,9 @@ async function main() {
     dialog = get<HTMLDialogElement>('sheet')
   const update = hud(),
     scene = field(board)
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)')
+  let animation = 0,
+    idleElapsed = 0
   let b = march()
   let speed = 1,
     carry = 0,
@@ -182,7 +185,10 @@ async function main() {
     button(actions[0]).focus({ preventScroll: true })
     get('paper').scrollTop = 0
   }
+  let interrupted = false
   function interrupt() {
+    if (interrupted) return
+    interrupted = true
     last = undefined
     if (b.state.phase === 'battle') open('pause')
     if (b.state.phase === 'paused') save()
@@ -361,26 +367,51 @@ async function main() {
           cancelDrag()
           hideNotice()
           app.inert = true
-          finishDelay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600
+          finishDelay = quiet.matches ? 0 : 600
         }
       } else if (b.terminal()) {
         finishDelay -= delta
       }
       // The last impact plays on the presentation clock only. Combat and
       // orders stop on the exact frame on which the result was settled.
-      scene.draw(b, b.terminal() ? delta : delta * speed)
+      if (b.state.phase === 'ready') {
+        idleElapsed += delta
+        if (!quiet.matches && idleElapsed >= 1000 / 24) {
+          scene.draw(b, idleElapsed)
+          idleElapsed = 0
+        }
+      } else {
+        idleElapsed = 0
+        scene.draw(b, b.terminal() ? delta : delta * speed)
+      }
       if (b.terminal() && finishDelay <= 0) open('record')
     }
-    requestAnimationFrame(frame)
+    animation = requestAnimationFrame(frame)
   }
-  new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     scene.resize()
     scene.draw(b, 0)
-  }).observe(board)
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) interrupt()
   })
-  window.addEventListener('pagehide', interrupt)
+  observer.observe(board)
+  function visibility() {
+    if (document.hidden) interrupt()
+    else interrupted = false
+  }
+  document.addEventListener('visibilitychange', visibility)
+  window.addEventListener('pageshow', () => {
+    interrupted = false
+  })
+  window.addEventListener('pagehide', (e) => {
+    interrupt()
+    // The back/forward cache keeps this document and its paused simulation.
+    if (e.persisted) return
+    // WebKit can deliver visibilitychange after pagehide.
+    document.removeEventListener('visibilitychange', visibility)
+    cancelAnimationFrame(animation)
+    observer.disconnect()
+    song.dispose()
+    b.run.dispose()
+  })
   document.addEventListener('contextmenu', (e) => {
     if (drag) e.preventDefault()
   })
@@ -388,7 +419,7 @@ async function main() {
   sound()
   refresh()
   app.inert = false
-  requestAnimationFrame(frame)
+  animation = requestAnimationFrame(frame)
 }
 void main().catch((error) => {
   get('notice').hidden = false

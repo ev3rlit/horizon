@@ -5,7 +5,8 @@ import type { Moment } from './battle'
 export function score() {
   let audio: AudioContext | undefined
   let master: GainNode | undefined
-  let enabled = true,
+  let connected = false,
+    enabled = true,
     lastHit = -1
   const notes = new Set<OscillatorNode>()
   // Construct the graph alongside image decoding. No source is started
@@ -16,7 +17,6 @@ export function score() {
       const context = new AudioContext()
       const gain = context.createGain()
       gain.gain.value = 0.22
-      gain.connect(context.destination)
       master = gain
       audio = context
     } catch {
@@ -25,7 +25,12 @@ export function score() {
   }
   function unlock() {
     prepare()
-    if (enabled && audio?.state === 'suspended') void audio.resume().catch(() => {})
+    if (!enabled || !master || !audio) return
+    if (!connected) {
+      master.connect(audio.destination)
+      connected = true
+    }
+    if (audio.state === 'suspended') void audio.resume().catch(() => {})
   }
   function clear() {
     for (const source of notes) source.stop()
@@ -36,6 +41,14 @@ export function score() {
     enabled = !value
     if (value) clear()
     if (master) master.gain.value = value ? 0 : 0.22
+  }
+  function dispose() {
+    clear()
+    master?.disconnect()
+    if (audio) void audio.close().catch(() => {})
+    audio = undefined
+    master = undefined
+    connected = false
   }
   function tone(
     frequency: number,
@@ -95,6 +108,7 @@ export function score() {
   }
   return {
     prepare,
+    dispose,
     unlock,
     mute,
     clear,

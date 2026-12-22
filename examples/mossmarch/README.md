@@ -48,9 +48,10 @@ npm --prefix examples/mossmarch run balance -- 12
 npm --prefix examples/mossmarch run restores -- 41 24
 npm --prefix examples/mossmarch run build
 npm --prefix examples/mossmarch run smoke
+npm --prefix examples/mossmarch run mobile -- chromium firefox webkit
 npm --prefix examples/mossmarch run playtest
 npm --prefix examples/mossmarch run playtest -- --restarts=30
 npm --prefix examples/mossmarch run playtest -- --journey
 ```
 
-`balance`는 시드별로 세 전장에서 무조작, 첫 출전만, 한 길 집중, 양쪽 분산, 습격 대응을 비교합니다. `restores`는 같은 명령을 받는 두 게임 중 하나만 반복해서 JSON으로 저장하고 복원합니다. 실행 상태와 매 틱의 연출 이벤트를 대조합니다. `smoke`는 오프라인 Chrome에서 터치·드래그·취소·키보드·작은 화면·동작 줄이기·저장·승패·세 전장을 검사합니다. `playtest`의 기본 동작은 정상 속도 계측입니다. 영상 녹화에는 `ffmpeg`가 필요합니다. [빌드와 측정 경로 지정](../README.md#실행-결과를-확인하는-방법)도 참고하세요.
+`balance`는 시드별로 세 전장에서 무조작, 첫 출전만, 한 길 집중, 양쪽 분산, 습격 대응을 비교합니다. `restores`는 같은 명령을 받는 두 게임 중 하나만 반복해서 JSON으로 저장하고 복원합니다. 실행 상태와 매 틱의 연출 이벤트를 대조합니다. `smoke`는 오프라인 Chrome에서 터치·드래그·취소·키보드·작은 화면·동작 줄이기·저장·승패·세 전장을 검사합니다. `mobile`은 실제 브라우저 시계로 세로 화면 크기를 바꾸고 수동 저장과 페이지 이탈 후 자동 복원을 확인합니다. 기본은 Chrome이며 다른 엔진은 Playwright에 설치되어 있어야 합니다. `playtest`의 기본 동작은 정상 속도 계측입니다. 영상 녹화에는 `ffmpeg`가 필요합니다. [빌드와 측정 경로 지정](../README.md#실행-결과를-확인하는-방법)도 참고하세요.
