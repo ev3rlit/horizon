@@ -2,6 +2,36 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 05:31 KST · 기존 회귀와 신규 인수 검사의 구분
+
+- 저장소 원본의 `dist`와 이미 실행 중인 서버를 보존하기 위해 소스와 로컬 의존성을 사용하는 별도 복사본에서 빌드했다. 아래 경로는 `artifacts/multi-world-runtime/run.QDJhnPmF/` 기준이다. Node.js 24.18.0과 npm 11.16.0으로 실행했다.
+- `matrix2`는 `7b1f3564` 시점의 작업본으로 전체 검사를 진행한 결과다. `matrix4`는 시계·공유 에셋 시험을 추가한 `299063c4` 시점의 작업본에서 루트 검사를 다시 실행한 결과다. 두 시점 사이 도구 구현의 변경은 없다. 이후 게임 HTML 정렬은 `cd247d1b`에서 별도로 검증했다.
+- 전체 명령과 종료 코드·시간은 각 폴더의 `exit.tsv`, 출력은 행 이름과 같은 `.log` 파일에 있다. 건수를 표시한 최종 시험에서 실패·취소·건너뜀은 모두 0건이다. 루트에 포함된 개별 시험과 전용 재실행 건수는 합산하지 않는다.
+
+| 실행 명령 | 종료 | 결과 | 증거 |
+| --- | ---: | --- | --- |
+| `npm run check` | 0 | 루트 타입 검사 통과 | `matrix4/01-check` |
+| `npm run build` | 0 | 타입 검사, 프로덕션 빌드와 코어 출력 통과 | `matrix4/02-build` |
+| `npm run test:schemas` | 0 | 별도 Go 검사기에서 스키마 80종 컴파일, 정상 96건 수락, 오류 175건 거절 | `matrix4/03-schemas` |
+| `npm test` | 0 | 2,033/2,033. 혼합 시계와 대기 중 세대 교체 포함 | `matrix4/04-root` |
+| `npm run test:trials` | 0 | 17/17. 별도 10회 작업 분배와 상주 스레드, 취소·시간 초과, 실행 종료 후 활성 0 | `matrix4/05-trials` |
+| `npm --prefix packages/cli run check` | 0 | CLI 타입 검사 통과 | `matrix2/06-cli-check` |
+| `npm --prefix packages/cli run build` | 0 | CLI 빌드 및 설치 파일 생성 | `matrix2/07-cli-build` |
+| `npm --prefix packages/cli test` | 0 | 949/949 | `matrix2/08-cli-test` |
+| `npm --prefix packages/cli run test:worlds` | 0 | 기존 지형 문서 11개 처리 | `matrix2/09-cli-worlds` |
+| `npm --prefix packages/cli run test:studio` | 0 | WebGL 2 소프트웨어 백엔드에서 224개 위치, 7,950바이트 일치 | `matrix2/10-cli-studio`, `matrix2/studio-evidence/` |
+| `npm --prefix packages/editor run check` | 0 | 에디터 타입 검사 통과 | `matrix2/11-editor-check` |
+| `npm --prefix packages/editor test` | 0 | 120/120 | `matrix2/12-editor-test` |
+| `npm --prefix packages/editor run build` | 0 | 에디터 프로덕션 빌드 통과 | `matrix2/13-editor-build` |
+| `PRODUCTION=1 npm --prefix packages/editor run test:browser` | 0 | Metal에서 편집·배치·선택·저장 후 CLI 검사 및 새 프로필에서 열기 | `matrix2/14-editor-browser`, `matrix2/editor-evidence/` |
+| `node --import tsx --test tests/composition-world.test.ts tests/runtime.test.ts tests/scene.test.ts tests/composition-snapshot.test.ts` | 0 | 기존 합성·교체·씬·저장본 50/50 | `matrix4/15-baseline` |
+| `npm run test:world-runtime` | 0 | 신규 런타임 63/63 | `matrix4/16-worlds` |
+| `git diff --check` | 0 | 작업본과 개별 월드 커밋의 공백 검사 통과 | `commits-worlds.txt`, `paths-worlds.txt` |
+
+처음 `npm run check`에서 보인 별도 컨텍스트 개발 중의 타입 오류 6건은 위 작업본에서 재현되지 않았다. `matrix1`의 소스 복사에서는 로컬 Megascans 원자료가 제외되어 1건을 건너뛰었다. 이후 `assets/coast/generated`를 함께 복사해 같은 검사를 실행했다. `matrix2`부터 건너뜀이 없다.
+
+신규 인수 검사 `npm run test:world-runtime:all`은 기존 지형·에디터 회귀에서 다루지 않는 복수 실행을 검증한다. `299063c4`의 커밋 파일만 푼 `acceptance5`에서 13/13 절차가 종료 0이다. `acceptance5/acceptance.json`에 명령별 결과가 있다. 다음으로 HTML 정렬까지 반영한 커밋을 검사하고 CPU 측정을 별도로 실행한다.
+
 ## 2026-12-23 05:29 KST · 통합 예제의 HTML 정렬과 화면 대조
 
 - `299063c4` 기준 작업본과 로컬 에셋으로 루트 2,033/2,033, 전용 63/63, 기존 월드 50/50, 실험 17/17을 확인했다(`matrix4/exit.tsv`). CLI 정규 시험은 949/949 통과(`matrix2/08-cli-test.log`), 양쪽 모두 건너뜀 0건이다.
