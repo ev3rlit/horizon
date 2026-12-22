@@ -1,7 +1,16 @@
 import type { UI, UINode } from './schema.js'
+import {
+  projectWidget,
+  textLayout,
+  type MeasureText,
+  type Presentation,
+  type TextLines,
+} from './presentation.js'
 export type Rect = Readonly<{ x: number; y: number; width: number; height: number }>
 export type Placement = { node: UINode; rect: Rect }
 export type DisplayItem = Placement & {
+  inButton?: boolean
+  typography?: TextLines
   text?: string
   ratio?: number
   radians?: number
@@ -15,49 +24,79 @@ const gap = (node: UINode) =>
   node.kind === 'button' ? 10 : node.kind === 'panel' || node.kind === 'stack' ? (node.gap ?? 10) : 0
 const row = (node: UINode) =>
   node.kind === 'button' || (node.kind === 'stack' && node.direction === 'horizontal')
-const height = (node: UINode): number => {
-  if (node.kind === 'icon' || node.kind === 'text') return 22
-  if (node.kind === 'progress') return 9
-  if (node.kind === 'button') return 48
-  const heights = node.children.map(height)
-  const content = row(node)
-    ? Math.max(0, ...heights)
-    : heights.reduce((sum, h) => sum + h, 0) + gap(node) * Math.max(0, heights.length - 1)
-  return content + inset(node) * 2
-}
 export const contains = (r: Rect, x: number, y: number) =>
   x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height
 
 /** Layout happens only after a committed tree or viewport change. Commands
  * use logical pixels. The graphics adapter owns device-pixel conversion. */
-export function arrange(tree: UI, width: number, heightPx: number, scale: number): Placement[] {
-  const items: Placement[] = []
-  const marginX = width * 0.05,
-    marginY = heightPx * 0.05
+export function arrange(
+  tree: UI,
+  width: number,
+  heightPx: number,
+  scale: number,
+  frame?: Presentation,
+  measure?: MeasureText,
+  embedded = false,
+): DisplayItem[] {
+  const items: DisplayItem[] = []
+  const marginX = embedded ? 0 : width * 0.05,
+    marginY = embedded ? 0 : heightPx * 0.05
   const offsets = new Map<string, number>()
-  function place(node: UINode, x: number, y: number, w: number) {
-    const h = height(node) * scale
-    items.push({ node, rect: Object.freeze({ x, y, width: w, height: h }) })
-    if (!('children' in node) || !node.children.length) return
+  const wrap = frame && textLayout(frame, measure)
+  type Box = { node: UINode; w: number; h: number; typography?: TextLines; children: Box[] }
+  function measureBox(source: UINode, w: number): Box {
+    const node = projectWidget(source, frame)
+    const typography = node.kind === 'text' ? wrap?.(node, w, scale) : undefined
+    if (!('children' in node)) {
+      const h = typography
+        ? Math.max(1, typography.lines.length) * typography.lineHeight
+        : (node.kind === 'progress' ? 9 : 22) * scale
+      return { node, w, h, typography, children: [] }
+    }
+    const p = inset(node) * scale,
+      g = gap(node) * scale
+    const gaps = Math.max(0, node.children.length - 1) * g
+    const pad = node.kind === 'button' ? 13 * scale : p
+    const available = Math.max(0, w - 2 * pad - gaps)
+    const icons = node.children.filter((child) => child.kind === 'icon').length
+    const icon = Math.min(22 * scale, available / Math.max(1, node.children.length))
+    const flex = (available - icons * icon) / Math.max(1, node.children.length - icons)
+    const children = node.children.map((child) =>
+      measureBox(child, row(node) ? (child.kind === 'icon' ? icon : flex) : Math.max(0, w - 2 * p)),
+    )
+    const content = row(node)
+      ? Math.max(0, ...children.map((child) => child.h))
+      : children.reduce((n, child) => n + child.h, gaps)
+    const h =
+      node.kind === 'button' ? Math.max(48 * scale, frame ? content + 20 * scale : 0) : content + 2 * p
+    return { node, w, h, children }
+  }
+  function place(box: Box, x: number, y: number, inButton = false) {
+    const { node, w, h, typography, children } = box
+    items.push({
+      node,
+      rect: Object.freeze({ x, y, width: w, height: h }),
+      ...(typography && { typography }),
+      ...(frame && inButton && { inButton }),
+    })
     const p = inset(node) * scale,
       g = gap(node) * scale
     if (row(node)) {
-      const pad = node.kind === 'button' ? 13 * scale : p
-      const available = Math.max(0, w - 2 * pad - (node.children.length - 1) * g)
-      const icons = node.children.filter((item) => item.kind === 'icon').length
-      const icon = Math.min(22 * scale, available / node.children.length)
-      const flex = (available - icons * icon) / Math.max(1, node.children.length - icons)
-      let left = x + pad
-      for (const child of node.children) {
-        const size = child.kind === 'icon' ? icon : flex
-        place(child, left, y + (h - height(child) * scale) / 2, size)
-        left += size + g
+      let offset = node.kind === 'button' ? 13 * scale : p
+      for (const child of children) {
+        place(
+          child,
+          frame?.direction === 'rtl' ? x + w - offset - child.w : x + offset,
+          y + (h - child.h) / 2,
+          inButton || node.kind === 'button',
+        )
+        offset += child.w + g
       }
     } else {
       let top = y + p
-      for (const child of node.children) {
-        place(child, x + p, top, Math.max(0, w - 2 * p))
-        top += height(child) * scale + g
+      for (const child of children) {
+        place(child, x + p, top, inButton)
+        top += child.h + g
       }
     }
   }
@@ -66,10 +105,11 @@ export function arrange(tree: UI, width: number, heightPx: number, scale: number
     const anchor = panel.anchor ?? 'top-right'
     const offset = offsets.get(anchor) ?? 0
     const w = Math.min((panel.width ?? 248) * scale, width - 2 * marginX)
-    const h = height(panel) * scale
+    const box = measureBox(panel, w)
+    const h = box.h
     const x = anchor.endsWith('right') ? width - marginX - w : marginX
     const y = anchor.startsWith('top') ? marginY + offset : heightPx - marginY - h - offset
-    place(panel, x, y, w)
+    place(box, x, y)
     offsets.set(anchor, offset + h + 12 * scale)
   }
   return items

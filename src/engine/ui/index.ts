@@ -5,11 +5,16 @@ import { asIssue, attempt, EngineFault, issue, type EngineIssue } from '../resul
 import { readUI, type UI, type ValueBinding } from './schema.js'
 import { arrange, contains, type DisplayItem } from './layout.js'
 import { bindings, empty, type ScreenSource } from './bindings.js'
+import type { MeasureText, Presentation } from './presentation.js'
+export * from './presentation.js'
+export * from './messages.js'
 export * from './schema.js'
 export type { ScreenSource } from './bindings.js'
 export type { DisplayItem, Rect } from './layout.js'
 export type Pad = { next?: boolean; previous?: boolean; accept?: boolean; back?: boolean }
 export type ScreenOptions = {
+  measure?: MeasureText
+  embedded?: boolean
   game?: GamePlan
   command?: (command: string) => void
   onError?: (error: EngineIssue) => void
@@ -20,6 +25,8 @@ export type LocalInput = ReadonlyMap<string, () => void>
 /** Serializable tree and a separate, mount-scoped input table. The frame
  * binding pass touches only existing widgets. It never runs React or a clock. */
 export class Screen {
+  private style?: Presentation
+  private layoutCount = 0
   private data: UI = []
   private commands: DisplayItem[] = []
   private byId = new Map<string, DisplayItem>()
@@ -45,6 +52,16 @@ export class Screen {
   }
   get focused() {
     return this.focusId
+  }
+  get presentation() {
+    return this.style
+  }
+  get layouts() {
+    return this.layoutCount
+  }
+  presentContext(frame: Presentation) {
+    this.style = frame
+    this.layout()
   }
   item(id: string) {
     return this.byId.get(id)
@@ -73,7 +90,16 @@ export class Screen {
     return node?.kind === 'button' && !node.disabled
   }
   private layout() {
-    this.commands = arrange(this.data, this.width, this.height, this.scale)
+    this.commands = arrange(
+      this.data,
+      this.width,
+      this.height,
+      this.scale,
+      this.style,
+      this.options.measure,
+      this.options.embedded,
+    )
+    this.layoutCount++
     this.byId.clear()
     this.buttons = []
     this.bindings = []
@@ -248,6 +274,7 @@ export class Screen {
     return false
   }
   clear() {
+    this.style = undefined
     this.frame = undefined
     this.picture = empty()
     this.gamepad = {}

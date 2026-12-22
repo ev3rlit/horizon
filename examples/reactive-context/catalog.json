@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "package": "forge",
+  "locale": "ko-KR",
+  "revision": 5,
+  "entries": [
+    {
+      "id": "loc_0001",
+      "object": "iron_sword",
+      "field": "name",
+      "file": "examples/reactive-context/source.ts",
+      "path": [
+        "objects",
+        0,
+        "name"
+      ],
+      "source": {
+        "revision": 1,
+        "text": "철검",
+        "args": {}
+      },
+      "history": [],
+      "retired": false,
+      "translations": {
+        "en-US": {
+          "sourceRevision": 1,
+          "text": "Iron Sword",
+          "status": "approved"
+        },
+        "ja-JP": {
+          "sourceRevision": 1,
+          "text": "鉄の剣",
+          "status": "approved"
+        },
+        "de-DE": {
+          "sourceRevision": 1,
+          "text": "Eisenschwert",
+          "status": "approved"
+        },
+        "ar-EG": {
+          "sourceRevision": 1,
+          "text": "سيف حديدي",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "id": "loc_0002",
+      "object": "iron_sword",
+      "field": "description",
+      "file": "examples/reactive-context/source.ts",
+      "path": [
+        "objects",
+        0,
+        "description"
+      ],
+      "source": {
+        "revision": 1,
+        "text": "대장간에서 벼린 한손검.",
+        "args": {}
+      },
+      "history": [],
+      "retired": false,
+      "translations": {
+        "en-US": {
+          "sourceRevision": 1,
+          "text": "A one-handed blade, forged in iron.",
+          "status": "approved"
+        },
+        "ja-JP": {
+          "sourceRevision": 1,
+          "text": "鍛冶場で鍛えた片手剣。",
+          "status": "approved"
+        },
+        "de-DE": {
+          "sourceRevision": 1,
+          "text": "Ein in der Schmiede gefertigtes Einhandschwert.",
+          "status": "approved"
+        },
+        "ar-EG": {
+          "sourceRevision": 1,
+          "text": "سيف بيد واحدة صُنع في الحدادة.",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "id": "loc_0003",
+      "object": "remaining",
+      "field": "value",
+      "file": "examples/reactive-context/source.ts",
+      "path": [
+        "objects",
+        1,
+        "children",
+        1,
+        "value"
+      ],
+      "source": {
+        "revision": 1,
+        "text": "남은 아이템 {count}개",
+        "args": {
+          "count": "count"
+        }
+      },
+      "history": [],
+      "retired": false,
+      "translations": {
+        "en-US": {
+          "sourceRevision": 1,
+          "text": {
+            "plural": "count",
+            "forms": {
+              "one": "{count} item left",
+              "other": "{count} items left"
+            }
+          },
+          "status": "approved"
+        },
+        "ja-JP": {
+          "sourceRevision": 1,
+          "text": "残り{count}個",
+          "status": "approved"
+        },
+        "de-DE": {
+          "sourceRevision": 1,
+          "text": {
+            "plural": "count",
+            "forms": {
+              "one": "Noch {count} Gegenstand im Inventar",
+              "other": "Noch {count} Gegenstände im Inventar"
+            }
+          },
+          "status": "approved"
+        },
+        "ar-EG": {
+          "sourceRevision": 1,
+          "text": "العناصر المتبقية: {count} من ٢",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "id": "loc_0004",
+      "object": "equip",
+      "field": "label",
+      "file": "examples/reactive-context/source.ts",
+      "path": [
+        "objects",
+        1,
+        "children",
+        2,
+        "label"
+      ],
+      "source": {
+        "revision": 1,
+        "text": "장착",
+        "args": {}
+      },
+      "history": [],
+      "retired": false,
+      "translations": {
+        "en-US": {
+          "sourceRevision": 1,
+          "text": "Equip",
+          "status": "approved"
+        },
+        "ja-JP": {
+          "sourceRevision": 1,
+          "text": "装備",
+          "status": "approved"
+        },
+        "de-DE": {
+          "sourceRevision": 1,
+          "text": "Ausrüsten",
+          "status": "approved"
+        },
+        "ar-EG": {
+          "sourceRevision": 1,
+          "text": "تجهيز",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "id": "loc_0005",
+      "object": "equipped",
+      "field": "text",
+      "file": "examples/reactive-context/source.ts",
+      "path": [
+        "objects",
+        2,
+        "text"
+      ],
+      "source": {
+        "revision": 1,
+        "text": "철검을 장착했습니다.",
+        "args": {}
+      },
+      "history": [],
+      "retired": false,
+      "translations": {
+        "en-US": {
+          "sourceRevision": 1,
+          "text": "Iron Sword equipped.",
+          "status": "approved"
+        },
+        "ja-JP": {
+          "sourceRevision": 1,
+          "text": "鉄の剣を装備しました。",
+          "status": "approved"
+        },
+        "de-DE": {
+          "sourceRevision": 1,
+          "text": "Eisenschwert ausgerüstet.",
+          "status": "approved"
+        },
+        "ar-EG": {
+          "sourceRevision": 1,
+          "text": "تم تجهيز السيف الحديدي.",
+          "status": "approved"
+        }
+      }
+    }
+  ]
+}

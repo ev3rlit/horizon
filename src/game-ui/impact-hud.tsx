@@ -39,30 +39,30 @@ export function ImpactHud({
     <Panel id="range" anchor="top-right" width={278} padding={14} gap={10}>
       <Stack direction="horizontal">
         <Icon id="reticle" path={crosshair} rotation={kick} motion="decorative" tone="accent" />
-        <Text value="표적 체력" weight="bold" />
+        <Text id="healthLabel" value="표적 체력" weight="bold" />
         <Text id="points" value={stateValue(health)} weight="bold" align="end" />
       </Stack>
       <Progress id="health" label="표적 체력" value={stateValue(health)} max={100} />
       <Stack direction="horizontal">
-        <Text value="발사기 열" tone="secondary" />
+        <Text id="heatLabel" value="발사기 열" tone="secondary" />
         <Progress id="heat" label="발사기 열" value={stateValue(heat)} max={2} tone="warning" />
       </Stack>
       <Text id="feedback" announce="polite" value={message} tone={warning ? 'warning' : 'accent'} />
       <Button id="fire" label="발사" command="fire" tone="accent">
         <Icon path={crosshair} />
-        <Text value="발사" weight="bold" />
+        <Text id="fireLabel" value="발사" weight="bold" />
       </Button>
       <Stack direction="horizontal" gap={8}>
         <Button id="shield" command="shield" label={toggle}>
-          <Text value={toggle} align="center" />
+          <Text id="shieldLabel" value={toggle} align="center" />
         </Button>
         <Button id="cool" command="cool" label="냉각">
-          <Text value="냉각" align="center" />
+          <Text id="coolLabel" value="냉각" align="center" />
         </Button>
       </Stack>
       <Button id="restart" command="restart" label="다시 시작">
         <Icon path={reset} tone="secondary" />
-        <Text value="다시 시작" tone="secondary" />
+        <Text id="restartLabel" value="다시 시작" tone="secondary" />
       </Button>
     </Panel>
   )
