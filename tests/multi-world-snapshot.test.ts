@@ -247,3 +247,108 @@ test('only a settled boundary may be saved and a malformed transport identifies 
   assert.deepEqual(live.snapshot(h), data)
   live.close()
 })
+
+test('a saved lifecycle cannot skip or repeat time zero in the world or any placement', () => {
+  const runtime = project.create()
+  try {
+    const h = runtime.instantiate('battle', 'A', 91)
+    runtime.place(h, 'gate', 'north')
+    const ready = runtime.snapshot(h)
+    runtime.start(h)
+    const running = runtime.snapshot(h)
+    for (const [bad, path] of [
+      [{ ...ready, simulation: running.simulation }, ['simulation', 'timers']],
+      [{ ...running, simulation: ready.simulation }, ['simulation', 'timers']],
+      [{ ...ready, scenes: running.scenes }, ['scenes', 0, 'simulation', 'timers']],
+      [{ ...running, scenes: ready.scenes }, ['scenes', 0, 'simulation', 'timers']],
+    ] as const) {
+      assert.throws(
+        () => runtime.restore(bad, 'A', h),
+        (error: unknown) => {
+          assert.ok(error instanceof EngineFault)
+          assert.deepEqual(error.data.path, path)
+          assert.equal(error.data.context.committed, false)
+          return true
+        },
+      )
+      assert.deepEqual(runtime.snapshot(h), running)
+    }
+    const events: string[] = []
+    const b = runtime.restore(ready, 'B')
+    runtime.subscribe(b, ({ output }) => events.push(output.name))
+    runtime.start(b)
+    runtime.advance(0.01)
+    assert.deepEqual(events, ['started', 'placed'])
+    assert.deepEqual(runtime.snapshot(b), runtime.snapshot(h))
+  } finally {
+    runtime.close()
+  }
+})
+
+test('restoring a manual clock rejects automatic debt, fractional carry and impossible step times', () => {
+  const runtime = compileWorlds({
+    version: 1,
+    definitions: [
+      { id: 'battle', game: battle, clock: { mode: 'variable', source: 'manual', scale: 0.75 } },
+    ],
+  }).create()
+  try {
+    const h = runtime.instantiate('battle', 'A')
+    runtime.start(h)
+    runtime.step(h, 4)
+    const saved = runtime.snapshot(h)
+    for (const [field, value] of Object.entries({
+      elapsed: saved.clock.elapsed + 1,
+      steps: 3,
+      submicro: 0.25,
+      fraction: 1,
+      deferred: 1,
+      discarded: 1,
+    })) {
+      const bad = { ...saved, clock: { ...saved.clock, [field]: value } }
+      assert.throws(
+        () => runtime.restore(bad, 'A', h),
+        (error: unknown) => {
+          assert.ok(error instanceof EngineFault)
+          assert.deepEqual(error.data.path, ['clock', field])
+          return true
+        },
+      )
+      assert.deepEqual(runtime.snapshot(h), saved)
+    }
+    const b = runtime.restore(saved, 'B')
+    runtime.step(h, 56)
+    runtime.step(b, 56)
+    assert.deepEqual(runtime.snapshot(h), runtime.snapshot(b))
+    assert.equal(runtime.inspect(b).time, 1)
+  } finally {
+    runtime.close()
+  }
+})
+
+test('the half-microsecond boundary survives JSON without crediting the same instant twice', () => {
+  const runtime = project.create()
+  try {
+    const a = runtime.instantiate('battle', 'A')
+    runtime.start(a)
+    runtime.advance(0.0000005)
+    const saved = runtime.snapshot(a)
+    assert.equal(saved.clock.submicro, -0.5)
+    const b = runtime.restore(JSON.parse(JSON.stringify(saved)), 'B')
+    const bad = { ...saved, clock: { ...saved.clock, submicro: 0.5 } }
+    assert.throws(
+      () => runtime.restore(bad, 'A', a),
+      (error: unknown) => {
+        assert.ok(error instanceof EngineFault)
+        assert.deepEqual(error.data.path, ['clock', 'submicro'])
+        return true
+      },
+    )
+    runtime.advance(0.0000005)
+    assert.deepEqual(runtime.snapshot(a), runtime.snapshot(b))
+    assert.equal(runtime.inspect(a).fraction, 750000)
+    assert.equal(runtime.inspect(a).submicro, 0)
+  } finally {
+    runtime.close()
+  }
+})
