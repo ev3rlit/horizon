@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:00 KST · 3·6단계 추가 검증 · 전환 도중 화면 열기
+
+- `0c0854c2` 기준 격리본에서 `npm run check`, `npm run test:context` 50/50, `npm run test:schemas` 75종(정상 86, 거절 155) 통과. 같은 출력 폴더를 쓰지 않도록 `git archive`와 의존성의 로컬 복사본을 사용했다. 로그는 `artifacts/reactive-context/run.wgCidorp/final/` 아래에 있다.
+- `node --import tsx --test tests/context-transaction.test.ts`에 전환 중 이미 존재하는 자식 범위에 화면을 붙이는 시험을 추가했다. 이전에는 값과 실제 자원이 `ja/ko`로 달랐다(`red-mount.log`). 화면 준비 완료·해제도 따로 추적해 확정 직전 필요한 핸들을 갱신한다. 반대 순서로 부모가 먼저 바뀌면 준비 중인 첫 화면이 새 값을 따라간다.
+- 두 순서 모두 `ja/ja`이고 각 핸들은 마지막 사용자 이후 한 번씩 해제된다. 전환 8/8, `npm run test:context` 52/52, `npm run check` 통과(`mount*.log`). 다음은 `npm run test:consumer`에서 발견한 문서 누락의 재검사와 CLI 배포 검증이다.
+
 ## 2026-12-23 03:54 KST · 최종 검증 준비 · 선언·요청·응답 스키마 10개
 
 - `a153ee4a` 이후 `npm run test:schemas`에 10종 정상·오류 대조 사례를 추가해 표준 목록에 `context`가 없던 문제를 재현했다(`red-schema.log`). 실제 공개 Zod 선언을 레지스트리에 등록하고 해당 JSON Schema만 생성했다.

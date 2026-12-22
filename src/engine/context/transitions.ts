@@ -39,10 +39,14 @@ export function transitions<T>(
   const metrics = { committed: 0, cancelled: 0, failed: 0, refreshed: 0, waitMs: 0 }
   const now = host.now ?? Date.now
   let disposed = false
+  // Mounting an existing scope changes the set of resource consumers without
+  // changing any graph value or the runtime's version.
+  let mountVersion = 0
   function unmount(id: string) {
     const mount = mounted.get(id)
     if (!mount) return
     mounted.delete(id)
+    if (mount.ready) mountVersion++
     mount.close()
     for (const item of mount.slots.values()) item.release()
     mount.slots.clear()
@@ -52,7 +56,7 @@ export function transitions<T>(
     const ids = initial ? [initial] : preview.result.scopes.map((item) => item.id)
     for (const id of ids) {
       const mount = mounted.get(id)
-      if (!mount) continue
+      if (!mount || (!initial && !mount.ready)) continue
       for (const binding of ir) {
         const request = preview.read(id, binding.key)
         if (typeof request !== 'string' || !request.length)
@@ -97,6 +101,7 @@ export function transitions<T>(
           slots: new Map(),
           close: scope.onClose(() => unmount(id)),
         })
+      let consumers = mountVersion
       let needs = required(preview, initial ? id : undefined)
       while (true) {
         for (const [token, current] of prepared) {
@@ -114,13 +119,17 @@ export function transitions<T>(
         if (!initial && preview.result.scopes.length && host.boundary)
           await interruptible(signal, host.boundary(signal))
         if (signal.aborted) throw cancelled()
-        if (preview.current()) break
+        const current = preview.current()
+        if (current && (initial || consumers === mountVersion)) break
         // Counts and other inputs may advance while waiting. Rebase against
         // the latest snapshot but never overwrite a newer write to our keys.
-        if (writes.some(({ key }, i) => scope.inspect(key).version !== revisions[i]))
-          invalid('stale', [id], {}, 'runtime')
+        if (!current) {
+          if (writes.some(({ key }, i) => scope.inspect(key).version !== revisions[i]))
+            invalid('stale', [id], {}, 'runtime')
+          preview = scope.preview(writes, { expected })
+        }
         metrics.refreshed++
-        preview = scope.preview(writes, { expected })
+        consumers = mountVersion
         needs = required(preview, initial ? id : undefined)
         if (
           needs.size === prepared.size &&
@@ -136,7 +145,10 @@ export function transitions<T>(
         mount.slots.set(binding.key, next)
       }
       prepared.clear()
-      if (initial) mounted.get(id)!.ready = true
+      if (initial) {
+        mounted.get(id)!.ready = true
+        mountVersion++
+      }
       // No yield between switching the handles and commit. Host notifications
       // can read the new handles and state together, even if another paint fails.
       try {
