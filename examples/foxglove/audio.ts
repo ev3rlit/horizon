@@ -53,7 +53,18 @@ export function soundscape() {
     o.start(t)
     o.stop(t + d)
   }
+  // Creating the first audio device can block the main thread. Prepare it
+  // alongside WebGL; the first gesture unlocks playback, never a past cue.
+  function prepare() {
+    if (context || !window.AudioContext) return
+    try {
+      context = new AudioContext()
+    } catch {
+      // Keep a muted game playable on devices without an audio output.
+    }
+  }
   return {
+    prepare,
     reset(frame: number) {
       silence()
       last = frame ? Math.floor(frame / 22) : -1
@@ -64,9 +75,8 @@ export function soundscape() {
       context = undefined
     },
     unlock() {
-      if (!window.AudioContext) return
-      context ??= new AudioContext()
-      if (context.state === 'suspended') void context.resume()
+      prepare()
+      if (context?.state === 'suspended') void context.resume().catch(() => {})
     },
     toggle() {
       enabled = !enabled
@@ -76,11 +86,19 @@ export function soundscape() {
     update(events: Effect[], frame: number) {
       for (const kind of new Set(events.map((e) => e.kind))) {
         const tone = tones[kind]
-        if (tone) play(tone, kind === 'shot' ? 0.027 : 0.062)
+        if (!tone) continue
+        if (active.size >= 10 && (kind === 'shot' || kind === 'spark' || kind === 'collect')) continue
+        if (active.size >= 14) {
+          const oldest = active.values().next().value!
+          active.delete(oldest)
+          oldest()
+        }
+        play(tone, kind === 'shot' ? 0.027 : 0.062)
       }
       const beat = Math.floor(frame / 22)
       if (beat !== last && frame) {
         last = beat
+        if (active.size >= 12) return
         const note = [
           0, 7, 12, 15, 14, 7, 12, 7, -4, 3, 8, 12, 15, 12, 8, 3, -2, 5, 10, 14, 17, 14, 10, 5, -5, 2, 7,
           10, 14, 12, 7, 2,

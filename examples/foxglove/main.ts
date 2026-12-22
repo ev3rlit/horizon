@@ -190,30 +190,37 @@ function panel() {
     }
   } else $('again').onclick = paused ? togglePause : restart
 }
+function label(element: Element, text: string) {
+  if (element.textContent !== text) element.textContent = text
+}
+function shown(element: HTMLElement, visible: boolean) {
+  if (element.hidden === visible) element.hidden = !visible
+}
+const remaining = dash.querySelector('b')!
 function hud() {
   if (s.mode !== prior) {
     panel()
     prior = s.mode
   }
   const { read } = s.stats
-  $('level').textContent = 'Lv.' + read('level')
-  $('health').textContent = read('hp') + ' / ' + read('capacity')
+  label($('level'), 'Lv.' + read('level'))
+  label($('health'), read('hp') + ' / ' + read('capacity'))
   $('hp').style.width = (100 * read('hp')) / read('capacity') + '%'
   $('xp').style.width = (100 * read('xp')) / read('cost') + '%'
-  $('timer').textContent = clock(s.frame)
-  $('wave').textContent = 'WAVE ' + (s.wave + 1) + ' / ' + waves.length
-  $('kills').textContent = String(read('kills'))
+  label($('timer'), clock(s.frame))
+  label($('wave'), 'WAVE ' + (s.wave + 1) + ' / ' + waves.length)
+  label($('kills'), String(read('kills')))
   const boss = s.enemies.find((e) => e.kind === 'elder')
-  $('boss').hidden = !boss
+  shown($('boss'), !!boss)
   if (boss) $('enemyHP').style.width = (100 * boss.hp) / creatures.elder.hp + '%'
-  $('map').hidden = s.frame === 0
+  shown($('map'), s.frame !== 0)
   if (s.frame > 0 && (s.frame % 6 === 0 || s.mode !== 'play' || !$('map').childElementCount))
-    $('map').innerHTML = chart(s)
+    chart($('map'), s)
   $('combo').hidden = s.streak < 3
-  $('combo').textContent = s.streak + ' 연속 처치' + (s.streak >= 10 ? '  ⚡ +40%' : '')
+  label($('combo'), s.streak + ' 연속 처치' + (s.streak >= 10 ? '  ⚡ +40%' : ''))
   const cd = s.hero.cooldown
   dash.style.setProperty('--cool', (cd / dashDelay(s)) * 360 + 'deg')
-  dash.querySelector('b')!.textContent = cd ? cd.toFixed(1) : ''
+  label(remaining, cd ? cd.toFixed(1) : '')
   dash.classList.toggle('cooling', !!cd)
   const signature = skills.map((k) => read(k)).join()
   if (rack !== signature) {
@@ -350,6 +357,7 @@ function start() {
   }
 }
 const view = start()
+audio.prepare()
 let last = performance.now(),
   elapsed = 0,
   t = 0
@@ -380,7 +388,7 @@ function loop(now: number) {
     feedback(events)
     hud()
     audio.update(events, s.frame)
-    $('loading').hidden = true
+    shown($('loading'), false)
   }
   frameRequest = requestAnimationFrame(loop)
 }

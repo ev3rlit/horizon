@@ -13,15 +13,17 @@ export function guide() {
     .map((b) => `${upgrades[b.a].title} + ${upgrades[b.b].title} → ${b.name} · ${b.text}`)
     .join('<br>')
 }
-export function chart(s: Run) {
-  const point = (p: Point, kind: string) =>
-    `<i class="${kind}" style="left:${50 + (p.x / meadow.x) * 50}%;top:${50 + (p.z / meadow.z) * 50}%"></i>`
-  return (
-    s.wells.map((w) => point(w, w.used ? 'spent' : 'well')).join('') +
-    s.enemies
-      .filter((e) => e.kind === 'elder' || e.elite)
-      .map((e) => point(e, 'danger'))
-      .join('') +
-    point(s.hero, 'player')
-  )
+export function chart(map: HTMLElement, s: Run) {
+  let index = 0
+  function point(p: Point, kind: string) {
+    const node =
+      (map.children[index++] as HTMLElement | undefined) ?? map.appendChild(document.createElement('i'))
+    if (node.className !== kind) node.className = kind
+    node.style.left = 50 + (p.x / meadow.x) * 50 + '%'
+    node.style.top = 50 + (p.z / meadow.z) * 50 + '%'
+  }
+  for (const w of s.wells) point(w, w.used ? 'spent' : 'well')
+  for (const e of s.enemies) if (e.kind === 'elder' || e.elite) point(e, 'danger')
+  point(s.hero, 'player')
+  while (map.childElementCount > index) map.lastElementChild!.remove()
 }

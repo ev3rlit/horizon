@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { offline } from '../../scripts/offline-play.mjs'
 
+import { measure } from '../../scripts/play-metrics.mjs'
+const measuring = process.argv.includes('--measure')
 const run = await offline('Foxglove')
 const { advance, click, press, capture, log } = run
 const priority = [
@@ -66,6 +68,67 @@ async function retry() {
   assert.equal(f.hp, '100 / 100')
   await run.resources()
 }
+async function profile() {
+  // Resume the same player checkpoint (49 monsters, next dash ready) each time.
+  await press('Escape')
+  await advance(0)
+  await click('#save')
+  assert.match(await run.page.locator('#save').textContent(), /저장 완료/)
+  await capture('performance-save')
+  for (const name of ['crowd-a', 'crowd-b', 'dash-live']) {
+    const record = name === 'dash-live'
+    await measure(
+      run,
+      name,
+      async (page) => {
+        await click('#resume')
+        await page.mouse.move(640, 400)
+        await page.mouse.down()
+        await page.mouse.move(540, 400)
+        await press('Space')
+        const start = Date.now()
+        let dash = 1,
+          held = true
+        while (Date.now() - start < 5400) {
+          await page.waitForTimeout(80)
+          if (await page.locator('.choices').isVisible()) {
+            if (held) await page.mouse.up()
+            held = false
+            if (record) await page.waitForTimeout(340)
+            await press('Digit1')
+            continue
+          }
+          if (!held) {
+            await page.mouse.move(640, 400)
+            await page.mouse.down()
+            held = true
+          }
+          const elapsed = Date.now() - start
+          const a = Math.PI + elapsed / 1400
+          await page.mouse.move(640 + 100 * Math.cos(a), 400 + 100 * Math.sin(a))
+          if (elapsed > 1600 * dash) {
+            await press('Space')
+            dash++
+          }
+        }
+        await page.mouse.up()
+        await page.waitForTimeout(120)
+        const state = await peek()
+        assert.ok(Number(state.kills) > 97)
+        log({ realtime: name, state })
+      },
+      {
+        record,
+        ready: async (page) => {
+          await page.locator('#loading').waitFor({ state: 'hidden' })
+          await page.locator('#resume').waitFor()
+          await page.waitForTimeout(300)
+        },
+      },
+    )
+  }
+}
+
 async function fight() {
   let held = false,
     middle = false,
@@ -120,6 +183,11 @@ async function fight() {
       await saveAndReturn('third-wave')
       middle = true
     }
+    if (measuring && i === 409) {
+      await release()
+      await profile()
+      return
+    }
     if (!held) {
       await run.page.mouse.move(640, 400)
       await run.page.mouse.down()
@@ -165,6 +233,49 @@ async function fight() {
   }
   throw Error('unresolved boss')
 }
+async function touchRun() {
+  await run.open({ hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  await capture('touch')
+  assert.ok(
+    await run.page.evaluate(() => {
+      const resume = document.querySelector('#resume').getBoundingClientRect()
+      return (
+        resume.height > 0 && resume.bottom < document.querySelector('#hint').getBoundingClientRect().top
+      )
+    }),
+  )
+  await click('#sound', true)
+  const touch = async (type, points) => {
+    await run.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points })
+    log({ type, points })
+  }
+  await touch('touchStart', [{ x: 100, y: 560, id: 1 }])
+  await touch('touchMove', [{ x: 170, y: 560, id: 1 }])
+  await advance(150, 3)
+  await touch('touchEnd', [])
+  await click('#dash', true)
+  await advance(100)
+  assert.ok(Number((await peek()).dash) > 1)
+  await capture('touch-dash')
+  assert.equal(await run.page.evaluate(() => window.playback.audio.started), 0)
+  await click('#sound', true)
+  await touch('touchStart', [{ x: 100, y: 560, id: 2 }])
+  await touch('touchMove', [{ x: 158, y: 502, id: 2 }])
+  for (let i = 0; i < 60 && !(await peek()).title; i++) await advance(150)
+  await touch('touchEnd', [])
+  assert.ok(await run.page.evaluate(() => window.playback.audio.started > 0))
+  assert.equal((await peek()).choices.length, 3)
+  await capture('touch-blessings')
+  await click('.choices button:nth-child(2)', true)
+  await advance(0)
+  assert.equal((await peek()).level, 'Lv.2')
+  await click('#pause', true)
+  await advance(0)
+  await click('#again', true)
+  await advance(100)
+  assert.ok(!(await peek()).title)
+}
+
 async function standStill(attempt) {
   await press('Enter')
   for (let i = 0; i < 40; i++) {
@@ -193,12 +304,15 @@ try {
   await click('#sound')
   assert.equal(await run.page.locator('#sound').getAttribute('aria-label'), '소리 끄기')
   await fight()
-  await retry()
-  await capture('retry')
-  const repeats = Number(process.env.REPLAYS || 3)
-  for (let i = 0; i < repeats; i++) {
-    await standStill(i)
+  if (!measuring) {
     await retry()
+    await capture('retry')
+    const repeats = Number(process.env.REPLAYS || 3)
+    for (let i = 0; i < repeats; i++) {
+      await standStill(i)
+      await retry()
+    }
+    await touchRun()
   }
   assert.deepEqual(run.errors, [])
   console.log('offline journey passed', run.output)

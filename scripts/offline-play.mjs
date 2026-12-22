@@ -51,7 +51,7 @@ export async function offline(game, options = {}) {
   const errors = [],
     journal = []
   let context, page, cdp
-  const controlled = options.controlled ?? true
+  let controlled = options.controlled ?? true
   const viewport = options.viewport ?? { width: 1280, height: 800 }
   const log = (data) => journal.push(data)
   const session = {
@@ -68,20 +68,22 @@ export async function offline(game, options = {}) {
     log,
     journal,
     errors,
-    async open() {
+    async open(overrides = {}) {
+      controlled = overrides.controlled ?? options.controlled ?? true
       if (context) await context.close()
       context = await chromium.launchPersistentContext(profile, {
         channel: process.env.CHROMIUM_PATH ? undefined : 'chrome',
         executablePath: process.env.CHROMIUM_PATH,
         chromiumSandbox: true,
-        viewport,
-        reducedMotion: options.reducedMotion || 'no-preference',
-        hasTouch: options.hasTouch ?? false,
+        viewport: overrides.viewport ?? viewport,
+        reducedMotion: overrides.reducedMotion || options.reducedMotion || 'no-preference',
+        hasTouch: overrides.hasTouch ?? options.hasTouch ?? false,
         serviceWorkers: 'block',
         offline: true,
       })
       await context.addInitScript(observe, controlled)
-      if (options.init) await context.addInitScript(options.init)
+      const init = overrides.init || options.init
+      if (init) await context.addInitScript(init, !!overrides.record)
       page = context.pages()[0] || (await context.newPage())
       page.setDefaultTimeout(15000)
       cdp = await context.newCDPSession(page)
