@@ -154,3 +154,38 @@ test('the first bolt reports its actual target, change and spell, and a derived 
     s.stats.run.dispose()
   }
 })
+
+for (const fault of ['seed', 'clock', 'wave', 'serial', 'shrine', 'choice']) {
+  test('rejected forest checkpoint · ' + fault, (t) => {
+    const s = createRun(51)
+    t.after(() => s.stats.run.dispose())
+    step(s, circle(0))
+    if (fault === 'choice') {
+      // A card cannot be issued before enough experience is available.
+      s.mode = 'choose'
+      s.choices = ['heart']
+    }
+    const before = save(s)
+    const broken = structuredClone(before)
+    const field = broken.processors.find((p: { id: string }) => p.id === 'Forest').state
+    switch (fault) {
+      case 'seed':
+        field.seed++
+        break
+      case 'clock':
+        broken.tick++
+        break
+      case 'wave':
+        field.wave++
+        break
+      case 'serial':
+        field.serial = field.enemies.at(-1).id
+        break
+      case 'shrine':
+        field.wells.pop()
+        break
+    }
+    assert.throws(() => restoreRun(broken), /Invalid forest checkpoint/)
+    assert.deepEqual(save(s), before)
+  })
+}

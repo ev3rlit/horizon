@@ -7,6 +7,7 @@ import {
   dashCooldown,
   heroStats,
   meadow,
+  shrines,
   skills,
   tick,
   upgrades,
@@ -62,9 +63,22 @@ export function restoreRun(snapshot: unknown, compiled = plan) {
   const run = compiled.restore(snapshot)
   try {
     const state = connect(heroStats(run))
+    const time = state.frame * tick
+    const read = state.stats.read
     if (
+      !state.mode ||
+      state.seed !== run.initialSeed ||
+      !Number.isSafeInteger(state.frame) ||
       state.frame < 0 ||
+      run.tick !== Math.round(time * 1e6) ||
+      time < waves[state.wave].at ||
+      time >= (waves[state.wave + 1]?.at ?? Infinity) ||
+      state.enemies.some((e) => e.id >= state.serial) ||
+      state.wells.length !== shrines.length ||
+      state.wells.some((w, i) => w.x !== shrines[i].x || w.z !== shrines[i].z) ||
       (state.mode === 'choose') !== !!state.choices.length ||
+      (state.mode === 'choose' &&
+        (read('xp') < read('cost') || state.choices.some((k) => read(k) >= upgrades[k].max))) ||
       (state.warning > 0 && !state.enemies.some((e) => e.kind === 'elder'))
     )
       throw Error('Invalid forest checkpoint')
