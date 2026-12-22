@@ -1,0 +1,1471 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://everfense.dev/gas/definition.schema.json",
+  "title": "Portable GAS definition v1",
+  "$comment": "Register gas-tag with tag() and gas-extension-id with extensionId(). Cross-reference, curve key order, tag dictionary membership, numeric aggregation, extension parameter and dependency checks additionally run in prepare/seal/runtime.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "Effect"
+        },
+        "id": {
+          "$ref": "#/$defs/tag"
+        },
+        "data": {
+          "$ref": "#/$defs/effect"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "AttributeSet"
+        },
+        "id": {
+          "$ref": "#/$defs/tag"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "attributes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/attribute"
+              }
+            }
+          },
+          "required": [
+            "attributes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "Ability"
+        },
+        "id": {
+          "$ref": "#/$defs/tag"
+        },
+        "data": {
+          "$ref": "#/$defs/ability"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "AbilitySet"
+        },
+        "id": {
+          "$ref": "#/$defs/tag"
+        },
+        "data": {
+          "$ref": "#/$defs/abilitySet"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "TagDictionary"
+        },
+        "id": {
+          "$ref": "#/$defs/tag"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/tag"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "tags"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "Curve"
+        },
+        "id": {
+          "$ref": "#/$defs/tag"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "interpolation": {
+              "enum": [
+                "Linear",
+                "Constant"
+              ]
+            },
+            "keys": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "level",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "keys"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "tag": {
+      "type": "string",
+      "minLength": 1,
+      "format": "gas-tag"
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "enum": [
+            "All",
+            "Any",
+            "None"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tag"
+          }
+        },
+        "queries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/query"
+          }
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false
+    },
+    "AbilityRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "Ability"
+        },
+        "id": {
+          "$ref": "#/$defs/extensionId"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "ExecutionCalculationRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "ExecutionCalculation"
+        },
+        "id": {
+          "$ref": "#/$defs/extensionId"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "AttributeRuleRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "AttributeRule"
+        },
+        "id": {
+          "$ref": "#/$defs/extensionId"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "MagnitudeCalculationRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "MagnitudeCalculation"
+        },
+        "id": {
+          "$ref": "#/$defs/extensionId"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "StackKeyRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "StackKey"
+        },
+        "id": {
+          "$ref": "#/$defs/extensionId"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "RequirementRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "Requirement"
+        },
+        "id": {
+          "$ref": "#/$defs/extensionId"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "CompensationPolicyRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "CompensationPolicy"
+        },
+        "id": {
+          "$ref": "#/$defs/extensionId"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "magnitude": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "levelScale": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1
+            },
+            "curve": {
+              "$ref": "#/$defs/tag"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "kind": {
+              "const": "Scalar"
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false,
+          "not": {
+            "required": [
+              "levelScale",
+              "curve"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "levelScale": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1
+            },
+            "curve": {
+              "$ref": "#/$defs/tag"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "kind": {
+              "const": "SetByCaller"
+            },
+            "tag": {
+              "$ref": "#/$defs/tag"
+            },
+            "defaultValue": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "tag"
+          ],
+          "additionalProperties": false,
+          "not": {
+            "required": [
+              "levelScale",
+              "curve"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "levelScale": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1
+            },
+            "curve": {
+              "$ref": "#/$defs/tag"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "kind": {
+              "const": "Attribute"
+            },
+            "attribute": {
+              "$ref": "#/$defs/tag"
+            },
+            "from": {
+              "enum": [
+                "Source",
+                "Target"
+              ]
+            },
+            "value": {
+              "enum": [
+                "Current",
+                "Base",
+                "Bonus",
+                "Maximum",
+                "Missing"
+              ]
+            },
+            "coefficient": {
+              "type": "number"
+            },
+            "preAdd": {
+              "type": "number"
+            },
+            "postAdd": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "attribute",
+            "from"
+          ],
+          "additionalProperties": false,
+          "not": {
+            "required": [
+              "levelScale",
+              "curve"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "levelScale": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1
+            },
+            "curve": {
+              "$ref": "#/$defs/tag"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "kind": {
+              "const": "Custom"
+            },
+            "extension": {
+              "$ref": "#/$defs/MagnitudeCalculationRef"
+            }
+          },
+          "required": [
+            "kind",
+            "extension"
+          ],
+          "additionalProperties": false,
+          "not": {
+            "required": [
+              "levelScale",
+              "curve"
+            ]
+          }
+        }
+      ]
+    },
+    "modifier": {
+      "type": "object",
+      "properties": {
+        "attribute": {
+          "$ref": "#/$defs/tag"
+        },
+        "operation": {
+          "enum": [
+            "Add",
+            "Multiply",
+            "MultiplyAdditive",
+            "DivideAdditive",
+            "AddFinal",
+            "Override"
+          ]
+        },
+        "magnitude": {
+          "$ref": "#/$defs/magnitude"
+        },
+        "source": {
+          "$ref": "#/$defs/query"
+        },
+        "target": {
+          "$ref": "#/$defs/query"
+        },
+        "capture": {
+          "const": "Live"
+        }
+      },
+      "required": [
+        "attribute",
+        "operation",
+        "magnitude"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "capture"
+            ]
+          },
+          "then": {
+            "properties": {
+              "magnitude": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "Attribute"
+                  },
+                  "from": {
+                    "const": "Source"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "threshold": {
+      "type": "object",
+      "properties": {
+        "tag": {
+          "$ref": "#/$defs/tag"
+        },
+        "comparison": {
+          "enum": [
+            "AtOrBelow",
+            "AtOrAbove"
+          ]
+        },
+        "value": {
+          "type": "number"
+        },
+        "mode": {
+          "enum": [
+            "Value",
+            "RatioOfMaximum"
+          ]
+        }
+      },
+      "required": [
+        "tag",
+        "comparison",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "attribute": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/tag"
+            },
+            "kind": {
+              "const": "Normal"
+            },
+            "base": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "maximumAttribute": {
+              "$ref": "#/$defs/tag"
+            },
+            "maximumChange": {
+              "enum": [
+                "KeepValue",
+                "KeepRatio"
+              ]
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/AttributeRuleRef"
+              }
+            },
+            "thresholds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/threshold"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "base"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/tag"
+            },
+            "kind": {
+              "const": "Meta"
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/AttributeRuleRef"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "grant": {
+      "type": "object",
+      "properties": {
+        "definition": {
+          "$ref": "#/$defs/tag"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "removal": {
+          "enum": [
+            "CancelImmediately",
+            "RemoveOnEnd"
+          ]
+        },
+        "inputTag": {
+          "$ref": "#/$defs/tag"
+        }
+      },
+      "required": [
+        "definition"
+      ],
+      "additionalProperties": false
+    },
+    "effectGrant": {
+      "type": "object",
+      "properties": {
+        "definition": {
+          "$ref": "#/$defs/tag"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "setByCaller": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/tag"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "definition"
+      ],
+      "additionalProperties": false
+    },
+    "stacking": {
+      "type": "object",
+      "properties": {
+        "grouping": {
+          "enum": [
+            "None",
+            "BySource",
+            "ByTarget"
+          ]
+        },
+        "key": {
+          "$ref": "#/$defs/StackKeyRef"
+        },
+        "maxStacks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "durationRefresh": {
+          "enum": [
+            "OnApplication",
+            "Never"
+          ]
+        },
+        "periodReset": {
+          "enum": [
+            "OnApplication",
+            "Never"
+          ]
+        },
+        "expiration": {
+          "enum": [
+            "ClearAll",
+            "RemoveOneAndRefresh",
+            "RefreshDuration"
+          ]
+        },
+        "overflow": {
+          "enum": [
+            "Deny",
+            "Refresh"
+          ]
+        },
+        "context": {
+          "enum": [
+            "KeepFirst",
+            "UseLatest"
+          ]
+        },
+        "scaleModifiers": {
+          "type": "boolean"
+        },
+        "clearOnOverflow": {
+          "type": "boolean"
+        },
+        "overflowEffect": {
+          "$ref": "#/$defs/tag"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "grouping": {
+                "const": "None"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "grouping": {
+                "const": "None"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "durationType": {
+          "enum": [
+            "Instant",
+            "Duration",
+            "Infinite"
+          ]
+        },
+        "duration": {
+          "$ref": "#/$defs/magnitude"
+        },
+        "period": {
+          "$ref": "#/$defs/magnitude"
+        },
+        "executeOnApplication": {
+          "type": "boolean"
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/modifier"
+          }
+        },
+        "grantedTags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tag"
+          }
+        },
+        "assetTags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tag"
+          }
+        },
+        "requirements": {
+          "$ref": "#/$defs/query"
+        },
+        "ongoing": {
+          "$ref": "#/$defs/query"
+        },
+        "immunity": {
+          "$ref": "#/$defs/query"
+        },
+        "removeEffectsQuery": {
+          "$ref": "#/$defs/query"
+        },
+        "cue": {
+          "$ref": "#/$defs/tag"
+        },
+        "executions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExecutionCalculationRef"
+          }
+        },
+        "grantedAbilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/grant"
+          }
+        },
+        "stacking": {
+          "$ref": "#/$defs/stacking"
+        },
+        "applicationChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blockAbilities": {
+          "$ref": "#/$defs/query"
+        },
+        "resumePeriod": {
+          "enum": [
+            "KeepPhase",
+            "Restart",
+            "ExecuteAndRestart"
+          ]
+        },
+        "followUps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "when",
+              "effect"
+            ],
+            "properties": {
+              "when": {
+                "enum": [
+                  "Applied",
+                  "Expired",
+                  "Removed",
+                  "Ended"
+                ]
+              },
+              "effect": {
+                "$ref": "#/$defs/tag"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "durationType"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "durationType": {
+                "const": "Instant"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "duration"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "period"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "executeOnApplication"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "grantedTags"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "stacking"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "ongoing"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "immunity"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "grantedAbilities"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "durationType": {
+                "const": "Duration"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "duration"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "durationType": {
+                "const": "Infinite"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "duration"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "stacking": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "durationRefresh"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "required": [
+                            "expiration"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "executeOnApplication"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "period"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "resumePeriod"
+            ]
+          },
+          "then": {
+            "required": [
+              "period"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "durationType": {
+                "const": "Instant"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "blockAbilities"
+              ]
+            },
+            "properties": {
+              "followUps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "when": {
+                      "const": "Applied"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "period"
+                ]
+              },
+              {
+                "properties": {
+                  "durationType": {
+                    "const": "Instant"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "modifiers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "not": {
+                    "required": [
+                      "capture"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "trigger": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "OnGranted"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "GameplayEvent",
+                "OwnedTagAdded",
+                "OwnedTagPresent",
+                "InputTriggered",
+                "WhileInputActive"
+              ]
+            },
+            "tag": {
+              "$ref": "#/$defs/tag"
+            }
+          },
+          "required": [
+            "kind",
+            "tag"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ability": {
+      "type": "object",
+      "properties": {
+        "implementation": {
+          "$ref": "#/$defs/AbilityRef"
+        },
+        "costs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attribute": {
+                "$ref": "#/$defs/tag"
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "attribute",
+              "amount"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "cooldown": {
+          "$ref": "#/$defs/tag"
+        },
+        "requirements": {
+          "$ref": "#/$defs/query"
+        },
+        "targetRequirements": {
+          "$ref": "#/$defs/query"
+        },
+        "requiresTarget": {
+          "type": "boolean"
+        },
+        "ownedTags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tag"
+          }
+        },
+        "concurrency": {
+          "enum": [
+            "RejectWhileActive",
+            "Restart",
+            "Parallel"
+          ]
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trigger"
+          },
+          "uniqueItems": true
+        },
+        "group": {
+          "enum": [
+            "Independent",
+            "ExclusiveReplaceable",
+            "ExclusiveBlocking"
+          ]
+        },
+        "assetTags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tag"
+          }
+        },
+        "cancelQuery": {
+          "$ref": "#/$defs/query"
+        },
+        "blockQuery": {
+          "$ref": "#/$defs/query"
+        },
+        "canCancel": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/RequirementRef"
+            }
+          ]
+        },
+        "customRequirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RequirementRef"
+          }
+        },
+        "compensation": {
+          "$ref": "#/$defs/CompensationPolicyRef"
+        },
+        "spendPolicy": {
+          "$ref": "#/$defs/ResourceSpendPolicyRef"
+        }
+      },
+      "required": [
+        "implementation"
+      ],
+      "additionalProperties": false
+    },
+    "abilitySet": {
+      "type": "object",
+      "properties": {
+        "attributes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tag"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tag"
+          }
+        },
+        "abilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/grant"
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effectGrant"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "attributes"
+          ],
+          "properties": {
+            "attributes": {
+              "type": "array",
+              "minItems": 1
+            }
+          },
+          "type": "object"
+        },
+        {
+          "required": [
+            "tags"
+          ],
+          "properties": {
+            "tags": {
+              "type": "array",
+              "minItems": 1
+            }
+          },
+          "type": "object"
+        },
+        {
+          "required": [
+            "abilities"
+          ],
+          "properties": {
+            "abilities": {
+              "type": "array",
+              "minItems": 1
+            }
+          },
+          "type": "object"
+        },
+        {
+          "required": [
+            "effects"
+          ],
+          "properties": {
+            "effects": {
+              "type": "array",
+              "minItems": 1
+            }
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "ResourceSpendPolicyRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "ResourceSpendPolicy"
+        },
+        "id": {
+          "$ref": "#/$defs/extensionId"
+        },
+        "version": {
+          "const": 1
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "extensionId": {
+      "type": "string",
+      "minLength": 1,
+      "format": "gas-extension-id"
+    }
+  }
+}

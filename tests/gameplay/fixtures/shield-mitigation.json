@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "shield-mitigation",
+  "requirements": ["X-COMBAT-01", "X-COMBAT-02", "X-COMBAT-03"],
+  "profiles": ["gas.damage", "gas.damage-mitigation", "gas.health"],
+  "definitions": [{"schemaVersion":1,"kind":"Effect","id":"Hit","data":{"durationType":"Instant","executions":[{"kind":"ExecutionCalculation","id":"gas.damage","version":1,"parameters":{"output":"Damage","amount":40}}]}}],
+  "initialState": {"actors":[{"id":"target","attributes":[
+    {"id":"Health","base":30,"min":0,"max":100},
+    {"id":"Shield","base":5,"min":0},
+    {"id":"Armor","base":100},
+    {"id":"Damage","kind":"Meta","rules":[
+      {"kind":"AttributeRule","id":"gas.health","version":1,"parameters":{"health":"Health","damage":"Damage","shield":"Shield"}},
+      {"kind":"AttributeRule","id":"gas.damage-mitigation","version":1,"parameters":{"damage":"Damage","armor":"Armor"}}
+    ]}
+  ]}]},
+  "randomValues": [],
+  "commands": [{"op":"apply","target":"target","definition":"Hit","as":"hit1"}],
+  "expected": {"attributes":{"target":{"Health":{"base":15,"current":15},"Shield":{"base":0,"current":0}}},"activeEffects":[],"traceProjection":["hit1:Executed:1"],"randomCursor":0}
+}

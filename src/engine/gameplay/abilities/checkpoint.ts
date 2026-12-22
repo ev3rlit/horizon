@@ -1,0 +1,384 @@
+// Only semantic state crosses the boundary. In particular, no listeners,
+// callback closures, renderer objects, host handles or linked functions.
+import { z } from 'zod'
+import { fail, finite, freeze, makeHandle, type Handle, type HandleKind } from './contracts.js'
+import { attribute, type DefinitionRegistry } from './definitions.js'
+import { tag } from './tags.js'
+import { AttributeModel } from './attributes.js'
+import type { DataValue } from '../../composition/schema.js'
+import type {
+  State,
+  AbilitySystem,
+  Effect,
+  Activation,
+  Grant,
+  RandomStream,
+  CommitReceipt,
+  CompensationReceipt,
+} from './runtime.js'
+import { Scope } from './tasks.js'
+import type { ContributionDebit } from './resources.js'
+
+const count = z.int().nonnegative()
+const pos = z.int().positive()
+const text = z.string().min(1)
+const n = z.number()
+const bool = z.boolean()
+const bag = z.record(text, n)
+const value = z.record(z.string(), z.json())
+const costs = z.array(
+  z.strictObject({ attribute: text, baseSpent: n.nonnegative(), currentDecrease: n }),
+)
+const owner = <K extends HandleKind>(kind: K) =>
+  z.strictObject({ kind: z.literal(kind), systemId: pos, id: pos, generation: z.literal(1) })
+const debitSchema = z.strictObject({
+  contribution: owner('Contribution'),
+  amount: n.nonnegative(),
+  modifierIndex: count,
+})
+const grants = z.strictObject({
+  handle: owner('Ability'),
+  definition: text,
+  level: pos,
+  pendingRemoval: bool,
+  inputTag: text.optional(),
+  sourceObject: z.string().optional(),
+  effectOwner: pos.optional(),
+  grantIndex: count.optional(),
+  removal: z.enum(['CancelImmediately', 'RemoveOnEnd']).optional(),
+  cooldownScale: n.optional(),
+  state: value.optional(),
+})
+const casts = z.strictObject({
+  handle: owner('Activation'),
+  grant: owner('Ability'),
+  definition: text,
+  level: pos,
+  active: z.literal(true),
+  state: value.optional(),
+  target: pos.optional(),
+  combat: value.optional(),
+  setByCaller: bag.optional(),
+  trigger: value.optional(),
+  triggerEvent: value.optional(),
+  cooldownScale: n.optional(),
+})
+const effects = z.strictObject({
+  definition: text,
+  handle: owner('Effect'),
+  contribution: owner('Contribution'),
+  contributions: z.array(owner('Contribution')).min(1),
+  grantedTags: z.array(text),
+  assetTags: z.array(text),
+  caller: bag,
+  actionId: z.string(),
+  parentExecutionId: z.string().optional(),
+  stackKey: z.string().optional(),
+  inhibited: bool,
+  forceInhibited: bool.optional(),
+  revision: count,
+  expiresAt: n.nonnegative().nullable(),
+  level: pos,
+  start: n.nonnegative(),
+  duration: n.positive().nullable(),
+  period: n.positive().nullable(),
+  nextPeriod: pos,
+  spent: z.array(z.tuple([text, n.nonnegative()])),
+  sourceId: pos.nullable(),
+  originSourceId: pos.nullable(),
+  sourceView: value.optional(),
+  targetView: value,
+  combat: value.optional(),
+  modifiers: z.array(value),
+})
+const sets = z.strictObject({
+  handle: owner('Set'),
+  definition: text,
+  phase: z.enum(['Applied', 'Removing']),
+  attributes: z.array(text),
+  tags: z.array(owner('Tag')),
+  abilities: z.array(owner('Ability')),
+  contributions: z.array(owner('Contribution')),
+})
+const receipt = z.strictObject({
+  activation: owner('Activation'),
+  key: text,
+  parts: z
+    .array(z.enum(['Cost', 'Cooldown']))
+    .min(1)
+    .max(2),
+  costs,
+  contributionCosts: z.array(debitSchema),
+  cooldown: owner('Effect').optional(),
+  cooldownContribution: owner('Contribution').optional(),
+})
+const compensation = z.strictObject({
+  activation: owner('Activation'),
+  commitKey: text,
+  key: text,
+  policyFingerprint: z.string(),
+  requestedBase: bag,
+  appliedBase: bag,
+  removedCooldown: bool,
+  restoredContributions: z.array(debitSchema),
+  unavailableContributions: z.array(debitSchema),
+})
+const counts = z.array(z.tuple([text, count]))
+const allocations = z.array(z.tuple([text, bag]))
+const row = z.strictObject({
+  id: pos,
+  timeOrder: z.int(),
+  version: count,
+  nextId: count,
+  timeScale: n.positive(),
+  executing: bool,
+  paused: bool,
+  localAnchor: n.nonnegative(),
+  worldAnchor: count,
+  stepAnchor: count,
+  tagRelationships: z.array(value),
+  attributes: z.array(value),
+  bases: bag,
+  stacks: counts,
+  tags: z.array(z.strictObject({ handle: owner('Tag'), tag: text })),
+  effects: z.array(effects),
+  grants: z.array(grants),
+  activations: z.array(casts),
+  sets: z.array(sets),
+  receipts: z.array(receipt),
+  policies: z.array(z.tuple([pos, value])),
+  compensations: z.array(z.tuple([text, compensation])),
+  refundedContributions: allocations,
+  refundedBase: allocations,
+  refundedCooldown: z.array(text),
+  held: z.array(text),
+  inputEpochs: counts,
+  triggerEpochs: counts,
+  manual: z.array(z.tuple([pos, value])),
+  timerId: count,
+  cues: z.strictObject({
+    cursor: count,
+    nextId: count,
+    active: z.array(z.strictObject({ key: text, cursor: pos, cueInstanceId: pos })),
+  }),
+})
+const saved = z.strictObject({
+  version: z.literal(1),
+  sequence: count,
+  operations: count,
+  advances: count,
+  fraction: n.min(-0.5).max(0.5),
+  random: count,
+  actors: z.array(row),
+  named: z.array(z.tuple([text, pos])),
+  completions: z.strictObject({ sequence: count, seen: z.array(text) }),
+})
+export type SavedActor = z.infer<typeof row>
+export function unpackAbilities(input: DataValue) {
+  const checked = saved.safeParse(input)
+  if (!checked.success) fail('InvalidCheckpoint', checked.error.issues[0].path.join('.'))
+  const data = checked.data
+  let previous = 0
+  for (const actor of data.actors) {
+    if (actor.id <= previous || actor.id > data.sequence || actor.stepAnchor > data.advances)
+      fail('InvalidOwner')
+    previous = actor.id
+  }
+  return data
+}
+export function packValues(state: State, random: RandomStream): Record<string, unknown> {
+  return {
+    attributes: state.model.definitions.map((a) =>
+      a.kind === 'Meta' ? { id: a.id, kind: a.kind, rules: a.rules } : a,
+    ),
+    bases: Object.fromEntries(Object.entries(state.attributes).map(([id, v]) => [id, v.base])),
+    tags: [...state.tags.values()],
+    stacks: [...state.stacks],
+    effects: [...state.effects.values()].map(({ definition, spent, random: stream, ...e }) => {
+      if (stream !== random) fail('ExternalRandomStream')
+      return { ...e, definition: definition.id, spent: [...spent] }
+    }),
+    sets: [...state.sets.values()],
+    grants: [...state.grants.values()].map(({ scope, definition, ...g }) => {
+      if (scope.size) fail('ExternalGrantResource')
+      return { ...g, definition: definition.id }
+    }),
+    activations: [...state.activations.values()].map(({ scope, definition, target, ...a }) => {
+      if (scope.size && !a.state?.continuation) fail('ExternalCastResource')
+      return { ...a, definition: definition.id, target: target?.id }
+    }),
+    receipts: [...state.receipts.values()],
+    compensations: [...state.compensations],
+    refundedContributions: [...state.refundedContributions],
+    refundedBase: [...state.refundedBase],
+    refundedCooldown: [...state.refundedCooldown],
+  }
+}
+export function readModel(data: SavedActor) {
+  const model = new AttributeModel(data.attributes.map(attribute))
+  const bases = new Map(Object.entries(data.bases))
+  const attributes = model.stage(undefined, new Map(), bases)
+  if (bases.size !== Object.keys(attributes).length) fail('InvalidAttributeCount')
+  return { model, attributes }
+}
+type Ref<K extends HandleKind> = Omit<Handle<K>, symbol>
+/** Intern the tokens referenced from several rows. Reference equality is
+ * part of the receipt, contribution, equipment and cast ownership contract. */
+export function readValues(
+  data: SavedActor,
+  ownerToken: symbol,
+  registry: DefinitionRegistry,
+  random: RandomStream,
+  resolve: (id: number) => AbilitySystem | undefined,
+  base: State,
+) {
+  const handles = new Map<number, Handle>()
+  function load<K extends HandleKind>(ref: Ref<K>): Handle<K> {
+    if (ref.systemId !== data.id || ref.id > data.nextId) fail('ForeignHandle')
+    let known = handles.get(ref.id)
+    if (known && known.kind !== ref.kind) fail('InvalidHandleKind')
+    if (!known) {
+      known = makeHandle(ownerToken, ref.systemId, ref.id, ref.kind)
+      handles.set(ref.id, known)
+    }
+    return known as Handle<K>
+  }
+  function indexed<T extends { handle: Handle }>(items: T[]) {
+    const result = new Map(items.map((item) => [item.handle.id, item]))
+    if (result.size !== items.length) fail('DuplicateHandle')
+    return result
+  }
+  const contribution = (entry: Ref<'Contribution'>) => load(entry)
+  const debit = (entry: z.infer<typeof debitSchema>): ContributionDebit => ({
+    ...entry,
+    contribution: load(entry.contribution),
+  })
+  const effects = indexed(
+    data.effects.map((e): Effect => {
+      const def = registry.effect(e.definition)
+      if (
+        def.data.durationType === 'Instant' ||
+        e.contributions.length > def.data.stacking.maxStacks ||
+        new Set(e.contributions.map((h) => h.id)).size !== e.contributions.length ||
+        (e.duration === null) !== (e.expiresAt === null)
+      )
+        fail('InvalidEffect')
+      for (const m of e.modifiers) {
+        finite(m.magnitude)
+        tag(m.attribute)
+      }
+      for (const t of e.grantedTags) registry.tags.check(t)
+      return {
+        ...e,
+        definition: def,
+        spent: new Map(e.spent),
+        random,
+        handle: load(e.handle),
+        contribution: load(e.contribution),
+        contributions: e.contributions.map(contribution),
+      } as unknown as Effect
+    }),
+  )
+  const grants = indexed(
+    data.grants.map((g): Grant => ({
+      ...g,
+      scope: new Scope(),
+      handle: load(g.handle),
+      definition: registry.ability(g.definition),
+    })),
+  )
+  const activations = indexed(
+    data.activations.map((a): Activation => {
+      if (grants.get(a.grant.id)?.definition.id !== a.definition) fail('MissingGrant')
+      const target = a.target === undefined ? undefined : resolve(a.target)
+      if (a.target !== undefined && !target) fail('StaleTarget')
+      return {
+        ...a,
+        scope: new Scope(),
+        target,
+        handle: load(a.handle),
+        grant: load(a.grant),
+        definition: registry.ability(a.definition),
+      } as unknown as Activation
+    }),
+  )
+  const sets = indexed(
+    data.sets.map((s) => {
+      registry.get('AbilitySet', s.definition)
+      return {
+        ...s,
+        handle: load(s.handle),
+        abilities: s.abilities.map((h) => load(h)),
+        tags: s.tags.map((h) => load(h)),
+        contributions: s.contributions.map(contribution),
+      }
+    }),
+  )
+  const receipts = new Map<string, CommitReceipt>()
+  for (const entry of data.receipts) {
+    const key = entry.activation.id + ':' + entry.key
+    if (receipts.has(key)) fail('DuplicateReceipt')
+    receipts.set(
+      key,
+      freeze({
+        ...entry,
+        activation: load(entry.activation),
+        cooldown: entry.cooldown && load(entry.cooldown),
+        cooldownContribution: entry.cooldownContribution && load(entry.cooldownContribution),
+        contributionCosts: entry.contributionCosts.map(debit),
+      }),
+    )
+  }
+  const compensations = new Map<string, CompensationReceipt>()
+  for (const [key, c] of data.compensations) {
+    if (!receipts.has(c.activation.id + ':' + c.commitKey) || compensations.has(key))
+      fail('InvalidCompensation')
+    compensations.set(
+      key,
+      freeze({
+        ...c,
+        activation: load(c.activation),
+        restoredContributions: c.restoredContributions.map(debit),
+        unavailableContributions: c.unavailableContributions.map(debit),
+      }),
+    )
+  }
+  for (const [key, amounts] of data.refundedBase) {
+    const receipt = receipts.get(key)
+    if (
+      !receipt ||
+      Object.entries(amounts).some(
+        ([id, n]) => n < 0 || n > (receipt.costs.find((c) => c.attribute === id)?.baseSpent ?? 0),
+      )
+    )
+      fail('InvalidRefund')
+  }
+  for (const [id] of data.manual) load({ id, kind: 'Cue', systemId: data.id, generation: 1 })
+  const state: State = {
+    ...base,
+    effects,
+    sets,
+    grants,
+    activations,
+    receipts,
+    compensations,
+    tags: indexed(data.tags.map((t) => ({ handle: load(t.handle), tag: registry.tags.check(t.tag) }))),
+    stacks: new Map(data.stacks),
+    refundedBase: new Map(data.refundedBase),
+    refundedCooldown: new Set(data.refundedCooldown),
+    refundedContributions: new Map(data.refundedContributions),
+  }
+  return { state, handles }
+}
+
+/** The runtime uses undefined for optional members; data omits them. */
+export function jsonValues(value: unknown): DataValue {
+  return JSON.parse(
+    JSON.stringify(value, (_, item) => {
+      if (typeof item === 'number') finite(item)
+      if (typeof item === 'function' || typeof item === 'symbol' || typeof item === 'bigint')
+        fail('InvalidCheckpoint')
+      return item
+    }),
+  )
+}

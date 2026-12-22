@@ -698,6 +698,9 @@ class Simulation {
       return freeze(this.schedule.queue())
     })
   }
+  get initialSeed() {
+    return this.seed
+  }
   get time() {
     return this.ctx.tick / 1e6
   }

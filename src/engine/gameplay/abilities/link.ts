@@ -1,0 +1,242 @@
+import { z } from 'zod'
+import { EngineFault, issue, type SourcePath } from '../../result.js'
+import { checkTree } from '../../declarations.js'
+import type { DataValue, Game } from '../../composition/schema.js'
+import { CommandError, fail, synchronous, record } from './contracts.js'
+import { DefinitionRegistry } from './definitions.js'
+import { Calculations, type CalculationExtensions } from './extensions.js'
+import { extensionId } from './tags.js'
+import { createGasProfiles, GAS_PROFILES, type GasProfile } from './profiles/index.js'
+import type { AbilityRegistration, AbilityImplementation, SessionOptions } from './runtime.js'
+
+export type Implementations = Readonly<Record<string, AbilityImplementation | AbilityRegistration>>
+export type GameplayContent = {
+  definitions: readonly unknown[]
+  profiles?: readonly GasProfile[]
+  actors?: readonly {
+    id: string
+    attributes: readonly string[]
+    grants?: readonly string[]
+    sets?: readonly string[]
+    timeOrder?: number
+  }[]
+  inputs?: readonly { entity: string; output: string; actor: string; event: string }[]
+  random?: 'simulation'
+  origins?: readonly {
+    kind: string
+    id: string
+    from: string
+    paths: readonly (readonly (string | number)[])[]
+  }[]
+}
+const name = z.string().min(1)
+const content = z.strictObject({
+  definitions: z.array(z.unknown()),
+  profiles: z.array(z.enum(GAS_PROFILES)).default([]),
+  actors: z
+    .array(
+      z.strictObject({
+        id: name,
+        attributes: z.array(name),
+        grants: z.array(name).default([]),
+        sets: z.array(name).default([]),
+        timeOrder: z.int().default(0),
+      }),
+    )
+    .default([]),
+  inputs: z.array(z.strictObject({ entity: name, output: name, actor: name, event: name })).default([]),
+  random: z.literal('simulation').optional(),
+  origins: z
+    .array(
+      z.strictObject({
+        kind: name,
+        id: name,
+        from: name,
+        paths: z.array(z.array(z.union([name, z.int().nonnegative()]))),
+      }),
+    )
+    .default([]),
+})
+
+/** The IR holds only values. Host code is supplied separately at link time. */
+export function gameplay(data: GameplayContent): Game {
+  checkTree(data)
+  return {
+    version: 1,
+    entities: [],
+    systems: [],
+    processors: [{ id: 'Gameplay', version: 1, parameters: z.json().parse(data) }],
+  }
+}
+function combine<T>(a: Record<string, T>, b: Record<string, T>) {
+  for (const id of Object.keys(b)) if (Object.hasOwn(a, id)) fail('DuplicateExtension', id)
+  return { ...a, ...b }
+}
+function mergeExtensions(base: CalculationExtensions, user: CalculationExtensions = {}) {
+  const merged: CalculationExtensions = {}
+  for (const group of new Set([
+    ...Object.keys(base),
+    ...Object.keys(user),
+  ] as (keyof CalculationExtensions)[]))
+    Object.assign(merged, { [group]: combine<unknown>(base[group] ?? {}, user[group] ?? {}) })
+  return merged
+}
+function linkImplementations(
+  definitions: DefinitionRegistry,
+  implementations: Implementations,
+  options: SessionOptions,
+) {
+  for (const [id, implementation] of Object.entries(implementations)) {
+    extensionId(id)
+    if (
+      typeof implementation !== 'function' &&
+      (!implementation ||
+        typeof implementation.execute !== 'function' ||
+        typeof implementation.validate !== 'function')
+    )
+      fail('InvalidCallback')
+  }
+  const calculations = new Calculations(options.extensions)
+  const registry = definitions.seal(
+    new Set(Object.keys(implementations)),
+    (ref) => calculations.validate(ref),
+    (definition) => {
+      const implementation = implementations[definition.data.implementation]
+      if (typeof implementation !== 'function' && implementation)
+        synchronous(implementation.validate)(
+          definition.data.parameters,
+          Object.freeze({ effect: (id: string) => definitions.effect(id) }),
+        )
+    },
+    (definition) => {
+      for (const magnitude of [definition.data.duration, definition.data.period])
+        if (
+          magnitude?.kind === 'Custom' &&
+          calculations.captureMode(magnitude.extension) === 'AtExecution'
+        )
+          fail('InvalidCaptureMode')
+      if (definition.data.durationType !== 'Instant' && !definition.data.period)
+        for (const modifier of definition.data.modifiers)
+          if (
+            modifier.magnitude.kind === 'Custom' &&
+            calculations.captureMode(modifier.magnitude.extension) === 'AtExecution'
+          )
+            fail('InvalidCaptureMode')
+    },
+  )
+  if (registry.status !== 'Succeeded') fail(registry.failures[0]!.code, registry.failures[0]!.path)
+
+  return new Map(
+    Object.entries(implementations).map(([id, callback]) => [
+      id,
+      synchronous(typeof callback === 'function' ? callback : callback.execute),
+    ]),
+  )
+}
+
+export function linkContent(
+  parameters: DataValue,
+  path: SourcePath,
+  game: Game,
+  host: Implementations,
+  settings: SessionOptions,
+  prepared?: DefinitionRegistry,
+) {
+  const problem = (code: string, at: SourcePath): never => {
+    if (prepared) fail(code, at.join('.'))
+    throw new EngineFault(issue('gameplay.' + code, { phase: 'compile', path: [...path, ...at] }))
+  }
+  const parsed = content.safeParse(parameters)
+  if (!parsed.success) return problem('InvalidContent', parsed.error.issues[0].path as SourcePath)
+  const data = parsed.data
+  const definitions = prepared ?? new DefinitionRegistry()
+  const locations = new Map<string, number>()
+  for (const [i, input] of data.definitions.entries()) {
+    const value = record(input)
+    if (!prepared) {
+      const result = definitions.prepare(input)
+      if (result.status !== 'Succeeded') {
+        const error = result.failures[0]
+        return problem(error.code, ['definitions', i, ...splitPath(error.path ?? '')])
+      }
+    }
+    locations.set(String(value.kind) + '.' + value.id + '.data', i)
+  }
+  try {
+    const selected = createGasProfiles(data.profiles)
+    const implementations = combine<AbilityRegistration | AbilityImplementation>(
+      selected.abilities,
+      host,
+    )
+    const options = {
+      ...settings,
+      extensions: mergeExtensions(selected.extensions, settings.extensions),
+    }
+    const executors = linkImplementations(definitions, implementations, options)
+    const actors = new Set<string>()
+    for (const [i, actor] of data.actors.entries()) {
+      const where = ['actors', i]
+      if (actors.has(actor.id)) problem('DuplicateActor', [...where, 'id'])
+      actors.add(actor.id)
+      const attributes = new Set<string>()
+      for (const [j, id] of actor.attributes.entries()) {
+        const group = definitions.find('AttributeSet', id)
+        if (group?.kind !== 'AttributeSet')
+          return problem('UnknownDefinition', [...where, 'attributes', j])
+        for (const a of group.data.attributes) {
+          if (attributes.has(a.id)) problem('DuplicateAttribute', [...where, 'attributes', j])
+          attributes.add(a.id)
+        }
+      }
+      for (const [j, id] of actor.sets.entries())
+        if (!definitions.find('AbilitySet', id)) problem('UnknownDefinition', [...where, 'sets', j])
+      for (const [j, id] of actor.grants.entries()) {
+        const d = definitions.find('Ability', id)
+        if (d?.kind !== 'Ability') return problem('UnknownDefinition', [...where, 'grants', j])
+        for (const [k, cost] of d.data.costs.entries())
+          if (!attributes.has(cost.attribute))
+            problem('MissingAttribute', [
+              'definitions',
+              locations.get('Ability.' + id + '.data')!,
+              'data',
+              'costs',
+              k,
+              'attribute',
+            ])
+      }
+    }
+    for (const [i, route] of data.inputs.entries()) {
+      if (!actors.has(route.actor)) problem('UnknownActor', ['inputs', i, 'actor'])
+      if (!game.entities.some((e) => e.id === route.entity))
+        problem('UnknownEntity', ['inputs', i, 'entity'])
+      definitions.tags.check(route.event)
+    }
+    return { data, definitions, executors, options, dependencies: definitions.dependencies(data.inputs) }
+  } catch (error) {
+    if (prepared || !(error instanceof CommandError)) throw error
+    const address = error.path ?? ''
+    for (const [prefix, i] of locations)
+      if (address === prefix || address.startsWith(prefix + '.'))
+        return problem(error.code, [
+          'definitions',
+          i,
+          'data',
+          ...splitPath(address.slice(prefix.length)),
+        ])
+    for (const [i, input] of data.definitions.entries()) {
+      const value = record(input),
+        fields = record(value.data)
+      if (
+        value.kind === 'Ability' &&
+        typeof fields.implementation === 'object' &&
+        record(fields.implementation).id === address
+      )
+        return problem(error.code, ['definitions', i, 'data', 'implementation', 'id'])
+      if (fields.cooldown === address) return problem(error.code, ['definitions', i, 'data', 'cooldown'])
+    }
+    return problem(error.code, ['definitions', ...splitPath(address)])
+  }
+}
+function splitPath(path: string): SourcePath {
+  return (path.match(/[^.\[\]]+/g) ?? []).map((v) => (/^\d+$/.test(v) ? Number(v) : v))
+}

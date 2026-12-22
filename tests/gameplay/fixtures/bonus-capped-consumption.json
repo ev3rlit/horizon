@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "bonus-capped-consumption",
+  "requirements": ["X-RESOURCE-01"],
+  "profiles": ["gas.bonus-then-base"],
+  "definitions": [{"schemaVersion":1,"kind":"Effect","id":"Bonus","data":{"durationType":"Infinite","modifiers":[{"attribute":"Health","operation":"Add","magnitude":{"kind":"Scalar","value":30}}]}}],
+  "initialState": {"actors":[{"id":"target","attributes":[{"id":"Health","base":100,"min":0,"max":100}]}]},
+  "randomValues": [],
+  "commands": [
+    {"op":"apply","target":"target","definition":"Bonus","as":"buff1"},
+    {"op":"consume","target":"target","attribute":"Health","amount":10,"expectedConsumed":10},
+    {"op":"remove","target":"target","effect":"buff1"}
+  ],
+  "expected": {"attributes":{"target":{"Health":{"base":90,"current":90}}},"activeEffects":[],"traceProjection":["buff1:Removed:Explicit"]}
+}

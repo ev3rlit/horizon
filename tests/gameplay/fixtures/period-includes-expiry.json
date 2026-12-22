@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "period-includes-expiry",
+  "requirements": [
+    "EFFECT-01",
+    "TIME-01"
+  ],
+  "definitions": [
+    {
+      "schemaVersion": 1,
+      "kind": "Effect",
+      "id": "burn",
+      "data": {
+        "durationType": "Duration",
+        "duration": {
+          "kind": "Scalar",
+          "value": 10
+        },
+        "period": {
+          "kind": "Scalar",
+          "value": 0.1
+        },
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "kind": "Scalar",
+              "value": -1
+            }
+          }
+        ],
+        "grantedTags": [
+          "State.Burning"
+        ]
+      }
+    }
+  ],
+  "initialState": {
+    "actors": [
+      {
+        "id": "target",
+        "attributes": [
+          {
+            "id": "Health",
+            "base": 100,
+            "min": 0
+          }
+        ]
+      }
+    ]
+  },
+  "randomValues": [],
+  "commands": [
+    {
+      "op": "apply",
+      "target": "target",
+      "definition": "burn",
+      "as": "burn1"
+    },
+    {
+      "op": "advance",
+      "seconds": 10
+    }
+  ],
+  "expected": {
+    "attributes": {
+      "target": {
+        "Health": {
+          "base": 0,
+          "current": 0
+        }
+      }
+    },
+    "activeEffects": [],
+    "traceProjection": [
+      "burn1:Executed:1..100",
+      "burn1:Removed:Expired"
+    ],
+    "tags": {
+      "target": {
+        "State.Burning": 0
+      }
+    }
+  }
+}

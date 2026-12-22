@@ -11,7 +11,8 @@
     "#deformation/webgpu": "./packages/terrain-deformation/src/webgpu.ts"
   },
   "scripts": {
-    "test": "tsx --test tests/*.test.ts tests/*.test.tsx tests/*.test.mjs",
+    "test": "tsx --test tests/*.test.ts tests/*.test.tsx tests/*.test.mjs tests/gameplay/*.test.ts",
+    "test:gameplay": "node --import tsx --test tests/gameplay/*.test.ts",
     "build:deformation": "tsc -p packages/terrain-deformation",
     "package:deformation": "node -e \"require('node:fs').mkdirSync('artifacts', {recursive:true})\" && npm pack ./packages/terrain-deformation --pack-destination ./artifacts",
     "test:deformation": "node --import tsx --test tests/deformation.test.ts && npm run package:deformation && node tests/deformation-package.mjs",
@@ -262,6 +263,7 @@
     "@types/react-reconciler": "0.34.1",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "ajv": "8.17.1",
     "electron": "^45.7.0",
     "esbuild": "0.28.2",
     "meshoptimizer": "1.1.1",
