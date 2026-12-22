@@ -1,5 +1,5 @@
 import { algebra, standardAlgebra, type CompileOptions } from '../composition/algebra.js'
-import { calculation } from '../composition/calculation.js'
+import { calculation, clock } from '../composition/calculation.js'
 import { keyOf } from '../composition/model.js'
 import type { Condition, Expression, Ref } from '../composition/schema.js'
 import { EngineFault, issue, type Result, type SourcePath } from '../result.js'
@@ -22,12 +22,13 @@ type Data = { tick: number; payload: number; values: Record<string, number> }
 // Use the same expression compiler as gameplay. Only the binding of references
 // changes: a checked field in a captured frame or a column in a pure calculation.
 export function expressions(options: CompileOptions, resolve: (ref: Ref, path: SourcePath) => void) {
-  return calculation<Data>({
+  const reads = new Set<string>()
+  const compiler = calculation<Data>({
     registry: options.algebra ? algebra(standardAlgebra, options.algebra) : standardAlgebra,
     folded: { expressions: 0, predicates: 0 },
     input: false,
     source: [],
-    reads: new Set(),
+    reads,
     operations: [],
     failures: [],
     read(node, path) {
@@ -37,6 +38,7 @@ export function expressions(options: CompileOptions, resolve: (ref: Ref, path: S
       return (ctx) => ctx.values[key]
     },
   })
+  return { ...compiler, usesClock: () => reads.has(clock) }
 }
 
 function operand(expr: Expression, frame: TestFrame) {
@@ -48,6 +50,7 @@ export function assertion(
   compiler: ReturnType<typeof expressions>,
   condition: Condition,
   path: SourcePath,
+  stagePath?: SourcePath,
 ) {
   const accepts = compiler.condition(condition, [...path, 'condition'])
   return (row: TestCaseResult, frame: TestFrame) => {
@@ -66,6 +69,7 @@ export function assertion(
       code: 'test.mismatch',
       path,
       condition,
+      ...(stagePath && { stage: frame.stage, stagePath }),
       ...(tick !== undefined && { tick }),
       ...(cursor !== undefined && { cursor }),
       ...(target && { target }),

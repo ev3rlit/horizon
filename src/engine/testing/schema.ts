@@ -6,9 +6,12 @@ import type { Part } from '../composition/dsl.js'
 import { recordingSchema, type Recording } from '../composition/recording.js'
 import {
   conditionSchema,
+  expressionSchema,
   gameSchema,
+  scalar,
   timeUnit,
   type Condition,
+  type Expression,
   type Seconds,
   type Game,
 } from '../composition/schema.js'
@@ -16,22 +19,59 @@ import {
 const everyFrame = z.strictObject({ kind: z.literal('invariant'), condition: conditionSchema })
 const instant = z.strictObject({ kind: z.literal('at'), at: timeUnit, condition: conditionSchema })
 const check = z.discriminatedUnion('kind', [everyFrame, instant])
+const gameDefinition: z.ZodType<Game> = gameSchema
 const world = z.strictObject({
   kind: z.literal('world'),
   id,
-  game: gameSchema,
+  game: gameDefinition,
   recording: recordingSchema,
   checks: z.array(check).min(1).max(256),
+})
+const final = z.strictObject({ kind: z.literal('expect'), condition: conditionSchema })
+const intermediate = z.strictObject({ kind: z.literal('stage'), stage: id, condition: conditionSchema })
+const calculationCheck = z.discriminatedUnion('kind', [final, intermediate])
+const inputs = z.record(id, scalar)
+const calculation = z.strictObject({
+  kind: z.literal('calculation'),
+  id,
+  rows: z.array(z.strictObject({ id, inputs })).min(1).max(2048),
+  stages: z
+    .array(z.strictObject({ id, value: expressionSchema }))
+    .min(1)
+    .max(256),
+  checks: z.array(calculationCheck).min(1).max(256),
 })
 export const testSuiteSchema = z.strictObject({
   version: z.literal(1),
   kind: z.literal('tests'),
-  tests: z.array(world).min(1).max(2048),
+  tests: z
+    .array(z.discriminatedUnion('kind', [world, calculation]))
+    .min(1)
+    .max(2048),
 })
 export type WorldTest = z.infer<typeof world>
+export type CalculationTest = z.infer<typeof calculation>
+export type TestDefinition = WorldTest | CalculationTest
 export type TestSuite = z.infer<typeof testSuiteSchema>
 export type TestCheck = z.infer<typeof check>
 
+export const stage = (id: string, value: Expression) => ({ id, value })
+export const expect = (condition: Condition): z.infer<typeof final> => ({ kind: 'expect', condition })
+export const expectStage = (stage: string, condition: Condition): z.infer<typeof intermediate> => ({
+  kind: 'stage',
+  stage,
+  condition,
+})
+export function calculationTest(
+  id: string,
+  rows: readonly CalculationTest['rows'][number][],
+  stages: readonly CalculationTest['stages'][number][],
+  ...checks: Part<CalculationTest['checks'][number]>[]
+): CalculationTest {
+  const data = { kind: 'calculation', id, rows, stages, checks: checks.flat() }
+  walkData(data)
+  return freeze(calculation.parse(data))
+}
 export const invariant = (condition: Condition): z.infer<typeof everyFrame> => ({
   kind: 'invariant',
   condition,
@@ -55,7 +95,7 @@ export function readTests(source: unknown): TestSuite {
   walkData(source)
   return freeze(testSuiteSchema.parse(source))
 }
-export function suite(...parts: Part<WorldTest | TestSuite>[]): TestSuite {
+export function suite(...parts: Part<TestDefinition | TestSuite>[]): TestSuite {
   const tests = parts.flat().flatMap((item) => (item.kind === 'tests' ? item.tests : [item]))
   return readTests({ kind: 'tests', version: 1, tests })
 }
@@ -64,11 +104,17 @@ const index = z.int().nonnegative()
 const path = z.array(z.union([index, z.string()]))
 const value = z.union([z.number(), z.boolean(), z.string()])
 const point = { tick: index.optional(), cursor: index.optional() }
-const frame = z.strictObject({ ...point, values: z.record(qualifiedId(0), z.number()) })
+const frame = z.strictObject({
+  ...point,
+  stage: id.optional(),
+  values: z.record(qualifiedId(0), z.number()),
+})
 const failure = z.strictObject({
   ...point,
   code: errorCode,
   path,
+  stage: id.optional(),
+  stagePath: path.optional(),
   condition: conditionSchema.optional(),
   target: qualifiedId(0).optional(),
   expected: value.optional(),
@@ -77,6 +123,8 @@ const failure = z.strictObject({
 })
 const row = z.strictObject({
   id,
+  rowId: id.optional(),
+  inputs: inputs.optional(),
   status: z.enum(['passed', 'failed', 'cancelled']),
   seed: z.uint32().optional(),
   checks: index,

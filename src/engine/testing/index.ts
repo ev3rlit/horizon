@@ -2,6 +2,7 @@ import type { CompileOptions } from '../composition/algebra.js'
 import { freeze, walkData } from '../declarations.js'
 import { asIssue, attempt } from '../result.js'
 import { invalid } from './checks.js'
+import { linkCalculation } from './calculation.js'
 import { readTests, type TestCaseResult, type TestReport } from './schema.js'
 import { linkWorld } from './world.js'
 
@@ -10,11 +11,12 @@ export * from './schema.js'
 export function compileTests(source: unknown, options: CompileOptions = {}) {
   const ir = readTests(source)
   const ids = new Set<string>()
-  const plans = ir.tests.map((spec, i) => {
+  const plans = ir.tests.flatMap((spec, i) => {
     const path = ['tests', i]
     if (ids.has(spec.id)) invalid('test.duplicate', [...path, 'id'])
     ids.add(spec.id)
-    return { id: spec.id, path, execute: linkWorld(spec, path, options) }
+    if (spec.kind === 'calculation') return linkCalculation(spec, path, options)
+    return [{ id: spec.id, path, execute: linkWorld(spec, path, options) }]
   })
   function run(id?: string): TestReport {
     if (id !== undefined && !ids.has(id)) invalid('test.unknown', ['id'])

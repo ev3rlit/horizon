@@ -13,3 +13,9 @@
 - **B1 통과** — `tests/testing-world.test.ts`의 `B1: a reproducibly wrong hit`에서 최초 실패 위치, 시드, 범위 검사와 정상·대기 열을 확인했다. 모듈 생성 전 종료 코드 1(`b1-red.log`), 구현 후 통과 1(`b1.log`), 관련 회귀 포함 통과 21, 실패·건너뜀 0(`b1-regression.log`)이다.
 - `src/engine/testing/`에 게임의 수식 컴파일러와 리플레이를 이용한 선언·판정·보고서를 추가했다. `npm run check`, `npm run build:core` 및 `everlight-engine/testing`에서 `runTests` 가져오기는 종료 코드 0이다.
 - A1~A4, B2~B3, C1~C3, D1~D3은 남아 있다. 다음 명령은 `node --import tsx --test tests/testing-calculation.test.ts`다.
+
+### A1~A3 · 순수 계산과 합성
+
+- `src/engine/testing/calculation.ts`와 `tests/testing-calculation.test.ts`에서 A1 행별 판정과 순수 실행, A2 중간 계약, A3 재합성을 검증했다. 초기 모듈 미구현 오류는 `a-red.log`, 네 시험과 B1·기존 연산 검사를 합친 통과 9, 실패·건너뜀 0은 `a-regression.log`에 있다. V8 호출 기록에서 순수 실행에 시뮬레이션과 렌더러가 없고 대조군에는 시뮬레이션이 나타난다.
+- 동시 작업 중인 월드·로컬라이징 파일에서 전체 검사 오류가 발생했다(`check-a.log`). 테스트 프레임워크의 독립 타입 검사는 종료 코드 0이다(`a-focused-tsc.log`). 전체 검사는 최종 단계에서 새로 실행한다.
+- 다음은 `node --import tsx --test tests/testing-validation.test.ts`로 A4를 검증한다.
