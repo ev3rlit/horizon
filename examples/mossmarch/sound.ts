@@ -8,19 +8,24 @@ export function score() {
   let enabled = true,
     lastHit = -1
   const notes = new Set<OscillatorNode>()
-  function unlock() {
-    if (!enabled || !window.AudioContext) return
-    if (!audio) {
-      try {
-        audio = new AudioContext()
-        master = audio.createGain()
-        master.gain.value = 0.22
-        master.connect(audio.destination)
-      } catch {
-        return
-      }
+  // Construct the graph alongside image decoding. No source is started
+  // until a gesture. Browsers that require it can retry from that gesture.
+  function prepare() {
+    if (audio || !enabled || !window.AudioContext) return
+    try {
+      const context = new AudioContext()
+      const gain = context.createGain()
+      gain.gain.value = 0.22
+      gain.connect(context.destination)
+      master = gain
+      audio = context
+    } catch {
+      // Sound is optional, including in embedded and private browsers.
     }
-    if (audio.state === 'suspended') void audio.resume().catch(() => {})
+  }
+  function unlock() {
+    prepare()
+    if (enabled && audio?.state === 'suspended') void audio.resume().catch(() => {})
   }
   function clear() {
     for (const source of notes) source.stop()
@@ -89,6 +94,7 @@ export function score() {
     if (index % 2 === 0) tone(root, 0.53, 0.14, 0, root, 'triangle')
   }
   return {
+    prepare,
     unlock,
     mute,
     clear,

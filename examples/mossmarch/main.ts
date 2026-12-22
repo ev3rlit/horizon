@@ -25,20 +25,22 @@ function write(key: string, value: string | null) {
 }
 
 async function main() {
+  const song = score()
+  let silent = read(audioKey) === 'yes'
+  song.mute(silent)
+  song.prepare()
   await illustrations
   const app = get('game'),
     board = get<HTMLCanvasElement>('map'),
     dialog = get<HTMLDialogElement>('sheet')
   const update = hud(),
-    scene = field(board),
-    song = score()
+    scene = field(board)
   let b = march()
   let speed = 1,
     carry = 0,
     finishDelay = 0,
     last: number | undefined,
-    notice = 0,
-    silent = read(audioKey) === 'yes'
+    notice = 0
   let saved = read(saveKey),
     view: 'guide' | 'record' | 'pause' | undefined
   const active = () => !dialog.open && !b.terminal()

@@ -51,6 +51,7 @@ async function drag(role, target, cancel = false) {
 }
 async function sizes() {
   await launch()
+  assert.equal(await s.page.evaluate(() => window.playback.audio.started), 0)
   for (const [width, height] of [
     [320, 568],
     [375, 667],
@@ -100,6 +101,7 @@ async function sizes() {
   assert.equal(await text('title'), '이끼 여울')
   await tap('audio')
   assert.equal(await s.page.locator('#audio').getAttribute('aria-label'), '소리 켜기')
+  const silent = await s.page.evaluate(() => window.playback.audio.started)
   await drag('archer', 'left', true)
   assert.equal(await phase(), 'ready')
   await drag('guard', 'right')
@@ -119,6 +121,7 @@ async function sizes() {
   await tap('bear')
   assert.match(await text('notice'), /도토리 1개/)
   await s.layout('shortfall')
+  assert.equal(await s.page.evaluate(() => window.playback.audio.started), silent)
   await s.press('p')
   const atPause = await info()
   await s.advance(200, 12)
