@@ -68,6 +68,22 @@ export class WorldRuntime<T = unknown> {
   diagnostics() {
     return this.#issues.slice()
   }
+  catalog() {
+    const { definitions, routes } = this.project.ir
+    return {
+      definitions: definitions.map(({ id, clock, execution, origin }) => ({
+        id,
+        clock,
+        execution,
+        ...(origin && { origin }),
+      })),
+      routes,
+    }
+  }
+  graph(handle: WorldHandle) {
+    const { def } = this.#get(handle)
+    return { source: def.source, game: def.plan.graph, processors: def.plan.processors }
+  }
   list() {
     return [...this.#instances.values()].map(({ handle }) => handle)
   }
