@@ -1,0 +1,452 @@
+/* Coastal express signage shared by the lobby and crew file. */
+:is(.p2, .p7) {
+  --carbon: #141c27;
+  --signal: #ffe337;
+  --margin: 3.5vw;
+  --rail-font: 'IBM Plex Mono', monospace;
+}
+:is(.p2, .p7) section .btn {
+  border: 0;
+  border-radius: 2px;
+  box-shadow: none;
+  transition:
+    background 0.16s,
+    transform 0.16s,
+    color 0.16s;
+}
+:is(.p2, .p7) section .btn:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--carbon);
+}
+.rail-code {
+  font: 600 0.73em/1.2 var(--rail-font);
+  letter-spacing: 0.08em;
+}
+.rail-tools {
+  gap: 0.48em;
+  position: relative;
+}
+:is(.p2, .p7) .rail-tools .btn {
+  background: var(--carbon);
+  color: white;
+  padding: 0;
+  min-width: max(42px, 2.95rem);
+}
+:is(.p2, .p7) .rail-tools .resource {
+  padding: 0 0.96em;
+  gap: 0.8em;
+  font-family: var(--rail-font);
+  font-weight: 600;
+  background: #131d2cde;
+  border-bottom: 2px solid #ffffff75;
+}
+.rail-tools .resource svg {
+  color: var(--signal);
+}
+:is(.p2, .p7) section .btn:hover:not(:disabled, .lead, .speech, .depart) {
+  background: var(--signal);
+  color: var(--carbon);
+}
+.rail-tools .resource:hover svg {
+  color: inherit;
+}
+:is(.p2, .p7) section .btn:active:not(:disabled, .lead) {
+  transform: translateY(2px) scale(0.98);
+}
+.p2:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #0a18298a, transparent 24%),
+    linear-gradient(0deg, #1220359c, transparent 37%),
+    linear-gradient(180deg, #14283c54, transparent 20%);
+}
+.p2 .content {
+  color: white;
+}
+.lobbytop {
+  position: absolute;
+  top: 4.5%;
+  left: var(--margin);
+  right: var(--margin);
+  z-index: 3;
+}
+.lobbytop #to3 {
+  max-width: 27%;
+  padding: 0 0.85em 0 0;
+  color: white;
+  background: linear-gradient(110deg, #111927f5, #162334c9);
+  gap: 0.9em;
+}
+#to3 .portrait {
+  width: max(48px, 4.3rem);
+  border-radius: 0;
+  background: var(--signal);
+}
+#to3 strong {
+  font-size: 1.19em;
+  line-height: 1.2;
+}
+#to3 .flex {
+  font-size: 0.78em;
+  margin-top: 0.28em;
+  gap: 1em;
+  line-height: 1.15;
+}
+#to3 .rail-code {
+  font-size: 0.93em;
+  border-left: 1px solid;
+  padding-left: 1em;
+}
+.p2 .dot {
+  border: 2px solid #fff;
+  background: #ff4235;
+  width: 0.79rem;
+  height: 0.79rem;
+  box-shadow: 0 0 0 2px #151c2840;
+}
+.p2 .submenu {
+  position: absolute;
+  top: calc(100% + 0.75em);
+  right: 0;
+  background: #101923f5;
+  width: max(32vw, 18.5em);
+  padding: 0.85em;
+  border-top: 3px solid var(--signal);
+  box-shadow: 0 1em 3em #12233355;
+  animation: board 0.18s ease-out;
+}
+.p2 .submenu .btn {
+  flex-direction: column;
+  gap: 0.4em;
+  background: #ffffff13;
+  padding: 0.9em 0;
+}
+.p2 section .lead {
+  position: absolute;
+  padding: 0;
+  width: 35%;
+  left: 21%;
+  top: 7%;
+  bottom: 0;
+  background: none;
+}
+.p2 .lead .figure,
+.salute {
+  max-width: none;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  height: 166%;
+  animation: arrive 0.35s ease-out;
+}
+.salute {
+  height: 113%;
+}
+.p2 section .lead:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+  outline: 2px dashed white;
+}
+.p2 .quick {
+  position: absolute;
+  left: var(--margin);
+  gap: 1.35vh;
+  top: 46%;
+  transform: translateY(-50%);
+}
+.p2 .quick .btn {
+  flex-direction: column;
+  background: #101a2cd9;
+  color: white;
+  gap: 0.38em;
+  width: max(54px, 4.65rem);
+  height: max(51px, 4.65rem);
+  line-height: 1;
+  padding: 0;
+  font-size: 0.86em;
+}
+.quick .btn svg {
+  width: 1.93em;
+  height: 1.93em;
+}
+
+.p2 .speech {
+  position: absolute;
+  bottom: 6%;
+  left: var(--margin);
+  display: grid;
+  justify-items: start;
+}
+.p2 .speech .btn {
+  color: white;
+  background: #101925eb;
+  padding: 0 1.1em;
+  min-height: max(38px, 2.8rem);
+}
+.p2 .speech #duty {
+  color: var(--signal);
+  border-left: 0.24em solid;
+  background: var(--carbon);
+}
+.speech strong {
+  font-size: 1.17em;
+}
+.speech .rail-code {
+  font-size: 0.85em;
+  letter-spacing: 0;
+  color: white;
+}
+.p2 .speech #greeting {
+  padding-right: 2.9em;
+  font-weight: 500;
+  min-height: max(40px, 3.1rem);
+  background: linear-gradient(102deg, #101925ef 66%, #101925b8);
+}
+#greeting:after {
+  content: '';
+  position: absolute;
+  top: 48%;
+  right: 1.15em;
+  border: 0.32em solid transparent;
+  border-top-color: currentColor;
+}
+.p2 .speech #duty:hover,
+.p2 .speech #greeting:hover {
+  background: var(--signal);
+  color: var(--carbon);
+}
+#duty:hover .rail-code {
+  color: inherit;
+}
+.p2 .dock {
+  position: absolute;
+  bottom: 6%;
+  right: var(--margin);
+  display: grid;
+  gap: 0.68rem;
+  width: 32.6vw;
+  animation: board 0.32s ease-out;
+  filter: drop-shadow(0 0.35em 0.6em #10203930);
+}
+.dock > .flex {
+  gap: 0.68rem;
+}
+.p2 .dock .flex .btn {
+  flex: 1;
+  background: #f8fafbf5;
+  color: var(--carbon);
+  font-size: 1.29em;
+  font-weight: 850;
+  gap: 0.4em;
+  padding: 0 0.78em;
+  height: 5.45rem;
+  justify-content: flex-start;
+}
+.dock .flex .btn svg:first-child {
+  width: 1.6em;
+  height: 1.6em;
+  stroke-width: 2.2;
+}
+.dock .flex .btn svg:last-child {
+  position: absolute;
+  top: 0.42em;
+  right: 0.42em;
+  width: 0.7em;
+  height: 0.7em;
+  stroke-width: 2.7;
+}
+
+.dock .flex .btn > span {
+  text-align: left;
+  line-height: 1.2;
+}
+.dock .flex .rail-code {
+  display: block;
+  font-size: 0.56em;
+  letter-spacing: 0;
+  margin-top: 0.35em;
+  white-space: nowrap;
+  opacity: 0.78;
+}
+.dock .flex .btn:before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 25%;
+  height: 0.42rem;
+  background: repeating-linear-gradient(-60deg, currentColor 0 3px, transparent 3px 6px);
+  opacity: 0.27;
+}
+.p2 .dock .depart {
+  background: var(--carbon);
+  color: white;
+  width: 100%;
+  min-width: 0;
+  display: block;
+  padding: 0;
+  text-align: left;
+}
+.route-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.64em;
+  height: 3rem;
+  padding: 0 1.35em;
+  font-weight: 600;
+}
+.route-strip b {
+  font-family: var(--rail-font);
+  font-size: 1.15em;
+  letter-spacing: -0.04em;
+}
+.route-strip .rail-code {
+  color: var(--signal);
+}
+.track {
+  margin-left: auto;
+  display: flex;
+  gap: 0.23em;
+}
+.track i {
+  width: 0.78em;
+  height: 0.39em;
+  background: #64707c;
+  transform: skew(-24deg);
+}
+.track .passed {
+  background: white;
+}
+.track .next {
+  background: var(--signal);
+}
+.boarding {
+  display: flex;
+  gap: 0.84em;
+  align-items: center;
+  height: 6.42rem;
+  background: var(--signal);
+  color: var(--carbon);
+  padding: 0 1.36em;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  mask: radial-gradient(circle at calc(100% - 4.95rem) 100%, transparent 0.5rem, #000 0.53rem);
+}
+.boarding:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: center 55% / cover url('./art/rail.webp');
+  mask-image: linear-gradient(110deg, transparent 35%, black 75%, transparent 100%);
+  filter: grayscale(1) contrast(2);
+  mix-blend-mode: multiply;
+  opacity: 0.34;
+}
+.boarding:after {
+  content: '';
+  position: absolute;
+  right: 4.95rem;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed #0004;
+}
+.boarding strong {
+  font-size: 2.44em;
+  letter-spacing: -0.06em;
+  font-weight: 900;
+}
+.boarding .rail-code {
+  font-size: 0.85em;
+  margin-top: 0.91em;
+  letter-spacing: 0.12em;
+}
+.boarding svg.lucide {
+  margin-left: auto;
+  width: 2.3rem;
+  height: 2.3rem;
+  stroke-width: 3;
+  transition: transform 0.2s;
+}
+.depart:hover .boarding {
+  background: #ffed75;
+}
+.depart:hover svg {
+  transform: translateX(0.32em);
+}
+@keyframes board {
+  from {
+    opacity: 0;
+    translate: 0 0.7rem;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: -1.2rem 0;
+  }
+}
+@media (max-height: 520px), (max-width: 1050px) {
+  .p2 .dock {
+    width: 36vw;
+    gap: 0.45rem;
+  }
+  .dock > .flex {
+    gap: 0.45rem;
+  }
+  .p2 .dock .flex .btn {
+    height: 4.4rem;
+    font-size: 1.12em;
+    padding-inline: 0.66em;
+  }
+  .route-strip {
+    height: 2.5rem;
+    padding-inline: 1em;
+    gap: 0.5em;
+  }
+  .boarding {
+    height: 5rem;
+    padding-inline: 1em;
+  }
+  .boarding strong {
+    font-size: 2em;
+  }
+  .boarding {
+    mask: radial-gradient(circle at calc(100% - 4.35rem) 100%, transparent 0.5rem, #000 0.53rem);
+  }
+  .boarding:after {
+    right: 4.35rem;
+  }
+  .p2 .quick {
+    top: 47%;
+  }
+  .p2 .submenu {
+    width: 36vw;
+    padding: 0.6rem;
+  }
+  .p2 .submenu .btn {
+    padding: 0.38rem 0;
+    gap: 0.15em;
+    font-size: 0.91em;
+  }
+  .p2 .speech {
+    bottom: 4%;
+  }
+  .p2 .speech .btn {
+    min-height: 36px;
+  }
+  .lobbytop {
+    top: 3.5%;
+  }
+  #to3 .portrait {
+    width: 3.8rem;
+  }
+  .large .boarding .rail-code {
+    display: none;
+  }
+}

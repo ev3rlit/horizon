@@ -1,20 +1,9 @@
 import { Collection, Reveal, RecruitLinks } from './collection-view'
 import { collect } from './collection'
-import { Office, MenuLinks, Quantity } from './office'
+import { Office, Quantity } from './office'
 import { purchase } from './economy'
 import { createRoot } from 'react-dom/client'
-import {
-  ArrowRight,
-  House,
-  ChevronLeft,
-  Settings,
-  TrainFront,
-  Mail,
-  Send,
-  Users,
-  Shield,
-  Stamp,
-} from 'lucide-react'
+import { ArrowRight, House, ChevronLeft, Settings, TrainFront, Mail, Shield, Stamp } from 'lucide-react'
 import {
   Journal,
   s,
@@ -42,14 +31,16 @@ import {
   approve,
   station,
   sources,
-  counts,
   type Screen,
 } from './model'
 import { crew, stations, items, usage } from './content'
 import { Travel } from './travel'
 import { Personnel } from './personnel'
 import '@fontsource/cinzel/latin-600.css'
+import { Lobby } from './lobby'
+import '@fontsource/ibm-plex-mono/latin-600.css'
 import './style.css'
+import './rail.css'
 function Title() {
   return (
     <div className="title">
@@ -83,68 +74,6 @@ function Title() {
         </Link>
       </div>
     </div>
-  )
-}
-function Lobby() {
-  const g = s.g,
-    p = g.profile,
-    c = crew[p.lead],
-    mail = counts(g, Date.now())
-  return (
-    <>
-      <div className="lobbytop row">
-        <B id="to3" doit={() => go(s, 3)}>
-          <Portrait id={c.id} />
-          <span>
-            {p.name} 국장
-            <small>
-              {p.badge} · EXP {g.xp}
-            </small>
-          </span>
-        </B>
-        <div className="flex gap-2">
-          <MenuLinks />
-          <Resource item="ticket" />
-          <Resource item="coin" />
-          <Link to={5}>
-            <Settings />
-            설정
-          </Link>
-        </div>
-      </div>
-      <B
-        id="talk"
-        className="lead"
-        label="대표 대원과 대화"
-        doit={() => popup(s, 12, { lines: [c.line, c.letter] })}
-      >
-        <Portrait id={c.id} full />
-      </B>
-      <div className="speech">
-        <strong>{c.name}</strong>　{c.line}
-      </div>
-      <div className="dock">
-        <div className="flex gap-2">
-          <Link to={6}>
-            <Users />
-            대원
-          </Link>
-          <Link to={21}>
-            <Send />
-            모집
-          </Link>
-          <Link to={25} dot={!!(mail.unread || mail.ready)}>
-            <Mail />
-            우편함
-          </Link>
-        </div>
-        <Link to={14} cls="primary depart">
-          <TrainFront />
-          출격
-          <ArrowRight />
-        </Link>
-      </div>
-    </>
   )
 }
 function Dialog({ w }: { w: Screen }) {

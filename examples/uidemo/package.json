@@ -5,6 +5,7 @@
   "standalone": "UIDemo",
   "localNotices": [
     "art/NOTICES.txt",
+    "../../node_modules/@fontsource/ibm-plex-mono/LICENSE",
     "node_modules/tailwindcss/LICENSE",
     "node_modules/@fontsource/cinzel/LICENSE"
   ],

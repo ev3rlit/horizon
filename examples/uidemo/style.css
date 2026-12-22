@@ -45,7 +45,7 @@ main:before {
 }
 .p2:before {
   background-image: url('./art/window.webp');
-  filter: brightness(0.86) saturate(0.85);
+  transform: scale(1.16);
 }
 .p2.dawn:before {
   filter: sepia(0.2) brightness(1.12);
@@ -249,16 +249,6 @@ label input {
 .title small {
   color: var(--ink);
 }
-.lobbytop {
-  position: absolute;
-  top: 4%;
-  left: 4%;
-  right: 4%;
-  z-index: 2;
-}
-.lobbytop .btn {
-  min-height: 3.3em;
-}
 .portrait {
   width: 2.85em;
   aspect-ratio: 1;
@@ -284,45 +274,6 @@ label input {
   max-width: none;
   object-fit: contain;
   pointer-events: none;
-}
-.btn.lead,
-.btn.lead:hover {
-  height: 155%;
-  position: absolute;
-  left: 12%;
-  top: 7%;
-  background: none;
-  border: none;
-  box-shadow: none;
-  padding: 0;
-}
-.speech {
-  position: absolute;
-  left: 5%;
-  bottom: 7%;
-  background: var(--paper);
-  padding: 1em 1.8em;
-  border-left: 0.34em solid var(--red);
-  border-radius: 0.4em;
-  max-width: 45vw;
-}
-.dock {
-  position: absolute;
-  bottom: 7%;
-  right: 5%;
-  display: grid;
-  gap: 0.7em;
-  width: 31vw;
-}
-.dock .btn {
-  flex: 1;
-  min-height: 3.6em;
-}
-.dock .depart {
-  font-size: 1.45em;
-  justify-content: space-between;
-  background: var(--red);
-  min-width: 0;
 }
 .dot {
   position: absolute;
@@ -636,9 +587,6 @@ output {
     width: 88%;
     left: 6%;
   }
-  .speech {
-    font-size: 0.92em;
-  }
   .member .portrait {
     width: 14vh;
   }
@@ -651,12 +599,6 @@ output {
   }
   h2 {
     font-size: 1.85em;
-  }
-  .lobbytop {
-    top: 2%;
-  }
-  .dock {
-    width: 36vw;
   }
   .poster {
     height: 71vh;
@@ -681,23 +623,6 @@ output {
 }
 .title .primary svg {
   color: white;
-}
-.submenu {
-  position: absolute;
-  right: 0;
-  top: 110%;
-  width: 36vw;
-  background: #f9fbfded;
-  padding: 0.85em;
-  border-radius: 0.65em;
-  box-shadow: 0 0.5em 2em #112a4944;
-}
-.submenu .btn {
-  flex-direction: column;
-  padding: 0.4em;
-}
-.lobbytop > div {
-  position: relative;
 }
 .options {
   width: min(90%, 42em);
@@ -736,9 +661,6 @@ article {
   top: 16%;
   right: 4%;
   z-index: 4;
-}
-.dock .flex > .btn {
-  padding-inline: 0.45em;
 }
 .locked .portrait img {
   filter: brightness(0) opacity(0.42);
@@ -854,9 +776,6 @@ aside[data-ui='U13'] {
 .p18 .btn:hover:not(:disabled) small {
   color: white;
 }
-.dock .depart:hover:not(:disabled) {
-  background: #ae302b;
-}
 .plate em:empty {
   display: none;
 }
@@ -886,22 +805,4 @@ aside[data-ui='U13'] {
     transform: rotate(15deg) scale(1.6);
     opacity: 0;
   }
-}
-.large .dock .btn {
-  font-size: 0.9em;
-}
-.large .dock .depart {
-  font-size: 1.4em;
-}
-@media (max-height: 520px) {
-  .large .dock .btn:not(.depart) {
-    flex-direction: column;
-    gap: 0.25em;
-  }
-  .large .submenu {
-    width: 40vw;
-  }
-}
-.btn[hidden] {
-  display: none;
 }

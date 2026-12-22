@@ -27,11 +27,8 @@ import {
   dateKey,
 } from './economy'
 const format = (t: number) => new Date(t).toISOString().slice(0, 10)
-export function MenuLinks() {
-  const r = current(s),
-    now = Date.now(),
-    g = s.g
-  const list = [
+export function officeLinks(g: typeof s.g, now: number) {
+  return [
     [4, Newspaper, '게시판'],
     [23, Package, '가방'],
     [24, ShoppingBag, '상점'],
@@ -39,9 +36,12 @@ export function MenuLinks() {
     [27, CalendarDays, '출석', g.attendance < dateKey(now)],
     [28, Gift, '이벤트', g.cleared > 0 && !g.claims.includes('event') && now < g.eventEnd],
   ] as const
+}
+export function MenuLinks({ list }: { list: ReturnType<typeof officeLinks> }) {
+  const r = current(s)
   return (
     <>
-      <B id="menu" label="메뉴" doit={() => (r.tab = r.tab ? 0 : 1)}>
+      <B id="menu" aria-expanded={r.tab === 1} label="메뉴" doit={() => (r.tab = r.tab ? 0 : 1)}>
         <Menu />
         {list.some((x) => x[3]) && <Dot />}
       </B>
