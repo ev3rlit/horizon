@@ -656,6 +656,10 @@ export class AbilityRuntime {
   }
   #advanceCount = 0
   #clockLimits = new Deadlines<AbilitySystem>()
+  /** Rounded world time minus the requested advance, in seconds. */
+  get correction() {
+    return this.#fraction === 0 ? 0 : -this.#fraction / 1e6
+  }
   get advanceCount() {
     return this.#advanceCount
   }
@@ -1028,13 +1032,21 @@ export class AbilityRuntime {
       const delta = Math.round(exact)
       const target = this.run.tick + delta
       if (!Number.isSafeInteger(target) || target > lastSimulationTick) reject('TimeResolutionExceeded')
+      let accepted = false
       try {
         this.run.advanceToTick(target)
-        this.#fraction = exact - delta
+        accepted = true
       } catch (error) {
         if (error instanceof EngineFault)
           throw new CommandError(error.data.code, undefined, error.data.kind === 'rejection')
         throw error
+      } finally {
+        // A later processor or receiver can fail after the tick was committed.
+        // Sub-tick changes also affect the next sample and are saved state.
+        if ((accepted || (delta > 0 && this.run.tick === target)) && this.#fraction !== exact - delta) {
+          this.#fraction = exact - delta
+          this.dispatcher.committed()
+        }
       }
     })
   }
