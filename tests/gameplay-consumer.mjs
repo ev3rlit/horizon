@@ -1,11 +1,87 @@
 import assert from 'node:assert/strict'
 import { readFile, rename, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 // Run the installed author's guide, then start a different Node process with
 // the entire optional entry point removed from this throwaway installation.
 export async function checkGameplay({ root, name, inspect, run, guide }) {
+  const source = `
+    import { compileGame,compileGameResult } from 'everlight-engine/composition'
+    import { AbilityRuntime,attributeSet,contribution,cast,gameplay,type CastStep,type GameplayContent } from 'everlight-engine/gameplay'
+    const module = AbilityRuntime.processor()
+    const options = {processors:[module]}
+    function scenario(amount:number,effect:string) {
+      const step:CastStep={op:'apply',effect}
+      const data:GameplayContent={
+        definitions:[
+          attributeSet('Stock',{id:'Fuel',base:3,min:0},{id:'Ink',base:0}),
+          contribution('Grind','Ink',1),
+          cast('Produce',{costs:[{attribute:'Fuel',amount}]},
+            {op:'commit',key:'Once'},
+            {op:'wait',until:{mode:'all',conditions:[{kind:'delay',seconds:1}]}},step)
+        ],
+        actors:[{id:'Press',attributes:['Stock'],grants:['Produce']}],
+      }
+      return gameplay(data)
+    }
+    const good=scenario(2,'Grind')
+    const required=compileGameResult(good)
+    if(required.ok||required.error.code!=='processor.missing') throw Error('missing registration accepted')
+    const badCost=compileGameResult(scenario(-1,'Grind'),options)
+    const badRef=compileGameResult(scenario(1,'Missing'),options)
+    if(badCost.ok||badRef.ok)throw Error('invalid declaration accepted')
+    const run=compileGame(JSON.parse(JSON.stringify(good)),options).create({seed:12})
+    const actor=run.processor(module).actor('Press')
+    const result=actor.tryActivate(actor.snapshot().abilities[0].handle)
+    if(result.status!=='Succeeded'||result.notificationErrors.length) throw Error('activation failed')
+    run.advanceTo(.6)
+    console.log(JSON.stringify({snapshot:run.snapshot(),cost:badCost.error.path,ref:badRef.error.path}))
+    run.dispose()
+  `
+  await writeFile(join(root, 'press.mts'), source)
+  const typecheck = spawnSync(
+    process.execPath,
+    [
+      resolve('node_modules/typescript/bin/tsc'),
+      '--strict',
+      '--skipLibCheck',
+      '--module',
+      'NodeNext',
+      '--target',
+      'es2023',
+      'press.mts',
+    ],
+    { cwd: root, encoding: 'utf8' },
+  )
+  assert.ifError(typecheck.error)
+  assert.equal(typecheck.status, 0, typecheck.stdout + typecheck.stderr)
+  const result = JSON.parse(run('press.mjs'))
+  const prefix = ['processors', 0, 'parameters', 'definitions', 2, 'data']
+  assert.deepEqual(result.cost, [...prefix, 'costs', 0, 'amount'])
+  assert.deepEqual(result.ref, [...prefix, 'implementation', 'parameters', 'steps', 2, 'effect'])
+  await writeFile(join(root, 'press.json'), JSON.stringify(result.snapshot))
+  await writeFile(
+    join(root, 'resume-press.mjs'),
+    `
+    import {readFileSync} from 'node:fs'
+    import {restoreGame} from 'everlight-engine/composition'
+    import {AbilityRuntime} from 'everlight-engine/gameplay'
+    const module=AbilityRuntime.processor()
+    const run=restoreGame(JSON.parse(readFileSync('press.json','utf8')),{},{processors:[module]})
+    const actor=run.processor(module).actor('Press')
+    const before=[actor.read('Ink'),actor.read('Fuel')]
+    run.advanceTo(1)
+    run.advanceTo(2)
+    console.log(JSON.stringify([before,[actor.read('Ink'),actor.read('Fuel')]]))
+    run.dispose()
+  `,
+  )
+  assert.deepEqual(JSON.parse(run('resume-press.mjs')), [
+    [0, 1],
+    [1, 1],
+  ])
+  console.log('Verified installed ability types, compilation diagnostics and cold process restoration')
   const [selection, scenario] = guide
     .split('```yaml\n')
     .slice(1)
@@ -49,6 +125,12 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
   await writeFile(join(root, 'range.json'), JSON.stringify(ir))
   assert.equal(inspect('range.json', '--at=500ms', '--verify').ok, true)
   const pkg = join(root, 'node_modules', name)
+  for (const path of [
+    'docs/gameplay/definition.schema.json',
+    'src/engine/gameplay/abilities/UNICODE-LICENSE.txt',
+  ]) {
+    assert.deepEqual(await readFile(join(pkg, path)), await readFile(path))
+  }
   const physics = await readFile(join(pkg, 'docs/physics.ko.md'), 'utf8')
   const independent = physics.split('```js\n')[1].split('```')[0]
   await writeFile(join(root, 'walk-alone.mjs'), independent)

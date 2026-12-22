@@ -2,7 +2,7 @@
 
 [입력과 효과](algebra.ko.md) · [충돌과 도메인 명령](domains.ko.md) · [플러그인](plugins.ko.md)
 
-누가 자원을 쓰는지, 어느 개체가 피해를 받는지, 언제 다시 쓸 수 있는지를 각각 지정합니다. `everlight-engine/gameplay`의 함수는 [일반 효과](../src/engine/gameplay/ability.ts)를 조립합니다. 결과는 `game`에 그대로 저장되며 배포한 게임을 실행하는 데 게임플레이 등록소가 필요하지 않습니다.
+누가 자원을 쓰는지, 어느 개체가 피해를 받는지, 언제 다시 쓸 수 있는지를 각각 지정합니다. `everlight-engine/gameplay`의 동기 함수는 [일반 효과](../src/engine/gameplay/ability.ts)를 조립합니다. 결과는 `game`에 그대로 저장되며 배포한 게임을 실행하는 데 게임플레이 등록소가 필요하지 않습니다.
 
 ## 발사와 다음 발사 사이
 
@@ -174,3 +174,54 @@ host.run.dispose()
 ```
 
 [공개한 조각](../src/engine/gameplay/combat.ts)에서 `vitality(7)`과 `energyPool(5)`만 꺼내 자신의 개체에 붙일 수도 있습니다. 기본 휴식을 바꾸려면 사본에 `override(rule('rest', when(targeted(event('rest')), increment('energy', 1))))`를 합성합니다. `gameResult`나 `domainResult`는 `combatant`와 `strike`의 오류를 그대로 전달합니다. 여러 사용자가 접속할 때는 [허용된 명령](network.ko.md)만 공개하세요. 체력 변경, 방패 변경과 에너지 보충은 각각 권한을 정해야 합니다.
+
+## 독립적인 출처와 중단 가능한 시전
+
+장비가 나누어 지급한 보너스, 분리된 비용 영수증, 취소할 수 있는 대기는 `gameplay` 선언으로 조합합니다. 이 경로에는 `AbilityRuntime.processor()`를 컴파일할 때 명시해야 합니다. 링크를 생략하면 `processor.missing`을 받습니다. 실행 계획에 등록한 구현만 쓰며 저장 데이터에 함수나 모듈 경로를 넣지 않습니다.
+
+아래 예는 투입할 때 연료를 차감하고, 남은 제작 시간은 저장했다가 새 실행기에서 마칩니다. `run`이 소유한 상태와 명령 큐를 사용합니다. 별도로 갱신할 시계는 없습니다.
+
+```js
+import assert from 'node:assert/strict'
+import { compileGame } from 'everlight-engine/composition'
+import { AbilityRuntime, attributeSet, contribution, cast, gameplay } from 'everlight-engine/gameplay'
+
+const kiln = gameplay({
+  definitions: [
+    attributeSet('Stock', { id: 'Fuel', base: 4, min: 0 }, { id: 'Pots', base: 0 }),
+    contribution('Finish', 'Pots', 1, { cue: 'Kiln.Bell' }),
+    cast('Fire', { costs: [{ attribute: 'Fuel', amount: 3 }] },
+      { op: 'commit', key: 'Load' },
+      { op: 'wait', until: { mode: 'all', conditions: [{ kind: 'delay', seconds: 1 }] } },
+      { op: 'apply', effect: 'Finish', to: 'owner' }),
+  ],
+  actors: [{ id: 'Workshop', attributes: ['Stock'], grants: ['Fire'] }],
+  random: 'simulation',
+})
+const engine = AbilityRuntime.processor()
+const plan = compileGame(kiln, { processors: [engine] })
+const run = plan.create({ seed: 317 })
+const shop = run.processor(engine).actor('Workshop')
+const start = shop.tryActivate(shop.snapshot().abilities[0].handle)
+assert.equal(start.status, 'Succeeded')
+assert.deepEqual(start.notificationErrors, [])
+run.advanceTo(0.4)
+const saved = JSON.parse(JSON.stringify(run.snapshot()))
+run.dispose()
+const copy = plan.restore(saved)
+const workshop = copy.processor(engine).actor('Workshop')
+assert.equal(workshop.read('Fuel'), 1)
+assert.equal(workshop.read('Pots'), 0)
+copy.advanceTo(1)
+assert.equal(workshop.read('Pots'), 1)
+copy.dispose()
+```
+
+- `contribution`은 한 속성에 부호 있는 값을 더합니다. 즉시 효과는 기본값을 바꾸며, 기간이 있는 효과는 기여를 회수합니다. 주기를 지정하면 해당 시각마다 실행합니다. 만료와 겹친 주기도 실행합니다. `effect`는 여러 변경, 조건, 스택, 후속 효과를 묶습니다. [휴대용 정의 스키마](gameplay/definition.schema.json)의 두 문자열 형식은 `tag`와 `extensionId`로 판정합니다. 기존 정의와의 호환성을 위해 스키마 식별자를 유지합니다. 참조와 확장 매개변수는 링크 단계에서 추가로 검사합니다.
+- `deriveAbility(content, {kind:'Effect', id:'Finish'}, 'Double', {op:'replace', path:['modifiers',0,'magnitude','value'], value:2})`는 원본과 파생본을 함께 담은 선언을 반환합니다. 경로는 정의의 `data`부터 시작합니다. `add`, `remove`, `replace`를 순서대로 실행하고 `inspectAbility`에서 부모와 변경 경로를 확인합니다. 후보가 여러 개면 ID가 필요합니다.
+- `selectTargets`는 진영, 생존 속성, 반경과 구체 이동 검사를 조합합니다. `confirmTarget`이 최신 후보, 현재 실행기의 소유권과 활성화 조건을 다시 확인합니다. 이름은 선언의 식별자입니다. 동적 개체의 숫자 ID는 실행기 안에서만 유효합니다. 복원 뒤에는 새 실행기에서 핸들을 다시 조회합니다.
+- 시전 수락과 지불 확정은 분리됩니다. `commit`의 키마다 실제 소비와 쿨다운 기여를 한 번만 기록합니다. `refund`는 선언한 보상 정책과 잔액 범위 안에서 동작합니다. 지불 이후 대상 소멸로 취소되어도 이미 낸 비용은 자동으로 반환되지 않습니다. 명령 결과의 `status`, `stateCommitted`, `failures`, `notificationErrors`를 구분하세요. 여러 시점에 걸친 전체 시전을 소급 취소하지 않습니다. 영수증과 보상 키는 개체를 폐기할 때까지 남습니다.
+- 진행 중 저장하려면 `cast`의 `wait` 또는 `AbilityRegistration.continuation`을 사용합니다. 조건은 지연·태그·속성·입력·이벤트·통지·효과 종료이며 `all`은 완료한 항목을 유지합니다. `any`가 끝나면 나머지는 해제합니다. 같은 개체의 타이머는 등록 순으로 처리합니다. 시전에서 외부 리소스를 소유하거나 콜백 타이머·미결 호스트 완료·외부 난수열이 남으면 저장을 거절합니다. 외부 구독은 저장하지 않습니다. 복원한 화면은 `cues.subscribeWithSnapshot`의 지속 신호를 만든 뒤 `resume()`을 호출합니다.
+- 호스트 확장은 신뢰하는 코드로 한정합니다. `AbilityRuntime.processor({ 'studio.bell': registration })`처럼 ID로 연결합니다. 버전 1의 `AbilityRegistration`은 `validate`로 매개변수와 참조를 검사하고 `execute`에서 제한된 시전 컨텍스트를 사용합니다. `dependencies`의 읽기·쓰기·발행 목록은 검사 정보입니다. 임의의 호스트 함수를 격리하는 보안 경계로 쓰지 마세요. 계산 확장과 내장 프로파일은 같은 등록 검사를 거치며 `profiles`에 명시한 것만 사용합니다.
+- 시간 입력은 초에서 가장 가까운 정수 마이크로초 틱으로 변환합니다. `advanceToTick`으로 정수 시각을 직접 지정할 수도 있습니다. `advance`는 소수 틱 잔량을 보존합니다. 개체별 시각은 배율과 정지 기간을 반영합니다. 동일 선언과 등록, 시드, 초기값, 명령 순서와 진행 구간에서 재현합니다. 큰 구간 하나를 작은 여러 구간으로 나누면 효과별 처리 순서와 관측 시각이 달라질 수 있습니다. 안전한 틱 범위를 벗어나는 진행은 거절합니다.
+- `samples`에 `{ signal: ref('Kiln','fuel'), actor:'Workshop', attribute:'Fuel' }`을 추가하면 `run.readSample`로 확정된 값을 읽을 수 있습니다. 일반 구성요소와 서로 다른 이름 공간을 쓰세요. [네트워크](network.ko.md)의 `compileNetwork`에도 같은 등록을 넘기고 `replicate`, `serverOnly`, `visibleTo`로 전송 범위를 제한합니다. 입력 승인과 그 입력이 촉발한 시전의 성공 여부는 다릅니다. 영수증과 전체 저장본은 서버에 보관하세요.

@@ -117,7 +117,7 @@ try {
     'language-server.ko.md',
     'plugins.ko.md',
     'gameplay.ko.md',
-    'ability-definition.schema.json',
+    'gameplay/definition.schema.json',
     'streaming.ko.md',
     'trials.ko.md',
     'units.ko.md',
