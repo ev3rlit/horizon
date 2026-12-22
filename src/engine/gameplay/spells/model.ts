@@ -7,6 +7,12 @@ import { areaSchema } from '../abilities/area.js'
 import { conditionSchema } from '../abilities/suspension.js'
 import { tag } from '../abilities/tags.js'
 
+// Match the deep runtime freeze, including nested wait conditions. Keep
+// branded primitive units intact and leave the imported mutable schemas local.
+export type Immutable<T> = T extends string | number | boolean | null | undefined
+  ? T
+  : { readonly [K in keyof T]: Immutable<T[K]> }
+
 /** Use the same identifier alphabet as the definition registry, including
  * its pinned Unicode version. Display names never serve as lookup keys. */
 export const identifier = z.string().refine((value) => {
@@ -47,7 +53,7 @@ const effectPart = z.discriminatedUnion('kind', [
     overflow: z.enum(['Deny', 'Refresh']).optional(),
   }),
 ])
-export type EffectPart = Readonly<z.infer<typeof effectPart>>
+export type EffectPart = Immutable<z.infer<typeof effectPart>> & { readonly to?: never }
 const header = { version: z.literal(1), id: identifier }
 const effect = z.strictObject({
   ...header,
@@ -72,7 +78,7 @@ const wait = z.strictObject({
       ctx.addIssue({ code: 'custom', path: [key], message: 'Invalid gameplay identifier' })
   }),
 })
-export type Signal = Readonly<z.infer<typeof wait>>
+export type Signal = Immutable<z.infer<typeof wait>>
 const direct = { to: destination, cue: identifier.optional() }
 const apply = z.strictObject({
   kind: z.literal('apply'),
@@ -90,12 +96,14 @@ const actions = [
   z.strictObject({ kind: z.literal('cooldown'), seconds: interval, tag: identifier.optional() }),
 ] as const
 type Action =
-  | Readonly<z.infer<(typeof actions)[number]>>
-  | Readonly<Omit<z.infer<typeof apply>, 'effect'> & { effect: string | Effect }>
+  | Immutable<z.infer<(typeof actions)[number]>>
+  | Immutable<Omit<z.infer<typeof apply>, 'effect'> & { effect: string | Effect }>
 
 export type Step =
   | Action
-  | { readonly kind: 'sequence' | 'parallel' | 'race'; readonly steps: readonly Step[] }
+  | { readonly kind: 'sequence'; readonly steps: readonly Step[] }
+  | { readonly kind: 'parallel'; readonly steps: readonly Step[] }
+  | { readonly kind: 'race'; readonly steps: readonly Step[] }
   | { readonly kind: 'repeat'; readonly count: number; readonly steps: readonly Step[] }
   | {
       readonly kind: 'transaction'

@@ -28,17 +28,21 @@ function fragment<const T>(data: T): T {
 }
 type Sequence = [Step, ...Step[]]
 type Branches = [Step, Step, ...Step[]]
-export const sequence = (...steps: Sequence): Step => fragment({ kind: 'sequence', steps })
-export const race = (...steps: Branches): Step => fragment({ kind: 'race', steps })
-export const parallel = (...steps: Branches): Step => fragment({ kind: 'parallel', steps })
-export const repeat = (count: number, ...steps: Sequence): Step =>
+type Action<K extends Step['kind']> = Extract<Step, { kind: K }>
+type Amount = Impact & { readonly to?: never }
+export const sequence = (...steps: Sequence): Action<'sequence'> => fragment({ kind: 'sequence', steps })
+export const race = (...steps: Branches): Action<'race'> => fragment({ kind: 'race', steps })
+export const parallel = (...steps: Branches): Action<'parallel'> => fragment({ kind: 'parallel', steps })
+export const repeat = (count: number, ...steps: Sequence): Action<'repeat'> =>
   fragment({ kind: 'repeat', count, steps })
-export const named = (label: string, step: Step): Step => fragment({ kind: 'named', label, step })
-export const wait = (until: WaitCondition): Signal => fragment({ kind: 'wait', until })
+export const named = (label: string, step: Step): Action<'named'> =>
+  fragment({ kind: 'named', label, step })
+export const wait = <const C extends WaitCondition>(until: C) =>
+  fragment({ kind: 'wait', until: until as Readonly<C> })
 export const after = (seconds: Seconds) => wait({ kind: 'delay', seconds })
 export const onEvent = (tag: string) => wait({ kind: 'event', tag })
 export const onTag = (tag: string, present = true) => wait({ kind: 'tag', tag, present })
-export const interrupt = (signal: Signal): Step => fragment({ kind: 'interrupt', signal })
+export const interrupt = (signal: Signal): Action<'interrupt'> => fragment({ kind: 'interrupt', signal })
 export const cost = (attribute: string, amount: number): Price => fragment({ attribute, amount })
 export const mana = (amount: number) => cost('Mana', amount)
 export const pay = (...costs: [Price, ...Price[]]): Payment => fragment({ kind: 'pay', costs })
@@ -47,7 +51,11 @@ export const refund = (payment: ReturnType<typeof currentPayment>): Refund =>
   fragment({ kind: 'refund', payment })
 export const onInterrupt = (action: Refund) => fragment({ kind: 'onInterrupt', action })
 type TransactionPart = Step | ReturnType<typeof onInterrupt>
-export function transaction(payment: Payment, ...body: [TransactionPart, ...TransactionPart[]]): Step {
+export function transaction(
+  payment: Payment,
+  ...body: [TransactionPart, ...TransactionPart[]]
+): Action<'transaction'> {
+  checkTree(body)
   const steps: Step[] = []
   let handler: Refund | undefined
   for (const [i, part] of body.entries()) {
@@ -57,7 +65,7 @@ export function transaction(payment: Payment, ...body: [TransactionPart, ...Tran
   }
   return fragment({ kind: 'transaction', payment, steps, ...(handler && { onInterrupt: handler }) })
 }
-export const cooldown = (seconds: Seconds, tag?: string): Step =>
+export const cooldown = (seconds: Seconds, tag?: string): Action<'cooldown'> =>
   fragment({ kind: 'cooldown', seconds, ...(tag !== undefined && { tag }) })
 export const self = () => 'owner' as const
 export const target = () => 'target' as const
@@ -68,14 +76,19 @@ export const radius = (
 ) => fragment({ kind: 'area', center: 'target', relation: 'enemy', ...options, radius } as const)
 
 type HitOptions = { readonly cue?: string }
-export function damage(amount: number): Impact
-export function damage(to: Destination, amount: number, options?: HitOptions): Step
+export function damage(amount: number): Extract<Impact, { kind: 'damage' }>
+export function damage(to: Destination, amount: number, options?: HitOptions): Action<'damage'>
 export function damage(to: Destination | number, amount?: number, options?: HitOptions): Step | Impact {
   if (typeof to === 'number') return fragment({ kind: 'damage', amount: to })
   return fragment({ kind: 'damage', to, amount: amount!, ...options })
 }
-export function change(attribute: string, delta: number): Impact
-export function change(to: Destination, attribute: string, delta: number, options?: HitOptions): Step
+export function change(attribute: string, delta: number): Extract<Impact, { kind: 'change' }>
+export function change(
+  to: Destination,
+  attribute: string,
+  delta: number,
+  options?: HitOptions,
+): Action<'change'>
 export function change(
   to: Destination | string,
   key: string | number,
@@ -85,18 +98,23 @@ export function change(
   if (typeof key === 'number') return fragment({ kind: 'change', attribute: to as string, delta: key })
   return fragment({ kind: 'change', to: to as Destination, attribute: key, delta: delta!, ...options })
 }
-export const explosion = (to: ReturnType<typeof radius>, impact: Impact, options?: HitOptions): Step =>
-  fragment({ ...impact, to, ...options })
+export const explosion = (
+  to: ReturnType<typeof radius>,
+  impact: Amount,
+  options?: HitOptions,
+): Action<'change' | 'damage'> => fragment({ ...impact, to, ...options })
 export const apply = (
   to: Destination,
   effect: string | Effect,
   options: { stacks?: number; onDenied?: 'skip' | 'stop' } = {},
-): Step => fragment({ kind: 'apply', to, effect, ...options })
+): Action<'apply'> => fragment({ kind: 'apply', to, effect, ...options })
 export const grantTag = (tag: string) => fragment({ kind: 'grantTag', tag })
 export const cue = (tag: string) => fragment({ kind: 'cue', tag })
 export const duration = (seconds: Seconds) => fragment({ kind: 'duration', seconds })
-export const every = (seconds: Seconds, ...changes: [Impact, ...Impact[]]) =>
-  fragment({ kind: 'every', seconds, changes })
+export const every = (
+  seconds: Seconds,
+  ...changes: [Amount, ...Amount[]]
+): Extract<EffectPart, { kind: 'every' }> => fragment({ kind: 'every', seconds, changes })
 export const stack = (options: Omit<Extract<EffectPart, { kind: 'stack' }>, 'kind'>) =>
   fragment({ kind: 'stack', ...options })
 export function effect(...[first, ...rest]: Parts<EffectPart>): Effect {
@@ -110,8 +128,10 @@ export function effect(...[first, ...rest]: Parts<EffectPart>): Effect {
 
 export const name = (value: string) => fragment({ kind: 'name', value })
 type Tag = ReturnType<typeof grantTag>
-export const whileCasting = (...grants: [Tag, ...Tag[]]) => fragment({ kind: 'whileCasting', grants })
-export const onComplete = (...steps: Sequence) => fragment({ kind: 'onComplete', steps })
+export const whileCasting = (...grants: [Tag, ...Tag[]]) =>
+  fragment({ kind: 'whileCasting', grants: grants as readonly Tag[] })
+export const onComplete = (...steps: Sequence) =>
+  fragment({ kind: 'onComplete', steps: steps as readonly Step[] })
 export type AbilityPart = Step | ReturnType<typeof name | typeof whileCasting | typeof onComplete>
 export function ability(...[first, ...rest]: Parts<AbilityPart>): Ability {
   const id = typeof first === 'string' ? first : undefined
