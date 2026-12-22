@@ -1835,7 +1835,17 @@ class Simulation {
   private interrupted(error: unknown, source: TriggerSource, capture?: Sent): never {
     this.commitDeadlines()
     this.findNext()
-    if (error instanceof EngineFault && error.data.phase === 'effect') throw error
+    if (error instanceof EngineFault && error.data.phase === 'effect') {
+      // A processor may report failed delivery before the simulation has
+      // drained its own committed changes. A failed flush has already emptied
+      // these buffers, so this never redelivers a batch.
+      try {
+        this.flush(undefined, capture)
+      } catch (delivery) {
+        throw new EngineFault(causedBy(asIssue(delivery), error.data))
+      }
+      throw error
+    }
     const failure = asIssue(error)
     // A replay cursor or timer can have advanced even when no gameplay
     // change survived. Never infer that a failure is safe to retry.

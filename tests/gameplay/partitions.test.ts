@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   game,
+  component,
+  boost,
+  seconds,
   entity,
   event,
   emit,
@@ -247,4 +250,106 @@ test('a pure magnitude cannot re-enter the enclosing simulation even if its resu
     assert.deepEqual(calls, [])
   }
   run.dispose()
+})
+
+test('a removed destination does not swallow the same signal on a surviving actor', () => {
+  const receivers = gameplay({
+    definitions: [],
+    actors: ['First', 'Second'].map((id) => ({ id, attributes: [] })),
+    inputs: ['First', 'Second'].map((actor) => ({
+      entity: 'Press',
+      output: 'page',
+      actor,
+      event: 'Page.Printed',
+    })),
+  })
+  const run = compileGame(
+    game(entity('Press', when(event('print'), emit('page', 7))), receivers),
+    options,
+  ).create()
+  const api = run.processor(abilities)
+  const seen: number[] = []
+  api.actor('First').dispose()
+  api.actor('Second').events.subscribe('Page', (e) => {
+    seen.push(Number(e.payload))
+  })
+  const sent = run.trySend('print')
+  assert.ok(!sent.ok)
+  assert.equal(sent.error.context.committed, true)
+  assert.deepEqual(seen, [7])
+  assert.equal(sent.error.cause?.cause?.code, 'gameplay.MissingActor')
+  run.dispose()
+})
+
+test('one failed time commit cannot leave later owners at a stale clock', () => {
+  const broken: Processor<null> = {
+    id: 'Ledger',
+    version: 1,
+    link: () => ({
+      dependencies: { reads: [], writes: [], emits: [] },
+      open: () => ({
+        api: null,
+        prepare: () => () => {
+          throw Error('unavailable peripheral')
+        },
+        save: () => null,
+        dispose() {},
+      }),
+    }),
+  }
+  const run = compileGame(game(ledger, source), { processors: [broken, abilities] }).create()
+  const actor = run.processor(abilities).actor('Kiln')
+  actor.apply('Heat')
+  const result = run.tryAdvanceTo(2)
+  assert.ok(!result.ok)
+  assert.equal(run.tick, 2000000)
+  assert.equal(actor.read('Fuel'), 1)
+  assert.equal(result.error.context.committed, true)
+  assert.equal(result.error.context.id, 'Ledger')
+  run.advanceTo(2)
+  assert.equal(actor.read('Fuel'), 1)
+  run.dispose()
+})
+
+test('committed modifier expiry still notifies its reader on a processor delivery failure', () => {
+  const cart = entity('Cart', component('speed', 3), when(event('go'), boost('speed', 2, seconds(1))))
+  const run = compileGame(game(cart, source), options).create()
+  const actor = run.processor(abilities).actor('Kiln')
+  actor.apply('Heat')
+  const speeds: number[] = []
+  run.subscribe(ref('Cart', 'speed'), (x) => speeds.push(x))
+  run.send('go')
+  const handle = actor.observe(() => {
+    throw Error('observer')
+  })
+  assert.equal(handle.status, 'Succeeded')
+  const failure = run.tryAdvanceTo(1)
+  assert.ok(!failure.ok)
+  assert.equal(failure.error.code, 'delivery.failed')
+  assert.equal(actor.read('Fuel'), 2)
+  assert.deepEqual(speeds, [5, 3])
+  if (handle.status === 'Succeeded') handle.value()
+  run.advanceTo(1)
+  assert.deepEqual(speeds, [5, 3])
+  run.dispose()
+})
+
+test('shutdown observer errors are surfaced even through the enclosing simulation', () => {
+  for (const external of [false, true]) {
+    const run = compileGame(source, options).create()
+    const api = run.processor(abilities)
+    api.actor('Kiln').observe((notice) => {
+      if (notice.tag === 'SystemDisposed') throw Error('broken cleanup')
+    })
+    if (external) {
+      assert.throws(() => run.dispose(), /processor.dispose/)
+    } else {
+      const result = api.dispose()
+      assert.equal(result.status, 'Succeeded')
+      assert.equal(result.notificationErrors.length, 1)
+    }
+    assert.equal(api.status, 'Disposed')
+    assert.equal(api.resources().owners, 0)
+    run.dispose()
+  }
 })

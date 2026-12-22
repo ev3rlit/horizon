@@ -201,13 +201,30 @@ export class Partitions {
     return { processors, commandSequence: this.boundary.sequence }
   }
   prepare(tick: number) {
-    const changes: (() => void)[] = []
-    for (const instance of this.instances.values()) {
+    const changes: { id: string; commit: () => void }[] = []
+    for (const [id, instance] of this.instances) {
       const commit = instance.prepare?.(tick)
-      if (commit) changes.push(commit)
+      if (commit) changes.push({ id, commit })
     }
     return () => {
-      for (const commit of changes) commit()
+      // The clock is already visible. Skipping the rest would silently lose
+      // their deadlines since a retry at the same tick does not resample time.
+      let failure: EngineFault | undefined
+      for (const { id, commit } of changes) {
+        try {
+          commit()
+        } catch (error) {
+          if (failure) continue
+          const problem = asIssue(error, 'runtime', 'processor.commit')
+          failure = new EngineFault(
+            issue(problem.code, {
+              ...problem,
+              context: { ...problem.context, id, committed: true },
+            }),
+          )
+        }
+      }
+      if (failure) throw failure
     }
   }
   // A failed release is reported after every owner is closed. During a

@@ -26,7 +26,7 @@ import {
   type TimerToken,
 } from './suspension.js'
 import type { ProcessorDependencies, Processor, ProcessorHost } from '../../composition/processor.js'
-import { EngineFault, issue } from '../../result.js'
+import { EngineFault, asIssue, issue, type EngineIssue } from '../../result.js'
 import { lastSimulationTick } from '../../chrono/ticks.js'
 import { gameplay, linkContent, type Implementations } from './link.js'
 import type { DataValue } from '../../composition/schema.js'
@@ -608,6 +608,16 @@ function must<T>(result: Result<T>): T {
     )
   return result.value
 }
+function checkDelivery(count: number, cause?: EngineIssue) {
+  if (count)
+    throw new EngineFault(
+      issue('delivery.failed', {
+        phase: 'effect',
+        context: { committed: true, count },
+        ...(cause && { cause }),
+      }),
+    )
+}
 export class AbilityRuntime {
   readonly calculations: Calculations
   readonly tagRelationships: readonly TagRelationship[]
@@ -810,25 +820,33 @@ export class AbilityRuntime {
                 prepare: (tick) => runtime.prepare(tick),
                 output(entity, name, value) {
                   let errors = 0
+                  let cause: EngineIssue | undefined
                   for (const route of linked.data.inputs) {
                     if (route.entity !== entity || route.output !== name) continue
-                    const delivered = runtime
-                      .actor(route.actor)
-                      .send({ tag: route.event, payload: value })
-                    must(delivered)
-                    errors += delivered.notificationErrors.length
+                    try {
+                      const delivered = runtime
+                        .actor(route.actor)
+                        .send({ tag: route.event, payload: value })
+                      errors += delivered.notificationErrors.length
+                      must(delivered)
+                    } catch (error) {
+                      errors++
+                      cause ??=
+                        error instanceof CommandError
+                          ? issue('gameplay.' + error.code, {
+                              phase: 'effect',
+                              context: { actor: route.actor, event: route.event },
+                            })
+                          : asIssue(error, 'effect')
+                    }
                   }
-                  if (errors)
-                    throw new EngineFault(
-                      issue('delivery.failed', {
-                        phase: 'effect',
-                        context: { committed: true, count: errors },
-                      }),
-                    )
+                  checkDelivery(errors, cause)
                 },
                 save: () => runtime.saveState(),
                 dispose: () => {
-                  runtime.closeSystems()
+                  const closed = runtime.closeSystems()
+                  must(closed)
+                  checkDelivery(closed.notificationErrors.length)
                 },
               }
             } catch (error) {
@@ -1089,13 +1107,7 @@ export class AbilityRuntime {
         const outcome = this.dispatcher.run(commit)
         if (outcome.status !== 'Succeeded')
           throw new EngineFault(issue(outcome.failures[0].code, { context: { committed: true } }))
-        if (outcome.notificationErrors.length)
-          throw new EngineFault(
-            issue('delivery.failed', {
-              phase: 'effect',
-              context: { committed: true, count: outcome.notificationErrors.length },
-            }),
-          )
+        checkDelivery(outcome.notificationErrors.length)
       }
     } catch (error) {
       if (error instanceof CommandError)
