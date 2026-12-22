@@ -2,6 +2,11 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 04:15 KST · 공개 예제 · 창 없이 실행하는 배포본
+
+- 타입·스키마는 `274f47be`로 커밋했다. 누락 사례(`red-sample.log`)에서 출발해 같은 YAML을 쓰는 `npm run sample:world-runtime` 경로를 추가했다. 공개 엔진으로 실행한 `headless.json`은 전투 2초, 미리보기 3초와 대기 요청 복원, 공격 88/74와 방어 100/92를 기록한다. Node 스레드 1·2와 직렬 결과, 녹화와 재생이 같았다. 해제 후 모든 소유 수는 0이다.
+- 격리 경로의 CLI 빌드 성공. 코어 묶음 생성은 첫 npm 캐시 EPERM 뒤 재시도에 성공했다(`dist-pack1.log`, `dist-pack2.log`). 예제 추가 후 `npm run package:core` 종료 0, `everlight-engine-0.2.0.tgz`에 두 예제 파일과 네 스키마가 들어 있다(`dist-with-sample.log`). 다음은 두 배포 파일을 임시 소비자에 설치한다.
+
 ## 2026-12-23 04:13 KST · 공개 계약 · 타입과 독립 JSON Schema 검증
 
 - 에디터와 브라우저 검사는 `39037404`로 커밋했다. 첫 검증에서 프로젝트 접미사를 찾지 못하고, 함수나 잘못된 버전도 타입 검사에 통과했다(`red-contracts*.log`). 게임 입력 선언을 좁히고 기존 월드의 파일명·판별자를 유지한 채 `worldProject`, `worldSnapshot`, `worldCommand`, `worldReplay`를 등록했다. 중첩 정의 참조로 명령 스키마는 2,136,294바이트에서 96,522바이트로 줄었다.
