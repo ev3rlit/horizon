@@ -11,6 +11,7 @@ import {
 } from 'everlight-engine/worlds'
 import { webWorldPool } from 'everlight-engine/worlds/web'
 import { assetHost } from './render.js'
+import { cast } from './cast.js'
 import { connectHost } from './bridge.js'
 import { el, mountViews, options, helms, setText, showTime, timecode } from './presentation.js'
 
@@ -30,32 +31,11 @@ async function main() {
   const live = plan.create(resources.host)
   const manager = manageWorlds(live)
   const pool = webWorldPool(2, new URL('./world-worker.js', import.meta.url))
-  const names = { battle: 'game', preview: 'preview', menu: 'ui' } as const
   const members = () => live.list()
-  // A reused name alone never grants access to the sample's views or output handlers.
-  function resolve(definition: string) {
-    const handle = members().find((h) => h.id === names[definition as keyof typeof names])
-    if (!handle) return
-    const state = live.inspect(handle)
-    return state.definition === definition && state.mode === 'live' ? handle : undefined
-  }
+  const { resolve, refresh } = cast(live, plan.ir.routes)
   const game = () => resolve('battle')
   const preview = () => resolve('preview')
   const ui = () => resolve('menu')
-  function routes() {
-    for (const route of plan.ir.routes) {
-      const from = resolve(route.from),
-        to = resolve(route.to)
-      if (
-        from &&
-        to &&
-        !live
-          .connections()
-          .some((edge) => edge.route === route.id && edge.from === from && edge.to === to)
-      )
-        live.connect(route.id, from, to)
-    }
-  }
   let latest = '',
     ending = false,
     frameId = 0,
@@ -82,18 +62,16 @@ async function main() {
       if (output.name === 'victory') notice('승리 · 다음 기사가 도착합니다.')
     })
   }
-  for (const [definition, name] of Object.entries(names)) live.instantiate(definition, name, 71)
-  routes()
   observe()
   for (const h of members()) live.start(h)
   const views = mountViews(live, resources, notice, resolve)
 
   function changed(op: string) {
-    if (!['create', 'restore', 'reset', 'fork', 'dispose'].includes(op)) return
+    if (!['create', 'restore', 'reset', 'fork', 'dispose', 'connect', 'disconnect'].includes(op)) return
+    refresh(op)
     const old = observed
     observe()
     if (op === 'restore' || op === 'reset' || op === 'create') {
-      routes()
       const h = game()
       if (h && old !== observed && live.inspect(h).mode === 'live' && live.inspect(h).pending === 0) {
         const equipped = live.inspect(h).values['Knight.helm']
