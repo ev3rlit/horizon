@@ -46,3 +46,13 @@ npm --prefix packages/compose run test:package
 ```
 
 두 번째 명령은 npm tarball을 저장소 밖에 풀고 공개 진입점만 사용하는 TypeScript 코드를 엄격 모드로 검사합니다. 같은 폴더에서 두 예제의 테스트를 다시 실행합니다. 패키지 제작에는 저장소의 TypeScript와 엔진 준비 스크립트를 사용합니다.
+
+## GAS와 레코드 함께 쓰기
+
+[제작소와 전력망 예제](tests/gameplay.test.mjs)는 공개 GAS 포트를 이용합니다.
+
+- `attributes('Stock', { Ore: { base: 5, min: 0 } })`는 GAS의 `attributeSet`을 만들고 그 이름으로 `at(owner).Ore`, `write`, `credit`, `spawn`을 제공합니다. `at`은 효과가 반영된 현재값을 읽습니다. 영구 증감인 `credit`의 기준과 선택적 상한은 기본값입니다. [일시 효과와 저장 복원 테스트](tests/credit.test.mjs)를 참고하세요.
+- `refs(schema, alias)`는 객체 스키마의 필드명을 레코드 식으로 펼칩니다. `activation(owner, grant, target)`은 같은 부여 슬롯에서 비용, 거부 사유, 재사용 대기와 실행을 얻습니다. `decision`에는 변환 없이 입력을 검증하는 식과 가격, 거부 사유, 오류 문구, 실행 효과를 전달합니다. 유효한 명령은 객체처럼 참으로 평가되고 거부 사유가 없을 때는 null이어야 합니다.
+- `effectRelation`에서 출처와 대상, 연결 조건, 효과와 회수 태그를 선언합니다. 출처를 추가하면 `attach`, 대상을 추가하면 `receive`를 호출합니다. 변경 전에는 `detach`로 출처와 태그가 일치하는 효과를 한 번 회수합니다. `selection`은 GAS 대상 질의에 행과 위치를 연결합니다.
+- `scenario`는 명시한 상태 스키마, 포트, 시계, 규칙 모듈과 GAS 콘텐츠를 함께 컴파일합니다. `bindings`의 입출력 타입은 호스트 계약입니다. 외부 입력의 런타임 검증은 선언된 포트에서 수행합니다. `forecast`의 동기 콜백이 비교를 요청하면 두 분기를 같은 횟수만큼 진행하고, 종료 시 예외가 발생해도 모두 해제합니다.
+- `upgradeProgram`은 호출자가 지정한 구버전 정적 프로그램만 교체합니다. 길이와 두 다항식 값은 버전 식별용입니다. 저장본의 신뢰성을 보증하지 않으며 반드시 엔진 복원 검증을 거쳐야 합니다.

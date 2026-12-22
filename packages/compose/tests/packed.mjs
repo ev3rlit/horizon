@@ -20,7 +20,13 @@ try {
     .map((file) => file.path)
     .filter((path) => path.startsWith('dist/'))
     .sort()
-  assert.deepEqual(payload, ['dist/index.d.ts', 'dist/index.js', 'dist/path.d.ts', 'dist/path.js'])
+  assert.deepEqual(
+    payload,
+    ['gameplay', 'index', 'module', 'path', 'session'].flatMap((name) => [
+      'dist/' + name + '.d.ts',
+      'dist/' + name + '.js',
+    ]),
+  )
   await mkdir(target, { recursive: true })
   execFileSync('tar', ['-xf', join(cwd, pack.filename), '-C', target, '--strip-components=1'])
   const manifest = JSON.parse(await readFile(join(target, 'package.json'), 'utf8'))
@@ -34,7 +40,15 @@ try {
   await writeFile(
     join(cwd, 'usage.mts'),
     `
- import {compose, query, lower, path, type Module, series} from '@everlight/compose'
+ import {compose, query, lower, path, type Module, series, attributes, refs} from '@everlight/compose'
+ import {z} from 'zod'
+ const wallet=attributes('Wallet',{Money:0})
+ wallet.write(1,{Money:2})
+ // @ts-expect-error missing attribute
+ wallet.at(1).Monney
+ const lot=refs(z.object({weight:z.number()}),'lot')
+ // @ts-expect-error missing record field
+ lot.mass
  const kit:Module=compose(query('answer',42))
  const delivery=series(2,3,10,{amount:7})[1]
  const total:number=delivery.at+delivery.amount
@@ -57,10 +71,20 @@ try {
   execFileSync(process.execPath, ['usage.mjs'], { cwd, stdio: 'inherit' })
   // Repeat the actual scenarios using only the published entry points.
   await cp('tests', join(cwd, 'tests'), { recursive: true })
-  execFileSync(process.execPath, ['--test', 'tests/compose.test.mjs', 'tests/schedule.test.mjs'], {
-    cwd,
-    stdio: 'inherit',
-  })
+  execFileSync(
+    process.execPath,
+    [
+      '--test',
+      'tests/compose.test.mjs',
+      'tests/schedule.test.mjs',
+      'tests/credit.test.mjs',
+      'tests/gameplay.test.mjs',
+    ],
+    {
+      cwd,
+      stdio: 'inherit',
+    },
+  )
 } finally {
   await rm(cwd, { recursive: true, force: true })
 }
