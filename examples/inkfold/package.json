@@ -10,6 +10,8 @@
     "build": "node ../../scripts/web-game.mjs build",
     "pretest": "npm run prepare-engine",
     "test": "node --import tsx --test *.test.ts",
-    "smoke": "node smoke.mjs"
+    "smoke": "node smoke.mjs",
+    "prebalance": "npm run prepare-engine",
+    "balance": "node --import tsx balance.ts"
   }
 }

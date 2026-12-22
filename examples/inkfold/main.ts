@@ -1,6 +1,6 @@
 import './style.css'
 import { tale, type Turn, type Order } from './tale'
-import type { Fold } from './paper'
+import type { Fold } from './grid'
 import { scroll } from './land'
 import { page } from './sheet'
 import { koto } from './koto'

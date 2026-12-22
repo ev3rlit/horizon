@@ -16,7 +16,7 @@ import {
   cinnabar,
 } from './brush'
 import { crane, crow } from './birds'
-import { column, row, side, type Fold } from './paper'
+import { column, row, side, type Fold } from './grid'
 import type { Painting, Beat } from './tale'
 
 export const padding = 20,

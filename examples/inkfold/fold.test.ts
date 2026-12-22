@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { tale } from './tale'
-import { turnOver, side } from './paper'
+import { turnOver, side } from './grid'
 
 test('reflections are involutions and leave the crease fixed', () => {
   for (let i = 0; i < side * side; i++)

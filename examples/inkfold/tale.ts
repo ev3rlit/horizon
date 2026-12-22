@@ -1,101 +1,348 @@
 import type { Result, AbilitySystem } from 'everlight-engine/gameplay'
-import { book, plan, spine, turnOver, type Figure, type Fold, type Notice } from './paper'
+import { book, plan, spine, creaseCost, type Figure, type Notice } from './paper'
+import { column, row, distance, side, turnOver, type Fold } from './grid'
+import { chapters, charms, masks, paths, stage, threats, type PathChoice } from './journey'
 
-export type Order = { revision: number; action: Fold }
+export type Move =
+  { action: Fold | 'rest' } | { action: 'step'; cell: number } | { action: 'cut'; cell: number }
+export type Order = { revision: number } & Move
 export type Painting = {
   at: number
   hp: number
   ink: number
-  figures: (Figure & { hp: number })[]
+  turn: number
+  figures: (Figure & { hp: number; wet: boolean; thorn: boolean })[]
   marks: Notice[]
+  wells: number[]
 }
-export type Beat =
-  | { kind: 'fold'; sheet: Painting; axis: Fold }
-  | { kind: 'strike'; sheet: Painting; who: number; cells: number[]; harm: number }
+export type Hit = { id: number; at: number; damage: number; fallen: boolean }
+type Change = { sheet: Painting; hits: Hit[]; cells: number[] }
+export type Beat = Change &
+  (
+    | { kind: 'fold'; axis: Fold }
+    | { kind: 'strike' | 'echo' | 'skip'; who: number }
+    | { kind: 'cut' | 'rest' | 'step' | 'well' | 'fog' | 'thorn' }
+  )
 export type Turn = { before: Painting; beats: Beat[]; end: Painting }
+export const fogTurn = 7
 function ok<T>(result: Result<T>) {
   if (result.status !== 'Succeeded' || result.notificationErrors.length)
     throw Error(JSON.stringify(result))
   return result.value
 }
 export function tale(saved?: unknown, seed = 317, compiled = plan) {
+  if (saved === undefined && (!Number.isSafeInteger(seed) || seed < 1 || seed > 999999))
+    throw Error('Invalid journey seed')
   const run = saved === undefined ? compiled.create({ seed }) : compiled.restore(saved)
-  const api = run.processor(spine)
-  const state = run.processor(book)
+  const api = run.processor(spine),
+    state = run.processor(book)
   const hero = api.actor('Haneul')
   const actor = (id: number) => {
     const value = api.resolveSystem(id)
     if (!value) throw Error('Unbound figure ' + id)
     return value
   }
+  const grant = (source: AbilitySystem, id: string) => source.readGrants({ definition: id })[0]
   function paint(): Painting {
     return {
       at: state.at,
       hp: hero.read('Health'),
       ink: hero.read('Ink'),
-      figures: state.foes.map((f) => ({ ...f, hp: actor(f.id).read('Health') })),
+      turn: state.turn,
+      figures: state.foes.map((f) => {
+        const a = actor(f.id)
+        return {
+          ...f,
+          hp: a.read('Health'),
+          wet: !!a.readTagCount('Ink.Wet'),
+          thorn: !!a.readTagCount('Ink.Thorn'),
+        }
+      }),
       marks: structuredClone(state.marks),
+      wells: [...state.wells],
     }
   }
-  const declare = () =>
-    (state.marks = state.foes.map((f) => ({ from: f.id, cells: [state.at], power: 3 })))
-  if (saved === undefined) {
-    const shadow = ok(api.createSystem(['Shadow']))
-    ok(shadow.grant('Impact'))
-    state.foes.push({ id: shadow.id, kind: 'crow', at: 18 })
-    declare()
+  const targets = (): Notice[] =>
+    state.foes.map((f, i) => ({
+      from: f.id,
+      cells: threats(f.kind, state.at, state.turn, (state.route.at(-1)?.rotation ?? 0) + i),
+      power: masks[f.kind].power,
+    }))
+  function enter() {
+    const next = stage(state.route)
+    state.at = next.bird
+    state.turn = 1
+    state.origin = state.moves
+    state.wells = [...next.wells]
+    for (const [kind, at] of next.foes) {
+      const shadow = ok(api.createSystem(['Shadow']))
+      ok(shadow.setBase('Health', masks[kind].hp))
+      ok(shadow.grant('Impact'))
+      state.foes.push({ id: shadow.id, kind, at })
+    }
+    state.marks = targets()
+    state.phase = 'turn'
   }
-  const grant = (source: AbilitySystem, definition: string) => source.readGrants({ definition })[0]
-  function play(order: Order): Turn | undefined {
-    if (
-      state.phase !== 'turn' ||
-      state.revision !== order.revision ||
-      !['across', 'down'].includes(order.action)
-    )
-      return
-    const before = paint()
-    if (hero.read('Ink') < 1) return
-    ok(hero.tryActivate(hero.readGrants()[0]))
+  const draw = (size: number) => {
+    ok(hero.apply('Draw'))
+    return Math.floor(hero.read('Die') * size)
+  }
+  function crossroads() {
+    const available = charms.filter((c) => !state.route.some((r) => r.charm === c))
+    const offer = (path: PathChoice['path']): PathChoice => ({
+      path,
+      charm: available.splice(draw(available.length), 1)[0],
+      rotation: draw(4),
+      reverse: !!draw(2),
+    })
+    state.offers = [offer('brook'), offer('pass')]
+    state.phase = 'cleared'
+  }
+  function choose(index: number, revision: number) {
+    if (state.phase !== 'cleared' || state.revision !== revision || !Number.isInteger(index))
+      return false
+    const choice = state.offers[index]
+    if (!choice) return false
+    const gift = paths[choice.path]
+    ok(hero.applySet('Talisman.' + choice.charm, { sourceObject: choice.path }))
+    ok(hero.setBase('Health', hero.read('Health') + gift.hp))
+    ok(hero.setBase('Ink', hero.read('Ink') + gift.ink + hero.read('Dew')))
+    state.route.push(choice)
     state.revision++
-    state.at = turnOver(state.at, order.action)
-    for (const foe of state.foes) foe.at = turnOver(foe.at, order.action)
-    const beats: Beat[] = [{ kind: 'fold', sheet: paint(), axis: order.action }]
-    // Positions turn with the sheet. The impression underneath stays put.
-    for (const mark of state.marks) {
-      if (!state.foes.some((f) => f.id === mark.from)) continue
-      const source = actor(mark.from)
-      let harm = 0
-      for (const pos of mark.cells) {
-        const f = state.foes.find((f) => f.at === pos)
-        const target = state.at === pos ? hero : f && actor(f.id)
-        if (!target) continue
-        const hp = target.read('Health')
+    state.offers = []
+    enter()
+    return true
+  }
+  function reason(move: Order): string | undefined {
+    if (state.phase !== 'turn' || move.revision !== state.revision) return '이미 끝난 수입니다.'
+    switch (move.action) {
+      case 'across':
+      case 'down':
+        return hero.read('Ink') < creaseCost ? '먹이 모자랍니다. 걷거나 먹을 가세요.' : undefined
+      case 'rest':
+        return
+      case 'cut':
+      case 'step': {
+        const pos = move.cell
+        if (!Number.isInteger(pos) || pos < 0 || pos >= side * side) return '종이 안의 칸을 고르세요.'
+        const enemy = state.foes.find((f) => f.at === pos)
+        const d = distance(state.at, pos)
+        if (move.action === 'cut') {
+          if (!enemy) return '붓끝이 닿을 적을 고르세요.'
+          if (d > hero.read('Reach')) return '붓끝이 닿지 않습니다.'
+          return
+        }
+        if (enemy || !d) return '빈칸만 밟을 수 있습니다.'
+        if (
+          d !== 1 &&
+          !(
+            hero.read('Diagonal') &&
+            Math.abs(column(pos) - column(state.at)) === 1 &&
+            Math.abs(row(pos) - row(state.at)) === 1
+          )
+        )
+          return '한 번에 한 칸만 걸을 수 있습니다.'
+        return
+      }
+      default:
+        return '알 수 없는 수입니다.'
+    }
+  }
+  function options() {
+    const revision = state.revision
+    const moves: Order[] = [
+      { action: 'across', revision },
+      { action: 'down', revision },
+      { action: 'rest', revision },
+    ]
+    for (let cell = 0; cell < side * side; cell++)
+      moves.push({ action: state.foes.some((f) => f.at === cell) ? 'cut' : 'step', cell, revision })
+    return moves.filter((m) => !reason(m))
+  }
+  function play(order: Order): Turn | undefined {
+    if (reason(order)) return
+    const before = paint()
+    const beats: Beat[] = []
+    const hp = (unit: AbilitySystem) => unit.read('Health')
+    function hit(
+      source: AbilitySystem,
+      at: number,
+      amount: number,
+      cause: string,
+      stroke = 'Impact',
+    ): Hit | undefined {
+      const f = state.foes.find((f) => f.at === at)
+      const target = at === state.at ? hero : f && actor(f.id)
+      if (!target || !hp(target)) return
+      const prev = hp(target)
+      if (amount > 0)
         ok(
-          source.tryActivate(grant(source, 'Impact'), target, {
-            setByCaller: { 'Impact.Change': -mark.power },
+          source.tryActivate(grant(source, stroke), target, {
+            setByCaller: { 'Impact.Change': -amount },
+            combat: {
+              sourceObject: cause,
+              hit: { targetId: target.id, point: [column(at), 0, row(at)] },
+            },
           }),
         )
-        harm += hp - target.read('Health')
+      const damage = prev - hp(target)
+      if (target === hero) {
+        state.received += damage
+        if (!hp(hero)) state.cause = cause
       }
-      beats.push({ kind: 'strike', sheet: paint(), who: mark.from, cells: mark.cells, harm })
-      state.foes = state.foes.filter((f) => {
-        if (actor(f.id).read('Health')) return true
-        ok(actor(f.id).dispose())
-        return false
-      })
+      return { id: target.id, at, damage, fallen: !hp(target) }
     }
+    // An entire mark resolves against one formation. Only then remove the
+    // fallen and process each echo in order. Removed archers cannot fire.
+    function reap() {
+      const burst = hero.read('Burst')
+      const queue: Figure[] = []
+      function collect() {
+        state.foes = state.foes.filter((f) => {
+          if (hp(actor(f.id))) return true
+          ok(actor(f.id).dispose())
+          state.kills++
+          if (burst) queue.push(f)
+          return false
+        })
+      }
+      collect()
+      for (const f of queue) {
+        const near = state.foes.filter((k) => distance(f.at, k.at) <= 2)
+        if (!near.length) continue
+        const hits = near.map((k) => hit(hero, k.at, burst, '산울림')!)
+        beats.push({ kind: 'echo', who: f.id, cells: hits.map((h) => h.at), hits, sheet: paint() })
+        collect()
+      }
+    }
+    state.revision++
+    state.moves++
+    switch (order.action) {
+      case 'across':
+      case 'down': {
+        // The first grant is the selected fold declaration. A derived crease
+        // can replace it without mutating the other grants or changing the AI.
+        ok(hero.tryActivate(hero.readGrants()[0]))
+        state.folds++
+        state.at = turnOver(state.at, order.action)
+        for (const f of state.foes) f.at = turnOver(f.at, order.action)
+        beats.push({ kind: 'fold', axis: order.action, sheet: paint(), cells: [], hits: [] })
+        break
+      }
+      case 'cut': {
+        const wound = hit(hero, order.cell, hero.read('Edge'), '붓끝', 'Brush')!
+        if (!wound.fallen && hero.read('Bleed')) ok(actor(wound.id).apply('Thorn', { source: hero }))
+        beats.push({ kind: 'cut', sheet: paint(), hits: [wound], cells: [order.cell] })
+        reap()
+        break
+      }
+      case 'rest': {
+        ok(hero.tryActivate(grant(hero, 'Rest')))
+        beats.push({ kind: 'rest', sheet: paint(), hits: [], cells: [state.at] })
+        break
+      }
+      case 'step': {
+        ok(hero.tryActivate(grant(hero, 'Step')))
+        state.at = order.cell
+        beats.push({ kind: 'step', sheet: paint(), hits: [], cells: [state.at] })
+        break
+      }
+    }
+    if (state.wells.includes(state.at)) {
+      state.wells = state.wells.filter((p) => p !== state.at)
+      ok(hero.setBase('Health', hp(hero) + 1 + 2 * hero.read('Dew')))
+      ok(hero.setBase('Ink', hero.read('Ink') + 1))
+      beats.push({ kind: 'well', sheet: paint(), hits: [], cells: [state.at] })
+    }
+    for (const mark of state.marks) {
+      if (!hp(hero)) break
+      const source = state.foes.find((f) => f.id === mark.from)
+      if (!source) {
+        beats.push({ kind: 'skip', who: mark.from, cells: mark.cells, sheet: paint(), hits: [] })
+        continue
+      }
+      const hits: Hit[] = []
+      const folded = hero.readTagCount('Paper.Folded') > 0
+      for (const at of mark.cells) {
+        const f = state.foes.find((f) => f.at === at)
+        const power = f
+          ? mark.power +
+            actor(f.id).read('Vulnerable') +
+            hero.read('Transfer') +
+            (folded ? hero.read('Seal') : 0)
+          : Math.max(
+              0,
+              mark.power -
+                actor(source.id).read('Vulnerable') -
+                hero.read('Guard') -
+                (folded ? hero.read('Silk') : 0),
+            )
+        const wound = hit(actor(source.id), at, power, masks[source.kind].name)
+        if (wound) hits.push(wound)
+      }
+      beats.push({ kind: 'strike', who: source.id, cells: mark.cells, hits, sheet: paint() })
+      reap()
+    }
+    const last = paint()
+    // One logical second is one completed move. Neither drawing nor the
+    // animation clock advances the model. Periods settle before expiration.
     run.advanceToTick(run.tick + 1_000_000)
-    state.phase = hero.read('Health') <= 0 ? 'dead' : state.foes.length ? 'turn' : 'cleared'
-    declare()
+    const delayed: Hit[] = last.figures.flatMap((f) => {
+      const life = hp(actor(f.id))
+      return life < f.hp ? [{ id: f.id, at: f.at, damage: f.hp - life, fallen: !life }] : []
+    })
+    if (delayed.length) {
+      beats.push({ kind: 'thorn', hits: delayed, cells: delayed.map((h) => h.at), sheet: paint() })
+      reap()
+    }
+    if (state.foes.length && state.turn >= fogTurn && hp(hero)) {
+      const wound = hit(hero, state.at, 1, '달그늘')!
+      beats.push({ kind: 'fog', hits: [wound], cells: [state.at], sheet: paint() })
+    }
+    state.turn++
+    state.marks = []
+    if (!hp(hero)) state.phase = 'dead'
+    else if (state.foes.length) state.marks = targets()
+    else if (state.route.length === chapters.length - 1) state.phase = 'won'
+    else crossroads()
     return { before, beats, end: paint() }
   }
   function preview(order: Order) {
-    const branch = tale(run.snapshot(), seed, compiled)
+    if (reason(order)) return
+    const branch = tale(run.snapshot(), state.seed, compiled)
     try {
       return branch.play(order)
     } finally {
       branch.run.dispose()
     }
   }
-  return { api, state, run, hero, paint, play, preview }
+  if (saved === undefined) {
+    state.seed = seed
+    enter()
+  } else
+    try {
+      if (
+        run.tick !== state.moves * 1_000_000 ||
+        state.seed !== (saved as { seed: number }).seed ||
+        api.resources().owners !== 1 + state.foes.length ||
+        state.foes.some((f) => f.id === hero.id || actor(f.id).read('Health') <= 0) ||
+        (state.phase === 'turn') !== (!!hero.read('Health') && state.foes.length > 0) ||
+        (state.phase === 'dead') !== (hero.read('Health') === 0) ||
+        (state.phase === 'won') !==
+          (state.route.length === chapters.length - 1 && !state.foes.length && !!hero.read('Health')) ||
+        (state.phase === 'turn'
+          ? JSON.stringify(state.marks) !== JSON.stringify(targets())
+          : state.marks.length) ||
+        charms.some(
+          (key) =>
+            Boolean(hero.readTagCount('Charm.' + key)) !== state.route.some((v) => v.charm === key),
+        )
+      )
+        throw Error('Inconsistent book')
+    } catch (error) {
+      run.dispose()
+      throw error
+    }
+  return { state, hero, api, run, paint, play, preview, options, reason, choose }
 }
+export type Tale = ReturnType<typeof tale>
