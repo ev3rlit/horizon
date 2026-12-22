@@ -781,6 +781,15 @@ dialog::backdrop {
   margin: 0.45em auto;
   filter: drop-shadow(0 3px 2px #0005);
 }
+dialog[open]:has(#record:not([hidden])) #paper {
+  animation: result 0.38s ease-out;
+}
+@keyframes result {
+  from {
+    opacity: 0.25;
+    transform: translateY(15px);
+  }
+}
 #score {
   font-size: 1.25em;
 }

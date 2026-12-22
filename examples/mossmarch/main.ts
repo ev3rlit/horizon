@@ -35,6 +35,7 @@ async function main() {
   let b = march()
   let speed = 1,
     carry = 0,
+    finishDelay = 0,
     last: number | undefined,
     notice = 0,
     silent = read(audioKey) === 'yes'
@@ -106,6 +107,8 @@ async function main() {
     b.run.dispose()
     b = next
     carry = 0
+    finishDelay = 0
+    app.inert = false
     tempo(1)
     hideNotice()
     get('continue').hidden = !saved
@@ -153,25 +156,25 @@ async function main() {
         : ['resume', 'save', 'sound', 'retry', 'home']
     for (const node of get('actions').children) (node as HTMLElement).hidden = !actions.includes(node.id)
     button('retry').classList.toggle('action', end && !won)
-    get('eyebrow').textContent = guide
-      ? '도토리 원정대'
-      : chapters[b.state.chapter].name + ' · ' + get('time').textContent
-    get('heading').textContent = guide
-      ? '전투 안내'
-      : !end
-        ? '잠시 쉬는 중'
-        : won
-          ? '원정 성공!'
-          : draw
-            ? '무승부'
-            : '성문이 무너졌어요'
+    const timeout = end && b.life('red') > 0 && b.life('blue') > 0
+    const label = timeout ? '시간 종료' : get('time').textContent
+    get('eyebrow').textContent = guide ? '도토리 원정대' : chapters[b.state.chapter].name + ' · ' + label
+    let heading = guide ? '전투 안내' : '잠시 쉬는 중'
     if (end) {
+      heading = won
+        ? '원정 성공!'
+        : draw
+          ? '무승부'
+          : timeout
+            ? '성 체력이 모자랐어요'
+            : '성문이 무너졌어요'
       get('advance').textContent = b.state.chapter + 1 === chapters.length ? '새 원정' : '다음 전장'
       portrait(get('hero'), won || draw ? 'blue' : 'red', won ? 'bear' : draw ? 'guard' : 'mage')
       get('score').textContent = '우리 성 ' + b.life('blue') + '  ·  적 성 ' + b.life('red')
       get('stats').textContent =
         '격파 ' + b.state.defeated + '  ·  집결 ' + b.state.rallies + '  ·  도토리 사용 ' + b.state.spent
     }
+    get('heading').textContent = heading
     refresh()
     dialog.showModal()
     button(actions[0]).focus({ preventScroll: true })
@@ -352,9 +355,19 @@ async function main() {
           collect()
         }
         if (changed) update(b)
-        if (b.terminal()) open('record')
+        if (b.terminal()) {
+          cancelDrag()
+          hideNotice()
+          app.inert = true
+          finishDelay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600
+        }
+      } else if (b.terminal()) {
+        finishDelay -= delta
       }
-      scene.draw(b, delta * speed)
+      // The last impact plays on the presentation clock only. Combat and
+      // orders stop on the exact frame on which the result was settled.
+      scene.draw(b, b.terminal() ? delta : delta * speed)
+      if (b.terminal() && finishDelay <= 0) open('record')
     }
     requestAnimationFrame(frame)
   }

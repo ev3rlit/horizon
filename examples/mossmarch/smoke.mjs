@@ -9,6 +9,10 @@ const ready = async (page) => page.waitForSelector('#game:not([inert])', { state
 const tap = (id) => s.click('#' + id, true)
 const text = (id) => s.page.locator('#' + id).textContent()
 const phase = () => s.page.locator('#game').getAttribute('data-phase')
+const settle = () =>
+  s.page.locator('#paper').evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((animation) => animation.finished))
+  })
 const pressed = (lane) => s.page.locator('#' + lane).getAttribute('aria-pressed')
 const info = async () =>
   Object.fromEntries(
@@ -153,6 +157,7 @@ async function fork() {
   assert.equal(await phase(), 'lost')
   assert.equal(await text('time'), '1:08')
   assert.equal((await info()).red, '219')
+  await settle()
   await s.layout('loss')
   await tap('retry')
   assert.equal(await text('gold'), '7')
@@ -169,11 +174,15 @@ async function fork() {
   await s.layout('reinforced')
   await s.advance(100, 94)
   await s.capture('siege')
-  await s.advance(100, 88)
+  await s.advance(100, 84)
   assert.equal(await phase(), 'won')
+  assert.equal(await s.page.locator('#sheet').isVisible(), false)
+  await s.capture('final-impact')
+  await s.advance(100, 7)
   assert.equal(await text('time'), '1:34')
   assert.equal((await info()).blue, '270')
   assert.match(await text('stats'), /집결 1/)
+  await settle()
   await s.layout('victory')
   await tap('advance')
   assert.equal(await text('title'), '버섯 협곡')
@@ -196,6 +205,8 @@ async function campaign() {
       if ((await phase()) !== 'battle') break
     }
     assert.equal(await phase(), 'won', chapter)
+    await s.advance(250, 3)
+    await settle()
     await s.layout('victory-' + chapter)
     await tap('advance')
   }

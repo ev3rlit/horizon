@@ -375,6 +375,28 @@ export function field(board: HTMLCanvasElement) {
     }
     ctx.globalAlpha = 1
   }
+  function finish(b: Battle) {
+    if (quiet.matches || !b.terminal()) return
+    const event = effects.find((f) => f.event.kind === 'end')
+    if (!event) return
+    const t = clamp((clock - event.time) / 620)
+    for (const side of ['red', 'blue'] as const) {
+      if (b.life(side) > 0) continue
+      const y = side === 'red' ? 180 : 1420
+      ctx.globalAlpha = 1 - t * t
+      for (let i = 0; i < 26; i++) {
+        const angle = (tau * i) / 26,
+          v = i % 2 ? 290 : 180
+        const dx = Math.cos(angle) * t * v,
+          dy = Math.sin(angle) * t * v
+        const x = 512 + dx,
+          h = y + dy * 0.63 - 147 * t + 162 * t * t
+        if (i % 2) disc(x, h, 40 * (1 - t), '#ffd59f')
+        else star(x, h, 37 * (1 - t), i % 3 ? '#ffb735' : '#fffbbe')
+      }
+      ctx.globalAlpha = 1
+    }
+  }
   function draw(b: Battle, elapsed: number) {
     clock += elapsed
     effects = effects.filter((f) => clock - f.time < 630)
@@ -387,6 +409,7 @@ export function field(board: HTMLCanvasElement) {
     const cast = figures(b)
     for (const figure of cast) soldier(figure)
     for (const effect of effects) show(effect, cast)
+    finish(b)
   }
   function laneAt(x: number, y: number): Lane | undefined {
     const r = board.getBoundingClientRect()

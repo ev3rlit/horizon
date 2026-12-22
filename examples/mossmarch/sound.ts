@@ -77,8 +77,9 @@ export function score() {
       ;[392, 523, 659, 784].forEach((f, i) => tone(f, 0.4, 0.34, i * 0.075, f, 'triangle'))
     } else if (e.kind === 'end') {
       clear()
+      tone(147, 0.44, 0.48, 0, 42, 'triangle')
       const melody = e.outcome === 'won' ? [392, 523, 659, 784, 1047] : [392, 330, 294, 220]
-      melody.forEach((f, i) => tone(f, 0.68, 0.45, i * 0.13, f, 'triangle'))
+      melody.forEach((f, i) => tone(f, 0.68, 0.45, 0.27 + i * 0.13, f, 'triangle'))
     }
   }
   function beat(index: number) {
