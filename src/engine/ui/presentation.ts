@@ -3,6 +3,7 @@ import type { ContextScope } from '../context/runtime.js'
 import { contextKey } from '../context/schema.js'
 import { id } from '../identifier.js'
 import { checkTree, freeze } from '../declarations.js'
+import { language as languageTag } from '../localization/message.js'
 import { EngineFault, issue } from '../result.js'
 import type { Screen } from './index.js'
 import type { UINode } from './schema.js'
@@ -90,7 +91,7 @@ export function bindScreen(
     if (scheme !== 'light' && scheme !== 'dark') invalid(theme)
     if (dir !== 'rtl' && dir !== 'ltr') invalid(direction)
     const language = string(locale)
-    if (!Intl.getCanonicalLocales(language).length) invalid(locale)
+    if (!languageTag.safeParse(language).success) invalid(locale)
     const frame = freeze({
       version: scope.version,
       text: values(text),
@@ -104,6 +105,9 @@ export function bindScreen(
     screen.presentContext(frame)
     options.presented?.(frame)
   }
+  // Watch-only outputs (images, voices, etc.) are consumed by the host, not
+  // by the frame fields above. Link them before the first paint as well.
+  for (const key of watch) scope.read(key)
   publish()
   return scope.observe((delta) => {
     if (delta.changed.some((key) => reads.has(key))) publish()
