@@ -32,6 +32,7 @@ export const worldSnapshotSchema = z.strictObject({
   kind: z.literal('everlight.world'),
   version: z.literal(1),
   profile: z.literal('composition-v1'),
+  mode: z.enum(['live', 'prediction']),
   definition: id,
   policy: z.strictObject({
     clock: clockSchema,
@@ -100,6 +101,7 @@ export function readWorldSnapshot(source: unknown): WorldSnapshot {
     })
     const saved = worldSnapshotSchema.parse(source)
     const { simulation, clock, status, policy, scenes, inbox } = saved
+    if (saved.mode === 'prediction' && status !== 'paused' && status !== 'stopped') invalid(['status'])
     const { steps, elapsed, fraction, submicro } = clock
     if (inbox.length > policy.capacity) invalid(['inbox'])
     if (
