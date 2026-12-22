@@ -119,16 +119,32 @@ async function movie(session, name) {
   }
   cdp.on('Page.screencastFrame', receive)
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 89, everyNthFrame: 1 })
-  // A still page may not produce a screencast frame. At a known transition
-  // take a real frame immediately, then keep the actual duration of the hold.
+  // A still page may never produce a screencast frame. Finish streaming
+  // before sampling it so an in-flight frame cannot overwrite the hold.
+  let stopped = false
+  let held
+  async function stopVideo() {
+    if (stopped) return
+    await cdp.send('Page.stopScreencast')
+    cdp.off('Page.screencastFrame', receive)
+    stopped = true
+  }
   const capture = async () => {
     const at = await page.evaluate(() => performance.timeOrigin + performance.now())
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 89 })
     frames.push({ at, data })
   }
+  async function hold() {
+    await stopVideo()
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    )
+    await capture()
+    held = frames.at(-1)
+  }
   const encode = async () => {
-    await cdp.send('Page.stopScreencast')
-    cdp.off('Page.screencastFrame', receive)
+    await stopVideo()
     const sound = await page.evaluate(() => window.measured.audio())
     assert.ok(sound?.base64, 'no sound reached speakers')
     assert.ok(frames.length > 5, 'no screencast')
@@ -190,14 +206,44 @@ async function movie(session, name) {
       ],
       { cwd: folder },
     )
+    let still
+    if (held) {
+      // Compare the middle of the encoded hold with the final browser frame,
+      // not a game-specific color or a synthetic image.
+      const begin = (held.at - frames[0].at) / 1000
+      assert.ok(duration - begin > 0.4, 'missing still screen')
+      const pixels = (file, start = 0) =>
+        execFileSync('ffmpeg', [
+          '-loglevel',
+          'error',
+          ...(start > 0 ? ['-ss', String(start)] : []),
+          '-i',
+          file,
+          '-frames:v',
+          '1',
+          '-vf',
+          'scale=64:40,format=gray',
+          '-f',
+          'rawvideo',
+          'pipe:1',
+        ])
+      const actual = pixels(result, (duration + begin) / 2)
+      const expected = pixels(join(folder, frames.length - 1 + '.jpg'))
+      assert.equal(actual.length, 64 * 40)
+      assert.equal(actual.length, expected.length)
+      const error = actual.reduce((n, p, i) => n + Math.abs(p - expected[i]), 0) / actual.length
+      assert.ok(error < 6, 'recorded screen diverges from the held page by ' + error)
+      still = { begin, meanLumaError: error }
+    }
     await rm(folder, { recursive: true, force: true })
     return {
       frames: frames.length,
       duration,
+      still,
       audioOffset: offset,
     }
   }
-  return { capture, encode }
+  return { hold, encode }
 }
 export async function measure(session, name, play, { record = false, ready, prepare, ...options } = {}) {
   await session.open({ controlled: false, init: monitor, record, ...options })
@@ -212,7 +258,7 @@ export async function measure(session, name, play, { record = false, ready, prep
     )
   const before = await counters()
   const started = await page.evaluate(() => window.measured.start())
-  await play(page, recording?.capture)
+  await play(page, recording?.hold)
   const data = await page.evaluate(() => window.measured.stop())
   const after = await counters()
   const video = await recording?.encode()

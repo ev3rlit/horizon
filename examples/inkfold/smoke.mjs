@@ -283,7 +283,7 @@ async function normal(name) {
     await measure(
       session,
       name + '-' + trial,
-      async (page, captureFrame) => {
+      async (page, holdFrame) => {
         await click('#resume')
         await page.waitForTimeout(440)
         await click('#cancel')
@@ -293,7 +293,7 @@ async function normal(name) {
         await page.evaluate(watchOrder)
         await click('#confirm')
         await page.waitForFunction(() => window.orderTiming.settledFrame !== undefined)
-        if (name === 'mirror') await captureFrame?.()
+        if (name === 'mirror') await holdFrame?.()
         await page.waitForTimeout(940)
         const now = await inspect()
         const result = await page.evaluate(() => window.orderTiming)
