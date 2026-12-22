@@ -76,6 +76,12 @@ export const scopeSchema = z.strictObject({
   parent: id.optional(),
   values: z.record(contextKey, value).optional(),
 })
+export const contextProfileSchema = z.strictObject({
+  kind: z.literal('everlight.contextProfile'),
+  version: z.literal(1),
+  values: z.record(contextKey, value),
+})
+export type ContextProfile = z.infer<typeof contextProfileSchema>
 export const changesSchema = z.array(
   z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('set'), key: contextKey, value }),

@@ -5,11 +5,13 @@ import type { LinkedContexts } from './compile.js'
 import { Graph, type Evaluation, type Supply } from './graph.js'
 import {
   changesSchema,
+  contextProfileSchema,
   invalid,
   scopeSchema,
   validateValue,
   type ContextChange,
   type ContextInput,
+  type ContextProfile,
   type ContextValue,
   type ScopeDefinition,
 } from './schema.js'
@@ -324,6 +326,18 @@ export function createRuntime(plan: LinkedContexts, options: ContextOptions = {}
       inspect(key: string) {
         return describe(node, key)
       },
+      /** Persist only local, mutable profile settings. An inherited value
+       * must not become a pinned override on the next device. */
+      profile(): ContextProfile {
+        check(node)
+        const values = Object.fromEntries(
+          [...node.local].filter(([key]) => {
+            const spec = plan.inputs.get(key)!
+            return spec.persistence === 'profile' && spec.mutable !== false
+          }),
+        )
+        return freeze({ kind: 'everlight.contextProfile', version: 1, values } as const)
+      },
       trace(key: string) {
         const pending = new Set([key])
         const entries: ReturnType<typeof describe>[] = []
@@ -363,7 +377,7 @@ export function createRuntime(plan: LinkedContexts, options: ContextOptions = {}
       },
     })
   }
-  function open(definition: ScopeDefinition) {
+  function open(definition: ScopeDefinition, options: { profile?: unknown } = {}) {
     writableNow()
     checkTree(definition)
     const { id, parent, kind = 'scope', values = {} } = freeze(scopeSchema.parse(definition))
@@ -374,6 +388,17 @@ export function createRuntime(plan: LinkedContexts, options: ContextOptions = {}
     for (const [key, value] of local) {
       const path = [id, 'values', key]
       validateValue(writable(plan, role, kind, key, path, true), value, path)
+    }
+    if (options.profile !== undefined) {
+      checkTree(options.profile)
+      const profile = freeze(contextProfileSchema.parse(options.profile))
+      for (const [key, value] of Object.entries(profile.values)) {
+        const path = ['profile', 'values', key]
+        if (plan.inputs.get(key)?.persistence !== 'profile')
+          invalid('profile', path, { key }, 'validation')
+        validateValue(writable(plan, role, kind, key, path), value, path)
+        local.set(key, value)
+      }
     }
     const graph = new Graph(plan)
     const node: RecordState = {

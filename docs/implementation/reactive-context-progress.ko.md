@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 03:44 KST · 9단계 · 로컬 프로필 복원 통과
+
+- `scope.profile()`은 해당 범위에서 직접 지정한 변경 가능 프로필 입력만 분리한다. `live.open(definition, { profile })`이 저장 정책·역할·범위·값을 재검사하고 처음부터 파생식과 색인을 구성한다. 상속값과 같은 배율 1은 계속 고정되고 다른 미리보기, 디버그 값과 구독은 따라오지 않는다.
+- `tests/context-network.test.ts`에서 `memoryStore`로 저장했다. 미구현 메서드로 먼저 실패한 뒤(`red-profile.log`) 위조된 난이도, 파생값, 일시값, 범위 밖 배율을 거절하고 새 실행의 원본을 보존했다. `npm run test:context` 46/46과 `npm run check` 통과(`stage9-profile*.log`).
+- 다음은 `node --import tsx --test tests/context-network.test.ts`에서 실제 서버와 두 복제본의 틱별 시험을 확장한다.
+
 ## 2026-12-23 03:41 KST · 8단계 · 후보 조회 최적화와 재측정 통과
 
 - 여러 범위가 바뀐 후보를 처음 조회할 때만 범위별 색인을 구성한다. 단일 범위·조회 없는 확정은 별도의 맵을 만들지 않는다. `npm run test:context` 45/45, `npm run check` 통과(`stage8-tests.log`, `stage8-check.log`). 재개방·상속 차단·후보 만료와 미지정 키도 확인했다.
