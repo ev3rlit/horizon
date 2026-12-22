@@ -1,5 +1,5 @@
 import { attempt } from '../result.js'
-import { linkContexts, type ContextOperation } from './compile.js'
+import { linkContexts, simulationPlan, type ContextOperation } from './compile.js'
 import { createRuntime, type ContextOptions } from './runtime.js'
 export {
   read,
@@ -44,6 +44,13 @@ export function compileContexts(source: unknown, operations?: readonly ContextOp
   return Object.freeze({
     ir: plan.ir,
     create: (options?: ContextOptions) => createRuntime(plan, options),
+    simulation(keys?: readonly string[]) {
+      const subset = simulationPlan(plan, keys)
+      return Object.freeze({
+        ir: subset.ir,
+        create: (options?: ContextOptions) => createRuntime(subset, options),
+      })
+    },
   })
 }
 export const compileContextsResult = (...args: Parameters<typeof compileContexts>) =>

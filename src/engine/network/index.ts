@@ -11,6 +11,7 @@ export { roomSchema, type RoomState, type QueuedOutput } from './room-state.js'
 export type { Room } from './room.js'
 export * from './schema.js'
 export * from './client.js'
+export * from './context.js'
 
 export type Column = {
   name: string
