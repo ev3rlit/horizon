@@ -1,10 +1,10 @@
-# 반응형 컨텍스트와 로컬라이징 개발 계획
+# 반응형 컨텍스트와 로컬라이징 개발 명세
 
 [개요](README.md) · [실행 규약](design.ko.md) · [로컬라이징](localization.ko.md) · [제안서 원문](proposal.ko.md) · [Persistent 개발 프롬프트](../../reactive-context-development-prompt.ko.md)
 
-## 1. 현재 구현에서 출발할 곳
+## 1. 개발 전 기준선과 구현 목표
 
-아래 왼쪽 열은 현재 작업 트리에서 확인한 코드다. 오른쪽 열은 구현하고 검증할 내용이다. 원문의 패키지 트리나 함수 이름은 공개 API로 확정하지 않았다.
+아래 표는 개발 시작 당시의 코드와 구현 목표를 보존한다. 실제 진입점은 [공개 API](api.ko.md), [CLI와 편집기](tools.ko.md), [완료 기록](../../implementation/reactive-context-progress.ko.md)에서 확인한다.
 
 | 기존 구현과 근거 | 연결할 부분 |
 | --- | --- |
@@ -80,10 +80,10 @@
 
 - **독립 판정** — 고정한 변경 이력을 처음부터 매번 다시 계산하는 참조 평가기와 증분 실행기의 값, 제공 범위, 오류와 표시 결과를 비교한다. 동일한 선언을 TypeScript·JSON·YAML로 읽고 왕복한 뒤에도 검사한다. 사용자 정의 입력 장치 안내를 같은 공개 연산으로 조립해 도메인별 특례를 찾는다.
 - **화면 검증** — 브라우저에서 독일어 150%와 아랍어·숫자 혼합 문장을 시험한다. 고정한 뷰포트와 글꼴에서 실제 텍스트 경계, 잘림, 포커스 이동, 클릭 위치, 접근성 트리와 화면 캡처를 비교한다. 자동 검사와 번역 담당자의 문맥 검수를 따로 기록한다.
-- **도구** — [Verb-First CLI](../verb-first-cli/README.md)의 제안 문법으로 `engine inspect context locale.language --scope previewJa`, `engine trace context locale.language`, `engine validate localization`을 연결한다. 캔버스의 범위 트리, 원문·번역 표, 변경 이력과 AI 검사도 같은 조회를 사용한다. AI의 조건 변경은 격리한 미리보기에서 수행한다.
+- **도구** — [Verb-First CLI](../verb-first-cli/README.md)와 편집기에서 [같은 공개 서비스](../../../src/engine/context-tools/index.ts)를 사용한다. AI가 조건을 바꾸는 요청은 미리보기 사본에서 수행한다. [실행한 명령](tools.ko.md)에서 파일·범위와 기준 버전을 지정하는 방법을 확인한다.
 - **비용 검증** — 처음부터 변경별 무효화·평가·배치·확정 횟수와 준비 대기 시간, 취소 건수, 캐시 적중, 활성 구독 수를 기록한다. 개별 번역 ID는 추적 기록에서 찾는다. 전체 평가와 선택적 평가를 같은 기기·입력·반복 조건에서 비교하고 지연 분포와 메모리를 함께 보고한다. 원문의 10,000개 중 120개는 부하 예시다.
 
-현재 기반의 회귀 확인에는 다음 명령을 사용할 수 있다. 새 범위 해석, 자동 추출과 세 화면 통합은 별도 시험을 추가해야 한다.
+다음 명령은 변경 전 기준선과 비교하는 데 사용한다. 새 범위 해석과 번역은 `npm run test:context`에서, 실제 자원은 `npm run test:context:browser`에서 각각 검사한다.
 
 ```sh
 node --import tsx --test tests/composition-signal-observation.test.ts tests/composition-aggregation.test.ts tests/composition-tasks.test.ts tests/game-data.test.ts tests/ui-impact.test.tsx tests/ui-renderer.test.tsx

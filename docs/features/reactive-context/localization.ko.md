@@ -2,6 +2,13 @@
 
 [개요](README.md) · [실행 규약](design.ko.md) · [검증 계획](development.ko.md) · [게임 UI](../ui/design.ko.md)
 
+현재 구현은 [SDK](api.ko.md)의 `extractCatalog`, `openMessages`, `exportTranslations`, `importTranslations`와 [제작 도구](tools.ko.md)를 통해 사용할 수 있다. 아래는 그 배경이 된 도메인 규칙이다.
+
+- 기본 수집 대상은 아이템 이름·설명, 퀘스트 제목·설명, 버튼·진행률의 레이블, 텍스트 값과 자막이다. 프로젝트별 대상은 `fields`에 지정한다. 익명 위젯은 `assignIds`로 발급한 ID가 포함된 원본을 저장한다. 다른 소유자나 필드로 옮길 때는 `moves`로 명시한다.
+- [실제 원문](../../../examples/reactive-context/source.ts)의 `messageRef('equip', 'label')`는 버튼 이름과 안쪽 문구를 공유한다. [카탈로그](../../../examples/reactive-context/catalog.json)의 `loc_0003`은 수량 문장이다. 영어가 `one`과 `other` 중 하나를 고르며 숫자는 언어별로 서식화한다.
+- [대체 시험](../../../tests/context-localization.test.ts)은 `en-GB → en → ko-KR`, 인벤토리의 [실행 선언](../../../examples/reactive-context/declaration.ts)은 보유 번역에 맞춰 `en-GB → en-US → ko-KR`를 사용한다. `resolve`에서 요청·선택 언어와 건너뛴 사유를 구별한다. 검수 중인 번역은 `format`의 `review`로 명시적으로 확인할 수 있다.
+- `Intl`의 숫자·날짜·통화·단위·목록·복수형과 브라우저의 문자 조형을 사용한다. 원어민 검수와 폰트 파일의 배포 권한은 자동 검사로 판정할 수 없다.
+
 **제작자가 ‘철검’을 ‘기본 철검’으로 고치면 번역 담당자는 무엇을 보게 되는가?** 같은 아이템의 이름 아래 이전 원문, 새 원문과 기존 번역이 함께 남고, 바뀐 번역 대상만 재검수 목록에 올라야 한다. 파일을 옮기거나 화면에서 표시 순서를 바꿔도 번역 이력을 찾을 수 있어야 한다.
 
 ## 1. 무엇을 수집하는가
