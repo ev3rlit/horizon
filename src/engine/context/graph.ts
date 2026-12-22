@@ -1,5 +1,5 @@
 import { sameData } from '../declarations.js'
-import type { LinkedContexts } from './compile.js'
+import type { Invocation, LinkedContexts } from './compile.js'
 import { invalid, validateValue, type ContextValue } from './schema.js'
 
 export type Supply = { provider: string | null; value: ContextValue }
@@ -7,6 +7,7 @@ export interface Cell extends Supply {
   version: number
   evaluations: number
   reads: ReadonlySet<string>
+  invocation?: Invocation
 }
 export interface Evaluation {
   patch: Map<string, Cell>
@@ -22,7 +23,10 @@ const none = new Set<string>()
 export class Graph {
   private readonly cells = new Map<string, Cell>()
   private readonly consumers = new Map<string, Set<string>>()
-  constructor(private readonly plan: LinkedContexts) {}
+  constructor(
+    private readonly plan: LinkedContexts,
+    private readonly captureCalls = false,
+  ) {}
   get(key: string) {
     const cell = this.cells.get(key)
     if (!cell) invalid('missing', ['read', key], {}, 'runtime')
@@ -60,23 +64,33 @@ export class Graph {
       if (running.size >= 256) invalid('depth', node.path, {}, 'runtime')
       running.add(key)
       const reads = new Set<string>()
-      const value = node.run((input) => {
-        reads.add(input)
-        if (invalidated.has(input)) evaluate(input)
-        return get(input).value
-      })
+      let invocation: Invocation | undefined
+      const value = node.run(
+        (input) => {
+          reads.add(input)
+          if (invalidated.has(input)) evaluate(input)
+          return get(input).value
+        },
+        this.captureCalls
+          ? (call) => {
+              invocation = call
+            }
+          : undefined,
+      )
       running.delete(key)
       validateValue(node.field, value, node.path)
       const prev = this.cells.get(key)
       const difference = !prev || !sameData(value, prev.value)
       if (difference) changed.add(key)
-      patch.set(key, {
+      const cell: Cell = {
         provider: null,
         value,
         reads,
         evaluations: (prev?.evaluations ?? 0) + 1,
         version: (prev?.version ?? 0) + Number(difference),
-      })
+      }
+      if (invocation) cell.invocation = invocation
+      patch.set(key, cell)
       evaluated.add(key)
       checked.add(key)
     }

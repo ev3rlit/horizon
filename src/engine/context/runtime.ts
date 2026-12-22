@@ -21,6 +21,8 @@ export interface ContextOptions {
   authority?: string
   scopes?: readonly ScopeDefinition[]
   evaluation?: 'incremental' | 'full'
+  /** Keep the selected host operation and its arguments for detached inspection. */
+  captureCalls?: boolean
 }
 export interface WriteOptions {
   expected?: number
@@ -108,6 +110,7 @@ function delta(node: RecordState, change: Evaluation, compare: LinkedContexts['c
 export function createRuntime(plan: LinkedContexts, options: ContextOptions = {}) {
   const role = options.authority ?? 'user'
   const full = options.evaluation === 'full'
+  const captureCalls = options.captureCalls === true
   const nodes = new Map<string, RecordState>()
   let generation = 0,
     version = 0,
@@ -400,7 +403,7 @@ export function createRuntime(plan: LinkedContexts, options: ContextOptions = {}
         local.set(key, value)
       }
     }
-    const graph = new Graph(plan)
+    const graph = new Graph(plan, captureCalls)
     const node: RecordState = {
       id,
       kind,

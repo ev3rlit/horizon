@@ -28,6 +28,10 @@ test('the real CLI agrees with SDK decisions and never changes a source or runni
     call(['trace', 'context', 'inventory.remaining', '--scope', 'previewJa', ...source]).value,
     tools.run({ action: 'trace', scope: 'previewJa', key: 'inventory.remaining' }),
   )
+  assert.equal(
+    call(['trace', 'context', 'subtitle', '--scope', 'previewJa', ...source]).value.node.message.locale,
+    'ja-JP',
+  )
   const override = ['override', ...context, ...source, '--base', '1', '--value', '"en-US"']
   assert.deepEqual(
     call(override).value,

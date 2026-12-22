@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Graph } from '../src/engine/context/graph'
 import { linkContexts } from '../src/engine/context/compile'
+import { compileContexts, set } from '../src/engine/context'
 import { call, literal, read, select, type ContextProgram } from '../src/engine/context/schema'
 import { declarationReader, declarationWriter } from '../src/engine/authoring'
 import { asIssue } from '../src/engine/result'
@@ -34,6 +35,42 @@ function start(source: unknown) {
   return graph
 }
 const supply = (key: string, value: string | number) => new Map([[key, { provider: 'project', value }]])
+test('optional operation provenance follows equal outputs without replaying a callback or entering a snapshot', () => {
+  let calls = 0
+  const plan = compileContexts(
+    {
+      version: 1,
+      inputs: [{ id: 'region', type: 'string', default: 'west' }],
+      derived: [{ id: 'unit', type: 'string', value: call('displayUnit', read('region')) }],
+    },
+    [
+      {
+        id: 'displayUnit',
+        version: 1,
+        inputs: [{ type: 'string' }],
+        output: { type: 'string' },
+        evaluate() {
+          calls++
+          return 'kg'
+        },
+      },
+    ],
+  )
+  for (const captureCalls of [false, true]) {
+    const live = plan.create({ captureCalls })
+    const scope = live.open({ id: 'scale' })
+    const start = calls
+    assert.equal(scope.inspect('unit').invocation?.args[0], captureCalls ? 'west' : undefined)
+    assert.equal(calls, start)
+    const update = scope.preview([set('region', 'east')])
+    assert.equal(scope.trace('unit')[0].invocation?.args[0], captureCalls ? 'west' : undefined)
+    assert.deepEqual(update.commit().scopes[0].changed, ['region'])
+    assert.equal(scope.inspect('unit').invocation?.args[0], captureCalls ? 'east' : undefined)
+    assert.equal(calls, start + 1)
+    assert.ok(!JSON.stringify(live.snapshot()).includes('displayUnit'))
+    live.dispose()
+  }
+})
 test('input hints swap only active edges and keep the original composition alive', () => {
   const graph = start(program)
   assert.equal(graph.get('label').value, 'Enter')

@@ -3,7 +3,8 @@ import test from 'node:test'
 import { parse, stringify } from 'yaml'
 import { inventoryDocument } from '../examples/reactive-context/workbench'
 import { openContextTools, type ToolRequest } from '../src/engine/context-tools'
-import { set, inherit } from '../src/engine/context'
+import { set, inherit, literal, read, select } from '../src/engine/context'
+import { book } from '../examples/reactive-context/declaration'
 import { exportTranslations } from '../src/engine/localization'
 
 const patch: ToolRequest = {
@@ -65,6 +66,42 @@ test('SDK tools resolve the same scoped paths after a TS, JSON or YAML handoff',
     tools.dispose()
     assert.throws(() => tools.run({ action: 'preview' }), /context.disposed/)
   }
+})
+test('trace reports the executed message and its resolved locale through conditional branches', () => {
+  const source = structuredClone(inventoryDocument)
+  assert.ok(source.program.derived)
+  source.program.derived.push({
+    id: 'conditional',
+    type: 'string',
+    value: select(
+      read('ui.theme'),
+      {
+        dark: book.bind('iron_sword', 'name', literal('en-GB')),
+      },
+      book.bind('equip', 'label', read('locale.language')),
+    ),
+  })
+  const tools = openContextTools(source)
+  const target = 'previewJa'
+  const node = (key: string) => tools.run({ action: 'trace', scope: target, key }).node!
+  assert.equal(node('subtitle').message?.locale, 'ja-JP')
+  const caption = node('conditional').message!
+  assert.equal(caption.object, 'iron_sword')
+  assert.equal(caption.requested, 'en-GB')
+  assert.equal(caption.locale, 'en-US')
+  assert.deepEqual(caption.skipped, [{ locale: 'en-GB', reason: 'missing' }])
+  tools.run({
+    action: 'apply',
+    scope: target,
+    base: 1,
+    changes: [set('locale.subtitleLanguage', 'en-US'), set('ui.theme', 'light')],
+  })
+  assert.equal(node('subtitle').message?.locale, 'en-US')
+  assert.deepEqual(node('subtitle').reads, ['locale.subtitleLanguage'])
+  assert.equal(node('conditional').message?.object, 'equip')
+  assert.equal(node('conditional').message?.locale, 'ja-JP')
+  assert.equal(node('conditional').value, '装備')
+  tools.dispose()
 })
 test('isolated inspection cannot write live, protected, or indirectly connected scopes or elevate its own host rights', () => {
   const tools = openContextTools(inventoryDocument, { access: 'preview' })

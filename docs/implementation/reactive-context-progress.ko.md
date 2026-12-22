@@ -1,5 +1,12 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:08 KST · 7·8단계 추가 검증 · 조건부 메시지의 실제 선택 언어
+
+- `60fcda26`에서 자막 언어를 `follow`로 두면 조건식 안의 요청 언어를 찾지 못해 추적에 `undefined`가 나왔다(`final/red-trace.log`). 선택된 결과를 만든 등록 연산의 ID·버전·인자를 도구에서만 `captureCalls`로 기록한다. 최종 값이 같아도 확정된 분기를 따라가며, 검사 시 콜백을 재실행하지 않는다. 호출 정보는 저장본에서 제외한다.
+- 일본어 화면에서 자막만 영어로 변경하고, 다른 메시지의 `en-GB → en-US` 대체 및 선택 분기를 검사했다. 새 시험의 선택적 `derived` 배열에 명시적 단언을 추가해 타입 검사를 통과했다. `npm run test:context` 55/55, CLI 프로세스 2/2, `npm run check`, `npm run test:schemas` 75종과 저장·복원 9/9 통과.
+- `60fcda26` 격리본에 이 커밋의 여덟 코드·테스트 파일을 복사하고 바이트 일치를 확인했다. 편집기 `check`, `test` 115/115, `build`, `PRODUCTION=1 npm --prefix packages/editor run test:context` 통과(`browser-9Qffgp/parity.json`). SDK·CLI·편집기가 자막을 포함해 일치했다.
+- 기존 격리본의 `npm run test:consumer`, 합성 1,054/1,054, 작업 5/5, UI 48/48, 네트워크 47/47 통과. 다음은 `OUT="$out/player" npm run test:ui:player` 등 브라우저와 최신 배포본의 전체 결과를 확인한다.
+
 ## 2026-12-23 04:04 KST · 7단계 배포 검증 · 설치형 CLI의 세 언어 예제
 
 - CLI 빌드가 `examples/reactive-context/workbench.ts`에서 `@everlight/cli/examples/forge.context.json`을 생성한다. 에디터·브라우저와 같은 선언을 사용한다. 음성이나 브라우저 런타임은 패키지에 넣지 않는다.
