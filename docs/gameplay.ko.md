@@ -350,4 +350,4 @@ for (const hit of [true, false]) {
 
 저장소 루트에서 `node --import tsx examples/phoenix/demo.ts`를 실행하면 피격·침묵·완주 여섯 분기를 비교할 수 있습니다. `npm run test:gameplay`는 마나를 지불할 때마다, 그리고 화상 피해가 들어올 때마다 저장하고 복원합니다. `npm run test:consumer`는 별도 설치본에서 위 예제를 실행합니다.
 
-`npm run test:gameplay:browser`는 Node에서 1.65초에 저장한 시전을 오프라인 브라우저에서 6.5초까지 진행하고, 다시 Node에서 13초까지 진행합니다. 같은 시간 동안 Node에서만 실행한 결과와 선언, 알림 순서, 저장 상태를 비교합니다. Playwright의 Chromium 또는 설치된 Chrome을 사용하며 `CHROMIUM_PATH`로 실행 파일을 지정할 수 있습니다.
+`npm run test:gameplay:browser`는 Node에서 1.65초에 저장한 시전을 오프라인 브라우저에서 6.5초까지 진행하고, 다시 Node에서 13초까지 진행합니다. 같은 시간 동안 Node에서만 실행한 결과와 선언, 알림 순서, 저장 상태를 비교합니다. 기본으로 Playwright의 Chromium 또는 설치된 Chrome을 사용하며 `CHROMIUM_PATH`로 실행 파일을 지정할 수 있습니다. Playwright에 Firefox와 WebKit도 설치되어 있다면 `npm run test:gameplay:browser -- chromium firefox webkit`으로 세 엔진을 함께 검사합니다.

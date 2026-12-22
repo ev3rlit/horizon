@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { build } from 'esbuild'
-import { chromium } from 'playwright'
+import { chromium, firefox, webkit } from 'playwright'
 import { restoreGame } from '../src/engine/composition/index.ts'
 import { spells } from '../src/engine/gameplay/index.ts'
 import { arena, cast, module as engine, options } from '../examples/phoenix/arena.ts'
@@ -42,13 +42,30 @@ const bundle = await build({
   target: 'es2023',
 })
 
-const browser = await chromium.launch({
-  channel: process.env.CHROMIUM_PATH || existsSync(chromium.executablePath()) ? undefined : 'chrome',
-  executablePath: process.env.CHROMIUM_PATH,
-  chromiumSandbox: true,
-})
 const serial = (data) => JSON.parse(JSON.stringify(data))
-try {
+const engines = [chromium, firefox, webkit]
+const names = process.argv.slice(2)
+for (const name of names.length ? names : ['chromium']) {
+  const engineType = engines.find((entry) => entry.name() === name)
+  assert.ok(engineType, 'Expected chromium, firefox or webkit, got ' + name)
+  const browser = await engineType.launch(
+    engineType === chromium
+      ? {
+          channel:
+            process.env.CHROMIUM_PATH || existsSync(chromium.executablePath()) ? undefined : 'chrome',
+          executablePath: process.env.CHROMIUM_PATH,
+          chromiumSandbox: true,
+        }
+      : {},
+  )
+  try {
+    await verify(browser, name)
+  } finally {
+    await browser.close()
+  }
+}
+
+async function verify(browser, name) {
   for (const recipe of [FireRitual, AncientFireRitual]) {
     const source = arena(60, 300).create({ seed: 122 })
     const api = source.processor(engine)
@@ -115,9 +132,14 @@ try {
       })
       reference.dispose()
       resumed.dispose()
-      console.log('PASS Node → offline Chromium → Node', recipe.id, hit ? 'interrupt' : 'complete')
+      console.log(
+        'PASS Node → offline',
+        name,
+        browser.version(),
+        '→ Node',
+        recipe.id,
+        hit ? 'interrupt' : 'complete',
+      )
     }
   }
-} finally {
-  await browser.close()
 }
