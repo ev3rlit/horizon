@@ -4,6 +4,8 @@ import { gameSchema, type Game } from '../composition/schema.js'
 import { compileGame, type GamePlan } from '../composition/simulation.js'
 import { freeze, walkData } from '../declarations.js'
 import { routeSchema } from './routes.js'
+import { compileContexts, contextSchema, scopeSchema, type ContextProgram } from '../context/index.js'
+import { openContext } from './contexts.js'
 import { id } from '../identifier.js'
 import { asIssue, EngineFault, issue, type SourcePath } from '../result.js'
 
@@ -26,6 +28,7 @@ const game: z.ZodType<Game> = gameSchema
 export const definitionSchema = z.strictObject({
   id,
   game,
+  context: scopeSchema.shape.values.default({}),
   scenes: z.array(z.strictObject({ id, scene: id })).default([]),
   assets: z.array(id).default([]),
   clock: clockSchema.prefault({}),
@@ -33,14 +36,18 @@ export const definitionSchema = z.strictObject({
   origin: z.strictObject({ base: id, replaced: z.array(z.enum(['clock', 'execution'])) }).optional(),
   capacity: z.int().min(1).max(65536).default(256),
 })
+const contexts: z.ZodType<ContextProgram> = contextSchema
 export const projectSchema = z.strictObject({
   version: z.literal(1),
+  contexts: contexts.prefault({ version: 1, inputs: [] }),
   routes: z.array(routeSchema).default([]),
   scenes: z.array(z.strictObject({ id, game })).default([]),
   definitions: z.array(definitionSchema).min(1),
 })
 export type WorldDefinition = z.input<typeof definitionSchema>
-export type WorldProject = z.input<typeof projectSchema>
+export type WorldProject = Omit<z.input<typeof projectSchema>, 'contexts'> & {
+  contexts?: ContextProgram
+}
 export type LinkedWorld = {
   readonly spec: z.output<typeof definitionSchema>
   readonly plan: GamePlan
@@ -77,10 +84,13 @@ export function linkWorlds(input: unknown, options?: CompileOptions) {
   function scene(key: string) {
     return scenes.get(key) ?? compileError('scene', ['scenes', key])
   }
+  const contextPlan = atPath(['contexts'], () => compileContexts(ir.contexts))
+  const check = contextPlan.create({ scopes: [{ id: 'runtime', kind: 'runtime' }] })
   const worlds = new Map<string, LinkedWorld>()
   for (const [i, spec] of ir.definitions.entries()) {
     const source = freeze(['definitions', i])
     if (worlds.has(spec.id)) compileError('duplicate', [...source, 'id'])
+    atPath([...source, 'context'], () => openContext(check, i, spec.context, [])).dispose()
     const placements = new Set<string>()
     for (const [index, item] of spec.scenes.entries()) {
       if (!scenes.has(item.scene)) compileError('scene', [...source, 'scenes', index, 'scene'])
@@ -90,6 +100,7 @@ export function linkWorlds(input: unknown, options?: CompileOptions) {
     const plan = atPath([...source, 'game'], () => compileGame(spec.game, options))
     worlds.set(spec.id, Object.freeze({ spec, plan, source }))
   }
+  check.dispose()
   function definition(name: string) {
     const entry = worlds.get(name)
     if (!entry) compileError('definition', ['definitions', name])
@@ -111,7 +122,7 @@ export function linkWorlds(input: unknown, options?: CompileOptions) {
     if ((rule.min ?? -Infinity) > (rule.max ?? Infinity)) invalid('max')
     routes.set(rule.id, rule)
   }
-  return Object.freeze({ ir, definition, scene, route: (name: string) => routes.get(name) })
+  return Object.freeze({ ir, definition, scene, contextPlan, route: (name: string) => routes.get(name) })
 }
 export type LinkedProject = ReturnType<typeof linkWorlds>
 

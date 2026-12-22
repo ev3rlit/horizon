@@ -38,3 +38,5 @@ export function compileWorlds(source: unknown, options?: CompileOptions) {
 export const compileWorldsResult = (source: unknown, options?: CompileOptions) =>
   attempt(() => compileWorlds(source, options), 'compile', 'world.invalid')
 export type WorldPlan = ReturnType<typeof compileWorlds>
+
+export type { WorldTrace } from './profile.js'
