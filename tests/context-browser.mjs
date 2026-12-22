@@ -17,12 +17,23 @@ const evidence = {
   runs: {},
 }
 let browser
+const builds = new Set()
+function buildFor(textOnly) {
+  const folder = textOnly ? join(dir, 'text-only') : dir
+  if (builds.has(folder)) return folder
+  execFileSync(
+    process.execPath,
+    ['examples/reactive-context/build.mjs', textOnly ? '--text-only' : '--verify'],
+    {
+      stdio: 'inherit',
+      env: { ...process.env, OUT: folder },
+    },
+  )
+  builds.add(folder)
+  return folder
+}
 before(async () => {
   await mkdir(dir, { recursive: true })
-  execFileSync(process.execPath, ['examples/reactive-context/build.mjs', '--verify'], {
-    stdio: 'inherit',
-    env: { ...process.env, OUT: dir },
-  })
   browser = await chromium.launch({
     headless: true,
     executablePath,
@@ -44,7 +55,11 @@ after(async () => {
   await writeFile(join(dir, 'browser.json'), JSON.stringify(evidence, null, 2) + '\n')
 })
 
-async function pageFor(t, { width = 1440, height = 934, production = false, mobile = false } = {}) {
+async function pageFor(
+  t,
+  { width = 1440, height = 934, production = false, mobile = false, textOnly = false } = {},
+) {
+  const folder = buildFor(textOnly)
   const page = await browser.newPage({
     viewport: { width, height },
     timezoneId: 'Asia/Seoul',
@@ -63,7 +78,9 @@ async function pageFor(t, { width = 1440, height = 934, production = false, mobi
     assert.deepEqual(errors, [])
   })
   page.setDefaultTimeout(8000)
-  await page.goto(pathToFileURL(join(dir, production ? 'index.html' : 'inventory-test.html')).href)
+  await page.goto(
+    pathToFileURL(join(folder, production || textOnly ? 'index.html' : 'inventory-test.html')).href,
+  )
   await page.waitForFunction(
     () => document.body.dataset.ready === 'true' || !document.querySelector('#error').hidden,
   )
@@ -396,6 +413,34 @@ test('real font fallback, missing glyph diagnostics, quality changes and an unde
   await apply(p, 'play', locale('ar-EG'))
   assert.equal((await inspect(p, 'play')).label, 'تجهيز')
   evidence.runs.failure = { fallback, rejection: result.error, after: await stats(p) }
+})
+
+test('text-only production keeps captions and keyboard controls without embedded speech', async (t) => {
+  const p = await pageFor(t, { textOnly: true })
+  assert.equal(
+    await p.evaluate(
+      () => !!window.forge || document.documentElement.innerHTML.includes('data:audio/wav;base64,'),
+    ),
+    false,
+  )
+  assert.match(await p.locator('#subtitle').textContent(), /자막 미리보기/)
+  await field(p, 'play', 'more').click()
+  assert.equal(await p.locator('dialog [name="locale.voiceLanguage"]').isDisabled(), true)
+  await p.locator('dialog [name="locale.language"]').selectOption('en-US')
+  await p.locator('dialog [name="locale.subtitleLanguage"]').selectOption('ja-JP')
+  await p.locator('dialog .submit').click()
+  await waitIdle(p)
+  await field(p, 'play', 'locale').focus()
+  await p.keyboard.press('Tab')
+  assert.equal(await p.locator(':focus').getAttribute('aria-label'), 'Equip')
+  await p.keyboard.press('Enter')
+  const caption = await p.locator('#subtitle').textContent()
+  const language = await p.locator('#subtitle').getAttribute('lang')
+  const actions = await p.locator('#log').textContent()
+  assert.deepEqual([caption, language, actions], ['鉄の剣を装備しました。', 'ja-JP', '장착 1회'])
+  assert.equal(await p.locator('#error').textContent(), '')
+  evidence.runs.textOnly = { caption, language, actions }
+  await save(p, 'text-only')
 })
 
 test('native focus and a retained utterance survive display, voice and subtitle changes', async (t) => {

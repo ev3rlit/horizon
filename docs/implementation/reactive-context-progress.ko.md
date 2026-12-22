@@ -1,5 +1,11 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:25 KST · 6단계 추가 검증 · 음성 없이 장착과 자막 사용
+
+- `c0ec3ff8`에서 `tests/context-browser.mjs`와 `examples/reactive-context/README.md`에 자막 전용 경로를 추가했다. 없는 음성 폴더를 지정하고 `node --test --test-name-pattern=text-only tests/context-browser.mjs`를 실행해 Chrome 새 프로필에서 1/1 통과했다(`final/silent`).
+- 음성과 검사 핸들이 없는 배포본에서 음성 선택이 잠겼고 영어 표시와 일본어 자막을 따로 설정했다. Tab → Enter로 `Equip`을 누르면 `鉄の剣を装備しました。`와 장착 1회가 표시됐다. `text-only.png`도 직접 확인했다.
+- 실제 다섯 WAV 파일과 `OUT="$out/browser-complete" npm run test:context:browser`로 전체 6/6, 생략 0, 종료 0. `final/browser-complete/index.html`과 기본 데모가 바이트 단위로 같다. 다음은 설치형 CLI의 예제와 `npm --prefix packages/cli test` 진행 확인이다.
+
 ## 2026-12-23 04:23 KST · 8단계 인도 · 최종 코드 실측과 비용 대조
 
 - `aeb68e97` 실행 코드에서 `OUT="$out/bench" npm run bench:context`의 결과를 `docs/features/reactive-context/measurements.ko.md`에 반영했다. 시드 19127, 33개 범위, 각 모드 180표본이다. `final/bench/context.json`의 5행·시간 쌍 16개·평가 횟수·힙 요약 3개와 문서가 일치했다.
