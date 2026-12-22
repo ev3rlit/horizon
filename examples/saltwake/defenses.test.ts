@@ -1,9 +1,7 @@
+import { reefs, distance, type TowerKind, emplacements } from './content'
+import { harbor, type Harbor, type Order, preview } from './game'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { harbor, type Harbor, type Order } from './harbor'
-import { preview } from './forecast'
-import { reefs, distance } from './chart'
-import { type TowerKind, emplacements } from './fleets'
 const build = (h: Harbor, spot: number, kind: TowerKind) => {
   assert.equal(h.order({ op: 'build', spot, kind }), true)
   return h.towerAt(spot)!

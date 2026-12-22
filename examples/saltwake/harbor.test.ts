@@ -1,6 +1,6 @@
+import { harbor } from './game'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { harbor } from './harbor'
 test('ring turns only the chosen current and a new process resumes its remaining life without paying again', () => {
   const h = harbor()
   assert.ok(!h.ring('north'))

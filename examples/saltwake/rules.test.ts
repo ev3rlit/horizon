@@ -1,9 +1,8 @@
+import { harbor, rules, compileHarbor, Return, plan, options, book, program } from './game'
 import { compileGame, rows } from 'everlight-engine/composition'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spells as s } from 'everlight-engine/gameplay'
-import { harbor } from './harbor'
-import { rules, compileHarbor, Return, plan, options, book, program } from './charter'
 
 test('replacing only a grant changes both quote and acceptance without spending a command on preview', () => {
   const lock = s.effect('ShortRest', s.duration(s.seconds(2)), s.grantTag('Cooldown.Short'))

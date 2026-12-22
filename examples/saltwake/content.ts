@@ -1,16 +1,69 @@
-import type { Lane } from './chart'
+import { path, type Point } from '@everlight/compose'
+import { group, type Defense } from '@everlight/compose/defense'
+export { distance, pointAt, type Point } from '@everlight/compose'
+
+export type Lane = 'north' | 'south'
+export const lanes: Lane[] = ['north', 'south']
+export const waterway = { north: '북쪽 물길', south: '남쪽 물길' }
+export const width = 1080,
+  height = 600
+export const beacon = { x: 962, y: 315 }
+export const reefs: Point[] = [
+  { x: 201, y: 119 },
+  { x: 206, y: 493 },
+  { x: 311, y: 301 },
+  { x: 499, y: 207 },
+  { x: 523, y: 402 },
+  { x: 690, y: 302 },
+  { x: 806, y: 127 },
+  { x: 810, y: 480 },
+]
+export const channels = {
+  north: path([
+    [-22, 159],
+    [108, 177],
+    [220, 238],
+    [326, 195],
+    [423, 105],
+    [557, 94],
+    [660, 194],
+    [769, 238],
+    [861, 209],
+    [925, 288],
+  ]),
+  south: path([
+    [-22, 441],
+    [85, 433],
+    [225, 370],
+    [336, 409],
+    [459, 509],
+    [586, 493],
+    [651, 412],
+    [748, 373],
+    [860, 395],
+    [925, 331],
+  ]),
+}
 
 export const hulls = {
   skiff: { name: '붉은 돛', hp: 32, speed: 61, armor: 0, radius: 15, leak: 1, bounty: 3 },
   kite: { name: '갈치 날개', hp: 26, speed: 108, armor: 0, radius: 11, leak: 1, bounty: 3 },
   iron: { name: '철갑선', hp: 100, speed: 44, armor: 7, radius: 19, leak: 2, bounty: 6 },
   shoal: { name: '떼배', hp: 30, speed: 78, armor: 0, radius: 10, leak: 1, bounty: 2 },
-  whale: { name: '왕관고래', hp: 1050, speed: 33, armor: 13, radius: 32, leak: 8, bounty: 50 },
+  whale: {
+    name: '왕관고래',
+    hp: 1050,
+    speed: 33,
+    armor: 13,
+    radius: 32,
+    leak: 8,
+    bounty: 50,
+    stopOnReverse: true,
+    onSpawn: 'alarm',
+    onCast: { effect: 'Exposed', event: 'crown' },
+  },
 }
 export type Hull = keyof typeof hulls
-export type Formation = { at: number; lane: Lane; hull: Hull }
-const group = (lane: Lane, hull: Hull, count: number, at: number, interval: number): Formation[] =>
-  Array.from({ length: count }, (_, i) => ({ at: at + i * interval, lane, hull }))
 export const watches = [
   {
     name: '먼 바다의 불씨',
@@ -66,6 +119,7 @@ export const watches = [
 ]
 export const emplacements = {
   bolt: {
+    attack: 'Pierce',
     name: '작살탑',
     cost: 42,
     upgrade: 46,
@@ -75,6 +129,8 @@ export const emplacements = {
     text: '한 척의 갑주를 3초간 4 깎습니다.',
   },
   fire: {
+    attack: 'Ignite',
+    splash: 70,
     name: '불항아리',
     cost: 54,
     upgrade: 50,
@@ -84,6 +140,7 @@ export const emplacements = {
     text: '반경 70 안에 폭발하고 2초간 태웁니다.',
   },
   lens: {
+    aura: { effect: 'Focus', range: [22, 36] },
     name: '집광경',
     cost: 34,
     upgrade: 42,
@@ -92,10 +149,10 @@ export const emplacements = {
     delay: [0, 0],
     text: '주변 공격탑의 위력과 사거리를 늘립니다. 중첩됩니다.',
   },
-}
+} satisfies Defense['towers']
 export type TowerKind = keyof typeof emplacements
 export const buildings = Object.keys(emplacements) as TowerKind[]
-export const lensRange = [22, 36]
+export const lensRange = emplacements.lens.aura.range
 export const bellPrice = 3
 export const returnSeconds = 3
 export const horizon = 20

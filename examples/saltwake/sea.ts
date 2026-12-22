@@ -1,9 +1,7 @@
-import { beacon, channels, height, lanes, reefs, width, type Point } from './chart'
+import { beacon, channels, height, lanes, reefs, width, type Point, hulls, pointAt } from './content'
+import { type Projection, type Harbor, type Pulse, type Order } from './game'
 import { halo, lighthouse, local, mark, oval, plate, trail, type Brush } from './etching'
-import { hulls } from './fleets'
 import { battery, ship } from './models'
-import type { Projection } from './forecast'
-import { type Harbor, type Pulse, type Order } from './harbor'
 export type Focus = { order: Order; preview: Projection }
 const vertical = matchMedia('(max-aspect-ratio: 4/5) and (min-height: 610px)')
 function line(c: Brush, a: Point, b: Point, ink: string, w: number) {
@@ -32,7 +30,7 @@ function burst(c: Brush, f: Pulse, u: number, reduced: boolean) {
     const path = channels[f.lane]
     for (let i = 0; i < 9; i++) {
       const d = path.length * (1 - Math.min(1, u * 1.14)) + i * 11
-      const p = path.at(d)
+      const p = pointAt(path, d)
       halo(c, p, 59, '#68f7eb71')
       oval(c, p.x, p.y, 8 + i * 1.5, 18 + i * 2, '#0000', i % 2 ? color : '#66f8d6', 1.8)
     }
@@ -137,8 +135,8 @@ export function sea(canvas: HTMLCanvasElement) {
       }
       const offset = (((t * (reversed ? -130 : 39)) % 84) + 84) % 84
       for (let d = offset; d < path.length - 2; d += 84) {
-        const p = path.at(d),
-          q = path.at(d + 1)
+        const p = pointAt(path, d),
+          q = pointAt(path, d + 1)
         local(
           c,
           p,

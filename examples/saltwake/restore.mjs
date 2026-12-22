@@ -1,10 +1,12 @@
-import { upgradeSave } from './saves.ts'
 import assert from 'node:assert/strict'
 import { checkpoint, reference, restoreTrials } from '../../scripts/restore-trials.mjs'
-import { harbor } from './harbor.ts'
-import { watches } from './fleets.ts'
+import { harbor, upgradeSave } from './game.ts'
+import { watches } from './content.ts'
 
-const control = await reference(new URL('./harbor.ts', import.meta.url))
+const control = await reference(
+  new URL('./game.ts', import.meta.url),
+  new URL('./harbor.ts', import.meta.url),
+)
 const { voyage } = await reference(new URL('./pilots.ts', import.meta.url))
 restoreTrials(973, ({ seed, pick, at, compare }) => {
   const style = seed % 3 === 0 ? 'crossfire' : 'lens'

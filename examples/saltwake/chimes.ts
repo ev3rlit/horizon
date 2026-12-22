@@ -1,4 +1,4 @@
-import type { Pulse } from './harbor'
+import { type Pulse } from './game'
 export function chimes() {
   let context: AudioContext | undefined
   try {

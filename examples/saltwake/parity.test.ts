@@ -1,9 +1,9 @@
+import { type Lane } from './content'
+import { harbor, type Order } from './game'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { harbor, type Order } from './harbor'
 import { voyage, type Strategy } from './pilots'
-import type { Lane } from './chart'
 
 // Recorded against 7406f906. Hash all dynamic state, including the command
 // cursor and GAS clocks. The immutable game IR changes with the declaration.

@@ -1,6 +1,5 @@
-import { harbor } from './harbor'
-import { hulls, watches, type TowerKind } from './fleets'
-import { type Lane } from './chart'
+import { hulls, watches, type TowerKind, type Lane } from './content'
+import { harbor } from './game'
 export type Strategy = 'idle' | 'repeat' | 'crossfire' | 'lens'
 export function voyage(seed: number, style: Strategy, record = false) {
   const h = harbor(undefined, seed)

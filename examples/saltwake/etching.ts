@@ -1,5 +1,5 @@
+import { beacon, channels, height, lanes, reefs, width, type Lane, type Point } from './content'
 // Local, hand-drawn vector plates. Paths are expressed in chart units.
-import { beacon, channels, height, lanes, reefs, width, type Lane, type Point } from './chart'
 export type Brush = CanvasRenderingContext2D
 const paths = new Map<string, Path2D>()
 type Paint = string | CanvasGradient

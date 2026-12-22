@@ -1,8 +1,6 @@
-import { waterway } from './chart'
-import { buildings, emplacements, lensRange } from './fleets'
-import { preview } from './forecast'
+import { waterway, buildings, emplacements, lensRange } from './content'
+import { preview, type Harbor, type Order } from './game'
 import { icon } from './glyphs'
-import type { Harbor, Order } from './harbor'
 import type { Focus } from './sea'
 
 const text = (headline: string, tip: string) =>

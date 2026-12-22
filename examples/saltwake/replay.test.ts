@@ -1,11 +1,9 @@
+import { type Lane, hulls } from './content'
+import { harbor, type Harbor, rules, compileHarbor, plan, Return, Ring } from './game'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { harbor, type Harbor } from './harbor'
 import { inspectAbility, spells as s } from 'everlight-engine/gameplay'
-import { rules, compileHarbor, plan, Return, Ring } from './charter'
 import { voyage } from './pilots'
-import type { Lane } from './chart'
-import { hulls } from './fleets'
 const save = (h: Harbor) => JSON.parse(JSON.stringify(h.run.snapshot()))
 const signal = (s: Harbor) => s.state.towers.map((t) => [t.id, s.targets(t).map((b) => b.id)])
 const close = (h: Harbor) => {

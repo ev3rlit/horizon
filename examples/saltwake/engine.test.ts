@@ -1,7 +1,7 @@
+import { abilities, book, options, plan } from './game'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { compileGame } from 'everlight-engine/composition'
-import { abilities, book, options, plan } from './charter'
 
 // Only player inputs and the engine clock. No adapter, UI, pilot, or manual
 // world updates. Recompile the transported declaration, including its rules.

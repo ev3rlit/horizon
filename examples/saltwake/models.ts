@@ -1,6 +1,5 @@
+import { type Point, type Hull, type TowerKind } from './content'
 import { halo, mark, local, oval, vessel, type Brush } from './etching'
-import type { Point } from './chart'
-import type { Hull, TowerKind } from './fleets'
 const ink = '#071a2e',
   cream = '#fff2af',
   copper = '#c48244'

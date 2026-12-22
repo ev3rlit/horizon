@@ -1,11 +1,21 @@
+import {
+  lanes,
+  reefs,
+  height,
+  width,
+  waterway,
+  type Lane,
+  emplacements,
+  hulls,
+  stepSeconds,
+  watches,
+} from './content'
+import { harbor, type Harbor, type Order } from './game'
 import './style.css'
-import { harbor, type Harbor, type Order } from './harbor'
 import { chimes } from './chimes'
 import { sea } from './sea'
 import { cover } from './cover'
 import { setupOrders } from './orders'
-import { lanes, reefs, height, width, waterway, type Lane } from './chart'
-import { emplacements, hulls, stepSeconds, watches } from './fleets'
 import { icon, type Glyph } from './glyphs'
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
