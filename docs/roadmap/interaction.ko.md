@@ -38,9 +38,9 @@
 
 ## UI
 
-**현재 범위** — [Studio](../../src/studio/App.tsx)는 React와 [수치 입력 위젯](../../src/studio/Numeric.tsx)을 사용한다. 게임 IR에서 화면·월드 공간 UI를 구성하는 공통 프레임워크는 미확인이다.
+**2026-12-23 갱신** — [게임 UI 피처 설계](../features/ui/README.md)에서 씬과 독립적인 레이어, 페이지 이동, 모달, 상태·사건 바인딩과 월드 좌표 투영을 다룬다. 프로젝트가 화면 백엔드를 선택한다. 웹에서는 React DOM과 Tailwind CSS를 사용하는 경로를 [Saltwake 주문과 도움말](../features/ui/development.ko.md)로 검증할 계획이다.
 
-**게임 UI는 [React TSX와 Everlight 커스텀 렌더러](../design/react-renderer.ko.md)로 작성하는 방향을 검증한다.** React가 컴포넌트와 상태를 관리하고, 엔진이 UI 노드의 배치·입력·그리기를 맡는다. HUD와 월드 안의 계기판에서 같은 컴포넌트를 조합한다. 기존 Studio는 React DOM을 유지하며 게임 UI 미리보기에 게임과 같은 렌더러를 쓰는 것이 목표다.
+[기존 엔진 UI와 React 커스텀 렌더러](../game-ui.ko.md)는 화면 공간의 위젯과 바인딩을 제공한다. [초기 설계](../design/react-renderer.ko.md)의 월드 계기판과 아래의 패키지 목록은 장기 후보이며, 구현 범위와 제공 방식은 백엔드별로 정한다.
 
 ### UI 기반
 
@@ -62,7 +62,7 @@
 | `@engine/ui/binding` | `@engine/ui-binding` | 반응형 데이터 바인딩 |
 | `@engine/ui/input` | `@engine/ui-input` | 입력 및 이벤트 |
 | `@engine/ui/focus` | `@engine/ui-focus` | 포커스 관리 |
-| `@engine/ui/navigation` | `@engine/ui-navigation` | 키보드, 게임패드 탐색 |
+| `@engine/ui/navigation` | `@engine/ui-navigation` | 페이지 스택, 모달과 뒤로가기. 키보드·게임패드의 포커스 탐색과 연결 |
 | `@engine/ui/accessibility` | `@engine/ui-accessibility` | 접근성 |
 | `@engine/ui/localization` | `@engine/ui-localization` | 다국어 및 지역화 |
 

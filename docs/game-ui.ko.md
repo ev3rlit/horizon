@@ -1,5 +1,7 @@
 # 화면 노드와 React TSX
 
+이 문서는 현재 엔진 UI의 사용법을 설명합니다. 씬과 독립적인 화면 흐름과 React DOM·Tailwind CSS 연동 계획은 [게임 UI 피처 설계](features/ui/README.md)를 참고하세요.
+
 `everlight-engine/ui`는 게임 엔진의 메모리 화면입니다. 헤드리스에서도 배치·값 참조·버튼 탐색과 명령을 검사할 수 있습니다. TSX 연결부는 저장소의 [별도 어댑터](../src/game-ui/react.tsx)에 있습니다. 엔진 코어를 설치할 때 React를 가져오지 않습니다.
 
 ```tsx

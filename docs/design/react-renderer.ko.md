@@ -2,7 +2,9 @@
 
 [게임 UI 로드맵](../roadmap/interaction.ko.md#ui) · [오류 모델](error-model.ko.md) · [지속 개발 프롬프트](../engine-development-prompt.ko.md)
 
-**2026-12-20 설계안** — 게임 개발자는 React 컴포넌트를 TSX로 조합한다. React는 어떤 요소를 유지하고 변경할지 판단한다. Everlight는 그 결과를 엔진 UI 노드에 반영하고, 화면이나 게임 세계에 배치해 그린다. 이 문서의 게임 UI API는 제안이며 현재 저장소에는 커스텀 렌더러가 구현되어 있지 않다.
+**2026-12-20 초기 설계안** — 게임 개발자는 React 컴포넌트를 TSX로 조합한다. React는 어떤 요소를 유지하고 변경할지 판단한다. Everlight는 그 결과를 엔진 UI 노드에 반영하고, 화면이나 게임 세계에 배치해 그린다.
+
+2026-12-23 기준 화면 공간용 커스텀 렌더러의 구현 범위는 [사용 가이드](../game-ui.ko.md)에 정리했다. 백엔드 선택과 React DOM·Tailwind CSS 지원 계획은 [게임 UI 피처 설계](../features/ui/README.md)에서 다룬다.
 
 ## 개발자가 작성하는 화면
 
