@@ -71,12 +71,13 @@ function ground(scale: number) {
   }
   return base.canvas
 }
-function mark(c: Brush, cell: number, t: number) {
+function mark(c: Brush, cell: number, t: number, seal: HTMLCanvasElement) {
   const p = center(cell)
   local(c, p.x, p.y, () => {
     c.fillStyle = '#c7402320'
     c.fillRect(-55, -55, 110, 110)
-    stamp(c, 0, 0, 47 + Math.sin(t * 3) * 1.4, '#b93824af')
+    const r = 55 * (1 + (Math.sin(t * 3) * 1.4) / 47)
+    c.drawImage(seal, -r, -r, 2 * r, 2 * r)
     for (let i = 0; i < 4; i++)
       local(c, 0, 0, () => shape(c, 'M-7 -54L0 -43L7 -54Z', cinnabar), 1, (i * Math.PI) / 2)
     shape(c, 'M-25 -27L30 25L25 29L-29 -20ZM18 -23L-29 23L-23 26L29 -25Z', '#b8362375')
@@ -194,6 +195,9 @@ export function page(canvas: HTMLCanvasElement) {
   const scale = 2
   canvas.width = canvas.height = extent * scale
   const base = ground(scale)
+  const seal = layer(110 * scale, 110 * scale)
+  seal.scale(scale, scale)
+  stamp(seal, 55, 55, 47, '#b93824af')
   c.scale(scale, scale)
   function render(sheet: Painting, t: number, action?: Action, options: Order[] = []) {
     c.drawImage(base, 0, 0, 600, 600)
@@ -218,7 +222,7 @@ export function page(canvas: HTMLCanvasElement) {
         c.setLineDash([])
       }
     }
-    for (const pos of warnings.keys()) mark(c, pos, t)
+    for (const pos of warnings.keys()) mark(c, pos, t, seal.canvas)
     for (const pos of sheet.wells) pool(c, pos, t)
     if (beat?.kind === 'fold') axis(c, beat.axis, u)
     for (const option of options) guide(c, option, t)

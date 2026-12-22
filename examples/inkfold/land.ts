@@ -145,9 +145,10 @@ export function reeds(c: Brush, x: number, y: number, s: number) {
     s,
   )
 }
-export function scroll(w: number, h: number, opening = false) {
+// The moon sits behind the mountains. Keep the detailed, translucent ink
+// wash at viewport size while changing only the sky between pages.
+export function scroll(w: number, h: number, hills: HTMLCanvasElement, opening = false) {
   const c = layer(w, h)
-  const rnd = grain(93)
   const color = c.createLinearGradient(0, 0, 0, h)
   color.addColorStop(0, '#e3d2ae')
   color.addColorStop(0.46, '#f2e7cd')
@@ -156,6 +157,13 @@ export function scroll(w: number, h: number, opening = false) {
   c.fillRect(0, 0, w, h)
   const d = Math.min(w, h)
   moon(c, opening ? w * 0.68 : w * 0.1, opening ? h * 0.29 : h * 0.24, d * (opening ? 0.224 : 0.117))
+  c.drawImage(hills, 0, 0)
+  return c.canvas
+}
+export function mountains(w: number, h: number) {
+  const c = layer(w, h)
+  const rnd = grain(93)
+  const d = Math.min(w, h)
   ridge(c, w, h, h * 0.51, h * 0.34, 0.485, '#9a9c80', 17)
   ridge(c, w, h, h * 0.64, h * 0.4, 0.631, '#54786f', 40, 28)
   ridge(c, w, h, h * 0.75, h * 0.42, 0.324, '#315854', 31, 33)

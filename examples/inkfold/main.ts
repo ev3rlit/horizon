@@ -1,5 +1,6 @@
 import './style.css'
 import { tale, type Tale, type Turn, type Order, type Painting, type Beat } from './tale'
+import { bookmark, type Selection } from './bookmark'
 import { landscape } from './cover'
 import { side } from './grid'
 import { chapters } from './journey'
@@ -27,7 +28,8 @@ const tiles = Array.from({ length: side * side }, (_, i) => {
 id('cells').append(...tiles)
 let g: Tale | undefined,
   face = 'home'
-let pending: { order: Order; turn: Turn } | undefined
+let pending: Selection | undefined
+let saved: { data: string; page: ReturnType<typeof bookmark> } | undefined
 let playing: { turn: Turn; index: number; elapsed: number } | undefined
 let screen: Painting | undefined,
   available: Order[] = [],
@@ -42,6 +44,10 @@ function message(body: string) {
   messageUntil = Math.max(previous, performance.now()) + 2000
 }
 function switchTo(key: 'home' | 'play' | 'fork' | 'ending') {
+  if (face === 'fork' && key !== 'fork') {
+    button('choose').onclick = null
+    id('paths').replaceChildren()
+  }
   face = key
   for (const name of ['home', 'play', 'fork', 'ending']) show(name, name === key)
   const front = key === 'home' || key === 'ending'
@@ -121,7 +127,12 @@ function ready(game: Tale) {
     button(k).title = reason ?? '먹 하나로 학과 그림자의 위치를 뒤집습니다'
   }
 }
-function enter(next: Tale, peek?: Order, choice = -1) {
+function dropBookmark() {
+  saved?.page.game.run.dispose()
+  saved = undefined
+}
+function enter(next: Tale, peek?: Selection, choice = -1) {
+  dropBookmark()
   g?.run.dispose()
   g = next
   sound.reset()
@@ -129,7 +140,7 @@ function enter(next: Tale, peek?: Order, choice = -1) {
   lastFocus = undefined
   marked = choice
   ready(next)
-  if (peek && next.state.phase === 'turn') select(peek)
+  if (peek) preview(peek)
 }
 function select(order: Order) {
   if (!g || pending || playing || face !== 'play' || guide.open) return
@@ -140,11 +151,18 @@ function select(order: Order) {
   }
   const turn = g.preview(order)
   if (!turn) return
+  preview({ order, turn })
+}
+function preview(selection: Selection) {
+  const { order, turn } = selection
   show('note', false)
-  lastFocus = document.activeElement instanceof HTMLButtonElement ? document.activeElement : undefined
-  pending = { order, turn }
+  lastFocus =
+    document.activeElement instanceof HTMLButtonElement && !document.activeElement.hidden
+      ? document.activeElement
+      : undefined
+  pending = selection
   buttons('preview')
-  id('title').innerHTML = label(order, g)
+  id('title').innerHTML = label(order, g!)
   id('queue').innerHTML = timeline(turn)
   text('hint', summary(turn))
   button('confirm').focus({ preventScroll: true })
@@ -212,9 +230,38 @@ function openBook(items: boolean) {
 }
 id('help').onclick = () => openBook(false)
 id('pouch').onclick = () => openBook(true)
+function inspectSlot() {
+  dropBookmark()
+  try {
+    const data = localStorage.getItem(slot)
+    show('resume', !!data)
+    text('error', '')
+    if (!data) return
+    const page = bookmark(data)
+    saved = { data, page }
+    text('resume', '제' + (page.game.state.route.length + 1) + '장 이어 읽기')
+  } catch {
+    show('resume', false)
+    text('error', '저장한 여정을 열 수 없습니다. 첫 장부터 다시 시작하세요.')
+  }
+}
+// Prepare the chapter and the exact pending forecast after the cover has
+// painted. A click before idle, or a change from another tab, uses fresh data.
 try {
-  show('resume', !!localStorage.getItem(slot))
-} catch {}
+  if (localStorage.getItem(slot)) {
+    show('resume', true)
+    const prepare = () => {
+      if (face === 'home' && !saved) inspectSlot()
+    }
+    if ('requestIdleCallback' in window) requestIdleCallback(prepare, { timeout: 600 })
+    else setTimeout(prepare, 60)
+  }
+} catch {
+  text('error', '이 브라우저에서는 여정을 저장할 수 없습니다.')
+}
+window.addEventListener('storage', (e) => {
+  if (face === 'home' && (e.key === slot || e.key === null)) inspectSlot()
+})
 function save() {
   if (!g || playing || !['fork', 'play'].includes(face)) return
   try {
@@ -230,15 +277,13 @@ function save() {
 id('save').onclick = save
 id('resume').onclick = () => {
   try {
-    const raw = JSON.parse(localStorage.getItem(slot) ?? 'null')
-    if (!raw?.book) throw Error('empty')
-    const restored = tale(raw.book)
-    if (!['turn', 'cleared'].includes(restored.state.phase)) {
-      restored.run.dispose()
-      throw Error('finished')
-    }
-    enter(restored, raw.peek, Number.isInteger(raw.choice) ? raw.choice : -1)
+    const data = localStorage.getItem(slot)
+    if (!data) throw Error('Empty slot')
+    const read = saved?.data === data ? saved.page : bookmark(data)
+    if (read === saved?.page) saved = undefined
+    enter(read.game, read.pending, read.choice)
   } catch {
+    dropBookmark()
     text('error', '이 여정은 열 수 없습니다. 첫 장부터 다시 시작하세요.')
   }
 }
@@ -341,6 +386,7 @@ switchTo('home')
 raf = requestAnimationFrame(frame)
 function dispose() {
   cancelAnimationFrame(raf)
+  dropBookmark()
   g?.run.dispose()
   sound.dispose()
 }

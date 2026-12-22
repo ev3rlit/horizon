@@ -1,5 +1,5 @@
 import { type Brush, grain, ink, line, local, milk, paper, shape, spot, stamp } from './brush'
-import { scroll, pineTree } from './land'
+import { scroll, mountains, pineTree } from './land'
 
 const rust = '#b43922',
   jade = '#275044',
@@ -131,6 +131,7 @@ export function landscape(host: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const front = document.createElement('canvas')
   const c = front.getContext('2d')!
+  let hills: HTMLCanvasElement | undefined
   let mode = 'home',
     w = 0,
     h = 0
@@ -139,7 +140,8 @@ export function landscape(host: HTMLElement) {
     mode = setting
     w = innerWidth
     h = innerHeight
-    const back = scroll(w, h, mode !== 'play')
+    if (!hills || hills.width !== w || hills.height !== h) hills = mountains(w, h)
+    const back = scroll(w, h, hills, mode !== 'play')
     if (mode === 'home' || mode === 'won' || mode === 'dead') {
       const brush = back.getContext('2d')!
       const d = Math.min(w, h)
