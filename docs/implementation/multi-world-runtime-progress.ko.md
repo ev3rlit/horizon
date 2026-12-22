@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 04:09 KST · 4단계 통합 · 게임 탭, 두 에디터 뷰포트, CLI
+
+- 주소 고정과 권한 유지는 `f9183c4c`에 커밋했다. 실제 게임 탭의 에디터 열기로 `?sample=worlds`를 연다. 웹소켓이 끊기면 연결 종료를 표시한다. 브리지 없이 에디터를 연 경우에만 독립 실행한다. 월드·시점 선택, 수명, 언어·지표, 이력·그래프, 저장·복원·분기·재생·차이와 경로 제어가 같은 관리자에 연결된다.
+- 첫 통합 실행은 분기 주소를 받고 그 월드의 프레임이 도착하기 전 입력란이 초기화되어 **차이 보기**가 꺼졌다(`editor-real1/failure.txt`). 현재 월드 표시와 슬롯 선택 수명을 분리했다. 에디터 타입·프로덕션 빌드 후 `node tests/multi-world-editor.mjs` 종료 0(`editor-real2/`). 전투 25→42틱, 미리보기 0.966667→3.2초, 양쪽의 `world.transition` 오류와 대상 일치, 공격·방어 94/100, 두 복원 후 `game@7`, 별도 실행의 수동 진행을 확인했다. 모바일·데스크톱 캡처와 CLI 요청·응답을 보관했다.
+- 다음은 공개 스키마·설치본 소비자와 부하 측정, 최종 회귀 검증이다.
+
 ## 2026-12-23 03:59 KST · 4단계 · 에디터 선택 수명과 예제 연결 권한
 
 - 명령 결과 보강은 `f19b6e91`로 커밋했다. 독립 에디터도 게임과 같은 선언·시드·역할 바인딩을 쓴다. 뷰포트에 고정된 주소는 같은 이름의 새 인스턴스로 자동 이전하지 않는다.
@@ -112,7 +118,7 @@
 | 1 | 통과 · 정의와 인스턴스, 등록, 수명, 저장소, 시계, 동시 실행 | Multi-Instance Battle, World Lifecycle Test |
 | 2 | 통과 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
 | 3 | 통과 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
-| 4 | 관리 API·컨텍스트·프로파일러·CLI·로그 통과, 에디터 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
+| 4 | 통과 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
 | 5 | 코어, Node·Web 작업자 통과 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
 
 통합 예제, 브라우저, 배포 소비자, 측정과 최종 검증은 아직 실행 전이다.

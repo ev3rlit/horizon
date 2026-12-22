@@ -140,6 +140,12 @@ export async function onSite(name, test) {
     console.log(JSON.stringify({ directory, ...result }))
   } catch (error) {
     if (page && !page.isClosed()) {
+      for (const [i, tab] of page.context().pages().entries()) {
+        if (tab !== page)
+          await tab
+            .screenshot({ path: join(directory, 'failure-tab-' + i + '.png'), timeout: 5000 })
+            .catch(() => {})
+      }
       await page.screenshot({ path: join(directory, 'failure.png'), timeout: 5000 }).catch(() => {})
       await writeFile(
         join(directory, 'failure.txt'),
