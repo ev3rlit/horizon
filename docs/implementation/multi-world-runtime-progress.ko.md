@@ -1,0 +1,29 @@
+# 멀티 월드 런타임 진행 기록
+
+[실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
+
+## 2026-12-23 02:56 KST · 1단계 · 수명과 격리 검증
+
+- 설계 문서는 `a0ff3415`에 분리했다. 이후 사용자 요청에 따라 검증을 마친 월드 작업 단위만 로컬 커밋한다.
+- 첫 시험은 진입점 부재로 실패했고(`red-life.log`), 등록·정지·수동 진행·해제·재생성과 단독 대조를 구현했다. 정의는 동결하고 GamePlan을 재사용하며 실행마다 Simulation을 준비한다. 시각 0은 start에서만 진행한다. 핸들 원본의 동일성과 엔티티 세대를 함께 검사한다.
+- `npm run test:world-runtime` 4/4, 기준선 포함 54/54, 전용 타입 검사와 코어 선언 빌드 통과(`stage1.log`, `step1-regression.log`, `check1-core.log`). 100회 수명 반복, 재진입과 실패 격리를 검증했다. 루트 타입 검사 시점에는 별도 개발 중인 testing 모듈 누락 4건이 남았다(`check1-root.log`).
+- 다음은 `node --import tsx --test tests/multi-world-scenes.test.ts`로 씬 배치와 자원 수명을 재현한다.
+
+## 2026-12-23 02:51 KST · 기준선
+
+- 시작 커밋 `f08adb27`, Node.js 24.18.0, npm 11.16.0, Darwin arm64. 증거 경로는 `artifacts/multi-world-runtime/run.QDJhnPmF/`다. 기존 작업은 `baseline.status`, `baseline.stat`, `baseline.staged`에 구분했다. 특히 루트 패키지, 씬, 컨텍스트, 스키마, 예제와 기획 문서가 이미 변경되어 있다.
+- 명세 격리 예제 종료 0, 월드·런타임·씬·스냅샷 기준선 50/50 통과(`baseline.sh`, `baseline.log`). CLI와 에디터 타입 검사 통과, 컨텍스트 범위·반복 실험 22/22 통과(`pre-2.log`~`pre-4.log`).
+- 변경 전 `npm run check` 종료 1. `tests/context-transaction.test.ts`가 사용하는 transitions와 ResourceLease 미노출로 타입 오류 6건(`pre-1.log`). 기존 진행 중인 변경이므로 최종 검사에서 다시 확인한다.
+- 다음 명령은 `node --import tsx --test tests/multi-world.test.ts`다. 한 런타임 안에서 A의 수명과 B의 단독 결과를 비교한다.
+
+## 단계별 작업과 인수 상태
+
+| 단계 | 작업 | 인수 시험 |
+| --- | --- | --- |
+| 1 | 통과 · 정의와 인스턴스, 등록, 수명, 저장소, 시계, 동시 실행 | Multi-Instance Battle, World Lifecycle Test |
+| 2 | 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
+| 3 | 대기 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
+| 4 | 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
+| 5 | 대기 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
+
+통합 예제, 브라우저, 배포 소비자, 측정과 최종 검증은 아직 실행 전이다.
