@@ -61,6 +61,7 @@
     "test:network:browser": "node --import tsx tests/network-browser.mjs",
     "test:persistence:browser": "node tests/persistence-browser.mjs",
     "test:streaming:browser": "node --import tsx tests/streaming-browser.mjs",
+    "test:world-runtime": "node --import tsx --test tests/multi-world*.test.ts",
     "test:trials": "npm run build:core && node --import tsx --test tests/composition-trial*.test.ts && node tests/trials-node.mjs && node tests/trials-pool.mjs",
     "test:trials:browser": "npm run build:core && node tests/trials-browser.mjs",
     "test:streaming": "npm run build:core && node --import tsx --test tests/composition-streaming*.test.ts && node --expose-gc tests/subscription-lifetime.mjs && node --expose-gc tests/streaming-lifetime.mjs",
@@ -356,6 +357,10 @@
     "./streaming": {
       "types": "./dist/core/streaming/index.d.ts",
       "import": "./dist/core/streaming/index.js"
+    },
+    "./worlds": {
+      "types": "./dist/core/worlds/index.d.ts",
+      "import": "./dist/core/worlds/index.js"
     },
     "./trials": {
       "types": "./dist/core/trials/index.d.ts",
