@@ -216,3 +216,55 @@ test('large discarded intervals saturate the metric without corrupting future sa
     live.close()
   }
 })
+
+test('discarding missed time never discards a turn owed by the shared scheduler', () => {
+  const live = compileWorlds({
+    version: 1,
+    definitions: [{ id: 'stage', game: arena, clock: { hz: 10 }, execution: { catchUp: 'discard' } }],
+  }).create()
+  try {
+    const worlds = ['C', 'B', 'A'].map((id) => live.instantiate('stage', id))
+    for (const h of worlds) live.start(h)
+    for (let i = 0; i < 30; i++) {
+      assert.deepEqual(live.advance(0.1, 'virtual', { maxSteps: 1 }), [])
+      assert.equal(live.inspect(worlds[2 - (i % 3)]).steps, 1 + Math.floor(i / 3))
+    }
+    for (const h of worlds) {
+      assert.equal(live.inspect(h).steps, 10)
+      assert.equal(live.profile(h).discardedUs, 2e6)
+      assert.equal(live.profile(h).lagUs, 0)
+    }
+  } finally {
+    live.close()
+  }
+})
+
+test('a scaled clock exceeding its range identifies the affected owner and leaves its peers schedulable', () => {
+  const live = compileWorlds({
+    version: 1,
+    definitions: [
+      { id: 'fast', game: arena, clock: { scale: 1000 } },
+      { id: 'normal', game: arena, execution: { maxSteps: 1 } },
+    ],
+  }).create()
+  try {
+    const fast = live.instantiate('fast', 'A')
+    const normal = live.instantiate('normal', 'B')
+    live.start(fast)
+    live.start(normal)
+    const before = live.snapshot(fast)
+    const [failure] = live.advance(10_000_000)
+    assert.equal(failure.code, 'world.time')
+    assert.deepEqual(failure.path, ['definitions', 0, 'clock'])
+    assert.equal(failure.context.id, fast.id)
+    assert.equal(failure.context.generation, fast.generation)
+    assert.equal(failure.context.committed, false)
+    assert.equal(live.profile(fast).errors, 1)
+    assert.deepEqual(live.snapshot(fast), before)
+    assert.equal(live.inspect(normal).steps, 1)
+    assert.deepEqual(live.advance(0.001), [])
+    assert.equal(live.inspect(fast).steps, 60)
+  } finally {
+    live.close()
+  }
+})
