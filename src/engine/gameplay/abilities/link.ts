@@ -6,7 +6,8 @@ import { EngineFault, issue, type SourcePath } from '../../result.js'
 import { checkTree } from '../../declarations.js'
 import { referenceSchema, type Ref, type DataValue, type Game } from '../../composition/schema.js'
 import { CommandError, fail, synchronous, record } from './contracts.js'
-import { DefinitionRegistry } from './definitions.js'
+import { DefinitionRegistry, type AttributeDefinition } from './definitions.js'
+import { AttributeModel } from './attributes.js'
 import { Calculations, type CalculationExtensions } from './extensions.js'
 import { extensionId } from './tags.js'
 import { createGasProfiles, GAS_PROFILES, type GasProfile } from './profiles/index.js'
@@ -190,7 +191,6 @@ export function linkContent(
   const definitions = prepared ?? new DefinitionRegistry()
   const locations = new Map<string, number>()
   for (const [i, input] of data.definitions.entries()) {
-    const value = record(input)
     if (!prepared) {
       const result = definitions.prepare(input)
       if (result.status !== 'Succeeded') {
@@ -198,6 +198,7 @@ export function linkContent(
         return problem(error.code, ['definitions', i, ...splitPath(error.path ?? '')])
       }
     }
+    const value = record(input)
     locations.set(String(value.kind) + '.' + value.id + '.data', i)
   }
   try {
@@ -231,20 +232,38 @@ export function linkContent(
       if (actors.has(actor.id)) problem('DuplicateActor', [...where, 'id'])
       const attributes = new Set<string>()
       actors.set(actor.id, attributes)
-      for (const [j, id] of actor.attributes.entries()) {
+      // Model each installation boundary in the same order as open(). An
+      // ability can spend an earlier grant, never one from a later kit.
+      const rows: AttributeDefinition[] = []
+      const paths = new Map<string, SourcePath>()
+      const add = (id: string, at: SourcePath) => {
         const group = definitions.find('AttributeSet', id)
-        if (group?.kind !== 'AttributeSet')
-          return problem('UnknownDefinition', [...where, 'attributes', j])
-        for (const a of group.data.attributes) {
-          if (attributes.has(a.id)) problem('DuplicateAttribute', [...where, 'attributes', j])
+        if (group?.kind !== 'AttributeSet') return problem('UnknownDefinition', at)
+        for (const [k, a] of group.data.attributes.entries()) {
+          if (attributes.has(a.id)) problem('DuplicateAttribute', at)
           attributes.add(a.id)
+          rows.push(a)
+          paths.set(a.id, [
+            'definitions',
+            locations.get('AttributeSet.' + id + '.data')!,
+            'data',
+            'attributes',
+            k,
+          ])
         }
       }
-      for (const [j, id] of actor.sets.entries())
-        if (!definitions.find('AbilitySet', id)) problem('UnknownDefinition', [...where, 'sets', j])
-      for (const [j, id] of actor.grants.entries()) {
+      const verify = (at: SourcePath) => {
+        try {
+          new AttributeModel(rows)
+        } catch (error) {
+          if (!(error instanceof CommandError)) throw error
+          const item = error.path && rows.find((a) => a.maximumAttribute === error.path)
+          problem(error.code, item ? [...paths.get(item.id)!, 'maximumAttribute'] : at)
+        }
+      }
+      const grant = (id: string, at: SourcePath) => {
         const d = definitions.find('Ability', id)
-        if (d?.kind !== 'Ability') return problem('UnknownDefinition', [...where, 'grants', j])
+        if (d?.kind !== 'Ability') return problem('UnknownDefinition', at)
         for (const [k, cost] of d.data.costs.entries())
           if (!attributes.has(cost.attribute))
             problem('MissingAttribute', [
@@ -256,6 +275,17 @@ export function linkContent(
               'attribute',
             ])
       }
+      actor.attributes.forEach((id, j) => add(id, [...where, 'attributes', j]))
+      verify([...where, 'attributes'])
+      for (const [j, id] of actor.sets.entries()) {
+        const at = [...where, 'sets', j]
+        const set = definitions.find('AbilitySet', id)
+        if (set?.kind !== 'AbilitySet') return problem('UnknownDefinition', at)
+        for (const group of set.data.attributes) add(group, at)
+        if (set.data.attributes.length) verify(at)
+        for (const entry of set.data.abilities) grant(entry.definition, at)
+      }
+      actor.grants.forEach((id, j) => grant(id, [...where, 'grants', j]))
     }
     for (const [i, sample] of data.samples.entries()) {
       if (!actors.has(sample.actor)) problem('UnknownActor', ['samples', i, 'actor'])
@@ -265,7 +295,12 @@ export function linkContent(
     }
     for (const [i, route] of data.inputs.entries()) {
       if (!actors.has(route.actor)) problem('UnknownActor', ['inputs', i, 'actor'])
-      definitions.tags.check(route.event)
+      try {
+        definitions.tags.check(route.event)
+      } catch (error) {
+        if (!(error instanceof CommandError)) throw error
+        problem(error.code, ['inputs', i, 'event'])
+      }
     }
     dependencies.unshift(definitions.dependencies(data.inputs))
     const merged = (key: keyof ProcessorDependencies) => [
@@ -295,17 +330,6 @@ export function linkContent(
           'data',
           ...splitPath(address.slice(prefix.length)),
         ])
-    for (const [i, input] of data.definitions.entries()) {
-      const value = record(input),
-        fields = record(value.data)
-      if (
-        value.kind === 'Ability' &&
-        typeof fields.implementation === 'object' &&
-        record(fields.implementation).id === address
-      )
-        return problem(error.code, ['definitions', i, 'data', 'implementation', 'id'])
-      if (fields.cooldown === address) return problem(error.code, ['definitions', i, 'data', 'cooldown'])
-    }
     return problem(error.code, ['definitions', ...splitPath(address)])
   }
 }

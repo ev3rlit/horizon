@@ -802,6 +802,11 @@ export class DefinitionRegistry {
     validateEffect: (definition: EffectDefinition) => void = () => {},
   ): Result<void> {
     return boundary(() => {
+      const linked = <K extends Definition['kind']>(kind: K, id: string, path: string) => {
+        const value = this.find(kind, id)
+        if (!value) fail('UnknownDefinition', path)
+        return value as Extract<Definition, { kind: K }>
+      }
       const check = (ref: ExtensionReference, path: string) => {
         try {
           validateExtension(ref)
@@ -826,11 +831,13 @@ export class DefinitionRegistry {
           if (d.data.spendPolicy) check(d.data.spendPolicy, `Ability.${d.id}.data.spendPolicy`)
           if (typeof d.data.canCancel !== 'boolean')
             check(d.data.canCancel, `Ability.${d.id}.data.canCancel`)
-          if (!abilityIds.has(d.data.implementation)) fail('UnknownExtension', d.data.implementation)
+          if (!abilityIds.has(d.data.implementation))
+            fail('UnknownExtension', `Ability.${d.id}.data.implementation.id`)
           if (d.data.cooldown) {
-            const effect = this.effect(d.data.cooldown)
+            const path = `Ability.${d.id}.data.cooldown`
+            const effect = linked('Effect', d.data.cooldown, path)
             if (effect.data.durationType === 'Instant' || effect.data.grantedTags.length === 0)
-              fail('InvalidCooldown')
+              fail('InvalidCooldown', path)
           }
         }
       for (const d of this.#values.values()) {
@@ -845,7 +852,9 @@ export class DefinitionRegistry {
           for (const [field, m] of magnitudes)
             if (m?.kind === 'Custom') check(m.extension, `Effect.${d.id}.data.${field}.extension`)
           if (d.data.stacking.key) check(d.data.stacking.key, `Effect.${d.id}.data.stacking.key`)
-          for (const a of d.data.grantedAbilities) this.ability(a.definition)
+          d.data.grantedAbilities.forEach((a, i) =>
+            linked('Ability', a.definition, `Effect.${d.id}.data.grantedAbilities[${i}].definition`),
+          )
         }
         if (d.kind === 'AttributeSet')
           for (const [i, a] of d.data.attributes.entries())
@@ -853,23 +862,33 @@ export class DefinitionRegistry {
               check(ref, `AttributeSet.${d.id}.data.attributes[${i}].rules[${j}]`),
             )
         if (d.kind === 'AbilitySet') {
-          d.data.attributes.forEach((id) => this.get('AttributeSet', id))
-          d.data.abilities.forEach((a) => this.ability(a.definition))
-          d.data.effects.forEach((e) => this.effect(e.definition))
+          const path = `AbilitySet.${d.id}.data`
+          d.data.attributes.forEach((id, i) => linked('AttributeSet', id, `${path}.attributes[${i}]`))
+          d.data.abilities.forEach((a, i) =>
+            linked('Ability', a.definition, `${path}.abilities[${i}].definition`),
+          )
+          d.data.effects.forEach((e, i) =>
+            linked('Effect', e.definition, `${path}.effects[${i}].definition`),
+          )
         }
       }
       const checked = new Set<string>(),
         visiting = new Set<string>()
-      const visit = (effect: EffectDefinition) => {
+      const visit = (effect: EffectDefinition, at: string) => {
         if (checked.has(effect.id)) return
-        if (visiting.has(effect.id)) fail('EffectChainCycle', effect.id)
+        if (visiting.has(effect.id)) fail('EffectChainCycle', at)
         visiting.add(effect.id)
-        for (const child of effect.data.followUps) visit(this.effect(child.effect))
-        if (effect.data.stacking.overflowEffect) visit(this.effect(effect.data.stacking.overflowEffect))
+        const edge = (id: string, field: string) => {
+          const path = `Effect.${effect.id}.data.${field}`
+          visit(linked('Effect', id, path), path)
+        }
+        effect.data.followUps.forEach((child, i) => edge(child.effect, `followUps[${i}].effect`))
+        if (effect.data.stacking.overflowEffect)
+          edge(effect.data.stacking.overflowEffect, 'stacking.overflowEffect')
         visiting.delete(effect.id)
         checked.add(effect.id)
       }
-      for (const d of this.#values.values()) if (d.kind === 'Effect') visit(d)
+      for (const d of this.#values.values()) if (d.kind === 'Effect') visit(d, d.id)
       for (const d of this.#values.values())
         if (d.kind === 'Effect')
           for (const [field, m] of [
