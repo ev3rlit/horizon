@@ -9,7 +9,7 @@ import {
   game,
   type Processor,
 } from '../../src/engine/composition/index.js'
-import { AbilityRuntime, gameplay } from '../../src/engine/gameplay/index.js'
+import { AbilityRuntime, gameplay, effect } from '../../src/engine/gameplay/index.js'
 
 const abilities = AbilityRuntime.processor()
 const clock = gameplay({ definitions: [], actors: [{ id: 'Clock', attributes: [] }] })
@@ -104,5 +104,41 @@ test('a busy simulation rejects a sub-tick advance without banking the refused d
   assert.equal(results[0].status, 'Rejected')
   assert.equal(results[0].stateCommitted, false)
   assert.equal(run.processor(abilities).correction, 0)
+  run.dispose()
+})
+
+test('a far future finite deadline cannot expire while preflighting an ordinary tick', () => {
+  const content = gameplay({
+    definitions: [effect('LongWinter', { duration: Number.MAX_VALUE, grantedTags: ['Snow'] })],
+    actors: [{ id: 'Valley', attributes: [] }],
+  })
+  const run = compileGame(content, { processors: [abilities] }).create()
+  const service = run.processor(abilities)
+  const valley = service.actor('Valley')
+  assert.equal(service.advance(0.125).status, 'Succeeded')
+  assert.equal(valley.apply('LongWinter').status, 'Succeeded')
+  let calls = 0
+  assert.equal(valley.scheduleTask(Number.MAX_VALUE, () => calls++).status, 'Succeeded')
+  assert.equal(service.advance(0.125).status, 'Succeeded')
+  // gas-ts 0.5.0 produced [0, 1] here. The eight-ulp tolerance itself
+  // overflowed before the final multiply by epsilon.
+  assert.deepEqual([valley.snapshot().effects.length, calls], [1, 0])
+  assert.equal(valley.readTagCount('Snow'), 1)
+  run.dispose()
+})
+test('clock overflow guards skip dormant owners until a local scale actually approaches overflow', (t) => {
+  const run = plan.create()
+  const service = run.processor(abilities)
+  const owner = service.actor('Clock')
+  const probe = t.mock.method(Object.getPrototypeOf(owner) as typeof owner, 'localTimeAt')
+  run.advanceTo(1)
+  assert.equal(probe.mock.callCount(), 0)
+  assert.equal(owner.setTimeScale(Number.MAX_VALUE).status, 'Succeeded')
+  assert.equal(service.advance(0.25).status, 'Succeeded')
+  const base = owner.time
+  const overflow = service.advance(2)
+  assert.notEqual(overflow.status, 'Succeeded')
+  assert.equal(run.tick, 1_250_000)
+  assert.equal(owner.time, base)
   run.dispose()
 })

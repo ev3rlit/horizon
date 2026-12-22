@@ -6,7 +6,12 @@ import { clamp } from './attributes.js'
 /** Shared by deadline preflight and committed execution. A period at the
  * expiration boundary still observes the current stack and captured view. */
 export function reached(now: number, due: number) {
-  return now >= due || due - now <= Math.max(Math.abs(now), Math.abs(due)) * 8 * Number.EPSILON
+  // Scale epsilon first. Multiplying MAX_VALUE by eight overflows, making
+  // every distant deadline (including idle clock guards) appear due.
+  return (
+    now >= due ||
+    (Number.isFinite(due) && due - now <= Math.max(Math.abs(now), Math.abs(due)) * (8 * Number.EPSILON))
+  )
 }
 interface TimedTransition {
   kind: 'Period' | 'Expire'
