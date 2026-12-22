@@ -1,7 +1,8 @@
 import type { CompileOptions } from '../composition/algebra.js'
 import type { SourcePath } from '../result.js'
 import { assertion, expressions, invalid } from './checks.js'
-import type { CalculationTest, TestCaseResult } from './schema.js'
+import type { Recorder } from './report.js'
+import type { CalculationTest } from './schema.js'
 
 /** All rows share an expression plan. Slots are bound in declaration order,
  * so neither a stage nor its contract can read a value from a later stage. */
@@ -48,7 +49,8 @@ export function linkCalculation(spec: CalculationTest, base: SourcePath, options
   return spec.rows.map(({ id, inputs }, i) => ({
     id: spec.id,
     path: [...base, 'rows', i],
-    execute(row: TestCaseResult) {
+    execute(current: Recorder) {
+      const { row } = current
       row.rowId = id
       row.inputs = inputs
       const values = { ...inputs }
@@ -56,10 +58,10 @@ export function linkCalculation(spec: CalculationTest, base: SourcePath, options
       for (const step of steps) {
         const value = step.compute(context)
         values[step.id] = value
-        row.trace.push({ stage: step.id, values: { [step.id]: value } })
-        for (const verify of step.checks) verify(row, { stage: step.id, values })
+        current.record({ stage: step.id, values: { [step.id]: value } })
+        for (const verify of step.checks) verify(current, { stage: step.id, values })
       }
-      for (const verify of final) verify(row, { values })
+      for (const verify of final) verify(current, { values })
     },
   }))
 }

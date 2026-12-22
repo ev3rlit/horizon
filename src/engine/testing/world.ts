@@ -5,10 +5,31 @@ import { keyOf } from '../composition/model.js'
 import { advanceReplay } from '../composition/recording.js'
 import type { Ref } from '../composition/schema.js'
 import { compileGameResult } from '../composition/simulation.js'
-import type { SourcePath } from '../result.js'
+import type { EngineIssue, SourcePath } from '../result.js'
 import type { Unit } from '../units/catalog.js'
 import { assertion, expressions, invalid, unwrap } from './checks.js'
-import type { TestCaseResult, WorldTest } from './schema.js'
+import type { Recorder } from './report.js'
+import type { TestFrame, WorldTest } from './schema.js'
+
+function checkRejection(code: string, keys: string[], path: SourcePath) {
+  return ({ row, fail }: Recorder, frame: TestFrame, error?: EngineIssue) => {
+    row.checks++
+    const point = { tick: frame.tick!, cursor: frame.cursor!, path }
+    if (error?.kind !== 'rejection' || error.code !== code)
+      fail({
+        ...point,
+        code: 'test.rejection',
+        expected: code,
+        actual: error?.code ?? 'accepted',
+        ...(error && { error }),
+      })
+    for (const target of keys) {
+      const expected = frame.before![target],
+        actual = frame.values[target]
+      if (actual !== expected) fail({ ...point, code: 'test.changed', target, expected, actual })
+    }
+  }
+}
 
 export function linkWorld(spec: WorldTest, base: SourcePath, options: CompileOptions) {
   const game = unwrap(compileGameResult(spec.game, options), [...base, 'game'])
@@ -16,7 +37,7 @@ export function linkWorld(spec: WorldTest, base: SourcePath, options: CompileOpt
   const fields = new Map<string, Ref>()
   const units = new Map<string, Unit>()
   const indexed = new Set<string>()
-  const compiler = expressions(options, (ref, path) => {
+  function bind(ref: Ref, path: SourcePath) {
     if (!ref.entity || !game.has(ref)) invalid('test.reference', path)
     if (!indexed.has(ref.entity)) {
       for (const field of game.fields(ref.entity)) {
@@ -24,30 +45,40 @@ export function linkWorld(spec: WorldTest, base: SourcePath, options: CompileOpt
       }
       indexed.add(ref.entity)
     }
-    fields.set(keyOf(ref), ref)
-  })
+    const key = keyOf(ref)
+    fields.set(key, ref)
+    if (fields.size > 128) invalid('test.columns', path)
+    return key
+  }
+  const compiler = expressions(options, bind)
   const types = dimensions((ref) => (ref.kind === 'ref' ? units.get(keyOf(ref)) : undefined))
+  const rejections = new Set<number>()
   const checks = spec.checks.map((item, index) => {
     const path = [...base, 'checks', index]
-    if (item.kind === 'after' && item.input >= replay.ir.inputs.length)
+    if ('input' in item && item.input >= replay.ir.inputs.length)
       invalid('test.input', [...path, 'input'])
+    if (item.kind === 'rejection') {
+      if (rejections.has(item.input)) invalid('test.duplicate', [...path, 'input'])
+      rejections.add(item.input)
+      const keys = item.unchanged.map((ref, i) => bind(ref, [...path, 'unchanged', i]))
+      return { path, item, verify: checkRejection(item.code, keys, path) }
+    }
     const verify = assertion(compiler, item.condition, path)
     types.predicate(item.condition, [...path, 'condition'])
-    return {
-      path,
-      item,
-      verify,
-    }
+    return { path, item, verify }
   })
-  if (fields.size > 128) invalid('test.columns', [...base, 'checks'])
-  return (row: TestCaseResult) => {
+  return (current: Recorder) => {
+    const { row, fail, record } = current
     row.seed = replay.ir.seed
     const sim = replay.prepare()
     try {
       const seen = new Set<number>()
       const readers = Array.from(fields, ([key, ref]) => ({ key, read: sim.reader(ref) }))
+      let complete = false
       for (const { tick, error, inputs } of advanceReplay(sim, replay.schedule, [...fields.values()])) {
         const cursor = sim.replayCursor
+        const settled = sim.nextTick !== tick
+        complete = tick === replay.schedule.endTick && settled && error?.kind !== 'invariant'
         const frames = inputs?.length
           ? inputs
           : [
@@ -57,23 +88,46 @@ export function linkWorld(spec: WorldTest, base: SourcePath, options: CompileOpt
                 values: Object.fromEntries(readers.map(({ key, read }) => [key, read()])),
               },
             ]
-        if (error) row.failures.push({ code: 'test.unhandled', path: base, tick, cursor, error })
         for (const frame of frames) {
-          row.trace.push(frame)
+          const last = frame.cursor === cursor
+          const problem = last ? error : undefined
+          const inputError = problem?.context.source === 'input' && inputs?.length ? problem : undefined
+          record(frame)
+          if (problem && !(inputError && rejections.has(cursor - 1))) {
+            const path = inputError
+              ? [...base, 'recording', 'inputs', cursor - 1]
+              : [...base, 'game', ...problem.path]
+            fail({
+              code: problem.kind === 'invariant' ? 'test.interrupted' : 'test.unhandled',
+              path,
+              tick,
+              cursor,
+              error: problem,
+            })
+          }
           for (const [i, { item, verify }] of checks.entries()) {
-            if (
-              item.kind === 'at' &&
-              (ticks(item.at) !== tick || frame.cursor !== cursor || sim.nextTick === tick)
-            )
-              continue
-            if (item.kind === 'after' && (!inputs?.length || item.input !== frame.cursor - 1)) continue
+            if (item.kind === 'at' && (ticks(item.at) !== tick || !last || !settled)) continue
+            if ('input' in item && (!inputs?.length || item.input !== frame.cursor - 1)) continue
             seen.add(i)
-            verify(row, frame)
+            verify(current, frame, inputError)
           }
         }
       }
-      for (const [i, check] of checks.entries()) {
-        if (!seen.has(i)) row.failures.push({ code: 'test.missing', path: check.path })
+      if (!complete && !row.failures.some((f) => f.code === 'test.interrupted'))
+        fail({
+          code: 'test.interrupted',
+          path: [...base, 'recording'],
+          tick: sim.tick,
+          cursor: sim.replayCursor,
+        })
+      for (const [i, { item, path }] of checks.entries()) {
+        if (!seen.has(i))
+          fail({
+            code: 'test.missing',
+            path,
+            ...(item.kind === 'at' && { tick: ticks(item.at) }),
+            ...('input' in item && { cursor: item.input + 1 }),
+          })
       }
     } finally {
       sim.dispose()

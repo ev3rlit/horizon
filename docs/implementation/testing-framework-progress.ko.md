@@ -30,3 +30,9 @@
 - `tests/testing-world.test.ts`의 B2 세 시험으로 같은 틱에 체력 100 → −30 → 50으로 변하는 반례를 재현했다. 기존 프레임 끝 관측에서는 통과로 오판했다(`b2-red.log`). `src/engine/composition/{simulation,recording}.ts`의 선택적 `inputSampler`가 발행 묶음을 유지한 채 입력 직전과 직후의 지정 열을 복사한다. 같은 자료를 재생 및 디버거에서 읽을 수 있다.
 - `src/engine/testing/`의 불변식은 각 입력 직후를, `expectAfter`는 0부터 센 입력 한 건을, `expectAt`은 해당 틱의 마지막 관측을 검사한다. 틱 사이·입력 내부 단계는 관측하지 않는다. 구독 전달과 스냅샷 동일성, 롤백 후 관측기 무효화도 확인했다.
 - 신규·리플레이·실험·스냅샷 시험 종료 코드 0, 통과 27, 실패·건너뜀 0(`b2.log`). 독립 타입 검사 종료 코드 0. 다음은 `node --import tsx --test tests/testing-failures.test.ts`로 B3을 확인한다.
+
+### B3 · 실행과 판정의 실패 구분
+
+- `tests/testing-failures.test.ts`의 B3 네 시험을 추가했다. `src/engine/testing/report.ts`와 실행 계획이 명령별 거부 종류·코드·보호 상태, 미처리 오류, 관측 누락, 실행 중단과 취소를 구분한다. 전달할 결과가 한도를 넘으면 성공한 일부 행을 반환하지 않는다. 누락된 행과 프레임을 결과 스키마로 검출한다.
+- 신규·실패 전파·실험 시험 종료 코드 0, 통과 28, 실패·건너뜀 0(`b3-regression.log`). 전체 `npm run check` 재실행도 종료 코드 0(`check-b3.log`)이다.
+- 다음은 `node --import tsx --test tests/testing-fixtures.test.ts`로 C1~C3의 컨텍스트 격리와 시계 경계, 정리를 확인한다.

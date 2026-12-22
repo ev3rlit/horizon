@@ -3,7 +3,8 @@ import { calculation, clock } from '../composition/calculation.js'
 import { keyOf } from '../composition/model.js'
 import type { Condition, Expression, Ref } from '../composition/schema.js'
 import { EngineFault, issue, type Result, type SourcePath } from '../result.js'
-import type { TestCaseResult, TestFrame } from './schema.js'
+import type { Recorder } from './report.js'
+import type { TestFrame } from './schema.js'
 
 export function unwrap<T>(result: Result<T>, base: SourcePath): T {
   if (result.ok) return result.value
@@ -53,7 +54,7 @@ export function assertion(
   stagePath?: SourcePath,
 ) {
   const accepts = compiler.condition(condition, [...path, 'condition'])
-  return (row: TestCaseResult, frame: TestFrame) => {
+  return ({ row, fail }: Recorder, frame: TestFrame) => {
     row.checks++
     if (accepts({ tick: frame.tick ?? 0, payload: 0, values: frame.values })) return
     const { tick, cursor } = frame
@@ -65,7 +66,7 @@ export function assertion(
         : undefined
     const expected = direct ? operand(condition.right, frame) : undefined
     const actual = direct ? operand(condition.left, frame) : undefined
-    row.failures.push({
+    fail({
       code: 'test.mismatch',
       path,
       condition,

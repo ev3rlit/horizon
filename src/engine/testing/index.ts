@@ -1,12 +1,13 @@
 import type { CompileOptions } from '../composition/algebra.js'
-import { freeze, walkData } from '../declarations.js'
 import { asIssue, attempt } from '../result.js'
 import { invalid } from './checks.js'
 import { linkCalculation } from './calculation.js'
-import { readTests, type TestCaseResult, type TestReport } from './schema.js'
+import { reporter, type RunOptions } from './report.js'
+import { readTests, type TestReport } from './schema.js'
 import { linkWorld } from './world.js'
 
 export * from './schema.js'
+export type { RunOptions } from './report.js'
 
 export function compileTests(source: unknown, options: CompileOptions = {}) {
   const ir = readTests(source)
@@ -18,27 +19,41 @@ export function compileTests(source: unknown, options: CompileOptions = {}) {
     if (spec.kind === 'calculation') return linkCalculation(spec, path, options)
     return [{ id: spec.id, path, execute: linkWorld(spec, path, options) }]
   })
-  function run(id?: string): TestReport {
+  function run(selection: string | RunOptions = {}): TestReport {
+    const settings = typeof selection === 'string' ? { id: selection } : selection
+    const { id } = settings
     if (id !== undefined && !ids.has(id)) invalid('test.unknown', ['id'])
-    const cases: TestCaseResult[] = []
+    const report = reporter(settings)
     for (const plan of plans) {
       if (id !== undefined && id !== plan.id) continue
-      const row: TestCaseResult = { id: plan.id, status: 'passed', checks: 0, trace: [], failures: [] }
+      const current = report.begin(plan.id, plan.path)
       try {
-        plan.execute(row)
+        current.check()
+        plan.execute(current)
+        current.check()
       } catch (error) {
-        row.failures.push({ code: 'test.interrupted', path: plan.path, error: asIssue(error) })
+        const reason = asIssue(error)
+        if (reason.code === 'test.reportLimit') throw error
+        const cancelled = reason.kind === 'cancelled'
+        if (cancelled) current.row.status = 'cancelled'
+        current.fail({
+          code: cancelled ? 'test.cancelled' : 'test.interrupted',
+          path: reason.path.length ? reason.path : plan.path,
+          error: reason,
+        })
       }
-      if (row.failures.length) row.status = 'failed'
-      cases.push(row)
+      report.end(current.row, plan.path)
     }
-    const passed = cases.every((row) => row.status === 'passed')
-    walkData(cases)
-    return freeze({ version: 1, kind: 'testReport', passed, cases })
+    return report.finish()
   }
   return Object.freeze({ ir, run })
 }
 export type TestPlan = ReturnType<typeof compileTests>
 export const compileTestsResult = (source: unknown, options?: CompileOptions) =>
   attempt(() => compileTests(source, options), 'compile', 'test.invalid')
-export const runTests = (source: unknown, id?: string) => compileTests(source).run(id)
+export const runTests = (source: unknown, selection?: string | RunOptions) =>
+  compileTests(source).run(selection)
+export function executeTests(source: unknown, options?: RunOptions) {
+  const plan = compileTestsResult(source)
+  return plan.ok ? attempt(() => plan.value.run(options), 'runtime', 'test.failed') : plan
+}

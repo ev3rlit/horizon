@@ -8,12 +8,14 @@ import {
   conditionSchema,
   expressionSchema,
   gameSchema,
+  referenceSchema,
   scalar,
   timeUnit,
   type Condition,
   type Expression,
   type Seconds,
   type Game,
+  type Ref,
 } from '../composition/schema.js'
 
 const everyFrame = z.strictObject({ kind: z.literal('invariant'), condition: conditionSchema })
@@ -23,7 +25,13 @@ const inputCheck = z.strictObject({
   input: z.int().nonnegative(),
   condition: conditionSchema,
 })
-const check = z.discriminatedUnion('kind', [everyFrame, instant, inputCheck])
+const rejection = z.strictObject({
+  kind: z.literal('rejection'),
+  input: z.int().nonnegative(),
+  code: errorCode,
+  unchanged: z.array(referenceSchema).min(1).max(128),
+})
+const check = z.discriminatedUnion('kind', [everyFrame, instant, inputCheck, rejection])
 const gameDefinition: z.ZodType<Game> = gameSchema
 const world = z.strictObject({
   kind: z.literal('world'),
@@ -92,6 +100,16 @@ export const expectAfter = (input: number, condition: Condition): z.infer<typeof
   input,
   condition,
 })
+export const expectRejection = (
+  input: number,
+  code: string,
+  ...unchanged: Part<Ref>[]
+): z.infer<typeof rejection> => ({
+  kind: 'rejection',
+  input,
+  code,
+  unchanged: unchanged.flat(),
+})
 export function worldTest(
   id: string,
   game: Game,
@@ -140,15 +158,34 @@ const row = z.strictObject({
   status: z.enum(['passed', 'failed', 'cancelled']),
   seed: z.uint32().optional(),
   checks: index,
+  frames: index,
   trace: z.array(frame),
   failures: z.array(failure),
 })
-export const testReportSchema = z.strictObject({
-  kind: z.literal('testReport'),
-  version: z.literal(1),
-  passed: z.boolean(),
-  cases: z.array(row).min(1),
-})
+export const testReportSchema = z
+  .strictObject({
+    kind: z.literal('testReport'),
+    version: z.literal(1),
+    total: z.int().positive(),
+    passed: z.boolean(),
+    cases: z.array(row).min(1),
+  })
+  .superRefine((report, ctx) => {
+    if (
+      report.total !== report.cases.length ||
+      report.passed !== report.cases.every((item) => item.status === 'passed')
+    )
+      ctx.addIssue({ code: 'custom', path: ['cases'], message: 'Inconsistent test summary' })
+    for (const [i, item] of report.cases.entries()) {
+      const pass = item.status === 'passed'
+      if (
+        item.frames !== item.trace.length ||
+        pass !== (item.failures.length === 0) ||
+        (pass && (!item.frames || !item.checks))
+      )
+        ctx.addIssue({ code: 'custom', path: ['cases', i], message: 'Incomplete test result' })
+    }
+  })
 export type TestFrame = z.infer<typeof frame>
 export type TestFailure = z.infer<typeof failure>
 export type TestCaseResult = z.infer<typeof row>
