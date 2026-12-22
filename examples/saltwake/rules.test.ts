@@ -1,11 +1,21 @@
-import { game, harbor, rules, compileHarbor, Return, plan, options, book, program } from './game'
+import {
+  module as harborRules,
+  derive,
+  preview,
+  harbor,
+  rules,
+  compileHarbor,
+  Return,
+  plan,
+  options,
+  book,
+  program,
+} from './game'
 import { compileGame, rows } from 'everlight-engine/composition'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spells as s } from 'everlight-engine/gameplay'
 import { credit, every, insertStage, lt } from '@everlight/compose'
-import { defense, forecast, open } from '@everlight/compose/defense'
-import { loadout } from './abilities'
 
 test('replacing only a grant changes both quote and acceptance without spending a command on preview', () => {
   const lock = s.effect('ShortRest', s.duration(s.seconds(2)), s.grantTag('Cooldown.Short'))
@@ -120,7 +130,7 @@ test('loading v1 records retains full plan validation and never edits the origin
 
 test('a derived north tide restores one echo per second in predictions and resumed play only', () => {
   const tide = insertStage(
-    game.module,
+    harborRules,
     'after',
     'Movement',
     'TideGift',
@@ -130,22 +140,22 @@ test('a derived north tide restores one echo per second in predictions and resum
       rows.when(lt(rows.view('flow', 'north'), 0), [credit('Beacon', 'Echo', 1, 6)]),
     ),
   )
-  const extra = defense(game.config, loadout, JSON.parse(JSON.stringify(tide)))
-  for (const variant of [extra, game]) {
-    const h = open(variant)
+  const extra = derive(JSON.parse(JSON.stringify(tide)))
+  for (const variant of [extra, plan]) {
+    const h = harbor(undefined, 73, variant)
     try {
       h.start()
       h.tick()
       const order = { op: 'ring', lane: 'north' } as const
       const before = h.run.snapshot()
-      const projection = forecast(h, order, 40)
+      const projection = preview(h, order, 40)
       assert.deepEqual(h.run.snapshot(), before)
-      assert.equal(projection.energy, variant === extra ? 2 : 0)
+      assert.equal(projection.echo, variant === extra ? 2 : 0)
       assert.ok(h.order(order))
-      const resumed = open(variant, JSON.parse(JSON.stringify(h.run.snapshot())))
+      const resumed = harbor(JSON.parse(JSON.stringify(h.run.snapshot())), 73, variant)
       try {
         for (let i = 0; i < 40; i++) resumed.tick()
-        assert.equal(resumed.base.read('Echo'), projection.energy)
+        assert.equal(resumed.light.read('Echo'), projection.echo)
       } finally {
         resumed.run.dispose()
       }

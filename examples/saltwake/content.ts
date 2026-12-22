@@ -1,5 +1,4 @@
-import { path, type Point } from '@everlight/compose'
-import { group, type Defense } from '@everlight/compose/defense'
+import { path, series, type Point } from '@everlight/compose'
 export { distance, pointAt, type Point } from '@everlight/compose'
 
 export type Lane = 'north' | 'south'
@@ -64,6 +63,8 @@ export const hulls = {
   },
 }
 export type Hull = keyof typeof hulls
+const group = (lane: Lane, unit: Hull, count: number, start: number, step: number) =>
+  series(count, start, step, { lane, unit })
 export const watches = [
   {
     name: '먼 바다의 불씨',
@@ -119,37 +120,48 @@ export const watches = [
 ]
 export const emplacements = {
   bolt: {
-    attack: 'Pierce',
     name: '작살탑',
+    text: '한 척의 갑주를 3초간 4 깎습니다.',
     cost: 42,
     upgrade: 46,
     range: [158, 178],
     power: [17, 29],
     delay: [0.7, 0.55],
-    text: '한 척의 갑주를 3초간 4 깎습니다.',
+    attack: 'Pierce',
   },
   fire: {
-    attack: 'Ignite',
-    splash: 70,
     name: '불항아리',
+    text: '반경 70 안에 폭발하고 2초간 태웁니다.',
     cost: 54,
     upgrade: 50,
     range: [154, 168],
     power: [13, 19],
     delay: [1.35, 1.1],
-    text: '반경 70 안에 폭발하고 2초간 태웁니다.',
+    attack: 'Ignite',
+    splash: 70,
   },
   lens: {
-    aura: { effect: 'Focus', range: [22, 36] },
     name: '집광경',
+    text: '주변 공격탑의 위력과 사거리를 늘립니다. 중첩됩니다.',
     cost: 34,
     upgrade: 42,
     range: [258, 302],
     power: [5, 9],
     delay: [0, 0],
-    text: '주변 공격탑의 위력과 사거리를 늘립니다. 중첩됩니다.',
+    aura: { effect: 'Focus', range: [22, 36] },
   },
-} satisfies Defense['towers']
+} satisfies Record<
+  string,
+  {
+    name: string
+    text: string
+    cost: number
+    upgrade: number
+    range: [number, number]
+    power: [number, number]
+    delay: [number, number]
+  } & ({ attack: string; splash?: number } | { aura: { effect: string; range: [number, number] } })
+>
 export type TowerKind = keyof typeof emplacements
 export const buildings = Object.keys(emplacements) as TowerKind[]
 export const lensRange = emplacements.lens.aura.range
@@ -157,3 +169,4 @@ export const bellPrice = 3
 export const returnSeconds = 3
 export const horizon = 20
 export const stepSeconds = 1 / horizon
+export const interval = Math.round(stepSeconds * 1e6)

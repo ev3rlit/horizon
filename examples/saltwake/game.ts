@@ -1,102 +1,233 @@
+import { z } from 'zod'
+import { compileGame, game as combine, records, rows } from 'everlight-engine/composition'
+import { AbilityRuntime, gameplay, gameplayPorts, type GameplayContent } from 'everlight-engine/gameplay'
+import { compose, lower, eq, speculate, type Module } from '@everlight/compose'
+import { rules } from './abilities'
+import { orders } from './commands'
+import { chart, voyage, phase } from './voyage'
 import {
-  defense,
-  open,
-  forecast,
-  type Defense,
-  type Forecast,
-  type Order as Command,
-  type Pulse as Notice,
-} from '@everlight/compose/defense'
-import { loadout } from './abilities'
-import {
-  beacon,
-  channels,
-  reefs,
+  buildings,
   hulls,
-  emplacements,
+  lanes,
+  reefs,
   watches,
+  pointAt,
+  interval,
   horizon,
-  stepSeconds,
   returnSeconds,
+  type Lane,
+  type Hull,
+  type Point,
 } from './content'
-export { Return, Ring } from './abilities'
+export { rules, Ring, Return } from './abilities'
 
-const config = {
-  id: 'Harbor',
+const species = z.enum(Object.keys(hulls) as Hull[])
+const count = z.int().nonnegative(),
+  identity = z.int().positive()
+const ship = z.strictObject({
+  id: identity,
+  lane: z.enum(lanes),
+  d: z.number().nonnegative(),
+  hull: species,
+})
+const post = z.strictObject({
+  id: identity,
+  spot: count.max(reefs.length - 1),
+  kind: z.enum(buildings),
+  tier: z.union([z.literal(0), z.literal(1)]),
+  priority: z.enum(['near', 'strong']),
+  tally: count,
+})
+const voyageSeed = z.int().positive().max(999999)
+const orderSchema = z.discriminatedUnion('op', [
+  ship.pick({ lane: true }).extend({ op: z.literal('ring') }),
+  post.pick({ spot: true, kind: true }).extend({ op: z.literal('build') }),
+  post.pick({ spot: true, id: true }).extend({ op: z.enum(['priority', 'upgrade', 'sell']) }),
+])
+export type Order = z.infer<typeof orderSchema>
+export type Ship = z.infer<typeof ship>
+export type Tower = z.infer<typeof post>
+const storage = records(
+  'Harbor',
+  1,
+  z
+    .strictObject({
+      seed: voyageSeed,
+      phase: z.enum(['plan', 'sailing', 'paused', 'victory', 'loss']),
+      watch: count.max(watches.length - 1),
+      departure: count,
+      sent: count,
+      fleet: z.array(ship).max(256),
+      towers: z.array(post).max(reefs.length),
+      kills: count,
+      escaped: count,
+      bells: count,
+      lastBreach: species.nullable(),
+    })
+    .refine(
+      (s) =>
+        new Set(s.towers.map((t) => t.spot)).size === s.towers.length &&
+        new Set([...s.fleet, ...s.towers].map((t) => t.id)).size === s.fleet.length + s.towers.length,
+    ),
+)
+export const abilities = AbilityRuntime.processor()
+export const book = rows.rules(storage, {
+  ...gameplayPorts(abilities),
+  pointAt: rows.port('query', {}, 2, () => pointAt),
+  parseOrder: rows.port('query', {}, 1, () => (input: unknown) => orderSchema.safeParse(input).data),
+})
+export const options = { processors: [abilities, book] }
+const initial = {
+  phase: 'plan' as const,
   seed: 73,
-  interval: Math.round(stepSeconds * 1e6),
-  limits: { seed: 999999, units: 256 },
-  keys: {
-    units: 'fleet',
-    species: 'hull',
-    wave: 'watch',
-    uses: 'bells',
-    running: 'sailing',
-    cast: 'ring',
-  } as const,
-  events: { start: 'launch', warning: 'brace', defeat: 'sink', breach: 'arrival', reward: 'harvest' },
-  base: { id: 'Beacon', attributes: 'Lantern', health: 8, position: beacon },
-  routes: channels,
-  sites: reefs,
-  units: hulls,
-  towers: emplacements,
-  waves: watches,
-  attributes: {
-    route: 'Current',
-    unit: 'Hull',
-    armor: 'Plate',
-    velocity: 'Flow',
-    auraTag: 'Lens.Active',
-  },
-  economy: {
-    currency: 'Silver',
-    balance: 98,
-    energy: 'Echo',
-    initial: 3,
-    capacity: 6,
-    refund: 0.65,
-    receipt: 'Harbor.Paid',
-  },
-  combat: { warning: 0.82, minDamage: 1 },
-  schedule: {
-    scales: [0.9, 1, 1.1],
-    swap: { pair: ['north', 'south'], seedFactor: 11, waveFactor: 7, modulus: 5, threshold: 3 },
-  },
-  rewards: { everyKills: 5, waveFunds: 18, waveEnergy: 1 },
-  labels: {
-    invalid: '명령 형식이 올바르지 않습니다',
-    terminal: '이미 끝난 항해입니다',
-    waiting: '함대가 진입하면 종을 울릴 수 있어요',
-    empty: '이 물길에는 배가 없어요',
-    locked: '종이 아직 울리고 있어요',
-    blocked: '종을 울릴 수 없어요',
-    occupied: '이미 건물이 있어요',
-    missing: '이미 사라진 건물입니다',
-    maxed: '최고 단계입니다',
-    passive: '집광경은 포대를 지원합니다',
-    denied: '구매할 수 없어요',
-    energy: ['종소리 ', '개가 필요해요'],
-    funds: ['은화 ', '개 부족'],
-  },
-} satisfies Defense
-
-export const game = defense(config, loadout)
-export const { book, options, plan, abilities, rules, program, compile: compileHarbor } = game
-export type Order = Command<typeof config>
-export type Pulse = Notice<typeof config>
-
-export function harbor(snapshot?: unknown, seed = config.seed, compiled = plan) {
-  const h = open(game, upgradeSave(snapshot), seed, compiled)
-  return Object.assign(h, { light: h.base, ring: h.cast })
+  watch: 0,
+  departure: 0,
+  sent: 0,
+  kills: 0,
+  escaped: 0,
+  bells: 0,
+  lastBreach: null,
+  fleet: [],
+  towers: [],
+}
+export const module = compose(chart, orders, voyage)
+const lowerHarbor = (source: Module) => lower(source, { interval, active: eq(phase, 'sailing') })
+export const program = lowerHarbor(module)
+export function compileHarbor(content: GameplayContent = rules, world = program) {
+  return compileGame(combine(gameplay(content), book.declare(initial, world)), options)
+}
+export const plan = compileHarbor()
+export const derive = (source: Module) => compileHarbor(rules, lowerHarbor(source))
+export type Pulse = {
+  kind: string
+  p: Point
+  lane?: Lane
+  from?: Point
+  value?: number
+  target?: number
+  source?: number
+}
+type Formation = { at: number; lane: Lane; hull: Hull }
+export function harbor(snapshot?: unknown, seed = initial.seed, compiled = plan) {
+  const run =
+    snapshot === undefined
+      ? compiled.create({ seed: voyageSeed.parse(seed) })
+      : compiled.restore(upgradeSave(snapshot))
+  const api = run.processor(abilities),
+    session = run.processor(book),
+    state = session.state
+  const light = api.actor('Beacon')
+  const actor = (id: number) => {
+    const current = api.resolveSystem(id)
+    if (!current) throw Error('Unregistered fleet member ' + id)
+    return current
+  }
+  const order = (raw: Order) => session.command('order', raw)
+  const ring = (lane: Lane) => order({ op: 'ring', lane })
+  return {
+    state,
+    compiled,
+    run,
+    api,
+    light,
+    actor,
+    order,
+    ring,
+    base: light,
+    cast: ring,
+    events: session.events as Pulse[],
+    start: () => session.command('start'),
+    pause: () => session.command('pause'),
+    tick: () => session.step(),
+    terminal: () => session.read('terminal') as boolean,
+    view: (lane: Lane) => session.read('flow', lane) as number,
+    towerAt: (spot: number) => session.read('towerAt', spot) as Tower | undefined,
+    health: (ship: Ship) => session.read('health', ship) as number,
+    cooldown: () => session.read('cooldown') as number,
+    projections: (tower: Tower) => session.read('projections', tower) as Tower[],
+    targets: (tower: Tower) => session.read('targets', tower) as Ship[],
+    position: (ship: Ship) => session.read('position', ship) as Point,
+    progress: (ship: Ship) => session.read('progress', ship) as number,
+    quote(raw: Order) {
+      const { command, price, reason } = session.read('quote', raw) as {
+        command: Order | undefined
+        price: number
+        reason: string | null
+      }
+      return { command, price, reason: reason ?? undefined }
+    },
+    get units() {
+      return state.fleet
+    },
+    get arrivals() {
+      return session.read('arrivals') as Formation[]
+    },
+  }
 }
 export type Harbor = ReturnType<typeof harbor>
-export type Projection = Omit<Forecast, 'paths' | 'energy'> & {
-  landfalls?: Forecast['paths']
+export type Projection = {
+  price: number
+  range: number
+  power: number
+  reason?: string
+  targets: number[]
+  landfalls?: { from: Point; to: Point }[]
+  threats?: number
   echo?: number
+  prevented?: number
 }
-export function preview(h: Harbor, o: Order): Projection {
-  const { paths, energy, ...rest } = forecast(h, o, horizon * returnSeconds)
-  return paths ? { ...rest, landfalls: paths, echo: energy } : rest
+export function preview(h: Harbor, raw: Order, steps = horizon * returnSeconds): Projection {
+  if (!Number.isSafeInteger(steps) || steps < 0) throw Error('Invalid forecast horizon')
+  const { command: o, price, reason } = h.quote(raw)
+  const facts: Projection = { price, range: 0, power: 0, reason, targets: [] }
+  if (!o) return facts
+  if (
+    reason &&
+    (o.op === 'ring' || (o.op === 'build' ? !!h.towerAt(o.spot) : o.id !== h.towerAt(o.spot)?.id))
+  )
+    return facts
+  const save = h.run.snapshot()
+  return speculate(
+    () => harbor(save, h.state.seed, h.compiled),
+    (fork) => {
+      const copy = fork()
+      // An unaffordable tower can still be inspected. Credit is confined to
+      // the throwaway branch and never changes whether confirmation is legal.
+      if (reason && facts.price > copy.light.read('Silver')) copy.light.setBase('Silver', facts.price)
+      if (o.op === 'sell') {
+        facts.range = copy.actor(o.id).read('Reach')
+        facts.power = copy.actor(o.id).read('Power')
+        return facts
+      }
+      if (!copy.order(o)) return facts
+      if (o.op === 'ring') {
+        const rival = fork()
+        for (const test of [copy, rival]) {
+          if (test.state.phase === 'paused') test.pause()
+          for (let i = 0; i < steps; i++) test.tick()
+        }
+        facts.landfalls = h.state.fleet
+          .filter((b) => b.lane === o.lane)
+          .flatMap((b) => {
+            const end = copy.state.fleet.find((other) => other.id === b.id)
+            return end ? [{ from: h.position(b), to: copy.position(end) }] : []
+          })
+        facts.threats = copy.state.fleet.length
+        facts.echo = copy.light.read('Echo')
+        facts.prevented = copy.light.read('Health') - rival.light.read('Health')
+      } else {
+        const tower = copy.towerAt(o.spot)!
+        const self = copy.actor(tower.id)
+        facts.range = self.read('Reach')
+        facts.power = self.read('Power')
+        facts.targets =
+          tower.kind === 'lens'
+            ? copy.state.towers.filter((t) => copy.projections(t).includes(tower)).map((t) => t.id)
+            : copy.targets(tower).map((b) => b.id)
+      }
+      return facts
+    },
+  )
 }
 
 // Recognize the exact serialized release of the old static rules (f9e4aa14).
