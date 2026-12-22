@@ -35,6 +35,27 @@ const peek = () =>
       dash: get('#dash b'),
     }
   })
+async function keyboardPanel() {
+  const focus = () =>
+    run.page.evaluate(() => {
+      const active = document.activeElement
+      if (!active?.closest('[role=dialog]')) return 'outside'
+      return active.id || active.getAttribute('role') || active.tagName
+    })
+  await press('Escape')
+  await advance(0)
+  assert.equal((await peek()).title, '일시정지')
+  log({ pauseFocus: await focus() })
+  await capture('pause-keys')
+  assert.notEqual(await focus(), 'outside')
+  for (const key of ['Tab', 'Tab', 'Shift+Tab']) {
+    await press(key)
+    assert.equal(await focus(), 'again')
+  }
+  await press('Enter')
+  await advance(0)
+  assert.ok(await run.page.locator('#hint').isVisible())
+}
 async function saveAndReturn(name) {
   const before = await peek()
   await click('#save')
@@ -52,6 +73,19 @@ async function saveAndReturn(name) {
   assert.equal(await run.page.evaluate(() => window.playback.audio.started), 0)
   log({ restored: after })
   await capture(name + '-loaded')
+  if (name === 'choice') {
+    await press('Space')
+    await advance(0)
+    assert.deepEqual(await peek(), after)
+    await press('Shift+Tab')
+    assert.equal(await run.page.evaluate(() => document.activeElement?.id), 'save')
+    await press('Tab')
+    assert.equal(
+      await run.page.evaluate(() => document.activeElement?.matches('.choices button:first-child')),
+      true,
+    )
+    await capture('choice-keys')
+  }
 }
 async function retry() {
   await click('#again')
@@ -303,6 +337,7 @@ try {
   assert.equal(await run.page.locator('#sound').getAttribute('aria-label'), '소리 켜기')
   await click('#sound')
   assert.equal(await run.page.locator('#sound').getAttribute('aria-label'), '소리 끄기')
+  await keyboardPanel()
   await fight()
   if (!measuring) {
     await retry()

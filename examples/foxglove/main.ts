@@ -153,7 +153,7 @@ function panel() {
       : s.mode === 'victory'
         ? '숲을 지켜냈어요'
         : '여정이 끝났어요'
-  overlay.innerHTML = `<section role="dialog" aria-modal="true" aria-label="${title}">
+  overlay.innerHTML = `<section role="dialog" tabindex="-1" aria-modal="true" aria-label="${title}">
  <div class="eyebrow">${picking ? 'LEVEL ' + (s.stats.read('level') + 1) : 'FOXGLOVE'}</div>
  <h1>${title}</h1>
  ${
@@ -173,6 +173,9 @@ function panel() {
  }
  ${(paused || picking) && s.frame ? '<button id="save" aria-live="polite">여기까지 저장</button>' : ''}
  </section>`
+  // Announce the dialog before the player picks a blessing. No action
+  // is preselected, so pressing Space to dash cannot accept a card.
+  overlay.querySelector<HTMLElement>('[role="dialog"]')!.focus({ preventScroll: true })
   if ($('save')) $('save').onclick = save
   if (picking) {
     overlay.querySelectorAll<HTMLButtonElement>('.choices button').forEach(
@@ -265,6 +268,15 @@ function feedback(events: Effect[]) {
     label.onanimationend = () => label.remove()
   }
 }
+overlay.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab' || e.altKey || e.metaKey || e.ctrlKey) return
+  const choices = Array.from(overlay.querySelectorAll<HTMLButtonElement>('button:enabled'))
+  if (!choices.length) return
+  e.preventDefault()
+  const index = choices.findIndex((el) => el === document.activeElement)
+  const next = e.shiftKey ? (index <= 0 ? choices.length - 1 : index - 1) : (index + 1) % choices.length
+  choices[next].focus()
+})
 window.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return
   const key = e.code

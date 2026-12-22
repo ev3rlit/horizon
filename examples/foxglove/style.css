@@ -48,6 +48,10 @@ button:hover {
 button:active {
   translate: 0 2px;
 }
+/* Initial focus announces the dialog. Only actionable controls get a ring. */
+#overlay [role='dialog'][tabindex='-1']:focus {
+  outline: none;
+}
 button:focus-visible {
   outline: 3px solid white;
   outline-offset: 4px;

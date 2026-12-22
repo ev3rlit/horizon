@@ -66,12 +66,14 @@ btn('save').onclick = () => {
 }
 function close(message?: string) {
   const spot = selection
+  const order = menu?.focus?.order
   menu?.clear()
   selection = -1
   id('orders').hidden = true
   id('bridge').hidden = false
   if (message) toast(message)
   if (spot >= 0) btn('reef-' + spot).focus({ preventScroll: true })
+  else if (order?.op === 'ring') btn(order.lane).focus({ preventScroll: true })
   status = ''
   if (game) update(game)
 }
@@ -173,6 +175,13 @@ btn('resume').onclick = () => {
 btn('again').onclick = () => enter(harbor(undefined, game!.state.seed))
 btn('other').onclick = () => enter(harbor(undefined, (game!.state.seed % 999999) + 1))
 ending.oncancel = (e) => e.preventDefault()
+function focusOrder() {
+  if (!menu?.focus) return
+  const primary = btn('confirm')
+  const selected = id('orders').querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+  const target = primary.disabled ? (selected ?? btn('cancel')) : primary
+  target.focus({ preventScroll: true })
+}
 window.addEventListener('keydown', (e) => {
   if (e.repeat && (e.code === 'Space' || e.code === 'Enter')) e.preventDefault()
   if (e.repeat || e.metaKey || e.altKey || e.ctrlKey || guide.open) return
@@ -184,14 +193,13 @@ window.addEventListener('keydown', (e) => {
   const digit = Number(e.key)
   if (menu?.focus) {
     if (e.code === 'Escape') close()
-    else if (
-      e.code === 'Enter' &&
-      (!(e.target instanceof HTMLButtonElement) || !id('orders').contains(e.target))
-    ) {
+    else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault()
       btn('confirm').click()
-    } else if (digit >= 1 && digit <= 3)
+    } else if (digit >= 1 && digit <= 3) {
       id('orders').querySelectorAll<HTMLButtonElement>('[data-pick]')[digit - 1]?.click()
+      focusOrder()
+    }
   } else if (
     e.code === 'Space' &&
     !(e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible'))
@@ -199,9 +207,13 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault()
     start()
   } else if (e.code === 'KeyP' || (e.code === 'Escape' && game.state.phase !== 'plan')) start()
-  else if (digit >= 1 && digit <= 8) pick(digit - 1)
-  else if (e.code === 'KeyQ') toll('north')
-  else if (e.code === 'KeyE') toll('south')
+  else if (digit >= 1 && digit <= 8) {
+    pick(digit - 1)
+    focusOrder()
+  } else if (e.code === 'KeyQ' || e.code === 'KeyE') {
+    toll(e.code === 'KeyQ' ? 'north' : 'south')
+    focusOrder()
+  }
 })
 function finish(g: Harbor) {
   const won = g.state.phase === 'victory',
