@@ -310,7 +310,7 @@ async function workers(steps) {
   const timed = runs.filter((r) => r.phase === 'timed')
   const parallel = timed.filter((r) => r.parallel)
   const jobs = parallel.flatMap((r) => r.lanes)
-  assert.ok(jobs.every((r) => r.reused))
+  assert.ok(jobs.every((r) => r.reused && r.reusedSnapshot))
   return {
     steps,
     jobs: config.jobs,

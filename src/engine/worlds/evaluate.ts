@@ -22,6 +22,7 @@ export type WorldRun = Readonly<{
   elapsedMs: number
   computeMs: number
   reused: boolean
+  reusedSnapshot: boolean
 }>
 export type EvaluationReport = Readonly<{ elapsedMs: number; results: ReplayResult[]; runs: WorldRun[] }>
 
@@ -79,7 +80,15 @@ export async function evaluateWorlds(
         const t = performance.now()
         results.push(local.replay(saved, replay))
         const elapsedMs = performance.now() - t
-        runs.push({ id, thread: 0, slot: 0, reused: false, elapsedMs, computeMs: elapsedMs })
+        runs.push({
+          id,
+          thread: 0,
+          slot: 0,
+          reused: false,
+          reusedSnapshot: false,
+          elapsedMs,
+          computeMs: elapsedMs,
+        })
         continue
       }
       const tasks = []
