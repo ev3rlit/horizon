@@ -2,7 +2,7 @@
 
 Everlight 게임 선언을 검증하고, 입력을 재생해 상태를 조사하고, 변경안을 검토한 뒤 저장하는 Node.js 24용 CLI와 명령 서비스다. 기본 명령은 Studio, 브라우저, GPU, 데몬 없이 실행된다.
 
-[명령 예제](guides/commands.ko.md) · [SDK와 확장](guides/sdk.ko.md) · [전체 예제 스크립트](examples/walkthrough.sh) · [작업별 안내](#작업별-예제)
+[명령 예제](guides/commands.ko.md) · [실행 중인 멀티 월드](guides/live-world.ko.md) · [SDK와 확장](guides/sdk.ko.md) · [전체 예제 스크립트](examples/walkthrough.sh) · [작업별 안내](#작업별-예제)
 
 ## 첫 조회
 
