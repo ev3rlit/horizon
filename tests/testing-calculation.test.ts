@@ -157,3 +157,15 @@ test('A1: V8 observes no simulation or rendering calls while evaluating a table'
     session.disconnect()
   }
 })
+
+test('A1: a pre-cancelled table still identifies every selected row', () => {
+  const report = runTests(suite(table()), { signal: AbortSignal.abort() })
+  assert.deepEqual(
+    report.cases.map((row) => [row.rowId, row.status, row.checks]),
+    [
+      ['hit', 'cancelled', 0],
+      ['blocked', 'cancelled', 0],
+      ['over', 'cancelled', 0],
+    ],
+  )
+})

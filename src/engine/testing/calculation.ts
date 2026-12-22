@@ -53,6 +53,7 @@ export function linkCalculation(spec: CalculationTest, base: SourcePath, options
       const { row } = current
       row.rowId = id
       row.inputs = inputs
+      current.check()
       const values = { ...inputs }
       const context = { tick: 0, payload: 0, values }
       for (const step of steps) {

@@ -5,7 +5,7 @@ import { dimensions } from '../composition/calculation.js'
 import { keyOf } from '../composition/model.js'
 import { advanceReplay } from '../composition/recording.js'
 import type { Ref } from '../composition/schema.js'
-import type { EngineIssue, SourcePath } from '../result.js'
+import { asIssue, type EngineIssue, type SourcePath } from '../result.js'
 import type { Unit } from '../units/catalog.js'
 import { assertion, expressions, invalid } from './checks.js'
 import type { Recorder } from './report.js'
@@ -99,6 +99,7 @@ export function linkWorld(
   return (current: Recorder) => {
     const { row, fail, record } = current
     row.seed = replay.ir.seed
+    current.check()
     const sim = replay.prepare(current.observers)
     try {
       const seen = new Set<number>()
@@ -160,7 +161,12 @@ export function linkWorld(
           })
       }
     } finally {
-      sim.dispose()
+      try {
+        sim.dispose()
+      } catch (error) {
+        // Keep an exception already in flight (notably cancellation).
+        fail({ code: 'test.cleanup', path: [...base, 'game'], error: asIssue(error, 'effect') })
+      }
     }
   }
 }

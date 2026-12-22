@@ -48,3 +48,9 @@
 - `tests/testing-time.test.ts`의 C2 두 시험은 10초 버프의 0·9·10·11초 값과 만료 횟수, 초당 네 차례 일어나는 수확의 매 틱 값과 사건을 검사한다. 1초와 0.125초 관측 격자에서 관측 수는 5와 9이고 수확 수는 모두 4다. 잘못된 만료 기대 횟수 2에는 실제 1을 보고한다.
 - `src/engine/testing/{schema,report,world}.ts`에 실험과 같은 사건 스키마, `expectCount`, 발행 묶음의 마지막 관측 위치, 누락·예산 검사를 추가했다. 최초 미구현 종료 코드 1(`c2-red.log`), 타입 검사와 관련 회귀 종료 코드 0, 통과 46, 실패·건너뜀 0(`c2-regression.log`).
 - 다음 명령은 `node --import tsx --test tests/testing-lifecycle.test.ts`다.
+
+### C3 · 자원 소유와 정리 실패
+
+- `tests/testing-lifecycle.test.ts`의 C3 네 시험이 버전과 의존성이 선언된 가짜 프린터로 성공·불일치·실행 오류·취소 뒤의 구독, 예약 출력, 실행기와 대체 의존성 해제를 검사한다. 구독자가 없는 재생과 관측을 켠 실행의 스냅샷·난수·출력 순서를 비교했다.
+- 정리 오류가 취소를 덮고, 사전 취소 시 행 ID와 시드가 누락되는 실패를 먼저 확인했다(`c3-red.log`, `c3-identity-red.log`). `src/engine/testing/{index,calculation,world}.ts`에서 원 판정과 `test.cleanup`을 함께 보고하고 취소한 행도 식별한다.
+- 독립 타입 검사와 관련 회귀 종료 코드 0, 통과 42, 실패·건너뜀 0(`c3-regression.log`). A1~C3의 열 가지 조건을 검증했다. 다음 명령은 `node --import tsx --test packages/cli/tests/testing.test.ts`다.

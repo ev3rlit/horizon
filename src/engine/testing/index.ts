@@ -32,7 +32,6 @@ export function compileTests(source: unknown, options: CompileOptions = {}) {
       if (id !== undefined && id !== plan.id) continue
       const current = report.begin(plan.id, plan.path)
       try {
-        current.check()
         plan.execute(current)
         current.check()
       } catch (error) {
@@ -40,7 +39,10 @@ export function compileTests(source: unknown, options: CompileOptions = {}) {
         if (reason.code === 'test.reportLimit') throw error
         const cancelled = reason.kind === 'cancelled'
         if (cancelled) current.row.status = 'cancelled'
+        const last = current.row.trace.at(-1)
         current.fail({
+          ...(last?.tick !== undefined && { tick: last.tick }),
+          ...(last?.cursor !== undefined && { cursor: last.cursor }),
           code: cancelled ? 'test.cancelled' : 'test.interrupted',
           path: reason.path.length ? reason.path : plan.path,
           error: reason,
