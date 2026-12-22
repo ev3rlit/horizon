@@ -1246,7 +1246,7 @@ export class AbilitySystem {
     this.#inputs = new EventSource(this.session.dispatcher)
     this.#cues = new CueChannel(this.session.dispatcher, () => this.cueStates())
   }
-  #manualCues = new Map<number, CueState>()
+  #manualCues = new Map<Handle<'Cue'>, CueState>()
   #cueEffectIds: number[] = []
   #heldInputs = new Set<string>()
   #inputEpochs = new Map<string, number>()
@@ -2197,7 +2197,9 @@ export class AbilitySystem {
     if (payload.magnitude !== undefined) finite(payload.magnitude)
     if (payload.stacks !== undefined) integer(payload.stacks)
     return freeze({
-      ...structuredClone(payload),
+      ...(payload.magnitude !== undefined && { magnitude: payload.magnitude }),
+      ...(payload.stacks !== undefined && { stacks: payload.stacks }),
+      ...(payload.parameters !== undefined && { parameters: structuredClone(payload.parameters) }),
       combat: payload.combat && combatContext(payload.combat),
       key: `manual:${handle.id}`,
       cueTag: this.#tag(cueTag),
@@ -2217,7 +2219,7 @@ export class AbilitySystem {
   addCue(cueTag: string, payload: CuePayload = {}): Result<Handle<'Cue'>> {
     return this.command(() => {
       const handle = this.next('Cue')
-      this.#manualCues.set(handle.id, this.manualCue(handle, cueTag, payload))
+      this.#manualCues.set(handle, this.manualCue(handle, cueTag, payload))
       this.remember(handle)
       this.install(this.#state)
       return handle
@@ -2226,18 +2228,15 @@ export class AbilitySystem {
   updateCue(handle: Handle<'Cue'>, payload: CuePayload): Result<void> {
     return this.command(() => {
       checkHandle(handle, this.id, 'Cue', this.#handles.Cue, this.#owner)
-      const previous = this.#manualCues.get(handle.id) ?? reject('RemovedCue')
-      this.#manualCues.set(
-        handle.id,
-        this.manualCue(handle, previous.cueTag, { ...previous, ...payload }),
-      )
+      const previous = this.#manualCues.get(handle) ?? reject('RemovedCue')
+      this.#manualCues.set(handle, this.manualCue(handle, previous.cueTag, { ...previous, ...payload }))
       this.install(this.#state)
     })
   }
   removeCue(handle: Handle<'Cue'>): Result<boolean> {
     return this.command(() => {
       checkHandle(handle, this.id, 'Cue', this.#handles.Cue, this.#owner)
-      if (!this.#manualCues.delete(handle.id)) return false
+      if (!this.#manualCues.delete(handle)) return false
       this.install(this.#state)
       return true
     })
@@ -2266,6 +2265,14 @@ export class AbilitySystem {
   read(id: string) {
     this.alive()
     return this.#state.attributes[id]?.current ?? fail('MissingAttribute', id)
+  }
+  /** Only addCue instances belong to the caller. Effect cues follow their effect. */
+  readManualCues(value?: string) {
+    this.alive()
+    if (value !== undefined) this.#tag(value)
+    return [...this.#manualCues]
+      .filter(([, state]) => value === undefined || matches(state.cueTag, value))
+      .map(([handle, state]) => ({ handle, state }))
   }
   /** Read-only projections never allocate an operation ID or dispatch notifications. */
   readTagCount(value: string) {
@@ -2333,7 +2340,7 @@ export class AbilitySystem {
       triggerEpochs: [...this.#triggerEpochs],
       timerId: this.#timerId,
       waits,
-      manual: [...this.#manualCues],
+      manual: [...this.#manualCues].map(([handle, state]) => [handle.id, state]),
       cues: this.cues.save(),
     }
   }
@@ -2354,8 +2361,7 @@ export class AbilitySystem {
     this.#inputEpochs = new Map(row.inputEpochs)
     this.#triggerEpochs = new Map(row.triggerEpochs)
     this.#heldInputs = new Set(row.held)
-    this.#manualCues = new Map(row.manual as unknown as [number, CueState][])
-    const { state, handles, committed } = readValues(
+    const { state, handles, committed, manual } = readValues(
       row,
       this.#owner,
       this.session.definitions,
@@ -2364,6 +2370,17 @@ export class AbilitySystem {
       this.#state,
     )
     for (const h of handles.values()) this.remember(h)
+    for (const { handle, cue } of manual) {
+      const restored = this.manualCue(handle, cue.cueTag, cue)
+      if (
+        this.#manualCues.has(handle) ||
+        cue.key !== restored.key ||
+        cue.sourceId !== restored.sourceId ||
+        cue.targetId !== this.id
+      )
+        fail('InvalidCue')
+      this.#manualCues.set(handle, restored)
+    }
     this.#committedAbilities = committed
     this.#state = state
     // Rebuild derived attributes from their authored ranges, debits and

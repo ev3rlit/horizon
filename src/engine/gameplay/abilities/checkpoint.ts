@@ -127,6 +127,19 @@ const compensation = z.strictObject({
   unavailableContributions: z.array(debitSchema),
 })
 const counts = z.array(z.tuple([text, count]))
+const manualCue = z.strictObject({
+  key: text,
+  cueTag: text,
+  effectId: z.literal(0),
+  targetId: pos,
+  sourceId: pos,
+  duration: z.null(),
+  remaining: z.null(),
+  magnitude: n.optional(),
+  stacks: count.optional(),
+  combat: value.optional(),
+  parameters: value.optional(),
+})
 const row = z.strictObject({
   id: pos,
   timeOrder: z.int(),
@@ -154,7 +167,7 @@ const row = z.strictObject({
   held: z.array(text),
   inputEpochs: counts,
   triggerEpochs: counts,
-  manual: z.array(z.tuple([pos, value])),
+  manual: z.array(z.tuple([pos, manualCue])),
   timerId: count,
   waits: z.array(waitSchema),
   cues: z.strictObject({
@@ -427,7 +440,10 @@ export function readValues(
       }),
     )
   }
-  for (const [id] of data.manual) load({ id, kind: 'Cue', systemId: data.id, generation: 1 })
+  const manual = data.manual.map(([id, cue]) => ({
+    handle: load({ id, kind: 'Cue', systemId: data.id, generation: 1 }),
+    cue,
+  }))
   const state: State = {
     ...base,
     effects,
@@ -440,7 +456,7 @@ export function readValues(
     stacks: new Map(data.stacks),
     ...rebuildCredits(receipts, compensations, data.refundedCooldown),
   }
-  return { state, handles, committed }
+  return { state, handles, committed, manual }
 }
 
 // Rebuild the indexes from the ordered receipts. Both capped refunds and

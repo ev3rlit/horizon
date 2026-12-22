@@ -52,13 +52,25 @@ export class CueChannel {
   }
   restore(saved: ReturnType<CueChannel['save']>) {
     const states = this.currentStates?.() ?? []
-    if (states.length !== saved.active.length) fail('InvalidCue')
+    if (states.length !== saved.active.length || saved.nextId > saved.cursor) fail('InvalidCue')
+    const instances = new Set<number>(),
+      cursors = new Set<number>()
     this.#cursor = saved.cursor
     this.#nextId = saved.nextId
     for (const [index, state] of states.entries()) {
       const entry = saved.active[index]
-      if (entry.key !== state.key || entry.cursor > this.#cursor || entry.cueInstanceId > this.#nextId)
+      if (
+        entry.key !== state.key ||
+        this.#active.has(entry.key) ||
+        entry.cursor > this.#cursor ||
+        entry.cueInstanceId > this.#nextId ||
+        entry.cueInstanceId > entry.cursor ||
+        instances.has(entry.cueInstanceId) ||
+        cursors.has(entry.cursor)
+      )
         fail('InvalidCue')
+      instances.add(entry.cueInstanceId)
+      cursors.add(entry.cursor)
       this.#active.set(entry.key, freeze({ ...state, ...entry, kind: 'WhileActive' as const }))
     }
   }
@@ -116,7 +128,7 @@ export class CueChannel {
               ...prior,
               ...state,
               kind: 'Updated' as const,
-              cursor: ++this.#cursor,
+              cursor: (this.#cursor = checkedIncrement(this.#cursor)),
             })
           : freeze({ ...prior, ...state })
         ;(next ??= new Map(this.#active)).set(state.key, current)
