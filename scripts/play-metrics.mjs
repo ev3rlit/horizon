@@ -119,12 +119,22 @@ async function movie(session, name) {
   }
   cdp.on('Page.screencastFrame', receive)
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 89, everyNthFrame: 1 })
-  return async () => {
+  // A still page may not produce a screencast frame. At a known transition
+  // take a real frame immediately, then keep the actual duration of the hold.
+  const capture = async () => {
+    const at = await page.evaluate(() => performance.timeOrigin + performance.now())
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 89 })
+    frames.push({ at, data })
+  }
+  const encode = async () => {
     await cdp.send('Page.stopScreencast')
     cdp.off('Page.screencastFrame', receive)
     const sound = await page.evaluate(() => window.measured.audio())
     assert.ok(sound?.base64, 'no sound reached speakers')
     assert.ok(frames.length > 5, 'no screencast')
+    frames.sort((a, b) => a.at - b.at)
+    const at = await page.evaluate(() => performance.timeOrigin + performance.now())
+    if (at > frames.at(-1).at + 33) await capture()
     const folder = join(output, name + '-recording')
     await mkdir(folder, { recursive: true })
     const entries = ['ffconcat version 1.0']
@@ -141,6 +151,7 @@ async function movie(session, name) {
     await writeFile(join(folder, 'game.webm'), Buffer.from(sound.base64, 'base64'))
     const offset = (sound.audioStart - frames[0].at) / 1000
     assert.ok(Math.abs(offset) < 30, 'clocks out of sync')
+    const duration = (frames.at(-1).at - frames[0].at) / 1000
     const result = join(output, name + '.mp4')
     execFileSync(
       'ffmpeg',
@@ -158,6 +169,9 @@ async function movie(session, name) {
         String(offset),
         '-i',
         'game.webm',
+        // ffconcat can otherwise repeat the last inter-frame gap at EOF.
+        '-t',
+        String(duration + 0.033),
         '-vf',
         'fps=60,format=yuv420p',
         '-c:v',
@@ -179,17 +193,18 @@ async function movie(session, name) {
     await rm(folder, { recursive: true, force: true })
     return {
       frames: frames.length,
-      duration: (frames.at(-1).at - frames[0].at) / 1000,
+      duration,
       audioOffset: offset,
     }
   }
+  return { capture, encode }
 }
 export async function measure(session, name, play, { record = false, ready, prepare, ...options } = {}) {
   await session.open({ controlled: false, init: monitor, record, ...options })
   const { page, cdp, output } = session
   await ready?.(page)
   await prepare?.(page)
-  const encode = record ? await movie(session, name) : null
+  const recording = record ? await movie(session, name) : null
   await cdp.send('Performance.enable')
   const counters = async () =>
     Object.fromEntries(
@@ -197,10 +212,10 @@ export async function measure(session, name, play, { record = false, ready, prep
     )
   const before = await counters()
   const started = await page.evaluate(() => window.measured.start())
-  await play(page)
+  await play(page, recording?.capture)
   const data = await page.evaluate(() => window.measured.stop())
   const after = await counters()
-  const video = await encode?.()
+  const video = await recording?.encode()
   const { frames, inputs, sounds } = data
   const summary = {
     machine: {
