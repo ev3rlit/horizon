@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import type { WorldFrame } from '../../../../src/engine/worlds'
-import { address, available, statuses, titles, type Row, type Control } from './model'
+import { address, available, helmets, statuses, titles, type Row, type Control } from './model'
 import type { Run } from './Inspector'
 
 export function Registry({
@@ -249,7 +249,7 @@ export function Inputs({ row, run }: { row?: Row; run: Run }) {
         <>
           {[1, 2, 3].map((n) => (
             <button key={n} className="button" disabled={disabled} onClick={() => post('choose', n)}>
-              투구 {n}
+              {helmets[n]}
             </button>
           ))}
           <button className="button" disabled={disabled} onClick={() => post('cancel')}>

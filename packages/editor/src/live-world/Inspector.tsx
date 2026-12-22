@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Activity, Boxes, GitBranch, Globe, Save, Trash2, RotateCcw, ScanSearch } from 'lucide-react'
 import type { WorldCommand, WorldFrame, WorldHandle } from '../../../../src/engine/worlds'
-import { address, type Row } from './model'
+import { address, helmets, type Row } from './model'
 
 export type Run = (command: WorldCommand, reveal?: boolean) => Promise<boolean>
 const languages = ['ko', 'ja', 'en']
@@ -14,7 +14,10 @@ const labels: Record<string, string> = {
   strikes: '타격',
   equipped: '장착 성공',
   rejected: '장착 거절',
-  lost: '포기한 투구',
+  ownsPlume: helmets[1] + ' 보유',
+  ownsWings: helmets[2] + ' 보유',
+  ownsHorns: helmets[3] + ' 보유',
+  strides: '걸음 수',
   helm: '투구',
   waiting: '대기',
   confirmed: '확정',

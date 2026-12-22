@@ -2,6 +2,11 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 05:04 KST · 에디터 장비 표시와 독립 실행 조작
+
+- 가이드 커밋은 `2be018cc`다. 실제 검사기에서 세 투구 보유 여부와 걸음 수가 게임 내부 식별자로만 표시되는 문제를 확인했다(`editor-gear-red.log`). 장비 창의 이름을 공유해 원본 경로와 숫자는 유지하고 표시명을 구분했다.
+- 에디터 타입 검사, 모델·예제 11/11, 프로덕션 도구 빌드와 `node tests/multi-world-editor.mjs` 종료 0. 새 독립 실행 시험은 에디터에서 황금 날개를 고른 뒤 미리보기의 장착 요청을 확인한다. 멈춘 전투 1틱 후 투구 2, 장착 성공 1과 거절 0을 확인했다(`editor-gear1/11-standalone-equipped.png`). 다음은 명시적으로 끊은 응답 경로가 재연결됐을 때의 복구 검증이다.
+
 ## 2026-12-23 05:01 KST · 가이드와 공개 API · 문서 그대로 실행
 
 - 호스트 종료 정리는 `a6a3004f`다. 피처 목록의 해당 행과 개요·실행 규약·기존 격리 예제, CLI 가이드를 연결했다. 헌법 5.1과 15.1에 따라 기존 게임·컨텍스트·자원 풀에서 재사용한 부분과 수명·시계·전달·분기의 추가 의미를 [공개 API](../features/multi-world-runtime/api.ko.md)에 기록했다.
