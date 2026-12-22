@@ -1,9 +1,16 @@
+import { commands, guards, decisionViews } from './decisions'
 import { z } from 'zod'
-import { compileGame, game, records } from 'everlight-engine/composition'
-import { AbilityRuntime, attributeSet, gameplay, type GameplayContent } from 'everlight-engine/gameplay'
+import { compileGame, game, records, rows } from 'everlight-engine/composition'
+import {
+  AbilityRuntime,
+  attributeSet,
+  gameplay,
+  gameplayPorts,
+  type GameplayContent,
+} from 'everlight-engine/gameplay'
 import * as s from 'everlight-engine/gameplay/spells'
-import { lanes, reefs } from './chart'
-import { buildings, emplacements, lensRange, bellPrice, returnSeconds, watches } from './fleets'
+import { lanes, reefs, channels, beacon, pointAt } from './chart'
+import { buildings, hulls, emplacements, lensRange, bellPrice, returnSeconds, watches } from './fleets'
 
 const identity = z.int().positive()
 const ship = z.strictObject({
@@ -32,7 +39,7 @@ export const orders = z.discriminatedUnion('op', [
 export type Order = z.infer<typeof orders>
 export type Ship = z.infer<typeof ship>
 export type Tower = z.infer<typeof post>
-export const book = records(
+const storage = records(
   'Harbor',
   1,
   z
@@ -160,24 +167,54 @@ export const rules: GameplayContent = {
     { id: 'south', attributes: ['Current'] },
   ],
 }
+export const book = rows.rules(storage, {
+  ...gameplayPorts(abilities),
+  pointAt: rows.port('query', {}, 2, () => pointAt),
+  validOrder: rows.port('query', {}, 1, () => (input: unknown) => orders.safeParse(input).success),
+})
+export const program: rows.Program = {
+  data: {
+    hulls,
+    emplacements,
+    reefs,
+    beacon,
+    channels: Object.fromEntries(
+      lanes.map((lane) => {
+        const { length, points, lengths } = channels[lane]
+        return [lane, { length, points, lengths }]
+      }),
+    ),
+    bellSlot: 0,
+    exposed: Exposed.id,
+    pierce: Pierce.id,
+    ignite: Ignite.id,
+  },
+  views: decisionViews,
+  guards,
+  commands,
+  initialize: [rows.set('seed', rows.read('seed'))],
+}
 export const options = { processors: [abilities, book] }
-export function compileHarbor(content: GameplayContent = rules) {
+export function compileHarbor(content: GameplayContent = rules, world = program) {
   return compileGame(
     game(
       gameplay(content),
-      book.declare({
-        phase: 'plan',
-        seed: 73,
-        watch: 0,
-        departure: 0,
-        sent: 0,
-        kills: 0,
-        escaped: 0,
-        bells: 0,
-        lastBreach: null,
-        fleet: [],
-        towers: [],
-      }),
+      book.declare(
+        {
+          phase: 'plan',
+          seed: 73,
+          watch: 0,
+          departure: 0,
+          sent: 0,
+          kills: 0,
+          escaped: 0,
+          bells: 0,
+          lastBreach: null,
+          fleet: [],
+          towers: [],
+        },
+        world,
+      ),
     ),
     options,
   )

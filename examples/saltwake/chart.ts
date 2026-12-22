@@ -41,21 +41,25 @@ function path(controls: number[][]) {
     }
   }
   const length = lengths.at(-1)!
-  function at(d: number) {
-    d = Math.max(0, Math.min(length, d))
-    let lo = 0,
-      hi = points.length - 1
-    while (hi - lo > 1) {
-      const m = (lo + hi) >> 1
-      if (lengths[m] < d) lo = m
-      else hi = m
-    }
-    const s = (d - lengths[lo]) / (lengths[hi] - lengths[lo])
-    const a = points[lo],
-      b = points[hi]
-    return { x: a.x + s * (b.x - a.x), y: a.y + s * (b.y - a.y) }
+  const curve = { length, points, lengths }
+  return { ...curve, at: (d: number) => pointAt(curve, d) }
+}
+export function pointAt(
+  { length, points, lengths }: { length: number; points: Point[]; lengths: number[] },
+  d: number,
+) {
+  d = Math.max(0, Math.min(length, d))
+  let lo = 0,
+    hi = points.length - 1
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1
+    if (lengths[m] < d) lo = m
+    else hi = m
   }
-  return { length, points, at }
+  const s = (d - lengths[lo]) / (lengths[hi] - lengths[lo])
+  const a = points[lo],
+    b = points[hi]
+  return { x: a.x + s * (b.x - a.x), y: a.y + s * (b.y - a.y) }
 }
 export const channels = {
   north: path([
