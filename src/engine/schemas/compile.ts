@@ -28,7 +28,11 @@ function suffix(file: string) {
   return /(?:^|\.)([A-Za-z][A-Za-z0-9_-]{0,63})\.(?:json|yaml|yml)$/.exec(name)?.[1]
 }
 
-export function link(source: unknown, bindings: SchemaBindings): SchemaPlan {
+export function link(
+  source: unknown,
+  bindings: SchemaBindings,
+  references: ReadonlySet<z.ZodType> = new Set(),
+): SchemaPlan {
   checkTree(source)
   const ir = freeze(schemaSetSchema.parse(source))
   const { active, steps } = expandParts<SchemaPart, SchemaRef>('schemas', ir.parts, schemaForms)
@@ -78,7 +82,12 @@ export function link(source: unknown, bindings: SchemaBindings): SchemaPlan {
         try {
           // Zod attaches a non-enumerable ~standard interface. Detach the
           // exported properties before checking and freezing the document.
-          const snapshot = structuredClone(validator.toJSONSchema({ io: 'input' }))
+          const snapshot = structuredClone(
+            validator.toJSONSchema({
+              io: 'input',
+              reused: references.has(validator) ? 'ref' : 'inline',
+            }),
+          )
           checkTree(snapshot)
           freeze(snapshot)
           cache.set(validator, snapshot)
@@ -113,7 +122,8 @@ export function link(source: unknown, bindings: SchemaBindings): SchemaPlan {
       const hint = suffix(file)
       return hint ? entries.get(hint) : undefined
     },
-    link: (document: unknown) => attempt(() => link(document, bindings), 'compile', 'schemas.invalid'),
+    link: (document: unknown) =>
+      attempt(() => link(document, bindings, references), 'compile', 'schemas.invalid'),
     validator: (id: string) => validators.get(id),
     json,
   })

@@ -54,6 +54,10 @@ import { contextProfileSchema, contextSchema } from '../context/schema.js'
 import { contextDocumentSchema, contextReportSchema, toolRequestSchema } from '../context-tools/schema.js'
 import { catalogSchema, translationSheetSchema } from '../localization/catalog.js'
 import { contextReplicationSchema, contextScheduleSchema } from '../network/context.js'
+import { projectSchema as worldProjectSchema } from '../worlds/definition.js'
+import { worldSnapshotSchema } from '../worlds/snapshot.js'
+import { worldCommandSchema } from '../worlds/manager.js'
+import { worldReplaySchema } from '../worlds/replay.js'
 import { schemaSetSchema, schemaSet, useSchema } from './schema.js'
 import { link, type SchemaBindings, type SchemaPlan } from './compile.js'
 export * from './schema.js'
@@ -62,6 +66,9 @@ export type { DocumentType, SchemaBindings, SchemaPlan } from './compile.js'
 // Keep each built-in binding and the exact root tags that select it in one
 // place. Arrays and untagged roots remain selectable by their file suffix.
 const type = (schema: z.ZodType, ...tags: string[]) => ({ schema, tags })
+// Each nested game can be referenced from many placements and commands.
+// Share repeated definitions within the exported document, including aliases.
+const shared = (...args: Parameters<typeof type>) => ({ ...type(...args), references: true })
 const declarations = {
   world: type(worldSchema),
   game: type(gameSchema),
@@ -137,14 +144,21 @@ const declarations = {
   translations: type(translationSheetSchema),
   contextReplication: type(contextReplicationSchema),
   contextSchedule: type(contextScheduleSchema),
+  worldProject: shared(worldProjectSchema),
+  worldSnapshot: shared(worldSnapshotSchema, 'everlight.world'),
+  worldCommand: shared(worldCommandSchema),
+  worldReplay: type(worldReplaySchema),
   schemaSet: type(schemaSetSchema, 'schemaSet'),
 }
 const installed = Object.entries(declarations)
+const referencedSchemas = new Set(
+  installed.filter(([, item]) => 'references' in item).map(([, item]) => item.schema),
+)
 export const standardBindings: SchemaBindings = Object.freeze(
   Object.fromEntries(installed.map(([id, item]) => [id, item.schema])),
 )
 export const compileSchemas = (source: unknown, bindings: SchemaBindings = standardBindings) =>
-  link(source, bindings)
+  link(source, bindings, referencedSchemas)
 export const compileSchemasResult = (
   source: unknown,
   bindings: SchemaBindings = standardBindings,
