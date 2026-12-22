@@ -1,63 +1,60 @@
 # Everlight 반응형 컨텍스트와 로컬라이징
 
-**엔진 핵심 피처 설계안** · [피처 목록](../README.md) · [제안서 원문 24장](proposal.ko.md) · [설계 헌법](../../../rule/constitution.md)
+[피처 목록](../README.md) · [SDK 예제](api.ko.md) · [CLI와 편집기](tools.ko.md) · [성능 측정](measurements.ko.md) · [진행 기록](../../implementation/reactive-context-progress.ko.md)
 
-[Persistent 개발 프롬프트](../../reactive-context-development-prompt.ko.md)에서 구현과 검증을 시작하거나 중단한 단계부터 재개할 수 있다.
+**한 게임의 철검 수량을 세 화면에서 공유한다.** 언어·테마·글자 크기·음성·자막은 화면마다 다르게 설정할 수 있다. 화면 하나의 언어를 바꾸는 동안 다른 화면은 계속 같은 게임을 보여 준다.
 
-**인벤토리 하나를 세 언어로 동시에 열 수 있어야 한다.** 플레이어는 한국어로 게임을 계속하고, 제작자는 같은 인벤토리의 영어와 일본어 미리보기를 나란히 본다. 일본어 글자를 키워도 플레이어의 포커스는 그대로다. 플레이어가 철검 한 자루를 팔면 세 화면의 수량이 함께 바뀐다.
+## 직접 실행하기
 
-| 범위 | 표시 언어 | 테마 | 텍스트 배율 | 같은 아이템 `iron_sword` | 수량이 2에서 1로 바뀐 뒤 |
-| --- | --- | --- | --- | --- | --- |
-| `play` | `ko-KR` | 어둡게 | 100% | 철검 | 남은 아이템 1개 |
-| `previewEn` | `en-US` | 밝게 | 100% | Iron Sword | 1 item left |
-| `previewJa` | `ja-JP` | 어둡게 | 125% | 鉄の剣 | 残り1個 |
+Node.js 24와 저장소 의존성이 준비된 루트에서 실행한 뒤 `artifacts/reactive-context/demo/index.html`을 브라우저로 연다. 서버가 필요 없는 단일 HTML이다. 같은 폴더의 `context.json`은 CLI와 편집기에서 열 수 있다.
 
-게임은 아이템과 수량을 소유한다. **컨텍스트**는 선언을 평가할 조건이고, **범위(scope)**는 그 조건을 어디에서 읽고 바꿀 수 있는지를 정한다. **반응형 실행**은 읽은 값이 바뀌면 그 값에 의존하는 결과를 갱신한다. **로컬라이징**은 이 위에서 언어와 문맥에 맞는 문구, 표기, 폰트와 음성 자원을 고른다.
-
-## 제작자가 선언할 내용
-
-아래는 목표 문법이다. 아이템 스키마가 이름과 설명을 번역 대상으로 지정한다. 제작자는 원문을 쓰고, 개수처럼 변하는 값은 문장 안에 이름을 붙여 연결한다.
-
-```ts
-const sword = item({
-  id: 'iron_sword',
-  name: '철검',
-  description: '철로 만든 검이다.',
-})
-
-const inventory = panel('inventory', [
-  text(sword.name),
-  text(message('남은 아이템 {count}개', { count: inventoryCount })),
-])
+```sh
+npm run demo:context
 ```
 
-여기서 `sword.name`은 출처가 남는 필드 참조이고 `inventoryCount`는 게임이 공개한 수량이다. 범위를 선택하는 쪽은 이 화면을 그대로 재사용한다. 각 위젯에 언어 변경 리스너를 달거나 번역 키를 반복해서 입력할 필요가 없다.
+macOS에서는 기본적으로 로컬 음성을 합성한다. 다른 환경에서는 직접 준비한 다섯 WAV 파일의 폴더를 `VOICE_DIR`로 지정하거나 `npm run demo:context -- --text-only`로 자막만 확인한다. [자산 출처와 실행 조건](../../../examples/reactive-context/README.md)을 먼저 확인한다.
 
-예를 들어 제작 도구는 일본어 미리보기에서만 언어와 배율을 지정하고 테마는 상위 설정을 따르도록 한 번에 요청할 수 있다.
+| 화면과 범위 | 초기 설정 | 아이템 · 장착 버튼 | 상단 **−** 한 번 |
+| --- | --- | --- | --- |
+| 플레이 · `play` | 한국어 · 어둡게 · 16px | 철검 · 장착 | 남은 아이템 2개 → 남은 아이템 1개 |
+| 미리보기 1 · `previewEn` | 영어 · 밝게 · 16px | Iron Sword · Equip | 2 items left → 1 item left |
+| 미리보기 2 · `previewJa` | 일본어 · 어둡게 · 20px | 鉄の剣 · 装備 | 残り2個 → 残り1個 |
 
-```ts
-batch(previewJa,
-  override(locale.language, 'ja-JP'),
-  override(accessibility.textScale, 1.25),
-  inherit(theme.mode),
-)
+1. **미리보기 2**의 조절 버튼에서 English·밝게·150%를 고르고 **한 번에 적용**한다. 이 화면만 24px로 한 번 배치된다. 다른 두 범위의 평가·배치 증가량은 0이다.
+2. **일시정지** 후 플레이 화면의 표시 언어를 바꾼다. 문구·버튼 이름·입력 영역은 함께 갱신된다. 게임을 다시 시작한 뒤 장착 버튼을 한 번 누르면 `equip` 한 건이 전달된다.
+3. 표시 언어·음성 언어·자막 언어를 서로 다르게 설정한다. 이미 재생 중인 발화는 끝까지 들리고 다음 발화부터 새 언어가 적용된다.
+
+이 실행 예제에서는 세 장착 버튼이 같은 게임에 연결된다. 편집기 **도구 추가 → 컨텍스트 · 번역**은 저장한 표본을 별도 사본에서 검사하며 게임 명령을 보내지 않는다.
+
+## 소유권과 실행 흐름
+
+1. [게임과 수량 질의](../../../examples/reactive-context/inventory.ts)가 `Forge` 레코드에서 `iron_sword`를 센다. 질의 하나의 구독이 확정 수량을 게임 범위 입력에 전달한다.
+2. [범위 실행기](../../../src/engine/context/runtime.ts)는 가장 가까운 로컬 지정을 찾는다. 값과 공급자를 따로 추적하므로 어두운 테마를 그대로 고정해도 다음 부모 변경에서 제외된다. [평가 그래프](../../../src/engine/context/graph.ts)는 활성 분기가 읽은 값이 바뀔 때 해당 파생식을 다시 계산한다.
+3. [추출기](../../../src/engine/localization/extract.ts)가 [의미 있는 원문](../../../examples/reactive-context/source.ts)과 [번역 이력](../../../examples/reactive-context/catalog.json)을 연결한다. [화면 선언](../../../examples/reactive-context/declaration.ts)은 이름·수량 문구·장착 레이블에 같은 카탈로그 연산을 사용한다.
+4. [자원 전환](../../../src/engine/context/transitions.ts)이 글꼴·이미지·음성을 준비하고 확정 직전 값과 화면 수명을 다시 확인한다. [화면 바인딩](../../../src/engine/ui/presentation.ts)과 [Canvas](../../../src/game-ui/canvas.ts)가 같은 프레임에서 표시와 접근성 이름을 갱신한다.
+5. [서버 설정](../../../src/engine/network/context.ts)은 권한이 있는 숫자 입력을 기존 게임 이벤트와 복제 열로 변환한다. 언어와 배율은 로컬 프로필에 남는다. [저장·복원 시험](../../../tests/context-network.test.ts)은 틱 직전과 직후에 저장한 두 경우를 연속 실행과 비교한다.
+
+## 공개 범위와 설계 후보
+
+| 필요한 작업 | 구현 진입점 | 사용 예와 검증 |
+| --- | --- | --- |
+| 선언 연결·스코프·트랜잭션·자원 | `everlight-engine/context` | [독립 실행 가능한 네 예제](api.ko.md) |
+| 원문 수집·버전·번역·문법·대체 | `everlight-engine/localization` | [수집과 대체 규칙](localization.ko.md) · [카탈로그 시험](../../../tests/context-localization.test.ts) |
+| 기존 문자열 UI와 반응형 화면 | `everlight-engine/ui` | [인벤토리 인수 시험](../../../tests/context-inventory.test.ts) · [Impact 대조](../../../tests/context-impact.test.ts) |
+| 미리보기·의존성·번역 시트 | `everlight-engine/context-tools` | [실행한 CLI 명령과 JSON 응답](tools.ko.md) · [편집기 시험](../../../packages/editor/tests/context.mjs) |
+| 선언·프로필·복제·재생 계약 | `everlight-engine/schemas`, `everlight-engine/network` | [계약 10종](../../../tests/context-schemas.mjs) · [JSON·YAML 편집](../../../tests/context-authoring.test.ts) |
+
+[실행 규약](design.ko.md)과 [개발 명세](development.ko.md)는 처음 세운 기준을 설명한다. [24장 제안서](proposal.ko.md)의 내장 설정 12개 분야 전체, 별도 패키지 분할, 헌법 개정과 예시 성능 수치는 장기 검토 대상이다. 실제 호출법은 [API 안내서](api.ko.md), 소요 시간과 비용은 [실측 기록](measurements.ko.md)을 기준으로 한다.
+
+## 반복 검사
+
+```sh
+npm run test:context
+npm run test:context:browser
+npm run bench:context
+node --import tsx --test packages/cli/tests/context.test.ts
+npm --prefix packages/editor run build
+PRODUCTION=1 npm --prefix packages/editor run test:context
 ```
 
-이후 프로젝트 테마를 바꾸면 `play`와 `previewJa`가 함께 바뀐다. 밝은 테마를 직접 지정한 `previewEn`은 그대로다.
-
-## 문서 안내
-
-| 문서 | 다루는 질문 |
-| --- | --- |
-| [선언과 실행 규약](design.ko.md) | 범위에서 값을 어떻게 찾는가? 어떤 계산을 다시 실행하며 준비에 실패하면 무엇이 남는가? |
-| [기본 로컬라이징](localization.ko.md) | 어떤 문자열을 수집하는가? 원문 수정, 번역 누락, 가변 문장과 글꼴 변경을 어떻게 처리하는가? |
-| [개발 순서와 완료 기준](development.ko.md) | 현재 코드에서 어디를 연결하는가? 세 화면의 독립성, 공유 데이터 갱신과 무중단 전환을 어떻게 판정하는가? |
-| [제안서 원문](proposal.ko.md) | 내장 컨텍스트 12개 분야, 도구, 패키지와 장기 확장 후보의 전체 범위는 무엇인가? |
-
-## 기존 피처와의 관계
-
-- [신호](../../signals.ko.md)와 [반응형 질의](../aggregation/README.md)는 게임에서 값을 가져오는 경로다. 수량과 체력을 컨텍스트 저장소에 복제하지 않는다.
-- [게임 UI 설계](../ui/design.ko.md)는 창의 수명과 입력을 담당한다. 컨텍스트를 변경해도 창을 다시 열거나 게임 명령을 재실행하지 않는다. [현재 UI](../../game-ui.ko.md)의 문자열 선언은 그대로 사용할 수 있게 한다.
-- [캔버스](../composable-canvas/README.md)의 미리보기와 [CLI](../verb-first-cli/README.md)는 같은 범위 조회·변경·검증 연산을 쓴다. 미리보기마다 월드를 복제할 필요가 없다.
-
-현재 단계는 기획이다. 원문 13·19장의 수치는 설명용 예시이며, 21장의 패키지 경계와 23장의 헌법 추가 원칙은 검토 후 결정한다. 이 폴더의 예제는 별도로 현재 동작이라고 표시한 경우에만 기존 API를 사용한다.
+브라우저 검사에는 실제 음성 클립과 Chrome이 필요하다. 실행 환경과 출력 경로는 [예제 안내](../../../examples/reactive-context/README.md)에 있다. [단계별 인수 명세](development.ko.md) · [Persistent 개발 프롬프트](../../reactive-context-development-prompt.ko.md) · [진행 기록](../../implementation/reactive-context-progress.ko.md) · [설계 헌법](../../../rule/constitution.md)
