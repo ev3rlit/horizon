@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { readFile, stat } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { WebSocket } from 'ws'
 import { parse } from 'yaml'
 import { compileWorlds, manageWorlds } from 'everlight-engine/worlds'
@@ -21,6 +22,7 @@ function client(kind) {
   return new WebSocket(url + kind, { origin })
 }
 async function cli(...args) {
+  const input = typeof args.at(-1) === 'object' ? JSON.stringify(args.pop()) : undefined
   const child = spawn(process.execPath, [
     'artifacts/cli/dist/everlight.mjs',
     ...args,
@@ -32,6 +34,7 @@ async function cli(...args) {
     stderr = []
   child.stdout.on('data', (chunk) => stdout.push(chunk))
   child.stderr.on('data', (chunk) => stderr.push(chunk))
+  child.stdin.end(input)
   const [status] = await once(child, 'close')
   assert.equal(status, 0, Buffer.concat([...stderr, ...stdout]).toString())
   return JSON.parse(Buffer.concat(stdout)).value
@@ -48,14 +51,15 @@ try {
   assert.equal((await offline.json()).error.code, 'world.offline')
   const main = client('game')
   await once(main, 'open')
-  main.on('message', (data) => {
+  const respond = (data) => {
     const m = JSON.parse(data)
     if (m.type === 'command') {
       const result = manager.dispatch(m.command, m.source)
       main.send(JSON.stringify({ type: 'reply', request: m.request, result }))
       main.send(JSON.stringify({ type: 'frame', frame: manager.frame() }))
     }
-  })
+  }
+  main.on('message', respond)
   assert.deepEqual((await cli('pause', 'live-world', 'game@1')).handle, h)
   const editor = client('editor')
   await once(editor, 'open')
@@ -81,6 +85,35 @@ try {
     manager.frame().history.map((item) => item.source),
     ['cli', 'editor'],
   )
+  const send = (command) => cli('send', 'live-world', '--file', '-', command)
+  await send({ op: 'post', target: h, event: 'equip', entity: 'Knight', value: { helm: 2 } })
+  const saved = await cli('snapshot', 'live-world', 'game@1')
+  assert.equal(saved.inbox[0].value.helm, 2)
+  const copy = await send({ op: 'restore', source: saved, id: 'copy' })
+  const equipped = await cli('step', 'live-world', 'copy@' + copy.handle.generation, '--ticks', '1')
+  assert.equal(equipped.values['Knight.equipped'], 1)
+  assert.deepEqual(await cli('snapshot', 'live-world', 'game@1'), saved)
+
+  // Disconnect the owner mid-command. Neither the pending operation nor
+  // the editor selection may silently move to another game tab.
+  main.off('message', respond)
+  const disconnected = once(editor, 'close', { signal: AbortSignal.timeout(15000) })
+  const received = new Promise((resolve) =>
+    main.on('message', (data) => {
+      if (JSON.parse(data).type === 'command') resolve()
+    }),
+  )
+  const pending = fetch(origin + '/api/worlds', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + descriptor.token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ op: 'resume', target: h }),
+    signal: AbortSignal.timeout(15000),
+  })
+  await Promise.race([received, pending.then(() => assert.fail('premature response'))])
+  main.close()
+  assert.equal((await (await pending).json()).error.code, 'world.offline')
+  assert.equal((await disconnected)[0], 1001)
+  assert.equal(live.inspect(h).status, 'paused')
   console.log(
     JSON.stringify({
       source: 'built CLI + socket peers',
@@ -88,13 +121,15 @@ try {
       steps: step.result.value.steps,
       time: step.result.value.time,
       status: step.result.value.status,
+      restoredEquipment: equipped.values['Knight.equipped'],
+      disconnected: true,
     }),
   )
-  main.close()
-  editor.close()
 } finally {
   await host.close()
   live.close()
 }
 
 await assert.rejects(stat(host.session), { code: 'ENOENT' })
+await assert.rejects(stat(dirname(host.session)), { code: 'ENOENT' })
+await host.close()

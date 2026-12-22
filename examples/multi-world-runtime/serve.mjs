@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import { mkdir, mkdtemp, readFile, writeFile, unlink } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, writeFile, unlink, rmdir } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -33,6 +33,8 @@ export async function serveWorlds({
   game = 'artifacts/multi-world-runtime/site',
   editor = 'packages/editor/dist',
 } = {}) {
+  const root = 'artifacts/multi-world-runtime'
+  await mkdir(root, { recursive: true })
   const sockets = new WebSocketServer({ noServer: true, maxPayload: limit })
   const clients = new Set()
   const pending = new Map()
@@ -50,14 +52,35 @@ export async function serveWorlds({
   server.listen(port, '127.0.0.1')
   await once(server, 'listening')
   const url = new URL('http://127.0.0.1:' + server.address().port + '/')
-  const root = 'artifacts/multi-world-runtime'
-  await mkdir(root, { recursive: true })
-  const session = join(await mkdtemp(root + '/live-'), 'session.json')
-  await writeFile(
-    session,
-    JSON.stringify({ kind: 'everlight.live-worlds', version: 1, port: Number(url.port), token }),
-    { mode: 0o600, flag: 'wx' },
-  )
+  let directory, session
+  async function releaseDescriptor() {
+    if (!directory) return
+    try {
+      await unlink(session)
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+    }
+    // Never remove other files a user may have placed alongside the descriptor.
+    try {
+      await rmdir(directory)
+    } catch (error) {
+      if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(error.code)) throw error
+    }
+  }
+  try {
+    directory = await mkdtemp(root + '/live-')
+    session = join(directory, 'session.json')
+    await writeFile(
+      session,
+      JSON.stringify({ kind: 'everlight.live-worlds', version: 1, port: Number(url.port), token }),
+      { mode: 0o600, flag: 'wx' },
+    )
+  } catch (error) {
+    sockets.close()
+    server.close()
+    if (error.code !== 'EEXIST') await releaseDescriptor()
+    throw error
+  }
 
   function forward(command, source, respond) {
     if (owner?.readyState !== WebSocket.OPEN) return respond(unavailable())
@@ -165,7 +188,7 @@ export async function serveWorlds({
   const pulse = setInterval(() => {
     if (owner && owner.bufferedAmount < limit / 4) send(owner, { type: 'pulse' })
   }, 1000 / 30)
-  async function close() {
+  async function shutdown() {
     clearInterval(pulse)
     for (const finish of pending.values()) finish(unavailable())
     for (const peer of sockets.clients) peer.terminate()
@@ -173,9 +196,10 @@ export async function serveWorlds({
     const stopped = new Promise((resolve) => server.close(resolve))
     server.closeAllConnections()
     await stopped
-    await unlink(session)
+    await releaseDescriptor()
   }
-  return { url, session, close }
+  let closing
+  return { url, session, close: () => (closing ??= shutdown()) }
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
@@ -185,13 +209,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   console.log(
     'node artifacts/cli/dist/everlight.mjs list live-worlds --live ' + host.session + ' --json',
   )
-  let closing = false
-  const stop = () => {
-    if (!closing) {
-      closing = true
-      void host.close()
-    }
-  }
+  const stop = () => void host.close()
   process.once('SIGINT', stop)
   process.once('SIGTERM', stop)
 }
