@@ -4,9 +4,7 @@ import {
   manageWorlds,
   evaluateWorlds,
   diffWorlds,
-  readWorldSnapshot,
   type WorldCommand,
-  type WorldSnapshot,
   type WorldHandle,
 } from 'everlight-engine/worlds'
 import { webWorldPool } from 'everlight-engine/worlds/web'
@@ -32,7 +30,7 @@ async function main() {
   const manager = manageWorlds(live)
   const pool = webWorldPool(2, new URL('./world-worker.js', import.meta.url))
   const members = () => live.list()
-  const { resolve, refresh } = cast(live, plan.ir.routes)
+  const { resolve, refresh, linked } = cast(live, plan.ir.routes)
   const game = () => resolve('battle')
   const preview = () => resolve('preview')
   const ui = () => resolve('menu')
@@ -40,7 +38,15 @@ async function main() {
     ending = false,
     frameId = 0,
     previous = 0
-  let checkpoint: WorldSnapshot | undefined
+  function turn() {
+    const saved = manager.saved('turn')
+    if (
+      saved?.definition === 'battle' &&
+      saved.mode === 'live' &&
+      (saved.status === 'running' || saved.status === 'paused')
+    )
+      return saved
+  }
   let held: WorldHandle | undefined
   let evidence: unknown
   let observed: WorldHandle | undefined
@@ -71,13 +77,16 @@ async function main() {
     refresh(op)
     const old = observed
     observe()
-    if (op === 'restore' || op === 'reset' || op === 'create') {
-      const h = game()
-      if (h && old !== observed && live.inspect(h).mode === 'live' && live.inspect(h).pending === 0) {
+    const h = game()
+    if (old !== observed) {
+      latest = ''
+      if (h && !live.snapshot(h).inbox.some((item) => item.event === 'equip')) {
         const equipped = live.inspect(h).values['Knight.helm']
-        for (const target of [preview(), ui()])
+        // The host may refresh only the recipients still allowed to see
+        // equipment. A full inbox is a separate, observable post failure.
+        for (const target of [linked('worn') && preview(), linked('updated') && ui()])
           if (target && ['running', 'paused'].includes(live.inspect(target).status))
-            live.post(target, 'sync', equipped)
+            post(target, 'sync', equipped)
       }
     }
     views.refresh()
@@ -126,15 +135,16 @@ async function main() {
   button('save-game').onclick = () => {
     const h = game()
     if (!h) return
-    const result = dispatch({ op: 'snapshot', target: h, slot: 'turn' })
-    if (!result) return
-    checkpoint = readWorldSnapshot(result)
+    if (!dispatch({ op: 'snapshot', target: h, slot: 'turn' })) return
+    const checkpoint = turn()
+    if (!checkpoint) return
     notice(timecode(checkpoint.simulation.tick / 1e6) + ' 저장 완료')
   }
   button('restore-game').onclick = () => {
     const h = game()
+    const checkpoint = turn()
     if (!checkpoint || !h) return
-    if (dispatch({ op: 'restore', id: h.id, replace: h, source: checkpoint })) {
+    if (dispatch({ op: 'restore', id: h.id, replace: h, source: 'turn' })) {
       latest = ''
       notice(timecode(checkpoint.simulation.tick / 1e6) + ' 전투 복원 완료')
     }
@@ -152,6 +162,7 @@ async function main() {
   let evaluation = 0
   button('forecast').onclick = async () => {
     const h = game()
+    const checkpoint = turn()
     if (!checkpoint || !h || modal.open) return
     if (live.inspect(h).status === 'running') {
       dispatch({ op: 'pause', target: h })
@@ -173,7 +184,11 @@ async function main() {
         })),
         { pool },
       )
-      if (ending || epoch !== evaluation || game() !== h || !modal.open) return
+      if (ending || epoch !== evaluation || !modal.open) return
+      if (game() !== h || turn() !== checkpoint) {
+        setText('prediction-state', '전투 또는 저장 시점이 바뀌어 이전 결과를 폐기했습니다.')
+        return
+      }
       const same = !diffWorlds(before, live.snapshot(h)).changes.length
       for (const [i, row] of report.results.entries()) {
         const summary = document.createElement('div')
@@ -292,6 +307,7 @@ async function main() {
     button('pause-game').disabled = !paused && !active
     button('attack').disabled = button('defend').disabled = !active
     button('save-game').disabled = !active && !paused
+    const checkpoint = turn()
     button('restore-game').disabled = !checkpoint || !h
     button('forecast').disabled = !checkpoint || (!active && !paused)
     if (h && battle) {
@@ -316,8 +332,13 @@ async function main() {
     setText('preview-locale', locale === 'ja' ? '試着' : locale === 'en' ? 'Preview' : '미리보기')
     const waiting = mirror.values['Knight.waiting'] === 1
     const pending = waiting && paused
+    const connected = ['select', 'equip', 'worn', 'refused', 'updated', 'cancelled'].every(linked)
     const canEdit =
-      rack?.status === 'running' && mirror.status === 'running' && !waiting && (active || paused)
+      connected &&
+      rack?.status === 'running' &&
+      mirror.status === 'running' &&
+      !waiting &&
+      (active || paused)
     const selected = mirror.values['Knight.helm']
     const dirty = selected !== mirror.values['Knight.confirmed']
     for (const option of options) option.disabled = !canEdit
@@ -325,11 +346,13 @@ async function main() {
     button('confirm').disabled = !canEdit || !dirty || selected !== rack?.values['Rack.helm']
     button('sell').hidden = !pending
     if (!waiting) button('sell').disabled = false
-    const message = waiting
-      ? paused
-        ? '재개 시 장착을 판정합니다.'
-        : '장착 판정 중…'
-      : latest || (dirty ? helms[selected] + ' 미리보기' : '착용할 투구를 선택하세요.')
+    const message = !connected
+      ? '장비 연결을 확인하세요.'
+      : waiting
+        ? paused
+          ? '재개 시 장착을 판정합니다.'
+          : '장착 판정 중…'
+        : latest || (dirty ? helms[selected] + ' 미리보기' : '착용할 투구를 선택하세요.')
     setText('message', message)
     el('portrait').dataset.helm = String(selected)
   }

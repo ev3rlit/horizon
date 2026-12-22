@@ -78,6 +78,8 @@ test('the same commands checkpoint, fork, diff, replay, restore and release thei
   editor({ op: 'advance', seconds: 0.1 })
   assert.equal(manager.frame().worlds[0].pending, 1)
   const saved = cli({ op: 'snapshot', target: a, slot: 'turn' })
+  assert.equal(manager.saved('turn'), saved)
+  assert.ok(Object.isFrozen(manager.saved('turn')!.simulation))
   cli({ op: 'fork', source: 'turn', id: 'branch' })
   const c = manager.frame().worlds.at(-1)!.handle
   editor({ op: 'step', target: c, count: 10 })
@@ -90,6 +92,7 @@ test('the same commands checkpoint, fork, diff, replay, restore and release thei
   assert.deepEqual(editor({ op: 'snapshot', target: next.handle }), saved)
   assert.equal(manager.frame().connections.length, 0)
   cli({ op: 'forget', slot: 'turn' })
+  assert.equal(manager.saved('turn'), undefined)
   assert.equal(manager.frame().slots.length, 0)
   assert.equal(manager.dispatch({ op: 'fork', id: 'missing', source: 'turn' }).ok, false)
   live.close()
