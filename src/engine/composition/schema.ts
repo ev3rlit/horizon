@@ -486,6 +486,17 @@ export const gameSchema = z.strictObject({
   queries: z.array(querySchema).max(256).optional(),
   relationTypes: z.array(relationTypeSchema).max(256).optional(),
   catalog: bundleSchema.optional(),
+  processors: z
+    .array(
+      z.strictObject({
+        id,
+        version: z.uint32().positive(),
+        parameters: operationOptions,
+      }),
+    )
+    .min(1)
+    .max(64)
+    .optional(),
 })
 export type Trigger = z.infer<typeof trigger>
 export type Rule = z.infer<typeof ruleSchema>

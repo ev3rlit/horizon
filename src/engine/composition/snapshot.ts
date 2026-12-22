@@ -5,7 +5,7 @@ import { occurrences } from './frequency.js'
 import { checkSnapshotTree, checkGameTree } from './game-tree.js'
 import { sameData } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
-import { gameSchema, replaySchema, scalar, storedChangeSchema } from './schema.js'
+import { gameSchema, replaySchema, scalar, storedChangeSchema, id, operationOptions } from './schema.js'
 import { flowSchema, restoreFlow, saveFlow } from './continuation.js'
 import { modifierSchema, constrain, type Modifier } from './modifiers.js'
 import { ticks, instructionsIn, type Layout, type Instruction } from './plan.js'
@@ -16,6 +16,11 @@ export const snapshotSchema = z.strictObject({
   kind: z.literal('everlight.snapshot'),
   version: z.literal(1),
   game: gameSchema,
+  processors: z
+    .array(z.strictObject({ id, version: generation, state: operationOptions }))
+    .min(1)
+    .max(64)
+    .optional(),
   tick: integer.max(lastSimulationTick),
   seed: z.uint32(),
   inputs: replaySchema,

@@ -215,6 +215,7 @@ export function assembleGame(
           )
         source.catalog = fragment.catalog
       }
+      if (fragment.processors) (source.processors ??= []).push(...fragment.processors)
       if (fragment.relationTypes) (source.relationTypes ??= []).push(...fragment.relationTypes)
       if (fragment.queries) (source.queries ??= []).push(...fragment.queries)
     } else if (node.kind === 'override') {

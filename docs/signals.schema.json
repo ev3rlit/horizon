@@ -2792,6 +2792,34 @@
             "links"
           ],
           "additionalProperties": false
+        },
+        "processors": {
+          "minItems": 1,
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "version": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295
+              },
+              "parameters": {
+                "$ref": "#/$defs/__schema2"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "parameters"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [

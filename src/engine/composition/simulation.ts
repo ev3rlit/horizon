@@ -1,3 +1,10 @@
+import {
+  linkProcessors,
+  Partitions,
+  processorDependencies,
+  type Processor,
+  type ProcessorNotice,
+} from './processor.js'
 import { ruleIndex, type RuleIndex, type CompilationReport } from './incremental.js'
 import {
   collection,
@@ -124,6 +131,7 @@ export type SimulationOptions = {
   inputs?: readonly GameInput[]
   /** Explicit host receivers for committed output and modifier lifecycles. */
   publishers?: readonly Publisher[]
+  onNotice?: (notice: ProcessorNotice) => void
   onEffect?: (event: EffectChange) => void
   onEmit?: (output: Output) => void
   onChange?: (trace: Trace) => void
@@ -198,6 +206,7 @@ export interface GamePlan
     SimulationFactory<SimulationOptions> {
   readonly ir: Game
   readonly graph: GameGraph
+  readonly processors: ReturnType<typeof processorDependencies>
   explain(options?: ExplanationOptions): ReturnType<typeof explainPlan>
   failurePaths(rule?: string): ReturnType<typeof failurePaths>
   has(ref: Ref): boolean
@@ -221,7 +230,7 @@ export function restoreGame(
     collection(options.telemetry),
   )
   freeze(layout.description)
-  return Simulation.from(layout, saved, observers)
+  return Simulation.from(layout, saved, observers, linkProcessors(layout.ir, options.processors))
 }
 export const restoreGameResult = (snapshot: unknown, observers?: Observers, options?: CompileOptions) =>
   attempt(() => restoreGame(snapshot, observers, options), 'validation', 'snapshot.invalid')
@@ -296,7 +305,9 @@ export function createGameCompiler() {
 }
 function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
   const { ir } = layout
+  const processors = linkProcessors(ir, options.processors)
   const compileOptions = {
+    processors: options.processors?.slice(),
     algebra: options.algebra,
     optimizations: layout.settings,
     telemetry: layout.collection,
@@ -308,7 +319,7 @@ function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
     missingComponents: layout.missingComponents,
   }
   function prepare(options: SimulationOptions = {}) {
-    return new Simulation(layout, options, prepareInputs(options.inputs, routes))
+    return new Simulation(layout, options, prepareInputs(options.inputs, routes), false, processors)
   }
   function checkDuration(seconds: number) {
     if (!Number.isFinite(seconds) || seconds < 0 || !Number.isSafeInteger(ticks(seconds)))
@@ -326,6 +337,7 @@ function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
   return Object.freeze({
     ir,
     graph: freeze(layout.description),
+    processors: processorDependencies(processors),
     ...observations(layout),
     explain: (query?: ExplanationOptions) => explainPlan(layout, query),
     failurePaths: (rule?: string) => failurePaths(layout, rule),
@@ -347,14 +359,16 @@ function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
     ...routes,
     checkDuration,
     ...recordings(routes, checkDuration, (seed, inputs) =>
-      factory<Observers>((observers) => new Simulation(layout, { ...observers, seed }, inputs)),
+      factory<Observers>(
+        (observers) => new Simulation(layout, { ...observers, seed }, inputs, false, processors),
+      ),
     ),
     restore(data: unknown, observers: Observers = {}) {
-      return Simulation.from(layout, readSnapshot(data), observers)
+      return Simulation.from(layout, readSnapshot(data), observers, processors)
     },
     tryRestore(data: unknown, observers: Observers = {}) {
       return attempt(
-        () => Simulation.from(layout, readSnapshot(data), observers),
+        () => Simulation.from(layout, readSnapshot(data), observers, processors),
         'validation',
         'snapshot.invalid',
       )
@@ -365,6 +379,12 @@ function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
 
 /** One private state store per run. Compiled code and the graph are shareable. */
 class Simulation {
+  private partitions?: Partitions
+  processor<T>(key: Processor<T>) {
+    this.usable()
+    if (!this.partitions) throw new EngineFault(issue('processor.missing', { context: { id: key.id } }))
+    return this.partitions.get(key)
+  }
   private base: Float64Array
   private readonly ctx: Context
   private schedule: Scheduler<Resume>
@@ -426,6 +446,7 @@ class Simulation {
     private options: SimulationOptions,
     private inputs: GameInput[],
     restoring = false,
+    private readonly processors: ReturnType<typeof linkProcessors> = [],
   ) {
     if (options.publishers?.length) {
       this.options = { ...options, publishers: [...options.publishers] }
@@ -445,12 +466,25 @@ class Simulation {
     this.generations = new Map(layout.ir.entities.map((e) => [e.id, this.revision]))
     if (restoring) return
     this.initializeFields()
-    this.initialize()
-    this.ctx.recorder?.finish(0, true)
+    if (processors.length) this.partitions = new Partitions(this, processors, options.onNotice)
+    try {
+      this.initialize()
+      this.ctx.recorder?.finish(0, true)
+    } catch (error) {
+      this.partitions?.dispose()
+      throw error
+    }
   }
-  static from(layout: Layout, s: Snapshot, observers: Observers) {
+  static from(
+    layout: Layout,
+    s: Snapshot,
+    observers: Observers,
+    processors: ReturnType<typeof linkProcessors>,
+  ) {
+    if ((s.processors?.length ?? 0) !== processors.length)
+      throw new EngineFault(issue('snapshot.processor', { phase: 'validation', path: ['processors'] }))
     const parts = unpack(layout, s)
-    const run = new Simulation(layout, { ...observers, seed: s.seed }, s.inputs, true)
+    const run = new Simulation(layout, { ...observers, seed: s.seed }, s.inputs, true, processors)
     run.ctx.tick = canonical(s.tick)
     run.revision = s.revision
     if (s.data) run.data = storedValues(layout, s.data)
@@ -469,6 +503,8 @@ class Simulation {
     run.ctx.recorder?.reset('restore')
     run.causes = s.causes
     run.findNext()
+    if (processors.length)
+      run.partitions = new Partitions(run, processors, observers.onNotice, s.processors)
     return run
   }
   /** A checkpoint is a detached, transportable value. Original input callbacks
@@ -483,6 +519,7 @@ class Simulation {
         kind: 'everlight.snapshot',
         version: 1,
         game: this.ir,
+        ...(this.partitions && { processors: this.partitions.save() }),
         tick: this.tick,
         seed: this.seed,
         inputs: this.inputs.map((input) => ({ ...input })),
@@ -514,8 +551,16 @@ class Simulation {
       () => {
         this.begin()
         try {
-          const candidate = Simulation.from(this.layout, readSnapshot(data), this.options)
+          const candidate = Simulation.from(
+            this.layout,
+            readSnapshot(data),
+            this.options,
+            this.processors,
+          )
           this.detachListeners()
+          this.partitions?.dispose()
+          this.partitions = candidate.partitions
+          this.partitions?.move(this, this.options.onNotice)
           this.adopt(candidate)
           this.ctx.recorder?.reset('rollback')
           return this.time
@@ -540,6 +585,8 @@ class Simulation {
     if (this.disposed) return
     if (this.active) busy()
     this.disposed = true
+    this.partitions?.dispose()
+    this.partitions = undefined
     this.detachListeners()
     this.options = {}
     this.publishTo = undefined
@@ -1266,7 +1313,7 @@ class Simulation {
   private enqueueOutput(action: Action, op: Extract<Instruction, { kind: 'emit' }>, value: number) {
     this.emitted = true
     this.ctx.recorder?.note({ kind: 'output', name: op.name, value }, op.path)
-    if (this.options.onEmit || this.publishTo || this.direct)
+    if (this.options.onEmit || this.publishTo || this.direct || this.partitions)
       this.outputs.push(
         Object.freeze({
           time: this.time,
@@ -1717,6 +1764,14 @@ class Simulation {
     if (this.options.onEffect)
       for (const change of this.lifecycle) deliver(this.options.onEffect, change, change.rule)
     this.lifecycle.length = 0
+    if (this.partitions)
+      for (const output of this.outputs)
+        deliver(
+          (o) => this.partitions!.output(o.entity, o.name, o.value),
+          output,
+          output.rule,
+          output.name,
+        )
     if (this.options.onEmit)
       for (const output of this.outputs) deliver(this.options.onEmit, output, output.rule, output.name)
     const report = this.options.onError
@@ -1888,13 +1943,18 @@ class Simulation {
   }
   private sample(t: number) {
     if (t === this.tick) return
+    const commit = this.partitions?.prepare(t)
     if (!this.layout.temporal.length && !this.modifiers.size) {
       this.ctx.tick = t
-      return
+    } else {
+      this.stage(undefined, undefined, undefined, undefined, t)
+      this.drain()
+      this.commitDeadlines()
     }
-    this.stage(undefined, undefined, undefined, undefined, t)
-    this.drain()
-    this.commitDeadlines()
+    if (commit) {
+      this.committed = true
+      commit()
+    }
   }
   /** Absolute seconds, monotonic. Recreate the run to replay from zero. */
   advanceTo(seconds: number) {

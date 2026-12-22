@@ -359,6 +359,7 @@ export const standardAlgebra = algebra(
   safeInteger,
 )
 export type CompileOptions = {
+  processors?: readonly import('./processor.js').Processor[]
   algebra?: Algebra
   optimizations?: Optimizations
   telemetry?: TelemetryOptions

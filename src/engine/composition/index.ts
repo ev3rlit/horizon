@@ -24,6 +24,20 @@ export { declares, refersTo, symbols, symbolSchema, type OptionSymbol } from './
 export * from './world.js'
 export * from './simulation.js'
 export {
+  CommandBoundary,
+  CommandError,
+  type Result as CommandResult,
+  type Diagnostics as CommandDiagnostics,
+} from './command-boundary.js'
+export type {
+  Processor,
+  ProcessorHost,
+  ProcessorPlan,
+  ProcessorInstance,
+  ProcessorNotice,
+  ProcessorDependencies,
+} from './processor.js'
+export {
   telemetryOptionsSchema,
   telemetryReportSchema,
   causeReportSchema,

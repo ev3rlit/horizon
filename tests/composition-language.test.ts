@@ -160,6 +160,7 @@ test('Do not offer completions in prose or duplicate a property, and reject inva
     'queries',
     'relationTypes',
     'catalog',
+    'processors',
   ])
   assert.deepEqual(complete('{"version":1,"message":"use: tr|"}', 'json').labels, [])
   assert.deepEqual(complete('compose: [] # tra|').labels, [])
