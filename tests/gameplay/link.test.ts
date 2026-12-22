@@ -154,3 +154,107 @@ for (const [id, row, code, field, path] of [
       [[code, 'definitions[1].data.' + path]],
     )
   })
+
+const dictionary = {
+  schemaVersion: 1,
+  kind: 'TagDictionary',
+  id: 'Known',
+  data: { tags: ['Notify.Done', 'Heat.Level', 'Station.Active'] },
+}
+const alarm = { op: 'commit', key: 'Use' } as const
+const paid = { costs: [{ attribute: 'Fuel', amount: 2 }] }
+const burner = contribution('Burn', 'Fuel', -1)
+for (const [name, step, code, path] of [
+  ['cue', { op: 'cue', tag: 'Notify.Missing' }, 'UnknownTag', ['tag']],
+  [
+    'caller parameter',
+    { op: 'apply', effect: 'Burn', values: { 'Heat.values.Other': 2 } },
+    'UnknownTag',
+    ['values', 'Heat.values.Other'],
+  ],
+  [
+    'owner tag',
+    { op: 'wait', until: { mode: 'any', conditions: [{ kind: 'tag', tag: 'Station.Off' }] } },
+    'UnknownTag',
+    ['until', 'conditions', 0, 'tag'],
+  ],
+  [
+    'input',
+    {
+      op: 'wait',
+      until: {
+        mode: 'any',
+        conditions: [
+          { kind: 'delay', seconds: 1 },
+          { kind: 'input', tag: 'Press', transition: 'Started' },
+        ],
+      },
+    },
+    'UnknownTag',
+    ['until', 'conditions', 1, 'tag'],
+  ],
+  [
+    'event',
+    { op: 'wait', until: { mode: 'any', conditions: [{ kind: 'event', tag: 'Notify.Stuck' }] } },
+    'UnknownTag',
+    ['until', 'conditions', 0, 'tag'],
+  ],
+  [
+    'attribute',
+    {
+      op: 'wait',
+      until: {
+        mode: 'all',
+        conditions: [{ kind: 'attribute', attribute: 'Fule', threshold: 0, comparison: 'AtOrBelow' }],
+      },
+    },
+    'MissingAttribute',
+    ['until', 'conditions', 0, 'attribute'],
+  ],
+  ['required target', { op: 'apply', effect: 'Burn', to: 'target' }, 'MissingTarget', ['to']],
+  ['malformed cue', { op: 'cue', tag: 'Notify..Done' }, 'InvalidTag', ['tag']],
+  ['malformed payment key', { op: 'commit', key: 'Invalid Key' }, 'InvalidTag', ['key']],
+] as const)
+  test('reject before charging · ' + name, () => {
+    const definitions = [
+      cast('Heat', { ...paid, requiresTarget: false }, alarm, step),
+      stores,
+      burner,
+      dictionary,
+    ]
+    rejected({ definitions, actors: [{ id: 'Oven', attributes: ['Stores'], grants: ['Heat'] }] }, code, [
+      'definitions',
+      0,
+      'data',
+      'implementation',
+      'parameters',
+      'steps',
+      1,
+      ...path,
+    ])
+    const [error] = validateBundle(definitions)
+    assert.equal(error?.code, code)
+    assert.ok(error.path?.startsWith('definitions[0].data.implementation.parameters.steps'))
+  })
+test('dictionary parents are valid at link and a payment key remains local to the cast', () => {
+  const heat = cast(
+    'Start',
+    paid,
+    alarm,
+    { op: 'wait', until: { mode: 'any', conditions: [{ kind: 'event', tag: 'Notify' }] } },
+    { op: 'apply', effect: 'Burn', values: { 'Heat.Level': 1 } },
+    { op: 'cue', tag: 'Notify.Done' },
+  )
+  const definitions = [heat, stores, burner, dictionary]
+  assert.deepEqual(validateBundle(definitions), [])
+  const run = compileGame(
+    gameplay({ definitions, actors: [{ id: 'Oven', attributes: ['Stores'], grants: ['Start'] }] }),
+    options,
+  ).create()
+  const oven = run.processor(module).actor('Oven')
+  assert.equal(oven.tryActivate(oven.readGrants()[0]).status, 'Succeeded')
+  assert.equal(oven.read('Fuel'), 10)
+  assert.equal(oven.send({ tag: 'Notify', payload: null }).status, 'Succeeded')
+  assert.equal(oven.read('Fuel'), 9)
+  run.dispose()
+})

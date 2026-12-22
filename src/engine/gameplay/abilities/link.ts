@@ -125,13 +125,18 @@ function linkImplementations(
   const registry = definitions.seal(
     new Set(Object.keys(implementations)),
     (ref) => calculations.validate(ref),
-    (definition) => {
+    (definition, dictionary, attributes) => {
       const implementation = implementations[definition.data.implementation]
       if (typeof implementation !== 'function' && implementation) {
         try {
           synchronous(implementation.validate)(
             definition.data.parameters,
-            Object.freeze({ effect: (id: string) => definitions.effect(id) }),
+            Object.freeze({
+              effect: (id: string) => definitions.effect(id),
+              requiresTarget: definition.data.requiresTarget,
+              checkTag: (value: string) => dictionary.check(value),
+              hasAttribute: (id: string) => attributes.has(id),
+            }),
           )
           if (implementation.dependencies)
             dependencies.push(synchronous(implementation.dependencies)(definition.data.parameters))
@@ -335,5 +340,8 @@ export function linkContent(
   }
 }
 function splitPath(path: string): SourcePath {
+  // Caller amounts are maps. A dotted tag is one field, not a nested path.
+  const tag = path.match(/^(.+?\.(?:values|setByCaller))\.(.+)$/)
+  if (tag) return [...splitPath(tag[1]), tag[2]]
   return (path.match(/[^.\[\]]+/g) ?? []).map((v) => (/^\d+$/.test(v) ? Number(v) : v))
 }

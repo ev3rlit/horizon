@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { gateSchema, checkedGate, type WaitGate } from './suspension.js'
+import { gateSchema, type WaitGate } from './suspension.js'
 import { CommandError, fail, type Result } from './contracts.js'
 import { tag } from './tags.js'
 import type { AbilityContext, AbilityRegistration } from './runtime.js'
@@ -107,6 +107,18 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
   validate(parameters, library) {
     const parsed = abilityProgram.safeParse(parameters)
     if (!parsed.success) fail('InvalidProgram', parsed.error.issues[0].path.join('.'))
+    const check = (
+      value: string,
+      path: string,
+      validate: (name: string) => string = library.checkTag,
+    ) => {
+      try {
+        return validate(value)
+      } catch (error) {
+        if (error instanceof CommandError) fail(error.code, path)
+        throw error
+      }
+    }
     const payments = new Set<string>()
     for (const [i, step] of parsed.data.steps.entries()) {
       const at = 'steps.' + i + '.'
@@ -117,18 +129,27 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
           } catch {
             fail('UnknownDefinition', at + 'effect')
           }
-          for (const name of Object.keys(step.values ?? {})) tag(name)
+          if (step.to === 'target' && !library.requiresTarget) fail('MissingTarget', at + 'to')
+          for (const name of Object.keys(step.values ?? {})) check(name, at + 'values.' + name)
           break
         case 'commit':
-          payments.add(tag(step.key))
+          payments.add(check(step.key, at + 'key', tag))
           if (step.parts && new Set(step.parts).size !== step.parts.length)
             fail('InvalidCommitParts', at + 'parts')
           break
         case 'cue':
-          tag(step.tag)
+          check(step.tag, at + 'tag')
           break
         case 'wait':
-          checkedGate(step.until)
+          for (const [n, condition] of step.until.conditions.entries()) {
+            const path = at + 'until.conditions.' + n + '.'
+            if ('tag' in condition) check(condition.tag, path + 'tag')
+            if (condition.kind === 'attribute') {
+              check(condition.attribute, path + 'attribute', tag)
+              if (!library.hasAttribute(condition.attribute))
+                fail('MissingAttribute', path + 'attribute')
+            }
+          }
           if (
             step.interrupt &&
             (step.until.mode !== 'any' || step.interrupt.some((n) => n >= step.until.conditions.length))
@@ -138,7 +159,7 @@ export const sequenceAbility: AbilityRegistration = Object.freeze<AbilityRegistr
             fail('UnknownPayment', at + 'refund')
           break
         case 'refund':
-          tag(step.key)
+          check(step.key, at + 'key', tag)
           if (!payments.has(step.payment)) fail('UnknownPayment', at + 'payment')
       }
     }

@@ -798,7 +798,11 @@ export class DefinitionRegistry {
   seal(
     abilityIds: ReadonlySet<string> = new Set(),
     validateExtension: (ref: ExtensionReference) => void = () => fail('UnknownExtension'),
-    validateAbility: (definition: AbilityDefinition) => void = () => {},
+    validateAbility: (
+      definition: AbilityDefinition,
+      tags: TagDictionary,
+      attributes: ReadonlySet<string>,
+    ) => void = () => {},
     validateEffect: (definition: EffectDefinition) => void = () => {},
   ): Result<void> {
     return boundary(() => {
@@ -823,7 +827,6 @@ export class DefinitionRegistry {
       }
       for (const d of this.#values.values())
         if (d.kind === 'Ability') {
-          validateAbility(d)
           d.data.customRequirements.forEach((ref, i) =>
             check(ref, `Ability.${d.id}.data.customRequirements[${i}]`),
           )
@@ -898,7 +901,15 @@ export class DefinitionRegistry {
           ])
             if (m?.curve !== undefined && !this.#values.has(`Curve:${m.curve}`))
               fail('UnknownDefinition', `Effect.${d.id}.data.${field}.curve`)
-      this.#tags = this.dictionary()
+      // Extension parameters may refer to later rows and dictionary parents.
+      // Validate them against the complete library before sealing any state.
+      const dictionary = this.dictionary()
+      const attributes = new Set<string>()
+      for (const d of this.#values.values())
+        if (d.kind === 'AttributeSet') for (const a of d.data.attributes) attributes.add(a.id)
+      for (const d of this.#values.values())
+        if (d.kind === 'Ability') validateAbility(d, dictionary, attributes)
+      this.#tags = dictionary
       this.#sealed = true
     })
   }

@@ -411,7 +411,11 @@ export interface AbilityRegistration {
   execute: AbilityImplementation
   validate(
     parameters: Readonly<Record<string, unknown>>,
-    definitions: Pick<DefinitionRegistry, 'effect'>,
+    definitions: Pick<DefinitionRegistry, 'effect'> & {
+      readonly requiresTarget: boolean
+      checkTag(value: string): string
+      hasAttribute(id: string): boolean
+    },
   ): void
 }
 export interface ExecutionReport {
