@@ -19,7 +19,7 @@ export * from './schema.js'
 
 export type ToolAccess = 'read' | 'preview' | 'author'
 type Entry = ReturnType<ContextScope['inspect']>
-function inspect(entry: Entry, scope: ContextScope, book?: Messages) {
+function inspect(entry: Entry, book?: Messages) {
   const { scope: id, key, provider, value, path, reads, readers, possible, definition } = entry
   const { source, unit, type } = definition
   const node: NonNullable<ContextReport['node']> = {
@@ -35,15 +35,13 @@ function inspect(entry: Entry, scope: ContextScope, book?: Messages) {
     ...(source && { source }),
     ...(unit && { unit }),
   }
-  if (book && 'value' in definition && 'call' in definition.value) {
-    const expr = definition.value
+  if (book && entry.invocation) {
+    const { id, args } = entry.invocation
     const row = book.catalog.entries.find(
-      (item) => expr.call === 'message.' + book.catalog.package + '.' + item.id,
+      (item) => id === 'message.' + book.catalog.package + '.' + item.id,
     )
     if (row) {
-      const lang = expr.args[0]
-      const requested =
-        'read' in lang ? scope.read(lang.read) : 'literal' in lang ? lang.literal : undefined
+      const [requested] = args
       node.message = {
         id: row.id,
         object: row.object,
@@ -67,7 +65,7 @@ function link(doc: ContextDocument) {
   const names = new Set(keys)
   for (const [i, key] of display.entries())
     if (!names.has(key)) invalid('missing', ['display', i], { key })
-  const live = plan.create({ scopes: doc.scopes })
+  const live = plan.create({ scopes: doc.scopes, captureCalls: true })
   function views() {
     return doc.scopes
       .filter((s) => s.kind === 'preview' || s.kind === 'player')
@@ -112,13 +110,13 @@ export function openContextTools(input: unknown, options: { access?: ToolAccess 
     if (action === 'preview') return freeze({ revision, action, views: views() })
     if (action === 'inspect' || action === 'trace') {
       const scope = live.scope(op.scope)
-      const node = inspect(scope.inspect(op.key), scope, book)
+      const node = inspect(scope.inspect(op.key), book)
       if (action === 'inspect') return freeze({ revision, action, node })
       return freeze({
         revision,
         action,
         node,
-        trace: scope.trace(op.key).map((item) => inspect(item, scope, book)),
+        trace: scope.trace(op.key).map((item) => inspect(item, book)),
       })
     }
     if (action === 'override' || action === 'inherit' || action === 'apply') {
@@ -153,7 +151,7 @@ export function openContextTools(input: unknown, options: { access?: ToolAccess 
         action,
         affected,
         views: views(),
-        ...('key' in op && { node: inspect(scope.inspect(op.key), scope, book) }),
+        ...('key' in op && { node: inspect(scope.inspect(op.key), book) }),
       })
     }
     if (!book) invalid('catalog', ['catalog'])

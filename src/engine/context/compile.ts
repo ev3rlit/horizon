@@ -25,7 +25,10 @@ export interface ContextOperation {
   evaluate: (args: readonly ContextValue[]) => ContextValue
 }
 type Reader = (key: string) => ContextValue
-type Formula = (read: Reader) => ContextValue
+/** Optional provenance of the registered operation producing the selected
+ * result. Calls used only as arguments or selectors cannot overwrite it. */
+export type Invocation = { id: string; version: number; args: readonly ContextValue[] }
+type Formula = (read: Reader, record?: (call: Invocation) => void) => ContextValue
 type Linked = { type: ValueType; run: Formula }
 type Field = ContextInput | DerivedContext
 export interface Calculation {
@@ -156,7 +159,7 @@ export function linkContexts(source: unknown, functions: readonly ContextOperati
         }
         return {
           type: other.type,
-          run: (read) => (branches.get(String(key.run(read))) ?? other.run)(read),
+          run: (read, record) => (branches.get(String(key.run(read))) ?? other.run)(read, record),
         }
       }
       const args = expr.args.map((a, j) => link(a, [...at, 'args', j], conditional))
@@ -169,8 +172,10 @@ export function linkContexts(source: unknown, functions: readonly ContextOperati
       args.forEach((a, j) => compatible(a.type, fn.inputs[j], [...at, 'args', j]))
       return {
         type: fn.output,
-        run: (read) => {
-          const result = fn.evaluate(args.map((a) => a.run(read)))
+        run: (read, record) => {
+          const values = args.map((a) => a.run(read))
+          record?.({ id: fn.id, version: fn.version, args: Object.freeze(values) })
+          const result = fn.evaluate(values)
           checkTree(result)
           validateValue({ id: fn.id, ...fn.output }, result, at)
           return typeof result === 'object' ? freeze(structuredClone(result)) : result
