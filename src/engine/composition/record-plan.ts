@@ -115,7 +115,7 @@ export function compileRecords(id: string, initial: Row, program: Program, ports
     visiting.delete(key)
     return read
   }
-  function fields(entries: Record<string, Value>, scope: Scope): Eval {
+  function fields(entries: Record<string, Value>, scope: Scope): (f: Frame) => Row {
     const pairs = Object.entries(entries).map(([k, v]) => [k, expr(v, scope)] as const)
     return (f) => {
       const out: Row = {}
