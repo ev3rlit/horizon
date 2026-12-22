@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:29 KST · 통합 예제 · 전투와 장비 선언
+
+- CLI 어댑터는 `675f7236`에 커밋했다. `examples/multi-world-runtime/project.yaml` 하나에 전투 60 Hz, 미리보기 30 Hz, UI 60 Hz, 언어, 공유 에셋과 연결 여섯 개를 선언했다. 첫 전투 단계에서 같은 시점의 판매 입력을 반영한 뒤 요청마다 1 ms 후 소유권을 검사한다.
+- `red-example.log` 이후 첫 시도에서 2초를 한 번에 주어 프레임당 30단계 제한으로 미처리 시간이 남았다(`example-first.log`). 120회에 걸쳐 입력한 실제 진행 조건에서 재개 직후 121번째 실행을 확인했다. 성공, 판매 거절, 미리보기 선해제, 취소와 예측까지 5/5, 전체 월드 43/43, 전용 타입 검사 통과(`example-second.log`, `example-regression.log`).
+- 다음은 예제 호스트와 CLI 연결을 검증한다. 실제 화면과 에디터, 브라우저 작업자, 설치 소비자, 반복 측정과 최종 회귀 검사는 아직 진행 전이다.
+
 ## 2026-12-23 03:26 KST · 4단계 · CLI 명령 어댑터
 
 - 공통 관리자는 `62590fef`에 커밋했다. 기존 동사 우선 명령 레지스트리에 `live-world`를 선택적으로 등록한다. 프로젝트의 세션 파일로 루프백 호스트를 찾고 대상은 `ID@세대`로 지정한다. 기존 파일 기반 `world` 명령과 단일 게임 세션은 변경하지 않는다.
