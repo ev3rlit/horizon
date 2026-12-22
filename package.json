@@ -13,6 +13,7 @@
   "scripts": {
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx tests/*.test.mjs tests/gameplay/*.test.ts",
     "test:gameplay": "node --import tsx --test tests/gameplay/*.test.ts",
+    "test:gameplay:browser": "npm run build:core && node --import tsx tests/gameplay-browser.mjs",
     "build:deformation": "tsc -p packages/terrain-deformation",
     "package:deformation": "node -e \"require('node:fs').mkdirSync('artifacts', {recursive:true})\" && npm pack ./packages/terrain-deformation --pack-destination ./artifacts",
     "test:deformation": "node --import tsx --test tests/deformation.test.ts && npm run package:deformation && node tests/deformation-package.mjs",

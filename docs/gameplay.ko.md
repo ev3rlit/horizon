@@ -348,4 +348,6 @@ for (const hit of [true, false]) {
 - `spells.inspect(FireRitual).instructions`의 `cursor`, `path`, `iterations`는 실행 위치를 원본 단계와 0부터 시작하는 반복 번호에 연결합니다. `spells.library`는 일반 `cast`와 `effect` 정의를 만들고, `spells.install`은 기존 콘텐츠에 추가합니다. 부모와 파생본을 함께 등록하면 `inspectAbility(plan.ir, { kind: 'Ability', id: 'Fire.Ancient' })`에서 계보를 볼 수 있습니다. 같은 ID의 동일한 화상은 한 번만 등록합니다.
 - 시전 하나의 프로그램은 반복과 중첩 적용을 펼친 뒤 최대 512개 명령입니다. 대기 시간은 1µs에서 24시간 사이의 정수 마이크로초로 지정합니다. `spells.install`은 기본으로 `scheduling: 'deadlines'`를 사용해 가장 이른 작업·효과 예약 시각마다 공통 시계를 진행합니다. 한 게임플레이 프로세서에 설치한 모든 능력에 적용됩니다. 기존 호스트의 갱신 구간에서만 처리하려면 설치할 콘텐츠에 `scheduling: 'sample'`을 지정하세요.
 
-저장소 루트에서 `node --import tsx examples/phoenix/demo.ts`를 실행하면 피격·침묵·완주 여섯 분기를 비교할 수 있습니다. `npm run test:gameplay`는 각 결제와 화상 주기의 복원을 검사하고, `npm run test:consumer`는 이 예제를 별도 설치본에서 검사합니다.
+저장소 루트에서 `node --import tsx examples/phoenix/demo.ts`를 실행하면 피격·침묵·완주 여섯 분기를 비교할 수 있습니다. `npm run test:gameplay`는 마나를 지불할 때마다, 그리고 화상 피해가 들어올 때마다 저장하고 복원합니다. `npm run test:consumer`는 별도 설치본에서 위 예제를 실행합니다.
+
+`npm run test:gameplay:browser`는 Node에서 1.65초에 저장한 시전을 오프라인 브라우저에서 6.5초까지 진행하고, 다시 Node에서 13초까지 진행합니다. 같은 시간 동안 Node에서만 실행한 결과와 선언, 알림 순서, 저장 상태를 비교합니다. Playwright의 Chromium 또는 설치된 Chrome을 사용하며 `CHROMIUM_PATH`로 실행 파일을 지정할 수 있습니다.
