@@ -1,6 +1,6 @@
 # Everlight 반응형 컨텍스트와 로컬라이징
 
-[피처 목록](../README.md) · [SDK 예제](api.ko.md) · [CLI와 편집기](tools.ko.md) · [성능 측정](measurements.ko.md) · [진행 기록](../../implementation/reactive-context-progress.ko.md)
+[피처 목록](../README.md) · [SDK 예제](api.ko.md) · [CLI와 편집기](tools.ko.md) · [검증 결과와 재현 명령](verification.ko.md) · [성능 측정](measurements.ko.md) · [진행 기록](../../implementation/reactive-context-progress.ko.md)
 
 **한 게임의 철검 수량을 세 화면에서 공유한다.** 언어·테마·글자 크기·음성·자막은 화면마다 다르게 설정할 수 있다. 화면 하나의 언어를 바꾸는 동안 다른 화면은 계속 같은 게임을 보여 준다.
 
