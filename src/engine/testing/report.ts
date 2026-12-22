@@ -1,5 +1,7 @@
 import { freeze, walkData } from '../declarations.js'
 import { EngineFault, issue, type SourcePath } from '../result.js'
+import type { Observers } from '../composition/simulation.js'
+import type { TrialEvent } from '../trials/schema.js'
 import type { TestCaseResult, TestFailure, TestFrame, TestReport } from './schema.js'
 
 export type RunOptions = {
@@ -12,7 +14,8 @@ export type RunOptions = {
 
 export type Recorder = {
   row: TestCaseResult
-  record(frame: TestFrame): void
+  observers: Observers
+  record(frame: TestFrame, publish?: boolean): void
   fail(failure: TestFailure): void
   check(): void
 }
@@ -33,18 +36,56 @@ export function reporter(options: RunOptions) {
     }
   }
   function begin(id: string, path: SourcePath): Recorder {
-    const row: TestCaseResult = { id, status: 'passed', checks: 0, frames: 0, trace: [], failures: [] }
+    const row: TestCaseResult = {
+      id,
+      status: 'passed',
+      checks: 0,
+      frames: 0,
+      trace: [],
+      events: [],
+      eventCount: 0,
+      failures: [],
+    }
     cases.push(row)
+    const pending: TrialEvent[] = []
+    let overflow: unknown
+    function capture(event: TrialEvent) {
+      // An observer throwing inside the engine changes command delivery. Report
+      // overflow at the next boundary, outside the simulation instead.
+      if (overflow) return
+      try {
+        debit(event, path)
+        pending.push(event)
+      } catch (error) {
+        overflow = error
+      }
+    }
     function check() {
+      if (overflow) throw overflow
       if (options.signal?.aborted)
         throw new EngineFault(issue('test.cancelled', { kind: 'cancelled', path }))
     }
     return {
       row,
       check,
-      record(frame) {
+      observers: {
+        onEmit: (output) => capture({ frame: 0, kind: 'output', output }),
+        onEffect: (effect) => capture({ frame: 0, kind: 'effect', effect }),
+        onDecision: (decision) => capture({ frame: 0, kind: 'decision', decision }),
+        onError: (error, handling) => capture({ frame: 0, kind: 'error', error, handling }),
+      },
+      record(frame, publish = true) {
         check()
         debit(frame, path)
+        // Events belong to the publication batch, not a guessed input.
+        if (publish) {
+          for (const event of pending) {
+            event.frame = row.frames
+            row.events.push(event)
+            row.eventCount++
+          }
+          pending.length = 0
+        }
         row.trace.push(freeze(frame))
         row.frames++
         options.onFrame?.(id, frame)
@@ -58,7 +99,7 @@ export function reporter(options: RunOptions) {
   }
   function end(row: TestCaseResult, path: SourcePath) {
     if (row.status !== 'cancelled' && row.failures.length) row.status = 'failed'
-    debit({ ...row, trace: [], failures: [] }, path)
+    debit({ ...row, trace: [], events: [], failures: [] }, path)
   }
   function finish(): TestReport {
     const passed = cases.every((item) => item.status === 'passed')

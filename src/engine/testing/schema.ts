@@ -4,6 +4,8 @@ import { contextSchema, scopeSchema, type ContextProgram } from '../context/inde
 import { contextKey } from '../context/schema.js'
 import { id, qualifiedId } from '../identifier.js'
 import { errorCode, errorSchema } from '../result.js'
+import { effectChangeSchema } from '../composition/events.js'
+import { trialTraceSchema } from '../trials/schema.js'
 import type { Part } from '../composition/dsl.js'
 import { recordingSchema, type Recording } from '../composition/recording.js'
 import {
@@ -33,7 +35,20 @@ const rejection = z.strictObject({
   code: errorCode,
   unchanged: z.array(referenceSchema).min(1).max(128),
 })
-const check = z.discriminatedUnion('kind', [everyFrame, instant, inputCheck, rejection])
+const selector = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('effect'),
+    change: effectChangeSchema.shape.kind,
+    target: referenceSchema.required({ entity: true }),
+  }),
+  z.strictObject({ kind: z.literal('output'), name: id }),
+])
+const count = z.strictObject({
+  kind: z.literal('count'),
+  event: selector,
+  expected: z.int().nonnegative(),
+})
+const check = z.discriminatedUnion('kind', [everyFrame, instant, inputCheck, rejection, count])
 const gameDefinition: z.ZodType<Game> = gameSchema
 const program: z.ZodType<ContextProgram> = contextSchema
 const testContext = z.strictObject({
@@ -128,6 +143,14 @@ export const expectRejection = (
   code,
   unchanged: unchanged.flat(),
 })
+export const expectCount = (
+  event: z.infer<typeof selector>,
+  expected: number,
+): z.infer<typeof count> => ({
+  kind: 'count',
+  event,
+  expected,
+})
 export function worldTest(
   id: string,
   game: Game,
@@ -169,6 +192,7 @@ const failure = z.strictObject({
   stage: id.optional(),
   stagePath: path.optional(),
   condition: conditionSchema.optional(),
+  event: selector.optional(),
   target: qualifiedId(0).optional(),
   expected: value.optional(),
   actual: value.optional(),
@@ -183,6 +207,8 @@ const row = z.strictObject({
   checks: index,
   frames: index,
   trace: z.array(frame),
+  eventCount: index,
+  events: trialTraceSchema.shape.events,
   failures: z.array(failure),
 })
 export const testReportSchema = z
@@ -203,6 +229,10 @@ export const testReportSchema = z
       const pass = item.status === 'passed'
       if (
         item.frames !== item.trace.length ||
+        item.eventCount !== item.events.length ||
+        item.events.some(
+          (event, j) => event.frame >= item.frames || (j > 0 && event.frame < item.events[j - 1].frame),
+        ) ||
         pass !== (item.failures.length === 0) ||
         (pass && (!item.frames || !item.checks))
       )

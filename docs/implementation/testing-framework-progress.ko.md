@@ -42,3 +42,9 @@
 - `src/engine/testing/fixture.ts`와 `withContext`가 각 선언의 수치 컨텍스트를 초기 필드에 투영하고 범위를 해제한다. `compileTests(...).replay(id)`로 같은 입력과 시드를 독립 재생할 수 있다.
 - `tests/testing-fixtures.test.ts`의 C1 세 시험은 순서를 양쪽으로 바꿔 투영된 초기값과 예약·난수·출력을 단독 실행에 대조하고, 공개 `compileWorlds`에서 실제 정지·재개·해제와 로컬 덮어쓰기를 검증한다. 잘못된 키, 값, 대상은 실행 전에 거절한다.
 - 최초 미구현 종료 코드 1(`c1-red.log`), 독립 타입 검사와 신규·월드·컨텍스트·재생 회귀 검사 종료 코드 0, 통과 34, 실패·건너뜀 0(`c1-regression.log`). 다음 명령은 `node --import tsx --test tests/testing-time.test.ts`다.
+
+### C2 · 가상 시계와 사건 횟수
+
+- `tests/testing-time.test.ts`의 C2 두 시험은 10초 버프의 0·9·10·11초 값과 만료 횟수, 초당 네 차례 일어나는 수확의 매 틱 값과 사건을 검사한다. 1초와 0.125초 관측 격자에서 관측 수는 5와 9이고 수확 수는 모두 4다. 잘못된 만료 기대 횟수 2에는 실제 1을 보고한다.
+- `src/engine/testing/{schema,report,world}.ts`에 실험과 같은 사건 스키마, `expectCount`, 발행 묶음의 마지막 관측 위치, 누락·예산 검사를 추가했다. 최초 미구현 종료 코드 1(`c2-red.log`), 타입 검사와 관련 회귀 종료 코드 0, 통과 46, 실패·건너뜀 0(`c2-regression.log`).
+- 다음 명령은 `node --import tsx --test tests/testing-lifecycle.test.ts`다.

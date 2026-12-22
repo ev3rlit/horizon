@@ -56,24 +56,50 @@ export function linkWorld(
   const compiler = expressions(options, bind)
   const types = dimensions((ref) => (ref.kind === 'ref' ? units.get(keyOf(ref)) : undefined))
   const rejections = new Set<number>()
-  const checks = spec.checks.map((item, index) => {
-    const path = [...base, 'checks', index]
-    if ('input' in item && item.input >= replay.ir.inputs.length)
-      invalid('test.input', [...path, 'input'])
-    if (item.kind === 'rejection') {
-      if (rejections.has(item.input)) invalid('test.duplicate', [...path, 'input'])
-      rejections.add(item.input)
-      const keys = item.unchanged.map((ref, i) => bind(ref, [...path, 'unchanged', i]))
-      return { path, item, verify: checkRejection(item.code, keys, path) }
-    }
-    const verify = assertion(compiler, item.condition, path)
-    types.predicate(item.condition, [...path, 'condition'])
-    return { path, item, verify }
-  })
+  const counts: ((recorder: Recorder, complete: boolean) => void)[] = []
+  const checks = spec.checks
+    .map((item, index) => {
+      const path = [...base, 'checks', index]
+      if (item.kind === 'count') {
+        const { event, expected } = item
+        const target =
+          event.kind === 'effect' ? bind(event.target, [...path, 'event', 'target']) : undefined
+        counts.push(({ row, fail }, complete) => {
+          if (!complete) return fail({ code: 'test.missing', path, event, expected })
+          row.checks++
+          let actual = 0
+          for (const entry of row.events) {
+            if (
+              event.kind === 'output'
+                ? entry.kind === 'output' && entry.output.name === event.name
+                : entry.kind === 'effect' &&
+                  entry.effect.kind === event.change &&
+                  entry.effect.target === target
+            )
+              actual++
+          }
+          if (actual !== expected)
+            fail({ code: 'test.mismatch', path, event, expected, actual, ...(target && { target }) })
+        })
+        return
+      }
+      if ('input' in item && item.input >= replay.ir.inputs.length)
+        invalid('test.input', [...path, 'input'])
+      if (item.kind === 'rejection') {
+        if (rejections.has(item.input)) invalid('test.duplicate', [...path, 'input'])
+        rejections.add(item.input)
+        const keys = item.unchanged.map((ref, i) => bind(ref, [...path, 'unchanged', i]))
+        return { path, item, verify: checkRejection(item.code, keys, path) }
+      }
+      const verify = assertion(compiler, item.condition, path)
+      types.predicate(item.condition, [...path, 'condition'])
+      return { path, item, verify }
+    })
+    .filter((check) => check !== undefined)
   return (current: Recorder) => {
     const { row, fail, record } = current
     row.seed = replay.ir.seed
-    const sim = replay.prepare()
+    const sim = replay.prepare(current.observers)
     try {
       const seen = new Set<number>()
       const readers = Array.from(fields, ([key, ref]) => ({ key, read: sim.reader(ref) }))
@@ -95,7 +121,7 @@ export function linkWorld(
           const last = frame.cursor === cursor
           const problem = last ? error : undefined
           const inputError = problem?.context.source === 'input' && inputs?.length ? problem : undefined
-          record(frame)
+          record(frame, last)
           if (problem && !(inputError && rejections.has(cursor - 1))) {
             const path = inputError
               ? [...base, 'recording', 'inputs', cursor - 1]
@@ -116,6 +142,7 @@ export function linkWorld(
           }
         }
       }
+      for (const verify of counts) verify(current, complete)
       if (!complete && !row.failures.some((f) => f.code === 'test.interrupted'))
         fail({
           code: 'test.interrupted',
