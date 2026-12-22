@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:48 KST · 2단계 통합 · 전투와 장비 창의 실제 렌더링
+
+- 로컬 호스트는 `d32990b0`에 커밋했다. `npm run build:world-runtime` 종료 0(`demo-build.log`). 공개 API로 빌드한 게임과 Web Worker, 3D 전투·시착, 보조 시점, 2D 전술 지도 및 WebGL 미지원 시 투구 대체 보기를 추가했다. 렌더러 1개, 기사 버퍼 묶음 1개(12개 형상), 직물 1개를 두 장면이 이용한다.
+- 최초 SwiftShader 390×844 캡처에서 장비 제목과 시계가 겹쳤다(`first/mobile.png`). 시계를 헤더로 옮겨 수정한 뒤 Chrome의 Apple M1 Max Metal과 SwiftShader에서 각각 1440×900, 390×844, 844×390을 캡처했다(`default/`, `first2/`). 전투는 붉은 깃으로 정지하고 미리보기에서 황금 날개를 선택한 화면을 확인했다.
+- 다음은 `node tests/multi-world-browser.mjs`로 장착과 거절, 복원과 예측, 종료를 자동화하고 연속 프레임과 헤드리스의 사건을 대조한다. 에디터 통합은 후속 작업이다.
+
 ## 2026-12-23 03:32 KST · 통합 예제 · 로컬 제어 연결
 
 - 예제 선언은 `31b5b905`에 커밋했다. 서버는 시뮬레이션을 따로 만들지 않는다. 게임 탭 한 곳의 관리자에게 CLI·에디터의 명령을 전달하고 응답과 프레임을 구분한다. CLI는 루프백에서 세션 키를 검사하며 브라우저 연결은 같은 출처만 허용한다.
@@ -87,9 +93,9 @@
 | 단계 | 작업 | 인수 시험 |
 | --- | --- | --- |
 | 1 | 통과 · 정의와 인스턴스, 등록, 수명, 저장소, 시계, 동시 실행 | Multi-Instance Battle, World Lifecycle Test |
-| 2 | 코어 통과, 실제 화면 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
+| 2 | 코어와 3D 화면 통과, 실행 대조 대기 · 씬 정의와 상태, 합성, 로딩·해제, 카메라와 뷰, 자원 공유, 헤드리스 | 2D 게임 + UI World, 3D 게임 + Preview World, Multi-Scene Game, Shared Asset Test, Headless Simulation |
 | 3 | 통과 · 스케줄러, 실행 주기, 의존성 그래프, 통신, 예산, 안전한 병렬화 | Scheduler Test, Message Isolation Test |
-| 4 | 관리 API·컨텍스트·프로파일러·로그 통과, CLI·화면 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
+| 4 | 관리 API·컨텍스트·프로파일러·CLI·로그 통과, 에디터 대기 · 관리자, 뷰포트, 컨텍스트, 프로파일러, CLI, 로그·메트릭 | Multi-Viewport Editor |
 | 5 | 코어와 Node 작업자 통과 · 캡처와 복원, 결정론, 분기, 재생, 차이, 병렬 평가 | Snapshot Test, Fork Test |
 
 통합 예제, 브라우저, 배포 소비자, 측정과 최종 검증은 아직 실행 전이다.

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10222b">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self' ws://127.0.0.1:*">
+  <title>Everlight · 여명의 성채</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <svg aria-hidden="true" id="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="crest" viewBox="0 0 40 50"><path d="M20 2 35 18 20 46 5 18Z M1 12l19 13 19-13M11 9l9 7 9-7M20 3v42"/><path fill="currentColor" d="m20 5-4 15 4 19 4-19Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+    <symbol id="map" viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M6 8h5m-5 4h5"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M7 17 19 5M8 5h11v11M4 8v12h12"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5zM9 8h6"/></symbol>
+    <symbol id="fork" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M6 8v2c0 3 6 1 6 6m6-8v2c0 3-6 1-6 6"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7M12 8v5l3 2"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="sword" viewBox="0 0 24 24"><path d="m9 16 11-11 1-3-4 1L6 13m-3-2 10 10M8 16l-5 5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6q0 13 9 16 9-3 9-16zM12 7v9m-4-5h8"/></symbol>
+    <symbol id="armor" viewBox="0 0 24 24"><path d="M4 11c0-11 16-11 16 0v6l-5 4-1-7 4-3-6 1-6-1 4 3-1 7-5-4ZM12 3V1"/></symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 13h5l4-9 4 16 3-7h4"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="helm" viewBox="0 0 72 64">
+      <path d="M16 37q0-23 20-23t20 23v13L40 61V43l12-7-16 2-16-2 12 7v18L16 50Z" fill="#86a3b0" stroke="#fff1ce" stroke-width="1.6"/>
+      <path d="M18 33q1-15 18-17v21L18 34M40 44l14-7-1 10-13 10Z" fill="#d6e6e6"/>
+      <path d="M19 39v10l11 8V45Zm21 6 13-6-13 11Z" fill="#607588"/>
+      <path d="m14 32 18 3 4-17 4 17 18-3v4l-20 4-2-3-2 3-20-4Z" fill="#f9d189"/>
+      <path d="m20 36 16 4 16-4-13 9h-6Z" fill="#142731"/>
+      <path d="m36 29 4 7-4 7-4-7Z" fill="#fff2c5"/>
+    </symbol>
+  </svg>
+  <canvas id="gpu" aria-hidden="true"></canvas>
+  <main id="expedition">
+    <section id="field" aria-label="전투 월드">
+      <canvas id="tactics" hidden aria-label="2D 전술 지도"></canvas>
+      <div class="vignette"></div>
+      <header class="hud">
+        <div class="brand"><svg class="sigil"><use href="#crest"/></svg><div><b>EVERLIGHT</b><h1 id="title">여명의 성채</h1></div></div>
+        <div class="tools">
+          <button id="toggle-map" class="icon" aria-label="2D 전술 지도" title="2D 전술 지도" aria-pressed="false"><svg><use href="#map"/></svg></button>
+          <button id="toggle-camera" class="icon" aria-label="보조 시점" title="보조 시점" aria-pressed="false"><svg><use href="#eye"/></svg></button>
+          <button id="diagnose" class="icon" aria-label="실행 지표" title="실행 지표"><svg><use href="#pulse"/></svg></button>
+          <a id="editor-link" class="icon" target="_blank" rel="noopener" href="./editor/?sample=worlds" aria-label="에디터 열기" title="에디터 열기"><svg><use href="#panel"/></svg></a>
+          <button id="reopen" aria-label="장비 창 열기" title="장비 창 열기" hidden><svg><use href="#armor"/></svg>장비 창</button>
+        </div>
+      </header>
+      <div class="hud encounter">
+        <div><strong>수호 기사</strong><span id="hp"></span><meter id="hp-gauge" min="0" max="100" value="100"></meter></div>
+        <svg><use href="#sword"/></svg>
+        <div><strong>잿빛 기사</strong><span id="foe"></span><meter id="foe-gauge" min="0" max="100" value="100"></meter></div>
+      </div>
+      <div id="inset" hidden><span>망루 시점</span></div>
+      <div id="notice" class="hud" role="status" aria-live="polite"></div>
+      <div class="hud controls">
+        <div class="turn"><span id="battle-status"><i></i>전투 중</span><time id="battle-time">00:00.00</time><span id="round">1라운드</span></div>
+        <div class="moves">
+          <button id="attack" aria-label="공격"><svg><use href="#sword"/></svg>공격 <kbd>A</kbd></button>
+          <button class="primary" id="pause-game"><svg><use id="pause-icon" href="#pause"/></svg><span id="pause-label">전투 정지</span><kbd>Space</kbd></button>
+          <button id="defend" aria-label="방어"><svg><use href="#shield"/></svg>방어 <kbd>D</kbd></button>
+        </div>
+        <nav aria-label="실행 관리">
+          <button id="save-game"><svg><use href="#save"/></svg>저장</button>
+          <button id="forecast" disabled><svg><use href="#fork"/></svg>분기 비교</button>
+          <button id="restore-game" disabled><svg><use href="#undo"/></svg>복원</button>
+          <button id="finish"><svg><use href="#stop"/></svg>종료</button>
+        </nav>
+      </div>
+    </section>
+    <aside id="equipment" aria-label="장비 미리보기">
+      <header class="hud">
+        <div><b>ARMORY</b><h2>장비 미리보기</h2></div>
+        <div class="ticking"><i></i><span id="preview-locale">試着</span><time id="preview-time">00:00.00</time></div>
+        <button class="icon" id="hide-preview" title="미리보기 닫기" aria-label="미리보기 닫기"><svg><use href="#close"/></svg></button>
+      </header>
+      <div id="portrait" aria-label="걷는 기사">
+        <div class="orbit"></div>
+        <div id="portrait-flat" hidden></div>
+      </div>
+      <div class="hud loadout">
+        <div class="section-heading"><h3>투구</h3><span id="wearing"></span></div>
+        <div class="helmets" role="group" aria-label="투구 선택">
+          <button data-helmet="1"><svg viewBox="0 0 72 64"><path d="M32 20Q29 1 45 5t20 22Q54 13 39 22" fill="#ed7650"/><use href="#helm"/></svg>붉은 깃</button>
+          <button data-helmet="2"><svg viewBox="0 0 72 64"><use href="#helm"/><path d="M21 34 13 32 3 8l13 12-5-13 13 18Zm30 0 8-2L69 8 56 20l5-13-13 18ZM36 5l6 10-6 8-6-8Z" fill="#ffcd77" stroke="#fff0c7"/></svg>황금 날개</button>
+          <button data-helmet="3"><svg viewBox="0 0 72 64"><use href="#helm"/><path d="M21 28Q0 22 9 1q0 13 17 17m25 10Q72 22 63 1q0 13-17 17" fill="#d4ae75" stroke="#fff0c7"/><path d="m36 10 6 10-6 9-6-9Z" fill="#e4653c"/></svg>산양 뿔</button>
+        </div>
+        <div class="selection"><button id="cancel">취소</button><button id="confirm" class="primary"><svg><use href="#ok"/></svg><span>장착 요청</span></button></div>
+        <div class="receipt"><span id="message">착용할 투구를 선택하세요.</span><button id="sell" hidden>소유권 포기</button></div>
+      </div>
+    </aside>
+  </main>
+  <dialog id="prediction">
+    <header><div><b>FORECAST</b><h2>1초 뒤의 전투</h2></div><button class="icon" aria-label="분기 닫기"><svg><use href="#close"/></svg></button></header>
+    <p id="source-time"></p>
+    <div id="outcomes"></div>
+    <p id="prediction-state" role="status"></p>
+    <button class="primary" id="dismiss">원본으로 돌아가기</button>
+  </dialog>
+  <dialog id="metrics"><header><h2>실행 지표</h2><button class="icon" aria-label="지표 닫기"><svg><use href="#close"/></svg></button></header><pre id="report"></pre></dialog>
+  <div id="loading" role="status">성문을 여는 중…</div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

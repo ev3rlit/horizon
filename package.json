@@ -66,6 +66,8 @@
     "test:streaming:browser": "node --import tsx tests/streaming-browser.mjs",
     "test:world-runtime": "node --import tsx --test tests/multi-world*.test.ts",
     "test:world-runtime:live": "npm run build:core && npm --prefix packages/cli run build && node tests/multi-world-live.mjs",
+    "build:world-runtime": "npm run build:core && tsc -p examples/multi-world-runtime && node examples/multi-world-runtime/build.mjs",
+    "play:world-runtime": "node examples/multi-world-runtime/serve.mjs",
     "test:trials": "npm run build:core && node --import tsx --test tests/composition-trial*.test.ts && node tests/trials-node.mjs && node tests/trials-pool.mjs",
     "test:trials:browser": "npm run build:core && node tests/trials-browser.mjs",
     "test:testing": "node --import tsx --test tests/testing-*.test.ts",
