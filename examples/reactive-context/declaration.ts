@@ -3,6 +3,7 @@ import {
   literal,
   read,
   select,
+  variant,
   type ContextProgram,
   type ScopeDefinition,
 } from '../../src/engine/context/index.js'
@@ -128,7 +129,11 @@ export const program: ContextProgram = {
     {
       id: 'image',
       type: 'string',
-      value: select(read('ui.quality'), { low: literal('simple') }, locale),
+      value: variant({
+        axes: { 'ui.quality': ['high', 'low'], 'locale.language': locales },
+        choices: locales.map((id) => ({ id, when: { 'locale.language': id, 'ui.quality': 'high' } })),
+        fallback: 'simple',
+      }),
     },
     { id: 'hint.normal', type: 'string', value: prompt('hint.pad') },
     { id: 'hint.reversed', type: 'string', value: prompt('hint.alternate') },

@@ -25,6 +25,7 @@ export type {
 } from './schema.js'
 export type { ContextOperation } from './compile.js'
 export { transitions } from './transitions.js'
+export { variant, type VariantSpec } from './variants.js'
 export type { ResourceBinding, ResourceLease, TransitionHost } from './resources.js'
 export type {
   ContextRuntime,
