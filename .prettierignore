@@ -4,3 +4,9 @@ src/engine/game-data/declaration.ts
 tests/time/
 tools/game-data/
 works/data/catalog.json
+
+# Self-contained distributions produced by scripts/standalone-game.mjs.
+examples/foxglove/Foxglove.html
+examples/saltwake/Saltwake.html
+examples/inkfold/Inkfold.html
+examples/mossmarch/Mossmarch.html

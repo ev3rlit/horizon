@@ -1,0 +1,5 @@
+# Keep inline scripts, artwork and licenses byte-identical to the offline builds.
+foxglove/Foxglove.html -text -diff linguist-generated=true
+saltwake/Saltwake.html -text -diff linguist-generated=true
+inkfold/Inkfold.html -text -diff linguist-generated=true
+mossmarch/Mossmarch.html -text -diff linguist-generated=true
