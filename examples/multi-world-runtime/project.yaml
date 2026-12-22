@@ -1,0 +1,169 @@
+# One expedition, three independent stores. All routes are capabilities
+# a host must explicitly grant to a specific pair of live instances.
+version: 1
+contexts:
+  version: 1
+  inputs:
+    - { id: language, type: string, default: ko, choices: [ko, ja, en] }
+
+definitions:
+  - id: battle
+    clock: { hz: 60 }
+    execution: { priority: 2, maxSteps: 30 }
+    assets: [knight, cloth]
+    game:
+      version: 1
+      systems: []
+      entities:
+        - kind: entity
+          id: Knight
+          components:
+            - { kind: component, id: hp, initial: 100 }
+            - { kind: component, id: foe, initial: 100 }
+            - { kind: component, id: round, initial: 1 }
+            - { kind: component, id: strikes, initial: 0 }
+            - { kind: component, id: blocks, initial: 0 }
+            - { kind: component, id: hits, initial: 0 }
+            - { kind: component, id: helm, initial: 1 }
+            - { kind: component, id: lost, initial: 0 }
+            - { kind: component, id: equipped, initial: 0 }
+            - { kind: component, id: rejected, initial: 0 }
+          rules:
+            - kind: when
+              trigger: { kind: at, time: 0 }
+              effects: [{ kind: emit, name: entered, value: 1 }]
+            - kind: when
+              trigger: { kind: every, period: 2 }
+              effects:
+                - { kind: increment, target: { kind: ref, component: strikes }, value: 1 }
+                - { kind: increment, target: &foe { kind: ref, component: foe }, value: -4 }
+                - { kind: emit, name: strike, value: 4 }
+                - kind: chance
+                  probability: 0.55
+                  effects:
+                    - { kind: set, target: &hp { kind: ref, component: hp }, value: { kind: max, left: 12, right: { kind: add, left: *hp, right: -3 } } }
+                    - { kind: increment, target: { kind: ref, component: hits }, value: 1 }
+                    - { kind: emit, name: riposte, value: 3 }
+            - kind: when
+              trigger: { kind: event, name: attack }
+              effects:
+                - { kind: set, target: *foe, value: { kind: add, left: *foe, right: -18 } }
+                - { kind: set, target: *hp, value: { kind: max, left: 1, right: { kind: add, left: *hp, right: -6 } } }
+                - { kind: emit, name: attack, value: 18 }
+            - kind: when
+              trigger: { kind: event, name: defend }
+              effects:
+                - { kind: set, target: *hp, value: { kind: min, left: 100, right: { kind: add, left: *hp, right: 8 } } }
+                - { kind: increment, target: { kind: ref, component: blocks }, value: 1 }
+                - { kind: emit, name: defended, value: 8 }
+            - kind: when
+              trigger: { kind: every, period: 0.1 }
+              effects:
+                - kind: guard
+                  condition: { kind: below, left: *foe, right: 1 }
+                  effects:
+                    - { kind: set, target: *foe, value: 100 }
+                    - { kind: increment, target: { kind: ref, component: round }, value: 1 }
+                    - { kind: emit, name: victory, value: 1 }
+            - kind: when
+              trigger: { kind: event, name: sell }
+              effects:
+                - { kind: set, target: &lost { kind: ref, component: lost }, value: &number { kind: payload } }
+                - { kind: emit, name: sold, value: *number }
+            - kind: when
+              trigger:
+                kind: event
+                name: equip
+                target: required
+                fields: [{ kind: field, id: helm, input: { kind: integer, min: 1, max: 3 } }]
+              effects:
+                # Drain same-boundary inventory changes before checking ownership.
+                # The requested item is carried by this continuation, never a global variable.
+                - kind: sequence
+                  effects:
+                    - { kind: wait, duration: 0.001 }
+                    - kind: guard
+                      condition: &gone { kind: equals, left: *lost, right: &item { kind: payload, field: helm } }
+                      effects:
+                        - { kind: increment, target: { kind: ref, component: rejected }, value: 1 }
+                        - { kind: emit, name: denied, value: &helm { kind: ref, component: helm } }
+                    - kind: guard
+                      condition: { kind: not, condition: *gone }
+                      effects:
+                        - { kind: set, target: *helm, value: *item }
+                        - { kind: increment, target: { kind: ref, component: equipped }, value: 1 }
+                        - { kind: emit, name: equipped, value: *item }
+
+  - id: preview
+    clock: { hz: 30 }
+    execution: { maxSteps: 30 }
+    context: { language: ja }
+    assets: [knight, cloth]
+    game:
+      version: 1
+      systems: []
+      entities:
+        - kind: entity
+          id: Knight
+          components:
+            - { kind: component, id: helm, initial: 1 }
+            - { kind: component, id: confirmed, initial: 1 }
+            - { kind: component, id: waiting, initial: 0 }
+            - { kind: component, id: strides, initial: 0 }
+          rules:
+            - kind: when
+              trigger: { kind: every, period: 0.5 }
+              effects: [{ kind: increment, target: { kind: ref, component: strides }, value: 1 }]
+            - kind: when
+              trigger: { kind: event, name: tryOn }
+              effects: [{ kind: set, target: *helm, value: *number }]
+            - kind: when
+              trigger: { kind: event, name: confirm }
+              effects:
+                - kind: guard
+                  condition: { kind: equals, left: &waiting { kind: ref, component: waiting }, right: 0 }
+                  effects:
+                    - { kind: emit, name: request, value: *helm }
+                    - { kind: set, target: *waiting, value: 1 }
+            - kind: when
+              trigger: { kind: event, name: sync }
+              effects: &sync
+                - { kind: set, target: *helm, value: *number }
+                - { kind: set, target: &confirmed { kind: ref, component: confirmed }, value: *number }
+                - { kind: set, target: *waiting, value: 0 }
+
+  - id: menu
+    clock: { hz: 60 }
+    execution: { maxSteps: 30 }
+    game:
+      version: 1
+      systems: []
+      entities:
+        - kind: entity
+          id: Rack
+          components:
+            - { kind: component, id: helm, initial: 1 }
+            - { kind: component, id: confirmed, initial: 1 }
+            - { kind: component, id: waiting, initial: 0 }
+          rules:
+            - kind: when
+              trigger: { kind: event, name: choose }
+              effects:
+                - { kind: set, target: *helm, value: *number }
+                - { kind: emit, name: selected, value: *number }
+            - kind: when
+              trigger: { kind: event, name: cancel }
+              effects:
+                - { kind: set, target: *helm, value: *confirmed }
+                - { kind: emit, name: selected, value: *confirmed }
+            - kind: when
+              trigger: { kind: event, name: sync }
+              effects: *sync
+
+routes:
+  - { id: select, from: menu, to: preview, output: selected, event: tryOn, integer: true, min: 1, max: 3 }
+  - { id: equip, from: preview, to: battle, output: request, event: equip, field: helm, target: Knight, integer: true, min: 1, max: 3 }
+  - { id: worn, from: battle, to: preview, output: equipped, event: sync }
+  - { id: refused, from: battle, to: preview, output: denied, event: sync }
+  - { id: updated, from: battle, to: menu, output: equipped, event: sync }
+  - { id: cancelled, from: battle, to: menu, output: denied, event: sync }
