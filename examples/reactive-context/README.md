@@ -18,3 +18,9 @@ Node.js 24에서 저장소 루트의 `npm run demo:context`를 실행하고 `art
 ## 재현
 
 `npm run test:context`로 인벤토리 9개 시나리오와 Impact 비교를 실행한다. `OUT=artifacts/reactive-context/browser npm run test:context:browser`는 배포용 HTML과 검사용 HTML을 별도로 빌드하고 새 Chrome 프로필에서 입력, 접근성 트리, 글자 경계, 지연·실패와 재생 수명을 검사한다. 브라우저 경로는 `CHROMIUM_PATH`로 선택한다. `browser.json`과 전환 전·중·후 PNG가 출력된다. [전체 검증 기록](../../docs/implementation/reactive-context-progress.ko.md)에서 사용한 환경과 결과를 확인할 수 있다.
+
+음성 파일이 없는 기기에서는 아래 명령으로 자막 전용 배포본을 따로 검사할 수 있다. 이 경우 로컬 음성을 합성하지 않는다. 영어 화면에서 Tab과 Enter로 장착하면 일본어 자막이 나오고 장착 횟수는 1이 된다. 이 시험은 전체 브라우저 검사에도 포함된다.
+
+```sh
+OUT=artifacts/reactive-context/captions node --test --test-name-pattern=text-only tests/context-browser.mjs
+```
