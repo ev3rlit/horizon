@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 05:01 KST · npm 인터럽트 처리 · 전체 회귀 1차
+
+- 전용 통합 검증은 `f1dd83cc`다. 최초 작업본 복사본의 `matrix1/exit.tsv` 16개 명령이 각각 종료 0이다. CLI 949/949, 지형 11개, Studio 224개 위치, 에디터 115/115와 Apple Metal에서 저장·CLI 검사·새 프로필 복원, 기존 기준선 50/50이 통과했다. 최초 루트 검사에서 자료가 빠진 1건은 카탈로그를 포함한 복사본으로 재확인한다.
+- 문서 경로로 실행한 뒤 터미널에서 종료했을 때 포트는 닫혔지만 세션 파일이 남았다. 단일 인터럽트와 달리 npm에서 중복 전달한 신호가 비동기 종료 처리를 중단했다(`signal-red.log`, `sigint-live-red.log`). 종료 신호를 한 번의 완료 대기로 합치고 정리가 끝날 때까지 SIGINT·SIGTERM·SIGHUP 처리기를 유지한다.
+- 중복 신호·터미널 연결 해제 등 9회 모두 파일과 폴더를 회수했다(`signal-green.log`). 한 프로세스에 최대 30번 신호를 보낸 실험에서 정리 후 추가 신호로 종료된 경우도 있어 회귀 시험은 세션이 남아 있는 동안만 신호를 반복한다. 라이브 회귀 8회, `npm run test:world-runtime:live`와 실제 `npm run play:world-runtime`, `npm run demo:world-runtime`에서 Ctrl+C 종료 0과 경로 삭제를 확인했다(`live-final.log`, `play-signal.log`, `demo-signal.log`). 다음은 공개 API와 실행 문서 검증 결과를 반영한다.
+
 ## 2026-12-23 04:51 KST · 인수 검증 단일 명령 · 배포본 설치까지 통과
 
 - 저장본 검사는 `03324bdd`로 커밋했다. `WORLD_EVIDENCE="$out/acceptance2" npm run test:world-runtime:all`의 13개 절차가 모두 종료 0이다. `acceptance2/acceptance.json`에 명령·환경·종료·경과를 저장한다. 실행 경로를 지정하지 않으면 매번 새 경로를 만들고, 같은 기록에 덮어쓰지 않는다.
