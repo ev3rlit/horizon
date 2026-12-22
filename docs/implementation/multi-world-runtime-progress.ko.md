@@ -2,6 +2,16 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 05:34 KST · 5단계 30개 작업과 12개 인수 조건 검증 완료
+
+- 실행 방법은 [여명의 성채](../features/multi-world-runtime/README.md), 지원하는 선언과 수명은 [공개 API](../features/multi-world-runtime/api.ko.md), 측정 절차와 원본 해석은 [실행 비용과 자원 수명](../features/multi-world-runtime/measurements.ko.md)에 있다. [30개 작업](#단계별-작업과-인수-상태)과 [12개 인수 조건](#12개-인수-조건)을 각각 확인했다. 아래 과거 항목의 진행 중 표시는 당시 상황이다.
+- 시작점은 `f08adb27`, 최종 코드와 예제는 `cd247d1b`, 회귀 명령별 결과는 `fc783ecc`다. 별도 작업 중인 파일은 그대로 두고 월드 작업만 로컬 커밋했다. 원격 푸시·배포는 하지 않았다.
+- Node.js 24.18.0, npm 11.16.0, Apple M1 Max, Darwin arm64에서 `git archive cd247d1b`를 사용했다. `npm run test:world-runtime:all`은 13/13 종료 0이다. 실패·건너뜀·미실행 항목은 없다. `artifacts/multi-world-runtime/run.QDJhnPmF/acceptance6/acceptance.json`에서 명령을, 같은 폴더의 단계별 로그와 하위 폴더에서 시드·입력·사건·이미지를 확인할 수 있다.
+- 코어와 CLI를 담은 `release/`의 두 압축 파일을 `acceptance3`부터 `acceptance6`까지 네 번의 독립 설치 기록과 대조했다. `shasum -a 256 -c SHA256SUMS`가 모두 일치했다. `acceptance6/installed/`에는 별도 프로젝트에서 공개 API로 타입 검사·헤드리스·CLI 실행과 브라우저 번들 검증을 마친 기록이 있다. 브라우저 예제 소스는 별도로 복사했다.
+- 다른 검사가 종료된 뒤 `npm run bench:world-runtime`을 실행하고 두 번 더 별도 프로세스에서 측정했다. `final-bench`, `final-bench-2`, `final-bench-3` 모두 종료 0이다. 16개 월드의 에셋 원본은 개별 15,341,824 B, 공유 958,864 B였다. 8개 분기 1,800틱의 첫 별도 측정에서 중앙값은 직렬 7.44 ms, 재사용한 풀 4.72 ms였다. 다른 회귀와 함께 실행할 때는 역전도 관측했다.
+- 일반 진행은 직렬이며 독립적인 예측만 병렬 평가한다. 저장 프로파일은 내장 합성 상태를 다룬다. 네이티브 처리기와 사용자 정의 대수는 거절하며 연결·장치·구독은 호스트가 다시 구성한다. 프레임 간격과 소유 배열 측정으로 GPU 처리량과 프로세스 전체의 누수 여부를 추정하지 않는다.
+- 재현할 첫 명령은 `npm run demo:world-runtime`이다. 첫 주소에서 전투를 멈추면 장비 미리보기만 계속 걸어야 한다. 자동 재검증은 `npm run test:world-runtime:all`로 새 증거 폴더에 13개 종료 코드가 모두 0인지 확인한다.
+
 ## 2026-12-23 05:31 KST · 기존 회귀와 신규 인수 검사의 구분
 
 - 저장소 원본의 `dist`와 이미 실행 중인 서버를 보존하기 위해 소스와 로컬 의존성을 사용하는 별도 복사본에서 빌드했다. 아래 경로는 `artifacts/multi-world-runtime/run.QDJhnPmF/` 기준이다. Node.js 24.18.0과 npm 11.16.0으로 실행했다.
@@ -306,20 +316,20 @@
 
 ### 12개 인수 조건
 
-`7b1f3564`의 커밋 파일만 사용했다. 증거 기준 경로는 `artifacts/multi-world-runtime/run.QDJhnPmF/acceptance3/`다. `acceptance.json`에 13개 명령, 시간과 종료 코드가 있다. 아래 영문은 테스트 이름의 검색 가능한 앞부분이다. 화면 시각과 체력은 해당 실행의 관측값이다. 다른 실행에서는 그 실행의 입력과 틱을 재생한 결과로 판정한다.
+`cd247d1b`의 커밋 파일만 사용했다. 증거 기준 경로는 `artifacts/multi-world-runtime/run.QDJhnPmF/acceptance6/`다. `acceptance.json`에 13개 명령, 시간과 종료 코드가 있다. 아래 영문은 테스트 이름의 검색 가능한 앞부분이다. 화면 시각과 체력은 해당 실행의 관측값이다. 다른 실행에서는 그 실행의 입력과 틱을 재생한 결과로 판정한다.
 
 | 프로젝트 | 독립 판정 시험 | 결과와 관측 증거 |
 | --- | --- | --- |
 | Multi-Instance Battle | 기본 · `Multi-Instance Battle: B is identical` | 통과. 체력 100·90 → 수동 60틱 뒤 90·90. A 재생성 후 100, 이전 엔티티 입력 거절. B의 전체 저장본과 출력 순서가 단독 실행과 같다. `runtime.log` |
 | World Lifecycle Test | 기본 · `World Lifecycle Test: failed preparation` | 통과. 잘못된 정의와 시드의 등록 0건. 100회 반복마다 시작 출력 1회, 정지 중 입력 1건, 해제 후 등록·예약·구독 등 카운터가 기준값과 같다. `runtime.log` |
 | 2D 게임 + UI World | scenes · `2D game and UI World`, `browser.mjs canvas` | 통과. 선택 1 → 취소 0, 재개 뒤 0.5초와 체력 100. Canvas 2D에서 장치 생성 0, 종료 후 남은 카운터 0. `game-canvas/result.json` |
-| 3D 게임 + Preview World | `browser.mjs default`, `browser.mjs swiftshader` | 통과. Metal에서 전투 3.5초 고정, 미리보기 5.633333 → 6.533333초. 변화 픽셀 0·26,786개. SwiftShader에서 0·29,917개. `game-default/04-frozen-a.png`, `05-frozen-b.png`, 두 환경의 `result.json` |
+| 3D 게임 + Preview World | `browser.mjs default`, `browser.mjs swiftshader` | 통과. Metal에서 전투 3.55초 고정, 미리보기 5.4 → 6.3초. 변화 픽셀 0·27,815개. SwiftShader에서 0·24,946개. `game-default/04-frozen-a.png`, `05-frozen-b.png`, 두 환경의 `result.json` |
 | Multi-Scene Game | scenes · `Multi-Scene Game: two placements` | 통과. 서문만 열린 1초 시점에 잘못된 교체는 `door.jammed`로 실패한다. 동문 해제·재배치 뒤에도 서문은 원래 2초 예약에 닫힌다. `runtime.log` |
 | Shared Asset Test | scenes · `Shared Asset Test and Headless Simulation`, `render.mjs` | 통과. 뷰 셋이 모델과 텍스처 두 자원에 참조 6개를 갖는다. 마지막 해제 뒤 0개. 반복 렌더링에서 장치 1, 버퍼 60, 스테이지 16, 타깃 11개가 각각 생성 수와 반환 수가 같다. `render/released.json` |
-| Headless Simulation | `browser.mjs`의 `compareHeadless`, `headless.mjs` | 통과. Metal 실행의 210·234·289틱에서 시뮬레이션과 사건 순서를 헤드리스 대조군과 비교했다. `game-default/comparison.json`, `headless.log` |
-| Scheduler Test | scheduler · `Scheduler Test: independent virtual`, clock · `mixed clocks match` | 통과. 가상 10초를 1번과 2,000번으로 나눈 두 실행 모두 600·300·0회. 추가한 9개 시계 누적 기한 비교 90,000회는 `3fd86e6e`의 `../clock-differential-all.log`에 기록했다. |
+| Headless Simulation | `browser.mjs`의 `compareHeadless`, `headless.mjs` | 통과. Metal 실행의 213·231·277틱에서 시뮬레이션과 사건 순서를 헤드리스 대조군과 비교했다. `game-default/comparison.json`, `headless.log` |
+| Scheduler Test | scheduler · `Scheduler Test: independent virtual`, clock · `mixed clocks match` | 통과. 가상 10초를 1번과 2,000번으로 나눈 두 실행 모두 600·300·0회. 추가한 9개 시계 누적 기한 비교 90,000회가 통과했다. `runtime.log`, `../clock-oracle.json` |
 | Message Isolation Test | messages · `Message Isolation Test: only declared outputs`, `browser.mjs` | 통과. 무연결 전파 0건. 정지 중 대기, 재개 시 성공과 소유권 상실에 따른 거절 각 1회. 응답 재연결로 전투를 재판정하지 않는다. `runtime.log`, `game-default/reconnected.json` |
-| Multi-Viewport Editor | `editor.mjs`, manager · `World Manager: CLI and editor` | 통과. 전투 39 → 56틱, 미리보기 1.366667 → 5.3초. 두 클라이언트의 `world.transition` 일치, 복원 `game@7`, 새 월드 `trial@8`. `editor/result.json`, `editor/cli.json` |
+| Multi-Viewport Editor | `editor.mjs`, manager · `World Manager: CLI and editor` | 통과. 전투 25 → 42틱, 미리보기 0.8 → 2.866667초. 두 클라이언트의 `world.transition` 일치, 복원 `game@7`, 새 월드 `trial@8`. `editor/result.json`, `editor/cli.json` |
 | Snapshot Test | snapshot · `Snapshot Test: JSON in a fresh runtime` | 통과. 다음 사건 `equipped`와 `opened`의 순서, 물리 값과 다음 난수, 예약, 대기 입력이 같다. 시작과 배치 사건의 중복 0건. `runtime.log` |
 | Fork Test | fork · `Fork Test: isolated attack and defense`, `headless.mjs`, `browser.mjs` | 통과. 고정 입력의 공격 결과는 내 체력 88·상대 74, 방어는 100·92다. 예측 중 파일·네트워크 전달 각 0건, 원본 실행에서만 각 1건. 브라우저 작업자 둘의 결과도 같은 시각의 직렬 결과와 같다. `headless.log`, `game-default/forecast.json` |
 
