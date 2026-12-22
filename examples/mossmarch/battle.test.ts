@@ -163,3 +163,48 @@ test('both road halves follow the painting and meet without a jump on the bridge
     }
   }
 })
+
+test('one decision at eight seconds reverses the same battle without changing the patrol lane', () => {
+  const hold = march(41, 0)
+  assert.ok(hold.send('guard', 'right'))
+  play(hold, 2 * hz)
+  assert.ok(hold.send('bear', 'left'))
+  play(hold, 5 * hz)
+  assert.ok(hold.send('archer', 'right'))
+  play(hold, hz)
+  const reinforce = restore(book(hold))
+  assert.deepEqual(book(reinforce), book(hold))
+  assert.ok(reinforce.rally())
+  assert.equal(hold.state.flag, reinforce.state.flag)
+  assert.equal(hold.gold(), reinforce.gold() + 1)
+  function finish(b: Battle) {
+    while (b.tick()) {}
+    return [b.state.phase, b.life('blue'), b.life('red'), b.frame() / hz]
+  }
+  assert.deepEqual(finish(hold), ['lost', 0, 219, 52.85])
+  assert.deepEqual(finish(reinforce), ['won', 270, 0, 26.6])
+  close(hold, reinforce)
+})
+
+test('a mage strikes three distinct enemies in order, combining star damage, falloff, and armor', () => {
+  const b = march()
+  assert.ok(b.send('mage', 'right'))
+  const member = b.units('blue').at(-1)!
+  member.distance = 416
+  const [first, second, third] = b.units('red')
+  for (const [index, enemy] of [first, second, third].entries()) {
+    enemy.lane = 'right'
+    enemy.distance = 410 - 70 * index
+  }
+  assert.equal(b.actor(first.id).apply('Starlight', { source: b.forts.blue }).status, 'Succeeded')
+  play(b, ranks.mage.windup + 1)
+  const hits = b.events.flatMap((e) =>
+    e.kind === 'hit' && e.id === member.id ? [[e.victim, e.damage, e.boosted]] : [],
+  )
+  assert.deepEqual(hits, [
+    [first.id, 19, true],
+    [second.id, 9, false],
+    [third.id, 7, false],
+  ])
+  close(b)
+})
