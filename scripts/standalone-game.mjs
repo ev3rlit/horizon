@@ -34,7 +34,13 @@ async function notices(modules, assets) {
   return licenses.join('\n\n')
 }
 
-export async function buildStandalone({ game, title, assets = [], configFile = false }) {
+export async function buildStandalone({
+  game,
+  title,
+  assets = [],
+  localNotices = [],
+  configFile = false,
+}) {
   const id = basename(game)
   if (!/^[A-Z][A-Za-z]*$/.test(title) || title.toLowerCase() !== id)
     throw Error('Run this script from an example with a matching standalone title')
@@ -56,7 +62,10 @@ export async function buildStandalone({ game, title, assets = [], configFile = f
     .flatMap((r) => r.output)
     .filter((f) => f.type === 'chunk')
   if (chunks.length !== 1) throw Error('The offline game requires a single script')
-  const notice = await notices(Object.keys(chunks[0].modules), assets)
+  const notice = [
+    await notices(Object.keys(chunks[0].modules), assets),
+    ...(await Promise.all(localNotices.map((file) => text(join(game, file))))),
+  ].join('\n\n')
   const page = await text(join(outDir, 'index.html'))
   const tag = page.match(/<script[^>]*src="([^"]+)"[^>]*><\/script>/)
   const sheet = page.match(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/)

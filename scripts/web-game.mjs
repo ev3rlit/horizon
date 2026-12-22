@@ -44,5 +44,5 @@ async function prepare() {
 await prepare()
 if (process.argv[2] === 'build') {
   compile('-p', join(game, 'tsconfig.json'), '--noEmit')
-  await buildStandalone({ game, title })
+  await buildStandalone({ game, title, localNotices: entry.localNotices })
 }
