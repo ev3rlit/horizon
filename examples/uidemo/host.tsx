@@ -1,4 +1,10 @@
-import { useLayoutEffect, useSyncExternalStore, type ReactNode, type ComponentProps } from 'react'
+import {
+  useState,
+  useLayoutEffect,
+  useSyncExternalStore,
+  type ReactNode,
+  type ComponentProps,
+} from 'react'
 import { presentation } from 'everlight-engine/ui'
 import {
   Mail,
@@ -14,6 +20,7 @@ import {
 } from 'lucide-react'
 import { crew, items, type Item } from './content'
 import {
+  prefs,
   create,
   slot,
   save,
@@ -35,7 +42,7 @@ export let saved = false
 try {
   saved = !!localStorage.getItem(slot)
   const options = localStorage.getItem(settingsKey)
-  if (options) Object.assign(s.g.settings, JSON.parse(options))
+  if (options) s.g.settings = prefs.parse(JSON.parse(options))
 } catch {
   s.error = '저장 공간을 열 수 없어요.'
 }
@@ -68,6 +75,7 @@ export function load() {
     const raw = localStorage.getItem(slot)
     if (!raw) throw Error()
     const next = restore(raw)
+    next.g.settings = { ...s.g.settings }
     replace(next)
     if (!s.h.windows.length) popup(s, 11)
   } catch {
@@ -101,8 +109,11 @@ export function publish() {
   store.publish(++s.revision)
 }
 export function act(fn: () => void, click = true) {
-  const previous = nav.top(s.h)
+  const previous = nav.top(s.h),
+    oldToast = s.toast
   fn()
+  if (previous !== nav.top(s.h) && previous.route.page !== current(s).page && s.toast === oldToast)
+    s.toast = ''
   if (click)
     sound(top(s).id === 'U06' ? 6 : top(s).id === 'U07' ? 7 : previous === nav.top(s.h) ? 480 : 660)
   write()
@@ -161,6 +172,7 @@ export function install() {
   let last = performance.now(),
     acc = 0,
     previous = '',
+    nextChange = 0,
     clock = 0,
     raf = 0
   function frame(now: number) {
@@ -178,7 +190,13 @@ export function install() {
     } else acc = 0
     if (now - clock > 1000) {
       clock = now
-      if ([2, 25, 26, 27, 28].includes(current(s).page)) publish()
+      const time = Date.now()
+      const boundary = Math.min(
+        (Math.floor(time / 86400000) + 1) * 86400000,
+        ...[s.g.eventEnd, ...s.g.mail.map((m) => m.expiry)].filter((t) => t > time),
+      )
+      if (nextChange && time >= nextChange) publish()
+      nextChange = boundary
     }
     const pad = navigator.getGamepads?.()?.[0]
     const key = pad
@@ -251,7 +269,10 @@ export function B({
       data-key={props.id ?? label ?? (typeof children === 'string' ? children : undefined)}
       className={'btn ' + className}
       onClick={() => {
-        if (owner === nav.top(s.h)) act(doit)
+        if (owner === nav.top(s.h)) {
+          owner.focus = props.id ?? label ?? (typeof children === 'string' ? children : owner.focus)
+          act(doit)
+        }
       }}
     >
       {children}
@@ -318,5 +339,28 @@ export function Resource({ item }: { item: Item }) {
       <ItemIcon item={item} />
       {s.g.bag[item]}
     </B>
+  )
+}
+
+// Bounded window for long journals. Row height follows the player's text size.
+export function Journal({ lines }: { lines: string[] }) {
+  const [start, setStart] = useState(0)
+  return (
+    <div
+      className="journal"
+      tabIndex={0}
+      onScroll={(e) => {
+        const el = e.currentTarget
+        setStart(
+          Math.max(0, Math.floor(el.scrollTop / (2 * parseFloat(getComputedStyle(el).fontSize))) - 2),
+        )
+      }}
+    >
+      <div style={{ height: lines.length * 2 + 'em', paddingTop: start * 2 + 'em' }}>
+        {lines.slice(start, start + 12).map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </div>
+    </div>
   )
 }

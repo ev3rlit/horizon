@@ -21,6 +21,17 @@ async function session(width, height, mode = 'click', fixtureId) {
     offline: !process.env.DEMO_URL,
   })
   const page = await context.newPage()
+  await page.addInitScript(() => {
+    window.captures = new Set()
+    window.addEventListener('gotpointercapture', (e) => window.captures.add(e.pointerId), true)
+    window.addEventListener('lostpointercapture', (e) => window.captures.delete(e.pointerId), true)
+    window.tones = 0
+    const begin = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (...args) {
+      window.tones++
+      return begin.apply(this, args)
+    }
+  })
   page.setDefaultTimeout(5000)
   page.on('pageerror', (err) => {
     console.error(err)
@@ -79,6 +90,12 @@ async function A(width, height, mode) {
   await wait('U11')
   await page.waitForSelector('[data-ui="U11"]', { state: 'detached' })
   await snap('lobby')
+  results['styling' + width] = await page.evaluate(() =>
+    ['.dock .flex', '.dock .primary', '.lobbytop'].map((selector) => {
+      const style = getComputedStyle(document.querySelector(selector))
+      return [style.display, style.gap, style.backgroundColor, style.fontSize]
+    }),
+  )
   for (const id of [
     'to6',
     'sort',
@@ -116,13 +133,368 @@ async function A(width, height, mode) {
   await context.close()
   console.log('A', mode, 'OK')
 }
-try {
-  await Promise.all([A(844, 390, 'touch'), A(1280, 720, 'keyboard')])
-  assert.deepEqual(errors, [])
-  await writeFile(
-    resolve(out, 'results.json'),
-    JSON.stringify({ results, seen: [...seen].sort(), errors }, null, 2),
+async function journey() {
+  const { context, page, click, snap, data, wait, log } = await session(1920, 1080)
+  const chain = async (...ids) => {
+    for (const id of ids) await click(id)
+  }
+  await snap('new')
+  await chain(
+    'new',
+    'talk',
+    'close',
+    'to25',
+    'mailfirst',
+    'request',
+    'close',
+    'single',
+    'close',
+    'home',
+    'to14',
+    'stop0',
+    'party',
   )
+  await page.locator('#power').hover()
+  await snap('formation')
+  await chain('ready', 'launch', 'auto')
+  await wait('U13')
+  await snap('guide')
+  await click('skip')
+  await wait('P20')
+  await snap('loss')
+  assert.equal((await data()).game.result.win, false)
+  await chain('retry', 'ready', 'launch', 'speed', 'pause', 'to5', 'default', 'cancel', 'back')
+  const paused = (await data()).game.fight
+  await page.waitForTimeout(400)
+  assert.deepEqual((await data()).game.fight, paused)
+  await click('resume')
+  await page.waitForTimeout(600)
+  const mid = (await data()).game.fight
+  assert.equal(mid.speed, 2)
+  await page.reload()
+  await click('continue')
+  await wait('P18')
+  await wait('U06')
+  const paid = await data()
+  assert.equal(paid.game.cleared, 1)
+  await page.reload()
+  await click('continue')
+  await wait('P20')
+  assert.deepEqual((await data()).game.bag, paid.game.bag)
+  await chain('return', 'back')
+  for (let i = 1; i <= 5; i++) {
+    if (i === 3) await click('tab1')
+    await chain('stop' + i, 'party', 'ready', 'launch', 'speed')
+    await wait('U06')
+    await click('close')
+    await log()
+    assert.equal((await data()).game.cleared, i + 1)
+    if (i < 5) await chain('return', 'back')
+    console.log('station', i, 'cleared')
+  }
+  await click('notice')
+  await snap('last-letter')
+  const g = (await data()).game
+  assert.ok(g.mail.find((m) => m.id === 'reply5').read)
+  assert.deepEqual(g.party, [0, 1, 2])
+  assert.equal(g.bag.ticket, 0)
+  await chain('home', 'to14', 'free', 'party', 'ready', 'launch')
+  await wait('U06')
+  await chain('close', 'home')
+  assert.equal((await data()).game.bag.ticket, 3)
+  await snap('dawn')
+  await chain('menu', 'to28', 'exchange', 'close', 'home')
+  results.journey = {
+    wins: g.wins,
+    cleared: g.cleared,
+    party: g.party,
+    mail: g.mail.length,
+    xp: g.xp,
+    restoredTick: mid.tick,
+    losses: 1,
+  }
+  await context.close()
+}
+async function tour() {
+  const { context, page, click, snap, data, log, wait } = await session(844, 390)
+  const chain = async (...ids) => {
+    for (const id of ids) await click(id)
+  }
+  await chain('new', 'to3')
+  await page.locator('#name').fill('바다')
+  await chain('lead', 'pick1', 'apply')
+  assert.equal((await data()).game.profile.name, '바다')
+  await chain('menu', 'to4', 'tab1', 'to28', 'back', 'home', 'menu', 'to27', 'stamp', 'close', 'home')
+  await chain(
+    'menu',
+    'to23',
+    'itemink',
+    'close',
+    'home',
+    'to25',
+    'mailfirst',
+    'bulk',
+    'close',
+    'home',
+    'menu',
+    'to26',
+    'claim',
+    'close',
+    'home',
+  )
+  await chain('menu', 'to24', 'shop0', 'max', 'review')
+  await snap('order')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('input[type=number]').inputValue(), '5')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'review')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'shop0')
+  await chain(
+    'shop0',
+    'plus',
+    'review',
+    'confirm',
+    'close',
+    'home',
+    'to6',
+    'to12',
+    'tab1',
+    'book4',
+    'close',
+    'home',
+  )
+  await chain('to21', 'history', 'close', 'five', 'confirm')
+  await snap('reveal')
+  const before = (await data()).game
+  await page.reload()
+  await click('continue')
+  await wait('P22')
+  assert.deepEqual((await data()).game, before)
+  await page.waitForSelector('[data-ui="U11"]', { state: 'detached' })
+  await snap('draw')
+  await chain('draw0', 'home', 'to3', 'lead', 'pick' + before.last[0].id, 'apply')
+  await snap('representative')
+  await chain(
+    'to6',
+    'hero0',
+    'to8',
+    'train',
+    'confirm',
+    'to9',
+    'rank',
+    'confirm',
+    'back',
+    'to10',
+    'upgrade',
+    'confirm',
+    'back',
+    'to11',
+    'equip0',
+    'confirm',
+    'back',
+    'to13',
+    'flower',
+    'give',
+    'review',
+    'confirm',
+    'close',
+  )
+  await snap('gift')
+  await chain('notice', 'single', 'close', 'home', 'to5', 'large', 'reduced')
+  await page.locator('input[type=range]').press('Home')
+  await click('apply')
+  await snap('large')
+  const tones = await page.evaluate(() => window.tones)
+  await chain('to6', 'hero0', 'to10')
+  assert.equal(await page.evaluate(() => window.tones), tones)
+  await snap('large-text')
+  await click('home')
+  const last = (await data()).game
+  assert.ok(last.settings.reduced && last.settings.large && !last.settings.volume)
+  assert.equal(last.crew[0].rank, 1)
+  assert.equal(last.crew[0].skill, 2)
+  await page.evaluate(() => {
+    window.pad = Array.from({ length: 16 }, () => ({ pressed: false }))
+    Object.defineProperty(navigator, 'getGamepads', { value: () => [{ buttons: window.pad }] })
+  })
+  const pad = async (i) => {
+    await page.evaluate((i) => (window.pad[i].pressed = true), i)
+    await page.waitForTimeout(100)
+    await page.evaluate((i) => (window.pad[i].pressed = false), i)
+    await page.waitForTimeout(80)
+  }
+  await page.locator('#to6').focus()
+  await pad(0)
+  await wait('P06')
+  await pad(1)
+  await wait('P02')
+  const start = await page.locator('main').getAttribute('data-render')
+  for (let i = 0; i < 10; i++) await chain('to6', 'hero0', 'back', 'home')
+  await log()
+  results.cleanup = await page.evaluate(
+    (start) => ({
+      captures: window.captures.size,
+      renders: +document.querySelector('main').dataset.render - start,
+      subscriptions: document.querySelector('main').dataset.subs,
+      dialogs: document.querySelectorAll('aside').length,
+      pages: document.querySelectorAll('section').length,
+      focus: document.activeElement.id,
+    }),
+    +start,
+  )
+  assert.equal(results.cleanup.subscriptions, '1')
+  assert.equal(results.cleanup.dialogs, 0)
+  assert.equal(results.cleanup.captures, 0)
+  results.gamepad = 'mock A/B'
+  await context.close()
+}
+async function profile() {
+  const { context, page, click, wait, snap, data } = await session(1280, 720, 'click', 'E')
+  await click('continue')
+  for (const id of ['to14', 'stop0', 'party', 'ready', 'launch']) await click(id)
+  await page.waitForSelector('[data-ui=U14]', { state: 'detached' })
+  await page.evaluate(() => {
+    window.samples = []
+    let prior
+    requestAnimationFrame(function record(t) {
+      if (prior) window.samples.push(t - prior)
+      prior = t
+      if (document.querySelector('.field')) requestAnimationFrame(record)
+    })
+  })
+  await page.waitForSelector('.warning')
+  await click('skill1')
+  await page.locator('.guarded').first().waitFor()
+  await snap('shield')
+  const client = await context.newCDPSession(page)
+  for (const [width, height, deviceScaleFactor] of [
+    [844, 390, 2],
+    [1280, 720, 1],
+  ]) {
+    await client.send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height,
+      deviceScaleFactor,
+      mobile: false,
+    })
+    assert.ok(
+      await page.evaluate(() =>
+        [...document.querySelectorAll('.actor')].every((el) => {
+          const a = el.getBoundingClientRect(),
+            p = el.querySelector('.plate').getBoundingClientRect()
+          return (
+            Math.abs(a.left + a.right - (p.left + p.right)) < 2 &&
+            p.top >= 0 &&
+            p.right <= innerWidth &&
+            a.bottom <= innerHeight
+          )
+        }),
+      ),
+    )
+  }
+  await wait('U06')
+  assert.equal(await page.locator('.plate').count(), 0)
+  const times = await page.evaluate(() => window.samples.sort((a, b) => a - b))
+  results.frame = {
+    samples: times.length,
+    median: times[Math.floor(times.length * 0.5)],
+    p95: times[Math.floor(times.length * 0.95)],
+    max: times.at(-1),
+  }
+  assert.ok((await data()).game.result.win)
+  await context.close()
+}
+async function loadTest() {
+  const { context, page, click } = await session(1280, 720)
+  const g = fixture('D')
+  g.crew = Array.from({ length: 8 }, (_, id) => ({ id, lv: 4, rank: 0, skill: 1, bond: 0 }))
+  g.history = Array.from({ length: 10000 }, (_, i) => ({ id: i % 8, fresh: false }))
+  await page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [slot, save(create(g, 2))])
+  await page.reload()
+  await click('continue')
+  await page.waitForSelector('[data-ui=U11]', { state: 'detached' })
+  const measure = async (id, selector) => {
+    return page.evaluate(
+      async ([id, selector]) => {
+        const start = performance.now()
+        document.getElementById(id).click()
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+        return {
+          elapsed: performance.now() - start,
+          mounted: document.querySelectorAll(selector).length,
+        }
+      },
+      [id, selector],
+    )
+  }
+  results.roster8 = await measure('to6', '.card')
+  await click('home')
+  await click('to21')
+  results.journal10000 = await measure('history', '.journal p')
+  assert.equal(results.roster8.mounted, 8)
+  assert.ok(results.journal10000.mounted <= 12)
+  await page.locator('.journal').evaluate((el) => (el.scrollTop = el.scrollHeight))
+  await page.locator('.journal p').filter({ hasText: /^1　/ }).waitFor()
+  await context.close()
+}
+
+async function boundaries() {
+  const { context, page, click, data } = await session(1280, 720, 'click', 'B')
+  await click('continue')
+  await click('to25')
+  await click('mailA')
+  await click('bulk')
+  await click('close')
+  assert.equal((await data()).game.bag.coin, 230)
+  await page.reload()
+  await click('continue')
+  await click('mailD')
+  await click('home')
+  assert.equal(await page.locator('#to25 .dot').count(), 0)
+  await page.keyboard.press('Escape')
+  await click('confirm')
+  await page.waitForSelector('[data-screen=P01]')
+  await page.evaluate((key) => localStorage.setItem(key, '{broken'), slot)
+  await page.reload()
+  await click('continue')
+  await click('close')
+  assert.equal(await page.evaluate((key) => localStorage.getItem(key), slot), '{broken')
+  await click('new')
+  await click('cancel')
+  assert.equal(await page.evaluate((key) => localStorage.getItem(key), slot), '{broken')
+  await context.close()
+}
+
+try {
+  if (process.env.DEMO_URL) {
+    await A(1280, 720, 'keyboard')
+    const previous = JSON.parse(
+      await (
+        await import('node:fs/promises')
+      ).readFile(resolve(process.env.GAME_OUTPUT, '../runs/results.json'), 'utf8'),
+    )
+    assert.deepEqual(previous.results.styling1280, results.styling1280)
+    console.log('Development and standalone CSS matched')
+  } else {
+    const checks = await Promise.allSettled([
+      A(844, 390, 'touch'),
+      A(1280, 720, 'keyboard'),
+      tour(),
+      journey(),
+      boundaries(),
+    ])
+    for (const check of checks) if (check.status === 'rejected') console.error(check.reason)
+    assert.ok(checks.every((x) => x.status === 'fulfilled'))
+    await profile()
+    await loadTest()
+    console.log([...seen].sort(), results)
+    assert.equal(seen.size, 43)
+    assert.deepEqual(errors, [])
+    await writeFile(
+      resolve(out, 'results.json'),
+      JSON.stringify({ results, seen: [...seen].sort(), errors }, null, 2),
+    )
+  }
 } finally {
   await browser.close()
 }

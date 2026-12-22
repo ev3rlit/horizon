@@ -58,3 +58,19 @@ test('starting party completes all deliveries and optional abilities commit', ()
     b.dispose()
   }
 })
+
+test('E · same tick inputs at both speed settings including a manual override during auto', () => {
+  const results = ([1, 2] as const).map((speed) => {
+    const run = { ...setup(5, true), speed }
+    const b = battle(run)
+    for (let t = 0; t < 16; t++) {
+      if (t === 9) assert.ok(b.trigger(1))
+      b.advance()
+    }
+    const events = b.log.slice()
+    b.dispose()
+    return { events, casts: run.casts }
+  })
+  assert.deepEqual(results[0], results[1])
+  assert.equal(results[0].events.find((e) => e.action === '광역 충격')!.delta, -19)
+})

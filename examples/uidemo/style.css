@@ -761,3 +761,102 @@ article {
 .p22 .sheet {
   padding: 2em;
 }
+.card:hover strong {
+  color: white;
+}
+.tutorial {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(24em, 45vw);
+  box-shadow: 0 0 0 4px #64d3e0;
+}
+aside[data-ui='U13'] {
+  backdrop-filter: none;
+  background: #0c213f38;
+}
+.bolt {
+  position: absolute;
+  top: 57%;
+  height: 0.28em;
+  width: 6vw;
+  border-radius: 50%;
+  pointer-events: none;
+  transform-origin: left;
+  background: white;
+  box-shadow: 0 0 7px 3px #56e6ff;
+  animation: shoot 0.22s linear both;
+}
+.counter {
+  background: #ff7a75;
+  box-shadow: 0 0 8px #ff6347;
+  animation-name: retort;
+}
+.guarded:after {
+  content: '';
+  position: absolute;
+  inset: 2% 0 0;
+  border-radius: 45%;
+  border: 2px solid #caffff;
+  box-shadow:
+    inset 0 0 1em #65e4ff,
+    0 0 0.5em #65e4ff;
+}
+@keyframes shoot {
+  from {
+    transform: translate(-32vw, -4vh) rotate(4deg);
+  }
+  to {
+    transform: scaleX(0.2);
+    opacity: 0;
+  }
+}
+@keyframes retort {
+  from {
+    transform: translate(38vw, -7vh) rotate(-6deg);
+  }
+  to {
+    transform: scaleX(0.2);
+    opacity: 0;
+  }
+}
+.reduced .bolt,
+.simple .bolt {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bolt {
+    display: none;
+  }
+}
+@media (max-height: 520px) {
+  .tutorial {
+    font-size: 0.94em;
+    padding: 1em;
+  }
+  .tutorial .flow {
+    gap: 0.3em;
+  }
+}
+.journal {
+  max-height: 12em;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.journal p {
+  height: 2em;
+  line-height: 2em;
+  white-space: nowrap;
+}
+.p18 .btn:hover:not(:disabled) {
+  color: white;
+}
+.p18 .btn:hover:not(:disabled) small {
+  color: white;
+}
+.dock .depart:hover:not(:disabled) {
+  background: #ae302b;
+}
+.plate em:empty {
+  display: none;
+}

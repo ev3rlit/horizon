@@ -1,6 +1,6 @@
 import { projectMarker } from 'everlight-engine/ui'
 import { ArrowRight, Lock, Pause, Play, Shield, FastForward, TrainFront, RotateCcw } from 'lucide-react'
-import { s, B, Link, Portrait, src, Tabs } from './host'
+import { s, B, Link, Portrait, src, Tabs, act } from './host'
 import { crew, chapters, stations, describe, enemies, power } from './content'
 import {
   nav,
@@ -147,7 +147,8 @@ export function Travel() {
                 onDrop={(e) => {
                   e.preventDefault()
                   const value = e.dataTransfer.getData('text/plain')
-                  if (r.page === 16 && g.party.map(String).includes(value)) selectParty(s, i, +value)
+                  if (r.page === 16 && g.party.map(String).includes(value))
+                    act(() => selectParty(s, i, +value))
                 }}
                 doit={() => go(s, 6, { slot: i })}
               >
@@ -280,7 +281,7 @@ export function Field() {
     f = s.g.fight!,
     a = stations[f.stage],
     units = e.view(),
-    camera = Math.sin(f.tick / 6) * 0.025
+    camera = s.g.settings.reduced ? 0 : Math.sin(f.tick / 6) * 0.025
   return (
     <div className="field">
       <div className="battlebar row">
@@ -327,7 +328,9 @@ export function Field() {
         return (
           xy && (
             <div
-              className={'actor ' + (ally ? 'ally' : 'mob')}
+              className={
+                'actor ' + (ally ? 'ally' : 'mob') + (effects.includes('보호') ? ' guarded' : '')
+              }
               key={i}
               data-unit={i}
               style={{ left: xy.x + '%', top: xy.y + '%' }}
@@ -346,12 +349,25 @@ export function Field() {
               <img
                 className={hit?.delta && hit.delta < 0 ? 'struck' : ''}
                 key={hit?.tick}
-                src={src(ally ? f.team[i].id : 'enemy' + foe)}
+                src={src(ally ? 'battle' + f.team[i].id : 'enemy' + foe)}
               />
             </div>
           )
         )
       })}
+      {units.map(
+        (u) =>
+          u.hp > 0 &&
+          u.hit?.tick === f.tick &&
+          u.hit.delta < 0 && (
+            <i
+              aria-hidden
+              key={u.i + '-' + f.tick}
+              className={u.i >= 3 ? 'bolt' : 'bolt counter'}
+              style={{ left: 50 + 50 * ([-0.76, -0.49, -0.22, 0.32, 0.7][u.i] - camera) + '%' }}
+            />
+          ),
+      )}
       <div className="skills">
         {f.team.map(({ id, skill }, i) => (
           <B

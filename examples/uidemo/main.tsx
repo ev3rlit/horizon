@@ -10,11 +10,25 @@ import {
   Settings,
   TrainFront,
   Mail,
+  Send,
   Users,
   Shield,
   Stamp,
 } from 'lucide-react'
-import { s, B, saved, load, fresh, useHost, install, Link, Portrait, Resource, act } from './host'
+import {
+  Journal,
+  s,
+  B,
+  saved,
+  load,
+  fresh,
+  useHost,
+  install,
+  Link,
+  Portrait,
+  Resource,
+  act,
+} from './host'
 import {
   current,
   top,
@@ -116,7 +130,7 @@ function Lobby() {
             대원
           </Link>
           <Link to={21}>
-            <Mail />
+            <Send />
             모집
           </Link>
           <Link to={25} dot={!!(mail.unread || mail.ready)}>
@@ -147,7 +161,7 @@ function Dialog({ w }: { w: Screen }) {
     )
   if (w.id === 'U13')
     return (
-      <div className="tutorial">
+      <div className="tutorial" style={{ left: 24 + 26 * s.g.party.indexOf(1) + '%' }}>
         <div className="flow">
           <h3>광역 충격이 다가옵니다</h3>
           <p>충격 직전에 단비의 우산을 펼쳐 모두를 보호하세요.</p>
@@ -208,7 +222,7 @@ function Dialog({ w }: { w: Screen }) {
         </div>
       ) : (
         <>
-          {w.id === 'U03' && w.lines?.map((line) => <p key={line}>{line}</p>)}
+          {w.id === 'U03' && w.lines && <Journal lines={w.lines} />}
           {w.id === 'U04' && w.hero !== undefined && <RecruitLinks />}
           {w.id === 'U05' && <Quantity w={w} />}
           {w.id === 'U04' &&
@@ -267,6 +281,7 @@ function Dialog({ w }: { w: Screen }) {
     </div>
   )
 }
+let renders = 0
 function App() {
   const subs = useHost(),
     r = current(s),
@@ -279,7 +294,7 @@ function App() {
     <main
       data-screen={r.id}
       data-subs={subs}
-      data-render={s.revision}
+      data-render={++renders}
       className={
         'p' +
         id +
@@ -357,7 +372,7 @@ function App() {
         </aside>
       )}
       {s.toast && <output data-ui="U09">{s.toast}</output>}
-      {s.error && <output role="alert">{s.error}</output>}
+      {s.error && <output role="alert">{s.error} 다음 조작 시 재시도합니다.</output>}
     </main>
   )
 }

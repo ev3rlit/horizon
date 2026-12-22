@@ -94,7 +94,7 @@ const memberSchema = z.object({
   bond: count,
 })
 const profile = z.object({ name: z.string().trim().min(1).max(12), lead: hero, badge: z.string() })
-const prefs = z.object({
+export const prefs = z.object({
   volume: count.max(100),
   large: z.boolean(),
   reduced: z.boolean(),
@@ -212,13 +212,13 @@ const routeSchema = z.object({
   hero: hero.optional(),
   stage: stage.optional(),
   goal: count.optional(),
-  tab: count.optional(),
+  tab: count.max(4).optional(),
   search: z.string().optional(),
   filter: z.string().optional(),
   sort: z.boolean().optional(),
   slot: count.max(2).optional(),
   mail: z.string().optional(),
-  origin: count.optional(),
+
   selection: count.optional(),
 })
 export type Params = Partial<Omit<z.infer<typeof routeSchema>, 'id' | 'page' | 'layer'>>
@@ -304,6 +304,12 @@ export function restore(raw: string) {
   if (
     pages.every(
       (e) =>
+        ![1, 3, 5, 19].includes(e.route.page) &&
+        (e.route.page !== 26 || (e.route.tab ?? 0) < 3) &&
+        (e.route.page !== 8 || (e.route.goal !== undefined && e.route.goal <= 10)) &&
+        (e.route.page !== 20 || (game.result && pages.some((p) => p.route.page === 15))) &&
+        (e.route.page !== 22 || game.last.length > 0) &&
+        (e.route.page !== 18 || game.fight) &&
         e.route.id === code('P', e.route.page) &&
         e.route.layer === page(e.route.page).layer &&
         (e.route.hero === undefined || game.crew.some((m) => m.id === e.route.hero)),
@@ -312,7 +318,13 @@ export function restore(raw: string) {
     s.h = { pages, next, windows: [] }
   const r = current(s)
   if (game.fight) {
-    if (r.page !== 18 || !s.h.pages.some((e) => e.route.page === 15)) throw Error('전투 경로 오류')
+    if (
+      r.page !== 18 ||
+      s.h.pages.at(-2)?.route.page !== 17 ||
+      !s.h.pages.some((e) => e.route.page === 15) ||
+      game.fight.team.some((u, i) => u.id !== game.party[i])
+    )
+      throw Error('전투 경로 오류')
     s.engine = battle(game.fight)
     if (game.guide && game.fight.tick >= 9) guide(s)
   } else if (r.page === 18 || (r.page === 20 && !game.result) || (r.page === 22 && !game.last.length))
@@ -324,7 +336,7 @@ export function go(s: State, id: number, args: Params = {}, replace = false) {
   if (id === 5) r.draft = { ...s.g.settings }
   if (id === 3) r.profile = { ...s.g.profile }
   if (id === 8) r.goal = Math.min(cap(who(s).rank), who(s).lv + 1)
-  if (id === 15) r.origin = s.h.pages.length
+
   if (id === 2 || id === 1) s.notice = ''
   nav.push(s.h, r, id <= 2 ? 'reset' : replace ? 'replace' : 'push')
 }
@@ -405,18 +417,26 @@ export function launch(s: State, restart = false) {
       return { id, attack: power(m, g.equipment), hp: 90 + m.lv * 5, skill: m.skill }
     }),
   }
-  const engine = battle(run)
+  let engine
+  try {
+    engine = battle(run)
+  } catch {
+    warn(s, '전투 준비에 실패했어요. 승차권은 사용되지 않았습니다. 다시 시도해 주세요.')
+    return false
+  }
   s.engine?.dispose()
   s.engine = engine
   g.fight = run
   g.bag.ticket -= cost(g, stage)
+  // Completed expeditions below a new dispatch must never address a different report.
+  s.h.pages = s.h.pages.filter((e) => e.route.page !== 20)
   delete g.result
   trim(s, 17)
   go(s, 18, { stage })
   return true
 }
 function guide(s: State) {
-  if (s.g.fight?.team.some((m) => m.id === 1)) popup(s, 13)
+  if (s.g.fight?.team.some((m, i) => m.id === 1 && !s.engine?.cooldown(i))) popup(s, 13)
   else s.g.guide = false
 }
 export function step(s: State) {

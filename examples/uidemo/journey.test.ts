@@ -94,3 +94,33 @@ test('A · cancel, exit, retry and map return', () => {
   back(map)
   assert.equal(current(map).page, 15)
 })
+
+test('no UI · repeated deliveries fund all eight crew without waiting for time or a lucky draw', async () => {
+  const { collect } = await import('./collection')
+  const s = create(undefined, 2)
+  s.g.guide = false
+  for (let attempt = 0; attempt < 36 && s.g.crew.length < 8; attempt++) {
+    const stage = s.g.bag.ticket ? 0 : 6
+    go(s, 14)
+    station(s, stage)
+    go(s, 16, { stage })
+    go(s, 17, { stage })
+    assert.ok(launch(s))
+    while (s.g.fight) step(s)
+    assert.ok(s.g.result?.win)
+    go(s, 2)
+    go(s, 21)
+    while (s.g.bag.invite > 0 && s.g.crew.length < 8) {
+      assert.ok(collect(s, { op: 'draw', n: 1 }))
+      back(s)
+    }
+    go(s, 24)
+    while (s.g.bag.seal >= 2 && s.g.crew.length < 8) {
+      const index = [0, 1, 2, 3, 4, 5, 6, 7].find((id) => !s.g.crew.some((m) => m.id === id))
+      assert.ok(collect(s, { op: 'trade', index }))
+      back(s)
+    }
+    go(s, 2)
+  }
+  assert.equal(new Set(s.g.crew.map((m) => m.id)).size, 8)
+})
