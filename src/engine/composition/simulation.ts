@@ -577,11 +577,12 @@ class Simulation {
             this.processors,
           )
           this.detachListeners()
-          this.partitions?.dispose()
+          const failure = this.partitions?.dispose()
           this.partitions = candidate.partitions
           this.partitions?.move(this, this.options.onNotice)
           this.adopt(candidate)
           this.ctx.recorder?.reset('rollback')
+          if (failure) throw failure
           return this.time
         } finally {
           this.end()
@@ -602,9 +603,10 @@ class Simulation {
   }
   dispose() {
     if (this.disposed) return
+    this.partitions?.checkMutation()
     if (this.active) busy()
     this.disposed = true
-    this.partitions?.dispose()
+    const failure = this.partitions?.dispose()
     this.partitions = undefined
     this.detachListeners()
     this.options = {}
@@ -616,6 +618,7 @@ class Simulation {
     this.modifiers.clear()
     this.streams.clear()
     this.wake = Infinity
+    if (failure) throw failure
   }
   private usable() {
     if (this.disposed)
@@ -1336,7 +1339,7 @@ class Simulation {
   private enqueueOutput(action: Action, op: Extract<Instruction, { kind: 'emit' }>, value: number) {
     this.emitted = true
     this.ctx.recorder?.note({ kind: 'output', name: op.name, value }, op.path)
-    if (this.options.onEmit || this.publishTo || this.direct || this.partitions)
+    if (this.options.onEmit || this.publishTo || this.direct || this.partitions?.receivers.length)
       this.outputs.push(
         Object.freeze({
           time: this.time,
@@ -1787,14 +1790,10 @@ class Simulation {
     if (this.options.onEffect)
       for (const change of this.lifecycle) deliver(this.options.onEffect, change, change.rule)
     this.lifecycle.length = 0
-    if (this.partitions)
+    if (this.partitions?.receivers.length)
       for (const output of this.outputs)
-        deliver(
-          (o) => this.partitions!.output(o.entity, o.name, o.value),
-          output,
-          output.rule,
-          output.name,
-        )
+        for (const receiver of this.partitions.receivers)
+          deliver(receiver, output, output.rule, output.name)
     if (this.options.onEmit)
       for (const output of this.outputs) deliver(this.options.onEmit, output, output.rule, output.name)
     const report = this.options.onError
@@ -1867,11 +1866,13 @@ class Simulation {
   }
   private checkIdle() {
     this.usable()
+    this.partitions?.checkMutation()
     if (this.stopped) throw new EngineFault(this.stopped)
     if (this.active) busy()
   }
   private begin() {
     this.checkIdle()
+    this.partitions?.checkIdle()
     this.active = true
   }
   private end() {

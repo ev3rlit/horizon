@@ -126,3 +126,125 @@ for (const [reason, change] of [
       run.dispose()
     }
   })
+
+test('a notification failure in an actor port is reported after all committed outputs are delivered', () => {
+  const host: number[] = []
+  const run = compileGame(source, options).create({ onEmit: (o) => host.push(o.value) })
+  const actor = run.processor(abilities).actor('Kiln')
+  const calls: number[] = []
+  const failed = actor.events.subscribe('Batch', () => {
+    throw Error('broken bell')
+  })
+  assert.equal(failed.status, 'Succeeded')
+  actor.events.subscribe('Batch', (e) => {
+    calls.push(Number(e.payload))
+  })
+  const sent = run.trySend('open')
+  assert.ok(!sent.ok)
+  assert.equal(sent.error.code, 'delivery.failed')
+  assert.equal(sent.error.context.committed, true)
+  assert.deepEqual(calls, [2])
+  assert.deepEqual(host, [2])
+  if (failed.status === 'Succeeded') failed.value()
+  run.send('open')
+  assert.deepEqual(calls, [2, 2])
+  run.dispose()
+})
+test('a failed processor never prevents later output or cleanup, including on rollback', () => {
+  const broken: Processor<null> = {
+    id: 'Ledger',
+    version: 1,
+    link: () => ({
+      dependencies: { reads: [], writes: [], emits: [] },
+      open: () => ({
+        api: null,
+        output() {
+          throw Error('broken delivery')
+        },
+        save: () => null,
+        dispose() {
+          throw Error('broken release')
+        },
+      }),
+    }),
+  }
+  const opts = { processors: [broken, abilities] }
+  const run = compileGame(game(ledger, source), opts).create()
+  const instance = run.processor(abilities)
+  const unit = instance.actor('Kiln')
+  const calls: number[] = []
+  unit.events.subscribe('Batch', (e) => {
+    calls.push(Number(e.payload))
+  })
+  const sent = run.trySend('open')
+  assert.ok(!sent.ok)
+  assert.deepEqual(calls, [2])
+  const before = run.snapshot()
+  unit.apply('Heat')
+  run.advanceTo(1)
+  const back = run.rollback(before)
+  assert.ok(!back.ok)
+  assert.equal(back.error.context.committed, true)
+  assert.equal(back.error.code, 'processor.dispose')
+  assert.equal(instance.resources().owners, 0)
+  const next = run.processor(abilities)
+  assert.notEqual(next, instance)
+  assert.deepEqual(run.snapshot(), before)
+  assert.throws(() => run.dispose(), /processor.dispose/)
+  assert.equal(next.resources().owners, 0)
+  run.dispose()
+})
+test('a pure magnitude cannot re-enter the enclosing simulation even if its result is ignored', () => {
+  let attempt = () => {}
+  const proc = AbilityRuntime.processor(
+    {},
+    {
+      extensions: {
+        magnitudes: {
+          'test.effect': {
+            validate() {},
+            calculate() {
+              attempt()
+              return 1
+            },
+          },
+        },
+      },
+    },
+  )
+  const gameWithHook = game(
+    entity('Gate', when(event('open'), emit('batch', 2))),
+    gameplay({
+      definitions: [
+        attributeSet('Stores', { id: 'Fuel', base: 3 }),
+        contribution('Probe', 'Fuel', {
+          kind: 'Custom',
+          extension: { kind: 'MagnitudeCalculation', id: 'test.effect', version: 1, parameters: {} },
+        }),
+      ],
+      actors: [{ id: 'Kiln', attributes: ['Stores'] }],
+    }),
+  )
+  const calls: number[] = []
+  const run = compileGame(gameWithHook, { processors: [proc] }).create({
+    onEmit: (e) => calls.push(e.value),
+  })
+  const unit = run.processor(proc).actor('Kiln')
+  const save = run.snapshot()
+  for (const fn of [
+    () => run.trySend('open'),
+    () => run.edit(spawn(entity('Crate'))),
+    () => run.tryAdvanceToTick(100),
+    () => run.rollback(save),
+    () => run.dispose(),
+  ]) {
+    attempt = fn
+    const r = unit.apply('Probe')
+    assert.equal(r.failures[0]?.code, 'MutationDuringCalculation')
+    assert.equal(unit.read('Fuel'), 3)
+    assert.equal(run.tick, 0)
+    assert.equal(run.processor(proc).actor('Kiln'), unit)
+    assert.deepEqual(calls, [])
+  }
+  run.dispose()
+})

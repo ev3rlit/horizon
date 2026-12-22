@@ -1,6 +1,7 @@
 import { CommandBoundary, type Diagnostics } from './command-boundary.js'
 import { checkTree, freeze } from '../declarations.js'
-import { EngineFault, issue, type SourcePath } from '../result.js'
+import { EngineFault, asIssue, issue, type SourcePath } from '../result.js'
+import type { Output } from './events.js'
 import { referenceSchema, type Ref, type Game, type DataValue } from './schema.js'
 import { keyOf } from './plan.js'
 import type { Simulation } from './simulation.js'
@@ -105,6 +106,7 @@ export function validateProcessorLinks(game: Game, plans: readonly Linked[]) {
  * stale tick, listeners or command ports after the ownership transfer. */
 export class Partitions {
   private readonly instances = new Map<string, ProcessorInstance<unknown>>()
+  readonly receivers: ((output: Output) => void)[] = []
   private readonly samples = new Map<string, () => number>()
   private readonly boundary: CommandBoundary
   private owner: Simulation
@@ -148,6 +150,8 @@ export class Partitions {
           entry?.state,
         )
         this.instances.set(id, instance)
+        if (instance.output)
+          this.receivers.push(({ entity, name, value }) => instance.output!(entity, name, value))
         for (const sample of plan.samples ?? [])
           this.samples.set(keyOf(sample.signal), () => sample.read(instance.api))
       }
@@ -166,6 +170,12 @@ export class Partitions {
     this.owner = owner
     this.deliver = deliver
   }
+  checkMutation() {
+    if (this.boundary.busy) this.boundary.checkMutation()
+  }
+  checkIdle() {
+    if (this.boundary.busy) throw new EngineFault(issue('processor.busy'))
+  }
   get<T>(key: Pick<Processor<T>, 'id' | 'version'> & Partial<Processor<T>>): T {
     const instance = this.instances.get(key.id)
     if (!instance || !this.plans.some((p) => p.id === key.id && p.version === key.version))
@@ -175,14 +185,14 @@ export class Partitions {
     return instance.api as T
   }
   sample(signal: Ref) {
-    if (this.boundary.busy) throw new EngineFault(issue('processor.busy'))
+    this.checkIdle()
     const value = this.samples.get(keyOf(signal))?.()
     if (value === undefined || !Number.isFinite(value))
       throw new EngineFault(issue('processor.sample', { context: { name: keyOf(signal) } }))
     return value
   }
   save() {
-    if (this.boundary.busy) throw new EngineFault(issue('processor.busy'))
+    this.checkIdle()
     const processors = this.plans.map(({ id, version }) => {
       const state = this.instances.get(id)!.save()
       checkTree(state, 4_000_000, 76)
@@ -200,14 +210,28 @@ export class Partitions {
       for (const commit of changes) commit()
     }
   }
-  output(entity: string, name: string, value: number) {
-    for (const instance of this.instances.values()) instance.output?.(entity, name, value)
-  }
+  // A failed release is reported after every owner is closed. During a
+  // rollback the validated branch still takes over at the same boundary.
   dispose() {
     this.deliver = undefined
-    for (const instance of this.instances.values()) instance.dispose()
+    this.receivers.length = 0
+    let failure: EngineFault | undefined
+    for (const [id, instance] of this.instances) {
+      try {
+        instance.dispose()
+      } catch (error) {
+        failure ??= new EngineFault(
+          issue('processor.dispose', {
+            phase: 'effect',
+            context: { id, committed: true },
+            cause: asIssue(error, 'effect'),
+          }),
+        )
+      }
+    }
     this.instances.clear()
     this.samples.clear()
+    return failure
   }
 }
 

@@ -150,6 +150,14 @@ export class CommandBoundary {
   get busy() {
     return this.#frames.length > 0 || this.#draining
   }
+  /** Also guard direct calls into the surrounding simulation from a callback. */
+  checkMutation() {
+    if (this.#reporting) {
+      this.#diagnosticViolation = true
+      fail('MutationDuringDiagnostics')
+    }
+    this.guard()
+  }
   get sequence() {
     return this.#sequence
   }

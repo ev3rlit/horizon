@@ -809,9 +809,22 @@ export class AbilityRuntime {
                 api: runtime,
                 prepare: (tick) => runtime.prepare(tick),
                 output(entity, name, value) {
-                  for (const route of linked.data.inputs)
-                    if (route.entity === entity && route.output === name)
-                      must(runtime.actor(route.actor).send({ tag: route.event, payload: value }))
+                  let errors = 0
+                  for (const route of linked.data.inputs) {
+                    if (route.entity !== entity || route.output !== name) continue
+                    const delivered = runtime
+                      .actor(route.actor)
+                      .send({ tag: route.event, payload: value })
+                    must(delivered)
+                    errors += delivered.notificationErrors.length
+                  }
+                  if (errors)
+                    throw new EngineFault(
+                      issue('delivery.failed', {
+                        phase: 'effect',
+                        context: { committed: true, count: errors },
+                      }),
+                    )
                 },
                 save: () => runtime.saveState(),
                 dispose: () => {
