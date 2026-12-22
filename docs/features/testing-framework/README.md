@@ -102,7 +102,7 @@ console.log(plan.run('armor.block'))
 
 `recording.step`은 관측 간격이다. 실제 규칙 실행 간격은 게임의 `frequency` 또는 `every`로 정한다. [시간 시험](../../../tests/testing-time.test.ts)은 초당 네 번 수확하는 게임에서 관측을 늘려도 수확이 늘지 않는지 검사한다. 입력과 선언 시각은 초, 보고서의 `tick`은 마이크로초다.
 
-각 사례의 `trace`에서 지정 필드 값과 입력 전후 값, `events`에서 출력·효과·결정·오류를 찾을 수 있다. `run({ signal, onFrame, maxReportNodes })`로 관측 경계에서 취소하거나 결과 크기를 제한한다. 기본 한도는 데이터 노드 250,000개, 최댓값은 4,000,000개다. 정리가 실패하면 `test.cleanup`을 원래 실패와 함께 보존한다.
+월드 사례의 `columns`는 관측을 요청한 열 목록이다. `trace`에서 해당 열의 입력 전후 값, `events`에서 출력·효과·결정·오류를 찾을 수 있다. 저장한 보고서의 프레임·사건 수, 입력 커서, 관측 열의 일치는 SDK의 `testReportSchema`와 CLI의 `validate test-report`가 검사한다. `run({ signal, onFrame, maxReportNodes })`로 관측 경계에서 취소하거나 결과 크기를 제한한다. 기본 한도는 데이터 노드 250,000개, 최댓값은 4,000,000개다. 정리가 실패하면 `test.cleanup`을 원래 실패와 함께 보존한다.
 
 ## 설계와 후속 범위
 

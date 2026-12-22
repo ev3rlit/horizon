@@ -73,3 +73,9 @@
 - `packages/cli/tests/testing-consumer.mjs`의 `verifyTesting`은 임시 설치 경로와 빌드 파일을 대조하고 [공개 SDK 예제](../features/testing-framework/examples/health.mts)를 타입 검사한 뒤 파일 읽기를 임시 프로젝트로 제한해 실행한다. `D3 PASS`를 확인했다(`d3-consumer-retry.log`). 별도 임시 소비자에서도 정상·결함·단독 재시도의 종료 코드 0·1·1, SDK와 CLI 보고서 일치를 확인했다(`d3-smoke.log`, `d3-smoke-*.json`).
 - [안내서](../features/testing-framework/README.md)의 계산 행 예제와 설치된 CLI 명령도 실행했다. [개발 명세](../features/testing-framework/development.ko.md)에 관측 보장과 헌법 5.1·15.1절의 판단 근거를 남겼다.
 - 첫 사본의 전체 타입 검사 때 동시 작업인 `context-tools` 소스가 아직 없었다. 현 작업본에는 이 모듈이 추가되었다. 새 사본에서 `npm run check`부터 지시한 전체 검증을 다시 실행한다.
+
+### 추가 검증 · 보고서 내부 누락
+
+- 첫 전체 검사에서 복사 시점에 없던 멀티 월드 예제와 제외된 로컬 Megascans 자료를 찾았다. 현재 작업본의 `31b5b905` 예제와 원래 자료를 반영해 관련 10개 및 루트 1,996개 전부 통과, 실패·건너뜀 0을 확인했다(`final-recheck-fixtures.log`, `final-root-refreshed.log`). 코어 소비자 검사도 종료 코드 0이다(`final-consumer.log`).
+- 보고서 길이를 유지하면서 행 ID, 틱, 입력 커서와 관측 값만 지우면 검증에 성공하던 A1·B3 반례를 확인했다(`report-integrity-red.log`). `src/engine/testing/schema.ts`와 `world.ts`에서 월드의 `columns`와 전후 관측을 대조하고 계산 단계별 반환값도 검사한다. 공개 JSON 스키마에서 프레임·사례의 필수 항목을 나눴다.
+- `npm run test:testing` 27개, CLI 및 스키마 관련 11개 통과, 실패·건너뜀 0, 독립 타입 검사 통과. Go 스키마 66개 컴파일, 유효 80건과 무효 155건의 판정 일치(`integrity-*.log`). 최종 명령은 변경한 소스와 스키마를 격리 사본에 다시 복사한 뒤 `npm run check`부터 재실행한다.

@@ -27,6 +27,9 @@ test('D1: the CLI lists, validates and runs the passing suite in declaration ord
     ],
   )
   assert.deepEqual(report, compileTests(parse(load(normal))).run())
+  const partial = structuredClone(report)
+  delete partial.cases[0].trace[1].values['Player.hp']
+  assert.equal(cli(['validate', 'test-report', '--stdin'], 1, JSON.stringify(partial)).ok, false)
 })
 
 test('D1: a failed suite returns one JSON envelope, exact source range and a repeatable single ID', () => {

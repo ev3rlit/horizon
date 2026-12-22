@@ -185,6 +185,12 @@ const frame = z.strictObject({
   before: z.record(qualifiedId(0), z.number()).optional(),
   values: z.record(qualifiedId(0), z.number()),
 })
+// Keep a convenient shared view for readers, but publish distinct required
+// fields in JSON Schema so a partial frame cannot impersonate another kind.
+const recordedFrame: z.ZodType<z.infer<typeof frame>> = z.union([
+  frame.omit({ stage: true }).required({ tick: true, cursor: true }),
+  frame.pick({ stage: true, values: true }).required(),
+])
 const failure = z.strictObject({
   ...point,
   code: errorCode,
@@ -204,20 +210,61 @@ const row = z.strictObject({
   inputs: inputs.optional(),
   status: z.enum(['passed', 'failed', 'cancelled']),
   seed: z.uint32().optional(),
+  columns: z.array(qualifiedId(1)).max(128).optional(),
   checks: index,
   frames: index,
-  trace: z.array(frame),
+  trace: z.array(recordedFrame),
   eventCount: index,
   events: trialTraceSchema.shape.events,
   failures: z.array(failure),
 })
+const recordedCase: z.ZodType<z.infer<typeof row>> = z.union([
+  row.omit({ inputs: true, rowId: true }).required({ seed: true, columns: true }),
+  row.omit({ seed: true, columns: true }).required({ inputs: true, rowId: true }),
+])
+
+function intactTrace(item: z.infer<typeof row>) {
+  const { columns } = item
+  if (!columns)
+    return (
+      !item.events.length &&
+      item.trace.every(
+        (frame) =>
+          frame.stage !== undefined &&
+          Object.keys(frame.values).length === 1 &&
+          Object.hasOwn(frame.values, frame.stage),
+      )
+    )
+  if (new Set(columns).size !== columns.length) return false
+  const complete = (values: Record<string, number>) =>
+    Object.keys(values).length === columns.length && columns.every((key) => Object.hasOwn(values, key))
+  let tick = 0,
+    cursor = 0
+  for (const frame of item.trace) {
+    if (
+      frame.tick === undefined ||
+      frame.cursor === undefined ||
+      frame.tick < tick ||
+      !complete(frame.values)
+    )
+      return false
+    if (frame.before) {
+      if (!complete(frame.before)) return false
+      cursor++
+    }
+    if (frame.cursor !== cursor) return false
+    tick = frame.tick
+  }
+  return true
+}
+
 export const testReportSchema = z
   .strictObject({
     kind: z.literal('testReport'),
     version: z.literal(1),
     total: z.int().positive(),
     passed: z.boolean(),
-    cases: z.array(row).min(1),
+    cases: z.array(recordedCase).min(1),
   })
   .superRefine((report, ctx) => {
     if (
@@ -229,6 +276,7 @@ export const testReportSchema = z
       const pass = item.status === 'passed'
       if (
         item.frames !== item.trace.length ||
+        !intactTrace(item) ||
         item.eventCount !== item.events.length ||
         item.events.some(
           (event, j) => event.frame >= item.frames || (j > 0 && event.frame < item.events[j - 1].frame),

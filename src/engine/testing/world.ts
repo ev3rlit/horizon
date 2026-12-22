@@ -99,6 +99,7 @@ export function linkWorld(
   return (current: Recorder) => {
     const { row, fail, record } = current
     row.seed = replay.ir.seed
+    row.columns = [...fields.keys()]
     current.check()
     const sim = replay.prepare(current.observers)
     try {

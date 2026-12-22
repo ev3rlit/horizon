@@ -32,6 +32,12 @@ export async function testingExamples(accept, reject) {
     reject('testReport', report, 'missing trace', (doc) => {
       delete doc.cases[0].trace
     })
+    reject('testReport', report, 'world trace missing its clock', (doc) => {
+      delete doc.cases[0].trace[1].tick
+    })
+    reject('testReport', report, 'world report missing its projection', (doc) => {
+      delete doc.cases[0].columns
+    })
     if (!report.passed)
       reject('testReport', report, 'missing diagnostic path', (doc) => {
         delete doc.cases[0].failures[0].path

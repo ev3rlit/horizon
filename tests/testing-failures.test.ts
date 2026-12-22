@@ -149,3 +149,21 @@ test('B3: a partial report or exhausted observation budget cannot be a success',
   if (limited.ok) assert.fail()
   assert.equal(limited.error.code, 'test.reportLimit')
 })
+
+test('B3: deleting a required observation inside an otherwise complete report is detected', () => {
+  const source = worldTest('receipt', harbor, recording('ship'), expectAt(seconds(1), equals(stock, 5)))
+  const report = runTests(suite(source))
+  assert.equal(report.passed, true)
+  assert.equal(testReportSchema.safeParse(report).success, true)
+  for (const field of ['tick', 'cursor', 'before', 'values'] as const) {
+    const partial = structuredClone(report)
+    const applied = partial.cases[0].trace[1]
+    if (field === 'values') delete applied.values['Dock.stock']
+    else delete applied[field]
+    assert.equal(testReportSchema.safeParse(partial).success, false, field)
+  }
+  const single = runTests(suite(worldTest('start', harbor, { through: 0 }, invariant(equals(stock, 4)))))
+  const empty = structuredClone(single)
+  empty.cases[0].trace[0].values = {}
+  assert.equal(testReportSchema.safeParse(empty).success, false)
+})

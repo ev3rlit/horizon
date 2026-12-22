@@ -169,3 +169,13 @@ test('A1: a pre-cancelled table still identifies every selected row', () => {
     ],
   )
 })
+
+test('A1: a saved calculation cannot lose a row name or stage result', () => {
+  const report = runTests(suite(table()))
+  const anonymous = structuredClone(report)
+  delete anonymous.cases[0].rowId
+  assert.equal(testReportSchema.safeParse(anonymous).success, false)
+  const empty = structuredClone(report)
+  empty.cases[0].trace[0].values = {}
+  assert.equal(testReportSchema.safeParse(empty).success, false)
+})
