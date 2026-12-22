@@ -1,5 +1,12 @@
 # 반응형 컨텍스트와 로컬라이징 진행 기록
 
+## 2026-12-23 04:31 KST · 7단계 인도 · 설치형 SDK·CLI 대조 명령과 실제 소비자 검증
+
+- `e59de06c` 이후 `docs/features/reactive-context/tools.ko.md`에 저장소 밖의 소비자에서 두 배포본을 오프라인 설치해 비교하는 Bash 블록을 추가했다. 블록 전체를 실행해 `play`, `previewEn`, `previewJa`의 응답이 일치했다(`final/installed-sample.log`).
+- 최신 엔진 0.2.0과 CLI 0.1.0을 설치해 도구 안내서 출력 14개, JSON 발췌 5개와 SDK 판정을 대조했다. 원본은 실행 전후 동일했다. 설치한 안내서의 코드 4개와 현재 예제가 바이트 단위로 같고, 엄격한 타입 검사·읽기 제한 프로세스의 실행과 10종 스키마 비교를 통과했다(`final/installed-{guide,sdk}.log`, `installed-output/`, `packages/checksums.txt`).
+- `npm --prefix packages/cli run test:consumer`가 명령 197블록, SDK 3개, 링크 156개, 프레임 9개를 검증하고 종료 코드 0을 반환했다. 첫 격리본 전체 CLI는 949/949, 생략 0. 다음은 최종 격리본의 `npm --prefix packages/cli test` 종료 상태 확인이다.
+- 동시 작업 중인 `bdec3673` 작업 트리도 루트·편집기·CLI 타입 검사, `test:context` 58/58, CLI 기능 2/2, 문서 유형·스키마 18/18, 루트 계약 80개(정상 95, 거절 174)를 통과했다. 다른 기능의 계약이 추가돼 격리본과 개수가 다르다(`final/workspace-*`).
+
 ## 2026-12-23 04:25 KST · 6단계 추가 검증 · 음성 없이 장착과 자막 사용
 
 - `c0ec3ff8`에서 `tests/context-browser.mjs`와 `examples/reactive-context/README.md`에 자막 전용 경로를 추가했다. 없는 음성 폴더를 지정하고 `node --test --test-name-pattern=text-only tests/context-browser.mjs`를 실행해 Chrome 새 프로필에서 1/1 통과했다(`final/silent`).
