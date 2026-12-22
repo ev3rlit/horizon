@@ -4,6 +4,7 @@ import { deriveAbility, inspectAbility, scalar } from 'everlight-engine/gameplay
 import { plan, rules, compileBook } from './paper'
 import { tale, type Tale, type Move } from './tale'
 import { apply, journey } from './pilgrims'
+import { damages, report } from './reading'
 
 const checkpoint = (t: Tale) => JSON.parse(JSON.stringify(t.run.snapshot()))
 const act = (t: Tale, m: Move) => {
@@ -110,6 +111,11 @@ test('the same pair of talismans turns a sweep into a chain, dropping the next s
     left.beats.map((b) => b.hits.map((h) => h.damage)),
     [[], [5, 5], [1], []],
   )
+  assert.deepEqual([...damages(left.beats).values()], [5, 6])
+  assert.deepEqual([...damages([left.beats[1]]).values()], [5, 5])
+  assert.equal(report(left.beats[1], left), '자신 −5 × · 거북 −5')
+  assert.deepEqual([...damages([left.beats[2]]).values()], [1])
+  assert.equal(damages([left.beats[3]]).size, 0)
   assert.equal(left.end.hp, 8)
   assert.equal(left.end.figures.length, 0)
   assert.equal(left.end.marks.length, 0)
@@ -132,11 +138,16 @@ test('a cold resume before every move and every reward reproduces all five pages
     close(fork)
     fork = tale(before)
     assert.deepEqual(checkpoint(fork), before)
+    const path = 'choice' in d ? fork.previewPath(d.choice, d.revision) : undefined
     if ('choice' in d) {
       assert.equal(fork.state.offers.length, 2)
       assert.equal(fork.api.randomCursor, ++offers * 6)
       assert.deepEqual(direct.state.offers, fork.state.offers)
       assert.equal(fork.choose(-1, d.revision), false)
+      assert.ok(path)
+      assert.equal(fork.previewPath(2, d.revision), undefined)
+      assert.equal(fork.previewPath(1, d.revision - 1), undefined)
+      assert.deepEqual(fork.previewPath(d.choice, d.revision), path)
       assert.deepEqual(checkpoint(fork), before)
     } else {
       const read = fork.preview(d)
@@ -145,6 +156,7 @@ test('a cold resume before every move and every reward reproduces all five pages
     }
     assert.ok(apply(direct, d))
     assert.ok(apply(fork, d))
+    if (path) assert.deepEqual(fork.paint(), path)
     assert.deepEqual(checkpoint(fork), checkpoint(direct))
     const after = checkpoint(fork)
     assert.equal(apply(fork, d), false)
@@ -163,6 +175,22 @@ test('a cold resume before every move and every reward reproduces all five pages
   close(fresh)
   close(direct)
   close(fork)
+})
+test('the first fork shows capped recovery and the actual next formation on each road', () => {
+  const t = tale()
+  act(t, { action: 'across' })
+  const before = checkpoint(t)
+  const brook = t.previewPath(0, 1)!
+  const pass = t.previewPath(1, 1)!
+  assert.equal(brook.hp, 9)
+  assert.equal(brook.ink, 1)
+  assert.equal(pass.ink, 3)
+  assert.notDeepEqual(brook.figures, pass.figures)
+  assert.deepEqual(before, checkpoint(t))
+  assert.equal(t.choose(1, 1), true)
+  assert.deepEqual(t.paint(), pass)
+  assert.equal(t.previewPath(1, 1), undefined)
+  close(t)
 })
 test('a turn has no timeout; invalid cells and unaffordable folds do not change the book', () => {
   const t = tale()

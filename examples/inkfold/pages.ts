@@ -1,4 +1,4 @@
-import { type PathChoice, chapters, kinds, masks, paths, stage, talismans } from './journey'
+import { type PathChoice, chapters, kinds, masks, paths, talismans } from './journey'
 import { type Tale } from './tale'
 import { icon, type Sign } from './icons'
 import { actionName, address } from './reading'
@@ -50,12 +50,15 @@ export function offer(
   const n = s.route.length
   text('crossing', chapters[n] + ' · 그림자를 걷었다')
   text('next', chapters[n + 1] + ' 가는 길')
-  const card = (a: PathChoice) => {
+  const forecast = s.offers.map((_, i) => g.previewPath(i, s.revision)!)
+  const card = (a: PathChoice, i: number) => {
     const charm = talismans[a.charm],
       path = paths[a.path]
-    const actors = stage([...s.route, a])
-      .foes.map(([key]) => masks[key].short)
-      .join(' · ')
+    const result = forecast[i]
+    const actors = result.figures.map(({ kind }) => masks[kind].short).join(' · ')
+    const benefit = path.hp
+      ? '숨 ' + g.hero.read('Health') + ' → ' + result.hp
+      : '먹 ' + g.hero.read('Ink') + ' → ' + result.ink
     const b = document.createElement('button')
     b.className = 'path ' + a.path
     b.id = a.path
@@ -66,7 +69,7 @@ export function offer(
       '<strong>' +
       path.name +
       '</strong><em>' +
-      path.text +
+      benefit +
       '</em></div>' +
       '<div class="token">' +
       icon(a.charm) +
@@ -90,7 +93,8 @@ export function offer(
       highlight(i)
       pair.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)))
       button('choose').disabled = false
-      text('choose', paths[s.offers[i].path].name + '로 떠나기')
+      const next = forecast[i]
+      text('choose', paths[s.offers[i].path].name + '로 떠나기　·　숨 ' + next.hp + '　먹 ' + next.ink)
     }
   })
   id('paths').replaceChildren(...pair)

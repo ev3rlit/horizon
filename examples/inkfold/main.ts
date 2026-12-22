@@ -136,6 +136,7 @@ function enter(next: Tale, peek?: Selection, choice = -1) {
   g?.run.dispose()
   g = next
   sound.reset()
+  id('collection').replaceChildren()
   pending = playing = undefined
   lastFocus = undefined
   marked = choice
@@ -358,6 +359,7 @@ function advance(now: number) {
         beat = turn.beats[i]
       draw(beat.sheet, t, {
         beat,
+        forecast: ['fold', 'step', 'rest', 'well'].includes(beat.kind) ? turn.beats : undefined,
         progress: reduced.matches ? 1 : player.elapsed / duration(),
         from: i ? turn.beats[i - 1].sheet : turn.before,
       })

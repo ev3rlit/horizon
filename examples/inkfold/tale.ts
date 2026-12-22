@@ -322,6 +322,15 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
       branch.run.dispose()
     }
   }
+  function previewPath(index: number, revision: number): Painting | undefined {
+    if (state.phase !== 'cleared' || revision !== state.revision || !state.offers[index]) return
+    const branch = tale(run.snapshot(), state.seed, compiled)
+    try {
+      if (branch.choose(index, revision)) return branch.paint()
+    } finally {
+      branch.run.dispose()
+    }
+  }
   if (saved === undefined) {
     state.seed = seed
     enter()
@@ -349,6 +358,6 @@ export function tale(saved?: unknown, seed = 317, compiled = plan) {
       run.dispose()
       throw error
     }
-  return { state, hero, api, run, paint, play, preview, options, reason, choose }
+  return { state, hero, api, run, paint, play, preview, options, reason, choose, previewPath }
 }
 export type Tale = ReturnType<typeof tale>

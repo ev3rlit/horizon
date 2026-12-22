@@ -19,6 +19,7 @@ import { crane } from './birds'
 import { spirits } from './masks'
 import { column, row, side, type Fold } from './grid'
 import type { Painting, Beat, Order } from './tale'
+import { damages } from './reading'
 
 export const padding = 20,
   extent = 600,
@@ -204,16 +205,15 @@ export function page(canvas: HTMLCanvasElement) {
     c.textAlign = 'center'
     const beat = action?.beat,
       u = action?.progress ?? 1
-    const display = action?.preview ? sheet : beat?.kind === 'fold' ? action!.from : sheet
     const warnings = new Map<number, number>()
-    const preview = action?.forecast
-    for (const m of display.marks) {
-      if (beat && !action?.preview && beat.kind === 'strike' && beat.who !== m.from) continue
-      if (preview?.some((b) => b.kind === 'skip' && b.who === m.from)) continue
-      const owner = display.figures.find((f) => f.id === m.from)
+    for (const m of sheet.marks) {
+      if (action?.forecast) {
+        if (!action.forecast.some((b) => b.kind === 'strike' && b.who === m.from)) continue
+      } else if (beat && (beat.kind !== 'strike' || beat.who !== m.from)) continue
+      const owner = sheet.figures.find((f) => f.id === m.from)
       if (!owner) continue
       const focus = center(owner.at),
-        target = center(display.at)
+        target = center(sheet.at)
       for (const cell of m.cells) warnings.set(cell, (warnings.get(cell) ?? 0) + m.danger)
       if (!beat && m.cells.length === 1) {
         c.setLineDash([6, 7])
@@ -281,14 +281,10 @@ export function page(canvas: HTMLCanvasElement) {
       }
     }
     draw(sheet.at, action?.from.at ?? sheet.at, crane)
-    // Sum overlapping marks once. In a forecast show the resolved hit on
-    // the figure now standing there, including friendly fire and echoes.
-    if (preview) {
-      warnings.clear()
-      for (const reaction of preview)
-        for (const hit of reaction.hits) warnings.set(hit.at, (warnings.get(hit.at) ?? 0) + hit.damage)
-    }
-    for (const [cell, power] of warnings) warning(c, cell, power)
+    const numbers = beat
+      ? damages(action?.preview && action.forecast ? action.forecast : [beat])
+      : warnings
+    for (const [cell, power] of numbers) warning(c, cell, power)
     if (beat && ['strike', 'cut', 'echo', 'fog', 'thorn'].includes(beat.kind) && !action?.preview)
       for (const cell of beat.cells) {
         const p = center(cell)

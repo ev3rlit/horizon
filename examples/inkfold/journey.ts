@@ -28,8 +28,8 @@ export type Mask = keyof typeof masks
 export const kinds = Object.keys(masks) as Mask[]
 export const chapters = ['그믐 나루', '솔바람 숲', '벼루 골짜기', '가면의 뜰', '검은 달의 산']
 export const paths = {
-  brook: { name: '여울길', text: '숨 +2', hp: 2, ink: 0 },
-  pass: { name: '능선길', text: '먹 +2', hp: 0, ink: 2 },
+  brook: { name: '여울길', hp: 2, ink: 0 },
+  pass: { name: '능선길', hp: 0, ink: 2 },
 }
 export type Path = keyof typeof paths
 export const talismans = {

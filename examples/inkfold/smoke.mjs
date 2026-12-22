@@ -155,7 +155,11 @@ async function journey() {
     log({ i, move, turn })
     if (move === 'brook') {
       assert.equal(turn.page, 'fork')
-      if (i === 1) await layout('first-gift')
+      if (i === 1) {
+        assert.match(turn.choices, /숨 9 → 9/)
+        assert.match(turn.choices, /먹 1 → 3/)
+        await layout('first-gift')
+      }
       if (i === 6) {
         assert.match(turn.choices, /붉은 인주/)
         await save('reward')
@@ -165,6 +169,7 @@ async function journey() {
       await advance(60)
       const next = await inspect()
       assert.equal(next.charms, turn.charms + 1)
+      assert.ok(turn.selected.endsWith('숨 ' + next.hp + '　먹 ' + next.ink))
       console.log(next.location, next.hp, next.ink, next.charms)
       if (i === 8) await layout('crowd')
       if (i === 12) await layout('hart')

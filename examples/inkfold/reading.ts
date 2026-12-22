@@ -12,6 +12,14 @@ export const actionName: Record<Order['action'], string> = {
 }
 export const warning = (key: Mask) =>
   ({ crow: '한 칸', fox: '한 줄', carapace: '십자', hart: '거울뿔' })[key]
+// Before selecting a move each red number is the risk to the crane.
+// A preview sums resolved hits. During playback only the current beat lands.
+export function damages(beats: readonly Beat[]) {
+  const result = new Map<number, number>()
+  for (const beat of beats)
+    for (const hit of beat.hits) result.set(hit.at, (result.get(hit.at) ?? 0) + hit.damage)
+  return result
+}
 const name = (sheet: Painting, id: number) => {
   const target = sheet.figures.find((f) => f.id === id)
   return target ? masks[target.kind].short : '학'
