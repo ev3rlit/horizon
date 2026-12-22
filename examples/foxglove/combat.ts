@@ -106,10 +106,17 @@ export const ForestStrike = s.compose(
   'Forest.Strike',
   s.append(s.apply(s.target(), marks.hit)),
 )
+export const BranchLightning = s.chain(ForestStrike, {
+  reach: 10,
+  jump: 5.8,
+  hitsByLevel: [3, 4, 5, 6],
+  alive: 'Health',
+  amplify: { tag: 'State.Frost', multiplier: 2 },
+})
 export const forestContent = {
   ...s.catalog(
     s.impact,
-    ForestStrike,
+    BranchLightning.hit,
     attributeSet(
       'Creature',
       { id: 'Health', base: 1 },
@@ -117,7 +124,7 @@ export const forestContent = {
     ),
     ...Object.values(marks),
   ),
-  actors: [{ id: 'Guardian', attributes: [], grants: [ForestStrike.id] }],
+  actors: [{ id: 'Guardian', attributes: [], grants: [BranchLightning.hit.id] }],
 }
 export const forestRules = gameplay(forestContent)
 export const abilities = AbilityRuntime.processor()
@@ -185,11 +192,28 @@ export function connectForest<T extends object>(sim: Simulation, host: T) {
     for (const row of rows) if (!deployed.has(row)) deploy(row)
     board.enemies = rows as Row[]
   }
+  function resolve(row: Enemy) {
+    const actor = deployed.get(row)
+    if (!actor) throw Error('Unknown target')
+    return actor
+  }
   const combat = {
     deploy,
+    mark(row: Enemy, name: keyof typeof marks) {
+      apply(resolve(row), name)
+    },
+    branches(origin: Point, level: number) {
+      const formation = (board.enemies as Enemy[]).map((row) => ({
+        actor: resolve(row),
+        row,
+        get center() {
+          return [row.x, 0, row.z] as const
+        },
+      }))
+      return s.chainHits(BranchLightning, api, level, [origin.x, 0, origin.z], formation)
+    },
     strike(row: Enemy, power: number, spell: string, from: Point) {
-      const target = deployed.get(row)
-      if (!target) throw Error('Unknown target')
+      const target = resolve(row)
       const before = target.read('Health')
       take(
         caster.tryActivate(strike, target, {

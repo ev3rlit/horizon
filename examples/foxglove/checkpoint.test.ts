@@ -181,3 +181,36 @@ for (const fault of ['seed', 'clock', 'wave', 'serial', 'shrine', 'choice']) {
     assert.deepEqual(save(s), before)
   })
 }
+
+test('branch lightning follows the pushed body, doubles only a frozen link and resumes the same formation', () => {
+  const run = createRun(41)
+  run.enemies = run.enemies.slice(0, 4)
+  for (const [i, e] of run.enemies.entries()) {
+    e.x = 2 + 5.85 * i
+    e.z = 0
+    e.hp = 80
+  }
+  run.combat.mark(run.enemies[1], 'slow')
+  const copy = restoreRun(save(run))
+  for (const world of [run, copy]) {
+    const hits = []
+    for (const { target, multiplier } of world.combat.branches({ x: 0, z: 0 }, 1)) {
+      const e = target.row
+      hits.push(world.combat.strike(e, 11 * multiplier, 'chain', world.hero))
+      e.x += 0.1
+    }
+    assert.deepEqual(hits, [11, 22, 11])
+    assert.deepEqual(
+      world.enemies.map((e) => [e.hp, e.hit]),
+      [
+        [69, 1],
+        [58, 1],
+        [69, 1],
+        [80, 0],
+      ],
+    )
+  }
+  assert.deepEqual(save(run), save(copy))
+  run.stats.run.dispose()
+  copy.stats.run.dispose()
+})

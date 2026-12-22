@@ -342,8 +342,8 @@ function spells(s: Run, rate: number) {
     hero: h,
     stats: { read },
   } = s
-  const closest = (p: Point, exclude = new Set<Enemy>()) =>
-    s.enemies.filter((e) => e.hp > 0 && !exclude.has(e)).sort((a, b) => dist(a, p) - dist(b, p))[0]
+  const closest = (p: Point) =>
+    s.enemies.filter((e) => e.hp > 0).sort((a, b) => dist(a, p) - dist(b, p))[0]
   const ice = read('ice'),
     chain = read('chain'),
     comet = read('comet'),
@@ -368,7 +368,7 @@ function spells(s: Run, rate: number) {
     for (const e of s.enemies) {
       if (e.hp <= 0 || dist(e, f) > f.r) continue
       if (f.kind === 'ice') {
-        e.slow = 0.52
+        s.combat.mark(e, 'slow')
         if (s.frame % 36 === 0) hit(s, e, 3 * ice, 0, 'ice')
       } else if (f.life <= 0) hit(s, e, 23 + comet * 12, 0.65, 'comet')
     }
@@ -376,22 +376,18 @@ function spells(s: Run, rate: number) {
     return f.life > 0
   })
   if (chain && (s.shock -= tick) <= 0) {
-    const seen = new Set<Enemy>()
-    let from: Point = h
-    for (let i = 0; i < chain + 2; i++) {
-      const e = closest(from, seen)
-      if (!e || dist(from, e) > (i === 0 ? 10 : 5.8)) break
-      seen.add(e)
-      s.effects.push({ kind: 'chain', x: from.x, z: from.z, end: { x: e.x, z: e.z }, value: 0 })
-      hit(s, e, (8 + chain * 3) * (e.slow ? 2 : 1), 0.1, 'chain')
-      from = e
+    let struck = false
+    for (const { from, to, target, multiplier } of s.combat.branches(h, chain)) {
+      struck = true
+      s.effects.push({ kind: 'chain', x: from[0], z: from[2], end: { x: to[0], z: to[2] }, value: 0 })
+      hit(s, target.row, (8 + chain * 3) * multiplier, 0.1, 'chain')
     }
-    if (seen.size) s.shock = 2.15 / rate
+    if (struck) s.shock = 2.15 / rate
   }
   if (h.dash && thorn)
     for (const e of s.enemies) {
       if (e.hp > 0 && !e.cut && dist(e, h) < 1.65) {
-        e.cut = 0.33
+        s.combat.mark(e, 'cut')
         hit(s, e, 22 * thorn, 0.67, 'thorn')
       }
     }
@@ -435,7 +431,7 @@ function attacks(s: Run) {
     if (e.hp > 0 && pulse && dist(e, h) <= range) hit(s, e, 10 + 6 * nova, 1, 'nova')
     if (e.hp > 0 && !e.burn && wisps.some((p) => dist(e, p) < creatures[e.kind].radius + 0.4)) {
       hit(s, e, 14, 0.45, 'wisp')
-      e.burn = 0.23
+      s.combat.mark(e, 'burn')
     }
   }
   spells(s, rate)
