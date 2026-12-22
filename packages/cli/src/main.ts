@@ -24,6 +24,8 @@ try {
   const registry = withWorkspace
     ? createRegistry(...(await import('./workspace.js')).workspaceResources)
     : createRegistry()
+  if (argv.some((token) => token === 'live-world' || token === 'live-worlds'))
+    registry.register((await import('./live-world.js')).liveWorldResource())
   const result = await runCli(
     argv,
     registry,

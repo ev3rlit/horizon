@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 03:26 KST · 4단계 · CLI 명령 어댑터
+
+- 공통 관리자는 `62590fef`에 커밋했다. 기존 동사 우선 명령 레지스트리에 `live-world`를 선택적으로 등록한다. 프로젝트의 세션 파일로 루프백 호스트를 찾고 대상은 `ID@세대`로 지정한다. 기존 파일 기반 `world` 명령과 단일 게임 세션은 변경하지 않는다.
+- 어댑터 부재 실패(`red-cli.log`)와 제네릭 인자 타입 오류를 수정했다. `npm --prefix packages/cli run check` 종료 0, 레지스트리·명령 서비스 7/7과 실제 도움말 통과(`cli2-types.log`, `cli-unit.log`, `cli-help.json`). 이 단계의 명령 실행은 인메모리 전송을 사용했다. 실제 루프백·브라우저·설치본 검증은 통합 예제에서 진행한다.
+- 다음은 `node --import tsx --test tests/multi-world-example.test.ts`로 예제의 전투·장비·선택·예측 시나리오를 화면 없이 검증한다.
+
 ## 2026-12-23 03:22 KST · 4단계 · 공통 관리 API
 
 - 병렬 평가기는 `8a256274`에 커밋했다. 첫 신규 시험은 관리자 내보내기 부재로 실패했다(`red-manager.log`). `manageWorlds`로 직렬화된 명령에서 ID와 세대를 확인하고 활성 수명에만 전달한다. 월드별 상태, 관측, 제공자 경로, 진단, 최근 명령을 같은 프레임으로 읽는다. 스냅샷 슬롯과 명령 이력은 각각 64개로 제한했다.

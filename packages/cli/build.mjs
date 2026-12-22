@@ -28,6 +28,7 @@ const api = new Map([
   ['scenario', 'scenario'],
   ['game-data', 'game-data'],
   ['world', 'core'],
+  ['worlds', 'worlds'],
   ['compile', 'core'],
   ['runtime', 'core'],
   ['elevation', 'core'],
