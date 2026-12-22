@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { offline } from '../../scripts/offline-play.mjs'
+import { repeatRestarts, restarts } from '../../scripts/play-restarts.mjs'
 import { measure } from '../../scripts/play-metrics.mjs'
 const session = await offline('Inkfold')
 const { click, press, advance, log, capture } = session
@@ -108,12 +109,9 @@ async function reset(alternate = false) {
   await click(alternate ? '#another' : '#retry')
   await advance(20)
   await began()
-  await session.page.waitForFunction(() => !window.playback.audio.live, null, {
-    polling: 25,
-    timeout: 3500,
-  })
   const data = await session.resources()
   assert.equal(data.audio.live, 0)
+  return data
 }
 async function defeat(name) {
   for (let n = 0; n < 18 && (await inspect()).page === 'play'; n++) {
@@ -125,6 +123,7 @@ async function defeat(name) {
   assert.equal(loss.result, '접힌 날개')
   log({ defeat: loss })
   if (name) await layout(name)
+  return loss.result
 }
 async function journey() {
   await session.open()
@@ -357,8 +356,19 @@ async function touch() {
   }
 }
 try {
-  await journey()
-  if (!metrics) await touch()
+  if (restarts)
+    await repeatRestarts(session, {
+      start: async () => {
+        await click('#new')
+        await advance(0)
+      },
+      play: () => defeat(),
+      reset,
+    })
+  else {
+    await journey()
+    if (!metrics) await touch()
+  }
 } finally {
   await session.close()
 }

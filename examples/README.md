@@ -40,3 +40,4 @@ npm --prefix examples/inkfold run balance
 - `smoke`는 브라우저에서 입력과 화면을 검사합니다. 여우숲 수호전의 고정 시점 검사에는 개발 서버와 셰이더 검사가 포함됩니다.
 - `playtest`는 새 Chrome 프로필을 오프라인으로 열고 단일 HTML에서 실제 키, 마우스, 터치로 진행합니다. 긴 여정에는 빠른 화면 시계를 씁니다. 실제 속도의 반응 시간 측정과 영상·게임 소리 녹화는 서로 다른 실행으로 나눕니다. 여우숲 수호전의 정상 속도 계측은 `npm --prefix examples/foxglove run playtest -- --measure`로 실행하세요.
 - Chrome을 자동으로 찾지 못하면 `CHROMIUM_PATH`에 브라우저 실행 파일 경로를 지정하세요. 녹화에는 `ffmpeg`가 필요합니다. 실행 기록은 `artifacts/<작품명>-runs/`의 실행별 폴더에 남습니다. `GAME_HTML`과 `GAME_OUTPUT`으로 검사할 파일과 기록 경로를 따로 정할 수 있습니다.
+- `npm --prefix examples/inkfold run playtest -- --restarts=30`은 한 탭을 유지한 채 결말과 재도전을 30번 반복합니다. 세 작품 모두 같은 옵션을 받습니다. 각 재시작에서 초기 상태와 음원 종료를 확인하고 `cycles.json`에 GC 후 힙 크기, DOM과 수신기 수를 기록합니다. 첫 회, 5회마다, 마지막에는 캔버스·음향·WebGL 객체 수도 남깁니다. 브라우저가 공개하는 자바스크립트 객체 수로 GPU 메모리 사용량은 알 수 없습니다.

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { offline } from '../../scripts/offline-play.mjs'
+import { repeatRestarts, restarts } from '../../scripts/play-restarts.mjs'
 import { measure } from '../../scripts/play-metrics.mjs'
 const session = await offline('Saltwake')
 const { click, advance, press, capture, log } = session
@@ -89,11 +90,7 @@ async function retry() {
   assert.equal(fresh.echo, '3/6')
   assert.deepEqual(fresh.towers, [])
   assert.equal(fresh.ending, null)
-  await session.page.waitForFunction(() => !window.playback.audio.live, null, {
-    polling: 25,
-    timeout: 3000,
-  })
-  await session.resources()
+  return session.resources()
 }
 async function touch() {
   for (const [name, width, height] of [
@@ -155,6 +152,13 @@ async function keyboardOrder(first) {
   assert.equal(await focused(), 'reef-2')
   await advance(0)
   assert.deepEqual(await inspect(), first)
+}
+async function breach() {
+  await click('#start')
+  await steps(700)
+  const { ending } = await inspect()
+  assert.equal(ending, '밀물에 잠긴 등대')
+  return ending
 }
 async function main() {
   await session.open()
@@ -305,16 +309,23 @@ async function main() {
   await retry()
   await capture('retry')
   for (let j = 0; j < 3; j++) {
-    await click('#start')
-    await steps(700)
-    assert.equal((await inspect()).ending, '밀물에 잠긴 등대')
+    await breach()
     await retry()
   }
   await touch()
   console.log('offline victory, breach and retries passed')
 }
 try {
-  await main()
+  if (restarts)
+    await repeatRestarts(session, {
+      start: async () => {
+        await click('#new')
+        await advance(0)
+      },
+      play: breach,
+      reset: retry,
+    })
+  else await main()
 } finally {
   await session.close()
 }

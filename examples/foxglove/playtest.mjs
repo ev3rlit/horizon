@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { offline } from '../../scripts/offline-play.mjs'
+import { repeatRestarts, restarts } from '../../scripts/play-restarts.mjs'
 
 import { measure } from '../../scripts/play-metrics.mjs'
 const measuring = process.argv.includes('--measure')
@@ -92,15 +93,11 @@ async function retry() {
   await advance(0)
   assert.ok(await run.page.locator('#hint').isVisible())
   assert.equal(await run.page.locator('.damage,#map i,.choices button').count(), 0)
-  await run.page.waitForFunction(() => window.playback.audio.live === 0, null, {
-    polling: 25,
-    timeout: 3000,
-  })
   const f = await peek()
   assert.equal(f.clock, '00:00')
   assert.equal(f.kills, '0')
   assert.equal(f.hp, '100 / 100')
-  await run.resources()
+  return run.resources()
 }
 async function profile() {
   // Resume the same player checkpoint (49 monsters, next dash ready) each time.
@@ -312,7 +309,7 @@ async function touchRun() {
 
 async function standStill(attempt) {
   await press('Enter')
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 125; i++) {
     await advance(150, 32)
     const f = await peek()
     if (f.choices.length) {
@@ -321,14 +318,13 @@ async function standStill(attempt) {
     } else if (f.title) {
       log({ attempt, idle: f })
       console.log('still', attempt, f.title, f.clock, f.kills)
-      if (!attempt) await capture('loss')
-      assert.equal(f.title, '여정이 끝났어요')
-      return
+      assert.ok(['여정이 끝났어요', '숲을 지켜냈어요'].includes(f.title))
+      return f.title
     }
   }
   throw Error('no end screen')
 }
-try {
+async function journey() {
   await run.open()
   log({ seed: 41 })
   await capture('first')
@@ -344,13 +340,21 @@ try {
     await capture('retry')
     const repeats = Number(process.env.REPLAYS || 3)
     for (let i = 0; i < repeats; i++) {
-      await standStill(i)
+      const ending = await standStill(i)
+      // The first three retries start at seeds 42–44. Later seeds may win
+      // even with the first blessing and no movement.
+      if (i < 3) assert.equal(ending, '여정이 끝났어요')
+      if (!i) await capture('loss')
       await retry()
     }
     await touchRun()
   }
   assert.deepEqual(run.errors, [])
   console.log('offline journey passed', run.output)
+}
+try {
+  if (restarts) await repeatRestarts(run, { play: standStill, reset: retry })
+  else await journey()
 } finally {
   await run.close()
 }

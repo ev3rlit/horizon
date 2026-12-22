@@ -220,6 +220,12 @@ export async function offline(game, options = {}) {
       assert.deepEqual(result, { overflowX: 0, overflowY: 0, blocked: [] }, name)
     },
     async resources() {
+      await page.waitForFunction(() => !window.playback.audio.live, null, {
+        polling: 25,
+        timeout: 5000,
+      })
+      // Let queued 'ended' handlers and DOM detachments settle before GC.
+      await page.waitForTimeout(120)
       await cdp.send('HeapProfiler.collectGarbage')
       const { usedSize, embedderHeapUsedSize, backingStorageSize } =
         await cdp.send('Runtime.getHeapUsage')
