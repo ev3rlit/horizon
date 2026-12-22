@@ -2,6 +2,12 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 04:20 KST · 공개 패키지 · 외부 소비자의 설치와 브라우저 실행
+
+- 헤드리스 예제 커밋은 `e4bd4e54`다. 설치 테스트의 첫 실행은 npm의 오프라인 캐시에 `three` 메타데이터가 없어 실패했다(`consumer1.log`). 로컬 의존성의 버전을 읽어 고정하고 `--prefer-offline`으로 설치했다. 저장소와 분리된 임시 디렉터리에서 두 배포 묶음과 24개 의존성을 설치했다. 저장소 소스·모듈 링크는 사용하지 않았다.
+- `node tests/multi-world-consumer.mjs --browser` 종료 0. NodeNext strict 타입, 4개 모듈의 실경로, 4개 스키마, 설치된 예제와 CLI, 복사한 게임의 타입·번들, 실제 Chrome Metal 게임과 Web Worker 2개가 통과했다. 229·261·327단계 헤드리스 대조, 장착 1회·거절 1회, 해제 후 모든 소유 수 0. `consumer2/{commands,installed}.json`과 `consumer2/browser/`에 증거를 보관했다.
+- 재현은 `npm run test:world-runtime:consumer`다. 다음은 같은 게임 데이터와 입력으로 월드 수, 뷰, 자원 공유, 직렬 및 실제 스레드 비용을 측정한다.
+
 ## 2026-12-23 04:15 KST · 공개 예제 · 창 없이 실행하는 배포본
 
 - 타입·스키마는 `274f47be`로 커밋했다. 누락 사례(`red-sample.log`)에서 출발해 같은 YAML을 쓰는 `npm run sample:world-runtime` 경로를 추가했다. 공개 엔진으로 실행한 `headless.json`은 전투 2초, 미리보기 3초와 대기 요청 복원, 공격 88/74와 방어 100/92를 기록한다. Node 스레드 1·2와 직렬 결과, 녹화와 재생이 같았다. 해제 후 모든 소유 수는 0이다.
