@@ -1,0 +1,91 @@
+import {
+  compileWorlds,
+  manageWorlds,
+  type WorldCommand,
+  type WorldFrame,
+  type WorldHandle,
+} from '../../../../src/engine/worlds'
+import { cast } from '../../../../examples/multi-world-runtime/cast'
+
+export type Row = WorldFrame['worlds'][number]
+export type Index = 0 | 1
+export type Panels = { views: [string, string]; active: Index }
+export const address = (handle: WorldHandle) => handle.id + '@' + handle.generation
+export const findWorld = (frame: WorldFrame, id: string) =>
+  frame.worlds.find((row) => address(row.handle) === id)
+export const hz = (frame: WorldFrame, world: Row) =>
+  frame.catalog.definitions.find((def) => def.id === world.definition)?.clock.hz
+export function initialPanels(frame: WorldFrame): Panels {
+  const ids = frame.worlds.map((w) => address(w.handle))
+  return { views: [ids[0] ?? '', ids[1] ?? ''], active: 0 }
+}
+// Clicking a registry entry already on screen focuses that viewport. An
+// explicit viewport selector may also pin the same world to both cameras.
+export function focus(panels: Panels, id: string, slot?: Index): Panels {
+  if (slot === undefined) {
+    const index = panels.views.indexOf(id)
+    if (index === 0 || index === 1) return { ...panels, active: index }
+  }
+  const active = slot ?? panels.active
+  const views: Panels['views'] = [...panels.views]
+  views[active] = id
+  return { views, active }
+}
+export const statuses = {
+  ready: '준비',
+  running: '진행 중',
+  paused: '일시정지',
+  stopped: '종료',
+  failed: '오류',
+}
+export const titles: Record<string, string> = {
+  battle: '전투',
+  preview: '장비 미리보기',
+  menu: '장비 선택',
+}
+export const helmets = ['', '붉은 깃', '황금 날개', '산양 뿔']
+export type Control = 'start' | 'resume' | 'pause' | 'step' | 'stop' | 'reset' | 'dispose'
+export function available(row: Row | undefined, op: Control, manual = false) {
+  if (!row) return false
+  const { status, mode } = row
+  switch (op) {
+    case 'start':
+      return status === 'ready'
+    case 'resume':
+      return mode === 'live' && status === 'paused'
+    case 'pause':
+      return status === 'running'
+    case 'step':
+      return status === 'paused' || (manual && status === 'running')
+    case 'stop':
+      return status === 'running' || status === 'paused'
+    case 'reset':
+      return mode === 'live'
+    case 'dispose':
+      return true
+  }
+}
+
+// Only used when there is no live host. In linked mode even transport
+// failures leave the editor disconnected, never running a second copy.
+export function standalone(project: unknown) {
+  const plan = compileWorlds(project)
+  const live = plan.create()
+  const manager = manageWorlds(live)
+  const { refresh } = cast(live, plan.ir.routes)
+  for (const h of live.list()) live.start(h)
+  return {
+    frame: manager.frame,
+    advance: (seconds: number) => live.advance(seconds),
+    dispatch(command: WorldCommand) {
+      const result = manager.dispatch(command, 'editor')
+      if (
+        result.ok &&
+        ['create', 'restore', 'reset', 'dispose', 'fork', 'connect', 'disconnect'].includes(command.op)
+      )
+        refresh(command.op)
+      return result
+    },
+    close: () => live.close(),
+  }
+}
