@@ -1,6 +1,6 @@
 import type { CompileOptions } from '../composition/algebra.js'
 import { attempt } from '../result.js'
-import { linkWorlds } from './definition.js'
+import { linkWorlds, type LinkedProject } from './definition.js'
 import type { WorldHost } from './views.js'
 export type { WorldRoute, Connection } from './routes.js'
 export { routeSchema } from './routes.js'
@@ -27,7 +27,10 @@ export type {
   WorldRuntime,
 } from './runtime.js'
 
-export function compileWorlds(source: unknown, options?: CompileOptions) {
+export type WorldPlan = LinkedProject & {
+  readonly create: <T = unknown>(host?: WorldHost<T>) => WorldRuntime<T>
+}
+export function compileWorlds(source: unknown, options?: CompileOptions): WorldPlan {
   const project = linkWorlds(source, options)
   return Object.freeze({
     ...project,
@@ -36,7 +39,6 @@ export function compileWorlds(source: unknown, options?: CompileOptions) {
 }
 export const compileWorldsResult = (source: unknown, options?: CompileOptions) =>
   attempt(() => compileWorlds(source, options), 'compile', 'world.invalid')
-export type WorldPlan = ReturnType<typeof compileWorlds>
 
 export type { WorldTrace } from './profile.js'
 

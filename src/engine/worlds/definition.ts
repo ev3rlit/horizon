@@ -24,7 +24,11 @@ export const executionSchema = z.strictObject({
   catchUp: z.enum(['carry', 'discard']).default('carry'),
 })
 export type ClockPolicy = z.infer<typeof clockSchema>
-const game: z.ZodType<Game> = gameSchema
+// Naming these structural types keeps the game grammar in a single declaration
+// instead of inlining it at every nested game or scene in the published SDK.
+interface GameData extends Game {}
+interface GameSource extends z.input<typeof gameSchema> {}
+const game: z.ZodType<GameData, GameSource> = gameSchema
 export const definitionSchema = z.strictObject({
   id,
   game,

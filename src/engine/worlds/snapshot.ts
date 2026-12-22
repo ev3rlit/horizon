@@ -12,7 +12,8 @@ import { clockSchema, executionSchema, type LinkedProject, type LinkedWorld } fr
 
 const natural = z.int().nonnegative()
 const tick = natural.max(lastSimulationTick)
-const simulation: z.ZodType<Snapshot> = snapshotSchema
+interface SavedSimulation extends Snapshot {}
+const simulation: z.ZodType<SavedSimulation> = snapshotSchema
 export const savedClockSchema = z.strictObject({
   steps: tick,
   elapsed: tick,
@@ -46,7 +47,7 @@ export const worldSnapshotSchema = z.strictObject({
   inbox: z.array(inputSchema).max(65536),
   status: z.enum(['ready', 'running', 'paused', 'stopped']),
 })
-export type WorldSnapshot = z.output<typeof worldSnapshotSchema>
+export interface WorldSnapshot extends z.output<typeof worldSnapshotSchema> {}
 export type WorldInput = z.output<typeof inputSchema>
 
 export function policyOf({ spec: { clock, execution, capacity } }: LinkedWorld) {
