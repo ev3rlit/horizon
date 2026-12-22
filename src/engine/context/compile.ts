@@ -207,3 +207,41 @@ export function linkContexts(source: unknown, functions: readonly ContextOperati
   }
 }
 export type LinkedContexts = ReturnType<typeof linkContexts>
+
+/** Linking rejects even a conditional read from a frame inside a tick,
+ * so this subgraph is closed and never executes presentation callbacks. */
+export function simulationPlan(plan: LinkedContexts, keys?: readonly string[]): LinkedContexts {
+  const supplied = keys && new Set(keys)
+  for (const [i, key] of (keys ?? []).entries()) {
+    const input = plan.inputs.get(key)
+    if (!input) invalid('missing', ['inputs', i], { key })
+    if (input.boundary !== 'tick') invalid('presentationRead', ['inputs', i], { key })
+  }
+  // Do not manufacture a remote value from a local default. Exclude every
+  // path to an unbound input, including inactive branches and guarded cycles.
+  const omitted = new Set<string>()
+  const readers = new Map<string, string[]>()
+  for (const input of plan.inputs.values())
+    if (input.boundary !== 'tick' || (supplied && !supplied.has(input.id))) omitted.add(input.id)
+  for (const [key, node] of plan.calculations) {
+    if (node.field.boundary !== 'tick') {
+      omitted.add(key)
+      continue
+    }
+    for (const dep of node.possible) {
+      const list = readers.get(dep)
+      if (list) list.push(key)
+      else readers.set(dep, [key])
+    }
+  }
+  for (const key of omitted) for (const reader of readers.get(key) ?? []) omitted.add(reader)
+  const inputs = plan.ir.inputs.filter((field) => !omitted.has(field.id))
+  const derived = plan.ir.derived.filter((field) => !omitted.has(field.id))
+  return {
+    ir: freeze({ version: 1 as const, inputs, derived }),
+    fields: new Map([...inputs, ...derived].map((field) => [field.id, field])),
+    inputs: new Map(inputs.map((field) => [field.id, field])),
+    calculations: new Map(derived.map((field) => [field.id, plan.calculations.get(field.id)!])),
+    compare: plan.compare,
+  }
+}
