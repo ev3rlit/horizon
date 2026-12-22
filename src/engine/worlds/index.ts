@@ -50,3 +50,11 @@ export {
   type ReplayResult,
   type WorldRequest,
 } from './replay.js'
+export type { WorldPool } from './pool.js'
+export {
+  evaluateWorlds,
+  evaluationSchema,
+  type WorldEvaluation,
+  type WorldRun,
+  type EvaluationReport,
+} from './evaluate.js'

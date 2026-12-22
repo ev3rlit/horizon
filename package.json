@@ -365,6 +365,18 @@
       "types": "./dist/core/worlds/index.d.ts",
       "import": "./dist/core/worlds/index.js"
     },
+    "./worlds/node": {
+      "types": "./dist/core/worlds/node.d.ts",
+      "import": "./dist/core/worlds/node.js"
+    },
+    "./worlds/web": {
+      "types": "./dist/core/worlds/web.d.ts",
+      "import": "./dist/core/worlds/web.js"
+    },
+    "./worlds/web-worker": {
+      "types": "./dist/core/worlds/web-worker.d.ts",
+      "import": "./dist/core/worlds/web-worker.js"
+    },
     "./trials": {
       "types": "./dist/core/trials/index.d.ts",
       "import": "./dist/core/trials/index.js"
