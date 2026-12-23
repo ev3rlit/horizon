@@ -70,6 +70,7 @@ export function metricReader(s: MetricReader, report?: (cause: unknown) => void)
     read: s.read,
     series: s.series,
     history: s.history,
+    recording: s.recording,
     lastEvent: s.lastEvent,
     baseline: s.baseline,
     observe: (fn: Parameters<MetricReader['observe']>[0]) => s.observe(guard(fn)),

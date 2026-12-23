@@ -36,6 +36,7 @@ const battle = game(
         { id: 'total', metric: 'damage', op: 'sum' },
       ],
       alerts: [{ id: 'combo', view: 'total', when: 'atLeast', threshold: 150, once: true }],
+      recordings: [{ view: 'dps', retention: 20 }],
     },
     collectors: [{ output: 'damage', write: { kind: 'increment', metric: 'damage', value: 'output' } }],
   }),
@@ -90,6 +91,10 @@ test('the paused clock retains 30 DPS until 15s, falls to 10 then 0 at 17s acros
   assert.equal(hud.read('dps'), 0)
   assert.equal(next.nextTick, null)
   assert.equal(next.read('total'), 150)
+  assert.deepEqual(
+    next.recording('dps').map((p) => p.value),
+    [0, 20, 30, 10, 0],
+  )
   assert.deepEqual(notified, [20, 30])
   const reset = live.reset(resumed)
   assert.equal(live.metrics(reset).read('total'), 0)

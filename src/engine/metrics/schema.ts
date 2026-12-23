@@ -99,6 +99,16 @@ export const metricsSchema = z.strictObject({
   instruments: z.array(instrumentSchema).min(1).max(256),
   views: z.array(viewSchema).max(256).default([]),
   derived: z.array(derived).max(256).default([]),
+  recordings: z
+    .array(
+      z.strictObject({
+        view: metricKey,
+        retention: duration.positive(),
+        maxSamples: z.int().min(1).max(250000).default(4096),
+      }),
+    )
+    .max(512)
+    .default([]),
   alerts: z.array(alertSchema).max(256).default([]),
 })
 export type MetricProgram = z.input<typeof metricsSchema>

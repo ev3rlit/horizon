@@ -2,6 +2,7 @@ import { checkTree, freeze } from '../declarations.js'
 import { id } from '../identifier.js'
 import { asIssue, attempt, EngineFault, issue } from '../result.js'
 import { receivers } from '../subscription.js'
+import { linkRecordings } from './recording.js'
 import { linkQueries, type MetricValue, type MetricValues, type Baselines } from './query.js'
 import { linkAlerts, type MetricEvent, type Fired } from './alerts.js'
 import {
@@ -28,6 +29,7 @@ function create(
   owner: string,
   { evaluate, capture }: ReturnType<typeof linkQueries>,
   transition: ReturnType<typeof linkAlerts>,
+  openRecordings: ReturnType<typeof linkRecordings>,
   saved?: MetricSnapshot,
 ) {
   id.parse(owner)
@@ -39,6 +41,7 @@ function create(
     disposed = false
   let state = evaluate(data, tick, baselines),
     notifying = false
+  const recordings = openRecordings(tick, state.values, saved?.recordings)
   const listeners = receivers<[MetricUpdate]>()
   const closed = receivers<[]>()
   function active() {
@@ -81,6 +84,7 @@ function create(
     return {
       commit() {
         prepared.commit()
+        recordings.update(at, previous, values)
         state = next
         baselines = nextBases
         fired = history
@@ -138,7 +142,7 @@ function create(
     },
     snapshot() {
       active()
-      return save(ir, data, owner, tick, baselines, fired)
+      return save(ir, data, owner, tick, baselines, fired, recordings)
     },
     observe: listen,
     subscribe(key: string, fn: (value: MetricValue, previous: MetricValue) => void) {
@@ -152,6 +156,18 @@ function create(
       return closed.subscribe(fn)
     },
     commit,
+    /** Drive each scheduled transition strictly before the destination, then
+     * include writes at that destination in one settled batch. */
+    advanceToTick(at: number, input: readonly MetricWrite[] = []) {
+      active()
+      if (!metricTick.safeParse(at).success || at < tick) invalid('tick', ['tick'], { previous: tick })
+      while (state.nextTick !== null && state.nextTick < at) commit(state.nextTick)
+      commit(at, input)
+    },
+    recording(view: string) {
+      active()
+      return recordings.read(view)
+    },
     tryCommit: (at: number, input?: readonly MetricWrite[]) => attempt(() => commit(at, input)),
     series(metric: string) {
       active()
@@ -168,6 +184,7 @@ function create(
       if (notifying) invalid('reentrant', [])
       disposed = true
       data.clear()
+      recordings.dispose()
       listeners.clear()
       try {
         closed.deliver()
@@ -184,12 +201,13 @@ export function linkMetrics(source: unknown) {
   const ir = freeze(metricsSchema.parse(source))
   const evaluate = linkQueries(ir, channels(ir))
   const transition = linkAlerts(ir)
+  const openRecordings = linkRecordings(ir)
   return {
     ir,
-    open: (owner: string) => create(ir, owner, evaluate, transition),
+    open: (owner: string) => create(ir, owner, evaluate, transition, openRecordings),
     resume(source: unknown) {
       const saved = parseSnapshot(ir, source)
-      return create(ir, saved.owner, evaluate, transition, saved)
+      return create(ir, saved.owner, evaluate, transition, openRecordings, saved)
     },
   }
 }
@@ -208,4 +226,7 @@ export const compileMetricsResult = (source: unknown) =>
   attempt(() => compileMetrics(source), 'compile', 'metrics.invalid')
 export type MetricPlan = ReturnType<typeof compileMetrics>
 export type MetricSession = ReturnType<MetricPlan['create']>
-export type MetricReader = Omit<MetricSession, 'commit' | 'tryCommit' | 'snapshot' | 'dispose'>
+export type MetricReader = Omit<
+  MetricSession,
+  'commit' | 'tryCommit' | 'advanceToTick' | 'snapshot' | 'dispose'
+>

@@ -15,6 +15,7 @@ import {
 import { addSample, labelKey, type Channels, type Series } from './storage.js'
 import type { Baselines } from './query.js'
 import { alertEventSchema, type Fired } from './alerts.js'
+import { recordingSchema, type Recordings } from './recording.js'
 
 const sample = z.strictObject({ tick: metricTick, labels: labelsSchema, value: scalar })
 const series = z.union([
@@ -51,6 +52,7 @@ export const metricSnapshotSchema = z.strictObject({
     )
     .max(256),
   fired: z.array(alertEventSchema).max(256),
+  recordings: z.array(recordingSchema).max(512).default([]),
 })
 export type MetricSnapshot = z.output<typeof metricSnapshotSchema>
 
@@ -61,6 +63,7 @@ export function save(
   tick: number,
   baselines: Baselines,
   fired: Fired,
+  recordings: Recordings,
 ): MetricSnapshot {
   if (ir.clock !== 'simulation') invalid('clock', ['clock'])
   const saved: MetricSnapshot = {
@@ -71,6 +74,7 @@ export function save(
     tick,
     baselines: [...baselines.values()],
     fired: [...fired.values()],
+    recordings: recordings.save(),
     channels: [...data.values()].map((c) => ({
       id: c.spec.id,
       prefix: [...(c.retention ? c.prefix : c.series).values()],
