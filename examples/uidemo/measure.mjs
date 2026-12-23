@@ -9,7 +9,33 @@ const files = [
 ].filter((f) => /\.(?:tsx?|[cm]js|css)$/.test(f))
 const checks = /test\.|smoke\.mjs|measure\.mjs|scenarios\.ts/
 const core = '../../src/engine/ui/'
+const editor = (paths) => paths.map((path) => '../../packages/editor/' + path)
 const groups = {
+  editor: editor([
+    'src/App.tsx',
+    'src/canvas.css',
+    'src/editor.css',
+    'src/groups.css',
+    'src/host/projects.ts',
+    'src/model/editor.ts',
+    'src/model/layout-history.ts',
+    'src/model/project-canvas.ts',
+    'src/panels/project.ts',
+    'src/project.ts',
+    'src/project.css',
+    'src/session.tsx',
+    'src/ui/Layout.tsx',
+    'src/ui/ProjectCanvas.tsx',
+    'src/ui/Tools.tsx',
+    'src/ui/slots.ts',
+  ]),
+  editorTests: editor([
+    'tests/project-host.tsx',
+    'tests/project-tools.mjs',
+    'tests/project-tools.test.ts',
+    'tests/project/harness.mjs',
+    'tests/project/tools.test.mjs',
+  ]),
   publicUI: [core + 'navigation.ts', core + 'index.ts'],
   publicTests: ['../../tests/ui-navigation.test.tsx'],
   demo: files.filter((f) => !checks.test(f)),

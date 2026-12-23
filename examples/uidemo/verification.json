@@ -184,7 +184,7 @@
       ],
       "mail": 7,
       "xp": 60,
-      "restoredTick": 6,
+      "restoredTick": 5,
       "losses": 1
     },
     "frame": {
@@ -194,11 +194,11 @@
       "max": 16.800000000000182
     },
     "roster8": {
-      "elapsed": 26.90000009536743,
+      "elapsed": 26.40000009536743,
       "mounted": 8
     },
     "journal10000": {
-      "elapsed": 26.800000190734863,
+      "elapsed": 25.5,
       "mounted": 12
     },
     "duty": {
@@ -208,11 +208,15 @@
     },
     "canvas": {
       "samples": 5,
+      "editorVersion": 2,
+      "undoRedo": true,
+      "groupAndResize": true,
       "portraits": 8,
       "signal": "#72efc4",
       "independentSessions": true,
       "preservedLayout": true,
-      "selectedStop": 2
+      "selectedStop": 2,
+      "migrated": true
     }
   },
   "seen": [

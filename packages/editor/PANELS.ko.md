@@ -21,6 +21,87 @@
 4. 공통 위젯은 [ControlField](src/ui/ControlField.tsx)와 [ControlPanel](src/ui/ControlPanel.tsx)이 표시한다. 같은 위젯으로 구성한 새 패널을 추가할 때 레이아웃과 도구 렌더러를 수정할 필요가 없다. 새 위젯 자체를 구현할 때는 타입·읽기·쓰기 검증, 제작기 목록과 표시기를 함께 추가한다.
 5. GPU 뷰포트나 원문 편집기처럼 전용 구현이 필요한 내장 도구는 [호스트가 제공하는 렌더러](src/ui/Tools.tsx)에 연결된다. 사용자 파일에 허용되는 렌더러는 `controls`다. 내장 환경 속성도 같은 렌더러를 쓰며 복제·포함할 수 있다. 파일은 임의 코드나 다른 파일의 읽기 권한을 추가하지 못한다.
 
+## 프로젝트 도구 등록
+
+저장소 안의 React 프로젝트에서 `@everlight/editor`를 로컬 의존성으로 연결한다. [UI Demo의 package.json](../../examples/uidemo/package.json)처럼 `file:../../packages/editor`를 사용한다. 이 패키지는 저장소의 TypeScript 소스와 루트 의존성을 사용하며 외부에 배포한 npm 패키지가 아니다.
+
+### 도구 정의와 인스턴스
+
+```tsx
+import { defineTool, registerProjectTools } from '@everlight/editor/project'
+
+const counter = defineTool({
+  id: 'counter',
+  version: 1,
+  title: '계수기',
+  size: [320, 200],
+  properties: [{ id: 'count', type: 'number', min: 0 }],
+  component: ({ id, properties, configure }) => {
+    const count = Number(properties.count ?? 0)
+    return (
+      <button onClick={() => configure({ ...properties, count: count + 1 })}>
+        {id} · {count}
+      </button>
+    )
+  },
+})
+export const tools = registerProjectTools([counter])
+```
+
+- `counter`는 도구 종류다. 복제하면 새 인스턴스 ID와 독립적인 속성이 생긴다. `configure`에는 저장할 속성 전체를 전달한다. 패널 스키마가 타입과 범위를 검사한다. `actions`에 같은 입력을 받는 컴포넌트를 지정하면 제목 옆에 동작을 추가한다.
+- `PanelRegistry`가 내장 이름과의 충돌, 중복 ID·버전을 거부한다. 같은 종류의 새 버전을 등록해도 배치에 기록한 버전은 유지된다. 정의를 변경할 때 버전을 올리고 지원할 이전 버전도 함께 등록한다.
+- 브라우저에서 실행할 React 구현은 호스트가 빌드에 포함한다. 등록한 코드는 호스트와 같은 권한으로 실행되므로 신뢰할 수 있는 구현만 등록한다. 레이아웃 파일은 일반 `controls` 패널 선언, ID, 버전, 속성과 좌표를 저장한다. 등록 구현이 없는 일반 에디터에서는 프로젝트 도구가 필요하다는 안내를 표시한다. 파일 경로를 동적 import하거나 파일에서 실행 코드를 읽지 않는다.
+
+### 월드 에디터의 도구 추가 메뉴
+
+[실행 예시](tests/project-host.tsx)에서 `prepare()`로 월드를 열고 `mount(root, project.value, tools)`로 초기 세션의 도구를 지정한다. [브라우저 시험](tests/project-tools.mjs)은 이 인스턴스를 **도구 추가**에서 열고 값을 바꾼 뒤 배치 저장과 재열기를 검사한다.
+
+데스크톱에서 폴더를 열거나 월드를 바꿀 때는 네 번째 인수로 프로젝트별 등록 목록을 선택한다. 초기 세션의 목록은 다음 프로젝트에 자동으로 넘어가지 않는다. 매니페스트 ID와 상대 경로는 호스트에 포함된 도구를 선택하는 값으로만 사용한다.
+
+```tsx
+import { mount } from '@everlight/editor/session'
+
+mount(root, project.value, tools, (projectId, path) =>
+  projectId === 'forest-lab' && path === 'worlds/forest.world.yaml' ? tools : undefined,
+)
+```
+
+### 공간 캔버스만 프로젝트에 넣기
+
+```tsx
+import { useState } from 'react'
+import { ProjectCanvas, ProjectWorkspace, projectDesk } from '@everlight/editor/project'
+import '@everlight/editor/project.css'
+
+const initial = projectDesk('lab', tools, [
+  { id: 'left', kind: 'counter', position: [0, 0] },
+  { id: 'right', kind: 'counter', position: [344, 0], properties: { count: 3 } },
+])
+function Lab() {
+  const [workspace] = useState(() => new ProjectWorkspace(tools, initial))
+  return (
+    <div style={{ height: '100dvh' }}>
+      <ProjectCanvas workspace={workspace}
+        onSave={data => localStorage.setItem('lab.layout', JSON.stringify(data))} />
+    </div>
+  )
+}
+```
+
+실행 중인 앱에 [공용 LayoutNode](src/ui/Layout.tsx)와 [슬롯](src/ui/slots.ts)을 연결한다. 앱은 월드 뷰포트와 GPU 장면 없이 자체 React 컨텍스트를 제공할 수 있다. `leading`과 `trailing`은 상단 바의 양쪽 내용이다. `onSave`는 배치가 바뀐 후 호출된다. 다시 열 때는 `restoreProjectDesk(tools, 'lab', JSON.parse(raw))`로 검증한 값을 `ProjectWorkspace`의 세 번째 인수로 전달한다. [데모의 복구 처리](../../examples/uidemo/ui/canvas/Board.tsx)도 참고한다.
+
+삽입형 작업 공간은 프로젝트 ID가 일치하는 단일 루트 캔버스와 등록된 도구만 받는다. 공용 작업 공간 규격에 따라 마지막 도구 한 개는 유지한다. 화면을 이동하거나 축소해도 실행을 유지하도록 이 구성에서는 화면 밖의 도구도 마운트한다. 여러 월드 탭과 전체 도킹 메뉴는 월드 에디터에서 제공한다.
+
+```sh
+npm --prefix packages/editor run check
+npm --prefix packages/editor test
+npm --prefix packages/editor run test:project
+npm --prefix packages/editor run build
+SOFTWARE_GPU=1 GL=1 npm --prefix packages/editor run test:project-tools
+SOFTWARE_GPU=1 GL=1 npm --prefix packages/editor run test:spatial
+SOFTWARE_GPU=1 GL=1 npm --prefix packages/editor run test:nested
+```
+
 ## 캔버스를 합성하고 다시 열기
 
 - [기본 World, Gameplay와 첨탑 비교](src/panels/recipes.ts)를 참고한다. `derive`가 버전이 고정된 상위 선언을 참조한다. `transform`은 한 변경을, `compose`는 이어 붙인 변경들을 받아 다시 캔버스 변환을 만든다. `standalone`은 펼친 계획으로 독립 선언을 만든다.
