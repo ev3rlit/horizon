@@ -1,5 +1,25 @@
 {
   "results": {
+    "styling1280": [
+      [
+        "flex",
+        "10.967px",
+        "rgba(0, 0, 0, 0)",
+        "16.128px"
+      ],
+      [
+        "block",
+        "9.03168px",
+        "rgb(20, 28, 39)",
+        "16.128px"
+      ],
+      [
+        "flex",
+        "normal",
+        "rgba(0, 0, 0, 0)",
+        "16.128px"
+      ]
+    ],
     "styling1024": [
       [
         "flex",
@@ -38,26 +58,6 @@
         "normal",
         "rgba(0, 0, 0, 0)",
         "13px"
-      ]
-    ],
-    "styling1280": [
-      [
-        "flex",
-        "10.967px",
-        "rgba(0, 0, 0, 0)",
-        "16.128px"
-      ],
-      [
-        "block",
-        "9.03168px",
-        "rgb(20, 28, 39)",
-        "16.128px"
-      ],
-      [
-        "flex",
-        "normal",
-        "rgba(0, 0, 0, 0)",
-        "16.128px"
       ]
     ],
     "detail1280": [
@@ -188,23 +188,31 @@
       "losses": 1
     },
     "frame": {
-      "samples": 272,
+      "samples": 275,
       "median": 16.699999999999818,
-      "p95": 16.700000000000728,
+      "p95": 16.799999999999272,
       "max": 16.800000000000182
     },
     "roster8": {
-      "elapsed": 24.800000190734863,
+      "elapsed": 26.90000009536743,
       "mounted": 8
     },
     "journal10000": {
-      "elapsed": 24.09999990463257,
+      "elapsed": 26.800000190734863,
       "mounted": 12
     },
     "duty": {
       "crew": 8,
       "restoredLead": 7,
       "selectedStation": 3
+    },
+    "canvas": {
+      "samples": 5,
+      "portraits": 8,
+      "signal": "#72efc4",
+      "independentSessions": true,
+      "preservedLayout": true,
+      "selectedStop": 2
     }
   },
   "seen": [

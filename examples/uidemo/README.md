@@ -4,6 +4,17 @@
 
 `UIDemo.html`을 내려받아 가로 화면으로 브라우저에서 직접 엽니다. 로컬 파일에서 진행 상황을 저장하려면 같은 브라우저 프로필과 경로를 사용하세요. 서버나 로그인은 필요 없습니다.
 
+## UI 캔버스에서 디자인 비교하기
+
+타이틀 오른쪽 위 **UI 캔버스**를 선택하거나 [캔버스 바로가기](UIDemo.html#canvas)를 엽니다. 이 예제에 포함된 작업 공간입니다. 로비와 대원 상세를 조작하면서 아래의 출격·능력치·버튼 상태 예시를 함께 볼 수 있습니다.
+
+1. 로비 제목 옆 **복제**를 누릅니다. 새 로비의 제목을 끌어 빈 곳에 놓고 자물쇠로 **원본 디자인 고정**을 켭니다. 두 화면을 한눈에 보려면 **전체 보기**를 누릅니다.
+2. 강조색과 모서리를 바꿉니다. 이어서 출격을 **전광판**, 능력치를 **분할형**, 버튼을 **윤곽선**으로 바꿉니다. 고정한 로비의 승차권은 유지됩니다. 각 로비에서 출격을 눌러 같은 역으로 가는지 확인하세요.
+3. **추가**에서 대원 목록이나 초상을 꺼냅니다. 화면과 단일 컴포넌트를 자유롭게 섞어 배치할 수 있습니다. 배경 드래그로 이동하고 휠이나 배율 버튼으로 확대합니다. 제목에 포커스를 두고 방향키로도 옮길 수 있습니다. Shift를 누르면 더 크게 이동합니다.
+4. **게임에 적용**을 누른 뒤 새 게임이나 이어하기를 선택합니다. 왼쪽 위 화살표로 나가면 디자인 변경을 버립니다. 기존 디자인으로 돌아갈 때는 **디자인 초기화** 후 **게임에 적용**을 누릅니다. **기본 배치 복원**은 캔버스 배치만 바꿉니다.
+
+배치와 고정 상태는 `everlight.uidemo.canvas.v1`에 자동 저장합니다. 적용한 디자인은 `everlight.uidemo.design.v1`에 저장합니다. 화면마다 별도 세션이 있어 한 화면에서 대표 대원을 지정해도 다른 화면과 게임 저장본에 영향을 주지 않습니다. 복제한 화면은 해당 예시의 시작 상태로 열립니다. 새로고침하면 미리보기 진행과 미적용 디자인은 초기화됩니다.
+
 ## 첫 배달
 
 1. 새 게임을 누르고 우편함에서 빨간 우산의 의뢰를 읽습니다. 첨부는 따로 받을 수 있습니다.
@@ -64,5 +75,45 @@ DEMO_URL=http://127.0.0.1:5190 GAME_OUTPUT="$out/dev" npm --prefix examples/uide
 ## 구현 경계
 
 - 공용 [UI API](../../src/engine/ui/navigation.ts)는 화면 인스턴스, 표시 순서, 시계 보류, 일회성 확인, 세대별 구독과 클립 공간 투영을 제공합니다. React DOM과 Tailwind 3은 예제에만 연결합니다.
-- [모델](model.ts), [경제](economy.ts), [수집](collection.ts)은 Zod 저장 규격과 게임 규칙을 소유합니다. [전투](combat.ts)는 GAS 정의와 대상 질의, 명령 기록을 결합합니다. [호스트](host.tsx)가 브라우저 입력, 오디오, 저장, UI 시간을 맡습니다.
+- [모델](model.ts), [경제](economy.ts), [수집](collection.ts)은 Zod 저장 규격과 게임 규칙을 소유합니다. [전투](combat.ts)는 GAS 정의와 대상 질의, 명령 기록을 결합합니다. [호스트](ui/app/host.ts)가 브라우저 입력, 오디오, 저장, UI 시간을 맡습니다.
 - [통합 시험](integration.test.mjs)은 Saltwake의 실제 견적·예측·주문과 이 데모의 상점에 같은 확인 함수를 사용합니다. Saltwake 실행 화면은 변경하지 않았습니다.
+
+### 프로젝트의 토큰과 컴포넌트 바꾸기
+
+UI 내부의 의존 방향은 `canvas → app → pages → widgets → features → entities → shared`입니다. 중간 단계를 건너뛰어 아래 모듈을 사용할 수 있습니다. [구조 시험](ui.test.ts)은 정적 import와 재내보내기의 역방향 참조, 페이지 사이의 직접 참조를 검사합니다.
+
+| 수정하려는 대상 | 시작 파일 |
+| --- | --- |
+| 버튼 상태와 DOM 속성 | [shared/Button.tsx](ui/shared/Button.tsx) |
+| 프로젝트 토큰, 교체 가능한 컴포넌트와 표시용 입력 | [entities/design.tsx](ui/entities/design.tsx), [entities/signage.tsx](ui/entities/signage.tsx) |
+| 현재 세션에서만 행동 실행, 포커스와 이동 | [features/actions.tsx](ui/features/actions.tsx) |
+| 다음 역 계산과 출격 동작, 대원 전환 | [widgets/Dispatch.tsx](ui/widgets/Dispatch.tsx), [widgets/CrewStrip.tsx](ui/widgets/CrewStrip.tsx) |
+| 화면 구성과 등록 | [pages/lobby.tsx](ui/pages/lobby.tsx), [pages/dossier.tsx](ui/pages/dossier.tsx), [app/Game.tsx](ui/app/Game.tsx) |
+| 게임과 미리보기의 공통 디자인 조합 | [app/project.ts](ui/app/project.ts) |
+| 추가 메뉴에 노출할 예시, 크기, 시작 화면 | [canvas/catalog.tsx](ui/canvas/catalog.tsx) |
+
+예를 들어 `ui/app/mailDesign.tsx`에 아래 디자인을 만들고 `project.ts`에서 가져와 `resolveDesign`의 기본값을 `base: Design = mailDesign`으로 바꿀 수 있습니다. Tailwind 유틸리티와 CSS 변수를 한 컴포넌트 안에서 함께 사용합니다.
+
+```tsx
+import { coast, composeDesign } from '../entities/design'
+import type { DepartureProps } from '../entities/signage'
+
+function MailLabel({ number, name, english }: DepartureProps) {
+  return (
+    <span className="flex items-center justify-between bg-[var(--mail-label)] p-4 text-white">
+      <strong>{english ? 'Depart' : '출격'}</strong>
+      <span>{number} · {name}</span>
+    </span>
+  )
+}
+
+export const mailDesign = composeDesign(
+  coast,
+  { tokens: { '--mail-label': '#245784' } },
+  { components: { Departure: MailLabel } },
+)
+```
+
+`Departure`는 버튼 내부의 표시만 담당합니다. 같은 위젯이 역 선택과 이동을 계속 처리합니다. `Button` 자체를 교체할 때는 클릭, 비활성 상태, 자식, 클래스, ID, 접근성 및 포커스 속성을 실제 버튼에 전달하세요. `composeDesign`의 결과는 다른 조합의 입력으로 재사용할 수 있습니다.
+
+캔버스 오른쪽 패널은 이 데모에서 선택한 두 토큰과 세 컴포넌트를 편집합니다. 코드로 추가한 토큰은 CSS의 `var(--이름)`으로 바로 사용합니다. 새 컴포넌트를 독립 예시로 보여 주려면 `catalog`에 고유 키와 `{ name, size, view }`를 추가하세요. 화면은 같은 카탈로그에서 `screen: true`와 `Play`를 사용합니다. 새 편집값을 저장하려면 `customization`과 `resolveDesign` 및 [패널](ui/canvas/Board.tsx)을 함께 확장합니다.
