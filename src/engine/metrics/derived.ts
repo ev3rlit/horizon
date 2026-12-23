@@ -19,6 +19,7 @@ export function viewUnit(ir: MetricIR, key: string): Unit | undefined {
   const path = ['views', i, 'op']
   if (op === 'variance') return resultUnit('times', unit, unit, path)
   if (op === 'rate') return resultUnit('per', unit, 's', path)
+  if (op === 'delta' && unit === 'normalized') return 'ratio'
   if ((op === 'delta' || op === 'stddev') && isTemperature(unit)) return 'deltaK'
   return unit
 }

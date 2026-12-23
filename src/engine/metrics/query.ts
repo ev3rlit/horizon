@@ -1,20 +1,23 @@
 import { lastSimulationTick } from '../chrono/ticks.js'
 import { compileQuery } from '../composition/aggregate-query.js'
+import { addTo, rounded, type Total } from '../composition/aggregate-sum.js'
 import { read } from '../composition/record-language.js'
 import { sum, count, avg, min, max, reduce } from '../composition/aggregation.js'
 import { freeze } from '../declarations.js'
 import { isTemperature } from '../units/catalog.js'
 import { invalid, interval, type MetricIR, type Mark } from './schema.js'
 import type { SourcePath } from '../result.js'
-import type { Channels, Sample } from './storage.js'
-import { linkDerived } from './derived.js'
+import type { Channel, Channels, Sample } from './storage.js'
+import { linkDerived, viewUnit } from './derived.js'
+import { checkedValue } from '../units/range.js'
 
 export type MetricValue = number | null
 export type MetricValues = Readonly<Record<string, MetricValue>>
 export type Baseline = Readonly<{ view: string; generation: number; tick: number; total: number }>
 export type Baselines = Map<string, Baseline>
 type View = MetricIR['views'][number]
-type Reading = { value: MetricValue; due: number }
+type Cursor = { first: number; end: number; delayed: number; total: Total; count: number }
+type Reading = { value: MetricValue; due: number; cursor?: Cursor }
 export type QueryState = {
   readings: Map<string, Reading>
   values: MetricValues
@@ -47,10 +50,7 @@ function statistic(spec: View) {
     }
   const reducer = op === 'increase' || op === 'rate' ? 'sum' : op
   const query = compileQuery({ value: reduce(reducers[reducer](read('row')))(read('input')) })
-  return (xs: number[]) => {
-    const result = query.read(xs) as MetricValue
-    return op === 'rate' ? result! / spec.window! : result
-  }
+  return (xs: number[]) => query.read(xs) as MetricValue
 }
 
 // The active slice is (now - offset - width, now - offset]. The deadline
@@ -63,6 +63,53 @@ function after(samples: Sample[], lo: number, tick: number) {
     else hi = mid
   }
   return lo
+}
+
+// Cursors belong to the candidate, never the shared plan. The storage journal
+// still contains outgoing samples here, even at the exact retention boundary.
+// No ordinal is serialized. A restored window is rebuilt from its live suffix.
+function slide(
+  { samples, head, base }: Channel,
+  tick: number,
+  width: number,
+  offset: number,
+  matches: (s: Sample) => boolean,
+  countOnly: boolean,
+  old?: Cursor,
+) {
+  const from = after(samples, head, tick - offset - width)
+  const end = offset ? after(samples, from, tick - offset) : samples.length
+  const previousEnd = old ? old.end - base : 0
+  let total: Total = 0,
+    count = 0
+  if (old && previousEnd > from) {
+    total = old.total
+    count = old.count
+    for (let i = old.first - base; i < from; i++) {
+      const sample = samples[i]
+      if (!matches(sample)) continue
+      count--
+      if (!countOnly) total = addTo(total, -sample.value)
+    }
+  }
+  for (let i = Math.max(from, previousEnd); i < end; i++) {
+    const sample = samples[i]
+    if (!matches(sample)) continue
+    count++
+    if (!countOnly) total = addTo(total, sample.value)
+  }
+  // Both search ranges move monotonically. Do not repeatedly scan a long
+  // run of nonmatching labels while waiting for a delayed sample to enter.
+  let first = Math.max(from, (old?.first ?? 0) - base)
+  while (first < end && !matches(samples[first])) first++
+  let delayed = Math.max(end, (old?.delayed ?? 0) - base)
+  while (delayed < samples.length && !matches(samples[delayed])) delayed++
+  const expiry = first < end ? samples[first].tick + width + offset : Infinity
+  const entry = delayed < samples.length ? samples[delayed].tick + offset : Infinity
+  return {
+    due: Math.min(expiry, entry),
+    cursor: { first: first + base, end: end + base, delayed: delayed + base, total, count },
+  }
 }
 
 export function linkQueries(ir: MetricIR, channels: Channels) {
@@ -93,9 +140,33 @@ export function linkQueries(ir: MetricIR, channels: Channels) {
     )
       invalid('operation', [...path, 'op'], { op, metric }, 'compile')
     const matches = (s: Sample) => filter.every(([k, v]) => s.labels[k] === v)
-    const compute = statistic(view)
-    function evaluate(data: Channels, tick: number): Reading {
+    const unit = viewUnit(ir, id)
+    const moving =
+      width && (op === 'increase' || op === 'sum' || op === 'avg' || op === 'rate' || op === 'count')
+    const compute = moving ? undefined : statistic(view)
+    function checked(value: MetricValue) {
+      if (value === null) return null
+      if (!Number.isFinite(value)) invalid('overflow', path, { id })
+      return unit ? checkedValue(unit, value, path) : value
+    }
+    function evaluate(data: Channels, tick: number, old?: Reading): Reading {
       const c = data.get(metric)!
+      if (moving) {
+        const next = slide(c, tick, width, offset, matches, op === 'count', old?.cursor)
+        const { count, total } = next.cursor
+        if (op === 'count') return { ...next, value: count }
+        let value: MetricValue
+        try {
+          value = rounded(total)
+        } catch {
+          return invalid('overflow', path, { id })
+        }
+        if (spec.kind === 'counter' && op !== 'avg' && !Number.isSafeInteger(value))
+          invalid('overflow', path, { id })
+        if (op === 'avg') value = count ? value / count : null
+        if (op === 'rate') value = value! / view.window!
+        return { ...next, value: checked(value) }
+      }
       let due = Infinity
       const xs: number[] = []
       if (!width) {
@@ -117,14 +188,8 @@ export function linkQueries(ir: MetricIR, channels: Channels) {
             }
           }
       }
-      const value = compute(xs)
-      if (
-        value !== null &&
-        (!Number.isFinite(value) ||
-          (spec.kind === 'counter' &&
-            (op === 'sum' || op === 'increase') &&
-            !Number.isSafeInteger(value)))
-      )
+      const value = checked(compute!(xs))
+      if (spec.kind === 'counter' && (op === 'sum' || op === 'increase') && !Number.isSafeInteger(value))
         invalid('overflow', path, { id })
       return { value, due }
     }
@@ -152,7 +217,7 @@ export function linkQueries(ir: MetricIR, channels: Channels) {
     let next = Infinity
     for (const view of views) {
       const old = previous?.readings.get(view.id)
-      const r = old && old.due > tick && !dirty?.has(view.metric) ? old : view.evaluate(data, tick)
+      const r = old && old.due > tick && !dirty?.has(view.metric) ? old : view.evaluate(data, tick, old)
       readings.set(view.id, r)
       next = Math.min(next, r.due)
     }

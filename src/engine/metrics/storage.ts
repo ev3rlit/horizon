@@ -27,6 +27,8 @@ export type Channel = {
   // A moving head avoids shifting the entire buffer on every expiry.
   samples: Sample[]
   head: number
+  // Logical position of samples[0]. Live query cursors survive compaction.
+  base: number
 }
 export type Channels = Map<string, Channel>
 
@@ -51,6 +53,7 @@ export function channels(ir: MetricIR) {
       prefix: new Map(),
       samples: [],
       head: 0,
+      base: 0,
     })
   }
   return result
@@ -185,6 +188,7 @@ export function prepareTransaction<T>(
           c.head = head
           if (head && head * 2 >= c.samples.length) {
             c.samples = c.samples.slice(head)
+            c.base += head
             c.head = 0
           }
         }
