@@ -153,6 +153,7 @@ import {
 } from '../src/engine/schemas/index.ts'
 import { testingExamples } from './testing-schemas.mjs'
 import { contextExamples } from './context-schemas.mjs'
+import { metricExamples } from './metrics-schemas.mjs'
 import { worldExamples } from './multi-world-schemas.mjs'
 
 const cases = []
@@ -166,6 +167,7 @@ function reject(schema, input, label, mutate) {
 }
 
 contextExamples(accept, reject)
+metricExamples(accept, reject)
 await worldExamples(accept, reject)
 
 // The second axis is itself a lookup. Each exported schema has a different

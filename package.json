@@ -58,6 +58,8 @@
     "test:ui:player": "node --import tsx tests/ui-player.mjs",
     "test:ui": "node --import tsx --test tests/ui-*.test.tsx tests/runtime.test.ts",
     "test:context": "node --import tsx --test tests/context-*.test.ts",
+    "test:metrics": "node --import tsx --test tests/metrics-*.test.ts",
+    "bench:metrics": "node --import tsx tests/metrics-bench.mjs",
     "demo:context": "node examples/reactive-context/build.mjs",
     "test:context:browser": "node --test tests/context-browser.mjs",
     "bench:context": "node --expose-gc --import tsx tests/context-bench.mjs",
@@ -375,6 +377,10 @@
     "./streaming": {
       "types": "./dist/core/streaming/index.d.ts",
       "import": "./dist/core/streaming/index.js"
+    },
+    "./metrics": {
+      "types": "./dist/core/metrics/index.d.ts",
+      "import": "./dist/core/metrics/index.js"
     },
     "./worlds": {
       "types": "./dist/core/worlds/index.d.ts",

@@ -72,6 +72,7 @@ try {
           const api = new Map([
             ['authoring', 'authoring'],
             ['schemas', 'schemas'],
+            ['metrics', 'metrics'],
             ['language', 'language'],
             ['review', 'review'],
             ['composition', 'composition'],

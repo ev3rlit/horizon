@@ -51,6 +51,10 @@ import { rigSchema } from '../animation/rig.js'
 import { uiSchema } from '../ui/schema.js'
 import { screenBindingsSchema } from '../ui/presentation.js'
 import { contextProfileSchema, contextSchema } from '../context/schema.js'
+import { metricsSchema, writeSchema as metricWriteSchema } from '../metrics/schema.js'
+import { metricCollectorSchema } from '../metrics/processor.js'
+import { metricBindingsSchema } from '../metrics/bindings.js'
+import { metricSnapshotSchema } from '../metrics/snapshot.js'
 import { contextDocumentSchema, contextReportSchema, toolRequestSchema } from '../context-tools/schema.js'
 import { catalogSchema, translationSheetSchema } from '../localization/catalog.js'
 import { contextReplicationSchema, contextScheduleSchema } from '../network/context.js'
@@ -144,6 +148,11 @@ const declarations = {
   translations: type(translationSheetSchema),
   contextReplication: type(contextReplicationSchema),
   contextSchedule: type(contextScheduleSchema),
+  metrics: shared(metricsSchema),
+  metricCollector: shared(metricCollectorSchema, 'everlight.metrics.collector'),
+  metricWrite: shared(metricWriteSchema),
+  metricBindings: shared(metricBindingsSchema),
+  metricSnapshot: shared(metricSnapshotSchema, 'everlight.metrics'),
   worldProject: shared(worldProjectSchema),
   worldSnapshot: shared(worldSnapshotSchema, 'everlight.world'),
   worldCommand: shared(worldCommandSchema),
