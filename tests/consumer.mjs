@@ -57,6 +57,16 @@ try {
     recursive: true,
   })
   const snippets = []
+  const metricGuide = join('docs', 'features', 'metrics', 'api.ko.md')
+  const metricText = await readFile(join(root, 'node_modules', name, metricGuide), 'utf8')
+  assert.equal(metricText, await readFile(metricGuide, 'utf8'))
+  const metricExamples = [...metricText.matchAll(/```ts\n([\s\S]*?)```/g)]
+  assert.equal(metricExamples.length, 3)
+  for (const [index, [, code]] of metricExamples.entries()) {
+    const file = `metric-example-${index}.mts`
+    await writeFile(join(root, file), code)
+    snippets.push(file)
+  }
   await cp('tests/context-package.mjs', join(root, 'context-package.mjs'))
   execFileSync(process.execPath, ['--permission', '--allow-fs-read=' + root, 'context-package.mjs'], {
     cwd: root,

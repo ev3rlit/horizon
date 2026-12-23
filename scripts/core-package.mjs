@@ -143,6 +143,7 @@ try {
     'algebra.ko.md',
     'time-and-data.ko.md',
     'features/reactive-context/api.ko.md',
+    'features/metrics/api.ko.md',
   ])
     await cp('docs/' + doc, join(root, 'docs', doc))
   // Ship the Go source with the CLI. No install hook, binary download or host
