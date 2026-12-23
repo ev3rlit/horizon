@@ -2,9 +2,17 @@
 
 [피처 목록](../README.md) · [공개 API](api.ko.md) · [CLI](../../../packages/cli/guides/live-world.ko.md) · [측정 결과](measurements.ko.md) · [개발 기록과 인수 결과](../../implementation/multi-world-runtime-progress.ko.md)
 
-[멀티월드 실험실 기획](laboratory.ko.md)에서는 중세 판타지 NPC가 자율적으로 생활하는 3D 마을을 지정한 시각에 100개로 분기하는 과정을 다룬다.
+세 데모 모두 Node.js 24와 저장소 의존성이 필요하다. 처음 체크아웃했으면 루트에서 `npm ci`를 실행한다.
 
-두 데모 모두 Node.js 24와 저장소 의존성이 필요하다. 처음 체크아웃했으면 루트에서 `npm ci`를 실행한다.
+## 멀티월드 실험실 실행하기
+
+**3D 중세 판타지 마을에서 자율적으로 일하는 주민 8명을 관찰한다.** 아래 명령을 실행한 뒤 WebGL 2 브라우저에서 터미널의 `/lab.html` 주소를 연다.
+
+```sh
+npm run demo:world-lab
+```
+
+기본 설정으로 30초가 지나면 마을이 100개로 분기한다. **01 · 02 비교**를 누른 뒤 **첫 차이**를 누르면 두 마을의 메이를 함께 추적한다. 다른 두 마을을 보려면 **전체 보기 → 두 마을 비교**를 누르고 지도를 두 개 고른다. [주민의 선택 규칙과 재현 방법](laboratory.ko.md)에서 실험 조건과 측정 범위를 확인할 수 있다.
 
 ## 두 세계의 문 실행하기
 
@@ -22,7 +30,7 @@ npm run demo:world-portals
 
 [월드 선언](../../../examples/multi-world-runtime/portals/project.yaml)에서 과수원은 60 Hz, 석호는 30 Hz에 시간 배율 0.75로 설정했다. 두 월드는 탭 안에서 함께 실행된다. [포탈 카메라](../../../examples/multi-world-runtime/portals/render.ts)와 [보행](../../../examples/multi-world-runtime/portals/travel.ts)은 같은 좌표 변환을 사용한다. 문틀 안에서 경계를 넘으면 시점이 이어지고 출발 월드가 보낸 사건을 도착 월드가 받아 방문을 기록한다. 문기둥 바깥을 돌아가면 원래 세계에 머문다. 포탈 너머는 한 단계까지 그린다.
 
-아래 `demo:world-runtime` 명령으로도 두 데모를 함께 열 수 있다. 여명의 성채 오른쪽 위 **문 모양 아이콘**을 누르거나 터미널의 세 번째 주소를 연다. 포탈 탭은 별도의 런타임을 사용하며 에디터와 CLI는 여명의 성채 탭에 연결된다. 서버는 터미널에서 `Ctrl+C`로 닫는다.
+아래 `demo:world-runtime` 명령으로 세 데모의 주소를 함께 출력할 수 있다. 여명의 성채 오른쪽 위 **문 모양 아이콘**으로 포탈을 열 수 있다. 포탈과 실험실 탭은 각자 별도의 런타임을 사용하며 에디터와 CLI는 여명의 성채 탭에 연결된다. 서버는 터미널에서 `Ctrl+C`로 닫는다.
 
 ## 여명의 성채 실행하기
 
@@ -86,7 +94,7 @@ npm run sample:world-runtime
 
 [실행 비용과 자원 수명](measurements.ko.md)에서 1·4·16개 월드의 틱 시간, 에셋과 힙 사용량, 작업자 첫 실행과 재사용 비용, 브라우저의 뷰별 그리기 횟수를 확인할 수 있다.
 
-`npm run test:world-runtime:all`은 14개 절차를 차례로 실행한다. `artifacts/multi-world-runtime/acceptance-*/acceptance.json`에 환경과 단계별 명령·종료 코드·경과 시간을 기록한다. 같은 디렉터리에서 시드와 입력, 사건 기록, 스크린샷과 측정 원본을 찾을 수 있다. `WORLD_EVIDENCE`로 새 출력 경로를 지정할 수 있다.
+`npm run test:world-runtime:all`은 16개 절차를 차례로 실행한다. `artifacts/multi-world-runtime/acceptance-*/acceptance.json`에 환경과 단계별 명령·종료 코드·경과 시간을 기록한다. 같은 디렉터리에서 시드와 입력, 사건 기록, 스크린샷과 측정 원본을 찾을 수 있다. `WORLD_EVIDENCE`로 새 출력 경로를 지정할 수 있다.
 
 | 명령 | 검사 범위 |
 | --- | --- |
@@ -95,6 +103,7 @@ npm run sample:world-runtime
 | `npm run test:world-runtime:browser` | 게임 화면 조작과 헤드리스 대조. `WORLD_GRAPHICS=swiftshader` 또는 `WORLD_GRAPHICS=canvas`로 재실행할 수 있다. |
 | `npm run test:world-runtime:editor` | 실제 게임·에디터·CLI가 같은 세대와 명령 결과를 보는지 검사 |
 | `npm run test:world-portals` | [문 너머의 움직임과 시차, 키보드 왕복, 방문 기록과 터치 이동](../../../tests/multi-world-portals.mjs) |
+| `npm run test:world-lab` | [자원 보존·100개 복원·동일 조건 대조·처리 비용](../../../tests/multi-world-lab.mts)과 [전체 보기·두 마을 비교·주민 추적](../../../tests/multi-world-lab.mjs) |
 | `npm run test:world-runtime:render` | 뷰 구성별 반복 측정, WebGL 문맥 손실과 복구 |
 | `npm run test:world-runtime:consumer` | 별도 임시 프로젝트에 코어·CLI 압축 파일을 설치하고 공개 타입·게임·브라우저 검사 |
 | `npm run bench:world-runtime` | 월드 수, 에셋 공유, 해제 전후 메모리, 직렬·작업자 분기 평가 |
