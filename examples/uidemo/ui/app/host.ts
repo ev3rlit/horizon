@@ -209,7 +209,7 @@ export function createHost(window: Window, s = create(), persist = false) {
       raf = requestAnimationFrame(frame)
     }
     function keyboard(e: KeyboardEvent) {
-      if (e.isComposing) return
+      if (e.isComposing || (!persist && e.key === 'Tab')) return
       if (e.key === 'Escape') {
         e.preventDefault()
         if (!e.repeat) act(() => back(s))

@@ -17,10 +17,11 @@ import {
 } from 'lucide-react'
 import { Action } from '../features/actions'
 import { Portrait } from '../entities/media'
-
 import { useSession } from '../features/session'
 import { go, who, cap, code, assignLead } from '../../model'
 import { crew, gear, health, potency, power, units } from '../../content'
+import { CrewStrip } from '../widgets/CrewStrip'
+import { useDesign } from '../entities/design'
 
 const insignia = [
   ['YEOUL', Zap],
@@ -34,8 +35,6 @@ const insignia = [
 ] as const
 const slotCount = new Set(gear.map(([, slot]) => slot)).size
 
-import { CrewStrip } from '../widgets/CrewStrip'
-import { useDesign } from '../entities/design'
 export function Dossier() {
   const { s } = useSession()
   const { Stats } = useDesign().components

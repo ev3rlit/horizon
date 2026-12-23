@@ -36,11 +36,11 @@
   border-bottom: 2px solid #ffffff75;
 }
 .rail-tools .resource svg {
-  color: var(--signal);
+  color: var(--signal-text, var(--signal));
 }
 .signage section .btn:hover:not(:disabled, .lead, .speech, .depart) {
   background: var(--signal);
-  color: var(--carbon);
+  color: var(--on-signal, var(--carbon));
 }
 .rail-tools .resource:hover svg {
   color: inherit;
@@ -182,7 +182,7 @@
   min-height: max(38px, 2.8rem);
 }
 .lobby .speech #duty {
-  color: var(--signal);
+  color: var(--signal-text, var(--signal));
   border-left: 0.24em solid;
   background: var(--carbon);
 }
@@ -211,7 +211,7 @@
 .lobby .speech #duty:hover,
 .lobby .speech #greeting:hover {
   background: var(--signal);
-  color: var(--carbon);
+  color: var(--on-signal, var(--carbon));
 }
 #duty:hover .rail-code {
   color: inherit;
@@ -299,7 +299,7 @@
   letter-spacing: -0.04em;
 }
 .route-strip .rail-code {
-  color: var(--signal);
+  color: var(--signal-text, var(--signal));
 }
 .track {
   margin-left: auto;
@@ -324,7 +324,7 @@
   align-items: center;
   height: 6.42rem;
   background: var(--signal);
-  color: var(--carbon);
+  color: var(--on-signal, var(--carbon));
   padding: 0 1.36em;
   position: relative;
   isolation: isolate;
@@ -368,7 +368,8 @@
   transition: transform 0.2s;
 }
 .depart:hover .boarding {
-  background: color-mix(in srgb, var(--signal), white 30%);
+  background: color-mix(in srgb, var(--signal-text, var(--signal)), white 30%);
+  color: var(--carbon);
 }
 .depart:hover svg {
   transform: translateX(0.32em);
@@ -455,7 +456,7 @@
   color: white;
 }
 .departures-board svg.lucide {
-  color: var(--signal);
+  color: var(--signal-text, var(--signal));
   width: 2.35em;
   height: 2.35em;
 }
@@ -468,7 +469,7 @@
   letter-spacing: 0.02em;
 }
 .departures-board .ml-auto {
-  color: var(--signal);
+  color: var(--signal-text, var(--signal));
 }
 .stat-strip {
   background: #ffffff55;
@@ -482,7 +483,7 @@
 }
 .stat-strip dt {
   font: 600 0.8em var(--rail-font);
-  color: var(--signal);
+  color: var(--signal-text, var(--signal));
 }
 .stat-strip dd {
   font-size: 1.8em;

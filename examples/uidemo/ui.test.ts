@@ -5,6 +5,9 @@ import { posix } from 'node:path'
 import { parseSync } from 'rolldown/utils'
 import { createHost } from './ui/app/host'
 import { create, go, assignLead } from './model'
+import { composeDesign, coast } from './ui/entities/design'
+import { DeparturesBoard } from './ui/entities/signage'
+import { resolveDesign, customization } from './ui/app/project'
 
 test('preview sessions never read or write the game save, including reset and load', () => {
   const browser = {
@@ -50,9 +53,6 @@ test('demo UI imports flow downwards and pages never import other pages', async 
   }
 })
 
-import { composeDesign, coast } from './ui/entities/design'
-import { DeparturesBoard } from './ui/entities/signage'
-import { resolveDesign, customization } from './ui/app/project'
 test('a project can add arbitrary CSS variables and mix isolated component overrides', () => {
   const project = composeDesign(
     coast,

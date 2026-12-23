@@ -7,7 +7,17 @@ import { useEffect, useRef } from 'react'
 import { SessionContext } from '../features/session'
 import { Dossier } from '../pages/dossier'
 import type { Host } from './host'
-import { ArrowRight, House, ChevronLeft, Settings, TrainFront, Mail, Shield, Stamp } from 'lucide-react'
+import {
+  PanelsTopLeft,
+  ArrowRight,
+  House,
+  ChevronLeft,
+  Settings,
+  TrainFront,
+  Mail,
+  Shield,
+  Stamp,
+} from 'lucide-react'
 import { Action, Link, Resource } from '../features/actions'
 import { Portrait } from '../entities/media'
 
@@ -32,7 +42,8 @@ import { crew, stations, items, usage } from '../../content'
 import { Travel } from '../pages/travel'
 import { Personnel } from '../pages/personnel'
 import { Lobby } from '../pages/lobby'
-function Title() {
+type Entry = { openCanvas?: () => void }
+function Title({ openCanvas }: Entry) {
   const { s, saved, load, fresh } = useSession()
   return (
     <div className="title">
@@ -65,6 +76,12 @@ function Title() {
           설정
         </Link>
       </div>
+      {openCanvas && (
+        <button type="button" className="btn open-board" id="openCanvas" onClick={openCanvas}>
+          <PanelsTopLeft />
+          UI 캔버스
+        </button>
+      )}
     </div>
   )
 }
@@ -211,7 +228,7 @@ function Dialog({ w }: { w: Screen }) {
   )
 }
 // Screen registration is separate from popup history and the page stack.
-const screens: Record<number, React.ComponentType> = {
+const screens: Record<number, React.ComponentType<Entry>> = {
   1: Title,
   2: Lobby,
   3: Office,
@@ -241,7 +258,7 @@ const screens: Record<number, React.ComponentType> = {
   27: Office,
   28: Office,
 }
-export function Game({ host }: { host: Host }) {
+export function Game({ host, openCanvas }: { host: Host } & Entry) {
   const { s, act } = host
   const { tokens } = useDesign()
   const renders = useRef(0)
@@ -316,7 +333,7 @@ export function Game({ host }: { host: Host }) {
             data-scroll
             onScroll={(e) => (s.h.pages.at(-1)!.scroll = e.currentTarget.scrollTop)}
           >
-            <Page />
+            <Page openCanvas={openCanvas} />
           </div>
         </section>
         {w !== r && (

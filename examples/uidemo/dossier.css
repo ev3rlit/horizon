@@ -202,6 +202,7 @@
   min-height: max(38px, 2.5em);
 }
 .crew-file #assign:disabled {
+  color: var(--on-signal, var(--carbon));
   background: var(--signal);
   border: 0;
   opacity: 1;
@@ -289,7 +290,7 @@
 }
 .management #to10 > svg:first-child {
   background: var(--carbon);
-  color: var(--signal);
+  color: var(--signal-text, var(--signal));
   padding: 0.65em;
   width: 3.1em;
   height: 3.1em;
@@ -318,10 +319,11 @@
 }
 .crew-file .training .priority {
   background: var(--signal);
-  color: var(--carbon);
+  color: var(--on-signal, var(--carbon));
 }
 .crew-file .training .priority:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--signal), white 30%);
+  background: color-mix(in srgb, var(--signal-text, var(--signal)), white 30%);
+  color: var(--carbon);
 }
 @media (max-height: 520px), (max-width: 1050px) {
   .crew-file header {
