@@ -14,6 +14,7 @@ await run(async ({ open, dir }) => {
   const saved = await download(page, dir, button(page, '배치 저장'), 'counter.editor.json')
   assert.equal(saved.notes.tools.find((t) => t.id === 'counter-1').properties.count, 1)
   await click(counter, 'counter-1 · 1')
+  await button(counter, 'counter-1 · 2').waitFor()
   await inputFile(page, saved)
   await button(counter, 'counter-1 · 1').waitFor()
   assert.equal((await stats(page)).revision, 0)

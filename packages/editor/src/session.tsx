@@ -103,7 +103,12 @@ function session({ workspace, notes, world, original }: Project, tools?: Project
   }
 }
 
-export function mount(root: Root, initialProject: Project, tools?: ProjectTools) {
+export function mount(
+  root: Root,
+  initialProject: Project,
+  tools?: ProjectTools,
+  toolsForProject?: (projectId: string, path: string) => ProjectTools | undefined,
+) {
   let current = session(initialProject, tools)
   let serial = 0
   const show = () =>
@@ -111,9 +116,10 @@ export function mount(root: Root, initialProject: Project, tools?: ProjectTools)
   const projects: Projects = new Projects(
     current.editor,
     window.everlightProject,
-    async ({ world, original }, path, restored) => {
+    async ({ world, original }, path, restored, projectId) => {
       const desk = restored?.desk ?? starter(world, original.name, path)
-      const next = session({ ...desk, world, original })
+      const registered = projectId && path ? toolsForProject?.(projectId, path) : undefined
+      const next = session({ ...desk, world, original }, registered)
       if (restored) {
         Object.assign(next.editor.selections, restored.selections)
         next.editor.focusTab(restored.activeTab)

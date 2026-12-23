@@ -14,7 +14,10 @@ export const change = (world, height) => {
   east(next).height = height
   return next
 }
-export async function harness(t, { io, prepare, intercept, copy, install = async () => {} } = {}) {
+export async function harness(
+  t,
+  { io, prepare, intercept, copy, toolsForProject, install = async () => {} } = {},
+) {
   const tmp = await mkdtemp(join(tmpdir(), 'save-'))
   t.after(() => rm(tmp, { recursive: true, force: true, maxRetries: 3 }))
   const f = await fixture(tmp)
@@ -34,10 +37,17 @@ export async function harness(t, { io, prepare, intercept, copy, install = async
       return () => (listener = undefined)
     },
   }
-  const make = (world, path = forest) =>
-    new Editor({ ...structuredClone(initial), documents: { world: path } }, world, install)
-  const projects = new Projects(make(f.world), host, async ({ world }, path) => ({
-    editor: make(world, path),
+  const make = (world, path = forest, tools) =>
+    new Editor(
+      { ...structuredClone(initial), documents: { world: path } },
+      world,
+      install,
+      undefined,
+      undefined,
+      tools,
+    )
+  const projects = new Projects(make(f.world), host, async ({ world }, path, _restored, projectId) => ({
+    editor: make(world, path, toolsForProject?.(projectId, path)),
     publish() {},
     dispose() {},
   }))

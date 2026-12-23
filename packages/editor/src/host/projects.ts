@@ -10,7 +10,13 @@ import { inspectDisk, invalid, locate, missing, type Conflict, type External } f
 import { reject, type DocumentState } from '../model/edit'
 import { checkProject, openWorld, type Manifest } from '../model/project'
 import { initialExplorer, parents, type ExplorerState } from '../model/explorer'
-import { projectText, parseProject, forDocument, type Collection } from '../panels/library'
+import {
+  projectText,
+  parseProject,
+  forDocument,
+  withPublished,
+  type Collection,
+} from '../panels/library'
 import { validateNotes } from '../model/package'
 import {
   request,
@@ -31,7 +37,12 @@ export type Folder = {
   libraryReadOnly?: boolean
 }
 export type Staged = { editor: Editor; publish: () => void; dispose: () => void }
-type Stage = (input: ReturnType<typeof openWorld>, path?: string, restored?: Restored) => Promise<Staged>
+type Stage = (
+  input: ReturnType<typeof openWorld>,
+  path?: string,
+  restored?: Restored,
+  projectId?: string,
+) => Promise<Staged>
 type Prompt = { target: string; resolve: (allow: boolean) => void; closing: boolean }
 
 export class Projects {
@@ -614,16 +625,22 @@ export class Projects {
     restored?: Restored,
   ) {
     const source = openWorld(file)
-    const next = await this.stage(source, folder ? file.path : undefined, restored)
+    const next = await this.stage(source, folder ? file.path : undefined, restored, folder?.manifest.id)
     const previous = this.folder
     let published = false
     let resume: (() => void) | undefined
     try {
       if (folder?.library && !restored)
-        next.editor.notes = validateNotes(next.editor.workspace, {
-          ...next.editor.notes,
-          ...forDocument(folder.library, file.path),
-        })
+        next.editor.notes = validateNotes(
+          next.editor.workspace,
+          withPublished(
+            {
+              ...next.editor.notes,
+              ...forDocument(folder.library, file.path),
+            },
+            next.editor.projectTools,
+          ),
+        )
       if (generation !== this.generation || !(await this.leave(file.path))) return false
       if (generation !== this.generation) return false
       if (folder !== previous && this.host) {
