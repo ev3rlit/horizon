@@ -10,7 +10,11 @@ import { serveWorlds } from '../examples/multi-world-runtime/serve.mjs'
 
 // Exercise only the published browser UI and the compiled command line. No
 // test globals, injected clocks, initial state setters or synthetic frames.
-export async function onSite(name, test) {
+export async function onSite(
+  name,
+  test,
+  { entry = '/', ready = '#field[data-state="running"]', seed = 71 } = {},
+) {
   const root = 'artifacts/multi-world-runtime'
   await mkdir(root, { recursive: true })
   const directory = resolve(process.env.WORLD_EVIDENCE ?? (await mkdtemp(root + '/' + name + '-')))
@@ -87,7 +91,7 @@ export async function onSite(name, test) {
       graphics,
       args,
       date: new Date(),
-      seed: 71,
+      seed,
       node: process.version,
       os: process.platform,
       arch: process.arch,
@@ -121,9 +125,9 @@ export async function onSite(name, test) {
       })
     })
     page = await context.newPage()
-    await page.goto(host.url.href)
+    await page.goto(new URL(entry, host.url).href)
     await page.locator('#loading').waitFor({ state: 'hidden' })
-    await page.locator('#field[data-state="running"]').waitFor()
+    await page.locator(ready).waitFor()
     mark('ready', { graphics })
     const result = await test({
       host,

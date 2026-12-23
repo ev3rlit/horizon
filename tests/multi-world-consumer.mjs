@@ -139,6 +139,9 @@ await nodeWorldPool(1).close()
     'portals.html',
     'portals.yaml',
     'portals.css',
+    'lab.js',
+    'lab.html',
+    'lab.css',
   ]) {
     const data = await readFile(join(site, file))
     assert.ok(data.length > 0)

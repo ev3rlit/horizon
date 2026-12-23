@@ -11,6 +11,37 @@ import {
   type Village,
 } from '../examples/multi-world-runtime/lab/settlement.ts'
 
+test('measure the cost of advancing all villages together, without rendering', (t) => {
+  for (const count of [1, 10, 100]) {
+    const lab = new Laboratory(Infinity)
+    try {
+      lab.advance(40)
+      const start = performance.now()
+      lab.split(count)
+      const restoreMs = performance.now() - start
+      lab.advance(10)
+      const samples = []
+      for (let i = 0; i < 60; i++) {
+        const before = performance.now()
+        lab.advance()
+        samples.push(performance.now() - before)
+      }
+      samples.sort((a, b) => a - b)
+      const ownedStateBytes = lab.worlds.reduce(
+        (sum, b) => sum + lab.live.profile(b.handle).ownedStateBytes,
+        0,
+      )
+      assert.ok(ownedStateBytes > 0)
+      assert.ok(lab.worlds.every((b) => b.tick === 110))
+      t.diagnostic(
+        JSON.stringify({ count, restoreMs, p50Ms: samples[29], p95Ms: samples[56], ownedStateBytes }),
+      )
+    } finally {
+      lab.close()
+    }
+  }
+})
+
 function audit(v: Village) {
   const supplies = stock(v)
   const claimed = new Set<number>()
