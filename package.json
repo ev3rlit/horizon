@@ -77,6 +77,7 @@
     "build:world-runtime:tools": "npm run build:world-runtime && npm --prefix packages/cli run build && npm --prefix packages/editor run build",
     "demo:world-runtime": "npm run build:world-runtime:tools && npm run play:world-runtime",
     "demo:world-portals": "npm run build:world-runtime && node examples/multi-world-runtime/serve.mjs --portals",
+    "test:world-portals": "npm run build:world-runtime && node tests/multi-world-portals.mjs",
     "play:world-runtime": "node examples/multi-world-runtime/serve.mjs",
     "test:trials": "npm run build:core && node --import tsx --test tests/composition-trial*.test.ts && node tests/trials-node.mjs && node tests/trials-pool.mjs",
     "test:trials:browser": "npm run build:core && node tests/trials-browser.mjs",
