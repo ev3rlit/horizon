@@ -2,7 +2,7 @@ import { freeze } from '../declarations.js'
 import { checkedValue } from '../units/range.js'
 import { isTemperature } from '../units/catalog.js'
 import type { SourcePath } from '../result.js'
-import { interval, invalid, type Instrument, type Labels, type MetricIR } from './schema.js'
+import { interval, invalid, type Instrument, type Labels, type MetricIR, type Mark } from './schema.js'
 
 export type Sample = Readonly<{ tick: number; labels: Labels; value: number }>
 export type Series = Sample &
@@ -122,8 +122,9 @@ export function checkWrite(spec: Instrument, write: Write, path: SourcePath) {
 export function transaction<T>(
   data: Channels,
   tick: number,
-  writes: readonly Write[],
+  writes: readonly (Write | Mark)[],
   evaluate: () => T,
+  capture?: (mark: Mark, path: SourcePath) => void,
 ) {
   const journal = new Map<
     Channel,
@@ -145,6 +146,11 @@ export function transaction<T>(
     }
     for (const [i, write] of writes.entries()) {
       const path = ['writes', i]
+      if (write.kind === 'mark') {
+        if (!capture) invalid('mark', path)
+        capture(write, path)
+        continue
+      }
       const c = channel(data, write.metric, [...path, 'metric'])
       const key = checkWrite(c.spec, write, path)
       const old = c.series.get(key)

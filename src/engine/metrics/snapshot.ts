@@ -13,6 +13,8 @@ import {
   type MetricIR,
 } from './schema.js'
 import { addSample, labelKey, type Channels, type Series } from './storage.js'
+import type { Baselines } from './query.js'
+import { alertEventSchema, type Fired } from './alerts.js'
 
 const sample = z.strictObject({ tick: metricTick, labels: labelsSchema, value: scalar })
 const series = z.union([
@@ -38,10 +40,28 @@ export const metricSnapshotSchema = z.strictObject({
   tick: metricTick,
   program: metricsSchema,
   channels: z.array(savedChannel).max(256),
+  baselines: z
+    .array(
+      z.strictObject({
+        view: metricKey,
+        tick: metricTick,
+        generation: z.int().positive(),
+        total: z.int().nonnegative(),
+      }),
+    )
+    .max(256),
+  fired: z.array(alertEventSchema).max(256),
 })
 export type MetricSnapshot = z.output<typeof metricSnapshotSchema>
 
-export function save(ir: MetricIR, data: Channels, owner: string, tick: number): MetricSnapshot {
+export function save(
+  ir: MetricIR,
+  data: Channels,
+  owner: string,
+  tick: number,
+  baselines: Baselines,
+  fired: Fired,
+): MetricSnapshot {
   if (ir.clock !== 'simulation') invalid('clock', ['clock'])
   const saved: MetricSnapshot = {
     kind: 'everlight.metrics',
@@ -49,6 +69,8 @@ export function save(ir: MetricIR, data: Channels, owner: string, tick: number):
     program: ir,
     owner,
     tick,
+    baselines: [...baselines.values()],
+    fired: [...fired.values()],
     channels: [...data.values()].map((c) => ({
       id: c.spec.id,
       prefix: [...(c.retention ? c.prefix : c.series).values()],
@@ -68,7 +90,34 @@ export function parseSnapshot(ir: MetricIR, source: unknown) {
   if (saved.channels.length !== ir.instruments.length) reject(['channels'])
   return saved
 }
-export function load(data: Channels, saved: MetricSnapshot) {
+export function load(data: Channels, saved: MetricSnapshot, baselines: Baselines, fired: Fired) {
+  const markers = new Map<string, { generation: number; tick: number }>()
+  for (const [i, base] of saved.baselines.entries()) {
+    const name = saved.program.views.find((v) => v.id === base.view)?.since
+    if (!name || base.tick > saved.tick || baselines.has(base.view)) reject(['baselines', i])
+    const start = markers.get(name)
+    if (start && (start.generation !== base.generation || start.tick !== base.tick))
+      reject(['baselines', i])
+    markers.set(name, base)
+    baselines.set(base.view, base)
+  }
+  for (const { since, id } of saved.program.views)
+    if (since && markers.has(since) && !baselines.has(id)) reject(['baselines'])
+  for (const [i, event] of saved.fired.entries()) {
+    const rule = saved.program.alerts.find((r) => r.id === event.id)
+    if (
+      !rule ||
+      fired.has(event.id) ||
+      event.tick > saved.tick ||
+      (rule.once && event.sequence !== 1) ||
+      (rule.when === 'above' ? event.value <= rule.threshold : event.value < rule.threshold)
+    )
+      reject(['fired', i])
+    const base = baselines.get(rule.view)
+    if (event.generation !== (base?.generation ?? 0) || event.tick < (base?.tick ?? 0))
+      reject(['fired', i])
+    fired.set(event.id, event)
+  }
   for (const [i, entry] of saved.channels.entries()) {
     const path = ['channels', i]
     const spec = saved.program.instruments[i]

@@ -64,10 +64,19 @@ export const viewSchema = z.strictObject({
     'stddev',
   ]),
   window: duration.positive().optional(),
+  since: metricKey.optional(),
   offset: duration.default(0),
   quantile: scalar.min(0).max(1).optional(),
 })
 export type MetricView = z.input<typeof viewSchema>
+export const alertSchema = z.strictObject({
+  id: metricKey,
+  view: metricKey,
+  when: z.enum(['above', 'atLeast']),
+  threshold: scalar,
+  once: z.boolean().default(false),
+  cooldown: duration.default(0),
+})
 export const metricsSchema = z.strictObject({
   version: z.literal(1),
   clock: z.enum(['simulation', 'wall']),
@@ -84,17 +93,26 @@ export const metricsSchema = z.strictObject({
   ]),
   instruments: z.array(instrumentSchema).min(1).max(256),
   views: z.array(viewSchema).max(256).default([]),
+  alerts: z.array(alertSchema).max(256).default([]),
 })
 export type MetricProgram = z.input<typeof metricsSchema>
 export type MetricIR = z.output<typeof metricsSchema>
 
-export const writeSchema = z.strictObject({
+export const observationSchema = z.strictObject({
   kind: z.enum(['increment', 'set', 'observe']),
   metric: metricKey,
   labels: labelsSchema.default({}),
   value: scalar,
 })
+export const markSchema = z.strictObject({
+  kind: z.literal('mark'),
+  name: metricKey,
+  generation: z.int().positive(),
+})
+export const writeSchema = z.discriminatedUnion('kind', [observationSchema, markSchema])
 export type MetricWrite = z.input<typeof writeSchema>
+export type Mark = z.output<typeof markSchema>
+export const mark = (name: string, generation: number): Mark => ({ kind: 'mark', name, generation })
 type Target = string | { id: string }
 const name = (metric: Target) => (typeof metric === 'string' ? metric : metric.id)
 export const increment = (metric: Target, labels: Labels = {}, value = 1): MetricWrite => ({

@@ -2,7 +2,9 @@ import { checkTree, freeze } from '../declarations.js'
 import { id } from '../identifier.js'
 import { asIssue, attempt, EngineFault, issue } from '../result.js'
 import { receivers } from '../subscription.js'
-import { linkQueries, type MetricValue, type MetricValues } from './query.js'
+import { linkQueries, type MetricValue, type MetricValues, type Baselines } from './query.js'
+import { linkAlerts, type MetricEvent, type Fired } from './alerts.js'
+export type { MetricEvent } from './alerts.js'
 import {
   invalid,
   metricsSchema,
@@ -22,6 +24,7 @@ export {
   increment,
   setGauge,
   observe,
+  mark,
   metricsSchema,
   instrumentSchema,
   writeSchema,
@@ -40,21 +43,25 @@ export type MetricUpdate = Readonly<{
   changed: readonly string[]
   values: MetricValues
   previous: MetricValues
+  events: readonly MetricEvent[]
 }>
 
 const batch = writeSchema.array().max(65536)
 function create(
   ir: MetricIR,
   owner: string,
-  evaluate: ReturnType<typeof linkQueries>,
+  { evaluate, capture }: ReturnType<typeof linkQueries>,
+  transition: ReturnType<typeof linkAlerts>,
   saved?: MetricSnapshot,
 ) {
   id.parse(owner)
   const data = channels(ir)
-  if (saved) load(data, saved)
+  let baselines: Baselines = new Map(),
+    fired: Fired = new Map()
+  if (saved) load(data, saved, baselines, fired)
   let tick = saved?.tick ?? 0,
     disposed = false
-  let state = evaluate(data, tick),
+  let state = evaluate(data, tick, baselines),
     notifying = false
   const listeners = receivers<[MetricUpdate]>()
   const closed = receivers<[]>()
@@ -82,16 +89,28 @@ function create(
       tick = at
       return
     }
-    state = transaction(data, at, writes, () =>
-      evaluate(data, at, state, new Set(writes.map((w) => w.metric))),
+    const nextBases = new Map(baselines)
+    const dirty = new Set(writes.flatMap((w) => (w.kind === 'mark' ? [] : [w.metric])))
+    const { next, history, events } = transaction(
+      data,
+      at,
+      writes,
+      () => {
+        const next = evaluate(data, at, nextBases, state, dirty)
+        return { next, ...transition(at, previous, next.values, baselines, nextBases, fired) }
+      },
+      (mark, path) => capture(data, at, nextBases, mark, path),
     )
+    state = next
+    baselines = nextBases
+    fired = history
     tick = at
     const { values } = state
     const changed = Object.keys(values).filter((key) => values[key] !== previous[key])
-    if (!changed.length) return
+    if (!changed.length && !events.length) return
     notifying = true
     try {
-      listeners.deliver(freeze({ tick, values, previous, changed }))
+      listeners.deliver(freeze({ tick, values, previous, changed, events }))
     } catch (error) {
       throw new EngineFault(
         issue('metrics.notify', {
@@ -119,9 +138,19 @@ function create(
       return state.values
     },
     read,
+    lastEvent(key: string) {
+      active()
+      if (!ir.alerts.some((r) => r.id === key)) invalid('alert', ['alerts'], { key })
+      return fired.get(key) ?? null
+    },
+    baseline(key: string) {
+      active()
+      if (!ir.views.some((v) => v.id === key && v.since)) invalid('baseline', ['views'], { key })
+      return baselines.get(key) ?? null
+    },
     snapshot() {
       active()
-      return save(ir, data, owner, tick)
+      return save(ir, data, owner, tick, baselines, fired)
     },
     observe: listen,
     subscribe(key: string, fn: (value: MetricValue, previous: MetricValue) => void) {
@@ -164,13 +193,14 @@ export function compileMetrics(source: unknown) {
   checkTree(source)
   const ir = freeze(metricsSchema.parse(source))
   const evaluate = linkQueries(ir, channels(ir))
+  const transition = linkAlerts(ir)
   function restore(source: unknown) {
     const saved = parseSnapshot(ir, source)
-    return create(ir, saved.owner, evaluate, saved)
+    return create(ir, saved.owner, evaluate, transition, saved)
   }
   return Object.freeze({
     ir,
-    create: (owner: string) => create(ir, owner, evaluate),
+    create: (owner: string) => create(ir, owner, evaluate, transition),
     restore,
     tryRestore: (source: unknown) => attempt(() => restore(source), 'validation', 'metrics.snapshot'),
   })

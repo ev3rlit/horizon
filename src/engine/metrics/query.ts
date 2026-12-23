@@ -4,11 +4,14 @@ import { read } from '../composition/record-language.js'
 import { sum, count, avg, min, max, reduce } from '../composition/aggregation.js'
 import { freeze } from '../declarations.js'
 import { isTemperature } from '../units/catalog.js'
-import { invalid, interval, type MetricIR } from './schema.js'
+import { invalid, interval, type MetricIR, type Mark } from './schema.js'
+import type { SourcePath } from '../result.js'
 import type { Channels, Sample } from './storage.js'
 
 export type MetricValue = number | null
 export type MetricValues = Readonly<Record<string, MetricValue>>
+export type Baseline = Readonly<{ view: string; generation: number; tick: number; total: number }>
+export type Baselines = Map<string, Baseline>
 type View = MetricIR['views'][number]
 type Reading = { value: MetricValue; due: number }
 export type QueryState = {
@@ -81,7 +84,8 @@ export function linkQueries(ir: MetricIR, channels: Channels) {
     if ((op === 'quantile') !== (view.quantile !== undefined))
       invalid('quantile', [...path, 'quantile'], {}, 'compile')
     if (
-      ((op === 'rate' || op === 'increase') && (!width || spec.kind !== 'counter')) ||
+      (view.since && (width || op !== 'increase')) ||
+      ((op === 'rate' || op === 'increase') && ((!width && !view.since) || spec.kind !== 'counter')) ||
       (op === 'delta' && (!width || spec.kind !== 'gauge' || filter.length !== spec.labels.length)) ||
       (!width && (spec.kind === 'histogram' || spec.kind === 'summary')) ||
       (op === 'sum' && spec.unit && isTemperature(spec.unit))
@@ -123,11 +127,22 @@ export function linkQueries(ir: MetricIR, channels: Channels) {
         invalid('overflow', path, { id })
       return { value, due }
     }
-    return { id, metric, evaluate }
+    return { id, metric, evaluate, since: view.since }
   })
-  return function evaluate(
+  function capture(data: Channels, tick: number, baselines: Baselines, mark: Mark, path: SourcePath) {
+    const targets = views.filter((view) => view.since === mark.name)
+    if (!targets.length) invalid('mark', path, { name: mark.name })
+    for (const view of targets) {
+      const old = baselines.get(view.id)
+      if (old && old.generation >= mark.generation) invalid('generation', path, { name: mark.name })
+      const total = view.evaluate(data, tick).value!
+      baselines.set(view.id, freeze({ view: view.id, generation: mark.generation, total, tick }))
+    }
+  }
+  function evaluate(
     data: Channels,
     tick: number,
+    baselines: Baselines,
     previous?: QueryState,
     dirty?: ReadonlySet<string>,
   ): QueryState {
@@ -140,6 +155,14 @@ export function linkQueries(ir: MetricIR, channels: Channels) {
       next = Math.min(next, r.due)
     }
     const values = Object.fromEntries([...readings].map(([key, entry]) => [key, entry.value]))
+    for (const view of views)
+      if (view.since) {
+        const base = baselines.get(view.id)
+        const value = values[view.id]!
+        if (base && base.total > value) invalid('baseline', ['baselines', view.id])
+        values[view.id] = base ? value - base.total : null
+      }
     return { readings, values: freeze(values), nextTick: next <= lastSimulationTick ? next : null }
   }
+  return { capture, evaluate }
 }
