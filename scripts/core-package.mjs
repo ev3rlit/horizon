@@ -47,6 +47,7 @@ try {
     'cloud-light.mjs',
     'compile.mjs',
     'headless.mjs',
+    'metrics/headless.mjs',
     'multi-world-runtime/headless.mjs',
     'multi-world-runtime/project.yaml',
   ])

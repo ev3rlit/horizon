@@ -172,7 +172,13 @@ try {
     'cloud-light.mjs',
     'compile.mjs',
     'headless.mjs',
+    'metrics',
+    'multi-world-runtime',
   ])
+  const metrics = JSON.parse(run(join('node_modules', name, 'examples', 'metrics', 'headless.mjs')))
+  assert.deepEqual(metrics.hunt, { lifetime: 48, progress: 30, grants: 1 })
+  assert.deepEqual(metrics.menuUpdates, [[8], [8], [8]])
+  assert.deepEqual(metrics.dps, [[0, 0], [10, 20], [12, 30], [15, 10], [17, 0]])
   await writeFile(
     join(root, 'start.mjs'),
     `
