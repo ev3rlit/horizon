@@ -1,0 +1,32 @@
+version: 1
+definitions:
+  - id: orchard
+    clock: { hz: 60 }
+    game: &realm
+      version: 1
+      systems: []
+      entities:
+        - kind: entity
+          id: Gate
+          components:
+            - { kind: component, id: visits, initial: 0 }
+            - { kind: component, id: beat, initial: 0 }
+          rules:
+            - kind: when
+              trigger: { kind: every, period: 2 }
+              effects:
+                - { kind: increment, target: { kind: ref, component: beat }, value: 1 }
+            - kind: when
+              trigger: { kind: event, name: depart }
+              effects: [{ kind: emit, name: crossing, value: 1 }]
+            - kind: when
+              trigger: { kind: event, name: enter }
+              effects:
+                - { kind: increment, target: { kind: ref, component: visits }, value: 1 }
+                - { kind: emit, name: arrived, value: 1 }
+  - id: lagoon
+    clock: { hz: 30, scale: 0.75 }
+    game: *realm
+routes:
+  - { id: moonward, from: orchard, to: lagoon, output: crossing, event: enter, target: Gate }
+  - { id: sunward, from: lagoon, to: orchard, output: crossing, event: enter, target: Gate }
