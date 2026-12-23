@@ -31,42 +31,28 @@ try {
   // Local file storage may be unavailable. The current tab can still save.
 }
 
-// Reconstruct the event list from the restored traces, never a second mutable
-// event log. Coalesce observations made at a single simulation instant.
+let refreshHistoryAt = 0
 function history() {
-  const changes = new Map<number, Record<string, number>>()
-  for (const key of ['dps', 'damage', 'quest']) {
-    for (const { tick, value } of screen.recording(key)) {
-      let row = changes.get(tick)
-      if (!row) changes.set(tick, (row = {}))
-      row[key] = value ?? 0
-    }
-  }
-  const rows = []
-  let dps = 0,
-    damage = 0,
-    quest = 0
-  for (const [tick, row] of [...changes].sort(([a], [b]) => a - b)) {
-    const hit = (row.damage ?? damage) - damage
-    const kills = (row.quest ?? quest) - quest
-    dps = row.dps ?? dps
-    damage = row.damage ?? damage
-    quest = row.quest ?? quest
-    const name =
-      tick === 0
-        ? '퀘스트 수락'
-        : hit
-          ? '피해 +' + number(hit)
-          : kills
-            ? '고블린 ' + kills + '마리 처치'
-            : '피해 만료'
-    const kind = hit ? 'hit' : kills || !tick ? 'quest' : 'expired'
-    rows.push(
-      `<tr data-kind="${kind}"><td>${seconds(tick)}</td><td>${name}</td><td>${number(damage)}</td><td>${number(dps)}</td><td>${quest} / 30</td></tr>`,
-    )
-  }
+  const { rows, refreshAt } = screen.recent()
+  refreshHistoryAt = refreshAt
+  const display = (n: number | null) => (n === null ? '—' : number(n))
   byId('rows').innerHTML =
-    rows.slice(-5).reverse().join('') || '<tr><td colspan="5">최근 10분 동안 변화가 없습니다.</td></tr>'
+    rows
+      .map(({ tick, damage, dps, quest }) => {
+        const labels: string[] = []
+        if (!tick) labels.push('퀘스트 수락')
+        else {
+          if (damage.changed)
+            labels.push(damage.delta === null ? '피해 발생' : '피해 +' + number(damage.delta))
+          else if (dps.changed) labels.push('피해 만료')
+          if (quest.changed) labels.push(quest.delta === null ? '고블린 처치' : '처치 +' + quest.delta)
+        }
+        const kind =
+          !tick || (quest.changed && !damage.changed) ? 'quest' : damage.changed ? 'hit' : 'expired'
+        const count = quest.value === null ? '—' : quest.value + ' / 30'
+        return `<tr data-kind="${kind}"><td>${seconds(tick)}</td><td>${labels.join(' · ')}</td><td>${display(damage.value)}</td><td>${display(dps.value)}</td><td>${count}</td></tr>`
+      })
+      .join('') || '<tr><td colspan="5">최근 10분 동안 변화가 없습니다.</td></tr>'
 }
 let last = screen.read()
 let forecast: ReturnType<typeof screen.forecast> = []
@@ -87,6 +73,7 @@ function render(force = false) {
   byId('deadline').textContent = next === null ? '없음' : seconds(next)
   if (changed) forecast = screen.forecast()
   chart.draw(tick, screen.recording('dps'), forecast)
+  if (changed || tick >= refreshHistoryAt) history()
   if (!changed) return
   byId('damage').textContent = number(damage)
   byId('dps').textContent = number(dps)
@@ -102,7 +89,6 @@ function render(force = false) {
   button('finish')
     .querySelector('use')!
     .setAttribute('href', completion ? '#check' : '#cross')
-  history()
 }
 function animate(time: number) {
   const delta = Math.max(0, time - previous)

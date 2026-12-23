@@ -31,6 +31,7 @@ test('offline encounter is responsive, binds a real clock and restores a saved g
     assert.deepEqual(issues, [])
     assert.deepEqual(await values(), ['12.0', '30', '150', '12'])
     assert.equal(await button('restore').isDisabled(), true)
+    assert.match(await text('rows'), /피해 \+100 · 처치 \+12/)
     await mkdir(join(root, 'browser'), { recursive: true })
     for (const [width, height] of [
       [1440, 960],
@@ -93,6 +94,7 @@ test('offline encounter is responsive, binds a real clock and restores a saved g
     assert.deepEqual(await values(), ['12.0', '30', '150', '12'])
     assert.equal(await button('one').isEnabled(), true)
     await click('sword')
+    assert.match(await text('rows'), /피해 \+150/)
     await click('bow')
     assert.deepEqual(await values(), ['12.2', '60', '300', '12'])
     await click('save')
@@ -115,6 +117,16 @@ test('offline encounter is responsive, binds a real clock and restores a saved g
     assert.equal(await text('quest'), '30')
     await click('restore')
     assert.deepEqual(await values(), ['12.2', '60', '300', '12'])
+    await page.evaluate(() => {
+      const key = 'everlight.metrics.forest.v1'
+      const json = localStorage.getItem(key)
+      localStorage.setItem(key, json.replace('"owner":"Ranger"', '"owner":"Mage"'))
+    })
+    await page.reload()
+    await click('step')
+    await click('restore')
+    assert.deepEqual(await values(), ['13.0', '30', '150', '12'])
+    assert.match(await text('notice'), /현재 상태를 유지/)
     assert.deepEqual(issues, [])
     console.log(browser.version(), join(root, 'browser'))
   } finally {

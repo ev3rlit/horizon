@@ -2,6 +2,42 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { openBattle } from '../examples/metrics/battle'
 
+test('recent changes coalesce same-tick writes and never invent deltas for evicted samples', () => {
+  const live = openBattle()
+  try {
+    live.strike(100)
+    const first = live.recent()
+    assert.equal(first.rows.length, 3)
+    assert.equal(first.refreshAt, 600e6)
+    assert.equal(first.rows[0].damage.delta, 150)
+    assert.equal(first.rows[1].damage.delta, 100)
+    assert.equal(first.rows[1].quest.delta, 12)
+    live.reset()
+    for (let i = 0; i < 600; i++) live.step()
+    const idle = live.recent()
+    assert.equal(idle.rows.length, 2)
+    assert.equal(idle.rows[0].damage.value, 150)
+    assert.equal(idle.rows[0].quest.value, 12)
+    assert.equal(idle.refreshAt, 615e6)
+    live.hunt()
+    live.strike(100)
+    const late = live.recent()
+    assert.deepEqual(late.rows[0].damage, { value: 250, changed: true, delta: null })
+    assert.deepEqual(late.rows[1].quest, { value: 13, changed: true, delta: null })
+    assert.equal(late.rows[1].damage.value, null)
+    const saved = live.save()
+    live.strike(50)
+    assert.equal(live.recent().rows[0].damage.delta, 50)
+    live.restore(saved)
+    assert.deepEqual(live.recent(), late)
+    for (let i = 0; i < 605; i++) live.step()
+    assert.deepEqual(live.recent(), { rows: [], refreshAt: Infinity })
+    assert.equal(live.read().damage, 250)
+  } finally {
+    live.close()
+  }
+})
+
 test('idle predictions match future expirations without affecting the running world or save', () => {
   const live = openBattle()
   try {

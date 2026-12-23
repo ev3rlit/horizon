@@ -15,10 +15,12 @@ import {
   counter,
   metricProcessor,
   metricSnapshotSchema,
+  type MetricReader,
 } from '../../src/engine/metrics/index.js'
 import { compileWorlds, type WorldHandle } from '../../src/engine/worlds/index.js'
 
 const hz = 10
+const retention = 600
 const fields = ['damage', 'dps', 'lifetime', 'quest']
 const screens = compileContexts({
   version: 1,
@@ -46,7 +48,7 @@ const hunt = metricProcessor().declare({
       { id: 'quest', metric: 'defeats', op: 'increase', since: 'accepted' },
     ],
     alerts: [{ id: 'completed', view: 'quest', when: 'atLeast', threshold: 30, once: true }],
-    recordings: fields.map((view) => ({ view, retention: 600, maxSamples: 2048 })),
+    recordings: fields.map((view) => ({ view, retention, maxSamples: 2048 })),
   },
   collectors: [
     { output: 'hit', write: { kind: 'increment', metric: 'hits', value: 'output' } },
@@ -70,6 +72,44 @@ const plan = compileWorlds({
   version: 1,
   definitions: [{ id: 'forest', game: encounter, clock: { hz } }],
 })
+
+// Walk the three bounded traces backwards, merging writes at the same instant.
+// The current value survives eviction. A previous value outside the retained
+// history is unknown, so we must not report the whole total as one new hit.
+function recentChanges(reader: MetricReader) {
+  let refreshAt = Infinity
+  function trace(view: string) {
+    const points = reader.recording(view)
+    let index = points.length - 1
+    let current = reader.read(view)
+    if (points.length) refreshAt = Math.min(refreshAt, points[0].tick + retention * 1e6)
+    return {
+      get tick() {
+        return points[index]?.tick ?? -1
+      },
+      take(at: number) {
+        const value = current
+        const changed = points[index]?.tick === at
+        if (changed) {
+          while (points[index]?.tick === at) index--
+          current = points[index]?.value ?? null
+        }
+        const delta = value === null || current === null ? null : value - current
+        return { value, changed, delta }
+      },
+    }
+  }
+  const damage = trace('damage'),
+    dps = trace('dps'),
+    quest = trace('quest')
+  const rows = []
+  while (rows.length < 5) {
+    const tick = Math.max(damage.tick, dps.tick, quest.tick)
+    if (tick < 0) break
+    rows.push({ tick, damage: damage.take(tick), dps: dps.take(tick), quest: quest.take(tick) })
+  }
+  return { rows, refreshAt }
+}
 
 export function openBattle() {
   const live = plan.create()
@@ -119,6 +159,7 @@ export function openBattle() {
       }
     },
     recording: (view: string) => reader.recording(view),
+    recent: () => recentChanges(reader),
     forecast() {
       // Replay in an isolated prediction world. Advances there never reach the HUD,
       // the saved history, or the live world's subscribers.
