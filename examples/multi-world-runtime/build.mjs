@@ -14,11 +14,14 @@ for (const [file, ext] of [
   ['project.yaml', 'yaml'],
 ])
   await cp(resolve(source, 'portals', file), resolve(outdir, 'portals.' + ext))
+await cp(resolve(source, 'lab/index.html'), resolve(outdir, 'lab.html'))
+await cp(resolve(source, 'lab/style.css'), resolve(outdir, 'lab.css'))
 await build({
   absWorkingDir: source,
   entryPoints: {
     game: 'main.ts',
     portals: 'portals/main.ts',
+    lab: 'lab/main.ts',
     'world-worker': fileURLToPath(import.meta.resolve('everlight-engine/worlds/web-worker')),
   },
   format: 'esm',

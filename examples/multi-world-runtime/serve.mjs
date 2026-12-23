@@ -210,14 +210,18 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   process.on('SIGINT', stop)
   process.on('SIGTERM', stop)
   process.on('SIGHUP', stop)
-  const standalone = process.argv.includes('--portals')
+  const lab = process.argv.includes('--lab')
+  const standalone = lab || process.argv.includes('--portals')
   const host = await serveWorlds({ port: Number(process.env.WORLD_PORT ?? 0), standalone })
   const portals = '두 세계의 문 · 포탈 데모 ' + host.url.href + 'portals.html'
-  if (standalone) console.log(portals)
+  const laboratory = '멀티월드 실험실 ' + host.url.href + 'lab.html'
+  if (lab) console.log(laboratory)
+  else if (standalone) console.log(portals)
   else {
     console.log('전투와 장비 창을 먼저 엽니다. ' + host.url.href)
     console.log('같은 실행을 에디터로 봅니다. ' + host.url.href + 'editor/?sample=worlds')
     console.log(portals)
+    console.log(laboratory)
     console.log(
       'node artifacts/cli/dist/everlight.mjs list live-worlds --live ' + host.session + ' --json',
     )
