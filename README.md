@@ -59,6 +59,8 @@ const footsteps = game(
 
 [합성 사용 가이드](docs/composition.ko.md) · [11개 월드의 선언](works/) · [공유 날씨 규칙](works/weather.ts) · [YAML 게임 예제](works/expedition.compose.yaml) · [게임 스키마](docs/game.schema.json)
 
+[선언형 공개 API](docs/features/declaration-api/README.md)에서는 같은 방을 60Hz와 30Hz로 실행하고 한쪽만 멈춰 10틱을 진행합니다. [JSON 프로젝트](examples/multi-world-runtime/room.runtime.json)와 [연산·변경·조회 예제](examples/multi-world-runtime/room.requests.json)를 SDK, CLI와 MCP에서 함께 사용할 수 있습니다.
+
 `npm run studio`에서 **I → 합성 → 최대 변화로 이동**을 선택하세요. 같은 구도에서 조명과 구름 변화를 비교하고, 시간축에 입력을 추가하거나 규칙을 편집할 수 있습니다. `npm run -s game:inspect -- --catalog`로 도구에 공개한 기능과 입력 스키마를 조회합니다.
 
 [시간과 게임 데이터 가이드](docs/time-and-data.ko.md)에서 `everlight-engine/time`의 달력과 배율 시계, `everlight-engine/game-data`의 카탈로그와 관계 조회를 다룹니다. 11개 작품의 [날씨 CSV](works/data/source/fronts.csv)와 [공통 효과 JSON](works/data/source/cycles.json)을 수정한 뒤 `npm run worlds:compose`로 다시 만듭니다. 데이터 제작에는 Go 1.26.3을 사용합니다. 완성된 월드 재생에는 Go가 필요하지 않습니다.

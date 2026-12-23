@@ -6,16 +6,20 @@ import { readFile, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { WebSocket } from 'ws'
 import { parse } from 'yaml'
-import { compileWorlds, manageWorlds } from 'everlight-engine/worlds'
+import { runtime, world, random, snapshot, sequence } from 'everlight-engine'
 import { serveWorlds } from '../examples/multi-world-runtime/serve.mjs'
 
 // Simulate only the two transport peers here. The production-browser suite
 // sends the same packets from real game and editor pages.
-const project = compileWorlds(parse(await readFile('examples/multi-world-runtime/project.yaml', 'utf8')))
-const live = project.create()
-const h = live.instantiate('battle', 'game', 71)
-live.start(h)
-const manager = manageWorlds(live)
+const source = parse(await readFile('examples/multi-world-runtime/project.yaml', 'utf8'))
+const project = runtime.from(
+  { ...source, routes: [] },
+  world.instance('game', 'battle', random.seed(71)),
+)
+const session = runtime.run(project)
+const live = runtime.host(session)
+const h = live.list()[0]
+const manager = runtime.manage(session)
 const host = await serveWorlds()
 const origin = host.url.origin
 const url = origin.replace('http:', 'ws:') + '/bridge/'
@@ -95,6 +99,30 @@ try {
   assert.equal(equipped.values['Knight.equipped'], 1)
   assert.deepEqual(await cli('snapshot', 'live-world', 'game@1'), saved)
 
+  const pinned = world.ref(h.id, h.generation)
+  assert.equal((await cli('observe', 'live-world', '--read-only')).revision, 0)
+  const edit = await cli('apply', 'live-world', '--file', '-', {
+    baseRevision: 0,
+    patch: [
+      { op: 'replace', path: '/instances/game/state', value: 'paused' },
+      { op: 'replace', path: '/instances/game/clock/hz', value: 30 },
+    ],
+  })
+  assert.equal(edit.revision, 1)
+  assert.equal(manager.frame().declaration.revision, 1)
+  await cli(
+    'execute',
+    'live-world',
+    '--file',
+    '-',
+    sequence(world.step(pinned, 3), snapshot.capture(pinned, 'edited')),
+  )
+  assert.equal(manager.saved('edited').clock.steps, 16)
+  const checked = await cli('query', 'live-world', '--read-only', '--file', '-', world.inspect(pinned))
+  assert.equal(checked.clock.hz, 30)
+  assert.equal(checked.steps, 16)
+  assert.deepEqual(checked, live.inspect(h))
+
   // Disconnect the owner mid-command. Neither the pending operation nor
   // the editor selection may silently move to another game tab.
   main.off('message', respond)
@@ -128,7 +156,7 @@ try {
   )
 } finally {
   await host.close()
-  live.close()
+  runtime.close(session)
 }
 
 await assert.rejects(stat(host.session), { code: 'ENOENT' })

@@ -2,6 +2,7 @@
 
 | 피처 | 문서의 범위 |
 | --- | --- |
+| [선언형 공개 API](declaration-api/README.md) | 월드 정의·목표 상태·연산·조회를 데이터로 구성하고 SDK, CLI, MCP와 에디터에서 함께 사용한다. [제안서](declaration-api/proposal.ko.md) · [공개 API 분류표](declaration-api/public-api.json) · [측정과 검증](declaration-api/measurements.ko.md) |
 | [Entity Modeling Language](entity-modeling-language/README.md) | **엔진 핵심 피처 설계안**. 스키마와 인스턴스를 분리하고 상태·관계·연산을 합성한다. [리팩토링 계획](entity-modeling-language/refactoring.ko.md) · [선언 예제와 완료 기준](entity-modeling-language/development.ko.md) · [Persistent 리팩토링 프롬프트](../entity-modeling-refactoring-prompt.ko.md) |
 | [선언형 집계와 반응형 질의](aggregation/README.md) | **엔진 핵심 피처**. 엔티티·관계·레코드를 그룹별로 집계하고 그 결과를 다른 질의, 게임 규칙, UI에서 재사용한다. [Saltwake 적용 예제](../../examples/saltwake/game.ts) · [집계 검증](../../tests/composition-aggregation.test.ts) |
 | [메트릭 시스템](metrics/README.md) | **엔진 핵심 피처**. 확정된 게임 사건에서 퀘스트 진행도와 시간 구간별 DPS를 계산하고, 월드 복원과 화면 구독을 연결한다. [실행 예제](../../examples/metrics/headless.mjs) · [공개 API](metrics/api.ko.md) · [제안서](metrics/proposal.ko.md) |

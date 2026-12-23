@@ -1,5 +1,7 @@
 # Everlight Engine Core · v0.2.0
 
+여러 게임 월드를 함께 실행하려면 [선언형 공개 API](features/declaration-api/README.md)에서 시작하세요. `everlight-engine`의 `runtime`, `world`, `entity`, `component`로 만든 프로젝트를 JSON으로 저장하고 CLI와 `everlight-mcp`에서 검증할 수 있습니다.
+
 게임 규칙과 시간축은 `everlight-engine/composition`에서 가져옵니다. [함수 합성 사용 가이드](composition.ko.md)의 첫 예제는 로컬 패키지만 설치해도 실행할 수 있습니다.
 
 데스크톱 UI와 GPU 백엔드에 독립적인 ESM 라이브러리입니다. 데이터 검증에 Zod, 오류 위치에 jsonc-parser, 달력 계산에 temporal-polyfill을 사용합니다. `everlight-engine/authoring`과 `everlight-inspect`에서만 YAML 파서를 사용합니다. npm에 게시하지 않는 로컬 패키지입니다. 저장소에서 `npm run package:core`를 실행하고 `artifacts/`에 만들어진 파일을 사용할 프로젝트로 복사하세요.

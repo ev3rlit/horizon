@@ -9,6 +9,14 @@ import { trialTraceSchema } from '../trials/schema.js'
 import type { Part } from '../composition/dsl.js'
 import { recordingSchema, type Recording } from '../composition/recording.js'
 import {
+  declarationSchema,
+  operationSchema,
+  worldRefSchema,
+  type Declaration,
+  type Operation,
+  type WorldRef,
+} from '../declaration/schema.js'
+import {
   conditionSchema,
   expressionSchema,
   gameSchema,
@@ -87,22 +95,51 @@ const calculation = z.strictObject({
     .max(256),
   checks: z.array(calculationCheck).min(1).max(256),
 })
+// A test owns a fresh session. The observation target is an authored ID,
+// never a capability borrowed from an existing host.
+const project: z.ZodType<Declaration> = declarationSchema
+const setup = z.strictObject({ project, target: worldRefSchema.omit({ generation: true }) })
+const runtime = z.strictObject({
+  kind: z.literal('runtime.test'),
+  id,
+  given: setup,
+  when: operationSchema,
+  checks: z.array(final).min(1).max(256),
+})
 export const testSuiteSchema = z.strictObject({
   version: z.literal(1),
   kind: z.literal('tests'),
   tests: z
-    .array(z.discriminatedUnion('kind', [world, calculation]))
+    .array(z.discriminatedUnion('kind', [world, calculation, runtime]))
     .min(1)
     .max(2048),
 })
 export type WorldTest = z.infer<typeof world>
 export type CalculationTest = z.infer<typeof calculation>
-export type TestDefinition = WorldTest | CalculationTest
+export type RuntimeTest = z.infer<typeof runtime>
+export type TestDefinition = WorldTest | CalculationTest | RuntimeTest
 export type TestSuite = z.infer<typeof testSuiteSchema>
 export type TestCheck = z.infer<typeof check>
 
 export const stage = (id: string, value: Expression) => ({ id, value })
 export const expect = (condition: Condition): z.infer<typeof final> => ({ kind: 'expect', condition })
+export function given(project: Declaration, target: WorldRef): RuntimeTest['given'] {
+  walkData([project, target])
+  return freeze(setup.parse({ project, target }))
+}
+export function when(operation: Operation): Operation {
+  walkData(operation)
+  return freeze(operationSchema.parse(operation))
+}
+export function define(
+  id: string,
+  given: RuntimeTest['given'],
+  when: Operation,
+  ...checks: Part<RuntimeTest['checks'][number]>[]
+): RuntimeTest {
+  walkData([given, when, checks])
+  return freeze(runtime.parse({ kind: 'runtime.test', id, given, when, checks: checks.flat() }))
+}
 export const expectStage = (stage: string, condition: Condition): z.infer<typeof intermediate> => ({
   kind: 'stage',
   stage,

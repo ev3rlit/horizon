@@ -3,11 +3,11 @@ import {
   findNodeAtOffset,
   getNodePath,
   parseTree,
-  visit,
   type Node,
   type ParseError,
 } from 'jsonc-parser'
 import { isNode, isMap, isSeq, isScalar, parseDocument, visit as walk } from 'yaml'
+import { readJSON } from './json-source.js'
 import type { SourcePath } from './result.js'
 
 export type Span = [start: number, end: number]
@@ -42,26 +42,10 @@ export function sourceText(text: string, format: Format) {
   const json = text.slice(bom)
   let tree: Node | undefined, syntax: Span | undefined
   let yaml: ReturnType<typeof parseDocument> | undefined
-  function readJSON() {
-    const value: unknown = JSON.parse(json)
-    const keys: Set<string>[] = []
-    visit(json, {
-      onObjectBegin() {
-        keys.push(new Set())
-      },
-      onObjectProperty(key, offset, length, line, column) {
-        const names = keys[keys.length - 1]
-        if (names.has(key)) {
-          syntax = [offset + bom, offset + bom + length]
-          throw new SyntaxError('JSON ' + (line + 1) + '행 ' + (column + 1) + '열 · 중복 키 ' + key)
-        }
-        names.add(key)
-      },
-      onObjectEnd() {
-        keys.pop()
-      },
+  function readDocument() {
+    return readJSON(text, (span) => {
+      syntax = span
     })
-    return value
   }
   function readYAML(): unknown {
     const doc = (yaml = parseDocument(text, { schema: 'core', uniqueKeys: true, stringKeys: true }))
@@ -135,7 +119,7 @@ export function sourceText(text: string, format: Format) {
     }
     return syntax ?? [0, 0]
   }
-  return { read: format === 'json' ? readJSON : readYAML, range, invalid, token }
+  return { read: format === 'json' ? readDocument : readYAML, range, invalid, token }
 }
 
 /** Line and column are one based, offsets and columns use UTF-16 code units

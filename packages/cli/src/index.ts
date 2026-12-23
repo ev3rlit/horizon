@@ -64,6 +64,7 @@ import { ui } from './ui.js'
 import { localization } from './context-tools.js'
 import { networkResources } from './network.js'
 import { project } from './project.js'
+import { runtimeResource } from './runtime-project.js'
 import { catalog } from './query.js'
 import { sessionResources } from './sessions.js'
 import { worldResources } from './world.js'
@@ -136,6 +137,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...coordinates,
     routes,
     project,
+    runtimeResource,
     catalog,
     ...declarations,
     recording,

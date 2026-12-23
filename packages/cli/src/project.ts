@@ -1,3 +1,5 @@
+import * as runtime from '../../../src/engine/declaration/index.js'
+import { isRuntime, validateRuntime } from './runtime-project.js'
 import { z } from 'zod'
 import { declarationSource, EngineFault, serializeWorld, worldSchema, type World } from './core.js'
 import { manifestName, manifestSchema, readManifest, verifyManifest } from './manifest.js'
@@ -151,10 +153,12 @@ export const project: Resource = {
     operation({
       ...readFile,
       verb: 'validate',
-      summary: 'Validate a recipe or a folder manifest and its relative declarations',
+      summary: 'Validate a runtime, recipe or folder manifest and its relative declarations',
       args: z.strictObject({ ...source, passThrough }),
       result: z.union([
         summary.extend({ valid: z.literal(true) }),
+        z.strictObject({ valid: z.literal(true), hash: z.string(), instances: z.array(z.string()) }),
+        z.object({ kind: z.literal('runtime') }).catchall(z.json()),
         projectSchema,
         z.strictObject({ valid: z.literal(true), manifest: manifestSchema }),
         manifestSchema,
@@ -180,17 +184,28 @@ export const project: Resource = {
             )
           return args.passThrough ? checked.value : { valid: true, manifest: checked.value }
         }
-        const data = projectWorld(await readSource(env, args))
+        const source = await readSource(env, args)
+        if (isRuntime(source.value)) {
+          const report = source.interpret(validateRuntime)
+          return args.passThrough ? source.value : report
+        }
+        const data = projectWorld(source)
         return args.passThrough ? data.project : { ...data.summary, valid: true }
       },
     }),
     operation({
       ...readFile,
       verb: 'compile',
-      summary: 'Lower project fragments into a standalone engine world',
+      summary: 'Compile a runtime declaration or lower a recipe into an engine world',
       args: z.strictObject({ ...source, passThrough }),
-      result: worldSchema,
-      run: async ({ env }, args) => projectWorld(await readSource(env, args)).world,
+      result: z.union([
+        worldSchema,
+        z.strictObject({ ir: z.json(), hash: z.string(), dependencies: z.array(z.json()) }),
+      ]),
+      async run({ env }, args) {
+        const input = await readSource(env, args)
+        return isRuntime(input.value) ? input.interpret(runtime.compile) : projectWorld(input).world
+      },
     }),
   ],
 }

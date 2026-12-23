@@ -4,7 +4,8 @@
   "description": "Everlight Engine · Photorealistic environments and cinematic lighting",
   "main": "desktop/main.cjs",
   "bin": {
-    "everlight-data": "./scripts/game-data.mjs"
+    "everlight-data": "./scripts/game-data.mjs",
+    "everlight-mcp": "./scripts/runtime-mcp.mjs"
   },
   "imports": {
     "#deformation": "./packages/terrain-deformation/src/index.ts",
@@ -69,6 +70,9 @@
     "test:network:browser": "node --import tsx tests/network-browser.mjs",
     "test:persistence:browser": "node tests/persistence-browser.mjs",
     "test:streaming:browser": "node --import tsx tests/streaming-browser.mjs",
+    "check:public-api": "node scripts/public-api.mjs",
+    "bench:declaration": "npm run build:core && node --expose-gc tests/multi-world-declaration-bench.mjs",
+    "test:declaration": "npm run build:core && npm --prefix packages/cli run build && node --import tsx --test tests/multi-world-declaration*.test.ts && node --import tsx tests/multi-world-interfaces.mjs",
     "test:world-runtime": "node --import tsx --test tests/multi-world*.test.ts",
     "test:world-runtime:all": "node tests/multi-world-acceptance.mjs",
     "sample:world-runtime": "npm run build:core && node examples/multi-world-runtime/headless.mjs",
@@ -307,6 +311,62 @@
   },
   "private": true,
   "exports": {
+    ".": {
+      "types": "./dist/core/public.d.ts",
+      "import": "./dist/core/public.js"
+    },
+    "./runtime": {
+      "types": "./dist/core/declaration/index.d.ts",
+      "import": "./dist/core/declaration/index.js"
+    },
+    "./world": {
+      "types": "./dist/core/declaration/world.d.ts",
+      "import": "./dist/core/declaration/world.js"
+    },
+    "./entity": {
+      "types": "./dist/core/declaration/entity.d.ts",
+      "import": "./dist/core/declaration/entity.js"
+    },
+    "./component": {
+      "types": "./dist/core/declaration/component.d.ts",
+      "import": "./dist/core/declaration/component.js"
+    },
+    "./event": {
+      "types": "./dist/core/declaration/event.d.ts",
+      "import": "./dist/core/declaration/event.js"
+    },
+    "./clock": {
+      "types": "./dist/core/declaration/clock.d.ts",
+      "import": "./dist/core/declaration/clock.js"
+    },
+    "./random": {
+      "types": "./dist/core/declaration/random.d.ts",
+      "import": "./dist/core/declaration/random.js"
+    },
+    "./query": {
+      "types": "./dist/core/declaration/query.d.ts",
+      "import": "./dist/core/declaration/query.js"
+    },
+    "./system": {
+      "types": "./dist/core/declaration/system.d.ts",
+      "import": "./dist/core/declaration/system.js"
+    },
+    "./snapshot": {
+      "types": "./dist/core/declaration/snapshot.d.ts",
+      "import": "./dist/core/declaration/snapshot.js"
+    },
+    "./ability": {
+      "types": "./dist/core/declaration/ability.d.ts",
+      "import": "./dist/core/declaration/ability.js"
+    },
+    "./attribute": {
+      "types": "./dist/core/declaration/attribute.d.ts",
+      "import": "./dist/core/declaration/attribute.js"
+    },
+    "./tag": {
+      "types": "./dist/core/declaration/tag.d.ts",
+      "import": "./dist/core/declaration/tag.js"
+    },
     "./core": {
       "types": "./dist/core/index.d.ts",
       "import": "./dist/core/index.js"
@@ -442,6 +502,10 @@
     "./animation": {
       "types": "./dist/core/animation/index.d.ts",
       "import": "./dist/core/animation/index.js"
+    },
+    "./scene": {
+      "types": "./dist/core/scene/index.d.ts",
+      "import": "./dist/core/scene/index.js"
     },
     "./modeling": {
       "types": "./dist/core/modeling/index.d.ts",

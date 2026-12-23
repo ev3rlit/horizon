@@ -27,8 +27,8 @@ export const executionSchema = z.strictObject({
 export type ClockPolicy = z.infer<typeof clockSchema>
 // Naming these structural types keeps the game grammar in a single declaration
 // instead of inlining it at every nested game or scene in the published SDK.
-interface GameData extends Game {}
-interface GameSource extends z.input<typeof gameSchema> {}
+export interface GameData extends Game {}
+export interface GameSource extends z.input<typeof gameSchema> {}
 const game: z.ZodType<GameData, GameSource> = gameSchema
 export const definitionSchema = z.strictObject({
   id,
@@ -77,7 +77,12 @@ export function linkWorlds(input: unknown, options?: CompileOptions) {
     independent: (path) => path.length === 3 && path[2] === 'game',
     table: (path) => path.length === 4 && path[2] === 'game' && path[3] === 'entities',
   })
-  const ir = freeze(atPath([], () => projectSchema.parse(input)))
+  return linkValidated(freeze(atPath([], () => projectSchema.parse(input))), options)
+}
+
+/** Internal entry for the two parsers. Callers must supply detached, frozen
+ * schema output. Linking still checks every semantic and domain invariant. */
+export function linkValidated(ir: z.output<typeof projectSchema>, options?: CompileOptions) {
   const scenes = new Map<string, GamePlan>()
   for (const [i, scene] of ir.scenes.entries()) {
     if (scenes.has(scene.id)) compileError('duplicate', ['scenes', i, 'id'])
@@ -92,20 +97,23 @@ export function linkWorlds(input: unknown, options?: CompileOptions) {
   const contextPlan = atPath(['contexts'], () => compileContexts(ir.contexts))
   const check = contextPlan.create({ scopes: [{ id: 'runtime', kind: 'runtime' }] })
   const worlds = new Map<string, LinkedWorld>()
-  for (const [i, spec] of ir.definitions.entries()) {
-    const source = freeze(['definitions', i])
-    if (worlds.has(spec.id)) compileError('duplicate', [...source, 'id'])
-    atPath([...source, 'context'], () => openContext(check, i, spec.context, [])).dispose()
-    const placements = new Set<string>()
-    for (const [index, item] of spec.scenes.entries()) {
-      if (!scenes.has(item.scene)) compileError('scene', [...source, 'scenes', index, 'scene'])
-      if (placements.has(item.id)) compileError('duplicate', [...source, 'scenes', index, 'id'])
-      placements.add(item.id)
+  try {
+    for (const [i, spec] of ir.definitions.entries()) {
+      const source = freeze(['definitions', i])
+      if (worlds.has(spec.id)) compileError('duplicate', [...source, 'id'])
+      atPath([...source, 'context'], () => openContext(check, i, spec.context, [])).dispose()
+      const placements = new Set<string>()
+      for (const [index, item] of spec.scenes.entries()) {
+        if (!scenes.has(item.scene)) compileError('scene', [...source, 'scenes', index, 'scene'])
+        if (placements.has(item.id)) compileError('duplicate', [...source, 'scenes', index, 'id'])
+        placements.add(item.id)
+      }
+      const plan = atPath([...source, 'game'], () => compileWorldGame(spec.game, options))
+      worlds.set(spec.id, Object.freeze({ spec, plan, source }))
     }
-    const plan = atPath([...source, 'game'], () => compileWorldGame(spec.game, options))
-    worlds.set(spec.id, Object.freeze({ spec, plan, source }))
+  } finally {
+    check.dispose()
   }
-  check.dispose()
   function definition(name: string) {
     const entry = worlds.get(name)
     if (!entry) compileError('definition', ['definitions', name])

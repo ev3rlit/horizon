@@ -6,8 +6,11 @@ export type WorldChange = Readonly<{ path: SourcePath; before?: unknown; after?:
 export function diffWorlds(a: unknown, b: unknown, limit = 128) {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 65536)
     throw new EngineFault(issue('world.limit', { path: ['limit'] }))
-  const left = readWorldSnapshot(a),
-    right = readWorldSnapshot(b)
+  return compareData(readWorldSnapshot(a), readWorldSnapshot(b), limit)
+}
+
+/** Both inputs are detached, validated data. Never follow inherited keys. */
+export function compareData(left: unknown, right: unknown, limit: number) {
   const changes: WorldChange[] = []
   let truncated = false
   function compare(before: unknown, after: unknown, path: SourcePath) {

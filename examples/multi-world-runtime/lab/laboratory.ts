@@ -1,9 +1,19 @@
 import {
-  compileWorlds,
-  type WorldHandle,
-  type WorldRuntime,
-  type WorldSnapshot,
-} from 'everlight-engine/worlds'
+  clock,
+  component,
+  entity,
+  event,
+  integerInput,
+  parallel,
+  random,
+  runtime,
+  sequence,
+  set,
+  snapshot,
+  when,
+  world,
+} from 'everlight-engine'
+import { type WorldHandle, type WorldRuntime, type WorldSnapshot } from 'everlight-engine/worlds'
 import { decide, hz, initial, type Decision, type Village } from './settlement'
 
 // A portable numeric component row per resident, stockpile, resource, site and tile.
@@ -18,47 +28,30 @@ const schema = rows(initial()).map((row, i) => {
   const fields = Object.keys(row)
   return { entity, event: 'write' + i, fields, row }
 })
-const project = {
-  version: 1,
-  definitions: [
-    {
-      id: 'Settlement',
-      clock: { hz, source: 'manual' },
-      game: {
-        version: 1,
-        systems: [],
-        entities: schema.map(({ entity, event, fields, row }) => ({
-          kind: 'entity',
-          id: entity,
-          components: fields.map((id) => ({ kind: 'component', id, initial: row[id] })),
-          rules: [
-            {
-              kind: 'when',
-              trigger: {
-                kind: 'event',
-                name: event,
-                fields: fields.map((id) => ({
-                  kind: 'field',
-                  id,
-                  input: { kind: 'integer', min: -1, max: Number.MAX_SAFE_INTEGER },
-                })),
-              },
-              effects: fields.map((id) => ({
-                kind: 'set',
-                target: { kind: 'ref', component: id },
-                value: { kind: 'payload', field: id },
-              })),
-            },
-          ],
-        })),
-      },
-    },
-  ],
-}
-let compiled: ReturnType<typeof compileWorlds> | undefined
-function runtime() {
-  return (compiled ??= compileWorlds(project)).create()
-}
+const settlement = world.define(
+  'Settlement',
+  clock.manual(hz),
+  schema.map(({ entity: id, event: name, fields, row }) =>
+    entity.define(
+      id,
+      fields.map((key) => component.define(key, row[key])),
+      when(
+        event.received(
+          name,
+          fields.map((key) => event.field(key, integerInput(-1, Number.MAX_SAFE_INTEGER))),
+        ),
+        fields.map((key) => set(key, event.value(key))),
+      ),
+    ),
+  ),
+)
+const original = world.ref('Original')
+const baseline = snapshot.ref('baseline')
+const project = runtime.define(
+  settlement,
+  world.instance(original.id, settlement.id, random.seed(initial().store.seed), world.running()),
+)
+let compiled: runtime.Plan | undefined
 
 export type Branch = {
   handle: WorldHandle
@@ -110,12 +103,12 @@ export function firstDifference(a: Branch, b: Branch) {
   }
 }
 export class Laboratory {
-  live = runtime()
+  private readonly session = runtime.run((compiled ??= runtime.compile(project)))
+  readonly live = runtime.host(this.session)
   worlds: Branch[] = []
   saved?: WorldSnapshot
   constructor(public splitTick = 30 * hz) {
-    const h = this.live.instantiate('Settlement', 'Original', initial().store.seed)
-    this.live.start(h)
+    const h = runtime.query(this.session, world.inspect(original)).handle
     this.worlds = [recover(this.live, h)]
   }
   get tick() {
@@ -129,39 +122,39 @@ export class Laboratory {
   }
   split(count = 100, control = false) {
     if (this.saved) throw Error('Already split')
-    const saved = this.live.snapshot(this.worlds[0].handle)
-    const next = runtime()
-    try {
-      const group = Array.from({ length: count }, (_, i) => {
-        const handle = next.restore(saved, 'Village' + (i + 1))
-        const branch = recover(next, handle)
-        branch.choiceKey = control ? 0 : i + 1
-        return branch
-      })
-      this.live.close()
-      this.live = next
-      this.worlds = group
-      this.saved = saved
-    } catch (error) {
-      next.close()
-      throw error
-    }
+    if (!Number.isInteger(count) || count < 1 || count > 4096)
+      throw new RangeError('Expected 1–4096 villages per operation group')
+    const copies = Array.from({ length: count }, (_, i) =>
+      snapshot.restore(baseline, world.instance('Village' + (i + 1), settlement.id)),
+    )
+    // Restore identical random streams. The only experimental intervention is
+    // the choice key queued by the host for the next decision.
+    runtime.execute(
+      this.session,
+      sequence(snapshot.capture(original, baseline.id), parallel(copies), world.dispose(original)),
+    )
+    this.saved = runtime.query(this.session, snapshot.read(baseline))
+    this.worlds = this.live.list().map((handle, i) => ({
+      ...recover(this.live, handle),
+      choiceKey: control ? 0 : i + 1,
+    }))
   }
   pause(index: number, on: boolean) {
     const b = this.worlds[index]
     if (b.paused === on) return
-    if (on) this.live.pause(b.handle)
-    else this.live.resume(b.handle)
+    const target = world.ref(b.handle.id, b.handle.generation)
+    runtime.execute(this.session, on ? world.pause(target) : world.resume(target))
     b.paused = on
   }
   release(index: number) {
-    const [b] = this.worlds.splice(index, 1)
-    this.live.dispose(b.handle)
+    const { handle } = this.worlds[index]
+    runtime.execute(this.session, world.dispose(world.ref(handle.id, handle.generation)))
+    this.worlds.splice(index, 1)
   }
   read(index: number) {
     return recover(this.live, this.worlds[index].handle).state
   }
   close() {
-    this.live.close()
+    runtime.close(this.session)
   }
 }

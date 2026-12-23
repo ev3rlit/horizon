@@ -50,7 +50,7 @@ export class Instance {
   readonly inbox: WorldInput[] = []
   status: WorldStatus = 'ready'
   constructor(
-    readonly def: LinkedWorld,
+    public def: LinkedWorld,
     readonly handle: WorldHandle,
     seed: number,
     readonly project: LinkedProject,

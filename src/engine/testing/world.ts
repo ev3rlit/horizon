@@ -5,6 +5,7 @@ import { dimensions } from '../composition/calculation.js'
 import { keyOf } from '../composition/model.js'
 import { advanceReplay } from '../composition/recording.js'
 import type { Ref } from '../composition/schema.js'
+import type { GamePlan } from '../composition/simulation.js'
 import { asIssue, type EngineIssue, type SourcePath } from '../result.js'
 import type { Unit } from '../units/catalog.js'
 import { assertion, expressions, invalid } from './checks.js'
@@ -31,12 +32,7 @@ function checkRejection(code: string, keys: string[], path: SourcePath) {
   }
 }
 
-export function linkWorld(
-  spec: WorldTest,
-  base: SourcePath,
-  options: CompileOptions,
-  { game, replay }: ReturnType<typeof fixture>,
-) {
+export function bindFields(game: GamePlan, options: CompileOptions) {
   const fields = new Map<string, Ref>()
   const units = new Map<string, Unit>()
   const indexed = new Set<string>()
@@ -55,6 +51,16 @@ export function linkWorld(
   }
   const compiler = expressions(options, bind)
   const types = dimensions((ref) => (ref.kind === 'ref' ? units.get(keyOf(ref)) : undefined))
+  return { fields, bind, compiler, types }
+}
+
+export function linkWorld(
+  spec: WorldTest,
+  base: SourcePath,
+  options: CompileOptions,
+  { game, replay }: ReturnType<typeof fixture>,
+) {
+  const { fields, bind, compiler, types } = bindFields(game, options)
   const rejections = new Set<number>()
   const counts: ((recorder: Recorder, complete: boolean) => void)[] = []
   const checks = spec.checks

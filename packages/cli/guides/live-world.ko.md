@@ -32,3 +32,39 @@ everlight forget live-world before --live "$LIVE" --json
 `restore`와 `reset`은 세대를 바꾼다. 새 주소를 응답에서 읽고 `resume`, `stop`, `dispose`에 사용한다. 대상 이름만 주고 복원하면 새 실행을 등록하며 이미 있는 이름에는 실패한다. 연결은 `connect live-world 경로명 --from 발신자주소 --to 수신자주소`로 해당 수명에 한해 허용한다. `disconnect`도 같은 인자를 받는다. `context live-world --key language --value en`은 런타임 설정을 변경한다. 주소를 지정하면 해당 월드만 바뀌며 값을 생략하면 상속한다.
 
 `everlight help step live-world`로 인자를 확인한다. `send live-world --file -`는 표준 입력에서 전체 WorldCommand를 읽는다. 구조화한 입력 값이나 별도 저장 파일에서 읽은 스냅샷을 전달할 때 유용하다. 조회에는 `--read-only`를 사용할 수 있다. 호스트는 루프백 주소에서만 연결되며 리다이렉트를 따르지 않는다. 세션 파일에는 제어 권한이 있으므로 버전 관리나 로그에 포함하지 않는다.
+
+## 선언을 편집하고 연산 실행하기
+
+`runtime.manage(session)`을 사용하는 호스트에서는 에디터와 같은 리비전, 월드 세대와 저장 슬롯을 사용한다. `observe`로 리비전과 세대를 먼저 읽는다. 아래 예제는 리비전이 0이고 전투 월드가 `game@1`일 때의 입력이다.
+
+```sh
+everlight observe live-world --live "$LIVE" --read-only --json
+everlight apply live-world --file - --live "$LIVE" --json <<'JSON'
+{
+  "baseRevision": 0,
+  "patch": [
+    { "op": "replace", "path": "/instances/game/state", "value": "paused" },
+    { "op": "replace", "path": "/instances/game/clock/hz", "value": 30 }
+  ]
+}
+JSON
+everlight execute live-world --file - --live "$LIVE" --json <<'JSON'
+{
+  "kind": "operation",
+  "op": "world.step",
+  "target": { "kind": "ref", "target": "world", "id": "game", "generation": 1 },
+  "count": 10
+}
+JSON
+everlight query live-world --file - --live "$LIVE" --read-only --json <<'JSON'
+{
+  "kind": "query",
+  "op": "world.inspect",
+  "target": { "kind": "ref", "target": "world", "id": "game", "generation": 1 }
+}
+JSON
+```
+
+`apply`가 성공하면 목표 상태와 주기를 함께 바꾼다. `execute`는 해당 월드를 딱 10틱 진행하고, `query`는 새 관측값을 읽는다. 개별 동사의 `--file`에는 변경·연산·조회 본문을 넣는다. `send live-world`의 범용 형식은 `{ "op": "runtime", "request": { "verb": "observe" } }`다. 오래된 리비전이나 세대를 받으면 최신 문서를 다시 읽어 편집 대상을 확인한다.
+
+`everlight get schema runtime-request --json`으로 공통 요청 스키마를 조회한다. `runtime`, `runtime-change`, `runtime-operation`, `runtime-query`, `runtime-ability`도 같은 방식으로 조회할 수 있다. 라이브 호스트 없이 실행할 때는 `everlight run runtime --file room.runtime.json --program room.requests.json --json`으로 한 번의 호출에서 격리된 세션을 열고 닫는다.

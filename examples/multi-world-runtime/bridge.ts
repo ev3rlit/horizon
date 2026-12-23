@@ -26,7 +26,8 @@ export function connectHost(
     }
     if (row.type !== 'command') return
     const result = manager.dispatch(row.command, row.source === 'editor' ? 'editor' : 'cli')
-    if (result.ok) changed(row.command.op)
+    if (result.ok && (row.command.op !== 'runtime' || row.command.request.verb === 'execute'))
+      changed(row.command.op)
     socket.send(JSON.stringify({ type: 'reply', request: row.request, result }))
     last = -Infinity
     publish(performance.now())

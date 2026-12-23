@@ -60,9 +60,10 @@ async function run(name, command, graphics) {
 await run('runtime', 'npm run test:world-runtime')
 await run(
   'clients',
-  'node --import tsx --test packages/cli/tests/live-world.test.ts packages/editor/tests/live-world.test.ts',
+  'node --import tsx --test packages/cli/tests/runtime-project.test.ts packages/cli/tests/live-world.test.ts packages/editor/tests/live-world.test.ts',
 )
 await run('build', 'npm run build:world-runtime:tools')
+await run('declaration-interfaces', 'node --import tsx tests/multi-world-interfaces.mjs')
 await run('headless', 'node examples/multi-world-runtime/headless.mjs')
 await run('live', 'node tests/multi-world-live.mjs')
 for (const graphics of ['default', 'swiftshader', 'canvas'])

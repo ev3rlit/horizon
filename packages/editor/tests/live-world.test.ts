@@ -159,3 +159,41 @@ for (const reply of ['worn', 'refused', 'updated', 'cancelled'] as const) {
     }
   })
 }
+
+test('a JSON workspace, request program and canvas share one declaration revision and effective clocks', () => {
+  const room = (name: string) =>
+    JSON.parse(
+      readFileSync(
+        new URL('../../../examples/multi-world-runtime/room.' + name + '.json', import.meta.url),
+        'utf8',
+      ),
+    )
+  const client = standalone(room('runtime'))
+  try {
+    const [a, b] = client.frame().worlds
+    assert.equal(a.clock.hz, 60)
+    assert.equal(b.clock.hz, 30)
+    const requests = room('requests')
+    for (const request of requests) assert.ok(client.request(request).ok)
+    assert.equal(client.frame().worlds[1].steps, 10)
+    assert.equal(client.frame().worlds[1].status, 'running')
+    const stale = client.request(requests[1])
+    assert.ok(!stale.ok)
+    assert.equal(stale.error.code, 'runtime.revision')
+    const result = client.request({
+      verb: 'apply',
+      change: { baseRevision: 1, patch: [{ op: 'replace', path: '/instances/B/clock/hz', value: 20 }] },
+    })
+    assert.ok(result.ok)
+    client.advance(1)
+    assert.deepEqual(
+      client.frame().worlds.map((row) => [row.clock.hz, row.steps]),
+      [
+        [60, 60],
+        [20, 30],
+      ],
+    )
+  } finally {
+    client.close()
+  }
+})

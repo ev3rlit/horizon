@@ -8,7 +8,7 @@ export const budgetSchema = z.strictObject({
   budgetMs: z.number().positive().optional(),
 })
 export type FrameBudget = z.input<typeof budgetSchema>
-type Scheduled = {
+export type Scheduled = {
   readonly handle: { id: string; generation: number }
   readonly status: string
   readonly def: LinkedWorld

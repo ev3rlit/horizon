@@ -31,6 +31,112 @@ function Cell({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
+type ManagedDraft = {
+  revision: number
+  state: 'running' | 'paused'
+  hz: string
+}
+
+function Managed({ frame, row, run }: { frame: WorldFrame; row: Row; run: Run }) {
+  const [draft, setDraft] = useState<ManagedDraft>()
+  const [pending, setPending] = useState(false)
+  const control = frame.declaration
+  const selected = control?.instances[row.handle.id]
+  if (
+    !control ||
+    !selected ||
+    selected.generation !== row.handle.generation ||
+    (row.status !== 'running' && row.status !== 'paused')
+  )
+    return null
+  const current = draft ?? {
+    revision: control.revision,
+    state: selected.state,
+    hz: String(row.clock.hz),
+  }
+  const stale = current.revision !== control.revision
+  const valid =
+    Number.isSafeInteger(Number(current.hz)) &&
+    Number(current.hz) >= 1 &&
+    Number(current.hz) <= 1_000_000
+  const base = '/instances/' + row.handle.id
+  return (
+    <form
+      className="mw-scope mw-desired"
+      data-revision={control.revision}
+      onSubmit={async (e) => {
+        e.preventDefault()
+        if (pending || stale || !valid) return
+        setPending(true)
+        try {
+          const accepted = await run({
+            op: 'runtime',
+            request: {
+              verb: 'apply',
+              change: {
+                baseRevision: current.revision,
+                patch: [
+                  { op: 'replace', path: base + '/state', value: current.state },
+                  { op: 'replace', path: base + '/clock/hz', value: Number(current.hz) },
+                ],
+              },
+            },
+          })
+          if (accepted) setDraft(undefined)
+        } finally {
+          setPending(false)
+        }
+      }}
+    >
+      <strong>
+        실행 선언 <code>r{control.revision}</code>
+      </strong>
+      <label>
+        목표 상태
+        <select
+          aria-label="목표 상태"
+          disabled={pending}
+          value={current.state}
+          onChange={(e) =>
+            setDraft({ ...current, state: e.target.value === 'paused' ? 'paused' : 'running' })
+          }
+        >
+          <option value="running">진행 중</option>
+          <option value="paused">일시정지</option>
+        </select>
+      </label>
+      <label>
+        초당 틱 수
+        <input
+          aria-label="초당 틱 수"
+          disabled={pending}
+          type="number"
+          required
+          min={1}
+          max={1_000_000}
+          step={1}
+          value={current.hz}
+          onChange={(e) => setDraft({ ...current, hz: e.target.value })}
+        />
+      </label>
+      {stale && <p role="status">선언이 변경됐습니다. 최신 값을 불러와 다시 편집하세요.</p>}
+      <div className="mw-pair">
+        <button
+          type="button"
+          className="button"
+          disabled={!draft || pending}
+          onClick={() => setDraft(undefined)}
+        >
+          최신 값
+        </button>
+        <button type="submit" className="button" disabled={pending || stale || !valid}>
+          선언 적용
+        </button>
+      </div>
+    </form>
+  )
+}
+
 function Languages({ frame, row, run }: { frame: WorldFrame; row: Row; run: Run }) {
   function field(name: string, items: Row['contexts'], target?: WorldHandle) {
     const language = items.find((cell) => cell.key === 'language')
@@ -243,6 +349,7 @@ export function Inspector({ frame, row, run }: { frame: WorldFrame; row?: Row; r
               <Cell title="틱">{row.steps}</Cell>
               <Cell title="대기 입력">{row.pending}</Cell>
               <Cell title="다음 예약">{row.next ?? '—'}</Cell>
+              <Managed key={address(row.handle)} row={row} frame={frame} run={run} />
               <div className="mw-scope">
                 <strong>컴포넌트</strong>
                 {Object.entries(row.values).map(([key, v]) => (

@@ -1,15 +1,11 @@
 import { parse } from 'yaml'
-import {
-  compileWorlds,
-  manageWorlds,
-  evaluateWorlds,
-  diffWorlds,
-  type WorldCommand,
-  type WorldHandle,
-} from 'everlight-engine/worlds'
+import { evaluateWorlds, type WorldCommand, type WorldHandle } from 'everlight-engine/worlds'
 import { webWorldPool } from 'everlight-engine/worlds/web'
 import { assetHost } from './render.js'
-import { cast, equipmentControls } from './cast.js'
+import * as runtime from 'everlight-engine/runtime'
+import * as snapshot from 'everlight-engine/snapshot'
+import * as world from 'everlight-engine/world'
+import { roles, cast, equipmentControls } from './cast.js'
 import { connectHost } from './bridge.js'
 import { el, mountViews, options, helms, setText, showTime, timecode } from './presentation.js'
 
@@ -24,13 +20,13 @@ function notice(text: string) {
 }
 async function main() {
   const source = await fetch(new URL('./project.yaml', import.meta.url))
-  const plan = compileWorlds(parse(await source.text()))
+  const plan = runtime.compile(runtime.from(parse(await source.text()), roles))
   const resources = assetHost()
-  const live = plan.create(resources.host)
-  const manager = manageWorlds(live)
+  const session = runtime.run(plan, resources.host)
+  const live = runtime.host(session)
+  const manager = runtime.manage(session)
   const pool = webWorldPool(2, new URL('./world-worker.js', import.meta.url))
-  const members = () => live.list()
-  const { resolve, refresh, linked } = cast(live, plan.ir.routes)
+  const { resolve, refresh, linked } = cast(live, runtime.core(plan).ir.routes)
   const game = () => resolve('battle')
   const preview = () => resolve('preview')
   const ui = () => resolve('menu')
@@ -69,11 +65,13 @@ async function main() {
     })
   }
   observe()
-  for (const h of members()) live.start(h)
   const views = mountViews(live, resources, notice, resolve)
 
   function changed(op: string) {
-    if (!['create', 'restore', 'reset', 'fork', 'dispose', 'connect', 'disconnect'].includes(op)) return
+    if (
+      !['create', 'restore', 'reset', 'fork', 'dispose', 'connect', 'disconnect', 'runtime'].includes(op)
+    )
+      return
     const old = observed
     refresh(op, (target, helmet) => post(target, 'sync', helmet))
     observe()
@@ -157,15 +155,16 @@ async function main() {
       dispatch({ op: 'pause', target: h })
       held = h
     }
-    const before = live.snapshot(h),
-      epoch = ++evaluation
+    const capture = snapshot.capture(world.ref(h.id, h.generation))
+    const before = runtime.execute(session, capture)
+    const epoch = ++evaluation
     el('outcomes').replaceChildren()
     setText('source-time', '저장 시점 ' + timecode(checkpoint.simulation.tick / 1e6) + ' · 각 60단계')
     setText('prediction-state', '두 행동의 결과를 계산하고 있습니다.')
     modal.showModal()
     try {
       const report = await evaluateWorlds(
-        plan,
+        runtime.core(plan),
         checkpoint,
         ['attack', 'defend'].map((id) => ({
           id,
@@ -178,7 +177,7 @@ async function main() {
         setText('prediction-state', '전투 또는 저장 시점이 바뀌어 이전 결과를 폐기했습니다.')
         return
       }
-      const same = !diffWorlds(before, live.snapshot(h)).changes.length
+      const same = !snapshot.diff(before, runtime.execute(session, capture)).changes.length
       for (const [i, row] of report.results.entries()) {
         const summary = document.createElement('div')
         const label = document.createElement('strong'),
@@ -232,11 +231,8 @@ async function main() {
     if (ending) return
     ending = true
     cancelAnimationFrame(frameId)
-    for (const handle of members()) {
-      if (['paused', 'running'].includes(live.inspect(handle).status)) live.stop(handle)
-    }
     views.dispose()
-    live.close()
+    runtime.close(session)
     bridge?.close()
     void pool.close()
     document.body.dataset.final = JSON.stringify({ stats: live.stats(), ...views.summary() })
@@ -344,7 +340,8 @@ async function main() {
   }
   function tick(now: number, draw: boolean) {
     if (ending) return
-    if (previous && now > previous) live.advance(Math.min(0.25, (now - previous) / 1000))
+    if (previous && now > previous)
+      runtime.execute(session, runtime.advance(Math.min(0.25, (now - previous) / 1000)))
     previous = Math.max(previous, now)
     if (draw) {
       views.draw()

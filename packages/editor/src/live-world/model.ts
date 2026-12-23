@@ -1,11 +1,11 @@
+import { type WorldCommand, type WorldFrame, type WorldHandle } from '../../../../src/engine/worlds'
+import * as runtime from '../../../../src/engine/declaration'
 import {
-  compileWorlds,
-  manageWorlds,
-  type WorldCommand,
-  type WorldFrame,
-  type WorldHandle,
-} from '../../../../src/engine/worlds'
-import { cast, equipmentControls, matchesRole } from '../../../../examples/multi-world-runtime/cast'
+  roles,
+  cast,
+  equipmentControls,
+  matchesRole,
+} from '../../../../examples/multi-world-runtime/cast'
 
 export type Row = WorldFrame['worlds'][number]
 export type Index = 0 | 1
@@ -14,7 +14,7 @@ export const address = (handle: WorldHandle) => handle.id + '@' + handle.generat
 export const findWorld = (frame: WorldFrame, id: string) =>
   frame.worlds.find((row) => address(row.handle) === id)
 export const hz = (frame: WorldFrame, world: Row) =>
-  frame.catalog.definitions.find((def) => def.id === world.definition)?.clock.hz
+  world.clock?.hz ?? frame.catalog.definitions.find((def) => def.id === world.definition)?.clock.hz
 export function initialPanels(frame: WorldFrame): Panels {
   const ids = frame.worlds.map((w) => address(w.handle))
   return { views: [ids[0] ?? '', ids[1] ?? ''], active: 0 }
@@ -82,25 +82,33 @@ export function available(row: Row | undefined, op: Control, manual = false) {
 // Only used when there is no live host. In linked mode even transport
 // failures leave the editor disconnected, never running a second copy.
 export function standalone(project: unknown) {
-  const plan = compileWorlds(project)
-  const live = plan.create()
-  const manager = manageWorlds(live)
-  const { refresh } = cast(live, plan.ir.routes)
-  for (const h of live.list()) live.start(h)
+  const declared =
+    typeof project === 'object' && project !== null && 'kind' in project && project.kind === 'runtime'
+  const plan = runtime.compile(declared ? project : runtime.from(project, roles))
+  const session = runtime.run(plan)
+  const live = runtime.host(session)
+  const manager = runtime.manage(session)
+  const refresh = declared ? undefined : cast(live, runtime.core(plan).ir.routes).refresh
   return {
     frame: manager.frame,
-    advance: (seconds: number) => live.advance(seconds),
+    // Direct authoring and the canvas inspect the same session. Viewport
+    // selection, pan and zoom never become declaration fields.
+    request: (input: unknown) => runtime.dispatch(session, input),
+    advance: (seconds: number) => runtime.execute(session, runtime.advance(seconds)),
     dispatch(command: WorldCommand) {
       const result = manager.dispatch(command, 'editor')
       if (
         result.ok &&
-        ['create', 'restore', 'reset', 'dispose', 'fork', 'connect', 'disconnect'].includes(command.op)
+        (command.op !== 'runtime' || command.request.verb === 'execute') &&
+        ['create', 'restore', 'reset', 'dispose', 'fork', 'connect', 'disconnect', 'runtime'].includes(
+          command.op,
+        )
       )
-        refresh(command.op, (target, value) => {
+        refresh?.(command.op, (target, value) => {
           manager.dispatch({ op: 'post', event: 'sync', target, value })
         })
       return result
     },
-    close: () => live.close(),
+    close: () => runtime.close(session),
   }
 }

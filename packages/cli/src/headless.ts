@@ -1,3 +1,5 @@
+import { simulate as simulateRuntime } from '../../../src/engine/declaration/index.js'
+import { isRuntime } from './runtime-project.js'
 import { z } from 'zod'
 import {
   compile,
@@ -108,9 +110,22 @@ export function runWorld(resolve: WorldSource = worldDocument, defaultResource =
     summary: 'Compile geometry and draw a headless runtime frame',
     args: z.strictObject({ ...source, ...cameraFields, relief }),
     conditions: cameraConditions,
-    result: frameReport,
+    result: defaultResource
+      ? z.union([frameReport, z.strictObject({ results: z.array(z.json()), frame: z.json() })])
+      : frameReport,
     async run({ env }, args) {
-      const { world, diagnose } = resolve(await readSource(env, args))
+      const source = await readSource(env, args)
+      if (defaultResource && isRuntime(source.value)) {
+        for (const key of ['at', 'frame', 'bookmark', 'relief'] as const)
+          if (args[key] !== undefined)
+            reject(
+              'runtime.option',
+              ['arguments', key],
+              '런타임 프로젝트의 카메라 옵션은 지원하지 않습니다.',
+            )
+        return source.interpret(simulateRuntime)
+      }
+      const { world, diagnose } = resolve(source)
       const selection = selectedFrame(world, args)
       const at = selection?.time ?? worldTime(world, args.at)
       const events = observe()

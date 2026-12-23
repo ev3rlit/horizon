@@ -31,6 +31,7 @@ const api = new Map([
   ['worlds', 'worlds'],
   ['compile', 'core'],
   ['runtime', 'core'],
+  ['declaration', 'runtime'],
   ['elevation', 'core'],
   ['time', 'core'],
   ['shot', 'core'],

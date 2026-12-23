@@ -1,0 +1,27 @@
+[
+  {
+    "verb": "execute",
+    "operation": {
+      "kind": "operation",
+      "op": "world.step",
+      "target": { "kind": "ref", "target": "world", "id": "B" },
+      "count": 10
+    }
+  },
+  {
+    "verb": "apply",
+    "change": {
+      "baseRevision": 0,
+      "patch": [{ "op": "replace", "path": "/instances/B/state", "value": "running" }]
+    }
+  },
+  {
+    "verb": "query",
+    "query": {
+      "kind": "query",
+      "op": "world.inspect",
+      "target": { "kind": "ref", "target": "world", "id": "B" }
+    }
+  },
+  { "verb": "observe" }
+]
