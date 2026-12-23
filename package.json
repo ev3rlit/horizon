@@ -61,6 +61,8 @@
     "test:metrics": "node --import tsx --test tests/metrics-*.test.ts",
     "bench:metrics": "node --import tsx tests/metrics-bench.mjs",
     "sample:metrics": "npm run build:core && node examples/metrics/headless.mjs",
+    "demo:metrics": "node examples/metrics/build.mjs",
+    "test:metrics:browser": "npm run demo:metrics && node --test tests/metrics-browser.mjs",
     "demo:context": "node examples/reactive-context/build.mjs",
     "test:context:browser": "node --test tests/context-browser.mjs",
     "bench:context": "node --expose-gc --import tsx tests/context-bench.mjs",

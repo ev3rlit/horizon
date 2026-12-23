@@ -18,6 +18,7 @@
     "src",
     "works",
     "tests",
+    "examples/metrics/*.ts",
     "examples/reactive-context/*.ts",
     "scripts/compose-worlds.ts",
     "scripts/compose-catalog.ts",

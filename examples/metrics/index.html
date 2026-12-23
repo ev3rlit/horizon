@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>전투 메트릭 · Everlight</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="star" viewBox="0 0 36 36"><path fill="currentColor" stroke="none" d="M18 0 21.5 14.5 36 18 21.5 21.5 18 36 14.5 21.5 0 18 14.5 14.5Z"/><path d="m7 7 4 4m14 14 4 4M7 29l4-4m14-14 4-4"/></symbol>
+      <symbol id="save" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4m0 16v-6H8v6"/></symbol>
+      <symbol id="restore" viewBox="0 0 24 24"><path d="M4 5v5h5M4 10a8.3 8.3 0 1 1 1.7 7M12 8v5l3 2"/></symbol>
+      <symbol id="reset" viewBox="0 0 24 24"><path d="M19 5v5h-5m5 0a7.5 7.5 0 1 0-1.8 7.5"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1.5 1 0 2l-13 8q-2 1-2-1z"/></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m6 5 9 7-9 7zM19 5v14"/></symbol>
+      <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 3V2m0 11 3-3m3-4 1-1"/></symbol>
+      <symbol id="sword" viewBox="0 0 24 24"><path d="m8 13 9.5-9.5 3.5-.5-.5 3.5L11 16M5 12l7 7m-4-3-5 5m-1-1 2 2"/></symbol>
+      <symbol id="bow" viewBox="0 0 24 24"><path d="M4 3c10 3 14 7 17 17L4 3Zm0 17L21 3m-5 1 5-1-1 5M7 16H3m5 1v4"/></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m11 5h-6m-5 11v-6M1 12h6"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+    </defs>
+  </svg>
+  <header class="mast">
+    <div class="wrap">
+      <div class="brand"><svg><use href="#star"/></svg>Everlight</div>
+      <nav aria-label="저장과 복원">
+        <button data-action="save"><svg><use href="#save"/></svg>저장</button>
+        <button data-action="restore" disabled><svg><use href="#restore"/></svg>불러오기</button>
+        <button data-action="reset" aria-label="처음으로"><svg><use href="#reset"/></svg>처음으로</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <div class="eyebrow">WESTWOOD <i></i> 훈련장</div>
+        <h1 id="title">전투 메트릭</h1>
+      </div>
+      <div class="timeline">
+        <div class="clock"><span id="status">일시정지</span><b id="clock"></b><span>초</span></div>
+        <div class="controls">
+          <button class="primary" data-action="toggle"><svg><use href="#play"/></svg><span>재생</span></button>
+          <button data-action="step">+1초</button>
+          <button data-action="next"><svg><use href="#next"/></svg>다음 만료</button>
+        </div>
+      </div>
+    </section>
+    <div class="dashboard">
+      <section class="panel combat" aria-labelledby="chart-title">
+        <div class="summary">
+          <div><h2 id="chart-title">초당 피해량</h2><strong id="dps"></strong><small>DPS</small></div>
+          <dl>
+            <div><dt>누적 피해</dt><dd id="damage"></dd></div>
+            <div><dt>다음 만료</dt><dd id="deadline"></dd></div>
+          </dl>
+        </div>
+        <div class="plot">
+          <svg id="chart" role="img" aria-label="최근 5초 피해량을 5로 나눈 초당 피해량의 변화"></svg>
+          <div id="cursor" hidden><output></output></div>
+        </div>
+        <div class="attacks">
+          <button data-action="sword"><svg><use href="#sword"/></svg>검격 <b>+100</b></button>
+          <button data-action="bow"><svg><use href="#bow"/></svg>화살 <b>+50</b></button>
+        </div>
+        <div class="hint"><span>최근 5초 기준 DPS</span><span>추가 공격이 없을 때</span></div>
+      </section>
+      <section class="panel quest" aria-labelledby="quest-title">
+        <div class="forest">
+          <svg id="landscape" aria-hidden="true" viewBox="0 0 420 165" preserveAspectRatio="xMidYMid slice"></svg>
+          <div class="caption">
+            <div class="eyebrow"><svg><use href="#star"/></svg><span id="quest-state">진행 중</span></div>
+            <h2 id="quest-title">숲의 사냥꾼</h2>
+          </div>
+        </div>
+        <div class="objective">
+          <div class="row"><span>고블린 처치</span><span><strong id="quest"></strong> / 30</span></div>
+          <progress id="bar" max="30" value="0" aria-label="고블린 처치 진행도"></progress>
+          <dl>
+            <div><dt>누적 처치</dt><dd id="lifetime"></dd></div>
+            <div><dt>수락 전 처치</dt><dd id="baseline"></dd></div>
+          </dl>
+          <div class="quest-buttons">
+            <button data-action="one">+1마리</button>
+            <button class="gold" data-action="finish"><svg><use href="#cross"/></svg><span></span></button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="panel history" aria-labelledby="log-title">
+      <div class="row"><h2 id="log-title">변화 기록</h2><span id="save-status"></span></div>
+      <table>
+        <thead><tr><th scope="col">시각</th><th scope="col">변화</th><th scope="col">누적 피해</th><th scope="col">DPS</th><th scope="col">퀘스트</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
