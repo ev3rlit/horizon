@@ -32,6 +32,7 @@ export async function serveWorlds({
   port = 0,
   game = 'artifacts/multi-world-runtime/site',
   editor = 'packages/editor/dist',
+  standalone = false,
 } = {}) {
   const root = 'artifacts/multi-world-runtime'
   await mkdir(root, { recursive: true })
@@ -130,7 +131,7 @@ export async function serveWorlds({
     if (!mime || relative(directory, file).startsWith('..')) return fail(404)
     let body = await readFile(file).catch(() => null)
     if (!body) return fail(404)
-    if (requested === 'index.html')
+    if (requested === 'index.html' && !standalone)
       body = body.toString().replace('<head>', '<head><meta name="everlight-live" content="local">')
     res.writeHead(200, { 'Content-Type': mime })
     res.end(body)
@@ -209,12 +210,18 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   process.on('SIGINT', stop)
   process.on('SIGTERM', stop)
   process.on('SIGHUP', stop)
-  const host = await serveWorlds({ port: Number(process.env.WORLD_PORT ?? 0) })
-  console.log('전투와 장비 창을 먼저 엽니다. ' + host.url.href)
-  console.log('같은 실행을 에디터로 봅니다. ' + host.url.href + 'editor/?sample=worlds')
-  console.log(
-    'node artifacts/cli/dist/everlight.mjs list live-worlds --live ' + host.session + ' --json',
-  )
+  const standalone = process.argv.includes('--portals')
+  const host = await serveWorlds({ port: Number(process.env.WORLD_PORT ?? 0), standalone })
+  const portals = '두 세계의 문 · 포탈 데모 ' + host.url.href + 'portals.html'
+  if (standalone) console.log(portals)
+  else {
+    console.log('전투와 장비 창을 먼저 엽니다. ' + host.url.href)
+    console.log('같은 실행을 에디터로 봅니다. ' + host.url.href + 'editor/?sample=worlds')
+    console.log(portals)
+    console.log(
+      'node artifacts/cli/dist/everlight.mjs list live-worlds --live ' + host.session + ' --json',
+    )
+  }
   await stopped
   await host.close()
 }
