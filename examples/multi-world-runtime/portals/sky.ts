@@ -45,7 +45,8 @@ export function sky(night: boolean) {
             float light=smoothstep(-.1,.1,-v.x+.8*v.y+.76*z);
             color=mix(vec3(.27,.22,.75),vec3(.86,.98,1.),light);
           }
-          if(r>=.103 || ring.y<0.){
+          // The antipodal hemisphere has the same projected XY coordinates.
+          if(d.z>0. && (r>=.103 || ring.y<0.)){
             color+=vec3(.85,.60,.77)*(smoothstep(.127,.137,band)-smoothstep(.143,.159,band));
             color+=vec3(.5,.32,.7)*exp(-abs(band-.176)*530.);
           }

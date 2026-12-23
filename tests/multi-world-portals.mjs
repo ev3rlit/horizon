@@ -53,15 +53,36 @@ await onSite('portals', async ({ page: castle, context, click, capture, mark }) 
   await waitForTicks(start[1] + 15)
   const pixels = crystalMotion(initial, await shot('02-motion'))
   assert.ok(pixels > 200, 'The crystal beyond the portal should move with the viewer at rest')
-  await page.keyboard.down('d')
-  await page.waitForFunction(() => parseFloat(document.querySelector('#position').textContent) > 1.08)
-  await page.keyboard.up('d')
+  async function walkUntil(key, reached) {
+    await page.keyboard.down(key)
+    await page.waitForFunction(reached)
+    await page.keyboard.up(key)
+  }
+  await walkUntil('d', () => parseFloat(document.querySelector('#position').textContent) > 1.08)
   const before = landmarks(initial),
     side = landmarks(await shot('03-parallax'))
   assert.ok(
     before.rim - side.rim > 65 && Math.abs(before.planet - side.planet) < 16,
     JSON.stringify({ before, side }),
   )
+  // Walk around the stone instead of through the opening. The other side
+  // looks at the opposite night sky, which should not repeat the planet's rings.
+  await walkUntil('d', () => parseFloat(document.querySelector('#position').textContent) > 3.45)
+  await walkUntil(
+    'w',
+    () => parseFloat(document.querySelector('#position').textContent.split('·')[1]) < -7,
+  )
+  await page.keyboard.press('Space')
+  await walkUntil('d', () => parseFloat(document.querySelector('#position').textContent) < 0.15)
+  assert.equal(await page.locator('#view').getAttribute('data-realm'), 'orchard')
+  const rear = await shot('03-back')
+  let highlights = 0
+  for (let y = 220; y < 320; y++)
+    for (let x = 505; x < 710; x++) {
+      const i = 4 * (rear.width * y + x)
+      if (rear.data[i] > 210 && rear.data[i + 1] > 190 && rear.data[i + 2] > 230) highlights++
+    }
+  assert.ok(highlights < 500, 'The bright ring should only appear next to its planet')
   await page.keyboard.press('r')
   async function cross(id) {
     await page.keyboard.down('w')
@@ -110,5 +131,14 @@ await onSite('portals', async ({ page: castle, context, click, capture, mark }) 
   assert.match(await page.locator('#lagoon').textContent(), /· 2회 방문$/)
   assert.equal(reloads, 0)
   assert.ok(!castle.isClosed())
-  return { seeds: { orchard: 231, lagoon: 396 }, pixels, before, side, start, roundTrip, reloads }
+  return {
+    seeds: { orchard: 231, lagoon: 396 },
+    pixels,
+    before,
+    side,
+    highlights,
+    start,
+    roundTrip,
+    reloads,
+  }
 })
