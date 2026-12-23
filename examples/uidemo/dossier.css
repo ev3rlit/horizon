@@ -1,17 +1,17 @@
-.p7 {
+.crew-file {
   color: var(--carbon);
   background: #f2f4f4;
 }
-.p7:before {
+.crew-file:before {
   opacity: 0.31;
   background-position: left center;
   mask-image: linear-gradient(90deg, black 0%, #0008 45%, transparent 71%);
   filter: grayscale(0.75);
 }
-.p7 section {
+.crew-file section {
   position: relative;
 }
-.p7 header {
+.crew-file header {
   position: absolute;
   top: max(4.5%, env(safe-area-inset-top));
   left: max(var(--margin), env(safe-area-inset-left));
@@ -22,25 +22,25 @@
   z-index: 2;
   pointer-events: none;
 }
-.p7 header > div {
+.crew-file header > div {
   pointer-events: auto;
 }
-.p7 #back {
+.crew-file #back {
   background: var(--carbon);
   color: white;
 }
-.p7.large header small {
+.crew-file.large header small {
   display: none;
 }
-.p7 header h3 {
+.crew-file header h3 {
   max-width: 15vw;
   font-size: min(1.36em, 2.05vw);
 }
-.p7 header small {
+.crew-file header small {
   font-family: var(--rail-font);
   color: #536372;
 }
-.p7 .content {
+.crew-file .content {
   padding: 0;
   overflow: hidden;
 }
@@ -117,7 +117,7 @@
   filter: drop-shadow(0.46em 0.38em 0 #fff) drop-shadow(0 0.6em 0.7em #18274124);
   animation: arrive 0.25s ease-out;
 }
-.p7 .crew-strip {
+.crew-file .crew-strip {
   position: absolute;
   bottom: 4.5%;
   left: 2%;
@@ -127,7 +127,7 @@
   justify-content: center;
   gap: min(0.55rem, 0.55vw);
 }
-.p7 .crew-strip .btn {
+.crew-file .crew-strip .btn {
   width: min(8.4vh, 4.65vw);
   height: min(8.4vh, 4.65vw);
   min-width: 38px;
@@ -136,7 +136,7 @@
   background: var(--carbon);
   color: white;
 }
-.p7 .crew-strip .portrait {
+.crew-file .crew-strip .portrait {
   width: 100%;
   height: 100%;
   border-radius: 0;
@@ -146,18 +146,18 @@
   filter: grayscale(0.5);
   opacity: 0.8;
 }
-.p7 .crew-strip .btn[aria-pressed='true'] {
+.crew-file .crew-strip .btn[aria-pressed='true'] {
   outline: 2px solid var(--carbon);
   outline-offset: 2px;
   translate: 0 -0.38rem;
 }
-.p7 .crew-strip [aria-pressed='true'] .portrait,
-.p7 .crew-strip .btn:hover .portrait {
+.crew-file .crew-strip [aria-pressed='true'] .portrait,
+.crew-file .crew-strip .btn:hover .portrait {
   background: var(--signal);
   opacity: 1;
   filter: none;
 }
-.p7 .crew-strip [aria-pressed='true']:after {
+.crew-file .crew-strip [aria-pressed='true']:after {
   content: '';
   position: absolute;
   background: var(--signal);
@@ -195,13 +195,13 @@
   letter-spacing: 0.22em;
   margin-left: 0.95em;
 }
-.p7 #assign {
+.crew-file #assign {
   background: transparent;
   border: 1px solid #11203566;
   font-size: 0.9em;
   min-height: max(38px, 2.5em);
 }
-.p7 #assign:disabled {
+.crew-file #assign:disabled {
   background: var(--signal);
   border: 0;
   opacity: 1;
@@ -274,8 +274,8 @@
   grid-template-columns: 1.1fr 1fr;
   gap: 0.58rem;
 }
-.p7 .management .btn,
-.p7 .training .btn {
+.crew-file .management .btn,
+.crew-file .training .btn {
   padding: 0 1.32em;
   background: #fff;
   text-align: left;
@@ -283,7 +283,7 @@
   gap: 0.55em;
   border-bottom: 2px solid #17243429;
 }
-.p7 .management #to10 {
+.crew-file .management #to10 {
   grid-column: 1/-1;
   height: 11.6vh;
 }
@@ -309,25 +309,25 @@
 .training {
   grid-template-columns: 2fr 3fr;
 }
-.p7 .training .btn {
+.crew-file .training .btn {
   color: white;
   background: var(--carbon);
   height: 10.5vh;
   font-size: 1.25em;
   border: none;
 }
-.p7 .training .priority {
+.crew-file .training .priority {
   background: var(--signal);
   color: var(--carbon);
 }
-.p7 .training .priority:hover:not(:disabled) {
-  background: #ffef80;
+.crew-file .training .priority:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--signal), white 30%);
 }
 @media (max-height: 520px), (max-width: 1050px) {
-  .p7 header {
+  .crew-file header {
     top: max(3%, env(safe-area-inset-top));
   }
-  .p7 header small {
+  .crew-file header small {
     display: none;
   }
   .dossier {
@@ -356,25 +356,25 @@
   .grade {
     gap: 0.3em;
   }
-  .p7 .training .btn {
+  .crew-file .training .btn {
     padding-inline: 0.7em;
     gap: 0.45em;
   }
-  .p7 .management #to10 {
+  .crew-file .management #to10 {
     height: 13.8vh;
   }
   .management #to10 > svg:first-child {
     width: 2.65em;
     height: 2.65em;
   }
-  .p7 .crew-strip {
+  .crew-file .crew-strip {
     bottom: 3%;
     gap: 0.35vw;
   }
   .print .figure {
     height: 82%;
   }
-  .p7 .training .btn {
+  .crew-file .training .btn {
     font-size: 1.12em;
     height: 11.6vh;
   }
@@ -383,32 +383,32 @@
 .training .btn {
   white-space: nowrap;
 }
-.p7 .crew-strip .btn:focus-visible {
+.crew-file .crew-strip .btn:focus-visible {
   outline: 3px solid #0985af;
   outline-offset: 2px;
 }
-.p7 .crew-strip .btn[aria-pressed='true'] .portrait {
+.crew-file .crew-strip .btn[aria-pressed='true'] .portrait {
   box-shadow: inset 0 -3px var(--signal);
 }
 @media (max-height: 520px), (max-width: 1050px) {
-  .p7 .management .btn {
+  .crew-file .management .btn {
     padding-inline: 0.62em;
     gap: 0.35em;
   }
-  .p7 .management .rail-code {
+  .crew-file .management .rail-code {
     font-size: 0.91em;
   }
-  .p7 .file-name #assign {
+  .crew-file .file-name #assign {
     padding-inline: 0.62em;
   }
 
   .large .management #to10 b {
     font-size: 1em;
   }
-  .p7 .crew-strip .btn[aria-pressed='true'] {
+  .crew-file .crew-strip .btn[aria-pressed='true'] {
     translate: 0 -0.18rem;
   }
-  .p7.large header h3 {
+  .crew-file.large header h3 {
     font-size: 1.12em;
   }
 }

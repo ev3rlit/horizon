@@ -1,3 +1,4 @@
+import { useDesign } from '../entities/design'
 import { Collection, Reveal, RecruitLinks } from '../pages/collection-view'
 import { collect } from '../../collection'
 import { Office, Quantity } from '../pages/office'
@@ -242,6 +243,7 @@ const screens: Record<number, React.ComponentType> = {
 }
 export function Game({ host }: { host: Host }) {
   const { s, act } = host
+  const { tokens } = useDesign()
   const renders = useRef(0)
   useEffect(host.install, [host])
   const subs = host.useHost(),
@@ -255,12 +257,12 @@ export function Game({ host }: { host: Host }) {
   return (
     <SessionContext.Provider value={host}>
       <main
+        style={tokens}
         data-screen={r.id}
         data-subs={subs}
         data-render={++renders.current}
         className={
-          'p' +
-          id +
+          (id === 2 ? 'signage lobby' : id === 7 ? 'signage crew-file' : 'p' + id) +
           (g.settings.large ? ' large' : '') +
           (g.settings.reduced ? ' reduced' : '') +
           (g.settings.quality ? '' : ' simple') +

@@ -1,14 +1,11 @@
 import {
   ArrowUp,
   BadgeCheck,
-  ChevronLeft,
   ChevronRight,
   ChevronsUp,
   Heart,
-  HeartPulse,
   Pin,
   Shirt,
-  Swords,
   Zap,
   Umbrella,
   Cross,
@@ -22,7 +19,7 @@ import { Action } from '../features/actions'
 import { Portrait } from '../entities/media'
 
 import { useSession } from '../features/session'
-import { current, go, who, cap, code, assignLead } from '../../model'
+import { go, who, cap, code, assignLead } from '../../model'
 import { crew, gear, health, potency, power, units } from '../../content'
 
 const insignia = [
@@ -37,42 +34,11 @@ const insignia = [
 ] as const
 const slotCount = new Set(gear.map(([, slot]) => slot)).size
 
-function CrewStrip() {
-  const { s } = useSession()
-  const members = s.g.crew,
-    selected = who(s),
-    index = members.indexOf(selected)
-  function select(id: number) {
-    current(s).hero = id
-  }
-  return (
-    <nav className="crew-strip" aria-label="보유 대원">
-      <Action id="prevCrew" label="이전 대원" doit={() => select(members.at(index - 1)!.id)}>
-        <ChevronLeft />
-      </Action>
-      {members.map(({ id }) => (
-        <Action
-          key={id}
-          id={'crew' + id}
-          label={crew[id].name}
-          aria-pressed={id === selected.id}
-          doit={() => select(id)}
-        >
-          <Portrait id={id} />
-        </Action>
-      ))}
-      <Action
-        id="nextCrew"
-        label="다음 대원"
-        doit={() => select(members[(index + 1) % members.length].id)}
-      >
-        <ChevronRight />
-      </Action>
-    </nav>
-  )
-}
+import { CrewStrip } from '../widgets/CrewStrip'
+import { useDesign } from '../entities/design'
 export function Dossier() {
   const { s } = useSession()
+  const { Stats } = useDesign().components
   const { g } = s,
     m = who(s),
     c = crew[m.id],
@@ -119,30 +85,13 @@ export function Dossier() {
             {isLead ? (en ? 'On duty' : '대표 대원') : en ? 'Set lead' : '대표 지정'}
           </Action>
         </div>
-        <div className="readings">
-          <div className="grade">
-            <span className="rail-code">LV</span>
-            <b>{code('', m.lv)}</b>
-            <span>/ {code('', limit)}</span>
-            <meter min="0" max={limit} value={m.lv} aria-label="레벨" />
-          </div>
-          <dl>
-            <div>
-              <dt>
-                <Swords />
-                {en ? 'ATK' : '공격력'}
-              </dt>
-              <dd>{power(m, g.equipment)}</dd>
-            </div>
-            <div>
-              <dt>
-                <HeartPulse />
-                {en ? 'HP' : '체력'}
-              </dt>
-              <dd>{health(m.lv)}</dd>
-            </div>
-          </dl>
-        </div>
+        <Stats
+          level={m.lv}
+          limit={limit}
+          attack={power(m, g.equipment)}
+          hp={health(m.lv)}
+          english={en}
+        />
         <div className="management">
           <Action id="to10" doit={visit(10)}>
             <SkillIcon />

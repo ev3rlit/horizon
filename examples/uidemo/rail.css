@@ -1,20 +1,14 @@
 /* Coastal express signage shared by the lobby and crew file. */
-:is(.p2, .p7) {
-  --carbon: #141c27;
-  --signal: #ffe337;
-  --margin: 3.5vw;
-  --rail-font: 'IBM Plex Mono', monospace;
-}
-:is(.p2, .p7) section .btn {
+.signage section .btn {
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--corner);
   box-shadow: none;
   transition:
-    background 0.16s,
-    transform 0.16s,
-    color 0.16s;
+    background var(--press-duration),
+    transform var(--press-duration),
+    color var(--press-duration);
 }
-:is(.p2, .p7) section .btn:focus-visible {
+.signage section .btn:focus-visible {
   outline: 2px solid white;
   outline-offset: 2px;
   box-shadow: 0 0 0 6px var(--carbon);
@@ -27,13 +21,13 @@
   gap: 0.48em;
   position: relative;
 }
-:is(.p2, .p7) .rail-tools .btn {
+.signage .rail-tools .btn {
   background: var(--carbon);
   color: white;
   padding: 0;
   min-width: max(42px, 2.95rem);
 }
-:is(.p2, .p7) .rail-tools .resource {
+.signage .rail-tools .resource {
   padding: 0 0.96em;
   gap: 0.8em;
   font-family: var(--rail-font);
@@ -44,17 +38,17 @@
 .rail-tools .resource svg {
   color: var(--signal);
 }
-:is(.p2, .p7) section .btn:hover:not(:disabled, .lead, .speech, .depart) {
+.signage section .btn:hover:not(:disabled, .lead, .speech, .depart) {
   background: var(--signal);
   color: var(--carbon);
 }
 .rail-tools .resource:hover svg {
   color: inherit;
 }
-:is(.p2, .p7) section .btn:active:not(:disabled, .lead) {
+.signage section .btn:active:not(:disabled, .lead) {
   transform: translateY(2px) scale(0.98);
 }
-.p2:after {
+.lobby:after {
   content: '';
   position: absolute;
   inset: 0;
@@ -64,7 +58,7 @@
     linear-gradient(0deg, #1220359c, transparent 37%),
     linear-gradient(180deg, #14283c54, transparent 20%);
 }
-.p2 .content {
+.lobby .content {
   color: white;
 }
 .lobbytop {
@@ -101,14 +95,14 @@
   border-left: 1px solid;
   padding-left: 1em;
 }
-.p2 .dot {
+.lobby .dot {
   border: 2px solid #fff;
   background: #ff4235;
   width: 0.79rem;
   height: 0.79rem;
   box-shadow: 0 0 0 2px #151c2840;
 }
-.p2 .submenu {
+.lobby .submenu {
   position: absolute;
   top: calc(100% + 0.75em);
   right: 0;
@@ -119,13 +113,13 @@
   box-shadow: 0 1em 3em #12233355;
   animation: board 0.18s ease-out;
 }
-.p2 .submenu .btn {
+.lobby .submenu .btn {
   flex-direction: column;
   gap: 0.4em;
   background: #ffffff13;
   padding: 0.9em 0;
 }
-.p2 section .lead {
+.lobby section .lead {
   position: absolute;
   padding: 0;
   width: 35%;
@@ -134,7 +128,7 @@
   bottom: 0;
   background: none;
 }
-.p2 .lead .figure,
+.lobby .lead .figure,
 .salute {
   max-width: none;
   pointer-events: none;
@@ -146,19 +140,19 @@
 .salute {
   height: 113%;
 }
-.p2 section .lead:focus-visible {
+.lobby section .lead:focus-visible {
   outline-offset: -3px;
   box-shadow: none;
   outline: 2px dashed white;
 }
-.p2 .quick {
+.lobby .quick {
   position: absolute;
   left: var(--margin);
   gap: 1.35vh;
   top: 46%;
   transform: translateY(-50%);
 }
-.p2 .quick .btn {
+.lobby .quick .btn {
   flex-direction: column;
   background: #101a2cd9;
   color: white;
@@ -174,20 +168,20 @@
   height: 1.93em;
 }
 
-.p2 .speech {
+.lobby .speech {
   position: absolute;
   bottom: 6%;
   left: var(--margin);
   display: grid;
   justify-items: start;
 }
-.p2 .speech .btn {
+.lobby .speech .btn {
   color: white;
   background: #101925eb;
   padding: 0 1.1em;
   min-height: max(38px, 2.8rem);
 }
-.p2 .speech #duty {
+.lobby .speech #duty {
   color: var(--signal);
   border-left: 0.24em solid;
   background: var(--carbon);
@@ -200,7 +194,7 @@
   letter-spacing: 0;
   color: white;
 }
-.p2 .speech #greeting {
+.lobby .speech #greeting {
   padding-right: 2.9em;
   font-weight: 500;
   min-height: max(40px, 3.1rem);
@@ -214,15 +208,15 @@
   border: 0.32em solid transparent;
   border-top-color: currentColor;
 }
-.p2 .speech #duty:hover,
-.p2 .speech #greeting:hover {
+.lobby .speech #duty:hover,
+.lobby .speech #greeting:hover {
   background: var(--signal);
   color: var(--carbon);
 }
 #duty:hover .rail-code {
   color: inherit;
 }
-.p2 .dock {
+.lobby .dock {
   position: absolute;
   bottom: 6%;
   right: var(--margin);
@@ -235,7 +229,7 @@
 .dock > .flex {
   gap: 0.68rem;
 }
-.p2 .dock .flex .btn {
+.lobby .dock .flex .btn {
   flex: 1;
   background: #f8fafbf5;
   color: var(--carbon);
@@ -282,7 +276,7 @@
   background: repeating-linear-gradient(-60deg, currentColor 0 3px, transparent 3px 6px);
   opacity: 0.27;
 }
-.p2 .dock .depart {
+.lobby .dock .depart {
   background: var(--carbon);
   color: white;
   width: 100%;
@@ -374,7 +368,7 @@
   transition: transform 0.2s;
 }
 .depart:hover .boarding {
-  background: #ffed75;
+  background: color-mix(in srgb, var(--signal), white 30%);
 }
 .depart:hover svg {
   transform: translateX(0.32em);
@@ -392,14 +386,14 @@
   }
 }
 @media (max-height: 520px), (max-width: 1050px) {
-  .p2 .dock {
+  .lobby .dock {
     width: 36vw;
     gap: 0.45rem;
   }
   .dock > .flex {
     gap: 0.45rem;
   }
-  .p2 .dock .flex .btn {
+  .lobby .dock .flex .btn {
     height: 4.4rem;
     font-size: 1.12em;
     padding-inline: 0.66em;
@@ -422,22 +416,22 @@
   .boarding:after {
     right: 4.35rem;
   }
-  .p2 .quick {
+  .lobby .quick {
     top: 47%;
   }
-  .p2 .submenu {
+  .lobby .submenu {
     width: 36vw;
     padding: 0.6rem;
   }
-  .p2 .submenu .btn {
+  .lobby .submenu .btn {
     padding: 0.38rem 0;
     gap: 0.15em;
     font-size: 0.91em;
   }
-  .p2 .speech {
+  .lobby .speech {
     bottom: 4%;
   }
-  .p2 .speech .btn {
+  .lobby .speech .btn {
     min-height: 36px;
   }
   .lobbytop {
@@ -449,4 +443,75 @@
   .large .boarding .rail-code {
     display: none;
   }
+}
+
+/* Alternative components, sharing only the project's public tokens. */
+.departures-board {
+  gap: 0.8em;
+  min-height: 9.42rem;
+  padding: 1em 1.3em;
+  border-bottom: 0.42rem solid var(--signal);
+  background: linear-gradient(120deg, #ffffff12, transparent 80%), var(--carbon);
+  color: white;
+}
+.departures-board svg.lucide {
+  color: var(--signal);
+  width: 2.35em;
+  height: 2.35em;
+}
+.departures-board strong {
+  font-size: 2em;
+  line-height: 1.15;
+}
+.departures-board .rail-code {
+  font-size: 0.86em;
+  letter-spacing: 0.02em;
+}
+.departures-board .ml-auto {
+  color: var(--signal);
+}
+.stat-strip {
+  background: #ffffff55;
+  border-radius: var(--corner);
+  overflow: hidden;
+}
+.stat-strip div {
+  background: var(--carbon);
+  color: white;
+  padding: 1.4vh 0;
+}
+.stat-strip dt {
+  font: 600 0.8em var(--rail-font);
+  color: var(--signal);
+}
+.stat-strip dd {
+  font-size: 1.8em;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.stat-strip dd span {
+  font-size: 0.5em;
+  opacity: 0.8;
+}
+@media (max-height: 520px), (max-width: 1050px) {
+  .departures-board {
+    min-height: 7.5rem;
+    padding: 0.5em 0.85em;
+    gap: 0.5em;
+  }
+  .departures-board .rail-code {
+    font-size: 0.8em;
+  }
+  .stat-strip div {
+    padding: 0.9vh 0;
+  }
+}
+
+.btn.outlined-control:not(.lead, .depart) {
+  outline: 1px solid currentColor;
+  outline-offset: -4px;
+}
+.btn.outlined-control:not(.lead):focus-visible {
+  outline: 3px solid #0078ae;
+  outline-offset: 2px;
 }

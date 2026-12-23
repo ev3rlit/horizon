@@ -1,53 +1,14 @@
-import {
-  ArrowUpRight,
-  ChevronRight,
-  ChevronsRight,
-  Mail,
-  IdCard,
-  Settings,
-  UsersRound,
-  Send,
-} from 'lucide-react'
+import { ArrowUpRight, ChevronRight, Mail, IdCard, Settings, UsersRound, Send } from 'lucide-react'
 import { Action, Link, Resource } from '../features/actions'
 import { Portrait, src } from '../entities/media'
 import { Dot } from '../shared/Button'
 
 import { useSession } from '../features/session'
-import { crew, stations } from '../../content'
+import { crew } from '../../content'
 import { go, counts, popup } from '../../model'
 import { MenuLinks, officeLinks } from '../widgets/Menu'
 
-function Dispatch() {
-  const { s } = useSession()
-  const { cleared, settings } = s.g
-  const route = stations.filter((station) => station.cost > 0)
-  const stop = route[Math.min(cleared, route.length - 1)]
-  const finished = cleared === route.length
-  return (
-    <Action
-      id="to14"
-      variant="primary"
-      className="depart"
-      doit={() => go(s, 14, { tab: Math.floor(stop.id / 3), selection: stop.id })}
-    >
-      <span className="route-strip">
-        <span className="rail-code">{finished ? 'ALL CLEAR' : 'NEXT STOP'}</span>
-        <b>{stop.number}</b>
-        {stop.name}
-        <span className="track" aria-label={cleared + ' / ' + route.length}>
-          {route.map(({ id }) => (
-            <i key={id} className={id < cleared ? 'passed' : id === cleared ? 'next' : ''} />
-          ))}
-        </span>
-      </span>
-      <span className="boarding">
-        <strong>{settings.english ? 'Depart' : '출격'}</strong>
-        <span className="rail-code">{settings.english ? '출격' : 'DISPATCH'}</span>
-        <ChevronsRight />
-      </span>
-    </Action>
-  )
-}
+import { Dispatch } from '../widgets/Dispatch'
 export function Lobby() {
   const { s } = useSession()
   const g = s.g,

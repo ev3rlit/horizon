@@ -1,7 +1,8 @@
 import { Children, type ReactNode } from 'react'
 import { items, type Item } from '../../content'
 import { current, nav, go, popup } from '../../model'
-import { Button, Dot, type ButtonProps } from '../shared/Button'
+import { useDesign } from '../entities/design'
+import { Dot, type ButtonProps } from '../shared/Button'
 import { ItemIcon } from '../entities/media'
 import { useSession } from './session'
 const menuLabels: Record<string, string> = {
@@ -52,6 +53,7 @@ export function Action({
   ...props
 }: Omit<ButtonProps, 'onClick'> & { doit: () => void; label?: string }) {
   const { s, act } = useSession()
+  const { Button } = useDesign().components
   const owner = nav.top(s.h)
   return (
     <Button

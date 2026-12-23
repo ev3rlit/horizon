@@ -9,3 +9,7 @@ export function Button({ variant = 'normal', className = '', ...props }: ButtonP
   )
 }
 export const Dot = () => <i className="dot" data-ui="U15" aria-label="새 소식" />
+
+export function OutlinedButton({ className = '', ...props }: ButtonProps) {
+  return <Button {...props} className={className + ' outlined-control'} />
+}

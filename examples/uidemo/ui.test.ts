@@ -49,3 +49,24 @@ test('demo UI imports flow downwards and pages never import other pages', async 
     }
   }
 })
+
+import { composeDesign, coast } from './ui/entities/design'
+import { DeparturesBoard } from './ui/entities/signage'
+import { resolveDesign, customization } from './ui/app/project'
+test('a project can add arbitrary CSS variables and mix isolated component overrides', () => {
+  const project = composeDesign(
+    coast,
+    { tokens: { '--stamp-foil': 'gold', '--signal': '#ffcc88' } },
+    { components: { Departure: DeparturesBoard } },
+  )
+  const variant = resolveDesign({ strip: true, radius: 10 }, project)
+  assert.equal(variant.tokens['--stamp-foil'], 'gold')
+  assert.equal(variant.tokens['--corner'], '10px')
+  assert.equal(variant.tokens['--signal'], '#ffcc88')
+  assert.equal(variant.components.Departure, DeparturesBoard)
+  assert.notEqual(variant.components.Stats, project.components.Stats)
+  assert.equal(variant.components.Button, coast.components.Button)
+  assert.equal(coast.tokens['--signal'], '#ffe337')
+  assert.equal(coast.tokens['--stamp-foil'], undefined)
+  assert.ok(!customization.safeParse({ signal: 'url(https://invalid)' }).success)
+})
