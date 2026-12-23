@@ -7,10 +7,21 @@ import type { Sample } from './catalog'
 // specimen. about:blank inherits our origin, including when opened via file://.
 export const Preview = memo(function Preview({ sample, design }: { sample: Sample; design: Design }) {
   const ref = useRef<HTMLIFrameElement>(null)
-  const [frame, setFrame] = useState<Window>()
+  const [doc, setDocument] = useState<Document>()
+  const [width, height] = sample.size
+  const base = sample.screen ? width / 1280 : 1
+  const [scale, resize] = useState(base)
   useLayoutEffect(() => {
-    const target = ref.current!.contentWindow!
-    const head = target.document.head
+    const container = ref.current!.parentElement!.parentElement!
+    const observer = new ResizeObserver(() => {
+      resize(base * Math.min(container.clientWidth / width, container.clientHeight / height))
+    })
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [base, width, height])
+  useLayoutEffect(() => {
+    const target = ref.current!.contentDocument!
+    const head = target.head
     function styles() {
       head.replaceChildren(
         ...Array.from(document.head.querySelectorAll('style,link[rel="stylesheet"]'), (el) =>
@@ -21,24 +32,26 @@ export const Preview = memo(function Preview({ sample, design }: { sample: Sampl
     styles()
     const observer = new MutationObserver(styles)
     observer.observe(document.head, { childList: true, subtree: true, characterData: true })
-    setFrame(target)
+    setDocument(target)
     return () => observer.disconnect()
-  }, [])
+  }, [doc])
+  const frame = doc?.defaultView
   const View = sample.view
-  const [width, height] = sample.size
-  const scale = sample.screen ? width / 1280 : 1
   return (
-    <>
-      <iframe
-        ref={ref}
-        title={sample.name}
-        style={{
-          width: width / scale,
-          height: height / scale,
-          transform: 'scale(' + scale + ')',
-          transformOrigin: 'top left',
-        }}
-      />
+    <div className="preview-stage">
+      <div style={{ width: (width * scale) / base, height: (height * scale) / base }}>
+        <iframe
+          ref={ref}
+          onLoad={(e) => setDocument(e.currentTarget.contentDocument!)}
+          title={sample.name}
+          style={{
+            width: width / base,
+            height: height / base,
+            transform: 'scale(' + scale + ')',
+            transformOrigin: 'top left',
+          }}
+        />
+      </div>
       {frame &&
         createPortal(
           <DesignContext.Provider value={design}>
@@ -50,8 +63,8 @@ export const Preview = memo(function Preview({ sample, design }: { sample: Sampl
               </div>
             )}
           </DesignContext.Provider>,
-          frame.document.body,
+          doc.body,
         )}
-    </>
+    </div>
   )
 })

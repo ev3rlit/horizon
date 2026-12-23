@@ -33,178 +33,95 @@
 .specimen .portrait {
   width: 3.6em;
 }
+
 .workbench {
   --panel: #18212d;
   --edge: #334052;
   --bright: #ffe337;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(222px, 20vw, 300px);
-  grid-template-rows: 60px minmax(0, 1fr);
-  color: #f3f7fb;
-  font:
-    500 14px/1.35 'Apple SD Gothic Neo',
-    'Malgun Gothic',
-    sans-serif;
-  background: var(--panel);
   height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
-  user-select: none;
+  background: var(--panel);
 }
-.workbench button {
+.workbench .project-canvas {
+  --paper: var(--panel);
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+.project-toolbar strong,
+.board-field,
+.board-label,
+.palette,
+.board-switch {
+  display: flex;
+  align-items: center;
+}
+.project-toolbar strong {
+  gap: 9px;
+  font-size: 17px;
+  white-space: nowrap;
+  margin-right: 10px;
+}
+.project-toolbar strong svg {
+  color: var(--bright);
+}
+.workbench .board {
+  background-color: #0d141f;
+  background-image: radial-gradient(#405066 1px, transparent 1.1px);
+}
+#applyDesign {
+  background: var(--bright);
+  color: #111925;
+  padding: 0 13px;
+  min-height: 36px;
+  margin-left: 8px;
+}
+#applyDesign:hover {
+  background: #fff194;
+}
+.canvas-warning {
+  position: absolute;
+  bottom: 1em;
+  left: 1em;
+  color: white;
+  background: #70212a;
+  padding: 8px 12px;
+}
+.preview-stage {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  overflow: hidden;
+  background: #111925;
+}
+.preview-stage iframe {
+  grid-area: 1/1;
+  display: block;
+  max-width: none;
+  border: none;
+  transform-origin: top left;
+}
+.inspector button {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   justify-content: center;
   min-width: 34px;
   min-height: 34px;
   border-radius: 4px;
   font-weight: 650;
+  cursor: pointer;
 }
-.workbench button:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 2px;
-}
-.workbench button:hover {
+.inspector button:hover {
   background: #ffffff16;
 }
-.workbench svg.lucide {
-  height: 17px;
+.inspector svg.lucide {
   width: 17px;
-}
-.board-bar,
-.board-zoom,
-.tile-bar,
-.board-field,
-.board-label,
-.palette,
-.board-switch,
-.board-bar strong {
-  display: flex;
-  align-items: center;
-}
-.board-bar {
-  border-bottom: 1px solid var(--edge);
-  grid-column: 1/-1;
-  padding: 0 18px;
-  gap: 18px;
-  z-index: 3;
-}
-.board-bar strong {
-  font-size: 17px;
-  gap: 9px;
-  white-space: nowrap;
-}
-.board-bar strong svg {
-  color: var(--bright);
-  width: 21px;
-  height: 21px;
-}
-.board-zoom {
-  margin-left: auto;
-}
-.zoom-label {
-  font:
-    600 12px 'IBM Plex Mono',
-    monospace;
-  width: 50px;
-}
-#applyDesign,
-#addSample {
-  padding: 0 13px;
-  min-height: 36px;
-}
-#applyDesign {
-  background: var(--bright);
-  color: #111925;
-}
-#applyDesign:hover {
-  background: #fff194;
-}
-#addSample {
-  border: 1px solid #50617a;
-}
-.board-add {
-  position: absolute;
-  top: 42px;
-  left: 0;
-  min-width: 160px;
-  padding: 6px;
-  background: #223044;
-  border: 1px solid #455468;
-  box-shadow: 0 10px 30px #0006;
-}
-.board-add button {
-  width: 100%;
-  justify-content: flex-start;
-  padding: 0 12px;
-}
-.board-area {
-  overflow: hidden;
-  position: relative;
-  background: radial-gradient(#405066 1px, transparent 1.1px) #0d141f;
-  cursor: grab;
-  touch-action: none;
-}
-.board-world {
-  position: absolute;
-  transform-origin: 0 0;
-}
-.board-tile {
-  position: absolute;
-  cursor: auto;
-  background: #2a384a;
-  box-shadow:
-    0 0 0 1px #465368,
-    0 8px 24px #0309136b;
-  border-radius: 6px;
-  overflow: hidden;
-}
-.tile-bar {
-  height: 36px;
-  padding: 0 3px;
-  color: #cad5e3;
-}
-.tile-bar .tile-move {
-  margin-right: auto;
-  flex: 1;
-  justify-content: start;
-  cursor: grab;
-  touch-action: none;
-  color: white;
-}
-.tile-move em {
-  color: var(--bright);
-  font-size: 12px;
-  font-style: normal;
-}
-.tile-bar button[aria-pressed='true'] {
-  color: var(--bright);
-}
-.tile-bar .tile-move:active,
-.board-area:active {
-  cursor: grabbing;
-}
-.tile-body {
-  overflow: hidden;
-  background: #f3f5f7;
-}
-.tile-body iframe {
-  display: block;
-  max-width: none;
-  border: none;
-}
-.empty-board {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  color: #b2c1d3;
+  height: 17px;
 }
 .inspector {
-  padding: 20px;
+  height: 100%;
+  padding: 14px 18px;
   overflow: auto;
-  border-left: 1px solid var(--edge);
   scrollbar-width: thin;
 }
 .board-label {
@@ -213,12 +130,12 @@
   justify-content: space-between;
 }
 .board-label:not(:first-child) {
-  margin-top: 25px;
+  margin-top: 14px;
   border-top: 1px solid var(--edge);
-  padding-top: 24px;
+  padding-top: 14px;
 }
 .board-field {
-  margin: 18px 0 9px;
+  margin: 12px 0 6px;
   justify-content: space-between;
   font-size: 13px;
   color: #dbe3ef;
@@ -233,7 +150,7 @@
   justify-content: space-between;
   gap: 4px;
 }
-.palette button,
+.project-canvas .palette button,
 .palette input[type='color'] {
   min-width: 0;
   min-height: 0;
@@ -268,12 +185,12 @@
   padding: 3px;
   border-radius: 6px;
 }
-.board-switch button {
+.project-canvas .board-switch button {
   flex: 1;
   font-size: 13px;
   color: #adc0d8;
 }
-.board-switch button[aria-pressed='true'] {
+.project-canvas .board-switch button[aria-pressed='true'] {
   background: #364961;
   color: white;
 }
@@ -281,31 +198,6 @@
   color: #aabbd2;
   font-size: 13px;
   line-height: 1.6;
-  margin: 23px 0 15px;
+  margin: 18px 0 0;
   word-break: keep-all;
-}
-.inspector .reset-layout {
-  color: #d7e1ee;
-  border: 1px solid var(--edge);
-  width: 100%;
-  font-size: 13px;
-}
-@media (max-height: 520px), (max-width: 900px) {
-  .workbench {
-    grid-template-rows: 48px minmax(0, 1fr);
-  }
-  .board-bar {
-    padding: 0 8px;
-    gap: 6px;
-  }
-  .inspector {
-    padding: 10px 14px;
-  }
-  .board-field,
-  .board-label:not(:first-child) {
-    margin-top: 10px;
-  }
-  .board-label:not(:first-child) {
-    padding-top: 10px;
-  }
 }

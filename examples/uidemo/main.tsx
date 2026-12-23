@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-mono/latin-600.css'
 import './style.css'
 import './rail.css'
 import './dossier.css'
+import '@everlight/editor/project.css'
 import './ui/canvas/board.css'
 
 const root = createRoot(document.getElementById('root')!)

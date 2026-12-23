@@ -578,6 +578,35 @@ async function canvas() {
   await detail.locator('.stat-strip').waitFor()
   assert.match(await detail.locator('h2').textContent(), /단비/)
   await page.screenshot({ path: resolve(out, '1280-canvas-custom.png'), animations: 'disabled' })
+  const board = page.getByLabel('공간 캔버스', { exact: true })
+  const area = await board.boundingBox()
+  const end = await tile('dossier').boundingBox()
+  await page.keyboard.down('Shift')
+  await page.mouse.move(area.x + 8, area.y + 8)
+  await page.mouse.down()
+  await page.mouse.move(end.x + end.width - 4, end.y + end.height - 4, { steps: 6 })
+  await page.mouse.up()
+  await page.keyboard.up('Shift')
+  await choose('선택 묶기')
+  await page.getByLabel('중첩 캔버스', { exact: true }).waitFor()
+  assert.match(await detail.locator('h2').textContent(), /단비/)
+  await choose('묶음 풀기')
+  assert.match(await detail.locator('h2').textContent(), /단비/)
+  await choose('기본 배치 복원')
+  const handle = board
+    .locator('.tile')
+    .filter({ has: tile('lobby') })
+    .locator('.size-grip')
+  const corner = await handle.boundingBox()
+  const width = () => tile('lobby').evaluate((el) => el.clientWidth)
+  const originalWidth = await width()
+  await page.mouse.move(corner.x + 4, corner.y + 4)
+  await page.mouse.down()
+  await page.mouse.move(corner.x - 40, corner.y - 20, { steps: 4 })
+  await page.mouse.up()
+  assert.ok((await width()) < originalWidth)
+  await choose('배치 실행 취소')
+  assert.equal(await width(), originalWidth)
   await tile('ticket').getByLabel('복제').click()
   const copy = tile('ticket').last()
   await copy.getByLabel('원본 디자인 고정').click()
@@ -585,28 +614,41 @@ async function canvas() {
   await sample.locator('.boarding').waitFor()
   assert.equal(await signal(sample.locator('.specimen')), '#ffe337')
   await frame('ticket').locator('.departures-board').waitFor()
-  const left = () => copy.evaluate((el) => el.style.left)
+  const left = () => copy.evaluate((el) => el.closest('.tile').style.left)
   const start = await left()
-  const box = await copy.locator('.tile-move').boundingBox()
+  const box = await copy.locator('[data-move]').boundingBox()
   await page.mouse.move(box.x + 20, box.y + box.height / 2)
   await page.mouse.down()
   await page.mouse.move(box.x + 150, box.y - 120, { steps: 6 })
   await page.mouse.up()
   const moved = await left()
   assert.notEqual(moved, start)
+  await choose('배치 실행 취소')
+  assert.equal(await left(), start)
+  await choose('배치 다시 실행')
+  assert.equal(await left(), moved)
   await choose('전체 보기')
+  await page.waitForFunction(
+    () =>
+      JSON.parse(localStorage.getItem('everlight.uidemo.canvas.v2'))?.workspace.layout.children
+        .length === 7,
+  )
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('everlight.uidemo.canvas.v2')))
+  assert.equal(saved.kind, 'everlight.editor')
+  assert.equal(saved.version, 2)
+  assert.ok(saved.notes.tools.some((t) => t.kind === 'ticket' && t.properties?.fixed))
   await page.reload()
   await sample.locator('.boarding').waitFor()
   assert.equal(await tile('ticket').count(), 2)
   assert.equal(await left(), moved)
   assert.equal(await copy.getByLabel('원본 디자인 고정').getAttribute('aria-pressed'), 'true')
   await copy.getByLabel('제거').click()
-  await page.locator('#addSample').click()
+  await choose('추가')
   await choose('대원 초상')
   await frame('portraits').locator('.portrait').first().waitFor()
   assert.equal(await frame('portraits').locator('.portrait').count(), 8)
   await choose('기본 배치 복원')
-  assert.equal(await page.locator('.board-tile').count(), 5)
+  assert.equal(await page.locator('.board .tool-host [data-tool]').count(), 6)
   assert.equal(await signal(lobby.locator('main')), '#ffe337')
   for (const name of ['#72efc4', '전광판', '분할형', '윤곽선']) await choose(name)
   await page.getByLabel('모서리', { exact: true }).press('Home')
@@ -633,6 +675,9 @@ async function canvas() {
   assert.deepEqual((await data()).game, before.game)
   results.canvas = {
     samples: 5,
+    editorVersion: saved.version,
+    undoRedo: true,
+    groupAndResize: true,
     portraits: 8,
     signal: '#72efc4',
     independentSessions: true,
@@ -642,6 +687,26 @@ async function canvas() {
   await context.close()
 }
 
+async function legacyCanvas() {
+  const { context, page, click } = await session(844, 390)
+  const key = 'everlight.uidemo.canvas.v1'
+  const legacy = JSON.stringify([{ id: 3, kind: 'ticket', x: -12, y: 35, fixed: true }])
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [key, legacy])
+  await click('openCanvas')
+  const ticket = page.locator('[data-kind=ticket]')
+  assert.equal(await ticket.getByLabel('원본 디자인 고정').getAttribute('aria-pressed'), 'true')
+  assert.equal(await ticket.evaluate((el) => el.closest('.tile').style.left), '-12px')
+  await ticket.getByLabel('원본 디자인 고정').click()
+  await page.waitForFunction(() => localStorage.getItem('everlight.uidemo.canvas.v2'))
+  assert.equal(await page.evaluate((key) => localStorage.getItem(key), key), legacy)
+  await page.reload()
+  assert.equal(await ticket.getByLabel('원본 디자인 고정').getAttribute('aria-pressed'), 'false')
+  await page.getByLabel('기본 배치 복원').click()
+  await page.frameLocator('[data-kind=lobby] iframe').locator('#duty').waitFor()
+  await page.screenshot({ path: resolve(out, '844-canvas.png'), animations: 'disabled' })
+  results.canvas.migrated = true
+  await context.close()
+}
 async function boundaries() {
   const { context, page, click, data } = await session(1280, 720, 'click', 'B')
   await click('continue')
@@ -672,6 +737,7 @@ async function boundaries() {
 try {
   if (process.env.DEMO_URL) {
     await canvas()
+    await legacyCanvas()
     assert.deepEqual(errors, [])
     await A(1280, 720, 'keyboard')
     const previous = JSON.parse(
@@ -697,6 +763,7 @@ try {
     await loadTest()
     await dutyRoster()
     await canvas()
+    await legacyCanvas()
     console.log([...seen].sort(), results)
     assert.equal(seen.size, 43)
     assert.deepEqual(errors, [])
