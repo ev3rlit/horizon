@@ -2,6 +2,8 @@
 
 [피처 목록](../README.md) · [공개 API](api.ko.md) · [CLI](../../../packages/cli/guides/live-world.ko.md) · [측정 결과](measurements.ko.md) · [개발 기록과 인수 결과](../../implementation/multi-world-runtime-progress.ko.md)
 
+[멀티월드 실험실 기획](laboratory.ko.md)에서는 중세 판타지 NPC가 자율적으로 생활하는 3D 마을을 지정한 시각에 100개로 분기하는 과정을 다룬다.
+
 두 데모 모두 Node.js 24와 저장소 의존성이 필요하다. 처음 체크아웃했으면 루트에서 `npm ci`를 실행한다.
 
 ## 두 세계의 문 실행하기
