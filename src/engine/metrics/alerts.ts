@@ -23,7 +23,8 @@ export function linkAlerts(ir: MetricIR) {
     const path = ['alerts', i]
     if (ids.has(id)) invalid('duplicate', [...path, 'id'], { id }, 'compile')
     ids.add(id)
-    if (!ir.views.some((v) => v.id === view)) invalid('view', [...path, 'view'], { view }, 'compile')
+    if (![...ir.views, ...ir.derived].some((v) => v.id === view))
+      invalid('view', [...path, 'view'], { view }, 'compile')
     const before = read('input.before'),
       after = read('input.after')
     const query = compileQuery({

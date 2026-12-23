@@ -7,6 +7,7 @@ import { isTemperature } from '../units/catalog.js'
 import { invalid, interval, type MetricIR, type Mark } from './schema.js'
 import type { SourcePath } from '../result.js'
 import type { Channels, Sample } from './storage.js'
+import { linkDerived } from './derived.js'
 
 export type MetricValue = number | null
 export type MetricValues = Readonly<Record<string, MetricValue>>
@@ -129,6 +130,7 @@ export function linkQueries(ir: MetricIR, channels: Channels) {
     }
     return { id, metric, evaluate, since: view.since }
   })
+  const derive = linkDerived(ir)
   function capture(data: Channels, tick: number, baselines: Baselines, mark: Mark, path: SourcePath) {
     const targets = views.filter((view) => view.since === mark.name)
     if (!targets.length) invalid('mark', path, { name: mark.name })
@@ -162,6 +164,7 @@ export function linkQueries(ir: MetricIR, channels: Channels) {
         if (base && base.total > value) invalid('baseline', ['baselines', view.id])
         values[view.id] = base ? value - base.total : null
       }
+    derive(values)
     return { readings, values: freeze(values), nextTick: next <= lastSimulationTick ? next : null }
   }
   return { capture, evaluate }

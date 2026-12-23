@@ -5,6 +5,7 @@ import { receivers } from '../subscription.js'
 import { linkQueries, type MetricValue, type MetricValues, type Baselines } from './query.js'
 import { linkAlerts, type MetricEvent, type Fired } from './alerts.js'
 export type { MetricEvent } from './alerts.js'
+export { viewUnit } from './derived.js'
 import {
   invalid,
   metricsSchema,
@@ -209,3 +210,5 @@ export const compileMetricsResult = (source: unknown) =>
   attempt(() => compileMetrics(source), 'compile', 'metrics.invalid')
 export type MetricPlan = ReturnType<typeof compileMetrics>
 export type MetricSession = ReturnType<MetricPlan['create']>
+export type MetricReader = Omit<MetricSession, 'commit' | 'tryCommit' | 'snapshot' | 'dispose'>
+export { bindMetricContext, metricBindingsSchema, type MetricBinding } from './bindings.js'

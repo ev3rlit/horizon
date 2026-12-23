@@ -4,6 +4,7 @@ import { id, qualifiedId } from '../identifier.js'
 import { canonical } from '../interval.js'
 import { EngineFault, issue, type ErrorContext, type SourcePath } from '../result.js'
 import { unitSchema } from '../units/catalog.js'
+import { contextSchema } from '../context/schema.js'
 
 export const metricKey = qualifiedId(0)
 export const metricTick = z.int().nonnegative().max(lastSimulationTick)
@@ -69,6 +70,10 @@ export const viewSchema = z.strictObject({
   quantile: scalar.min(0).max(1).optional(),
 })
 export type MetricView = z.input<typeof viewSchema>
+const derived = contextSchema.shape.derived.unwrap().element.pick({ id: true, value: true }).extend({
+  unit: unitSchema.optional(),
+  whenPositive: metricKey.optional(),
+})
 export const alertSchema = z.strictObject({
   id: metricKey,
   view: metricKey,
@@ -93,6 +98,7 @@ export const metricsSchema = z.strictObject({
   ]),
   instruments: z.array(instrumentSchema).min(1).max(256),
   views: z.array(viewSchema).max(256).default([]),
+  derived: z.array(derived).max(256).default([]),
   alerts: z.array(alertSchema).max(256).default([]),
 })
 export type MetricProgram = z.input<typeof metricsSchema>
