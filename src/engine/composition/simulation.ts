@@ -240,7 +240,12 @@ export function restoreGame(
     collection(options.telemetry),
   )
   freeze(layout.description)
-  return Simulation.from(layout, saved, observers, linkProcessors(layout.ir, options.processors))
+  return Simulation.from(
+    layout,
+    saved,
+    observers,
+    linkProcessors(layout.ir, layout.description, options.processors),
+  )
 }
 export const restoreGameResult = (snapshot: unknown, observers?: Observers, options?: CompileOptions) =>
   attempt(() => restoreGame(snapshot, observers, options), 'validation', 'snapshot.invalid')
@@ -315,7 +320,7 @@ export function createGameCompiler() {
 }
 function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
   const { ir } = layout
-  const processors = linkProcessors(ir, options.processors)
+  const processors = linkProcessors(ir, layout.description, options.processors)
   const compileOptions = {
     processors: options.processors?.slice(),
     algebra: options.algebra,
@@ -912,7 +917,7 @@ class Simulation {
             batch,
             this.revision,
           )
-          validateProcessorLinks(layout.ir, this.processors)
+          validateProcessorLinks(layout.ir, layout.description, this.processors)
           for (let i = this.cursor; i < this.inputs.length; i++) {
             const { event, entity, value } = this.inputs[i]
             const actions = layout.actionsFor(event, entity)

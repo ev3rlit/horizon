@@ -119,7 +119,7 @@ export function checkWrite(spec: Instrument, write: Write, path: SourcePath) {
 
 /** Synchronous journal. No callbacks run while a candidate is being evaluated.
  * Record only the old series of touched keys and the ends of their sample queues. */
-export function transaction<T>(
+export function prepareTransaction<T>(
   data: Channels,
   tick: number,
   writes: readonly (Write | Mark)[],
@@ -135,7 +135,6 @@ export function transaction<T>(
     if (!entry) journal.set(c, (entry = { head: c.head, length: c.samples.length, before: new Map() }))
     return entry
   }
-  let result: T
   try {
     for (const c of data.values()) {
       const limit = tick - c.retention
@@ -163,8 +162,35 @@ export function transaction<T>(
       c.series.set(key, addSample(c.spec, old, sample, [...path, 'value']))
       if (c.retention) c.samples.push(sample)
     }
-    result = evaluate()
-  } catch (error) {
+    const result = evaluate()
+    // Capture only the changed keys and appended samples. The simulation can
+    // replace this candidate with a longer accepted prefix before publication.
+    const changes = [...journal].map(([c, { head, length, before }]) => {
+      const series = new Map([...before.keys()].map((key) => [key, c.series.get(key)!]))
+      const prefix = new Map<string, Series>()
+      for (let i = head; i < c.head; i++) {
+        const sample = c.samples[i]
+        const key = labelKey(c.spec, sample.labels, [])
+        prefix.set(key, addSample(c.spec, prefix.get(key) ?? c.prefix.get(key), sample, []))
+      }
+      return { c, series, prefix, head: c.head, appended: c.samples.slice(length) }
+    })
+    return {
+      result,
+      commit() {
+        for (const { c, series, prefix, head, appended } of changes) {
+          for (const [key, value] of series) c.series.set(key, value)
+          for (const [key, value] of prefix) c.prefix.set(key, value)
+          for (const sample of appended) c.samples.push(sample)
+          c.head = head
+          if (head && head * 2 >= c.samples.length) {
+            c.samples = c.samples.slice(head)
+            c.head = 0
+          }
+        }
+      },
+    }
+  } finally {
     for (const [c, { head, length, before }] of journal) {
       c.head = head
       c.samples.length = length
@@ -172,18 +198,5 @@ export function transaction<T>(
         if (old) c.series.set(key, old)
         else c.series.delete(key)
     }
-    throw error
   }
-  for (const [c, { head }] of journal) {
-    for (let i = head; i < c.head; i++) {
-      const sample = c.samples[i]
-      const key = labelKey(c.spec, sample.labels, [])
-      c.prefix.set(key, addSample(c.spec, c.prefix.get(key), sample, []))
-    }
-    if (c.head && c.head * 2 >= c.samples.length) {
-      c.samples = c.samples.slice(c.head)
-      c.head = 0
-    }
-  }
-  return result
 }

@@ -4,7 +4,7 @@ import { checkTree, freeze } from '../declarations.js'
 import { EngineFault, asIssue, issue, type SourcePath } from '../result.js'
 import type { Output } from './events.js'
 import { referenceSchema, type Ref, type Game, type DataValue } from './schema.js'
-import { keyOf } from './plan.js'
+import { keyOf, type GameGraph } from './plan.js'
 import type { Simulation } from './simulation.js'
 
 /**
@@ -56,7 +56,7 @@ export interface ProcessorPlan<T> {
   /** All clients use one sequence, one diagnostics sink and the tightest drain limit. */
   readonly commands?: { limit?: number; diagnostics?: Diagnostics }
   /** Check links that may be invalidated by an entity edit. Does not open a new instance. */
-  validateStructure?(game: Game): void
+  validateStructure?(game: Game, graph: GameGraph): void
   /** Explicit read-only views, separate from mutable component slots. */
   readonly samples?: readonly { signal: Ref; read(api: T): number }[]
   open(host: ProcessorHost, saved: DataValue | undefined): ProcessorInstance<T>
@@ -68,7 +68,11 @@ export interface Processor<T = unknown> {
 }
 type Linked = { id: string; version: number; plan: ProcessorPlan<unknown> }
 export type ProcessorState = { id: string; version: number; state: DataValue }[]
-export function linkProcessors(game: Game, available: readonly Processor[] = []): Linked[] {
+export function linkProcessors(
+  game: Game,
+  graph: GameGraph,
+  available: readonly Processor[] = [],
+): Linked[] {
   const seen = new Set<string>()
   const plans = (game.processors ?? []).map(({ id, version, parameters }, index) => {
     const path = ['processors', index]
@@ -93,11 +97,12 @@ export function linkProcessors(game: Game, available: readonly Processor[] = [])
     const plan = matches[0].link(parameters, [...path, 'parameters'], game)
     return { id, version, plan }
   })
-  validateProcessorLinks(game, plans)
+  validateProcessorLinks(game, graph, plans)
   return plans
 }
-export function validateProcessorLinks(game: Game, plans: readonly Linked[]) {
+export function validateProcessorLinks(game: Game, graph: GameGraph, plans: readonly Linked[]) {
   if (!plans.length) return
+  freeze(graph)
   const samples = new Set<string>()
   const entities = new Set(game.entities.map((e) => e.id))
   const sinks = new Set<Diagnostics>()
@@ -105,7 +110,7 @@ export function validateProcessorLinks(game: Game, plans: readonly Linked[]) {
     const path = ['processors', index]
     if (plan.commands?.diagnostics && sinks.add(plan.commands.diagnostics).size > 1)
       throw new EngineFault(issue('processor.diagnostics', { phase: 'compile', path }))
-    plan.validateStructure?.(game)
+    plan.validateStructure?.(game, graph)
     for (const sample of plan.samples ?? []) {
       const signal = referenceSchema.required({ entity: true }).parse(sample.signal)
       const key = keyOf(signal)
