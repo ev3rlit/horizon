@@ -1000,6 +1000,7 @@ class Simulation {
           for (const input of events) next.send(input.event, input.value, input.entity)
           next.atomicDepth--
           layout.validate(next.ctx)
+          if (outputs.length) this.partitions?.project(this.tick, outputs)
           for (const [key, slot] of layout.slots) {
             if (!retained(key)) continue
             const previous = this.layout.slots.get(key)!
@@ -1374,7 +1375,13 @@ class Simulation {
   private enqueueOutput(action: Action, op: Extract<Instruction, { kind: 'emit' }>, value: number) {
     this.emitted = true
     this.ctx.recorder?.note({ kind: 'output', name: op.name, value }, op.path)
-    if (this.options.onEmit || this.publishTo || this.direct || this.partitions?.receivers.length)
+    if (
+      this.options.onEmit ||
+      this.publishTo ||
+      this.direct ||
+      this.partitions?.receivers.length ||
+      this.partitions?.projects
+    )
       this.outputs.push(
         Object.freeze({
           time: this.time,
@@ -1518,7 +1525,11 @@ class Simulation {
         }
       }
       this.settle()
-      if (!this.atomicDepth) this.layout.validate(this.ctx)
+      if (!this.atomicDepth) {
+        this.layout.validate(this.ctx)
+        if (this.outputs.length !== output || now !== this.tick)
+          this.partitions?.project(this.tick, this.outputs)
+      }
       if (this.emitted || this.touched || this.deferrals.length || this.changedEdges.length)
         this.committed = true
       if (this.deferrals.length)
@@ -1624,6 +1635,7 @@ class Simulation {
       this.drain()
       if (this.atomicDepth === 1) {
         this.layout.validate(this.ctx)
+        if (this.outputs.length !== output) this.partitions?.project(this.tick, this.outputs)
         this.ctx.recorder?.finish(traceStart, true)
       }
     } catch (error) {
@@ -1741,6 +1753,7 @@ class Simulation {
   }
   private flush(interruption?: EngineIssue, capture?: Sent) {
     if (
+      !this.partitions?.projected &&
       !this.lifecycle.length &&
       !this.previous.size &&
       !this.entityChanges?.pending &&
@@ -1797,6 +1810,7 @@ class Simulation {
         failed(error, site, name)
       }
     }
+    if (this.partitions?.projected) this.partitions.settle(failed)
     if (this.entityChanges?.active)
       this.entityChanges.publish(this.previous, this.layout.names, this.ctx.values, failed)
     for (const [slot, before] of this.previous) {
@@ -2041,6 +2055,7 @@ class Simulation {
     })
     const commit = this.partitions?.prepare(t)
     if (!this.layout.temporal.length && !this.modifiers.size) {
+      this.partitions?.project(t, noOutputs)
       this.ctx.tick = t
     } else {
       this.stage(undefined, undefined, undefined, undefined, t)

@@ -24,6 +24,10 @@ export type ProcessorNotice = Readonly<{
   name: string
   value: unknown
 }>
+/** A validated candidate for the entire output prefix at one publication boundary.
+ * Commit must be infallible. External effects belong in publish, after every
+ * participating partition has installed its candidate. */
+export type ProcessorProjection = { commit(): void; publish?(): void }
 export interface ProcessorInstance<T> {
   readonly api: T
   /** Resolve other typed partitions after every instance is open, including on restore. */
@@ -35,6 +39,9 @@ export interface ProcessorInstance<T> {
    * It must be strictly later than now. Return null while dormant. */
   nextTick?(now: number): number | null
   prepare?(tick: number): (() => void) | undefined
+  /** Pure. A later stage may extend this batch or fail and keep the earlier prefix.
+   * A clock sample also projects an empty batch so time-only changes can settle. */
+  project?(tick: number, outputs: readonly Readonly<Output>[]): ProcessorProjection | undefined
   output?(entity: string, name: string, value: number): void
   save(): DataValue
   dispose(): void
@@ -116,8 +123,10 @@ export function validateProcessorLinks(game: Game, plans: readonly Linked[]) {
 export class Partitions {
   private readonly instances = new Map<string, ProcessorInstance<unknown>>()
   private readonly alarms: { id: string; read: (now: number) => number | null }[] = []
-  private readingAlarm = false
+  private sampling = false
   readonly receivers: ((output: Output) => void)[] = []
+  private readonly projections: NonNullable<ProcessorInstance<unknown>['project']>[] = []
+  private pending: ProcessorProjection[] = []
   private readonly samples = new Map<string, () => number>()
   private readonly boundary: CommandBoundary
   private owner: Simulation
@@ -139,7 +148,7 @@ export class Partitions {
         for (const stop of overflow) stop()
       },
       () => {
-        if (this.readingAlarm) throw new EngineFault(issue('processor.busy'))
+        if (this.sampling) throw new EngineFault(issue('processor.busy'))
         for (const guard of guards) guard()
       },
       plans.find(({ plan }) => plan.commands?.diagnostics)?.plan.commands?.diagnostics,
@@ -163,6 +172,7 @@ export class Partitions {
         )
         this.instances.set(id, instance)
         if (instance.nextTick) this.alarms.push({ id, read: instance.nextTick.bind(instance) })
+        if (instance.project) this.projections.push(instance.project.bind(instance))
         if (instance.output)
           this.receivers.push(({ entity, name, value }) => instance.output!(entity, name, value))
         for (const sample of plan.samples ?? [])
@@ -185,20 +195,20 @@ export class Partitions {
     this.deliver = deliver
   }
   checkMutation() {
-    if (this.readingAlarm) throw new EngineFault(issue('processor.busy'))
+    if (this.sampling) throw new EngineFault(issue('processor.busy'))
     if (this.boundary.busy) this.boundary.checkMutation()
   }
   checkIdle() {
-    if (this.readingAlarm || this.boundary.busy) throw new EngineFault(issue('processor.busy'))
+    if (this.sampling || this.boundary.busy) throw new EngineFault(issue('processor.busy'))
   }
   /** Ask only processors that opted in. Polling, cancellation, restore and
    * owner transfer all read from the same authoritative state. */
   get due() {
     if (!this.alarms.length) return Infinity
-    if (this.readingAlarm) throw new EngineFault(issue('processor.busy'))
+    if (this.sampling) throw new EngineFault(issue('processor.busy'))
     const now = this.owner.tick
     let due = Infinity
-    this.readingAlarm = true
+    this.sampling = true
     try {
       for (const alarm of this.alarms) {
         const value = alarm.read(now)
@@ -211,7 +221,49 @@ export class Partitions {
       }
       return due
     } finally {
-      this.readingAlarm = false
+      this.sampling = false
+    }
+  }
+  get projects() {
+    return this.projections.length > 0
+  }
+  get projected() {
+    return this.pending.length > 0
+  }
+  project(tick: number, outputs: readonly Output[]) {
+    if (!this.projects) return
+    const batch = Object.freeze(outputs.slice())
+    const next: ProcessorProjection[] = []
+    this.sampling = true
+    try {
+      for (const project of this.projections) {
+        const candidate = project(tick, batch)
+        if (candidate) next.push(candidate)
+      }
+    } finally {
+      this.sampling = false
+    }
+    // Only replace the last accepted prefix if every projection succeeded.
+    this.pending = next
+  }
+  settle(failed: (error: unknown) => void) {
+    const batch = this.pending
+    this.pending = []
+    let installed = 0
+    for (const candidate of batch) {
+      try {
+        candidate.commit()
+        batch[installed++] = candidate
+      } catch (error) {
+        failed(error)
+      }
+    }
+    for (let i = 0; i < installed; i++) {
+      try {
+        batch[i].publish?.()
+      } catch (error) {
+        failed(error)
+      }
     }
   }
   get<T>(key: Pick<Processor<T>, 'id' | 'version'> & Partial<Processor<T>>): T {
@@ -279,6 +331,8 @@ export class Partitions {
   dispose() {
     this.deliver = undefined
     this.receivers.length = 0
+    this.projections.length = 0
+    this.pending.length = 0
     this.alarms.length = 0
     let failure: EngineFault | undefined
     for (const [id, instance] of this.instances) {
