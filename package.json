@@ -78,6 +78,7 @@
     "demo:world-runtime": "npm run build:world-runtime:tools && npm run play:world-runtime",
     "demo:world-portals": "npm run build:world-runtime && node examples/multi-world-runtime/serve.mjs --portals",
     "demo:world-lab": "npm run build:world-runtime && node examples/multi-world-runtime/serve.mjs --lab",
+    "test:world-lab": "npm run build:world-runtime && node --import tsx --test tests/multi-world-lab.mts && node tests/multi-world-lab.mjs",
     "test:world-portals": "npm run build:world-runtime && node tests/multi-world-portals.mjs",
     "play:world-runtime": "node examples/multi-world-runtime/serve.mjs",
     "test:trials": "npm run build:core && node --import tsx --test tests/composition-trial*.test.ts && node tests/trials-node.mjs && node tests/trials-pool.mjs",
