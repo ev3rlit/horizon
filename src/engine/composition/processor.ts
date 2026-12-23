@@ -4,7 +4,7 @@ import { checkTree, freeze } from '../declarations.js'
 import { EngineFault, asIssue, issue, type SourcePath } from '../result.js'
 import type { Output } from './events.js'
 import { referenceSchema, type Ref, type Game, type DataValue } from './schema.js'
-import { keyOf } from './plan.js'
+import { keyOf, type GameGraph } from './plan.js'
 import type { Simulation } from './simulation.js'
 
 /**
@@ -24,6 +24,10 @@ export type ProcessorNotice = Readonly<{
   name: string
   value: unknown
 }>
+/** A validated candidate for the entire output prefix at one publication boundary.
+ * Commit must be infallible. External effects belong in publish, after every
+ * participating partition has installed its candidate. */
+export type ProcessorProjection = { commit(): void; publish?(): void }
 export interface ProcessorInstance<T> {
   readonly api: T
   /** Resolve other typed partitions after every instance is open, including on restore. */
@@ -35,6 +39,9 @@ export interface ProcessorInstance<T> {
    * It must be strictly later than now. Return null while dormant. */
   nextTick?(now: number): number | null
   prepare?(tick: number): (() => void) | undefined
+  /** Pure. A later stage may extend this batch or fail and keep the earlier prefix.
+   * A clock sample also projects an empty batch so time-only changes can settle. */
+  project?(tick: number, outputs: readonly Readonly<Output>[]): ProcessorProjection | undefined
   output?(entity: string, name: string, value: number): void
   save(): DataValue
   dispose(): void
@@ -49,7 +56,7 @@ export interface ProcessorPlan<T> {
   /** All clients use one sequence, one diagnostics sink and the tightest drain limit. */
   readonly commands?: { limit?: number; diagnostics?: Diagnostics }
   /** Check links that may be invalidated by an entity edit. Does not open a new instance. */
-  validateStructure?(game: Game): void
+  validateStructure?(game: Game, graph: GameGraph): void
   /** Explicit read-only views, separate from mutable component slots. */
   readonly samples?: readonly { signal: Ref; read(api: T): number }[]
   open(host: ProcessorHost, saved: DataValue | undefined): ProcessorInstance<T>
@@ -61,7 +68,11 @@ export interface Processor<T = unknown> {
 }
 type Linked = { id: string; version: number; plan: ProcessorPlan<unknown> }
 export type ProcessorState = { id: string; version: number; state: DataValue }[]
-export function linkProcessors(game: Game, available: readonly Processor[] = []): Linked[] {
+export function linkProcessors(
+  game: Game,
+  graph: GameGraph,
+  available: readonly Processor[] = [],
+): Linked[] {
   const seen = new Set<string>()
   const plans = (game.processors ?? []).map(({ id, version, parameters }, index) => {
     const path = ['processors', index]
@@ -86,11 +97,12 @@ export function linkProcessors(game: Game, available: readonly Processor[] = [])
     const plan = matches[0].link(parameters, [...path, 'parameters'], game)
     return { id, version, plan }
   })
-  validateProcessorLinks(game, plans)
+  validateProcessorLinks(game, graph, plans)
   return plans
 }
-export function validateProcessorLinks(game: Game, plans: readonly Linked[]) {
+export function validateProcessorLinks(game: Game, graph: GameGraph, plans: readonly Linked[]) {
   if (!plans.length) return
+  freeze(graph)
   const samples = new Set<string>()
   const entities = new Set(game.entities.map((e) => e.id))
   const sinks = new Set<Diagnostics>()
@@ -98,7 +110,7 @@ export function validateProcessorLinks(game: Game, plans: readonly Linked[]) {
     const path = ['processors', index]
     if (plan.commands?.diagnostics && sinks.add(plan.commands.diagnostics).size > 1)
       throw new EngineFault(issue('processor.diagnostics', { phase: 'compile', path }))
-    plan.validateStructure?.(game)
+    plan.validateStructure?.(game, graph)
     for (const sample of plan.samples ?? []) {
       const signal = referenceSchema.required({ entity: true }).parse(sample.signal)
       const key = keyOf(signal)
@@ -116,8 +128,10 @@ export function validateProcessorLinks(game: Game, plans: readonly Linked[]) {
 export class Partitions {
   private readonly instances = new Map<string, ProcessorInstance<unknown>>()
   private readonly alarms: { id: string; read: (now: number) => number | null }[] = []
-  private readingAlarm = false
+  private sampling = false
   readonly receivers: ((output: Output) => void)[] = []
+  private readonly projections: NonNullable<ProcessorInstance<unknown>['project']>[] = []
+  private pending: ProcessorProjection[] = []
   private readonly samples = new Map<string, () => number>()
   private readonly boundary: CommandBoundary
   private owner: Simulation
@@ -139,7 +153,7 @@ export class Partitions {
         for (const stop of overflow) stop()
       },
       () => {
-        if (this.readingAlarm) throw new EngineFault(issue('processor.busy'))
+        if (this.sampling) throw new EngineFault(issue('processor.busy'))
         for (const guard of guards) guard()
       },
       plans.find(({ plan }) => plan.commands?.diagnostics)?.plan.commands?.diagnostics,
@@ -163,6 +177,7 @@ export class Partitions {
         )
         this.instances.set(id, instance)
         if (instance.nextTick) this.alarms.push({ id, read: instance.nextTick.bind(instance) })
+        if (instance.project) this.projections.push(instance.project.bind(instance))
         if (instance.output)
           this.receivers.push(({ entity, name, value }) => instance.output!(entity, name, value))
         for (const sample of plan.samples ?? [])
@@ -185,20 +200,20 @@ export class Partitions {
     this.deliver = deliver
   }
   checkMutation() {
-    if (this.readingAlarm) throw new EngineFault(issue('processor.busy'))
+    if (this.sampling) throw new EngineFault(issue('processor.busy'))
     if (this.boundary.busy) this.boundary.checkMutation()
   }
   checkIdle() {
-    if (this.readingAlarm || this.boundary.busy) throw new EngineFault(issue('processor.busy'))
+    if (this.sampling || this.boundary.busy) throw new EngineFault(issue('processor.busy'))
   }
   /** Ask only processors that opted in. Polling, cancellation, restore and
    * owner transfer all read from the same authoritative state. */
   get due() {
     if (!this.alarms.length) return Infinity
-    if (this.readingAlarm) throw new EngineFault(issue('processor.busy'))
+    if (this.sampling) throw new EngineFault(issue('processor.busy'))
     const now = this.owner.tick
     let due = Infinity
-    this.readingAlarm = true
+    this.sampling = true
     try {
       for (const alarm of this.alarms) {
         const value = alarm.read(now)
@@ -211,7 +226,49 @@ export class Partitions {
       }
       return due
     } finally {
-      this.readingAlarm = false
+      this.sampling = false
+    }
+  }
+  get projects() {
+    return this.projections.length > 0
+  }
+  get projected() {
+    return this.pending.length > 0
+  }
+  project(tick: number, outputs: readonly Output[]) {
+    if (!this.projects) return
+    const batch = Object.freeze(outputs.slice())
+    const next: ProcessorProjection[] = []
+    this.sampling = true
+    try {
+      for (const project of this.projections) {
+        const candidate = project(tick, batch)
+        if (candidate) next.push(candidate)
+      }
+    } finally {
+      this.sampling = false
+    }
+    // Only replace the last accepted prefix if every projection succeeded.
+    this.pending = next
+  }
+  settle(failed: (error: unknown) => void) {
+    const batch = this.pending
+    this.pending = []
+    let installed = 0
+    for (const candidate of batch) {
+      try {
+        candidate.commit()
+        batch[installed++] = candidate
+      } catch (error) {
+        failed(error)
+      }
+    }
+    for (let i = 0; i < installed; i++) {
+      try {
+        batch[i].publish?.()
+      } catch (error) {
+        failed(error)
+      }
     }
   }
   get<T>(key: Pick<Processor<T>, 'id' | 'version'> & Partial<Processor<T>>): T {
@@ -279,6 +336,8 @@ export class Partitions {
   dispose() {
     this.deliver = undefined
     this.receivers.length = 0
+    this.projections.length = 0
+    this.pending.length = 0
     this.alarms.length = 0
     let failure: EngineFault | undefined
     for (const [id, instance] of this.instances) {

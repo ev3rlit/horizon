@@ -151,7 +151,9 @@ import {
   removeSchema,
   replaceSchema,
 } from '../src/engine/schemas/index.ts'
+import { testingExamples } from './testing-schemas.mjs'
 import { contextExamples } from './context-schemas.mjs'
+import { metricExamples } from './metrics-schemas.mjs'
 import { worldExamples } from './multi-world-schemas.mjs'
 
 const cases = []
@@ -165,6 +167,7 @@ function reject(schema, input, label, mutate) {
 }
 
 contextExamples(accept, reject)
+metricExamples(accept, reject)
 await worldExamples(accept, reject)
 
 // The second axis is itself a lookup. Each exported schema has a different
@@ -780,6 +783,7 @@ for (const name of (await readdir('worlds')).filter((file) => /^\d+-.+\.json$/.t
   accept('world', JSON.parse(await readFile('worlds/' + name, 'utf8')), name)
 }
 kernelExamples(accept, reject)
+await testingExamples(accept, reject)
 const verifier = spawnSync('go', ['run', '-mod=readonly', '../../tests/check-schemas.go'], {
   cwd: 'tools/game-data',
   input: JSON.stringify(cases),

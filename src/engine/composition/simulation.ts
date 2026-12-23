@@ -143,6 +143,13 @@ export type SimulationOptions = {
   onError?: (error: EngineIssue, handling: ErrorHandling) => void
 }
 export type Observers = Omit<SimulationOptions, 'inputs' | 'seed'>
+export type InputSample = {
+  tick: number
+  cursor: number
+  before: Record<string, number>
+  values: Record<string, number>
+}
+type InputCapture = { read: () => Record<string, number>; samples: InputSample[] }
 type Listener = (value: number, previous: number) => void
 type Subscriptions = Map<Listener, () => void>
 
@@ -233,7 +240,12 @@ export function restoreGame(
     collection(options.telemetry),
   )
   freeze(layout.description)
-  return Simulation.from(layout, saved, observers, linkProcessors(layout.ir, options.processors))
+  return Simulation.from(
+    layout,
+    saved,
+    observers,
+    linkProcessors(layout.ir, layout.description, options.processors),
+  )
 }
 export const restoreGameResult = (snapshot: unknown, observers?: Observers, options?: CompileOptions) =>
   attempt(() => restoreGame(snapshot, observers, options), 'validation', 'snapshot.invalid')
@@ -308,7 +320,7 @@ export function createGameCompiler() {
 }
 function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
   const { ir } = layout
-  const processors = linkProcessors(ir, options.processors)
+  const processors = linkProcessors(ir, layout.description, options.processors)
   const compileOptions = {
     processors: options.processors?.slice(),
     algebra: options.algebra,
@@ -905,7 +917,7 @@ class Simulation {
             batch,
             this.revision,
           )
-          validateProcessorLinks(layout.ir, this.processors)
+          validateProcessorLinks(layout.ir, layout.description, this.processors)
           for (let i = this.cursor; i < this.inputs.length; i++) {
             const { event, entity, value } = this.inputs[i]
             const actions = layout.actionsFor(event, entity)
@@ -993,6 +1005,7 @@ class Simulation {
           for (const input of events) next.send(input.event, input.value, input.entity)
           next.atomicDepth--
           layout.validate(next.ctx)
+          if (outputs.length) this.partitions?.project(this.tick, outputs)
           for (const [key, slot] of layout.slots) {
             if (!retained(key)) continue
             const previous = this.layout.slots.get(key)!
@@ -1367,7 +1380,13 @@ class Simulation {
   private enqueueOutput(action: Action, op: Extract<Instruction, { kind: 'emit' }>, value: number) {
     this.emitted = true
     this.ctx.recorder?.note({ kind: 'output', name: op.name, value }, op.path)
-    if (this.options.onEmit || this.publishTo || this.direct || this.partitions?.receivers.length)
+    if (
+      this.options.onEmit ||
+      this.publishTo ||
+      this.direct ||
+      this.partitions?.receivers.length ||
+      this.partitions?.projects
+    )
       this.outputs.push(
         Object.freeze({
           time: this.time,
@@ -1511,7 +1530,11 @@ class Simulation {
         }
       }
       this.settle()
-      if (!this.atomicDepth) this.layout.validate(this.ctx)
+      if (!this.atomicDepth) {
+        this.layout.validate(this.ctx)
+        if (this.outputs.length !== output || now !== this.tick)
+          this.partitions?.project(this.tick, this.outputs)
+      }
       if (this.emitted || this.touched || this.deferrals.length || this.changedEdges.length)
         this.committed = true
       if (this.deferrals.length)
@@ -1617,6 +1640,7 @@ class Simulation {
       this.drain()
       if (this.atomicDepth === 1) {
         this.layout.validate(this.ctx)
+        if (this.outputs.length !== output) this.partitions?.project(this.tick, this.outputs)
         this.ctx.recorder?.finish(traceStart, true)
       }
     } catch (error) {
@@ -1734,6 +1758,7 @@ class Simulation {
   }
   private flush(interruption?: EngineIssue, capture?: Sent) {
     if (
+      !this.partitions?.projected &&
       !this.lifecycle.length &&
       !this.previous.size &&
       !this.entityChanges?.pending &&
@@ -1790,6 +1815,7 @@ class Simulation {
         failed(error, site, name)
       }
     }
+    if (this.partitions?.projected) this.partitions.settle(failed)
     if (this.entityChanges?.active)
       this.entityChanges.publish(this.previous, this.layout.names, this.ctx.values, failed)
     for (const [slot, before] of this.previous) {
@@ -1982,6 +2008,26 @@ class Simulation {
       return this.tick
     })
   }
+  /** Sample selected columns around recorded inputs without splitting a batch
+   * or running user callbacks inside dispatch. The failing input is included. */
+  inputSampler(fields: readonly Ref[]) {
+    this.checkIdle()
+    if (fields.length > 128) throw new EngineFault(issue('replay.columns', { phase: 'validation' }))
+    const slots = Array.from(fields, (ref) => ({ key: keyOf(ref), slot: this.slot(ref) }))
+    const revision = this.revision,
+      branch = this.branch
+    const read = () => Object.fromEntries(slots.map(({ key, slot }) => [key, this.ctx.values[slot]]))
+    return (tick: number) => {
+      const samples: InputSample[] = []
+      const result = attempt(() => {
+        this.checkIdle()
+        if (revision !== this.revision || branch !== this.branch) this.stale('replay')
+        this.advance(checkedTick(tick, this.tick), { read, samples })
+        return this.tick
+      })
+      return { result, samples }
+    }
+  }
   tryAdvanceTo(time: number) {
     return attempt(() => {
       this.advanceTo(time)
@@ -2014,6 +2060,7 @@ class Simulation {
     })
     const commit = this.partitions?.prepare(t)
     if (!this.layout.temporal.length && !this.modifiers.size) {
+      this.partitions?.project(t, noOutputs)
       this.ctx.tick = t
     } else {
       this.stage(undefined, undefined, undefined, undefined, t)
@@ -2035,7 +2082,7 @@ class Simulation {
     this.checkIdle()
     this.advance(checkedTick(tick, this.tick))
   }
-  private advance(target: number) {
+  private advance(target: number, capture?: InputCapture) {
     if (target === this.tick && this.due > target) return
     this.active = true
     let source: TriggerSource = 'clock'
@@ -2080,7 +2127,15 @@ class Simulation {
           }
           this.cursor++
           source = 'input'
-          this.dispatch(input.event, input.value, input.entity)
+          if (!capture) this.dispatch(input.event, input.value, input.entity)
+          else {
+            const before = capture.read()
+            try {
+              this.dispatch(input.event, input.value, input.entity)
+            } finally {
+              capture.samples.push({ tick: t, cursor: this.cursor, before, values: capture.read() })
+            }
+          }
         }
         this.flush()
       }

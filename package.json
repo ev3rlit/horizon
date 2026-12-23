@@ -58,6 +58,11 @@
     "test:ui:player": "node --import tsx tests/ui-player.mjs",
     "test:ui": "node --import tsx --test tests/ui-*.test.tsx tests/runtime.test.ts",
     "test:context": "node --import tsx --test tests/context-*.test.ts",
+    "test:metrics": "node --import tsx --test tests/metrics-*.test.ts",
+    "bench:metrics": "node --import tsx tests/metrics-bench.mjs",
+    "sample:metrics": "npm run build:core && node examples/metrics/headless.mjs",
+    "demo:metrics": "node examples/metrics/build.mjs",
+    "test:metrics:browser": "npm run demo:metrics && node --test tests/metrics-browser.mjs",
     "demo:context": "node examples/reactive-context/build.mjs",
     "test:context:browser": "node --test tests/context-browser.mjs",
     "bench:context": "node --expose-gc --import tsx tests/context-bench.mjs",
@@ -83,6 +88,7 @@
     "play:world-runtime": "node examples/multi-world-runtime/serve.mjs",
     "test:trials": "npm run build:core && node --import tsx --test tests/composition-trial*.test.ts && node tests/trials-node.mjs && node tests/trials-pool.mjs",
     "test:trials:browser": "npm run build:core && node tests/trials-browser.mjs",
+    "test:testing": "node --import tsx --test tests/testing-*.test.ts",
     "test:streaming": "npm run build:core && node --import tsx --test tests/composition-streaming*.test.ts && node --expose-gc tests/subscription-lifetime.mjs && node --expose-gc tests/streaming-lifetime.mjs",
     "test:network": "node --import tsx --test tests/composition-network*.test.ts tests/network-*.test.ts",
     "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
@@ -377,6 +383,10 @@
       "types": "./dist/core/streaming/index.d.ts",
       "import": "./dist/core/streaming/index.js"
     },
+    "./metrics": {
+      "types": "./dist/core/metrics/index.d.ts",
+      "import": "./dist/core/metrics/index.js"
+    },
     "./worlds": {
       "types": "./dist/core/worlds/index.d.ts",
       "import": "./dist/core/worlds/index.js"
@@ -404,6 +414,10 @@
     "./trials/web": {
       "types": "./dist/core/trials/web.d.ts",
       "import": "./dist/core/trials/web.js"
+    },
+    "./testing": {
+      "types": "./dist/core/testing/index.d.ts",
+      "import": "./dist/core/testing/index.js"
     },
     "./units": {
       "types": "./dist/core/units/index.d.ts",

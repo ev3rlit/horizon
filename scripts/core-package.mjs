@@ -47,6 +47,7 @@ try {
     'cloud-light.mjs',
     'compile.mjs',
     'headless.mjs',
+    'metrics/headless.mjs',
     'multi-world-runtime/headless.mjs',
     'multi-world-runtime/project.yaml',
   ])
@@ -72,6 +73,7 @@ try {
           const api = new Map([
             ['authoring', 'authoring'],
             ['schemas', 'schemas'],
+            ['metrics', 'metrics'],
             ['language', 'language'],
             ['review', 'review'],
             ['composition', 'composition'],
@@ -141,6 +143,7 @@ try {
     'algebra.ko.md',
     'time-and-data.ko.md',
     'features/reactive-context/api.ko.md',
+    'features/metrics/api.ko.md',
   ])
     await cp('docs/' + doc, join(root, 'docs', doc))
   // Ship the Go source with the CLI. No install hook, binary download or host

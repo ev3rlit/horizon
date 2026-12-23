@@ -54,6 +54,7 @@ const api = new Map([
   ['animation', 'animation'],
   ['signals', 'signals'],
   ['trials', 'trials'],
+  ['testing', 'testing'],
   ['trials/node', 'trials/node'],
 ])
 function exportPath(path) {
@@ -222,6 +223,15 @@ try {
   await cp(join(here, 'examples'), join(pkg, 'examples'), { recursive: true })
   const { inventoryDocument } = await tsImport('../../examples/reactive-context/workbench.ts', import.meta.url)
   await writeFile(join(pkg, 'examples/forge.context.json'), JSON.stringify(inventoryDocument, null, 2) + '\n')
+  const authored = join(pkg, 'examples/authoring')
+  await mkdir(authored)
+  for (const file of ['flight.world.json', 'recording.json'])
+    await copyFile(join(root, 'docs/measurements/semantic-kernel/authoring', file), join(authored, file))
+  for (const file of ['health.mts', 'health.tests.yaml', 'wrong-hit.tests.yaml'])
+    await copyFile(
+      join(root, 'docs/features/testing-framework/examples', file),
+      join(pkg, 'examples', file),
+    )
   await cp(join(here, 'guides'), join(pkg, 'guides'), { recursive: true })
   await cp(join(here, 'completions'), join(pkg, 'completions'), { recursive: true })
   await copyFile(

@@ -21,6 +21,19 @@ node --import tsx packages/cli/src/main.ts inspect entity Scout --file works/exp
 
 2.5초의 대피로 얻은 보온 효과가 3초 뒤 만료된다. `explain component Scout.speed -f works/expedition.compose.yaml`은 값에 영향을 주는 규칙과 의존성을 보여 준다. `inspect entity`에 `--trace`를 더하면 변화 과정도 볼 수 있다.
 
+## 선언형 테스트 실행하기
+
+코어와 CLI를 함께 설치한 프로젝트에서 다음 예제를 실행한다. 저장소에서 개발 중이라면 `dir=docs/features/testing-framework/examples`로 설정하고 `everlight`를 `node --import tsx packages/cli/src/main.ts`로 바꾼다.
+
+```sh
+dir=node_modules/@everlight/cli/examples
+everlight list tests -f "$dir/health.tests.yaml"
+everlight run test -f "$dir/health.tests.yaml" --json
+everlight run test hit -f "$dir/wrong-hit.tests.yaml"
+```
+
+마지막 명령은 0.5초의 입력만 바꿔 일부러 실패한다. 종료 코드 1과 함께 `Player.hp`의 기대값 70과 실제 값 80, 조건과 입력의 파일 위치가 표시된다. `--json`을 붙이면 성공 보고서는 `value`, 실패 보고서는 `observed`에 들어간다. 계산 표에서 한 행만 실행하려면 `테스트ID.행ID`를 지정한다.
+
 ## 사본으로 전체 흐름 실행하기
 
 ```sh
@@ -256,7 +269,7 @@ printf '%s\n' '{"kind":"source","target":{"kind":"ref","entity":"Body","componen
   everlight explain cause Body.gravity --stdin --at 1s --json
 ```
 
-에디터에서 내보낸 [월드와 녹음](../../docs/measurements/semantic-kernel/authoring/)도 읽을 수 있다. 월드에서 `--replay`는 편집 시 작성한 입력을 포함한 전체 기록이다. 원본 입력을 다시 더하지 않는다. `--tick`은 정수 틱을 지정한다.
+에디터에서 내보낸 월드와 녹음도 읽을 수 있다. 아래 명령은 저장소 루트에서 실행한다. 설치한 패키지에서는 `dir=node_modules/@everlight/cli/examples/authoring`을 사용한다. 월드에서 `--replay`는 편집 시 작성한 입력을 포함한 전체 기록이다. 원본 입력을 다시 더하지 않는다. `--tick`은 정수 틱을 지정한다.
 
 ```sh
 dir=docs/measurements/semantic-kernel/authoring

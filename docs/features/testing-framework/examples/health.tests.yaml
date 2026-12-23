@@ -1,0 +1,50 @@
+kind: tests
+version: 1
+tests:
+  - kind: world
+    id: hit
+    game:
+      version: 1
+      entities:
+        - kind: entity
+          id: Player
+          components: [{ kind: component, id: hp, initial: 100 }]
+          rules:
+            - kind: when
+              trigger: { kind: event, name: hit }
+              effects:
+                - kind: increment
+                  target: { kind: ref, component: hp }
+                  value: { kind: payload }
+      systems: []
+    recording:
+      seed: 12345
+      through: 1
+      inputs:
+        - { at: 0.5, event: hit, value: -30 }
+    checks:
+      - kind: invariant
+        condition:
+          kind: and
+          conditions:
+            - kind: not
+              condition: { kind: below, left: { kind: ref, entity: Player, component: hp }, right: 0 }
+            - kind: not
+              condition: { kind: above, left: { kind: ref, entity: Player, component: hp }, right: 100 }
+      - kind: at
+        at: 0.5
+        condition: { kind: equals, left: { kind: ref, entity: Player, component: hp }, right: 70 }
+  - kind: world
+    id: rest
+    game:
+      version: 1
+      entities:
+        - kind: entity
+          id: Player
+          components: [{ kind: component, id: hp, initial: 100 }]
+          rules: []
+      systems: []
+    recording: { seed: 12345, through: 1 }
+    checks:
+      - kind: invariant
+        condition: { kind: equals, left: { kind: ref, entity: Player, component: hp }, right: 100 }

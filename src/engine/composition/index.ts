@@ -34,6 +34,7 @@ export type {
   ProcessorHost,
   ProcessorPlan,
   ProcessorInstance,
+  ProcessorProjection,
   ProcessorNotice,
   ProcessorDependencies,
 } from './processor.js'

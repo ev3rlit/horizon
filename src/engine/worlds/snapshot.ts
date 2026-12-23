@@ -8,6 +8,7 @@ import { sameData, walkData } from '../declarations.js'
 import { id } from '../identifier.js'
 import { asIssue, EngineFault, issue, type SourcePath } from '../result.js'
 import { deadline } from './clock.js'
+import { isBuiltin } from './processors.js'
 import { clockSchema, executionSchema, type LinkedProject, type LinkedWorld } from './definition.js'
 
 const natural = z.int().nonnegative()
@@ -57,7 +58,7 @@ export function policyOf({ spec: { clock, execution, capacity } }: LinkedWorld) 
 /** Native extensions may own external state even if their save hook returns
  * JSON. A worker or prediction must never inherit such a callback implicitly. */
 export function requirePortable(project: LinkedProject, plan: GamePlan, path: SourcePath) {
-  const system = plan.ir.processors?.[0]
+  const system = plan.ir.processors?.find((entry) => !isBuiltin(entry))
   if (system || project.customAlgebra)
     throw new EngineFault(
       issue('world.unsupported', {

@@ -123,6 +123,13 @@ export {
   type TrialReport,
   type Trials,
 } from '../../../src/engine/trials/index.js'
+export {
+  compileTests,
+  testReportSchema,
+  testSuiteSchema,
+  type TestReport,
+  type TestSuite,
+} from '../../../src/engine/testing/index.js'
 export { languageTools, type Suggestion, type Definition } from '../../../src/engine/language/index.js'
 export {
   controllerSummarySchema,
