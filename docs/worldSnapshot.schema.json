@@ -175,6 +175,26 @@
           "type": "number",
           "minimum": -0.5,
           "exclusiveMaximum": 0.5
+        },
+        "epoch": {
+          "type": "object",
+          "properties": {
+            "step": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "$ref": "#/$defs/__schema66"
+            },
+            "tick": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "$ref": "#/$defs/__schema66"
+            }
+          },
+          "required": [
+            "step",
+            "tick"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [

@@ -1,5 +1,6 @@
 import { standardSchemas } from 'everlight-engine/schemas'
 import { writeNotices } from './notices.mjs'
+import { coreEntries } from './core-entries.mjs'
 import { build } from 'esbuild'
 import { execFileSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -9,7 +10,6 @@ import { join, resolve } from 'node:path'
 // Pack a library with no dependency on a desktop shell or graphics API.
 const manifest = JSON.parse(await readFile('package.json', 'utf8'))
 const { name, version, license } = manifest
-const entry = manifest.exports['./core']
 const root = await mkdtemp(join(tmpdir(), 'everlight-core-'))
 try {
   await mkdir('artifacts', { recursive: true })
@@ -19,17 +19,7 @@ try {
     license,
     private: true,
     type: 'module',
-    bin: {
-      ...manifest.bin,
-      'everlight-inspect': './scripts/inspect-game.mjs',
-      'everlight-lsp': './scripts/language-server.mjs',
-    },
-    exports: {
-      '.': entry,
-      ...manifest.exports,
-      './worlds/*.json': './worlds/*.json',
-      './worlds/relief/*.r16.gz': './worlds/relief/*.r16.gz',
-    },
+    ...coreEntries(manifest),
     dependencies: {
       zod: manifest.dependencies.zod,
       'temporal-polyfill': manifest.dependencies['temporal-polyfill'],
@@ -50,6 +40,9 @@ try {
     'metrics/headless.mjs',
     'multi-world-runtime/headless.mjs',
     'multi-world-runtime/project.yaml',
+    'multi-world-runtime/room.runtime.json',
+    'multi-world-runtime/room.requests.json',
+    'multi-world-runtime/damage.tests.yaml',
   ])
     await cp(join('examples', file), join(root, 'examples', file))
   // Both programs use the installed engine and trusted registrations.
@@ -144,12 +137,17 @@ try {
     'time-and-data.ko.md',
     'features/reactive-context/api.ko.md',
     'features/metrics/api.ko.md',
+    'features/declaration-api/README.md',
+    'features/declaration-api/proposal.ko.md',
+    'features/declaration-api/public-api.json',
+    'features/declaration-api/measurements.ko.md',
   ])
     await cp('docs/' + doc, join(root, 'docs', doc))
   // Ship the Go source with the CLI. No install hook, binary download or host
   // dependency is needed to consume a compiled catalog.
   for (const file of [
     'scripts/game-data.mjs',
+    'scripts/runtime-mcp.mjs',
     'tools/game-data/README.md',
     'tools/game-data/go.mod',
     'tools/game-data/go.sum',
@@ -187,7 +185,10 @@ try {
   const readme = await readFile('docs/core.ko.md', 'utf8')
   await writeFile(
     join(root, 'README.md'),
-    readme.replace(/\]\((composition|time-and-data)\.ko\.md\)/g, '](docs/$1.ko.md)'),
+    readme.replace(
+      /\]\(((?:composition|time-and-data)\.ko\.md|features\/declaration-api\/README\.md)\)/g,
+      '](docs/$1)',
+    ),
   )
   execFileSync(
     process.execPath,

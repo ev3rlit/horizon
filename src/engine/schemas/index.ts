@@ -59,6 +59,14 @@ import { contextDocumentSchema, contextReportSchema, toolRequestSchema } from '.
 import { catalogSchema, translationSheetSchema } from '../localization/catalog.js'
 import { contextReplicationSchema, contextScheduleSchema } from '../network/context.js'
 import { projectSchema as worldProjectSchema } from '../worlds/definition.js'
+import {
+  declarationSchema as runtimeSchema,
+  changeSchema as runtimeChangeSchema,
+  operationSchema as runtimeOperationSchema,
+  querySchema as runtimeQuerySchema,
+  requestSchema as runtimeRequestSchema,
+} from '../declaration/schema.js'
+import { definitionSchema as runtimeAbilitySchema } from '../declaration/ability.js'
 import { worldSnapshotSchema } from '../worlds/snapshot.js'
 import { worldCommandSchema } from '../worlds/manager.js'
 import { worldReplaySchema } from '../worlds/replay.js'
@@ -112,7 +120,7 @@ const declarations = {
   plugins: type(pluginSchema, 'plugins'),
   pluginLock: type(pluginLockSchema, 'plugin.lock'),
   streaming: type(streamingSchema, 'streaming'),
-  tests: type(testSuiteSchema, 'tests'),
+  tests: shared(testSuiteSchema, 'tests'),
   testReport: type(testReportSchema, 'testReport'),
   trials: type(trialsSchema, 'trials'),
   trialReport: type(trialReportSchema),
@@ -154,6 +162,12 @@ const declarations = {
   metricBindings: shared(metricBindingsSchema),
   metricSnapshot: shared(metricSnapshotSchema, 'everlight.metrics'),
   worldProject: shared(worldProjectSchema),
+  runtime: shared(runtimeSchema, 'runtime'),
+  runtimeAbility: shared(runtimeAbilitySchema, 'ability'),
+  runtimeRequest: shared(runtimeRequestSchema),
+  runtimeChange: shared(runtimeChangeSchema, 'world.configure'),
+  runtimeOperation: shared(runtimeOperationSchema, 'operation'),
+  runtimeQuery: shared(runtimeQuerySchema, 'query'),
   worldSnapshot: shared(worldSnapshotSchema, 'everlight.world'),
   worldCommand: shared(worldCommandSchema),
   worldReplay: type(worldReplaySchema),

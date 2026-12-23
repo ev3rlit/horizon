@@ -1,7 +1,11 @@
+import * as world from 'everlight-engine/world'
+import * as random from 'everlight-engine/random'
 // Role bindings shared by the playable example and the standalone editor.
 // The game rules, clocks, allowed assets and routes are in project.yaml.
 const names = { battle: 'game', preview: 'preview', menu: 'ui' } as const
-const seed = 71
+export const roles = Object.entries(names).map(([definition, id]) =>
+  world.instance(id, definition, random.seed(71), world.running()),
+)
 export const helmets = Object.freeze(['', '붉은 깃', '황금 날개', '산양 뿔'])
 type State = { status: string; pending: number; values: Readonly<Record<string, number>> }
 export function matchesRole(definition: string, id: string) {
@@ -35,7 +39,6 @@ export function equipmentControls(
 
 type Route = { id: string; from: string; to: string }
 type Host<H> = {
-  instantiate(definition: string, id: string, seed: number): H
   list(): H[]
   inspect(h: H): State & { definition: string; mode: string }
   snapshot(h: H): { inbox: readonly { event: string }[] }
@@ -43,11 +46,10 @@ type Host<H> = {
   connect(id: string, from: H, to: H): unknown
 }
 
-/** The host explicitly binds the three roles. Replacing an instance
+/** The runtime binds the initial roles. Replacing an instance
  * requires fresh capabilities. Remember deliberate disconnections even
  * across replacements, never regrant them on unrelated registry edits. */
 export function cast<H extends { id: string }>(live: Host<H>, routes: readonly Route[]) {
-  for (const [definition, id] of Object.entries(names)) live.instantiate(definition, id, seed)
   const enabled = new Set(routes.map((r) => r.id))
   const assigned = new Map<string, H>()
   const resolve = (definition: string) => assigned.get(definition)
@@ -75,6 +77,7 @@ export function cast<H extends { id: string }>(live: Host<H>, routes: readonly R
       if (
         from &&
         to &&
+        op !== 'open' &&
         enabled.has(route.id) &&
         (from !== resolve(route.from) || to !== resolve(route.to))
       )

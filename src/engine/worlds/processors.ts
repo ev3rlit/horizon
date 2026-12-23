@@ -19,6 +19,12 @@ export function isBuiltin({ parameters }: Declaration) {
   )
 }
 
+/** A declared component access list says nothing about a host processor's
+ * external effects, snapshot format or ability to run in another worker. */
+export function externalProcessor(game: Game) {
+  return game.processors?.find((entry) => !isBuiltin(entry))
+}
+
 export function compileWorldGame(game: Game, options?: CompileOptions) {
   if (!game.processors?.some(isBuiltin)) return compileGame(game, options)
   const processors = [...(options?.processors ?? [])]

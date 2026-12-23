@@ -9,7 +9,8 @@ import {
 } from './core.js'
 import { readFile, runFile, passThrough } from './contracts.js'
 import { readSource, source, type Diagnose } from './input.js'
-import { ObservedFailure, reject } from './protocol.js'
+import { ObservedFailure, reject, unwrap } from './protocol.js'
+import { standardSchemas } from './core-schemas.js'
 import { operation, type Resource } from './registry.js'
 
 function list(suite: TestSuite) {
@@ -51,7 +52,10 @@ function complete(report: TestReport, suite: TestSuite, diagnose: Diagnose) {
   const related =
     spec.kind === 'calculation'
       ? ['tests', index, 'rows', spec.rows.findIndex((entry) => entry.id === row.rowId)]
-      : cursor && tick !== undefined && Math.round(spec.recording.inputs[cursor - 1]?.at * 1e6) === tick
+      : spec.kind === 'world' &&
+          cursor &&
+          tick !== undefined &&
+          Math.round(spec.recording.inputs[cursor - 1]?.at * 1e6) === tick
         ? ['tests', index, 'recording', 'inputs', cursor - 1]
         : undefined
   for (const site of [first.stagePath, related]) {
@@ -64,8 +68,8 @@ function complete(report: TestReport, suite: TestSuite, diagnose: Diagnose) {
 const tests: Resource = {
   kind: 'test',
   aliases: ['tests'],
-  summary: 'Declarative calculations and recorded games with independent expectations',
-  schemas: { tests: testSuiteSchema },
+  summary: 'Declarative calculations, recorded games and isolated runtime programs',
+  schemas: { tests: () => unwrap(standardSchemas.json('tests')) },
   async identifiers({ env, file }) {
     if (!file) return []
     const doc = await readSource(env, { file })
@@ -80,7 +84,7 @@ const tests: Resource = {
       result: z.array(
         z.strictObject({
           id: z.string(),
-          kind: z.enum(['calculation', 'world']),
+          kind: z.enum(['calculation', 'world', 'runtime.test']),
           rows: z.array(z.string()).optional(),
         }),
       ),
@@ -124,7 +128,7 @@ const tests: Resource = {
 const report: Resource = {
   kind: 'test-report',
   summary: 'Recorded test outcomes including independent expectations and observed events',
-  schemas: { 'test-report': testReportSchema },
+  schemas: { 'test-report': () => unwrap(standardSchemas.json('testReport')) },
   operations: [
     operation({
       ...readFile,

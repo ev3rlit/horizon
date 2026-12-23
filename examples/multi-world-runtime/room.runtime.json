@@ -1,0 +1,33 @@
+{
+  "kind": "runtime",
+  "version": 1,
+  "definitions": [
+    {
+      "kind": "world",
+      "id": "room",
+      "entities": [
+        {
+          "kind": "entity",
+          "id": "player",
+          "components": { "position": { "x": 0, "y": 0, "z": 0 }, "health": 100 }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "kind": "world.instance",
+      "id": "A",
+      "definition": "room",
+      "clock": { "mode": "fixed", "hz": 60 },
+      "state": "running"
+    },
+    {
+      "kind": "world.instance",
+      "id": "B",
+      "definition": "room",
+      "clock": { "mode": "fixed", "hz": 30 },
+      "state": "paused"
+    }
+  ]
+}

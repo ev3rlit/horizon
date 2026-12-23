@@ -6,7 +6,8 @@ import { openContext, inspectContext } from './contexts.js'
 import { readWorldSnapshot, validateRestore, type WorldSnapshot } from './snapshot.js'
 import { Journal, play, type ReplayResult, type WorldRecording } from './replay.js'
 import { schedule, type FrameBudget } from './scheduler.js'
-import type { LinkedProject, LinkedWorld } from './definition.js'
+import type { ClockPolicy, LinkedProject, LinkedWorld } from './definition.js'
+import { sameData } from '../declarations.js'
 import { Router, type Connection } from './routes.js'
 import type { Placement } from './placements.js'
 import { worldMetrics } from './processors.js'
@@ -173,6 +174,61 @@ export class WorldRuntime<T = unknown> {
     }
     return next.handle
   }
+  // Keep legacy hosts on definition clocks. Declaration sessions specialize
+  // only the instance policy and continue sharing the linked game and scenes.
+  protected definitionFor(definition: string, _name: string, _saved?: ClockPolicy) {
+    return this.project.definition(definition)
+  }
+  protected describeInstance(handle: WorldHandle) {
+    const world = this.#get(handle)
+    return {
+      handle,
+      definition: world.def.spec.id,
+      status: world.status,
+      clock: world.clock.copy(),
+      pending: world.inbox.map((input) => input.scene),
+      prediction: !!world.requests,
+    }
+  }
+  /** All checks precede the first write. No callbacks, simulation steps or
+   * registry changes may occur between checking generations and committing. */
+  protected reconcile(
+    changes: readonly {
+      handle: WorldHandle
+      state: 'running' | 'paused'
+      clock: ClockPolicy
+    }[],
+  ) {
+    this.#idle()
+    const prepared = changes.map(({ handle, state, clock }) => {
+      const world = this.#get(handle).live('configure')
+      world.require('configure', 'running', 'paused')
+      const old = world.clock
+      const changed = !sameData(old.policy, clock)
+      if (changed && world.recording) reject('recording', handle, 'configure')
+      if (
+        old.policy.source !== clock.source &&
+        (old.policy.source === 'manual' || clock.source === 'manual') &&
+        (old.steps || old.elapsed || old.submicro || old.fraction || old.discarded || old.deferred)
+      )
+        reject('clockSource', handle, 'configure')
+      const def = changed
+        ? Object.freeze({ ...world.def, spec: Object.freeze({ ...world.def.spec, clock }) })
+        : undefined
+      return { world, def, state }
+    })
+    const updated: string[] = []
+    for (const { world, def, state } of prepared) {
+      if (!def && world.status === state) continue
+      if (def) {
+        world.clock.configure(def.spec.clock)
+        world.def = def
+      }
+      if (world.status !== state) world.transition(state)
+      updated.push(world.handle.id)
+    }
+    return updated
+  }
   /** Validate an unpublished candidate before releasing any current owner.
    * A replacement must present the exact handle it expects to supersede. */
   restore(data: unknown, name: string, replace?: WorldHandle) {
@@ -190,7 +246,7 @@ export class WorldRuntime<T = unknown> {
       let next: Instance
       try {
         const saved = readWorldSnapshot(data)
-        const def = this.project.definition(saved.definition)
+        const def = this.definitionFor(saved.definition, name, saved.policy.clock)
         validateRestore(this.project, def, saved)
         if (prediction) {
           if (saved.status !== 'paused' && saved.status !== 'running')
@@ -220,7 +276,7 @@ export class WorldRuntime<T = unknown> {
     return this.#mutate(() => {
       if (!id.safeParse(name).success) reject('name')
       if (this.#instances.has(name)) reject('duplicate')
-      const def = this.project.definition(definition)
+      const def = this.definitionFor(definition, name)
       return this.#install(this.#prepare(def, name, seed))
     })
   }
@@ -231,6 +287,7 @@ export class WorldRuntime<T = unknown> {
       definition: world.def.spec.id,
       mode: world.requests ? ('prediction' as const) : ('live' as const),
       status: world.status,
+      clock: world.clock.policy,
       ...world.clock.save(),
       lag: world.clock.due ? world.clock.elapsed - world.clock.position : 0,
       pending: world.inbox.length,
@@ -296,9 +353,12 @@ export class WorldRuntime<T = unknown> {
     if (!requests) reject('transition', handle, 'requests')
     return requests.read()
   }
+  protected isolated(): WorldRuntime {
+    return new WorldRuntime(this.project, {})
+  }
   replay(data: unknown, source: unknown): ReplayResult {
     this.#idle()
-    const isolated = new WorldRuntime(this.project, {})
+    const isolated = this.isolated()
     try {
       return play(isolated, data, source)
     } finally {

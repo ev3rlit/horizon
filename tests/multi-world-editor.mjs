@@ -57,6 +57,38 @@ await onSite('editor', async ({ context, page, capture, cli, click, mark, save }
     )
   }
   await capture('01-worlds', studio)
+  await select('목표 상태', 'paused')
+  await fill('초당 틱 수', 30)
+  // A change from a second author must leave the draft visible but prevent
+  // overwriting the newer revision until the user refreshes the form.
+  await cli(['apply', '--file', '-'], 0, {
+    baseRevision: 0,
+    patch: [{ op: 'replace', path: '/instances/game/clock/hz', value: 40 }],
+  })
+  await shown('.mw-desired[data-revision="1"]')
+  await shown('.mw-desired [role="status"]')
+  assert.equal(await studio.getByRole('button', { name: '선언 적용' }).isDisabled(), true)
+  assert.equal(await studio.getByLabel('초당 틱 수').inputValue(), '30')
+  assert.equal((await inspect()).clock.hz, 40)
+  await capture('01b-declaration-conflict', studio)
+  await press('최신 값')
+  assert.equal(await studio.getByLabel('초당 틱 수').inputValue(), '40')
+  assert.equal(await studio.getByLabel('목표 상태').inputValue(), 'running')
+  await select('목표 상태', 'paused')
+  await fill('초당 틱 수', 30)
+  await press('선언 적용')
+  await shown('.mw-desired[data-revision="2"]')
+  await shown(panel('game@1', 'paused'))
+  assert.equal((await inspect()).clock.hz, 30)
+  assert.equal((await cli(['observe'])).revision, 2)
+  await capture('01c-declaration-applied', studio)
+  await select('목표 상태', 'running')
+  await fill('초당 틱 수', 60)
+  await press('선언 적용')
+  await shown('.mw-desired[data-revision="3"]')
+  await shown(panel('game@1', 'running'))
+  assert.equal((await inspect()).clock.hz, 60)
+
   await control('pause')
   await shown(panel('game@1', 'paused'))
   const paused = await inspect()

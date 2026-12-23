@@ -1,4 +1,7 @@
-import { compileWorlds } from 'everlight-engine/worlds'
+import * as runtime from 'everlight-engine/runtime'
+import * as world from 'everlight-engine/world'
+import * as random from 'everlight-engine/random'
+import * as event from 'everlight-engine/event'
 import { parse } from 'yaml'
 import { controls } from './controls'
 import { rendererFor } from './render'
@@ -23,18 +26,17 @@ function fail(error: unknown) {
 async function open() {
   const response = await fetch('./portals.yaml')
   if (!response.ok) throw new Error('Portal project unavailable')
-  const live = compileWorlds(parse(await response.text())).create()
-  const worlds = {
-    orchard: live.instantiate('orchard', 'orchard', 231),
-    lagoon: live.instantiate('lagoon', 'lagoon', 396),
-  }
-  live.connect('moonward', worlds.orchard, worlds.lagoon)
-  live.connect('sunward', worlds.lagoon, worlds.orchard)
+  const project = runtime.from(
+    parse(await response.text()),
+    world.instance('orchard', 'orchard', random.seed(231), world.running()),
+    world.instance('lagoon', 'lagoon', random.seed(396), world.running()),
+  )
+  const session = runtime.run(project)
+  const live = runtime.host(session)
   const render = rendererFor(canvas)
   const frames = await Promise.all(
     realmIds.map(async (id) => {
-      const h = worlds[id]
-      live.start(h)
+      const h = runtime.query(session, world.inspect(world.ref(id))).handle
       return live.openView(
         h,
         { id: 'landscape', camera: 'traveller', target: 'texture', assets: [] },
@@ -129,7 +131,7 @@ async function open() {
     }
     const next = walk(p, dx, dz)
     if (p.realm !== next.realm) {
-      live.post(worlds[p.realm], 'depart')
+      runtime.execute(session, event.post(world.ref(p.realm), 'depart'))
       toast.textContent = names[next.realm] + ' 도착'
       toastUntil = now + 1700
     }
@@ -140,7 +142,7 @@ async function open() {
       phase += length * 3
       bob += ((length ? 0.031 * Math.sin(phase) : 0) - bob) * Math.min(1, dt * 15)
     }
-    const errors = live.advance(dt)
+    const errors = runtime.execute(session, runtime.advance(dt))
     if (errors.length) throw new Error(errors[0].code)
     for (const view of frames) live.render(view)
     render.draw(p, bob)
@@ -182,7 +184,7 @@ async function open() {
     cancelAnimationFrame(frame)
     if (e.persisted) return
     input.close()
-    live.close()
+    runtime.close(session)
     render.close()
   })
   window.addEventListener('pageshow', (e) => {

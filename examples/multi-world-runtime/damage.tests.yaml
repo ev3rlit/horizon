@@ -1,0 +1,53 @@
+kind: tests
+version: 1
+tests:
+  - kind: runtime.test
+    id: damage
+    given:
+      project:
+        kind: runtime
+        version: 1
+        definitions:
+          - kind: world
+            id: battle
+            game:
+              version: 1
+              entities:
+                - kind: entity
+                  id: player
+                  components:
+                    - { kind: component, id: health, initial: 100 }
+                  rules:
+                    - kind: when
+                      trigger: { kind: event, name: damage }
+                      effects:
+                        - kind: increment
+                          target: { kind: ref, component: health }
+                          value: { kind: multiply, left: -1, right: { kind: payload } }
+              systems: []
+        instances:
+          - kind: world.instance
+            id: A
+            definition: battle
+            clock: { source: manual, mode: fixed, hz: 60 }
+            seed: 42
+      target: { kind: ref, target: world, id: A }
+    when:
+      kind: operation
+      op: sequence
+      operations:
+        - kind: operation
+          op: event.post
+          target: { kind: ref, target: world, id: A }
+          event: damage
+          value: 20
+        - kind: operation
+          op: world.step
+          target: { kind: ref, target: world, id: A }
+          count: 1
+    checks:
+      - kind: expect
+        condition:
+          kind: equals
+          left: { kind: ref, entity: player, component: health }
+          right: 80

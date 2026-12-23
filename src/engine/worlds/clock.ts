@@ -7,6 +7,10 @@ import type { ClockPolicy } from './definition.js'
 export function deadline(step: number, hz: number) {
   return Math.floor(step / hz) * 1e6 + Math.round(((step % hz) * 1e6) / hz)
 }
+type Epoch = Readonly<{ step: number; tick: number }>
+export function atRate(step: number, hz: number, epoch?: Epoch) {
+  return epoch ? epoch.tick + deadline(step - epoch.step, hz) : deadline(step, hz)
+}
 export function interval(seconds: number) {
   const dt = Number.isFinite(seconds) ? ticks(seconds) : NaN
   if (!Number.isSafeInteger(dt) || seconds < 0 || dt > lastSimulationTick)
@@ -25,19 +29,43 @@ export class WorldClock {
   deferred = 0
   fraction = 0
   submicro = 0
-  constructor(readonly policy: ClockPolicy) {}
+  epoch?: Epoch
+  constructor(public policy: ClockPolicy) {}
+  copy() {
+    return Object.assign(new WorldClock(this.policy), this)
+  }
+  /** Reprice future steps only. A rate change never rewinds simulation time.
+   * Keep whole microseconds of funded time, retire sub-unit conversion carry
+   * when its scale changes. Manual sources cannot inherit automatic debt. */
+  configure(next: ClockPolicy) {
+    if (next.hz !== this.policy.hz || next.mode !== this.policy.mode) {
+      this.epoch =
+        this.steps && (next.mode === 'fixed' || next.source === 'manual')
+          ? { step: this.steps, tick: this.position }
+          : undefined
+    }
+    if (next.scale !== this.policy.scale) this.fraction = 0
+    this.policy = next
+  }
   // Only the phase within one second matters. Large step counters on a
   // variable clock could otherwise overflow an absolute fixed-rate deadline.
   private span(count: number) {
     const hz = this.policy.hz
-    const phase = this.steps % hz
+    const phase = (this.steps - (this.epoch?.step ?? 0)) % hz
     return deadline(phase + count, hz) - deadline(phase, hz)
   }
   canStep(count: number) {
     return this.span(count) <= lastSimulationTick - this.elapsed
   }
+  /** Project a manual step group on a scratch clock without running a game. */
+  projectSteps(count: number) {
+    const delta = this.span(count)
+    this.steps += count
+    this.elapsed += delta
+    this.position += delta
+  }
   target(manual = false) {
-    if (this.policy.mode === 'fixed') return deadline(this.steps + 1, this.policy.hz)
+    if (this.policy.mode === 'fixed') return atRate(this.steps + 1, this.policy.hz, this.epoch)
     return manual ? this.position + this.span(1) : this.elapsed
   }
   get due() {
@@ -75,6 +103,15 @@ export class WorldClock {
   }
   save() {
     const { steps, elapsed, discarded, visible, deferred, fraction, submicro } = this
-    return { steps, elapsed, discarded, visible, deferred, fraction, submicro }
+    return {
+      steps,
+      elapsed,
+      discarded,
+      visible,
+      deferred,
+      fraction,
+      submicro,
+      ...(this.epoch && { epoch: { ...this.epoch } }),
+    }
   }
 }

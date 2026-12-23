@@ -2,6 +2,8 @@
 
 [피처 목록](../README.md) · [공개 API](api.ko.md) · [CLI](../../../packages/cli/guides/live-world.ko.md) · [측정 결과](measurements.ko.md) · [개발 기록과 인수 결과](../../implementation/multi-world-runtime-progress.ko.md)
 
+[선언형 공개 API](../declaration-api/README.md)에서 월드와 씬의 정의, 인스턴스별 클록, 이벤트 연결과 스냅샷 분기 방법을 설명한다. [기존 런타임 API](api.ko.md)는 뷰·워커와 이전 호스트를 위한 호출 규약도 제공한다.
+
 세 데모 모두 Node.js 24와 저장소 의존성이 필요하다. 처음 체크아웃했으면 루트에서 `npm ci`를 실행한다.
 
 ## 멀티월드 실험실 실행하기

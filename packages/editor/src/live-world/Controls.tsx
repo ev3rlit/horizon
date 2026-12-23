@@ -150,7 +150,7 @@ export function Registry({
 
 export function Toolbar({ frame, row, run }: { frame: WorldFrame; row?: Row; run: Run }) {
   const [ticks, setTicks] = useState('1')
-  const clock = frame.catalog.definitions.find((def) => def.id === row?.definition)?.clock
+  const clock = row?.clock ?? frame.catalog.definitions.find((def) => def.id === row?.definition)?.clock
   const can = (op: Control) => available(row, op, clock?.source === 'manual')
   const command = (op: Control) =>
     row &&

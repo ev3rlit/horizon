@@ -3,6 +3,7 @@ import { eventValueSchema } from '../composition/schema.js'
 import { changesSchema } from '../context/index.js'
 import { freeze, walkData } from '../declarations.js'
 import { id } from '../identifier.js'
+import { requestSchema, type Request } from '../declaration/schema.js'
 import { attempt, EngineFault, issue, type EngineIssue, type Result } from '../result.js'
 import { diffWorlds } from './diff.js'
 import { reject, type WorldHandle } from './instance.js'
@@ -18,6 +19,7 @@ const source = z.union([id, target, snapshot])
 const route = { route: id, from: target, to: target }
 export const worldCommandSchema = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('list') }),
+  z.strictObject({ op: z.literal('runtime'), request: requestSchema }),
   z.strictObject({ op: z.literal('create'), id, definition: id, seed: z.uint32().optional() }),
   z.strictObject({
     op: z.enum([
@@ -93,7 +95,21 @@ function fail(code: string, name: string): never {
  * The adapter authenticates a session. Only this boundary can resolve wire
  * addresses into local capabilities. It never selects an implicit world. */
 export function manageWorlds<T>(live: WorldRuntime<T>) {
-  const slots = new Map<string, WorldSnapshot>()
+  return createManager(live)
+}
+
+type DeclarationControl = {
+  slots: Map<string, WorldSnapshot>
+  describe(): {
+    revision: number
+    instances: Record<string, { generation: number; state: 'running' | 'paused' }>
+  }
+  dispatch(request: Request): Result<unknown>
+}
+// A declaration session and legacy command clients share checkpoint ownership.
+// The standalone WorldRuntime adapter has no permission to apply declarations.
+export function createManager<T>(live: WorldRuntime<T>, control?: DeclarationControl) {
+  const slots = control?.slots ?? new Map<string, WorldSnapshot>()
   const history: WorldAction[] = []
   let sequence = 0
   const catalog = live.catalog()
@@ -123,6 +139,7 @@ export function manageWorlds<T>(live: WorldRuntime<T>) {
     }))
     return freeze({
       worlds,
+      ...(control && { declaration: control.describe() }),
       catalog,
       contexts: contexts(),
       history: history.slice(),
@@ -140,6 +157,12 @@ export function manageWorlds<T>(live: WorldRuntime<T>) {
     switch (command.op) {
       case 'list':
         return frame()
+      case 'runtime': {
+        if (!control) fail('unavailable', 'runtime')
+        const result = control.dispatch(command.request)
+        if (!result.ok) throw new EngineFault(result.error)
+        return result.value
+      }
       case 'create':
         return live.inspect(live.instantiate(command.definition, command.id, command.seed))
       case 'advance':
@@ -216,6 +239,22 @@ export function manageWorlds<T>(live: WorldRuntime<T>) {
     }
     return live.inspect(h)
   }
+  function positionOf(value: unknown): WorldAction['result'] {
+    if (
+      !value ||
+      typeof value !== 'object' ||
+      !('handle' in value) ||
+      !('steps' in value) ||
+      !('time' in value) ||
+      !('status' in value) ||
+      !('pending' in value)
+    )
+      return
+    // Only the runtime supplies a result. The five properties distinguish a
+    // world inspection from a command handle, a revision or a query frame.
+    const { handle, time, steps, status, pending } = value as WorldInspection
+    return { handle, time, steps, status, pending }
+  }
   function dispatch(data: unknown, source: WorldClient = 'host'): Result<unknown> {
     let cmd: WorldCommand | undefined
     const result = attempt(
@@ -231,22 +270,13 @@ export function manageWorlds<T>(live: WorldRuntime<T>) {
     if (
       result.ok &&
       cmd &&
-      ['list', 'inspect', 'profile', 'trace', 'graph', 'requests'].includes(cmd.op)
+      (['list', 'inspect', 'profile', 'trace', 'graph', 'requests'].includes(cmd.op) ||
+        (cmd.op === 'runtime' && ['query', 'observe'].includes(cmd.request.verb)))
     )
       return result
     // Keep only the committed position of an inspection result. A later
     // frame may have advanced, removed, or replaced the addressed instance.
-    const value = result.ok && result.value
-    const position =
-      value && typeof value === 'object' && 'handle' in value && 'steps' in value
-        ? {
-            handle: value.handle,
-            time: value.time,
-            steps: value.steps,
-            status: value.status,
-            pending: value.pending,
-          }
-        : undefined
+    const position = result.ok ? positionOf(result.value) : undefined
     const target =
       cmd &&
       ('target' in cmd

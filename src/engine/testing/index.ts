@@ -6,6 +6,7 @@ import { reporter, type RunOptions } from './report.js'
 import { readTests, type TestReport } from './schema.js'
 import { fixture } from './fixture.js'
 import { linkWorld } from './world.js'
+import { linkRuntime } from './runtime.js'
 
 export * from './schema.js'
 export type { RunOptions } from './report.js'
@@ -23,6 +24,8 @@ export function compileTests(source: unknown, options: CompileOptions = {}) {
       for (const row of rows) ids.add(row.address)
       return rows
     }
+    if (spec.kind === 'runtime.test')
+      return [{ id: spec.id, address: spec.id, path, execute: linkRuntime(spec, path, options) }]
     const prepared = fixture(spec, path, options)
     replays.set(spec.id, prepared.replay)
     return [{ id: spec.id, address: spec.id, path, execute: linkWorld(spec, path, options, prepared) }]

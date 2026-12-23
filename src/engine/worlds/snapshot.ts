@@ -7,8 +7,8 @@ import { scopeSchema } from '../context/index.js'
 import { sameData, walkData } from '../declarations.js'
 import { id } from '../identifier.js'
 import { asIssue, EngineFault, issue, type SourcePath } from '../result.js'
-import { deadline } from './clock.js'
-import { isBuiltin } from './processors.js'
+import { atRate } from './clock.js'
+import { externalProcessor } from './processors.js'
 import { clockSchema, executionSchema, type LinkedProject, type LinkedWorld } from './definition.js'
 
 const natural = z.int().nonnegative()
@@ -23,6 +23,7 @@ export const savedClockSchema = z.strictObject({
   deferred: natural,
   fraction: natural.max(999999),
   submicro: z.number().min(-0.5).lt(0.5),
+  epoch: z.strictObject({ step: tick.positive(), tick: tick.positive() }).optional(),
 })
 const inputSchema = z.strictObject({
   scene: id.optional(),
@@ -58,7 +59,7 @@ export function policyOf({ spec: { clock, execution, capacity } }: LinkedWorld) 
 /** Native extensions may own external state even if their save hook returns
  * JSON. A worker or prediction must never inherit such a callback implicitly. */
 export function requirePortable(project: LinkedProject, plan: GamePlan, path: SourcePath) {
-  const system = plan.ir.processors?.find((entry) => !isBuiltin(entry))
+  const system = externalProcessor(plan.ir)
   if (system || project.customAlgebra)
     throw new EngineFault(
       issue('world.unsupported', {
@@ -114,9 +115,18 @@ export function readWorldSnapshot(source: unknown): WorldSnapshot {
     if (elapsed < simulation.tick || steps > simulation.tick || (!steps && simulation.tick))
       invalid(['clock', 'elapsed'])
     const manual = policy.clock.source === 'manual'
+    const { epoch } = clock
+    if (
+      epoch &&
+      (epoch.step > steps ||
+        epoch.tick < epoch.step ||
+        epoch.tick > simulation.tick ||
+        (!manual && policy.clock.mode !== 'fixed'))
+    )
+      invalid(['clock', 'epoch'])
     if (
       (manual || policy.clock.mode === 'fixed') &&
-      deadline(steps, policy.clock.hz) !== simulation.tick
+      atRate(steps, policy.clock.hz, epoch) !== simulation.tick
     )
       invalid(['clock', 'steps'])
     if (manual) {

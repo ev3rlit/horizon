@@ -48,7 +48,17 @@ function address(value: string) {
   return { id, generation: Number(generation) }
 }
 const select = (value: string) => (value.includes('@') ? address(value) : value)
-const inspect = new Set(['list', 'inspect', 'profile', 'graph', 'trace', 'requests', 'diff'])
+const inspect = new Set([
+  'query',
+  'observe',
+  'list',
+  'inspect',
+  'profile',
+  'graph',
+  'trace',
+  'requests',
+  'diff',
+])
 
 export function liveWorldResource(send: Transport = sendLocal): Resource {
   function bind<A extends z.ZodRawShape>(
@@ -97,6 +107,29 @@ export function liveWorldResource(send: Transport = sendLocal): Resource {
         undefined,
         {},
         () => ({ op: 'list' }),
+      ),
+      bind('observe', 'Read the declaration revision and observed state', undefined, {}, () => ({
+        op: 'runtime',
+        request: { verb: 'observe' },
+      })),
+      ...(['apply', 'execute', 'query'] as const).map((verb) =>
+        bind(
+          verb,
+          {
+            apply: 'Apply a revisioned patch or pinned configuration',
+            execute: 'Execute a pinned operation program',
+            query: 'Read a pinned world or session query',
+          }[verb],
+          undefined,
+          { file: inputFile('Runtime ' + verb + ' document') },
+          async (_, args, env) => {
+            const key = { apply: 'change', execute: 'operation', query: 'query' }[verb]
+            const document = await readOperand(env, args.file, 'file')
+            return document.interpret((value) =>
+              readWorldCommand({ op: 'runtime', request: { verb, [key]: value } }),
+            )
+          },
+        ),
       ),
       bind(
         'create',

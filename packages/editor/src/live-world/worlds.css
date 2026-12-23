@@ -540,6 +540,18 @@
 .mw-scope select {
   max-width: 125px;
 }
+.mw-desired > label {
+  align-items: center;
+}
+.mw-desired input {
+  max-width: 125px;
+  text-align: right;
+  font: 12px var(--mono);
+}
+.mw-desired [role='status'] {
+  color: var(--accent);
+  margin-bottom: 8px;
+}
 .mw-scope > code {
   font-size: 11px;
   color: var(--accent);
