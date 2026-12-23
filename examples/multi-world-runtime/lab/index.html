@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>멀티월드 실험실 · Everlight</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./lab.css" />
+  </head>
+  <body>
+    <canvas id="village" aria-label="3D 마을"></canvas>
+    <div id="shade"></div>
+    <section id="overview" hidden>
+      <div id="maps"></div>
+    </section>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 56" aria-hidden="true" class="crest">
+          <path d="M24 2 45 14v26L24 54 3 40V14Z" fill="#162d2b" stroke="#efce89" stroke-width="2" />
+          <path d="M24 8 15 21h5L10 34h11v9l3 3 3-3v-9h11L28 21h5Z" fill="#f8d888" />
+          <path d="m12 32 10-4 2-10 2 10 10 4-10 1-2 9-2-9Z" fill="#336659" />
+        </svg>
+        <h1><small>EVERLIGHT</small>멀티월드 실험실</h1>
+      </div>
+      <div id="stock" class="panel"></div>
+      <div id="modes" class="panel" hidden>
+        <button id="one" aria-pressed="true">하나 보기</button>
+        <button id="pair" aria-pressed="false">두 마을 비교</button>
+      </div>
+    </header>
+    <div id="captions" hidden>
+      <div class="panel"></div>
+      <div class="panel"></div>
+    </div>
+    <div id="divider" hidden></div>
+    <aside id="camera" class="panel">
+      <button id="residents" aria-label="주민 목록" title="주민 목록">
+        <svg viewBox="0 0 24 24">
+          <circle cx="10" cy="8" r="4" />
+          <path d="M2 21a8 8 0 0 1 16 0M17 5a4 4 0 0 1 0 7m1 3q4 1 4 6" />
+        </svg>
+      </button>
+      <button id="plus" aria-label="확대">＋</button>
+      <button id="minus" aria-label="축소">−</button>
+      <button id="home" aria-label="시점 초기화" title="시점 초기화">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="7.5" />
+          <path d="M12 2v5m0 10v5M2 12h5m10 0h5" />
+        </svg>
+      </button>
+    </aside>
+    <section class="panel" id="inspector" hidden>
+      <div class="row">
+        <select id="who" aria-label="주민 선택"></select
+        ><button id="track" aria-pressed="false">추적</button
+        ><button id="close" aria-label="주민 정보 닫기">×</button>
+      </div>
+      <div id="work"></div>
+    </section>
+    <footer>
+      <div id="hint"></div>
+      <div id="controls" class="panel">
+        <div class="clock">
+          <span><i></i><b id="time">00:00</b></span
+          ><small id="tick">0 틱</small>
+        </div>
+        <button id="pause" aria-label="일시 정지" title="일시 정지">
+          <svg viewBox="0 0 24 24">
+            <path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z" />
+          </svg>
+        </button>
+        <button id="step" aria-label="한 틱 진행" title="한 틱 진행" hidden>
+          <svg viewBox="0 0 24 24"><path d="M5 5v14l10-7zM19 5v14" /></svg>
+        </button>
+        <button id="speed" title="진행 속도">1×</button>
+        <button id="reset" aria-label="처음부터 다시 시작" title="처음부터 다시 시작">
+          <svg viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 1 8M4 3v6h6" /></svg>
+        </button>
+        <div class="actions" id="before">
+          <label
+            >분기 시각<input
+              id="at"
+              aria-label="분기 시각(초)"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="3600"
+              value="30"
+            />초</label
+          >
+          <button class="gold" id="split">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M4 4v5q0 4 8 7v5m0-5q8-3 8-7V4m-8 12V4M1 7l3-3 3 3m2 0 3-3 3 3m2 0 3-3 3 3"
+              /></svg
+            >지금 분기
+          </button>
+        </div>
+        <div class="actions" id="after" hidden>
+          <span id="summary"></span>
+          <button id="showMaps" class="gold" hidden>전체 보기</button>
+          <button id="quick" class="gold">01 · 02 비교</button>
+        </div>
+      </div>
+    </footer>
+    <div id="busy" role="status" hidden>같은 시점에서 100개 마을을 준비하고 있습니다</div>
+    <script type="module" src="./lab.js"></script>
+  </body>
+</html>
