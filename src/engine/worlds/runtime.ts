@@ -9,6 +9,8 @@ import { schedule, type FrameBudget } from './scheduler.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
 import { Router, type Connection } from './routes.js'
 import type { Placement } from './placements.js'
+import { worldMetrics } from './processors.js'
+import type { MetricReader } from '../metrics/runtime.js'
 import { Views, type MountView, type ViewSpec, type WorldHost, type WorldView } from './views.js'
 import { Instance, reject, type WorldHandle, type WorldEntity, type WorldOutput } from './instance.js'
 export type { WorldHandle, WorldEntity, WorldOutput, WorldStatus } from './instance.js'
@@ -20,6 +22,7 @@ export class WorldRuntime<T = unknown> {
   readonly #router = new Router((problem) => this.#report(problem))
   readonly #views: Views<T>
   readonly #instances = new Map<string, Instance>()
+  readonly #metricReaders = new WeakMap<MetricReader, MetricReader>()
   readonly #issues: EngineIssue[] = []
   #generation = 0
   #busy = false
@@ -88,6 +91,17 @@ export class WorldRuntime<T = unknown> {
   graph(handle: WorldHandle) {
     const { def } = this.#get(handle)
     return { source: def.source, game: def.plan.graph, processors: def.plan.processors }
+  }
+  metrics(handle: WorldHandle | Placement, name = 'Metrics'): MetricReader {
+    const world = this.#get('world' in handle ? handle.world : handle).live('metrics')
+    const source = 'world' in handle ? world.placements.get(handle) : world
+    return worldMetrics(
+      source.simulation,
+      name,
+      world.handle,
+      (problem) => this.#report(problem),
+      this.#metricReaders,
+    )
   }
   list() {
     return [...this.#instances.values()].map(({ handle }) => handle)

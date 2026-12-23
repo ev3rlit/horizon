@@ -6,7 +6,7 @@ import { checkTree, freeze } from '../declarations.js'
 import { id } from '../identifier.js'
 import { checkedValue } from '../units/range.js'
 import { viewUnit } from './derived.js'
-import { linkMetrics, type MetricReader, type MetricSession } from './runtime.js'
+import { linkMetrics, type MetricReader } from './runtime.js'
 import {
   invalid,
   metricKey,
@@ -44,7 +44,17 @@ type Collector = z.output<typeof metricCollectorSchema>['collectors'][number]
 
 // Give consumers a real read capability. A type-only omission of commit() would
 // still allow unrecorded writes to a processor through plain JavaScript.
-function reader(s: MetricSession): MetricReader {
+export function metricReader(s: MetricReader, report?: (cause: unknown) => void): MetricReader {
+  function guard<A extends unknown[]>(fn: (...args: A) => void) {
+    if (!report) return fn
+    return (...args: A) => {
+      try {
+        fn(...args)
+      } catch (error) {
+        report(error)
+      }
+    }
+  }
   return Object.freeze({
     owner: s.owner,
     ir: s.ir,
@@ -62,11 +72,15 @@ function reader(s: MetricSession): MetricReader {
     history: s.history,
     lastEvent: s.lastEvent,
     baseline: s.baseline,
-    observe: s.observe,
-    subscribe: s.subscribe,
+    observe: (fn: Parameters<MetricReader['observe']>[0]) => s.observe(guard(fn)),
+    subscribe: (key: string, fn: Parameters<MetricReader['subscribe']>[1]) =>
+      s.subscribe(key, guard(fn)),
     onClose: s.onClose,
   })
 }
+
+const registrations = new WeakSet<Processor>()
+export const isMetricProcessor = (processor: Processor) => registrations.has(processor)
 
 export function metricProcessor(name = 'Metrics') {
   id.parse(name)
@@ -146,7 +160,7 @@ export function metricProcessor(name = 'Metrics') {
               if (first) throw first.error
             })
           return {
-            api: reader(session),
+            api: metricReader(session),
             nextTick: () => session.nextTick,
             project(tick, batch) {
               const writes: MetricWrite[] = []
@@ -177,7 +191,7 @@ export function metricProcessor(name = 'Metrics') {
       }
     },
   }
-  return Object.freeze({
+  const processor = Object.freeze({
     ...registration,
     declare(collection: MetricCollection): Game {
       checkTree(collection)
@@ -193,4 +207,6 @@ export function metricProcessor(name = 'Metrics') {
       })
     },
   })
+  registrations.add(processor)
+  return processor
 }

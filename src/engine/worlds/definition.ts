@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import type { CompileOptions } from '../composition/algebra.js'
 import { gameSchema, type Game } from '../composition/schema.js'
-import { compileGame, type GamePlan } from '../composition/simulation.js'
+import type { GamePlan } from '../composition/simulation.js'
+import { compileWorldGame } from './processors.js'
 import { freeze, walkData } from '../declarations.js'
 import { routeSchema } from './routes.js'
 import { compileContexts, contextSchema, scopeSchema, type ContextProgram } from '../context/index.js'
@@ -82,7 +83,7 @@ export function linkWorlds(input: unknown, options?: CompileOptions) {
     if (scenes.has(scene.id)) compileError('duplicate', ['scenes', i, 'id'])
     scenes.set(
       scene.id,
-      atPath(['scenes', i, 'game'], () => compileGame(scene.game, options)),
+      atPath(['scenes', i, 'game'], () => compileWorldGame(scene.game, options)),
     )
   }
   function scene(key: string) {
@@ -101,7 +102,7 @@ export function linkWorlds(input: unknown, options?: CompileOptions) {
       if (placements.has(item.id)) compileError('duplicate', [...source, 'scenes', index, 'id'])
       placements.add(item.id)
     }
-    const plan = atPath([...source, 'game'], () => compileGame(spec.game, options))
+    const plan = atPath([...source, 'game'], () => compileWorldGame(spec.game, options))
     worlds.set(spec.id, Object.freeze({ spec, plan, source }))
   }
   check.dispose()

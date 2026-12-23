@@ -114,6 +114,7 @@ function create(
     owner,
     ir,
     get tick() {
+      active()
       return tick
     },
     get nextTick() {
