@@ -8,10 +8,17 @@ const outdir = resolve(process.env.WORLD_OUTDIR ?? 'artifacts/multi-world-runtim
 await mkdir(outdir, { recursive: true })
 for (const file of ['index.html', 'style.css', 'project.yaml'])
   await cp(resolve(source, file), resolve(outdir, file))
+for (const [file, ext] of [
+  ['index.html', 'html'],
+  ['style.css', 'css'],
+  ['project.yaml', 'yaml'],
+])
+  await cp(resolve(source, 'portals', file), resolve(outdir, 'portals.' + ext))
 await build({
   absWorkingDir: source,
   entryPoints: {
     game: 'main.ts',
+    portals: 'portals/main.ts',
     'world-worker': fileURLToPath(import.meta.resolve('everlight-engine/worlds/web-worker')),
   },
   format: 'esm',

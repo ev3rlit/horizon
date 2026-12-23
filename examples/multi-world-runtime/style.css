@@ -886,6 +886,12 @@ dialog p {
   }
 }
 @media (max-width: 365px) and (orientation: portrait) {
+  .tools .icon,
+  #reopen {
+    width: 29px;
+    min-height: 31px;
+    padding: 0;
+  }
   #equipment {
     min-height: 216px;
     padding: 6px 9px;

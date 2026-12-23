@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10152c" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    />
+    <title>두 세계의 문 · Everlight</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./portals.css" />
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      id="view"
+      aria-label="포탈 탐험. W A S D 이동, 드래그 시점, 스페이스 뒤돌기, R 문 앞에서 다시 시작"
+    ></canvas>
+    <div class="shade"></div>
+    <header>
+      <div class="location">
+        <svg class="crest" viewBox="0 0 42 52" aria-hidden="true">
+          <path d="M1 17 21 3 41 17 21 49Z M1 17h40M21 3 12 17 21 49 30 17Z M21 0v52" />
+          <path d="m21 11-5 8 5 14 5-14Z" fill="currentColor" />
+        </svg>
+        <div>
+          <b>EVERLIGHT</b>
+          <h1 id="name">해오름 과수원</h1>
+        </div>
+      </div>
+      <div class="tools">
+        <a
+          href="./"
+          target="_blank"
+          rel="noopener"
+          title="여명의 성채 데모 열기"
+          aria-label="여명의 성채 데모 열기"
+          ><svg viewBox="0 0 24 24"><path d="M3 21V5h3v3h3V3h6v5h3V5h3v16h-7v-5a2 2 0 0 0-4 0v5Z" /></svg
+        ></a>
+        <button id="turn" title="뒤돌기 (Space)" aria-label="뒤돌기">
+          <svg viewBox="0 0 24 24"><path d="M5 5v8a7 7 0 0 0 14 0V4m-5 5 5-5 4 5" /></svg>
+        </button>
+        <button id="reset" title="현재 월드의 문 앞으로 (R)" aria-label="문 앞으로">
+          <svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6" /></svg>
+        </button>
+        <button id="info" aria-label="월드 시계와 조작법" aria-expanded="false" aria-controls="detail">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v6m0-10v.7" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <aside hidden id="detail">
+      <strong>두 세계의 문</strong>
+      <p>문 안으로 걸어 들어가세요. 건넌 뒤에는 뒤돌아서 같은 문으로 돌아올 수 있습니다.</p>
+      <div>해오름 과수원 <time id="orchard"></time></div>
+      <div>별빛 석호 <time id="lagoon"></time></div>
+      <div>위치 X · Z <output id="position"></output></div>
+      <small>과수원 60 Hz · 석호 30 Hz, 시간 배율 0.75</small>
+      <p>
+        WASD 이동 · Shift 달리기 · 드래그 시점<br />← → 회전 · Space 뒤돌기 · R 문 앞으로<br />터치에서는
+        왼쪽 스틱으로 걸어가세요.
+      </p>
+    </aside>
+    <div id="sight"></div>
+    <div id="stick"><span></span></div>
+    <footer>
+      <div id="toast" role="status"></div>
+      <button id="pass" aria-label="포탈을 통과해 걷기">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 21V10a8 8 0 0 1 16 0v11M8 21v-9a4 4 0 0 1 8 0v9M2 21h20" /></svg
+        ><span id="destination">별빛 석호</span><span id="distance"></span
+        ><svg viewBox="0 0 24 24"><path d="m7 6 6 6-6 6m6-12 6 6-6 6" /></svg>
+      </button>
+      <div class="guide">
+        <span><kbd>W A S D</kbd> 이동</span><span>드래그로 둘러보기</span
+        ><span><kbd>Space</kbd> 뒤돌기</span>
+      </div>
+      <div class="touch">스틱으로 이동 · 화면을 밀어 둘러보기</div>
+    </footer>
+    <div id="loading" role="status">두 세계를 연결하는 중…</div>
+    <script type="module" src="./portals.js"></script>
+  </body>
+</html>
