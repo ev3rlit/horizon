@@ -551,6 +551,97 @@ async function dutyRoster() {
   await context.close()
 }
 
+async function canvas() {
+  const { context, page, click, snap, data, wait } = await session(1280, 720, 'click', 'A')
+  const before = await data()
+  const tile = (kind) => page.locator('[data-kind="' + kind + '"]')
+  const frame = (kind) => tile(kind).first().locator('iframe').contentFrame()
+  const choose = (name) => page.getByRole('button', { name, exact: true }).click()
+  const lobby = frame('lobby')
+  const detail = frame('dossier')
+  const signal = (root) =>
+    root.evaluate((el) => getComputedStyle(el).getPropertyValue('--signal').trim())
+  await click('openCanvas')
+  await lobby.locator('#to14 .boarding').waitFor()
+  await detail.locator('.readings').waitFor()
+  await page.screenshot({ path: resolve(out, '1280-canvas.png'), animations: 'disabled' })
+  await detail.locator('#crew1').click()
+  await detail.locator('#assign').click()
+  assert.ok(await detail.locator('#assign').isDisabled())
+  assert.equal(await lobby.locator('#duty strong').textContent(), '여울')
+  await choose('#72efc4')
+  await page.getByLabel('모서리', { exact: true }).press('Home')
+  assert.equal(await signal(lobby.locator('main')), '#72efc4')
+  assert.equal(await lobby.locator('#to14 .boarding').count(), 1)
+  for (const name of ['전광판', '분할형', '윤곽선']) await choose(name)
+  await lobby.locator('#to14.outlined-control .departures-board').waitFor()
+  await detail.locator('.stat-strip').waitFor()
+  assert.match(await detail.locator('h2').textContent(), /단비/)
+  await page.screenshot({ path: resolve(out, '1280-canvas-custom.png'), animations: 'disabled' })
+  await tile('ticket').getByLabel('복제').click()
+  const copy = tile('ticket').last()
+  await copy.getByLabel('원본 디자인 고정').click()
+  const sample = copy.locator('iframe').contentFrame()
+  await sample.locator('.boarding').waitFor()
+  assert.equal(await signal(sample.locator('.specimen')), '#ffe337')
+  await frame('ticket').locator('.departures-board').waitFor()
+  const left = () => copy.evaluate((el) => el.style.left)
+  const start = await left()
+  const box = await copy.locator('.tile-move').boundingBox()
+  await page.mouse.move(box.x + 20, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 150, box.y - 120, { steps: 6 })
+  await page.mouse.up()
+  const moved = await left()
+  assert.notEqual(moved, start)
+  await choose('전체 보기')
+  await page.reload()
+  await sample.locator('.boarding').waitFor()
+  assert.equal(await tile('ticket').count(), 2)
+  assert.equal(await left(), moved)
+  assert.equal(await copy.getByLabel('원본 디자인 고정').getAttribute('aria-pressed'), 'true')
+  await copy.getByLabel('제거').click()
+  await page.locator('#addSample').click()
+  await choose('대원 초상')
+  await frame('portraits').locator('.portrait').first().waitFor()
+  assert.equal(await frame('portraits').locator('.portrait').count(), 8)
+  await choose('기본 배치 복원')
+  assert.equal(await page.locator('.board-tile').count(), 5)
+  assert.equal(await signal(lobby.locator('main')), '#ffe337')
+  for (const name of ['#72efc4', '전광판', '분할형', '윤곽선']) await choose(name)
+  await page.getByLabel('모서리', { exact: true }).press('Home')
+  await page.locator('#applyDesign').click()
+  await wait('P01')
+  assert.deepEqual(await data(), before)
+  await click('openCanvas')
+  await choose('디자인 초기화')
+  await page.locator('#exitCanvas').click()
+  await click('continue')
+  await wait('P02')
+  await page.locator('#to14.outlined-control .departures-board').waitFor()
+  assert.equal(await signal(page.locator('main')), '#72efc4')
+  assert.equal(
+    await page.locator('main').evaluate((el) => getComputedStyle(el).getPropertyValue('--corner')),
+    '0px',
+  )
+  await click('to14')
+  assert.equal(await page.locator('.route .on').getAttribute('id'), 'stop2')
+  await click('home')
+  await click('duty')
+  await page.locator('.stat-strip').waitFor()
+  await snap('custom-detail')
+  assert.deepEqual((await data()).game, before.game)
+  results.canvas = {
+    samples: 5,
+    portraits: 8,
+    signal: '#72efc4',
+    independentSessions: true,
+    preservedLayout: true,
+    selectedStop: 2,
+  }
+  await context.close()
+}
+
 async function boundaries() {
   const { context, page, click, data } = await session(1280, 720, 'click', 'B')
   await click('continue')
@@ -580,6 +671,8 @@ async function boundaries() {
 
 try {
   if (process.env.DEMO_URL) {
+    await canvas()
+    assert.deepEqual(errors, [])
     await A(1280, 720, 'keyboard')
     const previous = JSON.parse(
       await (
@@ -603,6 +696,7 @@ try {
     await profile()
     await loadTest()
     await dutyRoster()
+    await canvas()
     console.log([...seen].sort(), results)
     assert.equal(seen.size, 43)
     assert.deepEqual(errors, [])
