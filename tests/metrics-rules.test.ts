@@ -77,6 +77,38 @@ test('invalid marks and writes roll back the entire cut, concurrent quest genera
   s.commit(4, [mark('accept', 3), kill(30)])
   assert.equal(s.lastEvent('completed')?.value, 30)
 })
+test('a monotone total proves its completion history without imposing that constraint on a gauge', () => {
+  const s = plan.create('hunter')
+  s.commit(0, [mark('accept', 1), kill(31)])
+  const complete = s.snapshot()
+  const missing = structuredClone(complete)
+  missing.fired.length = 0
+  assert.equal(plan.tryRestore(missing).ok, false)
+  for (const value of [30.5, 32]) {
+    const forged = structuredClone(complete)
+    forged.fired[0].value = value
+    assert.equal(plan.tryRestore(forged).ok, false)
+  }
+  const unaccepted = structuredClone(complete)
+  unaccepted.baselines = []
+  unaccepted.fired[0].generation = 0
+  assert.equal(plan.tryRestore(unaccepted).ok, false)
+  s.commit(1, [mark('accept', 2)])
+  assert.equal(plan.restore(s.snapshot()).lastEvent('completed'), null)
+  const totalPlan = compileMetrics({
+    ...hunter,
+    alerts: [
+      { id: 'first', view: 'forest', when: 'above', threshold: 0 },
+      { id: 'already', view: 'forest', when: 'atLeast', threshold: 0 },
+    ],
+  })
+  const a = totalPlan.create('hunter')
+  a.commit(0, [kill(2)])
+  assert.equal(totalPlan.restore(a.snapshot()).lastEvent('already'), null)
+  const wrong = structuredClone(a.snapshot())
+  wrong.fired[0].sequence = 2
+  assert.equal(totalPlan.tryRestore(wrong).ok, false)
+})
 test('a strict threshold fires only on rising edges, honors cooldown and preserves its last event through restore', () => {
   const watch = compileMetrics({
     version: 1,

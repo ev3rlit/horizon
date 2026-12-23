@@ -13,7 +13,7 @@ import {
   type MetricIR,
 } from './schema.js'
 import { addSample, labelKey, type Channels, type Series } from './storage.js'
-import type { Baselines } from './query.js'
+import type { Baselines, MetricValues } from './query.js'
 import { alertEventSchema, type Fired } from './alerts.js'
 import { recordingSchema, type Recordings } from './recording.js'
 
@@ -93,6 +93,33 @@ export function parseSnapshot(ir: MetricIR, source: unknown) {
   if (ir.clock !== 'simulation' || !sameData(saved.program, ir)) reject(['program'])
   if (saved.channels.length !== ir.instruments.length) reject(['channels'])
   return saved
+}
+
+/** These readings begin at zero and cannot decrease within one generation.
+ * Their current total proves whether an edge was crossed. A gauge or rolling
+ * view may fall back below a threshold and cannot provide that proof. */
+export function verifyProgress(ir: MetricIR, values: MetricValues, fired: Fired) {
+  for (const rule of ir.alerts) {
+    const view = ir.views.find((v) => v.id === rule.view)
+    if (
+      !view ||
+      view.window ||
+      !(
+        view.since ||
+        (view.op === 'sum' && ir.instruments.find((s) => s.id === view.metric)?.kind === 'counter')
+      )
+    )
+      continue
+    const value = values[rule.view]
+    const event = fired.get(rule.id)
+    const matches = (n: number) => (rule.when === 'above' ? n > rule.threshold : n >= rule.threshold)
+    const crossed = value !== null && !matches(0) && matches(value)
+    if (
+      crossed !== Boolean(event) ||
+      (event && (event.sequence !== 1 || !Number.isSafeInteger(event.value) || event.value > value!))
+    )
+      reject(['fired', rule.id])
+  }
 }
 export function load(data: Channels, saved: MetricSnapshot, baselines: Baselines, fired: Fired) {
   const markers = new Map<string, { generation: number; tick: number }>()

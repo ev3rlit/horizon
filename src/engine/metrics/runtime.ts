@@ -1,9 +1,15 @@
 import { checkTree, freeze } from '../declarations.js'
 import { id } from '../identifier.js'
-import { asIssue, attempt, EngineFault, issue } from '../result.js'
+import { asIssue, attempt, EngineFault, issue, type Result } from '../result.js'
 import { receivers } from '../subscription.js'
-import { linkRecordings } from './recording.js'
-import { linkQueries, type MetricValue, type MetricValues, type Baselines } from './query.js'
+import { linkRecordings, type MetricPoint } from './recording.js'
+import {
+  linkQueries,
+  type MetricValue,
+  type MetricValues,
+  type Baseline,
+  type Baselines,
+} from './query.js'
 import { linkAlerts, type MetricEvent, type Fired } from './alerts.js'
 import {
   invalid,
@@ -13,8 +19,40 @@ import {
   type MetricIR,
   type MetricWrite,
 } from './schema.js'
-import { channel, channels, prepareTransaction } from './storage.js'
-import { load, parseSnapshot, save, type MetricSnapshot } from './snapshot.js'
+import { channel, channels, prepareTransaction, type Sample, type Series } from './storage.js'
+import { load, parseSnapshot, save, verifyProgress, type MetricSnapshot } from './snapshot.js'
+
+export interface MetricReader {
+  readonly owner: string
+  readonly ir: MetricIR
+  readonly tick: number
+  readonly nextTick: number | null
+  readonly values: MetricValues
+  read(view: string): MetricValue
+  series(metric: string): readonly Series[]
+  history(metric: string): readonly Sample[]
+  recording(view: string): readonly MetricPoint[]
+  baseline(view: string): Baseline | null
+  lastEvent(alert: string): MetricEvent | null
+  observe(fn: (update: MetricUpdate) => void): () => void
+  subscribe(view: string, fn: (value: MetricValue, previous: MetricValue) => void): () => void
+  onClose(fn: () => void): () => void
+}
+export interface MetricSession extends MetricReader {
+  /** Evaluate one settled batch at an absolute microsecond timestamp. */
+  commit(tick: number, input?: readonly MetricWrite[]): void
+  tryCommit(tick: number, input?: readonly MetricWrite[]): Result<void>
+  /** Visit intervening deadlines, merging writes with expirations at the destination. */
+  advanceToTick(tick: number, input?: readonly MetricWrite[]): void
+  snapshot(): MetricSnapshot
+  dispose(): void
+}
+export interface MetricPlan {
+  readonly ir: MetricIR
+  create(owner: string): MetricSession
+  restore(snapshot: unknown): MetricSession
+  tryRestore(snapshot: unknown): Result<MetricSession>
+}
 export type MetricUpdate = Readonly<{
   tick: number
   changed: readonly string[]
@@ -41,6 +79,7 @@ function create(
     disposed = false
   let state = evaluate(data, tick, baselines),
     notifying = false
+  if (saved) verifyProgress(ir, state.values, fired)
   const recordings = openRecordings(tick, state.values, saved?.recordings)
   const listeners = receivers<[MetricUpdate]>()
   const closed = receivers<[]>()
@@ -114,7 +153,7 @@ function create(
     candidate.commit()
     candidate.publish()
   }
-  const session = Object.freeze({
+  const session: MetricSession = Object.freeze({
     owner,
     ir,
     get tick() {
@@ -212,7 +251,7 @@ export function linkMetrics(source: unknown) {
   }
 }
 
-export function compileMetrics(source: unknown) {
+export function compileMetrics(source: unknown): MetricPlan {
   const linked = linkMetrics(source)
   const restore = (source: unknown) => linked.resume(source).session
   return Object.freeze({
@@ -224,9 +263,3 @@ export function compileMetrics(source: unknown) {
 }
 export const compileMetricsResult = (source: unknown) =>
   attempt(() => compileMetrics(source), 'compile', 'metrics.invalid')
-export type MetricPlan = ReturnType<typeof compileMetrics>
-export type MetricSession = ReturnType<MetricPlan['create']>
-export type MetricReader = Omit<
-  MetricSession,
-  'commit' | 'tryCommit' | 'advanceToTick' | 'snapshot' | 'dispose'
->

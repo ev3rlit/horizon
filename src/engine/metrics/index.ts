@@ -23,7 +23,7 @@ export {
 } from './schema.js'
 export type { Series, Sample } from './storage.js'
 export type { MetricPoint } from './recording.js'
-export type { MetricValue, MetricValues } from './query.js'
+export type { Baseline, MetricValue, MetricValues } from './query.js'
 
 export {
   compileMetrics,
