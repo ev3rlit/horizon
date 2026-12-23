@@ -2,6 +2,14 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 15:08 KST · 멀티월드 실험실
+
+- [실행과 관찰 방법](../features/multi-world-runtime/laboratory.ko.md). `npm run demo:world-lab`으로 실행한다. `9e89b81c`에서 주민 8명의 작업과 100개 라이브 월드 복원을 구현했다. `7f3f9291`에서 3D 마을, `599c7934`에서 10×10 전체 보기와 동일 주민 추적, `469ee954`에서 인수 검사, `9c28c496`에서 사용법과 측정값을 추가했다.
+- 기본 시각 30초에 분기한 01·02 마을은 128틱에 메이가 열매 채집과 도로 건설을 선택했다. 10초에 분기한 대조 사례에서는 45틱에 로완이 서로 다른 나무를 골랐다. 분기 번호를 동일하게 유지한 시험은 단독 실행과 대조했다. 100개 마을은 동일 탭에서 순차 진행하며 3D 장면은 최대 두 개를 표시한다.
+- 별도 사본에서 `npm run test:world-lab`과 `npm run test:world-runtime:all`을 실행했다. 실험실 모델과 브라우저 절차를 포함한 16개 인수 절차가 모두 종료 0이었다. 설치한 코어·CLI로 실험실의 타입 검사와 번들 생성을 확인했다. 브라우저에서의 실험실 조작 시험은 저장소 빌드를 사용했다.
+- 최초 빌드 전 `npm run check`에서 공개 타입을 찾지 못해 `db1c0c57`에서 루트 타입 검사의 월드 진입점을 소스에 연결했다. 수정 후 `dist`가 없는 사본에서 타입 검사와 `node --import tsx --test tests/multi-world-lab.mts` 4건을 통과했다. `npm run build:world-runtime`으로 생성한 실험실 JS는 수정 전과 같았다. 원래 작업 폴더의 `npm run check`도 통과했다.
+- 실행 증거는 `artifacts/multi-world-runtime/lab.mQzxBvx9/`에 있다. `acceptance/acceptance.json`에 전체 절차가 있고 `second.log`와 `second/result.json`은 문서의 측정 원본이다. `Everlight-Lab.html`은 로컬 단일 파일로 묶어 네트워크를 차단한 Chrome에서도 분기·비교를 확인했다. 모바일 배치는 데스크톱 Chrome의 390×844 뷰포트로 확인했다.
+
 ## 2026-12-23 09:42 KST · 두 세계의 문
 
 - [포탈 데모 실행 방법](../features/multi-world-runtime/README.md#두-세계의-문-실행하기). `60b61d73`에서 과수원과 석호의 시계, 도착 사건과 보행을 연결했고 `6d3291b8`에서 3D 시점과 조작을 추가했다. 두 월드는 탭 안에 유지된다. 문을 통과할 때 호스트가 관찰자의 위치와 방향을 변환하고, 도착 월드가 연결된 사건으로 방문을 기록한다. 렌더링은 WebGL 2에서 한 단계까지 지원한다.
