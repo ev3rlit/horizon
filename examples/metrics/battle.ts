@@ -10,7 +10,12 @@ import {
   when,
 } from '../../src/engine/composition/index.js'
 import { compileContexts } from '../../src/engine/context/index.js'
-import { bindMetricContext, counter, metricProcessor } from '../../src/engine/metrics/index.js'
+import {
+  bindMetricContext,
+  counter,
+  metricProcessor,
+  metricSnapshotSchema,
+} from '../../src/engine/metrics/index.js'
 import { compileWorlds, type WorldHandle } from '../../src/engine/worlds/index.js'
 
 const hz = 10
@@ -114,6 +119,15 @@ export function openBattle() {
       }
     },
     recording: (view: string) => reader.recording(view),
+    forecast() {
+      // Replay in an isolated prediction world. Advances there never reach the HUD,
+      // the saved history, or the live world's subscribers.
+      if (reader.nextTick === null) return []
+      const { snapshot } = live.replay(live.snapshot(world), { steps: 5 * hz, inputs: [] })
+      const state = snapshot.simulation.processors?.find((entry) => entry.id === 'Metrics')?.state
+      const trace = metricSnapshotSchema.parse(state).recordings.find((row) => row.view === 'dps')!
+      return trace.points.filter((p) => p.tick > reader.tick)
+    },
     toggle() {
       if (playing()) pause()
       else live.resume(world)

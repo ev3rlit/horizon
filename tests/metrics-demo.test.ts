@@ -2,6 +2,39 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { openBattle } from '../examples/metrics/battle'
 
+test('idle predictions match future expirations without affecting the running world or save', () => {
+  const live = openBattle()
+  try {
+    const saved = live.save()
+    assert.deepEqual(live.forecast(), [
+      { tick: 15e6, value: 10 },
+      { tick: 17e6, value: 0 },
+    ])
+    assert.equal(live.save(), saved)
+    live.toggle()
+    live.strike(100)
+    const before = live.read()
+    const predicted = live.forecast()
+    assert.equal(before.playing, true)
+    assert.deepEqual(live.read(), before)
+    assert.deepEqual(live.recording('dps').at(-1), { tick: 12e6, value: 50 })
+    assert.deepEqual(predicted, [
+      { tick: 15e6, value: 30 },
+      { tick: 17e6, value: 0 },
+    ])
+    live.advance(5)
+    assert.deepEqual(
+      live.recording('dps').filter((p) => p.tick > before.tick),
+      predicted,
+    )
+    assert.deepEqual(live.forecast(), [])
+    live.restore(saved)
+    assert.equal(live.forecast().length, 2)
+  } finally {
+    live.close()
+  }
+})
+
 test('the interactive encounter starts at the acceptance checkpoint and can replay either outcome', () => {
   const live = openBattle()
   try {
