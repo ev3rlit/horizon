@@ -1,3 +1,4 @@
+import type { ProjectTools } from '../panels/project'
 import { updateLibrary, withPublished, type Inventory, type LibraryChange } from '../panels/library'
 import { recipeSchema } from '../panels/recipes'
 import { resolveSettings, type SettingDraft } from '../panels/settings'
@@ -472,9 +473,10 @@ export class Editor {
     private install: (world: World) => Promise<void>,
     public original?: { name: string; text: string },
     notes = emptyNotes(),
+    readonly projectTools?: ProjectTools,
   ) {
     this.workspace = defineWorkspace(workspace)
-    this.notes = validateNotes(this.workspace, notes)
+    this.notes = validateNotes(this.workspace, withPublished(notes, projectTools))
     this.game = { id: 'world', revision: 0, world: defineWorld(world) }
     this.syncSelections(this.workspace)
   }
@@ -786,7 +788,10 @@ export class Editor {
     return this.replaceLayout(() => stack.at(-1)!, direction, direction)
   }
   private checkedDesk({ workspace: next, notes }: Desk): Desk {
-    const metadata = validateNotes(next, withPublished(notes, this.published))
+    const metadata = validateNotes(
+      next,
+      withPublished(withPublished(notes, this.published), this.projectTools),
+    )
     if (!sameData(next.documents, this.workspace.documents))
       reject('workspace.document', ['documents'], '열린 월드와 작업 공간의 문서 참조가 다릅니다.')
     for (const [id, file] of this.widgets) {

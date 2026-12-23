@@ -247,6 +247,14 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
   const definition = editor.definition(id)
   const Head = icons[definition.renderer] ?? PanelsTopLeft
   const Panel = panels[definition.renderer]
+  const custom = editor.projectTools?.resolve(definition)
+  const projectProps = {
+    id,
+    properties: editor.propertiesOf(id),
+    configure: (values: ReturnType<Editor['propertiesOf']>) => {
+      if (editor.definition(id) === definition) editor.configurePanel(id, values)
+    },
+  }
   const root = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const container = root.current!
@@ -314,6 +322,7 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
           <Head />
           <strong>{definition.title}</strong>
         </div>
+        {custom?.actions && <custom.actions {...projectProps} />}
         {kind === 'inspector' && (
           <Button
             className="binding"
@@ -331,10 +340,11 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
         />
         <Button icon={MoreHorizontal} label="도구 메뉴" onClick={options} />
       </div>
-      <Panel
-        key={definition.id + '@' + definition.version}
-        {...{ editor, scene, sessions, tool, id, reveal }}
-      />
+      {custom ? (
+        <custom.component key={nameOf(definition)} {...projectProps} />
+      ) : (
+        <Panel key={nameOf(definition)} {...{ editor, scene, sessions, tool, id, reveal }} />
+      )}
     </section>
   )
 }

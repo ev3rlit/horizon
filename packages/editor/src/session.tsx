@@ -1,3 +1,4 @@
+import type { ProjectTools } from './panels/project'
 import { playClock } from './host/play-clock'
 import type { Root } from 'react-dom/client'
 import { asIssue, ok, err, type Result } from '../../../src/engine/result'
@@ -51,7 +52,7 @@ export async function prepare(file?: File): Promise<Result<Project>> {
   }
 }
 
-function session({ workspace, notes, world, original }: Project) {
+function session({ workspace, notes, world, original }: Project, tools?: ProjectTools) {
   const scene: Scene = new Scene({
     update: () => editor.notify(),
     error: (error) => editor.report(error),
@@ -60,7 +61,14 @@ function session({ workspace, notes, world, original }: Project) {
       if (view?.kind === 'viewport') editor.select(view.selectionScope, feature)
     },
   })
-  const editor: Editor = new Editor(workspace, world, (world) => scene.install(world), original, notes)
+  const editor: Editor = new Editor(
+    workspace,
+    world,
+    (world) => scene.install(world),
+    original,
+    notes,
+    tools,
+  )
   const sessions = new Sessions(editor, scene)
   const stopPlayClock = playClock(editor)
   const room = new Room(editor)
@@ -95,8 +103,8 @@ function session({ workspace, notes, world, original }: Project) {
   }
 }
 
-export function mount(root: Root, initialProject: Project) {
-  let current = session(initialProject)
+export function mount(root: Root, initialProject: Project, tools?: ProjectTools) {
+  let current = session(initialProject, tools)
   let serial = 0
   const show = () =>
     root.render(<App key={serial} {...current} projects={projects} prepared={serial > 0} />)

@@ -2,6 +2,10 @@
   "name": "@everlight/editor",
   "private": true,
   "type": "module",
+  "exports": {
+    "./project": "./src/project.ts",
+    "./session": "./src/session.tsx"
+  },
   "engines": {
     "node": ">=24"
   },
@@ -25,6 +29,7 @@
     "test:project-launcher": "node tests/project/launcher.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:responsive": "node tests/responsive.mjs",
+    "test:project-tools": "node tests/project-tools.mjs",
     "test:spatial": "node tests/spatial.mjs",
     "canvas": "node --import tsx scripts/canvas.mjs",
     "test:recipe-resume": "node tests/panels/canvas-resume.mjs",
