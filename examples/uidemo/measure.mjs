@@ -3,7 +3,10 @@ import { format, resolveConfig } from 'prettier'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('./', import.meta.url))
-const files = (await readdir(root)).filter((f) => /\.(?:tsx?|[cm]js|css)$/.test(f))
+const files = [
+  ...(await readdir(root)),
+  ...(await readdir(root + 'ui', { recursive: true })).map((path) => 'ui/' + path),
+].filter((f) => /\.(?:tsx?|[cm]js|css)$/.test(f))
 const checks = /test\.|smoke\.mjs|measure\.mjs|scenarios\.ts/
 const core = '../../src/engine/ui/'
 const groups = {

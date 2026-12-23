@@ -18,9 +18,12 @@ import {
   Send,
   LampWallUp,
 } from 'lucide-react'
-import { s, B, Portrait } from './host'
-import { current, go, who, cap, code, assignLead } from './model'
-import { crew, gear, health, potency, power, units } from './content'
+import { Action } from '../features/actions'
+import { Portrait } from '../entities/media'
+
+import { useSession } from '../features/session'
+import { current, go, who, cap, code, assignLead } from '../../model'
+import { crew, gear, health, potency, power, units } from '../../content'
 
 const insignia = [
   ['YEOUL', Zap],
@@ -35,6 +38,7 @@ const insignia = [
 const slotCount = new Set(gear.map(([, slot]) => slot)).size
 
 function CrewStrip() {
+  const { s } = useSession()
   const members = s.g.crew,
     selected = who(s),
     index = members.indexOf(selected)
@@ -43,11 +47,11 @@ function CrewStrip() {
   }
   return (
     <nav className="crew-strip" aria-label="보유 대원">
-      <B id="prevCrew" label="이전 대원" doit={() => select(members.at(index - 1)!.id)}>
+      <Action id="prevCrew" label="이전 대원" doit={() => select(members.at(index - 1)!.id)}>
         <ChevronLeft />
-      </B>
+      </Action>
       {members.map(({ id }) => (
-        <B
+        <Action
           key={id}
           id={'crew' + id}
           label={crew[id].name}
@@ -55,15 +59,20 @@ function CrewStrip() {
           doit={() => select(id)}
         >
           <Portrait id={id} />
-        </B>
+        </Action>
       ))}
-      <B id="nextCrew" label="다음 대원" doit={() => select(members[(index + 1) % members.length].id)}>
+      <Action
+        id="nextCrew"
+        label="다음 대원"
+        doit={() => select(members[(index + 1) % members.length].id)}
+      >
         <ChevronRight />
-      </B>
+      </Action>
     </nav>
   )
 }
 export function Dossier() {
+  const { s } = useSession()
   const { g } = s,
     m = who(s),
     c = crew[m.id],
@@ -99,7 +108,7 @@ export function Dossier() {
               <span>{callsign}</span>
             </h2>
           </div>
-          <B
+          <Action
             id="assign"
             disabled={isLead}
             doit={() => {
@@ -108,7 +117,7 @@ export function Dossier() {
           >
             {isLead ? <BadgeCheck /> : <Pin />}
             {isLead ? (en ? 'On duty' : '대표 대원') : en ? 'Set lead' : '대표 지정'}
-          </B>
+          </Action>
         </div>
         <div className="readings">
           <div className="grade">
@@ -135,7 +144,7 @@ export function Dossier() {
           </dl>
         </div>
         <div className="management">
-          <B id="to10" doit={visit(10)}>
+          <Action id="to10" doit={visit(10)}>
             <SkillIcon />
             <span>
               <b>
@@ -148,30 +157,30 @@ export function Dossier() {
             </span>
             <span className="ml-auto">{en ? 'Skill' : '스킬 강화'}</span>
             <ChevronRight />
-          </B>
-          <B id="to11" doit={visit(11)}>
+          </Action>
+          <Action id="to11" doit={visit(11)}>
             <Shirt />
             장비 관리
             <span className="ml-auto rail-code">
               {equipped.length}/{slotCount}
             </span>
             <ChevronRight />
-          </B>
-          <B id="to13" doit={visit(13)}>
+          </Action>
+          <Action id="to13" doit={visit(13)}>
             <Heart />
             호감도<span className="ml-auto rail-code">{m.bond}</span>
             <ChevronRight />
-          </B>
+          </Action>
         </div>
         <div className="training">
-          <B id="to9" className={ready ? 'priority' : ''} doit={visit(9)}>
+          <Action id="to9" className={ready ? 'priority' : ''} doit={visit(9)}>
             <ChevronsUp />
             돌파{m.rank > 0 && <BadgeCheck />}
-          </B>
-          <B id="to8" className={m.lv < limit ? 'priority' : ''} doit={visit(8)}>
+          </Action>
+          <Action id="to8" className={m.lv < limit ? 'priority' : ''} doit={visit(8)}>
             <ArrowUp />
             레벨 업<ChevronRight className="ml-auto" />
-          </B>
+          </Action>
         </div>
       </div>
     </>

@@ -1,10 +1,14 @@
 import { Mail, Send, ArrowRight } from 'lucide-react'
-import { B, Link, Portrait, Resource, s, Tabs } from './host'
-import { crew, gear, potency, power, units } from './content'
-import { ask, back, current, go, popup, top, who } from './model'
-import { quantity } from './economy'
-import { owned, pool } from './collection'
+import { Action, Link, Tabs, Resource } from '../features/actions'
+import { Portrait } from '../entities/media'
+
+import { useSession } from '../features/session'
+import { crew, gear, potency, power, units } from '../../content'
+import { ask, back, current, go, popup, top, who } from '../../model'
+import { quantity } from '../../economy'
+import { owned, pool } from '../../collection'
 export function Reveal() {
+  const { s } = useSession()
   const w = top(s),
     i = w.tab ?? 0,
     x = s.g.last[i]
@@ -22,8 +26,8 @@ export function Reveal() {
         </h2>
         <strong className="red">{x.fresh ? '새 대원' : '중복 · 인장 +1'}</strong>
         <p>{crew[x.id].line}</p>
-        <B
-          className="primary"
+        <Action
+          variant="primary"
           id="next"
           doit={() => {
             if (i + 1 < s.g.last.length) w.tab = i + 1
@@ -32,15 +36,16 @@ export function Reveal() {
         >
           다음
           <ArrowRight />
-        </B>
-        <B id="skip" doit={() => back(s)}>
+        </Action>
+        <Action id="skip" doit={() => back(s)}>
           건너뛰기
-        </B>
+        </Action>
       </div>
     </div>
   )
 }
 export function Collection() {
+  const { s } = useSession()
   const { g } = s,
     r = current(s),
     m = who(s),
@@ -66,7 +71,7 @@ export function Collection() {
             이후 8명 각 12.5% · 중복 시 인장 1개
           </p>
           <div className="row">
-            <B
+            <Action
               id="history"
               doit={() =>
                 popup(s, 3, {
@@ -83,14 +88,14 @@ export function Collection() {
               }
             >
               모집 기록
-            </B>
-            <B id="one" doit={() => draw(1)}>
+            </Action>
+            <Action id="one" doit={() => draw(1)}>
               1회 · 1장
-            </B>
-            <B className="primary" id="five" doit={() => draw(5)}>
+            </Action>
+            <Action variant="primary" id="five" doit={() => draw(5)}>
               <Send />
               5회 · 5장
-            </B>
+            </Action>
           </div>
         </div>
       </div>
@@ -102,22 +107,22 @@ export function Collection() {
         <h3>도착한 편지　/　{g.last.length}</h3>
         <div className="flex justify-center gap-3">
           {g.last.map(({ id, fresh }, i) => (
-            <B key={i} id={'draw' + i} className="card" doit={() => go(s, 7, { hero: id })}>
+            <Action key={i} id={'draw' + i} className="card" doit={() => go(s, 7, { hero: id })}>
               <Portrait id={id} />
               <strong>
                 {crew[id].name}
                 <small>{fresh ? '신규' : '인장 +1'}</small>
               </strong>
-            </B>
+            </Action>
           ))}
         </div>
         <div className="row">
-          <B id="again" doit={() => draw(1)}>
+          <Action id="again" doit={() => draw(1)}>
             추가 모집 · 1장
-          </B>
-          <B className="primary" doit={() => back(s)}>
+          </Action>
+          <Action variant="primary" doit={() => back(s)}>
             모집으로 복귀
-          </B>
+          </Action>
         </div>
       </div>
     )
@@ -127,13 +132,13 @@ export function Collection() {
         <div className="row">
           <Tabs list={['해안 우편국', '등대 우편국']} />
           <strong>수집률 {g.crew.filter((a) => Math.floor(a.id / 4) === tab).length}/4</strong>
-          <B id="journal" doit={() => go(s, 25, { filter: 'personal' })}>
+          <Action id="journal" doit={() => go(s, 25, { filter: 'personal' })}>
             개인 편지
-          </B>
+          </Action>
         </div>
         <div className="grid grid-cols-4 gap-3">
           {crew.slice(tab * 4, tab * 4 + 4).map((c) => (
-            <B
+            <Action
               key={c.id}
               className={'card ' + (!owned(g, c.id) ? 'locked' : '')}
               id={'book' + c.id}
@@ -148,7 +153,7 @@ export function Collection() {
                 {c.name}
                 <small>{owned(g, c.id) ? c.role : '미보유 · 획득처'}</small>
               </strong>
-            </B>
+            </Action>
           ))}
         </div>
       </div>
@@ -176,16 +181,16 @@ export function Collection() {
               기념 우표 2개
             </div>
             {m.lv < 5 ? (
-              <B doit={() => go(s, 8, { hero: m.id }, true)}>레벨 업으로</B>
+              <Action doit={() => go(s, 8, { hero: m.id }, true)}>레벨 업으로</Action>
             ) : (
-              <B
-                className="primary"
+              <Action
+                variant="primary"
                 disabled={!!m.rank}
                 id="rank"
                 doit={() => ask(s, '기념 우표 2개로 돌파할까요?', { op: 'rank' })}
               >
                 {m.rank ? '최대 단계' : '돌파하기'}
-              </B>
+              </Action>
             )}
           </>
         ) : r.page === 10 ? (
@@ -200,16 +205,16 @@ export function Collection() {
             </p>
             <div className="row">
               <Resource item="book" />
-              <B
+              <Action
                 id="upgrade"
-                className="primary"
+                variant="primary"
                 disabled={m.skill === 3}
                 doit={() =>
                   ask(s, '교본 ' + m.skill + '개 · ' + x.skill + ' Lv.' + level, { op: 'skill' })
                 }
               >
                 {m.skill === 3 ? '최대 단계' : '강화 · 교본 ' + m.skill + '개'}
-              </B>
+              </Action>
             </div>
           </>
         ) : r.page === 11 ? (
@@ -225,14 +230,14 @@ export function Collection() {
               const action = owner === m.id ? '해제' : other ? crew[owner].name + '에게서 이전' : '장착'
               const old = gear.findIndex((a, j) => a[1] === slot && g.equipment[j] === m.id)
               return (
-                <B
+                <Action
                   key={name}
                   id={'equip' + i}
                   doit={() => ask(s, name + ' · ' + action + '할까요?', { op: 'gear', index: i })}
                 >
                   {name} +{amount}　{action}　→{' '}
                   {power(m, g.equipment) - (gear[old]?.[2] ?? 0) + (owner === m.id ? 0 : amount)}
-                </B>
+                </Action>
               )
             })}
           </>
@@ -241,23 +246,28 @@ export function Collection() {
             <p>호감도 {m.bond}　·　2부터 개인 편지가 도착해요.</p>
             <div className="row">
               {(['tea', 'flower'] as const).map((k, i) => (
-                <B key={k} id={k} className={gift === k ? 'on' : ''} doit={() => (r.item = k)}>
+                <Action
+                  key={k}
+                  id={k}
+                  variant={gift === k ? 'selected' : 'normal'}
+                  doit={() => (r.item = k)}
+                >
                   {i ? '압화' : '홍차'} +{i + 1}　× {g.bag[k]}
-                </B>
+                </Action>
               ))}
             </div>
-            <B id="give" className="primary" doit={() => quantity(s, { op: 'gift', item: gift })}>
+            <Action id="give" variant="primary" doit={() => quantity(s, { op: 'gift', item: gift })}>
               선물하기
-            </B>
+            </Action>
             {letter && (
-              <B
+              <Action
                 doit={() => {
                   letter.read = true
                   go(s, 25, { mail: letter.id })
                 }}
               >
                 개인 편지 읽기
-              </B>
+              </Action>
             )}
           </>
         )}
@@ -266,10 +276,11 @@ export function Collection() {
   )
 }
 export function RecruitLinks() {
+  const { s } = useSession()
   return (
     <>
       <Link to={21}>모집으로</Link>
-      <B doit={() => go(s, 24, { tab: 1 })}>인장 교환</B>
+      <Action doit={() => go(s, 24, { tab: 1 })}>인장 교환</Action>
     </>
   )
 }

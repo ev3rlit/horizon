@@ -1,7 +1,10 @@
 import { projectMarker } from 'everlight-engine/ui'
 import { ArrowRight, Lock, Pause, Play, Shield, FastForward, TrainFront, RotateCcw } from 'lucide-react'
-import { s, B, Link, Portrait, src, Tabs, act } from './host'
-import { crew, chapters, stations, describe, enemies, power } from './content'
+import { Action, Link, Tabs } from '../features/actions'
+import { Portrait, src } from '../entities/media'
+
+import { useSession } from '../features/session'
+import { crew, chapters, stations, describe, enemies, power } from '../../content'
 import {
   nav,
   current,
@@ -14,8 +17,9 @@ import {
   ask,
   finish,
   back,
-} from './model'
+} from '../../model'
 export function Travel() {
+  const { s, act } = useSession()
   const r = current(s),
     { g } = s,
     stage = r.stage ?? 0,
@@ -41,10 +45,10 @@ export function Travel() {
           </div>
           <div className="route">
             {stations.slice((r.tab ?? 0) * 3, (r.tab ?? 0) * 3 + 3).map((x) => (
-              <B
+              <Action
                 key={x.id}
                 id={'stop' + x.id}
-                className={r.selection === x.id ? 'on' : ''}
+                variant={r.selection === x.id ? 'selected' : 'normal'}
                 doit={() => {
                   r.selection = x.id
                   station(s, x.id)
@@ -67,13 +71,13 @@ export function Travel() {
                     </>
                   )}
                 </small>
-              </B>
+              </Action>
             ))}
           </div>
-          <B id="free" doit={() => station(s, 6)}>
+          <Action id="free" doit={() => station(s, 6)}>
             <TrainFront />
             무료 훈련 · 승차권 +3
-          </B>
+          </Action>
         </div>
       )
     case 15:
@@ -100,12 +104,12 @@ export function Travel() {
             )}
             <p>반복　{describe(a.repeat)}</p>
             {!unlocked(g, stage) ? (
-              <B doit={() => back(s)}>이전 역 배달 후 해제</B>
+              <Action doit={() => back(s)}>이전 역 배달 후 해제</Action>
             ) : (
-              <B className="primary" id="party" doit={() => go(s, 16, { stage })}>
+              <Action variant="primary" id="party" doit={() => go(s, 16, { stage })}>
                 편성하기 · 승차권 {bill}
                 <ArrowRight />
-              </B>
+              </Action>
             )}
           </div>
         </div>
@@ -119,7 +123,7 @@ export function Travel() {
               {a.number}　{a.name}
             </h3>
             <span className="relative">
-              <B
+              <Action
                 id="power"
                 aria-describedby="formula"
                 className="hint"
@@ -128,7 +132,7 @@ export function Travel() {
                 }
               >
                 전투력 {total} ⓘ
-              </B>
+              </Action>
               <span id="formula" data-ui="U08" role="tooltip">
                 세 대원의 공격력 합계
               </span>
@@ -136,7 +140,7 @@ export function Travel() {
           </div>
           <div className="flex gap-4 justify-center">
             {g.party.map((id, i) => (
-              <B
+              <Action
                 key={id}
                 id={'slot' + i}
                 className="member"
@@ -159,16 +163,16 @@ export function Travel() {
                     {crew[id].role} · {crew[id].skill}
                   </small>
                 </span>
-              </B>
+              </Action>
             ))}
           </div>
           {r.page === 16 ? (
             <>
               <p>대원을 눌러 교체하거나 끌어서 자리를 바꾸세요.</p>
-              <B className="primary" id="ready" doit={() => go(s, 17, { stage })}>
+              <Action variant="primary" id="ready" doit={() => go(s, 17, { stage })}>
                 출격 준비
                 <ArrowRight />
-              </B>
+              </Action>
             </>
           ) : (
             <>
@@ -176,15 +180,15 @@ export function Travel() {
                 승차권 {g.bag.ticket} → {Math.max(0, g.bag.ticket - bill)}　·　패배하거나 퇴장해도
                 소모됩니다.
               </p>
-              <B
-                className="primary"
+              <Action
+                variant="primary"
                 id="launch"
                 doit={() => {
                   if (launch(s)) popup(s, 14)
                 }}
               >
                 출격 확정 <TrainFront />
-              </B>
+              </Action>
             </>
           )}
         </div>
@@ -198,12 +202,12 @@ export function Travel() {
           <p>
             ×{g.fight!.speed}　자동 스킬 {g.fight!.auto ? '켜짐' : '꺼짐'}
           </p>
-          <B id="resume" className="primary" doit={() => nav.back(s.h)}>
+          <Action id="resume" variant="primary" doit={() => nav.back(s.h)}>
             <Play />
             재개
-          </B>
+          </Action>
           <Link to={5}>설정</Link>
-          <B
+          <Action
             doit={() =>
               ask(
                 s,
@@ -213,15 +217,15 @@ export function Travel() {
             }
           >
             재시작
-          </B>
-          <B
+          </Action>
+          <Action
             id="retire"
             doit={() =>
               ask(s, '보상 없이 퇴장합니다. 사용한 승차권은 돌아오지 않아요.', { op: 'retire' })
             }
           >
             퇴장
-          </B>
+          </Action>
         </div>
       )
     case 20:
@@ -245,23 +249,23 @@ export function Travel() {
                 {'☆'.repeat(3 - result!.stars)}
               </strong>
               <p>국장 경험치 +10　·　{describe(result!.loot)}</p>
-              <B doit={() => popup(s, 6, { lines: [describe(result!.loot), '국장 경험치 +10'] })}>
+              <Action doit={() => popup(s, 6, { lines: [describe(result!.loot), '국장 경험치 +10'] })}>
                 지급 내역
-              </B>
+              </Action>
             </>
           ) : (
             <>
               <p>{result!.reason} · 보호막과 자동 사용을 확인하세요.</p>
-              <B id="retry" doit={() => finish(s, true)}>
+              <Action id="retry" doit={() => finish(s, true)}>
                 <RotateCcw />
                 재도전 · 승차권 {bill}
-              </B>
+              </Action>
             </>
           )}
           <div className="row">
             <Link to={26}>임무</Link>
-            <B
-              className="primary"
+            <Action
+              variant="primary"
               id="return"
               doit={() => {
                 finish(s)
@@ -274,13 +278,14 @@ export function Travel() {
                   ? '역 상세로 복귀'
                   : '이전 화면으로'}
               <ArrowRight />
-            </B>
+            </Action>
           </div>
         </div>
       )
   }
 }
 export function Field() {
+  const { s } = useSession()
   const e = s.engine!,
     f = s.g.fight!,
     a = stations[f.stage],
@@ -293,25 +298,25 @@ export function Field() {
           {a.number}　{a.name}
         </strong>
         <span>{(30 - f.tick / 4).toFixed(1)} s</span>
-        <B
+        <Action
           id="auto"
           doit={() => {
             f.auto = !f.auto
           }}
         >
           자동 {f.auto ? 'ON' : 'OFF'}
-        </B>
-        <B
+        </Action>
+        <Action
           id="speed"
           doit={() => {
             f.speed = f.speed === 1 ? 2 : 1
           }}
         >
           <FastForward />×{f.speed}
-        </B>
-        <B label="일시정지" id="pause" doit={() => go(s, 19)}>
+        </Action>
+        <Action label="일시정지" id="pause" doit={() => go(s, 19)}>
           <Pause />
-        </B>
+        </Action>
       </div>
       {e.warning() && (
         <div className="warning">
@@ -375,7 +380,7 @@ export function Field() {
       )}
       <div className="skills">
         {f.team.map(({ id, skill }, i) => (
-          <B
+          <Action
             key={i}
             id={'skill' + i}
             disabled={units[i].cd > 0 || !units[i].hp}
@@ -388,7 +393,7 @@ export function Field() {
                 {!units[i].hp ? '탈진' : units[i].cd ? units[i].cd.toFixed(2) + 's' : crew[id].effect}
               </small>
             </span>
-          </B>
+          </Action>
         ))}
       </div>
     </div>

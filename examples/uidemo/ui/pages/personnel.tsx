@@ -1,9 +1,12 @@
 import { Search } from 'lucide-react'
-import { s, B, Link, Portrait, Resource } from './host'
-import { current, go, back, selectParty, who, price, cap, reviewLevel, missing } from './model'
-import { Dossier } from './dossier'
-import { crew, power, health } from './content'
+import { Action, Link, Resource } from '../features/actions'
+import { Portrait } from '../entities/media'
+
+import { useSession } from '../features/session'
+import { current, go, back, selectParty, who, price, cap, reviewLevel, missing } from '../../model'
+import { crew, power, health } from '../../content'
 export function Personnel() {
+  const { s } = useSession()
   const { g } = s,
     r = current(s),
     m = who(s),
@@ -32,9 +35,9 @@ export function Personnel() {
               <option key={x.id}>{x.role}</option>
             ))}
           </select>
-          <B id="sort" doit={() => (r.sort = !r.sort)}>
+          <Action id="sort" doit={() => (r.sort = !r.sort)}>
             {r.sort ? '레벨순' : '획득순'}
-          </B>
+          </Action>
           {r.slot === undefined ? (
             <Link to={12}>도감 {g.crew.length}/8</Link>
           ) : (
@@ -43,7 +46,7 @@ export function Personnel() {
         </div>
         <div className="grid grid-cols-4 gap-4">
           {all.map((x) => (
-            <B
+            <Action
               key={x.id}
               id={'hero' + x.id}
               className="card"
@@ -61,23 +64,22 @@ export function Personnel() {
                   Lv.{x.lv}　{crew[x.id].role}
                 </small>
               </strong>
-            </B>
+            </Action>
           ))}
         </div>
         {!all.length && (
-          <B
+          <Action
             doit={() => {
               r.search = ''
               r.filter = ''
             }}
           >
             일치하는 대원이 없어요 · 조건 해제
-          </B>
+          </Action>
         )}
       </div>
     )
   }
-  if (r.page === 7) return <Dossier />
   const target = r.goal ?? m.lv,
     bill = price(m.lv, target)
   return (
@@ -120,9 +122,9 @@ export function Personnel() {
         {target === m.lv ? (
           <p>레벨 상한에 도달했습니다.</p>
         ) : (
-          <B id="train" className="primary" doit={() => reviewLevel(s)}>
+          <Action id="train" variant="primary" doit={() => reviewLevel(s)}>
             {missing(g, bill).length ? '재료 부족 · 획득처' : '강화하기'}
-          </B>
+          </Action>
         )}
       </div>
     </div>

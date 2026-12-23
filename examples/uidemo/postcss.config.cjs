@@ -1,1 +1,3 @@
-module.exports = { plugins: [require('tailwindcss')({ content: ['./*.tsx', './index.html'] })] }
+module.exports = {
+  plugins: [require('tailwindcss')({ content: ['./*.tsx', './ui/**/*.{ts,tsx}', './index.html'] })],
+}

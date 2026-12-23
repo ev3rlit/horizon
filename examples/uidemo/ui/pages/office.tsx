@@ -1,19 +1,11 @@
-import {
-  CalendarDays,
-  Gift,
-  MailOpen,
-  Menu,
-  Package,
-  ScrollText,
-  ShoppingBag,
-  Stamp,
-  Newspaper,
-  ArrowRight,
-  Flower2,
-} from 'lucide-react'
-import { s, B, Portrait, Link, Dot, Tabs, ItemIcon, Resource } from './host'
-import { current, go, back, ask, popup, counts, eligible, station, day, type Screen } from './model'
-import { crew, items, describe, gear, type Item } from './content'
+import { CalendarDays, MailOpen, Stamp, ArrowRight, Flower2 } from 'lucide-react'
+import { Action, Link, Tabs, Resource } from '../features/actions'
+import { Portrait, ItemIcon } from '../entities/media'
+import { Dot } from '../shared/Button'
+
+import { useSession } from '../features/session'
+import { current, go, back, ask, popup, counts, eligible, station, day, type Screen } from '../../model'
+import { crew, items, describe, gear, type Item } from '../../content'
 import {
   missions,
   claim,
@@ -25,40 +17,10 @@ import {
   maximum,
   reviewQuantity,
   dateKey,
-} from './economy'
+} from '../../economy'
 const format = (t: number) => new Date(t).toISOString().slice(0, 10)
-export function officeLinks(g: typeof s.g, now: number) {
-  return [
-    [4, Newspaper, '게시판'],
-    [23, Package, '가방'],
-    [24, ShoppingBag, '상점'],
-    [26, ScrollText, '임무', missions(g, now).some((m) => m.ready)],
-    [27, CalendarDays, '출석', g.attendance < dateKey(now)],
-    [28, Gift, '이벤트', g.cleared > 0 && !g.claims.includes('event') && now < g.eventEnd],
-  ] as const
-}
-export function MenuLinks({ list }: { list: ReturnType<typeof officeLinks> }) {
-  const r = current(s)
-  return (
-    <>
-      <B id="menu" aria-expanded={r.tab === 1} label="메뉴" doit={() => (r.tab = r.tab ? 0 : 1)}>
-        <Menu />
-        {list.some((x) => x[3]) && <Dot />}
-      </B>
-      {r.tab === 1 && (
-        <div className="submenu grid grid-cols-3 gap-2">
-          {list.map(([id, Icon, title, dot]) => (
-            <Link key={id} to={id} dot={dot}>
-              <Icon />
-              {title}
-            </Link>
-          ))}
-        </div>
-      )}
-    </>
-  )
-}
 export function Quantity({ w }: { w: Screen }) {
+  const { s } = useSession()
   const n = w.quantity!,
     o = w.order!,
     max = maximum(s.g, o)
@@ -68,9 +30,9 @@ export function Quantity({ w }: { w: Screen }) {
   return (
     <>
       <div className="row">
-        <B id="minus" doit={() => set(n - 1)}>
+        <Action id="minus" doit={() => set(n - 1)}>
           −
-        </B>
+        </Action>
         <input
           className="w-20"
           aria-label="수량"
@@ -80,25 +42,26 @@ export function Quantity({ w }: { w: Screen }) {
           value={n}
           onChange={(e) => set(+e.target.value)}
         />
-        <B id="plus" doit={() => set(n + 1)}>
+        <Action id="plus" doit={() => set(n + 1)}>
           ＋
-        </B>
-        <B id="max" doit={() => set(max)}>
+        </Action>
+        <Action id="max" doit={() => set(max)}>
           최대 {max}
-        </B>
+        </Action>
       </div>
       {o.op === 'buy' && (
         <p>
           재고 {s.g.stock[o.index!]} · 남을 우편환 {quote(s.g, o.index!, n).after}
         </p>
       )}
-      <B id="review" className="primary" disabled={!max || n > max} doit={() => reviewQuantity(s)}>
+      <Action id="review" variant="primary" disabled={!max || n > max} doit={() => reviewQuantity(s)}>
         수량 확정
-      </B>
+      </Action>
     </>
   )
 }
 export function Office() {
+  const { s } = useSession()
   const r = current(s),
     { g } = s,
     now = Date.now(),
@@ -124,11 +87,11 @@ export function Office() {
               ))}
             </select>
           </label>
-          <B id="lead" doit={() => popup(s, 4, { message: '대표 대원' })}>
+          <Action id="lead" doit={() => popup(s, 4, { message: '대표 대원' })}>
             대표 대원　{crew[p.lead].name}
-          </B>
-          <B
-            className="primary"
+          </Action>
+          <Action
+            variant="primary"
             id="apply"
             disabled={!p.name.trim()}
             doit={() => {
@@ -138,7 +101,7 @@ export function Office() {
             }}
           >
             저장
-          </B>
+          </Action>
         </div>
       </div>
     )
@@ -166,28 +129,28 @@ export function Office() {
               ['english', '메뉴 언어 · English'],
             ] as const
           ).map(([k, v]) => (
-            <B
+            <Action
               key={k}
               id={k}
               aria-pressed={d[k]}
-              className={d[k] ? 'on' : ''}
+              variant={d[k] ? 'selected' : 'normal'}
               doit={() => (d[k] = !d[k])}
             >
               {v}　{d[k] ? 'ON' : 'OFF'}
-            </B>
+            </Action>
           ))}
         </div>
         <div className="row">
-          <B
+          <Action
             id="default"
             doit={() => ask(s, '설정을 기본값으로 돌릴까요? 적용하면 저장됩니다.', { op: 'defaults' })}
           >
             기본값 복원
-          </B>
-          <B doit={() => back(s)}>취소</B>
-          <B
+          </Action>
+          <Action doit={() => back(s)}>취소</Action>
+          <Action
             id="apply"
-            className="primary"
+            variant="primary"
             doit={() => {
               g.settings = { ...d }
               back(s)
@@ -195,7 +158,7 @@ export function Office() {
             }}
           >
             적용
-          </B>
+          </Action>
         </div>
       </div>
     )
@@ -229,26 +192,29 @@ export function Office() {
             value={r.search ?? ''}
             onChange={(e) => (r.search = e.target.value)}
           />
-          <B doit={() => (r.sort = !r.sort)}>{r.sort ? '수량순' : '기본순'}</B>
+          <Action doit={() => (r.sort = !r.sort)}>{r.sort ? '수량순' : '기본순'}</Action>
         </div>
         <div className="grid grid-cols-3 gap-3">
           {list.map((k) => (
-            <B key={k} id={'item' + k} doit={() => popup(s, 3, { item: k })}>
+            <Action key={k} id={'item' + k} doit={() => popup(s, 3, { item: k })}>
               <ItemIcon item={k} />
               {items[k]} × {g.bag[k]}
-            </B>
+            </Action>
           ))}
           {tab === 2 &&
             gear.map(
               ([name], i) =>
                 name.includes(r.search ?? '') && (
-                  <B key={name} doit={() => go(s, 11, { hero: g.profile.lead, tab: i > 1 ? 1 : 0 })}>
+                  <Action
+                    key={name}
+                    doit={() => go(s, 11, { hero: g.profile.lead, tab: i > 1 ? 1 : 0 })}
+                  >
                     {name} · 장착
-                  </B>
+                  </Action>
                 ),
             )}
         </div>
-        {!list.length && tab !== 2 && <B doit={() => (r.search = '')}>검색 초기화</B>}
+        {!list.length && tab !== 2 && <Action doit={() => (r.search = '')}>검색 초기화</Action>}
       </div>
     )
   }
@@ -264,7 +230,11 @@ export function Office() {
             {stock.map((item, index) => {
               const q = quote(g, index)
               return (
-                <B key={item} id={'shop' + index} doit={() => quantity(s, { op: 'buy', item, index })}>
+                <Action
+                  key={item}
+                  id={'shop' + index}
+                  doit={() => quantity(s, { op: 'buy', item, index })}
+                >
                   <ItemIcon item={item} />
                   <span>
                     {items[item]}
@@ -272,7 +242,7 @@ export function Office() {
                       우편환 {q.price}　·　{q.reason || '재고 ' + q.left}
                     </small>
                   </span>
-                </B>
+                </Action>
               )
             })}
           </div>
@@ -281,14 +251,14 @@ export function Office() {
             {crew.map(
               (x) =>
                 !g.crew.some((m) => m.id === x.id) && (
-                  <B
+                  <Action
                     key={x.id}
                     id={'trade' + x.id}
                     doit={() => ask(s, x.name + ' 영입 · 인장 2개', { op: 'trade', index: x.id })}
                   >
                     <Portrait id={x.id} />
                     {x.name} · 2
-                  </B>
+                  </Action>
                 ),
             )}
             {g.crew.length === 8 && <p>모든 대원을 모았어요.</p>}
@@ -318,27 +288,27 @@ export function Office() {
           <h3>
             미열람 {unread}　·　수령 가능 {ready}
           </h3>
-          {r.filter === 'personal' && <B doit={() => (r.filter = '')}>전체 우편 보기</B>}
-          <B id="mailSort" doit={() => (r.sort = !r.sort)}>
+          {r.filter === 'personal' && <Action doit={() => (r.filter = '')}>전체 우편 보기</Action>}
+          <Action id="mailSort" doit={() => (r.sort = !r.sort)}>
             {r.sort ? '만료순' : '발신자순'}
-          </B>
-          <B
-            className="primary"
+          </Action>
+          <Action
+            variant="primary"
             id="bulk"
             hidden={r.filter === 'personal'}
             disabled={!ready}
             doit={() => claimMail(s, Date.now())}
           >
             일괄 수령
-          </B>
+          </Action>
         </div>
         <div className="mailbox grid grid-cols-3 gap-4">
           <div className="flow">
             {sorted.map((x) => (
-              <B
+              <Action
                 key={x.id}
                 id={'mail' + x.id}
-                className={m === x ? 'on' : ''}
+                variant={m === x ? 'selected' : 'normal'}
                 doit={() => {
                   r.mail = x.id
                   readMail(g, x.id)
@@ -349,7 +319,7 @@ export function Office() {
                   {x.read ? '읽음' : '새 편지'} · {state(x)}
                 </small>
                 {(!x.read || eligible(x, now)) && <Dot />}
-              </B>
+              </Action>
             ))}
           </div>
           <article className="col-span-2 flow">
@@ -364,14 +334,18 @@ export function Office() {
                 </strong>
                 <div className="row">
                   {eligible(m, now) && (
-                    <B id="single" doit={() => claimMail(s, Date.now(), m.id)}>
+                    <Action id="single" doit={() => claimMail(s, Date.now(), m.id)}>
                       첨부 수령
-                    </B>
+                    </Action>
                   )}
-                  {m.station !== undefined && <B doit={() => station(s, m.station!)}>해당 역</B>}
-                  {m.hero !== undefined && <B doit={() => go(s, 13, { hero: m.hero })}>호감도</B>}
+                  {m.station !== undefined && (
+                    <Action doit={() => station(s, m.station!)}>해당 역</Action>
+                  )}
+                  {m.hero !== undefined && (
+                    <Action doit={() => go(s, 13, { hero: m.hero })}>호감도</Action>
+                  )}
                   {m.id === 'first' && (
-                    <B
+                    <Action
                       id="request"
                       doit={() =>
                         popup(s, 12, {
@@ -381,7 +355,7 @@ export function Office() {
                       }
                     >
                       의뢰 다시 듣기
-                    </B>
+                    </Action>
                   )}
                 </div>
               </>
@@ -413,9 +387,9 @@ export function Office() {
         {m.done ? (
           '수령 완료'
         ) : m.ready ? (
-          <B className="primary" id="claim" doit={() => claim(s, Date.now(), m.key)}>
+          <Action variant="primary" id="claim" doit={() => claim(s, Date.now(), m.key)}>
             보상 수령
-          </B>
+          </Action>
         ) : (
           <Link to={m.page}>
             바로 가기
@@ -431,15 +405,15 @@ export function Office() {
         <CalendarDays />
         <h2>{format(now)}</h2>
         <p>매일 UTC 00시에 소인 한 번 · 우편환 50 / 승차권 1</p>
-        <B
+        <Action
           id="stamp"
           disabled={g.attendance >= dateKey(now)}
-          className="primary"
+          variant="primary"
           doit={() => claim(s, Date.now(), 'today')}
         >
           <Stamp />
           {g.attendance >= dateKey(now) ? '출석 완료' : '오늘의 소인'}
-        </B>
+        </Action>
         <small>다음 출석 {format(now + day)} UTC</small>
       </div>
     )
@@ -456,16 +430,16 @@ export function Office() {
           '종료된 이벤트'
         ) : (
           <>
-            <B id="eventStage" doit={() => station(s, 0)}>
+            <Action id="eventStage" doit={() => station(s, 0)}>
               유리 부두로
-            </B>
-            <B
+            </Action>
+            <Action
               disabled={!g.cleared || g.claims.includes('event') || !g.bag.ink}
               id="exchange"
               doit={() => claim(s, Date.now(), 'event')}
             >
               교환하기
-            </B>
+            </Action>
           </>
         )}
       </div>

@@ -8,20 +8,26 @@ import {
   UsersRound,
   Send,
 } from 'lucide-react'
-import { s, B, Link, Portrait, Resource, Dot, src } from './host'
-import { crew, stations } from './content'
-import { go, counts, popup } from './model'
-import { MenuLinks, officeLinks } from './office'
+import { Action, Link, Resource } from '../features/actions'
+import { Portrait, src } from '../entities/media'
+import { Dot } from '../shared/Button'
+
+import { useSession } from '../features/session'
+import { crew, stations } from '../../content'
+import { go, counts, popup } from '../../model'
+import { MenuLinks, officeLinks } from '../widgets/Menu'
 
 function Dispatch() {
+  const { s } = useSession()
   const { cleared, settings } = s.g
   const route = stations.filter((station) => station.cost > 0)
   const stop = route[Math.min(cleared, route.length - 1)]
   const finished = cleared === route.length
   return (
-    <B
+    <Action
       id="to14"
-      className="primary depart"
+      variant="primary"
+      className="depart"
       doit={() => go(s, 14, { tab: Math.floor(stop.id / 3), selection: stop.id })}
     >
       <span className="route-strip">
@@ -39,10 +45,11 @@ function Dispatch() {
         <span className="rail-code">{settings.english ? '출격' : 'DISPATCH'}</span>
         <ChevronsRight />
       </span>
-    </B>
+    </Action>
   )
 }
 export function Lobby() {
+  const { s } = useSession()
   const g = s.g,
     p = g.profile,
     c = crew[p.lead],
@@ -53,7 +60,7 @@ export function Lobby() {
   return (
     <>
       <div className="lobbytop flex justify-between items-start">
-        <B id="to3" doit={() => go(s, 3)}>
+        <Action id="to3" doit={() => go(s, 3)}>
           <Portrait id={c.id} />
           <span className="min-w-0 text-left">
             <strong className="block truncate">{p.name} 국장</strong>
@@ -63,23 +70,23 @@ export function Lobby() {
             </span>
           </span>
           <ChevronRight />
-        </B>
+        </Action>
         <div className="rail-tools flex items-center">
           <Resource item="ticket" />
           <Resource item="coin" />
-          <B id="to5" label={g.settings.english ? 'Settings' : '설정'} doit={() => go(s, 5)}>
+          <Action id="to5" label={g.settings.english ? 'Settings' : '설정'} doit={() => go(s, 5)}>
             <Settings />
-          </B>
+          </Action>
           <MenuLinks list={offices} />
         </div>
       </div>
-      <B id="talk" className="lead" label="대표 대원과 대화" doit={talk}>
+      <Action id="talk" className="lead" label="대표 대원과 대화" doit={talk}>
         {c.id === 0 ? (
           <img className="salute" draggable={false} src={src('salute')} alt={c.name} />
         ) : (
           <Portrait id={c.id} full />
         )}
-      </B>
+      </Action>
       <nav className="quick flex flex-col" aria-label="바로가기">
         <Link to={25} dot={!!(mail.unread || mail.ready)}>
           <Mail />
@@ -89,24 +96,24 @@ export function Lobby() {
           .filter(([id]) => [24, 26].includes(id))
           .reverse()
           .map(([id, Icon, title, dot]) => (
-            <B key={id} id={'quick' + id} doit={() => go(s, id)}>
+            <Action key={id} id={'quick' + id} doit={() => go(s, id)}>
               <Icon />
               {title}
               {dot && <Dot />}
-            </B>
+            </Action>
           ))}
       </nav>
 
       <div className="speech">
-        <B id="duty" label={c.name + ' 상세'} doit={() => go(s, 7, { hero: c.id })}>
+        <Action id="duty" label={c.name + ' 상세'} doit={() => go(s, 7, { hero: c.id })}>
           <IdCard />
           <strong>{c.name}</strong>
           <span className="rail-code">{c.role}</span>
           <ChevronRight />
-        </B>
-        <B id="greeting" doit={talk}>
+        </Action>
+        <Action id="greeting" doit={talk}>
           {c.line}
-        </B>
+        </Action>
       </div>
       <div className="dock">
         <div className="flex">
