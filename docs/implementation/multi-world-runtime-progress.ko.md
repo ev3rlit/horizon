@@ -2,6 +2,13 @@
 
 [실행 지시](../multi-world-runtime-development-prompt.ko.md) · [개발 명세](../features/multi-world-runtime/development.ko.md)
 
+## 2026-12-23 09:42 KST · 두 세계의 문
+
+- [포탈 데모 실행 방법](../features/multi-world-runtime/README.md#두-세계의-문-실행하기). `60b61d73`에서 과수원과 석호의 시계, 도착 사건과 보행을 연결했고 `6d3291b8`에서 3D 시점과 조작을 추가했다. 두 월드는 탭 안에 유지된다. 문을 통과할 때 호스트가 관찰자의 위치와 방향을 변환하고, 도착 월드가 연결된 사건으로 방문을 기록한다. 렌더링은 WebGL 2에서 한 단계까지 지원한다.
+- `83da5b14`의 별도 사본에서 Node.js 24.18.0으로 `npm run check`와 `npm run test:world-runtime:all`을 실행했다. 런타임 66건과 CLI·에디터 10건을 포함한 14개 절차가 모두 종료 0이었다. 이전 13개 절차에 포탈 화면 검사를 추가했고 별도 설치 환경에서도 예제의 포탈 번들과 정적 파일 생성을 검사했다.
+- `707f09e7`에서 뒤쪽 밤하늘에 고리가 중복으로 그려지는 현상을 고치고 후면 시점 검사를 추가했다. `npm run test:world-portals`를 다시 실행해 문 안 수정 주변의 3,859픽셀 변화, 옆걸음 시 문틀의 110픽셀 이동과 행성 고리의 0픽셀 이동, 새로고침 없는 왕복과 방문 횟수를 확인했다. 터치 입력은 데스크톱 Chrome에서 390×844 화면과 터치 이벤트로 시험했다.
+- 이번 실행의 증거는 `artifacts/multi-world-runtime/portal-run.vXCG6hTl/` 아래에 있다. `acceptance/acceptance.json`은 14개 절차, `final/result.json`과 같은 폴더의 화면은 최종 포탈 검사 결과다. 별도로 WebGL 문맥을 잃었다가 복구한 후 기둥 바깥으로 걸어가 문 뒤에서 석호로 건넜다. 해당 화면은 `fixed/`에 남겼다.
+
 ## 2026-12-23 05:34 KST · 5단계 30개 작업과 12개 인수 조건 검증 완료
 
 - 실행 방법은 [여명의 성채](../features/multi-world-runtime/README.md), 지원하는 선언과 수명은 [공개 API](../features/multi-world-runtime/api.ko.md), 측정 절차와 원본 해석은 [실행 비용과 자원 수명](../features/multi-world-runtime/measurements.ko.md)에 있다. [30개 작업](#단계별-작업과-인수-상태)과 [12개 인수 조건](#12개-인수-조건)을 각각 확인했다. 아래 과거 항목의 진행 중 표시는 당시 상황이다.

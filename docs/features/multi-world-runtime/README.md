@@ -2,11 +2,31 @@
 
 [피처 목록](../README.md) · [공개 API](api.ko.md) · [CLI](../../../packages/cli/guides/live-world.ko.md) · [측정 결과](measurements.ko.md) · [개발 기록과 인수 결과](../../implementation/multi-world-runtime-progress.ko.md)
 
-**전투가 멈춘 동안 장비 창의 기사는 계속 걷는다.** 한 런타임에서 전투(`game`, 60 Hz), 장비 미리보기(`preview`, 30 Hz), 선택 UI(`ui`, 60 Hz)를 독립적으로 진행한다. 세 월드는 시드 71로 시작한다. 장비의 소유권과 착용 결과는 전투 월드가 결정한다.
+두 데모 모두 Node.js 24와 저장소 의존성이 필요하다. 처음 체크아웃했으면 루트에서 `npm ci`를 실행한다.
+
+## 두 세계의 문 실행하기
+
+**해오름 과수원에서 별빛 석호를 들여다보고 문을 걸어서 건넌다.** WebGL 2를 지원하는 브라우저에서 터미널이 출력한 `/portals.html` 주소를 연다.
+
+```sh
+npm run demo:world-portals
+```
+
+1. 문 안에서 수정과 궤도가 움직이는 모습을 본다. `A`와 `D`로 옆걸음질하면 가까운 문기둥에 가려지는 풍경이 달라진다.
+2. `R`로 문 앞에 선 뒤 `W`를 눌러 문을 통과한다. 석호 쪽으로 몇 걸음 더 걷고 `Space`로 뒤돌면 문 너머로 과수원의 풍차가 보인다. 다시 `W`로 걸어서 돌아온다.
+3. 오른쪽 위 **ⓘ**를 열면 두 세계의 시각과 방문 횟수가 보인다. 처음 왕복한 뒤에는 두 세계가 각각 1회 방문으로 표시된다. `R`은 현재 세계에서 위치와 시선을 되돌리고 시계와 방문 기록은 유지한다.
+
+`WASD`로 이동하고 `Shift`를 누른 채 달린다. 화면을 드래그해 둘러보거나 좌우 방향키로 회전한다. 터치 화면에서는 왼쪽 스틱으로 이동한다. 하단 **별빛 석호로 걷기** 또는 **해오름 과수원으로 걷기**를 누르면 문 중앙까지 걸어가 통과한다. 직접 조작하거나 `Esc`로 자동 걷기를 취소할 수 있다.
+
+[월드 선언](../../../examples/multi-world-runtime/portals/project.yaml)에서 과수원은 60 Hz, 석호는 30 Hz에 시간 배율 0.75로 설정했다. 두 월드는 탭 안에서 함께 실행된다. [포탈 카메라](../../../examples/multi-world-runtime/portals/render.ts)와 [보행](../../../examples/multi-world-runtime/portals/travel.ts)은 같은 좌표 변환을 사용한다. 문틀 안에서 경계를 넘으면 시점이 이어지고 출발 월드가 보낸 사건을 도착 월드가 받아 방문을 기록한다. 문기둥 바깥을 돌아가면 원래 세계에 머문다. 포탈 너머는 한 단계까지 그린다.
+
+아래 `demo:world-runtime` 명령으로도 두 데모를 함께 열 수 있다. 여명의 성채 오른쪽 위 **문 모양 아이콘**을 누르거나 터미널의 세 번째 주소를 연다. 포탈 탭은 별도의 런타임을 사용하며 에디터와 CLI는 여명의 성채 탭에 연결된다. 서버는 터미널에서 `Ctrl+C`로 닫는다.
 
 ## 여명의 성채 실행하기
 
-Node.js 24와 저장소 의존성이 필요하다. 처음 체크아웃했으면 루트에서 `npm ci`를 실행한다. 다음 명령은 코어와 게임, CLI, 에디터를 빌드하고 로컬 서버를 연다.
+**전투가 멈춘 동안 장비 창의 기사는 계속 걷는다.** 한 런타임에서 전투(`game`, 60 Hz), 장비 미리보기(`preview`, 30 Hz), 선택 UI(`ui`, 60 Hz)를 독립적으로 진행한다. 세 월드는 시드 71로 시작한다. 장비의 소유권과 착용 결과는 전투 월드가 결정한다.
+
+다음 명령은 코어와 게임, CLI, 에디터를 빌드하고 로컬 서버를 연다.
 
 ```sh
 npm run demo:world-runtime
@@ -64,7 +84,7 @@ npm run sample:world-runtime
 
 [실행 비용과 자원 수명](measurements.ko.md)에서 1·4·16개 월드의 틱 시간, 에셋과 힙 사용량, 작업자 첫 실행과 재사용 비용, 브라우저의 뷰별 그리기 횟수를 확인할 수 있다.
 
-`npm run test:world-runtime:all`은 13개 절차를 차례로 실행한다. `artifacts/multi-world-runtime/acceptance-*/acceptance.json`에 환경과 단계별 명령·종료 코드·경과 시간을 기록한다. 같은 디렉터리에서 시드와 입력, 사건 기록, 스크린샷과 측정 원본을 찾을 수 있다. `WORLD_EVIDENCE`로 새 출력 경로를 지정할 수 있다.
+`npm run test:world-runtime:all`은 14개 절차를 차례로 실행한다. `artifacts/multi-world-runtime/acceptance-*/acceptance.json`에 환경과 단계별 명령·종료 코드·경과 시간을 기록한다. 같은 디렉터리에서 시드와 입력, 사건 기록, 스크린샷과 측정 원본을 찾을 수 있다. `WORLD_EVIDENCE`로 새 출력 경로를 지정할 수 있다.
 
 | 명령 | 검사 범위 |
 | --- | --- |
@@ -72,6 +92,7 @@ npm run sample:world-runtime
 | `npm run test:world-runtime:live` | 로컬 호스트, 컴파일한 CLI, 연결 종료와 대기 명령 처리 |
 | `npm run test:world-runtime:browser` | 게임 화면 조작과 헤드리스 대조. `WORLD_GRAPHICS=swiftshader` 또는 `WORLD_GRAPHICS=canvas`로 재실행할 수 있다. |
 | `npm run test:world-runtime:editor` | 실제 게임·에디터·CLI가 같은 세대와 명령 결과를 보는지 검사 |
+| `npm run test:world-portals` | [문 너머의 움직임과 시차, 키보드 왕복, 방문 기록과 터치 이동](../../../tests/multi-world-portals.mjs) |
 | `npm run test:world-runtime:render` | 뷰 구성별 반복 측정, WebGL 문맥 손실과 복구 |
 | `npm run test:world-runtime:consumer` | 별도 임시 프로젝트에 코어·CLI 압축 파일을 설치하고 공개 타입·게임·브라우저 검사 |
 | `npm run bench:world-runtime` | 월드 수, 에셋 공유, 해제 전후 메모리, 직렬·작업자 분기 평가 |
