@@ -21,6 +21,9 @@ export type Channel = {
   readonly spec: Instrument
   readonly retention: number
   readonly series: Map<string, Series>
+  // Only expired observations enter this prefix. A restore replays the suffix
+  // instead of trusting a second, independently editable set of totals.
+  readonly prefix: Map<string, Series>
   // A moving head avoids shifting the entire buffer on every expiry.
   samples: Sample[]
   head: number
@@ -45,6 +48,7 @@ export function channels(ir: MetricIR) {
       spec,
       retention: interval(spec.retention, [...path, 'retention']),
       series: new Map(),
+      prefix: new Map(),
       samples: [],
       head: 0,
     })
@@ -164,7 +168,12 @@ export function transaction<T>(
     }
     throw error
   }
-  for (const c of journal.keys()) {
+  for (const [c, { head }] of journal) {
+    for (let i = head; i < c.head; i++) {
+      const sample = c.samples[i]
+      const key = labelKey(c.spec, sample.labels, [])
+      c.prefix.set(key, addSample(c.spec, c.prefix.get(key), sample, []))
+    }
     if (c.head && c.head * 2 >= c.samples.length) {
       c.samples = c.samples.slice(c.head)
       c.head = 0

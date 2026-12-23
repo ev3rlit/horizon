@@ -12,6 +12,8 @@ import {
   type MetricWrite,
 } from './schema.js'
 import { channel, channels, transaction } from './storage.js'
+import { load, parseSnapshot, save, type MetricSnapshot } from './snapshot.js'
+export { metricSnapshotSchema, type MetricSnapshot } from './snapshot.js'
 export {
   counter,
   gauge,
@@ -41,10 +43,16 @@ export type MetricUpdate = Readonly<{
 }>
 
 const batch = writeSchema.array().max(65536)
-function create(ir: MetricIR, owner: string, evaluate: ReturnType<typeof linkQueries>) {
+function create(
+  ir: MetricIR,
+  owner: string,
+  evaluate: ReturnType<typeof linkQueries>,
+  saved?: MetricSnapshot,
+) {
   id.parse(owner)
   const data = channels(ir)
-  let tick = 0,
+  if (saved) load(data, saved)
+  let tick = saved?.tick ?? 0,
     disposed = false
   let state = evaluate(data, tick),
     notifying = false
@@ -111,6 +119,10 @@ function create(ir: MetricIR, owner: string, evaluate: ReturnType<typeof linkQue
       return state.values
     },
     read,
+    snapshot() {
+      active()
+      return save(ir, data, owner, tick)
+    },
     observe: listen,
     subscribe(key: string, fn: (value: MetricValue, previous: MetricValue) => void) {
       read(key)
@@ -152,7 +164,16 @@ export function compileMetrics(source: unknown) {
   checkTree(source)
   const ir = freeze(metricsSchema.parse(source))
   const evaluate = linkQueries(ir, channels(ir))
-  return Object.freeze({ ir, create: (owner: string) => create(ir, owner, evaluate) })
+  function restore(source: unknown) {
+    const saved = parseSnapshot(ir, source)
+    return create(ir, saved.owner, evaluate, saved)
+  }
+  return Object.freeze({
+    ir,
+    create: (owner: string) => create(ir, owner, evaluate),
+    restore,
+    tryRestore: (source: unknown) => attempt(() => restore(source), 'validation', 'metrics.snapshot'),
+  })
 }
 export const compileMetricsResult = (source: unknown) =>
   attempt(() => compileMetrics(source), 'compile', 'metrics.invalid')

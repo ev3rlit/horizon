@@ -1,0 +1,118 @@
+import { z } from 'zod'
+import { checkTree, freeze, sameData } from '../declarations.js'
+import { id } from '../identifier.js'
+import type { SourcePath } from '../result.js'
+import { checkedValue } from '../units/range.js'
+import {
+  invalid,
+  labelsSchema,
+  metricKey,
+  metricsSchema,
+  metricTick,
+  scalar,
+  type MetricIR,
+} from './schema.js'
+import { addSample, labelKey, type Channels, type Series } from './storage.js'
+
+const sample = z.strictObject({ tick: metricTick, labels: labelsSchema, value: scalar })
+const series = z.union([
+  sample.extend({ kind: z.enum(['counter', 'gauge']) }),
+  sample.extend({
+    kind: z.enum(['summary', 'histogram']),
+    count: z.int().positive(),
+    sum: scalar,
+    min: scalar,
+    max: scalar,
+    buckets: z.array(z.int().nonnegative()).max(129),
+  }),
+])
+const savedChannel = z.strictObject({
+  id: metricKey,
+  prefix: z.array(series).max(65536),
+  history: z.array(sample).max(250000),
+})
+export const metricSnapshotSchema = z.strictObject({
+  kind: z.literal('everlight.metrics'),
+  version: z.literal(1),
+  owner: id,
+  tick: metricTick,
+  program: metricsSchema,
+  channels: z.array(savedChannel).max(256),
+})
+export type MetricSnapshot = z.output<typeof metricSnapshotSchema>
+
+export function save(ir: MetricIR, data: Channels, owner: string, tick: number): MetricSnapshot {
+  if (ir.clock !== 'simulation') invalid('clock', ['clock'])
+  const saved: MetricSnapshot = {
+    kind: 'everlight.metrics',
+    version: 1,
+    program: ir,
+    owner,
+    tick,
+    channels: [...data.values()].map((c) => ({
+      id: c.spec.id,
+      prefix: [...(c.retention ? c.prefix : c.series).values()],
+      history: c.samples.slice(c.head),
+    })),
+  }
+  checkTree(saved, 4_000_000, 76)
+  return freeze(saved)
+}
+function reject(path: SourcePath): never {
+  return invalid('snapshot', path, {}, 'validation')
+}
+export function parseSnapshot(ir: MetricIR, source: unknown) {
+  checkTree(source, 4_000_000, 76)
+  const saved = freeze(metricSnapshotSchema.parse(source))
+  if (ir.clock !== 'simulation' || !sameData(saved.program, ir)) reject(['program'])
+  if (saved.channels.length !== ir.instruments.length) reject(['channels'])
+  return saved
+}
+export function load(data: Channels, saved: MetricSnapshot) {
+  for (const [i, entry] of saved.channels.entries()) {
+    const path = ['channels', i]
+    const spec = saved.program.instruments[i]
+    const c = data.get(spec.id)!
+    if (entry.id !== spec.id) reject([...path, 'id'])
+    if (entry.prefix.length > spec.maxSeries) reject([...path, 'prefix'])
+    if (entry.history.length > spec.maxSamples || (!c.retention && entry.history.length))
+      reject([...path, 'history'])
+    const cutoff = saved.tick - c.retention
+    for (const [j, row] of entry.prefix.entries()) {
+      const at = [...path, 'prefix', j]
+      const key = labelKey(spec, row.labels, [...at, 'labels'])
+      if (c.series.has(key) || row.tick > cutoff || spec.kind !== row.kind) reject(at)
+      if (spec.unit) checkedValue(spec.unit, row.value, at)
+      if (row.kind === 'counter' && (!Number.isSafeInteger(row.value) || row.value < 0)) reject(at)
+      if ('count' in row) {
+        const { count, sum, min, max, buckets, value } = row
+        if (min > value || max < value || (count === 1 && (min !== max || sum !== value))) reject(at)
+        if (spec.unit) {
+          checkedValue(spec.unit, min, at)
+          checkedValue(spec.unit, max, at)
+        }
+        if (spec.kind === 'histogram') {
+          if (buckets.length !== spec.buckets.length + 1 || buckets.reduce((a, b) => a + b, 0) !== count)
+            reject(at)
+          for (const n of [min, max, value]) {
+            const index = spec.buckets.findIndex((edge) => n <= edge)
+            if (!buckets[index < 0 ? spec.buckets.length : index]) reject(at)
+          }
+        } else if (buckets.length) reject(at)
+      }
+      const value: Series = row
+      c.series.set(key, value)
+      if (c.retention) c.prefix.set(key, value)
+    }
+    let last = 0
+    for (const [j, s] of entry.history.entries()) {
+      const at = [...path, 'history', j]
+      if (s.tick <= cutoff || s.tick < last || s.tick > saved.tick) reject(at)
+      const key = labelKey(spec, s.labels, [...at, 'labels'])
+      c.series.set(key, addSample(spec, c.series.get(key), s, at))
+      if (c.series.size > spec.maxSeries) reject(at)
+      c.samples.push(s)
+      last = s.tick
+    }
+  }
+}
