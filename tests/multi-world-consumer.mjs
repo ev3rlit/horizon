@@ -131,7 +131,15 @@ await nodeWorldPool(1).close()
   node([example + '/build.mjs'], { WORLD_OUTDIR: join(dir, root, 'site') })
   const site = join(dir, root, 'site')
   const bytes = {}
-  for (const file of ['game.js', 'world-worker.js', 'project.yaml']) {
+  for (const file of [
+    'game.js',
+    'world-worker.js',
+    'project.yaml',
+    'portals.js',
+    'portals.html',
+    'portals.yaml',
+    'portals.css',
+  ]) {
     const data = await readFile(join(site, file))
     assert.ok(data.length > 0)
     assert.equal(data.includes(Buffer.from(process.cwd() + '/')), false)
