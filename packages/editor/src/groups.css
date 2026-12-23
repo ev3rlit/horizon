@@ -214,9 +214,6 @@
     margin-right: 2px;
   }
 }
-.tile-content {
-  transform-origin: 0 0;
-}
 @container (max-width:255px) {
   .tool-heading {
     padding-inline: 5px;

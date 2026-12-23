@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./project": "./src/project.ts",
+    "./project.css": "./src/project.css",
     "./session": "./src/session.tsx"
   },
   "engines": {

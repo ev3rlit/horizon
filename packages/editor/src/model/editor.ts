@@ -1,3 +1,4 @@
+import { rememberLayout } from './layout-history'
 import type { ProjectTools } from '../panels/project'
 import { updateLibrary, withPublished, type Inventory, type LibraryChange } from '../panels/library'
 import { recipeSchema } from '../panels/recipes'
@@ -828,14 +829,8 @@ export class Editor {
   ) {
     const current = this.workspace
     if (sameData(next, current) && sameData(metadata, this.notes)) return
-    if (!navigation) {
-      if (direction === 'undo') this.past.pop()
-      if (direction === 'redo') this.future.pop()
-      if (!direction) this.future = []
-      const stack = direction === 'undo' ? this.future : this.past
-      stack.push({ workspace: current, notes: this.notes })
-      if (stack.length > 64) stack.shift()
-    }
+    if (!navigation)
+      rememberLayout({ workspace: current, notes: this.notes }, this.past, this.future, direction)
     for (const { id } of current.objects) {
       const incoming =
         metadata.tools.find((t) => t.id === id)?.kind ?? next.objects.find((t) => t.id === id)?.kind

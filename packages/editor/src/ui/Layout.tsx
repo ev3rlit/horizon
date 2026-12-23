@@ -9,8 +9,14 @@ import {
 } from 'react'
 import type { Sheet } from '../model/canvases'
 import type { Slots } from './slots'
-import type { Editor } from '../model/editor'
-import { mapAt, refs, type Canvas, type Layout, type Pair } from '../model/workspace'
+import {
+  mapAt,
+  refs,
+  type Canvas,
+  type Layout,
+  type Pair,
+  type WorkspaceChange,
+} from '../model/workspace'
 import { Button, Divider } from './controls'
 import {
   AlignHorizontalDistributeCenter,
@@ -38,7 +44,12 @@ import {
 } from '../model/spatial'
 export type Navigate = (state: Navigation | undefined) => void
 export type LayoutProps = {
-  editor: Editor
+  editor: {
+    notes: { links: { from: string; to: string; label: string }[] }
+    layout(changes: readonly WorkspaceChange[], page: string): void
+    report(error: unknown): void
+  }
+  keepMounted?: boolean
   sheet: Sheet
   grouped: boolean
   slots: Slots
@@ -380,7 +391,7 @@ function Board(props: NodeProps & { node: Canvas }) {
             )
           })}
         {displayed.children.map((tile, i) => {
-          const level = detail(tile, nav, size)
+          const level = props.keepMounted ? 'active' : detail(tile, nav, size)
           if (level === 'hidden') return null
           const grouped = 'kind' in tile.content && tile.content.kind === 'canvas'
           const tiny =
@@ -389,7 +400,7 @@ function Board(props: NodeProps & { node: Canvas }) {
           const title = level === 'overview' ? groupTitle(tile.content, props.title) : ''
           return (
             <div
-              key={i}
+              key={'ref' in tile.content ? tile.content.ref : i}
               className={'tile' + (selected.includes(i) ? ' selected' : '')}
               data-index={i}
               style={{

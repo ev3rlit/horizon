@@ -53,3 +53,40 @@ test('host tools are local, versioned and use normal validated panel instances',
   assert.equal(other.openLayout(data).ok, false)
   assert.equal(reopened.propertiesOf('copy').count, 8)
 })
+
+import { projectDesk, restoreProjectDesk, ProjectWorkspace } from '../src/project'
+
+test('embedded workspace shares layout changes, history and v2 packages with the editor', () => {
+  const tools = registerProjectTools([counter])
+  const desk = projectDesk('custom', tools, [{ id: 'sample', kind: 'counter', position: [0, 0] }])
+  const ws = new ProjectWorkspace(tools, desk)
+  const copy = ws.duplicate('sample', [40, 44], [320, 200])
+  ws.configure(copy, { count: 3 })
+  ws.layout([{ kind: 'place', id: copy, position: [496, 0] }])
+  assert.deepEqual(ws.canvas.children[1].position, [496, 0])
+  ws.travel('undo')
+  assert.deepEqual(ws.canvas.children[1].position, [40, 44])
+  ws.travel('redo')
+  ws.layout([{ kind: 'close', id: 'sample' }])
+  assert.throws(() => ws.configure(copy, { count: -1 }))
+  assert.throws(() => ws.layout([{ kind: 'close', id: copy }]))
+  const saved = JSON.parse(JSON.stringify(ws.exportLayout()))
+  assert.equal(saved.kind, 'everlight.editor')
+  assert.equal(saved.version, 2)
+  assert.throws(() => restoreProjectDesk(tools, 'other', saved))
+  assert.throws(() => restoreProjectDesk(registerProjectTools([]), 'custom', saved))
+  assert.deepEqual(restoreProjectDesk(tools, 'custom', saved), ws.read())
+  const e = new Editor(
+    ws.read().workspace,
+    defineWorld(source),
+    async () => {},
+    undefined,
+    ws.read().notes,
+    tools,
+  )
+  assert.equal(e.propertiesOf(copy).count, 3)
+  assert.deepEqual(e.exportLayout(), saved)
+  ws.reset()
+  assert.equal(ws.add('counter', [10, 20]), copy)
+  assert.deepEqual(ws.read().notes.tools.at(-1)?.properties, undefined)
+})

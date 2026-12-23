@@ -1,0 +1,157 @@
+@import './canvas.css';
+
+.project-canvas {
+  --accent: #ffe337;
+  --paper: #1c2632;
+  --line: #465368;
+  --muted: #adbed5;
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 60px minmax(0, 1fr);
+  background: var(--paper);
+  color: #f3f7fb;
+  font: 500 14px/1.35 sans-serif;
+  user-select: none;
+}
+.project-canvas :where(.project-toolbar, .project-heading, .selection-tools, [role='alert']) button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.project-canvas
+  :where(.project-toolbar, .project-heading, .selection-tools, [role='alert'])
+  button:disabled {
+  opacity: 0.37;
+  cursor: default;
+}
+.project-canvas
+  :where(.project-toolbar, .project-heading, .selection-tools, [role='alert'])
+  button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.project-canvas
+  :where(.project-toolbar, .project-heading, .selection-tools, [role='alert'])
+  button:hover:enabled {
+  background: #ffffff16;
+}
+.project-canvas :where(.project-toolbar, .project-heading, .selection-tools, [role='alert']) svg.lucide {
+  height: 17px;
+  width: 17px;
+}
+.project-area {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+.project-toolbar,
+.project-heading,
+.project-zoom,
+.project-canvas .selection-tools {
+  display: flex;
+  align-items: center;
+}
+.project-toolbar {
+  border-bottom: 1px solid var(--line);
+  padding: 0 18px;
+  gap: 10px;
+  z-index: 3;
+}
+.project-zoom {
+  margin-left: auto;
+}
+.project-zoom button[title='100%'] {
+  width: 50px;
+  font: 600 12px monospace;
+}
+.project-add {
+  position: relative;
+}
+.project-add > button {
+  border: 1px solid var(--line);
+  padding: 0 13px;
+  min-height: 36px;
+}
+.project-choices {
+  position: absolute;
+  top: 42px;
+  left: 0;
+  min-width: 178px;
+  max-height: calc(100dvh - 80px);
+  overflow: auto;
+  padding: 6px;
+  background: #223044;
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px #0006;
+}
+.project-choices button {
+  width: 100%;
+  justify-content: start;
+  padding: 0 12px;
+}
+.project-tool {
+  height: 100%;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 8px 24px #0309136b;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.project-heading {
+  height: 36px;
+  flex: none;
+  padding: 0 3px;
+  background: #2a384a;
+  color: #cad5e3;
+}
+.project-heading [data-move] {
+  flex: 1;
+  justify-content: start;
+  cursor: grab;
+  touch-action: none;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.project-heading button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.project-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  user-select: text;
+}
+.project-canvas > [role='alert'] {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: #70212a;
+  padding: 8px 14px;
+  border-radius: 5px;
+}
+@media (max-height: 520px), (max-width: 900px) {
+  .project-canvas {
+    grid-template-rows: 48px minmax(0, 1fr);
+  }
+  .project-toolbar {
+    padding: 0 8px;
+    gap: 4px;
+  }
+}

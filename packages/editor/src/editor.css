@@ -1,3 +1,4 @@
+@import './canvas.css';
 :root {
   color-scheme: dark;
   font:
@@ -286,150 +287,6 @@ footer .button {
 .compact-nav button[aria-pressed='true'] {
   color: var(--accent);
   background: #23312f;
-}
-
-.board,
-.slot,
-.tool-host,
-.pane,
-.split,
-.tabbed,
-.tool {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  position: relative;
-}
-.board {
-  overflow: hidden;
-  background-color: #111316;
-  background-image: radial-gradient(circle, #30353b 1px, transparent 1.25px);
-  cursor: grab;
-  touch-action: none;
-}
-.board:active,
-.handle:active,
-.group-grip:active {
-  cursor: grabbing;
-}
-.plane {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-}
-.tile {
-  position: absolute;
-  cursor: default;
-  border-radius: 12px;
-  box-shadow: 0 6px 20px #0002;
-}
-.group-grip {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  left: 40%;
-  top: -18px;
-  height: 18px;
-  width: 20%;
-  cursor: grab;
-  color: #9098a4;
-  opacity: 0;
-}
-.tile:hover > .group-grip {
-  opacity: 1;
-}
-.size-grip {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 15px;
-  height: 15px;
-  cursor: nwse-resize;
-  z-index: 2;
-  background: linear-gradient(
-    135deg,
-    transparent 40%,
-    #8e99a766 42% 46%,
-    transparent 50% 56%,
-    #8e99a766 58% 62%,
-    transparent 65%
-  );
-}
-.split {
-  display: grid;
-  gap: 0;
-  overflow: hidden;
-}
-.split.horizontal {
-  grid-template: minmax(0, 1fr) / minmax(0, calc(var(--ratio) - 6px)) 12px minmax(0, 1fr);
-}
-.split.vertical {
-  grid-template: minmax(0, calc(var(--ratio) - 6px)) 12px minmax(0, 1fr) / minmax(0, 1fr);
-}
-.divider {
-  display: grid;
-  place-items: center;
-  position: relative;
-  touch-action: none;
-}
-.divider::after {
-  content: '';
-  display: block;
-  background: #424852;
-  border-radius: 4px;
-}
-.vertical > .divider {
-  cursor: row-resize;
-}
-.horizontal > .divider {
-  cursor: col-resize;
-}
-.vertical > .divider::after {
-  height: 2px;
-  width: 24px;
-}
-.horizontal > .divider::after {
-  width: 2px;
-  height: 24px;
-}
-.divider:hover::after,
-.divider:focus::after {
-  background: var(--accent);
-}
-.tabbed {
-  display: flex;
-  flex-direction: column;
-}
-.tabs {
-  position: relative;
-  display: flex;
-  gap: 2px;
-  flex-shrink: 0;
-  background: #17191e;
-  overflow-x: auto;
-  padding: 3px 3px 0;
-  border-radius: 8px 8px 0 0;
-  border-bottom: 1px solid var(--line);
-}
-.tabs button {
-  flex: none;
-  max-width: 65%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 9px 16px;
-  border-radius: 5px 5px 0 0;
-  color: var(--muted);
-  border-bottom: 2px solid transparent;
-}
-.tabs button[aria-selected='true'] {
-  background: #23272e;
-  border-color: var(--accent);
-  color: #f1f3f6;
-}
-.pane {
-  flex: 1;
 }
 
 .tool {
@@ -1154,64 +1011,6 @@ h2 {
   color: var(--danger);
   overflow-wrap: anywhere;
 }
-.thread {
-  position: absolute;
-  pointer-events: none;
-  overflow: visible;
-  width: 1px;
-  height: 1px;
-  stroke: #aeb1dc;
-  stroke-width: 2;
-  stroke-dasharray: 5 3;
-  fill: none;
-}
-.overview {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  padding: 12px;
-  white-space: normal;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  background: #21262d;
-  border: 2px solid #4c5560;
-  border-radius: 12px;
-}
-.tile.selected {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.marquee {
-  position: absolute;
-  background: #57f5c412;
-  border: 1px solid var(--accent);
-  pointer-events: none;
-}
-.selection-tools {
-  position: absolute;
-  left: 50%;
-  top: 14px;
-  padding: 7px 8px 7px 15px;
-  border-radius: 9px;
-  background: #20242a;
-  border: 1px solid #474e58;
-  transform: translateX(-50%);
-  box-shadow: 0 4px 16px #0005;
-}
-.ungroup {
-  position: absolute;
-  z-index: 3;
-  right: 0;
-  top: -30px;
-  background: var(--paper);
-}
-.tile > .board {
-  border: 1px dashed #4e5b61;
-  background-color: #191c20;
-  border-radius: 12px;
-}
-
 .dock-hint {
   position: absolute;
   pointer-events: none;
@@ -1232,16 +1031,6 @@ h2 {
   color: #102b26;
   box-shadow: 0 4px 16px #0005;
   white-space: nowrap;
-}
-
-.overview.marker {
-  background: #5c938b;
-  box-shadow: inset 0 0 0 7px #161a20;
-  border-radius: 32px;
-}
-.overview.marker:hover,
-.overview.marker:focus-visible {
-  background: var(--accent);
 }
 
 .top-right .button[data-dirty] {

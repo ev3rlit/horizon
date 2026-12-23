@@ -81,8 +81,13 @@ function useSize(ref: React.RefObject<HTMLElement | null>) {
   }, [ref])
   return size
 }
-function useHosts(editor: Editor, scene: Scene, sessions: Sessions) {
-  const [slots] = useState(() => new Slots())
+function useHosts(
+  editor: Editor,
+  scene: Scene,
+  sessions: Sessions,
+  parking: React.RefObject<HTMLDivElement | null>,
+) {
+  const [slots] = useState(() => new Slots(parking))
   useSyncExternalStore(slots.subscribe, slots.snapshot)
   const { hosts } = slots
   useLayoutEffect(() => {
@@ -119,7 +124,8 @@ export function App({
   const sheet = editor.activeTab
   const layout = sheet.layout
   const scoped = scopeOf(editor, sheet.id)
-  const slots = useHosts(editor, scene, sessions)
+  const parking = useRef<HTMLDivElement>(null)
+  const slots = useHosts(editor, scene, sessions, parking)
   const frame = useRef<HTMLElement>(null)
   const windowSize = useSize(frame)
   const [sizes, setSizes] = useState<Record<string, Pair>>({})
@@ -653,6 +659,7 @@ export function App({
               {renderPage}
             </CanvasGroups>
           )}
+          <div hidden ref={parking} />
           {docking.overlay}
           {objects
             .filter((tool) => slots.placed(tool.id))
