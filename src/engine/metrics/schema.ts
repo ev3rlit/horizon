@@ -46,6 +46,28 @@ export const summary = (id: string, options: Options = {}) => ({
   id,
 })
 
+export const viewSchema = z.strictObject({
+  id: metricKey,
+  metric: metricKey,
+  labels: labelsSchema.default({}),
+  op: z.enum([
+    'sum',
+    'count',
+    'avg',
+    'min',
+    'max',
+    'increase',
+    'rate',
+    'delta',
+    'quantile',
+    'variance',
+    'stddev',
+  ]),
+  window: duration.positive().optional(),
+  offset: duration.default(0),
+  quantile: scalar.min(0).max(1).optional(),
+})
+export type MetricView = z.input<typeof viewSchema>
 export const metricsSchema = z.strictObject({
   version: z.literal(1),
   clock: z.enum(['simulation', 'wall']),
@@ -61,6 +83,7 @@ export const metricsSchema = z.strictObject({
     'quest',
   ]),
   instruments: z.array(instrumentSchema).min(1).max(256),
+  views: z.array(viewSchema).max(256).default([]),
 })
 export type MetricProgram = z.input<typeof metricsSchema>
 export type MetricIR = z.output<typeof metricsSchema>
