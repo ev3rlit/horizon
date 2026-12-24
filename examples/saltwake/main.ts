@@ -92,6 +92,21 @@ flow.subscribe(() => {
   status = ''
   if (game) update(game)
 })
+// The second half of a double click belongs to the window that the first
+// half closed or opened, not to whatever has appeared under the pointer.
+let pressed = 0
+window.addEventListener(
+  'click',
+  (e) => {
+    const { key } = flow.top()
+    if (e.detail < 2) pressed = key
+    else if (key !== pressed) {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+  },
+  true,
+)
 btn('book').onclick = () => flow.send('GuideRequested', undefined, { focus: 'book' })
 btn('sound').onclick = () => {
   const on = sound.toggle()
