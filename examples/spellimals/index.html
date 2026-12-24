@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef1e8">
+  <link rel="icon" href="./icon.svg?inline">
+  <title>Spellimals · 들판의 마법 전쟁</title>
+</head>
+<body>
+<main id="game" data-phase="loading" inert>
+  <canvas id="world" aria-label="동물들이 있는 3D 들판. 드래그로 회전, 휠이나 두 손가락으로 확대"></canvas>
+  <div id="numbers" aria-hidden="true"></div><div id="bars"></div>
+  <header>
+    <div id="brand">
+      <img src="./icon.svg" alt="">
+      <div><h1>Spellimals</h1><button id="seedButton" title="서식지, 시드와 리플레이" data-action="settings"><span id="place"></span>시드 <b id="seed"></b><span data-icon="down"></span></button></div>
+    </div>
+    <section id="score" aria-label="전투 현황">
+      <div class="team dawn"><div><span data-icon="sun"></span><strong>아침 무리</strong><b id="dawnCount"></b></div><i><em id="dawnHP"></em></i><small id="dawnWard"></small></div>
+      <div id="roundBadge"><small>라운드</small><b id="round"></b><span id="clock"></span></div>
+      <div class="team dusk"><div><span data-icon="moon"></span><strong>저녁 무리</strong><b id="duskCount"></b></div><i><em id="duskHP"></em></i><small id="duskWard"></small></div>
+    </section>
+    <nav>
+      <button class="round" data-action="observe" id="observe" aria-label="관전 모드" title="관전 모드 (V)" data-icon="eye"></button>
+      <button class="round" data-action="camera" id="camera" aria-label="시점 초기화" title="시점 초기화" data-icon="camera"></button>
+      <button class="round" data-action="audio" id="audio" aria-label="소리" title="소리"></button>
+      <button class="round" data-action="settings" id="settings" aria-label="설정과 리플레이" title="설정과 리플레이" data-icon="settings"></button>
+    </nav>
+  </header>
+  <div id="banner" hidden aria-live="polite"></div>
+  <footer>
+    <section id="roster" aria-label="아침 무리 동물"></section>
+    <div id="playback">
+      <button data-action="start" id="start" class="primary"><span data-icon="play"></span>전투 시작</button>
+      <div id="transport" hidden>
+        <button id="pause" data-action="pause" title="일시정지"></button>
+        <div id="rates" role="group" aria-label="전투 배속">
+          <button data-rate="1">1×</button><button data-rate="2">2×</button><button data-rate="4">4×</button>
+        </div>
+      </div>
+      <button id="stopReplay" data-action="exit" hidden>리플레이 종료</button>
+    </div>
+    <div id="tools">
+      <button id="records" class="sub" data-action="stats" title="전투 기록과 마법 계통도"><span data-icon="book"></span>전투 기록</button>
+      <button id="auto" class="sub" data-action="auto" aria-pressed="false" title="카드와 대상 자동 선택">자동 선택<i></i></button>
+    </div>
+  </footer>
+  <p id="toast" role="status"></p>
+  <section id="rewards" hidden aria-label="라운드 보상"></section>
+</main>
+<dialog id="panel" aria-labelledby="panelTitle"></dialog>
+<div id="loading"><img src="./icon.svg" alt=""><span>동물들을 들판으로 데려오는 중…</span></div>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

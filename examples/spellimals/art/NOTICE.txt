@@ -1,0 +1,10 @@
+Spellimals · art
+
+animals.glb, nature.glb, icon.svg and the synthesised voices were made for this
+example. Their sources are art/source/*.py, icon.svg and voices.ts.
+
+Ground surfaces · Poly Haven · CC0 1.0 · https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+Slope and shade are packed into one image.
+sand_03 · Charlotte Baglioni · https://polyhaven.com/a/sand_03
+gravel_stones · Amal Kumar · https://polyhaven.com/a/gravel_stones
