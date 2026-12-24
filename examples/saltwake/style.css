@@ -27,6 +27,9 @@ body {
   word-break: keep-all;
   user-select: none;
 }
+#screens {
+  display: contents;
+}
 body.playing {
   background: radial-gradient(ellipse at 50% 35%, #0c3c4e 0%, #05182a 72%);
   display: grid;

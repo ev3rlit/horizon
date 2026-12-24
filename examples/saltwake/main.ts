@@ -15,7 +15,10 @@ import './style.css'
 import { chimes } from './chimes'
 import { sea } from './sea'
 import { cover } from './cover'
-import { setupOrders } from './orders'
+import { linkFlow } from 'everlight-engine/ui'
+import { orderDesk, type OrderDesk } from './orders'
+import { types, voyage, type Target } from './voyage'
+import { mountScreens } from './screens'
 import { icon, type Glyph } from './glyphs'
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
@@ -31,23 +34,21 @@ const disabled = (name: string, off: boolean) => {
   const b = btn(name)
   if (b.disabled !== off) b.disabled = off
 }
-const guide = find<HTMLDialogElement>('#guide'),
-  ending = find<HTMLDialogElement>('#ending')
+const ending = find<HTMLDialogElement>('#ending')
 const slot = 'everlight.saltwake.harbor.v1'
 for (const el of document.querySelectorAll<HTMLElement>('[data-icon]'))
   el.innerHTML = icon(el.dataset.icon as Glyph)
 const sound = chimes(),
   page = cover(find('#cover'))
 let scene: ReturnType<typeof sea> | undefined
-let game: Harbor | undefined, menu: ReturnType<typeof setupOrders> | undefined
+let game: Harbor | undefined, desk: OrderDesk | undefined
 let speed = 1,
   clock = 0,
   prev = performance.now(),
   raf = 0
 let noticeUntil = 0,
   oldMode = '',
-  status = '',
-  selection = -1
+  status = ''
 try {
   btn('resume').hidden = !localStorage.getItem(slot)
 } catch {}
@@ -58,14 +59,47 @@ function toast(message: string) {
 }
 window.addEventListener('pointerdown', sound.unlock)
 window.addEventListener('keydown', sound.unlock)
-btn('book').onclick = () => guide.showModal()
+const flow = linkFlow(voyage, {
+  types,
+  commands: {
+    order(command: Order) {
+      const accepted = game!.order(command)
+      if (!accepted) toast('전장이 바뀌어 명령을 취소했습니다')
+      else if (command.op === 'ring') toast(waterway[command.lane] + ' · 역류')
+      else if (command.op === 'priority') toast('조준 순서를 바꿨습니다')
+      return accepted
+    },
+  },
+  onError: (problem) => console.error(problem),
+})
+const screens = mountScreens(id('screens'))
+const ordering = () => flow.read().visible.find((entry) => entry.screen === 'Order')
+const selected = () => {
+  const target = ordering()?.params as Target | undefined
+  return target && 'spot' in target ? target.spot : -1
+}
+let shown = flow.read()
+flow.subscribe(() => {
+  const view = flow.read(),
+    order = ordering()
+  const fresh = order && !shown.visible.some((entry) => entry.key === order.key)
+  const closed = view.visible.length < shown.visible.length
+  shown = view
+  screens.draw({ flow, view, desk, footer: find('footer') })
+  id('bridge').hidden = !!order
+  if (fresh) id('toast').hidden = true
+  if (closed && view.focus) id(view.focus).focus({ preventScroll: true })
+  status = ''
+  if (game) update(game)
+})
+btn('book').onclick = () => flow.send('GuideRequested', undefined, { focus: 'book' })
 btn('sound').onclick = () => {
   const on = sound.toggle()
   btn('sound').innerHTML = icon(on ? 'sound' : 'mute')
   btn('sound').setAttribute('aria-label', (btn('sound').title = on ? '소리 끄기' : '소리 켜기'))
 }
 btn('save').onclick = () => {
-  if (!game || game.terminal() || menu?.focus) return
+  if (!game || game.terminal() || ordering()) return
   if (game.state.phase === 'sailing') game.pause()
   try {
     localStorage.setItem(slot, JSON.stringify(game.run.snapshot()))
@@ -74,46 +108,20 @@ btn('save').onclick = () => {
     toast('저장하지 못했어요 · 브라우저 저장 공간 확인')
   }
 }
-function close(message?: string) {
-  const spot = selection
-  const order = menu?.focus?.order
-  menu?.clear()
-  selection = -1
-  id('orders').hidden = true
-  id('bridge').hidden = false
-  if (message) toast(message)
-  if (spot >= 0) btn('reef-' + spot).focus({ preventScroll: true })
-  else if (order?.op === 'ring') btn(order.lane).focus({ preventScroll: true })
-  status = ''
-  if (game) update(game)
+function select(target: Target) {
+  if (!game || game.terminal()) return
+  const focus = 'spot' in target ? 'reef-' + target.spot : target.lane
+  flow.send('TargetSelected', target, { focus })
 }
-function select(o: Order) {
-  if (!game || game.terminal() || guide.open || !menu) return
-  selection = o.op === 'ring' ? -1 : o.spot
-  menu.open(o)
-  id('orders').hidden = false
-  id('bridge').hidden = true
-  id('toast').hidden = true
-  status = ''
-  update(game)
-}
-function pick(spot: number) {
-  const t = game?.towerAt(spot)
-  if (menu?.focus && selection === spot) {
-    close()
-    return
-  }
-  select(t ? { op: 'upgrade', spot, id: t.id } : { op: 'build', spot, kind: 'bolt' })
-}
+const pick = (spot: number) => select({ spot })
 function toll(lane: Lane) {
-  if (!game || menu?.focus) return
-  const command: Order = { op: 'ring', lane }
-  const blocked = game.quote(command).reason
+  if (!game || ordering()) return
+  const blocked = game.quote({ op: 'ring', lane }).reason
   if (blocked) toast(blocked)
-  else select(command)
+  else select({ lane })
 }
 function start() {
-  if (!game || game.terminal() || menu?.focus || guide.open) return
+  if (!game || game.terminal() || flow.read().held) return
   if (game.state.phase === 'plan') game.start()
   else game.pause()
   clock = 0
@@ -142,7 +150,6 @@ const plots = reefs.map((p, i) => {
 })
 function leave() {
   game?.run.dispose()
-  menu?.clear()
   sound.reset()
   scene?.reset()
 }
@@ -158,15 +165,13 @@ function enter(next: Harbor) {
   leave()
   game = next
   ending.close()
-  menu = setupOrders(game, id('orders'), close)
+  desk = orderDesk(game)
   speed = 1
   clock = 0
   oldMode = ''
-  status = ''
-  selection = -1
   noticeUntil = 0
   label(btn('speed'), '×1')
-  close()
+  flow.reset()
   id('toast').hidden = true
 }
 btn('new').onclick = () => enter(harbor())
@@ -186,23 +191,23 @@ btn('again').onclick = () => enter(harbor(undefined, game!.state.seed))
 btn('other').onclick = () => enter(harbor(undefined, (game!.state.seed % 999999) + 1))
 ending.oncancel = (e) => e.preventDefault()
 function focusOrder() {
-  if (!menu?.focus) return
+  if (!ordering()) return
   const primary = btn('confirm')
-  const selected = id('orders').querySelector<HTMLButtonElement>('[aria-pressed="true"]')
-  const target = primary.disabled ? (selected ?? btn('cancel')) : primary
+  const picked = id('orders').querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+  const target = primary.disabled ? (picked ?? btn('cancel')) : primary
   target.focus({ preventScroll: true })
 }
 window.addEventListener('keydown', (e) => {
   if (e.repeat && (e.code === 'Space' || e.code === 'Enter')) e.preventDefault()
-  if (e.repeat || e.metaKey || e.altKey || e.ctrlKey || guide.open) return
+  if (e.repeat || e.metaKey || e.altKey || e.ctrlKey || flow.top().screen === 'Guide') return
   if (ending.open) return
   if (!game) {
     if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) btn('new').click()
     return
   }
   const digit = Number(e.key)
-  if (menu?.focus) {
-    if (e.code === 'Escape') close()
+  if (ordering()) {
+    if (e.code === 'Escape') flow.back()
     else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault()
       btn('confirm').click()
@@ -249,7 +254,8 @@ function update(h: Harbor) {
   const s = h.state,
     planning = s.phase === 'plan',
     stopped = s.phase === 'paused'
-  const available = !menu?.focus
+  const selection = selected(),
+    available = !ordering()
   const stats = [h.run.tick, s.phase, h.light.commitVersion, selection, available].join()
   if (stats === status) return
   status = stats
@@ -343,7 +349,7 @@ function frame(now: number) {
   if (!game) page.draw(now / 1000)
   else {
     const s = game.state
-    if (!menu?.focus && !guide.open && s.phase === 'sailing') {
+    if (!flow.read().held && s.phase === 'sailing') {
       clock += dt * speed
       while (clock + 1e-8 >= stepSeconds && s.phase === 'sailing') {
         game.tick()
@@ -359,7 +365,8 @@ function frame(now: number) {
       if (e.kind === 'arrival') toast('등대 돌파 · 불빛 −' + e.value)
     }
     if (now >= noticeUntil) hidden(id('toast'), true)
-    scene!.draw(game, now / 1000, events, menu?.focus)
+    const drafted = ordering()
+    scene!.draw(game, now / 1000, events, drafted && desk!.at(drafted).focus)
     update(game)
   }
   raf = requestAnimationFrame(frame)
@@ -368,6 +375,7 @@ raf = requestAnimationFrame(frame)
 function dispose() {
   cancelAnimationFrame(raf)
   leave()
+  screens.dispose()
   scene?.dispose()
   page.dispose()
   sound.dispose()

@@ -13,7 +13,7 @@ const species = z.enum(Object.keys(hulls) as Hull[])
 const ship = z.strictObject({ id, lane: z.enum(lanes), d: z.number().nonnegative(), hull: species })
 const post = z.strictObject({ id, spot: count.max(reefs.length - 1), kind: z.enum(buildings),
   tier: z.literal([0, 1]), priority: z.enum(['near', 'strong']), tally: count })
-const orderSchema = z.discriminatedUnion('op', [
+export const orderSchema = z.discriminatedUnion('op', [
   ship.pick({ lane: true }).extend({ op: z.literal('ring') }),
   post.pick({ spot: true, kind: true }).extend({ op: z.literal('build') }),
   post.pick({ spot: true, id: true }).extend({ op: z.enum(['priority', 'upgrade', 'sell']) }),

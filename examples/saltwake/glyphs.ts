@@ -1,4 +1,4 @@
-const forms = {
+export const forms = {
   light: '<path d="m6 20 2-10h8l2 10M6 10h12M9 10V5h6v5M7 5l5-3 5 3M3 8h2m14 0h2M4 21h16M9 15h6"/>',
   silver:
     '<ellipse cx="11" cy="10" rx="8" ry="7"/><path d="M4 14v2c2 6 14 5 16 0v-6M8 10l3-3 3 3-3 3z"/>',
