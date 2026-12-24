@@ -1,0 +1,28 @@
+{
+  "name": "everlight-evercast",
+  "standalone": "Evercast",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-engine": "node ../../scripts/web-game.mjs",
+    "predev": "npm run prepare-engine",
+    "dev": "vite --host 127.0.0.1 --port 5191 --strictPort",
+    "build": "node ../../scripts/web-game.mjs build",
+    "pretest": "npm run prepare-engine",
+    "test": "node --import tsx --test *.test.ts",
+    "prebalance": "npm run prepare-engine",
+    "balance": "node --import tsx balance.ts",
+    "prerestores": "npm run prepare-engine",
+    "restores": "node --import tsx restore.mjs",
+    "preverify": "npm run prepare-engine",
+    "verify": "node --import tsx verify.ts",
+    "readability": "node --import tsx readability.mjs",
+    "smoke": "node smoke.mjs",
+    "playtest": "node smoke.mjs --play",
+    "observe": "node observe.mjs"
+  },
+  "localNotices": [
+    "art/cinzel-LICENSE.txt",
+    "art/gowun-batang-LICENSE.txt"
+  ]
+}

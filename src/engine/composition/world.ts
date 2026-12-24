@@ -29,6 +29,7 @@ export type WorldPart =
 function section<K extends Key>(id: K) {
   return (value: Input[K]): Section<K> => ({ kind: 'section', id, value })
 }
+export const projection = section('projection')
 export const seed = section('seed')
 export const terrain = section('terrain')
 export const water = section('water')

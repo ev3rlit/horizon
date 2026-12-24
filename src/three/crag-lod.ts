@@ -1,3 +1,4 @@
+import { pixelScale } from './camera'
 import * as T from 'three/webgpu'
 import type { Boulder } from '../engine/rocks'
 import type { Vec3 } from '../engine/world'
@@ -56,8 +57,11 @@ export function projectedCrags(
   let lastScale = 0
   return {
     meshes: batches.flatMap((b) => b.meshes),
-    update(eye: Vec3, fov: number, height: number, tolerance: number, origin: T.Vector3) {
-      const scale = height / (2 * Math.tan((fov * Math.PI) / 360) * tolerance)
+    update(eye: Vec3, lens: number | T.OrthographicCamera, height: number, tolerance: number, origin: T.Vector3) {
+      const orthographic = typeof lens !== 'number'
+      const scale = orthographic
+        ? pixelScale(lens, height) / tolerance
+        : height / (2 * Math.tan((lens * Math.PI) / 360) * tolerance)
       const [x, y, z] = eye
       const moved = !lastOrigin.equals(origin)
       if (!moved && lastScale === scale && previous.x === x && previous.y === y && previous.z === z)
@@ -69,7 +73,7 @@ export function projectedCrags(
         let dirty = moved
         for (const rock of members) {
           const [a, b, c] = rock.center
-          const near = Math.sqrt((x - a) ** 2 + (y - b) ** 2 + (z - c) ** 2) - rock.radius
+          const near = orthographic ? 1 : Math.sqrt((x - a) ** 2 + (y - b) ** 2 + (z - c) ** 2) - rock.radius
           const tier = cragTier((scale * rock.diameter) / Math.max(near, 0.001), 1)
           if (tier !== rock.tier) {
             dirty = true

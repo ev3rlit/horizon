@@ -1,3 +1,4 @@
+import type { ViewCamera } from '../camera'
 import * as T from 'three/webgpu'
 import type { Geometry } from '../../engine/compile'
 import type { Frame } from '../../engine/time'
@@ -115,7 +116,7 @@ export function coastScene(
         formations: gate.reduce((n, g) => n + g.index!.count / 3, 0),
       }
     },
-    update(camera: T.PerspectiveCamera, height: number, frame: Frame, still = false) {
+    update(camera: ViewCamera, height: number, frame: Frame, still = false) {
       group.position.copy(origin).negate()
       scans.update(camera, height, origin, frame.render.rockPixelError ?? 1.2, still)
       beach?.update(camera, origin)

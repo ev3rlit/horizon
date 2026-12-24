@@ -1,3 +1,4 @@
+import type { ViewCamera } from './camera'
 import * as T from 'three/webgpu'
 import { materialReference, mix, normalMap, texture, uniform } from 'three/tsl'
 import {
@@ -272,7 +273,7 @@ export function sceneMaterials(
     denied = 0,
     closed = false
   function update(
-    camera: T.PerspectiveCamera,
+    camera: ViewCamera,
     height: number,
     now = performance.now(),
     still = false,
@@ -307,6 +308,7 @@ export function sceneMaterials(
         }
         bounds.applyMatrix4(obj.matrixWorld)
         const projected = (p: T.Vector3) => {
+          if ('top' in camera) return lens * bounds.radius
           const d = step.subVectors(p, origin).distanceTo(bounds.center)
           return (lens * bounds.radius) / Math.max(0.001, d - bounds.radius * 0.5)
         }

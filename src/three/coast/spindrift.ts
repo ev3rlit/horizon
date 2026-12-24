@@ -9,6 +9,7 @@ import {
   ivec2,
   mix,
   perspectiveDepthToViewZ,
+  orthographicDepthToViewZ,
   positionLocal,
   positionView,
   positionWorld,
@@ -97,7 +98,8 @@ export function spindrift(input: SeaInputs, day: Daylight, map: BreakerMap, sour
     // GPU depth textures are multisampled, use a single co-located tap
     // for the soft fade where the spray reaches an opaque rock.
     const opaque = textureLoad(source.depth, ivec2(screenCoordinate), 0).r
-    const behind = positionView.z.sub(perspectiveDepthToViewZ(opaque, cameraNear, cameraFar))
+    const viewZ = source.orthographic ? orthographicDepthToViewZ : perspectiveDepthToViewZ
+    const behind = positionView.z.sub(viewZ(opaque, cameraNear, cameraFar))
     const visible = smoothstep(0, 0.41, behind).mul(smoothstep(0.02, 0.45, positionWorld.y.sub(level)))
     const t = uv().sub(0.5)
     const puff = field(

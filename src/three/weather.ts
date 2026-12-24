@@ -1,3 +1,4 @@
+import type { ViewCamera } from './camera'
 import { cloudShadow } from './cloud-shadow'
 import * as T from 'three/webgpu'
 import {
@@ -696,7 +697,7 @@ export function highlandWeather(
     dome,
     atmosphere,
     sunlight,
-    update(frame: Frame, camera: T.PerspectiveCamera) {
+    update(frame: Frame, camera: ViewCamera) {
       const {
         mist: { height, radius, density },
         cloudBase,

@@ -43,6 +43,7 @@ export function directBatch(
   const lastOrigin = new T.Vector3(NaN, NaN, NaN)
   const coefficients = new T.Vector4()
   let lastScale = 0,
+    lastOrthographic = false,
     revision = -1,
     queued = false,
     closed = false
@@ -96,7 +97,7 @@ export function directBatch(
         pending: stream.stats.pending + Number(!!pending || revision !== stream.revision),
       }
     },
-    update(rows: Placement[], eye: T.Vector3, origin: T.Vector3, focal: number) {
+    update(rows: Placement[], eye: T.Vector3, origin: T.Vector3, focal: number, orthographic = false) {
       if (failure) throw failure
       if (!gpu || closed) return
       // These are survey-space planes. Express them in the same rebased
@@ -116,6 +117,7 @@ export function directBatch(
       const changed =
         turned ||
         revision !== gpu.stream.revision ||
+        lastOrthographic !== orthographic ||
         lastScale !== focal ||
         (focal !== 0 && !lastEye.equals(eye)) ||
         previous.length !== rows.length ||
@@ -124,8 +126,9 @@ export function directBatch(
       // cut changes. A rebase alone still has to upload new matrices.
       if (!changed && lastOrigin.equals(origin)) return
       lastOrigin.copy(origin)
-      gpu.submit(rows, eye, origin, focal)
+      gpu.submit(rows, eye, origin, focal, orthographic)
       if (changed) {
+        lastOrthographic = orthographic
         lastScale = focal
         lastEye.copy(eye)
         revision = gpu.stream.revision

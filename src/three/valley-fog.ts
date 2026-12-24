@@ -1,3 +1,4 @@
+import type { ViewCamera } from './camera'
 import * as T from 'three/webgpu'
 import {
   Fn,
@@ -54,6 +55,7 @@ export function valleyFog(
   const forward = uniform(new T.Vector3())
   const right = uniform(new T.Vector3())
   const up = uniform(new T.Vector3())
+  const parallel = uniform(0)
   const warp = uniform(new T.Vector4())
   const mirror = uniform(0)
     .setGroup(renderGroup)
@@ -68,7 +70,9 @@ export function valleyFog(
     const t = float(y).add(0.5).div(height).mul(warp.w).add(warp.z)
     const row = warp.x.add(t.div(warp.y.mul(t.abs()).oneMinus()))
     const sy = row.mul(2).oneMinus()
-    const ray = normalize(forward.add(right.mul(sx)).add(up.mul(sy))).toVar()
+    const offset = right.mul(sx).add(up.mul(sy))
+    const eye = start.add(offset.mul(parallel)).toVar()
+    const ray = normalize(forward.add(offset.mul(parallel.oneMinus()))).toVar()
     const sum = vec4(0).toVar()
     textureStore(target, uvec3(x, y, 0), sum)
     // Quadratic radial spacing gives extra resolution next to the river.
@@ -85,7 +89,7 @@ export function valleyFog(
       for (const tap of [1.5, 0.5]) {
         const d = end.sub(ds.mul(tap)).toVar()
         const weight = smoothstep(10200, mistLimit, d).oneMinus().mul(ds)
-        sum.addAssign(sample(start.add(ray.mul(d))).mul(weight))
+        sum.addAssign(sample(eye.add(ray.mul(d))).mul(weight))
       }
       textureStore(target, uvec3(x, y, i), sum)
     })
@@ -109,7 +113,7 @@ export function valleyFog(
       const sums = texture3D(field, vec3(x, y, z)).level(float(0))
       return reflected ? water.select(sums.zw, sums.xy) : sums.xy
     },
-    update(frame: Frame, camera: T.PerspectiveCamera, weather: readonly number[]) {
+    update(frame: Frame, camera: ViewCamera, weather: readonly number[]) {
       const { mist, pose } = frame
       const e = camera.projectionMatrix.elements
       const next = [
@@ -137,7 +141,9 @@ export function valleyFog(
         .applyQuaternion(camera.quaternion)
         .addScaledVector(right.value, e[8])
         .addScaledVector(up.value, e[9])
-      warp.value.set(...fogRows(forward.value.y, up.value.y, mist.radius))
+      parallel.value = 'top' in camera ? 1 : 0
+      if (parallel.value) warp.value.set(0, 0, 0, 1)
+      else warp.value.set(...fogRows(forward.value.y, up.value.y, mist.radius))
       inputs = undefined
       gpu.compute(program)
       inputs = next

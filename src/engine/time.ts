@@ -64,6 +64,7 @@ export function evaluate(world: World, seconds: number, manual?: Pose, playback?
   return {
     t,
     pose: manual ?? cameraAt(world.camera, t),
+    ...(world.projection && { projection: world.projection }),
     sun,
     drift: t * e.wind,
     snowLine: world.terrain.snowLine,

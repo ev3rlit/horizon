@@ -4213,6 +4213,47 @@
         "additionalProperties": false
       }
     },
+    "projection": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "perspective"
+            },
+            "fov": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 180
+            }
+          },
+          "required": [
+            "kind",
+            "fov"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "orthographic"
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "height"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
     "bookmarks": {
       "maxItems": 64,
       "type": "array",

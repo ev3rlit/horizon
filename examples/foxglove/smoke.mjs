@@ -1,8 +1,9 @@
 import { chromium } from 'playwright'
 import { strict as assert } from 'node:assert'
 import { createServer } from 'vite'
+import { PNG } from 'pngjs'
 import { join, resolve } from 'node:path'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const out = resolve(
@@ -97,6 +98,16 @@ try {
  import {createView} from './view.ts'
  import {createRun,choose,step} from './game.ts'
  const s=createRun(),v=createView(document.querySelector('canvas'))
+ window.testFrame = (n) => {
+   const run=createRun()
+   for(let i=0;i<n;i++){
+     run.effects.length=0
+     step(run,{x:Math.cos(i/111),z:Math.sin(i/111),dash:false})
+     while(run.mode==='choose')choose(run,run.choices[0])
+   }
+   v.draw(run,n/60,run.effects)
+ }
+
  for(let i=0;i<6300;i++){
    s.effects.length=0
    step(s,{x:Math.cos(i/111),z:Math.sin(i/111),dash:false})
@@ -111,6 +122,50 @@ try {
   await page.reload()
   await page.locator('[data-test-scene=boss]').waitFor()
   await capture('boss')
+  for (const [frame, width, height] of [
+    [0, 1280, 800],
+    [1441, 1280, 800],
+    [2345, 390, 844],
+    [4632, 1480, 480],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate((n) => {
+      dispatchEvent(new Event('resize'))
+      window.testFrame(n)
+    }, frame)
+    await capture('frame-' + frame)
+  }
+  if (process.env.FOXGLOVE_BASELINE) {
+    for (const name of ['boss', 'frame-0', 'frame-1441', 'frame-2345', 'frame-4632']) {
+      const decode = async (dir) => PNG.sync.read(await readFile(join(dir, name + '.png')))
+      const a = await decode(process.env.FOXGLOVE_BASELINE),
+        b = await decode(out)
+      assert.deepEqual([a.width, a.height], [b.width, b.height], name)
+      let changed = 0
+      for (let i = 0; i < a.data.length; i += 4)
+        if (a.data.readUInt32LE(i) !== b.data.readUInt32LE(i)) changed++
+      assert.equal(changed, 0, name + ' differs from the reference')
+      console.log(name, a.width, a.height, changed, 'pixels changed')
+    }
+  }
+  const colors = await page.evaluate(async () => (await import('/shader-probe.ts')).shaderProbe())
+  assert.deepEqual(colors, [
+    [255, 0, 0, 255],
+    [0, 255, 0, 255],
+    [255, 0, 0, 255],
+  ])
+  console.log('custom GLSL pixels verified', colors)
+  const failure = await page.evaluate(async () => {
+    const { shaderProbe } = await import('/shader-probe.ts')
+    try {
+      shaderProbe(true)
+    } catch (error) {
+      return error.data
+    }
+  })
+  assert.equal(failure?.code, 'scene.shaderCompile')
+  assert.deepEqual(failure.path, ['parts', 2])
+  assert.ok(failure.message.length > 0)
   assert.deepEqual(errors, [])
   console.log('desktop and portrait gameplay checks passed', out)
 } finally {

@@ -1,3 +1,4 @@
+import * as sc from '../src/engine/scene/index.ts'
 import { kernelExamples } from './semantic-kernel-schemas.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -731,6 +732,45 @@ reject('model', pair, 'singular scale', (doc) => {
 reject('model', pair, 'unknown primitive', (doc) => {
   doc.parts[1].parts[0].kind = 'unknown'
 })
+const vista = sc.scene(
+  sc.scene(sc.geometry('pair', pair), sc.material('wood', { shading: 'lambert' })),
+  sc.instances('trees', 'pair', 'wood', 80, { position: [0, 2, 0] }),
+  sc.camera('eye', { kind: 'orthographic', height: 10 }, { near: 0, far: 80 }),
+)
+accept('scene', vista, 'shared model in a composed 3D scene')
+reject('scene', vista, 'instance capacity must be positive', (doc) => {
+  doc.parts[1].capacity = 0
+})
+reject('scene', vista, 'one camera projection', (doc) => {
+  doc.parts[2].projection.fov = 50
+})
+reject('scene', vista, 'camera angles in radians', (doc) => {
+  doc.angle = 'degrees'
+})
+const canopy = sc.scene(
+  sc.shader(
+    'gust',
+    'wind',
+    sc.timeUniform('elapsed'),
+    sc.uniform('axis', 1, 0.2),
+    sc.textureUniform('mask', 'field'),
+  ),
+  sc.texture('field'),
+  sc.pbr('leaf', { shader: 'gust', metalness: 0, roughness: 0.8, aoMap: 'field' }),
+)
+accept('scene', canopy, 'program inputs and physical surface')
+reject('scene', canopy, 'invalid uniform name', (doc) => {
+  doc.parts[0].uniforms[0].name = 'a b'
+})
+reject('scene', canopy, 'empty vector', (doc) => {
+  doc.parts[0].uniforms[1].values = []
+})
+reject('scene', canopy, 'invalid roughness', (doc) => {
+  doc.parts[2].roughness = 1.1
+})
+reject('scene', canopy, 'unknown shading model', (doc) => {
+  doc.parts[2].shading = 'script'
+})
 accept('field', wind)
 const hillProfile = terrainSurface(height, quantity('m', 0.25))
 accept('surface', hillProfile, 'surface normal with a physical footprint')
@@ -782,6 +822,19 @@ for (const [name, source, group] of [
 for (const name of (await readdir('worlds')).filter((file) => /^\d+-.+\.json$/.test(file)).sort()) {
   accept('world', JSON.parse(await readFile('worlds/' + name, 'utf8')), name)
 }
+const mapWorld = JSON.parse(await readFile('worlds/00-rime.json', 'utf8'))
+mapWorld.projection = { kind: 'orthographic', height: 16 }
+accept('world', mapWorld, 'orthographic vertical span in metres')
+accept('world', { ...mapWorld, projection: { kind: 'perspective', fov: 60 } }, 'fixed perspective')
+reject('world', mapWorld, 'empty vertical span', (w) => {
+  w.projection.height = 0
+})
+reject('world', mapWorld, 'ambiguous projection', (w) => {
+  w.projection.fov = 60
+})
+reject('world', mapWorld, 'flat perspective', (w) => {
+  w.projection = { kind: 'perspective', fov: 180 }
+})
 kernelExamples(accept, reject)
 await testingExamples(accept, reject)
 const verifier = spawnSync('go', ['run', '-mod=readonly', '../../tests/check-schemas.go'], {

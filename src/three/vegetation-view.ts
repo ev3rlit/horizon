@@ -1,3 +1,4 @@
+import type { ViewCamera } from './camera'
 import * as T from 'three/webgpu'
 import type { Vec3 } from '../engine/world'
 
@@ -14,7 +15,7 @@ export function vegetationView(level: number | undefined) {
     level === undefined ? undefined : new T.Matrix4().makeScale(1, -1, 1).setPosition(0, 2 * level, 0)
   const bounds = new T.Box3()
   return {
-    align(camera: T.PerspectiveCamera, origin: T.Vector3) {
+    align(camera: ViewCamera, origin: T.Vector3) {
       camera.updateMatrixWorld()
       translation.makeTranslation(-origin.x, -origin.y, -origin.z)
       projection

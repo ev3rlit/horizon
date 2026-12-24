@@ -1,14 +1,26 @@
-import * as T from 'three'
+import { linearRGB } from '../../src/studio/swatch'
+import {
+  geometry,
+  texture,
+  pbr,
+  mesh,
+  scene,
+  instances,
+  shader,
+  timeUniform,
+  signalUniform,
+  textureUniform,
+  type SceneLeaf,
+  type SceneState,
+} from '../../src/engine/scene'
+import { grass } from './grass'
 import { hash, noise } from '../../src/engine/field-noise'
 import { smooth } from '../../src/engine/time'
-import { plane, rotate } from '../../src/engine/modeling'
-import { bake } from './geometry'
+import { plane, rotate, model, type ModelPart } from '../../src/engine/modeling'
 import { ball, branch, part, tip } from './models'
-import { meadow, shrines } from './rules'
+import { meadow, shrines, foxX, foxZ } from './rules'
 
 const circle = 2 * Math.PI
-const wind = { value: 0 },
-  fox = { value: new T.Vector2() }
 const edge = (x: number, z: number) => Math.hypot(x / meadow.x, z / meadow.z)
 function field(x: number, z: number) {
   const light = noise(x * 0.23, z * 0.23, 35) * 0.69 + noise(x * 0.59, z * 0.59, 67) * 0.31
@@ -22,45 +34,48 @@ function field(x: number, z: number) {
   const shade = smooth(0.83, 1.1, edge(x, z)) * 0.73 + 0.27 * smooth(0.73, 1, Math.hypot(x / 13, z / 9))
   return { light, patch, soil, shade }
 }
-const deep = new T.Color('#216449'),
-  fresh = new T.Color('#95d940'),
-  earth = new T.Color('#e7b875'),
-  cool = new T.Color('#154541')
+const deep = linearRGB('#216449'),
+  fresh = linearRGB('#95d940'),
+  earth = linearRGB('#e7b875'),
+  cool = linearRGB('#154541'),
+  gold = linearRGB('#d5ac34'),
+  teal = linearRGB('#168e8a')
 function turf(x: number, z: number) {
   const { light, patch, soil, shade } = field(x, z)
-  return deep
-    .clone()
-    .lerp(fresh, smooth(0.05, 0.93, light + 0.13 * patch))
-    .lerp(new T.Color('#d5ac34'), smooth(12, 31, -x) * 0.65)
-    .lerp(new T.Color('#168e8a'), smooth(10, 29, x) * 0.7)
-    .lerp(earth, soil)
-    .lerp(cool, shade)
+  const c = deep.slice()
+  function mix(other: number[], t: number) {
+    for (let i = 0; i < 3; i++) c[i] += (other[i] - c[i]) * t
+  }
+  mix(fresh, smooth(0.05, 0.93, light + 0.13 * patch))
+  mix(gold, smooth(12, 31, -x) * 0.65)
+  mix(teal, smooth(10, 29, x) * 0.7)
+  mix(earth, soil)
+  mix(cool, shade)
+  return { c, soil, patch }
 }
-function ground(scene: T.Scene) {
+function ground(parts: SceneLeaf[]) {
   // One shared ground map. RGB = linear pigment. Alpha = blade density.
   const n = 640,
-    data = new Uint8Array(n * n * 4)
+    data = new Uint8Array(n * n * 4),
+    surface = new Uint8Array(n * n * 4)
   for (let i = 0; i < n * n; i++) {
     const x = (((i % n) + 0.5) / n - 0.5) * 120,
       z = ((Math.floor(i / n) + 0.5) / n - 0.5) * 100
-    const c = turf(x, z),
-      { soil, patch } = field(x, z)
+    const { c, soil, patch } = turf(x, z)
+    // R = occlusion in dense tufts, G = roughness of grass vs. worn paths.
+    surface.set([255 - 22 * patch * (1 - soil), 244 - 56 * soil - 10 * patch, 0, 255], 4 * i)
     data.set(
-      [255 * c.r, 255 * c.g, 255 * c.b, 255 * (0.48 + patch * 0.51) * Math.max(0, 1 - soil * 1.5)],
+      [255 * c[0], 255 * c[1], 255 * c[2], 255 * (0.48 + patch * 0.51) * Math.max(0, 1 - soil * 1.5)],
       4 * i,
     )
   }
-  const atlas = new T.DataTexture(data, n, n)
-  atlas.magFilter = atlas.minFilter = T.LinearFilter
-  atlas.needsUpdate = true
-  const floor = new T.Mesh(
-    bake(rotate(-Math.PI / 2, 0, 0, plane(120, 100))),
-    new T.MeshLambertMaterial({ map: atlas }),
+  parts.push(
+    texture('atlas'),
+    texture('turfSurface'),
+    geometry('ground', model(rotate(-Math.PI / 2, 0, 0, plane(120, 100))), { flipV: true }),
+    pbr('soil', { map: 'atlas', aoMap: 'turfSurface', roughnessMap: 'turfSurface', aoIntensity: 0.55 }),
+    mesh('floor', 'ground', 'soil', { receiveShadow: true }),
   )
-  const uv = floor.geometry.attributes.uv
-  for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i))
-  floor.receiveShadow = true
-  scene.add(floor)
   const positions: number[] = [],
     rgb: number[] = [],
     normals: number[] = []
@@ -68,8 +83,8 @@ function ground(scene: T.Scene) {
   for (let i = 0; i < 3400; i++) {
     const x = hash(i, 0, 873) * 8,
       z = hash(i, 1, 873) * 8
-    const base = new T.Color().setScalar(0.58 + hash(i, 3, 314) * 0.26)
-    const top = new T.Color(1.1 + hash(i, 3, 873) * 0.55, 1.16 + hash(i, 3, 873) * 0.28, 0.94)
+    const base = 0.58 + hash(i, 3, 314) * 0.26
+    const top = [1.1 + hash(i, 3, 873) * 0.55, 1.16 + hash(i, 3, 873) * 0.28, 0.94]
     const height = 0.16 + hash(i, 4, 873) * 0.41
     for (let b = 0; b < 4; b++) {
       const a = hash(i, b, 113) * circle,
@@ -90,46 +105,50 @@ function ground(scene: T.Scene) {
         h,
         v + dz * h * 0.5,
       )
-      rgb.push(base.r, base.g, base.b, base.r, base.g, base.b, top.r, top.g, top.b)
+      rgb.push(base, base, base, base, base, base, ...top)
       for (let j = 0; j < 3; j++) normals.push(0, 1, 0)
     }
   }
-  const blades = new T.BufferGeometry()
-  for (const [name, array] of Object.entries({ position: positions, color: rgb, normal: normals }))
-    blades.setAttribute(name, new T.Float32BufferAttribute(array, 3))
-  const leaf = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-  leaf.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { wind, fox, atlas: { value: atlas } })
-    shader.vertexShader =
-      'uniform sampler2D atlas; uniform float wind; uniform vec2 fox;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `
-   vec3 transformed = position;
-   vec2 world = position.xz+modelMatrix[3].xz;
-   vec4 sampleField = texture2D(atlas,world/vec2(120.,100.)+0.5);
-   vColor.rgb*=sampleField.rgb;
-   transformed.y*=sampleField.a*sampleField.a;
-   float blade = transformed.y;
-   vec2 delta = world-fox;
-   float sway = sin(world.x*1.65+world.y*0.66-wind*2.3)+0.55*sin(world.x*3.2-wind*4.3);
-   transformed.x += blade*0.57*sway;
-   float push = 1.0-smoothstep(0.16,0.93,length(delta));
-   transformed.xz+=delta*push*blade*3.3;
-   transformed.y*=1.0-0.82*push;`,
-      )
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <normal_fragment_begin>',
-      '#include <normal_fragment_begin>\nnormal *= faceDirection;',
-    )
+  const blades = {
+    position: new Float32Array(positions),
+    color: new Float32Array(rgb),
+    normal: new Float32Array(normals),
   }
+  parts.push(
+    geometry('blades'),
+    shader(
+      'bend',
+      'grass',
+      textureUniform('atlas', 'atlas'),
+      timeUniform('wind'),
+      signalUniform('fox', 'm', foxX, foxZ),
+    ),
+    pbr('leaf', {
+      roughness: 0.94,
+      vertexColors: true,
+      doubleSided: true,
+      shader: 'bend',
+    }),
+  )
   for (let i = -7; i < 7; i++)
     for (let j = -6; j < 6; j++) {
-      const grass = new T.Mesh(blades, leaf)
-      grass.position.set(i * 8, 0, j * 8)
-      grass.receiveShadow = true
-      scene.add(grass)
+      parts.push(
+        mesh('grass' + parts.length, 'blades', 'leaf', {
+          position: [i * 8, 0, j * 8],
+          receiveShadow: true,
+        }),
+      )
     }
+  return {
+    assets: {
+      textures: new Map([
+        ['atlas', { width: n, height: n, data }],
+        ['turfSurface', { width: n, height: n, data: surface }],
+      ]),
+      geometry: new Map([['blades', blades]]),
+      shaders: new Map([['grass', grass]]),
+    },
+  }
 }
 function tree(seed: number, pine: boolean) {
   const pieces = [branch('#644134', [0, 0, 0], [0, 3.8, 0], 0.49)]
@@ -224,36 +243,27 @@ const shrine = [
   part('gem', '#43f6ea', [0, 3.02, 0], [0.288, 0.49, 0.29]),
 ]
 type Placement = [number, number, number, number]
-export function forest(scene: T.Scene) {
-  ground(scene)
-  const mat = new T.MeshLambertMaterial({ vertexColors: true })
-  const visible: ((x: number, z: number) => void)[] = []
-  function scatter(
-    parts: Parameters<typeof bake>[0],
-    places: Placement[],
-    shadow = true,
-    canopy = false,
-  ) {
-    const mesh = new T.InstancedMesh(bake(parts), mat, places.length)
-    mesh.castShadow = shadow
-    mesh.receiveShadow = true
-    mesh.frustumCulled = false
-    const o = new T.Object3D()
-    visible.push((cx, cz) => {
-      mesh.count = 0
+export function forest() {
+  const parts: SceneLeaf[] = []
+  const { assets } = ground(parts)
+  parts.push(pbr('foliage', { roughness: 0.87, vertexColors: true }))
+  const visible: ((state: SceneState, x: number, z: number) => void)[] = []
+  function scatter(pieces: ModelPart, places: Placement[], shadow = true, canopy = false) {
+    const id = 'forest' + visible.length
+    parts.push(
+      geometry(id, model(pieces)),
+      instances(id, id, 'foliage', places.length, { castShadow: shadow, receiveShadow: true }),
+    )
+    visible.push((state, cx, cz) => {
+      const batch = state.batch(id)
+      batch.clear()
       for (const [x, z, size, a] of places) {
         if (Math.abs(x - cx) > 23 || Math.abs(z - cz) > 20) continue
         // Sink foreground trees as the hero passes behind them.
         const reveal = canopy ? smooth(3, 6.5, Math.hypot(x - cx, z - cz - 2)) : 1
-        o.position.set(x, (reveal - 1) * size * 7.2, z)
-        o.rotation.y = a
-        o.scale.setScalar(size)
-        o.updateMatrix()
-        mesh.setMatrixAt(mesh.count++, o.matrix)
+        batch.push(x, (reveal - 1) * size * 7.2, z, size, size, size, 0, a)
       }
-      mesh.instanceMatrix.needsUpdate = true
     })
-    scene.add(mesh)
   }
   const trees: Placement[][] = [[], [], [], [], [], []]
   function plant(x: number, z: number, size: number, a: number, kind: number) {
@@ -347,13 +357,15 @@ export function forest(scene: T.Scene) {
   }
   let lastX = Infinity,
     lastZ = Infinity
-  return (t: number, p: Pick<T.Vector3, 'x' | 'z'>) => {
-    wind.value = t
-    fox.value.set(p.x, p.z)
-    if (Math.hypot(lastX - p.x, lastZ - p.z) > 0.035) {
-      lastX = p.x
-      lastZ = p.z
-      visible.forEach((update) => update(p.x, p.z))
-    }
+  return {
+    parts: scene(parts),
+    assets,
+    update(state: SceneState, p: { x: number; z: number }) {
+      if (Math.hypot(lastX - p.x, lastZ - p.z) > 0.035) {
+        lastX = p.x
+        lastZ = p.z
+        visible.forEach((update) => update(state, p.x, p.z))
+      }
+    },
   }
 }

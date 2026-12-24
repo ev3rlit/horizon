@@ -1,3 +1,4 @@
+import { projectionSchema } from './projection.js'
 import { limits, maxDetailSites, type Range } from './limits.js'
 import { fps, frameIndex } from './shot.js'
 import { findNodeAtLocation, parseTree, type ParseError } from 'jsonc-parser'
@@ -256,6 +257,7 @@ export const worldSchema = z
       .max(8)
       .optional(),
     camera,
+    projection: projectionSchema.optional(),
     bookmarks: z
       .array(
         pose.extend({

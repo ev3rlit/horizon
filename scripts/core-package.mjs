@@ -88,6 +88,7 @@ try {
             ['signals', 'signals'],
             ['physics', 'physics'],
             ['modeling', 'modeling'],
+            ['scene', 'scene'],
             ['audio', 'audio'],
             ['vfx', 'vfx'],
             ['inspection', 'inspection'],
@@ -126,6 +127,7 @@ try {
     'signals.ko.md',
     'physics.ko.md',
     'modeling.ko.md',
+    'scene.ko.md',
     'audio.ko.md',
     'vfx.ko.md',
     'inspection.ko.md',
@@ -186,7 +188,7 @@ try {
   await writeFile(
     join(root, 'README.md'),
     readme.replace(
-      /\]\(((?:composition|time-and-data)\.ko\.md|features\/declaration-api\/README\.md)\)/g,
+      /\]\(((?:composition|time-and-data|scene)\.ko\.md|features\/declaration-api\/README\.md)\)/g,
       '](docs/$1)',
     ),
   )

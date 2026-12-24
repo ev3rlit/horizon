@@ -1,3 +1,4 @@
+import type { ViewCamera } from './camera'
 import {coastAtlas,type Block} from './coast/atlas'
 import {daylight} from './coast/light'
 import {minerals} from './coast/minerals'
@@ -31,6 +32,7 @@ import {
   attribute,
   Fn,
   cameraPosition,
+  cameraWorldMatrix,
   color,
   dot,
   exp,
@@ -89,8 +91,9 @@ export function shading(
   const p = samplePosition.add(origin)
   const absoluteEye = cameraPosition.add(origin)
   const delta = positionWorld.sub(cameraPosition),
-    distance = delta.length(),
-    ray = normalize(delta)
+    parallel = world.projection?.kind === 'orthographic',
+    ray = parallel ? cameraWorldMatrix.mul(vec4(0, 0, -1, 0)).xyz : normalize(delta),
+    distance = parallel ? dot(delta, ray).max(0) : delta.length()
   const mu = dot(ray, sun).saturate()
   const glow = solar.mul(pow(mu, 9).mul(0.35).add(pow(mu, 70).mul(0.95)))
   const scatter = horizon.mul(0.76).add(glow.mul(0.9))
@@ -689,7 +692,7 @@ export function shading(
       ? Promise.all([surfaceLayer?.ready, gravel.ready]).then(() => {})
       : surfaceLayer?.ready,
     setContacts: surfaceLayer?.setContacts,
-    update(frame: Frame, offset: T.Vector3, camera: T.PerspectiveCamera) {
+    update(frame: Frame, offset: T.Vector3, camera: ViewCamera) {
       coast?.update(frame.t)
       gravel?.update(frame)
       palette.update(frame.pigments)

@@ -1,1 +1,6 @@
+export { compose, defineFeature } from '../composition/dsl.js'
+export * from './schema.js'
+export * from './compile.js'
+export * from './state.js'
+export * from './shader.js'
 export { define, ref, place, load, unload, post, type Definition } from '../declaration/scene.js'

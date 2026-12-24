@@ -34,6 +34,8 @@ console.log(geometry.terrain.indices.length / 3, geometry.sections.length)
 
 [사막과 산맥의 배치 예제](features/ta/landscape-guide.ko.md)는 `terrainProbe(geometry.terrain, x, z)`의 `shelter`, `runoff`, `windShadow`를 사용합니다. 제공되지 않은 속성은 생략합니다. 직접 `generateParts`를 호출할 때 식생만 바꾸면 `windShadow`, 너덜만 바꾸면 `shelter`와 `runoff`를 기존 지형의 위치·위상과 함께 넘깁니다. 편집기의 `terrain.probe`도 같은 보간 결과를 사용합니다.
 
+[3D 씬 가이드](scene.ko.md)에서 모델과 재질을 공유하고 게임 신호로 카메라와 캐릭터를 움직이는 방법을 설명합니다. `everlight-engine/scene`에서 씬을 컴파일하고 렌더러 없이 상태를 검사할 수 있습니다.
+
 이 패키지는 네이티브 코드와 Three.js를 포함하지 않습니다. 3D 화면이 필요하면 전체 소스의 `src/three` 구현을 참고하세요.
 
 ## 지형 분석
@@ -65,6 +67,23 @@ console.log(terrainProbe(terrain, x, z))
 기본 경로는 721개 표본, 최소 지면 간격 5.679 m입니다. `terrainProbe`는 해당 지형 삼각형의 세 꼭짓점, 지면 높이 `bed`, 면 경사 `slope`(도), 수평 최장 변 `span`(m)을 반환합니다. 높이만 필요하면 `surfaceAt(terrain, x, z)`를 씁니다. 로드가 완료된 런타임에서는 `runtime.terrain.probe(x,z)`, `bed(x,z)`, `floor(x,z)`로 현재 지형을 조회할 수 있습니다. `floor`는 물과 지면 중 높은 쪽을 선택합니다. 월드를 교체한 뒤에는 새 `runtime.terrain`을 사용하세요.
 
 데스크톱의 촬영 위치 이동과 같은 동작은 `runtime.placeCamera(x, z, 1.7)`로 시작합니다. 적용 후 `runtime.draw()`를 호출합니다. 표고 범위는 두 축 각각 ±16,000 m입니다. 자료 배포에는 패키지의 `worlds/relief/NOTICE.txt`를 포함해 출처와 가공 고지를 유지해야 합니다.
+
+### 카메라 투영
+
+월드에 `projection`을 생략하면 각 키프레임의 세로 시야각 `fov`를 보간합니다. 고정 렌즈는 카메라의 위치·주시점 트랙과 독립적으로 합성합니다. 기존 버전 1 월드의 키프레임과 북마크에는 계속 `fov`를 저장합니다. 고정 렌즈를 제거하면 이 값이 다시 적용됩니다.
+
+```js
+import { compileProjection, orthographic, override, perspective, projection, world } from 'everlight-engine/core'
+
+const overhead = world('Overhead', w, projection(orthographic(16)))
+const portrait = world('Portrait', overhead, override(projection(orthographic(10))))
+const close = world('Close', overhead, override(projection(perspective(35))))
+const gate = compileProjection(overhead.projection, 16 / 9, { near: 0.1, far: 100 })
+```
+
+위 예시의 `w`는 투영 방식이 지정되지 않은 기존 월드입니다. 월드 JSON에서 `"projection": { "kind": "orthographic", "height": 16 }`은 세로 16m를 뜻합니다. 가로 길이는 세로 길이와 화면비의 곱이며 카메라로부터의 거리에 영향을 받지 않습니다. `perspective(35)`는 세로 시야각 35°를 뜻합니다. 시야각은 0° 초과 180° 미만입니다.
+
+`compileProjection`은 화면비와 클리핑 거리(m)를 검증하고 로컬 −Z 방향의 대칭 투영 범위를 반환합니다. 직교 투영에서는 가까운 면의 거리로 0도 쓸 수 있습니다. 먼 면은 항상 가까운 면보다 멀어야 합니다. 오류를 데이터로 처리하려면 `compileProjectionResult`를 사용합니다. 월드의 투영 방식을 바꿀 때는 `runtime.load(next, true)`로 새 렌더링 단계를 준비합니다. 화면 크기가 바뀌면 같은 렌즈를 새 화면비로 다시 계산합니다.
 
 ### 긴 이동 경로에 맞춘 삼각형 분포
 

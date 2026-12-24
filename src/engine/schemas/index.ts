@@ -35,6 +35,7 @@ import { measureSchema, measureKindSchema } from '../units/index.js'
 import { signalsSchema, signalEditSchema } from '../signals/schema.js'
 import { musicSchema, soundtrackSchema } from '../audio/schema.js'
 import { controllerSchema } from '../physics/schema.js'
+import { sceneSchema } from '../scene/schema.js'
 import { modelSchema } from '../modeling/schema.js'
 import { audioGraphSchema } from '../audio/routing.js'
 import { vfxSchema, emissionSchema } from '../vfx/schema.js'
@@ -84,7 +85,6 @@ const shared = (...args: Parameters<typeof type>) => ({ ...type(...args), refere
 const declarations = {
   world: type(worldSchema),
   game: type(gameSchema),
-  replay: type(replaySchema),
   connection: type(connectionSchema),
   expansion: type(expansionHistorySchema, 'game.expansion'),
   compilation: type(compilationReportSchema, 'game.compilation'),
@@ -94,6 +94,7 @@ const declarations = {
   telemetryOptions: type(telemetryOptionsSchema),
   telemetry: type(telemetryReportSchema, 'game.telemetry'),
   cause: type(causeReportSchema, 'game.cause'),
+  replay: type(replaySchema),
   recording: type(recordingSchema),
   batch: type(eventBatchSchema, 'batch'),
   delivery: type(deliveryReportSchema),
@@ -124,12 +125,13 @@ const declarations = {
   testReport: type(testReportSchema, 'testReport'),
   trials: type(trialsSchema, 'trials'),
   trialReport: type(trialReportSchema),
-  measure: type(measureSchema, ...measureKindSchema.options),
   trialSchedule: type(trialScheduleSchema, 'trials.schedule'),
+  measure: type(measureSchema, ...measureKindSchema.options),
   signals: type(signalsSchema, 'signals'),
-  controller: type(controllerSchema, 'controller'),
   signalEdit: type(signalEditSchema),
+  controller: type(controllerSchema, 'controller'),
   model: type(modelSchema, 'model3d'),
+  scene: type(sceneSchema, 'scene3d'),
   audioGraph: type(audioGraphSchema, 'audioGraph'),
   music: type(musicSchema, 'music'),
   soundtrack: type(soundtrackSchema, 'soundtrack'),

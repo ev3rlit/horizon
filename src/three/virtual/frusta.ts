@@ -1,3 +1,4 @@
+import type { ViewCamera } from '../camera'
 import * as T from 'three/webgpu'
 
 // Geometry pages are in absolute survey space. Test both the primary view
@@ -15,8 +16,10 @@ export function pageFrusta(waterLevel?: number) {
   const planes = reflected ? [...view.planes, ...reflection.planes] : view.planes
   return {
     eye,
+    orthographic: false,
     planes,
-    update(camera: T.PerspectiveCamera, origin: T.Vector3) {
+    update(camera: ViewCamera, origin: T.Vector3) {
+      this.orthographic = 'top' in camera
       camera.updateMatrixWorld()
       eye.copy(camera.position).add(origin)
       clip

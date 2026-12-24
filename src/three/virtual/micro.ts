@@ -189,6 +189,7 @@ export function microRocks(
       focal: number,
       view: T.Frustum,
       reflected?: T.Frustum,
+      orthographic = false,
     ) {
       if (failure) throw failure
       if (closed) return
@@ -199,7 +200,7 @@ export function microRocks(
       stats.levels.fill(0)
       for (const rock of objects) {
         const range = rock.center.distanceTo(eye)
-        const pixels = (focal * rock.diameter) / Math.max(range - rock.radius, 0.1 * rock.diameter)
+        const pixels = (focal * rock.diameter) / (orthographic ? 1 : Math.max(range - rock.radius, 0.1 * rock.diameter))
         if (pixels < settings.pixelError * 20) continue
         sphere.center.copy(rock.center)
         sphere.radius = rock.radius + settings.amplitude * rock.diameter

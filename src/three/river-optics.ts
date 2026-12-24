@@ -13,6 +13,7 @@ import {
   min,
   mix,
   perspectiveDepthToViewZ,
+  orthographicDepthToViewZ,
   positionView,
   positionWorld,
   refract,
@@ -30,7 +31,7 @@ export const riverLayer = 5
 
 // The HDR target is also the refraction source. Only a stage that uses this
 // effect needs a shader-readable depth texture. WebGL resolves it on unbind.
-export function riverSource(gpu: T.WebGPURenderer) {
+export function riverSource(gpu: T.WebGPURenderer, orthographic = false) {
   const depth = new T.DepthTexture(1, 1, T.FloatType)
   const target = new T.RenderTarget(1, 1, {
     type: T.HalfFloatType,
@@ -42,6 +43,7 @@ export function riverSource(gpu: T.WebGPURenderer) {
     depth,
     samples: gpu.coordinateSystem === T.WebGPUCoordinateSystem ? Math.max(gpu.samples, 1) : 1,
     reversed: gpu.reversedDepthBuffer,
+    orthographic,
   }
 }
 export type RiverSource = ReturnType<typeof riverSource>
@@ -119,7 +121,8 @@ export function riverOptics(
       depth = closest(depth, textureLoad(source.depth, pixel, i).r)
     return depth
   }
-  const linear = (d: Scalar) => perspectiveDepthToViewZ(d, cameraNear, cameraFar).negate()
+  const viewZ = source.orthographic ? orthographicDepthToViewZ : perspectiveDepthToViewZ
+  const linear = (d: Scalar) => viewZ(d, cameraNear, cameraFar).negate()
   const eyeHeight = cameraPosition.y.sub(positionWorld.y).max(0)
   const z = positionView.z.negate().max(0.0001)
   const scene = linear(raw(ivec2(screenCoordinate)))
@@ -127,7 +130,8 @@ export function riverOptics(
   // pitched camera. A negative value means dry foreground, not a shallow bed.
   // A grazing view through a shallow bar can hit the opposite bank. Bound
   // the initial estimate by the bed directly beneath the surface triangle.
-  const depth = scene.sub(z).mul(eyeHeight).div(z).clamp(0, 32).min(bedDepth)
+  const slope = ray.y.negate().max(0)
+  const depth = (source.orthographic ? scene.sub(z).mul(slope) : scene.sub(z).mul(eyeHeight).div(z)).clamp(0, 32).min(bedDepth)
   const direction = refract(ray, normal, 1 / ior)
   const down = direction.y.negate().max(0.1)
   const viewDirection = cameraViewMatrix.mul(vec4(direction, 0)).xyz
@@ -137,7 +141,8 @@ export function riverOptics(
     const clip = start.add(delta.mul(d))
     const w = clip.w.max(0.0001)
     const uv = clip.xy.div(w).mul(vec2(0.5, -0.5)).add(0.5)
-    return { w, uv }
+    // Parallel rays have constant clip W. Keep view depth for the bed test.
+    return { w: source.orthographic ? z.sub(viewDirection.z.mul(d).div(down)) : w, uv }
   }
   function footprint(uv: T.Node<'vec2'>) {
     const p = uv.mul(screenSize).sub(0.5)
@@ -162,11 +167,13 @@ export function riverOptics(
   // then intersects an inclined bed in a single correction.
   const trial = project(depth)
   const probe = footprint(trial.uv)
-  const initial = scene.sub(z).div(scene).max(0)
-  const residual = probe.center.sub(trial.w).div(probe.center)
+  const initial = (source.orthographic ? scene.sub(z) : scene.sub(z).div(scene)).max(0)
+  const residual = source.orthographic ? probe.center.sub(trial.w) : probe.center.sub(trial.w).div(probe.center)
   const ratio = initial.div(initial.sub(residual).max(0.000001)).clamp(0.35, 2.25)
   const trialEdge = min(trial.uv, trial.uv.oneMinus()).mul(screenSize)
-  const submerged = probe.nearest.mul(eyeHeight.add(depth)).greaterThan(eyeHeight.mul(trial.w))
+  const submerged = source.orthographic
+    ? depth.add(probe.nearest.sub(trial.w).mul(slope)).greaterThan(0)
+    : probe.nearest.mul(eyeHeight.add(depth)).greaterThan(eyeHeight.mul(trial.w))
   const corrected = depth.mul(ratio).min(32)
   const { w, uv } = project(corrected)
   const edge = min(uv, uv.oneMinus()).mul(screenSize)
@@ -176,7 +183,9 @@ export function riverOptics(
   // Validate all four texels used by the bilinear color tap. Test against
   // the surface on the *new* ray, not the depth of the original pixel.
   const { nearest } = footprint(uv)
-  const hit = eyeHeight.add(corrected).mul(nearest.div(w)).sub(eyeHeight)
+  const hit = source.orthographic
+    ? corrected.add(nearest.sub(w).mul(slope))
+    : eyeHeight.add(corrected).mul(nearest.div(w)).sub(eyeHeight)
   // A discontinuity or an off-screen hit fades to undistorted transmission.
   // Do not lerp UVs across a foreground object.
   const error = hit.sub(corrected).abs().div(corrected.add(0.05))

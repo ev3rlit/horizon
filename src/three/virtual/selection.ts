@@ -22,6 +22,7 @@ export function selectCut(
   scale: number,
   focalOverError: number,
   prefetch = false,
+  orthographic = false,
 ) {
   const active = new Map<number, Cluster>()
   const point = new T.Vector3()
@@ -34,7 +35,7 @@ export function selectCut(
   for (const group of variant.groups) {
     const [x, y, z, radius] = group.sphere
     point.set(x, y, z).applyMatrix4(transform)
-    const near = Math.max(0.001, point.distanceTo(eye) - radius * scale)
+    const near = orthographic ? 1 : Math.max(0.001, point.distanceTo(eye) - radius * scale)
     const ratio = (group.error * scale * focalOverError) / near
     if (ratio <= 1 || !group.parents.every((id) => active.has(id))) continue
     // Visible requests have ratio > 1 and always outrank speculation.

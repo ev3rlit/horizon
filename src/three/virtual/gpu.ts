@@ -204,6 +204,7 @@ export function gpuPages(
   const indirect = storage(args, 'uint', 4).toAtomic()
   const visible = storage(results, 'uvec4', capacity * clusterLimit)
   const lens = uniform(new T.Vector4())
+  const parallel = uniform(0)
   const planes = clip?.map((plane) => uniform(plane))
   // Test both the main and reflection frusta in the same rebased space.
   function inView(center: T.Node<'vec3'>, radius: T.Node<'float'>) {
@@ -244,7 +245,7 @@ export function gpuPages(
       const b = sphere.element(page).toVar()
       const c = world.element(obj).mul(vec4(b.xyz, 1)).xyz
       const d = uintBitsToFloat(info.w) as unknown as T.Node<'float'>
-      const near = max(0.001, distance(c, lens.xyz).sub(b.w.mul(d)))
+      const near = select(parallel.equal(1), float(1), max(0.001, distance(c, lens.xyz).sub(b.w.mul(d))))
       const error = uintBitsToFloat(meta.element(h.add(4))) as unknown as T.Node<'float'>
       const ratio = select(lens.w.equal(0), float(1e5), error.mul(d).mul(lens.w).div(near)).toVar()
       let refine = ratio.greaterThan(1)
@@ -434,7 +435,7 @@ export function gpuPages(
     heap: heap.array.byteLength,
     allocated: used.reduce((s, a) => s + a.array.byteLength, 0),
   }
-  function submit(rows: Placement[], eye: T.Vector3, origin: T.Vector3, focalOverError: number) {
+  function submit(rows: Placement[], eye: T.Vector3, origin: T.Vector3, focalOverError: number, orthographic = false) {
     if (rows.length > capacity || closed) throw Error('Invalid DAG instance count')
     const m = matrices.array,
       o = objects.array
@@ -459,6 +460,7 @@ export function gpuPages(
       slots.needsUpdate = true
       version = stream.revision
     }
+    parallel.value = Number(orthographic)
     lens.value.set(eye.x - origin.x, eye.y - origin.y, eye.z - origin.z, focalOverError)
     renderer.compute(reset)
     if (rows.length) {

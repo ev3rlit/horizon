@@ -52,6 +52,7 @@ export function materialKey(world: World) {
   } = world
   return JSON.stringify([
     profile,
+    world.projection,
     world.terrain.elevation?.focus,
     world.terrain.elevation?.alpine ? [world.terrain.elevation.id, world.seed] : null,
     world.terrain.elevation?.alpine?.turfDepth !== undefined,

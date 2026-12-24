@@ -212,7 +212,7 @@ export class LeafBatch extends T.InstancedMesh {
     this.boundingSphere!.radius += sway + this.liftMargin
   }
 
-  updateVisibility(eye: T.Vector3, scale: number, reach?: number) {
+  updateVisibility(eye: T.Vector3, scale: number, reach?: number, orthographic = false) {
     if (!this.boundingSphere) this.computeBoundingSphere()
     const { center, radius } = this.boundingSphere!
     const x = center.x - eye.x,
@@ -222,7 +222,7 @@ export class LeafBatch extends T.InstancedMesh {
     const limit = radius + 2 * this.maxTuftRadius * scale
     const planar = x * x + z * z
     this.visible =
-      planar <= limit * limit &&
+      (orthographic ? 2 * this.maxTuftRadius * scale >= 1 : planar <= limit * limit) &&
       (reach === undefined || planar + (center.y - eye.y) ** 2 <= (radius + reach) ** 2)
   }
 }

@@ -1,3 +1,4 @@
+import type { ViewCamera } from '../camera'
 import * as T from 'three/webgpu'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Ground } from '../../engine/adaptive'
@@ -210,7 +211,7 @@ export function shingle(
   ]
   for (const b of bands) parent.add(b.mesh)
   return {
-    update(camera: T.PerspectiveCamera, origin: T.Vector3) {
+    update(camera: ViewCamera, origin: T.Vector3) {
       views.update(camera, origin)
       transform.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       for (const b of bands) b.update(views.eye.x, views.eye.y, views.eye.z, views, transform)

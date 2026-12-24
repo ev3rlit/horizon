@@ -1,3 +1,5 @@
+import { applyProjection, createCamera } from './camera'
+import { compileProjection, perspective } from '../engine/projection'
 import { sceneMaterials } from './material-streaming'
 import { collectMaterialMaps } from './material-sources'
 import { materialWorld } from '../engine/material-policy'
@@ -305,7 +307,10 @@ export class ThreeRenderer implements Renderer {
     const fields = new Set<T.Texture>()
     let streams: ReturnType<typeof sceneMaterials>
     const scene = new T.Scene(),
-      camera = new T.PerspectiveCamera(50, 1, clipping.near, clipping.far)
+      camera = createCamera(compileProjection(world.projection ?? perspective(50), 1))
+    let lastAspect = 1,
+      lastNear: number = clipping.near,
+      lastFov = 50
     const origin = new T.Vector3(),
       eye = new T.Vector3(),
       targetPoint = new T.Vector3(),
@@ -362,7 +367,7 @@ export class ThreeRenderer implements Renderer {
     // A dry variant or a bed without the shore layer has no river pass.
     const river =
       passes?.waterRefraction && world.water?.shoreDepth !== undefined
-        ? riverSource(this.gpu)
+        ? riverSource(this.gpu, 'top' in camera)
         : undefined
     const casters = passes?.grassBlades !== false || passes?.turfRelief !== false
     const gravelShadows = passes?.gravelRelief && passes.layeredMaterials && world.water
@@ -553,29 +558,35 @@ export class ThreeRenderer implements Renderer {
           this.scale = render.resolution
           this.resize(this.width, this.height)
         }
-        camera.aspect = this.width / this.height
-        camera.fov = pose.fov
+        const aspect = this.width / this.height
+        const fov = world.projection?.kind === 'perspective' ? world.projection.fov : pose.fov
         const [x, y, z] = pose.eye
-        camera.near = clipping.near
-        if (surveyed && Math.max(Math.abs(x), Math.abs(z)) <= 16000) {
+        let near: number = clipping.near
+        if ('fov' in camera && surveyed && Math.max(Math.abs(x), Math.abs(z)) <= 16000) {
           const floor = Math.max(surfaceAt(drawingTerrain, x, z), world.water?.level ?? -Infinity)
-          camera.near = groundNear(y - floor, camera.fov, camera.aspect)
-          if(coast)camera.near=Math.min(camera.near, Math.max(.015,(y-floor)*.125))
+          near = groundNear(y - floor, fov, aspect)
+          if (coast) near = Math.min(near, Math.max(0.015, (y - floor) * 0.125))
           if (mountain) {
             // Low photographic positions may be just above a raised
             // cushion. Leave room for blades that lean towards the lens.
             const top = frame.turfDepth * 1.28 + frame.grassHeight * 1.36
-            camera.near = Math.min(camera.near, Math.max(0.034, (y - floor - top) * 0.184))
+            near = Math.min(near, Math.max(0.034, (y - floor - top) * 0.184))
             // A 34 mm clip can cut a curled blade twice, leaving a
             // detached tip in extreme close-ups. Keep conventional depth
             // precision over the mountain range on fallback devices.
             if (world.render.passes?.grassColonies && this.gpu.reversedDepthBuffer) {
               const gap = y - floor - frame.turfDepth * 1.44
-              camera.near = Math.min(camera.near, Math.max(0.006, gap * 0.32))
+              near = Math.min(near, Math.max(0.006, gap * 0.32))
             }
           }
         }
-        camera.updateProjectionMatrix()
+        if (lastAspect !== aspect || lastNear !== near || ('fov' in camera && lastFov !== fov)) {
+          const lens = world.projection ?? perspective(fov)
+          applyProjection(camera, compileProjection(lens, aspect, { near, far: clipping.far }))
+          lastAspect = aspect
+          lastNear = near
+          lastFov = fov
+        }
         eye.set(...pose.eye)
         cell.set(originAxis(eye.x), originAxis(eye.y), originAxis(eye.z))
         const moved = !cell.equals(origin)

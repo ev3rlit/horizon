@@ -1,6 +1,6 @@
 # 모델을 질의하고 다시 합성하기
 
-[관계](relations.ko.md) · [실행 계획](compiler-and-runtime.ko.md)
+[관계](relations.ko.md) · [선언형 집계와 반응형 질의](../aggregation/README.md) · [실행 계획](compiler-and-runtime.ko.md)
 
 질의는 대상 스키마 또는 필요한 컴포넌트, 필터, 관계 경로, 투영, 정렬, 범위와 기준 시점을 갖는 읽기 전용 선언이다. 결과의 타입과 읽는 필드·관계·공간 인덱스를 분석할 수 있어야 한다.
 

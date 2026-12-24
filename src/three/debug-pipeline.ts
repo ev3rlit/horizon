@@ -1,3 +1,4 @@
+import type { ViewCamera } from './camera'
 import * as T from 'three/webgpu'
 import { float, ivec2, screenCoordinate, textureLoad, uniform, vec3, vec4 } from 'three/tsl'
 import type { Frame } from '../engine/time'
@@ -36,7 +37,7 @@ export function supportedView(view: Inspection, level: number, support: DebugSup
 // sample depth and attributes describe the same surface, including on WebGL.
 export function debugPipeline(
   gpu: T.WebGPURenderer,
-  camera: T.PerspectiveCamera,
+  camera: ViewCamera,
   origin: T.Vector3,
   visibility: RenderPass<Frame>,
   renderScene: () => void,
@@ -85,7 +86,9 @@ export function debugPipeline(
       const coord = ivec2(screenCoordinate.div(2 ** level))
       const raw = textureLoad(depthAt(level), coord).r
       const z = gpu.reversedDepthBuffer ? raw : raw.oneMinus()
-      const distance = near.mul(far).div(z.mul(far.sub(near)).add(near))
+      const distance = 'fov' in camera
+        ? near.mul(far).div(z.mul(far.sub(near)).add(near))
+        : far.sub(z.mul(far.sub(near)))
       const grey = distance.add(1).log2().div(far.add(1).log2())
       return vec4(vec3(grey), 1)
     }

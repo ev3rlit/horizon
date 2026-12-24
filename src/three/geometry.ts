@@ -1,3 +1,4 @@
+import { pixelScale, type ViewCamera } from './camera'
 import {coastScene} from './coast/scene'
 import { screeCover } from '../engine/scree'
 import { trailWear } from '../engine/trail'
@@ -456,7 +457,7 @@ export function geometry(
     rebase() {
       if (current) position(current)
     },
-    visibility(camera: T.PerspectiveCamera, rasterHeight: number, frame: Frame, eager = false) {
+    visibility(camera: ViewCamera, rasterHeight: number, frame: Frame, eager = false) {
       coast?.update(camera,rasterHeight,frame,eager)
       this.terrainPages?.update(camera, rasterHeight, origin, eager)
       scans?.update(camera, rasterHeight, origin, frame.render.rockPixelError!, eager)
@@ -472,7 +473,7 @@ export function geometry(
       if (frame.render.rockPixelError !== undefined)
         current?.projected?.update(
           frame.pose.eye,
-          camera.fov,
+          'fov' in camera ? camera.fov : camera,
           rasterHeight,
           frame.render.rockPixelError,
           origin,
@@ -481,12 +482,14 @@ export function geometry(
       current?.grass?.update(frame, rasterHeight, origin, camera)
       if (current) clips.get(current.land)?.(camera, origin)
       if (!current?.plants.length) return
-      const scale = projectionScale(camera.fov, camera.aspect, rasterHeight)
+      const scale = 'fov' in camera
+        ? projectionScale(camera.fov, camera.aspect, rasterHeight)
+        : pixelScale(camera, rasterHeight)
       const reach = materials.grass?.turf ? materials.grass.reach.value.z : undefined
       for (const mesh of current.plants) {
         if (current.grass && (!frame.cover || world.render.passes?.grassBlades === false))
           mesh.visible = false
-        else mesh.updateVisibility(camera.position, scale, reach)
+        else mesh.updateVisibility(camera.position, scale, reach, 'top' in camera)
       }
     },
     pick(camera: T.Camera, x: number, y: number) {

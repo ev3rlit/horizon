@@ -17,17 +17,18 @@ import type { Scalar, V2 } from './light'
 // plane, inverse view depth is affine and opposing horizon slopes cancel.
 // Only positive concavity survives. Reject disjoint silhouettes rather
 // than drawing a dark contour around sea stacks and the water surface.
-export function beachOcclusion(source: RiverSource) {
+export function beachOcclusion(source: RiverSource, orthographic = false) {
   const lens = uniform(1)
   const correction = uniform(0)
   const zNear = uniform(1)
   const depth = (q: V2) => {
     const d = textureLoad(source.depth, ivec2(q.clamp(vec2(0), screenSize.sub(1))), 0).r
-    return (source.reversed ? d : d.oneMinus()).add(correction).max(1e-9)
+    const z = source.reversed ? d : d.oneMinus()
+    return orthographic ? z : z.add(correction).max(1e-9)
   }
   const visibility = Fn(() => {
     const center = depth(screenCoordinate)
-    const metres = lens.mul(screenSize.y).div(center)
+    const metres = orthographic ? lens.mul(screenSize.y) : lens.mul(screenSize.y).div(center)
     let sum: Scalar = float(0)
     for (const [length, angle, weight] of [
       [2.4, 0, 0.47],
@@ -52,14 +53,14 @@ export function beachOcclusion(source: RiverSource) {
         sum = sum.add(bend.mul(weight / 3))
       }
     }
-    return mix(float(1), sum.mul(-1.07).exp(), smoothstep(8, 57, zNear.div(center)).oneMinus())
+    return mix(float(1), sum.mul(-1.07).exp(), smoothstep(8, 57, orthographic ? zNear.sub(center.mul(correction)) : zNear.div(center)).oneMinus())
   })()
   return {
     visibility,
-    update(near: number, far: number, fov: number) {
-      zNear.value = near
-      correction.value = near / (far - near)
-      lens.value = 1 / (2 * Math.tan((fov * Math.PI) / 360))
+    update(near: number, far: number, scale: number) {
+      zNear.value = orthographic ? far : near
+      correction.value = orthographic ? far - near : near / (far - near)
+      lens.value = orthographic ? scale * (far - near) : scale
     },
   }
 }

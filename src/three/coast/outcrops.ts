@@ -1,3 +1,4 @@
+import { pixelScale, type ViewCamera } from '../camera'
 import { coastTextureMiB } from '../../engine/material-policy'
 import * as T from 'three/webgpu'
 import type { World } from '../../engine/world'
@@ -135,11 +136,11 @@ function batch(
       active.length = 0
       for (const { bounds, row, width } of items) {
         if (!views.intersects(bounds)) continue
-        if (width * focal < 2.75 * bounds.distanceToPoint(views.eye)) continue
+        if (width * focal < 2.75 * (views.orthographic ? 1 : bounds.distanceToPoint(views.eye))) continue
         if (detail && !options?.debug) {
           const pixels = width * focal * (views.primary(bounds) ? 1 : 0.5)
           const footprint = (eye: T.Vector3) =>
-            pixels / Math.max(width * 0.25, bounds.distanceToPoint(eye))
+            views.orthographic ? pixels : pixels / Math.max(width * 0.25, bounds.distanceToPoint(eye))
           visible = Math.max(visible, footprint(views.eye))
           if (motion) {
             ahead = Math.max(ahead, footprint(motion.ahead))
@@ -154,7 +155,7 @@ function batch(
         fixed.visible = !!fixed.count
         fixed.instanceMatrix.needsUpdate = true
       }
-      direct?.update(active, views.eye, origin, mode === 'full' ? 0 : focal / error)
+      direct?.update(active, views.eye, origin, mode === 'full' ? 0 : focal / error, views.orthographic)
       return detail?.request(visible, ahead, soon, invalidate)
     },
     get stats() {
@@ -238,14 +239,14 @@ export function outcrops(
     ready: Promise.all(batches.map((b) => b.ready)),
     beach: (map: BreakerMap) => batches.forEach((b) => b.beach(map, world.water!.level)),
     update(
-      camera: T.PerspectiveCamera,
+      camera: ViewCamera,
       height: number,
       origin: T.Vector3,
       error: number,
       still: boolean,
     ) {
       views.update(camera, origin)
-      const focal = height / (2 * Math.tan((camera.fov * Math.PI) / 360))
+      const focal = pixelScale(camera, height)
       const now = performance.now()
       const motion = !still ? predict?.(views.eye, now) : undefined
       const requests: ScanDemand[] = []

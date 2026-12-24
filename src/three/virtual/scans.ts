@@ -1,3 +1,4 @@
+import { pixelScale, type ViewCamera } from '../camera'
 import { mipBytes } from '../../engine/texture-budget'
 import { scanBudget, type ScanDemand } from './scan-budget'
 import * as T from 'three/webgpu'
@@ -184,7 +185,7 @@ function outcrop(
       proxy.position.copy(center).sub(origin)
       fixed?.position.copy(proxy.position)
       const visible = views.intersects(bounds)
-      direct?.update(visible ? instances : [], views.eye, origin, lens)
+      direct?.update(visible ? instances : [], views.eye, origin, lens, views.orthographic)
       if (stream && distance) {
         const meters = visible ? distance(views.eye) : Infinity
         const tier = visible && !(direct && settings.debug) ? scanTier(meters, requested) : 'off'
@@ -262,7 +263,7 @@ export function surveyScans(
       return sites.map((s) => s.stats)
     },
     update(
-      camera: T.PerspectiveCamera,
+      camera: ViewCamera,
       height: number,
       origin: T.Vector3,
       error: number,
@@ -273,7 +274,7 @@ export function surveyScans(
       // ordinary rocks' quality. The stream still honours the slot budget.
       const tolerance = settings.scans?.pixelError ?? error
       const lens =
-        tolerance === 0 ? 0 : height / (2 * Math.tan((camera.fov * Math.PI) / 360) * tolerance)
+        tolerance === 0 ? 0 : pixelScale(camera, height) / tolerance
       const now = performance.now()
       const forecast = motion?.(views.eye, now)
       const requests: ScanDemand[] = []

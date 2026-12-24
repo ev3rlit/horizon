@@ -1,4 +1,6 @@
 import { test } from 'node:test'
+import { createHash } from 'node:crypto'
+import { animateFox, flashes, hudValues } from './presentation'
 import assert from 'node:assert/strict'
 import { choose, createRun, dashDelay, reroll, step, type Run } from './game'
 import { meadow, plan, shrines, upgrades, type Skill } from './rules'
@@ -46,8 +48,7 @@ test('ready, pause, and level choices freeze the simulation; dash respects coold
 test('each shrine pays once, draws unique cards, and supports rerolling without spending XP', () => {
   const s = fixture()
   for (const w of shrines) {
-    s.hero.x = w.x
-    s.hero.z = w.z
+    s.stats.place(w.x, w.z)
     step(s, idle)
     assert.equal(s.mode, 'choose')
     assert.equal(new Set(s.choices).size, 3)
@@ -72,7 +73,7 @@ test('ice doubles chain damage and thorns pair with wisps for a quicker dash', (
   const target = { ...createRun().enemies[0], x: 2, z: 0, hp: 50 }
   s.enemies = [target]
   for (const k of ['ice', 'chain', 'thorn', 'wisp'] as const) learn(s, k)
-  s.fire = 2
+  s.stats.send('bolt')
   target.burn = 2
   step(s, idle)
   assert.equal(target.hp, 28)
@@ -87,9 +88,9 @@ test('shield absorbs one hit; comet waits before impact and is triggered by nova
   for (const k of ['comet', 'nova', 'shell'] as const) learn(s, k)
   s.seeds.push({ x: 0, z: 0, vx: 0, vz: 0, life: 1 })
   s.enemies = [{ ...createRun().enemies[0], x: 6, z: 0, hp: 34 }]
-  s.fire = 4
-  s.pulse = 0
-  s.meteor = 20
+  s.stats.advance(60)
+  s.stats.send('bolt')
+  s.stats.send('comet')
   step(s, idle)
   assert.equal(s.stats.read('hp'), 100)
   assert.equal(s.blocked, false)
@@ -100,27 +101,77 @@ test('shield absorbs one hit; comet waits before impact and is triggered by nova
 })
 test('the fifth wave spawns one boss, telegraphs the slam and fires radial shots', () => {
   const s = fixture()
-  s.frame = 96 * 60 - 1
+  s.stats.advance(96 * 60 - 1)
   s.wave = 3
   for (let i = 0; i < 145; i++) step(s, idle)
   assert.equal(s.enemies.filter((e) => e.kind === 'elder').length, 1)
   assert.ok(s.warning > 0)
   assert.ok(s.seeds.length >= 10)
 })
+test('the engine clock, HUD and simulation share one run and reject terminal restarts', () => {
+  const s = fixture()
+  s.stats.advance(1439)
+  assert.equal(s.stats.read('wave'), 0)
+  step(s, { ...idle, x: 1, dash: true })
+  const values = hudValues(s)
+  assert.equal(values['Fox.wave'], 1)
+  assert.equal(values['Fox.frame'], 1440)
+  assert.equal(values['Fox.cooldown'], dashDelay(s))
+  assert.equal(s.stats.run.tick, 24_000_000)
+  s.stats.send('hurt', 30)
+  assert.equal(hudValues(s)['Fox.healthRatio'], 0.7)
+  s.mode = 'loss'
+  s.mode = 'play'
+  step(s, idle)
+  assert.equal(s.mode, 'loss')
+  assert.equal(s.frame, 1440)
+})
+test('the ranged behavior selects aimed, radial and enraged patterns', () => {
+  const { stats } = createRun()
+  assert.deepEqual(stats.aim('bud', 12), { count: 1, speed: 6.3, reload: 3.4 })
+  assert.equal(stats.aim('elder', 700).count, 10)
+  assert.equal(stats.aim('elder', 699).count, 16)
+  assert.equal(stats.aim('bud', 1).count, 1)
+})
+test('clip and effect curves reproduce the gait, flash size and expiry', () => {
+  const gait = animateFox(105, true)
+  assert.ok(Math.abs(gait.stride - Math.sin(105 * 16)) < 1e-10)
+  assert.equal(animateFox(0.1, false).stride, 0)
+  const pulse = flashes.get('spark')!
+  const middle = pulse.sample(0.2)
+  assert.ok(middle.ok)
+  assert.equal(middle.value.layers[0].radius, 0.038)
+  assert.equal(middle.value.layers[0].opacity, 0.5)
+  const end = pulse.sample(0.4)
+  assert.ok(end.ok)
+  assert.equal(end.value.layers.length, 0)
+})
 function play(moving: boolean) {
+  const effects = createHash('sha256')
   const s = createRun()
   s.mode = 'play'
   for (let i = 0; i < 10000 && s.mode === 'play'; i++) {
     step(s, moving ? { x: Math.cos(i / 111), z: Math.sin(i / 111), dash: false } : idle)
     while ((s as Run).mode === 'choose') choose(s, s.choices[0])
+    effects.update(JSON.stringify(s.effects))
     s.effects.length = 0
   }
   for (const k of Object.keys(upgrades) as Skill[]) assert.ok(s.stats.read(k) <= upgrades[k].max)
-  return { mode: s.mode, frame: s.frame, kills: s.stats.read('kills') }
+  return { mode: s.mode, frame: s.frame, kills: s.stats.read('kills'), effects: effects.digest('hex') }
 }
 test('fixed-seed full runs: standing still is lethal, moving can win reproducibly', () => {
-  assert.equal(play(false).mode, 'loss')
+  assert.deepEqual(play(false), {
+    mode: 'loss',
+    frame: 4135,
+    kills: 168,
+    effects: '4f357c2297951156e7b860290fe4bb7139e646efe73406b65fe11af7accacfe3',
+  })
   const win = play(true)
-  assert.equal(win.mode, 'victory')
+  assert.deepEqual(win, {
+    mode: 'victory',
+    frame: 7069,
+    kills: 368,
+    effects: '5d6d7764445107e7208d2c2f37919f1c768a99cd19575605dad8a5ec163b88c3',
+  })
   assert.deepEqual(play(true), win)
 })

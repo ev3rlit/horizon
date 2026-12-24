@@ -1,3 +1,4 @@
+import { pixelScale, type ViewCamera } from '../camera'
 import * as T from 'three/webgpu'
 import type { Batch as DirectBatch } from './direct'
 import type { World } from '../../engine/world'
@@ -84,7 +85,7 @@ export function virtualCrags(
     group,
     stats,
     update(
-      camera: T.PerspectiveCamera,
+      camera: ViewCamera,
       height: number,
       tolerance: number,
       origin: T.Vector3,
@@ -92,7 +93,8 @@ export function virtualCrags(
       full?: Map<number, Cluster[]>,
     ) {
       camera.updateMatrixWorld()
-      const scale = height / (2 * Math.tan((camera.fov * Math.PI) / 360) * tolerance)
+      const orthographic = 'top' in camera
+      const scale = pixelScale(camera, height) / tolerance
       eye.copy(camera.position).add(origin)
       clip
         .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
@@ -116,7 +118,7 @@ export function virtualCrags(
       serial++
       stats.rocks = stats.detailed = stats.clusters = stats.triangles = stats.batches = 0
       pages?.begin(full)
-      micro?.update(objects, eye, origin, scale * tolerance, view, mirror ? reflection : undefined)
+      micro?.update(objects, eye, origin, scale * tolerance, view, mirror ? reflection : undefined, orthographic)
       detailed.length = 0
       for (const batch of batches.values()) batch.items.length = 0
       for (const rock of objects) {
@@ -128,7 +130,7 @@ export function virtualCrags(
         sphere.radius = rock.radius
         if (pages && moving && ahead.intersectsSphere(sphere)) {
           const px =
-            (scale * rock.diameter) / Math.max(0.001, rock.center.distanceTo(predicted) - rock.radius)
+            (scale * rock.diameter) / (orthographic ? 1 : Math.max(0.001, rock.center.distanceTo(predicted) - rock.radius))
           if (cragTier(px, 1) >= 2)
             selectCut(
               pages,
@@ -138,10 +140,11 @@ export function virtualCrags(
               rock.diameter,
               scale,
               true,
+              orthographic,
             )
         }
         if (!view.intersectsSphere(sphere) && (!mirror || !reflection.intersectsSphere(sphere))) continue
-        const px = (scale * rock.diameter) / Math.max(0.001, rock.center.distanceTo(eye) - rock.radius)
+        const px = (scale * rock.diameter) / (orthographic ? 1 : Math.max(0.001, rock.center.distanceTo(eye) - rock.radius))
         let tier = cragTier(px, 1)
         if (direct && tier >= 2) {
           if (detailed.length < direct.capacity) {
@@ -159,7 +162,7 @@ export function virtualCrags(
         const cut =
           tier < 2 || !pages
             ? undefined
-            : selectCut(pages, pages.archive.variants[variant], rock.matrix, eye, rock.diameter, scale)
+            : selectCut(pages, pages.archive.variants[variant], rock.matrix, eye, rock.diameter, scale, false, orthographic)
         const key = variant + '/' + (cut ? 'c' + cut.key : 'p' + tier)
         let batch = batches.get(key)
         if (!batch) {
@@ -180,7 +183,7 @@ export function virtualCrags(
         }
       }
       pages?.end()
-      direct?.update(detailed, eye, origin, scale)
+      direct?.update(detailed, eye, origin, scale, orthographic)
       for (const [key, batch] of batches) {
         const { items } = batch
         let mesh = batch.mesh

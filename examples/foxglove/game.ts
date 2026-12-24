@@ -1,10 +1,13 @@
 import { connectForest, type Enemy } from './combat'
+import { sweepSphere } from '../../src/engine/domains/physics'
+import { executionOrder } from '../../src/engine/composition/graph'
 import { hash } from '../../src/engine/field-noise'
 import {
   plan,
-  guardian,
+  modes,
+  type Mode,
+  hz,
   creatures,
-  dashCooldown,
   heroStats,
   meadow,
   shrines,
@@ -41,8 +44,14 @@ export type Effect = Point & {
     | 'loss'
   value: number
 }
-export type Mode = 'ready' | 'play' | 'pause' | 'choose' | 'victory' | 'loss'
+export type { Mode } from './rules'
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
+// Keep the original fixed-step contact policy. Test the endpoint so a bullet
+// overlapping several creatures respects their stable spawn order.
+function touches(p: Point, radius: number, target: Point, size: number) {
+  const at = [p.x, 0, p.z] as const
+  return !!sweepSphere(at, at, radius, [target.x, 0, target.z], size)
+}
 const tau = 2 * Math.PI
 const start: [Species, number, number][] = [
   ['imp', -4.3, -2.4],
@@ -89,29 +98,58 @@ export function restoreRun(snapshot: unknown, compiled = plan) {
   }
 }
 function connect(stats: ReturnType<typeof heroStats>, seed?: number) {
-  const heroState = () => stats.run.processor(guardian)
-  const state = connectForest(
-    stats.run,
-    Object.defineProperties(
-      { stats, effects: [] as Effect[] },
-      Object.fromEntries(
-        Object.keys(stats.run.processor(guardian)).map((name) => {
-          const fields = stats.run.processor(guardian)
-          const key = name as keyof typeof fields
-          return [
-            name,
-            {
-              enumerable: true,
-              get: () => fields[key],
-              set: (v: never) => {
-                fields[key] = v
-              },
-            },
-          ]
-        }),
-      ),
-    ) as { stats: typeof stats; effects: Effect[] } & ReturnType<typeof heroState>,
-  )
+  const hero = {
+    get x() {
+      return stats.read('x')
+    },
+    get z() {
+      return stats.read('z')
+    },
+    get angle() {
+      return stats.read('heading')
+    },
+    get walking() {
+      return stats.read('walking') === 1
+    },
+    get immune() {
+      return stats.read('immune')
+    },
+    get dash() {
+      return stats.read('dash')
+    },
+    get cooldown() {
+      return stats.read('cooldown')
+    },
+  }
+  const state = connectForest(stats.run, {
+    hero,
+    stats,
+    get mode(): Mode {
+      return modes[stats.read('mode')]
+    },
+    set mode(mode: Mode) {
+      stats.enter(mode)
+    },
+    get frame() {
+      return stats.read('frame')
+    },
+    get rerolls() {
+      return stats.read('rerolls')
+    },
+    get round() {
+      return stats.read('round')
+    },
+    get vacuum() {
+      return stats.read('vacuum')
+    },
+    get blocked() {
+      return !!stats.read('blocked')
+    },
+    get streak() {
+      return stats.read('streak')
+    },
+    effects: [] as Effect[],
+  })
   if (seed === undefined) return state
   state.seed = seed
   for (const [kind, x, z] of start) spawn(state, kind, { x, z })
@@ -164,43 +202,29 @@ function draft(s: Run, reroll = false) {
 }
 export function reroll(s: Run) {
   if (s.mode !== 'choose' || s.rerolls < 1) return
-  s.rerolls--
-  s.round++
+  s.stats.send('reroll')
   draft(s, true)
 }
-export const dashDelay = (s: Run) =>
-  dashCooldown * (s.stats.read('wisp') && s.stats.read('thorn') ? 0.6 : 1)
+export const dashDelay = (s: Run) => s.stats.read('dashDelay')
 export function choose(s: Run, k: Skill) {
   if (s.mode !== 'choose' || !s.choices.includes(k)) return
   s.stats.send(`learn${k}`)
-  s.stats.send('heal', k === 'heart' ? 40 : 3)
   s.mode = 'play'
   s.choices = []
-  s.hero.immune = Math.max(s.hero.immune, 0.55)
   draft(s)
 }
 function move(s: Run, input: Input) {
   const h = s.hero
-  h.cooldown = Math.max(0, h.cooldown - tick)
-  h.immune = Math.max(0, h.immune - tick)
-  h.dash = Math.max(0, h.dash - tick)
-  h.walking = Math.hypot(input.x, input.z) > 0.1
-  if (h.walking && !h.dash) h.angle = Math.atan2(input.x, input.z)
+  const walking = Math.hypot(input.x, input.z) > 0.1
+  const heading = walking && !h.dash ? Math.atan2(input.x, input.z) : h.angle
   if (input.dash && !h.cooldown) {
-    h.cooldown = dashDelay(s)
-    h.dash = 0.16
-    h.immune = 0.32
+    s.stats.send('dash')
     emit(s, 'dash', h)
   }
-  const speed = h.dash ? 21 : h.walking ? 4.65 * (1 + s.stats.read('magnet') * 0.1) : 0
-  h.x += Math.sin(h.angle) * speed * tick
-  h.z += Math.cos(h.angle) * speed * tick
-  const scale = Math.max(1, Math.hypot(h.x / meadow.x, h.z / meadow.z))
-  h.x /= scale
-  h.z /= scale
+  s.stats.move(heading, walking)
 }
 function nearby(s: Run, index: number) {
-  let a = hash(index, Math.floor(s.frame / 60), s.seed) * tau
+  let a = hash(index, Math.floor(s.frame / hz), s.seed) * tau
   for (let i = 0; i < 10; i++, a += 2.4) {
     const x = s.hero.x + Math.cos(a) * 12,
       z = s.hero.z + Math.sin(a) * 10.6
@@ -210,8 +234,8 @@ function nearby(s: Run, index: number) {
 }
 function director(s: Run) {
   const time = s.frame * tick
-  if (s.wave + 1 < waves.length && time >= waves[s.wave + 1].at) {
-    s.wave++
+  if (s.wave !== s.stats.read('wave')) {
+    s.wave = s.stats.read('wave')
     emit(s, 'wave', s.hero, s.wave + 1)
     if (s.wave === waves.length - 1) {
       spawn(s, 'elder', nearby(s, s.serial))
@@ -228,14 +252,11 @@ function director(s: Run) {
 function hurt(s: Run, amount: number) {
   if (s.hero.immune > 0) return
   if (s.blocked) {
-    s.blocked = false
-    s.ward = 13 - 2 * s.stats.read('shell')
-    s.hero.immune = 0.65
+    s.stats.send('block')
     emit(s, 'block', s.hero)
     return
   }
   s.stats.send('hurt', amount)
-  s.hero.immune = 0.72
   emit(s, 'hurt', s.hero, amount)
   if (!s.stats.read('hp')) {
     s.mode = 'loss'
@@ -243,19 +264,16 @@ function hurt(s: Run, amount: number) {
   }
 }
 function volley(s: Run, e: Enemy, angle: number) {
-  const boss = e.kind === 'elder'
-  const count = boss ? (e.hp < creatures.elder.hp / 2 ? 16 : 10) : 1
-  const speed = boss ? 5.7 : 6.3
+  const { count, speed, reload } = s.stats.aim(e.kind, e.hp)
   for (let j = 0; j < count; j++) {
     const a = angle + (j * tau) / count
     s.seeds.push({ x: e.x, z: e.z, vx: Math.sin(a) * speed, vz: Math.cos(a) * speed, life: 2.7 })
   }
-  e.reload = boss ? 1.87 : 3.4
+  e.reload = reload
 }
 function pursue(s: Run) {
   const h = s.hero,
     time = s.frame * tick
-  if (s.stats.read('shell') && (s.ward -= tick) <= 0) s.blocked = true
   for (let i = 0; i < s.enemies.length; i++) {
     const e = s.enemies[i],
       c = creatures[e.kind]
@@ -287,7 +305,7 @@ function pursue(s: Run) {
       b.x -= dx * push
       b.z -= dz * push
     }
-    if (dist(e, h) < c.radius + 0.34) hurt(s, c.damage * (e.elite ? 2 : 1))
+    if (touches(e, c.radius, h, 0.34)) hurt(s, c.damage * (e.elite ? 2 : 1))
     if (e.kind === 'elder') {
       if (time >= s.nextSlam) {
         s.target = { x: h.x, z: h.z }
@@ -304,7 +322,7 @@ function pursue(s: Run) {
     b.x += b.vx * tick
     b.z += b.vz * tick
     b.life -= tick
-    if (dist(b, h) < 0.59) {
+    if (touches(b, 0.25, h, 0.34)) {
       hurt(s, 16)
       return false
     }
@@ -316,7 +334,7 @@ export function orbit(s: Run, i: number) {
   return { x: s.hero.x + Math.cos(angle) * 2.15, z: s.hero.z + Math.sin(angle) * 2.15 }
 }
 function hit(s: Run, e: Enemy, damage: number, push: number, spell: Skill) {
-  const power = Math.round(damage * (1 + 0.35 * s.stats.read('power')))
+  const power = Math.round(damage * s.stats.read('damageScale'))
   const applied = s.combat.strike(e, power, spell, s.hero)
   const ratio = (push / Math.max(dist(s.hero, e), 0.01)) * (e.kind === 'elder' ? 0.06 : 1)
   e.x += (e.x - s.hero.x) * ratio
@@ -324,9 +342,7 @@ function hit(s: Run, e: Enemy, damage: number, push: number, spell: Skill) {
   emit(s, 'spark', e, applied)
   if (e.hp > 0) return
   s.stats.send('defeat')
-  s.streak++
-  s.streakTime = 2.2
-  if (e.elite) s.vacuum = 3
+  if (e.elite) s.stats.send('elite')
   if (e.kind === 'elder') {
     s.mode = 'victory'
     s.warning = 0
@@ -337,7 +353,7 @@ function hit(s: Run, e: Enemy, damage: number, push: number, spell: Skill) {
   }
   emit(s, 'burst', e)
 }
-function spells(s: Run, rate: number) {
+function spells(s: Run) {
   const {
     hero: h,
     stats: { read },
@@ -348,19 +364,19 @@ function spells(s: Run, rate: number) {
     chain = read('chain'),
     comet = read('comet'),
     thorn = read('thorn')
-  if (ice && (s.frost -= tick) <= 0) {
+  if (ice && !read('frost')) {
     const target = closest(h)
     if (target) {
-      s.fields.push({ kind: 'ice', x: target.x, z: target.z, r: 2.4 + ice * 0.42, life: 3.8 })
-      s.frost = 5.5 / rate
+      s.fields.push({ kind: 'ice', x: target.x, z: target.z, r: read('iceRadius'), life: 3.8 })
+      s.stats.send('ice')
       emit(s, 'ice', target)
     }
   }
-  if (comet && (s.meteor -= tick) <= 0) {
+  if (comet && !read('meteor')) {
     const target = closest(h)
     if (target) {
-      s.fields.push({ kind: 'comet', x: target.x, z: target.z, r: 2 + comet * 0.36, life: 0.68 })
-      s.meteor = 3.9 / rate
+      s.fields.push({ kind: 'comet', x: target.x, z: target.z, r: read('cometRadius'), life: 0.68 })
+      s.stats.send('comet')
     }
   }
   s.fields = s.fields.filter((f) => {
@@ -370,19 +386,19 @@ function spells(s: Run, rate: number) {
       if (f.kind === 'ice') {
         s.combat.mark(e, 'slow')
         if (s.frame % 36 === 0) hit(s, e, 3 * ice, 0, 'ice')
-      } else if (f.life <= 0) hit(s, e, 23 + comet * 12, 0.65, 'comet')
+      } else if (f.life <= 0) hit(s, e, read('cometDamage'), 0.65, 'comet')
     }
     if (f.life <= 0 && f.kind === 'comet') emit(s, 'comet', f, f.r)
     return f.life > 0
   })
-  if (chain && (s.shock -= tick) <= 0) {
+  if (chain && !read('shock')) {
     let struck = false
     for (const { from, to, target, multiplier } of s.combat.branches(h, chain)) {
       struck = true
       s.effects.push({ kind: 'chain', x: from[0], z: from[2], end: { x: to[0], z: to[2] }, value: 0 })
-      hit(s, target.row, (8 + chain * 3) * multiplier, 0.1, 'chain')
+      hit(s, target.row, read('chainDamage') * multiplier, 0.1, 'chain')
     }
-    if (struck) s.shock = 2.15 / rate
+    if (struck) s.stats.send('chain')
   }
   if (h.dash && thorn)
     for (const e of s.enemies) {
@@ -397,57 +413,52 @@ function attacks(s: Run) {
     hero: h,
     stats: { read },
   } = s
-  s.fire -= tick
-  s.pulse -= tick
-  const rate = (1 + read('haste') * 0.25) * (s.streak >= 10 ? 1.4 : 1)
-  if (s.fire <= 0 && s.enemies.length) {
+  s.stats.send('cast')
+  if (!read('fire') && s.enemies.length) {
     const targets = s.enemies.slice().sort((a, b) => dist(h, a) - dist(h, b))
     for (let i = 0; i < read('bolt'); i++) {
       const target = targets[i % targets.length]
       const angle = Math.atan2(target.x - h.x, target.z - h.z)
       s.shots.push({ x: h.x, z: h.z, vx: Math.sin(angle) * 17, vz: Math.cos(angle) * 17, life: 1.55 })
     }
-    s.fire = 0.52 / rate
+    s.stats.send('bolt')
     emit(s, 'shot', h)
   }
   s.shots = s.shots.filter((b) => {
     b.x += b.vx * tick
     b.z += b.vz * tick
     b.life -= tick
-    const target = s.enemies.find((e) => e.hp > 0 && dist(b, e) < creatures[e.kind].radius + 0.2)
+    const target = s.enemies.find((e) => e.hp > 0 && touches(b, 0.2, e, creatures[e.kind].radius))
     if (target) hit(s, target, 12, 0.22, 'bolt')
     return !target && b.life > 0
   })
   const nova = read('nova'),
-    pulse = nova && s.pulse <= 0,
-    range = 3.1 + nova * 0.55
+    pulse = nova && !read('pulse'),
+    range = read('novaRadius')
   if (pulse) {
     emit(s, 'nova', h, range)
-    s.pulse = 3.5 / rate
-    s.meteor = 0
+    s.stats.send('nova')
   }
   const wisps = Array.from({ length: read('wisp') }, (_, i) => orbit(s, i))
   for (const e of s.enemies) {
-    if (e.hp > 0 && pulse && dist(e, h) <= range) hit(s, e, 10 + 6 * nova, 1, 'nova')
-    if (e.hp > 0 && !e.burn && wisps.some((p) => dist(e, p) < creatures[e.kind].radius + 0.4)) {
+    if (e.hp > 0 && pulse && dist(e, h) <= range) hit(s, e, read('novaDamage'), 1, 'nova')
+    if (e.hp > 0 && !e.burn && wisps.some((p) => touches(p, 0.4, e, creatures[e.kind].radius))) {
       hit(s, e, 14, 0.45, 'wisp')
       s.combat.mark(e, 'burn')
     }
   }
-  spells(s, rate)
+  spells(s)
   s.enemies = s.enemies.filter((e) => e.hp > 0)
 }
 function gather(s: Run) {
   for (const w of s.wells)
     if (!w.used && dist(w, s.hero) < 1.7) {
       w.used = true
-      s.rerolls++
-      s.vacuum = 4
-      s.stats.send('collect', s.stats.read('cost') - Math.min(s.stats.read('cost'), s.stats.read('xp')))
+      s.stats.send('shrine')
       emit(s, 'shrine', w)
     }
-  s.vacuum = Math.max(0, s.vacuum - tick)
-  const reach = s.vacuum ? 100 : 2.3 + 1.5 * s.stats.read('magnet')
+  s.stats.send('gather')
+  const reach = s.vacuum ? 100 : s.stats.read('reach')
   s.drops = s.drops.filter((p) => {
     const d = dist(p, s.hero)
     if (d < 0.46) {
@@ -464,16 +475,25 @@ function gather(s: Run) {
   })
   draft(s)
 }
+// The host resolves spatial contacts and emits commands to the compiled Fox rules.
+// A terminal hit cancels the remaining phases of this tick.
+export const phases = {
+  move: [],
+  director: ['move'],
+  pursue: ['director'],
+  attacks: ['pursue'],
+  gather: ['attacks'],
+} as const
+const systems = { move, director, pursue, attacks, gather }
+const pipeline = executionOrder(
+  new Map(Object.entries(phases) as [keyof typeof phases, readonly (keyof typeof phases)[]][]),
+).map((key) => systems[key])
 export function step(s: Run, input: Input) {
   if (s.mode === 'ready' && (input.x || input.z || input.dash)) s.mode = 'play'
   if (s.mode !== 'play') return
-  s.frame++
-  s.stats.run.advanceToTick(Math.round((s.frame * 1e6) / 60))
-  s.streakTime = Math.max(0, s.streakTime - tick)
-  if (!s.streakTime) s.streak = 0
-  move(s, input)
-  director(s)
-  pursue(s)
-  if (s.mode === 'play') attacks(s)
-  if (s.mode === 'play') gather(s)
+  s.stats.advance(s.frame + 1)
+  for (const run of pipeline) {
+    if (s.mode !== 'play') break
+    run(s, input)
+  }
 }

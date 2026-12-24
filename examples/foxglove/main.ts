@@ -1,3 +1,4 @@
+import { hudValues } from './presentation'
 import './style.css'
 import { createView } from './view'
 import { chart, synergy, guide } from './map'
@@ -206,22 +207,24 @@ function hud() {
     prior = s.mode
   }
   const { read } = s.stats
-  label($('level'), 'Lv.' + read('level'))
-  label($('health'), read('hp') + ' / ' + read('capacity'))
-  $('hp').style.width = (100 * read('hp')) / read('capacity') + '%'
-  $('xp').style.width = (100 * read('xp')) / read('cost') + '%'
-  label($('timer'), clock(s.frame))
-  label($('wave'), 'WAVE ' + (s.wave + 1) + ' / ' + waves.length)
-  label($('kills'), String(read('kills')))
+  const values = hudValues(s)
+  label($('level'), 'Lv.' + values['Fox.level'])
+  label($('health'), values['Fox.hp'] + ' / ' + values['Fox.capacity'])
+  $('hp').style.width = 100 * values['Fox.healthRatio'] + '%'
+  $('xp').style.width = 100 * Math.min(1, values['Fox.progress']) + '%'
+  label($('timer'), clock(values['Fox.frame']))
+  label($('wave'), 'WAVE ' + (values['Fox.wave'] + 1) + ' / ' + waves.length)
+  label($('kills'), String(values['Fox.kills']))
   const boss = s.enemies.find((e) => e.kind === 'elder')
   shown($('boss'), !!boss)
   if (boss) $('enemyHP').style.width = (100 * boss.hp) / creatures.elder.hp + '%'
   shown($('map'), s.frame !== 0)
   if (s.frame > 0 && (s.frame % 6 === 0 || s.mode !== 'play' || !$('map').childElementCount))
     chart($('map'), s)
-  $('combo').hidden = s.streak < 3
-  label($('combo'), s.streak + ' 연속 처치' + (s.streak >= 10 ? '  ⚡ +40%' : ''))
-  const cd = s.hero.cooldown
+  const streak = values['Fox.streak']
+  shown($('combo'), streak >= 3)
+  label($('combo'), streak + ' 연속 처치' + (streak >= 10 ? '  ⚡ +40%' : ''))
+  const cd = values['Fox.cooldown']
   dash.style.setProperty('--cool', (cd / dashDelay(s)) * 360 + 'deg')
   label(remaining, cd ? cd.toFixed(1) : '')
   dash.classList.toggle('cooling', !!cd)

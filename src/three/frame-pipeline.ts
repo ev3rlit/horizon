@@ -1,3 +1,4 @@
+import type { ViewCamera } from './camera'
 import { beachOcclusion } from './coast/occlusion'
 import { debugPipeline, type DebugSupport, type DebugView } from './debug-pipeline'
 import * as T from 'three/webgpu'
@@ -11,7 +12,7 @@ import { riverLayer, type RiverSource } from './river-optics'
 export function framePipeline(
   gpu: T.WebGPURenderer,
   scene: T.Scene,
-  camera: T.PerspectiveCamera,
+  camera: ViewCamera,
   opaque: boolean,
   origin: T.Vector3,
   support: DebugSupport,
@@ -89,7 +90,7 @@ export function framePipeline(
   const merge=(under:T.Node<'vec3'>)=>water?(coast?
     under.mul(water.a.oneMinus()).add(water.rgb):mix(under,water.rgb,water.a)):under
   const hdr = water ? vec4(merge(base.rgb), 1) : base
-  const beach=coast && river && contact?beachOcclusion(river):undefined
+  const beach=coast && river && contact?beachOcclusion(river, 'top' in camera):undefined
   const color=beach?merge(base.rgb.mul(beach.visibility)):hdr.rgb
   const glow = bloom(hdr, 0.2, 0.5, 0.96)
   // Multiple indexed draws can happen within a single animation frame.
@@ -127,7 +128,7 @@ export function framePipeline(
       // Three's fifth blur is floor(size/32). A collapsed viewport must
       // not submit zero-sized textures or divide by zero in the blur.
       const plan = frame.render.bloom > 0 && Math.min(width, height) >= 32 ? lit : plain
-      beach?.update(camera.near,camera.far,camera.fov)
+      beach?.update(camera.near, camera.far, camera.projectionMatrix.elements[5] / 2)
       plan.run(frame)
       current = plan
     },

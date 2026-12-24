@@ -16,6 +16,10 @@
 
 > We are rethinking how we express games.
 >
+> **Learning a few simple concepts should let us create countless worlds.**
+>
+> We measure the engine’s progress by the variety of worlds we can express through new combinations of those same concepts.
+>
 > Every feature must be expressible as a declaration.
 >
 > Every declaration must be composable.

@@ -1,3 +1,4 @@
+import type { ViewCamera } from './camera'
 import * as T from 'three/webgpu'
 import type { TerrainMesh } from '../engine/adaptive'
 
@@ -64,7 +65,7 @@ export function terrainVisibility(terrain: TerrainMesh, level?: number) {
   const reflected = new T.Frustum()
   const gaps = Array.from({ length: terrainDrawLimit - 1 }, () => ({ start: 0, count: 0 }))
   const draws = Array.from({ length: terrainDrawLimit }, () => ({ start: 0, count: 0 }))
-  return (camera: T.PerspectiveCamera, origin: T.Vector3) => {
+  return (camera: ViewCamera, origin: T.Vector3) => {
     camera.updateMatrixWorld()
     offset.makeTranslation(-origin.x, -origin.y, -origin.z)
     clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(offset)
@@ -128,7 +129,7 @@ export function splitTerrain(land: T.Mesh, terrain: TerrainMesh, level?: number)
     land.add(part)
     return part
   })
-  return (camera: T.PerspectiveCamera, origin: T.Vector3) => {
+  return (camera: ViewCamera, origin: T.Vector3) => {
     const selection = select(camera, origin)
     for (let i = 0; i < chunks.length; i++) {
       const { start, count } = selection[i]

@@ -1,5 +1,16 @@
+import {
+  audioGraph,
+  bus,
+  compileAudioGraph,
+  connectAudio,
+  mix,
+  sampleSource,
+  speaker,
+  type AudioPort,
+} from '../../src/engine/audio'
 import type { Effect } from './game'
-const tones: Partial<Record<Effect['kind'], [number, number, OscillatorType, number]>> = {
+type Tone = readonly [number, number, OscillatorType, number]
+const tones: Partial<Record<Effect['kind'], Tone>> = {
   chain: [1220, 180, 'triangle', 0.12],
   block: [320, 880, 'sine', 0.24],
   ice: [1400, 790, 'sine', 0.36],
@@ -18,6 +29,58 @@ const tones: Partial<Record<Effect['kind'], [number, number, OscillatorType, num
   loss: [294, 73, 'triangle', 0.85],
   victory: [523, 1568, 'sine', 0.76],
 }
+// The game provides synthetic one-shot clips behind the same port used by
+// recorded audio. Everlight owns the graph, levels, playback and disposal.
+const voice = (name: string, volume: number) =>
+  compileAudioGraph(
+    audioGraph(name, bus('voice', sampleSource('tone')), speaker('output', mix('voice'), volume)),
+  )
+export const mixer = {
+  shot: voice('shot', 0.027),
+  effect: voice('effect', 0.062),
+  melody: voice('melody', 0.037),
+  bass: voice('bass', 0.026),
+}
+function instrument(ctx: AudioContext, volume: number, ended: () => void): AudioPort<Tone> {
+  return {
+    get currentTime() {
+      return ctx.currentTime
+    },
+    sampleRate: ctx.sampleRate,
+    destination: ctx.destination,
+    createGain: () => ctx.createGain(),
+    createStereoPanner: () => ctx.createStereoPanner(),
+    createBiquadFilter: () => ctx.createBiquadFilter(),
+    createBufferSource() {
+      const osc = ctx.createOscillator()
+      const envelope = ctx.createGain()
+      osc.connect(envelope)
+      osc.onended = () => {
+        osc.disconnect()
+        ended()
+      }
+      const source = Object.assign(envelope, {
+        buffer: null as Tone | null,
+        loop: false,
+        start(t: number) {
+          const [a, b, type, d] = source.buffer!
+          osc.type = type
+          osc.frequency.setValueAtTime(a, t)
+          osc.frequency.exponentialRampToValueAtTime(b, t + d)
+          envelope.gain.setValueAtTime(0, t)
+          envelope.gain.linearRampToValueAtTime(1, t + 0.009)
+          envelope.gain.exponentialRampToValueAtTime(0.0001 / volume, t + d)
+          osc.start(t)
+          osc.stop(t + d)
+        },
+        stop(t: number) {
+          osc.stop(t)
+        },
+      })
+      return source
+    },
+  }
+}
 export function soundscape() {
   let context: AudioContext | undefined,
     enabled = true,
@@ -27,31 +90,26 @@ export function soundscape() {
     for (const close of active) close()
     active.clear()
   }
-  function play([a, b, type, d]: NonNullable<(typeof tones)['shot']>, volume: number) {
+  function play(tone: Tone, target: keyof typeof mixer) {
     if (!context || !enabled) return
-    const o = context.createOscillator(),
-      g = context.createGain(),
-      t = context.currentTime
-    o.type = type
-    o.frequency.setValueAtTime(a, t)
-    o.frequency.exponentialRampToValueAtTime(b, t + d)
-    g.gain.setValueAtTime(0, t)
-    g.gain.linearRampToValueAtTime(volume, t + 0.009)
-    g.gain.exponentialRampToValueAtTime(0.0001, t + d)
-    o.connect(g).connect(context.destination)
-    const close = () => {
-      o.stop()
-      o.disconnect()
-      g.disconnect()
-    }
-    o.onended = () => {
-      o.disconnect()
-      g.disconnect()
+    const graph = mixer[target]
+    const port = instrument(context, graph.output.gain, () => {
       active.delete(close)
+      close()
+    })
+    const sound = connectAudio(graph, port, { tone })
+    if (!sound.ok) {
+      console.error(sound.error)
+      return
     }
+    const close = () => sound.value.close()
     active.add(close)
-    o.start(t)
-    o.stop(t + d)
+    const result = sound.value.start({})
+    if (!result.ok) {
+      active.delete(close)
+      close()
+      console.error(result.error)
+    }
   }
   // Creating the first audio device can block the main thread. Prepare it
   // alongside WebGL; the first gesture unlocks playback, never a past cue.
@@ -93,7 +151,7 @@ export function soundscape() {
           active.delete(oldest)
           oldest()
         }
-        play(tone, kind === 'shot' ? 0.027 : 0.062)
+        play(tone, kind === 'shot' ? 'shot' : 'effect')
       }
       const beat = Math.floor(frame / 22)
       if (beat !== last && frame) {
@@ -104,8 +162,8 @@ export function soundscape() {
           10, 14, 12, 7, 2,
         ][beat % 32]
         const f = 146.83 * 2 ** (note / 12)
-        play([f, f, 'sine', 0.62], 0.037)
-        if (!(beat % 4)) play([f / 2, f / 2, 'triangle', 0.81], 0.026)
+        play([f, f, 'sine', 0.62], 'melody')
+        if (!(beat % 4)) play([f / 2, f / 2, 'triangle', 0.81], 'bass')
       }
     },
   }

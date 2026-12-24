@@ -1,6 +1,6 @@
-# Everlight로 만든 다섯 게임
+# Everlight로 만든 여섯 게임
 
-**바로 플레이** · [Everlight UI Demo](uidemo/UIDemo.html) · [여우숲 수호전](foxglove/Foxglove.html) · [소금등대](saltwake/Saltwake.html) · [접힌 달](inkfold/Inkfold.html) · [도토리 원정대](mossmarch/Mossmarch.html)
+**바로 플레이** · [Everlight UI Demo](uidemo/UIDemo.html) · [여우숲 수호전](foxglove/Foxglove.html) · [소금등대](saltwake/Saltwake.html) · [접힌 달](inkfold/Inkfold.html) · [도토리 원정대](mossmarch/Mossmarch.html) · [별의 결투](evercast/Evercast.html)
 
 원하는 HTML 파일을 내려받아 브라우저에서 여세요. 그림과 소리, 글꼴과 이용 허락문을 담아 네트워크 연결 없이 실행됩니다. 각 폴더의 `index.html`은 개발용 진입점입니다.
 
@@ -13,8 +13,9 @@
 | [소금등대 · Saltwake](saltwake/README.md) · [5187](http://127.0.0.1:5187/) | `npm --prefix examples/saltwake run dev` | 황금빛 +나 1~8로 포대를 놓고 P로 밀물을 맞으세요. Q와 E로 북쪽과 남쪽 물길을 되돌려 다섯 번의 밀물에서 등대를 지키세요. |
 | [접힌 달 · Inkfold](inkfold/README.md) · [5188](http://127.0.0.1:5188/) | `npm --prefix examples/inkfold run dev` | Q와 E로 종이를 접어 붉은 공격 자국에 적을 올리세요. 이웃 칸이나 적을 누르면 한 수를 미리 봅니다. 길마다 부적 하나를 골라 다섯 고개를 넘으세요. |
 | [도토리 원정대 · Mossmarch](mossmarch/README.md) · [5189](http://127.0.0.1:5189/) | `npm --prefix examples/mossmarch run dev` | 세로 화면에서 길과 병사 카드를 누르세요. 스스로 싸우는 병사들을 집결시켜 두 다리를 차지하고 붉은 성을 무너뜨리세요. |
+| [별의 결투 · Evercast](evercast/README.md) · [5191](http://127.0.0.1:5191/) | `npm --prefix examples/evercast run dev` | 마법사 세 명으로 3D 자동 전투를 시작하세요. 성장 카드로 동료를 영입하거나 주문을 합성해 다섯 라운드마다 찾아오는 수호자에게 도전하세요. |
 
-다섯 게임 모두 마우스와 터치로 조작할 수 있습니다. 여우숲 수호전에는 WebGL 2가 필요합니다. 소리와 동작을 줄여도 위험 표시와 행동 결과는 화면에 남습니다.
+여섯 게임 모두 마우스와 터치로 조작할 수 있습니다. 여우숲 수호전과 별의 결투에는 WebGL 2가 필요합니다. 소리와 동작을 줄여도 위험 표시와 행동 결과는 화면에 남습니다.
 
 ## 단일 파일 다시 만들기
 
@@ -27,14 +28,17 @@
 | `npm --prefix examples/saltwake run build` | `artifacts/saltwake/Saltwake.html` |
 | `npm --prefix examples/inkfold run build` | `artifacts/inkfold/Inkfold.html` |
 | `npm --prefix examples/mossmarch run build` | `artifacts/mossmarch/Mossmarch.html` |
+| `npm --prefix examples/evercast run build` | `artifacts/evercast/Evercast.html` |
 
 빌드 위치는 `GAME_OUT`에 폴더의 절대 경로를 지정해 변경할 수 있습니다. 각 게임의 라이선스는 단일 HTML에 포함되며 사이트용 폴더에도 `THIRD-PARTY-NOTICES.txt`로 생성됩니다.
 
-여우숲 수호전은 일시정지나 축복 선택 중에, 소금등대와 접힌 달은 화면 위의 저장 버튼으로 기록합니다. 도토리 원정대는 일시 정지 메뉴에서 저장할 수 있고, 탭을 떠나면 자동으로 저장을 시도합니다. 작품마다 브라우저의 저장 공간을 따로 씁니다. 이어서 하려면 같은 브라우저 프로필에서 같은 파일 경로나 서버 주소를 여세요. 비공개 모드나 브라우저의 로컬 파일 정책에 따라 저장이 제한될 수 있습니다.
+여우숲 수호전은 일시정지나 축복 선택 중에, 소금등대와 접힌 달은 화면 위의 저장 버튼으로 기록합니다. 도토리 원정대는 일시 정지 메뉴에서 저장할 수 있고, 탭을 떠나면 자동으로 저장을 시도합니다. 별의 결투는 전투 전환과 카드 선택, 일시정지, 탭 이탈 시 자동으로 저장하며 설정에서 리플레이를 내보낼 수 있습니다. 작품마다 브라우저의 저장 공간을 따로 씁니다. 이어서 하려면 같은 브라우저 프로필에서 같은 파일 경로나 서버 주소를 여세요. 비공개 모드나 브라우저의 로컬 파일 정책에 따라 저장이 제한될 수 있습니다.
 
 ## 실행 결과를 확인하는 방법
 
 공통 어빌리티 작성 API는 [불사조의 심판과 파생 능력](phoenix/ritual.ts)에서 볼 수 있습니다. 루트에서 `node --import tsx examples/phoenix/demo.ts`로 피격·침묵·완주를 비교하세요. [작성 안내](../docs/gameplay.ko.md#불사조의-심판-작성하기)에는 설치한 패키지로 실행하는 코드가 있습니다.
+
+[별의 결투 검사 방법](evercast/README.md#검증)에는 독립 전장 여섯 개의 자동 대전, 중단 전후의 복원 대조, 리플레이 재계산과 30분 연속 관전 명령이 있습니다.
 
 예를 들어 접힌 달은 아래와 같이 검사합니다. 경로의 `inkfold`를 `foxglove`, `saltwake`, `mossmarch`로 바꿔 각각 검사할 수 있습니다.
 

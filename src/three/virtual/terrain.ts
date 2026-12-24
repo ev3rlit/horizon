@@ -1,3 +1,4 @@
+import { pixelScale, type ViewCamera } from '../camera'
 import * as T from 'three/webgpu'
 import type { TerrainMesh } from '../../engine/adaptive'
 import type { VirtualOptions } from './runtime'
@@ -159,9 +160,9 @@ export function terrainPool(
   return {
     geometry,
     stats,
-    update(camera: T.PerspectiveCamera, height: number, origin: T.Vector3, eager = false) {
+    update(camera: ViewCamera, height: number, origin: T.Vector3, eager = false) {
       views.update(camera, origin)
-      const scale = height / (2 * Math.tan((camera.fov * Math.PI) / 360))
+      const scale = pixelScale(camera, height)
       const limit = settings.pixelError
       target.fill(0)
       wanted.length = 0
@@ -171,7 +172,7 @@ export function terrainPool(
         if (!views.intersects(box)) continue
         if (!views.primary(box)) stats.reflected++
         stats.visible++
-        const px = scale / Math.max(0.01, box.distanceToPoint(views.eye))
+        const px = 'top' in camera ? scale : scale / Math.max(0.01, box.distanceToPoint(views.eye))
         const error = pages[i].errors[0] * px
         const cuts = pages[i].cuts
         focal[i] = px
@@ -286,7 +287,7 @@ export function virtualTerrain(
     get stats() {
       return pool?.stats
     },
-    update(camera: T.PerspectiveCamera, height: number, origin: T.Vector3, eager: boolean) {
+    update(camera: ViewCamera, height: number, origin: T.Vector3, eager: boolean) {
       if (!pool) return
       pool.update(camera, height, origin, eager)
       if (pool.stats.pending)

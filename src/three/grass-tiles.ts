@@ -1,3 +1,4 @@
+import type { ViewCamera } from './camera'
 import { rootTable, type RootKernel } from './grass-growth'
 import { turfShadowLayer } from './contact'
 import { vegetationView, bladeLayer, type VegetationView } from './vegetation-view'
@@ -19,6 +20,8 @@ import { alpineHerbs, alpineStand, leafCurveDistance } from './alpine-herbs'
 import { fallenBlades } from './grass-litter'
 import { alpineTuft } from './foliage'
 import type { grassMaterial } from './grass-material'
+
+const parallelReach = grassBands.map((band) => band.radius)
 
 // Three crossed, slightly bowed clusters. The subsoil row stays buried
 // even where the ground slopes away underneath the crown.
@@ -357,10 +360,12 @@ export function grassTiles(
   ]
   return {
     group,
-    update(frame: Frame, height: number, origin: T.Vector3, camera: T.PerspectiveCamera) {
+    update(frame: Frame, height: number, origin: T.Vector3, camera: ViewCamera) {
       const [x, , z] = frame.pose.eye
-      const radius = grassReach(frame.pose.fov, height, frame.grassHeight)
-      material.reach.value.set(...radius)
+      const radius = 'fov' in camera
+        ? grassReach(camera.fov, height, frame.grassHeight)
+        : parallelReach
+      material.reach.value.set(radius[0], radius[1], radius[2])
       group.position.copy(origin).negate()
       group.visible = frame.cover > 0 && Math.max(Math.abs(x), Math.abs(z)) < 16200
       if (group.visible) {
