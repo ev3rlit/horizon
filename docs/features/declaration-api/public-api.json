@@ -3961,6 +3961,15 @@
     "type": [
       "DisplayItem",
       "Entry",
+      "Flow",
+      "FlowEffect",
+      "FlowEntry",
+      "FlowHost",
+      "FlowKind",
+      "FlowPart",
+      "FlowRun",
+      "FlowStep",
+      "FlowView",
       "Group",
       "History",
       "Layer",
@@ -3976,12 +3985,14 @@
       "ScreenOptions",
       "ScreenSource",
       "TextLines",
+      "Trigger",
       "UI",
       "UINode",
       "ValueBinding",
       "Widget"
     ],
     "host": [
+      "FlowHost.onError",
       "Screen",
       "ScreenOptions.command",
       "ScreenOptions.measure",
@@ -3991,6 +4002,12 @@
       "bindScreen"
     ],
     "execute": [
+      "FlowRun.back",
+      "FlowRun.confirm",
+      "FlowRun.refresh",
+      "FlowRun.reset",
+      "FlowRun.send",
+      "FlowRun.subscribe",
       "Screen.clear",
       "Screen.commit",
       "Screen.focus",
@@ -4005,8 +4022,28 @@
       "Screen.tryCommit",
       "Screen.tryPresent"
     ],
-    "declare": ["confirmOnce", "frameValue", "localizeUI", "navigation", "presentation", "stateValue"],
+    "declare": [
+      "command",
+      "confirmOnce",
+      "confirmed",
+      "flow",
+      "frameValue",
+      "input",
+      "layer",
+      "localizeUI",
+      "navigation",
+      "on",
+      "open",
+      "presentation",
+      "replacePart",
+      "screen",
+      "start",
+      "stateValue",
+      "submit"
+    ],
     "analyze": [
+      "FlowRun.read",
+      "FlowRun.top",
       "Screen.hit",
       "Screen.item",
       "projectMarker",
@@ -4015,7 +4052,8 @@
       "readUIResult",
       "textLayout"
     ],
-    "schema": ["screenBindingsSchema", "uiSchema", "widgetSchema"]
+    "schema": ["flowSchema", "screenBindingsSchema", "uiSchema", "widgetSchema"],
+    "compile": ["linkFlow"]
   },
   "everlight-engine/tasks": {
     "type": ["TaskBinding", "TaskBody", "TaskContext", "TaskOptions", "TaskSpec"],
