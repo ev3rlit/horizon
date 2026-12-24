@@ -1,6 +1,6 @@
 # 화면 노드와 React TSX
 
-이 문서는 현재 엔진 UI의 사용법을 설명합니다. 씬과 독립적인 화면 흐름과 React DOM·Tailwind CSS 연동 계획은 [게임 UI 피처 설계](features/ui/README.md)를 참고하세요.
+이 문서는 현재 엔진 UI의 사용법을 설명합니다. 창을 열고 닫는 순서는 [화면 흐름 선언](#화면-흐름을-선언하기)을, 이후 계획은 [게임 UI 피처 설계](features/ui/README.md)를 참고하세요.
 
 `everlight-engine/ui`는 게임 엔진의 메모리 화면입니다. 헤드리스에서도 배치·값 참조·버튼 탐색과 명령을 검사할 수 있습니다. TSX 연결부는 저장소의 [별도 어댑터](../src/game-ui/react.tsx)에 있습니다. 엔진 코어를 설치할 때 React를 가져오지 않습니다.
 
@@ -34,6 +34,52 @@ root.dispose()
 `screen.tree`는 JSON으로 저장할 수 있습니다. `screen.commit(data)`은 동일한 UI 스키마를 사용합니다. `onPress`는 해당 마운트에만 유효합니다. 재생 가능한 입력은 `command` 식별자를 선언하고 `new Screen({command})`에서 처리하세요. `stateValue(ref('Visitor', 'hp'))`는 `present(frame, values)`의 성분 값에 연결됩니다. React 상태와 콜백, 캔버스는 저장하지 않습니다.
 
 `react-reconciler`는 [React 공식 안내](https://github.com/facebook/react/blob/main/packages/react-reconciler/README.md)에서 실험적 API로 분류됩니다. 설치한 React와 React DOM은 19.3.1, 렌더러는 0.34.0, 타입은 0.34.1입니다. 변경할 때 `npm run test:ui`로 키 재배열·구독 해제·포커스·오류 경계와 메모리 프레임을 확인하세요. 이 경로는 화면 좌표의 패널과 스택, 버튼, 텍스트, 진행 막대와 벡터 아이콘을 지원합니다. 월드 공간과 DOM·CSS 호환, 포털 및 Suspense는 지원 범위 밖입니다.
+
+## 화면 흐름을 선언하기
+
+어떤 입력이 어떤 창을 여는지, 확인한 결과를 어떤 명령으로 보낼지를 데이터로 선언합니다. 화면을 그리는 방법은 게임이 정합니다. 아래는 도서 대출 창입니다. 완성된 사례는 [Saltwake의 주문과 도움말](../examples/saltwake/voyage.ts)입니다.
+
+```ts
+import { z } from 'zod'
+import {
+  command, confirmed, flow, input, layer, linkFlow, on, open, screen, start, submit,
+} from 'everlight-engine/ui'
+
+const lending = flow(
+  screen('Loan', { layer: 'desk', params: 'Book', result: 'Loan' }),
+  input('BookPicked', 'Book'),
+  command('lend', 'Loan'),
+  on('InspectBook', 'BookPicked', open('Loan')),
+  on('LendBook', confirmed('Loan'), submit('lend')),
+)
+const library = flow(
+  layer('hall', { order: 0 }),
+  layer('desk', { order: 10, hold: true }),
+  screen('Hall', { layer: 'hall' }),
+  start('Hall'),
+  lending,
+)
+const run = linkFlow(library, {
+  types: {
+    Book: z.strictObject({ book: z.int() }),
+    Loan: z.strictObject({ book: z.int(), days: z.int().positive() }),
+  },
+  commands: { lend: (loan: { book: number; days: number }) => loan.days <= 14 },
+  onError: console.error,
+})
+run.send('BookPicked', { book: 2 }, { focus: 'shelf-2' })
+run.confirm(run.top().key, { book: 2, days: 7 })
+```
+
+- **합성** — `flow`의 결과는 JSON이며 다른 `flow`의 조각으로 다시 쓸 수 있습니다. `replacePart(library, 'rules', 'LendBook')`은 원본을 두고 대출 규칙만 뺀 선언을 만듭니다. 새 조각을 함께 넘기면 같은 자리에서 교체합니다.
+- **연결** — `linkFlow`는 없는 이름, 겹치는 레이어 순서, 서로 다른 입력 타입, 빠진 명령을 선언 경로와 함께 거부합니다. 입력값과 결과는 실행할 때 `types`의 스키마로 검사합니다.
+- **창** — 화면마다 창은 하나입니다. 같은 입력으로 다시 열면 유지하고, 다른 입력이면 새 `key`를 가진 창으로 교체합니다. `back()`은 맨 위 창 하나를 닫고, 닫을 창이 없으면 `false`를 돌려줍니다.
+- **입력과 시간** — `input: 'exclusive'`인 레이어의 창이 열려 있으면 아래 창의 확인과 새 입력을 거부합니다. `hold: true`인 창이 보이는 동안 `read().held`가 참입니다. 게임은 이 값을 보고 틱 진행을 보류합니다.
+- **확인** — `confirm(key, result)`은 창을 먼저 닫고 명령을 보냅니다. 같은 `key`로 다시 확인하면 `ui.flow.stale`로 거부합니다. 게임이 명령을 거절하면 `commands`의 `accepted`가 `false`입니다.
+- **표시** — `subscribe`에서 `read()`를 그립니다. 그리기가 실패해도 창과 명령은 이미 확정된 상태입니다. `onError`로 원인을 받고 `refresh()`로 화면만 다시 그리세요. `onError`가 없으면 예외가 발생합니다.
+- **포커스** — `focus`에는 입력을 보낸 컨트롤의 이름을 넣습니다. 창이 닫히면 `read().focus`에서 돌아갈 컨트롤을 읽습니다. 실제 포커스 이동은 게임이 맡습니다.
+
+게임 상태에 따라 유지되는 화면, 페이지 이동, 플레이어별 범위는 아직 지원하지 않습니다.
 
 ## 회전과 상태를 같은 프레임에서 읽기
 

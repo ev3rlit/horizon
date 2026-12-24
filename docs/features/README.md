@@ -16,4 +16,4 @@
 | [선언형 캔버스 합성](composable-canvas/README.md) | **에디터 후속 피처**. 엔진 기본 캔버스를 사용자가 데이터로 편집하고 함수로 다시 합성한다. [설계](composable-canvas/design.ko.md) · [첫 개발 과제와 검증](composable-canvas/development.ko.md) · [패널 시스템부터 사용자 정의 패널 제작까지 · Persistent 프롬프트](../game-authoring-panels-prompt.ko.md) |
 | [자연환경 TA](ta/README.md) | 지형, 표면, 식생, 대기, 렌더링의 구현 근거와 실험·검증 가이드 |
 | [Progressive JSON](progressive-json/README.md) | **독립 검토안**. AI의 선언 생성과 실행 중 편집을 중첩하는 기법과 비교 실험 |
-| [게임 UI](ui/README.md) | **피처 설계안**. 씬과 독립적인 화면 흐름, 레이어, 바인딩, 입력과 좌표 투영을 합성한다. [실행 규약](ui/design.ko.md) · [Saltwake와 React DOM·Tailwind CSS 검증 계획](ui/development.ko.md) |
+| [게임 UI](ui/README.md) | **첫 단계 구현**. 씬과 독립적인 화면 흐름, 레이어, 바인딩, 입력과 좌표 투영을 합성한다. 현재 Saltwake의 주문과 도움말에 적용했다. [실행 규약](ui/design.ko.md) · [Saltwake와 React DOM·Tailwind CSS 검증 계획](ui/development.ko.md) |

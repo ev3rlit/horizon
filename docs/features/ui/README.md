@@ -1,6 +1,6 @@
 # Everlight 게임 UI
 
-**피처 설계안 · 2026-12-23**
+**M1 구현 · 2026-12-25** — Saltwake의 주문과 도움말이 [화면 흐름 선언](../../game-ui.ko.md#화면-흐름을-선언하기)으로 동작한다. [M2와 M3](development.ko.md)는 아직 구현하지 않았다.
 
 [Persistent 개발 프롬프트](../../ui-development-prompt.ko.md) · [제안 배경과 범위](proposal.ko.md) · [선언과 실행 규약](design.ko.md) · [개발 순서와 완료 기준](development.ko.md) · [현재 UI 사용법](../../game-ui.ko.md)
 
@@ -8,14 +8,14 @@
 
 ## 검증용 게임
 
-- **Saltwake**에서 기존 주문·도움말·HUD를 새 UI로 전환하고 원래 게임 동작을 대조한다.
-- **[Everlight UI Demo](demo/README.md)**는 별도 기획한 서브컬처 수집형 RPG 기술 데모다. [주요 화면 28개와 팝업·오버레이 15종](demo/screens.ko.md)을 연결하고, [육성 도중 전투를 거쳐 돌아오는 흐름](demo/development.ko.md#시나리오-a)을 검증한다. 현재는 기획 단계다.
+- **Saltwake**는 [선언](../../../examples/saltwake/voyage.ts)과 [React DOM 화면](../../../examples/saltwake/screens.tsx)으로 주문과 도움말을 연다. HUD는 기존 구현을 유지한다.
+- **[Everlight UI Demo](demo/README.md)**는 별도 기획한 서브컬처 수집형 RPG 기술 데모다. [주요 화면 28개와 팝업·오버레이 15종](demo/screens.ko.md)을 연결하고, [육성 도중 전투를 거쳐 돌아오는 흐름](demo/development.ko.md#시나리오-a)을 검증한다. [구현과 플레이 검증](../../../examples/uidemo/README.md)을 마쳤다. 화면 이동은 직접 호출하며 아직 화면 흐름 선언을 쓰지 않는다.
 
 ## 첫 사례
 
 Saltwake에서 암초를 누르면 건설 주문을 확인한다. 그 위에 도움말을 열었다가 뒤로 가면 같은 암초와 주문이 남아 있다. 주문을 취소하면 은화는 그대로이고 포커스가 암초로 돌아간다. 게임에서 이미 일시정지를 눌렀다면 두 창을 모두 닫아도 항해가 재개되지 않는다.
 
-아래는 제안 문법이다. 식별자는 게임이 등록한 화면, 상태, 입력을 가리킨다.
+아래는 전체 설계의 제안 문법이다. 식별자는 게임이 등록한 화면, 상태, 입력을 가리킨다. 현재는 입력으로 창을 여는 `on`과 `open`만 구현했다. `when`, `show`, `push`는 M2에서 다룬다.
 
 ```ts
 const voyage = compose(
