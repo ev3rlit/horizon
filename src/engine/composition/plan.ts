@@ -126,6 +126,13 @@ export function* instructionsIn(body: readonly Instruction[]): Generator<Instruc
 
 const fieldsOf = (trigger: Trigger) =>
   trigger.kind === 'event' ? trigger.fields : trigger.kind === 'changed' ? changeFields : undefined
+/** Columns that a rule moves with the clock. */
+export function pulsedSlots({ instructions, links }: Action) {
+  const slots: number[] = []
+  for (const op of instructionsIn(instructions))
+    if (op.kind === 'boost' && op.pulse) slots.push(links[op.operand])
+  return slots
+}
 function staged(op: Instruction): boolean {
   switch (op.kind) {
     case 'wait':
@@ -1156,6 +1163,7 @@ export function linker(game: Game, store: Store, { registry, settings, capture, 
       const action = { ...hit.action, order }
       actions.set(id, action)
       schedule(row, action, rule.trigger)
+      for (const slot of pulsedSlots(action)) feed(names[slot], clock)
       rules.push(hit.info)
       row.rules.push(hit.info)
       if (hit.foreign) for (const other of hit.foreign) (row.foreign ??= new Set()).add(other)

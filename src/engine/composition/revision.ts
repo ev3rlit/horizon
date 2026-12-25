@@ -12,6 +12,7 @@ import {
   namesEntity,
   orderOf,
   planOf,
+  pulsedSlots,
   rowLimit,
   sealer,
   type Action,
@@ -86,13 +87,6 @@ const clockNode = -1
 const nodeOf = (step: number) => -2 - step
 const stepOfNode = nodeOf
 const spare = 8
-
-function pulsedSlots(action: Action) {
-  const slots: number[] = []
-  for (const op of instructionsIn(action.instructions))
-    if (op.kind === 'boost' && op.pulse) slots.push(action.links[op.operand])
-  return slots
-}
 
 /** A private copy of a plan that can be edited in place. Its tables overlay
  * the original, and all compiled code is shared. */

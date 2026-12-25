@@ -2,12 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { z } from 'zod'
 import {
+  above,
   add,
   algebra,
   atomic,
+  boost,
   chance,
   compilationReportSchema,
   compileGame,
+  compileGameResult,
   component,
   createGameCompiler,
   cue,
@@ -31,6 +34,7 @@ import {
   squareRoot,
   system,
   when,
+  type Entity,
   type Game,
   type GamePlan,
   type GameCompilation,
@@ -161,4 +165,28 @@ test('Reused system actions keep entity-specific slot bindings, new targeting an
   const changed = compiler.compile(moved)
   assert.equal(changed.report.counts.compiled, 2)
   assert.deepEqual(changed.plan.graph, compileGame(moved).graph)
+})
+
+test('A reused pulse still makes its column follow the clock', () => {
+  const lamp = (watch: Entity['rules'][number]) =>
+    game(
+      entity(
+        'Lamp',
+        component('glow', 1),
+        when(event('flash'), boost(ref('glow'), 5, seconds(4), 'pulse')),
+        watch,
+      ),
+    )
+  const steady = (n: number) => lamp(when(event('ask'), emit('seen', n)))
+  const compiler = createGameCompiler()
+  compiler.compile(steady(1))
+  const { plan, report } = compiler.compile(steady(2))
+  assert.deepEqual(report.reused, ['Lamp#0'])
+  assert.deepEqual(plan.graph, compileGame(steady(2)).graph)
+
+  // An edge on a continuous signal would depend on how often it is sampled.
+  const watched = lamp(when(above(ref('glow'), 3), emit('bright')))
+  const expected = compileGameResult(watched)
+  assert.ok(!expected.ok)
+  assert.deepEqual(compiler.tryCompile(watched), expected)
 })
