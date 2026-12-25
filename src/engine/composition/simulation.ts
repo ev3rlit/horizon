@@ -1,5 +1,6 @@
 import { EntityChanges, type Projection } from './entity-changes.js'
 import {
+  keepsLinks,
   linkProcessors,
   validateProcessorLinks,
   Partitions,
@@ -451,6 +452,7 @@ class Simulation {
   private listeners = new Map<number, Subscriptions>()
   private entityChanges?: EntityChanges
   private readonly previous = new Map<number, number>()
+  private readonly outputSources: Parameters<typeof keepsLinks>[2] = new Map()
   private outputs: Output[] = []
   private direct = false
   private buffers?: BufferOwner
@@ -985,7 +987,8 @@ class Simulation {
   }
   private reviseRows(batch: readonly StructuralChange[]): EditReport {
     const now = this.tick
-    if (this.processors.some(({ plan }) => plan.validateStructure)) throw new Relink('processor')
+    if (this.processors.some(({ plan }) => plan.validateStructure && !plan.requires))
+      throw new Relink('processor')
     const { events, spawned, despawned, delta } = draftEdit(this.layout, batch, this.revision)
     if (this.revision >= 0xffffffff) throw new Relink('refused')
     for (const { plan } of this.processors)
@@ -1012,6 +1015,11 @@ class Simulation {
     const { modifiers, schedule } = this
     const { recorder } = this.ctx
     try {
+      if (
+        delta.removed.size + delta.changed.size &&
+        !keepsLinks(layout, this.processors, this.outputSources)
+      )
+        throw new Relink('refused')
       this.checkReplay(layout, despawned)
       const data = affected ? storedValues(layout, batch, this.data, retained) : this.data
       this.ctx.recorder = undefined
@@ -1053,6 +1061,7 @@ class Simulation {
       restore()
       revision.rollback()
       this.bind(layout)
+      if (error instanceof Relink) throw error
       throw new Relink(error instanceof EngineFault ? 'refused' : 'fault', error)
     } finally {
       this.edited = undefined

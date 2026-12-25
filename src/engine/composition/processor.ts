@@ -51,12 +51,18 @@ export type ProcessorDependencies = Readonly<{
   writes: readonly string[]
   emits: readonly string[]
 }>
+/** Part of the game that a processor was linked to: an entity, an output that
+ * some rule emits, or an output of one entity. */
+export type Requirement = { readonly entity?: string; readonly output?: string }
 export interface ProcessorPlan<T> {
   readonly dependencies: ProcessorDependencies
   /** All clients use one sequence, one diagnostics sink and the tightest drain limit. */
   readonly commands?: { limit?: number; diagnostics?: Diagnostics }
   /** Check links that may be invalidated by an entity edit. Does not open a new instance. */
   validateStructure?(game: Game, graph: GameGraph): void
+  /** Everything validateStructure depends on. An edit then looks at these links
+   * alone. Without them it has to link and validate the whole game again. */
+  readonly requires?: readonly Requirement[]
   /** Explicit read-only views, separate from mutable component slots. */
   readonly samples?: readonly { signal: Ref; read(api: T): number }[]
   open(host: ProcessorHost, saved: DataValue | undefined): ProcessorInstance<T>
@@ -120,6 +126,38 @@ export function validateProcessorLinks(structure: Structure, plans: readonly Lin
       samples.add(key)
     }
   }
+}
+
+type Rows = {
+  readonly entities: readonly Row[]
+  rowOf(id: string): Row | undefined
+}
+type Row = { readonly entity: { readonly id: string }; readonly rules: readonly { emits: string[] }[] }
+/** Whether an edited game still offers what its processors were linked to.
+ * `sources` remembers who emitted each output, so a check rarely searches. */
+export function keepsLinks(
+  rows: Rows,
+  plans: readonly Linked[],
+  sources: Map<Requirement, string>,
+): boolean {
+  const emits = (row: Row | undefined, output: string) =>
+    !!row?.rules.some((rule) => rule.emits.includes(output))
+  return plans.every(
+    ({ plan }) =>
+      plan.requires?.every((link) => {
+        const { entity, output } = link
+        if (entity !== undefined) {
+          const row = rows.rowOf(entity)
+          return !!row && (output === undefined || emits(row, output))
+        }
+        if (output === undefined) return true
+        const known = sources.get(link)
+        if (known !== undefined && emits(rows.rowOf(known), output)) return true
+        const source = rows.entities.find((row) => emits(row, output))
+        if (source) sources.set(link, source.entity.id)
+        return !!source
+      }) ?? true,
+  )
 }
 
 /** The owner can move on rollback. A host must never keep a candidate's

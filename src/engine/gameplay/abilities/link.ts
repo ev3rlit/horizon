@@ -365,6 +365,7 @@ export function linkContent(
           if (!game.entities.some((e) => e.id === route.entity))
             problem('UnknownEntity', ['inputs', i, 'entity'])
       },
+      requires: data.inputs.map(({ entity }) => ({ entity })),
       executors,
       continuations,
       spatial,

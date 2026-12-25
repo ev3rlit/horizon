@@ -830,6 +830,7 @@ export class AbilityRuntime {
             diagnostics: linked.options.diagnostics,
           },
           validateStructure: linked.validateStructure,
+          requires: linked.requires,
           samples: linked.data.samples.map(({ signal, actor, attribute, missing }) => ({
             signal,
             read(api: AbilityRuntime) {

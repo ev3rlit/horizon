@@ -124,6 +124,7 @@ export function metricProcessor(name = 'Metrics') {
           if (unit) checkedValue(unit, empty, [...path, 'samples', i, 'empty'])
           return { signal: ref(name, component), read: (api) => api.read(view) ?? empty }
         }),
+        requires: spec.collectors.map(({ output, entity }) => ({ output, entity })),
         validateStructure(game, graph) {
           const entities = new Set(game.entities.map((e) => e.id))
           const sources = new Map<string, Set<string>>()
