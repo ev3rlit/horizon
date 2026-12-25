@@ -74,11 +74,23 @@ export const functions: Resource = {
     operation({
       ...read,
       verb: 'get',
-      summary: 'List modules, or every function name in one module',
+      summary: 'List what each module is for, or every function in one module by the type it returns',
       args: z.strictObject({ module }),
       result: z.union([
-        z.array(z.strictObject({ module: z.string(), functions: z.int() })),
-        z.strictObject({ module: z.string(), names: z.array(z.string()) }),
+        z.array(
+          z.strictObject({ module: z.string(), summary: z.string().optional(), functions: z.int() }),
+        ),
+        z.strictObject({
+          module: z.string(),
+          summary: z.string().optional(),
+          kinds: z.array(
+            z.strictObject({
+              returns: z.string().describe('Absent when the functions share no named type').optional(),
+              functions: z.record(z.string(), z.string()).describe('Name and what it does'),
+              undescribed: z.array(z.string()).describe('Names without a description').optional(),
+            }),
+          ),
+        }),
       ]),
       async run({ env }, args) {
         const index = await load(env)

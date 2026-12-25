@@ -1,3 +1,7 @@
+/**
+ * Load and unload map chunks as the player moves, each with its own game state.
+ * @module
+ */
 import { checkGameTree } from '../composition/game-tree.js'
 import { freeze } from '../declarations.js'
 import { compileGame } from '../composition/simulation.js'

@@ -1,3 +1,8 @@
+/**
+ * Declare components: numbers, structs, derived values, and ready-made ones such as health, mana,
+ * position and velocity.
+ * @module
+ */
 import { component, compose } from '../composition/dsl.js'
 import * as properties from '../composition/properties.js'
 import * as dsl from '../composition/dsl.js'

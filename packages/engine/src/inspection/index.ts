@@ -1,3 +1,7 @@
+/**
+ * Declare readouts that turn selected values into ordered lines of text.
+ * @module
+ */
 import { checkTree, freeze } from '../declarations.js'
 import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
 import { inspectorForms } from './forms.js'

@@ -1,3 +1,7 @@
+/**
+ * Match documents to the schemas that validate them, and extend or replace the standard set.
+ * @module
+ */
 import type { z } from 'zod'
 import { attempt, errorSchema, errorKind, type Result } from '../result.js'
 import { worldSchema } from '../world.js'

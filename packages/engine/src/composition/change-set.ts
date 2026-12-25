@@ -201,7 +201,8 @@ export function createSource(initial: readonly RowData[], key: string, release?:
   return { source, prepare, commit }
 }
 
-/** Data owned by the caller is detached once. Only edits enter the hot path. */
+/** Create a table of rows that is edited by commit and reports what changed. Data owned by the
+ * caller is detached once. Only edits enter the hot path. */
 export function track(initial: readonly RowData[], key = 'id') {
   const { source, commit } = createSource(initial, key)
   return Object.assign(source, { commit })

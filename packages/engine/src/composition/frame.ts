@@ -131,6 +131,7 @@ export function checkPlayback(score: Score, duration: number) {
   planFor(score).checkDuration(duration)
 }
 
+/** Create the playable game of a world, with seeking, inputs, outputs and errors. */
 export function timeline(score: Score, seed: number, options: { telemetry?: TelemetryOptions } = {}) {
   const plan =
     options.telemetry === undefined

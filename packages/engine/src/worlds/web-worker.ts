@@ -1,3 +1,7 @@
+/**
+ * The worker script loaded by worlds/web.
+ * @module
+ */
 import { evaluator } from './worker.js'
 import type { JobMessage, WorkerReply } from './pool.js'
 

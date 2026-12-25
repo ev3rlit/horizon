@@ -46,12 +46,12 @@ everlight help set feature
 ```sh
 everlight get functions
 everlight get functions --module composition
-everlight find function 'spawn entity' --module composition --limit 5
+everlight find function 'temporary amount' --module composition --limit 5
 everlight find function --returns Condition --accepts Expression --module composition
 everlight describe function spawn,despawn --json
 ```
 
-`get`은 모듈 목록이나 한 모듈의 이름을, `find`는 시그니처와 설명 첫 문장을 보여 준다. `describe`는 관련 타입, 실제 호출 예, 다른 공개 경로와 소스 위치까지 보여 준다. 설명은 영어이므로 영어로 검색한다. 이름이 같은 함수가 여러 모듈에 있으면 모두 나오며 `composition#sequence`처럼 모듈을 붙여 하나를 고른다.
+`get`은 모듈마다 용도와 함수 개수를 보여 준다. `--module`을 지정하면 그 모듈의 모든 함수를 반환 타입별로 묶어 설명 첫 문장과 함께 보여 준다. 함수 이름을 모를 때는 여기서 고른다. 설명이 없는 함수는 `undescribed`에 이름만 나온다. `find`는 이름과 설명에서 같은 낱말을 찾아 시그니처와 설명 첫 문장을 보여 준다. `describe`는 관련 타입, 실제 호출 예, 다른 공개 경로와 소스 위치까지 보여 준다. 설명은 영어이므로 영어로 검색한다. 이름이 같은 함수가 여러 모듈에 있으면 모두 나오며 `composition#sequence`처럼 모듈을 붙여 하나를 고른다.
 
 ### 저장 전에 옵션 조합 검사하기
 

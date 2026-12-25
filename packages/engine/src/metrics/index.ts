@@ -1,3 +1,7 @@
+/**
+ * Count, measure and summarize game events, such as quest progress or damage per second.
+ * @module
+ */
 export type { MetricEvent } from './alerts.js'
 export { metricProcessor, metricCollectorSchema, type MetricCollection } from './processor.js'
 export { viewUnit } from './derived.js'

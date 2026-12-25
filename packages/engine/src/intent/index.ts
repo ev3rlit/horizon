@@ -1,3 +1,7 @@
+/**
+ * State goals for a scenario and search allowed option values for a combination that meets them.
+ * @module
+ */
 import { z } from 'zod'
 import { compileScenarioResult, type ScenarioSources, type Scenario } from '../scenario.js'
 import { checkTree, freeze } from '../declarations.js'

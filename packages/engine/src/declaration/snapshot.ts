@@ -1,3 +1,7 @@
+/**
+ * Capture, restore, read, compare and forget the saved state of a running world.
+ * @module
+ */
 import type { WorldSnapshot } from '../worlds/snapshot.js'
 import { data } from './data.js'
 import type { Instance, SnapshotRef, WorldRef } from './schema.js'

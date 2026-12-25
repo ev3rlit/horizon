@@ -1,3 +1,7 @@
+/**
+ * Music stems that follow game output, mixing buses, and audio graphs controlled by signals.
+ * @module
+ */
 export * from './schema.js'
 export * from './music.js'
 export * from './soundtrack.js'

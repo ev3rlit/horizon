@@ -16,8 +16,9 @@ function conflict(path: SourcePath, previous?: SourcePath): never {
   )
 }
 
-/** Collect independent attributes before resolving explicit replacements.
- * No reordering of compose(), arrays, conditions or effects. */
+/** Build a numeric field type from attributes such as unit, minimum and default. Collect
+ * independent attributes before resolving explicit replacements. No reordering of compose(),
+ * arrays, conditions or effects. */
 export function numeric(...parts: Part<AttributePart>[]): NumericType {
   checkTree(parts)
   const entries = parts.flat()

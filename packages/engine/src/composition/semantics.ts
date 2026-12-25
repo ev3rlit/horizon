@@ -4,12 +4,12 @@ import type { Count, Game, Location } from './schema.js'
 import { accessWalker } from './access.js'
 import type { GamePlan } from './simulation.js'
 
-/** Normalize the compiled, detached declaration. The linker already hoists
- * embedded EML definitions and validates references and defaults. Only erase
- * optional empty collections and explicit defaults at known schema sites.
- * Qualify local references on concrete rows. System and template owners
- * are late-bound, and opaque primitive options must stay untouched.
- * Never reorder a rule, handler, field, operand or opaque extension option. */
+/** Return a compiled game in one canonical form, for comparison. Normalize the compiled, detached
+ * declaration. The linker already hoists embedded EML definitions and validates references and
+ * defaults. Only erase optional empty collections and explicit defaults at known schema sites.
+ * Qualify local references on concrete rows. System and template owners are late-bound, and
+ * opaque primitive options must stay untouched. Never reorder a rule, handler, field, operand or
+ * opaque extension option. */
 export function normalizeGame({ ir }: GamePlan): Game {
   const game = structuredClone(ir)
   for (const row of game.entities) {

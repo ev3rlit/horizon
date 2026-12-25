@@ -1,3 +1,7 @@
+/**
+ * Define rules that run for every entity with the given components.
+ * @module
+ */
 import { system, matching as match, rule as named, type Part } from '../composition/dsl.js'
 import type { Rule } from '../composition/schema.js'
 import { builder, check, data } from './data.js'

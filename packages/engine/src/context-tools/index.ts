@@ -1,3 +1,7 @@
+/**
+ * Let editors and tools inspect, preview and edit context and translation documents.
+ * @module
+ */
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { attempt } from '../result.js'
 import { compileContexts, inherit, set, type ContextScope } from '../context/index.js'

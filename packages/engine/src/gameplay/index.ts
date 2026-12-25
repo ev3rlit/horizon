@@ -1,3 +1,7 @@
+/**
+ * Ability system with attributes, tags, effects, costs, cooldowns, targeting, tasks and combat.
+ * @module
+ */
 export * from './ability.js'
 export * from './combat.js'
 export * from './abilities/index.js'

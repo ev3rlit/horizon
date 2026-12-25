@@ -1,3 +1,7 @@
+/**
+ * Run trials in parallel on browser workers.
+ * @module
+ */
 import { EngineFault, issue } from '../result.js'
 import type { TrialPool } from './dispatch.js'
 

@@ -107,7 +107,8 @@ export const valueFor = (source: Value, keys: Record<string, Value>, name: strin
 export const crossesAbove = (previous: Value, current: Value, threshold: Value) =>
   op('all', op('lte', previous, threshold), op('lt', threshold, current))
 
-/** Each branch borrows the same input. Only the expanded let and fields are serialized. */
+/** Step that runs several pipelines over the same rows and returns their results by name. Each
+ * branch borrows the same input. Only the expanded let and fields are serialized. */
 export const facet =
   (branches: Record<string, Step[]>, as = 'facetInput'): Step =>
   (from) =>

@@ -27,7 +27,8 @@ export function span(first: Span, ...rest: Span[]) {
   return rest.reduce<Duration>((sum, part) => sum.Add(asDuration(part)), asDuration(first))
 }
 
-/** A game interval must be exactly representable in scheduler ticks. */
+/** Add time spans into one game duration. A game interval must be exactly representable in
+ * scheduler ticks. */
 export function duration(first: Span, ...rest: Span[]): Seconds {
   const value = span(first, ...rest)
   if (value.Nanoseconds() % 1000n !== 0n)

@@ -1,3 +1,8 @@
+/**
+ * Combine a game, its commands, sensors, outputs and frame bindings into one part that connects
+ * to physics, audio or UI.
+ * @module
+ */
 import { attempt, EngineFault } from '../result.js'
 import { checkGameTree } from '../composition/game-tree.js'
 import { freeze } from '../declarations.js'

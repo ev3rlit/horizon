@@ -1,3 +1,7 @@
+/**
+ * Read and write JSON and YAML declarations and locate errors in the source text.
+ * @module
+ */
 import { sourceText } from './source-text.js'
 export { diagnosticLimit, diagnosticPage } from './diagnostic-page.js'
 export { declarationWriter } from './writing.js'

@@ -1,3 +1,7 @@
+/**
+ * Read the deformed ground in WebGPU shaders.
+ * @module
+ */
 import { checkPosition } from './contact.js'
 import { side, tileBytes, type DeformationField } from './field.js'
 import { compute } from './shader.js'

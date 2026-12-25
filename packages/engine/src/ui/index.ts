@@ -1,3 +1,7 @@
+/**
+ * Game screens and HUD: screen flow, layers, input, bindings to game values and confirmations.
+ * @module
+ */
 import type { Frame } from '../time.js'
 import { keyOf } from '../composition/model.js'
 import type { GamePlan } from '../composition/simulation.js'

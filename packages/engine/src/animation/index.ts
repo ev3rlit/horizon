@@ -1,3 +1,8 @@
+/**
+ * Keyframe tracks, clips, blend trees, skeletons and inverse kinematics, with playback controlled
+ * by game events.
+ * @module
+ */
 export {
   keyframe,
   linear,

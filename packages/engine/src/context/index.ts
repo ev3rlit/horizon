@@ -1,3 +1,8 @@
+/**
+ * Settings inherited through nested scopes, such as language, theme or scale, that games and UI
+ * read.
+ * @module
+ */
 import { attempt } from '../result.js'
 import { linkContexts, simulationPlan, type ContextOperation } from './compile.js'
 import { createRuntime, type ContextOptions } from './runtime.js'

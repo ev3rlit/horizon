@@ -1,3 +1,8 @@
+/**
+ * Connect continuous values between systems, with units, rates, blending and range conversion,
+ * such as music loudness to gravity.
+ * @module
+ */
 import { checkGameTree } from '../composition/game-tree.js'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { between, ensure, entity, rule, set, when } from '../composition/dsl.js'

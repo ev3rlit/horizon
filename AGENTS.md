@@ -20,15 +20,17 @@
 기능을 구현하기 전에 엔진에 이미 있는 함수를 조회한다. 목록은 빌드할 때 소스에서 자동으로 만들어지므로 소스 전체를 검색하기 전에 먼저 사용한다. 저장소 루트에서 실행한다.
 
 ```bash
-# 낱말로 찾기. 설명이 영어이므로 영어로 검색한다
-node --import tsx packages/cli/src/main.ts find function "spawn entity" --module composition
-# 시그니처, 관련 타입, 실제 사용 예. 이름을 쉼표로 이어 한 번에 조회한다
-node --import tsx packages/cli/src/main.ts describe function spawn,despawn
-# 모듈에 있는 함수 이름 전체. --module을 빼면 모듈 목록이 나온다
+# 1. 어느 모듈을 볼지 고르기. 모듈마다 용도를 보여 준다
+node --import tsx packages/cli/src/main.ts get function
+# 2. 무엇이 있는지 보기. 모듈의 모든 함수를 반환 타입별로 묶어 한 줄 설명과 함께 보여 준다
 node --import tsx packages/cli/src/main.ts get function --module composition
+# 3. 고른 함수의 시그니처, 관련 타입, 실제 사용 예. 이름을 쉼표로 이어 한 번에 조회한다
+node --import tsx packages/cli/src/main.ts describe function spawn,despawn
+# 낱말로 찾기. 이름이나 설명에 있는 영어 낱말만 찾고 비슷한 말은 찾지 못한다
+node --import tsx packages/cli/src/main.ts find function "temporary amount" --module composition
 ```
 
-게임 규칙은 `composition`부터 찾는다. 이름을 고르면 `describe`로 사용 예까지 확인하고, 그래도 부족할 때 소스와 테스트를 연다. 목록이 없거나 함수를 추가·수정했으면 `npm run build:core`로 다시 만든다. 공개 함수를 추가할 때는 용도와 타입에 드러나지 않는 제약을 함수 바로 위의 JSDoc에 영어 한두 문장으로 쓴다.
+게임 규칙은 `composition` 목록부터 한 번 읽는다. 함수 이름을 모르면 검색어를 추측하지 말고 목록에서 고른다. 고른 다음 `describe`로 사용 예까지 확인하고, 그래도 부족할 때 소스와 테스트를 연다. 목록이 없거나 함수를 추가·수정했으면 `npm run build:core`로 다시 만든다. 공개 함수를 추가할 때는 용도와 타입에 드러나지 않는 제약을 함수 바로 위의 JSDoc에 영어 한두 문장으로 쓴다. 목록에는 첫 문장만 나오므로 첫 문장에 무엇을 하는 함수인지 쓴다. 공개 진입점을 추가할 때는 파일 맨 위에 `@module` 주석으로 모듈의 용도를 쓴다.
 
 ## README
 

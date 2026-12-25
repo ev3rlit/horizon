@@ -1,3 +1,7 @@
+/**
+ * Run a game many times with different seeds or inputs and collect the results.
+ * @module
+ */
 import type { Algebra } from '../composition/algebra.js'
 import { scheduler } from './schedule.js'
 export {

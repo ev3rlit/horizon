@@ -49,7 +49,8 @@ import {
 export type Part<T> = T | readonly T[]
 type Member<T> = T extends readonly (infer U)[] ? U : T
 
-/** A group does not introduce scope. Flattening keeps order and identity. */
+/** Join parts and lists of parts into one flat list. A group does not introduce scope. Flattening
+ * keeps order and identity. */
 export function compose<const T extends readonly unknown[]>(...parts: T): readonly Member<T[number]>[] {
   return Object.freeze(parts.flat()) as readonly Member<T[number]>[]
 }
@@ -64,7 +65,8 @@ export type FeatureSource = {
   readonly sourcePath?: (path: SourcePath, part: number, options?: unknown) => SourcePath | undefined
 }
 
-/** Extensions expand to the same data as built-ins. The factory stays in the authoring process. */
+/** Define a reusable game feature that checks its options and expands them into parts. Extensions
+ * expand to the same data as built-ins. The factory stays in the authoring process. */
 export function defineFeature<S extends z.ZodType, Output>(
   schema: S,
   expand: (config: z.output<S>) => Output,
@@ -222,7 +224,8 @@ export function event(
     ...(fields.length && { fields }),
   }
 }
-/** Require an explicit entity or a resolved contact before running any recipient. */
+/** Make an event trigger require a target entity. Require an explicit entity or a resolved contact
+ * before running any recipient. */
 export const targeted = (trigger: ReturnType<typeof event>) => ({
   ...trigger,
   target: 'required' as const,
@@ -235,11 +238,13 @@ export function cue(at: Seconds, event: string, value: EventValue = 1, entity?: 
 export const at = (time: Seconds): Trigger => ({ kind: 'at', time })
 /** A trigger that repeats the rule at a fixed interval. The first run comes after one period. */
 export const every = (period: Seconds): Trigger => ({ kind: 'every', period })
-/** One wake-up at the absolute microsecond in a discrete column. A new
- * value replaces it. Current or earlier instants leave the rule idle. */
+/** A trigger that runs the rule at the time stored in a component. One wake-up at the absolute
+ * microsecond in a discrete column. A new value replaces it. Current or earlier instants leave
+ * the rule idle. */
 export const deadline = (tick: Location): Trigger => ({ kind: 'deadline', tick })
-/** Compare a discrete column before and after one propagation wave.
- * Use payload('before') and payload('after') inside the receiving rule. */
+/** A trigger that runs the rule when a component value changes. Compare a discrete column before
+ * and after one propagation wave. Use payload('before') and payload('after') inside the receiving
+ * rule. */
 export const changed = (source: Location): ChangeTrigger => ({
   kind: 'changed',
   source,
@@ -257,7 +262,8 @@ export const decreased = (source: Location): ChangeTrigger => ({
   source,
   direction: 'decrease',
 })
-/** Evenly space the occurrences inside each window, including its end. */
+/** A trigger that runs the rule a number of times in every window. Evenly space the occurrences
+ * inside each window, including its end. */
 export const frequency = (count: number, window: Seconds = seconds(1)): FrequencyTrigger => ({
   kind: 'frequency',
   count,
@@ -288,7 +294,8 @@ export const guard = (condition: Condition, ...effects: Part<Effect>[]): Effect 
 /** Pause the enclosing sequence for simulation time while other rules keep running. Not allowed
  * inside atomic. */
 export const wait = (duration: Seconds): Effect => ({ kind: 'wait', duration })
-/** Values are ordinary expressions, read only on the error path. */
+/** A named number to attach to a reason. Values are ordinary expressions, read only on the error
+ * path. */
 export const detail = (id: string, value: Expression): ErrorDetail => ({ id, value })
 /** An error code with numeric details for ensure, reject or fail. */
 export const reason = (code: string, ...parts: Part<ErrorDetail>[]): Reason => {
@@ -326,7 +333,8 @@ export const randomInteger = (min: Expression, max: Expression): Random => ({
   max,
   integer: true,
 })
-/** Evaluate in the enclosing scope once per entry, before preparing the child effects. */
+/** Name a value or random draw for the effects that follow. Evaluate in the enclosing scope once
+ * per entry, before preparing the child effects. */
 export const withValue = (
   name: string | Local,
   value: Expression | Random,
@@ -470,7 +478,7 @@ export const override = <T extends { id: string } | Partial<NumericType> | Value
   kind: 'override' as const,
   item,
 })
-/** A stable name lets a variant replace a rule without reordering effects or
+/** Give a rule a name. A stable name lets a variant replace a rule without reordering effects or
  * changing its random stream when another rule is inserted ahead of it. */
 export const rule = (id: string, body: Rule, access?: Rule['access']) => ({
   ...body,

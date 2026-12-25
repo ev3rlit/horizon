@@ -280,8 +280,9 @@ export function compileGame(source: unknown, options: CompileOptions = {}): Game
 }
 
 export type GameCompilation = Readonly<{ plan: GamePlan; report: CompilationReport }>
-/** Cache one successful version. Invalid edits never replace the last good
- * version, and simulations still get fresh stores, timers and RNG streams. */
+/** Create a compiler for a game that is edited repeatedly. Cache one successful version. Invalid
+ * edits never replace the last good version, and simulations still get fresh stores, timers and
+ * RNG streams. */
 export function createGameCompiler() {
   let previous:
     | {

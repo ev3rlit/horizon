@@ -1,3 +1,7 @@
+/**
+ * Receive and emit events inside a world, route them between worlds and post them from outside.
+ * @module
+ */
 import type { ref as entityRef } from './entity.js'
 import type { EventValue } from '../composition/schema.js'
 import * as dsl from '../composition/dsl.js'

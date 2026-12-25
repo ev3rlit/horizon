@@ -1,3 +1,8 @@
+/**
+ * Completion, definitions and diagnostics for declaration files, for editors and language
+ * servers.
+ * @module
+ */
 import type { z } from 'zod'
 import { declarationSource, type Diagnostic } from '../authoring.js'
 import { sourceText } from '../source-text.js'

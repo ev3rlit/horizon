@@ -1,3 +1,7 @@
+/**
+ * Add image and video capture to the CLI.
+ * @module
+ */
 import { z } from 'zod'
 import { bookmark, cameraFields, savedView, selectedFrame } from './camera-frame.js'
 import { bookmarkNames } from './camera-source.js'

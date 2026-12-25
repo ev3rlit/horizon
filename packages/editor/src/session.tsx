@@ -1,3 +1,7 @@
+/**
+ * Open a project file and mount the editor for it.
+ * @module
+ */
 import type { ProjectTools } from './panels/project'
 import { playClock } from './host/play-clock'
 import type { Root } from 'react-dom/client'

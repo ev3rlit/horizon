@@ -52,6 +52,8 @@ export const moduleSchema = z.strictObject({
   path: text,
   package: text,
   source: text,
+  /** The comment tagged `@module` at the top of the entry file. */
+  summary: text.optional(),
   values: z.array(text),
   types: z.array(text),
 })

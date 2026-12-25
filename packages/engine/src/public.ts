@@ -1,3 +1,8 @@
+/**
+ * The whole engine under one import: everything in core, plus namespaces such as runtime, world,
+ * entity, component, event and scene for projects with several worlds.
+ * @module
+ */
 // Keep the installed root callable for existing games. Attach names to fresh
 // forwarding functions, never to a shared DSL export or the runtime itself.
 import * as legacy from './composition/index.js'

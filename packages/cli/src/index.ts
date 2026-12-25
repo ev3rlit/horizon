@@ -1,3 +1,7 @@
+/**
+ * Command registry and service behind the everlight CLI, for running or adding commands in code.
+ * @module
+ */
 import { packages } from './packages.js'
 import { schemaResources } from './schema-sets.js'
 import { sourceReview } from './review.js'

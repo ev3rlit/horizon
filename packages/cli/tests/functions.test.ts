@@ -9,7 +9,14 @@ const index = {
   typescript: '7.0.2',
   packages: [{ name: 'garden' }],
   modules: [
-    { path: 'garden/soil', package: 'garden', source: 'src/soil.ts', values: ['water'], types: [] },
+    {
+      path: 'garden/soil',
+      package: 'garden',
+      source: 'src/soil.ts',
+      summary: 'Look after beds.',
+      values: ['water'],
+      types: [],
+    },
   ],
   functions: ['dig', 'water'].map((name) => ({
     id: 'garden/soil#' + name,
@@ -54,9 +61,15 @@ const built = async () => JSON.stringify(index)
 
 test('Functions are listed, searched and described with read permission alone', async () => {
   const modules = await run(['get', 'function'], built)
-  assert.deepEqual(modules.response.value, [{ module: 'garden/soil', functions: 2 }])
+  assert.deepEqual(modules.response.value, [
+    { module: 'garden/soil', summary: 'Look after beds.', functions: 2 },
+  ])
   const names = await run(['get', 'functions', '--module', 'soil'], built)
-  assert.deepEqual(names.response.value, { module: 'garden/soil', names: ['dig', 'water'] })
+  assert.deepEqual(names.response.value, {
+    module: 'garden/soil',
+    summary: 'Look after beds.',
+    kinds: [{ functions: { dig: 'How to dig a bed.', water: 'How to water a bed.' } }],
+  })
   const found = await run(['find', 'function', 'water', '--limit', '1'], built)
   assert.deepEqual(found.response.value, {
     total: 1,

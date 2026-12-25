@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { compileIndex } from '../src/compile.js'
-import { find } from '../src/query.js'
+import { find, overview } from '../src/query.js'
 import { searches } from './searches.js'
 
 const root = resolve(import.meta.dirname, '../../..')
@@ -38,6 +38,11 @@ test('Every other published package is indexed too', () => {
   assert.ok(names.includes('@everlight/compose') && names.includes('@everlight/cli'))
   assert.ok(!names.includes('@everlight/capability'), 'The generator does not publish itself')
   assert.deepEqual(index.diagnostics, [])
+})
+
+test('Every module says what it is for', () => {
+  const silent = overview(index).filter((module) => !module.summary)
+  assert.deepEqual(silent, [], 'Start the entry file with a comment tagged @module')
 })
 
 test('Recorded agent searches reach a useful function', () => {

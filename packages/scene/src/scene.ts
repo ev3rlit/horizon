@@ -1,3 +1,7 @@
+/**
+ * Draw a compiled scene declaration with WebGL and Three.js.
+ * @module
+ */
 import * as T from 'three'
 import { createSceneState, pbrMaps, type ScenePlan, type SceneReader } from '../../engine/src/scene'
 import { compileProjection, type Projection } from '../../engine/src/projection'

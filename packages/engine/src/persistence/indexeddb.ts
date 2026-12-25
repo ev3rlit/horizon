@@ -1,3 +1,7 @@
+/**
+ * Store saved games in the browser with IndexedDB.
+ * @module
+ */
 import { asIssue, err, issue, ok, type Result } from '../result.js'
 import { cancelled, conflict, entrySchema, type Entry, type SaveStore } from './store.js'
 

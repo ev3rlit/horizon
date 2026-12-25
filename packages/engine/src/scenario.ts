@@ -1,3 +1,7 @@
+/**
+ * Combine a game with scheduled inputs, seed and data into a playable, repeatable scenario.
+ * @module
+ */
 import { z } from 'zod'
 import {
   clockSchema,

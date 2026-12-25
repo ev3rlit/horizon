@@ -1,3 +1,7 @@
+/**
+ * Read, compare, set, add to and subtract from a component by its name.
+ * @module
+ */
 import * as dsl from '../composition/dsl.js'
 import type { Expression, Location } from '../composition/schema.js'
 import { qualifiedId } from '../identifier.js'

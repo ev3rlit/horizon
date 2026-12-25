@@ -1,3 +1,7 @@
+/**
+ * Return errors as data: create, transform and inspect results and structured issues.
+ * @module
+ */
 import { z } from 'zod'
 import { id } from './identifier.js'
 import { diagnosticLimit } from './diagnostic-page.js'
@@ -66,7 +70,8 @@ export const errorDetailLimit = 32
 export type ErrorDetails = Readonly<Record<string, number>>
 const values = z.record(id, z.number())
 const projections = new WeakMap<EngineIssue, ErrorDetails>()
-/** Project only bounded numeric observations, never arbitrary context. */
+/** Read the numeric details of an error. Project only bounded numeric observations, never
+ * arbitrary context. */
 export function errorDetails(problem: EngineIssue): ErrorDetails | undefined {
   // Only detached, immutable issues can share a projection. A caller may
   // edit an unvalidated record between two reads.
@@ -134,8 +139,9 @@ export function matchError<T extends Pick<EngineIssue, 'code' | 'kind'>>(
 // prototype chain or reading a user-defined "data" getter.
 const faults = new WeakMap<object, EngineIssue>()
 
-/** Exceptions are a compatibility boundary for existing throwing consumers.
- * New code can use Result and the same error data, without inspecting text. */
+/** An exception that carries structured error data. Exceptions are a compatibility boundary for
+ * existing throwing consumers. New code can use Result and the same error data, without
+ * inspecting text. */
 export class EngineFault extends Error {
   readonly data: EngineIssue
   constructor(data: EngineIssue) {
@@ -170,8 +176,9 @@ function memberIssues(item: z.core.$ZodIssue) {
   return selected
 }
 
-/** A valid-size declaration may produce many more diagnostic nodes than the
- * JSON tree budget. Do not construct a second unbounded error document. */
+/** Convert a schema validation error into error data. A valid-size declaration may produce many
+ * more diagnostic nodes than the JSON tree budget. Do not construct a second unbounded error
+ * document. */
 export function schemaIssue(error: z.ZodError, prefix: SourcePath = []): EngineIssue {
   let totalIssues = 0
   const issues: { path: SourcePath; code: string; message: string }[] = []
@@ -254,8 +261,9 @@ export function attempt<T>(
   }
 }
 
-/** A handler can fail with a cause of its own. Attach the original rejection
- * at the end of the chain, rather than losing either of the two failures. */
+/** Attach the original error as the cause of a later one. A handler can fail with a cause of its
+ * own. Attach the original rejection at the end of the chain, rather than losing either of the
+ * two failures. */
 export function causedBy(outer: EngineIssue, cause: EngineIssue): EngineIssue {
   // This public boundary also accepts detached JSON. Validate both inputs
   // before walking cause links or freezing any caller-owned references.

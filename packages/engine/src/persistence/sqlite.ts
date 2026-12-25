@@ -1,3 +1,7 @@
+/**
+ * Store saved games on Node.js with SQLite.
+ * @module
+ */
 import type { DatabaseSync } from 'node:sqlite'
 import { attempt, EngineFault, issue, type Result } from '../result.js'
 import { cancelled, conflict, type SaveStore } from './store.js'

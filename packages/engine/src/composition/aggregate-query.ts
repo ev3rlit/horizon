@@ -58,8 +58,9 @@ export type Snapshot = {
   revision: number
   catalogVersion?: number
 }
-/** The host owns the visibility policy. Remove inaccessible roots and edges
- * before materializing columns or sending any row to a branch. */
+/** Build an aggregation snapshot from the visible entities of a game query. The host owns the
+ * visibility policy. Remove inaccessible roots and edges before materializing columns or sending
+ * any row to a branch. */
 export function fromQuery(
   run: Simulation,
   query: string,
@@ -109,8 +110,9 @@ export function fromCatalog(
   })
 }
 
-/** The publication boundary is explicit. Previewing a candidate cannot move
- * the baseline or notify observers. Only a successful commit publishes. */
+/** Keep the latest result of a record query and notify subscribers after a commit. The publication
+ * boundary is explicit. Previewing a candidate cannot move the baseline or notify observers. Only
+ * a successful commit publishes. */
 export function derive(value: Value, options: Omit<Pipeline, 'value'> = {}) {
   const query = compileQuery({ ...options, value })
   const changes = receivers<[unknown, unknown]>()

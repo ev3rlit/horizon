@@ -50,8 +50,8 @@ export const referenceReportSchema = z
 export type ReferenceSite = z.infer<typeof referenceSiteSchema>
 export type ReferenceReport = z.infer<typeof referenceReportSchema>
 
-/** A single site needs only the four context fields.
- * Never infer a group from an arbitrary error message. */
+/** Read which declarations have invalid references from a compile error. A single site needs only
+ * the four context fields. Never infer a group from an arbitrary error message. */
 export function referenceReport(problem: EngineIssue): ReferenceReport | undefined {
   const { code, phase, context, path } = readIssue(problem)
   if (code !== 'composition.invalid' || phase !== 'compile') return

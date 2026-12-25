@@ -1,3 +1,8 @@
+/**
+ * Declare what to draw: nodes, cameras, lights, models and materials driven by game signals.
+ * Rendering is left to an adapter.
+ * @module
+ */
 export { compose, defineFeature } from '../composition/dsl.js'
 export * from './schema.js'
 export * from './compile.js'

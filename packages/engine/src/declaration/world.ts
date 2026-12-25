@@ -1,3 +1,8 @@
+/**
+ * Define worlds for runtime, create instances of them, and pause, step, configure or inspect a
+ * running instance.
+ * @module
+ */
 import { z } from 'zod'
 import { gameFragments } from '../composition/assembly.js'
 import type { GamePart, Part } from '../composition/dsl.js'

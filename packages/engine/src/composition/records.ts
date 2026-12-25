@@ -3,12 +3,10 @@ import { EngineFault, issue, type SourcePath } from '../result.js'
 import type { Game, DataValue } from './schema.js'
 import type { Processor } from './processor.js'
 
-/**
- * Variable-length, game-owned records (paths, projectiles, hands, etc.).
- * This is a convenience registration, not a second world. The schema is
- * supplied explicitly by the host; the declaration and save contain data.
- * A failed decode never replaces a running instance on rollback.
- */
+/** Store game data that does not fit in numeric components. Variable-length, game-owned records
+ * (paths, projectiles, hands, etc.). This is a convenience registration, not a second world. The
+ * schema is supplied explicitly by the host; the declaration and save contain data. A failed
+ * decode never replaces a running instance on rollback. */
 export function records<T extends object>(
   id: string,
   version: number,

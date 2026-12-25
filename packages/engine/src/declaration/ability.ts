@@ -1,3 +1,8 @@
+/**
+ * Define a named ability as effects, grant it to an entity and activate it from outside. For
+ * cooldowns, costs, targeting and combat use gameplay.
+ * @module
+ */
 import { z } from 'zod'
 import * as dsl from '../composition/dsl.js'
 import { conditionSchema, ruleSchema, type Rule, type Effect } from '../composition/schema.js'

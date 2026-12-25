@@ -1,3 +1,7 @@
+/**
+ * Mark entities with yes-or-no states such as stunned, and test or change them in rules.
+ * @module
+ */
 import * as dsl from '../composition/dsl.js'
 import { id } from '../identifier.js'
 import { data } from './data.js'

@@ -93,7 +93,8 @@ export const transition = (
 export const toggle = (state: Location) => set(state, subtract(1, state))
 
 const unit: Bounds = { min: 0, max: 1 }
-/** Curves over progress, held at both ends outside [0, 1]. */
+/** Progress that starts slowly and speeds up near 1. Curves over progress, held at both ends
+ * outside [0, 1]. */
 export const easeIn = (progress: Expression) => {
   const t = clampTo(progress, unit)
   return multiply(t, t)
@@ -133,7 +134,8 @@ function intervals<T>(options: readonly Weighted<T>[], used: unknown[]) {
   for (let i = 1; taken.has(name); i++) name = 'roll_' + i
   return { rows, name, draw: randomBetween(0, end) }
 }
-/** Run one option. The odds are read once, on the state before any of them. */
+/** Run one group of effects picked at random by weight. The odds are read once, on the state
+ * before any of them. */
 export function weighted(...options: Part<Weighted<Part<Effect>>>[]): Effect {
   const list = options.flat()
   const { rows, name, draw } = intervals(list, [])

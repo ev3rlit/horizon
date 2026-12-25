@@ -1,3 +1,8 @@
+/**
+ * Quantities with units: distances, times, temperatures and speeds, with checked conversion and
+ * arithmetic.
+ * @module
+ */
 import { z } from 'zod'
 import { freeze, walkData } from '../declarations.js'
 import { attempt, type Result, type SourcePath } from '../result.js'

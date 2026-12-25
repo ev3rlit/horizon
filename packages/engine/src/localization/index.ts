@@ -1,3 +1,7 @@
+/**
+ * Translate game text: messages with parameters, catalogs, and export and import for translators.
+ * @module
+ */
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { type ContextOperation } from '../context/compile.js'

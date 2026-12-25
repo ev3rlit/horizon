@@ -31,8 +31,9 @@ function read(problem: EngineIssue) {
   if (result.success) return result.data
 }
 
-/** Array positions are declaration indices. Causal chains belong to the
- * individual branches, so two independent failures never cause one another. */
+/** Read the state of every branch from an error raised by parallel. Array positions are
+ * declaration indices. Causal chains belong to the individual branches, so two independent
+ * failures never cause one another. */
 export function parallelReport(problem: EngineIssue): ParallelReport | undefined {
   const data = read(problem)
   if (!data) return

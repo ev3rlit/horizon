@@ -1,3 +1,7 @@
+/**
+ * Choose how time advances in a world: fixed rate, variable, manual steps or scaled.
+ * @module
+ */
 import type { ClockPolicy } from '../worlds/definition.js'
 import { clockEditSchema } from './schema.js'
 import { check } from './data.js'

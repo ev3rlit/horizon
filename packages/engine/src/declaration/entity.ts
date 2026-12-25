@@ -1,3 +1,7 @@
+/**
+ * Define and derive entities for a runtime world, and spawn or destroy them.
+ * @module
+ */
 import { entity, type EntityPart, type Part } from '../composition/dsl.js'
 import { entitySchema, type Entity } from '../composition/schema.js'
 import { freeze } from '../declarations.js'

@@ -1,3 +1,7 @@
+/**
+ * Give CLI commands access to local project files and standard input on Node.js.
+ * @module
+ */
 import { constants, watchFile, unwatchFile } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import {

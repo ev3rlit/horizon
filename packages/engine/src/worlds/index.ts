@@ -1,3 +1,8 @@
+/**
+ * Lower-level multi-world tools behind runtime: compile world projects, evaluate worlds in
+ * batches, compare them and manage them by command.
+ * @module
+ */
 import type { CompileOptions } from '../composition/algebra.js'
 import { attempt } from '../result.js'
 import { linkWorlds } from './definition.js'

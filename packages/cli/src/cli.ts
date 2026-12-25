@@ -1,3 +1,7 @@
+/**
+ * Parse command line arguments and run a CLI command.
+ * @module
+ */
 import { describeCondition } from './conditions.js'
 import { stdinArgument } from './options.js'
 import { readSource, inputPath, type SourceDocument } from './input.js'

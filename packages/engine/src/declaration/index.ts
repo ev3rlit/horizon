@@ -1,3 +1,8 @@
+/**
+ * Run a project of one or more worlds: define, compile, run, execute operations, apply changes
+ * and query state. Start here to host several worlds.
+ * @module
+ */
 export {
   define,
   from,

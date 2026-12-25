@@ -1,3 +1,7 @@
+/**
+ * Declare map and array types for structured component data.
+ * @module
+ */
 import type { KeyType, StoredType, ValueType } from './composition/schema.js'
 
 type MapType = Extract<StoredType, { type: 'map' }>

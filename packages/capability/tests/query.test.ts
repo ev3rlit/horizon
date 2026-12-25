@@ -6,14 +6,18 @@ import { entry, withExports, workspace } from './fixture.js'
 
 using space = workspace({
   'package.json': withExports({ '.': entry('index'), './soil': entry('soil/index') }),
-  'src/soil/index.ts': `
+  'src/soil/index.ts': `/**
+     * Water the beds.
+     * Measure them too.
+     * @module
+     */
     export type Moisture = { level: number }
     /** Raise moisture. Never exceeds the bed's capacity.
      * @param liters - Amount to pour */
     export function water(liters: number): Moisture { return { level: liters } }
     export function stack(limit: number): number { return limit }
     export const measureDepth = (soil: Moisture): number => soil.level`,
-  'src/index.ts': `
+  'src/index.ts': `/** A comment without the tag describes no module. */
     export * from './soil/index.js'
     /** Grow one plant when the bed is moist. */
     export function plant(name: string): string { return name }`,
@@ -29,14 +33,62 @@ const ids = (query: string, options = {}) =>
 test('The overview lists modules and a module lists its names', () => {
   assert.deepEqual(overview(index), [
     { module: 'garden', functions: 4 },
-    { module: 'garden/soil', functions: 3 },
+    { module: 'garden/soil', summary: 'Water the beds. Measure them too.', functions: 3 },
     { module: '@tools/shed', functions: 1 },
   ])
   assert.deepEqual(list(index, 'soil'), {
     module: 'garden/soil',
-    names: ['measureDepth', 'stack', 'water'],
+    summary: 'Water the beds. Measure them too.',
+    kinds: [{ functions: { water: 'Raise moisture.' }, undescribed: ['measureDepth', 'stack'] }],
   })
   assert.equal(list(index, 'nowhere'), undefined)
+})
+
+test('A module lists every function once, grouped by the named type it returns', () => {
+  using shapes = workspace({
+    'package.json': withExports({ '.': entry('index') }),
+    'src/index.ts': `
+      export type Effect = { run: string }
+      export type Rule = { when: string }
+      export type Box<T> = { item: T }
+      /** Start it. Only once. */
+      export const start = (): Effect => ({ run: 'start' })
+      /** Stop it. */
+      export function stop(): Readonly<Effect> { return { run: 'stop' } }
+      export const all = (): Effect[] => []
+      /** Named like the type it returns. */
+      export const effect = (): Effect => start()
+      /** The only one of its kind. */
+      export const rule = (): Rule => ({ when: 'now' })
+      /** Give it back. */
+      export const same = <Item>(item: Item): Item => item
+      /** Give the first back. */
+      export const first = <Item>(items: Item[]): Item => items[0]
+      /** Nested, unnamed. */
+      export const pair = (): { effect: Effect } => ({ effect: start() })`,
+  })
+  assert.deepEqual(list(compileIndex(shapes.root), 'garden'), {
+    module: 'garden',
+    kinds: [
+      {
+        returns: 'Effect',
+        functions: {
+          effect: 'Named like the type it returns.',
+          start: 'Start it.',
+          stop: 'Stop it.',
+        },
+        undescribed: ['all'],
+      },
+      {
+        functions: {
+          first: 'Give the first back.',
+          pair: 'Nested, unnamed.',
+          rule: 'The only one of its kind.',
+          same: 'Give it back.',
+        },
+      },
+    ],
+  })
 })
 
 test('Search covers names, descriptions, parameters and word forms', () => {

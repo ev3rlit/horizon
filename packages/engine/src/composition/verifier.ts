@@ -12,9 +12,9 @@ export {
   type Sampling,
 } from './recording.js'
 
-/** Each call compiles an independent game. GamePlan.replay can share a
- * verified recording between iterations when independence of the compiler
- * itself is not what is being tested. */
+/** Replay a recording and yield one frame at a time. Each call compiles an independent game.
+ * GamePlan.replay can share a verified recording between iterations when independence of the
+ * compiler itself is not what is being tested. */
 export function* replayFrames(
   source: unknown,
   spec: Recording,

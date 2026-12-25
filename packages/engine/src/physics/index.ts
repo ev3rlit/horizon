@@ -1,3 +1,7 @@
+/**
+ * Move a round character around walls and posts on a plane, sliding or stopping on contact.
+ * @module
+ */
 import { z } from 'zod'
 import { expandParts, type EditStep } from '../composition/overrides.js'
 import { checkTree, freeze, walkData } from '../declarations.js'

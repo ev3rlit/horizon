@@ -1,3 +1,7 @@
+/**
+ * Add offline audio rendering to the CLI.
+ * @module
+ */
 import { z } from 'zod'
 import { connectAudio } from './core-audio-graph.js'
 import {

@@ -1,3 +1,7 @@
+/**
+ * Particle and decal effects such as sparks, dust and impacts, with timing and sequences.
+ * @module
+ */
 export * from './schema.js'
 export * from './impact.js'
 export type {

@@ -192,10 +192,12 @@ export function extractPackage(
       names[value ? 'value' : 'type'].push(symbol.name)
       if (value) collect(original, route, symbol.name, 0)
     }
+    const summary = moduleSummary(file.text)
     modules.push({
       path: entry.path,
       package: pack.name,
       source: route.source,
+      ...(summary && { summary }),
       values: names.value.sort(compare),
       types: names.type.sort(compare),
     })
@@ -246,6 +248,11 @@ export function extractPackage(
     }
   })
 
+  /** The compiler gives a file's opening comment to its first statement too. */
+  function commentOf(symbol: Symbol) {
+    const text = prose(checker.getDocumentationCommentOfSymbol(symbol))
+    return declarationsOf(symbol).some(({ file }) => moduleSummary(file.text) === text) ? '' : text
+  }
   function documentation(symbol: Symbol) {
     const tags = checker.getJsDocTagsOfSymbol(symbol)
     const parameters = new Map<string, string>()
@@ -255,7 +262,7 @@ export function extractPackage(
     }
     const tag = (name: string) => tags.find((item) => item.name === name)
     return {
-      description: prose(checker.getDocumentationCommentOfSymbol(symbol)),
+      description: commentOf(symbol),
       parameters,
       returns: prose(tag('returns')?.text ?? ''),
       deprecated: tag('deprecated') && prose(tag('deprecated')!.text ?? ''),
@@ -340,7 +347,7 @@ export function extractPackage(
       const whole =
         target.flags & SymbolFlags.Class ? `class ${target.name}` : compact(own.node.getText())
       const text = whole.replace(/^export /, '').replace(/^declare /, '')
-      const summary = prose(checker.getDocumentationCommentOfSymbol(target))
+      const summary = commentOf(target)
       types.set(id, {
         id,
         name: target.name,
@@ -354,6 +361,11 @@ export function extractPackage(
   return { modules, functions, types: [...types.values()], diagnostics }
 }
 
+/** `@module` marks a comment about the file, not about its first statement. */
+function moduleSummary(text: string) {
+  const comment = /^\s*\/\*\*([\s\S]*?)\*\//.exec(text)?.[1].replace(/^\s*\* ?/gm, '')
+  return comment && /^\s*@module\b/m.test(comment) ? prose(comment.split(/^\s*@/m)[0]) : undefined
+}
 const prose = (text: string) => text.replace(/\s+/g, ' ').trim()
 const hidden = (node: Node) =>
   !!fields(node).modifiers?.some((item: Node) =>

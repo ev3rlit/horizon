@@ -1,3 +1,8 @@
+/**
+ * Compose spells as data for gameplay: steps, timing, costs, area hits, chains, stacked effects
+ * and edits to existing spells.
+ * @module
+ */
 export * from './builders.js'
 export { impact, contactDamage } from './impact.js'
 export { chain, chainSchema, readChain, chainHits, type Chain, type ChainTarget } from './chain.js'

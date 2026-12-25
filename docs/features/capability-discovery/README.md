@@ -7,7 +7,7 @@
 **AI가 소스 코드를 읽지 않고도 엔진이 무엇을 표현할 수 있는지 빠르게 파악하게 한다.** 공개 함수와 타입을 빌드할 때 소스에서 추출해 Manifest로 만들고, AI는 필요한 부분만 조회한다. 개발자는 함수를 구현하는 것 외에 별도의 등록 작업을 하지 않는다.
 
 ```text
-엔진 소스 → 추출기 → Manifest → 조회 (모듈 → 이름 → 검색 → 상세)
+엔진 소스 → 추출기 → Manifest → 조회 (모듈 → 설명 목록 → 상세, 필요하면 검색)
 ```
 
 **최종 기준은 Everlight를 처음 보는 AI가 필요한 함수를 찾아 동작하는 기능을 만드는 것이다.** 제안서의 완료 기준인 함수와 시그니처 조회에 사용 예제, 의미와 제약 설명, 실제 구현 평가를 더했다.
@@ -17,13 +17,17 @@
 저장소에서는 아래처럼 실행한다. 설치한 CLI에서는 앞부분을 `everlight`로 바꾼다.
 
 ```sh
-# 낱말로 찾기
-node --import tsx packages/cli/src/main.ts find function "spawn entity" --module composition
-# 시그니처, 설명, 관련 타입, 실제 사용 예
-node --import tsx packages/cli/src/main.ts describe function spawn,despawn
-# 모듈에 있는 이름 전체. --module을 빼면 모듈 목록
+# 1. 모듈 목록과 용도
+node --import tsx packages/cli/src/main.ts get function
+# 2. 모듈의 모든 함수. 반환 타입별로 묶고 한 줄 설명을 붙인다
 node --import tsx packages/cli/src/main.ts get function --module composition
+# 3. 고른 함수의 시그니처, 설명, 관련 타입, 실제 사용 예
+node --import tsx packages/cli/src/main.ts describe function spawn,despawn
+# 낱말로 찾기
+node --import tsx packages/cli/src/main.ts find function "temporary amount" --module composition
 ```
+
+**함수 이름을 모르면 목록부터 본다.** `find`는 이름이나 설명에 같은 낱말이 있어야 찾는다. `create new enemy`로는 `spawn`이 나오지 않고 `delete`로는 아무것도 나오지 않는다. `/composition` 목록은 약 20KB이며 함수 277개의 용도를 모두 담는다. 어느 모듈을 열지는 모듈 목록에서 정한다. 함수가 있는 모듈 72개의 용도가 약 11KB에 담겨 있다.
 
 `--json`을 붙이면 같은 내용을 JSON으로 받는다. `find`는 `--returns Effect`, `--accepts Condition`처럼 타입 이름으로도 거른다. 목록은 `npm run build:core`가 다시 만든다. 목록만 갱신하려면 `npm run build:functions`를 실행한다.
 
@@ -45,8 +49,10 @@ node --import tsx packages/cli/src/main.ts get function --module composition
 
 - **식별자**는 `everlight-engine/composition#boost`처럼 공개 경로와 이름이다. 선언이 있는 폴더의 경로를 대표로 삼고 나머지 경로는 별칭으로 둔다. 조회할 때는 어느 쪽이든 쓸 수 있다.
 - **CLI 이름**은 `function`이다. 기존 `capability` 리소스는 등록된 게임 조각을 뜻하므로 바꾸지 않았다.
-- **합성 종류**는 분류하지 않는다. 반환 타입을 그대로 보여 주고 타입 이름으로 거르게 한다.
-- **설명이 없으면** 필드를 비운다. `packages/capability/src/main.ts --undocumented <모듈>`이 비어 있는 함수를 나열한다.
+- **합성 종류**를 따로 정하지 않는다. 목록은 소스에 적힌 반환 타입 이름으로 묶는다. 이름 없는 타입이거나 함수가 하나뿐인 종류는 마지막 묶음에 모은다.
+- **목록의 한 줄 설명**은 JSDoc의 첫 문장이다. 첫 문장에는 무엇을 하는 함수인지 쓰고 제약은 그 뒤에 쓴다.
+- **모듈의 용도**는 진입점 파일 맨 위의 `@module` 주석이다. `entity`와 `composition`처럼 비슷한 모듈은 언제 쓰는지도 적는다. 주석이 없는 모듈이 있으면 `npm run test:functions`가 실패한다.
+- **설명이 없으면** 필드를 비우고, 목록에서는 이름만 `undescribed`에 모은다. `packages/capability/src/main.ts --undocumented <모듈>`이 비어 있는 함수를 나열한다.
 - **사용 예**는 테스트와 `examples` 폴더에서 컴파일러가 같은 함수로 확인한 호출만 싣는다. 이름만 같은 함수는 섞이지 않는다.
 - **추출에 실패하면** 이전 Manifest를 그대로 두고 빌드를 중단한다.
 
@@ -57,7 +63,7 @@ node --import tsx packages/cli/src/main.ts get function --module composition
 | 항목 | 값 |
 | --- | --- |
 | 함수 | 1,266개. 패키지 6개, 진입점 73개 |
-| 설명이 있는 함수 | 전체 418개, `/composition` 277개 중 274개 |
+| 설명이 있는 함수 | 전체 421개, `/composition` 277개 모두 |
 | 사용 예가 있는 함수 | 전체 1,003개, `/composition` 255개 |
 | Manifest 크기 | 약 1.4MB |
 | 만드는 데 걸린 시간 | 7.2초. 1회 측정 |
@@ -71,6 +77,8 @@ node --import tsx packages/cli/src/main.ts get function --module composition
 - `/composition` 밖의 함수는 대부분 설명이 없다. 이름, 타입과 사용 예만 제공한다.
 - 상수로만 공개된 값과 클래스 메서드는 함수 목록에 없다. 클래스는 생성자와 타입으로 나온다.
 - 한국어 검색은 지원하지 않는다. 설명이 영어다.
+- 검색은 비슷한 말을 연결하지 않는다. 이름을 모를 때는 목록에서 고른다.
+- 설명 목록은 [AI 비교](evaluation.ko.md#조회-도구-비교) 뒤에 추가했다. AI가 이 목록으로 함수를 더 잘 찾는지는 아직 측정하지 않았다.
 
 ## 제안서와 달라진 점
 

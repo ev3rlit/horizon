@@ -120,7 +120,8 @@ interface Batch {
   readonly notifications: readonly (() => void)[]
   readonly continuation?: () => void
 }
-/** Commit ordered notifications before continuations. One boundary per Simulation. */
+/** Run commands one at a time and deliver their notifications after the state is committed. Commit
+ * ordered notifications before continuations. One boundary per Simulation. */
 export class CommandBoundary {
   #sequence = 0
   #frames: Frame[] = []

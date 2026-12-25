@@ -1,3 +1,8 @@
+/**
+ * Declare tests for games and calculations: expected values, invariants, rejections and event
+ * counts.
+ * @module
+ */
 import type { CompileOptions } from '../composition/algebra.js'
 import { asIssue, attempt } from '../result.js'
 import { invalid } from './checks.js'

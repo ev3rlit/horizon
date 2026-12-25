@@ -36,8 +36,9 @@ export function overview(index: FunctionIndex) {
   const order = packageOrder(index)
   return index.modules
     .toSorted((a, b) => order(a.path) - order(b.path))
-    .map(({ path }) => ({
+    .map(({ path, summary }) => ({
       module: path,
+      ...(summary && { summary }),
       functions: index.functions.filter((item) => seenFrom(item, path)).length,
     }))
     .filter((module) => module.functions)
@@ -49,15 +50,68 @@ const page = <T>(items: readonly T[], { limit, offset }: Page) => ({
   offset,
   items: items.slice(offset, offset + limit),
 })
-/** Names only: a whole module must fit in one short answer. */
+/** TypeScript's own wrappers say nothing about what a function makes. */
+const wrapper =
+  /^(?:readonly\s+|(?:Awaited|Exclude|Extract|NonNullable|Omit|Partial|Pick|Promise|Readonly|Required)<)/
+/** The named type a function returns, which is what a caller composes with.
+ * An unnamed type or a bare type parameter has no kind. */
+function kindOf({ signatures: [{ returns, text }] }: FunctionEntry) {
+  const brand = /^\w+ & \$brand<"([^"]+)">$/.exec(returns)
+  if (brand) return brand[1]
+  let type = returns
+  while (wrapper.test(type)) type = type.replace(wrapper, '')
+  const name = /^[A-Z][\w$]*/.exec(type)?.[0]
+  // Type parameters are written before the first parenthesis: `pipe<A>(`.
+  const generics = text.slice(0, text.indexOf('(')).split('<').slice(1).join('<')
+  return name && !mentions(generics, name) ? name : undefined
+}
+
+export type Kind = {
+  /** Absent for the last group: unnamed types and kinds with one function. */
+  returns?: string
+  functions: Record<string, string>
+  undescribed?: string[]
+}
+/** Every function of a module with one sentence each, so a reader who knows no
+ * names can still see what exists. */
 export function list(index: FunctionIndex, module: string) {
   const path = moduleNamed(index, module)
   if (!path) return undefined
-  const names = index.functions.flatMap((item) => {
-    const id = seenFrom(item, path)
-    return id ? [nameOf(id)] : []
-  })
-  return { module: path, names: names.sort() }
+  const members = index.functions
+    .flatMap((item) => {
+      const id = seenFrom(item, path)
+      return id ? [{ name: nameOf(id), item }] : []
+    })
+    .sort((a, b) => (a.name < b.name ? -1 : 1))
+  const kinds = new Map<string | undefined, typeof members>()
+  for (const member of members) {
+    const kind = kindOf(member.item)
+    kinds.set(kind, [...(kinds.get(kind) ?? []), member])
+  }
+  const shared = [...kinds].filter(([kind, items]) => kind && items.length > 1)
+  const rest = members.filter((member) => !shared.some(([, items]) => items.includes(member)))
+  const group = (items: typeof members, returns?: string): Kind => {
+    const undescribed = items.flatMap(({ name, item }) => (item.summary ? [] : [name]))
+    return {
+      ...(returns && { returns }),
+      functions: Object.fromEntries(
+        items.flatMap(({ name, item }) => {
+          const summary = summaryOf(item)
+          return summary ? [[name, summary]] : []
+        }),
+      ),
+      ...(undescribed.length && { undescribed }),
+    }
+  }
+  const { summary } = index.modules.find((item) => item.path === path)!
+  return {
+    module: path,
+    ...(summary && { summary }),
+    kinds: [
+      ...shared.sort(([, a], [, b]) => b.length - a.length).map(([kind, items]) => group(items, kind)),
+      ...(rest.length ? [group(rest)] : []),
+    ],
+  }
 }
 
 /** Shared prefixes stand in for a stemmer: `stacking` finds `stack`. */

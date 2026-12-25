@@ -1,3 +1,7 @@
+/**
+ * Values and surfaces over a ground plane, such as elevation or temperature, sampled by position.
+ * @module
+ */
 import { freeze, walkData } from '../declarations.js'
 import { attempt, type Result } from '../result.js'
 import { lengthUnit } from '../space.js'

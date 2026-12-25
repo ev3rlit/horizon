@@ -1,3 +1,8 @@
+/**
+ * Decide what a character does with conditions and commands, and find routes through a navigation
+ * graph.
+ * @module
+ */
 import { checkTree, freeze } from '../declarations.js'
 import {
   attempt,

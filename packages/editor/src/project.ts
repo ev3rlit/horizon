@@ -1,3 +1,7 @@
+/**
+ * Add project tools and panels to the spatial editor.
+ * @module
+ */
 export {
   defineTool,
   registerProjectTools,

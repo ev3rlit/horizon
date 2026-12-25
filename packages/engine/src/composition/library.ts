@@ -24,7 +24,8 @@ export type TraceSource = (
   project?: (path: SourcePath) => SourcePath,
 ) => void
 
-/** An optional observer keeps source locations in the authoring process only. */
+/** Expand a document that lists features and options into a game declaration. An optional observer
+ * keeps source locations in the authoring process only. */
 export function expandGame(features: GameLibrary, document: unknown, trace?: TraceSource) {
   const calls: number[] = []
   const maps: Array<(path: SourcePath) => SourcePath | undefined> = []
@@ -94,9 +95,10 @@ export const expansionHistorySchema = z.strictObject({
 })
 export type ExpansionHistory = z.infer<typeof expansionHistorySchema>
 
-/** Preserve each layer of an assembled game. Only the data in history travels
- * with an authoring report. Source projections stay with the host and can be
- * queried for a superseded layer without invoking an expansion a second time. */
+/** Like expandGame, but also records which feature added or replaced each part. Preserve each
+ * layer of an assembled game. Only the data in history travels with an authoring report. Source
+ * projections stay with the host and can be queried for a superseded layer without invoking an
+ * expansion a second time. */
 export function expandGameWithHistory(features: GameLibrary, document: unknown) {
   const history: ExpansionHistory = { kind: 'game.expansion', version: 1, steps: [] }
   const projects: Array<Parameters<TraceSource>[3]> = []
@@ -129,8 +131,9 @@ type Feature = FeatureSource & { readonly declaration: z.ZodType }
 type Member<T> = T extends readonly (infer U)[] ? U : T
 const response = resultSchema(z.unknown())
 
-/** The options and output are data, even for a host-supplied feature. A
- * malformed result is a contract violation, never a game rejection. */
+/** Like defineFeature, but expand returns a Result and errors are returned as data. The options
+ * and output are data, even for a host-supplied feature. A malformed result is a contract
+ * violation, never a game rejection. */
 export function defineFeatureResult<S extends z.ZodType, T>(
   schema: S,
   expand: (config: z.output<S>) => Result<T>,
@@ -154,8 +157,9 @@ export function defineFeatureResult<S extends z.ZodType, T>(
   )
 }
 
-/** The host provides trusted expansions. A document only supplies their
- * registered names and data. Each option schema parses and expands once. */
+/** Register features by name so that a JSON document can use them. The host provides trusted
+ * expansions. A document only supplies their registered names and data. Each option schema parses
+ * and expands once. */
 export function library<const Features extends Record<string, Feature>>(features: Features) {
   type Output = Member<z.output<Features[keyof Features]['declaration']>>
   const entries = Object.entries(features)

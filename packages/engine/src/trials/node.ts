@@ -1,3 +1,7 @@
+/**
+ * Run trials in parallel on Node.js worker threads.
+ * @module
+ */
 import { Worker } from 'node:worker_threads'
 import { EngineFault, issue } from '../result.js'
 import { maxTrialWorkers, trustedPartition, type TrialPool } from './dispatch.js'

@@ -1,3 +1,7 @@
+/**
+ * Run host work such as network requests with timeout, retry, backoff and cleanup.
+ * @module
+ */
 import { z } from 'zod'
 import { type Seconds, timeUnit } from './composition/schema.js'
 import { checkTree, freeze } from './declarations.js'

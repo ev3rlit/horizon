@@ -1,3 +1,8 @@
+/**
+ * Select entities by components, and ask a runtime session for its state, declaration or
+ * statistics.
+ * @module
+ */
 import * as dsl from '../composition/dsl.js'
 import { builder } from './data.js'
 export const select = builder(dsl.query)

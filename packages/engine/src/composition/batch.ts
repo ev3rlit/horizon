@@ -22,7 +22,8 @@ export function message(event: string, value: EventValue = 1, entity?: string): 
   return entity === undefined ? { event, value } : { event, value, entity }
 }
 
-/** Composition is associative. Nested groups never introduce a transaction or a clock. */
+/** Group events so that the host submits them as one input. Composition is associative. Nested
+ * groups never introduce a transaction or a clock. */
 export function batch(...parts: BatchPart[]): EventBatch {
   const single = parts[0]
   if (parts.length === 1 && verified.has(single as EventBatch)) return single as EventBatch
@@ -38,8 +39,8 @@ export function batch(...parts: BatchPart[]): EventBatch {
   return ir
 }
 
-/** Schedules ordinary replay inputs. The clock still owns timer order and
- * notification coalescing at a tick. */
+/** Schedule several events at the same absolute time. Schedules ordinary replay inputs. The clock
+ * still owns timer order and notification coalescing at a tick. */
 export function cues(at: Seconds, ...parts: BatchPart[]): GameInput[] {
   timeUnit.parse(at)
   return batch(...parts).items.map((input) => ({ ...input, at }))

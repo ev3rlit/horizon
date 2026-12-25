@@ -1,3 +1,7 @@
+/**
+ * Save and load games in slots, with version migration and automatic saving.
+ * @module
+ */
 import { z } from 'zod'
 import { checkSnapshotTree } from '../composition/game-tree.js'
 import { checkTree, freeze } from '../declarations.js'

@@ -1,3 +1,8 @@
+/**
+ * Everything in composition plus procedural landscapes: terrain and elevation, noise, plants,
+ * materials, camera projection and frames.
+ * @module
+ */
 export * from './world.js'
 export * from './composition/index.js'
 export * from './runtime.js'

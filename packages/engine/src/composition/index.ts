@@ -1,3 +1,8 @@
+/**
+ * Write game rules as data: entities, components, triggers, conditions, effects, queries and
+ * record tables, then compile, run and replay the game. Start here for game logic.
+ * @module
+ */
 export type { Edge } from './relations.js'
 export { componentsOf, type FieldSource, type FieldDescription } from './model.js'
 export * from './dsl.js'

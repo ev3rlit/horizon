@@ -44,10 +44,10 @@ type Publish = (
 // retry handle have no API for forging new committed events.
 const bindings = new WeakMap<Publisher, Publish>()
 
-/** One sink per receiver. A unique stream identifies its incarnation.
- * The receiver synchronously acknowledges the publication, or returns
- * an issue. An idempotent receiver must deduplicate by key, even if the
- * acknowledgement of an earlier successful write was lost. */
+/** Deliver committed outputs and effect changes to a receiver, with retry by key. One sink per
+ * receiver. A unique stream identifies its incarnation. The receiver synchronously acknowledges
+ * the publication, or returns an issue. An idempotent receiver must deduplicate by key, even if
+ * the acknowledgement of an earlier successful write was lost. */
 export function publisher(
   spec: PublisherSpec,
   receive: (entry: Publication) => Result<null>,

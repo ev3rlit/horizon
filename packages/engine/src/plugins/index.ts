@@ -1,3 +1,7 @@
+/**
+ * Package features with declared dependencies and permissions so that a project can select them.
+ * @module
+ */
 import { checkTree, freeze } from '../declarations.js'
 import { EngineFault, attempt, issue, type EngineIssue } from '../result.js'
 import { enforce } from './access.js'

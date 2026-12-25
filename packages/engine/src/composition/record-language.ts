@@ -184,8 +184,9 @@ export const emit = (emit: string, value: Value): Effect => ({ emit, value })
 /** Name a group of effects so that replaceStage can change it. */
 export const stage = (stage: string, ...effects: Effect[]): Effect => ({ stage, do: effects })
 
-/** Replace exactly one sibling stage. The resulting list can be edited again
- * or nested in any block. Refuse silent no-ops and ambiguous edits. */
+/** Replace the effects of a named stage in a list. Replace exactly one sibling stage. The
+ * resulting list can be edited again or nested in any block. Refuse silent no-ops and ambiguous
+ * edits. */
 export function replaceStage(source: readonly Effect[], name: string, ...body: Effect[]): Effect[] {
   const matches = source.filter((item) => 'stage' in item && item.stage === name)
   if (matches.length !== 1) throw Error('Expected one stage ' + name)

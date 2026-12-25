@@ -1,3 +1,8 @@
+/**
+ * Run a game on a server and replicate it to clients, with input authority, visibility and
+ * transports.
+ * @module
+ */
 import type { CompileOptions } from '../composition/algebra.js'
 import { attempt } from '../result.js'
 import type { SimulationOptions, Observers } from '../composition/simulation.js'

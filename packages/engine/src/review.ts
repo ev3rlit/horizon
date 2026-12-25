@@ -1,3 +1,7 @@
+/**
+ * Check declaration files of any kind and preview their result before using them.
+ * @module
+ */
 import { z } from 'zod'
 import { declarationSource, sourceSpanSchema, type Diagnostic, type SourceSpan } from './authoring.js'
 import { asIssue, causedBy, EngineFault, issue, type EngineIssue, type SourcePath } from './result.js'

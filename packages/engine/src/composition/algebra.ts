@@ -55,7 +55,9 @@ const bindDeclaration = new WeakMap<Operation, (options: unknown) => Result<Eval
 export type Primitive = { readonly operation: Operation }
 export type Algebra = {
   operations: readonly Operation[]
+  /** Find an operation by id. */
   resolve(id: string): Operation | undefined
+  /** List every operation with its parameters, options and failure codes. */
   catalog(): readonly {
     id: string
     version: number

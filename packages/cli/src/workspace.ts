@@ -1,3 +1,7 @@
+/**
+ * Declare editor workspaces of panels and layouts, and edit them with commands.
+ * @module
+ */
 import { z } from 'zod'
 import { serializeJSON } from './json.js'
 import { defineWorld, type World } from './core.js'

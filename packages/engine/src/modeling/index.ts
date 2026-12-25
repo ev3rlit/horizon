@@ -1,3 +1,7 @@
+/**
+ * Build 3D models from boxes, cylinders, cones and other shapes.
+ * @module
+ */
 export { compose, defineFeature } from '../composition/dsl.js'
 export * from './schema.js'
 export {

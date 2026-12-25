@@ -1,3 +1,7 @@
+/**
+ * Evaluate worlds in parallel on browser workers.
+ * @module
+ */
 import { EngineFault, issue } from '../result.js'
 import { worldPool, type WorldPool, type JobMessage, type WorkerReply } from './pool.js'
 
