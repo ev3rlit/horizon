@@ -3,7 +3,7 @@ import type { Boulder } from '../engine/rocks'
 import { hash } from '../engine/terrain'
 
 // Packed uint16 coordinates, atlas UVs and a triangle index list. The source
-// object and its four size classes are packed by scripts/crags.mjs.
+// object and its four size classes are packed by examples/studio/scripts/crags.mjs.
 export function readCrags(buffer: ArrayBuffer) {
   const bytes = new DataView(buffer)
   let offset = 0

@@ -29,7 +29,7 @@
 
 연속 이동에서는 전환 완료 지연이 29.2% 줄었고 고해상도 진입에서는 41.0% 줄었다. 메모리는 평균 13.53MiB, 최대 29.33MiB 늘었다. 평균 FPS는 비슷했고 p95 간격은 0.45ms 길어졌다. 긴 프레임은 이번 실행에서 줄었지만 장치나 경로가 달라지면 최댓값도 달라진다. 예측할 수 없는 순간 이동은 블렌딩까지 평균 21.4ms 더 걸렸다. 이 비교에는 선로딩, 비동기 디코딩과 블렌딩의 효과가 모두 포함된다.
 
-[새 브라우저 검사](../../../../tests/scan-residency.mjs)에서는 200m에서 기본 맵 4개만 읽고 10m에서 밝기 2개, 2m에서 고해상도 맵 6개를 추가로 요청했다. 예측 모드의 정지 시 장면 텍스처는 원거리 271.46MiB, 중거리 282.13MiB, 근거리 482.08MiB였고 두 번 더 왕복한 후에도 늘지 않았다. 두 암반이 주 시야와 반사 영역에서 모두 빠지면 258.13MiB로 내려갔다.
+[새 브라우저 검사](../../../../examples/studio/tests/scan-residency.mjs)에서는 200m에서 기본 맵 4개만 읽고 10m에서 밝기 2개, 2m에서 고해상도 맵 6개를 추가로 요청했다. 예측 모드의 정지 시 장면 텍스처는 원거리 271.46MiB, 중거리 282.13MiB, 근거리 482.08MiB였고 두 번 더 왕복한 후에도 늘지 않았다. 두 암반이 주 시야와 반사 영역에서 모두 빠지면 258.13MiB로 내려갔다.
 
 ## 동작
 
@@ -44,8 +44,8 @@
 ## 측정 방법
 
 - Apple M1 Max, Chrome 159.0.8154.108, Metal WebGPU, 1280×720, DPR 1, 4× MSAA. Vite 프로덕션 번들에서 형상, 조명과 카메라 시선을 고정했다. 각 방식으로 미리 경로의 주요 시점을 방문했다.
-- [왕복 경로](../../../../tests/scan-motion-entry.mjs)는 암반의 같은 지점에서 50m → 10m → 2m → 10m → 50m로 움직인다. 바깥 구간은 10m/s, 10m 안쪽은 2m/s와 6m/s다. 2m에서 1초 정지하고 복귀 뒤 1초 더 관측한다. 표시 거리는 기준점까지 거리이며 단계 선택에는 각 암반의 표면까지 거리를 쓴다.
-- [비교 코드](../../../../tests/scan-motion.mjs)는 기존 → 예측 → 예측 → 기존 순서로 실행한다. 각 실행에서 두 속도를 모두 검사한다. 방식당 왕복 네 번과 암반 두 개, 왕복당 네 번의 경계 통과로 총 32건이다. 이 중 맵을 해제하기만 하는 중거리 → 원거리 8건을 지연 집계에서 제외했다.
+- [왕복 경로](../../../../examples/studio/tests/scan-motion-entry.mjs)는 암반의 같은 지점에서 50m → 10m → 2m → 10m → 50m로 움직인다. 바깥 구간은 10m/s, 10m 안쪽은 2m/s와 6m/s다. 2m에서 1초 정지하고 복귀 뒤 1초 더 관측한다. 표시 거리는 기준점까지 거리이며 단계 선택에는 각 암반의 표면까지 거리를 쓴다.
+- [비교 코드](../../../../examples/studio/tests/scan-motion.mjs)는 기존 → 예측 → 예측 → 기존 순서로 실행한다. 각 실행에서 두 속도를 모두 검사한다. 방식당 왕복 네 번과 암반 두 개, 왕복당 네 번의 경계 통과로 총 32건이다. 이 중 맵을 해제하기만 하는 중거리 → 원거리 8건을 지연 집계에서 제외했다.
 - 대기는 실제 경계를 처음 넘은 프레임 시작부터 필요한 리소스가 준비됐다고 보고한 프레임 시작까지다. 0ms는 이미 준비된 경우다. 완료 지연은 해당 경계부터 목표 재질 100% 프레임의 WebGPU 큐 완료 통지까지이며 대기 중인 앞선 프레임도 포함한다. 모니터 표시 시각은 측정하지 않았다. 순간 이동은 별도로 각 프레임의 GPU 완료를 기다리며 두 암반이 모두 바뀔 때까지 측정했다.
 - 지연은 전환별 중앙값이다. FPS, 프레임 간격 p95, 장면 텍스처 시간 평균은 실행별 수치의 산술평균이다. 최댓값은 전체 표본 중 가장 큰 값이다. 메모리는 Three.js가 추적하는 렌더 타깃과 밉맵 포함 텍스처 추정량이다. 물리 VRAM, 브라우저 캐시와 CPU 디코딩 버퍼는 측정 범위 밖이다.
 
@@ -53,7 +53,7 @@
 
 ```sh
 npm run build
-npm run play:matterhorn-rocks -- --bookmark=turn --paused
+npm --prefix examples/studio run play:matterhorn-rocks -- --bookmark=turn --paused
 ```
 
 **W**와 **S**로 접근하고 물러난다. **Shift**로 가속하고 **I**로 선로딩과 블렌딩 상태를 본다. 기존 방식은 `--reactive-material`을 붙인다. 플레이어를 닫은 뒤 다음 명령으로 검증한다.
@@ -61,10 +61,10 @@ npm run play:matterhorn-rocks -- --bookmark=turn --paused
 ```sh
 export NATIVE_GPU=1
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-node --import tsx --test tests/scan-residency.test.ts
-node tests/scan-residency.mjs --predictive
-npm run test:scan-motion
-node scripts/scan-motion-report.mjs
+node --import tsx --test examples/studio/tests/scan-residency.test.ts
+node examples/studio/tests/scan-residency.mjs --predictive
+npm --prefix examples/studio run test:scan-motion
+node examples/studio/scripts/scan-motion-report.mjs
 ```
 
 원본 프레임 기록과 정지 화면은 `artifacts/matterhorn/pass/motion/`에 저장된다.

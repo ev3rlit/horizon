@@ -65,9 +65,9 @@ const footsteps = game(
 
 [선언형 공개 API](docs/features/declaration-api/README.md)에서는 같은 방을 60Hz와 30Hz로 실행하고 한쪽만 멈춰 10틱을 진행합니다. [JSON 프로젝트](examples/multi-world-runtime/room.runtime.json)와 [연산·변경·조회 예제](examples/multi-world-runtime/room.requests.json)를 SDK, CLI와 MCP에서 함께 사용할 수 있습니다.
 
-`npm run studio`에서 **I → 합성 → 최대 변화로 이동**을 선택하세요. 같은 구도에서 조명과 구름 변화를 비교하고, 시간축에 입력을 추가하거나 규칙을 편집할 수 있습니다. `npm run -s game:inspect -- --catalog`로 도구에 공개한 기능과 입력 스키마를 조회합니다.
+`npm --prefix examples/studio run dev`에서 **I → 합성 → 최대 변화로 이동**을 선택하세요. 같은 구도에서 조명과 구름 변화를 비교하고, 시간축에 입력을 추가하거나 규칙을 편집할 수 있습니다. `npm run -s game:inspect -- --catalog`로 도구에 공개한 기능과 입력 스키마를 조회합니다.
 
-[시간과 게임 데이터 가이드](docs/guides/language/time-and-data.ko.md)에서 `everlight-engine/time`의 달력과 배율 시계, `everlight-engine/game-data`의 카탈로그와 관계 조회를 다룹니다. 11개 작품의 [날씨 CSV](works/data/source/fronts.csv)와 [공통 효과 JSON](works/data/source/cycles.json)을 수정한 뒤 `npm run worlds:compose`로 다시 만듭니다. 데이터 제작에는 Go 1.26.3을 사용합니다. 완성된 월드 재생에는 Go가 필요하지 않습니다.
+[시간과 게임 데이터 가이드](docs/guides/language/time-and-data.ko.md)에서 `everlight-engine/time`의 달력과 배율 시계, `everlight-engine/game-data`의 카탈로그와 관계 조회를 다룹니다. 11개 작품의 [날씨 CSV](works/data/source/fronts.csv)와 [공통 효과 JSON](works/data/source/cycles.json)을 수정한 뒤 `npm --prefix examples/studio run worlds:compose`로 다시 만듭니다. 데이터 제작에는 Go 1.26.3을 사용합니다. 완성된 월드 재생에는 Go가 필요하지 않습니다.
 
 ## 풍경과 촬영
 
@@ -135,13 +135,13 @@ const footsteps = game(
 
 [`@everlight/terrain-deformation`](packages/terrain-deformation/README.md)은 접촉 면적, 힘과 지속 시간으로 지면이 얼마나 내려앉고 가장자리가 얼마나 솟을지 계산합니다. [Meridian](docs/guides/studies/worlds/meridian.ko.md#모래와-소리)에서는 이 높이를 보행과 WebGPU 렌더링에 함께 씁니다.
 
-Node.js 24에서 `npm ci`를 마친 뒤 `npm run demo:deformation`을 실행하세요. WebGPU가 켜진 Chrome으로 `artifacts/terrain-deformation.html`을 열면 세 지면에 같은 힘을 가할 수 있습니다. 타이어를 선택해 드래그하고 **높이**에서 궤적의 등고선을 확인하거나 **+10초**로 복원 속도를 비교하세요.
+Node.js 24에서 `npm ci`를 마친 뒤 `npm --prefix examples/studio run demo:deformation`을 실행하세요. WebGPU가 켜진 Chrome으로 `artifacts/terrain-deformation.html`을 열면 세 지면에 같은 힘을 가할 수 있습니다. 타이어를 선택해 드래그하고 **높이**에서 궤적의 등고선을 확인하거나 **+10초**로 복원 속도를 비교하세요.
 
 [도구 TSV](works/data/source/brushes.tsv)에서 넓이와 접촉 시간을, [입력 YAML](works/data/source/strokes.yaml)에서 눌러 볼 지점을 바꿀 수 있습니다. `npm run data:build` 후 데모를 다시 만들면 [접촉 규칙](works/contacts.ts)이 새 값을 사용합니다. `npm run -s game:inspect -- works/deformation.compose.yaml --replay=works/deformation.replay.json --trace`로 힘과 지속 시간의 계산 과정을 확인할 수 있습니다.
 
 - `npm run package:deformation`은 다른 프로젝트에서 설치할 수 있는 `.tgz`를 `artifacts/`에 만듭니다.
 - `npm run test:deformation`은 계산식과 패키지의 오프라인 설치, 예제 실행, 타입 선언을 검사합니다.
-- Chrome에서 `npm run test:deformation:gpu`는 CPU와 GPU 표본을 대조합니다. `npm run test:deformation:demo`와 `npm run test:deformation:meridian`은 각각 비교 화면과 실제 보행을 검사합니다.
+- Chrome에서 `npm run test:deformation:gpu`는 CPU와 GPU 표본을 대조합니다. `npm --prefix examples/studio run test:deformation:demo`와 `npm --prefix examples/studio run test:deformation:meridian`은 각각 비교 화면과 실제 보행을 검사합니다.
 - `npm run bench:deformation`은 격자 해상도별로 한 걸음과 바퀴 네 개의 접촉 처리 시간을 측정합니다. 이 측정에는 GPU 렌더링이 포함되지 않습니다.
 
 ## 실행
@@ -160,9 +160,9 @@ npm run reference -- --scene=walkway --mode=path
 ### Polar Relay 비교 화면
 
 ```sh
-npm run reference:polar
-npm run reference:polar:winter -- --spp=64 --jobs=5
-npm run reference:polar -- --compare-only
+npm --prefix examples/studio run reference:polar
+npm --prefix examples/studio run reference:polar:winter -- --spp=64 --jobs=5
+npm --prefix examples/studio run reference:polar -- --compare-only
 ```
 
 첫 명령으로 `artifacts/reference/polar-relay/index.html`을 만들면 바로 **눈길 걷기**를 열 수 있습니다. WASD나 방향키로 걷고 드래그로 시선을 돌립니다. 두 번째 명령은 설원 장면의 빛을 CPU로 추적합니다. 마지막 명령으로 화면을 갱신한 후 **간접광 비교**에서 영역별 기여도를 확인하세요. [Blender 재현과 검사 명령](docs/guides/studies/worlds/polar-relay-winter.ko.md)도 정리했습니다.
@@ -173,7 +173,7 @@ Studio와 Player는 그래픽 디스플레이와 WebGPU 또는 WebGL 2가 필요
 
 ```sh
 npm run build
-npm run play:romsdalen -- --bookmark=stones --paused --gate
+npm --prefix examples/studio run play:romsdalen -- --bookmark=stones --paused --gate
 ```
 
 Player에서 **WASD**로 걷고 왼쪽 드래그로 둘러봅니다. **B**로 북마크를 옮기고 **Space**로 경로를 재생합니다. 같은 월드를 Studio에서 편집하려면 창을 닫은 뒤 다음 명령을 실행하세요.

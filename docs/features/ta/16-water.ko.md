@@ -35,6 +35,6 @@
 ## 수용 기준
 
 1. 합성 분지의 하류는 항상 낮은 이웃을 가리키며 종착점에 모인 셀 수의 총합이 보존되어야 한다.
-2. `npm run bench:shore`에서 해안 경계와 반사 비용을 확인한다. Krossá의 얕은 모래톱과 Stokksnes 석호에서 수면 위아래의 전이를 비교한다.
+2. `npm --prefix examples/studio run bench:shore`에서 해안 경계와 반사 비용을 확인한다. Krossá의 얕은 모래톱과 Stokksnes 석호에서 수면 위아래의 전이를 비교한다.
 
 관련 피처 · [TA-04 지형 분석과 환경 데이터](04-analysis.ko.md) · [TA-07 지형 재질 혼합](07-blending.ko.md) · [TA-12 대기와 공간의 깊이](12-atmosphere.ko.md) · [TA-18 날씨와 환경 효과](18-weather.ko.md)

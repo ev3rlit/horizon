@@ -26,7 +26,7 @@ npm --version
 [개발 명세의 격리 예제](development.ko.md)를 그대로 실행하라. 아래 회귀 검사와 변경할 영역의 검사를 실행하고 기존 실패를 따로 기록하라. 관련 경로가 이동했다면 동등한 검사를 찾아 변경 근거를 남겨라.
 
 ```sh
-node --import tsx --test tests/composition-world.test.ts tests/runtime.test.ts \
+node --import tsx --test examples/studio/tests/composition-world.test.ts tests/runtime.test.ts \
   tests/scene.test.ts tests/composition-snapshot.test.ts
 ```
 

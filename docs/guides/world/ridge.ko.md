@@ -37,11 +37,11 @@ npm run player -- --open=./docs/references/worlds/ridge/grass-09.json --bookmark
 
 ## 한 위치에서 하늘과 땅의 경계를 구하기
 
-[프로필 생성기](../../../scripts/ridge/terrain.mjs)가 정지 시점과 경로 키, 일정한 간격으로 배치한 추가 지점에서 엔진이 실제 만든 지형을 읽는다. Krossá 27곳, Stokksnes 50곳, Landmannalaugar 36곳이다. 물보다 높은 곳에서만 계산한다. 원본 사진의 위치 정보가 필요 없다.
+[프로필 생성기](../../../examples/studio/scripts/ridge/terrain.mjs)가 정지 시점과 경로 키, 일정한 간격으로 배치한 추가 지점에서 엔진이 실제 만든 지형을 읽는다. Krossá 27곳, Stokksnes 50곳, Landmannalaugar 36곳이다. 물보다 높은 곳에서만 계산한다. 원본 사진의 위치 정보가 필요 없다.
 
 눈을 원점으로 놓는다. 수평면에서 일정한 방향으로 이동할 때 한 삼각형의 지표 높이는 거리 r에 대해 `Ar+B` 꼴이다. 눈높이 기준 기울기는 `A+B/r`이고 미분하면 `−B/r²`이다. 구간 안에서 부호가 바뀌지 않으므로 **가장 높은 각도는 삼각형의 변에서 찾을 수 있다**.
 
-[변을 훑는 코드](../../../scripts/ridge/profile.mjs)는 각 변의 양 끝 A와 B에 대해 다음 연립방정식을 푼다. X는 동쪽, Z는 남쪽이고 Y가 위쪽이다.
+[변을 훑는 코드](../../../examples/studio/scripts/ridge/profile.mjs)는 각 변의 양 끝 A와 B에 대해 다음 연립방정식을 푼다. X는 동쪽, Z는 남쪽이고 Y가 위쪽이다.
 
 ```text
 Ax sx + Az sz = Ay
@@ -54,7 +54,7 @@ Bx sx + Bz sz = By
 
 ## 표시점에서 렌즈로
 
-[검색 함수](../../../scripts/ridge/fit.mjs)는 카메라를 좌우로 기울이지 않는 엔진과 같은 핀홀 모델을 쓴다. 세로 화각 α와 초점 거리 f의 관계는 `f = 200 / tan(α/2)`다. 각도 계산은 라디안 단위다. 화면 중심을 원점으로 한 좌표를 u, v라 하고 v는 위쪽으로 증가시킨다. 상하각 p에 대해 광선을 수평 기준으로 되돌리면 다음 값을 얻는다.
+[검색 함수](../../../examples/studio/scripts/ridge/fit.mjs)는 카메라를 좌우로 기울이지 않는 엔진과 같은 핀홀 모델을 쓴다. 세로 화각 α와 초점 거리 f의 관계는 `f = 200 / tan(α/2)`다. 각도 계산은 라디안 단위다. 화면 중심을 원점으로 한 좌표를 u, v라 하고 v는 위쪽으로 증가시킨다. 상하각 p에 대해 광선을 수평 기준으로 되돌리면 다음 값을 얻는다.
 
 ```text
 z = f cos p − v sin p
@@ -69,30 +69,30 @@ v′ = f (y cos p − z sin p) / depth
 
 첫 번째 탐색은 방위 512개와 기본 화각 16°부터 80°까지 4° 단위다. 상하각이 작다고 가정해 화면 가로 위치마다 방위 오프셋을 미리 구한다. 기울기에서 생기는 높이 오차의 평균으로 상하각을 추정하고 나머지 분산을 비교한다. 위치마다 유망한 네 후보를 골라 위의 투영식으로 다시 계산한다. 방위, 상하각, 화각과 몇 가지 대각선 방향으로 조금씩 움직인다. 나아지는 방향이 없으면 탐색 보폭을 반으로 줄인다. 최종 오차가 낮은 위치 다섯 곳을 표시한다. 전역 최적해를 보장하지 않는다.
 
-오차가 작아도 수평선이 단조로우면 다른 렌즈가 맞을 수 있다. 선택한 눈 위치를 고정하고 화각을 양쪽으로 5° 바꾼 뒤 방향과 상하각만 다시 찾아본다. 오차 증가가 1픽셀 이하면 [화면](../../../scripts/ridge/page.js)에 다른 렌즈의 수치도 보여 준다. 경고가 없어도 해가 유일하다는 뜻은 아니다.
+오차가 작아도 수평선이 단조로우면 다른 렌즈가 맞을 수 있다. 선택한 눈 위치를 고정하고 화각을 양쪽으로 5° 바꾼 뒤 방향과 상하각만 다시 찾아본다. 오차 증가가 1픽셀 이하면 [화면](../../../examples/studio/scripts/ridge/page.js)에 다른 렌즈의 수치도 보여 준다. 경고가 없어도 해가 유일하다는 뜻은 아니다.
 
 ## 직접 빌드하고 검증하기
 
 ```sh
 npm run build:core
-node scripts/ridge.mjs
-node tests/ridge-geometry.mjs
-node tests/ridge-roundtrip.mjs
+node examples/studio/scripts/ridge.mjs
+node examples/studio/tests/ridge-geometry.mjs
+node examples/studio/tests/ridge-roundtrip.mjs
 npx playwright install chromium
-node tests/ridge-page.mjs
+node examples/studio/tests/ridge-page.mjs
 npm run package:desktop
-node tests/ridge-desktop.mjs
-node scripts/ridge.mjs --renders
-node tests/ridge-roundtrip.mjs
-node tests/ridge-page.mjs
+node examples/studio/tests/ridge-desktop.mjs
+node examples/studio/scripts/ridge.mjs --renders
+node examples/studio/tests/ridge-roundtrip.mjs
+node examples/studio/tests/ridge-page.mjs
 ```
 
-`--renders`는 FFmpeg로 위에서 저장한 Player PNG를 JPEG로 바꿔 세 예제의 비교용으로 넣는다. 계산된 렌즈와 실제로 캡처한 렌즈, 지형, 엔진 지문을 확인한다. 지원 GPU가 없는 Linux의 소프트웨어 테스트는 가상 디스플레이에서 `SOFTWARE_GPU=1 GL=1 node tests/ridge-desktop.mjs`로 실행했다. 결과는 `artifacts/ridge`에 남는다. 예제를 바꾸거나 렌즈를 움직이면 미리 캡처한 화면이 현재 구도와 같은 경우에만 비교 버튼이 나타난다.
+`--renders`는 FFmpeg로 위에서 저장한 Player PNG를 JPEG로 바꿔 세 예제의 비교용으로 넣는다. 계산된 렌즈와 실제로 캡처한 렌즈, 지형, 엔진 지문을 확인한다. 지원 GPU가 없는 Linux의 소프트웨어 테스트는 가상 디스플레이에서 `SOFTWARE_GPU=1 GL=1 node examples/studio/tests/ridge-desktop.mjs`로 실행했다. 결과는 `artifacts/ridge`에 남는다. 예제를 바꾸거나 렌즈를 움직이면 미리 캡처한 화면이 현재 구도와 같은 경우에만 비교 버튼이 나타난다.
 
-- [광선 검산](../../../tests/ridge-geometry.mjs)은 6곳 × 19방향에서 모든 변과 광선의 교차점을 독립적으로 구했다. 각도의 최대 차이는 7.64 × 10⁻¹⁷라디안 이하였다. 양자화하기 전의 동일한 지형을 비교했다.
-- [렌즈 복원](../../../tests/ridge-roundtrip.mjs)은 저장한 방향별 기울기를 독립적인 카메라 투영으로 표시점 21개에 대응시킨다. 위치를 고정하고 방향과 화각을 다시 찾는다. 화면에 표본이 21개 미만인 2곳을 제외한 111곳 모두 1픽셀 이내였다. 이때도 화각의 최대 차이는 8.72°였다. 실제 화각과 1° 넘게 차이가 난 16곳에서 모두 다른 화각을 찾았다. 이 16곳을 포함해 31곳에서 경고가 나왔다. 111개 시점과 156개 사진의 조합으로 만든 17,316개 월드를 파서에서 확인했다.
-- [문서 검사](../../../tests/ridge-page.mjs)는 오프라인 Chromium에서 사진을 고르고, 점을 옮기고, 지우고, 복원하고, 월드 10개를 내려받는다. 관리형 브라우저의 파일 URL 제한 때문에 저장한 HTML 전체를 `setContent`에 전달한다.
-- [데스크톱 검사](../../../tests/ridge-desktop.mjs)는 받은 JSON의 첫 북마크를 패키징된 Studio와 Player에 각각 넘긴다. 사진이 있는 경우 Studio가 정확한 자료를 띄웠는지도 확인한다.
+- [광선 검산](../../../examples/studio/tests/ridge-geometry.mjs)은 6곳 × 19방향에서 모든 변과 광선의 교차점을 독립적으로 구했다. 각도의 최대 차이는 7.64 × 10⁻¹⁷라디안 이하였다. 양자화하기 전의 동일한 지형을 비교했다.
+- [렌즈 복원](../../../examples/studio/tests/ridge-roundtrip.mjs)은 저장한 방향별 기울기를 독립적인 카메라 투영으로 표시점 21개에 대응시킨다. 위치를 고정하고 방향과 화각을 다시 찾는다. 화면에 표본이 21개 미만인 2곳을 제외한 111곳 모두 1픽셀 이내였다. 이때도 화각의 최대 차이는 8.72°였다. 실제 화각과 1° 넘게 차이가 난 16곳에서 모두 다른 화각을 찾았다. 이 16곳을 포함해 31곳에서 경고가 나왔다. 111개 시점과 156개 사진의 조합으로 만든 17,316개 월드를 파서에서 확인했다.
+- [문서 검사](../../../examples/studio/tests/ridge-page.mjs)는 오프라인 Chromium에서 사진을 고르고, 점을 옮기고, 지우고, 복원하고, 월드 10개를 내려받는다. 관리형 브라우저의 파일 URL 제한 때문에 저장한 HTML 전체를 `setContent`에 전달한다.
+- [데스크톱 검사](../../../examples/studio/tests/ridge-desktop.mjs)는 받은 JSON의 첫 북마크를 패키징된 Studio와 Player에 각각 넘긴다. 사진이 있는 경우 Studio가 정확한 자료를 띄웠는지도 확인한다.
 
 ## 같은 렌즈로 발밑 바꾸기
 
@@ -105,4 +105,4 @@ npm run player -- --open=./docs/references/worlds/dune.json --gate --bookmark=ea
 ```
 
 - [내보낸 월드 재검사](../../measurements/v0.2.0/ridge/desktop.json)에서 세 사진과 로컬 윤곽으로 저장한 파일까지 네 쌍을 확인했다. 패키징된 두 앱에서 캡처한 2,592 × 1,080 PNG는 쌍마다 SHA-256이 일치했다. 숨은 오류 표시 요소가 존재할 때도 로드 도중 촬영하지 않도록 제목 또는 실제 오류가 표시될 때까지 기다렸다.
-- [아침 사구 검사](../../measurements/v0.2.0/ridge/dune.json)에서 20초 경로 양 끝을 포함한 481개 시점의 최소 연직 간격은 236번 프레임의 1.499 m였다. 0번과 480번에서 [Studio와 Player에서 연 결과](../../../tests/visit.mjs)의 픽셀 차이도 0이다. 이 두 검사는 Linux x64에서 WebGL 2와 SwiftShader를 사용했다. 실기 속도를 측정한 값은 없다.
+- [아침 사구 검사](../../measurements/v0.2.0/ridge/dune.json)에서 20초 경로 양 끝을 포함한 481개 시점의 최소 연직 간격은 236번 프레임의 1.499 m였다. 0번과 480번에서 [Studio와 Player에서 연 결과](../../../examples/studio/tests/visit.mjs)의 픽셀 차이도 0이다. 이 두 검사는 Linux x64에서 WebGL 2와 SwiftShader를 사용했다. 실기 속도를 측정한 값은 없다.

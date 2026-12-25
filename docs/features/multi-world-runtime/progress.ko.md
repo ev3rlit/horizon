@@ -49,7 +49,7 @@
 | `npm --prefix packages/editor test` | 0 | 120/120 | `matrix2/12-editor-test` |
 | `npm --prefix packages/editor run build` | 0 | 에디터 프로덕션 빌드 통과 | `matrix2/13-editor-build` |
 | `PRODUCTION=1 npm --prefix packages/editor run test:browser` | 0 | Metal에서 편집·배치·선택·저장 후 CLI 검사 및 새 프로필에서 열기 | `matrix2/14-editor-browser`, `matrix2/editor-evidence/` |
-| `node --import tsx --test tests/composition-world.test.ts tests/runtime.test.ts tests/scene.test.ts tests/composition-snapshot.test.ts` | 0 | 기존 합성·교체·씬·저장본 50/50 | `matrix4/15-baseline` |
+| `node --import tsx --test examples/studio/tests/composition-world.test.ts tests/runtime.test.ts tests/scene.test.ts tests/composition-snapshot.test.ts` | 0 | 기존 합성·교체·씬·저장본 50/50 | `matrix4/15-baseline` |
 | `npm run test:world-runtime` | 0 | 신규 런타임 63/63 | `matrix4/16-worlds` |
 | `git diff --check` | 0 | 작업본과 개별 월드 커밋의 공백 검사 통과 | `commits-worlds.txt`, `paths-worlds.txt` |
 
@@ -119,7 +119,7 @@
 
 ## 2026-12-23 04:43 KST · 스케줄링 실패 경계 · 누락된 차례와 스케일 초과
 
-- 세션 정리는 `620eea4e`다. 진행 중인 통합 회귀에서 루트 2,025건 통과, 실패 0건, 로컬 Megascans 자료가 없는 1건만 건너뛰었다. 자료가 있는 원래 경로에서 `node --import tsx --test tests/coast.test.ts` 5/5를 별도로 확인했다. `test:trials` 17/17과 풀 회귀도 통과했다.
+- 세션 정리는 `620eea4e`다. 진행 중인 통합 회귀에서 루트 2,025건 통과, 실패 0건, 로컬 Megascans 자료가 없는 1건만 건너뛰었다. 자료가 있는 원래 경로에서 `node --import tsx --test examples/studio/tests/coast.test.ts` 5/5를 별도로 확인했다. `test:trials` 17/17과 풀 회귀도 통과했다.
 - 별도 부하 시험에서 밀린 시간을 폐기하는 월드 세 개가 한 틱을 나누면 첫 월드만 계속 진행했다. 실행 순서의 양보와 시간 폐기를 분리했다. 10Hz에서 30번 중 각 10회 진행, 각자 폐기 시간 2초, 지연 0이다. 1,000배 시계의 범위 초과 오류에도 대상·세대와 `definitions[0].clock`을 남긴다. 원본 상태와 동료의 진행을 검증했다.
 - `red-fairness.log`의 두 실패가 수정 후 월드 58/58과 전용 타입 검사를 통과했다(`fairness-*.log`). 통합 명령은 이 추가 회귀보다 먼저 복사한 별도 커밋 기준으로 실행 중이다. 최종 작업본에서도 재검사한다.
 

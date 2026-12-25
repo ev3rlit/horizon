@@ -37,7 +37,7 @@ console.log(speed())
 
 ## 2. 작품을 고치는 두 가지 경로
 
-저장소에서 `npm run studio`를 실행하고 월드를 엽니다. **I → 합성 → 최대 변화로 이동**을 누른 뒤 **시뮬레이션 적용**을 껐다 켜면 같은 카메라 위치에서 원래 빛과 달라진 빛을 비교할 수 있습니다. 채널을 누르면 그 값을 만드는 신호와 곡선이 보입니다. **연결된 규칙**에서 시작 시각, 발동 확률, 변화량, 대기와 효과 시간을 조절할 수 있습니다.
+저장소에서 `npm --prefix examples/studio run dev`를 실행하고 월드를 엽니다. **I → 합성 → 최대 변화로 이동**을 누른 뒤 **시뮬레이션 적용**을 껐다 켜면 같은 카메라 위치에서 원래 빛과 달라진 빛을 비교할 수 있습니다. 채널을 누르면 그 값을 만드는 신호와 곡선이 보입니다. **연결된 규칙**에서 시작 시각, 발동 확률, 변화량, 대기와 효과 시간을 조절할 수 있습니다.
 
 **구름 걷기 추가**로 현재 프레임에 사건을 넣습니다. 구름이 먼저 걷히고 1.5초 뒤부터 빛이 따라옵니다. 구름은 3초 뒤 가장 적어지고 두 효과 모두 6초 뒤 끝납니다. 저장한 JSON에는 수정한 규칙, 강도와 입력이 함께 남습니다.
 
@@ -48,9 +48,9 @@ console.log(speed())
 - 이후 정해진 간격마다 65% 확률로 약한 구름이 한 번 더 지나갑니다. 카메라를 이동해도 날씨가 다시 추첨되지 않습니다.
 
 ```sh
-npm run worlds:check
-npm run worlds:compose
-npm run studio
+npm --prefix examples/studio run worlds:check
+npm --prefix examples/studio run worlds:compose
+npm --prefix examples/studio run dev
 ```
 
 [시간과 게임 데이터 가이드](time-and-data.ko.md)의 `works/data/` 아래에서 수치와 시간, 공통 주기를 편집합니다. `weatherFor('08-romsdalen')`은 작품의 두 관계를 따라 전선과 효과 주기를 찾아 합성합니다. `worlds:check`는 Go로 카탈로그를 대조한 뒤 선언을 컴파일해 배포용 `examples/studio/worlds/*.json`과 비교합니다. `worlds:compose`는 차이가 있는 출력 파일을 다시 씁니다. **Studio에서 내려받은 JSON을 보관하거나 변경을 원본에 옮긴 후** 재생성하세요. Studio가 임의의 TypeScript 코드를 역으로 수정하지는 않습니다. 배포용 JSON은 그대로 열고 고칠 수 있습니다. 기존 v1 문서는 `simulation`이 없어도 동작합니다.
@@ -210,11 +210,11 @@ compose:
 
 ```sh
 npm run check
-npm run worlds:check
+npm --prefix examples/studio run worlds:check
 npm run test:composition
-npm run test:composition:studio
-npm run test:composition:worlds
-npm run test:frame-pipeline
+npm --prefix examples/studio run test:composition:studio
+npm --prefix examples/studio run test:composition:worlds
+npm --prefix examples/studio run test:frame-pipeline
 npm run test:time
 npm run test:time:browser
 npm run test:game-data

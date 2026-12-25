@@ -18,7 +18,7 @@
 
 ![자갈 해변에서 본 주상절리와 해식 아치](docs/stills/10-brimvik.jpg)
 
-[로컬 Megascans 준비 및 렌더 비교](docs/guides/studies/worlds/brimvik.ko.md)를 따라 `npm run build:coast`와 `npm run build`를 실행한 뒤 `npm run play:coast`로 엽니다. 해변에서 **WASD**로 걷고 왼쪽 드래그로 시선을 돌립니다. **B**는 12개 시점 순환, **K**는 암반 상세도 비교, **R** 다음 **Space**는 30초 경로 재생입니다.
+[로컬 Megascans 준비 및 렌더 비교](docs/guides/studies/worlds/brimvik.ko.md)를 따라 `npm --prefix examples/studio run build:coast`와 `npm run build`를 실행한 뒤 `npm --prefix examples/studio run play:coast`로 엽니다. 해변에서 **WASD**로 걷고 왼쪽 드래그로 시선을 돌립니다. **B**는 12개 시점 순환, **K**는 암반 상세도 비교, **R** 다음 **Space**는 30초 경로 재생입니다.
 
 스캔 2,927개의 텍스처 예산은 기본 136MiB입니다. **I**로 사용량을 확인하고 [화질과 전환 시간 비교](docs/guides/studies/rendering/texture-budget.ko.md)를 참고해 월드별로 조정할 수 있습니다.
 
@@ -26,13 +26,13 @@
 
 ![호수 위 고갯길에서 바라본 마터호른과 빙퇴석 능선](docs/stills/09-matterhorn.jpg)
 
-`npm run build` 후 `npm run play:matterhorn -- --bookmark=pass --paused`로 사진 속 고갯길을 엽니다. `bank`는 호숫가, `bay`는 자갈밭, `crown`은 설벽을 가까이 보는 시점입니다. 북마크 없이 실행하면 물가를 따라 걷는 30초 경로가 재생됩니다. Player에서 **0**으로 이 월드를 열고 **B**로 다음 시점에 갈 수 있습니다. [실제 표고와 창작한 호수, 512px 재질 및 전후 비교](docs/guides/studies/worlds/matterhorn.ko.md)를 확인할 수 있습니다.
+`npm run build` 후 `npm --prefix examples/studio run play:matterhorn -- --bookmark=pass --paused`로 사진 속 고갯길을 엽니다. `bank`는 호숫가, `bay`는 자갈밭, `crown`은 설벽을 가까이 보는 시점입니다. 북마크 없이 실행하면 물가를 따라 걷는 30초 경로가 재생됩니다. Player에서 **0**으로 이 월드를 열고 **B**로 다음 시점에 갈 수 있습니다. [실제 표고와 창작한 호수, 512px 재질 및 전후 비교](docs/guides/studies/worlds/matterhorn.ko.md)를 확인할 수 있습니다.
 
-`npm run play:matterhorn-rocks`는 고갯길의 실사 암반에서 30cm부터 200m까지 물러납니다. **B**로 거리를 고르고 **K**로 가상화, 최상세 고정, 일반 메시, 클러스터 표시를 비교하세요. [거리별 화질과 성능 측정](docs/guides/studies/worlds/matterhorn-rocks.ko.md)
+`npm --prefix examples/studio run play:matterhorn-rocks`는 고갯길의 실사 암반에서 30cm부터 200m까지 물러납니다. **B**로 거리를 고르고 **K**로 가상화, 최상세 고정, 일반 메시, 클러스터 표시를 비교하세요. [거리별 화질과 성능 측정](docs/guides/studies/worlds/matterhorn-rocks.ko.md)
 
 고갯길의 두 암반은 기본으로 [이동 예측과 재질 블렌딩](docs/guides/studies/worlds/matterhorn-prediction.ko.md)을 사용합니다. **I**를 누르면 암반별로 현재 재질, 미리 읽는 재질과 전환 진행률을 볼 수 있습니다. **K**로 형상을 바꿔도 재질 설정은 유지됩니다. 클러스터 표시 중에는 실사 맵을 해제합니다.
 
-- 자동 전환은 `npm run play:matterhorn-rocks -- --bookmark=grain --paused`로 확인합니다.
+- 자동 전환은 `npm --prefix examples/studio run play:matterhorn-rocks -- --bookmark=grain --paused`로 확인합니다.
 - [기존 거리별 자동 전환](docs/guides/studies/worlds/matterhorn-adaptive.ko.md)은 `--reactive-material`을 추가합니다.
 - 기존 고해상도로 고정하려면 `--original-material`을 추가합니다.
 - [다중 스케일](docs/guides/studies/worlds/matterhorn-materials.ko.md)로 고정하려면 `--multiscale`을 추가합니다.
@@ -41,31 +41,31 @@
 
 ![스위스 목초지에서 바라본 암벽과 설산](docs/stills/07-jungfrau.jpg)
 
-풀포기 사이로 보이는 이끼의 높낮이와 바위 틈의 마른 풀을 따라가세요. `npm run play:jungfrau -- --bookmark=cushion --gate`로 지표 가까이에서 시작합니다. `V`를 누르면 잎과 꽃이 사라져 낮은 이끼층을 볼 수 있습니다. 다시 `V`로 돌아와 `T`로 눈높이에 서고 `WASD`로 걷습니다. `Shift+V`로 표현 방식을 바꾸고 `I`로 현재 단계를 확인합니다. `M`을 누르면 바람이 들립니다. 라우마강에서는 물가에 가까워지며 물소리도 커집니다. [풀잎을 끈 비교 사진](docs/stills/alpine-cushion-trace.jpg)과 [같은 시점에 잎과 꽃을 더한 사진](docs/stills/alpine-cushion.jpg)에서 표면과 실제 풀의 역할을 구분할 수 있습니다.
+풀포기 사이로 보이는 이끼의 높낮이와 바위 틈의 마른 풀을 따라가세요. `npm --prefix examples/studio run play:jungfrau -- --bookmark=cushion --gate`로 지표 가까이에서 시작합니다. `V`를 누르면 잎과 꽃이 사라져 낮은 이끼층을 볼 수 있습니다. 다시 `V`로 돌아와 `T`로 눈높이에 서고 `WASD`로 걷습니다. `Shift+V`로 표현 방식을 바꾸고 `I`로 현재 단계를 확인합니다. `M`을 누르면 바람이 들립니다. 라우마강에서는 물가에 가까워지며 물소리도 커집니다. [풀잎을 끈 비교 사진](docs/stills/alpine-cushion-trace.jpg)과 [같은 시점에 잎과 꽃을 더한 사진](docs/stills/alpine-cushion.jpg)에서 표면과 실제 풀의 역할을 구분할 수 있습니다.
 
 ### [Romsdalen · 라우마강 협곡](examples/studio/worlds/08-romsdalen.json) · 0프레임
 
 ![노르웨이의 강과 양옆의 긴 암벽](docs/stills/08-romsdalen.jpg)
 
-`npm run play:romsdalen -- --bookmark=riverside --gate`에서 강을 따라가며 자갈과 초지의 경계, 낮은 햇빛과 반사를 확인하세요. [스위스와 노르웨이의 식생 렌더링, 실제 속도와 제작법](docs/features/ta/alpine-guide.ko.md)을 함께 볼 수 있습니다.
+`npm --prefix examples/studio run play:romsdalen -- --bookmark=riverside --gate`에서 강을 따라가며 자갈과 초지의 경계, 낮은 햇빛과 반사를 확인하세요. [스위스와 노르웨이의 식생 렌더링, 실제 속도와 제작법](docs/features/ta/alpine-guide.ko.md)을 함께 볼 수 있습니다.
 
-롬스달렌의 [다층 PBR 지표](REALTIME.md#잔디-없이-검증하는-다층-지표)를 잔디 없이 보려면 `npm run build`와 `npm run test:materials`를 실행한 뒤 `npm run player -- --open=artifacts/materials/webgpu/layered.json --bookmark=soil --paused --gate`로 엽니다. 같은 구도의 기존 재질은 `original.json`입니다. `shoal`은 물가, `grains`는 낮은 강둑, `stones`는 전경입니다. 원본 월드에서는 `render.passes.layeredMaterials`로 전환하며 잔디 설정은 유지됩니다. 웹용 테스트의 WebGL 2 결과는 `npm run test:materials -- --gl`로 생성합니다.
+롬스달렌의 [다층 PBR 지표](REALTIME.md#잔디-없이-검증하는-다층-지표)를 잔디 없이 보려면 `npm run build`와 `npm --prefix examples/studio run test:materials`를 실행한 뒤 `npm run player -- --open=artifacts/materials/webgpu/layered.json --bookmark=soil --paused --gate`로 엽니다. 같은 구도의 기존 재질은 `original.json`입니다. `shoal`은 물가, `grains`는 낮은 강둑, `stones`는 전경입니다. 원본 월드에서는 `render.passes.layeredMaterials`로 전환하며 잔디 설정은 유지됩니다. 웹용 테스트의 WebGL 2 결과는 `npm --prefix examples/studio run test:materials -- --gl`로 생성합니다.
 
-`npm run build` 후 `npm run play:virtual -- --gate`로 롬스달렌의 [가상화 지오메트리 실험](REALTIME.md#가상화-지오메트리-실행과-검증)을 실행합니다. `--clusters`를 추가하면 GPU 메시릿을 색으로 구분합니다. **I**로 페이지 수와 GPU 측정값을 확인하세요.
+`npm run build` 후 `npm --prefix examples/studio run play:virtual -- --gate`로 롬스달렌의 [가상화 지오메트리 실험](REALTIME.md#가상화-지오메트리-실행과-검증)을 실행합니다. `--clusters`를 추가하면 GPU 메시릿을 색으로 구분합니다. **I**로 페이지 수와 GPU 측정값을 확인하세요.
 
-`npm run play:direct -- --bookmark=stones --gate`는 역방향 깊이 WebGPU에서 GPU가 클러스터 계층을 직접 순회하고 압축 정점과 삼각형을 읽는 경로를 엽니다. `NATIVE_GPU=1 npm run test:direct`로 CPU 기준값과 비교합니다.
+`npm --prefix examples/studio run play:direct -- --bookmark=stones --gate`는 역방향 깊이 WebGPU에서 GPU가 클러스터 계층을 직접 순회하고 압축 정점과 삼각형을 읽는 경로를 엽니다. `NATIVE_GPU=1 npm --prefix examples/studio run test:direct`로 CPU 기준값과 비교합니다.
 
-`npm run play:geology -- --bookmark=outcrop --paused --gate`로 두 실사 스캔을 배치한 롬스달렌을 엽니다. `outcrop`은 젖은 바위 근접, `strata`는 절벽, `valley`는 전경입니다. Studio의 **실사 절벽과 강둑** 옵션과 [TypeScript 배치 예제](examples/studio/host/geology.ts)에서도 같은 자산을 사용합니다. `--terrain-pages`를 더하면 중앙 산악 지형과 원경 64개 링도 화면 오차에 따라 세 단계를 오갑니다.
+`npm --prefix examples/studio run play:geology -- --bookmark=outcrop --paused --gate`로 두 실사 스캔을 배치한 롬스달렌을 엽니다. `outcrop`은 젖은 바위 근접, `strata`는 절벽, `valley`는 전경입니다. Studio의 **실사 절벽과 강둑** 옵션과 [TypeScript 배치 예제](examples/studio/host/geology.ts)에서도 같은 자산을 사용합니다. `--terrain-pages`를 더하면 중앙 산악 지형과 원경 64개 링도 화면 오차에 따라 세 단계를 오갑니다.
 
 #### 다섯 기능을 함께 켠 롬스달렌
 
 ![여울의 바위와 수면에 반사된 햇빛, 멀리 보이는 설산](docs/stills/cinematic-run.jpg)
 
-`npm run build` 후 `npm run play:cinematic -- --bookmark=run --paused --gate`로 위 장면을 엽니다. WebGPU에서 클러스터 계층 순회, 압축 페이지 업로드, 두 실사 스캔, 산악 지형 페이지, 근접 바위의 미세 변위를 함께 켭니다. **I**로 선택한 면 수와 캐시 상태를 봅니다. [구현 범위와 재현 방법](REALTIME.md#다섯-기능의-통합-검사)을 참고하세요.
+`npm run build` 후 `npm --prefix examples/studio run play:cinematic -- --bookmark=run --paused --gate`로 위 장면을 엽니다. WebGPU에서 클러스터 계층 순회, 압축 페이지 업로드, 두 실사 스캔, 산악 지형 페이지, 근접 바위의 미세 변위를 함께 켭니다. **I**로 선택한 면 수와 캐시 상태를 봅니다. [구현 범위와 재현 방법](REALTIME.md#다섯-기능의-통합-검사)을 참고하세요.
 
 **엔진에서 촬영한 3840×1600 화면**　[여울](docs/stills/cinematic-run.jpg) · [강둑](docs/stills/cinematic-lip.jpg) · [젖은 바위](docs/stills/cinematic-outcrop.jpg) · [두 바위 사이](docs/stills/cinematic-cross.jpg) · [역광](docs/stills/cinematic-peaks.jpg) · [협곡 전경](docs/stills/cinematic-valley.jpg)
 
-`--bookmark=lip`은 수면 45cm 위에서 본 강둑입니다. `run`은 여울, `cross`는 두 바위 사이, `peaks`는 역광 전경입니다. **Space**를 누르면 바위 주변에서 흐름이 갈라지고 하류에 물결이 생깁니다. `play:cinematic`에 포함한 이 효과만 켜려면 `npm run play:romsdalen -- --river-flow --bookmark=stones --gate`를 사용하세요. [물길 계산과 한계](REALTIME.md#수심과-바위에-따른-흐름--w06-w09)와 [30초 재생 측정](REALTIME.md#다섯-기능과-강물의-재생-성능)을 확인할 수 있습니다.
+`--bookmark=lip`은 수면 45cm 위에서 본 강둑입니다. `run`은 여울, `cross`는 두 바위 사이, `peaks`는 역광 전경입니다. **Space**를 누르면 바위 주변에서 흐름이 갈라지고 하류에 물결이 생깁니다. `play:cinematic`에 포함한 이 효과만 켜려면 `npm --prefix examples/studio run play:romsdalen -- --river-flow --bookmark=stones --gate`를 사용하세요. [물길 계산과 한계](REALTIME.md#수심과-바위에-따른-흐름--w06-w09)와 [30초 재생 측정](REALTIME.md#다섯-기능과-강물의-재생-성능)을 확인할 수 있습니다.
 
 ### [Namib Sand Sea](examples/studio/worlds/06-namib.json) · 0프레임
 
@@ -150,7 +150,7 @@ Player는 기본적으로 재생합니다. `--paused`는 첫 프레임에 정지
 
 ```sh
 npm run package:desktop
-npm run test:desktop
+npm --prefix examples/studio run test:desktop
 ```
 
 현재 OS와 CPU용 Electron, ASAR, 라이선스 파일이 `artifacts/`에 들어갑니다. `artifacts/desktop.json`에 실제 실행 경로가 기록됩니다. 폴더 전체를 유지하세요. macOS에서 앱 옆의 `Jungfrau.command`와 `Romsdalen.command`를 실행하면 해당 월드가 Player에서 바로 열립니다. `Underleaf.command`는 스위스의 이끼 둔덕 앞에서 멈춰 시작합니다. [거리별 비교, 환경음과 상영실을 재현하는 절차](docs/features/ta/alpine-guide.ko.md#재현과-독립-검사)를 참고하세요. ASAR 파일만으로는 Electron이 필요합니다.
@@ -165,7 +165,7 @@ Linux x64에서 독립 실행 파일을 검증했습니다. macOS의 로컬 임�
 
 ### GPU 없는 Linux 개발 환경
 
-X 서버가 있어야 합니다. 일반 실행에서 쓸 수 있는 어댑터가 없다면 `npm run dev:software`, `npm run start:software` 또는 독립 실행 파일의 `--software`를 사용하세요. 이 선택은 ANGLE의 SwiftShader를 사용합니다. Electron의 렌더러 샌드박스와 context isolation은 유지하고 Node 통합을 끕니다. 실기 30fps를 판단할 때 소프트웨어 수치를 사용하지 않습니다. 개발용 Chromium을 설치한 뒤 `npm run verify:software`로 데스크톱과 브라우저의 회귀 검사를 함께 실행할 수 있습니다.
+X 서버가 있어야 합니다. 일반 실행에서 쓸 수 있는 어댑터가 없다면 `npm run dev:software`, `npm run start:software` 또는 독립 실행 파일의 `--software`를 사용하세요. 이 선택은 ANGLE의 SwiftShader를 사용합니다. Electron의 렌더러 샌드박스와 context isolation은 유지하고 Node 통합을 끕니다. 실기 30fps를 판단할 때 소프트웨어 수치를 사용하지 않습니다. 개발용 Chromium을 설치한 뒤 `npm --prefix examples/studio run verify:software`로 데스크톱과 브라우저의 회귀 검사를 함께 실행할 수 있습니다.
 
 ## 첫 촬영
 
@@ -211,7 +211,7 @@ npm run player -- --open=./docs/references/worlds/cottongrass.json --bookmark=fi
 **M**으로 지도를 연 뒤 이동 높이와 위치를 고릅니다. 다른 촬영 지점도 계속 쓰고 싶으면 **정밀 지점 추가**를 눌러 기존 중심과 최대 8개 지점 사이에 지형 삼각형을 분배합니다. 저장하기 전에 경로와 지표의 간격을 확인하세요.
 
 ```sh
-npm run scout -- examples/studio/worlds/03-krossa.json valley.json --ceiling=820 --detail
+npm --prefix examples/studio run scout -- examples/studio/worlds/03-krossa.json valley.json --ceiling=820 --detail
 npm run player -- --open=./valley.json --bookmark=vista-1 --gate
 ```
 
@@ -219,7 +219,7 @@ npm run player -- --open=./valley.json --bookmark=vista-1 --gate
 
 ```sh
 npx playwright install chromium
-npm run locations -- --scout --detail --ceiling=820
+npm --prefix examples/studio run locations -- --scout --detail --ceiling=820
 ```
 
 `artifacts/locations/everlight-locations.ko.html`에는 세 지형의 렌더 31장과 지도, 원본 월드 및 참고 사진 156장이 들어갑니다. 인터넷 없이 구도와 사진을 비교한 뒤 시점마다 다른 사진을 연결해 새 월드 파일을 저장할 수 있습니다.
@@ -229,8 +229,8 @@ npm run locations -- --scout --detail --ceiling=820
 ### 360°로 둘러보고 구도 가져오기
 
 ```sh
-npm run panorama -- --size=2048
-npm run test:panorama
+npm --prefix examples/studio run panorama -- --size=2048
+npm --prefix examples/studio run test:panorama
 ```
 
 `artifacts/panorama/everlight-panorama.ko.html`을 브라우저에서 엽니다. 각 시점에서 드래그로 방향을, 휠로 화각을 조절한 뒤 **C**로 현장 사진을 비교합니다. **S**로 저장한 JSON은 Studio와 Player에서 열 수 있습니다. [파노라마 설명](docs/guides/world/panorama.ko.md)에 필요한 도구, 장면 선택법, 직접 렌더와의 차이를 정리했습니다.
@@ -249,9 +249,9 @@ npm run test:panorama
 
 ```sh
 npm run build:core
-npm run reel -- --terrain
-node scripts/motion.mjs
-node tests/motion.mjs
+npm --prefix examples/studio run reel -- --terrain
+node examples/studio/scripts/motion.mjs
+node examples/studio/tests/motion.mjs
 ```
 
 Chromium과 FFmpeg의 libx264, ffprobe가 필요합니다. 결과는 `artifacts/motion/everlight-motion.ko.html`입니다. 사진과 지형 관찰실, 지도, 파노라마, 시차 관찰실을 한 폴더로 만드는 방법은 [지형 실습](docs/guides/world/fieldkit.ko.md)에 있습니다.
@@ -261,7 +261,7 @@ Chromium과 FFmpeg의 libx264, ffprobe가 필요합니다. 결과는 `artifacts/
 [눈높이 경로 생성](docs/guides/world/ground.ko.md)은 카메라를 원래의 진행 방향을 따라 초속 1.5 m로 이동시키면서 지면의 굴곡에 맞춰 높이를 조절합니다. 가까운 바위나 물가에서 촬영하기 위한 월드를 만듭니다.
 
 ```sh
-node scripts/rail.mjs examples/studio/worlds/03-krossa.json river-walk.json --shift=14 --photos=lava-02,ground-07,lava-09
+node examples/studio/scripts/rail.mjs examples/studio/worlds/03-krossa.json river-walk.json --shift=14 --photos=lava-02,ground-07,lava-09
 npm start -- --open=./river-walk.json --bookmark=middle --gate
 ```
 
@@ -272,9 +272,9 @@ npm start -- --open=./river-walk.json --bookmark=middle --gate
 [촬영용 정밀 지점 선정](docs/guides/studies/rendering/fit-terrain.ko.md)은 내가 편집한 카메라 경로에서도 쓸 수 있습니다. 입력 월드와 같은 삼각형 예산에서 화면으로 투영한 지형의 높이 오차를 줄일 배치를 찾습니다. 새 월드로 저장하므로 원래 구도와 자유 탐색용 파일을 유지할 수 있습니다.
 
 ```sh
-node scripts/fit-terrain.mjs docs/references/worlds/crossing.json flight.json --line
-node scripts/sequence.mjs flight.json artifacts/first-shot --end=96 --limit=12
-node scripts/sequence.mjs flight.json artifacts/first-shot --end=96 --resume --mp4
+node examples/studio/scripts/fit-terrain.mjs docs/references/worlds/crossing.json flight.json --line
+node examples/studio/scripts/sequence.mjs flight.json artifacts/first-shot --end=96 --limit=12
+node examples/studio/scripts/sequence.mjs flight.json artifacts/first-shot --end=96 --resume --mp4
 ```
 
 두 번째 명령은 첫 4초 중 열두 장을 그린 뒤 멈춥니다. 마지막 명령은 저장된 프레임을 검사하고 96장까지 채운 뒤 H.264 영상으로 만듭니다. [시퀀스 출력](docs/guides/world/sequence.ko.md)에서 고해상도 단일 PNG, 촬영 중단과 복구 방법을 설명합니다.
@@ -318,34 +318,34 @@ npm run player -- --open=./edited.json --frame=240 --gate
 
 ### 개발과 테스트
 
-- 고산 초지는 `npm run bench:alpine`, `npm run test:alpine-views`, `npm run report:alpine` 순으로 측정하고, `artifacts/alpine/compare.ko.html`에서 두 조건을 겹쳐 봅니다. [실행 환경과 영상 촬영 절차](docs/features/ta/alpine-guide.ko.md)를 먼저 확인하세요.
+- 고산 초지는 `npm --prefix examples/studio run bench:alpine`, `npm --prefix examples/studio run test:alpine-views`, `npm --prefix examples/studio run report:alpine` 순으로 측정하고, `artifacts/alpine/compare.ko.html`에서 두 조건을 겹쳐 봅니다. [실행 환경과 영상 촬영 절차](docs/features/ta/alpine-guide.ko.md)를 먼저 확인하세요.
 
 ```sh
 npm run check
 npm test
 npm run sample
 npm run world:check -- examples/studio/worlds/01-boreal.json --frame=240
-npm run bench:terrain
-npm run bench:sampling
+npm --prefix examples/studio run bench:terrain
+npm --prefix examples/studio run bench:sampling
 npm run test:consumer
-npm run verify:desktop
-npm run atlas
+npm --prefix examples/studio run verify:desktop
+npm --prefix examples/studio run atlas
 ```
 
-- `npm run verify:desktop`은 순수 로직과 ESM 소비자, 빌드, ASAR, Player, 독립 실행 파일, 저장·재개방과 이미지 비교를 순서대로 실행합니다. 가상 디스플레이의 소프트웨어 검사에는 명시적으로 `SOFTWARE_GPU=1`을 지정합니다.
-- `npm run studio`는 개발용 브라우저 호스트입니다. `examples/studio/worlds/*.json`에 파일을 복사하고 이름·시드·지형·생성기를 바꾸면 개발 중 카탈로그에서 열 수 있습니다. 외부에서 직접 연 파일은 다시 열어야 합니다. 소스 JSON과 Studio에서 같은 값을 수정하면 편집기 값을 남기고 충돌한 필드를 알립니다. 원본 다시 읽기와 앱 종료 전에는 저장하세요.
+- `npm --prefix examples/studio run verify:desktop`은 순수 로직과 ESM 소비자, 빌드, ASAR, Player, 독립 실행 파일, 저장·재개방과 이미지 비교를 순서대로 실행합니다. 가상 디스플레이의 소프트웨어 검사에는 명시적으로 `SOFTWARE_GPU=1`을 지정합니다.
+- `npm --prefix examples/studio run dev`는 개발용 브라우저 호스트입니다. `examples/studio/worlds/*.json`에 파일을 복사하고 이름·시드·지형·생성기를 바꾸면 개발 중 카탈로그에서 열 수 있습니다. 외부에서 직접 연 파일은 다시 열어야 합니다. 소스 JSON과 Studio에서 같은 값을 수정하면 편집기 값을 남기고 충돌한 필드를 알립니다. 원본 다시 읽기와 앱 종료 전에는 저장하세요.
 - `npm run world:check -- <파일.json> --frame=240`은 GPU 없이 문서를 읽고 지형과 인스턴스를 생성합니다. 경로가 지형이나 수면에 닿는 시각, 시선이 사라지는 프레임, 지형 밖의 표본을 경고합니다.
-- `npm run atlas`로 사진 156장의 검색과 2장 비교를 지원하는 오프라인 자료집을 만듭니다. 개발용 Chromium을 설치한 뒤 `npm run study`를 실행하면 같은 프레임에서 조건 하나씩을 바꾼 여덟 쌍을 그려 `artifacts/study/everlight-terrain-study.ko.html`로 저장합니다. `npm run test:study`는 이 문서에서 월드 16개를 다시 꺼내 검증합니다.
-- `npm run bench:sampling`은 지형의 분할 방법에 따른 거리별 표면 높이 오차를 비교합니다. `npm run bench:horizon`은 구름의 적분 간격을 바꾸고 산 능선 주위의 색 오차를 잽니다.
-- `npm run bench:sites`는 18개 지점에서 지표 높이와 가까운 능선의 투영 오차를 잽니다. `npm run bench:msaa`는 렌더 타깃을 읽어 픽셀 안의 [MSAA 표본 위치](docs/measurements/v0.2.0/pilot/observations.ko.md)를 구합니다.
-- `npm run test:sky-views`는 물가의 합성 순서와 반사 유무에 따라 하늘이 변하지 않는지 검사합니다. [구름이 사라진 원인과 해결 과정](docs/guides/studies/rendering/sky-views.ko.md)에서 `npm run compare:captures`로 두 렌더링 경로의 차이가 가장 큰 영역을 찾는 방법도 설명합니다.
-- `npm run test:weather-cache`는 롬스달렌에서 계곡 안개를 픽셀당 256회 적분한 화면과 비교합니다. 바람·화각·원점·해상도 변경과 같은 화면 재렌더링도 검사합니다. `GL=1`을 붙이면 WebGL 2에서 캐시를 켜고 끈 화면을 비교합니다.
-- `NATIVE_GPU=1 npm run bench:weather -- --playback`은 1728×720에서 대기 캐시를 끄고, 켜고, 다시 켜고, 끄는 순서로 측정합니다. `--cinematic`을 추가하면 지형 페이지·바위 스캔·미세 변위·강 흐름을 함께 켭니다. [측정 범위](REALTIME.md#계곡-안개와-하늘-캐시)와 원자료 `artifacts/weather-cache/{base,cinematic}.json`을 함께 확인하세요.
-- `npm run report`는 이전 [v0.1.1의 검증 기록](docs/records/verification.ko.md)으로 오프라인 문서 `artifacts/everlight-engine-0.1.1-lab.ko.html`을 만듭니다.
-- `npm run bench:terrain`은 GPU 없이 721개 시점에서 지형 분할 수에 따른 바위의 화면 이동을 잽니다. 일반 미리보기 설정은 바위의 위치를 유지합니다. 격자를 직접 바꾸려면 **생성 → 지형 분할**을 사용하세요.
-- `npm run bench:landscape`는 나미브와 란드만날라우가르의 카메라 경로, 이동, 편집 대조 화면을 기록합니다. `npm run report:landscape`는 해시와 분위수를 검사하고 `artifacts/landscape/compare.ko.html`을 만듭니다. [실기 설정과 측정 기준](docs/features/ta/landscape-guide.ko.md)을 참고하세요.
-- `npm run reel -- --landscape`는 같은 두 월드의 30초 경로를 각각 렌더해 60초 MP4로 저장합니다. `npm run package` 후 `npm run record:walk`는 Player에 이동·시선 입력을 보내 월드별 18초 WebM을 녹화합니다.
-- `npm run reel -- --terrain`은 새 지형 세 곳의 카메라 검사 MP4를 `artifacts/`에 만듭니다. 1920×800, 24Hz 표본 384장으로 16초 분량입니다. `npm run reel`은 초기 월드 세 곳의 12초 검사입니다. 개발용 Chromium, FFmpeg의 libx264와 ffprobe가 필요합니다. 파일 재생률과 엔진의 실제 FPS는 구분합니다.
+- `npm --prefix examples/studio run atlas`로 사진 156장의 검색과 2장 비교를 지원하는 오프라인 자료집을 만듭니다. 개발용 Chromium을 설치한 뒤 `npm --prefix examples/studio run study`를 실행하면 같은 프레임에서 조건 하나씩을 바꾼 여덟 쌍을 그려 `artifacts/study/everlight-terrain-study.ko.html`로 저장합니다. `npm --prefix examples/studio run test:study`는 이 문서에서 월드 16개를 다시 꺼내 검증합니다.
+- `npm --prefix examples/studio run bench:sampling`은 지형의 분할 방법에 따른 거리별 표면 높이 오차를 비교합니다. `npm --prefix examples/studio run bench:horizon`은 구름의 적분 간격을 바꾸고 산 능선 주위의 색 오차를 잽니다.
+- `npm --prefix examples/studio run bench:sites`는 18개 지점에서 지표 높이와 가까운 능선의 투영 오차를 잽니다. `npm --prefix examples/studio run bench:msaa`는 렌더 타깃을 읽어 픽셀 안의 [MSAA 표본 위치](docs/measurements/v0.2.0/pilot/observations.ko.md)를 구합니다.
+- `npm --prefix examples/studio run test:sky-views`는 물가의 합성 순서와 반사 유무에 따라 하늘이 변하지 않는지 검사합니다. [구름이 사라진 원인과 해결 과정](docs/guides/studies/rendering/sky-views.ko.md)에서 `npm --prefix examples/studio run compare:captures`로 두 렌더링 경로의 차이가 가장 큰 영역을 찾는 방법도 설명합니다.
+- `npm --prefix examples/studio run test:weather-cache`는 롬스달렌에서 계곡 안개를 픽셀당 256회 적분한 화면과 비교합니다. 바람·화각·원점·해상도 변경과 같은 화면 재렌더링도 검사합니다. `GL=1`을 붙이면 WebGL 2에서 캐시를 켜고 끈 화면을 비교합니다.
+- `NATIVE_GPU=1 npm --prefix examples/studio run bench:weather -- --playback`은 1728×720에서 대기 캐시를 끄고, 켜고, 다시 켜고, 끄는 순서로 측정합니다. `--cinematic`을 추가하면 지형 페이지·바위 스캔·미세 변위·강 흐름을 함께 켭니다. [측정 범위](REALTIME.md#계곡-안개와-하늘-캐시)와 원자료 `artifacts/weather-cache/{base,cinematic}.json`을 함께 확인하세요.
+- `npm --prefix examples/studio run report`는 이전 [v0.1.1의 검증 기록](docs/records/verification.ko.md)으로 오프라인 문서 `artifacts/everlight-engine-0.1.1-lab.ko.html`을 만듭니다.
+- `npm --prefix examples/studio run bench:terrain`은 GPU 없이 721개 시점에서 지형 분할 수에 따른 바위의 화면 이동을 잽니다. 일반 미리보기 설정은 바위의 위치를 유지합니다. 격자를 직접 바꾸려면 **생성 → 지형 분할**을 사용하세요.
+- `npm --prefix examples/studio run bench:landscape`는 나미브와 란드만날라우가르의 카메라 경로, 이동, 편집 대조 화면을 기록합니다. `npm --prefix examples/studio run report:landscape`는 해시와 분위수를 검사하고 `artifacts/landscape/compare.ko.html`을 만듭니다. [실기 설정과 측정 기준](docs/features/ta/landscape-guide.ko.md)을 참고하세요.
+- `npm --prefix examples/studio run reel -- --landscape`는 같은 두 월드의 30초 경로를 각각 렌더해 60초 MP4로 저장합니다. `npm run package` 후 `npm --prefix examples/studio run record:walk`는 Player에 이동·시선 입력을 보내 월드별 18초 WebM을 녹화합니다.
+- `npm --prefix examples/studio run reel -- --terrain`은 새 지형 세 곳의 카메라 검사 MP4를 `artifacts/`에 만듭니다. 1920×800, 24Hz 표본 384장으로 16초 분량입니다. `npm --prefix examples/studio run reel`은 초기 월드 세 곳의 12초 검사입니다. 개발용 Chromium, FFmpeg의 libx264와 ffprobe가 필요합니다. 파일 재생률과 엔진의 실제 FPS는 구분합니다.
 - `npm run schema`는 VS Code용 [JSON Schema](docs/schemas/world.schema.json)를 재생성합니다. 필드 경계와 기본값은 [Zod](src/engine/world.ts)와 [공통 범위](src/engine/limits.ts)에서 관리합니다.
 - `npm run package:core`는 DOM·Three.js·Electron에 의존하지 않는 ESM 코어와 타입 선언, 예제 파일을 tarball로 만듭니다.
 
@@ -355,10 +355,10 @@ arm64 Node에서 설치한 뒤 전원 모드와 디스플레이 조건을 기록
 
 ```sh
 npx playwright install chromium
-npm run verify:mac
+npm --prefix examples/studio run verify:mac
 ```
 
-실기 검사는 자동으로 소프트웨어 모드로 변경하지 않습니다. `artifacts/profile/results.json`에 장치, 설정, 초기화, 워밍업 뒤 표본, 구간별 p50과 p95를 남깁니다. Windows와 Linux에서는 `npm run verify:native`를 사용할 수 있습니다. 세부 명령과 실제 수행 결과는 [검증 기록](docs/records/terrain-verification.ko.md)에 있습니다.
+실기 검사는 자동으로 소프트웨어 모드로 변경하지 않습니다. `artifacts/profile/results.json`에 장치, 설정, 초기화, 워밍업 뒤 표본, 구간별 p50과 p95를 남깁니다. Windows와 Linux에서는 `npm --prefix examples/studio run verify:native`를 사용할 수 있습니다. 세부 명령과 실제 수행 결과는 [검증 기록](docs/records/terrain-verification.ko.md)에 있습니다.
 
 ## 현재 경계
 

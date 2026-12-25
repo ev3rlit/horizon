@@ -35,7 +35,7 @@ npm run player -- --open=./docs/references/worlds/finder/glacier-04.json --bookm
 
 ## 사진과 렌더의 거리를 재는 계산
 
-[비교 함수](../../../scripts/finder/image.mjs)와 [월드 내보내기](../../../scripts/finder/page.js)는 정적 HTML 파일 안에서 동작한다. 외부 네트워크, 학습 모델, 서버, 백엔드 재빌드가 필요 없다. 수집한 156장의 폭 960px JPEG는 그대로 담았다. 넓은 사진에서는 좌우로, 세로가 긴 사진에서는 위아래로 움직여 2.4 대 1의 범위를 고른다. 지형 쪽은 [전망 31곳](scouting.ko.md), [눈높이 경로 6개에서 각 3곳](ground.ko.md), [21 km 비행에서 2초 간격으로 61곳](crossing.ko.md)으로 총 110곳이다. [자료 생성기](../../../scripts/finder/prepare.mjs)는 엔진이 그린 PNG에서 수치를 구한다. 화면 표시에는 작은 JPEG를 쓴다.
+[비교 함수](../../../examples/studio/scripts/finder/image.mjs)와 [월드 내보내기](../../../examples/studio/scripts/finder/page.js)는 정적 HTML 파일 안에서 동작한다. 외부 네트워크, 학습 모델, 서버, 백엔드 재빌드가 필요 없다. 수집한 156장의 폭 960px JPEG는 그대로 담았다. 넓은 사진에서는 좌우로, 세로가 긴 사진에서는 위아래로 움직여 2.4 대 1의 범위를 고른다. 지형 쪽은 [전망 31곳](scouting.ko.md), [눈높이 경로 6개에서 각 3곳](ground.ko.md), [21 km 비행에서 2초 간격으로 61곳](crossing.ko.md)으로 총 110곳이다. [자료 생성기](../../../examples/studio/scripts/finder/prepare.mjs)는 엔진이 그린 PNG에서 수치를 구한다. 화면 표시에는 작은 JPEG를 쓴다.
 
 **빛의 양과 보이는 색.** 비교할 범위를 24×10칸으로 나눈다. sRGB 각 채널을 선형으로 변환한 뒤 칸 안의 픽셀들을 같은 가중치로 평균한다. 검정과 흰색이 반씩 있는 칸의 평균은 sRGB 8비트로 약 188이다. 이 값을 [Björn Ottosson의 Oklab 변환](https://bottosson.github.io/posts/oklab/)에 넣을 때에는 선형 RGB에서 바로 시작한다. L은 지각적 밝기이고 a와 b는 두 색 축이다. 0.0001 간격으로 양자화한 세 성분을 칸마다 저장한다.
 
@@ -60,29 +60,29 @@ npm run player -- --open=./docs/references/worlds/finder/glacier-04.json --bookm
 ```sh
 npm run package:desktop
 npx playwright install chromium
-npm run locations -- --scout --detail --ceiling=820
-node scripts/finder.mjs
-node tests/finder-samples.mjs
-node tests/finder.mjs
-node tests/finder-desktop.mjs
+npm --prefix examples/studio run locations -- --scout --detail --ceiling=820
+node examples/studio/scripts/finder.mjs
+node examples/studio/tests/finder-samples.mjs
+node examples/studio/tests/finder.mjs
+node examples/studio/tests/finder-desktop.mjs
 ```
 
 110개 시점으로 확장할 때는 위의 `locations` 결과가 있는 상태에서 다음을 실행한다. [산책로](ground.ko.md)와 [설산 횡단](crossing.ko.md)에서 다음 저해상도 PNG를 이미 만들었다면 해당 단계를 생략한다.
 
 ```sh
-node tests/rail.mjs
+node examples/studio/tests/rail.mjs
 for name in 03-krossa 04-stokksnes 05-landmannalaugar rainline cottongrass cloudbreak
 do
-  node scripts/sequence.mjs "artifacts/rail/$name.json" "artifacts/rail-pilot/$name" --width=1152 --height=480 --stride=96 --end=193
+  node examples/studio/scripts/sequence.mjs "artifacts/rail/$name.json" "artifacts/rail-pilot/$name" --width=1152 --height=480 --stride=96 --end=193
 done
-node scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/pilots/detail-actual --stride=48 --width=1152 --height=480 --end=2881
-node scripts/finder.mjs --extended
-node tests/finder-samples.mjs
-node tests/finder.mjs
-node tests/finder-desktop.mjs
+node examples/studio/scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/pilots/detail-actual --stride=48 --width=1152 --height=480 --end=2881
+node examples/studio/scripts/finder.mjs --extended
+node examples/studio/tests/finder-samples.mjs
+node examples/studio/tests/finder.mjs
+node examples/studio/tests/finder-desktop.mjs
 ```
 
-`artifacts/finder/everlight-finder.ko.html`을 연다. [표본 검사](../../../tests/finder-samples.mjs)는 외부 사진 번호가 없는 경우까지 포함해 `110 × (156 + 1) = 17,270`개 월드 조합을 읽었다. 추가 북마크 하나를 제거하자 각 월드가 입력과 일치했다.
+`artifacts/finder/everlight-finder.ko.html`을 연다. [표본 검사](../../../examples/studio/tests/finder-samples.mjs)는 외부 사진 번호가 없는 경우까지 포함해 `110 × (156 + 1) = 17,270`개 월드 조합을 읽었다. 추가 북마크 하나를 제거하자 각 월드가 입력과 일치했다.
 
 [알고 있는 원본을 다시 찾는 실험](../../measurements/v0.2.0/finder/samples.json)에서는 원본 PNG로 만든 자료와 960×400 JPEG의 수치를 비교했다. 각 변형은 JPEG에서 독립적으로 만들었다. 이 표는 첫 다섯 곳을 분산하기 전 **거리순**이다.
 
@@ -100,7 +100,7 @@ node tests/finder-desktop.mjs
 
 ![SHORE-05를 불러온 Studio의 해안 전경과 왼쪽에 열린 참고 사진](../../stills/finder-studio.jpg)
 
-[데스크톱 검사](../../../tests/finder-desktop.mjs)에서는 저장한 세 예제와 개인 사진 입력을 시험한 한 파일을 Linux x64 배포용 앱의 Studio와 Player로 각각 열었다. 개인 사진 경로의 시험 입력은 파일명을 바꾼 Stokksnes의 두 번째 전망 원본 PNG였다. 사용자가 지정한 이름과 경로가 월드에 남지 않는지 확인했다. 현재 기기에서 네 구도 모두 **처음 비교 대상으로 사용한 PNG, Studio 캡처, Player 캡처의 SHA-256이 일치했다.** [검사 기록](../../measurements/v0.2.0/finder/desktop.json)에 파일, 시각, 월드 해시와 이미지 차이가 있다. 이때의 비교 대상은 검색용 JPEG를 만들기 전의 PNG다. 다른 장치에서는 [이미지별 허용 오차](../../../tests/pixels.mjs)를 사용한다.
+[데스크톱 검사](../../../examples/studio/tests/finder-desktop.mjs)에서는 저장한 세 예제와 개인 사진 입력을 시험한 한 파일을 Linux x64 배포용 앱의 Studio와 Player로 각각 열었다. 개인 사진 경로의 시험 입력은 파일명을 바꾼 Stokksnes의 두 번째 전망 원본 PNG였다. 사용자가 지정한 이름과 경로가 월드에 남지 않는지 확인했다. 현재 기기에서 네 구도 모두 **처음 비교 대상으로 사용한 PNG, Studio 캡처, Player 캡처의 SHA-256이 일치했다.** [검사 기록](../../measurements/v0.2.0/finder/desktop.json)에 파일, 시각, 월드 해시와 이미지 차이가 있다. 이때의 비교 대상은 검색용 JPEG를 만들기 전의 PNG다. 다른 장치에서는 [이미지별 허용 오차](../../../tests/pixels.mjs)를 사용한다.
 
 구도 찾기 기본판은 31개 전망만 입력으로 사용했다. 여기서도 156장의 사진과 사진 번호가 없는 경우를 합친 월드 4,867개를 읽었으며 각 사진의 첫 제안과 추가 세 파일을 실제로 내보냈다.
 

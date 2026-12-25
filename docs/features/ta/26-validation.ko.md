@@ -6,13 +6,13 @@
 
 ## 현재 구현과 경계
 
-[실험 기록](../../records/terrain-verification.ko.md), [원시 표본](../../measurements), [캡처](../../guides/studies/rendering/capture.ko.md)와 [성능 요약](../../../scripts/profile-summary.mjs)이 있다. 과거 기록은 해당 빌드와 장치에 한정한다. 패스 트레이싱과 모든 진단 뷰가 현재 제공되는 것은 아니다.
+[실험 기록](../../records/terrain-verification.ko.md), [원시 표본](../../measurements), [캡처](../../guides/studies/rendering/capture.ko.md)와 [성능 요약](../../../examples/studio/scripts/profile-summary.mjs)이 있다. 과거 기록은 해당 빌드와 장치에 한정한다. 패스 트레이싱과 모든 진단 뷰가 현재 제공되는 것은 아니다.
 
 [지형 분석 실습](analysis-guide.ko.md)에는 [Studio와 마스크 대조](../../measurements/ta/analysis-map.json) 및 [CPU 측정값](../../measurements/ta/analysis-cpu.json)이 있다. 지도에 표시된 숫자, 하류 방향 코드, 픽셀 변화, 지형 조회 횟수를 각각 확인한다.
 
-[사막·산맥 검증](landscape-guide.ko.md)은 [프레임별 기록](../../measurements/ta/landscape/samples.json.gz)과 [요약](../../measurements/ta/landscape/results.json)을 보관한다. `npm run report:landscape`는 원본 PNG와 표본의 SHA-256을 대조하고 분위수를 다시 계산한 다음 오프라인 비교 화면을 만든다.
+[사막·산맥 검증](landscape-guide.ko.md)은 [프레임별 기록](../../measurements/ta/landscape/samples.json.gz)과 [요약](../../measurements/ta/landscape/results.json)을 보관한다. `npm --prefix examples/studio run report:landscape`는 원본 PNG와 표본의 SHA-256을 대조하고 분위수를 다시 계산한 다음 오프라인 비교 화면을 만든다.
 
-[고산 초지 실험](../../../tests/alpine.mjs)의 원시 프레임 간격을 [별도 검사](../../../tests/alpine-records.test.mjs)로 다시 집계한다. 이미지 저장은 별도 실행으로 분리하고 [오프라인 비교기](../../../scripts/alpine-report.mjs)에 시점과 조건을 연결한다. [초지 실험과 측정값](alpine-guide.ko.md)에서 범위와 한계를 확인한다.
+[고산 초지 실험](../../../examples/studio/tests/alpine.mjs)의 원시 프레임 간격을 [별도 검사](../../../examples/studio/tests/alpine-records.test.mjs)로 다시 집계한다. 이미지 저장은 별도 실행으로 분리하고 [오프라인 비교기](../../../examples/studio/scripts/alpine-report.mjs)에 시점과 조건을 연결한다. [초지 실험과 측정값](alpine-guide.ko.md)에서 범위와 한계를 확인한다.
 
 ## 입력과 출력
 

@@ -108,7 +108,7 @@ npm --prefix packages/editor run test:canvases
 npm --prefix packages/editor run test:roundtrip
 PRODUCTION=1 npm --prefix packages/editor run test:browser
 npm run package:desktop
-npm run test:desktop
+npm --prefix examples/studio run test:desktop
 ```
 
 새 기능용 모델·CLI·브라우저·Electron 시험을 추가해 실행하라. 기존 스크립트 통과만으로 P1~P7을 완료 처리하지 마라. 같은 화면에 두 인스턴스를 놓고 대상 격리, 버튼 한 번당 이벤트 한 번, 잘못된 연결 거부, 재시작 후 복원, 타 프로젝트 재사용을 자동 검증한다. 화면 캡처와 함께 파일 재판독 값, 실행 이벤트 수, 리비전과 구독 해제 결과를 남긴다.

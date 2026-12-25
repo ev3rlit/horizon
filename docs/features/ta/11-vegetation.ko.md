@@ -38,8 +38,8 @@
 
 ## 수용 기준
 
-1. [배치 테스트](../../../tests/meadow.test.ts)에서 수면 아래 제외와 시드 재현성을 확인한다.
-2. [가시성 테스트](../../../tests/vegetation.test.ts)와 실제 역광 이동에서 바람이 강할 때 풀 끝이 사라지거나 패치가 통째로 튀는지 검사한다.
-3. 풍상면 밀도 감소를 높여도 남은 포기의 ID·위치·크기는 그대로여야 한다. [Studio에서 저장한 월드](../../../tests/analysis-map.mjs)를 다시 열어 같은 프레임의 영상을 비교한다.
+1. [배치 테스트](../../../examples/studio/tests/meadow.test.ts)에서 수면 아래 제외와 시드 재현성을 확인한다.
+2. [가시성 테스트](../../../examples/studio/tests/vegetation.test.ts)와 실제 역광 이동에서 바람이 강할 때 풀 끝이 사라지거나 패치가 통째로 튀는지 검사한다.
+3. 풍상면 밀도 감소를 높여도 남은 포기의 ID·위치·크기는 그대로여야 한다. [Studio에서 저장한 월드](../../../examples/studio/tests/analysis-map.mjs)를 다시 열어 같은 프레임의 영상을 비교한다.
 
 관련 피처 · [TA-04 지형 분석과 환경 데이터](04-analysis.ko.md) · [TA-10 자연물 배치](10-scattering.ko.md) · [TA-18 날씨와 환경 효과](18-weather.ko.md) · [TA-22 움직이는 화면의 안정성](22-temporal.ko.md)

@@ -90,8 +90,8 @@ npm --prefix packages/cli run test:consumer
 npm --prefix packages/editor run check
 npm --prefix packages/editor test
 npm --prefix packages/editor run build
-OUT="$out/player" npm run test:ui:player
-OUT="$out/impact" npm run test:ui:impact
+OUT="$out/player" npm --prefix examples/studio run test:ui:player
+OUT="$out/impact" npm --prefix examples/studio run test:ui:impact
 OUT="$out/network" npm run test:network:browser
 npm --prefix packages/cli run test:studio
 PRODUCTION=1 npm --prefix packages/editor run test:browser

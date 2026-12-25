@@ -168,8 +168,8 @@ try {
       'examples/studio/vite.config.ts',
     ])) &&
     (await run('package-player', ['scripts/package.mjs', '--studio-player-only'])) &&
-    (await run('player', ['tests/player.mjs'])) &&
-    (await run('ui-player', ['--import', 'tsx', 'tests/ui-player.mjs']))
+    (await run('player', ['examples/studio/tests/player.mjs'])) &&
+    (await run('ui-player', ['--import', 'tsx', 'examples/studio/tests/ui-player.mjs']))
   const passed = [
     await player(),
     await core(),

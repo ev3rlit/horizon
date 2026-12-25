@@ -138,7 +138,7 @@ npm start -- --player --paused --world=01-boreal.json --ui=weather --replay=sunb
 
 오른쪽 위 날씨 버튼을 누르고 J 키로 프레임 120을 입력하면 5초의 구름량을 볼 수 있습니다. 입력 기록을 빼면 약 44%, 적용하면 약 31%입니다. 192프레임에서는 두 경우 모두 약 34%입니다. Tab으로 버튼을 선택하고 Enter나 Space로 누릅니다. Escape로 초점을 해제하면 기존 카메라와 재생 키를 사용합니다. 키보드와 패드 입력은 같은 명령을 사용합니다. 게임패드 탐색은 메모리에서 검사했고 실제 컨트롤러는 확인하지 않았습니다.
 
-`npm run test:ui:player`는 브라우저에서 입력·되감기·창 크기 변경·실패한 월드 교체와 실제 픽셀 비율을 검사합니다. `npm run package` 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:player`로 Electron 코드를 검사할 수 있습니다. 기본 Player에서는 `--ui` 옵션을 생략하면 커스텀 렌더러와 React를 불러오지 않습니다.
+`npm --prefix examples/studio run test:ui:player`는 브라우저에서 입력·되감기·창 크기 변경·실패한 월드 교체와 실제 픽셀 비율을 검사합니다. `npm run package` 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm --prefix examples/studio run test:ui:player`로 Electron 코드를 검사할 수 있습니다. 기본 Player에서는 `--ui` 옵션을 생략하면 커스텀 렌더러와 React를 불러오지 않습니다.
 
 날씨 검사는 0초와 1초마다 거부되는 원자적 변경 직후 정상 입력이 오는 월드도 엽니다. 기준 구름량 47%에서 매번 12.5%p만 증가합니다. 되감은 뒤에도 59.5%, 72% 순으로 변하는지 표시값과 실제 진행 막대의 픽셀 수를 비교합니다. 화면에서 오류 원인을 읽는 방법은 [월드 재생 진단](../language/algebra.ko.md#거부된-입력이-포함된-월드-재생)에 있습니다.
 
@@ -155,7 +155,7 @@ npm start -- --player --paused --world=01-boreal.json --ui=impact
 
 체력이 내려가면 `playWhen(decreased(health))`가 피격 시계를 시작합니다. 체력 왼쪽 조준점이 80ms에 42도, 160ms에 −15도를 지나 250ms에 돌아옵니다. 일시 정지 중 첫 명중 후 J로 2·4·6프레임을 차례로 확인하세요. 2프레임으로 되돌려도 소리가 반복되지 않습니다. 진행 중에 발사기가 고장 나면 이전 명중의 시계가 유지됩니다.
 
-`npm run test:ui:impact`는 헤드리스 실행과 실제 클릭 12회의 상태를 비교합니다. 검사 페이지에서 오디오 신호를 별도 스트림으로 받아 레벨을 측정하고, Canvas의 조준점 픽셀로 각도를 측정합니다. 스피커와 운영체제 볼륨은 조작하지 않습니다. 패키징 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:impact`로 Electron을 검사합니다.
+`npm --prefix examples/studio run test:ui:impact`는 헤드리스 실행과 실제 클릭 12회의 상태를 비교합니다. 검사 페이지에서 오디오 신호를 별도 스트림으로 받아 레벨을 측정하고, Canvas의 조준점 픽셀로 각도를 측정합니다. 스피커와 운영체제 볼륨은 조작하지 않습니다. 패키징 후 `ASAR=artifacts/everlight-engine-0.2.0.asar npm --prefix examples/studio run test:ui:impact`로 Electron을 검사합니다.
 
 ### 충격 표시와 입력 기록
 
@@ -166,10 +166,10 @@ npm start -- --player --paused --world=01-boreal.json --ui=impact
 - `recordingRevision`이 바뀐 명령만 충격 기록에 반영합니다. 과거로 돌아가 다른 명령을 내리면 이후 효과가 사라집니다. 방어막에 막혀도 입력 자체가 기록되면 같은 기준을 적용합니다. 장치가 그리기에 실패하면 `presentation.vfx`에 `phase: "effect"`, `context.committed: true`와 원인을 담습니다. 다음 프레임은 확정된 기록에서 다시 그립니다. 게임 명령을 재시도하지 않습니다.
 
 ```sh
-npm run test:ui:impact
-GL=1 npm run test:ui:impact
-VFX_OFF=1 npm run test:ui:impact
-ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:ui:impact
+npm --prefix examples/studio run test:ui:impact
+GL=1 npm --prefix examples/studio run test:ui:impact
+VFX_OFF=1 npm --prefix examples/studio run test:ui:impact
+ASAR=artifacts/everlight-engine-0.2.0.asar npm --prefix examples/studio run test:ui:impact
 ```
 
 검사는 `bursts.json`에 128방향으로 읽은 충격파 반경과 표시 범위를, `branch.json`에 시간 이동·입력 교체·장치 오류 전후의 체력과 재생 횟수를 기록합니다. `OUT`으로 실행별 저장 경로를 바꿀 수 있습니다.

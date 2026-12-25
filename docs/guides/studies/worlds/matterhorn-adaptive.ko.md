@@ -20,7 +20,7 @@
 
 ![자동 전환 첫 번째 30초 경로의 장면 텍스처 추정량](../../../stills/matterhorn-adaptive-memory.svg)
 
-두 암반은 첫 재생에서 약 11.30초와 11.67초에 차례로 다중 스케일로 바뀌었다. 17.91초와 18.91초에는 2K 밝기 맵을 각각 해제했다. [새 브라우저 검사](../../../../tests/scan-residency.mjs)에서는 200m에서 시작할 때 기본 색상과 표면 맵 4개만, 10m에서 추가로 밝기 맵 2개만 요청했다. 2m에서 처음 고해상도 JPEG 6개를 요청했다. 200m와 30cm를 두 번 더 왕복한 뒤에도 추적량이 늘지 않았다. 카메라를 반대로 돌리면 장면 텍스처는 252.80MiB로 내려갔다.
+두 암반은 첫 재생에서 약 11.30초와 11.67초에 차례로 다중 스케일로 바뀌었다. 17.91초와 18.91초에는 2K 밝기 맵을 각각 해제했다. [새 브라우저 검사](../../../../examples/studio/tests/scan-residency.mjs)에서는 200m에서 시작할 때 기본 색상과 표면 맵 4개만, 10m에서 추가로 밝기 맵 2개만 요청했다. 2m에서 처음 고해상도 JPEG 6개를 요청했다. 200m와 30cm를 두 번 더 왕복한 뒤에도 추적량이 늘지 않았다. 카메라를 반대로 돌리면 장면 텍스처는 252.80MiB로 내려갔다.
 
 ### 성능
 
@@ -58,7 +58,7 @@ Apple M1 Max, Chrome 159.0.8154.108, Metal. 정지 화면의 중앙값 / p95 단
 
 ## 검증과 재현
 
-[브라우저 비교](../../../../tests/matterhorn-rocks.mjs)는 1280×720, DPR 1, 4× MSAA, 네이티브 WebGPU에서 고해상도 → 다중 스케일 → 자동 → 자동 → 다중 스케일 → 고해상도 순으로 실행했다. 바위의 위치, 조명, 카메라, 형상 오차 목표 0.6px, 스캔당 상세 슬롯 1,856개를 유지하고 각 거리에서 삼각형 수와 드로 호출 수가 같은지 검사했다. 각 시점은 페이지와 재질의 준비가 끝난 뒤 10회 예열하고 36회씩 두 번 측정했다. 정지 시간은 draw 호출부터 GPU 작업 완료까지다. 재생은 경로를 미리 방문한 뒤 실시간으로 30초씩 두 번 재고, 프레임마다 GPU 완료를 기다리지 않았다.
+[브라우저 비교](../../../../examples/studio/tests/matterhorn-rocks.mjs)는 1280×720, DPR 1, 4× MSAA, 네이티브 WebGPU에서 고해상도 → 다중 스케일 → 자동 → 자동 → 다중 스케일 → 고해상도 순으로 실행했다. 바위의 위치, 조명, 카메라, 형상 오차 목표 0.6px, 스캔당 상세 슬롯 1,856개를 유지하고 각 거리에서 삼각형 수와 드로 호출 수가 같은지 검사했다. 각 시점은 페이지와 재질의 준비가 끝난 뒤 10회 예열하고 36회씩 두 번 측정했다. 정지 시간은 draw 호출부터 GPU 작업 완료까지다. 재생은 경로를 미리 방문한 뒤 실시간으로 30초씩 두 번 재고, 프레임마다 GPU 완료를 기다리지 않았다.
 
 고해상도와 암반 제거 화면에서 한 채널이라도 3/255보다 크게 달라진 픽셀을 고정 영역으로 사용했다. 그림자와 반사를 포함할 수 있다. 평균과 p99는 무손실 PNG의 해당 영역에서 RGB 채널별 절대차를 집계한 값이다. 기존 화면을 기준으로 한 차이이며 실제 바위와의 일치도는 측정하지 않았다.
 
@@ -66,7 +66,7 @@ Apple M1 Max, Chrome 159.0.8154.108, Metal. 정지 화면의 중앙값 / p95 단
 
 ```sh
 npm run build
-npm run play:matterhorn-rocks -- --reactive-material --bookmark=grain --paused
+npm --prefix examples/studio run play:matterhorn-rocks -- --reactive-material --bookmark=grain --paused
 ```
 
 **B**로 거리를 바꾸고 **I**로 암반별 재질 단계를 확인한다. 비교할 때는 `--original-material` 또는 `--multiscale`로 고정한다. 플레이어를 종료한 뒤 아래 순서로 실행한다.
@@ -74,9 +74,9 @@ npm run play:matterhorn-rocks -- --reactive-material --bookmark=grain --paused
 ```sh
 export NATIVE_GPU=1
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-npm run test:adaptive-materials
-node tests/scan-residency.mjs
-node scripts/scan-material-report.mjs --adaptive
+npm --prefix examples/studio run test:adaptive-materials
+node examples/studio/tests/scan-residency.mjs
+node examples/studio/scripts/scan-material-report.mjs --adaptive
 ```
 
 `artifacts/matterhorn/pass/adaptive/index.html`에는 거리를 고르고 구분선을 움직이는 원본 PNG 비교기가 있다. 개별 표본은 같은 폴더의 runs.json, 새 브라우저에서 관측한 요청은 residency.json에 보관한다.

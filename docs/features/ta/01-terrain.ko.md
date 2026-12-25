@@ -35,7 +35,7 @@
 ## 수용 기준
 
 1. 같은 표고·시드·설정에서 정점과 인덱스가 재현되고 경계에 틈이 없어야 한다.
-2. Krossá에서 절개량만 바꿔 유로와 평지를 비교한다. `npm run bench:sampling`으로 높이 오차를 거리별로 보고한다.
+2. Krossá에서 절개량만 바꿔 유로와 평지를 비교한다. `npm --prefix examples/studio run bench:sampling`으로 높이 오차를 거리별로 보고한다.
 3. 주능선은 [전망점 검사](../../guides/world/scouting.ko.md)에서 정밀도 변경 전후의 화면 오차를 남긴다.
 
 관련 피처 · [TA-03 산맥과 암석 형성](03-mountains.ko.md) · [TA-04 지형 분석과 환경 데이터](04-analysis.ko.md) · [TA-19 초대형 월드 렌더링](19-large-world.ko.md)

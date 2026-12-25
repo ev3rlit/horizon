@@ -45,7 +45,7 @@ React DOM의 HTML 태그나 CSS 레이아웃이 게임 노드에 자동 적용�
 ## 실행 경계
 
 - **Studio** — [기존 진입점](../../../examples/studio/app/main.tsx)은 React DOM으로 패널을 그린다. 캔버스와 GPU 장치는 React 트리 밖에 둔다. 게임 UI 미리보기는 별도의 React 루트를 사용하고, 두 루트에 필요한 상태는 명시적으로 공유한다.
-- **Player** — [기본 Player](../../../examples/studio/player/main.ts)의 진단 HUD와 [React 로딩 검사](../../../tests/player.mjs)를 유지한다. 게임 UI를 선택한 경우에만 커스텀 렌더러를 로드한다. 기존 [Viewport](../../../examples/studio/host/viewport.ts)가 프레임 루프와 장치 입력을 계속 관리한다.
+- **Player** — [기본 Player](../../../examples/studio/player/main.ts)의 진단 HUD와 [React 로딩 검사](../../../examples/studio/tests/player.mjs)를 유지한다. 게임 UI를 선택한 경우에만 커스텀 렌더러를 로드한다. 기존 [Viewport](../../../examples/studio/host/viewport.ts)가 프레임 루프와 장치 입력을 계속 관리한다.
 - **헤드리스** — [코어 빌드](../../../tsconfig.core.json)와 [독립 패키지](../../../scripts/core-package.mjs)에 React, DOM, GPU 의존성을 넣지 않는다. UI가 없어도 같은 입력에서 게임 상태와 출력 이벤트가 같아야 한다.
 - **플러그인** — UI 노드와 바인딩은 엔진이 제공한다. 인벤토리나 전투처럼 게임 규칙을 해석하는 화면은 [게임플레이 확장](../../roadmap/gameplay.ko.md#게임플레이-ui)에 둔다.
 

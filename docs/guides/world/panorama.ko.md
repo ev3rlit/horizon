@@ -9,8 +9,8 @@
 저장소 루트에서 Node.js 24, `npm ci`와 `npx playwright install chromium`을 준비한다.
 
 ```sh
-npm run panorama -- --size=2048
-npm run test:panorama
+npm --prefix examples/studio run panorama -- --size=2048
+npm --prefix examples/studio run test:panorama
 ```
 
 - 별도 경로가 없으면 Krossá의 강둑과 높은 안개, Stokksnes의 석호, Landmannalaugar의 유문암 능선과 잔설까지 다섯 곳에서 찍는다. `--size`는 정육면체 한 면의 픽셀 수로 기본 1,536이다. 256~2,048에서 16의 배수를 선택한다. 2,048일 때 구면 JPG는 8,192×4,096이다. 처음에는 `--size=512`로 구도를 살펴봐도 좋다.
@@ -18,15 +18,15 @@ npm run test:panorama
 - 월드 경로를 주면 그 문서의 첫 북마크를 사용한다. `--bookmark`로 한 곳 이상을 지정할 수 있다. 여러 문서에 공통으로 적용하며 합계 12개까지 받는다. 입력 파일은 바꾸지 않는다.
 
 ```sh
-npm run panorama -- examples/studio/worlds/03-krossa.json --bookmark=moss --bookmark=braids --size=1024
-npm run panorama -- highlands.json --bookmark=vista-1
+npm --prefix examples/studio run panorama -- examples/studio/worlds/03-krossa.json --bookmark=moss --bookmark=braids --size=1024
+npm --prefix examples/studio run panorama -- highlands.json --bookmark=vista-1
 ```
 
-두 번째 예의 `highlands.json`은 [촬영 지점 탐색](scouting.ko.md#열려-있는-방향을-자동으로-찾기)으로 만든 파일이다. 일반적인 촬영은 Chromium의 기본 장치 선택을 따른다. 실제 장치에 따라 WebGPU 또는 WebGL 2를 사용한다. 물리 GPU가 없는 Linux에서 검증할 때만 `SOFTWARE_GPU=1 GL=1 npm run panorama -- --size=1024`처럼 소프트웨어 경로를 지정했다.
+두 번째 예의 `highlands.json`은 [촬영 지점 탐색](scouting.ko.md#열려-있는-방향을-자동으로-찾기)으로 만든 파일이다. 일반적인 촬영은 Chromium의 기본 장치 선택을 따른다. 실제 장치에 따라 WebGPU 또는 WebGL 2를 사용한다. 물리 GPU가 없는 Linux에서 검증할 때만 `SOFTWARE_GPU=1 GL=1 npm --prefix examples/studio run panorama -- --size=1024`처럼 소프트웨어 경로를 지정했다.
 
 ### 뷰어 사용법
 
-오프라인 HTML을 데스크톱 브라우저에서 연다. 선택한 위치의 전체 구면을 메모리에 푼 뒤 2.40∶1 직선 투영 화면을 만든다. `360° JPG` 버튼은 구면 사진 뷰어에서도 볼 수 있는 JPEG를 내려받는다. [XMP 헤더](../../../scripts/panorama/gpano.mjs)에 GPano 투영 방식과 크기, 초기 시선 방향과 수평 화각을 기록한다.
+오프라인 HTML을 데스크톱 브라우저에서 연다. 선택한 위치의 전체 구면을 메모리에 푼 뒤 2.40∶1 직선 투영 화면을 만든다. `360° JPG` 버튼은 구면 사진 뷰어에서도 볼 수 있는 JPEG를 내려받는다. [XMP 헤더](../../../examples/studio/scripts/panorama/gpano.mjs)에 GPano 투영 방식과 크기, 초기 시선 방향과 수평 화각을 기록한다.
 
 | 조작 | 결과 |
 |---|---|
@@ -45,13 +45,13 @@ npm run player -- --open=./Everlight-panorama-01.json --bookmark=pano-1 --gate
 npm start -- --open=./Everlight-panorama-01.json --bookmark=pano-1 --gate
 ```
 
-시점 저장은 **카메라의 눈 위치·주시점·수직 화각·24 Hz 프레임·참고 사진 ID**를 기록한다. [저장 코드](../../../scripts/panorama/bookmark.mjs)는 엔진의 `FlyCamera`로 주시점을 구한다. 원래 시선 길이를 유지하되 주시점이 ±50 km 문서 범위를 벗어날 때만 길이를 줄인다. [카메라를 움직여 다시 렌더링](../../../src/engine/time.ts)하면 진짜 시차와 새 반사를 얻는다. JPG를 월드에 넣거나 배경으로 렌더링하지 않는다.
+시점 저장은 **카메라의 눈 위치·주시점·수직 화각·24 Hz 프레임·참고 사진 ID**를 기록한다. [저장 코드](../../../examples/studio/scripts/panorama/bookmark.mjs)는 엔진의 `FlyCamera`로 주시점을 구한다. 원래 시선 길이를 유지하되 주시점이 ±50 km 문서 범위를 벗어날 때만 길이를 줄인다. [카메라를 움직여 다시 렌더링](../../../src/engine/time.ts)하면 진짜 시차와 새 반사를 얻는다. JPG를 월드에 넣거나 배경으로 렌더링하지 않는다.
 
 ## 여섯 면에서 구면으로
 
-[촬영 코드](../../../scripts/panorama/capture.mjs)는 `Runtime.load`로 문서를 읽고 `recall`과 `frameAt`으로 북마크의 시각을 결정한다. 같은 프레임에서 **눈 위치와 시각을 고정**한다. 한 장은 1,440×600 기준 구도로 찍고 나머지 여섯 장은 ±X, ±Y, ±Z 방향으로 찍는다. 한 면의 수직·수평 화각은 96°다. 정육면체의 정확한 면보다 좌우·상하로 각각 3°씩 더 본다. 전체 작업 동안 바람·구름·조명이 진행하지 않는다. 면마다 월드 생성기를 다시 호출할 필요가 없다.
+[촬영 코드](../../../examples/studio/scripts/panorama/capture.mjs)는 `Runtime.load`로 문서를 읽고 `recall`과 `frameAt`으로 북마크의 시각을 결정한다. 같은 프레임에서 **눈 위치와 시각을 고정**한다. 한 장은 1,440×600 기준 구도로 찍고 나머지 여섯 장은 ±X, ±Y, ±Z 방향으로 찍는다. 한 면의 수직·수평 화각은 96°다. 정육면체의 정확한 면보다 좌우·상하로 각각 3°씩 더 본다. 전체 작업 동안 바람·구름·조명이 진행하지 않는다. 면마다 월드 생성기를 다시 호출할 필요가 없다.
 
-[좌표 변환](../../../scripts/panorama/sphere.mjs)은 경도 λ와 위도 φ를 취한다. 완성할 그림의 왼쪽 위가 (0,0)이고 오른쪽 아래가 (1,1)인 정규 좌표 (u,v)를 **픽셀 중심**에서 읽는다. 오른손 좌표계에서 북쪽은 −Z, 동쪽은 +X, 위쪽은 +Y다.
+[좌표 변환](../../../examples/studio/scripts/panorama/sphere.mjs)은 경도 λ와 위도 φ를 취한다. 완성할 그림의 왼쪽 위가 (0,0)이고 오른쪽 아래가 (1,1)인 정규 좌표 (u,v)를 **픽셀 중심**에서 읽는다. 오른손 좌표계에서 북쪽은 −Z, 동쪽은 +X, 위쪽은 +Y다.
 
 ```text
 λ = 2π(u − 1/2)
@@ -76,11 +76,11 @@ D = (cos φ sin λ, sin φ, −cos φ cos λ)
 
 정규화하기 전의 광선을 카메라 공간에서 (x,y,1)로 본다. 정면 쪽을 양수로 잰다. x와 y는 픽셀의 중심 오프셋을 초점 거리로 나눈 값이다. 카메라 고각이 β라면 위쪽 성분은 `sin β + y cos β`, 정면 성분은 `cos β − y sin β`다. 방위에 `atan2(x, 정면)`을 더하면 경도가 되고 `atan2(위, √(정면²+x²))`가 위도다. 남쪽의 경도 경계에서는 가로 주소를 반대쪽으로 순환시킨다.
 
-[독립된 기하 검사](../../../tests/panorama.test.mjs)는 Three.js의 역투영으로 광선 방향을 RGB에 기록한다. 작은 면 6장에서 구면을 만든 뒤 다시 9개 방향으로 투영해 모든 채널 차이가 2 이내인지 검사한다. 이 방법으로 동서 반전, 천정과 바닥 회전, 이음선의 반 픽셀 오차를 실제 지형의 명암과 분리한다.
+[독립된 기하 검사](../../../examples/studio/tests/panorama.test.mjs)는 Three.js의 역투영으로 광선 방향을 RGB에 기록한다. 작은 면 6장에서 구면을 만든 뒤 다시 9개 방향으로 투영해 모든 채널 차이가 2 이내인지 검사한다. 이 방법으로 동서 반전, 천정과 바닥 회전, 이음선의 반 픽셀 오차를 실제 지형의 명암과 분리한다.
 
 ### 어느 단계에서 결이 흐려질까
 
-[필터 실험](../../../tests/panorama-filter.mjs)은 압축 전 원본 6장으로부터 2단계의 보간을 독립적으로 바꾼다. `npm run bench:panorama -- 01`을 실행하면 첫 지점의 `01-filters.json`을 쓴다. Krossá의 `moss`를 한 면 1,024픽셀로 촬영한 [원시 결과](../../measurements/v0.2.0/panorama/filters-1024.json)는 다음과 같다.
+[필터 실험](../../../examples/studio/tests/panorama-filter.mjs)은 압축 전 원본 6장으로부터 2단계의 보간을 독립적으로 바꾼다. `npm --prefix examples/studio run bench:panorama -- 01`을 실행하면 첫 지점의 `01-filters.json`을 쓴다. Krossá의 `moss`를 한 면 1,024픽셀로 촬영한 [원시 결과](../../measurements/v0.2.0/panorama/filters-1024.json)는 다음과 같다.
 
 | 구면 생성 | 다시 보기 | 직접 렌더와 RGB 평균 절대 차 | p99 | 이웃 밝기 차의 RMS |
 |---|---|---:|---:|---:|
@@ -116,8 +116,8 @@ D = (cos φ sin λ, sin φ, −cos φ cos λ)
 ```sh
 # 위의 촬영과 뷰어 검사를 마친 상태에서 실행
 npm run package:desktop
-npm run test:panorama:desktop
-npm run bench:panorama -- 01
+npm --prefix examples/studio run test:panorama:desktop
+npm --prefix examples/studio run bench:panorama -- 01
 ```
 
 [2,048픽셀 면에서 필터를 다시 비교](../../measurements/v0.2.0/panorama/filters-2048.json)하니 구면 생성에 Catmull–Rom, 다시 보기에 쌍선형을 사용한 조합의 평균 오차가 5.323으로 가장 낮았다. 두 단계에서 모두 Catmull–Rom을 썼을 때는 5.373이었고 이웃 밝기 차의 RMS가 12.87로 기준값 13.81에 가장 가까웠다. 높은 해상도에서는 두 기준의 순위가 다르다. 대화형 탐색 중에는 빠른 보간을, 정지 시에는 결을 더 유지하는 보간을 선택한 이유다.

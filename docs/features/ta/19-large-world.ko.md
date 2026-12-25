@@ -34,7 +34,7 @@
 
 ## 수용 기준
 
-1. `npm run test:origin`과 [정밀도 실험](../../guides/studies/rendering/precision.ko.md)에서 원점 변경 시 돌과 지표의 상대 이동을 잰다.
+1. `npm --prefix examples/studio run test:origin`과 [정밀도 실험](../../guides/studies/rendering/precision.ko.md)에서 원점 변경 시 돌과 지표의 상대 이동을 잰다.
 2. [21km 비행](../../guides/world/crossing.ko.md)에서 최대 높이 오차와 능선의 픽셀 오차를 기록한다. 타일 경계의 균열과 전환 직전·직후 팝인을 따로 검사한다.
 
 관련 피처 · [TA-01 대규모 지형 생성](01-terrain.ko.md) · [TA-09 표면의 입체감](09-surface.ko.md) · [TA-20 GPU 중심 렌더링](20-gpu.ko.md) · [TA-21 스트리밍과 리소스 관리](21-streaming.ko.md) · [TA-22 움직이는 화면의 안정성](22-temporal.ko.md)

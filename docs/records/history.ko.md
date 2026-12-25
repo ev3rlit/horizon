@@ -42,7 +42,7 @@ examples/        엔진으로 만든 작품
 | --- | --- | --- |
 | 1 | 에디터, CLI, Foxglove가 Studio에서 빌려 쓰던 코드를 분리한다. | 완료 |
 | 2 | Studio, Player, Walk, Meridian, Polar Relay, 지형 변형 실험실과 월드·에셋을 `examples/studio/`로 옮긴다. | 완료 |
-| 3 | 데모 전용 스크립트와 테스트, `package.json` 명령을 나눈다. | 예정 |
+| 3 | 데모 전용 스크립트와 테스트, `package.json` 명령을 나눈다. | 완료 |
 | 4 | `REALTIME.md`, `GUIDE.md`, 최초 명세는 `examples/studio/docs/`로, `TODO.md`는 `docs/roadmap/`으로 옮기고 링크를 고친다. | 예정 |
 | 5 | `src/engine`과 남은 폴더를 `packages/`로 옮긴다. | 예정 |
 
@@ -56,6 +56,13 @@ examples/        엔진으로 만든 작품
 - 배포 패키지 안의 위치는 그대로다. 견본 월드는 계속 `everlight-engine/worlds/*.json`으로 불러온다.
 - CLI의 `--world 01-boreal`은 프로젝트의 `worlds/`에서 찾는다. 저장소에서는 `--project examples/studio`를 함께 쓴다.
 - `src/three`는 `examples/studio/assets/`의 자료를 읽고, 에디터의 기본 문서는 `examples/studio/worlds/01-boreal.json`이다. 이 두 의존은 에디터가 새 렌더러를 쓸 때 함께 없앤다.
+
+3단계에서는 데모의 화면, `src/three`, 특정 월드 하나나 데모 스크립트를 다루는 테스트와 스크립트를 `examples/studio/tests/`와 `examples/studio/scripts/`로 옮겼다.
+
+- 엔진을 다루는 테스트는 데모의 월드를 표본으로 읽더라도 루트의 `tests/`에 남는다.
+- 루트의 `npm test`는 엔진만, `npm --prefix examples/studio test`는 데모와 기존 렌더러를 검사한다. 둘 다 저장소 루트를 작업 폴더로 삼는다. 데모 명령은 `npm --prefix examples/studio run <명령>`으로 실행한다.
+- 데스크톱 앱은 에디터도 실행하므로 `desktop/`과 `dev`, `start`, `player`, `package` 명령은 루트에 남긴다.
+- 기준 렌더러의 [기록 도구](../../scripts/reference/record.ts)는 아직 Polar Relay의 배치와 작업자 코드를 가져다 쓴다. `src/reference`를 패키지로 옮기는 5단계에서 떼어 낸다.
 
 ## 렌더링
 

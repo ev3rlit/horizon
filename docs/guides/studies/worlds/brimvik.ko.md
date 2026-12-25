@@ -8,7 +8,7 @@
 
 현재 월드의 스캔 재질에는 136MiB 예산을 적용한다. [고해상도 고정과 예산별 비교](../rendering/texture-budget.ko.md)에 최신 측정값과 재현 방법을 정리했다.
 
-이 컴퓨터에선 `npm run play:coast`로 연다. 첫 화면에서 1.7m 높이로 지표를 따라 걸으며 파도가 재생된다.
+이 컴퓨터에선 `npm --prefix examples/studio run play:coast`로 연다. 첫 화면에서 1.7m 높이로 지표를 따라 걸으며 파도가 재생된다.
 
 | 조작 | 동작 |
 | --- | --- |
@@ -19,18 +19,18 @@
 | K, Shift+K | WebGPU에서 가상화, 최상세 고정, 일반 메시, 클러스터 표시를 순방향과 역방향으로 전환 |
 | I, P | 진단 표시, 현재 장면 저장 |
 
-처음부터 30초 경로를 보려면 R을 누른 뒤 Space를 누른다. 12개 시점 중 아치 안쪽은 `pool`, 주상절리는 `basalt`, 자갈 위 30cm는 `grains`, 상공은 `flight`다. 특정 시점은 `npm run play:coast -- --bookmark=pool`처럼 연다.
+처음부터 30초 경로를 보려면 R을 누른 뒤 Space를 누른다. 12개 시점 중 아치 안쪽은 `pool`, 주상절리는 `basalt`, 자갈 위 30cm는 `grains`, 상공은 `flight`다. 특정 시점은 `npm --prefix examples/studio run play:coast -- --bookmark=pool`처럼 연다.
 
 ![해식 아치를 통과하는 빛](../../../stills/brimvik-pool.jpg)
 
 ## 자산과 제작
 
-[원자료 목록](../../../../scripts/coast/sources.json)에 Quixel Megascans의 Fab 링크, ZIP 이름과 SHA-256을 기록했다. [대형 용암 절벽](https://www.fab.com/listings/dd3a3428-2a8e-4a1b-8019-ee64770e3050), [화산암 절벽](https://www.fab.com/listings/8e1530d1-b337-476f-996d-eafd83250050) 등 3D 스캔 5개와 [화산 자갈](https://www.fab.com/listings/3ca1a0c0-7a72-45f2-b7ba-78e47e3f53ff) 등 표면 스캔 3개를 사용했다. 로컬 ZIP과 변환 결과는 버전 관리에 넣지 않는다. 새 환경에서는 권한이 있는 8개 ZIP과 ffmpeg가 필요하다. 기본 입력 위치는 `~/Downloads`이며 `MEGASCANS_DIR`로 지정할 수 있다.
+[원자료 목록](../../../../examples/studio/scripts/coast/sources.json)에 Quixel Megascans의 Fab 링크, ZIP 이름과 SHA-256을 기록했다. [대형 용암 절벽](https://www.fab.com/listings/dd3a3428-2a8e-4a1b-8019-ee64770e3050), [화산암 절벽](https://www.fab.com/listings/8e1530d1-b337-476f-996d-eafd83250050) 등 3D 스캔 5개와 [화산 자갈](https://www.fab.com/listings/3ca1a0c0-7a72-45f2-b7ba-78e47e3f53ff) 등 표면 스캔 3개를 사용했다. 로컬 ZIP과 변환 결과는 버전 관리에 넣지 않는다. 새 환경에서는 권한이 있는 8개 ZIP과 ffmpeg가 필요하다. 기본 입력 위치는 `~/Downloads`이며 `MEGASCANS_DIR`로 지정할 수 있다.
 
 ```sh
-npm run build:coast
+npm --prefix examples/studio run build:coast
 npm run build
-npm run play:coast
+npm --prefix examples/studio run play:coast
 ```
 
 변환 결과는 `examples/studio/assets/coast/generated/`에 약 41MiB가 생긴다. 이 폴더가 없으면 단순 대체 암석으로 열린다. 로컬 빌드의 dist에는 생성된 파일이 들어가므로 외부 공유 전 사용 범위를 확인해야 한다.
@@ -66,11 +66,11 @@ B에서 아치와 바늘바위가 겹치며 협곡의 크기가 읽힌다. C에�
 
 ```sh
 npm test
-npm run test:coast:player
-NATIVE_GPU=1 npm run test:coast -- --modes=A,B,C,D,clayA,clay,lowA,low,calm --views=strand,inlet --width=1120
-NATIVE_GPU=1 npm run test:coast -- --modes=full,fixed,main,clusters --views=strand,grains,pool,inlet --width=1280 --frames=12 --travel=48
-NATIVE_GPU=1 npm run test:coast -- --gl --views=strand,grains,pool,inlet
-NATIVE_GPU=1 npm run test:coast -- --film --stride=12 --views=strand --out=artifacts/coast/proof
+npm --prefix examples/studio run test:coast:player
+NATIVE_GPU=1 npm --prefix examples/studio run test:coast -- --modes=A,B,C,D,clayA,clay,lowA,low,calm --views=strand,inlet --width=1120
+NATIVE_GPU=1 npm --prefix examples/studio run test:coast -- --modes=full,fixed,main,clusters --views=strand,grains,pool,inlet --width=1280 --frames=12 --travel=48
+NATIVE_GPU=1 npm --prefix examples/studio run test:coast -- --gl --views=strand,grains,pool,inlet
+NATIVE_GPU=1 npm --prefix examples/studio run test:coast -- --film --stride=12 --views=strand --out=artifacts/coast/proof
 ```
 
 이동 검사는 경로를 따라 간격을 두고 렌더한 연속 프레임과 플레이어 조작으로 진행했다. `--stride=1`은 24fps 전체를 기록한다. 지표 추적은 바위의 외접 범위와 수면 높이를 이용하므로 바다에서는 물 위를 이동한다. 해식 동굴 내부의 정밀 충돌이나 수영은 구현하지 않았다. 파도는 30초 카메라 시계가 반복될 때 초기 위상으로 돌아간다.

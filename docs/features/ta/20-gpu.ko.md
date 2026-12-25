@@ -8,7 +8,7 @@
 
 [공간 분할](../../../src/three/partition.ts), [풀 배치](../../../src/three/foliage.ts)와 [렌더러](../../../src/three/renderer.ts)는 인스턴스와 배치 단위의 가시성 검사를 쓴다. 실험용 지형 구간은 CPU에서 경계 상자와 절두체를 검사한다. WebGL 2와 WebGPU의 공통 경로에 모든 컴퓨트 기법이 제공되지는 않는다.
 
-WebGPU는 [풀의 생육 값](../../../src/three/grass-growth.ts)을 뿌리마다 계산해 정점과 그림자에 공유한다. WebGL 2는 정점 계산을 쓴다. [같은 경로의 성능 실험](../../../tests/alpine.mjs)에서 컬링과 계산 공유를 각각 끌 수 있다. [초지 실험과 측정값](alpine-guide.ko.md)에서 범위와 한계를 확인한다.
+WebGPU는 [풀의 생육 값](../../../src/three/grass-growth.ts)을 뿌리마다 계산해 정점과 그림자에 공유한다. WebGL 2는 정점 계산을 쓴다. [같은 경로의 성능 실험](../../../examples/studio/tests/alpine.mjs)에서 컬링과 계산 공유를 각각 끌 수 있다. [초지 실험과 측정값](alpine-guide.ko.md)에서 범위와 한계를 확인한다.
 
 ## 입력과 출력
 
@@ -30,7 +30,7 @@ WebGPU는 [풀의 생육 값](../../../src/three/grass-growth.ts)을 뿌리마�
 
 ## 수용 기준
 
-1. `npm run bench:partition`에서 드로우 수와 제출 삼각형을 대조한다. 컬링을 끈 기준 화면과 비교해 누락 영역을 찾는다.
+1. `npm --prefix examples/studio run bench:partition`에서 드로우 수와 제출 삼각형을 대조한다. 컬링을 끈 기준 화면과 비교해 누락 영역을 찾는다.
 2. 개방된 원경, 밀집 초지와 반사 뷰에서 CPU 제출과 GPU 완료 시간을 분리한다. 지원되지 않는 타이머에 0을 넣지 않는다.
 
 관련 피처 · [TA-10 자연물 배치](10-scattering.ko.md) · [TA-11 식생과 생태계](11-vegetation.ko.md) · [TA-19 초대형 월드 렌더링](19-large-world.ko.md) · [TA-26 렌더링 검증](26-validation.ko.md)

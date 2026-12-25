@@ -71,7 +71,7 @@ npm run player -- --world=05-landmannalaugar.json --bookmark=pass --gate
 
 ## 새 월드 제작 절차
 
-1. [나미브 JSON](../../../examples/studio/worlds/06-namib.json)이나 [고원 JSON](../../../examples/studio/worlds/05-landmannalaugar.json)을 별도 파일로 복사한다. `name`, `seed`, `terrain.elevation.focus`와 카메라를 정한다. 새 표고 파일을 내장할 때만 [자료 가공](../../../scripts/relief.mjs)과 앱 빌드를 다시 한다.
+1. [나미브 JSON](../../../examples/studio/worlds/06-namib.json)이나 [고원 JSON](../../../examples/studio/worlds/05-landmannalaugar.json)을 별도 파일로 복사한다. `name`, `seed`, `terrain.elevation.focus`와 카메라를 정한다. 새 표고 파일을 내장할 때만 [자료 가공](../../../examples/studio/scripts/relief.mjs)과 앱 빌드를 다시 한다.
 2. Studio에서 `npm start -- --open=./my-world.json --frame=0 --gate`로 연다. **속성 → 생성**에서 사구 높이·파장·모래 이동 방향·마른 하상 높이 또는 사면 침식골 깊이를 조절한다. 나미브는 파장 88 m, 높이 2.91 m, 국소 하상 기준 102 m다. 지형을 바꾸면 배치와 카메라 간격도 다시 검사한다.
 3. **속성 → 환경**의 사구 풍식과 퇴적 또는 사면 풍화와 물길은 `terrain.weathering` 강도다. 0을 넣으면 자료를 유지하고 셰이더 반응만 줄인다. 필드 자체를 빼려면 `rocks[].talusBias`도 제거한다. **생성**에서 군락의 `windwardThinning` 또는 바위 필드의 `talusBias`만 바꾸면 해당 배치만 다시 만든다.
 4. `M`으로 지면을 확인하고 `T`로 걷는다. Studio의 `B`로 북마크를 추가하고 저장한다. [제작용 마스크](analysis-guide.ko.md)는 전체 창을 분석한 다음 타일마다 1셀을 겹친다. 분석용 PNG를 내보내도 런타임은 이 파일에 의존하지 않는다.

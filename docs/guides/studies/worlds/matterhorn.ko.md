@@ -8,8 +8,8 @@
 
 ```sh
 npm run build
-npm run play:matterhorn -- --bookmark=pass --paused
-npm run play:matterhorn
+npm --prefix examples/studio run play:matterhorn -- --bookmark=pass --paused
+npm --prefix examples/studio run play:matterhorn
 ```
 
 첫 실행은 위 사진의 고갯길, 마지막 명령은 30초 보행 경로다. Player에서 **0**으로 열 번째 월드를 선택한다. **B**로 시점을 넘기고 **T**로 지표를 따라 **WASD**로 걷는다. **V**는 잔디 비교, **I**는 진단, **P**는 PNG 저장이다. Studio의 **속성 → 환경 → 렌더 패스**에서 구름, 절리, 512px 표면과 무광 지형을 각각 비교할 수 있다.
@@ -28,30 +28,30 @@ npm run play:matterhorn
 
 ![왼쪽은 기존 배치, 오른쪽은 군락 배치. 위는 지면 위 30cm, 아래는 72cm](../../../stills/matterhorn-colonies.jpg)
 
-`npm run play:matterhorn -- --bookmark=cushion --paused`로 군락을 열고 **B**로 30cm 시점으로 이동한다. 왼쪽은 기존 배치, 오른쪽은 군락 배치다. 위는 지면에서 30cm, 아래는 72cm다. Studio의 **속성 → 환경 → 렌더 패스 → 초지 · 포기 번식과 밑풀**에서 전환한다. 이번 변경은 마터호른에서만 기본으로 켰다. 이 절과 다음 절을 제외한 사진, 기존 30초 영상과 재생 성능표는 군락 적용 전 기록이다.
+`npm --prefix examples/studio run play:matterhorn -- --bookmark=cushion --paused`로 군락을 열고 **B**로 30cm 시점으로 이동한다. 왼쪽은 기존 배치, 오른쪽은 군락 배치다. 위는 지면에서 30cm, 아래는 72cm다. Studio의 **속성 → 환경 → 렌더 패스 → 초지 · 포기 번식과 밑풀**에서 전환한다. 이번 변경은 마터호른에서만 기본으로 켰다. 이 절과 다음 절을 제외한 사진, 기존 30초 영상과 재생 성능표는 군락 적용 전 기록이다.
 
 - [배치](../../../../src/engine/sward.ts)는 월드 시드로 성장한 상태를 생성한다. 중심 하나마다 장축 지름 29~67cm인 타원에 4~10포기를 분포시키고 외곽으로 갈수록 잎을 낮춘다. 군락 사이에도 키가 작은 포기를 별도로 심는다. 타일 바깥에서 넘어오는 포기를 포함하고 각 뿌리에서 지면 높이와 경사, 길의 마모와 너덜을 반영한 생육 조건을 읽는다.
 - [형상](../../../../src/three/alpine-herbs.ts)은 한 포기의 가는 잎 16장과 넓은 잎 2장에 가까이서만 보이는 새잎 26장을 더한다. [셰이더](../../../../src/three/grass-material.ts)는 0.85~4.25m 사이에서 새잎을 지면 아래로 접는다. 방향과 마른 잎의 색조는 군락 안에서 공유하며 바람은 기존 월드 풍장을 따른다. 중거리와 원경의 배치는 유지한다. 새 텍스처는 없다.
-- [배치 검사](../../../../tests/alpine.test.ts)에서 시드 6284로 모든 뿌리가 자랄 수 있는 시험 지형 100타일을 비교했다. 제곱미터당 뿌리 후보는 27.9개에서 36.8개로, 같은 타일 안의 반경 13cm에 이웃이 두 포기 이상인 비율은 10.6%에서 61.6%로 늘었다. 실제 화면에서는 수분·설선·피복에 따라 보이는 포기가 줄어든다.
+- [배치 검사](../../../../examples/studio/tests/alpine.test.ts)에서 시드 6284로 모든 뿌리가 자랄 수 있는 시험 지형 100타일을 비교했다. 제곱미터당 뿌리 후보는 27.9개에서 36.8개로, 같은 타일 안의 반경 13cm에 이웃이 두 포기 이상인 비율은 10.6%에서 61.6%로 늘었다. 실제 화면에서는 수분·설선·피복에 따라 보이는 포기가 줄어든다.
 - 첫 시안은 잎이 넓고 각졌고 호숫가에서 약 1,968만 삼각형을 제출했다. 폭과 높이를 낮추고 새잎의 곡률을 조정해 약 1,682만 개로 줄였다. 30cm에서 이끼 사이로 덤불의 윤곽이 읽힌다. 일부 잎은 옆에서 보면 평평하고 얇은 잎 끝에 잔떨림이 남는다.
 - Apple M1 Max, Chrome 159.0.8154.108, WebGPU Metal, 4× MSAA, 1200×500에서 12프레임 예열 후 같은 경로의 60곳을 한 번씩 측정했다. GPU 완료를 기다린 프레임 시간 중앙값은 26.9 → 27.8ms, 95백분위는 30.5 → 31.2ms, 프레임당 평균 제출량은 1,444만 → 1,524만 삼각형이었다. WebGPU와 WebGL 2 모두 다른 시점을 거쳐 호숫가로 돌아온 캡처가 출발 화면과 일치했다.
 
-군락을 적용한 뒤 `npm test` 257개와 빌드, `npm run test:shaders`의 프래그먼트 셰이더 120개를 검사했다. WebGPU의 지면 위 30cm에서 원본과 512px 표면의 RGB 채널 절대차는 평균 4.27, 99백분위 35였다.
+군락을 적용한 뒤 `npm test` 257개와 빌드, `npm --prefix examples/studio run test:shaders`의 프래그먼트 셰이더 120개를 검사했다. WebGPU의 지면 위 30cm에서 원본과 512px 표면의 RGB 채널 절대차는 평균 4.27, 99백분위 35였다.
 
-[검사 코드](../../../../tests/grass-colonies.mjs)는 `artifacts/matterhorn/{webgpu,webgl2}/colonies/` 아래에 같은 카메라의 전후 PNG와 측정 조건을 남긴다. `--motion`은 FFmpeg를 사용한다.
+[검사 코드](../../../../examples/studio/tests/grass-colonies.mjs)는 `artifacts/matterhorn/{webgpu,webgl2}/colonies/` 아래에 같은 카메라의 전후 PNG와 측정 조건을 남긴다. `--motion`은 FFmpeg를 사용한다.
 
 ```sh
 export NATIVE_GPU=1 CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-node tests/grass-colonies.mjs --timing
-node tests/grass-colonies.mjs --gl
-node tests/grass-colonies.mjs --motion
+node examples/studio/tests/grass-colonies.mjs --timing
+node examples/studio/tests/grass-colonies.mjs --gl
+node examples/studio/tests/grass-colonies.mjs --motion
 ```
 
 ## 잎의 접힘과 군락 안의 빛
 
 ![행마다 한 가지 효과를 추가한 실제 WebGPU 캡처. 위부터 접힘, 투과광, 마른 잎, 쓰러진 잎](../../../stills/matterhorn-leaves.jpg)
 
-각 줄의 왼쪽은 해당 효과를 켜기 직전, 오른쪽은 켠 직후다. 위에서부터 기능을 누적했다. 같은 줄에서는 카메라와 노출, 시드 6284, 프레임 198을 고정했다. [비교판](../../../../scripts/matterhorn-leaves.mjs)은 1200×500 원본의 동일 영역을 잘라 붙인다. **Studio → 속성 → 환경 → 렌더 패스**에서 네 항목을 개별 전환할 수 있다. 군락을 켠 월드에서 기본 적용되며 현재는 마터호른 한 곳이다.
+각 줄의 왼쪽은 해당 효과를 켜기 직전, 오른쪽은 켠 직후다. 위에서부터 기능을 누적했다. 같은 줄에서는 카메라와 노출, 시드 6284, 프레임 198을 고정했다. [비교판](../../../../examples/studio/scripts/matterhorn-leaves.mjs)은 1200×500 원본의 동일 영역을 잘라 붙인다. **Studio → 속성 → 환경 → 렌더 패스**에서 네 항목을 개별 전환할 수 있다. 군락을 켠 월드에서 기본 적용되며 현재는 마터호른 한 곳이다.
 
 | 지면 위 높이 | 추가한 효과 | 관찰한 차이 |
 | --- | --- | --- |
@@ -68,17 +68,17 @@ node tests/grass-colonies.mjs --motion
 - **이동**　지면 위 38cm에서 같은 경로를 24fps로 전후 각각 96프레임 촬영했다. 인접 프레임의 평균 RGB 절대차는 13.62 → 14.15, 각 영상의 최댓값은 14.56 → 15.03이었다. 큰 화면 단절은 관찰되지 않았다. 이 측정에는 시차와 바람이 포함되므로 가는 잎의 반짝임을 따로 판별하지는 못한다.
 - **회귀**　WebGPU 다섯 단계와 WebGL 2 전후 모두 다른 시점을 거쳐 30cm로 복귀한 화면이 처음과 일치했다. 최종 30cm에서 원래 지표 맵과 512px 제한의 RGB 채널 절대차는 평균 4.54, 99백분위 39였다. 잎의 윤곽과 마른 잎은 유지됐고 이끼의 잔결이 흐려졌다. 단위 테스트 260개, 빌드, 10개 월드의 프래그먼트 셰이더 122개를 검사했다.
 
-[촬영 스크립트](../../../../tests/grass-leaves.mjs)가 `artifacts/matterhorn/{webgpu,webgl2}/leaves/` 아래에 각 단계의 PNG와 JSON을 저장한다. 비교 영상은 위가 기존 군락, 아래가 네 효과를 켠 군락이다.
+[촬영 스크립트](../../../../examples/studio/tests/grass-leaves.mjs)가 `artifacts/matterhorn/{webgpu,webgl2}/leaves/` 아래에 각 단계의 PNG와 JSON을 저장한다. 비교 영상은 위가 기존 군락, 아래가 네 효과를 켠 군락이다.
 
 ```sh
-npm run play:matterhorn -- --bookmark=underleaf --paused
+npm --prefix examples/studio run play:matterhorn -- --bookmark=underleaf --paused
 # 플레이어를 종료하고 저장소 루트에서 실행한다.
 export NATIVE_GPU=1 CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-node tests/grass-leaves.mjs --timing
-node tests/grass-leaves.mjs --gl original complete
-node scripts/matterhorn-leaves.mjs
-npm run stills:matterhorn -- --final
-node tests/grass-colonies.mjs --leaves --motion
+node examples/studio/tests/grass-leaves.mjs --timing
+node examples/studio/tests/grass-leaves.mjs --gl original complete
+node examples/studio/scripts/matterhorn-leaves.mjs
+npm --prefix examples/studio run stills:matterhorn -- --final
+node examples/studio/tests/grass-colonies.mjs --leaves --motion
 cd artifacts/matterhorn/webgpu/leaves/motion
 ffmpeg -y -i before-walk.mp4 -i after-walk.mp4 -filter_complex vstack -c:v libx264 -crf 15 -pix_fmt yuv420p -movflags +faststart comparison.mp4
 ```
@@ -87,7 +87,7 @@ ffmpeg -y -i before-walk.mp4 -i after-walk.mp4 -filter_complex vstack -c:v libx2
 
 네 장의 참고 사진에서 뾰족한 설봉의 좌우 비대칭, 암벽을 가로지르는 낮은 구름, 청록색 수면, 비탈을 따라 굽은 흙길을 골랐다. 사람과 집 대신 등산로 폭, 수관 높이, 나란히 놓인 크기가 다른 바위가 거리의 단서다. [체르마트의 슈텔리 호수](https://zermatt.swiss/en/p/stellisee-01tVj000005DjcPIAS)는 호숫가에서 설봉을 올려다보는 구도를 참고했다. 이 월드의 호수와 물가는 창작했다.
 
-- 산맥은 [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/) 네 타일, 정상부는 [swissALTI3D 2024 ©swisstopo](https://www.swisstopo.admin.ch/en/height-model-swissalti3d)의 2m 격자 네 장에서 가져왔다. [변환 코드](../../../../scripts/matterhorn.py)와 [출처 및 이용 조건](../../../../examples/studio/worlds/relief/NOTICE.txt)에 원자료와 처리 범위를 기록했다.
+- 산맥은 [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/) 네 타일, 정상부는 [swissALTI3D 2024 ©swisstopo](https://www.swisstopo.admin.ch/en/height-model-swissalti3d)의 2m 격자 네 장에서 가져왔다. [변환 코드](../../../../examples/studio/scripts/matterhorn.py)와 [출처 및 이용 조건](../../../../examples/studio/worlds/relief/NOTICE.txt)에 원자료와 처리 범위를 기록했다.
 - 북위 46°, 동경 7.7°를 중심으로 X는 동쪽, Z는 남쪽이다. 정상 주변 2×2km의 가장자리에서 200m에 걸쳐 두 자료를 섞었다. 중앙 32km는 2049² 격자에 15.625m 간격으로, 원경 80km는 641² 격자에 125m 간격으로 담았다. 원본 격자를 수정하지 않고 렌더링할 때 기준 고도 2032m와의 차이를 1.1375배로 늘렸다. 산 정상 부근 좌표 (−3235, 2610)의 원자료 보간값은 4472.9m다.
 - [빙퇴석](../../../../src/engine/moraine.ts)은 능선 양 끝의 높이와 폭, 퇴적 사면의 방향을 지정해 바닥이 낮은 부분만 채운다. 아홉 줄기의 능선과 [폭 1.56m의 길](../../../../src/engine/trail.ts)은 월드 좌표에 고정했다. 길의 중심선 한 개로 절토, 가장자리의 마모, 풀과 바위 배치를 맞췄다. 수면, 바위 접지와 보행은 같은 삼각형 지표를 사용한다.
 - [너덜](../../../../src/engine/scree.ts)은 완성한 지표를 24m 간격으로 다시 읽어 계산한다. 높은 절벽에서 나온 돌 부스러기가 주변 여덟 칸 중 더 낮은 쪽으로 이동하고, 경사가 완만해지면 부채꼴로 쌓인다. 이 값은 암석의 노출과 풀·나무가 자랄 확률에 함께 쓰인다. 연간 낙석량을 측정한 값은 아니다.
@@ -133,7 +133,7 @@ ffmpeg -y -i before-walk.mp4 -i after-walk.mp4 -filter_complex vstack -c:v libx2
 
 ## 512px로 남긴 것과 잃은 것
 
-[변환 스크립트](../../../../scripts/compact-alpine.mjs)로 별도 파일을 만들고, 캡처 때 디코더가 읽은 각 파일의 고유 경로와 크기를 검사했다. 기본 월드에서는 아래 아홉 장을 읽는다. JPEG 7장과 PNG 2장으로 3,128,098바이트다. 지의류는 이미 풀잎에 쓰는 `moss`를 공유한다. [지표 자료와 원저작자](../../../../examples/studio/assets/alpine/NOTICE.txt)는 엔진에 포함되어 있다.
+[변환 스크립트](../../../../examples/studio/scripts/compact-alpine.mjs)로 별도 파일을 만들고, 캡처 때 디코더가 읽은 각 파일의 고유 경로와 크기를 검사했다. 기본 월드에서는 아래 아홉 장을 읽는다. JPEG 7장과 PNG 2장으로 3,128,098바이트다. 지의류는 이미 풀잎에 쓰는 `moss`를 공유한다. [지표 자료와 원저작자](../../../../examples/studio/assets/alpine/NOTICE.txt)는 엔진에 포함되어 있다.
 
 | 표면 파일 | 기존 한 변 | 월드 09의 한 변 |
 | --- | ---: | ---: |
@@ -177,7 +177,7 @@ ffmpeg -y -i before-walk.mp4 -i after-walk.mp4 -filter_complex vstack -c:v libx2
 
 인코딩한 영상에서 변화량이 컸던 250·500·620프레임 주변을 각각 다섯 장씩 PNG로 재촬영했다. 250·500은 H.264의 키프레임이었다. 압축 전에는 인접 프레임의 RGB 평균 차이가 각각 4.54~4.55, 3.49~3.54로 이어졌다. 620에서는 바위가 가까워지며 5.76~5.83이었다. 세 구간의 연속성을 확인했다. 다른 구간에서는 작은 떨림이 남아 있을 수 있다.
 
-**감상용 영상**　[카메라 설정](../../../../scripts/matterhorn-camera.mjs)을 사용한 별도의 1080p 영상은 고갯길, 북쪽 물안개, 호숫가, 정상의 네 장면이다. 9·15·24초에서 카메라만 바뀐다. PNG 프레임을 H.264로 묶은 후 [미디어 검사](../../../../tests/matterhorn-media.mjs)로 다시 디코딩해 1920×1080, 24fps, 30초와 720프레임을 확인했다. 연속 프레임 간 휘도 차이가 가장 큰 세 지점은 지정한 세 전환과 일치했다. 네 편 모두 중복된 인접 프레임은 없었다. 영상에는 소리가 없다.
+**감상용 영상**　[카메라 설정](../../../../examples/studio/scripts/matterhorn-camera.mjs)을 사용한 별도의 1080p 영상은 고갯길, 북쪽 물안개, 호숫가, 정상의 네 장면이다. 9·15·24초에서 카메라만 바뀐다. PNG 프레임을 H.264로 묶은 후 [미디어 검사](../../../../examples/studio/tests/matterhorn-media.mjs)로 다시 디코딩해 1920×1080, 24fps, 30초와 720프레임을 확인했다. 연속 프레임 간 휘도 차이가 가장 큰 세 지점은 지정한 세 전환과 일치했다. 네 편 모두 중복된 인접 프레임은 없었다. 영상에는 소리가 없다.
 
 ![호숫가에서 망원으로 바라본 마터호른](../../../stills/matterhorn-crown.jpg)
 
@@ -200,8 +200,8 @@ Apple M1 Max 32GB · 전원 연결 · Chrome 159.0.8154.59 · WebGPU Metal · 4�
 
 ## 회귀 검사와 범위
 
-- `npm test` 254개와 `npm run check`, `npm run build`, `npm run world:check -- examples/studio/worlds/09-matterhorn.json --frame=198`가 통과했다. [새 테스트](../../../../tests/matterhorn.test.ts)는 고도 격자, 퇴적, 절토, 숲의 범위, 나무와 돌의 접지, 보행 여유, 편집 반영과 재질을 다룬다. `npm run schema`로 재생성한 스키마의 SHA-256도 기존 생성 결과와 같았다.
-- `npm run test:shaders`는 월드 10개의 기본·시네마틱·다층 조합에서 서로 다른 프래그먼트 셰이더 118개를 검사했다. 셰이더 하나에서 참조한 샘플 텍스처는 최대 16개였다. 월드 전체가 읽은 파일 수와 집계 범위가 다르다. 융프라우·롬스달렌·마터호른에서 구름·절리·재질을 다르게 조합한 추가 검사도 각 API에서 15건씩 통과했다.
+- `npm test` 254개와 `npm run check`, `npm run build`, `npm run world:check -- examples/studio/worlds/09-matterhorn.json --frame=198`가 통과했다. [새 테스트](../../../../examples/studio/tests/matterhorn.test.ts)는 고도 격자, 퇴적, 절토, 숲의 범위, 나무와 돌의 접지, 보행 여유, 편집 반영과 재질을 다룬다. `npm run schema`로 재생성한 스키마의 SHA-256도 기존 생성 결과와 같았다.
+- `npm --prefix examples/studio run test:shaders`는 월드 10개의 기본·시네마틱·다층 조합에서 서로 다른 프래그먼트 셰이더 118개를 검사했다. 셰이더 하나에서 참조한 샘플 텍스처는 최대 16개였다. 월드 전체가 읽은 파일 수와 집계 범위가 다르다. 융프라우·롬스달렌·마터호른에서 구름·절리·재질을 다르게 조합한 추가 검사도 각 API에서 15건씩 통과했다.
 - WebGPU와 WebGL 2에서 A~D, 무광·축소·휘도·512px, 식생을 켠 원본 대비 512px, 선택형 다층 지표와 자갈 변위를 촬영했다. 기본판에서 호숫가 → 산길 조망 → 자갈밭 → 호숫가 순으로 이동했을 때 두 API 각각의 출발·복귀 화면이 같았다. API 사이에 픽셀 일치 조건은 두지 않았다. 기본 512px판의 두 API 간 RGB 평균 차이는 네 시점에서 1.59~2.33이었다.
 - 네 시점을 번갈아 77번씩 찍은 별도 실험에서 같은 시점의 첫 PNG와 바이트가 일치한 수는 WebGPU 76장, WebGL 2 77장이었다. 다른 한 장은 WebGPU 호숫가에서 평균 0.063, 99백분위 2, 최대 46이었다. 다층 지표를 켠 WebGPU 자갈밭 재방문 한 번은 평균 0.158, 99백분위 3, 최대 78이었다. [기존 기준](../../../../tests/pixels.mjs)은 평균 0.5 이하, 99백분위 3 이하다. 이 기준은 그대로 뒀다. 개발 중 그림자·지형 가시성·MSAA를 따로 끄고 반복 촬영했지만 간헐적인 차이의 원인은 확정하지 못했다.
 - 브라우저를 새로 열어 찍은 PNG를 별도 디렉터리에서 대조했다. WebGPU의 52장 중 51장이 일치했다. 1080p 자갈밭 한 장은 평균 0.113, 99백분위 3, 최대 126이었다. 가장 큰 차이는 설벽의 눈과 바위 경계에서 나왔다. 이 화면 전체에서 한 채널이라도 60을 넘게 달라진 픽셀은 26개였다. A~D와 그 파생본 24장, 무광과 축소 재질 8장, 식생을 켠 재질 비교 10장은 모두 일치했다. WebGL 2의 재질 비교 10장도 일치했다.
@@ -253,20 +253,20 @@ npm run world:check -- examples/studio/worlds/09-matterhorn.json --frame=198
 
 export NATIVE_GPU=1
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-npm run test:shaders
+npm --prefix examples/studio run test:shaders
 for mode in matrix checks final shore hero storyboard motion film; do
-  npm run stills:matterhorn -- "--$mode" || exit 1
+  npm --prefix examples/studio run stills:matterhorn -- "--$mode" || exit 1
 done
 for mode in matrix checks final shore; do
-  npm run stills:matterhorn -- "--$mode" --gl || exit 1
+  npm --prefix examples/studio run stills:matterhorn -- "--$mode" --gl || exit 1
 done
-npm run test:matterhorn-media
-node scripts/matterhorn-plates.mjs
-npm run stills:matterhorn -- --bench
-npm run stills:matterhorn -- --bench-hd
+npm --prefix examples/studio run test:matterhorn-media
+node examples/studio/scripts/matterhorn-plates.mjs
+npm --prefix examples/studio run stills:matterhorn -- --bench
+npm --prefix examples/studio run stills:matterhorn -- --bench-hd
 ```
 
-[촬영 코드](../../../../tests/matterhorn.mjs)는 각 모드마다 `artifacts/matterhorn/{webgpu,webgl2}/` 아래에 원본 PNG 또는 MP4, 조건별 월드 JSON과 `settings.json`을 저장한다. `checks`는 같은 API의 `matrix`를 먼저 읽는다. [비교판 생성](../../../../scripts/matterhorn-plates.mjs)은 캡처 밖에만 표제를 넣고 원본 색을 유지한다. 벤치마크는 다른 렌더링과 녹화를 마친 뒤 단독 실행한다.
+[촬영 코드](../../../../examples/studio/tests/matterhorn.mjs)는 각 모드마다 `artifacts/matterhorn/{webgpu,webgl2}/` 아래에 원본 PNG 또는 MP4, 조건별 월드 JSON과 `settings.json`을 저장한다. `checks`는 같은 API의 `matrix`를 먼저 읽는다. [비교판 생성](../../../../examples/studio/scripts/matterhorn-plates.mjs)은 캡처 밖에만 표제를 넣고 원본 색을 유지한다. 벤치마크는 다른 렌더링과 녹화를 마친 뒤 단독 실행한다.
 
 | 산출물 | WebGPU 출력 디렉터리 아래 경로 |
 | --- | --- |
@@ -276,9 +276,9 @@ npm run stills:matterhorn -- --bench-hd
 | 열 시점의 1080p 무손실 원본 | `hero/D-full-low-*.png` |
 | 원시 프레임 간격과 GPU 측정 | `bench/settings.json` · `bench-hd/settings.json` |
 
-기존 예제와의 연동 검사는 [인계 문서 9.3절](../../../roadmap/world-composition.ko.md)에 적힌 명령에 `npm run test:weather-cache`와 `GL=1 npm run test:weather-cache`를 추가했다. 표고 원자료와 고산 표면을 재가공할 때만 다음 명령이 필요하다. 표고 캐시가 없으면 타일을 내려받고 SHA-256을 대조한다. 이 장비의 별도 디렉터리에서 다시 생성한 두 표고 파일과 표면 파일 25장은 모두 저장소의 파일과 바이트 단위로 일치했다. 이 중 `lichen.jpg`는 다른 패스 조합에서 사용하는 예비 맵이다.
+기존 예제와의 연동 검사는 [인계 문서 9.3절](../../../roadmap/world-composition.ko.md)에 적힌 명령에 `npm --prefix examples/studio run test:weather-cache`와 `GL=1 npm --prefix examples/studio run test:weather-cache`를 추가했다. 표고 원자료와 고산 표면을 재가공할 때만 다음 명령이 필요하다. 표고 캐시가 없으면 타일을 내려받고 SHA-256을 대조한다. 이 장비의 별도 디렉터리에서 다시 생성한 두 표고 파일과 표면 파일 25장은 모두 저장소의 파일과 바이트 단위로 일치했다. 이 중 `lichen.jpg`는 다른 패스 조합에서 사용하는 예비 맵이다.
 
 ```sh
-uv run --with rasterio==1.4.4 scripts/matterhorn.py
-node scripts/compact-alpine.mjs
+uv run --with rasterio==1.4.4 examples/studio/scripts/matterhorn.py
+node examples/studio/scripts/compact-alpine.mjs
 ```

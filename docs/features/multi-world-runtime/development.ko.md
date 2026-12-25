@@ -102,7 +102,7 @@ JS
 제안서 20장의 12개 검증 프로젝트별로 입력 선언, 시드, 시간 진행 순서, 기대 상태, 실제 사건과 자원 기록을 남긴다. 기존 동작의 회귀 검사는 아래 명령으로 시작한다. 각 단계의 새 인수 시험은 구현과 함께 추가한다.
 
 ```sh
-node --import tsx --test tests/composition-world.test.ts tests/runtime.test.ts \
+node --import tsx --test examples/studio/tests/composition-world.test.ts tests/runtime.test.ts \
   tests/scene.test.ts tests/composition-snapshot.test.ts
 ```
 

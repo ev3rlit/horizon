@@ -35,7 +35,7 @@ npm start -- --open=./docs/references/worlds/surround-stokksnes.json --bookmark=
 | 중앙 1,024 km² | 1,025² · 31.25 m | 지면 추적, 지도, 물길, 식생과 돌, 카메라 경로 검사, 근경과 중경 |
 | 중앙을 포함한 6,400 km² | 641² · 125 m | 중앙 경계 밖의 산, 골, 수면과 시야를 가리는 먼 능선 |
 
-[표고 변환기](../../../../scripts/relief.mjs)는 두 격자 모두 지역의 중심점에 대해 같은 정거 방위 도법을 쓴다. 두 격자의 좌표 간격은 정확히 4배 차이다. 큰 격자에서 중앙과 겹치는 부분은 지면을 두 번 그리지 않는다. 원자료는 세 지역을 합쳐 중복을 제거한 [Copernicus GLO-30 DSM 8개 타일](../../../../examples/studio/worlds/relief/NOTICE.txt)이다. 지역 사이에 하나의 지도를 공유하지 않는다.
+[표고 변환기](../../../../examples/studio/scripts/relief.mjs)는 두 격자 모두 지역의 중심점에 대해 같은 정거 방위 도법을 쓴다. 두 격자의 좌표 간격은 정확히 4배 차이다. 큰 격자에서 중앙과 겹치는 부분은 지면을 두 번 그리지 않는다. 원자료는 세 지역을 합쳐 중복을 제거한 [Copernicus GLO-30 DSM 8개 타일](../../../../examples/studio/worlds/relief/NOTICE.txt)이다. 지역 사이에 하나의 지도를 공유하지 않는다.
 
 [원경 표고 파일](../../../../examples/studio/worlds/relief/surround)은 세 개를 합쳐 gzip 압축 후 약 1.47 MB다. 월드 하나가 읽는 추가 높이 표본은 압축을 풀면 821,762바이트다. Stokksnes의 남쪽 외해는 북위 64° 이남의 바다 타일이 없다. 변환 중 Z가 27 km를 넘는 이 구역에서만 누락값 61,900개를 원본 높이 0 m로 처리했다. 다른 구역에서 누락이 발견되면 변환을 중단한다. 이 원경은 수심이나 해저 지형을 제공하지 않는다.
 
@@ -65,7 +65,7 @@ n(i) = ceil(2 r(i) / (r(i) − r(i−1)))   i = 1…64
 
 ## 바뀐 것과 유지한 것
 
-[메시 검사](../../../../tests/surround.test.ts)에서는 뒤집히거나 면적이 0인 삼각형이 있는지, 안쪽 변을 인접한 두 면이 반대 방향으로 공유하는지 확인한다. 구멍 없는 한 장의 지면이므로 정점 수 − 변 수 + 면 수는 1이다. XZ 투영 면적의 합은 80,000² m², 외곽 둘레는 320,000 m여야 한다. 중앙의 꼭짓점, 면, 높이 조회와 분할 정보가 옵션을 끈 지면과 같은지도 비교한다.
+[메시 검사](../../../../examples/studio/tests/surround.test.ts)에서는 뒤집히거나 면적이 0인 삼각형이 있는지, 안쪽 변을 인접한 두 면이 반대 방향으로 공유하는지 확인한다. 구멍 없는 한 장의 지면이므로 정점 수 − 변 수 + 면 수는 1이다. XZ 투영 면적의 합은 80,000² m², 외곽 둘레는 320,000 m여야 한다. 중앙의 꼭짓점, 면, 높이 조회와 분할 정보가 옵션을 끈 지면과 같은지도 비교한다.
 
 [실제 화면 검사](../../../measurements/v0.2.0/highland/surround.json)는 Chromium의 SwiftShader WebGL 2를 사용했다. 1,152×480의 552,960픽셀 중 8비트 RGB 한 채널이라도 8 이상 변한 픽셀을 세었다. 아래 수는 화면과 메시 크기의 변화이며 GPU 시간으로 해석할 수 없다. 삼각형 수는 지표만 센다.
 
@@ -80,18 +80,18 @@ n(i) = ceil(2 r(i) / (r(i) − r(i−1)))   i = 1…64
 ```sh
 npm test
 npx playwright install chromium
-node tests/surround-views.mjs
+node examples/studio/tests/surround-views.mjs
 npm run package:desktop
-node tests/surround-desktop.mjs
+node examples/studio/tests/surround-desktop.mjs
 ```
 
-배포된 높이 파일은 이미 변환돼 있다. 원자료에서 다시 만들 때만 GDAL과 네트워크가 필요하다. `node scripts/relief.mjs --surround`는 원경 세 파일을 다시 쓴다. `node scripts/relief.mjs stokksnes --surround`처럼 지역을 하나 고를 수 있다.
+배포된 높이 파일은 이미 변환돼 있다. 원자료에서 다시 만들 때만 GDAL과 네트워크가 필요하다. `node examples/studio/scripts/relief.mjs --surround`는 원경 세 파일을 다시 쓴다. `node examples/studio/scripts/relief.mjs stokksnes --surround`처럼 지역을 하나 고를 수 있다.
 
 ## Studio에서 편집한 파일을 Player로 열기
 
 ![Stokksnes의 먼 산줄기를 켠 Studio와 생성 패널의 원경 확장 옵션](../../../stills/outer-control.jpg)
 
-[독립 앱 검사](../../../../tests/surround-desktop.mjs)에서는 원경과 구름 높이 항목이 없는 외부 문서를 각각 열었다. Studio에서 구름 밑면만 바꾸고 중앙 지형을 캡처한 다음, **생성 → 원경 확장 · 80 km**를 켜고 저장했다. 실제로 저장된 JSON을 새 Player에 전달해 같은 `outer` 북마크에서 비교했다.
+[독립 앱 검사](../../../../examples/studio/tests/surround-desktop.mjs)에서는 원경과 구름 높이 항목이 없는 외부 문서를 각각 열었다. Studio에서 구름 밑면만 바꾸고 중앙 지형을 캡처한 다음, **생성 → 원경 확장 · 80 km**를 켜고 저장했다. 실제로 저장된 JSON을 새 Player에 전달해 같은 `outer` 북마크에서 비교했다.
 
 | 월드 | 구름 밑면 m | 구름 높이만 바꾼 평균 절대 RGB 차이 | Studio와 Player의 PNG SHA-256 앞 12자리 |
 | --- | ---: | ---: | --- |

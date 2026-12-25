@@ -1,6 +1,6 @@
 # 마터호른 고갯길 · 30cm에서 200m까지
 
-2026-12-18 · [월드 09](matterhorn.ko.md) · [측정 결과](../../../measurements/matterhorn-rocks.json) · [비교 실행 코드](../../../../tests/matterhorn-rocks.mjs)
+2026-12-18 · [월드 09](matterhorn.ko.md) · [측정 결과](../../../measurements/matterhorn-rocks.json) · [비교 실행 코드](../../../../examples/studio/tests/matterhorn-rocks.mjs)
 
 **일반 메시 대비 두 암반의 형상 버퍼는 76.7MiB에서 43.4MiB로 줄었고, 브라우저 재생은 20.88fps에서 21.40fps로 약 2.5% 빨라졌다.** 초근접에서 원형을 거의 그대로 유지하고 처음 읽는 데이터도 줄었다. 30fps에는 도달하지 못했다. 이번 두 스캔만 놓고 보면 가장 확실한 이득은 메모리다.
 
@@ -12,7 +12,7 @@
 
 고갯길 왼쪽의 깎인 사면 앞에 낮은 암석을 놓았다. 두 스캔의 열린 가장자리는 삼각형 지면을 따라 표본을 잡아 5.5cm 이상 묻히게 맞췄다. 길이 산허리로 휘어 들어가는 부분과 호수 쪽 시야를 남겼다. 표고, 호수, 초지, 수목, 태양과 날씨는 원래 월드에서 가져왔다. 기존 산책 월드와 소형 배포본은 그대로 두고 [별도 프리셋](../../../../examples/studio/host/matterhorn-rocks.ts)에서만 활성화했다.
 
-다섯 카메라는 시야각 52°로 같은 표면을 겨눈다. 최상세 삼각형에 광선을 쏘아 월드 좌표 `[4761.954737, 181.279174, -1564.67891]`와 실제 교차점이 1mm 이내로 일치하는지 [테스트](../../../../tests/matterhorn-rocks.test.ts)한다. 거리는 이 표면점부터 카메라까지의 직선거리다. 별도로 눈높이에서 보는 ‘암반 아래’와 기존 ‘고갯길’ 시점도 기록했다.
+다섯 카메라는 시야각 52°로 같은 표면을 겨눈다. 최상세 삼각형에 광선을 쏘아 월드 좌표 `[4761.954737, 181.279174, -1564.67891]`와 실제 교차점이 1mm 이내로 일치하는지 [테스트](../../../../examples/studio/tests/matterhorn-rocks.test.ts)한다. 거리는 이 표면점부터 카메라까지의 직선거리다. 별도로 눈높이에서 보는 ‘암반 아래’와 기존 ‘고갯길’ 시점도 기록했다.
 
 ## 형상과 화질
 
@@ -120,7 +120,7 @@ Apple M1 Max, Chrome 159.0.8154.108, 네이티브 WebGPU Metal, 역방향 깊이
 
 ## 무엇을 가상화했는가
 
-[Epic의 가상 지오메트리 설명](https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine)과 [Pooya의 WebGPU 예제](https://pooya.ai/webgpu/nanite/#about)를 참고했다. 실제 동작은 Everlight의 기존 [압축 아카이브](../../../../scripts/build-direct.ts)와 [WebGPU 경로](../../../../src/three/virtual/gpu.ts)에 구현했다. Unreal Engine 및 Megascans는 이번 실행에 사용하지 않았다.
+[Epic의 가상 지오메트리 설명](https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine)과 [Pooya의 WebGPU 예제](https://pooya.ai/webgpu/nanite/#about)를 참고했다. 실제 동작은 Everlight의 기존 [압축 아카이브](../../../../examples/studio/scripts/build-direct.ts)와 [WebGPU 경로](../../../../src/three/virtual/gpu.ts)에 구현했다. Unreal Engine 및 Megascans는 이번 실행에 사용하지 않았다.
 
 1. **일반 메시**는 압축 자료에서 최상세 부분과 고정 그림자용 기본 형상만 읽는다. 위치, 법선, UV가 모두 같은 정점을 공유해 [일반 인덱스 메시](../../../../src/three/virtual/indexed.ts)로 만든다. 전체 2,829,072면을 두 메시로 그린다.
 2. **최상세 고정**은 압축 페이지를 전부 읽고 같은 WebGPU 정점 인출 경로에서 끝 단계까지 선택한다. 카메라 거리에 의한 단순화와 추가 가림 검사를 끈다. 일반 메시와 압축 경로는 좌표 변환과 보간 순서가 달라서 이 모드를 화질 기준으로 삼았다.
@@ -160,11 +160,11 @@ Apple M1 Max, Chrome 159.0.8154.108, 네이티브 WebGPU Metal, 역방향 깊이
 
 ```sh
 npm run build
-npm run play:matterhorn-rocks
-npm run play:matterhorn-rocks -- --bookmark=wall --paused
-npm run play:matterhorn-rocks -- --bookmark=grain --full-scans
-npm run play:matterhorn-rocks -- --bookmark=grain --indexed-scans
-npm run play:matterhorn-rocks -- --bookmark=pass --clusters
+npm --prefix examples/studio run play:matterhorn-rocks
+npm --prefix examples/studio run play:matterhorn-rocks -- --bookmark=wall --paused
+npm --prefix examples/studio run play:matterhorn-rocks -- --bookmark=grain --full-scans
+npm --prefix examples/studio run play:matterhorn-rocks -- --bookmark=grain --indexed-scans
+npm --prefix examples/studio run play:matterhorn-rocks -- --bookmark=pass --clusters
 ```
 
 `B`는 북마크를 순서대로 보여 준다. WebGPU에서 `K`는 시간을 멈추고 같은 위치에서 가상화, 최상세 고정, 일반 메시, 클러스터 표시를 순환한다. `Shift+K`는 역순이다. 전환할 때 새 장면과 자료를 준비하는 시간이 걸린다. `I`는 진단, `Space`는 재생과 정지, `F`는 자유 카메라, `T`는 지표 추적이다. 북마크나 수동 이동 뒤에는 `F`로 촬영 경로에 돌아가 `Space`로 재생한다. 고갯길 프리셋에서만 자유 비행을 초속 1m로 시작한다. `WASD`로 이동하고 `Shift`를 누르면 네 배로 빨라진다. `-`와 `=`는 속도를 바꾼다.
@@ -172,15 +172,15 @@ npm run play:matterhorn-rocks -- --bookmark=pass --clusters
 ```sh
 export NATIVE_GPU=1
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-npm run test:matterhorn-rocks
-npm run test:matterhorn-rocks -- --levels
-npm run test:matterhorn-rocks -- --cost
-npm run test:matterhorn-rocks -- --study
-npm run test:matterhorn-rocks -- --gallery
-npm run test:matterhorn-rocks -- --movie
-npm run test:matterhorn-rocks -- --gl --quick
-npm run plates:matterhorn-rocks
-npm run test:matterhorn-rocks:player
+npm --prefix examples/studio run test:matterhorn-rocks
+npm --prefix examples/studio run test:matterhorn-rocks -- --levels
+npm --prefix examples/studio run test:matterhorn-rocks -- --cost
+npm --prefix examples/studio run test:matterhorn-rocks -- --study
+npm --prefix examples/studio run test:matterhorn-rocks -- --gallery
+npm --prefix examples/studio run test:matterhorn-rocks -- --movie
+npm --prefix examples/studio run test:matterhorn-rocks -- --gl --quick
+npm --prefix examples/studio run plates:matterhorn-rocks
+npm --prefix examples/studio run test:matterhorn-rocks:player
 ```
 
 촬영과 비교에는 FFmpeg와 ffprobe가 필요하다. 기본 측정을 먼저 실행해야 `--levels`가 동일한 최상세 기준을 읽는다. `artifacts/matterhorn/pass/index.html`이 로컬 뷰어다. 옆의 `webgpu`, `study`, `levels`, `webgl`, `detail`, `movie` 디렉터리에서 무손실 캡처와 1440p 사진, 영상을 읽는다. 각 실행의 `runs.json`에 설정, 카메라, 표본을 기록한다. 성능 실험은 브라우저가 보이는 상태에서 진행하며 측정 중에는 영상 압축이나 스크린샷 저장을 하지 않는다.
@@ -188,6 +188,6 @@ npm run test:matterhorn-rocks:player
 ### 독립 검사 결과
 
 - `npm test` 266개와 `npm run build`, `npm run schema`가 통과했다. 표면 교차, 캐시 교체 중 바이트 보존, 실제 정수 정점의 경계 포함 여부를 검사했다.
-- `npm run test:direct`에서 세 묶음의 GPU 선택 결과를 각각 17회씩 CPU 기준과 대조했다. `npm run test:geology -- --full`에서는 기존 라우마강 월드의 두 스캔에서 원본 2,829,072면을 확인했다. 같은 암반으로 돌아온 캡처의 최대 채널 차이는 0이었다.
-- `npm run test:shaders`가 10개 월드와 추가 렌더링 설정에서 프래그먼트 셰이더 126개를 확인했다. `npm run test:matterhorn-rocks:player`에서 Electron 플레이어의 모드 전환, 북마크, 접근, 촬영 경로 복귀와 재생을 확인했다.
+- `npm --prefix examples/studio run test:direct`에서 세 묶음의 GPU 선택 결과를 각각 17회씩 CPU 기준과 대조했다. `npm --prefix examples/studio run test:geology -- --full`에서는 기존 라우마강 월드의 두 스캔에서 원본 2,829,072면을 확인했다. 같은 암반으로 돌아온 캡처의 최대 채널 차이는 0이었다.
+- `npm --prefix examples/studio run test:shaders`가 10개 월드와 추가 렌더링 설정에서 프래그먼트 셰이더 126개를 확인했다. `npm --prefix examples/studio run test:matterhorn-rocks:player`에서 Electron 플레이어의 모드 전환, 북마크, 접근, 촬영 경로 복귀와 재생을 확인했다.
 - 데스크톱과 모바일 너비의 Chrome에서 비교 뷰어의 일곱 시점, 열 가지 비교 대상, 확대, 경계선 조작, 고해상도 이미지 크기와 동영상 탐색을 확인했다. 모바일 기기의 GPU 성능은 측정하지 않았다. FFprobe가 영상 세 편에서 각각 30초, 720프레임을 확인했다.

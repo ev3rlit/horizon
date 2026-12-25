@@ -1,6 +1,6 @@
 # 마터호른에서 나나이트의 이득은 어디서 생기는가
 
-2026-12-18 · [Everlight 월드 09](../worlds/matterhorn.ko.md) · [측정 코드](../../../../tests/matterhorn-geometry.mjs)
+2026-12-18 · [Everlight 월드 09](../worlds/matterhorn.ko.md) · [측정 코드](../../../../examples/studio/tests/matterhorn-geometry.mjs)
 
 후속 실험인 [마터호른 고갯길 · 30cm에서 200m까지](../worlds/matterhorn-rocks.ko.md)에서는 283만 면의 실사 암반을 추가해 일반 메시와 가상화의 화질, 재생 속도, 메모리와 전송량을 비교했다. 이 글에서 다루는 기존 돌무더기 실험과는 자산과 카메라 경로가 다르다.
 
@@ -86,7 +86,7 @@ Epic의 [디스크 사용량 사례](https://dev.epicgames.com/documentation/en-
 
 1. **기준 자산으로 먼저 검증한다.** 저장소에 이미 있는 [Poly Haven CC0 스캔 두 점](../../../../examples/studio/assets/virtual/sources.json)은 원본 2,829,072면이다. [기존 롬스달렌 기록](../../../../REALTIME.md#고밀도-실사-스캔--g19)은 근접 719,676면, 전경 388,972면을 선택했다. 이번 마터호른 수치와 구분한다. 같은 바위 하나를 고갯길에 묻고 카메라를 0.3m, 2m, 10m, 50m로 옮긴다. 동일한 원본·재질로 전체 상세 고정과 DAG 선택을 비교한다. 바닥과의 틈, 시차, 실루엣, 그림자와 보행 충돌을 검사한다.
 2. **가까운 자산에만 큰 맵을 할당한다.** 겉윤곽과 깊은 절리는 실제 형상, 얕은 결은 법선과 거칠기, 먼 사면의 색 변화는 기존 절차적 재질에 둔다. 작은 기본 맵을 우선 표시하고 접근하는 바위와 길의 상세 밉을 별도 요청한다. KTX2 압축, 부분 전송, GPU 상주 정책을 각각 검증한다. 타일 단위 피드백과 캐시가 필요한 [가상 텍스처](https://dev.epicgames.com/documentation/unreal-engine/streaming-virtual-texturing-in-unreal-engine)는 더 큰 면적에서 전송량과 지연을 따로 비교한다.
-3. **웹 빌드의 누락과 과전송을 검사한다.** [전용 빌드](../../../../scripts/build-matterhorn.mjs)는 원본 맵과 선택 스캔 아카이브를 제외한다. 쓸 파일만 명시하고 실제 호스트에서 Range 요청에 206과 올바른 Content-Range가 오는지, 전체 파일을 반복 전송하지 않는지 확인한다. 새 캐시와 재방문에서 첫 조작 가능 시간, 첫 고화질 도달 시점, 다운로드 바이트, 업로드 순간의 p95를 기록한다.
+3. **웹 빌드의 누락과 과전송을 검사한다.** [전용 빌드](../../../../examples/studio/scripts/build-matterhorn.mjs)는 원본 맵과 선택 스캔 아카이브를 제외한다. 쓸 파일만 명시하고 실제 호스트에서 Range 요청에 206과 올바른 Content-Range가 오는지, 전체 파일을 반복 전송하지 않는지 확인한다. 새 캐시와 재방문에서 첫 조작 가능 시간, 첫 고화질 도달 시점, 다운로드 바이트, 업로드 순간의 p95를 기록한다.
 4. **Megascans는 취득 조건을 자산별로 기록한다.** [Fab Standard 요약](https://www.fab.com/eula)은 호환 도구 사용과 프로젝트에 통합한 배포를 허용하고 자산 자체의 독립 배포를 제한한다. [과거 Quixel 취득분](https://dev.epicgames.com/documentation/en-us/fab/purchasing-and-downloading-assets-in-fab)은 라이선스가 다를 수 있다. 웹 사용 권리, 원본 접근 제한과 배포 형식을 확인한 항목만 포함한다.
 5. **가림 판정은 마지막에 손익을 잰다.** 절벽을 돌아나오는 구간과 탁 트인 호수에서 각각 HZB 완전 비활성, 피라미드 생성만, 두 단계 가림과 복구를 비교한다. 같은 시점의 전체 표시 기준과 색·깊이·물체 ID를 비교한다. 급회전, 순간이동, 해상도 변경, 반사 및 그림자 시야에서 누락이 없는지 확인한다. GPU 타임스탬프로 피라미드 생성과 재검사 비용을 포함해 절감이 재현되는 구간에서만 채택한다.
 
@@ -94,8 +94,8 @@ Epic의 [디스크 사용량 사례](https://dev.epicgames.com/documentation/en-
 
 ```sh
 export NATIVE_GPU=1 CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-node tests/matterhorn-geometry.mjs
-node tests/matterhorn-geometry.mjs --detail
+node examples/studio/tests/matterhorn-geometry.mjs
+node examples/studio/tests/matterhorn-geometry.mjs --detail
 ```
 
 `artifacts/matterhorn/nanite/` 아래에 고정 시점의 PNG, 각 실행의 JSON과 두 시리즈의 `timings.json`, `detail-timings.json`이 생긴다. JSON의 각 표본은 GPU 완료까지의 경과 시간(ms), 그리기 호출 반환까지의 시간(ms), 호출 수, 렌더러 집계 삼각형 수 순이다. 같은 명령에 `--summary`를 추가하면 기존 결과에서 통계를 다시 계산한다.

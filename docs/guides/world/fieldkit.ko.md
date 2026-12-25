@@ -23,7 +23,7 @@
 
 ### 이끼색을 바꿨는데 얼마나 보일까
 
-각 월드의 전후 PNG를 같은 위치에서 비교했다. 한 픽셀의 변화량 Δ는 각 채널에서 절대 차이를 구한 뒤 그중 최댓값을 고른 것이다. [차이 그림](../../../scripts/fieldkit/changes.mjs)은 어두운 영역의 작은 변화도 보이도록 밝기를 `255 × log₂(1 + Δ) / 8`로 정한다. 두 그림 모두 같은 눈금을 쓴다.
+각 월드의 전후 PNG를 같은 위치에서 비교했다. 한 픽셀의 변화량 Δ는 각 채널에서 절대 차이를 구한 뒤 그중 최댓값을 고른 것이다. [차이 그림](../../../examples/studio/scripts/fieldkit/changes.mjs)은 어두운 영역의 작은 변화도 보이도록 밝기를 `255 × log₂(1 + Δ) / 8`로 정한다. 두 그림 모두 같은 눈금을 쓴다.
 
 | 1,152×480, 8비트 sRGB | Δ가 4 이상인 픽셀 수 | 화면 비율 | 최대 Δ | 전체 RGB의 평균 절대 차이 |
 |---|---:|---:|---:|---:|
@@ -68,9 +68,9 @@ npm run player -- --open=./Everlight-Terrain/worlds/crossing-detail.json --frame
 
 ## 같은 장면을 다시 그리는 순서
 
-`rainline`과 `cottongrass`는 [사진 실습](../../../tests/photo-worlds.mjs)에서 스포이트로 측정한 색을 적용해 저장한다. `cloudbreak`의 두 번째 방향은 [조명 실습](../../../tests/light-desktop.mjs)에서 환경 패널의 방위각과 고도를 바꿔 저장한다. 기본 비교 해상도는 1,152×480이다. 두 실습 모두 실행 파일을 닫고 같은 JSON으로 독립 Player를 띄워 PNG를 비교한다.
+`rainline`과 `cottongrass`는 [사진 실습](../../../examples/studio/tests/photo-worlds.mjs)에서 스포이트로 측정한 색을 적용해 저장한다. `cloudbreak`의 두 번째 방향은 [조명 실습](../../../examples/studio/tests/light-desktop.mjs)에서 환경 패널의 방위각과 고도를 바꿔 저장한다. 기본 비교 해상도는 1,152×480이다. 두 실습 모두 실행 파일을 닫고 같은 JSON으로 독립 Player를 띄워 PNG를 비교한다.
 
-[기준 출력 검사](../../../tests/field-reference.mjs)는 위에서 확인한 네 월드를 Chromium의 엔진 런타임에 전달한다. `field`를 불러서 같은 1,152×480 구도를 데스크톱과 비교한 다음 `Runtime.capture`의 `reference` 모드로 2,592×1,080을 새로 렌더링한다. 이후 같은 미리보기가 복원되는지 검사한다. 실습 폴더에는 이 고해상도 PNG가 들어간다. 실습 폴더를 조립할 때 월드, 미리보기와 기준 출력의 SHA-256을 함께 확인한다.
+[기준 출력 검사](../../../examples/studio/tests/field-reference.mjs)는 위에서 확인한 네 월드를 Chromium의 엔진 런타임에 전달한다. `field`를 불러서 같은 1,152×480 구도를 데스크톱과 비교한 다음 `Runtime.capture`의 `reference` 모드로 2,592×1,080을 새로 렌더링한다. 이후 같은 미리보기가 복원되는지 검사한다. 실습 폴더에는 이 고해상도 PNG가 들어간다. 실습 폴더를 조립할 때 월드, 미리보기와 기준 출력의 SHA-256을 함께 확인한다.
 
 [배포용 앱의 검사](../studies/rendering/capture.ko.md#배포한-앱과-두-번째-렌더링-환경에서-같은-장면-얻기)에서 위 네 파일을 각각 Studio와 Player로 열고 **Shift+P**로 저장했다. 각 PNG는 실습 폴더의 기준 출력과 바이트 단위로 일치했다. [고해상도 출력 검증](../studies/rendering/capture.ko.md#재현-순서)에는 소프트웨어 백엔드에서 연결이 끊기던 사례를 고친 후 비교한 순서를 기록했다.
 
@@ -81,33 +81,33 @@ npm run player -- --open=./Everlight-Terrain/worlds/crossing-detail.json --frame
 ```sh
 npm ci
 npx playwright install chromium
-npm run verify:mac
+npm --prefix examples/studio run verify:mac
 export NATIVE_GPU=1
-npm run study
-npm run test:study
-npm run locations -- --scout --detail --ceiling=820
-npm run test:locations
-npm run test:visits
-npm run panorama -- --size=2048
-npm run test:panorama
-npm run test:panorama:desktop
-npm run reel -- --terrain
-node scripts/motion.mjs
-node tests/motion-images.mjs
-node tests/motion.mjs
-node tests/motion-player.mjs
-node tests/photo-worlds.mjs
-node tests/light-desktop.mjs
-node tests/field-reference.mjs
-node scripts/fieldkit.mjs
-node tests/fieldkit.mjs
+npm --prefix examples/studio run study
+npm --prefix examples/studio run test:study
+npm --prefix examples/studio run locations -- --scout --detail --ceiling=820
+npm --prefix examples/studio run test:locations
+npm --prefix examples/studio run test:visits
+npm --prefix examples/studio run panorama -- --size=2048
+npm --prefix examples/studio run test:panorama
+npm --prefix examples/studio run test:panorama:desktop
+npm --prefix examples/studio run reel -- --terrain
+node examples/studio/scripts/motion.mjs
+node examples/studio/tests/motion-images.mjs
+node examples/studio/tests/motion.mjs
+node examples/studio/tests/motion-player.mjs
+node examples/studio/tests/photo-worlds.mjs
+node examples/studio/tests/light-desktop.mjs
+node examples/studio/tests/field-reference.mjs
+node examples/studio/scripts/fieldkit.mjs
+node examples/studio/tests/fieldkit.mjs
 ```
 
 - `verify:mac`은 Mac 실기용 명령이다. 그 명령 안에서 설정한 환경 변수는 종료되면 사라진다. `export NATIVE_GPU=1`로 이어지는 브라우저 렌더링도 창을 열어 실행한다. 각 결과의 `device`에 실제로 선택된 장치와 API가 있다.
-- 이 저장소에서 기록한 [검증 환경](../../records/terrain-verification.ko.md)은 Linux x64다. GPU가 없는 Linux에서는 X 서버를 준비하고 위의 `npm run verify:mac`과 `export NATIVE_GPU=1` 두 줄을 차례로 `export SOFTWARE_GPU=1 GL=1`, `npm run verify:software`로 바꾼다.
+- 이 저장소에서 기록한 [검증 환경](../../records/terrain-verification.ko.md)은 Linux x64다. GPU가 없는 Linux에서는 X 서버를 준비하고 위의 `npm --prefix examples/studio run verify:mac`과 `export NATIVE_GPU=1` 두 줄을 차례로 `export SOFTWARE_GPU=1 GL=1`, `npm --prefix examples/studio run verify:software`로 바꾼다.
 - H.264 디코더가 없는 Chromium 빌드에서는 시차 관찰실 재생 검사가 실패한다. 해당 코덱이 있는 Chrome을 설치했다면 macOS에서 `export CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`처럼 실행 파일 경로를 지정할 수 있다. 브라우저 버전이 바뀌면 측정 조건에도 기록한다.
 - `verify` 단계에서 이미 단독 앱, 사진 자료집, 세 월드의 기준 캡처와 편집 결과를 만든다. 다른 앱을 켜서 시험 중인 파일을 함께 변경하지 않는다. 측정 중인 월드와 렌더링 경로를 동일하게 유지한다.
-- [빌드 스크립트](../../../scripts/fieldkit.mjs)는 각 단계의 결과에서 월드 해시, 북마크와 경로를 확인하고 `artifacts/Everlight-Terrain`을 만든다. [오프라인 검사](../../../tests/fieldkit.mjs)는 파일을 로컬 출처로 공급하고 다른 출처의 네트워크 요청을 차단한다. 세 지역에서 다섯 문서를 차례로 열고 뒤로 돌아와 지역 선택이 복구되는지 검사한다.
+- [빌드 스크립트](../../../examples/studio/scripts/fieldkit.mjs)는 각 단계의 결과에서 월드 해시, 북마크와 경로를 확인하고 `artifacts/Everlight-Terrain`을 만든다. [오프라인 검사](../../../examples/studio/tests/fieldkit.mjs)는 파일을 로컬 출처로 공급하고 다른 출처의 네트워크 요청을 차단한다. 세 지역에서 다섯 문서를 차례로 열고 뒤로 돌아와 지역 선택이 복구되는지 검사한다.
 - `artifacts/Everlight-Terrain` 폴더에서 macOS의 `shasum -a 256 -c SHA256SUMS.txt` 또는 Linux의 `sha256sum -c SHA256SUMS.txt`로 폴더 안의 파일을 대조한다. 브라우저와 GPU가 다른 컴퓨터에서 다시 렌더하면 새 해시가 생긴다.
 
 ### 현장 실습에 지형 단면과 설산 횡단 추가
@@ -115,27 +115,27 @@ node tests/fieldkit.mjs
 위 단계가 끝난 뒤 기본판 월드로 [지형 단면](sections.ko.md)을 측정한다. [설산 횡단의 61쌍](crossing.ko.md#두-가지-지형-겹쳐-보기)을 먼저 그려 두고 다음을 실행한다.
 
 ```sh
-node tests/section-player.mjs
-node scripts/sections.mjs
-node tests/sections.mjs
-node tests/surround-views.mjs
-node scripts/crossing-study.mjs
-node tests/crossing-study.mjs
-node scripts/fieldkit.mjs --highlands
-node tests/fieldkit.mjs
+node examples/studio/tests/section-player.mjs
+node examples/studio/scripts/sections.mjs
+node examples/studio/tests/sections.mjs
+node examples/studio/tests/surround-views.mjs
+node examples/studio/scripts/crossing-study.mjs
+node examples/studio/tests/crossing-study.mjs
+node examples/studio/scripts/fieldkit.mjs --highlands
+node examples/studio/tests/fieldkit.mjs
 ```
 
-비행의 모든 프레임을 그린 경우 `scripts/crossing-study.mjs`, `tests/crossing-study.mjs`, `scripts/fieldkit.mjs --highlands` 세 명령에 각각 `--movie`를 덧붙인다. 같은 폴더에 두 판을 번갈아 만들 때는 검사 목록에 적힌 파일만 배포한다.
+비행의 모든 프레임을 그린 경우 `examples/studio/scripts/crossing-study.mjs`, `examples/studio/tests/crossing-study.mjs`, `examples/studio/scripts/fieldkit.mjs --highlands` 세 명령에 각각 `--movie`를 덧붙인다. 같은 폴더에 두 판을 번갈아 만들 때는 검사 목록에 적힌 파일만 배포한다.
 
 Linux에서 기본판은 7개 창 너비와 18개 폴더 내 링크를 확인했다. 두 사진 위에 표시한 원의 위치가 실제 색을 고른 좌표와 일치하는지 검사하고 분할선 네 개를 옮겼다. 차이 그림 두 장은 원본 PNG로 다시 계산한 값과 픽셀별로 비교했다. 압축을 푼 뒤에도 검사 목록에 있는 45개 파일의 해시가 일치했다.
 
 ### 사진에서 직접 구도 고르기
 
-[사진으로 구도 찾기](finder.ko.md)의 `node scripts/finder.mjs` 또는 `node scripts/finder.mjs --extended`가 끝난 뒤, 실습 폴더를 만들 때 `--finder`를 추가하면 **사진과 월드**에 구도 검색 링크가 생긴다. 사진 번호로 찾아가거나 직접 고른 사진으로 비슷한 명암의 3D 시점을 탐색할 수 있다. 사진을 검색한 뒤 저장한 월드는 첫 북마크 `finder`로 연다. `--finder`는 `--highlands`와 별개로 켤 수 있다.
+[사진으로 구도 찾기](finder.ko.md)의 `node examples/studio/scripts/finder.mjs` 또는 `node examples/studio/scripts/finder.mjs --extended`가 끝난 뒤, 실습 폴더를 만들 때 `--finder`를 추가하면 **사진과 월드**에 구도 검색 링크가 생긴다. 사진 번호로 찾아가거나 직접 고른 사진으로 비슷한 명암의 3D 시점을 탐색할 수 있다. 사진을 검색한 뒤 저장한 월드는 첫 북마크 `finder`로 연다. `--finder`는 `--highlands`와 별개로 켤 수 있다.
 
 ```sh
-node scripts/fieldkit.mjs --highlands --finder
-node tests/fieldkit.mjs
+node examples/studio/scripts/fieldkit.mjs --highlands --finder
+node examples/studio/tests/fieldkit.mjs
 ```
 
 
@@ -146,9 +146,9 @@ node tests/fieldkit.mjs
 [능선 맞추기](ridge.ko.md) 문서를 만든 뒤 패키지에 `--ridge`를 추가할 수 있다. `--finder`와 독립적으로 작동한다. 같은 지역의 3D 지형을 약 0.044° 간격으로 측정한 결과를 쓴다. 명암과 색으로 구도를 찾는 쪽에서는 꽃과 풀의 분포를 보고, 능선을 기준으로 찾는 쪽에서는 구름 사이로 보이는 봉우리의 모양과 각도를 살펴본다.
 
 ```sh
-node scripts/ridge.mjs
-node scripts/fieldkit.mjs --highlands --finder --ridge
-node tests/fieldkit.mjs
+node examples/studio/scripts/ridge.mjs
+node examples/studio/scripts/fieldkit.mjs --highlands --finder --ridge
+node examples/studio/tests/fieldkit.mjs
 ```
 
 세 예제의 실제 Player 캡처도 보고 싶다면 [패키지 검증 절차](ridge.ko.md#직접-빌드하고-검증하기)를 먼저 따른다. 그 후에 실습 폴더를 다시 만든다. `--movie`는 설산 횡단의 연속 재생을 별도로 넣는다.

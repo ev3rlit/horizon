@@ -33,7 +33,7 @@ npm run player -- --open=./docs/references/worlds/crossing.json --bookmark=arriv
 
 ## 카메라를 만드는 계산
 
-[생성 예제](../../../scripts/crossing.mjs)는 `03-krossa.json`에서 출발해 [전망 탐색](scouting.ko.md)을 같은 후보 수와 범위로 다시 실행한다. 여섯 번째 전망을 고르고 원래 지표 메시와 중앙선 광선의 교점을 구한다. 가장 먼 교점까지 수평으로 직선을 따라가되 지나갈 산과 드러낼 경관을 보고 높이, 방위, 고도각과 수직 화각을 정했다.
+[생성 예제](../../../examples/studio/scripts/crossing.mjs)는 `03-krossa.json`에서 출발해 [전망 탐색](scouting.ko.md)을 같은 후보 수와 범위로 다시 실행한다. 여섯 번째 전망을 고르고 원래 지표 메시와 중앙선 광선의 교점을 구한다. 가장 먼 교점까지 수평으로 직선을 따라가되 지나갈 산과 드러낼 경관을 보고 높이, 방위, 고도각과 수직 화각을 정했다.
 
 출발과 도착에서 약 20초씩 속도를 바꾼다. 구간 안의 시간 비율이 u이면 목표 속도 비율을 `3u² − 2u³`로 놓는다. 양 끝에서 도함수가 0이고 적분은 `u³ − u⁴/2`다. 가속과 감속을 합한 40초는 순항 속도로 20초 이동한 거리와 같다.
 
@@ -49,9 +49,9 @@ V = D / (T − R)
 
 ## 두 프레임 사이에 능선이 있을 때
 
-초속 210 m라면 한 프레임에 8.75 m 전진한다. 24 Hz로만 검사할 때는 두 표본의 사이에 얇은 절벽이 들어올 수 있다. 이 비행은 XZ 평면 위에서 한 직선을 따르므로 [삼각형을 자른 단면](../../../tests/section-geometry.mjs)과 카메라의 곡선을 같은 수직 평면 안에서 다룰 수 있다.
+초속 210 m라면 한 프레임에 8.75 m 전진한다. 24 Hz로만 검사할 때는 두 표본의 사이에 얇은 절벽이 들어올 수 있다. 이 비행은 XZ 평면 위에서 한 직선을 따르므로 [삼각형을 자른 단면](../../../examples/studio/tests/section-geometry.mjs)과 카메라의 곡선을 같은 수직 평면 안에서 다룰 수 있다.
 
-[검사 코드](../../../tests/crossing.mjs)에서 카메라 키 한 구간의 시간을 0~1로 바꾼다. 수평 거리 s(u)와 높이 y(u)는 3차 다항식이다. 먼저 수평 속도의 최소가 양수인지 확인한다. 그다음 각 지형 선분과 겹치는 시간의 양 끝을 이분법으로 구한다. 지표가 `h = a s + b`일 때 높이 차이는 다음과 같다.
+[검사 코드](../../../examples/studio/tests/crossing.mjs)에서 카메라 키 한 구간의 시간을 0~1로 바꾼다. 수평 거리 s(u)와 높이 y(u)는 3차 다항식이다. 먼저 수평 속도의 최소가 양수인지 확인한다. 그다음 각 지형 선분과 겹치는 시간의 양 끝을 이분법으로 구한다. 지표가 `h = a s + b`일 때 높이 차이는 다음과 같다.
 
 ```text
 g(u) = y(u) − a s(u) − b
@@ -63,7 +63,7 @@ g도 3차다. 구간의 양 끝과 그 안에서 도함수가 0이 되는 지점
 
 ## 회전 구간과 중앙 지형의 경계
 
-북서쪽 설산에 가까워지면 32 km 지도 끝까지 남은 거리가 짧아진다. 처음에는 카메라를 돌리기 전에 화면에 절단면이 드러날 위험이 있었다. 원경을 추가한 뒤 이 경계는 중앙의 적응형 지형이 바깥의 고리와 만나는 지점이다. [경계 검사](../../../tests/crossing-edge.mjs)는 80~120초에서 1초 간격으로 시선을 잡는다. 시선 앞쪽의 수평 180°를 576개 방향으로 나눠 지도 끝에서 1 mm 안쪽의 지표나 수면을 투영한다. 화각 안에 있고 앞쪽 지표가 막지 않은 경우를 센다. 288개 방향으로도 검사해 표본 밀도에 따른 차이를 남겼다.
+북서쪽 설산에 가까워지면 32 km 지도 끝까지 남은 거리가 짧아진다. 처음에는 카메라를 돌리기 전에 화면에 절단면이 드러날 위험이 있었다. 원경을 추가한 뒤 이 경계는 중앙의 적응형 지형이 바깥의 고리와 만나는 지점이다. [경계 검사](../../../examples/studio/tests/crossing-edge.mjs)는 80~120초에서 1초 간격으로 시선을 잡는다. 시선 앞쪽의 수평 180°를 576개 방향으로 나눠 지도 끝에서 1 mm 안쪽의 지표나 수면을 투영한다. 화각 안에 있고 앞쪽 지표가 막지 않은 경우를 센다. 288개 방향으로도 검사해 표본 밀도에 따른 차이를 남겼다.
 
 [촬영용 메시의 계산](../../measurements/v0.2.0/crossing-edge.json)에서 동쪽으로 늦게 회전하는 안은 가장 가까운 경계가 5.05 km까지 들어왔다. 동쪽으로 먼저 돌기 시작하면 7.96 km, 서쪽으로 돌아가면 19.23 km였다. 이 값들은 특정 시각과 방향에 보이는 **중앙 32 km 경계**까지의 거리다. 외곽 80 km 정사각형까지는 광선을 연장하지 않았다. 택한 경로는 동쪽으로 일찍 돌아간다. 지나온 골짜기와 설산의 밝은 면이 한 화면에 들어오도록 한 선택이다. 구름과 안개는 이음새가 눈에 띄는 정도를 바꾸므로 실제 프레임도 따로 확인한다.
 
@@ -71,7 +71,7 @@ g도 3차다. 구간의 양 끝과 그 안에서 도함수가 0이 되는 지점
 
 [좌표 정책](../../../src/engine/policy.ts)은 각 축의 카메라 좌표를 8,192 m로 나누고 가장 가까운 정수로 반올림해 원점을 정한다. 큰 수에서 가까운 두 위치를 단정밀도로 뺄 때 소실되는 유효 자릿수를 줄이려는 선택이다. CPU는 원래의 월드 좌표를 평가하고 그리기 직전에 공통 원점을 뺀다. 경계의 양쪽에서 새로 반올림한 결과가 달라지면 풍경이 튈 수 있다.
 
-통과 직전과 직후는 카메라가 초당 200 m 가까이 움직일 때도 있다. 이 두 프레임의 단순 차이로는 원점 변경의 영향을 분리하기 어렵다. [경계 검사](../../../tests/crossing-origin.mjs)는 두 프레임 사이에서 경계에 도달하는 시각을 이분법으로 구한다. 그 시각과 눈 위치를 고정한 상태에서 이전 원점, 다음 원점, 이전 원점 순으로 렌더링한다. 원점을 직접 지정하는 실험은 테스트가 열어 둔 렌더러에만 적용한다.
+통과 직전과 직후는 카메라가 초당 200 m 가까이 움직일 때도 있다. 이 두 프레임의 단순 차이로는 원점 변경의 영향을 분리하기 어렵다. [경계 검사](../../../examples/studio/tests/crossing-origin.mjs)는 두 프레임 사이에서 경계에 도달하는 시각을 이분법으로 구한다. 그 시각과 눈 위치를 고정한 상태에서 이전 원점, 다음 원점, 이전 원점 순으로 렌더링한다. 원점을 직접 지정하는 실험은 테스트가 열어 둔 렌더러에만 적용한다.
 
 | 직후 프레임 | 통과한 평면 | 시각 s | 직전과 직후 평균 절대 차이 | 고정 구도의 평균 절대 차이 | 4 이상인 픽셀 | 최대 차이 |
 |---:|---|---:|---:|---:|---:|---:|
@@ -87,11 +87,11 @@ g도 3차다. 구간의 양 끝과 그 안에서 도함수가 0이 되는 지점
 위 명령으로 빌드한 뒤 원본과 촬영용 경로를 새 파일로 만들려면 다음과 같이 실행한다. 파일이 이미 있으면 새 이름을 쓴다.
 
 ```sh
-node scripts/crossing.mjs flight-route.json
-node scripts/fit-terrain.mjs flight-route.json flight-detail.json --line
-node tests/crossing.mjs flight-detail.json flight-route.json
-node tests/fit-terrain.mjs flight-route.json flight-detail.json
-node tests/crossing-edge.mjs flight-route.json flight-detail.json
+node examples/studio/scripts/crossing.mjs flight-route.json
+node examples/studio/scripts/fit-terrain.mjs flight-route.json flight-detail.json --line
+node examples/studio/tests/crossing.mjs flight-detail.json flight-route.json
+node examples/studio/tests/fit-terrain.mjs flight-route.json flight-detail.json
+node examples/studio/tests/crossing-edge.mjs flight-route.json flight-detail.json
 ```
 
 두 파일 모두 중앙 지면과 바깥 산맥을 그린다. [원래 배치의 표본](../../measurements/v0.2.0/crossing-base.json)은 중앙 664,752면과 원경 77,070면, [촬영용](../../measurements/v0.2.0/crossing-trajectory.json)은 중앙 662,900면과 원경 77,048면이다. 지면 높이와 오차 측정에 쓰는 범위는 중앙이다.
@@ -101,13 +101,13 @@ node tests/crossing-edge.mjs flight-route.json flight-detail.json
 ```sh
 npx playwright install chromium
 npm run package:desktop
-node tests/crossing.mjs docs/references/worlds/crossing-detail.json docs/references/worlds/crossing.json
-node tests/crossing-origin.mjs docs/references/worlds/crossing-detail.json
-node tests/crossing-seams.mjs
-node scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/flight --mp4
-node scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/arrival --start=2880
-node tests/crossing-player.mjs
-node tests/crossing-film.mjs
+node examples/studio/tests/crossing.mjs docs/references/worlds/crossing-detail.json docs/references/worlds/crossing.json
+node examples/studio/tests/crossing-origin.mjs docs/references/worlds/crossing-detail.json
+node examples/studio/tests/crossing-seams.mjs
+node examples/studio/scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/flight --mp4
+node examples/studio/scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/arrival --start=2880
+node examples/studio/tests/crossing-player.mjs
+node examples/studio/tests/crossing-film.mjs
 ```
 
 2분짜리 영상은 0~2,879번, 총 2,880장을 사용한다. 마지막 키인 2,880번은 120.000초이므로 별도 PNG로 그려 Player의 도착 북마크와 비교한다. `artifacts/flight/frames` 아래에는 무손실 PNG가 남는다. 파일 크기는 구도에 따라 달라지므로 먼저 일부를 출력해 전체 용량을 추정한다.
@@ -118,18 +118,18 @@ node tests/crossing-film.mjs
 
 오른쪽 사진은 Nicolas Couturier의 [Iceland 003](https://commons.wikimedia.org/wiki/File:Iceland_003.jpg)이다. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)으로 제공되며 비교 화면에서 축소해 표시했다. 자료집 식별자는 MASS-04다.
 
-[비교 도구](../../../scripts/crossing-study.mjs)는 월드 두 개를 같은 시간에 2초 간격으로 평가한다. 61쌍의 JPEG, 일곱 장의 현장 사진과 크레딧, 월드 파일 두 개, 엔진에서 계산한 단면을 HTML 한 파일로 묶는다. 인터넷 연결 없이 볼 수 있고 출처는 링크를 눌러 방문한다. 사진을 찍은 정확한 자리에 카메라를 일치시킨 것은 아니다. 표면과 빛을 비교하는 자료로 쓴다.
+[비교 도구](../../../examples/studio/scripts/crossing-study.mjs)는 월드 두 개를 같은 시간에 2초 간격으로 평가한다. 61쌍의 JPEG, 일곱 장의 현장 사진과 크레딧, 월드 파일 두 개, 엔진에서 계산한 단면을 HTML 한 파일로 묶는다. 인터넷 연결 없이 볼 수 있고 출처는 링크를 눌러 방문한다. 사진을 찍은 정확한 자리에 카메라를 일치시킨 것은 아니다. 표면과 빛을 비교하는 자료로 쓴다.
 
 ```sh
-node scripts/sequence.mjs docs/references/worlds/crossing.json artifacts/pilots/base-actual --stride=48 --width=1152 --height=480 --end=2881
-node scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/pilots/detail-actual --stride=48 --width=1152 --height=480 --end=2881
-node scripts/crossing-study.mjs
-node tests/crossing-study.mjs
+node examples/studio/scripts/sequence.mjs docs/references/worlds/crossing.json artifacts/pilots/base-actual --stride=48 --width=1152 --height=480 --end=2881
+node examples/studio/scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/pilots/detail-actual --stride=48 --width=1152 --height=480 --end=2881
+node examples/studio/scripts/crossing-study.mjs
+node examples/studio/tests/crossing-study.mjs
 ```
 
 `artifacts/crossing/study/everlight-crossing-pairs.ko.html`에서 **능선을 넘어**를 골라 본다. 44초에 분할선을 좌우로 움직이면 풀이 덮인 암벽과 수평선이 보인다. 아래 그래프에서 7.18 km 근처다. 왼쪽은 전망 여섯 곳을 보고 만든 지형이고 오른쪽은 비행 경로 아래까지 삼각형을 더 넣은 지형이다. 양쪽 모두 같은 빛과 렌즈를 쓴다. 돌과 풀도 각 삼각형 위에 놓이므로 지면과 함께 이동할 수 있다.
 
-- 단면의 가로축은 수평 거리다. 화면 아래 그래프를 누르면 [표본](../../../scripts/crossing/profile.mjs) 중 수평 위치가 가장 가까운 프레임을 찾는다. 재생 막대의 가로축은 시간이다. 가속하는 동안 두 막대의 위치가 다르다.
+- 단면의 가로축은 수평 거리다. 화면 아래 그래프를 누르면 [표본](../../../examples/studio/scripts/crossing/profile.mjs) 중 수평 위치가 가장 가까운 프레임을 찾는다. 재생 막대의 가로축은 시간이다. 가속하는 동안 두 막대의 위치가 다르다.
 - 그래프에 초점을 두고 좌우 방향키로 비교 시각을 옮긴다. **Home**, **End**로 양 끝을 확인한다. 참고 사진을 누르면 크게 열리고, 사진 위 시각을 누르면 그 사진에 연결된 북마크로 간다.
 - **투영 오차**는 1,920×800 화면 기준의 [기하 오차](../studies/rendering/fit-terrain.ko.md)다. 비교용 이미지 크기는 1,152×480이다. 여기 표시한 61시점은 배치에 사용한 표본이다. 다른 시각에서의 검증은 별도로 했다.
 - **엔진에서 열기**를 누르면 두 월드의 JSON과 현재 프레임으로 바로 여는 명령을 얻는다. `#frame=1056`처럼 주소 끝에 붙여서 시작할 수도 있다.
@@ -139,15 +139,15 @@ node tests/crossing-study.mjs
 위의 `artifacts/flight`가 완성되면 아래 두 명령으로 연속 영상을 포함한 `everlight-crossing.ko.html`을 같은 폴더에 만든다. 검토 영상은 원래 PNG에서 1,152×480으로 낮춰 다시 압축한다. 정지 비교는 별도로 렌더한 위의 61쌍을 그대로 쓴다.
 
 ```sh
-node scripts/crossing-study.mjs --movie
-node tests/crossing-study.mjs --movie
+node examples/studio/scripts/crossing-study.mjs --movie
+node examples/studio/tests/crossing-study.mjs --movie
 ```
 
 **연속 비행**에서 좌우 화살표는 한 프레임씩 이동한다. 재생 중에는 브라우저가 실제로 제시하는 영상의 표시 시각에 24를 곱해 반올림한다. 첫 프레임은 0번이다. `requestVideoFrameCallback`이 없을 때에는 `currentTime`을 사용한다. MP4의 마지막 프레임 다음인 2,880번은 정지 화면으로 구분한다. 지형 비교로 전환하면 현재 시각에 가장 가까운 2초 표본을 고른다.
 
-촬영 전에 일정 간격으로 먼저 확인한 PNG가 있다면 `CHECKPOINTS`로 [시퀀스 검사](../../../tests/crossing-film.mjs)에 넘길 수 있다. 이 순서에서는 5초마다 한 번씩 도착 시각까지 25회 그린다.
+촬영 전에 일정 간격으로 먼저 확인한 PNG가 있다면 `CHECKPOINTS`로 [시퀀스 검사](../../../examples/studio/tests/crossing-film.mjs)에 넘길 수 있다. 이 순서에서는 5초마다 한 번씩 도착 시각까지 25회 그린다.
 
 ```sh
-node scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/probe1920 --stride=120 --end=2881
-CHECKPOINTS=artifacts/probe1920 node tests/crossing-film.mjs
+node examples/studio/scripts/sequence.mjs docs/references/worlds/crossing-detail.json artifacts/probe1920 --stride=120 --end=2881
+CHECKPOINTS=artifacts/probe1920 node examples/studio/tests/crossing-film.mjs
 ```

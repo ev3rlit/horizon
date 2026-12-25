@@ -92,7 +92,7 @@ const playerRule = when(event('cast'), playerCast)
 
 ## 첫 구현 과제
 
-현재 [실행기](../../../src/engine/composition/simulation.ts)는 순차 실행 중 앞 단계의 상태를 갱신한다. 뒤에서 예외가 발생하면 `send`가 `flush`를 건너뛰고 `end`에서 대기 중인 알림과 출력을 지운다. [기존 0 나눗셈 테스트](../../../tests/composition-lab.test.ts)는 실패한 출력이 다음 입력으로 새지 않는지 검사한다. 앞서 확정한 값과 구독 알림의 일치도 검사해야 한다.
+현재 [실행기](../../../src/engine/composition/simulation.ts)는 순차 실행 중 앞 단계의 상태를 갱신한다. 뒤에서 예외가 발생하면 `send`가 `flush`를 건너뛰고 `end`에서 대기 중인 알림과 출력을 지운다. [기존 0 나눗셈 테스트](../../../examples/studio/tests/composition-lab.test.ts)는 실패한 출력이 다음 입력으로 새지 않는지 검사한다. 앞서 확정한 값과 구독 알림의 일치도 검사해야 한다.
 
 저장소 루트에서 다음 명령으로 현재 동작을 재현할 수 있다. 이 예제는 기존 API만 사용한다.
 

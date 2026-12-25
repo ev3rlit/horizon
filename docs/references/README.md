@@ -6,22 +6,22 @@
 
 [사진으로 구도 찾기](../guides/world/finder.ko.md)에서는 156장 각각에 대해 가까운 구도의 월드와 북마크를 고를 수 있습니다. 개인 사진은 기기 안에서만 열고 선택한 시점만 저장합니다.
 
-[능선 맞추기](../guides/world/ridge.ko.md)에는 SHORE-02, SHORE-01, GRASS-09에서 직접 측정한 [표시점](../../scripts/ridge/guides.json)을 넣었습니다. 각 사진의 [저자와 라이선스](terrain.json)는 그대로 유지합니다. 화면에서 잘라 보인 부분, 표시점과 윤곽선을 겹친 예시는 같은 조건을 적용합니다. 원본 파일과 편집용 좌표는 분리해 둡니다.
+[능선 맞추기](../guides/world/ridge.ko.md)에는 SHORE-02, SHORE-01, GRASS-09에서 직접 측정한 [표시점](../../examples/studio/scripts/ridge/guides.json)을 넣었습니다. 각 사진의 [저자와 라이선스](terrain.json)는 그대로 유지합니다. 화면에서 잘라 보인 부분, 표시점과 윤곽선을 겹친 예시는 같은 조건을 적용합니다. 원본 파일과 편집용 좌표는 분리해 둡니다.
 
 ## 자료집 만들기
 
 Studio 뷰포트의 **참고 사진**에서 13개 주제와 각 12장을 살펴보세요. 위치 교환과 확대를 지원하며 ⓘ 버튼에 관찰 지침과 사진별 출처가 있습니다. 닫으려면 Esc를 누릅니다. 사진은 [Studio의 오프라인 자료](../../examples/studio/assets/references)로 보관합니다. Player와 렌더러에서는 사진을 읽지 않습니다. 자료집을 따로 보려면 아래 명령을 사용하세요.
 
 ~~~sh
-npm run atlas
+npm --prefix examples/studio run atlas
 npx playwright install chromium
-npm run test:atlas
+npm --prefix examples/studio run test:atlas
 ~~~
 
 - `artifacts/everlight-terrain-atlas.ko.html`은 사진이 내장된 단일 HTML입니다. 다운로드한 뒤 브라우저에서 열면 인터넷 연결 없이 검색, 사진 확대, 두 장 비교와 개별 JPEG 저장을 할 수 있습니다.
-- `artifacts/terrain-atlas/index.html`은 같은 폴더의 `photos/`를 씁니다. `CREDITS.txt`가 출처 목록입니다. 원격 복구가 필요할 때만 `npm run atlas -- --fetch`를 실행합니다. 파일을 다시 받아도 원본 폴더의 자료를 바꾸지 않습니다.
+- `artifacts/terrain-atlas/index.html`은 같은 폴더의 `photos/`를 씁니다. `CREDITS.txt`가 출처 목록입니다. 원격 복구가 필요할 때만 `npm --prefix examples/studio run atlas -- --fetch`를 실행합니다. 파일을 다시 받아도 원본 폴더의 자료를 바꾸지 않습니다.
 - Wikimedia Commons에서 받은 폭 960px JPEG 파일을 수정하지 않고 담았습니다. 그리드에서 화면에 맞춰 보이는 사진은 클릭해서 전체 구도를 봅니다. 파일명과 저자, 요청된 출처 표기, 라이선스 이름과 링크, 원본 페이지와 섬네일 주소, SHA-256을 보관합니다. 사진을 다른 곳에 넣을 때에는 개별 저자와 라이선스, 출처를 유지하고 변경 여부를 표시하세요. BY-SA 사진을 각색하면 해당 동일조건변경허락 조항도 확인하세요.
-- 파일 해시가 바뀌면 내려받기를 중단합니다. 같은 URL에서 다른 파일을 받는 경우의 출처와 사용 권한을 자동으로 가정하지 않습니다. [오프라인 테스트](../../tests/atlas.mjs)는 156장 디코딩과 네트워크 요청 부재, 주제 이동·검색·비교 및 출처 링크를 검사합니다.
+- 파일 해시가 바뀌면 내려받기를 중단합니다. 같은 URL에서 다른 파일을 받는 경우의 출처와 사용 권한을 자동으로 가정하지 않습니다. [오프라인 테스트](../../examples/studio/tests/atlas.mjs)는 156장 디코딩과 네트워크 요청 부재, 주제 이동·검색·비교 및 출처 링크를 검사합니다.
 
 ## 먼저 비교할 사진
 
@@ -44,11 +44,11 @@ npm run test:atlas
 ### 지형 관찰실
 
 ```sh
-npm run study
-npm run test:study
+npm --prefix examples/studio run study
+npm --prefix examples/studio run test:study
 ```
 
-[관찰 항목](../../scripts/studies.mjs) 하나당 월드의 한 항목만 다르게 만든 두 문서를 [같은 런타임](../../tests/study.mjs)에서 렌더링합니다. 개발용 Chromium과 GPU가 필요합니다. 독립된 소프트웨어 검사에서는 `SOFTWARE_GPU=1 GL=1 npm run study`를 사용합니다. 결과는 `artifacts/study/everlight-terrain-study.ko.html`입니다. 인터넷 없이 브라우저에서 열어 좌우로 끌거나 **A**, **D**, **B**로 비교합니다.
+[관찰 항목](../../examples/studio/scripts/studies.mjs) 하나당 월드의 한 항목만 다르게 만든 두 문서를 [같은 런타임](../../examples/studio/tests/study.mjs)에서 렌더링합니다. 개발용 Chromium과 GPU가 필요합니다. 독립된 소프트웨어 검사에서는 `SOFTWARE_GPU=1 GL=1 npm --prefix examples/studio run study`를 사용합니다. 결과는 `artifacts/study/everlight-terrain-study.ko.html`입니다. 인터넷 없이 브라우저에서 열어 좌우로 끌거나 **A**, **D**, **B**로 비교합니다.
 
 | 키 | 비교 조건 | 참고 사진 | 고정한 시점 |
 |---|---|---|---|
@@ -63,7 +63,7 @@ npm run test:study
 
 엔진 화면은 1,440×600 PNG 두 장입니다. **Z**를 누르면 각 주제에서 차이를 관찰하기 좋은 구역을 4배로 확대합니다. 원하는 지점을 두 번 눌러도 됩니다. 양쪽에 같은 확대를 적용한 뒤 분할선을 따로 그립니다. 확대는 화면을 잘라 보는 기능입니다. 원본의 세부 정보나 저장하는 월드의 화각은 그대로입니다.
 
-각 장의 **월드** 버튼으로 내려받은 JSON을 빌드한 프로젝트에 두고 표시된 Player 명령으로 열어 보세요. 빌드가 끝난 독립 앱에서는 같은 실행 인자를 사용할 수 있습니다. 여덟 쌍의 월드와 PNG, 사진을 묶을 때 SHA-256을 확인합니다. [오프라인 검사](../../tests/study-page.mjs)는 네트워크를 차단하고 16개 문서를 다운로드해 원본과 대조한 뒤 스키마로 검증합니다. [지형 실습](../guides/world/terrain.ko.md)에서 각 효과의 구현과 한계를 살펴볼 수 있습니다.
+각 장의 **월드** 버튼으로 내려받은 JSON을 빌드한 프로젝트에 두고 표시된 Player 명령으로 열어 보세요. 빌드가 끝난 독립 앱에서는 같은 실행 인자를 사용할 수 있습니다. 여덟 쌍의 월드와 PNG, 사진을 묶을 때 SHA-256을 확인합니다. [오프라인 검사](../../examples/studio/tests/study-page.mjs)는 네트워크를 차단하고 16개 문서를 다운로드해 원본과 대조한 뒤 스키마로 검증합니다. [지형 실습](../guides/world/terrain.ko.md)에서 각 효과의 구현과 한계를 살펴볼 수 있습니다.
 
 ### 재질에 색 적용하기
 

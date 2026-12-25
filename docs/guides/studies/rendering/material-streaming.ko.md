@@ -27,9 +27,9 @@
 
 ## 비교 방법
 
-[Poly Haven](https://polyhaven.com/models)의 glTF 모델 216개를 18열, 12줄로 배치했다. 각 모델의 메시 바이너리, 색상, OpenGL 법선, 금속성·거칠기 등을 담은 맵을 원본 파일 해시로 대조했다. 각 분류마다 고유 파일 216개로, 텍스처는 총 648개다. 모델별로 제작 기법은 다르며 모두 사진측량으로 제작됐다는 전제는 두지 않았다. [준비 스크립트](../../../../scripts/pbr-gallery.py)는 [공개 API](https://polyhaven.com/our-api)에서 받은 1K 맵을 512px와 128px로 변환한다. **기존 방식의 기준과 자동 관리의 최고 해상도는 똑같이 512px**다. 2K·4K 결과로 외삽할 수 없다.
+[Poly Haven](https://polyhaven.com/models)의 glTF 모델 216개를 18열, 12줄로 배치했다. 각 모델의 메시 바이너리, 색상, OpenGL 법선, 금속성·거칠기 등을 담은 맵을 원본 파일 해시로 대조했다. 각 분류마다 고유 파일 216개로, 텍스처는 총 648개다. 모델별로 제작 기법은 다르며 모두 사진측량으로 제작됐다는 전제는 두지 않았다. [준비 스크립트](../../../../examples/studio/scripts/pbr-gallery.py)는 [공개 API](https://polyhaven.com/our-api)에서 받은 1K 맵을 512px와 128px로 변환한다. **기존 방식의 기준과 자동 관리의 최고 해상도는 똑같이 512px**다. 2K·4K 결과로 외삽할 수 없다.
 
-Apple M1 Max, Chrome 159.0.8154.108, WebGPU Metal, 1280×720, DPR 1, MSAA 4배에서 진행했다. [별도 벤치마크 장면](../../../../tests/pbr-gallery-entry.mjs)은 엔진과 동일한 재질 관리자와 Three.js 백엔드를 쓴다. 바다, 지형, 후처리 등 실제 월드의 모든 패스를 재현하지 않는다. 각 설정을 새 브라우저 페이지에서 두 번 실행하고 순서를 뒤집었다. 전체 화면 예열 뒤 6개 정지 시점을 거쳐 6초간 20m를 이동했다. 설정마다 360프레임씩 두 번, 총 720프레임이다. [집계 스크립트](../../../../scripts/pbr-gallery-report.mjs)가 매 프레임과 정지 시점의 삼각형 수 및 드로 호출 수 일치를 확인한다.
+Apple M1 Max, Chrome 159.0.8154.108, WebGPU Metal, 1280×720, DPR 1, MSAA 4배에서 진행했다. [별도 벤치마크 장면](../../../../examples/studio/tests/pbr-gallery-entry.mjs)은 엔진과 동일한 재질 관리자와 Three.js 백엔드를 쓴다. 바다, 지형, 후처리 등 실제 월드의 모든 패스를 재현하지 않는다. 각 설정을 새 브라우저 페이지에서 두 번 실행하고 순서를 뒤집었다. 전체 화면 예열 뒤 6개 정지 시점을 거쳐 6초간 20m를 이동했다. 설정마다 360프레임씩 두 번, 총 720프레임이다. [집계 스크립트](../../../../examples/studio/scripts/pbr-gallery-report.mjs)가 매 프레임과 정지 시점의 삼각형 수 및 드로 호출 수 일치를 확인한다.
 
 ### 원본 파일만 제공한 경우
 
@@ -82,16 +82,16 @@ Apple M1 Max, Chrome 159.0.8154.108, WebGPU Metal, 1280×720, DPR 1, MSAA 4배�
 Python 3, Pillow, curl과 로컬 Chrome이 필요하다. 최초 준비는 네트워크를 사용한다. 로컬 에셋과 PNG는 버전 관리에서 제외한다.
 
 ```sh
-python3 scripts/pbr-gallery.py
+python3 examples/studio/scripts/pbr-gallery.py
 npm run build
 export NATIVE_GPU=1
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-npm run test:pbr-gallery -- --plain
-node scripts/pbr-gallery-report.mjs --plain
-npm run test:pbr-gallery
-node scripts/pbr-gallery-report.mjs
-node tests/material-worlds.mjs
-node tests/material-worlds.mjs --gl
+npm --prefix examples/studio run test:pbr-gallery -- --plain
+node examples/studio/scripts/pbr-gallery-report.mjs --plain
+npm --prefix examples/studio run test:pbr-gallery
+node examples/studio/scripts/pbr-gallery-report.mjs
+node examples/studio/tests/material-worlds.mjs
+node examples/studio/tests/material-worlds.mjs --gl
 ```
 
-`artifacts/pbr/plain/index.html`과 `artifacts/pbr/results/index.html`에 화질 비교 페이지가 생성된다. [기존 월드 회귀 검사](../../../../tests/material-worlds.mjs)는 사막·툰드라·산악 장면에서 끄기, 자동, 4MiB로 강제 축소한 결과를 비교한다.
+`artifacts/pbr/plain/index.html`과 `artifacts/pbr/results/index.html`에 화질 비교 페이지가 생성된다. [기존 월드 회귀 검사](../../../../examples/studio/tests/material-worlds.mjs)는 사막·툰드라·산악 장면에서 끄기, 자동, 4MiB로 강제 축소한 결과를 비교한다.

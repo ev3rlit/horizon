@@ -11,9 +11,9 @@
 처음 실행할 때는 저장소의 [준비 절차](../../../README.md#실행)에 따라 `npm ci`와 `npm run build`를 먼저 실행한다. 한 번에 한 명령을 실행한다.
 
 ```sh
-npm run play:jungfrau -- --bookmark=cushion --gate
-npm run play:jungfrau -- --bookmark=underleaf --gate
-npm run play:romsdalen -- --bookmark=riverside --gate
+npm --prefix examples/studio run play:jungfrau -- --bookmark=cushion --gate
+npm --prefix examples/studio run play:jungfrau -- --bookmark=underleaf --gate
+npm --prefix examples/studio run play:romsdalen -- --bookmark=riverside --gate
 npm start -- --world=07-jungfrau.json --bookmark=heath --gate
 npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --gate
 ```
@@ -22,7 +22,7 @@ npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --ga
 - Player에서 `V`는 원본과 비교 화면을 오간다. 처음 비교하면 잎과 꽃을 뺀 이끼층이다. `Shift+V`로 기존 인스턴스 초지, 피복 0, 표면 피복, 이끼 둔덕, 9겹 셸, 이끼층만 순서로 넘긴다. `V`로 원본에 돌아온 뒤 다시 누르면 선택했던 단계를 불러온다. `I`로 현재 단계를 확인한다. 프레임을 고정하려면 먼저 재생을 멈춘다. 모드 전환 때는 재질을 다시 준비하는 시간이 든다.
 - 고산 Player에서 `M`으로 바람 소리를 켜거나 끈다. 노르웨이의 `riverside`에서 시선을 돌리면 물소리가 들리는 방향도 달라진다. 시작할 때는 무음이며, 카메라를 멈춰도 환경음은 이어진다.
 - Studio에서 `I`를 눌러 속성을 연다. 환경 탭에서 **풀과 이끼 피복**, **이끼층 두께**와 풀 높이를 별도로 편집한다. 피복을 0으로 바꾸면 바탕만 남는다. 두께를 0으로 낮추면 표면이 평평해진다.
-- 렌더 패스에서 낱잎·중거리·원거리 풀을 모두 끄고 지표 피복과 이끼층을 남긴다. **표면 교차 추적**을 끄면 9겹 셸, **끝순과 섬유층**을 끄면 둔덕 몸체를 본다. **입체 표면**까지 끄면 지표에 적분한 피복만 남는다. 개발용 비교기는 [여기](../../../tests/alpine-cases.mjs)의 JSON 설정을 사용한다.
+- 렌더 패스에서 낱잎·중거리·원거리 풀을 모두 끄고 지표 피복과 이끼층을 남긴다. **표면 교차 추적**을 끄면 9겹 셸, **끝순과 섬유층**을 끄면 둔덕 몸체를 본다. **입체 표면**까지 끄면 지표에 적분한 피복만 남는다. 개발용 비교기는 [여기](../../../examples/studio/tests/alpine-cases.mjs)의 JSON 설정을 사용한다.
 - `ridge`와 `pass`에서는 설산과 원경을, 노르웨이의 `reach`와 516프레임에서는 노출된 강둑과 물에 비치는 풀을 살핀다. 매우 낮은 북마크에서 먼저 `T`를 누르면 보행 눈높이로 바뀐다.
 
 | 같은 자리의 이끼층만 | 이끼 위에 잎과 꽃 추가 |
@@ -44,7 +44,7 @@ npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --ga
 
 ### 지표와 풀의 위치를 먼저 고정한다
 
-1. [측량 자료](../../../scripts/alpine-relief.py)를 중앙의 32km 격자와 80km 외곽에 연결한다. 중앙 격자는 2,049 × 2,049이며 그중 13.6km 구간의 고해상도 표면 정보는 4,096 × 4,096으로 보관한다. 원자료는 2m 간격이고 런타임 지형의 삼각형 간격은 지역에 따라 달라진다. [국부 지형](../../../src/engine/alpine.ts)이 눈높이 산책로, 절리, 골과 물길을 더한다.
+1. [측량 자료](../../../examples/studio/scripts/alpine-relief.py)를 중앙의 32km 격자와 80km 외곽에 연결한다. 중앙 격자는 2,049 × 2,049이며 그중 13.6km 구간의 고해상도 표면 정보는 4,096 × 4,096으로 보관한다. 원자료는 2m 간격이고 런타임 지형의 삼각형 간격은 지역에 따라 달라진다. [국부 지형](../../../src/engine/alpine.ts)이 눈높이 산책로, 절리, 골과 물길을 더한다.
 2. [서식 조건](../../../src/engine/sward.ts)은 경사, 바람 가림, 유출 추정량과 여러 크기의 토양 변이를 이용한다. 낭떠러지와 물속을 제외한다. [지면 샘플러](../../../src/engine/turf.ts)는 걷는 삼각형의 높이와 서식 가능성을 무게중심 좌표로 보간한다. 같은 삼각형에서 반복되는 조회는 평면식을 재사용한다.
 3. [지표 재질](../../../src/three/turf-material.ts)은 돌 노출, 상대 고도, 설선, 강둑, 습도와 스캔 기반의 표면 정보를 합친다. 긴 잎이 자랄 확률과 낮은 이끼의 두께를 구분한다. `curing`이 식생의 건조도를 계산하고 [풀 재질](../../../src/three/grass-material.ts)도 같은 좌표에서 이 값을 읽는다. 카메라와 해가 움직여도 마른 띠의 위치는 고정된다.
 
@@ -189,7 +189,7 @@ npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --ga
 
 [30초 상승 촬영](../../measurements/ta/alpine/lift.json)에서 같은 풀밭을 내려다보며 22초 동안 지면 위 0.72m에서 510m까지 올라간다. 좌측은 기존 인스턴스 방식, 우측은 이끼층과 잎을 함께 그린 화면이다. 상승을 멈춘 다음 경계선을 왼쪽으로 걷고 8초에 걸쳐 설산으로 시선을 옮긴다. 두 조건 모두 같은 시각과 카메라를 사용했다.
 
-[분석기](../../../scripts/alpine-ascent-audit.mjs)는 압축 전 PNG 1,440장의 해시를 대조한다. 수직 구간 529장씩의 중앙 320 × 180에서 바로 전 화면을 높이 비율에 맞게 다시 투영한다. 밝기 차이의 절댓값을 안쪽에서 평균했다. 지면이 평평하다고 가정하므로 이 값에는 시차와 바람, 가려짐의 변화도 포함된다. 단독으로 깜빡임을 판정할 수는 없다. [집계](../../measurements/ta/alpine/ascent.json) · [매 프레임 표본](../../measurements/ta/alpine/ascent.json.gz)
+[분석기](../../../examples/studio/scripts/alpine-ascent-audit.mjs)는 압축 전 PNG 1,440장의 해시를 대조한다. 수직 구간 529장씩의 중앙 320 × 180에서 바로 전 화면을 높이 비율에 맞게 다시 투영한다. 밝기 차이의 절댓값을 안쪽에서 평균했다. 지면이 평평하다고 가정하므로 이 값에는 시차와 바람, 가려짐의 변화도 포함된다. 단독으로 깜빡임을 판정할 수는 없다. [집계](../../measurements/ta/alpine/ascent.json) · [매 프레임 표본](../../measurements/ta/alpine/ascent.json.gz)
 
 | 8비트 화면에서 본 값 | 기존 인스턴스 | 이끼층과 잎 |
 |---|---:|---:|
@@ -228,8 +228,8 @@ npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --ga
 
 완성된 높이와 표면은 앱에 들어 있다. 월드 편집과 재생은 오프라인에서도 된다. 새로 가공할 때만 다음 작업이 필요하다.
 
-- [지형 가공](../../../scripts/relief.mjs)은 GDAL과 Python의 NumPy, Rasterio를 사용한다. `node scripts/relief.mjs jungfrau`와 `node scripts/relief.mjs jungfrau --surround`로 중앙과 외곽을 각각 다시 만든다. 노르웨이의 ID는 `romsdalen`이다. 고해상도 측량은 [이 스크립트](../../../scripts/alpine-relief.py)가 처리한다.
-- [암벽](../../../scripts/crags.mjs)과 [이끼](../../../scripts/heath.mjs)는 `node scripts/crags.mjs`, `node scripts/heath.mjs`로 다시 가공한다. 원본을 따로 보관했다면 `CRAG_CACHE`와 `HEATH_CACHE`를 사용한다. 자료를 교체한 뒤에는 다시 빌드하고 원본 해시와 측정 결과를 새로 기록한다.
+- [지형 가공](../../../examples/studio/scripts/relief.mjs)은 GDAL과 Python의 NumPy, Rasterio를 사용한다. `node examples/studio/scripts/relief.mjs jungfrau`와 `node examples/studio/scripts/relief.mjs jungfrau --surround`로 중앙과 외곽을 각각 다시 만든다. 노르웨이의 ID는 `romsdalen`이다. 고해상도 측량은 [이 스크립트](../../../examples/studio/scripts/alpine-relief.py)가 처리한다.
+- [암벽](../../../examples/studio/scripts/crags.mjs)과 [이끼](../../../examples/studio/scripts/heath.mjs)는 `node examples/studio/scripts/crags.mjs`, `node examples/studio/scripts/heath.mjs`로 다시 가공한다. 원본을 따로 보관했다면 `CRAG_CACHE`와 `HEATH_CACHE`를 사용한다. 자료를 교체한 뒤에는 다시 빌드하고 원본 해시와 측정 결과를 새로 기록한다.
 
 ## 두 장면을 다시 만든 결과
 
@@ -242,21 +242,21 @@ npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --ga
 
 ## 재현과 독립 검사
 
-[측정 프로그램](../../../tests/alpine.mjs) · [프레임별 재계산](../../../tests/alpine-records.test.mjs) · [픽셀 검사](../../../tests/alpine-views.mjs) · [렌더 검증 결과](../../measurements/ta/alpine/verification.json) · [오프라인 비교기 검사](../../measurements/ta/alpine/viewer-test.json) · [고해상도 캡처](../../measurements/ta/alpine/stills.json) · [Studio 저장과 재시작](../../measurements/ta/alpine/studio.json) · [WebGL 2](../../measurements/ta/alpine/webgl2.json)
+[측정 프로그램](../../../examples/studio/tests/alpine.mjs) · [프레임별 재계산](../../../examples/studio/tests/alpine-records.test.mjs) · [픽셀 검사](../../../examples/studio/tests/alpine-views.mjs) · [렌더 검증 결과](../../measurements/ta/alpine/verification.json) · [오프라인 비교기 검사](../../measurements/ta/alpine/viewer-test.json) · [고해상도 캡처](../../measurements/ta/alpine/stills.json) · [Studio 저장과 재시작](../../measurements/ta/alpine/studio.json) · [WebGL 2](../../measurements/ta/alpine/webgl2.json)
 
 ```sh
 npm ci
 npm run build
 npm test
-node --test tests/alpine-records.test.mjs tests/alpine-media.test.mjs
+node --test examples/studio/tests/alpine-records.test.mjs examples/studio/tests/alpine-media.test.mjs
 export CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 export NATIVE_GPU=1
-npm run bench:alpine
-npm run test:alpine-views
-npm run report:alpine
-npm run test:alpine-report
-npm run stills:alpine
-GL=1 WIDTH=1152 HEIGHT=480 npm run test:alpine-views
+npm --prefix examples/studio run bench:alpine
+npm --prefix examples/studio run test:alpine-views
+npm --prefix examples/studio run report:alpine
+npm --prefix examples/studio run test:alpine-report
+npm --prefix examples/studio run stills:alpine
+GL=1 WIDTH=1152 HEIGHT=480 npm --prefix examples/studio run test:alpine-views
 ```
 
 실제 GPU로 별도 창을 열 수 있는 환경에서 차례로 실행한다. 벤치마크와 이미지 저장을 동시에 실행하면 측정이 오염된다. `artifacts/alpine/compare.ko.html` 한 파일에 화면과 측정 자료가 내장된다. 좌우 조건을 고른 뒤 가로로 밀거나 확대한다. **스위스 → 이끼 둔덕 → 표면 피복과 이끼층만**에서 시작하고 원거리에서도 같은 두 조건을 살핀다. 비교기의 시점 수와 프레임 검사용 전체 PNG 수는 서로 다르다. WebGL 2 검사는 별도 해상도에서 실행했고, 그 결과로 두 백엔드의 성능을 비교할 수 없다.
@@ -264,20 +264,20 @@ GL=1 WIDTH=1152 HEIGHT=480 npm run test:alpine-views
 ```sh
 npm run package:desktop
 export EVERLIGHT_EXECUTABLE="$PWD/artifacts/everlight-engine-0.2.0-darwin-arm64/Everlight Engine.app/Contents/MacOS/Everlight Engine"
-npm run test:alpine-studio
-npm run test:alpine-player
-npm run test:alpine-sound
-npm run test:alpine-launchers
-WIDTH=1920 WALK_SECONDS=20 npm run record:walk -- --alpine --sound --paced
-OUT=artifacts/alpine-paced npm run test:alpine-replay
-npm run reel -- --alpine
-npm run reel:detail
-npm run reel:ascent
-ALPINE_EVIDENCE=artifacts/alpine/evidence.json npm run audit:ascent
-npm run test:alpine-motion
-ASCENT_ROOT=artifacts/alpine-ascent npm run reel:sound
-npm run screen:alpine
-npm run test:alpine-screen
+npm --prefix examples/studio run test:alpine-studio
+npm --prefix examples/studio run test:alpine-player
+npm --prefix examples/studio run test:alpine-sound
+npm --prefix examples/studio run test:alpine-launchers
+WIDTH=1920 WALK_SECONDS=20 npm --prefix examples/studio run record:walk -- --alpine --sound --paced
+OUT=artifacts/alpine-paced npm --prefix examples/studio run test:alpine-replay
+npm --prefix examples/studio run reel -- --alpine
+npm --prefix examples/studio run reel:detail
+npm --prefix examples/studio run reel:ascent
+ALPINE_EVIDENCE=artifacts/alpine/evidence.json npm --prefix examples/studio run audit:ascent
+npm --prefix examples/studio run test:alpine-motion
+ASCENT_ROOT=artifacts/alpine-ascent npm --prefix examples/studio run reel:sound
+npm --prefix examples/studio run screen:alpine
+npm --prefix examples/studio run test:alpine-screen
 ```
 
 Mac용 명령이다. 다른 플랫폼에서는 실행 경로를 바꾸고 `.command` 바로가기 전용 검사는 생략한다. 녹화와 영상 도구에는 FFmpeg와 ffprobe가 필요하다. 프레임별 촬영은 압축 전 PNG를 모두 남겨 두므로 수십 GB의 여유 공간을 준비한다. [세 바로가기의 검사](../../measurements/ta/alpine/launchers.json)와 [Player의 표현 전환](../../measurements/ta/alpine/player.json)에서는 배포 ZIP에서 꺼낸 앱의 동일한 ASAR를 확인했다.
@@ -287,8 +287,8 @@ Mac용 명령이다. 다른 플랫폼에서는 실행 경로를 바꾸고 `.comm
 ### 영상이 보여 주는 것
 
 - [경관 영상의 기록](../../measurements/ta/alpine/film.json)은 1920 × 800, 24fps, 1,440장이다. 각 월드를 30초씩 순서대로 담았다. 스위스 186프레임과 노르웨이 516프레임을 다시 그려 원래 프레임과 비교했다. 두 비교에서 채널 차이의 최댓값은 0이었다.
-- [접사 비교 기록](../../measurements/ta/alpine/motion.json)에는 카메라, 시각, 각 PNG와 MP4의 SHA-256이 있다. [촬영기](../../../tests/alpine-detail.mjs)가 동일한 288개 위치에서 긴 풀을 끄고 켠다. 최저 지표 간격은 28.5cm다. 세 번째 영상은 두 패스의 픽셀을 수직선 기준으로 선택한다. 좌측은 이끼층만 켠 상태이고 오른쪽은 잎과 꽃이 있는 원본이다. 각 패스만 담은 영상도 함께 만든다.
-- [실제 입력 녹화](../../../tests/landscape-walk.mjs)는 패키지 Player의 지표 추적과 키보드·마우스 처리, 캔버스 스트림을 사용한다. 프레임 번호를 직접 넘기거나 동영상을 이어 붙이지 않는다. 컨트롤 입력은 자동화했다. 이 영상과 위의 24fps 고정 영상 모두 성능 측정 경로와 구분한다.
+- [접사 비교 기록](../../measurements/ta/alpine/motion.json)에는 카메라, 시각, 각 PNG와 MP4의 SHA-256이 있다. [촬영기](../../../examples/studio/tests/alpine-detail.mjs)가 동일한 288개 위치에서 긴 풀을 끄고 켠다. 최저 지표 간격은 28.5cm다. 세 번째 영상은 두 패스의 픽셀을 수직선 기준으로 선택한다. 좌측은 이끼층만 켠 상태이고 오른쪽은 잎과 꽃이 있는 원본이다. 각 패스만 담은 영상도 함께 만든다.
+- [실제 입력 녹화](../../../examples/studio/tests/landscape-walk.mjs)는 패키지 Player의 지표 추적과 키보드·마우스 처리, 캔버스 스트림을 사용한다. 프레임 번호를 직접 넘기거나 동영상을 이어 붙이지 않는다. 컨트롤 입력은 자동화했다. 이 영상과 위의 24fps 고정 영상 모두 성능 측정 경로와 구분한다.
 
 ### 캔버스 녹화 간격과 실제 재생
 
@@ -302,7 +302,7 @@ Mac용 명령이다. 다른 플랫폼에서는 실행 경로를 바꾸고 `.comm
 | [간격 조절 첫 녹화](../../measurements/ta/alpine/paced-first.json)와 [재생](../../measurements/ta/alpine/paced-first-replay.json) | 0 / 541 | 1 / 395 | 55 · 244 ms |
 | [전 경로 재녹화](../../measurements/ta/alpine/paced.json)와 [재생](../../measurements/ta/alpine/paced-replay.json) | 0 / 536 | 0 / 404 | 67 · 85 ms |
 
-상영실에는 세 번째 행의 녹화 원본을 실었다. 노르웨이 첫 녹화에는 2.3초 부근의 긴 정지가 있었고 같은 입력을 다시 적용했을 때 재현되지 않았다. 두 번째 녹화에서도 요청 시각을 제어한 만큼 파일에 기록하는 장수가 줄었다. 이 숫자는 렌더링 FPS를 대신하지 않는다. 재생기의 손상 프레임 수는 0이었다. FFmpeg 8.0.1의 기본 파서가 끝에서 Opus 헤더 경고를 냈다. [독립 재생 검사](../../../tests/alpine-replay.mjs)에서 파서를 우회한 디코딩과 기본 디코딩의 PCM 해시는 같았다. [FFmpeg의 관련 수정](https://github.com/FFmpeg/FFmpeg/commit/618fc15e65)을 참고한다.
+상영실에는 세 번째 행의 녹화 원본을 실었다. 노르웨이 첫 녹화에는 2.3초 부근의 긴 정지가 있었고 같은 입력을 다시 적용했을 때 재현되지 않았다. 두 번째 녹화에서도 요청 시각을 제어한 만큼 파일에 기록하는 장수가 줄었다. 이 숫자는 렌더링 FPS를 대신하지 않는다. 재생기의 손상 프레임 수는 0이었다. FFmpeg 8.0.1의 기본 파서가 끝에서 Opus 헤더 경고를 냈다. [독립 재생 검사](../../../examples/studio/tests/alpine-replay.mjs)에서 파서를 우회한 디코딩과 기본 디코딩의 PCM 해시는 같았다. [FFmpeg의 관련 수정](https://github.com/FFmpeg/FFmpeg/commit/618fc15e65)을 참고한다.
 
 ### 바람과 물소리
 

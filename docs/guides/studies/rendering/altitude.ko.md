@@ -48,7 +48,7 @@ T = exp(−0.0063 · ρ · ℓ)
 
 ## 같은 표본 예산으로 확인한 변화
 
-[실험](../../../../tests/cloud-distance.mjs)은 구름의 적분 오차를 보려고 720×300, `terrainCells=96`, 구름 밑면 880 m로 고정하고 원경, 물, 바위, 초지, 그림자 맵, 블룸을 뺐다. 기준은 24 m마다 중점을 읽는 최대 1,000단계 적분이다. 사진과 대조한 수치나 산란의 물리적 정확도를 뜻하지 않는다.
+[실험](../../../../examples/studio/tests/cloud-distance.mjs)은 구름의 적분 오차를 보려고 720×300, `terrainCells=96`, 구름 밑면 880 m로 고정하고 원경, 물, 바위, 초지, 그림자 맵, 블룸을 뺐다. 기준은 24 m마다 중점을 읽는 최대 1,000단계 적분이다. 사진과 대조한 수치나 산란의 물리적 정확도를 뜻하지 않는다.
 
 - 2,496·2,640·2,784번과 바로 뒤 프레임에서 [12개 조합](../../../measurements/v0.2.0/highland/cloud-sweep.json)을 비교했다. 여섯 화면의 채널 RMS 평균은 C=140 m, 필터 거리 비율 0.25에서 4.25로 가장 작았다. C=320 m에서 같은 비율은 4.51이었다.
 - 별도 확인에는 2,400·2,544·2,688·2,879번과 각각 바로 뒤의 프레임을 썼다. RGB 각 채널의 8비트 값에서 기준 영상을 빼고 RMS를 구했다. 세로 차분은 이 잔차를 이웃 행끼리 뺀 값이다. 시간 차분은 이웃 프레임끼리 뺀 값이다. 아래는 공간 지표는 여덟 장, 시간 지표는 네 쌍의 산술평균이다.
@@ -62,8 +62,8 @@ T = exp(−0.0063 · ρ · ℓ)
 
 ```sh
 npx playwright install chromium
-node tests/cloud-distance.mjs --sweep
-node tests/cloud-distance.mjs
+node examples/studio/tests/cloud-distance.mjs --sweep
+node examples/studio/tests/cloud-distance.mjs
 ```
 
 각 실행의 `results.json`은 각각 `artifacts/cloud-sweep`과 `artifacts/cloud-distance`에 생긴다. 확인한 백엔드는 `device.api`에서 읽는다. WebGL 2를 강제하려면 환경 변수 `GL=1`을 설정한다. 클라우드의 WebGL 2 회귀 검사는 `SOFTWARE_GPU=1`도 사용했다.

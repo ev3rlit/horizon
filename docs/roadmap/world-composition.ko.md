@@ -351,7 +351,7 @@ const valley = world({
 
 - 잔디의 불필요한 제출과 넓은 픽셀 영역을 반복 계산하는 하늘·안개, 반사 경로를 조사했다. 잔디를 끈 대조군으로 얻는 시간과 화면 차이를 따로 본다.
 - 현재 작업 트리의 [계곡 안개](../../src/three/valley-fog.ts)는 WebGPU에서 160×80 방향의 63개 구간을 적분해 160×80×64 RGBA16F 격자에 누적한다. 스테이지당 6.25MiB다. 본 화면과 반사는 습도 계산을 공유한다. WebGL 2는 픽셀별 계산을 유지한다.
-- [하늘 캐시](../../src/three/weather.ts)는 투영·시점·조명·구름·바람·출력 크기 등 입력이 같을 때 본 화면과 반사의 HDR 결과를 따로 재사용한다. `render.passes.weatherCache: false`로 대조한다. [정확도 검사](../../tests/weather-cache.mjs)와 [성능 검사](../../tests/weather-bench.mjs)를 분리한다.
+- [하늘 캐시](../../src/three/weather.ts)는 투영·시점·조명·구름·바람·출력 크기 등 입력이 같을 때 본 화면과 반사의 HDR 결과를 따로 재사용한다. `render.passes.weatherCache: false`로 대조한다. [정확도 검사](../../examples/studio/tests/weather-cache.mjs)와 [성능 검사](../../examples/studio/tests/weather-bench.mjs)를 분리한다.
 - 사용자는 룩 개발을 우선하기로 했다. 다음 성능 비교는 같은 구도와 품질에서 삼각형 수, 호출 수, 패스별 GPU 시간, CPU 제출, 메모리, 연속 재생 p50·p95를 기록한다. 미관을 확정하기 전부터 잔디 밀도나 해상도를 일괄 낮추지 않는다.
 
 ### 8.4 다층 절차적 PBR과 노이즈
@@ -387,7 +387,7 @@ const valley = world({
 | Anisotropic Noise, Gabor | 방향성이 있는 모래결과 층리 |
 | Blue Noise | 표본 위치 분산용. 입자 색이나 퇴적량과 분리한다 |
 
-**현행 경로**　[원본 목록](../../examples/studio/assets/tundra/sources.json)과 [가공 스크립트](../../scripts/bake-materials.mjs)에서 1K 암반·자갈·모래·지의류 4종을 준비한다. [두 텍스처 배열](../../src/three/bank-maps.ts)에 알베도 RGB·AO와 법선 XY·거칠기·상대 높이를 담는다. [다층 재질](../../src/three/layered-material.ts)은 높이로 섞고 수막을 적용한다. 암반·자갈·모래에는 확률적 타일링을, 절벽에는 삼축 투영을 쓴다. 시드 기반 Value, 6옥타브 fBm, Worley F2−F1, 도메인 워프, 능선 변환과 수로 방향 비등방성 표본을 사용한다.
+**현행 경로**　[원본 목록](../../examples/studio/assets/tundra/sources.json)과 [가공 스크립트](../../examples/studio/scripts/bake-materials.mjs)에서 1K 암반·자갈·모래·지의류 4종을 준비한다. [두 텍스처 배열](../../src/three/bank-maps.ts)에 알베도 RGB·AO와 법선 XY·거칠기·상대 높이를 담는다. [다층 재질](../../src/three/layered-material.ts)은 높이로 섞고 수막을 적용한다. 암반·자갈·모래에는 확률적 타일링을, 절벽에는 삼축 투영을 쓴다. 시드 기반 Value, 6옥타브 fBm, Worley F2−F1, 도메인 워프, 능선 변환과 수로 방향 비등방성 표본을 사용한다.
 
 ### 8.5 자갈을 30cm에서 확인하기 위한 여섯 과제
 
@@ -402,9 +402,9 @@ const valley = world({
 
 **이전 실행 기록**　근접 작업 당시 `npm run check`와 `npm run build`가 성공했고 `npm test` 241개, `test:shaders`의 9개 월드와 시네마틱 모드에서 서로 다른 프래그먼트 셰이더 89개가 통과했다. 당시의 검사 결과이며 이 문서를 작성하면서 엔진 검사를 재실행하지 않았다.
 
-- [근접 검사](../../tests/gravel.mjs)는 Apple M1 Max, Chromium 159.0.8154.59, 1440×810, 198프레임에서 WebGPU와 WebGL 2를 비교했다. `macro`와 `silt`는 카메라에서 기준 지형 목표점까지 30cm, `bankLow`는 기준 지면에서 높이 30cm다. 가장 돌출된 자갈까지의 거리는 다르다.
+- [근접 검사](../../examples/studio/tests/gravel.mjs)는 Apple M1 Max, Chromium 159.0.8154.59, 1440×810, 198프레임에서 WebGPU와 WebGL 2를 비교했다. `macro`와 `silt`는 카메라에서 기준 지형 목표점까지 30cm, `bankLow`는 기준 지면에서 높이 30cm다. 가장 돌출된 자갈까지의 거리는 다르다.
 - 다른 시점을 거쳐 `macro`로 복귀한 동일 API 내 비교에서 평균·p99·최대 픽셀 차이는 0이었다. WebGL 2 기록에서 `macro`의 호출 수는 134→152, 제출 삼각형은 3,256,947→5,994,483이었다. 패스 합계이며 고유 자갈 면 수와 다르다.
-- **미해결 기록**　이전 지질 경로의 `npm run test:geology -- --terrain --micro --flow --capture --cycles`에서는 `stones` 캡처 비교가 실패했다. `artifacts/opt/geo.log`의 평균 차이 0.01881, p99 1, 최대 34를 기록해 둔다. 위 근접 검사와 다른 경로이므로 최신 상태에서 별도로 재검사한다.
+- **미해결 기록**　이전 지질 경로의 `npm --prefix examples/studio run test:geology -- --terrain --micro --flow --capture --cycles`에서는 `stones` 캡처 비교가 실패했다. `artifacts/opt/geo.log`의 평균 차이 0.01881, p99 1, 최대 34를 기록해 둔다. 위 근접 검사와 다른 경로이므로 최신 상태에서 별도로 재검사한다.
 
 ## 9. 새 세션에서 재현하는 순서
 
@@ -418,7 +418,7 @@ git log -1 --oneline
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 export NATIVE_GPU=1
 npm run build
-npm run test:gravel
+npm --prefix examples/studio run test:gravel
 ```
 
 [기본 월드](../../examples/studio/worlds/08-romsdalen.json)는 `render.passes.layeredMaterials`와 `gravelRelief`가 켜져 있고 잔디가 남아 있다. `test:gravel`은 복제본에서 지표 피복·잔디·셸·풀 그림자를 끄고 식생 인스턴스 0을 확인한다. `artifacts/close/webgpu/base.json`은 자갈 변위를 끈 조건, `relief.json`은 켠 조건이다. 2절의 촬영에는 후자를 썼다.
@@ -427,21 +427,21 @@ npm run test:gravel
 
 ```sh
 # 에디터
-npm run studio
+npm --prefix examples/studio run dev
 
 # 기본 월드
-npm run play:romsdalen -- --bookmark=stones --paused --gate
+npm --prefix examples/studio run play:romsdalen -- --bookmark=stones --paused --gate
 
 # 잔디를 끈 비교용 월드
 npm run player -- --open=artifacts/close/webgpu/relief.json --bookmark=stones --paused --gate
 
 # 가상화와 지질 경로가 포함된 별도 시네마틱 설정
-npm run play:cinematic -- --bookmark=valley --paused --gate
+npm --prefix examples/studio run play:cinematic -- --bookmark=valley --paused --gate
 ```
 
 ### 9.2 두 카메라와 네 가지 조명 재촬영
 
-`test:gravel`로 월드 파일을 만든 뒤 저장소 루트에서 실행한다. [테스트 호스트](../../tests/landscape-host.mjs)와 실제 렌더러를 사용한다. `overlook`은 이 실험에서 만든 이름이다. 결과는 `artifacts/close/` 안의 `day-stones.png`부터 `north-overlook.png`까지 개별 PNG 8장이다. 2절의 비교본은 각 시점별로 day·cool을 윗줄에, amber·north를 아랫줄에 배치했다. 아래 명령은 비교본을 덮어쓰지 않는다.
+`test:gravel`로 월드 파일을 만든 뒤 저장소 루트에서 실행한다. [테스트 호스트](../../examples/studio/tests/landscape-host.mjs)와 실제 렌더러를 사용한다. `overlook`은 이 실험에서 만든 이름이다. 결과는 `artifacts/close/` 안의 `day-stones.png`부터 `north-overlook.png`까지 개별 PNG 8장이다. 2절의 비교본은 각 시점별로 day·cool을 윗줄에, amber·north를 아랫줄에 배치했다. 아래 명령은 비교본을 덮어쓰지 않는다.
 
 ```sh
 node --input-type=module <<'NODE'
@@ -481,16 +481,16 @@ NODE
 npm run check
 npm test
 npm run build
-npm run test:shaders
-npm run test:materials
-npm run test:materials -- --gl
-npm run test:gravel
-npm run test:gravel -- --gl
-npm run test:geology -- --terrain --micro --flow --capture --cycles
-npm run bench:river -- --playback
+npm --prefix examples/studio run test:shaders
+npm --prefix examples/studio run test:materials
+npm --prefix examples/studio run test:materials -- --gl
+npm --prefix examples/studio run test:gravel
+npm --prefix examples/studio run test:gravel -- --gl
+npm --prefix examples/studio run test:geology -- --terrain --micro --flow --capture --cycles
+npm --prefix examples/studio run bench:river -- --playback
 ```
 
-[재질 검사](../../tests/materials.mjs)는 `stones`·`shoal`·`soil`·`grains`를 `artifacts/materials/{webgpu,webgl}/`에 저장한다. [근접 검사](../../tests/gravel.mjs)는 `macro`·`bankLow`·`silt`를 `artifacts/close/{webgpu,webgl}/`에 저장한다. 연속 재생 벤치마크는 기본 예제를 사용하므로 잔디 없는 실험 결과와 구분한다.
+[재질 검사](../../examples/studio/tests/materials.mjs)는 `stones`·`shoal`·`soil`·`grains`를 `artifacts/materials/{webgpu,webgl}/`에 저장한다. [근접 검사](../../examples/studio/tests/gravel.mjs)는 `macro`·`bankLow`·`silt`를 `artifacts/close/{webgpu,webgl}/`에 저장한다. 연속 재생 벤치마크는 기본 예제를 사용하므로 잔디 없는 실험 결과와 구분한다.
 
 ### 9.4 다음 작업의 시작점
 
@@ -757,7 +757,7 @@ npm run bench:river -- --playback
 
 ## 2026-12-18 · 마터호른 고갯길 실사 암반
 
-[두 스캔의 배치, 거리별 화질과 성능](../guides/studies/worlds/matterhorn-rocks.ko.md)을 별도 프리셋에 기록했다. `npm run play:matterhorn-rocks`로 시작해 `B`로 시점, `K`로 렌더링 방식을 바꾼다. 283만 면 중 30cm에서는 약 18만 면, 10m에서는 약 42만 면, 200m에서는 약 8만 5천 면을 그렸다. 일반 메시와 비교한 형상 버퍼는 43% 줄었고, M1 Max의 720p 재생 속도는 20.88fps에서 21.40fps로 바뀌었다. 원격 배포와 기존 산책 경로는 유지했다.
+[두 스캔의 배치, 거리별 화질과 성능](../guides/studies/worlds/matterhorn-rocks.ko.md)을 별도 프리셋에 기록했다. `npm --prefix examples/studio run play:matterhorn-rocks`로 시작해 `B`로 시점, `K`로 렌더링 방식을 바꾼다. 283만 면 중 30cm에서는 약 18만 면, 10m에서는 약 42만 면, 200m에서는 약 8만 5천 면을 그렸다. 일반 메시와 비교한 형상 버퍼는 43% 줄었고, M1 Max의 720p 재생 속도는 20.88fps에서 21.40fps로 바뀌었다. 원격 배포와 기존 산책 경로는 유지했다.
 
 다음 질문은 고갯길에서 암반을 빼도 40.15ms가 드는 이유다. 같은 경로의 수면 반사 해상도와 식생 밀도를 따로 바꿔, 호수 윤곽과 잎의 반짝임을 유지하며 줄일 수 있는 시간을 재야 한다. 외부 배포 전에는 1천 회가 넘는 짧은 범위 요청을 실제 지연 조건에서 비교할 필요가 있다.
 

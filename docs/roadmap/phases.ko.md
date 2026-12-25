@@ -44,7 +44,7 @@
 | Combinator 및 합성 법칙 | 구현 | [compose, empty, override](../../src/engine/composition/dsl.ts)로 순서를 유지하며 재합성한다. | [결합 법칙·항등원·중복과 교체](../../tests/composition.test.ts)를 검사한다. |
 | Expression · Predicate · Effect | 구현 | [식과 조건](../../src/engine/composition/dsl.ts)을 계산하고 set·increment·boost·emit을 [실행 명령](../../src/engine/composition/plan.ts)으로 변환한다. | 수치 상태 중심이다. [관계·범위·조건 진입](../../tests/composition-replay.test.ts)을 검사한다. |
 | 이벤트 · 시간 · 반응형 모델 | 구현 | [실행기](../../src/engine/composition/simulation.ts)가 이벤트·타이머·파생 값·구독을 처리한다. | [순차·병행·대기](../../tests/composition-sequence.test.ts)와 같은 시각의 처리 순서를 검사한다. 병행은 시간 흐름의 합성이다. |
-| 직렬화 및 의미 검증 | 구현 | [compileGame](../../src/engine/composition/simulation.ts)이 직렬화 가능성을 확인하고 [참조와 순환](../../src/engine/composition/plan.ts)을 검사한다. | [왕복 검사](../../tests/composition-world.test.ts)와 [잘못된 참조 거부](../../tests/composition.test.ts)를 검증한다. |
+| 직렬화 및 의미 검증 | 구현 | [compileGame](../../src/engine/composition/simulation.ts)이 직렬화 가능성을 확인하고 [참조와 순환](../../src/engine/composition/plan.ts)을 검사한다. | [왕복 검사](../../examples/studio/tests/composition-world.test.ts)와 [잘못된 참조 거부](../../tests/composition.test.ts)를 검증한다. |
 
 **검증 예시** — 체력, 방어막, 방어구를 같은 순서로 합성할 때 어느 두 항목을 먼저 묶어도 결과가 같아야 한다. 중복 정의는 명시적 교체와 구분하고, 직렬화 후 복원한 선언에도 같은 검증을 적용한다. [현재 합성 테스트](../../tests/composition.test.ts)를 출발점으로 삼는다.
 
@@ -76,11 +76,11 @@
 
 | 목표 | 상태 | 현재 동작과 근거 | 검증 범위와 남은 일 |
 | --- | --- | --- | --- |
-| WebGPU 렌더러 | 구현 | [ThreeRenderer](../../src/three/renderer.ts)가 WebGPU와 WebGL 2를 지원한다. | [Studio 검사](../../tests/composition-studio.mjs)에서 WebGPU로 실행했다. [블룸 회귀 검사 실패](README.md#검증-기록)는 별도로 추적한다. |
+| WebGPU 렌더러 | 구현 | [ThreeRenderer](../../src/three/renderer.ts)가 WebGPU와 WebGL 2를 지원한다. | [Studio 검사](../../examples/studio/tests/composition-studio.mjs)에서 WebGPU로 실행했다. [블룸 회귀 검사 실패](README.md#검증-기록)는 별도로 추적한다. |
 | Render Graph | 구현 | [그래프 컴파일러](../../packages/scene/src/render-graph.ts)가 패스 의존성, 불필요한 분기 제거와 임시 자원 수명을 계산한다. | [실제 파이프라인](../../src/three/frame-pipeline.ts)에 연결되며 [중복 쓰기·순환](../../tests/render-graph.test.ts)을 거부한다. |
 | 셰이더 합성 | 부분 | [TSL 셰이딩](../../src/three/shading.ts)과 [재질 레이어](../../src/three/layered-material.ts)를 함수로 조합한다. | 엔진 사용자가 셰이더 그래프를 게임 데이터로 선언하고 검증하는 경로는 미확인이다. |
 | PBR 및 조명 | 부분 | [BRDF](../../src/three/brdf.ts)와 [CPU 광수송](../../src/reference/integrator.ts)이 있다. [광원 검증 자료](../measurements/reference-r3.json)가 남아 있다. | [패스 트레이서 계획](../../TODO.md)의 월드 연결과 표면 검증이 남아 있다. 모든 경로의 재질·조명 동등성은 미확인이다. |
-| 절차적 메시와 머티리얼 | 구현 | [지형 메시](../../src/engine/terrain.ts), [구조물 생성](../../src/engine/architecture.ts), [표면 합성](../../src/three/layered-material.ts)을 월드 생성과 렌더링에 쓴다. | [증분 생성](../../tests/generation.test.ts)과 [재질 레이어](../../tests/layered-material.test.ts)를 검사한다. 대상은 주로 자연환경과 구조물이다. |
+| 절차적 메시와 머티리얼 | 구현 | [지형 메시](../../src/engine/terrain.ts), [구조물 생성](../../src/engine/architecture.ts), [표면 합성](../../src/three/layered-material.ts)을 월드 생성과 렌더링에 쓴다. | [증분 생성](../../tests/generation.test.ts)과 [재질 레이어](../../examples/studio/tests/layered-material.test.ts)를 검사한다. 대상은 주로 자연환경과 구조물이다. |
 | 선언형 UI | 미확인 | [Studio](../../examples/studio/app/App.tsx)는 React로 작성했고 [규칙 편집기](../../examples/studio/app/RuleEditor.tsx)가 있다. | 게임 선언에서 레이아웃·상태 바인딩·상호작용을 합성하는 엔진 UI는 찾지 못했다. |
 | 입력 및 카메라 | 구현 | [뷰포트 조작](../../examples/studio/host/viewport.ts), [자유 카메라와 경로 보간](../../src/engine/time.ts), [샷 편집](../../src/engine/shot.ts)이 연결된다. | [카메라 검사](../../tests/camera.test.ts)가 있다. 기기별 액션 재매핑과 모든 카메라 유형까지 포함하지 않는다. |
 
@@ -96,10 +96,10 @@
 
 | 목표 | 상태 | 현재 동작과 근거 | 검증 범위와 남은 일 |
 | --- | --- | --- | --- |
-| 물리 및 충돌 | 부분 | [통로 충돌](../../examples/studio/polar-relay/walk.ts)과 [하중에 따른 지표 변형](../../packages/terrain-deformation/README.md)을 사용한다. | [접촉 테스트](../../tests/composition-contact.test.ts)는 보행과 지면을 다룬다. 범용 강체·관절 솔버는 미확인이다. |
+| 물리 및 충돌 | 부분 | [통로 충돌](../../examples/studio/polar-relay/walk.ts)과 [하중에 따른 지표 변형](../../packages/terrain-deformation/README.md)을 사용한다. | [접촉 테스트](../../examples/studio/tests/composition-contact.test.ts)는 보행과 지면을 다룬다. 범용 강체·관절 솔버는 미확인이다. |
 | 애니메이션 | 부분 | [Meridian 셰이더](../../examples/studio/meridian/light.wgsl)가 보폭에 따라 팔다리와 몸의 자세를 바꾼다. | 장면별 절차적 동작이다. 공통 스켈레톤·클립·블렌드 트리는 미확인이다. |
 | 오디오 및 VFX | 부분 | [환경음](../../examples/studio/player/ambience.ts), [재질별 소리](../../examples/studio/meridian/audio.ts), [구름과 안개](../../src/three/weather.ts)를 재생한다. | 공통 선언으로 음향 그래프와 입자 효과를 조합하는 경로는 미확인이다. |
-| 캐릭터 이동 | 부분 | [보행 지면](../../src/engine/walking.ts)과 [공유 발걸음 규칙](../../works/footsteps.ts)이 있다. [눈 상태에 따라 이동 속도](../../works/polar-walk.ts)가 달라진다. | [두 작품에서 접촉을 검사](../../tests/composition-contact.test.ts)했다. 범용 캐릭터 컨트롤러는 미확인이다. |
+| 캐릭터 이동 | 부분 | [보행 지면](../../src/engine/walking.ts)과 [공유 발걸음 규칙](../../works/footsteps.ts)이 있다. [눈 상태에 따라 이동 속도](../../works/polar-walk.ts)가 달라진다. | [두 작품에서 접촉을 검사](../../examples/studio/tests/composition-contact.test.ts)했다. 범용 캐릭터 컨트롤러는 미확인이다. |
 | 전투 및 어빌리티 | 미확인 | [테스트의 피격·체력 예시](../../tests/composition.test.ts)와 [가이드의 대시](../guides/language/composition.ko.md)는 기본 연산을 조합한다. | 대상 선정부터 판정·피해·재사용 대기까지 연결한 전투 시스템과 재사용 가능한 어빌리티 라이브러리는 찾지 못했다. |
 | AI 및 내비게이션 | 미확인 | [촬영 경로](../../src/engine/shot.ts)와 [보행 충돌](../../examples/studio/polar-relay/walk.ts)은 있다. | 에이전트의 인지·판단과 경로 탐색을 연결한 실행 경로는 찾지 못했다. |
 | 첫 번째 완성 게임 | 미확인 | [Meridian](../guides/studies/worlds/meridian.ko.md)과 [Polar Relay](../guides/studies/worlds/polar-relay-winter.ko.md)는 직접 걸어 보는 장면이다. | 목표를 수행하고 결과를 확인한 뒤 다시 플레이할 수 있는 완결된 게임 흐름은 찾지 못했다. |
@@ -114,11 +114,11 @@
 
 | 목표 | 상태 | 현재 동작과 근거 | 검증 범위와 남은 일 |
 | --- | --- | --- | --- |
-| 오픈월드 스트리밍 | 부분 | [지형 페이지](../../src/three/virtual/terrain.ts), [스캔 데이터](../../src/three/virtual/stream.ts), [재질](../../src/three/material-streaming.ts)을 나눠 불러온다. | [페이지 예산과 이음새](../../tests/terrain-pages.test.ts)를 검사한다. 게임 엔티티의 로드·해제와 상태 복원은 미확인이다. |
-| 지형 및 식생 | 구현 | [지형 생성](../../src/engine/terrain.ts), [초지 배치](../../src/engine/meadow.ts), [수목](../../src/engine/woodland.ts)과 [잔디 렌더링](../../src/three/grass-tiles.ts)이 있다. | [자연환경 자료](../features/ta/README.md)와 [식생 회귀 검사](../../tests/vegetation.test.ts)가 있다. 생태계 전체의 성장·번식은 별도 과제다. |
+| 오픈월드 스트리밍 | 부분 | [지형 페이지](../../src/three/virtual/terrain.ts), [스캔 데이터](../../src/three/virtual/stream.ts), [재질](../../src/three/material-streaming.ts)을 나눠 불러온다. | [페이지 예산과 이음새](../../examples/studio/tests/terrain-pages.test.ts)를 검사한다. 게임 엔티티의 로드·해제와 상태 복원은 미확인이다. |
+| 지형 및 식생 | 구현 | [지형 생성](../../src/engine/terrain.ts), [초지 배치](../../src/engine/meadow.ts), [수목](../../src/engine/woodland.ts)과 [잔디 렌더링](../../src/three/grass-tiles.ts)이 있다. | [자연환경 자료](../features/ta/README.md)와 [식생 회귀 검사](../../examples/studio/tests/vegetation.test.ts)가 있다. 생태계 전체의 성장·번식은 별도 과제다. |
 | 대기 산란 및 날씨 | 부분 | [날씨 규칙](../../works/weather.ts)이 월드에 연결된다. [구름](../../src/three/weather.ts)과 [계곡 안개](../../src/three/valley-fog.ts)를 계산한다. | [실시간 원장](../../REALTIME.md)의 대기 산란·다중 산란 등 물리 검증 항목이 남아 있다. |
 | GI 및 고급 렌더링 | 부분 | [CPU 경로 추적](../../src/reference/integrator.ts)과 [Meridian 반사광](../../examples/studio/meridian/bounce.ts)이 있다. | [Polar Relay 비교](../guides/studies/worlds/polar-relay-winter.ko.md)에서 CPU 기준과 보행용 실시간 조명의 범위가 다르다. 범용 실시간 GI는 미확인이다. |
-| 파괴 및 유체 시뮬레이션 | 부분 | [하천 유속장](../../src/three/river-field.ts)과 [해양 파동 스펙트럼](../../src/engine/sea-spectrum.ts)을 계산한다. | [하천](../../tests/river-flow.test.ts)과 [해안](../../tests/coast.test.ts)에 한정된다. 파괴·파편과 범용 유체 솔버는 미확인이다. |
+| 파괴 및 유체 시뮬레이션 | 부분 | [하천 유속장](../../src/three/river-field.ts)과 [해양 파동 스펙트럼](../../src/engine/sea-spectrum.ts)을 계산한다. | [하천](../../examples/studio/tests/river-flow.test.ts)과 [해안](../../examples/studio/tests/coast.test.ts)에 한정된다. 파괴·파편과 범용 유체 솔버는 미확인이다. |
 | 네트워크 | 미확인 | [HTTP 범위 읽기](../../src/three/virtual/residency.ts)는 에셋 전송용이다. | 서버 권한, 플레이어 상태 복제, 예측·보정 및 세션을 연결한 게임 네트워크는 찾지 못했다. |
 | 고급 컴파일러 최적화 | 부분 | [게임 의존성 분석](../../src/engine/composition/plan.ts), [증분 생성](../../src/engine/compile.ts), [렌더 자원 재사용](../../packages/scene/src/render-graph.ts)을 각 경로에서 수행한다. | 게임 IR 전반의 상수 접기·루프 융합과 여러 백엔드용 코드 생성은 미확인이다. |
 
@@ -132,8 +132,8 @@
 
 | 목표 | 상태 | 현재 동작과 근거 | 검증 범위와 남은 일 |
 | --- | --- | --- | --- |
-| YAML 및 JSON 개발 환경 | 구현 | [검사 CLI](../../scripts/inspect-game.ts)가 YAML·JSON을 읽어 스키마 검사, IR 출력, 실행과 추적을 지원한다. | [동치 검사](../../tests/composition-replay.test.ts)와 [11개 월드 대조](../../tests/composition-world.test.ts)가 있다. 새 기본 연산 작성은 호스트가 담당한다. |
-| 통합 엔진 에디터 | 부분 | [Studio 합성 패널](../../examples/studio/app/CompositionPanel.tsx)에서 신호와 입력을 보고 [규칙](../../examples/studio/app/RuleEditor.tsx)을 수정한다. | [브라우저 검사](../../tests/composition-studio.mjs)는 저장과 실행 취소까지 다룬다. 전 도메인 편집과 엔진 자체 UI 적용은 남아 있다. |
+| YAML 및 JSON 개발 환경 | 구현 | [검사 CLI](../../scripts/inspect-game.ts)가 YAML·JSON을 읽어 스키마 검사, IR 출력, 실행과 추적을 지원한다. | [동치 검사](../../tests/composition-replay.test.ts)와 [11개 월드 대조](../../examples/studio/tests/composition-world.test.ts)가 있다. 새 기본 연산 작성은 호스트가 담당한다. |
+| 통합 엔진 에디터 | 부분 | [Studio 합성 패널](../../examples/studio/app/CompositionPanel.tsx)에서 신호와 입력을 보고 [규칙](../../examples/studio/app/RuleEditor.tsx)을 수정한다. | [브라우저 검사](../../examples/studio/tests/composition-studio.mjs)는 저장과 실행 취소까지 다룬다. 전 도메인 편집과 엔진 자체 UI 적용은 남아 있다. |
 | Language Server | 미확인 | [JSON Schema](../schemas/game.schema.json)와 [오류 경로](../../scripts/inspect-game.ts)를 제공한다. | 문서 변경에 따라 진단과 자동 완성을 제공하는 언어 서버는 찾지 못했다. |
 | 패키지 레지스트리 | 미확인 | [로컬 기능 등록](../../src/engine/composition/library.ts)과 [패키지 생성](../../scripts/core-package.mjs)이 있다. | 버전별 패키지 검색·게시·의존성 해석 서비스를 찾지 못했다. |
 | AI 개발 인터페이스 | 부분 | [기능 카탈로그](../../works/library.ts)와 [CLI](../../scripts/inspect-game.ts)로 스키마 탐색, 검증, 실행과 추적이 가능하다. | 도구가 호출할 수 있는 단계다. AI의 자동 생성·수정·평가나 MCP 연동은 미확인이다. |

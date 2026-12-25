@@ -16,9 +16,9 @@ Everlight Engine은 크로스 플랫폼 데스크톱에서 자연환경과 초�
 
 | 확인하려는 것 | 증거 |
 |---|---|
-| 한 런타임에서 자연·건축 월드를 교체한다 | [예제 월드](../../../examples/studio/worlds)와 [단일 Player의 전환 검사](../../../tests/player.mjs) |
+| 한 런타임에서 자연·건축 월드를 교체한다 | [예제 월드](../../../examples/studio/worlds)와 [단일 Player의 전환 검사](../../../examples/studio/tests/player.mjs) |
 | 엔진 코어를 재사용할 수 있다 | 독립 ESM 빌드, 타입 선언, [GPU 없는 예제](../../../examples/headless.mjs) |
-| 새 파일이나 셰이더 변경 때 창을 유지한다 | [Vite HMR 테스트](../../../tests/hmr.mjs)에서 잘못된 입력을 복구하고 9초 시점, 자유 카메라, 캔버스 동일성을 확인 |
+| 새 파일이나 셰이더 변경 때 창을 유지한다 | [Vite HMR 테스트](../../../examples/studio/tests/hmr.mjs)에서 잘못된 입력을 복구하고 9초 시점, 자유 카메라, 캔버스 동일성을 확인 |
 | 아티스트가 탐색하고 촬영한다 | 자유 비행, 북마크, 키 저장, 시간 탐색, 환경 조정, PNG와 JSON 내보내기 |
 | 최적화 비용을 측정한다 | [지형 검증 기록](../../records/terrain-verification.ko.md)과 [원시 프레임 표본](../../measurements/v0.2.0) |
 | 참고 사진을 제작에 사용한다 | [사진 156장과 권리 정보](../../references/README.md), [색 적용과 조명 비교](../world/photo-worlds.ko.md), [같은 시점의 화면 검사](../studies/rendering/capture.ko.md) |
@@ -32,7 +32,7 @@ Everlight Engine은 크로스 플랫폼 데스크톱에서 자연환경과 초�
 - [교량](https://github.com/ev3rlit/astra-second-horizon/blob/6f1ca0cd5e5691dd7630c1733b4490ba9bc77e2c/src/common/road.h)의 반복되는 교각과 가느다란 조명을 관찰하고 JSON 경로와 재질별 인스턴스 생성기로 구현했습니다.
 - [하늘](https://github.com/ev3rlit/astra-second-horizon/blob/6f1ca0cd5e5691dd7630c1733b4490ba9bc77e2c/src/film/sky.h)의 역광과 원경 분리를 실시간 화면에서 구현하기 위해 방향광 그림자, 높이 안개, 절차적 하늘을 조합했습니다.
 
-[외부 월드 왕복 검사](../../../tests/roundtrip.mjs)는 패키징 후 생성한 새 파일로 탐색, 태양과 구조물 편집, 저장, 재개방, Player 재생과 기준 PNG의 RGB 비교를 수행합니다.
+[외부 월드 왕복 검사](../../../examples/studio/tests/roundtrip.mjs)는 패키징 후 생성한 새 파일로 탐색, 태양과 구조물 편집, 저장, 재개방, Player 재생과 기준 PNG의 RGB 비교를 수행합니다.
 
 기존 저장소의 소스나 에셋을 빌드 의존성에 넣지 않았습니다. 이 저장소의 스틸은 엔진과 월드 데이터에서 생성합니다.
 

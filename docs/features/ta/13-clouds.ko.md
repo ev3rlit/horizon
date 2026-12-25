@@ -34,7 +34,7 @@
 
 ## 수용 기준
 
-1. `npm run bench:horizon`에서 산과 구름의 경계 오차를 나란히 본다. 태양 쪽과 반대쪽을 모두 기록한다.
-2. `npm run test:sky-views`로 수면 반사 유무의 영향을 검사한다. 구름 아래에서 층 안으로 들어가며 줄무늬와 돌발 노출을 확인한다.
+1. `npm --prefix examples/studio run bench:horizon`에서 산과 구름의 경계 오차를 나란히 본다. 태양 쪽과 반대쪽을 모두 기록한다.
+2. `npm --prefix examples/studio run test:sky-views`로 수면 반사 유무의 영향을 검사한다. 구름 아래에서 층 안으로 들어가며 줄무늬와 돌발 노출을 확인한다.
 
 관련 피처 · [TA-12 대기와 공간의 깊이](12-atmosphere.ko.md) · [TA-14 자연광과 간접광](14-lighting.ko.md) · [TA-15 그림자와 접지감](15-shadows.ko.md) · [TA-22 움직이는 화면의 안정성](22-temporal.ko.md)

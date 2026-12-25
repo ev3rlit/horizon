@@ -281,7 +281,7 @@ export async function previewWind(wind: AudioBuffer) {
 
 제어값이나 시각을 거절하면 방금 요청한 변경은 하나도 예약되지 않는다. 같은 세션에서 잘못된 값을 수정할 수 있다. 장치 자체가 실패하면 `audio.device`에 `cause`, 작업 이름, 이미 시작한 음원 수와 정리 실패 수를 남기고 연결을 닫는다. 명시적 종료 중의 실패는 `audio.cleanup`이다. 두 경우 모두 모든 음원과 노드에 대해 정리를 시도한다. 장치가 이미 낸 소리를 되돌릴 수 없으므로 자동으로 재생을 재시도하지 않는다.
 
-[Player의 초지와 계곡](../../../examples/studio/player/ambience.ts)은 이 API로 같은 바람 경로를 공유한다. `npm run test:audio:device`는 재생과 취소, `npm run test:audio:ambience`는 기존 경로와 모든 표본을 비교한다. `npm run package:desktop` 후 `npm run test:alpine-sound`로 두 월드에서 음원을 지연 로드하고 닫는 동작을 검사할 수 있다.
+[Player의 초지와 계곡](../../../examples/studio/player/ambience.ts)은 이 API로 같은 바람 경로를 공유한다. `npm --prefix examples/studio run test:audio:device`는 재생과 취소, `npm --prefix examples/studio run test:audio:ambience`는 기존 경로와 모든 표본을 비교한다. `npm run package:desktop` 후 `npm --prefix examples/studio run test:alpine-sound`로 두 월드에서 음원을 지연 로드하고 닫는 동작을 검사할 수 있다.
 
 ## 장치 없이 연결과 목표값 확인하기
 

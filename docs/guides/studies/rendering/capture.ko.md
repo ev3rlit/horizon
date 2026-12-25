@@ -27,7 +27,7 @@
 
 ## 미리보기 저장에도 앞선 그리기가 남을 수 있다
 
-첫 수정은 기준 출력의 지형 앞에서만 한 번 대기했다. [해당 버전](https://github.com/ev3rlit/horizon/commit/0088f7ce4bb9de949cd72d3bc395a2fd45bf5f46)의 여섯 내장 월드와 외부 월드에서 고해상도 출력이 성공했다. 그러나 [지도에서 가져온 시점 검사](../../../../tests/locations-player.mjs)를 하던 중 Stokksnes의 **일반 해상도**에서도 연결이 한 번 끊겼다. 1,440×960 창에서 사진 패널을 켜고 다른 사진과 연결한 `vista-1`을 선택한 직후 **P**를 눌렀을 때다. 같은 구체적인 순서를 따로 실행해 다시 재현했다.
+첫 수정은 기준 출력의 지형 앞에서만 한 번 대기했다. [해당 버전](https://github.com/ev3rlit/horizon/commit/0088f7ce4bb9de949cd72d3bc395a2fd45bf5f46)의 여섯 내장 월드와 외부 월드에서 고해상도 출력이 성공했다. 그러나 [지도에서 가져온 시점 검사](../../../../examples/studio/tests/locations-player.mjs)를 하던 중 Stokksnes의 **일반 해상도**에서도 연결이 한 번 끊겼다. 1,440×960 창에서 사진 패널을 켜고 다른 사진과 연결한 `vista-1`을 선택한 직후 **P**를 눌렀을 때다. 같은 구체적인 순서를 따로 실행해 다시 재현했다.
 
 시점이 바뀌면 다음 뷰포트가 그려진다. 사진에 새로 연결한 JPEG가 보인 시각과 GPU가 지형을 다 그린 시각은 다르다. PNG에 사용할 장면도 선택한 시각에 맞춰 한 번 더 그린다. 연속해서 보낸 두 프레임의 작업이 `toBlob`에서 한꺼번에 기다리게 되는지 비교했다. 두 프레임 모두 같은 카메라, 같은 1,440×600 설정을 사용한다.
 
@@ -39,7 +39,7 @@
 
 화면이 작아도 앞선 작업을 기다리지 않은 상태일 수 있다. 그래서 [두 번째 수정](https://github.com/ev3rlit/horizon/commit/74ed18fe181e157a9efb7ae3088cff7f21d262ce)은 명시적으로 저장을 요청하면 크기를 바꾸거나 캡처용 장면을 그리기 전에 대기한다. 앱 창을 다시 열어 같은 입력을 세 차례 실행했다. 세 파일의 SHA-256은 `a715b9b258dd…`로 지도에서 렌더한 원래 구도와 같았다. [실험 기록](../../../measurements/v0.2.0/software-viewport.json)에 사용한 앱과 월드의 해시, 두 렌더의 큰 드로우, 파일 저장과 종료 사건이 있다. 행 첫 숫자는 검사 프로세스의 시작 이후 ms, `PROBE` 뒤 시각은 렌더러의 `performance.now()`를 반올림한 ms다. `drained`와 `split` 뒤에는 해당 동기 호출의 소요 ms를 기록했다.
 
-또한 같은 배포 앱으로 [독립 Player의 31개 구도](../../../measurements/v0.2.0/release/visits.json)를 모두 거치고 [세 번의 사진 연결](../../../measurements/v0.2.0/release/bindings.json)을 검사했다. 해안 월드는 MIST-01을 `vista-1`에 연결했다. 이때도 P를 누르기 전에 화면 캡처로 앞선 작업을 강제로 마치지 않았다. Studio에서 나온 결과는 지도에 담은 렌더와 같았다. [원래 검사](../../../../tests/locations-player.mjs)에서도 호스트마다 실제로 읽은 `app.asar`의 해시를 남긴다.
+또한 같은 배포 앱으로 [독립 Player의 31개 구도](../../../measurements/v0.2.0/release/visits.json)를 모두 거치고 [세 번의 사진 연결](../../../measurements/v0.2.0/release/bindings.json)을 검사했다. 해안 월드는 MIST-01을 `vista-1`에 연결했다. 이때도 P를 누르기 전에 화면 캡처로 앞선 작업을 강제로 마치지 않았다. Studio에서 나온 결과는 지도에 담은 렌더와 같았다. [원래 검사](../../../../examples/studio/tests/locations-player.mjs)에서도 호스트마다 실제로 읽은 `app.asar`의 해시를 남긴다.
 
 ## 처음 연 카메라에서 바로 저장할 때
 
@@ -63,7 +63,7 @@
 - 소프트웨어 WebGL 2에서 **P**와 **Shift+P** 모두 캡처 시작 시 한 번 대기한다. **Shift+P**에서는 주 카메라로 지표를 그리기 직전에 한 번 더 대기한다. 그림자용 카메라와 평면 반사 카메라에는 적용하지 않는다. 일반적인 뷰포트 그리기와 재생 중에는 이 읽기가 없다. WebGPU와 하드웨어로 감지된 WebGL 2에는 대기 함수를 연결하지 않는다. 기기 분류는 브라우저가 제공한 장치 이름에 의존한다.
 - [finishSoftwareBatch](../../../../src/three/diagnostics.ts)는 읽기 프레임버퍼와 픽셀 팩 버퍼를 보관한다. 다중 표본 HDR 타깃에 직접 `readPixels`를 쓰지 않도록 기본 읽기 프레임버퍼로 전환하고 RGBA 한 픽셀을 읽은 뒤 복구한다. 네 바이트는 사용하지 않는다. 저장할 이미지는 원래의 블룸, 색 변환과 4× MSAA를 거친 캔버스에서 얻는다.
 - 동기 읽기 동안 앱의 렌더러 스레드가 기다린다. 소프트웨어만 있는 컴퓨터에서는 한 장을 저장하는 동안 입력이 수십 초 지연될 수 있다. 더 무거운 월드나 다른 드라이버에서도 연결이 유지된다는 보장은 없다. 앱의 보안 옵션과 GPU 안전 정책은 변경하지 않았다. 편집을 먼저 저장하고, 연결이 끊기면 마지막 정상 월드를 저장한 뒤 앱을 다시 연다.
-- [캡처 검사](../../../../tests/capture.mjs)는 별도의 읽기 프레임버퍼와 픽셀 팩 버퍼를 바인딩한 상태에서 복구를 점검한다. 여섯 월드 각각에서 미리보기, 기준 출력, 원래 화면 복원과 240프레임 재생 중에 들어간 1×1 읽기 요청을 기록한다.
+- [캡처 검사](../../../../examples/studio/tests/capture.mjs)는 별도의 읽기 프레임버퍼와 픽셀 팩 버퍼를 바인딩한 상태에서 복구를 점검한다. 여섯 월드 각각에서 미리보기, 기준 출력, 원래 화면 복원과 240프레임 재생 중에 들어간 1×1 읽기 요청을 기록한다.
 
 ## 배포한 앱과 두 번째 렌더링 환경에서 같은 장면 얻기
 
@@ -84,27 +84,27 @@ Linux x64용 압축 파일을 별도 경로에 풀고 그 안의 앱을 실행�
 
 ## 재현 순서
 
-실제 GPU가 없는 Linux의 예다. X 디스플레이와 Chromium, Node.js 24 및 npm이 필요하다. 첫 두 실습은 1,152×480에서 저장과 재실행을 검사한다. 세 번째 실습은 같은 외부 월드를 Chromium에서 렌더링한다. `--reference`를 추가해 독립 실행 파일에서 **Shift+P**까지 확인한다. `OUT` 경로를 나눠 미리보기와 기준 출력을 별도로 남긴다. [마지막 검사](../../../../tests/field-pairs.mjs)에서는 실제로 연 앱과 월드의 해시를 대조한 후 세 환경의 픽셀을 비교한다.
+실제 GPU가 없는 Linux의 예다. X 디스플레이와 Chromium, Node.js 24 및 npm이 필요하다. 첫 두 실습은 1,152×480에서 저장과 재실행을 검사한다. 세 번째 실습은 같은 외부 월드를 Chromium에서 렌더링한다. `--reference`를 추가해 독립 실행 파일에서 **Shift+P**까지 확인한다. `OUT` 경로를 나눠 미리보기와 기준 출력을 별도로 남긴다. [마지막 검사](../../../../examples/studio/tests/field-pairs.mjs)에서는 실제로 연 앱과 월드의 해시를 대조한 후 세 환경의 픽셀을 비교한다.
 
 ```sh
 npm ci
 npx playwright install chromium
 npm run package:desktop
 export SOFTWARE_GPU=1 GL=1
-node tests/photo-worlds.mjs
-node tests/light-desktop.mjs
-node tests/field-reference.mjs
-OUT=artifacts/reference-photo node tests/photo-worlds.mjs --reference
-OUT=artifacts/reference-light node tests/light-desktop.mjs --reference
-node tests/field-pairs.mjs
+node examples/studio/tests/photo-worlds.mjs
+node examples/studio/tests/light-desktop.mjs
+node examples/studio/tests/field-reference.mjs
+OUT=artifacts/reference-photo node examples/studio/tests/photo-worlds.mjs --reference
+OUT=artifacts/reference-light node examples/studio/tests/light-desktop.mjs --reference
+node examples/studio/tests/field-pairs.mjs
 ```
 
 사진을 연결한 해안의 검사에는 [촬영 지도](../../world/scouting.ko.md)가 필요하다. 위의 같은 터미널에서 다음 세 명령을 순서대로 실행한다. 첫 단계에서 지점마다 렌더하고, 지도에서 월드와 사진을 연결한 문서를 내려받은 뒤, 실제 앱에서 불러온다.
 
 ```sh
-npm run locations -- --scout --detail --ceiling=820
-npm run test:locations
-npm run test:visits
+npm --prefix examples/studio run locations -- --scout --detail --ceiling=820
+npm --prefix examples/studio run test:locations
+npm --prefix examples/studio run test:visits
 ```
 
 실제 장치에서는 소프트웨어 강제 환경 변수를 제거한다. [실기 검증](../../../records/terrain-verification.ko.md#apple-silicon에서-확인할-것)에 이어 위의 외부 월드 실습을 수행할 수 있다. API, 드라이버와 장치가 바뀌면 새로 측정한다.

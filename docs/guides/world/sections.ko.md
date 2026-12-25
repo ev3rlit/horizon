@@ -27,7 +27,7 @@
 
 ### 두 방향의 계산
 
-[단면 생성 코드](../../../scripts/sections/terrain.mjs)는 렌더링에 사용한 적응형 삼각형을 가져온다. 지형을 결정하는 키가 같을 때만 메시와 광선 탐색용 경계 상자를 재사용한다. 표고 자료를 직접 읽으면 월드의 절개, 요철과 삼각형 분할에 따른 차이를 놓치게 된다.
+[단면 생성 코드](../../../examples/studio/scripts/sections/terrain.mjs)는 렌더링에 사용한 적응형 삼각형을 가져온다. 지형을 결정하는 키가 같을 때만 메시와 광선 탐색용 경계 상자를 재사용한다. 표고 자료를 직접 읽으면 월드의 절개, 요철과 삼각형 분할에 따른 차이를 놓치게 된다.
 
 `E`는 눈 위치, `F, U`는 카메라의 전방과 위쪽 단위벡터다. `B`는 전방 벡터의 Y를 0으로 만든 뒤 정규화한 수평 방향이다. 수직 화각 `θ`를 라디안으로 바꾸고 화면 높이 480에서 초점 거리를 픽셀로 구한다.
 
@@ -40,12 +40,12 @@ f = 240 / tan(θ / 2)
 ```
 
 - 이미지에서 출발하면 `E + t R(j)`가 처음 만나는 지표와 수면 중 더 가까운 교점 P를 쓴다. 가로 좌표는 연속 좌표 576이다. 짝수 너비에서 가운데 두 픽셀 사이를 지난다. j는 0~479다. 단면 표본 중 가장 가까운 지점으로 반올림하지 않고 별도 교점을 그린다.
-- 단면에서 출발하면 [바닥 높이](../../../src/engine/rocks.ts)를 보간하고 수면이 더 높을 때 수면을 P로 쓴다. [광선과 삼각형 교차](../../../scripts/motion/geometry.mjs)로 P보다 1 mm 넘게 앞에 있는 첫 교점을 찾는다. 시작과 끝이 수면 위 또는 수면에 있어 중간에 평평한 물이 막는 경우는 없다. 눈앞 절단면과 원거리 절단면, 수직 화각도 검사한다.
+- 단면에서 출발하면 [바닥 높이](../../../src/engine/rocks.ts)를 보간하고 수면이 더 높을 때 수면을 P로 쓴다. [광선과 삼각형 교차](../../../examples/studio/scripts/motion/geometry.mjs)로 P보다 1 mm 넘게 앞에 있는 첫 교점을 찾는다. 시작과 끝이 수면 위 또는 수면에 있어 중간에 평평한 물이 막는 경우는 없다. 눈앞 절단면과 원거리 절단면, 수직 화각도 검사한다.
 - 단면은 범위마다 400등분한 401점을 표시한다. 100 m, 1 km, 8 km에서 간격은 0.25 m, 2.5 m, 20 m다. **전체**는 시선 방향의 지도 경계를 m 단위로 내린 거리까지다. 이번 구도에서는 12,234~24,410 m다. 얇은 지형이 단면 표본 사이에서 빠져도 광선 검사는 실제 삼각형을 사용한다. 세로 확대율은 단면 오른쪽 아래에 있다.
 
 ### 오차를 따로 확인하는 방법
 
-[독립 검사](../../../tests/section-geometry.mjs)는 모든 삼각형을 시선의 수직 평면으로 잘라서 선분을 만든다. 수평 거리를 기준으로 정렬하고, 각 선분 양 끝에서 지표와 시선의 높이 차 `u, v`를 구한다. `u < 0 ≤ v`로 바뀌는 첫 선분 안에서 교차 비율은 `u / (u − v)`이다. 이는 한 선분 위에서 두 높이가 모두 일차 함수이기 때문이다. 화면 좌표는 Three.js의 `PerspectiveCamera`에 투영하고 역방향 광선은 `unproject`로 만든다.
+[독립 검사](../../../examples/studio/tests/section-geometry.mjs)는 모든 삼각형을 시선의 수직 평면으로 잘라서 선분을 만든다. 수평 거리를 기준으로 정렬하고, 각 선분 양 끝에서 지표와 시선의 높이 차 `u, v`를 구한다. `u < 0 ≤ v`로 바뀌는 첫 선분 안에서 교차 비율은 `u / (u − v)`이다. 이는 한 선분 위에서 두 높이가 모두 일차 함수이기 때문이다. 화면 좌표는 Three.js의 `PerspectiveCamera`에 투영하고 역방향 광선은 `unproject`로 만든다.
 
 | 비교한 표본 | 결과 |
 |---|---|
@@ -78,11 +78,11 @@ npm run player -- --open=./Everlight-Sections/worlds/cottongrass.json --bookmark
 [지형 실습 폴더 만들기](fieldkit.ko.md#처음부터-실습-폴더-만들기)를 마친 뒤 같은 터미널에서 실행한다. FFmpeg의 MJPEG 인코더와 Chromium이 필요하다. GPU 없는 Linux에서는 디스플레이와 `SOFTWARE_GPU=1 GL=1` 설정을 유지한다.
 
 ```sh
-node tests/section-player.mjs
-node scripts/sections.mjs
-node tests/sections.mjs
+node examples/studio/tests/section-player.mjs
+node examples/studio/scripts/sections.mjs
+node examples/studio/tests/sections.mjs
 ```
 
-1. [Player 검사](../../../tests/section-player.mjs)가 외부 월드마다 새 창을 열고 프레임과 내부 해상도를 확인한 다음 1,152×480의 PNG를 저장한다. 패키지와 월드, PNG의 SHA-256을 남긴다.
-2. [빌드](../../../scripts/sections.mjs)는 JSON과 PNG를 다시 확인한 뒤 기하 결과와 JPEG를 묶어 `artifacts/sections/everlight-sections.ko.html`을 쓴다. JPEG는 크기를 줄인 손실 압축 결과다. 이미지에서 깊이를 추정하는 과정은 없다.
-3. [문서 검사](../../../tests/sections.mjs)는 단면을 독립적으로 계산하고 외부 통신을 막은 상태에서 화면과 다운로드를 확인한다. [구도별 실행 인자](../../../scripts/sections/views.mjs)는 일반 실행 명령과 동일하게 프레임 번호나 북마크 ID를 쓴다.
+1. [Player 검사](../../../examples/studio/tests/section-player.mjs)가 외부 월드마다 새 창을 열고 프레임과 내부 해상도를 확인한 다음 1,152×480의 PNG를 저장한다. 패키지와 월드, PNG의 SHA-256을 남긴다.
+2. [빌드](../../../examples/studio/scripts/sections.mjs)는 JSON과 PNG를 다시 확인한 뒤 기하 결과와 JPEG를 묶어 `artifacts/sections/everlight-sections.ko.html`을 쓴다. JPEG는 크기를 줄인 손실 압축 결과다. 이미지에서 깊이를 추정하는 과정은 없다.
+3. [문서 검사](../../../examples/studio/tests/sections.mjs)는 단면을 독립적으로 계산하고 외부 통신을 막은 상태에서 화면과 다운로드를 확인한다. [구도별 실행 인자](../../../examples/studio/scripts/sections/views.mjs)는 일반 실행 명령과 동일하게 프레임 번호나 북마크 ID를 쓴다.

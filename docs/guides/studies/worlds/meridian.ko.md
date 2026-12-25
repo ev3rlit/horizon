@@ -21,7 +21,7 @@ Chrome에서 WebGPU가 켜진 상태로 `Meridian.html`을 연다. 화면을 클
 | M · H           | 음소거 · 조작 안내                              |
 | 터치            | 왼쪽 드래그로 이동, 오른쪽 드래그로 회전        |
 
-소스에서는 프로젝트 루트에서 `npm run studio`를 실행한 뒤 출력된 주소의 `/meridian.html`로 들어간다. `?view=7&clean`을 붙이면 조작 안내 없이 계단에서 시작한다. `node scripts/build-meridian.mjs`는 서버와 외부 요청이 필요 없는 `dist/meridian-offline.html`을 만든다. 빌드 시 모듈이 하나인지, 외부 임포트와 Three.js 의존성이 없는지 검사한다.
+소스에서는 프로젝트 루트에서 `npm --prefix examples/studio run dev`를 실행한 뒤 출력된 주소의 `/meridian.html`로 들어간다. `?view=7&clean`을 붙이면 조작 안내 없이 계단에서 시작한다. `node examples/studio/scripts/build-meridian.mjs`는 서버와 외부 요청이 필요 없는 `dist/meridian-offline.html`을 만든다. 빌드 시 모듈이 하나인지, 외부 임포트와 Three.js 의존성이 없는지 검사한다.
 
 ![전망대에서 본 원반과 그림자](../../../stills/meridian-lookout.jpg)
 
@@ -106,7 +106,7 @@ Chrome에서 WebGPU가 켜진 상태로 `Meridian.html`을 연다. 화면을 클
 
 ## 검증 결과
 
-압력 기반 지형은 `npm run test:deformation:meridian`으로 확인한다. 세 재질에서 각각 네 걸음을 걷고 22m 전망대에 다녀와 자국이 다시 표시되는지 검사한다. `tests/meridian.test.ts`에는 연속 48걸음의 보존과 시간에 따른 복원, 높이가 다른 두 지면을 구별하는 검사도 있다.
+압력 기반 지형은 `npm --prefix examples/studio run test:deformation:meridian`으로 확인한다. 세 재질에서 각각 네 걸음을 걷고 22m 전망대에 다녀와 자국이 다시 표시되는지 검사한다. `examples/studio/tests/meridian.test.ts`에는 연속 48걸음의 보존과 시간에 따른 복원, 높이가 다른 두 지면을 구별하는 검사도 있다.
 
 아래 측정과 촬영 기록은 지형 변형 패키지를 적용하기 전의 배포 빌드 기준이다. 당시 타입 검사와 프로젝트 테스트 294개가 통과했다. 이 중 Meridian 테스트 21개는 정점과 법선, 주행 궤적, 조명 전달, 보행 높이와 그림자 범위 등을 검사한다. Chrome 배포 빌드에서 기본 시점 9곳, 세부 시점 39곳, 시작 화면에서 태양 위치 6가지, 5번 시점에서 행성 시각 5가지를 추가 촬영했다. 키보드로 계단을 왕복해 높이가 0→22→0m로 돌아왔고 바람에 쌓인 높이 0.406m의 능선도 넘었다.
 
@@ -162,16 +162,16 @@ GPU 표본은 타임스탬프를 비동기로 회수할 수 있는 프레임에�
 ```sh
 npm run check
 npm test
-node --import tsx --test tests/meridian.test.ts
-node scripts/build-meridian.mjs
-node scripts/measure-meridian.mjs /path/to/reference.png
-node scripts/compare-meridian.mjs /path/to/reference.png
-node tests/meridian-package.mjs
-node tests/meridian-startup.mjs
-node tests/meridian-equivalence.mjs
-node tests/meridian-motion.mjs
-node tests/meridian-tour.mjs
-node scripts/meridian-reel.mjs
+node --import tsx --test examples/studio/tests/meridian.test.ts
+node examples/studio/scripts/build-meridian.mjs
+node examples/studio/scripts/measure-meridian.mjs /path/to/reference.png
+node examples/studio/scripts/compare-meridian.mjs /path/to/reference.png
+node examples/studio/tests/meridian-package.mjs
+node examples/studio/tests/meridian-startup.mjs
+node examples/studio/tests/meridian-equivalence.mjs
+node examples/studio/tests/meridian-motion.mjs
+node examples/studio/tests/meridian-tour.mjs
+node examples/studio/scripts/meridian-reel.mjs
 ```
 
 아래 검사는 별도 디렉터리에 배포판을 만들고 `/tmp/meridian-*.jpg`로 시점별 캡처를 저장한다. 동일한 이름의 이전 캡처는 갱신한다.
@@ -181,5 +181,5 @@ node_modules/.bin/vite build --outDir /tmp/meridian-webgpu-final --manifest
 MERIDIAN_DIST=/tmp/meridian-webgpu-final WIDTH=1920 \
   DETAIL=suit,tyres,glass,drift,deck,seam,nose,track,lee,rim,bearing,west,tower,skyline,plain,grate,steps,side,underside,pier,arch,shadow,berm,aft,rear,crust,dunes,shelf,scour,rise,spit,bank,rail,visor,patch,pack,sole,glove,seal \
   ORBIT=100,500,1100,2400,5900 SOLAR=45,130,330,715,1050,1580 \
-  node tests/meridian.mjs
+  node examples/studio/tests/meridian.mjs
 ```

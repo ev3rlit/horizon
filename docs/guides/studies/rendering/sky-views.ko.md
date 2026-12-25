@@ -24,7 +24,7 @@
 
 ## 어떻게 검증했나
 
-[회귀 검사](../../../../tests/sky-views.mjs)에서 블룸을 0으로 두었다. 수면의 밝기 변화가 후처리로 하늘에 번지는 경로를 제외하기 위해서다. 조명과 카메라를 고정하고 **반투명 수면 + 반사**를 기준으로, 반사를 끄거나 수면을 불투명하게 바꿨다. 하늘에 해당하는 960×64 상단 띠의 평균 절대 RGB 차이를 측정했다. 값의 범위는 0~255다.
+[회귀 검사](../../../../examples/studio/tests/sky-views.mjs)에서 블룸을 0으로 두었다. 수면의 밝기 변화가 후처리로 하늘에 번지는 경로를 제외하기 위해서다. 조명과 카메라를 고정하고 **반투명 수면 + 반사**를 기준으로, 반사를 끄거나 수면을 불투명하게 바꿨다. 하늘에 해당하는 960×64 상단 띠의 평균 절대 RGB 차이를 측정했다. 값의 범위는 0~255다.
 
 | 바꾼 조건 | 수정 전 #0 | 수정 전 #300 | 수정 후 #0 | 수정 후 #300 |
 |---|---:|---:|---:|---:|
@@ -44,10 +44,10 @@
 ```sh
 npx playwright install chromium
 export NATIVE_GPU=1
-npm run test:sky-views
-GL=1 OUT=artifacts/gl npm run test:capture
-OUT=artifacts/gpu npm run test:capture
-npm run compare:captures -- artifacts/gl artifacts/gpu
+npm --prefix examples/studio run test:sky-views
+GL=1 OUT=artifacts/gl npm --prefix examples/studio run test:capture
+OUT=artifacts/gpu npm --prefix examples/studio run test:capture
+npm --prefix examples/studio run compare:captures -- artifacts/gl artifacts/gpu
 ```
 
-[비교 코드](../../../../tests/compare-captures.mjs)는 두 경로의 API, 월드와 프레임 목록, 깊이 정책, 샘플 수, 해상도를 확인한다. 2,592×1,080을 12×5칸으로 나누고 각 칸의 절대 RGB 차이 평균을 잰다. 가장 높은 칸을 골라 `artifacts/capture-comparison/comparison.png`에 WebGL 2, WebGPU, 차이를 네 배로 키운 영상 순으로 넣는다. 둘이 서로 다른 샘플 위치를 쓸 수 있으므로 이 비교에 동일 API의 재현성 임곗값을 적용하지 않는다.
+[비교 코드](../../../../examples/studio/tests/compare-captures.mjs)는 두 경로의 API, 월드와 프레임 목록, 깊이 정책, 샘플 수, 해상도를 확인한다. 2,592×1,080을 12×5칸으로 나누고 각 칸의 절대 RGB 차이 평균을 잰다. 가장 높은 칸을 골라 `artifacts/capture-comparison/comparison.png`에 WebGL 2, WebGPU, 차이를 네 배로 키운 영상 순으로 넣는다. 둘이 서로 다른 샘플 위치를 쓸 수 있으므로 이 비교에 동일 API의 재현성 임곗값을 적용하지 않는다.

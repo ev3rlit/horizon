@@ -7,7 +7,7 @@ import { partition } from './partition'
 import { rockMatrix } from './rocks'
 
 // Largest measured 95th-percentile distance across the 15 scans, relative
-// to the finest tier's unit cube. See tests/crag-error.mjs. This is a
+// to the finest tier's unit cube. See examples/studio/tests/crag-error.mjs. This is a
 // sampled surface error, not a worst-case silhouette guarantee.
 export const cragErrors = [0.055, 0.0203, 0.0083, 0] as const
 

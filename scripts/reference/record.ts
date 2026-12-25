@@ -8,7 +8,7 @@ import { renderer, type RenderOptions } from '../../src/reference/render'
 import type { Scene } from '../../src/reference/scene'
 import { stationIndex } from '../../examples/studio/polar-relay/reference/index'
 import { instanceData, type Station } from '../../examples/studio/polar-relay/reference/instances'
-import { runTiles, workerHeap } from './polar/workers'
+import { runTiles, workerHeap } from '../../examples/studio/scripts/reference/polar/workers'
 
 export function sha256(input: string | Buffer) {
   return createHash('sha256').update(input).digest('hex')
@@ -24,7 +24,13 @@ export function sourceHash(root = 'src/reference') {
 export function workerHash() {
   return sha256(
     ['worker.mjs', 'workers.ts']
-      .map((name) => sha256(readFileSync(new URL('./polar/' + name, import.meta.url))))
+      .map((name) =>
+        sha256(
+          readFileSync(
+            new URL('../../examples/studio/scripts/reference/polar/' + name, import.meta.url),
+          ),
+        ),
+      )
       .join('\n'),
   )
 }

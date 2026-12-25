@@ -1,6 +1,6 @@
 # 릴리스와 개발 기록
 
-당시의 버전과 환경에서 확인한 결과입니다. 현재 사용법은 [가이드](../guides/README.md)를, 피처별 진행 기록은 [피처](../features/README.md)를 보세요.
+당시의 버전과 환경에서 확인한 결과입니다. 본문의 파일 경로와 명령도 당시 기준입니다. 데모의 코드와 명령은 이후 [`examples/studio`](../../examples/studio/README.md)로 옮겼습니다. 현재 사용법은 [가이드](../guides/README.md)를, 피처별 진행 기록은 [피처](../features/README.md)를 보세요.
 
 ## 결정
 

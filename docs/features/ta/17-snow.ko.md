@@ -28,7 +28,7 @@
 
 ## 수용 기준
 
-1. [차폐 테스트](../../../tests/shelter.test.ts)에서 평면의 가장자리 응답, 골과 정상의 부호를 확인한다.
+1. [차폐 테스트](../../../examples/studio/tests/shelter.test.ts)에서 평면의 가장자리 응답, 골과 정상의 부호를 확인한다.
 2. `shelter` 북마크에서 설선을 고정하고 `snowDrift`만 바꾼다. 태양을 돌려도 피복 위치가 빛을 따라 이동하지 않아야 한다.
 
 관련 피처 · [TA-03 산맥과 암석 형성](03-mountains.ko.md) · [TA-04 지형 분석과 환경 데이터](04-analysis.ko.md) · [TA-06 물리 기반 재질](06-materials.ko.md) · [TA-16 강, 계곡, 물](16-water.ko.md)

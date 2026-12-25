@@ -36,11 +36,11 @@ npm start -- --world=05-landmannalaugar.json --frame=0 --gate
 ## 3. 제작용 마스크 저장
 
 ```sh
-npm run bake:masks -- examples/studio/worlds/04-stokksnes.json artifacts/masks/dunes --span=125
-npm run bake:masks -- examples/studio/worlds/05-landmannalaugar.json artifacts/masks/ridges --span=8000
+npm --prefix examples/studio run bake:masks -- examples/studio/worlds/04-stokksnes.json artifacts/masks/dunes --span=125
+npm --prefix examples/studio run bake:masks -- examples/studio/worlds/05-landmannalaugar.json artifacts/masks/ridges --span=8000
 ```
 
-[내보내기 도구](../../../scripts/bake-masks.mjs)는 새 폴더에만 쓴다. 같은 작업을 다시 실행할 때는 새 출력 경로를 선택한다. 마지막에 기록되는 `manifest.json`에 월드 해시, 좌상단 첫 셀 중심, 축, 표본 간격, 방위와 채널별 복원식·체크섬이 있다. 표고 원자료를 쓴 경우 함께 복사한 `NOTICE.txt`를 유지한다.
+[내보내기 도구](../../../examples/studio/scripts/bake-masks.mjs)는 새 폴더에만 쓴다. 같은 작업을 다시 실행할 때는 새 출력 경로를 선택한다. 마지막에 기록되는 `manifest.json`에 월드 해시, 좌상단 첫 셀 중심, 축, 표본 간격, 방위와 채널별 복원식·체크섬이 있다. 표고 원자료를 쓴 경우 함께 복사한 `NOTICE.txt`를 유지한다.
 
 | 선택 인자 | 기본값과 의미 |
 |---|---|
@@ -66,13 +66,13 @@ PNG 7장은 선형 데이터다. 제작 도구에서 자동 sRGB 변환을 끄�
 ### 이웃 셀을 포함해 나누기
 
 ```sh
-npm run bake:masks -- examples/studio/worlds/06-namib.json artifacts/namib-tiles --side=384 --span=3072 --tiles=3
-npm run test:mask-tiles
+npm --prefix examples/studio run bake:masks -- examples/studio/worlds/06-namib.json artifacts/namib-tiles --side=384 --span=3072 --tiles=3
+npm --prefix examples/studio run test:mask-tiles
 ```
 
 빈 출력 경로를 지정한다. `--tiles`는 한 축의 분할 수로 1~16 사이에서 `side`를 나누어떨어지게 정한다. 기본값 1은 단일 영역 포맷 v1을 유지한다. 2 이상은 v2다. 위 예는 전역 384×384를 먼저 분석해 유역·방향·양자화 범위를 확정한 뒤 각 채널을 3×3으로 자른다. 각 파일은 중심 128×128과 상하좌우·대각선 이웃 1셀을 합한 130×130이다. 바깥 테두리는 맨 끝 셀을 반복한다. 합칠 때는 중복 1셀을 버리고 하류 방향은 원래 좌표에 적용한다. 개별 타일에서 유로를 다시 계산하면 상류 면적이 줄어든다.
 
-[검사](../../../tests/mask-tiles.mjs)는 PNG를 직접 풀어 전역 경계, 타일 모서리와 하류 누적을 대조한다. 이 분석 범위 밖의 유입은 여전히 포함하지 않는다. 이 7개 파일과 [재질용 정점 속성](landscape-guide.ko.md)은 입력 격자가 다르다.
+[검사](../../../examples/studio/tests/mask-tiles.mjs)는 PNG를 직접 풀어 전역 경계, 타일 모서리와 하류 누적을 대조한다. 이 분석 범위 밖의 유입은 여전히 포함하지 않는다. 이 7개 파일과 [재질용 정점 속성](landscape-guide.ko.md)은 입력 격자가 다르다.
 
 ## 4. 독립 코어에서 재사용
 
@@ -118,13 +118,13 @@ console.log(a.slope[4], a.aspect[4], a.downstream[4], a.accumulation[4])
 ```sh
 npm test
 npm run package
-npm run test:analysis-map
-npm run test:map
+npm --prefix examples/studio run test:analysis-map
+npm --prefix examples/studio run test:map
 ```
 
-[코어 검사](../../../tests/analysis.test.ts)는 평면, 오목한 분지, 봉우리, 모든 셀을 직접 추적한 누적값을 검증한다. [PNG 검사](../../../tests/mask-png.test.mjs)는 16비트 복원과 방향 코드, [지도 검사](../../../tests/analysis-map.test.ts)는 표본 재사용과 취소를 확인한다. [Electron 검사](../../../tests/analysis-map.mjs)는 두 월드의 레이어 전환, 하류 경로, 바람 반전, 작은 창과 캡처를 확인한다. 원본 결과는 `artifacts/analysis-map/results.json`과 같은 폴더의 PNG에 남는다.
+[코어 검사](../../../tests/analysis.test.ts)는 평면, 오목한 분지, 봉우리, 모든 셀을 직접 추적한 누적값을 검증한다. [PNG 검사](../../../examples/studio/tests/mask-png.test.mjs)는 16비트 복원과 방향 코드, [지도 검사](../../../examples/studio/tests/analysis-map.test.ts)는 표본 재사용과 취소를 확인한다. [Electron 검사](../../../examples/studio/tests/analysis-map.mjs)는 두 월드의 레이어 전환, 하류 경로, 바람 반전, 작은 창과 캡처를 확인한다. 원본 결과는 `artifacts/analysis-map/results.json`과 같은 폴더의 PNG에 남는다.
 
-[파일 대조 검사](../../../tests/analysis-export.mjs)는 같은 월드와 범위에서 CLI를 실행한다. 파일별 해시와 비트 깊이, 방위와 좌표, 집수·경사·노출 표시값을 확인하고 지도의 노란 선과 하류 방향 코드를 한 셀씩 대조한다. 같은 출력 경로에 다시 쓰면 실패해야 한다. 아래 측정에서 사구 137셀, 산악 53셀의 경로가 종착점까지 일치했다. 포인터 좌표의 반올림에 따라 시작 셀은 달라질 수 있다.
+[파일 대조 검사](../../../examples/studio/tests/analysis-export.mjs)는 같은 월드와 범위에서 CLI를 실행한다. 파일별 해시와 비트 깊이, 방위와 좌표, 집수·경사·노출 표시값을 확인하고 지도의 노란 선과 하류 방향 코드를 한 셀씩 대조한다. 같은 출력 경로에 다시 쓰면 실패해야 한다. 아래 측정에서 사구 137셀, 산악 53셀의 경로가 종착점까지 일치했다. 포인터 좌표의 반올림에 따라 시작 셀은 달라질 수 있다.
 
 | 384×384 격자의 0부터 센 (192, 192) 셀 | 경사 | 사면향 | 집수 | 노출도 |
 |---|---:|---:|---:|---:|
@@ -135,7 +135,7 @@ npm run test:map
 
 ## 7. 같은 지형을 다시 읽는 비용
 
-`npm run bench:analysis`로 [CPU 실험](../../../tests/bench-analysis.mjs)을 재현한다. 같은 위치에서 **기본 지형 → 경사 → 집수와 유로 → 반대 방향의 바람 노출**까지 네 장을 만든다. 매번 격자를 새로 만드는 대조군과 지도 범위가 같은 동안 표본을 재사용하는 Studio 경로를 번갈아 실행한다. 네 단계 모두 RGBA 배열이 바이트 단위로 같아야 통과한다.
+`npm --prefix examples/studio run bench:analysis`로 [CPU 실험](../../../examples/studio/tests/bench-analysis.mjs)을 재현한다. 같은 위치에서 **기본 지형 → 경사 → 집수와 유로 → 반대 방향의 바람 노출**까지 네 장을 만든다. 매번 격자를 새로 만드는 대조군과 지도 범위가 같은 동안 표본을 재사용하는 Studio 경로를 번갈아 실행한다. 네 단계 모두 RGBA 배열이 바이트 단위로 같아야 통과한다.
 
 Apple M1 Max, macOS arm64, Node.js 24.18.0에서 월드별로 3회 예열 후 각 방법을 30회씩 측정했다. 표의 시간은 네 장을 만드는 CPU 작업의 합계다. 지형을 읽는 횟수는 589,824회에서 147,456회로 줄었다.
 

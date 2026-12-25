@@ -8,12 +8,12 @@
 
 ## 내 월드에서 시작하기
 
-[경로 생성 도구](../../../scripts/rail.mjs)는 원래 카메라의 수평 경로를 따라 걸었을 때의 높이를 구하고 새 JSON을 만든다. 설치 후 저장소 루트에서 다음처럼 실행한다.
+[경로 생성 도구](../../../examples/studio/scripts/rail.mjs)는 원래 카메라의 수평 경로를 따라 걸었을 때의 높이를 구하고 새 JSON을 만든다. 설치 후 저장소 루트에서 다음처럼 실행한다.
 
 ```sh
 npm ci
 npm run build
-node scripts/rail.mjs examples/studio/worlds/03-krossa.json river-walk.json --shift=14 --photos=lava-02,ground-07,lava-09
+node examples/studio/scripts/rail.mjs examples/studio/worlds/03-krossa.json river-walk.json --shift=14 --photos=lava-02,ground-07,lava-09
 npm run player -- --open=./river-walk.json --gate
 ```
 
@@ -32,7 +32,7 @@ Player에서 **Space**로 재생한다. **B**로 출발·중간·도착 북마�
 
 ## 카메라를 다시 표본화하는 방법
 
-[경로 계산](../../../scripts/rail/fit.mjs)은 원래 카메라를 초당 96번 평가해 XZ 평면의 이동 거리를 누적한다. 목표 속도에 0.25초를 곱한 길이마다 원본의 시각을 찾아 새 키를 만든다. 8초 동안 33개다. 길면 최대 64개를 똑같은 시간 간격으로 배치한다. 각 키에서 눈과 시선 끝을 같은 양만큼 옮겨 원래 바라보던 방향과 렌즈를 유지한다. 키 사이에서는 [런타임의 Hermite 곡선](../../../src/engine/time.ts)이 재생하므로 속도가 정확히 일정하지 않을 수 있다. 바람이나 태양에 새 시간 배율을 적용하지 않는다.
+[경로 계산](../../../examples/studio/scripts/rail/fit.mjs)은 원래 카메라를 초당 96번 평가해 XZ 평면의 이동 거리를 누적한다. 목표 속도에 0.25초를 곱한 길이마다 원본의 시각을 찾아 새 키를 만든다. 8초 동안 33개다. 길면 최대 64개를 똑같은 시간 간격으로 배치한다. 각 키에서 눈과 시선 끝을 같은 양만큼 옮겨 원래 바라보던 방향과 렌즈를 유지한다. 키 사이에서는 [런타임의 Hermite 곡선](../../../src/engine/time.ts)이 재생하므로 속도가 정확히 일정하지 않을 수 있다. 바람이나 태양에 새 시간 배율을 적용하지 않는다.
 
 목표는 **부드러운 화면과 지면과의 거리** 두 가지다. 바닥의 높이에 1.7 m를 더한 값을 h라 하고 새로 구할 키들의 높이를 y라 하자. i번째 프레임의 실제 높이는 키 네 개까지의 선형 결합이다. 한 키만 1로, 나머지는 0으로 놓고 `cameraAt`으로 평가하면 그 키가 프레임에 미치는 영향이 나온다. 이 값을 열로 모은 행렬이 B다.
 
@@ -45,7 +45,7 @@ D² uᵢ = uᵢ₊₁ − 2uᵢ + uᵢ₋₁
 
 ## 키 사이에서 바위를 스치지는 않을까
 
-[간격 검사](../../../scripts/rail/guard.mjs)는 카메라가 지나가는 영역의 삼각형을 찾는다. 각 삼각형에서 높이 함수가 `y = a x + b z + c`이면 수평 거리 1 m에 대한 높이 변화는 최대 `G = √(a² + b²)`이다. 영역에서 가장 큰 G를 사용한다. 수면 높이와 최댓값을 취해도 이 한계는 증가하지 않는다.
+[간격 검사](../../../examples/studio/scripts/rail/guard.mjs)는 카메라가 지나가는 영역의 삼각형을 찾는다. 각 삼각형에서 높이 함수가 `y = a x + b z + c`이면 수평 거리 1 m에 대한 높이 변화는 최대 `G = √(a² + b²)`이다. 영역에서 가장 큰 G를 사용한다. 수면 높이와 최댓값을 취해도 이 한계는 증가하지 않는다.
 
 세제곱 Hermite 곡선을 같은 곡선의 Bézier 제어점으로 바꾸면 위치는 네 점의 볼록 껍질 안에 있고 속도는 그 도함수의 세 점 사이에 있다. 경로가 휘어 두 키를 이은 선 밖으로 나가도 이 범위 안이다. 눈과 지면 사이의 간격 변화 속도는 다음과 같이 제한된다.
 
@@ -55,7 +55,7 @@ V = max ( |vy| + G × √(vx² + vz²) )
 최대 간격 ≤ 96 Hz에서 측정한 최대 간격 + V / 192
 ```
 
-가장 가까운 검사 시각까지 최대 1/192초이기 때문이다. 이 범위가 목표 높이 ±20 cm 안에 들어야 한다. 시선의 수평 성분도 비슷하게 검사한다. [평행 이동 탐색](../../../scripts/rail/path.mjs)은 시작과 끝을 잇는 방향에 수직으로 양쪽 25 cm씩 이동하며 가장 가까운 합격 경로를 찾는다. 좌우가 동시에 가능할 때는 수직 가속도 제곱평균제곱근이 작은 쪽을 고른다.
+가장 가까운 검사 시각까지 최대 1/192초이기 때문이다. 이 범위가 목표 높이 ±20 cm 안에 들어야 한다. 시선의 수평 성분도 비슷하게 검사한다. [평행 이동 탐색](../../../examples/studio/scripts/rail/path.mjs)은 시작과 끝을 잇는 방향에 수직으로 양쪽 25 cm씩 이동하며 가장 가까운 합격 경로를 찾는다. 좌우가 동시에 가능할 때는 수직 가속도 제곱평균제곱근이 작은 쪽을 고른다.
 
 암석은 가장 큰 축 길이의 0.8배, 건축 부재는 상자 대각선의 절반을 반지름으로 삼은 구로 근사한다. 이 구와 카메라 중심 사이의 여유가 최소 18 cm여야 한다. 4 m 밖의 장애물은 같은 상한으로 처리한다. 구 때문에 통과할 수 있는 경로를 거절할 수 있다. 풀과 꽃, 파도, 카메라 앞의 시야 차폐, 실제 메시와의 정밀 충돌은 이 검사 밖이다. 원경은 감상용이므로 카메라는 중앙 32 km 안에 둔다.
 
@@ -76,31 +76,31 @@ Krossá에서는 원래 수평 위치에 그대로 하강하면 암석의 근사
 
 ## 재현하기
 
-[순수 계산 검사](../../../tests/rail.mjs)는 평지와 경사, 수면, 장애물, 길이가 모자란 경로를 검증한 뒤 여섯 월드와 측정값을 `artifacts/rail`에 만든다. [시퀀스 출력](sequence.ko.md)의 플랫폼별 준비를 마쳤다면 다음 명령으로 각 3장에서 독립 Player를 검증한다. 마지막 프레임을 포함하기 위해 배타적 끝 번호를 193으로 둔다.
+[순수 계산 검사](../../../examples/studio/tests/rail.mjs)는 평지와 경사, 수면, 장애물, 길이가 모자란 경로를 검증한 뒤 여섯 월드와 측정값을 `artifacts/rail`에 만든다. [시퀀스 출력](sequence.ko.md)의 플랫폼별 준비를 마쳤다면 다음 명령으로 각 3장에서 독립 Player를 검증한다. 마지막 프레임을 포함하기 위해 배타적 끝 번호를 193으로 둔다.
 
 ```sh
 npm run build:core
-node tests/rail.mjs
+node examples/studio/tests/rail.mjs
 npm run package:desktop
 for name in 03-krossa 04-stokksnes 05-landmannalaugar rainline cottongrass cloudbreak
 do
-  node scripts/sequence.mjs "artifacts/rail/$name.json" "artifacts/rail-pilot/$name" --width=1152 --height=480 --stride=96 --end=193
+  node examples/studio/scripts/sequence.mjs "artifacts/rail/$name.json" "artifacts/rail-pilot/$name" --width=1152 --height=480 --stride=96 --end=193
 done
-node tests/rail-player.mjs
+node examples/studio/tests/rail-player.mjs
 ```
 
-[패키지 검사 기록](../../measurements/v0.2.0/ground/ground-player.json)은 Linux x64, SwiftShader WebGL 2에서 얻었다. 1,152×480으로 렌더링한 뒤 각 북마크를 새 Player에서 열었다. [검사](../../../tests/rail-player.mjs)가 실행한 앱 본체의 SHA-256은 `85999fbba955`로 시작한다. 시퀀스와 독립 Player에서 얻은 18쌍 모두 최대 RGB 차이 0이고 PNG의 해시도 같았다. 다른 장치에서의 비교에는 [평균과 99백분위 한계](../../../tests/pixels.mjs)를 사용한다.
+[패키지 검사 기록](../../measurements/v0.2.0/ground/ground-player.json)은 Linux x64, SwiftShader WebGL 2에서 얻었다. 1,152×480으로 렌더링한 뒤 각 북마크를 새 Player에서 열었다. [검사](../../../examples/studio/tests/rail-player.mjs)가 실행한 앱 본체의 SHA-256은 `85999fbba955`로 시작한다. 시퀀스와 독립 Player에서 얻은 18쌍 모두 최대 RGB 차이 0이고 PNG의 해시도 같았다. 다른 장치에서의 비교에는 [평균과 99백분위 한계](../../../tests/pixels.mjs)를 사용한다.
 
 ## 현장 사진과 나란히 놓기
 
-[실습 폴더 생성기](../../../scripts/rail-album.mjs)는 위 검사 결과를 이용한다. 각 북마크의 시퀀스 PNG와 Player PNG가 검사 당시의 바이트인지 확인하고 월드의 `reference`가 가리키는 사진을 가져온다. 지표와 눈높이의 차이는 저장된 요약 통계에서 복제하지 않고 `cameraAt`과 실제 삼각형을 3,265번 평가해서 그린다. 처음에는 그래프만 초당 24번 평가했다. 고원의 가장 낮은 지점이 두 프레임 사이에 있어서 그래프의 최솟값이 별도 검사보다 약 5 mm 높았다. 두 곳 모두 초당 408번으로 맞추고 실제로 그린 선의 최솟값과 최댓값을 대조한다.
+[실습 폴더 생성기](../../../examples/studio/scripts/rail-album.mjs)는 위 검사 결과를 이용한다. 각 북마크의 시퀀스 PNG와 Player PNG가 검사 당시의 바이트인지 확인하고 월드의 `reference`가 가리키는 사진을 가져온다. 지표와 눈높이의 차이는 저장된 요약 통계에서 복제하지 않고 `cameraAt`과 실제 삼각형을 3,265번 평가해서 그린다. 처음에는 그래프만 초당 24번 평가했다. 고원의 가장 낮은 지점이 두 프레임 사이에 있어서 그래프의 최솟값이 별도 검사보다 약 5 mm 높았다. 두 곳 모두 초당 408번으로 맞추고 실제로 그린 선의 최솟값과 최댓값을 대조한다.
 
 ```sh
-node scripts/rail-album.mjs
-node tests/rail-album.mjs
+node examples/studio/scripts/rail-album.mjs
+node examples/studio/tests/rail-album.mjs
 ```
 
-`artifacts/Everlight-Ground/index.html`에서 한 월드를 골라 위쪽 세 장과 그 아래의 실사 자료를 비교한다. LAVA-02를 두 구도에 사용해 18개 지점에 사진 17장이 연결된다. 사진은 원본 페이지와 저자, 라이선스를 포함하며 Wikimedia Commons의 960픽셀 JPEG를 그대로 유지한다. 화면에서 크기만 조절한다. 웹 서버나 네트워크 연결 없이 폴더를 통째로 옮길 수 있다. [오프라인 검사](../../../tests/rail-album.mjs)는 폴더 안의 해시 53개와 링크 55개, 창 너비 13개, 월드 6개를 내려받은 뒤의 바이트와 화면에 그려진 높이 곡선을 확인한다.
+`artifacts/Everlight-Ground/index.html`에서 한 월드를 골라 위쪽 세 장과 그 아래의 실사 자료를 비교한다. LAVA-02를 두 구도에 사용해 18개 지점에 사진 17장이 연결된다. 사진은 원본 페이지와 저자, 라이선스를 포함하며 Wikimedia Commons의 960픽셀 JPEG를 그대로 유지한다. 화면에서 크기만 조절한다. 웹 서버나 네트워크 연결 없이 폴더를 통째로 옮길 수 있다. [오프라인 검사](../../../examples/studio/tests/rail-album.mjs)는 폴더 안의 해시 53개와 링크 55개, 창 너비 13개, 월드 6개를 내려받은 뒤의 바이트와 화면에 그려진 높이 곡선을 확인한다.
 
 세로 눈금은 여섯 월드 모두 1.5~1.9 m다. 선이 거의 평평해도 실제 이동 경로는 오르막일 수 있다. 선은 지면과 눈 사이의 간격이다. 절대적인 고도가 필요하다면 월드의 `camera[].eye[1]`을 본다.
 
@@ -111,9 +111,9 @@ node tests/rail-album.mjs
 ```sh
 for name in 03-krossa 04-stokksnes 05-landmannalaugar rainline cottongrass cloudbreak
 do
-  node scripts/sequence.mjs "artifacts/rail/$name.json" "artifacts/rail-run/$name" --mp4
+  node examples/studio/scripts/sequence.mjs "artifacts/rail/$name.json" "artifacts/rail-run/$name" --mp4
 done
-node tests/rail-film.mjs
+node examples/studio/tests/rail-film.mjs
 ```
 
-한 구간에 0~191프레임을 넣고 마지막 키는 앞의 정지 화면으로 살펴본다. [시각과 화질 검사](../../../tests/rail-film.mjs)는 원본 PNG와 월드의 해시를 대조하고 여섯 H.264 스트림을 다시 압축하지 않고 이어 붙인다. `artifacts/rail-run/ground.mp4`에서 여섯 구간은 0, 8, 16, 24, 32, 40초에 시작한다. 이어 붙인 뒤 각 표시 시각과 모든 프레임의 디코딩한 YUV 해시를 개별 영상과 비교한다. 원본 PNG와 디코딩한 RGB는 압축과 색 변환 때문에 따로 비교한다. 0, 96, 191번에서 채널 평균 절대 오차 6 미만, 99백분위 오차 32 이하가 기준이다.
+한 구간에 0~191프레임을 넣고 마지막 키는 앞의 정지 화면으로 살펴본다. [시각과 화질 검사](../../../examples/studio/tests/rail-film.mjs)는 원본 PNG와 월드의 해시를 대조하고 여섯 H.264 스트림을 다시 압축하지 않고 이어 붙인다. `artifacts/rail-run/ground.mp4`에서 여섯 구간은 0, 8, 16, 24, 32, 40초에 시작한다. 이어 붙인 뒤 각 표시 시각과 모든 프레임의 디코딩한 YUV 해시를 개별 영상과 비교한다. 원본 PNG와 디코딩한 RGB는 압축과 색 변환 때문에 따로 비교한다. 0, 96, 191번에서 채널 평균 절대 오차 6 미만, 99백분위 오차 32 이하가 기준이다.

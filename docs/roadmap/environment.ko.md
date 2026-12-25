@@ -10,7 +10,7 @@
 
 ## Assets
 
-**현재 범위** — [구조물 생성](../../src/engine/architecture.ts), [스캔 메시 패킹](../../scripts/pack-scan.ts), [가상 지오메트리 검증](../../tests/virtual-geometry.test.ts)이 있다. 모델링·리깅·외부 형식을 통합한 공통 에셋 그래프는 미확인이다.
+**현재 범위** — [구조물 생성](../../src/engine/architecture.ts), [스캔 메시 패킹](../../examples/studio/scripts/pack-scan.ts), [가상 지오메트리 검증](../../examples/studio/tests/virtual-geometry.test.ts)이 있다. 모델링·리깅·외부 형식을 통합한 공통 에셋 그래프는 미확인이다.
 
 외부 파일과 절차적 생성 결과를 같은 에셋 그래프에서 참조한다. 아래 건물 예제는 [풍화된 콘크리트](graphics.ko.md#materials)를 사용하고 같은 원형에서 거리별 메시와 충돌체를 생성한다.
 

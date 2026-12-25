@@ -1118,10 +1118,10 @@ assert.equal(JSON.parse(file.text.slice(start.offset, end.offset)).code, 'bridge
 - Studio의 입력 한도는 파일당 4 MiB이고 한 번의 검사는 12초 뒤 취소됩니다. 처음 200건의 진단을 화면에 표시합니다. **검사 중지**나 창 닫기에서도 작업을 해제합니다.
 
 ```sh
-npm run test:studio:source
-GL=1 npm run test:studio:source
+npm --prefix examples/studio run test:studio:source
+GL=1 npm --prefix examples/studio run test:studio:source
 npm run package
-ASAR=artifacts/everlight-engine-0.2.0.asar npm run test:studio:source
+ASAR=artifacts/everlight-engine-0.2.0.asar npm --prefix examples/studio run test:studio:source
 ```
 
 ### 설정과 실행 단계에서 서로 다른 오류 다루기

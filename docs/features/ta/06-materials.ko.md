@@ -35,6 +35,6 @@
 ## 수용 기준
 
 1. 백색 균일광에서 거칠기와 시야각을 바꿔 비정상적인 에너지 증가, 음수와 비유한 값을 검사한다.
-2. `npm run test:pigments`에서 색상 변경이 지형과 인스턴스를 재생성하지 않는지 확인한다. 물가의 밝기와 하이라이트 폭을 별도로 비교한다.
+2. `npm --prefix examples/studio run test:pigments`에서 색상 변경이 지형과 인스턴스를 재생성하지 않는지 확인한다. 물가의 밝기와 하이라이트 폭을 별도로 비교한다.
 
 관련 피처 · [TA-05 실사 데이터 획득](05-acquisition.ko.md) · [TA-07 지형 재질 혼합](07-blending.ko.md) · [TA-14 자연광과 간접광](14-lighting.ko.md) · [TA-23 시네마틱 카메라와 색채](23-camera.ko.md)

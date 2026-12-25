@@ -95,7 +95,7 @@ npm --prefix packages/editor run check
 npm run build:core
 npm run test:composition
 npm run test:schemas
-npm run worlds:check
+npm --prefix examples/studio run worlds:check
 npm run test:consumer
 npm --prefix packages/cli test
 npm --prefix packages/editor test

@@ -49,9 +49,9 @@ Brimvík에서 **136MiB**로 설정하면 고해상도 상시 로드에 비해 �
 
 ## 부하와 측정 범위
 
-Brimvík은 실사 원본 5개로 암반 2,927개를 배치한다. 공유 효과와 별개로 [GPU 부하 검사](../../../../tests/texture-pressure.mjs)에서는 암반 사진 두 장을 나눈 256² 색상 타일 512개를 독립된 키로 등록했다. 전부 올리면 170.67MiB인 타일을 32MiB 안에서 총 1,120회 업로드했다. 예약 최대 33,554,304바이트, Three.js 추적 최대 33,546,048바이트, 해제 후 증가분 0바이트였다. [단위 검사](../../../../tests/texture-budget.test.ts)는 서로 다른 크기의 재질 세트 512개와 지연 해제를 600프레임 동안 모사했다. 서로 다른 PBR 모델 512개를 함께 렌더링한 결과로 해석할 수는 없다.
+Brimvík은 실사 원본 5개로 암반 2,927개를 배치한다. 공유 효과와 별개로 [GPU 부하 검사](../../../../examples/studio/tests/texture-pressure.mjs)에서는 암반 사진 두 장을 나눈 256² 색상 타일 512개를 독립된 키로 등록했다. 전부 올리면 170.67MiB인 타일을 32MiB 안에서 총 1,120회 업로드했다. 예약 최대 33,554,304바이트, Three.js 추적 최대 33,546,048바이트, 해제 후 증가분 0바이트였다. [단위 검사](../../../../examples/studio/tests/texture-budget.test.ts)는 서로 다른 크기의 재질 세트 512개와 지연 해제를 600프레임 동안 모사했다. 서로 다른 PBR 모델 512개를 함께 렌더링한 결과로 해석할 수는 없다.
 
-Apple M1 Max, Chrome 159.0.8154.108, WebGPU, DPR 1에서 [같은 프레임 0–719](../../../../tests/texture-budget-entry.mjs)를 재생했다. 기본 맵 전용 검사 후 고정 → 192 → 136 → 136 → 192 → 고정 순으로 각 실행을 새 페이지에서 예열했다. 프레임마다 그리기와 통계 수집 후 GPU 큐 완료까지 기다렸다. 초당 처리량은 디스플레이 주사율을 따르는 플레이어 FPS와 구분한다. 시간은 두 실행에서 각각 구한 중앙값과 p95의 평균이다. 두 번의 결과로 작은 성능 차이에 의미를 부여하기 어렵다.
+Apple M1 Max, Chrome 159.0.8154.108, WebGPU, DPR 1에서 [같은 프레임 0–719](../../../../examples/studio/tests/texture-budget-entry.mjs)를 재생했다. 기본 맵 전용 검사 후 고정 → 192 → 136 → 136 → 192 → 고정 순으로 각 실행을 새 페이지에서 예열했다. 프레임마다 그리기와 통계 수집 후 GPU 큐 완료까지 기다렸다. 초당 처리량은 디스플레이 주사율을 따르는 플레이어 FPS와 구분한다. 시간은 두 실행에서 각각 구한 중앙값과 p95의 평균이다. 두 번의 결과로 작은 성능 차이에 의미를 부여하기 어렵다.
 
 장면 텍스처는 Three.js의 `texturesSize`로 추적한다. 스캔 평균은 기본 맵 전용 장면에서 스캔 5MiB를 뺀 366.14MiB를 공통 비용으로 보고 추정했다. 실제 장치 전체 메모리 사용량은 측정하지 않았다. 예약 최대는 해당 해상도와 경로에서의 관측값이다.
 
@@ -63,11 +63,11 @@ Apple M1 Max, Chrome 159.0.8154.108, WebGPU, DPR 1에서 [같은 프레임 0–7
 npm run build
 export NATIVE_GPU=1
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-npm run test:texture-budget
-node tests/texture-pressure.mjs
-node scripts/texture-budget-report.mjs
-npm run test:coast:player
-node tests/scan-residency.mjs --predictive
+npm --prefix examples/studio run test:texture-budget
+node examples/studio/tests/texture-pressure.mjs
+node examples/studio/scripts/texture-budget-report.mjs
+npm --prefix examples/studio run test:coast:player
+node examples/studio/tests/scan-residency.mjs --predictive
 ```
 
-[집계 스크립트](../../../../scripts/texture-budget-report.mjs)가 `docs/measurements/texture-budget.json`과 `artifacts/coast/budget/measured/index.html`을 생성한다. HTML에서 여섯 시점을 선택하고 슬라이더로 원본과 136MiB 설정을 비교할 수 있다.
+[집계 스크립트](../../../../examples/studio/scripts/texture-budget-report.mjs)가 `docs/measurements/texture-budget.json`과 `artifacts/coast/budget/measured/index.html`을 생성한다. HTML에서 여섯 시점을 선택하고 슬라이더로 원본과 136MiB 설정을 비교할 수 있다.

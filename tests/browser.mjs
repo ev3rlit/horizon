@@ -1,9 +1,17 @@
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
-export async function browserTest(callback, plugins = [], root = process.cwd(), extraArgs = []) {
+export async function browserTest(
+  callback,
+  plugins = [],
+  root = process.cwd(),
+  extraArgs = [],
+  configFile = false,
+) {
   const server = await createServer({
     root,
-    configFile: 'examples/studio/vite.config.ts',
+    configFile,
+    // Without a page of its own, Vite would scan every HTML file in the repository.
+    ...(!configFile && { optimizeDeps: { entries: ['src/engine/**/index.ts'] } }),
     plugins,
     cacheDir: 'node_modules/.vite-tests',
     server: { port: 5199, host: '127.0.0.1', hmr: plugins.length ? {} : false, open: false },

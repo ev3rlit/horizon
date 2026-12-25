@@ -23,7 +23,7 @@ Everlight의 장기 목표는 **작은 선언을 합성해 게임 전체를 표�
 
 ## 구현 현황
 
-**2026-12-19 기준, 게임 규칙을 선언하고 컴파일해 월드와 Studio에서 실행할 수 있다.** [11개 월드](../../works/)가 날씨 규칙을 공유하고, [Meridian과 Polar Relay](../../tests/composition-contact.test.ts)는 같은 발걸음 시스템을 사용한다. 반면 공격 판정에서 체력 표시와 연출까지 연결한 게임은 아직 확인하지 못했다.
+**2026-12-19 기준, 게임 규칙을 선언하고 컴파일해 월드와 Studio에서 실행할 수 있다.** [11개 월드](../../works/)가 날씨 규칙을 공유하고, [Meridian과 Polar Relay](../../examples/studio/tests/composition-contact.test.ts)는 같은 발걸음 시스템을 사용한다. 반면 공격 판정에서 체력 표시와 연출까지 연결한 게임은 아직 확인하지 못했다.
 
 | 단계 | 구현 | 부분 | 미확인 | 현재 도달한 범위 |
 | --- | ---: | ---: | ---: | --- |
@@ -69,11 +69,11 @@ Everlight의 장기 목표는 **작은 선언을 합성해 게임 전체를 표�
 | `npm run check` | 통과 | TypeScript 타입 검사 |
 | `npm test` | 400개 통과 | 기본 테스트 모음. 별도 브라우저 검사는 아래에 구분했다. |
 | `npm run test:composition` | 26개 통과 | 기본 모음 중 합성·시간 순서·접촉·리플레이·월드 연동 검사를 다시 실행했다. |
-| `npm run worlds:check` | 11개 통과 | TypeScript 월드와 배포 JSON 일치 |
+| `npm --prefix examples/studio run worlds:check` | 11개 통과 | TypeScript 월드와 배포 JSON 일치 |
 | [탐험자 리플레이](../../works/expedition.compose.yaml) | 통과 | 2.5초에 대피한 뒤 5.5초에 보온 효과 만료. 체온 40, 속도 3.2, cold 출력 1회 |
 | `npm run test:consumer` | 통과 | 임시 복사본에서 오프라인으로 코어를 패키징하고 별도 프로젝트에 설치해 예제·타입·스키마 확인 |
-| `npm run test:composition:studio` | 통과 | Chrome WebGPU에서 01-boreal의 규칙 수정·저장·실행 취소와 화면 비교. 다른 10개 월드의 Studio 동작은 이번 검사에서 제외 |
-| [프레임 파이프라인 검사](../../tests/frame-pipeline.mjs) | **실패** | WebGPU에서 00-rime 통과 후 08-romsdalen의 블룸 비활성 조건에서 중단 |
+| `npm --prefix examples/studio run test:composition:studio` | 통과 | Chrome WebGPU에서 01-boreal의 규칙 수정·저장·실행 취소와 화면 비교. 다른 10개 월드의 Studio 동작은 이번 검사에서 제외 |
+| [프레임 파이프라인 검사](../../examples/studio/tests/frame-pipeline.mjs) | **실패** | WebGPU에서 00-rime 통과 후 08-romsdalen의 블룸 비활성 조건에서 중단 |
 
 탐험자 예제는 다음 명령으로 다시 실행할 수 있다.
 
@@ -83,7 +83,7 @@ npm run -s game:inspect -- works/expedition.compose.yaml --replay=works/expediti
 
 ### 블룸 검사에서 확인한 차이
 
-[프레임 검사](../../tests/frame-pipeline.mjs)는 기본값 `world.render.bloom`을 0으로 설정하면 마지막 패스가 `resolve`일 것으로 기대한다. 그러나 [Romsdalen](../../examples/studio/works/08-romsdalen.ts)의 `stones` 지점(198프레임, 8.25초)에서는 [날씨 신호](../../works/weather.ts)를 [프레임에 더한](../../src/engine/composition/frame.ts) 최종 블룸 값이 약 0.01507이다. [렌더러](../../src/three/frame-pipeline.ts)는 이 값에 따라 `bloom-resolve`를 선택했다.
+[프레임 검사](../../examples/studio/tests/frame-pipeline.mjs)는 기본값 `world.render.bloom`을 0으로 설정하면 마지막 패스가 `resolve`일 것으로 기대한다. 그러나 [Romsdalen](../../examples/studio/works/08-romsdalen.ts)의 `stones` 지점(198프레임, 8.25초)에서는 [날씨 신호](../../works/weather.ts)를 [프레임에 더한](../../src/engine/composition/frame.ts) 최종 블룸 값이 약 0.01507이다. [렌더러](../../src/three/frame-pipeline.ts)는 이 값에 따라 `bloom-resolve`를 선택했다.
 
 **대조 실험**에서 블룸을 끄는 입력에만 `simulation.bindings`의 `render.bloom` 연결을 제외하자 WebGPU와 WebGL 2에서 두 월드 모두 통과했다. 기본값을 0으로 설정하는 경우와 최종 효과를 끄는 경우를 나눠 검사할 필요가 있다. 원본 검사는 로컬 서버 포트 충돌로 포트와 캐시 경로만 분리한 임시 복사본에서 실행했고, 대조 실험도 저장소의 테스트와 런타임을 수정하지 않고 진행했다.
 

@@ -13,7 +13,7 @@
 
 ## 첫 작업을 지금 실행한다
 
-[오류 모델의 재현 명령](../guides/architecture/error-model.ko.md#첫-구현-과제)을 실행한다. [기존 실패 테스트](../../tests/composition-lab.test.ts), [순차 실행 테스트](../../tests/composition-sequence.test.ts), [리플레이 테스트](../../tests/composition-replay.test.ts)를 읽고 `npm run test:composition`으로 기준을 측정한다.
+[오류 모델의 재현 명령](../guides/architecture/error-model.ko.md#첫-구현-과제)을 실행한다. [기존 실패 테스트](../../examples/studio/tests/composition-lab.test.ts), [순차 실행 테스트](../../tests/composition-sequence.test.ts), [리플레이 테스트](../../tests/composition-replay.test.ts)를 읽고 `npm run test:composition`으로 기준을 측정한다.
 
 `src/engine/composition/`의 `dsl.ts` → `schema.ts` → `plan.ts` → `simulation.ts` 경로를 따라간다. 입력 처리, 단계별 쓰기, 파생 값 안정화, 출력 큐, 구독자 호출과 예외 정리의 실제 순서를 확인한다. `send`와 `advanceTo` 양쪽에서 어떤 변경이 확정됐는지 추적한다. 아래 기대값을 검증하는 회귀 테스트를 추가하고 수정 전후 결과를 남긴다.
 
@@ -68,9 +68,9 @@
 | 변경 범위 | 검증 |
 | --- | --- |
 | 공통 | 관련 테스트 → `npm run check` → `npm run test:composition`. 주요 통합 시점과 최종 검증에서 `npm test` 실행 |
-| 선언·스키마·코어 | `npm run build:core`, `npm run worlds:check`, `npm run test:consumer`. 스키마 원본 변경 시 `npm run schema`로 생성하고 차이 검토 |
+| 선언·스키마·코어 | `npm run build:core`, `npm --prefix examples/studio run worlds:check`, `npm run test:consumer`. 스키마 원본 변경 시 `npm run schema`로 생성하고 차이 검토 |
 | 시뮬레이션 성능 | 같은 환경과 입력에서 변경 전후 `npm run bench:composition` 측정. 정확성 검증과 성능 수치를 분리 |
-| Studio·렌더링·Player | 변경에 맞춰 `npm run test:composition:studio`, `npm run test:frame-pipeline`, `npm run package` 후 `npm run test:player` 및 새 UI 통합 검사 |
+| Studio·렌더링·Player | 변경에 맞춰 `npm --prefix examples/studio run test:composition:studio`, `npm --prefix examples/studio run test:frame-pipeline`, `npm run package` 후 `npm --prefix examples/studio run test:player` 및 새 UI 통합 검사 |
 | 네트워크·플러그인 | 로컬 서버와 클라이언트의 상태 대조, 오류 주입, 플러그인 제거 후 동일한 코어 검사. 새 테스트의 재실행 명령 기록 |
 
 4. 기존 실패와 새 회귀를 구분한다. 테스트 약화, 기능 비활성화, 무조건 성공 처리로 실패를 숨기지 않는다. 환경 문제는 원인을 확인하고 가능한 대안을 실행한다. 실행하지 못한 경로는 미검증으로 남긴다.

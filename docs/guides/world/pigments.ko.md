@@ -83,12 +83,12 @@ Y는 선형이고 Y(V) = Y(G) = y이므로 Y(T)와 Y(C)도 y다. 문서에 저�
 
 ```sh
 npm run package:desktop
-npm run test:swatch
+npm --prefix examples/studio run test:swatch
 npx playwright install chromium
-npm run test:pigments
+npm --prefix examples/studio run test:pigments
 ```
 
-[데스크톱 검사](../../../tests/swatch-desktop.mjs)는 사진에서 직접 위치를 선택하고, 전체 이미지를 따로 디코딩한 표본과 비교한다. [렌더러 검사](../../../tests/pigment-update.mjs)는 변경 전, 편집 직후, 새로 로드한 뒤의 화면을 저장한다. 재생성 비용을 확인하기 위해 `Renderer.prepare`와 생성기 호출 수, 지표 버퍼가 바뀌었는지도 함께 기록한다.
+[데스크톱 검사](../../../examples/studio/tests/swatch-desktop.mjs)는 사진에서 직접 위치를 선택하고, 전체 이미지를 따로 디코딩한 표본과 비교한다. [렌더러 검사](../../../examples/studio/tests/pigment-update.mjs)는 변경 전, 편집 직후, 새로 로드한 뒤의 화면을 저장한다. 재생성 비용을 확인하기 위해 `Renderer.prepare`와 생성기 호출 수, 지표 버퍼가 바뀌었는지도 함께 기록한다.
 
 ### 한 번의 변경에 드는 작업량
 
@@ -115,6 +115,6 @@ npm run test:pigments
 | 전체 캔버스에 `willReadFrequently: false` | 4 / 50 |
 | 전체 캔버스에 `willReadFrequently: true` | 0 / 50 |
 
-두 번째 경로는 표본을 평균하기 전의 RGBA 바이트까지 같았다. 이 옵션은 읽기가 잦다는 브라우저 힌트로, 모든 환경의 디코더를 강제하지는 않는다. [패널](../../../examples/studio/app/ReferenceImage.tsx)과 [전체 사진 대조 검사](../../../tests/swatch-desktop.mjs) 양쪽에 같은 sRGB와 읽기 설정을 명시했다. 허용 오차는 늘리지 않았다. 다른 장치에서 같은 색으로 재생할 때는 사진의 디코딩을 다시 요구하지 않고 이미 저장한 6자리 색을 사용한다.
+두 번째 경로는 표본을 평균하기 전의 RGBA 바이트까지 같았다. 이 옵션은 읽기가 잦다는 브라우저 힌트로, 모든 환경의 디코더를 강제하지는 않는다. [패널](../../../examples/studio/app/ReferenceImage.tsx)과 [전체 사진 대조 검사](../../../examples/studio/tests/swatch-desktop.mjs) 양쪽에 같은 sRGB와 읽기 설정을 명시했다. 허용 오차는 늘리지 않았다. 다른 장치에서 같은 색으로 재생할 때는 사진의 디코딩을 다시 요구하지 않고 이미 저장한 6자리 색을 사용한다.
 
 [색 편집 구현 b838de6](https://github.com/ev3rlit/horizon/commit/b838de6fb27d83e69ee9e75fceaf19e13e625a9f)의 [독립 실행 결과](../../measurements/v0.2.0/pigments/desktop.json)에서 1,440×600 강둑의 적용 전후 RGB 차이는 평균 1.940, p99 25, 최대 33이었다. 색을 고르기만 한 상태와 실행 취소 직후는 초기 이미지와 일치했다. 다시 실행과 새 프로세스의 Player에서 `view-1`로 복귀한 결과는 편집 후 Studio PNG와 일치했다. 저장한 파일에서 바뀐 값은 `terrain.high` 한 곳과 새 북마크 하나였다.

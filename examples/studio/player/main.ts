@@ -84,7 +84,7 @@ class Player extends Viewport {
   get scanLabel() {
     if (!this.scanMode) return ''
     if(this.engine.world?.terrain.profile==='coast' && this.renderer.coastStats?.scans.some(s=>s.mode==='proxy'))
-      return '스캔 없음 · npm run build:coast 필요'
+      return '스캔 없음 · npm --prefix examples/studio run build:coast 필요'
     const label = this.renderer.backend === 'WebGPU'
       ? scanNames[this.scanMode] + '   ·   K 비교'
       : 'WebGL 2 고정 상세도'

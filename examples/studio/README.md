@@ -15,6 +15,19 @@ npm --prefix examples/studio run dev
 - [Meridian](http://127.0.0.1:5173/examples/studio/meridian.html)
 - [지형 변형 실험실](http://127.0.0.1:5173/examples/studio/deformation.html)
 
+## 명령
+
+아래처럼 실행합니다. 모든 명령은 저장소 루트를 작업 폴더로 삼으므로 경로 인자는 루트를 기준으로 적습니다.
+
+```sh
+npm --prefix examples/studio test
+npm --prefix examples/studio run build
+npm --prefix examples/studio run worlds:check
+npm --prefix examples/studio run play:geology
+```
+
+전체 목록은 [`package.json`](package.json)에 있습니다. Electron 앱은 루트에서 `npm start`와 `npm run player`로 실행합니다.
+
 ## 구성
 
 | 폴더           | 내용                                                      |
@@ -29,6 +42,8 @@ npm --prefix examples/studio run dev
 | `works/`       | 월드 11개의 TypeScript 원본                               |
 | `worlds/`      | 원본에서 만든 월드 JSON과 표고 격자                       |
 | `assets/`      | 질감, 녹음, 사진과 가공한 지형 자료                       |
+| `scripts/`     | 자료 가공, 촬영, 보고서와 오프라인 문서 제작              |
+| `tests/`       | 데모와 기존 렌더러 `src/three`의 검사와 성능 측정         |
 
 개발 서버의 루트는 저장소 루트라서 `/src/`와 `/packages/`의 엔진 소스를 그대로 불러옵니다. 빌드 결과는 `examples/studio/dist/`에 생깁니다.
 

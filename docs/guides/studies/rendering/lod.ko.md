@@ -16,17 +16,17 @@
 
 ## 1. 이미 만든 삼각형을 합칠 수 있는 조건
 
-[생성기](../../../../src/engine/adaptive.ts)는 직각 이등변삼각형을 긴 변의 중점 m에서 나눈다. 부모 (c, a, b)는 (m, c, a), (m, b, c)가 된다. [선택기](../../../../scripts/lod/selection.mjs)는 같은 순서를 거꾸로 읽어 두 자식에서 부모를 복원한다. 정점의 위치, 법선과 눈 쌓임 가중치는 모두 원본에서 읽는다. 충돌이나 수심을 계산할 때도 원본 지표를 쓴다.
+[생성기](../../../../src/engine/adaptive.ts)는 직각 이등변삼각형을 긴 변의 중점 m에서 나눈다. 부모 (c, a, b)는 (m, c, a), (m, b, c)가 된다. [선택기](../../../../examples/studio/scripts/lod/selection.mjs)는 같은 순서를 거꾸로 읽어 두 자식에서 부모를 복원한다. 정점의 위치, 법선과 눈 쌓임 가중치는 모두 원본에서 읽는다. 충돌이나 수심을 계산할 때도 원본 지표를 쓴다.
 
 부모 삼각형으로 합칠 때 지형이 얼마나 바뀌는지 측정한다. 부모의 세 꼭짓점으로 정한 평면을 `y = y₀ + gx(x − x₀) + gz(z − z₀)`라 놓고, 모든 하위 정점에서 원본 높이와의 차이를 계산한다. 촘촘한 삼각형 하나 안에서 두 지표의 차이는 일차식이므로 경계와 내부를 다시 샘플링할 필요가 없다. 꼭짓점에서 구한 절댓값 중 가장 큰 값이 보간된 표면 전체의 최대 수직 오차다.
 
 이웃의 분할을 맞추느라 한 단계 더 내려가면 자식의 평면 오차가 더 클 수도 있다. 안전하게 가지를 건너뛰기 위해 부모와 그 아래의 오차 중 최댓값 E를 부모에 적는다. E는 트리를 내려갈 때 커지지 않는다.
 
-**틈을 막는 조건.** 한 변을 공유하는 양쪽 면이 모두 가운데 정점 m을 쓰거나 둘 다 생략해야 한다. 한 쪽이라도 요구하면 m을 활성화하고, m을 만들려면 필요한 양쪽 부모의 정점도 재귀적으로 활성화한다. 원경과 닿는 중앙 지형 경계에는 모든 중점을 남긴다. [별도 검사](../../../../tests/terrain-lod.mjs)에서 방향이 반대인 변 두 개가 짝을 이루는지, 남은 외곽선의 둘레와 수평 면적이 맞는지, 원본의 각 삼각형이 합쳐진 면을 정확히 채우는지 확인한다. 작은 지형 48개 조건과 실제 고밀도 지형의 7개 구간을 검사했다.
+**틈을 막는 조건.** 한 변을 공유하는 양쪽 면이 모두 가운데 정점 m을 쓰거나 둘 다 생략해야 한다. 한 쪽이라도 요구하면 m을 활성화하고, m을 만들려면 필요한 양쪽 부모의 정점도 재귀적으로 활성화한다. 원경과 닿는 중앙 지형 경계에는 모든 중점을 남긴다. [별도 검사](../../../../examples/studio/tests/terrain-lod.mjs)에서 방향이 반대인 변 두 개가 짝을 이루는지, 남은 외곽선의 둘레와 수평 면적이 맞는지, 원본의 각 삼각형이 합쳐진 면을 정확히 채우는지 확인한다. 작은 지형 48개 조건과 실제 고밀도 지형의 7개 구간을 검사했다.
 
 ## 2. 수직 오차를 화면에서의 거리로 제한하기
 
-[경로 구간](../../../../scripts/lod/route.mjs)마다 카메라의 위치를 포함하는 구를 만든다. 구간의 길이를 t, 위치를 P₀과 P₁, 초당 속도를 V₀과 V₁이라 하자. [런타임의 Hermite 보간](../../../../src/engine/time.ts)을 베지어 곡선으로 다시 쓰면 네 제어점은 다음과 같다.
+[경로 구간](../../../../examples/studio/scripts/lod/route.mjs)마다 카메라의 위치를 포함하는 구를 만든다. 구간의 길이를 t, 위치를 P₀과 P₁, 초당 속도를 V₀과 V₁이라 하자. [런타임의 Hermite 보간](../../../../src/engine/time.ts)을 베지어 곡선으로 다시 쓰면 네 제어점은 다음과 같다.
 
 ```text
 P₀,  P₀ + t V₀/3,  P₁ − t V₁/3,  P₁
@@ -78,11 +78,11 @@ P₀,  P₀ + t V₀/3,  P₁ − t V₁/3,  P₁
 
 ```sh
 npm run build:core
-node tests/terrain-lod.mjs
-node tests/terrain-lod-ridge.mjs
-node scripts/lod/plot.mjs
+node examples/studio/tests/terrain-lod.mjs
+node examples/studio/tests/terrain-lod-ridge.mjs
+node examples/studio/scripts/lod/plot.mjs
 npx playwright install chromium
-node tests/terrain-lod-frames.mjs
+node examples/studio/tests/terrain-lod-frames.mjs
 ```
 
-[선택 수치](../../../measurements/v0.2.0/lod/selection.json), [능선 표본](../../../measurements/v0.2.0/lod/meridians.json)과 그래프를 `artifacts/lod`에 만든다. [프레임 실험](../../../../tests/terrain-lod-frames.mjs)은 테스트용 Vite 변환으로 렌더러 안의 지형 인덱스 버퍼만 복제한다. 원본에서 계산한 법선·재질·식생과 수면은 그대로 두고 그릴 인덱스 범위를 바꾼다. 소프트웨어 장치에서는 `SOFTWARE_GPU=1 GL=1 node tests/terrain-lod-frames.mjs`로 실행한다.
+[선택 수치](../../../measurements/v0.2.0/lod/selection.json), [능선 표본](../../../measurements/v0.2.0/lod/meridians.json)과 그래프를 `artifacts/lod`에 만든다. [프레임 실험](../../../../examples/studio/tests/terrain-lod-frames.mjs)은 테스트용 Vite 변환으로 렌더러 안의 지형 인덱스 버퍼만 복제한다. 원본에서 계산한 법선·재질·식생과 수면은 그대로 두고 그릴 인덱스 범위를 바꾼다. 소프트웨어 장치에서는 `SOFTWARE_GPU=1 GL=1 node examples/studio/tests/terrain-lod-frames.mjs`로 실행한다.

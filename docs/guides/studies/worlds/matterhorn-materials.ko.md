@@ -1,6 +1,6 @@
 # 마터호른 고갯길의 다중 스케일 실사 재질
 
-[거리별 수치](../../../measurements/matterhorn-materials.json) · [기존 암반 실험](matterhorn-rocks.ko.md) · [비교 코드](../../../../tests/matterhorn-rocks.mjs)
+[거리별 수치](../../../measurements/matterhorn-materials.json) · [기존 암반 실험](matterhorn-rocks.ko.md) · [비교 코드](../../../../examples/studio/tests/matterhorn-rocks.mjs)
 
 **두 암반의 전용 텍스처를 약 224MiB에서 24MiB로 줄였다.** 30cm에서 균열과 얼룩은 남지만 고유 색과 가는 결이 부드러워졌다. 2m와 10m에서 기존 화면에 대한 암반 영역의 평균 RGB 차이는 2/255 미만이었다. 산길을 걷는 장면에는 다중 스케일을, 암반에 바짝 붙어 촬영할 때는 기존 재질을 권한다. 기존 프리셋은 유지했다.
 
@@ -38,7 +38,7 @@
 | 표면 방향, 가림, 거칠기 | 2048² 법선과 1024² ARM | 1024² RGBA 한 장에 법선 XY, 가림, 거칠기 |
 | 공통 미세 무늬 | 기존 광물·자갈 필드 | 동일 |
 
-[전처리](../../../../scripts/multiscale-scans.mjs)는 2×2 원본 픽셀의 평균 휘도를 구하고 그 위치에서 512² 색상을 보간한 휘도와 비교한다. 두 값에 각각 0.001을 더한 뒤 비율의 밑이 2인 로그를 한 스톱당 16단계로 저장한다. 중립값은 128이다. [셰이더](../../../../src/three/alpine.ts)는 이 값을 배율로 되돌려 색상에 곱한다. 6~24m에서는 밝기 보정을 부드럽게 줄인다. 더 먼 곳에서는 기본 색과 표면 맵이 남는다. R8에는 색상 자체가 없으므로 아주 가는 유색 무늬는 복원할 수 없다.
+[전처리](../../../../examples/studio/scripts/multiscale-scans.mjs)는 2×2 원본 픽셀의 평균 휘도를 구하고 그 위치에서 512² 색상을 보간한 휘도와 비교한다. 두 값에 각각 0.001을 더한 뒤 비율의 밑이 2인 로그를 한 스톱당 16단계로 저장한다. 중립값은 128이다. [셰이더](../../../../src/three/alpine.ts)는 이 값을 배율로 되돌려 색상에 곱한다. 6~24m에서는 밝기 보정을 부드럽게 줄인다. 더 먼 곳에서는 기본 색과 표면 맵이 남는다. R8에는 색상 자체가 없으므로 아주 가는 유색 무늬는 복원할 수 없다.
 
 법선은 4단위, 가림과 거칠기는 8단위로 양자화했다. 이 암반의 금속성은 기존 셰이더에서 0으로 고정된다. [로더](../../../../src/three/virtual/scan-material.ts)는 두 수치 맵을 gzip에서 복원해 GPU에 올린다. 확장자를 .bin으로 둔 이유는 정적 서버의 자동 gzip 해제와 앱의 해제가 겹치지 않게 하기 위해서다. 모든 거리에 같은 텍스처를 상주시킨다. 멀어지면 밉과 밝기 가중치가 변하며 할당량은 그대로다.
 
@@ -52,12 +52,12 @@
 
 ## 재현
 
-저장소에 변환 결과가 들어 있다. 원본 JPEG로부터 재생성하려면 FFmpeg가 있는 환경에서 `npm run bake:scan-materials`를 실행한다. 검증만 하려면 아래 명령을 사용한다.
+저장소에 변환 결과가 들어 있다. 원본 JPEG로부터 재생성하려면 FFmpeg가 있는 환경에서 `npm --prefix examples/studio run bake:scan-materials`를 실행한다. 검증만 하려면 아래 명령을 사용한다.
 
 ```sh
-npm run bake:scan-materials -- --check
+npm --prefix examples/studio run bake:scan-materials -- --check
 npm run build
-npm run play:matterhorn-rocks -- --multiscale --bookmark=grain --paused
+npm --prefix examples/studio run play:matterhorn-rocks -- --multiscale --bookmark=grain --paused
 ```
 
 기존 재질은 `--multiscale` 대신 `--original-material`을 지정한다. 두 옵션을 모두 빼면 [예측 자동 전환](matterhorn-prediction.ko.md)을 사용한다. 이전 거리별 자동 전환은 `--reactive-material`로 실행한다. 플레이어를 닫고 다른 GPU 작업이 없는 상태에서 아래 비교를 실행한다.
@@ -65,8 +65,8 @@ npm run play:matterhorn-rocks -- --multiscale --bookmark=grain --paused
 ```sh
 export NATIVE_GPU=1
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-npm run test:scan-materials
-node scripts/scan-material-report.mjs
+npm --prefix examples/studio run test:scan-materials
+node examples/studio/scripts/scan-material-report.mjs
 ```
 
 `artifacts/matterhorn/pass/materials/index.html`을 열면 거리와 비교할 재질을 고르고 경계선을 움직여 무손실 화면을 대조할 수 있다. 같은 폴더의 runs.json에 개별 표본과 기기 정보가 남는다.

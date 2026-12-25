@@ -59,7 +59,7 @@ node --import tsx packages/cli/src/main.ts inspect workspace \
 | 고정 대상 삭제, 중복 ID·잘못된 참조·비정상 분할 비율 불러오기 | 누락된 대상에 대한 쓰기를 차단한다. 잘못된 배치로 기존 작업 공간이나 게임이 바뀌지 않는다. |
 | 이동·복제·닫기를 반복하고 확대 상태에서 선택 | 변환된 화면 좌표와 선택 결과가 일치한다. 구독·리스너·루프 수를 전후 비교한다. 닫힌 도구가 이벤트를 받지 않는다. |
 
-[Studio 브라우저 검사](../../../tests/composition-studio.mjs)와 [연속 편집 검사](../../../tests/generation-edits.mjs)를 참고해 전용 Playwright 검사를 만든다. 실제 클릭·입력·파일 저장·재실행 결과를 대조한다. 최초 화면, 도킹 후, 복원 후 스크린샷을 직접 확인하고 콘솔 오류와 측정 조건을 기록한다. 모형으로 확인한 동작, 실제 GPU에서 확인한 동작, 실행하지 못한 경로를 구분한다.
+[Studio 브라우저 검사](../../../examples/studio/tests/composition-studio.mjs)와 [연속 편집 검사](../../../examples/studio/tests/generation-edits.mjs)를 참고해 전용 Playwright 검사를 만든다. 실제 클릭·입력·파일 저장·재실행 결과를 대조한다. 최초 화면, 도킹 후, 복원 후 스크린샷을 직접 확인하고 콘솔 오류와 측정 조건을 기록한다. 모형으로 확인한 동작, 실제 GPU에서 확인한 동작, 실행하지 못한 경로를 구분한다.
 
 ## 6. 검증 후 이어갈 작업
 

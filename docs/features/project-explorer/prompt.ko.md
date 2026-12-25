@@ -33,7 +33,7 @@ npm --version
 | 누가 디스크에 쓰는가? | `desktop/preload.cjs`, `desktop/files.cjs`, main의 IPC 처리. 기존 JSON 전용 검사와 1 MiB 제한, 임시 파일 작성·동기화·교체를 구분한다. |
 | 문서가 언제 저장된 것으로 표시되는가? | `packages/editor/src/App.tsx`의 saveWorld, saveBoard, beforeunload, KeyS와 `host/source.ts`의 decode를 추적한다. 다운로드 요청 후 setSaved가 호출되는 흐름을 확인한다. |
 | 무엇을 재사용하는가? | `packages/editor/src/model/`의 editor, commands, registry, workspace, package와 `src/engine/authoring`, `src/engine/result`, `packages/cli/src/`의 기존 선언·진단·명령 계약을 확인한다. |
-| 어떤 시험이 실제 실행을 증명하는가? | `packages/editor/tests/roundtrip.mjs`의 브라우저 조작, `tests/launch.mjs`의 Electron 실행, `tests/desktop.mjs`의 패키지 확인, `tests/standalone.mjs`의 독립 실행 경로를 읽는다. |
+| 어떤 시험이 실제 실행을 증명하는가? | `packages/editor/tests/roundtrip.mjs`의 브라우저 조작, `tests/launch.mjs`의 Electron 실행, `tests/desktop.mjs`의 패키지 확인, `examples/studio/tests/standalone.mjs`의 독립 실행 경로를 읽는다. |
 
 ## 3. 공통 시험 프로젝트
 
@@ -106,10 +106,10 @@ npm --prefix packages/editor run test:roundtrip
 npm --prefix packages/cli run check
 npm --prefix packages/cli test
 npm run build
-npm run smoke
-npm run test:player
+npm --prefix examples/studio run smoke
+npm --prefix examples/studio run test:player
 npm run package:desktop
-npm run test:desktop
+npm --prefix examples/studio run test:desktop
 ```
 
 브라우저와 Electron, 개발과 독립 앱, WebGPU와 WebGL 2, 실제 GPU와 소프트웨어 실행을 구분한다. 요청한 옵션과 실제 선택된 백엔드를 함께 기록한다. 실행할 수 없는 환경은 이유와 재현 명령을 남긴다. 성능 주장은 실제 측정값에 한정한다.

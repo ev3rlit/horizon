@@ -149,8 +149,8 @@ npm run -s game-data -- schema validate --config works/data/game-data.yaml --for
 npm run -s game-data -- validate --config works/data/game-data.yaml --scope data --format json
 npm run data:build
 npm run -s game:inspect -- works/data/catalog.json --query=works/data/romsdalen.query.yaml
-npm run worlds:compose
-npm run worlds:check
+npm --prefix examples/studio run worlds:compose
+npm --prefix examples/studio run worlds:check
 ```
 
 다른 프로젝트에서 Core tarball을 설치했다면 `npm exec -- everlight-data bundle --config game-data.yaml --output catalog.json`을 실행합니다. 경로는 명령을 실행하는 프로젝트 기준입니다. 설치 시 스크립트를 실행하지 않습니다. 데이터 출력을 만들 때만 Go 코드를 빌드합니다.
@@ -191,7 +191,7 @@ fmt.Println(front.Id(), db.Brushes().MustGet("boot").Strokes().Len())
 ```sh
 npm run data:build
 npm run -s game:inspect -- works/deformation.compose.yaml --replay=works/deformation.replay.json --trace
-npm run demo:deformation
+npm --prefix examples/studio run demo:deformation
 ```
 
 위 리플레이는 부츠로 450 N을 가한 다음 힘을 790 N으로 바꿉니다. 타이어가 0.44 m를 0.88 m/s로 이동하면 `tire.contactTime`은 0.5초입니다. 그 뒤 누름판을 0.1초 누릅니다. 힘과 시간은 같은 시뮬레이션에서 계산합니다. 실제 실험실은 이 결과에 위치와 접촉 형상을 더해 세 지면을 각각 변형합니다. 부츠의 `dwell`을 `150ms`로 바꾸면 부츠를 한 번 누르는 시간만 달라집니다.
