@@ -20,6 +20,7 @@ import {
 import { optimizationSettings, type OptimizationSettings } from './optimization.js'
 import { collectDefinitions } from './assembly.js'
 import { storedValues } from './data.js'
+import { Relink, revisable, type RelinkReason, type RevisableLayout, type Revision } from './revision.js'
 import { editInputs, type FieldSource, type FieldDescription } from './model.js'
 import { nextStream, sampleStream, startStream } from '../random.js'
 import {
@@ -36,6 +37,7 @@ import { canonical } from '../interval.js'
 import {
   changes,
   restructure,
+  draftEdit,
   type EditReport,
   type StructuralChange,
   type EntityHandle,
@@ -53,6 +55,7 @@ export type { EffectChange } from './modifiers.js'
 import { readSnapshot, unpack, type Snapshot } from './snapshot.js'
 export { snapshotSchema, type Snapshot } from './snapshot.js'
 import type { Part } from './dsl.js'
+import type { EventMessage } from './batch.js'
 import {
   saveFlow,
   restoreFlow,
@@ -239,13 +242,7 @@ export function restoreGame(
     optimizationSettings(options.optimizations),
     collection(options.telemetry),
   )
-  freeze(layout.description)
-  return Simulation.from(
-    layout,
-    saved,
-    observers,
-    linkProcessors(layout.ir, layout.description, options.processors),
-  )
+  return Simulation.from(layout, saved, observers, linkProcessors(layout, options.processors))
 }
 export const restoreGameResult = (snapshot: unknown, observers?: Observers, options?: CompileOptions) =>
   attempt(() => restoreGame(snapshot, observers, options), 'validation', 'snapshot.invalid')
@@ -320,7 +317,7 @@ export function createGameCompiler() {
 }
 function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
   const { ir } = layout
-  const processors = linkProcessors(ir, layout.description, options.processors)
+  const processors = linkProcessors(layout, options.processors)
   const compileOptions = {
     processors: options.processors?.slice(),
     algebra: options.algebra,
@@ -351,7 +348,9 @@ function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
   }
   return Object.freeze({
     ir,
-    graph: freeze(layout.description),
+    get graph() {
+      return layout.description
+    },
     processors: processorDependencies(processors),
     ...observations(layout),
     explain: (query?: ExplanationOptions) => explainPlan(layout, query),
@@ -362,16 +361,22 @@ function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
     sourceOf: (ref: Ref) => {
       const field = layout.sources.get(keyOf(ref))
       if (!field) return
-      const { schema, initial, ...source } = field
+      const { schema, initial, ...source } = layout.place(field)
       return freeze(source)
     },
     fields(entity: string) {
-      return freeze(layout.fieldTable.get(entity) ?? [])
+      return freeze(layout.fieldsOf(entity))
     },
     withInitial(...parts: Part<InitialChange>[]) {
       checkTree(parts)
       const updates = initialChangeSchema.array().min(1).parse(parts.flat())
-      return compileGame(editInputs(ir, layout.sources, updates), compileOptions)
+      let revised: Game
+      try {
+        revised = editInputs(ir, layout.sources, updates)
+      } catch (error) {
+        throw located(layout, error)
+      }
+      return compileGame(revised, compileOptions)
     },
     ...routes,
     checkDuration,
@@ -394,6 +399,27 @@ function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
   })
 }
 
+/** Above every rank. A small integer keeps the propagation bounds unboxed. */
+const noStep = 2 ** 30 - 1
+/** Compiled sources name rows. Diagnostics name entities in document order. */
+function located(layout: Layout, error: unknown) {
+  if (!(error instanceof EngineFault)) return error
+  const data = layout.place(error.data)
+  return data === error.data ? error : new EngineFault(data)
+}
+
+type Edited = {
+  columns: Map<number, { value: number; cause: string }>
+  latches: Map<number, number>
+}
+/** What the rules of an edit produced, held back until it is accepted. */
+type Played = {
+  outputs: Output[]
+  lives: EffectChange[]
+  decisions: Decision[]
+  errors: EngineIssue[]
+}
+type Undo = { slot: number; base: number; value: number; cause: string; previous: boolean }
 /** One private state store per run. Compiled code and the graph are shareable. */
 class Simulation {
   private partitions?: Partitions
@@ -408,6 +434,12 @@ class Simulation {
     if (!this.partitions) throw new EngineFault(issue('processor.sample'))
     return this.partitions.sample(signal)
   }
+  // The arrays of the plan that every propagation reads. An edit rebinds them.
+  private steps!: Layout['steps']
+  private sequence!: Layout['sequence']
+  private positions!: Layout['positions']
+  private dependents!: Layout['dependents']
+  private names!: Layout['names']
   private base: Float64Array
   private readonly ctx: Context
   private schedule: Scheduler<Resume>
@@ -442,7 +474,7 @@ class Simulation {
   private failures = new ParallelFailures()
   private staging = false
   private readonly diagnostics: EngineIssue[] = []
-  private earliest = Infinity
+  private earliest = noStep
   private latest = -1
   // The heap may move in either direction. Cache only replay and expiry
   // times so replacing the earliest alarm cannot leave a stale wake-up.
@@ -460,8 +492,12 @@ class Simulation {
   private cursor = 0
   private seed: number
   private atomicDepth = 0
+  private savepoint?: { slots: Undo[]; edges: number[] }
   private revision = 1
   private data = new Map<string, StoredChange>()
+  /** First value of every column and latch that an edit in progress changed. */
+  private edited?: Edited
+  private readonly structural = { revised: 0, relinked: {} as Partial<Record<RelinkReason, number>> }
   private generations: Map<string, number>
   private births: Uint32Array
 
@@ -478,25 +514,27 @@ class Simulation {
     }
     this.seed = canonical(options.seed ?? 0)
     if (!Number.isInteger(this.seed) || this.seed < 0 || this.seed > 0xffffffff) invalidSeed()
+    this.bind(layout)
     this.base = layout.initial.slice()
-    this.ctx = { values: layout.initial.slice(), tick: 0, payload: 0 }
-    if (layout.collection.level !== 'off') this.ctx.recorder = new Recorder(layout.collection)
+    this.ctx = { values: layout.initial.slice(), links: [], tick: 0, payload: 0 }
+    if (layout.collection.level !== 'off')
+      this.ctx.recorder = new Recorder(layout.collection, (path) => this.layout.place(path))
     this.schedule = new Scheduler(layout.timers)
     if (inputs.length) this.wake = ticks(inputs[0].at)
-    this.dirty = new Uint8Array(layout.steps.length)
+    this.dirty = new Uint8Array(layout.sequence.length)
     this.edges = new Uint8Array(layout.steps.length)
     this.causes = layout.names.slice()
     this.births = new Uint32Array(layout.names.length).fill(this.revision)
-    this.generations = new Map(layout.ir.entities.map((e) => [e.id, this.revision]))
+    this.generations = new Map(layout.entities.map((row) => [row.entity.id, this.revision]))
     if (restoring) return
-    this.initializeFields()
-    if (processors.length) this.partitions = new Partitions(this, processors, options.onNotice)
     try {
+      this.initializeFields()
+      if (processors.length) this.partitions = new Partitions(this, processors, options.onNotice)
       this.initialize()
       this.ctx.recorder?.finish(0, true)
     } catch (error) {
       this.partitions?.dispose()
-      throw error
+      throw located(layout, error)
     }
   }
   static from(
@@ -511,24 +549,31 @@ class Simulation {
     )
       throw new EngineFault(issue('snapshot.processor', { phase: 'validation', path: ['processors'] }))
     const parts = unpack(layout, s)
+    const slots = layout.canonical
     const run = new Simulation(layout, { ...observers, seed: s.seed }, s.inputs, true, processors)
     run.ctx.tick = canonical(s.tick)
     run.revision = s.revision
     if (s.data) run.data = storedValues(layout, s.data)
     run.generations = parts.generations
-    run.births.set(s.births)
-    run.base.set(s.base)
-    run.ctx.values.set(s.base)
+    for (let i = 0; i < slots.length; i++) {
+      const slot = slots[i]
+      run.births[slot] = s.births[i]
+      run.base[slot] = run.ctx.values[slot] = s.base[i]
+    }
     run.cursor = s.cursor
     run.streams = parts.streams
     run.modifiers = parts.modifiers
     run.modifierCount = parts.count
     run.schedule = new Scheduler<Resume>(parts.timers)
     for (const { due, resume } of parts.pending) run.schedule.defer(due, resume)
-    for (const slot of run.modifiers.keys()) run.refresh(slot, '$restore')
-    run.initialize(parts.checkDeadlines)
+    try {
+      for (const slot of run.modifiers.keys()) run.refresh(slot, '$restore')
+      run.initialize(parts.checkDeadlines)
+    } catch (error) {
+      throw located(layout, error)
+    }
     run.ctx.recorder?.reset('restore')
-    run.causes = s.causes
+    for (let i = 0; i < slots.length; i++) run.causes[slots[i]] = s.causes[i]
     run.findNext()
     if (processors.length)
       run.partitions = new Partitions(
@@ -548,6 +593,9 @@ class Simulation {
   snapshot(): Snapshot {
     this.begin()
     try {
+      const slots = this.layout.canonical
+      const dense = new Map<number, number>()
+      if (this.modifiers.size) for (let i = 0; i < slots.length; i++) dense.set(slots[i], i)
       return freeze<Snapshot>({
         kind: 'everlight.snapshot',
         version: 1,
@@ -559,12 +607,12 @@ class Simulation {
         cursor: this.cursor,
         revision: this.revision,
         generations: this.ir.entities.map((e) => this.generations.get(e.id)!),
-        births: [...this.births],
-        base: [...this.base],
+        births: Array.from(slots, (slot) => this.births[slot]),
+        base: Array.from(slots, (slot) => this.base[slot]),
         ...(this.data.size && { data: [...this.data.values()] }),
-        causes: [...this.causes],
+        causes: Array.from(slots, (slot) => this.causes[slot]),
         modifiers: Array.from(this.modifiers, ([slot, layers]) => ({
-          slot,
+          slot: dense.get(slot)!,
           layers: layers.map((m) => ({ ...m })),
         })),
         streams: Array.from(this.streams, ([rule, state]) => ({ rule, state })),
@@ -648,9 +696,10 @@ class Simulation {
     }
   }
   private initialize(verify?: (values: Float64Array) => void) {
-    this.dirty.fill(1)
+    const { sequence } = this.layout
+    for (let i = 0; i < sequence.length; i++) this.dirty[i] = Number(sequence[i] >= 0)
     this.earliest = 0
-    this.latest = this.dirty.length - 1
+    this.latest = sequence.length - 1
     this.settle(true)
     if (!this.atomicDepth) this.layout.validate(this.ctx)
     verify?.(this.ctx.values)
@@ -670,7 +719,7 @@ class Simulation {
       throw new EngineFault(
         issue('schedule.deadline', {
           kind: 'rejection',
-          path: this.layout.deadlines.get(slot)!,
+          path: this.layout.place(this.layout.deadlineOf(slot)!),
           context: { target: this.layout.names[slot], value },
           message: '예약 시각은 음수가 아닌 안전한 정수 마이크로초여야 합니다.',
         }),
@@ -695,6 +744,10 @@ class Simulation {
   }
   get graph() {
     return this.layout.description
+  }
+  /** Changes with every structural edit, without expanding the graph. */
+  get structure(): object {
+    return this.layout.token
   }
   handle(id: string): EntityHandle {
     this.usable()
@@ -789,7 +842,7 @@ class Simulation {
   }
   fields(entity: string): readonly FieldDescription[] {
     this.usable()
-    return freeze(this.layout.fieldTable.get(entity) ?? [])
+    return freeze(this.layout.fieldsOf(entity))
   }
   relations(entity: string, role: string, reverse = false) {
     this.usable()
@@ -834,7 +887,7 @@ class Simulation {
   }
   select(id: string) {
     this.usable()
-    const run = this.layout.queries.get(id)
+    const run = this.layout.query(id)
     if (!run) throw new EngineFault(issue('query.missing', { kind: 'rejection', context: { id } }))
     return run(this.ctx)
   }
@@ -867,8 +920,8 @@ class Simulation {
   storage() {
     this.usable()
     return {
-      entities: this.layout.ir.entities.length,
-      fields: this.ctx.values.length,
+      entities: this.layout.entities.length,
+      fields: this.layout.canonical.length,
       bytes:
         this.base.byteLength +
         this.ctx.values.byteLength +
@@ -879,14 +932,14 @@ class Simulation {
   }
 
   inspect() {
-    const { names } = this.layout
+    const { names, canonical: slots } = this.layout
     const due = this.due
     return {
       time: this.time,
       waiting: this.schedule.waiting,
       next: Number.isFinite(due) ? due / 1e6 : null,
-      values: Object.fromEntries(names.map((name, i) => [name, this.ctx.values[i]])),
-      causes: Object.fromEntries(names.map((name, i) => [name, this.causes[i]])),
+      values: Object.fromEntries(Array.from(slots, (i) => [names[i], this.ctx.values[i]])),
+      causes: Object.fromEntries(Array.from(slots, (i) => [names[i], this.causes[i]])),
       boosts: [...this.modifiers].flatMap(([slot, list]) =>
         list.map((m) => ({
           target: names[slot],
@@ -903,6 +956,313 @@ class Simulation {
     }
   }
 
+  /** How many edits changed the running plan, and why others linked it again. */
+  structuralWork() {
+    return freeze({ revised: this.structural.revised, relinked: { ...this.structural.relinked } })
+  }
+
+  /** Change only the rows a batch touches. Undefined means that the batch needs
+   * the full linker, which also reports the exact problem of a refused edit. */
+  private revise(batch: readonly StructuralChange[]): EditReport | undefined {
+    try {
+      const report = this.reviseRows(batch)
+      this.structural.revised++
+      return report
+    } catch (error) {
+      if (!(error instanceof Relink)) throw error
+      const { relinked } = this.structural
+      relinked[error.reason] = (relinked[error.reason] ?? 0) + 1
+    }
+  }
+  private revisablePlan() {
+    if ('revise' in this.layout) return this.layout as RevisableLayout
+    if (!this.layout.compact) throw new Relink('unsupported')
+    const layout = revisable(this.layout)
+    this.bind(layout)
+    // The private copy keeps every slot and step, with gaps between the steps.
+    this.dirty = new Uint8Array(layout.sequence.length)
+    return layout
+  }
+  private reviseRows(batch: readonly StructuralChange[]): EditReport {
+    const now = this.tick
+    if (this.processors.some(({ plan }) => plan.validateStructure)) throw new Relink('processor')
+    const { events, spawned, despawned, delta } = draftEdit(this.layout, batch, this.revision)
+    if (this.revision >= 0xffffffff) throw new Relink('refused')
+    for (const { plan } of this.processors)
+      for (const { signal } of plan.samples ?? [])
+        if (spawned.has(signal.entity!)) throw new Relink('refused')
+    const layout = this.revisablePlan()
+    const revision = layout.revise(delta)
+    // Work that is due now, and the events of the batch, run inside the edit.
+    const playing =
+      events.length > 0 ||
+      this.schedule.due <= now ||
+      this.wake <= now ||
+      revision.rows.some(({ timers }) =>
+        timers.some(({ first, action }) => first <= 0 && !revision.rebound.has(action.id)),
+      )
+    // A stored value can name an entity, so check survivors after a removal.
+    const affected = despawned.size || delta.reset.size || batch.some((op) => op.kind === 'store')
+    const retained = (key: string) => {
+      const [entity, component] = key.split('.', 2)
+      return layout.stored.has(key) && !spawned.has(entity) && !delta.reset.has(entity + '.' + component)
+    }
+    const restore = this.checkpoint(playing)
+    const edited: Edited = (this.edited = { columns: new Map(), latches: new Map() })
+    const { modifiers, schedule } = this
+    const { recorder } = this.ctx
+    try {
+      this.checkReplay(layout, despawned)
+      const data = affected ? storedValues(layout, batch, this.data, retained) : this.data
+      this.ctx.recorder = undefined
+      this.waveStart = this.pendingDeadlines = undefined
+      const alarms = this.stageRows(layout, revision, edited)
+      const waits = schedule.waits()
+      // Gameplay resumes copies, so a refused edit still owns the originals.
+      const flow =
+        waits.length && (playing || revision.ended.size || revision.rebound.size)
+          ? saveFlow(waits, (id) => !revision.ended.has(id))
+          : undefined
+      const pending = flow && restoreFlow(layout, flow, now)
+      if (playing) this.schedule = schedule.copyTimers()
+      this.data = data
+      this.previous.clear()
+      this.traces.length = 0
+      this.installRows(layout, revision, alarms, pending)
+      this.revision++
+      for (const id of despawned) this.generations.delete(id)
+      for (const id of spawned) this.generations.set(id, this.revision)
+      const played = playing ? this.play(events) : undefined
+      this.ctx.recorder = recorder
+      this.collectChanges(revision, edited, modifiers, played)
+      revision.commit()
+      this.ctx.recorder?.reset('edit')
+      this.entityChanges?.edit(batch, spawned, despawned)
+      return freeze({
+        generation: this.revision,
+        spawned: [...spawned],
+        despawned: [...despawned],
+        cancelledWaits: flow ? waits.length - flow.waits.length : 0,
+      })
+    } catch (error) {
+      for (const [slot, { value, cause }] of edited.columns) {
+        this.ctx.values[slot] = value
+        this.causes[slot] = cause
+      }
+      for (const [step, latch] of edited.latches) this.edges[step] = latch
+      restore()
+      revision.rollback()
+      this.bind(layout)
+      throw new Relink(error instanceof EngineFault ? 'refused' : 'fault', error)
+    } finally {
+      this.edited = undefined
+      this.ctx.payload = 0
+    }
+  }
+  private reserve() {
+    const { names, steps, sequence } = this.layout
+    const grow = <T extends Float64Array | Uint32Array | Uint8Array>(list: T, size: number): T => {
+      if (list.length >= size) return list
+      const next = new (list.constructor as new (size: number) => T)(
+        Math.max(size, list.length + (list.length >> 1)),
+      )
+      next.set(list)
+      return next
+    }
+    this.base = grow(this.base, names.length)
+    this.ctx.values = grow(this.ctx.values, names.length)
+    this.births = grow(this.births, names.length)
+    this.edges = grow(this.edges, steps.length)
+    this.dirty = grow(this.dirty, sequence.length)
+    this.bind(this.layout)
+  }
+  /** Prepare to return to this exact state. Structural work logs the few
+   * columns it changes. Only an edit that runs rules has to copy all of them. */
+  private checkpoint(playing: boolean) {
+    this.reserve()
+    const { modifiers, modifierCount, waveStart, pendingDeadlines, wake, data, revision } = this
+    const { base, births, edges, causes, streams, generations, schedule, cursor } = this
+    const { values, recorder } = this.ctx
+    if (playing) {
+      this.base = base.slice()
+      this.births = births.slice()
+      this.edges = edges.slice()
+      this.causes = causes.slice()
+      this.streams = new Map(streams)
+      this.generations = new Map(generations)
+      this.ctx.values = values.slice()
+    }
+    return () => {
+      Object.assign(this, { modifiers, modifierCount, waveStart, pendingDeadlines, wake, data })
+      Object.assign(this, { base, births, edges, causes, streams, generations, schedule, cursor })
+      Object.assign(this.ctx, { values, recorder })
+      this.revision = revision
+      this.stopped = undefined
+      this.previous.clear()
+      this.traces.length = this.lifecycle.length = this.outputs.length = 0
+      this.decisions.length = this.diagnostics.length = 0
+      this.dirty.fill(0)
+      this.earliest = noStep
+      this.latest = -1
+    }
+  }
+  private checkReplay(layout: Layout, despawned: ReadonlySet<string>) {
+    for (let i = this.cursor; i < this.inputs.length; i++) {
+      const { event, entity, value } = this.inputs[i]
+      const actions = layout.actionsFor(event, entity)
+      if (
+        (entity && despawned.has(entity)) ||
+        !actions ||
+        invalidValue(actions[0].fields, value) !== undefined
+      )
+        throw new EngineFault(issue('ecs.replayTarget', { kind: 'rejection', path: ['inputs', i] }))
+    }
+  }
+  /** Give new columns their values and settle what depends on them. Returns
+   * the columns whose alarms have to follow. */
+  private stageRows(layout: RevisableLayout, revision: Revision, edited: Edited) {
+    const { rows, fresh, released, ended, initializers } = revision
+    for (const slot of fresh) {
+      this.births[slot] = this.revision + 1
+      this.base[slot] = this.ctx.values[slot] = layout.initial[slot]
+      this.causes[slot] = layout.names[slot]
+    }
+    for (const row of rows) for (const step of row.steps) this.edges[step] = 0
+    const kept: [number, Modifier[]][] = []
+    const shortened: number[] = []
+    for (const [slot, layers] of this.modifiers) {
+      const gone = released.has(slot)
+      const active = gone ? [] : layers.filter((m) => m.targetOwned || !ended.has(m.rule))
+      this.modifierCount -= layers.length - active.length
+      if (active.length) kept.push([slot, active])
+      if (!gone && active.length !== layers.length) shortened.push(slot)
+    }
+    // A full link collects the layers column by column.
+    this.modifiers = new Map(kept.sort((a, b) => layout.compareSlots(a[0], b[0])))
+    for (const slot of shortened) this.refresh(slot, '$structure')
+    for (const { name, slot, compute } of initializers)
+      if (fresh.has(slot)) this.base[slot] = this.ctx.values[slot] = finite(compute(this.ctx), name)
+    for (const row of rows) this.mark(row.steps)
+    this.settle(true)
+    const own = new Set(rows.flatMap((row) => row.slots))
+    const alarms = new Set<number>()
+    let contained = true
+    for (const slot of edited.columns.keys()) {
+      if (!own.has(slot)) contained = false
+      if (layout.deadlines.has(slot)) alarms.add(slot)
+    }
+    if (contained) layout.validateRows(this.ctx, rows)
+    else layout.validate(this.ctx)
+    for (const row of rows)
+      for (const { deadline } of row.timers) if (deadline !== undefined) alarms.add(deadline)
+    for (const slot of alarms) this.validateDeadline(slot, this.ctx.values[slot])
+    return alarms
+  }
+  /** Follow the rules that ended, started or were compiled again. */
+  private installRows(
+    layout: RevisableLayout,
+    { rows, ended, rebound }: Revision,
+    alarms: ReadonlySet<number>,
+    pending: ReturnType<typeof restoreFlow> | undefined,
+  ) {
+    const { schedule } = this
+    for (const rule of ended) {
+      schedule.remove(rule)
+      this.streams.delete(rule)
+    }
+    for (const row of rows)
+      for (const timer of row.timers) {
+        if (rebound.has(timer.action.id)) schedule.rebind(timer)
+        else schedule.add(timer, this.tick)
+      }
+    for (const slot of alarms) schedule.arm(slot, this.ctx.values[slot], this.tick, true)
+    if (pending) {
+      schedule.cancel(() => true)
+      for (const { due, resume } of pending) schedule.defer(due, resume)
+    }
+    this.waveStart = layout.observedChanges.size ? new Map() : undefined
+    this.pendingDeadlines = layout.deadlines.size ? new Map() : undefined
+    this.findNext()
+  }
+  /** Run the batch without letting any observer see it yet. */
+  private play(events: readonly EventMessage[]): Played {
+    const played: Played = { outputs: [], lives: [], decisions: [], errors: [] }
+    const { options, publishTo, partitions, listeners, entityChanges } = this
+    const { onEffect, onDecision, onError } = options
+    this.options = {
+      onEffect:
+        onEffect || publishTo || this.layout.collection.level !== 'off'
+          ? (e) => played.lives.push(e)
+          : undefined,
+      onEmit: (o) => played.outputs.push(o),
+      onDecision: onDecision ? (d) => played.decisions.push(d) : undefined,
+      onError: onError ? (e) => played.errors.push(e) : undefined,
+    }
+    this.publishTo = this.partitions = this.entityChanges = undefined
+    this.listeners = new Map()
+    this.active = false
+    this.atomicDepth++
+    try {
+      this.advanceToTick(this.tick)
+      for (const input of events) this.send(input.event, input.value, input.entity)
+    } finally {
+      this.atomicDepth--
+      this.active = true
+      this.options = options
+      this.publishTo = publishTo
+      this.partitions = partitions
+      this.listeners = listeners
+      this.entityChanges = entityChanges
+    }
+    // Check combined invariants only after the ordinary game inputs.
+    this.layout.validate(this.ctx)
+    if (played.outputs.length) this.partitions?.project(this.tick, played.outputs)
+    return played
+  }
+  /** Queue what observers learn about the edit. Names of ended columns are
+   * still known here. */
+  private collectChanges(
+    { fresh, released, ended }: Revision,
+    { columns }: Edited,
+    modifiers: ReadonlyMap<number, Modifier[]>,
+    played?: Played,
+  ) {
+    const { names, compareSlots } = this.layout
+    const changed = [...columns].filter(
+      ([slot, { value }]) => !fresh.has(slot) && !released.has(slot) && this.ctx.values[slot] !== value,
+    )
+    for (const [slot, { value: before }] of changed.sort((a, b) => compareSlots(a[0], b[0]))) {
+      const target = names[slot]
+      const after = this.ctx.values[slot]
+      if (this.listeners.has(slot) || this.entityChanges?.observes(target))
+        this.previous.set(slot, before)
+      if (this.options.onChange)
+        this.traces.push({ time: this.time, target, before, after, rule: '$structure' })
+    }
+    if (this.options.onEffect || this.publishTo || this.ctx.recorder) {
+      for (const [slot, layers] of modifiers)
+        for (const m of layers) {
+          if (released.has(slot)) notify(this.lifecycle, 'targetRemoved', this.time, names[slot], m)
+          else if (!m.targetOwned && ended.has(m.rule))
+            notify(this.lifecycle, 'ownerRemoved', this.time, names[slot], m)
+        }
+      for (const change of played?.lives ?? []) this.lifecycle.push(change)
+    }
+    if (played) {
+      this.outputs = played.outputs
+      for (const decision of played.decisions) this.decisions.push(decision)
+      for (const error of played.errors) this.diagnostics.push(error)
+    }
+    // No registrations are released until the entire candidate is valid.
+    if (this.listeners.size)
+      for (const slot of released) {
+        const group = this.listeners.get(slot)
+        if (!group) continue
+        for (const stop of group.values()) stop()
+        this.listeners.delete(slot)
+      }
+  }
+
   /** Structural edits are cold-path commands. Build a candidate, rebind the
    * suspended graph by identity, then swap the plan once at a safe point. */
   edit(...parts: Part<StructuralChange>[]) {
@@ -912,12 +1272,18 @@ class Simulation {
         let committed = false
         try {
           const batch = changes(...parts)
+          const revised = this.revise(batch)
+          if (revised) {
+            committed = true
+            this.flush()
+            return revised
+          }
           const { layout, spawned, despawned, retained, rules, events } = restructure(
             this.layout,
             batch,
             this.revision,
           )
-          validateProcessorLinks(layout.ir, layout.description, this.processors)
+          validateProcessorLinks(layout, this.processors)
           for (let i = this.cursor; i < this.inputs.length; i++) {
             const { event, entity, value } = this.inputs[i]
             const actions = layout.actionsFor(event, entity)
@@ -958,7 +1324,8 @@ class Simulation {
           for (const id of next.generations.keys())
             next.generations.set(id, spawned.has(id) ? next.revision : this.generations.get(id)!)
           next.births.fill(next.revision)
-          for (const [key, slot] of layout.slots) {
+          for (const slot of layout.canonical) {
+            const key = layout.names[slot]
             if (!retained(key)) continue
             const previous = this.layout.slots.get(key)!
             next.births[slot] = this.births[previous]
@@ -1006,7 +1373,8 @@ class Simulation {
           next.atomicDepth--
           layout.validate(next.ctx)
           if (outputs.length) this.partitions?.project(this.tick, outputs)
-          for (const [key, slot] of layout.slots) {
+          for (const slot of layout.canonical) {
+            const key = layout.names[slot]
             if (!retained(key)) continue
             const previous = this.layout.slots.get(key)!
             const list = this.listeners.get(previous)
@@ -1047,11 +1415,10 @@ class Simulation {
             cancelledWaits,
           })
         } catch (error) {
-          if (!committed && error instanceof EngineFault)
-            throw new EngineFault({
-              ...error.data,
-              context: { ...error.data.context, committed: false },
-            })
+          if (!committed && error instanceof EngineFault) {
+            const data = this.layout.place(error.data)
+            throw new EngineFault({ ...data, context: { ...data.context, committed: false } })
+          }
           throw error
         } finally {
           this.end()
@@ -1063,7 +1430,7 @@ class Simulation {
   }
 
   private adopt(next: Simulation) {
-    this.layout = next.layout
+    this.bind(next.layout)
     this.data = next.data
     this.generations = next.generations
     this.revision = next.revision
@@ -1077,7 +1444,7 @@ class Simulation {
     this.pendingDeadlines = next.pendingDeadlines
     this.waveStart = next.waveStart
     this.dirty = next.dirty
-    this.earliest = Infinity
+    this.earliest = noStep
     this.latest = -1
     this.edges = next.edges
     this.causes = next.causes
@@ -1090,18 +1457,27 @@ class Simulation {
     this.seed = next.seed
   }
 
-  private mark(indices: number[]) {
+  private bind(layout: Layout) {
+    this.layout = layout
+    this.steps = layout.steps
+    this.sequence = layout.sequence
+    this.positions = layout.positions
+    this.dependents = layout.dependents
+    this.names = layout.names
+  }
+  private mark(indices: readonly number[]) {
+    const { positions } = this
     for (let index = 0; index < indices.length; index++) {
-      const i = indices[index]
+      const i = positions[indices[index]]
       this.dirty[i] = 1
-      this.earliest = Math.min(this.earliest, i)
-      this.latest = Math.max(this.latest, i)
+      if (i < this.earliest) this.earliest = i
+      if (i > this.latest) this.latest = i
     }
   }
   private publish(slot: number, after: number, rule: string) {
     const before = this.ctx.values[slot]
     if (before === after) return
-    const target = this.layout.names[slot]
+    const target = this.names[slot]
     if (this.waveStart && this.layout.observedChanges.has(slot) && !this.waveStart.has(slot))
       this.waveStart.set(slot, before)
     if (this.pendingDeadlines && this.layout.deadlines.has(slot)) {
@@ -1109,34 +1485,38 @@ class Simulation {
       if (!this.pendingDeadlines.has(slot)) this.pendingDeadlines.set(slot, before)
     }
     after = finite(after, target)
+    if (this.edited && !this.edited.columns.has(slot))
+      this.edited.columns.set(slot, { value: before, cause: this.causes[slot] })
     this.ctx.values[slot] = after
     this.causes[slot] = rule
     this.ctx.recorder?.note(
       { kind: 'change', target, before, after },
-      this.layout.actions.get(rule)?.path ?? this.layout.tracePaths?.get(target),
+      this.layout.actions.get(rule)?.path ?? this.layout.tracePath(target),
       rule,
     )
     if ((this.listeners.has(slot) || this.entityChanges?.observes(target)) && !this.previous.has(slot))
       this.previous.set(slot, before)
     if (this.options.onChange) this.traces.push({ time: this.time, target, before, after, rule })
-    const dependents = this.layout.dependents[slot]
+    const dependents = this.dependents[slot]
     if (dependents.length) this.mark(dependents)
   }
   private settle(initial = false) {
     // Downstream reactions always have a higher rank. A diamond therefore
     // observes both updated inputs and executes once per change set.
+    const { sequence, steps } = this
     for (let i = this.earliest; i <= this.latest; i++) {
       if (!this.dirty[i]) continue
       this.dirty[i] = 0
-      const step = this.layout.steps[i]
+      const id = sequence[i]
+      const step = steps[id]
       if (step.kind === 'derive') {
         if (this.ctx.recorder) {
           const id = this.layout.names[step.slot]
-          this.ctx.recorder.enter(id, this.layout.tracePaths?.get(id))
+          this.ctx.recorder.enter(id, this.layout.tracePath(id))
         }
         const value = step.compute(this.ctx)
         if (!initial && value !== this.ctx.values[step.slot]) this.remember(step.slot)
-        this.publish(step.slot, value, this.layout.names[step.slot])
+        this.publish(step.slot, value, this.names[step.slot])
       } else if (step.kind === 'changed') {
         if (initial) continue
         const { slot, direction } = step.action.change!
@@ -1148,10 +1528,12 @@ class Simulation {
         this.run(step.action)
       } else {
         this.ctx.recorder?.enter(step.action.id, step.action.path)
+        this.ctx.links = step.action.links
         const enabled = Number(step.test(this.ctx))
-        const rise = !initial && enabled && !this.edges[i]
-        if (!initial && enabled !== this.edges[i]) this.changedEdges.push(i)
-        this.edges[i] = enabled
+        const rise = !initial && enabled && !this.edges[id]
+        if (!initial && enabled !== this.edges[id]) this.changedEdges.push(id)
+        if (this.edited && !this.edited.latches.has(id)) this.edited.latches.set(id, this.edges[id])
+        this.edges[id] = enabled
         // Synchronous errors still reject this wave. A later continuation
         // belongs to the triggered rule, not to its already completed caller.
         if (rise) {
@@ -1161,7 +1543,7 @@ class Simulation {
         }
       }
     }
-    this.earliest = Infinity
+    this.earliest = noStep
     this.latest = -1
   }
   private refresh(slot: number, rule: string) {
@@ -1188,10 +1570,7 @@ class Simulation {
     }
     if (!Number.isFinite(value)) {
       const target = this.layout.names[slot]
-      const path =
-        this.layout.actions.get(rule)?.path ??
-        this.layout.description.nodes.find((node) => node.id === target)?.path ??
-        []
+      const path = this.layout.actions.get(rule)?.path ?? this.layout.pathOf(target)
       throw new EngineFault(issue('math.nonFinite', { path, context: { target, rule } }))
     }
     this.publish(slot, constrain(this.layout, slot, value), rule)
@@ -1402,7 +1781,7 @@ class Simulation {
     op: Extract<Instruction, { kind: 'set' | 'increment' }>,
     value: number,
   ) {
-    const slot = op.slot
+    const slot = action.links[op.operand]
     const next = op.kind === 'increment' ? this.base[slot] + value : value
     if (!Number.isFinite(next))
       throw new EngineFault(
@@ -1416,7 +1795,10 @@ class Simulation {
     if (!this.writes.length) return
     if (this.writes.length === 1) {
       const { op, value } = this.writes[0]
-      if ((op.kind === 'set' || op.kind === 'increment') && !this.modifiers.has(op.slot))
+      if (
+        (op.kind === 'set' || op.kind === 'increment') &&
+        !this.modifiers.has(action.links[op.operand])
+      )
         return this.assign(action, op, value)
     }
     const batch = prepareWrites(
@@ -1459,6 +1841,7 @@ class Simulation {
   }
   private run(action: Action, body = action.instructions, done?: Done, recovery?: Recovery) {
     this.ctx.recorder?.enter(action.id, action.path)
+    this.ctx.links = action.links
     try {
       // A lone output has no pending writes or continuations to join.
       // Keep it staged until validation, just like the general case.
@@ -1469,17 +1852,17 @@ class Simulation {
         !done &&
         body.length === 1 &&
         (op.kind === 'increment' || op.kind === 'set') &&
-        !this.modifiers.has(op.slot)
+        !this.modifiers.has(action.links[op.operand])
       )
         return this.assign(action, op, finite(op.value(this.ctx), action.id))
       this.prepare(action, body, done, recovery)
       if (this.schedule.waiting + this.deferrals.length > maxWaits) tooManyWaits()
       this.commit(action)
     } catch (error) {
-      const problem = asIssue(error)
+      const problem = this.layout.place(asIssue(error))
       throw new EngineFault({
         ...problem,
-        path: problem.path.length ? problem.path : action.path,
+        path: problem.path.length ? problem.path : this.layout.place(action.path),
         context: { ...problem.context, entity: action.entity, rule: action.id, tick: this.tick },
       })
     } finally {
@@ -1505,17 +1888,11 @@ class Simulation {
       effects = this.lifecycle.length
     const recorder = this.ctx.recorder
     const mark = recorder?.begin(at, action?.id ?? '$time', action?.path, parent) ?? 0
-    if (recorder && action && !body) {
-      const [group, row, , index] = action.path
-      const owner =
-        group === 'entities' ? this.layout.ir.entities[Number(row)] : this.layout.ir.systems[Number(row)]
-      const trigger = owner.rules[Number(index)].trigger
-      if (trigger.kind === 'event')
-        recorder.note({ kind: 'input', event: trigger.name, value: this.ctx.payload }, [
-          ...action.path,
-          'trigger',
-        ])
-    }
+    if (recorder && action?.event && !body)
+      recorder.note({ kind: 'input', event: action.event, value: this.ctx.payload }, [
+        ...action.path,
+        'trigger',
+      ])
     this.staging = true
     try {
       if (action) this.run(action, body, done, recovery)
@@ -1553,6 +1930,7 @@ class Simulation {
         }
         if (!this.atomicDepth) recorder.finish(mark, true)
       }
+      if (this.savepoint) this.retain(this.savepoint)
     } catch (error) {
       if (recorder) {
         recorder.finish(mark, false)
@@ -1581,11 +1959,11 @@ class Simulation {
       this.traces.length = trace
       this.lifecycle.length = effects
       this.dirty.fill(0)
-      this.earliest = Infinity
+      this.earliest = noStep
       this.latest = -1
       this.ctx.tick = now
       this.findNext()
-      const problem = asIssue(error)
+      const problem = this.layout.place(asIssue(error))
       if (problem.context.tick !== undefined) throw error
       throw new EngineFault({
         ...problem,
@@ -1613,19 +1991,20 @@ class Simulation {
     }
   }
 
-  /** Atomic declarations are synchronous. Only values reachable from their
-   * compiled write set are journaled; unrelated ECS columns never get copied. */
+  /** A settled stage can still belong to an unfinished transaction. */
+  private retain({ slots, edges }: { slots: Undo[]; edges: number[] }) {
+    for (let i = 0; i < this.touched; i++) {
+      const { slot, base, value, cause, previous } = this.journal[i]
+      slots.push({ slot, base, value, cause, previous })
+    }
+    for (const edge of this.changedEdges) edges.push(edge)
+  }
+  /** Atomic declarations are synchronous. Every column is journaled when it
+   * first changes, so rows created later need no entry in a compiled list. */
   private transaction(task: Stage, block: Extract<Instruction, { kind: 'atomic' }>) {
     const traceStart = this.ctx.recorder?.mark ?? 0
-    const { slots, edges } = block.save
-    const undo = slots.map((slot) => ({
-      slot,
-      base: this.base[slot],
-      value: this.ctx.values[slot],
-      cause: this.causes[slot],
-      previous: this.previous.has(slot),
-    }))
-    const latches = edges.map((i) => this.edges[i])
+    const enclosing = this.savepoint
+    const undo = (this.savepoint = { slots: [] as Undo[], edges: [] as number[] })
     const output = this.outputs.length,
       trace = this.traces.length,
       decision = this.decisions.length
@@ -1643,25 +2022,31 @@ class Simulation {
         if (this.outputs.length !== output) this.partitions?.project(this.tick, this.outputs)
         this.ctx.recorder?.finish(traceStart, true)
       }
+      if (enclosing) {
+        for (const entry of undo.slots) enclosing.slots.push(entry)
+        for (const edge of undo.edges) enclosing.edges.push(edge)
+      }
     } catch (error) {
       this.ctx.recorder?.finish(traceStart, false)
-      for (const entry of undo) {
+      for (let i = undo.slots.length - 1; i >= 0; i--) {
+        const entry = undo.slots[i]
         this.base[entry.slot] = entry.base
         this.ctx.values[entry.slot] = entry.value
         this.causes[entry.slot] = entry.cause
         if (!entry.previous) this.previous.delete(entry.slot)
       }
-      for (const [i, index] of edges.entries()) this.edges[index] = latches[i]
+      for (const edge of undo.edges) this.edges[edge] ^= 1
       this.outputs.length = output
       this.traces.length = trace
       this.committed = committed
       this.decisions.length = decision
       this.dirty.fill(0)
-      this.earliest = Infinity
+      this.earliest = noStep
       this.latest = -1
       throw error
     } finally {
       this.atomicDepth--
+      this.savepoint = enclosing
       this.ready = outer
       this.failures = failures
       this.ctx.payload = task.payload
@@ -1679,7 +2064,7 @@ class Simulation {
     this.findNext()
   }
   private recoverStage(error: unknown, scope?: Recovery) {
-    let problem = asIssue(error)
+    let problem = this.layout.place(asIssue(error))
     for (let frame = scope; frame; frame = frame.parent) {
       if ('kind' in frame) {
         if (problem.kind === 'invariant') continue
@@ -1788,7 +2173,7 @@ class Simulation {
       }
       const action = this.layout.actions.get(site)
       if (!action) {
-        failedPath = this.layout.description.nodes.find((row) => row.id === site)?.path ?? []
+        failedPath = this.layout.pathOf(site)
         return
       }
       failedPath = action.path
@@ -1875,7 +2260,7 @@ class Simulation {
         issue('delivery.failed', {
           phase: 'effect',
           message: '확정된 변경을 전달하지 못했습니다.',
-          path: failedPath,
+          path: this.layout.place(failedPath),
           context: { committed: true, tick: this.tick, count: failures, retryable },
           cause: asIssue(firstFailure, 'effect', 'delivery.receiver'),
         }),
@@ -1903,7 +2288,7 @@ class Simulation {
       }
       throw error
     }
-    const failure = asIssue(error)
+    const failure = this.layout.place(asIssue(error))
     // A replay cursor or timer can have advanced even when no gameplay
     // change survived. Never infer that a failure is safe to retry.
     const problem = issue(failure.code, {

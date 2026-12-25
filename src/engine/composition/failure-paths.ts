@@ -40,7 +40,7 @@ type Row = FailureReport['rules'][number]
 type Site = Pick<FailureRoute, 'code' | 'path'>
 type Via = NonNullable<FailureRoute['via']>
 type Wave = { pending: number[]; via: Via }
-type Deferred = { body: Instruction[]; via: Via }
+type Deferred = { body: Instruction[]; links: readonly number[]; via: Via }
 const key = (path: Path) => path.join('.')
 
 // Group expression faults by the instruction (or trigger/derived column)
@@ -59,10 +59,12 @@ function sites(layout: Layout, charge: (path: Path, cost?: number) => void) {
     sources.set(owner, items)
   }
   function add(site: Site) {
-    const node = site.path.reduce<unknown>(
-      (value, field) => (value as Record<string, unknown>)[field],
-      layout.ir,
-    ) as { kind: string; id: string }
+    const node = layout
+      .place(site.path)
+      .reduce<unknown>((value, field) => (value as Record<string, unknown>)[field], layout.ir) as {
+      kind: string
+      id: string
+    }
     if (node.kind === 'parallel') return // computed from the remaining branch failures
     if (node.kind === 'call') {
       // A code-only contract keeps every kind possible. A promise is
@@ -75,11 +77,11 @@ function sites(layout: Layout, charge: (path: Path, cost?: number) => void) {
   // Share the source index of all ECS rows. Expand the possible kinds
   // only for source declarations reached by this request.
   const formulas = new Map<string, Site[]>()
-  for (const row of layout.description.rules) formulas.set(key(row.path), row.failures)
+  for (const row of layout.graph.rules) formulas.set(key(row.path), row.failures)
   const root = (path: Path) => key(path.slice(0, 4))
   for (const list of layout.derivedFailures.values()) formulas.set(root(list[0].path), list)
   const operations = new Map<string, Map<string, Path>>()
-  for (const item of layout.description.operations) {
+  for (const item of layout.graph.operations) {
     const group = root(item.path)
     const paths = operations.get(group) ?? new Map<string, Path>()
     paths.set(key(item.path), item.path)
@@ -120,7 +122,7 @@ function groupKinds(branches: FailureRoute[][]) {
 export function failurePaths(layout: Layout, rule?: string) {
   return attempt<FailureReport>(
     () => {
-      const all = layout.description.rules
+      const all = layout.graph.rules
       const selected = rule === undefined ? all : all.filter((x) => x.id === rule)
       if (rule !== undefined && !selected.length)
         throw new EngineFault(
@@ -128,20 +130,28 @@ export function failurePaths(layout: Layout, rule?: string) {
         )
       const local = sites(layout, charge)
       const componentPaths = new Map<number, Path>()
-      for (const node of layout.description.nodes) {
+      for (const node of layout.graph.nodes) {
         const slot = layout.slots.get(node.id)
         if (slot !== undefined) componentPaths.set(slot, [...node.path, 'value'])
       }
       const modified = new Set<number>()
-      for (const action of layout.actions.values())
-        for (const op of instructionsIn(action.instructions))
-          if (op.kind === 'boost') modified.add(op.slot)
-      const limit = gameWorkBudget(layout.ir)
+      for (const { id } of all) {
+        const { instructions, links } = layout.actions.get(id)!
+        for (const op of instructionsIn(instructions))
+          if (op.kind === 'boost') modified.add(links[op.operand])
+      }
+      const limit = gameWorkBudget(layout.entities.length)
       let remaining = limit
       function charge(path: Path, cost = 1) {
         remaining -= cost
         if (remaining < 0)
-          throw new EngineFault(issue('analysis.limit', { phase: 'compile', path, context: { limit } }))
+          throw new EngineFault(
+            issue('analysis.limit', {
+              phase: 'compile',
+              path: layout.place(path),
+              context: { limit },
+            }),
+          )
       }
       const rows: Row[] = []
       for (const { id, entity, path } of selected) {
@@ -156,7 +166,7 @@ export function failurePaths(layout: Layout, rule?: string) {
           const reached: FailureRoute[] = []
           const wave = { pending, via }
           for (const current of pending) {
-            const deadline = layout.deadlines.get(current)
+            const deadline = layout.deadlineOf(current)
             if (deadline) reached.push({ code: 'schedule.deadline', kind: 'rejection', path: deadline })
             for (const index of layout.dependents[current]) {
               charge(write)
@@ -170,7 +180,8 @@ export function failurePaths(layout: Layout, rule?: string) {
               } else {
                 for (const reason of trigger(reaction.action)) reached.push(reason)
                 for (const child of reaction.action.instructions)
-                  for (const reason of walk(child, wave, queue)) reached.push(reason)
+                  for (const reason of walk(child, reaction.action.links, wave, queue))
+                    reached.push(reason)
               }
             }
           }
@@ -181,31 +192,37 @@ export function failurePaths(layout: Layout, rule?: string) {
         function trigger(action: Action) {
           return local([...action.path, 'trigger'])
         }
-        function walk(op: Instruction, wave?: Wave, queue?: Deferred[]): FailureRoute[] {
+        function walk(
+          op: Instruction,
+          links: readonly number[],
+          wave?: Wave,
+          queue?: Deferred[],
+        ): FailureRoute[] {
           charge(op.path)
-          const visit = (child: Instruction) => walk(child, wave, queue)
+          const visit = (child: Instruction) => walk(child, links, wave, queue)
           const own = local(op.path)
           charge(op.path, own.length)
           switch (op.kind) {
             case 'atomic': {
               if (wave) {
-                queue?.push({ body: [op], via: wave.via })
+                queue?.push({ body: [op], links, via: wave.via })
                 return []
               }
               // The transaction has a private ready queue. A triggered
               // rule's later stages bypass handlers inside the transaction,
               // but still have to succeed before the transaction can commit.
               const pending: Deferred[] = []
-              const residual = op.body.flatMap((child) => walk(child, undefined, pending))
-              for (const { body, via } of pending) {
+              const residual = op.body.flatMap((child) => walk(child, links, undefined, pending))
+              for (const { body, links, via } of pending) {
                 for (const child of body)
-                  for (const later of walk(child, undefined, pending)) residual.push({ via, ...later })
+                  for (const later of walk(child, links, undefined, pending))
+                    residual.push({ via, ...later })
               }
               return residual
             }
             case 'recover': {
               if (wave) {
-                queue?.push({ body: [op], via: wave.via })
+                queue?.push({ body: [op], links, via: wave.via })
                 return []
               }
               const residual: FailureRoute[] = []
@@ -235,7 +252,8 @@ export function failurePaths(layout: Layout, rule?: string) {
             case 'sequence': {
               if (!wave) return op.stages.flatMap((stage) => stage.flatMap(visit))
               const first = op.stages[0].flatMap(visit)
-              if (queue) for (const body of op.stages.slice(1)) queue.push({ body, via: wave.via })
+              if (queue)
+                for (const body of op.stages.slice(1)) queue.push({ body, links, via: wave.via })
               return first
             }
             case 'withValue':
@@ -254,21 +272,24 @@ export function failurePaths(layout: Layout, rule?: string) {
             case 'cancel':
             case 'dispel':
             case 'boost': {
+              const slot = links[op.operand]
               const result = own.slice()
-              if (op.kind === 'increment' || modified.has(op.slot))
+              if (op.kind === 'increment' || modified.has(slot))
                 result.push({ code: 'math.nonFinite', kind: 'failure', path: op.path })
               if (op.kind === 'boost')
                 result.push({ code: 'effect.capacity', kind: 'failure', path: op.path })
-              if (wave) wave.pending.push(op.slot)
-              else for (const site of through(op.slot, op.path, queue)) result.push(site)
+              if (wave) wave.pending.push(slot)
+              else for (const site of through(slot, op.path, queue)) result.push(site)
               return result
             }
           }
         }
-        const unhandled = trigger(action).concat(action.instructions.flatMap((child) => walk(child)))
+        const unhandled = trigger(action).concat(
+          action.instructions.flatMap((child) => walk(child, action.links)),
+        )
         rows.push({ id, entity, path, handled, unhandled })
       }
-      return freeze({ kind: 'game.failures', version: 1, rules: rows })
+      return freeze(layout.place({ kind: 'game.failures', version: 1, rules: rows }))
     },
     'compile',
     'analysis.invalid',

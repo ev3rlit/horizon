@@ -16,6 +16,9 @@ export interface ObservationPort {
   readonly time?: number
   readonly tick?: number
   readonly graph?: GameGraph
+  /** Identity of the linked structure. Comparing it never expands a graph. */
+  readonly structure?: object
+  related?(entity: string, relation: string): string | undefined
 }
 type Context = { port: ObservationPort; tick: number; payload: number }
 export type Observation<T extends boolean | number> = Readonly<{
@@ -40,6 +43,15 @@ function missing(path: SourcePath, subject: string): never {
   throw new EngineFault(issue('observation.reference', { phase: 'compile', path, context: { subject } }))
 }
 export function observations(layout: Layout) {
+  const current = (port: ObservationPort) =>
+    port.structure ? port.structure === layout.token : port.graph === layout.description
+  function linked(port: ObservationPort, entity: string, relation: string, to: string) {
+    if (port.structure && port.related) return port.related(entity, relation) === to
+    return (
+      !port.graph ||
+      port.graph.relations.some((r) => r.from === entity && r.relation === relation && r.to === to)
+    )
+  }
   function scope(entity: string) {
     if (!layout.ir.entities.some((row) => row.id === entity)) missing(['entity'], entity)
     const reads = new Set<string>(),
@@ -57,7 +69,7 @@ export function observations(layout: Layout) {
       count(node, path) {
         const value = layout.relationships.aggregate(node, entity, path)
         return ({ port }) => {
-          if (port.graph !== layout.description)
+          if (!current(port))
             throw new EngineFault(issue('observation.stale', { kind: 'rejection', path }))
           return value
         }
@@ -79,14 +91,7 @@ export function observations(layout: Layout) {
         if (!layout.slots.has(name)) missing(path, name)
         reads.add(name)
         return ({ port }) => {
-          if (
-            relation &&
-            port.graph &&
-            port.graph !== layout.description &&
-            !port.graph.relations.some(
-              (r) => r.from === entity && r.relation === relation && r.to === owner,
-            )
-          )
+          if (relation && !current(port) && !linked(port, entity, relation, owner))
             throw new EngineFault(
               issue('observation.stale', { kind: 'rejection', path, context: { entity, relation } }),
             )

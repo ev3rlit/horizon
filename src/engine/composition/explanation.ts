@@ -86,7 +86,11 @@ export const planExplanationSchema = z.strictObject({
 })
 export type PlanExplanation = z.infer<typeof planExplanationSchema>
 
-function describe(op: Instruction, names: string[]): z.infer<typeof instruction> {
+function describe(
+  op: Instruction,
+  links: readonly number[],
+  names: string[],
+): z.infer<typeof instruction> {
   const { kind, path } = op
   switch (op.kind) {
     case 'atomic':
@@ -106,7 +110,7 @@ function describe(op: Instruction, names: string[]): z.infer<typeof instruction>
     case 'cancel':
     case 'dispel':
     case 'boost':
-      return { kind, path, boundary: 'candidate', target: names[op.slot] }
+      return { kind, path, boundary: 'candidate', target: names[links[op.operand]] }
     default:
       return { kind, path, boundary: 'evaluate' }
   }
@@ -116,7 +120,7 @@ function describe(op: Instruction, names: string[]): z.infer<typeof instruction>
 // writers and readers. Rules on different triggers may never run together.
 // A potential conflict is not a claim about the dispatch order of events.
 function resources(layout: Layout, rows: Unit[]) {
-  const graph = layout.description
+  const graph = layout.graph
   const entries = new Map<string, z.infer<typeof resource>>()
   for (const row of rows)
     for (const id of [...row.reads, ...row.writes]) {
@@ -161,7 +165,7 @@ function resources(layout: Layout, rows: Unit[]) {
 }
 
 function decisions(layout: Layout, host: boolean): z.infer<typeof decision>[] {
-  const { folded } = layout.description
+  const { folded } = layout.graph
   const n = folded.expressions + folded.predicates
   const dirty = layout.steps.length
   return [
@@ -222,7 +226,7 @@ function analyze(
   layout: Layout,
   { topic, unit, limit, offset }: z.output<typeof explanationOptionsSchema>,
 ): PlanExplanation {
-  const graph = layout.description
+  const graph = layout.graph
   // A host implementation is outside the proof supplied by this compiler.
   // Treat the whole linked program conservatively, including indirect reads.
   const hostOperations = [
@@ -261,7 +265,7 @@ function analyze(
       relations: row.relationReads ?? [],
       ...(row.watches && { watches: row.watches }),
       ...(details && {
-        instructions: steps.map((op) => describe(op, layout.names)),
+        instructions: steps.map((op) => describe(op, action.links, layout.names)),
         failures: row.failures,
         handlers: row.handlers,
         emits: row.emits,
@@ -308,7 +312,7 @@ function analyze(
       backend: 'javascript',
       scheduler: 'serial',
       layout: 'columns',
-      slots: layout.slots.size,
+      slots: layout.canonical.length,
       archetypes: graph.archetypes.length,
       rules: graph.rules.length,
       nodes: nodes.length,
@@ -329,7 +333,7 @@ export function explainPlan(layout: Layout, options: ExplanationOptions = {}) {
   return attempt(
     () => {
       checkTree(options)
-      return analyze(layout, explanationOptionsSchema.parse(options))
+      return freeze(layout.place(analyze(layout, explanationOptionsSchema.parse(options))))
     },
     'compile',
     'analysis.invalid',

@@ -98,7 +98,7 @@ type Bindings<T> = {
   registry: Algebra
   source: Path
   input: boolean | readonly EventField[]
-  reads: Set<string>
+  reads: { add(name: string): unknown }
   operations: OperationSite[]
   failures: { code: string; path: Path }[]
   charge?(path: Path): void

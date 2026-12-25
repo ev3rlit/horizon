@@ -133,7 +133,10 @@ export class Recorder {
   parent(task: object) {
     return this.resumes.get(task)
   }
-  constructor(readonly options: Collection) {
+  constructor(
+    readonly options: Collection,
+    private readonly place: (path: SourcePath) => SourcePath = (path) => path,
+  ) {
     this.recording = options.level === 'detail'
   }
   get detail() {
@@ -178,7 +181,7 @@ export class Recorder {
       stage: this.stage,
       tick: this.tick,
       unit,
-      path,
+      path: this.place(path),
       state,
       data: item,
     }

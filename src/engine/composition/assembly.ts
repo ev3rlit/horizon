@@ -179,7 +179,7 @@ export function definitionsOf(game: Game) {
       ...(Object.keys(templates).length && { templates }),
     }
   }
-  return { place, register, build, templates }
+  return { place, register, build, types, templates }
 }
 
 export function collectDefinitions(game: Game): Game {

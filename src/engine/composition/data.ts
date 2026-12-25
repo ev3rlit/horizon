@@ -5,9 +5,14 @@ import { CompositionError } from './calculation.js'
 import { checkNumberType, keyOf, validNumber } from './model.js'
 import type { DataValue, StoredChange, ValueType } from './schema.js'
 import type { Layout } from './plan.js'
+import type { Members } from './tables.js'
 import type { StructuralChange } from './structure.js'
 
-export type DataScope = { entities: Set<string>; members: Set<string>; catalog?: Catalogs }
+export type DataScope = {
+  entities: Members<string>
+  members: Members<string>
+  catalog?: Catalogs
+}
 
 /** Keep only live differences from the plan. A structural change can invalidate
  * an unchanged reference, so validate survivors against the new membership. */

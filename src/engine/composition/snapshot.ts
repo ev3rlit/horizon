@@ -69,7 +69,7 @@ function provenance(layout: Layout) {
         if (op.kind === 'chance') origin.random = true
         if (op.kind === 'boost') {
           const duration = op.policy?.mode.kind === 'refresh' ? 'refresh' : op.duration
-          origin.layers.set(key(op.slot, op.policy?.id, op.pulse, duration), op)
+          origin.layers.set(key(program.links[op.operand], op.policy?.id, op.pulse, duration), op)
         }
       }
       sources.set(rule, origin)
@@ -112,20 +112,26 @@ export function unpack(layout: Layout, s: Snapshot) {
     generations.set(id, s.generations[i])
   }
   for (const key of ['base', 'causes', 'births'] as const)
-    if (s[key].length !== layout.names.length) invalid([key])
-  const derived = new Set(layout.steps.flatMap((step) => (step.kind === 'derive' ? [step.slot] : [])))
+    if (s[key].length !== layout.canonical.length) invalid([key])
+  // A snapshot numbers its columns densely. The live slots can have gaps.
+  const slots = layout.canonical
+  const derived = new Set(layout.steps.flatMap((step) => (step?.kind === 'derive' ? [step.slot] : [])))
   const fixed = new Set<number>()
   for (const [i, value] of s.base.entries()) {
-    const field = layout.sources.get(layout.names[i])!
+    const slot = slots[i]
+    const field = layout.sources.get(layout.names[slot])!
     if (field.schema.immutable) {
-      fixed.add(i)
+      fixed.add(slot)
       // A creation expression may depend on another field that changed
       // after creation. Never run the initializer during restoration.
       if (field.initial !== undefined && value !== field.initial) invalid(['base', i])
     }
-    if (constrain(layout, i, value) !== value || (derived.has(i) && value !== layout.initial[i]))
+    if (
+      constrain(layout, slot, value) !== value ||
+      (derived.has(slot) && value !== layout.initial[slot])
+    )
       invalid(['base', i])
-    const entity = layout.names[i].split('.')[0]
+    const entity = layout.names[slot].split('.')[0]
     if (s.births[i] > s.revision || s.births[i] < generations.get(entity)!) invalid(['births', i])
   }
   const origin = provenance(layout)
@@ -136,8 +142,9 @@ export function unpack(layout: Layout, s: Snapshot) {
   }
   const modifiers = new Map<number, Modifier[]>()
   let count = 0
-  for (const [i, { slot, layers }] of s.modifiers.entries()) {
-    if (derived.has(slot) || fixed.has(slot) || slot >= layout.names.length || modifiers.has(slot))
+  for (const [i, { slot: column, layers }] of s.modifiers.entries()) {
+    const slot = slots[column]
+    if (slot === undefined || derived.has(slot) || fixed.has(slot) || modifiers.has(slot))
       invalid(['modifiers', i, 'slot'])
     count += layers.length
     if (count > 16384) invalid(['modifiers'])

@@ -18,7 +18,7 @@ export const modifierSchema = z.strictObject({
 export type Modifier = z.infer<typeof modifierSchema>
 import type { EffectChange } from './events.js'
 export type { EffectChange } from './events.js'
-export type Write = { op: Extract<Instruction, { slot: number }>; value: number }
+export type Write = { op: Extract<Instruction, { operand: number }>; value: number }
 
 export function notify(
   queue: EffectChange[],
@@ -58,7 +58,7 @@ export function prepareWrites(
   const pending = new Map<number, { base: number; list: Modifier[] }>()
   let removed = false
   for (const { op, value } of writes) {
-    const { slot } = op
+    const slot = action.links[op.operand]
     const key = layout.names[slot]
     let row = pending.get(slot)
     if (!row) {

@@ -48,7 +48,7 @@ export function compileSignals(input: unknown, options: CompileOptions = {}) {
   const register = portClocks()
   for (const [i, row] of ir.game.entities.entries()) {
     if (row.id === ir.id) invalid('signal.duplicate', ['id'], { entity: row.id })
-    for (const [j, part] of placementOf(templates, row, i).components.entries()) {
+    for (const [j, part] of placementOf(templates, row, ['entities', i]).components.entries()) {
       if (part.port) register(part.port.clock, ['game', 'entities', i, 'components', j, 'port', 'clock'])
       columns.set(row.id + '.' + part.id, part)
     }

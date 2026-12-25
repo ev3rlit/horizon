@@ -68,11 +68,10 @@ export interface Processor<T = unknown> {
 }
 type Linked = { id: string; version: number; plan: ProcessorPlan<unknown> }
 export type ProcessorState = { id: string; version: number; state: DataValue }[]
-export function linkProcessors(
-  game: Game,
-  graph: GameGraph,
-  available: readonly Processor[] = [],
-): Linked[] {
+/** Processors that inspect the structure are the only reason to expand the graph. */
+type Structure = { readonly ir: Game; readonly description: GameGraph }
+export function linkProcessors(structure: Structure, available: readonly Processor[] = []): Linked[] {
+  const game = structure.ir
   const seen = new Set<string>()
   const plans = (game.processors ?? []).map(({ id, version, parameters }, index) => {
     const path = ['processors', index]
@@ -97,12 +96,12 @@ export function linkProcessors(
     const plan = matches[0].link(parameters, [...path, 'parameters'], game)
     return { id, version, plan }
   })
-  validateProcessorLinks(game, graph, plans)
+  validateProcessorLinks(structure, plans)
   return plans
 }
-export function validateProcessorLinks(game: Game, graph: GameGraph, plans: readonly Linked[]) {
+export function validateProcessorLinks(structure: Structure, plans: readonly Linked[]) {
   if (!plans.length) return
-  freeze(graph)
+  const game = structure.ir
   const samples = new Set<string>()
   const entities = new Set(game.entities.map((e) => e.id))
   const sinks = new Set<Diagnostics>()
@@ -110,7 +109,7 @@ export function validateProcessorLinks(game: Game, graph: GameGraph, plans: read
     const path = ['processors', index]
     if (plan.commands?.diagnostics && sinks.add(plan.commands.diagnostics).size > 1)
       throw new EngineFault(issue('processor.diagnostics', { phase: 'compile', path }))
-    plan.validateStructure?.(game, graph)
+    plan.validateStructure?.(game, structure.description)
     for (const sample of plan.samples ?? []) {
       const signal = referenceSchema.required({ entity: true }).parse(sample.signal)
       const key = keyOf(signal)

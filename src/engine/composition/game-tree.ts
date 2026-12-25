@@ -1,12 +1,11 @@
 import { walkData } from '../declarations.js'
 import type { SourcePath } from '../result.js'
-import type { Game } from './schema.js'
 
 /** The number of rows is data, not a limit on a game. Keep a finite bound
  * on expansion (systems x matches, joins and reactive cascades) per row,
  * with the original fixed allowance for small and sparse programs. */
-export function gameWorkBudget(game: Game) {
-  return Math.max(250_000, game.entities.length * 128)
+export function gameWorkBudget(rows: number) {
+  return Math.max(250_000, rows * 128)
 }
 
 export function gameTable(path: Readonly<SourcePath>) {

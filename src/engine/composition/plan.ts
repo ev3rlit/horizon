@@ -2,15 +2,16 @@ import { optimizationSettings, type OptimizationSettings } from './optimization.
 import { collection, type Collection, type Recorder } from './telemetry.js'
 import type { RuleCache } from './incremental.js'
 import { gameWorkBudget } from './game-tree.js'
-import { linkRelations, type Edge } from './relations.js'
+import { linkRelations, type Edge, type Relationships } from './relations.js'
 import { openCatalogs } from '../game-data/catalog.js'
 import { checkedData, checkType } from './data.js'
-import { descend } from '../declarations.js'
+import { descend, freeze, sameData } from '../declarations.js'
 import { EngineFault, errorDetails, issue, type EngineIssue, type ErrorSelector } from '../result.js'
 import { matchesRow, resolveSlot, referenceError } from './references.js'
 import { accessWalker } from './access.js'
 import { bindReason, type BoundReason } from './reason.js'
 import { checkUnit, checkWithin } from '../units/range.js'
+import type { Unit } from '../units/catalog.js'
 import {
   calculation,
   dimensions,
@@ -21,16 +22,33 @@ import {
 } from './calculation.js'
 export { CompositionError } from './calculation.js'
 import { DependencyCycle, executionOrder } from './graph.js'
-import type { Algebra, OperationSite } from './algebra.js'
+import {
+  assign,
+  include,
+  inRow,
+  insert,
+  locate as locatePaths,
+  lowerBound,
+  rowPath,
+  Overlay,
+  type Journal,
+  type MemberTable,
+  type Members,
+  type Table,
+} from './tables.js'
+import { standardAlgebra, type Algebra, type OperationSite } from './algebra.js'
 import type {
   Bounds,
   Expression,
   Condition,
+  Count,
   NumericType,
   DataValue,
   StoredType,
   Effect,
   EffectPolicy,
+  Entity,
+  ValueType,
   Reason,
   Game,
   Location,
@@ -63,6 +81,8 @@ export type LocalValue = { readonly value: number; readonly outer?: LocalValue }
 export type Context = {
   recorder?: Recorder
   values: Float64Array
+  /** The operands of the rule that is being evaluated. */
+  links: readonly number[]
   tick: number
   payload: EventValue
   caught?: EngineIssue
@@ -71,23 +91,22 @@ export type Context = {
 type Compute = (context: Context) => number
 type Predicate = (context: Context) => boolean
 type Handler = ErrorSelector & { body: Instruction[] }
-export type Savepoint = { slots: number[]; edges: number[] }
 export type Instruction = { path: Path } & (
   | ({ kind: 'ensure'; test: Predicate } & BoundReason<Context>)
   | ({ kind: 'reject' | 'fail' } & BoundReason<Context>)
-  | { kind: 'atomic'; body: Instruction[]; save: Savepoint }
+  | { kind: 'atomic'; body: Instruction[] }
   | { kind: 'withValue'; value: Compute; body: Instruction[] }
   | { kind: 'recover'; body: Instruction[]; handlers: Handler[] }
-  | { kind: 'set' | 'increment'; slot: number; value: Compute }
+  | { kind: 'set' | 'increment'; operand: number; value: Compute }
   | {
       kind: 'boost'
-      slot: number
+      operand: number
       value: Compute
       duration: number
       pulse: boolean
       policy?: EffectPolicy
     }
-  | { kind: 'dispel' | 'cancel'; slot: number; id: string }
+  | { kind: 'dispel' | 'cancel'; operand: number; id: string }
   | { kind: 'emit'; name: string; value: Compute }
   | { kind: 'wait'; duration: number }
   | { kind: 'sequence'; stages: Instruction[][] }
@@ -105,6 +124,8 @@ export function* instructionsIn(body: readonly Instruction[]): Generator<Instruc
   }
 }
 
+const fieldsOf = (trigger: Trigger) =>
+  trigger.kind === 'event' ? trigger.fields : trigger.kind === 'changed' ? changeFields : undefined
 function staged(op: Instruction): boolean {
   switch (op.kind) {
     case 'wait':
@@ -125,8 +146,14 @@ function staged(op: Instruction): boolean {
 export type Action = {
   id: string
   entity: string
+  /** Declaration order across the whole game. Ties at one tick run in it. */
+  order: number
+  event?: string
   path: Path
+  /** Shared by every row that runs the same program. */
   instructions: Instruction[]
+  /** Slot of each operand of the program, or the size of a counted relation. */
+  links: readonly number[]
   fields?: readonly EventField[]
   change?: { slot: number; direction: ChangeTrigger['direction'] }
 }
@@ -142,7 +169,7 @@ export type Schedule = {
   frequency?: Frequency
   origin?: number
 }
-type RuleInfo = {
+export type RuleInfo = {
   id: string
   entity: string
   path: Path
@@ -178,102 +205,310 @@ export type GameGraph = {
 // freezing. A host's shallow Object.freeze is not evidence of a stable port.
 const contracts = new WeakMap<Game, ReadonlyMap<string, PortContract>>()
 export const publishedPorts = (ir: Game) => contracts.get(ir)
+export const bindPorts = (ir: Game, ports: ReadonlyMap<string, PortContract>) => {
+  contracts.set(ir, ports)
+}
 
-/** Resolve symbolic references and joins once. State is laid out by component,
- * densely, without allocating entityCount × componentCount cells for sparse data. */
-export function linkGame(
-  game: Game,
-  registry: Algebra,
-  settings: OptimizationSettings = optimizationSettings(),
-  capture: Collection = collection(),
-  cache?: RuleCache,
-) {
-  const optimized = { pruned: 0, reused: 0, fused: 0 }
-  const actions = new Map<string, Action>()
-  const policies = new Map<string, EffectPolicy>()
-  const shapes = new Map<string, GameGraph['archetypes'][number]>()
-  const operations: OperationSite[] = []
-  const folded = { expressions: 0, predicates: 0 }
-  const templates = templatesOf(game)
-  const catalog = game.catalog && openCatalogs(game.catalog)
-  const stored = new Map<string, { type: StoredType; value?: DataValue }>()
-  const sources = new Map<string, FieldDescription>()
-  const types = new Map<string, NumericType>()
-  const invariants: { entity: string; condition: Condition; path: Path }[] = []
-  const columns = new Map<string, string[]>()
-  const members = new Set<string>()
-  const cells = new Map<string, { entity: string; initial?: number; computed?: Expression }>()
-  const storage = new Map<string, string[]>()
-  function allocate(
-    entity: string,
-    column: string,
-    path: Path,
-    initial?: number,
-    computed?: Expression,
-  ) {
-    const name = entity + '.' + column
-    cells.set(name, { entity, initial, computed })
-    paths.set(name, path)
-    graph.set(name, [])
-    const rows = storage.get(column) ?? []
-    rows.push(entity)
-    storage.set(column, rows)
+/** What one entity contributed to the plan. An edit withdraws exactly this. */
+export type Row = {
+  /** Never reused. Serial order is document order. */
+  readonly serial: number
+  readonly entity: Entity
+  readonly path: Path
+  components: string[]
+  /** Numeric columns in declaration order, with their slots. */
+  cells: string[]
+  slots: number[]
+  stored: string[]
+  fields: FieldDescription[]
+  invariants: { condition: Condition; path: Path }[]
+  edges: Edge[]
+  steps: number[]
+  rules: RuleInfo[]
+  timers: Schedule[]
+  systems: number[]
+  /** Other rows whose slots or link counts this row was compiled against. */
+  foreign?: Set<string>
+  counted?: Set<string>
+  policies?: string[]
+  cost: number
+}
+type Routes = {
+  broadcast?: Action[]
+  targets: Table<string, Action[]>
+  /** Rows that react to the event. An event without any is unknown. */
+  rows: number
+  fields: Action['fields']
+}
+export type Alarm = { order: number; path: Path }
+type Check = { serial: number; run: (ctx: Context) => void }
+type Candidate = { id: string; test?: Predicate; keys?: Compute[] }
+export type NamedQuery = {
+  definition: NonNullable<Game['queries']>[number]
+  path: Path
+  network?: Set<string>
+  candidates: Map<string, Candidate>
+}
+type Access = Set<string | number>
+type Operand = { node: Location | Count; write: boolean; unit?: Unit }
+/** One rule compiled without its row. Expressions and instructions name an
+ * operand by number, and each row supplies the slots behind those numbers. */
+type Program = {
+  operands: Operand[]
+  /** Units were compared while compiling. */
+  dimensional: boolean
+  instructions: Instruction[]
+  test?: Predicate
+  /** The operand a deadline or change trigger observes. */
+  observed?: number
+  transactions: Extract<Instruction, { kind: 'atomic' }>[]
+  pulses: number[]
+  policies: { operand: number; policy: EffectPolicy }[]
+  inputs: Access
+  reads: Access
+  detailReads?: Access
+  watches?: Access
+  writes: Access
+  emits: string[]
+  relationReads: string[]
+  failures: RuleInfo['failures']
+  handlers: RuleInfo['handlers']
+  reported: NonNullable<RuleInfo['reported']>
+  declarations: NonNullable<RuleInfo['bindings']>
+  operations: OperationSite[]
+  cost: number
+  expressions: number
+  predicates: number
+  pruned: number
+  reused: number
+  fused: number
+}
+type Bound = {
+  program: Program
+  links: number[]
+  foreign?: ReadonlySet<string>
+  counted?: ReadonlySet<string>
+}
+type Cell = { entity: string; initial?: number; computed?: Expression }
+
+/** Every mutable part of a plan. A full link fills plain tables. A revision
+ * lays its own overlay above them, so plans can share everything else. */
+export type Store = {
+  work: number
+  serial: number
+  /** Every declaration fits one order number, so later rows can be inserted. */
+  compact: boolean
+  rows: Table<string, Row>
+  list: Row[]
+  members: MemberTable<string>
+  columns: Map<string, string[]>
+  sources: Table<string, FieldDescription>
+  stored: Table<string, { type: StoredType; value?: DataValue }>
+  /** Stored fields that can name an entity. A removal checks them again. */
+  references: Set<string>
+  types: Table<string, NumericType>
+  cells: Table<string, Cell>
+  paths: Table<string, Path>
+  writable: MemberTable<string>
+  constraints: Table<string, Bounds>
+  published: Map<string, PortContract>
+  slots: Table<string, number>
+  names: string[]
+  bounds: (Bounds | undefined)[]
+  initial: Float64Array
+  journal?: Journal
+  actions: Table<string, Action>
+  policies: Table<string, EffectPolicy>
+  namedRules: MemberTable<string>
+  links: Table<string, string>
+  events: Map<string, Routes>
+  /** Rules armed by a column, in declaration order. */
+  deadlines: Map<number, Alarm[]>
+  observedChanges: Map<number, number>
+  /** Declared ranges first, then constraints, each in document order. */
+  ranges: Check[]
+  limits: Check[]
+  queries: NamedQuery[]
+  dimensional: boolean
+  /** Checked once at each declaration, before any row uses it. */
+  rates: WeakMap<Trigger, Frequency>
+  /** Programs of system rules, by declaration. */
+  programs: WeakMap<Rule, Program>
+  registerClock: ReturnType<typeof portClocks>
+  declareEvent: ReturnType<typeof eventContracts>
+}
+function emptyStore(game: Game): Store {
+  return {
+    work: gameWorkBudget(game.entities.length),
+    serial: 0,
+    compact:
+      game.systems.length + systemGroup <= groupLimit &&
+      game.systems.every((system) => system.rules.length <= indexLimit) &&
+      game.entities.every(fitsOrder),
+    rows: new Map(),
+    list: [],
+    members: new Set(),
+    columns: new Map(),
+    sources: new Map(),
+    stored: new Map(),
+    references: new Set(),
+    types: new Map(),
+    cells: new Map(),
+    paths: new Map(),
+    writable: new Set(),
+    constraints: new Map(),
+    published: new Map(),
+    slots: new Map(),
+    names: [],
+    bounds: [],
+    initial: new Float64Array(0),
+    actions: new Map(),
+    policies: new Map(),
+    namedRules: new Set(),
+    links: new Map(),
+    events: new Map(),
+    deadlines: new Map(),
+    observedChanges: new Map(),
+    ranges: [],
+    limits: [],
+    queries: [],
+    dimensional: false,
+    rates: new WeakMap(),
+    programs: new WeakMap(),
+    registerClock: portClocks(),
+    declareEvent: eventContracts(),
   }
-  const entities = new Set<string>()
-  const relations: GameGraph['relations'] = []
-  const links = new Map<string, string>()
-  const constraints = new Map<string, Bounds>()
-  const registerClock = portClocks()
-  const published = new Map<string, PortContract>()
-  const paths = new Map<string, Path>()
-  const writable = new Set<string>()
+}
+
+// One number per declaration: group, then row, then position within the row.
+// It stays below 2^52, where a scheduler can still append its suspended work.
+export const rowLimit = 2 ** 30,
+  indexLimit = 2 ** 11
+const groupLimit = 2 ** 11
+export const maxOrder = 2 ** 52
+export const orderOf = (group: number, serial: number, index: number) =>
+  (group * rowLimit + serial) * indexLimit + index
+const entityGroup = 1,
+  systemGroup = 2
+/** A larger declaration still links. Its edits relink the whole game. */
+export const fitsOrder = (entity: Entity) => entity.rules.length <= indexLimit
+
+export function namesEntity(type: ValueType): boolean {
+  switch (type.type) {
+    case 'entity':
+      return true
+    case 'array':
+      return namesEntity(type.element)
+    case 'map':
+      return namesEntity(type.key) || namesEntity(type.value)
+    case 'struct':
+      return Object.values(type.fields).some(namesEntity)
+    default:
+      return false
+  }
+}
+
+export type LinkOptions = {
+  registry: Algebra
+  settings: OptimizationSettings
+  capture: Collection
+  cache?: RuleCache
+}
+export type Linker = ReturnType<typeof linker>
+
+/** Passes over a set of rows. A full link runs each of them once for every
+ * row. A revision runs the same passes for the rows an edit touched. */
+export function linker(game: Game, store: Store, { registry, settings, capture, cache }: LinkOptions) {
+  const optimized = { pruned: 0, reused: 0, fused: 0 }
+  const folded = { expressions: 0, predicates: 0 }
+  const operations: OperationSite[] = []
+  const rules: RuleInfo[] = []
+  const transactions: { path: Path; body: Instruction[]; links: readonly number[] }[] = []
+  /** Declared inputs of the rows being linked. Inputs that a rule feeds into
+   * an already linked row are kept apart. */
   const graph = new Map<string, string[]>([[clock, []]])
-  const events = new Map<
-    string,
-    {
-      broadcast?: Action[]
-      targets: Map<string, Action[]>
-      fields: Action['fields']
-    }
-  >()
-  const timers: Schedule[] = []
-  const deadlines = new Map<number, Path>()
-  const observedChanges = new Set<number>()
+  const feeds: { name: string; input: string }[] = []
   const reactions = new Map<string, Reaction>()
   const derivedFailures = new Map<number, RuleInfo['failures']>()
-  const rules: RuleInfo[] = []
-  const transactions: Extract<Instruction, { kind: 'atomic' }>[] = []
-  const layout: GameGraph['columns'] = []
-  const slots = new Map<string, number>()
-  const names: string[] = []
-  let work = gameWorkBudget(game)
+  const templates = templatesOf(game)
+  const catalog = game.catalog && openCatalogs(game.catalog)
+  const {
+    rows,
+    members,
+    columns,
+    sources,
+    stored,
+    references,
+    types,
+    cells,
+    paths,
+    writable,
+    constraints,
+    published,
+    slots,
+    names,
+    actions,
+    policies,
+    namedRules,
+    links,
+    events,
+    deadlines,
+    observedChanges,
+    journal,
+  } = store
+  const entities: Members<string> = { has: (id) => rows.has(id) }
+  const dataScope = { entities, members, catalog }
   const bindings = { entities, links, writable, slots, columns, members, definitions: game.types }
   function charge(path: Path) {
-    if (--work < 0) throw new CompositionError(path, '실행 계획의 크기 한도를 초과했습니다.')
+    if (--store.work < 0) throw new CompositionError(path, '실행 계획의 크기 한도를 초과했습니다.')
   }
-  for (const [i, entity] of game.entities.entries()) {
-    const path = ['entities', i]
-    if (entities.has(entity.id)) throw new CompositionError([...path, 'id'], '중복 엔티티 ' + entity.id)
-    entities.add(entity.id)
-    const { components: parts, fieldsOf } = placementOf(templates, entity, i)
-    const components = parts.map((c) => c.id).sort()
-    const relationIds = [...new Set((entity.relations ?? []).map((r) => r.id))].sort()
-    const shapeKey = components.join(',') + '|' + relationIds.join(',')
-    const shape = shapes.get(shapeKey) ?? {
-      components,
-      relations: relationIds,
-      entities: [] as string[],
+  function feed(name: string, input: string) {
+    const inputs = graph.get(name)
+    if (inputs) inputs.push(input)
+    else feeds.push({ name, input })
+  }
+  function allocate(row: Row, column: string, path: Path, initial?: number, computed?: Expression) {
+    const name = row.entity.id + '.' + column
+    cells.set(name, { entity: row.entity.id, initial, computed })
+    paths.set(name, path)
+    graph.set(name, [])
+    row.cells.push(name)
+  }
+
+  /** Expand one placement. Slots do not exist yet. */
+  function survey(entity: Entity, serial: number): Row {
+    const budget = store.work
+    const path = rowPath(serial)
+    if (rows.has(entity.id)) throw new CompositionError([...path, 'id'], '중복 엔티티 ' + entity.id)
+    const row: Row = {
+      serial,
+      entity,
+      path,
+      components: [],
+      cells: [],
+      slots: [],
+      stored: [],
+      fields: [],
+      invariants: [],
+      edges: [],
+      steps: [],
+      rules: [],
+      timers: [],
+      systems: [],
+      cost: 0,
     }
-    shape.entities.push(entity.id)
-    shapes.set(shapeKey, shape)
+    rows.set(entity.id, row)
+    function describe(name: string, field: FieldDescription) {
+      sources.set(name, field)
+      row.fields.push(field)
+    }
+    const { components: parts, fieldsOf } = placementOf(templates, entity, path)
     for (const [j, c] of parts.entries()) {
       const name = entity.id + '.' + c.id
       const source = [...path, 'components', j]
       if (members.has(name)) throw new CompositionError([...source, 'id'], '중복 컴포넌트 ' + name)
       members.add(name)
-      const list = columns.get(c.id) ?? []
-      list.push(entity.id)
-      columns.set(c.id, list)
+      row.components.push(c.id)
       if (c.kind === 'data') {
         const schema = game.types && Object.hasOwn(game.types, c.id) ? game.types[c.id] : undefined
         if (!schema) throw new CompositionError([...source, 'id'], '알 수 없는 컴포넌트 타입 ' + c.id)
@@ -281,36 +516,39 @@ export function linkGame(
         if (c.port) {
           if (schema.type !== 'number' && schema.type !== 'integer')
             throw new CompositionError([...source, 'port'], '수치 포트에는 단일 숫자 타입이 필요합니다.')
-          checkPort({ ...c, schema }, source, registerClock)
+          checkPort({ ...c, schema }, source, store.registerClock)
           if (schema.unit) checkUnit(schema.unit, c.port.range.unit, [...source, 'port', 'range'])
           const value = resolved.fields[0].initial
           if (value !== undefined) checkWithin(value, c.port.range, source)
-          published.set(name, c.port)
+          assign(published, name, c.port, journal)
         }
         for (const { type, value, ...origin } of resolved.stored) {
           charge(origin.definition)
           const key = keyOf(origin.ref)
-          sources.set(key, { ...origin, schema: type })
+          describe(key, { ...origin, schema: type })
           stored.set(key, { type, value })
+          row.stored.push(key)
+          if (namesEntity(type)) include(references, key, journal)
         }
-        for (const check of resolved.checks) invariants.push({ ...check, entity: entity.id })
+        for (const check of resolved.checks) row.invariants.push(check)
         for (const { type, initial, ...origin } of resolved.fields) {
           charge(origin.definition)
           const key = keyOf(origin.ref)
-          sources.set(key, { ...origin, schema: type, ...(initial !== undefined && { initial }) })
+          describe(key, { ...origin, schema: type, ...(initial !== undefined && { initial }) })
           types.set(key, type)
-          allocate(entity.id, columnOf(origin.ref), origin.definition, initial, type.computed)
+          if (type.unit) store.dimensional = true
+          allocate(row, columnOf(origin.ref), origin.definition, initial, type.computed)
           if (type.computed === undefined && !type.immutable) writable.add(key)
         }
         continue
       }
       if (c.port) {
-        checkPort(c, source, registerClock)
-        published.set(name, c.port)
+        checkPort(c, source, store.registerClock)
+        assign(published, name, c.port, journal)
       }
-      if (c.kind === 'derive') allocate(entity.id, c.id, source, undefined, c.value)
-      else allocate(entity.id, c.id, source, c.initial)
-      sources.set(name, {
+      if (c.kind === 'derive') allocate(row, c.id, source, undefined, c.value)
+      else allocate(row, c.id, source, c.initial)
+      describe(name, {
         ref: { kind: 'ref', entity: entity.id, component: c.id },
         definition: source,
         placement: path,
@@ -335,20 +573,31 @@ export function linkGame(
       }
     }
     for (const [j, { id, to, fields }] of (entity.relations ?? []).entries())
-      relations.push({
+      row.edges.push({
         from: entity.id,
         relation: id,
         to,
         ...(fields && { fields }),
         path: [...path, 'relations', j],
       })
+    row.cost = budget - store.work
+    return row
   }
-  const dataScope = { entities, members, catalog }
-  for (const [id, type] of Object.entries(game.types ?? {})) checkType(dataScope, type, ['types', id])
-  for (const [key, field] of stored) {
+  function checkTypes() {
+    for (const [id, type] of Object.entries(game.types ?? {})) checkType(dataScope, type, ['types', id])
+  }
+  function resolveStored(key: string) {
+    const field = stored.get(key)!
     const origin = sources.get(key)!
     for (const path of origin.inputs.slice(0, -1))
-      checkedData(dataScope, field.type, descend(game, path) as DataValue, path)
+      checkedData(
+        dataScope,
+        field.type,
+        (inRow(path)
+          ? descend(rows.get(origin.ref.entity!)!.entity, path.slice(2))
+          : descend(game, path)) as DataValue,
+        path,
+      )
     field.value = checkedData(
       dataScope,
       field.type,
@@ -357,30 +606,44 @@ export function linkGame(
     )
     if (field.value !== undefined) origin.initial = field.value
   }
-  for (const [component, ids] of storage) {
-    layout.push({ component, offset: names.length, entities: ids })
-    for (const id of ids) {
-      const name = id + '.' + component
-      slots.set(name, names.length)
-      names.push(name)
-    }
+  function place(row: Row, name: string, slot: number) {
+    slots.set(name, slot)
+    names[slot] = name
+    store.bounds[slot] = constraints.get(name)
+    row.slots.push(slot)
   }
-  for (const { from, to, path } of relations)
-    if (!entities.has(to)) {
-      // During the source survey, report a dangling endpoint once at its
-      // declaration, even when several effects refer to the same edge.
-      for (const edge of relations) links.set(edge.from + '.' + edge.relation, edge.to)
-      throw referenceError(game, bindings, from, path, 'relation', { member: 'to', subject: to })
-    }
-  const relationships = linkRelations(game, dataScope, relations, links, stored)
-  const initial = new Float64Array(slots.size)
-  const dimensional = [...types.values()].some((t) => t.unit)
-  const checks: ((ctx: Context) => void)[] = []
-  const bounds = names.map((name) => constraints.get(name))
-  function scope(entity: string, source: Path, input: boolean | readonly EventField[] = false) {
-    const reads = new Set<string>()
-    const writes = new Set<string>()
-    const previousReads = new Set<string>()
+  let relationships!: Relationships
+  /** Sources that a row reads. A program knows them by operand number. */
+  const named = (access: Access, links: readonly number[] = []) => [
+    ...new Set(Array.from(access, (key) => (typeof key === 'number' ? names[links[key]] : key))),
+  ]
+  /** Record a policy, unless the same effect already has another one. */
+  function use(row: Row, name: string, policy: EffectPolicy, commit = true) {
+    const key = name + '#' + policy.id
+    const prev = policies.get(key)
+    if (prev && JSON.stringify(prev) !== JSON.stringify(policy)) return false
+    if (!commit) return true
+    if (!prev) policies.set(key, policy)
+    if (!row.policies?.includes(key)) (row.policies ??= []).push(key)
+    return true
+  }
+  /** Compile against one row. `operands` collects what a program needs from
+   * any other row. Without it, expressions read the slots of this row. */
+  function scope(
+    row: Row,
+    source: Path,
+    input: boolean | readonly EventField[] = false,
+    operands?: Operand[],
+  ) {
+    const entity = row.entity.id
+    let foreign: Set<string> | undefined, counted: Set<string> | undefined
+    const reads: Access = new Set()
+    const writes: Access = new Set()
+    const previousReads: Access = new Set()
+    const links: number[] = []
+    const transactions: Program['transactions'] = []
+    const pulses: Program['pulses'] = []
+    const applied: Program['policies'] = []
     const relationReads = new Set<string>()
     const emits = new Set<string>()
     const failures: RuleInfo['failures'] = []
@@ -401,11 +664,23 @@ export function linkGame(
           write ? 'write' : 'read',
           slot,
         )
-      if (write) writes.add(names[slot])
+      const owner = cells.get(names[slot])!.entity
+      if (owner !== entity) {
+        ;(foreign ??= new Set()).add(owner)
+        ;(row.foreign ??= new Set()).add(owner)
+      }
       return slot
     }
-    const units = dimensional && dimensions((ref, path) => types.get(names[locate(ref, path)])?.unit)
-    function calculate(reads: Set<string>) {
+    function operand(node: Location, path: Path, write = false) {
+      const slot = locate(node, path, write)
+      if (!operands) return { slot, key: names[slot], index: -1 }
+      const index = links.push(slot) - 1
+      operands.push({ node, write, unit: types.get(names[slot])?.unit })
+      return { slot, key: index, index }
+    }
+    const units =
+      store.dimensional && dimensions((ref, path) => types.get(names[locate(ref, path)])?.unit)
+    function calculate(reads: Access) {
       const calculationPlan = calculation<Context>({
         folded,
         settings,
@@ -445,12 +720,17 @@ export function linkGame(
         },
         count(node, path) {
           const size = relationships.aggregate(node, entity, path)
+          ;(counted ??= new Set()).add(node.entity ?? entity)
+          ;(row.counted ??= new Set()).add(node.entity ?? entity)
           relationReads.add(node.relation)
-          return () => size
+          if (!operands) return () => size
+          const index = links.push(size) - 1
+          operands.push({ node, write: false })
+          return (ctx) => ctx.links[index]
         },
         read(node, path) {
-          const slot = locate(node, path)
-          reads.add(names[slot])
+          const { slot, key, index } = operand(node, path)
+          reads.add(key)
           if (capture.level !== 'off') {
             const source = names[slot]
             return (ctx) => {
@@ -459,6 +739,7 @@ export function linkGame(
               return value
             }
           }
+          if (operands) return (ctx) => ctx.values[ctx.links[index]]
           return (ctx) => ctx.values[slot]
         },
       })
@@ -477,9 +758,10 @@ export function linkGame(
       function assignment(node: { value: Expression; target: Location }, path: Path) {
         const at = [...path, 'value']
         const value = calculationPlan.expression(node.value, at)
-        const slot = locate(node.target, path, true)
+        const { slot, key, index } = operand(node.target, path, true)
+        writes.add(key)
         checkDimension(node.value, at, names[slot])
-        return { value, slot }
+        return { value, slot, key, operand: index }
       }
       function condition(node: Condition, path: Path = [...source, 'trigger']) {
         const test = calculationPlan.condition(node, path)
@@ -489,11 +771,11 @@ export function linkGame(
       return { expression, condition, assignment }
     }
     const { expression, condition, assignment } = calculate(reads)
-    let observations: { reads: Set<string>; expression: typeof expression } | undefined
+    let observations: { reads: Access; expression: typeof expression } | undefined
     function explain({ code, details }: Reason, path: Path) {
       if (!details) return { code }
       if (!observations) {
-        const reads = new Set<string>()
+        const reads: Access = new Set()
         observations = { reads, expression: calculate(reads).expression }
       }
       return bindReason({ code, details }, path, observations.expression)
@@ -529,7 +811,6 @@ export function linkGame(
           const block: Extract<Instruction, { kind: 'atomic' }> = {
             kind: 'atomic',
             body: instructions(node.effects, path),
-            save: { slots: [], edges: [] },
             path,
           }
           transactions.push(block)
@@ -609,30 +890,28 @@ export function linkGame(
           }
         case 'dispel':
         case 'cancel': {
-          const slot = locate(node.target, path, true)
-          return { kind: node.kind, id: node.id, slot, path }
+          const { key, index } = operand(node.target, path, true)
+          writes.add(key)
+          return { kind: node.kind, id: node.id, operand: index, path }
         }
         default: {
-          const { slot, value } = assignment(node, path)
-          const name = names[slot]
-          if (node.kind === 'increment') previousReads.add(name)
+          const { slot, key, value, operand } = assignment(node, path)
+          if (node.kind === 'increment') previousReads.add(key)
           if (node.kind === 'boost') {
             const pulse = node.curve === 'pulse'
-            if (pulse) graph.get(name)!.push(clock)
+            if (pulse) pulses.push(operand)
             if (node.policy) {
-              const key = name + '#' + node.policy.id
-              const prev = policies.get(key)
-              if (prev && JSON.stringify(prev) !== JSON.stringify(node.policy))
+              if (!use(row, names[slot], node.policy))
                 throw new CompositionError(
                   [...path, 'policy'],
-                  '같은 효과에 다른 정책이 있습니다. ' + key,
+                  '같은 효과에 다른 정책이 있습니다. ' + names[slot] + '#' + node.policy.id,
                   'effect.conflict',
                 )
-              policies.set(key, node.policy)
+              applied.push({ operand, policy: node.policy })
             }
             return {
               kind: 'boost',
-              slot,
+              operand,
               value,
               duration: ticks(node.duration),
               pulse,
@@ -640,11 +919,21 @@ export function linkGame(
               policy: node.policy,
             }
           }
-          return { kind: node.kind, slot, value, path }
+          return { kind: node.kind, operand, value, path }
         }
       }
     }
     return {
+      get foreign() {
+        return foreign
+      },
+      get counted() {
+        return counted
+      },
+      links,
+      transactions,
+      pulses,
+      applied,
       reads,
       previousReads,
       relationReads,
@@ -662,17 +951,135 @@ export function linkGame(
       calculate,
       instructions,
       locate,
+      operand,
     }
   }
 
-  const namedRules = new Set<string>()
-  const declareEvent = eventContracts()
-  const rates = new Map<Trigger, Frequency>()
+  /** Compile one rule against its row. The program does not mention the row,
+   * apart from the source paths of rules an entity declares itself. */
+  function compileRule(row: Row, path: Path, rule: Rule): Bound {
+    const start = { work: store.work, operations: operations.length, ...folded, ...optimized }
+    const { trigger } = rule
+    const operands: Operand[] = []
+    const compiler = scope(row, path, fieldsOf(trigger) ?? trigger.kind === 'event', operands)
+    const { reads } = compiler
+    const instructions = compiler.instructions(rule.effects)
+    let test: Predicate | undefined, watches: Access | undefined, observed: number | undefined
+    switch (trigger.kind) {
+      case 'event':
+      case 'at':
+      case 'every':
+      case 'frequency':
+        break
+      case 'deadline':
+        observed = compiler.operand(trigger.tick, [...path, 'trigger', 'tick']).index
+        reads.add(observed)
+        break
+      case 'changed':
+        // Keep sampled values in the topological order. A change to one of
+        // them alone cannot wake this predicate or cause its effects to run.
+        observed = compiler.operand(trigger.source, [...path, 'trigger', 'source']).index
+        watches = new Set([observed])
+        break
+      default:
+        watches = new Set()
+        test = compiler.calculate(watches).condition(trigger)
+    }
+    if (watches) for (const key of watches) reads.add(key)
+    const inputs = new Set(reads)
+    // A read-modify-write consumes the previous value. It is a read for
+    // access control, but does not add a self-edge to the reactive graph.
+    for (const key of compiler.previousReads) reads.add(key)
+    const { detailReads } = compiler
+    if (detailReads) for (const key of detailReads) reads.add(key)
+    return {
+      links: compiler.links,
+      foreign: compiler.foreign,
+      counted: compiler.counted,
+      program: {
+        operands,
+        dimensional: store.dimensional,
+        instructions,
+        test,
+        observed,
+        transactions: compiler.transactions,
+        pulses: compiler.pulses,
+        policies: compiler.applied,
+        inputs,
+        reads,
+        detailReads,
+        watches,
+        writes: compiler.writes,
+        emits: [...compiler.emits],
+        relationReads: [...compiler.relationReads],
+        failures: compiler.failures,
+        handlers: compiler.handlers,
+        reported: compiler.reported,
+        declarations: compiler.declarations,
+        operations: operations.slice(start.operations),
+        cost: start.work - store.work,
+        expressions: folded.expressions - start.expressions,
+        predicates: folded.predicates - start.predicates,
+        pruned: optimized.pruned - start.pruned,
+        reused: optimized.reused - start.reused,
+        fused: optimized.fused - start.fused,
+      },
+    }
+  }
+  /** Supply the operands of another row. Anything that could change the
+   * compiled result, or be an error, is left to the compiler itself. */
+  function bindRow(program: Program, row: Row): Bound | undefined {
+    if (program.cost > store.work || program.dimensional !== store.dimensional) return
+    const entity = row.entity.id
+    const links: number[] = []
+    let foreign: Set<string> | undefined, counted: Set<string> | undefined
+    for (const { node, write, unit } of program.operands) {
+      if (node.kind === 'count') {
+        const owner = node.entity ?? entity
+        links.push(relationships.aggregate(node, entity, row.path))
+        ;(counted ??= new Set()).add(owner)
+        continue
+      }
+      const slot = resolveSlot(bindings, entity, node, write)
+      if (typeof slot !== 'number') return
+      const name = names[slot]
+      if (program.dimensional && !sameData(types.get(name)?.unit, unit)) return
+      const owner = cells.get(name)!.entity
+      if (owner !== entity) (foreign ??= new Set()).add(owner)
+      links.push(slot)
+    }
+    for (const { operand, policy } of program.policies)
+      if (!use(row, names[links[operand]], policy, false)) return
+    for (const { operand, policy } of program.policies) use(row, names[links[operand]], policy)
+    if (foreign) for (const other of foreign) (row.foreign ??= new Set()).add(other)
+    if (counted) for (const other of counted) (row.counted ??= new Set()).add(other)
+    store.work -= program.cost
+    folded.expressions += program.expressions
+    folded.predicates += program.predicates
+    optimized.pruned += program.pruned
+    optimized.reused += program.reused
+    optimized.fused += program.fused
+    for (const operation of program.operations) operations.push(operation)
+    return { program, links, foreign, counted }
+  }
+  function compile(row: Row, path: Path, rule: Rule, shared: boolean): Bound {
+    // An observation names its row, and a host may count its own bindings.
+    if (!shared || capture.level !== 'off') return compileRule(row, path, rule)
+    const program = programs.get(rule)
+    const bound = program && bindRow(program, row)
+    if (bound) return bound
+    const compiled = compileRule(row, path, rule)
+    if (compiled.program.operations.every((op) => standardAlgebra.resolve(op.id)))
+      programs.set(rule, compiled.program)
+    return compiled
+  }
+
+  const { rates, programs } = store
   function declare(trigger: Trigger, path: Path) {
     if (trigger.kind === 'frequency') rates.set(trigger, frequencyOf(trigger, [...path, 'trigger']))
-    else declareEvent(trigger, path)
+    else store.declareEvent(trigger, path)
   }
-  function schedule(action: Action, trigger: Trigger) {
+  function schedule(row: Row, action: Action, trigger: Trigger) {
     const { entity, fields } = action
     switch (trigger.kind) {
       case 'event': {
@@ -681,27 +1088,43 @@ export function linkGame(
         let routes = events.get(trigger.name)
         if (!routes) {
           // Only a broadcastable contract needs a second index of every action.
-          routes = { broadcast: trigger.target ? undefined : [], targets: new Map(), fields }
-          events.set(trigger.name, routes)
+          routes = {
+            broadcast: trigger.target ? undefined : [],
+            targets: journal ? new Overlay(new Map<string, Action[]>(), journal) : new Map(),
+            rows: 0,
+            fields,
+          }
+          assign(events, trigger.name, routes, journal)
         }
-        routes.broadcast?.push(action)
-        const actions = routes.targets.get(entity)
-        if (actions) actions.push(action)
-        else routes.targets.set(entity, [action])
+        const { broadcast } = routes
+        if (broadcast)
+          insert(
+            broadcast,
+            lowerBound(broadcast, (item) => item.order, action.order),
+            action,
+            journal,
+          )
+        const target = routes.targets.get(entity)
+        if (target) target.push(action)
+        else {
+          routes.targets.set(entity, [action])
+          routes.rows++
+          journal?.add(() => routes.rows--)
+        }
         break
       }
       case 'at':
-        timers.push({ first: ticks(trigger.time), period: 0, action })
+        row.timers.push({ first: ticks(trigger.time), period: 0, action })
         break
       case 'every': {
         const period = ticks(trigger.period)
-        timers.push({ first: period, period, action })
+        row.timers.push({ first: period, period, action })
         break
       }
       case 'frequency': {
         const frequency = rates.get(trigger)!
         const { period, count, remainder, bias } = frequency
-        timers.push({
+        row.timers.push({
           first: period + Number(remainder + bias >= count),
           period,
           frequency,
@@ -712,93 +1135,94 @@ export function linkGame(
       }
     }
   }
-  function register(entity: string, id: string, path: Path, rule: Rule) {
+  let registered = 0
+  function register(row: Row, id: string, path: Path, rule: Rule, position: number, shared = false) {
+    // Registration follows declaration order in a full link.
+    const order = store.compact ? position : registered++
+    const entity = row.entity.id
     if (rule.id) {
       if (namedRules.has(id)) throw new CompositionError([...path, 'id'], '중복 규칙 ' + id)
       namedRules.add(id)
     }
-    const hit = cache?.get(id, path, rule, work)
+    const hit = cache?.get(id, path, rule, store.work)
     if (hit) {
-      work -= hit.cost
+      store.work -= hit.cost
       folded.expressions += hit.expressions
       folded.predicates += hit.predicates
       optimized.pruned += hit.pruned
       optimized.reused += hit.reused
       optimized.fused += hit.fused
       for (const operation of hit.operations) operations.push(operation)
-      actions.set(id, hit.action)
-      schedule(hit.action, rule.trigger)
+      const action = { ...hit.action, order }
+      actions.set(id, action)
+      schedule(row, action, rule.trigger)
       rules.push(hit.info)
+      row.rules.push(hit.info)
+      if (hit.foreign) for (const other of hit.foreign) (row.foreign ??= new Set()).add(other)
+      if (hit.counted) for (const other of hit.counted) (row.counted ??= new Set()).add(other)
       return
     }
-    const startWork = work,
-      startOperations = operations.length
-    const expressions = folded.expressions,
-      predicates = folded.predicates
-    const pruned = optimized.pruned,
-      reused = optimized.reused,
-      fused = optimized.fused
     const { trigger } = rule
-    const fields =
-      trigger.kind === 'event' ? trigger.fields : trigger.kind === 'changed' ? changeFields : undefined
-    const compiler = scope(entity, path, fields ?? trigger.kind === 'event')
+    const work = store.work
+    const { program, links, foreign, counted } = compile(row, path, rule, shared)
     const action: Action = {
       id,
       entity,
+      order,
       path,
-      fields,
-      instructions: compiler.instructions(rule.effects),
+      fields: fieldsOf(trigger),
+      ...(trigger.kind === 'event' && { event: trigger.name }),
+      instructions: program.instructions,
+      links,
     }
     actions.set(id, action)
-    let watches: string[] | undefined
+    for (const { path, body } of program.transactions) transactions.push({ path, body, links })
+    for (const operand of program.pulses) feed(names[links[operand]], clock)
+    const reads = named(program.reads, links),
+      writes = named(program.writes, links),
+      watches = program.watches && named(program.watches, links)
+    const { emits, relationReads } = program
     switch (trigger.kind) {
       case 'event':
       case 'at':
       case 'every':
       case 'frequency':
-        schedule(action, trigger)
+        schedule(row, action, trigger)
         break
       case 'deadline': {
-        const origin = [...path, 'trigger', 'tick']
-        const slot = compiler.locate(trigger.tick, origin)
-        compiler.reads.add(names[slot])
-        if (!deadlines.has(slot)) deadlines.set(slot, origin)
+        const slot = links[program.observed!]
+        const alarm = { order, path: [...path, 'trigger', 'tick'] }
+        const alarms = deadlines.get(slot)
+        if (!alarms) assign(deadlines, slot, [alarm], journal)
+        else
+          insert(
+            alarms,
+            lowerBound(alarms, (item) => item.order, order),
+            alarm,
+            journal,
+          )
         // Only strictly future instants can run. This is a temporal
         // dependency, so a rule can safely rearm its own column.
-        timers.push({ first: Infinity, period: 0, action, deadline: slot })
+        row.timers.push({ first: Infinity, period: 0, action, deadline: slot })
         break
       }
       default: {
-        // Keep sampled values in the topological order. A change to one of
-        // them alone cannot wake this predicate or cause its effects to run.
         if (trigger.kind === 'changed') {
-          const origin = [...path, 'trigger', 'source']
-          const slot = compiler.locate(trigger.source, origin)
-          const name = names[slot]
-          observedChanges.add(slot)
-          watches = [name]
+          const slot = links[program.observed!]
+          assign(observedChanges, slot, (observedChanges.get(slot) ?? 0) + 1, journal)
           action.change = { slot, direction: trigger.direction }
-          reactions.set(id, { kind: 'changed', action, watches })
-        } else {
-          const observed = new Set<string>()
-          const test = compiler.calculate(observed).condition(trigger)
-          watches = [...observed]
-          reactions.set(id, { kind: 'edge', test, action, watches })
-        }
-        for (const name of watches) compiler.reads.add(name)
+          reactions.set(id, { kind: 'changed', action, watches: watches! })
+        } else reactions.set(id, { kind: 'edge', test: program.test!, action, watches: watches! })
         paths.set(id, path)
-        graph.set(id, [...compiler.reads])
-        for (const name of compiler.writes) graph.get(name)!.push(id)
+        graph.set(id, named(program.inputs, links))
+        for (const name of writes) feed(name, id)
       }
     }
-    // A read-modify-write consumes the previous value. It is a read for
-    // access control, but does not add a self-edge to the reactive graph.
-    for (const name of compiler.previousReads) compiler.reads.add(name)
-    const detailReads = compiler.detailReads
-    if (detailReads) for (const name of detailReads) compiler.reads.add(name)
     if (rule.access) {
       const declared = rule.access
-      for (const key of compiler.relationReads)
+      const used = { reads, writes, emits }
+      const compiler = scope(row, path)
+      for (const key of relationReads)
         if (!declared.relations?.includes(key))
           throw new CompositionError(
             [...path, 'access', 'relations'],
@@ -815,7 +1239,7 @@ export function linkGame(
                 (ref, i) => names[compiler.locate(ref, [...path, 'access', access, i])],
               ),
         )
-        for (const key of compiler[access])
+        for (const key of used[access])
           if (!allowed.has(key))
             throw new CompositionError(
               [...path, 'access', access],
@@ -831,8 +1255,8 @@ export function linkGame(
         charge(path)
         const name = keyOf(use.ref)
         const origin = [...path, 'ports', i]
-        const access = use.direction === 'output' ? compiler.reads : compiler.writes
-        if (!access.has(name))
+        const access = use.direction === 'output' ? reads : writes
+        if (!access.includes(name))
           throw new CompositionError(
             [...origin, 'ref'],
             '규칙이 사용하지 않는 포트 ' + name,
@@ -841,141 +1265,459 @@ export function linkGame(
         checkPortUse(name, use, published.get(name), [...paths.get(name)!, 'port'])
       }
     }
-    rules.push({
+    const { detailReads, failures, handlers, reported, declarations } = program
+    const info: RuleInfo = {
       id,
       entity,
       path,
       trigger,
-      reads: [...compiler.reads],
-      ...(compiler.relationReads.size && { relationReads: [...compiler.relationReads] }),
-      ...(detailReads?.size && { detailReads: [...detailReads] }),
+      reads,
+      ...(relationReads.length && { relationReads }),
+      ...(detailReads?.size && { detailReads: named(detailReads, links) }),
       ...(watches && { watches }),
-      writes: [...compiler.writes],
-      emits: [...compiler.emits],
-      failures: compiler.failures,
-      handlers: compiler.handlers,
-      ...(compiler.reported.length && { reported: compiler.reported }),
-      ...(compiler.declarations.length && { bindings: compiler.declarations }),
-    })
+      writes,
+      emits,
+      failures,
+      handlers,
+      ...(reported.length && { reported }),
+      ...(declarations.length && { bindings: declarations }),
+    }
+    rules.push(info)
+    row.rules.push(info)
+    const { expressions, predicates, pruned, reused, fused } = program
     cache?.put({
       action,
       rule,
-      info: rules[rules.length - 1],
-      cost: startWork - work,
-      expressions: folded.expressions - expressions,
-      predicates: folded.predicates - predicates,
-      pruned: optimized.pruned - pruned,
-      reused: optimized.reused - reused,
-      fused: optimized.fused - fused,
-      operations: operations.slice(startOperations),
+      info,
+      cost: work - store.work,
+      expressions,
+      predicates,
+      pruned,
+      reused,
+      fused,
+      operations: program.operations,
+      foreign,
+      counted,
     })
   }
-  const initialize = new Map<string, Compute>()
-  const dependencies = new Map<string, string[]>()
-  for (const [name, cell] of cells) {
-    const slot = slots.get(name)!
-    const type = types.get(name)
-    if (type) {
-      const path = paths.get(name)!
-      if (type.initialize !== undefined) {
-        const compiler = scope(cell.entity, path)
-        const compute = compiler.expression(type.initialize, [...path, 'initialize'], name)
-        const inputs = [...compiler.reads]
-        if (inputs.some((key) => key === clock || cells.get(key)?.computed !== undefined))
-          throw new CompositionError(
-            [...path, 'initialize'],
-            '초기화는 다른 저장 필드만 참조할 수 있습니다.',
+
+  /** Compile the ranges, creation expressions and derived values of each row.
+   * Returns the creation expressions in dependency order. */
+  function compileCells(targets: readonly Row[]) {
+    const initialize = new Map<string, Compute>()
+    const dependencies = new Map<string, string[]>()
+    for (const row of targets) {
+      const budget = store.work
+      for (const [index, name] of row.cells.entries()) {
+        const cell = cells.get(name)!
+        const slot = row.slots[index]
+        const type = types.get(name)
+        if (type) {
+          const path = paths.get(name)!
+          if (type.initialize !== undefined) {
+            const compiler = scope(row, path)
+            const compute = compiler.expression(type.initialize, [...path, 'initialize'], name)
+            const inputs = named(compiler.reads)
+            if (inputs.some((key) => key === clock || cells.get(key)?.computed !== undefined))
+              throw new CompositionError(
+                [...path, 'initialize'],
+                '초기화는 다른 저장 필드만 참조할 수 있습니다.',
+              )
+            if (cell.initial === undefined) {
+              dependencies.set(name, inputs)
+              initialize.set(name, compute)
+            }
+          }
+          check(store.ranges, row.serial, (ctx) => {
+            if (!validNumber(type, ctx.values[slot]))
+              throw new EngineFault(
+                issue('field.range', {
+                  kind: 'rejection',
+                  path,
+                  context: { target: name, actual: ctx.values[slot] },
+                }),
+              )
+          })
+        }
+        if (cell.computed === undefined) store.initial[slot] = cell.initial ?? 0
+        else {
+          store.initial[slot] = 0
+          const path = paths.get(name)!
+          const compiler = scope(row, path)
+          const compute = compiler.expression(
+            cell.computed,
+            [...path, type ? 'computed' : 'value'],
+            name,
           )
-        if (cell.initial === undefined) {
-          dependencies.set(name, inputs)
-          initialize.set(name, compute)
+          if (compiler.failures.length) derivedFailures.set(slot, compiler.failures)
+          graph.set(name, named(compiler.reads))
+          reactions.set(name, { kind: 'derive', slot, compute })
         }
       }
-      checks.push((ctx) => {
-        if (!validNumber(type, ctx.values[slot]))
-          throw new EngineFault(
-            issue('field.range', {
-              kind: 'rejection',
-              path,
-              context: { target: name, actual: ctx.values[slot] },
-            }),
-          )
+      row.cost += budget - store.work
+    }
+    for (const [name, reads] of dependencies)
+      dependencies.set(
+        name,
+        reads.filter((key) => initialize.has(key)),
+      )
+    try {
+      return executionOrder(dependencies).map((name) => ({
+        name,
+        slot: slots.get(name)!,
+        compute: initialize.get(name)!,
+      }))
+    } catch (error) {
+      if (error instanceof DependencyCycle)
+        throw new CompositionError(paths.get(error.cycle[0])!, error.message, 'field.cycle')
+      throw error
+    }
+  }
+  function check(list: Check[], serial: number, run: Check['run']) {
+    insert(
+      list,
+      lowerBound(list, (item) => item.serial, serial + 1),
+      { serial, run },
+      journal,
+    )
+  }
+  function compileInvariants(row: Row) {
+    const entity = row.entity.id
+    const budget = store.work
+    for (const { condition, path } of row.invariants) {
+      const compiler = scope(row, path)
+      const start = operations.length
+      const test = compiler.condition(condition, path)
+      const reads = named(compiler.reads)
+      const context = {
+        entity,
+        reads,
+        sources: reads.flatMap((name) => sources.get(name)?.inputs ?? []),
+      }
+      if (
+        !compiler.relationReads.size &&
+        operations.length === start &&
+        reads.every((key) => cells.get(key)?.initial !== undefined) &&
+        !test({ tick: 0, values: store.initial, links: [], payload: 0 })
+      )
+        throw new CompositionError(
+          path,
+          '초기값이 제약을 위반합니다. ' + entity,
+          'component.constraint',
+          'compile',
+          context,
+        )
+      check(store.limits, row.serial, (ctx) => {
+        if (!test(ctx))
+          throw new EngineFault(issue('component.constraint', { kind: 'rejection', path, context }))
       })
     }
-    if (cell.computed === undefined) initial[slot] = cell.initial ?? 0
-    else {
-      const path = paths.get(name)!
-      const compiler = scope(cell.entity, path)
-      const compute = compiler.expression(cell.computed, [...path, type ? 'computed' : 'value'], name)
-      if (compiler.failures.length) derivedFailures.set(slot, compiler.failures)
-      graph.set(name, [...compiler.reads])
-      reactions.set(name, { kind: 'derive', slot, compute })
+    row.cost += budget - store.work
+  }
+  function registerRules(row: Row) {
+    const budget = store.work
+    row.entity.rules.forEach((rule, j) => {
+      const path = [...row.path, 'rules', j]
+      declare(rule.trigger, path)
+      register(
+        row,
+        row.entity.id + '#' + (rule.id ?? j),
+        path,
+        rule,
+        orderOf(entityGroup, row.serial, j),
+      )
+    })
+    row.cost += budget - store.work
+  }
+  function registerSystem(row: Row, i: number) {
+    const system = game.systems[i]
+    const path = ['systems', i]
+    const budget = store.work
+    charge(path)
+    if (!matchesRow(bindings, row.entity.id, system.query)) {
+      row.cost++
+      return false
+    }
+    row.systems.push(i)
+    system.rules.forEach((rule, j) =>
+      register(
+        row,
+        system.id + '/' + row.entity.id + '#' + (rule.id ?? j),
+        [...path, 'rules', j],
+        rule,
+        orderOf(systemGroup + i, row.serial, j),
+        true,
+      ),
+    )
+    row.cost += budget - store.work
+    return true
+  }
+  function checkAxis(query: NamedQuery, type: NumericType | undefined, at: Path) {
+    const { within } = query.definition
+    if (!within) return
+    if (type?.space !== within.space) throw new CompositionError(at, '좌표계가 다릅니다.', 'query.space')
+    if (!type.unit) throw new CompositionError(at, '좌표 단위가 필요합니다.', 'unit.missing')
+    checkUnit(type.unit, within.unit, at)
+  }
+  function checkEmpty(query: NamedQuery) {
+    const { definition, path } = query
+    const { within } = definition
+    // Named queries can temporarily have no matching entities. Validate
+    // static type references without inventing an instance to evaluate.
+    const syntax = accessWalker({
+      read(ref, at) {
+        if (ref.kind === 'related') return
+        if (ref.entity && !slots.has(keyOf(ref)))
+          throw new CompositionError(at, '알 수 없는 질의 대상입니다.', 'query.reference')
+        if (!Object.hasOwn(game.types ?? {}, ref.component)) {
+          if (columns.has(ref.component) && !ref.path) return
+          throw new CompositionError(
+            [...at, 'component'],
+            '알 수 없는 컴포넌트입니다.',
+            'query.reference',
+          )
+        }
+        const { type, token } = fieldAt(game.types![ref.component], ref.path)
+        if (!type || !isNumeric(type))
+          throw new CompositionError(
+            token < 0 ? [...at, 'component'] : [...at, 'path', token],
+            '질의에 필요한 숫자 필드가 없습니다.',
+            'query.field',
+          )
+      },
+      write() {},
+      unbound,
+      relation: relationships.filter,
+    })
+    if (definition.where) syntax.inspect(definition.where, [...path, 'where'])
+    definition.orderBy?.forEach(({ value }, j) =>
+      syntax.inspect(value, [...path, 'orderBy', j, 'value']),
+    )
+    within?.coordinates.forEach((ref, j) => {
+      const at = [...path, 'within', 'coordinates', j]
+      syntax.inspect(ref, at)
+      const { type } = fieldAt(game.types?.[ref.component], ref.path)
+      checkAxis(query, type && isNumeric(type) ? type : undefined, at)
+    })
+  }
+  const selects = ({ network, definition }: NamedQuery, id: string) =>
+    (!network || network.has(id)) && matchesRow(bindings, id, definition.requires)
+  function candidate(query: NamedQuery, row: Row) {
+    const { definition, path } = query
+    const { within } = definition
+    const { id } = row.entity
+    const budget = store.work
+    charge(path)
+    const compiler = scope(row, path)
+    const test = definition.where && compiler.condition(definition.where, [...path, 'where'])
+    const keys = definition.orderBy?.map(({ value }, j) =>
+      compiler.expression(value, [...path, 'orderBy', j, 'value']),
+    )
+    row.cost += budget - store.work
+    if (!within) return assign(query.candidates, id, { id, test, keys }, journal)
+    const axes = within.coordinates.map((ref, j) => {
+      const at = [...path, 'within', 'coordinates', j]
+      const slot = compiler.locate(ref, at)
+      checkAxis(query, types.get(names[slot]), at)
+      return slot
+    })
+    const near: Candidate = {
+      id,
+      keys,
+      test: (ctx) =>
+        (!test || test(ctx)) &&
+        Math.hypot(...axes.map((slot, j) => ctx.values[slot] - within.center[j])) <= within.radius,
+    }
+    assign(query.candidates, id, near, journal)
+  }
+  return {
+    game,
+    store,
+    registry,
+    settings,
+    capture,
+    cache,
+    optimized,
+    folded,
+    operations,
+    rules,
+    transactions,
+    graph,
+    feeds,
+    reactions,
+    derivedFailures,
+    entities,
+    dataScope,
+    bindings,
+    charge,
+    survey,
+    checkTypes,
+    relate(next: Relationships) {
+      relationships = next
+    },
+    resolveStored,
+    place,
+    scope,
+    declare,
+    compileCells,
+    compileInvariants,
+    registerRules,
+    registerSystem,
+    checkEmpty,
+    selects,
+    candidate,
+  }
+}
+
+const forbidden = new Set(['wait', 'chance', 'boost', 'cancel', 'dispel'])
+/** An atomic region can only undo column writes. Follow everything its writes
+ * can wake, once for all regions, and refuse an effect that would escape. */
+export function sealer(
+  dependents: (slot: number) => readonly number[],
+  stepOf: (index: number) => Reaction,
+  charge: (path: Path) => void,
+) {
+  const slots = new Set<number>(),
+    visited = new Set<number>()
+  function seal(origin: Path, body: readonly Instruction[], links: readonly number[]) {
+    const stack = body.map((op) => ({ op, links }))
+    while (stack.length) {
+      const { op, links } = stack.pop()!
+      const enter = (body: readonly Instruction[]) => {
+        for (const op of body) stack.push({ op, links })
+      }
+      charge(origin)
+      if (forbidden.has(op.kind))
+        throw new CompositionError(
+          op.path,
+          'atomic 범위에서 되돌릴 수 없는 연산입니다. ' +
+            op.kind +
+            ' · ' +
+            locatePaths(origin, Number).join('.'),
+          'atomic.unsupported',
+        )
+      if ('body' in op) enter(op.body)
+      if (op.kind === 'recover') for (const branch of op.handlers) enter(branch.body)
+      if (op.kind === 'sequence') for (const stage of op.stages) enter(stage)
+      if (!('operand' in op)) continue
+      const pending = [links[op.operand]]
+      for (const slot of pending) {
+        if (slots.has(slot)) continue
+        slots.add(slot)
+        for (const index of dependents(slot)) {
+          if (visited.has(index)) continue
+          charge(origin)
+          visited.add(index)
+          const reaction = stepOf(index)
+          if (reaction.kind === 'derive') pending.push(reaction.slot)
+          else
+            for (const op of reaction.action.instructions)
+              stack.push({ op, links: reaction.action.links })
+        }
+      }
     }
   }
-  for (const [name, reads] of dependencies)
-    dependencies.set(
-      name,
-      reads.filter((key) => initialize.has(key)),
-    )
-  let initializers: { name: string; slot: number; compute: Compute }[]
+  return { slots, visited, seal }
+}
+export function selection(query: NamedQuery) {
+  const { orderBy, limit } = query.definition
+  return (ctx: Context) => {
+    const selected: { id: string; values: number[] }[] = []
+    for (const row of query.candidates.values())
+      if (!row.test || row.test(ctx))
+        selected.push({ id: row.id, values: row.keys?.map((key) => key(ctx)) ?? [] })
+    return selected
+      .sort((a, b) => {
+        for (const [j, value] of a.values.entries())
+          if (value !== b.values[j])
+            return (value - b.values[j]) * (orderBy![j].direction === 'asc' ? 1 : -1)
+        return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+      })
+      .slice(0, limit)
+      .map((row) => row.id)
+  }
+}
+
+/** Resolve symbolic references and joins once. State is laid out by component,
+ * densely, without allocating entityCount × componentCount cells for sparse data. */
+export function linkGame(
+  game: Game,
+  registry: Algebra,
+  settings: OptimizationSettings = optimizationSettings(),
+  capture: Collection = collection(),
+  cache?: RuleCache,
+): Layout {
   try {
-    initializers = executionOrder(dependencies).map((name) => ({
-      name,
-      slot: slots.get(name)!,
-      compute: initialize.get(name)!,
-    }))
+    return linkAll(game, { registry, settings, capture, cache })
   } catch (error) {
-    if (error instanceof DependencyCycle)
-      throw new CompositionError(paths.get(error.cycle[0])!, error.message, 'field.cycle')
-    throw error
-  }
-  for (const { entity, condition, path } of invariants) {
-    const compiler = scope(entity, path)
-    const start = operations.length
-    const test = compiler.condition(condition, path)
-    const reads = [...compiler.reads]
-    const context = { entity, reads, sources: reads.flatMap((name) => sources.get(name)?.inputs ?? []) }
-    if (
-      !compiler.relationReads.size &&
-      operations.length === start &&
-      reads.every((key) => cells.get(key)?.initial !== undefined) &&
-      !test({ tick: 0, values: initial, payload: 0 })
-    )
+    // Rows are numbered in document order here, so a serial is an index.
+    if (error instanceof CompositionError) {
+      const { path, message = '', code, phase, context } = error.data
       throw new CompositionError(
-        path,
-        '초기값이 제약을 위반합니다. ' + entity,
-        'component.constraint',
-        'compile',
-        context,
+        locatePaths(path, Number),
+        message,
+        code,
+        phase,
+        locatePaths(context, Number),
       )
-    checks.push((ctx) => {
-      if (!test(ctx))
-        throw new EngineFault(issue('component.constraint', { kind: 'rejection', path, context }))
-    })
+    }
+    throw error instanceof EngineFault ? new EngineFault(locatePaths(error.data, Number)) : error
   }
-  for (const [i, entity] of game.entities.entries()) {
-    entity.rules.forEach((rule, j) => {
-      const path = ['entities', i, 'rules', j]
-      declare(rule.trigger, path)
-      register(entity.id, entity.id + '#' + (rule.id ?? j), path, rule)
-    })
+}
+function linkAll(game: Game, options: LinkOptions) {
+  const store = emptyStore(game)
+  const link = linker(game, store, options)
+  const { graph, reactions, charge } = link
+  const { list, columns, paths, slots, names, deadlines } = store
+  const relations: Edge[] = []
+  const storage = new Map<string, string[]>()
+  for (const entity of game.entities) {
+    const row = link.survey(entity, store.serial++)
+    list.push(row)
+    for (const id of row.components) {
+      const owners = columns.get(id)
+      if (owners) owners.push(entity.id)
+      else columns.set(id, [entity.id])
+    }
+    for (const name of row.cells) {
+      const column = name.slice(entity.id.length + 1)
+      const owners = storage.get(column)
+      if (owners) owners.push(name)
+      else storage.set(column, [name])
+    }
+    for (const edge of row.edges) relations.push(edge)
   }
+  link.checkTypes()
+  for (const row of list) for (const key of row.stored) link.resolveStored(key)
+  for (const keys of storage.values())
+    for (const name of keys) {
+      slots.set(name, names.length)
+      store.bounds.push(store.constraints.get(name))
+      names.push(name)
+    }
+  for (const row of list) row.slots = row.cells.map((name) => slots.get(name)!)
+  for (const { from, to, path } of relations)
+    if (!store.rows.has(to)) {
+      // During the source survey, report a dangling endpoint once at its
+      // declaration, even when several effects refer to the same edge.
+      for (const edge of relations) store.links.set(edge.from + '.' + edge.relation, edge.to)
+      throw referenceError(game, link.bindings, from, path, 'relation', { member: 'to', subject: to })
+    }
+  const relationships = linkRelations(game, link.dataScope, relations, store.links, store.stored)
+  link.relate(relationships)
+  store.initial = new Float64Array(names.length)
+  const initializers = link.compileCells(list)
+  for (const row of list) link.compileInvariants(row)
+  for (const row of list) link.registerRules(row)
   const systems = new Set<string>()
   for (const [i, system] of game.systems.entries()) {
     const path = ['systems', i]
     if (systems.has(system.id)) throw new CompositionError([...path, 'id'], '중복 시스템 ' + system.id)
     systems.add(system.id)
-    system.rules.forEach((rule, j) => declare(rule.trigger, [...path, 'rules', j]))
-    const rows = columns.get(system.query[0]) ?? []
+    system.rules.forEach((rule, j) => link.declare(rule.trigger, [...path, 'rules', j]))
     let found = false
-    for (const entity of rows) {
-      charge(path)
-      if (!matchesRow(bindings, entity, system.query)) continue
-      found = true
-      system.rules.forEach((rule, j) =>
-        register(entity, system.id + '/' + entity + '#' + (rule.id ?? j), [...path, 'rules', j], rule),
-      )
-    }
+    for (const entity of columns.get(system.query[0]) ?? [])
+      if (link.registerSystem(store.rows.get(entity)!, i)) found = true
     if (!found) {
       if (!system.allowEmpty)
         throw new CompositionError(
@@ -988,104 +1730,36 @@ export function linkGame(
     }
   }
 
-  const queries = new Map<string, (ctx: Context) => string[]>()
-  for (const [i, query] of (game.queries ?? []).entries()) {
+  const known = new Set<string>()
+  for (const [i, definition] of (game.queries ?? []).entries()) {
     const path = ['queries', i]
-    if (queries.has(query.id)) throw new CompositionError([...path, 'id'], '중복 질의 ' + query.id)
-    for (const [j, role] of (query.include ?? []).entries())
+    const { within } = definition
+    if (known.has(definition.id))
+      throw new CompositionError([...path, 'id'], '중복 질의 ' + definition.id)
+    known.add(definition.id)
+    for (const [j, role] of (definition.include ?? []).entries())
       if (!relationships.types.has(role) && !relationships.inverse.has(role))
         throw new CompositionError([...path, 'include', j], '알 수 없는 관계입니다.', 'query.reference')
-    const network =
-      query.traverse && new Set(relationships.traverse(query.traverse.start, query.traverse.relation))
-    const rows = (columns.get(query.requires[0]) ?? []).filter(
-      (id) => (!network || network.has(id)) && matchesRow(bindings, id, query.requires),
-    )
-    const { within } = query
-    function checkAxis(type: NumericType | undefined, at: Path) {
-      if (!within) return
-      if (type?.space !== within.space)
-        throw new CompositionError(at, '좌표계가 다릅니다.', 'query.space')
-      if (!type.unit) throw new CompositionError(at, '좌표 단위가 필요합니다.', 'unit.missing')
-      checkUnit(type.unit, within.unit, at)
+    const query: NamedQuery = {
+      definition,
+      path,
+      candidates: new Map(),
+      ...(definition.traverse && {
+        network: new Set(
+          relationships.traverse(definition.traverse.start, definition.traverse.relation),
+        ),
+      }),
     }
+    const rows = (columns.get(definition.requires[0]) ?? []).filter((id) => link.selects(query, id))
     if (within && within.center.length !== within.coordinates.length)
       throw new CompositionError(
         [...path, 'within', 'center'],
         '좌표의 차원이 다릅니다.',
         'query.dimension',
       )
-    if (!rows.length) {
-      // Named queries can temporarily have no matching entities. Validate
-      // static type references without inventing an instance to evaluate.
-      const syntax = accessWalker({
-        read(ref, at) {
-          if (ref.kind === 'related') return
-          if (ref.entity && !slots.has(keyOf(ref)))
-            throw new CompositionError(at, '알 수 없는 질의 대상입니다.', 'query.reference')
-          if (!Object.hasOwn(game.types ?? {}, ref.component)) {
-            if (columns.has(ref.component) && !ref.path) return
-            throw new CompositionError(
-              [...at, 'component'],
-              '알 수 없는 컴포넌트입니다.',
-              'query.reference',
-            )
-          }
-          const { type, token } = fieldAt(game.types![ref.component], ref.path)
-          if (!type || !isNumeric(type))
-            throw new CompositionError(
-              token < 0 ? [...at, 'component'] : [...at, 'path', token],
-              '질의에 필요한 숫자 필드가 없습니다.',
-              'query.field',
-            )
-        },
-        write() {},
-        unbound,
-        relation: relationships.filter,
-      })
-      if (query.where) syntax.inspect(query.where, [...path, 'where'])
-      query.orderBy?.forEach(({ value }, j) => syntax.inspect(value, [...path, 'orderBy', j, 'value']))
-      within?.coordinates.forEach((ref, j) => {
-        const at = [...path, 'within', 'coordinates', j]
-        syntax.inspect(ref, at)
-        const { type } = fieldAt(game.types?.[ref.component], ref.path)
-        checkAxis(type && isNumeric(type) ? type : undefined, at)
-      })
-    }
-    const candidates = rows.map((id) => {
-      charge(path)
-      const compiler = scope(id, path)
-      const test = query.where && compiler.condition(query.where, [...path, 'where'])
-      const keys = query.orderBy?.map(({ value }, j) =>
-        compiler.expression(value, [...path, 'orderBy', j, 'value']),
-      )
-      if (!within) return { id, test, keys }
-      const axes = within.coordinates.map((ref, j) => {
-        const at = [...path, 'within', 'coordinates', j]
-        const slot = compiler.locate(ref, at)
-        checkAxis(types.get(names[slot]), at)
-        return slot
-      })
-      return {
-        id,
-        keys,
-        test: (ctx: Context) =>
-          (!test || test(ctx)) &&
-          Math.hypot(...axes.map((slot, j) => ctx.values[slot] - within.center[j])) <= within.radius,
-      }
-    })
-    queries.set(query.id, (ctx) =>
-      candidates
-        .filter((row) => !row.test || row.test(ctx))
-        .map((row) => ({ id: row.id, values: row.keys?.map((key) => key(ctx)) ?? [] }))
-        .sort((a, b) => {
-          for (const [j, value] of a.values.entries())
-            if (value !== b.values[j])
-              return (value - b.values[j]) * (query.orderBy![j].direction === 'asc' ? 1 : -1)
-          return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
-        })
-        .slice(0, query.limit)
-        .map((row) => row.id),
-    )
+    if (!rows.length) link.checkEmpty(query)
+    for (const id of rows) link.candidate(query, store.rows.get(id)!)
+    store.queries.push(query)
   }
   let order: string[]
   try {
@@ -1115,140 +1789,246 @@ export function linkGame(
       )
     const index = steps.length
     steps.push(reaction)
+    const owner = reaction.kind === 'derive' ? store.cells.get(id)!.entity : reaction.action.entity
+    store.rows.get(owner)!.steps.push(index)
     for (const input of inputs) {
       if (input === clock) temporal.push(index)
       else dependents[slots.get(input)!].push(index)
     }
   }
-  for (const [slot, path] of deadlines) {
+  for (const [slot, [first]] of deadlines) {
     if (continuous.has(names[slot]))
-      throw new CompositionError(path, '예약 시각은 이산 값으로 선언하세요.', 'schedule.continuous')
-  }
-  // Compile a sparse undo set per atomic region. A write can trigger further
-  // writes through derived values and rising-edge systems in other entities.
-  for (const transaction of transactions) {
-    const touched = new Set<number>()
-    const visited = new Set<number>()
-    const stack = [...transaction.body]
-    while (stack.length) {
-      const op = stack.pop()!
-      charge(transaction.path)
-      if (
-        op.kind === 'wait' ||
-        op.kind === 'chance' ||
-        op.kind === 'boost' ||
-        op.kind === 'cancel' ||
-        op.kind === 'dispel'
+      throw new CompositionError(
+        first.path,
+        '예약 시각은 이산 값으로 선언하세요.',
+        'schedule.continuous',
       )
-        throw new CompositionError(
-          op.path,
-          'atomic 범위에서 되돌릴 수 없는 연산입니다. ' + op.kind + ' · ' + transaction.path.join('.'),
-          'atomic.unsupported',
-        )
-      if ('body' in op) stack.push(...op.body)
-      if (op.kind === 'recover') for (const branch of op.handlers) stack.push(...branch.body)
-      if (op.kind === 'sequence') for (const stage of op.stages) stack.push(...stage)
-      if (!('slot' in op)) continue
-      const pending = [op.slot]
-      for (const slot of pending) {
-        if (touched.has(slot)) continue
-        touched.add(slot)
-        for (const index of dependents[slot]) {
-          if (visited.has(index)) continue
-          charge(transaction.path)
-          visited.add(index)
-          const reaction = steps[index]
-          if (reaction.kind === 'derive') pending.push(reaction.slot)
-          else {
-            if (reaction.kind === 'edge') transaction.save.edges.push(index)
-            stack.push(...reaction.action.instructions)
-          }
-        }
+  }
+  const { seal } = sealer(
+    (slot) => dependents[slot],
+    (index) => steps[index],
+    charge,
+  )
+  for (const { path, body, links } of link.transactions) seal(path, body, links)
+  bindPorts(game, store.published)
+  // Tools read the whole graph on demand. Most structural edits never do.
+  function describe(): GameGraph {
+    const shapes = new Map<string, GameGraph['archetypes'][number]>()
+    const storedOwners = new Map<string, string[]>()
+    for (const { entity, components: parts, stored } of list) {
+      const components = parts.toSorted()
+      const roles = [...new Set((entity.relations ?? []).map((r) => r.id))].sort()
+      const key = components.join(',') + '|' + roles.join(',')
+      const shape = shapes.get(key)
+      if (shape) shape.entities.push(entity.id)
+      else shapes.set(key, { components, relations: roles, entities: [entity.id] })
+      for (const name of stored) {
+        const column = name.slice(entity.id.length + 1)
+        const owners = storedOwners.get(column) ?? []
+        owners.push(entity.id)
+        storedOwners.set(column, owners)
       }
     }
-    transaction.save.slots = [...touched]
-  }
-  const fieldTable = new Map<string, FieldDescription[]>()
-  const storedOwners = new Map<string, string[]>()
-  for (const [name, field] of sources) {
-    const owner = field.ref.entity!
-    const fields = fieldTable.get(owner) ?? []
-    fields.push(field)
-    fieldTable.set(owner, fields)
-    if (stored.has(name)) {
-      const column = columnOf(field.ref)
-      const owners = storedOwners.get(column) ?? []
-      owners.push(owner)
-      storedOwners.set(column, owners)
+    let offset = 0
+    return {
+      folded: link.folded,
+      archetypes: [...shapes.values()],
+      operations: link.operations,
+      columns: Array.from(storage, ([component, keys]) => {
+        const start = offset
+        offset += keys.length
+        return { component, offset: start, entities: keys.map((key) => store.cells.get(key)!.entity) }
+      }),
+      ...(storedOwners.size && {
+        stored: Array.from(storedOwners, ([component, entities]) => ({ component, entities })),
+      }),
+      relations,
+      order,
+      nodes: order.map((id) => ({
+        id,
+        inputs: [...new Set(graph.get(id))],
+        path: paths.get(id) ?? [],
+        ...(store.constraints.has(id) && { bounds: store.constraints.get(id) }),
+      })),
+      rules: link.rules,
     }
   }
-  const description: GameGraph = {
-    folded,
-    archetypes: [...shapes.values()],
-    operations,
-    columns: layout,
-    ...(storedOwners.size && {
-      stored: Array.from(storedOwners, ([component, entities]) => ({ component, entities })),
-    }),
-    relations,
-    order,
-    nodes: order.map((id) => ({
-      id,
-      inputs: [...new Set(graph.get(id))],
-      path: paths.get(id) ?? [],
-      ...(constraints.has(id) && { bounds: constraints.get(id) }),
-    })),
-    rules,
-  }
-  contracts.set(game, published)
-  return {
-    ir: game,
-    members,
-    columns,
-    sources,
-    fieldTable,
-    initializers,
-    queries,
-    stored,
-    dataScope,
+  const sequence = Int32Array.from(steps, (_, i) => i)
+  return planOf(link, {
     relationships,
+    initializers,
+    steps,
+    sequence,
+    positions: sequence.slice(),
+    dependents,
+    temporal,
+    ir: () => game,
+    describe,
+    canonical: () => Int32Array.from(names, (_, i) => i),
+    compareSlots: (a, b) => a - b,
+  })
+}
+
+// Only a full link expands a graph, and there a serial is the document index.
+// A recompiled game keeps the metadata of each reused rule by identity.
+const descriptions = new WeakMap<RuleInfo, RuleInfo>()
+function described(rule: RuleInfo) {
+  let result = descriptions.get(rule)
+  if (!result) descriptions.set(rule, (result = locatePaths(rule, Number)))
+  return result
+}
+
+export type Propagation = {
+  /** Stable identities. A position in `sequence` only says when a step runs. */
+  steps: Reaction[]
+  /** Step by execution rank, or -1 where a rank is unused. */
+  sequence: Int32Array
+  positions: Int32Array
+  dependents: (readonly number[])[]
+  temporal: number[]
+}
+export type Initializer = { name: string; slot: number; compute: Compute }
+type Parts = Propagation & {
+  relationships: Relationships
+  initializers: Initializer[]
+  ir: () => Game
+  describe: () => GameGraph
+  canonical: () => Int32Array
+  /** The same order for a few slots, without listing every column. */
+  compareSlots: (a: number, b: number) => number
+}
+/** The one interface of a full and a revised plan. Whatever an edit can
+ * replace is read through an accessor. */
+export function planOf(
+  link: Linker,
+  parts: Parts,
+  origin?: { ir: Game; token: object; description: GameGraph },
+) {
+  const { game, store } = link
+  const { slots, names, rows, events, members } = store
+  function indexOf(serial: number) {
+    return lowerBound(store.list, (row) => row.serial, serial)
+  }
+  const place = <T>(value: T): T => locatePaths(value, indexOf)
+  let cached: { ir?: Game; graph?: GameGraph; description?: GameGraph; dense?: Int32Array } = {
+    ir: origin?.ir,
+  }
+  const plan = {
+    /** The declaration without its entities is the same for every revision. */
+    header: game,
+    parts,
+    link,
+    /** Replaced by each edit. Observations compare it instead of the graph. */
+    token: origin?.token ?? {},
+    invalidate() {
+      cached = {}
+      origin = undefined
+      plan.token = {}
+    },
+    get ir() {
+      return (cached.ir ??= parts.ir())
+    },
+    /** Sources of this graph still name rows by serial. */
+    get graph() {
+      return (cached.graph ??= parts.describe())
+    },
+    /** Immutable, and the same object until the next edit. */
+    get description() {
+      if (cached.description) return cached.description
+      if (origin) return (cached.description = origin.description)
+      const { rules, ...graph } = plan.graph
+      return (cached.description = freeze({ ...place(graph), rules: rules.map(described) }))
+    },
+    /** Slots in the order a snapshot stores them. */
+    get canonical() {
+      return (cached.dense ??= parts.canonical())
+    },
+    compareSlots: parts.compareSlots,
+    place,
+    get entities() {
+      return store.list
+    },
+    /** Later rows can be numbered between and after the existing ones. */
+    compact: store.compact,
+    rowOf: (id: string) => rows.get(id),
+    members,
+    columns: store.columns,
+    sources: store.sources,
+    fieldsOf: (entity: string): readonly FieldDescription[] => place(rows.get(entity)?.fields ?? []),
+    initializers: parts.initializers,
+    stored: store.stored,
+    dataScope: link.dataScope,
+    relationships: parts.relationships,
     missingComponents(event: string, target: string) {
-      if (!entities.has(target)) return []
+      if (!rows.has(target)) return []
       return game.systems
         .filter((s) => s.rules.some((r) => r.trigger.kind === 'event' && r.trigger.name === event))
         .flatMap((system) => system.query.filter((id) => !members.has(target + '.' + id)))
     },
-    validate(ctx: Context) {
-      for (const check of checks) check(ctx)
+    query: (id: string) => {
+      const query = store.queries.find((item) => item.definition.id === id)
+      return query && selection(query)
     },
-    registry,
-    actions,
-    description,
-    settings,
-    optimized,
-    collection: capture,
-    tracePaths: capture.level === 'detail' ? paths : undefined,
-    derivedFailures,
+    validate(ctx: Context) {
+      const { ranges, limits } = store
+      for (let i = 0; i < ranges.length; i++) ranges[i].run(ctx)
+      for (let i = 0; i < limits.length; i++) limits[i].run(ctx)
+    },
+    /** The checks that belong to a few rows, after an edit that left all
+     * other values alone. */
+    validateRows(ctx: Context, targets: readonly Row[]) {
+      for (const checks of [store.ranges, store.limits])
+        for (const { serial } of targets)
+          for (
+            let i = lowerBound(checks, (item) => item.serial, serial);
+            i < checks.length && checks[i].serial === serial;
+            i++
+          )
+            checks[i].run(ctx)
+    },
+    registry: link.registry,
+    actions: store.actions,
+    pathOf: (id: string): Path => store.paths.get(id) ?? [],
+    settings: link.settings,
+    optimized: link.optimized,
+    collection: link.capture,
+    tracePath: (id: string) => (link.capture.level === 'detail' ? store.paths.get(id) : undefined),
+    derivedFailures: link.derivedFailures,
     slots,
     names,
-    initial,
-    bounds,
-    links,
-    steps,
-    dependents,
-    temporal,
-    timers,
-    deadlines,
-    observedChanges,
+    get initial() {
+      return store.initial
+    },
+    bounds: store.bounds,
+    links: store.links,
+    steps: parts.steps,
+    get sequence() {
+      return parts.sequence
+    },
+    get positions() {
+      return parts.positions
+    },
+    dependents: parts.dependents,
+    get temporal() {
+      return parts.temporal
+    },
+    get timers() {
+      const timers = store.list.flatMap((row) => row.timers)
+      return timers.sort((a, b) => a.action.order - b.action.order)
+    },
+    deadlines: store.deadlines as Pick<typeof store.deadlines, 'has' | 'size' | 'keys'>,
+    deadlineOf: (slot: number) => store.deadlines.get(slot)?.[0].path,
+    observedChanges: store.observedChanges as Pick<Map<number, number>, 'has' | 'size'>,
     fieldsFor: (event: string) => events.get(event)?.fields,
     requiresTarget(event: string) {
       const routes = events.get(event)
       return routes !== undefined && routes.broadcast === undefined
     },
-    actionsFor(event: string, entity?: string) {
+    actionsFor(event: string, entity?: string): readonly Action[] | undefined {
       const routes = events.get(event)
       return entity === undefined ? routes?.broadcast : routes?.targets.get(entity)
     },
   }
+  return plan
 }
-export type Layout = ReturnType<typeof linkGame>
+export type Layout = ReturnType<typeof planOf>

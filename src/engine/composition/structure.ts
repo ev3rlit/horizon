@@ -19,7 +19,8 @@ import {
   type Relation,
   type System,
 } from './schema.js'
-import { linkGame, type Layout } from './plan.js'
+import { Relink } from './revision.js'
+import { linkGame, type Layout, type RuleInfo } from './plan.js'
 import type { Part } from './dsl.js'
 
 const command = z.discriminatedUnion('kind', [
@@ -133,13 +134,19 @@ function changedComponent(
   }
 }
 
-/** Assemble a candidate without editing any objects referenced by the live plan.
- * Link once after all changes so both forward references and swaps are possible. */
-export function restructure(old: Layout, batch: readonly StructuralChange[], revision: number) {
+type Members = Pick<Map<string, Entity>, 'get' | 'has' | 'set'> & {
+  /** Delete one entity with everything its relations take along. */
+  remove(id: string, path: SourcePath): Iterable<string>
+}
+/** Apply the commands to a private set of entities, in the order given. */
+function collect(
+  old: Layout,
+  batch: readonly StructuralChange[],
+  revision: number,
+  definitions: ReturnType<typeof definitionsOf>,
+  members: Members,
+) {
   const events: EventMessage[] = []
-  const definitions = definitionsOf(old.ir)
-  const members = new Map<string, Entity>()
-  for (const entity of old.ir.entities) members.set(entity.id, entity)
   const spawned = new Set<string>(),
     despawned = new Set<string>(),
     reset = new Set<string>()
@@ -190,7 +197,7 @@ export function restructure(old: Layout, batch: readonly StructuralChange[], rev
     }
     const member = members.get(id) ?? conflict('missing', 'id')
     if (op.kind === 'despawn') {
-      const removed = removeEntities(members, old.relationships.types, id, ['changes', i, 'id'])
+      const removed = members.remove(id, ['changes', i, 'id'])
       for (const key of removed) if (!spawned.delete(key)) despawned.add(key)
       continue
     }
@@ -198,7 +205,10 @@ export function restructure(old: Layout, batch: readonly StructuralChange[], rev
       const name = op.kind === 'attach' ? op.component.id : op.component
       const inherited =
         member.bases?.length &&
-        placementOf(new Map(Object.entries(definitions.templates)), member, i).inheritedNames.has(name)
+        placementOf(new Map(Object.entries(definitions.templates)), member, [
+          'entities',
+          i,
+        ]).inheritedNames.has(name)
       const found = !!inherited || member.components.some((c) => c.id === name)
       if (found === (op.kind === 'attach')) conflict(found ? 'duplicate' : 'missing', 'component')
       const components =
@@ -242,9 +252,117 @@ export function restructure(old: Layout, batch: readonly StructuralChange[], rev
       members.set(id, { ...member, relations })
     }
   }
-  const ir = definitions.build([...members.values()])
+  return { events, spawned, despawned, reset }
+}
+const tooManyParts = (entity: Entity) =>
+  entity.components.length > 128 || (entity.relations?.length ?? 0) > 128
+
+/** The entities an edit touches, above the rows of the live plan. Nothing here
+ * depends on the size of the game. */
+class Draft implements Members {
+  readonly own = new Map<string, Entity | undefined>()
+  private readonly places = new Map<string, number>()
+  private last = 2 ** 40
+  constructor(private readonly old: Layout) {}
+  has(id: string) {
+    return this.own.has(id) ? this.own.get(id) !== undefined : this.old.rowOf(id) !== undefined
+  }
+  get(id: string) {
+    return this.own.has(id) ? this.own.get(id) : this.old.rowOf(id)?.entity
+  }
+  set(id: string, entity: Entity): Map<string, Entity> {
+    if (!this.has(id)) this.places.set(id, this.last++)
+    this.own.set(id, entity)
+    // Chaining is never used here.
+    return this as unknown as Map<string, Entity>
+  }
+  /** Edges at one entity in document order, which decides the reported order. */
+  private edgesAt(id: string) {
+    const { relationships } = this.old
+    const place = (row: string) => this.places.get(row) ?? this.old.rowOf(row)!.serial
+    const edges: { from: string; to: string; name: string; at: number; index: number }[] = []
+    const add = (from: string, to: string, name: string, index: number) =>
+      edges.push({ from, to, name, at: place(from), index })
+    for (const [index, link] of (this.get(id)!.relations ?? []).entries())
+      add(id, link.to, link.id, index)
+    for (const { from, relation, path } of relationships.touching(id, 'to'))
+      if (from !== id && !this.own.has(from)) add(from, id, relation, Number(path.at(-1)))
+    for (const [from, entity] of this.own)
+      if (from !== id)
+        for (const [index, link] of (entity?.relations ?? []).entries())
+          if (link.to === id) add(from, id, link.id, index)
+    return edges
+      .sort((a, b) => a.at - b.at || a.index - b.index)
+      .map(({ from, to, name }) => ({ from, to, type: relationships.types.get(name) }))
+  }
+  remove(first: string) {
+    const removed = new Set([first])
+    const survivors = new Set<string>()
+    const edges = []
+    for (const id of removed)
+      for (const edge of this.edgesAt(id)) {
+        const { from, to, type } = edge
+        edges.push(edge)
+        if (from === id && type?.onSourceDelete === 'cascade') removed.add(to)
+        if (to === id && type?.onTargetDelete === 'cascade') removed.add(from)
+      }
+    for (const { from, to, type } of edges) {
+      if (!type || removed.has(from) === removed.has(to)) continue
+      const policy = removed.has(from) ? type.onSourceDelete : type.onTargetDelete
+      if ((policy ?? 'restrict') === 'restrict') throw new Relink('refused')
+      if (!removed.has(from)) survivors.add(from)
+    }
+    const { types } = this.old.relationships
+    for (const id of survivors) {
+      const member = this.get(id)!
+      const relations = member.relations!.filter((link) => !removed.has(link.to) || !types.has(link.id))
+      this.own.set(id, { ...member, relations })
+    }
+    for (const id of removed) {
+      this.own.set(id, undefined)
+      this.places.delete(id)
+    }
+    return removed
+  }
+}
+
+/** Describe an edit by the entities it touches. */
+export function draftEdit(old: Layout, batch: readonly StructuralChange[], revision: number) {
+  const definitions = definitionsOf(old.header)
+  const count = () => Object.keys(definitions.types).length + Object.keys(definitions.templates).length
+  const known = count()
+  const members = new Draft(old)
+  const { events, spawned, despawned, reset } = collect(old, batch, revision, definitions, members)
+  if (count() !== known) throw new Relink('definitions')
+  const added = new Map<string, Entity>(),
+    changed = new Map<string, Entity>()
+  for (const id of spawned) added.set(id, members.get(id)!)
+  for (const [id, entity] of members.own) if (entity && !spawned.has(id)) changed.set(id, entity)
+  for (const group of [added, changed])
+    for (const entity of group.values()) {
+      checkGameTree({ entities: [entity] })
+      if (tooManyParts(entity)) throw new Relink('refused')
+      freeze(entity)
+    }
+  for (const key of reset) if (!changed.has(key.slice(0, key.indexOf('.')))) reset.delete(key)
+  return { events, spawned, despawned, delta: { removed: despawned, added, changed, reset } }
+}
+
+/** Assemble a candidate without editing any objects referenced by the live plan.
+ * Link once after all changes so both forward references and swaps are possible. */
+export function restructure(old: Layout, batch: readonly StructuralChange[], revision: number) {
+  const definitions = definitionsOf(old.ir)
+  const table = new Map<string, Entity>()
+  for (const entity of old.ir.entities) table.set(entity.id, entity)
+  const { events, spawned, despawned, reset } = collect(old, batch, revision, definitions, {
+    has: (id) => table.has(id),
+    get: (id) => table.get(id),
+    set: (id, entity) => table.set(id, entity),
+    remove: (id, path) => removeEntities(table, old.relationships.types, id, path),
+  })
+  const ir = definitions.build([...table.values()])
   checkGameTree(ir)
-  if (ir.entities.some((e) => e.components.length > 128 || (e.relations?.length ?? 0) > 128))
+  if (ir.entities.some(tooManyParts))
     throw new EngineFault(issue('ecs.capacity', { phase: 'compile', path: ['changes'] }))
   let layout: Layout
   try {
@@ -266,15 +384,14 @@ export function restructure(old: Layout, batch: readonly StructuralChange[], rev
     }
     throw error
   }
-  freeze(layout.description)
   const retained = (key: string) =>
     (!reset.size || !reset.has(key.split('.', 2).join('.'))) &&
     (!spawned.size || !spawned.has(key.split('.')[0])) &&
     ((old.slots.has(key) && layout.slots.has(key)) || (old.stored.has(key) && layout.stored.has(key)))
   const rules = new Set<string>()
-  const previous = new Map<string, (typeof old.description.rules)[number]>()
-  for (const info of old.description.rules) previous.set(info.id, info)
-  for (const rule of layout.description.rules) {
+  const previous = new Map<string, RuleInfo>()
+  for (const row of old.entities) for (const info of row.rules) previous.set(info.id, info)
+  for (const rule of layout.entities.flatMap((row) => row.rules)) {
     const before = previous.get(rule.id)
     if (!before || spawned.has(rule.entity)) continue
     const same = (keys: string[], oldKeys: string[]) =>

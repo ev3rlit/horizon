@@ -39,6 +39,8 @@ type Entry = OptimizationCounts & {
   operations: OperationSite[]
   expressions: number
   predicates: number
+  foreign?: ReadonlySet<string>
+  counted?: ReadonlySet<string>
 }
 export type RuleIndex = Map<string, Entry | Reason>
 

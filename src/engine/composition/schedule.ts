@@ -1,4 +1,4 @@
-import type { Schedule } from './plan.js'
+import { maxOrder, type Schedule } from './plan.js'
 import { advanceFrequency, occurrences, phaseAt } from './frequency.js'
 import { EngineFault, issue } from '../result.js'
 
@@ -50,26 +50,29 @@ function precedes(a: Entry<unknown>, b: Entry<unknown>) {
   return a.due < b.due || (a.due === b.due && a.rank < b.rank)
 }
 
-/** A min heap with stable ties. Recurring timers retain their declaration
- * rank and reuse their entry. A wait resumes after all timers at that tick. */
+/** A min heap with stable ties. Recurring timers keep the order of their
+ * declaration and reuse their entry. A wait resumes after all timers at that tick. */
 export class Scheduler<T> {
   private readonly heap: Entry<T>[]
   private readonly alarms = new Map<number, Entry<T>[]>()
-  private readonly preflight: boolean
-  private rank: number
+  private preflight: boolean
+  // Suspended work follows every timer of the same instant.
+  private rank = maxOrder
   private pending = 0
+  /** Built by the first structural edit. A game without edits never needs it. */
+  private rules?: Map<string, ActiveTimer>
 
   constructor(timers: Schedule[]) {
     // One-shot declarations below the budget can never overflow on
     // their own. Re-checking every idle alarm on each clock step would
     // make sparse updates depend on the total number of ECS rows.
     this.preflight = timers.length > maxTimers || timers.some((timer) => timer.period > 0)
-    this.heap = timers.map((timer, rank) => {
+    this.heap = timers.map((timer, index) => {
       const entry = {
         timer,
         due: timer.first,
-        rank,
-        index: rank,
+        rank: timer.action.order,
+        index,
         phase: timer.frequency ? phaseAt(timer.frequency, timer.first - timer.origin!) : 0,
       }
       if (timer.deadline !== undefined) {
@@ -79,8 +82,76 @@ export class Scheduler<T> {
       }
       return entry
     })
-    this.rank = timers.length
     for (let i = (timers.length >> 1) - 1; i >= 0; i--) this.sift(i)
+  }
+
+  /** An independent copy of the timers. Suspended work stays with the original. */
+  copyTimers() {
+    const copy = new Scheduler<T>([])
+    copy.preflight = this.preflight
+    copy.rank = this.rank
+    for (const entry of this.heap) {
+      if (!('timer' in entry)) continue
+      const next = { ...entry, index: copy.heap.length }
+      copy.rise(next)
+      const { deadline } = next.timer
+      if (deadline === undefined) continue
+      const group = copy.alarms.get(deadline)
+      if (group) group.push(next)
+      else copy.alarms.set(deadline, [next])
+    }
+    return copy
+  }
+  private entryOf(rule: string) {
+    if (!this.rules) {
+      this.rules = new Map()
+      for (const entry of this.heap) if ('timer' in entry) this.rules.set(entry.timer.action.id, entry)
+    }
+    return this.rules.get(rule)
+  }
+  /** Follow a rule that was compiled again. Its position is kept. */
+  rebind(timer: Schedule) {
+    const entry = this.entryOf(timer.action.id)
+    if (!entry) return
+    const { first, origin } = entry.timer
+    entry.timer = { ...timer, first, ...(timer.frequency && { origin }) }
+  }
+  /** Arm a timer of a rule that starts now. */
+  add(timer: Schedule, now: number) {
+    this.entryOf(timer.action.id)
+    const due = timer.deadline === undefined ? now + timer.first : Infinity
+    const entry: ActiveTimer = {
+      timer: { ...timer, first: due, ...(timer.frequency && { origin: now }) },
+      due,
+      rank: timer.action.order,
+      index: this.heap.length,
+      phase: timer.frequency ? phaseAt(timer.frequency, timer.first) : 0,
+    }
+    this.rules!.set(timer.action.id, entry)
+    if (timer.deadline !== undefined) {
+      const group = this.alarms.get(timer.deadline)
+      if (group) group.push(entry)
+      else this.alarms.set(timer.deadline, [entry])
+    }
+    this.preflight ||= timer.period > 0 || this.heap.length >= maxTimers
+    this.rise(entry)
+  }
+  remove(rule: string) {
+    const entry = this.entryOf(rule)
+    if (!entry) return
+    this.rules!.delete(rule)
+    const { deadline } = entry.timer
+    if (deadline !== undefined) {
+      const rest = this.alarms.get(deadline)!.filter((item) => item !== entry)
+      if (rest.length) this.alarms.set(deadline, rest)
+      else this.alarms.delete(deadline)
+    }
+    const last = this.heap.pop()!
+    if (last === entry) return
+    last.index = entry.index
+    this.heap[last.index] = last
+    this.rise(last)
+    this.sift(last.index)
   }
 
   get due() {
@@ -118,6 +189,7 @@ export class Scheduler<T> {
       .map((entry) => ({ rule: entry.timer.action.id, ...position(entry) }))
   }
   waits() {
+    if (!this.pending) return []
     return this.heap
       .filter((entry) => 'resume' in entry)
       .sort((a, b) => a.rank - b.rank)
@@ -228,6 +300,7 @@ export class Scheduler<T> {
         this.sift(0)
       }
       if ('resume' in first) this.pending--
+      else this.rules?.delete(first.timer.action.id)
     }
     return 'timer' in first ? first.timer.action : first.resume
   }

@@ -6,14 +6,15 @@ import { accessWalker } from './access.js'
 import { CompositionError } from './calculation.js'
 import { referenceMessage, type ReferenceReport, type ReferenceSite } from './reference-report.js'
 import type { Game, Location } from './schema.js'
+import { rowPath, type Members, type Table } from './tables.js'
 
 type Bindings = {
-  entities: Set<string>
-  members: Set<string>
+  entities: Members<string>
+  members: Members<string>
   definitions: Game['types']
-  links: Map<string, string>
-  writable: Set<string>
-  slots: Map<string, number>
+  links: Pick<Table<string, string>, 'get'>
+  writable: Members<string>
+  slots: Pick<Table<string, number>, 'get'>
   columns: Map<string, string[]>
 }
 export function matchesRow(env: Bindings, row: string, query: string[]) {
@@ -130,7 +131,7 @@ export function referenceError(
   for (const [i, item] of game.entities.entries()) {
     if (!result.complete) break
     rows = [item.id]
-    const prefix = ['entities', i]
+    const prefix = rowPath(i)
     for (const [j, link] of (item.relations ?? []).entries())
       if (!env.entities.has(link.to))
         add(site([...prefix, 'relations', j], 'relation', item.id, { member: 'to', subject: link.to }))

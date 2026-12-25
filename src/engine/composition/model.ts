@@ -3,6 +3,7 @@ import { CompositionError } from './calculation.js'
 import { executionOrder, DependencyCycle } from './graph.js'
 import { sameData } from '../declarations.js'
 import { maxEntityComponents } from './schema.js'
+import { inRow } from './tables.js'
 import type {
   Component,
   Condition,
@@ -126,7 +127,7 @@ function basesOf(templates: ReadonlyMap<string, Layer>, entity: Entity, placemen
  * for validation and provenance even when an explicit local input wins. */
 function checkSupplies(layers: Base[], inputs: Supply[], placement: SourcePath) {
   const last = inputs.at(-1)!
-  if (last.path[0] === 'entities') return
+  if (last.path[0] === placement[0]) return
   const hidden = new Set<string>()
   const supplied = new Map(inputs.map((entry) => [entry.owner, entry]))
   for (let i = layers.length - 2; i >= 0; i--) {
@@ -148,8 +149,11 @@ function checkSupplies(layers: Base[], inputs: Supply[], placement: SourcePath) 
 }
 
 /** Resolve only selected placements. A reusable base may still have missing inputs. */
-export function placementOf(templates: ReadonlyMap<string, Layer>, entity: Entity, index: number) {
-  const placement = ['entities', index]
+export function placementOf(
+  templates: ReadonlyMap<string, Layer>,
+  entity: Entity,
+  placement: SourcePath,
+) {
   const layers = basesOf(templates, entity, placement)
   const inherited = new Map<string, Component>()
   const published = new Set(
@@ -157,7 +161,7 @@ export function placementOf(templates: ReadonlyMap<string, Layer>, entity: Entit
   )
   const inheritedNames = new Set<string>()
   for (const { id, path } of layers) {
-    if (path[0] === 'entities') continue
+    if (path[0] === placement[0]) continue
     for (const name of templates.get(id)!.components) {
       if (entity.omit?.includes(name)) continue
       inheritedNames.add(name)
@@ -174,7 +178,7 @@ export function placementOf(templates: ReadonlyMap<string, Layer>, entity: Entit
   const typed = new Set(components.filter((part) => part.kind === 'data').map((c) => c.id))
   for (const layer of layers)
     for (const id of Object.keys(layer.values ?? {}))
-      if (!typed.has(id) && (layer.path[0] === 'entities' || !entity.omit?.includes(id)))
+      if (!typed.has(id) && (layer.path[0] === placement[0] || !entity.omit?.includes(id)))
         throw new CompositionError(
           [...layer.path, 'values', id],
           '초기값을 받을 컴포넌트가 없습니다. ' + id,
@@ -189,7 +193,7 @@ export function placementOf(templates: ReadonlyMap<string, Layer>, entity: Entit
       .filter((layer) => {
         const base = templates.get(layer.id)
         if (
-          layer.path[0] === 'entities' ||
+          layer.path[0] === placement[0] ||
           base?.components.includes(component) ||
           base?.bases?.some((parent) => owners.has(parent)) ||
           Object.hasOwn(layer.values ?? {}, component)
@@ -270,14 +274,14 @@ export function placementOf(templates: ReadonlyMap<string, Layer>, entity: Entit
 }
 
 export function componentsOf(game: Game, entity: Entity) {
-  return placementOf(templatesOf(game), entity, game.entities.indexOf(entity)).components
+  return placementOf(templatesOf(game), entity, ['entities', game.entities.indexOf(entity)]).components
 }
 
 /** Resolve an edit through the same field origins the compiler used. Each
  * changed document is linked once after all simultaneous edits. */
 export function editInputs(
   game: Game,
-  fields: ReadonlyMap<string, FieldDescription>,
+  fields: Pick<ReadonlyMap<string, FieldDescription>, 'get'>,
   updates: InitialChange[],
 ) {
   const revised = structuredClone(game)
@@ -294,7 +298,7 @@ export function editInputs(
         'field.readOnly',
       )
     const row = revised.entities[Number(field.placement[1])]
-    const scalar = field.definition[0] === 'entities'
+    const scalar = inRow(field.definition)
     if (template && (scalar || !field.bases.slice(0, -1).includes(template)))
       throw new CompositionError(
         [...at, 'template'],
