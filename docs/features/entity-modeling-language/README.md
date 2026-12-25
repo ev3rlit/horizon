@@ -1,6 +1,6 @@
 # Everlight Entity Modeling Language (EML)
 
-**설계와 실행 예제**　[Persistent 리팩토링 프롬프트](../../entity-modeling-refactoring-prompt.ko.md) · [설계 개요](design.ko.md) · [리팩토링 계획](refactoring.ko.md) · [완료 판정표](development.ko.md) · [실행 결과](../../implementation/entity-modeling-progress.ko.md)
+**설계와 실행 예제**　[Persistent 리팩토링 프롬프트](prompt.ko.md) · [설계 개요](design.ko.md) · [리팩토링 계획](refactoring.ko.md) · [완료 판정표](development.ko.md) · [실행 결과](progress.ko.md)
 
 **Entity Modeling Language(EML)** 는 게임 세계의 구조와 관계를 데이터로 선언하고 계산과 효과를 함수로 합성하는 표현 방식을 가리키는 설계 용어다. 기존 엔진의 공개 함수와 패키지를 확장한다. 엔티티 모델이 어떤 상태와 행동을 허용하는지 정의하면 엔진이 이를 검증하고 실행 계획을 만든다. ECS는 그 계획을 실행하는 한 방법이다.
 
@@ -35,7 +35,7 @@ npm --prefix packages/cli run test:models
 npm run test:consumer
 ```
 
-Encounter는 [TypeScript](examples/character/encounter.ts), [JSON](examples/character/encounter.game.json), [YAML](examples/character/encounter.model.yaml)로 각각 작성했다. 세 입력의 의미 IR을 서로 대조하고 실행 결과를 [고정 기대값](examples/character/expected.json)과 비교한다. 각 코드 블록은 `examples/` 아래의 독립 파일을 기준으로 작성했다. [합성 가이드](../../composition.ko.md)와 함께 현재 공개 경로를 사용한다.
+Encounter는 [TypeScript](examples/character/encounter.ts), [JSON](examples/character/encounter.game.json), [YAML](examples/character/encounter.model.yaml)로 각각 작성했다. 세 입력의 의미 IR을 서로 대조하고 실행 결과를 [고정 기대값](examples/character/expected.json)과 비교한다. 각 코드 블록은 `examples/` 아래의 독립 파일을 기준으로 작성했다. [합성 가이드](../../guides/language/composition.ko.md)와 함께 현재 공개 경로를 사용한다.
 
 ## 원자료
 

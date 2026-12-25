@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { trace } from './structural-trace.ts'
 
 // Observable results of the linker that rebuilds the whole game per edit.
-// They are the reference for docs/design/entity-rows.ko.md. An intended change
+// They are the reference for docs/guides/architecture/entity-rows.ko.md. An intended change
 // of behavior is recorded with `UPDATE_TRACES=1` and explained in its commit.
 const file = new URL('./fixtures/structural-traces.json', import.meta.url)
 const seeds = Array.from({ length: 160 }, (_, i) => i)

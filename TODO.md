@@ -2,11 +2,11 @@
 
 **첫 릴리스의 질문은 “작업등 하나가 눈 덮인 통로를 얼마나 밝힐까?”다.** 먼저 작은 장면에서 답을 독립적으로 검증한다. 같은 계산을 [Polar Relay](README.md#첫-목표-장면--polar-relay)에 적용하고 실시간 렌더러와 대조한다.
 
-Reference는 [독립 통로 장면](docs/reference.ko.md)과 [Polar Relay](docs/polar-relay.ko.md)에서 CPU로 실행한다. 기존 [실시간 기능 원장](REALTIME.md)의 완료 표시와 성능 수치는 해당 경로에만 적용한다.
+Reference는 [독립 통로 장면](docs/guides/studies/worlds/reference.ko.md)과 [Polar Relay](docs/guides/studies/worlds/polar-relay.ko.md)에서 CPU로 실행한다. 기존 [실시간 기능 원장](REALTIME.md)의 완료 표시와 성능 수치는 해당 경로에만 적용한다.
 
 ## 첫 마일스톤
 
-**2026-12-19 · R0–R3 검증 완료.** [작업등 실험과 재현 명령](docs/reference.ko.md) · [시드별 측정 결과](docs/measurements/reference-r3.json) · [Cycles 장면](scripts/reference/cycles.py) · [자동 판정](scripts/reference/compare.ts)
+**2026-12-19 · R0–R3 검증 완료.** [작업등 실험과 재현 명령](docs/guides/studies/worlds/reference.ko.md) · [시드별 측정 결과](docs/measurements/reference-r3.json) · [Cycles 장면](scripts/reference/cycles.py) · [자동 판정](scripts/reference/compare.ts)
 
 - 8개 시드 × 1,024 spp에서 Cycles와의 세 영역 평균 휘도 차이는 최대 약 0.0121%다. 신뢰구간 반폭은 양쪽 모두 평균의 0.453% 미만이다.
 - 별도 적분 대비 바닥 직접광 오차는 0.00052%다. 256 spp 평균 RMSE는 16 spp의 24.31%다.
@@ -71,7 +71,7 @@ npm run reference -- --scene=walkway --width=320 --height=180 --spp=64 --seed=7 
 
 ### R4 · 구도와 기지 제작
 
-**2026-12-19 · 구도 검증 통과.** [원본 주석](docs/references/polar-relay-r4.json) · [중첩 화면](docs/stills/polar-relay/overlay.png) · [측정 원자료](docs/measurements/polar-relay-r4.json) · [제작과 검증 방법](docs/polar-relay.ko.md)
+**2026-12-19 · 구도 검증 통과.** [원본 주석](docs/references/polar-relay-r4.json) · [중첩 화면](docs/stills/polar-relay/overlay.png) · [측정 원자료](docs/measurements/polar-relay-r4.json) · [제작과 검증 방법](docs/guides/studies/worlds/polar-relay.ko.md)
 
 - [x] **R4.1** 1620 × 929 전체 프레임에서 왼쪽 작업등을 폭 35%, 높이 46% 근처에, 통로 소실점을 47%, 59% 근처에 둔다. 초기 근삿값과 원본에서 다시 읽은 좌표 모두 각 축 3% 이내를 요구한다. 두 탑, 연결교, 계단, 난간을 포함한 54개 위치의 최대 편차는 가로 4.5 px, 세로 3.5 px다.
 - [x] **R4.2** 5개 Blender 부품을 포함한 고유 메시 8개로 기지를 만든다. 반복 부품은 메시와 재질을 공유하고 모서리 마모, 서리, 눈 자국은 셰이더로 처리한다. 회귀 검사에서 저장 삼각형 4,200개, WebGL 2 구조 검수용 지오메트리 122 KiB, 그리기 8회 이내를 유지한다.
@@ -81,7 +81,7 @@ npm run reference -- --scene=walkway --width=320 --height=180 --spp=64 --seed=7 
 
 ### R4 확장 · 설원에서 걷기와 조명 비교
 
-[촬영과 재현 방법](docs/polar-relay-winter.ko.md) · [원본 모델과 재질 출처](assets/polar-relay/NOTICE.md) · [검증 기록](docs/measurements/polar-relay-winter.json)
+[촬영과 재현 방법](docs/guides/studies/worlds/polar-relay-winter.ko.md) · [원본 모델과 재질 출처](assets/polar-relay/NOTICE.md) · [검증 기록](docs/measurements/polar-relay-winter.json)
 
 - [x] **설비와 재질** 2K 원본을 검증하고 계단, 작업등, 배전함, 환기구와 배관 등을 25종의 공유 메시로 제작한다. 배치 265곳의 변환과 각 부품의 UV, 포함된 이미지 103장의 해시를 Blender에서 다시 확인한다.
 - [x] **메시 비용** 카메라 7곳에서 원본과 자동 단순화 결과를 같은 재질로 대조한다. 원래 구도의 삼각형은 920,291개에서 213,309개로 줄었고, 7개 구도의 최저 SSIM은 0.9962다. 작은 부품이 사라지는 위치도 별도로 확인한다.

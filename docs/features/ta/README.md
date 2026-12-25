@@ -50,6 +50,6 @@ Frostbite 작품의 사막과 데스 스트랜딩 시리즈의 산맥을 관찰 
 
 - 아티스트는 [사구](02-sand.ko.md)와 [산맥](03-mountains.ko.md)의 관찰 규모를 정한다. [실습](analysis-guide.ko.md)에서 두 월드의 바람과 유로를 읽고, 사구의 풀 밀도를 조정하고, 16비트 마스크를 내보낸다.
 - 엔진 개발자는 [아키텍처](29-architecture.ko.md)에서 데이터 소유권과 갱신 조건을 확인한다. 코어, 생성 워커, 렌더러와 편집기의 경계를 유지한다.
-- 검증자는 [측정 항목](26-validation.ko.md)과 [기존 실험](../../terrain-verification.ko.md)을 참고한다. 정지 화면, 이동 화면과 측정값을 구분한다. [두 월드 비교](landscape-guide.ko.md)에서 원본 PNG와 개별 프레임 시간을 다시 검증할 수 있다.
+- 검증자는 [측정 항목](26-validation.ko.md)과 [기존 실험](../../records/terrain-verification.ko.md)을 참고한다. 정지 화면, 이동 화면과 측정값을 구분한다. [두 월드 비교](landscape-guide.ko.md)에서 원본 PNG와 개별 프레임 시간을 다시 검증할 수 있다.
 
 기술 용어를 수정할 때는 해당 피처와 [찾아보기](keywords.ko.md)를 함께 갱신한다. `node --test tests/ta-docs.test.mjs`는 두 곳의 용어 표기와 연결된 피처를 대조하고 비교표, 우선순위와 저장소 안의 링크를 검사한다.

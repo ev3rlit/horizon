@@ -1,6 +1,6 @@
 # 제약조건과 원자적 변경
 
-[관계](relations.ko.md) · [연산](expressions-and-operations.ko.md) · [오류 모델](../../design/error-model.ko.md)
+[관계](relations.ko.md) · [연산](expressions-and-operations.ko.md) · [오류 모델](../../guides/architecture/error-model.ko.md)
 
 제약은 조건식, 소유 범위, 읽는 대상, 검사 시점, 위반 정책과 진단 코드를 갖는다. 제약식 자체는 상태를 변경하지 않는다.
 

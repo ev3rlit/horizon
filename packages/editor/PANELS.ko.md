@@ -1,6 +1,6 @@
 # 패널과 캔버스 구현을 이어갈 때
 
-[제작 실습](AUTHORING.ko.md)은 화면에서 따라 하는 절차를, [개발 기록](../../docs/implementation/game-authoring-panels-progress.ko.md)은 실패와 재현 경로를 다룬다. 설계를 바꿀 때는 [헌법 3.8~3.12와 14·15장](../../rule/constitution.md)과 [캔버스 설계](../../docs/features/composable-canvas/design.ko.md)를 함께 검토한다.
+[제작 실습](AUTHORING.ko.md)은 화면에서 따라 하는 절차를, [개발 기록](../../docs/features/composable-canvas/progress.ko.md)은 실패와 재현 경로를 다룬다. 설계를 바꿀 때는 [헌법 3.8~3.12와 14·15장](../../rule/constitution.md)과 [캔버스 설계](../../docs/features/composable-canvas/design.ko.md)를 함께 검토한다.
 
 ## 어떤 상태를 어디에 둘까
 

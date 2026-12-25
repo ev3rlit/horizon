@@ -10,7 +10,7 @@
 
 ## Graphics
 
-**현재 범위** — [WebGPU·WebGL 2 렌더러](../../src/three/renderer.ts)가 [렌더 그래프](../../src/three/render-graph.ts)를 사용한다. [CPU 경로 추적](../reference.ko.md)은 별도 검증 경로다. [블룸 검사에서 확인한 차이](README.md#검증-기록)도 참고한다.
+**현재 범위** — [WebGPU·WebGL 2 렌더러](../../src/three/renderer.ts)가 [렌더 그래프](../../src/three/render-graph.ts)를 사용한다. [CPU 경로 추적](../guides/studies/worlds/reference.ko.md)은 별도 검증 경로다. [블룸 검사에서 확인한 차이](README.md#검증-기록)도 참고한다.
 
 렌더 패스가 읽고 쓰는 자원과 의존성을 선언한다. 주력 백엔드 후보는 WebGPU다. 전용 하드웨어 광선 추적 지원을 전제하지 않고, 장치에 따라 컴퓨트 기반 구현이나 별도 백엔드를 검토한다.
 
@@ -93,7 +93,7 @@ const Cinematic = () => rendering(
 
 ## Materials
 
-**현재 범위** — [물리 기반 표면 계산](../../src/three/brdf.ts), [광물층 혼합](../../src/three/layered-material.ts), [재질 스트리밍](../material-streaming.ko.md)이 있다. 아래 범용 머티리얼 선언과 재질 라이브러리 전체는 목표다.
+**현재 범위** — [물리 기반 표면 계산](../../src/three/brdf.ts), [광물층 혼합](../../src/three/layered-material.ts), [재질 스트리밍](../guides/studies/rendering/material-streaming.ko.md)이 있다. 아래 범용 머티리얼 선언과 재질 라이브러리 전체는 목표다.
 
 기본 표면 위에 균열, 물자국, 모서리 마모와 이끼를 겹쳐 오래된 콘크리트를 만든다. 각 층에 쓰인 마스크와 패턴은 다른 재질에서도 재사용한다.
 
@@ -143,4 +143,4 @@ const WeatheredConcrete = material(
 
 ## 검증 예시
 
-[작업등 실험](../reference.ko.md)처럼 카메라와 광원을 고정하고 직접광과 간접광의 선형 휘도를 각각 대조한다. 노출과 색 보정은 비교 후 적용한다.
+[작업등 실험](../guides/studies/worlds/reference.ko.md)처럼 카메라와 광원을 고정하고 직접광과 간접광의 선형 휘도를 각각 대조한다. 노출과 색 보정은 비교 후 적용한다.

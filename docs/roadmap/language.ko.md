@@ -45,7 +45,7 @@ const velocity = divide(
 
 ## Game Algebra
 
-**현재 범위** — [공개 DSL](../../src/engine/composition/dsl.ts)에서 compose, override, when, wait, sequence, parallel 등을 사용할 수 있다. [작동하는 예제](../composition.ko.md)의 emit은 호스트에 수치 출력을 전달한다. 아래 애니메이션·음향 호출은 제안이다.
+**현재 범위** — [공개 DSL](../../src/engine/composition/dsl.ts)에서 compose, override, when, wait, sequence, parallel 등을 사용할 수 있다. [작동하는 예제](../guides/language/composition.ko.md)의 emit은 호스트에 수치 출력을 전달한다. 아래 애니메이션·음향 호출은 제안이다.
 
 모든 도메인이 공유하는 기본 요소와 합성 연산을 정의한다. 예를 들어 전투와 UI는 같은 `sequence`와 `parallel`로 순서와 동시 실행을 표현하고 각 효과에 맞는 타입을 검사한다.
 
@@ -88,7 +88,7 @@ sequence(
 
 ### 오류 처리
 
-**엔진 필수 · 공통 합성 연산.** [설계 헌법 제6장](../../rule/constitution.md)에서 정한 원칙에 따라 오류와 결과를 데이터로 표현한다. 복구 규칙을 적용한 효과도 다른 `sequence`나 `parallel` 안에 넣을 수 있어야 한다. 아래 연산 이름과 규칙은 [오류 모델 설계안](../design/error-model.ko.md)이며, 현재 공개 API는 [합성 가이드](../composition.ko.md)를 따른다.
+**엔진 필수 · 공통 합성 연산.** [설계 헌법 제6장](../../rule/constitution.md)에서 정한 원칙에 따라 오류와 결과를 데이터로 표현한다. 복구 규칙을 적용한 효과도 다른 `sequence`나 `parallel` 안에 넣을 수 있어야 한다. 아래 연산 이름과 규칙은 [오류 모델 설계안](../guides/architecture/error-model.ko.md)이며, 현재 공개 API는 [합성 가이드](../guides/language/composition.ko.md)를 따른다.
 
 | 책임 | 연산 후보 | 합성 규칙 |
 | --- | --- | --- |

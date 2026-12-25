@@ -312,7 +312,7 @@ test('Machine interface round trips YAML and JSON, reproduces replay and emits s
       writeFileSync(yaml, text)
       assert.equal(cli(yaml).ok, false)
     }
-    const schema = JSON.parse(readFileSync('docs/replay.schema.json', 'utf8'))
+    const schema = JSON.parse(readFileSync('docs/schemas/replay.schema.json', 'utf8'))
     assert.deepEqual(replaySchema.toJSONSchema({ io: 'input' }), schema)
     assert.deepEqual(cli('--schema=replay'), schema)
     const world = cli(

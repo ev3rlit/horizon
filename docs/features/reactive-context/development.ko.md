@@ -1,10 +1,10 @@
 # 반응형 컨텍스트와 로컬라이징 개발 명세
 
-[개요](README.md) · [실행 규약](design.ko.md) · [로컬라이징](localization.ko.md) · [제안서 원문](proposal.ko.md) · [Persistent 개발 프롬프트](../../reactive-context-development-prompt.ko.md)
+[개요](README.md) · [실행 규약](design.ko.md) · [로컬라이징](localization.ko.md) · [제안서 원문](proposal.ko.md) · [Persistent 개발 프롬프트](prompt.ko.md)
 
 ## 1. 개발 전 기준선과 구현 목표
 
-아래 표는 개발 시작 당시의 코드와 구현 목표를 보존한다. 실제 진입점은 [공개 API](api.ko.md), [CLI와 편집기](tools.ko.md), [완료 기록](../../implementation/reactive-context-progress.ko.md)에서 확인한다.
+아래 표는 개발 시작 당시의 코드와 구현 목표를 보존한다. 실제 진입점은 [공개 API](api.ko.md), [CLI와 편집기](tools.ko.md), [완료 기록](progress.ko.md)에서 확인한다.
 
 | 기존 구현과 근거 | 연결할 부분 |
 | --- | --- |

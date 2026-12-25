@@ -30,7 +30,7 @@
 
 ## 수용 기준
 
-1. `npm run bench:msaa`와 [시차 실험](../../motion.ko.md)을 기준으로 느린 횡이동·급회전·정지에서 같은 지점의 밝기 변동을 잰다.
+1. `npm run bench:msaa`와 [시차 실험](../../guides/world/motion.ko.md)을 기준으로 느린 횡이동·급회전·정지에서 같은 지점의 밝기 변동을 잰다.
 2. 모래·풀 끝·능선별로 Shimmering, Flickering, 잔상과 팝인을 확인한다. 독립 프레임 캡처와 순차 재생의 차이를 기록한다.
 
 관련 피처 · [TA-08 텍스처 반복 제거](08-anti-tiling.ko.md) · [TA-11 식생과 생태계](11-vegetation.ko.md) · [TA-15 그림자와 접지감](15-shadows.ko.md) · [TA-19 초대형 월드 렌더링](19-large-world.ko.md) · [TA-26 렌더링 검증](26-validation.ko.md)

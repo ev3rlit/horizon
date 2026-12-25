@@ -54,7 +54,7 @@ const reports = join(root, 'artifacts/cli')
 await mkdir(reports, { recursive: true })
 const stage = await mkdtemp(join(reports, 'schemas-'))
 const cwd = join(stage, 'tools/game-data')
-const docs = join(stage, 'docs')
+const docs = join(stage, 'docs/schemas')
 const file = join(stage, 'check-schemas')
 const schemas = new Set()
 const cases = []
@@ -81,7 +81,7 @@ async function success(argv, host = env) {
 }
 try {
   await mkdir(cwd, { recursive: true })
-  await mkdir(docs)
+  await mkdir(docs, { recursive: true })
   const probe = request(scout)
   const failure = await execute({}, env, registry)
   assert.equal(failure.ok, false)

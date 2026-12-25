@@ -1,6 +1,6 @@
 # Everlight — Semantic Kernel
 
-**From Declaration to Execution** · 성능 인수 보류 · [구현과 검증 기록](../implementation/semantic-kernel.ko.md)
+**From Declaration to Execution** · 성능 인수 보류 · [구현과 검증 기록](../records/semantic-kernel.ko.md)
 
 [장기 로드맵](README.md) · [설계 헌법](../../rule/constitution.md) · [개발 순서](#개발-순서) · [동등성 검증](#의미적-동등성) · [성능 검증](#성능-기준선과-회귀-판정) · [최종 인수](#최종-인수-체크리스트)
 
@@ -36,9 +36,9 @@ P0는 의미를 정의하고 보존 여부를 판정하는 데 먼저 필요한 
 
 | 조사 대상 | 먼저 볼 원자료 | 대조할 내용 |
 | --- | --- | --- |
-| 선언과 확장 | [Game Algebra](../algebra.ko.md), [기본 연산](../../src/engine/composition/algebra.ts), [플러그인](../plugins.ko.md) | 기본 연산 등록과 복합 선언 전개, 버전·권한·실패 정보 |
-| 세계 모델과 값 | [EML](../features/entity-modeling-language/README.md), [단위](../units.ko.md), [Signal](../signals.ko.md), [Field](../field.ko.md) | 식별자, 관계, 단위, 범위, 좌표계와 시간 기준 |
-| 컴파일과 실행 | [계획](../../src/engine/composition/plan.ts), [실행기](../../src/engine/composition/simulation.ts), [저장](../persistence.ko.md), [복제](../network.ko.md) | 의존성, 슬롯, 변경 전파, 상태 확정, 오류 및 재생 |
+| 선언과 확장 | [Game Algebra](../guides/language/algebra.ko.md), [기본 연산](../../src/engine/composition/algebra.ts), [플러그인](../guides/language/plugins.ko.md) | 기본 연산 등록과 복합 선언 전개, 버전·권한·실패 정보 |
+| 세계 모델과 값 | [EML](../features/entity-modeling-language/README.md), [단위](../guides/language/units.ko.md), [Signal](../guides/language/signals.ko.md), [Field](../guides/world/field.ko.md) | 식별자, 관계, 단위, 범위, 좌표계와 시간 기준 |
+| 컴파일과 실행 | [계획](../../src/engine/composition/plan.ts), [실행기](../../src/engine/composition/simulation.ts), [저장](../guides/gameplay/persistence.ko.md), [복제](../guides/gameplay/network.ko.md) | 의존성, 슬롯, 변경 전파, 상태 확정, 오류 및 재생 |
 | 제작과 관측 | [CLI](../../packages/cli/README.md), [패널과 캔버스](../../packages/editor/PANELS.ko.md), [검사 도구](../../scripts/inspect-game.ts) | 편집 경로, 진단, 원본 위치, 관측 가능한 값과 비용 |
 
 ### 세부 작업
@@ -274,17 +274,17 @@ SK-00과 최종 인수에서 같은 측정 절차를 사용한다. 임의의 배
 
 ## 최종 인수 체크리스트
 
-세부 작업과 완료 조건을 합친 85개 중 81개를 확인했다. 독립 실험 A~D와 순차·병렬 결과 대조는 통과했다. [성능 재측정](../implementation/semantic-kernel.ko.md#최종-회귀-판정)은 단일 게임 59/60, 지역 분할 56/60이다. [허용 범위 초과 항목](../implementation/semantic-kernel.ko.md#허용-범위를-넘은-항목)에 연결된 네 항목은 열어 두었다.
+세부 작업과 완료 조건을 합친 85개 중 81개를 확인했다. 독립 실험 A~D와 순차·병렬 결과 대조는 통과했다. [성능 재측정](../records/semantic-kernel.ko.md#최종-회귀-판정)은 단일 게임 59/60, 지역 분할 56/60이다. [허용 범위 초과 항목](../records/semantic-kernel.ko.md#허용-범위를-넘은-항목)에 연결된 네 항목은 열어 두었다.
 
 아래 항목마다 검증한 리비전, 실행 명령, 입력, 결과와 한계를 담은 기록을 연결한다. 기존 사례가 통과해도 새 완료 조건을 확인하기 전에는 체크하지 않는다.
 
-- [x] [SK-00](#sk-00-semantic-inventory) — 공통 계약 차이표, 지원 범위와 변경 전 기준선을 재현했다. [구현 기록](../implementation/semantic-kernel.ko.md#sk-00-조사-기준)
-- [x] [SK-01](#sk-01-semantic-foundation) — 지원 선언의 의미 동등성 100%와 잘못된 연결의 거부를 확인했다. [구현 기록](../implementation/semantic-kernel.ko.md#sk-01-공통-의미와-비교)
-- [x] [SK-02](#sk-02-universal-composition) — 외부 Primitive와 복합 기능을 코어 변경 없이 등록하고 재합성했다. [구현 기록](../implementation/semantic-kernel.ko.md#sk-02-외부-기능-등록과-교체)
-- [x] [SK-03](#sk-03-effect-and-execution-model) — 취소·확정·전달 실패를 구별하고 저장·복제·재생의 일관성을 검증했다. [구현 기록](../implementation/semantic-kernel.ko.md#sk-03-확정과-외부-전달)
-- [x] [SK-04](#sk-04-intelligent-compiler) — 계획 선택과 최적화를 설명하고 변경되지 않은 계획의 재사용을 확인했다. [구현 기록](../implementation/semantic-kernel.ko.md#sk-04-실행-계획-설명)
-- [ ] [SK-05](#sk-05-adaptive-runtime) — 실제 순차·병렬 경로가 결정론적 계약 내에서 100% 일치했다. [구현 기록](../implementation/semantic-kernel.ko.md#sk-05-독립-실행의-분할과-구조-변경)
-- [x] [SK-06](#sk-06-universal-observability) — 실행 계획, 상태 변경과 주요 오류를 원문까지 추적하고 수집 비용을 측정했다. [구현 기록](../implementation/semantic-kernel.ko.md#sk-06-실행-원인과-수집-비용)
-- [x] [SK-07](#sk-07-unified-authoring) — 지정한 제작 도구 간 왕복 작업을 100% 통과하고 사용자 캔버스를 재사용했다. [구현 기록](../implementation/semantic-kernel.ko.md#sk-07-제작-도구-간-왕복)
-- [x] [SK-08](#sk-08-emergence-verification) — 독립 사례 A~C와 사전 공개하지 않은 D를 통과했다. [구현 기록](../implementation/semantic-kernel.ko.md#sk-08-공개-패키지-합성)
+- [x] [SK-00](#sk-00-semantic-inventory) — 공통 계약 차이표, 지원 범위와 변경 전 기준선을 재현했다. [구현 기록](../records/semantic-kernel.ko.md#sk-00-조사-기준)
+- [x] [SK-01](#sk-01-semantic-foundation) — 지원 선언의 의미 동등성 100%와 잘못된 연결의 거부를 확인했다. [구현 기록](../records/semantic-kernel.ko.md#sk-01-공통-의미와-비교)
+- [x] [SK-02](#sk-02-universal-composition) — 외부 Primitive와 복합 기능을 코어 변경 없이 등록하고 재합성했다. [구현 기록](../records/semantic-kernel.ko.md#sk-02-외부-기능-등록과-교체)
+- [x] [SK-03](#sk-03-effect-and-execution-model) — 취소·확정·전달 실패를 구별하고 저장·복제·재생의 일관성을 검증했다. [구현 기록](../records/semantic-kernel.ko.md#sk-03-확정과-외부-전달)
+- [x] [SK-04](#sk-04-intelligent-compiler) — 계획 선택과 최적화를 설명하고 변경되지 않은 계획의 재사용을 확인했다. [구현 기록](../records/semantic-kernel.ko.md#sk-04-실행-계획-설명)
+- [ ] [SK-05](#sk-05-adaptive-runtime) — 실제 순차·병렬 경로가 결정론적 계약 내에서 100% 일치했다. [구현 기록](../records/semantic-kernel.ko.md#sk-05-독립-실행의-분할과-구조-변경)
+- [x] [SK-06](#sk-06-universal-observability) — 실행 계획, 상태 변경과 주요 오류를 원문까지 추적하고 수집 비용을 측정했다. [구현 기록](../records/semantic-kernel.ko.md#sk-06-실행-원인과-수집-비용)
+- [x] [SK-07](#sk-07-unified-authoring) — 지정한 제작 도구 간 왕복 작업을 100% 통과하고 사용자 캔버스를 재사용했다. [구현 기록](../records/semantic-kernel.ko.md#sk-07-제작-도구-간-왕복)
+- [x] [SK-08](#sk-08-emergence-verification) — 독립 사례 A~C와 사전 공개하지 않은 D를 통과했다. [구현 기록](../records/semantic-kernel.ko.md#sk-08-공개-패키지-합성)
 - [ ] [최종 회귀 검증](#의미적-동등성) — 모든 비교 경로를 다시 실행하고 [네 규모의 성능 결과](#성능-기준선과-회귀-판정)가 사전에 정한 범위 안에 있음을 확인했다.

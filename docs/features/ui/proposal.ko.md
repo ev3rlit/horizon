@@ -18,7 +18,7 @@
 | [바인딩](../../../src/engine/ui/bindings.ts), [날씨 HUD](../../../src/game-ui/weather.tsx) | 상태 참조, 프레임 값과 신호, 확정된 표시 값 | 여러 종류의 데이터를 같은 시점에 읽고 필요한 화면만 갱신하기 |
 | [Simulation](../../../src/engine/composition/simulation.ts), [RuleSession](../../../src/engine/composition/record-rules.ts) | 성분 구독, 이름 있는 질의와 명령, 사건 발행 | 성분 구독이 임의의 레코드 질의까지 관측하는지 구분한다. 현재 `RuleSession`에는 질의별 구독 메서드가 없다. |
 | [GAS](../../../src/engine/gameplay/abilities/runtime.ts), [합성 패키지](../../../packages/compose/README.md) | 속성·태그·효과 관측, 활성화 비용·실패·쿨다운, 견적과 분기 예측 | 복원 시 소유자와 부여 슬롯 재연결, 실제 명령 재검사 |
-| [기존 렌더러 설계](../../design/react-renderer.ko.md), [UI 로드맵](../../roadmap/interaction.ko.md#ui) | 헤드리스 검증, 게임과 UI 입력 분리, 월드 공간 표시 요구 | DOM 백엔드 선택, 화면 흐름과 렌더링 분리, 뷰포트별 투영 |
+| [기존 렌더러 설계](react-renderer.ko.md), [UI 로드맵](../../roadmap/interaction.ko.md#ui) | 헤드리스 검증, 게임과 UI 입력 분리, 월드 공간 표시 요구 | DOM 백엔드 선택, 화면 흐름과 렌더링 분리, 뷰포트별 투영 |
 
 ## 책임과 의존성
 

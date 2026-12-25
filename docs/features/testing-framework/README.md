@@ -1,10 +1,10 @@
 # Everlight 선언형 테스트 프레임워크
 
-[피처 목록](../README.md) · [제안서](proposal.ko.md) · [개발 순서와 완료 기준](development.ko.md) · [구현 및 검증 기록](../../implementation/testing-framework-progress.ko.md) · [설계 헌법](../../../rule/constitution.md)
+[피처 목록](../README.md) · [제안서](proposal.ko.md) · [개발 순서와 완료 기준](development.ko.md) · [구현 및 검증 기록](progress.ko.md) · [설계 헌법](../../../rule/constitution.md)
 
 **체력 100에서 피해 30을 받으면 70이 남아야 한다.** 피해를 20으로 잘못 입력해도 재생한 결과는 매번 80이고 체력 범위도 유효하다. 0.5초의 기대값을 따로 선언하면 이 오류를 잡을 수 있다.
 
-1~2단계는 공개 모듈 `everlight-engine/testing`과 CLI에서 사용할 수 있다. 계산식과 게임 규칙에 같은 연산을 쓰며, 기대값은 게임 명세에서 정한다. [테스트 선언](../../tests.schema.json)과 [실행 보고서](../../testReport.schema.json)의 파일 형식은 JSON과 YAML이다.
+1~2단계는 공개 모듈 `everlight-engine/testing`과 CLI에서 사용할 수 있다. 계산식과 게임 규칙에 같은 연산을 쓰며, 기대값은 게임 명세에서 정한다. [테스트 선언](../../schemas/tests.schema.json)과 [실행 보고서](../../schemas/testReport.schema.json)의 파일 형식은 JSON과 YAML이다.
 
 ## 저장소에서 바로 실행하기
 
@@ -106,4 +106,4 @@ console.log(plan.run('armor.block'))
 
 ## 설계와 후속 범위
 
-[개발 명세](development.ko.md)는 기존 재생과 입력 관측의 차이, [제안서](proposal.ko.md)는 장기 설계를 설명한다. [개발 지시서](../../testing-framework-development-prompt.ko.md)의 13개 인수 조건은 [검증 기록](../../implementation/testing-framework-progress.ko.md)과 연결된다. 범용 시나리오, 입력 자동 생성·축소, 대규모 측정과 장애 주입, 에디터·AI 통합은 3~6단계에 남겨 두었다.
+[개발 명세](development.ko.md)는 기존 재생과 입력 관측의 차이, [제안서](proposal.ko.md)는 장기 설계를 설명한다. [개발 지시서](prompt.ko.md)의 13개 인수 조건은 [검증 기록](progress.ko.md)과 연결된다. 범용 시나리오, 입력 자동 생성·축소, 대규모 측정과 장애 주입, 에디터·AI 통합은 3~6단계에 남겨 두었다.

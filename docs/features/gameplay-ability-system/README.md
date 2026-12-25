@@ -2,7 +2,7 @@
 
 **게임플레이 피처 설계안 · Everfense의 `gas-ts` 이식과 선언형 전환**
 
-[피처 목록](../README.md) · [설계 헌법](../../../rule/constitution.md) · [현재 능력 API](../../gameplay.ko.md) · [개발 순서와 인수 테스트 · 11~18절](development.ko.md) · [세 작품을 완성하는 Persistent 개발 프롬프트](../../gameplay-ability-system-development-prompt.ko.md)
+[피처 목록](../README.md) · [설계 헌법](../../../rule/constitution.md) · [현재 능력 API](../../guides/gameplay/gameplay.ko.md) · [개발 순서와 인수 테스트 · 11~18절](development.ko.md) · [세 작품을 완성하는 Persistent 개발 프롬프트](prompt.ko.md)
 
 마법사가 화염구를 시전한다. 마나를 한 번 지불하고, 투사체가 적중하면 피해와 화상을 적용한다. 화상이 세 번 겹친 상태로 저장했다가 다시 열어도 남은 피해, 만료 시점, 연출의 종료가 일치해야 한다. 게임 제작자는 화염구의 비용이나 적중 효과만 교체해 다른 주문을 만들 수 있어야 한다.
 

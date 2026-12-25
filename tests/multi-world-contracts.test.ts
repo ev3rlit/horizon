@@ -35,7 +35,10 @@ test('portable multi-world contracts are selectable without reinterpreting v1 wo
       assert.ok(schema.safeParse(value).success, name)
       const json = standardSchemas.json(name)
       assert.ok(json.ok, name)
-      assert.deepEqual(json.value, JSON.parse(readFileSync('docs/' + name + '.schema.json', 'utf8')))
+      assert.deepEqual(
+        json.value,
+        JSON.parse(readFileSync('docs/schemas/' + name + '.schema.json', 'utf8')),
+      )
     }
     assert.equal(standardSchemas.match(saved.kind)?.id, 'worldSnapshot')
   } finally {

@@ -39,7 +39,7 @@ func compile(name, path string) (*jsonschema.Schema, error) {
 }
 func main() {
 	log.SetFlags(0)
-	names, err := filepath.Glob("../../docs/*.schema.json")
+	names, err := filepath.Glob("../../docs/schemas/*.schema.json")
 	if err != nil {
 		log.Fatal(err)
 	}

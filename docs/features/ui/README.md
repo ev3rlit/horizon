@@ -1,8 +1,8 @@
 # Everlight 게임 UI
 
-**M1 구현 · 2026-12-25** — Saltwake의 주문과 도움말이 [화면 흐름 선언](../../game-ui.ko.md#화면-흐름을-선언하기)으로 동작한다. [M2와 M3](development.ko.md)는 아직 구현하지 않았다.
+**M1 구현 · 2026-12-25** — Saltwake의 주문과 도움말이 [화면 흐름 선언](../../guides/presentation/game-ui.ko.md#화면-흐름을-선언하기)으로 동작한다. [M2와 M3](development.ko.md)는 아직 구현하지 않았다.
 
-[Persistent 개발 프롬프트](../../ui-development-prompt.ko.md) · [제안 배경과 범위](proposal.ko.md) · [선언과 실행 규약](design.ko.md) · [개발 순서와 완료 기준](development.ko.md) · [현재 UI 사용법](../../game-ui.ko.md)
+[Persistent 개발 프롬프트](prompt.ko.md) · [제안 배경과 범위](proposal.ko.md) · [선언과 실행 규약](design.ko.md) · [개발 순서와 완료 기준](development.ko.md) · [현재 UI 사용법](../../guides/presentation/game-ui.ko.md)
 
 **어떤 상황에 어떤 화면을 보여 줄지 게임이 선언한다.** 화면을 그리는 기술은 프로젝트가 선택한다. 씬을 바꿔도 채팅창을 유지할 수 있고, 같은 씬에서 전투 HUD를 관전 HUD로 교체할 수도 있다.
 
@@ -45,4 +45,4 @@ const harborUI = compose(
 | 동일 화면을 여러 기술로 구현해야 하나? | 프로젝트가 선택한 백엔드 하나로 개발할 수 있다. 전용 서버는 화면을 설치하지 않아도 된다. |
 | 어떤 패턴을 써야 하나? | 직접 바인딩, MVC, MVP, MVVM, MVU 등을 화면별로 선택하고 조합한다. |
 
-이 문서에서 제안하는 패키지 이름과 API는 검증 전이다. 현재 제공하는 [엔진 UI](../../../src/engine/ui/index.ts)와 [React 커스텀 렌더러](../../../src/game-ui/react.tsx)의 지원 범위는 [사용 가이드](../../game-ui.ko.md)에 정리되어 있다.
+이 문서에서 제안하는 패키지 이름과 API는 검증 전이다. 현재 제공하는 [엔진 UI](../../../src/engine/ui/index.ts)와 [React 커스텀 렌더러](../../../src/game-ui/react.tsx)의 지원 범위는 [사용 가이드](../../guides/presentation/game-ui.ko.md)에 정리되어 있다.

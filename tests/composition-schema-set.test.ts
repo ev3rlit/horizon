@@ -42,7 +42,7 @@ test('every configured schema has a checked-in counterpart and a stable name for
   assert.deepEqual(standardSchemas.entries.map((s) => s.id).sort(), expected)
   for (const id of expected) {
     const schema = value(standardSchemas.json(id))
-    assert.deepEqual(schema, JSON.parse(readFileSync('docs/' + id + '.schema.json', 'utf8')))
+    assert.deepEqual(schema, JSON.parse(readFileSync('docs/schemas/' + id + '.schema.json', 'utf8')))
     assert.deepEqual(JSON.parse(JSON.stringify(schema)), schema)
     assert.equal(standardSchemas.match(undefined, 'file:///work/example.' + id + '.yml')?.id, id)
     assert.equal(standardSchemas.match(undefined, '/work/foo.' + id + '.backup/other.yaml'), undefined)

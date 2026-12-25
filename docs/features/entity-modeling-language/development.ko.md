@@ -29,7 +29,7 @@
 
 ## 실행과 증거
 
-저장소 루트와 Node.js 24 기준이다. [A~F 진입점](examples/verify.test.ts)은 공개 진입점으로 선언한 모델과 고정 기대값을 대조한다. [진행 기록](../../implementation/entity-modeling-progress.ko.md)에서 최초 실패와 재검증, 실행 환경, 비용을 확인할 수 있다.
+저장소 루트와 Node.js 24 기준이다. [A~F 진입점](examples/verify.test.ts)은 공개 진입점으로 선언한 모델과 고정 기대값을 대조한다. [진행 기록](progress.ko.md)에서 최초 실패와 재검증, 실행 환경, 비용을 확인할 수 있다.
 
 | 항목 | 실제 검증 위치 | 판정 기준 |
 | --- | --- | --- |

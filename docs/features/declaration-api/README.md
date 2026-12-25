@@ -121,7 +121,7 @@ JSON 원문은 `runtime.parse(text)`로 읽는다. JSON과 YAML 두 형식을 �
 
 정규화는 구조와 인스턴스 참조를 검사한다. 게임 내부의 모든 정적 참조를 확인하려면 `validate` 또는 `compile`을 사용한다. `hash`는 컴파일 문서를 식별하는 비보안용 32비트 지문이다. 동등성이나 동시 변경을 지문 하나로 판정하지 않는다. 직렬화와 해시에서는 중첩 JSON 객체의 키 순서를 통일한다. 배열에 담긴 컴포넌트·필드·연산의 순서는 보존한다. 축약형 컴포넌트 객체는 입력 순서대로 Game 컴포넌트 배열로 전개된다.
 
-[기존 스키마 레지스트리](../../../src/engine/schemas/index.ts)에 [프로젝트](../../runtime.schema.json), [재사용 능력](../../runtimeAbility.schema.json), [변경](../../runtimeChange.schema.json), [연산](../../runtimeOperation.schema.json), [조회](../../runtimeQuery.schema.json), [공통 요청](../../runtimeRequest.schema.json)을 등록했다. 구조를 기술하는 JSON Schema와 실제 참조를 검사하는 컴파일러를 함께 사용한다. 이 버전은 알 수 없는 버전을 거부한다.
+[기존 스키마 레지스트리](../../../src/engine/schemas/index.ts)에 [프로젝트](../../schemas/runtime.schema.json), [재사용 능력](../../schemas/runtimeAbility.schema.json), [변경](../../schemas/runtimeChange.schema.json), [연산](../../schemas/runtimeOperation.schema.json), [조회](../../schemas/runtimeQuery.schema.json), [공통 요청](../../schemas/runtimeRequest.schema.json)을 등록했다. 구조를 기술하는 JSON Schema와 실제 참조를 검사하는 컴파일러를 함께 사용한다. 이 버전은 알 수 없는 버전을 거부한다.
 
 ## 실행 중 편집하기
 

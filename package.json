@@ -556,7 +556,7 @@
       "types": "./dist/core/game-data/index.d.ts",
       "import": "./dist/core/game-data/index.js"
     },
-    "./schemas/*.json": "./docs/*.schema.json",
+    "./schemas/*.json": "./docs/schemas/*.schema.json",
     "./schemas/declaration.json": "./tools/game-data/schemas/declaration.schema.json",
     "./data/catalog.json": "./works/data/catalog.json"
   }

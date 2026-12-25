@@ -12,7 +12,7 @@
 
 ## 2026-12-20 KST · 대상이 있는 능력과 재사용 대기
 
-`db91c3f`의 수신자 지정과 `6c60b61`의 자원·시간·피해 효과를 `d15abc9`의 [전투 플러그인](../gameplay.ko.md)에서 조합했다. 같은 시나리오를 플러그인이 없는 설치에서도 재생했다.
+`db91c3f`의 수신자 지정과 `6c60b61`의 자원·시간·피해 효과를 `d15abc9`의 [전투 플러그인](../guides/gameplay/gameplay.ko.md)에서 조합했다. 같은 시나리오를 플러그인이 없는 설치에서도 재생했다.
 
 | 검증 범위 | 확인한 결과 | 경계 |
 | --- | --- | --- |
@@ -25,7 +25,7 @@
 
 ## 2026-12-20 KST · 보행과 접촉
 
-`0619090`의 구 충돌 계산과 `d3c4e21`의 [평면 이동](../physics.ko.md)을 [갑판 투영](../../src/level/clearance.ts)에 연결했다. 벽과 기둥의 근사 방식은 장면이 정하고, 원판이 실제로 움직일 수 있는 구간은 엔진이 구한다.
+`0619090`의 구 충돌 계산과 `d3c4e21`의 [평면 이동](../guides/gameplay/physics.ko.md)을 [갑판 투영](../../src/level/clearance.ts)에 연결했다. 벽과 기둥의 근사 방식은 장면이 정하고, 원판이 실제로 움직일 수 있는 구간은 엔진이 구한다.
 
 | 범위 | 검증 결과 | 한계 |
 | --- | --- | --- |
@@ -41,30 +41,30 @@
 
 | 범위 | 확인한 동작 | 검증 경계 |
 | --- | --- | --- |
-| 3 · 입자 | `a9d4eb5`, `e921062`의 [입자](../vfx.ko.md)를 [독립 수식](../../tests/composition-vfx-cone.test.ts)과 비교했다. 35,840개 입자와 215,040개 시각 표본에서 최대 위치 차이는 4.45×10⁻¹⁶ m 미만이었다. | 선언 시점과 발생 시드를 고정했다. 입자는 충돌 판정을 바꾸지 않는다. |
+| 3 · 입자 | `a9d4eb5`, `e921062`의 [입자](../guides/presentation/vfx.ko.md)를 [독립 수식](../../tests/composition-vfx-cone.test.ts)과 비교했다. 35,840개 입자와 215,040개 시각 표본에서 최대 위치 차이는 4.45×10⁻¹⁶ m 미만이었다. | 선언 시점과 발생 시드를 고정했다. 입자는 충돌 판정을 바꾸지 않는다. |
 | 3 · Player | `f328917`의 [실제 플레이](../../tests/impact-player.mjs)에서 WebGPU, WebGL, 효과 끔과 패키징한 Electron을 비교했다. 경로마다 소리 7회와 체력 변화가 일치했다. 128방향 반경의 최대 차이는 Chrome 0.44 px, Electron 0.91 px였다. | 조준점에 투영한 충격파이며 전체 3D 장면의 깊이 가림을 검증한 수치가 아니다. |
-| 3 · 음악 | `5e8f0d6`과 `9f9a86c`의 [게인과 PCM 혼합](../audio.ko.md)을 [두 녹음](../../tests/music-recordings.mjs)으로 검증했다. FFmpeg의 독립 혼합과 스테레오 샘플 1,657,800개를 대조한 최대 차이는 2.99×10⁻⁸ 미만이었다. | 44.1 및 48 kHz의 9초 구간을 비교했다. 장치 지연은 측정하지 않았다. |
-| 5 · 선언 편집 | `6dca407`과 `101240b`에서 [스키마 모음](../schemas.ko.md)과 편집 순서를 공유한다. [고정 순서의 4층 그래프 64개](../../tests/composition-parts-language.test.ts)에서 제안한 후보 353개를 각각 다시 컴파일했다. | 신뢰한 검증기를 등록하고 선언에서 이름으로 선택한다. |
+| 3 · 음악 | `5e8f0d6`과 `9f9a86c`의 [게인과 PCM 혼합](../guides/presentation/audio.ko.md)을 [두 녹음](../../tests/music-recordings.mjs)으로 검증했다. FFmpeg의 독립 혼합과 스테레오 샘플 1,657,800개를 대조한 최대 차이는 2.99×10⁻⁸ 미만이었다. | 44.1 및 48 kHz의 9초 구간을 비교했다. 장치 지연은 측정하지 않았다. |
+| 5 · 선언 편집 | `6dca407`과 `101240b`에서 [스키마 모음](../guides/language/schemas.ko.md)과 편집 순서를 공유한다. [고정 순서의 4층 그래프 64개](../../tests/composition-parts-language.test.ts)에서 제안한 후보 353개를 각각 다시 컴파일했다. | 신뢰한 검증기를 등록하고 선언에서 이름으로 선택한다. |
 | 5 · 시점 검사 | `477786a`와 `712240f`의 [Studio](../../tests/studio-media.mjs), [음악](../../packages/cli/tests/music-review.test.ts) 및 [입자 CLI](../../packages/cli/tests/vfx-review.test.ts)가 실제 계산값과 원문을 공유한다. 방출 없이 얻은 [2,622개 표본](../../tests/composition-vfx-profile.test.ts)도 실제 실행과 일치했다. | 이전·다음 변화는 정수 마이크로초다. 한 시점에 동시에 발생한 출력과 방출은 별도 원문으로 연결한다. |
 
 `npm run test:ui:impact`, `npm run test:audio:mix`, `npm run test:language`, `npm run test:studio:source`로 재실행한다. `artifacts/engine`의 `vfx-verified`, `music-field-first`, `vfx-ui-ordered`에 당시 관측값을 남겼다. 마지막 통합 검사에서 `npm test` 1,218건, `npm run test:composition` 798건, `npm run test:schemas` 49종과 분리 설치 검사가 통과했다.
 
 ## 2026-12-20 KST · 경사면 보행과 도구 합성
 
-`e8d592e`와 `158f2af`의 [지면](../field.ko.md)을 `453a487`의 [발목 보정](../animation.ko.md#경사진-지면에서-발바닥-맞추기)에 사용했다. `45d3f0e`에서는 접점을 선택하면 원래 간격 선언으로 이동한다.
+`e8d592e`와 `158f2af`의 [지면](../guides/world/field.ko.md)을 `453a487`의 [발목 보정](../guides/presentation/animation.ko.md#경사진-지면에서-발바닥-맞추기)에 사용했다. `45d3f0e`에서는 접점을 선택하면 원래 간격 선언으로 이동한다.
 
 | 범위 | 확인한 동작 | 검증 경계 |
 | --- | --- | --- |
 | 3 · 지면 | [R16 조사](../../tests/field-survey.mjs)에서 6개 지형의 24구역과 835,584개 표본으로 높이·법선을 대조했다. | 격자 간격과 지정 반경에 따라 측정하는 기울기가 달라진다. |
 | 3 · 자세 | [두 발 검사](../../tests/field-footing.mjs)에서 발목 목표 12,048개의 최대 오차가 2.73×10⁻¹² m였다. [분석식 검사](../../tests/composition-placement.test.ts)에서 시간 역행과 실패 후 재시도도 확인했다. | 한 발의 접점 하나를 맞춘다. 마찰이나 몸 전체의 균형은 계산하지 않는다. |
 | 5 · 편집 | [Studio](../../tests/studio-source.mjs)에서 목표·법선·간격과 원문을 WebGPU·WebGL·ASAR 세 환경에서 대조했다. [언어 서버](../../tests/language-protocol.mjs)는 모든 속도에서 길이 단위로 제공되는 채널만 추천한다. | 표본은 컴파일된 지면의 좌표계를 따른다. |
-| 5 · 도구 | `16c61c2`와 `78d2b57`에서 기본 [검사 도구](../inspection.ko.md)의 행을 빼거나 교체했다. [편집 조합 검사](../../tests/composition-inspector.test.ts)에서 1,296개 순서와 중간 원문 위치를 대조했다. | 텍스트와 스칼라 경로만 평가하며 장치 함수는 실행하지 않는다. |
+| 5 · 도구 | `16c61c2`와 `78d2b57`에서 기본 [검사 도구](../guides/tools/inspection.ko.md)의 행을 빼거나 교체했다. [편집 조합 검사](../../tests/composition-inspector.test.ts)에서 1,296개 순서와 중간 원문 위치를 대조했다. | 텍스트와 스칼라 경로만 평가하며 장치 함수는 실행하지 않는다. |
 
 `npm run test:field:survey`, `npm run test:language` 99건, `npm run test:composition` 718건, `npm run test:studio:source`와 독립 설치 검사가 통과했다. 측정 자료는 `artifacts/engine/placement-reference/report.json`과 `artifacts/engine/placement-web/footing.png`에 남겼다.
 
 ## 2026-12-20 KST · 두 마디 제약과 목표 확인
 
-`4e2be58`에서 [역운동학](../animation.ko.md#두-마디-팔로-움직이는-손잡이-잡기)을 추가했다. 어깨·팔꿈치·손목과 목표를 지정하면 컴파일러가 그 아래에 붙은 물체까지 계산 순서를 정한다.
+`4e2be58`에서 [역운동학](../guides/presentation/animation.ko.md#두-마디-팔로-움직이는-손잡이-잡기)을 추가했다. 어깨·팔꿈치·손목과 목표를 지정하면 컴파일러가 그 아래에 붙은 물체까지 계산 순서를 정한다.
 
 | 범위 | 재현한 결과 | 검증 경계 |
 | --- | --- | --- |
@@ -76,7 +76,7 @@
 
 ## 2026-12-20 KST · 관절 계층과 동작 연결
 
-`813fe92`와 `39fa678`의 [동작 연결](../animation.ko.md#이동-속도에서-발끝까지-한-번에-계산하기)을 Studio와 언어 서버까지 대조했다.
+`813fe92`와 `39fa678`의 [동작 연결](../guides/presentation/animation.ko.md#이동-속도에서-발끝까지-한-번에-계산하기)을 Studio와 언어 서버까지 대조했다.
 
 | 범위 | 확인한 동작 | 검증 경계 |
 | --- | --- | --- |
@@ -88,7 +88,7 @@
 
 ## 2026-12-20 KST · 명중, 피해, 재생과 소리
 
-`dd411ca`의 [값 변경](../algebra.ko.md)과 `80b2330`의 [신호 관찰](../signals.ko.md)을 [선택형 피격 규칙](../../src/plugins/impact.ts)에 연결했다. `artifacts/engine/ui-direction-webgpu`·`ui-direction-webgl`·`ui-angular-asar` 아래 `play.json`은 상태와 소리, `angles.json`은 각 조준점의 측정치다.
+`dd411ca`의 [값 변경](../guides/language/algebra.ko.md)과 `80b2330`의 [신호 관찰](../guides/language/signals.ko.md)을 [선택형 피격 규칙](../../src/plugins/impact.ts)에 연결했다. `artifacts/engine/ui-direction-webgpu`·`ui-direction-webgl`·`ui-angular-asar` 아래 `play.json`은 상태와 소리, `angles.json`은 각 조준점의 측정치다.
 
 | 목표 | 재현한 동작 | 검증 경계 |
 | --- | --- | --- |
@@ -114,7 +114,7 @@
 
 ## 2026-12-20 KST · 여러 채널의 자세와 속도별 혼합
 
-`7c16b85` 이후 `c1b9672`의 [블렌드 트리](../animation.ko.md)와 Studio의 축 탐색을 검증했다.
+`7c16b85` 이후 `c1b9672`의 [블렌드 트리](../guides/presentation/animation.ko.md)와 Studio의 축 탐색을 검증했다.
 
 | 목표 | 실행 근거 | 검증 경계 |
 | --- | --- | --- |
@@ -150,7 +150,7 @@
 | 3 · 음향과 물리 | [시나리오](../../tests/composition-scenario-wiring.test.ts)에서 음량으로 중력을 제어했다. [두 녹음의 FFmpeg 대조](../../tests/audio-motion.mjs)에서 진폭 950개와 5,700틱 뒤의 높이를 확인했다. | PCM의 RMS·peak와 수직 등가속도 구간이 대상이다. 장치에서 녹음하거나 지면과 충돌하는 과정은 범위 밖이다. |
 | 5 · 제작 도구 | [표준 입출력 언어 서버](../../tests/language-protocol.mjs)의 자동 완성과 수정, [Studio](../../tests/studio-source.mjs)의 원문 선택 18건을 CLI와 대조했다. WebGPU, WebGL, Electron에서 각각 검사 작업자 32개가 모두 종료됐다. | 독립 음량계는 입력이 없어 진폭이 0이다. 녹음 신호는 엔진 입력으로 검사했다. |
 
-재실행에는 `npm run test:composition`, `test:domains:audio`, `test:language`, `test:studio:source`를 사용한다. `996e79c`의 작업 트리에서 합성 458건, 언어 39건, 전체 866건과 설치 소비자가 통과했다. [작업 기록](../implementation/engine-progress.ko.md)에 패키징 및 렌더러별 재검사 결과를 남겼다.
+재실행에는 `npm run test:composition`, `test:domains:audio`, `test:language`, `test:studio:source`를 사용한다. `996e79c`의 작업 트리에서 합성 458건, 언어 39건, 전체 866건과 설치 소비자가 통과했다. [작업 기록](../records/engine-progress.ko.md)에 패키징 및 렌더러별 재검사 결과를 남겼다.
 
 ## 2026-12-20 KST · 추가로 확인한 범위
 
@@ -158,15 +158,15 @@
 
 | 목표 | 실행 근거 | 검증 경계 |
 | --- | --- | --- |
-| 0–1 · 오류와 재생 | [입력 기록](../../tests/composition-recording.test.ts)을 떼어 보관하고 분기와 되감기를 대조했다. [오류 관찰](../algebra.ko.md)에서 규칙의 확정 여부와 예약된 작업의 소비 여부를 분리했다. | 실패한 외부 장치의 작업을 시뮬레이션이 되돌리지는 않는다. |
+| 0–1 · 오류와 재생 | [입력 기록](../../tests/composition-recording.test.ts)을 떼어 보관하고 분기와 되감기를 대조했다. [오류 관찰](../guides/language/algebra.ko.md)에서 규칙의 확정 여부와 예약된 작업의 소비 여부를 분리했다. | 실패한 외부 장치의 작업을 시뮬레이션이 되돌리지는 않는다. |
 | 1 · 타입별 이벤트 버퍼 | [수치 필드](../../tests/composition-fields.test.ts), [묶음](../../tests/composition-buffer.test.ts), [직접 전송 대조](../../tests/event-buffer-mix.mjs)에서 64개 시드, 24,164개 입력과 2,048개 중간 시점이 일치했다. | 유한한 수치와 이름이 있는 수치 필드가 대상이다. 큐의 대기 항목은 게임 저장과 별도다. |
-| 1 · 작업 분할과 수명 | [독립 실행](../trials.ko.md)을 Node와 Chrome 작업자에 분배했다. 중단·시간 초과·응답 유실 후 종료를 관찰했다. [구독 해제](../../tests/subscription-lifetime.mjs)와 [버퍼 해제](../../tests/event-buffer-lifetime.mjs)를 검사했다. | 한 게임 안의 시스템은 정해진 순서로 실행한다. 하드웨어에 따른 속도 향상은 별도 측정 대상이다. |
+| 1 · 작업 분할과 수명 | [독립 실행](../guides/tools/trials.ko.md)을 Node와 Chrome 작업자에 분배했다. 중단·시간 초과·응답 유실 후 종료를 관찰했다. [구독 해제](../../tests/subscription-lifetime.mjs)와 [버퍼 해제](../../tests/event-buffer-lifetime.mjs)를 검사했다. | 한 게임 안의 시스템은 정해진 순서로 실행한다. 하드웨어에 따른 속도 향상은 별도 측정 대상이다. |
 | 3 · 명령과 물리 | [주문](../../tests/composition-network-orders.test.ts)의 단가가 로컬·AI·접촉·구역에서 유지됐다. [첫 접촉](../../tests/composition-streaming-contacts.test.ts)은 구역 경계와 이동하는 신호를 고려한다. | 구체와 선분을 이용한 질의다. 일반 강체 해석은 포함하지 않는다. |
 | 4 · 지속되는 서버 방 | [HTTP 응답 유실과 SQLite 재시작](../../tests/network-order-http.test.ts), [WebSocket·WebRTC 및 IndexedDB 재개](../../tests/network-browser.mjs) 후 잔액과 단일 배송을 확인했다. | 로컬 호스트와 로컬 피어를 사용했다. 보관 기한을 지난 명령의 영수증과 외부 결제 서비스까지의 중복 방지는 범위 밖이다. |
 | 4 · 구역 스트리밍 | [구역 이동](../../tests/composition-streaming-route.test.ts)과 [Chrome의 중단·재시도·저장소 재개](../../tests/streaming-browser.mjs)를 확인했다. | 독립적인 게임 구역이 대상이다. 경계를 넘어 엔티티를 이관하는 검사는 남았다. |
 | 5 · 원문과 편집 | [이벤트 필드와 명령](../../tests/composition-field-review.test.ts)을 자동 완성하고 같은 문서의 정의로 이동했다. [설치한 표준 입출력 서버](../../tests/language-protocol.mjs)에서 수정과 닫기를 보냈다. | 여러 파일을 함께 바꾸는 이름 변경과 함수가 생성한 내부 규칙 탐색은 미검증이다. |
 
-재실행은 `npm run test:buffer`, `test:trials`, `test:trials:browser`, `test:streaming`, `test:streaming:browser`, `test:network`, `test:network:browser`, `test:language`를 사용한다. `a9db9f7`의 작업 트리에서 `npm run check`, 합성 377건, 언어 33건, 전체 783건, 11월드와 설치 소비자를 확인했다. 각각의 실행 조건과 로그는 [작업 기록](../implementation/engine-progress.ko.md)에 있다.
+재실행은 `npm run test:buffer`, `test:trials`, `test:trials:browser`, `test:streaming`, `test:streaming:browser`, `test:network`, `test:network:browser`, `test:language`를 사용한다. `a9db9f7`의 작업 트리에서 `npm run check`, 합성 377건, 언어 33건, 전체 783건, 11월드와 설치 소비자를 확인했다. 각각의 실행 조건과 로그는 [작업 기록](../records/engine-progress.ko.md)에 있다.
 
 ## 2026-12-20 KST · 초기 검증
 
@@ -179,20 +179,20 @@
 | 0 · 기본 연산과 IR | [등록한 연산](../../tests/composition-algebra.test.ts)의 이름과 버전으로 식을 재구성한다. [시나리오](../../tests/composition-scenario.test.ts)는 표의 행을 검증하고 조합해 같은 게임 IR을 만든다. | 등록된 수치 연산의 구현은 호스트에 있어야 한다. 렌더 패스와 오디오 전체를 게임 IR로 실행하지 않는다. |
 | 0–1 · 오류와 확정 | [순차·원자적 실행](../../tests/composition-error.test.ts)에서 0 나눗셈 뒤 마나는 각각 7과 10이다. 확정된 경우에만 구독과 소리가 한 번씩 진행된다. [병행 실패](../../tests/composition-parallel-time.test.ts)와 [복구 경로](../../tests/composition-failure-paths.test.ts)를 추적한다. | 복구 가능성을 보수적으로 표시한다. 특정 입력이 해당 분기를 실행할지는 재생으로 확인한다. |
 | 1 · ECS와 스케줄러 | [생성·제거·구성 변경](../../tests/composition-ecs.test.ts) 후 오래된 핸들과 예약을 구별한다. [효과](../../tests/composition-effects.test.ts)의 소유자와 수명, [중단점 복원](../../tests/composition-generative.test.ts)과 [재생 차이](../../tests/composition-verifier.test.ts)를 대조한다. | 구조 변경은 재연결 비용을 수반한다. 게임 시스템의 멀티코어 분배와 범용 메모리 추적은 미검증이다. |
-| 2 · 선언형 UI | [게임 HUD](../game-ui.ko.md)의 구름 값과 실제 Boreal 프레임을 입력·되감기·월드 교체 전후에 비교했다. 기본 Player에 HUD 런타임이 로드되지 않는지도 확인했다. | 패드 논리 입력까지 확인했다. 실물 컨트롤러와 다양한 기기에서의 접근성 검증이 남았다. |
-| 3 · 충돌·전투·음향 | [피격 흐름](../../tests/impact-player.mjs)에서 실제 클릭, 충돌, 체력·HUD, 음향과 재시작을 확인했다. 보호막이 막은 공격은 피해와 소리를 만들지 않았다. | 선택형 훈련 규칙과 [도메인 합성](../domains.ko.md)의 범위다. 완성 게임이나 범용 물리·애니메이션 시스템을 판정하지 않았다. |
+| 2 · 선언형 UI | [게임 HUD](../guides/presentation/game-ui.ko.md)의 구름 값과 실제 Boreal 프레임을 입력·되감기·월드 교체 전후에 비교했다. 기본 Player에 HUD 런타임이 로드되지 않는지도 확인했다. | 패드 논리 입력까지 확인했다. 실물 컨트롤러와 다양한 기기에서의 접근성 검증이 남았다. |
+| 3 · 충돌·전투·음향 | [피격 흐름](../../tests/impact-player.mjs)에서 실제 클릭, 충돌, 체력·HUD, 음향과 재시작을 확인했다. 보호막이 막은 공격은 피해와 소리를 만들지 않았다. | 선택형 훈련 규칙과 [도메인 합성](../guides/language/domains.ko.md)의 범위다. 완성 게임이나 범용 물리·애니메이션 시스템을 판정하지 않았다. |
 | 3 · AI와 내비게이션 | [행동 선택](../../tests/composition-behavior.test.ts)이 HUD와 같은 거부 코드를 처리한다. [경로 탐색](../../tests/composition-navigation.test.ts)을 독립적인 최단 거리 계산과 대조했다. | 선언한 그래프에서의 탐색이다. 메시 자동 구축과 군중 회피는 미검증이다. |
-| 4 · 네트워크 | [서버 권한과 보정](../network.ko.md), [HTTP 응답 유실](../../tests/network-http.test.ts), [플러그인 복제 조건](../../tests/composition-network-contract.test.ts)을 검사했다. Chrome의 WebSocket과 WebRTC에서 예측 8이 서버값 5로 보정됐다. | 로컬 통신까지 검증했다. 공개망 인증과 서버 재시작을 가로지르는 명령 처리는 별도 문제다. |
-| 4 · 저장과 복원 | [저장소](../persistence.ko.md)에서 SQLite의 동시 쓰기와 중단, IndexedDB의 여러 탭 경합과 다시 열기를 확인했다. | 게임 전체의 체크포인트를 복원한다. 한 월드에서 독립된 구역만 내리고 다시 불러오는 검사는 남아 있다. |
+| 4 · 네트워크 | [서버 권한과 보정](../guides/gameplay/network.ko.md), [HTTP 응답 유실](../../tests/network-http.test.ts), [플러그인 복제 조건](../../tests/composition-network-contract.test.ts)을 검사했다. Chrome의 WebSocket과 WebRTC에서 예측 8이 서버값 5로 보정됐다. | 로컬 통신까지 검증했다. 공개망 인증과 서버 재시작을 가로지르는 명령 처리는 별도 문제다. |
+| 4 · 저장과 복원 | [저장소](../guides/gameplay/persistence.ko.md)에서 SQLite의 동시 쓰기와 중단, IndexedDB의 여러 탭 경합과 다시 열기를 확인했다. | 게임 전체의 체크포인트를 복원한다. 한 월드에서 독립된 구역만 내리고 다시 불러오는 검사는 남아 있다. |
 | 4 · 컴파일러 최적화 | [상수 계산](../../tests/composition-fold.test.ts)이 단락 평가와 오류 위치를 지키는지 검사했다. | 산술·조건식에 한정된다. 루프 융합과 여러 실행 대상용 코드 생성은 미확인이다. |
-| 5 · 에디터와 언어 서버 | [Studio](../../tests/studio-source.mjs)에서 원인과 원문 위치를 선택했다. [설치한 언어 서버](../language-server.ko.md)에 문서 변경을 보내 진단과 자동 완성을 확인했다. | JSON·YAML 및 로컬 표준 입출력 범위다. 여러 문서에 걸친 리팩터링은 미검증이다. |
-| 5 · 플러그인·AI·패키지 | [로컬 레지스트리](../plugins.ko.md)로 의존성·권한을 검사하고 과수원에 같은 기능을 조합했다. [목표 탐색](../intent.ko.md)은 후보를 재생하고 원상 복구할 수 있는 변경을 반환한다. [외부 소비자](../../tests/consumer.mjs)가 패키지를 설치한다. | 원격 패키지 배포·검색, 범용 장르 모음과 자동 생성 모델은 미검증이다. |
+| 5 · 에디터와 언어 서버 | [Studio](../../tests/studio-source.mjs)에서 원인과 원문 위치를 선택했다. [설치한 언어 서버](../guides/tools/language-server.ko.md)에 문서 변경을 보내 진단과 자동 완성을 확인했다. | JSON·YAML 및 로컬 표준 입출력 범위다. 여러 문서에 걸친 리팩터링은 미검증이다. |
+| 5 · 플러그인·AI·패키지 | [로컬 레지스트리](../guides/language/plugins.ko.md)로 의존성·권한을 검사하고 과수원에 같은 기능을 조합했다. [목표 탐색](../guides/language/intent.ko.md)은 후보를 재생하고 원상 복구할 수 있는 변경을 반환한다. [외부 소비자](../../tests/consumer.mjs)가 패키지를 설치한다. | 원격 패키지 배포·검색, 범용 장르 모음과 자동 생성 모델은 미검증이다. |
 
 ## 재실행
 
 검사 수는 현재 트리의 데이터와 테스트 파일에 따라 달라진다. 개별 검사와 전체 검사는 겹친다. 아래 결과를 합산하지 않는다. 원본 로그는 이 체크아웃의 `artifacts/engine/`에 둔다.
 
-- Node 24에서 `npm run check`, `npm run test:composition` 249건, `npm run test:ui` 32건, `npm run test:language` 13건, `npm run test:time` 19건과 6건, `npm run test:game-data`의 Go·SDK·TypeScript 및 월드 검사가 통과했다. `roadmap-engine.log`와 [시간 및 게임 데이터 가이드](../time-and-data.ko.md)를 참조한다.
+- Node 24에서 `npm run check`, `npm run test:composition` 249건, `npm run test:ui` 32건, `npm run test:language` 13건, `npm run test:time` 19건과 6건, `npm run test:game-data`의 Go·SDK·TypeScript 및 월드 검사가 통과했다. `roadmap-engine.log`와 [시간 및 게임 데이터 가이드](../guides/language/time-and-data.ko.md)를 참조한다.
 - 루프백 수신을 허용한 환경에서 `npm run test:network` 17건과 `npm test` 652건이 통과했다. `roadmap-net.log`에 별도 집계가 있다.
 - Chrome에서 `npm run test:network:browser`, `npm run test:persistence:browser`와 `npm run test:time:browser`가 통과했다. `roadmap-channels.log`와 `roadmap-channels/results.json`, `roadmap-idb/results.json`에 채널별 보정, 저장 취소 후 상태, 세 시간대 결과를 보존했다.
-- 앞선 각 구현의 `npm run test:ui:player`, `npm run test:ui:impact`, `npm run test:studio:source`, `npm run package`, `npm run test:player` 및 `npm run test:consumer`의 실행 시점과 실패 후 수정 내역은 [개발 기록](../implementation/engine-progress.ko.md)에 있다. 화면 재현에는 Chrome 또는 패키징한 Player가 필요하다.
+- 앞선 각 구현의 `npm run test:ui:player`, `npm run test:ui:impact`, `npm run test:studio:source`, `npm run package`, `npm run test:player` 및 `npm run test:consumer`의 실행 시점과 실패 후 수정 내역은 [개발 기록](../records/engine-progress.ko.md)에 있다. 화면 재현에는 Chrome 또는 패키징한 Player가 필요하다.

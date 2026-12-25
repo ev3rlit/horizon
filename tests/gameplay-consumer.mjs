@@ -217,12 +217,12 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
   assert.equal(inspect('range.json', '--at=500ms', '--verify').ok, true)
   const pkg = join(root, 'node_modules', name)
   for (const path of [
-    'docs/gameplay/definition.schema.json',
+    'docs/schemas/gameplay/definition.schema.json',
     'src/engine/gameplay/abilities/UNICODE-LICENSE.txt',
   ]) {
     assert.deepEqual(await readFile(join(pkg, path)), await readFile(path))
   }
-  const physics = await readFile(join(pkg, 'docs/physics.ko.md'), 'utf8')
+  const physics = await readFile(join(pkg, 'docs/guides/gameplay/physics.ko.md'), 'utf8')
   const independent = physics.split('```js\n')[1].split('```')[0]
   await writeFile(join(root, 'walk-alone.mjs'), independent)
   const walk = run('walk-alone.mjs')

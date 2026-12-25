@@ -2,7 +2,7 @@
 
 **[공간형 에디터](../spatial-editor/README.md)의 후속 피처 · 검토 완료, 구현 대기**
 
-[제안서 원문](proposal.ko.md) · [첫 마일스톤과 인수 테스트](development.ko.md) · [Persistent 실행 프롬프트](../../project-explorer-development-prompt.ko.md)
+[제안서 원문](proposal.ko.md) · [첫 마일스톤과 인수 테스트](development.ko.md) · [Persistent 실행 프롬프트](prompt.ko.md)
 
 첫 목표는 Electron에서 로컬 프로젝트 폴더를 열고, Explorer에서 고른 월드를 캔버스에서 편집한 뒤 **같은 파일에 저장하고 앱을 다시 열어 작업을 이어가는 것**이다. 웹과 데스크톱은 문서, 명령, 도구, 레이아웃을 공유한다. 파일과 창에 접근하는 방식은 호스트가 맡는다.
 

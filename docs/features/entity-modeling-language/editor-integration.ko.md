@@ -1,6 +1,6 @@
 # CLI, 언어 서버, 에디터와 사용자 정의 패널
 
-[패널 구현](../../../packages/editor/PANELS.ko.md) · [캔버스 합성](../composable-canvas/design.ko.md) · [검사 도구](../../inspection.ko.md)
+[패널 구현](../../../packages/editor/PANELS.ko.md) · [캔버스 합성](../composable-canvas/design.ko.md) · [검사 도구](../../guides/tools/inspection.ko.md)
 
 ## 같은 모델을 다른 관점에서 편집한다
 

@@ -2,7 +2,7 @@
 
 [피처 개요](README.md) · [아키텍처 제안서](proposal.ko.md) · [설계 헌법](../../../rule/constitution.md)
 
-이 문서는 구현 전 기준선과 5단계 인수 조건을 보존한다. 실제 실행은 [게임과 에디터 열기](README.md), [공개 API로 전투 두 개 실행하기](api.ko.md), [단계별 검증 기록](../../implementation/multi-world-runtime-progress.ko.md)에서 확인한다.
+이 문서는 구현 전 기준선과 5단계 인수 조건을 보존한다. 실제 실행은 [게임과 에디터 열기](README.md), [공개 API로 전투 두 개 실행하기](api.ko.md), [단계별 검증 기록](progress.ko.md)에서 확인한다.
 
 첫 목표는 **같은 전투 정의에서 만든 A와 B를 한 런타임에 등록하고, A를 멈추거나 해제해도 B가 단독으로 실행했을 때와 같은 결과를 내는 것**이다. 화면, 작업자 스레드, 전체 월드 복원은 각각 별도 단계에서 검증한다.
 
@@ -13,8 +13,8 @@
 | [월드 합성](../../../src/engine/composition/world.ts) · [스키마](../../../src/engine/world.ts) | `world(name, ...parts)`는 지형·환경·카메라 등을 담는 v1 문서를 만든다. | 기존 문서의 의미를 보존하면서 공간이나 렌더링이 없는 실행 정의도 표현한다. |
 | [런타임](../../../src/engine/runtime.ts) · [교체 시험](../../../tests/runtime.test.ts) | `Runtime.load`는 현재 표시하는 월드와 스테이지를 교체하고 교체된 스테이지를 정리한다. | 동시에 살아 있는 월드의 등록·조회·해제와 개별 뷰 교체를 분리한다. |
 | [실행 계획과 시뮬레이션](../../../src/engine/composition/simulation.ts) | `compileGame`의 결과에서 여러 실행을 만든다. `prepare()`는 준비만 하고 `create()`는 시각 0까지 진행한다. | 초기 사건을 언제 발행할지 정하고 월드 시작 시 두 번 실행되지 않게 한다. |
-| [3D 씬](../../scene.ko.md) · [씬 시험](../../../tests/scene.test.ts) | `compileScene`으로 만든 계획에서 `createSceneState`로 여러 상태를 만든다. | 같은 씬을 한 월드에 여러 번 배치할 때의 식별 범위와 해제 순서를 정의한다. |
-| [스냅샷](../../../src/engine/composition/snapshot.ts) · [복원 시험](../../../tests/composition-snapshot.test.ts) · [반복 실험](../../trials.ko.md) | 게임의 시각, 입력, 난수 스트림, 예약과 실행 흐름 등을 저장한다. 같은 게임에 여러 입력과 시드를 적용할 수 있다. | 월드 간 대기 메시지, 도메인별 상태, 외부 효과의 복원 가능 범위를 추가로 검증한다. |
+| [3D 씬](../../guides/presentation/scene.ko.md) · [씬 시험](../../../tests/scene.test.ts) | `compileScene`으로 만든 계획에서 `createSceneState`로 여러 상태를 만든다. | 같은 씬을 한 월드에 여러 번 배치할 때의 식별 범위와 해제 순서를 정의한다. |
+| [스냅샷](../../../src/engine/composition/snapshot.ts) · [복원 시험](../../../tests/composition-snapshot.test.ts) · [반복 실험](../../guides/tools/trials.ko.md) | 게임의 시각, 입력, 난수 스트림, 예약과 실행 흐름 등을 저장한다. 같은 게임에 여러 입력과 시드를 적용할 수 있다. | 월드 간 대기 메시지, 도메인별 상태, 외부 효과의 복원 가능 범위를 추가로 검증한다. |
 
 ### 지금 실행할 수 있는 격리 예제
 

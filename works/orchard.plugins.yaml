@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../docs/plugins.schema.json
+# yaml-language-server: $schema=../docs/schemas/plugins.schema.json
 kind: plugins
 version: 1
 requires:

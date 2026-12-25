@@ -207,7 +207,7 @@ npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --ga
 
 ![가까운 물가와 건너편 바위 사이의 깊이](../../stills/alpine-ford.jpg)
 
-1. [스위스](../../../worlds/07-jungfrau.json) 또는 [노르웨이](../../../worlds/08-romsdalen.json) 문서를 `my-valley.json`으로 복사한다. 표고를 사용하는 `terrain.profile = "tundra"`에서 `terrain.elevation.alpine`이 이 경로를 연다. 전체 [월드 규격](../../worlds.ko.md)과 [JSON 스키마](../../world.schema.json)를 같이 본다.
+1. [스위스](../../../worlds/07-jungfrau.json) 또는 [노르웨이](../../../worlds/08-romsdalen.json) 문서를 `my-valley.json`으로 복사한다. 표고를 사용하는 `terrain.profile = "tundra"`에서 `terrain.elevation.alpine`이 이 경로를 연다. 전체 [월드 규격](../../guides/world/worlds.ko.md)과 [JSON 스키마](../../schemas/world.schema.json)를 같이 본다.
 2. `focus`를 옮기면 주변의 삼각형 밀도가 바뀐다. `alpine.fracture`는 바위의 파쇄 강도(0~2)다. 보행 면을 직접 조성하려면 `bench`의 반지름(8~2,000m), 중심의 로컬 Y, X·Z 방향 기울기를 정한다. `bench`를 생략하면 측량 지형 위에 국부 평탄화를 가하지 않는다. 강을 만들 때는 `bench.course`의 방향과 폭(1~400m), 수면과 양수인 `channelDepth`를 함께 설정한다.
 3. `terrain.cover`로 피복, `alpine.turfDepth`(0~0.28m)로 이끼 두께, `alpine.grassHeight`(0.06~0.52m)로 풀의 크기를 각각 조절한다. `turfDepth: 0`은 평평한 피복을 유지한다. 필드를 지우면 기존 인스턴스 경로로 돌아간다. 눈, 강, 식생의 경계에 카메라를 두고 아래 예처럼 긴 잎 세 단계를 끈다. 젖은 자갈과 잔설, 바위에 걸쳐 초록색이 번지는지를 확인한다.
 4. `npm start -- --open=./my-valley.json --gate`로 주변을 걸어 본 뒤 북마크와 경로를 저장한다. `node examples/check-world.mjs my-valley.json`으로 카메라의 지표 간격을 확인한다. 새 장소에 맞춰 경로와 조명을 함께 조절한다.

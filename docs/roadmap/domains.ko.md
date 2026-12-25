@@ -15,7 +15,7 @@
 
 `@plugin/gameplay/combat/damage`에서 `@plugin`은 선택 방식, `gameplay`는 책임을 맡는 상위 도메인, `combat/damage`는 그 안의 기능이다. 피해 규칙을 찾을 때는 이 경로를, 실행 순서를 정할 때는 [아키텍처 계층](README.md#선언에서-실행까지)과 선언의 의존성을, 개발 계획을 세울 때는 [단계별 목표](phases.ko.md)를 본다.
 
-이 경로들은 로드맵의 분류명이다. 실제 배포는 여러 기능을 한 라이브러리와 하위 경로로 묶거나, 의존성과 버전 관리 요구에 따라 분리할 수 있다. 예를 들어 지형 변형의 경로는 `@engine/environment/terrain/deformation`이고 현재 패키지는 [`@everlight/terrain-deformation`](../../packages/terrain-deformation/README.md)이다. 현재 코드는 [공개 API](../composition.ko.md)를 따른다.
+이 경로들은 로드맵의 분류명이다. 실제 배포는 여러 기능을 한 라이브러리와 하위 경로로 묶거나, 의존성과 버전 관리 요구에 따라 분리할 수 있다. 예를 들어 지형 변형의 경로는 `@engine/environment/terrain/deformation`이고 현재 패키지는 [`@everlight/terrain-deformation`](../../packages/terrain-deformation/README.md)이다. 현재 코드는 [공개 API](../guides/language/composition.ko.md)를 따른다.
 
 ## 엔진 필수
 

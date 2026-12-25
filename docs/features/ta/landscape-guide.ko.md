@@ -1,6 +1,6 @@
 # 사구와 능선 · 두 월드의 렌더링과 실기 검증
 
-[TA 아키텍처](29-architecture.ko.md) · [Studio 지도와 마스크](analysis-guide.ko.md) · [월드 제작](../../worlds.ko.md) · [측정 요약](../../measurements/ta/landscape/results.json) · [프레임별 표본](../../measurements/ta/landscape/samples.json.gz)
+[TA 아키텍처](29-architecture.ko.md) · [Studio 지도와 마스크](analysis-guide.ko.md) · [월드 제작](../../guides/world/worlds.ko.md) · [측정 요약](../../measurements/ta/landscape/results.json) · [프레임별 표본](../../measurements/ta/landscape/samples.json.gz)
 
 > 이 문서는 산맥을 재작업하기 전의 스냅숏이다. 측정 당시 고원의 기본 격자는 576칸이었다. 현재 월드는 816칸이며 구도와 식생, 경사가 바뀌었다. 현재 지형을 사용하는 [스위스·노르웨이 초지와 고원 재작업](alpine-guide.ko.md)에서 새 화면을 본다.
 
@@ -77,7 +77,7 @@ npm run player -- --world=05-landmannalaugar.json --bookmark=pass --gate
 4. `M`으로 지면을 확인하고 `T`로 걷는다. Studio의 `B`로 북마크를 추가하고 저장한다. [제작용 마스크](analysis-guide.ko.md)는 전체 창을 분석한 다음 타일마다 1셀을 겹친다. 분석용 PNG를 내보내도 런타임은 이 파일에 의존하지 않는다.
 5. `node examples/check-world.mjs my-world.json`으로 경로를 검사한다. 두 기준 월드는 0~720프레임 721점에서 최소 수직 간격이 사막 3.772 m(111프레임), 산맥 3.920 m(90프레임)였다. 지표 검사이므로 바위와의 충돌이나 표본 사이 전 구간의 안전을 보장하지 않는다.
 
-추가 옵션의 유효 범위와 무효화 규칙은 [월드 계약](../../worlds.ko.md), [스키마](../../world.schema.json), [코어](../../core.ko.md)를 따른다.
+추가 옵션의 유효 범위와 무효화 규칙은 [월드 계약](../../guides/world/worlds.ko.md), [스키마](../../schemas/world.schema.json), [코어](../../guides/architecture/core.ko.md)를 따른다.
 
 ## 당시 경로의 시각 품질과 비용
 

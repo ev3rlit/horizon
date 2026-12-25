@@ -40,7 +40,7 @@
 
 **2026-12-23 갱신** — [게임 UI 피처 설계](../features/ui/README.md)에서 씬과 독립적인 레이어, 페이지 이동, 모달, 상태·사건 바인딩과 월드 좌표 투영을 다룬다. 프로젝트가 화면 백엔드를 선택한다. 웹에서는 React DOM과 Tailwind CSS를 사용하는 경로를 [Saltwake 주문과 도움말](../features/ui/development.ko.md)로 검증할 계획이다.
 
-[기존 엔진 UI와 React 커스텀 렌더러](../game-ui.ko.md)는 화면 공간의 위젯과 바인딩을 제공한다. [초기 설계](../design/react-renderer.ko.md)의 월드 계기판과 아래의 패키지 목록은 장기 후보이며, 구현 범위와 제공 방식은 백엔드별로 정한다.
+[기존 엔진 UI와 React 커스텀 렌더러](../guides/presentation/game-ui.ko.md)는 화면 공간의 위젯과 바인딩을 제공한다. [초기 설계](../features/ui/react-renderer.ko.md)의 월드 계기판과 아래의 패키지 목록은 장기 후보이며, 구현 범위와 제공 방식은 백엔드별로 정한다.
 
 ### UI 기반
 
@@ -120,7 +120,7 @@ function Hologram({ target }: { target: TargetBindings }) {
 
 ## Cinematic
 
-**현재 범위** — [카메라 샷과 북마크](../../src/engine/composition/world.ts), [타임코드](../../src/engine/shot.ts), [시퀀스 촬영](../sequence.ko.md)이 있다. 게임플레이로 제어권을 넘기는 범용 연출 시퀀서는 미확인이다.
+**현재 범위** — [카메라 샷과 북마크](../../src/engine/composition/world.ts), [타임코드](../../src/engine/shot.ts), [시퀀스 촬영](../guides/world/sequence.ko.md)이 있다. 게임플레이로 제어권을 넘기는 범용 연출 시퀀서는 미확인이다.
 
 도입부에서 카메라 이동, 구조물 공개, 음악 재생을 병행하고 5초 뒤 플레이어에게 제어권을 넘긴다.
 

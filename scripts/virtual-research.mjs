@@ -4,7 +4,11 @@ import { strict as assert } from 'node:assert'
 const dir = new URL('../artifacts/virtual/research/', import.meta.url)
 mkdirSync(dir, { recursive: true })
 const path = (name) => new URL(name, dir)
-const index = JSON.parse(readFileSync(new URL('../docs/virtual-geometry-papers.json', import.meta.url)))
+const index = JSON.parse(
+  readFileSync(
+    new URL('../docs/guides/studies/rendering/virtual-geometry-papers.json', import.meta.url),
+  ),
+)
 for (const [name, { url, sha256 }] of Object.entries(index)) {
   assert.match(name, /^[A-Za-z0-9-]+\.pdf$/)
   assert.equal(new URL(url).protocol, 'https:')

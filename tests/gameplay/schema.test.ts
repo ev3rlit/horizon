@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import { DefinitionRegistry, tag, extensionId, spells as s } from '../../src/engine/gameplay/index.js'
 const schema = JSON.parse(
-  readFileSync(new URL('../../docs/gameplay/definition.schema.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../docs/schemas/gameplay/definition.schema.json', import.meta.url), 'utf8'),
 )
 const ajv = new Ajv2020({
   strict: true,

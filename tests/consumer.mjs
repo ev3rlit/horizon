@@ -165,7 +165,7 @@ try {
     'yaml',
     'zod',
   ])
-  const guide = await readFile('docs/core.ko.md', 'utf8')
+  const guide = await readFile('docs/guides/architecture/core.ko.md', 'utf8')
   const guideExamples = [...guide.matchAll(/```js\n([\s\S]*?)```/g)].map(([, code]) => code)
   function exampleContaining(fragment) {
     const matches = guideExamples.filter((code) => code.includes(fragment))
@@ -218,7 +218,7 @@ try {
   )
   run('start.mjs')
   const compositionGuide = await readFile(
-    join(root, 'node_modules', name, 'docs/composition.ko.md'),
+    join(root, 'node_modules', name, 'docs/guides/language/composition.ko.md'),
     'utf8',
   )
   const blocks = compositionGuide.split('```js\n').slice(1)
@@ -742,9 +742,9 @@ try {
     chance(seconds(1), boost('n', 1, seconds(1)))
   `,
   )
-  const playbackGuide = await readFile(join(root,'node_modules',name,'docs/audio.ko.md'),'utf8')
+  const playbackGuide = await readFile(join(root,'node_modules',name,'docs/guides/presentation/audio.ko.md'),'utf8')
   await writeFile(join(root,'playback.mts'),playbackGuide.split('```ts\n')[1].split('```')[0])
-  const persistenceGuide = await readFile(join(root, 'node_modules', name, 'docs/persistence.ko.md'), 'utf8')
+  const persistenceGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/gameplay/persistence.ko.md'), 'utf8')
   await writeFile(join(root, 'persistence.mts'), persistenceGuide.split('```ts\n')[1].split('```')[0])
   execFileSync(
     process.execPath,
@@ -816,7 +816,7 @@ try {
   `,
   )
   run('schemas.mjs')
-  const uiGuide = await readFile(join(root, 'node_modules', name, 'docs/game-ui.ko.md'), 'utf8')
+  const uiGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/presentation/game-ui.ko.md'), 'utf8')
   await writeFile(join(root, 'dial.mjs'), uiGuide.split('```js\n')[1].split('```')[0])
   run('dial.mjs')
   await writeFile(
@@ -868,32 +868,32 @@ try {
   assert.deepEqual(failure.outputs, [])
   assert.equal(failure.state.time, 1)
   assert.equal(failure.state.values['Door.n'], 0)
-  const toolsGuide = await readFile(join(root, 'node_modules', name, 'docs/time-and-data.ko.md'), 'utf8')
+  const toolsGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/language/time-and-data.ko.md'), 'utf8')
   for (const [i, block] of toolsGuide.split('```js\n').slice(1).entries()) {
     const script = 'tools-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     const text = run(script)
     if (block.includes('wireResult(')) await writeFile(join(root, 'drop.scenario.yaml'),text)
   }
-  const domainGuide = await readFile(join(root, 'node_modules', name, 'docs/domains.ko.md'), 'utf8')
+  const domainGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/language/domains.ko.md'), 'utf8')
   for (const [i, block] of domainGuide.split('```js\n').slice(1).entries()) {
     const script = 'domain-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
-  const intentGuide = await readFile(join(root, 'node_modules', name, 'docs/intent.ko.md'), 'utf8')
+  const intentGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/language/intent.ko.md'), 'utf8')
   for (const [i, block] of intentGuide.split('```js\n').slice(1).entries()) {
     const script = 'intent-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
-  const networkGuide = await readFile(join(root, 'node_modules', name, 'docs/network.ko.md'), 'utf8')
+  const networkGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/gameplay/network.ko.md'), 'utf8')
   for (const [i, block] of networkGuide.split('```js\n').slice(1).entries()) {
     const script = 'network-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
-  const behaviorGuide = await readFile(join(root, 'node_modules', name, 'docs/ai.ko.md'), 'utf8')
+  const behaviorGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/gameplay/ai.ko.md'), 'utf8')
   for (const [i, block] of behaviorGuide.split('```js\n').slice(1).entries()) {
     const script = 'behavior-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
@@ -904,37 +904,37 @@ try {
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
-  const gameplayGuide = await readFile(join(root,'node_modules',name,'docs/gameplay.ko.md'),'utf8')
+  const gameplayGuide = await readFile(join(root,'node_modules',name,'docs/guides/gameplay/gameplay.ko.md'),'utf8')
   for (const [i, block] of gameplayGuide.split('```js\n').slice(1).entries()) {
     const script = 'gameplay-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
-  const pluginGuide = await readFile(join(root, 'node_modules', name, 'docs/plugins.ko.md'), 'utf8')
+  const pluginGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/language/plugins.ko.md'), 'utf8')
   for (const [i, block] of pluginGuide.split('```js\n').slice(1).entries()) {
     const script = 'plugins-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
-  const streamingGuide = await readFile(join(root, 'node_modules', name, 'docs/streaming.ko.md'), 'utf8')
+  const streamingGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/gameplay/streaming.ko.md'), 'utf8')
   for (const [i, block] of streamingGuide.split('```js\n').slice(1).entries()) {
     const script = 'streaming-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
-  const trialsGuide = await readFile(join(root, 'node_modules', name, 'docs/trials.ko.md'), 'utf8')
+  const trialsGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/tools/trials.ko.md'), 'utf8')
   for (const [i, block] of trialsGuide.split('```js\n').slice(1).entries()) {
     const script = 'trials-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
-  const measureGuide = await readFile(join(root, 'node_modules', name, 'docs/units.ko.md'), 'utf8')
+  const measureGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/language/units.ko.md'), 'utf8')
   for (const [i, block] of measureGuide.split('```js\n').slice(1).entries()) {
     const script = 'measure-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     run(script)
   }
-  const signalsGuide = await readFile(join(root, 'node_modules', name, 'docs/signals.ko.md'), 'utf8')
+  const signalsGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/language/signals.ko.md'), 'utf8')
   for (const [i, block] of signalsGuide.split('```js\n').slice(1).entries()) {
     const script = 'signals-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
@@ -942,7 +942,7 @@ try {
     if (i === 0) await writeFile(join(root,'gravity.signals.yaml'),text)
     if (i === 3) await writeFile(join(root,'stride.signals.json'),text)
   }
-  const animationGuide = await readFile(join(root, 'node_modules', name, 'docs/animation.ko.md'), 'utf8')
+  const animationGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/presentation/animation.ko.md'), 'utf8')
   for (const [i, block] of animationGuide.split('```js\n').slice(1).entries()) {
     const script = 'animation-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
@@ -958,21 +958,21 @@ try {
     if (i===9)await writeFile(join(root,'grab.rig.json'),text)
     if (i===10)await writeFile(join(root,'step.rig.json'),text)
   }
-  const schemaGuide = await readFile(join(root,'node_modules',name,'docs/schemas.ko.md'),'utf8')
+  const schemaGuide = await readFile(join(root,'node_modules',name,'docs/guides/language/schemas.ko.md'),'utf8')
   for (const [i,block] of schemaGuide.split('```js\n').slice(1).entries()){
     const script='schemas-'+i+'.mjs'
     await writeFile(join(root,script),block.split('```')[0])
     const text=run(script)
     if(i===0) await writeFile(join(root,'deck.schemaSet.json'),text)
   }
-  const travelGuide = await readFile(join(root,'node_modules',name,'docs/physics.ko.md'),'utf8')
+  const travelGuide = await readFile(join(root,'node_modules',name,'docs/guides/gameplay/physics.ko.md'),'utf8')
   await writeFile(join(root,'deck.mjs'),travelGuide.split('```js\n')[1].split('```')[0])
   await writeFile(join(root,'deck.controller.json'),run('deck.mjs'))
   const crossing=travelGuide.split('```yaml\n')[1].split('```')[0]
   await writeFile(join(root,'cross.yaml'),crossing)
   await writeFile(join(root,'wrong.cross.yaml'),crossing.replace('x: 1','x: 3'))
   await writeFile(join(root,'other.cross.yaml'),crossing.replace('Deck','Trail'))
-  const audioGuide = await readFile(join(root, 'node_modules', name, 'docs/audio.ko.md'), 'utf8')
+  const audioGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/presentation/audio.ko.md'), 'utf8')
   for (const [i, block] of audioGuide.split('```js\n').slice(1).entries()) {
     const script = 'music-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
@@ -985,7 +985,7 @@ try {
     assert.ok(target, 'Unexpected audio example output in ' + script)
     await writeFile(join(root, target), text)
   }
-  const vfxGuide = await readFile(join(root, 'node_modules', name, 'docs/vfx.ko.md'), 'utf8')
+  const vfxGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/presentation/vfx.ko.md'), 'utf8')
   for (const [i, block] of vfxGuide.split('```js\n').slice(1).entries()) {
     const script = 'vfx-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
@@ -993,21 +993,21 @@ try {
     const target = ['metal.vfx.json', 'hit.emission.json', null, 'parts.inspector.json', 'ricochet.vfxSequence.json'][i]
     if (target) await writeFile(join(root, target), text)
   }
-  const toolGuide = await readFile(join(root, 'node_modules', name, 'docs/inspection.ko.md'), 'utf8')
+  const toolGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/tools/inspection.ko.md'), 'utf8')
   for (const [i, block] of toolGuide.split('```js\n').slice(1).entries()) {
     const script = 'inspector-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     await writeFile(join(root, ['landing','clock'][i]+'.inspector.json'),run(script))
   }
-  const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/field.ko.md'), 'utf8')
+  const fieldGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/world/field.ko.md'), 'utf8')
   for (const [i, block] of fieldGuide.split('```js\n').slice(1).entries()) {
     const script = 'field-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
     const text=run(script)
     if (i===5)await writeFile(join(root,'ramp.surface.json'),text)
   }
-  const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/algebra.ko.md'), 'utf8')
-  const languageGuide = await readFile(join(root,'node_modules',name,'docs/language-server.ko.md'),'utf8')
+  const algebraGuide = await readFile(join(root, 'node_modules', name, 'docs/guides/language/algebra.ko.md'), 'utf8')
+  const languageGuide = await readFile(join(root,'node_modules',name,'docs/guides/tools/language-server.ko.md'),'utf8')
   for (const [i, block] of languageGuide.split('```js\n').slice(1).entries()) {
     const script = 'language-' + i + '.mjs'
     await writeFile(join(root, script), block.split('```')[0])
@@ -1063,10 +1063,10 @@ try {
   assert.deepEqual(inspect('walker.skeleton.json','--ir'),JSON.parse(await readFile(join(root,'walker.skeleton.json'),'utf8')))
   await writeFile(join(root,'stride.pose.json'),JSON.stringify(stride.pose))
   const shipped=inspect('--schemas')
-  const shippedFiles=(await readdir(join(root,'node_modules',name,'docs'))).filter(n=>n.endsWith('.schema.json')).sort()
+  const shippedFiles=(await readdir(join(root,'node_modules',name,'docs/schemas'))).filter(n=>n.endsWith('.schema.json')).sort()
   assert.deepEqual(shipped.entries.map(entry=>entry.id+'.schema.json').sort(),shippedFiles)
   assert.deepEqual(inspect('--schemas','--ir').parts.map(p=>p.id),shipped.entries.map(p=>p.id))
-  assert.deepEqual(inspect('--schema=schemaSet'),JSON.parse(await readFile('docs/schemaSet.schema.json','utf8')))
+  assert.deepEqual(inspect('--schema=schemaSet'),JSON.parse(await readFile('docs/schemas/schemaSet.schema.json','utf8')))
   const desk=inspect('deck.schemaSet.json').schemas
   assert.equal(desk.entries.at(-1).id,'arrangement')
   assert.deepEqual(inspect('deck.schemaSet.json','--schema=arrangement'),inspect('--schema=music'))
@@ -1132,7 +1132,7 @@ try {
   badSequence.bursts[1].at=0
   await writeFile(join(root,'reverse.vfxSequence.json'),JSON.stringify(badSequence,null,2))
   for(const kind of ['controller','vfx','vfxSequence','emission','music','soundtrack'])
-    assert.deepEqual(inspect('--schema='+kind),JSON.parse(await readFile('docs/'+kind+'.schema.json','utf8')))
+    assert.deepEqual(inspect('--schema='+kind),JSON.parse(await readFile('docs/schemas/'+kind+'.schema.json','utf8')))
   await writeFile(join(root,'wall.hit.yaml'),'space: {id: Wall, unit: m}\nposition: [1, 2, 3]\nnormal: [0, 0, 0]\nseed: 1\n')
   const invalidBurst = JSON.parse(await readFile(join(root,'metal.vfx.json'),'utf8'))
   invalidBurst.parts.at(-1).layer.after = ['dust']
@@ -1178,7 +1178,7 @@ try {
   }
   const walking=inspect('walker.skeleton.json','--pose=stride.pose.json')
   assert.deepEqual(walking.pose.joints.Ankle.position,[0,.24,0])
-  assert.deepEqual(inspect('--schema=skeleton'),JSON.parse(await readFile('docs/skeleton.schema.json','utf8')))
+  assert.deepEqual(inspect('--schema=skeleton'),JSON.parse(await readFile('docs/schemas/skeleton.schema.json','utf8')))
   const jointPreview=inspect('walker.rig.json','--at=250ms','--driver=5')
   assert.deepEqual(jointPreview.driver,{kind:'quantity',unit:'m/s',value:5})
   assert.deepEqual(jointPreview.rig.order,['Ankle','Toe'])
@@ -1205,7 +1205,7 @@ try {
   await writeFile(join(root,'strict.rig.json'),JSON.stringify(strict))
 
   assert.deepEqual(inspect('walker.rig.json','--ir'),JSON.parse(await readFile(join(root,'walker.rig.json'),'utf8')))
-  assert.deepEqual(inspect('--schema=rig'),JSON.parse(await readFile('docs/rig.schema.json','utf8')))
+  assert.deepEqual(inspect('--schema=rig'),JSON.parse(await readFile('docs/schemas/rig.schema.json','utf8')))
   const fixedRig={kind:'rig',version:1,skeleton:inspect('walker.skeleton.json','--ir'),motion:inspect('stride.clip.json','--ir')}
   await writeFile(join(root,'fixed.rig.json'),JSON.stringify(fixedRig))
   assert.deepEqual(inspect('fixed.rig.json','--at=250ms').pose,walking.pose)
@@ -1235,7 +1235,7 @@ try {
   await writeFile(join(root,'scrub.json'),JSON.stringify([{event:'scrub',at:1,value:3}]))
   const scrubbed=inspect('lift.playhead.json','--at=1250ms','--replay=scrub.json')
   assert.equal(scrubbed.state.values['Lift.position'],3250000)
-  assert.deepEqual(inspect('--schema=playhead'),JSON.parse(await readFile('docs/playhead.schema.json','utf8')))
+  assert.deepEqual(inspect('--schema=playhead'),JSON.parse(await readFile('docs/schemas/playhead.schema.json','utf8')))
   const {id:clockId,controls}=JSON.parse(await readFile(join(root,'lift.playhead.json'),'utf8'))
   const seekIndex=controls.findIndex(x=>x.kind==='seek')
   controls[seekIndex].trigger.fields=[{kind:'field',id:'targetTime',input:{kind:'number',min:0,max:8}}]
@@ -1254,7 +1254,7 @@ try {
   assert.deepEqual(treePreview.pose.heel,{kind:'quantity',unit:'m',value:0.25})
   assert.deepEqual(treePreview.pose.angle,{kind:'quantity',unit:'deg',value:40})
   assert.equal(inspect('gait.blendTree.json','--ir').stops[1].clip.kind,'clip')
-  assert.deepEqual(inspect('--schema=blendTree'),JSON.parse(await readFile('docs/blendTree.schema.json','utf8')))
+  assert.deepEqual(inspect('--schema=blendTree'),JSON.parse(await readFile('docs/schemas/blendTree.schema.json','utf8')))
   for(const [file,flag,code] of [
     ['strict.rig.json','--at=750ms','animation.unreachable'],
     ['gait.blendTree.json','--trace','animation.option'],
@@ -1294,7 +1294,7 @@ try {
   assert.deepEqual(inspect('wind.field.json','--ir'),breeze)
   await writeFile(join(root,'ridge.point.json'),JSON.stringify({space:ridge,x:5,z:2}))
   assert.deepEqual(inspect('wind.field.json','--point=ridge.point.json').value,{kind:'quantity',unit:'degC',value:1.5})
-  assert.deepEqual(inspect('--schema=surface'),JSON.parse(await readFile('docs/surface.schema.json','utf8')))
+  assert.deepEqual(inspect('--schema=surface'),JSON.parse(await readFile('docs/schemas/surface.schema.json','utf8')))
   const dock='space: {id: Dock, unit: m}\nx: 2\nz: 1\n'
   await writeFile(join(root,'dock.point.yaml'),dock)
   const contact=inspect('ramp.surface.json','--point=dock.point.yaml')
@@ -1303,7 +1303,7 @@ try {
   assert.deepEqual(contact.value.position,[2,.5,1])
   assert.ok(Math.abs(contact.value.normal[0]/contact.value.normal[1]+.25)<1e-12)
   assert.equal(inspect('ramp.surface.json','--ir').radius.kind,'convert')
-  assert.deepEqual(inspect('--schema=inspector'),JSON.parse(await readFile('docs/inspector.schema.json','utf8')))
+  assert.deepEqual(inspect('--schema=inspector'),JSON.parse(await readFile('docs/schemas/inspector.schema.json','utf8')))
   const tool=inspect('landing.inspector.json').inspection
   assert.equal(tool.rows.length,7)
   assert.equal(tool.steps.length,10)
@@ -1331,7 +1331,7 @@ try {
   assert.equal(outsideHit.locations[0].start.line,2)
   await writeFile(join(root,'ridge.measure.json'),JSON.stringify({kind:'sample',field:breeze,at:{space:ridge,x:5,z:2}}))
   assert.deepEqual(inspect('ridge.measure.json').value,{kind:'quantity',unit:'degC',value:1.5})
-  assert.deepEqual(inspect('--schema=measure'), JSON.parse(await readFile('docs/measure.schema.json','utf8')))
+  assert.deepEqual(inspect('--schema=measure'), JSON.parse(await readFile('docs/schemas/measure.schema.json','utf8')))
   await writeFile(join(root,'stopped.yaml'), (await readFile(join(root,'cruise.yaml'),'utf8')).replace('value: 5','value: 0'))
   const stopped = spawnSync(process.execPath,['node_modules/everlight-engine/scripts/inspect-game.mjs','stopped.yaml','--ir'],{cwd:root,encoding:'utf8'})
   assert.equal(stopped.status,1,stopped.stderr)

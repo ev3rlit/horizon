@@ -36,7 +36,7 @@
 
 ## 실행 결과를 확인하는 방법
 
-공통 어빌리티 작성 API는 [불사조의 심판과 파생 능력](phoenix/ritual.ts)에서 볼 수 있습니다. 루트에서 `node --import tsx examples/phoenix/demo.ts`로 피격·침묵·완주를 비교하세요. [작성 안내](../docs/gameplay.ko.md#불사조의-심판-작성하기)에는 설치한 패키지로 실행하는 코드가 있습니다.
+공통 어빌리티 작성 API는 [불사조의 심판과 파생 능력](phoenix/ritual.ts)에서 볼 수 있습니다. 루트에서 `node --import tsx examples/phoenix/demo.ts`로 피격·침묵·완주를 비교하세요. [작성 안내](../docs/guides/gameplay/gameplay.ko.md#불사조의-심판-작성하기)에는 설치한 패키지로 실행하는 코드가 있습니다.
 
 [Spellimals 검사 방법](spellimals/README.md#검증)에는 독립 전장 여섯 개의 자동 대전, 중단 전후의 복원 대조, 리플레이 재계산과 30분 연속 관전 명령이 있습니다.
 

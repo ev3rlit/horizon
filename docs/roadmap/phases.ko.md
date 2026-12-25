@@ -8,7 +8,7 @@
 
 ## 오류 처리를 단계별로 검증하는 방법
 
-2026-12-20에 [오류 처리](language.ko.md#오류-처리)를 엔진 필수 합성 연산으로 정했다. 아래 기준은 기존 42개 목표에 적용하며 2026-12-19의 구현 판정과 구분한다. 먼저 [상태 변경과 알림의 불일치](../design/error-model.ko.md#첫-구현-과제)를 재현하고 Phase 0과 1에서 처리 규칙을 확립한다.
+2026-12-20에 [오류 처리](language.ko.md#오류-처리)를 엔진 필수 합성 연산으로 정했다. 아래 기준은 기존 42개 목표에 적용하며 2026-12-19의 구현 판정과 구분한다. 먼저 [상태 변경과 알림의 불일치](../guides/architecture/error-model.ko.md#첫-구현-과제)를 재현하고 Phase 0과 1에서 처리 규칙을 확립한다.
 
 | 단계 | 검증할 내용 |
 | --- | --- |
@@ -72,7 +72,7 @@
 
 [렌더링과 머티리얼](graphics.ko.md) · [에셋](environment.ko.md#assets) · [입력과 UI](interaction.ko.md)
 
-**게임 UI의 첫 검증** — [React TSX 커스텀 렌더러](../design/react-renderer.ko.md)로 Boreal의 구름량을 표시한다. ‘구름 걷기’ 입력 전후와 되감기에서 실제 프레임 값과 HUD를 대조하고 기본 Player와 헤드리스 코어의 독립성을 검사한다.
+**게임 UI의 첫 검증** — [React TSX 커스텀 렌더러](../features/ui/react-renderer.ko.md)로 Boreal의 구름량을 표시한다. ‘구름 걷기’ 입력 전후와 되감기에서 실제 프레임 값과 HUD를 대조하고 기본 Player와 헤드리스 코어의 독립성을 검사한다.
 
 | 목표 | 상태 | 현재 동작과 근거 | 검증 범위와 남은 일 |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@
 | 선언형 UI | 미확인 | [Studio](../../src/studio/App.tsx)는 React로 작성했고 [규칙 편집기](../../src/studio/RuleEditor.tsx)가 있다. | 게임 선언에서 레이아웃·상태 바인딩·상호작용을 합성하는 엔진 UI는 찾지 못했다. |
 | 입력 및 카메라 | 구현 | [뷰포트 조작](../../src/host/viewport.ts), [자유 카메라와 경로 보간](../../src/engine/time.ts), [샷 편집](../../src/engine/shot.ts)이 연결된다. | [카메라 검사](../../tests/camera.test.ts)가 있다. 기기별 액션 재매핑과 모든 카메라 유형까지 포함하지 않는다. |
 
-**검증 예시** — 작업등 하나를 끄는 입력으로 조명과 UI 표시가 함께 바뀌는지 확인한다. 카메라와 노출을 고정한 뒤 [통로 실험](../reference.ko.md)의 선형 출력과 비교해 광원 변화와 후처리 영향을 구분한다.
+**검증 예시** — 작업등 하나를 끄는 입력으로 조명과 UI 표시가 함께 바뀌는지 확인한다. 카메라와 노출을 고정한 뒤 [통로 실험](../guides/studies/worlds/reference.ko.md)의 선형 출력과 비교해 광원 변화와 후처리 영향을 구분한다.
 
 ## Phase 3 · Interactive World
 
@@ -100,9 +100,9 @@
 | 애니메이션 | 부분 | [Meridian 셰이더](../../src/meridian/light.wgsl)가 보폭에 따라 팔다리와 몸의 자세를 바꾼다. | 장면별 절차적 동작이다. 공통 스켈레톤·클립·블렌드 트리는 미확인이다. |
 | 오디오 및 VFX | 부분 | [환경음](../../src/player/ambience.ts), [재질별 소리](../../src/meridian/audio.ts), [구름과 안개](../../src/three/weather.ts)를 재생한다. | 공통 선언으로 음향 그래프와 입자 효과를 조합하는 경로는 미확인이다. |
 | 캐릭터 이동 | 부분 | [보행 지면](../../src/engine/walking.ts)과 [공유 발걸음 규칙](../../src/interaction/contact.ts)이 있다. [눈 상태에 따라 이동 속도](../../src/level/composition.ts)가 달라진다. | [두 작품에서 접촉을 검사](../../tests/composition-contact.test.ts)했다. 범용 캐릭터 컨트롤러는 미확인이다. |
-| 전투 및 어빌리티 | 미확인 | [테스트의 피격·체력 예시](../../tests/composition.test.ts)와 [가이드의 대시](../composition.ko.md)는 기본 연산을 조합한다. | 대상 선정부터 판정·피해·재사용 대기까지 연결한 전투 시스템과 재사용 가능한 어빌리티 라이브러리는 찾지 못했다. |
+| 전투 및 어빌리티 | 미확인 | [테스트의 피격·체력 예시](../../tests/composition.test.ts)와 [가이드의 대시](../guides/language/composition.ko.md)는 기본 연산을 조합한다. | 대상 선정부터 판정·피해·재사용 대기까지 연결한 전투 시스템과 재사용 가능한 어빌리티 라이브러리는 찾지 못했다. |
 | AI 및 내비게이션 | 미확인 | [촬영 경로](../../src/engine/shot.ts)와 [보행 충돌](../../src/level/walk.ts)은 있다. | 에이전트의 인지·판단과 경로 탐색을 연결한 실행 경로는 찾지 못했다. |
-| 첫 번째 완성 게임 | 미확인 | [Meridian](../meridian.ko.md)과 [Polar Relay](../polar-relay-winter.ko.md)는 직접 걸어 보는 장면이다. | 목표를 수행하고 결과를 확인한 뒤 다시 플레이할 수 있는 완결된 게임 흐름은 찾지 못했다. |
+| 첫 번째 완성 게임 | 미확인 | [Meridian](../guides/studies/worlds/meridian.ko.md)과 [Polar Relay](../guides/studies/worlds/polar-relay-winter.ko.md)는 직접 걸어 보는 장면이다. | 목표를 수행하고 결과를 확인한 뒤 다시 플레이할 수 있는 완결된 게임 흐름은 찾지 못했다. |
 
 **검증 예시** — 첫 검증용 게임에서 공격 입력부터 충돌, 피해, 체력 표시, 피격 애니메이션과 음향까지 추적한다. 에셋과 렌더링을 교체해도 같은 입력에서 판정과 체력 변화가 유지되어야 한다.
 
@@ -117,7 +117,7 @@
 | 오픈월드 스트리밍 | 부분 | [지형 페이지](../../src/three/virtual/terrain.ts), [스캔 데이터](../../src/three/virtual/stream.ts), [재질](../../src/three/material-streaming.ts)을 나눠 불러온다. | [페이지 예산과 이음새](../../tests/terrain-pages.test.ts)를 검사한다. 게임 엔티티의 로드·해제와 상태 복원은 미확인이다. |
 | 지형 및 식생 | 구현 | [지형 생성](../../src/engine/terrain.ts), [초지 배치](../../src/engine/meadow.ts), [수목](../../src/engine/woodland.ts)과 [잔디 렌더링](../../src/three/grass-tiles.ts)이 있다. | [자연환경 자료](../features/ta/README.md)와 [식생 회귀 검사](../../tests/vegetation.test.ts)가 있다. 생태계 전체의 성장·번식은 별도 과제다. |
 | 대기 산란 및 날씨 | 부분 | [날씨 규칙](../../works/weather.ts)이 월드에 연결된다. [구름](../../src/three/weather.ts)과 [계곡 안개](../../src/three/valley-fog.ts)를 계산한다. | [실시간 원장](../../REALTIME.md)의 대기 산란·다중 산란 등 물리 검증 항목이 남아 있다. |
-| GI 및 고급 렌더링 | 부분 | [CPU 경로 추적](../../src/reference/integrator.ts)과 [Meridian 반사광](../../src/meridian/bounce.ts)이 있다. | [Polar Relay 비교](../polar-relay-winter.ko.md)에서 CPU 기준과 보행용 실시간 조명의 범위가 다르다. 범용 실시간 GI는 미확인이다. |
+| GI 및 고급 렌더링 | 부분 | [CPU 경로 추적](../../src/reference/integrator.ts)과 [Meridian 반사광](../../src/meridian/bounce.ts)이 있다. | [Polar Relay 비교](../guides/studies/worlds/polar-relay-winter.ko.md)에서 CPU 기준과 보행용 실시간 조명의 범위가 다르다. 범용 실시간 GI는 미확인이다. |
 | 파괴 및 유체 시뮬레이션 | 부분 | [하천 유속장](../../src/three/river-field.ts)과 [해양 파동 스펙트럼](../../src/engine/sea-spectrum.ts)을 계산한다. | [하천](../../tests/river-flow.test.ts)과 [해안](../../tests/coast.test.ts)에 한정된다. 파괴·파편과 범용 유체 솔버는 미확인이다. |
 | 네트워크 | 미확인 | [HTTP 범위 읽기](../../src/three/virtual/residency.ts)는 에셋 전송용이다. | 서버 권한, 플레이어 상태 복제, 예측·보정 및 세션을 연결한 게임 네트워크는 찾지 못했다. |
 | 고급 컴파일러 최적화 | 부분 | [게임 의존성 분석](../../src/engine/composition/plan.ts), [증분 생성](../../src/engine/compile.ts), [렌더 자원 재사용](../../src/three/render-graph.ts)을 각 경로에서 수행한다. | 게임 IR 전반의 상수 접기·루프 융합과 여러 백엔드용 코드 생성은 미확인이다. |
@@ -134,10 +134,10 @@
 | --- | --- | --- | --- |
 | YAML 및 JSON 개발 환경 | 구현 | [검사 CLI](../../scripts/inspect-game.ts)가 YAML·JSON을 읽어 스키마 검사, IR 출력, 실행과 추적을 지원한다. | [동치 검사](../../tests/composition-replay.test.ts)와 [11개 월드 대조](../../tests/composition-world.test.ts)가 있다. 새 기본 연산 작성은 호스트가 담당한다. |
 | 통합 엔진 에디터 | 부분 | [Studio 합성 패널](../../src/studio/CompositionPanel.tsx)에서 신호와 입력을 보고 [규칙](../../src/studio/RuleEditor.tsx)을 수정한다. | [브라우저 검사](../../tests/composition-studio.mjs)는 저장과 실행 취소까지 다룬다. 전 도메인 편집과 엔진 자체 UI 적용은 남아 있다. |
-| Language Server | 미확인 | [JSON Schema](../game.schema.json)와 [오류 경로](../../scripts/inspect-game.ts)를 제공한다. | 문서 변경에 따라 진단과 자동 완성을 제공하는 언어 서버는 찾지 못했다. |
+| Language Server | 미확인 | [JSON Schema](../schemas/game.schema.json)와 [오류 경로](../../scripts/inspect-game.ts)를 제공한다. | 문서 변경에 따라 진단과 자동 완성을 제공하는 언어 서버는 찾지 못했다. |
 | 패키지 레지스트리 | 미확인 | [로컬 기능 등록](../../src/engine/composition/library.ts)과 [패키지 생성](../../scripts/core-package.mjs)이 있다. | 버전별 패키지 검색·게시·의존성 해석 서비스를 찾지 못했다. |
 | AI 개발 인터페이스 | 부분 | [기능 카탈로그](../../works/library.ts)와 [CLI](../../scripts/inspect-game.ts)로 스키마 탐색, 검증, 실행과 추적이 가능하다. | 도구가 호출할 수 있는 단계다. AI의 자동 생성·수정·평가나 MCP 연동은 미확인이다. |
 | 장르별 라이브러리 | 미확인 | [공유 기능](../../works/library.ts)과 [날씨 규칙](../../works/weather.ts)을 작품 간에 재사용한다. | 여러 게임에서 조합할 수 있는 장르별 규칙 묶음은 찾지 못했다. |
-| 외부 개발자 생태계 | 부분 | [코어 패키지](../core.ko.md)를 별도 프로젝트에 설치해 [헤드리스 실행과 공개 타입](../../tests/consumer.mjs)을 검사한다. | 로컬 설치까지 확인했다. 공개 배포와 외부 개발자의 패키지 공유·호환성 검증은 미확인이다. |
+| 외부 개발자 생태계 | 부분 | [코어 패키지](../guides/architecture/core.ko.md)를 별도 프로젝트에 설치해 [헤드리스 실행과 공개 타입](../../tests/consumer.mjs)을 검사한다. | 로컬 설치까지 확인했다. 공개 배포와 외부 개발자의 패키지 공유·호환성 검증은 미확인이다. |
 
 **검증 예시** — 외부 패키지로 등록한 회복 규칙을 편집기와 AI가 같은 스키마로 찾을 수 있는지 확인한다. 서로 다른 형식으로 작성한 선언이 같은 결과를 내고 잘못된 단위에는 같은 오류를 보고해야 한다.

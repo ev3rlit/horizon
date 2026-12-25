@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../docs/intent.schema.json
+# yaml-language-server: $schema=../docs/schemas/intent.schema.json
 kind: intent
 version: 1
 source:

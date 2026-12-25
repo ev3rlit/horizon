@@ -1,6 +1,6 @@
 # 멀티 월드 실행 비용과 자원 수명
 
-[게임 실행](README.md) · [공개 API](api.ko.md) · [작업별 시험과 검증 기록](../../implementation/multi-world-runtime-progress.ko.md)
+[게임 실행](README.md) · [공개 API](api.ko.md) · [작업별 시험과 검증 기록](progress.ko.md)
 
 ## 재현하기
 
@@ -94,4 +94,4 @@ npm run test:world-runtime:render
 
 `requestAnimationFrame` 시각의 차이는 브라우저에서 관측한 표시 간격이다. GPU 작업 시간이나 장치의 최대 처리량은 이 값에서 구할 수 없다. 구성마다 전투가 실제로 진행한 틱 수만큼 화면 없는 대조군을 진행해 시뮬레이션을 비교했다.
 
-별도 시험에서 `WEBGL_lose_context`로 문맥을 잃게 했다. 화면이 2D로 전환된 뒤 장치가 복구되는 동안 전투 저장본은 유지됐고 미리보기는 계속 진행했다. 종료 시 장치 1개, 지오메트리 버퍼 60개, 스테이지 16개, 타깃 11개의 생성 수와 반환 수가 일치했다. 렌더러가 보유한 지오메트리와 텍스처는 각각 0개였다. 소프트웨어 렌더링과 Canvas 2D는 [기능 시험](../../implementation/multi-world-runtime-progress.ko.md#12개-인수-조건)에서 별도로 확인했다.
+별도 시험에서 `WEBGL_lose_context`로 문맥을 잃게 했다. 화면이 2D로 전환된 뒤 장치가 복구되는 동안 전투 저장본은 유지됐고 미리보기는 계속 진행했다. 종료 시 장치 1개, 지오메트리 버퍼 60개, 스테이지 16개, 타깃 11개의 생성 수와 반환 수가 일치했다. 렌더러가 보유한 지오메트리와 텍스처는 각각 0개였다. 소프트웨어 렌더링과 Canvas 2D는 [기능 시험](progress.ko.md#12개-인수-조건)에서 별도로 확인했다.
