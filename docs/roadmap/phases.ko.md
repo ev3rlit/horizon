@@ -1,6 +1,6 @@
 # Everlight Engine 단계별 장기 목표
 
-[장기 로드맵과 기능 목록](README.md) · [엔진 필수와 플러그인 확장](domains.ko.md) · [패스 트레이서 개발 계획](../../TODO.md)
+[장기 로드맵과 기능 목록](README.md) · [엔진 필수와 플러그인 확장](domains.ko.md) · [패스 트레이서 개발 계획](./reference.ko.md)
 
 2026-12-19 작업 트리 기준이다. **구현**은 핵심 동작을 실제로 사용하고 검사할 수 있는 상태, **부분**은 특정 장면·자료형·하위 기능에 한정된 상태다. **미확인**은 목표에 해당하는 실행 경로를 찾지 못한 경우다. 예제나 유사한 도구만 있는 경우도 여기에 포함한다.
 
@@ -79,7 +79,7 @@
 | WebGPU 렌더러 | 구현 | [ThreeRenderer](../../src/three/renderer.ts)가 WebGPU와 WebGL 2를 지원한다. | [Studio 검사](../../examples/studio/tests/composition-studio.mjs)에서 WebGPU로 실행했다. [블룸 회귀 검사 실패](README.md#검증-기록)는 별도로 추적한다. |
 | Render Graph | 구현 | [그래프 컴파일러](../../packages/scene/src/render-graph.ts)가 패스 의존성, 불필요한 분기 제거와 임시 자원 수명을 계산한다. | [실제 파이프라인](../../src/three/frame-pipeline.ts)에 연결되며 [중복 쓰기·순환](../../tests/render-graph.test.ts)을 거부한다. |
 | 셰이더 합성 | 부분 | [TSL 셰이딩](../../src/three/shading.ts)과 [재질 레이어](../../src/three/layered-material.ts)를 함수로 조합한다. | 엔진 사용자가 셰이더 그래프를 게임 데이터로 선언하고 검증하는 경로는 미확인이다. |
-| PBR 및 조명 | 부분 | [BRDF](../../src/three/brdf.ts)와 [CPU 광수송](../../src/reference/integrator.ts)이 있다. [광원 검증 자료](../measurements/reference-r3.json)가 남아 있다. | [패스 트레이서 계획](../../TODO.md)의 월드 연결과 표면 검증이 남아 있다. 모든 경로의 재질·조명 동등성은 미확인이다. |
+| PBR 및 조명 | 부분 | [BRDF](../../src/three/brdf.ts)와 [CPU 광수송](../../src/reference/integrator.ts)이 있다. [광원 검증 자료](../measurements/reference-r3.json)가 남아 있다. | [패스 트레이서 계획](./reference.ko.md)의 월드 연결과 표면 검증이 남아 있다. 모든 경로의 재질·조명 동등성은 미확인이다. |
 | 절차적 메시와 머티리얼 | 구현 | [지형 메시](../../src/engine/terrain.ts), [구조물 생성](../../src/engine/architecture.ts), [표면 합성](../../src/three/layered-material.ts)을 월드 생성과 렌더링에 쓴다. | [증분 생성](../../tests/generation.test.ts)과 [재질 레이어](../../examples/studio/tests/layered-material.test.ts)를 검사한다. 대상은 주로 자연환경과 구조물이다. |
 | 선언형 UI | 미확인 | [Studio](../../examples/studio/app/App.tsx)는 React로 작성했고 [규칙 편집기](../../examples/studio/app/RuleEditor.tsx)가 있다. | 게임 선언에서 레이아웃·상태 바인딩·상호작용을 합성하는 엔진 UI는 찾지 못했다. |
 | 입력 및 카메라 | 구현 | [뷰포트 조작](../../examples/studio/host/viewport.ts), [자유 카메라와 경로 보간](../../src/engine/time.ts), [샷 편집](../../src/engine/shot.ts)이 연결된다. | [카메라 검사](../../tests/camera.test.ts)가 있다. 기기별 액션 재매핑과 모든 카메라 유형까지 포함하지 않는다. |
@@ -116,7 +116,7 @@
 | --- | --- | --- | --- |
 | 오픈월드 스트리밍 | 부분 | [지형 페이지](../../src/three/virtual/terrain.ts), [스캔 데이터](../../src/three/virtual/stream.ts), [재질](../../src/three/material-streaming.ts)을 나눠 불러온다. | [페이지 예산과 이음새](../../examples/studio/tests/terrain-pages.test.ts)를 검사한다. 게임 엔티티의 로드·해제와 상태 복원은 미확인이다. |
 | 지형 및 식생 | 구현 | [지형 생성](../../src/engine/terrain.ts), [초지 배치](../../src/engine/meadow.ts), [수목](../../src/engine/woodland.ts)과 [잔디 렌더링](../../src/three/grass-tiles.ts)이 있다. | [자연환경 자료](../features/ta/README.md)와 [식생 회귀 검사](../../examples/studio/tests/vegetation.test.ts)가 있다. 생태계 전체의 성장·번식은 별도 과제다. |
-| 대기 산란 및 날씨 | 부분 | [날씨 규칙](../../works/weather.ts)이 월드에 연결된다. [구름](../../src/three/weather.ts)과 [계곡 안개](../../src/three/valley-fog.ts)를 계산한다. | [실시간 원장](../../REALTIME.md)의 대기 산란·다중 산란 등 물리 검증 항목이 남아 있다. |
+| 대기 산란 및 날씨 | 부분 | [날씨 규칙](../../works/weather.ts)이 월드에 연결된다. [구름](../../src/three/weather.ts)과 [계곡 안개](../../src/three/valley-fog.ts)를 계산한다. | [실시간 원장](../../examples/studio/docs/REALTIME.md)의 대기 산란·다중 산란 등 물리 검증 항목이 남아 있다. |
 | GI 및 고급 렌더링 | 부분 | [CPU 경로 추적](../../src/reference/integrator.ts)과 [Meridian 반사광](../../examples/studio/meridian/bounce.ts)이 있다. | [Polar Relay 비교](../guides/studies/worlds/polar-relay-winter.ko.md)에서 CPU 기준과 보행용 실시간 조명의 범위가 다르다. 범용 실시간 GI는 미확인이다. |
 | 파괴 및 유체 시뮬레이션 | 부분 | [하천 유속장](../../src/three/river-field.ts)과 [해양 파동 스펙트럼](../../src/engine/sea-spectrum.ts)을 계산한다. | [하천](../../examples/studio/tests/river-flow.test.ts)과 [해안](../../examples/studio/tests/coast.test.ts)에 한정된다. 파괴·파편과 범용 유체 솔버는 미확인이다. |
 | 네트워크 | 미확인 | [HTTP 범위 읽기](../../src/three/virtual/residency.ts)는 에셋 전송용이다. | 서버 권한, 플레이어 상태 복제, 예측·보정 및 세션을 연결한 게임 네트워크는 찾지 못했다. |

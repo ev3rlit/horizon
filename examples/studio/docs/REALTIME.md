@@ -1,6 +1,6 @@
 # Everlight 실시간 렌더링 기능 원장
 
-[현재 개발 순서](TODO.md) · 아래 P0–P8은 기존 실시간 경로의 분류다. 과거 측정값은 당시 빌드의 기록이다.
+[현재 개발 순서](../../../docs/roadmap/reference.ko.md) · 아래 P0–P8은 기존 실시간 경로의 분류다. 과거 측정값은 당시 빌드의 기록이다.
 
 **목표**　개발자가 TypeScript로 월드와 렌더링 정책을 작성하고, 같은 장면을 Studio에서 편집하고 Player에서 걷고 지정 프레임으로 촬영한다. 첫 품질 기준은 라우마강을 따라 걸을 때 물속의 돌, 젖은 강둑, 이끼와 먼 산이 하나의 공간으로 보이는 것이다.
 
@@ -26,7 +26,7 @@
 
 ### TypeScript로 사용하는 엔진
 
-개발자는 지형 표고와 침식, 강 폭·수심·유속, 바위 분포와 이끼, 조명과 반사, 렌더러의 품질 정책을 타입으로 조합한다. [World](src/engine/world.ts)와 [Runtime](src/engine/runtime.ts)을 공통 진입점으로 유지한다. 월드 파일에는 검증 가능한 데이터만 저장한다. 미지원 설정은 타입과 런타임 진단에서 구분한다.
+개발자는 지형 표고와 침식, 강 폭·수심·유속, 바위 분포와 이끼, 조명과 반사, 렌더러의 품질 정책을 타입으로 조합한다. [World](../../../src/engine/world.ts)와 [Runtime](../../../src/engine/runtime.ts)을 공통 진입점으로 유지한다. 월드 파일에는 검증 가능한 데이터만 저장한다. 미지원 설정은 타입과 런타임 진단에서 구분한다.
 
 - **제작**　TypeScript의 지형·물·바위·조명·카메라 설정을 같은 월드 문서로 직렬화한다. 편집, 되돌리기, 다시 열기와 프레임 지정 촬영을 왕복 시험한다.
 - **실행**　Everlight가 렌더 그래프와 품질 정책을 관리한다. Three.js의 카메라·리소스와 TSL을 사용하고 필요한 연산은 WGSL로 구현한다. GPU 병렬 처리는 렌더 패스와 컴퓨트 패스로 나눈다.
@@ -34,10 +34,10 @@
 
 ### 검증 장면과 측정 방법
 
-- [Romsdalen](examples/studio/worlds/08-romsdalen.json)의 `stones`와 `reach`에서 젖은 자갈과 물속 바위를 확인한다. 370–405프레임의 이동 구간과 전체 721프레임 보행 경로를 구분한다.
-- [Jungfrau](examples/studio/worlds/07-jungfrau.json)의 `cushion`에서 미세 식생을, [Stokksnes](examples/studio/worlds/04-stokksnes.json)에서 해안선을, [Rime](examples/studio/worlds/00-rime.json)에서 구조물과 밝은 발광부를 대조한다.
-- [현장 사진](docs/references/README.md)과 동일 카메라의 변경 전후, 효과를 끈 대조군을 함께 본다. 스틸로 경계를 살피고 연속 프레임으로 떨림·잔상·전환을 확인한다. 픽셀 차이는 재현성 검사에 쓴다.
-- [기존 기준](docs/guides/architecture/scope.ko.md)에 따라 Apple Silicon에서 내부 1920×800, 30fps의 33.3ms를 먼저 측정한다. 다음 목표는 60fps의 16.7ms와 2592×1080 고품질 미리보기다. CPU 제출, GPU 타임스탬프, 완료 대기, 실제 재생의 중앙값과 p95를 구분한다. 캡처와 성능 측정은 별도로 한다.
+- [Romsdalen](../worlds/08-romsdalen.json)의 `stones`와 `reach`에서 젖은 자갈과 물속 바위를 확인한다. 370–405프레임의 이동 구간과 전체 721프레임 보행 경로를 구분한다.
+- [Jungfrau](../worlds/07-jungfrau.json)의 `cushion`에서 미세 식생을, [Stokksnes](../worlds/04-stokksnes.json)에서 해안선을, [Rime](../worlds/00-rime.json)에서 구조물과 밝은 발광부를 대조한다.
+- [현장 사진](../../../docs/references/README.md)과 동일 카메라의 변경 전후, 효과를 끈 대조군을 함께 본다. 스틸로 경계를 살피고 연속 프레임으로 떨림·잔상·전환을 확인한다. 픽셀 차이는 재현성 검사에 쓴다.
+- [기존 기준](../../../docs/guides/architecture/scope.ko.md)에 따라 Apple Silicon에서 내부 1920×800, 30fps의 33.3ms를 먼저 측정한다. 다음 목표는 60fps의 16.7ms와 2592×1080 고품질 미리보기다. CPU 제출, GPU 타임스탬프, 완료 대기, 실제 재생의 중앙값과 p95를 구분한다. 캡처와 성능 측정은 별도로 한다.
 - 기본 검사에는 `npm test`와 `npm run build`를 쓴다. 장면별 GPU 회귀, 기기·브라우저·해상도·시드·옵션·표본 수와 한계를 구현 기록에 남긴다.
 
 ## 구현과 검증 기록
@@ -48,7 +48,7 @@
 
 Studio와 Player의 **F8**과 **Shift+F8**은 최종 색상, 깊이, 법선, 재질, 카메라 속도, 그림자, 식생 LOD를 순환한다. 깊이 화면에서 **[** 와 **]** 로 단계를 바꾼다. 백틱 키로 성능 패널을 열 수 있다. 진단 중에도 촬영 파일에는 최종 색상이 담긴다.
 
-기존 TypeScript 호스트에서는 [ThreeRenderer](src/three/renderer.ts)를 다음과 같이 사용할 수 있다. `world`는 파싱한 산악 하천 월드다. 예산은 선택 사항이며 바이트 단위다.
+기존 TypeScript 호스트에서는 [ThreeRenderer](../../../src/three/renderer.ts)를 다음과 같이 사용할 수 있다. `world`는 파싱한 산악 하천 월드다. 예산은 선택 사항이며 바이트 단위다.
 
 ```ts
 const renderer = await ThreeRenderer.create(canvas, { previewTargetBudgetBytes: 256 * 1024 ** 2 })
@@ -71,16 +71,16 @@ engine.draw()
 
 | 항목 | 구현과 재현 방법 | 확인한 범위 |
 | --- | --- | --- |
-| E01–E03 | [그래프 컴파일러와 풀](packages/scene/src/render-graph.ts), [실행 경로](src/three/frame-pipeline.ts), [단위 검사](tests/render-graph.test.ts) | 출력부터 역추적해 실행할 패스를 정한다. 외부 입력과 내보낼 결과의 수명을 구분한다. 호환 타깃 재사용, 별도 스테이지의 독립 소유, 실패와 이중 해제를 검사한다. |
-| E04, E05 | [표면 버퍼](src/three/surface-buffer.ts), [깊이 피라미드](src/three/depth-pyramid.ts), `npm --prefix examples/studio run test:frame-pipeline` | 한 번의 불투명 지오메트리 제출로 HDR·월드 법선·재질 ID·카메라 속도·가시율·식생 단계를 쓴다. 8개 크기 × 두 깊이 방향에서 API마다 5,916개 축소 결과를 원본을 직접 스캔한 CPU 값과 대조했다. 타깃 하나만 허용한 경로도 시험했다. |
-| C01, E15, E17 | [표면 기준 장면](examples/studio/tests/surface-probe.mjs)과 [고정 시점 비교](examples/studio/tests/frame-pipeline.mjs) | 선형 밝기 4를 보존하고 직접 출력과 합성 출력의 PNG가 일치했다. Rime과 Romsdalen에서 진단 → 촬영 → 복귀, 네 번의 크기 변경 뒤 타깃·텍스처·지오메트리 개수를 확인했다. 결과는 `artifacts/frame-pipeline/{webgpu,webgl}/`에 남긴다. |
-| E12 | [미리보기 예산](src/three/frame-budget.ts), [단위 검사](examples/studio/tests/frame-pipeline.test.ts) | HDR·MSAA·블룸·진단·전체 깊이 단계·선택적 수면 타깃의 픽셀 용량을 보수적으로 계산한다. Rime에서 4MiB 한도로 내부 322×134, 지정 촬영 2592×1080과 복귀를 확인했다. 버퍼를 포함하는 Three 추적치는 중복 합산하지 않는다. 에셋·그림자·반사·드라이버 메모리의 통합 제어는 남아 있다. |
+| E01–E03 | [그래프 컴파일러와 풀](../../../packages/scene/src/render-graph.ts), [실행 경로](../../../src/three/frame-pipeline.ts), [단위 검사](../../../tests/render-graph.test.ts) | 출력부터 역추적해 실행할 패스를 정한다. 외부 입력과 내보낼 결과의 수명을 구분한다. 호환 타깃 재사용, 별도 스테이지의 독립 소유, 실패와 이중 해제를 검사한다. |
+| E04, E05 | [표면 버퍼](../../../src/three/surface-buffer.ts), [깊이 피라미드](../../../src/three/depth-pyramid.ts), `npm --prefix examples/studio run test:frame-pipeline` | 한 번의 불투명 지오메트리 제출로 HDR·월드 법선·재질 ID·카메라 속도·가시율·식생 단계를 쓴다. 8개 크기 × 두 깊이 방향에서 API마다 5,916개 축소 결과를 원본을 직접 스캔한 CPU 값과 대조했다. 타깃 하나만 허용한 경로도 시험했다. |
+| C01, E15, E17 | [표면 기준 장면](../tests/surface-probe.mjs)과 [고정 시점 비교](../tests/frame-pipeline.mjs) | 선형 밝기 4를 보존하고 직접 출력과 합성 출력의 PNG가 일치했다. Rime과 Romsdalen에서 진단 → 촬영 → 복귀, 네 번의 크기 변경 뒤 타깃·텍스처·지오메트리 개수를 확인했다. 결과는 `artifacts/frame-pipeline/{webgpu,webgl}/`에 남긴다. |
+| E12 | [미리보기 예산](../../../src/three/frame-budget.ts), [단위 검사](../tests/frame-pipeline.test.ts) | HDR·MSAA·블룸·진단·전체 깊이 단계·선택적 수면 타깃의 픽셀 용량을 보수적으로 계산한다. Rime에서 4MiB 한도로 내부 322×134, 지정 촬영 2592×1080과 복귀를 확인했다. 버퍼를 포함하는 Three 추적치는 중복 합산하지 않는다. 에셋·그림자·반사·드라이버 메모리의 통합 제어는 남아 있다. |
 | E13 | `npm --prefix examples/studio run test:incremental`, `npm --prefix examples/studio run test:lifetime` | 23개 증분 편집을 전체 생성과 비교했다. 9개 월드 교체와 중단 시험에서 워커 46개를 순차 생성했고 동시 최대 1개, 종료 뒤 워커·리스너·관찰자·예약 콜백은 0개였다. 픽셀 해시 검사 결과는 아래에 별도로 기록했다. |
-| E14 | [타임스탬프](src/three/diagnostics.ts), `renderer.timer.sample(() => engine.draw(), true)` | WebGPU의 실제 패스 이름과 쿼리 위치를 연결한다. 같은 이름의 중첩 구간은 한 번만 센다. WebGL 2는 하나의 경과 시간 쿼리로 전체 제출을 감싼다. 기기 분리 중 대기하던 쿼리는 `npm --prefix examples/studio run test:loss`로 폐기를 확인한다. 타이머 미지원이나 무효 표본은 미측정으로 표시한다. |
-| G03 | [바위 단계 선택](src/three/crag-lod.ts), [검사](examples/studio/tests/crag-lod.test.ts), `npm --prefix examples/studio run test:crag-error` | 스캔 15종의 최상세 메시와 나머지 세 단계 사이에서 정점·면 중심의 양방향 거리를 쟀다. 각 단계의 95백분위 중 최댓값은 정규화한 길이의 5.4943%, 2.0198%, 0.8231%다. 실제 크기·거리·화각·내부 해상도로 투영한 뒤 단계를 선택한다. 배치·피킹 ID·원점 이동·시점 복귀를 검사했다. |
-| M01, M02, M09 | [직접광과 재질](src/three/brdf.ts), [GPU 기준 장면](examples/studio/tests/brdf-probe.mjs), `npm --prefix examples/studio run test:brdf` | 10개 기준 구와 32,768개 방향 표본을 사용한다. 독립적으로 계산한 Smith 가림과 GGX 적분을 대조했다. 고정 미세 요철 앞에서 카메라를 16번 옮겼을 때 픽셀별 밝기 변동의 RMS는 0.3085에서 0.1959로, 밝기 평균은 0.2932에서 0.2569로 변했다. 단위는 선형 밝기다. 결과는 `artifacts/brdf/{webgpu,webgl}/`에 남긴다. |
-| W01, W02, W04, W05 | [강물 광학](src/three/river-optics.ts), [수조 기준 장면](examples/studio/tests/river-probe.mjs), `npm --prefix examples/studio run test:river` | 45° 시선에서 1m 강바닥과 19cm 깊이의 돌을 약 99.5cm와 18.6cm로 구분했다. 굴절 위치, 전경과 화면 밖 표본 차단, RGB 투과율, 수직·45°·접선 반사율을 CPU 계산과 대조했다. `stones`, `reach`에서 지오메트리 제출량이 같고 RGBA16F 타깃 한 장이 추가된다. 두 API에서 감쇠 계수를 변경한 뒤 복원했을 때 원본과 픽셀이 일치했다. 비교 PNG와 수치는 `artifacts/river/{webgpu,webgl}/`에 남긴다. |
-| W10 | [경사 강둑 검사](examples/studio/tests/river-bank-probe.mjs), `npm --prefix examples/studio run test:river` | 20% 경사에서 수위 −20cm부터 +20cm까지 2.5cm 간격으로 17단계를 검사했다. API 두 개, 깊이 두 방향, 대각선 두 방향에서 총 8,982,664픽셀을 확인했다. 마른 부분의 반사와 14cm보다 깊은 부분의 빈틈은 0건이었다. 삼각형 대각선을 뒤집었을 때 수면 피복률 차이는 최대 0.00036이었다. 실제 협곡 전체의 물가에는 추가 검사가 필요하다. |
+| E14 | [타임스탬프](../../../src/three/diagnostics.ts), `renderer.timer.sample(() => engine.draw(), true)` | WebGPU의 실제 패스 이름과 쿼리 위치를 연결한다. 같은 이름의 중첩 구간은 한 번만 센다. WebGL 2는 하나의 경과 시간 쿼리로 전체 제출을 감싼다. 기기 분리 중 대기하던 쿼리는 `npm --prefix examples/studio run test:loss`로 폐기를 확인한다. 타이머 미지원이나 무효 표본은 미측정으로 표시한다. |
+| G03 | [바위 단계 선택](../../../src/three/crag-lod.ts), [검사](../tests/crag-lod.test.ts), `npm --prefix examples/studio run test:crag-error` | 스캔 15종의 최상세 메시와 나머지 세 단계 사이에서 정점·면 중심의 양방향 거리를 쟀다. 각 단계의 95백분위 중 최댓값은 정규화한 길이의 5.4943%, 2.0198%, 0.8231%다. 실제 크기·거리·화각·내부 해상도로 투영한 뒤 단계를 선택한다. 배치·피킹 ID·원점 이동·시점 복귀를 검사했다. |
+| M01, M02, M09 | [직접광과 재질](../../../src/three/brdf.ts), [GPU 기준 장면](../tests/brdf-probe.mjs), `npm --prefix examples/studio run test:brdf` | 10개 기준 구와 32,768개 방향 표본을 사용한다. 독립적으로 계산한 Smith 가림과 GGX 적분을 대조했다. 고정 미세 요철 앞에서 카메라를 16번 옮겼을 때 픽셀별 밝기 변동의 RMS는 0.3085에서 0.1959로, 밝기 평균은 0.2932에서 0.2569로 변했다. 단위는 선형 밝기다. 결과는 `artifacts/brdf/{webgpu,webgl}/`에 남긴다. |
+| W01, W02, W04, W05 | [강물 광학](../../../src/three/river-optics.ts), [수조 기준 장면](../tests/river-probe.mjs), `npm --prefix examples/studio run test:river` | 45° 시선에서 1m 강바닥과 19cm 깊이의 돌을 약 99.5cm와 18.6cm로 구분했다. 굴절 위치, 전경과 화면 밖 표본 차단, RGB 투과율, 수직·45°·접선 반사율을 CPU 계산과 대조했다. `stones`, `reach`에서 지오메트리 제출량이 같고 RGBA16F 타깃 한 장이 추가된다. 두 API에서 감쇠 계수를 변경한 뒤 복원했을 때 원본과 픽셀이 일치했다. 비교 PNG와 수치는 `artifacts/river/{webgpu,webgl}/`에 남긴다. |
+| W10 | [경사 강둑 검사](../tests/river-bank-probe.mjs), `npm --prefix examples/studio run test:river` | 20% 경사에서 수위 −20cm부터 +20cm까지 2.5cm 간격으로 17단계를 검사했다. API 두 개, 깊이 두 방향, 대각선 두 방향에서 총 8,982,664픽셀을 확인했다. 마른 부분의 반사와 14cm보다 깊은 부분의 빈틈은 0건이었다. 삼각형 대각선을 뒤집었을 때 수면 피복률 차이는 최대 0.00036이었다. 실제 협곡 전체의 물가에는 추가 검사가 필요하다. |
 
 ### Romsdalen 보행 비용과 비교 화면
 
@@ -96,8 +96,8 @@ engine.draw()
 - **측정 범위**　완료 대기에는 CPU 제출과 GPU 완료 펜스가 포함된다. 한 번에 한 프레임만 제출한 결과다. 30초 연속 재생은 다음과 같이 별도로 측정한다. 이번 구간의 WebGPU p95는 33.3ms 안에 들었다. WebGL 2는 이 기준을 넘었다. 두 설정의 작은 차이로 속도 향상을 단정하지 않는다.
 - **신뢰도**　WebGL 2의 단일 타이머가 쿼리 시작부터 결과 수신까지의 경과 시간보다 큰 값을 반환했다. 두 API에서 시계 정밀도 여유 0.2ms를 넘는 표본을 폐기한다. 정상 프레임의 성능 패널은 GPU를 강제로 기다리지 않는다.
 - **자원**　이 해상도에서 수면용 RGBA16F 한 장은 11.72MiB다. 바위 단계 선택만 바꿨을 때 전체 제출 삼각형은 `stones`에서 1,288만 → 1,193만 개, 낮은 `shore`에서 1,100만 → 1,179만 개로 변했다. 원경과 극근접에서 비용 변화 방향이 다르다.
-- **재현 파일**　[측정 스크립트](examples/studio/tests/river-quality.mjs)가 `artifacts/river-quality/{webgpu,webgl}/`에 `report.json`, `samples.json`과 `stones`, `reach`, `shore`, `close` 네 시점의 동일 카메라 PNG를 저장한다. `off`와 `on`을 같은 배율로 비교한다. 앞의 두 시점은 월드 북마크, 뒤의 두 시점은 397프레임의 근접 검사 카메라다.
-- **비교 화면**　측정이 끝나면 `artifacts/river-quality/compare.html`을 열어 장면과 API를 고르고 가운데 선을 움직인다. 보관한 결과에서 `npm --prefix examples/studio run bench:river -- --compare`를 실행하면 두 보고서의 월드 해시와 해상도, PNG 16장의 SHA-256을 대조하고 [비교 화면](examples/studio/tests/river-compare.html)을 다시 만든다.
+- **재현 파일**　[측정 스크립트](../tests/river-quality.mjs)가 `artifacts/river-quality/{webgpu,webgl}/`에 `report.json`, `samples.json`과 `stones`, `reach`, `shore`, `close` 네 시점의 동일 카메라 PNG를 저장한다. `off`와 `on`을 같은 배율로 비교한다. 앞의 두 시점은 월드 북마크, 뒤의 두 시점은 397프레임의 근접 검사 카메라다.
+- **비교 화면**　측정이 끝나면 `artifacts/river-quality/compare.html`을 열어 장면과 API를 고르고 가운데 선을 움직인다. 보관한 결과에서 `npm --prefix examples/studio run bench:river -- --compare`를 실행하면 두 보고서의 월드 해시와 해상도, PNG 16장의 SHA-256을 대조하고 [비교 화면](../tests/river-compare.html)을 다시 만든다.
 
 ### 30초 경로의 연속 재생
 
@@ -120,13 +120,13 @@ engine.draw()
 
 - 바위의 픽셀 오차는 시점과의 거리로 환산한 표본 추정치다. 화면 가장자리의 최대 윤곽 오차와 단계 사이 부드러운 전환은 G10에서 다룬다. 캐시를 쓰는 그림자는 미세 변위를 적용한 근접 바위에만 변형된 메시를 사용한다. 나머지는 고정 크기별 메시를 유지한다.
 - 진단용 표면 버퍼는 단일 표본이며 투명 수면을 제외한다. 속도는 카메라와 원점 이동까지 다룬다. 풀·물결의 변형 속도와 시간축 이력은 H01부터 검증한다. 깊이 단계는 요청할 때만 만들며 가시성 제거는 G06에서 검증한다.
-- 굴절은 평평한 수면의 위쪽 시점과 화면 안에 있는 불투명 표면에 한정한다. 불연속이나 화면 경계에서 원래 위치의 투과색으로 돌아간다. [라우마강 현장 사진](docs/references/alpine/README.md)의 녹색 물빛과 젖은 암석을 참고했다. RGB 감쇠 계수는 장면을 위해 조정했으며 현장의 실측 자료는 확보하지 못했다.
-- `NATIVE_GPU=1 npm --prefix examples/studio run test:shaders`는 [실제 렌더러가 생성한 WGSL](examples/studio/tests/shader-uniformity.mjs)에서 Three.js의 미분 진단 비활성화 지시문을 뺀 사본만 별도로 컴파일한다. [그림자 표본](src/three/contact.ts)은 그림자 영역 안팎의 분기 전에, [이끼 추적](src/three/turf-material.ts)은 픽셀마다 종료 시점이 달라지는 반복문 전에 화면 미분을 평가한다. M1 Max에서 기본 9개 월드와 시네마틱 장면의 서로 다른 프래그먼트 셰이더 86개가 통과했다. 그중 그림자 비교를 사용한 모듈은 49개였다.
-- **미해결**　`NATIVE_GPU=1 npm --prefix examples/studio run test:lifetime`은 9개 월드를 네 번씩 전환하며 72 → 192 → 72프레임의 360×150 PNG가 바이트 단위로 일치하는지 검사한다. WebGPU의 36회 중 Landmannalaugar와 Jungfrau에서 각각 한 번씩 불일치했다. 8비트 RGB 평균 절대 차이는 각각 0.225와 0.063, p99는 5와 2, 최대는 93과 46이었다. 두 월드는 가상화 지오메트리를 끈 상태였다. 같은 시점만 연속해서 그린 Jungfrau에서도 간헐적으로 재현됐다. 위 셰이더 수정 전후에 같은 이미지 쌍을 얻었으므로 두 문제를 구분한다. 원인은 미확정이다. WebGL 2 대조군은 36회 일치했다. 양쪽 모두 종료 후 워커·콜백·관찰자·이벤트 수신기는 0개였다. [수명 검사](examples/studio/tests/lifetime.mjs)는 일치 기준을 그대로 두고 월드별 실패 화면 두 장과 RGB 차이를 남긴다.
+- 굴절은 평평한 수면의 위쪽 시점과 화면 안에 있는 불투명 표면에 한정한다. 불연속이나 화면 경계에서 원래 위치의 투과색으로 돌아간다. [라우마강 현장 사진](../../../docs/references/alpine/README.md)의 녹색 물빛과 젖은 암석을 참고했다. RGB 감쇠 계수는 장면을 위해 조정했으며 현장의 실측 자료는 확보하지 못했다.
+- `NATIVE_GPU=1 npm --prefix examples/studio run test:shaders`는 [실제 렌더러가 생성한 WGSL](../tests/shader-uniformity.mjs)에서 Three.js의 미분 진단 비활성화 지시문을 뺀 사본만 별도로 컴파일한다. [그림자 표본](../../../src/three/contact.ts)은 그림자 영역 안팎의 분기 전에, [이끼 추적](../../../src/three/turf-material.ts)은 픽셀마다 종료 시점이 달라지는 반복문 전에 화면 미분을 평가한다. M1 Max에서 기본 9개 월드와 시네마틱 장면의 서로 다른 프래그먼트 셰이더 86개가 통과했다. 그중 그림자 비교를 사용한 모듈은 49개였다.
+- **미해결**　`NATIVE_GPU=1 npm --prefix examples/studio run test:lifetime`은 9개 월드를 네 번씩 전환하며 72 → 192 → 72프레임의 360×150 PNG가 바이트 단위로 일치하는지 검사한다. WebGPU의 36회 중 Landmannalaugar와 Jungfrau에서 각각 한 번씩 불일치했다. 8비트 RGB 평균 절대 차이는 각각 0.225와 0.063, p99는 5와 2, 최대는 93과 46이었다. 두 월드는 가상화 지오메트리를 끈 상태였다. 같은 시점만 연속해서 그린 Jungfrau에서도 간헐적으로 재현됐다. 위 셰이더 수정 전후에 같은 이미지 쌍을 얻었으므로 두 문제를 구분한다. 원인은 미확정이다. WebGL 2 대조군은 36회 일치했다. 양쪽 모두 종료 후 워커·콜백·관찰자·이벤트 수신기는 0개였다. [수명 검사](../tests/lifetime.mjs)는 일치 기준을 그대로 두고 월드별 실패 화면 두 장과 RGB 차이를 남긴다.
 
 ## 01. Geometry · 지오메트리 (21)
 
-현재 [적응형 지형](src/engine/adaptive.ts), [지형 범위 제거](src/three/terrain-ranges.ts)와 [크기별 바위 메시](src/three/crags.ts)가 있다. 산악 월드에서 `render.rockPixelError`를 지정하면 [투영 크기와 표면 오차](src/three/crag-lod.ts)로 바위 단계를 선택한다. 가시성은 본 카메라와 반사·그림자 카메라를 구분해 검증한다.
+현재 [적응형 지형](../../../src/engine/adaptive.ts), [지형 범위 제거](../../../src/three/terrain-ranges.ts)와 [크기별 바위 메시](../../../src/three/crags.ts)가 있다. 산악 월드에서 `render.rockPixelError`를 지정하면 [투영 크기와 표면 오차](../../../src/three/crag-lod.ts)로 바위 단계를 선택한다. 가시성은 본 카메라와 반사·그림자 카메라를 구분해 검증한다.
 
 - [x] G01 · P4 · **Virtualized Geometry** — 화면에 필요한 고밀도 메시 페이지만 올리고 미도착 시 상위 메시로 빈 구멍을 막는다.
 - [x] G02 · P4 · **Meshlet / Cluster** — 정점·삼각형 상한과 경계 구를 가진 묶음으로 분할하고 원본 면의 누락·중복을 검사한다.
@@ -157,9 +157,9 @@ engine.draw()
 
 첫 적용 범위는 융프라우와 롬스달렌의 스캔 바위 15종이다. 위 12개 핵심 기술은 G01–G04, G06, G09, G11–G16에 대응한다. G05는 간접 그리기, G07·G08은 실제 표면 디테일 생성, G10은 전환 품질에 대한 별도 검사다. 체크는 이 범위의 수용 기준을 뜻한다.
 
-1. `npm --prefix examples/studio run build:virtual`로 [변환기](examples/studio/scripts/build-virtual-crags.ts)를 실행한다. 이미 생성한 파일은 `npm --prefix examples/studio run build:virtual -- --check`로 다시 만들어 바이트 단위로 비교한다.
-2. `npm run build` 후 `npm --prefix examples/studio run play:virtual -- --gate`로 GPU 경로를 연다. `--clusters`를 더하면 메시릿별로 색이 다르다. Player에서 **I**로 상세 페이지·오류·GPU 집계와 시간 측정을 확인한다. 혼합 경로는 `npm --prefix examples/studio run play:romsdalen -- --standard-depth --virtual=hybrid --gate`로 연다.
-3. `npm --prefix examples/studio run dev`로 띄운 로컬 주소에서 `/player.html?world=08-romsdalen.json&standardDepth&virtual=hardware&clusters`를 연다. Studio는 `/?world=08-romsdalen.json&standardDepth`에서 **속성 → 환경 → 렌더 패스**를 열고 **바위 · 화면 크기별 정밀도**와 **가상화 지오메트리 · 바위**를 켠다. [월드 스키마](src/engine/world.ts)에서 `render.rockPixelError`와 `render.virtualGeometry`를 함께 지정한다.
+1. `npm --prefix examples/studio run build:virtual`로 [변환기](../scripts/build-virtual-crags.ts)를 실행한다. 이미 생성한 파일은 `npm --prefix examples/studio run build:virtual -- --check`로 다시 만들어 바이트 단위로 비교한다.
+2. `npm --prefix examples/studio run build` 후 `npm --prefix examples/studio run play:virtual -- --gate`로 GPU 경로를 연다. `--clusters`를 더하면 메시릿별로 색이 다르다. Player에서 **I**로 상세 페이지·오류·GPU 집계와 시간 측정을 확인한다. 혼합 경로는 `npm --prefix examples/studio run play:romsdalen -- --standard-depth --virtual=hybrid --gate`로 연다.
+3. `npm --prefix examples/studio run dev`로 띄운 로컬 주소에서 `/player.html?world=08-romsdalen.json&standardDepth&virtual=hardware&clusters`를 연다. Studio는 `/?world=08-romsdalen.json&standardDepth`에서 **속성 → 환경 → 렌더 패스**를 열고 **바위 · 화면 크기별 정밀도**와 **가상화 지오메트리 · 바위**를 켠다. [월드 스키마](../../../src/engine/world.ts)에서 `render.rockPixelError`와 `render.virtualGeometry`를 함께 지정한다.
 
 ```ts
 world.render.rockPixelError = 1.4
@@ -168,38 +168,38 @@ world.render.virtualGeometry = {
 }
 ```
 
-- **변환과 정확성**　[meshoptimizer](https://github.com/zeux/meshoptimizer)의 WASM으로 최대 정점 64개·삼각형 64개의 메시릿을 만든다. 서로 닿은 메시릿을 모아 경계를 고정하고 단순화·재분할한다. [검사](examples/studio/tests/virtual-geometry.test.ts)는 그룹 교체 전후의 방향 있는 경계, 정점 위치·법선·UV와 최종 삼각형을 원본에 대조한다. 모든 단계 합계 114,148면, 1,943클러스터, 269페이지다. [페이지](src/three/virtual/archive.ts)에는 16비트 정점 번호표와 8비트 로컬 인덱스가 들어간다. 원시 16비트 인덱스는 684,888바이트, 경계 구를 포함한 바이너리는 566,160바이트, 메타데이터는 별도 59,068바이트다. 기존 정점 사전과 원본 파일은 계속 필요하다.
-- **선택과 스트리밍**　[TypeScript 런타임](src/three/virtual/runtime.ts)이 본 카메라와 수면 반사의 시야를 합치고 작은 바위는 기존 저해상도 메시 두 단계를 쓴다. [선택기](src/three/virtual/selection.ts)는 누적 오차·크기·초점거리와 경계 구까지의 거리로 세분화를 결정한다. [캐시](src/three/virtual/residency.ts)는 루트 15장을 고정하고 상세 페이지만 예산에 넣는다. 선형 이동을 네 번의 제출만큼, 최대 3 m까지 예측한다. 현재 요청이 예측 요청보다 우선한다. 2 m를 넘는 이동에서는 예측을 중단한다. 불필요한 읽기는 취소하고 손상·미도착 시 부모를 유지한다. 웹은 HTTP Range를 사용한다. 서버가 전체 파일을 주면 재사용하며 Electron은 로컬 번들을 한 번 읽는다. 정지 화면 내보내기는 전체 페이지를 확보한 뒤 일반 경로를 쓴다.
-- **래스터**　[연결 코드](src/three/virtual/raster.ts)에서 Three.js r187의 [MeshletDrawingPipeline](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/pipelines/MeshletDrawingPipeline.js)과 [VisibilityBufferDrawingPipeline](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.js)을 선택한다. WebGPU 표준 깊이에서 TSL로 생성한 WGSL이 메시릿 컬링, Hi-Z, 간접 그리기를 수행한다. 혼합 경로는 `maxRasterSize=2`로 컴퓨트 래스터와 가시성 버퍼를 쓴다. 역방향 깊이와 WebGL 2에서는 동일한 DAG를 일반 경로로 그린다. 그림자는 기존 고정 메시를 유지한다.
-- **GPU 직접 경로**　`npm --prefix examples/studio run play:direct -- --bookmark=stones --gate` 또는 `raster: 'direct'`를 쓴다. [GPU 코드](src/three/virtual/gpu.ts)가 의존 순서대로 페이지 교체를 판정하고 부모가 모두 준비된 면만 교체한다. GPU가 실제 선택한 클러스터의 로컬 인덱스, 최대 정점 수와 인스턴스 수로 `drawIndirect`를 실행한다. 시야와 반사 범위에 들어오는 바위 인스턴스의 선별은 CPU가 담당한다. 프레임 제출 후 비동기로 받는 값은 다음 요청의 우선순위와 통계다. WebGPU의 두 깊이 규약을 지원하며 WebGL 2에서는 기존 CPU 선택기를 쓴다. 이 경로에서 Hi-Z는 아직 쓰지 않는다.
+- **변환과 정확성**　[meshoptimizer](https://github.com/zeux/meshoptimizer)의 WASM으로 최대 정점 64개·삼각형 64개의 메시릿을 만든다. 서로 닿은 메시릿을 모아 경계를 고정하고 단순화·재분할한다. [검사](../tests/virtual-geometry.test.ts)는 그룹 교체 전후의 방향 있는 경계, 정점 위치·법선·UV와 최종 삼각형을 원본에 대조한다. 모든 단계 합계 114,148면, 1,943클러스터, 269페이지다. [페이지](../../../src/three/virtual/archive.ts)에는 16비트 정점 번호표와 8비트 로컬 인덱스가 들어간다. 원시 16비트 인덱스는 684,888바이트, 경계 구를 포함한 바이너리는 566,160바이트, 메타데이터는 별도 59,068바이트다. 기존 정점 사전과 원본 파일은 계속 필요하다.
+- **선택과 스트리밍**　[TypeScript 런타임](../../../src/three/virtual/runtime.ts)이 본 카메라와 수면 반사의 시야를 합치고 작은 바위는 기존 저해상도 메시 두 단계를 쓴다. [선택기](../../../src/three/virtual/selection.ts)는 누적 오차·크기·초점거리와 경계 구까지의 거리로 세분화를 결정한다. [캐시](../../../src/three/virtual/residency.ts)는 루트 15장을 고정하고 상세 페이지만 예산에 넣는다. 선형 이동을 네 번의 제출만큼, 최대 3 m까지 예측한다. 현재 요청이 예측 요청보다 우선한다. 2 m를 넘는 이동에서는 예측을 중단한다. 불필요한 읽기는 취소하고 손상·미도착 시 부모를 유지한다. 웹은 HTTP Range를 사용한다. 서버가 전체 파일을 주면 재사용하며 Electron은 로컬 번들을 한 번 읽는다. 정지 화면 내보내기는 전체 페이지를 확보한 뒤 일반 경로를 쓴다.
+- **래스터**　[연결 코드](../../../src/three/virtual/raster.ts)에서 Three.js r187의 [MeshletDrawingPipeline](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/pipelines/MeshletDrawingPipeline.js)과 [VisibilityBufferDrawingPipeline](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/pipelines/VisibilityBufferDrawingPipeline.js)을 선택한다. WebGPU 표준 깊이에서 TSL로 생성한 WGSL이 메시릿 컬링, Hi-Z, 간접 그리기를 수행한다. 혼합 경로는 `maxRasterSize=2`로 컴퓨트 래스터와 가시성 버퍼를 쓴다. 역방향 깊이와 WebGL 2에서는 동일한 DAG를 일반 경로로 그린다. 그림자는 기존 고정 메시를 유지한다.
+- **GPU 직접 경로**　`npm --prefix examples/studio run play:direct -- --bookmark=stones --gate` 또는 `raster: 'direct'`를 쓴다. [GPU 코드](../../../src/three/virtual/gpu.ts)가 의존 순서대로 페이지 교체를 판정하고 부모가 모두 준비된 면만 교체한다. GPU가 실제 선택한 클러스터의 로컬 인덱스, 최대 정점 수와 인스턴스 수로 `drawIndirect`를 실행한다. 시야와 반사 범위에 들어오는 바위 인스턴스의 선별은 CPU가 담당한다. 프레임 제출 후 비동기로 받는 값은 다음 요청의 우선순위와 통계다. WebGPU의 두 깊이 규약을 지원하며 WebGL 2에서는 기존 CPU 선택기를 쓴다. 이 경로에서 Hi-Z는 아직 쓰지 않는다.
 - **그리기 순서**　인스턴스 → 디렉터리의 페이지 → 페이지 안의 메시릿 순서를 유지한다. 128개씩 처리하며 페이지마다 16비트 표시 마스크와 16비트 시작 위치를 한 단어에 저장한다. 작업 그룹 안에서는 두 배열을 번갈아 쓰며 일곱 번의 병렬 누적합으로 위치를 구한다. 마지막 그룹의 빈 칸도 0으로 참여한다. GPU에서 그룹별 합계를 누적한 뒤 각 페이지가 자기 구간에 명령을 기록한다. CPU 동기화는 없다. 이 순서는 같은 입력과 상주 페이지에 대한 보장이다. 모든 GPU와 세션에서 똑같은 픽셀을 보장하지는 않는다.
-- **압축과 상주 한도**　[AVG2](src/three/virtual/packed.ts)는 위치·팔면체 법선·UV를 정점당 16바이트, 로컬 인덱스 3개를 면당 4바이트에 저장한다. [페이지 캐시](src/three/virtual/stream.ts)는 최대 256 KiB씩 인접 요청을 모은다. 체크섬과 인덱스를 확인한 바이트를 GPU 저장 버퍼에 복사하고 정점 셰이더에서 해제한다. 고정 루트와 `pages`개 상세 슬롯, GPU에 올릴 동일 크기의 호스트 버퍼를 쓴다. 별도 저해상도 프록시와 그림자, 기존 라이브러리의 메모리는 이 한도에 포함하지 않는다. 손상된 상세 페이지의 의존 계열은 세분화에서 제외한다.
-- **재빌드**　`npm --prefix examples/studio run build:direct -- --check`는 [고정한 원본](examples/studio/assets/virtual/sources.json)을 SHA-256으로 검증하고 스캔과 바위의 AVG 파일을 다시 만들어 바이트 단위로 대조한다. 원본이 없을 때만 내려받아 `SCAN_CACHE` 또는 `artifacts/next/source`에 둔다. 텍스처 변환을 포함한 재생성은 FFmpeg를 설치한 뒤 `npm --prefix examples/studio run build:direct`를 사용한다. 일반 빌드는 저장소의 변환 결과를 사용하므로 원본 다운로드가 필요 없다.
+- **압축과 상주 한도**　[AVG2](../../../src/three/virtual/packed.ts)는 위치·팔면체 법선·UV를 정점당 16바이트, 로컬 인덱스 3개를 면당 4바이트에 저장한다. [페이지 캐시](../../../src/three/virtual/stream.ts)는 최대 256 KiB씩 인접 요청을 모은다. 체크섬과 인덱스를 확인한 바이트를 GPU 저장 버퍼에 복사하고 정점 셰이더에서 해제한다. 고정 루트와 `pages`개 상세 슬롯, GPU에 올릴 동일 크기의 호스트 버퍼를 쓴다. 별도 저해상도 프록시와 그림자, 기존 라이브러리의 메모리는 이 한도에 포함하지 않는다. 손상된 상세 페이지의 의존 계열은 세분화에서 제외한다.
+- **재빌드**　`npm --prefix examples/studio run build:direct -- --check`는 [고정한 원본](../assets/virtual/sources.json)을 SHA-256으로 검증하고 스캔과 바위의 AVG 파일을 다시 만들어 바이트 단위로 대조한다. 원본이 없을 때만 내려받아 `SCAN_CACHE` 또는 `artifacts/next/source`에 둔다. 텍스처 변환을 포함한 재생성은 FFmpeg를 설치한 뒤 `npm --prefix examples/studio run build:direct`를 사용한다. 일반 빌드는 저장소의 변환 결과를 사용하므로 원본 다운로드가 필요 없다.
 
 ### GPU 직접 경로 실측 · 2026-12-17
 
-- `npm test`의 [압축·상주 검사](examples/studio/tests/packed-geometry.test.ts)는 손상된 페이지, 요청 취소 후 늦게 도착한 데이터, 슬롯 재사용, 예산별 부모 우선 순서와 Electron의 로컬 범위 읽기를 검사한다. [GPU 대조 검사](examples/studio/tests/direct-kernel.ts)는 원본 15종을 최대 1,024개 배치하고 상세 예산 0·17·254장을 적용한다. 원점 이동과 빈 배치, 128칸 작업 그룹의 경계 전후(63·64·65개 인스턴스), 전체 세분화를 포함한 51개 경우에서 CPU와 GPU의 클러스터 ID·순서·면 수·간접 명령 인자가 일치했다. 간접 그리기 45회, 동일 조건 반복 15쌍을 확인했다. 254장 예산에서 60개는 257,964면, 1,024개는 69,632클러스터와 4,402,583면이었다. 이 수치는 인스턴스 부하 시험용으로 실사 스캔 원본의 면 수와 별개다.
+- `npm test`의 [압축·상주 검사](../tests/packed-geometry.test.ts)는 손상된 페이지, 요청 취소 후 늦게 도착한 데이터, 슬롯 재사용, 예산별 부모 우선 순서와 Electron의 로컬 범위 읽기를 검사한다. [GPU 대조 검사](../tests/direct-kernel.ts)는 원본 15종을 최대 1,024개 배치하고 상세 예산 0·17·254장을 적용한다. 원점 이동과 빈 배치, 128칸 작업 그룹의 경계 전후(63·64·65개 인스턴스), 전체 세분화를 포함한 51개 경우에서 CPU와 GPU의 클러스터 ID·순서·면 수·간접 명령 인자가 일치했다. 간접 그리기 45회, 동일 조건 반복 15쌍을 확인했다. 254장 예산에서 60개는 257,964면, 1,024개는 69,632클러스터와 4,402,583면이었다. 이 수치는 인스턴스 부하 시험용으로 실사 스캔 원본의 면 수와 별개다.
 - [이전 코드](https://github.com/ev3rlit/horizon/blob/a7f4651c31d46e1ebfc1756a5775ae4536d70513/src/three/virtual/gpu.ts)에서 원자적 증가로 인덱스를 발급했을 때 60개 바위의 4,080개 메시릿 중 최대 3,923개가 두 번째 제출에서 다른 순번으로 그려졌다. 누적합 적용 후에는 반복한 모든 간접 명령과 가시 목록의 32비트 단어가 일치했다. 대형 스캔 두 개도 전체 상세도에서 44,206개 메시릿을 정렬 없이 디렉터리 순서와 대조한다.
-- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 CELLS=832 OUT=artifacts/next/gpu-v1 npm --prefix examples/studio run test:direct`로 [비교 이미지와 JSON](examples/studio/tests/direct-geometry.mjs)을 만든다. Apple M1 Max, Chromium, WebGPU 역방향 깊이에서 강둑의 45개 상세 바위가 양쪽 모두 1,828개 클러스터를 선택했다. 상세 면은 104,539개, 장면의 호출 수는 CPU 선택·일반 그리기 176회와 GPU 직접 경로 135회였다. 강둑·강 굽이·절벽·지정 프레임 출력에서 8비트 RGB 평균 절대 차이는 각각 0.068·0.028·0.006·0.063, p99는 2·1·0·2였다. 두 번의 별도 실행에서 지정 프레임의 일반 경로는 평균 0.036만큼 달랐고 직접 경로의 이미지는 일치했다.
+- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 CELLS=832 OUT=artifacts/next/gpu-v1 npm --prefix examples/studio run test:direct`로 [비교 이미지와 JSON](../tests/direct-geometry.mjs)을 만든다. Apple M1 Max, Chromium, WebGPU 역방향 깊이에서 강둑의 45개 상세 바위가 양쪽 모두 1,828개 클러스터를 선택했다. 상세 면은 104,539개, 장면의 호출 수는 CPU 선택·일반 그리기 176회와 GPU 직접 경로 135회였다. 강둑·강 굽이·절벽·지정 프레임 출력에서 8비트 RGB 평균 절대 차이는 각각 0.068·0.028·0.006·0.063, p99는 2·1·0·2였다. 두 번의 별도 실행에서 지정 프레임의 일반 경로는 평균 0.036만큼 달랐고 직접 경로의 이미지는 일치했다.
 - 강둑 직접 경로는 163개 상세 페이지와 루트의 정점·인덱스 1,135,928바이트를 전송했다. 압축 슬롯은 3,158,060바이트, 직접 경로용 GPU 저장·간접 버퍼의 배열 크기 합계는 순서 계산용 107,328바이트를 포함해 6,606,932바이트다. 아래 기존 경로의 361,131바이트에는 공유 정점이 빠져 있다. 전송량과 장면 전체 메모리를 구분해서 본다.
 
 ### 고밀도 실사 스캔 · G19
 
-- [Coastal Cliff 04](https://polyhaven.com/a/coastal_cliff_04) 1,537,926면과 [Coast Land Rocks 02](https://polyhaven.com/a/coast_land_rocks_02) 1,291,146면은 Rob Tuytel과 Rico Cilliers가 제작해 [CC0로 공개한 자산](https://polyhaven.com/license)이다. 합계 2,829,072면은 원본 glTF의 인덱스 수를 3으로 나눈 값이다. 롬스달렌에 연출용으로 배치했으며 현지 지질 표본이나 복제·세분화로 늘린 면을 뜻하지 않는다. [원본 해시](examples/studio/assets/virtual/sources.json)와 [변경 고지](examples/studio/assets/virtual/NOTICE.txt)를 함께 보관한다.
-- `npm --prefix examples/studio run play:geology -- --bookmark=outcrop --paused --gate`에서 **I**를 누르면 선택 면 수와 스캔별 상세 슬롯의 합계를 볼 수 있다. [배치 예제](examples/studio/host/geology.ts)에 월드 좌표(m)와 Y·X·Z축 회전각(`yaw`, `pitch`, `roll`, 도), 배율을 지정한다. [로더](src/three/virtual/scans.ts)가 색상 4K, OpenGL 법선 2K, AO·거칠기·금속성 1K와 월드의 젖은 표면·조명·안개를 결합한다. 그림자와 WebGL 2는 최초 고정 메시 5,348면과 4,204면을 사용한다. 보행 고도는 원래 지형을 따른다.
-- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 OUT=artifacts/next/geology npm --prefix examples/studio run test:geology -- --full`로 [근접·절벽·전경·복귀 촬영](examples/studio/tests/geology.mjs)과 [전체 상세도 검사](examples/studio/tests/direct-kernel.ts)를 실행한다. M1 Max, WebGPU 역방향 깊이, 832셀, 스캔별 상세 슬롯 1,024개에서 두 스캔이 선택한 면 수는 근접 719,676면, 전경 388,972면이었다. 같은 시점으로 복귀한 뒤 8비트 RGB 평균 차이는 0.001 미만이었다. 고정 슬롯 버퍼 합계는 37,585,440바이트이며 텍스처와 나머지 버퍼는 별도다.
-- [지면 맞춤](src/three/virtual/scan-shape.ts)은 선택 사항이다. `embed`로 열린 가장자리를 묻을 깊이(m)를 정한다. 최초 메시에서 위치가 같은 UV 절단선을 하나로 합치고, 가장자리와 지표면을 비교한 뒤 필요한 거리만큼 전체를 아래로 옮긴다. GPU, 물길과 그림자에 같은 행렬을 쓴다. `ALL_SCANS=1 node --import tsx --test examples/studio/tests/river-site.test.ts`로 [원본과 최초 메시의 둘레](examples/studio/tests/river-site.test.ts)를 대조했다. 방향이 있는 경계 4,578개와 2,886개가 각각 일치했다. 192·320·832셀 지형에서 절벽은 18cm, 강둑은 3.5cm 이상 묻혔다. 지면 검사는 원본 높이 삼각형과 둘레의 2.5cm 이하 간격 표본을 사용한다.
+- [Coastal Cliff 04](https://polyhaven.com/a/coastal_cliff_04) 1,537,926면과 [Coast Land Rocks 02](https://polyhaven.com/a/coast_land_rocks_02) 1,291,146면은 Rob Tuytel과 Rico Cilliers가 제작해 [CC0로 공개한 자산](https://polyhaven.com/license)이다. 합계 2,829,072면은 원본 glTF의 인덱스 수를 3으로 나눈 값이다. 롬스달렌에 연출용으로 배치했으며 현지 지질 표본이나 복제·세분화로 늘린 면을 뜻하지 않는다. [원본 해시](../assets/virtual/sources.json)와 [변경 고지](../assets/virtual/NOTICE.txt)를 함께 보관한다.
+- `npm --prefix examples/studio run play:geology -- --bookmark=outcrop --paused --gate`에서 **I**를 누르면 선택 면 수와 스캔별 상세 슬롯의 합계를 볼 수 있다. [배치 예제](../host/geology.ts)에 월드 좌표(m)와 Y·X·Z축 회전각(`yaw`, `pitch`, `roll`, 도), 배율을 지정한다. [로더](../../../src/three/virtual/scans.ts)가 색상 4K, OpenGL 법선 2K, AO·거칠기·금속성 1K와 월드의 젖은 표면·조명·안개를 결합한다. 그림자와 WebGL 2는 최초 고정 메시 5,348면과 4,204면을 사용한다. 보행 고도는 원래 지형을 따른다.
+- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 OUT=artifacts/next/geology npm --prefix examples/studio run test:geology -- --full`로 [근접·절벽·전경·복귀 촬영](../tests/geology.mjs)과 [전체 상세도 검사](../tests/direct-kernel.ts)를 실행한다. M1 Max, WebGPU 역방향 깊이, 832셀, 스캔별 상세 슬롯 1,024개에서 두 스캔이 선택한 면 수는 근접 719,676면, 전경 388,972면이었다. 같은 시점으로 복귀한 뒤 8비트 RGB 평균 차이는 0.001 미만이었다. 고정 슬롯 버퍼 합계는 37,585,440바이트이며 텍스처와 나머지 버퍼는 별도다.
+- [지면 맞춤](../../../src/three/virtual/scan-shape.ts)은 선택 사항이다. `embed`로 열린 가장자리를 묻을 깊이(m)를 정한다. 최초 메시에서 위치가 같은 UV 절단선을 하나로 합치고, 가장자리와 지표면을 비교한 뒤 필요한 거리만큼 전체를 아래로 옮긴다. GPU, 물길과 그림자에 같은 행렬을 쓴다. `ALL_SCANS=1 node --import tsx --test examples/studio/tests/river-site.test.ts`로 [원본과 최초 메시의 둘레](../tests/river-site.test.ts)를 대조했다. 방향이 있는 경계 4,578개와 2,886개가 각각 일치했다. 192·320·832셀 지형에서 절벽은 18cm, 강둑은 3.5cm 이상 묻혔다. 지면 검사는 원본 높이 삼각형과 둘레의 2.5cm 이하 간격 표본을 사용한다.
 - 전체 상세도 검사는 두 자산을 각각 최대 예산으로 올려 간접 그리기와 GPU 목록을 읽는다. 최종 24,031개와 20,175개 메시릿이 중복·누락 없이 원본 면 수와 일치했다. `--gl`은 WebGL 2의 고정 메시 검사용이다. 배포 경로는 `ASAR=artifacts/everlight-engine-0.2.0.asar NATIVE_GPU=1 npm --prefix examples/studio run test:geology:player`로 멈춘 화면에서도 페이지가 다 도착하고 오류가 없는지 검사한다.
 
 ### 산악 지형 전체의 가상화 · G03, G20
 
 - `npm --prefix examples/studio run play:geology -- --terrain-pages --bookmark=valley --gate`로 연다. Studio에서는 **산악 지형 · 페이지 스트리밍**을 켠다. 월드의 `render.virtualGeometry.terrain`에 `{ pages: 512, uploads: 32, pixelError: 1 }`을 지정한다. `pages`는 상세 슬롯 수, `uploads`는 한 번에 설치할 최대 슬롯 수다. `pixelError: 0`이면 예산 안에서 전부 최상세를 요청한다. HUD의 표시용 메모리는 색상 패스의 정점 속성과 인덱스 버퍼 할당량이다.
-- [별도 워커](src/three/virtual/terrain.worker.ts)가 [지형 계층](src/three/virtual/terrain-plan.ts)을 만든다. 중앙부는 삼각형 이진 트리의 연속 구간으로, 외곽 64개 링은 공간상 가까운 구역으로 나눈다. 페이지당 원본 최대 1,024면을 경계 고정 세 단계로 저장한다. 물가 ±0.45 m 띠와 교차하는 면은 보존한다. 수평면에서 뒤집힌 면이나 원래 정점을 덮지 못하는 근사 단계는 버린다. 상세도를 정하는 값은 원래 정점 위치에서 측정한 높이 차이를 가장 가까운 경계 상자 거리로 투영한 추정치다. 화면의 모든 픽셀에 대한 보증은 아니다.
-- [표시용 메모리](src/three/virtual/terrain.ts)는 저해상도 전체 표면과 한정된 상세 슬롯으로 구성한다. 원본 CPU 지형에서 필요한 정점·법선·식생·풍화 속성을 가져온다. 주 시야와 수면 반사를 합친다. 슬롯이 부족하면 투영 오차가 큰 쪽을 먼저 올리고 남은 곳은 저해상도를 유지한다. 디스크에서 높이장을 스트리밍하지는 않는다. 보행은 원본 CPU 지형을 유지하고, 방향광의 그림자에는 전체 위치와 인덱스만 별도로 쓴다.
-- `TERRAIN_TEST_CELLS=832 node --import tsx --test examples/studio/tests/terrain-pages.test.ts`는 [독립 경계 검사](examples/studio/tests/terrain-pages.test.ts)로 롬스달렌 1,901개·융프라우 1,846개 구역의 항목을 검증한다. 두 곳 모두 외곽 128개 구역을 포함한다. 원본 각각 1,456,408면과 1,459,552면을 누락·중복 없이 복원했다. 롬스달렌의 물가 29,139면은 모든 단계에서 일치했다. 0개·9개·전체 슬롯, 프레임별 업로드 한도, 퇴출, 거울 시야에서만 보이는 구역, 원점 이동과 보행 높이도 확인한다.
-- `NATIVE_GPU=1 WIDTH=1440 HEIGHT=600 OUT=artifacts/next/land1 npm --prefix examples/studio run test:terrain-pages`로 [색상·법선·그림자와 원점 이동](examples/studio/tests/terrain-pages.mjs)을 대조한다. M1 Max, WebGPU, 832셀에서 롬스달렌·융프라우의 근경은 각각 253,779면과 248,141면이었다. 원래 렌더와 8비트 RGB 평균 차이는 0.1421과 0.1638, 이동 후 복귀한 화면끼리는 모두 0.001 미만이었다. 표시용 26,311,644 / 25,761,132바이트, 그림자용 26,217,780 / 26,274,372바이트를 썼다. 워커의 첫 준비에는 약 2.0 / 1.9초가 들었다. WebGL 2 대체 경로도 960×400, 320셀에서 `--gl --skip-exact`로 검사했다.
+- [별도 워커](../../../src/three/virtual/terrain.worker.ts)가 [지형 계층](../../../src/three/virtual/terrain-plan.ts)을 만든다. 중앙부는 삼각형 이진 트리의 연속 구간으로, 외곽 64개 링은 공간상 가까운 구역으로 나눈다. 페이지당 원본 최대 1,024면을 경계 고정 세 단계로 저장한다. 물가 ±0.45 m 띠와 교차하는 면은 보존한다. 수평면에서 뒤집힌 면이나 원래 정점을 덮지 못하는 근사 단계는 버린다. 상세도를 정하는 값은 원래 정점 위치에서 측정한 높이 차이를 가장 가까운 경계 상자 거리로 투영한 추정치다. 화면의 모든 픽셀에 대한 보증은 아니다.
+- [표시용 메모리](../../../src/three/virtual/terrain.ts)는 저해상도 전체 표면과 한정된 상세 슬롯으로 구성한다. 원본 CPU 지형에서 필요한 정점·법선·식생·풍화 속성을 가져온다. 주 시야와 수면 반사를 합친다. 슬롯이 부족하면 투영 오차가 큰 쪽을 먼저 올리고 남은 곳은 저해상도를 유지한다. 디스크에서 높이장을 스트리밍하지는 않는다. 보행은 원본 CPU 지형을 유지하고, 방향광의 그림자에는 전체 위치와 인덱스만 별도로 쓴다.
+- `TERRAIN_TEST_CELLS=832 node --import tsx --test examples/studio/tests/terrain-pages.test.ts`는 [독립 경계 검사](../tests/terrain-pages.test.ts)로 롬스달렌 1,901개·융프라우 1,846개 구역의 항목을 검증한다. 두 곳 모두 외곽 128개 구역을 포함한다. 원본 각각 1,456,408면과 1,459,552면을 누락·중복 없이 복원했다. 롬스달렌의 물가 29,139면은 모든 단계에서 일치했다. 0개·9개·전체 슬롯, 프레임별 업로드 한도, 퇴출, 거울 시야에서만 보이는 구역, 원점 이동과 보행 높이도 확인한다.
+- `NATIVE_GPU=1 WIDTH=1440 HEIGHT=600 OUT=artifacts/next/land1 npm --prefix examples/studio run test:terrain-pages`로 [색상·법선·그림자와 원점 이동](../tests/terrain-pages.mjs)을 대조한다. M1 Max, WebGPU, 832셀에서 롬스달렌·융프라우의 근경은 각각 253,779면과 248,141면이었다. 원래 렌더와 8비트 RGB 평균 차이는 0.1421과 0.1638, 이동 후 복귀한 화면끼리는 모두 0.001 미만이었다. 표시용 26,311,644 / 25,761,132바이트, 그림자용 26,217,780 / 26,274,372바이트를 썼다. 워커의 첫 준비에는 약 2.0 / 1.9초가 들었다. WebGL 2 대체 경로도 960×400, 320셀에서 `--gl --skip-exact`로 검사했다.
 
-아래 값은 슬롯 제한이 없는 832셀 지형의 선택 후 최대 표본 오차와 [6 m 거리 바위의 추정 오차](examples/studio/tests/crag-lod.test.ts)다. 단위는 내부 렌더 픽셀이고 지형 목표는 1, 바위 목표는 1.4다. 슬롯에 비해 수요가 크면 목표를 초과할 수 있다.
+아래 값은 슬롯 제한이 없는 832셀 지형의 선택 후 최대 표본 오차와 [6 m 거리 바위의 추정 오차](../tests/crag-lod.test.ts)다. 단위는 내부 렌더 픽셀이고 지형 목표는 1, 바위 목표는 1.4다. 슬롯에 비해 수요가 크면 목표를 초과할 수 있다.
 
 | 세로 화각 | 내부 높이 | 롬스달렌 지형 | 융프라우 지형 | 폭 0.28 m 바위 |
 | --- | ---: | ---: | ---: | ---: |
@@ -212,22 +212,22 @@ world.render.virtualGeometry = {
 
 ### 마이크로폴리곤과 디스플레이스먼트 · G07, G08, G21
 
-- `npm run build` 후 `npm --prefix examples/studio run play:cinematic -- --bookmark=outcrop --paused --gate`로 G17–G21을 함께 연다. **I**로 상세 면 수를 보고 **Space**로 재생한다. Studio는 **근접 바위 · 미세 변위**를 켠다. 월드에 `render.virtualGeometry.micro`를 추가하면 기본값은 바위 5개, 합계 512,000면, 투영 오차 설정 1.35픽셀, 정규화한 변위 진폭 0.009다. `triangles: 0`이면 끈다.
-- [워커](src/three/virtual/micro.worker.ts)가 가까운 바위의 [세 단계 삼각형과 변위](src/three/virtual/micro-mesh.ts)를 만든다. 긴 변을 양쪽에서 함께 나누고 반대 방향으로 겹친 스캔 면도 같은 대각선을 쓴다. UV 절단선 양쪽의 위치와 법선을 공유한다. 변위 중 면의 부호 있는 투영 넓이가 시작값의 1/8 미만이 될 수 있으면 해당 정점의 변위를 줄인다.
-- [런타임](src/three/virtual/micro.ts)이 시야와 수면 반사에 필요한 바위를 골라 화면상 크기로 단계를 정한다. GPU는 같은 위치와 법선을 보간해 본 화면과 그림자에 반영한다. 전환 구간에서는 다음 단계의 시작 면이 앞 단계의 끝 면을 그대로 나눈다. 기본 캐시는 6종까지 유지하고 삼각형 상한을 넘기면 단계를 낮추거나 기존 가상화 경로에 맡긴다.
+- `npm --prefix examples/studio run build` 후 `npm --prefix examples/studio run play:cinematic -- --bookmark=outcrop --paused --gate`로 G17–G21을 함께 연다. **I**로 상세 면 수를 보고 **Space**로 재생한다. Studio는 **근접 바위 · 미세 변위**를 켠다. 월드에 `render.virtualGeometry.micro`를 추가하면 기본값은 바위 5개, 합계 512,000면, 투영 오차 설정 1.35픽셀, 정규화한 변위 진폭 0.009다. `triangles: 0`이면 끈다.
+- [워커](../../../src/three/virtual/micro.worker.ts)가 가까운 바위의 [세 단계 삼각형과 변위](../../../src/three/virtual/micro-mesh.ts)를 만든다. 긴 변을 양쪽에서 함께 나누고 반대 방향으로 겹친 스캔 면도 같은 대각선을 쓴다. UV 절단선 양쪽의 위치와 법선을 공유한다. 변위 중 면의 부호 있는 투영 넓이가 시작값의 1/8 미만이 될 수 있으면 해당 정점의 변위를 줄인다.
+- [런타임](../../../src/three/virtual/micro.ts)이 시야와 수면 반사에 필요한 바위를 골라 화면상 크기로 단계를 정한다. GPU는 같은 위치와 법선을 보간해 본 화면과 그림자에 반영한다. 전환 구간에서는 다음 단계의 시작 면이 앞 단계의 끝 면을 그대로 나눈다. 기본 캐시는 6종까지 유지하고 삼각형 상한을 넘기면 단계를 낮추거나 기존 가상화 경로에 맡긴다.
 - 적용 대상은 기존 근접 바위 15종이다. 굴곡은 물체 좌표계의 절차적 높이장에서 생성한다. 두 대형 스캔은 자체 원본 디테일을 사용한다. 현재 방식은 CPU 워커의 세분화와 GPU 보간을 결합한다. 모든 면이 1픽셀 이하가 되지는 않는다. 우선순위 교체와 지형 전체의 전환 안정성은 G10에서 다룬다.
-- `ALL_MICRO=1 node --import tsx --test examples/studio/tests/micro-geometry.test.ts`로 [15종·3단계 전수 검사](examples/studio/tests/micro-geometry.test.ts)를 실행한다. 합계 3,184,501면에서 이음새 중복 정점 47,948개의 위치와 법선을 대조했다. 기본 및 최대 진폭 0.018에서 보간 구간 전체를 독립적인 이차식으로 검사했다. 시작 면에 투영한 넓이의 최소 비율은 0.1250099였으며 뒤집힘이 없었다.
-- `NATIVE_GPU=1 npm --prefix examples/studio run test:micro`로 [윤곽·법선·그림자 검사](examples/studio/tests/micro-geometry.mjs)를 실행한다. M1 Max, WebGPU, 768×512에서 [시험 바위](examples/studio/tests/micro-probe.ts)의 앞면 80,101개 중 30,826개의 투영 넓이가 1픽셀² 미만이었다. 같은 메시에서 진폭 0과 0.009를 비교하면 흑백 경계가 바뀐 픽셀은 윤곽 1,079개, 바닥 그림자 1,024개였다. 법선 영상에서 8비트 채널 차이가 4 이상인 픽셀은 120,832개였다. 2단계 끝과 3단계 시작 사이에서 윤곽·그림자 경계는 각 1픽셀 달랐다. 단계 경계 ±3% 왕복 120회 동안 단계 교체가 없었다. `--gl`도 같은 판정 기준을 통과했다.
+- `ALL_MICRO=1 node --import tsx --test examples/studio/tests/micro-geometry.test.ts`로 [15종·3단계 전수 검사](../tests/micro-geometry.test.ts)를 실행한다. 합계 3,184,501면에서 이음새 중복 정점 47,948개의 위치와 법선을 대조했다. 기본 및 최대 진폭 0.018에서 보간 구간 전체를 독립적인 이차식으로 검사했다. 시작 면에 투영한 넓이의 최소 비율은 0.1250099였으며 뒤집힘이 없었다.
+- `NATIVE_GPU=1 npm --prefix examples/studio run test:micro`로 [윤곽·법선·그림자 검사](../tests/micro-geometry.mjs)를 실행한다. M1 Max, WebGPU, 768×512에서 [시험 바위](../tests/micro-probe.ts)의 앞면 80,101개 중 30,826개의 투영 넓이가 1픽셀² 미만이었다. 같은 메시에서 진폭 0과 0.009를 비교하면 흑백 경계가 바뀐 픽셀은 윤곽 1,079개, 바닥 그림자 1,024개였다. 법선 영상에서 8비트 채널 차이가 4 이상인 픽셀은 120,832개였다. 2단계 끝과 3단계 시작 사이에서 윤곽·그림자 경계는 각 1픽셀 달랐다. 단계 경계 ±3% 왕복 120회 동안 단계 교체가 없었다. `--gl`도 같은 판정 기준을 통과했다.
 
 ### 다섯 기능의 통합 검사
 
-- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 VIEWS=stones,outcrop,strata,valley,lip,run,cross,peaks,outcrop npm --prefix examples/studio run test:geology -- --terrain --micro --flow --full --capture`로 [근경에서 원경까지](examples/studio/tests/geology.mjs) 그린다. M1 Max, WebGPU, 832셀의 `stones`에서 근접 바위 5개가 21,490면에서 494,018면으로 세분화됐다. `outcrop`은 근접 바위 503,962면, 대형 스캔 719,676면, 지형 295,156면이었다. 첫 이동 직후 저장한 PNG와 모든 페이지가 도착한 뒤의 화면을 비교했다. 마지막 페이지를 설치한 뒤 근경 그림자를 한 번 더 그린 결과 9개 표본의 모든 RGB 채널이 일치했다. 새 브라우저로 다시 실행했을 때도 저장 시점과 렌더 완료 시점이 일치했다. 두 실행 사이에는 `lip`에서 11픽셀, `run`에서 34픽셀이 달랐다. 채널별 평균 절대 차이는 각각 0.000022와 0.000058이었다.
-- `NATIVE_GPU=1 WIDTH=3840 HEIGHT=1600 CELLS=832 VIEWS=run,lip,outcrop,peaks,cross,valley OUT=artifacts/next/gallery npm --prefix examples/studio run test:geology -- --terrain --micro --flow --capture`로 [여섯 시점](README.md#다섯-기능을-함께-켠-롬스달렌)을 저장한다. 6장 모두 PNG와 렌더 완료 화면의 8비트 RGB가 픽셀 단위로 일치했다. README에는 해당 PNG를 JPEG 4:4:4로 변환해 넣었다. 화질 대조에는 변환 전 PNG를 사용했다.
-- `NATIVE_GPU=1 WIDTH=960 HEIGHT=400 CELLS=320 npm --prefix examples/studio run test:geology -- --terrain --micro --flow --capture --cycles`로 네 시점을 6회 순환했다. 24장 모두 저장과 렌더 완료 시점의 RGB가 일치했다. 첫 순환 뒤 같은 시점의 유니폼 버퍼 수는 334, 331, 334, 331개로 각각 유지됐다. `--gl`에서는 대형 스캔만 고정 메시로 대체해 검사한다. 패키징 후 `ASAR=artifacts/everlight-engine-0.2.0.asar NATIVE_GPU=1 npm --prefix examples/studio run test:geology:player -- --terrain-pages --micro --river-flow`로 [Electron 정지 화면과 HUD](examples/studio/tests/geology-player.mjs)를 확인한다.
+- `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 VIEWS=stones,outcrop,strata,valley,lip,run,cross,peaks,outcrop npm --prefix examples/studio run test:geology -- --terrain --micro --flow --full --capture`로 [근경에서 원경까지](../tests/geology.mjs) 그린다. M1 Max, WebGPU, 832셀의 `stones`에서 근접 바위 5개가 21,490면에서 494,018면으로 세분화됐다. `outcrop`은 근접 바위 503,962면, 대형 스캔 719,676면, 지형 295,156면이었다. 첫 이동 직후 저장한 PNG와 모든 페이지가 도착한 뒤의 화면을 비교했다. 마지막 페이지를 설치한 뒤 근경 그림자를 한 번 더 그린 결과 9개 표본의 모든 RGB 채널이 일치했다. 새 브라우저로 다시 실행했을 때도 저장 시점과 렌더 완료 시점이 일치했다. 두 실행 사이에는 `lip`에서 11픽셀, `run`에서 34픽셀이 달랐다. 채널별 평균 절대 차이는 각각 0.000022와 0.000058이었다.
+- `NATIVE_GPU=1 WIDTH=3840 HEIGHT=1600 CELLS=832 VIEWS=run,lip,outcrop,peaks,cross,valley OUT=artifacts/next/gallery npm --prefix examples/studio run test:geology -- --terrain --micro --flow --capture`로 [여섯 시점](GUIDE.md#다섯-기능을-함께-켠-롬스달렌)을 저장한다. 6장 모두 PNG와 렌더 완료 화면의 8비트 RGB가 픽셀 단위로 일치했다. README에는 해당 PNG를 JPEG 4:4:4로 변환해 넣었다. 화질 대조에는 변환 전 PNG를 사용했다.
+- `NATIVE_GPU=1 WIDTH=960 HEIGHT=400 CELLS=320 npm --prefix examples/studio run test:geology -- --terrain --micro --flow --capture --cycles`로 네 시점을 6회 순환했다. 24장 모두 저장과 렌더 완료 시점의 RGB가 일치했다. 첫 순환 뒤 같은 시점의 유니폼 버퍼 수는 334, 331, 334, 331개로 각각 유지됐다. `--gl`에서는 대형 스캔만 고정 메시로 대체해 검사한다. 패키징 후 `ASAR=artifacts/everlight-engine-0.2.0.asar NATIVE_GPU=1 npm --prefix examples/studio run test:geology:player -- --terrain-pages --micro --river-flow`로 [Electron 정지 화면과 HUD](../tests/geology-player.mjs)를 확인한다.
 
 ### 다섯 기능과 강물의 재생 성능
 
-- `NATIVE_GPU=1 npm --prefix examples/studio run bench:cinematic -- --route --audit --playback`으로 롬스달렌을 검사한다. Apple M1 Max, Chromium 156, WebGPU 역방향 깊이, 4× MSAA, 내부 1920×800, 지형 832셀, 강물 흐름 포함이다. [측정 코드](examples/studio/tests/cinematic-walk.mjs)는 프레임별 GPU 완료 대기, 별도 타임스탬프 질의와 실시간 재생을 나눠 기록한다. 측정 중에는 화면을 저장하지 않는다.
+- `NATIVE_GPU=1 npm --prefix examples/studio run bench:cinematic -- --route --audit --playback`으로 롬스달렌을 검사한다. Apple M1 Max, Chromium 156, WebGPU 역방향 깊이, 4× MSAA, 내부 1920×800, 지형 832셀, 강물 흐름 포함이다. [측정 코드](../tests/cinematic-walk.mjs)는 프레임별 GPU 완료 대기, 별도 타임스탬프 질의와 실시간 재생을 나눠 기록한다. 측정 중에는 화면을 저장하지 않는다.
 
 | 측정 구간 | 표본 수 | 중앙값 | p95 | 최댓값 |
 | --- | ---: | ---: | ---: | ---: |
@@ -237,11 +237,11 @@ world.render.virtualGeometry = {
 | 30초 실제 재생의 프레임 간격 | 1,050 | 29.9ms | 31.9ms | 33.7ms |
 
 - 그리기 순서를 고정한 뒤 평균 35.00fps로 재생됐다. 직전 실행은 평균 34.98fps였다. 각 한 차례 측정한 값이므로 두 실행의 차이로 속도 개선을 판단하지 않는다. [경사면 굴절 보정 전](https://github.com/ev3rlit/horizon/tree/aded64f97cf053c5a455a0c1189239b15cad7c8a)은 평균 34.58fps였고, 프레임별 대기 검사에서 52번 프레임이 한 번 105.8ms 걸렸다. 같은 경로를 두 번 반복했을 때 같은 프레임은 38.2ms, 36.1ms였다. 두 회차 1,442프레임의 최댓값은 50.1ms였다. 일시 지연의 원인은 확인되지 않았다. 30fps를 매 프레임 보장하지 않는다.
-- `REPEAT=2 NATIVE_GPU=1 npm --prefix examples/studio run bench:cinematic -- --route --audit`는 [전송과 셰이더 생성 검사](examples/studio/tests/geometry-audit.mjs)를 덧붙인다. 지형은 페이지가 교체되거나 그릴 면이 바뀔 때만 해당 버퍼를 갱신한다. 미세 변위는 모든 바위에서 동일한 위치·법선 속성과 셰이더를 사용한다. 370–405프레임을 예열한 뒤 실제 `GPUQueue.writeBuffer` 호출량은 프레임당 평균 2.15MB였고 미세 변위 셰이더 재생성은 0회였다. 이 수치에 텍스처 전송과 GPU 내부 읽기·쓰기는 포함되지 않는다.
+- `REPEAT=2 NATIVE_GPU=1 npm --prefix examples/studio run bench:cinematic -- --route --audit`는 [전송과 셰이더 생성 검사](../tests/geometry-audit.mjs)를 덧붙인다. 지형은 페이지가 교체되거나 그릴 면이 바뀔 때만 해당 버퍼를 갱신한다. 미세 변위는 모든 바위에서 동일한 위치·법선 속성과 셰이더를 사용한다. 370–405프레임을 예열한 뒤 실제 `GPUQueue.writeBuffer` 호출량은 프레임당 평균 2.15MB였고 미세 변위 셰이더 재생성은 0회였다. 이 수치에 텍스처 전송과 GPU 내부 읽기·쓰기는 포함되지 않는다.
 
 ### 롬스달렌 실측
 
-`npm test`는 페이지 손상·취소·퇴출·예측 우선순위·원본 복원을 검사한다. [GPU 검사](examples/studio/tests/virtual-geometry.mjs)는 `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 CELLS=832 FRAMES=96 OUT=artifacts/virtual/full npm --prefix examples/studio run test:virtual -- --walk`로 재현한다. 표준 깊이 WebGPU를 지원하는 장치에서 `--studio`를 추가하면 정지 상태에서의 클러스터 준비와 경로 전환도 검사한다. Apple M1 Max, Chromium 156, 4× MSAA 설정에서 측정했다. 세 경로 모두 가상화 지오메트리를 켰다. 일반 경로도 같은 상세도를 선택한다. 호출 수는 강둑 장면 전체이며 RGB 오차는 일반 경로에 대한 채널별 절대 차이의 평균이다. 이동은 370–405프레임 36개에서 프레임마다 GPU 완료까지 기다린 경과 시간이다. 단일 실행이므로 성능 보장값으로 사용하지 않는다.
+`npm test`는 페이지 손상·취소·퇴출·예측 우선순위·원본 복원을 검사한다. [GPU 검사](../tests/virtual-geometry.mjs)는 `NATIVE_GPU=1 WIDTH=1920 HEIGHT=800 CELLS=832 FRAMES=96 OUT=artifacts/virtual/full npm --prefix examples/studio run test:virtual -- --walk`로 재현한다. 표준 깊이 WebGPU를 지원하는 장치에서 `--studio`를 추가하면 정지 상태에서의 클러스터 준비와 경로 전환도 검사한다. Apple M1 Max, Chromium 156, 4× MSAA 설정에서 측정했다. 세 경로 모두 가상화 지오메트리를 켰다. 일반 경로도 같은 상세도를 선택한다. 호출 수는 강둑 장면 전체이며 RGB 오차는 일반 경로에 대한 채널별 절대 차이의 평균이다. 이동은 370–405프레임 36개에서 프레임마다 GPU 완료까지 기다린 경과 시간이다. 단일 실행이므로 성능 보장값으로 사용하지 않는다.
 
 | 표준 깊이 WebGPU | 강둑 그리기 호출 | 강둑 RGB 평균 / p99 | 강의 굽이 RGB 평균 | 이동 중앙값 / p95 |
 | --- | ---: | ---: | ---: | ---: |
@@ -255,7 +255,7 @@ world.render.virtualGeometry = {
 
 ## 02. Terrain · 지형 (12)
 
-현재 [표고와 지표](src/engine/terrain.ts), [충적지](src/engine/alpine.ts), [배수](src/engine/drainage.ts), [표면 질의](src/engine/rocks.ts)를 사용한다. 지형이 바뀌면 보행 높이와 물·바위의 배치도 함께 검증한다.
+현재 [표고와 지표](../../../src/engine/terrain.ts), [충적지](../../../src/engine/alpine.ts), [배수](../../../src/engine/drainage.ts), [표면 질의](../../../src/engine/rocks.ts)를 사용한다. 지형이 바뀌면 보행 높이와 물·바위의 배치도 함께 검증한다.
 
 - [ ] T01 · P5 · **Geometry Clipmap** — 카메라 주변에 중첩 격자를 갱신하고 현재 적응형 메시와 이동 비용·경계 오차를 비교한다.
 - [ ] T02 · P5 · **Virtual Texturing** — 타일별 상주 상태와 상위 밉 대체를 구현하고 고속 이동 중 빈 타일을 검사한다.
@@ -272,7 +272,7 @@ world.render.virtualGeometry = {
 
 ## 03. Material · 재질 (31)
 
-현재 [고산 표면](src/three/alpine.ts)과 [툰드라](src/three/tundra.ts)에 스캔, 다축 투영과 습도 표현이 있다. Romsdalen에서는 스캔의 거칠기와 젖은 정도로 바위의 GGX 직접광을 조절한다. 간접광은 아직 근사식이다.
+현재 [고산 표면](../../../src/three/alpine.ts)과 [툰드라](../../../src/three/tundra.ts)에 스캔, 다축 투영과 습도 표현이 있다. Romsdalen에서는 스캔의 거칠기와 젖은 정도로 바위의 GGX 직접광을 조절한다. 간접광은 아직 근사식이다.
 
 - [x] M01 · P2 · **Physically Based Rendering** — 선형 색공간에서 금속도·거칠기·반사율을 일관되게 해석하고 기준 구를 렌더링한다.
 - [x] M02 · P2 · **GGX BRDF** — 미세면 분포·가림·프레넬 항을 결합하고 극단적 거칠기와 스치는 시각에서 에너지를 검사한다.
@@ -315,15 +315,15 @@ world.render.virtualGeometry = {
 - [ ] M30 · P2 · **RNM 기반 다중 스케일 디테일 노멀** (M18) — 변위면·스캔·미세 입자를 재배향한다. 평면 보존과 축 방향, 카메라 이동 중 반짝임을 확인한다.
 - [ ] M31 · P2 · **레이어별 실시간 머티리얼 에디터** (M24) — Studio에서 재질별 피복·강도와 미세 높이를 편집하고 단독 보기·원복·저장과 재로드를 확인한다.
 
-**진행 기록**　[자갈 근접 검사](examples/studio/tests/gravel.mjs)를 `npm --prefix examples/studio run test:gravel` 또는 `npm --prefix examples/studio run test:gravel -- --gl`로 실행한다. 롬스달렌의 `layeredMaterials`와 `gravelRelief`가 켜지면 2m 폭의 [4K 자갈 원본](examples/studio/assets/alpine/gravel/NOTICE.txt)에서 만든 색·법선과 1K 높이·AO·거칠기를 쓴다. [근접 메시](src/three/gravel.ts)는 카메라 주변 2.5m 영역의 정점을 변위한다. [재질](src/three/gravel-material.ts)은 두 주파수의 법선을 RNM으로 합성한다. Studio 환경 탭에서 암반 밝기·자갈·모래·지의류·미세 법선·변위 범위를 편집할 수 있다. 현재 높이장은 연속 표면이다. 돌마다 분리된 형상, 큰 바위와의 변위 높이 공유, 퇴적물 수지, 레이어 단독 보기와 8K 비교는 미검증이다.
+**진행 기록**　[자갈 근접 검사](../tests/gravel.mjs)를 `npm --prefix examples/studio run test:gravel` 또는 `npm --prefix examples/studio run test:gravel -- --gl`로 실행한다. 롬스달렌의 `layeredMaterials`와 `gravelRelief`가 켜지면 2m 폭의 [4K 자갈 원본](../assets/alpine/gravel/NOTICE.txt)에서 만든 색·법선과 1K 높이·AO·거칠기를 쓴다. [근접 메시](../../../src/three/gravel.ts)는 카메라 주변 2.5m 영역의 정점을 변위한다. [재질](../../../src/three/gravel-material.ts)은 두 주파수의 법선을 RNM으로 합성한다. Studio 환경 탭에서 암반 밝기·자갈·모래·지의류·미세 법선·변위 범위를 편집할 수 있다. 현재 높이장은 연속 표면이다. 돌마다 분리된 형상, 큰 바위와의 변위 높이 공유, 퇴적물 수지, 레이어 단독 보기와 8K 비교는 미검증이다.
 
 ### 잔디 없이 검증하는 다층 지표
 
-**현재 구현**　[롬스달렌](examples/studio/worlds/08-romsdalen.json)의 `render.passes.layeredMaterials`가 켜져 있다. [원본 가공](examples/studio/scripts/bake-materials.mjs)은 [출처와 해시](examples/studio/assets/tundra/sources.json)를 확인한 1K 재질 4종에서 알베도 RGB·AO와 법선 XY·거칠기·상대 높이를 [두 텍스처 배열](src/three/bank-maps.ts)로 나눠 로드한다. [지표 셰이더](src/three/layered-material.ts)는 암반·자갈·모래·지의류를 높이로 섞고 수막을 적용한다. 암반·자갈·모래에 확률적 타일링을 쓴다. 절벽은 기존 삼축 투영을 유지한다. [바위 접점](src/three/ground-contact.ts)은 초점 주변 96m 정사각형 안에서 512² 높이 표본으로 흙 부착 범위를 근사한다.
+**현재 구현**　[롬스달렌](../worlds/08-romsdalen.json)의 `render.passes.layeredMaterials`가 켜져 있다. [원본 가공](../scripts/bake-materials.mjs)은 [출처와 해시](../assets/tundra/sources.json)를 확인한 1K 재질 4종에서 알베도 RGB·AO와 법선 XY·거칠기·상대 높이를 [두 텍스처 배열](../../../src/three/bank-maps.ts)로 나눠 로드한다. [지표 셰이더](../../../src/three/layered-material.ts)는 암반·자갈·모래·지의류를 높이로 섞고 수막을 적용한다. 암반·자갈·모래에 확률적 타일링을 쓴다. 절벽은 기존 삼축 투영을 유지한다. [바위 접점](../../../src/three/ground-contact.ts)은 초점 주변 96m 정사각형 안에서 512² 높이 표본으로 흙 부착 범위를 근사한다.
 
 **현재 패턴**　시드가 있는 Value와 6옥타브 fBm, Worley F2−F1, 도메인 워프, 능선 모양 변환과 하천 방향을 따른 비등방성 표본을 쓴다. 퇴적 띠는 경사·수면 높이·배수와 수로 방향을 입력으로 쓴다. 입도별 유사 이동 시뮬레이션(M21), 근접 지표의 실제 변위, 4K 이상 원본 비교는 남아 있다.
 
-**재현**　`npm --prefix examples/studio run test:materials`와 `npm --prefix examples/studio run test:materials -- --gl`은 잔디 없이 동일 시드·198프레임으로 `stones`, `shoal`, `soil`, `grains`의 기존·신규 월드와 PNG를 `artifacts/materials/{webgpu,webgl}/`에 쓴다. [화면 검사](examples/studio/tests/materials.mjs)는 식생 인스턴스 수, 재질 전환과 근접 화면 반복 오차를 확인한다. [단위 검사](examples/studio/tests/layered-material.test.ts)는 주기 경계의 최근접 거리, 지형 교체·복구와 재질 갱신 조건을 검증한다. 이 결과만으로 실사 품질을 판정하지 않는다.
+**재현**　`npm --prefix examples/studio run test:materials`와 `npm --prefix examples/studio run test:materials -- --gl`은 잔디 없이 동일 시드·198프레임으로 `stones`, `shoal`, `soil`, `grains`의 기존·신규 월드와 PNG를 `artifacts/materials/{webgpu,webgl}/`에 쓴다. [화면 검사](../tests/materials.mjs)는 식생 인스턴스 수, 재질 전환과 근접 화면 반복 오차를 확인한다. [단위 검사](../tests/layered-material.test.ts)는 주기 경계의 최근접 거리, 지형 교체·복구와 재질 갱신 조건을 검증한다. 이 결과만으로 실사 품질을 판정하지 않는다.
 
 **작업 순서**　① PBR 원본 보존(M15, M22) → ② TS 레이어 컴파일(M14, M16) → ③ Height-Based Blending(T09) → ④ Stochastic Tiling(M08) → ⑤ 절차적 마스크(M17, M19–M21) → ⑥ 바위와 지면 연결(M23) → ⑦ 지표 Micro Displacement(G08의 바위 작업을 지면으로 확장) → ⑧ Virtual Texturing(T02, T03) → ⑨ 재질 편집기(M24) → ⑩ 룩 승인 후 샘플 수·GPU 시간·메모리 최적화.
 
@@ -358,7 +358,7 @@ world.render.virtualGeometry = {
 
 ## 04. Global Illumination · 전역 조명 (11)
 
-현재 [조명과 대기 합성](src/three/shading.ts)에 직접광과 주변광 근사가 있다. 하늘빛만 있는 장면, 색벽, 작은 틈을 각각 대조군으로 사용한다.
+현재 [조명과 대기 합성](../../../src/three/shading.ts)에 직접광과 주변광 근사가 있다. 하늘빛만 있는 장면, 색벽, 작은 틈을 각각 대조군으로 사용한다.
 
 - [ ] I01 · P6 · **Dynamic Global Illumination** — 태양과 차폐체를 움직여 간접광 갱신 지연과 빛샘을 측정한다.
 - [ ] I02 · P6 · **Diffuse Global Illumination** — 이웃한 표면으로 번지는 확산광의 색과 세기를 기준 장면에서 확인한다.
@@ -374,7 +374,7 @@ world.render.virtualGeometry = {
 
 ## 05. Shadow & Contact · 그림자와 접촉 (11)
 
-현재 [광역 그림자](src/three/renderer.ts), [근거리 그림자](src/three/contact.ts), [접지 차폐](src/three/occlusion.ts)를 함께 사용한다. 10cm 자갈과 수 km 산의 적정 해상도를 분리한다.
+현재 [광역 그림자](../../../src/three/renderer.ts), [근거리 그림자](../../../src/three/contact.ts), [접지 차폐](../../../src/three/occlusion.ts)를 함께 사용한다. 10cm 자갈과 수 km 산의 적정 해상도를 분리한다.
 
 - [ ] S01 · P6 · **Cascaded Shadow Maps** — 시야를 거리별로 나누고 경계에서 그림자 밝기와 위치가 튀지 않도록 한다.
 - [ ] S02 · P6 · **Virtual Shadow Maps** — 화면에 필요한 그림자 페이지만 할당하고 누락과 메모리 상한을 검사한다.
@@ -390,7 +390,7 @@ world.render.virtualGeometry = {
 
 ## 06. Water · 강과 물 (16)
 
-현재 [수면 격자](src/three/water-grid.ts)는 지형 삼각형을 공유한다. [수면 셰이더](src/three/shading.ts)는 [수중 표면](src/three/alpine.ts) 위에 반사와 포말을 합성한다. 평면 수면과 근사 물결을 기준으로 굴절과 실제 흐름을 따로 검증한다.
+현재 [수면 격자](../../../src/three/water-grid.ts)는 지형 삼각형을 공유한다. [수면 셰이더](../../../src/three/shading.ts)는 [수중 표면](../../../src/three/alpine.ts) 위에 반사와 포말을 합성한다. 평면 수면과 근사 물결을 기준으로 굴절과 실제 흐름을 따로 검증한다.
 
 - [x] W01 · P3 · **Scene Depth Sampling** — 불투명 장면 깊이와 수면의 차로 물속 경로를 계산해 강바닥과 돌 윗면을 구분한다.
 - [x] W02 · P3 · **Physical Water Absorption** — 미터 단위 경로와 색상별 흡수 계수로 빛을 감쇠하고 깊이에 따른 투과율을 검사한다.
@@ -411,21 +411,21 @@ world.render.virtualGeometry = {
 
 ### 경사진 강바닥의 굴절 · W04
 
-- [수면 셰이더](src/three/river-optics.ts)는 원래 시선과 굴절 방향의 예상 지점에서 깊이를 읽는다. 예상 지점의 주변 네 표본을 투영 공간에서 보간하고, 깊이 차에 원근을 반영해 할선법으로 교차 위치를 한 번 보정한다. 굴절색과 RGB 감쇠에 같은 경로를 쓴다. 물 위 물체가 걸리거나 교차점이 화면 밖에 있으면 원래 위치의 색을 사용한다. 한 겹의 깊이 버퍼로 가려진 뒷면까지 복원할 수는 없다.
-- `NATIVE_GPU=1 npm --prefix examples/studio run test:river`에서 [257×257 수조](examples/studio/tests/river-probe.mjs)의 바닥 색에 투영 좌표를 기록하고 [스넬의 법칙과 광선·평면 교차](examples/studio/tests/river.mjs)로 별도 계산한 좌표와 대조한다. 수심 1m 지점을 중심으로 바닥 기울기 −0.65, −0.30, 0, 0.15, 0.32와 카메라 높이·수평 거리 (2m, 2m), (1.5m, 4m)를 조합했다. M1 Max에서 WebGPU·WebGL 2의 일반·역방향 깊이 총 40회 중 최대 오차는 위치 0.275픽셀 미만, 광로 길이 2.23cm 미만이었다. 같은 WebGPU 역방향 깊이 10개 조건에서 [기존 계산](https://github.com/ev3rlit/horizon/blob/aded64f97cf053c5a455a0c1189239b15cad7c8a/src/three/river-optics.ts)의 최대 위치 오차는 28.26픽셀이었다.
+- [수면 셰이더](../../../src/three/river-optics.ts)는 원래 시선과 굴절 방향의 예상 지점에서 깊이를 읽는다. 예상 지점의 주변 네 표본을 투영 공간에서 보간하고, 깊이 차에 원근을 반영해 할선법으로 교차 위치를 한 번 보정한다. 굴절색과 RGB 감쇠에 같은 경로를 쓴다. 물 위 물체가 걸리거나 교차점이 화면 밖에 있으면 원래 위치의 색을 사용한다. 한 겹의 깊이 버퍼로 가려진 뒷면까지 복원할 수는 없다.
+- `NATIVE_GPU=1 npm --prefix examples/studio run test:river`에서 [257×257 수조](../tests/river-probe.mjs)의 바닥 색에 투영 좌표를 기록하고 [스넬의 법칙과 광선·평면 교차](../tests/river.mjs)로 별도 계산한 좌표와 대조한다. 수심 1m 지점을 중심으로 바닥 기울기 −0.65, −0.30, 0, 0.15, 0.32와 카메라 높이·수평 거리 (2m, 2m), (1.5m, 4m)를 조합했다. M1 Max에서 WebGPU·WebGL 2의 일반·역방향 깊이 총 40회 중 최대 오차는 위치 0.275픽셀 미만, 광로 길이 2.23cm 미만이었다. 같은 WebGPU 역방향 깊이 10개 조건에서 [기존 계산](https://github.com/ev3rlit/horizon/blob/aded64f97cf053c5a455a0c1189239b15cad7c8a/src/three/river-optics.ts)의 최대 위치 오차는 28.26픽셀이었다.
 - 수면 위 50cm의 물체는 굴절색에 들어오지 않았고 19cm 아래로 옮긴 물체의 파랑 채널은 원래 값 8이었다. 이 검사는 불투명 물체에 한정한다. 물결에 따른 수면 높이 변화는 W08에 남아 있다.
 
 ### 수심과 바위에 따른 흐름 · W06, W09
 
 - `npm --prefix examples/studio run play:cinematic -- --bookmark=lip --paused --gate`에서 **Space**로 재생한다. 강물만 비교할 때는 `npm --prefix examples/studio run play:romsdalen -- --river-flow --bookmark=stones --gate`로 연다. Studio의 **강물 · 수심과 바위에 따른 흐름**은 `render.passes.riverFlow`를 켠다. 강의 기준 방향과 폭은 `terrain.elevation.alpine.bench.course`가 정한다. 기존 월드의 기본값은 그대로다.
-- [워커](src/three/river.worker.ts)가 물길 중심을 기준으로 896×224셀을 표본화한다. 롬스달렌에서는 셀당 25cm로 길이 224m, 폭 56m다. [속도 계산](src/three/river-field.ts)은 수심의 1.5제곱에 비례하는 전도도를 이웃 간 조화평균으로 연결한다. 두 끝이 연결된 물길만 풀고 육지와 바위 경계의 수직 유량을 0으로 둔다. 일반 바위는 크기별 메시의 위아래 단면, 열린 스캔은 고정 메시와 지면을 쓴다. LOD를 전환해도 이 단면이 흔들리지 않는다.
-- [셰이더](src/three/river-flow.ts)는 802,816바이트 RGBA8 텍스처의 앞 두 채널에서 유속을, 나머지 두 채널에서 순·역방향 물결 세기를 읽는다. 평균 흐름을 계속 이동시키고 국소적인 차이만 두 겹으로 나눠 주기적으로 초기화한다. 영역 가장자리와 강을 가로지르는 방향에서는 균일한 흐름으로 돌아간다. 유속과 유향은 실시간으로 조절한다. 이 모델은 고정 수면의 정상 흐름 근사다. 수위 변화, 쇄파, 거품 수송과 실측 유량 보정은 범위에 포함하지 않았다.
-- [수로 검사](examples/studio/tests/river-flow.test.ts)는 일정한 수심, 다른 수심 두 층, 막힌 수로, 굽이, 수중·공중·수면의 장애물을 검사한다. 두 굽이를 통과하는 유선은 정방향과 역방향 모두 마른 셀을 넘지 않았고 반대 방향으로 돌아온 위치 차이는 0.1셀 미만이었다. 832셀 [실제 장면 검사](examples/studio/tests/river-site.test.ts)에서 내부 유동 셀 48,210개, 스캔·바위의 수면 차단 셀 1,459·877개, 237회 반복 후 상대 잔차 2.24×10⁻⁷, 895개 단면의 최대 유량을 최솟값으로 나눈 비율과 1의 차이는 2.19×10⁻⁷이었다.
-- `NATIVE_GPU=1 npm --prefix examples/studio run test:river`에서 [셰이더 출력](examples/studio/tests/river-velocity-probe.mjs)을 WebGPU와 WebGL 2 부동소수점 타깃으로 읽었다. 폭 2m 장애물 바로 앞의 진행 속도는 열린 수로의 약 9.5%였다. 흐름을 뒤집으면 물결이 발생하는 쪽이 바뀌고 속도 0에서 멈췄다. 0.82초 뒤 기울기 성분의 평균 차이는 0.256, 같은 시각을 다시 그렸을 때 차이는 0이었다.
+- [워커](../../../src/three/river.worker.ts)가 물길 중심을 기준으로 896×224셀을 표본화한다. 롬스달렌에서는 셀당 25cm로 길이 224m, 폭 56m다. [속도 계산](../../../src/three/river-field.ts)은 수심의 1.5제곱에 비례하는 전도도를 이웃 간 조화평균으로 연결한다. 두 끝이 연결된 물길만 풀고 육지와 바위 경계의 수직 유량을 0으로 둔다. 일반 바위는 크기별 메시의 위아래 단면, 열린 스캔은 고정 메시와 지면을 쓴다. LOD를 전환해도 이 단면이 흔들리지 않는다.
+- [셰이더](../../../src/three/river-flow.ts)는 802,816바이트 RGBA8 텍스처의 앞 두 채널에서 유속을, 나머지 두 채널에서 순·역방향 물결 세기를 읽는다. 평균 흐름을 계속 이동시키고 국소적인 차이만 두 겹으로 나눠 주기적으로 초기화한다. 영역 가장자리와 강을 가로지르는 방향에서는 균일한 흐름으로 돌아간다. 유속과 유향은 실시간으로 조절한다. 이 모델은 고정 수면의 정상 흐름 근사다. 수위 변화, 쇄파, 거품 수송과 실측 유량 보정은 범위에 포함하지 않았다.
+- [수로 검사](../tests/river-flow.test.ts)는 일정한 수심, 다른 수심 두 층, 막힌 수로, 굽이, 수중·공중·수면의 장애물을 검사한다. 두 굽이를 통과하는 유선은 정방향과 역방향 모두 마른 셀을 넘지 않았고 반대 방향으로 돌아온 위치 차이는 0.1셀 미만이었다. 832셀 [실제 장면 검사](../tests/river-site.test.ts)에서 내부 유동 셀 48,210개, 스캔·바위의 수면 차단 셀 1,459·877개, 237회 반복 후 상대 잔차 2.24×10⁻⁷, 895개 단면의 최대 유량을 최솟값으로 나눈 비율과 1의 차이는 2.19×10⁻⁷이었다.
+- `NATIVE_GPU=1 npm --prefix examples/studio run test:river`에서 [셰이더 출력](../tests/river-velocity-probe.mjs)을 WebGPU와 WebGL 2 부동소수점 타깃으로 읽었다. 폭 2m 장애물 바로 앞의 진행 속도는 열린 수로의 약 9.5%였다. 흐름을 뒤집으면 물결이 발생하는 쪽이 바뀌고 속도 0에서 멈췄다. 0.82초 뒤 기울기 성분의 평균 차이는 0.256, 같은 시각을 다시 그렸을 때 차이는 0이었다.
 
 ## 07. Reflection · 반사 (8)
 
-현재 [반사 카메라](src/three/oblique.ts)에서 수면 아래를 자르고 반해상도로 렌더링한다. 반사에 포함하는 풀잎과 지형의 비용을 따로 비교한다.
+현재 [반사 카메라](../../../src/three/oblique.ts)에서 수면 아래를 자르고 반해상도로 렌더링한다. 반사에 포함하는 풀잎과 지형의 비용을 따로 비교한다.
 
 - [ ] R01 · P6 · **Screen Space Reflection** — 깊이로 교차점을 찾고 화면 끝·뒤쪽 표면에서 신뢰도와 누락을 확인한다.
 - [ ] R02 · P6 · **Hierarchical SSR** — 깊이 계층으로 빈 구간을 건너뛰고 선형 탐색 대비 탐색 횟수와 적중률을 잰다.
@@ -438,7 +438,7 @@ world.render.virtualGeometry = {
 
 ## 08. Vegetation · 식생과 자연환경 (12)
 
-현재 [식생 분포](src/engine/sward.ts), [근거리 이끼](src/engine/turf.ts), [GPU 생육 계산](src/three/grass-growth.ts)과 [타일](src/three/grass-tiles.ts)이 있다. 같은 시드에서 원점 이동과 품질 변경이 배치를 흔들지 않아야 한다.
+현재 [식생 분포](../../../src/engine/sward.ts), [근거리 이끼](../../../src/engine/turf.ts), [GPU 생육 계산](../../../src/three/grass-growth.ts)과 [타일](../../../src/three/grass-tiles.ts)이 있다. 같은 시드에서 원점 이동과 품질 변경이 배치를 흔들지 않아야 한다.
 
 - [ ] V01 · P5 · **GPU Procedural Placement** — 후보 생성·선별·배치를 GPU에서 수행하고 CPU 기준의 밀도와 위치를 대조한다.
 - [ ] V02 · P5 · **Biome System** — 고도·기후·토양별 군집 규칙을 월드에서 편집하고 경계 이행을 확인한다.
@@ -455,7 +455,7 @@ world.render.virtualGeometry = {
 
 ## 09. Atmosphere · 대기와 날씨 (12)
 
-현재 [고지대 대기](src/three/weather.ts), [구름 셀](src/three/cloud-cells.ts)과 [층 안개](src/three/mist.ts)가 있다. 수면 반사와 본 카메라가 같은 시각의 하늘을 공유하는지도 확인한다.
+현재 [고지대 대기](../../../src/three/weather.ts), [구름 셀](../../../src/three/cloud-cells.ts)과 [층 안개](../../../src/three/mist.ts)가 있다. 수면 반사와 본 카메라가 같은 시각의 하늘을 공유하는지도 확인한다.
 
 - [ ] A01 · P7 · **Atmospheric Scattering** — 태양 고도와 관측자 위치에 따른 대기 투과·산란을 지면부터 상공까지 검증한다.
 - [ ] A02 · P7 · **Rayleigh Scattering** — 파장별 산란이 푸른 하늘과 먼 능선의 색에 반영되는지 확인한다.
@@ -472,14 +472,14 @@ world.render.virtualGeometry = {
 
 ### 계곡 안개와 하늘 캐시
 
-- **A04** · [WebGPU 계산 패스](src/three/valley-fog.ts)가 고산 지형에서 160×80개 방향을 병렬로 처리한다. 방향마다 63개 구간에 두 표본씩 놓고 안개와 그중 햇빛이 닿는 양을 누적한다. 수면에 비친 지점과 본 화면은 수평 습도를 공유한다. 두 시점의 누적값은 별도 채널에 보관하고, 각 표면이 자기 깊이에서 읽는다. 지평선과 카메라 근처에 표본을 더 배분한다.
-- **A05** · [하늘 패스](src/three/weather.ts)는 본 화면과 반사에 독립된 HDR 텍스처를 유지한다. 시점·투영·광원·구름·바람 이동량·노이즈 버전과 출력 크기가 일치할 때 재사용한다. 안개 높이와 반경은 안개 격자만 갱신하고, 농도는 합성할 때 반영한다. 재생 중 입력이 바뀌면 같은 프레임에 다시 계산한다. 이전 프레임의 색을 혼합하지 않는다.
-- **비용과 범위** · 안개 격자는 스테이지마다 RGBA16F 160×80×64 한 개로 6.25 MiB를 쓴다. 기존 하늘·반사 타깃처럼 미리보기 그래프 예산 밖이다. [접촉 음영](src/three/occlusion.ts) 두 장을 한 텍스처의 R·G 채널로 묶어 샘플 텍스처 16개 한도에 맞춘다. WebGL 2와 `mistCulling: false`는 픽셀별 안개 경로를 사용한다. `render.passes.weatherCache: false`로 하늘 재사용과 안개 격자를 함께 끌 수 있다.
-- **검증** · [화면 검사](examples/studio/tests/weather-cache.mjs)는 256회 적분 기준과 비교하고 [성능 검사](examples/studio/tests/weather-bench.mjs)는 전 구간에 분포한 72프레임, 같은 시점 36회, 30초 재생을 분리한다. 프레임마다 GPU 완료를 기다린 시간의 역수를 재생 FPS로 쓰지 않는다. 산과 얇은 구조물의 실제 차폐, 국소 누광과 구름 내부의 정량 검사는 A04·A05에 남아 있다.
+- **A04** · [WebGPU 계산 패스](../../../src/three/valley-fog.ts)가 고산 지형에서 160×80개 방향을 병렬로 처리한다. 방향마다 63개 구간에 두 표본씩 놓고 안개와 그중 햇빛이 닿는 양을 누적한다. 수면에 비친 지점과 본 화면은 수평 습도를 공유한다. 두 시점의 누적값은 별도 채널에 보관하고, 각 표면이 자기 깊이에서 읽는다. 지평선과 카메라 근처에 표본을 더 배분한다.
+- **A05** · [하늘 패스](../../../src/three/weather.ts)는 본 화면과 반사에 독립된 HDR 텍스처를 유지한다. 시점·투영·광원·구름·바람 이동량·노이즈 버전과 출력 크기가 일치할 때 재사용한다. 안개 높이와 반경은 안개 격자만 갱신하고, 농도는 합성할 때 반영한다. 재생 중 입력이 바뀌면 같은 프레임에 다시 계산한다. 이전 프레임의 색을 혼합하지 않는다.
+- **비용과 범위** · 안개 격자는 스테이지마다 RGBA16F 160×80×64 한 개로 6.25 MiB를 쓴다. 기존 하늘·반사 타깃처럼 미리보기 그래프 예산 밖이다. [접촉 음영](../../../src/three/occlusion.ts) 두 장을 한 텍스처의 R·G 채널로 묶어 샘플 텍스처 16개 한도에 맞춘다. WebGL 2와 `mistCulling: false`는 픽셀별 안개 경로를 사용한다. `render.passes.weatherCache: false`로 하늘 재사용과 안개 격자를 함께 끌 수 있다.
+- **검증** · [화면 검사](../tests/weather-cache.mjs)는 256회 적분 기준과 비교하고 [성능 검사](../tests/weather-bench.mjs)는 전 구간에 분포한 72프레임, 같은 시점 36회, 30초 재생을 분리한다. 프레임마다 GPU 완료를 기다린 시간의 역수를 재생 FPS로 쓰지 않는다. 산과 얇은 구조물의 실제 차폐, 국소 누광과 구름 내부의 정량 검사는 A04·A05에 남아 있다.
 
 ## 10. Temporal Rendering · 시간축 렌더링 (10)
 
-현재 [시간 평가](src/engine/time.ts)와 [프레임 탐색](src/engine/runtime.ts)은 지정 시각을 직접 계산한다. 시간축 기능을 추가해도 독립 캡처는 시작 이력과 예열 범위를 명시해 반복 가능하게 한다.
+현재 [시간 평가](../../../src/engine/time.ts)와 [프레임 탐색](../../../src/engine/runtime.ts)은 지정 시각을 직접 계산한다. 시간축 기능을 추가해도 독립 캡처는 시작 이력과 예열 범위를 명시해 반복 가능하게 한다.
 
 - [ ] H01 · P1 · **Motion Vector** — 현재·이전 카메라와 물체 변형을 반영해 화면 속도를 출력하고 정지·회전·원점 이동을 시험한다.
 - [ ] H02 · P1 · **Temporal Anti-Aliasing** — 이동 중 풀잎·난간·수면의 떨림과 흐림을 MSAA 및 고해상도 기준과 비교한다.
@@ -494,7 +494,7 @@ world.render.virtualGeometry = {
 
 ## 11. Camera & Post Processing · 카메라와 후처리 (11)
 
-현재 [렌더러](src/three/renderer.ts)에서 노출, ACES 필름 톤 매핑과 블룸을 사용한다. [기준 캡처](src/engine/policy.ts)는 프레이밍과 시간, 색공간을 유지해야 한다.
+현재 [렌더러](../../../src/three/renderer.ts)에서 노출, ACES 필름 톤 매핑과 블룸을 사용한다. [기준 캡처](../../../src/engine/policy.ts)는 프레이밍과 시간, 색공간을 유지해야 한다.
 
 - [x] C01 · P0 · **HDR Pipeline** — 밝기 1을 넘는 값을 합성까지 유지하고 톤 매핑·출력 변환은 한 번만 수행한다.
 - [ ] C02 · P8 · **Physical Camera** — 조리개·셔터·ISO와 초점거리의 단위와 노출 관계를 기준 차트로 확인한다.
@@ -510,7 +510,7 @@ world.render.virtualGeometry = {
 
 ## 12. Rendering Architecture · 엔진 기반 (17)
 
-현재 [장치 진단과 타임스탬프](src/three/diagnostics.ts), [컴파일 워커](src/host/worker.ts), [셰이더 검증](src/three/validation.ts), [픽셀 비교](tests/pixels.mjs)를 사용한다. 측정을 위해 추가한 읽기와 동기화는 일반 프레임에 넣지 않는다.
+현재 [장치 진단과 타임스탬프](../../../src/three/diagnostics.ts), [컴파일 워커](../../../src/host/worker.ts), [셰이더 검증](../../../src/three/validation.ts), [픽셀 비교](../../../tests/pixels.mjs)를 사용한다. 측정을 위해 추가한 읽기와 동기화는 일반 프레임에 넣지 않는다.
 
 - [x] E01 · P0 · **Render Graph** — 읽기·쓰기 의존성으로 실제 패스를 정렬하고 순환·누락·중복 쓰기를 거부한다. 출력에 불필요한 패스는 실행하지 않는다.
 - [x] E02 · P0 · **Resource Lifetime Tracking** — 그래프 자원의 첫 쓰기·마지막 읽기와 소유자를 추적하고 교체·실패·종료에서 해제를 검사한다.
@@ -536,7 +536,7 @@ world.render.virtualGeometry = {
 
 ### 가상화 지오메트리와 하천 원문 및 검증 과제
 
-논문 12편, 전문서 한 장과 기술 발표·강의 5건을 `artifacts/virtual/research/`에 수집했다. `index.html`에서 검색하고 `index.json`에서 원문 주소와 SHA-256을 확인한다. 발표 자료의 페이지 번호는 PDF 기준이다. `npm --prefix examples/studio run research:virtual`로 [고정한 색인](docs/guides/studies/rendering/virtual-geometry-papers.json)의 공개 PDF를 로컬에서 재구성하고 SHA-256을 검증한다. PDF 원문은 Git에 포함하지 않는다.
+논문 12편, 전문서 한 장과 기술 발표·강의 5건을 `artifacts/virtual/research/`에 수집했다. `index.html`에서 검색하고 `index.json`에서 원문 주소와 SHA-256을 확인한다. 발표 자료의 페이지 번호는 PDF 기준이다. `npm --prefix examples/studio run research:virtual`로 [고정한 색인](../../../docs/guides/studies/rendering/virtual-geometry-papers.json)의 공개 PDF를 로컬에서 재구성하고 SHA-256을 검증한다. PDF 원문은 Git에 포함하지 않는다.
 
 | 대상 | 출처와 공개 PDF | 적용 또는 후속 실험 |
 | --- | --- | --- |

@@ -43,7 +43,7 @@ examples/        엔진으로 만든 작품
 | 1 | 에디터, CLI, Foxglove가 Studio에서 빌려 쓰던 코드를 분리한다. | 완료 |
 | 2 | Studio, Player, Walk, Meridian, Polar Relay, 지형 변형 실험실과 월드·에셋을 `examples/studio/`로 옮긴다. | 완료 |
 | 3 | 데모 전용 스크립트와 테스트, `package.json` 명령을 나눈다. | 완료 |
-| 4 | `REALTIME.md`, `GUIDE.md`, 최초 명세는 `examples/studio/docs/`로, `TODO.md`는 `docs/roadmap/`으로 옮기고 링크를 고친다. | 예정 |
+| 4 | `REALTIME.md`, `GUIDE.md`, 최초 명세는 `examples/studio/docs/`로, `TODO.md`는 `docs/roadmap/`으로 옮기고 링크를 고친다. | 완료 |
 | 5 | `src/engine`과 남은 폴더를 `packages/`로 옮긴다. | 예정 |
 
 기존 렌더러 `src/three`와 월드 생성 워커 `src/host/worker.ts`는 에디터의 3D 화면이 새 렌더러를 쓸 때까지 남긴다.
@@ -63,6 +63,10 @@ examples/        엔진으로 만든 작품
 - 루트의 `npm test`는 엔진만, `npm --prefix examples/studio test`는 데모와 기존 렌더러를 검사한다. 둘 다 저장소 루트를 작업 폴더로 삼는다. 데모 명령은 `npm --prefix examples/studio run <명령>`으로 실행한다.
 - 데스크톱 앱은 에디터도 실행하므로 `desktop/`과 `dev`, `start`, `player`, `package` 명령은 루트에 남긴다.
 - 기준 렌더러의 [기록 도구](../../scripts/reference/record.ts)는 아직 Polar Relay의 배치와 작업자 코드를 가져다 쓴다. `src/reference`를 패키지로 옮기는 5단계에서 떼어 낸다.
+
+4단계에서 `TODO.md`는 내용에 맞춰 [`docs/roadmap/reference.ko.md`](../roadmap/reference.ko.md)로 이름을 바꿨다. `docs/guides/`의 월드와 렌더링 실험 문서는 엔진 문서의 목차에 연결돼 있어 옮기지 않았다.
+
+루트에는 `README.md`와 `AGENTS.md`만 문서로 남는다. 루트의 `npm run build`는 엔진의 타입 검사와 코어만 다루며, Studio와 Player 앱은 `npm --prefix examples/studio run build`로 만든다.
 
 ## 렌더링
 
@@ -84,11 +88,11 @@ examples/        엔진으로 만든 작품
 | P3 | 날씨, 파티클, 식생과 지형의 상호작용, GI, 반사, 체적 광원 |
 | P4 | 월드 분할, 스트리밍, Virtual Texture, Virtual Geometry, 적응형 품질 |
 
-제안서의 `P0`–`P4`, `M01`–`M31`은 [REALTIME.md](../../REALTIME.md)의 `P0`–`P8`, 재질 항목 `M01`–`M31`과 뜻이 다르다. 번호를 인용할 때 어느 문서인지 밝힌다.
+제안서의 `P0`–`P4`, `M01`–`M31`은 [REALTIME.md](../../examples/studio/docs/REALTIME.md)의 `P0`–`P8`, 재질 항목 `M01`–`M31`과 뜻이 다르다. 번호를 인용할 때 어느 문서인지 밝힌다.
 
 ### 기존 실시간 렌더러
 
-**결정.** [REALTIME.md](../../REALTIME.md)와 기존 실시간 렌더러는 엔진의 정체성을 확립하기 전에 어떤 표현이 가능한지 보려고 만든 렌더링 기술 데모다. 그래서 여러 기술이 어느 정도 구현돼 있다. 엔진의 설계 기준이나 개발 순서로 삼지 않는다. 알고리즘, 실패 기록과 측정 방법을 참고한다.
+**결정.** [REALTIME.md](../../examples/studio/docs/REALTIME.md)와 기존 실시간 렌더러는 엔진의 정체성을 확립하기 전에 어떤 표현이 가능한지 보려고 만든 렌더링 기술 데모다. 그래서 여러 기술이 어느 정도 구현돼 있다. 엔진의 설계 기준이나 개발 순서로 삼지 않는다. 알고리즘, 실패 기록과 측정 방법을 참고한다.
 
 ### WebGPU, WebGL 2와 이후의 렌더링
 
@@ -139,7 +143,7 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 - **렌더 그래프는 일부 작업만 관리한다.** [그래프](../../packages/scene/src/render-graph.ts)는 의존성, 순환, 자원 재사용을 다룬다. 그림자, 하늘, 반사와 구름 계산은 그래프 밖에서 실행된다. 하늘과 반사가 같은 텍스처를 덮어써 [구름이 사라진 사례](../guides/studies/rendering/sky-views.ko.md)가 있다.
 - **데모 전용 설정이 많다.** [월드 스키마](../../src/engine/world.ts)의 `render.passes`에 켜고 끄는 설정이 41개 있다. 기능 계약이 필요한 근거다.
 - **Field는 아직 2차원 스칼라 격자다.** [현재 Field](../../src/engine/field/scalar.ts)로는 바람 벡터나 3차원 밀도를 표현하지 못한다.
-- **그리기 호출을 줄여도 빨라지지 않을 수 있다.** [Romsdalen 실측](../../REALTIME.md)에서 GPU 메시릿은 강둑의 호출을 176회에서 75회로 줄였지만 이동 시간의 중앙값은 28.65ms에서 30.25ms로 늘었다.
+- **그리기 호출을 줄여도 빨라지지 않을 수 있다.** [Romsdalen 실측](../../examples/studio/docs/REALTIME.md)에서 GPU 메시릿은 강둑의 호출을 176회에서 75회로 줄였지만 이동 시간의 중앙값은 28.65ms에서 30.25ms로 늘었다.
 
 ### 아직 정하지 않은 것
 

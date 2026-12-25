@@ -7,7 +7,7 @@
 **고갯길의 굽이를 지나면 어느 쪽으로 호수가 이어질까?** 길 왼쪽의 비탈이 먼저 시야에서 빠지고, 나무가 자란 가까운 곶과 맞은편 곶 사이로 수로가 드러난다. 물가로 내려가면 두 곶이 포개진다. 오른쪽 설곡으로 시선을 옮기면 구름 그림자가 드리운 암벽 뒤로 먼 빙하가 보인다.
 
 ```sh
-npm run build
+npm --prefix examples/studio run build
 npm --prefix examples/studio run play:matterhorn -- --bookmark=pass --paused
 npm --prefix examples/studio run play:matterhorn
 ```
@@ -248,7 +248,7 @@ A의 관찰 가능 9항목은 평균 1.94, 최종판 10항목은 평균 2.45다.
 ```sh
 npm run check
 npm test
-npm run build
+npm --prefix examples/studio run build
 npm run world:check -- examples/studio/worlds/09-matterhorn.json --frame=198
 
 export NATIVE_GPU=1

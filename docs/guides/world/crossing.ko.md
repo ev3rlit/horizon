@@ -6,7 +6,7 @@
 
 ```sh
 npm ci
-npm run build
+npm --prefix examples/studio run build
 npm run player -- --open=./docs/references/worlds/crossing-detail.json --gate
 ```
 

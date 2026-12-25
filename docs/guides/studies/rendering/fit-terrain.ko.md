@@ -10,7 +10,7 @@ Krossá에서 강둑을 가까이 찍을 때는 반경 40 m 안의 작은 요철
 
 ```sh
 npm ci
-npm run build
+npm --prefix examples/studio run build
 node examples/studio/scripts/fit-terrain.mjs docs/references/worlds/crossing.json flight.json --line
 npm run player -- --open=./flight.json --bookmark=arrival --gate
 ```

@@ -56,7 +56,7 @@
 
 ```sh
 npm --prefix examples/studio run bake:scan-materials -- --check
-npm run build
+npm --prefix examples/studio run build
 npm --prefix examples/studio run play:matterhorn-rocks -- --multiscale --bookmark=grain --paused
 ```
 

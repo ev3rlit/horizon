@@ -28,11 +28,18 @@ test('Only the index sits at the root of docs', () => {
 })
 
 test('Every relative link in the documentation leads to a file', () => {
-  const broken = ['README.md', 'GUIDE.md', 'REALTIME.md', 'TODO.md', ...documents('docs')].flatMap(
-    (file) =>
-      targets(file)
-        .filter((target) => !existsSync(target))
-        .map((target) => file + ' -> ' + target),
+  const files = [
+    'README.md',
+    'AGENTS.md',
+    'examples/README.md',
+    'examples/studio/README.md',
+    ...documents('examples/studio/docs'),
+    ...documents('docs'),
+  ]
+  const broken = files.flatMap((file) =>
+    targets(file)
+      .filter((target) => !existsSync(target))
+      .map((target) => file + ' -> ' + target),
   )
   assert.deepEqual(broken, [])
 })

@@ -2,6 +2,12 @@
 
 엔진의 정체성을 정하기 전에 만든 실시간 렌더링 데모를 보관하는 폴더입니다. 새 렌더링이 어느 정도 완성되면 여기 있는 프로젝트를 하나씩 `examples/`의 독립된 예제로 옮깁니다. 하위 호환성은 유지하지 않습니다. 자세한 결정은 [결정 이력](../../docs/records/history.ko.md#폴더-구조)에 있습니다.
 
+## 문서
+
+- [월드와 촬영 가이드](docs/GUIDE.md) — 실행 옵션, 촬영, 월드별 구도와 단축키
+- [실시간 렌더링 기능 원장](docs/REALTIME.md) — 172개 항목의 수용 기준과 연구 자료
+- [Astra Engine 최초 명세](docs/Astra-Engine-Kickoff.ko.md) — 첫 개발 세션의 요구 사항
+
 ## 실행
 
 의존성은 저장소 루트에서 `npm ci`로 설치합니다.
@@ -43,6 +49,7 @@ npm --prefix examples/studio run play:geology
 | `worlds/`      | 원본에서 만든 월드 JSON과 표고 격자                       |
 | `assets/`      | 질감, 녹음, 사진과 가공한 지형 자료                       |
 | `scripts/`     | 자료 가공, 촬영, 보고서와 오프라인 문서 제작              |
+| `docs/`        | 데모의 사용법과 렌더링 기록                               |
 | `tests/`       | 데모와 기존 렌더러 `src/three`의 검사와 성능 측정         |
 
 개발 서버의 루트는 저장소 루트라서 `/src/`와 `/packages/`의 엔진 소스를 그대로 불러옵니다. 빌드 결과는 `examples/studio/dist/`에 생깁니다.

@@ -10,7 +10,7 @@
 
 ```sh
 npm ci
-npm run build
+npm --prefix examples/studio run build
 npm start -- --world=04-stokksnes.json --frame=0 --gate
 ```
 

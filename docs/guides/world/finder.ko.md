@@ -25,7 +25,7 @@
 
 ```sh
 npm ci
-npm run build
+npm --prefix examples/studio run build
 npm start -- --open=./docs/references/worlds/finder/shore-05.json --bookmark=finder --gate
 npm run player -- --open=./docs/references/worlds/finder/lava-01.json --bookmark=finder --gate
 npm run player -- --open=./docs/references/worlds/finder/glacier-04.json --bookmark=finder --gate
@@ -55,7 +55,7 @@ npm run player -- --open=./docs/references/worlds/finder/glacier-04.json --bookm
 
 ## 재현과 검사
 
-전망만 쓰는 가장 작은 구성이다. 새 환경에서는 [실행 환경](../../../README.md#실행)을 먼저 준비한다. 로컬 FFmpeg와 Chromium이 필요하다. 실제 GPU가 없는 Linux에서는 [소프트웨어 검사](../../../GUIDE.md#gpu-없는-linux-개발-환경)의 환경 변수를 사용한다.
+전망만 쓰는 가장 작은 구성이다. 새 환경에서는 [실행 환경](../../../README.md#실행)을 먼저 준비한다. 로컬 FFmpeg와 Chromium이 필요하다. 실제 GPU가 없는 Linux에서는 [소프트웨어 검사](../../../examples/studio/docs/GUIDE.md#gpu-없는-linux-개발-환경)의 환경 변수를 사용한다.
 
 ```sh
 npm run package:desktop

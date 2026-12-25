@@ -87,7 +87,7 @@ Studio에서 스포이트를 누르고 이끼나 광물층을 고릅니다. **�
 
 ### 문서에 보이는 사진
 
-위 비교 화면과 [Studio 화면](../../GUIDE.md#첫-촬영), [스포이트 실습](../guides/world/pigments.ko.md)에 보이는 사진은 Wikimedia Commons에서 가져왔습니다. 크게 보이는 사진은 LAVA-01입니다. 아래는 Studio의 작은 미리보기를 왼쪽부터 나열한 목록입니다. 화면 크기에 맞게 축소하고 일부 미리보기는 가장자리를 잘라 표시했습니다. 스포이트 화면에는 선택 위치를 나타내는 원이 겹쳐 있습니다. [사진 파일](../../examples/studio/assets/references)은 내려받은 960px JPEG를 그대로 유지했습니다.
+위 비교 화면과 [Studio 화면](../../examples/studio/docs/GUIDE.md#첫-촬영), [스포이트 실습](../guides/world/pigments.ko.md)에 보이는 사진은 Wikimedia Commons에서 가져왔습니다. 크게 보이는 사진은 LAVA-01입니다. 아래는 Studio의 작은 미리보기를 왼쪽부터 나열한 목록입니다. 화면 크기에 맞게 축소하고 일부 미리보기는 가장자리를 잘라 표시했습니다. 스포이트 화면에는 선택 위치를 나타내는 원이 겹쳐 있습니다. [사진 파일](../../examples/studio/assets/references)은 내려받은 960px JPEG를 그대로 유지했습니다.
 
 | ID | 저자 | 원본 페이지 | 라이선스 |
 |---|---|---|---|

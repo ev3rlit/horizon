@@ -126,7 +126,7 @@ GL=1 node examples/studio/tests/light-reflection.mjs
 ## 외부 월드 열기
 
 ```sh
-npm run build
+npm --prefix examples/studio run build
 npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --gate
 npm run player -- --open=./docs/references/worlds/cottongrass.json --bookmark=field --gate
 ```

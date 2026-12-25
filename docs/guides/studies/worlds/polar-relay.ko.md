@@ -18,7 +18,7 @@
 
 ```sh
 npm ci
-npm run test:reference
+npm --prefix examples/studio run test:reference:polar
 npm --prefix examples/studio run reference:polar
 ```
 
@@ -139,4 +139,4 @@ npm --prefix examples/studio run reference:polar
 
 경량본을 저장한 뒤 다시 열어 **2,594개 배치의 변환과 재질을 모두 확인했다.** 활성 오브젝트 수는 2,597개에서 4개로, 파일 크기는 1,246,897바이트에서 1,066,684바이트로 줄었다. 128 spp 렌더를 대조한 채널별 평균 절대 차이는 0.0063, 0.0076, 0.0099이다. 픽셀별 최대 채널 차이의 99백분위는 1, 최댓값은 16이다. 판정 한도는 채널별 평균 1, 99백분위 8이다.
 
-R4는 독립 장면이다. Cycles는 같은 기지에 금속·범프·대기·디노이즈를 사용한 시각 대조본이다. Everlight의 선형 패스는 확산 반사와 상수 환경광을 사용한다. [다음 단계](../../../../TODO.md#다음-작업--r5부터)에서 Studio·Player 월드 연결, 금속과 눈의 반사, 공기 중 산란을 차례로 검증한다.
+R4는 독립 장면이다. Cycles는 같은 기지에 금속·범프·대기·디노이즈를 사용한 시각 대조본이다. Everlight의 선형 패스는 확산 반사와 상수 환경광을 사용한다. [다음 단계](../../../roadmap/reference.ko.md#다음-작업--r5부터)에서 Studio·Player 월드 연결, 금속과 눈의 반사, 공기 중 산란을 차례로 검증한다.

@@ -132,7 +132,7 @@ screen.clear()
 ## 실제 Player에서 날씨 확인하기
 
 ```sh
-npm run build
+npm --prefix examples/studio run build
 npm start -- --player --paused --world=01-boreal.json --ui=weather --replay=sunbreak
 ```
 
@@ -145,7 +145,7 @@ npm start -- --player --paused --world=01-boreal.json --ui=weather --replay=sunb
 ## 피격을 화면과 소리로 확인하기
 
 ```sh
-npm run build
+npm --prefix examples/studio run build
 npm start -- --player --paused --world=01-boreal.json --ui=impact
 ```
 

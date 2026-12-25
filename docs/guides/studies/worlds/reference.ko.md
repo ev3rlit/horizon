@@ -108,4 +108,4 @@ npm run reference:compare
 
 [적분기](../../../../src/reference/integrator.ts)는 확산면에서 [면광원 표본](../../../../src/reference/lights.ts)과 [코사인 가중 반구 표본](../../../../src/reference/bsdf.ts)을 하나씩 뽑는다. 두 확률밀도를 입체각으로 맞추고 제곱 가중치로 합쳐 같은 광원 기여를 중복 계산하지 않는다. 상수 환경광은 반구 표본으로만 추정한다. [PBRT의 광수송 적분기](https://pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer)와 [반사·종료 검사](../../../../tests/reference-path.test.ts)를 함께 볼 수 있다.
 
-현재 검증 범위는 이 확산면 장면과 작은 해석적 시험 장면들이다. Studio·Player의 월드 입력, 실제 눈의 산란, 광택 반사와 안개는 아직 지원하지 않는다. [다음 단계](../../../../TODO.md#두-번째-마일스톤--polar-relay)는 고정 구도를 만들고 월드 어댑터를 연결하는 작업이다.
+현재 검증 범위는 이 확산면 장면과 작은 해석적 시험 장면들이다. Studio·Player의 월드 입력, 실제 눈의 산란, 광택 반사와 안개는 아직 지원하지 않는다. [다음 단계](../../../roadmap/reference.ko.md#두-번째-마일스톤--polar-relay)는 고정 구도를 만들고 월드 어댑터를 연결하는 작업이다.

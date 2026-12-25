@@ -7,7 +7,7 @@
 ## 구름의 높이만 바꾸기
 
 ```sh
-npm run build
+npm --prefix examples/studio run build
 npm start -- --open=./docs/references/worlds/crossing-detail.json --frame=2496 --gate
 ```
 

@@ -39,7 +39,7 @@ Everlight의 장기 목표는 **작은 선언을 합성해 게임 전체를 표�
 
 **다음 통합 검증 제안** — [기존 피격 규칙](../../tests/composition.test.ts)을 실제 플레이 입력에 연결해 한 번의 피격으로 체력이 줄고 UI와 소리가 한 번씩 반응하도록 한다. 같은 입력을 헤드리스와 화면이 있는 플레이어에서 재생해 체력과 출력 이벤트가 일치하는지 대조한다. 이 실험으로 게임 규칙과 표현을 연결하는 데 부족한 기능을 좁힐 수 있다.
 
-현재 API는 [합성 사용 가이드](../guides/language/composition.ko.md)와 [코어 사용법](../guides/architecture/core.ko.md)에서 확인한다. 패스 트레이서의 마일스톤은 [TODO](../../TODO.md), 실시간 렌더링의 세부 수용 기준은 [REALTIME](../../REALTIME.md)에서 관리한다.
+현재 API는 [합성 사용 가이드](../guides/language/composition.ko.md)와 [코어 사용법](../guides/architecture/core.ko.md)에서 확인한다. 패스 트레이서의 마일스톤은 [개발 계획](reference.ko.md), 실시간 렌더링의 세부 수용 기준은 [REALTIME](../../examples/studio/docs/REALTIME.md)에서 관리한다.
 
 ## 영역별 기능 목록
 

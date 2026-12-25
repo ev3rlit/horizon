@@ -4,7 +4,7 @@
 
 ## 무엇을 확인했나
 
-하나의 Player에서 **Rime Valley → Boreal Reach → Solace Basin**을 교체했습니다. 같은 실행 파일을 그대로 두고 외부 JSON을 추가한 뒤 Studio에서 탐색, 조명·생성기 편집, 저장, 다시 열기, Player 캡처까지 확인했습니다. [최초 명세](../../Astra-Engine-Kickoff.ko.md)의 A~D에 대응하는 재현 절차와 관측값을 기록합니다.
+하나의 Player에서 **Rime Valley → Boreal Reach → Solace Basin**을 교체했습니다. 같은 실행 파일을 그대로 두고 외부 JSON을 추가한 뒤 Studio에서 탐색, 조명·생성기 편집, 저장, 다시 열기, Player 캡처까지 확인했습니다. [최초 명세](../../examples/studio/docs/Astra-Engine-Kickoff.ko.md)의 A~D에 대응하는 재현 절차와 관측값을 기록합니다.
 
 **실기 판정은 보류합니다.** 이 환경은 GPU 장치가 없는 Linux VM입니다. 소프트웨어 경로에서 1920×800, 33.3ms 목표에 도달하지 못했습니다. Apple Silicon의 프레임 예산과 macOS·Windows의 데스크톱 검증은 남아 있습니다.
 

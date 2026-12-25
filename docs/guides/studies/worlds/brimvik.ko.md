@@ -29,7 +29,7 @@
 
 ```sh
 npm --prefix examples/studio run build:coast
-npm run build
+npm --prefix examples/studio run build
 npm --prefix examples/studio run play:coast
 ```
 

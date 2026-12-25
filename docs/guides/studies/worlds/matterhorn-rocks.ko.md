@@ -159,7 +159,7 @@ Apple M1 Max, Chrome 159.0.8154.108, 네이티브 WebGPU Metal, 역방향 깊이
 ## 실행과 재현
 
 ```sh
-npm run build
+npm --prefix examples/studio run build
 npm --prefix examples/studio run play:matterhorn-rocks
 npm --prefix examples/studio run play:matterhorn-rocks -- --bookmark=wall --paused
 npm --prefix examples/studio run play:matterhorn-rocks -- --bookmark=grain --full-scans

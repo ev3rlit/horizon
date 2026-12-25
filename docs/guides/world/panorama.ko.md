@@ -40,7 +40,7 @@ npm --prefix examples/studio run panorama -- highlands.json --bookmark=vista-1
 시점마다 **입력한 월드에 새 북마크 한 개**를 추가한다. 같은 이름으로 여러 번 저장하면 브라우저에서 파일명에 번호를 붙일 수 있다. 이전에 내려받은 파일에 누적 편집하려면 그 파일을 Studio에서 연다. `pano-1`이 이미 월드에서 사용 중이면 다음 빈 번호를 고른다. 저장 직후 창에 출력된 명령에서 파일명과 ID를 확인한다.
 
 ```sh
-npm run build
+npm --prefix examples/studio run build
 npm run player -- --open=./Everlight-panorama-01.json --bookmark=pano-1 --gate
 npm start -- --open=./Everlight-panorama-01.json --bookmark=pano-1 --gate
 ```

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite ../.. --config vite.config.ts --host 127.0.0.1",
     "check": "tsc --noEmit",
-    "build": "npm run check && vite build",
+    "build": "npm run check && vite build && npm --prefix ../.. run build:core",
     "test": "cd ../.. && tsx --test examples/studio/tests/*.test.ts examples/studio/tests/*.test.mjs",
     "demo:deformation": "cd ../.. && node examples/studio/scripts/build-deformation.mjs",
     "test:deformation:demo": "cd ../.. && npm --prefix examples/studio run demo:deformation && node examples/studio/tests/deformation-demo.mjs",

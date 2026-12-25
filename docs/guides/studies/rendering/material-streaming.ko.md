@@ -83,7 +83,7 @@ Python 3, Pillow, curl과 로컬 Chrome이 필요하다. 최초 준비는 네트
 
 ```sh
 python3 examples/studio/scripts/pbr-gallery.py
-npm run build
+npm --prefix examples/studio run build
 export NATIVE_GPU=1
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 npm --prefix examples/studio run test:pbr-gallery -- --plain

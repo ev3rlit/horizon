@@ -60,7 +60,7 @@ Apple M1 Max, Chrome 159.0.8154.108, WebGPU, DPR 1에서 [같은 프레임 0–7
 해안 로컬 자료가 없으면 [준비 절차](../worlds/brimvik.ko.md)를 먼저 따른다. 마터호른 사진도 필요하다. 측정과 보고서 생성은 저장된 측정 파일을 갱신한다.
 
 ```sh
-npm run build
+npm --prefix examples/studio run build
 export NATIVE_GPU=1
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 npm --prefix examples/studio run test:texture-budget

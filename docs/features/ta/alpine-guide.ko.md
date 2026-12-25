@@ -8,7 +8,7 @@
 
 ## 화면에서 확인하는 순서
 
-처음 실행할 때는 저장소의 [준비 절차](../../../README.md#실행)에 따라 `npm ci`와 `npm run build`를 먼저 실행한다. 한 번에 한 명령을 실행한다.
+처음 실행할 때는 저장소의 [준비 절차](../../../README.md#실행)에 따라 `npm ci`와 `npm --prefix examples/studio run build`를 먼저 실행한다. 한 번에 한 명령을 실행한다.
 
 ```sh
 npm --prefix examples/studio run play:jungfrau -- --bookmark=cushion --gate
@@ -246,7 +246,7 @@ npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --ga
 
 ```sh
 npm ci
-npm run build
+npm --prefix examples/studio run build
 npm test
 node --test examples/studio/tests/alpine-records.test.mjs examples/studio/tests/alpine-media.test.mjs
 export CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"

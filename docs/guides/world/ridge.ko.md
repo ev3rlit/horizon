@@ -19,7 +19,7 @@
 
 ```sh
 npm ci
-npm run build
+npm --prefix examples/studio run build
 npm start -- --open=./docs/references/worlds/ridge/shore-02.json --bookmark=ridge --gate
 npm run player -- --open=./docs/references/worlds/ridge/shore-01.json --bookmark=ridge --gate
 npm run player -- --open=./docs/references/worlds/ridge/grass-09.json --bookmark=ridge --gate
@@ -99,7 +99,7 @@ node examples/studio/tests/ridge-page.mjs
 [SHORE-02에서 계산한 월드](../../references/worlds/ridge/shore-02.json)의 첫 눈 위치, 주시점과 세로 화각을 그대로 두고, 모래 언덕의 바람과 아침 안개를 조절했다. [아침 사구](../../references/worlds/dune.json)에서 `ridge`, `sedge`, `cross`, `eastern` 순으로 가 보자. 시차가 크게 보이는 출발점 주변에 사초 34,551포기와 돌 1,623개를 배치했다. 물과 경사로 탈락한 후보는 뺀 수치다. 이 예제는 수면 반사와 체적 구름을 켠 비교용이다. 이 지형에서 모래가 검은 것은 화산성 해변을 참고했기 때문이다.
 
 ```sh
-npm run build
+npm --prefix examples/studio run build
 npm start -- --open=./docs/references/worlds/dune.json --gate --bookmark=ridge
 npm run player -- --open=./docs/references/worlds/dune.json --gate --bookmark=eastern
 ```

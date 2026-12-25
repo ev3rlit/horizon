@@ -65,7 +65,7 @@ Apple M1 Max, Chrome 159.0.8154.108, Metal. 정지 화면의 중앙값 / p95 단
 메모리는 밉맵을 포함한 Three.js 추적 추정치다. 전용 텍스처는 암반을 제거한 장면과의 차이로 측정했다. 장면 텍스처에는 렌더 타깃이 들어간다. CPU의 디코딩 중간 버퍼, 브라우저 캐시, 드라이버의 물리 메모리 상주량은 별도다. 서로 다른 세트를 오갈 때는 새로 읽고 디코딩하는 비용이 있다.
 
 ```sh
-npm run build
+npm --prefix examples/studio run build
 npm --prefix examples/studio run play:matterhorn-rocks -- --reactive-material --bookmark=grain --paused
 ```
 

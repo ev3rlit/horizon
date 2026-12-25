@@ -14,7 +14,7 @@
 
 **캡처 수정 단계의 Linux x64 앱(`74ed18f`)은 [소프트웨어 회귀 검사 26단계](../measurements/v0.2.0/release/verification.json)를 모두 통과했다.** 첫 단계의 순수 로직 검사 112건을 포함한다. [스크립트](../../examples/studio/scripts/verify.mjs)에 기록한 단계별 시간의 합은 1,444.0초였다. 추가 촬영과 별도 WebGPU 실험, 프로파일링은 별도로 측정했다.
 
-[초기 엔진 v0.1.1](verification.ko.md)에서 쓰던 월드 세 곳을 유지했다. 이후 Krossá Highlands, Stokksnes, Landmannalaugar를 추가했다. [각 월드](../../examples/studio/worlds)에서 시드와 경로, 조명, 렌즈, 표면 규칙을 읽는다. [최초 개발 명세](../../Astra-Engine-Kickoff.ko.md)의 Apple Silicon 목표는 1,920×800에서 p95 33.3 ms 이내다. 이 문서의 VM 결과로 그 목표를 달성했는지 판단할 수 없다.
+[초기 엔진 v0.1.1](verification.ko.md)에서 쓰던 월드 세 곳을 유지했다. 이후 Krossá Highlands, Stokksnes, Landmannalaugar를 추가했다. [각 월드](../../examples/studio/worlds)에서 시드와 경로, 조명, 렌즈, 표면 규칙을 읽는다. [최초 개발 명세](../../examples/studio/docs/Astra-Engine-Kickoff.ko.md)의 Apple Silicon 목표는 1,920×800에서 p95 33.3 ms 이내다. 이 문서의 VM 결과로 그 목표를 달성했는지 판단할 수 없다.
 
 ## 실행 조건
 

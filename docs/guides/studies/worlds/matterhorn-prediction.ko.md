@@ -52,7 +52,7 @@
 ## 재현
 
 ```sh
-npm run build
+npm --prefix examples/studio run build
 npm --prefix examples/studio run play:matterhorn-rocks -- --bookmark=turn --paused
 ```
 

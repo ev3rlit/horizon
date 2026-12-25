@@ -17,7 +17,7 @@
 
 ```sh
 npm --prefix examples/studio run scout -- examples/studio/worlds/03-krossa.json highlands.json --ceiling=820 --detail
-npm run build
+npm --prefix examples/studio run build
 npm run player -- --open=./highlands.json --bookmark=vista-1 --gate
 npm start -- --open=./highlands.json --bookmark=vista-1 --gate
 ```

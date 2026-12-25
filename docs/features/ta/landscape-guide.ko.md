@@ -10,7 +10,7 @@
 
 ```sh
 npm ci
-npm run build
+npm --prefix examples/studio run build
 npm run player -- --world=06-namib.json --gate
 npm run player -- --world=05-landmannalaugar.json --bookmark=pass --gate
 ```

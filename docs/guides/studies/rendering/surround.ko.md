@@ -12,7 +12,7 @@
 
 ```sh
 npm ci
-npm run build
+npm --prefix examples/studio run build
 npm start -- --open=./docs/references/worlds/surround-stokksnes.json --bookmark=outer --gate
 ```
 

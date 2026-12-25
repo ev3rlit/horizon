@@ -68,7 +68,7 @@ f = 240 / tan(θ / 2)
 
 ```sh
 npm ci
-npm run build
+npm --prefix examples/studio run build
 npm start -- --open=./Everlight-Sections/worlds/03-krossa-detail.json --bookmark=vista-6 --gate
 npm run player -- --open=./Everlight-Sections/worlds/cottongrass.json --bookmark=field --gate
 ```

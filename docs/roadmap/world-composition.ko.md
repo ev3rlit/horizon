@@ -1,6 +1,6 @@
 # Everlight 시네마틱 월드 개발 방향과 세션 인계
 
-2026-12-18 · 기준 월드 [Romsdalen · 강이 열리는 골짜기](../../examples/studio/worlds/08-romsdalen.json) · [기능별 TODO와 연구 자료](../../REALTIME.md)
+2026-12-18 · 기준 월드 [Romsdalen · 강이 열리는 골짜기](../../examples/studio/worlds/08-romsdalen.json) · [기능별 TODO와 연구 자료](../../examples/studio/docs/REALTIME.md)
 
 **다음 세션에서 먼저 볼 것은 계곡 전체다.** 산등성이를 넘어가는 순간 수 km 너머의 설산, 구름 그림자가 흐르는 사면, 숲과 모래톱 사이로 굽어 흐르는 강이 한눈에 들어오는 장면을 목표로 한다. 가로 320픽셀로 축소해도 산의 규모와 강의 흐름이 읽히고, 눈높이로 걸어 들어가도 그 인상이 이어져야 한다.
 
@@ -8,7 +8,7 @@
 >
 > Goalify 없이 `docs/roadmap/world-composition-prompt.ko.md`를 읽고 그 지시에 따라 「강이 열리는 골짜기」의 첫 구현과 비교 촬영을 진행해 주세요. 잔디와 고해상도 텍스처의 도움을 줄여도 실제 풍경처럼 느껴지는지 네 가지 시각 테스트로 확인하고, 실제 엔진 화면을 채팅에 보여 주세요.
 
-이 문서는 논의한 목표·관찰·기술 후보·작업 순서를 보존한다. 아래 8단계는 다음 개발을 위한 **제안**이다. 실제 구현 상태와 수용 기준은 [TODO](../../REALTIME.md)의 개별 항목과 이 문서 후반의 검증 기록을 함께 확인한다.
+이 문서는 논의한 목표·관찰·기술 후보·작업 순서를 보존한다. 아래 8단계는 다음 개발을 위한 **제안**이다. 실제 구현 상태와 수용 기준은 [TODO](../../examples/studio/docs/REALTIME.md)의 개별 항목과 이 문서 후반의 검증 기록을 함께 확인한다.
 
 ## 1. 무엇을 보고 그래픽이 대단하다고 느끼는가
 
@@ -23,7 +23,7 @@
 ### 논의가 여기까지 온 과정
 
 1. 처음에는 Unreal과 비교해 강과 지형의 경계선, 바위의 품질, 풍경 전체의 실사감이 부족했다. C++과 Three.js의 차이에 대한 질문에서 시작했다. 제품 목표는 TypeScript로 월드를 저작하고 고품질 실시간 렌더링을 제어하는 것이다. 현재 경로는 Three.js의 TSL로 GPU 프로그램을 구성하고 WebGPU와 WebGL 2에서 그린다.
-2. AAA 렌더링 과제와 논문을 [단일 TODO](../../REALTIME.md)에 기록하고, 나나이트와 같은 계열의 **가상화 지오메트리**를 진행했다. 큰 지형과 고밀도 스캔의 표현 수단을 확보했다.
+2. AAA 렌더링 과제와 논문을 [단일 TODO](../../examples/studio/docs/REALTIME.md)에 기록하고, 나나이트와 같은 계열의 **가상화 지오메트리**를 진행했다. 큰 지형과 고밀도 스캔의 표현 수단을 확보했다.
 3. 롬스달렌의 FPS, GPU 비용, 잔디 렌더링, 캐싱과 병렬 처리도 조사했다. 사용자는 현 단계에서 룩 개발을 우선하기로 했다. 비용은 기록하되 먼저 화면을 승인할 수 있는지 본다.
 4. 잔디를 꺼도 성립하는 지표를 목표로 다층 PBR과 노이즈, 30cm 자갈 변위를 진행했다. 이 과정에서 근접 재질을 고쳐도 전경의 공간 구성이 크게 달라지지 않음을 확인했다.
 5. 최종 방향은 **풍경 전체 → 중경 → 이동 중 연속성 → 근접 재질** 순으로 판단하는 것이다. 잔디를 끄는 것은 지형의 약점을 확인하기 위한 대조 조건이다. 최종 장면에서는 군락·숲·관목 등 생태계가 중요한 역할을 한다.
@@ -271,7 +271,7 @@ const valley = world({
 
 ## 6. 제안한 개발 로드맵 8단계
 
-[TODO의 P0–P8](../../REALTIME.md#개발-순서)은 기술별 도입 순서를 관리한다. 여기서는 화면을 어떤 단위로 완성할지 정한다.
+[TODO의 P0–P8](../../examples/studio/docs/REALTIME.md#개발-순서)은 기술별 도입 순서를 관리한다. 여기서는 화면을 어떤 단위로 완성할지 정한다.
 
 | 단계 | 개발 과제 | 한 단계가 끝날 때 보여 줄 결과 |
 | ---: | --- | --- |
@@ -310,7 +310,7 @@ const valley = world({
 
 **인계 기준**　2026-12-18, `/Users/danghamo/Documents/gituhb/horizon`의 `main`, HEAD `ef6758c`. 로컬의 `origin/main` 추적 참조도 같은 커밋이었다. 이후의 날씨 캐시·다층 지표·자갈·Studio·테스트와 이 인계 자료에는 **아직 커밋되지 않은 변경과 새 파일**이 있다. 같은 폴더에서 새 세션을 열고 `git status --short`로 확인한다. 커밋만 새로 체크아웃하면 아래와 같은 상태가 재현되지 않는다.
 
-이 시점의 [기능 원장](../../REALTIME.md)은 12개 분야 172개 기능 중 37개의 수용 기준을 확인했다. 미확인 135개에는 일부 구현한 기능이 포함된다. 렌더링 기반 9개, HDR 1개, 바위 재질 3개, 강물 7개, 가상화 지오메트리 17개를 확인했다. 부록은 이 시점의 목록을 보존한다. 이후 진행 상황은 TODO에서 계속 관리한다.
+이 시점의 [기능 원장](../../examples/studio/docs/REALTIME.md)은 12개 분야 172개 기능 중 37개의 수용 기준을 확인했다. 미확인 135개에는 일부 구현한 기능이 포함된다. 렌더링 기반 9개, HDR 1개, 바위 재질 3개, 강물 7개, 가상화 지오메트리 17개를 확인했다. 부록은 이 시점의 목록을 보존한다. 이후 진행 상황은 TODO에서 계속 관리한다.
 
 ### 8.1 TypeScript와 렌더링 기반
 
@@ -322,7 +322,7 @@ const valley = world({
 
 ### 8.2 가상화 지오메트리
 
-나나이트 같은 방식의 일반 명칭으로 **Virtualized Geometry**를 사용했다. 화면 오차에 맞춰 계층의 일부를 선택하고, 필요한 페이지만 상주시킨다. 미도착 영역은 부모 메시를 유지한다. [논문과 기술 발표 목록](../guides/studies/rendering/virtual-geometry-papers.json)과 [구현 기록](../../REALTIME.md)을 함께 읽는다. 앞서 별도로 요청한 후속 5개 과제는 모두 해당 범위의 수용 기준에 체크되어 있다.
+나나이트 같은 방식의 일반 명칭으로 **Virtualized Geometry**를 사용했다. 화면 오차에 맞춰 계층의 일부를 선택하고, 필요한 페이지만 상주시킨다. 미도착 영역은 부모 메시를 유지한다. [논문과 기술 발표 목록](../guides/studies/rendering/virtual-geometry-papers.json)과 [구현 기록](../../examples/studio/docs/REALTIME.md)을 함께 읽는다. 앞서 별도로 요청한 후속 5개 과제는 모두 해당 범위의 수용 기준에 체크되어 있다.
 
 | ID | 보관할 과제 | 확인 범위 |
 | --- | --- | --- |
@@ -417,7 +417,7 @@ git status --short
 git log -1 --oneline
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 export NATIVE_GPU=1
-npm run build
+npm --prefix examples/studio run build
 npm --prefix examples/studio run test:gravel
 ```
 
@@ -480,7 +480,7 @@ NODE
 ```sh
 npm run check
 npm test
-npm run build
+npm --prefix examples/studio run build
 npm --prefix examples/studio run test:shaders
 npm --prefix examples/studio run test:materials
 npm --prefix examples/studio run test:materials -- --gl
@@ -494,7 +494,7 @@ npm --prefix examples/studio run bench:river -- --playback
 
 ### 9.4 다음 작업의 시작점
 
-1. [설계](../guides/architecture/architecture.ko.md), [코어](../guides/architecture/core.ko.md), [기능별 수용 기준과 원자료](../../REALTIME.md)를 읽고 [라우마강 사진](../references/alpine/README.md)과 2절의 두 비교본을 대조한다.
+1. [설계](../guides/architecture/architecture.ko.md), [코어](../guides/architecture/core.ko.md), [기능별 수용 기준과 원자료](../../examples/studio/docs/REALTIME.md)를 읽고 [라우마강 사진](../references/alpine/README.md)과 2절의 두 비교본을 대조한다.
 2. [고산 표고](../../src/engine/alpine.ts), [지형](../../src/engine/terrain.ts), [배수](../../src/engine/drainage.ts), [바위](../../src/engine/rocks.ts), [식생](../../src/engine/sward.ts)에서 50m~3km 중경에 영향을 주는 입력을 찾는다. 원본 표고와 수동 편집을 구분한다.
 3. [날씨](../../src/three/weather.ts), [계곡 안개](../../src/three/valley-fog.ts), [조명](../../src/three/shading.ts)에서 지형·수면·반사에 일관된 대기 원근감과 구름 그림자가 적용되는지 확인한다.
 4. **기준 / 지형만 / 빛만 / 둘 다**의 네 장면을 같은 두 카메라에서 촬영한다. 이는 2절에서 조명 조건만 네 차례 바꾼 실험의 다음 단계다. 어떤 변경이 약점을 줄였는지 기록하고 이동 장면, 320px 축소본, 근접 회귀와 비용을 함께 제출한다.
@@ -513,7 +513,7 @@ npm --prefix examples/studio run bench:river -- --playback
 
 ## 부록. 2026-12-18에 논의한 기존 172개 기능 전체 목록
 
-아래는 당시 [TODO 원문](../../REALTIME.md)의 ID, 도입 단계, 기술명과 상태를 보존한 목록이다. **확인**은 해당 항목의 수용 기준을 검증한 상태다. **대기**에는 부분 구현과 미검증 항목이 함께 들어간다. 새로 제안한 4절의 기술은 이 집계와 일부 겹치므로 숫자를 더하지 않는다.
+아래는 당시 [TODO 원문](../../examples/studio/docs/REALTIME.md)의 ID, 도입 단계, 기술명과 상태를 보존한 목록이다. **확인**은 해당 항목의 수용 기준을 검증한 상태다. **대기**에는 부분 구현과 미검증 항목이 함께 들어간다. 새로 제안한 4절의 기술은 이 집계와 일부 겹치므로 숫자를 더하지 않는다.
 
 ### 01. Geometry · 지오메트리 (21)
 
