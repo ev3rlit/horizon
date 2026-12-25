@@ -213,7 +213,7 @@ npm --prefix packages/editor run test:project-acceptance
 npm --prefix packages/editor run test:project-launcher
 ```
 
-게임 패널은 다음 명령으로 검증한다. 아래의 마지막 두 명령은 독립 앱 빌드가 필요하다. [단계별 게임 패널 검증 기록](../../docs/implementation/game-authoring-panels-progress.ko.md)에 실행별 파일, 이미지와 관찰값이 있다.
+게임 패널은 다음 명령으로 검증한다. 아래의 마지막 두 명령은 독립 앱 빌드가 필요하다. [단계별 게임 패널 검증 기록](../../docs/features/composable-canvas/progress.ko.md)에 실행별 파일, 이미지와 관찰값이 있다.
 
 ```sh
 export PANELS_EVIDENCE=1
@@ -226,7 +226,7 @@ npm --prefix packages/editor run test:panel-launcher
 
 일반 Electron 시험은 `EDITOR_MODE=dev`(기본), `asar`, `standalone`을 지원한다. `EDITOR_BUILD_ROOT`에 별도 빌드 루트를 지정할 수 있다. `NATIVE_GPU=1`은 실제 GPU 사용을 검사하고 `GL=1`은 WebGL 2를 요청한다. 소프트웨어 비교는 `SOFTWARE_GPU=1 GL=1 npm --prefix packages/editor run test:production`으로 로컬 Chrome에서 실행할 수 있다. 이 테스트는 격리한 브라우저 프로필에서만 SwiftShader를 허용한다. Electron에서는 같은 두 환경 변수를 사용해 `test:electron`을 실행할 수 있으나 macOS에서 WebGL 2 장치가 제공되지 않을 수 있다. 실제 결과는 `electron.json`의 `device`나 브라우저 `report.json`에서 확인한다.
 
-`test:project-acceptance`는 독립 실행 파일과 실제 로드한 ASAR를 확인하고 YAML과 JSON을 각각 저장 후 재실행한다. 자동 시험은 OS 선택 응답만 대체한다. `NATIVE_PICKER=1 npm --prefix packages/editor run test:project-acceptance`에서는 YAML의 첫 폴더 선택을 취소한 뒤 두 번째 창에서 터미널에 출력된 임시 **Forest Lab YAML**을 선택한다. 고유 표식을 확인한 뒤 편집을 시작한다. 실행별 `artifacts/editor/project-explorer/acceptance-standalone-*/`의 `electron.json`, `yaml/`, `json/`에 실행 정보, 화면, 원본과 저장본, 별도 프로세스의 전체 선언 비교 결과가 남는다. [단계별 검증 기록](../../docs/implementation/project-explorer-progress.ko.md)에 실제 실행 환경과 실패·재시험을 기록했다.
+`test:project-acceptance`는 독립 실행 파일과 실제 로드한 ASAR를 확인하고 YAML과 JSON을 각각 저장 후 재실행한다. 자동 시험은 OS 선택 응답만 대체한다. `NATIVE_PICKER=1 npm --prefix packages/editor run test:project-acceptance`에서는 YAML의 첫 폴더 선택을 취소한 뒤 두 번째 창에서 터미널에 출력된 임시 **Forest Lab YAML**을 선택한다. 고유 표식을 확인한 뒤 편집을 시작한다. 실행별 `artifacts/editor/project-explorer/acceptance-standalone-*/`의 `electron.json`, `yaml/`, `json/`에 실행 정보, 화면, 원본과 저장본, 별도 프로세스의 전체 선언 비교 결과가 남는다. [단계별 검증 기록](../../docs/features/project-explorer/progress.ko.md)에 실제 실행 환경과 실패·재시험을 기록했다.
 
 `test:project-launcher`는 macOS에서 사용자가 여는 `Editor.command`를 직접 실행한다. 다른 플랫폼에서는 패키지의 실행 파일에 `--editor`를 전달한다. OS 폴더 응답만 대체하고 앱 계측을 끈 상태에서 숫자 입력 중 ⌘/Ctrl+S 한 번으로 저장한다. 탭 이름과 분할을 바꾼 후 정상 종료하고 재실행해 두 높이와 파일을 대조한다. 이 시험에서는 상태 표시줄의 그래픽 API를 읽는다. 어댑터와 소프트웨어 여부는 위의 `test:project-acceptance`에서 검사한다.
 
@@ -259,4 +259,4 @@ node --import tsx packages/cli/src/main.ts inspect workspace \
   --workspace --selection scene=west-guard --json
 ```
 
-설계와 검증의 기준은 [설계 헌법](../../rule/constitution.md), [개발 순서와 완료 기준](../../docs/features/spatial-editor/development.ko.md), [에디터 진행 기록](../../docs/implementation/editor-progress.ko.md)에 있다. Progressive JSON은 별도 검토 범위다.
+설계와 검증의 기준은 [설계 헌법](../../rule/constitution.md), [개발 순서와 완료 기준](../../docs/features/spatial-editor/development.ko.md), [에디터 진행 기록](../../docs/features/spatial-editor/progress.ko.md)에 있다. Progressive JSON은 별도 검토 범위다.

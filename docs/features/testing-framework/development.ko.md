@@ -2,14 +2,14 @@
 
 [피처 개요](README.md) · [제안서](proposal.ko.md) · [설계 헌법](../../../rule/constitution.md)
 
-첫 목표는 **게임과 독립적으로 작성한 기대값을 실행 결과와 대조하고, 실패한 선언의 위치를 돌려주는 것**이다. 1~2단계의 사용법은 [실행 안내](README.md), 실제 시험과 결과는 [구현 기록](../../implementation/testing-framework-progress.ko.md)에서 볼 수 있다. 3~6단계는 후속 설계다.
+첫 목표는 **게임과 독립적으로 작성한 기대값을 실행 결과와 대조하고, 실패한 선언의 위치를 돌려주는 것**이다. 1~2단계의 사용법은 [실행 안내](README.md), 실제 시험과 결과는 [구현 기록](progress.ko.md)에서 볼 수 있다. 3~6단계는 후속 설계다.
 
 ## 기존 기능과 판정의 역할
 
 | 근거 | 현재 동작 | 테스트 프레임워크가 맡는 부분 |
 | --- | --- | --- |
-| [반복 실험](../../trials.ko.md) · [실행 계획](../../../src/engine/trials/index.ts) | `trials`로 한 게임에 여러 입력과 시드를 적용한다. `compileTrials`가 관측 대상과 실행 ID를 검사한다. | 실행별 기대값, 조건을 검사할 시점과 실패 위치를 선언한다. |
-| [관측 기록](../../../src/engine/trials/capture.ts) · [결과 스키마](../../trialReport.schema.json) | 실행마다 선택한 수치, 시각, 입력 위치, 사건과 완료 여부를 기록하고 실행기를 해제한다. | 관측 누락, 예상한 거부, 미처리 오류, 기대값 불일치를 구별한다. |
+| [반복 실험](../../guides/tools/trials.ko.md) · [실행 계획](../../../src/engine/trials/index.ts) | `trials`로 한 게임에 여러 입력과 시드를 적용한다. `compileTrials`가 관측 대상과 실행 ID를 검사한다. | 실행별 기대값, 조건을 검사할 시점과 실패 위치를 선언한다. |
+| [관측 기록](../../../src/engine/trials/capture.ts) · [결과 스키마](../../schemas/trialReport.schema.json) | 실행마다 선택한 수치, 시각, 입력 위치, 사건과 완료 여부를 기록하고 실행기를 해제한다. | 관측 누락, 예상한 거부, 미처리 오류, 기대값 불일치를 구별한다. |
 | [리플레이 비교](../../../src/engine/composition/verifier.ts) · [스냅샷](../../../src/engine/composition/snapshot.ts) | `verifyReplay`는 같은 기록을 두 번 실행한다. `compareReplays`는 첫 차이의 경로와 틱을 보고한다. 스냅샷에는 난수 스트림과 예약 정보도 들어간다. | 입력 순서와 시드, 실패한 조건과 관측을 연결한다. 외부 응답 재생은 후속 범위다. |
 | [작업 분배](../../../src/engine/trials/schedule.ts) · [CLI](../../../packages/cli/src/trials.ts) | `run trials`가 실험별 결과를 선언 순서로 반환한다. 작업자 풀을 선택할 수 있다. | `run test`와 SDK가 같은 실행 계획을 사용한다. 에디터 연동은 후속 범위다. |
 

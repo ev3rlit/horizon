@@ -11,8 +11,8 @@
 | Battlefield 1 — Sinai Desert | 사막의 규모, 모래 재질, 모래바람 | [나미브](../../../worlds/06-namib.json)의 `sea`, `ripples`, `clay`를 [해안 사구](../../../worlds/04-stokksnes.json)와 비교한다. |
 | Star Wars Battlefront — Tatooine | 사암, 모래, 지형과 자연물의 일체감 | Stokksnes의 `dawn`과 `strata`에서 접점과 입도를 본다. |
 | Death Stranding | 산맥, 화산암, 이끼, 초원, 계곡 | [Krossá](../../../worlds/03-krossa.json)의 강둑과 [Landmannalaugar](../../../worlds/05-landmannalaugar.json)의 잔설을 본다. |
-| Death Stranding 2 | 초대형 지형, 지질학적 구조, 광원과 대기 | [장거리 비행](../../crossing.ko.md)에서 능선의 층과 원경 명암을 본다. |
-| Horizon Forbidden West | 바이옴, 식생, 구름, 대규모 환경 렌더링 | [황새풀 습지와 비구름](../../photo-worlds.ko.md)에서 식생과 구름 그림자를 본다. |
+| Death Stranding 2 | 초대형 지형, 지질학적 구조, 광원과 대기 | [장거리 비행](../../guides/world/crossing.ko.md)에서 능선의 층과 원경 명암을 본다. |
+| Horizon Forbidden West | 바이옴, 식생, 구름, 대규모 환경 렌더링 | [황새풀 습지와 비구름](../../guides/world/photo-worlds.ko.md)에서 식생과 구름 그림자를 본다. |
 
 검은 해안 사구에는 건조한 내륙 사막과 다른 수분·식생 조건이 있다. 해변에서 측정한 결과를 사막 전체의 검증으로 확대하지 않는다.
 

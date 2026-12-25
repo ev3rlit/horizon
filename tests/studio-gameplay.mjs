@@ -5,7 +5,7 @@ import { join } from 'node:path'
 // Exercise the exact two documents a developer can copy out of the guide.
 // The CLI runs its own process. Compare every root and cause against Studio.
 export async function gameplayCases(inspect) {
-  const guide = await readFile('docs/gameplay.ko.md', 'utf8')
+  const guide = await readFile('docs/guides/gameplay/gameplay.ko.md', 'utf8')
   const [selection, source] = guide
     .split('```yaml\n')
     .slice(1)

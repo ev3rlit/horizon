@@ -115,4 +115,4 @@ npm --prefix packages/editor run canvas -- tabs examples/vitals.library.yaml "$P
 npm --prefix packages/editor run canvas -- check "$PWD/compact.library.json"
 ```
 
-최신 재현 명령과 확인한 값은 [개발 및 인수 기록](../../docs/implementation/game-authoring-panels-progress.ko.md)에서 볼 수 있다.
+최신 재현 명령과 확인한 값은 [개발 및 인수 기록](../../docs/features/composable-canvas/progress.ko.md)에서 볼 수 있다.

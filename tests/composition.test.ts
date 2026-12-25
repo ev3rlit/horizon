@@ -101,7 +101,7 @@ test('TypeScript declarations are data and compiled plans own immutable input sn
   assert.throws(() => plan.graph.order.reverse())
   assert.deepEqual(
     gameSchema.toJSONSchema({ io: 'input' }),
-    JSON.parse(readFileSync('docs/game.schema.json', 'utf8')),
+    JSON.parse(readFileSync('docs/schemas/game.schema.json', 'utf8')),
   )
   assert.throws(() => compileGame({ ...source, exec: () => 1 }), /직렬화/)
   assert.throws(() => compileGame({ ...source, exec: 'javascript' }))

@@ -10,7 +10,7 @@
 
 ## Authoring
 
-**현재 범위** — [TypeScript로 작성한 월드](../../works/)를 JSON과 대조하고 [CLI](../../scripts/inspect-game.ts)로 YAML·JSON을 검사하고 실행한다. [실행 예제](../composition.ko.md)를 참고한다. 아래 비주얼 DSL과 언어 서버는 목표다.
+**현재 범위** — [TypeScript로 작성한 월드](../../works/)를 JSON과 대조하고 [CLI](../../scripts/inspect-game.ts)로 YAML·JSON을 검사하고 실행한다. [실행 예제](../guides/language/composition.ko.md)를 참고한다. 아래 비주얼 DSL과 언어 서버는 목표다.
 
 TypeScript, YAML, JSON, 비주얼 그래프가 같은 의미의 IR로 변환되고 같은 검증과 실행 결과를 내도록 한다.
 
@@ -71,7 +71,7 @@ every:
 
 **현재 범위** — [Studio 합성 패널](../../src/studio/CompositionPanel.tsx), [규칙 편집기](../../src/studio/RuleEditor.tsx)와 [편집 이력](../../src/studio/history.ts)이 있다. 현재 제작 도구는 React를 사용한다.
 
-Studio의 패널은 React DOM을 유지한다. 뷰포트 안에서 [게임 UI](../design/react-renderer.ko.md)를 미리 볼 때는 Player와 같은 렌더러를 사용한다. 속성 편집, 그래프 수정과 실행 취소가 같은 선언에 반영되어야 한다. 에디터 자체에 엔진 UI를 적용하는 범위는 미리보기 검증 후 정한다.
+Studio의 패널은 React DOM을 유지한다. 뷰포트 안에서 [게임 UI](../features/ui/react-renderer.ko.md)를 미리 볼 때는 Player와 같은 렌더러를 사용한다. 속성 편집, 그래프 수정과 실행 취소가 같은 선언에 반영되어야 한다. 에디터 자체에 엔진 UI를 적용하는 범위는 미리보기 검증 후 정한다.
 
 | 도메인 경로 | 기존 후보명 | 주요 기능 |
 | --- | --- | --- |

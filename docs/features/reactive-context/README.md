@@ -1,6 +1,6 @@
 # Everlight 반응형 컨텍스트와 로컬라이징
 
-[피처 목록](../README.md) · [SDK 예제](api.ko.md) · [CLI와 편집기](tools.ko.md) · [검증 결과와 재현 명령](verification.ko.md) · [성능 측정](measurements.ko.md) · [진행 기록](../../implementation/reactive-context-progress.ko.md)
+[피처 목록](../README.md) · [SDK 예제](api.ko.md) · [CLI와 편집기](tools.ko.md) · [검증 결과와 재현 명령](verification.ko.md) · [성능 측정](measurements.ko.md) · [진행 기록](progress.ko.md)
 
 **한 게임의 철검 수량을 세 화면에서 공유한다.** 언어·테마·글자 크기·음성·자막은 화면마다 다르게 설정할 수 있다. 화면 하나의 언어를 바꾸는 동안 다른 화면은 계속 같은 게임을 보여 준다.
 
@@ -57,4 +57,4 @@ npm --prefix packages/editor run build
 PRODUCTION=1 npm --prefix packages/editor run test:context
 ```
 
-브라우저 검사에는 실제 음성 클립과 Chrome이 필요하다. 실행 환경과 출력 경로는 [예제 안내](../../../examples/reactive-context/README.md)에 있다. [단계별 인수 명세](development.ko.md) · [Persistent 개발 프롬프트](../../reactive-context-development-prompt.ko.md) · [진행 기록](../../implementation/reactive-context-progress.ko.md) · [설계 헌법](../../../rule/constitution.md)
+브라우저 검사에는 실제 음성 클립과 Chrome이 필요하다. 실행 환경과 출력 경로는 [예제 안내](../../../examples/reactive-context/README.md)에 있다. [단계별 인수 명세](development.ko.md) · [Persistent 개발 프롬프트](prompt.ko.md) · [진행 기록](progress.ko.md) · [설계 헌법](../../../rule/constitution.md)

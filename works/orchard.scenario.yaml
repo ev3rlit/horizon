@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../docs/scenario.schema.json
+# yaml-language-server: $schema=../docs/schemas/scenario.schema.json
 kind: scenario
 version: 1
 clock:

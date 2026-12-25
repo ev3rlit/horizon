@@ -2,7 +2,7 @@
 
 [피처 목록](README.md) / TA Architecture
 
-Everlight에서 같은 장소를 재료, 식생, 날씨, 카메라가 각자 다르게 해석하지 않도록 좌표, 표본 간격, 시간과 원본을 공유한다. 실행 중 책임과 자원 수명은 [엔진 아키텍처](../../architecture.ko.md)를 따른다.
+Everlight에서 같은 장소를 재료, 식생, 날씨, 카메라가 각자 다르게 해석하지 않도록 좌표, 표본 간격, 시간과 원본을 공유한다. 실행 중 책임과 자원 수명은 [엔진 아키텍처](../../guides/architecture/architecture.ko.md)를 따른다.
 
 ## 제작에서 검증까지
 

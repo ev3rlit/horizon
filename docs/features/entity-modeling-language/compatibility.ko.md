@@ -1,6 +1,6 @@
 # 기존 선언의 의미와 새 실행 상태
 
-[현행 규격](../../composition.ko.md) · [리팩토링](refactoring.ko.md)
+[현행 규격](../../guides/language/composition.ko.md) · [리팩토링](refactoring.ko.md)
 
 아래 표는 리팩토링할 때 유지할 의미를 설명한다. 유지할 대상은 게임의 의미다. 하위 호환은 요구하지 않는다. API와 내부 호출부, 예제, 시험을 함께 갱신하고 구형 로더·호환 래퍼·데이터 변환기를 추가하지 않는다.
 

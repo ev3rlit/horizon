@@ -1,6 +1,6 @@
 # 선언형 집계와 반응형 질의
 
-**엔진 핵심 피처** · [피처 목록](../README.md) · [모델 질의](../entity-modeling-language/queries.ko.md) · [신호](../../signals.ko.md) · [설계 헌법](../../../rule/constitution.md)
+**엔진 핵심 피처** · [피처 목록](../README.md) · [모델 질의](../entity-modeling-language/queries.ko.md) · [신호](../../guides/language/signals.ko.md) · [설계 헌법](../../../rule/constitution.md)
 
 **어느 항로에 방어 시설을 더 배치해야 할까?** Saltwake의 마지막 웨이브에는 원본 편성 기준으로 북쪽에 8척, 남쪽에 21척이 등장한다. 총 체력은 북쪽이 1,410 HP, 남쪽이 816 HP다. 적의 수와 총 체력 중 무엇을 기준으로 삼느냐에 따라 방어 전략이 달라진다.
 

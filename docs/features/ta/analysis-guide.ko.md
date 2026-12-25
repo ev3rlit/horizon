@@ -111,7 +111,7 @@ console.log(a.slope[4], a.aspect[4], a.downstream[4], a.accumulation[4])
 
 [배치 코드](../../../src/engine/meadow.ts)는 후보 위치의 동서와 남북으로 각각 ±0.35 m 떨어진 지면을 읽는다. 지도 확대와 무관하게 표본 간격이 고정된다. 기존 조건을 통과한 포기를 제외할 확률은 `windwardThinning × smoothstep(0.02, 0.32, 노출도)`다. 두 임계값은 연출용이다. 1로 올려도 노출이 낮은 곳의 풀은 남는다. 바람에 의한 생장량이나 실제 토사 이동을 예측하지 않는다.
 
-`meadows[].windwardThinning`은 사구가 있는 월드에서만 지정한다. 기본값은 0이다. 사구 설정을 제거할 때 이 필드도 제거한다. [월드 제작](../../worlds.ko.md)에 다른 생성 매개변수가 있다.
+`meadows[].windwardThinning`은 사구가 있는 월드에서만 지정한다. 기본값은 0이다. 사구 설정을 제거할 때 이 필드도 제거한다. [월드 제작](../../guides/world/worlds.ko.md)에 다른 생성 매개변수가 있다.
 
 ## 6. 검증
 

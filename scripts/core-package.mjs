@@ -5,7 +5,7 @@ import { build } from 'esbuild'
 import { execFileSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join, resolve, posix } from 'node:path'
 
 // Pack a library with no dependency on a desktop shell or graphics API.
 const manifest = JSON.parse(await readFile('package.json', 'utf8'))
@@ -110,33 +110,33 @@ try {
     ],
   })
   for (const doc of [
-    ...standardSchemas.entries.map((entry) => entry.id + '.schema.json'),
-    'schemas.ko.md',
-    'domains.ko.md',
-    'intent.ko.md',
-    'network.ko.md',
-    'ai.ko.md',
-    'persistence.ko.md',
-    'language-server.ko.md',
-    'plugins.ko.md',
-    'gameplay.ko.md',
-    'gameplay/definition.schema.json',
-    'streaming.ko.md',
-    'trials.ko.md',
-    'units.ko.md',
-    'signals.ko.md',
-    'physics.ko.md',
-    'modeling.ko.md',
-    'scene.ko.md',
-    'audio.ko.md',
-    'vfx.ko.md',
-    'inspection.ko.md',
-    'field.ko.md',
-    'animation.ko.md',
-    'game-ui.ko.md',
-    'composition.ko.md',
-    'algebra.ko.md',
-    'time-and-data.ko.md',
+    ...standardSchemas.entries.map((entry) => 'schemas/' + entry.id + '.schema.json'),
+    'guides/language/schemas.ko.md',
+    'guides/language/domains.ko.md',
+    'guides/language/intent.ko.md',
+    'guides/gameplay/network.ko.md',
+    'guides/gameplay/ai.ko.md',
+    'guides/gameplay/persistence.ko.md',
+    'guides/tools/language-server.ko.md',
+    'guides/language/plugins.ko.md',
+    'guides/gameplay/gameplay.ko.md',
+    'schemas/gameplay/definition.schema.json',
+    'guides/gameplay/streaming.ko.md',
+    'guides/tools/trials.ko.md',
+    'guides/language/units.ko.md',
+    'guides/language/signals.ko.md',
+    'guides/gameplay/physics.ko.md',
+    'guides/presentation/modeling.ko.md',
+    'guides/presentation/scene.ko.md',
+    'guides/presentation/audio.ko.md',
+    'guides/presentation/vfx.ko.md',
+    'guides/tools/inspection.ko.md',
+    'guides/world/field.ko.md',
+    'guides/presentation/animation.ko.md',
+    'guides/presentation/game-ui.ko.md',
+    'guides/language/composition.ko.md',
+    'guides/language/algebra.ko.md',
+    'guides/language/time-and-data.ko.md',
     'features/reactive-context/api.ko.md',
     'features/metrics/api.ko.md',
     'features/declaration-api/README.md',
@@ -184,13 +184,12 @@ try {
     'vscode-languageserver-types',
     'vscode-jsonrpc',
   ])
-  const readme = await readFile('docs/core.ko.md', 'utf8')
+  // The guide becomes the package README, so its links start at the root.
+  const guides = 'docs/guides/architecture'
+  const readme = await readFile(guides + '/core.ko.md', 'utf8')
   await writeFile(
     join(root, 'README.md'),
-    readme.replace(
-      /\]\(((?:composition|time-and-data|scene)\.ko\.md|features\/declaration-api\/README\.md)\)/g,
-      '](docs/$1)',
-    ),
+    readme.replace(/\]\((\.\.?\/[^)]+)\)/g, (_, link) => '](' + posix.join(guides, link) + ')'),
   )
   execFileSync(
     process.execPath,

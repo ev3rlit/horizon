@@ -37,7 +37,7 @@
 - [Romsdalen](worlds/08-romsdalen.json)의 `stones`와 `reach`에서 젖은 자갈과 물속 바위를 확인한다. 370–405프레임의 이동 구간과 전체 721프레임 보행 경로를 구분한다.
 - [Jungfrau](worlds/07-jungfrau.json)의 `cushion`에서 미세 식생을, [Stokksnes](worlds/04-stokksnes.json)에서 해안선을, [Rime](worlds/00-rime.json)에서 구조물과 밝은 발광부를 대조한다.
 - [현장 사진](docs/references/README.md)과 동일 카메라의 변경 전후, 효과를 끈 대조군을 함께 본다. 스틸로 경계를 살피고 연속 프레임으로 떨림·잔상·전환을 확인한다. 픽셀 차이는 재현성 검사에 쓴다.
-- [기존 기준](docs/scope.ko.md)에 따라 Apple Silicon에서 내부 1920×800, 30fps의 33.3ms를 먼저 측정한다. 다음 목표는 60fps의 16.7ms와 2592×1080 고품질 미리보기다. CPU 제출, GPU 타임스탬프, 완료 대기, 실제 재생의 중앙값과 p95를 구분한다. 캡처와 성능 측정은 별도로 한다.
+- [기존 기준](docs/guides/architecture/scope.ko.md)에 따라 Apple Silicon에서 내부 1920×800, 30fps의 33.3ms를 먼저 측정한다. 다음 목표는 60fps의 16.7ms와 2592×1080 고품질 미리보기다. CPU 제출, GPU 타임스탬프, 완료 대기, 실제 재생의 중앙값과 p95를 구분한다. 캡처와 성능 측정은 별도로 한다.
 - 기본 검사에는 `npm test`와 `npm run build`를 쓴다. 장면별 GPU 회귀, 기기·브라우저·해상도·시드·옵션·표본 수와 한계를 구현 기록에 남긴다.
 
 ## 구현과 검증 기록
@@ -536,7 +536,7 @@ world.render.virtualGeometry = {
 
 ### 가상화 지오메트리와 하천 원문 및 검증 과제
 
-논문 12편, 전문서 한 장과 기술 발표·강의 5건을 `artifacts/virtual/research/`에 수집했다. `index.html`에서 검색하고 `index.json`에서 원문 주소와 SHA-256을 확인한다. 발표 자료의 페이지 번호는 PDF 기준이다. `npm run research:virtual`로 [고정한 색인](docs/virtual-geometry-papers.json)의 공개 PDF를 로컬에서 재구성하고 SHA-256을 검증한다. PDF 원문은 Git에 포함하지 않는다.
+논문 12편, 전문서 한 장과 기술 발표·강의 5건을 `artifacts/virtual/research/`에 수집했다. `index.html`에서 검색하고 `index.json`에서 원문 주소와 SHA-256을 확인한다. 발표 자료의 페이지 번호는 PDF 기준이다. `npm run research:virtual`로 [고정한 색인](docs/guides/studies/rendering/virtual-geometry-papers.json)의 공개 PDF를 로컬에서 재구성하고 SHA-256을 검증한다. PDF 원문은 Git에 포함하지 않는다.
 
 | 대상 | 출처와 공개 PDF | 적용 또는 후속 실험 |
 | --- | --- | --- |

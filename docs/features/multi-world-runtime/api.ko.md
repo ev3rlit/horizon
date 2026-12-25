@@ -1,6 +1,6 @@
 # 멀티 월드 공개 API와 실행 규약
 
-[예제 실행](README.md) · [공개 진입점](../../../src/engine/worlds/index.ts) · [전체 예제](../../../examples/multi-world-runtime/headless.mjs) · [검증 기록](../../implementation/multi-world-runtime-progress.ko.md)
+[예제 실행](README.md) · [공개 진입점](../../../src/engine/worlds/index.ts) · [전체 예제](../../../examples/multi-world-runtime/headless.mjs) · [검증 기록](progress.ko.md)
 
 ## 한 런타임에서 두 전투를 독립적으로 진행하기
 
@@ -51,7 +51,7 @@ JS
 
 | 선언 | 의미 |
 | --- | --- |
-| [WorldProject](../../worldProject.schema.json) | `version: 1`과 하나 이상의 `definitions`가 필요하다. `scenes`, `contexts`, `routes`를 선택해 넣는다. |
+| [WorldProject](../../schemas/worldProject.schema.json) | `version: 1`과 하나 이상의 `definitions`가 필요하다. `scenes`, `contexts`, `routes`를 선택해 넣는다. |
 | `WorldDefinition` | `id`와 기존 `game` 선언이 필수다. `scenes`는 배치 이름과 씬 정의의 쌍, `assets`는 허용한 에셋 ID, `context`는 해당 월드가 고정한 값이다. |
 | `deriveWorld(base, id, changes)` | `clock`과 `execution`에서 지정한 필드만 교체한다. 이전 정의는 그대로 두며 결과에 `origin.base`와 교체한 절의 이름을 남긴다. 결과를 다시 파생하거나 원본과 같이 컴파일할 수 있다. |
 | `WorldRoute` | 송신 정의의 `output`과 수신 정의의 `event`를 연결한다. `target`으로 엔티티, `field`로 단일 입력 필드를 지정한다. 전송 값은 `출력 × scale + offset`으로 변환한 뒤 `min`, `max`, `integer`와 수신 스키마를 검사한다. |
@@ -93,7 +93,7 @@ JS
 
 ## 저장, 분기와 결정론
 
-[월드 저장본](../../worldSnapshot.schema.json)은 `kind: 'everlight.world'`, `version: 1`, `profile: 'composition-v1'`을 사용한다. `snapshot(h)`는 확정된 경계에서만 호출한다. JSON 왕복 뒤에도 같은 선언과 정책으로 만든 새 런타임에 복원할 수 있다.
+[월드 저장본](../../schemas/worldSnapshot.schema.json)은 `kind: 'everlight.world'`, `version: 1`, `profile: 'composition-v1'`을 사용한다. `snapshot(h)`는 확정된 경계에서만 호출한다. JSON 왕복 뒤에도 같은 선언과 정책으로 만든 새 런타임에 복원할 수 있다.
 
 | 범위 | 저장과 복원 규약 |
 | --- | --- |
@@ -104,20 +104,20 @@ JS
 | 지원하지 않는 상태 | 사용자 정의 대수와 네이티브 프로세서가 있는 실행은 `world.unsupported`로 거절한다. 정의가 다른 저장본, 알 수 없는 버전, 불완전한 배치와 잘못된 시계는 교체 전에 차단한다. |
 
 - `fork(saved, name)`는 실행 중 또는 정지한 저장본에서 `paused` 상태의 예측 월드를 만든다. `post`와 `step`으로 평가한다. 라이브 구독, 뷰, 연결과 재개를 허용하지 않는다. 외부로 보낼 출력은 `requests(h)`에서 읽고 `dispose`로 분기를 닫는다.
-- `record(h)`는 고정 간격 실행에서 입력과 출력 요청을 기록한다. `finish()`의 `initial`과 `replay`를 `runtime.replay(initial, replay)`에 준다. [재생 명세](../../worldReplay.schema.json)의 `step`은 최초 저장 이후 소비한 틱 수다. 마지막 틱과 같은 번호는 대기 입력으로 남는다. 배치 구성이 바뀌면 기록을 무효화한다. 최대 100만 틱, 입력과 요청은 각각 65,536건이다.
+- `record(h)`는 고정 간격 실행에서 입력과 출력 요청을 기록한다. `finish()`의 `initial`과 `replay`를 `runtime.replay(initial, replay)`에 준다. [재생 명세](../../schemas/worldReplay.schema.json)의 `step`은 최초 저장 이후 소비한 틱 수다. 마지막 틱과 같은 번호는 대기 입력으로 남는다. 배치 구성이 바뀌면 기록을 무효화한다. 최대 100만 틱, 입력과 요청은 각각 65,536건이다.
 - 같은 게임 선언·시드·초기 스냅샷·입력 순서·진행 간격에서 시뮬레이션 내용과 발생한 요청을 대조한다. 녹화는 실시간 프레임 간격, 도구에서 바꾼 설정이나 여러 월드의 스케줄링 이력을 재현하지 않는다. 예측 모드와 원본의 상태가 달라질 수 있어 게임 비교에는 `snapshot.simulation`과 `requests`를 쓴다. `diffWorlds(a, b, limit = 128)`는 전체 저장본에서 경로별 차이와 잘림 여부를 반환한다.
 - `evaluateWorlds(plan, saved, jobs, { pool, signal })`의 각 작업은 `{ id, replay, access? }`다. 자체 게임 상태는 분기 안에서만 쓴다. 추가 호스트 자원의 `reads`와 `writes`가 충돌하거나 `effects`가 있으면 직렬로 실행한다. 독립 작업의 결과도 선언 순으로 조립한다. `runs`의 개별 경과와 연산 시간, 전체 `elapsedMs`를 구분한다.
 - `everlight-engine/worlds/node`의 `nodeWorldPool(n)`과 `everlight-engine/worlds/web`의 `webWorldPool(n, entry?)`는 1~16개 슬롯을 지원한다. 번들러에는 `everlight-engine/worlds/web-worker` 모듈을 별도 진입점으로 지정할 수 있다. 작업 후 `await pool.close()`를 호출한다. 게임의 일반적인 `advance`는 같은 스레드에서 실행한다.
 
 ## 도구 연결과 관측
 
-`manageWorlds(runtime)`의 `dispatch(command, source)`는 [WorldCommand](../../worldCommand.schema.json)를 검증해 `Result`를 반환한다. 관리자만 전송용 `{ id, generation }`을 현재 핸들로 해석한다. `frame()`은 월드·컨텍스트·연결·슬롯과 최근 조작을 함께 보여 준다. 슬롯과 조작 이력은 각각 최대 64건이다. `saved(slot)`으로 동결한 저장본을 읽고 `forget` 명령으로 슬롯을 해제한다.
+`manageWorlds(runtime)`의 `dispatch(command, source)`는 [WorldCommand](../../schemas/worldCommand.schema.json)를 검증해 `Result`를 반환한다. 관리자만 전송용 `{ id, generation }`을 현재 핸들로 해석한다. `frame()`은 월드·컨텍스트·연결·슬롯과 최근 조작을 함께 보여 준다. 슬롯과 조작 이력은 각각 최대 64건이다. `saved(slot)`으로 동결한 저장본을 읽고 `forget` 명령으로 슬롯을 해제한다.
 
 `inspectContext(key, h?)`는 값과 제공 범위, 상속 경로를 돌려준다. `applyContext(changes, h?)`와 `subscribeContext(h, key, fn)`을 사용한다. `profile(h)`는 최근 256건의 틱·그리기 시간 분포와 누적 횟수, 대기열·지연·폐기량·소유 버퍼 크기를 보여 준다. `ownedStateBytes`는 본체와 배치의 시뮬레이션 배열 바이트다. 전체 프로세스의 메모리 사용량은 별도로 잰다. `trace(h)`와 `diagnostics()`는 각각 최근 128건을 보관하고 `graph(h)`는 참조·쓰기·출력 의존성을 보여 준다.
 
 ## 기존 엔진과의 경계
 
-지형·환경·카메라를 합성하는 [v1 월드 문서](../../world.schema.json)와 한 스테이지를 교체하는 `Runtime.load`는 기존 형식을 유지한다. 게임 선언, 시뮬레이션, 컨텍스트와 자원 풀을 재사용했다. 월드의 씬 배치는 게임 상태의 단위다. 3D 모델과 카메라는 뷰의 표현 계층에서 다룬다. 제안서의 패키지 분리와 헌법 개정안은 채택하지 않았다.
+지형·환경·카메라를 합성하는 [v1 월드 문서](../../schemas/world.schema.json)와 한 스테이지를 교체하는 `Runtime.load`는 기존 형식을 유지한다. 게임 선언, 시뮬레이션, 컨텍스트와 자원 풀을 재사용했다. 월드의 씬 배치는 게임 상태의 단위다. 3D 모델과 카메라는 뷰의 표현 계층에서 다룬다. 제안서의 패키지 분리와 헌법 개정안은 채택하지 않았다.
 
 [헌법](../../../rule/constitution.md) 5.1절과 15.1절에 따라 전투 규칙은 기존 `component`·`guard`·`wait`·`emit`으로 구성했다. 장비에 특화된 엔진 연산은 없다. 다음 책임은 기존 연산만 사용했을 때 호출자가 별도로 구현해야 했던 부분이다.
 

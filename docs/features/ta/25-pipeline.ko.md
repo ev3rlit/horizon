@@ -6,7 +6,7 @@
 
 ## 현재 구현과 경계
 
-[표고 준비](../../../scripts/relief.mjs), [표면 가공](../../../scripts/surfaces.mjs), [스키마](../../world.schema.json)와 [생성 키](../../../src/engine/compile.ts)가 출발점이다. 아래의 외부 도구는 대안이며 필수 설치 목록은 [의존성 문서](../../dependencies.ko.md)에 따른다.
+[표고 준비](../../../scripts/relief.mjs), [표면 가공](../../../scripts/surfaces.mjs), [스키마](../../schemas/world.schema.json)와 [생성 키](../../../src/engine/compile.ts)가 출발점이다. 아래의 외부 도구는 대안이며 필수 설치 목록은 [의존성 문서](../../guides/architecture/dependencies.ko.md)에 따른다.
 
 [마스크 내보내기](../../../scripts/bake-masks.mjs)는 한 영역을 선형 16비트 PNG 7장으로 저장한다. [제작 실습](analysis-guide.ko.md)에 좌표·단위·양자화 오차와 방향 코드를 복원하는 방법을 적었다. `--tiles=3`은 전체 유역을 먼저 계산하고 이웃 1셀을 포함해 3×3으로 자른다. 따로 구운 유역 간의 유입 복구와 마스크 재가져오기는 지원하지 않는다.
 

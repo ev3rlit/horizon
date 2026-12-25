@@ -201,4 +201,4 @@ telemetry.dispose()
 | `npm run test:consumer` | 격리 설치한 패키지에서 이 문서의 TypeScript 예제와 실행 예제 확인 |
 | `npm run bench:metrics` | 같은 피해 기록을 1천·4천·1만 6천 건씩 입력하고 만료시키는 5회 측정의 중앙값 |
 
-표준 스키마는 [선언](../../metrics.schema.json), [쓰기](../../metricWrite.schema.json), [수집기](../../metricCollector.schema.json), [화면 연결](../../metricBindings.schema.json), [저장본](../../metricSnapshot.schema.json)으로 나뉜다. 배포 파일에서는 `everlight-engine/schemas/metrics.json`과 같은 경로로 읽는다. 레이블 일치, 시간 정밀도, 순환 참조, 보존 기간처럼 여러 필드를 함께 봐야 하는 검사는 컴파일 단계에서 수행한다.
+표준 스키마는 [선언](../../schemas/metrics.schema.json), [쓰기](../../schemas/metricWrite.schema.json), [수집기](../../schemas/metricCollector.schema.json), [화면 연결](../../schemas/metricBindings.schema.json), [저장본](../../schemas/metricSnapshot.schema.json)으로 나뉜다. 배포 파일에서는 `everlight-engine/schemas/metrics.json`과 같은 경로로 읽는다. 레이블 일치, 시간 정밀도, 순환 참조, 보존 기간처럼 여러 필드를 함께 봐야 하는 검사는 컴파일 단계에서 수행한다.

@@ -44,7 +44,7 @@ Declarative programming and functional composition guide every design decision. 
 
 **Object-oriented programming is optional. Composition is essential.**
 
-[Everlight 설계 헌법](rule/constitution.md)은 모든 구현과 개발 절차의 기준입니다. [게임 엔진 장기 로드맵](docs/roadmap/README.md)에서 단계별 목표와 영역별 기능을 확인할 수 있습니다.
+[문서 목차](docs/README.md)에서 가이드, 피처, 로드맵을 주제별로 찾을 수 있습니다. [Everlight 설계 헌법](rule/constitution.md)은 모든 구현과 개발 절차의 기준입니다. [게임 엔진 장기 로드맵](docs/roadmap/README.md)에서 단계별 목표와 영역별 기능을 확인할 수 있습니다.
 
 ## 함수 합성으로 만드는 세계
 
@@ -61,13 +61,13 @@ const footsteps = game(
 )
 ```
 
-[합성 사용 가이드](docs/composition.ko.md) · [11개 월드의 선언](works/) · [공유 날씨 규칙](works/weather.ts) · [YAML 게임 예제](works/expedition.compose.yaml) · [게임 스키마](docs/game.schema.json)
+[합성 사용 가이드](docs/guides/language/composition.ko.md) · [11개 월드의 선언](works/) · [공유 날씨 규칙](works/weather.ts) · [YAML 게임 예제](works/expedition.compose.yaml) · [게임 스키마](docs/schemas/game.schema.json)
 
 [선언형 공개 API](docs/features/declaration-api/README.md)에서는 같은 방을 60Hz와 30Hz로 실행하고 한쪽만 멈춰 10틱을 진행합니다. [JSON 프로젝트](examples/multi-world-runtime/room.runtime.json)와 [연산·변경·조회 예제](examples/multi-world-runtime/room.requests.json)를 SDK, CLI와 MCP에서 함께 사용할 수 있습니다.
 
 `npm run studio`에서 **I → 합성 → 최대 변화로 이동**을 선택하세요. 같은 구도에서 조명과 구름 변화를 비교하고, 시간축에 입력을 추가하거나 규칙을 편집할 수 있습니다. `npm run -s game:inspect -- --catalog`로 도구에 공개한 기능과 입력 스키마를 조회합니다.
 
-[시간과 게임 데이터 가이드](docs/time-and-data.ko.md)에서 `everlight-engine/time`의 달력과 배율 시계, `everlight-engine/game-data`의 카탈로그와 관계 조회를 다룹니다. 11개 작품의 [날씨 CSV](works/data/source/fronts.csv)와 [공통 효과 JSON](works/data/source/cycles.json)을 수정한 뒤 `npm run worlds:compose`로 다시 만듭니다. 데이터 제작에는 Go 1.26.3을 사용합니다. 완성된 월드 재생에는 Go가 필요하지 않습니다.
+[시간과 게임 데이터 가이드](docs/guides/language/time-and-data.ko.md)에서 `everlight-engine/time`의 달력과 배율 시계, `everlight-engine/game-data`의 카탈로그와 관계 조회를 다룹니다. 11개 작품의 [날씨 CSV](works/data/source/fronts.csv)와 [공통 효과 JSON](works/data/source/cycles.json)을 수정한 뒤 `npm run worlds:compose`로 다시 만듭니다. 데이터 제작에는 Go 1.26.3을 사용합니다. 완성된 월드 재생에는 Go가 필요하지 않습니다.
 
 ## 풍경과 촬영
 
@@ -97,15 +97,15 @@ const footsteps = game(
 | [Everlight CPU](docs/stills/polar-relay/winter-path.png) | 고정 카메라에서 눈과 설비를 지나는 광선을 픽셀당 64회 추적합니다. 직접광과 [두 번 이상 반사된 간접광](docs/stills/polar-relay/winter-indirect.png)을 나눠 검증합니다. |
 | [Blender Cycles](docs/stills/polar-relay/winter.png) | 같은 기지의 금속 반사와 안개 속 빛 산란을 별도로 렌더해 비교합니다. |
 
-작업등 옆 외벽에서 측정한 선형 휘도의 **30.5%**가 간접광입니다. 계단 아래는 17.1%, 전경의 눈은 5.3%입니다. [측정 위치와 계산 방법](docs/polar-relay-winter.ko.md)을 공개했습니다.
+작업등 옆 외벽에서 측정한 선형 휘도의 **30.5%**가 간접광입니다. 계단 아래는 17.1%, 전경의 눈은 5.3%입니다. [측정 위치와 계산 방법](docs/guides/studies/worlds/polar-relay-winter.ko.md)을 공개했습니다.
 
-[구도 검증용 장면](docs/polar-relay.ko.md)은 고유 메시 8개로 원본의 54개 위치를 검사합니다. [설원 장면](docs/polar-relay-winter.ko.md)은 골조를 유지하면서 계단·배관·전기함 등 설비 25종을 265곳에 배치했습니다. 원래 카메라에서 WebGL에 제출하는 삼각형은 원본 모드 920,291개, 자동 모드 213,309개입니다.
+[구도 검증용 장면](docs/guides/studies/worlds/polar-relay.ko.md)은 고유 메시 8개로 원본의 54개 위치를 검사합니다. [설원 장면](docs/guides/studies/worlds/polar-relay-winter.ko.md)은 골조를 유지하면서 계단·배관·전기함 등 설비 25종을 265곳에 배치했습니다. 원래 카메라에서 WebGL에 제출하는 삼각형은 원본 모드 920,291개, 자동 모드 213,309개입니다.
 
 ## 같은 장면을 세 가지 방식으로
 
 | 경로 | 용도 | 현재 상태 |
 | --- | --- | --- |
-| **Reference** | 카메라와 시간을 고정하고 광선 경로를 누적해 재질과 조명을 검증 | [통로 실험](docs/reference.ko.md)과 [Polar Relay](docs/polar-relay.ko.md)를 CPU로 촬영 가능 |
+| **Reference** | 카메라와 시간을 고정하고 광선 경로를 누적해 재질과 조명을 검증 | [통로 실험](docs/guides/studies/worlds/reference.ko.md)과 [Polar Relay](docs/guides/studies/worlds/polar-relay.ko.md)를 CPU로 촬영 가능 |
 | **Realtime** | Studio에서 월드를 편집하고 Player로 걷거나 촬영 | WebGPU와 WebGL 2 기반으로 실행 가능 |
 | **Cinematic** | 기준 화면에 가까운 빛을 유지하며 안정적인 영상과 공간음을 출력 | 향후 개발. 현재는 기존 실시간 경로로 시퀀스 촬영 가능 |
 
@@ -119,7 +119,7 @@ const footsteps = game(
 
 *Everlight Reference · 320 × 180 · 픽셀당 1,024표본 × 8개 시드의 선형 평균 · 동일 노출*
 
-작업등을 가린 선반 아래에 주목하세요. 전체 경로를 추적하면 벽이 밝아집니다. 64표본 대조 실험에서 바닥만 검게 바꾸자 그 부분의 평균 휘도가 **98.8%** 줄었습니다. [간접 반사 횟수별 비교와 Cycles 검증](docs/reference.ko.md)에 장면 구성과 측정 방법을 기록했습니다.
+작업등을 가린 선반 아래에 주목하세요. 전체 경로를 추적하면 벽이 밝아집니다. 64표본 대조 실험에서 바닥만 검게 바꾸자 그 부분의 평균 휘도가 **98.8%** 줄었습니다. [간접 반사 횟수별 비교와 Cycles 검증](docs/guides/studies/worlds/reference.ko.md)에 장면 구성과 측정 방법을 기록했습니다.
 
 ## 실시간으로 탐색할 수 있는 장면
 
@@ -133,7 +133,7 @@ const footsteps = game(
 
 ![같은 하중을 받은 눈과 진흙과 모래의 뒤꿈치 깊이를 비교한 WebGPU 화면](docs/stills/terrain-deformation.jpg)
 
-[`@everlight/terrain-deformation`](packages/terrain-deformation/README.md)은 접촉 면적, 힘과 지속 시간으로 지면이 얼마나 내려앉고 가장자리가 얼마나 솟을지 계산합니다. [Meridian](docs/meridian.ko.md#모래와-소리)에서는 이 높이를 보행과 WebGPU 렌더링에 함께 씁니다.
+[`@everlight/terrain-deformation`](packages/terrain-deformation/README.md)은 접촉 면적, 힘과 지속 시간으로 지면이 얼마나 내려앉고 가장자리가 얼마나 솟을지 계산합니다. [Meridian](docs/guides/studies/worlds/meridian.ko.md#모래와-소리)에서는 이 높이를 보행과 WebGPU 렌더링에 함께 씁니다.
 
 Node.js 24에서 `npm ci`를 마친 뒤 `npm run demo:deformation`을 실행하세요. WebGPU가 켜진 Chrome으로 `artifacts/terrain-deformation.html`을 열면 세 지면에 같은 힘을 가할 수 있습니다. 타이어를 선택해 드래그하고 **높이**에서 궤적의 등고선을 확인하거나 **+10초**로 복원 속도를 비교하세요.
 
@@ -165,7 +165,7 @@ npm run reference:polar:winter -- --spp=64 --jobs=5
 npm run reference:polar -- --compare-only
 ```
 
-첫 명령으로 `artifacts/reference/polar-relay/index.html`을 만들면 바로 **눈길 걷기**를 열 수 있습니다. WASD나 방향키로 걷고 드래그로 시선을 돌립니다. 두 번째 명령은 설원 장면의 빛을 CPU로 추적합니다. 마지막 명령으로 화면을 갱신한 후 **간접광 비교**에서 영역별 기여도를 확인하세요. [Blender 재현과 검사 명령](docs/polar-relay-winter.ko.md)도 정리했습니다.
+첫 명령으로 `artifacts/reference/polar-relay/index.html`을 만들면 바로 **눈길 걷기**를 열 수 있습니다. WASD나 방향키로 걷고 드래그로 시선을 돌립니다. 두 번째 명령은 설원 장면의 빛을 CPU로 추적합니다. 마지막 명령으로 화면을 갱신한 후 **간접광 비교**에서 영역별 기여도를 확인하세요. [Blender 재현과 검사 명령](docs/guides/studies/worlds/polar-relay-winter.ko.md)도 정리했습니다.
 
 ### Studio와 Player
 
@@ -183,8 +183,8 @@ npm run dev -- --world=08-romsdalen.json --bookmark=stones --gate
 ```
 
 - [첫 촬영](GUIDE.md#첫-촬영)과 [전체 실행 옵션](GUIDE.md#실행)에서 PNG 저장, 독립 실행 파일, GPU 없는 Linux 환경을 안내합니다.
-- [월드 제작](docs/worlds.ko.md)과 [독립 코어](docs/core.ko.md)에서 JSON과 TypeScript 사용법을 다룹니다. 단위 검사는 `npm test`, 타입 검사와 번들 생성은 `npm run build`입니다.
-- [렌더링 구조](docs/architecture.ko.md) · [기능별 수용 기준과 연구 자료](REALTIME.md) · [기존 실험 기록](docs/terrain-verification.ko.md) · [의존성과 자산 고지](docs/dependencies.ko.md)
+- [월드 제작](docs/guides/world/worlds.ko.md)과 [독립 코어](docs/guides/architecture/core.ko.md)에서 JSON과 TypeScript 사용법을 다룹니다. 단위 검사는 `npm test`, 타입 검사와 번들 생성은 `npm run build`입니다.
+- [렌더링 구조](docs/guides/architecture/architecture.ko.md) · [기능별 수용 기준과 연구 자료](REALTIME.md) · [기존 실험 기록](docs/records/terrain-verification.ko.md) · [의존성과 자산 고지](docs/guides/architecture/dependencies.ko.md)
 
 ### 이전 버전에서 옮기기
 

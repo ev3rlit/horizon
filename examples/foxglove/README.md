@@ -41,9 +41,9 @@ npm --prefix examples/foxglove run dev
 - [rules.ts](rules.ts)의 `encounter`는 Everlight로 컴파일한 게임 선언입니다. 60Hz 시간, 상태 전환, 이동과 타원 경계, 5개 웨이브, 체력·성장, 12종 강화, 재사용 시간, 제단, 연속 처치와 방패를 관리합니다. `volleyAI`는 일반 조준 사격과 보스의 두 가지 탄막을 고릅니다.
 - [game.ts](game.ts)는 엔진의 의존성 그래프로 이동, 생성, 추적, 공격, 수집 순서를 결정합니다. 적과 투사체의 목록, 조준, 밀어내기와 카드 추첨은 예제에서 관리합니다. 접촉은 한 틱이 끝난 지점에서 엔진의 구 충돌 검사로 판정합니다. 나무와 바위는 통과할 수 있는 장식입니다.
 - [forest.ts](forest.ts)는 엔진의 노이즈 필드로 지표 색상과 풀 밀도를 정하고 8m 정사각형 단위로 풀잎 메시를 재사용합니다. 엔진이 잔디 셰이더의 `wind`에 화면 시간(초), `fox`에 여우의 XZ 좌표(m), `atlas`에 색상과 밀도 텍스처를 전달합니다. 풀잎이 휘어지는 GLSL 코드는 [grass.ts](grass.ts)에 있습니다.
-- [PBR 재질](../../docs/scene.ko.md#pbr-재질)은 지면의 거칠기와 환경광 차폐에 같은 텍스처의 서로 다른 채널을 사용합니다. 여우와 적, 풀잎과 나무는 무광에 가깝게, 경험치 보석은 반짝이게 설정했습니다. 공격 범위와 투사체는 조명에 영향을 받지 않습니다.
-- [models.ts](models.ts)는 [Everlight 3D 모델링](../../docs/modeling.ko.md)으로 여우의 부위와 적을 선언합니다. [geometry.ts](geometry.ts)는 [Everlight 3D 씬](../../docs/scene.ko.md)으로 카메라와 조명, 숲, 캐릭터, 전투 효과를 합성합니다. 여우의 위치 신호가 카메라·태양·여우의 공통 부모를 움직이고 방향 신호가 여우를 회전시킵니다.
-- [view.ts](view.ts)는 화면 비율에 맞춰 [직교 투영](../../docs/core.ko.md#카메라-투영)의 높이를 정하고 여우의 자세와 전투 효과를 씬 상태에 씁니다. [엔진의 WebGL 어댑터](../../src/three/scene.ts)가 Three.js 객체 생성, 인스턴스 업로드, 그리기와 자원 해제를 담당합니다.
+- [PBR 재질](../../docs/guides/presentation/scene.ko.md#pbr-재질)은 지면의 거칠기와 환경광 차폐에 같은 텍스처의 서로 다른 채널을 사용합니다. 여우와 적, 풀잎과 나무는 무광에 가깝게, 경험치 보석은 반짝이게 설정했습니다. 공격 범위와 투사체는 조명에 영향을 받지 않습니다.
+- [models.ts](models.ts)는 [Everlight 3D 모델링](../../docs/guides/presentation/modeling.ko.md)으로 여우의 부위와 적을 선언합니다. [geometry.ts](geometry.ts)는 [Everlight 3D 씬](../../docs/guides/presentation/scene.ko.md)으로 카메라와 조명, 숲, 캐릭터, 전투 효과를 합성합니다. 여우의 위치 신호가 카메라·태양·여우의 공통 부모를 움직이고 방향 신호가 여우를 회전시킵니다.
+- [view.ts](view.ts)는 화면 비율에 맞춰 [직교 투영](../../docs/guides/architecture/core.ko.md#카메라-투영)의 높이를 정하고 여우의 자세와 전투 효과를 씬 상태에 씁니다. [엔진의 WebGL 어댑터](../../src/three/scene.ts)가 Three.js 객체 생성, 인스턴스 업로드, 그리기와 자원 해제를 담당합니다.
 - [presentation.ts](presentation.ts)는 엔진의 UI 바인딩, 애니메이션 클립과 VFX 곡선을 합성합니다. [main.ts](main.ts)는 DOM과 키보드·터치 입력을 연결합니다. [audio.ts](audio.ts)는 엔진 오디오 그래프에 예제의 Web Audio 음색 생성기를 연결합니다.
 
 ## 빌드와 검증

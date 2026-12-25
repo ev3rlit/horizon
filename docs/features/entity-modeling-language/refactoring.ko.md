@@ -1,6 +1,6 @@
 # EML 리팩토링 계획
 
-[Persistent 실행 프롬프트](../../entity-modeling-refactoring-prompt.ko.md) · [설계](design.ko.md) · [검증과 완료 목표](development.ko.md) · [새 상태 생성 원칙](compatibility.ko.md)
+[Persistent 실행 프롬프트](prompt.ko.md) · [설계](design.ko.md) · [검증과 완료 목표](development.ko.md) · [새 상태 생성 원칙](compatibility.ko.md)
 
 **완료 결과물은 제작자가 작성하고 실행할 수 있는 선언이다.** 구조체를 파싱하거나 저장소를 재편한 것만으로는 완료되지 않는다. 첫 번째로 [Encounter](examples/character/encounter.model.yaml)를 실행하고, 다음으로 소유권과 제약이 있는 아이템 이전을 완성한다. 최종적으로 같은 언어로 비게임플레이 사례까지 표현한다.
 

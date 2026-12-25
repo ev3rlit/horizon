@@ -30,7 +30,7 @@
 
 ## 수용 기준
 
-1. 같은 렌즈와 프레임에서 Studio, Player와 [캡처](../../capture.ko.md)의 수평선 및 화면 모서리 표적 좌표를 비교한다.
+1. 같은 렌즈와 프레임에서 Studio, Player와 [캡처](../../guides/studies/rendering/capture.ko.md)의 수평선 및 화면 모서리 표적 좌표를 비교한다.
 2. 중성 회색·설원·검은 모래를 고정 노출로 비교한다. 시선을 회전했을 때의 밝기 곡선과 클리핑 비율을 남긴다.
 
 관련 피처 · [TA-12 대기와 공간의 깊이](12-atmosphere.ko.md) · [TA-14 자연광과 간접광](14-lighting.ko.md) · [TA-22 움직이는 화면의 안정성](22-temporal.ko.md) · [TA-24 환경 구도와 공간 연출](24-composition.ko.md)

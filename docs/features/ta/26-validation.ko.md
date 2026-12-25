@@ -6,7 +6,7 @@
 
 ## 현재 구현과 경계
 
-[실험 기록](../../terrain-verification.ko.md), [원시 표본](../../measurements), [캡처](../../capture.ko.md)와 [성능 요약](../../../scripts/profile-summary.mjs)이 있다. 과거 기록은 해당 빌드와 장치에 한정한다. 패스 트레이싱과 모든 진단 뷰가 현재 제공되는 것은 아니다.
+[실험 기록](../../records/terrain-verification.ko.md), [원시 표본](../../measurements), [캡처](../../guides/studies/rendering/capture.ko.md)와 [성능 요약](../../../scripts/profile-summary.mjs)이 있다. 과거 기록은 해당 빌드와 장치에 한정한다. 패스 트레이싱과 모든 진단 뷰가 현재 제공되는 것은 아니다.
 
 [지형 분석 실습](analysis-guide.ko.md)에는 [Studio와 마스크 대조](../../measurements/ta/analysis-map.json) 및 [CPU 측정값](../../measurements/ta/analysis-cpu.json)이 있다. 지도에 표시된 숫자, 하류 방향 코드, 픽셀 변화, 지형 조회 횟수를 각각 확인한다.
 
@@ -40,7 +40,7 @@ CPU 제출, GPU 처리와 표시 간격을 별도로 기록한다. 수집할 수
 
 ## 판단 기준
 
-저장소의 [첫 실기 목표](../../scope.ko.md)는 Apple Silicon 내부 1920×800에서 33.3ms다. 비교할 때 출력 크기, 전원 조건, 샘플 수와 제외 구간을 함께 적는다. 이전 빌드 결과, 소프트웨어 렌더 또는 별도의 분석 도구 처리 시간으로 목표 달성을 판정하지 않는다.
+저장소의 [첫 실기 목표](../../guides/architecture/scope.ko.md)는 Apple Silicon 내부 1920×800에서 33.3ms다. 비교할 때 출력 크기, 전원 조건, 샘플 수와 제외 구간을 함께 적는다. 이전 빌드 결과, 소프트웨어 렌더 또는 별도의 분석 도구 처리 시간으로 목표 달성을 판정하지 않는다.
 
 ## 수용 기준
 

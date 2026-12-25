@@ -1,6 +1,6 @@
 # 반응형 컨텍스트와 로컬라이징 검증 기록
 
-[실행 예제](../../../examples/reactive-context/README.md) · [공개 API](api.ko.md) · [도구 사용법](tools.ko.md) · [실측 기록](measurements.ko.md) · [커밋별 진행 기록](../../implementation/reactive-context-progress.ko.md)
+[실행 예제](../../../examples/reactive-context/README.md) · [공개 API](api.ko.md) · [도구 사용법](tools.ko.md) · [실측 기록](measurements.ko.md) · [커밋별 진행 기록](progress.ko.md)
 
 **검증 기준은 하나의 게임에서 세 화면을 동시에 조작하는 것이다.** [인벤토리](../../../examples/reactive-context/inventory.ts)는 `Forge.count` 한 개를 구독한다. `play`, `previewEn`, `previewJa`는 같은 화면 선언과 게임을 참조한다. 편집기와 CLI는 이 게임의 예시 값을 담은 문서를 별도 사본으로 연다.
 
@@ -19,7 +19,7 @@
 3. **미리보기 2**의 세부 설정에서 English·밝게·150%를 한 번에 적용한다. 마지막 화면만 24px가 된다. 초기 상태에서 이 조작만 별도 실행한 경우에도 화면별 추가 배치 횟수는 0·0·1이고 확정은 1회다.
 4. 일시정지 중 플레이 표시 언어를 바꾼 뒤 이어서 진행한다. 장착 버튼에 둔 포커스와 게임 스냅샷은 유지된다. Enter 한 번에 `equip` 한 건이 전달된다. 표시 언어를 영어, 음성을 한국어, 자막을 일본어로 따로 두면 `Equip`에서 `鉄の剣を装備しました。`가 나온다.
 
-변경 전 [기준선](../../reactive-context-development-prompt.ko.md)은 기존 문자열 화면의 `equip` 한 건과 Impact 입력 9건(월드 시드 741)을 기록했다(`../before.json`). 발사·방어막·발사 세 번·냉각·발사 세 번 순서로 체력 100 → 75 → 50 → 25 → 0과 거절 코드 `target.shielded`, `emitter.fault`, `target.depleted`를 대조했다. 언어를 중간에 바꾼 실행의 모든 명령·사건·오류·스냅샷이 기존 실행과 일치했다.
+변경 전 [기준선](prompt.ko.md)은 기존 문자열 화면의 `equip` 한 건과 Impact 입력 9건(월드 시드 741)을 기록했다(`../before.json`). 발사·방어막·발사 세 번·냉각·발사 세 번 순서로 체력 100 → 75 → 50 → 25 → 0과 거절 코드 `target.shielded`, `emitter.fault`, `target.depleted`를 대조했다. 언어를 중간에 바꾼 실행의 모든 명령·사건·오류·스냅샷이 기존 실행과 일치했다.
 
 ## 1~9단계의 독립 판정
 
@@ -138,4 +138,4 @@ git diff --check
 - 초기 네트워크 검사는 샌드박스의 로컬 소켓 제한으로 실패했다. 루프백이 허용된 환경에서 변경 전후 모두 47건을 통과했다. 최초 소비자에서 공개 API 문서가 빠졌던 문제는 패키지에 안내서를 포함하고 설치된 문서의 코드를 실행해 확인했다.
 - `demo-match.log`의 격리본과 작업 트리 HTML 해시가 달랐다. 번들 입력 229개 중 월드·시간·투영 관련 입력 5개의 차이를 확인했다(`demo-diff.log`). 두 버전 모두 Chrome에서 검증했고 최종 데모는 두 렌더러에서 각각 검증한 작업 트리 HTML과 바이트 단위로 같다.
 - `red-software.log`는 소프트웨어 실행 요청에도 Chrome이 Metal을 선택한 초기 검사다. 실행 인자를 수정한 뒤 브라우저가 보고한 실제 장치와 2D Canvas 상태를 검사한다. 같은 Metal 결과를 두 번 넣으면 비교 검사가 실패한다.
-- `results.txt`는 초기 실패와 재시도를 포함한 실행 이력이다. `check-evidence.mjs`는 명령 종료 상태와 건수, 두 소비자와 실제 화면, 복제·저장, 성능 자료, 로그와 설치 파일의 해시를 모아 `verified.json`을 작성한다. 선별한 명령 37개가 모두 종료 코드 0이었고, 별도로 증거 파일 40개의 해시를 기록했다. 초기 비정상 종료인 `red-installed`, `demo-match`, `red-software`는 해결 근거와 함께 구분했다. 단계별 원인과 수정 커밋은 [진행 기록](../../implementation/reactive-context-progress.ko.md)에 남겼다.
+- `results.txt`는 초기 실패와 재시도를 포함한 실행 이력이다. `check-evidence.mjs`는 명령 종료 상태와 건수, 두 소비자와 실제 화면, 복제·저장, 성능 자료, 로그와 설치 파일의 해시를 모아 `verified.json`을 작성한다. 선별한 명령 37개가 모두 종료 코드 0이었고, 별도로 증거 파일 40개의 해시를 기록했다. 초기 비정상 종료인 `red-installed`, `demo-match`, `red-software`는 해결 근거와 함께 구분했다. 단계별 원인과 수정 커밋은 [진행 기록](progress.ko.md)에 남겼다.

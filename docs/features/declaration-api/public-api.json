@@ -4445,7 +4445,7 @@
     "declare": ["byIndex", "byKey", "follow", "rows"]
   },
   "everlight-engine/schemas/*.json": {
-    "asset": ["./docs/*.schema.json"]
+    "asset": ["./docs/schemas/*.schema.json"]
   },
   "everlight-engine/schemas/declaration.json": {
     "asset": ["./tools/game-data/schemas/declaration.schema.json"]

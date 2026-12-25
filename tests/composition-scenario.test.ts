@@ -68,7 +68,7 @@ test('TypeScript, YAML, JSON and the self-contained IR agree across time, relati
   }
   assert.deepEqual(
     scenarioSchema.toJSONSchema({ io: 'input' }),
-    JSON.parse(readFileSync('docs/scenario.schema.json', 'utf8')),
+    JSON.parse(readFileSync('docs/schemas/scenario.schema.json', 'utf8')),
   )
 })
 
