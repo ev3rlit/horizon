@@ -1,10 +1,15 @@
 import { timeUnit, type Seconds } from '../composition/schema.js'
 import { Duration, ParseDuration } from './go/duration.js'
 
+/** A duration in seconds, for wait, every, boost and other game times. */
 export const seconds = (value: number) => timeUnit.parse(value)
+/** A duration in minutes, stored as seconds. */
 export const minutes = (value: number) => seconds(value * 60)
+/** A duration in hours, stored as seconds. */
 export const hours = (value: number) => minutes(value * 60)
+/** A duration in milliseconds, stored as seconds. */
 export const milliseconds = (value: number) => seconds(value / 1000)
+/** A duration in microseconds, stored as seconds. This is the resolution of the game clock. */
 export const microseconds = (value: number) => seconds(value / 1e6)
 
 export type Span = string | Duration | Seconds

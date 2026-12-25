@@ -95,6 +95,7 @@ export function fromQuery(
     ...(catalogVersion && { catalogVersion }),
   })
 }
+/** Build an aggregation snapshot from the visible rows of a catalog query. */
 export function fromCatalog(
   catalog: Catalogs,
   query: CatalogQuery,

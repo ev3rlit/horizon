@@ -48,6 +48,7 @@ import { errors } from './diagnostics.js'
 import { failures } from './failures.js'
 import { shell } from './completion.js'
 import { discovery } from './discovery.js'
+import { functions } from './functions.js'
 import { declarations } from './declarations.js'
 import { recording } from './recordings.js'
 import { batchResources } from './batches.js'
@@ -80,6 +81,7 @@ export { execute } from './service.js'
 export function createRegistry(...extensions: Resource[]) {
   return new Registry(
     ...discovery,
+    functions,
     ...schemaResources,
     packages,
     shell,

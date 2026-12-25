@@ -91,8 +91,10 @@ const signature = z.strictObject({
   parameters: z.array(errorCode).max(32),
   failures: z.array(z.union([errorCode, z.strictObject({ code: errorCode, kind: errorKind })])).max(64),
 })
-/** The host binds a versioned pure numeric operation once per call site.
- * Neither executable code nor a handle to simulation state crosses the IR. */
+/** Define a custom math function that the engine lacks, such as a logarithm.
+ * Include it in algebra and pass that to compileGame. The host binds a
+ * versioned pure numeric operation once per call site. Neither executable
+ * code nor a handle to simulation state crosses the IR. */
 export function primitive<const Names extends readonly string[], S extends z.ZodType>(config: {
   id: string
   version: number
@@ -172,6 +174,8 @@ export function primitive<const Names extends readonly string[], S extends z.Zod
   return Object.freeze(Object.assign(declare, { operation }))
 }
 
+/** Combine primitives and other algebras into the set of operations given to compileGame.
+ * Duplicate ids are an error. */
 export function algebra(...members: (Primitive | Algebra)[]): Algebra {
   const index = new Map<string, Operation>()
   for (const member of members)
@@ -266,6 +270,7 @@ const convex = primitive({
       ? blendWithin(from, to, weight)
       : err(issue('math.weight', { kind: 'rejection', path: ['weight'], context: { weight } })),
 })
+/** Mix two values by a weight. A weight outside 0 to 1 is rejected. */
 export const blend = (from: Expression, to: Expression, weight: Expression) =>
   convex(null, from, to, weight)
 const sqrt = primitive({
@@ -279,8 +284,11 @@ const sqrt = primitive({
       ? err(issue('math.negativeRoot', { path: ['value'], context: { value } }))
       : canonical(Math.sqrt(value)),
 })
+/** Square root. A negative value fails with math.negativeRoot. */
 export const squareRoot = (value: Expression) => sqrt(null, value)
+/** Length of a two-dimensional vector. */
 export const magnitude = (x: Expression, y: Expression) => length2(null, x, y)
+/** Linear interpolation. An amount outside 0 to 1 extrapolates. */
 export const interpolate = (from: Expression, to: Expression, amount: Expression) =>
   mix(null, from, to, amount)
 const interval = z.strictObject({ min: z.number(), max: z.number() }).refine(finiteSpan)
@@ -298,6 +306,7 @@ const transfer = primitive({
         : interpolateRange(value, from, to),
 })
 const endpoints = ({ min, max }: Bounds) => ({ min, max })
+/** Map a value linearly from one range to another. A value outside the first range fails. */
 export const mapRange = (value: Expression, from: Bounds, to: Bounds) =>
   transfer({ from: endpoints(from), to: endpoints(to) }, value)
 const readField = primitive({
@@ -324,7 +333,9 @@ const readField = primitive({
       'field.invalid',
     ),
 })
+/** A position in a coordinate space for sampleAt. */
 export const coordinates = <S extends Space>(space: S, x: Expression, z: Expression) => ({ space, x, z })
+/** Read a spatial field at a position. A position outside the field is rejected. */
 export const sampleAt = <S extends Space>(
   field: Field<S>,
   at: { space: NoInfer<S>; x: Expression; z: Expression },

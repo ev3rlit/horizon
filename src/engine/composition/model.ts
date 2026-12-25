@@ -273,6 +273,7 @@ export function placementOf(
   return { components, fieldsOf, inheritedNames }
 }
 
+/** Every component of an entity, including those from its templates. */
 export function componentsOf(game: Game, entity: Entity) {
   return placementOf(templatesOf(game), entity, ['entities', game.entities.indexOf(entity)]).components
 }

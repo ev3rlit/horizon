@@ -60,6 +60,7 @@ function difference(left: unknown, right: unknown, path: SourcePath, tick: numbe
     }),
   )
 }
+/** Compare two replays frame by frame. The first difference is returned as replay.diverged. */
 export function compareReplays(left: Iterable<ReplayFrame>, right: Iterable<ReplayFrame>) {
   return attempt(
     () => {
@@ -93,5 +94,6 @@ export function compareReplays(left: Iterable<ReplayFrame>, right: Iterable<Repl
     'replay.invalid',
   )
 }
+/** Compile and replay a recording twice to check that the game is deterministic. */
 export const verifyReplay = (source: unknown, recording: Recording, options?: CompileOptions) =>
   compareReplays(replayFrames(source, recording, options), replayFrames(source, recording, options))

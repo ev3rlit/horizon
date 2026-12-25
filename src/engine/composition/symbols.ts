@@ -21,6 +21,7 @@ export const declares = (space: string, ...requires: string[]) => ({
   space,
   requires,
 })
+/** Mark an option as a reference to an identifier declared elsewhere. */
 export const refersTo = (space: string) => ({ kind: 'refer' as const, space })
 
 /** Attach to an identifier field with z.string().meta(symbols(...)). */

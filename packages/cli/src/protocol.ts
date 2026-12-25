@@ -122,6 +122,8 @@ export type Environment = {
   readonly plugins?: PluginRegistry
   readonly listFiles?: () => Promise<readonly string[]>
   readonly checkProject?: () => Promise<void>
+  /** Generated index of the engine's public functions, or undefined when it was never built. */
+  readonly functionIndex?: () => Promise<string | undefined>
 }
 
 /** Project host callbacks may rely on class-private state. Preserve their
@@ -146,6 +148,7 @@ export function bindEnvironment(host: Environment): Environment {
     plugins: host.plugins,
     listFiles: host.listFiles?.bind(host),
     checkProject: host.checkProject?.bind(host),
+    functionIndex: host.functionIndex?.bind(host),
   }
 }
 export function reject(

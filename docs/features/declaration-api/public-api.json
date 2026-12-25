@@ -4451,6 +4451,9 @@
     "schema": ["bundleSchema", "querySchema"],
     "declare": ["byIndex", "byKey", "follow", "rows"]
   },
+  "everlight-engine/functions.json": {
+    "asset": ["./dist/core/functions.json"]
+  },
   "everlight-engine/schemas/*.json": {
     "asset": ["./docs/schemas/*.schema.json"]
   },
@@ -4511,6 +4514,7 @@
       "Documents.commit",
       "Documents.revision",
       "Environment.checkProject",
+      "Environment.functionIndex",
       "Environment.listFiles",
       "Environment.onEvent",
       "Environment.read",

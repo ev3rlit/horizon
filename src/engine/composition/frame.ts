@@ -52,6 +52,7 @@ const channels = {
 }
 export type Channel = keyof typeof channels
 export const channel = z.enum(Object.keys(channels) as Channel[])
+/** Read one bindable setting of a rendered frame. */
 export function channelValue(frame: Settings, key: Channel) {
   return channels[key].read(frame)
 }
@@ -61,6 +62,7 @@ export const bindingSchema = z.strictObject({
   source: referenceSchema,
 })
 export type Binding = z.infer<typeof bindingSchema>
+/** Drive a rendering setting of a world, such as clouds or exposure, from a component. */
 export const bind = (channel: Channel, source: Ref): Binding => ({ kind: 'bind', channel, source })
 const score = z.strictObject({
   enabled: z.boolean().optional(),

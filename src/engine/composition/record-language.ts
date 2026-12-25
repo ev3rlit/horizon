@@ -123,42 +123,65 @@ export const programSchema = z.strictObject({
     .optional(),
 })
 export type Program = z.infer<typeof programSchema>
+/** Read a local name or a state path. */
 export const read = (path: string): Value => ({ read: path })
+/** Call a built-in operation of the record language by name. */
 export const op = (op: string, ...args: Value[]): Value => ({ op, args })
+/** Build a record from named values. */
 export const fields = (fields: Record<string, Value>): Value => ({ fields })
+/** Evaluate a named view of the program. */
 export const view = (view: string, input: Value = null): Value => ({ view, input })
+/** Name a value for use inside the body. */
 export const letIn = (name: string, value: Value, body: Value): Value => ({ let: name, value, in: body })
+/** Low-level form of filter, map, find and the other selections. Prefer where and project. */
 export const select = (select: Selection, from: Value, as: string, by: Value): Value => ({
   select,
   from,
   as,
   by,
 })
+/** One of two values by a condition. */
 export const choose = (condition: Value, yes: Value, no: Value) => op('choose', condition, yes, no)
+/** Read nested keys of a value. A missing key gives undefined, unlike lookup. */
 export const get = (value: Value, ...keys: Value[]) =>
   keys.reduce<Value>((v, k) => op('get', v, k), value)
+/** True when two values are identical. */
 export const eq = (a: Value, b: Value) => op('eq', a, b)
+/** Logical negation. */
 export const not = (condition: Value) => op('not', condition)
+/** True when every value holds. */
 export const all = (...args: Value[]) => op('all', ...args)
+/** True when any value holds. */
 export const any = (...args: Value[]) => op('any', ...args)
+/** Run effects by a condition, with an optional else branch. */
 export const when = (when: Value, then: Effect[], otherwise: Effect[] = []): Effect => ({
   when,
   then,
   otherwise,
 })
+/** Run effects for every item of a list. */
 export const each = (each: Value, as: string, ...body: Effect[]): Effect => ({ each, as, do: body })
+/** Name a value for the effects that follow. */
 export const bind = (bind: string, value: Value): Effect => ({ bind, value })
+/** Replace a state column. */
 export const set = (set: string, value: Value): Effect => ({ set, value })
+/** Change some columns of a row in a table. */
 export const patch = (table: string, row: Value, patch: Record<string, Value>): Effect => ({
   table,
   row,
   patch,
 })
+/** Append a row to a table. */
 export const insert = (insert: string, row: Value): Effect => ({ insert, row })
+/** Remove a row from a table. */
 export const remove = (remove: string, row: Value): Effect => ({ remove, row })
+/** Call a host command declared with port. */
 export const invoke = (invoke: string, ...args: Value[]): Effect => ({ invoke, args })
+/** Call a host command and name its result. */
 export const capture = (as: string, invoke: string, ...args: Value[]): Effect => ({ invoke, args, as })
+/** Send an output to the host. */
 export const emit = (emit: string, value: Value): Effect => ({ emit, value })
+/** Name a group of effects so that replaceStage can change it. */
 export const stage = (stage: string, ...effects: Effect[]): Effect => ({ stage, do: effects })
 
 /** Replace exactly one sibling stage. The resulting list can be edited again

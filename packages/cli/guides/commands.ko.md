@@ -39,6 +39,20 @@ everlight help set feature
 
 요청을 생성하는 도구에는 `command` 스키마를, 일반 JSON 응답을 읽는 도구에는 `response` 스키마를 제공한다. 두 선택자를 생략하면 공통 형식만 받는다. `--verb`와 `--resource`를 함께 지정하면 해당 동작의 식별자·인자·세션 조건과 성공 결과가 반영된다. 실패 응답에는 코어 오류와 선택적인 원문 위치·관찰 결과가 들어간다. NDJSON으로 구독할 때는 줄마다 `session-event`를 사용한다.
 
+### 엔진 함수 찾기
+
+`function`은 TypeScript에서 가져다 쓰는 엔진 함수다. 빌드할 때 소스에서 만든 목록을 읽으므로 설치한 엔진에 실제로 있는 함수만 나온다.
+
+```sh
+everlight get functions
+everlight get functions --module composition
+everlight find function 'spawn entity' --module composition --limit 5
+everlight find function --returns Condition --accepts Expression --module composition
+everlight describe function spawn,despawn --json
+```
+
+`get`은 모듈 목록이나 한 모듈의 이름을, `find`는 시그니처와 설명 첫 문장을 보여 준다. `describe`는 관련 타입, 실제 호출 예, 다른 공개 경로와 소스 위치까지 보여 준다. 설명은 영어이므로 영어로 검색한다. 이름이 같은 함수가 여러 모듈에 있으면 모두 나오며 `composition#sequence`처럼 모듈을 붙여 하나를 고른다.
+
 ### 저장 전에 옵션 조합 검사하기
 
 입력 파일을 열지 않고 명령을 저장할 때도 옵션 사이의 조건을 검사한다. 예를 들어 `convert`에는 `--to`가 필요하고, 두 수치를 더하는 `sum`에는 `--with`가 필요하다. `f32le` 바이너리를 읽는 명령에는 `--sample-rate`와 `--channels`를 둘 다 지정한다.

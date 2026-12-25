@@ -20,6 +20,8 @@ export interface Port {
   open(get: Getter): (...args: unknown[]) => unknown
 }
 export type Ports = Record<string, Port>
+/** Declare a host function that record programs can invoke, with what it reads, writes and
+ * emits. */
 export function port<T extends unknown[]>(
   kind: Port['kind'],
   dependencies: Partial<ProcessorDependencies>,

@@ -17,6 +17,7 @@ type BatchPart = Part<EventBatch | EventMessage>
 // Only batches detached and frozen here are safe to link once. A JSON
 // document supplied by an editor can change between two submissions.
 const verified = new WeakSet<EventBatch>()
+/** One event for batch, without a time. */
 export function message(event: string, value: EventValue = 1, entity?: string): EventMessage {
   return entity === undefined ? { event, value } : { event, value, entity }
 }
@@ -44,6 +45,7 @@ export function cues(at: Seconds, ...parts: BatchPart[]): GameInput[] {
   return batch(...parts).items.map((input) => ({ ...input, at }))
 }
 
+/** Like batch, but accepts Result parts and returns errors as data. */
 export const batchResult = (...parts: ResultPart<EventMessage | EventBatch>[]) =>
   withParts(parts, (items) => batch(items))
 

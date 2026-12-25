@@ -31,6 +31,7 @@ export const errorSchema: z.ZodType<EngineIssue> = z.lazy(() =>
     cause: errorSchema.optional(),
   }),
 )
+/** Schema of a Result whose value has the given schema. */
 export const resultSchema = <S extends z.ZodType>(value: S) =>
   z.discriminatedUnion('ok', [
     z.strictObject({ ok: z.literal(true), value }),
@@ -53,6 +54,7 @@ export function readIssue(input: unknown): EngineIssue {
   verified.add(data)
   return data
 }
+/** Create structured error data from a code. */
 export function issue(code: string, details: Details = {}): EngineIssue {
   const fields = Object.getOwnPropertyDescriptors(details)
   Reflect.deleteProperty(fields, 'code')
@@ -85,18 +87,23 @@ export function errorDetails(problem: EngineIssue): ErrorDetails | undefined {
   projections.set(checked, data)
   return data
 }
+/** A successful Result. */
 export const ok = <T>(value: T): Success<T> => Object.freeze({ ok: true, value })
+/** A failed Result. */
 export const err = (error: EngineIssue): Failure => Object.freeze({ ok: false, error: readIssue(error) })
+/** Change the value of a success and pass a failure through. */
 export const map =
   <T, U>(f: (item: T) => U) =>
   (input: Result<T>): Result<U> =>
     input.ok ? ok(f(input.value)) : input
+/** Continue with a function that itself returns a Result. A failure passes through. */
 export const flatMap =
   <T, U>(f: (item: T) => Result<U>) =>
   (input: Result<T>): Result<U> =>
     input.ok ? f(input.value) : input
 
 type Fn<A, B> = (a: A) => B
+/** Pass a value through functions from left to right. */
 export function pipe<A>(value: A): A
 export function pipe<A, B>(value: A, ab: Fn<A, B>): B
 export function pipe<A, B, C>(value: A, ab: Fn<A, B>, bc: Fn<B, C>): C
@@ -113,6 +120,7 @@ export function pipe<A, B, C, D, E, F>(
 export function pipe(value: unknown, ...steps: ((v: never) => unknown)[]) {
   return steps.reduce<unknown>((v, step) => step(v as never), value)
 }
+/** Whether an error has this code and, if given, this kind. */
 export function matchError<T extends Pick<EngineIssue, 'code' | 'kind'>>(
   error: T,
   selector: string | ErrorSelector,
@@ -195,6 +203,7 @@ export function schemaIssue(error: z.ZodError, prefix: SourcePath = []): EngineI
     context: { issues, ...(omittedIssues > 0 && { totalIssues, omittedIssues }) },
   })
 }
+/** Convert anything thrown into error data. */
 export function asIssue(
   error: unknown,
   phase: ErrorPhase = 'runtime',
@@ -232,6 +241,7 @@ export function asIssue(
   }
   return issue(code, { phase, message: code })
 }
+/** Run a function and return what it throws as a failed Result. */
 export function attempt<T>(
   run: () => T,
   phase: ErrorPhase = 'runtime',

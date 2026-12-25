@@ -48,9 +48,12 @@ export function numeric(...parts: Part<AttributePart>[]): NumericType {
   return schema
 }
 
+/** A named field of a struct. */
 export const property = (id: string, schema: ValueType) => ({ kind: 'property' as const, id, schema })
+/** A condition that every value of the struct must satisfy. */
 export const constraint = (condition: Condition) => ({ kind: 'constraint' as const, condition })
 type Member = ReturnType<typeof property> | ReturnType<typeof constraint>
+/** A data type with named fields and constraints. Use it as the schema of a component. */
 export function struct(...parts: Part<Member>[]): Extract<ValueType, { type: 'struct' }> {
   const fields = new Map<string, ValueType>()
   const definitions = new Map<string, SourcePath>()

@@ -41,7 +41,8 @@
     "smoke": "node tests/smoke.mjs",
     "format": "prettier --write src tests desktop worlds scripts examples vite.config.ts tsconfig*.json",
     "bench": "node tests/bench.mjs",
-    "build:core": "tsc -p tsconfig.core.json",
+    "build:core": "tsc -p tsconfig.core.json && npm run build:functions",
+    "build:functions": "node --import tsx packages/capability/src/main.ts",
     "sample": "npm run build:core && node examples/headless.mjs",
     "smoke:gpu": "node tests/smoke.mjs --browser",
     "schema": "npm run build:core && node scripts/schema.mjs",
@@ -70,7 +71,8 @@
     "test:network:browser": "node --import tsx tests/network-browser.mjs",
     "test:persistence:browser": "node tests/persistence-browser.mjs",
     "test:streaming:browser": "node --import tsx tests/streaming-browser.mjs",
-    "check:public-api": "node scripts/public-api.mjs",
+    "test:functions": "node --import tsx --test packages/capability/tests/*.test.ts",
+    "check:public-api": "node --import tsx scripts/check-public-api.mjs",
     "bench:declaration": "npm run build:core && node --expose-gc tests/multi-world-declaration-bench.mjs",
     "test:declaration": "npm run build:core && npm --prefix packages/cli run build && node --import tsx --test tests/multi-world-declaration*.test.ts && node --import tsx tests/multi-world-interfaces.mjs",
     "test:world-runtime": "node --import tsx --test tests/multi-world*.test.ts",
@@ -556,6 +558,7 @@
       "types": "./dist/core/game-data/index.d.ts",
       "import": "./dist/core/game-data/index.js"
     },
+    "./functions.json": "./dist/core/functions.json",
     "./schemas/*.json": "./docs/schemas/*.schema.json",
     "./schemas/declaration.json": "./tools/game-data/schemas/declaration.schema.json",
     "./data/catalog.json": "./works/data/catalog.json"

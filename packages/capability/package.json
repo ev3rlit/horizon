@@ -1,0 +1,12 @@
+{
+  "name": "@everlight/capability",
+  "version": "0.1.0",
+  "description": "Derives the searchable index of public Everlight functions from TypeScript sources",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "node --import tsx --test tests/*.test.ts"
+  }
+}

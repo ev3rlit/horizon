@@ -35,6 +35,7 @@
     "src",
     "works",
     "tests",
+    "evals",
     "examples/metrics/*.ts",
     "examples/reactive-context/*.ts",
     "scripts/compose-worlds.ts",

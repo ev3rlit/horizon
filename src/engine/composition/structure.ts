@@ -58,36 +58,45 @@ export type EditReport = Readonly<{
   despawned: string[]
   cancelledWaits: number
 }>
+/** Reject the whole edit when the structure has changed since this revision. */
 export const atRevision = (revision: number): StructuralChange => ({ kind: 'atRevision', revision })
+/** Reject the whole edit unless this relation link already exists. */
 export const requireLink = (id: string, relation: string, to: string): StructuralChange => ({
   kind: 'requireLink',
   id,
   relation,
   to,
 })
+/** Let a system start without any matching entity, for games that spawn them later. */
 export const dynamic = (system: System): System => ({ ...system, allowEmpty: true })
+/** Add an entity to a running game through edit. */
 export const spawn = (entity: Entity): StructuralChange => ({ kind: 'spawn', entity })
 /** Replace one non-numeric field in the same candidate as the other edits. */
 export const store = (
   target: StoredChange['target'],
   value: StoredChange['value'],
 ): StructuralChange => ({ kind: 'store', target, value })
+/** Remove an entity from a running game through edit. */
 export const despawn = (id: string): StructuralChange => ({ kind: 'despawn', id })
+/** Add a component to an entity of a running game. */
 export const attach = (id: string, component: Component): StructuralChange => ({
   kind: 'attach',
   id,
   component,
 })
+/** Remove a component from an entity of a running game. */
 export const detach = (id: string, component: string): StructuralChange => ({
   kind: 'detach',
   id,
   component,
 })
+/** Add a relation link in a running game. */
 export const connect = (id: string, relation: Relation): StructuralChange => ({
   kind: 'connect',
   id,
   relation,
 })
+/** Remove a relation link in a running game. */
 export const disconnect = (
   id: string,
   relation: string,
@@ -100,12 +109,14 @@ export const disconnect = (
   ...(to !== undefined && { to }),
   ...(ifPresent && { ifPresent }),
 })
+/** Change the fields of an existing relation link. */
 export const updateLink = (
   id: string,
   relation: string,
   to: string,
   fields: NonNullable<Relation['fields']>,
 ): StructuralChange => ({ kind: 'updateLink', id, relation, to, fields })
+/** Combine structural edits into one batch that is applied together. */
 export function changes(...parts: Part<StructuralChange>[]): readonly StructuralChange[] {
   const batch = parts.flat()
   checkTree(batch)

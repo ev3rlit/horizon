@@ -237,6 +237,7 @@ export interface GamePlan
   restore(snapshot: unknown, observers?: Observers): Simulation
   tryRestore(snapshot: unknown, observers?: Observers): ReturnType<typeof restoreGameResult>
 }
+/** Resume a simulation from a snapshot. Pass the same custom algebra that compiled it. */
 export function restoreGame(
   snapshot: unknown,
   observers: Observers = {},
@@ -251,8 +252,10 @@ export function restoreGame(
   )
   return Simulation.from(layout, saved, observers, linkProcessors(layout, options.processors))
 }
+/** Like restoreGame, but returns errors as data. */
 export const restoreGameResult = (snapshot: unknown, observers?: Observers, options?: CompileOptions) =>
   attempt(() => restoreGame(snapshot, observers, options), 'validation', 'snapshot.invalid')
+/** Like compileGame, but returns errors as data. */
 export const compileGameResult = (source: unknown, options?: CompileOptions) =>
   attempt(() => compileGame(source, options), 'compile', 'composition.invalid')
 function gameIR(source: unknown) {
@@ -262,6 +265,8 @@ function gameIR(source: unknown) {
 function registry(options: CompileOptions) {
   return options.algebra ? algebra(standardAlgebra, options.algebra) : standardAlgebra
 }
+/** Check a game declaration and build its execution plan. Start a run with plan.create. Pass
+ * custom primitives as the algebra option. */
 export function compileGame(source: unknown, options: CompileOptions = {}): GamePlan {
   return gamePlan(
     linkGame(

@@ -1,6 +1,17 @@
 import { constants, watchFile, unwatchFile } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
-import { link, lstat, open, readdir, realpath, rename, stat, unlink } from 'node:fs/promises'
+import {
+  link,
+  lstat,
+  open,
+  readdir,
+  readFile as readText,
+  realpath,
+  rename,
+  stat,
+  unlink,
+} from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { asIssue, EngineFault, issue } from './core.js'
 import { nodeWorkers } from './core-node.js'
@@ -224,6 +235,23 @@ function subscribe(base: string, file: string) {
   }
 }
 
+/** Prefer the engine the project itself resolves, including the engine
+ * repository, then the engine installed with this CLI. */
+async function readFunctionIndex(base: string) {
+  for (const from of [join(base, 'package.json'), import.meta.url]) {
+    try {
+      return await readText(createRequire(from).resolve('everlight-engine/functions.json'), 'utf8')
+    } catch (error) {
+      if (
+        !['MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED', 'ENOENT'].some((code) =>
+          hasCode(error, code),
+        )
+      )
+        throw error
+    }
+  }
+}
+
 export function localEnvironment(
   project = '.',
   options: Partial<
@@ -270,6 +298,7 @@ export function localEnvironment(
     trialPool: nodeWorkers,
     ...host,
     subscribeFile: (file) => subscribe(base, file),
+    functionIndex: () => readFunctionIndex(base),
     async listFiles() {
       const entries = await readdir(base, { withFileTypes: true })
       return entries.filter((entry) => entry.isFile()).map((entry) => entry.name)

@@ -27,22 +27,30 @@ import type { Bounds, Condition, Effect, Expression, Location } from './schema.j
 // Names for common compositions. Each expands to existing nodes, so saved
 // games, editors and the compiler need no knowledge of this module.
 
+/** Difference of two expressions. */
 export const subtract = (left: Expression, right: Expression) => add(left, multiply(-1, right))
+/** The value with its sign reversed. */
 export const negate = (value: Expression) => multiply(-1, value)
+/** The value without its sign. */
 export const absolute = (value: Expression) => maximum(value, negate(value))
+/** Limit a value to a range. Use bounds on a component to limit every write to it. */
 export const clampTo = (value: Expression, { min, max }: Bounds) => minimum(max, maximum(min, value))
 
+/** True when value is less than or equal to max. */
 export const atMost = (value: Expression, max: Expression) => not(above(value, max))
 /** Exactly one of the two holds. */
 export const xor = (left: Condition, right: Condition) =>
   or(and(left, not(right)), and(not(left), right))
+/** True when no condition holds. */
 export const none = (...conditions: Part<Condition>[]) => not(or(...conditions))
 
+/** Run the effects only if the condition does not hold. */
 export const unless = (condition: Condition, ...effects: Part<Effect>[]) =>
   guard(not(condition), ...effects)
 
 type Case = Extract<Effect, { kind: 'guard' }>
 export type Otherwise = { readonly kind: 'otherwise'; readonly effects: Effect[] }
+/** The last case of match, run when no guard holds. */
 export const otherwise = (...effects: Part<Effect>[]): Otherwise => ({
   kind: 'otherwise',
   effects: effects.flat(),
@@ -90,7 +98,9 @@ export const easeIn = (progress: Expression) => {
   const t = clampTo(progress, unit)
   return multiply(t, t)
 }
+/** Progress that starts fast and slows down near 1. */
 export const easeOut = (progress: Expression) => subtract(1, easeIn(subtract(1, progress)))
+/** Progress that starts and ends slowly. */
 export const smoothstep = (progress: Expression) => {
   const t = clampTo(progress, unit)
   return multiply(multiply(t, t), subtract(3, multiply(2, t)))

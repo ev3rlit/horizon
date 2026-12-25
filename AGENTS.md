@@ -15,6 +15,21 @@
 
 작업을 시작하기 전에 [결정 이력](docs/records/history.ko.md)을 읽는다. 렌더링 제안서의 성격, 기존 실시간 렌더러와 Studio의 위치, 호환성 범위, 지원할 그래픽 API, 폴더 구조와 커밋 방식이 정리돼 있다. **여기에 있는 결정은 사용자에게 다시 묻지 않는다.** 사용자가 새로 결정하거나 기존 결정을 바꾸면 같은 작업에서 이력을 갱신한다.
 
+## 엔진 함수 찾기
+
+기능을 구현하기 전에 엔진에 이미 있는 함수를 조회한다. 목록은 빌드할 때 소스에서 자동으로 만들어지므로 소스 전체를 검색하기 전에 먼저 사용한다. 저장소 루트에서 실행한다.
+
+```bash
+# 낱말로 찾기. 설명이 영어이므로 영어로 검색한다
+node --import tsx packages/cli/src/main.ts find function "spawn entity" --module composition
+# 시그니처, 관련 타입, 실제 사용 예. 이름을 쉼표로 이어 한 번에 조회한다
+node --import tsx packages/cli/src/main.ts describe function spawn,despawn
+# 모듈에 있는 함수 이름 전체. --module을 빼면 모듈 목록이 나온다
+node --import tsx packages/cli/src/main.ts get function --module composition
+```
+
+게임 규칙은 `composition`부터 찾는다. 이름을 고르면 `describe`로 사용 예까지 확인하고, 그래도 부족할 때 소스와 테스트를 연다. 목록이 없거나 함수를 추가·수정했으면 `npm run build:core`로 다시 만든다. 공개 함수를 추가할 때는 용도와 타입에 드러나지 않는 제약을 함수 바로 위의 JSDoc에 영어 한두 문장으로 쓴다.
+
 ## README
 
 README에서는 엔진 이름 바로 아래에 헌법 제18장의 영문 다섯 문구를 원문 순서대로 배치한다. 이어서 제18장의 [Engine Philosophy](README.md#engine-philosophy)와 제2장의 [Core Paradigms](README.md#core-paradigms)를 영어로 싣는다.

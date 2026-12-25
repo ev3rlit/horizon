@@ -20,6 +20,7 @@ export type Result<T> = ResultBase &
     | { readonly status: 'Succeeded'; readonly value: T }
     | { readonly status: 'Rejected' | 'Error'; readonly value?: never }
   )
+/** Error thrown to fail or reject a record command. */
 export class CommandError extends Error {
   constructor(
     readonly code: string,

@@ -56,6 +56,7 @@ export function withParts<T, U>(
   )
 }
 
+/** Like compose, but accepts Result parts and returns the errors as data. */
 export function composeResult<const T extends readonly unknown[]>(
   ...parts: T
 ): Result<readonly Resolved<Member<T[number]>>[]> {

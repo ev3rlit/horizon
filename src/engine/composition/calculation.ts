@@ -19,6 +19,7 @@ import { canonical } from '../interval.js'
 import type { Count, Invoke, Location, Condition, Expression, EventValue, EventField } from './schema.js'
 
 export const clock = '$time'
+/** Error in a game declaration, with the path of the cause. */
 export class CompositionError extends EngineFault {
   constructor(
     path: Path,
