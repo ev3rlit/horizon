@@ -108,8 +108,25 @@ TypeScript에서는 `functions({ critical: partial(damage, 3) })`를 `game(...)`
 `choose(조건, 참일 때의 값, 거짓일 때의 값)`은 수식입니다. 파생 값, 효과의 값, 질의의 정렬 기준처럼 수식을 적는 모든 자리에서 사용합니다. 실행할 효과를 고르는 `guard`, `match`와 달리 값만 고릅니다.
 
 ```js
-derive('tier', choose(above(ref('hp'), 60), 3, choose(above(ref('hp'), 20), 2, 1)))
-set('ratio', choose(equals(ref('total'), 0), 0, divide(ref('done'), ref('total'))))
+import assert from 'node:assert/strict'
+import {
+  above, choose, compileGame, component, derive, divide, entity, equals, event, game, payload, ref, set, when,
+} from 'everlight-engine/composition'
+
+const world = compileGame(game(entity('Hero',
+  component('hp', 100), component('done', 3), component('total', 0),
+  derive('tier', choose(above(ref('hp'), 60), 3, choose(above(ref('hp'), 20), 2, 1))),
+  derive('ratio', choose(equals(ref('total'), 0), 0, divide(ref('done'), ref('total')))),
+  when(event('hp'), set('hp', payload())),
+  when(event('total'), set('total', payload())),
+))).create()
+
+assert.equal(world.read(ref('Hero', 'tier')), 3)
+assert.equal(world.read(ref('Hero', 'ratio')), 0)
+world.send('hp', 50)
+world.send('total', 4)
+assert.equal(world.read(ref('Hero', 'tier')), 2)
+assert.equal(world.read(ref('Hero', 'ratio')), 0.75)
 ```
 
 ```json
@@ -124,9 +141,21 @@ set('ratio', choose(equals(ref('total'), 0), 0, divide(ref('done'), ref('total')
 난수는 `withValue`로 이름을 붙여야만 얻을 수 있습니다. 블록에 들어갈 때 한 번 뽑으며, 이름을 여러 번 읽거나 `wait` 뒤에 읽어도 같은 값입니다. 수식 안에는 직접 적을 수 없어서 파생 값이나 함수 인수에서 모르는 사이에 다시 뽑히지 않습니다.
 
 ```js
-withValue('damage', randomInteger(8, 12),
-  increment('hp', negate(local('damage'))),
-  emit('hit', local('damage')))
+import assert from 'node:assert/strict'
+import {
+  compileGame, component, emit, entity, event, game, increment, local, negate, randomInteger, ref, when, withValue,
+} from 'everlight-engine/composition'
+
+const world = compileGame(game(entity('Hero', component('hp', 100),
+  when(event('attack'), withValue('damage', randomInteger(8, 12),
+    increment('hp', negate(local('damage'))),
+    emit('hit', local('damage')),
+  )),
+))).create({ seed: 7 })
+
+const [hit] = world.send('attack')
+assert.ok(hit.value >= 8 && hit.value <= 12)
+assert.equal(world.read(ref('Hero', 'hp')), 100 - hit.value)
 ```
 
 | 함수 | 결과 |
@@ -137,10 +166,22 @@ withValue('damage', randomInteger(8, 12),
 | `withWeighted(이름, [weight(1, 10), weight(2, 30)], ...effects)` | 가중치에 따라 고른 값에 이름을 붙입니다. |
 
 ```js
-weighted(
-  weight(70, emit('common', 1)),
-  weight(25, [increment('gold', 5), emit('rare', 1)]),
-  weight(5, emit('legend', 1)))
+import assert from 'node:assert/strict'
+import {
+  compileGame, component, emit, entity, event, game, increment, weight, weighted, when,
+} from 'everlight-engine/composition'
+
+const world = compileGame(game(entity('Chest', component('gold', 0),
+  when(event('open'), weighted(
+    weight(70, emit('common', 1)),
+    weight(25, [increment('gold', 5), emit('rare', 1)]),
+    weight(5, emit('legend', 1)),
+  )),
+))).create({ seed: 7 })
+
+const found = Array.from({ length: 1000 }, () => world.send('open')[0].name)
+assert.ok(found.filter((name) => name === 'common').length > 600)
+assert.ok(found.filter((name) => name === 'legend').length < 100)
 ```
 
 - 범위와 가중치에는 수식을 적을 수 있습니다. 가중치는 다른 항목과의 비율이며 합이 100일 필요는 없습니다. 효과가 여럿이면 배열로 묶고, 적은 순서대로 실행합니다.
