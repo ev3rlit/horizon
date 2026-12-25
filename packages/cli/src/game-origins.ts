@@ -39,7 +39,11 @@ export function linkingOrigin(
     queries: [],
     relationTypes: [],
   }
-  const named = { types: new Map<string, Site>(), templates: new Map<string, Site>() }
+  const named = {
+    types: new Map<string, Site>(),
+    functions: new Map<string, Site>(),
+    templates: new Map<string, Site>(),
+  }
   if (typeof path[0] !== 'string' || (!Object.hasOwn(slots, path[0]) && !Object.hasOwn(named, path[0])))
     return
   // One call can emit several different parts. Pair its entity outputs in
@@ -66,6 +70,7 @@ export function linkingOrigin(
       for (const key of ['queries', 'relationTypes'] as const)
         value[key]?.forEach((_, i) => slots[key].push(child(site, key, i)))
       definitions(site, 'types', value.types)
+      definitions(site, 'functions', value.functions)
       definitions(site, 'templates', value.templates)
     } else if (value.kind === 'query') slots.queries.push(site)
     else if (value.kind === 'relationType') slots.relationTypes.push(site)

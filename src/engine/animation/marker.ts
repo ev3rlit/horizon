@@ -33,6 +33,17 @@ export const clockColumns = clockFields.size
 function checkWrites(id: string, effects: Effect[], parent: SourcePath) {
   for (const [i, op] of effects.entries()) {
     const path = [...parent, 'effects', i]
+    // The body belongs to the game and is not known here, so its writes
+    // could reach the clock. Calls inside a value cannot write at all.
+    if (op.kind === 'invoke')
+      throw new EngineFault(
+        issue('animation.functionCall', {
+          kind: 'rejection',
+          phase: 'compile',
+          path: [...path, 'function'],
+          context: { id, function: op.function },
+        }),
+      )
     if ('target' in op) {
       const target = op.target
       if (target.kind === 'ref' && (target.entity ?? id) === id && clockFields.has(target.component))

@@ -21,7 +21,7 @@ import { optimizationSettings, type OptimizationSettings } from './optimization.
 import { collectDefinitions } from './assembly.js'
 import { storedValues } from './data.js'
 import { editInputs, type FieldSource, type FieldDescription } from './model.js'
-import { nextStream, sampleStream, startStream } from '../random.js'
+import { nextStream, sampleStream, scaleSample, startStream, validRange } from '../random.js'
 import {
   EngineFault,
   asIssue,
@@ -30,6 +30,7 @@ import {
   issue,
   type EngineIssue,
   type Result,
+  type SourcePath,
 } from '../result.js'
 import { releaseOnce } from '../subscription.js'
 import { canonical } from '../interval.js'
@@ -95,6 +96,7 @@ import {
   linkGame,
   ticks,
   type Context,
+  type Draw,
   type GameGraph,
   type Instruction,
   type Layout,
@@ -116,6 +118,7 @@ import { explain, handlerIndex } from './reason.js'
 import { bindPublishers, type Publisher } from './publication.js'
 import { explainPlan, type ExplanationOptions } from './explanation.js'
 import { failurePaths } from './failure-paths.js'
+import { declarationSite, type DeclarationSite } from './function-link.js'
 import { algebra, standardAlgebra, type CompileOptions } from './algebra.js'
 
 import type { Output, Decision } from './events.js'
@@ -216,6 +219,9 @@ export interface GamePlan
   readonly ir: Game
   readonly graph: GameGraph
   readonly processors: ReturnType<typeof processorDependencies>
+  /** Where the author wrote the declaration at a reported path, and the
+   * function calls that lead there. */
+  declarationOf(path: SourcePath): DeclarationSite
   explain(options?: ExplanationOptions): ReturnType<typeof explainPlan>
   failurePaths(rule?: string): ReturnType<typeof failurePaths>
   has(ref: Ref): boolean
@@ -354,6 +360,7 @@ function gamePlan(layout: Layout, options: CompileOptions): GamePlan {
     graph: freeze(layout.description),
     processors: processorDependencies(processors),
     ...observations(layout),
+    declarationOf: (path: SourcePath) => freeze(declarationSite(ir, path)),
     explain: (query?: ExplanationOptions) => explainPlan(layout, query),
     failurePaths: (rule?: string) => failurePaths(layout, rule),
     has: (ref: Ref) => layout.slots.has(keyOf(ref)),
@@ -1309,7 +1316,9 @@ class Simulation {
       })
     } else if (op.kind === 'withValue') {
       const outer = this.ctx.locals
-      const binding = { op, value: finite(op.value(this.ctx), action.id), outer }
+      const value =
+        typeof op.value === 'function' ? op.value(this.ctx) : this.drawRandom(action, op.value)
+      const binding = { op, value: finite(value, action.id), outer }
       const frame: Recovery = {
         action,
         payload: this.ctx.payload,
@@ -1350,10 +1359,7 @@ class Simulation {
       if (accepted) this.prepare(action, op.body, complete, recovery)
       else this.complete(complete)
     } else if (op.kind === 'chance') {
-      const state = nextStream(this.streams.get(action.id) ?? startStream(this.seed, action.id))
-      this.streams.set(action.id, state)
-      this.committed = true
-      const roll = sampleStream(state)
+      const roll = this.roll(action)
       const accepted = roll < op.probability
       this.ctx.recorder?.note({ kind: 'test', op: 'chance', accepted, sample: roll }, op.path)
       if (this.options.onDecision)
@@ -1376,6 +1382,22 @@ class Simulation {
       else this.writes.push({ op, value })
       this.complete(complete)
     }
+  }
+  /** Every draw advances the rule's own stream by exactly one position. */
+  private roll(action: Action) {
+    const state = nextStream(this.streams.get(action.id) ?? startStream(this.seed, action.id))
+    this.streams.set(action.id, state)
+    this.committed = true
+    return sampleStream(state)
+  }
+  private drawRandom(action: Action, { min, max, integer, path }: Draw) {
+    const left = min(this.ctx),
+      right = max(this.ctx)
+    if (!validRange(left, right, integer))
+      throw new EngineFault(issue('random.range', { path, context: { min: left, max: right, integer } }))
+    const value = scaleSample(this.roll(action), left, right, integer)
+    this.ctx.recorder?.note({ kind: 'compute', op: 'random', left, right, value }, path)
+    return value
   }
   private enqueueOutput(action: Action, op: Extract<Instruction, { kind: 'emit' }>, value: number) {
     this.emitted = true

@@ -200,6 +200,8 @@ export function assembleGame(
       const fragment = gameSchema.parse(node)
       if (fragment.types)
         mergeDefinitions((source.types ??= {}), fragment.types, ['parts', part, 'types'])
+      if (fragment.functions)
+        mergeDefinitions((source.functions ??= {}), fragment.functions, ['parts', part, 'functions'])
       if (fragment.templates)
         mergeDefinitions((source.templates ??= {}), fragment.templates, ['parts', part, 'templates'])
       if (record)

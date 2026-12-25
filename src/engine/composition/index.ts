@@ -1,6 +1,19 @@
 export type { Edge } from './relations.js'
 export { componentsOf, type FieldSource, type FieldDescription } from './model.js'
 export * from './dsl.js'
+export * from './derived.js'
+export {
+  curry,
+  functions,
+  invoke,
+  lambda,
+  partial,
+  readFunction,
+  type Body,
+  type Curried,
+  type Lambda,
+} from './functional.js'
+export type { DeclarationSite } from './function-link.js'
 export { composeResult, type ResultPart } from './parts.js'
 export {
   batch,
@@ -128,6 +141,9 @@ export {
 } from './frame.js'
 export {
   gameSchema,
+  functionSchema,
+  type FunctionDefinition,
+  type Invoke,
   portSchema,
   type PortContract,
   initialChangeSchema,
@@ -164,6 +180,7 @@ export {
   type Expression,
   type Count,
   type Local,
+  type Random,
   type Call,
   type Effect,
   type EffectPolicy,

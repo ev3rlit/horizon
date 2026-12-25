@@ -16,7 +16,7 @@ import {
 } from '../result.js'
 import { bindCall, type Algebra, type OperationSite } from './algebra.js'
 import { canonical } from '../interval.js'
-import type { Count, Location, Condition, Expression, EventValue, EventField } from './schema.js'
+import type { Count, Invoke, Location, Condition, Expression, EventValue, EventField } from './schema.js'
 
 export const clock = '$time'
 export class CompositionError extends EngineFault {
@@ -29,6 +29,16 @@ export class CompositionError extends EngineFault {
   ) {
     super(issue(code, { phase, path, message, context }))
   }
+}
+/** The linker expands every call it can resolve before compiling. */
+export function missingFunction(node: Invoke, path: Path): never {
+  throw new CompositionError(
+    [...path, 'function'],
+    '알 수 없는 함수 ' + node.function,
+    'function.missing',
+    'compile',
+    { id: node.function },
+  )
 }
 export function unbound(node: Extract<Expression, { kind: 'reported' | 'local' }>, path: Path): never {
   const at = [...path, 'id']
@@ -184,6 +194,8 @@ export function calculation<T extends { tick: number; payload: EventValue; recor
     charge?.(source)
     if (typeof node === 'number') return node
     switch (node.kind) {
+      case 'invoke':
+        return missingFunction(node, path)
       case 'call': {
         const op = bindCall(registry, node, path)
         operations.push({ id: node.id, version: node.version, path, parameters: op.parameters })
@@ -199,6 +211,14 @@ export function calculation<T extends { tick: number; payload: EventValue; recor
             ctx.recorder?.note({ kind: 'compute', op: node.id, args: values.slice(), value }, path)
           return value
         }
+      }
+      case 'choose': {
+        const test = predicate(node.condition, [...path, 'condition'])
+        const value = compute(operand(node.value, [...path, 'value']))
+        const otherwise = compute(operand(node.otherwise, [...path, 'otherwise']))
+        // Both branches stay linked and checked, even when one is certain.
+        if (typeof test === 'boolean') return test ? value : otherwise
+        return (ctx) => (test(ctx) ? value(ctx) : otherwise(ctx))
       }
       case 'count':
         if (!count) throw new CompositionError(path, '관계 인덱스가 없는 범위입니다.', 'relation.scope')
@@ -366,6 +386,7 @@ export function calculation<T extends { tick: number; payload: EventValue; recor
   }
   function predicate(node: Condition, path: Path): boolean | Predicate {
     charge?.(source)
+    if (node.kind === 'invoke') return missingFunction(node, path)
     if (node.kind === 'not') {
       const child = predicate(node.condition, [...path, 'condition'])
       return typeof child === 'boolean' ? foldedTest(!child) : (ctx) => !child(ctx)
@@ -426,9 +447,16 @@ export function dimensions(resolve: (ref: Location, path: Path) => Unit | undefi
     if (typeof node === 'number') return
     if (node.kind === 'ref' || node.kind === 'related') return resolve(node, path)
     if (node.kind === 'call') node.args.forEach((arg, i) => infer(arg, [...path, 'args', i]))
-    if (!('left' in node)) return
-    const left = infer(node.left, [...path, 'left']),
-      right = infer(node.right, [...path, 'right'])
+    if (node.kind === 'choose') predicate(node.condition, [...path, 'condition'])
+    if (!('left' in node) && node.kind !== 'choose') return
+    const left =
+      node.kind === 'choose'
+        ? infer(node.value, [...path, 'value'])
+        : infer(node.left, [...path, 'left'])
+    const right =
+      node.kind === 'choose'
+        ? infer(node.otherwise, [...path, 'otherwise'])
+        : infer(node.right, [...path, 'right'])
     if (!left || !right) return left ?? right
     if (node.kind === 'add') return resultUnit('sum', left, right, path)
     if (node.kind === 'multiply') return resultUnit('times', left, right, path)
@@ -439,7 +467,7 @@ export function dimensions(resolve: (ref: Location, path: Path) => Unit | undefi
   function predicate(node: Condition, path: Path) {
     if ('conditions' in node) node.conditions.forEach((c, i) => predicate(c, [...path, 'conditions', i]))
     else if (node.kind === 'not') predicate(node.condition, [...path, 'condition'])
-    else {
+    else if (node.kind !== 'invoke') {
       const left = infer(node.left, [...path, 'left']),
         right = infer(node.right, [...path, 'right'])
       if (left && right) checkUnit(right, left, path)

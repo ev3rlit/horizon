@@ -61,7 +61,7 @@ function sites(layout: Layout, charge: (path: Path, cost?: number) => void) {
   function add(site: Site) {
     const node = site.path.reduce<unknown>(
       (value, field) => (value as Record<string, unknown>)[field],
-      layout.ir,
+      layout.program,
     ) as { kind: string; id: string }
     if (node.kind === 'parallel') return // computed from the remaining branch failures
     if (node.kind === 'call') {

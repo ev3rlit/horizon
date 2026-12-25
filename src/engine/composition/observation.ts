@@ -1,6 +1,7 @@
 import { freeze, checkTree } from '../declarations.js'
 import { attempt, EngineFault, issue, type Result, type SourcePath } from '../result.js'
 import { calculation, clock, checked, type FoldCounts } from './calculation.js'
+import { functionsOf } from './function-link.js'
 import { keyOf, ticks, type GameGraph, type Layout } from './plan.js'
 import {
   expressionSchema,
@@ -40,6 +41,7 @@ function missing(path: SourcePath, subject: string): never {
   throw new EngineFault(issue('observation.reference', { phase: 'compile', path, context: { subject } }))
 }
 export function observations(layout: Layout) {
+  const functions = functionsOf(layout.ir)
   function scope(entity: string) {
     if (!layout.ir.entities.some((row) => row.id === entity)) missing(['entity'], entity)
     const reads = new Set<string>(),
@@ -130,7 +132,8 @@ export function observations(layout: Layout) {
           checkTree(source)
           const ir = conditionSchema.parse(source)
           const { compiler, observation } = scope(entity)
-          return observation<boolean>(ir, compiler.condition(ir, []))
+          const program = functions?.formula(ir, 'condition', []) ?? ir
+          return observation<boolean>(ir, compiler.condition(program, []))
         },
         'compile',
         'observation.invalid',
@@ -142,7 +145,8 @@ export function observations(layout: Layout) {
           checkTree(source)
           const ir = expressionSchema.parse(source)
           const { compiler, observation } = scope(entity)
-          return observation<number>(ir, compiler.expression(ir, []))
+          const program = functions?.formula(ir, 'expression', []) ?? ir
+          return observation<number>(ir, compiler.expression(program, []))
         },
         'compile',
         'observation.invalid',

@@ -1,3 +1,4 @@
+import { validRange } from '../random.js'
 import { optimizationSettings, type OptimizationSettings } from './optimization.js'
 import { collection, type Collection, type Recorder } from './telemetry.js'
 import type { RuleCache } from './incremental.js'
@@ -9,6 +10,7 @@ import { descend } from '../declarations.js'
 import { EngineFault, errorDetails, issue, type EngineIssue, type ErrorSelector } from '../result.js'
 import { matchesRow, resolveSlot, referenceError } from './references.js'
 import { accessWalker } from './access.js'
+import { expandFunctions, relocate } from './function-link.js'
 import { bindReason, type BoundReason } from './reason.js'
 import { checkUnit, checkWithin } from '../units/range.js'
 import {
@@ -18,6 +20,7 @@ import {
   CompositionError,
   unbound,
   type FoldCounts,
+  missingFunction,
 } from './calculation.js'
 export { CompositionError } from './calculation.js'
 import { DependencyCycle, executionOrder } from './graph.js'
@@ -40,6 +43,7 @@ import type {
   ChangeTrigger,
   EventValue,
   EventField,
+  Random,
 } from './schema.js'
 import { changeFields, eventContracts } from './fields.js'
 import { checkPort, checkPortUse, portClocks } from './ports.js'
@@ -76,7 +80,7 @@ export type Instruction = { path: Path } & (
   | ({ kind: 'ensure'; test: Predicate } & BoundReason<Context>)
   | ({ kind: 'reject' | 'fail' } & BoundReason<Context>)
   | { kind: 'atomic'; body: Instruction[]; save: Savepoint }
-  | { kind: 'withValue'; value: Compute; body: Instruction[] }
+  | { kind: 'withValue'; value: Compute | Draw; body: Instruction[] }
   | { kind: 'recover'; body: Instruction[]; handlers: Handler[] }
   | { kind: 'set' | 'increment'; slot: number; value: Compute }
   | {
@@ -96,6 +100,10 @@ export type Instruction = { path: Path } & (
   | { kind: 'guard'; test: Predicate; body: Instruction[] }
 )
 /** Walk compiled instructions without evaluating expressions or host code. */
+/** Bounds are read before the draw, so an invalid range consumes nothing. */
+export type Draw = { min: Compute; max: Compute; integer: boolean; path: Path }
+export const draws = (op: Instruction) =>
+  op.kind === 'chance' || (op.kind === 'withValue' && typeof op.value === 'object')
 export function* instructionsIn(body: readonly Instruction[]): Generator<Instruction> {
   for (const op of body) {
     yield op
@@ -181,7 +189,17 @@ export const publishedPorts = (ir: Game) => contracts.get(ir)
 
 /** Resolve symbolic references and joins once. State is laid out by component,
  * densely, without allocating entityCount × componentCount cells for sparse data. */
-export function linkGame(
+export function linkGame(ir: Game, ...options: LinkOptions) {
+  const game = expandFunctions(ir)
+  try {
+    return linkExpanded(ir, game, ...options)
+  } catch (error) {
+    throw game === ir ? error : relocate(ir, error)
+  }
+}
+type LinkOptions = Parameters<typeof linkExpanded> extends [Game, Game, ...infer R] ? R : never
+function linkExpanded(
+  ir: Game,
   game: Game,
   registry: Algebra,
   settings: OptimizationSettings = optimizationSettings(),
@@ -498,12 +516,29 @@ export function linkGame(
       }
       return bindReason({ code, details }, path, observations.expression)
     }
+    function bound(node: Expression | Random, path: Path): Compute | Draw {
+      if (typeof node === 'number' || node.kind !== 'random') return expression(node, path)
+      const { min, max, integer = false } = node
+      if (typeof min !== 'number' || typeof max !== 'number')
+        failures.push({ code: 'random.range', path })
+      else if (!validRange(min, max, integer))
+        throw new CompositionError(path, '난수의 범위가 올바르지 않습니다.', 'random.range')
+      const at = { min: [...path, 'min'], max: [...path, 'max'] }
+      if (units) {
+        const low = units.infer(min, at.min),
+          high = units.infer(max, at.max)
+        if (low && high) checkUnit(high, low, at.max)
+      }
+      return { min: expression(min, at.min), max: expression(max, at.max), integer, path }
+    }
     function instructions(nodes: Effect[], parent: Path = source): Instruction[] {
       return nodes.map((node, i) => instruction(node, [...parent, 'effects', i]))
     }
     function instruction(node: Effect, path: Path): Instruction {
       charge(path)
       switch (node.kind) {
+        case 'invoke':
+          return missingFunction(node, path)
         case 'reject':
         case 'fail':
         case 'ensure': {
@@ -515,7 +550,7 @@ export function linkGame(
           return { kind: node.kind, ...explain(node, path), path }
         }
         case 'withValue': {
-          const value = expression(node.value, [...path, 'value'])
+          const value = bound(node.value, [...path, 'value'])
           const site = { id: node.id, path, uses: [] }
           declarations.push(site)
           lexical.push(site)
@@ -1135,7 +1170,7 @@ export function linkGame(
       charge(transaction.path)
       if (
         op.kind === 'wait' ||
-        op.kind === 'chance' ||
+        draws(op) ||
         op.kind === 'boost' ||
         op.kind === 'cancel' ||
         op.kind === 'dispel'
@@ -1200,9 +1235,10 @@ export function linkGame(
     })),
     rules,
   }
-  contracts.set(game, published)
+  contracts.set(ir, published)
   return {
-    ir: game,
+    ir,
+    program: game,
     members,
     columns,
     sources,

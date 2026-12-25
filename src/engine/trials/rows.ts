@@ -44,6 +44,7 @@ function independent(ir: Trials, graph: GameGraph) {
   const { game } = ir
   if (
     game.types ||
+    game.functions ||
     game.templates ||
     game.catalog ||
     game.queries?.length ||

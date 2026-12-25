@@ -91,7 +91,7 @@ assert.deepEqual(missing.error.path, ['requires', 0])
 | `plugin.missing`, `plugin.version` | `path`는 선택 파일의 요청, `context.chain`은 의존 경로, `indices`는 각 단계의 요청 순번입니다. |
 | `plugin.conflict`, `plugin.cycle`, `plugin.ambiguous` | 두 번째 요청을 가리키며 `cause`에 첫 요청이 남습니다. 실행할 기능을 일부만 반환하지 않습니다. |
 | `feature.expand` → `plugin.output` | 생성한 게임 조각이 출력 형식에 맞지 않습니다. 어떤 플러그인과 기능이 만들었는지, 내부 검사가 실패한 원인을 담습니다. |
-| `feature.expand` → `plugin.access` | 선언한 읽기, 쓰기, 출력, 명시적 오류 중 빠진 항목과 생성한 조각 안의 경로를 담습니다. |
+| `feature.expand` → `plugin.access` | 선언한 읽기, 쓰기, 출력, 명시적 오류 중 빠진 항목과 생성한 조각 안의 경로를 담습니다. 조각에 정의하지 않은 함수를 호출하면 `access`는 `calls`입니다. |
 
 접근 범위는 컴포넌트 이름 기준입니다. 조회, 관계를 경유한 읽기, 파생식, 값 선언과 변경, 복구 분기를 모두 살핍니다. 현재 대상이 없는 동적 시스템도 검사합니다. `raises`는 `reject`, `fail`, `ensure`에서 명시한 코드에 적용됩니다. 산술 오류 등 실행기가 만드는 진단은 별도로 전달됩니다. 생성된 규칙은 이후에도 공통 게임 컴파일러의 참조와 충돌 검사를 받습니다.
 

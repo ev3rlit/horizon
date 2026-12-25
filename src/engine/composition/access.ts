@@ -1,5 +1,5 @@
 import type { SourcePath } from '../result.js'
-import type { Count, Effect, Expression, Location, Rule, Trigger } from './schema.js'
+import type { Count, Effect, Expression, Invoke, Location, Random, Rule, Trigger } from './schema.js'
 
 type Access = {
   read(node: Location, path: SourcePath): void
@@ -7,15 +7,16 @@ type Access = {
   relation?(node: Count, path: SourcePath): void
   emit?(name: string, path: SourcePath): void
   raise?(code: string, path: SourcePath): void
+  invoke?(node: Invoke, path: SourcePath): void
   unbound?(node: Extract<Expression, { kind: 'local' | 'reported' }>, path: SourcePath): void
 }
 
 /** Visit authored operands, including conditions, failure details and lazy
  * branches. Never bind operations or traverse user-defined option records. */
-export function accessWalker({ read, write, relation, emit, raise, unbound }: Access) {
+export function accessWalker({ read, write, relation, emit, raise, invoke, unbound }: Access) {
   const locals: string[] | undefined = unbound && []
   let handlers = 0
-  function inspect(node: Expression | Trigger | Effect, path: SourcePath): void {
+  function inspect(node: Expression | Random | Trigger | Effect, path: SourcePath): void {
     if (typeof node === 'number') return
     switch (node.kind) {
       case 'reported':
@@ -46,6 +47,18 @@ export function accessWalker({ read, write, relation, emit, raise, unbound }: Ac
         return read(node, path)
       case 'call':
         // Primitive options are opaque data, only arguments are expressions.
+        node.args.forEach((arg, i) => inspect(arg, [...path, 'args', i]))
+        return
+      case 'choose':
+        inspect(node.condition, [...path, 'condition'])
+        inspect(node.value, [...path, 'value'])
+        return inspect(node.otherwise, [...path, 'otherwise'])
+      case 'random':
+        inspect(node.min, [...path, 'min'])
+        return inspect(node.max, [...path, 'max'])
+      case 'invoke':
+        // The body is a separate declaration. Expand first to follow it here.
+        invoke?.(node, path)
         node.args.forEach((arg, i) => inspect(arg, [...path, 'args', i]))
         return
       case 'add':

@@ -8,7 +8,7 @@ import { EngineFault, issue, type SourcePath } from '../result.js'
 import { gameSchema, replaySchema, scalar, storedChangeSchema, id, operationOptions } from './schema.js'
 import { flowSchema, restoreFlow, saveFlow } from './continuation.js'
 import { modifierSchema, constrain, type Modifier } from './modifiers.js'
-import { ticks, instructionsIn, type Layout, type Instruction } from './plan.js'
+import { draws, ticks, instructionsIn, type Layout, type Instruction } from './plan.js'
 
 const integer = z.int().nonnegative()
 const generation = z.uint32().positive()
@@ -66,7 +66,7 @@ function provenance(layout: Layout) {
     if (!origin) {
       origin = { random: false, layers: new Map() }
       for (const op of instructionsIn(program.instructions)) {
-        if (op.kind === 'chance') origin.random = true
+        if (draws(op)) origin.random = true
         if (op.kind === 'boost') {
           const duration = op.policy?.mode.kind === 'refresh' ? 'refresh' : op.duration
           origin.layers.set(key(op.slot, op.policy?.id, op.pulse, duration), op)

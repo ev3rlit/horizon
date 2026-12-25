@@ -11,3 +11,16 @@ export function sampleStream(x: number) {
 }
 
 export const nextStream = (state: number) => (state + 0x6d2b79f5) | 0
+
+/** A stream has 32 bits, so a wider span of integers would leave holes. */
+export function validRange(min: number, max: number, integer: boolean) {
+  if (!integer) return min < max && Number.isFinite(max - min)
+  return Number.isSafeInteger(min) && Number.isSafeInteger(max) && min <= max && max - min < 2 ** 32
+}
+/** Scale one sample to [min, max), or to the integers min..max. */
+export function scaleSample(sample: number, min: number, max: number, integer: boolean) {
+  if (integer) return min + Math.floor(sample * (max - min + 1))
+  const value = min + sample * (max - min)
+  // Rounding can reach the excluded end when the bounds are large.
+  return value < max ? value : min
+}

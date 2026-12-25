@@ -155,6 +155,7 @@ test('Do not offer completions in prose or duplicate a property, and reject inva
   }
   assert.deepEqual(complete('{"version":1,"entities":[], |}', 'json').labels, [
     'types',
+    'functions',
     'templates',
     'systems',
     'queries',
