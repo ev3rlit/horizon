@@ -10,7 +10,7 @@ import {
   selector,
   perform,
   onRejection,
-} from '../../../src/engine/ai/index.js'
+} from '../../engine/src/ai/index.js'
 import {
   above,
   component,
@@ -22,8 +22,8 @@ import {
   sequence,
   reject,
   ref,
-} from '../../../src/engine/composition/index.js'
-import { compileDomain, domain, command } from '../../../src/engine/domains/index.js'
+} from '../../engine/src/composition/index.js'
+import { compileDomain, domain, command } from '../../engine/src/domains/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { localEnvironment } from '../src/node.js'
 import { parseArgv } from '../src/cli.js'

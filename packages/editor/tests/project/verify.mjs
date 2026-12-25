@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { isMap, parseDocument } from 'yaml'
-import { defineWorld } from '../../../../src/engine/world.ts'
+import { defineWorld } from '../../../engine/src/world.ts'
 
 const yaml = 'worlds/forest.world.yaml'
 const json = 'worlds/control.world.json'

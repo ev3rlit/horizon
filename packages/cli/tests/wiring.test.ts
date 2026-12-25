@@ -18,10 +18,10 @@ import {
   wire,
   signals,
   compileSignals,
-} from '../../../src/engine/signals/index.js'
-import { compileMeter, compileMotion } from '../../../src/engine/domains/index.js'
-import { frequency, game, ref, entity, component } from '../../../src/engine/composition/index.js'
-import { normalized, accelerationRange, range, quantity } from '../../../src/engine/units/index.js'
+} from '../../engine/src/signals/index.js'
+import { compileMeter, compileMotion } from '../../engine/src/domains/index.js'
+import { frequency, game, ref, entity, component } from '../../engine/src/composition/index.js'
+import { normalized, accelerationRange, range, quantity } from '../../engine/src/units/index.js'
 import { project } from './sessions.js'
 import { cli, root, processRun } from './process.js'
 import { createRegistry, execute } from '../src/index.js'

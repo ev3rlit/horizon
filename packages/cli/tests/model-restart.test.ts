@@ -10,8 +10,8 @@ import {
   game,
   ref,
   spawn,
-} from '../../../src/engine/composition/index.js'
-import { persistence } from '../../../src/engine/persistence/index.js'
+} from '../../engine/src/composition/index.js'
+import { persistence } from '../../engine/src/persistence/index.js'
 import { root } from './process.js'
 import { pin } from './sessions.js'
 import { opening } from './model-session.js'

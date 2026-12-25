@@ -10,8 +10,8 @@ import {
   attribute,
   scene,
   testing,
-} from '../src/engine/public.ts'
-import { compileWorlds } from '../src/engine/worlds/index.ts'
+} from '../packages/engine/src/public.ts'
+import { compileWorlds } from '../packages/engine/src/worlds/index.ts'
 
 // These documents are validated in Go against the distributed JSON Schema,
 // independently of the runtime validator and the TypeScript declarations.

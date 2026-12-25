@@ -1,4 +1,4 @@
-import { sameData } from '../../../../src/engine/declarations'
+import { sameData } from '../../../engine/src/declarations'
 import { z } from 'zod'
 import {
   id,
@@ -6,12 +6,12 @@ import {
   ruleSchema,
   initialChangeSchema,
   type Rule,
-} from '../../../../src/engine/composition/schema'
-import { componentsOf } from '../../../../src/engine/composition/model'
-import { compileGame } from '../../../../src/engine/composition/simulation'
-import * as dsl from '../../../../src/engine/composition/dsl'
-import { EngineFault, issue, type SourcePath } from '../../../../src/engine/result'
-import type { World } from '../../../../src/engine/world'
+} from '../../../engine/src/composition/schema'
+import { componentsOf } from '../../../engine/src/composition/model'
+import { compileGame } from '../../../engine/src/composition/simulation'
+import * as dsl from '../../../engine/src/composition/dsl'
+import { EngineFault, issue, type SourcePath } from '../../../engine/src/result'
+import type { World } from '../../../engine/src/world'
 import type { DocumentState } from '../model/edit'
 
 export const gameEdit = z.discriminatedUnion('kind', [

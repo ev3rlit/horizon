@@ -17,8 +17,8 @@ import {
   type Output,
   type Result,
   type SourcePath,
-} from '../src/engine/composition'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
+} from '../packages/engine/src/composition'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
 import {
   music,
   musicResult,
@@ -34,7 +34,7 @@ import {
   soundtrackResult,
   compileSoundtrack,
   compileSoundtrackResult,
-} from '../src/engine/audio'
+} from '../packages/engine/src/audio'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

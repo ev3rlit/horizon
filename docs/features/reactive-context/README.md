@@ -29,10 +29,10 @@ macOS에서는 기본적으로 로컬 음성을 합성한다. 다른 환경에�
 ## 소유권과 실행 흐름
 
 1. [게임과 수량 질의](../../../examples/reactive-context/inventory.ts)가 `Forge` 레코드에서 `iron_sword`를 센다. 질의 하나의 구독이 확정 수량을 게임 범위 입력에 전달한다.
-2. [범위 실행기](../../../src/engine/context/runtime.ts)는 가장 가까운 로컬 지정을 찾는다. 값과 공급자를 따로 추적하므로 어두운 테마를 그대로 고정해도 다음 부모 변경에서 제외된다. [평가 그래프](../../../src/engine/context/graph.ts)는 활성 분기가 읽은 값이 바뀔 때 해당 파생식을 다시 계산한다.
-3. [추출기](../../../src/engine/localization/extract.ts)가 [의미 있는 원문](../../../examples/reactive-context/source.ts)과 [번역 이력](../../../examples/reactive-context/catalog.json)을 연결한다. [화면 선언](../../../examples/reactive-context/declaration.ts)은 이름·수량 문구·장착 레이블에 같은 카탈로그 연산을 사용한다.
-4. [자원 전환](../../../src/engine/context/transitions.ts)이 글꼴·이미지·음성을 준비하고 확정 직전 값과 화면 수명을 다시 확인한다. [화면 바인딩](../../../src/engine/ui/presentation.ts)과 [Canvas](../../../src/game-ui/canvas.ts)가 같은 프레임에서 표시와 접근성 이름을 갱신한다.
-5. [서버 설정](../../../src/engine/network/context.ts)은 권한이 있는 숫자 입력을 기존 게임 이벤트와 복제 열로 변환한다. 언어와 배율은 로컬 프로필에 남는다. [저장·복원 시험](../../../tests/context-network.test.ts)은 틱 직전과 직후에 저장한 두 경우를 연속 실행과 비교한다.
+2. [범위 실행기](../../../packages/engine/src/context/runtime.ts)는 가장 가까운 로컬 지정을 찾는다. 값과 공급자를 따로 추적하므로 어두운 테마를 그대로 고정해도 다음 부모 변경에서 제외된다. [평가 그래프](../../../packages/engine/src/context/graph.ts)는 활성 분기가 읽은 값이 바뀔 때 해당 파생식을 다시 계산한다.
+3. [추출기](../../../packages/engine/src/localization/extract.ts)가 [의미 있는 원문](../../../examples/reactive-context/source.ts)과 [번역 이력](../../../examples/reactive-context/catalog.json)을 연결한다. [화면 선언](../../../examples/reactive-context/declaration.ts)은 이름·수량 문구·장착 레이블에 같은 카탈로그 연산을 사용한다.
+4. [자원 전환](../../../packages/engine/src/context/transitions.ts)이 글꼴·이미지·음성을 준비하고 확정 직전 값과 화면 수명을 다시 확인한다. [화면 바인딩](../../../packages/engine/src/ui/presentation.ts)과 [Canvas](../../../packages/game-ui/src/canvas.ts)가 같은 프레임에서 표시와 접근성 이름을 갱신한다.
+5. [서버 설정](../../../packages/engine/src/network/context.ts)은 권한이 있는 숫자 입력을 기존 게임 이벤트와 복제 열로 변환한다. 언어와 배율은 로컬 프로필에 남는다. [저장·복원 시험](../../../tests/context-network.test.ts)은 틱 직전과 직후에 저장한 두 경우를 연속 실행과 비교한다.
 
 ## 공개 범위와 설계 후보
 

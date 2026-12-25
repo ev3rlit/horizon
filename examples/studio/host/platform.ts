@@ -1,4 +1,4 @@
-import type { StartView } from '../../../src/engine/runtime'
+import type { StartView } from '../../../packages/engine/src/runtime'
 
 export type SourceFile = { name: string; text: string }
 declare global {

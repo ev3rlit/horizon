@@ -1,5 +1,5 @@
-import { type WorldCommand, type WorldFrame, type WorldHandle } from '../../../../src/engine/worlds'
-import * as runtime from '../../../../src/engine/declaration'
+import { type WorldCommand, type WorldFrame, type WorldHandle } from '../../../engine/src/worlds'
+import * as runtime from '../../../engine/src/declaration'
 import {
   roles,
   cast,

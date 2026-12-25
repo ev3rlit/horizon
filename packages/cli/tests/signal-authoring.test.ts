@@ -9,8 +9,8 @@ import {
   signalsSchema,
   signals,
   signalsResult,
-} from '../../../src/engine/signals/index.js'
-import { game, entity, component } from '../../../src/engine/composition/index.js'
+} from '../../engine/src/signals/index.js'
+import { game, entity, component } from '../../engine/src/composition/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { project } from './sessions.js'

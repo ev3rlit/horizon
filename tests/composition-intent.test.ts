@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { z } from 'zod'
 import { stringify } from 'yaml'
-import { declarationReader } from '../src/engine/authoring'
-import { clock, instant, seconds } from '../src/engine/chrono'
+import { declarationReader } from '../packages/engine/src/authoring'
+import { clock, instant, seconds } from '../packages/engine/src/chrono'
 import {
   entity,
   component,
@@ -20,8 +20,8 @@ import {
   event,
   reject,
   fail,
-} from '../src/engine/composition'
-import { compileScenario, scenario, cueAt } from '../src/engine/scenario'
+} from '../packages/engine/src/composition'
+import { compileScenario, scenario, cueAt } from '../packages/engine/src/scenario'
 import {
   intent,
   vary,
@@ -31,7 +31,7 @@ import {
   solveIntent,
   evaluateIntent,
   editScenario,
-} from '../src/engine/intent'
+} from '../packages/engine/src/intent'
 
 const hp = ref('Scout', 'hp')
 const env = {

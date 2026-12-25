@@ -15,7 +15,7 @@ import {
   shockwave,
   sparks,
   vfx,
-} from '../../../src/engine/vfx/index.js'
+} from '../../engine/src/vfx/index.js'
 import { parseArgv } from '../src/argv.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { cli, processRun, root } from './process.js'

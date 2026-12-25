@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { parseWorld } from '../../../src/engine/world'
+import { parseWorld } from '../../../packages/engine/src/world'
 import { rebaseDraft } from '../app/drafts'
 
 const source = readFileSync('examples/studio/worlds/01-boreal.json', 'utf8')

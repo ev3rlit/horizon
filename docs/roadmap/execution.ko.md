@@ -10,7 +10,7 @@
 
 ## Compiler
 
-**현재 범위** — [compileGame](../../src/engine/composition/simulation.ts)이 입력을 검증하고 [실행 계획](../../src/engine/composition/plan.ts)을 만든다. 슬롯·질의·의존성을 미리 계산한다. 게임 선언에서 WASM이나 WGSL을 생성하는 경로는 미확인이다.
+**현재 범위** — [compileGame](../../packages/engine/src/composition/simulation.ts)이 입력을 검증하고 [실행 계획](../../packages/engine/src/composition/plan.ts)을 만든다. 슬롯·질의·의존성을 미리 계산한다. 게임 선언에서 WASM이나 WGSL을 생성하는 경로는 미확인이다.
 
 선언을 공통 중간 표현(IR)으로 변환하고 타입, 참조, 읽기·쓰기 범위와 부수 효과를 분석한다. 실행 계획에서 문제가 생기면 원본 선언까지 추적할 수 있어야 한다.
 
@@ -55,7 +55,7 @@
 
 ## Runtime
 
-**현재 범위** — [실행 인스턴스](../../src/engine/composition/simulation.ts)마다 수치 열과 시계, 난수, 예약 상태가 독립적이다. [예약 큐](../../src/engine/composition/schedule.ts)는 같은 시각의 순서를 유지한다. 병행 선언을 CPU 병렬 처리로 해석하지 않는다.
+**현재 범위** — [실행 인스턴스](../../packages/engine/src/composition/simulation.ts)마다 수치 열과 시계, 난수, 예약 상태가 독립적이다. [예약 큐](../../packages/engine/src/composition/schedule.ts)는 같은 시각의 순서를 유지한다. 병행 선언을 CPU 병렬 처리로 해석하지 않는다.
 
 컴파일된 실행 계획에 따라 데이터를 연속으로 배치하고 변경된 부분만 갱신한다. 대규모 엔티티를 처리할 때 캐시 지역성, 객체 할당과 GC, 개별 함수 호출 수, CPU와 GPU 사이의 전송량을 측정한다. SIMD와 멀티코어를 활용할 때도 필요한 실행 순서와 재현성을 지킨다.
 
@@ -103,7 +103,7 @@
 
 ## World
 
-**현재 범위** — [월드 조합](../../src/engine/composition/world.ts)에 정적 섹션과 게임 규칙을 넣을 수 있다. [연결 가능한 채널](../../src/engine/composition/frame.ts)은 대기 밀도·구름량·태양 방위각과 고도·블룸·노출이다. 엔티티의 동적 스트리밍은 미확인이다.
+**현재 범위** — [월드 조합](../../packages/engine/src/composition/world.ts)에 정적 섹션과 게임 규칙을 넣을 수 있다. [연결 가능한 채널](../../packages/engine/src/composition/frame.ts)은 대기 밀도·구름량·태양 방위각과 고도·블룸·노출이다. 엔티티의 동적 스트리밍은 미확인이다.
 
 계층적 변환과 공간 인덱스로 엔티티의 위치와 가시성을 계산한다. 대규모 월드에서는 원점 이동(Floating Origin), 비동기 씬 로딩과 엔티티 스트리밍을 조합한다.
 

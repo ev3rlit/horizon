@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { analyzeTerrain, flowArea, type AnalysisGrid } from '../src/engine/index'
+import { analyzeTerrain, flowArea, type AnalysisGrid } from '../packages/engine/src/index'
 
 function grid(side: number, spacing: number, height: (x: number, z: number) => number): AnalysisGrid {
   return {

@@ -69,7 +69,7 @@ import {
   type EntityHandle,
   type Game,
   type StructuralChange,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 /** Everything an application can observe after one operation. The digest is
  * checked in; the record itself is only printed when a digest differs. */

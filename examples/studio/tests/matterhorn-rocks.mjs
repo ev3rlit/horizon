@@ -195,7 +195,7 @@ async function measure(browser, url, mode, repeat) {
     .evaluate(
       async ({ mode, gl, width, height }) => {
         const { ThreeRenderer } = await import('/src/three/renderer.ts')
-        const { Runtime } = await import('/src/engine/index.ts')
+        const { Runtime } = await import('/packages/engine/src/index.ts')
         const { generate } = await import('/src/host/worker.ts')
         const { catalog } = await import('/examples/studio/host/catalog.ts')
         const { matterhornPass } = await import('/examples/studio/host/matterhorn-rocks.ts')
@@ -449,7 +449,7 @@ async function measure(browser, url, mode, repeat) {
   if (motion.length && !quick) {
     await page.bringToFront()
     playback = await page.evaluate(async () => {
-      const { evaluate } = await import('/src/engine/index.ts')
+      const { evaluate } = await import('/packages/engine/src/index.ts')
       const { engine, gpu, settle } = window.study
       engine.recall('grain')
       await settle()

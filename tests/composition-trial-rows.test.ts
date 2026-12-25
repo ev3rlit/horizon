@@ -23,7 +23,7 @@ import {
   system,
   when,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   compileTrials,
   executeTrials,
@@ -31,7 +31,7 @@ import {
   trials,
   trialScheduleSchema,
   type TrialPool,
-} from '../src/engine/trials'
+} from '../packages/engine/src/trials'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

@@ -9,7 +9,7 @@ import {
   materialWorld,
   mipBytes,
   parseWorld,
-} from '../../../src/engine/index'
+} from '../../../packages/engine/src/index'
 import { materialKey, sceneKey } from '../../../src/three/scene-key'
 import { sceneMaterials } from '../../../src/three/material-streaming'
 import { collectMaterialMaps, materialMap, materialDetail } from '../../../src/three/material-sources'

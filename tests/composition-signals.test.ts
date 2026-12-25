@@ -24,8 +24,8 @@ import {
   set,
   when,
   type Result,
-} from '../src/engine/composition'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
+} from '../packages/engine/src/composition'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
 import {
   quantity,
   normalized,
@@ -33,7 +33,7 @@ import {
   accelerationRange,
   measureResult,
   convert as convertMeasure,
-} from '../src/engine/units'
+} from '../packages/engine/src/units'
 import {
   signal,
   inlet,
@@ -51,7 +51,7 @@ import {
   type Signal,
   type Normalized,
   type Acceleration,
-} from '../src/engine/signals'
+} from '../packages/engine/src/signals'
 
 function value<T>(input: Result<T>) {
   if (!input.ok) assert.fail(JSON.stringify(input.error))

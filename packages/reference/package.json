@@ -1,0 +1,11 @@
+{
+  "name": "@everlight/reference",
+  "version": "0.1.0",
+  "description": "CPU path tracer that provides reference images for Everlight renderers",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json"
+  }
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { DeformationField, type SurfaceContact } from '../../../packages/terrain-deformation/src/index'
 import { instruments } from '../deformation/composition'
 import { brushes, cellSize, contactLab } from '../../../works/contacts'
-import { openCatalogs } from '../../../src/engine/game-data'
+import { openCatalogs } from '../../../packages/engine/src/game-data'
 import catalog from '../../../works/data/catalog.json' with { type: 'json' }
 import {
   after,
@@ -19,7 +19,7 @@ import {
   seconds,
   when,
   type Output,
-} from '../../../src/engine/composition'
+} from '../../../packages/engine/src/composition'
 
 test('One input returns one detached batch. The observer also sees the later output at its due time', () => {
   const plan = compileGame(

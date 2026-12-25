@@ -7,7 +7,7 @@ import {
   memoryStore,
   persistence,
   migrate,
-} from '../../../src/engine/persistence/index.js'
+} from '../../engine/src/persistence/index.js'
 import {
   after,
   compileGame,
@@ -20,7 +20,7 @@ import {
   seconds,
   sequence,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli, processRun, root } from './process.js'
 import { pin, project } from './sessions.js'
 

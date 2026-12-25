@@ -18,7 +18,7 @@ import {
   emit,
   game,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   network,
   replicate,
@@ -32,7 +32,7 @@ import {
   compileNetworkResult,
   replica,
   type Packet,
-} from '../src/engine/network'
+} from '../packages/engine/src/network'
 
 function value<T>(outcome: Result<T>): T {
   assert.ok(outcome.ok, JSON.stringify(outcome))

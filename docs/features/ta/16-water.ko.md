@@ -6,7 +6,7 @@
 
 ## 현재 구현과 경계
 
-[고도 기반 배수망](../../../src/engine/drainage.ts)과 [절차적 수로](../../../src/engine/terrain.ts), [수면 격자](../../../src/three/water-grid.ts), [물 셰이더](../../../src/three/shading.ts)는 서로 역할이 다르다. 현재 수면은 단일 높이의 평면이며 수면의 이동 효과는 수리 시뮬레이션이 아니다.
+[고도 기반 배수망](../../../packages/engine/src/drainage.ts)과 [절차적 수로](../../../packages/engine/src/terrain.ts), [수면 격자](../../../src/three/water-grid.ts), [물 셰이더](../../../src/three/shading.ts)는 서로 역할이 다르다. 현재 수면은 단일 높이의 평면이며 수면의 이동 효과는 수리 시뮬레이션이 아니다.
 
 ## 입력과 출력
 

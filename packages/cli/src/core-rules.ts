@@ -1,6 +1,6 @@
 // Public composition builders for authoring rule fragments without a running game.
 import { z } from 'zod'
-import * as composition from '../../../src/engine/composition/index.js'
+import * as composition from '../../engine/src/composition/index.js'
 
 // Only engine-approved numeric captures belong to a failure location or
 // the human-readable summary. Arbitrary context remains in the wire error.
@@ -133,4 +133,4 @@ export {
   set,
   wait,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'

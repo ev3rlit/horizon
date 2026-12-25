@@ -10,7 +10,7 @@
 
 ## Foundation
 
-**현재 범위** — [시간·확률 타입](../../src/engine/composition/schema.ts), [시드 기반 노이즈](../../src/engine/field-noise.ts), [위상 정렬](../../src/engine/composition/graph.ts)과 JSON 검증을 사용한다. 아래 거리와 시간의 차원 연산은 설계 예시다.
+**현재 범위** — [시간·확률 타입](../../packages/engine/src/composition/schema.ts), [시드 기반 노이즈](../../packages/engine/src/field-noise.ts), [위상 정렬](../../packages/engine/src/composition/graph.ts)과 JSON 검증을 사용한다. 아래 거리와 시간의 차원 연산은 설계 예시다.
 
 식별자·단위·스키마와 자료구조를 공유한다. 100 m를 5초로 나누면 속도 20 m/s가 된다. 거리와 시간을 더하는 식은 타입 검사나 선언 검증에서 거부한다.
 
@@ -45,7 +45,7 @@ const velocity = divide(
 
 ## Game Algebra
 
-**현재 범위** — [공개 DSL](../../src/engine/composition/dsl.ts)에서 compose, override, when, wait, sequence, parallel 등을 사용할 수 있다. [작동하는 예제](../guides/language/composition.ko.md)의 emit은 호스트에 수치 출력을 전달한다. 아래 애니메이션·음향 호출은 제안이다.
+**현재 범위** — [공개 DSL](../../packages/engine/src/composition/dsl.ts)에서 compose, override, when, wait, sequence, parallel 등을 사용할 수 있다. [작동하는 예제](../guides/language/composition.ko.md)의 emit은 호스트에 수치 출력을 전달한다. 아래 애니메이션·음향 호출은 제안이다.
 
 모든 도메인이 공유하는 기본 요소와 합성 연산을 정의한다. 예를 들어 전투와 UI는 같은 `sequence`와 `parallel`로 순서와 동시 실행을 표현하고 각 효과에 맞는 타입을 검사한다.
 

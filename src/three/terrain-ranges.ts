@@ -1,6 +1,6 @@
 import type { ViewCamera } from '../../packages/scene/src/camera'
 import * as T from 'three/webgpu'
-import type { TerrainMesh } from '../engine/adaptive'
+import type { TerrainMesh } from '../../packages/engine/src/adaptive'
 
 // A full binary subtree with n nodes has (n + 1) / 2 leaves. The worker
 // writes those faces consecutively. We can split by spatial subtrees

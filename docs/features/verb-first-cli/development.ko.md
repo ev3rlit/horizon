@@ -24,8 +24,8 @@ npm run -s game:inspect -- works/expedition.yaml --replay=works/expedition.repla
 | 현재 기반 | 이어서 구현할 부분 |
 | --- | --- |
 | [검사 스크립트](../../../scripts/inspect-game.ts)와 [배포용 everlight-inspect](../../../scripts/core-package.mjs) | 현재 파일 해석·컴파일·재생 경로에서 공통 서비스를 분리한다. 기존 옵션과 JSON 결과를 회귀 검사한다. |
-| [기능 카탈로그](../../../src/engine/composition/library.ts)와 [연산 카탈로그](../../../src/engine/composition/algebra.ts) | 제작 기능과 수치 연산의 명세를 활용한다. 리소스별로 실행 가능한 동사와 처리기를 별도로 등록한다. |
-| [오류 결과](../../../src/engine/result.ts)와 [오류 스키마](../../schemas/error.schema.json) | 오류 종류·코드·단계·경로·원인을 보존한다. 터미널용 문장과 기계용 응답을 구분한다. |
+| [기능 카탈로그](../../../packages/engine/src/composition/library.ts)와 [연산 카탈로그](../../../packages/engine/src/composition/algebra.ts) | 제작 기능과 수치 연산의 명세를 활용한다. 리소스별로 실행 가능한 동사와 처리기를 별도로 등록한다. |
+| [오류 결과](../../../packages/engine/src/result.ts)와 [오류 스키마](../../schemas/error.schema.json) | 오류 종류·코드·단계·경로·원인을 보존한다. 터미널용 문장과 기계용 응답을 구분한다. |
 | [everlight-data](../../../tools/game-data/README.md) | 기존 데이터 검증·생성·번들 도구의 입력과 종료 코드 계약을 유지한다. 범용 CLI에서 호출할 범위는 따로 정한다. |
 
 ## 첫 개발 과제

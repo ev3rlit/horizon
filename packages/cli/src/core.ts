@@ -13,7 +13,7 @@ export {
   type Result,
   ok,
   err,
-} from '../../../src/engine/result.js'
+} from '../../engine/src/result.js'
 export {
   compileBehavior,
   compileNavigation,
@@ -23,7 +23,7 @@ export {
   perform,
   behaviorSchema,
   type Decision as BehaviorDecision,
-} from '../../../src/engine/ai/index.js'
+} from '../../engine/src/ai/index.js'
 export {
   compileSignalsResult,
   editSignals,
@@ -34,7 +34,7 @@ export {
   signalSchema,
   signals,
   signalsResult,
-} from '../../../src/engine/signals/index.js'
+} from '../../engine/src/signals/index.js'
 export {
   measureResult,
   measureSchema,
@@ -42,10 +42,10 @@ export {
   quantitySchema,
   rangeSchema,
   unitSchema,
-} from '../../../src/engine/units/index.js'
-export { Screen, readUI, uiSchema } from '../../../src/engine/ui/index.js'
-export type { AudioPort } from '../../../src/engine/audio/index.js'
-export { taskSchema, task, timeout, runTask, using } from '../../../src/engine/tasks.js'
+} from '../../engine/src/units/index.js'
+export { Screen, readUI, uiSchema } from '../../engine/src/ui/index.js'
+export type { AudioPort } from '../../engine/src/audio/index.js'
+export { taskSchema, task, timeout, runTask, using } from '../../engine/src/tasks.js'
 export {
   compileDomain,
   compileDomainResult,
@@ -66,7 +66,7 @@ export {
   type DomainPlan,
   type Body,
   type Receipt,
-} from '../../../src/engine/domains/index.js'
+} from '../../engine/src/domains/index.js'
 export {
   compileNetworkResult,
   network,
@@ -89,7 +89,7 @@ export {
   actionSchema as networkActionSchema,
   replica,
   remote,
-} from '../../../src/engine/network/index.js'
+} from '../../engine/src/network/index.js'
 export {
   compilePersistence,
   persistence,
@@ -100,7 +100,7 @@ export {
   type Migrations,
   type Save,
   type SaveStore,
-} from '../../../src/engine/persistence/index.js'
+} from '../../engine/src/persistence/index.js'
 export {
   compileStreaming,
   streamingSchema,
@@ -108,7 +108,7 @@ export {
   type StreamOptions,
   type StreamSession,
   type StreamEvent,
-} from '../../../src/engine/streaming/index.js'
+} from '../../engine/src/streaming/index.js'
 export {
   compileTrials,
   until,
@@ -122,15 +122,15 @@ export {
   type TrialPool,
   type TrialReport,
   type Trials,
-} from '../../../src/engine/trials/index.js'
+} from '../../engine/src/trials/index.js'
 export {
   compileTests,
   testReportSchema,
   testSuiteSchema,
   type TestReport,
   type TestSuite,
-} from '../../../src/engine/testing/index.js'
-export { languageTools, type Suggestion, type Definition } from '../../../src/engine/language/index.js'
+} from '../../engine/src/testing/index.js'
+export { languageTools, type Suggestion, type Definition } from '../../engine/src/language/index.js'
 export {
   controllerSummarySchema,
   controllerReviewSchema,
@@ -145,8 +145,8 @@ export {
   reviewer,
   type ReviewFailure,
   type ConstraintInspection,
-} from '../../../src/engine/review.js'
-export { fieldSummarySchema, surfaceSummarySchema } from '../../../src/engine/field/index.js'
+} from '../../engine/src/review.js'
+export { fieldSummarySchema, surfaceSummarySchema } from '../../engine/src/field/index.js'
 export {
   declarationReader,
   declarationSource,
@@ -154,7 +154,7 @@ export {
   declarationWriter,
   diagnosticPage,
   type Diagnostic,
-} from '../../../src/engine/authoring.js'
+} from '../../engine/src/authoring.js'
 export {
   above,
   below,
@@ -241,7 +241,7 @@ export {
   type EffectChange,
   type Simulation,
   type SimulationOptions,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 export {
   clock,
   clockSchema,
@@ -255,22 +255,22 @@ export {
   milliseconds,
   microseconds,
   seconds,
-} from '../../../src/engine/chrono/index.js'
+} from '../../engine/src/chrono/index.js'
 export {
   intentSchema,
   editSchema,
   editScenario,
   solveIntent,
   evaluateIntent,
-} from '../../../src/engine/intent/index.js'
+} from '../../engine/src/intent/index.js'
 export {
   compileScenario,
   scenarioSchema,
   sourceSchema,
   scenarioResult,
   cueAt,
-} from '../../../src/engine/scenario.js'
-export { bundleSchema, openCatalogs, querySchema } from '../../../src/engine/game-data/index.js'
+} from '../../engine/src/scenario.js'
+export { bundleSchema, openCatalogs, querySchema } from '../../engine/src/game-data/index.js'
 export { featuresFor, gameFeatures } from '../../../works/library.js'
 export { gamePlugins } from '../../../works/plugins.js'
 export {
@@ -279,15 +279,15 @@ export {
   fragmentSchema,
   needs,
   plugins,
-} from '../../../src/engine/plugins/index.js'
-export type PluginRegistry = ReturnType<typeof import('../../../src/engine/plugins/index.js').registry>
+} from '../../engine/src/plugins/index.js'
+export type PluginRegistry = ReturnType<typeof import('../../engine/src/plugins/index.js').registry>
 export {
   defineWorld,
   serializeWorld,
   worldSchema,
   type World,
   type Feature,
-} from '../../../src/engine/world.js'
+} from '../../engine/src/world.js'
 export {
   geometryGraph,
   geometryOrder,
@@ -296,7 +296,7 @@ export {
   generateParts,
   compile,
   type Geometry,
-} from '../../../src/engine/compile.js'
-export { evaluate, type Frame } from '../../../src/engine/time.js'
-export { Runtime, type Renderer } from '../../../src/engine/runtime.js'
-export { decodeElevation } from '../../../src/engine/elevation.js'
+} from '../../engine/src/compile.js'
+export { evaluate, type Frame } from '../../engine/src/time.js'
+export { Runtime, type Renderer } from '../../engine/src/runtime.js'
+export { decodeElevation } from '../../engine/src/elevation.js'

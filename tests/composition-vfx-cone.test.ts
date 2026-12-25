@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Vector3 } from 'three'
-import { quantity, convert, range, type Measure } from '../src/engine/units'
-import { type Result } from '../src/engine/composition'
-import { compileVfx, emission, sparks, space, spray, vfx, type Vector } from '../src/engine/vfx'
+import { quantity, convert, range, type Measure } from '../packages/engine/src/units'
+import { type Result } from '../packages/engine/src/composition'
+import { compileVfx, emission, sparks, space, spray, vfx, type Vector } from '../packages/engine/src/vfx'
 
 function value<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

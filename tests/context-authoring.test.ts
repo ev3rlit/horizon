@@ -3,9 +3,9 @@ import test from 'node:test'
 import { stringify } from 'yaml'
 import { inventoryDocument } from '../examples/reactive-context/workbench'
 import { binding } from '../examples/reactive-context/declaration'
-import { set } from '../src/engine/context'
-import { openContextTools } from '../src/engine/context-tools'
-import { languageTools } from '../src/engine/language'
+import { set } from '../packages/engine/src/context'
+import { openContextTools } from '../packages/engine/src/context-tools'
+import { languageTools } from '../packages/engine/src/language'
 
 for (const format of ['json', 'yaml'] as const) {
   test(format + ' · source diagnostics and completion use the published context contracts', () => {

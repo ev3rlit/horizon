@@ -7,8 +7,8 @@ import { Composer, editDesign, newDesign, buildPanel, type Design } from '../src
 import { rowsOf, propertyPanel, type Control } from '../src/panels/controls'
 import { entityTarget } from '../src/panels/game-tools'
 import { runButton, readControl } from '../src/panels/interaction'
-import { defineWorld } from '../../../src/engine/world'
-import * as dsl from '../../../src/engine/composition/dsl'
+import { defineWorld } from '../../engine/src/world'
+import * as dsl from '../../engine/src/composition/dsl'
 import world from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import layout from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 const setup = () => {
@@ -307,7 +307,7 @@ test('partial numeric and toggle settings stay local until apply, stale settings
 test('removed targets and absent components point to the missing name, never to index -1', async () => {
   const { gameCommand } = await import('../src/panels/game')
   const { fieldInfo } = await import('../src/panels/controls')
-  const { attempt } = await import('../../../src/engine/result')
+  const { attempt } = await import('../../engine/src/result')
   const e = setup()
   for (const [target, field, missing, code] of [
     ['Lost', 'Hull', 'Lost', 'entity.missing'],

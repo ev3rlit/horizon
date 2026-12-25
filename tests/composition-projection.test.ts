@@ -16,8 +16,8 @@ import {
   sequence,
   type Processor,
   type Game,
-} from '../src/engine/composition'
-import { EngineFault, issue } from '../src/engine/result'
+} from '../packages/engine/src/composition'
+import { EngineFault, issue } from '../packages/engine/src/result'
 
 function book(id: string, trace: string[]): Processor<{ total(): number }> {
   return {

@@ -19,8 +19,8 @@ import {
   divide,
   add,
   type Result,
-} from '../src/engine/composition'
-import { compileDomain, domain, command } from '../src/engine/domains'
+} from '../packages/engine/src/composition'
+import { compileDomain, domain, command } from '../packages/engine/src/domains'
 import {
   behavior,
   consider,
@@ -34,7 +34,7 @@ import {
   navigate,
   compileNavigation,
   compileNavigationResult,
-} from '../src/engine/ai'
+} from '../packages/engine/src/ai'
 
 const unwrap = <T>(result: Result<T>): T => {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

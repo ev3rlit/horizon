@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
-import { asset, chunk, grid, meters, streaming } from '../../../src/engine/streaming/index.js'
+import { asset, chunk, grid, meters, streaming } from '../../engine/src/streaming/index.js'
 import {
   game,
   entity,
@@ -13,7 +13,7 @@ import {
   onError,
   recover,
   sequence,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { project } from './sessions.js'
 
 const boat = game(

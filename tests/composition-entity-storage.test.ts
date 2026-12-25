@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { array, map } from '../src/engine/collections.js'
+import { array, map } from '../packages/engine/src/collections.js'
 import {
   batch,
   component,
@@ -20,7 +20,7 @@ import {
   when,
   increment,
   type DataValue,
-} from '../src/engine/composition/index.js'
+} from '../packages/engine/src/composition/index.js'
 
 const Player = component('Player', { type: 'tag' })
 const Profile = component('Profile', {

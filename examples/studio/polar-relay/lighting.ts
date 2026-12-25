@@ -1,7 +1,7 @@
 // Preserve the survey apertures, positions and source IDs. The new glass,
 // cladding and drifts warrant their own exposure and lamp calibration.
-import { mul, type Vec } from '../../../src/reference/math'
-import { defineScene, type Camera, type Scene } from '../../../src/reference/scene'
+import { mul, type Vec } from '../../../packages/reference/src/math'
+import { defineScene, type Camera, type Scene } from '../../../packages/reference/src/scene'
 
 export function winterLight(scene: Scene, camera: Camera = scene.data.camera) {
   const lights = scene.data.lights.map((lamp) => {

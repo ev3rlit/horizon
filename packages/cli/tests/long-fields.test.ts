@@ -8,7 +8,7 @@ import {
   game,
   ref,
   type ValueType,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { createRegistry, execute, operationSchema } from '../src/index.js'
 import { parseArgv } from '../src/cli.js'
 import { commandSchema } from '../src/protocol.js'

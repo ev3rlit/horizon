@@ -15,9 +15,9 @@ import {
   finalize,
   taskSchema,
   type TaskContext,
-} from '../src/engine/tasks'
-import { ok, err, issue, type Result } from '../src/engine/result'
-import { milliseconds, seconds } from '../src/engine/chrono'
+} from '../packages/engine/src/tasks'
+import { ok, err, issue, type Result } from '../packages/engine/src/result'
+import { milliseconds, seconds } from '../packages/engine/src/chrono'
 
 function deferred<T>() {
   let resolve!: (value: T) => void

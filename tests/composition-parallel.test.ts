@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { z } from 'zod'
 import { stringify } from 'yaml'
-import { declarationReader } from '../src/engine/authoring'
-import * as engine from '../src/engine/composition'
+import { declarationReader } from '../packages/engine/src/authoring'
+import * as engine from '../packages/engine/src/composition'
 import {
   algebra,
   primitive,
@@ -36,7 +36,7 @@ import {
   increment,
   type Effect,
   type EngineIssue,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 const pressure = ref('Airlock', 'pressure')
 const door = (act: Effect) =>

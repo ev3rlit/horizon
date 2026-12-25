@@ -1,6 +1,6 @@
-import { sameData } from '../../../../src/engine/declarations'
-import { frameValue, readUI, type UI } from '../../../../src/engine/ui'
-import { attempt } from '../../../../src/engine/result'
+import { sameData } from '../../../engine/src/declarations'
+import { frameValue, readUI, type UI } from '../../../engine/src/ui'
+import { attempt } from '../../../engine/src/result'
 import { reject } from './edit'
 
 export type UIDocument = { tree: UI; revision: number }

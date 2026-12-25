@@ -1,4 +1,4 @@
-import { clamp } from '../../../src/engine/time'
+import { clamp } from '../../../packages/engine/src/time'
 import {
   analysisRegion as chart,
   sampleRows,
@@ -6,8 +6,8 @@ import {
   exposureRows,
   type AnalysisGrid,
   type TerrainAnalysis,
-} from '../../../src/engine/analysis'
-import type { TerrainView } from '../../../src/engine/runtime'
+} from '../../../packages/engine/src/analysis'
+import type { TerrainView } from '../../../packages/engine/src/runtime'
 import { paintAnalysis, type MapLayer } from './analysis-map'
 
 export { chart }

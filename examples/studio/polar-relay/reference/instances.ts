@@ -1,14 +1,14 @@
 // One copy of each mesh in local space. A placement holds the origin and
 // three orthogonal (possibly non-unit) axes in the tracer's world coordinates.
 import modules from '../../assets/polar-relay/kit.json' with { type: 'json' }
-import { cross, sub, unit, type Vec } from '../../../../src/reference/math'
+import { cross, sub, unit, type Vec } from '../../../../packages/reference/src/math'
 import {
   defineScene,
   type Camera,
   type Scene,
   type SceneInput,
   type Triangle,
-} from '../../../../src/reference/scene'
+} from '../../../../packages/reference/src/scene'
 import { aircon, type Coating } from './aircon'
 
 const kit = { ...modules, Exchanger: aircon }

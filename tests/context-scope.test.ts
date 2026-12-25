@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compileContexts, read, set, inherit } from '../src/engine/context'
-import { asIssue } from '../src/engine/result'
+import { compileContexts, read, set, inherit } from '../packages/engine/src/context'
+import { asIssue } from '../packages/engine/src/result'
 import { generated, reference } from './context-reference'
-import type { ContextProgram, ScopeDefinition } from '../src/engine/context'
+import type { ContextProgram, ScopeDefinition } from '../packages/engine/src/context'
 
 test('pinning the current theme changes the provider without recomputing the palette', () => {
   const plan = compileContexts({

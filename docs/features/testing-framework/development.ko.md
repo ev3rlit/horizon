@@ -8,10 +8,10 @@
 
 | 근거 | 현재 동작 | 테스트 프레임워크가 맡는 부분 |
 | --- | --- | --- |
-| [반복 실험](../../guides/tools/trials.ko.md) · [실행 계획](../../../src/engine/trials/index.ts) | `trials`로 한 게임에 여러 입력과 시드를 적용한다. `compileTrials`가 관측 대상과 실행 ID를 검사한다. | 실행별 기대값, 조건을 검사할 시점과 실패 위치를 선언한다. |
-| [관측 기록](../../../src/engine/trials/capture.ts) · [결과 스키마](../../schemas/trialReport.schema.json) | 실행마다 선택한 수치, 시각, 입력 위치, 사건과 완료 여부를 기록하고 실행기를 해제한다. | 관측 누락, 예상한 거부, 미처리 오류, 기대값 불일치를 구별한다. |
-| [리플레이 비교](../../../src/engine/composition/verifier.ts) · [스냅샷](../../../src/engine/composition/snapshot.ts) | `verifyReplay`는 같은 기록을 두 번 실행한다. `compareReplays`는 첫 차이의 경로와 틱을 보고한다. 스냅샷에는 난수 스트림과 예약 정보도 들어간다. | 입력 순서와 시드, 실패한 조건과 관측을 연결한다. 외부 응답 재생은 후속 범위다. |
-| [작업 분배](../../../src/engine/trials/schedule.ts) · [CLI](../../../packages/cli/src/trials.ts) | `run trials`가 실험별 결과를 선언 순서로 반환한다. 작업자 풀을 선택할 수 있다. | `run test`와 SDK가 같은 실행 계획을 사용한다. 에디터 연동은 후속 범위다. |
+| [반복 실험](../../guides/tools/trials.ko.md) · [실행 계획](../../../packages/engine/src/trials/index.ts) | `trials`로 한 게임에 여러 입력과 시드를 적용한다. `compileTrials`가 관측 대상과 실행 ID를 검사한다. | 실행별 기대값, 조건을 검사할 시점과 실패 위치를 선언한다. |
+| [관측 기록](../../../packages/engine/src/trials/capture.ts) · [결과 스키마](../../schemas/trialReport.schema.json) | 실행마다 선택한 수치, 시각, 입력 위치, 사건과 완료 여부를 기록하고 실행기를 해제한다. | 관측 누락, 예상한 거부, 미처리 오류, 기대값 불일치를 구별한다. |
+| [리플레이 비교](../../../packages/engine/src/composition/verifier.ts) · [스냅샷](../../../packages/engine/src/composition/snapshot.ts) | `verifyReplay`는 같은 기록을 두 번 실행한다. `compareReplays`는 첫 차이의 경로와 틱을 보고한다. 스냅샷에는 난수 스트림과 예약 정보도 들어간다. | 입력 순서와 시드, 실패한 조건과 관측을 연결한다. 외부 응답 재생은 후속 범위다. |
+| [작업 분배](../../../packages/engine/src/trials/schedule.ts) · [CLI](../../../packages/cli/src/trials.ts) | `run trials`가 실험별 결과를 선언 순서로 반환한다. 작업자 풀을 선택할 수 있다. | `run test`와 SDK가 같은 실행 계획을 사용한다. 에디터 연동은 후속 범위다. |
 
 ## 독립 대조용 피격 예제
 
@@ -22,8 +22,8 @@ node --import tsx --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import {
   component, cue, entity, event, game, increment, payload, ref, seconds, verifyReplay, when,
-} from './src/engine/composition/index.ts'
-import { compileTrials, trial, trials } from './src/engine/trials/index.ts'
+} from './packages/engine/src/composition/index.ts'
+import { compileTrials, trial, trials } from './packages/engine/src/trials/index.ts'
 
 const battle = game(entity('Player', component('hp', 100),
   when(event('hit'), increment('hp', payload()))))
@@ -62,7 +62,7 @@ JS
 
 ## 관측 경계를 확장한 이유
 
-게임 규칙, 계산식과 시간은 기존 합성 연산을 그대로 사용한다. [시뮬레이션](../../../src/engine/composition/simulation.ts)에 추가한 `inputSampler(fields)`는 기록된 입력을 처리할 때 지정한 수치 필드의 직전·직후 값을 읽는다. [리플레이](../../../src/engine/composition/recording.ts)는 열을 요청한 실행에만 이 자료를 전달한다.
+게임 규칙, 계산식과 시간은 기존 합성 연산을 그대로 사용한다. [시뮬레이션](../../../packages/engine/src/composition/simulation.ts)에 추가한 `inputSampler(fields)`는 기록된 입력을 처리할 때 지정한 수치 필드의 직전·직후 값을 읽는다. [리플레이](../../../packages/engine/src/composition/recording.ts)는 열을 요청한 실행에만 이 자료를 전달한다.
 
 같은 0.5초에 체력이 100 → −30 → 50으로 바뀌면 종전의 틱 끝 관측에는 50만 보인다. 같은 시각을 여러 번 표본으로 지정해도 리플레이가 중복 시각을 합친다. 입력을 별개 실행으로 쪼개면 구독자에게 전달하는 묶음과 난수·예약의 수명이 달라질 수 있다. 따라서 기존 실행 중 입력 경계에서만 값을 복사한다.
 

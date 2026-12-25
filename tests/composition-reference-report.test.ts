@@ -37,9 +37,9 @@ import {
   type EngineIssue,
   type Game,
   type Result,
-} from '../src/engine/composition'
-import { declarationSource, diagnosticPage } from '../src/engine/authoring'
-import { reviewer } from '../src/engine/review'
+} from '../packages/engine/src/composition'
+import { declarationSource, diagnosticPage } from '../packages/engine/src/authoring'
+import { reviewer } from '../packages/engine/src/review'
 
 function error(r: Result<unknown>) {
   if (r.ok) assert.fail('expected reference failure')

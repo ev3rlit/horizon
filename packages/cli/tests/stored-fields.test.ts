@@ -2,14 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import {
-  component,
-  compileGame,
-  entity,
-  game,
-  ref,
-  values,
-} from '../../../src/engine/composition/index.js'
+import { component, compileGame, entity, game, ref, values } from '../../engine/src/composition/index.js'
 import { project } from './sessions.js'
 import { cli } from './process.js'
 

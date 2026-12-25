@@ -27,9 +27,9 @@ import {
   vec3,
   vec4,
 } from 'three/tsl'
-import { turfGrid } from '../engine/turf'
-import type { Frame } from '../engine/time'
-import type { World } from '../engine/world'
+import { turfGrid } from '../../packages/engine/src/turf'
+import type { Frame } from '../../packages/engine/src/time'
+import type { World } from '../../packages/engine/src/world'
 import type { PigmentNodes } from './pigments'
 import { surfaceMaps } from './surface-maps'
 import { strata } from './strata'

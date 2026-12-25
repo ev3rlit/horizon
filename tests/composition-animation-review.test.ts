@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declarationWriter } from '../src/engine/authoring'
+import { declarationWriter } from '../packages/engine/src/authoring'
 import {
   channel,
   clip,
@@ -14,12 +14,12 @@ import {
   pingPong,
   smoothStep,
   hold,
-} from '../src/engine/animation'
-import { seconds, type Result } from '../src/engine/composition'
-import { readProfile } from '../src/engine/animation/profile'
-import { languageTools } from '../src/engine/language'
-import { reviewer } from '../src/engine/review'
-import { convert, quantity } from '../src/engine/units'
+} from '../packages/engine/src/animation'
+import { seconds, type Result } from '../packages/engine/src/composition'
+import { readProfile } from '../packages/engine/src/animation/profile'
+import { languageTools } from '../packages/engine/src/language'
+import { reviewer } from '../packages/engine/src/review'
+import { convert, quantity } from '../packages/engine/src/units'
 import { reviewSource } from '../works/review'
 
 const engine = reviewer(),

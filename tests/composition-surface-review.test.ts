@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declarationWriter } from '../src/engine/authoring'
-import { type Result } from '../src/engine/composition'
+import { declarationWriter } from '../packages/engine/src/authoring'
+import { type Result } from '../packages/engine/src/composition'
 import {
   axis,
   lattice,
@@ -10,11 +10,11 @@ import {
   surface,
   compileSurface,
   inspectSurface,
-} from '../src/engine/field'
-import { languageTools } from '../src/engine/language'
-import { reviewer } from '../src/engine/review'
+} from '../packages/engine/src/field'
+import { languageTools } from '../packages/engine/src/language'
+import { reviewer } from '../packages/engine/src/review'
 import { reviewSource } from '../works/review'
-import { quantity, convert } from '../src/engine/units'
+import { quantity, convert } from '../packages/engine/src/units'
 
 const ridge = space('Approach', 'm')
 const sites = lattice(ridge, axis(-2, 2, 3), axis(0, 3, 2))

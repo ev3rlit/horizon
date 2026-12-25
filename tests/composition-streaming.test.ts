@@ -29,8 +29,8 @@ import {
   when,
   type Output,
   type Result,
-} from '../src/engine/composition'
-import { memoryStore, type SaveStore } from '../src/engine/persistence'
+} from '../packages/engine/src/composition'
+import { memoryStore, type SaveStore } from '../packages/engine/src/persistence'
 import {
   asset,
   chunk,
@@ -40,7 +40,7 @@ import {
   meters,
   streaming,
   streamingSchema,
-} from '../src/engine/streaming'
+} from '../packages/engine/src/streaming'
 
 function value<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

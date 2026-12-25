@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector4, WebGPUCoordinateSystem, WebGLCoordinateSystem } from 'three/webgpu'
 import { reversedWaterProjection } from '../../../src/three/oblique'
-import { clipping } from '../../../src/engine/policy'
+import { clipping } from '../../../packages/engine/src/policy'
 
 // Exercise projection math on the CPU, including the inverse used by unprojection.
 test('Reflected reversed-Z clips the submerged side and preserves its far corner', () => {

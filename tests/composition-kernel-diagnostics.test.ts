@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { z } from 'zod'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
 import {
   above,
   add,
@@ -31,7 +31,7 @@ import {
   type EngineIssue,
   type Result,
   type SourcePath,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   atTick,
   bind,
@@ -41,8 +41,8 @@ import {
   remap,
   signal,
   signals,
-} from '../src/engine/signals'
-import { accelerationRange, normalized } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { accelerationRange, normalized } from '../packages/engine/src/units'
 
 function get<T>(out: Result<T>) {
   if (!out.ok) assert.fail(JSON.stringify(out.error))

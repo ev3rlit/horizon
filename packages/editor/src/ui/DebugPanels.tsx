@@ -18,7 +18,7 @@ import { TargetPicker } from './GamePanels'
 import { Button } from './controls'
 import { Failure } from './Failure'
 import { displayValue, linkedGame } from '../panels/controls'
-import { columnOf, isNumeric } from '../../../../src/engine/composition/model'
+import { columnOf, isNumeric } from '../../../engine/src/composition/model'
 
 export function PlayControls({ editor, compact = false }: { editor: Editor; compact?: boolean }) {
   const run = editor.playback

@@ -11,8 +11,8 @@ import {
   ref,
   verifyReplay,
   type ReplayFrame,
-} from '../../../src/engine/composition/index.js'
-import { standardSchemas } from '../../../src/engine/schemas/index.js'
+} from '../../engine/src/composition/index.js'
+import { standardSchemas } from '../../engine/src/schemas/index.js'
 import {
   calculationTest,
   compileTests,
@@ -21,8 +21,8 @@ import {
   stage,
   suite,
   testReportSchema,
-} from '../../../src/engine/testing/index.js'
-import { compileTrials, trials, trial } from '../../../src/engine/trials/index.js'
+} from '../../engine/src/testing/index.js'
+import { compileTrials, trials, trial } from '../../engine/src/trials/index.js'
 import { unwrap } from '../src/index.js'
 import { cli, root } from './process.js'
 import { project } from './sessions.js'

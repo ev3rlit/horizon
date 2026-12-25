@@ -13,8 +13,8 @@ import {
   schemaSet,
   standardSchemas,
   useSchema,
-} from '../../../src/engine/schemas/index.js'
-import { inspector, readout, valueAt } from '../../../src/engine/inspection/index.js'
+} from '../../engine/src/schemas/index.js'
+import { inspector, readout, valueAt } from '../../engine/src/inspection/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun } from './process.js'

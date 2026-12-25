@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { chart, relief } from '../app/topography'
-import { terrainProbe } from '../../../src/engine/rocks'
+import { terrainProbe } from '../../../packages/engine/src/rocks'
 
 test('Inspection resolves both diagonals of a regular grid and reports slope in degrees', () => {
   const grid = { positions: new Float32Array([0, 0, 0, 3, 3, 0, 0, 0, 4, 3, 3, 4]) }

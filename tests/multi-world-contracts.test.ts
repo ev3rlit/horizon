@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { parse } from 'yaml'
-import { standardSchemas } from '../src/engine/schemas'
+import { standardSchemas } from '../packages/engine/src/schemas'
 import {
   compileWorlds,
   projectSchema,
@@ -11,7 +11,7 @@ import {
   worldSnapshotSchema,
   type WorldDefinition,
   type WorldProject,
-} from '../src/engine/worlds'
+} from '../packages/engine/src/worlds'
 
 const project: WorldProject = parse(readFileSync('examples/multi-world-runtime/project.yaml', 'utf8'))
 

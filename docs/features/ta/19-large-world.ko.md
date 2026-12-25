@@ -6,7 +6,7 @@
 
 ## 현재 구현과 경계
 
-[적응형 메시](../../../src/engine/adaptive.ts)는 미리 정한 세부 중심에 정점을 배분한다. [원경 확장](../../guides/studies/rendering/surround.ko.md)은 중앙 32km 바깥을 80km까지 잇는다. [LOD 실험](../../guides/studies/rendering/lod.ko.md)과 실제 런타임의 채택 여부를 구분한다. 이동에 따라 타일을 계속 교체하지 않는다. [지형 구간 가시성 검사](../../../src/three/terrain-ranges.ts)는 고정된 인덱스 배열의 일부만 제출한다. 추가 드로와 일부 경계 픽셀 차이를 고려해 `terrainCulling`의 기본값은 꺼짐이다.
+[적응형 메시](../../../packages/engine/src/adaptive.ts)는 미리 정한 세부 중심에 정점을 배분한다. [원경 확장](../../guides/studies/rendering/surround.ko.md)은 중앙 32km 바깥을 80km까지 잇는다. [LOD 실험](../../guides/studies/rendering/lod.ko.md)과 실제 런타임의 채택 여부를 구분한다. 이동에 따라 타일을 계속 교체하지 않는다. [지형 구간 가시성 검사](../../../src/three/terrain-ranges.ts)는 고정된 인덱스 배열의 일부만 제출한다. 추가 드로와 일부 경계 픽셀 차이를 고려해 `terrainCulling`의 기본값은 꺼짐이다.
 
 ## 입력과 출력
 

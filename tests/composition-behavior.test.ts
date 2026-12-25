@@ -23,8 +23,8 @@ import {
   issue,
   type EngineIssue,
   type Output,
-} from '../src/engine/composition'
-import { compileDomain, domain, command } from '../src/engine/domains'
+} from '../packages/engine/src/composition'
+import { compileDomain, domain, command } from '../packages/engine/src/domains'
 import {
   behavior,
   consider,
@@ -33,8 +33,8 @@ import {
   onRejection,
   compileBehavior,
   compileBehaviorResult,
-} from '../src/engine/ai'
-import { impact, health, heat, shield } from '../src/plugins/impact'
+} from '../packages/engine/src/ai'
+import { impact, health, heat, shield } from '../works/impact'
 
 const auto = behavior(
   'Beacon',

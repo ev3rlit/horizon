@@ -12,9 +12,9 @@ import {
   turn,
   type JointTransform,
   type Joint,
-} from '../../../src/engine/animation'
-import { quantity } from '../../../src/engine/units'
-import type { Result } from '../../../src/engine/composition'
+} from '../../../packages/engine/src/animation'
+import { quantity } from '../../../packages/engine/src/units'
+import type { Result } from '../../../packages/engine/src/composition'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

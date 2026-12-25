@@ -10,11 +10,11 @@
 
 | 근거 | 현재 동작 | 멀티 월드에서 추가로 다룰 책임 |
 | --- | --- | --- |
-| [월드 합성](../../../src/engine/composition/world.ts) · [스키마](../../../src/engine/world.ts) | `world(name, ...parts)`는 지형·환경·카메라 등을 담는 v1 문서를 만든다. | 기존 문서의 의미를 보존하면서 공간이나 렌더링이 없는 실행 정의도 표현한다. |
-| [런타임](../../../src/engine/runtime.ts) · [교체 시험](../../../tests/runtime.test.ts) | `Runtime.load`는 현재 표시하는 월드와 스테이지를 교체하고 교체된 스테이지를 정리한다. | 동시에 살아 있는 월드의 등록·조회·해제와 개별 뷰 교체를 분리한다. |
-| [실행 계획과 시뮬레이션](../../../src/engine/composition/simulation.ts) | `compileGame`의 결과에서 여러 실행을 만든다. `prepare()`는 준비만 하고 `create()`는 시각 0까지 진행한다. | 초기 사건을 언제 발행할지 정하고 월드 시작 시 두 번 실행되지 않게 한다. |
+| [월드 합성](../../../packages/engine/src/composition/world.ts) · [스키마](../../../packages/engine/src/world.ts) | `world(name, ...parts)`는 지형·환경·카메라 등을 담는 v1 문서를 만든다. | 기존 문서의 의미를 보존하면서 공간이나 렌더링이 없는 실행 정의도 표현한다. |
+| [런타임](../../../packages/engine/src/runtime.ts) · [교체 시험](../../../tests/runtime.test.ts) | `Runtime.load`는 현재 표시하는 월드와 스테이지를 교체하고 교체된 스테이지를 정리한다. | 동시에 살아 있는 월드의 등록·조회·해제와 개별 뷰 교체를 분리한다. |
+| [실행 계획과 시뮬레이션](../../../packages/engine/src/composition/simulation.ts) | `compileGame`의 결과에서 여러 실행을 만든다. `prepare()`는 준비만 하고 `create()`는 시각 0까지 진행한다. | 초기 사건을 언제 발행할지 정하고 월드 시작 시 두 번 실행되지 않게 한다. |
 | [3D 씬](../../guides/presentation/scene.ko.md) · [씬 시험](../../../tests/scene.test.ts) | `compileScene`으로 만든 계획에서 `createSceneState`로 여러 상태를 만든다. | 같은 씬을 한 월드에 여러 번 배치할 때의 식별 범위와 해제 순서를 정의한다. |
-| [스냅샷](../../../src/engine/composition/snapshot.ts) · [복원 시험](../../../tests/composition-snapshot.test.ts) · [반복 실험](../../guides/tools/trials.ko.md) | 게임의 시각, 입력, 난수 스트림, 예약과 실행 흐름 등을 저장한다. 같은 게임에 여러 입력과 시드를 적용할 수 있다. | 월드 간 대기 메시지, 도메인별 상태, 외부 효과의 복원 가능 범위를 추가로 검증한다. |
+| [스냅샷](../../../packages/engine/src/composition/snapshot.ts) · [복원 시험](../../../tests/composition-snapshot.test.ts) · [반복 실험](../../guides/tools/trials.ko.md) | 게임의 시각, 입력, 난수 스트림, 예약과 실행 흐름 등을 저장한다. 같은 게임에 여러 입력과 시드를 적용할 수 있다. | 월드 간 대기 메시지, 도메인별 상태, 외부 효과의 복원 가능 범위를 추가로 검증한다. |
 
 ### 지금 실행할 수 있는 격리 예제
 
@@ -25,7 +25,7 @@ node --import tsx --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import {
   at, compileGame, component, entity, game, increment, ref, seconds, when,
-} from './src/engine/composition/index.ts'
+} from './packages/engine/src/composition/index.ts'
 
 const knight = entity('Knight', component('hp', 100),
   when(at(seconds(1)), increment('hp', -10)))
@@ -71,7 +71,7 @@ JS
 
 ## 3단계 · 스케줄링과 월드 간 통신
 
-[시뮬레이션 시각](../../../src/engine/chrono/ticks.ts)의 정수 마이크로초와 스케줄러의 실행 횟수를 구분한다. 예를 들어 60 Hz의 한 간격은 정수 마이크로초로 정확히 떨어지지 않는다. 누적 오차를 확인하려면 기준 시각에서 각 실행 기한을 계산한 대조군과 비교한다.
+[시뮬레이션 시각](../../../packages/engine/src/chrono/ticks.ts)의 정수 마이크로초와 스케줄러의 실행 횟수를 구분한다. 예를 들어 60 Hz의 한 간격은 정수 마이크로초로 정확히 떨어지지 않는다. 누적 오차를 확인하려면 기준 시각에서 각 실행 기한을 계산한 대조군과 비교한다.
 
 | 조건 | 검증 방법 |
 | --- | --- |

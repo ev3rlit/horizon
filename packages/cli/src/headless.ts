@@ -1,4 +1,4 @@
-import { simulate as simulateRuntime } from '../../../src/engine/declaration/index.js'
+import { simulate as simulateRuntime } from '../../engine/src/declaration/index.js'
 import { isRuntime } from './runtime-project.js'
 import { z } from 'zod'
 import {

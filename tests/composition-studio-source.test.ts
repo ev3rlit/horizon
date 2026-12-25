@@ -16,8 +16,8 @@ import {
   onError,
   fail,
   after,
-} from '../src/engine/composition'
-import type { Save } from '../src/engine/persistence'
+} from '../packages/engine/src/composition'
+import type { Save } from '../packages/engine/src/persistence'
 const scene = (text: string, through?: number) =>
   reviewSource({ name: 'camp.json', format: 'json', text, through })
 

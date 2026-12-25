@@ -19,7 +19,7 @@ import {
   reject,
   sequence,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { responseSchema } from '../src/index.js'
 import { cli, processRun, root } from './process.js'
 import { project, pin } from './sessions.js'

@@ -60,7 +60,7 @@ const Position = component(
 
 ## Persistence
 
-**현재 범위** — [월드 JSON 저장과 복원](../../src/engine/world.ts), [편집 초안 병합](../../examples/studio/app/drafts.ts), [입력 리플레이](../../works/expedition.replay.json)가 있다. 실행 중인 게임의 스냅샷을 저장하고 이어 하는 기능은 미확인이다.
+**현재 범위** — [월드 JSON 저장과 복원](../../packages/engine/src/world.ts), [편집 초안 병합](../../examples/studio/app/drafts.ts), [입력 리플레이](../../works/expedition.replay.json)가 있다. 실행 중인 게임의 스냅샷을 저장하고 이어 하는 기능은 미확인이다.
 
 저장 정책은 어떤 상태를 언제 기록할지, 복제 정책은 누구에게 변경을 보낼지 정한다. 아래 예시는 [인벤토리 플러그인](gameplay.ko.md#아이템-및-성장)이 두 정책을 조합하는 경우다. 인벤토리의 아이템 구조를 엔진의 저장소나 네트워크가 직접 참조하지 않는다. 저장 데이터의 버전과 이전 버전을 읽는 절차를 함께 관리한다.
 

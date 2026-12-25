@@ -2,8 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parse } from 'yaml'
-import { compileSignals, editSignals, editSignalsResult, signalsSchema } from '../src/engine/signals'
-import { ref, timeline, game, entity, component } from '../src/engine/composition'
+import {
+  compileSignals,
+  editSignals,
+  editSignalsResult,
+  signalsSchema,
+} from '../packages/engine/src/signals'
+import { ref, timeline, game, entity, component } from '../packages/engine/src/composition'
 
 const saved = readFileSync(
   new URL('../packages/cli/examples/gravity.signals.yaml', import.meta.url),

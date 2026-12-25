@@ -42,7 +42,7 @@ npm --version
 첫 작업은 [Encounter 목표 선언](examples/character/encounter.model.yaml)과 [고정 기대값](examples/character/expected.json)을 읽고 **Character → Elite → Rowan과 Mira가 같은 Health 정의를 공유하면서 서로 다른 초기값으로 실행되는 시험**을 만드는 것이다.
 
 1. [현재 실행 예제](examples/character/README.md)와 6절의 관련 기준선 시험을 실행한다. 관찰할 동작을 기록하고 현재 구문을 계속 지원하기 위한 테스트는 추가하지 않는다.
-2. [DSL](../../../src/engine/composition/dsl.ts) → [스키마](../../../src/engine/composition/schema.ts) → [링커](../../../src/engine/composition/plan.ts) → [실행](../../../src/engine/composition/simulation.ts) 순으로 실제 가정이 고정된 곳을 찾는다. 구조 변경은 [structure](../../../src/engine/composition/structure.ts), 계산과 보정은 [calculation](../../../src/engine/composition/calculation.ts)과 [modifiers](../../../src/engine/composition/modifiers.ts)까지 추적한다.
+2. [DSL](../../../packages/engine/src/composition/dsl.ts) → [스키마](../../../packages/engine/src/composition/schema.ts) → [링커](../../../packages/engine/src/composition/plan.ts) → [실행](../../../packages/engine/src/composition/simulation.ts) 순으로 실제 가정이 고정된 곳을 찾는다. 구조 변경은 [structure](../../../packages/engine/src/composition/structure.ts), 계산과 보정은 [calculation](../../../packages/engine/src/composition/calculation.ts)과 [modifiers](../../../packages/engine/src/composition/modifiers.ts)까지 추적한다.
 3. 기존 공개 함수에서 구조화된 체력을 선언하고 생성·조회하는 가장 작은 시험을 먼저 실패시킨다. 타입 검사 실패, 스키마 거부 또는 잘못된 실행값을 구분한다. 문법 오류나 잘못된 테스트 설정은 제품 실패로 세지 않는다.
 4. 실패 원인이 있는 기존 모듈을 직접 수정한다. 같은 계약의 호출부를 업데이트하고 남은 옛 분기와 중복 코드를 검색한다. 단위 시험, 공개 진입점 시험, 관련 소비자 시험을 순서대로 재실행한다.
 5. 각 단계마다 같은 주기를 반복한다. 응답을 기다릴 필요가 없는 구현 판단은 스스로 결정하고 다음 미완료 동작으로 바로 진행한다. 전체 사례를 한꺼번에 구현하려고 새 추상화 계층을 먼저 쌓지 않는다.
@@ -68,7 +68,7 @@ npm --version
 ### 3차 · 단일 계약으로 호출부 정리 — EML-7~9
 
 - [모델 IR](model-ir.ko.md)과 실행 계획을 대조한다. 같은 입력을 수작업 기대값 또는 작고 독립적인 테스트용 계산과 비교한다. 테스트용 코드를 제품의 두 번째 실행기로 사용하지 않는다.
-- 변경된 계약을 쓰는 [CLI](../../../packages/cli/src/), [문서 스키마](../../../src/engine/schemas/), [언어 서버](../../../src/engine/language/)와 [편집 패널](../../../packages/editor/src/panels/)을 새 계약으로 직접 연결한다. 기존 도구로 정의 위치, 진단, 초기값 편집, 실행값 관측과 재연결을 확인한다. 새 전용 UI를 추가하지 않는다.
+- 변경된 계약을 쓰는 [CLI](../../../packages/cli/src/), [문서 스키마](../../../packages/engine/src/schemas/), [언어 서버](../../../packages/engine/src/language/)와 [편집 패널](../../../packages/editor/src/panels/)을 새 계약으로 직접 연결한다. 기존 도구로 정의 위치, 진단, 초기값 편집, 실행값 관측과 재연결을 확인한다. 새 전용 UI를 추가하지 않는다.
 - 공개 패키지를 임시 소비자 프로젝트에 설치해 TypeScript 타입 검사와 실제 실행을 한다. 공개 경로 밖의 소스 import, 저장소의 숨은 전역 등록, 데스크톱 의존성이 없어야 한다. 같은 이름을 가진 함수의 패키지 구분도 확인한다.
 - 변경한 영역에서 사용하지 않는 옛 구현, 중복 해석기, 이전 규격 전용 분기와 임시 우회 코드를 제거한다. 소스, 예제와 실제 내보내기가 같은 계약을 따르는지 확인한다.
 

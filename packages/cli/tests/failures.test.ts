@@ -24,7 +24,7 @@ import {
   sequence,
   wait,
   seconds,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/cli.js'
 import { cli, expedition, processRun, root } from './process.js'

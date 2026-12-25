@@ -1,5 +1,5 @@
-import { sameData } from '../../../../src/engine/declarations'
-import { asIssue, type EngineIssue } from '../../../../src/engine/result'
+import { sameData } from '../../../engine/src/declarations'
+import { asIssue, type EngineIssue } from '../../../engine/src/result'
 import { reject } from '../model/edit'
 import type { PanelRegistry } from '../model/registry'
 import { declarePanel, type PanelDefinition, type ControlStep, type DefinitionRef } from './definition'

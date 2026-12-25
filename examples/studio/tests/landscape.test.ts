@@ -23,8 +23,8 @@ import {
   terrainProbe,
   type ElevationGrid,
   type World,
-} from '../../../src/engine/index'
-import { duneSection, vertexWindShadow } from '../../../src/engine/aeolian'
+} from '../../../packages/engine/src/index'
+import { duneSection, vertexWindShadow } from '../../../packages/engine/src/aeolian'
 import { materialKey, sceneKey } from '../../../src/three/scene-key'
 import { renderWindow } from '../../../src/three/diagnostics'
 import { PerspectiveCamera, Vector3, Matrix4 } from 'three/webgpu'

@@ -9,7 +9,7 @@ import {
   game,
   ref,
   when,
-} from '../../src/engine/composition/index.js'
+} from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   attributeSet,
@@ -20,7 +20,7 @@ import {
   gameplay,
   validateBundle,
   type GameplayContent,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 
 const module = AbilityRuntime.processor()
 const options = { processors: [module] }

@@ -1,9 +1,9 @@
 import { Fragment, useMemo } from 'react'
 import { LocateFixed } from 'lucide-react'
-import type { ConstraintInspection } from '../../../src/engine/review'
-import type { JointPose } from '../../../src/engine/animation'
-import type { SourceSpan } from '../../../src/engine/authoring'
-import type { Quantity, Unit } from '../../../src/engine/units'
+import type { ConstraintInspection } from '../../../packages/engine/src/review'
+import type { JointPose } from '../../../packages/engine/src/animation'
+import type { SourceSpan } from '../../../packages/engine/src/authoring'
+import type { Quantity, Unit } from '../../../packages/engine/src/units'
 
 const planes = [
   { label: '정면', u: 0, v: 1 },

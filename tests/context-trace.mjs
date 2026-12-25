@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { set } from '../src/engine/context/index.ts'
+import { set } from '../packages/engine/src/context/index.ts'
 import { openInventory } from '../examples/reactive-context/inventory.ts'
 import { book, binding } from '../examples/reactive-context/declaration.ts'
 

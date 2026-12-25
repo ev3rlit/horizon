@@ -16,8 +16,8 @@ import {
   set,
   timeline,
   when,
-} from '../src/engine/composition'
-import { audioMeter, compileMeter, compileMotion, verticalBody } from '../src/engine/domains'
+} from '../packages/engine/src/composition'
+import { audioMeter, compileMeter, compileMotion, verticalBody } from '../packages/engine/src/domains'
 import {
   atTick,
   bind,
@@ -28,8 +28,8 @@ import {
   remap,
   signal,
   signals,
-} from '../src/engine/signals'
-import { accelerationRange, normalized, quantity, range } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { accelerationRange, normalized, quantity, range } from '../packages/engine/src/units'
 import boreal from '../examples/studio/works/01-boreal'
 
 const physics = cadence('physics', frequency(4))

@@ -36,7 +36,7 @@ import {
   type ValueType,
   values,
   when,
-} from '../src/engine/composition/index.js'
+} from '../packages/engine/src/composition/index.js'
 
 test('a shared Health definition supplies separate inputs for Rowan and Mira', () => {
   const Health = component('Health', {

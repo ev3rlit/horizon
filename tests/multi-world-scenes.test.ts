@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { EngineFault } from '../src/engine/result'
+import { EngineFault } from '../packages/engine/src/result'
 import {
   component,
   entity,
@@ -15,8 +15,8 @@ import {
   emit,
   increment,
   fail,
-} from '../src/engine/composition'
-import { compileWorlds, compileWorldsResult, type ViewSpec } from '../src/engine/worlds'
+} from '../packages/engine/src/composition'
+import { compileWorlds, compileWorldsResult, type ViewSpec } from '../packages/engine/src/worlds'
 
 const door = game(
   entity(

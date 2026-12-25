@@ -1,6 +1,6 @@
 import { Color } from 'three/webgpu'
 import { uniform } from 'three/tsl'
-import type { Pigments } from '../engine/pigments'
+import type { Pigments } from '../../packages/engine/src/pigments'
 
 // Only nodes referenced by the selected material graph reach the GPU.
 // Share each uniform between the ground and boulders and parse a hex

@@ -1,4 +1,4 @@
-import type { World, Bookmark } from '../../../src/engine/world'
+import type { World, Bookmark } from '../../../packages/engine/src/world'
 
 // Art-directed placements in the Romsdalen example. The two contributing
 // scans are independent coastal subjects, not surveys of the Rauma river.

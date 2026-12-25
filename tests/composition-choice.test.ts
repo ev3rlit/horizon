@@ -44,8 +44,8 @@ import {
   type Effect,
   type Expression,
   type Random,
-} from '../src/engine/composition/index.js'
-import { EngineFault } from '../src/engine/result.js'
+} from '../packages/engine/src/composition/index.js'
+import { EngineFault } from '../packages/engine/src/result.js'
 
 const x = ref('x')
 const hp = ref('hp')

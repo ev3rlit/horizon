@@ -12,7 +12,7 @@ import {
   ref,
   seconds,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import {
   inspectRoom,
   network,
@@ -21,7 +21,7 @@ import {
   roomSchema,
   type QueuedOutput,
   serverOnly,
-} from '../../../src/engine/network/index.js'
+} from '../../engine/src/network/index.js'
 import { parseArgv } from '../src/argv.js'
 import { createRegistry, execute } from '../src/index.js'
 import { localEnvironment } from '../src/node.js'

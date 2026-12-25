@@ -18,7 +18,7 @@ import {
   ref,
   seconds,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { project } from './sessions.js'
 import { cli, root } from './process.js'
 

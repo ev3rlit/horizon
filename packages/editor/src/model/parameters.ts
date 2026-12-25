@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import type { World } from '../../../../src/engine/world'
-import { defaultLayers } from '../../../../src/engine/time'
-import { limits, type Range } from '../../../../src/engine/limits'
-import { EngineFault, issue } from '../../../../src/engine/result'
+import type { World } from '../../../engine/src/world'
+import { defaultLayers } from '../../../engine/src/time'
+import { limits, type Range } from '../../../engine/src/limits'
+import { EngineFault, issue } from '../../../engine/src/result'
 
 type Parameters =
   | `terrain.materialLayers.${keyof typeof defaultLayers}`

@@ -36,9 +36,9 @@ node --import tsx --test tests/composition-algebra.test.ts tests/composition-tri
 
 | 영역 | 이번에 구현할 책임 | 먼저 확인할 기존 경로 |
 | --- | --- | --- |
-| 선언과 합성 | 순수 계산, 테이블 행, 합성 단계, 초기 조건, 실행, 관측과 기대 조건을 데이터로 표현한다. | [공통 연산](../../../src/engine/composition/algebra.ts) · [선언 처리](../../../src/engine/declarations.ts) |
-| 실행과 격리 | 순수 계산은 월드 없이 평가한다. 상태가 있으면 사례마다 독립된 실행기를 만들고 시계, 시드, 컨텍스트와 자원 수명을 분리한다. | [시뮬레이션](../../../src/engine/composition/simulation.ts) · [컨텍스트](../../../src/engine/context/) · [멀티 월드 설계](../multi-world-runtime/README.md) |
-| 관측과 판정 | 상태 차이, 경계 시점, 불변식과 중간 계약을 검사한다. 관측 결과를 원본 선언에 연결한다. | [반복 실험](../../guides/tools/trials.ko.md) · [관측](../../../src/engine/trials/capture.ts) · [스냅샷](../../../src/engine/composition/snapshot.ts) · [재생 비교](../../../src/engine/composition/verifier.ts) |
+| 선언과 합성 | 순수 계산, 테이블 행, 합성 단계, 초기 조건, 실행, 관측과 기대 조건을 데이터로 표현한다. | [공통 연산](../../../packages/engine/src/composition/algebra.ts) · [선언 처리](../../../packages/engine/src/declarations.ts) |
+| 실행과 격리 | 순수 계산은 월드 없이 평가한다. 상태가 있으면 사례마다 독립된 실행기를 만들고 시계, 시드, 컨텍스트와 자원 수명을 분리한다. | [시뮬레이션](../../../packages/engine/src/composition/simulation.ts) · [컨텍스트](../../../packages/engine/src/context/) · [멀티 월드 설계](../multi-world-runtime/README.md) |
+| 관측과 판정 | 상태 차이, 경계 시점, 불변식과 중간 계약을 검사한다. 관측 결과를 원본 선언에 연결한다. | [반복 실험](../../guides/tools/trials.ko.md) · [관측](../../../packages/engine/src/trials/capture.ts) · [스냅샷](../../../packages/engine/src/composition/snapshot.ts) · [재생 비교](../../../packages/engine/src/composition/verifier.ts) |
 | 공개 도구 | SDK와 CLI가 같은 검증·실행·보고 연산을 호출한다. 배포 패키지에서 선언, 실행과 진단을 사용할 수 있게 한다. | [CLI 연산](../../../packages/cli/src/trials.ts) · [코어 패키징](../../../scripts/core-package.mjs) · [스키마 검사](../../../tests/schema-contracts.mjs) |
 
 기존 `trials`의 관측 데이터와 새 테스트의 기대 조건을 분리하라. 현재 관측이 놓치는 중간 상태가 있다면 해당 시점의 의미를 시험으로 밝히고 필요한 관측만 보강하라. 별도 게임 실행기, 전역 가짜 시계, 테스트 전용 난수기를 만들지 마라. 멀티 월드 전체가 준비되기 전에도 기존 독립 실행기로 격리를 검증하라. 이미 공개된 월드 수명 관리 기능이 있다면 그 경로도 사용하라.

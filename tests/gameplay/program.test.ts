@@ -5,7 +5,7 @@ import {
   compileGame,
   compileGameResult,
   type ProcessorNotice,
-} from '../../src/engine/composition/index.js'
+} from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   gameplay,
@@ -20,7 +20,7 @@ import {
   type GameplayContent,
   type CastStep,
   type Result,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 const ok = <T>(r: Result<T>) => {
   if (r.status !== 'Succeeded' || r.notificationErrors.length) assert.fail(JSON.stringify(r))
   return r.value
@@ -434,7 +434,7 @@ test('external callbacks cannot hide behind a data wait or a forged cast state',
   sim.dispose()
 })
 test('spatial preview and cancellation do not write; confirmation repeats the sweep, identity and cost checks', async () => {
-  const { selectTargets, confirmTarget } = await import('../../src/engine/gameplay/index.js')
+  const { selectTargets, confirmTarget } = await import('../../packages/engine/src/gameplay/index.js')
   const p = compileGame(gameplay(base), options),
     run = p.create(),
     api = run.processor(module)

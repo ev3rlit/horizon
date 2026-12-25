@@ -1,6 +1,15 @@
 // The R4 survey remains a reproducible, compact control. The production
 // scene derives its hardware from those same wall frames, pivots and tags.
-import { add, cross, dot, length, scale, sub, unit, type Vec } from '../../../src/reference/math'
+import {
+  add,
+  cross,
+  dot,
+  length,
+  scale,
+  sub,
+  unit,
+  type Vec,
+} from '../../../packages/reference/src/math'
 import type { Placement, Station } from './reference/instances'
 import { type Archive, cutFor } from './archive'
 

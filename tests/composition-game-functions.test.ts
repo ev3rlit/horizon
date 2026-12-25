@@ -45,10 +45,22 @@ import {
   type Effect,
   type Game,
   type Result,
-} from '../src/engine/composition/index.js'
-import { compilePlayheadResult, marker, playhead, playWhen } from '../src/engine/animation/index.js'
-import { languageTools } from '../src/engine/language/index.js'
-import { needs, plugin, plugins, provides, registry, writes } from '../src/engine/plugins/index.js'
+} from '../packages/engine/src/composition/index.js'
+import {
+  compilePlayheadResult,
+  marker,
+  playhead,
+  playWhen,
+} from '../packages/engine/src/animation/index.js'
+import { languageTools } from '../packages/engine/src/language/index.js'
+import {
+  needs,
+  plugin,
+  plugins,
+  provides,
+  registry,
+  writes,
+} from '../packages/engine/src/plugins/index.js'
 
 function unwrap<T>(result: Result<T>): T {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

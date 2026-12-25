@@ -42,7 +42,7 @@ import {
   library,
   type Output,
   type Trace,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 const vitality = defineFeature(z.strictObject({ max: z.number().positive() }), ({ max }) =>
   compose(

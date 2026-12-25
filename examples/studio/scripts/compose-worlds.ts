@@ -2,7 +2,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { isDeepStrictEqual } from 'node:util'
 import { format } from 'prettier'
 import { findNodeAtLocation, parseTree } from 'jsonc-parser'
-import { defineWorld, parseWorld } from '../../../src/engine/world'
+import { defineWorld, parseWorld } from '../../../packages/engine/src/world'
 
 // Only import trusted project modules. External documents use inspect-game.
 const write = process.argv.includes('--write')

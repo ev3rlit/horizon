@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { PNG } from 'pngjs'
-import { analyzeTerrain, analysisRegion, sampleTerrainGrid } from '../../../src/engine/analysis.ts'
+import {
+  analyzeTerrain,
+  analysisRegion,
+  sampleTerrainGrid,
+} from '../../../packages/engine/src/analysis.ts'
 import { maskImages, maskLayout } from '../scripts/mask-png.mjs'
 
 function decode(bytes) {

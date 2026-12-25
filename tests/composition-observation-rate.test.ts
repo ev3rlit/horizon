@@ -20,9 +20,9 @@ import {
   type Result,
   type Recording,
   type Sampling,
-} from '../src/engine/composition'
-import { compileScenario } from '../src/engine/scenario'
-import { clock, instant } from '../src/engine/chrono'
+} from '../packages/engine/src/composition'
+import { compileScenario } from '../packages/engine/src/scenario'
+import { clock, instant } from '../packages/engine/src/chrono'
 import {
   compileTrials,
   compileTrialsResult,
@@ -30,7 +30,7 @@ import {
   trial,
   trials,
   until,
-} from '../src/engine/trials'
+} from '../packages/engine/src/trials'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

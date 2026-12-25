@@ -19,7 +19,7 @@ import {
   type CueSignal,
   type Result,
   type SessionOptions,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 function ok<T>(r: Result<T>): T {
   assert.equal(r.status, 'Succeeded', JSON.stringify(r))
   if (r.status !== 'Succeeded') throw Error()

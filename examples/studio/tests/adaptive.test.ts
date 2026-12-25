@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { lineDetail, siteDetail } from '../../../src/engine/detail'
+import { lineDetail, siteDetail } from '../../../packages/engine/src/detail'
 import {
   flowArea,
   decodeElevation,
@@ -16,9 +16,9 @@ import {
   lineFromTrack,
   serializeWorld,
   type TerrainMesh,
-} from '../../../src/engine/index'
-import { channels } from '../../../src/engine/drainage'
-import { adaptive } from '../../../src/engine/adaptive'
+} from '../../../packages/engine/src/index'
+import { channels } from '../../../packages/engine/src/drainage'
+import { adaptive } from '../../../packages/engine/src/adaptive'
 const fixture = () => parseWorld(readFileSync('examples/studio/worlds/03-krossa.json', 'utf8'))
 test('D8 respects diagonals, sinks and flat plateaux without wraparound', () => {
   const flat = new Float32Array(9)
@@ -364,7 +364,7 @@ test('A stitched coast resolves bundled views and photos, with distinct material
   const w = parseWorld(readFileSync('examples/studio/worlds/04-stokksnes.json', 'utf8'))
   const { createHash } = await import('node:crypto')
   const { gunzipSync } = await import('node:zlib')
-  const { compile, surveyCamera, geometryKeys } = await import('../../../src/engine/index')
+  const { compile, surveyCamera, geometryKeys } = await import('../../../packages/engine/src/index')
   const { materialKey } = await import('../../../src/three/scene-key')
   const bytes = readFileSync('examples/studio/worlds/relief/stokksnes.r16.gz')
   assert.equal(

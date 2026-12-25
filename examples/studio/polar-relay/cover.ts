@@ -1,6 +1,6 @@
 // Top-down orthographic exposure. The numbers are metres above datum,
 // including negative elevations under the bridge. X goes east, D north.
-import { add, cross, dot, length, scale, unit, type Vec } from '../../../src/reference/math'
+import { add, cross, dot, length, scale, unit, type Vec } from '../../../packages/reference/src/math'
 import type { Station } from './reference/instances'
 import { transform } from './reference/instances'
 import { type Archive, readCut, vertex } from './archive'

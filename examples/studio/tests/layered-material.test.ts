@@ -3,9 +3,9 @@ import test from 'node:test'
 import { DataUtils } from 'three/webgpu'
 import { groundContact } from '../../../src/three/ground-contact'
 import { readFileSync } from 'node:fs'
-import { cellularNoise, hash, noiseTile } from '../../../src/engine/terrain'
-import { parseWorld } from '../../../src/engine/world'
-import { geometryKeys } from '../../../src/engine/compile'
+import { cellularNoise, hash, noiseTile } from '../../../packages/engine/src/terrain'
+import { parseWorld } from '../../../packages/engine/src/world'
+import { geometryKeys } from '../../../packages/engine/src/compile'
 import { materialKey, sceneKey } from '../../../src/three/scene-key'
 
 test('Worley gap matches the two nearest periodic sites, including across tile corners', () => {

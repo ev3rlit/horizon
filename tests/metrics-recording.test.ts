@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { call, read, literal } from '../src/engine/context'
-import { compileMetrics, counter, increment, type MetricSnapshot } from '../src/engine/metrics'
+import { call, read, literal } from '../packages/engine/src/context'
+import { compileMetrics, counter, increment, type MetricSnapshot } from '../packages/engine/src/metrics'
 
 const plan = compileMetrics({
   version: 1,

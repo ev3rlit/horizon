@@ -1,10 +1,10 @@
-import * as sc from '../src/engine/scene/index.ts'
+import * as sc from '../packages/engine/src/scene/index.ts'
 import { kernelExamples } from './semantic-kernel-schemas.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readdir, readFile } from 'node:fs/promises'
 import { z } from 'zod'
-import { model, mirrorX, translate, cone } from '../src/engine/modeling/index.ts'
+import { model, mirrorX, translate, cone } from '../packages/engine/src/modeling/index.ts'
 import {
   defineFeature,
   library,
@@ -40,7 +40,7 @@ import {
   frequency,
   seconds,
   issue,
-} from '../src/engine/composition/index.ts'
+} from '../packages/engine/src/composition/index.ts'
 import {
   channel,
   clip,
@@ -68,9 +68,9 @@ import {
   pingPong,
   sampleTrack,
   smoothStep,
-} from '../src/engine/animation/index.ts'
-import { clock, instant, rate } from '../src/engine/chrono/index.ts'
-import { compileMotion, floorAt, verticalBody, withFloor } from '../src/engine/domains/index.ts'
+} from '../packages/engine/src/animation/index.ts'
+import { clock, instant, rate } from '../packages/engine/src/chrono/index.ts'
+import { compileMotion, floorAt, verticalBody, withFloor } from '../packages/engine/src/domains/index.ts'
 import {
   axis,
   lattice,
@@ -79,9 +79,9 @@ import {
   point,
   sample,
   surface as terrainSurface,
-} from '../src/engine/field/index.ts'
-import { expectValue, intent, evaluateIntent } from '../src/engine/intent/index.ts'
-import { compileScenario, scenario } from '../src/engine/scenario.ts'
+} from '../packages/engine/src/field/index.ts'
+import { expectValue, intent, evaluateIntent } from '../packages/engine/src/intent/index.ts'
+import { compileScenario, scenario } from '../packages/engine/src/scenario.ts'
 import {
   animate,
   atTick,
@@ -96,7 +96,7 @@ import {
   signals,
   wire,
   compileSignals,
-} from '../src/engine/signals/index.ts'
+} from '../packages/engine/src/signals/index.ts'
 import {
   inspector,
   surfaceInspector,
@@ -104,7 +104,7 @@ import {
   removeReadout,
   replaceReadout,
   valueAt,
-} from '../src/engine/inspection/index.ts'
+} from '../packages/engine/src/inspection/index.ts'
 import {
   impactVfx,
   vfx,
@@ -114,7 +114,7 @@ import {
   removeLayer,
   replaceLayer,
   emission,
-} from '../src/engine/vfx/index.ts'
+} from '../packages/engine/src/vfx/index.ts'
 import {
   controller,
   enclosure,
@@ -124,7 +124,7 @@ import {
   replaceObstacle,
   removeObstacle,
   slide as slideAlong,
-} from '../src/engine/physics/index.ts'
+} from '../packages/engine/src/physics/index.ts'
 import {
   audioGraph,
   bus,
@@ -142,8 +142,8 @@ import {
   crossfade,
   replaceRoute,
   soundtrack,
-} from '../src/engine/audio/index.ts'
-import { range, quantity } from '../src/engine/units/index.ts'
+} from '../packages/engine/src/audio/index.ts'
+import { range, quantity } from '../packages/engine/src/units/index.ts'
 import {
   standardSchemas,
   schemaAlias,
@@ -151,7 +151,7 @@ import {
   useSchema,
   removeSchema,
   replaceSchema,
-} from '../src/engine/schemas/index.ts'
+} from '../packages/engine/src/schemas/index.ts'
 import { testingExamples } from './testing-schemas.mjs'
 import { contextExamples } from './context-schemas.mjs'
 import { metricExamples } from './metrics-schemas.mjs'

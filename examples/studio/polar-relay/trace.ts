@@ -1,8 +1,8 @@
 // One full-detail local BVH per assembly. Do not base the CPU shadow or
 // secondary rays on the frustum or detail cut of the interactive camera.
-import type { Intersector } from '../../../src/reference/intersect'
-import { at, cross, dot, scale, sub, unit, type Vec } from '../../../src/reference/math'
-import type { Scene, Triangle } from '../../../src/reference/scene'
+import type { Intersector } from '../../../packages/reference/src/intersect'
+import { at, cross, dot, scale, sub, unit, type Vec } from '../../../packages/reference/src/math'
+import type { Scene, Triangle } from '../../../packages/reference/src/scene'
 import { stationIndex, type IndexedModel } from './reference/index'
 import type { Placement, Station } from './reference/instances'
 import { readCut, vertex, type Archive } from './archive'

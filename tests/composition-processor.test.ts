@@ -14,7 +14,7 @@ import {
   type Processor,
   type ProcessorNotice,
   type Game,
-} from '../src/engine/composition/index.js'
+} from '../packages/engine/src/composition/index.js'
 
 const fragment: Game = {
   version: 1,

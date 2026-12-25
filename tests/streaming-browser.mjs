@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { stringify } from 'yaml'
-import { sphere } from '../src/engine/domains/index.ts'
+import { sphere } from '../packages/engine/src/domains/index.ts'
 import { browserTest } from './browser.mjs'
 import {
   game,
@@ -14,8 +14,8 @@ import {
   event,
   increment,
   after,
-} from '../src/engine/composition/index.ts'
-import { asset, chunk, grid, meters, streaming } from '../src/engine/streaming/index.ts'
+} from '../packages/engine/src/composition/index.ts'
+import { asset, chunk, grid, meters, streaming } from '../packages/engine/src/streaming/index.ts'
 
 const dir = process.env.OUT ?? 'artifacts/engine/streaming-browser'
 await mkdir(dir, { recursive: true })
@@ -95,11 +95,11 @@ await browserTest(
         page.on('pageerror', (error) => errors.push(error.message))
         await page.goto(url + '/coast-fixture/')
         await page.evaluate(async (manifest) => {
-          const { compileStreaming } = await import('/src/engine/streaming/index.ts')
-          const { indexedDBStore } = await import('/src/engine/persistence/indexeddb.ts')
-          const { loadDeclaration } = await import('/src/engine/authoring.ts')
-          const { task, timeout, retry } = await import('/src/engine/tasks.ts')
-          const { seconds, ref } = await import('/src/engine/composition/index.ts')
+          const { compileStreaming } = await import('/packages/engine/src/streaming/index.ts')
+          const { indexedDBStore } = await import('/packages/engine/src/persistence/indexeddb.ts')
+          const { loadDeclaration } = await import('/packages/engine/src/authoring.ts')
+          const { task, timeout, retry } = await import('/packages/engine/src/tasks.ts')
+          const { seconds, ref } = await import('/packages/engine/src/composition/index.ts')
           function value(result) {
             if (!result.ok) throw Error(JSON.stringify(result.error))
             return result.value
@@ -117,7 +117,7 @@ await browserTest(
               return loadDeclaration('/coast-fixture/' + path, format, (doc) => doc, policy, { signal })
             },
           })
-          const { sweep } = await import('/src/engine/domains/schema.ts')
+          const { sweep } = await import('/packages/engine/src/domains/schema.ts')
           const call = sweep('ferry', 'call', { from: [1.75, 0, 3], to: [-1.25, 0, 3], radius: 0.25 })
           window.trip = { store, world, value, boats: ref('Pier', 'boats'), call }
         }, manifest)

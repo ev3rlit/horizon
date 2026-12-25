@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { stringify } from 'yaml'
-import { declarationSource, diagnosticLimit, diagnosticPage } from '../../../src/engine/authoring.js'
+import { declarationSource, diagnosticLimit, diagnosticPage } from '../../engine/src/authoring.js'
 import {
   compileGameResult,
   component,
@@ -19,8 +19,8 @@ import {
   system,
   when,
   type Game,
-} from '../../../src/engine/composition/index.js'
-import { languageTools } from '../../../src/engine/language/index.js'
+} from '../../engine/src/composition/index.js'
+import { languageTools } from '../../engine/src/language/index.js'
 import { responseSchema } from '../src/index.js'
 import { cli, processRun } from './process.js'
 

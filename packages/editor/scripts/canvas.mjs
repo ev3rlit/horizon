@@ -1,8 +1,8 @@
 // Offline adapter for the same validator and transforms as the editor.
 // File names are supplied by the caller, never by a recipe.
 import { readFile, writeFile } from 'node:fs/promises'
-import { declarationSource, declarationWriter } from '../../../src/engine/authoring.ts'
-import { asIssue, EngineFault } from '../../../src/engine/result.ts'
+import { declarationSource, declarationWriter } from '../../engine/src/authoring.ts'
+import { asIssue, EngineFault } from '../../engine/src/result.ts'
 import { CanvasLibrary, declareCanvas, standalone, nameOf } from '../src/panels/recipes.ts'
 import { readKit, selectKit } from '../src/panels/library.ts'
 import { PanelRegistry } from '../src/model/registry.ts'

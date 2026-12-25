@@ -6,7 +6,7 @@
 
 ## 현재 구현과 경계
 
-[나미브 모래바다](../../../examples/studio/worlds/06-namib.json)는 내륙 사막이다. [사구 단면](../../../src/engine/aeolian.ts)의 완만한 풍상면과 짧은 미끄럼면, [표면 셰이더](../../../src/three/desert.ts)의 두 계열 모래 물결이 `dunes.heading`을 공유한다. 마른 하상에서는 보조 사구가 낮아지고 점토 균열이 드러난다. 바람 반대편 31.25~500 m의 지형 차폐가 비산광과 풀의 밀도 감소를 완화한다.
+[나미브 모래바다](../../../examples/studio/worlds/06-namib.json)는 내륙 사막이다. [사구 단면](../../../packages/engine/src/aeolian.ts)의 완만한 풍상면과 짧은 미끄럼면, [표면 셰이더](../../../src/three/desert.ts)의 두 계열 모래 물결이 `dunes.heading`을 공유한다. 마른 하상에서는 보조 사구가 낮아지고 점토 균열이 드러난다. 바람 반대편 31.25~500 m의 지형 차폐가 비산광과 풀의 밀도 감소를 완화한다.
 
 [Stokksnes](../../../examples/studio/worlds/04-stokksnes.json)는 검은 해안 사구다. [툰드라 표면](../../../src/three/tundra.ts)에서 수면에 가까운 모래의 건조도와 잔물결을 다룬다. 두 환경 모두 모래의 질량 이동과 바위 개별 후류를 풀지는 않는다. [실제 화면과 측정](landscape-guide.ko.md)에서 차이를 확인한다.
 

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
-import { seconds, duration, pipe, flatMap, type Result } from '../src/engine/composition'
-import { meters, grid } from '../src/engine/streaming'
+import { seconds, duration, pipe, flatMap, type Result } from '../packages/engine/src/composition'
+import { meters, grid } from '../packages/engine/src/streaming'
 import {
   quantity,
   celsius,
@@ -24,7 +24,7 @@ import {
   type Quantity,
   type Measure,
   type Unit,
-} from '../src/engine/units'
+} from '../packages/engine/src/units'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

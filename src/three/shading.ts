@@ -54,8 +54,8 @@ import {
   vec3,
   vec4,
 } from 'three/tsl'
-import type { World } from '../engine/world'
-import { rad, type Frame } from '../engine/time'
+import type { World } from '../../packages/engine/src/world'
+import { rad, type Frame } from '../../packages/engine/src/time'
 
 type RGB = T.Node<'vec3'>
 type Scalar = T.Node<'float'>

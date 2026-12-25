@@ -12,8 +12,8 @@ import {
   sampleSchema,
   spaceSchema,
   pointSchema,
-} from '../../../src/engine/field/index.js'
-import { quantity } from '../../../src/engine/units/index.js'
+} from '../../engine/src/field/index.js'
+import { quantity } from '../../engine/src/units/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'

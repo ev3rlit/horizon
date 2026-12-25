@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { z } from 'zod'
-import { compileGame, game, records, rows as r } from '../../src/engine/composition/index.js'
+import { compileGame, game, records, rows as r } from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   attributeSet,
   gameplay,
   gameplayPorts,
   spells as s,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 
 test('bound records quote a real grant, spend once, and observe its expiration across a restored clock', () => {
   const api = AbilityRuntime.processor()

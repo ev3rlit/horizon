@@ -1,4 +1,4 @@
-import type { World } from '../../../src/engine/world'
+import type { World } from '../../../packages/engine/src/world'
 
 export type Direction = 'undo' | 'redo'
 // Snapshot the compact source document, never generated buffers or textures.

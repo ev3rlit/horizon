@@ -35,7 +35,7 @@ npm --prefix examples/studio run play:coast
 
 변환 결과는 `examples/studio/assets/coast/generated/`에 약 41MiB가 생긴다. 이 폴더가 없으면 단순 대체 암석으로 열린다. 로컬 빌드의 dist에는 생성된 파일이 들어가므로 외부 공유 전 사용 범위를 확인해야 한다.
 
-- [지형](../../../../src/engine/coast.ts)과 [아치·해식 기둥](../../../../src/three/coast/stonework.ts)은 미터 단위로 저작했다. 아치 구멍은 실제로 뚫려 있다. 자갈은 시드와 격자 좌표에 고정하고, 본 화면과 수면 반사 양쪽에 필요한 돌을 남긴다.
+- [지형](../../../../packages/engine/src/coast.ts)과 [아치·해식 기둥](../../../../src/three/coast/stonework.ts)은 미터 단위로 저작했다. 아치 구멍은 실제로 뚫려 있다. 자갈은 시드와 격자 좌표에 고정하고, 본 화면과 수면 반사 양쪽에 필요한 돌을 남긴다.
 - [스캔 배치](../../../../src/three/coast/outcrops.ts)는 Everlight의 WebGPU 가상화 경로를 사용한다. 메시릿의 계층에서 화면 오차에 따라 상세도를 정하고 압축 페이지를 요청한 뒤 간접 드로를 제출한다. 같은 스캔을 여러 위치에서 공유하되 각 클러스터의 가시성은 별도로 판정한다. WebGL 2는 고정 단계의 인덱스 메시를 사용한다.
 - [수면](../../../../src/three/coast/ocean.ts)은 [Tessendorf의 해양 모델](https://jtessen.people.clemson.edu/reports/papers_files/waterslides2001.pdf#page=17)을 참고했다. 128²와 64²의 두 역 FFT 파동장, 장주기 너울, 수심에 따른 흡수와 굴절, 거울 카메라 반사를 합성한다. 암반과 해수면의 교차선에 포말과 물보라를 만들고, 지나간 파봉의 위상으로 남는 거품을 근사한다.
 

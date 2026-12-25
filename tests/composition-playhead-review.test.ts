@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { z } from 'zod'
-import { domainFeatures } from '../src/engine/domains'
-import { marker, pauseWhen, playhead, playWhen, resumeWhen, seekWhen } from '../src/engine/animation'
-import { declarationWriter } from '../src/engine/authoring'
+import { domainFeatures } from '../packages/engine/src/domains'
+import {
+  marker,
+  pauseWhen,
+  playhead,
+  playWhen,
+  resumeWhen,
+  seekWhen,
+} from '../packages/engine/src/animation'
+import { declarationWriter } from '../packages/engine/src/authoring'
 import {
   add,
   at,
@@ -17,9 +24,9 @@ import {
   defineFeature,
   seconds,
   type Result,
-} from '../src/engine/composition'
-import { languageTools } from '../src/engine/language'
-import { reviewer } from '../src/engine/review'
+} from '../packages/engine/src/composition'
+import { languageTools } from '../packages/engine/src/language'
+import { reviewer } from '../packages/engine/src/review'
 import { reviewSource } from '../works/review'
 
 const engine = reviewer()

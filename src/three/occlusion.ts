@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import { mix, smoothstep, texture, vec2, float } from 'three/tsl'
-import type { Geometry } from '../engine/compile'
+import type { Geometry } from '../../packages/engine/src/compile'
 
 const size = 1024
 type Fields = Pick<Geometry, 'rocks' | 'plants'>

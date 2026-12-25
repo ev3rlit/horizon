@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 import { parse, stringify } from 'yaml'
-import { issue, err, ok, type Result } from '../src/engine/composition'
+import { issue, err, ok, type Result } from '../packages/engine/src/composition'
 import {
   schemaSet,
   schemaSetResult,
@@ -15,8 +15,8 @@ import {
   compileSchemasResult,
   standardSchemas,
   standardBindings,
-} from '../src/engine/schemas'
-import { languageTools } from '../src/engine/language'
+} from '../packages/engine/src/schemas'
+import { languageTools } from '../packages/engine/src/language'
 
 const crew = z.strictObject({
   kind: z.literal('ship.crew'),

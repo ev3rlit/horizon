@@ -12,8 +12,8 @@ import {
   errorSchema,
   EngineFault,
   issue,
-} from '../src/engine/composition'
-import { declarationSource, diagnosticPage } from '../src/engine/authoring'
+} from '../packages/engine/src/composition'
+import { declarationSource, diagnosticPage } from '../packages/engine/src/authoring'
 
 function invalid(count: number) {
   const entities = []

@@ -11,7 +11,7 @@ import {
   soundtrack,
   removeStem,
   removeRoute,
-} from '../../../src/engine/audio/index.js'
+} from '../../engine/src/audio/index.js'
 import { cli, processRun, root } from './process.js'
 import { project } from './sessions.js'
 const port = 'packages/cli/examples/port.music.yaml'

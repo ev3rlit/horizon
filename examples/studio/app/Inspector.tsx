@@ -18,17 +18,17 @@ import {
   Waves,
   X,
 } from 'lucide-react'
-import type { World } from '../../../src/engine/world'
-import { limits, type Range } from '../../../src/engine/limits'
-import { qualityMode } from '../../../src/engine/policy'
-import { timecode } from '../../../src/engine/shot'
+import type { World } from '../../../packages/engine/src/world'
+import { limits, type Range } from '../../../packages/engine/src/limits'
+import { qualityMode } from '../../../packages/engine/src/policy'
+import { timecode } from '../../../packages/engine/src/shot'
 import {
   defaultLayers,
   defaultMist,
   defaultCloudBase,
   defaultCurrent,
   defaultWaterExtinction,
-} from '../../../src/engine/time'
+} from '../../../packages/engine/src/time'
 import type { Studio } from './controller'
 import { shortcut } from '../host/platform'
 import { romsdalenScans } from '../host/geology'

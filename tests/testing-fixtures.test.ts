@@ -13,9 +13,9 @@ import {
   ref,
   seconds,
   when,
-} from '../src/engine/composition'
-import { set, type ContextProgram } from '../src/engine/context'
-import { compileWorlds, type WorldOutput } from '../src/engine/worlds'
+} from '../packages/engine/src/composition'
+import { set, type ContextProgram } from '../packages/engine/src/context'
+import { compileWorlds, type WorldOutput } from '../packages/engine/src/worlds'
 import {
   compileTests,
   compileTestsResult,
@@ -23,7 +23,7 @@ import {
   suite,
   withContext,
   worldTest,
-} from '../src/engine/testing'
+} from '../packages/engine/src/testing'
 
 const contexts: ContextProgram = {
   version: 1,

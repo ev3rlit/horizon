@@ -1,5 +1,5 @@
-import type { World } from '../engine/world'
-import { elevationShape } from '../engine/pigments'
+import type { World } from '../../packages/engine/src/world'
+import { elevationShape } from '../../packages/engine/src/pigments'
 function waterKey(water: World['water']) {
   if (!water) return null
   const { current, ripples, sediment, color, shoreDepth, extinction, ...rest } = water

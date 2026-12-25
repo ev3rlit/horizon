@@ -9,7 +9,7 @@ import {
   network,
   replicatedFields,
   replicationContractSchema,
-} from '../../../src/engine/network/index.js'
+} from '../../engine/src/network/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { localEnvironment } from '../src/node.js'

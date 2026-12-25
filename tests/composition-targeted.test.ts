@@ -36,7 +36,7 @@ import {
   timeline,
   when,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   command,
   compileDomain,
@@ -45,12 +45,12 @@ import {
   recordInput,
   sphere,
   sweep,
-} from '../src/engine/domains'
-import { compileNetwork, network, replicate, serverOnly } from '../src/engine/network'
-import { memoryStore } from '../src/engine/persistence'
-import { compileStreaming, grid, meters, chunk, streaming } from '../src/engine/streaming'
-import { clock, instant } from '../src/engine/chrono'
-import { compileScenarioResult, cueAt, scenario } from '../src/engine/scenario'
+} from '../packages/engine/src/domains'
+import { compileNetwork, network, replicate, serverOnly } from '../packages/engine/src/network'
+import { memoryStore } from '../packages/engine/src/persistence'
+import { compileStreaming, grid, meters, chunk, streaming } from '../packages/engine/src/streaming'
+import { clock, instant } from '../packages/engine/src/chrono'
+import { compileScenarioResult, cueAt, scenario } from '../packages/engine/src/scenario'
 
 function read<T>(r: Result<T>): T {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

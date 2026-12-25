@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
-import { hash, noise } from '../../engine/field-noise'
-import { mix, smooth } from '../../engine/time'
+import { hash, noise } from '../../../packages/engine/src/field-noise'
+import { mix, smooth } from '../../../packages/engine/src/time'
 
 // Successive cooling fronts produce roughly hexagonal, slightly
 // divergent prisms. Columns share a tilt and fracture spacing across

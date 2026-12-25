@@ -17,9 +17,9 @@ import {
   spawn,
   system,
   when,
-} from '../src/engine/composition'
-import { declarationWriter } from '../src/engine/authoring'
-import { readSave } from '../src/engine/persistence'
+} from '../packages/engine/src/composition'
+import { declarationWriter } from '../packages/engine/src/authoring'
+import { readSave } from '../packages/engine/src/persistence'
 
 test('Crossing the previous population boundary preserves handles, event routing, structural edits and saves', () => {
   const station = (i: number) => entity('Station' + i, component('level', i))

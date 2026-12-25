@@ -17,7 +17,7 @@
 | --- | --- |
 | 에디터 세션 소유 | `packages/editor/`에 독립 실행 진입점, TypeScript·Vite 설정, React TSX 화면, 모델, 호스트 연결부, 테스트와 사용법을 둔다. 기존 파일이 생겼다면 먼저 읽고 이어서 작업한다. |
 | 기록과 증거 | `docs/features/spatial-editor/progress.ko.md`와 `artifacts/editor/<실행별 폴더>/`를 쓴다. 월드와 작업 공간은 사본에서 편집한다. 브라우저 프로필, Vite 캐시, 포트와 빌드 출력도 분리한다. |
-| 다른 세션과 공유 | `src/engine/`, `src/host/`, `examples/studio/app/`, `src/three/`, `src/game-ui/`, `packages/cli/`, 루트 설정·잠금 파일, 기존 테스트·월드·스키마는 읽고 재사용한다. 병렬 개발 중 직접 수정이 필요한 부분은 최소 재현과 필요한 공개 API 또는 연결 지점을 기록해 인계한다. |
+| 다른 세션과 공유 | `packages/engine/src/`, `src/host/`, `examples/studio/app/`, `src/three/`, `packages/game-ui/src/`, `packages/cli/`, 루트 설정·잠금 파일, 기존 테스트·월드·스키마는 읽고 재사용한다. 병렬 개발 중 직접 수정이 필요한 부분은 최소 재현과 필요한 공개 API 또는 연결 지점을 기록해 인계한다. |
 
 루트에 설치된 도구부터 사용한다. 루트 의존성 설치, 공용 산출물 재생성, 다른 세션의 프로세스 종료, 저장소 전체 포맷을 피한다. 별도 요청 없이 커밋·푸시·배포하지 않는다. 공용 파일 변경이 필요해도 독립 진입점에서 실제 엔진 연동과 검증을 계속한다. 기존 Studio에 통합한 범위와 별도 앱에서 검증한 범위를 구분한다.
 

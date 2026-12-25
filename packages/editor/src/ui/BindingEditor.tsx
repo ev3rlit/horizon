@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Cable, Unlink, ArrowRight } from 'lucide-react'
-import { attempt, type EngineIssue } from '../../../../src/engine/result'
+import { attempt, type EngineIssue } from '../../../engine/src/result'
 import type { Editor } from '../model/editor'
 import { scopeOf } from '../model/canvases'
 import { validateWires, sameInput, type Wire } from '../panels/bindings'

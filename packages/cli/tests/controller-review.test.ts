@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { reviewer, controllerReviewSchema } from '../../../src/engine/review.js'
+import { reviewer, controllerReviewSchema } from '../../engine/src/review.js'
 import { parse } from 'yaml'
 import { cli, root } from './process.js'
 

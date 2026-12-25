@@ -1,6 +1,6 @@
 import { readFile } from './files'
-import { declarationSource } from '../../../../src/engine/authoring'
-import { EngineFault } from '../../../../src/engine/result'
+import { declarationSource } from '../../../engine/src/authoring'
+import { EngineFault } from '../../../engine/src/result'
 
 export async function decode(file: File) {
   const source = await readFile(file)

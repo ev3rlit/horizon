@@ -15,7 +15,7 @@ import {
   roundTo,
   truncateTo,
   seconds,
-} from '../../../src/engine/chrono/index.js'
+} from '../../engine/src/chrono/index.js'
 import { cli, processRun, root, expedition } from './process.js'
 import { project } from './sessions.js'
 const file = 'works/expedition.clock.yaml'

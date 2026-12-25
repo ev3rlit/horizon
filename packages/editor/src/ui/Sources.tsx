@@ -13,10 +13,10 @@ import {
   RotateCcw,
   Timer,
 } from 'lucide-react'
-import { declarationSource, type Diagnostic } from '../../../../src/engine/authoring'
-import { EngineFault, issue, type SourcePath } from '../../../../src/engine/result'
-import { serializeWorld } from '../../../../src/engine/world'
-import { frameIndex } from '../../../../src/engine/shot'
+import { declarationSource, type Diagnostic } from '../../../engine/src/authoring'
+import { EngineFault, issue, type SourcePath } from '../../../engine/src/result'
+import { serializeWorld } from '../../../engine/src/world'
+import { frameIndex } from '../../../engine/src/shot'
 import { download, readFile } from '../host/files'
 import boreal from '../../../../examples/studio/works/01-boreal.ts?raw'
 import initialSignal from '../../../cli/examples/gravity.signals.yaml?raw'

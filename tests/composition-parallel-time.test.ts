@@ -28,7 +28,7 @@ import {
   type Effect,
   type EngineIssue,
   type Output,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 const scene = (action: Effect) =>
   game(

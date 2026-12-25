@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
-import { compileGame } from '../../src/engine/composition/index.js'
+import { compileGame } from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   attributeSet,
   gameplay,
   inspectAbility,
   spells as s,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 
 const mark = s.effect('Brand', s.duration(s.seconds(3)), s.every(s.seconds(1), s.damage(2)))
 const base = s.ability(

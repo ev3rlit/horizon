@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
 import { z } from 'zod'
-import { compilePlayhead, playhead, seekWhen } from '../../../src/engine/animation/index.js'
+import { compilePlayhead, playhead, seekWhen } from '../../engine/src/animation/index.js'
 import {
   compileGameResult,
   event,
@@ -12,7 +12,7 @@ import {
   numberInput,
   payload,
   ref,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { reviewSource } from '../../../works/review.js'
 import { cli, root } from './process.js'
 const raw = readFileSync(root + 'packages/cli/examples/lift.playhead.yaml', 'utf8')

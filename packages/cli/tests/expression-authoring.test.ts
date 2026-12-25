@@ -26,7 +26,7 @@ import {
   seconds,
   sine,
   squareRoot,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root, scout } from './process.js'

@@ -27,9 +27,9 @@ import {
   when,
   world,
   type Game,
-} from '../src/engine/composition'
-import { parseWorld, serializeWorld } from '../src/engine/world'
-import { evaluate } from '../src/engine/time'
+} from '../packages/engine/src/composition'
+import { parseWorld, serializeWorld } from '../packages/engine/src/world'
+import { evaluate } from '../packages/engine/src/time'
 import valley from '../examples/studio/works/08-romsdalen'
 
 const sprint = (value: number) => rule('sprint', when(event('run'), boost('speed', value, seconds(1))))

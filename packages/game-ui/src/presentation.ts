@@ -1,5 +1,5 @@
-import type { Presentation, Route } from '../engine/domains'
-import { asIssue, issue, type EngineIssue } from '../engine/result'
+import type { Presentation, Route } from '../../engine/src/domains'
+import { asIssue, issue, type EngineIssue } from '../../engine/src/result'
 
 /** Device resources belong to a single mounted scene. Creating the host does
  * not create an AudioContext. A live command, never a cursor seek, starts it. */

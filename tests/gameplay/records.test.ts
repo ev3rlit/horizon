@@ -7,7 +7,7 @@ import {
   compileGameResult,
   records,
   restoreGame,
-} from '../../src/engine/composition/index.js'
+} from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   attributeSet,
@@ -15,7 +15,7 @@ import {
   impact,
   deriveAbility,
   type Result,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 const data = records(
   'Inventory',
   1,

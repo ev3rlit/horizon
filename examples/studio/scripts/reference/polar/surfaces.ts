@@ -2,7 +2,7 @@
 // world-space metres so a second camera sees the same surface details.
 // These values never enter the path tracer, its linear passes or the audit.
 import type { Finish } from '../../../polar-relay/reference/instances'
-import type { Vec } from '../../../../../src/reference/math'
+import type { Vec } from '../../../../../packages/reference/src/math'
 
 export const clamp = (v: number) => Math.max(0, Math.min(1, v))
 const mix = (a: number, b: number, t: number) => a + (b - a) * t

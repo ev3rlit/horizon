@@ -19,7 +19,7 @@ import {
   ref,
   when,
   withValue,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { fragment } from './fragments.js'

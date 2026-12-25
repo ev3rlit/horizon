@@ -19,7 +19,7 @@ import {
   lookup,
   signals,
   wire,
-} from '../../../src/engine/signals/index.ts'
+} from '../../../packages/engine/src/signals/index.ts'
 import {
   audioMeter,
   verticalBody,
@@ -28,7 +28,7 @@ import {
   domainFeatures,
   compileMeter,
   compileMotion,
-} from '../../../src/engine/domains/index.ts'
+} from '../../../packages/engine/src/domains/index.ts'
 import {
   inspector,
   surfaceInspector,
@@ -36,10 +36,16 @@ import {
   replaceReadout,
   readout as makeRow,
   valueAt,
-} from '../../../src/engine/inspection/index.ts'
-import { scenario, cueAt } from '../../../src/engine/scenario.ts'
-import { clock, instant, rate } from '../../../src/engine/chrono/index.ts'
-import { quantity, per, normalized, accelerationRange, range } from '../../../src/engine/units/index.ts'
+} from '../../../packages/engine/src/inspection/index.ts'
+import { scenario, cueAt } from '../../../packages/engine/src/scenario.ts'
+import { clock, instant, rate } from '../../../packages/engine/src/chrono/index.ts'
+import {
+  quantity,
+  per,
+  normalized,
+  accelerationRange,
+  range,
+} from '../../../packages/engine/src/units/index.ts'
 import {
   channel,
   skeleton,
@@ -67,7 +73,7 @@ import {
   pingPong,
   smoothStep,
   hold,
-} from '../../../src/engine/animation/index.ts'
+} from '../../../packages/engine/src/animation/index.ts'
 import {
   axis,
   lattice,
@@ -76,10 +82,10 @@ import {
   scalarField,
   space,
   surface as groundSurface,
-} from '../../../src/engine/field/index.ts'
-import { memoryStore } from '../../../src/engine/persistence/index.ts'
-import { trials, trial } from '../../../src/engine/trials/index.ts'
-import { streaming, meters, grid, asset, chunk } from '../../../src/engine/streaming/index.ts'
+} from '../../../packages/engine/src/field/index.ts'
+import { memoryStore } from '../../../packages/engine/src/persistence/index.ts'
+import { trials, trial } from '../../../packages/engine/src/trials/index.ts'
+import { streaming, meters, grid, asset, chunk } from '../../../packages/engine/src/streaming/index.ts'
 import { counter } from '../../../tests/network-counter.ts'
 import {
   network,
@@ -89,7 +95,7 @@ import {
   serverOnly,
   visibleTo,
   replicationContract,
-} from '../../../src/engine/network/index.ts'
+} from '../../../packages/engine/src/network/index.ts'
 import {
   game,
   derive,
@@ -119,7 +125,7 @@ import {
   onError,
   fail,
   recover,
-} from '../../../src/engine/composition/index.ts'
+} from '../../../packages/engine/src/composition/index.ts'
 
 const output = process.env.OUT ?? 'artifacts/studio-source'
 await mkdir(output, { recursive: true })

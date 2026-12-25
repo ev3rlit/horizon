@@ -1,7 +1,7 @@
 import { materialMap } from './material-sources'
 import * as T from 'three/webgpu'
-import { hash } from '../engine/terrain'
-import { clamp } from '../engine/time'
+import { hash } from '../../packages/engine/src/terrain'
+import { clamp } from '../../packages/engine/src/time'
 import { alpineTuft } from './foliage'
 
 // Orthographically project the very same blade triangles used at eye level.

@@ -8,8 +8,15 @@ import {
 } from 'react'
 import reconciler from 'react-reconciler'
 import { ConcurrentRoot, DefaultEventPriority, NoEventPriority } from 'react-reconciler/constants.js'
-import { Screen, widgetSchema, type Widget, type Group, type Rect, type Rotation } from '../engine/ui'
-import { asIssue, type EngineIssue } from '../engine/result'
+import {
+  Screen,
+  widgetSchema,
+  type Widget,
+  type Group,
+  type Rect,
+  type Rotation,
+} from '../../engine/src/ui'
+import { asIssue, type EngineIssue } from '../../engine/src/result'
 
 export type WidgetHandle = { readonly id?: string; readonly rect?: Rect; focus: () => boolean }
 type Kind = Widget['kind']

@@ -20,8 +20,8 @@ import {
   vec2,
   vec3,
 } from 'three/tsl'
-import type { Frame } from '../engine/time'
-import type { World } from '../engine/world'
+import type { Frame } from '../../packages/engine/src/time'
+import type { World } from '../../packages/engine/src/world'
 import lava from '../../examples/studio/assets/tundra/lava.jpg?url'
 import stone from '../../examples/studio/assets/tundra/stone.jpg?url'
 import lichen from '../../examples/studio/assets/tundra/lichen.jpg?url'

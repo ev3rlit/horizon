@@ -3,8 +3,14 @@ import { gunzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three/webgpu'
-import { cameraAt, decodeElevation, parseWorld, surfaceAt, terrainMesh } from '../../../src/engine/index'
-import { belowTerrain } from '../../../src/engine/adaptive'
+import {
+  cameraAt,
+  decodeElevation,
+  parseWorld,
+  surfaceAt,
+  terrainMesh,
+} from '../../../packages/engine/src/index'
+import { belowTerrain } from '../../../packages/engine/src/adaptive'
 import { matterhornPass, matterhornScans, rockViews } from '../host/matterhorn-rocks'
 import { indexedScan } from '../../../src/three/virtual/indexed'
 import { checkPayload, clusterBounds, readDirectory } from '../../../src/three/virtual/packed'

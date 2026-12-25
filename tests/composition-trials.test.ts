@@ -25,8 +25,8 @@ import {
   wait,
   when,
   type Result,
-} from '../src/engine/composition'
-import { declarationReader, declarationWriter } from '../src/engine/authoring'
+} from '../packages/engine/src/composition'
+import { declarationReader, declarationWriter } from '../packages/engine/src/authoring'
 import {
   compileTrials,
   compileTrialsResult,
@@ -34,7 +34,7 @@ import {
   trial,
   seeds,
   trialsSchema,
-} from '../src/engine/trials'
+} from '../packages/engine/src/trials'
 
 function value<T>(result: Result<T>): T {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

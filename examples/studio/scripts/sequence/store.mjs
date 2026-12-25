@@ -16,14 +16,14 @@ export async function fingerprint() {
     } else h.update(name + '\0' + sha(await readFile(name)) + '\n')
   }
   for (const file of [
-    'src/engine',
+    'packages/engine/src',
     'src/three',
     'packages/scene/src',
     'src/host',
     'examples/studio/assets/tundra',
     'examples/studio/worlds/relief',
     'package-lock.json',
-    'vite.config.ts',
+    'examples/studio/vite.config.ts',
     'examples/studio/scripts/sequence/stage.mjs',
     'examples/studio/scripts/sequence/surface.html',
   ])

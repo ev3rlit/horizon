@@ -39,7 +39,7 @@ import {
   stack,
   type SimulationOptions,
   type Snapshot,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 const load = ref('Cabin', 'load')
 const cabin = entity(

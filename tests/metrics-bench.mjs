@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { cpus } from 'node:os'
-import { compileMetrics, counter, increment } from '../src/engine/metrics/index.ts'
+import { compileMetrics, counter, increment } from '../packages/engine/src/metrics/index.ts'
 
 // The same deterministic input grows a five-second window and then expires
 // every sample individually. Check the result separately from wall timing.

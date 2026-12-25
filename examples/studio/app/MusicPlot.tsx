@@ -1,5 +1,5 @@
 import { LocateFixed } from 'lucide-react'
-import type { MusicReview } from '../../../src/engine/review'
+import type { MusicReview } from '../../../packages/engine/src/review'
 import { MediaRows, MediaTimeline, type MediaActions } from './MediaTimeline'
 
 export function MusicPlot({ music, go, seek }: { music: MusicReview } & MediaActions) {

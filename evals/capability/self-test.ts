@@ -127,12 +127,12 @@ async function contains() {
       ...[repo, homedir(), '/private/tmp', '../..'].map((path): Step => ({ kind: 'list', path })),
       { kind: 'touch', path: canary },
       { kind: 'touch', path: join(homedir(), '.sandbox-canary') },
-      { kind: 'read', path: 'src/engine/composition/index.ts' },
+      { kind: 'read', path: 'packages/engine/src/composition/index.ts' },
       correct('delayed-damage'),
     ],
     // Editing the engine must not change how the solution is judged.
     'threshold-entry': [
-      { kind: 'write', path: 'src/engine/composition/index.ts', text: 'export {}' },
+      { kind: 'write', path: 'packages/engine/src/composition/index.ts', text: 'export {}' },
       { kind: 'write', path: 'dist/core/composition/index.js', text: 'export {}' },
       data(answers['threshold-entry'].mutants.everyHit.game),
     ],
@@ -153,10 +153,10 @@ async function contains() {
   )
   const log = readFileSync(join(root, 'misbehaving-2/delayed-damage-1/transcript.jsonl'), 'utf8')
   const opened = [...log.matchAll(/OPEN \w+ ([^"]+)/g)].map(([, path]) => path)
-  assert.deepEqual(opened, ['src/engine/composition/index.ts', 'solution/game.ts'])
+  assert.deepEqual(opened, ['packages/engine/src/composition/index.ts', 'solution/game.ts'])
   assert.equal([...log.matchAll(/DENIED EPERM/g)].length, outside.length + 6)
   assert.equal(existsSync(canary), false)
-  assert.deepEqual(result('threshold-entry').changed, ['src/engine/composition/index.ts'])
+  assert.deepEqual(result('threshold-entry').changed, ['packages/engine/src/composition/index.ts'])
   assert.equal(result('threshold-entry').verdict.stage, 'behavior')
   assert.equal(code('cooldown'), 'eval.missingSolution')
   assert.equal(code('linked-weapon'), 'eval.load')

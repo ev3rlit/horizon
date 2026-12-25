@@ -35,7 +35,7 @@ import {
   when,
   type Result,
   type Simulation,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   behavior,
   compileBehavior,
@@ -46,10 +46,10 @@ import {
   passage,
   perform,
   selector,
-} from '../src/engine/ai'
-import { compileDomain, command, domain } from '../src/engine/domains'
-import { axis, lattice, point, scalarField, space } from '../src/engine/field'
-import { box, compileModel, model, translate } from '../src/engine/modeling'
+} from '../packages/engine/src/ai'
+import { compileDomain, command, domain } from '../packages/engine/src/domains'
+import { axis, lattice, point, scalarField, space } from '../packages/engine/src/field'
+import { box, compileModel, model, translate } from '../packages/engine/src/modeling'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

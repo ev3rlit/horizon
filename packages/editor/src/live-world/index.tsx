@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import type { Root } from 'react-dom/client'
 import { ArrowLeft, ExternalLink, Radio, Unplug, X } from 'lucide-react'
-import type { WorldFrame } from '../../../../src/engine/worlds'
+import type { WorldFrame } from '../../../engine/src/worlds'
 import mark from '../../mark.svg'
 import { openClient, type Client } from './client'
 import { address, findWorld, initialPanels, focus, type Index } from './model'

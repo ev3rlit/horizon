@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import type { World } from '../../../../src/engine/world'
-import { attempt } from '../../../../src/engine/result'
+import type { World } from '../../../engine/src/world'
+import { attempt } from '../../../engine/src/result'
 import { reject } from './edit'
 import { openPackage, validateNotes, type Desk } from './package'
 import { defineWorkspace, type Layout, type Workspace, type Canvas } from './workspace'

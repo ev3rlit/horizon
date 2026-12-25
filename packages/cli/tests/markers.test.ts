@@ -10,7 +10,7 @@ import {
   marker,
   playhead,
   stopWhen,
-} from '../../../src/engine/animation/index.js'
+} from '../../engine/src/animation/index.js'
 import {
   compileGame,
   emit,
@@ -20,7 +20,7 @@ import {
   seconds,
   set,
   wait,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { localEnvironment } from '../src/node.js'

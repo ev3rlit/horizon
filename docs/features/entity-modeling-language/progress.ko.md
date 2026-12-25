@@ -98,7 +98,7 @@ Node.js 24.18.0과 npm 11.16.0으로 저장소 루트에서 `npm run test:entiti
 
 ## EML-1~3 · A 통과, 관계 작업 시작
 
-- `src/engine/composition`의 선언, 스키마, 조합, 링커, 계산식, 검증, 실행, 구조 변경을 수정했다. 필드 6개 시험이 통과했다(`field-order.log`, `inheritance.log`). 기준선 엔진과 첫 4개 시험도 함께 통과했다(`fields-2.log`).
+- `packages/engine/src/composition`의 선언, 스키마, 조합, 링커, 계산식, 검증, 실행, 구조 변경을 수정했다. 필드 6개 시험이 통과했다(`field-order.log`, `inheritance.log`). 기준선 엔진과 첫 4개 시험도 함께 통과했다(`fields-2.log`).
 - 현재 작업본의 격리 사본에서 `npm run build:core && node --test docs/features/entity-modeling-language/examples/verify.test.ts` 통과. 별도 작성한 세 선언에서 두 확정 이벤트와 세 거부 사유, Living, 두 번째 프로젝트를 대조했다(`encounter.log`). `tsc --ignoreConfig --strict --noEmit --types node --skipLibCheck --target es2023 --module NodeNext --allowImportingTsExtensions docs/features/entity-modeling-language/examples/verify.test.ts` 통과.
 - 다음 검사에서 B~F 관계, 재고 이전과 장착을 검증한다. CLI·패널·저장·전체 회귀는 아직 확인 중이다.
 

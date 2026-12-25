@@ -71,6 +71,9 @@ try {
   // without packages/editor and would also be visible in the source graph.
   for (const name of [
     'src',
+    'packages/engine',
+    'packages/game-ui',
+    'packages/reference',
     'packages/scene',
     'packages/terrain-deformation',
     'works',
@@ -87,8 +90,8 @@ try {
     await cp(join(root, name), join(cwd, name), { recursive: true })
   const modules = {}
   for (const [name, entry] of [
-    ['core', 'src/engine/index.ts'],
-    ['game', 'src/game-ui/weather.tsx'],
+    ['core', 'packages/engine/src/index.ts'],
+    ['game', 'works/weather-hud.tsx'],
     ['player', 'examples/studio/player/main.ts'],
     ['cli', 'packages/cli/src/main.ts'],
   ]) {

@@ -59,7 +59,7 @@ export const studies = [
     caption:
       '모래 언덕 위의 낮은 풀과 멀리 솟은 봉우리를 번갈아 보세요. 전경의 익숙한 크기가 먼 산의 높이를 짐작하게 합니다.',
     math: '시드와 군락 경계가 사초를 놓을 후보를 정합니다. 실제 지면과 수위를 검사한 뒤 줄기 길이와 방향을 달리해 인스턴스로 그립니다.',
-    path: 'src/engine/meadow.ts',
+    path: 'packages/engine/src/meadow.ts',
   },
   {
     id: 'mirror',
@@ -103,7 +103,7 @@ export const studies = [
     caption:
       '능선의 등과 골에 쌓인 눈을 비교하세요. 태양이 움직일 때 눈까지 따라 움직이지 않도록 장기적인 지형 효과를 따로 계산했습니다.',
     math: '31.25 m, 125 m, 375 m 떨어진 마주 보는 이웃의 평균 높이에서 중심의 높이를 뺍니다. 골짜기와 북향 사면의 잔설을 강조합니다.',
-    path: 'src/engine/shelter.ts',
+    path: 'packages/engine/src/shelter.ts',
   },
   {
     id: 'shore',

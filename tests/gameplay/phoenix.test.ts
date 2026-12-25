@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
-import { restoreGame, type ProcessorNotice } from '../../src/engine/composition/index.js'
+import { restoreGame, type ProcessorNotice } from '../../packages/engine/src/composition/index.js'
 import {
   inspectAbility,
   spells,
   type Result,
   type CommitReceipt,
   type CueSignal,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 import { arena, cast, module, options, Silence } from '../../examples/phoenix/arena.js'
 import { AncientFireRitual, Burning, FireRitual } from '../../examples/phoenix/ritual.js'
 

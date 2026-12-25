@@ -8,7 +8,7 @@ import {
   numberInput,
   type EventValue,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   acceptsArgument,
   command,
@@ -17,11 +17,11 @@ import {
   domain,
   recordInput,
   sphere,
-} from '../src/engine/domains'
-import { behavior, perform, compileBehavior, compileBehaviorResult } from '../src/engine/ai'
-import { memoryStore } from '../src/engine/persistence'
-import { compileNetwork, inspectRoom, replica, remote } from '../src/engine/network'
-import { grid, meters, streaming, chunk, compileStreaming } from '../src/engine/streaming'
+} from '../packages/engine/src/domains'
+import { behavior, perform, compileBehavior, compileBehaviorResult } from '../packages/engine/src/ai'
+import { memoryStore } from '../packages/engine/src/persistence'
+import { compileNetwork, inspectRoom, replica, remote } from '../packages/engine/src/network'
+import { grid, meters, streaming, chunk, compileStreaming } from '../packages/engine/src/streaming'
 import { balance, shipments, shop, standard, options, market, orders, approach } from './network-order'
 
 function value<T>(r: Result<T>): T {

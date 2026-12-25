@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { duration } from '../src/engine/composition/dsl'
+import { duration } from '../packages/engine/src/composition/dsl'
 
 export const interval = z.string().transform((text, ctx) => {
   try {

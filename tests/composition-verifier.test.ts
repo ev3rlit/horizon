@@ -25,7 +25,7 @@ import {
   verifyReplay,
   when,
   compileGame,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 const script = (amount = 1) =>
   game(

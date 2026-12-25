@@ -14,7 +14,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import type { WorldFrame } from '../../../../src/engine/worlds'
+import type { WorldFrame } from '../../../engine/src/worlds'
 import {
   address,
   available,

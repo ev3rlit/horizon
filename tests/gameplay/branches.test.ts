@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compileGame, compileGameResult } from '../../src/engine/composition/index.js'
+import { compileGame, compileGameResult } from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   gameplay,
@@ -9,7 +9,7 @@ import {
   contribution,
   type CastStep,
   type Result,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 const ok = <T>(r: Result<T>) => {
   if (r.status !== 'Succeeded' || r.notificationErrors.length) assert.fail(JSON.stringify(r))
   return r.value

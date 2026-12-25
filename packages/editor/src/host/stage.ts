@@ -1,7 +1,7 @@
-import type { Geometry } from '../../../../src/engine/compile'
-import type { Renderer, Stage, StageEdit } from '../../../../src/engine/runtime'
-import type { Frame } from '../../../../src/engine/time'
-import type { World } from '../../../../src/engine/world'
+import type { Geometry } from '../../../engine/src/compile'
+import type { Renderer, Stage, StageEdit } from '../../../engine/src/runtime'
+import type { Frame } from '../../../engine/src/time'
+import type { World } from '../../../engine/src/world'
 
 export interface Output {
   readonly id: string

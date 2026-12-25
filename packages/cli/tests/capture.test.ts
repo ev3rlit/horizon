@@ -3,13 +3,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test, { type TestContext } from 'node:test'
 import { PNG } from 'pngjs'
-import {
-  cameraAt,
-  FlyCamera,
-  type Renderer,
-  type Frame,
-  type Bookmark,
-} from '../../../src/engine/index.js'
+import { cameraAt, FlyCamera, type Renderer, type Frame, type Bookmark } from '../../engine/src/index.js'
 import { createRegistry, type Environment } from '../src/index.js'
 import { withCapture, type CaptureHost } from '../src/capture.js'
 import { runCli } from '../src/cli.js'

@@ -16,7 +16,7 @@ import {
   ref,
   related,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import {
   ability,
   affords,
@@ -24,7 +24,7 @@ import {
   ready,
   remainingTicks,
   spend,
-} from '../../../src/engine/gameplay/index.js'
+} from '../../engine/src/gameplay/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun } from './process.js'

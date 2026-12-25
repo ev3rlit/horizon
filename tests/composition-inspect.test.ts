@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { type Diagnostic } from '../src/engine/authoring'
+import { type Diagnostic } from '../packages/engine/src/authoring'
 import {
   game,
   entity,
@@ -17,7 +17,7 @@ import {
   recover,
   reject,
   compileGame,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function inspect(files: Record<string, string>, ...args: string[]) {
   const root = mkdtempSync(join(tmpdir(), 'everlight-source-'))

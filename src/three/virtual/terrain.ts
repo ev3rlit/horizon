@@ -1,6 +1,6 @@
 import { pixelScale, type ViewCamera } from '../../../packages/scene/src/camera'
 import * as T from 'three/webgpu'
-import type { TerrainMesh } from '../../engine/adaptive'
+import type { TerrainMesh } from '../../../packages/engine/src/adaptive'
 import type { VirtualOptions } from './runtime'
 import type { TerrainInput, Region } from './terrain-plan'
 import { pageFrusta } from './frusta'

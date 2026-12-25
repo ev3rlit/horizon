@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { domain, command } from '../../../src/engine/domains/index.js'
-import { emit, entity, event, every, seconds, when } from '../../../src/engine/composition/index.js'
+import { domain, command } from '../../engine/src/domains/index.js'
+import { emit, entity, event, every, seconds, when } from '../../engine/src/composition/index.js'
 import { cli, processRun } from './process.js'
 
 const examples = 'packages/cli/examples/'

@@ -58,7 +58,7 @@ export const conditions: Record<string, { description: string; overlay?: Omit<Ov
     description: 'B + 사용 예제와 보강한 설명',
     overlay: {
       ...lookup,
-      patches: [...lookup.patches, 'src/engine'],
+      patches: [...lookup.patches, 'packages/engine/src'],
       examples: true,
     },
   },

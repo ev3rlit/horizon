@@ -38,8 +38,8 @@ import {
   type EngineIssue,
   type Result,
   type Game,
-} from '../src/engine/composition'
-import { command, domainResult, integerInput } from '../src/engine/domains'
+} from '../packages/engine/src/composition'
+import { command, domainResult, integerInput } from '../packages/engine/src/domains'
 import {
   compileNetworkResult,
   grant,
@@ -47,7 +47,7 @@ import {
   replica,
   replicate,
   serverOnly,
-} from '../src/engine/network'
+} from '../packages/engine/src/network'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

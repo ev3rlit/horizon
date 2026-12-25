@@ -22,7 +22,7 @@ import {
   rule,
   when,
   withValue,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { project } from './sessions.js'
 import { fragment } from './fragments.js'
 

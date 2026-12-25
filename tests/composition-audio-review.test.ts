@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { stringify } from 'yaml'
-import { milliseconds } from '../src/engine/chrono'
+import { milliseconds } from '../packages/engine/src/chrono'
 import {
   audioGraph,
   bus,
@@ -16,11 +16,11 @@ import {
   replaceBus,
   sampleSource,
   speaker,
-} from '../src/engine/audio'
-import { normalized, range } from '../src/engine/units'
-import { languageTools } from '../src/engine/language'
-import { audioGraphReviewSchema, reviewer } from '../src/engine/review'
-import type { SourceSpan } from '../src/engine/authoring'
+} from '../packages/engine/src/audio'
+import { normalized, range } from '../packages/engine/src/units'
+import { languageTools } from '../packages/engine/src/language'
+import { audioGraphReviewSchema, reviewer } from '../packages/engine/src/review'
+import type { SourceSpan } from '../packages/engine/src/authoring'
 
 const shared = control('volume', normalized(), milliseconds(25))
 const air = bus('air', looping('wind'), lowpass(control('hz', range('Hz', 200, 6000)), -3), gain(shared))

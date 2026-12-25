@@ -1,10 +1,10 @@
-import { stateValue } from '../engine/ui'
-import { keyframe, smoothStep, track } from '../engine/animation'
-import { seconds } from '../engine/composition'
-import { animate } from '../engine/signals'
-import { quantity } from '../engine/units'
-import { health, heat, recoil } from '../plugins/impact'
-import { Panel, Button, Text, Stack, Icon, Progress } from './react'
+import { stateValue } from '../packages/engine/src/ui'
+import { keyframe, smoothStep, track } from '../packages/engine/src/animation'
+import { seconds } from '../packages/engine/src/composition'
+import { animate } from '../packages/engine/src/signals'
+import { quantity } from '../packages/engine/src/units'
+import { health, heat, recoil } from './impact'
+import { Panel, Button, Text, Stack, Icon, Progress } from '../packages/game-ui/src/react'
 
 const messages = new Map([
   ['target.shielded', '방어막이 막았습니다'],

@@ -10,8 +10,8 @@ import {
   ref,
   payload,
   type Result,
-} from '../src/engine/composition'
-import { command, compileDomain, domain, sphere, sweep } from '../src/engine/domains'
+} from '../packages/engine/src/composition'
+import { command, compileDomain, domain, sphere, sweep } from '../packages/engine/src/domains'
 import {
   clientInput,
   compileNetwork,
@@ -24,7 +24,7 @@ import {
   serverOnly,
   type Packet,
   type Message,
-} from '../src/engine/network'
+} from '../packages/engine/src/network'
 import { trading, stock, cash, items, counter } from './network-counter'
 
 function unwrap<T>(result: Result<T>): T {

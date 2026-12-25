@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defineWorld, type World } from '../../../src/engine/world'
+import { defineWorld, type World } from '../../engine/src/world'
 import { defineWorkspace } from '../src/model/workspace'
 import { Editor } from '../src/model/editor'
 import { replay, readCommands } from '../src/model/commands'

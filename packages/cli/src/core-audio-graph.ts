@@ -1,7 +1,7 @@
 // The public audio graph and its nested declaration types. Discover the
 // recursive alternatives from DSL values instead of hard-coding union indices.
 import { z } from 'zod'
-export { range, quantity } from '../../../src/engine/units/index.js'
+export { range, quantity } from '../../engine/src/units/index.js'
 import {
   audioGraphSchema,
   bus,
@@ -13,7 +13,7 @@ import {
   type AudioGraphPlan,
   type AudioPart,
   type AudioStage,
-} from '../../../src/engine/audio/index.js'
+} from '../../engine/src/audio/index.js'
 import { objectSchema, variant } from './schema-variants.js'
 
 export { audioGraphSchema, bus, looping, mix, speaker, type AudioPart, type AudioGraphPlan }
@@ -32,7 +32,7 @@ export {
   compileAudioGraphResult,
   connectAudio,
   inspectAudioGraph,
-} from '../../../src/engine/audio/index.js'
+} from '../../engine/src/audio/index.js'
 export const audioParts = audioGraphSchema.shape.parts as z.ZodArray<z.ZodType<AudioPart>>
 export const audioBus = variant(audioParts.element, bus('air', looping('wind')))
 export const audioSpeaker = variant(audioParts.element, speaker('out', mix('air')))

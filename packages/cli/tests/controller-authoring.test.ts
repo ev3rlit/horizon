@@ -16,8 +16,8 @@ import {
   slide,
   stop,
   compileController,
-} from '../../../src/engine/physics/index.js'
-import { quantity, convert } from '../../../src/engine/units/index.js'
+} from '../../engine/src/physics/index.js'
+import { quantity, convert } from '../../engine/src/units/index.js'
 import { project } from './sessions.js'
 import { cli, root } from './process.js'
 

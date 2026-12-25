@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parse } from 'yaml'
-import { compileGame, event, targeted } from '../../../src/engine/composition/index.js'
+import { compileGame, event, targeted } from '../../engine/src/composition/index.js'
 import { cli, processRun, root } from './process.js'
 import { project, pin } from './sessions.js'
 

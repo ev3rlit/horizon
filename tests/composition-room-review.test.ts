@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { declarationWriter } from '../src/engine/authoring'
+import { declarationWriter } from '../packages/engine/src/authoring'
 import {
   after,
   component,
@@ -16,7 +16,7 @@ import {
   seconds,
   when,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   inspectRoom,
   projectRoom,
@@ -28,11 +28,11 @@ import {
   visibleTo,
   replicationContract,
   type RoomState,
-} from '../src/engine/network'
-import { command } from '../src/engine/domains'
-import { memoryStore } from '../src/engine/persistence'
-import { reviewer } from '../src/engine/review'
-import { languageTools } from '../src/engine/language'
+} from '../packages/engine/src/network'
+import { command } from '../packages/engine/src/domains'
+import { memoryStore } from '../packages/engine/src/persistence'
+import { reviewer } from '../packages/engine/src/review'
+import { languageTools } from '../packages/engine/src/language'
 
 function value<T>(outcome: Result<T>): T {
   assert.ok(outcome.ok, JSON.stringify(outcome))

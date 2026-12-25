@@ -1,11 +1,11 @@
 import { field as formation, forestRules, forestOptions } from './combat'
 import { flights } from './missiles'
-import { signal, expose } from '../../src/engine/signals'
-import { range } from '../../src/engine/units'
-import { ability, damage, spend } from '../../src/engine/gameplay/ability'
-import { behavior, consider, perform, selector, compileBehavior } from '../../src/engine/ai'
-import { compileDomain, domain, command } from '../../src/engine/domains'
-import { EngineFault } from '../../src/engine/result'
+import { signal, expose } from '../../packages/engine/src/signals'
+import { range } from '../../packages/engine/src/units'
+import { ability, damage, spend } from '../../packages/engine/src/gameplay/ability'
+import { behavior, consider, perform, selector, compileBehavior } from '../../packages/engine/src/ai'
+import { compileDomain, domain, command } from '../../packages/engine/src/domains'
+import { EngineFault } from '../../packages/engine/src/result'
 import {
   above,
   add,
@@ -41,7 +41,7 @@ import {
   ref,
   set,
   when,
-} from '../../src/engine/composition/index'
+} from '../../packages/engine/src/composition/index'
 
 export const meadow = { x: 39, z: 28 }
 export const shrines = [

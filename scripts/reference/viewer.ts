@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import type { Image } from '../../src/reference/film'
+import type { Image } from '../../packages/reference/src/film'
 
 export function viewer(
   report: object,

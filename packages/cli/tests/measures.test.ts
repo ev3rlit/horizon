@@ -15,7 +15,7 @@ import {
   sum,
   times,
   unitSchema,
-} from '../../../src/engine/units/index.js'
+} from '../../engine/src/units/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun } from './process.js'

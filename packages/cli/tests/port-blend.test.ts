@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 import { parse } from 'yaml'
-import { compileClip, compileTrack, keyframe, track } from '../../../src/engine/animation/index.js'
+import { compileClip, compileTrack, keyframe, track } from '../../engine/src/animation/index.js'
 import {
   component,
   cue,
@@ -17,7 +17,7 @@ import {
   seconds,
   set,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import {
   atTick,
   bind,
@@ -33,8 +33,8 @@ import {
   signals,
   signalsSchema,
   animate,
-} from '../../../src/engine/signals/index.js'
-import { range, normalized, quantity } from '../../../src/engine/units/index.js'
+} from '../../engine/src/signals/index.js'
+import { range, normalized, quantity } from '../../engine/src/units/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { project } from './sessions.js'

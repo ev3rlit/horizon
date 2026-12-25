@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { stringify } from 'yaml'
-import { seconds } from '../src/engine/composition'
-import { reviewer } from '../src/engine/review'
+import { seconds } from '../packages/engine/src/composition'
+import { reviewer } from '../packages/engine/src/review'
 import {
   vfx,
   vfxSequence,
@@ -17,7 +17,7 @@ import {
   space,
   burstAt,
   replaceLayer,
-} from '../src/engine/vfx'
+} from '../packages/engine/src/vfx'
 
 const design = vfx(
   'Pier',

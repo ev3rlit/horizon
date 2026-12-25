@@ -35,7 +35,7 @@ import {
   when,
   type GamePlan,
   type Optimizations,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function options(mask: number): Optimizations {
   return {

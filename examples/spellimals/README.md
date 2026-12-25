@@ -113,7 +113,7 @@ const plan = prepare(echo, 12)
 | 동물 선언 | [species.ts](species.ts)는 종마다 크기, 걸음, 털 길이, 털색, 울음, 도감 정보를 데이터로 적습니다. [pose.ts](pose.ts)는 전투의 순간을 관절 각도로 바꾸는 순수 함수입니다. |
 | 땅 선언 | [habitats.ts](habitats.ts)는 여섯 서식지의 빛, 표면, 식생, 소리를 선언하고 같은 배치를 다시 만듭니다. [reactions.ts](reactions.ts)는 원소마다 땅에 남기는 흔적과 사라지는 속도를 선언합니다. |
 | 소리 | [voices.ts](voices.ts)는 이름을 받아 표본을 돌려주는 순수 함수입니다. [sound.ts](sound.ts)는 서식지와 전투 사건에 따라 섞습니다. |
-| 표현 정책 | [Everlight의 presentation](../../src/engine/gameplay/presentation.ts)은 효과별 최소 강도와 우선순위를 평가합니다. [Spellimals 정책](presentation.ts)은 이 API에 투사체·장판·최근 이벤트 수를 전달합니다. |
+| 표현 정책 | [Everlight의 presentation](../../packages/engine/src/gameplay/presentation.ts)은 효과별 최소 강도와 우선순위를 평가합니다. [Spellimals 정책](presentation.ts)은 이 API에 투사체·장판·최근 이벤트 수를 전달합니다. |
 | 3D 표현 | [herd.ts](herd.ts)의 털과 뼈대, [land.ts](land.ts)의 지형과 풀, [cast.ts](cast.ts)의 마법 연출과 [energy.ts](energy.ts)의 그리기 도구, [lens.ts](lens.ts)의 굴절과 발광, [view.ts](view.ts)의 카메라. 렌더링 없이도 같은 전투가 실행됩니다. |
 
 타고난 형태는 탄, 레이저, 구체, 장판, 보호막입니다. 원소는 화염, 얼음, 전격, 맹독, 중력, 빛, 바람입니다. 비행하는 마법에는 직선, 곡선, 추적, 반사, 나선, 파동, 가속, 귀환 궤적을 사용합니다.

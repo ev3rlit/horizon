@@ -79,7 +79,7 @@ await browserTest(
     report.device = await page.evaluate(
       async ({ gl, source, keep }) => {
         const { ThreeRenderer } = await import('/src/three/renderer.ts')
-        const { Runtime } = await import('/src/engine/index.ts')
+        const { Runtime } = await import('/packages/engine/src/index.ts')
         const { generate } = await import('/src/host/worker.ts')
         const { makeSelector } = await import('/examples/studio/scripts/lod/selection.mjs')
         const { segment } = await import('/examples/studio/scripts/lod/route.mjs')

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { z } from 'zod'
 import { stringify } from 'yaml'
-import { declarationReader } from '../src/engine/authoring'
+import { declarationReader } from '../packages/engine/src/authoring'
 import {
   algebra,
   primitive,
@@ -29,7 +29,7 @@ import {
   onError,
   emit,
   type Expression,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 const gain = primitive({
   id: 'speaker.gain',

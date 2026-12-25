@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import { attribute, Fn, mix, normalLocal, positionLocal, userData } from 'three/tsl'
-import type { Boulder } from '../../engine/rocks'
+import type { Boulder } from '../../../packages/engine/src/rocks'
 import type { readCrags } from '../crags'
 import { rockLayer, turfShadowLayer } from '../contact'
 import { microDetail, type MicroLevel, type RockSurface } from './micro-mesh'

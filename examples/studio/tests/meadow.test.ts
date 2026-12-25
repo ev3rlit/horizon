@@ -11,7 +11,7 @@ import {
   changedParts,
   serializeWorld,
   type World,
-} from '../../../src/engine/index'
+} from '../../../packages/engine/src/index'
 import { footprints } from '../../../src/three/occlusion'
 import { stems } from '../../../src/three/foliage'
 const flat = { positions: new Float32Array([-400, 2, -400, 400, 2, -400, -400, 2, 400, 400, 2, 400]) }

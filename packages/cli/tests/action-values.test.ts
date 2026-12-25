@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
 import { z } from 'zod'
-import { behavior, perform, compileBehavior } from '../../../src/engine/ai/index.js'
+import { behavior, perform, compileBehavior } from '../../engine/src/ai/index.js'
 import {
   entity,
   component,
@@ -14,7 +14,7 @@ import {
   payload,
   emit,
   ref,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import {
   domain,
   command,
@@ -24,7 +24,7 @@ import {
   integerInput,
   numberInput,
   commandInputSchema,
-} from '../../../src/engine/domains/index.js'
+} from '../../engine/src/domains/index.js'
 import { localEnvironment } from '../src/node.js'
 import { parseArgv } from '../src/cli.js'
 import { createRegistry, execute } from '../src/index.js'

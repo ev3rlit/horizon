@@ -1,10 +1,10 @@
 import * as T from 'three/webgpu'
-import { bedSampler } from '../engine/turf'
-import { surfaceAt } from '../engine/rocks'
-import { clamp, smooth } from '../engine/time'
-import type { Frame } from '../engine/time'
-import { noise } from '../engine/terrain'
-import type { GrassSite } from '../engine/sward'
+import { bedSampler } from '../../packages/engine/src/turf'
+import { surfaceAt } from '../../packages/engine/src/rocks'
+import { clamp, smooth } from '../../packages/engine/src/time'
+import type { Frame } from '../../packages/engine/src/time'
+import { noise } from '../../packages/engine/src/terrain'
+import type { GrassSite } from '../../packages/engine/src/sward'
 import { turfShadowLayer } from './contact'
 
 // A fixed 3.90625 mm lattice. Snap the *window*, never the surface.

@@ -1,4 +1,4 @@
-import type { EngineIssue } from '../../../../src/engine/result'
+import type { EngineIssue } from '../../../engine/src/result'
 export function Failure({ error }: { error: EngineIssue }) {
   return (
     <div className="error issue-box" role="alert">

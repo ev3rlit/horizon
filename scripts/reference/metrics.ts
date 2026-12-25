@@ -1,4 +1,4 @@
-import type { Image } from '../../src/reference/film'
+import type { Image } from '../../packages/reference/src/film'
 import { regions, size } from './protocol'
 
 type Rect = readonly [number, number, number, number]

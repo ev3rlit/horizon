@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { parseWorld, type World } from '../../../src/engine/world'
+import { parseWorld, type World } from '../../../packages/engine/src/world'
 import { materialKey, sceneKey } from '../../../src/three/scene-key'
-import { geometryKeys } from '../../../src/engine/compile'
-import { evaluate, defaultMist, defaultCloudBase } from '../../../src/engine/time'
+import { geometryKeys } from '../../../packages/engine/src/compile'
+import { evaluate, defaultMist, defaultCloudBase } from '../../../packages/engine/src/time'
 
 const source = parseWorld(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
 test('projected crags stay live across tolerance changes and use the original placement data', () => {

@@ -12,8 +12,8 @@ import {
   event,
   emit,
   type ProcessorNotice,
-} from '../../src/engine/composition/index.js'
-import { AbilityRuntime, gameplay, type Result } from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/composition/index.js'
+import { AbilityRuntime, gameplay, type Result } from '../../packages/engine/src/gameplay/index.js'
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x))
 const ok = <T>(r: Result<T>): T => {
   if (r.status !== 'Succeeded') assert.fail(JSON.stringify(r))

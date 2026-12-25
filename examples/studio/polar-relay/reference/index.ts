@@ -1,10 +1,10 @@
 // A two-level index. Model BVHs live in object space, the upper tree only
 // indexes placement bounds and the handful of non-repeated triangles.
 import { coatingAt } from './aircon'
-import { bvh } from '../../../../src/reference/bvh'
-import { pack, Query, type Intersector } from '../../../../src/reference/intersect'
-import { at, dot, scale, sub, type Ray, type Vec } from '../../../../src/reference/math'
-import type { Scene, Triangle } from '../../../../src/reference/scene'
+import { bvh } from '../../../../packages/reference/src/bvh'
+import { pack, Query, type Intersector } from '../../../../packages/reference/src/intersect'
+import { at, dot, scale, sub, type Ray, type Vec } from '../../../../packages/reference/src/math'
+import type { Scene, Triangle } from '../../../../packages/reference/src/scene'
 import { transform, transformFace, type Placement as InstanceOf, type Station } from './instances'
 
 // A production model may come from an external catalogue. The traversal

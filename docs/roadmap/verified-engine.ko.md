@@ -88,7 +88,7 @@
 
 ## 2026-12-20 KST · 명중, 피해, 재생과 소리
 
-`dd411ca`의 [값 변경](../guides/language/algebra.ko.md)과 `80b2330`의 [신호 관찰](../guides/language/signals.ko.md)을 [선택형 피격 규칙](../../src/plugins/impact.ts)에 연결했다. `artifacts/engine/ui-direction-webgpu`·`ui-direction-webgl`·`ui-angular-asar` 아래 `play.json`은 상태와 소리, `angles.json`은 각 조준점의 측정치다.
+`dd411ca`의 [값 변경](../guides/language/algebra.ko.md)과 `80b2330`의 [신호 관찰](../guides/language/signals.ko.md)을 [선택형 피격 규칙](../../works/impact.ts)에 연결했다. `artifacts/engine/ui-direction-webgpu`·`ui-direction-webgl`·`ui-angular-asar` 아래 `play.json`은 상태와 소리, `angles.json`은 각 조준점의 측정치다.
 
 | 목표 | 재현한 동작 | 검증 경계 |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import { outputStruct, screenUV, uniform, vec2, vec4 } from 'three/tsl'
-import { noiseTile } from '../../../src/engine/terrain.ts'
+import { noiseTile } from '../../../packages/engine/src/terrain.ts'
 import { riverFlow, obstacle, currentSlopes } from '../../../src/three/river-flow.ts'
 import { renderTo } from '../../../src/three/render-state.ts'
 

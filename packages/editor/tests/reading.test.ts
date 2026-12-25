@@ -1,4 +1,4 @@
-import { lineIndex } from '../../../src/engine/source-text'
+import { lineIndex } from '../../engine/src/source-text'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { indexLines, pointAt, offsetAt, offsetFor, windowLines } from '../src/model/reading'

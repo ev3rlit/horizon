@@ -1,7 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { compileGame } from '../../src/engine/composition/index.js'
-import { AbilityRuntime, effect, gameplay, type Result } from '../../src/engine/gameplay/index.js'
+import { compileGame } from '../../packages/engine/src/composition/index.js'
+import {
+  AbilityRuntime,
+  effect,
+  gameplay,
+  type Result,
+} from '../../packages/engine/src/gameplay/index.js'
 
 const module = AbilityRuntime.processor()
 const plan = compileGame(

@@ -1,10 +1,5 @@
 import * as T from 'three'
-import {
-  bakeModel,
-  type ModelPlan,
-  type Shape,
-  type Surface,
-} from '../../../src/engine/modeling/index.js'
+import { bakeModel, type ModelPlan, type Shape, type Surface } from '../../engine/src/modeling/index.js'
 
 function primitive(shape: Shape): T.BufferGeometry {
   switch (shape.kind) {

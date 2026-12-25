@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { defineWorld } from '../../../src/engine/world'
-import { evaluate } from '../../../src/engine/time'
-import type { Geometry } from '../../../src/engine/compile'
-import type { Stage } from '../../../src/engine/runtime'
+import { defineWorld } from '../../engine/src/world'
+import { evaluate } from '../../engine/src/time'
+import type { Geometry } from '../../engine/src/compile'
+import type { Stage } from '../../engine/src/runtime'
 import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import { StageGroup } from '../src/host/stage'
 

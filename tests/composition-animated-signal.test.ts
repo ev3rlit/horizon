@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
-import { keyframe, track, pingPong, smoothStep, hold } from '../src/engine/animation'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
+import { keyframe, track, pingPong, smoothStep, hold } from '../packages/engine/src/animation'
 import {
   compileGame,
   component,
@@ -19,7 +19,7 @@ import {
   when,
   restoreGame,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   audioMeter,
   compileMeter,
@@ -27,7 +27,7 @@ import {
   floorAt,
   verticalBody,
   withFloor,
-} from '../src/engine/domains'
+} from '../packages/engine/src/domains'
 import {
   animate,
   signal,
@@ -42,8 +42,8 @@ import {
   remap,
   signals,
   type Signal,
-} from '../src/engine/signals'
-import { accelerationRange, quantity, normalized, range } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { accelerationRange, quantity, normalized, range } from '../packages/engine/src/units'
 
 const fps = cadence('physics', frequency(4))
 const m = (value: number) => quantity('m', value)

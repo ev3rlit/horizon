@@ -1,6 +1,6 @@
 // A standing visitor on the surveyed steel deck. Body clearance is separate
 // from foot placement and independent of whichever visual LOD is resident.
-import { EngineFault } from '../../../src/engine/result'
+import { EngineFault } from '../../../packages/engine/src/result'
 import { polarPassage, visitorRadius } from './clearance'
 import type { Instance } from './scene'
 import { deck } from './snow'

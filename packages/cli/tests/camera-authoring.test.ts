@@ -4,7 +4,7 @@ import { writeFile, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 import { stringify } from 'yaml'
-import { defineWorld, FlyCamera, frameTime, setKey, type Pose } from '../../../src/engine/index.js'
+import { defineWorld, FlyCamera, frameTime, setKey, type Pose } from '../../engine/src/index.js'
 import {
   bookmark,
   bookmarks,
@@ -12,7 +12,7 @@ import {
   frames,
   override,
   world,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli, processRun, root } from './process.js'
 import { project } from './sessions.js'
 

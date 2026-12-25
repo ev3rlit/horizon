@@ -1,4 +1,4 @@
-import type { Bookmark, Vec3, World } from '../../../src/engine/world'
+import type { Bookmark, Vec3, World } from '../../../packages/engine/src/world'
 
 // One point on the upper edge of coast_land_rocks_02, picked against the
 // finest packed triangles after fitting the open boundary to the path.

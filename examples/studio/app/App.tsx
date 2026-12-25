@@ -35,7 +35,7 @@ import { Inspector, FrameInput } from './Inspector'
 import { desktop, shortcut } from '../host/platform'
 import { metrics } from '../host/metrics'
 import type { Studio } from './controller'
-import { timecode } from '../../../src/engine/shot'
+import { timecode } from '../../../packages/engine/src/shot'
 
 const ReliefMap = lazy(() => import('./ReliefMap'))
 const FieldGuide = lazy(() => import('./FieldGuide'))

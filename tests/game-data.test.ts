@@ -10,8 +10,15 @@ import {
   rows,
   bundleSchema,
   Catalog,
-} from '../src/engine/game-data'
-import { compileGame, component, defineFeature, entity, game, ref } from '../src/engine/composition'
+} from '../packages/engine/src/game-data'
+import {
+  compileGame,
+  component,
+  defineFeature,
+  entity,
+  game,
+  ref,
+} from '../packages/engine/src/composition'
 import { weatherFor, weather } from '../works/weather'
 import catalog from '../works/data/catalog.json' with { type: 'json' }
 

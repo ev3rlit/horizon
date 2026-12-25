@@ -38,6 +38,8 @@ try {
     'package.json',
     'package-lock.json',
     'src',
+    'packages/engine/src',
+    'packages/game-ui/src',
     'packages/scene/src',
     'tsconfig.json',
     'works',

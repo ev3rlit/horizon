@@ -8,11 +8,12 @@ import { batches, condenserTexture } from '../scripts/reference/polar/batches'
 import { checkRays, equivalent, footprint } from '../scripts/reference/polar/benchmark'
 import { develop } from '../scripts/reference/polar/develop'
 import { measure } from '../scripts/reference/polar/measure'
-import { record, sha256, workerHash } from '../../../scripts/reference/record'
-import { bvh } from '../../../src/reference/bvh'
-import { pinhole } from '../../../src/reference/camera'
-import { decodePfm, Film, sharedFilm } from '../../../src/reference/film'
-import { add, at, type Vec } from '../../../src/reference/math'
+import { sha256 } from '../../../scripts/reference/record'
+import { recordStation, workerHash } from '../scripts/reference/polar/record'
+import { bvh } from '../../../packages/reference/src/bvh'
+import { pinhole } from '../../../packages/reference/src/camera'
+import { decodePfm, Film, sharedFilm } from '../../../packages/reference/src/film'
+import { add, at, type Vec } from '../../../packages/reference/src/math'
 import { aircon, coating, coatingAt, unitScale } from '../polar-relay/reference/aircon'
 import { stationIndex } from '../polar-relay/reference/index'
 import { expand, materialId, transform, type Model } from '../polar-relay/reference/instances'
@@ -300,8 +301,7 @@ test('Shared tile rendering preserves all output bytes and counters across parti
   const options = { width: 71, height: 41, seed: 7, mode: 'path', sampling: 'spatial' } as const
   const dir = mkdtempSync(join(tmpdir(), 'everlight-tiles-'))
   try {
-    const render = (jobs: number) =>
-      record(station.scene, options, [3], 0, join(dir, String(jobs)), station, jobs)
+    const render = (jobs: number) => recordStation(station, options, 3, 0, join(dir, String(jobs)), jobs)
     await assert.rejects(render(0), /workers/)
     await assert.rejects(render(9), /workers/)
     assert.throws(() => new Film(71, 41, sharedFilm(72, 41)), /storage/)
@@ -325,13 +325,12 @@ test('Shared tile rendering preserves all output bytes and counters across parti
 test('The path display reads the measured light, rejects mismatched layers and leaves PFMs intact', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'everlight-development-'))
   try {
-    const stats = await record(
-      station.scene,
+    const stats = await recordStation(
+      station,
       { width: 96, height: 55, seed: 7, mode: 'path', sampling: 'spatial' },
-      [2],
+      2,
       0,
       dir,
-      station,
     )
     const read = (layer: string) => decodePfm(readFileSync(join(dir, layer + '.pfm')))
     const rgb = develop(station, read)

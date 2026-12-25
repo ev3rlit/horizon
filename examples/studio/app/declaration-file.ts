@@ -1,5 +1,5 @@
-import type { SourceSpan } from '../../../src/engine/authoring'
-import type { DeclarationText } from '../../../src/engine/review'
+import type { SourceSpan } from '../../../packages/engine/src/authoring'
+import type { DeclarationText } from '../../../packages/engine/src/review'
 import { download } from '../host/download'
 
 export const limit = 4 * 1024 * 1024

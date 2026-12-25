@@ -30,8 +30,8 @@ import {
   when,
   type Game,
   type SourcePath,
-} from '../src/engine/composition'
-import { reviewer } from '../src/engine/review'
+} from '../packages/engine/src/composition'
+import { reviewer } from '../packages/engine/src/review'
 
 function check(
   source: Game,

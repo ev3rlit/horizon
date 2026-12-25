@@ -21,10 +21,18 @@ import {
   targeted,
   set,
   when,
-} from '../engine/composition'
-import { ability } from '../engine/gameplay'
-import { compilePlayhead, playhead, playWhen } from '../engine/animation'
-import { command, compileDomain, domain, flash, sphere, sweep, tone } from '../engine/domains'
+} from '../packages/engine/src/composition'
+import { ability } from '../packages/engine/src/gameplay'
+import { compilePlayhead, playhead, playWhen } from '../packages/engine/src/animation'
+import {
+  command,
+  compileDomain,
+  domain,
+  flash,
+  sphere,
+  sweep,
+  tone,
+} from '../packages/engine/src/domains'
 
 export const health = ref('Beacon', 'health')
 export const heat = ref('Beacon', 'heat')

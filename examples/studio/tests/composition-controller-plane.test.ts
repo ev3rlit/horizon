@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { controller, stop, enclosure, block, post, point, space } from '../../../src/engine/physics'
-import { quantity } from '../../../src/engine/units'
-import { reviewer } from '../../../src/engine/review'
+import {
+  controller,
+  stop,
+  enclosure,
+  block,
+  post,
+  point,
+  space,
+} from '../../../packages/engine/src/physics'
+import { quantity } from '../../../packages/engine/src/units'
+import { reviewer } from '../../../packages/engine/src/review'
 import { controllerPlane, initialRoute, type Spot } from '../app/controller-plane'
 const deck = space('Deck', 'm')
 const at = (x: number, z: number) => point(deck, x, z)

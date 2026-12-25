@@ -1,12 +1,6 @@
 // Public everlight-engine/audio entry. Composition owns the output clock.
 import { z } from 'zod'
-import {
-  musicSchema,
-  stem,
-  onOutput,
-  crossfade,
-  type MusicPart,
-} from '../../../src/engine/audio/index.js'
+import { musicSchema, stem, onOutput, crossfade, type MusicPart } from '../../engine/src/audio/index.js'
 import { seconds } from './core.js'
 import { objectSchema, variant } from './schema-variants.js'
 
@@ -33,7 +27,7 @@ export {
   type Music,
   type Soundtrack,
   type MusicPlan,
-} from '../../../src/engine/audio/index.js'
+} from '../../engine/src/audio/index.js'
 
 export const musicParts = musicSchema.shape.parts as z.ZodArray<z.ZodType<MusicPart>>
 export const musicStemSchema = variant(musicParts.element, stem('harbor'))

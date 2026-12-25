@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { z } from 'zod'
 import { stringify } from 'yaml'
-import { declarationSource } from '../src/engine/authoring'
+import { declarationSource } from '../packages/engine/src/authoring'
 import {
   asIssue,
   component,
@@ -30,10 +30,10 @@ import {
   parallel,
   type Result,
   type EngineIssue,
-} from '../src/engine/composition'
-import { compileScenarioResult, scenario } from '../src/engine/scenario'
-import { clock, instant } from '../src/engine/chrono'
-import { rows, openCatalogs } from '../src/engine/game-data'
+} from '../packages/engine/src/composition'
+import { compileScenarioResult, scenario } from '../packages/engine/src/scenario'
+import { clock, instant } from '../packages/engine/src/chrono'
+import { rows, openCatalogs } from '../packages/engine/src/game-data'
 import catalog from '../works/data/catalog.json' with { type: 'json' }
 
 function error(result: Result<unknown>) {

@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compileWorlds, manageWorlds } from '../../../src/engine/worlds/index.js'
-import {
-  game,
-  entity,
-  component,
-  increment,
-  event,
-  when,
-} from '../../../src/engine/composition/index.js'
+import { compileWorlds, manageWorlds } from '../../engine/src/worlds/index.js'
+import { game, entity, component, increment, event, when } from '../../engine/src/composition/index.js'
 import { createRegistry, type Environment } from '../src/index.js'
 import { runCli } from '../src/cli.js'
 import { liveWorldResource } from '../src/live-world.js'

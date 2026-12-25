@@ -40,7 +40,7 @@ await browserTest(async (browser, url) => {
       const options = { id, mode, cells, gl }
       const data = await page.evaluate(async ({ id, mode, cells, gl }) => {
         const { ThreeRenderer } = await import('/src/three/renderer.ts')
-        const { Runtime, surfaceAt } = await import('/src/engine/index.ts')
+        const { Runtime, surfaceAt } = await import('/packages/engine/src/index.ts')
         const { generate } = await import('/src/host/worker.ts')
         const { catalog } = await import('/examples/studio/host/catalog.ts')
         const canvas = document.querySelector('canvas')

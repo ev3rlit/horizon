@@ -36,8 +36,8 @@ import {
   when,
   type Simulation,
   type StructuralChange,
-} from '../src/engine/composition'
-import { linkGame, type Layout } from '../src/engine/composition/plan.ts'
+} from '../packages/engine/src/composition'
+import { linkGame, type Layout } from '../packages/engine/src/composition/plan.ts'
 import { trace } from './structural-trace.ts'
 
 const layoutOf = (run: Simulation) => Reflect.get(run, 'layout') as Layout

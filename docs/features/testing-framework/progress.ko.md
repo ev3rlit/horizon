@@ -8,7 +8,7 @@
 - [기존 피격 예제](development.ko.md)를 그대로 실행하면 종료 코드 0이다. 입력만 −20으로 바꾼 임시 사본은 재생 일치를 통과하고 Node의 배열 비교가 70과 80의 차이로 종료 코드 1을 반환했다(`negative.log`).
 - 변경 전 `node --import tsx --test tests/composition-algebra.test.ts tests/composition-trials.test.ts tests/composition-replay.test.ts tests/composition-snapshot.test.ts`는 종료 코드 0, 통과 20, 실패·건너뜀 0이었다(`baseline.log`).
 - 전체 검증의 기준은 `644e7d33`과 그 시점의 작업본이다. 동시 작업의 미커밋 파일도 검증 사본에 포함했다. 기존 빌드와 로그는 복사하지 않았다. CLI 전체 재검사에는 자동완성 시험만 `21d1c1e4`로 갱신했다. 관련 파일 31개를 해시로 대조했다(`rerun-snapshot.log`). `verified-status`, `verified-head`, `verified-files.sha256`에 기준을 남겼다. 시험에 필요한 로컬 Megascans 자산도 포함했다.
-- [코어](../../../src/engine/testing/index.ts)와 [CLI](../../../packages/cli/src/testing.ts)는 같은 컴파일·판정 경로를 사용한다. 입력 전후 관측은 [시뮬레이션](../../../src/engine/composition/simulation.ts)과 [재생 순회](../../../src/engine/composition/recording.ts)에 선택적으로 연결했다. [표준 스키마](../../../src/engine/schemas/index.ts)에서 선언과 결과를 찾을 수 있다.
+- [코어](../../../packages/engine/src/testing/index.ts)와 [CLI](../../../packages/cli/src/testing.ts)는 같은 컴파일·판정 경로를 사용한다. 입력 전후 관측은 [시뮬레이션](../../../packages/engine/src/composition/simulation.ts)과 [재생 순회](../../../packages/engine/src/composition/recording.ts)에 선택적으로 연결했다. [표준 스키마](../../../packages/engine/src/schemas/index.ts)에서 선언과 결과를 찾을 수 있다.
 - 명세 1~2단계를 구현했다. 컨텍스트는 사례의 초기값에 투영한다. 불변식은 관측한 경계에서만 판정한다. 범용 시나리오와 자동 입력 생성·축소, 대규모 측정과 장애 주입, 에디터·AI 통합은 3~6단계에 남아 있다.
 
 ## 13개 인수 조건

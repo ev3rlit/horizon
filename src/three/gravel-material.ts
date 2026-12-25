@@ -16,7 +16,7 @@ import {
 import { physicalSurface } from './brdf'
 import { surfaceMaps } from './surface-maps'
 import { compact } from './compact-alpine'
-import type { Frame } from '../engine/time'
+import type { Frame } from '../../packages/engine/src/time'
 import colorMap from '../../examples/studio/assets/alpine/gravel/diff.jpg?url'
 import normalMap from '../../examples/studio/assets/alpine/gravel/nor_gl.jpg?url'
 import surfaceMap from '../../examples/studio/assets/alpine/gravel/surface.png?url'

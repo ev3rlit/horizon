@@ -11,7 +11,7 @@ import {
   multiply,
   primitive,
   ref,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   calculationTest,
   compileTests,
@@ -21,7 +21,7 @@ import {
   stage,
   suite,
   testReportSchema,
-} from '../src/engine/testing'
+} from '../packages/engine/src/testing'
 
 const damage = stage('damage', maximum(0, add(ref('attack'), multiply(-1, ref('defense')))))
 const rows = [
@@ -133,7 +133,7 @@ test('A3: shared checks and derived inputs leave original declarations reusable 
 
 test('A1: V8 observes no simulation or rendering calls while evaluating a table', async () => {
   const { Session } = await import('node:inspector/promises')
-  const { compileGame, game } = await import('../src/engine/composition')
+  const { compileGame, game } = await import('../packages/engine/src/composition')
   const session = new Session()
   session.connect()
   try {

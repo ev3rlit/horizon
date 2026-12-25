@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parse, stringify } from 'yaml'
-import { compilePlayhead } from '../../../src/engine/animation/index.js'
+import { compilePlayhead } from '../../engine/src/animation/index.js'
 import {
   compileGame,
   derive,
@@ -13,7 +13,7 @@ import {
   game,
   gameTime,
   ref,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import {
   animate,
   atTick,
@@ -21,8 +21,8 @@ import {
   expose,
   observeSignal,
   signal,
-} from '../../../src/engine/signals/index.js'
-import { normalized, quantity } from '../../../src/engine/units/index.js'
+} from '../../engine/src/signals/index.js'
+import { normalized, quantity } from '../../engine/src/units/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { localEnvironment } from '../src/node.js'

@@ -2,8 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
-import { declarationReader } from '../src/engine/authoring'
-import { calendar, clock, duration, inZone, instant, rate, seconds, shift } from '../src/engine/chrono'
+import { declarationReader } from '../packages/engine/src/authoring'
+import {
+  calendar,
+  clock,
+  duration,
+  inZone,
+  instant,
+  rate,
+  seconds,
+  shift,
+} from '../packages/engine/src/chrono'
 import {
   component,
   compose,
@@ -18,9 +27,15 @@ import {
   set,
   when,
   type Output,
-} from '../src/engine/composition'
-import { byKey, follow, openCatalogs, rows } from '../src/engine/game-data'
-import { compileScenario, cueAt, cuesFrom, scenario, scenarioSchema } from '../src/engine/scenario'
+} from '../packages/engine/src/composition'
+import { byKey, follow, openCatalogs, rows } from '../packages/engine/src/game-data'
+import {
+  compileScenario,
+  cueAt,
+  cuesFrom,
+  scenario,
+  scenarioSchema,
+} from '../packages/engine/src/scenario'
 import { gameFeatures as features } from '../works/library'
 import catalog from '../works/data/catalog.json' with { type: 'json' }
 

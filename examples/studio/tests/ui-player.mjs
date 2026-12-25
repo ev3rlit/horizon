@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { browserTest } from './browser.mjs'
-import { parseWorld, defineWorld } from '../../../src/engine/world.ts'
-import { evaluate } from '../../../src/engine/time.ts'
+import { parseWorld, defineWorld } from '../../../packages/engine/src/world.ts'
+import { evaluate } from '../../../packages/engine/src/time.ts'
 import {
   atomic,
   bind,
@@ -17,7 +17,7 @@ import {
   seconds,
   sequence,
   when,
-} from '../../../src/engine/composition/index.ts'
+} from '../../../packages/engine/src/composition/index.ts'
 import { checkPlayerModules } from './player-modules.mjs'
 import { launch } from '../../../tests/launch.mjs'
 

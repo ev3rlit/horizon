@@ -40,7 +40,7 @@ import {
   type Output,
   type Processor,
   type StructuralChange,
-} from '../src/engine/composition/index.js'
+} from '../packages/engine/src/composition/index.js'
 
 const notes = records('Notes', 1, z.strictObject({}))
 /** A processor that checks the structure without saying what it needs makes

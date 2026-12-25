@@ -1,5 +1,5 @@
 import test from 'node:test'
-import * as e from '../src/engine/composition'
+import * as e from '../packages/engine/src/composition'
 import assert from 'node:assert/strict'
 // Reproduce failures with the fixture index and the fixed 32-bit seed.
 test('A restored continuation matches an uninterrupted run at every observed tick for 1200 generated declarations', () => {

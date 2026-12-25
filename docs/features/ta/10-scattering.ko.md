@@ -6,7 +6,7 @@
 
 ## 현재 구현과 경계
 
-[바위 배치](../../../src/engine/rocks.ts)와 [초지 배치](../../../src/engine/meadow.ts)는 월드 시드와 생성기 ID로 후보를 만들고 실제 지면을 조회한다. `talusBias`와 `windwardThinning`은 각자 독립된 난수 채널을 사용한다. 재질이 쓰는 정점값을 보행 지면의 삼각형에서 보간해 후보를 선별한다. 물리 낙석, 개체 간 충돌과 생태 천이는 별도 과제다.
+[바위 배치](../../../packages/engine/src/rocks.ts)와 [초지 배치](../../../packages/engine/src/meadow.ts)는 월드 시드와 생성기 ID로 후보를 만들고 실제 지면을 조회한다. `talusBias`와 `windwardThinning`은 각자 독립된 난수 채널을 사용한다. 재질이 쓰는 정점값을 보행 지면의 삼각형에서 보간해 후보를 선별한다. 물리 낙석, 개체 간 충돌과 생태 천이는 별도 과제다.
 
 ## 입력과 출력
 

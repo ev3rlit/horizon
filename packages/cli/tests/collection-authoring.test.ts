@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { array, map } from '../../../src/engine/collections.js'
-import { map as mapResult, ok } from '../../../src/engine/result.js'
+import { array, map } from '../../engine/src/collections.js'
+import { map as mapResult, ok } from '../../engine/src/result.js'
 import {
   component,
   entity,
@@ -13,7 +13,7 @@ import {
   restoreGame,
   struct,
   values,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { fragment, invokeFragment } from './fragments.js'
 import { opening } from './model-session.js'
 import { pin } from './sessions.js'

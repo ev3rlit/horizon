@@ -15,8 +15,8 @@ import {
   ok,
   err,
   issue,
-} from '../src/engine/composition'
-import { reviewer } from '../src/engine/review'
+} from '../packages/engine/src/composition'
+import { reviewer } from '../packages/engine/src/review'
 import { reviewSource } from '../works/review'
 
 const features = library({

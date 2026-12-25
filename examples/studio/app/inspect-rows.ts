@@ -1,10 +1,10 @@
-import { declarationSource, type SourceSpan } from '../../../src/engine/authoring'
+import { declarationSource, type SourceSpan } from '../../../packages/engine/src/authoring'
 import {
   compileInspectorResult,
   type Reading,
   type InspectionStep,
-} from '../../../src/engine/inspection'
-import type { DeclarationText, ReviewFailure } from '../../../src/engine/review'
+} from '../../../packages/engine/src/inspection'
+import type { DeclarationText, ReviewFailure } from '../../../packages/engine/src/review'
 
 export type RowRequest = { tool: DeclarationText; input: unknown }
 export type RowStep = Pick<InspectionStep, 'kind' | 'id'> & { source: SourceSpan; previous?: SourceSpan }

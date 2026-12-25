@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Graph } from '../src/engine/context/graph'
-import { linkContexts } from '../src/engine/context/compile'
-import { compileContexts, set } from '../src/engine/context'
-import { call, literal, read, select, type ContextProgram } from '../src/engine/context/schema'
-import { declarationReader, declarationWriter } from '../src/engine/authoring'
-import { asIssue } from '../src/engine/result'
+import { Graph } from '../packages/engine/src/context/graph'
+import { linkContexts } from '../packages/engine/src/context/compile'
+import { compileContexts, set } from '../packages/engine/src/context'
+import { call, literal, read, select, type ContextProgram } from '../packages/engine/src/context/schema'
+import { declarationReader, declarationWriter } from '../packages/engine/src/authoring'
+import { asIssue } from '../packages/engine/src/result'
 import { generated, reference } from './context-reference'
 
 const device = read('device')

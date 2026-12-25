@@ -8,15 +8,15 @@ import { draftFor, resolveForm, type GameForm, type FormDraft } from '../panels/
 import { chooseEntity } from '../panels/game-tools'
 import { sameInput, type Wire } from '../panels/bindings'
 import type { TextView } from './reading'
-import { checkTree, sameData } from '../../../../src/engine/declarations'
+import { checkTree, sameData } from '../../../engine/src/declarations'
 import { baseOf, checkBase, prepare, type Plan, type Permissions, type Review } from './commands'
-import type { Pose } from '../../../../src/engine/world'
+import type { Pose } from '../../../engine/src/world'
 import type { Parameter } from './parameters'
 import { copyChanges, fieldChange, parameterChanges, pendingPlan } from './pending'
 import { beginPosition, positionChange, type Motion, type Axis } from './position'
 import { WidgetFile } from './widgets'
 import { bindSignals } from './signals'
-import { declarationSource } from '../../../../src/engine/authoring'
+import { declarationSource } from '../../../engine/src/authoring'
 import { changeTabs, deckOf, pageFor, scopeOf, visibleSheets, type TabCommand } from './canvases'
 import { newId, registryFor, type Kind } from './registry'
 import { Instances, featurePort, panelSchema, type Values } from '../panels/definition'
@@ -28,8 +28,8 @@ import {
   ok,
   type EngineIssue,
   type Result,
-} from '../../../../src/engine/result'
-import { defineWorld, type World } from '../../../../src/engine/world'
+} from '../../../engine/src/result'
+import { defineWorld, type World } from '../../../engine/src/world'
 import { History, type Direction } from './history'
 import {
   beginField,

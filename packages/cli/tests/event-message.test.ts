@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { parse } from 'yaml'
 import { z } from 'zod'
-import { compileGame, eventBatchSchema, targeted } from '../../../src/engine/composition/index.js'
+import { compileGame, eventBatchSchema, targeted } from '../../engine/src/composition/index.js'
 import { cli, processRun, root } from './process.js'
 import { project } from './sessions.js'
 

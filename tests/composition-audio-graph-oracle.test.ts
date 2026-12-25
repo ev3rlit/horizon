@@ -8,7 +8,7 @@ import {
   mix,
   compileAudioGraphResult,
   compileAudioGraph,
-} from '../src/engine/audio'
+} from '../packages/engine/src/audio'
 
 test('all directed four-bus graphs agree with matrix closure on cycles, signal ancestry and execution order', (t) => {
   const ids = ['air', 'shore', 'cave', 'echo']

@@ -1,8 +1,8 @@
 // The GPU and tracer share centimetre-spaced R8 height and pressure samples.
 // Walk the intersected cells in order instead of sending millions of tiny
 // triangles through the object BVH. Both endpoints of the ray stay open.
-import { unit, type Ray, type Vec } from '../../../src/reference/math'
-import type { Triangle } from '../../../src/reference/scene'
+import { unit, type Ray, type Vec } from '../../../packages/reference/src/math'
+import type { Triangle } from '../../../packages/reference/src/scene'
 import { deck } from './snow'
 
 type Grid = { [K in keyof typeof deck]: number }

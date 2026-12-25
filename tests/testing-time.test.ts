@@ -13,7 +13,7 @@ import {
   ref,
   seconds,
   when,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   executeTests,
   expectAt,
@@ -22,7 +22,7 @@ import {
   suite,
   testReportSchema,
   worldTest,
-} from '../src/engine/testing'
+} from '../packages/engine/src/testing'
 
 const attack = ref('Knight', 'attack')
 const buff = game(

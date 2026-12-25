@@ -12,9 +12,9 @@ import {
   literal,
   select,
   type ContextProgram,
-} from '../src/engine/context'
-import { memoryStore, compilePersistence, persistence } from '../src/engine/persistence'
-import { sqliteStore } from '../src/engine/persistence/sqlite'
+} from '../packages/engine/src/context'
+import { memoryStore, compilePersistence, persistence } from '../packages/engine/src/persistence'
+import { sqliteStore } from '../packages/engine/src/persistence/sqlite'
 import {
   replica,
   compileNetwork,
@@ -23,7 +23,7 @@ import {
   replicatedContexts,
   serverOnly,
   type NetworkHost,
-} from '../src/engine/network'
+} from '../packages/engine/src/network'
 import {
   entity,
   component,
@@ -42,8 +42,8 @@ import {
   increment,
   type Output,
   type Snapshot,
-} from '../src/engine/composition'
-import { asIssue, type Result } from '../src/engine/result'
+} from '../packages/engine/src/composition'
+import { asIssue, type Result } from '../packages/engine/src/result'
 
 const program: ContextProgram = {
   version: 1,

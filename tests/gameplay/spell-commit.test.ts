@@ -1,8 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
-import { compileGame, compileGameResult } from '../../src/engine/composition/index.js'
-import { AbilityRuntime, attributeSet, gameplay, spells as s } from '../../src/engine/gameplay/index.js'
+import { compileGame, compileGameResult } from '../../packages/engine/src/composition/index.js'
+import {
+  AbilityRuntime,
+  attributeSet,
+  gameplay,
+  spells as s,
+} from '../../packages/engine/src/gameplay/index.js'
 
 const runtime = AbilityRuntime.processor()
 const options = { processors: [runtime] }

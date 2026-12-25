@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { interval } from './interval'
-import { byKey, follow, rows, type Catalogs } from '../src/engine/game-data'
+import { byKey, follow, rows, type Catalogs } from '../packages/engine/src/game-data'
 import {
   bounds,
   component,
@@ -21,8 +21,8 @@ import {
   set,
   system,
   when,
-} from '../src/engine/composition/dsl'
-import type { Expression } from '../src/engine/composition/schema'
+} from '../packages/engine/src/composition/dsl'
+import type { Expression } from '../packages/engine/src/composition/schema'
 
 // Order matches the controls. Shape and contact response come from the catalog.
 export const brushes = ['boot', 'tire', 'ellipse'] as const

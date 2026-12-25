@@ -61,7 +61,7 @@ React DOM의 HTML 태그나 CSS 레이아웃이 게임 노드에 자동 적용�
 
 ## 데이터와 오류
 
-게임 상태의 원본은 엔진이다. 목록 구성처럼 React 트리에 영향을 주는 변화는 [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore)로 구독한다. 변경이 없으면 같은 불변 스냅샷을 반환한다. [타임라인](../../../src/engine/composition/frame.ts)은 되감기 때 실행 인스턴스를 교체하므로 구독을 다시 연결하고 이전 인스턴스의 알림을 차단한다.
+게임 상태의 원본은 엔진이다. 목록 구성처럼 React 트리에 영향을 주는 변화는 [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore)로 구독한다. 변경이 없으면 같은 불변 스냅샷을 반환한다. [타임라인](../../../packages/engine/src/composition/frame.ts)은 되감기 때 실행 인스턴스를 교체하므로 구독을 다시 연결하고 이전 인스턴스의 알림을 차단한다.
 
 저장 가능한 선언에는 노드 종류, 속성, 자식 순서, 값 참조와 명령 ID를 기록한다. 예를 들어 위 진행 막대의 값은 다음과 같은 데이터로 표현할 수 있다.
 
@@ -82,6 +82,6 @@ TSX와 JSON에서 같은 노드와 바인딩을 만들면 동일한 검증을 �
 | --- | --- |
 | 메모리에서 TSX 실행 | DOM과 GPU 없이 렌더러의 노드 트리를 검사한다. 버튼을 눌러 상세 표시를 여닫고 목록 재배열 시 key별 상태 보존과 제거 후 구독 해제를 검사한다. |
 | 실제 화면 | [01-boreal](../../../examples/studio/worlds/01-boreal.json)을 열고 [2초의 sunbreak 입력](../../../works/sunbreak.replay.json)을 적용한다. 5초에서 입력 유무에 따른 표시 차이를 확인하고 8초에서 두 값이 다시 같아지는지 비교한다. |
-| 프레임 일치 | [실제 평가 프레임](../../../src/engine/time.ts)의 `environment.clouds`와 막대 비율을 대조한다. `Corona.cover`는 구름량에 더하는 변화량이다. HUD 때문에 시뮬레이션을 한 번 더 실행하지 않는다. |
+| 프레임 일치 | [실제 평가 프레임](../../../packages/engine/src/time.ts)의 `environment.clouds`와 막대 비율을 대조한다. `Corona.cover`는 구름량에 더하는 변화량이다. HUD 때문에 시뮬레이션을 한 번 더 실행하지 않는다. |
 | 재생과 수명 | 5초 → 0초 → 5초로 이동해 표시가 재현되는지 확인한다. 일시 정지 중 클릭, 월드 교체, 반복 마운트와 해제 후 중복 입력·구독·GPU 자원 잔류를 검사한다. |
 | 회귀 방지 | Studio, 기본 Player, UI를 켠 Player, 독립 코어를 각각 실행한다. UI를 끈 경로는 기존 로딩 조건을 지키고 UI를 켠 경로는 실제 픽셀과 상호작용을 검증한다. |

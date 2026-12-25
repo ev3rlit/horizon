@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Activity, Boxes, GitBranch, Globe, Save, Trash2, RotateCcw, ScanSearch } from 'lucide-react'
-import type { WorldCommand, WorldFrame, WorldHandle } from '../../../../src/engine/worlds'
+import type { WorldCommand, WorldFrame, WorldHandle } from '../../../engine/src/worlds'
 import { address, helmets, type Row } from './model'
 
 export type Run = (command: WorldCommand, reveal?: boolean) => Promise<boolean>

@@ -2,12 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
-import { loadDeclaration } from '../src/engine/authoring'
-import { game, entity, component, compileGame, ref } from '../src/engine/composition'
+import { loadDeclaration } from '../packages/engine/src/authoring'
+import { game, entity, component, compileGame, ref } from '../packages/engine/src/composition'
 
-import { timeout, task, retry } from '../src/engine/tasks'
-import { seconds } from '../src/engine/chrono'
-import type { Result } from '../src/engine/result'
+import { timeout, task, retry } from '../packages/engine/src/tasks'
+import { seconds } from '../packages/engine/src/chrono'
+import type { Result } from '../packages/engine/src/result'
 
 function deferred<T>() {
   let resolve!: (value: T) => void

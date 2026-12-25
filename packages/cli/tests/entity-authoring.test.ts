@@ -15,7 +15,7 @@ import {
   rule,
   when,
   override,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/cli.js'
 import { localEnvironment } from '../src/node.js'

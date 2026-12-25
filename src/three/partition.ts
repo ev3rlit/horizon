@@ -1,4 +1,4 @@
-import type { Vec3 } from '../engine/world'
+import type { Vec3 } from '../../packages/engine/src/world'
 
 // Split once at generation time. Frustum culling is then performed on
 // tight groups in each pass, including the virtual reflection camera.

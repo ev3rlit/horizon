@@ -2,15 +2,15 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { stringify } from 'yaml'
-import { compileDomain, domain, sphere, sweep } from '../../../src/engine/domains/index.js'
-import { emit, entity, event, when } from '../../../src/engine/composition/index.js'
+import { compileDomain, domain, sphere, sweep } from '../../engine/src/domains/index.js'
+import { emit, entity, event, when } from '../../engine/src/composition/index.js'
 import {
   compileVfxSequence,
   impactVfx,
   onContact,
   space,
   vfxSequence,
-} from '../../../src/engine/vfx/index.js'
+} from '../../engine/src/vfx/index.js'
 import { parseArgv } from '../src/argv.js'
 import { createRegistry, execute } from '../src/index.js'
 import { unwrap } from '../src/protocol.js'

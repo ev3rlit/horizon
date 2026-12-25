@@ -8,7 +8,7 @@ import {
   message,
   restoreGame,
   type EventBatch,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { createRegistry, execute, unwrap, type Environment } from '../src/index.js'
 import { parseArgv } from '../src/cli.js'
 import { cli, processRun, root } from './process.js'

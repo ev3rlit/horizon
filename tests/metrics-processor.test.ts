@@ -19,8 +19,14 @@ import {
   system,
   when,
   type ProcessorNotice,
-} from '../src/engine/composition'
-import { counter, gauge, histogram, metricProcessor, type MetricCollection } from '../src/engine/metrics'
+} from '../packages/engine/src/composition'
+import {
+  counter,
+  gauge,
+  histogram,
+  metricProcessor,
+  type MetricCollection,
+} from '../packages/engine/src/metrics'
 
 const book = metricProcessor('Hunt')
 const collection: MetricCollection = {

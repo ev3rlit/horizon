@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { read, call, literal, compileContexts } from '../src/engine/context'
+import { read, call, literal, compileContexts } from '../packages/engine/src/context'
 import {
   compileMetrics,
   bindMetricContext,
@@ -9,7 +9,7 @@ import {
   increment,
   setGauge,
   viewUnit,
-} from '../src/engine/metrics'
+} from '../packages/engine/src/metrics'
 
 const plan = compileMetrics({
   version: 1,

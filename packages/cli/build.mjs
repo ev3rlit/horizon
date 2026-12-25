@@ -59,7 +59,7 @@ const api = new Map([
   ['trials/node', 'trials/node'],
 ])
 function exportPath(path) {
-  const part = path.split('/engine/')[1].replace(/\.js$/, '')
+  const part = path.split('/engine/src/')[1].replace(/\.js$/, '')
   const entry = api.get(part) ?? api.get(part.split('/')[0])
   if (!entry || !engine.exports['./' + entry]) throw Error('Missing public engine export for ' + path)
   return engine.name + '/' + entry
@@ -133,7 +133,7 @@ try {
       {
         name: 'public-engine',
         setup(ctx) {
-          ctx.onResolve({ filter: /\/engine\// }, ({ path }) => ({
+          ctx.onResolve({ filter: /\/engine\/src\// }, ({ path }) => ({
             path: exportPath(path),
             external: true,
           }))
@@ -142,7 +142,7 @@ try {
     ],
   })
   for (const file of Object.keys(response.metafile.inputs)) {
-    if (/^(src\/(engine|studio|host|three)|node_modules)\//.test(file))
+    if (/^(src|packages\/(engine|game-ui|reference|scene)|examples\/studio|node_modules)\//.test(file))
       throw Error('Unexpected bundled dependency: ' + file)
   }
   for (const file of Object.values(response.metafile.outputs))

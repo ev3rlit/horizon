@@ -18,8 +18,8 @@ import {
   spawn,
   targeted,
   when,
-} from '../src/engine/composition/index.js'
-import { quantity } from '../src/engine/units/index.js'
+} from '../packages/engine/src/composition/index.js'
+import { quantity } from '../packages/engine/src/units/index.js'
 
 const input = a.read('input'),
   power = a.field('power'),

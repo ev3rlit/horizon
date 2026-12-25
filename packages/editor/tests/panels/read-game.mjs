@@ -2,9 +2,9 @@
 import { readFile } from 'node:fs/promises'
 import { parseDocument, isMap } from 'yaml'
 import assert from 'node:assert/strict'
-import { defineWorld } from '../../../../src/engine/world.ts'
-import { compileGame } from '../../../../src/engine/composition/simulation.ts'
-import { ref } from '../../../../src/engine/composition/dsl.ts'
+import { defineWorld } from '../../../engine/src/world.ts'
+import { compileGame } from '../../../engine/src/composition/simulation.ts'
+import { ref } from '../../../engine/src/composition/dsl.ts'
 const [path, owner, field, event, other] = process.argv.slice(2)
 const text = await readFile(path, 'utf8')
 const yaml = /\.ya?ml$/.test(path)

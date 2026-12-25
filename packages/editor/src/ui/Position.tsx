@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent as Press } from 'react'
 import { Check, X, Move3D } from 'lucide-react'
-import type { Vec3 } from '../../../../src/engine/world'
+import type { Vec3 } from '../../../engine/src/world'
 import type { Editor } from '../model/editor'
 import type { Scene } from '../host/scene'
 import type { Pair } from '../model/workspace'

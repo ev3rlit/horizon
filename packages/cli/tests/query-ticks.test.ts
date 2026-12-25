@@ -15,7 +15,7 @@ import {
   ref,
   rule,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli, root } from './process.js'
 import { project } from './sessions.js'
 

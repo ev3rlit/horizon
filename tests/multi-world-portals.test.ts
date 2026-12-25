@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parse } from 'yaml'
-import { compileWorlds } from '../src/engine/worlds'
+import { compileWorlds } from '../packages/engine/src/worlds'
 import { gate, spawn, through, walk } from '../examples/multi-world-runtime/portals/travel'
 
 test('portal: the remote camera and walking across the plane agree, including lateral motion', () => {

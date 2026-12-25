@@ -10,7 +10,7 @@ import {
   ref,
   store,
   changes,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { opening } from './model-session.js'
 import { pin } from './sessions.js'
 import { root } from './process.js'

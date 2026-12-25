@@ -11,7 +11,7 @@ import {
   when,
   event,
   increment,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   clientInput,
   compileNetwork,
@@ -22,7 +22,7 @@ import {
   type Receipt,
   type Command,
   type Transport,
-} from '../src/engine/network'
+} from '../packages/engine/src/network'
 import { counter, cash } from './network-counter'
 
 function value<T>(outcome: Result<T>) {

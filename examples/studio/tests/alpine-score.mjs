@@ -88,7 +88,8 @@ await browserTest(async (browser, url) => {
     assert.equal(sha(await readFile(job.file)), job.sha)
     const clip = await page.evaluate(
       async ({ shots, fps, count, rate }) => {
-        const { parseWorld, cameraAt, surfaceAt, terrainProbe } = await import('/src/engine/index.ts')
+        const { parseWorld, cameraAt, surfaceAt, terrainProbe } =
+          await import('/packages/engine/src/index.ts')
         const { catalog } = await import('/examples/studio/host/catalog.ts')
         const { generate } = await import('/src/host/worker.ts')
         const { makeAmbience } = await import('/examples/studio/player/ambience.ts')

@@ -7,8 +7,8 @@ import {
   type Output,
   type GameInput,
   type Result,
-} from '../src/engine/composition'
-import { combatant, strike } from '../src/engine/gameplay'
+} from '../packages/engine/src/composition'
+import { combatant, strike } from '../packages/engine/src/gameplay'
 
 function read<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

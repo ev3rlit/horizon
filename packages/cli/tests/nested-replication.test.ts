@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { component, entity, event, increment, ref, when } from '../../../src/engine/composition/index.js'
+import { component, entity, event, increment, ref, when } from '../../engine/src/composition/index.js'
 import {
   clientInput,
   compileNetwork,
@@ -10,7 +10,7 @@ import {
   replicate,
   serverOnly,
   visibleTo,
-} from '../../../src/engine/network/index.js'
+} from '../../engine/src/network/index.js'
 import { root } from './process.js'
 import { opening } from './model-session.js'
 import { pin } from './sessions.js'

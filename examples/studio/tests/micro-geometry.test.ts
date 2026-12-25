@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three/webgpu'
 import { MicroMesh, microGeometry, microMaterial } from '../../../src/three/virtual/micro'
 import { readCrags } from '../../../src/three/crags'
-import { parseWorld } from '../../../src/engine/world'
+import { parseWorld } from '../../../packages/engine/src/world'
 import {
   microLevels,
   microDetail,

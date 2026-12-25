@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defineWorld } from '../../../src/engine/world'
+import { defineWorld } from '../../engine/src/world'
 import { defineWorkspace } from '../src/model/workspace'
 import { Editor } from '../src/model/editor'
 import { gameCommand, ruleFromForm, usages, type GameEdit } from '../src/panels/game'
-import { compileGame } from '../../../src/engine/composition/simulation'
+import { compileGame } from '../../engine/src/composition/simulation'
 import {
   entity,
   rule,
@@ -16,7 +16,7 @@ import {
   derive,
   above,
   guard,
-} from '../../../src/engine/composition/dsl'
+} from '../../engine/src/composition/dsl'
 import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import reference from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 

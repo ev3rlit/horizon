@@ -1,5 +1,5 @@
-import { hash } from '../engine/terrain'
-import {clamp} from '../engine/time'
+import { hash } from '../../packages/engine/src/terrain'
+import {clamp} from '../../packages/engine/src/time'
 
 // Periodic Worley F1. Splat a sphere around each lattice point. Neighbours
 // farther than one cell cannot affect the truncated nearest distance. Work

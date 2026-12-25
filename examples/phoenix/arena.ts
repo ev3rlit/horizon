@@ -1,11 +1,11 @@
-import { compileGame } from '../../src/engine/composition/index.js'
+import { compileGame } from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   attributeSet,
   gameplay,
   spells,
   type AbilitySystem,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 import { AncientFireRitual, FireRitual } from './ritual.js'
 
 export const module = AbilityRuntime.processor()

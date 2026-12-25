@@ -7,7 +7,7 @@ import {
   type Game,
   type Output,
   type Result,
-} from '../src/engine/composition/index.js'
+} from '../packages/engine/src/composition/index.js'
 import {
   compileNetwork,
   network,
@@ -15,13 +15,13 @@ import {
   replicate,
   serverOnly,
   visibleTo,
-} from '../src/engine/network/index.js'
+} from '../packages/engine/src/network/index.js'
 import {
   compilePersistence,
   memoryStore,
   persistence,
   saveOnChange,
-} from '../src/engine/persistence/index.js'
+} from '../packages/engine/src/persistence/index.js'
 
 const encounter: Game = JSON.parse(
   readFileSync('docs/features/entity-modeling-language/examples/character/encounter.game.json', 'utf-8'),

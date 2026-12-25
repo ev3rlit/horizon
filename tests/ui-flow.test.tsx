@@ -15,8 +15,8 @@ import {
   start,
   submit,
   type FlowHost,
-} from '../src/engine/ui/index.js'
-import { EngineFault, type EngineIssue, type Result } from '../src/engine/result.js'
+} from '../packages/engine/src/ui/index.js'
+import { EngineFault, type EngineIssue, type Result } from '../packages/engine/src/result.js'
 
 // A library desk. Nothing here knows about reefs, towers or silver.
 const lending = flow(

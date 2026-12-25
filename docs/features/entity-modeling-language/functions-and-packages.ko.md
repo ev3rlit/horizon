@@ -12,10 +12,10 @@
 
 | 의도 | 현재 사용할 수 있는 연산 | 설계에서 지킬 차이 |
 | --- | --- | --- |
-| 다른 컴포넌트에서도 쓸 조각 묶기 | [compose, composeResult](../../../src/engine/composition/index.ts) | 기존 조각의 순서를 유지한다. 원안의 fragment를 단순 별칭으로 추가하지 않는다. |
-| 두 숫자 비교, 범위와 복합 조건 | [above, below, equals, atLeast, between, and, or, not](../../../src/engine/composition/dsl.ts) | 조건식을 만들고 제약의 소유 범위·진단·위반 정책은 별도로 결합한다. |
-| 이벤트 입력 제한 | [integerInput, numberInput](../../../src/engine/composition/argument.ts) | 수치 입력 검사를 공유한다. 상태 필드의 초기화와 저장은 별도 책임이다. |
-| 값의 상·하한 보정 | [bounds와 실행 보정](../../../src/engine/composition/modifiers.ts) | 재고 부족처럼 거부해야 하는 변경에 보정을 적용하지 않는다. |
+| 다른 컴포넌트에서도 쓸 조각 묶기 | [compose, composeResult](../../../packages/engine/src/composition/index.ts) | 기존 조각의 순서를 유지한다. 원안의 fragment를 단순 별칭으로 추가하지 않는다. |
+| 두 숫자 비교, 범위와 복합 조건 | [above, below, equals, atLeast, between, and, or, not](../../../packages/engine/src/composition/dsl.ts) | 조건식을 만들고 제약의 소유 범위·진단·위반 정책은 별도로 결합한다. |
+| 이벤트 입력 제한 | [integerInput, numberInput](../../../packages/engine/src/composition/argument.ts) | 수치 입력 검사를 공유한다. 상태 필드의 초기화와 저장은 별도 책임이다. |
+| 값의 상·하한 보정 | [bounds와 실행 보정](../../../packages/engine/src/composition/modifiers.ts) | 재고 부족처럼 거부해야 하는 변경에 보정을 적용하지 않는다. |
 | 계산값과 일시적 값 | derive, withValue, local | 의존성에 따른 재계산, 한 번 잡아 둔 지역 값, 생성 시 초기화를 구분한다. |
 | 구성으로 대상 찾기 | matching, system, query, refine, count | 컴포넌트 소속과 수치 필드 경로를 구분한다. 질의는 확정된 값을 읽는다. |
 | 관계 선언과 조회 | relationType, relation, related | 끝점과 개수, 부가 필드, 유일성, 소유와 삭제 정책을 선언한다. 단일 참조와 집합 조회를 구분한다. |
@@ -69,11 +69,11 @@ const limit = Result.map((type: typeof labels) => type.maxLength)(Result.ok(labe
 
 ### 기존 계약과 만나는 지점
 
-- 기존 entity()는 다른 entity()에 전달해 합성한다. [선언의 역할](entities-and-templates.ko.md)은 컴파일러가 문맥에 따라 구분한다. game은 초기 배치를, [spawn](../../../src/engine/composition/structure.ts)은 실행 중의 생성 요청을 표현한다.
+- 기존 entity()는 다른 entity()에 전달해 합성한다. [선언의 역할](entities-and-templates.ko.md)은 컴파일러가 문맥에 따라 구분한다. game은 초기 배치를, [spawn](../../../packages/engine/src/composition/structure.ts)은 실행 중의 생성 요청을 표현한다.
 - 기존 component는 숫자 초기값을 받는다. 구조화 정의에는 타입이 식별되는 별도 입력이 필요하다. 인자 생략만으로 잘못된 초기값과 태그를 구별하지 않는다.
-- 기존 field는 이벤트 입력이고 [공간 필드](../../../src/engine/field/scalar.ts)는 공간을 표본화한다. 모델의 이름 있는 속성은 이들과 구분한다. 기존 두 인자 ref는 개체와 컴포넌트를 가리킨다. 중첩 값은 [구조화된 경로](type-system.ko.md)로 참조한다.
-- [Result.map](../../../src/engine/result.ts)과 컬렉션 타입은 각각 소유 패키지에서 제공한다. 특정 관계를 지금 끊는 명령은 disconnect다. 대상 삭제 시의 정책은 명령과 분리한다.
-- [units의 range](../../../src/engine/units/range.ts)는 단위가 있는 구간이다. 필드의 일반 수치 조건은 between 등으로 표현한다. 타입의 최솟값 조건과 두 수 중 작은 값을 계산하는 minimum도 구분한다.
+- 기존 field는 이벤트 입력이고 [공간 필드](../../../packages/engine/src/field/scalar.ts)는 공간을 표본화한다. 모델의 이름 있는 속성은 이들과 구분한다. 기존 두 인자 ref는 개체와 컴포넌트를 가리킨다. 중첩 값은 [구조화된 경로](type-system.ko.md)로 참조한다.
+- [Result.map](../../../packages/engine/src/result.ts)과 컬렉션 타입은 각각 소유 패키지에서 제공한다. 특정 관계를 지금 끊는 명령은 disconnect다. 대상 삭제 시의 정책은 명령과 분리한다.
+- [units의 range](../../../packages/engine/src/units/range.ts)는 단위가 있는 구간이다. 필드의 일반 수치 조건은 between 등으로 표현한다. 타입의 최솟값 조건과 두 수 중 작은 값을 계산하는 minimum도 구분한다.
 - hasOne·hasMany·belongsTo는 양 끝의 개수와 역방향을 표현하는 조합으로 제공할 수 있다. 소유와 연쇄 삭제를 암묵적으로 추가하지 않는다. unique는 무결성 조건이고 인덱스는 이를 검사하거나 검색하는 방법이다.
 - 동일한 구조를 설명하는 object와 struct, array와 list는 차이가 필요한 사례가 나올 때까지 대표 표현 하나를 사용한다. optional과 nullable은 각각 부재와 명시적 null을 구분한다.
 - 수치 비트 폭은 반올림·오버플로·직렬화 결과가 달라지는 경우에만 공개 타입 계약에 넣는다. 저장 최적화만 필요한 경우에는 배치 힌트로 둔다. 생성 시각과 난수는 재현 가능한 입력으로 받는다.
@@ -84,12 +84,12 @@ const limit = Result.map((type: typeof labels) => type.maxLength)(Result.ok(labe
 
 | 영역 | 맡는 일 | 경계 |
 | --- | --- | --- |
-| [composition](../../../src/engine/composition/index.ts) | 모델 선언 조각, 타입·참조 해석, 제약, 효과와 실행 계획 연결 | 선언 생성과 실제 실행을 내부에서 분리한다. 에디터·CLI·전체 문서 목록에 의존하지 않는다. |
-| [schemas](../../../src/engine/schemas/index.ts) | 문서 종류·파일명·검증기를 연결하고 개발 도구에 공개 | 기존 스키마 모음은 문서 선택을 담당한다. 모델의 의미 검증을 복제하지 않는다. |
-| [units](../../../src/engine/units/index.ts) · [time](../../../src/engine/chrono/index.ts) · [field](../../../src/engine/field/) | 단위, 시각, 공간 도메인의 기존 의미와 변환 | 게임 스키마를 읽기 위해 전체 도메인 구현을 로드하지 않도록 의존성을 확인한다. |
-| [game-data](../../../src/engine/game-data/) · [gameplay](../../../src/engine/gameplay/) | 정적 카탈로그·키·조회와 실제 게임 연산 | 정적 정의와 실행 중 개체의 수명은 분리한다. Health와 장비는 공통 모델의 사용 사례다. |
-| [persistence](../../../src/engine/persistence/) · [network](../../../src/engine/network/) | 새 실행 상태의 저장·복원, 수신 범위·권한·복제 | 과거 저장값 변환은 제외한다. 모델 선언만으로 I/O가 시작되지 않는다. |
-| [inspection](../../../src/engine/inspection/) · [language](../../../src/engine/language/) · [authoring](../../../src/engine/authoring.ts) | 타입과 출처 조회, 원문 진단과 편집 | UI 구현과 분리한다. |
+| [composition](../../../packages/engine/src/composition/index.ts) | 모델 선언 조각, 타입·참조 해석, 제약, 효과와 실행 계획 연결 | 선언 생성과 실제 실행을 내부에서 분리한다. 에디터·CLI·전체 문서 목록에 의존하지 않는다. |
+| [schemas](../../../packages/engine/src/schemas/index.ts) | 문서 종류·파일명·검증기를 연결하고 개발 도구에 공개 | 기존 스키마 모음은 문서 선택을 담당한다. 모델의 의미 검증을 복제하지 않는다. |
+| [units](../../../packages/engine/src/units/index.ts) · [time](../../../packages/engine/src/chrono/index.ts) · [field](../../../packages/engine/src/field/) | 단위, 시각, 공간 도메인의 기존 의미와 변환 | 게임 스키마를 읽기 위해 전체 도메인 구현을 로드하지 않도록 의존성을 확인한다. |
+| [game-data](../../../packages/engine/src/game-data/) · [gameplay](../../../packages/engine/src/gameplay/) | 정적 카탈로그·키·조회와 실제 게임 연산 | 정적 정의와 실행 중 개체의 수명은 분리한다. Health와 장비는 공통 모델의 사용 사례다. |
+| [persistence](../../../packages/engine/src/persistence/) · [network](../../../packages/engine/src/network/) | 새 실행 상태의 저장·복원, 수신 범위·권한·복제 | 과거 저장값 변환은 제외한다. 모델 선언만으로 I/O가 시작되지 않는다. |
+| [inspection](../../../packages/engine/src/inspection/) · [language](../../../packages/engine/src/language/) · [authoring](../../../packages/engine/src/authoring.ts) | 타입과 출처 조회, 원문 진단과 편집 | UI 구현과 분리한다. |
 | [CLI](../../../packages/cli/) · [Editor](../../../packages/editor/) | 공통 선언을 생성·편집·실행하는 사용자 인터페이스 | 위젯, 표시 순서, 명령 입력과 파일 권한은 각 호스트에서 처리한다. |
 
 공통 선언 모듈은 하위 타입과 데이터 계약을 제공한다. 해석기는 선언 모듈에, 실행기는 해석 결과에 의존한다. 전 도메인을 모으는 schemas에서 모델 검증기를 등록하는 방향을 지킨다. 구현을 분리할 때는 공개 의존성 순환, 불필요한 런타임 포함, 독립 소비자의 필요를 먼저 확인한다.

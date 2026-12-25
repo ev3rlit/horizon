@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
 import { z } from 'zod'
 import { Ajv2020 } from 'ajv/dist/2020.js'
-import { spells as s } from '../../src/engine/gameplay/index.js'
-import { EngineFault } from '../../src/engine/result.js'
+import { spells as s } from '../../packages/engine/src/gameplay/index.js'
+import { EngineFault } from '../../packages/engine/src/result.js'
 
 const ready = s.onEvent('Machine.Ready')
 const recipe = s.ability(

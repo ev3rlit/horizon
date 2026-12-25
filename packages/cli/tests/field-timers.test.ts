@@ -12,7 +12,7 @@ import {
   boost,
   seconds,
   at,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli } from './process.js'
 
 const due = ref('Bell', 'Schedule', 'due')

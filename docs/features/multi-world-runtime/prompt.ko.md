@@ -36,8 +36,8 @@ node --import tsx --test examples/studio/tests/composition-world.test.ts tests/r
 
 ## 2. 설계와 호환성
 
-- [v1 월드 합성](../../../src/engine/composition/world.ts), [월드 스키마](../../../src/engine/world.ts), [Runtime.load](../../../src/engine/runtime.ts)의 교체 동작과 실패 시 기존 화면 보존을 먼저 확인하라. 기존 월드 문서, 단일 월드 사용자와 저장본에 대한 회귀 시험을 유지하라. 공간·카메라·물리·렌더러가 없는 실행도 허용하라.
-- [게임 실행 계획](../../../src/engine/composition/simulation.ts), [3D 씬](../../guides/presentation/scene.ko.md), [시각 변환](../../../src/engine/chrono/ticks.ts), [스냅샷](../../../src/engine/composition/snapshot.ts), [반복 실험과 작업 분배](../../../src/engine/trials/)를 조사하라. 재사용할 불변 선언·계획과 인스턴스마다 소유할 가변 상태를 구분하라. 초기화 시각 0의 사건은 정확히 한 번 발행하라.
+- [v1 월드 합성](../../../packages/engine/src/composition/world.ts), [월드 스키마](../../../packages/engine/src/world.ts), [Runtime.load](../../../packages/engine/src/runtime.ts)의 교체 동작과 실패 시 기존 화면 보존을 먼저 확인하라. 기존 월드 문서, 단일 월드 사용자와 저장본에 대한 회귀 시험을 유지하라. 공간·카메라·물리·렌더러가 없는 실행도 허용하라.
+- [게임 실행 계획](../../../packages/engine/src/composition/simulation.ts), [3D 씬](../../guides/presentation/scene.ko.md), [시각 변환](../../../packages/engine/src/chrono/ticks.ts), [스냅샷](../../../packages/engine/src/composition/snapshot.ts), [반복 실험과 작업 분배](../../../packages/engine/src/trials/)를 조사하라. 재사용할 불변 선언·계획과 인스턴스마다 소유할 가변 상태를 구분하라. 초기화 시각 0의 사건은 정확히 한 번 발행하라.
 - 정의, 실행 정책, 연결, 권한과 자원 요구를 타입과 스키마로 선언하라. 같은 구성을 TypeScript·JSON·YAML에서 컴파일해 실행 결과와 잘못된 참조의 진단 위치를 대조하라. 기존 합성에서 시간 정책이나 연결 하나를 교체해 원본과 파생본을 함께 실행하고 변경 출처를 추적하라. 새 기본 연산은 헌법 5.1절과 15.1절에 따라 빠진 의미와 다른 사례의 재사용 근거를 남겨라.
 - 불변 에셋과 장치·작업자 풀은 수명과 접근 권한을 명시해 공유하라. 월드 간 가변 메모리 참조, 전역 현재 월드, 뷰마다 따로 도는 게임 루프로 상태를 연결하지 마라. 월드·엔티티·씬 배치의 수명을 식별하고, 해제 이후 도착한 비동기 결과를 폐기하면서 소유 자원을 반환하라.
 

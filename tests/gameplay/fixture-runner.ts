@@ -5,13 +5,13 @@ import {
   type Notice,
   type Handle,
   type Result,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 import {
   createGasProfiles,
   consume,
   consumeUpTo,
   type GasProfile,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 export interface CoreFixture {
   profiles?: GasProfile[]
   schemaVersion: number

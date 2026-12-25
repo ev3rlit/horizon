@@ -6,7 +6,7 @@
 
 ## 현재 구현과 경계
 
-[생성 키](../../../src/engine/compile.ts), [워커](../../../src/host/generator.worker.ts)와 [런타임](../../../src/engine/runtime.ts)이 바뀐 부분을 준비하고 시험 렌더 후 교체한다. 전체 지형의 연속 타일 스트리밍과 희소 텍스처 상주 관리는 후속 과제다.
+[생성 키](../../../packages/engine/src/compile.ts), [워커](../../../src/host/generator.worker.ts)와 [런타임](../../../packages/engine/src/runtime.ts)이 바뀐 부분을 준비하고 시험 렌더 후 교체한다. 전체 지형의 연속 타일 스트리밍과 희소 텍스처 상주 관리는 후속 과제다.
 
 고산 지표는 [타일 창](../../../src/three/tile-window.ts) 주위와 이전 방문지의 CPU 배열을 재사용한다. 기준 표고는 처음에 읽고 카메라에 가까운 둔덕과 잎의 묶음을 바꾼다. [재방문 실험](../../../examples/studio/tests/alpine-recall.mjs)은 저장 비용과 제출 지연을 분리한다. [초지 실험과 측정값](alpine-guide.ko.md)에서 범위와 한계를 확인한다.
 

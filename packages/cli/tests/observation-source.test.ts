@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ref, below } from '../../../src/engine/composition/index.js'
+import { ref, below } from '../../engine/src/composition/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { localEnvironment } from '../src/node.js'
 import { parseArgv } from '../src/argv.js'

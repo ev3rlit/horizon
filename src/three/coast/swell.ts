@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import { float, texture, vec2, vec4 } from 'three/tsl'
-import { oceanSpectrum } from '../../engine/sea-spectrum'
+import { oceanSpectrum } from '../../../packages/engine/src/sea-spectrum'
 import type { V2 } from './light'
 
 function cascade(seed: number, span: number, wind: number, slope: number, n: number) {

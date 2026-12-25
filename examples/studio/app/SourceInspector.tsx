@@ -14,13 +14,13 @@ import {
   Square,
   X,
 } from 'lucide-react'
-import { diagnosticPage } from '../../../src/engine/diagnostic-page'
+import { diagnosticPage } from '../../../packages/engine/src/diagnostic-page'
 import { draft, limit, saveDraft, selectionOffsets } from './declaration-file'
-import { fieldInspector, surfaceInspector, unitLabel } from '../../../src/engine/inspection'
+import { fieldInspector, surfaceInspector, unitLabel } from '../../../packages/engine/src/inspection'
 import { ReadoutPanel } from './ReadoutPanel'
-import type { Diagnostic, SourceSpan } from '../../../src/engine/authoring'
-import type { World } from '../../../src/engine/world'
-import type { Quantity } from '../../../src/engine/units'
+import type { Diagnostic, SourceSpan } from '../../../packages/engine/src/authoring'
+import type { World } from '../../../packages/engine/src/world'
+import type { Quantity } from '../../../packages/engine/src/units'
 import { review } from './review-task'
 import { TrackPlot } from './TrackPlot'
 import { JointPlot, type JointSelection } from './JointPlot'
@@ -30,7 +30,7 @@ import { AudioPlot } from './AudioPlot'
 import { MusicPlot } from './MusicPlot'
 import { VfxPlot } from './VfxPlot'
 import type { Review } from '../../../works/review'
-import type { DeclarationText as Draft } from '../../../src/engine/review'
+import type { DeclarationText as Draft } from '../../../packages/engine/src/review'
 import './source-inspector.css'
 
 const defaultTools = { field: fieldInspector(), surface: surfaceInspector() }

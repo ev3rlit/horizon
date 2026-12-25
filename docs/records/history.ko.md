@@ -44,7 +44,7 @@ examples/        엔진으로 만든 작품
 | 2 | Studio, Player, Walk, Meridian, Polar Relay, 지형 변형 실험실과 월드·에셋을 `examples/studio/`로 옮긴다. | 완료 |
 | 3 | 데모 전용 스크립트와 테스트, `package.json` 명령을 나눈다. | 완료 |
 | 4 | `REALTIME.md`, `GUIDE.md`, 최초 명세는 `examples/studio/docs/`로, `TODO.md`는 `docs/roadmap/`으로 옮기고 링크를 고친다. | 완료 |
-| 5 | `src/engine`과 남은 폴더를 `packages/`로 옮긴다. | 예정 |
+| 5 | `src/engine`과 남은 폴더를 `packages/`로 옮긴다. | 완료 |
 
 기존 렌더러 `src/three`와 월드 생성 워커 `src/host/worker.ts`는 에디터의 3D 화면이 새 렌더러를 쓸 때까지 남긴다.
 
@@ -62,11 +62,18 @@ examples/        엔진으로 만든 작품
 - 엔진을 다루는 테스트는 데모의 월드를 표본으로 읽더라도 루트의 `tests/`에 남는다.
 - 루트의 `npm test`는 엔진만, `npm --prefix examples/studio test`는 데모와 기존 렌더러를 검사한다. 둘 다 저장소 루트를 작업 폴더로 삼는다. 데모 명령은 `npm --prefix examples/studio run <명령>`으로 실행한다.
 - 데스크톱 앱은 에디터도 실행하므로 `desktop/`과 `dev`, `start`, `player`, `package` 명령은 루트에 남긴다.
-- 기준 렌더러의 [기록 도구](../../scripts/reference/record.ts)는 아직 Polar Relay의 배치와 작업자 코드를 가져다 쓴다. `src/reference`를 패키지로 옮기는 5단계에서 떼어 낸다.
 
 4단계에서 `TODO.md`는 내용에 맞춰 [`docs/roadmap/reference.ko.md`](../roadmap/reference.ko.md)로 이름을 바꿨다. `docs/guides/`의 월드와 렌더링 실험 문서는 엔진 문서의 목차에 연결돼 있어 옮기지 않았다.
 
 루트에는 `README.md`와 `AGENTS.md`만 문서로 남는다. 루트의 `npm run build`는 엔진의 타입 검사와 코어만 다루며, Studio와 Player 앱은 `npm --prefix examples/studio run build`로 만든다.
+
+5단계에서 정한 내용은 다음과 같다.
+
+- 소스는 다른 패키지처럼 `src/` 아래에 둔다. `src/engine`은 [`packages/engine/src`](../../packages/engine/README.md), `src/game-ui`는 [`packages/game-ui/src`](../../packages/game-ui/README.md), `src/reference`는 [`packages/reference/src`](../../packages/reference/README.md)가 됐다.
+- 배포 이름 `everlight-engine`과 공개 경로는 루트의 `package.json`에 남는다. npm 워크스페이스를 쓰지 않으므로, 이름을 `packages/engine`으로 옮기면 저장소 안에서 `everlight-engine`을 불러오는 코드가 엔진을 찾지 못한다. 패키지끼리는 아직 상대 경로로 가져다 쓰며, 이름으로 바꾸는 일은 남아 있다.
+- 엔진 제품이 아니라 견본인 코드는 패키지에 넣지 않았다. `src/plugins/impact.ts`와 견본 HUD 둘은 [`works/`](../../works/impact.ts)로, Player만 쓰는 HUD 연결 코드는 [`examples/studio/player/`](../../examples/studio/player/game-hud.tsx)로 옮겼다.
+- 기준 렌더러의 [기록 도구](../../scripts/reference/record.ts)에서 Polar Relay 코드를 떼어 냈다. Polar Relay는 `npm run reference -- --scene=polar-relay` 대신 `npm --prefix examples/studio run reference:polar:path`로 추적한다.
+- `src/`에는 `src/three`와 `src/host`만 남는다. 새 렌더러가 에디터의 3D 화면을 맡으면 `src/`를 없앤다.
 
 ## 렌더링
 
@@ -103,7 +110,7 @@ examples/        엔진으로 만든 작품
 - 월드의 의미, 기능 계약, 구현, 백엔드를 나눈다. 기능 하나에 구현을 여러 개 두고 장치의 역량에 맞는 것을 고른다. [구름 Optical Depth](../../src/three/cloud-shadow.ts)는 컴퓨트를 쓸 수 있으면 컴퓨트로, 없으면 화면 사각형으로 같은 값을 만든다.
 - 계약에는 컴퓨트나 래스터 패스처럼 특정 방식의 개념을 넣지 않는다. 선택한 구현과 지원하지 못하는 기능을 CLI와 에디터에서 조회한다.
 - 셰이더도 엔진의 데이터로 선언한다. 처음에는 Three.js의 TSL로 변환해 WGSL과 GLSL을 만들고, 필요하면 생성기를 교체한다.
-- 같은 선언을 [CPU 패스 트레이서](../../src/reference/render.ts)도 읽을 수 있는지 따져 계약의 독립성을 확인한다.
+- 같은 선언을 [CPU 패스 트레이서](../../packages/reference/src/render.ts)도 읽을 수 있는지 따져 계약의 독립성을 확인한다.
 
 ## Studio
 
@@ -141,8 +148,8 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 
 - **렌더링 경로가 다섯 개다.** Three.js [WebGPU 렌더러](../../src/three/renderer.ts)(WebGL 2 대체 경로 포함)와 [WebGL 장면 렌더러](../../packages/scene/src/scene.ts), 직접 작성한 [Polar Relay](../../examples/studio/polar-relay/renderer.ts), [Meridian](../../examples/studio/meridian/main.ts), [지형 변형 실험실](../../examples/studio/deformation/render.ts)이다.
 - **렌더 그래프는 일부 작업만 관리한다.** [그래프](../../packages/scene/src/render-graph.ts)는 의존성, 순환, 자원 재사용을 다룬다. 그림자, 하늘, 반사와 구름 계산은 그래프 밖에서 실행된다. 하늘과 반사가 같은 텍스처를 덮어써 [구름이 사라진 사례](../guides/studies/rendering/sky-views.ko.md)가 있다.
-- **데모 전용 설정이 많다.** [월드 스키마](../../src/engine/world.ts)의 `render.passes`에 켜고 끄는 설정이 41개 있다. 기능 계약이 필요한 근거다.
-- **Field는 아직 2차원 스칼라 격자다.** [현재 Field](../../src/engine/field/scalar.ts)로는 바람 벡터나 3차원 밀도를 표현하지 못한다.
+- **데모 전용 설정이 많다.** [월드 스키마](../../packages/engine/src/world.ts)의 `render.passes`에 켜고 끄는 설정이 41개 있다. 기능 계약이 필요한 근거다.
+- **Field는 아직 2차원 스칼라 격자다.** [현재 Field](../../packages/engine/src/field/scalar.ts)로는 바람 벡터나 3차원 밀도를 표현하지 못한다.
 - **그리기 호출을 줄여도 빨라지지 않을 수 있다.** [Romsdalen 실측](../../examples/studio/docs/REALTIME.md)에서 GPU 메시릿은 강둑의 호출을 176회에서 75회로 줄였지만 이동 시간의 중앙값은 28.65ms에서 30.25ms로 늘었다.
 
 ### 아직 정하지 않은 것

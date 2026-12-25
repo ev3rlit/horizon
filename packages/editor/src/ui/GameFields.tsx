@@ -1,5 +1,5 @@
 import { Check, X, CodeXml, ListFilter, Trash2 } from 'lucide-react'
-import { attempt } from '../../../../src/engine/result'
+import { attempt } from '../../../engine/src/result'
 import { planWorld } from '../model/edit'
 import { formFromRule, type RuleForm } from '../panels/game'
 import { componentValue, resolveForm, ruleValue, type GameForm } from '../panels/forms'
@@ -8,8 +8,8 @@ import { ControlField } from './ControlField'
 import { Button } from './controls'
 import { Failure } from './Failure'
 import { displayValue, linkedGame } from '../panels/controls'
-import { columnOf, isNumeric } from '../../../../src/engine/composition/model'
-import { descend } from '../../../../src/engine/declarations'
+import { columnOf, isNumeric } from '../../../engine/src/composition/model'
+import { descend } from '../../../engine/src/declarations'
 
 export type GameProps = { editor: Editor; id: string }
 export type Options = readonly (string | readonly [string, string])[]

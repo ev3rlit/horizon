@@ -2,7 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three/webgpu'
-import { parseWorld, decodeElevation, generateParts, surfaceAt } from '../../../src/engine/index'
+import {
+  parseWorld,
+  decodeElevation,
+  generateParts,
+  surfaceAt,
+} from '../../../packages/engine/src/index'
 import {
   buildTerrainPlan,
   terrainInput,

@@ -1,4 +1,4 @@
-import type { World } from '../../../src/engine/world'
+import type { World } from '../../../packages/engine/src/world'
 
 // These are live render variants. Keep the imported document intact, including
 // a user's custom pass switches. Derive every comparison from that document.

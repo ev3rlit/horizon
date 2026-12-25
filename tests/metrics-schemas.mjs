@@ -5,9 +5,9 @@ import {
   increment,
   mark,
   metricProcessor,
-} from '../src/engine/metrics/index.ts'
-import { call, literal, read } from '../src/engine/context/index.ts'
-import { standardSchemas } from '../src/engine/schemas/index.ts'
+} from '../packages/engine/src/metrics/index.ts'
+import { call, literal, read } from '../packages/engine/src/context/index.ts'
+import { standardSchemas } from '../packages/engine/src/schemas/index.ts'
 
 export function metricExamples(accept, reject) {
   const program = {

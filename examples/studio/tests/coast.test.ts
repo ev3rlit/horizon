@@ -10,10 +10,10 @@ import {
   surfaceAt,
   compile,
   geometryKeys,
-} from '../../../src/engine/index'
-import { walkingSurface } from '../../../src/engine/walking'
-import { oceanSpectrum } from '../../../src/engine/sea-spectrum'
-import { strandLine } from '../../../src/engine/coast'
+} from '../../../packages/engine/src/index'
+import { walkingSurface } from '../../../packages/engine/src/walking'
+import { oceanSpectrum } from '../../../packages/engine/src/sea-spectrum'
+import { strandLine } from '../../../packages/engine/src/coast'
 import { arch, stacks } from '../../../src/three/coast/stonework'
 import { breakerMap } from '../../../src/three/coast/breakers'
 import { readDirectory, checkPayload } from '../../../src/three/virtual/packed'

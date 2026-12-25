@@ -1,4 +1,4 @@
-import * as runtime from '../../../src/engine/declaration/index.js'
+import * as runtime from '../../engine/src/declaration/index.js'
 import { isRuntime, validateRuntime } from './runtime-project.js'
 import { z } from 'zod'
 import { declarationSource, EngineFault, serializeWorld, worldSchema, type World } from './core.js'

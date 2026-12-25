@@ -23,7 +23,7 @@ const tests = [
   'tests/pixels.mjs',
 ]
 for (const dir of [
-  'src/engine',
+  'packages/engine/src',
   'src/three',
   'packages/scene/src',
   'examples/studio/assets/alpine',
@@ -82,8 +82,8 @@ await onLandscape(settings, async ({ page, system, device, load, errors }) => {
     }
     if (swiss) {
       const cuts = await page.evaluate(async (h) => {
-        const { grassReach } = await import('/src/engine/sward.ts')
-        const { turfGrid } = await import('/src/engine/turf.ts')
+        const { grassReach } = await import('/packages/engine/src/sward.ts')
+        const { turfGrid } = await import('/packages/engine/src/turf.ts')
         const [a, b, c] = grassReach(47, innerHeight, h)
         const { leafCurveDistance } = await import('/src/three/alpine-herbs.ts')
         return {

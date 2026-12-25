@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { setImmediate } from 'node:timers/promises'
-import { inherit, set, type TransitionHost } from '../src/engine/context'
+import { inherit, set, type TransitionHost } from '../packages/engine/src/context'
 import { openInventory, type InventoryView } from '../examples/reactive-context/inventory'
 
 const ko = ['철검', '남은 아이템 2개', '장착', '장착', 'dark', 16]

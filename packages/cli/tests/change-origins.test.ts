@@ -18,7 +18,7 @@ import {
   store,
   values,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { opening } from './model-session.js'
 import { pin } from './sessions.js'
 

@@ -67,5 +67,5 @@ export {
   trackSchema,
   type Pose,
   type TrackPreview,
-} from '../../../src/engine/animation/index.js'
-export { gameTime } from '../../../src/engine/composition/index.js'
+} from '../../engine/src/animation/index.js'
+export { gameTime } from '../../engine/src/composition/index.js'

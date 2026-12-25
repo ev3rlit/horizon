@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
-import { ref, type Result } from '../src/engine/composition'
-import { combatant, strike } from '../src/engine/gameplay'
-import { compileDomain, domainResult, sphere, sweep } from '../src/engine/domains'
+import { ref, type Result } from '../packages/engine/src/composition'
+import { combatant, strike } from '../packages/engine/src/gameplay'
+import { compileDomain, domainResult, sphere, sweep } from '../packages/engine/src/domains'
 import {
   compileNetwork,
   grant,
@@ -19,8 +19,8 @@ import {
   replicationContract,
   serverOnly,
   visibleTo,
-} from '../src/engine/network'
-import { memoryStore } from '../src/engine/persistence'
+} from '../packages/engine/src/network'
+import { memoryStore } from '../packages/engine/src/persistence'
 
 function read<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

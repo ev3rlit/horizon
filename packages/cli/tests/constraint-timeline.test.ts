@@ -14,9 +14,9 @@ import {
   reach,
   skeleton,
   twoBone,
-} from '../../../src/engine/animation/index.js'
-import { declarationWriter } from '../../../src/engine/authoring.js'
-import { quantity } from '../../../src/engine/units/index.js'
+} from '../../engine/src/animation/index.js'
+import { declarationWriter } from '../../engine/src/authoring.js'
+import { quantity } from '../../engine/src/units/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'

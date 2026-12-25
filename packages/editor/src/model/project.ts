@@ -1,7 +1,7 @@
 import { readManifest, verifyManifest } from '../../../cli/src/manifest.js'
-import { declarationSource } from '../../../../src/engine/authoring'
-import { EngineFault, issue } from '../../../../src/engine/result'
-import { defineWorld } from '../../../../src/engine/world'
+import { declarationSource } from '../../../engine/src/authoring'
+import { EngineFault, issue } from '../../../engine/src/result'
+import { defineWorld } from '../../../engine/src/world'
 export type { Manifest } from '../../../cli/src/manifest.js'
 
 export function checkProject(text: string | undefined, read: (path: string) => Promise<string>) {

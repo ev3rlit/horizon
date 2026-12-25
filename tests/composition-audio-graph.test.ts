@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
-import { milliseconds, seconds } from '../src/engine/chrono'
-import { err, issue, ok, type Result, type SourcePath } from '../src/engine/composition'
-import { quantity, range, normalized, sum } from '../src/engine/units'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
+import { milliseconds, seconds } from '../packages/engine/src/chrono'
+import { err, issue, ok, type Result, type SourcePath } from '../packages/engine/src/composition'
+import { quantity, range, normalized, sum } from '../packages/engine/src/units'
 import {
   audioGraph,
   audioGraphResult,
@@ -22,7 +22,7 @@ import {
   compileAudioGraphResult,
   inspectAudioGraph,
   type AudioPart,
-} from '../src/engine/audio'
+} from '../packages/engine/src/audio'
 
 function value<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

@@ -7,7 +7,7 @@ import {
   valueAt,
   type InspectorPart,
   type ValueAt,
-} from '../../../src/engine/inspection/index.js'
+} from '../../engine/src/inspection/index.js'
 
 export { inspectorSchema, readout, valueAt }
 export {
@@ -21,7 +21,7 @@ export {
   type Inspector,
   type InspectorPart,
   type InspectorPlan,
-} from '../../../src/engine/inspection/index.js'
+} from '../../engine/src/inspection/index.js'
 
 export const inspectorParts = inspectorSchema.shape.parts as z.ZodArray<z.ZodType<InspectorPart>>
 export const readoutSchema = variant(inspectorParts.element, readout('Example', 'Name', 'text'))

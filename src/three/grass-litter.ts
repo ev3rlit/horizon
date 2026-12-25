@@ -13,7 +13,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl'
-import { hash } from '../engine/terrain'
+import { hash } from '../../packages/engine/src/terrain'
 import { leafCurveDistance } from './alpine-herbs'
 import { SurfaceMaterial } from './surface-buffer'
 import type { turfMaterial } from './turf-material'

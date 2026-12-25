@@ -2,16 +2,29 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { compileGame, frequency, game, ref, restoreGame } from '../src/engine/composition/index.ts'
+import {
+  compileGame,
+  frequency,
+  game,
+  ref,
+  restoreGame,
+} from '../packages/engine/src/composition/index.ts'
 import {
   compileMeter,
   compileMotion,
   audioMeter,
   rms,
   verticalBody,
-} from '../src/engine/domains/index.ts'
-import { normalized, accelerationRange, quantity } from '../src/engine/units/index.ts'
-import { atTick, bind, cadence, compileSignals, signals, remap } from '../src/engine/signals/index.ts'
+} from '../packages/engine/src/domains/index.ts'
+import { normalized, accelerationRange, quantity } from '../packages/engine/src/units/index.ts'
+import {
+  atTick,
+  bind,
+  cadence,
+  compileSignals,
+  signals,
+  remap,
+} from '../packages/engine/src/signals/index.ts'
 const out = process.env.OUT ?? 'artifacts/audio-motion'
 await mkdir(out, { recursive: true })
 const save = async (name, content) => {

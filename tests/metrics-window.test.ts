@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compileMetrics, counter, increment, gauge, setGauge } from '../src/engine/metrics'
+import { compileMetrics, counter, increment, gauge, setGauge } from '../packages/engine/src/metrics'
 
 test('rate rejects loss of integer precision before dividing a cross-series total', () => {
   const live = compileMetrics({

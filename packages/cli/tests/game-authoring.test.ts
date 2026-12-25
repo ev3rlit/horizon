@@ -19,7 +19,7 @@ import {
   ref,
   system,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import {
   fragmentSchema,
   registry as pluginRegistry,
@@ -27,7 +27,7 @@ import {
   provides,
   reads,
   writes,
-} from '../../../src/engine/plugins/index.js'
+} from '../../engine/src/plugins/index.js'
 import { createRegistry, execute, type Environment, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/cli.js'
 import { cli, processRun } from './process.js'

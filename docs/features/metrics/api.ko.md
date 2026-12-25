@@ -59,7 +59,7 @@ restored.dispose()
 | `summary`와 `observe(metric, value, labels)` | 마지막 값과 개수, 합계, 최소·최대를 남긴다. 구간 분위수는 별도로 보존한 원본 표본에서 구한다. |
 
 - 쓰기는 선언한 레이블을 모두 제공한다. 값은 비어 있지 않은 문자열이다. 조회에서 생략한 차원은 모두 포함한다. 고유 플레이어나 월드 핸들은 레이블에 넣지 않는다.
-- `series(id)`는 레이블별 현재 행, `history(id)`는 시간순 원본 표본이다. 카운터의 이력에는 매번 늘어난 양이 들어간다. 두 결과 모두 `rows.where`, `rows.groupBy` 등 [기존 집계](../../../src/engine/composition/aggregation.ts)의 입력으로 쓸 수 있다.
+- `series(id)`는 레이블별 현재 행, `history(id)`는 시간순 원본 표본이다. 카운터의 이력에는 매번 늘어난 양이 들어간다. 두 결과 모두 `rows.where`, `rows.groupBy` 등 [기존 집계](../../../packages/engine/src/composition/aggregation.ts)의 입력으로 쓸 수 있다.
 - `maxSeries`는 계측기별 레이블 조합 수로 기본 1,024개다. `retention` 기본값 0은 이력을 저장하지 않으므로 `history`를 호출하면 오류가 난다. 보존 기간을 지정하면 `maxSamples` 기본 16,384개가 모든 레이블에 공통으로 적용된다. 기존 표본을 먼저 만료시킨 뒤 한도를 검사한다. 공간이 부족하면 쓰기 묶음 전체를 거부한다.
 - `mark(name, generation)`은 순서상 앞선 쓰기까지 포함한 누적값을 저장한다. 같은 이름을 공유하는 모든 `since` 질의가 갱신된다. 세대 번호는 1부터 시작할 수 있는 양의 정수이며 재수락할 때 이전보다 커야 한다. 수락 전에는 `null`, 수락 직후에는 0이다.
 

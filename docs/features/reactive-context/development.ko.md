@@ -8,13 +8,13 @@
 
 | 기존 구현과 근거 | 연결할 부분 |
 | --- | --- |
-| [선언 읽기·쓰기](../../../src/engine/authoring.ts), [식별자](../../../src/engine/identifier.ts), [결과와 오류](../../../src/engine/result.ts) | 같은 타입과 참조 검사를 TypeScript·JSON·YAML에 적용한다. 컨텍스트 경로와 범위 ID를 구분하고 오류가 난 원문 위치를 남긴다. |
-| [숫자 신호 관측](../../../src/engine/signals/observe.ts)은 단위·좌표계·시계와 읽기 대상을 보존한다. | 숫자 입력은 이 계약을 지킨다. 언어 태그·열거형·자원 참조를 숫자 슬롯에 강제로 변환하지 않는다. |
-| [RuleSession](../../../src/engine/composition/record-rules.ts)의 이름 있는 뷰 구독, [집계](../aggregation/README.md), [구독 해제](../../../src/engine/subscription.ts) | 인벤토리 수량을 한 번 읽어 여러 화면에 제공한다. 뷰 변경 통지와 범위별 의존성 추적의 비용을 따로 측정한다. |
-| [게임 데이터](../../../src/engine/game-data/catalog.ts)는 키로 행을 찾고 관계를 연결한다. | 아이템 원본의 논리 키를 추출에 활용한다. 번역 ID와 검수 이력은 빌드마다 달라질 수 있는 행 번호와 분리한다. |
-| [UI 스키마](../../../src/engine/ui/schema.ts), [바인딩](../../../src/engine/ui/bindings.ts), [Screen](../../../src/engine/ui/index.ts)은 문자열·상태·프레임 입력과 포커스를 처리한다. | 메시지와 컨텍스트 참조를 연결한다. 게임이 멈춰 프레임 입력이 없어도 표현 변경을 반영한다. |
-| [배치](../../../src/engine/ui/layout.ts)는 텍스트 높이를 22로 두고 [Canvas](../../../src/game-ui/canvas.ts)는 그리기와 접근성 요소를 관리한다. | 글꼴과 문장 측정 결과로 줄 높이와 배치를 정한다. 그리기, 클릭 영역과 접근성 이름에 같은 확정 버전을 쓴다. |
-| [비동기 작업](../../../src/engine/tasks.ts)의 취소·기한·재시도·정리, [현재 UI 테스트](../../../tests/ui-renderer.test.tsx)의 구독 수명 검사 | 이전 요청의 늦은 완료, 다른 화면이 함께 쓰는 자원, 범위가 닫힌 경우까지 시험한다. |
+| [선언 읽기·쓰기](../../../packages/engine/src/authoring.ts), [식별자](../../../packages/engine/src/identifier.ts), [결과와 오류](../../../packages/engine/src/result.ts) | 같은 타입과 참조 검사를 TypeScript·JSON·YAML에 적용한다. 컨텍스트 경로와 범위 ID를 구분하고 오류가 난 원문 위치를 남긴다. |
+| [숫자 신호 관측](../../../packages/engine/src/signals/observe.ts)은 단위·좌표계·시계와 읽기 대상을 보존한다. | 숫자 입력은 이 계약을 지킨다. 언어 태그·열거형·자원 참조를 숫자 슬롯에 강제로 변환하지 않는다. |
+| [RuleSession](../../../packages/engine/src/composition/record-rules.ts)의 이름 있는 뷰 구독, [집계](../aggregation/README.md), [구독 해제](../../../packages/engine/src/subscription.ts) | 인벤토리 수량을 한 번 읽어 여러 화면에 제공한다. 뷰 변경 통지와 범위별 의존성 추적의 비용을 따로 측정한다. |
+| [게임 데이터](../../../packages/engine/src/game-data/catalog.ts)는 키로 행을 찾고 관계를 연결한다. | 아이템 원본의 논리 키를 추출에 활용한다. 번역 ID와 검수 이력은 빌드마다 달라질 수 있는 행 번호와 분리한다. |
+| [UI 스키마](../../../packages/engine/src/ui/schema.ts), [바인딩](../../../packages/engine/src/ui/bindings.ts), [Screen](../../../packages/engine/src/ui/index.ts)은 문자열·상태·프레임 입력과 포커스를 처리한다. | 메시지와 컨텍스트 참조를 연결한다. 게임이 멈춰 프레임 입력이 없어도 표현 변경을 반영한다. |
+| [배치](../../../packages/engine/src/ui/layout.ts)는 텍스트 높이를 22로 두고 [Canvas](../../../packages/game-ui/src/canvas.ts)는 그리기와 접근성 요소를 관리한다. | 글꼴과 문장 측정 결과로 줄 높이와 배치를 정한다. 그리기, 클릭 영역과 접근성 이름에 같은 확정 버전을 쓴다. |
+| [비동기 작업](../../../packages/engine/src/tasks.ts)의 취소·기한·재시도·정리, [현재 UI 테스트](../../../tests/ui-renderer.test.tsx)의 구독 수명 검사 | 이전 요청의 늦은 완료, 다른 화면이 함께 쓰는 자원, 범위가 닫힌 경우까지 시험한다. |
 
 ## 2. 첫 통합 인수 시나리오
 
@@ -80,7 +80,7 @@
 
 - **독립 판정** — 고정한 변경 이력을 처음부터 매번 다시 계산하는 참조 평가기와 증분 실행기의 값, 제공 범위, 오류와 표시 결과를 비교한다. 동일한 선언을 TypeScript·JSON·YAML로 읽고 왕복한 뒤에도 검사한다. 사용자 정의 입력 장치 안내를 같은 공개 연산으로 조립해 도메인별 특례를 찾는다.
 - **화면 검증** — 브라우저에서 독일어 150%와 아랍어·숫자 혼합 문장을 시험한다. 고정한 뷰포트와 글꼴에서 실제 텍스트 경계, 잘림, 포커스 이동, 클릭 위치, 접근성 트리와 화면 캡처를 비교한다. 자동 검사와 번역 담당자의 문맥 검수를 따로 기록한다.
-- **도구** — [Verb-First CLI](../verb-first-cli/README.md)와 편집기에서 [같은 공개 서비스](../../../src/engine/context-tools/index.ts)를 사용한다. AI가 조건을 바꾸는 요청은 미리보기 사본에서 수행한다. [실행한 명령](tools.ko.md)에서 파일·범위와 기준 버전을 지정하는 방법을 확인한다.
+- **도구** — [Verb-First CLI](../verb-first-cli/README.md)와 편집기에서 [같은 공개 서비스](../../../packages/engine/src/context-tools/index.ts)를 사용한다. AI가 조건을 바꾸는 요청은 미리보기 사본에서 수행한다. [실행한 명령](tools.ko.md)에서 파일·범위와 기준 버전을 지정하는 방법을 확인한다.
 - **비용 검증** — 처음부터 변경별 무효화·평가·배치·확정 횟수와 준비 대기 시간, 취소 건수, 캐시 적중, 활성 구독 수를 기록한다. 개별 번역 ID는 추적 기록에서 찾는다. 전체 평가와 선택적 평가를 같은 기기·입력·반복 조건에서 비교하고 지연 분포와 메모리를 함께 보고한다. 원문의 10,000개 중 120개는 부하 예시다.
 
 다음 명령은 변경 전 기준선과 비교하는 데 사용한다. 새 범위 해석과 번역은 `npm run test:context`에서, 실제 자원은 `npm run test:context:browser`에서 각각 검사한다.

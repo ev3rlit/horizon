@@ -15,8 +15,8 @@ import {
   reject,
   seconds,
   when,
-} from '../../../src/engine/composition/index.js'
-import { compilePersistence, memoryStore, persistence } from '../../../src/engine/persistence/index.js'
+} from '../../engine/src/composition/index.js'
+import { compilePersistence, memoryStore, persistence } from '../../engine/src/persistence/index.js'
 import { reviewSource } from '../../../works/review.js'
 import { project, pin } from './sessions.js'
 

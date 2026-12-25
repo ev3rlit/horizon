@@ -1,7 +1,7 @@
-import { sectionBudget } from '../engine/architecture'
-import { generateParts } from '../engine/compile'
-import { changedParts, geometryKeys, type GenerationJob, type Geometry } from '../engine/compile'
-import type { Compiler } from '../engine/runtime'
+import { sectionBudget } from '../../packages/engine/src/architecture'
+import { generateParts } from '../../packages/engine/src/compile'
+import { changedParts, geometryKeys, type GenerationJob, type Geometry } from '../../packages/engine/src/compile'
+import type { Compiler } from '../../packages/engine/src/runtime'
 export const generate: Compiler = async (world, signal, previous) => {
   signal.throwIfAborted()
   const changes = changedParts(geometryKeys(world), previous?.keys)

@@ -1,8 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { compileContexts, read, set, transitions, type ResourceLease } from '../src/engine/context'
-import { retry, task, timeout } from '../src/engine/tasks'
-import { seconds } from '../src/engine/composition'
+import {
+  compileContexts,
+  read,
+  set,
+  transitions,
+  type ResourceLease,
+} from '../packages/engine/src/context'
+import { retry, task, timeout } from '../packages/engine/src/tasks'
+import { seconds } from '../packages/engine/src/composition'
 
 function setup() {
   const live = compileContexts({

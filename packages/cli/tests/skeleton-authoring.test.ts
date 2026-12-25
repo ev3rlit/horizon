@@ -13,7 +13,7 @@ import {
   slide,
   space,
   turn,
-} from '../../../src/engine/animation/index.js'
+} from '../../engine/src/animation/index.js'
 import { cli, processRun, root } from './process.js'
 import { project } from './sessions.js'
 

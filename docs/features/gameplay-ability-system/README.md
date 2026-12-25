@@ -54,15 +54,15 @@ Unreal Engine GAS의 용어는 도메인을 이해하는 데 활용한다. 호�
 
 | 기존 구현 | 먼저 확인할 사항 |
 | --- | --- |
-| [능력](../../../src/engine/gameplay/ability.ts) · [전투](../../../src/engine/gameplay/combat.ts) | `ability`의 동기 원자성, `spend`의 잔액 조건, `cooldown`의 절대 시각, `damage`의 하한, `combatant`와 `strike`의 조합 |
-| [대수](../../../src/engine/composition/algebra.ts) · [DSL](../../../src/engine/composition/dsl.ts) · [관계](../../../src/engine/composition/relations.ts) | 조건, 값, 실행 순서, 대상, 출처와 소유 관계를 표현하는 연산 |
-| [수치 변경](../../../src/engine/composition/modifiers.ts) · [이벤트](../../../src/engine/composition/events.ts) | 기본값과 기여, 변경 알림, 효과 수명, 실패 시 누출 여부 |
-| [실행 계획](../../../src/engine/composition/plan.ts) · [시뮬레이션](../../../src/engine/composition/simulation.ts) · [스냅샷](../../../src/engine/composition/snapshot.ts) | 실행 상태의 소유자, 검증과 확정, 복원 가능한 상태 |
-| [예약](../../../src/engine/composition/schedule.ts) · [실행 재개](../../../src/engine/composition/continuation.ts) · [시간](../../../src/engine/chrono/) | 마감 시각, 같은 틱의 순서, 중단된 작업과 예약 복원 |
-| [도메인](../../../src/engine/domains/) · [플러그인](../../../src/engine/plugins/) · [스키마](../../../src/engine/schemas/) · [검사](../../../src/engine/inspection/) | 공개 등록 규격, 참조, 입력 검증, 원문 위치와 디버깅 |
-| [신호](../../../src/engine/signals/) · [단위](../../../src/engine/units/) · [AI](../../../src/engine/ai/) · [물리](../../../src/engine/physics/) | 상태 변화, 명시적 변환, 대상 선정, 실제 적중 판정 |
-| [애니메이션](../../../src/engine/animation/) · [오디오](../../../src/engine/audio/) · [VFX](../../../src/engine/vfx/) · [UI](../../../src/engine/ui/) | 같은 사건에 반응하는 표현 채널과 자원 정리 |
-| [저장](../../../src/engine/persistence/) · [네트워크](../../../src/engine/network/) | 확정된 상태의 저장, 복원, 권한과 복제 범위 |
+| [능력](../../../packages/engine/src/gameplay/ability.ts) · [전투](../../../packages/engine/src/gameplay/combat.ts) | `ability`의 동기 원자성, `spend`의 잔액 조건, `cooldown`의 절대 시각, `damage`의 하한, `combatant`와 `strike`의 조합 |
+| [대수](../../../packages/engine/src/composition/algebra.ts) · [DSL](../../../packages/engine/src/composition/dsl.ts) · [관계](../../../packages/engine/src/composition/relations.ts) | 조건, 값, 실행 순서, 대상, 출처와 소유 관계를 표현하는 연산 |
+| [수치 변경](../../../packages/engine/src/composition/modifiers.ts) · [이벤트](../../../packages/engine/src/composition/events.ts) | 기본값과 기여, 변경 알림, 효과 수명, 실패 시 누출 여부 |
+| [실행 계획](../../../packages/engine/src/composition/plan.ts) · [시뮬레이션](../../../packages/engine/src/composition/simulation.ts) · [스냅샷](../../../packages/engine/src/composition/snapshot.ts) | 실행 상태의 소유자, 검증과 확정, 복원 가능한 상태 |
+| [예약](../../../packages/engine/src/composition/schedule.ts) · [실행 재개](../../../packages/engine/src/composition/continuation.ts) · [시간](../../../packages/engine/src/chrono/) | 마감 시각, 같은 틱의 순서, 중단된 작업과 예약 복원 |
+| [도메인](../../../packages/engine/src/domains/) · [플러그인](../../../packages/engine/src/plugins/) · [스키마](../../../packages/engine/src/schemas/) · [검사](../../../packages/engine/src/inspection/) | 공개 등록 규격, 참조, 입력 검증, 원문 위치와 디버깅 |
+| [신호](../../../packages/engine/src/signals/) · [단위](../../../packages/engine/src/units/) · [AI](../../../packages/engine/src/ai/) · [물리](../../../packages/engine/src/physics/) | 상태 변화, 명시적 변환, 대상 선정, 실제 적중 판정 |
+| [애니메이션](../../../packages/engine/src/animation/) · [오디오](../../../packages/engine/src/audio/) · [VFX](../../../packages/engine/src/vfx/) · [UI](../../../packages/engine/src/ui/) | 같은 사건에 반응하는 표현 채널과 자원 정리 |
+| [저장](../../../packages/engine/src/persistence/) · [네트워크](../../../packages/engine/src/network/) | 확정된 상태의 저장, 복원, 권한과 복제 범위 |
 
 각 기능을 **기존 연산 사용 → 기존 연산 합성 → 도메인 패키지 확장 → 공통 연산 검토** 순서로 판단한다. 호스트가 필요한 기능과 기존 의미에 충돌하는 기능을 별도로 식별한다. 예를 들어 현재 `spend`는 수정되지 않은 이산 잔액을 전제한다. 보너스가 섞인 자원 지불은 기여별 차감과 환급을 먼저 정의해야 한다.
 
@@ -80,7 +80,7 @@ TypeScript · JSON · YAML
 
 원본의 `GasSession`과 `AbilitySystem`이 맡던 책임을 위 경로에 배치한다. 게임 월드, 시계, 이벤트 전달, 상태 저장의 기준은 한 곳에 둔다. 특화된 실행 계획과 데이터 배치는 공통 런타임의 수명, 트랜잭션, 관측, 복원 계약을 따른다.
 
-[기존 게임플레이 패키지](../../../src/engine/gameplay/)에서 시작한다. 분리 후보는 속성·태그, 능력·효과·수치 변경, 자원·지급, 대상·작업, 연출, 실행·프로파일, 질의·검증이다. 실제 의존성과 불변식을 기준으로 모듈을 나눈다. 파일 배치와 공개 이름은 구현 검토 때 확정한다.
+[기존 게임플레이 패키지](../../../packages/engine/src/gameplay/)에서 시작한다. 분리 후보는 속성·태그, 능력·효과·수치 변경, 자원·지급, 대상·작업, 연출, 실행·프로파일, 질의·검증이다. 실제 의존성과 불변식을 기준으로 모듈을 나눈다. 파일 배치와 공개 이름은 구현 검토 때 확정한다.
 
 - 원본 전체를 감싼 래퍼, 두 런타임의 영구 병행, 형제 저장소에 대한 빌드·실행 의존성을 남기지 않는다.
 - 선언에 임의의 함수나 무검증 실행 문자열을 저장하지 않는다. 외부 구현은 식별자, 버전, 파라미터 스키마와 명시적 권한으로 연결한다.
@@ -168,7 +168,7 @@ ExecutionCalculation, AttributeRule, MagnitudeCalculation, ApplicationRequiremen
 
 ## 7. 선언형 API와 재합성
 
-아래는 **표현 목표를 보여 주는 의사 코드**다. 이름과 호출 규격은 기존 [공개 API](../../../src/engine/gameplay/index.ts)와 타입 검토 후 결정한다.
+아래는 **표현 목표를 보여 주는 의사 코드**다. 이름과 호출 규격은 기존 [공개 API](../../../packages/engine/src/gameplay/index.ts)와 타입 검토 후 결정한다.
 
 ```ts
 const Burning = effect(

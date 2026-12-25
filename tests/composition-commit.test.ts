@@ -22,7 +22,7 @@ import {
   when,
   type GameInput,
   type Output,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 const cast = sequence(increment('mana', -3), emit('sound'), set('damage', divide(10, payload())))
 const mana = ref('Player', 'mana')

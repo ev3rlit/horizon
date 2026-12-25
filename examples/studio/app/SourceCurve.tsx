@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { easingCode } from '../../../src/engine/animation/curve'
+import { easingCode } from '../../../packages/engine/src/animation/curve'
 
 export function fraction(v: number, min: number, max: number) {
   if (min === max) return 0.5

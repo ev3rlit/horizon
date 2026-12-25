@@ -1,7 +1,8 @@
 # Keep upstream snapshots and generated tables byte-for-byte comparable.
-src/engine/chrono/go/
-src/engine/game-data/declaration.ts
+packages/engine/src/chrono/go/
+packages/engine/src/game-data/declaration.ts
 tests/time/
+docs/measurements/semantic-kernel/reproduction/
 tools/game-data/
 works/data/catalog.json
 

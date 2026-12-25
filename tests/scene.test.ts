@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { component, compileGame, entity, game, ref } from '../src/engine/composition'
-import { expose, signal } from '../src/engine/signals'
-import { range } from '../src/engine/units'
-import { model, box } from '../src/engine/modeling'
-import { orthographic, perspective } from '../src/engine/projection'
+import { component, compileGame, entity, game, ref } from '../packages/engine/src/composition'
+import { expose, signal } from '../packages/engine/src/signals'
+import { range } from '../packages/engine/src/units'
+import { model, box } from '../packages/engine/src/modeling'
+import { orthographic, perspective } from '../packages/engine/src/projection'
 import {
   camera,
   compileScene,
@@ -27,9 +27,9 @@ import {
   signalUniform,
   textureUniform,
   texture,
-} from '../src/engine/scene'
+} from '../packages/engine/src/scene'
 import { mountScene, mountSceneResult, type GLSLProgram } from '../packages/scene/src/scene'
-import type { Result } from '../src/engine/result'
+import type { Result } from '../packages/engine/src/result'
 
 function rejected(result: Result<unknown>, code: string, path?: (string | number)[]) {
   assert.equal(result.ok, false)

@@ -36,9 +36,9 @@ P0는 의미를 정의하고 보존 여부를 판정하는 데 먼저 필요한 
 
 | 조사 대상 | 먼저 볼 원자료 | 대조할 내용 |
 | --- | --- | --- |
-| 선언과 확장 | [Game Algebra](../guides/language/algebra.ko.md), [기본 연산](../../src/engine/composition/algebra.ts), [플러그인](../guides/language/plugins.ko.md) | 기본 연산 등록과 복합 선언 전개, 버전·권한·실패 정보 |
+| 선언과 확장 | [Game Algebra](../guides/language/algebra.ko.md), [기본 연산](../../packages/engine/src/composition/algebra.ts), [플러그인](../guides/language/plugins.ko.md) | 기본 연산 등록과 복합 선언 전개, 버전·권한·실패 정보 |
 | 세계 모델과 값 | [EML](../features/entity-modeling-language/README.md), [단위](../guides/language/units.ko.md), [Signal](../guides/language/signals.ko.md), [Field](../guides/world/field.ko.md) | 식별자, 관계, 단위, 범위, 좌표계와 시간 기준 |
-| 컴파일과 실행 | [계획](../../src/engine/composition/plan.ts), [실행기](../../src/engine/composition/simulation.ts), [저장](../guides/gameplay/persistence.ko.md), [복제](../guides/gameplay/network.ko.md) | 의존성, 슬롯, 변경 전파, 상태 확정, 오류 및 재생 |
+| 컴파일과 실행 | [계획](../../packages/engine/src/composition/plan.ts), [실행기](../../packages/engine/src/composition/simulation.ts), [저장](../guides/gameplay/persistence.ko.md), [복제](../guides/gameplay/network.ko.md) | 의존성, 슬롯, 변경 전파, 상태 확정, 오류 및 재생 |
 | 제작과 관측 | [CLI](../../packages/cli/README.md), [패널과 캔버스](../../packages/editor/PANELS.ko.md), [검사 도구](../../scripts/inspect-game.ts) | 편집 경로, 진단, 원본 위치, 관측 가능한 값과 비용 |
 
 ### 세부 작업

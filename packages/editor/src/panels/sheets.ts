@@ -1,5 +1,5 @@
-import { sameData } from '../../../../src/engine/declarations'
-import type { World } from '../../../../src/engine/world'
+import { sameData } from '../../../engine/src/declarations'
+import type { World } from '../../../engine/src/world'
 import type { Desk } from '../model/package'
 import { reject } from '../model/edit'
 import { registryFor, newId } from '../model/registry'

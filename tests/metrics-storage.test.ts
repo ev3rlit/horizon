@@ -11,8 +11,8 @@ import {
   observe,
   setGauge,
   type MetricProgram,
-} from '../src/engine/metrics'
-import { seconds, minutes } from '../src/engine/chrono/units'
+} from '../packages/engine/src/metrics'
+import { seconds, minutes } from '../packages/engine/src/chrono/units'
 
 const kills = counter('combat.kills', {
   labels: ['region', 'weapon'],

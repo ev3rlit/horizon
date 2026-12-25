@@ -18,7 +18,7 @@ import {
   Duration,
   Hour,
   TimeOnly,
-} from '../src/engine/chrono'
+} from '../packages/engine/src/chrono'
 import {
   at,
   boost,
@@ -34,7 +34,7 @@ import {
   minutes,
   seconds,
   when,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 test('Durations add exactly before crossing the microsecond simulation boundary', () => {
   assert.equal(duration('1m30s', '-500ms', milliseconds(0.5)), seconds(89.5005))

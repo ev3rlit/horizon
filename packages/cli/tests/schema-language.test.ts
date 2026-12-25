@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 import { stringify } from 'yaml'
-import { languageTools } from '../../../src/engine/language/index.js'
+import { languageTools } from '../../engine/src/language/index.js'
 import {
   compileSchemas,
   removeSchema,
@@ -11,7 +11,7 @@ import {
   schemaAlias,
   schemaSet,
   useSchema,
-} from '../../../src/engine/schemas/index.js'
+} from '../../engine/src/schemas/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { project } from './sessions.js'

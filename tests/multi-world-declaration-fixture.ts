@@ -1,4 +1,13 @@
-import { runtime, component, entity, world, clock, event, when, increment } from '../src/engine/public'
+import {
+  runtime,
+  component,
+  entity,
+  world,
+  clock,
+  event,
+  when,
+  increment,
+} from '../packages/engine/src/public'
 
 export const a = world.ref('A')
 export const b = world.ref('B')

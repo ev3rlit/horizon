@@ -23,8 +23,8 @@ import {
   chance,
   P,
   emit,
-} from '../src/engine/public'
-import { compileWorlds } from '../src/engine/worlds'
+} from '../packages/engine/src/public'
+import { compileWorlds } from '../packages/engine/src/worlds'
 import { a, b, player, room, project } from './multi-world-declaration-fixture'
 
 test('place scenes, link by instance before time zero, and keep one queue per generation', () => {

@@ -1,9 +1,23 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
-import { lastSimulationTick } from '../src/engine/chrono/ticks'
-import { at, component, emit, entity, game, increment, seconds, when } from '../src/engine/composition'
-import { compileWorlds, compileWorldsResult, deriveWorld, type WorldProject } from '../src/engine/worlds'
+import { lastSimulationTick } from '../packages/engine/src/chrono/ticks'
+import {
+  at,
+  component,
+  emit,
+  entity,
+  game,
+  increment,
+  seconds,
+  when,
+} from '../packages/engine/src/composition'
+import {
+  compileWorlds,
+  compileWorldsResult,
+  deriveWorld,
+  type WorldProject,
+} from '../packages/engine/src/worlds'
 
 const arena = game(
   entity('Knight', component('hp', 100), when(at(seconds(1)), increment('hp', -1), emit('hit'))),

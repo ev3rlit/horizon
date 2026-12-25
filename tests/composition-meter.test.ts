@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { compileGame, frequency, game, ref, seconds, type Result } from '../src/engine/composition'
+import {
+  compileGame,
+  frequency,
+  game,
+  ref,
+  seconds,
+  type Result,
+} from '../packages/engine/src/composition'
 import {
   audioMeter,
   compileMeter,
@@ -8,9 +15,9 @@ import {
   rms,
   peak,
   meterSchema,
-} from '../src/engine/domains'
-import { cadence } from '../src/engine/signals'
-import { declarationWriter, declarationReader } from '../src/engine/authoring'
+} from '../packages/engine/src/domains'
+import { cadence } from '../packages/engine/src/signals'
+import { declarationWriter, declarationReader } from '../packages/engine/src/authoring'
 
 function value<T>(input: Result<T>) {
   if (!input.ok) assert.fail(JSON.stringify(input.error))

@@ -1,6 +1,6 @@
 import { PNG } from 'pngjs'
-import { pinhole } from '../../../../../src/reference/camera'
-import { add, at, scale } from '../../../../../src/reference/math'
+import { pinhole } from '../../../../../packages/reference/src/camera'
+import { add, at, scale } from '../../../../../packages/reference/src/math'
 import { materials, type Station } from '../../../polar-relay/reference/instances'
 import type { Primary } from '../../../polar-relay/reference/primary'
 import { flurries } from './flurries'

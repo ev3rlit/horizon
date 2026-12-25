@@ -10,4 +10,4 @@ export {
   spawn,
   store,
   updateLink,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'

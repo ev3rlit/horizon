@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { openCatalogs, byKey, follow } from '../../src/engine/game-data'
+import { openCatalogs, byKey, follow } from '../../packages/engine/src/game-data'
 
 function load(t: TestContext, config: string) {
   const dir = mkdtempSync(join(tmpdir(), 'everlight-sdk-'))

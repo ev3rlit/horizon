@@ -2,7 +2,7 @@ import { DeformationField, type Brush } from '../../../packages/terrain-deformat
 import { projection, renderer } from './render'
 import { instruments } from './composition'
 import { brushes, cellSize } from '../../../works/contacts'
-import { milliseconds, seconds } from '../../../src/engine/composition/dsl'
+import { milliseconds, seconds } from '../../../packages/engine/src/composition/dsl'
 
 const canvas = document.querySelector('canvas')!
 const notice = document.querySelector<HTMLElement>('#notice')!

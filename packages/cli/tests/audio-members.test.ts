@@ -15,9 +15,9 @@ import {
   removeBus,
   replaceBus,
   speaker,
-} from '../../../src/engine/audio/index.js'
-import { normalized } from '../../../src/engine/units/index.js'
-import { milliseconds } from '../../../src/engine/composition/index.js'
+} from '../../engine/src/audio/index.js'
+import { normalized } from '../../engine/src/units/index.js'
+import { milliseconds } from '../../engine/src/composition/index.js'
 import { cli, processRun, root } from './process.js'
 import { project } from './sessions.js'
 

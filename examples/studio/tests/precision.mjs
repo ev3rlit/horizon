@@ -25,7 +25,7 @@ await browserTest(async (browser, url) => {
       async ({ gl, reverse, width, height }) => {
         // Native ESM evaluated from Playwright needs Vite to resolve bare specifiers.
         const api = await import('/examples/studio/tests/precision-scene.js')
-        const { clipping, originAxis } = await import('/src/engine/policy.ts')
+        const { clipping, originAxis } = await import('/packages/engine/src/policy.ts')
         const { diagnostics } = await import('/src/three/diagnostics.ts')
         const canvas = document.querySelector('canvas')
         const gpu = new api.WebGPURenderer({

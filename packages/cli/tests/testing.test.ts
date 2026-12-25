@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { parse } from 'yaml'
-import { compileTests, testReportSchema } from '../../../src/engine/testing/index.js'
+import { compileTests, testReportSchema } from '../../engine/src/testing/index.js'
 import { cli, processRun, root } from './process.js'
 
 const dir = 'docs/features/testing-framework/examples/'

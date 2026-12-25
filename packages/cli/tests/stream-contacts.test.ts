@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parse } from 'yaml'
-import { integerInput, sweep, sphere } from '../../../src/engine/domains/index.js'
-import { chunk, compileStreaming, grid, meters, streaming } from '../../../src/engine/streaming/index.js'
+import { integerInput, sweep, sphere } from '../../engine/src/domains/index.js'
+import { chunk, compileStreaming, grid, meters, streaming } from '../../engine/src/streaming/index.js'
 import {
   bounds,
   component,
@@ -14,8 +14,8 @@ import {
   ref,
   when,
   event,
-} from '../../../src/engine/composition/index.js'
-import { memoryStore } from '../../../src/engine/persistence/index.js'
+} from '../../engine/src/composition/index.js'
+import { memoryStore } from '../../engine/src/persistence/index.js'
 import { cli, root } from './process.js'
 
 const point = { kind: 'focus', x: -1, z: 0 }

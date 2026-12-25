@@ -1,10 +1,10 @@
 import { connectForest, type Enemy } from './combat'
 import { grounded } from './missiles'
-import { restoreGame } from '../../src/engine/composition/index'
-import { sameData } from '../../src/engine/declarations'
-import { sweepSphere } from '../../src/engine/domains/physics'
-import { executionOrder } from '../../src/engine/composition/graph'
-import { hash } from '../../src/engine/field-noise'
+import { restoreGame } from '../../packages/engine/src/composition/index'
+import { sameData } from '../../packages/engine/src/declarations'
+import { sweepSphere } from '../../packages/engine/src/domains/physics'
+import { executionOrder } from '../../packages/engine/src/composition/graph'
+import { hash } from '../../packages/engine/src/field-noise'
 import {
   plan,
   modes,

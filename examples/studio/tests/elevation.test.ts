@@ -16,7 +16,7 @@ import {
   scatter,
   serializeWorld,
   surveyCamera,
-} from '../../../src/engine/index'
+} from '../../../packages/engine/src/index'
 import { materialKey, sceneKey } from '../../../src/three/scene-key'
 
 const packed = readFileSync('examples/studio/worlds/relief/krossa.r16.gz')

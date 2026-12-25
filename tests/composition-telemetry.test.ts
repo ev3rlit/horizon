@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
-import { declarationSource } from '../src/engine/authoring'
+import { declarationSource } from '../packages/engine/src/authoring'
 import {
   after,
   algebra,
@@ -35,7 +35,7 @@ import {
   err,
   issue,
   type TraceEntry,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   atTick,
   bind,
@@ -45,8 +45,8 @@ import {
   remap,
   signal,
   signals,
-} from '../src/engine/signals'
-import { accelerationRange, normalized } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { accelerationRange, normalized } from '../packages/engine/src/units'
 import { gameFeatures } from '../works/library'
 
 function get<T>(result: Result<T>) {

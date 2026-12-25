@@ -11,8 +11,8 @@ import {
   game,
   gameResult,
   values,
-} from '../../../src/engine/composition/index.js'
-import { type Bundle, openCatalogs } from '../../../src/engine/game-data/index.js'
+} from '../../engine/src/composition/index.js'
+import { type Bundle, openCatalogs } from '../../engine/src/game-data/index.js'
 import { fragment, invokeFragment } from './fragments.js'
 import { opening } from './model-session.js'
 import { pin } from './sessions.js'

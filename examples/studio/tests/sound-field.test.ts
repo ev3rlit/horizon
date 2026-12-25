@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { noiseTile, parseWorld, type Pose } from '../../../src/engine/index'
+import { noiseTile, parseWorld, type Pose } from '../../../packages/engine/src/index'
 import { soundField, windField, wrapSamples } from '../player/sound-field'
 import sources from '../assets/field-audio/sources.json' with { type: 'json' }
 

@@ -12,4 +12,4 @@ export {
   type SignalObservation,
   portSchema,
   portUseSchema,
-} from '../../../src/engine/signals/index.js'
+} from '../../engine/src/signals/index.js'

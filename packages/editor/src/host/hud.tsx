@@ -1,7 +1,7 @@
-import { Screen } from '../../../../src/engine/ui'
-import { EngineFault, type EngineIssue } from '../../../../src/engine/result'
-import { gameRoot } from '../../../../src/game-ui/react'
-import { WeatherHud } from '../../../../src/game-ui/weather'
+import { Screen } from '../../../engine/src/ui'
+import { EngineFault, type EngineIssue } from '../../../engine/src/result'
+import { gameRoot } from '../../../game-ui/src/react'
+import { WeatherHud } from '../../../../works/weather-hud'
 import { WidgetFile } from '../model/widgets'
 import type { Scene } from './scene'
 

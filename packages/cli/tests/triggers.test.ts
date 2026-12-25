@@ -13,8 +13,8 @@ import {
   numberInput,
   integerInput,
   payload,
-} from '../../../src/engine/composition/index.js'
-import { playhead, playWhen, seekWhen } from '../../../src/engine/animation/index.js'
+} from '../../engine/src/composition/index.js'
+import { playhead, playWhen, seekWhen } from '../../engine/src/animation/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun } from './process.js'

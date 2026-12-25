@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three/webgpu'
 import { leafBatch, stems } from '../../../src/three/foliage'
-import { projectionScale, reference } from '../../../src/engine/policy'
-import type { Tuft } from '../../../src/engine/meadow'
+import { projectionScale, reference } from '../../../packages/engine/src/policy'
+import type { Tuft } from '../../../packages/engine/src/meadow'
 
 const plant = (x: number, scale: number): Tuft => ({
   id: 'patch/' + x,

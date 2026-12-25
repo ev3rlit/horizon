@@ -13,8 +13,8 @@ import {
   resumeWhen,
   seekWhen,
   stopWhen,
-} from '../../../src/engine/animation/index.js'
-import { at, event, seconds, payload, frequency, every } from '../../../src/engine/composition/index.js'
+} from '../../engine/src/animation/index.js'
+import { at, event, seconds, payload, frequency, every } from '../../engine/src/composition/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { project } from './sessions.js'

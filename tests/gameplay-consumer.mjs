@@ -49,10 +49,10 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
   for (const file of ['ritual.ts', 'arena.ts']) {
     const example = await readFile(join('examples', 'phoenix', file), 'utf8')
     const installed = example.replaceAll(
-      /\.\.\/\.\.\/src\/engine\/(gameplay(?:\/spells)?|composition)\/index\.js/g,
+      /\.\.\/\.\.\/packages\/engine\/src\/(gameplay(?:\/spells)?|composition)\/index\.js/g,
       'everlight-engine/$1',
     )
-    assert.ok(!installed.includes('src/engine'))
+    assert.ok(!installed.includes('packages/engine/src'))
     await writeFile(join(root, file), installed)
   }
   await writeFile(
@@ -218,7 +218,7 @@ export async function checkGameplay({ root, name, inspect, run, guide }) {
   const pkg = join(root, 'node_modules', name)
   for (const path of [
     'docs/schemas/gameplay/definition.schema.json',
-    'src/engine/gameplay/abilities/UNICODE-LICENSE.txt',
+    'packages/engine/src/gameplay/abilities/UNICODE-LICENSE.txt',
   ]) {
     assert.deepEqual(await readFile(join(pkg, path)), await readFile(path))
   }

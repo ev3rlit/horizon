@@ -4,8 +4,8 @@ export {
   bookmarks,
   camera,
   frames,
-} from '../../../src/engine/composition/index.js'
-export { cameraAt, FlyCamera, Transport } from '../../../src/engine/time.js'
-export { reference } from '../../../src/engine/policy.js'
-export { frameIndex, frameTime, fps, setKey, timecode } from '../../../src/engine/shot.js'
-export type { Bookmark, Pose } from '../../../src/engine/world.js'
+} from '../../engine/src/composition/index.js'
+export { cameraAt, FlyCamera, Transport } from '../../engine/src/time.js'
+export { reference } from '../../engine/src/policy.js'
+export { frameIndex, frameTime, fps, setKey, timecode } from '../../engine/src/shot.js'
+export type { Bookmark, Pose } from '../../engine/src/world.js'

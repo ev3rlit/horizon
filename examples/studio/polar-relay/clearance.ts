@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { walkData } from '../../../src/engine/declarations'
+import { walkData } from '../../../packages/engine/src/declarations'
 import {
   block,
   compileController,
@@ -9,9 +9,9 @@ import {
   point,
   slide,
   space,
-} from '../../../src/engine/physics'
-import { attempt, EngineFault, type Result } from '../../../src/engine/result'
-import { quantity } from '../../../src/engine/units'
+} from '../../../packages/engine/src/physics'
+import { attempt, EngineFault, type Result } from '../../../packages/engine/src/result'
+import { quantity } from '../../../packages/engine/src/units'
 
 const axis = z.tuple([z.number(), z.number(), z.number()]).readonly()
 const placement = z.object({ name: z.string(), p: axis, u: axis, v: axis, w: axis })

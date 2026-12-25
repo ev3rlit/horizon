@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { compileGame } from '../../src/engine/composition/index.js'
+import { compileGame } from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   attributeSet,
@@ -9,7 +9,7 @@ import {
   effect,
   gameplay,
   type Result,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 
 const ok = <T>(result: Result<T>) => {
   if (result.status !== 'Succeeded' || result.notificationErrors.length)

@@ -1,4 +1,4 @@
-import { add, scale, type Vec } from '../../../../src/reference/math'
+import { add, scale, type Vec } from '../../../../packages/reference/src/math'
 import { along, east, lerp, Mesh, north, up, type Finish } from './mesh'
 
 // Catenary approximation. Short straight spans all reuse the same unit block.

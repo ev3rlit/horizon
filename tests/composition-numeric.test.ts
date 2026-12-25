@@ -20,7 +20,7 @@ import {
   standardAlgebra,
   when,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function value<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

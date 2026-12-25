@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { encodePfm, layers, preview } from '../../../../../../src/reference/film'
+import { encodePfm, layers, preview } from '../../../../../../packages/reference/src/film'
 import { frame } from '../../../../polar-relay/reference/station'
 import { sha256 } from '../../../../../../scripts/reference/record'
 import { out } from '../render'

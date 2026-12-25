@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { z } from 'zod'
-import { declarationWriter } from '../../../src/engine/authoring.js'
-import { seconds } from '../../../src/engine/chrono/index.js'
+import { declarationWriter } from '../../engine/src/authoring.js'
+import { seconds } from '../../engine/src/chrono/index.js'
 import {
   vfx,
   sparks,
@@ -12,7 +12,7 @@ import {
   emission,
   burstAt,
   vfxSequence,
-} from '../../../src/engine/vfx/index.js'
+} from '../../engine/src/vfx/index.js'
 import { reviewSource } from '../../../works/review.js'
 import { cli } from './process.js'
 

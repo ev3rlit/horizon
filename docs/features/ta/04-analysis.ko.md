@@ -6,9 +6,9 @@
 
 ## 현재 구현과 경계
 
-[배수망](../../../src/engine/drainage.ts)은 D8 최급강하를 사용하고 [잔설 차폐](../../../src/engine/shelter.ts)는 마주 보는 지점 쌍의 높이를 사용한다. [분석 코어](../../../src/engine/analysis.ts)는 확정된 지형을 다시 표본화해 아래의 일부 채널을 계산한다. 눈의 차폐값은 풍향별 노출도와 별도다.
+[배수망](../../../packages/engine/src/drainage.ts)은 D8 최급강하를 사용하고 [잔설 차폐](../../../packages/engine/src/shelter.ts)는 마주 보는 지점 쌍의 높이를 사용한다. [분석 코어](../../../packages/engine/src/analysis.ts)는 확정된 지형을 다시 표본화해 아래의 일부 채널을 계산한다. 눈의 차폐값은 풍향별 노출도와 별도다.
 
-[지도](../../../examples/studio/app/ReliefMap.tsx)와 [16비트 마스크](../../../examples/studio/scripts/bake-masks.mjs)는 같은 격자 계산을 사용한다. [사구의 풀 배치](../../../src/engine/meadow.ts)는 후보 위치에서 같은 풍상 노출 공식을 사용한다. 배치 표본의 간격은 0.7 m로 고정해 지도 확대나 화면 해상도가 뿌리 위치에 영향을 주지 않게 한다.
+[지도](../../../examples/studio/app/ReliefMap.tsx)와 [16비트 마스크](../../../examples/studio/scripts/bake-masks.mjs)는 같은 격자 계산을 사용한다. [사구의 풀 배치](../../../packages/engine/src/meadow.ts)는 후보 위치에서 같은 풍상 노출 공식을 사용한다. 배치 표본의 간격은 0.7 m로 고정해 지도 확대나 화면 해상도가 뿌리 위치에 영향을 주지 않게 한다.
 
 `terrainProbe`의 `shelter`, `runoff`, `windShadow`는 32 km 원본 표고에서 계산해 메시 정점에 저장한다. 지도 레이어의 국소 노출도와 집수 셀 수는 현재 범위에서 확정 지면을 재표본화한 값이다. [두 분석의 차이](landscape-guide.ko.md)를 확인하고 같은 삼각형의 재질과 배치를 검토한다.
 

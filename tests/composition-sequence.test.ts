@@ -26,7 +26,7 @@ import {
   wait,
   when,
   type Output,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 test('A nested sequence waits for the last parallel branch, then reads its settled dependencies', () => {
   const entry = () =>

@@ -16,8 +16,8 @@ import {
   vec2,
   vec3,
 } from 'three/tsl'
-import { rad, type Frame } from '../engine/time'
-import type { World } from '../engine/world'
+import { rad, type Frame } from '../../packages/engine/src/time'
+import type { World } from '../../packages/engine/src/world'
 import type { PigmentNodes } from './pigments'
 import { localOcclusion } from './occlusion'
 import { surfaceMaps } from './surface-maps'

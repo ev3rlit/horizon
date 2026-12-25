@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { TextureBudget, mipBytes, parseWorld, worldSchema } from '../../../src/engine/index'
+import { TextureBudget, mipBytes, parseWorld, worldSchema } from '../../../packages/engine/src/index'
 import { matterhornPass } from '../host/matterhorn-rocks'
 import { scanBudget, type ScanDemand } from '../../../src/three/virtual/scan-budget'
 import { scanResidency } from '../../../src/three/virtual/scan-residency'

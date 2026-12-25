@@ -1,4 +1,4 @@
-import { attempt, EngineFault } from '../../../../src/engine/result'
+import { attempt, EngineFault } from '../../../engine/src/result'
 import { capture, exchange, receive, type Exchange } from '../model/share'
 import type { Editor } from '../model/editor'
 import type { Permissions } from '../model/commands'

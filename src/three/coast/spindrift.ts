@@ -21,7 +21,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl'
-import { hash } from '../../engine/field-noise'
+import { hash } from '../../../packages/engine/src/field-noise'
 import { riverLayer, type RiverSource } from '../river-optics'
 import type { BreakerMap } from './breakers'
 import type { Daylight, SeaInputs } from './light'

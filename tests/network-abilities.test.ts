@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { emit, entity, event, ref, when, type Result } from '../src/engine/composition/index.js'
+import { emit, entity, event, ref, when, type Result } from '../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   attributeSet,
   cast,
   contribution,
   gameplay,
-} from '../src/engine/gameplay/index.js'
-import { command, domain } from '../src/engine/domains/index.js'
+} from '../packages/engine/src/gameplay/index.js'
+import { command, domain } from '../packages/engine/src/domains/index.js'
 import {
   clientInput,
   compileNetwork,
@@ -18,8 +18,8 @@ import {
   replicate,
   serverOnly,
   visibleTo,
-} from '../src/engine/network/index.js'
-import { memoryStore } from '../src/engine/persistence/index.js'
+} from '../packages/engine/src/network/index.js'
+import { memoryStore } from '../packages/engine/src/persistence/index.js'
 const ok = <T>(result: Result<T>) => {
   if (!result.ok) assert.fail(JSON.stringify(result.error))
   return result.value

@@ -6,9 +6,9 @@ import {
   variant,
   type ContextProgram,
   type ScopeDefinition,
-} from '../../src/engine/context/index.js'
-import { openMessages } from '../../src/engine/localization/index.js'
-import { localizeUI, type ScreenBindings } from '../../src/engine/ui/index.js'
+} from '../../packages/engine/src/context/index.js'
+import { openMessages } from '../../packages/engine/src/localization/index.js'
+import { localizeUI, type ScreenBindings } from '../../packages/engine/src/ui/index.js'
 import catalog from './catalog.json' with { type: 'json' }
 import { inventoryTree } from './source.js'
 

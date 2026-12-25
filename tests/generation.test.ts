@@ -12,7 +12,7 @@ import {
   compile,
   quality,
   type Vec3,
-} from '../src/engine/index'
+} from '../packages/engine/src/index'
 
 const read = (file: string) =>
   parseWorld(readFileSync('examples/studio/worlds/' + file + '.json', 'utf8'))
@@ -151,8 +151,8 @@ for (const w of [nature, read('01-boreal'), city]) {
   )
 }
 
-import { sectionBudget } from '../src/engine/architecture'
-import { geometryKeys, changedParts, generateParts } from '../src/engine/compile'
+import { sectionBudget } from '../packages/engine/src/architecture'
+import { geometryKeys, changedParts, generateParts } from '../packages/engine/src/compile'
 
 test('Incremental jobs request only inputs required by changed generators', () => {
   const w = structuredClone(nature)

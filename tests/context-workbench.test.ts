@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
 import { inventoryDocument } from '../examples/reactive-context/workbench'
-import { openContextTools, type ToolRequest } from '../src/engine/context-tools'
-import { set, inherit, literal, read, select } from '../src/engine/context'
+import { openContextTools, type ToolRequest } from '../packages/engine/src/context-tools'
+import { set, inherit, literal, read, select } from '../packages/engine/src/context'
 import { book } from '../examples/reactive-context/declaration'
-import { exportTranslations } from '../src/engine/localization'
+import { exportTranslations } from '../packages/engine/src/localization'
 
 const patch: ToolRequest = {
   action: 'override',

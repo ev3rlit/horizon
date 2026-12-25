@@ -2,7 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three/webgpu'
-import { parseWorld, decodeElevation, surfaceAt, terrainMesh, scatter } from '../../../src/engine/index'
+import {
+  parseWorld,
+  decodeElevation,
+  surfaceAt,
+  terrainMesh,
+  scatter,
+} from '../../../packages/engine/src/index'
 import { romsdalenScans, surveyViews } from '../host/geology'
 import { checkPayload, readDirectory, absent, type Layout } from '../../../src/three/virtual/packed'
 import { proxyGeometry, scanTransform } from '../../../src/three/virtual/scan-shape'

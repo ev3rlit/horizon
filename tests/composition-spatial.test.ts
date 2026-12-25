@@ -12,7 +12,7 @@ import {
   scalarField,
   space,
   type Field,
-} from '../src/engine/field'
+} from '../packages/engine/src/field'
 import {
   celsius,
   convert,
@@ -23,9 +23,9 @@ import {
   temperatureDelta,
   type Measure,
   type Quantity,
-} from '../src/engine/units'
-import { flatMap, pipe, type Result } from '../src/engine/composition'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
+} from '../packages/engine/src/units'
+import { flatMap, pipe, type Result } from '../packages/engine/src/composition'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

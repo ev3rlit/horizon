@@ -13,7 +13,7 @@ import {
   increment,
   seconds,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/cli.js'
 import { localEnvironment } from '../src/node.js'

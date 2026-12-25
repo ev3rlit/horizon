@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { decodePfm, layers, preview, type Image } from '../../../../../../src/reference/film'
+import { decodePfm, layers, preview, type Image } from '../../../../../../packages/reference/src/film'
 import { frame } from '../../../../polar-relay/reference/station'
 import { sha256 } from '../../../../../../scripts/reference/record'
 import { out } from '../render'

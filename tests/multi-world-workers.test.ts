@@ -10,9 +10,9 @@ import {
   increment,
   seconds,
   when,
-} from '../src/engine/composition'
-import { compileWorlds, evaluateWorlds } from '../src/engine/worlds'
-import { nodeWorldPool } from '../src/engine/worlds/node'
+} from '../packages/engine/src/composition'
+import { compileWorlds, evaluateWorlds } from '../packages/engine/src/worlds'
+import { nodeWorldPool } from '../packages/engine/src/worlds/node'
 
 const plan = compileWorlds({
   version: 1,
@@ -126,8 +126,8 @@ test('worker pool: abort retires busy lanes; an invalid replay does not poison t
 })
 
 test('worker messages reuse equal snapshots and return only mutable game and scene state', async () => {
-  const { worldPool } = await import('../src/engine/worlds/pool')
-  const { evaluator } = await import('../src/engine/worlds/worker')
+  const { worldPool } = await import('../packages/engine/src/worlds/pool')
+  const { evaluator } = await import('../packages/engine/src/worlds/worker')
   const arena = plan.ir.definitions[0].game
   const simulation = compileWorlds({
     version: 1,

@@ -1,14 +1,14 @@
-import { declarationSource } from '../../../../src/engine/authoring'
+import { declarationSource } from '../../../engine/src/authoring'
 import {
   component as componentSchema,
   operationOptions,
   ruleSchema,
   type Component,
   type Rule,
-} from '../../../../src/engine/composition/schema'
-import * as dsl from '../../../../src/engine/composition/dsl'
-import { isNumeric, type FieldDescription } from '../../../../src/engine/composition/model'
-import { EngineFault, attempt, issue } from '../../../../src/engine/result'
+} from '../../../engine/src/composition/schema'
+import * as dsl from '../../../engine/src/composition/dsl'
+import { isNumeric, type FieldDescription } from '../../../engine/src/composition/model'
+import { EngineFault, attempt, issue } from '../../../engine/src/result'
 import type { DocumentState } from '../model/edit'
 import { formFromRule, ruleFromForm, gameCommand, numeric, type GameEdit, type RuleForm } from './game'
 

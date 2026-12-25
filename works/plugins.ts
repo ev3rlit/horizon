@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { abilities } from '../src/engine/gameplay'
+import { abilities } from '../packages/engine/src/gameplay'
 import {
   add,
   atLeast,
@@ -24,8 +24,17 @@ import {
   set,
   system,
   when,
-} from '../src/engine/composition'
-import { emits, needs, plugin, provides, raises, reads, registry, writes } from '../src/engine/plugins'
+} from '../packages/engine/src/composition'
+import {
+  emits,
+  needs,
+  plugin,
+  provides,
+  raises,
+  reads,
+  registry,
+  writes,
+} from '../packages/engine/src/plugins'
 
 // One simulated growing season per second. Seedlings replace the previous
 // generation. Only mature trees produce new fruit and seedlings.

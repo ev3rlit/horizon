@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defineWorld } from '../../../src/engine/world'
+import { defineWorld } from '../../engine/src/world'
 import original from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import sample from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import { Editor } from '../src/model/editor'

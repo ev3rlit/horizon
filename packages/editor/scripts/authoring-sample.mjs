@@ -4,9 +4,9 @@ import { mkdir, mkdtemp, writeFile, copyFile, constants } from 'node:fs/promises
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { stringify } from 'yaml'
-import { defineWorld } from '../../../src/engine/world.ts'
-import * as dsl from '../../../src/engine/composition/index.ts'
-import { ability,damage } from '../../../src/engine/gameplay/ability.ts'
+import { defineWorld } from '../../engine/src/world.ts'
+import * as dsl from '../../engine/src/composition/index.ts'
+import { ability,damage } from '../../engine/src/gameplay/ability.ts'
 import boreal from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import { manifest, manifestName } from './forest-lab.mjs'
 

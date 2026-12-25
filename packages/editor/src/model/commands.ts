@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { walkData, freeze } from '../../../../src/engine/declarations'
-import { attempt, EngineFault } from '../../../../src/engine/result'
+import { walkData, freeze } from '../../../engine/src/declarations'
+import { attempt, EngineFault } from '../../../engine/src/result'
 import { planWorld, reject, worldCommand, type DocumentState, type WorldCommand } from './edit'
 import {
   annotate,

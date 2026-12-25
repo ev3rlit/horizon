@@ -29,7 +29,7 @@ import {
   onError,
   guard,
   replayFrames,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 const speed = ref('Car', 'speed'),
   eta = ref('Car', 'eta'),
   paid = ref('Car', 'paid')

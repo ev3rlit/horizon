@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three'
-import type { Pose, Vec3 } from '../../../../src/engine/world'
-import type { Section } from '../../../../src/engine/architecture'
+import type { Pose, Vec3 } from '../../../engine/src/world'
+import type { Section } from '../../../engine/src/architecture'
 import type { Pair } from '../model/workspace'
 import type { Axis } from '../model/position'
 

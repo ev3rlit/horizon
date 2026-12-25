@@ -13,9 +13,9 @@ import {
   lowpass,
   speaker,
   replaceBus,
-} from '../../../src/engine/audio/index.ts'
-import { range, normalized } from '../../../src/engine/units/index.ts'
-import { milliseconds } from '../../../src/engine/chrono/index.ts'
+} from '../../../packages/engine/src/audio/index.ts'
+import { range, normalized } from '../../../packages/engine/src/units/index.ts'
+import { milliseconds } from '../../../packages/engine/src/chrono/index.ts'
 
 export async function checkAudioGraph({ page, panel, editor, time, summary, output }) {
   const wind = bus(

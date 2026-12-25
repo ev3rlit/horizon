@@ -22,8 +22,8 @@ import {
   seconds,
   when,
   type Channel,
-} from '../src/engine/composition'
-import { byKey, follow, openCatalogs, type Catalogs } from '../src/engine/game-data'
+} from '../packages/engine/src/composition'
+import { byKey, follow, openCatalogs, type Catalogs } from '../packages/engine/src/game-data'
 import data from './data/catalog.json' with { type: 'json' }
 import { front, cycle } from './forecast'
 

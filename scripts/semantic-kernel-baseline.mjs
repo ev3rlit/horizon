@@ -33,7 +33,8 @@ try {
     assert.ok(!file.split('/').includes('..'))
     const out = join(source, file)
     if (existsSync(out) && sha(await readFile(out)) === digest) continue
-    const input = join(overlay || repo, file)
+    // The probes import sources by the paths of that commit, so they are kept with the evidence.
+    const input = join(overlay || evidence, file)
     assert.equal(sha(await readFile(input)), digest, 'Changed baseline input: ' + file)
     await mkdir(dirname(out), { recursive: true })
     await copyFile(input, out)

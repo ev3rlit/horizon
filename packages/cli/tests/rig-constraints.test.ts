@@ -21,9 +21,9 @@ import {
   slide,
   space,
   twoBone,
-} from '../../../src/engine/animation/index.js'
-import { seconds } from '../../../src/engine/composition/index.js'
-import { quantity } from '../../../src/engine/units/index.js'
+} from '../../engine/src/animation/index.js'
+import { seconds } from '../../engine/src/composition/index.js'
+import { quantity } from '../../engine/src/units/index.js'
 import { unwrap } from '../src/index.js'
 import { cli, processRun, root } from './process.js'
 

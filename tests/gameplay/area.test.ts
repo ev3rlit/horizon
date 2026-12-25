@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { compileGame, compileGameResult } from '../../src/engine/composition/index.js'
+import { compileGame, compileGameResult } from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   attributeSet,
@@ -12,7 +12,7 @@ import {
   type GameplayContent,
   type Result,
   type ExecutionReport,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 
 const mod = AbilityRuntime.processor()
 const options = { processors: [mod] }

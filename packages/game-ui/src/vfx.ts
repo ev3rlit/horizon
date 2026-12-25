@@ -1,5 +1,5 @@
-import type { Receipt } from '../engine/domains'
-import { compileVfxSequence, onContact, vfxSequence, type Vfx } from '../engine/vfx'
+import type { Receipt } from '../../engine/src/domains'
+import { compileVfxSequence, onContact, vfxSequence, type Vfx } from '../../engine/src/vfx'
 import type {
   BurstFrame,
   Emission,
@@ -7,8 +7,8 @@ import type {
   VfxSequencePlan,
   VisibleLayer,
   Vector,
-} from '../engine/vfx'
-import { EngineFault, asIssue, issue, type EngineIssue } from '../engine/result'
+} from '../../engine/src/vfx'
+import { EngineFault, asIssue, issue, type EngineIssue } from '../../engine/src/result'
 
 type Lens = Readonly<{ space: Emission['space']; verticalDegrees: number }>
 type Paint = CanvasRenderingContext2D

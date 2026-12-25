@@ -14,7 +14,7 @@ import {
   changes,
   atRevision,
   requireLink,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { project, pin } from './sessions.js'
 import { cli } from './process.js'
 

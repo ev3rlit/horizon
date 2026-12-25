@@ -1,4 +1,10 @@
-import { Screen, type DisplayItem, type ScreenOptions, type Rect, type Presentation } from '../engine/ui'
+import {
+  Screen,
+  type DisplayItem,
+  type ScreenOptions,
+  type Rect,
+  type Presentation,
+} from '../../engine/src/ui'
 
 const palette = { primary: '#f3f9fb', secondary: '#bcced4', accent: '#8de2d1', warning: '#ffc390' }
 const symbols = new Map<string, Path2D>()

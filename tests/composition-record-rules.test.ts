@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { z } from 'zod'
-import { compileGame, records, rows as r } from '../src/engine/composition/index.js'
+import { compileGame, records, rows as r } from '../packages/engine/src/composition/index.js'
 
 const book = records(
   'Depot',

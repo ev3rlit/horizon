@@ -22,12 +22,12 @@ import {
   type EngineIssue,
   type GameInput,
   type Result,
-} from '../src/engine/composition'
-import { declarationWriter } from '../src/engine/authoring'
-import { checkTree } from '../src/engine/declarations'
-import { compileClock, clock, instant } from '../src/engine/chrono'
-import { openCatalogs, rows } from '../src/engine/game-data'
-import { defineWorld } from '../src/engine/world'
+} from '../packages/engine/src/composition'
+import { declarationWriter } from '../packages/engine/src/authoring'
+import { checkTree } from '../packages/engine/src/declarations'
+import { compileClock, clock, instant } from '../packages/engine/src/chrono'
+import { openCatalogs, rows } from '../packages/engine/src/game-data'
+import { defineWorld } from '../packages/engine/src/world'
 import { readFileSync } from 'node:fs'
 
 const route = () =>

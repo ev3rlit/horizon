@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parse } from 'yaml'
-import { compilePlayhead, track, keyframe } from '../../../src/engine/animation/index.js'
+import { compilePlayhead, track, keyframe } from '../../engine/src/animation/index.js'
 import {
   compileGame,
   game,
@@ -13,12 +13,12 @@ import {
   entity,
   derive,
   gameTime,
-} from '../../../src/engine/composition/index.js'
-import { animate, reframe, signal, expose } from '../../../src/engine/signals/index.js'
-import { quantity, range } from '../../../src/engine/units/index.js'
-import { Screen } from '../../../src/engine/ui/index.js'
-import { defineWorld } from '../../../src/engine/world.js'
-import { evaluate } from '../../../src/engine/time.js'
+} from '../../engine/src/composition/index.js'
+import { animate, reframe, signal, expose } from '../../engine/src/signals/index.js'
+import { quantity, range } from '../../engine/src/units/index.js'
+import { Screen } from '../../engine/src/ui/index.js'
+import { defineWorld } from '../../engine/src/world.js'
+import { evaluate } from '../../engine/src/time.js'
 import { processRun, root } from './process.js'
 import { project } from './sessions.js'
 

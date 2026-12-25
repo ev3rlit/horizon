@@ -36,7 +36,7 @@ import {
   values,
   wait,
   when,
-} from '../src/engine/composition/index.js'
+} from '../packages/engine/src/composition/index.js'
 
 test('distinct edges of one type coexist and a repeated pair cannot be linked twice', () => {
   const Station = component('Station', { type: 'tag' })

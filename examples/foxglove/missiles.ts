@@ -14,8 +14,8 @@ import {
   when,
   type Game,
   type Simulation,
-} from '../../src/engine/composition/index'
-import { sameData } from '../../src/engine/declarations'
+} from '../../packages/engine/src/composition/index'
+import { sameData } from '../../packages/engine/src/declarations'
 
 /** The fox fires shots and ranged creatures fire seeds. Each one is an entity,
  * so one declared flight moves all of them and a save already contains them. */

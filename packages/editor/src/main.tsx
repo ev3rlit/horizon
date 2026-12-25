@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useRef } from 'react'
 import { Columns2, FolderOpen, Globe, Layers } from 'lucide-react'
-import type { EngineIssue } from '../../../src/engine/result'
+import type { EngineIssue } from '../../engine/src/result'
 import { Button } from './ui/controls'
 import { Failure } from './ui/Failure'
 import mark from '../mark.svg'

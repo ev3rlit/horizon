@@ -15,7 +15,7 @@ import {
   spawn,
   despawn,
   values,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { opening } from './model-session.js'
 
 const Position = component('Position', {

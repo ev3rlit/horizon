@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
-import { defineWorld, FlyCamera, cameraAt } from '../../../src/engine/index.js'
+import { defineWorld, FlyCamera, cameraAt } from '../../engine/src/index.js'
 import {
   at,
   component,
@@ -13,7 +13,7 @@ import {
   increment,
   seconds,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli, root, processRun } from './process.js'
 import { project } from './sessions.js'
 

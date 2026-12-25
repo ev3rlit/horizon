@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { z } from 'zod'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
-import { clock, instant, rate } from '../src/engine/chrono'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
+import { clock, instant, rate } from '../packages/engine/src/chrono'
 import {
   component,
   entity,
@@ -19,7 +19,7 @@ import {
   issue,
   type Result,
   type Output,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   scenario,
   scenarioResult,
@@ -27,9 +27,18 @@ import {
   compileScenario,
   compileScenarioResult,
   scenarioSchema,
-} from '../src/engine/scenario'
-import { signal, bind, inlet, atTick, cadence, remap, wire, wireResult } from '../src/engine/signals'
-import { normalized, quantity, accelerationRange, range, per } from '../src/engine/units'
+} from '../packages/engine/src/scenario'
+import {
+  signal,
+  bind,
+  inlet,
+  atTick,
+  cadence,
+  remap,
+  wire,
+  wireResult,
+} from '../packages/engine/src/signals'
+import { normalized, quantity, accelerationRange, range, per } from '../packages/engine/src/units'
 import {
   audioMeter,
   compileMeter,
@@ -41,8 +50,8 @@ import {
   tone,
   flash,
   domainFeatures,
-} from '../src/engine/domains'
-import { reviewer } from '../src/engine/review'
+} from '../packages/engine/src/domains'
+import { reviewer } from '../packages/engine/src/review'
 import { gameFeatures } from '../works/library'
 
 const base = { clock: clock(instant('2026-12-19T23:00:00Z'), rate('1h')), seed: 706 }

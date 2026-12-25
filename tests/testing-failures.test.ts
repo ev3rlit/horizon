@@ -21,7 +21,7 @@ import {
   recover,
   onError,
   emit,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   compileTestsResult,
   expectAt,
@@ -32,7 +32,7 @@ import {
   worldTest,
   testReportSchema,
   executeTests,
-} from '../src/engine/testing'
+} from '../packages/engine/src/testing'
 
 const stock = ref('Dock', 'stock')
 const harbor = game(

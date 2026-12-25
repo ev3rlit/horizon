@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { stringify, parse } from 'yaml'
-import { declarationSource } from '../src/engine/authoring'
-import { languageTools } from '../src/engine/language'
-import { seconds, type Result, type SourcePath } from '../src/engine/composition'
+import { declarationSource } from '../packages/engine/src/authoring'
+import { languageTools } from '../packages/engine/src/language'
+import { seconds, type Result, type SourcePath } from '../packages/engine/src/composition'
 import {
   audioGraph,
   mix,
@@ -20,7 +20,7 @@ import {
   removeRoute,
   removeStem,
   soundtrack,
-} from '../src/engine/audio'
+} from '../packages/engine/src/audio'
 import {
   vfx,
   vfxSequence,
@@ -32,7 +32,7 @@ import {
   after,
   removeLayer,
   replaceLayer,
-} from '../src/engine/vfx'
+} from '../packages/engine/src/vfx'
 import {
   controller,
   slide,
@@ -44,10 +44,16 @@ import {
   replaceObstacle,
   point,
   space,
-} from '../src/engine/physics'
-import { quantity } from '../src/engine/units'
-import { inspector, readout, replaceReadout, removeReadout } from '../src/engine/inspection'
-import { schemaSet, removeSchema, replaceSchema, schemaAlias, useSchema } from '../src/engine/schemas'
+} from '../packages/engine/src/physics'
+import { quantity } from '../packages/engine/src/units'
+import { inspector, readout, replaceReadout, removeReadout } from '../packages/engine/src/inspection'
+import {
+  schemaSet,
+  removeSchema,
+  replaceSchema,
+  schemaAlias,
+  useSchema,
+} from '../packages/engine/src/schemas'
 const editor = languageTools()
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

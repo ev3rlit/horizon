@@ -15,8 +15,8 @@ import {
   cue,
   ref,
   query,
-} from '../../../src/engine/composition'
-import { defineWorld } from '../../../src/engine/world'
+} from '../../engine/src/composition'
+import { defineWorld } from '../../engine/src/world'
 import { defineWorkspace } from '../src/model/workspace'
 import { Editor } from '../src/model/editor'
 import { readCommands } from '../src/model/commands'

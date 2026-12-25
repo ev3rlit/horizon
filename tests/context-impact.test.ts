@@ -2,20 +2,20 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { createElement } from 'react'
-import { compileGame, type Output } from '../src/engine/composition'
-import { compileContexts, read, set } from '../src/engine/context'
+import { compileGame, type Output } from '../packages/engine/src/composition'
+import { compileContexts, read, set } from '../packages/engine/src/context'
 import {
   exportTranslations,
   extractCatalog,
   importTranslations,
   openMessages,
-} from '../src/engine/localization'
-import { Screen, bindScreen, localizeUI } from '../src/engine/ui'
-import { parseWorld } from '../src/engine/world'
-import { evaluate } from '../src/engine/time'
-import { gameRoot } from '../src/game-ui/react'
-import { ImpactHud } from '../src/game-ui/impact-hud'
-import { health, impact } from '../src/plugins/impact'
+} from '../packages/engine/src/localization'
+import { Screen, bindScreen, localizeUI } from '../packages/engine/src/ui'
+import { parseWorld } from '../packages/engine/src/world'
+import { evaluate } from '../packages/engine/src/time'
+import { gameRoot } from '../packages/game-ui/src/react'
+import { ImpactHud } from '../works/impact-hud'
+import { health, impact } from '../works/impact'
 
 const path = ['fire', 'shield', 'fire', 'fire', 'fire', 'cool', 'fire', 'fire', 'fire']
 function connect(ui: Screen) {

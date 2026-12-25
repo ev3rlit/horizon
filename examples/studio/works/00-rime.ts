@@ -11,7 +11,7 @@ import {
   rockFields,
   camera,
   rendering,
-} from '../../../src/engine/composition'
+} from '../../../packages/engine/src/composition'
 import { weatherFor } from '../../../works/weather'
 
 export default world(

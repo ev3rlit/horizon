@@ -15,7 +15,7 @@
 
 [오류 모델의 재현 명령](../guides/architecture/error-model.ko.md#첫-구현-과제)을 실행한다. [기존 실패 테스트](../../examples/studio/tests/composition-lab.test.ts), [순차 실행 테스트](../../tests/composition-sequence.test.ts), [리플레이 테스트](../../tests/composition-replay.test.ts)를 읽고 `npm run test:composition`으로 기준을 측정한다.
 
-`src/engine/composition/`의 `dsl.ts` → `schema.ts` → `plan.ts` → `simulation.ts` 경로를 따라간다. 입력 처리, 단계별 쓰기, 파생 값 안정화, 출력 큐, 구독자 호출과 예외 정리의 실제 순서를 확인한다. `send`와 `advanceTo` 양쪽에서 어떤 변경이 확정됐는지 추적한다. 아래 기대값을 검증하는 회귀 테스트를 추가하고 수정 전후 결과를 남긴다.
+`packages/engine/src/composition/`의 `dsl.ts` → `schema.ts` → `plan.ts` → `simulation.ts` 경로를 따라간다. 입력 처리, 단계별 쓰기, 파생 값 안정화, 출력 큐, 구독자 호출과 예외 정리의 실제 순서를 확인한다. `send`와 `advanceTo` 양쪽에서 어떤 변경이 확정됐는지 추적한다. 아래 기대값을 검증하는 회귀 테스트를 추가하고 수정 전후 결과를 남긴다.
 
 처음 마나는 10, 피해량은 0이다. 순서대로 마나 3을 차감하고 `sound`를 출력한 뒤 피해량을 `10 / 입력값`으로 계산한다. 각 행은 새 실행 인스턴스에서 시작한다.
 

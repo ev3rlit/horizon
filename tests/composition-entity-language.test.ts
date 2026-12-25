@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { compileGameResult, referenceReport } from '../src/engine/composition/index.js'
-import { languageTools } from '../src/engine/language/index.js'
+import { compileGameResult, referenceReport } from '../packages/engine/src/composition/index.js'
+import { languageTools } from '../packages/engine/src/language/index.js'
 import { parse } from 'yaml'
 
 const service = languageTools()

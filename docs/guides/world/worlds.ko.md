@@ -80,7 +80,7 @@ GPU 없이 문법과 값을 확인한 뒤 실제 메시를 생성합니다. 지�
 
 ## 좌표와 데이터 계약
 
-오른손 좌표계에서 Y가 위쪽이고 기본 시선은 −Z입니다. 거리의 단위는 m, 시간은 초, 각도는 도입니다. 색은 sRGB `#RRGGBB`로 지정합니다. [Zod 정의](../../../src/engine/world.ts)가 입력 계약의 기준입니다. [JSON Schema](../../schemas/world.schema.json)는 VS Code의 자동 완성과 정적 검증에 사용합니다. 계약을 변경했다면 `npm run schema`로 다시 생성합니다.
+오른손 좌표계에서 Y가 위쪽이고 기본 시선은 −Z입니다. 거리의 단위는 m, 시간은 초, 각도는 도입니다. 색은 sRGB `#RRGGBB`로 지정합니다. [Zod 정의](../../../packages/engine/src/world.ts)가 입력 계약의 기준입니다. [JSON Schema](../../schemas/world.schema.json)는 VS Code의 자동 완성과 정적 검증에 사용합니다. 계약을 변경했다면 `npm run schema`로 다시 생성합니다.
 
 | 경로 | 의미 |
 |---|---|

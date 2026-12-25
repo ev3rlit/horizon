@@ -23,13 +23,13 @@ import {
   sequence,
   system,
   when,
-} from '../src/engine/composition'
-import { command, domain, recordInput, sphere, sweep } from '../src/engine/domains'
-import { languageTools } from '../src/engine/language'
-import type { DeclarationText } from '../src/engine/review'
-import { trial, trials } from '../src/engine/trials'
-import { grant, network, replicate, serverOnly } from '../src/engine/network'
-import { chunk, grid, meters, streaming } from '../src/engine/streaming'
+} from '../packages/engine/src/composition'
+import { command, domain, recordInput, sphere, sweep } from '../packages/engine/src/domains'
+import { languageTools } from '../packages/engine/src/language'
+import type { DeclarationText } from '../packages/engine/src/review'
+import { trial, trials } from '../packages/engine/src/trials'
+import { grant, network, replicate, serverOnly } from '../packages/engine/src/network'
+import { chunk, grid, meters, streaming } from '../packages/engine/src/streaming'
 
 const tools = languageTools()
 const freight = field('freight', numberInput(0, 5))

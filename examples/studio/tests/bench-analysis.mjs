@@ -4,7 +4,7 @@ import { arch, cpus, platform, release } from 'node:os'
 import { join } from 'node:path'
 import { parseWorld, surfaceAt } from 'everlight-engine/core'
 import { compileExample } from '../../compile.mjs'
-import { finishRows } from '../../../src/engine/drainage.ts'
+import { finishRows } from '../../../packages/engine/src/drainage.ts'
 import { chart, mapSource } from '../app/topography.ts'
 
 // CPU work on a committed mesh, excluding asset loading, canvas upload,

@@ -8,7 +8,7 @@ import {
   transform,
   type ModelNode,
   type XYZ,
-} from '../../src/engine/modeling'
+} from '../../packages/engine/src/modeling'
 import type { Species } from './rules'
 
 // The low-poly silhouettes and proportions are local to this game.

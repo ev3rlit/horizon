@@ -5,12 +5,12 @@
     "declaration": true,
     "declarationMap": true,
     "outDir": "dist/core",
-    "rootDir": "src/engine",
+    "rootDir": "packages/engine/src",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "types": ["node"],
     "lib": ["ES2023"],
     "allowImportingTsExtensions": false
   },
-  "include": ["src/engine/**/*.ts"]
+  "include": ["packages/engine/src/**/*.ts"]
 }

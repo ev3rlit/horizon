@@ -36,8 +36,8 @@ import {
   when,
   type Expression,
   type Result,
-} from '../src/engine/composition'
-import { declarationSource } from '../src/engine/authoring'
+} from '../packages/engine/src/composition'
+import { declarationSource } from '../packages/engine/src/authoring'
 
 function ok<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

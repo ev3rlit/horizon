@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { stringify } from 'yaml'
-import { seconds, type Output } from '../src/engine/composition'
+import { seconds, type Output } from '../packages/engine/src/composition'
 import {
   music,
   soundtrack,
@@ -10,9 +10,9 @@ import {
   crossfade,
   replaceRoute,
   compileSoundtrack,
-} from '../src/engine/audio'
-import { reviewer } from '../src/engine/review'
-import type { SourceSpan } from '../src/engine/authoring'
+} from '../packages/engine/src/audio'
+import { reviewer } from '../packages/engine/src/review'
+import type { SourceSpan } from '../packages/engine/src/authoring'
 
 const route = (target: string) => onOutput('dock', crossfade(target, seconds(2)), 'Pilot')
 const theme = music(

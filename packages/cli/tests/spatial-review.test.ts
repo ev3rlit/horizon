@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { axis, lattice, point, sample, scalarField, space } from '../../../src/engine/field/index.js'
+import { axis, lattice, point, sample, scalarField, space } from '../../engine/src/field/index.js'
 import { reviewSource } from '../../../works/review.js'
 import { cli } from './process.js'
 

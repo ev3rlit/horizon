@@ -33,10 +33,10 @@ import {
   type ReplayFrame,
   type ReplayPlan,
   timeline,
-} from '../src/engine/composition'
-import { compileScenario } from '../src/engine/scenario'
-import { clock, instant } from '../src/engine/chrono'
-import { declarationReader, declarationWriter } from '../src/engine/authoring'
+} from '../packages/engine/src/composition'
+import { compileScenario } from '../packages/engine/src/scenario'
+import { clock, instant } from '../packages/engine/src/chrono'
+import { declarationReader, declarationWriter } from '../packages/engine/src/authoring'
 
 function unwrap<T>(result: Result<T>): T {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

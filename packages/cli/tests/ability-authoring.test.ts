@@ -20,8 +20,8 @@ import {
   targeted,
   wait,
   when,
-} from '../../../src/engine/composition/index.js'
-import { ability, cooldown, damage, spend } from '../../../src/engine/gameplay/index.js'
+} from '../../engine/src/composition/index.js'
+import { ability, cooldown, damage, spend } from '../../engine/src/gameplay/index.js'
 import { fragment, invokeFragment } from './fragments.js'
 import { cli, processRun } from './process.js'
 import { project, pin } from './sessions.js'

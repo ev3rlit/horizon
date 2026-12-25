@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { z } from 'zod'
-import { declarationWriter, declarationSource } from '../src/engine/authoring'
-import { marker, playWhen, seekWhen } from '../src/engine/animation'
-import { clock, instant } from '../src/engine/chrono'
+import { declarationWriter, declarationSource } from '../packages/engine/src/authoring'
+import { marker, playWhen, seekWhen } from '../packages/engine/src/animation'
+import { clock, instant } from '../packages/engine/src/chrono'
 import {
   add,
   at,
@@ -26,20 +26,28 @@ import {
   when,
   type Result,
   type SourcePath,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   domainFeatures,
   compileMeter,
   audioMeter,
   compileMotion,
   verticalBody,
-} from '../src/engine/domains'
-import { accelerationRange, normalized, quantity } from '../src/engine/units'
-import { atTick, bind, cadence, remap, wire } from '../src/engine/signals'
-import { scenario, compileScenario, compileScenarioResult } from '../src/engine/scenario'
-import { registry, plugin, plugins, provides, reads, writes, needs } from '../src/engine/plugins'
-import { openCatalogs, rows } from '../src/engine/game-data'
-import { reviewer } from '../src/engine/review'
+} from '../packages/engine/src/domains'
+import { accelerationRange, normalized, quantity } from '../packages/engine/src/units'
+import { atTick, bind, cadence, remap, wire } from '../packages/engine/src/signals'
+import { scenario, compileScenario, compileScenarioResult } from '../packages/engine/src/scenario'
+import {
+  registry,
+  plugin,
+  plugins,
+  provides,
+  reads,
+  writes,
+  needs,
+} from '../packages/engine/src/plugins'
+import { openCatalogs, rows } from '../packages/engine/src/game-data'
+import { reviewer } from '../packages/engine/src/review'
 import catalog from '../works/data/catalog.json' with { type: 'json' }
 
 const all = library(domainFeatures)

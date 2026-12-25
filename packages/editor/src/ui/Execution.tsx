@@ -1,12 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Camera, Download, Play, RefreshCw } from 'lucide-react'
-import { columnOf, isNumeric } from '../../../../src/engine/composition/model'
-import type {
-  CauseReport,
-  TelemetryReport,
-  TraceEntry,
-} from '../../../../src/engine/composition/telemetry'
-import type { Result } from '../../../../src/engine/result'
+import { columnOf, isNumeric } from '../../../engine/src/composition/model'
+import type { CauseReport, TelemetryReport, TraceEntry } from '../../../engine/src/composition/telemetry'
+import type { Result } from '../../../engine/src/result'
 import { download } from '../host/files'
 import { entityTarget } from '../panels/game-tools'
 import { linkedGame } from '../panels/controls'

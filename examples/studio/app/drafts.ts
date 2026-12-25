@@ -1,4 +1,4 @@
-import { parseWorld, type World } from '../../../src/engine/world'
+import { parseWorld, type World } from '../../../packages/engine/src/world'
 
 export interface Draft {
   source: string

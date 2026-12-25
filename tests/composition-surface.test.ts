@@ -17,15 +17,15 @@ import {
   type Observers,
   type Output,
   type Simulation,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   compileMotion,
   compileMotionResult,
   floorAt,
   verticalBody,
   withFloor,
-} from '../src/engine/domains'
-import { axis, lattice, scalarField, space } from '../src/engine/field'
+} from '../packages/engine/src/domains'
+import { axis, lattice, scalarField, space } from '../packages/engine/src/field'
 import {
   bind,
   cadence,
@@ -35,8 +35,8 @@ import {
   lookup,
   signal,
   signals,
-} from '../src/engine/signals'
-import { accelerationRange, normalized, quantity, range } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { accelerationRange, normalized, quantity, range } from '../packages/engine/src/units'
 
 const m = (v: number) => quantity('m', v)
 const limits = range('m', -3000, 3000)

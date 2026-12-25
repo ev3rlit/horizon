@@ -1,6 +1,6 @@
 // This module is also bundled into the standalone file. It only uses
 // engine math. World validation happens on input and on round-trip test.
-import { FlyCamera } from '../../../../src/engine/time.ts'
+import { FlyCamera } from '../../../../packages/engine/src/time.ts'
 import { bearing } from './sphere.mjs'
 
 export function newView(world, mark, angles) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { clock, instant } from '../../../src/engine/chrono/index.js'
+import { clock, instant } from '../../engine/src/chrono/index.js'
 import {
   compileGame,
   component,
@@ -14,7 +14,7 @@ import {
   reject,
   rule,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli } from './process.js'
 import { project, pin } from './sessions.js'
 import { createRegistry, execute } from '../src/index.js'

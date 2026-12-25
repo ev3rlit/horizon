@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
-import { read, set, compileContexts } from '../src/engine/context'
-import { extractCatalog, openMessages } from '../src/engine/localization'
+import { read, set, compileContexts } from '../packages/engine/src/context'
+import { extractCatalog, openMessages } from '../packages/engine/src/localization'
 import {
   bindScreen,
   localizeUI,
@@ -10,10 +10,10 @@ import {
   textLayout,
   type Presentation,
   type ScreenBindings,
-} from '../src/engine/ui'
+} from '../packages/engine/src/ui'
 import { book, inventory, program, binding } from '../examples/reactive-context/declaration'
 import { catalogueSource, inventoryTree } from '../examples/reactive-context/source'
-import { asIssue } from '../src/engine/result'
+import { asIssue } from '../packages/engine/src/result'
 
 test('the checked-in catalog matches the authoring tree, including an explicit caption shared with the label', () => {
   assert.deepEqual(extractCatalog(catalogueSource, book.catalog).catalog, book.catalog)

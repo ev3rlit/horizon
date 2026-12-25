@@ -16,9 +16,9 @@ import {
   ref,
   sequence,
   when,
-} from '../src/engine/composition'
-import { command, domain, recordInput, sphere, sweep } from '../src/engine/domains'
-import { grant, network, replicate, serverOnly, visibleTo } from '../src/engine/network'
+} from '../packages/engine/src/composition'
+import { command, domain, recordInput, sphere, sweep } from '../packages/engine/src/domains'
+import { grant, network, replicate, serverOnly, visibleTo } from '../packages/engine/src/network'
 
 export const balance = ref('Shop', 'balance'),
   shipments = ref('Shop', 'shipments')

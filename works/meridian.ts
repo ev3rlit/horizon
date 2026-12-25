@@ -21,7 +21,7 @@ import {
   set,
   sine,
   when,
-} from '../src/engine/composition/dsl'
+} from '../packages/engine/src/composition/dsl'
 import { footsteps } from './footsteps'
 
 const filterHz = { sand: 580, snow: 935, mud: 345 }

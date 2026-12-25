@@ -20,7 +20,7 @@ import {
   parallel,
   snapshot,
   type Processor,
-} from '../src/engine/public'
+} from '../packages/engine/src/public'
 
 const target = world.ref('A')
 const project = runtime.define(

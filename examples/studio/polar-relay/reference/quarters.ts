@@ -1,4 +1,4 @@
-import { add, length, sub, type Vec } from '../../../../src/reference/math'
+import { add, length, sub, type Vec } from '../../../../packages/reference/src/math'
 import { along, Mesh, up, wall } from './mesh'
 import { aerial, cable, dish, mast, rail } from './structures'
 

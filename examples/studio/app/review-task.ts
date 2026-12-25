@@ -1,6 +1,6 @@
-import { runTask, task, timeout, using } from '../../../src/engine/tasks'
-import { err, issue, ok, type Result } from '../../../src/engine/result'
-import { seconds } from '../../../src/engine/chrono/units'
+import { runTask, task, timeout, using } from '../../../packages/engine/src/tasks'
+import { err, issue, ok, type Result } from '../../../packages/engine/src/result'
+import { seconds } from '../../../packages/engine/src/chrono/units'
 import type { Review, ReviewRequest } from '../../../works/review'
 
 import type { RowRequest, RowReview } from './inspect-rows'

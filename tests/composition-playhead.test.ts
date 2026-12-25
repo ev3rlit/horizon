@@ -1,10 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { clock, instant, rate } from '../src/engine/chrono'
-import { compileScenario, cueAt, scenario } from '../src/engine/scenario'
-import { compileMotion, domainFeatures, floorAt, verticalBody, withFloor } from '../src/engine/domains'
+import { clock, instant, rate } from '../packages/engine/src/chrono'
+import { compileScenario, cueAt, scenario } from '../packages/engine/src/scenario'
+import {
+  compileMotion,
+  domainFeatures,
+  floorAt,
+  verticalBody,
+  withFloor,
+} from '../packages/engine/src/domains'
 import { gameFeatures } from '../works/library'
-import { declarationReader, declarationWriter, declarationSource } from '../src/engine/authoring'
+import {
+  declarationReader,
+  declarationWriter,
+  declarationSource,
+} from '../packages/engine/src/authoring'
 import {
   playhead,
   playheadResult,
@@ -24,7 +34,7 @@ import {
   blendTree,
   blendAt,
   compileBlendTree,
-} from '../src/engine/animation'
+} from '../packages/engine/src/animation'
 import {
   event,
   field,
@@ -57,7 +67,7 @@ import {
   gameTick,
   type Result,
   type SourcePath,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   atTick,
   cadence,
@@ -69,8 +79,8 @@ import {
   animate,
   wire,
   type Signal,
-} from '../src/engine/signals'
-import { quantity, range, accelerationRange } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { quantity, range, accelerationRange } from '../packages/engine/src/units'
 
 function take<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

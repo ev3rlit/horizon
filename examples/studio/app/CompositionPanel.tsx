@@ -5,11 +5,11 @@ import {
   channelValue as sample,
   type Channel,
   type Score,
-} from '../../../src/engine/composition/frame'
+} from '../../../packages/engine/src/composition/frame'
 import type { Studio } from './controller'
-import type { World } from '../../../src/engine/world'
-import type { GameGraph } from '../../../src/engine/composition/plan'
-import { timecode, frameTime } from '../../../src/engine/shot'
+import type { World } from '../../../packages/engine/src/world'
+import type { GameGraph } from '../../../packages/engine/src/composition/plan'
+import { timecode, frameTime } from '../../../packages/engine/src/shot'
 import { RuleEditor } from './RuleEditor'
 
 const labels: Record<Channel, string> = {

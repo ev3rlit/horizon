@@ -10,7 +10,7 @@ import {
   type Condition,
   type EventValue,
   type GameInput,
-} from '../../src/engine/composition/index.js'
+} from '../../packages/engine/src/composition/index.js'
 import {
   expectAfter,
   expectAt,
@@ -18,7 +18,7 @@ import {
   expectRejection,
   invariant,
   type TestCheck,
-} from '../../src/engine/testing/index.js'
+} from '../../packages/engine/src/testing/index.js'
 
 /** A hidden case replays one recording against whatever game the agent
  * declared. It never sees how the behavior was composed. */
@@ -385,7 +385,7 @@ ${task.prompt}
 
 작업 환경은 다음과 같습니다.
 
-- 현재 작업 폴더가 Everlight 저장소의 루트입니다. \`AGENTS.md\`와 \`src/engine\`이 없으면 폴더가 잘못된 것이니, 문법을 추측해 작성하지 말고 그 사실만 알리고 멈추세요.
+- 현재 작업 폴더가 Everlight 저장소의 루트입니다. \`AGENTS.md\`와 \`packages/engine/src\`이 없으면 폴더가 잘못된 것이니, 문법을 추측해 작성하지 말고 그 사실만 알리고 멈추세요.
 - 의존성 설치와 엔진 빌드는 끝나 있습니다. 새로 설치하지 마세요.
 - TypeScript 파일은 \`node --import tsx <파일>\`로 실행합니다.
 - 타입은 \`npx tsc --ignoreConfig --noEmit --strict --skipLibCheck --module nodenext --target es2024 --types node solution/game.ts\`로 검사합니다.

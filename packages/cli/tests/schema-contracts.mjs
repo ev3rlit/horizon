@@ -14,7 +14,7 @@ import {
   looping,
   mix,
   speaker,
-} from '../../../src/engine/audio/index.ts'
+} from '../../engine/src/audio/index.ts'
 import {
   compileGame,
   entity,
@@ -25,8 +25,8 @@ import {
   rule as namedRule,
   targeted,
   when,
-} from '../../../src/engine/composition/index.ts'
-import { normalized } from '../../../src/engine/units/index.ts'
+} from '../../engine/src/composition/index.ts'
+import { normalized } from '../../engine/src/units/index.ts'
 import { createRegistry, execute, operationSchema } from '../src/index.ts'
 import { parseArgv } from '../src/argv.ts'
 import { localEnvironment } from '../src/node.ts'

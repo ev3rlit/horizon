@@ -7,7 +7,7 @@ import {
   memoryStore,
   persistence,
   saveOnChange,
-} from '../../../src/engine/persistence/index.js'
+} from '../../engine/src/persistence/index.js'
 import {
   at,
   component,
@@ -20,7 +20,7 @@ import {
   seconds,
   sequence,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { parseArgv } from '../src/argv.js'
 import { createRegistry, execute } from '../src/index.js'
 import { localEnvironment } from '../src/node.js'

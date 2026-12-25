@@ -4,6 +4,6 @@ export {
   openContextTools,
   toolRequestSchema,
   type ToolRequest,
-} from '../../../src/engine/context-tools/index.js'
-export { changesSchema } from '../../../src/engine/context/index.js'
-export { translationSheetSchema } from '../../../src/engine/localization/index.js'
+} from '../../engine/src/context-tools/index.js'
+export { changesSchema } from '../../engine/src/context/index.js'
+export { translationSheetSchema } from '../../engine/src/localization/index.js'

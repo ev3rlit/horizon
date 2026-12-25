@@ -2,12 +2,12 @@
 
 이 문서는 현재 엔진 UI의 사용법을 설명합니다. 창을 열고 닫는 순서는 [화면 흐름 선언](#화면-흐름을-선언하기)을, 이후 계획은 [게임 UI 피처 설계](../../features/ui/README.md)를 참고하세요.
 
-`everlight-engine/ui`는 게임 엔진의 메모리 화면입니다. 헤드리스에서도 배치·값 참조·버튼 탐색과 명령을 검사할 수 있습니다. TSX 연결부는 저장소의 [별도 어댑터](../../../src/game-ui/react.tsx)에 있습니다. 엔진 코어를 설치할 때 React를 가져오지 않습니다.
+`everlight-engine/ui`는 게임 엔진의 메모리 화면입니다. 헤드리스에서도 배치·값 참조·버튼 탐색과 명령을 검사할 수 있습니다. TSX 연결부는 저장소의 [별도 어댑터](../../../packages/game-ui/src/react.tsx)에 있습니다. 엔진 코어를 설치할 때 React를 가져오지 않습니다.
 
 ```tsx
 import { useState } from 'react'
 import { Screen, frameValue } from 'everlight-engine/ui'
-import { gameRoot, Panel, Button, Text, Progress } from './src/game-ui/react'
+import { gameRoot, Panel, Button, Text, Progress } from './packages/game-ui/src/react'
 
 function Weather() {
   const [open, toggle] = useState(false)
@@ -149,7 +149,7 @@ npm --prefix examples/studio run build
 npm start -- --player --paused --world=01-boreal.json --ui=impact
 ```
 
-기존 월드에 [사격 훈련 규칙](../../../src/plugins/impact.ts)을 합성합니다. 별도 좌표계의 구형 표적을 사용하며 산악 지형에 대한 사격 판정은 포함하지 않습니다. 방어막을 켠 상태에서 발사하면 `target.shielded`로 거부됩니다. 방어막을 해제하고 두 번 맞히면 50이 됩니다. 세 번째에는 발사기 오류 `emitter.fault`가 발생해 체력과 열이 함께 복원됩니다. 냉각한 뒤 두 번 더 맞히면 훈련을 마칠 수 있습니다. 다시 시작하면 체력, 열, 방어막, 입력 기록과 음원이 초기화됩니다.
+기존 월드에 [사격 훈련 규칙](../../../works/impact.ts)을 합성합니다. 별도 좌표계의 구형 표적을 사용하며 산악 지형에 대한 사격 판정은 포함하지 않습니다. 방어막을 켠 상태에서 발사하면 `target.shielded`로 거부됩니다. 방어막을 해제하고 두 번 맞히면 50이 됩니다. 세 번째에는 발사기 오류 `emitter.fault`가 발생해 체력과 열이 함께 복원됩니다. 냉각한 뒤 두 번 더 맞히면 훈련을 마칠 수 있습니다. 다시 시작하면 체력, 열, 방어막, 입력 기록과 음원이 초기화됩니다.
 
 체력은 `stateValue`로 표시하고 장면의 노출은 [도메인 합성](../language/domains.ko.md)의 `bind`로 연결합니다. 확정된 피격만 `runtime.subscribeOutput`을 통해 소리와 짧은 화면 효과를 냅니다. 동작 줄이기가 켜져 있으면 순간 효과를 생략합니다. `Text`에 `id`와 `announce="polite"`를 함께 주면 상태 변경을 접근성 트리에도 표시합니다.
 

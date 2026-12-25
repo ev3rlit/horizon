@@ -1,5 +1,5 @@
-import { asIssue, issue, type EngineIssue } from '../../../../src/engine/result'
-import type { World } from '../../../../src/engine/world'
+import { asIssue, issue, type EngineIssue } from '../../../engine/src/result'
+import type { World } from '../../../engine/src/world'
 import type { FileEntry, Snapshot } from '../host/project-host'
 import { openWorld, worldFormat } from './project'
 import { compare } from './commands'

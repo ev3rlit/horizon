@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
-import { seconds, ok, err, issue, type Result, type SourcePath } from '../src/engine/composition'
-import { keyframe, track, loop } from '../src/engine/animation'
-import { quantity, convert, range } from '../src/engine/units'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
+import {
+  seconds,
+  ok,
+  err,
+  issue,
+  type Result,
+  type SourcePath,
+} from '../packages/engine/src/composition'
+import { keyframe, track, loop } from '../packages/engine/src/animation'
+import { quantity, convert, range } from '../packages/engine/src/units'
 import {
   vfx,
   vfxResult,
@@ -29,7 +36,7 @@ import {
   type Layer,
   type VfxFrame,
   type VfxBuffer,
-} from '../src/engine/vfx'
+} from '../packages/engine/src/vfx'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

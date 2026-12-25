@@ -14,10 +14,10 @@ import {
   recover,
   onError,
   fail,
-} from '../../../src/engine/composition/index.ts'
-import { trials, trial } from '../../../src/engine/trials/index.ts'
+} from '../../engine/src/composition/index.ts'
+import { trials, trial } from '../../engine/src/trials/index.ts'
 import { parse, stringify } from 'yaml'
-import { compilePersistence, memoryStore, persistence } from '../../../src/engine/persistence/index.ts'
+import { compilePersistence, memoryStore, persistence } from '../../engine/src/persistence/index.ts'
 import { cli, root } from './process.ts'
 
 /** Compare the actual text selected by Studio against this CLI's UTF-16 ranges.

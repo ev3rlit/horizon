@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { Editor } from '../src/model/editor'
 import { defineWorkspace } from '../src/model/workspace'
-import { defineWorld, type Vec3, type Pose } from '../../../src/engine/world'
-import { generate } from '../../../src/engine/architecture'
+import { defineWorld, type Vec3, type Pose } from '../../engine/src/world'
+import { generate } from '../../engine/src/architecture'
 import { axisTravel, projectHandles, guideBoxes } from '../src/host/handles'
 import initial from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }

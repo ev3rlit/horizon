@@ -82,21 +82,21 @@ npm --prefix examples/studio run reference:polar
 ## 경로 추적과 검증
 
 ```sh
-npm run reference -- --scene=polar-relay --spp=64 --seed=7 --sampling=spatial --jobs=6
-npm run reference -- --scene=polar-relay --spp=64 --seed=7 --sampling=spatial --jobs=1
-npm run reference -- --scene=polar-relay --spp=64 --seed=7 --sampling=uniform --jobs=6
+npm --prefix examples/studio run reference:polar:path -- --spp=64 --seed=7 --sampling=spatial --jobs=6
+npm --prefix examples/studio run reference:polar:path -- --spp=64 --seed=7 --sampling=spatial --jobs=1
+npm --prefix examples/studio run reference:polar:path -- --spp=64 --seed=7 --sampling=uniform --jobs=6
 node --import tsx examples/studio/scripts/reference/polar/audit.ts
 node --import tsx examples/studio/scripts/reference/polar/sampling.ts
 npm --prefix examples/studio run reference:polar -- --compare-only
 ```
 
-빠른 확인에는 `npm run reference -- --scene=polar-relay --width=480 --spp=4`를 쓴다. 전체 비교에는 원본 해상도가 필요하다. 각 실행은 `artifacts/reference/polar-relay/path/<run-id>/`에 따로 보관한다.
+빠른 확인에는 `npm --prefix examples/studio run reference:polar:path -- --width=480 --spp=4`를 쓴다. 전체 비교에는 원본 해상도가 필요하다. 각 실행은 `artifacts/reference/polar-relay/path/<run-id>/`에 따로 보관한다.
 
 [2단계 BVH](../../../../examples/studio/polar-relay/reference/index.ts)는 배치와 메시 내부를 분리한다. 반복 각재는 로컬 좌표에서 상자와 직접 교차한다. [펼친 삼각형 BVH와 대조](../../../../examples/studio/scripts/reference/polar/benchmark.ts)한 결과 전체 픽셀의 가시성·구조·재질·법선·깊이가 허용 오차 안에서 일치했다. 최대 깊이 차이는 1.47×10⁻¹² m다. 화면 내 광선 10만 개, 임의 위치 광선 10만 개와 유효 그림자 구간 55,506개에서도 불일치가 없었다.
 
 Apple M1 Max에서 양쪽을 한 번씩 예열한 뒤 같은 카메라 광선 5만 개를 검사했다. 먼저 실행하는 방식을 번갈아 바꾸며 5회 측정했다. 교차 검사 중앙값은 펼친 삼각형 BVH 591.40 ms, 인스턴스 BVH 167.10 ms로 **3.54배** 차이가 났다. 장면 빌드, 광원 표본화와 파일 출력은 제외했다. 동시 실행의 영향이 있어 처리 시간은 이 실행의 관측값으로만 사용한다. [측정 파일](../../../measurements/polar-relay-r4.json)의 `timing`에 각 실행 시간을 남겼다.
 
-[광원 선택](../../../../src/reference/spatial.ts)은 1.75 m 격자에서 면적·휘도·방향·거리를 반영하고 균일 선택을 4% 섞는다. 같은 산란점에서 출발한 직접광과 BSDF 표본 양쪽에 실제 선택 확률을 적용한다. [8개 시드 대조](../../../measurements/polar-relay-sampling.json)는 영역당 32 × 32개의 고정 위치에서 시드마다 64 spp를 추적한다. 직접 보이는 하늘과 광원을 제외한 반사광의 선형 휘도 분산을 픽셀별로 구한 뒤 평균했다.
+[광원 선택](../../../../packages/reference/src/spatial.ts)은 1.75 m 격자에서 면적·휘도·방향·거리를 반영하고 균일 선택을 4% 섞는다. 같은 산란점에서 출발한 직접광과 BSDF 표본 양쪽에 실제 선택 확률을 적용한다. [8개 시드 대조](../../../measurements/polar-relay-sampling.json)는 영역당 32 × 32개의 고정 위치에서 시드마다 64 spp를 추적한다. 직접 보이는 하늘과 광원을 제외한 반사광의 선형 휘도 분산을 픽셀별로 구한 뒤 평균했다.
 
 | 측정 영역 | 균일 선택 대비 분산 감소 | 평균 차이의 상대 상한 |
 | --- | ---: | ---: |

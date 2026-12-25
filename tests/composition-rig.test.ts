@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
 import {
   blendAt,
   blendTree,
@@ -28,9 +28,16 @@ import {
   type JointBuffer,
   type JointPose,
   type Rig,
-} from '../src/engine/animation'
-import { seconds, ok, err, issue, type Result, type SourcePath } from '../src/engine/composition'
-import { quantity, convert } from '../src/engine/units'
+} from '../packages/engine/src/animation'
+import {
+  seconds,
+  ok,
+  err,
+  issue,
+  type Result,
+  type SourcePath,
+} from '../packages/engine/src/composition'
+import { quantity, convert } from '../packages/engine/src/units'
 
 function value<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

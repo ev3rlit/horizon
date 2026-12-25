@@ -16,7 +16,7 @@ await browserTest(async (browser, url) => {
   await page.goto(url + '/examples/studio/tests/bench.html')
   const device = await page.evaluate(async (gl) => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
-    const { Runtime, evaluate } = await import('/src/engine/index.ts')
+    const { Runtime, evaluate } = await import('/packages/engine/src/index.ts')
     const { generate } = await import('/src/host/worker.ts')
     const { catalog } = await import('/examples/studio/host/catalog.ts')
     const canvas = document.querySelector('canvas')
@@ -206,7 +206,7 @@ await browserTest(async (browser, url) => {
   // Isolate the terrain grid with a fixed gate, bloom and lens. The near
   // contact at frame 3 is where the CPU projection test found its largest jump.
   const contact = await page.evaluate(async () => {
-    const { quality } = await import('/src/engine/index.ts')
+    const { quality } = await import('/packages/engine/src/index.ts')
     const w = JSON.parse(catalog['00-rime.json'])
     renderer.resize(1920, 800)
     await runtime.load(JSON.stringify(w))

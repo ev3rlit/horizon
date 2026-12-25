@@ -1,7 +1,7 @@
 // node --import tsx tests/composition-aggregation-bench.mjs
 import assert from 'node:assert/strict'
 import { Session } from 'node:inspector/promises'
-import { rows as a } from '../src/engine/composition/index.ts'
+import { rows as a } from '../packages/engine/src/composition/index.ts'
 
 const value = a.pipe(
   a.read('input'),

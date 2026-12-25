@@ -9,7 +9,7 @@ import {
   type ContextChange,
   type ContextValue,
   type ScopeDefinition,
-} from '../src/engine/context'
+} from '../packages/engine/src/context'
 import { generated, reference } from './context-reference'
 
 // Independent sentences for the three locales in this fixture. Do not resolve

@@ -42,7 +42,7 @@ await browserTest(
     await page.goto(url + '/examples/studio/tests/bench.html')
     report.device = await page.evaluate(async ({ width, height, gl }) => {
       const { ThreeRenderer } = await import('/src/three/renderer.ts')
-      const { Runtime, compile } = await import('/src/engine/index.ts')
+      const { Runtime, compile } = await import('/packages/engine/src/index.ts')
       const { catalog } = await import('/examples/studio/host/catalog.ts')
       const canvas = document.querySelector('canvas')
       const renderer = await ThreeRenderer.create(canvas, gl)

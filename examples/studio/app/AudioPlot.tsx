@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, LocateFixed, Repeat2, Volume2 } from 'lucide-react'
-import type { AudioGraphReview } from '../../../src/engine/review'
-import type { SourceSpan } from '../../../src/engine/authoring'
+import type { AudioGraphReview } from '../../../packages/engine/src/review'
+import type { SourceSpan } from '../../../packages/engine/src/authoring'
 import { MediaRows } from './MediaTimeline'
 
 type Go = (at: SourceSpan) => void

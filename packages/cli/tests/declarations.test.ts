@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { parse } from 'yaml'
-import { compileGameResult } from '../../../src/engine/composition/index.js'
+import { compileGameResult } from '../../engine/src/composition/index.js'
 import { gameFeatures, standardAlgebra, restoreGame, verifyReplay, compileGame } from '../src/core.js'
 import { cli, expedition, processRun, replay, root } from './process.js'
 

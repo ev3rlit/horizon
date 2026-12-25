@@ -1,4 +1,4 @@
-import { clamp } from '../../../src/engine/time'
+import { clamp } from '../../../packages/engine/src/time'
 type RGB = [number, number, number]
 
 function decode(byte: number) {

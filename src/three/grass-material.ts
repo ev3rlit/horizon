@@ -1,7 +1,7 @@
 import { compact } from './compact-alpine'
 import { SurfaceMaterial } from './surface-buffer'
 import { leafCurveDistance } from './alpine-herbs'
-import { flowerThreshold } from '../engine/sward'
+import { flowerThreshold } from '../../packages/engine/src/sward'
 import { litterMaterial } from './grass-litter'
 import { turfMaterial } from './turf-material'
 import * as T from 'three/webgpu'
@@ -31,8 +31,8 @@ import {
 import slabs from '../../examples/studio/assets/tundra/lava.jpg?url'
 import { surfaceMaps } from './surface-maps'
 import { grassAtlas, patchSpan } from './grass-atlas'
-import type { World } from '../engine/world'
-import type { Frame } from '../engine/time'
+import type { World } from '../../packages/engine/src/world'
+import type { Frame } from '../../packages/engine/src/time'
 import type { PigmentNodes } from './pigments'
 type Scalar = T.Node<'float'>
 type V2 = T.Node<'vec2'>

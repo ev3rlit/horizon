@@ -2,9 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { stringify } from 'yaml'
-import { declarationReader, declarationSource, declarationWriter } from '../src/engine/authoring'
-import { err, flatMap, issue, ok, pipe, type Result } from '../src/engine/composition'
-import { compileNetwork } from '../src/engine/network'
+import {
+  declarationReader,
+  declarationSource,
+  declarationWriter,
+} from '../packages/engine/src/authoring'
+import { err, flatMap, issue, ok, pipe, type Result } from '../packages/engine/src/composition'
+import { compileNetwork } from '../packages/engine/src/network'
 import { counter } from './network-counter'
 
 function unwrap<T>(result: Result<T>) {

@@ -1,8 +1,8 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
-import { clamp } from '../../../src/engine/time'
-import { pigments, setPigment, type Pigment } from '../../../src/engine/pigments'
-import type { World } from '../../../src/engine/world'
+import { clamp } from '../../../packages/engine/src/time'
+import { pigments, setPigment, type Pigment } from '../../../packages/engine/src/pigments'
+import type { World } from '../../../packages/engine/src/world'
 import { samplePatch, hex, imagePoint, transferPigment } from './swatch'
 import type { Studio } from './controller'
 type Point = { x: number; y: number }

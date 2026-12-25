@@ -1,7 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
-import { runtime, world, clock, event, snapshot, random, sequence, parallel } from '../src/engine/public'
+import {
+  runtime,
+  world,
+  clock,
+  event,
+  snapshot,
+  random,
+  sequence,
+  parallel,
+} from '../packages/engine/src/public'
 import { a, b, room, project } from './multi-world-declaration-fixture'
 
 test('144 independently clocked worlds retain their ticks and seeds across DSL, JSON and YAML', () => {

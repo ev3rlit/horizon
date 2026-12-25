@@ -23,7 +23,7 @@ import {
   values,
   wait,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { project, pin } from './sessions.js'
 
 const stock = component('Stock', { type: 'integer', min: 0, max: 10 })

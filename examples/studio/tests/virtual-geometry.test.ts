@@ -3,7 +3,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import * as T from 'three/webgpu'
 import { readCrags } from '../../../src/three/crags'
-import { parseWorld } from '../../../src/engine/world'
+import { parseWorld } from '../../../packages/engine/src/world'
 import { materialKey, sceneKey } from '../../../src/three/scene-key'
 import {
   checksum,

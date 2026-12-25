@@ -42,7 +42,7 @@ import {
   type GameInput,
   type Result,
   type SimulationOptions,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function value<T>(r: Result<T>): T {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

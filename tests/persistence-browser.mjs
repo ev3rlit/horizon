@@ -23,9 +23,9 @@ await browserTest(
       page.on('pageerror', (e) => errors.push(e.message))
       await page.goto(url + '/save-test')
       await page.evaluate(async () => {
-        const { indexedDBStore } = await import('/src/engine/persistence/indexeddb.ts')
+        const { indexedDBStore } = await import('/packages/engine/src/persistence/indexeddb.ts')
         const { compilePersistence, persistence, saveOnChange } =
-          await import('/src/engine/persistence/index.ts')
+          await import('/packages/engine/src/persistence/index.ts')
         const {
           game,
           entity,
@@ -40,7 +40,7 @@ await browserTest(
           seconds,
           sequence,
           payload,
-        } = await import('/src/engine/composition/index.ts')
+        } = await import('/packages/engine/src/composition/index.ts')
         const ok = (result) => {
           if (!result.ok) throw Error(JSON.stringify(result.error))
           return result.value

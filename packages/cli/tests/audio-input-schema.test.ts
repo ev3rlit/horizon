@@ -13,8 +13,8 @@ import {
   pan,
   speaker,
   replaceBus,
-} from '../../../src/engine/audio/index.js'
-import { normalized, range } from '../../../src/engine/units/index.js'
+} from '../../engine/src/audio/index.js'
+import { normalized, range } from '../../engine/src/units/index.js'
 import { cli, processRun, root } from './process.js'
 
 const valley = 'packages/cli/examples/valley.audioGraph.yaml'

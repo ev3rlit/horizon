@@ -1,6 +1,6 @@
 import { FloatType } from 'three'
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js'
-import type { Image } from '../../src/reference/film'
+import type { Image } from '../../packages/reference/src/film'
 import { size } from './protocol'
 
 export function readCycles(bytes: Buffer): Image {

@@ -14,9 +14,9 @@ import {
   slide,
   space,
   stop,
-} from '../../../src/engine/physics/index.ts'
-import { quantity } from '../../../src/engine/units/index.ts'
-import { reviewer } from '../../../src/engine/review.ts'
+} from '../../../packages/engine/src/physics/index.ts'
+import { quantity } from '../../../packages/engine/src/units/index.ts'
+import { reviewer } from '../../../packages/engine/src/review.ts'
 
 export async function checkController({ page, panel, editor, time, summary, output }) {
   const deck = space('Deck', 'm')

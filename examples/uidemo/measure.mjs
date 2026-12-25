@@ -8,7 +8,7 @@ const files = [
   ...(await readdir(root + 'ui', { recursive: true })).map((path) => 'ui/' + path),
 ].filter((f) => /\.(?:tsx?|[cm]js|css)$/.test(f))
 const checks = /test\.|smoke\.mjs|measure\.mjs|scenarios\.ts/
-const core = '../../src/engine/ui/'
+const core = '../../packages/engine/src/ui/'
 const editor = (paths) => paths.map((path) => '../../packages/editor/' + path)
 const groups = {
   editor: editor([

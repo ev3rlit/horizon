@@ -1,9 +1,9 @@
 // Display-only development of a completed path render. The first-hit
 // coating modulates reflected radiance. It never tints visible emitters or
 // feeds changes back into the Monte Carlo estimator.
-import { pinhole } from '../../../../../src/reference/camera'
-import type { Image } from '../../../../../src/reference/film'
-import { at, dot, type Vec } from '../../../../../src/reference/math'
+import { pinhole } from '../../../../../packages/reference/src/camera'
+import type { Image } from '../../../../../packages/reference/src/film'
+import { at, dot, type Vec } from '../../../../../packages/reference/src/math'
 import { materials, type Station } from '../../../polar-relay/reference/instances'
 import { toSRGB } from './colour'
 import { atmosphere, display, rim } from './study'

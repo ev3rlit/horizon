@@ -49,8 +49,8 @@ import {
   type Effect,
   type Expression,
   type Game,
-} from '../../src/engine/composition/index.js'
-import { cooldown } from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/composition/index.js'
+import { cooldown } from '../../packages/engine/src/gameplay/index.js'
 
 export type Solution = { game: Game; options?: CompileOptions; reused?: boolean }
 export type Mutant = { game: unknown; options?: CompileOptions; stage: string; case?: string }

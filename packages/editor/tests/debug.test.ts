@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Editor } from '../src/model/editor'
-import { defineWorld } from '../../../src/engine/world'
+import { defineWorld } from '../../engine/src/world'
 import { defineWorkspace } from '../src/model/workspace'
-import { compileGame } from '../../../src/engine/composition/simulation'
+import { compileGame } from '../../engine/src/composition/simulation'
 import { gameCommand } from '../src/panels/game'
 import {
   ref,
@@ -19,8 +19,8 @@ import {
   field,
   payload,
   emit,
-} from '../../../src/engine/composition/dsl'
-import { integerInput } from '../../../src/engine/composition/argument'
+} from '../../engine/src/composition/dsl'
+import { integerInput } from '../../engine/src/composition/argument'
 import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import reference from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 function setup() {

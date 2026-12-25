@@ -15,7 +15,7 @@ Goalify나 별도 자동화를 시작하지 않는다. 한국어로 진행 상�
 | CLI 구현과 검사 | `packages/cli/` 아래에 소스, 전용 TypeScript 설정, 테스트, 입력 예제, 사용 가이드와 필요한 패키지 설정을 둔다. |
 | CLI 진행 기록 | `docs/features/verb-first-cli/progress.ko.md`를 만들고 갱신한다. 코어 인계가 필요하면 같은 문서에 정리한다. |
 | CLI 빌드와 측정 | `artifacts/cli/` 또는 실행별 임시 폴더를 쓴다. 루트 `dist/core`와 다른 세션의 산출물을 덮어쓰지 않는다. |
-| 코어 세션 소유 | `src/engine/`, `scripts/inspect-game.ts`, `scripts/core-package.mjs`, 스키마 원본과 생성물, 루트 패키지·잠금·빌드 설정, 기존 테스트·월드·작품, Studio와 코어 진행 기록은 읽기와 비교에 사용한다. |
+| 코어 세션 소유 | `packages/engine/src/`, `scripts/inspect-game.ts`, `scripts/core-package.mjs`, 스키마 원본과 생성물, 루트 패키지·잠금·빌드 설정, 기존 테스트·월드·작품, Studio와 코어 진행 기록은 읽기와 비교에 사용한다. |
 
 루트의 Node.js 도구와 설치된 의존성을 우선 사용한다. 현재 병렬 작업 중에는 루트 설치, 스키마 재생성, 코어 재패키징, 저장소 전체 포맷을 실행하지 않는다. CLI 전용 명령으로 동작을 확인하고 루트 `bin`과 CI 연결에 필요한 정확한 변경만 인계한다. 다른 세션의 프로세스나 브랜치에 개입하지 않는다. 별도 요청이 없으면 커밋·푸시·배포하지 않는다.
 
@@ -29,7 +29,7 @@ npm run -s game:inspect -- works/expedition.yaml --replay=works/expedition.repla
 npm run -s game:inspect -- works/expedition.compose.yaml --replay=works/expedition.replay.json --at=5s --trace
 ```
 
-[검사기](../../../scripts/inspect-game.ts)는 기존 동작을 비교하는 기준이다. [공개 합성 API](../../../src/engine/composition/index.ts), [선언 로더](../../../src/engine/authoring.ts), [게임 기능 등록](../../../works/library.ts), [오류 결과](../../../src/engine/result.ts)를 직접 사용한다. 기존 CLI를 자식 프로세스로 실행하고 텍스트를 다시 해석하는 방식은 비교 테스트에만 쓴다. 게임 규칙과 스키마, 시간 해석, 시뮬레이션 계산을 CLI에서 다시 구현하지 않는다.
+[검사기](../../../scripts/inspect-game.ts)는 기존 동작을 비교하는 기준이다. [공개 합성 API](../../../packages/engine/src/composition/index.ts), [선언 로더](../../../packages/engine/src/authoring.ts), [게임 기능 등록](../../../works/library.ts), [오류 결과](../../../packages/engine/src/result.ts)를 직접 사용한다. 기존 CLI를 자식 프로세스로 실행하고 텍스트를 다시 해석하는 방식은 비교 테스트에만 쓴다. 게임 규칙과 스키마, 시간 해석, 시뮬레이션 계산을 CLI에서 다시 구현하지 않는다.
 
 먼저 실제 프로세스 통합 테스트를 작성하고 아래 명령이 저장소 루트에서 동작하도록 구현한다. 이 경로는 새로 만들 CLI의 개발 진입점이다.
 

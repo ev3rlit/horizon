@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { clock, instant, rate } from '../src/engine/chrono'
-import { declarationWriter } from '../src/engine/authoring'
+import { clock, instant, rate } from '../packages/engine/src/chrono'
+import { declarationWriter } from '../packages/engine/src/authoring'
 import {
   bounds,
   component,
@@ -18,17 +18,17 @@ import {
   ok,
   ref,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   audioMeter,
   compileMeter,
   compileMotion,
   verticalBody,
   domainFeatures,
-} from '../src/engine/domains'
-import { languageTools } from '../src/engine/language'
-import { reviewer } from '../src/engine/review'
-import { compileScenarioResult, scenario } from '../src/engine/scenario'
+} from '../packages/engine/src/domains'
+import { languageTools } from '../packages/engine/src/language'
+import { reviewer } from '../packages/engine/src/review'
+import { compileScenarioResult, scenario } from '../packages/engine/src/scenario'
 import {
   atTick,
   bind,
@@ -42,8 +42,8 @@ import {
   signal,
   signals,
   wire,
-} from '../src/engine/signals'
-import { accelerationRange, normalized, quantity, range } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { accelerationRange, normalized, quantity, range } from '../packages/engine/src/units'
 
 const sound = cadence('sound', frequency(2)),
   physics = cadence('physics', frequency(60))

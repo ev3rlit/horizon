@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { stringify } from 'yaml'
-import { seconds } from '../../../src/engine/composition/index.js'
-import { inspector, readout, valueAt } from '../../../src/engine/inspection/index.js'
+import { seconds } from '../../engine/src/composition/index.js'
+import { inspector, readout, valueAt } from '../../engine/src/inspection/index.js'
 import {
   music,
   stem,
@@ -15,7 +15,7 @@ import {
   compileSoundtrack,
   compileSoundtrackResult,
   inspectSoundtrack,
-} from '../../../src/engine/audio/index.js'
+} from '../../engine/src/audio/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'

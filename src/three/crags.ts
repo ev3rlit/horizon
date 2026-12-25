@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
-import type { Boulder } from '../engine/rocks'
-import { hash } from '../engine/terrain'
+import type { Boulder } from '../../packages/engine/src/rocks'
+import { hash } from '../../packages/engine/src/terrain'
 
 // Packed uint16 coordinates, atlas UVs and a triangle index list. The source
 // object and its four size classes are packed by examples/studio/scripts/crags.mjs.

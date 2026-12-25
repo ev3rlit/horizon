@@ -61,7 +61,7 @@ const Dynamics = dynamics(
 
 ## Animation
 
-**현재 범위** — [Meridian의 보행 자세](../../examples/studio/meridian/light.wgsl)와 [카메라 보간](../../src/engine/time.ts)이 있다. 스켈레톤 애니메이션이나 클립을 공통 그래프로 조합하는 기능은 미확인이다.
+**현재 범위** — [Meridian의 보행 자세](../../examples/studio/meridian/light.wgsl)와 [카메라 보간](../../packages/engine/src/time.ts)이 있다. 스켈레톤 애니메이션이나 클립을 공통 그래프로 조합하는 기능은 미확인이다.
 
 이동 속도에 따라 대기·걷기·달리기 자세를 섞고 지면 높이와 경사에 맞춰 발의 위치를 보정한다.
 

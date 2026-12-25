@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
-import { marker, playhead, playWhen, compilePlayhead } from '../src/engine/animation'
+import { marker, playhead, playWhen, compilePlayhead } from '../packages/engine/src/animation'
 import {
   add,
   after,
@@ -47,7 +47,7 @@ import {
   when,
   type Output,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

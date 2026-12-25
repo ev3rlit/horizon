@@ -1,5 +1,5 @@
-import { Runtime, type PresentedFrame } from '../../../../src/engine/runtime'
-import type { World } from '../../../../src/engine/world'
+import { Runtime, type PresentedFrame } from '../../../engine/src/runtime'
+import type { World } from '../../../engine/src/world'
 import { generate } from '../../../../src/host/worker'
 import { StageGroup } from './stage'
 import { View } from './view'

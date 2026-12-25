@@ -1,16 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { setImmediate as yieldEvent } from 'node:timers/promises'
-import {
-  audioGraph,
-  bus,
-  control,
-  gain,
-  looping,
-  mix,
-  speaker,
-} from '../../../src/engine/audio/index.js'
-import { normalized } from '../../../src/engine/units/index.js'
+import { audioGraph, bus, control, gain, looping, mix, speaker } from '../../engine/src/audio/index.js'
+import { normalized } from '../../engine/src/units/index.js'
 import { createRegistry, execute, type Environment } from '../src/index.js'
 import { offlineAudio, type OfflineAudioHost } from '../src/audio.js'
 import { parseArgv, runCli } from '../src/cli.js'

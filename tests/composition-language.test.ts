@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 import { parse, stringify } from 'yaml'
-import * as expr from '../src/engine/composition'
+import * as expr from '../packages/engine/src/composition'
 import {
   component,
   compose,
@@ -13,10 +13,10 @@ import {
   library,
   refersTo,
   symbols,
-} from '../src/engine/composition'
-import { languageTools } from '../src/engine/language'
+} from '../packages/engine/src/composition'
+import { languageTools } from '../packages/engine/src/language'
 import { gameFeatures } from '../works/library'
-import { openCatalogs } from '../src/engine/game-data'
+import { openCatalogs } from '../packages/engine/src/game-data'
 
 const service = languageTools({ features: gameFeatures })
 function complete(sample: string, format: 'json' | 'yaml' = 'yaml', tools = service) {

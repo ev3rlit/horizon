@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import { texture, uniform, uv } from 'three/tsl'
-import { mipBytes } from '../../engine/texture-budget'
+import { mipBytes } from '../../../packages/engine/src/texture-budget'
 import { scanImages } from '../virtual/scan-images'
 import { scanResidency, type ScanTier } from '../virtual/scan-residency'
 import type { ScanDemand } from '../virtual/scan-budget'

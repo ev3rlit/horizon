@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import initial from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
-import { defineWorld } from '../../../src/engine/world'
+import { defineWorld } from '../../engine/src/world'
 import { checkpoint } from '../src/model/changes'
 import { defineWorkspace, arrange } from '../src/model/workspace'
 import { Editor } from '../src/model/editor'

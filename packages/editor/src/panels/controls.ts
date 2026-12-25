@@ -6,12 +6,12 @@ import {
   valueAt,
   removeReadout,
   replaceReadout,
-} from '../../../../src/engine/inspection'
-import { freeze } from '../../../../src/engine/declarations'
-import { compileGame } from '../../../../src/engine/composition/simulation'
-import { columnOf, isNumeric, type FieldDescription } from '../../../../src/engine/composition/model'
-import type { DataValue } from '../../../../src/engine/composition/schema'
-import { EngineFault, type SourcePath } from '../../../../src/engine/result'
+} from '../../../engine/src/inspection'
+import { freeze } from '../../../engine/src/declarations'
+import { compileGame } from '../../../engine/src/composition/simulation'
+import { columnOf, isNumeric, type FieldDescription } from '../../../engine/src/composition/model'
+import type { DataValue } from '../../../engine/src/composition/schema'
+import { EngineFault, type SourcePath } from '../../../engine/src/result'
 import { fields, reject, type DocumentState, type Property } from '../model/edit'
 import { parameters, getParameter, type Parameter } from '../model/parameters'
 import {

@@ -24,9 +24,9 @@ import {
   type Processor,
   type ProcessorNotice,
   type StructuralChange,
-} from '../src/engine/composition'
-import { AbilityRuntime, attributeSet, contribution, gameplay } from '../src/engine/gameplay'
-import { counter, metricProcessor } from '../src/engine/metrics'
+} from '../packages/engine/src/composition'
+import { AbilityRuntime, attributeSet, contribution, gameplay } from '../packages/engine/src/gameplay'
+import { counter, metricProcessor } from '../packages/engine/src/metrics'
 
 /** The same processor without its declared links. Every edit then links and
  * validates the whole game, which is the reference for an edit in place. */

@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { stringify } from 'yaml'
-import { declarationReader } from '../src/engine/authoring'
+import { declarationReader } from '../packages/engine/src/authoring'
 import {
   at,
   component,
@@ -21,9 +21,9 @@ import {
   seconds,
   when,
   type Result,
-} from '../src/engine/composition'
-import { sqliteStore } from '../src/engine/persistence/sqlite'
-import { asset, chunk, compileStreaming, grid, meters, streaming, type Chunk } from '../src/engine/streaming'
+} from '../packages/engine/src/composition'
+import { sqliteStore } from '../packages/engine/src/persistence/sqlite'
+import { asset, chunk, compileStreaming, grid, meters, streaming, type Chunk } from '../packages/engine/src/streaming'
 
 function value<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

@@ -28,7 +28,8 @@ try {
     },
   }
   await writeFile(join(root, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
-  for (const dir of ['dist/core', 'src/engine']) await cp(dir, join(root, dir), { recursive: true })
+  for (const dir of ['dist/core', 'packages/engine/src'])
+    await cp(dir, join(root, dir), { recursive: true })
   await cp('examples/studio/worlds', join(root, 'worlds'), { recursive: true })
   // Standalone renderer projects can have their own dependencies and caches.
   // Ship just the headless entry points supported by this package.
@@ -103,8 +104,8 @@ try {
             ['compile', 'core'],
             ['time', 'core'],
           ])
-          ctx.onResolve({ filter: /^\.\.\/(src\/)?engine\// }, ({ path }) => {
-            const module = path.split('/engine/')[1]
+          ctx.onResolve({ filter: /^(\.\.\/)+(packages\/)?engine\/src\// }, ({ path }) => {
+            const module = path.split('/engine/src/')[1]
             const entry = api.get(module) ?? api.get(module.split('/')[0])
             if (!entry) throw Error('Inspector requires a public subpath for ' + path)
             return { path: name + '/' + entry, external: true }

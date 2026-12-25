@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import { smoothstep, texture, uniform, vec2 } from 'three/tsl'
-import type { Ground } from '../engine/adaptive'
-import { surfaceAt } from '../engine/rocks'
+import type { Ground } from '../../packages/engine/src/adaptive'
+import { surfaceAt } from '../../packages/engine/src/rocks'
 
 // Height relative to the central triangle keeps centimetre resolution even
 // at a high elevation. The field covers the local alluvial terrace only.

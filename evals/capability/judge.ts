@@ -1,6 +1,6 @@
-import type { CompileOptions } from '../../src/engine/composition/index.js'
-import { asIssue } from '../../src/engine/result.js'
-import { compileTestsResult, type TestReport } from '../../src/engine/testing/index.js'
+import type { CompileOptions } from '../../packages/engine/src/composition/index.js'
+import { asIssue } from '../../packages/engine/src/result.js'
+import { compileTestsResult, type TestReport } from '../../packages/engine/src/testing/index.js'
 import type { Case, Pattern, Task } from './tasks.js'
 
 export type Verdict = {

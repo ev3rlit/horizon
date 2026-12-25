@@ -18,7 +18,7 @@ import {
   seconds,
   set,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import {
   bind,
   atTick,
@@ -29,8 +29,8 @@ import {
   remap,
   signal,
   signals,
-} from '../../../src/engine/signals/index.js'
-import { accelerationRange, normalized } from '../../../src/engine/units/index.js'
+} from '../../engine/src/signals/index.js'
+import { accelerationRange, normalized } from '../../engine/src/units/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'

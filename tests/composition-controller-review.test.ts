@@ -14,17 +14,17 @@ import {
   replaceObstacle,
   slide,
   space,
-} from '../src/engine/physics'
-import { quantity } from '../src/engine/units'
+} from '../packages/engine/src/physics'
+import { quantity } from '../packages/engine/src/units'
 import {
   controllerReviewSchema,
   controllerSummarySchema,
   movementSchema,
   reviewer,
   type ReviewRequest,
-} from '../src/engine/review'
-import { errorSchema } from '../src/engine/result'
-import { game } from '../src/engine/composition'
+} from '../packages/engine/src/review'
+import { errorSchema } from '../packages/engine/src/result'
+import { game } from '../packages/engine/src/composition'
 
 const room = space('Loft', 'm')
 const at = (x: number, z: number) => point(room, x, z)

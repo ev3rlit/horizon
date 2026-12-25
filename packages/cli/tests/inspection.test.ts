@@ -10,9 +10,9 @@ import {
   labels,
   readout,
   valueAt,
-} from '../../../src/engine/inspection/index.js'
-import { declarationSource } from '../../../src/engine/authoring.js'
-import type { SourcePath } from '../../../src/engine/result.js'
+} from '../../engine/src/inspection/index.js'
+import { declarationSource } from '../../engine/src/authoring.js'
+import type { SourcePath } from '../../engine/src/result.js'
 import { cli, processRun, root, scout } from './process.js'
 import { project } from './sessions.js'
 const file = 'packages/cli/examples/scout.inspector.yaml'

@@ -16,7 +16,7 @@ import {
   rule,
   set,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli, expedition } from './process.js'
 import { project } from './sessions.js'
 

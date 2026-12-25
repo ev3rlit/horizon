@@ -8,8 +8,8 @@ import {
   game,
   ref,
   referenceSchema,
-} from '../../../src/engine/composition/index.js'
-import { languageTools } from '../../../src/engine/language/index.js'
+} from '../../engine/src/composition/index.js'
+import { languageTools } from '../../engine/src/language/index.js'
 import { entityQuerySchema } from '../src/query.js'
 import { fragment, invokeFragment } from './fragments.js'
 const name = 'encounter.game.json'

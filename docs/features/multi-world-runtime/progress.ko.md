@@ -294,7 +294,7 @@
 
 ## 단계별 작업과 인수 상태
 
-[제안서 19~21장](proposal.ko.md)의 순서다. 구현은 [월드 모듈](../../../src/engine/worlds/index.ts), 사용법은 [공개 API](api.ko.md)에 있다. 아래 시험 열의 `기본`은 [multi-world.test.ts](../../../tests/multi-world.test.ts), 짧은 이름은 `tests/multi-world-이름.test.ts`, `.mjs`는 `tests/multi-world-이름.mjs`다. 각 행은 한 작업을 판정한다.
+[제안서 19~21장](proposal.ko.md)의 순서다. 구현은 [월드 모듈](../../../packages/engine/src/worlds/index.ts), 사용법은 [공개 API](api.ko.md)에 있다. 아래 시험 열의 `기본`은 [multi-world.test.ts](../../../tests/multi-world.test.ts), 짧은 이름은 `tests/multi-world-이름.test.ts`, `.mjs`는 `tests/multi-world-이름.mjs`다. 각 행은 한 작업을 판정한다.
 
 | 단계·번호 | 작업 | 결과와 구현 근거 | 시험 |
 | --- | --- | --- | --- |

@@ -10,7 +10,7 @@ import {
   event,
   ref,
   planExplanationSchema,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli, expedition } from './process.js'
 
 test('Every explain view accepts a positional declaration and the SDK unit ID, with generated source ranges', () => {

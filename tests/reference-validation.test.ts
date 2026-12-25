@@ -12,8 +12,8 @@ import {
   rmse,
 } from '../scripts/reference/metrics'
 import { record, sha256 } from '../scripts/reference/record'
-import { decodePfm } from '../src/reference/film'
-import { empty } from '../src/reference/fixtures'
+import { decodePfm } from '../packages/reference/src/film'
+import { empty } from '../packages/reference/src/fixtures'
 
 test('Only independent seeds count toward the two-sided confidence and relative error limits', () => {
   const flat = Array<number>(8).fill(1)

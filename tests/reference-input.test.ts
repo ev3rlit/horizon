@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PNG } from 'pngjs'
-import { pinhole } from '../src/reference/camera'
-import { decodePfm, encodePfm, Film, preview } from '../src/reference/film'
-import { empty, walkway } from '../src/reference/fixtures'
-import { black, dot, length, sub, unit } from '../src/reference/math'
-import { sampleKey, uniform } from '../src/reference/sampler'
-import { defineScene } from '../src/reference/scene'
+import { pinhole } from '../packages/reference/src/camera'
+import { decodePfm, encodePfm, Film, preview } from '../packages/reference/src/film'
+import { empty, walkway } from '../packages/reference/src/fixtures'
+import { black, dot, length, sub, unit } from '../packages/reference/src/math'
+import { sampleKey, uniform } from '../packages/reference/src/sampler'
+import { defineScene } from '../packages/reference/src/scene'
 
 test('Scene owns immutable input and reports the offending field or face', () => {
   const data = walkway().data

@@ -33,7 +33,7 @@ import {
   parallel,
   type EffectChange,
   type Output,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 const speed = ref('Cart', 'speed')
 const cart = entity(

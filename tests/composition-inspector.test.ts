@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declarationWriter, declarationSource } from '../src/engine/authoring'
-import { issue, ok, err, type Result, type SourcePath } from '../src/engine/composition'
+import { declarationWriter, declarationSource } from '../packages/engine/src/authoring'
+import { issue, ok, err, type Result, type SourcePath } from '../packages/engine/src/composition'
 import {
   inspector,
   inspectorResult,
@@ -15,7 +15,7 @@ import {
   fieldInspector,
   surfaceInspector,
   type Inspector,
-} from '../src/engine/inspection'
+} from '../packages/engine/src/inspection'
 import {
   compileSurface,
   surface,
@@ -24,8 +24,8 @@ import {
   lattice,
   axis,
   inspectSurface,
-} from '../src/engine/field'
-import { quantity } from '../src/engine/units'
+} from '../packages/engine/src/field'
+import { quantity } from '../packages/engine/src/units'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

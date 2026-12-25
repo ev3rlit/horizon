@@ -42,9 +42,17 @@ import {
   type Effect,
   type Output,
   type Result,
-} from '../src/engine/composition'
-import { ability, affords, cooldown, damage, ready, remainingTicks, spend } from '../src/engine/gameplay'
-import { lastSimulationTick } from '../src/engine/chrono/ticks'
+} from '../packages/engine/src/composition'
+import {
+  ability,
+  affords,
+  cooldown,
+  damage,
+  ready,
+  remainingTicks,
+  spend,
+} from '../packages/engine/src/gameplay'
+import { lastSimulationTick } from '../packages/engine/src/chrono/ticks'
 
 function read<T>(r: Result<T>): T {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declarationWriter, declarationSource } from '../src/engine/authoring'
+import { declarationWriter, declarationSource } from '../packages/engine/src/authoring'
 import {
   joint,
   offset,
@@ -21,9 +21,16 @@ import {
   constrainResult,
   type JointPose,
   type Constraint,
-} from '../src/engine/animation'
-import { seconds, err, ok, issue, type Result, type SourcePath } from '../src/engine/composition'
-import { quantity } from '../src/engine/units'
+} from '../packages/engine/src/animation'
+import {
+  seconds,
+  err,
+  ok,
+  issue,
+  type Result,
+  type SourcePath,
+} from '../packages/engine/src/composition'
+import { quantity } from '../packages/engine/src/units'
 
 function take<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

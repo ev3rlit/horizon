@@ -1,8 +1,8 @@
 import * as T from 'three/webgpu'
 import type { Layout } from './packed'
-import type { World } from '../../engine/world'
-import { belowTerrain, type Ground } from '../../engine/adaptive'
-import { surfaceAt } from '../../engine/rocks'
+import type { World } from '../../../packages/engine/src/world'
+import { belowTerrain, type Ground } from '../../../packages/engine/src/adaptive'
+import { surfaceAt } from '../../../packages/engine/src/rocks'
 
 type Scans = NonNullable<NonNullable<World['render']['virtualGeometry']>['scans']>
 type Transform = NonNullable<Scans['coastal_cliff_04']>

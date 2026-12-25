@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { navigation, projectMarker, presentation, confirmOnce } from '../src/engine/ui/index.js'
+import { navigation, projectMarker, presentation, confirmOnce } from '../packages/engine/src/ui/index.js'
 test('back consumes one exclusive surface, holds and focus belong to instances', () => {
   const n = navigation([
     { id: 'page', order: 1, input: 'normal' },

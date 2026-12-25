@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { seconds, type Result } from '../src/engine/composition'
+import { seconds, type Result } from '../packages/engine/src/composition'
 import {
   type LayerSample,
   compileVfx,
@@ -16,7 +16,7 @@ import {
   dust,
   parallel,
   replaceLayer,
-} from '../src/engine/vfx'
+} from '../packages/engine/src/vfx'
 
 const sample = <T>(r: Result<T>) => {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

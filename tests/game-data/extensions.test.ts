@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadCatalogs, type Declaration } from '../../src/engine/game-data/declaration';
+import { loadCatalogs, type Declaration } from '../../packages/engine/src/game-data/declaration';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const gameDataBin = path.join(repoRoot, 'artifacts/game-data', process.platform === 'win32' ? 'everlight-data.exe' : 'everlight-data');

@@ -5,7 +5,7 @@ import { judge } from '../evals/capability/judge.js'
 import { inspect, schedule, summarize, type RunRecord } from '../evals/capability/report.js'
 import { answers } from '../evals/capability/solutions.js'
 import { instructions, selectTasks, tasks } from '../evals/capability/tasks.js'
-import * as composition from '../src/engine/composition/index.js'
+import * as composition from '../packages/engine/src/composition/index.js'
 
 test('every evaluation task has a unique id and tested answers', () => {
   assert.equal(new Set(tasks.map((task) => task.id)).size, tasks.length)
@@ -115,7 +115,7 @@ test('codex transcripts separate cached input and flag network commands', () => 
         type: 'item.completed',
         item: {
           type: 'command_execution',
-          command: 'curl https://example.com && cat ./src/engine/result.ts src/absent.ts',
+          command: 'curl https://example.com && cat ./packages/engine/src/result.ts src/absent.ts',
           aggregated_output:
             "does not provide an export named 'boosts' does not provide an export named 'default'",
         },
@@ -124,9 +124,9 @@ test('codex transcripts separate cached input and flag network commands', () => 
     ),
   )
   assert.deepEqual(activity.tokens, { input: 3, cached: 7, output: 2 })
-  const found = inspect(activity, (path) => path === 'src/engine/result.ts')
+  const found = inspect(activity, (path) => path === 'packages/engine/src/result.ts')
   assert.equal(found.toolCalls, 1)
-  assert.deepEqual(found.files, ['src/engine/result.ts'])
+  assert.deepEqual(found.files, ['packages/engine/src/result.ts'])
   assert.deepEqual(found.missingApis, ['boosts'])
   assert.equal(found.network.length, 1)
   assert.equal(readCodex(lines({ type: 'turn.failed', error: { message: 'limit' } })).error, 'limit')

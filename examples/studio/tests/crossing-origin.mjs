@@ -53,7 +53,7 @@ await browserTest(
     report.device = await page.evaluate(
       async ({ gl, source }) => {
         const { ThreeRenderer } = await import('/src/three/renderer.ts')
-        const { Runtime, evaluate } = await import('/src/engine/index.ts')
+        const { Runtime, evaluate } = await import('/packages/engine/src/index.ts')
         const { generate } = await import('/src/host/worker.ts')
         const canvas = document.querySelector('canvas')
         const gpu = await ThreeRenderer.create(canvas, gl)

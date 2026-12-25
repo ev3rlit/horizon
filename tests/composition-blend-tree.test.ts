@@ -1,6 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { declarationReader, declarationSource, declarationWriter } from '../src/engine/authoring'
+import {
+  declarationReader,
+  declarationSource,
+  declarationWriter,
+} from '../packages/engine/src/authoring'
 import {
   blendAt,
   blendTree,
@@ -13,7 +17,7 @@ import {
   pingPong,
   keyframe,
   type Pose,
-} from '../src/engine/animation'
+} from '../packages/engine/src/animation'
 import {
   component,
   compileGameResult,
@@ -34,7 +38,7 @@ import {
   issue,
   type Result,
   type SourcePath,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   bind,
   inlet,
@@ -46,8 +50,8 @@ import {
   compileSignalsResult,
   type Signals,
   type Signal,
-} from '../src/engine/signals'
-import { range, quantity, convert, type Quantity } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { range, quantity, convert, type Quantity } from '../packages/engine/src/units'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { seconds } from '../../../src/engine/chrono/units'
+import { seconds } from '../../engine/src/chrono/units'
 import mountain from '../../../examples/studio/worlds/09-matterhorn.json' with { type: 'json' }
 import layered from '../../../examples/studio/worlds/08-romsdalen.json' with { type: 'json' }
-import { defineWorld } from '../../../src/engine/world'
-import { evaluate } from '../../../src/engine/time'
-import { Screen } from '../../../src/engine/ui'
+import { defineWorld } from '../../engine/src/world'
+import { evaluate } from '../../engine/src/time'
+import { Screen } from '../../engine/src/ui'
 import { planWorld, type WorldCommand } from '../src/model/edit'
 import { getParameter, shaderPaths } from '../src/model/parameters'
 import { uiDocument, reviseUI } from '../src/model/widgets'

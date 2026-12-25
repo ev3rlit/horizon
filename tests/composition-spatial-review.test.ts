@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declarationWriter } from '../src/engine/authoring'
-import { type Result } from '../src/engine/composition'
-import { axis, lattice, point, sample, scalarField, space } from '../src/engine/field'
-import { languageTools } from '../src/engine/language'
-import { reviewer } from '../src/engine/review'
+import { declarationWriter } from '../packages/engine/src/authoring'
+import { type Result } from '../packages/engine/src/composition'
+import { axis, lattice, point, sample, scalarField, space } from '../packages/engine/src/field'
+import { languageTools } from '../packages/engine/src/language'
+import { reviewer } from '../packages/engine/src/review'
 import { reviewSource } from '../works/review'
-import { celsius } from '../src/engine/units'
+import { celsius } from '../packages/engine/src/units'
 
 const ridge = space('Ridge', 'm')
 const sites = lattice(ridge, axis(-10, 10, 3), axis(0, 4, 2))

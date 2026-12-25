@@ -12,8 +12,8 @@ import {
   ref,
   seconds,
   when,
-} from '../../../src/engine/composition/index.js'
-import { compileTrials, seeds, trial, trials } from '../../../src/engine/trials/index.js'
+} from '../../engine/src/composition/index.js'
+import { compileTrials, seeds, trial, trials } from '../../engine/src/trials/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun } from './process.js'

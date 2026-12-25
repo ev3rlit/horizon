@@ -16,8 +16,8 @@ import {
   seconds,
   set,
   when,
-} from '../../../src/engine/composition/index.js'
-import { axis, lattice, space, scalarField } from '../../../src/engine/field/index.js'
+} from '../../engine/src/composition/index.js'
+import { axis, lattice, space, scalarField } from '../../engine/src/field/index.js'
 import {
   atTick,
   bind,
@@ -29,8 +29,8 @@ import {
   lookup,
   signal,
   signals,
-} from '../../../src/engine/signals/index.js'
-import { range } from '../../../src/engine/units/index.js'
+} from '../../engine/src/signals/index.js'
+import { range } from '../../engine/src/units/index.js'
 import { cli, processRun } from './process.js'
 import { project } from './sessions.js'
 const frame = space('Ridge', 'm')

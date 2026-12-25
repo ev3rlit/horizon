@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
-import { hash } from '../engine/terrain'
-import type { Tuft } from '../engine/meadow'
+import { hash } from '../../packages/engine/src/terrain'
+import type { Tuft } from '../../packages/engine/src/meadow'
 
 // No alpha test or crossed billboards. A leaf is a tapered bent ribbon.
 // UV stores palette variation and height along the blade for the shader.

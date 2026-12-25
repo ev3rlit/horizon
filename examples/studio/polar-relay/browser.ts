@@ -1,5 +1,5 @@
-import { add, scale, sub, unit, type Vec } from '../../../src/reference/math'
-import type { Camera } from '../../../src/reference/scene'
+import { add, scale, sub, unit, type Vec } from '../../../packages/reference/src/math'
+import type { Camera } from '../../../packages/reference/src/scene'
 import { lens, type Payload } from './scene'
 import { laySnow, trails, Steps, press, offset, type Step } from './snow'
 import { renderer } from './renderer'

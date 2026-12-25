@@ -11,7 +11,7 @@ import {
   game,
   compileGame,
   ref,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { opening } from './model-session.js'
 
 const Health = component('Health', {

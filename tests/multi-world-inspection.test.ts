@@ -10,9 +10,9 @@ import {
   increment,
   seconds,
   when,
-} from '../src/engine/composition'
-import { inherit, set } from '../src/engine/context'
-import { compileWorlds, compileWorldsResult } from '../src/engine/worlds'
+} from '../packages/engine/src/composition'
+import { inherit, set } from '../packages/engine/src/context'
+import { compileWorlds, compileWorldsResult } from '../packages/engine/src/worlds'
 
 const knight = game(
   entity(

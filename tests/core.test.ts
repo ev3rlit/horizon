@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { parseWorld, worldSchema } from '../src/engine/world'
-import { evaluate, Transport, FlyCamera, cameraAt } from '../src/engine/time'
-import { generate } from '../src/engine/architecture'
-import { decodeElevation } from '../src/engine/elevation'
-import { heightAt, noise, terrainMesh } from '../src/engine/terrain'
-import { setKey, timecode } from '../src/engine/shot'
+import { parseWorld, worldSchema } from '../packages/engine/src/world'
+import { evaluate, Transport, FlyCamera, cameraAt } from '../packages/engine/src/time'
+import { generate } from '../packages/engine/src/architecture'
+import { decodeElevation } from '../packages/engine/src/elevation'
+import { heightAt, noise, terrainMesh } from '../packages/engine/src/terrain'
+import { setKey, timecode } from '../packages/engine/src/shot'
 
 const worlds = readdirSync('examples/studio/worlds')
   .filter((x) => x.endsWith('.json'))
@@ -15,8 +15,8 @@ const world = worlds[0]
 const close = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) < e, a + ' vs ' + b)
 
 test('Core modules are independent from the desktop shell and graphics backend', () => {
-  for (const file of readdirSync('src/engine').filter((f) => f.endsWith('.ts'))) {
-    const code = readFileSync('src/engine/' + file, 'utf8')
+  for (const file of readdirSync('packages/engine/src').filter((f) => f.endsWith('.ts'))) {
+    const code = readFileSync('packages/engine/src/' + file, 'utf8')
     assert.doesNotMatch(code, /from ['"](?:three|react|electron|\.\.\/)/)
   }
 })
@@ -140,7 +140,7 @@ test('Rejected camera keys never corrupt the current timeline', () => {
   assert.deepEqual(track, world.camera)
 })
 
-import { quality, qualityMode, rasterSize } from '../src/engine/policy'
+import { quality, qualityMode, rasterSize } from '../packages/engine/src/policy'
 test('Quality presets leave source unchanged and respect raster limits', () => {
   const draft = quality(world, 'draft')
   assert.deepEqual(draft.render, {

@@ -11,7 +11,7 @@ import {
   scene,
   compose,
   override,
-} from '../src/engine/public'
+} from '../packages/engine/src/public'
 import { a, b, room, project } from './multi-world-declaration-fixture'
 
 test('pure, reusable component groups, explicit override, and shared vector schema', () => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compileGame } from '../../src/engine/composition/index.js'
+import { compileGame } from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   abilitySet,
@@ -11,7 +11,7 @@ import {
   impact,
   inspectAbility,
   spells as s,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 
 const body = attributeSet('Body', { id: 'Health', base: 20 }, { id: 'Armor', base: 3 })
 const crack = s.effect('Crack', s.change('Armor', -3), s.duration(s.seconds(2)))

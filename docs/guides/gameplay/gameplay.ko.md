@@ -4,7 +4,7 @@
 
 반복 시전, 중단 환불, 화상과 광역 폭발을 조합하려면 [불사조의 심판 작성하기](#불사조의-심판-작성하기)에서 시작하세요.
 
-누가 자원을 쓰는지, 어느 개체가 피해를 받는지, 언제 다시 쓸 수 있는지를 각각 지정합니다. `everlight-engine/gameplay`의 동기 함수는 [일반 효과](../../../src/engine/gameplay/ability.ts)를 조립합니다. 결과는 `game`에 그대로 저장되며 배포한 게임을 실행하는 데 게임플레이 등록소가 필요하지 않습니다.
+누가 자원을 쓰는지, 어느 개체가 피해를 받는지, 언제 다시 쓸 수 있는지를 각각 지정합니다. `everlight-engine/gameplay`의 동기 함수는 [일반 효과](../../../packages/engine/src/gameplay/ability.ts)를 조립합니다. 결과는 `game`에 그대로 저장되며 배포한 게임을 실행하는 데 게임플레이 등록소가 필요하지 않습니다.
 
 ## 발사와 다음 발사 사이
 
@@ -175,7 +175,7 @@ assert.equal(host.run.read(ref('Ranger', 'energy')), 2)
 host.run.dispose()
 ```
 
-[공개한 조각](../../../src/engine/gameplay/combat.ts)에서 `vitality(7)`과 `energyPool(5)`만 꺼내 자신의 개체에 붙일 수도 있습니다. 기본 휴식을 바꾸려면 사본에 `override(rule('rest', when(targeted(event('rest')), increment('energy', 1))))`를 합성합니다. `gameResult`나 `domainResult`는 `combatant`와 `strike`의 오류를 그대로 전달합니다. 여러 사용자가 접속할 때는 [허용된 명령](network.ko.md)만 공개하세요. 체력 변경, 방패 변경과 에너지 보충은 각각 권한을 정해야 합니다.
+[공개한 조각](../../../packages/engine/src/gameplay/combat.ts)에서 `vitality(7)`과 `energyPool(5)`만 꺼내 자신의 개체에 붙일 수도 있습니다. 기본 휴식을 바꾸려면 사본에 `override(rule('rest', when(targeted(event('rest')), increment('energy', 1))))`를 합성합니다. `gameResult`나 `domainResult`는 `combatant`와 `strike`의 오류를 그대로 전달합니다. 여러 사용자가 접속할 때는 [허용된 명령](network.ko.md)만 공개하세요. 체력 변경, 방패 변경과 에너지 보충은 각각 권한을 정해야 합니다.
 
 ## 독립적인 출처와 중단 가능한 시전
 

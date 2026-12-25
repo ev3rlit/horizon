@@ -25,7 +25,7 @@ import {
   relation,
   seconds,
   sine,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { localEnvironment } from '../src/node.js'
 import { parseArgv } from '../src/cli.js'

@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
-import { channel, clip, compileClip, keyframe, track } from '../../../src/engine/animation/index.js'
+import { channel, clip, compileClip, keyframe, track } from '../../engine/src/animation/index.js'
 import {
   game,
   component,
@@ -14,7 +14,7 @@ import {
   frequency,
   gameTime,
   seconds,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import {
   animate,
   atTick,
@@ -26,8 +26,8 @@ import {
   inlet,
   signal,
   signals,
-} from '../../../src/engine/signals/index.js'
-import { quantity, range } from '../../../src/engine/units/index.js'
+} from '../../engine/src/signals/index.js'
+import { quantity, range } from '../../engine/src/units/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { project } from './sessions.js'

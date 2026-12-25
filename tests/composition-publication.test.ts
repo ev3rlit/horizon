@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compileNetwork, network, replica, replicate, serverOnly } from '../src/engine/network'
+import { compileNetwork, network, replica, replicate, serverOnly } from '../packages/engine/src/network'
 import {
   atomic,
   boost,
@@ -25,7 +25,7 @@ import {
   when,
   type Publication,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function failure(r: Result<unknown>, code: string) {
   if (r.ok) assert.fail('expected ' + code)

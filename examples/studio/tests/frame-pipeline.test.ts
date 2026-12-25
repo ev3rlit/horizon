@@ -6,7 +6,7 @@ import { CameraHistory } from '../../../src/three/surface-buffer'
 import { GpuTimer, passTimings, renderWindow } from '../../../src/three/diagnostics'
 import { renderTo, present } from '../../../src/three/render-state'
 import { previewRaster, previewTargetBytes } from '../../../src/three/frame-budget'
-import { rasterSize } from '../../../src/engine/policy'
+import { rasterSize } from '../../../packages/engine/src/policy'
 
 test('preview capacity accounts for multisampling, half-float bloom and odd far-depth levels', () => {
   assert.deepEqual(previewTargetBytes(5, 3, 4), {

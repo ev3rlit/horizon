@@ -10,7 +10,7 @@ import {
   timecode,
   parseWorld,
   Transport,
-} from '../src/engine/index'
+} from '../packages/engine/src/index'
 
 test('Horizontal camera imports preserve the vertical projection and round trip', () => {
   assert.ok(Math.abs(verticalFov(90, 16 / 9) - 58.71550708558255) < 1e-10)
@@ -58,7 +58,7 @@ test('24 fps fixed steps reach the exact loop or stop boundary even at one hour'
 })
 
 test('Eight-kilometer render cells bound eye magnitude without accumulating drift', async () => {
-  const { originAxis, originCell } = await import('../src/engine/policy')
+  const { originAxis, originCell } = await import('../packages/engine/src/policy')
   const span = originCell / 2
   assert.equal(originAxis(0), 0)
   assert.equal(originAxis(-0.01), 0)

@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import type { Geometry } from '../engine/compile'
+import type { Geometry } from '../../packages/engine/src/compile'
 
 // A half-submerged triangle must keep its *original* three corners. Then
 // barycentric bed height agrees with the terrain along the entire shore.

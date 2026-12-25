@@ -13,9 +13,9 @@ import {
   grassCapacity,
   grassReach,
   type GrassSite,
-} from '../engine/sward'
-import type { Frame } from '../engine/time'
-import type { World } from '../engine/world'
+} from '../../packages/engine/src/sward'
+import type { Frame } from '../../packages/engine/src/time'
+import type { World } from '../../packages/engine/src/world'
 import { alpineHerbs, alpineStand, leafCurveDistance } from './alpine-herbs'
 import { fallenBlades } from './grass-litter'
 import { alpineTuft } from './foliage'

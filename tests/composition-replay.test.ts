@@ -41,8 +41,8 @@ import {
   when,
   type Decision,
   type Output,
-} from '../src/engine/composition'
-import { defineWorld } from '../src/engine/world'
+} from '../packages/engine/src/composition'
+import { defineWorld } from '../packages/engine/src/world'
 import valley from '../examples/studio/works/08-romsdalen'
 
 test('Relations resolve per ECS row, even when a target is declared later', () => {

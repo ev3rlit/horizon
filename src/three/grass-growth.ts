@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import { Fn, instanceIndex, storage } from 'three/tsl'
-import type { Frame } from '../engine/time'
+import type { Frame } from '../../packages/engine/src/time'
 import type { grassMaterial } from './grass-material'
 
 export type RootKernel = NonNullable<ReturnType<typeof grassMaterial>['kernel']>

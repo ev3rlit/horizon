@@ -11,9 +11,9 @@ import {
   speaker,
   compileAudioGraph,
   audioGraph,
-} from '../../../src/engine/audio/index.js'
-import { milliseconds } from '../../../src/engine/composition/index.js'
-import { normalized, quantity, range, sum } from '../../../src/engine/units/index.js'
+} from '../../engine/src/audio/index.js'
+import { milliseconds } from '../../engine/src/composition/index.js'
+import { normalized, quantity, range, sum } from '../../engine/src/units/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, root, processRun } from './process.js'

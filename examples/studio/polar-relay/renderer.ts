@@ -15,7 +15,7 @@ import {
   far,
 } from './scene'
 import { geometryCache } from './cache'
-import type { Camera } from '../../../src/reference/scene'
+import type { Camera } from '../../../packages/reference/src/scene'
 import vertex from './geometry.vert.glsl'
 import surface from './surface.frag.glsl'
 import develop from './develop.frag.glsl'

@@ -17,7 +17,7 @@ import {
   relationType,
   rule,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { opening } from './model-session.js'
 
 const Contains = relationType('Contains', [], [])

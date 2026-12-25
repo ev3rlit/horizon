@@ -24,7 +24,7 @@ import {
   restoreGameResult,
   cue,
   seconds,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli, processRun, root } from './process.js'
 import { pin, project } from './sessions.js'
 import { createRegistry, execute } from '../src/index.js'

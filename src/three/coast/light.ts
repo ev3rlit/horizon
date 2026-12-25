@@ -13,7 +13,7 @@ import {
   vec2,
   vec3,
 } from 'three/tsl'
-import type { World } from '../../engine/world'
+import type { World } from '../../../packages/engine/src/world'
 import type { PigmentNodes } from '../pigments'
 
 export type V3 = T.Node<'vec3'>

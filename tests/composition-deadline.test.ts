@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
-import { lastSimulationTick } from '../src/engine/chrono/ticks'
+import { lastSimulationTick } from '../packages/engine/src/chrono/ticks'
 import {
   add,
   after,
@@ -41,7 +41,7 @@ import {
   system,
   when,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

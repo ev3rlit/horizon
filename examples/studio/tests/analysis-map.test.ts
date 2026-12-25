@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chart, mapSource, relief } from '../app/topography'
 import { mapCell, describeCell, drainageLine } from '../app/analysis-map'
-import { finishRows } from '../../../src/engine/drainage'
+import { finishRows } from '../../../packages/engine/src/drainage'
 
 test('Switching diagnostic layers reuses the map samples and preserves relief pixels', () => {
   const side = 8

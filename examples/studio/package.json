@@ -11,6 +11,7 @@
     "test:deformation:demo": "cd ../.. && npm --prefix examples/studio run demo:deformation && node examples/studio/tests/deformation-demo.mjs",
     "test:deformation:meridian": "cd ../.. && node examples/studio/scripts/build-meridian.mjs artifacts/meridian-deformation.html && node examples/studio/tests/deformation-meridian.mjs",
     "reference:polar": "cd ../.. && node --import tsx examples/studio/scripts/reference/polar.ts",
+    "reference:polar:path": "cd ../.. && node --import tsx examples/studio/scripts/reference/polar/path.ts",
     "reference:polar:level": "cd ../.. && node --import tsx examples/studio/scripts/reference/polar/level.ts",
     "reference:polar:winter": "cd ../.. && node --import tsx examples/studio/scripts/reference/polar/level/winter.ts",
     "test:polar-level": "cd ../.. && node examples/studio/tests/reference-polar-level.mjs",

@@ -19,7 +19,7 @@ import {
   and,
   not,
   integerInput,
-} from '../src/engine/public'
+} from '../packages/engine/src/public'
 
 const attacker = world.ref('battle')
 const defender = world.ref('target')

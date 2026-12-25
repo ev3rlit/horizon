@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { Quaternion, Vector3 } from 'three'
-import { seconds } from '../src/engine/composition/index.ts'
-import { readElevation } from '../src/engine/elevation.ts'
-import { surface } from '../src/engine/field/index.ts'
-import { quantity } from '../src/engine/units/index.ts'
+import { seconds } from '../packages/engine/src/composition/index.ts'
+import { readElevation } from '../packages/engine/src/elevation.ts'
+import { surface } from '../packages/engine/src/field/index.ts'
+import { quantity } from '../packages/engine/src/units/index.ts'
 import {
   joint,
   skeleton,
@@ -20,7 +20,7 @@ import {
   keyframe,
   track,
   compileRig,
-} from '../src/engine/animation/index.ts'
+} from '../packages/engine/src/animation/index.ts'
 
 const m = (value) => quantity('m', value)
 const measure = (name, f) =>

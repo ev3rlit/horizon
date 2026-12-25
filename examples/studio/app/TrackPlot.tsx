@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { readCurve, type TrackPreview } from '../../../src/engine/animation/curve'
+import { readCurve, type TrackPreview } from '../../../packages/engine/src/animation/curve'
 import { format, SourceCurve } from './SourceCurve'
 
 type Props = { preview: TrackPreview; min: number; max: number; unit: string }

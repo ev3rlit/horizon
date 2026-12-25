@@ -1,5 +1,5 @@
-import { declarationSource } from '../../../../src/engine/authoring'
-import type { EngineIssue, SourcePath } from '../../../../src/engine/result'
+import { declarationSource } from '../../../engine/src/authoring'
+import type { EngineIssue, SourcePath } from '../../../engine/src/result'
 import type { Editor } from '../model/editor'
 import { planWorld } from '../model/edit'
 import { resolveForm } from './forms'

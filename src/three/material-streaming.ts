@@ -6,7 +6,7 @@ import {
   materialDemand,
   TextureBudget,
   type MaterialStreaming,
-} from '../engine/texture-budget'
+} from '../../packages/engine/src/texture-budget'
 import { scanMotion, scanResidency } from './virtual/scan-residency'
 import { imageOf, fitFields, payload, prepareMap, streamable } from './material-levels'
 import { detailSource } from './material-sources'

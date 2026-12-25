@@ -26,7 +26,7 @@ import {
   type Effect,
   type Output,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 type Node = Snapshot['flow']['nodes'][number]
 function find<T extends Node['kind']>(s: Snapshot, kind: T, index = 0): Extract<Node, { kind: T }> {

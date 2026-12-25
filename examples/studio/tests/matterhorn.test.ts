@@ -18,13 +18,13 @@ import {
   scatter,
   surfaceAt,
   terrainMesh,
-} from '../../../src/engine/index'
-import { readElevation } from '../../../src/engine/elevation'
-import { debrisFans, screeCover } from '../../../src/engine/scree'
-import { moraineHeight } from '../../../src/engine/moraine'
-import { trailAt, trailWear } from '../../../src/engine/trail'
-import { conifers, treeHabitat } from '../../../src/engine/woodland'
-import { plant } from '../../../src/engine/meadow'
+} from '../../../packages/engine/src/index'
+import { readElevation } from '../../../packages/engine/src/elevation'
+import { debrisFans, screeCover } from '../../../packages/engine/src/scree'
+import { moraineHeight } from '../../../packages/engine/src/moraine'
+import { trailAt, trailWear } from '../../../packages/engine/src/trail'
+import { conifers, treeHabitat } from '../../../packages/engine/src/woodland'
+import { plant } from '../../../packages/engine/src/meadow'
 import { gneissTile } from '../../../src/three/gneiss'
 import { gravelHeight } from '../../../src/three/gravel'
 import { spruceBatches } from '../../../src/three/spruce'

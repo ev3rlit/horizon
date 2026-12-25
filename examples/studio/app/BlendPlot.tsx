@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { readProfile, type BlendPreview } from '../../../src/engine/animation/profile'
-import { blendWithin } from '../../../src/engine/interval'
-import type { Unit } from '../../../src/engine/units'
+import { readProfile, type BlendPreview } from '../../../packages/engine/src/animation/profile'
+import { blendWithin } from '../../../packages/engine/src/interval'
+import type { Unit } from '../../../packages/engine/src/units'
 import { SourceCurve, format, fraction } from './SourceCurve'
 
 type Props = { preview: BlendPreview; unitLabel: (unit: Unit) => string }

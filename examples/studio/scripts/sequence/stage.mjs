@@ -45,7 +45,7 @@ export async function withStage(text, options, first, work) {
     const device = await page.evaluate(
       async ({ text, webgl, width, height, quality, first }) => {
         const { ThreeRenderer } = await import('/src/three/renderer.ts')
-        const { Runtime, parseWorld, serializeWorld } = await import('/src/engine/index.ts')
+        const { Runtime, parseWorld, serializeWorld } = await import('/packages/engine/src/index.ts')
         const { generate } = await import('/src/host/worker.ts')
         const canvas = document.querySelector('canvas')
         const renderer = await ThreeRenderer.create(canvas, webgl)

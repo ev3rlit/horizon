@@ -15,8 +15,8 @@ import {
   seconds,
   timeline,
   when,
-} from '../../../src/engine/composition/index.js'
-import { defineWorld } from '../../../src/engine/world.js'
+} from '../../engine/src/composition/index.js'
+import { defineWorld } from '../../engine/src/world.js'
 import { project } from './sessions.js'
 import { cli } from './process.js'
 import sky from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }

@@ -9,9 +9,9 @@ import { planImport, reviewKit } from '../src/panels/library'
 import { gameCommand } from '../src/panels/game'
 import { readControl, runButton } from '../src/panels/interaction'
 import { validateExample } from '../src/panels/candidates'
-import { attempt } from '../../../src/engine/result'
-import { ref } from '../../../src/engine/composition/dsl'
-import { defineWorld } from '../../../src/engine/world'
+import { attempt } from '../../engine/src/result'
+import { ref } from '../../engine/src/composition/dsl'
+import { defineWorld } from '../../engine/src/world'
 import world from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import layout from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import encounter from '../../../docs/features/entity-modeling-language/examples/character/encounter.game.json' with { type: 'json' }

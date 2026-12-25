@@ -6,9 +6,15 @@ import { DatabaseSync } from 'node:sqlite'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Result } from '../src/engine/composition'
-import { compileNetwork, networkResponse, remote, httpTransport, replica } from '../src/engine/network'
-import { sqliteStore } from '../src/engine/persistence/sqlite'
+import type { Result } from '../packages/engine/src/composition'
+import {
+  compileNetwork,
+  networkResponse,
+  remote,
+  httpTransport,
+  replica,
+} from '../packages/engine/src/network'
+import { sqliteStore } from '../packages/engine/src/persistence/sqlite'
 import { orders, balance, shipments } from './network-order'
 
 function value<T>(result: Result<T>) {

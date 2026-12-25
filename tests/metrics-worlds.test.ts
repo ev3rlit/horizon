@@ -10,11 +10,11 @@ import {
   seconds,
   when,
   type Processor,
-} from '../src/engine/composition'
-import { compileWorlds, diffWorlds, evaluateWorlds } from '../src/engine/worlds'
-import { nodeWorldPool } from '../src/engine/worlds/node'
-import { compileContexts } from '../src/engine/context'
-import { bindMetricContext, counter, metricProcessor } from '../src/engine/metrics'
+} from '../packages/engine/src/composition'
+import { compileWorlds, diffWorlds, evaluateWorlds } from '../packages/engine/src/worlds'
+import { nodeWorldPool } from '../packages/engine/src/worlds/node'
+import { compileContexts } from '../packages/engine/src/context'
+import { bindMetricContext, counter, metricProcessor } from '../packages/engine/src/metrics'
 
 const metrics = metricProcessor()
 const battle = game(

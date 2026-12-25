@@ -16,9 +16,9 @@ import {
   ref,
   set,
   when,
-} from '../src/engine/composition/index.js'
-import { compilePlayhead, playhead, playWhen, stopWhen } from '../src/engine/animation/index.js'
-import { sphere, sweep } from '../src/engine/domains/index.js'
+} from '../packages/engine/src/composition/index.js'
+import { compilePlayhead, playhead, playWhen, stopWhen } from '../packages/engine/src/animation/index.js'
+import { sphere, sweep } from '../packages/engine/src/domains/index.js'
 import {
   chunk,
   compileStreaming,
@@ -26,8 +26,8 @@ import {
   grid,
   meters,
   streaming,
-} from '../src/engine/streaming/index.js'
-import { memoryStore } from '../src/engine/persistence/index.js'
+} from '../packages/engine/src/streaming/index.js'
+import { memoryStore } from '../packages/engine/src/persistence/index.js'
 import {
   needs,
   plugin,
@@ -36,7 +36,7 @@ import {
   reads,
   registry,
   writes,
-} from '../src/engine/plugins/index.js'
+} from '../packages/engine/src/plugins/index.js'
 import {
   bind,
   cadence,
@@ -46,8 +46,8 @@ import {
   inlet,
   signal,
   signals,
-} from '../src/engine/signals/index.js'
-import { normalized, range } from '../src/engine/units/index.js'
+} from '../packages/engine/src/signals/index.js'
+import { normalized, range } from '../packages/engine/src/units/index.js'
 
 test('signals preserve independent inherited field addresses, ranges and read-only status', () => {
   const clock = cadence('tick', frequency(2))

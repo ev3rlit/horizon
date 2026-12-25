@@ -13,9 +13,9 @@ import {
   mesh,
   scene,
   texture,
-} from '../../src/engine/scene'
-import { box, disc, model, plane, polyhedron, rotate, sphere } from '../../src/engine/modeling'
-import { orthographic } from '../../src/engine/projection'
+} from '../../packages/engine/src/scene'
+import { box, disc, model, plane, polyhedron, rotate, sphere } from '../../packages/engine/src/modeling'
+import { orthographic } from '../../packages/engine/src/projection'
 import { forest } from './forest'
 import { fox, monsters, wing } from './models'
 import { foxX, foxZ, heading, plan } from './rules'

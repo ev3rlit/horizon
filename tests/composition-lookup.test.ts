@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { stringify, parse } from 'yaml'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
 import {
   compileGame,
   compileGameResult,
@@ -21,8 +21,8 @@ import {
   set,
   when,
   type Result,
-} from '../src/engine/composition'
-import { axis, lattice, scalarField, space } from '../src/engine/field'
+} from '../packages/engine/src/composition'
+import { axis, lattice, scalarField, space } from '../packages/engine/src/field'
 import {
   atTick,
   bind,
@@ -38,9 +38,9 @@ import {
   signal,
   signals,
   type Signal,
-} from '../src/engine/signals'
-import { languageTools } from '../src/engine/language'
-import { quantity, range, normalized } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { languageTools } from '../packages/engine/src/language'
+import { quantity, range, normalized } from '../packages/engine/src/units'
 
 function value<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

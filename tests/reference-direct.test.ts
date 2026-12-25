@@ -1,13 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bvh } from '../src/reference/bvh'
-import { empty } from '../src/reference/fixtures'
-import { trace, counters, type Mode } from '../src/reference/integrator'
-import { emitterPdf, solidAnglePdf } from '../src/reference/lights'
-import { black, type Ray, type Vec } from '../src/reference/math'
-import { sampleKey } from '../src/reference/sampler'
-import { defineScene, type Scene, type SceneInput } from '../src/reference/scene'
-import { chooseLight, spatialLights } from '../src/reference/spatial'
+import { bvh } from '../packages/reference/src/bvh'
+import { empty } from '../packages/reference/src/fixtures'
+import { trace, counters, type Mode } from '../packages/reference/src/integrator'
+import { emitterPdf, solidAnglePdf } from '../packages/reference/src/lights'
+import { black, type Ray, type Vec } from '../packages/reference/src/math'
+import { sampleKey } from '../packages/reference/src/sampler'
+import { defineScene, type Scene, type SceneInput } from '../packages/reference/src/scene'
+import { chooseLight, spatialLights } from '../packages/reference/src/spatial'
 
 const floor: SceneInput = {
   ...empty().data,

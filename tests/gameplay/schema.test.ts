@@ -2,7 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Ajv2020 } from 'ajv/dist/2020.js'
-import { DefinitionRegistry, tag, extensionId, spells as s } from '../../src/engine/gameplay/index.js'
+import {
+  DefinitionRegistry,
+  tag,
+  extensionId,
+  spells as s,
+} from '../../packages/engine/src/gameplay/index.js'
 const schema = JSON.parse(
   readFileSync(new URL('../../docs/schemas/gameplay/definition.schema.json', import.meta.url), 'utf8'),
 )

@@ -86,9 +86,9 @@ AI, Studio, CLI, TypeScript 도구는 같은 편집 연산을 사용한다. AI �
 
 | 현재 코드 | 추가로 검토할 부분 |
 | --- | --- |
-| [기능 등록과 입력 스키마](../../../src/engine/composition/library.ts), [CLI 조회](../../../scripts/inspect-game.ts) | 호환성, 비용과 편집 가능 범위까지 필요한 기능만 검색할 수 있는가? |
-| [JSON과 YAML 선언 읽기](../../../src/engine/authoring.ts) | 중복 키나 잘린 입력을 처리하면서 완성된 연산만 준비할 수 있는가? |
-| [형상 의존성과 변경 판정](../../../src/engine/compile.ts), [월드 교체](../../../src/engine/runtime.ts) | 변경된 부분만 준비한 뒤 기존 실행 상태를 유지하며 안전하게 교체할 수 있는가? |
+| [기능 등록과 입력 스키마](../../../packages/engine/src/composition/library.ts), [CLI 조회](../../../scripts/inspect-game.ts) | 호환성, 비용과 편집 가능 범위까지 필요한 기능만 검색할 수 있는가? |
+| [JSON과 YAML 선언 읽기](../../../packages/engine/src/authoring.ts) | 중복 키나 잘린 입력을 처리하면서 완성된 연산만 준비할 수 있는가? |
+| [형상 의존성과 변경 판정](../../../packages/engine/src/compile.ts), [월드 교체](../../../packages/engine/src/runtime.ts) | 변경된 부분만 준비한 뒤 기존 실행 상태를 유지하며 안전하게 교체할 수 있는가? |
 | [Studio 편집 충돌 처리](../../../examples/studio/app/drafts.ts), [실행 취소와 재실행](../../../examples/studio/app/history.ts) | 사람과 AI가 같은 대상을 동시에 수정할 때 변경 그룹의 소유권과 충돌을 어떻게 표시할 것인가? |
 
 ## 검증할 가설

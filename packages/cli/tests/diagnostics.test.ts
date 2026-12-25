@@ -24,7 +24,7 @@ import {
   when,
   compileGame,
   issue,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli, processRun } from './process.js'
 import { pin, project } from './sessions.js'
 

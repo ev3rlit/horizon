@@ -14,8 +14,8 @@ import {
   type Group,
   type Instance,
 } from '../../../../polar-relay/scene'
-import { add, sub, scale, type Vec } from '../../../../../../src/reference/math'
-import type { Triangle } from '../../../../../../src/reference/scene'
+import { add, sub, scale, type Vec } from '../../../../../../packages/reference/src/math'
+import type { Triangle } from '../../../../../../packages/reference/src/scene'
 import { out } from '../render'
 import { input, type production } from './prepare'
 import { sha256 } from '../../../../../../scripts/reference/record'

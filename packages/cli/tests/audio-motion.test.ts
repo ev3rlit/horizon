@@ -8,10 +8,10 @@ import {
   compileMotion,
   compileMotionResult,
   verticalBody,
-} from '../../../src/engine/domains/index.js'
-import { frequency, game, compileGame } from '../../../src/engine/composition/index.js'
-import { cadence } from '../../../src/engine/signals/index.js'
-import { quantity, per, accelerationRange } from '../../../src/engine/units/index.js'
+} from '../../engine/src/domains/index.js'
+import { frequency, game, compileGame } from '../../engine/src/composition/index.js'
+import { cadence } from '../../engine/src/signals/index.js'
+import { quantity, per, accelerationRange } from '../../engine/src/units/index.js'
 import { cli, root, processRun } from './process.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { localEnvironment } from '../src/node.js'

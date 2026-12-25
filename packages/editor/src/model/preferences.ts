@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { attempt } from '../../../../src/engine/result'
+import { attempt } from '../../../engine/src/result'
 const format = z.strictObject({
   kind: z.literal('everlight.preferences'),
   version: z.literal(1),

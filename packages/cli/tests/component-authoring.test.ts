@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { parse } from 'yaml'
 import { z } from 'zod'
-import { compileTrack, sampleTrack } from '../../../src/engine/animation/index.js'
+import { compileTrack, sampleTrack } from '../../engine/src/animation/index.js'
 import {
   gameSchema,
   above,
@@ -23,10 +23,10 @@ import {
   ref,
   set,
   when,
-} from '../../../src/engine/composition/index.js'
-import { compileMotion, floorAt, verticalBody, withFloor } from '../../../src/engine/domains/index.js'
-import { cadence } from '../../../src/engine/signals/index.js'
-import { quantity, range } from '../../../src/engine/units/index.js'
+} from '../../engine/src/composition/index.js'
+import { compileMotion, floorAt, verticalBody, withFloor } from '../../engine/src/domains/index.js'
+import { cadence } from '../../engine/src/signals/index.js'
+import { quantity, range } from '../../engine/src/units/index.js'
 import { createRegistry, execute, operationSchema, operation } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { project } from './sessions.js'

@@ -1,11 +1,11 @@
-import { set, inherit, type ContextChange } from '../../src/engine/context/index.js'
-import { overlay } from '../../src/game-ui/canvas.js'
+import { set, inherit, type ContextChange } from '../../packages/engine/src/context/index.js'
+import { overlay } from '../../packages/game-ui/src/canvas.js'
 import {
   browserMedia,
   missingGlyphs,
   type MediaEvent,
   type MediaSource,
-} from '../../src/game-ui/media.js'
+} from '../../packages/game-ui/src/media.js'
 import { openInventory, type InventoryView } from './inventory.js'
 import { ids, locales, screens, type ViewId } from './declaration.js'
 import { swordImage } from './sword.js'

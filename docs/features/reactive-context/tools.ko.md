@@ -1,6 +1,6 @@
 # CLI와 편집기에서 같은 미리보기 검사하기
 
-[SDK 예제](api.ko.md) · [세 언어 실행 예제](../../../examples/reactive-context/README.md) · [도구 서비스](../../../src/engine/context-tools/index.ts) · [CLI 등록](../../../packages/cli/src/context-tools.ts) · [편집기 패널](../../../packages/editor/src/ui/ContextPanel.tsx)
+[SDK 예제](api.ko.md) · [세 언어 실행 예제](../../../examples/reactive-context/README.md) · [도구 서비스](../../../packages/engine/src/context-tools/index.ts) · [CLI 등록](../../../packages/cli/src/context-tools.ts) · [편집기 패널](../../../packages/editor/src/ui/ContextPanel.tsx)
 
 각 도구는 [인벤토리 문서](../../../examples/reactive-context/workbench.ts)를 독립된 사본으로 연다. `version`은 형식 번호, `revision`은 편집 버전이다. 원문의 `sourceRevision`과 번역 카탈로그의 `revision`은 별도로 검사한다. 도구가 보는 수량 2는 문서를 만들 때 기록한 표본이다. 실제 게임에 연결된 수량 조작은 [실행 예제](../../../examples/reactive-context/inventory.ts)에서 한다.
 

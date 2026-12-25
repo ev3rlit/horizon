@@ -13,7 +13,7 @@ import {
   compile,
   geometryKeys,
   changedParts,
-} from '../../../src/engine/index'
+} from '../../../packages/engine/src/index'
 import { sceneKey } from '../../../src/three/scene-key'
 import { waterGrid } from '../../../src/three/water-grid'
 

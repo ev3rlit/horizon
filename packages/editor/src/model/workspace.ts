@@ -1,4 +1,4 @@
-import { sameData } from '../../../../src/engine/declarations'
+import { sameData } from '../../../engine/src/declarations'
 // The CLI workspace subpath is not installed in this checkout. Keep the
 // dependency here so a packaged browser export can replace this source import.
 export {

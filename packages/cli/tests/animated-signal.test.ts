@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
 import { z } from 'zod'
-import { keyframe, pingPong, track, smoothStep } from '../../../src/engine/animation/index.js'
+import { keyframe, pingPong, track, smoothStep } from '../../engine/src/animation/index.js'
 import {
   game,
   gameTime,
@@ -13,8 +13,8 @@ import {
   derive,
   seconds,
   frequency,
-} from '../../../src/engine/composition/index.js'
-import { compileMotion, floorAt, verticalBody, withFloor } from '../../../src/engine/domains/index.js'
+} from '../../engine/src/composition/index.js'
+import { compileMotion, floorAt, verticalBody, withFloor } from '../../engine/src/domains/index.js'
 import {
   cadence,
   atTick,
@@ -24,8 +24,8 @@ import {
   animate,
   expose,
   compileSignals,
-} from '../../../src/engine/signals/index.js'
-import { quantity, range, convert, accelerationRange } from '../../../src/engine/units/index.js'
+} from '../../engine/src/signals/index.js'
+import { quantity, range, convert, accelerationRange } from '../../engine/src/units/index.js'
 import { cli, processRun, root } from './process.js'
 import { project } from './sessions.js'
 

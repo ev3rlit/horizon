@@ -16,14 +16,14 @@ import {
   restoreGame,
   type Game,
   type Processor,
-} from '../../src/engine/composition/index.js'
+} from '../../packages/engine/src/composition/index.js'
 import {
   gameplay,
   AbilityRuntime,
   attributeSet,
   contribution,
   type OperationDiagnostic,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 
 const ledger: Game = {
   version: 1,

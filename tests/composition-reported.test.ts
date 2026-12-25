@@ -49,10 +49,19 @@ import {
   type EngineIssue,
   type Output,
   type Result,
-} from '../src/engine/composition'
-import { spend } from '../src/engine/gameplay'
-import { needs, reads, plugin, plugins, provides, raises, registry, emits } from '../src/engine/plugins'
-import { declarationSource } from '../src/engine/authoring'
+} from '../packages/engine/src/composition'
+import { spend } from '../packages/engine/src/gameplay'
+import {
+  needs,
+  reads,
+  plugin,
+  plugins,
+  provides,
+  raises,
+  registry,
+  emits,
+} from '../packages/engine/src/plugins'
+import { declarationSource } from '../packages/engine/src/authoring'
 
 function read<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

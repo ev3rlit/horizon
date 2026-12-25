@@ -9,8 +9,8 @@ import {
   space,
   type FieldPlan,
   type Readings,
-} from '../src/engine/field'
-import { type Result } from '../src/engine/composition'
+} from '../packages/engine/src/field'
+import { type Result } from '../packages/engine/src/composition'
 
 const ridge = space('Ridge', 'm')
 const sites = lattice(ridge, axis(-10, 10, 3), axis(0, 4, 2))

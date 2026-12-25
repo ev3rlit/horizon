@@ -1,7 +1,7 @@
 import { SlidersHorizontal } from 'lucide-react'
-import { percent, seconds } from '../../../src/engine/composition/dsl'
-import type { GameGraph } from '../../../src/engine/composition/plan'
-import type { Effect, Game, Rule, Trigger } from '../../../src/engine/composition/schema'
+import { percent, seconds } from '../../../packages/engine/src/composition/dsl'
+import type { GameGraph } from '../../../packages/engine/src/composition/plan'
+import type { Effect, Game, Rule, Trigger } from '../../../packages/engine/src/composition/schema'
 import type { Studio } from './controller'
 import { Numeric } from './Numeric'
 

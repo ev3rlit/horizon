@@ -6,15 +6,7 @@ import test from 'node:test'
 import { stringify } from 'yaml'
 import { z } from 'zod'
 import { createRegistry, execute, operation, type Environment, type Command } from '../src/index.js'
-import {
-  game,
-  entity,
-  fail,
-  component,
-  at,
-  seconds,
-  when,
-} from '../../../src/engine/composition/index.js'
+import { game, entity, fail, component, at, seconds, when } from '../../engine/src/composition/index.js'
 import { repositoryEnvironment } from './repository.js'
 import { cli, expedition, root, processRun, replay, scout } from './process.js'
 import { project } from './sessions.js'

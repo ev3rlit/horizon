@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { parse } from 'yaml'
 import { z } from 'zod'
-import { compileBlendTree, inspectBlendTree } from '../../../src/engine/animation/index.js'
+import { compileBlendTree, inspectBlendTree } from '../../engine/src/animation/index.js'
 import { reviewSource } from '../../../works/review.js'
 import { cli, root } from './process.js'
 

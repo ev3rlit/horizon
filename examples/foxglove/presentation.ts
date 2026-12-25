@@ -1,11 +1,18 @@
-import { channel, clip, compileClip, keyframe, track } from '../../src/engine/animation'
-import { seconds } from '../../src/engine/chrono/units'
-import { ref } from '../../src/engine/composition/dsl'
-import { EngineFault } from '../../src/engine/result'
-import { bindings } from '../../src/engine/ui/bindings'
-import { readUI, stateValue } from '../../src/engine/ui/schema'
-import { quantity } from '../../src/engine/units'
-import { appearance, compileVfx, particles, stationary, vfx, type VfxPlan } from '../../src/engine/vfx'
+import { channel, clip, compileClip, keyframe, track } from '../../packages/engine/src/animation'
+import { seconds } from '../../packages/engine/src/chrono/units'
+import { ref } from '../../packages/engine/src/composition/dsl'
+import { EngineFault } from '../../packages/engine/src/result'
+import { bindings } from '../../packages/engine/src/ui/bindings'
+import { readUI, stateValue } from '../../packages/engine/src/ui/schema'
+import { quantity } from '../../packages/engine/src/units'
+import {
+  appearance,
+  compileVfx,
+  particles,
+  stationary,
+  vfx,
+  type VfxPlan,
+} from '../../packages/engine/src/vfx'
 import type { Run, Effect } from './game'
 import { plan } from './rules'
 

@@ -11,8 +11,8 @@ import {
   ref,
   seconds,
   when,
-} from '../src/engine/composition'
-import { compileWorlds, diffWorlds } from '../src/engine/worlds'
+} from '../packages/engine/src/composition'
+import { compileWorlds, diffWorlds } from '../packages/engine/src/worlds'
 
 const rules = game(
   entity(

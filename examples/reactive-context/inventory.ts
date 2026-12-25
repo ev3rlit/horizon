@@ -1,14 +1,14 @@
 import { z } from 'zod'
-import { compileGame, records, rows as r } from '../../src/engine/composition/index.js'
+import { compileGame, records, rows as r } from '../../packages/engine/src/composition/index.js'
 import {
   compileContexts,
   set,
   transitions,
   type ContextScope,
   type TransitionHost,
-} from '../../src/engine/context/index.js'
-import { Screen, bindScreen, type Presentation } from '../../src/engine/ui/index.js'
-import { EngineFault } from '../../src/engine/result.js'
+} from '../../packages/engine/src/context/index.js'
+import { Screen, bindScreen, type Presentation } from '../../packages/engine/src/ui/index.js'
+import { EngineFault } from '../../packages/engine/src/result.js'
 import {
   book,
   ids,

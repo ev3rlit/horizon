@@ -32,7 +32,7 @@ npm --version
 | 어떤 파일이 제품에 들어가는가? | 루트 `package.json` → `scripts/package.mjs` → `scripts/standalone.mjs`. ASAR 복사 목록과 CSP 검사, 에디터 독립 dist, 워커와 정적 자산 경로를 확인한다. |
 | 누가 디스크에 쓰는가? | `desktop/preload.cjs`, `desktop/files.cjs`, main의 IPC 처리. 기존 JSON 전용 검사와 1 MiB 제한, 임시 파일 작성·동기화·교체를 구분한다. |
 | 문서가 언제 저장된 것으로 표시되는가? | `packages/editor/src/App.tsx`의 saveWorld, saveBoard, beforeunload, KeyS와 `host/source.ts`의 decode를 추적한다. 다운로드 요청 후 setSaved가 호출되는 흐름을 확인한다. |
-| 무엇을 재사용하는가? | `packages/editor/src/model/`의 editor, commands, registry, workspace, package와 `src/engine/authoring`, `src/engine/result`, `packages/cli/src/`의 기존 선언·진단·명령 계약을 확인한다. |
+| 무엇을 재사용하는가? | `packages/editor/src/model/`의 editor, commands, registry, workspace, package와 `packages/engine/src/authoring`, `packages/engine/src/result`, `packages/cli/src/`의 기존 선언·진단·명령 계약을 확인한다. |
 | 어떤 시험이 실제 실행을 증명하는가? | `packages/editor/tests/roundtrip.mjs`의 브라우저 조작, `tests/launch.mjs`의 Electron 실행, `tests/desktop.mjs`의 패키지 확인, `examples/studio/tests/standalone.mjs`의 독립 실행 경로를 읽는다. |
 
 ## 3. 공통 시험 프로젝트

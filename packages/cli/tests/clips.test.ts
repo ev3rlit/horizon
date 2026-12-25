@@ -11,9 +11,9 @@ import {
   keyframe,
   pingPong,
   track,
-} from '../../../src/engine/animation/index.js'
-import { seconds } from '../../../src/engine/composition/index.js'
-import { quantity } from '../../../src/engine/units/index.js'
+} from '../../engine/src/animation/index.js'
+import { seconds } from '../../engine/src/composition/index.js'
+import { quantity } from '../../engine/src/units/index.js'
 import { reviewSource } from '../../../works/review.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'

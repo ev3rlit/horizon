@@ -26,7 +26,7 @@ import {
 import { resolveBinding } from '../panels/interaction'
 import { selectKit } from '../panels/library'
 import { saveJSON } from './Review'
-import { asIssue, type EngineIssue } from '../../../../src/engine/result'
+import { asIssue, type EngineIssue } from '../../../engine/src/result'
 import { Composer, newDesign, palette, type Edit } from '../panels/composer'
 import { type PanelDefinition } from '../panels/definition'
 import { validateExample } from '../panels/candidates'

@@ -6,7 +6,7 @@ Brimvík에서 **136MiB**로 설정하면 고해상도 상시 로드에 비해 �
 
 ## 적용 범위
 
-[코어](../../../../src/engine/texture-budget.ts)가 어떤 맵을 먼저 올릴지 결정하고 [렌더러](../../../../src/three/virtual/scan-budget.ts)가 요청 취소, 업로드, 혼합과 해제를 처리한다. 월드의 `render.virtualGeometry.textureBudgetMiB`는 **장면 하나의 스캔 재질**에 적용한다. 해안은 136MiB, 마터호른 고갯길 예측 모드는 256MiB로 설정했다. 현재는 속성을 생략하면 자동 설정을 사용한다. 기존 고해상도 고정 방식은 `render.materialStreaming`을 `false`로 지정한다. [일반 재질까지 포함한 후속 비교](material-streaming.ko.md)를 참고한다. 플레이어에서 **I**를 눌러 예산과 예약량을 볼 수 있다.
+[코어](../../../../packages/engine/src/texture-budget.ts)가 어떤 맵을 먼저 올릴지 결정하고 [렌더러](../../../../src/three/virtual/scan-budget.ts)가 요청 취소, 업로드, 혼합과 해제를 처리한다. 월드의 `render.virtualGeometry.textureBudgetMiB`는 **장면 하나의 스캔 재질**에 적용한다. 해안은 136MiB, 마터호른 고갯길 예측 모드는 256MiB로 설정했다. 현재는 속성을 생략하면 자동 설정을 사용한다. 기존 고해상도 고정 방식은 `render.materialStreaming`을 `false`로 지정한다. [일반 재질까지 포함한 후속 비교](material-streaming.ko.md)를 참고한다. 플레이어에서 **I**를 눌러 예산과 예약량을 볼 수 있다.
 
 - 같은 원본을 공유하는 여러 배치의 요청을 합치고 현재 화면 수요를 예측 수요보다 우선한다. 예약 중인 맵의 우선순위를 15% 높여 비슷한 크기의 바위끼리 자주 교체되는 현상을 줄인다.
 - 해안은 5종의 256² 색상·법선·ARM 맵을 약 5MiB에 유지한다. 화면상 예상 크기가 210px 이상이면 원본을 요청하고 160px 아래에서 내린다. 반사에만 보이는 배치는 절반의 가중치를 준다. 원본 한 세트는 16MiB 또는 48MiB다.

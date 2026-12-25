@@ -1,4 +1,4 @@
-import { EngineFault, issue, type EngineIssue, type Result } from '../../../../src/engine/result'
+import { EngineFault, issue, type EngineIssue, type Result } from '../../../engine/src/result'
 import type { Personal } from '../model/personal'
 
 export interface FileEntry {

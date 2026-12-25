@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { defineWorld } from '../../../src/engine/world'
+import { defineWorld } from '../../engine/src/world'
 import { defineWorkspace, arrange } from '../src/model/workspace'
 import { Editor } from '../src/model/editor'
 import { quickChoices, splitCommand } from '../src/model/palette'

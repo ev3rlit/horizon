@@ -2,10 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { stringify, parse } from 'yaml'
 import { z } from 'zod'
-import { clock, instant } from '../src/engine/chrono'
-import { compileScenarioResult, cueAt, cuesFrom, scenario } from '../src/engine/scenario'
-import { openCatalogs, rows } from '../src/engine/game-data'
-import { domain, command, compileDomainResult } from '../src/engine/domains'
+import { clock, instant } from '../packages/engine/src/chrono'
+import { compileScenarioResult, cueAt, cuesFrom, scenario } from '../packages/engine/src/scenario'
+import { openCatalogs, rows } from '../packages/engine/src/game-data'
+import { domain, command, compileDomainResult } from '../packages/engine/src/domains'
 import {
   compileNetwork,
   compileNetworkResult,
@@ -13,9 +13,9 @@ import {
   replicate,
   clientInput,
   serverOnly,
-} from '../src/engine/network'
-import { memoryStore } from '../src/engine/persistence'
-import { compileStreaming, chunk, grid, streaming, meters } from '../src/engine/streaming'
+} from '../packages/engine/src/network'
+import { memoryStore } from '../packages/engine/src/persistence'
+import { compileStreaming, chunk, grid, streaming, meters } from '../packages/engine/src/streaming'
 import {
   add,
   at,
@@ -56,7 +56,7 @@ import {
   wait,
   when,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function value<T>(r: Result<T>): T {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

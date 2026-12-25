@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { stringify } from 'yaml'
-import { quantity, accelerationRange } from '../../../src/engine/units/index.js'
-import { verticalBody } from '../../../src/engine/domains/index.js'
-import { frequency } from '../../../src/engine/composition/index.js'
-import { cadence } from '../../../src/engine/signals/index.js'
-import { reviewer } from '../../../src/engine/review.js'
+import { quantity, accelerationRange } from '../../engine/src/units/index.js'
+import { verticalBody } from '../../engine/src/domains/index.js'
+import { frequency } from '../../engine/src/composition/index.js'
+import { cadence } from '../../engine/src/signals/index.js'
+import { reviewer } from '../../engine/src/review.js'
 import { cli } from './process.js'
 
 const seconds = ['--at', '1s']

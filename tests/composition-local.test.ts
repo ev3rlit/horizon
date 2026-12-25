@@ -54,8 +54,8 @@ import {
   type Output,
   type Result,
   type Snapshot,
-} from '../src/engine/composition'
-import { needs, reads, plugin, plugins, provides, registry, emits } from '../src/engine/plugins'
+} from '../packages/engine/src/composition'
+import { needs, reads, plugin, plugins, provides, registry, emits } from '../packages/engine/src/plugins'
 
 function read<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

@@ -1,5 +1,5 @@
-import { model, plane } from '../../src/engine/modeling'
-import { orthographic } from '../../src/engine/projection'
+import { model, plane } from '../../packages/engine/src/modeling'
+import { orthographic } from '../../packages/engine/src/projection'
 import {
   camera,
   compileScene,
@@ -10,7 +10,7 @@ import {
   shader,
   timeUniform,
   uniform,
-} from '../../src/engine/scene'
+} from '../../packages/engine/src/scene'
 import { webglScene, type GLSLProgram } from '../../packages/scene/src/scene'
 
 // Browser-only smoke fixture. Read the framebuffer while it is still current.

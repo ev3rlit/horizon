@@ -92,7 +92,7 @@ const playerRule = when(event('cast'), playerCast)
 
 ## 첫 구현 과제
 
-현재 [실행기](../../../src/engine/composition/simulation.ts)는 순차 실행 중 앞 단계의 상태를 갱신한다. 뒤에서 예외가 발생하면 `send`가 `flush`를 건너뛰고 `end`에서 대기 중인 알림과 출력을 지운다. [기존 0 나눗셈 테스트](../../../examples/studio/tests/composition-lab.test.ts)는 실패한 출력이 다음 입력으로 새지 않는지 검사한다. 앞서 확정한 값과 구독 알림의 일치도 검사해야 한다.
+현재 [실행기](../../../packages/engine/src/composition/simulation.ts)는 순차 실행 중 앞 단계의 상태를 갱신한다. 뒤에서 예외가 발생하면 `send`가 `flush`를 건너뛰고 `end`에서 대기 중인 알림과 출력을 지운다. [기존 0 나눗셈 테스트](../../../examples/studio/tests/composition-lab.test.ts)는 실패한 출력이 다음 입력으로 새지 않는지 검사한다. 앞서 확정한 값과 구독 알림의 일치도 검사해야 한다.
 
 저장소 루트에서 다음 명령으로 현재 동작을 재현할 수 있다. 이 예제는 기존 API만 사용한다.
 
@@ -101,7 +101,7 @@ node --import tsx --input-type=module <<'JS'
 import {
   compileGame, game, entity, component, rule, when, event, sequence,
   increment, emit, set, divide, payload, ref,
-} from './src/engine/composition/index.ts'
+} from './packages/engine/src/composition/index.ts'
 
 const changes = [], outputs = []
 const cast = rule('cast', when(event('cast'), sequence(
@@ -126,6 +126,6 @@ JS
 | 목표 `atomic(sequence(…))`, 입력 0으로 실패 | 10 | 없음 | 없음 |
 | 목표 `atomic(sequence(…))`, 입력 2로 성공 | 7 | 7 한 번 | `sound` 한 번 |
 
-1. 위 사례를 회귀 테스트로 옮긴다. [컴파일러](../../../src/engine/composition/plan.ts)가 검출하는 상수 0과 실행 시 들어오는 0을 구별하고, 오류 코드와 원본 경로를 검사한다.
+1. 위 사례를 회귀 테스트로 옮긴다. [컴파일러](../../../packages/engine/src/composition/plan.ts)가 검출하는 상수 0과 실행 시 들어오는 0을 구별하고, 오류 코드와 원본 경로를 검사한다.
 2. 일반 순차 실행에서 확정된 변경과 출력의 전달을 보장한다. 실패 직후 정상 입력을 보내 이전 알림이나 출력이 중복되지 않는지 확인한다.
 3. 원자적 실행과 선택적 복구를 추가한다. 같은 입력을 직접 전달한 경우와 기록에서 재생한 경우의 상태, 출력 순서, 오류 원인을 대조한다.

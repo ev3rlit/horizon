@@ -24,9 +24,9 @@ import {
   cue,
   type EngineIssue,
   type Result,
-} from '../src/engine/composition'
-import { memoryStore } from '../src/engine/persistence'
-import { compileStreaming, streaming, grid, meters, chunk } from '../src/engine/streaming'
+} from '../packages/engine/src/composition'
+import { memoryStore } from '../packages/engine/src/persistence'
+import { compileStreaming, streaming, grid, meters, chunk } from '../packages/engine/src/streaming'
 
 const ir = game(
   entity(

@@ -1,4 +1,4 @@
-import type { Feature, Vec3 } from '../../../../src/engine/world'
+import type { Feature, Vec3 } from '../../../engine/src/world'
 import type { DocumentState } from './edit'
 
 export type Axis = 0 | 1 | 2

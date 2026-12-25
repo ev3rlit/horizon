@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { seconds, type Output } from '../src/engine/composition'
+import { seconds, type Output } from '../packages/engine/src/composition'
 import {
   music,
   stem,
@@ -9,7 +9,7 @@ import {
   compileSoundtrack,
   soundtrack,
   compileMusicResult,
-} from '../src/engine/audio'
+} from '../packages/engine/src/audio'
 
 // On a unit sphere the normalized sum bisects the shorter arc. Repeated
 // bisection is an independent reference for every dyadic time, with no

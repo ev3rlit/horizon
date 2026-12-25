@@ -12,7 +12,7 @@ import {
   ref,
   seconds,
   when,
-} from '../src/engine/composition/index.ts'
+} from '../packages/engine/src/composition/index.ts'
 import {
   music,
   stem,
@@ -21,9 +21,9 @@ import {
   soundtrack,
   compileSoundtrack,
   pcm,
-} from '../src/engine/audio/index.ts'
-import { audioMeter, compileMeter, rms } from '../src/engine/domains/index.ts'
-import { cadence } from '../src/engine/signals/index.ts'
+} from '../packages/engine/src/audio/index.ts'
+import { audioMeter, compileMeter, rms } from '../packages/engine/src/domains/index.ts'
+import { cadence } from '../packages/engine/src/signals/index.ts'
 
 const out = process.env.OUT ?? 'artifacts/music'
 await mkdir(out, { recursive: true })

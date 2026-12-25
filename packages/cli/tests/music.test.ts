@@ -16,9 +16,9 @@ import {
   replaceRoute,
   removeStem,
   removeRoute,
-} from '../../../src/engine/audio/index.js'
-import { seconds } from '../../../src/engine/composition/index.js'
-import { inspector, readout, valueAt } from '../../../src/engine/inspection/index.js'
+} from '../../engine/src/audio/index.js'
+import { seconds } from '../../engine/src/composition/index.js'
+import { inspector, readout, valueAt } from '../../engine/src/inspection/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'

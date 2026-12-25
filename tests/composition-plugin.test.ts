@@ -14,10 +14,10 @@ import {
   ok,
   type Result,
   type Entity,
-} from '../src/engine/composition'
-import { compileScenarioResult, scenario } from '../src/engine/scenario'
-import { clock, instant } from '../src/engine/chrono'
-import { rows, openCatalogs } from '../src/engine/game-data'
+} from '../packages/engine/src/composition'
+import { compileScenarioResult, scenario } from '../packages/engine/src/scenario'
+import { clock, instant } from '../packages/engine/src/chrono'
+import { rows, openCatalogs } from '../packages/engine/src/game-data'
 import catalog from '../works/data/catalog.json' with { type: 'json' }
 
 const unavailable = issue('supply.unavailable', {

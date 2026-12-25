@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import model from '../../assets/polar-relay/aircon.json' with { type: 'json' }
-import { dot, sub, type Vec } from '../../../../src/reference/math'
+import { dot, sub, type Vec } from '../../../../packages/reference/src/math'
 import type { Placement } from './instances'
 
 export const aircon = model

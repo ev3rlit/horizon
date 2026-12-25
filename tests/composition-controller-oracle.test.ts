@@ -11,9 +11,9 @@ import {
   space,
   type Obstacle,
   type Point,
-} from '../src/engine/physics'
-import { quantity } from '../src/engine/units'
-import type { Result } from '../src/engine/result'
+} from '../packages/engine/src/physics'
+import { quantity } from '../packages/engine/src/units'
+import type { Result } from '../packages/engine/src/result'
 
 const map = space('Survey', 'm')
 const pos = (x: number, z: number) => point(map, x, z)

@@ -11,10 +11,10 @@ import {
   ref,
   seconds,
   when,
-} from '../../../src/engine/composition/index.js'
-import { reviewer } from '../../../src/engine/review.js'
-import { trials, trial, until, compileTrials } from '../../../src/engine/trials/index.js'
-import { languageTools } from '../../../src/engine/language/index.js'
+} from '../../engine/src/composition/index.js'
+import { reviewer } from '../../engine/src/review.js'
+import { trials, trial, until, compileTrials } from '../../engine/src/trials/index.js'
+import { languageTools } from '../../engine/src/language/index.js'
 import { reviewSource } from '../../../works/review.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'

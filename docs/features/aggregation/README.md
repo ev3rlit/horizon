@@ -8,13 +8,13 @@
 
 ## 현재 가능한 표현
 
-- [엔티티 질의](../../../src/engine/composition/schema.ts)는 조건, 관계 탐색, 공간 범위, 정렬과 개수 제한을 지원한다. [관계의 `count`](../../../src/engine/composition/relations.ts)는 한 엔티티에 연결된 관계 중 속성 조건을 만족하는 건수를 센다.
+- [엔티티 질의](../../../packages/engine/src/composition/schema.ts)는 조건, 관계 탐색, 공간 범위, 정렬과 개수 제한을 지원한다. [관계의 `count`](../../../packages/engine/src/composition/relations.ts)는 한 엔티티에 연결된 관계 중 속성 조건을 만족하는 건수를 센다.
 - [레코드 선언](../../../packages/compose/src/module.ts)은 `where`, `project`, `sorted`, `first`, `some`, `length`와 이름 붙인 뷰를 합성한다. 항로 목록을 알면 각 항로에 대해 필터를 적용하고 결과 길이를 구할 수 있다.
 - [Saltwake의 자동 플레이 전략](../../../examples/saltwake/pilots.ts)과 [계획 화면](../../../examples/saltwake/main.ts)은 [항로별 전력 질의](../../../examples/saltwake/game.ts)를 공유한다. 게임의 저장 형식을 유지하도록 기존 도착 예정 뷰를 읽어 별도로 집계한다.
 
 ## 제공하는 기능
 
-`everlight-engine/composition`의 `rows` 또는 `@everlight/compose`의 `aggregation`을 사용한다. [합성 함수](../../../src/engine/composition/aggregation.ts)가 [레코드 선언](../../../src/engine/composition/record-language.ts)을 만들면 [실행기](../../../src/engine/composition/aggregation-plan.ts)가 질의를 처리한다. [헌법 제15.1절](../../../rule/constitution.md)에 따라 `pipe`와 `facet` 같은 편의 함수는 작성할 때 공개 연산으로 펼쳐진다. JSON과 YAML에는 함수가 남지 않는다.
+`everlight-engine/composition`의 `rows` 또는 `@everlight/compose`의 `aggregation`을 사용한다. [합성 함수](../../../packages/engine/src/composition/aggregation.ts)가 [레코드 선언](../../../packages/engine/src/composition/record-language.ts)을 만들면 [실행기](../../../packages/engine/src/composition/aggregation-plan.ts)가 질의를 처리한다. [헌법 제15.1절](../../../rule/constitution.md)에 따라 `pipe`와 `facet` 같은 편의 함수는 작성할 때 공개 연산으로 펼쳐진다. JSON과 YAML에는 함수가 남지 않는다.
 
 | 기능 | 연산과 동작 |
 | --- | --- |
@@ -70,7 +70,7 @@ const result = plan.read([
 
 ## 집계 결과로 게임 규칙 만들기
 
-지역별 위협도는 살아 있는 적의 공격력 합계로 정의한다. 적이 지역을 옮기면 출발지와 도착지의 합계가 함께 바뀐다. 아래 [레코드 규칙](../../../src/engine/composition/record-rules.ts)은 `units` 배열이 있는 상태에 연결한다. `update` 명령은 새 편성을 입력받아 수도의 위협도가 5,000을 넘는 순간에만 지원군을 요청한다.
+지역별 위협도는 살아 있는 적의 공격력 합계로 정의한다. 적이 지역을 옮기면 출발지와 도착지의 합계가 함께 바뀐다. 아래 [레코드 규칙](../../../packages/engine/src/composition/record-rules.ts)은 `units` 배열이 있는 상태에 연결한다. `update` 명령은 새 편성을 입력받아 수도의 위협도가 5,000을 넘는 순간에만 지원군을 요청한다.
 
 ```ts
 import { rows as a } from 'everlight-engine/composition'
@@ -133,7 +133,7 @@ const program: a.Program = {
 
 한 번만 조회하거나 매번 대부분의 행이 달라지는 경우에는 `plan.read(rows)`를 쓴다. 이 경로는 입력을 검사하고 전체 결과를 계산한다. 기본 실행기는 필터·투영·목록 펼치기와 집계를 결합해 중간 배열을 생략한다. `{ fuse: false }`로 결합을 끌 수 있다. `derive`도 스냅샷을 받아 전체 계산 후 결과가 달라졌을 때 알린다.
 
-같은 집계를 반복해서 읽고 일부 행만 바뀐다면 [변경 추적](../../../src/engine/composition/change-set.ts)과 [증분 집계](../../../src/engine/composition/materialized.ts)를 연결한다. 기존 실험 옵션 `{ incremental: true }`는 제거했다. 캐시는 실행 중인 입력과 질의에 귀속되며 직렬화한 선언이나 세이브에는 포함되지 않는다.
+같은 집계를 반복해서 읽고 일부 행만 바뀐다면 [변경 추적](../../../packages/engine/src/composition/change-set.ts)과 [증분 집계](../../../packages/engine/src/composition/materialized.ts)를 연결한다. 기존 실험 옵션 `{ incremental: true }`는 제거했다. 캐시는 실행 중인 입력과 질의에 귀속되며 직렬화한 선언이나 세이브에는 포함되지 않는다.
 
 ```ts
 import { rows as a } from 'everlight-engine/composition'

@@ -14,7 +14,7 @@ import {
   geometryKeys,
   evaluate,
   type Vec3,
-} from '../../../src/engine/index'
+} from '../../../packages/engine/src/index'
 import { materialKey, sceneKey } from '../../../src/three/scene-key'
 import { readCrags } from '../../../src/three/crags'
 import {
@@ -25,7 +25,7 @@ import {
   fillGrassTile,
   grassReach,
   grassBands,
-} from '../../../src/engine/sward'
+} from '../../../packages/engine/src/sward'
 import {
   bedSampler,
   fillTurfTile,
@@ -33,9 +33,9 @@ import {
   turfGrid,
   turfIndices,
   turfCount,
-} from '../../../src/engine/turf'
+} from '../../../packages/engine/src/turf'
 import { bladeViews, crownField } from '../../../src/three/grass-atlas'
-import { walkingSurface } from '../../../src/engine/walking'
+import { walkingSurface } from '../../../packages/engine/src/walking'
 import * as T from 'three/webgpu'
 import { vegetationView } from '../../../src/three/vegetation-view'
 import { tileWindow } from '../../../src/three/tile-window'

@@ -4,8 +4,8 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test, { type TestContext } from 'node:test'
 import { parse } from 'yaml'
-import { compileBlendTree } from '../../../src/engine/animation/index.js'
-import { cue, frequency, game, ref, seconds } from '../../../src/engine/composition/index.js'
+import { compileBlendTree } from '../../engine/src/animation/index.js'
+import { cue, frequency, game, ref, seconds } from '../../engine/src/composition/index.js'
 import {
   atTick,
   bind,
@@ -17,8 +17,8 @@ import {
   remap,
   signal,
   signals,
-} from '../../../src/engine/signals/index.js'
-import { quantity, range, normalized } from '../../../src/engine/units/index.js'
+} from '../../engine/src/signals/index.js'
+import { quantity, range, normalized } from '../../engine/src/units/index.js'
 import { unwrap } from '../src/index.js'
 import { project } from './sessions.js'
 import { processRun, root } from './process.js'

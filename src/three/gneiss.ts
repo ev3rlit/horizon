@@ -1,7 +1,7 @@
 import { materialMap } from './material-sources'
 import * as T from 'three/webgpu'
-import { noise } from '../engine/terrain'
-import { clamp, smooth } from '../engine/time'
+import { noise } from '../../packages/engine/src/terrain'
+import { clamp, smooth } from '../../packages/engine/src/time'
 
 // A small periodic relief field, never a colour photograph. Two families
 // of faults are intersected by folded beds. Water descends on a local wall

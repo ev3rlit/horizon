@@ -16,13 +16,21 @@ import {
   targeted,
   when,
   type Result,
-} from '../src/engine/composition'
-import { combatant, strike, abilities, energyPool, vitality } from '../src/engine/gameplay'
-import { command, compileDomain, domain, flash, sphere, sweep, tone } from '../src/engine/domains'
-import { behavior, compileBehavior, onRejection, perform } from '../src/engine/ai'
-import { plugins, needs, registry } from '../src/engine/plugins'
-import { clock, instant } from '../src/engine/chrono'
-import { reviewer } from '../src/engine/review'
+} from '../packages/engine/src/composition'
+import { combatant, strike, abilities, energyPool, vitality } from '../packages/engine/src/gameplay'
+import {
+  command,
+  compileDomain,
+  domain,
+  flash,
+  sphere,
+  sweep,
+  tone,
+} from '../packages/engine/src/domains'
+import { behavior, compileBehavior, onRejection, perform } from '../packages/engine/src/ai'
+import { plugins, needs, registry } from '../packages/engine/src/plugins'
+import { clock, instant } from '../packages/engine/src/chrono'
+import { reviewer } from '../packages/engine/src/review'
 
 function value<T>(r: Result<T>): T {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

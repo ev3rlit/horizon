@@ -15,7 +15,7 @@
 | 해당 월드에서 자동 관리 끄기 | `"materialStreaming": false` |
 | 개별 Three.js 재질이나 맵 제외 | 장면 준비 전에 `material.userData.materialStreaming = false` 또는 `map.userData.materialStreaming = false` |
 
-[코어 정책](../../../../src/engine/material-policy.ts)과 [예산 계산](../../../../src/engine/texture-budget.ts)은 GPU 없이 쓸 수 있다. 기본 한도는 384MiB다. 기존 스캔 전용 예산이 256MiB를 넘는 월드는 기본 한도를 그 예산에 128MiB를 더한 값으로 높인다. 별도로 전체 예산을 지정하면 그 값이 상한이다. 스캔 전용 한도는 전체 예산에 포함되고 나머지를 일반 재질에 배정한다. 두 영역 사이에 남는 공간을 동적으로 빌려주지는 않는다.
+[코어 정책](../../../../packages/engine/src/material-policy.ts)과 [예산 계산](../../../../packages/engine/src/texture-budget.ts)은 GPU 없이 쓸 수 있다. 기본 한도는 384MiB다. 기존 스캔 전용 예산이 256MiB를 넘는 월드는 기본 한도를 그 예산에 128MiB를 더한 값으로 높인다. 별도로 전체 예산을 지정하면 그 값이 상한이다. 스캔 전용 한도는 전체 예산에 포함되고 나머지를 일반 재질에 배정한다. 두 영역 사이에 남는 공간을 동적으로 빌려주지는 않는다.
 
 [ThreeRenderer](../../../../src/three/renderer.ts)는 장면 준비 시 [재질과 맵](../../../../src/three/material-streaming.ts)을 수집하고 매 프레임 카메라 수요를 계산한다. 장면 교체 시 로딩을 취소하고 원래 바인딩을 복원한다.
 

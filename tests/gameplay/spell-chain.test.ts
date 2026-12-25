@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
-import { compileGame } from '../../src/engine/composition/index.js'
+import { compileGame } from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   gameplay,
   attributeSet,
   spells as s,
   type AbilitySystem,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 
 const fork = s.chain(s.impact, {
   reach: 5,

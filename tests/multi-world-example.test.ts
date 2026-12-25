@@ -2,7 +2,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { parse } from 'yaml'
-import { compileWorlds, evaluateWorlds, manageWorlds, type WorldOutput } from '../src/engine/worlds'
+import {
+  compileWorlds,
+  evaluateWorlds,
+  manageWorlds,
+  type WorldOutput,
+} from '../packages/engine/src/worlds'
 
 const project = compileWorlds(
   parse(readFileSync(new URL('../examples/multi-world-runtime/project.yaml', import.meta.url), 'utf8')),

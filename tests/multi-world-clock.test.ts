@@ -9,8 +9,8 @@ import {
   increment,
   seconds,
   when,
-} from '../src/engine/composition'
-import { compileWorlds, type WorldHandle } from '../src/engine/worlds'
+} from '../packages/engine/src/composition'
+import { compileWorlds, type WorldHandle } from '../packages/engine/src/worlds'
 
 // Solve the deadline inequality directly in integers. The runtime instead
 // keeps fractional carry and advances its next deadline one step at a time.

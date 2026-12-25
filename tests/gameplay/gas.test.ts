@@ -18,7 +18,7 @@ import {
   type AbilityImplementation,
   type Handle,
   type Result,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 function ok<T>(result: Result<T>): T {
   assert.equal(result.status, 'Succeeded', JSON.stringify(result))
   if (result.status !== 'Succeeded') throw Error('Unreachable')

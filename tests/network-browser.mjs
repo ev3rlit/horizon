@@ -13,7 +13,7 @@ import {
   payload,
   ref,
   when,
-} from '../src/engine/composition/index.ts'
+} from '../packages/engine/src/composition/index.ts'
 import {
   network,
   grant,
@@ -22,7 +22,7 @@ import {
   clientInput,
   compileNetwork,
   serveChannel,
-} from '../src/engine/network/index.ts'
+} from '../packages/engine/src/network/index.ts'
 
 const dir = process.env.OUT ?? 'artifacts/engine/network-browser'
 await mkdir(dir, { recursive: true })
@@ -59,7 +59,7 @@ try {
         const results = await page.evaluate(
           async ({ source, x, cash, items, balance, shipments, port }) => {
             const { channelTransport, serveChannel, compileNetwork, replica, remote } =
-              await import('/src/engine/network/index.ts')
+              await import('/packages/engine/src/network/index.ts')
             const once = (target, name) =>
               new Promise((resolve, reject) => {
                 const timer = setTimeout(() => reject(Error('timeout ' + name)), 10000)
@@ -153,7 +153,7 @@ try {
               await describe(remotePeer, await remotePeer.createAnswer()),
             )
             const incoming = (await pending).channel
-            const { indexedDBStore } = await import('/src/engine/persistence/indexeddb.ts')
+            const { indexedDBStore } = await import('/packages/engine/src/persistence/indexeddb.ts')
             const storage = ok(await indexedDBStore('local-peer'))
             const plan = compileNetwork(source)
             const internal = ok(await plan.rooms(storage).create('rtc'))

@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 import { parse } from 'yaml'
-import { above, compileGame, gameTime } from '../../../src/engine/composition/index.js'
+import { above, compileGame, gameTime } from '../../engine/src/composition/index.js'
 import { cli, expedition, root } from './process.js'
 import { project } from './sessions.js'
 

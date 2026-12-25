@@ -1,8 +1,8 @@
 import { materialMap } from './material-sources'
 import { partition } from './partition'
 import * as T from 'three/webgpu'
-import { hash } from '../engine/terrain'
-import type { Conifer } from '../engine/woodland'
+import { hash } from '../../packages/engine/src/terrain'
+import type { Conifer } from '../../packages/engine/src/woodland'
 
 // A single small branching spray shared by the folds of all the crowns.
 // Red stores needle exposure, alpha stores coverage. Both are filtered

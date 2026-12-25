@@ -11,7 +11,7 @@ import {
   schemaSet,
   standardSchemas,
   useSchema,
-} from '../../../src/engine/schemas/index.js'
+} from '../../engine/src/schemas/index.js'
 import { parseArgv } from '../src/argv.js'
 import { createRegistry, execute } from '../src/index.js'
 import { processRun } from './process.js'

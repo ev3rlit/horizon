@@ -1,4 +1,4 @@
-import type { MetricPoint } from '../../src/engine/metrics/index.js'
+import type { MetricPoint } from '../../packages/engine/src/metrics/index.js'
 
 export const seconds = (tick: number) => (tick / 1e6).toFixed(1) + '초'
 export const number = (n: number) => n.toLocaleString('ko-KR')

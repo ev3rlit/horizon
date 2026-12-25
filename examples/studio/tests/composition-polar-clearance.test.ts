@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { polarPassage, visitorRadius, type Placement } from '../polar-relay/clearance'
-import { compileController, point } from '../../../src/engine/physics'
-import type { Result } from '../../../src/engine/result'
+import { compileController, point } from '../../../packages/engine/src/physics'
+import type { Result } from '../../../packages/engine/src/result'
 
 const survey = { x: -6.9, d: 0.5, width: 8.18 }
 function take<T>(r: Result<T>) {

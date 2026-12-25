@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
 import {
   clip,
   channel,
@@ -18,11 +18,11 @@ import {
   rig,
   compileRig,
   compileSkeleton,
-} from '../src/engine/animation'
-import { seconds, type Result } from '../src/engine/composition'
-import { languageTools } from '../src/engine/language'
-import { reviewer } from '../src/engine/review'
-import { quantity } from '../src/engine/units'
+} from '../packages/engine/src/animation'
+import { seconds, type Result } from '../packages/engine/src/composition'
+import { languageTools } from '../packages/engine/src/language'
+import { reviewer } from '../packages/engine/src/review'
+import { quantity } from '../packages/engine/src/units'
 import { reviewSource } from '../works/review'
 
 function take<T>(r: Result<T>) {

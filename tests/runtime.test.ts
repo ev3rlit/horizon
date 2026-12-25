@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { Runtime, type Renderer, type Compiler } from '../src/engine/runtime'
-import type { Frame } from '../src/engine/time'
-import type { Geometry } from '../src/engine/compile'
+import { Runtime, type Renderer, type Compiler } from '../packages/engine/src/runtime'
+import type { Frame } from '../packages/engine/src/time'
+import type { Geometry } from '../packages/engine/src/compile'
 const a = readFileSync('examples/studio/worlds/01-boreal.json', 'utf8')
 const b = readFileSync('examples/studio/worlds/02-solace.json', 'utf8')
 const empty: Geometry = {
@@ -722,7 +722,7 @@ test('Only successfully drawn frames reach UI, including the first frame. Replac
 
 test('Live inputs, denials and branches share the rendered cursor and export replayable data', async () => {
   const { bind, component, entity, when, event, ref, emit, reject, increment, game, replayFrames } =
-    await import('../src/engine/composition/index')
+    await import('../packages/engine/src/composition/index')
   const { engine, frames } = setup()
   const source = JSON.parse(a)
   const signal = ref('lamp', 'light')
@@ -802,7 +802,7 @@ test('Committed live and delayed outputs reach scoped receivers once, silent see
     fail,
     ref,
     atomic,
-  } = await import('../src/engine/composition')
+  } = await import('../packages/engine/src/composition')
   const { engine } = setup()
   const source = JSON.parse(a)
   source.simulation = {
@@ -856,7 +856,7 @@ test('Committed live and delayed outputs reach scoped receivers once, silent see
 
 test('Hot material edits preserve the active cursor and receivers until simulation inputs actually change', async () => {
   const { game, entity, component, when, event, increment, emit, ref } =
-    await import('../src/engine/composition')
+    await import('../packages/engine/src/composition')
   const lamp = ref('lamp', 'on')
   const document = JSON.parse(a)
   document.simulation = {
@@ -902,7 +902,7 @@ test('Hot material edits preserve the active cursor and receivers until simulati
 
 test('Authored denials reach the frame, gameplay diagnostics and rendered exposure without cancelling a world load', async () => {
   const { bind, entity, component, when, event, increment, game, reject, emit, ref, cue, seconds } =
-    await import('../src/engine/composition')
+    await import('../packages/engine/src/composition')
   const { engine, frames } = setup()
   const source = JSON.parse(a)
   const lamp = ref('Lamp', 'light')
@@ -953,7 +953,7 @@ test('Authored denials reach the frame, gameplay diagnostics and rendered exposu
 })
 
 test('Disposing or replacing a live world from a simulation receiver cannot tear down part of the running frame', async () => {
-  const { game, entity, when, event, emit, asIssue } = await import('../src/engine/composition')
+  const { game, entity, when, event, emit, asIssue } = await import('../packages/engine/src/composition')
   const { engine, events } = setup()
   const source = JSON.parse(a)
   source.simulation = { game: game(entity('Radio', when(event('ping'), emit('ring')))), bindings: [] }
@@ -982,7 +982,7 @@ test('Disposing or replacing a live world from a simulation receiver cannot tear
 
 test('Recording revision distinguishes a stored denial from an unbound attempt, seeks and same-size replacements', async () => {
   const { entity, component, when, event, ref, reject, emit, increment, game } =
-    await import('../src/engine/composition/index')
+    await import('../packages/engine/src/composition/index')
   const { engine } = setup()
   const source = JSON.parse(a)
   source.simulation = {

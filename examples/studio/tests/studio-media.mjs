@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { stringify } from 'yaml'
-import { seconds } from '../../../src/engine/chrono/index.ts'
-import { declarationWriter } from '../../../src/engine/authoring.ts'
+import { seconds } from '../../../packages/engine/src/chrono/index.ts'
+import { declarationWriter } from '../../../packages/engine/src/authoring.ts'
 import {
   vfx,
   vfxSequence,
@@ -16,7 +16,7 @@ import {
   sparks,
   shockwave,
   replaceLayer,
-} from '../../../src/engine/vfx/index.ts'
+} from '../../../packages/engine/src/vfx/index.ts'
 import {
   music,
   stem,
@@ -24,7 +24,7 @@ import {
   onOutput,
   replaceRoute,
   soundtrack,
-} from '../../../src/engine/audio/index.ts'
+} from '../../../packages/engine/src/audio/index.ts'
 
 export async function checkMusic({ page, panel, editor, time, summary, output }) {
   const route = (target) => onOutput('dock', crossfade(target, seconds(2)), 'Pilot')

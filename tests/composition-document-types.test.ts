@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { stringify } from 'yaml'
-import { languageTools } from '../src/engine/language'
-import { seconds } from '../src/engine/composition'
-import { music, stem, onOutput, crossfade, soundtrack } from '../src/engine/audio'
-import { vfx, sparks, vfxSequence, emission, space } from '../src/engine/vfx'
-import { inspector, readout, valueAt } from '../src/engine/inspection'
+import { languageTools } from '../packages/engine/src/language'
+import { seconds } from '../packages/engine/src/composition'
+import { music, stem, onOutput, crossfade, soundtrack } from '../packages/engine/src/audio'
+import { vfx, sparks, vfxSequence, emission, space } from '../packages/engine/src/vfx'
+import { inspector, readout, valueAt } from '../packages/engine/src/inspection'
 
 const musicDoc = music(
   'Crossing',

@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import { availableParallelism } from 'node:os'
 import { join } from 'node:path'
-import { walkway } from '../../src/reference/fixtures'
+import { walkway } from '../../packages/reference/src/fixtures'
 import { levels, seeds, size, validation } from './protocol'
 import { record } from './record'
 

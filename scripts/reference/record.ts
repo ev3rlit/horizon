@@ -3,36 +3,21 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { join } from 'node:path'
-import { encodePfm, layers, preview, sharedFilm, type Image } from '../../src/reference/film'
-import { renderer, type RenderOptions } from '../../src/reference/render'
-import type { Scene } from '../../src/reference/scene'
-import { stationIndex } from '../../examples/studio/polar-relay/reference/index'
-import { instanceData, type Station } from '../../examples/studio/polar-relay/reference/instances'
-import { runTiles, workerHeap } from '../../examples/studio/scripts/reference/polar/workers'
+import { encodePfm, layers, preview, sharedFilm, type Image } from '../../packages/reference/src/film'
+import { renderer, type RenderOptions } from '../../packages/reference/src/render'
+import type { Counters } from '../../packages/reference/src/integrator'
+import type { Intersector } from '../../packages/reference/src/intersect'
+import type { Scene } from '../../packages/reference/src/scene'
 
 export function sha256(input: string | Buffer) {
   return createHash('sha256').update(input).digest('hex')
 }
 
-export function sourceHash(root = 'src/reference') {
+export function sourceHash(root = 'packages/reference/src') {
   const files = readdirSync(root)
     .filter((f) => f.endsWith('.ts'))
     .sort()
   return sha256(files.map((f) => f + ' ' + sha256(readFileSync(join(root, f)))).join('\n'))
-}
-
-export function workerHash() {
-  return sha256(
-    ['worker.mjs', 'workers.ts']
-      .map((name) =>
-        sha256(
-          readFileSync(
-            new URL('../../examples/studio/scripts/reference/polar/' + name, import.meta.url),
-          ),
-        ),
-      )
-      .join('\n'),
-  )
 }
 
 function revision() {
@@ -47,7 +32,7 @@ function revision() {
           'ls-files',
           '--others',
           '--exclude-standard',
-          'src/reference',
+          'packages/reference/src',
           'scripts/reference',
           'scripts/reference.ts',
         ),
@@ -67,31 +52,41 @@ function diagnosticPreview(name: string, image: Image, rgb: Float64Array) {
   return preview({ ...image, rgb })
 }
 
+/** What a scene brings when it does not list every triangle itself. */
+export type Assembly = {
+  /** Added to scene.json, so the scene hash also covers it. */
+  data: object
+  triangles: number
+  index: () => Intersector
+  /** Digests of the sources behind the index and the tracing below. */
+  code: Record<string, string>
+  /** Added to stats.json. */
+  report?: object
+  /** Fill the shared film without the recorder's own loop. Requires a single level. */
+  trace?: (spp: number, storage: SharedArrayBuffer) => Promise<Counters>
+}
+
 export async function record(
   scene: Scene,
   options: RenderOptions,
   levels: number[],
   exposure: number,
   out: string,
-  station?: Station,
-  jobs = 1,
+  assembly?: Assembly,
 ) {
   const start = performance.now()
-  if (station && station.scene !== scene) throw new Error('Placement and scene mismatch')
-  if (!Number.isInteger(jobs) || jobs < 1 || jobs > 8) throw new RangeError('Expected 1 to 8 workers')
-  if (jobs > 1 && (!station || levels.length !== 1))
-    throw new Error('Tile workers require a single Polar Relay render')
-  const storage = jobs > 1 ? sharedFilm(options.width, options.height) : undefined
+  const trace = assembly?.trace
+  if (trace && levels.length !== 1) throw new Error('A separate tracer renders a single level')
+  const storage = trace && sharedFilm(options.width, options.height)
   const code = {
     ...revision(),
     source: sourceHash(),
-    ...(station && { polar: sourceHash('examples/studio/polar-relay/reference') }),
-    ...(jobs > 1 && { worker: workerHash() }),
+    ...assembly?.code,
   }
   const { film, stats, buildMs, accumulate, diagnostics } = renderer(
     scene,
     options,
-    station ? () => stationIndex(station) : undefined,
+    assembly?.index,
     storage,
   )
   const spp = levels[levels.length - 1]
@@ -105,8 +100,8 @@ export async function record(
   let renderMs = 0
   for (const level of levels) {
     const t = performance.now()
-    if (storage && station) {
-      Object.assign(stats, await runTiles(station, options, level, jobs, storage))
+    if (trace && storage) {
+      Object.assign(stats, await trace(level, storage))
       if (
         stats.camera !== options.width * options.height * level ||
         film.counts.some((n) => n !== level)
@@ -132,15 +127,14 @@ export async function record(
     write(name + '.pfm', encodePfm(image))
     write(name + '.png', diagnosticPreview(name, image, rgb))
   }
-  const source = JSON.stringify(station ? { ...scene.data, ...instanceData(station) } : scene.data)
+  const source = JSON.stringify({ ...scene.data, ...assembly?.data })
   write('scene.json', Buffer.from(source + '\n'))
   const report = {
     code,
     sceneHash: sha256(source),
     camera: scene.data.camera,
-    triangles: station?.triangles ?? scene.faces.length,
-    ...(station && { jobs }),
-    ...(jobs > 1 && { workerHeap }),
+    triangles: assembly?.triangles ?? scene.faces.length,
+    ...assembly?.report,
     ...options,
     spp,
     exposure,

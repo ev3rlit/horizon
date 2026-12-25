@@ -1,7 +1,7 @@
 // Diffuse reflectance for the CPU reference integrator. Evaluate the packed
 // sRGB layers in linear light. Normal, specular and height maps remain
 // separate data channels for the interactive and Cycles materials.
-import { add, dot, mul, scale, type Vec } from '../../../src/reference/math'
+import { add, dot, mul, scale, type Vec } from '../../../packages/reference/src/math'
 import type { Atlas, Library } from './scene'
 import { exposed } from './cover'
 

@@ -10,7 +10,7 @@ import {
   relation,
   relationType,
   requireLink,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { opening } from './model-session.js'
 
 const guard = (owner: string) => [

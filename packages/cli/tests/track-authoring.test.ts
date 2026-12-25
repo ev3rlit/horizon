@@ -12,9 +12,9 @@ import {
   smoothStep,
   track,
   trackSchema,
-} from '../../../src/engine/animation/index.js'
-import { seconds } from '../../../src/engine/composition/index.js'
-import { quantity, convert } from '../../../src/engine/units/index.js'
+} from '../../engine/src/animation/index.js'
+import { seconds } from '../../engine/src/composition/index.js'
+import { quantity, convert } from '../../engine/src/units/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { project } from './sessions.js'

@@ -22,10 +22,10 @@ import {
   blendAt,
   blendTree,
   compileBlendTree,
-} from '../src/engine/animation'
-import { space } from '../src/engine/field'
-import { convert, quantity, per } from '../src/engine/units'
-import { ok, err, issue, seconds, type Result } from '../src/engine/composition'
+} from '../packages/engine/src/animation'
+import { space } from '../packages/engine/src/field'
+import { convert, quantity, per } from '../packages/engine/src/units'
+import { ok, err, issue, seconds, type Result } from '../packages/engine/src/composition'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

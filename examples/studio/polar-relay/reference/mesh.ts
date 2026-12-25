@@ -1,6 +1,15 @@
-import { add, cross, dot, length, scale, sub, unit, type Vec } from '../../../../src/reference/math'
+import {
+  add,
+  cross,
+  dot,
+  length,
+  scale,
+  sub,
+  unit,
+  type Vec,
+} from '../../../../packages/reference/src/math'
 import { coating } from './aircon'
-import { defineScene, type Camera, type SceneInput } from '../../../../src/reference/scene'
+import { defineScene, type Camera, type SceneInput } from '../../../../packages/reference/src/scene'
 import {
   finishes,
   library,

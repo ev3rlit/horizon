@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { component, entity, ref, seconds } from '../src/engine/composition'
+import { component, entity, ref, seconds } from '../packages/engine/src/composition'
 import {
   channelTransport,
   serveChannel,
@@ -11,7 +11,7 @@ import {
   replica,
   remote,
   type DataChannel,
-} from '../src/engine/network'
+} from '../packages/engine/src/network'
 
 class Endpoint extends EventTarget implements DataChannel {
   peer!: Endpoint

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { asIssue } from '../src/engine/result'
-import { compileContexts, read, set, type ContextValue } from '../src/engine/context'
+import { asIssue } from '../packages/engine/src/result'
+import { compileContexts, read, set, type ContextValue } from '../packages/engine/src/context'
 import {
   extractCatalog,
   message,
@@ -12,7 +12,7 @@ import {
   type Catalog,
   type TranslationSheet,
   type Pattern,
-} from '../src/engine/localization'
+} from '../packages/engine/src/localization'
 
 const inventory = () => {
   return {

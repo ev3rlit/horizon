@@ -17,7 +17,7 @@ import {
   above,
   payload,
   sequence,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   domain,
   sphere,
@@ -29,9 +29,9 @@ import {
   compileDomainResult,
   sweepSphere,
   type Point,
-} from '../src/engine/domains'
-import { parseWorld } from '../src/engine/world'
-import { evaluate } from '../src/engine/time'
+} from '../packages/engine/src/domains'
+import { parseWorld } from '../packages/engine/src/world'
+import { evaluate } from '../packages/engine/src/time'
 
 test('Swept sphere has a stable normal and surface point even for tangent and zero distance tests without a game', () => {
   const from: Point = [0, 0, 0],

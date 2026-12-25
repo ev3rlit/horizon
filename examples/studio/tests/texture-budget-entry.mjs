@@ -1,5 +1,5 @@
 import { ThreeRenderer } from '../../../src/three/renderer'
-import { Runtime } from '../../../src/engine/index'
+import { Runtime } from '../../../packages/engine/src/index'
 import { generate } from '../../../src/host/worker'
 import { catalog } from '../host/catalog'
 

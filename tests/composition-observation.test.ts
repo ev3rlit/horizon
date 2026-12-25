@@ -29,7 +29,7 @@ import {
   err,
   issue,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 function unwrap<T>(r: Result<T>): T {
   if (!r.ok) assert.fail(JSON.stringify(r.error))
   return r.value

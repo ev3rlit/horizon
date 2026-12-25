@@ -10,7 +10,7 @@
 
 사진은 Gretar Skulason의 [Moss And Lava](https://commons.wikimedia.org/wiki/File:Moss_And_Lava_%2865167665%29.jpeg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)이다. Wikimedia Commons에서 받은 폭 960픽셀 JPEG를 그대로 썼다.
 
-암반 위의 이끼는 빛을 받고 경사가 큰 곳에선 돌이 드러난다. [서식 조건](../../../src/engine/sward.ts)으로 낮은 이끼와 긴 풀의 자리를 정한다. [지표 재질](../../../src/three/turf-material.ts)이 가까운 둔덕의 높이와 끝순의 가림을 계산한다. [이전 화면과 현재 화면](../../features/ta/alpine-guide.ko.md)을 비교할 수 있다. 구름의 구멍을 옮길 때 이 경계가 따라 움직이면 안 된다. 첫 프레임을 멈추고 **태양 방위각**을 바꿔 보면 재질의 경계와 빛의 경계를 구분할 수 있다.
+암반 위의 이끼는 빛을 받고 경사가 큰 곳에선 돌이 드러난다. [서식 조건](../../../packages/engine/src/sward.ts)으로 낮은 이끼와 긴 풀의 자리를 정한다. [지표 재질](../../../src/three/turf-material.ts)이 가까운 둔덕의 높이와 끝순의 가림을 계산한다. [이전 화면과 현재 화면](../../features/ta/alpine-guide.ko.md)을 비교할 수 있다. 구름의 구멍을 옮길 때 이 경계가 따라 움직이면 안 된다. 첫 프레임을 멈추고 **태양 방위각**을 바꿔 보면 재질의 경계와 빛의 경계를 구분할 수 있다.
 
 ## 낮은 햇빛과 흰 꽃
 
@@ -20,7 +20,7 @@
 
 사진은 Simon Matzinger from Austria의 [Forgotten milk&#59; shops closing soon](https://commons.wikimedia.org/wiki/File:Forgotten_milk%3B_shops_closing_soon.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)이다. Wikimedia Commons에서 받은 폭 960픽셀 JPEG를 그대로 썼다.
 
-흰 꽃이 많아도 물과 빈 땅이 사이사이에 남는다. [배치 규칙](../../../src/engine/meadow.ts)은 분포 원의 가장자리와 급경사에서 포기 수를 줄이고, 수면보다 18 cm 높은 지점부터 91 cm까지 점진적으로 식생을 늘린다. 여기에 크기가 다른 두 잡음장을 겹쳐 군락을 만든다. [황새풀 한 포기](../../../src/three/foliage.ts)의 줄기 11개 중 세 개에 씨방이 달린다. 화면 가까이에서는 작은 면으로 만든 꽃의 각진 윤곽이 보인다. 강둑의 작은 빈 곳에 무엇이 비치는지 확인하려면 시선을 움직이지 않고 높이를 조금씩 바꾼다.
+흰 꽃이 많아도 물과 빈 땅이 사이사이에 남는다. [배치 규칙](../../../packages/engine/src/meadow.ts)은 분포 원의 가장자리와 급경사에서 포기 수를 줄이고, 수면보다 18 cm 높은 지점부터 91 cm까지 점진적으로 식생을 늘린다. 여기에 크기가 다른 두 잡음장을 겹쳐 군락을 만든다. [황새풀 한 포기](../../../src/three/foliage.ts)의 줄기 11개 중 세 개에 씨방이 달린다. 화면 가까이에서는 작은 면으로 만든 꽃의 각진 윤곽이 보인다. 강둑의 작은 빈 곳에 무엇이 비치는지 확인하려면 시선을 움직이지 않고 높이를 조금씩 바꾼다.
 
 ## 스포이트로 한 가지 값 재현하기
 

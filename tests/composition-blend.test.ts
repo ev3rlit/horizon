@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declarationReader, declarationWriter } from '../src/engine/authoring'
-import { channel, clip, compileClip, keyframe, pingPong, track } from '../src/engine/animation'
+import { declarationReader, declarationWriter } from '../packages/engine/src/authoring'
+import { channel, clip, compileClip, keyframe, pingPong, track } from '../packages/engine/src/animation'
 import {
   compileGame,
   blend as mix,
@@ -26,8 +26,8 @@ import {
   type Result,
   type SourcePath,
   interpolate,
-} from '../src/engine/composition'
-import { languageTools } from '../src/engine/language'
+} from '../packages/engine/src/composition'
+import { languageTools } from '../packages/engine/src/language'
 import {
   atTick,
   blend,
@@ -41,8 +41,8 @@ import {
   signal,
   signals,
   type Signal,
-} from '../src/engine/signals'
-import { normalized, quantity, range } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { normalized, quantity, range } from '../packages/engine/src/units'
 
 function value<T>(input: Result<T>) {
   if (!input.ok) assert.fail(JSON.stringify(input.error))

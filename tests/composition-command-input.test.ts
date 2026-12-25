@@ -11,7 +11,7 @@ import {
   ref,
   emit,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   domain,
   command,
@@ -21,8 +21,8 @@ import {
   compileDomainResult,
   sphere,
   sweep,
-} from '../src/engine/domains'
-import { behavior, perform, compileBehaviorResult, compileBehavior } from '../src/engine/ai'
+} from '../packages/engine/src/domains'
+import { behavior, perform, compileBehaviorResult, compileBehavior } from '../packages/engine/src/ai'
 
 function unwrap<T>(result: Result<T>): T {
   assert.ok(result.ok, JSON.stringify(result))

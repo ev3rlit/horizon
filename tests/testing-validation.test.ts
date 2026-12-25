@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { stringify } from 'yaml'
-import { declarationReader, declarationSource } from '../src/engine/authoring'
-import { component, entity, equals, game, gameTime, ref, seconds } from '../src/engine/composition'
+import { declarationReader, declarationSource } from '../packages/engine/src/authoring'
+import {
+  component,
+  entity,
+  equals,
+  game,
+  gameTime,
+  ref,
+  seconds,
+} from '../packages/engine/src/composition'
 import {
   calculationTest,
   compileTests,
@@ -12,7 +20,7 @@ import {
   stage,
   suite,
   worldTest,
-} from '../src/engine/testing'
+} from '../packages/engine/src/testing'
 
 const base = calculationTest(
   'cost',

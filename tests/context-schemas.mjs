@@ -1,7 +1,7 @@
 import { inventoryDocument as doc } from '../examples/reactive-context/workbench.ts'
 import { binding } from '../examples/reactive-context/declaration.ts'
-import { openContextTools } from '../src/engine/context-tools/index.ts'
-import { set } from '../src/engine/context/index.ts'
+import { openContextTools } from '../packages/engine/src/context-tools/index.ts'
+import { set } from '../packages/engine/src/context/index.ts'
 
 export function contextExamples(accept, reject) {
   const workbench = openContextTools(doc)

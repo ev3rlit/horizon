@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import type { World } from '../../../../src/engine/world'
+import type { World } from '../../../engine/src/world'
 import initial from '../../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import type { Editor } from './editor'
 import { forDocument, withPublished, type Collection } from '../panels/library'
-import { sameData } from '../../../../src/engine/declarations'
+import { sameData } from '../../../engine/src/declarations'
 import { openPackage, emptyNotes, validateNotes, type Desk } from './package'
 import { projectDesk } from './imports'
 import type { ExplorerState } from './explorer'

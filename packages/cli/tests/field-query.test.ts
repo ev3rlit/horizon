@@ -9,7 +9,7 @@ import {
   query,
   ref,
   values,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { createRegistry } from '../src/index.js'
 import { runCli } from '../src/cli.js'
 import { cli } from './process.js'

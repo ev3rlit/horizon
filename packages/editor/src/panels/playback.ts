@@ -1,14 +1,11 @@
 import { z } from 'zod'
-import { timeline, type Timeline } from '../../../../src/engine/composition/frame'
-import { eventValueSchema, id, type EventValue } from '../../../../src/engine/composition/schema'
-import { ref } from '../../../../src/engine/composition/dsl'
-import {
-  telemetryOptionsSchema,
-  type TelemetryOptions,
-} from '../../../../src/engine/composition/telemetry'
-import type { Ref } from '../../../../src/engine/composition/schema'
-import { attempt, EngineFault, type EngineIssue } from '../../../../src/engine/result'
-import { checkTree } from '../../../../src/engine/declarations'
+import { timeline, type Timeline } from '../../../engine/src/composition/frame'
+import { eventValueSchema, id, type EventValue } from '../../../engine/src/composition/schema'
+import { ref } from '../../../engine/src/composition/dsl'
+import { telemetryOptionsSchema, type TelemetryOptions } from '../../../engine/src/composition/telemetry'
+import type { Ref } from '../../../engine/src/composition/schema'
+import { attempt, EngineFault, type EngineIssue } from '../../../engine/src/result'
+import { checkTree } from '../../../engine/src/declarations'
 import { reject, type DocumentState } from '../model/edit'
 export const runCommand = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.enum(['start', 'latest']), telemetry: telemetryOptionsSchema.optional() }),

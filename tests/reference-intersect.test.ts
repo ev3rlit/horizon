@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { bvh } from '../src/reference/bvh'
-import { empty, walkway } from '../src/reference/fixtures'
-import { bruteForce, offset } from '../src/reference/intersect'
-import { at, unit, type Ray } from '../src/reference/math'
-import { sampleKey, uniform } from '../src/reference/sampler'
-import { defineScene } from '../src/reference/scene'
+import { bvh } from '../packages/reference/src/bvh'
+import { empty, walkway } from '../packages/reference/src/fixtures'
+import { bruteForce, offset } from '../packages/reference/src/intersect'
+import { at, unit, type Ray } from '../packages/reference/src/math'
+import { sampleKey, uniform } from '../packages/reference/src/sampler'
+import { defineScene } from '../packages/reference/src/scene'
 
 const square = defineScene({
   ...empty().data,

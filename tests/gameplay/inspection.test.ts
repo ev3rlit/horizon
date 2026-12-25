@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { compileGame, compileGameResult } from '../../src/engine/composition/index.js'
+import { compileGame, compileGameResult } from '../../packages/engine/src/composition/index.js'
 import {
   AbilityRuntime,
   attributeSet,
@@ -12,7 +12,7 @@ import {
   query,
   scalar,
   type AbilityRegistration,
-} from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
 
 test('inspect nested queries, curves, source captures, grants, follow-ups and cost policies without starting a run', () => {
   const workshop = gameplay({

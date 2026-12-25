@@ -7,9 +7,9 @@ import {
   type Handle,
   type Result,
   type Notice,
-} from '../../src/engine/gameplay/index.js'
-import { createGasProfiles, consume } from '../../src/engine/gameplay/index.js'
-import type { GasProfile } from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/gameplay/index.js'
+import { createGasProfiles, consume } from '../../packages/engine/src/gameplay/index.js'
+import type { GasProfile } from '../../packages/engine/src/gameplay/index.js'
 function value<T>(r: Result<T>) {
   if (r.status !== 'Succeeded') assert.fail(JSON.stringify(r.failures))
   return r.value

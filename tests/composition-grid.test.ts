@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readElevation } from '../src/engine/elevation'
-import { linearGrid, monotoneGrid, nearestGrid } from '../src/engine/field/grid'
+import { readElevation } from '../packages/engine/src/elevation'
+import { linearGrid, monotoneGrid, nearestGrid } from '../packages/engine/src/field/grid'
 
 const samples = Float64Array.of(0, 1, 2, 10, 11, 12)
 

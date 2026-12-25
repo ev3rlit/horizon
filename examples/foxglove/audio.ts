@@ -7,7 +7,7 @@ import {
   sampleSource,
   speaker,
   type AudioPort,
-} from '../../src/engine/audio'
+} from '../../packages/engine/src/audio'
 import type { Effect } from './game'
 type Tone = readonly [number, number, OscillatorType, number]
 const tones: Partial<Record<Effect['kind'], Tone>> = {

@@ -1,4 +1,4 @@
-import type { Camera } from '../../../../src/reference/scene'
+import type { Camera } from '../../../../packages/reference/src/scene'
 import { Mesh } from './mesh'
 import { quarters } from './quarters'
 import { relays } from './relay'

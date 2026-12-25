@@ -11,8 +11,8 @@ import {
   slide,
   space,
   stop,
-} from '../../../src/engine/physics/index.js'
-import { quantity } from '../../../src/engine/units/index.js'
+} from '../../engine/src/physics/index.js'
+import { quantity } from '../../engine/src/units/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { unwrap } from '../src/protocol.js'

@@ -8,9 +8,15 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createInterface } from 'node:readline'
 import { createServer } from 'node:http'
-import { type Result } from '../src/engine/composition'
-import { sqliteStore } from '../src/engine/persistence/sqlite'
-import { compileNetwork, httpTransport, networkResponse, remote, replica } from '../src/engine/network'
+import { type Result } from '../packages/engine/src/composition'
+import { sqliteStore } from '../packages/engine/src/persistence/sqlite'
+import {
+  compileNetwork,
+  httpTransport,
+  networkResponse,
+  remote,
+  replica,
+} from '../packages/engine/src/network'
 import { counter, cash, items } from './network-counter'
 
 function value<T>(outcome: Result<T>) {
@@ -28,8 +34,8 @@ test(
     import { DatabaseSync } from 'node:sqlite'
     import { createServer } from 'node:http'
     import { counter } from './tests/network-counter.ts'
-    import { sqliteStore } from './src/engine/persistence/sqlite.ts'
-    import { compileNetwork, networkResponse } from './src/engine/network/index.ts'
+    import { sqliteStore } from './packages/engine/src/persistence/sqlite.ts'
+    import { compileNetwork, networkResponse } from './packages/engine/src/network/index.ts'
     const db=new DatabaseSync(process.argv[1])
     const store=sqliteStore(db).value
     const result=await compileNetwork(counter()).rooms({

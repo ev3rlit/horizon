@@ -4,9 +4,9 @@ import { stringify } from 'yaml'
 import { declarePanel } from '../src/panels/definition'
 import { gameplay, derive, transform, compose } from '../src/panels/recipes'
 import { emptyNotes } from '../src/model/package'
-import { defineWorld } from '../../../src/engine/world'
-import { declarationSource } from '../../../src/engine/authoring'
-import * as dsl from '../../../src/engine/composition/dsl'
+import { defineWorld } from '../../engine/src/world'
+import { declarationSource } from '../../engine/src/authoring'
+import * as dsl from '../../engine/src/composition/dsl'
 import {
   exportKit,
   reviewKit,

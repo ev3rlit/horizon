@@ -16,16 +16,9 @@ import {
   event,
   rule,
   seconds,
-} from '../../../src/engine/composition/index.js'
-import {
-  cadence,
-  expose,
-  inlet,
-  signal,
-  requiresPorts,
-  atTick,
-} from '../../../src/engine/signals/index.js'
-import { normalized, range } from '../../../src/engine/units/index.js'
+} from '../../engine/src/composition/index.js'
+import { cadence, expose, inlet, signal, requiresPorts, atTick } from '../../engine/src/signals/index.js'
+import { normalized, range } from '../../engine/src/units/index.js'
 import { project } from './sessions.js'
 import { cli, processRun } from './process.js'
 

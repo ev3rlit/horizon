@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
-import { seconds } from '../../../src/engine/composition/index.js'
+import { seconds } from '../../engine/src/composition/index.js'
 import {
   burstAt,
   compileVfxSequence,
@@ -13,7 +13,7 @@ import {
   sparks,
   vfx,
   vfxSequence,
-} from '../../../src/engine/vfx/index.js'
+} from '../../engine/src/vfx/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'

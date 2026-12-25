@@ -1,5 +1,5 @@
-import type { ResourceLease, TransitionHost } from '../engine/context/index.js'
-import { releaseOnce } from '../engine/subscription.js'
+import type { ResourceLease, TransitionHost } from '../../engine/src/context/index.js'
+import { releaseOnce } from '../../engine/src/subscription.js'
 
 export type MediaSource =
   | { kind: 'font'; local: string[]; sample: string }

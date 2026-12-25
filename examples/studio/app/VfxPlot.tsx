@@ -1,6 +1,6 @@
 import { LocateFixed } from 'lucide-react'
-import { ticks } from '../../../src/engine/chrono/ticks'
-import type { VfxReview } from '../../../src/engine/review'
+import { ticks } from '../../../packages/engine/src/chrono/ticks'
+import type { VfxReview } from '../../../packages/engine/src/review'
 import { MediaRows, MediaTimeline, type MediaActions } from './MediaTimeline'
 
 const decimal = (n: number) => Number(n.toPrecision(4))

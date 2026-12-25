@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { rows } from '../src/engine/composition'
+import { rows } from '../packages/engine/src/composition'
 import {
   compileMetrics,
   compileMetricsResult,
@@ -12,7 +12,7 @@ import {
   setGauge,
   type MetricProgram,
   type MetricUpdate,
-} from '../src/engine/metrics'
+} from '../packages/engine/src/metrics'
 
 const damage = counter('damage', { labels: ['weapon'], retention: 7 })
 const sword = { weapon: 'sword' },

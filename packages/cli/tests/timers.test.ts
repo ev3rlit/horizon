@@ -24,7 +24,7 @@ import {
   seconds,
   system,
   when,
-} from '../../../src/engine/composition/index.ts'
+} from '../../engine/src/composition/index.ts'
 const survey = game(
   entity(
     'West',

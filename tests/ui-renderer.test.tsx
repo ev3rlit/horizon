@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
-import { Screen, frameValue, uiSchema, readUI, stateValue } from '../src/engine/ui'
+import { Screen, frameValue, uiSchema, readUI, stateValue } from '../packages/engine/src/ui'
 import {
   gameRoot,
   Panel,
@@ -18,11 +18,11 @@ import {
   Progress,
   UIBoundary,
   type WidgetHandle,
-} from '../src/game-ui/react'
-import { WeatherHud } from '../src/game-ui/weather'
-import { evaluate } from '../src/engine/time'
-import { ref } from '../src/engine/composition'
-import { defineWorld } from '../src/engine/world'
+} from '../packages/game-ui/src/react'
+import { WeatherHud } from '../works/weather-hud'
+import { evaluate } from '../packages/engine/src/time'
+import { ref } from '../packages/engine/src/composition'
+import { defineWorld } from '../packages/engine/src/world'
 import boreal from '../examples/studio/works/01-boreal'
 import inputs from '../works/sunbreak.replay.json' with { type: 'json' }
 

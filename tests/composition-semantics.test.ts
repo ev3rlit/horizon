@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
 import {
   add,
   checkConnection,
@@ -22,7 +22,7 @@ import {
   when,
   type Result,
   type PortContract,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   atTick,
   bind,
@@ -33,8 +33,8 @@ import {
   remap,
   signal,
   signals,
-} from '../src/engine/signals'
-import { accelerationRange, normalized, range } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { accelerationRange, normalized, range } from '../packages/engine/src/units'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

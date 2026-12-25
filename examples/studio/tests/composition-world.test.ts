@@ -25,11 +25,11 @@ import {
   world,
   game,
   simulation,
-} from '../../../src/engine/composition'
-import { defineWorld, parseWorld, serializeWorld, type World } from '../../../src/engine/world'
-import { evaluate, type Frame } from '../../../src/engine/time'
-import { Runtime } from '../../../src/engine/runtime'
-import { geometryKeys, geometryOrder, type Geometry } from '../../../src/engine/compile'
+} from '../../../packages/engine/src/composition'
+import { defineWorld, parseWorld, serializeWorld, type World } from '../../../packages/engine/src/world'
+import { evaluate, type Frame } from '../../../packages/engine/src/time'
+import { Runtime } from '../../../packages/engine/src/runtime'
+import { geometryKeys, geometryOrder, type Geometry } from '../../../packages/engine/src/compile'
 import { materialKey, sceneKey } from '../../../src/three/scene-key'
 import { rebaseDraft } from '../app/drafts'
 import rime from '../works/00-rime'

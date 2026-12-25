@@ -45,4 +45,4 @@ const harborUI = compose(
 | 동일 화면을 여러 기술로 구현해야 하나? | 프로젝트가 선택한 백엔드 하나로 개발할 수 있다. 전용 서버는 화면을 설치하지 않아도 된다. |
 | 어떤 패턴을 써야 하나? | 직접 바인딩, MVC, MVP, MVVM, MVU 등을 화면별로 선택하고 조합한다. |
 
-이 문서에서 제안하는 패키지 이름과 API는 검증 전이다. 현재 제공하는 [엔진 UI](../../../src/engine/ui/index.ts)와 [React 커스텀 렌더러](../../../src/game-ui/react.tsx)의 지원 범위는 [사용 가이드](../../guides/presentation/game-ui.ko.md)에 정리되어 있다.
+이 문서에서 제안하는 패키지 이름과 API는 검증 전이다. 현재 제공하는 [엔진 UI](../../../packages/engine/src/ui/index.ts)와 [React 커스텀 렌더러](../../../packages/game-ui/src/react.tsx)의 지원 범위는 [사용 가이드](../../guides/presentation/game-ui.ko.md)에 정리되어 있다.

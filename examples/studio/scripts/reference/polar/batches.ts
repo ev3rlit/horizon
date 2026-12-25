@@ -1,11 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { aircon, linear, unitScale, type Coating } from '../../../polar-relay/reference/aircon'
-import { add, scale, type Vec } from '../../../../../src/reference/math'
+import { add, scale, type Vec } from '../../../../../packages/reference/src/math'
 import { materials, transform, type Station } from '../../../polar-relay/reference/instances'
 import { faceLabels } from '../../../polar-relay/reference/primary'
 import { frame } from '../../../polar-relay/reference/station'
-import type { Scene } from '../../../../../src/reference/scene'
+import type { Scene } from '../../../../../packages/reference/src/scene'
 import { sha256 } from '../../../../../scripts/reference/record'
 
 // Low byte = material + 1, upper byte = group. Zero inherits the vertex value.

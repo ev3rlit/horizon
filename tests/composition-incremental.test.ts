@@ -38,7 +38,7 @@ import {
   type Game,
   type GamePlan,
   type GameCompilation,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function mill(gain = 1, base = 0) {
   return game(

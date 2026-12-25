@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { Aperture, Crosshair, Unplug } from 'lucide-react'
-import type { WorldFrame } from '../../../../src/engine/worlds'
+import type { WorldFrame } from '../../../engine/src/worlds'
 import { address, findWorld, helmets, hz, statuses, type Index, type Row } from './model'
 
 // These vector views sample committed frames. All animation and lighting

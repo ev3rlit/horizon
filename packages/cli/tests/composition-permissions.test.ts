@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { entity, game } from '../../../src/engine/composition/index.js'
+import { entity, game } from '../../engine/src/composition/index.js'
 import { createRegistry, execute, type Environment } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { preflight } from '../src/service.js'

@@ -33,7 +33,7 @@ import {
   system,
   when,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function value<T>(input: Result<T>) {
   if (!input.ok) assert.fail(JSON.stringify(input.error))

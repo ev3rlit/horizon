@@ -1,10 +1,10 @@
 // A shutter-time preview for R4 only. Deterministic particles in metres
 // streak through the same camera and disappear behind the first opaque hit.
 // They contribute no geometry, shadows or radiance to the reference passes.
-import { add, cross, dot, scale, sub, unit, type Vec } from '../../../../../src/reference/math'
+import { add, cross, dot, scale, sub, unit, type Vec } from '../../../../../packages/reference/src/math'
 import type { Primary } from '../../../polar-relay/reference/primary'
-import { uniform } from '../../../../../src/reference/sampler'
-import type { Camera } from '../../../../../src/reference/scene'
+import { uniform } from '../../../../../packages/reference/src/sampler'
+import type { Camera } from '../../../../../packages/reference/src/scene'
 import { clamp } from './surfaces'
 
 export function flurries(

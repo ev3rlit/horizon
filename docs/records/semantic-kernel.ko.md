@@ -12,11 +12,11 @@
 
 | 조사 | 원문에서 실행까지 | 확인한 동작과 남은 차이 |
 | --- | --- | --- |
-| 게임 언어와 확장 | [Primitive](../../src/engine/composition/algebra.ts) → call의 ID·버전·인자 → [식 컴파일](../../src/engine/composition/calculation.ts) → 수치 또는 선언된 오류 | [테스트](../../tests/composition-algebra.test.ts)에서 호스트가 제공한 연산을 바인딩한다. [Feature](../../src/engine/composition/library.ts)는 기존 선언으로 전개된다. 외부 함수의 이식성과 결정론을 이름만으로 가정할 수 없다. |
-| EML과 상태 | [배치와 정의 수집](../../src/engine/composition/assembly.ts) → [게임 스키마](../../src/engine/composition/schema.ts) → [슬롯·관계·의존성](../../src/engine/composition/plan.ts) → [실행과 구조 변경](../../src/engine/composition/simulation.ts) | [구조 변경 검사](../../tests/composition-entity-relations.test.ts)에서 후보를 검증한 뒤 한 번에 교체한다. 이전 계획에서 독립적인 규칙을 얼마나 재사용했는지 보고하지 않는다. |
-| Signal과 단위 | [연결 선언](../../src/engine/signals/schema.ts) → [단위·좌표계·시계 변환](../../src/engine/signals/transform.ts) → [제어 규칙과 원문 매핑](../../src/engine/signals/index.ts) → 게임 슬롯 | [신호 테스트](../../tests/composition-signals.test.ts)가 변환의 필요성을 검증한다. 생성된 규칙에서 바인딩과 개별 변환 단계를 구분해야 한다. 단위가 있는 기존 포트 계약을 재사용한다. |
-| 공간 필드 | [격자와 표본](../../src/engine/field/index.ts) → `sampleAt` → 기본 연산 `field.sample` → 파생값 | [필드 검사](../../tests/composition-sample.test.ts)에서 같은 좌표계의 점만 허용한다. 공간을 모든 수치에 강제하지 않는다. |
-| 실패와 외부 효과 | [규칙](../../src/engine/composition/dsl.ts) → [실패 경로](../../src/engine/composition/failure-paths.ts) → 단계 확정 → 구독자·출력 전달 | [전달 실패](../../tests/composition-commit.test.ts) 때 이미 확정한 상태를 유지한다. 개별 수신자에게 다시 전달할 때 상태 변경까지 재실행하지 않도록 구별해야 한다. |
+| 게임 언어와 확장 | [Primitive](../../packages/engine/src/composition/algebra.ts) → call의 ID·버전·인자 → [식 컴파일](../../packages/engine/src/composition/calculation.ts) → 수치 또는 선언된 오류 | [테스트](../../tests/composition-algebra.test.ts)에서 호스트가 제공한 연산을 바인딩한다. [Feature](../../packages/engine/src/composition/library.ts)는 기존 선언으로 전개된다. 외부 함수의 이식성과 결정론을 이름만으로 가정할 수 없다. |
+| EML과 상태 | [배치와 정의 수집](../../packages/engine/src/composition/assembly.ts) → [게임 스키마](../../packages/engine/src/composition/schema.ts) → [슬롯·관계·의존성](../../packages/engine/src/composition/plan.ts) → [실행과 구조 변경](../../packages/engine/src/composition/simulation.ts) | [구조 변경 검사](../../tests/composition-entity-relations.test.ts)에서 후보를 검증한 뒤 한 번에 교체한다. 이전 계획에서 독립적인 규칙을 얼마나 재사용했는지 보고하지 않는다. |
+| Signal과 단위 | [연결 선언](../../packages/engine/src/signals/schema.ts) → [단위·좌표계·시계 변환](../../packages/engine/src/signals/transform.ts) → [제어 규칙과 원문 매핑](../../packages/engine/src/signals/index.ts) → 게임 슬롯 | [신호 테스트](../../tests/composition-signals.test.ts)가 변환의 필요성을 검증한다. 생성된 규칙에서 바인딩과 개별 변환 단계를 구분해야 한다. 단위가 있는 기존 포트 계약을 재사용한다. |
+| 공간 필드 | [격자와 표본](../../packages/engine/src/field/index.ts) → `sampleAt` → 기본 연산 `field.sample` → 파생값 | [필드 검사](../../tests/composition-sample.test.ts)에서 같은 좌표계의 점만 허용한다. 공간을 모든 수치에 강제하지 않는다. |
+| 실패와 외부 효과 | [규칙](../../packages/engine/src/composition/dsl.ts) → [실패 경로](../../packages/engine/src/composition/failure-paths.ts) → 단계 확정 → 구독자·출력 전달 | [전달 실패](../../tests/composition-commit.test.ts) 때 이미 확정한 상태를 유지한다. 개별 수신자에게 다시 전달할 때 상태 변경까지 재실행하지 않도록 구별해야 한다. |
 | 제작과 관측 | [탐험자 원문](../../works/expedition.compose.yaml) → [확장](../../works/features.ts) → [CLI](../../packages/cli/src/component-inspection.ts)와 [검사 도구](../../scripts/inspect-game.ts) → `Scout.speed` | 5.5초에 보온 만료와 4 → 3.2를 확인했다. 정적 읽기 목록과 특정 실행 시점의 실제 피연산자를 구분해야 한다. [캔버스](../../packages/editor/PANELS.ko.md)의 정의·인스턴스·개인 세션 구분은 유지한다. |
 
 ### 고정 사례와 판정 범위
@@ -62,7 +62,7 @@ node tests/semantic-kernel-compare.mjs --regions "$out"/run-*.json
 
 ## 단일 게임의 엔티티 수
 
-선언, 조각 합성, 런타임 구조 편집, 스냅샷과 저장 파일에서 개체 수에 고정 상한을 두지 않는다. [선언 검증](../../src/engine/composition/game-tree.ts)은 엔티티와 스냅샷 열의 각 행마다 펼친 값 25만 개를 허용한다. 순환 참조, 접근자, 배열의 누락과 깊이는 전체 경로에서 검사한다. 복원 시 세대와 열 길이는 실제 게임 배치와 대조한다. 게임을 전개할 때는 시스템·조인 작업 수에 `max(250000, 128 × 엔티티 수)` 예산을 적용한다. 개체당 컴포넌트·관계 수, 한 편집의 명령 수, 시간 이동당 타이머 발동 횟수 등 작업별 제한은 유지한다. 실제 규모는 메모리와 선언 복잡도에 의존한다.
+선언, 조각 합성, 런타임 구조 편집, 스냅샷과 저장 파일에서 개체 수에 고정 상한을 두지 않는다. [선언 검증](../../packages/engine/src/composition/game-tree.ts)은 엔티티와 스냅샷 열의 각 행마다 펼친 값 25만 개를 허용한다. 순환 참조, 접근자, 배열의 누락과 깊이는 전체 경로에서 검사한다. 복원 시 세대와 열 길이는 실제 게임 배치와 대조한다. 게임을 전개할 때는 시스템·조인 작업 수에 `max(250000, 128 × 엔티티 수)` 예산을 적용한다. 개체당 컴포넌트·관계 수, 한 편집의 명령 수, 시간 이동당 타이머 발동 횟수 등 작업별 제한은 유지한다. 실제 규모는 메모리와 선언 복잡도에 의존한다.
 
 [경계 회귀 검사](../../tests/composition-population.test.ts)는 8,192 → 8,193번째 생성, 대상별 갱신, 복원, 큰 조각의 조립과 오류 원본 위치를 확인한다. [대형 통합 검사](../../tests/semantic-kernel-scale.mjs)는 하나의 27,777,819바이트 JSON 선언을 빌드된 CLI에 파일과 표준 입력으로 전달한다. 기본 읽기 한도에서 큰 파일이 거부되고 명시한 한도에서는 둘 다 10만 개를 인식한다. 컴포넌트와 파생값을 합친 30만 슬롯을 직렬화·복원하고 마지막 핸들과 파생값을 대조한다. 별도로 빈 엔티티 250,001개를 담은 조각을 재합성해 마지막 핸들과 세대 열 전체를 확인했다.
 
@@ -90,9 +90,9 @@ node tests/semantic-kernel-compare.mjs "$out"/run-*.json
 
 ## SK-01 공통 의미와 비교
 
-[직접 연결 검사](../../src/engine/composition/ports.ts)의 `checkConnection({source, target})`은 엔티티를 만들기 전에 공개 포트의 방향, 숫자 범위, 단위, 좌표계, 표본 시계를 검사한다. 출력 범위는 입력 범위의 부분집합일 수 있다. 단위·좌표·시간 변환은 각각 `convert` 또는 `remap`, `reframe`, `atTick`으로 선언한다. 독립 검사와 [신호 컴파일러](../../src/engine/signals/transform.ts)는 같은 연결 검사를 사용한다. EML의 저장형 데이터, 필드 보간과 행동 규칙은 각 계약으로 남겨 둔다.
+[직접 연결 검사](../../packages/engine/src/composition/ports.ts)의 `checkConnection({source, target})`은 엔티티를 만들기 전에 공개 포트의 방향, 숫자 범위, 단위, 좌표계, 표본 시계를 검사한다. 출력 범위는 입력 범위의 부분집합일 수 있다. 단위·좌표·시간 변환은 각각 `convert` 또는 `remap`, `reframe`, `atTick`으로 선언한다. 독립 검사와 [신호 컴파일러](../../packages/engine/src/signals/transform.ts)는 같은 연결 검사를 사용한다. EML의 저장형 데이터, 필드 보간과 행동 규칙은 각 계약으로 남겨 둔다.
 
-[정규화](../../src/engine/composition/semantics.ts)는 같은 버전과 연산 레지스트리를 사용해 컴파일한 **게임**을 비교한다. 신호 선언은 `compileSignals(doc).game`으로 내린 결과를 사용한다. 링크 단계의 EML 정의 수집과 숫자 0 정규화 뒤, 선택 사항인 빈 목록·정의와 `allowEmpty: false`를 정리하고 구체적인 개체의 지역 참조를 소유자 ID로 한정한다. 시스템·템플릿의 소유자는 실행 대상을 바인딩할 때 정한다. 연산 옵션과 필드 순서, 사건, 실패, 효과의 순서를 바꾸지 않는다. `compareGames`는 첫 차이의 의미 경로를 준다. 정규화한 구조가 다르다는 판정만으로 두 프로그램의 모든 실행 결과가 다르다고 결론 내릴 수는 없다.
+[정규화](../../packages/engine/src/composition/semantics.ts)는 같은 버전과 연산 레지스트리를 사용해 컴파일한 **게임**을 비교한다. 신호 선언은 `compileSignals(doc).game`으로 내린 결과를 사용한다. 링크 단계의 EML 정의 수집과 숫자 0 정규화 뒤, 선택 사항인 빈 목록·정의와 `allowEmpty: false`를 정리하고 구체적인 개체의 지역 참조를 소유자 ID로 한정한다. 시스템·템플릿의 소유자는 실행 대상을 바인딩할 때 정한다. 연산 옵션과 필드 순서, 사건, 실패, 효과의 순서를 바꾸지 않는다. `compareGames`는 첫 차이의 의미 경로를 준다. 정규화한 구조가 다르다는 판정만으로 두 프로그램의 모든 실행 결과가 다르다고 결론 내릴 수는 없다.
 
 `declarationSource`가 파일별 위치를 보관하고 `SignalPlan.sourcePath`와 기능 전개 기록이 원본 경로를 찾는다. [동등성 및 반례](../../tests/composition-semantics.test.ts)에서는 TypeScript·JSON·YAML의 게임과 신호를 비교하고, 사건 순서를 바꾼 반례와 단위·표본화 누락의 위치를 검사한다.
 
@@ -127,13 +127,13 @@ npm run test:consumer
 
 ## SK-03 확정과 외부 전달
 
-[실행기](../../src/engine/composition/simulation.ts)의 스테이지마다 입력 검증, 후보 계산, 충돌·파생값 검증, 확정을 거친다. 순차 단계가 이미 확정한 쓰기와 출력은 다음 단계의 실패 후에도 남는다. `atomic`은 지원하는 동기 단계 묶음을 한꺼번에 되돌린다. 대기, 보정 수명 등 취소할 수 없는 연산은 이 범위에서 컴파일 오류다. 논리적 병행 분기는 단계의 입력 상태에서 읽고 충돌·합류·실패 규칙을 적용한다. [확정 검사](../../tests/composition-commit.test.ts)와 [병행 검사](../../tests/composition-parallel.test.ts)에서 검증한다.
+[실행기](../../packages/engine/src/composition/simulation.ts)의 스테이지마다 입력 검증, 후보 계산, 충돌·파생값 검증, 확정을 거친다. 순차 단계가 이미 확정한 쓰기와 출력은 다음 단계의 실패 후에도 남는다. `atomic`은 지원하는 동기 단계 묶음을 한꺼번에 되돌린다. 대기, 보정 수명 등 취소할 수 없는 연산은 이 범위에서 컴파일 오류다. 논리적 병행 분기는 단계의 입력 상태에서 읽고 충돌·합류·실패 규칙을 적용한다. [확정 검사](../../tests/composition-commit.test.ts)와 [병행 검사](../../tests/composition-parallel.test.ts)에서 검증한다.
 
-[발행 포트](../../src/engine/composition/publication.ts)는 호스트가 `plan.create({publishers})`에 연결한다. 각 수신자는 고유한 `stream`을 지정한다. 확정된 보정의 수명 사건과 출력은 전달 묶음 번호 `batch`, 순번 `index`, 논리 틱, 구조 리비전과 함께 발행한다. 한 묶음에 앞서 확정된 순차 단계가 여럿 포함될 수 있다. `stream.batch.index`는 해당 포트 수명 동안 고유하다. 재전달해도 키와 내용은 같다. 수신자는 동기적으로 `ok(null)` 또는 오류를 돌려준다.
+[발행 포트](../../packages/engine/src/composition/publication.ts)는 호스트가 `plan.create({publishers})`에 연결한다. 각 수신자는 고유한 `stream`을 지정한다. 확정된 보정의 수명 사건과 출력은 전달 묶음 번호 `batch`, 순번 `index`, 논리 틱, 구조 리비전과 함께 발행한다. 한 묶음에 앞서 확정된 순차 단계가 여럿 포함될 수 있다. `stream.batch.index`는 해당 포트 수명 동안 고유하다. 재전달해도 키와 내용은 같다. 수신자는 동기적으로 `ok(null)` 또는 오류를 돌려준다.
 
 - `once`와 기존 콜백은 실패해도 자동으로 다시 호출하지 않는다. `delivery.failed`의 `committed: true`, 실패 수, 다시 전달할 수 있는 수와 첫 원인을 확인한다.
 - `idempotent` 수신자는 키를 기준으로 중복을 억제해야 한다. 응답이 유실된 경우에도 `pending()`에서 실패한 항목을 찾아 `retry(key)`로 재전달한다. 이미 성공한 수신자와 게임 입력을 다시 실행하지 않는다. 메모리 보관 한도를 초과하면 이전 항목을 밀어내지 않고 새 실패에 `full: true`를 표시한다. `discard(key)`는 보관만 해제한다.
-- 포트는 게임 상태와 분리된 호스트 소유다. 복원 후에도 같은 포트를 넘기면 묶음 번호가 이어진다. 다른 포트 인스턴스에는 새 스트림 ID를 사용한다. 프로세스 재시작 뒤에도 재전달이 필요한 경우 외부 저장소가 필요하다. [네트워크 룸](../../src/engine/network/room-state.ts)의 영속 대기열과 중복 수신 처리는 기존 계약을 사용한다. 기록 재생기는 별도 기록 수신자에만 전달한다.
+- 포트는 게임 상태와 분리된 호스트 소유다. 복원 후에도 같은 포트를 넘기면 묶음 번호가 이어진다. 다른 포트 인스턴스에는 새 스트림 ID를 사용한다. 프로세스 재시작 뒤에도 재전달이 필요한 경우 외부 저장소가 필요하다. [네트워크 룸](../../packages/engine/src/network/room-state.ts)의 영속 대기열과 중복 수신 처리는 기존 계약을 사용한다. 기록 재생기는 별도 기록 수신자에만 전달한다.
 
 [저장·복제·재생 결합 검사](../../tests/composition-publication.test.ts)에서는 원자적 취소 직후 패킷과 저장 상태가 바뀌지 않는다. 다음 입력 후 0·0.5·1초의 재생 결과를 매번 복원한 상태와 대조한다. 공개한 `Kiln.level`만 전송하고 내부 보정 `Kiln.heat`는 전송하지 않는다. 복원·재생을 거쳐도 실시간 수신자는 적용, 출력, 만료를 각각 한 번만 받는다.
 
@@ -143,7 +143,7 @@ node --import tsx --test tests/composition-{commit,parallel,publication,buffer}.
 
 ## SK-04 실행 계획 설명
 
-`GamePlan.explain({topic, unit, offset, limit})`는 이미 연결한 계획에서 [버전 1 보고서](../../src/engine/composition/explanation.ts)를 만든다. 기본값은 `plan`, 0부터 50개이며 한 번에 최대 200개다. 규칙, 파생값, 저장 열, 시계에 같은 식별자를 쓴다. 리소스별 읽기·쓰기 개수와 각각 최대 8개 예시를 표시한다. 읽기·쓰기 겹침은 함께 실행될 경우의 충돌 가능성이다. 실제 실행이나 동시 발생을 추정하지 않는다. 반응형 규칙은 위상 순서에도 있지만 한 번만 센다. 제어 흐름과 후보 쓰기·합류·대기·발행 위치는 원래 명령 경로를 가리킨다. `failurePaths`는 각 규칙에서 간접 실패와 복구 경로를 추가로 확인할 때 사용한다.
+`GamePlan.explain({topic, unit, offset, limit})`는 이미 연결한 계획에서 [버전 1 보고서](../../packages/engine/src/composition/explanation.ts)를 만든다. 기본값은 `plan`, 0부터 50개이며 한 번에 최대 200개다. 규칙, 파생값, 저장 열, 시계에 같은 식별자를 쓴다. 리소스별 읽기·쓰기 개수와 각각 최대 8개 예시를 표시한다. 읽기·쓰기 겹침은 함께 실행될 경우의 충돌 가능성이다. 실제 실행이나 동시 발생을 추정하지 않는다. 반응형 규칙은 위상 순서에도 있지만 한 번만 센다. 제어 흐름과 후보 쓰기·합류·대기·발행 위치는 원래 명령 경로를 가리킨다. `failurePaths`는 각 규칙에서 간접 실패와 복구 경로를 추가로 확인할 때 사용한다.
 
 엔진 외부 연산이 있으면 보수적으로 전체 프로그램을 `host-dependent`, `unknownAccess: true`로 표시한다. 분석은 이미 바인딩된 연산을 다시 실행하지 않는다. [SDK 검사](../../tests/composition-explanation.test.ts)와 [CLI 검사](../../packages/cli/tests/plan-explanations.test.ts)가 페이지, 같은 식별자와 리소스, 원문 위치, 관측 전용 계약을 검사한다.
 
@@ -181,11 +181,11 @@ node tests/semantic-kernel-compiler.mjs
 
 ## SK-05 독립 실행의 분할과 구조 변경
 
-[스케줄러](../../src/engine/trials/schedule.ts)는 여러 녹음을 독립 실행으로 나누거나, 독립성을 증명한 단일 녹음의 엔티티를 구간별로 나눈다. `compileTrials(source)`의 `select`가 선택 근거를, `schedule`이 같은 결정과 실행 결과를 제공한다. 실행마다 별도의 상태·난수·예약·기록 공간을 둔다. 각 워커는 읽기 전용 선언과 배정된 입력만 받는다. `jobs[].runs`가 쓸 수 있는 결과 위치다. [합류 검사](../../src/engine/trials/dispatch.ts)는 응답의 ID, 길이, 시간, 입력 커서, 출력, 실패와 전체 크기를 확인하고 선언 순서로 한 번에 공개한다. 한 시뮬레이션 안에서 상태를 공유하는 단계와 논리적 `parallel`은 기존 확정 순서를 유지한다.
+[스케줄러](../../packages/engine/src/trials/schedule.ts)는 여러 녹음을 독립 실행으로 나누거나, 독립성을 증명한 단일 녹음의 엔티티를 구간별로 나눈다. `compileTrials(source)`의 `select`가 선택 근거를, `schedule`이 같은 결정과 실행 결과를 제공한다. 실행마다 별도의 상태·난수·예약·기록 공간을 둔다. 각 워커는 읽기 전용 선언과 배정된 입력만 받는다. `jobs[].runs`가 쓸 수 있는 결과 위치다. [합류 검사](../../packages/engine/src/trials/dispatch.ts)는 응답의 ID, 길이, 시간, 입력 커서, 출력, 실패와 전체 크기를 확인하고 선언 순서로 한 번에 공개한다. 한 시뮬레이션 안에서 상태를 공유하는 단계와 논리적 `parallel`은 기존 확정 순서를 유지한다.
 
 - `serial`은 같은 계획을 로컬에서 실행한다. `parallel`도 분할할 수 없는 단일 실행, 워커 부재, 등록한 외부 연산 등 안전성을 입증할 수 없는 경로에서는 순차로 돌아간다. 워커 장애가 이미 발생했다면 실패를 보고한다. 암묵적으로 같은 입력을 재실행하지 않는다.
 - `auto`는 연결된 사건별 시행 규칙 수를 방송·특정 엔티티 입력별로 합산한다. 반응형 연쇄와 타이머의 이득은 추정에서 제외한다. 기준값은 `20,000 + 예상 표본 수 × (2 + 신호 수) × 4`다. 워커에 같은 계획이 준비되지 않은 경우 `3,000,000 + 256 × 엔티티 수`를 더한다. 기준값 이상이면 독립 시행들을 워커에 나눈다. 이는 아래 장비의 관측에 근거한 보수적 추정이며 일반적인 최적값은 아니다.
-- [Node 워커 풀](../../src/engine/trials/node.ts)은 요청이 있을 때 스레드를 만들고 각 슬롯에 최근 계획 하나만 보관한다. 같은 호스트에서 검증하고 동결한 동일 분할만 재사용한다. 중첩 작업은 거부한다. 작업을 취소하면 처리 중인 워커를 종료하고 종료를 확인한다. 사용 후 `await pool.close()`로 남은 워커도 정리한다.
+- [Node 워커 풀](../../packages/engine/src/trials/node.ts)은 요청이 있을 때 스레드를 만들고 각 슬롯에 최근 계획 하나만 보관한다. 같은 호스트에서 검증하고 동결한 동일 분할만 재사용한다. 중첩 작업은 거부한다. 작업을 취소하면 처리 중인 워커를 종료하고 종료를 확인한다. 사용 후 `await pool.close()`로 남은 워커도 정리한다.
 - `plan.edit(sim, project, options)`는 모든 워커의 응답을 확인한 뒤 순수 호스트 함수가 실행별 구조 변경 명령을 생성한다. 시작 리비전을 첫 명령으로 넣어 선언 순서대로 `sim.edit`를 한 번 호출한다. 실패·취소·불완전한 기록·과거 리비전은 확정하지 않는다. 리비전은 구조의 세대다. 일반적인 수치 상태가 달라지지 않았다는 보장은 없으므로 편집 직전의 게임 조건은 게임 규칙으로 검사한다. 콜백의 외부 부작용을 엔진이 되돌릴 수 없으므로 콜백은 명령 데이터만 반환한다.
 
 [초기 보정](../measurements/semantic-kernel/scheduler-calibration.json)에서 1,000행에 입력 512회씩 네 시행을 준비된 두 워커에서 처리하면 112.221ms가 걸렸다. 처음부터 준비하면 284.678ms로 순차 224.562ms보다 길었다. 초기 워커 준비 비용에 해당하는 기준값을 100만에서 300만으로 조정하고 입력 1,536회를 별도로 추가했다.
@@ -204,7 +204,7 @@ node tests/semantic-kernel-compiler.mjs
 
 ### 녹음 하나를 여러 워커로 실행하기
 
-[행 분할 검사](../../src/engine/trials/rows.ts)는 같은 아키타입의 엔티티가 수치 입력에 반응하고 자기 행에만 쓰며 파생값도 로컬로 계산하는 경우를 다룬다. 중간 계산이 유한한지 보수적으로 확인한다. 대상 지정, 교차 참조, 구조 변경, 시간 규칙, 출력이나 외부 호출이 필요하면 순차로 실행한다. 각 작업은 `jobs[].rows`의 시작 행부터 끝 행 직전까지만 보유한다. [합류 테스트](../../tests/composition-trial-rows.test.ts)는 시각과 입력 커서가 다른 결과를 거절하고 응답 순서와 무관하게 원래 신호 순서를 보존하는지 검사한다.
+[행 분할 검사](../../packages/engine/src/trials/rows.ts)는 같은 아키타입의 엔티티가 수치 입력에 반응하고 자기 행에만 쓰며 파생값도 로컬로 계산하는 경우를 다룬다. 중간 계산이 유한한지 보수적으로 확인한다. 대상 지정, 교차 참조, 구조 변경, 시간 규칙, 출력이나 외부 호출이 필요하면 순차로 실행한다. 각 작업은 `jobs[].rows`의 시작 행부터 끝 행 직전까지만 보유한다. [합류 테스트](../../tests/composition-trial-rows.test.ts)는 시각과 입력 커서가 다른 결과를 거절하고 응답 순서와 무관하게 원래 신호 순서를 보존하는지 검사한다.
 
 `node tests/semantic-kernel-scheduler.mjs --single`로 측정한 [여섯 사례](../measurements/semantic-kernel/scheduler-single.json) 중 엔티티 100,000개와 입력 4개에서 워커를 처음 시작한 병렬 실행은 2,725.09 ms였다. 자동 선택은 첫 실행에서 순차를 택했다. 워커가 준비된 뒤 중앙값은 순차 556.14 ms, 자동 병렬 238.31 ms였다. 반면 엔티티 100개와 입력 8개의 첫 자동 실행은 순차로 2.65 ms가 걸렸고 강제 병렬은 123.59 ms가 걸렸다. 비용에는 분할과 결과 합류도 포함한다.
 
@@ -218,7 +218,7 @@ node tests/semantic-kernel-compiler.mjs
 | 256행 청크 | 1.870 | 0.100 | 0.252 | 0.308 | 0.124 | 3.152 |
 | 두 아키타입 | 1.477 | 0.098 | 0.297 | 0.327 | 0.218 | 2.867 |
 
-[기존 열 저장](../../src/engine/composition/plan.ts)을 유지한다. 아키타입은 쿼리 분류와 설명에 계속 사용한다. 논리적 순서를 보존하며 추가 복사·재배치를 상쇄할 근거가 이 표본에는 부족하다.
+[기존 열 저장](../../packages/engine/src/composition/plan.ts)을 유지한다. 아키타입은 쿼리 분류와 설명에 계속 사용한다. 논리적 순서를 보존하며 추가 복사·재배치를 상쇄할 근거가 이 표본에는 부족하다.
 
 ```sh
 npm run test:trials
@@ -228,7 +228,7 @@ node tests/semantic-kernel-layout.mjs
 
 ## SK-06 실행 원인과 수집 비용
 
-[실행 기록](../../src/engine/composition/telemetry.ts)은 `telemetryReportSchema`와 `causeReportSchema` 버전 1을 사용한다. `compileGame`과 `compileSignals`의 `telemetry` 옵션을 정하면 `sim.telemetry()`로 집계와 기록을, `sim.explainCause(ref(...))`로 해당 시점의 값을 만든 단계를 조회한다. 기록은 사본이며 조회가 원래 연산을 다시 호출하지 않는다. 규칙·필드 ID, 선언 경로, 틱, 단계, 기록 순번을 사용한다.
+[실행 기록](../../packages/engine/src/composition/telemetry.ts)은 `telemetryReportSchema`와 `causeReportSchema` 버전 1을 사용한다. `compileGame`과 `compileSignals`의 `telemetry` 옵션을 정하면 `sim.telemetry()`로 집계와 기록을, `sim.explainCause(ref(...))`로 해당 시점의 값을 만든 단계를 조회한다. 기록은 사본이며 조회가 원래 연산을 다시 호출하지 않는다. 규칙·필드 ID, 선언 경로, 틱, 단계, 기록 순번을 사용한다.
 
 - `candidate`는 검사 중인 후보, `discarded`는 취소된 변경, `committed`는 확정된 변경이다. 실패·복구와 전달 결과는 `observed`로 남는다. 원인 보고서에서 취소된 변경은 제외한다. 시간 흐름을 건너뛰는 연결은 실제 이어진 대기, 읽기, 직전 확정값에 한한다. 같은 단계에 들어 있는 다른 항목은 문맥이며 모두가 직접 원인이라는 뜻은 아니다.
 - 표본을 뽑아 기록하면 누락된 쓰기를 추정하지 않는다. 용량 초과, 표본 추출과 복원·편집·롤백 이후의 기록은 `partial`로 구분한다. `origin`은 기록의 시작점이다. 수집을 끄면 `disabled`, 집계만 요청하면 `summary`를 표시한다. 기존 리플레이의 입력·시드·시계를 고정하면 동일 실행을 다시 관찰할 수 있다.
@@ -304,7 +304,7 @@ node tests/fixtures/semantic-kernel-blind/judge.mjs
 
 블라인드 채점 전후에 공개 패키지의 파일 1,322개와 문서 90개, 개발 트리의 엔진·빌드 입력 272개 해시가 일치했다. [고정 명세](../measurements/semantic-kernel/freeze.json)의 `engine`은 `src/engine` 아래의 파일, `scripts/core-package.mjs`, `package.json`, `package-lock.json`, `tsconfig.core.json`을 포함한다. `contents`는 설치된 패키지 전체, `publicDocs`는 그 안의 `docs`와 `README.md`다. 각 목록은 상대 경로 순으로 정렬한 `sha256sum` 형식의 행을 LF로 연결해 SHA-256을 계산했다.
 
-채점 후 성능 측정에서 방송 처리 중 반복자 할당과 수신자 없는 호출에서의 함수 할당을 확인했다. [시뮬레이션](../../src/engine/composition/simulation.ts)은 핸들러를 인덱스로 순회하고 수신자 처리가 필요할 때만 전달 함수를 만든다. 단일 출력도 단계 확정 후에 전달한다. [구조 변경](../../src/engine/composition/structure.ts)은 맵 구성 중 임시 배열을 줄이고 초기화·생성이 없으면 키를 분해하지 않는다. [최종 설치본 명세](../measurements/semantic-kernel/candidate.json)는 변경된 소스 두 개와 빌드 결과 다섯 개를 열거한다. 공개 문서 해시는 같았다. 별도 사본에서 [고정본 복원용 차이](../measurements/semantic-kernel/to-frozen.patch)를 적용해 두 파일이 앞서 채점한 패키지의 소스와 바이트 단위로 일치함을 확인했다. 이 변경은 실험 D에서 요청한 동작에 의존하지 않는다.
+채점 후 성능 측정에서 방송 처리 중 반복자 할당과 수신자 없는 호출에서의 함수 할당을 확인했다. [시뮬레이션](../../packages/engine/src/composition/simulation.ts)은 핸들러를 인덱스로 순회하고 수신자 처리가 필요할 때만 전달 함수를 만든다. 단일 출력도 단계 확정 후에 전달한다. [구조 변경](../../packages/engine/src/composition/structure.ts)은 맵 구성 중 임시 배열을 줄이고 초기화·생성이 없으면 키를 분해하지 않는다. [최종 설치본 명세](../measurements/semantic-kernel/candidate.json)는 변경된 소스 두 개와 빌드 결과 다섯 개를 열거한다. 공개 문서 해시는 같았다. 별도 사본에서 [고정본 복원용 차이](../measurements/semantic-kernel/to-frozen.patch)를 적용해 두 파일이 앞서 채점한 패키지의 소스와 바이트 단위로 일치함을 확인했다. 이 변경은 실험 D에서 요청한 동작에 의존하지 않는다.
 
 앞에서 정한 비교기, 시드와 표본 수, 장비를 유지했다. 두 경로에서 각각 전체 규모를 세 번 실행했다. 각 자료의 `meta`는 공통 실행 환경이고 `runs`의 각 배열은 한 번의 실행에서 얻은 `data`다. `comparison`은 60개 지표에 대한 개별 판정이다. 프로세스 시간과 메모리 수치는 호스트 부하의 영향을 받는다. 최초 분할 측정 중에는 패키지 소비자 검사도 실행 중이었다. 재측정 중에는 다른 장시간 검사를 순차로 분리했다. 배경 프로세스와 온도는 통제하지 않았다.
 

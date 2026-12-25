@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
-import type { Diagnostic } from '../../../src/engine/authoring.js'
+import type { Diagnostic } from '../../engine/src/authoring.js'
 import {
   at,
   seconds,
@@ -15,7 +15,7 @@ import {
   recover,
   reject,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/cli.js'
 import { localEnvironment } from '../src/node.js'

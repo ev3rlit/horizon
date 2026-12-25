@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import tzdb from "../../src/engine/chrono/go/zoneinfo.json" with { type: "json" };
+import tzdb from "../../packages/engine/src/chrono/go/zoneinfo.json" with { type: "json" };
 import * as time from "everlight-engine/time";
 
 const durations = [

@@ -12,8 +12,8 @@ import {
   onOutput,
   crossfade,
   maxOutputs,
-} from '../../../src/engine/audio/index.js'
-import { seconds } from '../../../src/engine/composition/index.js'
+} from '../../engine/src/audio/index.js'
+import { seconds } from '../../engine/src/composition/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, root } from './process.js'

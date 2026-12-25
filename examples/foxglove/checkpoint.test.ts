@@ -1,7 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { compileGame } from '../../src/engine/composition/index'
-import { spells, gameplay, inspectAbility, type ExecutionReport } from '../../src/engine/gameplay/index'
+import { compileGame } from '../../packages/engine/src/composition/index'
+import {
+  spells,
+  gameplay,
+  inspectAbility,
+  type ExecutionReport,
+} from '../../packages/engine/src/gameplay/index'
 import { createRun, restoreRun, step, choose, reroll, type Run } from './game'
 import { abilities, forestContent, ForestStrike } from './combat'
 import { plan, foxOptions } from './rules'

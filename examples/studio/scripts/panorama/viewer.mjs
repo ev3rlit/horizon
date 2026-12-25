@@ -1,4 +1,4 @@
-import { FlyCamera, clamp, rad } from '../../../../src/engine/time.ts'
+import { FlyCamera, clamp, rad } from '../../../../packages/engine/src/time.ts'
 import { bearing, view } from './sphere.mjs'
 import { newView } from './bookmark.mjs'
 

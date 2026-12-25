@@ -20,7 +20,7 @@ import {
   type Game,
   type Processor,
   type Simulation,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   compileTests,
   compileTestsResult,
@@ -28,7 +28,7 @@ import {
   suite,
   testReportSchema,
   worldTest,
-} from '../src/engine/testing'
+} from '../packages/engine/src/testing'
 
 const units = ref('Press', 'units')
 const port: Game = {

@@ -76,7 +76,7 @@ DEMO_URL=http://127.0.0.1:5190 GAME_OUTPUT="$out/dev" npm --prefix examples/uide
 
 ## 구현 경계
 
-- 공용 [UI API](../../src/engine/ui/navigation.ts)는 화면 인스턴스, 표시 순서, 시계 보류, 일회성 확인, 세대별 구독과 클립 공간 투영을 제공합니다. React DOM은 에디터와 데모에서 사용하며 Tailwind 3은 데모에 연결합니다.
+- 공용 [UI API](../../packages/engine/src/ui/navigation.ts)는 화면 인스턴스, 표시 순서, 시계 보류, 일회성 확인, 세대별 구독과 클립 공간 투영을 제공합니다. React DOM은 에디터와 데모에서 사용하며 Tailwind 3은 데모에 연결합니다.
 - [프로젝트 도구 등록](../../packages/editor/PANELS.ko.md#프로젝트-도구-등록)의 공개 진입점을 사용합니다. [Board.tsx](ui/canvas/Board.tsx)는 화면 3종, 컴포넌트 예시 4종과 디자인 설정을 등록합니다. 이동·확대·그룹화·배치 이력은 공용 에디터에서 처리합니다.
 - [모델](model.ts), [경제](economy.ts), [수집](collection.ts)은 Zod 저장 규격과 게임 규칙을 소유합니다. [전투](combat.ts)는 GAS 정의와 대상 질의, 명령 기록을 결합합니다. [호스트](ui/app/host.ts)가 브라우저 입력, 오디오, 저장, UI 시간을 맡습니다.
 - [통합 시험](integration.test.mjs)은 Saltwake의 실제 견적·예측·주문과 이 데모의 상점에 같은 확인 함수를 사용합니다. Saltwake 실행 화면은 변경하지 않았습니다.

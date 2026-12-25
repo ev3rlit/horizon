@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCatalogs, type Declaration } from '../../src/engine/game-data/declaration';
+import { loadCatalogs, type Declaration } from '../../packages/engine/src/game-data/declaration';
 const declaration = (): Declaration => ({ version: 1, objects: [
   { name: 'character', collection: 'characters', key: ['id'], fields: [
     { name: 'id', required: true, type: { scalar: 'string' } },

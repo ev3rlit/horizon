@@ -10,7 +10,7 @@ import {
   setGauge,
   summary,
   type MetricSnapshot,
-} from '../src/engine/metrics'
+} from '../packages/engine/src/metrics'
 
 const plan = compileMetrics({
   version: 1,

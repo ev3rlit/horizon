@@ -1,9 +1,9 @@
-import { coastTextureMiB } from '../../engine/material-policy'
+import { coastTextureMiB } from '../../../packages/engine/src/material-policy'
 import { collectMaterialMaps } from '../material-sources'
 import { coastDetail } from './scan-stream'
 import * as T from 'three/webgpu'
 import { surfaceMaps } from '../surface-maps'
-import type { World, Vec3 } from '../../engine/world'
+import type { World, Vec3 } from '../../../packages/engine/src/world'
 
 const prefix = '../../../assets/coast/generated/'
 const files = import.meta.glob<string>('../../../assets/coast/generated/*.{jpg,avg}', {

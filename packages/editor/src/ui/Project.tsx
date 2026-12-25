@@ -22,8 +22,8 @@ import type { Room } from '../host/room'
 import { restorePreferences, type Preferences } from '../model/preferences'
 import { Share2, Settings2 } from 'lucide-react'
 import { readFile } from '../host/files'
-import { declarationSource } from '../../../../src/engine/authoring'
-import { asIssue, type EngineIssue } from '../../../../src/engine/result'
+import { declarationSource } from '../../../engine/src/authoring'
+import { asIssue, type EngineIssue } from '../../../engine/src/result'
 import { baseOf, readCommands, replay, type Review } from '../model/commands'
 import sample from '../../examples/boreal.commands.json' with { type: 'json' }
 import comparison from '../../examples/two-canvases.commands.json' with { type: 'json' }

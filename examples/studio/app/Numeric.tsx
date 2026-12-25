@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Range } from '../../../src/engine/limits'
+import type { Range } from '../../../packages/engine/src/limits'
 
 export function Numeric({
   name,

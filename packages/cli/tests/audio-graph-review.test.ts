@@ -13,8 +13,8 @@ import {
   pan,
   mix,
   speaker,
-} from '../../../src/engine/audio/index.js'
-import { normalized, range } from '../../../src/engine/units/index.js'
+} from '../../engine/src/audio/index.js'
+import { normalized, range } from '../../engine/src/units/index.js'
 import { reviewSource } from '../../../works/review.js'
 import { project } from './sessions.js'
 

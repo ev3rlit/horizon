@@ -347,7 +347,7 @@ npm --prefix examples/studio run atlas
 - `npm --prefix examples/studio run bench:landscape`는 나미브와 란드만날라우가르의 카메라 경로, 이동, 편집 대조 화면을 기록합니다. `npm --prefix examples/studio run report:landscape`는 해시와 분위수를 검사하고 `artifacts/landscape/compare.ko.html`을 만듭니다. [실기 설정과 측정 기준](../../../docs/features/ta/landscape-guide.ko.md)을 참고하세요.
 - `npm --prefix examples/studio run reel -- --landscape`는 같은 두 월드의 30초 경로를 각각 렌더해 60초 MP4로 저장합니다. `npm run package` 후 `npm --prefix examples/studio run record:walk`는 Player에 이동·시선 입력을 보내 월드별 18초 WebM을 녹화합니다.
 - `npm --prefix examples/studio run reel -- --terrain`은 새 지형 세 곳의 카메라 검사 MP4를 `artifacts/`에 만듭니다. 1920×800, 24Hz 표본 384장으로 16초 분량입니다. `npm --prefix examples/studio run reel`은 초기 월드 세 곳의 12초 검사입니다. 개발용 Chromium, FFmpeg의 libx264와 ffprobe가 필요합니다. 파일 재생률과 엔진의 실제 FPS는 구분합니다.
-- `npm run schema`는 VS Code용 [JSON Schema](../../../docs/schemas/world.schema.json)를 재생성합니다. 필드 경계와 기본값은 [Zod](../../../src/engine/world.ts)와 [공통 범위](../../../src/engine/limits.ts)에서 관리합니다.
+- `npm run schema`는 VS Code용 [JSON Schema](../../../docs/schemas/world.schema.json)를 재생성합니다. 필드 경계와 기본값은 [Zod](../../../packages/engine/src/world.ts)와 [공통 범위](../../../packages/engine/src/limits.ts)에서 관리합니다.
 - `npm run package:core`는 DOM·Three.js·Electron에 의존하지 않는 ESM 코어와 타입 선언, 예제 파일을 tarball로 만듭니다.
 
 ### Apple Silicon 실기 검증

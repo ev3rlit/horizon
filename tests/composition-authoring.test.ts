@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { declarationReader } from '../src/engine/authoring'
-import { compileGame, game, replaySchema } from '../src/engine/composition'
-import { compileClock, seconds } from '../src/engine/chrono'
-import { openCatalogs, querySchema } from '../src/engine/game-data'
+import { declarationReader } from '../packages/engine/src/authoring'
+import { compileGame, game, replaySchema } from '../packages/engine/src/composition'
+import { compileClock, seconds } from '../packages/engine/src/chrono'
+import { openCatalogs, querySchema } from '../packages/engine/src/game-data'
 import { gameFeatures } from '../works/library'
 
 const fixture = (name: string) => readFileSync('works/' + name, 'utf8')

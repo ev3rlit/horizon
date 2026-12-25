@@ -62,6 +62,8 @@ try {
     'examples/studio',
     'works',
     'docs/references/terrain.json',
+    'packages/engine/src',
+    'packages/game-ui/src',
     'packages/scene/src',
     'packages/terrain-deformation/src',
   ])

@@ -7,9 +7,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
-import { defineWorld } from '../../../src/engine/world'
-import { compileGame } from '../../../src/engine/composition/simulation'
-import { ref } from '../../../src/engine/composition/dsl'
+import { defineWorld } from '../../engine/src/world'
+import { compileGame } from '../../engine/src/composition/simulation'
+import { ref } from '../../engine/src/composition/dsl'
 import { reviewKit, planImport } from '../src/panels/library'
 test('authoring exercise creates two independent projects, a portable kit and never overwrites existing work', async (t) => {
   const tmp = await mkdtemp(join(tmpdir(), 'authoring-exercise-'))

@@ -11,8 +11,8 @@ import {
   frequency,
   game,
   ref,
-} from '../../../src/engine/composition/index.js'
-import { compileMeter, compileMotion } from '../../../src/engine/domains/index.js'
+} from '../../engine/src/composition/index.js'
+import { compileMeter, compileMotion } from '../../engine/src/domains/index.js'
 import {
   cadence,
   expose,
@@ -20,8 +20,8 @@ import {
   portSchema,
   portUseSchema,
   signal,
-} from '../../../src/engine/signals/index.js'
-import { normalized } from '../../../src/engine/units/index.js'
+} from '../../engine/src/signals/index.js'
+import { normalized } from '../../engine/src/units/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'

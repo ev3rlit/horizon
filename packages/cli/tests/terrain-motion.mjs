@@ -10,7 +10,7 @@ import {
   payload,
   set,
   when,
-} from '../../../src/engine/composition/index.ts'
+} from '../../engine/src/composition/index.ts'
 
 export async function followGround(call, field, report, points, heights) {
   const { lattice, bounds } = report

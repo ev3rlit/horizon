@@ -15,7 +15,7 @@ await browserTest(async (browser, url) => {
   await page.goto(url + '/examples/studio/tests/bench.html')
   const report = await page.evaluate(async () => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
-    const { Runtime } = await import('/src/engine/index.ts')
+    const { Runtime } = await import('/packages/engine/src/index.ts')
     const { generate } = await import('/src/host/worker.ts')
     const { catalog } = await import('/examples/studio/host/catalog.ts')
     const { romsdalenScans, surveyViews } = await import('/examples/studio/host/geology.ts')

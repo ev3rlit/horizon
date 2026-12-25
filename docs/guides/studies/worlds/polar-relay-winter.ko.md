@@ -39,7 +39,7 @@ python3 examples/studio/scripts/reference/polar/level/light_check.py
 | --- | --- |
 | ![작업등과 푸른 하늘빛이 외벽과 눈에 닿은 전체 패스](../../../stills/polar-relay/winter-path.png) | ![다른 면에서 튕겨 들어온 빛만 남은 계단 아래와 외벽](../../../stills/polar-relay/winter-indirect.png) |
 
-[CPU 적분기](../../../../src/reference/integrator.ts)는 카메라에서 광선을 쏘아 [원본 단계의 설비와 눈 표면](../../../../examples/studio/polar-relay/trace.ts)을 찾는다. 표면에서 면광원으로 향하는 그림자 광선을 쏘고, 확산 반사 방향으로 다음 표면을 찾는다. 두 방법으로 같은 광원을 찾을 때는 각각의 표본 확률로 가중치를 계산한다. 세 번째 반사부터 확률적으로 경로를 종료하며 살아남은 경로의 가중치를 보정한다.
+[CPU 적분기](../../../../packages/reference/src/integrator.ts)는 카메라에서 광선을 쏘아 [원본 단계의 설비와 눈 표면](../../../../examples/studio/polar-relay/trace.ts)을 찾는다. 표면에서 면광원으로 향하는 그림자 광선을 쏘고, 확산 반사 방향으로 다음 표면을 찾는다. 두 방법으로 같은 광원을 찾을 때는 각각의 표본 확률로 가중치를 계산한다. 세 번째 반사부터 확률적으로 경로를 종료하며 살아남은 경로의 가중치를 보정한다.
 
 | 파일 | 광원 또는 하늘에서 카메라까지 거친 표면 반사 횟수 |
 | --- | --- |

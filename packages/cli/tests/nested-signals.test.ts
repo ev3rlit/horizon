@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
-import { component, entity, frequency, game, ref } from '../../../src/engine/composition/index.js'
+import { component, entity, frequency, game, ref } from '../../engine/src/composition/index.js'
 import {
   bind,
   cadence,
@@ -11,8 +11,8 @@ import {
   inlet,
   signal,
   signals,
-} from '../../../src/engine/signals/index.js'
-import { normalized } from '../../../src/engine/units/index.js'
+} from '../../engine/src/signals/index.js'
+import { normalized } from '../../engine/src/units/index.js'
 import { opening } from './model-session.js'
 
 const Level = component('Level', {

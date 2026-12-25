@@ -20,15 +20,15 @@ import {
   ref,
   defineFeature,
   override,
-} from '../../../src/engine/composition/index.js'
-import { marker, playWhen, seekWhen } from '../../../src/engine/animation/index.js'
+} from '../../engine/src/composition/index.js'
+import { marker, playWhen, seekWhen } from '../../engine/src/animation/index.js'
 import {
   plugin,
   registry as pluginRegistry,
   provides,
   reads,
   writes,
-} from '../../../src/engine/plugins/index.js'
+} from '../../engine/src/plugins/index.js'
 import { gameFeatures } from '../../../works/library.js'
 import { cli, root } from './process.js'
 import { project } from './sessions.js'

@@ -15,7 +15,7 @@ import {
   increment,
   set,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   network,
   replicationContract,
@@ -30,7 +30,7 @@ import {
   httpTransport,
   networkResponse,
   type Message,
-} from '../src/engine/network'
+} from '../packages/engine/src/network'
 
 function unwrap<T>(result: Result<T>): T {
   assert.ok(result.ok, JSON.stringify(result))

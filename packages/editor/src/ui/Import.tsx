@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Archive, ArrowRight, PackagePlus } from 'lucide-react'
-import { asIssue, type EngineIssue } from '../../../../src/engine/result'
+import { asIssue, type EngineIssue } from '../../../engine/src/result'
 import { decode } from '../host/source'
 import { inspectImport, importPlan, type ImportOptions } from '../model/imports'
 import { savePackage } from '../model/package'

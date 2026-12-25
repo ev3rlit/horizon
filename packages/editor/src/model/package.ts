@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { checkTree, freeze } from '../../../../src/engine/declarations'
+import { checkTree, freeze } from '../../../engine/src/declarations'
 import {
   changeWorkspace,
   type Pair,

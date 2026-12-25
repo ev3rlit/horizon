@@ -117,7 +117,7 @@
 
 ### 4.2 지질과 물길 · Large-Scale Geological Simulation
 
-[산악 지형](../../src/engine/alpine.ts), [배수망](../../src/engine/drainage.ts), [바위 배치와 지표 질의](../../src/engine/rocks.ts)에서 시작한다. 아래 항목은 T04–T07, T12, W06–W09, W14, M19–M23과 연결된다.
+[산악 지형](../../packages/engine/src/alpine.ts), [배수망](../../packages/engine/src/drainage.ts), [바위 배치와 지표 질의](../../packages/engine/src/rocks.ts)에서 시작한다. 아래 항목은 T04–T07, T12, W06–W09, W14, M19–M23과 연결된다.
 
 | 기술 | 자연에서 찾을 흔적 |
 | --- | --- |
@@ -316,7 +316,7 @@ const valley = world({
 
 처음 질문은 C++ 엔진에서 보던 품질이 왜 Three.js에서는 저절로 나오지 않느냐는 것이었다. 언어 선택만으로 이 차이를 설명하기 어렵다. 이 프로젝트에서는 월드 데이터·제작 도구·패스와 자원 관리를 TypeScript가 맡고, 정점·픽셀·컴퓨트 연산은 GPU가 수행한다. CPU에서 제출할 수 있는 작업량, GPU 기능과 메모리 한도, 데이터 제작 품질, 조명과 후처리, 거리별 표현을 각각 검증해야 한다. WebGPU를 주 경로로 두고 WebGL 2의 대체 경로와 차이는 기록한다.
 
-- [월드](../../src/engine/world.ts)와 [런타임](../../src/engine/runtime.ts)을 Studio·Player·캡처가 함께 쓴다. [렌더러](../../src/three/renderer.ts)에서 Three.js·TSL과 필요한 WGSL을 연결한다.
+- [월드](../../packages/engine/src/world.ts)와 [런타임](../../packages/engine/src/runtime.ts)을 Studio·Player·캡처가 함께 쓴다. [렌더러](../../src/three/renderer.ts)에서 Three.js·TSL과 필요한 WGSL을 연결한다.
 - 렌더 그래프, 자원 재사용, MRT 표면 버퍼, 깊이 피라미드, HDR 출력, 진단·GPU 타이밍, 바위의 화면 오차 기반 LOD와 GGX, 강의 수심·굴절·흡수·반사·경사면 피복을 검증해 왔다. 수조 검사를 통과해도 실제 강 전체에서 물가가 자연스러운지는 현장 사진과 대조한다.
 - 남은 검증에는 통합 메모리 제어(E12), 변형 물체의 모션 벡터와 시간축 복원(H01·H02·H04–H07), GPU 가시성·LOD 전환(G06·G10), 수위·파고 변화(W07·W08)가 있다.
 
@@ -495,7 +495,7 @@ npm --prefix examples/studio run bench:river -- --playback
 ### 9.4 다음 작업의 시작점
 
 1. [설계](../guides/architecture/architecture.ko.md), [코어](../guides/architecture/core.ko.md), [기능별 수용 기준과 원자료](../../examples/studio/docs/REALTIME.md)를 읽고 [라우마강 사진](../references/alpine/README.md)과 2절의 두 비교본을 대조한다.
-2. [고산 표고](../../src/engine/alpine.ts), [지형](../../src/engine/terrain.ts), [배수](../../src/engine/drainage.ts), [바위](../../src/engine/rocks.ts), [식생](../../src/engine/sward.ts)에서 50m~3km 중경에 영향을 주는 입력을 찾는다. 원본 표고와 수동 편집을 구분한다.
+2. [고산 표고](../../packages/engine/src/alpine.ts), [지형](../../packages/engine/src/terrain.ts), [배수](../../packages/engine/src/drainage.ts), [바위](../../packages/engine/src/rocks.ts), [식생](../../packages/engine/src/sward.ts)에서 50m~3km 중경에 영향을 주는 입력을 찾는다. 원본 표고와 수동 편집을 구분한다.
 3. [날씨](../../src/three/weather.ts), [계곡 안개](../../src/three/valley-fog.ts), [조명](../../src/three/shading.ts)에서 지형·수면·반사에 일관된 대기 원근감과 구름 그림자가 적용되는지 확인한다.
 4. **기준 / 지형만 / 빛만 / 둘 다**의 네 장면을 같은 두 카메라에서 촬영한다. 이는 2절에서 조명 조건만 네 차례 바꾼 실험의 다음 단계다. 어떤 변경이 약점을 줄였는지 기록하고 이동 장면, 320px 축소본, 근접 회귀와 비용을 함께 제출한다.
 

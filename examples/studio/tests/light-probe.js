@@ -2,7 +2,7 @@
 // actual sunlight() node before shadow, BRDF, exposure or display mapping.
 import * as T from 'three/webgpu'
 import { float, textureLoad, ivec2, screenCoordinate, vec2, vec3, vec4 } from 'three/tsl'
-import { noiseTile } from '../../../src/engine/terrain'
+import { noiseTile } from '../../../packages/engine/src/terrain'
 import { diagnostics } from '../../../src/three/diagnostics'
 import { highlandWeather } from '../../../src/three/weather'
 

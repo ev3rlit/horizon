@@ -22,6 +22,6 @@ const Transform = component('Transform', struct(property('position', position)))
 const horizontal = ref('Transform', ['position', 'x'])
 ```
 
-위 표는 설계에서 다루는 타입 계열이다. 실제 실행 가능한 형태는 [필드 스키마](../../../src/engine/composition/schema.ts)와 [사례 B의 컬렉션](examples/inventory/inventory.ts)에서 확인한다. 공통 필드 경로는 컴포넌트 ID와 경로 토큰을 분리한다. 예를 들어 `{ component: "Transform", path: ["position", "x"] }`에서 각 토큰을 실제 구조체 타입에 따라 해석한다. 현재 배열과 맵은 한 필드 단위로 조회·교체한다. 배열 재정렬 이후에도 같은 개체를 추적해야 하면 안정적인 ID로 참조한다.
+위 표는 설계에서 다루는 타입 계열이다. 실제 실행 가능한 형태는 [필드 스키마](../../../packages/engine/src/composition/schema.ts)와 [사례 B의 컬렉션](examples/inventory/inventory.ts)에서 확인한다. 공통 필드 경로는 컴포넌트 ID와 경로 토큰을 분리한다. 예를 들어 `{ component: "Transform", path: ["position", "x"] }`에서 각 토큰을 실제 구조체 타입에 따라 해석한다. 현재 배열과 맵은 한 필드 단위로 조회·교체한다. 배열 재정렬 이후에도 같은 개체를 추적해야 하면 안정적인 ID로 참조한다.
 
 직접 자신을 무한히 포함하는 값 구조는 거부한다. 서로 참조하는 엔티티는 ID로 연결할 수 있다. 사용자 타입 확장은 검증기, 지원 연산, 버전, 직렬화 규약을 공개해야 하며 런타임이 지원하지 않는 타입은 실행 전에 진단한다.

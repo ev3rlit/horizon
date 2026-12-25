@@ -8,7 +8,7 @@ import {
   ref,
   telemetryReportSchema,
   causeReportSchema,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { gameFeatures } from '../../../works/library.js'
 import { cli, expedition, replay, root } from './process.js'
 import { join } from 'node:path'

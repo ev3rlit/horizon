@@ -13,9 +13,9 @@ import {
   sampleTrack,
   smoothStep,
   track,
-} from '../../../src/engine/animation/index.js'
-import { add, gameTime, seconds } from '../../../src/engine/composition/index.js'
-import { convert, quantity } from '../../../src/engine/units/index.js'
+} from '../../engine/src/animation/index.js'
+import { add, gameTime, seconds } from '../../engine/src/composition/index.js'
+import { convert, quantity } from '../../engine/src/units/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, root, expedition, processRun } from './process.js'

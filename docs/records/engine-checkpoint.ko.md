@@ -4,7 +4,7 @@
 
 ## 지금 실행할 수 있는 것
 
-[시나리오 컴파일러](../../src/engine/scenario.ts)는 규칙과 데이터 연결, 정해진 입력을 실행용 IR로 만든다. [시나리오 검사](../../tests/composition-scenario.test.ts)와 [패키지 소비자 검사](../../tests/consumer.mjs)에서 선언과 내보낸 IR의 재생 결과를 대조했다. [시간과 게임 데이터](../guides/language/time-and-data.ko.md)에는 Everfense의 TypeScript 시간 구현을 활용한 시계 합성과 Go 도구 및 TypeScript SDK를 연결했다.
+[시나리오 컴파일러](../../packages/engine/src/scenario.ts)는 규칙과 데이터 연결, 정해진 입력을 실행용 IR로 만든다. [시나리오 검사](../../tests/composition-scenario.test.ts)와 [패키지 소비자 검사](../../tests/consumer.mjs)에서 선언과 내보낸 IR의 재생 결과를 대조했다. [시간과 게임 데이터](../guides/language/time-and-data.ko.md)에는 Everfense의 TypeScript 시간 구현을 활용한 시계 합성과 Go 도구 및 TypeScript SDK를 연결했다.
 
 | 순서 | 검증한 동작 |
 | --- | --- |
@@ -16,17 +16,17 @@
 | 6 · [의도와 제작 도구](../guides/language/intent.ko.md) | 등록한 기능과 입력 스키마를 검색하고 후보를 실행해 목표에 맞는 수정안을 찾는다. Studio와 언어 서버에서 오류가 난 선언을 추적한다. |
 | 7 · [네트워크](../guides/gameplay/network.ko.md) | 서버 권한과 관전자별 공개 범위를 적용한다. 실제 로컬 통신에서 응답 유실, 재시도와 재시작 후 중복 처리를 검사했다. |
 
-[오류는 데이터](../../src/engine/result.ts)로 남긴다. `Result`가 성공과 실패를 구분하고 `EngineIssue`가 코드, 경로와 원인을 담는다. 예를 들어 결제를 거부했을 때 `atomic`으로 지출은 취소하면서도 [거부 당시의 부족액](../../tests/composition-reported.test.ts)은 복구 규칙에서 읽을 수 있다.
+[오류는 데이터](../../packages/engine/src/result.ts)로 남긴다. `Result`가 성공과 실패를 구분하고 `EngineIssue`가 코드, 경로와 원인을 담는다. 예를 들어 결제를 거부했을 때 `atomic`으로 지출은 취소하면서도 [거부 당시의 부족액](../../tests/composition-reported.test.ts)은 복구 규칙에서 읽을 수 있다.
 
 ## 엔티티와 컴포넌트 개편 전에 볼 곳
 
-현재 [선언](../../src/engine/composition/dsl.ts)에서 `entity('Hero', component('hp', 100))`는 이름과 상태를 함께 만든다. [v1 스키마](../../src/engine/composition/schema.ts)에서 엔티티는 컴포넌트, 관계와 규칙을 갖는다. 컴포넌트 하나는 쓰기 가능한 수치 하나 또는 읽기 전용 파생식 하나다. 시스템은 컴포넌트 이름으로 대상을 찾는다.
+현재 [선언](../../packages/engine/src/composition/dsl.ts)에서 `entity('Hero', component('hp', 100))`는 이름과 상태를 함께 만든다. [v1 스키마](../../packages/engine/src/composition/schema.ts)에서 엔티티는 컴포넌트, 관계와 규칙을 갖는다. 컴포넌트 하나는 쓰기 가능한 수치 하나 또는 읽기 전용 파생식 하나다. 시스템은 컴포넌트 이름으로 대상을 찾는다.
 
 | 논의할 결정 | 현재 구조에서 영향을 받는 부분 |
 | --- | --- |
-| 선언 이름과 실행 중인 개체의 정체성을 어떻게 구분할까 | `ref('Hero', 'hp')`는 이름을 쓴다. [실행 핸들](../../src/engine/composition/structure.ts)은 `id`와 `generation`을 쓴다. 삭제 후 재생성, 지연 효과의 대상과 소유권을 함께 확인해야 한다. |
-| 재사용할 컴포넌트 정의, 개체별 값, 실행용 열을 어디까지 분리할까 | 예를 들어 `hp`와 `maxHp`를 독립 수치로 유지할지 `Health`의 필드로 묶을지에 따라 참조, 질의, 파생식과 변경 알림이 달라진다. 현재 [실행기](../../src/engine/composition/simulation.ts)는 수치를 `Float64Array`에 저장한다. |
-| 규칙과 관계를 어느 선언에 둘까 | 엔티티 자체 규칙과 시스템 규칙이 함께 있다. [실행 계획](../../src/engine/composition/plan.ts), 관계를 통한 참조, 이벤트 순서, 오류 경로와 편집기 이동을 함께 검증해야 한다. |
+| 선언 이름과 실행 중인 개체의 정체성을 어떻게 구분할까 | `ref('Hero', 'hp')`는 이름을 쓴다. [실행 핸들](../../packages/engine/src/composition/structure.ts)은 `id`와 `generation`을 쓴다. 삭제 후 재생성, 지연 효과의 대상과 소유권을 함께 확인해야 한다. |
+| 재사용할 컴포넌트 정의, 개체별 값, 실행용 열을 어디까지 분리할까 | 예를 들어 `hp`와 `maxHp`를 독립 수치로 유지할지 `Health`의 필드로 묶을지에 따라 참조, 질의, 파생식과 변경 알림이 달라진다. 현재 [실행기](../../packages/engine/src/composition/simulation.ts)는 수치를 `Float64Array`에 저장한다. |
+| 규칙과 관계를 어느 선언에 둘까 | 엔티티 자체 규칙과 시스템 규칙이 함께 있다. [실행 계획](../../packages/engine/src/composition/plan.ts), 관계를 통한 참조, 이벤트 순서, 오류 경로와 편집기 이동을 함께 검증해야 한다. |
 
 개편 방침은 아직 정하지 않았다. 재개할 때는 먼저 한 가지 예제에 기존 표기와 제안 표기를 나란히 작성하고, 같은 입력으로 값·이벤트 순서·오류·복원 결과를 대조하는 것이 좋다. 이후 v1 선언과 저장 파일의 호환 범위를 정하고 기존 월드, 네트워크 공개 정책, CLI·언어 서버·Studio를 순서대로 확인한다.
 

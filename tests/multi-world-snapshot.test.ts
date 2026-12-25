@@ -18,13 +18,13 @@ import {
   targeted,
   when,
   type Processor,
-} from '../src/engine/composition'
-import { compileMotion, verticalBody } from '../src/engine/domains'
-import { cadence } from '../src/engine/signals'
-import { accelerationRange, distance, meters, quantity } from '../src/engine/units'
-import { EngineFault } from '../src/engine/result'
-import { set } from '../src/engine/context'
-import { compileWorlds, type WorldOutput } from '../src/engine/worlds'
+} from '../packages/engine/src/composition'
+import { compileMotion, verticalBody } from '../packages/engine/src/domains'
+import { cadence } from '../packages/engine/src/signals'
+import { accelerationRange, distance, meters, quantity } from '../packages/engine/src/units'
+import { EngineFault } from '../packages/engine/src/result'
+import { set } from '../packages/engine/src/context'
+import { compileWorlds, type WorldOutput } from '../packages/engine/src/worlds'
 
 const falling = compileMotion(
   verticalBody('Crate', cadence('physics', frequency(60)), {

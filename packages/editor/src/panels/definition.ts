@@ -1,6 +1,6 @@
-import { eventValueSchema, referenceSchema } from '../../../../src/engine/composition/schema'
+import { eventValueSchema, referenceSchema } from '../../../engine/src/composition/schema'
 import { z } from 'zod'
-import { checkTree, freeze } from '../../../../src/engine/declarations'
+import { checkTree, freeze } from '../../../engine/src/declarations'
 import { reject } from '../model/edit'
 
 export const key = z.string().regex(/^[a-z][a-z0-9-]{0,47}$/)

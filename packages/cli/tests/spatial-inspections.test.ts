@@ -14,7 +14,7 @@ import {
   replaceReadout,
   surfaceInspector,
   valueAt,
-} from '../../../src/engine/inspection/index.js'
+} from '../../engine/src/inspection/index.js'
 import { unwrap } from '../src/index.js'
 import { cli, processRun } from './process.js'
 import { project } from './sessions.js'

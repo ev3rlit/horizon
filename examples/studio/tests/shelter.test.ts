@@ -12,8 +12,8 @@ import {
   terrainMesh,
   surveyCamera,
   surfaceAt,
-} from '../../../src/engine/index'
-import { shelterGrid, vertexShelter } from '../../../src/engine/shelter'
+} from '../../../packages/engine/src/index'
+import { shelterGrid, vertexShelter } from '../../../packages/engine/src/shelter'
 import { materialKey, sceneKey } from '../../../src/three/scene-key'
 
 const fixture = () => parseWorld(readFileSync('examples/studio/worlds/05-landmannalaugar.json', 'utf8'))

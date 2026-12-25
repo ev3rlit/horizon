@@ -74,9 +74,9 @@ Y는 선형이고 Y(V) = Y(G) = y이므로 Y(T)와 Y(C)도 y다. 문서에 저�
 
 ### 재시작 없이 적용되는 경로
 
-1. [코어](../../../src/engine/pigments.ts)의 `setPigment`가 문서의 기존 색 필드 하나를 바꾼다. [편집 명령](../../../examples/studio/app/controller.ts)은 일반 편집과 같은 스키마 검사, 실행 취소와 저장 경로를 거친다.
-2. [형상 키](../../../src/engine/compile.ts)에서 사구 높이·파장·바람 방향은 유지하고 모래색은 제외했다. [렌더러의 재사용 판단](../../../src/three/scene-key.ts)은 암층, 사구, 부유 퇴적물의 존재 여부를 검사한다. 새 효과를 추가하면 셰이더 구성이 바뀔 수 있다.
-3. [시간 평가](../../../src/engine/time.ts)가 활성 문서의 색을 프레임에 포함한다. [Three.js 어댑터](../../../src/three/pigments.ts)는 바뀐 16진수 색만 선형 공간으로 변환해 TSL uniform에 쓴다. 암반에서 파생하는 화산재의 색도 함께 갱신한다. 렌더러는 사진의 위치나 파일을 알 필요가 없다.
+1. [코어](../../../packages/engine/src/pigments.ts)의 `setPigment`가 문서의 기존 색 필드 하나를 바꾼다. [편집 명령](../../../examples/studio/app/controller.ts)은 일반 편집과 같은 스키마 검사, 실행 취소와 저장 경로를 거친다.
+2. [형상 키](../../../packages/engine/src/compile.ts)에서 사구 높이·파장·바람 방향은 유지하고 모래색은 제외했다. [렌더러의 재사용 판단](../../../src/three/scene-key.ts)은 암층, 사구, 부유 퇴적물의 존재 여부를 검사한다. 새 효과를 추가하면 셰이더 구성이 바뀔 수 있다.
+3. [시간 평가](../../../packages/engine/src/time.ts)가 활성 문서의 색을 프레임에 포함한다. [Three.js 어댑터](../../../src/three/pigments.ts)는 바뀐 16진수 색만 선형 공간으로 변환해 TSL uniform에 쓴다. 암반에서 파생하는 화산재의 색도 함께 갱신한다. 렌더러는 사진의 위치나 파일을 알 필요가 없다.
 4. [해당 지형의 셰이더](../../../src/three/tundra.ts)가 표면마다 경사, 고도와 피복으로 색을 혼합한다. [공통 렌더링 경로](../../../src/three/shading.ts)가 조명과 대기를 적용한다. 카메라·시간과 재질 자체가 같은 월드 문서에 있으므로 Player에서도 재현할 수 있다.
 
 ## 검증 명령

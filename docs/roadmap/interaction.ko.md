@@ -10,7 +10,7 @@
 
 ## Input & Camera
 
-**현재 범위** — [키보드·포인터 입력](../../examples/studio/host/viewport.ts), [자유 카메라](../../src/engine/time.ts)와 [키프레임 편집](../../src/engine/shot.ts)이 있다. 장치 독립적인 액션 매핑은 미확인이다.
+**현재 범위** — [키보드·포인터 입력](../../examples/studio/host/viewport.ts), [자유 카메라](../../packages/engine/src/time.ts)와 [키프레임 편집](../../packages/engine/src/shot.ts)이 있다. 장치 독립적인 액션 매핑은 미확인이다.
 
 투영은 [그래픽스](graphics.ko.md#graphics), 샷과 카메라 경로는 [시네마틱](#cinematic)에서 다룬다.
 
@@ -120,7 +120,7 @@ function Hologram({ target }: { target: TargetBindings }) {
 
 ## Cinematic
 
-**현재 범위** — [카메라 샷과 북마크](../../src/engine/composition/world.ts), [타임코드](../../src/engine/shot.ts), [시퀀스 촬영](../guides/world/sequence.ko.md)이 있다. 게임플레이로 제어권을 넘기는 범용 연출 시퀀서는 미확인이다.
+**현재 범위** — [카메라 샷과 북마크](../../packages/engine/src/composition/world.ts), [타임코드](../../packages/engine/src/shot.ts), [시퀀스 촬영](../guides/world/sequence.ko.md)이 있다. 게임플레이로 제어권을 넘기는 범용 연출 시퀀서는 미확인이다.
 
 도입부에서 카메라 이동, 구조물 공개, 음악 재생을 병행하고 5초 뒤 플레이어에게 제어권을 넘긴다.
 

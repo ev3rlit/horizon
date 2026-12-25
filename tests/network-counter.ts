@@ -13,8 +13,8 @@ import {
   sequence,
   seconds,
   when,
-} from '../src/engine/composition'
-import { command, domain, integerInput, tone } from '../src/engine/domains'
+} from '../packages/engine/src/composition'
+import { command, domain, integerInput, tone } from '../packages/engine/src/domains'
 import {
   grant,
   network,
@@ -23,7 +23,7 @@ import {
   visibleTo,
   replicationContract,
   localOnly,
-} from '../src/engine/network'
+} from '../packages/engine/src/network'
 
 export const stock = ref('Counter', 'stock'),
   cash = ref('Counter', 'cash'),

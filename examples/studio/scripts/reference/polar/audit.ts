@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { decodePfm, layers } from '../../../../../src/reference/film'
+import { decodePfm, layers } from '../../../../../packages/reference/src/film'
 import { frame, polarRelay } from '../../../polar-relay/reference/station'
-import { sha256, type RenderRecord, workerHash } from '../../../../../scripts/reference/record'
+import { sha256 } from '../../../../../scripts/reference/record'
+import { workerHash, type StationRecord } from './record'
 import { out, snapshot } from './render'
 
 const source = snapshot(polarRelay())
@@ -16,7 +17,7 @@ const available = readdirSync(path)
   .flatMap((id) => {
     const dir = join(path, id)
     if (!existsSync(join(dir, 'stats.json'))) return []
-    const stats: RenderRecord = JSON.parse(readFileSync(join(dir, 'stats.json'), 'utf8'))
+    const stats: StationRecord = JSON.parse(readFileSync(join(dir, 'stats.json'), 'utf8'))
     if (
       stats.mode !== 'path' ||
       stats.width !== frame.width ||

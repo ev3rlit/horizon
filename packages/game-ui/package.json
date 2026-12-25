@@ -1,0 +1,11 @@
+{
+  "name": "@everlight/game-ui",
+  "version": "0.1.0",
+  "description": "Canvas renderer and React bindings for Everlight game UI",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json"
+  }
+}

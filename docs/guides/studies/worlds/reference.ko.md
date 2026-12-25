@@ -94,7 +94,7 @@ npm run reference:compare
 
 ### 비교 조건
 
-- [Everlight 통로](../../../../src/reference/fixtures.ts)와 Cycles의 메시·카메라·재질을 각각 작성했다. 두 장면은 모두 52개 삼각형이다. Blender의 9개 메시 중 바닥·왼쪽 벽·끝 벽·작업등은 각각 2개, 선반과 두 기둥, 중간 가로대는 각각 8개, 상단 손잡이는 12개 삼각형이다. 겹치는 접합면을 제외했다. 무늬 없는 단색 면이라 UV를 사용하지 않는다.
+- [Everlight 통로](../../../../packages/reference/src/fixtures.ts)와 Cycles의 메시·카메라·재질을 각각 작성했다. 두 장면은 모두 52개 삼각형이다. Blender의 9개 메시 중 바닥·왼쪽 벽·끝 벽·작업등은 각각 2개, 선반과 두 기둥, 중간 가로대는 각각 8개, 상단 손잡이는 12개 삼각형이다. 겹치는 접합면을 제외했다. 무늬 없는 단색 면이라 UV를 사용하지 않는다.
 - Y 위쪽 좌표의 카메라 위치는 `(1, 1.48, 4.2)`, 주시점은 `(−0.54, 1.04, −1.5)`다. Blender에서는 `(x, −z, y)`로 회전한다. 수직 화각 47°, 정사각 픽셀, 1픽셀 박스 필터를 사용한다.
 - 광원 크기는 1.6 × 0.6 m, 앞면 방출 RGB는 `(14, 10, 6.5)`다. 뒷면은 불투명한 검정이다. 벽 반사율은 0.52, 난간과 선반은 `(0.17, 0.19, 0.22)`다. 환경광은 0이다.
 - Blender 5.2.4 LTS Cycles CPU에서 32비트 RGB EXR을 출력했다. 적응형 표본화, 디노이징, 직접·간접광 클램프를 껐다. Cycles의 확산 반사 상한은 64회다. Everlight는 3회 산란부터 생존 확률을 최대 0.95로 제한하는 러시안 룰렛을 쓴다.
@@ -104,8 +104,8 @@ npm run reference:compare
 
 ## 구현과 한계
 
-[입력](../../../../src/reference/scene.ts)은 독립적인 삼각형과 직사각형 면광원이다. [BVH](../../../../src/reference/bvh.ts)는 긴 축을 따라 면 중심을 정렬해 중앙에서 나눈다. [교차 검사](../../../../src/reference/intersect.ts)는 광선 방향의 주축으로 투영한 모서리 함수를 사용한다. [10만 광선 검사](../../../../tests/reference-intersect.test.ts)에서 BVH 순회와 같은 교차 커널을 쓰는 전수 순회를 대조한다. [PBRT의 삼각형 교차](https://pbr-book.org/4ed/Shapes/Triangle_Meshes)와 [BVH](https://pbr-book.org/4ed/Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies)를 참고했다.
+[입력](../../../../packages/reference/src/scene.ts)은 독립적인 삼각형과 직사각형 면광원이다. [BVH](../../../../packages/reference/src/bvh.ts)는 긴 축을 따라 면 중심을 정렬해 중앙에서 나눈다. [교차 검사](../../../../packages/reference/src/intersect.ts)는 광선 방향의 주축으로 투영한 모서리 함수를 사용한다. [10만 광선 검사](../../../../tests/reference-intersect.test.ts)에서 BVH 순회와 같은 교차 커널을 쓰는 전수 순회를 대조한다. [PBRT의 삼각형 교차](https://pbr-book.org/4ed/Shapes/Triangle_Meshes)와 [BVH](https://pbr-book.org/4ed/Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies)를 참고했다.
 
-[적분기](../../../../src/reference/integrator.ts)는 확산면에서 [면광원 표본](../../../../src/reference/lights.ts)과 [코사인 가중 반구 표본](../../../../src/reference/bsdf.ts)을 하나씩 뽑는다. 두 확률밀도를 입체각으로 맞추고 제곱 가중치로 합쳐 같은 광원 기여를 중복 계산하지 않는다. 상수 환경광은 반구 표본으로만 추정한다. [PBRT의 광수송 적분기](https://pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer)와 [반사·종료 검사](../../../../tests/reference-path.test.ts)를 함께 볼 수 있다.
+[적분기](../../../../packages/reference/src/integrator.ts)는 확산면에서 [면광원 표본](../../../../packages/reference/src/lights.ts)과 [코사인 가중 반구 표본](../../../../packages/reference/src/bsdf.ts)을 하나씩 뽑는다. 두 확률밀도를 입체각으로 맞추고 제곱 가중치로 합쳐 같은 광원 기여를 중복 계산하지 않는다. 상수 환경광은 반구 표본으로만 추정한다. [PBRT의 광수송 적분기](https://pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer)와 [반사·종료 검사](../../../../tests/reference-path.test.ts)를 함께 볼 수 있다.
 
 현재 검증 범위는 이 확산면 장면과 작은 해석적 시험 장면들이다. Studio·Player의 월드 입력, 실제 눈의 산란, 광택 반사와 안개는 아직 지원하지 않는다. [다음 단계](../../../roadmap/reference.ko.md#두-번째-마일스톤--polar-relay)는 고정 구도를 만들고 월드 어댑터를 연결하는 작업이다.

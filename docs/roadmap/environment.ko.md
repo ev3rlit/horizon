@@ -10,7 +10,7 @@
 
 ## Assets
 
-**현재 범위** — [구조물 생성](../../src/engine/architecture.ts), [스캔 메시 패킹](../../examples/studio/scripts/pack-scan.ts), [가상 지오메트리 검증](../../examples/studio/tests/virtual-geometry.test.ts)이 있다. 모델링·리깅·외부 형식을 통합한 공통 에셋 그래프는 미확인이다.
+**현재 범위** — [구조물 생성](../../packages/engine/src/architecture.ts), [스캔 메시 패킹](../../examples/studio/scripts/pack-scan.ts), [가상 지오메트리 검증](../../examples/studio/tests/virtual-geometry.test.ts)이 있다. 모델링·리깅·외부 형식을 통합한 공통 에셋 그래프는 미확인이다.
 
 외부 파일과 절차적 생성 결과를 같은 에셋 그래프에서 참조한다. 아래 건물 예제는 [풍화된 콘크리트](graphics.ko.md#materials)를 사용하고 같은 원형에서 거리별 메시와 충돌체를 생성한다.
 
@@ -73,7 +73,7 @@ const Building = asset(
 
 ## Terrain & Environment
 
-**현재 범위** — [지표 분석](../../src/engine/analysis.ts), [식생](../../src/engine/meadow.ts), [지형 변형](../../packages/terrain-deformation/README.md)과 [해안 파동](../../src/engine/sea-spectrum.ts)을 사용한다. [자연환경 연구 목록](../features/ta/README.md)에는 미구현 후보도 포함된다.
+**현재 범위** — [지표 분석](../../packages/engine/src/analysis.ts), [식생](../../packages/engine/src/meadow.ts), [지형 변형](../../packages/terrain-deformation/README.md)과 [해안 파동](../../packages/engine/src/sea-spectrum.ts)을 사용한다. [자연환경 연구 목록](../features/ta/README.md)에는 미구현 후보도 포함된다.
 
 생물의 성장과 개체군 변화는 [생태계 시뮬레이션](gameplay.ko.md#simulation)에서 다룬다. 이 영역은 서식 조건과 지표 상태를 제공한다.
 

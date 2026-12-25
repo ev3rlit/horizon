@@ -11,7 +11,7 @@ import {
   type ScanTier,
 } from '../../../src/three/virtual/scan-residency'
 import { matterhornPass } from '../host/matterhorn-rocks'
-import { parseWorld } from '../../../src/engine/index'
+import { parseWorld } from '../../../packages/engine/src/index'
 import { sceneKey } from '../../../src/three/scene-key'
 
 test('Adaptive scan policy changes the cache key but keeps existing fixed modes and geometry', () => {

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Box, Plus, Pencil, Trash2, Copy, Link2, ChevronRight } from 'lucide-react'
-import { attempt } from '../../../../src/engine/result'
+import { attempt } from '../../../engine/src/result'
 import { componentForm, ruleDraft } from '../panels/forms'
 import { entityTarget, chooseEntity } from '../panels/game-tools'
 import { fieldInfo, linkedGame } from '../panels/controls'
-import { columnOf, isNumeric, componentsOf } from '../../../../src/engine/composition/model'
+import { columnOf, isNumeric, componentsOf } from '../../../engine/src/composition/model'
 import { Button } from './controls'
 import { Entry, GameFields, type GameProps } from './GameFields'
 

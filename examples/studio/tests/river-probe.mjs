@@ -17,7 +17,7 @@ import {
   waterTransmittance,
 } from '../../../src/three/river-optics.ts'
 import { renderTo } from '../../../src/three/render-state.ts'
-import { defaultWaterExtinction } from '../../../src/engine/time.ts'
+import { defaultWaterExtinction } from '../../../packages/engine/src/time.ts'
 import { bankProbe } from './river-bank-probe.mjs'
 import { probeVelocity } from './river-velocity-probe.mjs'
 

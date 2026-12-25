@@ -6,7 +6,7 @@ import { cli, root } from './process.js'
 import { project } from './sessions.js'
 import { createRegistry, execute, type Environment } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
-import type { Diagnostic } from '../../../src/engine/authoring.js'
+import type { Diagnostic } from '../../engine/src/authoring.js'
 
 const sample = 'packages/cli/examples/'
 const domain = sample + 'depot.domain.yaml'

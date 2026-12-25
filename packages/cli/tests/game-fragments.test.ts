@@ -15,7 +15,7 @@ import {
   relation,
   relationType,
   values,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { opening } from './model-session.js'
 import { fragment } from './fragments.js'
 

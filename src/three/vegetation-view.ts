@@ -1,6 +1,6 @@
 import type { ViewCamera } from '../../packages/scene/src/camera'
 import * as T from 'three/webgpu'
-import type { Vec3 } from '../engine/world'
+import type { Vec3 } from '../../packages/engine/src/world'
 
 // Every plant belongs to the main view. The planar reflection can also
 // sample root bounds reflected in the water plane, even behind the eye.

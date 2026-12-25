@@ -24,10 +24,10 @@ import {
   set,
   when,
   type Result,
-} from '../src/engine/composition'
-import { compileMotion, floorAt, verticalBody, withFloor } from '../src/engine/domains'
-import { quantity, range, convert, per, accelerationRange } from '../src/engine/units'
-import { cadence } from '../src/engine/signals'
+} from '../packages/engine/src/composition'
+import { compileMotion, floorAt, verticalBody, withFloor } from '../packages/engine/src/domains'
+import { quantity, range, convert, per, accelerationRange } from '../packages/engine/src/units'
+import { cadence } from '../packages/engine/src/signals'
 import {
   compileTrack,
   compileTrackResult,
@@ -42,7 +42,7 @@ import {
   sampleTrack,
   trackSchema,
   type Track,
-} from '../src/engine/animation'
+} from '../packages/engine/src/animation'
 
 function value<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

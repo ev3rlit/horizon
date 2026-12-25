@@ -8,7 +8,7 @@ import {
   type Obstacle,
   type ObstaclePart,
   type Controller,
-} from '../../../src/engine/physics/index.js'
+} from '../../engine/src/physics/index.js'
 import { space, point } from './core-field.js'
 import { memberFor, variant } from './schema-variants.js'
 
@@ -27,7 +27,7 @@ export {
   type ControllerPlan,
   type Movement,
   type Response,
-} from '../../../src/engine/physics/index.js'
+} from '../../engine/src/physics/index.js'
 
 // Recover nested public members by example. The controller compiler checks
 // measure dimensions and point spaces once all ordered edits are known.

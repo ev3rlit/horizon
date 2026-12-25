@@ -15,8 +15,8 @@ import {
   pan,
   gain,
   compileAudioGraph,
-} from '../../../src/engine/audio/index.js'
-import { milliseconds } from '../../../src/engine/composition/index.js'
+} from '../../engine/src/audio/index.js'
+import { milliseconds } from '../../engine/src/composition/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'

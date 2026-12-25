@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bruteForce, offset } from '../../../src/reference/intersect'
-import { at, sub, cross, unit, dot, type Vec } from '../../../src/reference/math'
-import type { Triangle } from '../../../src/reference/scene'
+import { bruteForce, offset } from '../../../packages/reference/src/intersect'
+import { at, sub, cross, unit, dot, type Vec } from '../../../packages/reference/src/math'
+import type { Triangle } from '../../../packages/reference/src/scene'
 import { relief } from '../polar-relay/relief'
 import { laySnow, deck, press, offset as texel, Steps, trails } from '../polar-relay/snow'
 

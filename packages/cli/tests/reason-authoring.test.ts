@@ -22,7 +22,7 @@ import {
   reject,
   sequence,
   when,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli, processRun } from './process.js'
 import { fragment, invokeFragment } from './fragments.js'
 

@@ -16,7 +16,7 @@ import {
   slide,
   space,
   twoBone,
-} from '../../../src/engine/animation/index.js'
+} from '../../engine/src/animation/index.js'
 import { unwrap } from '../src/index.js'
 import { root } from './process.js'
 import { project } from './sessions.js'

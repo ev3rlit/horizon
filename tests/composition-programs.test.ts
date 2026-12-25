@@ -30,9 +30,9 @@ import {
   when,
   type EffectPolicy,
   type Simulation,
-} from '../src/engine/composition'
-import { EngineFault } from '../src/engine/result'
-import type { Layout } from '../src/engine/composition/plan.ts'
+} from '../packages/engine/src/composition'
+import { EngineFault } from '../packages/engine/src/result'
+import type { Layout } from '../packages/engine/src/composition/plan.ts'
 
 function errorOf(work: () => unknown) {
   try {

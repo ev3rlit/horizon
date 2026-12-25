@@ -29,7 +29,7 @@
     "start": "electron .",
     "check": "tsc --noEmit",
     "build": "npm run check && npm run build:core",
-    "format": "prettier --write src tests desktop scripts examples tsconfig*.json",
+    "format": "prettier --write src packages/engine packages/game-ui packages/reference tests desktop scripts examples tsconfig*.json",
     "build:core": "tsc -p tsconfig.core.json && npm run build:functions",
     "build:functions": "node --import tsx packages/capability/src/main.ts",
     "sample": "npm run build:core && node examples/headless.mjs",

@@ -6,7 +6,7 @@ import { run, ready, stats, settle } from './launch.mjs'
 import { click, button, tool, download, shot } from './actions.mjs'
 import { cli } from '../../cli/tests/process.ts'
 import { inventoryDocument } from '../../../examples/reactive-context/workbench.ts'
-import { openContextTools } from '../../../src/engine/context-tools/index.ts'
+import { openContextTools } from '../../engine/src/context-tools/index.ts'
 
 await run(async ({ open, dir, save }) => {
   const page = await open(1520, 940)

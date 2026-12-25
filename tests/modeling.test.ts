@@ -26,10 +26,10 @@ import {
   transform,
   translate,
   type Surface,
-} from '../src/engine/modeling'
-import { languageTools } from '../src/engine/language'
-import { err, issue } from '../src/engine/result'
-import { standardSchemas } from '../src/engine/schemas'
+} from '../packages/engine/src/modeling'
+import { languageTools } from '../packages/engine/src/language'
+import { err, issue } from '../packages/engine/src/result'
+import { standardSchemas } from '../packages/engine/src/schemas'
 
 // A small, asymmetric indexed mesh makes winding, UV and normal mistakes observable without a GPU.
 const triangle: Surface = {

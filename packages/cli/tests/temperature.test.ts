@@ -9,7 +9,7 @@ import {
   difference,
   convert,
   sum,
-} from '../../../src/engine/units/index.js'
+} from '../../engine/src/units/index.js'
 import { project } from './sessions.js'
 import { cli } from './process.js'
 

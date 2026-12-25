@@ -1,4 +1,4 @@
-import type { Camera } from '../../../src/reference/scene'
+import type { Camera } from '../../../packages/reference/src/scene'
 export const views: Record<string, Camera> = {
   stairs: { eye: [-8.53, 3.65, -9.21], target: [-11.72, 3.08, -15.52], fovY: 42 },
   plant: { eye: [-12.48, 7.49, -10.47], target: [-14.12, 7.8, -15.14], fovY: 37 },

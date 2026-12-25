@@ -20,11 +20,11 @@ import {
   rule,
   seconds,
   when,
-} from '../src/engine/composition'
-import { trials, trial, compileTrials, until } from '../src/engine/trials'
-import { asset, chunk, grid, meters, streaming } from '../src/engine/streaming'
-import { reviewer, type DeclarationText } from '../src/engine/review'
-import { languageTools } from '../src/engine/language'
+} from '../packages/engine/src/composition'
+import { trials, trial, compileTrials, until } from '../packages/engine/src/trials'
+import { asset, chunk, grid, meters, streaming } from '../packages/engine/src/streaming'
+import { reviewer, type DeclarationText } from '../packages/engine/src/review'
+import { languageTools } from '../packages/engine/src/language'
 import { reviewSource } from '../works/review'
 
 const editor = reviewer()

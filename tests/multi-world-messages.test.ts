@@ -17,8 +17,8 @@ import {
   set,
   when,
   targeted,
-} from '../src/engine/composition'
-import { compileWorlds, compileWorldsResult } from '../src/engine/worlds'
+} from '../packages/engine/src/composition'
+import { compileWorlds, compileWorldsResult } from '../packages/engine/src/worlds'
 
 const equipment = {
   version: 1,

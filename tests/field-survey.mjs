@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { verifyFooting } from './field-footing.mjs'
-import { decodeElevation, readElevation } from '../src/engine/elevation.ts'
+import { decodeElevation, readElevation } from '../packages/engine/src/elevation.ts'
 import {
   point,
   compileField,
@@ -11,9 +11,9 @@ import {
   sample,
   surface,
   compileSurface,
-} from '../src/engine/field/index.ts'
-import { quantity, accelerationRange, range, sum } from '../src/engine/units/index.ts'
-import { compileMotion, verticalBody, floorAt, withFloor } from '../src/engine/domains/index.ts'
+} from '../packages/engine/src/field/index.ts'
+import { quantity, accelerationRange, range, sum } from '../packages/engine/src/units/index.ts'
+import { compileMotion, verticalBody, floorAt, withFloor } from '../packages/engine/src/domains/index.ts'
 import {
   compileGame,
   frequency,
@@ -31,7 +31,7 @@ import {
   payload,
   seconds,
   event,
-} from '../src/engine/composition/index.ts'
+} from '../packages/engine/src/composition/index.ts'
 import {
   cadence,
   atTick,
@@ -42,8 +42,8 @@ import {
   lookup,
   signal,
   signals,
-} from '../src/engine/signals/index.ts'
-import { declarationWriter, declarationSource } from '../src/engine/authoring.ts'
+} from '../packages/engine/src/signals/index.ts'
+import { declarationWriter, declarationSource } from '../packages/engine/src/authoring.ts'
 
 const out = process.env.OUT ?? 'artifacts/field-survey'
 await mkdir(out, { recursive: true })

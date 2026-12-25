@@ -83,5 +83,5 @@ node --import tsx packages/cli/src/main.ts get function --module composition
 | [9장](proposal.ko.md#9-package-discovery) Workspace 설정으로 패키지를 찾는다. | `workspaces` 설정이 없다. 기존 스크립트는 루트와 `packages/*/package.json`을 읽는다. | 같은 발견 규칙을 재사용한다. |
 | [10장](proposal.ko.md#10-capability-identity) `@everlight/time::seconds`처럼 도메인마다 패키지가 있다. | 엔진은 `everlight-engine` 하나이며 `everlight-engine/time` 같은 하위 경로로 나뉜다. | 식별자는 패키지 이름과 `exports` 경로로 구성한다. |
 | [17장](proposal.ko.md#17-cli-인터페이스) `everlight capability list` | CLI는 동사가 먼저 온다. `capability` 리소스는 이미 [등록된 합성 기능](../../../packages/cli/src/discovery.ts)의 조회에 쓰인다. | 기존 의미를 유지하고 새 리소스 `function`을 둔다. |
-| [14장](proposal.ko.md#14-ir-relationship-extraction) 반환 타입이나 공통 `node()` 팩토리에서 IR 종류를 찾는다. | [DSL 함수](../../../src/engine/composition/dsl.ts)는 `{ kind: 'wait', ... }` 객체를 바로 반환한다. 반환 타입을 `Effect`로 선언하면 `kind`가 유니온으로 넓어진다. | 이런 함수는 본문의 객체 리터럴까지 읽어야 한다. |
+| [14장](proposal.ko.md#14-ir-relationship-extraction) 반환 타입이나 공통 `node()` 팩토리에서 IR 종류를 찾는다. | [DSL 함수](../../../packages/engine/src/composition/dsl.ts)는 `{ kind: 'wait', ... }` 객체를 바로 반환한다. 반환 타입을 `Effect`로 선언하면 `kind`가 유니온으로 넓어진다. | 이런 함수는 본문의 객체 리터럴까지 읽어야 한다. |
 | [19.4](proposal.ko.md#194-ci) CI에서 검증한다. | 저장소에 GitHub Actions 워크플로가 없다. | 우선 npm 스크립트로 검증하고 CI 도입은 따로 정한다. |

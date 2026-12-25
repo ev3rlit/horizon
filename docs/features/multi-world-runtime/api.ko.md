@@ -1,6 +1,6 @@
 # 멀티 월드 공개 API와 실행 규약
 
-[예제 실행](README.md) · [공개 진입점](../../../src/engine/worlds/index.ts) · [전체 예제](../../../examples/multi-world-runtime/headless.mjs) · [검증 기록](progress.ko.md)
+[예제 실행](README.md) · [공개 진입점](../../../packages/engine/src/worlds/index.ts) · [전체 예제](../../../examples/multi-world-runtime/headless.mjs) · [검증 기록](progress.ko.md)
 
 ## 한 런타임에서 두 전투를 독립적으로 진행하기
 

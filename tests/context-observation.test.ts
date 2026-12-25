@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { compileContexts, set, type ContextOptions } from '../src/engine/context'
+import { compileContexts, set, type ContextOptions } from '../packages/engine/src/context'
 import { book, program } from '../examples/reactive-context/declaration'
 
 const plan = compileContexts(program, book.operations)

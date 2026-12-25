@@ -21,7 +21,7 @@ import {
   cue,
   normalizeGame,
   ref,
-} from '../../../src/engine/composition/index.ts'
+} from '../../engine/src/composition/index.ts'
 import sky from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 
 // Drive the shipped UI and a separate CLI process. Only files cross the boundary.

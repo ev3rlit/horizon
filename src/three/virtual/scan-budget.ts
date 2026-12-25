@@ -1,4 +1,4 @@
-import { TextureBudget } from '../../engine/texture-budget'
+import { TextureBudget } from '../../../packages/engine/src/texture-budget'
 import type { scanResidency, ScanTier } from './scan-residency'
 
 export type ScanDemand = {

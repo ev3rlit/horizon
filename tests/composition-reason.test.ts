@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { z } from 'zod'
-import { declarationSource } from '../src/engine/authoring'
+import { declarationSource } from '../packages/engine/src/authoring'
 import { parse, stringify } from 'yaml'
 import {
   add,
@@ -54,8 +54,16 @@ import {
   when,
   type EngineIssue,
   type Result,
-} from '../src/engine/composition'
-import { needs, plugin, plugins, provides, raises, reads, registry } from '../src/engine/plugins'
+} from '../packages/engine/src/composition'
+import {
+  needs,
+  plugin,
+  plugins,
+  provides,
+  raises,
+  reads,
+  registry,
+} from '../packages/engine/src/plugins'
 
 function read<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

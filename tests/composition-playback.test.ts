@@ -30,7 +30,7 @@ import {
   type ErrorHandling,
   type Result,
   type Score,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

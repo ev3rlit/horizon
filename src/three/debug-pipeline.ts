@@ -1,7 +1,7 @@
 import type { ViewCamera } from '../../packages/scene/src/camera'
 import * as T from 'three/webgpu'
 import { float, ivec2, screenCoordinate, textureLoad, uniform, vec3, vec4 } from 'three/tsl'
-import type { Frame } from '../engine/time'
+import type { Frame } from '../../packages/engine/src/time'
 import { CameraHistory, surfaceTarget } from './surface-buffer'
 import { depthReduction, lastDepthLevel } from './depth-pyramid'
 import { compileGraph, type RenderPass, type RenderPlan } from '../../packages/scene/src/render-graph'

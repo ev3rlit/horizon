@@ -22,8 +22,8 @@ import {
   fail,
   type Effect,
   type SimulationOptions,
-} from '../src/engine/composition'
-import { domain, compileDomain, sweep, sphere } from '../src/engine/domains'
+} from '../packages/engine/src/composition'
+import { domain, compileDomain, sweep, sphere } from '../packages/engine/src/domains'
 
 const rejectEntry = reject('entry.denied')
 const charge = increment('tokens', -1)

@@ -1,4 +1,4 @@
-import { add, scale, sub, unit, type Vec } from '../../../../src/reference/math'
+import { add, scale, sub, unit, type Vec } from '../../../../packages/reference/src/math'
 import { along, lerp, Mesh, wall } from './mesh'
 import { aerial, beacon, cable, dish, mast, rail } from './structures'
 

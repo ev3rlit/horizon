@@ -28,7 +28,7 @@ import {
   withValue,
   type Effect,
   type Output,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 type Row = [time: number, event: string, amount: number]
 const order = (rows: Row[]) =>

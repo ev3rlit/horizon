@@ -30,8 +30,8 @@ import {
   rule,
   seconds,
   when,
-} from '../../../src/engine/composition/index.js'
-import { clock, instant } from '../../../src/engine/chrono/index.js'
+} from '../../engine/src/composition/index.js'
+import { clock, instant } from '../../engine/src/chrono/index.js'
 import { cli, root, processRun } from './process.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'

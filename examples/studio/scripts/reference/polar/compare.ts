@@ -4,10 +4,10 @@ import { join } from 'node:path'
 import { inflateSync } from 'node:zlib'
 import { PNG } from 'pngjs'
 import target from '../../../../../docs/references/polar-relay-r4.json' with { type: 'json' }
-import { decodePfm } from '../../../../../src/reference/film'
+import { decodePfm } from '../../../../../packages/reference/src/film'
 import type { Station } from '../../../polar-relay/reference/instances'
 import { polarRelay } from '../../../polar-relay/reference/station'
-import { sha256, type RenderRecord, workerHash } from '../../../../../scripts/reference/record'
+import { sha256 } from '../../../../../scripts/reference/record'
 import { geometryPage } from './batches'
 import { monitor, toSRGB } from './colour'
 import { develop } from './develop'
@@ -15,6 +15,7 @@ import { levelPage } from './level/page'
 import { winterPlates } from './level/plates'
 import { prepare } from './level/prepare'
 import { measure } from './measure'
+import { workerHash, type StationRecord } from './record'
 import { out, snapshot, type StudyRecord } from './render'
 import { viewer, type Plate } from './viewer'
 
@@ -88,11 +89,11 @@ function optionalPlates(r: StudyRecord, station: string, model: Station) {
   const plates: Plate[] = []
   const pathRoot = join(out, 'path')
   if (existsSync(pathRoot)) {
-    const runs = new Map<string, { run: string; stats: RenderRecord }>()
+    const runs = new Map<string, { run: string; stats: StationRecord }>()
     for (const run of readdirSync(pathRoot).sort()) {
       const file = join(pathRoot, run, 'stats.json')
       if (!existsSync(file)) continue
-      const stats = JSON.parse(readFileSync(file, 'utf8')) as RenderRecord
+      const stats = JSON.parse(readFileSync(file, 'utf8')) as StationRecord
       const sampling = stats.sampling ?? 'uniform'
       if (
         stats.mode !== 'path' ||

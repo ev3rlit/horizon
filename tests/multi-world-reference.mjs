@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url'
 import { buildSync } from 'esbuild'
 import { parse } from 'yaml'
 import { Laboratory } from '../examples/multi-world-runtime/lab/laboratory.ts'
-import { world, runtime, event, random, snapshot } from '../src/engine/public.ts'
+import { world, runtime, event, random, snapshot } from '../packages/engine/src/public.ts'
 
 const revision = '6625676df3e01a254cea3163b84231f5068a8d91'
 const examples = 'examples/multi-world-runtime'

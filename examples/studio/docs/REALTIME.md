@@ -26,7 +26,7 @@
 
 ### TypeScript로 사용하는 엔진
 
-개발자는 지형 표고와 침식, 강 폭·수심·유속, 바위 분포와 이끼, 조명과 반사, 렌더러의 품질 정책을 타입으로 조합한다. [World](../../../src/engine/world.ts)와 [Runtime](../../../src/engine/runtime.ts)을 공통 진입점으로 유지한다. 월드 파일에는 검증 가능한 데이터만 저장한다. 미지원 설정은 타입과 런타임 진단에서 구분한다.
+개발자는 지형 표고와 침식, 강 폭·수심·유속, 바위 분포와 이끼, 조명과 반사, 렌더러의 품질 정책을 타입으로 조합한다. [World](../../../packages/engine/src/world.ts)와 [Runtime](../../../packages/engine/src/runtime.ts)을 공통 진입점으로 유지한다. 월드 파일에는 검증 가능한 데이터만 저장한다. 미지원 설정은 타입과 런타임 진단에서 구분한다.
 
 - **제작**　TypeScript의 지형·물·바위·조명·카메라 설정을 같은 월드 문서로 직렬화한다. 편집, 되돌리기, 다시 열기와 프레임 지정 촬영을 왕복 시험한다.
 - **실행**　Everlight가 렌더 그래프와 품질 정책을 관리한다. Three.js의 카메라·리소스와 TSL을 사용하고 필요한 연산은 WGSL로 구현한다. GPU 병렬 처리는 렌더 패스와 컴퓨트 패스로 나눈다.
@@ -126,7 +126,7 @@ engine.draw()
 
 ## 01. Geometry · 지오메트리 (21)
 
-현재 [적응형 지형](../../../src/engine/adaptive.ts), [지형 범위 제거](../../../src/three/terrain-ranges.ts)와 [크기별 바위 메시](../../../src/three/crags.ts)가 있다. 산악 월드에서 `render.rockPixelError`를 지정하면 [투영 크기와 표면 오차](../../../src/three/crag-lod.ts)로 바위 단계를 선택한다. 가시성은 본 카메라와 반사·그림자 카메라를 구분해 검증한다.
+현재 [적응형 지형](../../../packages/engine/src/adaptive.ts), [지형 범위 제거](../../../src/three/terrain-ranges.ts)와 [크기별 바위 메시](../../../src/three/crags.ts)가 있다. 산악 월드에서 `render.rockPixelError`를 지정하면 [투영 크기와 표면 오차](../../../src/three/crag-lod.ts)로 바위 단계를 선택한다. 가시성은 본 카메라와 반사·그림자 카메라를 구분해 검증한다.
 
 - [x] G01 · P4 · **Virtualized Geometry** — 화면에 필요한 고밀도 메시 페이지만 올리고 미도착 시 상위 메시로 빈 구멍을 막는다.
 - [x] G02 · P4 · **Meshlet / Cluster** — 정점·삼각형 상한과 경계 구를 가진 묶음으로 분할하고 원본 면의 누락·중복을 검사한다.
@@ -159,7 +159,7 @@ engine.draw()
 
 1. `npm --prefix examples/studio run build:virtual`로 [변환기](../scripts/build-virtual-crags.ts)를 실행한다. 이미 생성한 파일은 `npm --prefix examples/studio run build:virtual -- --check`로 다시 만들어 바이트 단위로 비교한다.
 2. `npm --prefix examples/studio run build` 후 `npm --prefix examples/studio run play:virtual -- --gate`로 GPU 경로를 연다. `--clusters`를 더하면 메시릿별로 색이 다르다. Player에서 **I**로 상세 페이지·오류·GPU 집계와 시간 측정을 확인한다. 혼합 경로는 `npm --prefix examples/studio run play:romsdalen -- --standard-depth --virtual=hybrid --gate`로 연다.
-3. `npm --prefix examples/studio run dev`로 띄운 로컬 주소에서 `/player.html?world=08-romsdalen.json&standardDepth&virtual=hardware&clusters`를 연다. Studio는 `/?world=08-romsdalen.json&standardDepth`에서 **속성 → 환경 → 렌더 패스**를 열고 **바위 · 화면 크기별 정밀도**와 **가상화 지오메트리 · 바위**를 켠다. [월드 스키마](../../../src/engine/world.ts)에서 `render.rockPixelError`와 `render.virtualGeometry`를 함께 지정한다.
+3. `npm --prefix examples/studio run dev`로 띄운 로컬 주소에서 `/player.html?world=08-romsdalen.json&standardDepth&virtual=hardware&clusters`를 연다. Studio는 `/?world=08-romsdalen.json&standardDepth`에서 **속성 → 환경 → 렌더 패스**를 열고 **바위 · 화면 크기별 정밀도**와 **가상화 지오메트리 · 바위**를 켠다. [월드 스키마](../../../packages/engine/src/world.ts)에서 `render.rockPixelError`와 `render.virtualGeometry`를 함께 지정한다.
 
 ```ts
 world.render.rockPixelError = 1.4
@@ -255,7 +255,7 @@ world.render.virtualGeometry = {
 
 ## 02. Terrain · 지형 (12)
 
-현재 [표고와 지표](../../../src/engine/terrain.ts), [충적지](../../../src/engine/alpine.ts), [배수](../../../src/engine/drainage.ts), [표면 질의](../../../src/engine/rocks.ts)를 사용한다. 지형이 바뀌면 보행 높이와 물·바위의 배치도 함께 검증한다.
+현재 [표고와 지표](../../../packages/engine/src/terrain.ts), [충적지](../../../packages/engine/src/alpine.ts), [배수](../../../packages/engine/src/drainage.ts), [표면 질의](../../../packages/engine/src/rocks.ts)를 사용한다. 지형이 바뀌면 보행 높이와 물·바위의 배치도 함께 검증한다.
 
 - [ ] T01 · P5 · **Geometry Clipmap** — 카메라 주변에 중첩 격자를 갱신하고 현재 적응형 메시와 이동 비용·경계 오차를 비교한다.
 - [ ] T02 · P5 · **Virtual Texturing** — 타일별 상주 상태와 상위 밉 대체를 구현하고 고속 이동 중 빈 타일을 검사한다.
@@ -438,7 +438,7 @@ world.render.virtualGeometry = {
 
 ## 08. Vegetation · 식생과 자연환경 (12)
 
-현재 [식생 분포](../../../src/engine/sward.ts), [근거리 이끼](../../../src/engine/turf.ts), [GPU 생육 계산](../../../src/three/grass-growth.ts)과 [타일](../../../src/three/grass-tiles.ts)이 있다. 같은 시드에서 원점 이동과 품질 변경이 배치를 흔들지 않아야 한다.
+현재 [식생 분포](../../../packages/engine/src/sward.ts), [근거리 이끼](../../../packages/engine/src/turf.ts), [GPU 생육 계산](../../../src/three/grass-growth.ts)과 [타일](../../../src/three/grass-tiles.ts)이 있다. 같은 시드에서 원점 이동과 품질 변경이 배치를 흔들지 않아야 한다.
 
 - [ ] V01 · P5 · **GPU Procedural Placement** — 후보 생성·선별·배치를 GPU에서 수행하고 CPU 기준의 밀도와 위치를 대조한다.
 - [ ] V02 · P5 · **Biome System** — 고도·기후·토양별 군집 규칙을 월드에서 편집하고 경계 이행을 확인한다.
@@ -479,7 +479,7 @@ world.render.virtualGeometry = {
 
 ## 10. Temporal Rendering · 시간축 렌더링 (10)
 
-현재 [시간 평가](../../../src/engine/time.ts)와 [프레임 탐색](../../../src/engine/runtime.ts)은 지정 시각을 직접 계산한다. 시간축 기능을 추가해도 독립 캡처는 시작 이력과 예열 범위를 명시해 반복 가능하게 한다.
+현재 [시간 평가](../../../packages/engine/src/time.ts)와 [프레임 탐색](../../../packages/engine/src/runtime.ts)은 지정 시각을 직접 계산한다. 시간축 기능을 추가해도 독립 캡처는 시작 이력과 예열 범위를 명시해 반복 가능하게 한다.
 
 - [ ] H01 · P1 · **Motion Vector** — 현재·이전 카메라와 물체 변형을 반영해 화면 속도를 출력하고 정지·회전·원점 이동을 시험한다.
 - [ ] H02 · P1 · **Temporal Anti-Aliasing** — 이동 중 풀잎·난간·수면의 떨림과 흐림을 MSAA 및 고해상도 기준과 비교한다.
@@ -494,7 +494,7 @@ world.render.virtualGeometry = {
 
 ## 11. Camera & Post Processing · 카메라와 후처리 (11)
 
-현재 [렌더러](../../../src/three/renderer.ts)에서 노출, ACES 필름 톤 매핑과 블룸을 사용한다. [기준 캡처](../../../src/engine/policy.ts)는 프레이밍과 시간, 색공간을 유지해야 한다.
+현재 [렌더러](../../../src/three/renderer.ts)에서 노출, ACES 필름 톤 매핑과 블룸을 사용한다. [기준 캡처](../../../packages/engine/src/policy.ts)는 프레이밍과 시간, 색공간을 유지해야 한다.
 
 - [x] C01 · P0 · **HDR Pipeline** — 밝기 1을 넘는 값을 합성까지 유지하고 톤 매핑·출력 변환은 한 번만 수행한다.
 - [ ] C02 · P8 · **Physical Camera** — 조리개·셔터·ISO와 초점거리의 단위와 노출 관계를 기준 차트로 확인한다.

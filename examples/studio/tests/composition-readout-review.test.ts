@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { stringify } from 'yaml'
-import { declarationWriter } from '../../../src/engine/authoring'
+import { declarationWriter } from '../../../packages/engine/src/authoring'
 import {
   inspector,
   readout,
@@ -9,7 +9,7 @@ import {
   removeReadout,
   replaceReadout,
   surfaceInspector,
-} from '../../../src/engine/inspection'
+} from '../../../packages/engine/src/inspection'
 import { selectionOffsets } from '../app/declaration-file'
 import { reviewRows } from '../app/inspect-rows'
 

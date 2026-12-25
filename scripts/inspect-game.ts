@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
-import { declarationSource } from '../src/engine/authoring'
-import { compileSchemas, inspectSchemas, standardSchemas } from '../src/engine/schemas'
+import { declarationSource } from '../packages/engine/src/authoring'
+import { compileSchemas, inspectSchemas, standardSchemas } from '../packages/engine/src/schemas'
 import { z } from 'zod'
 import {
   compileGame,
@@ -22,26 +22,26 @@ import {
   type Decision,
   type Output,
   type Trace,
-} from '../src/engine/composition'
-import { defineWorld } from '../src/engine/world'
-import { evaluate } from '../src/engine/time'
-import { geometryGraph, geometryOrder } from '../src/engine/compile'
+} from '../packages/engine/src/composition'
+import { defineWorld } from '../packages/engine/src/world'
+import { evaluate } from '../packages/engine/src/time'
+import { geometryGraph, geometryOrder } from '../packages/engine/src/compile'
 import { meridian } from '../works/meridian'
 import { polarWalk } from '../works/polar-walk'
 import { gamePlugins } from '../works/plugins'
 import { featuresFor, gameFeatures } from '../works/library'
-import { compileClock, duration, instant, seconds, span } from '../src/engine/chrono'
-import { querySchema, openCatalogs } from '../src/engine/game-data'
-import { compileDomain, compileMeter, compileMotion, motionSource } from '../src/engine/domains'
-import { solveIntent, evaluateIntent, editScenario } from '../src/engine/intent'
-import { compileNetwork, inspectRoom, projectRoom } from '../src/engine/network'
-import { compileBehavior } from '../src/engine/ai'
-import { readSave } from '../src/engine/persistence'
-import { compileStreaming } from '../src/engine/streaming'
-import { compileTrials, maxTrialWorkers, until } from '../src/engine/trials'
-import { nodeWorkers } from '../src/engine/trials/node'
-import { measureKindSchema, measureResult, quantity } from '../src/engine/units'
-import { compileSignals, type SignalPlan } from '../src/engine/signals'
+import { compileClock, duration, instant, seconds, span } from '../packages/engine/src/chrono'
+import { querySchema, openCatalogs } from '../packages/engine/src/game-data'
+import { compileDomain, compileMeter, compileMotion, motionSource } from '../packages/engine/src/domains'
+import { solveIntent, evaluateIntent, editScenario } from '../packages/engine/src/intent'
+import { compileNetwork, inspectRoom, projectRoom } from '../packages/engine/src/network'
+import { compileBehavior } from '../packages/engine/src/ai'
+import { readSave } from '../packages/engine/src/persistence'
+import { compileStreaming } from '../packages/engine/src/streaming'
+import { compileTrials, maxTrialWorkers, until } from '../packages/engine/src/trials'
+import { nodeWorkers } from '../packages/engine/src/trials/node'
+import { measureKindSchema, measureResult, quantity } from '../packages/engine/src/units'
+import { compileSignals, type SignalPlan } from '../packages/engine/src/signals'
 import {
   compileTrack,
   inspectTrack,
@@ -54,21 +54,21 @@ import {
   inspectSkeleton,
   compileRig,
   inspectRig,
-} from '../src/engine/animation'
+} from '../packages/engine/src/animation'
 import {
   compileField,
   inspectField,
   compileSurface,
   inspectSurface,
   type Point,
-} from '../src/engine/field'
+} from '../packages/engine/src/field'
 import {
   compileVfx,
   compileVfxSequence,
   inspectVfx,
   inspectVfxSequence,
   type Emission,
-} from '../src/engine/vfx'
+} from '../packages/engine/src/vfx'
 import {
   compileAudioGraph,
   inspectAudioGraph,
@@ -76,10 +76,10 @@ import {
   compileSoundtrack,
   inspectMusic,
   inspectSoundtrack,
-} from '../src/engine/audio'
-import { compileController, inspectController, moveQuerySchema } from '../src/engine/physics'
-import { compileInspector, type InspectorPlan } from '../src/engine/inspection'
-import { compileScenario } from '../src/engine/scenario'
+} from '../packages/engine/src/audio'
+import { compileController, inspectController, moveQuerySchema } from '../packages/engine/src/physics'
+import { compileInspector, type InspectorPlan } from '../packages/engine/src/inspection'
+import { compileScenario } from '../packages/engine/src/scenario'
 
 type DocumentSource = ReturnType<typeof declarationSource>
 const sources: Partial<Record<'main' | 'replay' | 'behavior' | 'pose' | 'controls', DocumentSource>> = {}

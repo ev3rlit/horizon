@@ -1,5 +1,5 @@
 import { ThreeRenderer } from '../../../src/three/renderer.ts'
-import { Runtime, FlyCamera } from '../../../src/engine/index.ts'
+import { Runtime, FlyCamera } from '../../../packages/engine/src/index.ts'
 import { generate } from '../../../src/host/worker.ts'
 const raf = () => new Promise((resolve) => requestAnimationFrame(resolve))
 

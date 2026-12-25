@@ -18,9 +18,9 @@ import {
   stop,
   compileController,
   inspectController,
-} from '../../../src/engine/physics/index.js'
-import { quantity, convert } from '../../../src/engine/units/index.js'
-import { inspector, readout, valueAt } from '../../../src/engine/inspection/index.js'
+} from '../../engine/src/physics/index.js'
+import { quantity, convert } from '../../engine/src/units/index.js'
+import { inspector, readout, valueAt } from '../../engine/src/inspection/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { unwrap } from '../src/protocol.js'

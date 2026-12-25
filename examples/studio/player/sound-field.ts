@@ -1,7 +1,7 @@
-import { noise } from '../../../src/engine/terrain'
-import type { TerrainView } from '../../../src/engine/runtime'
-import type { Pose, World } from '../../../src/engine/world'
-import { clamp, mix, smooth } from '../../../src/engine/time'
+import { noise } from '../../../packages/engine/src/terrain'
+import type { TerrainView } from '../../../packages/engine/src/runtime'
+import type { Pose, World } from '../../../packages/engine/src/world'
+import { clamp, mix, smooth } from '../../../packages/engine/src/time'
 
 // Red channel of the level-zero 512² repeat texture in noiseTile. Sample
 // four texels locally rather than reading back the GPU or building a copy.

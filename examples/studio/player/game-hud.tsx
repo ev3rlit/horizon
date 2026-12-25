@@ -1,9 +1,9 @@
-import type { Runtime } from '../engine/runtime'
-import type { EngineIssue } from '../engine/result'
-import { overlay } from './canvas'
-import { gameRoot, Panel, Text, UIBoundary } from './react'
-import { WeatherHud } from './weather'
-import sunbreak from '../../works/sunbreak.replay.json' with { type: 'json' }
+import type { Runtime } from '../../../packages/engine/src/runtime'
+import type { EngineIssue } from '../../../packages/engine/src/result'
+import { overlay } from '../../../packages/game-ui/src/canvas'
+import { gameRoot, Panel, Text, UIBoundary } from '../../../packages/game-ui/src/react'
+import { WeatherHud } from '../../../works/weather-hud'
+import sunbreak from '../../../works/sunbreak.replay.json' with { type: 'json' }
 
 export function attachUI(
   surface: HTMLCanvasElement,

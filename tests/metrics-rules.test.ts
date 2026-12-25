@@ -9,7 +9,7 @@ import {
   setGauge,
   type MetricEvent,
   type MetricProgram,
-} from '../src/engine/metrics'
+} from '../packages/engine/src/metrics'
 
 const matches = { monster: 'goblin', region: 'forest' }
 const hunter: MetricProgram = {

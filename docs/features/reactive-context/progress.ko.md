@@ -147,7 +147,7 @@
 
 ## 2026-12-23 03:18 KST · 6단계 · 실제 브라우저와 자원 수명 통과
 
-- [실행 예제와 자산 출처](../../../examples/reactive-context/README.md), `src/game-ui/media.ts`, `tests/context-browser.mjs`를 추가했다. `npm run test:context` 40/40, 예제·컨텍스트 타입 검사 통과. 전체 타입 검사는 새 병행 시험 `multi-world-workers`의 아직 없는 모듈·타입 참조로 다시 실패해 최종 검사에서 재시도한다(`stage6-check.log`).
+- [실행 예제와 자산 출처](../../../examples/reactive-context/README.md), `packages/game-ui/src/media.ts`, `tests/context-browser.mjs`를 추가했다. `npm run test:context` 40/40, 예제·컨텍스트 타입 검사 통과. 전체 타입 검사는 새 병행 시험 `multi-world-workers`의 아직 없는 모듈·타입 참조로 다시 실패해 최종 검사에서 재시도한다(`stage6-check.log`).
 - `OUT=artifacts/reactive-context/run.wgCidorp/browser npm run test:context:browser` 5/5를 두 번 확인했다. Chrome 159.0.8154.113, Apple M1 Max ANGLE Metal, 2D Canvas enabled, Asia/Seoul. `browser/index.html`은 배포 형식 로컬 실행본이고 `browser/browser.json`은 환경, 크기, 음성 사건과 실패 경로다. 첫 합성 후 같은 `VOICE_DIR`을 재사용했다.
 - `inventory.png`, `settings.png`, `pending.png`, `after.png`, `narrow.png`를 직접 열어 보았다. 360px에서 한국어 안내 줄바꿈과 자막 정렬, 준비 중 선택기의 표시 시점을 고친 뒤 다시 캡처했다. 독일어 150%, 아랍어·숫자, 일본어 200%, 로드 실패와 대체, 터치·키보드·접근성 트리, 발화 끝까지 자원 유지와 마지막 참조 반납을 확인했다. 언어별 전문 번역 검수와 사람의 음질 평가는 하지 않았다.
 - 다음 명령은 `node --import tsx --test tests/context-workbench.test.ts`다. 7단계의 공개 서비스와 CLI·편집기, 8~9단계 및 전체 검증이 남아 있다.
@@ -167,7 +167,7 @@
 
 ## 2026-12-23 02:58 KST · 4단계 · 카탈로그와 문장 검증 통과
 
-- `src/engine/localization`과 패키지 진입점에 의미별 추출, 명시적 공유·이동, 영구 ID와 버전 이력, 번역 교환·검수, 언어 대체, 인자별 문장 연산을 추가했다. 잘못된 가져오기는 원본을 전혀 바꾸지 않는다.
+- `packages/engine/src/localization`과 패키지 진입점에 의미별 추출, 명시적 공유·이동, 영구 ID와 버전 이력, 번역 교환·검수, 언어 대체, 인자별 문장 연산을 추가했다. 잘못된 가져오기는 원본을 전혀 바꾸지 않는다.
 - 모듈이 없던 최초 재현은 `red-catalog.log`다. `npm run test:context` 25/25(로컬라이징 8건), `tests/game-data.test.ts` 6/6 통과. Node 24.18.0, ICU 78.3, tz 2026b, 미국 동부 시간대와 그레고리력으로 확인했다.
 - `stage4-check.log`의 잘못된 시험 인자 타입을 고쳐 컨텍스트 시험 전체의 타입 검사를 통과했다. 같은 시점의 `testing/calculation` 누락과 `multi-world-scenes` 참조 오류는 병행 변경으로 분리하고 전체 검사와 코어 빌드는 다시 확인한다.
 - 다음 명령은 `node --import tsx --test tests/context-inventory.test.ts`다. 한 게임의 수량 질의와 실제 Screen 세 개를 연결한다.
@@ -186,7 +186,7 @@
 
 ## 2026-12-23 02:45 KST · 1단계 · 반응형 평가 통과
 
-- `src/engine/context/{schema,compile,graph}.ts`에 의미 타입·단위, 등록 연산 버전, 조건부 읽기, 실패 시 기존 연결 보존을 구현했다. `tests/context-reference.ts`는 원본 선언을 매번 해석한다. 시드 19127의 변경 500회에서 분기·값·제공자와 순환 거절을 대조했다.
+- `packages/engine/src/context/{schema,compile,graph}.ts`에 의미 타입·단위, 등록 연산 버전, 조건부 읽기, 실패 시 기존 연결 보존을 구현했다. `tests/context-reference.ts`는 원본 선언을 매번 해석한다. 시드 19127의 변경 500회에서 분기·값·제공자와 순환 거절을 대조했다.
 - `node --import tsx --test tests/context-evaluation.test.ts tests/composition-{signal-observation,aggregation}.test.ts` 24/24 통과(`stage1.log`). 코어와 해당 시험 타입 검사 통과. 프로필과 자원 효과는 아직 연결 전이다.
 - 다음 명령은 `node --import tsx --test tests/context-scope.test.ts`다. 부모와 같은 값의 재정의와 출처만 바뀌는 경우를 검증한다.
 
@@ -195,4 +195,4 @@
 - 시작 커밋 `dfb75c50`, Node.js 24.18.0, npm 11.16.0. 작업 트리의 씬·렌더러·게임 예제·헌법 등 기존 변경과 이 피처의 기획 문서를 구분했다. [실행 지시](prompt.ko.md)의 1~9단계와 최종 검증은 아직 진행 전이다.
 - 증거는 `artifacts/reactive-context/run.wgCidorp/`에 둔다. 변경 전 `baseline.status`와 `baseline.head`, 기준선 시험 38/38, `npm run check`, `test:schemas`(64개), `test:ui`(48/48), CLI·에디터 타입 검사를 확인했다. `test:network`는 샌드박스의 루프백 차단으로 5건 실패한 뒤 로컬 서버를 허용해 47/47 통과했다.
 - `before.json`에 [기존 화면](development.ko.md)의 철검·수량 2·장착 이름과 포커스 확인 후 보낸 `equip` 한 건, Impact 명령 9건을 기록했다. 체력 순서는 100, 100, 75, 50, 50, 50, 25, 0, 0이다. 접촉 사건은 75, 50, 25, 0이며 거절과 실패 코드는 `target.shielded`, `emitter.fault`, `target.depleted` 순이다.
-- 첫 재현 명령은 `node --import tsx --test tests/context-scope.test.ts`다. 부모와 같은 값의 고정 시험은 `src/engine/context`가 없어 실패했다(`red-scope.log`). 다음 작업은 선언 컴파일과 증분 평가, 범위별 값의 출처 확인이다.
+- 첫 재현 명령은 `node --import tsx --test tests/context-scope.test.ts`다. 부모와 같은 값의 고정 시험은 `packages/engine/src/context`가 없어 실패했다(`red-scope.log`). 다음 작업은 선언 컴파일과 증분 평가, 범위별 값의 출처 확인이다.

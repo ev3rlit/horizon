@@ -6,7 +6,7 @@
 
 ## 현재 구현과 경계
 
-[지형 메시](../../../src/engine/terrain.ts)와 [바위](../../../src/three/rocks.ts)는 기하를 사용한다. [툰드라](../../../src/three/tundra.ts)와 [사막](../../../src/three/desert.ts)의 작은 모래 물결은 기울기로 표현하므로 보행 높이에는 영향을 주지 않는다.
+[지형 메시](../../../packages/engine/src/terrain.ts)와 [바위](../../../src/three/rocks.ts)는 기하를 사용한다. [툰드라](../../../src/three/tundra.ts)와 [사막](../../../src/three/desert.ts)의 작은 모래 물결은 기울기로 표현하므로 보행 높이에는 영향을 주지 않는다.
 
 [이끼 표면](../../../src/three/turf-material.ts)은 6.25cm 격자의 둔덕, 카메라 바로 앞의 7.8125mm 격자와 끝순 교차점을 사용한다. 9겹 셸도 같은 위치에서 비교할 수 있다. 바깥 윤곽은 지지 메시를 따른다. [초지 실험과 측정값](alpine-guide.ko.md)에서 범위와 한계를 확인한다.
 

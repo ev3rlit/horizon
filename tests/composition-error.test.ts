@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { stringify } from 'yaml'
-import { declarationReader } from '../src/engine/authoring'
+import { declarationReader } from '../packages/engine/src/authoring'
 import {
   ok,
   err,
@@ -53,7 +53,7 @@ import {
   type Output,
   type Trace,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 test('Result composition preserves data, translation-independent codes and short circuiting', () => {
   const success = pipe(

@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { spawnSync, execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { stringify } from 'yaml'
-import { declarationReader } from '../src/engine/authoring'
+import { declarationReader } from '../packages/engine/src/authoring'
 import {
   game,
   entity,
@@ -28,7 +28,7 @@ import {
   issue,
   type Result,
   type Snapshot,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   persistence,
   migrate,
@@ -37,8 +37,8 @@ import {
   memoryStore,
   type SaveStore,
   saveSchema,
-} from '../src/engine/persistence'
-import { sqliteStore } from '../src/engine/persistence/sqlite'
+} from '../packages/engine/src/persistence'
+import { sqliteStore } from '../packages/engine/src/persistence/sqlite'
 import {
   network,
   replicate,
@@ -49,7 +49,7 @@ import {
   replicatedFields,
   compileNetwork,
   replica,
-} from '../src/engine/network'
+} from '../packages/engine/src/network'
 function value<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))
   return result.value
@@ -221,9 +221,9 @@ test('A new Node process reads a SQLite save and advances past a delayed effect 
   db.close()
   const code = `
   import {DatabaseSync} from 'node:sqlite'
-  import {sqliteStore}from './src/engine/persistence/sqlite.ts'
-  import {compilePersistence,persistence}from './src/engine/persistence/index.ts'
-  import {restoreGame}from './src/engine/composition/index.ts'
+  import {sqliteStore}from './packages/engine/src/persistence/sqlite.ts'
+  import {compilePersistence,persistence}from './packages/engine/src/persistence/index.ts'
+  import {restoreGame}from './packages/engine/src/composition/index.ts'
   const db=new DatabaseSync(process.argv[1])
   const saves=compilePersistence(persistence('twilight',1),sqliteStore(db).value)
   const load=(await saves.load('checkpoint')).value
@@ -310,9 +310,9 @@ test('Six processes cannot win a compare-and-set race for the same SQLite slot',
   const contenders = Array.from({ length: 6 }, async (_, index) => {
     const code = `
      import {DatabaseSync} from 'node:sqlite'
-     import {sqliteStore}from './src/engine/persistence/sqlite.ts'
-     import {compilePersistence,persistence}from './src/engine/persistence/index.ts'
-     import {restoreGame}from './src/engine/composition/index.ts'
+     import {sqliteStore}from './packages/engine/src/persistence/sqlite.ts'
+     import {compilePersistence,persistence}from './packages/engine/src/persistence/index.ts'
+     import {restoreGame}from './packages/engine/src/composition/index.ts'
      const db=new DatabaseSync(process.argv[1],{timeout:3000})
      const store=sqliteStore(db).value
      const saves=compilePersistence(persistence('twilight',1),store)

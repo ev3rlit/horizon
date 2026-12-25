@@ -18,7 +18,7 @@ import {
   cue,
   seconds,
   type EngineIssue,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { parse } from 'yaml'
 import { observe } from '../src/program.js'
 import { processRun, root } from './process.js'

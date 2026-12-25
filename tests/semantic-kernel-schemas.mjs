@@ -14,10 +14,10 @@ import {
   publisher,
   ref,
   when,
-} from '../src/engine/composition/index.ts'
-import { standardBindings } from '../src/engine/schemas/index.ts'
-import { compileTrials, trial, trials } from '../src/engine/trials/index.ts'
-import { normalized } from '../src/engine/units/index.ts'
+} from '../packages/engine/src/composition/index.ts'
+import { standardBindings } from '../packages/engine/src/schemas/index.ts'
+import { compileTrials, trial, trials } from '../packages/engine/src/trials/index.ts'
+import { normalized } from '../packages/engine/src/units/index.ts'
 
 // Drive a real expansion, plan, publication and measurement through both
 // the installed validators and a separate JSON Schema implementation.

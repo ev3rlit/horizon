@@ -11,9 +11,9 @@ import {
   pan,
   replaceBus,
   speaker,
-} from '../../../src/engine/audio'
-import { milliseconds, seconds } from '../../../src/engine/chrono/units'
-import { normalized, range } from '../../../src/engine/units'
+} from '../../../packages/engine/src/audio'
+import { milliseconds, seconds } from '../../../packages/engine/src/chrono/units'
+import { normalized, range } from '../../../packages/engine/src/units'
 import {
   asIssue,
   causedBy,
@@ -21,7 +21,7 @@ import {
   issue,
   type EngineIssue,
   type Result,
-} from '../../../src/engine/result'
+} from '../../../packages/engine/src/result'
 import { wrapSamples, type SoundField } from './sound-field'
 import sources from '../assets/field-audio/sources.json'
 

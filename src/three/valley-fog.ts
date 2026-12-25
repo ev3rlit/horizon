@@ -17,7 +17,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl'
-import type { Frame } from '../engine/time'
+import type { Frame } from '../../packages/engine/src/time'
 
 type Scalar = T.Node<'float'>
 const width = 160,

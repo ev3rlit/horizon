@@ -12,8 +12,8 @@ import {
   resumeWhen,
   seekWhen,
   stopWhen,
-} from '../src/engine/animation'
-import { lastSimulationTick } from '../src/engine/chrono/ticks'
+} from '../packages/engine/src/animation'
+import { lastSimulationTick } from '../packages/engine/src/chrono/ticks'
 import {
   after,
   at,
@@ -40,7 +40,7 @@ import {
   sequence,
   set,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function take<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

@@ -5,7 +5,7 @@ import { attribute, cameraPosition, float, normalize, positionWorld, vec3, vec4 
 import { riverCoverage, riverOptics } from '../../../src/three/river-optics.ts'
 import { renderTo } from '../../../src/three/render-state.ts'
 import { waterGrid } from '../../../src/three/water-grid.ts'
-import { noiseTile } from '../../../src/engine/terrain.ts'
+import { noiseTile } from '../../../packages/engine/src/terrain.ts'
 
 function ramp(reverse) {
   const positions = [],

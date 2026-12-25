@@ -1037,7 +1037,7 @@
 
 ## 2026-12-20 KST · 시나리오 검증과 일반 순차 실행
 
-[시나리오 컴파일러](../../src/engine/scenario.ts)와 [시계](../../src/engine/chrono/composition.ts)는 다른 기간 표기까지 정규화한다. [패키지 소비자](../../tests/consumer.mjs)는 간접 조회를 포함한 원본과 내보낸 IR의 재생을 대조한다. [테스트](../../tests/composition-scenario.test.ts)와 [가이드](../guides/language/time-and-data.ko.md)에 재현 방법이 있다. `npm run check`, `npm run schema`, `npm run worlds:check` 36행·11월드, `npm run test:composition` 50개, `npm run test:consumer` 통과. 근거는 `artifacts/engine/scenario-{check2,consumer}.log`.
+[시나리오 컴파일러](../../packages/engine/src/scenario.ts)와 [시계](../../packages/engine/src/chrono/composition.ts)는 다른 기간 표기까지 정규화한다. [패키지 소비자](../../tests/consumer.mjs)는 간접 조회를 포함한 원본과 내보낸 IR의 재생을 대조한다. [테스트](../../tests/composition-scenario.test.ts)와 [가이드](../guides/language/time-and-data.ko.md)에 재현 방법이 있다. `npm run check`, `npm run schema`, `npm run worlds:check` 36행·11월드, `npm run test:composition` 50개, `npm run test:consumer` 통과. 근거는 `artifacts/engine/scenario-{check2,consumer}.log`.
 
 일반 실행은 [회귀 5건](../../tests/composition-commit.test.ts)이 모두 실패한 뒤 통과했다. `src/engine/composition/simulation.ts`에서 한 단계의 쓰기·출력·지연 예약을 구분하고 실패 후 다음 실행 시각을 복구한다. 전송 도중 구독자 하나가 실패해도 나머지를 전달한다. `artifacts/engine/commit-{red,first}.log`, `repro-after.log`에 `{ mana: 7, changes: [7], outputs: ['sound'] }`가 남았다.
 

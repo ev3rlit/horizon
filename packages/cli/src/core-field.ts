@@ -22,4 +22,4 @@ export {
   spaceSchema,
   windowSchema,
   sample,
-} from '../../../src/engine/field/index.js'
+} from '../../engine/src/field/index.js'

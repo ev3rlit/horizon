@@ -10,12 +10,12 @@ import {
   game,
   seconds,
   when,
-} from '../../../src/engine/composition/index.js'
-import { compilePersistence, memoryStore, persistence } from '../../../src/engine/persistence/index.js'
-import { reviewer } from '../../../src/engine/review.js'
+} from '../../engine/src/composition/index.js'
+import { compilePersistence, memoryStore, persistence } from '../../engine/src/persistence/index.js'
+import { reviewer } from '../../engine/src/review.js'
 import { reviewSource } from '../../../works/review.js'
 import { gameFeatures } from '../../../works/library.js'
-import { openCatalogs } from '../../../src/engine/game-data/index.js'
+import { openCatalogs } from '../../engine/src/game-data/index.js'
 import { parseArgv } from '../src/argv.js'
 import { createRegistry, execute } from '../src/index.js'
 import { localEnvironment } from '../src/node.js'

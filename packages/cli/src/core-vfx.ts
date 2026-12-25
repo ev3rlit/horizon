@@ -12,7 +12,7 @@ import {
   type Layer,
   type VfxPlan,
   type Emission,
-} from '../../../src/engine/vfx/index.js'
+} from '../../engine/src/vfx/index.js'
 import { objectSchema, variant } from './schema-variants.js'
 
 export { vfxSchema, sparks, vfxSequence, type Vfx, type VfxSequence }
@@ -49,7 +49,7 @@ export {
   type VfxFrame,
   type LayerLayout,
   type VisibleLayer,
-} from '../../../src/engine/vfx/index.js'
+} from '../../engine/src/vfx/index.js'
 
 // Physical units are checked once the replacement has been linked to the recording.
 export function replaceSequenceEffect(base: VfxSequence, raw: unknown) {

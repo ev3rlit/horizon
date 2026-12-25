@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { expressionSchema } from '../../../src/engine/composition/index.js'
+import { expressionSchema } from '../../engine/src/composition/index.js'
 
 // A gameplay column may point to the owner, a named entity or a relation.
 // A general calculation is valid as a price but cannot identify a column.
@@ -19,4 +19,4 @@ export {
   ready,
   affords,
   remainingTicks,
-} from '../../../src/engine/gameplay/index.js'
+} from '../../engine/src/gameplay/index.js'

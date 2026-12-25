@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { seconds, type Result, type SourcePath } from '../src/engine/composition'
+import { seconds, type Result, type SourcePath } from '../packages/engine/src/composition'
 import {
   music,
   stem,
@@ -10,7 +10,7 @@ import {
   compileSoundtrack,
   pcm,
   type PCM,
-} from '../src/engine/audio'
+} from '../packages/engine/src/audio'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

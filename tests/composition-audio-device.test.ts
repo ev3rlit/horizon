@@ -14,10 +14,10 @@ import {
   compileAudioGraph,
   connectAudio,
   type AudioPort,
-} from '../src/engine/audio'
-import { milliseconds, seconds } from '../src/engine/chrono'
-import { type Result, type SourcePath, errorSchema } from '../src/engine/result'
-import { normalized, quantity, range } from '../src/engine/units'
+} from '../packages/engine/src/audio'
+import { milliseconds, seconds } from '../packages/engine/src/chrono'
+import { type Result, type SourcePath, errorSchema } from '../packages/engine/src/result'
+import { normalized, quantity, range } from '../packages/engine/src/units'
 
 type Clip = { key: string }
 type Call = [string, ...Array<string | number>]

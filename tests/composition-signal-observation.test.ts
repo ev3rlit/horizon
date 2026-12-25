@@ -8,7 +8,7 @@ import {
   playWhen,
   smoothStep,
   track,
-} from '../src/engine/animation'
+} from '../packages/engine/src/animation'
 import {
   at,
   compileGame,
@@ -22,7 +22,7 @@ import {
   seconds,
   restoreGame,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   animate,
   atTick,
@@ -33,8 +33,8 @@ import {
   inlet,
   observeSignal,
   signal,
-} from '../src/engine/signals'
-import { normalized, quantity, range } from '../src/engine/units'
+} from '../packages/engine/src/signals'
+import { normalized, quantity, range } from '../packages/engine/src/units'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

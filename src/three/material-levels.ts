@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import { mipBytes } from '../engine/texture-budget'
+import { mipBytes } from '../../packages/engine/src/texture-budget'
 import { detailSource } from './material-sources'
 
 type Raw = { width: number; height: number; depth?: number; data: Uint8Array }

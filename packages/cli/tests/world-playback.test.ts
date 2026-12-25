@@ -19,8 +19,8 @@ import {
   seconds,
   timeline,
   when,
-} from '../../../src/engine/composition/index.js'
-import { defineWorld } from '../../../src/engine/world.js'
+} from '../../engine/src/composition/index.js'
+import { defineWorld } from '../../engine/src/world.js'
 import { cli, root } from './process.js'
 
 const base = JSON.parse(readFileSync(root + 'packages/cli/examples/starter.world.json', 'utf8'))

@@ -1,4 +1,4 @@
-import type { ControllerReview } from '../../../src/engine/review'
+import type { ControllerReview } from '../../../packages/engine/src/review'
 export type Spot = { x: number; z: number }
 
 function bounds(plan: ControllerReview, extra: readonly Spot[]) {

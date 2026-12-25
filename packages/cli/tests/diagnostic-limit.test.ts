@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
-import { compileGameResult, issue } from '../../../src/engine/composition/index.js'
+import { compileGameResult, issue } from '../../engine/src/composition/index.js'
 import {
   declarationSource,
   diagnosticPage,
   diagnosticLimit,
   type Diagnostic,
-} from '../../../src/engine/authoring.js'
+} from '../../engine/src/authoring.js'
 import { responseSchema } from '../src/index.js'
 import { cli, processRun } from './process.js'
 import { project } from './sessions.js'

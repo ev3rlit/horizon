@@ -13,10 +13,10 @@ import {
   compileSurfaceResult,
   type Surface,
   type SurfacePoint,
-} from '../src/engine/field'
-import { quantity, convert } from '../src/engine/units'
-import { err, ok, issue, type Result, type SourcePath } from '../src/engine/composition'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
+} from '../packages/engine/src/field'
+import { quantity, convert } from '../packages/engine/src/units'
+import { err, ok, issue, type Result, type SourcePath } from '../packages/engine/src/composition'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
 
 const value = <T>(result: Result<T>) => {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

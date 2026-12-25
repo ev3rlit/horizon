@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import { hash } from '../engine/terrain'
+import { hash } from '../../packages/engine/src/terrain'
 
 // A stand of fescue, a low rosette and a single five-petal flower share
 // an anchor. The shader selects their individual growth using the cushion

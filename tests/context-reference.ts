@@ -5,7 +5,7 @@ import type {
   ContextValue,
   Expression,
   ScopeDefinition,
-} from '../src/engine/context/schema'
+} from '../packages/engine/src/context/schema'
 
 export function reference(
   program: ContextProgram,

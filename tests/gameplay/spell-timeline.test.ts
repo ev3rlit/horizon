@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compileGame, type ProcessorNotice } from '../../src/engine/composition/index.js'
-import { AbilityRuntime, attributeSet, gameplay, spells as s } from '../../src/engine/gameplay/index.js'
+import { compileGame, type ProcessorNotice } from '../../packages/engine/src/composition/index.js'
+import {
+  AbilityRuntime,
+  attributeSet,
+  gameplay,
+  spells as s,
+} from '../../packages/engine/src/gameplay/index.js'
 
 const joins = ['sequence', 'parallel', 'race'] as const
 type Join = (typeof joins)[number]

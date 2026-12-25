@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { numeric, override, ref } from '../../../src/engine/composition/index.js'
+import { numeric, override, ref } from '../../engine/src/composition/index.js'
 import { fragment, invokeFragment } from './fragments.js'
 
 function* permutations<T>(remaining: T[]): Generator<T[]> {

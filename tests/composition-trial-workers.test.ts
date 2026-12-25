@@ -18,8 +18,8 @@ import {
   issue,
   err,
   type Result,
-} from '../src/engine/composition'
-import { task, timeout, retry } from '../src/engine/tasks'
+} from '../packages/engine/src/composition'
+import { task, timeout, retry } from '../packages/engine/src/tasks'
 import {
   compileTrials,
   executeTrials,
@@ -28,7 +28,7 @@ import {
   trial,
   type TrialPool,
   type TrialReport,
-} from '../src/engine/trials'
+} from '../packages/engine/src/trials'
 
 function value<T>(res: Result<T>): T {
   if (!res.ok) assert.fail(JSON.stringify(res.error))

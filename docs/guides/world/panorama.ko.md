@@ -45,7 +45,7 @@ npm run player -- --open=./Everlight-panorama-01.json --bookmark=pano-1 --gate
 npm start -- --open=./Everlight-panorama-01.json --bookmark=pano-1 --gate
 ```
 
-시점 저장은 **카메라의 눈 위치·주시점·수직 화각·24 Hz 프레임·참고 사진 ID**를 기록한다. [저장 코드](../../../examples/studio/scripts/panorama/bookmark.mjs)는 엔진의 `FlyCamera`로 주시점을 구한다. 원래 시선 길이를 유지하되 주시점이 ±50 km 문서 범위를 벗어날 때만 길이를 줄인다. [카메라를 움직여 다시 렌더링](../../../src/engine/time.ts)하면 진짜 시차와 새 반사를 얻는다. JPG를 월드에 넣거나 배경으로 렌더링하지 않는다.
+시점 저장은 **카메라의 눈 위치·주시점·수직 화각·24 Hz 프레임·참고 사진 ID**를 기록한다. [저장 코드](../../../examples/studio/scripts/panorama/bookmark.mjs)는 엔진의 `FlyCamera`로 주시점을 구한다. 원래 시선 길이를 유지하되 주시점이 ±50 km 문서 범위를 벗어날 때만 길이를 줄인다. [카메라를 움직여 다시 렌더링](../../../packages/engine/src/time.ts)하면 진짜 시차와 새 반사를 얻는다. JPG를 월드에 넣거나 배경으로 렌더링하지 않는다.
 
 ## 여섯 면에서 구면으로
 

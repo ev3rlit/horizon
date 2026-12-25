@@ -1,5 +1,5 @@
 import { useId, useMemo } from 'react'
-import type { ControllerReview } from '../../../src/engine/review'
+import type { ControllerReview } from '../../../packages/engine/src/review'
 import { controllerPlane, type Spot } from './controller-plane'
 
 type Movement = NonNullable<ControllerReview['movement']>

@@ -1,4 +1,4 @@
-import { message, messageRef } from '../../src/engine/localization/index.js'
+import { message, messageRef } from '../../packages/engine/src/localization/index.js'
 
 export const sword = {
   kind: 'item',

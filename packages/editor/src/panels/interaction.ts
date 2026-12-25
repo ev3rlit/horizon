@@ -1,4 +1,4 @@
-import { attempt, EngineFault } from '../../../../src/engine/result'
+import { attempt, EngineFault } from '../../../engine/src/result'
 import type { Editor } from '../model/editor'
 import { reject } from '../model/edit'
 import { entityTarget } from './game-tools'

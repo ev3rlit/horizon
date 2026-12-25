@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { compileContexts, read, set, variant, type VariantSpec } from '../src/engine/context'
-import { asIssue } from '../src/engine/result'
+import { compileContexts, read, set, variant, type VariantSpec } from '../packages/engine/src/context'
+import { asIssue } from '../packages/engine/src/result'
 
 const axes = { locale: ['ko', 'en', 'ja'], quality: ['low', 'high'] }
 const options: VariantSpec['choices'] = [

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { presentation } from '../../src/engine/gameplay/index.js'
+import { presentation } from '../../packages/engine/src/gameplay/index.js'
 
 const rules = presentation.define({
   weights: { traces: 1, areas: 2 },

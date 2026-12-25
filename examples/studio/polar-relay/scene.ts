@@ -1,7 +1,16 @@
 // Packed controls for every renderer. A bank of material indices separates
 // imported UVs, world-space tiling and emitters, independent of draw order.
-import { add, cross, dot, length, scale, sub, unit, type Vec } from '../../../src/reference/math'
-import type { Camera } from '../../../src/reference/scene'
+import {
+  add,
+  cross,
+  dot,
+  length,
+  scale,
+  sub,
+  unit,
+  type Vec,
+} from '../../../packages/reference/src/math'
+import type { Camera } from '../../../packages/reference/src/scene'
 import type { Placement } from './reference/instances'
 import type { Archive } from './archive'
 import type { Fixture } from './layout'

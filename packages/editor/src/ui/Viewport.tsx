@@ -15,9 +15,9 @@ import type { Editor } from '../model/editor'
 import { pageFor, scopeOf } from '../model/canvases'
 import { MoveHandles } from './Position'
 import { Button } from './controls'
-import { frameIndex, timecode } from '../../../../src/engine/shot'
-import { FlyCamera } from '../../../../src/engine/time'
-import type { Feature } from '../../../../src/engine/world'
+import { frameIndex, timecode } from '../../../engine/src/shot'
+import { FlyCamera } from '../../../engine/src/time'
+import type { Feature } from '../../../engine/src/world'
 import type { Tool } from '../model/workspace'
 
 export function focusFeature(editor: Editor, scene: Scene, tool: string, feature: Feature) {

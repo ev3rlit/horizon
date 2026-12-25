@@ -1,11 +1,11 @@
 import type { ProjectTools } from './panels/project'
 import { playClock } from './host/play-clock'
 import type { Root } from 'react-dom/client'
-import { asIssue, ok, err, type Result } from '../../../src/engine/result'
+import { asIssue, ok, err, type Result } from '../../engine/src/result'
 import type { SourceFile } from './host/files'
 import { projectDesk } from './model/imports'
 import { decode } from './host/source'
-import { defineWorld, type World } from '../../../src/engine/world'
+import { defineWorld, type World } from '../../engine/src/world'
 import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import initial from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import { defineWorkspace } from './model/workspace'

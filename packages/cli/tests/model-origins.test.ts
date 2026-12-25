@@ -17,7 +17,7 @@ import {
   relationType,
   values,
   type GamePart,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { z } from 'zod'
 import {
   registry as pluginRegistry,
@@ -25,7 +25,7 @@ import {
   provides,
   reads,
   writes,
-} from '../../../src/engine/plugins/index.js'
+} from '../../engine/src/plugins/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { opening } from './model-session.js'

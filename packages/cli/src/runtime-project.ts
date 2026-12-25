@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import * as runtime from '../../../src/engine/declaration/index.js'
+import * as runtime from '../../engine/src/declaration/index.js'
 import { readFile, runFile } from './contracts.js'
 import { standardSchemas } from './core-schemas.js'
 import { readOperand, readSource, source } from './input.js'

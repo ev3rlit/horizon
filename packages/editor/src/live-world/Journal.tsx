@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Network, Terminal, Activity, Braces, AlertTriangle } from 'lucide-react'
-import type { WorldFrame } from '../../../../src/engine/worlds'
+import type { WorldFrame } from '../../../engine/src/worlds'
 import type { Run } from './Inspector'
 import { address, findWorld, type Row } from './model'
 function Connect({ frame, run }: { frame: WorldFrame; run: Run }) {

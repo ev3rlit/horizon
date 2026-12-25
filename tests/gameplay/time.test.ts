@@ -8,8 +8,8 @@ import {
   emit,
   game,
   type Processor,
-} from '../../src/engine/composition/index.js'
-import { AbilityRuntime, gameplay, effect } from '../../src/engine/gameplay/index.js'
+} from '../../packages/engine/src/composition/index.js'
+import { AbilityRuntime, gameplay, effect } from '../../packages/engine/src/gameplay/index.js'
 
 const abilities = AbilityRuntime.processor()
 const clock = gameplay({ definitions: [], actors: [{ id: 'Clock', attributes: [] }] })

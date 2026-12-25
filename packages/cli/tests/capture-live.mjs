@@ -29,7 +29,7 @@ async function bundle() {
       '@everlight/cli': './src/index.ts',
       '@everlight/cli/cli': './src/cli.ts',
       '@everlight/cli/capture': './src/capture.ts',
-      'everlight-engine/core': '../../src/engine/index.ts',
+      'everlight-engine/core': '../engine/src/index.ts',
     },
   })
   return result.outputFiles[0].text
@@ -60,6 +60,8 @@ try {
     'package.json',
     'examples/studio/assets',
     'examples/studio/worlds',
+    'packages/engine/src',
+    'packages/game-ui/src',
     'packages/scene/src',
     'packages/terrain-deformation/src',
   ])

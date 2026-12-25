@@ -9,7 +9,7 @@
 - `test:worlds` 11개, `test:survey` 7개, `test:passage`, `test:audio`, `test:mix`, `test:audio-live`, `test:studio`, `test:studio-live`, `test:capture-live` 통과. Studio와 CLI의 저장 파일 및 오류 위치 224개가 일치했다. Chrome 159의 WebGL 2에서 동쪽만 470 → 510 → 470 → 510 m로 갱신했고 편집 충돌을 확인했다. 216번째 프레임의 직접 캡처 대비 픽셀 차이는 0, 시점 변경 시 129,581개였다.
 - `EVERLIGHT_ENGINE_TARBALL=artifacts/cli/phase-e20-0.2.0.tgz npm --offline --prefix packages/cli run test:browser`를 코어 세션의 공개 빌드 사본에서 실행했다. 빈 프로젝트에 설치한 CLI와 소스에서 A~F의 결과 전체가 같고 SDK 예제 7개도 일치했다. 명령 197개, SDK 3개, 링크 156개, Chrome 159 응답 290건, 프레임 9개 통과. CLI SHA-256 `7e79927aa5cbf30784274c8ee9ef4ad5e38d97a0d3637e10b454be7761afba16`, 엔진 `aa169df7347245b091a160b17f6e012820562e95ce52f332608626a07f0eae3e`. 루트의 예전 엔진 tarball과 구분한다. `artifacts/cli/phase-e33-verification.json`과 `phase-e33-public-browser.log`에 기록했다.
 - **미통과와 코어 연동** `npm --prefix packages/cli run test:audio-live -- --strict-fade`는 종료 1이다. 15 ms에 감쇠를 예약한 실행과 예약하지 않은 실행을 비교하면 15 ms 이전 표본 575개가 달랐다(최대 차이 0.319454208). CLI·코어 직접 호출·Chrome 기본 `cancelAndHoldAtTime`의 결과가 같아 전용 검사를 유지했다. `artifacts/cli/phase-e33-fade.log` 참조. E33의 관계 필드 오류에는 여전히 변경 목록의 요청 경로가 필요하다.
-- 최종 대조에서 고정 사본 이후 코어에 `src/engine/modeling/`이 추가됐다. `tsc --noEmit --listFiles -p packages/cli/tsconfig.json`에서 해당 디렉터리는 CLI 의존성에 없고, 최신 `test:models` 결과를 설치본과 다시 대조해 A~F가 모두 같았다. 새 모듈 자체는 검증 범위 밖이다. 다음 연동 시 코어가 제공하는 새 패키지로 위 설치 검사를 재실행하고, 관계 변경의 원본 위치와 감쇠 전 표본 보존을 확인한다. 원격 푸시와 배포는 수행하지 않았다.
+- 최종 대조에서 고정 사본 이후 코어에 `packages/engine/src/modeling/`이 추가됐다. `tsc --noEmit --listFiles -p packages/cli/tsconfig.json`에서 해당 디렉터리는 CLI 의존성에 없고, 최신 `test:models` 결과를 설치본과 다시 대조해 A~F가 모두 같았다. 새 모듈 자체는 검증 범위 밖이다. 다음 연동 시 코어가 제공하는 새 패키지로 위 설치 검사를 재실행하고, 관계 변경의 원본 위치와 감쇠 전 표본 보존을 확인한다. 원격 푸시와 배포는 수행하지 않았다.
 
 ## 2026-12-21 KST · E33 · 변경 실패의 타입 선언과 생성 요청 위치
 
@@ -352,7 +352,7 @@
 
 - 전체 자동완성 조건 검사에서 `resolve source --path`의 예제가 없어 기본 문자열을 배열에 대입하는 실패를 찾았다. `src/source-path.ts`에 `examples: [["entities",0,"id"]]`를 선언했다. `get schema command --verb resolve --resource source --json`에서 배열 타입과 예제를 확인했다. `ea340ab`의 사본에 이 파일만 반영한 `tsc --noEmit -p packages/cli/tsconfig.json` 및 `node --import tsx --test packages/cli/tests/{completion-conditions,source-path}.test.ts` 8/8, 113개 명령의 부분 인자 10,478건 통과.
 - `9c40924`와 코어 `0120276` 배포본(`0.2.0`, SHA-256 `f228fd6be6160da9f59283ed2afd5d5b4d6a2c8022d450d52786cd1b02a354c2`)을 새로 설치한 `npm --prefix packages/cli run test:browser`에서 Chrome 159 응답 273건, 가이드 176블록·링크 139개 통과. 빵집의 두 참조 위치와 훈련장 거부 수치도 포함했다. H132d 복수 참조 진단은 이 배포본의 확인 범위 밖이다.
-- 공유 작업본에서는 `src/engine/composition/simulation.ts:1015`에서 추가 중인 `withValue` 분기의 TS2322가 발생했다. 코어는 수정하지 않았다. 다음은 새 기술 조합의 공개 스키마와 실제 저장·취소 경로를 재검증하는 일이다.
+- 공유 작업본에서는 `packages/engine/src/composition/simulation.ts:1015`에서 추가 중인 `withValue` 분기의 TS2322가 발생했다. 코어는 수정하지 않았다. 다음은 새 기술 조합의 공개 스키마와 실제 저장·취소 경로를 재검증하는 일이다.
 
 ## 2026-12-20 KST · H132d · 여러 참조 오류와 영향받는 개체 수
 
@@ -661,7 +661,7 @@
 ## 2026-12-20 KST · H121b · 지면 질의를 입자 발생 지점으로 연결
 
 - `packages/cli/src/{core-vfx,emissions,vfx,vfx-plan,index}.ts`, `tests/{emissions.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, README와 명령 안내서. `create emission`은 좌표 벡터 또는 `query surface --pass-through` 결과를 받아 코어 `emission`에 전달한다. `compose`는 지점·시드를 독립 교체하고 `validate`·`inspect`는 빈 효과의 실제 `spawn`으로 영벡터를 검증한다. 입력 법선과 정규화한 방향을 구별한다. 지점 파일이 있을 때만 생성에 파일 권한을 요구한다.
-- 사전 4건 실패. 전달 모드를 일반 응답으로 읽던 테스트를 수정했다. 코어 수정 중 `src/engine/composition/overrides.ts:45`의 `scope`에서 TS2322가 발생해 `git archive f328917` 사본으로 타입·관련 테스트 17건을 먼저 확인했다. 코어 세션이 타입을 갱신한 뒤 현재 작업본의 `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`도 통과했다. `node --import tsx --test packages/cli/tests/{vfx,emissions,spatial-inspections,surface-authoring,completion-conditions,command-schema}.test.ts` 27건 통과. `npm --prefix packages/cli run test:schemas` 808개 컴파일·1,025건 승인·1,012건 거부. 예제와 링크 95개 통과.
+- 사전 4건 실패. 전달 모드를 일반 응답으로 읽던 테스트를 수정했다. 코어 수정 중 `packages/engine/src/composition/overrides.ts:45`의 `scope`에서 TS2322가 발생해 `git archive f328917` 사본으로 타입·관련 테스트 17건을 먼저 확인했다. 코어 세션이 타입을 갱신한 뒤 현재 작업본의 `./node_modules/.bin/tsc --noEmit -p packages/cli/tsconfig.json`도 통과했다. `node --import tsx --test packages/cli/tests/{vfx,emissions,spatial-inspections,surface-authoring,completion-conditions,command-schema}.test.ts` 27건 통과. `npm --prefix packages/cli run test:schemas` 808개 컴파일·1,025건 승인·1,012건 거부. 예제와 링크 95개 통과.
 - `3927caa`의 설치·브라우저 검사는 분리된 사본에서 계속 진행 중이다. 이 단위의 브라우저 사례는 이후에 검사한다. 다음은 중첩·교체·삭제된 효과에서 최종 레이어와 원문 위치를 조회하고 직접 작성한 합성 결과와 비교한다.
 
 ## 2026-12-20 KST · H120c · 설치한 코어 식별과 관절 회전 비교 범위
@@ -728,7 +728,7 @@
 
 - `packages/cli/src/{core-animation,constraint-authoring,joint-contracts,rigs}.ts`, `tests/{rig-contact.test.ts,schema-contracts.mjs}`, `guides/commands.ko.md`. 코어에 추가된 `projectOn` 제약으로 단위가 아직 결정되지 않은 측정식이 입력 스키마에 포함돼 타입 검사가 실패했다. 파싱한 제약을 `constrainResult`에 넘기는 경계만 좁히고 `compileRigResult`로 단위와 공간이 일치해야만 결과를 반환한다. `inspect rig --trace`는 코어에서 생긴 접촉만 `contacts`로 내보낸다.
 - 수정 전 간격·법선 누락을 재현했다. 전용 tsc와 `node --import tsx --test packages/cli/tests/{rig-contact,rig-constraints,rig,rig-replace,rig-trace,constraint-authoring,conditions,command-schema}.test.ts` 31건, `npm --prefix packages/cli run test:schemas` 754개 컴파일, 872건 승인·928건 거부. 250ms의 접점 `[1,0.25,0]`과 간격 0.15m를 기존 검사기와 대조했다. 초 단위의 간격은 추가 파일의 `projection.clearance.unit`에서 거부된다.
-- H117e 전체 실행 중 `src/engine/animation/rig.ts` 교체 시점에 `compileRig`를 불러오지 못해 607/608건이었다. 해당 검사 7건은 별도 및 현재 묶음에서 통과했다. 다음은 검사 도구 이력과 값의 연결 및 코어 사본을 고정한 전체 재실행이다. 현재 투영은 코어 작업 트리에서 확인했으며 패키지 검사는 별도다.
+- H117e 전체 실행 중 `packages/engine/src/animation/rig.ts` 교체 시점에 `compileRig`를 불러오지 못해 607/608건이었다. 해당 검사 7건은 별도 및 현재 묶음에서 통과했다. 다음은 검사 도구 이력과 값의 연결 및 코어 사본을 고정한 전체 재실행이다. 현재 투영은 코어 작업 트리에서 확인했으며 패키지 검사는 별도다.
 
 ## 2026-12-20 KST · H117e · 카메라 변경안 고정과 버전이 있는 적용·취소
 
@@ -901,7 +901,7 @@
 
 - `packages/cli/src/{program,checkpoints,declarations,sessions,routes}.ts`, `tests/{absolute-time.test.ts,browser-sdk.mjs,schema-contracts.mjs}`, `guides/commands.ko.md`. `simulate`·`replay`와 스냅샷이 코어의 `tryAdvanceToTick`을 사용한다. `--at`과 `--tick`은 함께 받을 수 없다. 성공과 실행 중단 모두 실제 도달한 틱을 돌려준다. 기존 초 입력에는 필드를 추가하지 않는다.
 - 구현 전 3건 실패. 격리 사본에 작품과 지형이 빠져 생긴 경로 오류는 실제 작업본에서 다시 검사했다. 전용 tsc, `node --import tsx --test packages/cli/tests/{absolute-time,session-ticks,checkpoint,playhead,completion-conditions,session,deadlines}.test.ts` 26건, `npm --prefix packages/cli run test:schemas` 652개·수락 607건·거부 750건 및 새 가이드 통과. `9007112854740989`와 다음 틱의 `state.time`은 같아도 다음 틱에만 한 번 울리며 SDK와 저장본 복원이 코어 직접 실행과 일치했다. Chrome의 새 요청은 다음 패키지 검사에 포함한다.
-- 코어 연동 요청. `node --import tsx --input-type=module -e "import {seconds} from './src/engine/composition/index.ts'; console.log(seconds(86400.000001))"`에서 `too_big`을 확인했다. ECS는 이 틱에서 정상 진행한다. `compileClock(...).timeAt(Seconds)`로는 하루 이후의 세계 시각을 구할 수 없다. `timeAtTick` 또는 범위 실패를 돌려주는 공개 변환 계약을 요청한다. 그때까지 유효한 게임·세션의 상태와 출력은 보존하고 `clockError`로 원인을 반환한다.
+- 코어 연동 요청. `node --import tsx --input-type=module -e "import {seconds} from './packages/engine/src/composition/index.ts'; console.log(seconds(86400.000001))"`에서 `too_big`을 확인했다. ECS는 이 틱에서 정상 진행한다. `compileClock(...).timeAt(Seconds)`로는 하루 이후의 세계 시각을 구할 수 없다. `timeAtTick` 또는 범위 실패를 돌려주는 공개 변환 계약을 요청한다. 그때까지 유효한 게임·세션의 상태와 출력은 보존하고 `clockError`로 원인을 반환한다.
 - 다음은 엔티티·타이머·수식·경로 및 슬롯 조회에도 같은 시각을 적용한다. 세션과 틱을 섞으면 거부하고 조회 전후 저장 파일은 동일해야 한다.
 
 ## 2026-12-20 KST · H106a · 같은 상대 주소를 가진 플러그인 오류의 원문 복구
@@ -1184,7 +1184,7 @@
 
 - `packages/cli/src/{core,program,declarations}.ts`, `examples/fall.scenario.yaml`, `tests/{scenario-wiring.test.ts,browser-sdk.mjs}`, `guides/commands.ko.md`. `compileScenario`의 `links`를 원문에서만 전달한다. `validate`는 연결 수, `explain`·`simulate`·`replay`는 규칙·주소·범위를 제공한다. 실행 결과 스키마도 리소스별로 구분하고 `get schema wiring`을 추가했다. IR에서 연결을 역추정하지 않는다.
 - 구현 전 검증·재생에서 연결이 누락된 두 실패를 확인했다. `node --import tsx --test packages/cli/tests/scenario-wiring.test.ts` 5건과 전용 tsc 통과. 기존 검사기와 1초 전체 추적, 0.5초 시계 경계, 원문과 IR의 재생, 스냅샷·세션 재개, 잘못된 배선 네 종류의 경로와 파일 보존을 대조했다. `npm --prefix packages/cli run test:browser`에서 예제 셸 변수가 과수원 선언을 덮어쓴 문제를 고쳤다. 설치본 가이드 75개, 실제 Chrome Worker 응답 69건 통과(`artifacts/cli/phase-h73-browser.json`).
-- `node --import tsx --test packages/cli/tests/*.test.ts` 최초 375/377. 코어가 `src/engine/field/grid.ts:67`에서 작성 중이어서 두 프로세스가 `Unexpected end of file`로 종료했다. 코어 변경 없이 저장 후 `node --import tsx --test packages/cli/tests/{rooms,stream-contacts}.test.ts` 5/5(`phase-h73{,-retry}.log`). 다음은 공개 포트만 조회·추출하고 규칙별 사용처를 확인한 뒤 전용 전체 검사를 재실행한다.
+- `node --import tsx --test packages/cli/tests/*.test.ts` 최초 375/377. 코어가 `packages/engine/src/field/grid.ts:67`에서 작성 중이어서 두 프로세스가 `Unexpected end of file`로 종료했다. 코어 변경 없이 저장 후 `node --import tsx --test packages/cli/tests/{rooms,stream-contacts}.test.ts` 5/5(`phase-h73{,-retry}.log`). 다음은 공개 포트만 조회·추출하고 규칙별 사용처를 확인한 뒤 전용 전체 검사를 재실행한다.
 
 ## 2026-12-20 KST · H72 · 생성한 운동 규칙에서 원문의 높이·속도까지 추적
 
@@ -1244,7 +1244,7 @@
 
 - `packages/cli/src/{core,index,measures}.ts`, `build.mjs`, `tests/{measures.test.ts,browser-sdk.mjs}`, `examples/{cruise.measure,gravity.ranges}.yaml`, README와 명령 가이드. 공개 `everlight-engine/units`의 `quantity`, `measureResult`와 스키마를 사용한다. `create measure`로 값을 만들고 `compose measure`로 더하기·빼기·곱하기·나누기·단위 변환·구간 변환 식을 보존한다. `validate measure --pass-through`는 식을, `query measure`는 값을 전달한다. 계산 오류의 경로는 합성된 식, 진단 위치는 피연산자 파일 기준이다.
 - `node --import tsx --test packages/cli/tests/measures.test.ts` 초기 실패 4건 후 4건 통과. 100m ÷ 5s = 20m/s = 72km/h, 정규화 0.5 → 11m/s², 부호 있는 0, 0 나눗셈·단위 오류·범위 초과와 양쪽 파일 원문을 검사했다. `scripts/inspect-game.ts`와 구조 스키마·IR·계산값 일치. 브라우저 비교에서 의도한 잘못된 변환의 종료 코드를 1로 지정한 뒤 `npm --prefix packages/cli run test:browser` 설치본 예제 66개, Chrome 응답 52개와 실제 워커 통과.
-- 첫 전체 검사 2건 실패는 H63a에서 수정했다. 다시 실행 중 `src/engine/language/index.ts`가 작업 중인 `reviewer`를 한 차례 불러오지 못했다. 원본에서 내보내기를 확인한 뒤 변경 없이 해당 테스트와 A의 타입 검사·전체 336건 통과. `artifacts/cli/phase-h64{-before,-focus,,-current,-request,-retry}.log`, `phase-h64-browser.json`. 다음은 `effb3a9`의 신호를 독립 게임으로 컴파일하고 `preview source`의 단위·연결 결과를 코어와 대조한다.
+- 첫 전체 검사 2건 실패는 H63a에서 수정했다. 다시 실행 중 `packages/engine/src/language/index.ts`가 작업 중인 `reviewer`를 한 차례 불러오지 못했다. 원본에서 내보내기를 확인한 뒤 변경 없이 해당 테스트와 A의 타입 검사·전체 336건 통과. `artifacts/cli/phase-h64{-before,-focus,,-current,-request,-retry}.log`, `phase-h64-browser.json`. 다음은 `effb3a9`의 신호를 독립 게임으로 컴파일하고 `preview source`의 단위·연결 결과를 코어와 대조한다.
 
 ## 2026-12-20 KST · H63a · 진단 콜백의 위치 변환 인자 분리
 

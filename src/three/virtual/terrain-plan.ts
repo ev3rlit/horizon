@@ -1,6 +1,6 @@
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier'
 import { compactGroup, reduceGroup } from './reduce'
-import type { TerrainMesh } from '../../engine/adaptive'
+import type { TerrainMesh } from '../../../packages/engine/src/adaptive'
 
 export const terrainPageFaces = 1024
 export type TerrainInput = {

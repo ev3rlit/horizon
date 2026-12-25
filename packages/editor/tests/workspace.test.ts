@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { parse, stringify } from 'yaml'
 import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import reference from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
-import { defineWorld, type World } from '../../../src/engine/world'
+import { defineWorld, type World } from '../../engine/src/world'
 import { Editor } from '../src/model/editor'
 import { defineWorkspace, arrange, type Layout } from '../src/model/workspace'
 

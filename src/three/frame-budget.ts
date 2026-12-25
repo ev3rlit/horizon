@@ -1,4 +1,4 @@
-import { rasterSize } from '../engine/policy'
+import { rasterSize } from '../../packages/engine/src/policy'
 
 // Conservative capacity for the graph-owned preview targets of one stage.
 // Keep room for the full-size color and diagnostic paths simultaneously, so

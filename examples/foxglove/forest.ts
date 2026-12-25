@@ -12,11 +12,11 @@ import {
   textureUniform,
   type SceneLeaf,
   type SceneState,
-} from '../../src/engine/scene'
+} from '../../packages/engine/src/scene'
 import { grass } from './grass'
-import { hash, noise } from '../../src/engine/field-noise'
-import { smooth } from '../../src/engine/time'
-import { plane, rotate, model, type ModelPart } from '../../src/engine/modeling'
+import { hash, noise } from '../../packages/engine/src/field-noise'
+import { smooth } from '../../packages/engine/src/time'
+import { plane, rotate, model, type ModelPart } from '../../packages/engine/src/modeling'
 import { ball, branch, part, tip } from './models'
 import { meadow, shrines, foxX, foxZ } from './rules'
 

@@ -23,10 +23,10 @@ npm --version
 
 ## 2. 설계 경계
 
-- **기존 기능부터 확인하라.** [엔진 UI](../../../src/engine/ui/index.ts), [바인딩](../../../src/engine/ui/bindings.ts), [Simulation](../../../src/engine/composition/simulation.ts), [RuleSession](../../../src/engine/composition/record-rules.ts), [GAS](../../../src/engine/gameplay/abilities/runtime.ts), [합성 패키지](../../../packages/compose/README.md)의 공개 기능과 부족한 의미를 대조하라. 헌법 5.1절과 15절에 따라 새 기본 연산의 필요성을 최소 재현과 재사용 시험으로 설명하라.
+- **기존 기능부터 확인하라.** [엔진 UI](../../../packages/engine/src/ui/index.ts), [바인딩](../../../packages/engine/src/ui/bindings.ts), [Simulation](../../../packages/engine/src/composition/simulation.ts), [RuleSession](../../../packages/engine/src/composition/record-rules.ts), [GAS](../../../packages/engine/src/gameplay/abilities/runtime.ts), [합성 패키지](../../../packages/compose/README.md)의 공개 기능과 부족한 의미를 대조하라. 헌법 5.1절과 15절에 따라 새 기본 연산의 필요성을 최소 재현과 재사용 시험으로 설명하라.
 - **화면 흐름을 데이터로 선언하라.** 화면 ID와 인스턴스 ID, 범위, 레이어, 입력·결과 스키마, 읽기 의존성, 명령과 종료 조건을 드러내라. 합성 결과를 다시 합성하고 원본을 유지하며 일부 규칙을 교체할 수 있어야 한다. 연결 오류는 선언 경로와 함께 반환하라. 호스트의 DOM 참조, React 컴포넌트, 실행 핸들과 콜백은 직렬화 대상에서 분리하라.
 - **씬과 화면의 수명을 분리하라.** 씬은 여러 표시 조건과 범위 중 하나다. 앱·플레이어·뷰포트에 속하는 화면을 유지할 수 있어야 한다. 입력 독점, 시간 보류, 포커스, 표시 순서는 각각 합성할 수 있게 하라.
-- **백엔드와 패턴의 선택을 열어 두라.** 범용 UI와 React 연결부의 책임을 분리하라. React DOM과 Tailwind CSS를 웹 경로에서 실제 사용하고 일반 CSS와 공존시켜라. 기존 [커스텀 렌더러](../../../src/game-ui/react.tsx)와 Canvas 경로의 회귀를 검사하라. 동일 화면을 두 번 구현하거나 특정 MVC·MVVM·MVU 구조, 전용 상태 저장소, 자체 CSS 엔진을 강제하지 마라. 코어와 헤드리스 실행에 React DOM이나 Tailwind 의존성을 추가하지 마라.
+- **백엔드와 패턴의 선택을 열어 두라.** 범용 UI와 React 연결부의 책임을 분리하라. React DOM과 Tailwind CSS를 웹 경로에서 실제 사용하고 일반 CSS와 공존시켜라. 기존 [커스텀 렌더러](../../../packages/game-ui/src/react.tsx)와 Canvas 경로의 회귀를 검사하라. 동일 화면을 두 번 구현하거나 특정 MVC·MVVM·MVU 구조, 전용 상태 저장소, 자체 CSS 엔진을 강제하지 마라. 코어와 헤드리스 실행에 React DOM이나 Tailwind 의존성을 추가하지 마라.
 - **도메인은 게임이 소유한다.** [Saltwake 콘텐츠](../../../examples/saltwake/content.ts)와 [게임 규칙](../../../examples/saltwake/game.ts)의 견적·예측·명령을 재사용하라. 암초, 포대, 은화, 밀물, 역류, 밸런스, 화면 문구와 미술은 예제에 둔다. 범용 패키지와 UI 컴포넌트에 게임 판정을 복제하지 마라. 다른 게임을 일괄 전환하지 마라.
 
 ## 3. 구현 순서

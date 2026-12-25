@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { parse } from 'yaml'
-import { standardBindings } from '../src/engine/schemas/index.ts'
-import { runTests } from '../src/engine/testing/index.ts'
+import { standardBindings } from '../packages/engine/src/schemas/index.ts'
+import { runTests } from '../packages/engine/src/testing/index.ts'
 
 export async function testingExamples(accept, reject) {
   for (const file of ['health', 'wrong-hit']) {

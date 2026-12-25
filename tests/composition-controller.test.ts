@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
-import { point, space } from '../src/engine/field'
-import { convert, quantity, sum } from '../src/engine/units'
-import { err, issue, type Result, type SourcePath } from '../src/engine/result'
+import { point, space } from '../packages/engine/src/field'
+import { convert, quantity, sum } from '../packages/engine/src/units'
+import { err, issue, type Result, type SourcePath } from '../packages/engine/src/result'
 import {
   controller,
   controllerResult,
@@ -17,7 +17,7 @@ import {
   enclosure,
   removeObstacle,
   replaceObstacle,
-} from '../src/engine/physics'
+} from '../packages/engine/src/physics'
 
 const deck = space('Deck', 'm')
 const p = (x: number, z: number) => point(deck, x, z)

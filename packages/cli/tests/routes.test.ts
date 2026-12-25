@@ -9,8 +9,8 @@ import {
   compileNavigation,
   selector,
   perform,
-} from '../../../src/engine/ai/index.js'
-import { compileDomain } from '../../../src/engine/domains/index.js'
+} from '../../engine/src/ai/index.js'
+import { compileDomain } from '../../engine/src/domains/index.js'
 import { createRegistry, execute } from '../src/index.js'
 import { parseArgv } from '../src/cli.js'
 import { localEnvironment } from '../src/node.js'

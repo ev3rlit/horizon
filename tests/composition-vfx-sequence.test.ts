@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { declarationSource, declarationWriter } from '../src/engine/authoring'
-import { seconds, ok, err, issue, type Result, type SourcePath } from '../src/engine/composition'
-import { compileDomain } from '../src/engine/domains'
-import { health, heat, impact, recoil } from '../src/plugins/impact'
+import { declarationSource, declarationWriter } from '../packages/engine/src/authoring'
+import {
+  seconds,
+  ok,
+  err,
+  issue,
+  type Result,
+  type SourcePath,
+} from '../packages/engine/src/composition'
+import { compileDomain } from '../packages/engine/src/domains'
+import { health, heat, impact, recoil } from '../works/impact'
 import {
   vfx,
   impactVfx,
@@ -18,7 +25,7 @@ import {
   compileVfxSequenceResult,
   onContact,
   type Burst,
-} from '../src/engine/vfx'
+} from '../packages/engine/src/vfx'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

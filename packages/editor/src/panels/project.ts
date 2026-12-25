@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { sameData } from '../../../../src/engine/declarations'
+import { sameData } from '../../../engine/src/declarations'
 import { PanelRegistry } from '../model/registry'
 import { declarePanel, type PanelDefinition, type Values } from './definition'
 import { nameOf } from './recipes'

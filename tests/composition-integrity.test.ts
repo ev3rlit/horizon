@@ -28,7 +28,7 @@ import {
   guard,
   above,
   type Snapshot,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 const fuel = ref('Depot', 'fuel')
 const plan = compileGame(
   game(

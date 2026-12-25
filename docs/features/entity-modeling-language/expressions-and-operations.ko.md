@@ -19,7 +19,7 @@ const Damage = system('Damage', matching('Health'),
 
 수식과 조건은 읽기 전용이다. [실행 선언](examples/character/encounter.ts)에서 `ability`는 순차 효과를 원자적으로 묶는다. `damage` 다음의 `emit`은 피해 적용 후의 값을 읽고, 확정하면 Damaged가 전달된다. Health가 없는 대상을 직접 지정하면 거부하고, 구성 기반 질의에서는 해당 대상이 제외된다.
 
-[damage](../../../src/engine/gameplay/ability.ts)는 현재 체력과 피해량 중 작은 값을 차감한다. 체력이 이미 0이면 `target.depleted`로 거부한다. [YAML 선언](examples/character/encounter.model.yaml)에도 같은 전제가 있다.
+[damage](../../../packages/engine/src/gameplay/ability.ts)는 현재 체력과 피해량 중 작은 값을 차감한다. 체력이 이미 0이면 `target.depleted`로 거부한다. [YAML 선언](examples/character/encounter.model.yaml)에도 같은 전제가 있다.
 
 ## 실행 계약
 

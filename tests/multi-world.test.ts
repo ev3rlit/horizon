@@ -15,8 +15,8 @@ import {
   ref,
   seconds,
   when,
-} from '../src/engine/composition'
-import { compileWorlds, type WorldOutput } from '../src/engine/worlds'
+} from '../packages/engine/src/composition'
+import { compileWorlds, type WorldOutput } from '../packages/engine/src/worlds'
 
 const hp = ref('Knight', 'hp')
 const battle = game(

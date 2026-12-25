@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isMap, parseDocument } from 'yaml'
-import { compileController, inspectController } from '../../../src/engine/physics/index.js'
+import { compileController, inspectController } from '../../engine/src/physics/index.js'
 import { project } from './sessions.js'
 import { cli, processRun, root } from './process.js'
 

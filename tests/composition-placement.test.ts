@@ -25,11 +25,11 @@ import {
   alignToNormal,
   blendTree,
   blendAt,
-} from '../src/engine/animation'
-import { quantity, convert } from '../src/engine/units'
-import { surface, scalarField, lattice, axis } from '../src/engine/field'
-import { seconds, ok, type Result, type SourcePath } from '../src/engine/composition'
-import { declarationWriter, declarationSource } from '../src/engine/authoring'
+} from '../packages/engine/src/animation'
+import { quantity, convert } from '../packages/engine/src/units'
+import { surface, scalarField, lattice, axis } from '../packages/engine/src/field'
+import { seconds, ok, type Result, type SourcePath } from '../packages/engine/src/composition'
+import { declarationWriter, declarationSource } from '../packages/engine/src/authoring'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { duration, seconds } from '../src/engine/composition'
+import { duration, seconds } from '../packages/engine/src/composition'
 import { interval } from './interval'
 
 export const front = z

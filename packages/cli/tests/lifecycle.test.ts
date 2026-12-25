@@ -15,7 +15,7 @@ import {
   restoreGame,
   spawn,
   values,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { fragment, invokeFragment } from './fragments.js'
 import { opening } from './model-session.js'
 import { root } from './process.js'

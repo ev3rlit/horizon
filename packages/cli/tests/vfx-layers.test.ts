@@ -13,8 +13,8 @@ import {
   sparks,
   decal,
   vfx,
-} from '../../../src/engine/vfx/index.js'
-import { declarationSource } from '../../../src/engine/authoring.js'
+} from '../../engine/src/vfx/index.js'
+import { declarationSource } from '../../engine/src/authoring.js'
 import { unwrap } from '../src/index.js'
 import { cli, processRun } from './process.js'
 import { project } from './sessions.js'

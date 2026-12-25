@@ -10,7 +10,7 @@
 
 작업 시작점은 `dfb75c50`이다. 공유 출력물을 덮어쓰지 않도록 실행 코드 `aeb68e97`을 별도 디렉터리에서 검증했고, 이후 추가한 차등·문서·브라우저 검사는 해당 파일을 반영한 결과로 구분했다. 현재 작업 트리의 재검사는 `bdec3673` 시점의 미커밋 변경을 포함한다. 아래 로그명은 당시 로컬 `artifacts/reactive-context/run.wgCidorp/final/` 기준이다. 다른 컴퓨터에서는 명령으로 새 증거를 만든다. 합성 음성, 설치 파일, 화면 캡처와 로그는 Git에 넣지 않았다.
 
-`release-code.json`에서 이 작업으로 변경한 엔진·예제·패키지·스키마·빌드 관련 파일 64개를 `git show aeb68e97:<경로>`와 격리본 사이에 비교했다. SHA-256이 64개 모두 일치했다. 이후 작업 트리에서 달라진 세 파일은 `package.json`, `scripts/core-package.mjs`, `src/engine/schemas/index.ts`다. 다른 기능이 같은 파일에 등록된 상태에서도 컨텍스트 공개 계약을 다시 검사했다.
+`release-code.json`에서 이 작업으로 변경한 엔진·예제·패키지·스키마·빌드 관련 파일 64개를 `git show aeb68e97:<경로>`와 격리본 사이에 비교했다. SHA-256이 64개 모두 일치했다. 이후 작업 트리에서 달라진 세 파일은 `package.json`, `scripts/core-package.mjs`, `packages/engine/src/schemas/index.ts`다. 다른 기능이 같은 파일에 등록된 상태에서도 컨텍스트 공개 계약을 다시 검사했다.
 
 ### 세 화면에서 확인한 변화
 

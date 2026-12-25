@@ -8,7 +8,7 @@ import {
   setPigment,
   evaluate,
   type Pigment,
-} from '../../../src/engine/index'
+} from '../../../packages/engine/src/index'
 import { sceneKey, materialKey } from '../../../src/three/scene-key'
 import { hex, imagePoint, samplePatch, linearRGB, transferPigment, luminance } from '../app/swatch'
 import { pigmentNodes } from '../../../src/three/pigments'

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { compileGame, ref, type Output } from '../../../src/engine/composition'
+import { compileGame, ref, type Output } from '../../../packages/engine/src/composition'
 import { meridian } from '../../../works/meridian'
 import { metalFloorAt, walkingSurface } from '../meridian/ground'
 import { winterGait } from '../../../works/polar-walk'

@@ -9,7 +9,7 @@ import {
   ref,
   divide,
   type ValueType,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { fragment, invokeFragment } from './fragments.js'
 
 const health: ValueType = {

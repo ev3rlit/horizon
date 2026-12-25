@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { z } from 'zod'
-import { declarationWriter, declarationSource } from '../src/engine/authoring'
+import { declarationWriter, declarationSource } from '../packages/engine/src/authoring'
 import {
   algebra,
   atomic,
@@ -36,8 +36,8 @@ import {
   when,
   type Expression,
   type Result,
-} from '../src/engine/composition'
-import { axis, lattice, point, scalarField, space } from '../src/engine/field'
+} from '../packages/engine/src/composition'
+import { axis, lattice, point, scalarField, space } from '../packages/engine/src/field'
 
 const ridge = space('Ridge', 'm')
 const sites = lattice(ridge, axis(-10, 10, 3), axis(0, 4, 2))

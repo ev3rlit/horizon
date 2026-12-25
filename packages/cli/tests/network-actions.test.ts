@@ -9,7 +9,7 @@ import {
   network,
   networkSchema,
   replica,
-} from '../../../src/engine/network/index.js'
+} from '../../engine/src/network/index.js'
 import { counter, trading } from '../../../tests/network-counter.js'
 import { parseArgv } from '../src/cli.js'
 import { createRegistry, execute } from '../src/index.js'

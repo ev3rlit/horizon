@@ -56,8 +56,8 @@ import {
   type Condition,
   type Effect,
   type Expression,
-} from '../src/engine/composition/index.js'
-import { EngineFault } from '../src/engine/result.js'
+} from '../packages/engine/src/composition/index.js'
+import { EngineFault } from '../packages/engine/src/result.js'
 
 const read = (id: string) => ref('Rig', id)
 function start(effect: Effect, initial: Record<string, number> = {}) {

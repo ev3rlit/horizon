@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { checkTree, sameData } from '../../../../src/engine/declarations'
-import { declarationSource, declarationWriter } from '../../../../src/engine/authoring'
-import { EngineFault } from '../../../../src/engine/result'
+import { checkTree, sameData } from '../../../engine/src/declarations'
+import { declarationSource, declarationWriter } from '../../../engine/src/authoring'
+import { EngineFault } from '../../../engine/src/result'
 import { reject, type DocumentState } from '../model/edit'
 import { PanelRegistry } from '../model/registry'
 import type { Notes } from '../model/package'
@@ -15,7 +15,7 @@ import {
   type Mapping,
 } from './definition'
 import { linkedGame, rowsOf, type Binding } from './controls'
-import { isNumeric } from '../../../../src/engine/composition/model'
+import { isNumeric } from '../../../engine/src/composition/model'
 import { eventsFor, validateExample } from './candidates'
 import { symbol } from './interaction'
 

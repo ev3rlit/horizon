@@ -3,13 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
-import {
-  channel,
-  clip,
-  clipResult,
-  compileClip,
-  inspectClip,
-} from '../../../src/engine/animation/index.js'
+import { channel, clip, clipResult, compileClip, inspectClip } from '../../engine/src/animation/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { project } from './sessions.js'

@@ -10,7 +10,7 @@ import {
   resumeWhen,
   seekWhen,
   stopWhen,
-} from '../../../src/engine/animation/index.js'
+} from '../../engine/src/animation/index.js'
 import {
   compileGame,
   game,
@@ -21,7 +21,7 @@ import {
   cue,
   field,
   numberInput,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { gameFeatures } from '../../../works/library.js'
 import { cli, processRun, root } from './process.js'
 const file = 'packages/cli/examples/lift.playhead.yaml'

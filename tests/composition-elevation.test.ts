@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readElevation } from '../src/engine/elevation'
+import { readElevation } from '../packages/engine/src/elevation'
 import {
   compileField,
   compileFieldResult,
@@ -8,9 +8,9 @@ import {
   point,
   sample,
   space,
-} from '../src/engine/field'
-import { measureResult, quantity, type Measure } from '../src/engine/units'
-import type { Result } from '../src/engine/composition'
+} from '../packages/engine/src/field'
+import { measureResult, quantity, type Measure } from '../packages/engine/src/units'
+import type { Result } from '../packages/engine/src/composition'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

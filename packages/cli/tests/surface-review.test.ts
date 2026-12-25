@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { stringify } from 'yaml'
 import { z } from 'zod'
-import { axis, lattice, scalarField, space, surface } from '../../../src/engine/field/index.js'
-import { quantity, convert } from '../../../src/engine/units/index.js'
-import { reviewer } from '../../../src/engine/review.js'
+import { axis, lattice, scalarField, space, surface } from '../../engine/src/field/index.js'
+import { quantity, convert } from '../../engine/src/units/index.js'
+import { reviewer } from '../../engine/src/review.js'
 import { cli, processRun } from './process.js'
 
 test('source validation and preview share the public schema for a measured terrain surface', () => {

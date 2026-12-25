@@ -42,7 +42,7 @@ import {
   changeSchema,
   type Output,
   type Decision,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 const battery = (id: string) =>
   entity(id, component('charge', 2), when(event('supply'), increment('charge', 5)))

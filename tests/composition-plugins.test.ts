@@ -29,9 +29,9 @@ import {
   dynamic,
   set,
   type Result,
-} from '../src/engine/composition'
-import { declarationSource } from '../src/engine/authoring'
-import { languageTools } from '../src/engine/language'
+} from '../packages/engine/src/composition'
+import { declarationSource } from '../packages/engine/src/authoring'
+import { languageTools } from '../packages/engine/src/language'
 import {
   registry,
   registryResult,
@@ -44,7 +44,7 @@ import {
   emits,
   raises,
   type Contract,
-} from '../src/engine/plugins'
+} from '../packages/engine/src/plugins'
 
 function value<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))
@@ -298,7 +298,7 @@ test('Language tools validate pinned requirements and list installed IDs without
 test('The grove runs without gameplay and the orchard compiles to the same replay with no installed plug-ins', async () => {
   const { readFileSync } = await import('node:fs')
   const { forest, orchard, gamePlugins } = await import('../works/plugins')
-  const { compileScenario } = await import('../src/engine/scenario')
+  const { compileScenario } = await import('../packages/engine/src/scenario')
   const read = (path: string) => parse(readFileSync('works/' + path + '.yaml', 'utf8'))
   const bare = registry(forest)
   const selection = read('grove.plugins')

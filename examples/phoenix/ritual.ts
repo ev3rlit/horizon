@@ -36,7 +36,7 @@ import {
   onComplete,
   explosion,
   radius,
-} from '../../src/engine/gameplay/spells/index.js'
+} from '../../packages/engine/src/gameplay/spells/index.js'
 
 export const Burning = effect(
   'Fire.Burn',

@@ -13,7 +13,7 @@ import {
   serializeWorld,
   override,
   world,
-} from '../../../src/engine/index'
+} from '../../../packages/engine/src/index'
 import { createCamera, applyProjection, pixelScale } from '../../../packages/scene/src/camera'
 import { sceneKey, materialKey } from '../../../src/three/scene-key'
 

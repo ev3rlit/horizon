@@ -15,7 +15,7 @@ import {
   set,
   system,
   when,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 test('A replaced system and an entity keep independent histories, offsets and detached projections', () => {
   let runs = 0

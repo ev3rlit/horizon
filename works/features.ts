@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { domainFeatures } from '../src/engine/domains'
+import { domainFeatures } from '../packages/engine/src/domains'
 import {
   add,
   below,
@@ -22,10 +22,10 @@ import {
   seconds,
   system,
   when,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import { polarWalk } from './polar-walk'
 import { meridian } from './meridian'
-import type { Catalogs } from '../src/engine/game-data'
+import type { Catalogs } from '../packages/engine/src/game-data'
 import { contactLab, forceSchema } from './contacts'
 
 export const traveller = defineFeature(

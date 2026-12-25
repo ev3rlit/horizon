@@ -1,7 +1,7 @@
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three/webgpu'
 import { rockLayer } from './contact'
-import type { Boulder } from '../engine/rocks'
+import type { Boulder } from '../../packages/engine/src/rocks'
 
 // An angular, eroded silhouette with a flatter cap. All copies share this
 // non-indexed rock, so recomputing normals preserves its split facets.

@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { component, emit, entity, event, game, increment, when } from '../src/engine/composition'
-import { compileWorlds, manageWorlds, type WorldCommand } from '../src/engine/worlds'
+import {
+  component,
+  emit,
+  entity,
+  event,
+  game,
+  increment,
+  when,
+} from '../packages/engine/src/composition'
+import { compileWorlds, manageWorlds, type WorldCommand } from '../packages/engine/src/worlds'
 const rules = game(
   entity('Knight', component('hp', 100), when(event('guard'), increment('hp', 1), emit('blocked'))),
 )

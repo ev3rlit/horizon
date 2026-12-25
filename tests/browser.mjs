@@ -11,7 +11,7 @@ export async function browserTest(
     root,
     configFile,
     // Without a page of its own, Vite would scan every HTML file in the repository.
-    ...(!configFile && { optimizeDeps: { entries: ['src/engine/**/index.ts'] } }),
+    ...(!configFile && { optimizeDeps: { entries: ['packages/engine/src/**/index.ts'] } }),
     plugins,
     cacheDir: 'node_modules/.vite-tests',
     server: { port: 5199, host: '127.0.0.1', hmr: plugins.length ? {} : false, open: false },

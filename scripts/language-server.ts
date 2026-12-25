@@ -10,11 +10,11 @@ import {
   type CompletionList,
 } from 'vscode-languageserver/node'
 import { TextDocument } from 'vscode-languageserver-textdocument'
-import { diagnosticPage } from '../src/engine/authoring'
-import { languageTools } from '../src/engine/language'
-import { standardSchemas } from '../src/engine/schemas'
-import { openCatalogs } from '../src/engine/game-data'
-import type { DeclarationText } from '../src/engine/review'
+import { diagnosticPage } from '../packages/engine/src/authoring'
+import { languageTools } from '../packages/engine/src/language'
+import { standardSchemas } from '../packages/engine/src/schemas'
+import { openCatalogs } from '../packages/engine/src/game-data'
+import type { DeclarationText } from '../packages/engine/src/review'
 import { gamePlugins } from '../works/plugins'
 import { gameFeatures } from '../works/library'
 import catalog from '../works/data/catalog.json' with { type: 'json' }

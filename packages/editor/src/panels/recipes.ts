@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { checkTree, freeze } from '../../../../src/engine/declarations'
-import { asIssue, EngineFault, type SourcePath } from '../../../../src/engine/result'
+import { checkTree, freeze } from '../../../engine/src/declarations'
+import { asIssue, EngineFault, type SourcePath } from '../../../engine/src/result'
 import { workspaceSchema, defineWorkspace, type Layout, type Tool } from '../model/workspace'
 import { registryFor, type PanelRegistry } from '../model/registry'
 import { reject } from '../model/edit'

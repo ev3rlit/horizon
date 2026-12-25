@@ -19,9 +19,9 @@ import {
   reach,
   rig,
   type JointTransform,
-} from '../src/engine/animation'
-import { quantity } from '../src/engine/units'
-import { seconds, type Result } from '../src/engine/composition'
+} from '../packages/engine/src/animation'
+import { quantity } from '../packages/engine/src/units'
+import { seconds, type Result } from '../packages/engine/src/composition'
 
 function take<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

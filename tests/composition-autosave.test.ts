@@ -22,7 +22,7 @@ import {
   issue,
   err,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   compilePersistence,
   compilePersistenceResult,
@@ -32,7 +32,7 @@ import {
   memoryStore,
   type SaveStore,
   type Migration,
-} from '../src/engine/persistence'
+} from '../packages/engine/src/persistence'
 
 function value<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

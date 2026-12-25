@@ -1,9 +1,9 @@
-import { declarationSource } from '../../../../src/engine/authoring'
-import { sameData } from '../../../../src/engine/declarations'
-import { checkGameTree } from '../../../../src/engine/composition/game-tree'
-import { game as composeGame } from '../../../../src/engine/composition/dsl'
-import { keyOf } from '../../../../src/engine/composition/model'
-import { attempt, EngineFault, issue, type Result, type SourcePath } from '../../../../src/engine/result'
+import { declarationSource } from '../../../engine/src/authoring'
+import { sameData } from '../../../engine/src/declarations'
+import { checkGameTree } from '../../../engine/src/composition/game-tree'
+import { game as composeGame } from '../../../engine/src/composition/dsl'
+import { keyOf } from '../../../engine/src/composition/model'
+import { attempt, EngineFault, issue, type Result, type SourcePath } from '../../../engine/src/result'
 import {
   compileSignalsResult,
   editSignals,
@@ -11,8 +11,8 @@ import {
   type Binding,
   type SignalPlan,
   type Signals,
-} from '../../../../src/engine/signals'
-import { defineWorld, type World } from '../../../../src/engine/world'
+} from '../../../engine/src/signals'
+import { defineWorld, type World } from '../../../engine/src/world'
 import { reject, type DocumentState, type WorldCommand } from './edit'
 
 export function signalPreview(text: string) {

@@ -11,8 +11,8 @@ import {
   when,
   emit,
   type Result,
-} from '../src/engine/composition'
-import { declarationWriter, declarationReader } from '../src/engine/authoring'
+} from '../packages/engine/src/composition'
+import { declarationWriter, declarationReader } from '../packages/engine/src/authoring'
 import {
   audioMeter,
   compileMeter,
@@ -21,7 +21,7 @@ import {
   compileMotion,
   compileMotionResult,
   motionSchema,
-} from '../src/engine/domains'
+} from '../packages/engine/src/domains'
 import {
   normalized,
   accelerationRange,
@@ -30,8 +30,8 @@ import {
   meters,
   per,
   convert,
-} from '../src/engine/units'
-import { atTick, bind, cadence, compileSignals, signals, remap } from '../src/engine/signals'
+} from '../packages/engine/src/units'
+import { atTick, bind, cadence, compileSignals, signals, remap } from '../packages/engine/src/signals'
 
 function value<T>(input: Result<T>) {
   if (!input.ok) assert.fail(JSON.stringify(input.error))

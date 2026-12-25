@@ -13,9 +13,9 @@ import {
   relation,
   relationType,
   rows as a,
-} from '../src/engine/composition/index.js'
-import { openCatalogs, rows } from '../src/engine/game-data/index.js'
-import { quantity } from '../src/engine/units/index.js'
+} from '../packages/engine/src/composition/index.js'
+import { openCatalogs, rows } from '../packages/engine/src/game-data/index.js'
+import { quantity } from '../packages/engine/src/units/index.js'
 
 const input = a.read('input'),
   region = a.field('region'),

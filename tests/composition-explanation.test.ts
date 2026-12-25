@@ -31,7 +31,7 @@ import {
   when,
   type Result,
   type PlanExplanation,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 
 function read<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))

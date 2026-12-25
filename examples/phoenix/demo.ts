@@ -1,5 +1,5 @@
-import { restoreGame } from '../../src/engine/composition/index.js'
-import type { Result } from '../../src/engine/gameplay/index.js'
+import { restoreGame } from '../../packages/engine/src/composition/index.js'
+import type { Result } from '../../packages/engine/src/gameplay/index.js'
 import { arena, cast, module, options, Silence } from './arena.js'
 import { AncientFireRitual, FireRitual } from './ritual.js'
 

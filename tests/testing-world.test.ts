@@ -15,8 +15,15 @@ import {
   seconds,
   verifyReplay,
   when,
-} from '../src/engine/composition'
-import { expectAfter, expectAt, invariant, runTests, suite, worldTest } from '../src/engine/testing'
+} from '../packages/engine/src/composition'
+import {
+  expectAfter,
+  expectAt,
+  invariant,
+  runTests,
+  suite,
+  worldTest,
+} from '../packages/engine/src/testing'
 
 const hp = ref('Player', 'hp')
 const battle = game(

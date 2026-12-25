@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
-import { noise } from '../../engine/field-noise'
-import { mix, smooth } from '../../engine/time'
+import { noise } from '../../../packages/engine/src/field-noise'
+import { mix, smooth } from '../../../packages/engine/src/time'
 
 type Point = [number, number, number]
 type Station = [number, number, number, number, number, number, number]

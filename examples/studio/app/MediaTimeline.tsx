@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import type { MediaWindow } from '../../../src/engine/review'
-import type { SourceSpan } from '../../../src/engine/authoring'
+import type { MediaWindow } from '../../../packages/engine/src/review'
+import type { SourceSpan } from '../../../packages/engine/src/authoring'
 
 export type MediaActions = {
   seek(tick: number): void

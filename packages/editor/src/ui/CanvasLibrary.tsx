@@ -9,8 +9,8 @@ import {
   Check,
   Boxes,
 } from 'lucide-react'
-import { declarationWriter } from '../../../../src/engine/authoring'
-import { asIssue, type EngineIssue } from '../../../../src/engine/result'
+import { declarationWriter } from '../../../engine/src/authoring'
+import { asIssue, type EngineIssue } from '../../../engine/src/result'
 import { download } from '../host/files'
 import { decode } from '../host/source'
 import type { Editor } from '../model/editor'

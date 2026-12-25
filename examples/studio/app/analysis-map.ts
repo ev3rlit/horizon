@@ -1,5 +1,5 @@
-import type { TerrainAnalysis } from '../../../src/engine/analysis'
-import { clamp, mix } from '../../../src/engine/time'
+import type { TerrainAnalysis } from '../../../packages/engine/src/analysis'
+import { clamp, mix } from '../../../packages/engine/src/time'
 
 export const mapLayers = {
   relief: '기본 지형',

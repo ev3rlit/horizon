@@ -12,7 +12,7 @@ import {
   when,
   targeted,
   event,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli } from './process.js'
 import { fragment } from './fragments.js'
 

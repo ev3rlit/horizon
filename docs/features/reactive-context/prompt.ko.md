@@ -23,7 +23,7 @@ npm --version
 
 ### 변경 전 기준선
 
-[UI 예제 JSON](development.ko.md)을 기존 `Screen`에 연결해 철검, 남은 아이템 2개, 장착 버튼의 표시와 접근성 이름, 포커스 후 `equip` 한 건을 재현하라. 현재 [Impact HUD](../../../src/game-ui/impact-hud.tsx)의 명령열, 체력, 사건, 거절 코드를 저장하라. 다음 명령과 변경 대상별 회귀 검사를 실행해 기존 실패를 분리하라.
+[UI 예제 JSON](development.ko.md)을 기존 `Screen`에 연결해 철검, 남은 아이템 2개, 장착 버튼의 표시와 접근성 이름, 포커스 후 `equip` 한 건을 재현하라. 현재 [Impact HUD](../../../works/impact-hud.tsx)의 명령열, 체력, 사건, 거절 코드를 저장하라. 다음 명령과 변경 대상별 회귀 검사를 실행해 기존 실패를 분리하라.
 
 ```sh
 node --import tsx --test tests/composition-signal-observation.test.ts tests/composition-aggregation.test.ts tests/composition-tasks.test.ts tests/game-data.test.ts tests/ui-impact.test.tsx tests/ui-renderer.test.tsx
@@ -33,7 +33,7 @@ node --import tsx --test tests/composition-signal-observation.test.ts tests/comp
 
 ## 2. 구현 경계
 
-- [기존 구현과 연결 지점](development.ko.md)의 코드를 직접 확인하라. [신호 관측](../../../src/engine/signals/observe.ts), [레코드 질의 구독](../../../src/engine/composition/record-rules.ts), [구독 해제](../../../src/engine/subscription.ts), [작업과 정리](../../../src/engine/tasks.ts), [결과와 오류](../../../src/engine/result.ts)를 우선 활용하라. 새 기본 연산은 헌법 5.1절과 15.1절에 따라 기존 합성에서 빠진 의미와 다른 도메인에서의 재사용 시험을 남겨라.
+- [기존 구현과 연결 지점](development.ko.md)의 코드를 직접 확인하라. [신호 관측](../../../packages/engine/src/signals/observe.ts), [레코드 질의 구독](../../../packages/engine/src/composition/record-rules.ts), [구독 해제](../../../packages/engine/src/subscription.ts), [작업과 정리](../../../packages/engine/src/tasks.ts), [결과와 오류](../../../packages/engine/src/result.ts)를 우선 활용하라. 새 기본 연산은 헌법 5.1절과 15.1절에 따라 기존 합성에서 빠진 의미와 다른 도메인에서의 재사용 시험을 남겨라.
 - 게임은 수량·체력·명령을, 범위는 평가 조건과 재정의를, 반응형 실행기는 의존성과 평가를 소유한다. 로컬라이징이 문법과 언어 선택을, 표현 계층이 글꼴·배치·접근성 출력을, 자원 계층이 준비와 해제를 맡는다. 코어와 헤드리스 실행에서 브라우저, 특정 언어, UI나 게임 자산을 요구하지 마라.
 - 타입·단위·제약·읽기·쓰기·외부 효과·원문 위치를 선언에 남겨라. TypeScript·JSON·YAML로 같은 합성을 표현하고 왕복 후 결과와 거절 경로를 대조하라. 함수 ID와 버전을 검증하고 호스트 콜백과 자원 핸들은 직렬화에서 분리하라. 기존 문자열 UI와 저장 파일의 호환성을 검사하라.
 - 자동 반응성은 선언에서 읽은 입력으로 입증하라. 위젯별 갱신 리스너, 언어별로 복사한 UI, 전역 언어 변경, 월드 재생성, 매 프레임 전체 트리 재평가로 인수 시험을 우회하지 마라. 사용자 정의 입력 장치 안내를 같은 공개 연산으로 합성하고 한 분기를 교체한 파생본과 원본을 함께 실행하라.
@@ -76,7 +76,7 @@ node --import tsx --test tests/composition-signal-observation.test.ts tests/comp
 
 `previewJa`만 영어·밝은 테마·150%로 한꺼번에 바꾸면 그 화면만 24px로 한 번 확정되어야 한다. 나머지 두 화면의 평가·배치 증가량은 0이다. 수량이 바뀔 때는 세 문장이 바뀌고 이름과 테마는 재평가하지 않는다. 게임 시간 정지 중 언어를 바꿔도 포커스와 시뮬레이션 스냅샷은 유지된다. 이후 실제 입력 한 번에 `equip` 한 건만 전달되어야 한다.
 
-[Canvas](../../../src/game-ui/canvas.ts)의 표시 문구, 접근성 이름과 입력 영역을 같은 버전으로 갱신하라. [Impact 시험](../../../tests/ui-impact.test.tsx)의 명령열 도중 언어를 바꿔 기존 실행과 체력·사건·오류 코드를 비교하라. 번역 결과가 판정에 관여하면 실패다.
+[Canvas](../../../packages/game-ui/src/canvas.ts)의 표시 문구, 접근성 이름과 입력 영역을 같은 버전으로 갱신하라. [Impact 시험](../../../tests/ui-impact.test.tsx)의 명령열 도중 언어를 바꿔 기존 실행과 체력·사건·오류 코드를 비교하라. 번역 결과가 판정에 관여하면 실패다.
 
 ### 6. 실제 자원과 화면 검증
 
@@ -98,7 +98,7 @@ SDK, CLI 프로세스와 실제 편집기에서 같은 기준 버전의 요청�
 
 ### 9. 권한과 시뮬레이션
 
-[네트워크](../../../src/engine/network/)와 [저장·복원](../../../src/engine/persistence/) 경로를 사용하라. 같은 시드와 게임 입력으로 서버와 언어가 다른 두 클라이언트를 실행하라. 한쪽만 언어·배율을 바꿔도 권한 상태, 게임 사건과 재생 기록이 변하지 않아야 한다. 로컬 표현이 파생식을 거쳐 게임 규칙을 바꾸는 연결도 검출하라.
+[네트워크](../../../packages/engine/src/network/)와 [저장·복원](../../../packages/engine/src/persistence/) 경로를 사용하라. 같은 시드와 게임 입력으로 서버와 언어가 다른 두 클라이언트를 실행하라. 한쪽만 언어·배율을 바꿔도 권한 상태, 게임 사건과 재생 기록이 변하지 않아야 한다. 로컬 표현이 파생식을 거쳐 게임 규칙을 바꾸는 연결도 검출하라.
 
 서버 권한의 난이도나 중력 변경을 지정 틱에 한 번 확정하라. 권한 없는 요청을 거부하고, 틱 직전과 직후 저장본을 새 실행에서 복원해 연속 실행과 비교하라. 같은 시점의 권한 상태, 복제된 게임 결과와 사건 순서를 대조하라. 로컬 표현 설정의 복원과 게임 재생을 구분하고 캐시·구독·호스트 핸들은 다시 구성하라.
 

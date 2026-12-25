@@ -1,6 +1,6 @@
 import { parse } from 'yaml'
-import { err, issue, type Result } from '../../../../src/engine/result'
-import type { WorldCommand, WorldFrame } from '../../../../src/engine/worlds'
+import { err, issue, type Result } from '../../../engine/src/result'
+import type { WorldCommand, WorldFrame } from '../../../engine/src/worlds'
 import project from '../../../../examples/multi-world-runtime/project.yaml?raw'
 import { standalone } from './model'
 

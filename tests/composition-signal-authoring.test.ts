@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { declarationWriter } from '../src/engine/authoring'
+import { declarationWriter } from '../packages/engine/src/authoring'
 import {
   bounds,
   component,
@@ -12,11 +12,11 @@ import {
   ref,
   when,
   type Result,
-} from '../src/engine/composition'
-import { languageTools } from '../src/engine/language'
-import { reviewer, type DeclarationText } from '../src/engine/review'
-import { signal, inlet, atTick, bind, cadence, remap, signals } from '../src/engine/signals'
-import { accelerationRange, normalized, quantity, per, times } from '../src/engine/units'
+} from '../packages/engine/src/composition'
+import { languageTools } from '../packages/engine/src/language'
+import { reviewer, type DeclarationText } from '../packages/engine/src/review'
+import { signal, inlet, atTick, bind, cadence, remap, signals } from '../packages/engine/src/signals'
+import { accelerationRange, normalized, quantity, per, times } from '../packages/engine/src/units'
 const review = reviewer()
 const language = languageTools()
 function value<T>(input: Result<T>) {

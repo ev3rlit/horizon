@@ -5,10 +5,10 @@ import { catalog } from '../host/catalog'
 import { desktop, initialView, launch, readFile, shortcut, type SourceFile } from '../host/platform'
 import { metrics } from '../host/metrics'
 import { ThreeRenderer } from '../../../src/three/renderer'
-import { timecode } from '../../../src/engine/shot'
+import { timecode } from '../../../packages/engine/src/shot'
 import { Ambience } from './ambience'
 import { soundField } from './sound-field'
-import type { World } from '../../../src/engine/world'
+import type { World } from '../../../packages/engine/src/world'
 import { layerWorld, nextLayer, strata, type Layer } from './vegetation'
 import './player.css'
 
@@ -110,7 +110,7 @@ class Player extends Viewport {
     else if (this.scanMode && !this.following) this.scanSpeed = value
     else super.speed = value
   }
-  private gameUI?: ReturnType<typeof import('../../../src/game-ui/game-hud').attachUI>
+  private gameUI?: ReturnType<typeof import('./game-hud').attachUI>
   private files = new Map(Object.entries(catalog))
   async start() {
     const options = { signal: this.abort.signal }
@@ -159,8 +159,8 @@ class Player extends Viewport {
     )
     if (launch.has('ui')) {
       const { attachUI } = launch.get('ui') === 'impact'
-        ? await import('../../../src/game-ui/impact')
-        : await import('../../../src/game-ui/game-hud')
+        ? await import('./impact')
+        : await import('./game-hud')
       if (options.signal.aborted) return
       const ui = (this.gameUI = attachUI(this.canvas, this.engine, launch, (issue) => {
         this.error = issue.message ?? issue.cause?.message ?? issue.code

@@ -1,5 +1,5 @@
 import { rememberLayout } from './layout-history'
-import { sameData } from '../../../../src/engine/declarations'
+import { sameData } from '../../../engine/src/declarations'
 import type { Direction } from './history'
 import { withPublished } from '../panels/library'
 import type { ProjectTools } from '../panels/project'

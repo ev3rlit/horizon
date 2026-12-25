@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { writeFile, readFile } from 'node:fs/promises'
 import { stringify } from 'yaml'
 import { inventoryDocument } from '../../../examples/reactive-context/workbench.js'
-import { openContextTools } from '../../../src/engine/context-tools/index.js'
+import { openContextTools } from '../../engine/src/context-tools/index.js'
 import { cli, processRun } from './process.js'
 import { project } from './sessions.js'
 

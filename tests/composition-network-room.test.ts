@@ -18,9 +18,9 @@ import {
   seconds,
   when,
   type Result,
-} from '../src/engine/composition'
-import { command } from '../src/engine/domains'
-import { memoryStore, type Entry, type SaveStore } from '../src/engine/persistence'
+} from '../packages/engine/src/composition'
+import { command } from '../packages/engine/src/domains'
+import { memoryStore, type Entry, type SaveStore } from '../packages/engine/src/persistence'
 import {
   compileNetwork,
   grant,
@@ -30,7 +30,7 @@ import {
   replicate,
   serverOnly,
   type Room,
-} from '../src/engine/network'
+} from '../packages/engine/src/network'
 import { cash, counter, items, stock } from './network-counter'
 
 function value<T>(outcome: Result<T>): T {

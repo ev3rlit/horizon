@@ -24,11 +24,11 @@ import {
   vec3,
 } from 'three/tsl'
 import { cloudCells } from './cloud-cells'
-import { hash } from '../engine/terrain'
+import { hash } from '../../packages/engine/src/terrain'
 import { mistPath } from './mist'
 import { mistLimit, valleyFog } from './valley-fog'
-import { defaultCloudBase, mix as lerp, type Frame } from '../engine/time'
-import type { World } from '../engine/world'
+import { defaultCloudBase, mix as lerp, type Frame } from '../../packages/engine/src/time'
+import type { World } from '../../packages/engine/src/world'
 
 type V3 = T.Node<'vec3'>
 type V2 = T.Node<'vec2'>

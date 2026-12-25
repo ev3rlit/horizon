@@ -12,12 +12,12 @@
 
 | 현재 원자료 | 지금 의존하는 가정 | 바꿀 책임 |
 | --- | --- | --- |
-| [DSL](../../../src/engine/composition/dsl.ts) · [스키마](../../../src/engine/composition/schema.ts) | 수치 initial, derive, 단일 대상 relation, entity가 ID와 구성을 함께 보유 | 기존 entity()를 유지한다. 합성 경로를 기록하고 구조 해석과 배치 검증을 분리한다. 타입·필드·관계·연산을 직렬화한다. |
-| [링커](../../../src/engine/composition/plan.ts) · [구조 변경](../../../src/engine/composition/structure.ts) | keyOf는 개체와 컴포넌트를 점으로 잇는다. 실행 핸들은 세대를 가진다. | 모델 심볼, 개체 ID, 컴포넌트, 필드 경로를 구분한다. 동적 변경 후 무효 핸들을 확인한다. |
-| [계산](../../../src/engine/composition/calculation.ts) · [보정](../../../src/engine/composition/modifiers.ts) · [실행](../../../src/engine/composition/simulation.ts) | 숫자 슬롯과 범위 보정이 중심이다. | 기존 숫자 경로는 재사용하고 필드 타입별 읽기와 쓰기, 제약 거부, 파생값 갱신을 분리한다. |
-| [구조 변경](../../../src/engine/composition/structure.ts) · [효과](../../../src/engine/gameplay/ability.ts) | 구조 변경 묶음과 수치 효과가 각각 존재한다. | 값·관계·예약·이벤트를 함께 확정할 수 있는지 실패 주입으로 확인한 뒤 공통 확정 경계를 만든다. |
-| [정적 카탈로그](../../../src/engine/game-data/catalog.ts) · [테이블 스키마](../../../src/engine/game-data/schema.ts) | 정적 행 참조, 키와 인덱스가 존재한다. | 공통 키·조회 의미는 공유하되 ItemDefinition의 수명과 Item의 소유 상태를 분리한다. |
-| [전투](../../../src/engine/gameplay/combat.ts) · [스냅샷](../../../src/engine/composition/snapshot.ts) | vitality 등은 현행 기본 조각으로 구성된다. | 표준 조각으로 새 모델을 작성한다. 새 모델로 생성한 상태만 저장·복원한다. |
+| [DSL](../../../packages/engine/src/composition/dsl.ts) · [스키마](../../../packages/engine/src/composition/schema.ts) | 수치 initial, derive, 단일 대상 relation, entity가 ID와 구성을 함께 보유 | 기존 entity()를 유지한다. 합성 경로를 기록하고 구조 해석과 배치 검증을 분리한다. 타입·필드·관계·연산을 직렬화한다. |
+| [링커](../../../packages/engine/src/composition/plan.ts) · [구조 변경](../../../packages/engine/src/composition/structure.ts) | keyOf는 개체와 컴포넌트를 점으로 잇는다. 실행 핸들은 세대를 가진다. | 모델 심볼, 개체 ID, 컴포넌트, 필드 경로를 구분한다. 동적 변경 후 무효 핸들을 확인한다. |
+| [계산](../../../packages/engine/src/composition/calculation.ts) · [보정](../../../packages/engine/src/composition/modifiers.ts) · [실행](../../../packages/engine/src/composition/simulation.ts) | 숫자 슬롯과 범위 보정이 중심이다. | 기존 숫자 경로는 재사용하고 필드 타입별 읽기와 쓰기, 제약 거부, 파생값 갱신을 분리한다. |
+| [구조 변경](../../../packages/engine/src/composition/structure.ts) · [효과](../../../packages/engine/src/gameplay/ability.ts) | 구조 변경 묶음과 수치 효과가 각각 존재한다. | 값·관계·예약·이벤트를 함께 확정할 수 있는지 실패 주입으로 확인한 뒤 공통 확정 경계를 만든다. |
+| [정적 카탈로그](../../../packages/engine/src/game-data/catalog.ts) · [테이블 스키마](../../../packages/engine/src/game-data/schema.ts) | 정적 행 참조, 키와 인덱스가 존재한다. | 공통 키·조회 의미는 공유하되 ItemDefinition의 수명과 Item의 소유 상태를 분리한다. |
+| [전투](../../../packages/engine/src/gameplay/combat.ts) · [스냅샷](../../../packages/engine/src/composition/snapshot.ts) | vitality 등은 현행 기본 조각으로 구성된다. | 표준 조각으로 새 모델을 작성한다. 새 모델로 생성한 상태만 저장·복원한다. |
 | [CLI 엔티티](../../../packages/cli/src/entity-authoring.ts) · [컴포넌트](../../../packages/cli/src/component-authoring.ts) | 현재 선언 규격을 작성하고 검증한다. | 모델과 인스턴스 편집 명령을 구분하고 같은 해석기와 진단을 사용한다. |
 | [패널 편집](../../../packages/editor/src/panels/game.ts) · [정의](../../../packages/editor/src/panels/definition.ts) · [연결](../../../packages/editor/src/panels/bindings.ts) | 문서 리비전, owner와 field, 타입·단위·시계 검사 | 편집 층과 구조화 경로를 추가한다. 기존 선택·이력과 연결 검사를 재사용한다. |
 

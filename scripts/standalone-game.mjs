@@ -8,7 +8,7 @@ const repo = fileURLToPath(new URL('../', import.meta.url))
 const text = (file) => readFile(file, 'utf8')
 
 async function notices(modules, assets) {
-  const licenses = [await text(join(repo, 'src/engine/gameplay/abilities/UNICODE-LICENSE.txt'))]
+  const licenses = [await text(join(repo, 'packages/engine/src/gameplay/abilities/UNICODE-LICENSE.txt'))]
   // CSS resources (e.g. inline fonts) are not necessarily chunk modules.
   const packages = new Map(assets.map((name) => [join(repo, 'node_modules', name), name]))
   for (const id of modules) {

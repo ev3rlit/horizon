@@ -14,8 +14,8 @@ import {
   vfx,
   sparks,
   type VfxBuffer,
-} from '../../../src/engine/vfx/index.js'
-import { inspector, readout, valueAt } from '../../../src/engine/inspection/index.js'
+} from '../../engine/src/vfx/index.js'
+import { inspector, readout, valueAt } from '../../engine/src/inspection/index.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'

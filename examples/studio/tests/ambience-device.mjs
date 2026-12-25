@@ -22,9 +22,9 @@ await browserTest(async (browser, url) => {
       speaker,
       compileAudioGraph,
       connectAudio,
-    } = await import('/src/engine/audio/index.ts')
-    const { normalized } = await import('/src/engine/units/index.ts')
-    const { seconds } = await import('/src/engine/chrono/units.ts')
+    } = await import('/packages/engine/src/audio/index.ts')
+    const { normalized } = await import('/packages/engine/src/units/index.ts')
+    const { seconds } = await import('/packages/engine/src/chrono/units.ts')
     const unwrap = (r) => {
       if (!r.ok) throw Error(JSON.stringify(r.error))
       return r.value

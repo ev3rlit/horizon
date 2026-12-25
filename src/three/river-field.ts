@@ -1,6 +1,6 @@
-import { surfaceAt } from '../engine/rocks'
-import type { Ground } from '../engine/adaptive'
-import type { World } from '../engine/world'
+import { surfaceAt } from '../../packages/engine/src/rocks'
+import type { Ground } from '../../packages/engine/src/adaptive'
+import type { World } from '../../packages/engine/src/world'
 
 export type Channel = {
   width: number

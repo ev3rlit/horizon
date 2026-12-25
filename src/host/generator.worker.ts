@@ -1,5 +1,5 @@
-import { generateParts, type GenerationJob } from '../engine/compile'
-import { decodeElevation } from '../engine/elevation'
+import { generateParts, type GenerationJob } from '../../packages/engine/src/compile'
+import { decodeElevation } from '../../packages/engine/src/elevation'
 
 // Only accept resources from the build graph. A project cannot cause a file
 // path or network URL to be opened. Plain procedural worlds load no map.

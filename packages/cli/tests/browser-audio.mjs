@@ -27,7 +27,7 @@ async function bundle(installed) {
       ? {}
       : {
           alias: {
-            'everlight-engine/audio': '../../src/engine/audio/index.ts',
+            'everlight-engine/audio': '../engine/src/audio/index.ts',
             '@everlight/cli': './src/index.ts',
             '@everlight/cli/cli': './src/cli.ts',
             '@everlight/cli/audio': './src/audio.ts',

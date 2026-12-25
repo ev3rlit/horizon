@@ -12,7 +12,7 @@ await browserTest(async (browser, url) => {
   })
   await page.goto(url + '/examples/studio/tests/bench.html')
   const result = await page.evaluate(async () => {
-    const { TextureBudget, mipBytes } = await import('/src/engine/texture-budget.ts')
+    const { TextureBudget, mipBytes } = await import('/packages/engine/src/texture-budget.ts')
     const T = await import('/node_modules/three/build/three.webgpu.js')
     const gpu = new T.WebGPURenderer({ canvas: document.querySelector('canvas') })
     await gpu.init()

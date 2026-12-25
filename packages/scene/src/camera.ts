@@ -1,5 +1,5 @@
 import { OrthographicCamera, PerspectiveCamera } from 'three'
-import type { ProjectionPlan } from '../../../src/engine/projection'
+import type { ProjectionPlan } from '../../engine/src/projection'
 
 export type ViewCamera = OrthographicCamera | PerspectiveCamera
 

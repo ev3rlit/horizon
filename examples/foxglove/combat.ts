@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { records, type Simulation } from '../../src/engine/composition/index'
+import { records, type Simulation } from '../../packages/engine/src/composition/index'
 import { connectMissiles } from './missiles'
 import {
   AbilityRuntime,
@@ -8,7 +8,7 @@ import {
   spells as s,
   type AbilitySystem,
   type Result,
-} from '../../src/engine/gameplay/index'
+} from '../../packages/engine/src/gameplay/index'
 
 // Only spawn identity, movement and the actor reference belong to the
 // formation. Health and the four status lifetimes live on the actor.

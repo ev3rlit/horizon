@@ -1,7 +1,7 @@
-import { pinhole } from '../../../../src/reference/camera'
-import { dimensions } from '../../../../src/reference/film'
-import type { Intersector } from '../../../../src/reference/intersect'
-import { dot, type Vec } from '../../../../src/reference/math'
+import { pinhole } from '../../../../packages/reference/src/camera'
+import { dimensions } from '../../../../packages/reference/src/film'
+import type { Intersector } from '../../../../packages/reference/src/intersect'
+import { dot, type Vec } from '../../../../packages/reference/src/math'
 import type { Station } from './instances'
 import { frame } from './station'
 

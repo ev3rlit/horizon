@@ -14,7 +14,7 @@ import {
   relationType,
   requireLink,
   updateLink,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { fragment } from './fragments.js'
 import { opening } from './model-session.js'
 import { pin } from './sessions.js'

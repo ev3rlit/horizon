@@ -8,16 +8,16 @@ import {
   payload,
   seconds,
   when,
-} from '../../src/engine/composition/index.js'
-import { compileContexts } from '../../src/engine/context/index.js'
+} from '../../packages/engine/src/composition/index.js'
+import { compileContexts } from '../../packages/engine/src/context/index.js'
 import {
   bindMetricContext,
   counter,
   metricProcessor,
   metricSnapshotSchema,
   type MetricReader,
-} from '../../src/engine/metrics/index.js'
-import { compileWorlds, type WorldHandle } from '../../src/engine/worlds/index.js'
+} from '../../packages/engine/src/metrics/index.js'
+import { compileWorlds, type WorldHandle } from '../../packages/engine/src/worlds/index.js'
 
 const hz = 10
 const retention = 600

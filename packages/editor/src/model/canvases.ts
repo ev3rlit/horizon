@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { remapWires } from '../panels/bindings'
-import { EngineFault } from '../../../../src/engine/result'
+import { EngineFault } from '../../../engine/src/result'
 import type { Desk, Notes } from './package'
 import { reject } from './edit'
 import { newId, registryFor } from './registry'

@@ -2,9 +2,9 @@ import { turfShadowLayer } from './contact'
 import { bladeLayer, type VegetationView } from './vegetation-view'
 import { tileWindow } from './tile-window'
 import * as T from 'three/webgpu'
-import { fillTurfTile, turfGrid, turfBuffers, turfIndices } from '../engine/turf'
-import type { GrassSite } from '../engine/sward'
-import type { Frame } from '../engine/time'
+import { fillTurfTile, turfGrid, turfBuffers, turfIndices } from '../../packages/engine/src/turf'
+import type { GrassSite } from '../../packages/engine/src/sward'
+import type { Frame } from '../../packages/engine/src/time'
 
 type Coats = {
   bed?: T.Material

@@ -14,7 +14,7 @@ import {
   zoom,
 } from '../src/model/spatial'
 import { Editor } from '../src/model/editor'
-import { defineWorld } from '../../../src/engine/world'
+import { defineWorld } from '../../engine/src/world'
 import world from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 
 const ws = defineWorkspace(example),

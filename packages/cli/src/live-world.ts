@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { readWorldCommand, type WorldCommand } from '../../../src/engine/worlds/index.js'
+import { readWorldCommand, type WorldCommand } from '../../engine/src/worlds/index.js'
 import { errorSchema, type Result } from './core.js'
 import { readAuxiliary, readOperand } from './input.js'
 import { inputFile, parse, reject, text, unwrap, type Environment } from './protocol.js'

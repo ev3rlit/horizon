@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { stringify } from 'yaml'
 import { z } from 'zod'
-import { declarationSource } from '../src/engine/authoring'
+import { declarationSource } from '../packages/engine/src/authoring'
 import {
   component,
   entity,
@@ -15,7 +15,7 @@ import {
   library,
   errorSchema,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 import {
   network,
   replicationContract,
@@ -32,7 +32,7 @@ import {
   compileNetworkResult,
   replica,
   networkSchema,
-} from '../src/engine/network'
+} from '../packages/engine/src/network'
 import { reviewSource } from '../works/review'
 
 function unwrap<T>(x: Result<T>): T {

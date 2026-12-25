@@ -26,7 +26,7 @@ import {
   withValue,
   type Output,
   type Snapshot,
-} from '../../../src/engine/composition/index.js'
+} from '../../engine/src/composition/index.js'
 import { cli } from './process.js'
 import { project } from './sessions.js'
 import { fragment, invokeFragment } from './fragments.js'

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { z } from 'zod'
 import { stringify } from 'yaml'
-import { declarationReader } from '../src/engine/authoring'
+import { declarationReader } from '../packages/engine/src/authoring'
 import {
   add,
   algebra,
@@ -36,7 +36,7 @@ import {
   below,
   type EngineIssue,
   type Result,
-} from '../src/engine/composition'
+} from '../packages/engine/src/composition'
 function value<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))
   return result.value

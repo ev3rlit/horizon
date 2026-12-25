@@ -2,10 +2,10 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "everlight-engine/composition": ["../../../src/engine/composition/index.ts"],
-      "everlight-engine/collections": ["../../../src/engine/collections.ts"],
-      "everlight-engine/game-data": ["../../../src/engine/game-data/index.ts"],
-      "everlight-engine/gameplay": ["../../../src/engine/gameplay/index.ts"]
+      "everlight-engine/composition": ["../../engine/src/composition/index.ts"],
+      "everlight-engine/collections": ["../../engine/src/collections.ts"],
+      "everlight-engine/game-data": ["../../engine/src/game-data/index.ts"],
+      "everlight-engine/gameplay": ["../../engine/src/gameplay/index.ts"]
     }
   }
 }

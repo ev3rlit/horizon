@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { measureResult } from '../../../../src/engine/units'
-import { type SourcePath } from '../../../../src/engine/result'
+import { measureResult } from '../../../engine/src/units'
+import { type SourcePath } from '../../../engine/src/result'
 import { reject } from '../model/edit'
 import { key, label, type PanelDefinition, type Port } from './definition'
 
