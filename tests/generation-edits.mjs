@@ -8,7 +8,7 @@ import { desktop, shortcut } from './desktop.mjs'
 process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary
 const root = resolve(process.env.OUT ?? 'artifacts/generation-edits')
 await mkdir(root, { recursive: true })
-const source = JSON.parse(await readFile('worlds/02-solace.json', 'utf8'))
+const source = JSON.parse(await readFile('examples/studio/worlds/02-solace.json', 'utf8'))
 source.name = '연속 편집'
 source.render.terrainCells = 224
 source.render.resolution = 0.5

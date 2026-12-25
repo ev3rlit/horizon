@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Everlight · 지형 변형</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: dark;
+        --paper: #f6f5f0;
+        --dim: #a1a5a4;
+        --line: #393d3d;
+        --mark: #ffd184;
+        --gap: clamp(16px, 2.3vw, 44px);
+        font:
+          14px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          'Apple SD Gothic Neo',
+          'Malgun Gothic',
+          sans-serif;
+        color: var(--paper);
+        background: #141616;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      button,
+      input {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: transparent;
+        border: 0;
+        border-radius: 6px;
+        padding: 0 15px;
+        height: 41px;
+        color: #d0d3d1;
+        white-space: nowrap;
+        transition: background 0.15s;
+      }
+      button:hover {
+        background: #353939;
+        color: white;
+      }
+      button:focus-visible,
+      canvas:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--mark);
+        outline-offset: -2px;
+      }
+      button[aria-pressed='true'] {
+        background: #414646;
+        color: white;
+        font-weight: 600;
+      }
+      svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.6;
+        width: 19px;
+        height: 19px;
+        flex: none;
+      }
+      header,
+      .row,
+      .switch,
+      .identity,
+      .time,
+      .info,
+      .load {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px var(--gap);
+      }
+      .identity {
+        gap: 12px;
+      }
+      .identity svg {
+        width: 32px;
+        height: 32px;
+        color: var(--mark);
+        stroke-width: 1.8;
+      }
+      strong {
+        font-size: 19px;
+        letter-spacing: -0.65px;
+      }
+      h1 {
+        font-size: 15px;
+        font-weight: 500;
+        margin: 0 0 0 4px;
+        padding-left: 16px;
+        border-left: 1px solid #484b4a;
+      }
+      .switch {
+        gap: 3px;
+        background: #232626;
+        padding: 3px;
+        border-radius: 9px;
+      }
+      .views {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      #modes button {
+        height: 34px;
+        font-size: 13px;
+      }
+      #angle {
+        padding: 0 8px;
+        font-size: 13px;
+      }
+      main {
+        position: relative;
+        flex: 1;
+        min-height: 400px;
+        background: #202323;
+        isolation: isolate;
+      }
+      canvas,
+      .labels,
+      #notice {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      canvas {
+        touch-action: none;
+        cursor: crosshair;
+      }
+      .labels {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        pointer-events: none;
+      }
+      article {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 24px var(--gap) 26px;
+        color: white;
+        text-shadow: 0 1px 8px #0005;
+        background: linear-gradient(#1117188c, #11171800 23%, #11171800 70%, #0a0c0fbb);
+      }
+      article + article {
+        border-left: 2px solid #151718;
+      }
+      h2 {
+        margin: 0;
+        font-size: 25px;
+        font-weight: 600;
+        letter-spacing: -0.8px;
+      }
+      h2 small {
+        font:
+          11px ui-monospace,
+          'SFMono-Regular',
+          monospace;
+        letter-spacing: 1.8px;
+        opacity: 0.89;
+        margin-left: 8px;
+      }
+      .values {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .value {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      output {
+        font-weight: 500;
+        color: white;
+        font-variant-numeric: tabular-nums;
+      }
+      .value output {
+        display: block;
+        font-size: 38px;
+        line-height: 1.12;
+        letter-spacing: -1.4px;
+        margin-top: 5px;
+      }
+      .value output::after {
+        content: ' mm';
+        font-size: 17px;
+        letter-spacing: 0;
+      }
+      .rate {
+        text-align: right;
+        font-weight: 500;
+        margin-bottom: 3px;
+        font-size: 13px;
+      }
+      .rate output {
+        margin-left: 5px;
+      }
+      .meter {
+        display: block;
+        width: clamp(72px, 8vw, 140px);
+        margin-top: 9px;
+        background: #ffffff52;
+        height: 3px;
+      }
+      .meter i {
+        display: block;
+        background: white;
+        width: 100%;
+        height: 100%;
+        transform-origin: left;
+      }
+      #notice {
+        display: grid;
+        place-items: center;
+        padding: 3rem;
+        background: #1a1c1c;
+        text-align: center;
+      }
+      #notice[hidden] {
+        display: none;
+      }
+      footer {
+        padding: 22px var(--gap) 16px;
+      }
+      .row {
+        gap: clamp(18px, 3.3vw, 78px);
+        justify-content: space-between;
+      }
+      #tools button[aria-pressed='true'] {
+        background: var(--mark);
+        color: #282113;
+      }
+      .load {
+        gap: 16px;
+        flex: 1;
+        max-width: 410px;
+      }
+      label {
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      input {
+        min-width: 50px;
+        flex: 1;
+        width: 100%;
+        accent-color: var(--mark);
+        height: 32px;
+        margin: 0;
+      }
+      #forceValue {
+        width: 68px;
+        flex-shrink: 0;
+        text-align: right;
+      }
+      .time {
+        gap: 4px;
+      }
+      .time button {
+        padding: 0 10px;
+      }
+      #clock {
+        width: 70px;
+        font:
+          13px ui-monospace,
+          monospace;
+        color: #cbcfcc;
+      }
+      #clear {
+        margin-left: 10px;
+        border: 1px solid #454a49;
+        padding: 0 16px;
+      }
+      .info {
+        margin-top: 17px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        gap: 15px;
+        justify-content: space-between;
+        color: var(--dim);
+        font-size: 13px;
+      }
+      #status {
+        font:
+          12px ui-monospace,
+          monospace;
+        white-space: nowrap;
+        letter-spacing: 0.2px;
+      }
+      #status::before {
+        content: '';
+        display: inline-block;
+        background: var(--mark);
+        width: 6px;
+        height: 6px;
+        border-radius: 100%;
+        vertical-align: 2px;
+        margin-right: 8px;
+      }
+      @media (max-width: 1020px) {
+        .row {
+          flex-wrap: wrap;
+          gap: 14px;
+        }
+        .time {
+          margin: 0 auto;
+        }
+        .load {
+          max-width: none;
+        }
+        .value output {
+          font-size: 31px;
+        }
+        .rate {
+          font-size: 12px;
+        }
+        .meter {
+          width: 100%;
+        }
+      }
+      @media (max-width: 760px) {
+        header {
+          flex-wrap: wrap;
+          padding: 12px 14px;
+          gap: 10px;
+        }
+        .identity svg {
+          width: 26px;
+          height: 26px;
+        }
+        strong {
+          font-size: 17px;
+        }
+        h1 {
+          font-size: 14px;
+        }
+        .views {
+          width: 100%;
+          gap: 6px;
+          justify-content: space-between;
+        }
+        .switch {
+          flex: 1;
+        }
+        #modes button,
+        #tools button,
+        .time button {
+          flex: 1;
+          padding: 0 8px;
+          font-size: 13px;
+          height: 44px;
+        }
+        #angle {
+          padding: 0 4px;
+          height: 44px;
+        }
+        footer {
+          padding: 10px 13px 12px;
+        }
+        main {
+          min-height: 324px;
+        }
+        article {
+          padding: 14px 10px;
+          background: linear-gradient(#11171894, transparent 19%, transparent 66%, #070b10cc);
+        }
+        article + article {
+          border-width: 1px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        h2 small {
+          display: block;
+          margin: 2px 0 0;
+          font-size: 9px;
+        }
+        .values {
+          flex-direction: column;
+          align-items: start;
+          gap: 7px;
+        }
+        .value {
+          font-size: 11px;
+        }
+        .value output {
+          font-size: clamp(22px, 6vw, 30px);
+          margin-top: 1px;
+          letter-spacing: -0.5px;
+        }
+        .value output::after {
+          font-size: 12px;
+        }
+        .rate {
+          width: 100%;
+          text-align: left;
+          font-size: 11px;
+        }
+        .meter {
+          margin-top: 5px;
+        }
+        .row {
+          gap: 4px;
+        }
+        .load,
+        .time {
+          width: 100%;
+          flex-basis: 100%;
+        }
+        .load {
+          padding: 0 4px;
+          font-size: 13px;
+        }
+        .time {
+          gap: 0;
+        }
+        #clear {
+          padding: 0 10px;
+          margin-left: 4px;
+        }
+        .info {
+          margin: 9px 0 0;
+          padding: 8px 0 0;
+          font-size: 12px;
+        }
+        #status {
+          position: absolute;
+          top: 20px;
+          right: 14px;
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 440px) {
+        #clock {
+          width: 54px;
+          font-size: 11px;
+        }
+        #modes button,
+        .time button {
+          padding: 0 5px;
+        }
+        #angle svg {
+          display: none;
+        }
+        .time button {
+          gap: 4px;
+        }
+        #status {
+          font-size: 0;
+        }
+        #status::after {
+          content: 'WebGPU';
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="identity">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 11 16 4l14 7-14 7zM2 16l14 7 14-7M2 21l14 7 14-7" />
+        </svg>
+        <strong>Everlight</strong>
+        <h1>지형 변형</h1>
+      </div>
+      <div class="views">
+        <div class="switch" id="modes" role="group" aria-label="표시 모드">
+          <button aria-pressed="true">재질</button>
+          <button aria-pressed="false">높이</button>
+          <button aria-pressed="false">압축도</button>
+          <button aria-pressed="false">법선</button>
+        </div>
+        <button id="angle" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m2 14 10-5 10 5-10 5zM12 3v3m-6 0 2 2m10-2-2 2" /></svg
+          >낮은 시점
+        </button>
+      </div>
+    </header>
+    <main>
+      <canvas
+        tabindex="0"
+        aria-label="지면에 하중 적용. 방향키로 이동하고 스페이스로 누르세요."
+      ></canvas>
+      <div class="labels"></div>
+      <div id="notice" role="status">WebGPU로 지면을 준비하고 있습니다.</div>
+    </main>
+    <footer>
+      <div class="row">
+        <div class="switch" id="tools" role="group" aria-label="접촉 도구">
+          <button aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 13c-2-4-1-8 2-8s4 4 4 8v2H5zM5 18h5v1a2.5 2.5 0 0 1-5 0zM20 9c2-4 1-8-2-8s-4 4-4 8v2h5zM19 14h-5v1a2.5 2.5 0 0 0 5 0z"
+              /></svg
+            >발자국
+          </button>
+          <button aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="3" />
+              <path d="m5 6 7 4 7-4M5 12l7 4 7-4M5 18l7 4 7-4M12 2v20" /></svg
+            >타이어
+          </button>
+          <button aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2v11m-4-4 4 4 4-4" />
+              <ellipse cx="12" cy="17" rx="10" ry="4" /></svg
+            >원형
+          </button>
+        </div>
+        <div class="load">
+          <label for="force">하중</label>
+          <input type="range" id="force" min="50" max="4000" step="10" value="790" />
+          <output for="force" id="forceValue">790 N</output>
+        </div>
+        <div class="time">
+          <button id="play" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8z" /></svg
+            ><span>복원 재생</span>
+          </button>
+          <output id="clock">0.0 s</output>
+          <button id="skip">+10초</button>
+          <button id="example">예시</button>
+          <button id="clear">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h18M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6" /></svg
+            >지우기
+          </button>
+        </div>
+      </div>
+      <div class="info">
+        <span id="help">한 면을 길게 누르거나 드래그하면 세 지면에 같은 힘이 가해집니다.</span>
+        <span id="status">WebGPU · 4 mm / cell</span>
+      </div>
+    </footer>
+    <script type="module" src="./deformation/main.ts"></script>
+  </body>
+</html>

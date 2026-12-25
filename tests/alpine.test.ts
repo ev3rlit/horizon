@@ -40,7 +40,8 @@ import * as T from 'three/webgpu'
 import { vegetationView } from '../src/three/vegetation-view'
 import { tileWindow } from '../src/three/tile-window'
 import { alpineHerbs, alpineStand } from '../src/three/alpine-herbs'
-const world = (file = '07-jungfrau') => parseWorld(readFileSync('worlds/' + file + '.json', 'utf8'))
+const world = (file = '07-jungfrau') =>
+  parseWorld(readFileSync('examples/studio/worlds/' + file + '.json', 'utf8'))
 
 for (const [name, sha] of [
   ['07-jungfrau', '59a6086e19efdc770601f773ec97d15015b2104cf1b4c42ee1460bf789562271'],
@@ -50,7 +51,7 @@ for (const [name, sha] of [
   test('Original survey and full 24 Hz walking rail · ' + name, async () => {
     const w = world(name),
       id = w.terrain.elevation!.id
-    const raw = readFileSync('worlds/relief/' + id + '.r16.gz')
+    const raw = readFileSync('examples/studio/worlds/relief/' + id + '.r16.gz')
     assert.equal(createHash('sha256').update(gunzipSync(raw)).digest('hex'), sha)
     const grid = await decodeElevation(id, raw)
     const terrain = terrainMesh(w, w.render.terrainCells, grid),
@@ -227,7 +228,7 @@ test('Filtered geometry retains coverage and the scanned crag archive uses valid
     assert.ok(occupied > 128 ** 2 * 0.1 && occupied < 128 ** 2 * 0.95)
   }
   assert.ok(crownField(64).some((x) => x > 0))
-  const bytes = readFileSync('assets/alpine/crags.bin')
+  const bytes = readFileSync('examples/studio/assets/alpine/crags.bin')
   const { shapes } = readCrags(Uint8Array.from(bytes).buffer)
   assert.equal(shapes.length, 60)
   for (const shape of [
@@ -245,7 +246,7 @@ test('Filtered geometry retains coverage and the scanned crag archive uses valid
 })
 
 test('Scanned crags retain distinct atlas UVs but share unit normals across seams', () => {
-  const bytes = readFileSync('assets/alpine/crags.bin')
+  const bytes = readFileSync('examples/studio/assets/alpine/crags.bin')
   const { shapes } = readCrags(Uint8Array.from(bytes).buffer)
   for (const g of shapes) {
     const positions = g.getAttribute('position')

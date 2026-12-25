@@ -3,10 +3,19 @@ import { bvh } from '../../../src/reference/bvh'
 import { pinhole } from '../../../src/reference/camera'
 import { offset, type Intersector } from '../../../src/reference/intersect'
 import { add, at, dot, scale, sub, unit, type Ray } from '../../../src/reference/math'
-import { stationIndex } from '../../../src/reference/polar/index'
-import { expand, instanceData, transform, type Station } from '../../../src/reference/polar/instances'
-import { capture, faceLabels, type Primary } from '../../../src/reference/polar/primary'
-import { frame } from '../../../src/reference/polar/station'
+import { stationIndex } from '../../../examples/studio/polar-relay/reference/index'
+import {
+  expand,
+  instanceData,
+  transform,
+  type Station,
+} from '../../../examples/studio/polar-relay/reference/instances'
+import {
+  capture,
+  faceLabels,
+  type Primary,
+} from '../../../examples/studio/polar-relay/reference/primary'
+import { frame } from '../../../examples/studio/polar-relay/reference/station'
 
 export function footprint(station: Station) {
   const { scene, library, placements } = station

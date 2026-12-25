@@ -4,7 +4,7 @@ import { defineWorld } from '../../../src/engine/world'
 import { evaluate } from '../../../src/engine/time'
 import type { Geometry } from '../../../src/engine/compile'
 import type { Stage } from '../../../src/engine/runtime'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import { StageGroup } from '../src/host/stage'
 
 test('one evaluated frame fans out to two cameras; all edits roll back on an incompatible stage', async () => {

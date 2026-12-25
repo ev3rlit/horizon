@@ -8,7 +8,7 @@ await browserTest(async (browser, url) => {
   await page.goto(url + '/tests/bench.html')
   const measurements = await page.evaluate(async () => {
     const { parseWorld, generateParts } = await import('/src/engine/index.ts')
-    const { catalog } = await import('/src/host/catalog.ts')
+    const { catalog } = await import('/examples/studio/host/catalog.ts')
     const spawn = () => new Worker('/src/host/generator.worker.ts', { type: 'module' })
     const shared = spawn()
     const samples = []

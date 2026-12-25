@@ -39,7 +39,7 @@ engine inspect entity Scout --file works/expedition.compose.yaml --replay works/
 1. **공통 서비스** — [입력 예시](inspect-scout.command.json)를 파싱한 뒤 등록된 `inspect × entity` 연산을 실행한다. 인자 배열, 표준 입출력, 프로세스 종료와 분리된 함수로 호출할 수 있어야 한다. 입력 파일의 선언을 읽어 별도 실행 인스턴스에서 재생한다.
 2. **최소 CLI** — `get resources`, `get verbs --resource entity`, `describe resource entity`로 방금 등록한 연산을 찾게 한다. 위 조회 명령을 같은 서비스에 연결한다. 새로운 도구를 위해 기존 시뮬레이션 계산식을 복제하지 않는다.
 3. **결과 비교** — 원래 검사 도구, 공통 서비스 직접 호출, 새 CLI 프로세스에서 같은 개체의 상태를 대조한다. 값이 같은지와 명령의 출력 형식이 계약을 지키는지 따로 검사한다.
-4. **첫 쓰기** — [Boreal](../../../worlds/01-boreal.json)의 사본에서 동쪽 첨탑만 510 m로 변경한다. `plan`과 `--dry-run`은 원본을 유지한다. `apply`는 검증한 변경을 한 번만 확정하고, 오래된 기준 버전은 거부한다. Studio의 같은 입력과 저장 결과를 대조한다.
+4. **첫 쓰기** — [Boreal](../../../examples/studio/worlds/01-boreal.json)의 사본에서 동쪽 첨탑만 510 m로 변경한다. `plan`과 `--dry-run`은 원본을 유지한다. `apply`는 검증한 변경을 한 번만 확정하고, 오래된 기준 버전은 거부한다. Studio의 같은 입력과 저장 결과를 대조한다.
 
 ### 자동 검사로 남길 사례
 

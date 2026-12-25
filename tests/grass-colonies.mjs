@@ -6,7 +6,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { onLandscape } from './landscape-host.mjs'
 import { compare, measureRGB } from './pixels.mjs'
 
-const world = JSON.parse(await readFile('worlds/09-matterhorn.json'))
+const world = JSON.parse(await readFile('examples/studio/worlds/09-matterhorn.json'))
 const gl = process.argv.includes('--gl')
 const leaves = process.argv.includes('--leaves')
 const dir =

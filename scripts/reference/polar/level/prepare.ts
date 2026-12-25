@@ -1,18 +1,18 @@
-import { winterLight } from '../../../../src/level/lighting'
-import { views } from '../../../../src/level/views'
+import { winterLight } from '../../../../examples/studio/polar-relay/lighting'
+import { views } from '../../../../examples/studio/polar-relay/views'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { PNG } from 'pngjs'
-import { type Archive } from '../../../../src/level/archive'
-import { cornices, survey, topMap } from '../../../../src/level/cover'
-import { layout } from '../../../../src/level/layout'
-import { deck, laySnow, trails } from '../../../../src/level/snow'
-import { polarRelay } from '../../../../src/reference/polar/station'
+import { type Archive } from '../../../../examples/studio/polar-relay/archive'
+import { cornices, survey, topMap } from '../../../../examples/studio/polar-relay/cover'
+import { layout } from '../../../../examples/studio/polar-relay/layout'
+import { deck, laySnow, trails } from '../../../../examples/studio/polar-relay/snow'
+import { polarRelay } from '../../../../examples/studio/polar-relay/reference/station'
 import { sha256 } from '../../record'
 import { out, snapshot } from '../render'
 
-export const assets = 'assets/polar-relay/level'
+export const assets = 'examples/studio/assets/polar-relay/level'
 export const input = (name: string) => readFileSync(join(assets, name))
 export function production() {
   const station = polarRelay()

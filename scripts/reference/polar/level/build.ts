@@ -6,7 +6,13 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { MeshoptClusterizer as cluster, MeshoptSimplifier as simplify } from 'meshoptimizer'
-import { type Archive, type Part, type Cut, stride, readCut } from '../../../../src/level/archive'
+import {
+  type Archive,
+  type Part,
+  type Cut,
+  stride,
+  readCut,
+} from '../../../../examples/studio/polar-relay/archive'
 import {
   checksum,
   encodePage,
@@ -17,7 +23,7 @@ import {
 } from '../../../../src/three/virtual/archive'
 
 const source = 'artifacts/reference/polar-relay/harvest'
-const out = 'assets/polar-relay/level'
+const out = 'examples/studio/assets/polar-relay/level'
 const input = JSON.parse(readFileSync(join(source, 'harvest.json'), 'utf8'))
 const archive: Archive = { version: 1, vertexBytes: 0, materialCount: input.materials.length, parts: {} }
 const vertices: Buffer[] = [],

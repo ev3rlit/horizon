@@ -47,7 +47,7 @@ test('An exported network or existing authored scene can be loaded by the regula
   const inputs = [
     'works/expedition.clock.yaml',
     'works/expedition.scenario.yaml',
-    'worlds/01-boreal.json',
+    'examples/studio/worlds/01-boreal.json',
   ]
   for (const format of ['json', 'yaml'] as const) {
     const encode = declarationWriter(format)

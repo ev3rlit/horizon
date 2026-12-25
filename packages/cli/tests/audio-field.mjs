@@ -176,7 +176,7 @@ for (const [name, seconds] of [
   ['water', 40],
   ['wind', 55],
 ]) {
-  const file = join(root, 'assets/field-audio', name + '.ogg')
+  const file = join(root, 'examples/studio/assets/field-audio', name + '.ogg')
   const info = JSON.parse(
     execFileSync(
       'ffprobe',

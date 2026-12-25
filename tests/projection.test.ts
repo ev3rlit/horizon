@@ -18,7 +18,7 @@ import { createCamera, applyProjection, pixelScale } from '../packages/scene/src
 import { sceneKey, materialKey } from '../src/three/scene-key'
 
 test('world projection composes, survives JSON and invalidates captured stages', () => {
-  const base = parseWorld(readFileSync('worlds/01-boreal.json', 'utf8'))
+  const base = parseWorld(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
   assert.equal(base.projection, undefined)
   const map = world('Map', base, projection(orthographic(16)))
   const zoom = world('Zoom', map, override(projection(orthographic(8))))

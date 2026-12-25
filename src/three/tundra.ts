@@ -22,11 +22,11 @@ import {
 } from 'three/tsl'
 import type { Frame } from '../engine/time'
 import type { World } from '../engine/world'
-import lava from '../../assets/tundra/lava.jpg?url'
-import stone from '../../assets/tundra/stone.jpg?url'
-import lichen from '../../assets/tundra/lichen.jpg?url'
-import sandMap from '../../assets/tundra/sand.jpg?url'
-import shingle from '../../assets/tundra/shingle.jpg?url'
+import lava from '../../examples/studio/assets/tundra/lava.jpg?url'
+import stone from '../../examples/studio/assets/tundra/stone.jpg?url'
+import lichen from '../../examples/studio/assets/tundra/lichen.jpg?url'
+import sandMap from '../../examples/studio/assets/tundra/sand.jpg?url'
+import shingle from '../../examples/studio/assets/tundra/shingle.jpg?url'
 
 type V3 = T.Node<'vec3'>
 type Scalar = T.Node<'float'>

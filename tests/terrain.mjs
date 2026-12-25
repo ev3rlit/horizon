@@ -14,7 +14,7 @@ import {
   surveyCamera,
 } from 'everlight-engine/core'
 
-const path = 'worlds/00-rime.json'
+const path = 'examples/studio/worlds/00-rime.json'
 const world = parseWorld(await readFile(path, 'utf8'))
 const settings = [192, 384, 640]
 const width = 1920,

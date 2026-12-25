@@ -2,7 +2,7 @@ import { run, ready, stats, settle } from './launch.mjs'
 import { tool, field, button, click, shot, add, download, drag, loaded } from './actions.mjs'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 
 const origin = (world, id = 'west-guard') => world.architecture.features.find((f) => f.id === id).base
 const coord = (page, toolId, axis) => field(page, toolId, axis + ' 좌표')

@@ -8,7 +8,7 @@ import { cuts, take } from '../scripts/matterhorn-camera.mjs'
 
 const root = 'artifacts/matterhorn/webgpu/'
 const read = async (file) => JSON.parse(await readFile(file, 'utf8'))
-const world = await read('worlds/09-matterhorn.json')
+const world = await read('examples/studio/worlds/09-matterhorn.json')
 const seconds = world.camera.at(-1).at
 const count = fps * seconds
 const results = {}

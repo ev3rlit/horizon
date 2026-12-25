@@ -12,7 +12,7 @@ import { createRegistry, execute } from '../src/index.js'
 import { localEnvironment } from '../src/node.js'
 import { cli, entry, processRun, root } from './process.js'
 
-const source = 'worlds/01-boreal.json'
+const source = 'examples/studio/worlds/01-boreal.json'
 const file = 'boreal.json'
 const target = ['feature', 'east-guard', 'height', '510m']
 async function example(t: TestContext) {

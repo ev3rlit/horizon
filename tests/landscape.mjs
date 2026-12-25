@@ -86,16 +86,16 @@ await onLandscape(settings, async ({ page, system, device, load, heap, errors })
     'src/engine/policy.ts',
     'src/host/worker.ts',
     'src/three/surface-maps.ts',
-    'assets/desert/sand.jpg',
-    'assets/desert/clay.jpg',
-    'assets/tundra/stone.jpg',
+    'examples/studio/assets/desert/sand.jpg',
+    'examples/studio/assets/desert/clay.jpg',
+    'examples/studio/assets/tundra/stone.jpg',
     'package-lock.json',
   ])
     sources[file] = digest(await readFile(file))
   const report = { system, device, settings, sources, worlds: {} }
   const measure = (options) => page.evaluate((opts) => go.measure(opts), options)
   for (const id of worlds) {
-    const bytes = await readFile('worlds/' + id + '.json')
+    const bytes = await readFile('examples/studio/worlds/' + id + '.json')
     const world = JSON.parse(bytes)
     const control = variant(world, 'control')
     const keys = [0, 156, 360, 540, 720, ...world.bookmarks.map((b) => b.id)]

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { noiseTile, parseWorld, type Pose } from '../src/engine/index'
-import { soundField, windField, wrapSamples } from '../src/player/sound-field'
-import sources from '../assets/field-audio/sources.json' with { type: 'json' }
+import { soundField, windField, wrapSamples } from '../examples/studio/player/sound-field'
+import sources from '../examples/studio/assets/field-audio/sources.json' with { type: 'json' }
 
 test('Audio samples the moving grass texture across both sides of its repeat seam', () => {
   const seed = 6284
@@ -32,8 +32,8 @@ test('Audio samples the moving grass texture across both sides of its repeat sea
   }
 })
 
-const norway = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
-const swiss = parseWorld(readFileSync('worlds/07-jungfrau.json', 'utf8'))
+const norway = parseWorld(readFileSync('examples/studio/worlds/08-romsdalen.json', 'utf8'))
+const swiss = parseWorld(readFileSync('examples/studio/worlds/07-jungfrau.json', 'utf8'))
 const pose: Pose = { eye: [0, 1.7, 0], target: [0, 1.7, -1], fov: 44 }
 function bank(start: number, shelter = 0) {
   const bed = (x: number, z: number) => {
@@ -81,7 +81,7 @@ test('Equal-power seam crosses consecutive original samples after resampling', (
 })
 
 test('Audio excerpts keep their credits, original fingerprints and shipped content digests', () => {
-  const credits = readFileSync('assets/field-audio/NOTICE.txt', 'utf8')
+  const credits = readFileSync('examples/studio/assets/field-audio/NOTICE.txt', 'utf8')
   assert.deepEqual(
     sources.map((r) => r.key),
     ['wind', 'water'],
@@ -90,7 +90,7 @@ test('Audio excerpts keep their credits, original fingerprints and shipped conte
     assert.ok(credits.includes(source.title) && credits.includes(source.source))
     assert.equal(new URL(source.source).hostname, 'www.nps.gov')
     assert.match(source.original, /^[a-f0-9]{64}$/)
-    const bytes = readFileSync('assets/field-audio/' + source.key + '.ogg')
+    const bytes = readFileSync('examples/studio/assets/field-audio/' + source.key + '.ogg')
     assert.equal(bytes.subarray(0, 4).toString(), 'OggS')
     assert.equal(createHash('sha256').update(bytes).digest('hex'), source.sha256)
   }

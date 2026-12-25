@@ -9,7 +9,10 @@ const server = offline
   ? null
   : outDir
     ? await preview({ build: { outDir }, preview: address })
-    : await createServer({ server: { ...address, hmr: false } })
+    : await createServer({
+        configFile: 'examples/studio/vite.config.ts',
+        server: { ...address, hmr: false },
+      })
 if (server && !outDir) await server.listen()
 const b = await chromium.launch({ channel: 'chrome', chromiumSandbox: true })
 try {
@@ -34,7 +37,7 @@ try {
     }
   })
   const url =
-    (offline ? pathToFileURL(offline).href : 'http://127.0.0.1:5282/meridian.html') + '?qa&clean'
+    (offline ? pathToFileURL(offline).href : 'http://127.0.0.1:5282/examples/studio/meridian.html') + '?qa&clean'
   await p.goto(url)
   if (offline) assert.deepEqual(scripts, [])
   await p.waitForFunction(() => document.querySelector('canvas').dataset.state, undefined, {

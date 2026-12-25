@@ -41,7 +41,7 @@ for (const mark of marks) {
   const entry = library.find((item) => item.serial === mark.reference)
   assert.ok(entry && /^https:\/\/commons\.wikimedia\.org\//.test(entry.file))
   assert.ok(/^https:\/\/creativecommons\.org\/licenses\//.test(entry.licenseURL))
-  const data = await readFile('assets/references/' + mark.reference + '.jpg')
+  const data = await readFile('examples/studio/assets/references/' + mark.reference + '.jpg')
   assert.equal(sha(data), entry.sha256)
   report.photos.push({ serial: entry.serial, sha256: entry.sha256, frame: mark.frame })
   photos.push({ ...entry, jpeg: data.toString('base64') })
@@ -134,8 +134,8 @@ const [template, css, js, relief, materials] = await Promise.all([
   load('study.html'),
   load('study.css'),
   load('study.js'),
-  read('worlds/relief/NOTICE.txt'),
-  read('assets/tundra/NOTICE.txt'),
+  read('examples/studio/worlds/relief/NOTICE.txt'),
+  read('examples/studio/assets/tundra/NOTICE.txt'),
 ])
 assert.ok(!/<\/script/i.test(js))
 const profileRows = rows.map((row) => row.map((v) => Number(v.toFixed(5))))

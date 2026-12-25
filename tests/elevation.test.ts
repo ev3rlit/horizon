@@ -19,8 +19,8 @@ import {
 } from '../src/engine/index'
 import { materialKey, sceneKey } from '../src/three/scene-key'
 
-const packed = readFileSync('worlds/relief/krossa.r16.gz')
-const fixture = () => parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
+const packed = readFileSync('examples/studio/worlds/relief/krossa.r16.gz')
+const fixture = () => parseWorld(readFileSync('examples/studio/worlds/03-krossa.json', 'utf8'))
 test('A flooded or corrupt elevation archive is rejected before world generation', async () => {
   const encode = (n: number) => new Uint8Array(gzipSync(Buffer.alloc(n)))
   await assert.rejects(decodeElevation('sample', new Uint8Array([4, 1])))

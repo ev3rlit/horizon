@@ -28,7 +28,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl'
-import slabs from '../../assets/tundra/lava.jpg?url'
+import slabs from '../../examples/studio/assets/tundra/lava.jpg?url'
 import { surfaceMaps } from './surface-maps'
 import { grassAtlas, patchSpan } from './grass-atlas'
 import type { World } from '../engine/world'

@@ -113,7 +113,9 @@ function coverage(level: MicroLevel, camera: T.Camera, w: number, h: number) {
 }
 
 export async function verifyMicro(canvas: HTMLCanvasElement, forceWebGL: boolean) {
-  const library = readCrags(await (await fetch('/assets/alpine/crags.bin')).arrayBuffer())
+  const library = readCrags(
+    await (await fetch('/examples/studio/assets/alpine/crags.bin')).arrayBuffer(),
+  )
   const movement = await travel(library)
   const variant = 2,
     g = library.shapes[library.variants * 3 + variant]

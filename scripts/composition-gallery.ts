@@ -8,7 +8,9 @@ import { evaluate } from '../src/engine/time'
 import { frameTime, timecode } from '../src/engine/shot'
 
 const dir = process.env.OUT ?? 'artifacts/composition'
-const files = (await readdir('works')).filter((file) => /^\d\d-[a-z0-9-]+\.ts$/.test(file)).sort()
+const files = (await readdir('examples/studio/works'))
+  .filter((file) => /^\d\d-[a-z0-9-]+\.ts$/.test(file))
+  .sort()
 const measure = z.object({
   width: z.int().positive(),
   height: z.int().positive(),
@@ -44,7 +46,7 @@ for (const file of files) {
   assert.notDeepEqual(data.miss, data.hit)
   for (const image of ['frame-active', 'frame-base', 'active', 'rules'])
     await access(join(dir, id + '-' + image + '.png'))
-  const world = parseWorld(await readFile('worlds/' + id + '.json', 'utf8'))
+  const world = parseWorld(await readFile('examples/studio/worlds/' + id + '.json', 'utf8'))
   const saved = parseWorld(await read('saved.json'))
   const edited = parseWorld(await read('rules.json'))
   assert.ok(world.simulation && saved.simulation && edited.simulation)

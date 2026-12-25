@@ -6,7 +6,7 @@ import { compileGame } from '../../../src/engine/composition/simulation'
 import { defineWorkspace } from '../src/model/workspace'
 import { Editor } from '../src/model/editor'
 import { inspectSignals, connectionState } from '../src/model/signals'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import sample from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 const good = readFileSync(new URL('../../cli/examples/gravity.signals.yaml', import.meta.url), 'utf8')
 const broken = good.replace(/^ *- \{ kind: remap.*$/m, '')

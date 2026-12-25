@@ -134,7 +134,7 @@ test('A recovered rejection is a successful preview and its sound is only counte
   })
 })
 test('A world inspector reports the exact nested game target and respects disabled simulations', () => {
-  const source = JSON.parse(readFileSync('worlds/01-boreal.json', 'utf8'))
+  const source = JSON.parse(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
   source.simulation = {
     game: game(entity('Gate', when(at(seconds(1)), fail('invalid.latch')))),
     bindings: [],

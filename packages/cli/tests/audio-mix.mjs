@@ -20,7 +20,7 @@ const pipe = (args, input) => {
 }
 const ffmpeg = (args, input) =>
   execFileSync('ffmpeg', ['-nostdin', '-v', 'error', ...args], { input, maxBuffer: 16 * 1024 * 1024 })
-const files = (name) => join(root, 'assets/field-audio', name + '.ogg')
+const files = (name) => join(root, 'examples/studio/assets/field-audio', name + '.ogg')
 
 // A repeated input targets the already active fade. The core retains all
 // three emissions but should only start the two transitions below.

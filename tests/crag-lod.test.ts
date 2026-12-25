@@ -22,7 +22,7 @@ test('crag tiers use the coarsest level satisfying the measured error and stay m
   }
 })
 
-const bytes = Uint8Array.from(readFileSync('assets/alpine/crags.bin')).buffer
+const bytes = Uint8Array.from(readFileSync('examples/studio/assets/alpine/crags.bin')).buffer
 const sample = (id: string, center: Vec3): Boulder => ({
   id,
   center,

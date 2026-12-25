@@ -22,7 +22,7 @@ import {
   normalizeGame,
   ref,
 } from '../../../src/engine/composition/index.ts'
-import sky from '../../../worlds/01-boreal.json' with { type: 'json' }
+import sky from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 
 // Drive the shipped UI and a separate CLI process. Only files cross the boundary.
 const source = await readFile(join(root, 'packages/cli/examples/gravity.signals.yaml'), 'utf8')

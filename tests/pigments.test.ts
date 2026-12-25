@@ -17,7 +17,7 @@ import {
   linearRGB,
   transferPigment,
   luminance,
-} from '../src/studio/swatch'
+} from '../examples/studio/app/swatch'
 import { pigmentNodes } from '../src/three/pigments'
 import { Color } from 'three/webgpu'
 
@@ -78,7 +78,7 @@ test('All seven pigments update the existing linear uniforms without changing ge
     '04-stokksnes',
     '05-landmannalaugar',
   ]) {
-    const original = parseWorld(readFileSync('worlds/' + name + '.json', 'utf8'))
+    const original = parseWorld(readFileSync('examples/studio/worlds/' + name + '.json', 'utf8'))
     const editable = pigments(original)
     const nodes = pigmentNodes()
     nodes.update(editable)

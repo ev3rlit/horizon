@@ -36,7 +36,7 @@ async function call(argv, documents = {}, error) {
   return result.value
 }
 
-const base = join(root, 'worlds/relief')
+const base = join(root, 'examples/studio/worlds/relief')
 const files = (await readdir(base)).filter((name) => name.endsWith('.r16.gz')).sort()
 for (const name of [
   'jungfrau',
@@ -59,7 +59,7 @@ for (const file of files) {
   const grid = await decodeElevation(id, bytes)
   assert.deepEqual(await call(['inspect', 'elevation', id]), {
     id,
-    file: 'worlds/relief/' + file,
+    file: 'examples/studio/worlds/relief/' + file,
     side,
     samples: side * side,
   })

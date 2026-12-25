@@ -14,6 +14,7 @@ const output = process.argv[2] ?? 'dist/meridian.mp4'
 const preview = Boolean(process.env.PREVIEW)
 const fps = preview ? 1 : 24
 const server = await createServer({
+  configFile: 'examples/studio/vite.config.ts',
   server: { host: '127.0.0.1', port: 5284, strictPort: true, hmr: false },
 })
 await server.listen()
@@ -27,14 +28,16 @@ try {
   p.on('console', (e) => {
     if (e.type() === 'error') errors.push(e.text())
   })
-  await p.goto('http://127.0.0.1:5284/meridian.html?qa&clean&reel&fps=' + fps)
-  const duration = await p.evaluate(async () => (await import('/src/meridian/tour.ts')).tourSeconds)
+  await p.goto('http://127.0.0.1:5284/examples/studio/meridian.html?qa&clean&reel&fps=' + fps)
+  const duration = await p.evaluate(
+    async () => (await import('/examples/studio/meridian/tour.ts')).tourSeconds,
+  )
   if (!preview) {
     const pcm = await p.evaluate(async (seconds) => {
       const [{ Soundscape, listeningPoint }, { tourPose }, { stations, gates }] = await Promise.all([
-        import('/src/meridian/audio.ts'),
-        import('/src/meridian/tour.ts'),
-        import('/src/meridian/world.ts'),
+        import('/examples/studio/meridian/audio.ts'),
+        import('/examples/studio/meridian/tour.ts'),
+        import('/examples/studio/meridian/world.ts'),
       ])
       const sources = stations.concat(gates)
       const c = new OfflineAudioContext(2, seconds * 48000, 48000)

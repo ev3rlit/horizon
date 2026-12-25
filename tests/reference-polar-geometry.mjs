@@ -5,9 +5,9 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { PNG } from 'pngjs'
 import { pinhole } from '../src/reference/camera.ts'
-import { stationIndex } from '../src/reference/polar/index.ts'
-import { faceLabels } from '../src/reference/polar/primary.ts'
-import { polarRelay } from '../src/reference/polar/station.ts'
+import { stationIndex } from '../examples/studio/polar-relay/reference/index.ts'
+import { faceLabels } from '../examples/studio/polar-relay/reference/primary.ts'
+import { polarRelay } from '../examples/studio/polar-relay/reference/station.ts'
 import { snapshot } from '../scripts/reference/polar/render.ts'
 
 const digest = (data) => createHash('sha256').update(data).digest('hex')

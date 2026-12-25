@@ -10,7 +10,7 @@
 
 ## Physics
 
-**현재 범위** — [Polar Relay의 장애물 판정](../../src/level/walk.ts)과 [눈·모래·진흙 변형](../../packages/terrain-deformation/README.md)이 있다. 일반 강체에 힘과 관절 제약을 적용하는 솔버는 미확인이다.
+**현재 범위** — [Polar Relay의 장애물 판정](../../examples/studio/polar-relay/walk.ts)과 [눈·모래·진흙 변형](../../packages/terrain-deformation/README.md)이 있다. 일반 강체에 힘과 관절 제약을 적용하는 솔버는 미확인이다.
 
 [공통 공간 필드](language.ko.md#foundation)가 위치별 값을 정의한다. 물리는 힘과 온도의 단위, 대상과 적용 방식을 정한다. [GPU 입자 실행](execution.ko.md#backend)은 백엔드에서 다룬다.
 
@@ -61,7 +61,7 @@ const Dynamics = dynamics(
 
 ## Animation
 
-**현재 범위** — [Meridian의 보행 자세](../../src/meridian/light.wgsl)와 [카메라 보간](../../src/engine/time.ts)이 있다. 스켈레톤 애니메이션이나 클립을 공통 그래프로 조합하는 기능은 미확인이다.
+**현재 범위** — [Meridian의 보행 자세](../../examples/studio/meridian/light.wgsl)와 [카메라 보간](../../src/engine/time.ts)이 있다. 스켈레톤 애니메이션이나 클립을 공통 그래프로 조합하는 기능은 미확인이다.
 
 이동 속도에 따라 대기·걷기·달리기 자세를 섞고 지면 높이와 경사에 맞춰 발의 위치를 보정한다.
 
@@ -142,7 +142,7 @@ const Impact = vfx(
 
 ## Audio
 
-**현재 범위** — [Player 환경음](../../src/player/ambience.ts)과 [Meridian 음향](../../src/meridian/audio.ts)이 있다. [접촉 규칙](../../src/meridian/composition.ts)이 소리 요청을 출력하고 호스트가 재생한다. 아래 음악 전환 DSL은 제안이다.
+**현재 범위** — [Player 환경음](../../examples/studio/player/ambience.ts)과 [Meridian 음향](../../examples/studio/meridian/audio.ts)이 있다. [접촉 규칙](../../works/meridian.ts)이 소리 요청을 출력하고 호스트가 재생한다. 아래 음악 전환 DSL은 제안이다.
 
 전투 상태에 따라 배경 음악을 바꾼다. 예제에서는 전투 진입에 2초, 일상 복귀에 5초를 사용한다.
 

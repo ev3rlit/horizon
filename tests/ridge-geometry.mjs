@@ -37,7 +37,7 @@ function ray({ positions: p, indices }, eye, water, index) {
 }
 const report = []
 for (const site of sites) {
-  const w = parseWorld(await readFile('worlds/' + site + '.json', 'utf8'))
+  const w = parseWorld(await readFile('examples/studio/worlds/' + site + '.json', 'utf8'))
   const { terrain: t } = await compileExample(w)
   const water = w.water?.level ?? -Infinity
   const r = { site, faces: t.indices.length / 3, views: [] }

@@ -10,12 +10,12 @@ import {
   type ScanSet,
   type ScanTier,
 } from '../src/three/virtual/scan-residency'
-import { matterhornPass } from '../src/host/matterhorn-rocks'
+import { matterhornPass } from '../examples/studio/host/matterhorn-rocks'
 import { parseWorld } from '../src/engine/index'
 import { sceneKey } from '../src/three/scene-key'
 
 test('Adaptive scan policy changes the cache key but keeps existing fixed modes and geometry', () => {
-  const source = readFileSync('worlds/09-matterhorn.json', 'utf8')
+  const source = readFileSync('examples/studio/worlds/09-matterhorn.json', 'utf8')
   const presets = ([false, true, 'auto', 'predictive'] as const).map((mode) =>
     parseWorld(matterhornPass(source, 'virtual', false, mode)),
   )

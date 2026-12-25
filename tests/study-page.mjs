@@ -68,7 +68,7 @@ try {
     await page.evaluate(() =>
       Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode())),
     )
-    const src = await readFile('worlds/' + study.world + '.json', 'utf8')
+    const src = await readFile('examples/studio/worlds/' + study.world + '.json', 'utf8')
     const { frame, a, b } = variants(src, study)
     assert.ok((await el('lens').innerText()).includes('#' + frame + ' '))
     for (const [side, doc] of [

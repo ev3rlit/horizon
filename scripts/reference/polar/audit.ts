@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { decodePfm, layers } from '../../../src/reference/film'
-import { frame, polarRelay } from '../../../src/reference/polar/station'
+import { frame, polarRelay } from '../../../examples/studio/polar-relay/reference/station'
 import { sha256, type RenderRecord, workerHash } from '../record'
 import { out, snapshot } from './render'
 

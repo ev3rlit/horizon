@@ -39,7 +39,7 @@ blender -b --factory-startup -P art/source/nature.py -- art/nature.glb
 
 | 소리 | 만드는 방법 |
 | --- | --- |
-| 바람, 시냇물 | 미국 국립공원관리청의 퍼블릭 도메인 녹음. [출처](../../../assets/field-audio/NOTICE.txt) |
+| 바람, 시냇물 | 미국 국립공원관리청의 퍼블릭 도메인 녹음. [출처](../../studio/assets/field-audio/NOTICE.txt) |
 | 새, 곤충, 발소리, 동물 울음 | [voices.ts](../voices.ts)에서 합성. 울음은 성대 진동을 공명에 통과시킨 소리이며 실제 녹음이 아닙니다. |
 | 레이저, 전기, 중력, 보호막, 폭발 | [voices.ts](../voices.ts)에서 합성. 중력은 약 40 Hz의 저음, 보호막은 짧은 전자기 충격, 폭발은 야외 잔향을 씁니다. |
 

@@ -197,8 +197,8 @@ async function measure(browser, url, mode, repeat) {
         const { ThreeRenderer } = await import('/src/three/renderer.ts')
         const { Runtime } = await import('/src/engine/index.ts')
         const { generate } = await import('/src/host/worker.ts')
-        const { catalog } = await import('/src/host/catalog.ts')
-        const { matterhornPass } = await import('/src/host/matterhorn-rocks.ts')
+        const { catalog } = await import('/examples/studio/host/catalog.ts')
+        const { matterhornPass } = await import('/examples/studio/host/matterhorn-rocks.ts')
         const canvas = document.querySelector('canvas')
         const gpu = await ThreeRenderer.create(canvas, gl, true)
         console.log('[rocks] backend', gpu.device.api, document.visibilityState)
@@ -273,13 +273,16 @@ async function measure(browser, url, mode, repeat) {
   const noScan = !init.render.virtualGeometry.scans
   if (!noScan) assert.ok(requests.count > 0, 'Missing geometry requests')
   if (materials && mode === 'multiscale') {
-    const maps = init.maps.filter(([name]) => name.startsWith('/assets/virtual/'))
+    const maps = init.maps.filter(([name]) => name.startsWith('/examples/studio/assets/virtual/'))
     assert.equal(maps.length, 2)
     assert.ok(maps.every(([name, w, h]) => name.endsWith('-base.png') && w === 512 && h === 512))
     assert.equal(init.render.virtualGeometry.scans.multiscale, true)
   }
   if (mode === 'low') {
-    assert.equal(init.maps.filter(([name]) => name.startsWith('/assets/virtual/coast')).length, 6)
+    assert.equal(
+      init.maps.filter(([name]) => name.startsWith('/examples/studio/assets/virtual/coast')).length,
+      6,
+    )
     assert.ok(
       init.maps.every(([, w, h]) => Math.max(w, h) <= 512),
       JSON.stringify(init.maps),

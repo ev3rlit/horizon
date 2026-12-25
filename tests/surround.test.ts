@@ -71,10 +71,13 @@ function connected({ positions, indices }: TerrainSurface) {
 
 for (const [name, expected] of data)
   test('Closed 80 km survey without changing central contacts · ' + name, async () => {
-    const world = parseWorld(readFileSync('worlds/' + name + '.json', 'utf8'))
+    const world = parseWorld(readFileSync('examples/studio/worlds/' + name + '.json', 'utf8'))
     const id = world.terrain.elevation!.id
-    const center = await decodeElevation(id, readFileSync('worlds/relief/' + id + '.r16.gz'))
-    const bytes = readFileSync('worlds/relief/surround/' + id + '.r16.gz')
+    const center = await decodeElevation(
+      id,
+      readFileSync('examples/studio/worlds/relief/' + id + '.r16.gz'),
+    )
+    const bytes = readFileSync('examples/studio/worlds/relief/surround/' + id + '.r16.gz')
     assert.equal(createHash('sha256').update(gunzipSync(bytes)).digest('hex'), expected)
     const wide = await decodeElevation(id + '-surround', bytes)
     assert.equal(wide.side, 641)

@@ -87,7 +87,7 @@ test('Entities, systems, batches, domains and a server compose without extractin
   const delivery = value(jo.act('supply', 3))
   assert.ok(value(host.receive('Jo', delivery)).result.ok)
   assert.equal(host.read(stock), 5)
-  const world = JSON.parse(readFileSync('worlds/01-boreal.json', 'utf8'))
+  const world = JSON.parse(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
   const combined = value(worldResult('Storage', world, bundle))
   assert.ok(combined.simulation!.game.entities.some((e) => e.id === 'Crate'))
   host.dispose()
@@ -311,7 +311,7 @@ test('A rejected fragment precedes an invalid later value, even inside a group. 
 
 test('Filtering bindings and host-only parts must not renumber the failing game fragment', () => {
   const missing = override(entity('Absent'))
-  const template = JSON.parse(readFileSync('worlds/01-boreal.json', 'utf8'))
+  const template = JSON.parse(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
   const commands = command('load', 'fill', 'Crate')
   for (const attempt of [
     worldResult('Yard', template, missing),

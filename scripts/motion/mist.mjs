@@ -73,7 +73,7 @@ function survey(hit, pose, mist, w, h, paint) {
 
 for (const [row, record] of source.worlds.entries()) {
   assert.match(record.id, /^[a-z0-9-]+$/)
-  const doc = await readFile('worlds/' + record.id + '.json')
+  const doc = await readFile('examples/studio/worlds/' + record.id + '.json')
   assert.equal(hash(doc), record.sha256)
   const world = parseWorld(doc.toString('utf8'))
   const { mist } = world.environment

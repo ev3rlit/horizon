@@ -14,7 +14,7 @@
 
 **캡처 수정 단계의 Linux x64 앱(`74ed18f`)은 [소프트웨어 회귀 검사 26단계](../measurements/v0.2.0/release/verification.json)를 모두 통과했다.** 첫 단계의 순수 로직 검사 112건을 포함한다. [스크립트](../../scripts/verify.mjs)에 기록한 단계별 시간의 합은 1,444.0초였다. 추가 촬영과 별도 WebGPU 실험, 프로파일링은 별도로 측정했다.
 
-[초기 엔진 v0.1.1](verification.ko.md)에서 쓰던 월드 세 곳을 유지했다. 이후 Krossá Highlands, Stokksnes, Landmannalaugar를 추가했다. [각 월드](../../worlds)에서 시드와 경로, 조명, 렌즈, 표면 규칙을 읽는다. [최초 개발 명세](../../Astra-Engine-Kickoff.ko.md)의 Apple Silicon 목표는 1,920×800에서 p95 33.3 ms 이내다. 이 문서의 VM 결과로 그 목표를 달성했는지 판단할 수 없다.
+[초기 엔진 v0.1.1](verification.ko.md)에서 쓰던 월드 세 곳을 유지했다. 이후 Krossá Highlands, Stokksnes, Landmannalaugar를 추가했다. [각 월드](../../examples/studio/worlds)에서 시드와 경로, 조명, 렌즈, 표면 규칙을 읽는다. [최초 개발 명세](../../Astra-Engine-Kickoff.ko.md)의 Apple Silicon 목표는 1,920×800에서 p95 33.3 ms 이내다. 이 문서의 VM 결과로 그 목표를 달성했는지 판단할 수 없다.
 
 ## 실행 조건
 
@@ -71,7 +71,7 @@ Linux x64 압축 파일에서 꺼낸 앱으로 [사진에서 고른 두 색과 �
 
 - [현장 사진](../references/README.md) 156장의 파일별 출처, 저자, 사용 조건과 SHA-256을 보관했다. [오프라인 자료집 검사](../../tests/atlas.mjs)에서 사진을 디코딩하고 검색, 비교와 출처 링크를 확인한다. 이 환경의 관리형 Chromium은 `file:` 탐색을 차단한다. 자동 검사는 HTML 원문을 브라우저에 넣고 네트워크 접근을 차단해 수행했다. 내려받은 문서는 데스크톱에서 로컬 HTML로 열 수 있도록 필요한 자료를 내장했다.
 - [지형 생성 실험](../guides/world/terrain.ko.md)은 31.25 m 표고 표본 사이의 지형을 근사한다. [표면과 바위의 접지 실험](../guides/studies/rendering/precision.ko.md#지형-분할과-접지점)처럼 기하를 바꾸면 실제 지표가 움직인다. [촬영 지점 실험](../guides/world/scouting.ko.md)은 각 월드에서 여섯 지점에 삼각형을 다시 분배해 높이, 윤곽, 움직이는 카메라의 지표 간격을 비교한다. 18곳의 눈 위치 아래에서 삼각형의 수평 최장 변은 0.69~0.98 m다.
-- [연결된 사진의 원본](../references/terrain.json), [표고 출처](../../worlds/relief/NOTICE.txt), [표면 재질 출처](../../assets/tundra/NOTICE.txt)를 구분했다. 렌더러에는 지표, 표면과 시드가 들어간다. 사진 자체는 Studio와 비교용 자료집에서 사용한다.
+- [연결된 사진의 원본](../references/terrain.json), [표고 출처](../../examples/studio/worlds/relief/NOTICE.txt), [표면 재질 출처](../../examples/studio/assets/tundra/NOTICE.txt)를 구분했다. 렌더러에는 지표, 표면과 시드가 들어간다. 사진 자체는 Studio와 비교용 자료집에서 사용한다.
 
 ### 사진에서 고른 빛을 어느 방향에서 재현할 수 있는가
 

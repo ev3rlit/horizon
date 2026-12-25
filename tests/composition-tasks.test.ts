@@ -40,7 +40,7 @@ const again = task(
 )
 
 test('An opened file is closed once on success, failure, cancellation and timeout, before returning', async () => {
-  const path = new URL('../worlds/01-boreal.json', import.meta.url)
+  const path = new URL('../examples/studio/worlds/01-boreal.json', import.meta.url)
   for (const mode of ['success', 'failure', 'cancel', 'timeout']) {
     const controller = new AbortController()
     const releases: string[] = [],

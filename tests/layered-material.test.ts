@@ -50,7 +50,7 @@ test('noise atlas carries the seeded gap in alpha without a separate sampler', (
 })
 
 test('switching layers keeps the mesh and rebuilds the material, including on a river axis edit', () => {
-  const doc = JSON.parse(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const doc = JSON.parse(readFileSync('examples/studio/worlds/08-romsdalen.json', 'utf8'))
   const layered = parseWorld(JSON.stringify(doc))
   assert.equal(layered.render.passes?.layeredMaterials, true)
   doc.render.passes.layeredMaterials = false
@@ -61,7 +61,7 @@ test('switching layers keeps the mesh and rebuilds the material, including on a 
   doc.render.passes.layeredMaterials = true
   doc.terrain.elevation.alpine.bench.course.heading -= 20
   assert.notEqual(materialKey(layered), materialKey(parseWorld(JSON.stringify(doc))))
-  const plains = JSON.parse(readFileSync('worlds/01-boreal.json', 'utf8'))
+  const plains = JSON.parse(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
   plains.render.passes = { layeredMaterials: true }
   assert.throws(() => parseWorld(JSON.stringify(plains)), /layeredMaterials/)
 })

@@ -31,7 +31,7 @@ assert.ok(seconds >= 4 && seconds <= 28 && width >= 960 && height * 2.4 === widt
 await mkdir(out, { recursive: true })
 const results = {}
 for (const id of alpine ? ['07-jungfrau', '08-romsdalen'] : worlds) {
-  const doc = JSON.parse(await readFile('worlds/' + id + '.json', 'utf8'))
+  const doc = JSON.parse(await readFile('examples/studio/worlds/' + id + '.json', 'utf8'))
   const bookmark = alpine ? doc.bookmarks[0].id : 'crest'
   const desert = id === '06-namib'
   const stream = await desktop(

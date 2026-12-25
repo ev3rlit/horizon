@@ -12,7 +12,7 @@ const initial = hash(await readFile(asar))
 const file = resolve(out, '추가 월드.json')
 const saved = resolve(out, '편집 완료.json')
 await rm(saved, { force: true })
-const w = JSON.parse(await readFile('worlds/02-solace.json', 'utf8'))
+const w = JSON.parse(await readFile('examples/studio/worlds/02-solace.json', 'utf8'))
 w.name = '해무 분지'
 w.seed = 1071
 w.terrain.relief = 1320

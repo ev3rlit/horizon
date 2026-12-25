@@ -24,8 +24,8 @@ await browserTest(async (browser, url) => {
   const report = await page.evaluate(
     async ({ gl, cycles }) => {
       const { ThreeRenderer } = await import('/src/three/renderer.ts')
-      const { Studio } = await import('/src/studio/controller.ts')
-      const { catalog } = await import('/src/host/catalog.ts')
+      const { Studio } = await import('/examples/studio/app/controller.ts')
+      const { catalog } = await import('/examples/studio/host/catalog.ts')
       const canvas = document.querySelector('canvas')
       canvas.style.cssText = 'width:100vw;height:100vh'
       // Track outstanding callbacks, not the cumulative number of RAF calls.

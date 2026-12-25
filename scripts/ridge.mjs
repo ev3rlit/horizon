@@ -35,7 +35,7 @@ for (const item of photos) {
   assert.match(item.serial, /^[a-z]+-\d\d$/)
   assert.match(item.file, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
   assert.match(item.licenseURL, /^https:\/\/creativecommons\.org\/licenses\/by(-sa)?\//)
-  const bytes = await readFile('assets/references/' + item.serial + '.jpg')
+  const bytes = await readFile('examples/studio/assets/references/' + item.serial + '.jpg')
   assert.equal(sha(bytes), item.sha256)
   item.image = 'data:image/jpeg;base64,' + bytes.toString('base64')
 }
@@ -116,7 +116,9 @@ for (const g of guides) {
   report.guides.push(summary)
 }
 const notices = (
-  await Promise.all(['worlds/relief/NOTICE.txt', 'assets/tundra/NOTICE.txt'].map(text))
+  await Promise.all(
+    ['examples/studio/worlds/relief/NOTICE.txt', 'examples/studio/assets/tundra/NOTICE.txt'].map(text),
+  )
 ).join('\n')
 const data = { sites: records, groups, photos, guides, notices }
 const script = (await load('fit.mjs')).replace(/^export /gm, '') + '\n' + (await load('page.js'))

@@ -22,7 +22,7 @@ import { checkPlayerModules } from './player-modules.mjs'
 import { launch } from './launch.mjs'
 
 const dir = process.env.OUT ?? 'artifacts/engine/hud'
-const source = parseWorld(await readFile('worlds/01-boreal.json', 'utf8'))
+const source = parseWorld(await readFile('examples/studio/worlds/01-boreal.json', 'utf8'))
 const replay = JSON.parse(await readFile('works/sunbreak.replay.json', 'utf8'))
 const recorded = defineWorld({ ...source, simulation: { ...source.simulation, inputs: replay } })
 const interrupted = defineWorld({
@@ -197,7 +197,7 @@ if (process.env.ASAR) {
         await probe(page, name, world, () =>
           page.goto(
             url +
-              '/player.html?world=01-boreal.json&paused=1&ui=weather' +
+              '/examples/studio/player.html?world=01-boreal.json&paused=1&ui=weather' +
               (name === 'sunbreak' ? '&replay=sunbreak' : '') +
               (process.env.GL ? '&gl' : ''),
           ),

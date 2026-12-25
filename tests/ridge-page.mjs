@@ -53,7 +53,7 @@ try {
     assert.equal(mark.id, 'ridge')
     assert.equal(mark.reference, serial)
     const site = report.sites.find((s) => s.site.endsWith(w.terrain.elevation.id))
-    const original = parseWorld(await readFile('worlds/' + site.site + '.json', 'utf8'))
+    const original = parseWorld(await readFile('examples/studio/worlds/' + site.site + '.json', 'utf8'))
     assert.deepEqual({ ...w, bookmarks: w.bookmarks.slice(1) }, original)
     const entry = { tag, site: site.site, sha: sha(text), stop: mark }
     audit.samples.push(entry)
@@ -169,7 +169,7 @@ try {
   })
   await $('error').waitFor()
   assert.equal(await $('photos').inputValue(), 'fold-01')
-  const local = await readFile('assets/references/shore-02.jpg')
+  const local = await readFile('examples/studio/assets/references/shore-02.jpg')
   await $('local').setInputFiles({ name: 'private-921.jpg', mimeType: 'image/jpeg', buffer: local })
   await page.waitForFunction(() => document.querySelector('#photoId').textContent === '내 사진')
   await $('offset').fill('42')

@@ -15,7 +15,7 @@ async function inspect(world) {
       n = 3,
       size = side / n,
       stored = size + 2
-    const input = 'worlds/' + world + '.json'
+    const input = 'examples/studio/worlds/' + world + '.json'
     const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
     const get = async (tiles) => {
       const out = join(dir, 'maps-' + tiles)
@@ -28,7 +28,7 @@ async function inspect(world) {
       assert.equal(manifest.worldSha256, sha(await readFile(input)))
       assert.deepEqual(
         await readFile(join(out, 'NOTICE.txt')),
-        await readFile('worlds/relief/NOTICE.txt'),
+        await readFile('examples/studio/worlds/relief/NOTICE.txt'),
       )
       return {
         manifest,

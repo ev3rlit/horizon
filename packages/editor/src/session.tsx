@@ -6,7 +6,7 @@ import type { SourceFile } from './host/files'
 import { projectDesk } from './model/imports'
 import { decode } from './host/source'
 import { defineWorld, type World } from '../../../src/engine/world'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import initial from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import { defineWorkspace } from './model/workspace'
 import { emptyNotes, type Desk } from './model/package'

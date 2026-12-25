@@ -10,8 +10,8 @@ import {
   replaceReadout,
   surfaceInspector,
 } from '../src/engine/inspection'
-import { selectionOffsets } from '../src/studio/declaration-file'
-import { reviewRows } from '../src/studio/inspect-rows'
+import { selectionOffsets } from '../examples/studio/app/declaration-file'
+import { reviewRows } from '../examples/studio/app/inspect-rows'
 
 const data = {
   lattice: {

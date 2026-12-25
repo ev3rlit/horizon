@@ -5,4 +5,4 @@ artifacts/
 .DS_Store
 
 # Locally transformed, licensed Quixel sources (npm run build:coast).
-/assets/coast/generated/
+/examples/studio/assets/coast/generated/

@@ -13,7 +13,7 @@ const args = process.argv.slice(2)
 const gl = args.includes('--gl')
 const mode = args.find((arg) => arg !== '--gl')?.slice(2) ?? 'matrix'
 const dir = 'artifacts/matterhorn/' + (gl ? 'webgl2/' : 'webgpu/') + mode
-const world = JSON.parse(await readFile('worlds/09-matterhorn.json'))
+const world = JSON.parse(await readFile('examples/studio/worlds/09-matterhorn.json'))
 const views = ['bank', 'overlook']
 const [width, height] = ['hero', 'film', 'bench-hd'].includes(mode)
   ? [1920, 1080]
@@ -255,7 +255,8 @@ await onLandscape({ width, height, gl }, async ({ page, load, system, device, er
       assert.equal(new Set(maps.map((a) => a[0])).size, expected, JSON.stringify(maps))
       assert.ok(
         maps.every(
-          ([path, x, y]) => path.startsWith('/assets/alpine/compact/') && Math.max(x, y) <= 512,
+          ([path, x, y]) =>
+            path.startsWith('/examples/studio/assets/alpine/compact/') && Math.max(x, y) <= 512,
         ),
       )
     }

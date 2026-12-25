@@ -11,7 +11,7 @@ import { PNG } from 'pngjs'
 export async function verifyExport(name, span, heading, fields, route) {
   const temp = await mkdtemp(join(tmpdir(), 'everlight-masks-'))
   try {
-    const input = 'worlds/' + name + '.json'
+    const input = 'examples/studio/worlds/' + name + '.json'
     const folder = join(temp, 'bake')
     const args = ['scripts/bake-masks.mjs', input, folder, '--span=' + span]
     const bake = () => execFileSync(process.execPath, args, { stdio: 'pipe' })
@@ -22,7 +22,10 @@ export async function verifyExport(name, span, heading, fields, route) {
     const source = await readFile(input)
     const meta = JSON.parse(await read('manifest.json'))
     assert.equal(meta.worldSha256, digest(source))
-    assert.deepEqual(await read('NOTICE.txt'), await readFile('worlds/relief/NOTICE.txt'))
+    assert.deepEqual(
+      await read('NOTICE.txt'),
+      await readFile('examples/studio/worlds/relief/NOTICE.txt'),
+    )
     const { side, channels, spacing } = meta
     assert.deepEqual([side, spacing, meta.heading], [384, span / 384, heading])
     const [x, , z] = JSON.parse(source).camera[0].eye

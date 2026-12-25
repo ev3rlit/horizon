@@ -1,7 +1,7 @@
 import { Worker } from 'node:worker_threads'
 import { counters, type Counters } from '../../../src/reference/integrator'
-import { stationIndex } from '../../../src/reference/polar/index'
-import type { Station } from '../../../src/reference/polar/instances'
+import { stationIndex } from '../../../examples/studio/polar-relay/reference/index'
+import type { Station } from '../../../examples/studio/polar-relay/reference/instances'
 import { renderer, type RenderOptions } from '../../../src/reference/render'
 
 type Task = {

@@ -1,7 +1,7 @@
 import { ThreeRenderer } from '../src/three/renderer'
 import { Runtime } from '../src/engine/index'
 import { generate } from '../src/host/worker'
-import { catalog } from '../src/host/catalog'
+import { catalog } from '../examples/studio/host/catalog'
 
 window.openCoast = async (limit) => {
   const canvas = document.querySelector('canvas')

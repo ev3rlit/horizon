@@ -7,7 +7,7 @@ import { stringify } from 'yaml'
 import { defineWorld } from '../../../src/engine/world.ts'
 import * as dsl from '../../../src/engine/composition/index.ts'
 import { ability,damage } from '../../../src/engine/gameplay/ability.ts'
-import boreal from '../../../worlds/01-boreal.json' with { type: 'json' }
+import boreal from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import { manifest, manifestName } from './forest-lab.mjs'
 
 const folder = process.argv[2]

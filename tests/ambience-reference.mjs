@@ -22,13 +22,13 @@ await browserTest(async (browser, url) => {
   ]) {
     const comparison = await page.evaluate(
       async ({ rate, water }) => {
-        const { makeAmbience } = await import('/src/player/ambience.ts')
-        const { wrapSamples } = await import('/src/player/sound-field.ts')
+        const { makeAmbience } = await import('/examples/studio/player/ambience.ts')
+        const { wrapSamples } = await import('/examples/studio/player/sound-field.ts')
         const length = Math.round(52.5 * rate)
         const start = 0.25,
           fade = 52,
           tail = 0.16
-        const paths = await (await fetch('/assets/field-audio/sources.json')).json()
+        const paths = await (await fetch('/examples/studio/assets/field-audio/sources.json')).json()
         const changes = Array.from({ length: 510 }, (_, i) => ({
           at: start + i / 10,
           wind: 0.37 + 0.23 * Math.sin(i * 0.171),
@@ -43,7 +43,9 @@ await browserTest(async (browser, url) => {
           mix.gain.value = 0
           mix.connect(ctx.destination)
           for (const key of water ? ['wind', 'water'] : ['wind']) {
-            const bytes = await (await fetch('/assets/field-audio/' + key + '.ogg')).arrayBuffer()
+            const bytes = await (
+              await fetch('/examples/studio/assets/field-audio/' + key + '.ogg')
+            ).arrayBuffer()
             const raw = await ctx.decodeAudioData(bytes)
             const cut = paths.find((row) => row.key === key).crossfade
             const loop = ctx.createBuffer(2, raw.length - Math.round(cut * rate), rate)

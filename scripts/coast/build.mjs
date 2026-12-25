@@ -14,7 +14,7 @@ import { packArchive, readDirectory, checkPayload } from '../../src/three/virtua
 
 const sources = JSON.parse(await readFile(new URL('sources.json', import.meta.url), 'utf-8'))
 const directory = process.env.MEGASCANS_DIR ?? join(homedir(), 'Downloads')
-const out = 'assets/coast/generated/'
+const out = 'examples/studio/assets/coast/generated/'
 const temp = await mkdtemp(join(tmpdir(), 'brimvik-'))
 const digest = (b) => createHash('sha256').update(b).digest('hex')
 const run = (args) =>

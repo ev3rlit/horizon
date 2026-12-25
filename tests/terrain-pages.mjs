@@ -42,7 +42,7 @@ await browserTest(async (browser, url) => {
         const { ThreeRenderer } = await import('/src/three/renderer.ts')
         const { Runtime, surfaceAt } = await import('/src/engine/index.ts')
         const { generate } = await import('/src/host/worker.ts')
-        const { catalog } = await import('/src/host/catalog.ts')
+        const { catalog } = await import('/examples/studio/host/catalog.ts')
         const canvas = document.querySelector('canvas')
         const gpu = await ThreeRenderer.create(canvas, gl, true)
         let field

@@ -69,7 +69,7 @@ const west = [
 ]
 const done = new Set()
 await mkdir(root, { recursive: true })
-const folder = wide ? 'worlds/relief/surround' : 'worlds/relief'
+const folder = wide ? 'examples/studio/worlds/relief/surround' : 'examples/studio/worlds/relief'
 await mkdir(folder, { recursive: true })
 if (selected.length) assert.ok(Object.hasOwn(tiles, selected[0]), '표고 자료 ID를 확인하세요.')
 for (const [site, { latitude, longitude, files }] of Object.entries(tiles)) {

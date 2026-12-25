@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Worker } from 'node:worker_threads'
 import { gunzipSync } from 'node:zlib'
-import { winterIndex, type Winter } from '../../../../src/level/trace'
-import { winterLight } from '../../../../src/level/lighting'
-import { views } from '../../../../src/level/views'
+import { winterIndex, type Winter } from '../../../../examples/studio/polar-relay/trace'
+import { winterLight } from '../../../../examples/studio/polar-relay/lighting'
+import { views } from '../../../../examples/studio/polar-relay/views'
 import { Film, sharedFilm } from '../../../../src/reference/film'
 import { counters } from '../../../../src/reference/integrator'
 import { renderer, type RenderOptions } from '../../../../src/reference/render'
@@ -15,7 +15,7 @@ export function winterHash() {
   return sha256(
     [
       sourceHash(),
-      sourceHash('src/reference/polar'),
+      sourceHash('examples/studio/polar-relay/reference'),
       ...[
         'archive',
         'cover',
@@ -27,7 +27,7 @@ export function winterHash() {
         'surface',
         'trace',
         'views',
-      ].map((n) => sha256(readFileSync('src/level/' + n + '.ts'))),
+      ].map((n) => sha256(readFileSync('examples/studio/polar-relay/' + n + '.ts'))),
       ...['trace.ts', 'worker.mjs', 'prepare.ts', 'winter.ts'].map((n) =>
         sha256(readFileSync(new URL(n, import.meta.url))),
       ),

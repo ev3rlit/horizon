@@ -475,7 +475,7 @@ run.dispose()
 
 ```sh
 everlight-inspect works/orchard.scenario.yaml --plugins=works/orchard.plugins.yaml --failures --rule='Harvest/Pear#0'
-everlight-inspect worlds/01-boreal.json --failures
+everlight-inspect examples/studio/worlds/01-boreal.json --failures
 everlight-inspect --schema=failures
 ```
 

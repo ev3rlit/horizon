@@ -12,7 +12,7 @@ import { parseWorld } from '../src/engine/world'
 import { compileGame, ref, type EngineIssue, type Output } from '../src/engine/composition'
 
 test('One memory screen drives committed contacts and cannot present a rejected or rolled back hit', () => {
-  const world = impact.attach(parseWorld(readFileSync('worlds/01-boreal.json', 'utf8')))
+  const world = impact.attach(parseWorld(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8')))
   const outputs: Output[] = [],
     errors: EngineIssue[] = []
   const run = compileGame(world.simulation!.game).create({
@@ -67,7 +67,7 @@ test('One memory screen drives committed contacts and cannot present a rejected 
 })
 
 test('HUD explains the same clean rejection that makes an agent choose a different action', () => {
-  const world = impact.attach(parseWorld(readFileSync('worlds/01-boreal.json', 'utf8')))
+  const world = impact.attach(parseWorld(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8')))
   const visual: Output[] = [],
     automatic: Output[] = []
   const player = impact.create({ onEmit: (o) => visual.push(o) })
@@ -116,7 +116,7 @@ test('HUD explains the same clean rejection that makes an agent choose a differe
 })
 
 test('Only a settled hit restarts the game-time reticle. Every view and replay retains the same physical hit and health', () => {
-  const world = parseWorld(readFileSync('worlds/01-boreal.json', 'utf8'))
+  const world = parseWorld(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
   const events: Output[] = []
   const { run, act } = impact.create({ onEmit: (o) => events.push(o) })
   const ui = new Screen({ game: impact.game })

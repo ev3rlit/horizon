@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { defineWorld } from '../../../src/engine/world'
-import original from '../../../worlds/01-boreal.json' with { type: 'json' }
+import original from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import sample from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import { Editor } from '../src/model/editor'
 import { allSheets, deckOf, scopeOf, visibleSheets, type TabCommand } from '../src/model/canvases'

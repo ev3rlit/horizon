@@ -19,7 +19,7 @@ import {
 import { defineWorld } from '../../../src/engine/world.js'
 import { project } from './sessions.js'
 import { cli } from './process.js'
-import sky from '../../../worlds/01-boreal.json' with { type: 'json' }
+import sky from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 
 const subject = ref('Ship', 'Fuel')
 const score = {

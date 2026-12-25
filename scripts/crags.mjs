@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { MeshoptSimplifier as simplify } from 'three/addons/libs/meshopt_simplifier.module.js'
-const root = 'assets/alpine/'
+const root = 'examples/studio/assets/alpine/'
 const sources = JSON.parse(await readFile(root + 'crags.json', 'utf8'))
 const hash = (data) => createHash('sha256').update(data).digest('hex')
 async function source(id, extension) {

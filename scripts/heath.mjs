@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 
-const root = 'assets/alpine/'
+const root = 'examples/studio/assets/alpine/'
 const manifest = JSON.parse(await readFile(root + 'heath.json', 'utf8'))
 const work = await mkdtemp(join(tmpdir(), 'everlight-heath-'))
 const clamp = (x) => Math.min(1, Math.max(0, x))

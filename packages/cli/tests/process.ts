@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 export const root = fileURLToPath(new URL('../../../', import.meta.url))
-export const entry = ['--import', 'tsx', 'packages/cli/src/main.ts']
+export const entry = ['--import', 'tsx', root + 'packages/cli/src/main.ts']
 export const expedition = 'works/expedition.compose.yaml'
 export const replay = 'works/expedition.replay.json'
 export const scout = [
@@ -18,9 +18,9 @@ export const scout = [
   '5.5s',
 ]
 
-export function processRun(args: string[], input?: string | Uint8Array, command = entry) {
+export function processRun(args: string[], input?: string | Uint8Array, command = entry, cwd = root) {
   const result = spawnSync(process.execPath, [...command, ...args], {
-    cwd: root,
+    cwd,
     input: input ?? '',
     encoding: 'utf8',
     timeout: 15000,

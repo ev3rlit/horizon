@@ -14,11 +14,13 @@ const { parseWorld, evaluate, timeline } = await import(
 )
 const output = join(root, 'artifacts/cli/worlds')
 await mkdir(output, { recursive: true })
-const files = (await readdir(join(root, 'worlds'))).filter((name) => /^\d+-.*\.json$/.test(name)).sort()
+const files = (await readdir(join(root, 'examples/studio/worlds')))
+  .filter((name) => /^\d+-.*\.json$/.test(name))
+  .sort()
 assert.ok(files.includes('01-boreal.json'))
 const results = []
 for (const file of files) {
-  const path = 'worlds/' + file
+  const path = 'examples/studio/worlds/' + file
   const world = parseWorld(await readFile(join(root, path), 'utf8'))
   const response = JSON.parse(
     execFileSync(

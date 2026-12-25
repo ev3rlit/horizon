@@ -1,16 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { visibilitySpans, submitCasters, submitView } from '../src/meridian/visibility'
-import { geometry, floorAt, allowed, views, stations, gates } from '../src/meridian/world'
-import { walkingSurface, groundGrid, submitGround } from '../src/meridian/ground'
-import { shadowCount, shadowSize, updateWindows } from '../src/meridian/shadow'
-import { orientProbe, probeOrigins } from '../src/meridian/reflections'
-import { atlasSide, receiverFootprints, receiverSamples } from '../src/meridian/bounce'
-import { bend, gauge, repeats, returnPath, rollingRadius, truckYaw } from '../src/meridian/tyre'
-import { windField, windMesh, windHeight } from '../src/meridian/windrows'
-import { folds, foldAngle, footingScale } from '../src/meridian/support'
-import { tourPose, tourSeconds } from '../src/meridian/tour'
-import { suitOcclusion } from '../src/meridian/suit-light'
+import { visibilitySpans, submitCasters, submitView } from '../examples/studio/meridian/visibility'
+import { geometry, floorAt, allowed, views, stations, gates } from '../examples/studio/meridian/world'
+import { walkingSurface, groundGrid, submitGround } from '../examples/studio/meridian/ground'
+import { shadowCount, shadowSize, updateWindows } from '../examples/studio/meridian/shadow'
+import { orientProbe, probeOrigins } from '../examples/studio/meridian/reflections'
+import { atlasSide, receiverFootprints, receiverSamples } from '../examples/studio/meridian/bounce'
+import {
+  bend,
+  gauge,
+  repeats,
+  returnPath,
+  rollingRadius,
+  truckYaw,
+} from '../examples/studio/meridian/tyre'
+import { windField, windMesh, windHeight } from '../examples/studio/meridian/windrows'
+import { folds, foldAngle, footingScale } from '../examples/studio/meridian/support'
+import { tourPose, tourSeconds } from '../examples/studio/meridian/tour'
+import { suitOcclusion } from '../examples/studio/meridian/suit-light'
 
 const mesh = geometry()
 

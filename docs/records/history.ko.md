@@ -41,7 +41,7 @@ examples/        엔진으로 만든 작품
 | 순서 | 할 일 | 상태 |
 | --- | --- | --- |
 | 1 | 에디터, CLI, Foxglove가 Studio에서 빌려 쓰던 코드를 분리한다. | 완료 |
-| 2 | Studio, Player, Walk, Meridian, Polar Relay, 지형 변형 실험실과 월드·에셋을 `examples/studio/`로 옮긴다. | 예정 |
+| 2 | Studio, Player, Walk, Meridian, Polar Relay, 지형 변형 실험실과 월드·에셋을 `examples/studio/`로 옮긴다. | 완료 |
 | 3 | 데모 전용 스크립트와 테스트, `package.json` 명령을 나눈다. | 예정 |
 | 4 | `REALTIME.md`, `GUIDE.md`, 최초 명세는 `examples/studio/docs/`로, `TODO.md`는 `docs/roadmap/`으로 옮기고 링크를 고친다. | 예정 |
 | 5 | `src/engine`과 남은 폴더를 `packages/`로 옮긴다. | 예정 |
@@ -49,6 +49,13 @@ examples/        엔진으로 만든 작품
 기존 렌더러 `src/three`와 월드 생성 워커 `src/host/worker.ts`는 에디터의 3D 화면이 새 렌더러를 쓸 때까지 남긴다.
 
 1단계에서는 에디터가 파일 읽기·내려받기와 편집 이력 코드를 직접 갖게 했다. [경계 검사](../../packages/editor/tests/boundary.mjs)가 에디터 없이도 나머지 저장소가 빌드되는지 확인하므로, Studio가 에디터의 코드를 가져다 쓰지 않는다.
+
+2단계에서 정한 내용은 다음과 같다.
+
+- `works/`에는 엔진 기능의 견본과 게임 데이터가 남고, 월드 11개의 원본(`00-rime.ts`–`10-brimvik.ts`)만 [`examples/studio/works/`](../../examples/studio/README.md#구성)로 옮겼다. 데모에 있던 순수 선언 셋은 CLI와 견본이 함께 쓰므로 [`works/polar-walk.ts`](../../works/polar-walk.ts), [`works/meridian.ts`](../../works/meridian.ts), [`works/footsteps.ts`](../../works/footsteps.ts)로 꺼냈다.
+- 배포 패키지 안의 위치는 그대로다. 견본 월드는 계속 `everlight-engine/worlds/*.json`으로 불러온다.
+- CLI의 `--world 01-boreal`은 프로젝트의 `worlds/`에서 찾는다. 저장소에서는 `--project examples/studio`를 함께 쓴다.
+- `src/three`는 `examples/studio/assets/`의 자료를 읽고, 에디터의 기본 문서는 `examples/studio/worlds/01-boreal.json`이다. 이 두 의존은 에디터가 새 렌더러를 쓸 때 함께 없앤다.
 
 ## 렌더링
 
@@ -92,12 +99,12 @@ examples/        엔진으로 만든 작품
 **결정.**
 
 - Studio는 렌더링 기술 데모 시기의 별도 명칭이며, 그 안의 작업은 레거시로 보관한다.
-- 지금은 Studio 전체를 [`examples/studio/`](#폴더-구조)로 옮겨 보관한다. 새 렌더링이 어느 정도 완성되면 프로젝트를 하나씩 꺼내 `examples/`의 독립된 예제로 만든다. 처음에는 렌더링이 완성될 때까지 옮기지 않기로 했으나, 엔진 코드와 섞여 헷갈리므로 보관 위치를 먼저 옮기기로 바꿨다.
+- Studio 전체를 [`examples/studio/`](../../examples/studio/README.md)에 옮겨 보관한다. 새 렌더링이 어느 정도 완성되면 프로젝트를 하나씩 꺼내 `examples/`의 독립된 예제로 만든다. 처음에는 렌더링이 완성될 때까지 옮기지 않기로 했으나, 엔진 코드와 섞여 헷갈리므로 보관 위치를 먼저 옮기기로 바꿨다.
 - 기존 Studio와의 하위 호환과 동작 호환은 무시한다. 새 설계를 기존 월드 스키마, `render.passes`와 화면 결과에 맞추지 않는다.
 
 **확인한 사실 (2026-12-25).**
 
-- [`packages/editor`](../../packages/editor/README.md)는 `src/studio`의 코드를 쓰지 않는다. 다만 에디터의 [3D 화면](../../packages/editor/src/host/view.ts)은 Studio와 같은 [ThreeRenderer](../../src/three/renderer.ts)를 쓴다.
+- [`packages/editor`](../../packages/editor/README.md)는 `examples/studio/app`의 코드를 쓰지 않는다. 다만 에디터의 [3D 화면](../../packages/editor/src/host/view.ts)은 Studio와 같은 [ThreeRenderer](../../src/three/renderer.ts)를 쓴다.
 - 일부 문서는 새 제작 환경도 Studio라고 부른다. 문맥에 따라 레거시 Studio와 지금의 에디터를 구분한다.
 
 **해석.** 호환성을 무시한다는 결정은 Studio를 두고 한 말이다. 지금의 에디터와 `examples/`의 게임은 언급되지 않았으므로 계속 동작하게 유지한다.
@@ -121,7 +128,7 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 
 2026-12-25에 제안서를 헌법과 코드에 대조한 결과다. 결정이 아니라 설계할 때 참고할 자료다.
 
-- **렌더링 경로가 다섯 개다.** Three.js [WebGPU 렌더러](../../src/three/renderer.ts)(WebGL 2 대체 경로 포함)와 [WebGL 장면 렌더러](../../packages/scene/src/scene.ts), 직접 작성한 [Polar Relay](../../src/level/renderer.ts), [Meridian](../../src/meridian/main.ts), [지형 변형 실험실](../../src/deformation-lab/render.ts)이다.
+- **렌더링 경로가 다섯 개다.** Three.js [WebGPU 렌더러](../../src/three/renderer.ts)(WebGL 2 대체 경로 포함)와 [WebGL 장면 렌더러](../../packages/scene/src/scene.ts), 직접 작성한 [Polar Relay](../../examples/studio/polar-relay/renderer.ts), [Meridian](../../examples/studio/meridian/main.ts), [지형 변형 실험실](../../examples/studio/deformation/render.ts)이다.
 - **렌더 그래프는 일부 작업만 관리한다.** [그래프](../../packages/scene/src/render-graph.ts)는 의존성, 순환, 자원 재사용을 다룬다. 그림자, 하늘, 반사와 구름 계산은 그래프 밖에서 실행된다. 하늘과 반사가 같은 텍스처를 덮어써 [구름이 사라진 사례](../guides/studies/rendering/sky-views.ko.md)가 있다.
 - **데모 전용 설정이 많다.** [월드 스키마](../../src/engine/world.ts)의 `render.passes`에 켜고 끄는 설정이 41개 있다. 기능 계약이 필요한 근거다.
 - **Field는 아직 2차원 스칼라 격자다.** [현재 Field](../../src/engine/field/scalar.ts)로는 바람 벡터나 3차원 밀도를 표현하지 못한다.

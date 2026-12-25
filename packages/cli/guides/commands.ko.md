@@ -203,7 +203,7 @@ printf 'version: 1\ncompose:\n  - use: ha' |
 
 ```sh
 mkdir -p basecamp/levels
-cp worlds/01-boreal.json basecamp/levels/boreal.json
+cp examples/studio/worlds/01-boreal.json basecamp/levels/boreal.json
 cp works/expedition.compose.yaml basecamp/walk.yaml
 cat > basecamp/everlight.project.json <<'JSON'
 {
@@ -471,7 +471,7 @@ node -e "require('node:assert/strict').equal(require('./backup.json').value.stat
 ## 선언 종류를 모를 때
 
 ```sh
-everlight validate source -f worlds/01-boreal.json
+everlight validate source -f examples/studio/worlds/01-boreal.json
 everlight preview source -f works/expedition.scenario.yaml --data works/data/catalog.json --at 5.5s --json
 everlight validate source -f works/expedition.compose.yaml --pass-through |
   everlight preview source --stdin --at 5s --read-only
@@ -2050,7 +2050,7 @@ node -e "require('node:assert/strict').deepEqual(require('./slope.json').value,
   {kind:'quantity',unit:'m',value:423.5})"
 ```
 
-- 기본 경로는 `worlds/relief/<id>.r16.gz`다. 다른 프로젝트 내부 디렉터리는 `--relief`로 지정한다. 자료 출처와 이용 조건은 원본의 `worlds/relief/NOTICE.txt`를 참고한다.
+- 기본 경로는 프로젝트의 `worlds/relief/<id>.r16.gz`다. 다른 프로젝트 내부 디렉터리는 `--relief`로 지정한다. 자료 출처와 이용 조건은 원본의 `examples/studio/worlds/relief/NOTICE.txt`를 참고한다.
 - 중앙 격자의 X와 Z 좌표(미터)를 유지한다. 결과는 침식 등 월드 가공 전의 고도다. 주변 지형은 읽지 않는다.
 - 각 축에서 2개 이상의 표본을 고른다. 세제곱 보간에 필요한 한 칸 여백까지 포함해 `(columns + 2) × (rows + 2)`가 65,536 이하여야 한다. 이웃 구역을 이어 읽으려면 한쪽의 마지막 열이나 행을 다음 구역의 시작으로 삼는다. 여백은 조회 범위에서 제외된다.
 
@@ -3493,7 +3493,7 @@ node -e "const a=require('node:assert/strict'),view=require('./pass.frame.json')
 ```
 
 - `--frame`은 0부터 시작한다. `--at`은 초나 기간이다. `--bookmark`는 저장한 카메라와 프레임을 함께 사용한다. 셋 중 하나만 지정하며 생략하면 첫 프레임을 읽는다. 연속 시각을 가장 가까운 프레임으로 표시하므로 마지막 프레임의 시간이 경로 끝을 넘으면 실제 끝 시각을 사용한다.
-- 저장소에서 `everlight get bookmarks --world 04-stokksnes --json`으로 목록을 보고 `everlight inspect bookmark still --world 04-stokksnes --json`으로 복원한다. 카메라 경로의 같은 번호와 다른 시점일 수 있다. 원래 선언을 추출하려면 `export bookmark still`을 쓴다.
+- 저장소에서 `everlight get bookmarks --world 04-stokksnes --project examples/studio --json`으로 목록을 보고 `everlight inspect bookmark still --world 04-stokksnes --project examples/studio --json`으로 복원한다. 카메라 경로의 같은 번호와 다른 시점일 수 있다. 원래 선언을 추출하려면 `export bookmark still`을 쓴다.
 - `--world 01-boreal`은 프로젝트의 `worlds/01-boreal.json`을 가리킨다. 다른 경로는 `--file`로, 전체 월드 JSON이나 YAML은 `--stdin`으로 읽을 수 있다.
 
 `run world`, `run project`, `simulate world`와 `test world|project`에도 같은 선택자를 쓸 수 있다. `run`은 실제 런타임에서 저장한 시점을 복원하고, `simulate`는 그 시각의 게임과 카메라를 계산한다. `test`는 그 시각까지 재생을 검증한다. `--against`를 쓸 때는 목표에서 시각을 읽으므로 시점을 따로 지정할 수 없다.
@@ -3580,7 +3580,7 @@ node -e "require('node:assert/strict').deepEqual(
 ## Boreal 변경안 확정하기
 
 ```sh
-cp worlds/01-boreal.json boreal.json
+cp examples/studio/worlds/01-boreal.json boreal.json
 everlight diff feature east-guard height 510m -f boreal.json
 everlight plan -f examples/boreal.edit.yaml --pass-through > spire.plan.json
 everlight apply -f spire.plan.json --dry-run --read-only --json
@@ -3589,7 +3589,7 @@ everlight inspect feature east-guard -f boreal.json --json
 everlight inspect feature west-guard -f boreal.json --json
 ```
 
-동쪽은 510 m, 서쪽은 470 m다. `apply`를 같은 변경안으로 반복하면 `revision.conflict`다. 새 계획을 받아 바뀐 부분을 다시 검토한다. `--world 01-boreal`은 `worlds/01-boreal.json`을 가리킨다. `-f boreal.json`과는 다른 파일이다. `set feature`로 바로 수정할 때도 `--expected-revision`이 필요하다. 길이는 `m`, 각도는 `deg`, 구획·구간 수는 단위 없는 정수를 사용한다.
+동쪽은 510 m, 서쪽은 470 m다. `apply`를 같은 변경안으로 반복하면 `revision.conflict`다. 새 계획을 받아 바뀐 부분을 다시 검토한다. `--world 01-boreal`은 프로젝트의 `worlds/01-boreal.json`을 가리킨다. `-f boreal.json`과는 다른 파일이다. `set feature`로 바로 수정할 때도 `--expected-revision`이 필요하다. 길이는 `m`, 각도는 `deg`, 구획·구간 수는 단위 없는 정수를 사용한다.
 
 ### 여러 속성을 함께 바꾸고 되돌리기
 

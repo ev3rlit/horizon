@@ -10,7 +10,7 @@ const out = resolve(process.env.OUT ?? 'artifacts/alpine-studio')
 await mkdir(out, { recursive: true })
 const results = {}
 for (const [j, id] of sites.entries()) {
-  const original = parseWorld(await readFile('worlds/' + id + '.json', 'utf8'))
+  const original = parseWorld(await readFile('examples/studio/worlds/' + id + '.json', 'utf8'))
   const desired = structuredClone(original)
   const file = (s) => resolve(out, id + '-' + s)
   const save = file('edit.json')

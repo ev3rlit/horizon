@@ -17,7 +17,7 @@ import {
   above,
   guard,
 } from '../../../src/engine/composition/dsl'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import reference from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 
 export const createEditor = () => {

@@ -31,7 +31,7 @@ const value = (r) => {
   if (!r.ok) assert.fail(JSON.stringify(r.error))
   return r.value
 }
-const audio = (name) => 'assets/field-audio/' + name + '.ogg'
+const audio = (name) => 'examples/studio/assets/field-audio/' + name + '.ogg'
 const ffmpeg = (args, input) =>
   execFileSync('ffmpeg', ['-hide_banner', '-v', 'error', '-nostdin', ...args], {
     input,

@@ -13,8 +13,8 @@ import { readDirectory, checkPayload } from '../src/three/virtual/packed'
 import { indexedScan } from '../src/three/virtual/indexed'
 import { materialKey, sceneKey } from '../src/three/scene-key'
 
-const coast = parseWorld(readFileSync('worlds/10-brimvik.json', 'utf8'))
-const assets = 'assets/coast/generated/'
+const coast = parseWorld(readFileSync('examples/studio/worlds/10-brimvik.json', 'utf8'))
+const assets = 'examples/studio/assets/coast/generated/'
 
 test('The coast profile requires the sea, disallows unrelated layers and isolates the comparison switches', () => {
   const copy = structuredClone(coast)

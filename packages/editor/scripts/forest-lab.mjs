@@ -19,7 +19,9 @@ export const manifest = {
 
 // Only create new directories. A repeated invocation must never overwrite a user's project.
 export async function createForestLab(directory) {
-  const source = await readFile(new URL('../../../worlds/01-boreal.json', import.meta.url))
+  const source = await readFile(
+    new URL('../../../examples/studio/worlds/01-boreal.json', import.meta.url),
+  )
   const world = JSON.parse(source)
   const root = directory ? resolve(directory) : await mkdtemp(join(tmpdir(), 'forest-lab-'))
   if (directory) await mkdir(root)

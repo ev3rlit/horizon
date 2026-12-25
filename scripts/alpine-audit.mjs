@@ -191,7 +191,8 @@ export async function auditReport(root) {
     pairs = 0
   for (const [id, world] of Object.entries(evidence.worlds)) {
     assert.match(id, /^[a-z0-9-]+$/)
-    const file = (id === 'rainline' ? 'docs/references/worlds/' : 'worlds/') + id + '.json'
+    const file =
+      (id === 'rainline' ? 'docs/references/worlds/' : 'examples/studio/worlds/') + id + '.json'
     assert.equal(file, world.document)
     assert.equal(hash(await readFile(file)), world.sha256, file)
     if (report.worlds[id]) assert.equal(report.worlds[id].sha256, world.sha256, file)

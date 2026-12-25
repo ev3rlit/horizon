@@ -217,7 +217,7 @@ npm --prefix packages/cli run bench
 npm --prefix packages/cli run bench:authoring
 ```
 
-`test:survey`는 `worlds/relief`의 중앙 표고 격자마다 모서리 두 구역과 최고점 부근의 이웃 구역 두 개를 내보낸다. 표본 위치는 압축을 푼 원시 값과, 표본 사이는 전체 격자의 `readElevation` 결과와 비교한다. 공통 경계와 범위 오류도 검사한다. 이어서 각 지형의 위치 신호를 60 Hz 물체의 지면 입력에 연결한다. 처음 착지한 뒤 지면이 낮아져 다시 떨어질 때의 접촉 시각과 속력, 도중에 저장한 상태로 재개한 결과, 지면이 다시 오를 때 중복 출력이 없는지 확인한다. 결과를 `artifacts/cli/elevation-survey.json`에 남긴다.
+`test:survey`는 `examples/studio/worlds/relief`의 중앙 표고 격자마다 모서리 두 구역과 최고점 부근의 이웃 구역 두 개를 내보낸다. 표본 위치는 압축을 푼 원시 값과, 표본 사이는 전체 격자의 `readElevation` 결과와 비교한다. 공통 경계와 범위 오류도 검사한다. 이어서 각 지형의 위치 신호를 60 Hz 물체의 지면 입력에 연결한다. 처음 착지한 뒤 지면이 낮아져 다시 떨어질 때의 접촉 시각과 속력, 도중에 저장한 상태로 재개한 결과, 지면이 다시 오를 때 중복 출력이 없는지 확인한다. 결과를 `artifacts/cli/elevation-survey.json`에 남긴다.
 
 `test:passage`는 Polar Relay 오프라인 배치가 있을 때 실행하는 별도 검사다. `npm --prefix packages/cli run test:passage`는 `artifacts/engine/relay-page`의 `level.html`에 든 JSON과 `level.json`을 읽는다. 다른 사본은 `-- /절대/경로`로 지정한다. 코어의 `polarPassage`에서 얻은 컨트롤러로 목표 512개를 따라가며 직접 이동과 결과를 비교한다. 별도로 배치한 물체의 모서리에서 경계를 구해 접촉과 구간 전체의 최소 간격을 검사한다. 출력한 `artifacts/cli/passage-*` 폴더에는 `visitor.controller.json`, `deck.waypoints.json`, `report.json`이 남는다. 해당 폴더에서 `everlight simulate controller -f visitor.controller.json --input deck.waypoints.json --emit contacts --json`으로 접촉을 재확인할 수 있다.
 

@@ -67,7 +67,7 @@ function relativeTo(files: Diagnostic[], dir: string) {
 test('world validation, replay and test identify the right nested document without changing it', async (t) => {
   const { dir, call } = await project(t)
   const path = join(dir, 'world.json')
-  const base = JSON.parse(await readFile(root + 'worlds/01-boreal.json', 'utf8'))
+  const base = JSON.parse(await readFile(root + 'examples/studio/worlds/01-boreal.json', 'utf8'))
   const nested = game(entity('Radio', component('battery', 5), when(at(seconds(1)), fail('radio.dark'))))
   const text = JSON.stringify({ ...base, simulation: { game: nested, bindings: [] } }, null, 2)
   await writeFile(path, text)

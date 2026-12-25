@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
 const desert = process.argv.includes('--desert')
-const root = desert ? 'assets/desert/' : 'assets/tundra/'
+const root = desert ? 'examples/studio/assets/desert/' : 'examples/studio/assets/tundra/'
 const ffmpeg = (input, args) =>
   execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', ...args], {
     input,

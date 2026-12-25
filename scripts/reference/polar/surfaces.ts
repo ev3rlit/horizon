@@ -1,7 +1,7 @@
 // Display study for framing only. All grain, scuffs and panel joints use
 // world-space metres so a second camera sees the same surface details.
 // These values never enter the path tracer, its linear passes or the audit.
-import type { Finish } from '../../../src/reference/polar/instances'
+import type { Finish } from '../../../examples/studio/polar-relay/reference/instances'
 import type { Vec } from '../../../src/reference/math'
 
 export const clamp = (v: number) => Math.max(0, Math.min(1, v))

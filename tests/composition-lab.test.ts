@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DeformationField, type SurfaceContact } from '#deformation'
-import { instruments } from '../src/deformation-lab/composition'
+import { instruments } from '../examples/studio/deformation/composition'
 import { brushes, cellSize, contactLab } from '../works/contacts'
 import { openCatalogs } from '../src/engine/game-data'
 import catalog from '../works/data/catalog.json' with { type: 'json' }

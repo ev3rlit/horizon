@@ -6,7 +6,7 @@ import { compare, measureRGB } from './pixels.mjs'
 const gl = process.argv.includes('--gl')
 const dir = 'artifacts/materials/' + (gl ? 'webgl' : 'webgpu')
 await mkdir(dir, { recursive: true })
-const world = JSON.parse(await readFile('worlds/08-romsdalen.json', 'utf8'))
+const world = JSON.parse(await readFile('examples/studio/worlds/08-romsdalen.json', 'utf8'))
 delete world.meadows
 world.terrain.cover = 0
 world.terrain.elevation.alpine.turfDepth = 0

@@ -112,7 +112,12 @@ test('explicit source identifiers come from engine declarations and local sessio
   const { dir, call, create, content } = await project(t)
   assert.deepEqual(complete('inspect', 'ent', '-f', expedition, 'Sc'), ['Scout'])
   assert.deepEqual(complete('explain', 'component', '--file=' + expedition, 'Scout.sp'), ['Scout.speed'])
-  assert.deepEqual(complete('inspect', 'feature', '--world', '01-boreal', 'east'), ['east-guard'])
+  // Bare world names resolve inside the project the shell is in.
+  const bare = ['complete', '--', 'inspect', 'feature', '--world', '01-boreal', 'east']
+  assert.equal(
+    processRun(bare, undefined, undefined, join(root, 'examples/studio')).stdout,
+    'east-guard\n',
+  )
   assert.deepEqual(complete('inspect', 'entity', '--stdin', ''), [])
   assert.deepEqual(complete('inspect', 'entity', '-f', 'missing.yaml', 'S'), [])
   assert.deepEqual(complete('inspect', 'entity', '-f', '-', ''), [])
@@ -159,7 +164,7 @@ test('the Bash and Zsh scripts preserve argument boundaries without evaluating s
           PATH: dir + ':' + process.env.PATH,
           NODE: process.execPath,
           TSX: import.meta.resolve('tsx'),
-          ENTRY: root + entry.at(-1),
+          ENTRY: entry.at(-1),
           SOURCE: file,
         },
         timeout: 15000,

@@ -18,7 +18,7 @@ from rasterio.transform import from_bounds, from_origin
 from rasterio.warp import reproject, Resampling
 
 ROOT = Path('artifacts/relief')
-ASSETS = Path('assets/alpine')
+ASSETS = Path('examples/studio/assets/alpine')
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('site', choices=['jungfrau', 'romsdalen'])
 SITE = parser.parse_args().site
@@ -107,7 +107,7 @@ def mesh(base, h, transform):
     y = broad + (fine-broad) * t*t * (3-2*t)
     assert y.min() > (-40 if not SWISS else 0) and y.max() < 4300
     packed = np.rint((y + 1024)*8).astype('<u2').tobytes()
-    out = Path(f'worlds/relief/{SITE}.r16.gz')
+    out = Path(f'examples/studio/worlds/relief/{SITE}.r16.gz')
     out.write_bytes(gzip.compress(packed, compresslevel=9, mtime=0))
     print(out, 'm', y.min(), y.max(), 'raw', sha256(packed).hexdigest())
 

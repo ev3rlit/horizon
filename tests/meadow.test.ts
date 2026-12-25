@@ -16,7 +16,7 @@ import { footprints } from '../src/three/occlusion'
 import { stems } from '../src/three/foliage'
 const flat = { positions: new Float32Array([-400, 2, -400, 400, 2, -400, -400, 2, 400, 400, 2, 400]) }
 function fixture(): World {
-  const w = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
+  const w = parseWorld(readFileSync('examples/studio/worlds/03-krossa.json', 'utf8'))
   for (const field of w.meadows ?? []) field.count = 80
   for (const field of w.rocks ?? []) {
     field.count = 20
@@ -55,7 +55,7 @@ test('Grass placement is reproducible, submerged roots are excluded, IDs survive
   assert.throws(() => parseWorld(JSON.stringify(world)), /중복/)
 })
 test('Dune thinning affects only windward plants, preserving survivor IDs and other batches', () => {
-  const world = parseWorld(readFileSync('worlds/04-stokksnes.json', 'utf8'))
+  const world = parseWorld(readFileSync('examples/studio/worlds/04-stokksnes.json', 'utf8'))
   const dunes = world.terrain.elevation!.dunes!
   dunes.heading = 90
   const patch = world.meadows![0]

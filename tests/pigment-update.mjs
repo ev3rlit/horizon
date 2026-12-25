@@ -52,7 +52,7 @@ await browserTest(async (browser, url) => {
     return renderer.device
   }, process.env.GL === '1')
   for (const [id, frame, edits] of cases) {
-    const doc = parseWorld(await readFile('worlds/' + id + '.json', 'utf8'))
+    const doc = parseWorld(await readFile('examples/studio/worlds/' + id + '.json', 'utf8'))
     const capture = async (label, edit) => {
       const stats = await page.evaluate(
         async ({ source, frame, edit }) => {

@@ -2,11 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parseWorld } from '../src/engine/world'
-import { rebaseDraft } from '../src/studio/drafts'
+import { rebaseDraft } from '../examples/studio/app/drafts'
 
-const source = readFileSync('worlds/01-boreal.json', 'utf8')
+const source = readFileSync('examples/studio/worlds/01-boreal.json', 'utf8')
 test('Changing a file while adjusting the current preserves both edits, and deletion reports a conflict', () => {
-  const source = readFileSync('worlds/03-krossa.json', 'utf8')
+  const source = readFileSync('examples/studio/worlds/03-krossa.json', 'utf8')
   const document = parseWorld(source),
     file = parseWorld(source)
   document.water!.current!.heading = 58
@@ -20,7 +20,7 @@ test('Changing a file while adjusting the current preserves both edits, and dele
   assert.deepEqual(missing.world.water, document.water)
 })
 test('Live outcrop, survey and dune edits merge independently down to individual fields', () => {
-  const source = readFileSync('worlds/05-landmannalaugar.json', 'utf8')
+  const source = readFileSync('examples/studio/worlds/05-landmannalaugar.json', 'utf8')
   const document = parseWorld(source)
   const disk = parseWorld(source)
   document.terrain.strata!.dip = -4
@@ -39,7 +39,7 @@ test('Live outcrop, survey and dune edits merge independently down to individual
   assert.deepEqual(clash.conflicts, ['terrain.elevation.focus', 'terrain.strata.dip'])
   assert.deepEqual(clash.world.terrain.elevation!.focus, [-33, 75])
   assert.equal(clash.world.terrain.strata!.dip, -4)
-  const coast = readFileSync('worlds/04-stokksnes.json', 'utf8')
+  const coast = readFileSync('examples/studio/worlds/04-stokksnes.json', 'utf8')
   const local = parseWorld(coast),
     update = parseWorld(coast)
   local.terrain.elevation!.dunes!.height = 0.27
@@ -103,7 +103,7 @@ test('Clean tracks follow disk and invalid files never mutate a valid draft', ()
   assert.deepEqual(rebaseDraft(draft, JSON.stringify(disk)).world.camera, disk.camera)
 })
 
-import { History } from '../src/studio/history'
+import { History } from '../examples/studio/app/history'
 test('History coalesces a drag, keeps a bounded cursor and discards divergent redo branches', () => {
   const history = new History()
   const doc = parseWorld(source)

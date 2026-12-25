@@ -84,7 +84,7 @@ await browserTest(async (browser, url) => {
           const { ThreeRenderer } = await import('/src/three/renderer.ts')
           const { Runtime } = await import('/src/engine/index.ts')
           const { generate } = await import('/src/host/worker.ts')
-          const { catalog } = await import('/src/host/catalog.ts')
+          const { catalog } = await import('/examples/studio/host/catalog.ts')
           const canvas = document.querySelector('canvas')
           const gpu = await ThreeRenderer.create(canvas, gl, true)
           console.log('[coast]', mode, gpu.device.api)
@@ -139,7 +139,9 @@ await browserTest(async (browser, url) => {
       if (!software) assert.equal(init.device.software, false)
       const bare = init.render.coast?.outcrops === false
       const clay = init.render.coast?.surfaces === 'clay'
-      const maps = init.maps.filter(([key]) => key.startsWith('/assets/coast/generated/'))
+      const maps = init.maps.filter(([key]) =>
+        key.startsWith('/examples/studio/assets/coast/generated/'),
+      )
       if (!allowProxy)
         assert.equal(maps.length, clay ? 0 : bare ? 9 : 24, 'Check the local Megascans build')
       if (mode.startsWith('low')) assert.ok(maps.every(([, x, y]) => Math.max(x, y) <= 256))

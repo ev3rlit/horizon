@@ -167,7 +167,7 @@ run.dispose()
 - `verticalBody`의 위쪽이 양수다. 각 단계의 중력 크기 `g`는 0 이상이고 `accepts` 범위 안에 있어야 한다. 스텝 `dt`는 주기 구간을 횟수로 나눈 값이다. 한 단계 동안 가속도가 일정하다고 보고 `높이 + 속도 × dt − g × dt² / 2`, `속도 − g × dt`를 함께 반영한다. 지면을 지정하지 않으면 높이가 음수가 되어도 계속 낙하한다. 공기 저항은 계산하지 않는다.
 - 동시각에는 신호를 읽고 물리 스텝을 처리한 뒤 녹화 입력을 받는다. 첫 측정 전의 진폭은 0이다. 신호가 연결되면 첫 틱에서 중력의 초기값이 변환값으로 갱신된다. 위의 예제는 0.5초씩 차례로 2와 11 m/s²를 적용한다.
 
-저장소에서 FFmpeg와 FFprobe가 있는 환경으로 `npm run test:domains:audio`를 실행하면 기존 `assets/field-audio/water.ogg`와 `wind.ogg`를 사용한다. 0.1초별 실효값을 FFmpeg `astats`와 대조하고, 60 Hz 자유 낙하의 최종 위치와 속도, 임의 크기 입력, 중간 복원 및 CLI 재생을 비교한다. `artifacts/audio-motion`에 신호 선언, 두 입력 기록과 비교 결과를 남긴다.
+저장소에서 FFmpeg와 FFprobe가 있는 환경으로 `npm run test:domains:audio`를 실행하면 기존 `examples/studio/assets/field-audio/water.ogg`와 `wind.ogg`를 사용한다. 0.1초별 실효값을 FFmpeg `astats`와 대조하고, 60 Hz 자유 낙하의 최종 위치와 속도, 임의 크기 입력, 중간 복원 및 CLI 재생을 비교한다. `artifacts/audio-motion`에 신호 선언, 두 입력 기록과 비교 결과를 남긴다.
 
 ## 지면에 착지하고 속도를 내보내기
 

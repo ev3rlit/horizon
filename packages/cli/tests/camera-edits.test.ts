@@ -12,7 +12,7 @@ import { localEnvironment } from '../src/node.js'
 import { root, processRun } from './process.js'
 import { project, pin } from './sessions.js'
 
-const original = readFileSync(root + 'worlds/01-boreal.json', 'utf8')
+const original = readFileSync(root + 'examples/studio/worlds/01-boreal.json', 'utf8')
 const base = parseWorld(original)
 const pose = {
   eye: [50, 60, 70] as [number, number, number],

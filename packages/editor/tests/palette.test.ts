@@ -7,7 +7,7 @@ import { quickChoices, splitCommand } from '../src/model/palette'
 import { deckOf, displayDeck } from '../src/model/canvases'
 import { baseOf } from '../src/model/commands'
 import sample from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 const setup = () => new Editor(defineWorkspace(sample), defineWorld(source), async () => {})
 test('compact and maximized views project visible tabs without modifying the saved split', () => {
   const e = setup()

@@ -66,7 +66,7 @@ console.log(terrainProbe(terrain, x, z))
 
 기본 경로는 721개 표본, 최소 지면 간격 5.679 m입니다. `terrainProbe`는 해당 지형 삼각형의 세 꼭짓점, 지면 높이 `bed`, 면 경사 `slope`(도), 수평 최장 변 `span`(m)을 반환합니다. 높이만 필요하면 `surfaceAt(terrain, x, z)`를 씁니다. 로드가 완료된 런타임에서는 `runtime.terrain.probe(x,z)`, `bed(x,z)`, `floor(x,z)`로 현재 지형을 조회할 수 있습니다. `floor`는 물과 지면 중 높은 쪽을 선택합니다. 월드를 교체한 뒤에는 새 `runtime.terrain`을 사용하세요.
 
-데스크톱의 촬영 위치 이동과 같은 동작은 `runtime.placeCamera(x, z, 1.7)`로 시작합니다. 적용 후 `runtime.draw()`를 호출합니다. 표고 범위는 두 축 각각 ±16,000 m입니다. 자료 배포에는 패키지의 `worlds/relief/NOTICE.txt`를 포함해 출처와 가공 고지를 유지해야 합니다.
+데스크톱의 촬영 위치 이동과 같은 동작은 `runtime.placeCamera(x, z, 1.7)`로 시작합니다. 적용 후 `runtime.draw()`를 호출합니다. 표고 범위는 두 축 각각 ±16,000 m입니다. 자료 배포에는 패키지의 `examples/studio/worlds/relief/NOTICE.txt`를 포함해 출처와 가공 고지를 유지해야 합니다.
 
 ### 카메라 투영
 

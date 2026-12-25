@@ -8,10 +8,10 @@
 
 | 확인한 코드 | 첫 변경에서 지킬 조건 |
 | --- | --- |
-| [Studio 진입점](../../../src/studio/main.tsx)과 [Viewport](../../../src/host/viewport.ts) | 부모 배치가 달라져도 캔버스와 GPU 장치, 입력 리스너, 프레임 루프를 중복 생성하지 않는다. |
-| [Studio의 선택과 편집](../../../src/studio/controller.ts)과 [인스펙터](../../../src/studio/Inspector.tsx) | 현재 생성 패널은 한 개의 `selection`에서 읽기와 쓰기 대상을 찾는다. 고정 인스펙터는 선택이 바뀌어도 처음 연 대상을 읽고 수정해야 한다. |
-| [숫자 입력](../../../src/studio/Numeric.tsx)과 [편집 초안](../../../src/studio/drafts.ts) | 편집 시작 시 문서와 대상 ID, 속성을 묶어 둔다. 지연된 입력이 다른 대상에 적용되는지 검사한다. |
-| [이력](../../../src/studio/history.ts)과 [월드 적용](../../../src/engine/runtime.ts) | 게임 문서 이력을 보존한다. 작업 공간만 변경할 때는 월드를 다시 불러오거나 게임 이력을 추가하지 않는다. |
+| [Studio 진입점](../../../examples/studio/app/main.tsx)과 [Viewport](../../../examples/studio/host/viewport.ts) | 부모 배치가 달라져도 캔버스와 GPU 장치, 입력 리스너, 프레임 루프를 중복 생성하지 않는다. |
+| [Studio의 선택과 편집](../../../examples/studio/app/controller.ts)과 [인스펙터](../../../examples/studio/app/Inspector.tsx) | 현재 생성 패널은 한 개의 `selection`에서 읽기와 쓰기 대상을 찾는다. 고정 인스펙터는 선택이 바뀌어도 처음 연 대상을 읽고 수정해야 한다. |
+| [숫자 입력](../../../examples/studio/app/Numeric.tsx)과 [편집 초안](../../../examples/studio/app/drafts.ts) | 편집 시작 시 문서와 대상 ID, 속성을 묶어 둔다. 지연된 입력이 다른 대상에 적용되는지 검사한다. |
+| [이력](../../../examples/studio/app/history.ts)과 [월드 적용](../../../src/engine/runtime.ts) | 게임 문서 이력을 보존한다. 작업 공간만 변경할 때는 월드를 다시 불러오거나 게임 이력을 추가하지 않는다. |
 
 ## 첫 개발 과제
 
@@ -25,7 +25,7 @@
 
 ### 2. 실제 화면에서 두 대상을 편집
 
-[01-boreal](../../../worlds/01-boreal.json)의 사본을 연다. 원본의 두 첨탑 높이는 각각 470 m다. `pinned`는 `east-guard`를 고정하고 `following`은 뷰포트의 `scene` 선택을 구독한다.
+[01-boreal](../../../examples/studio/worlds/01-boreal.json)의 사본을 연다. 원본의 두 첨탑 높이는 각각 470 m다. `pinned`는 `east-guard`를 고정하고 `following`은 뷰포트의 `scene` 선택을 구독한다.
 
 | 사용자 동작 | 외부에서 확인할 결과 |
 | --- | --- |

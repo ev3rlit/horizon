@@ -8,7 +8,7 @@ const output = 'artifacts/terrain-atlas'
 const dir = join(output, 'photos')
 const flags = new Set(process.argv.slice(2))
 const cache = process.env.COMMONS_CACHE
-const library = flags.has('--fetch') ? dir : 'assets/references'
+const library = flags.has('--fetch') ? dir : 'examples/studio/assets/references'
 const hash = (bytes, format = 'hex') => createHash('sha256').update(bytes).digest(format)
 const records = new Set()
 const credits = [

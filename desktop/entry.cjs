@@ -7,7 +7,7 @@ function entry(args, packaged) {
   const editor = args.includes('--editor')
   const player = args.includes('--player')
   if (editor && player) throw new Error('--editor와 --player 중 하나를 선택하세요.')
-  const root = path.resolve(__dirname, '..', editor ? 'packages/editor' : '.')
+  const root = path.resolve(__dirname, '..', editor ? 'packages/editor' : 'examples/studio')
   const mode = editor ? 'editor' : player ? 'player' : 'studio'
   const page = player ? 'player.html' : 'index.html'
   const dev = !packaged && args.includes('--everlight-dev')
@@ -16,7 +16,7 @@ function entry(args, packaged) {
   if (!/^[1-9]\d{0,4}$/.test(port) || Number(port) > 65535)
     throw new Error('에디터 개발 포트는 1~65535 정수여야 합니다.')
   const location = dev
-    ? new URL('http://127.0.0.1:' + port + '/' + page)
+    ? new URL('http://127.0.0.1:' + port + '/' + (editor ? '' : 'examples/studio/') + page)
     : pathToFileURL(path.join(root, 'dist', page))
   return { mode, port: Number(port), configFile: path.join(root, 'vite.config.ts'), location }
 }

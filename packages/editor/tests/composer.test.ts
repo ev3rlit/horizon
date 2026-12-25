@@ -9,7 +9,7 @@ import { entityTarget } from '../src/panels/game-tools'
 import { runButton, readControl } from '../src/panels/interaction'
 import { defineWorld } from '../../../src/engine/world'
 import * as dsl from '../../../src/engine/composition/dsl'
-import world from '../../../worlds/01-boreal.json' with { type: 'json' }
+import world from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import layout from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 const setup = () => {
   const unit = (id: string) =>

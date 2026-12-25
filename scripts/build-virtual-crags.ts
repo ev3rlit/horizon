@@ -14,7 +14,7 @@ import {
 } from '../src/three/virtual/archive'
 
 await Promise.all([mesh.ready, simplify.ready])
-const source = Uint8Array.from(await readFile('assets/alpine/crags.bin'))
+const source = Uint8Array.from(await readFile('examples/studio/assets/alpine/crags.bin'))
 const scans = readCrags(source.buffer)
 const manifest: Archive = { version: 1, source: checksum(source), bytes: 0, pages: [], variants: [] }
 const body: Uint8Array[] = []
@@ -172,7 +172,7 @@ for (const id of order) {
   manifest.bytes += page.size
 }
 validateArchive(manifest, source)
-const out = 'assets/alpine/crags.vg'
+const out = 'examples/studio/assets/alpine/crags.vg'
 const bin = Buffer.concat(order.map((i) => body[i]))
 const table = JSON.stringify(manifest) + '\n'
 if (process.argv.includes('--check')) {

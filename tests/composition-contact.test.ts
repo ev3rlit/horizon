@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { compileGame, ref, type Output } from '../src/engine/composition'
-import { meridian } from '../src/meridian/composition'
-import { metalFloorAt, walkingSurface } from '../src/meridian/ground'
-import { winterGait } from '../src/level/composition'
-import { speed } from '../src/level/walk'
+import { meridian } from '../works/meridian'
+import { metalFloorAt, walkingSurface } from '../examples/studio/meridian/ground'
+import { winterGait } from '../works/polar-walk'
+import { speed } from '../examples/studio/polar-relay/walk'
 import { gameFeatures } from '../works/library'
 
 test('One contact system separates imprint, material sound and metal for all Meridian surfaces', () => {

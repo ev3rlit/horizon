@@ -5,7 +5,7 @@ import { build } from 'esbuild'
 import { execFileSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve, posix } from 'node:path'
+import { dirname, join, posix, resolve } from 'node:path'
 
 // Pack a library with no dependency on a desktop shell or graphics API.
 const manifest = JSON.parse(await readFile('package.json', 'utf8'))
@@ -28,8 +28,8 @@ try {
     },
   }
   await writeFile(join(root, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
-  for (const dir of ['dist/core', 'src/engine', 'worlds'])
-    await cp(dir, join(root, dir), { recursive: true })
+  for (const dir of ['dist/core', 'src/engine']) await cp(dir, join(root, dir), { recursive: true })
+  await cp('examples/studio/worlds', join(root, 'worlds'), { recursive: true })
   // Standalone renderer projects can have their own dependencies and caches.
   // Ship just the headless entry points supported by this package.
   for (const file of [
@@ -43,8 +43,12 @@ try {
     'multi-world-runtime/room.runtime.json',
     'multi-world-runtime/room.requests.json',
     'multi-world-runtime/damage.tests.yaml',
-  ])
-    await cp(join('examples', file), join(root, 'examples', file))
+  ]) {
+    // The package publishes sample worlds at its root, not in the Studio demo.
+    const text = await readFile(join('examples', file), 'utf8')
+    await mkdir(dirname(join(root, 'examples', file)), { recursive: true })
+    await writeFile(join(root, 'examples', file), text.replaceAll('./studio/worlds/', '../worlds/'))
+  }
   // Both programs use the installed engine and trusted registrations.
   // Only the language server imports the bundled protocol implementation.
   await build({

@@ -10,7 +10,7 @@ Frostbite 작품의 사막과 데스 스트랜딩 시리즈의 산맥을 관찰 
 
 ## 스위스와 노르웨이의 초지
 
-[고산 지표 실습과 실측](alpine-guide.ko.md)에서 같은 자리의 광물 바탕, 낮은 피복, 실제 둔덕, 9겹 셸, 끝순 교차 추적과 개별 잎을 비교한다. 시작점은 [스위스 목초지](../../../worlds/07-jungfrau.json)와 [노르웨이 협곡](../../../worlds/08-romsdalen.json)이다. [비교 조건](../../../tests/alpine-cases.mjs)과 [거리별 픽셀 기록](../../measurements/ta/alpine/evidence.json)을 함께 보관한다.
+[고산 지표 실습과 실측](alpine-guide.ko.md)에서 같은 자리의 광물 바탕, 낮은 피복, 실제 둔덕, 9겹 셸, 끝순 교차 추적과 개별 잎을 비교한다. 시작점은 [스위스 목초지](../../../examples/studio/worlds/07-jungfrau.json)와 [노르웨이 협곡](../../../examples/studio/worlds/08-romsdalen.json)이다. [비교 조건](../../../tests/alpine-cases.mjs)과 [거리별 픽셀 기록](../../measurements/ta/alpine/evidence.json)을 함께 보관한다.
 
 ## 피처 목록
 

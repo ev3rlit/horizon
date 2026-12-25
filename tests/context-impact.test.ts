@@ -66,7 +66,7 @@ function connect(ui: Screen) {
   return scope
 }
 function play(switchLanguage: boolean) {
-  const world = impact.attach(parseWorld(readFileSync('worlds/01-boreal.json', 'utf8')))
+  const world = impact.attach(parseWorld(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8')))
   const outputs: Output[] = [],
     commands: string[] = [],
     track: [string, number, string][] = []

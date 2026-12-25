@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { Runtime, type Renderer, type Compiler } from '../src/engine/runtime'
 import type { Frame } from '../src/engine/time'
 import type { Geometry } from '../src/engine/compile'
-const a = readFileSync('worlds/01-boreal.json', 'utf8')
-const b = readFileSync('worlds/02-solace.json', 'utf8')
+const a = readFileSync('examples/studio/worlds/01-boreal.json', 'utf8')
+const b = readFileSync('examples/studio/worlds/02-solace.json', 'utf8')
 const empty: Geometry = {
   terrain: { positions: new Float32Array(), indices: new Uint32Array() },
   noise: new Uint8Array(),
@@ -76,7 +76,7 @@ test('A requested path sample is the one and only trial frame, including a clamp
 })
 test('Loading on a bookmark draws the same first pose as recall without ever drawing frame zero', async () => {
   const { engine, frames } = setup()
-  const source = readFileSync('worlds/03-krossa.json', 'utf8')
+  const source = readFileSync('examples/studio/worlds/03-krossa.json', 'utf8')
   const mark = JSON.parse(source).bookmarks.find((m: { frame: number }) => m.frame > 0)
   assert.ok(mark)
   await engine.load(source, { bookmark: mark.id })
@@ -636,7 +636,7 @@ test('Alpine stone-only edits replace the walking envelope atomically without ch
     ]),
     indices: new Uint32Array([0, 2, 1, 1, 2, 3]),
   }
-  const world = JSON.parse(readFileSync('worlds/07-jungfrau.json', 'utf8'))
+  const world = JSON.parse(readFileSync('examples/studio/worlds/07-jungfrau.json', 'utf8'))
   let top = 4
   const { engine, frames } = setup(async () => ({
     ...empty,

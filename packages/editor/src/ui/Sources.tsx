@@ -18,7 +18,7 @@ import { EngineFault, issue, type SourcePath } from '../../../../src/engine/resu
 import { serializeWorld } from '../../../../src/engine/world'
 import { frameIndex } from '../../../../src/engine/shot'
 import { download, readFile } from '../host/files'
-import boreal from '../../../../works/01-boreal.ts?raw'
+import boreal from '../../../../examples/studio/works/01-boreal.ts?raw'
 import initialSignal from '../../../cli/examples/gravity.signals.yaml?raw'
 import { planWorld } from '../model/edit'
 import { inspectSignals, connectionState, replaceSignalInput } from '../model/signals'

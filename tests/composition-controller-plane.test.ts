@@ -3,7 +3,7 @@ import test from 'node:test'
 import { controller, stop, enclosure, block, post, point, space } from '../src/engine/physics'
 import { quantity } from '../src/engine/units'
 import { reviewer } from '../src/engine/review'
-import { controllerPlane, initialRoute, type Spot } from '../src/studio/controller-plane'
+import { controllerPlane, initialRoute, type Spot } from '../examples/studio/app/controller-plane'
 const deck = space('Deck', 'm')
 const at = (x: number, z: number) => point(deck, x, z)
 const metres = (v: number) => quantity('m', v)

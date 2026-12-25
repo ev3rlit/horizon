@@ -4,8 +4,8 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
-const sources = JSON.parse(await readFile('assets/tundra/sources.json', 'utf8'))
-const root = 'assets/alpine/bank/'
+const sources = JSON.parse(await readFile('examples/studio/assets/tundra/sources.json', 'utf8'))
+const root = 'examples/studio/assets/alpine/bank/'
 const side = 1024
 const order = ['stone', 'shingle', 'sand', 'lichen']
 const planes = { color: [], normal: [], properties: [] }
@@ -37,7 +37,7 @@ async function decode(key, channel) {
 await mkdir(root, { recursive: true })
 const notice = [
   'Poly Haven · CC0 1.0 · https://polyhaven.com/license',
-  'Source maps, authors and SHA-256 in assets/tundra/sources.json. See scripts/bake-materials.mjs.',
+  'Source maps, authors and SHA-256 in examples/studio/assets/tundra/sources.json. See scripts/bake-materials.mjs.',
   'RGB diffuse (sRGB), OpenGL normal, linear properties (AO, roughness, displacement).',
 ]
 for (const key of order) {

@@ -12,7 +12,7 @@ import {
   allDocuments,
 } from '../src/model/share'
 import { personal, restorePreferences } from '../src/model/preferences'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import initial from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 const setup = () => new Editor(defineWorkspace(initial), defineWorld(source), async () => {})
 const field = async (e: Editor, id: string, height: string) => {

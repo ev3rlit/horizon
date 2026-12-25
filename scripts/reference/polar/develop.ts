@@ -4,7 +4,7 @@
 import { pinhole } from '../../../src/reference/camera'
 import type { Image } from '../../../src/reference/film'
 import { at, dot, type Vec } from '../../../src/reference/math'
-import { materials, type Station } from '../../../src/reference/polar/instances'
+import { materials, type Station } from '../../../examples/studio/polar-relay/reference/instances'
 import { toSRGB } from './colour'
 import { atmosphere, display, rim } from './study'
 import { clamp, noise, sky, surface } from './surfaces'

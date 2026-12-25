@@ -36,7 +36,7 @@ await browserTest(async (browser, url) => {
         const { ThreeRenderer } = await import('/src/three/renderer.ts')
         const { Runtime } = await import('/src/engine/index.ts')
         const { generate } = await import('/src/host/worker.ts')
-        const { catalog } = await import('/src/host/catalog.ts')
+        const { catalog } = await import('/examples/studio/host/catalog.ts')
         const canvas = document.querySelector('canvas')
         const gpu = await ThreeRenderer.create(canvas, mode === 'webgl', mode === 'reverse')
         const engine = new Runtime(gpu, generate)
@@ -274,7 +274,9 @@ async function checkPausedStudio(browser, url) {
     }
   })
   try {
-    await page.goto(url + '/?world=08-romsdalen.json&standardDepth&bookmark=stones')
+    await page.goto(
+      url + '/examples/studio/index.html?world=08-romsdalen.json&standardDepth&bookmark=stones',
+    )
     await page.waitForFunction(() => document.title.includes('Romsdalen'))
     const idle = () => page.locator('.loading').waitFor({ state: 'hidden' })
     await idle()

@@ -38,7 +38,7 @@ npm --version
 ## 3. 공통 시험 프로젝트
 
 - 실행마다 새 임시 루트와 격리한 앱 프로필을 만든다. 재시작 시험의 두 프로세스만 같은 프로필을 쓴다. 원본 월드와 사용자의 실제 프로젝트는 수정하지 않는다.
-- [M1 예제 Manifest](development.ko.md)의 Forest Lab을 생성한다. [Boreal](../../../worlds/01-boreal.json)을 실제 YAML 매핑으로 변환해 `worlds/forest.world.yaml`에 넣고 `worlds/control.world.json`도 만든다. 저장 전 두 파일을 독립적으로 파싱해 의미가 같은지 확인하고 Manifest와 대조군의 원본 바이트를 보관한다.
+- [M1 예제 Manifest](development.ko.md)의 Forest Lab을 생성한다. [Boreal](../../../examples/studio/worlds/01-boreal.json)을 실제 YAML 매핑으로 변환해 `worlds/forest.world.yaml`에 넣고 `worlds/control.world.json`도 만든다. 저장 전 두 파일을 독립적으로 파싱해 의미가 같은지 확인하고 Manifest와 대조군의 원본 바이트를 보관한다.
 - 서로 다른 폴더의 동명 파일, 잘못된 YAML, 누락된 진입점, 읽기 전용 파일을 별도 사례로 둔다. 실패 주입은 테스트용 호스트에서 제어하고 제품에 임의 경로 접근이나 검증 우회 옵션을 남기지 않는다.
 - 새 시험은 반복 실행할 수 있게 저장소 스크립트에 연결한다. 아래 단계별 완료 증거를 `artifacts/editor/project-explorer/<실행 ID>/`에 모은다. 각 시험이 만든 프로세스와 구독은 실패 시에도 정리한다.
 

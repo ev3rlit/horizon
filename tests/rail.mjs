@@ -10,7 +10,7 @@ import { groundPath } from '../scripts/rail/path.mjs'
 
 const out = process.env.OUT ?? 'artifacts/rail'
 const from = (path) => readFile(path, 'utf8')
-const simple = parseWorld(await from('worlds/00-rime.json'))
+const simple = parseWorld(await from('examples/studio/worlds/00-rime.json'))
 const key = (at, x, y) => ({ at, eye: [x, y, 0], target: [x + 70, y + 5, 1], fov: 48 })
 simple.camera = [key(0, 0, 4), key(4, 6, 10), key(12, 18, 8)]
 const terrain = {
@@ -62,7 +62,7 @@ const library = JSON.parse(await from('docs/references/terrain.json')).photos
 await mkdir(out, { recursive: true })
 const results = []
 for (const [name, shift, photos] of cases) {
-  const input = (name.startsWith('0') ? 'worlds/' : 'docs/references/worlds/') + name + '.json'
+  const input = (name.startsWith('0') ? 'examples/studio/worlds/' : 'docs/references/worlds/') + name + '.json'
   const source = await from(input)
   const world = parseWorld(source)
   const before = serializeWorld(world)

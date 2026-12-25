@@ -48,7 +48,7 @@ for (const [name, seconds] of [
   ['water', 40],
   ['wind', 55],
 ]) {
-  const file = 'assets/field-audio/' + name + '.ogg'
+  const file = 'examples/studio/assets/field-audio/' + name + '.ogg'
   const info = JSON.parse(
     execFileSync(
       'ffprobe',

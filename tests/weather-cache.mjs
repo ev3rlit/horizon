@@ -9,7 +9,7 @@ const gl = process.env.GL === '1'
 const width = positive('WIDTH', 960),
   height = positive('HEIGHT', 400)
 const out = process.env.OUT ?? 'artifacts/weather-cache'
-const world = JSON.parse(await readFile('worlds/08-romsdalen.json'))
+const world = JSON.parse(await readFile('examples/studio/worlds/08-romsdalen.json'))
 const wide = { frame: 701, pose: { eye: [-3900, 390, 4200], target: [3000, 300, 2010], fov: 104 } }
 const views = [0, 365, 720, 'stones', 'trail', 'wall', wide]
 const thin = { height: 45, radius: 15, density: 3 }

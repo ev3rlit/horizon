@@ -18,7 +18,7 @@ import {
 } from '../src/three/virtual/packed'
 import { buildScan } from './pack-scan'
 
-const base = 'assets/virtual/',
+const base = 'examples/studio/assets/virtual/',
   cache = process.env.SCAN_CACHE ?? 'artifacts/next/source/'
 const check = process.argv.includes('--check')
 const empty = (): Directory => ({ bytes: 0, variants: [], pages: [] })
@@ -43,10 +43,10 @@ async function output(name: string, dir: Directory, payloads: Uint8Array[]) {
   )
 }
 async function crags() {
-  const src = Uint8Array.from(await readFile('assets/alpine/crags.bin'))
+  const src = Uint8Array.from(await readFile('examples/studio/assets/alpine/crags.bin'))
   const scans = readCrags(src.buffer),
-    old: Archive = JSON.parse(await readFile('assets/alpine/crags.vg.json', 'utf8'))
-  const bin = await readFile('assets/alpine/crags.vg.bin')
+    old: Archive = JSON.parse(await readFile('examples/studio/assets/alpine/crags.vg.json', 'utf8'))
+  const bin = await readFile('examples/studio/assets/alpine/crags.vg.bin')
   validateArchive(old, src)
   const dir = empty(),
     payloads: Uint8Array[] = []

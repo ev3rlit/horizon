@@ -14,7 +14,7 @@ function pack(profile) {
 export const sites = ['03-krossa', '04-stokksnes', '05-landmannalaugar']
 export async function captureSite(site) {
   if (!sites.includes(site)) throw new Error('지원하지 않는 지역입니다.')
-  const source = await readFile('worlds/' + site + '.json', 'utf8')
+  const source = await readFile('examples/studio/worlds/' + site + '.json', 'utf8')
   const world = parseWorld(source)
   const { terrain } = await compileExample(world)
   const water = world.water?.level ?? -Infinity

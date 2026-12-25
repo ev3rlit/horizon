@@ -3,8 +3,15 @@ import { test } from 'node:test'
 import { bruteForce, offset } from '../src/reference/intersect'
 import { at, sub, cross, unit, dot, type Vec } from '../src/reference/math'
 import type { Triangle } from '../src/reference/scene'
-import { relief } from '../src/level/relief'
-import { laySnow, deck, press, offset as texel, Steps, trails } from '../src/level/snow'
+import { relief } from '../examples/studio/polar-relay/relief'
+import {
+  laySnow,
+  deck,
+  press,
+  offset as texel,
+  Steps,
+  trails,
+} from '../examples/studio/polar-relay/snow'
 
 // This independent reference includes the four half-texel clamped borders.
 // Choose non-square pixels and non-power-of-two sizes to cross block edges.

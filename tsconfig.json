@@ -44,7 +44,6 @@
     "scripts/inspect-game.ts",
     "scripts/language-server.ts",
     "scripts/reference.ts",
-    "scripts/reference/**/*.ts",
-    "vite.config.ts"
+    "scripts/reference/**/*.ts"
   ]
 }

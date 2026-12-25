@@ -25,7 +25,7 @@ for (const item of catalog.photos) {
   )
 }
 console.log('packaged photos and credits', catalog.photos.length)
-const original = JSON.parse(await readFile('worlds/03-krossa.json', 'utf8'))
+const original = JSON.parse(await readFile('examples/studio/worlds/03-krossa.json', 'utf8'))
 const saved = resolve(out, '강둑의 빛.json')
 await rm(saved, { force: true })
 const studio = await desktop(

@@ -47,7 +47,7 @@ async function survey(input) {
     assert.deepEqual(cameraAt(w.camera, frame / fps), { eye, target, fov })
     const record = data.photos.find((r) => r.serial === reference)
     assert.ok(record, reference)
-    const photo = await readFile('assets/references/' + reference + '.jpg')
+    const photo = await readFile('examples/studio/assets/references/' + reference + '.jpg')
     assert.equal(digest(photo), record.sha256)
     photos.push({ reference, sha256: record.sha256 })
   }
@@ -128,7 +128,7 @@ async function pick({ page, app, capture }, point, original, expected, dir) {
   }
 }
 
-const original = parseWorld(await readFile('worlds/03-krossa.json', 'utf8')).terrain.high
+const original = parseWorld(await readFile('examples/studio/worlds/03-krossa.json', 'utf8')).terrain.high
 for (const [stem, point] of Object.entries({
   rainline: { x: 203, y: 466, preserve: false },
   cottongrass: { x: 399, y: 258, preserve: true },

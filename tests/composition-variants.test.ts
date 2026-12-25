@@ -30,7 +30,7 @@ import {
 } from '../src/engine/composition'
 import { parseWorld, serializeWorld } from '../src/engine/world'
 import { evaluate } from '../src/engine/time'
-import valley from '../works/08-romsdalen'
+import valley from '../examples/studio/works/08-romsdalen'
 
 const sprint = (value: number) => rule('sprint', when(event('run'), boost('speed', value, seconds(1))))
 const scout = entity(

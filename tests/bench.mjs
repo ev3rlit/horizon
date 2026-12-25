@@ -24,7 +24,7 @@ await browserTest(async (browser, url) => {
       const { Runtime } = await import('/src/engine/runtime.ts')
       const { generate } = await import('/src/host/worker.ts')
       const { waterGrid } = await import('/src/three/water-grid.ts')
-      const { catalog } = await import('/src/host/catalog.ts')
+      const { catalog } = await import('/examples/studio/host/catalog.ts')
       const canvas = document.querySelector('canvas')
       const renderer = await ThreeRenderer.create(canvas, gl)
       renderer.resize(width, height)

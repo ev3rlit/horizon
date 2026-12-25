@@ -9,7 +9,7 @@ import { defineWorkspace } from '../src/model/workspace'
 import { Editor } from '../src/model/editor'
 import { catalog } from '../src/model/registry'
 import { signalPreview, bindSignals } from '../src/model/signals'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import reference from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 const setup = () => new Editor(defineWorkspace(reference), defineWorld(source), async () => {})
 

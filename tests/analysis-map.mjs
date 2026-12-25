@@ -132,7 +132,7 @@ const edited = await desktop(
     const after = await capture(out + '/meadow-edited.png')
     const change = measureRGB(before, after)
     assert.ok(change.max > 24, JSON.stringify(change))
-    const original = parseWorld(await readFile('worlds/04-stokksnes.json', 'utf8'))
+    const original = parseWorld(await readFile('examples/studio/worlds/04-stokksnes.json', 'utf8'))
     const reopened = parseWorld(await readFile(saved, 'utf8'))
     const { terrain, plants } = await compileExample(original)
     original.meadows.find((p) => p.id === 'windward').windwardThinning = 1

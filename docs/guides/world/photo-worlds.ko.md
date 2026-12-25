@@ -1,12 +1,12 @@
 # 비구름 아래 이끼밭과 황새풀 습지
 
-같은 [Krossá 고도 자료](../../../worlds/relief/NOTICE.txt)를 쓰는 두 외부 월드다. **이끼가 자란 현무암에서 하늘까지 이어지는 어두운 면**, **황새풀 사이로 파고드는 역광**을 각각 출발점으로 삼았다. 두 사진의 촬영 지점을 복원하지는 않았다. 아래 렌더에는 사진을 투영한 면이나 배경이 없다. 카메라를 옆으로 옮기면 앞쪽의 바위와 풀이 뒤편을 새로 가린다.
+같은 [Krossá 고도 자료](../../../examples/studio/worlds/relief/NOTICE.txt)를 쓰는 두 외부 월드다. **이끼가 자란 현무암에서 하늘까지 이어지는 어두운 면**, **황새풀 사이로 파고드는 역광**을 각각 출발점으로 삼았다. 두 사진의 촬영 지점을 복원하지는 않았다. 아래 렌더에는 사진을 투영한 면이나 배경이 없다. 카메라를 옆으로 옮기면 앞쪽의 바위와 풀이 뒤편을 새로 가린다.
 
 ## 현무암과 이끼
 
-| [LAVA-01 · 사진](../../../assets/references/lava-01.jpg) | [비구름 아래 이끼밭 · 월드](../../references/worlds/rainline.json) |
+| [LAVA-01 · 사진](../../../examples/studio/assets/references/lava-01.jpg) | [비구름 아래 이끼밭 · 월드](../../references/worlds/rainline.json) |
 |---|---|
-| ![검은 하늘과 밝은 용암 들판](../../../assets/references/lava-01.jpg) | ![이끼 낀 돌에서 능선까지 이어지는 골짜기](../../stills/rainline.jpg) |
+| ![검은 하늘과 밝은 용암 들판](../../../examples/studio/assets/references/lava-01.jpg) | ![이끼 낀 돌에서 능선까지 이어지는 골짜기](../../stills/rainline.jpg) |
 
 사진은 Gretar Skulason의 [Moss And Lava](https://commons.wikimedia.org/wiki/File:Moss_And_Lava_%2865167665%29.jpeg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)이다. Wikimedia Commons에서 받은 폭 960픽셀 JPEG를 그대로 썼다.
 
@@ -14,9 +14,9 @@
 
 ## 낮은 햇빛과 흰 꽃
 
-| [GRASS-01 · 사진](../../../assets/references/grass-01.jpg) | [황새풀 습지 · 월드](../../references/worlds/cottongrass.json) |
+| [GRASS-01 · 사진](../../../examples/studio/assets/references/grass-01.jpg) | [황새풀 습지 · 월드](../../references/worlds/cottongrass.json) |
 |---|---|
-| ![안개와 물가 앞에서 빛나는 흰 꽃](../../../assets/references/grass-01.jpg) | ![강둑의 흰 꽃 사이에 비치는 햇빛과 물 너머의 산](../../stills/cottongrass.jpg) |
+| ![안개와 물가 앞에서 빛나는 흰 꽃](../../../examples/studio/assets/references/grass-01.jpg) | ![강둑의 흰 꽃 사이에 비치는 햇빛과 물 너머의 산](../../stills/cottongrass.jpg) |
 
 사진은 Simon Matzinger from Austria의 [Forgotten milk&#59; shops closing soon](https://commons.wikimedia.org/wiki/File:Forgotten_milk%3B_shops_closing_soon.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)이다. Wikimedia Commons에서 받은 폭 960픽셀 JPEG를 그대로 썼다.
 
@@ -52,7 +52,7 @@
 
 ```sh
 npm run build:core
-node examples/cloud-light.mjs worlds/03-krossa.json
+node examples/cloud-light.mjs examples/studio/worlds/03-krossa.json
 node examples/cloud-light.mjs docs/references/worlds/rainline.json field
 node examples/cloud-light.mjs docs/references/worlds/cloudbreak.json field
 ```

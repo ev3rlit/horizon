@@ -13,7 +13,11 @@ import os from 'node:os'
 const worlds =
   process.argv.length > 2
     ? process.argv.slice(2)
-    : ['worlds/03-krossa.json', 'worlds/04-stokksnes.json', 'worlds/05-landmannalaugar.json']
+    : [
+        'examples/studio/worlds/03-krossa.json',
+        'examples/studio/worlds/04-stokksnes.json',
+        'examples/studio/worlds/05-landmannalaugar.json',
+      ]
 const out = process.env.OUT ?? 'artifacts/sampling'
 await mkdir(out, { recursive: true })
 const results = []
@@ -39,7 +43,10 @@ function stats(error) {
 for (const file of worlds) {
   const world = parseWorld(await readFile(file, 'utf8'))
   const { id, focus: [cx, cz] = [0, 0] } = world.terrain.elevation
-  const grid = await decodeElevation(id, await readFile('worlds/relief/' + id + '.r16.gz'))
+  const grid = await decodeElevation(
+    id,
+    await readFile('examples/studio/worlds/relief/' + id + '.r16.gz'),
+  )
   // Uniform by area in each annulus. No extrapolation outside the relief.
   const locations = radius.map(([a, b]) =>
     Array.from({ length: samples }, (_, i) => {

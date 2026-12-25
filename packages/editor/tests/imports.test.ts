@@ -6,9 +6,9 @@ import { Editor } from '../src/model/editor'
 import { importPlan, inspectImport, projectDesk, worldFilename } from '../src/model/imports'
 import { openPackage, savePackage } from '../src/model/package'
 import initial from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
-import boreal from '../../../worlds/01-boreal.json' with { type: 'json' }
-import solace from '../../../worlds/02-solace.json' with { type: 'json' }
-import matterhorn from '../../../worlds/09-matterhorn.json' with { type: 'json' }
+import boreal from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
+import solace from '../../../examples/studio/worlds/02-solace.json' with { type: 'json' }
+import matterhorn from '../../../examples/studio/worlds/09-matterhorn.json' with { type: 'json' }
 const enter = () =>
   new Editor(
     projectDesk(initial, defineWorld(solace), '02-solace.json'),

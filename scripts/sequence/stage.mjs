@@ -9,6 +9,7 @@ import { rm } from 'node:fs/promises'
 export async function withStage(text, options, first, work) {
   const temporary = 'node_modules/.vite-sequence-' + randomUUID()
   const server = await createServer({
+    configFile: 'examples/studio/vite.config.ts',
     cacheDir: temporary,
     server: { port: 5210, strictPort: false, host: '127.0.0.1', hmr: false, open: false },
   })

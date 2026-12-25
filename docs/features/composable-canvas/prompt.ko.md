@@ -28,7 +28,7 @@
 | [Registry](../../../packages/editor/src/model/registry.ts), [CLI Layout](../../../packages/cli/src/layout.ts), [에디터 패키지](../../../packages/editor/src/model/package.ts) | 현재 13종 도구가 viewport와 inspector를 기반으로 표현되는 이유, v1 문서와 전문 도구 정보의 왕복 경로 |
 | [캔버스](../../../packages/editor/src/model/canvases.ts), [명령](../../../packages/editor/src/model/commands.ts), [Editor](../../../packages/editor/src/model/editor.ts) | 이동·복제, 선택 범위, 초안, 기준 리비전, 명령 검토와 이력 |
 | [Inspector](../../../packages/editor/src/ui/Inspector.tsx), [규칙과 타임라인](../../../packages/editor/src/ui/Special.tsx), [Play](../../../packages/editor/src/ui/Play.tsx) | 구조물 편집과 게임 엔티티 편집의 차이, 규칙 원문 편집, 별도 실행 사본의 수명 |
-| [검사 도구](../../guides/tools/inspection.ko.md), [엔진 inspection](../../../src/engine/inspection/), [Studio 연결](../../../src/studio/SourceInspector.tsx) | 읽기 항목의 선언·파생·출처 추적을 재사용한다. 쓰기는 검증된 편집 명령으로 분리한다. |
+| [검사 도구](../../guides/tools/inspection.ko.md), [엔진 inspection](../../../src/engine/inspection/), [Studio 연결](../../../examples/studio/app/SourceInspector.tsx) | 읽기 항목의 선언·파생·출처 추적을 재사용한다. 쓰기는 검증된 편집 명령으로 분리한다. |
 | [게임 합성](../../../src/engine/composition/), [엔티티 시험](../../../packages/cli/tests/entity-authoring.test.ts), [컴포넌트 시험](../../../packages/cli/tests/component-authoring.test.ts), [트리거 시험](../../../packages/cli/tests/triggers.test.ts) | 엔티티·초기값·계산값·이벤트·효과의 실제 의미와 검증 경로. CLI 문자열 실행 대신 브라우저에서도 호출 가능한 공통 연산을 찾는다. |
 | [프로젝트 모델](../../../packages/editor/src/model/project.ts), [데스크톱 호스트](../../../desktop/), [프로젝트 시험](../../../packages/editor/tests/project/) | 저장 권한, 외부 변경, 충돌, 재시작을 재사용한다. 기존 월드 쓰기 경로가 패널 파일까지 지원한다고 가정하지 않는다. |
 

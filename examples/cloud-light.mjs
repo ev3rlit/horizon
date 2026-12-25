@@ -104,7 +104,7 @@ export function suggest(world, mark, points, meter) {
 }
 
 if (import.meta.main) {
-  const [file = new URL('../worlds/03-krossa.json', import.meta.url), id] = process.argv.slice(2)
+  const [file = new URL('./studio/worlds/03-krossa.json', import.meta.url), id] = process.argv.slice(2)
   const world = parseWorld(await readFile(file, 'utf8'))
   const mark = id
     ? world.bookmarks?.find((m) => m.id === id)

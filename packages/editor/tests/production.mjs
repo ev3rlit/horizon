@@ -33,7 +33,7 @@ await run(async ({ open, dir, log, save }) => {
   assert.ok(before.items.some((r) => /^\/assets\/index-.*\.js$/.test(r.name)))
   assert.ok(!before.items.some((r) => r.name.includes('/src/')))
   assert.equal(log.filter(([, type]) => type === 'worker').length, 0)
-  await chooser.setInputFiles(join(root, 'worlds/01-boreal.json'))
+  await chooser.setInputFiles(join(root, 'examples/studio/worlds/01-boreal.json'))
   await ready(page)
   await page.waitForFunction(() => window.editorMetrics().views[0]?.draws > 0)
   const after = await resources(page)

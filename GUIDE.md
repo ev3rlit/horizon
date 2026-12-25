@@ -14,7 +14,7 @@
 
 모든 월드에서 **재질 텍스처 자동 관리**가 기본으로 켜집니다. 끄려면 월드의 `render`에 `"materialStreaming": false`를 지정합니다. [예산 설정과 PBR 모델 216개 비교](docs/guides/studies/rendering/material-streaming.ko.md)
 
-### [Brimvík · 해식 협곡](worlds/10-brimvik.json)
+### [Brimvík · 해식 협곡](examples/studio/worlds/10-brimvik.json)
 
 ![자갈 해변에서 본 주상절리와 해식 아치](docs/stills/10-brimvik.jpg)
 
@@ -22,7 +22,7 @@
 
 스캔 2,927개의 텍스처 예산은 기본 136MiB입니다. **I**로 사용량을 확인하고 [화질과 전환 시간 비교](docs/guides/studies/rendering/texture-budget.ko.md)를 참고해 월드별로 조정할 수 있습니다.
 
-### [Matterhorn · 빙하호의 아침](worlds/09-matterhorn.json) · 198프레임
+### [Matterhorn · 빙하호의 아침](examples/studio/worlds/09-matterhorn.json) · 198프레임
 
 ![호수 위 고갯길에서 바라본 마터호른과 빙퇴석 능선](docs/stills/09-matterhorn.jpg)
 
@@ -37,13 +37,13 @@
 - 기존 고해상도로 고정하려면 `--original-material`을 추가합니다.
 - [다중 스케일](docs/guides/studies/worlds/matterhorn-materials.ko.md)로 고정하려면 `--multiscale`을 추가합니다.
 
-### [Jungfrau · 아이거 아래 여름 목초지](worlds/07-jungfrau.json) · 0프레임
+### [Jungfrau · 아이거 아래 여름 목초지](examples/studio/worlds/07-jungfrau.json) · 0프레임
 
 ![스위스 목초지에서 바라본 암벽과 설산](docs/stills/07-jungfrau.jpg)
 
 풀포기 사이로 보이는 이끼의 높낮이와 바위 틈의 마른 풀을 따라가세요. `npm run play:jungfrau -- --bookmark=cushion --gate`로 지표 가까이에서 시작합니다. `V`를 누르면 잎과 꽃이 사라져 낮은 이끼층을 볼 수 있습니다. 다시 `V`로 돌아와 `T`로 눈높이에 서고 `WASD`로 걷습니다. `Shift+V`로 표현 방식을 바꾸고 `I`로 현재 단계를 확인합니다. `M`을 누르면 바람이 들립니다. 라우마강에서는 물가에 가까워지며 물소리도 커집니다. [풀잎을 끈 비교 사진](docs/stills/alpine-cushion-trace.jpg)과 [같은 시점에 잎과 꽃을 더한 사진](docs/stills/alpine-cushion.jpg)에서 표면과 실제 풀의 역할을 구분할 수 있습니다.
 
-### [Romsdalen · 라우마강 협곡](worlds/08-romsdalen.json) · 0프레임
+### [Romsdalen · 라우마강 협곡](examples/studio/worlds/08-romsdalen.json) · 0프레임
 
 ![노르웨이의 강과 양옆의 긴 암벽](docs/stills/08-romsdalen.jpg)
 
@@ -55,7 +55,7 @@
 
 `npm run play:direct -- --bookmark=stones --gate`는 역방향 깊이 WebGPU에서 GPU가 클러스터 계층을 직접 순회하고 압축 정점과 삼각형을 읽는 경로를 엽니다. `NATIVE_GPU=1 npm run test:direct`로 CPU 기준값과 비교합니다.
 
-`npm run play:geology -- --bookmark=outcrop --paused --gate`로 두 실사 스캔을 배치한 롬스달렌을 엽니다. `outcrop`은 젖은 바위 근접, `strata`는 절벽, `valley`는 전경입니다. Studio의 **실사 절벽과 강둑** 옵션과 [TypeScript 배치 예제](src/host/geology.ts)에서도 같은 자산을 사용합니다. `--terrain-pages`를 더하면 중앙 산악 지형과 원경 64개 링도 화면 오차에 따라 세 단계를 오갑니다.
+`npm run play:geology -- --bookmark=outcrop --paused --gate`로 두 실사 스캔을 배치한 롬스달렌을 엽니다. `outcrop`은 젖은 바위 근접, `strata`는 절벽, `valley`는 전경입니다. Studio의 **실사 절벽과 강둑** 옵션과 [TypeScript 배치 예제](examples/studio/host/geology.ts)에서도 같은 자산을 사용합니다. `--terrain-pages`를 더하면 중앙 산악 지형과 원경 64개 링도 화면 오차에 따라 세 단계를 오갑니다.
 
 #### 다섯 기능을 함께 켠 롬스달렌
 
@@ -67,31 +67,31 @@
 
 `--bookmark=lip`은 수면 45cm 위에서 본 강둑입니다. `run`은 여울, `cross`는 두 바위 사이, `peaks`는 역광 전경입니다. **Space**를 누르면 바위 주변에서 흐름이 갈라지고 하류에 물결이 생깁니다. `play:cinematic`에 포함한 이 효과만 켜려면 `npm run play:romsdalen -- --river-flow --bookmark=stones --gate`를 사용하세요. [물길 계산과 한계](REALTIME.md#수심과-바위에-따른-흐름--w06-w09)와 [30초 재생 측정](REALTIME.md#다섯-기능과-강물의-재생-성능)을 확인할 수 있습니다.
 
-### [Namib Sand Sea](worlds/06-namib.json) · 0프레임
+### [Namib Sand Sea](examples/studio/worlds/06-namib.json) · 0프레임
 
 ![낮은 햇빛 아래 주홍색 모래 물결이 사구 꼭대기에서 능선을 가르는 장면](docs/stills/ta-namib-crest.jpg)
 
 바람을 등진 짙은 사면을 지나면 산처럼 겹친 사구가 펼쳐집니다. `clay` 북마크로 이동하면 흰 점토가 갈라진 마른 하상을 눈높이에서 볼 수 있습니다. [두 월드의 대조 화면과 프레임 시간](docs/features/ta/landscape-guide.ko.md)을 함께 확인하세요.
 
-### [Krossá Highlands](worlds/03-krossa.json) · 0프레임
+### [Krossá Highlands](examples/studio/worlds/03-krossa.json) · 0프레임
 
 ![이끼 낀 현무암과 사초가 자라는 강둑에서 갈라진 빙하수와 능선을 바라본 구도](docs/stills/03-krossa.jpg)
 
 낮은 강둑에서 출발해 492프레임의 모래톱과 720프레임의 구름 사이로 올라갑니다. `T`를 누르면 카메라가 지면이나 수면 위 1.7m로 내려옵니다. `M`으로 지도를 열고 다른 지점을 찾아가세요.
 
-### [Stokksnes](worlds/04-stokksnes.json) · 0프레임
+### [Stokksnes](examples/studio/worlds/04-stokksnes.json) · 0프레임
 
 ![검은 사구의 마른 풀, Vestrahorn의 급경사 절벽과 석호](docs/stills/04-stokksnes.jpg)
 
 해안에서 바람에 흔들리는 풀과 모래 물결을 관찰합니다. 300프레임에서는 수평선 위의 산과 석호에 비친 산을 동시에 볼 수 있습니다.
 
-### [Landmannalaugar](worlds/05-landmannalaugar.json) · 0프레임
+### [Landmannalaugar](examples/studio/worlds/05-landmannalaugar.json) · 0프레임
 
 ![고원의 암벽과 능선 사이로 멀어지는 골짜기](docs/stills/05-landmannalaugar.jpg)
 
 `shelter` 북마크에서 설선을 그대로 둔 채 잔설의 분포를 조절해 보세요. 광물색과 비탈의 결은 지형에 고정되어 있어 카메라가 바뀌어도 같은 자리에 남습니다.
 
-위 여섯 지역 모두 **32km × 32km** 안에서 지면을 따라 탐색하고 편집할 수 있습니다. **생성 → 원경 확장 · 80 km**를 켜면 [바깥 산맥과 해안](docs/guides/studies/rendering/surround.ko.md)을 포함한 전체 범위가 **80km × 80km**로 넓어집니다. [swisstopo·Kartverket·Copernicus 표고](worlds/relief/NOTICE.txt)에 수로·절개·사구와 작은 요철을 더했습니다. [고산 식생과 암벽](assets/alpine/NOTICE.txt), 암석과 토양, 모래에는 Poly Haven의 [툰드라](assets/tundra/NOTICE.txt)와 [사막](assets/desert/NOTICE.txt) CC0 표면을 가공해 사용합니다. Studio에서 [156장의 현장 사진과 저작자 정보](docs/references/README.md)를 열고 북마크에 연결하거나 [재질색을 추출](docs/guides/world/pigments.ko.md)할 수 있습니다. Player는 월드 데이터와 시드로 배경과 표면을 그립니다.
+위 여섯 지역 모두 **32km × 32km** 안에서 지면을 따라 탐색하고 편집할 수 있습니다. **생성 → 원경 확장 · 80 km**를 켜면 [바깥 산맥과 해안](docs/guides/studies/rendering/surround.ko.md)을 포함한 전체 범위가 **80km × 80km**로 넓어집니다. [swisstopo·Kartverket·Copernicus 표고](examples/studio/worlds/relief/NOTICE.txt)에 수로·절개·사구와 작은 요철을 더했습니다. [고산 식생과 암벽](examples/studio/assets/alpine/NOTICE.txt), 암석과 토양, 모래에는 Poly Haven의 [툰드라](examples/studio/assets/tundra/NOTICE.txt)와 [사막](examples/studio/assets/desert/NOTICE.txt) CC0 표면을 가공해 사용합니다. Studio에서 [156장의 현장 사진과 저작자 정보](docs/references/README.md)를 열고 북마크에 연결하거나 [재질색을 추출](docs/guides/world/pigments.ko.md)할 수 있습니다. Player는 월드 데이터와 시드로 배경과 표면을 그립니다.
 
 [사진으로 구도 찾기](docs/guides/world/finder.ko.md)에서는 명암과 색이 비슷한 시점을 고릅니다. [능선 맞추기](docs/guides/world/ridge.ko.md)에서는 사진에 봉우리와 고개를 표시하고, 지형의 실제 윤곽을 따라 렌즈와 방향을 찾습니다. 고른 카메라는 월드 북마크로 저장할 수 있습니다.
 
@@ -100,19 +100,19 @@
 <details>
 <summary>초기 월드 세 곳과 초대형 건축물 보기</summary>
 
-### [Rime Valley](worlds/00-rime.json) · 0프레임
+### [Rime Valley](examples/studio/worlds/00-rime.json) · 0프레임
 
 ![전경의 돌밭에서 호수와 안개를 지나 눈 덮인 능선까지](docs/stills/00-rime.jpg)
 
 네 개의 바위 필드에 인스턴스 2,320개를 뿌렸습니다. 건축 생성기를 비워 근접 그림자와 원경의 대기만으로 크기를 비교할 수 있습니다.
 
-### [Boreal Reach](worlds/01-boreal.json) · 240프레임
+### [Boreal Reach](examples/studio/worlds/01-boreal.json) · 240프레임
 
 ![높이와 간격이 변하는 교각, 호수에 비친 거대한 고리](docs/stills/01-boreal.jpg)
 
 지름 2.24km인 고리와 고가교, 첨탑을 3,351개 부재로 구성했습니다. 합금, 마감재, 발광부를 기준으로 세 묶음으로 제출합니다.
 
-### [Solace Basin](worlds/02-solace.json) · 192프레임
+### [Solace Basin](examples/studio/worlds/02-solace.json) · 192프레임
 
 ![건조한 협곡의 석양과 반복되는 첨탑](docs/stills/02-solace.jpg)
 
@@ -204,14 +204,14 @@ npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --ga
 npm run player -- --open=./docs/references/worlds/cottongrass.json --bookmark=field --gate
 ```
 
-`node examples/cloud-light.mjs worlds/03-krossa.json`은 첫 북마크에서 구름 사이로 가까운 지표에 빛이 드는 태양 방향을 찾습니다. 방위각과 고도를 Studio에 넣어 지형이 빛을 가리는 곳을 확인하세요.
+`node examples/cloud-light.mjs examples/studio/worlds/03-krossa.json`은 첫 북마크에서 구름 사이로 가까운 지표에 빛이 드는 태양 방향을 찾습니다. 방위각과 고도를 Studio에 넣어 지형이 빛을 가리는 곳을 확인하세요.
 
 ### 지도에서 새로운 전망 찾기
 
 **M**으로 지도를 연 뒤 이동 높이와 위치를 고릅니다. 다른 촬영 지점도 계속 쓰고 싶으면 **정밀 지점 추가**를 눌러 기존 중심과 최대 8개 지점 사이에 지형 삼각형을 분배합니다. 저장하기 전에 경로와 지표의 간격을 확인하세요.
 
 ```sh
-npm run scout -- worlds/03-krossa.json valley.json --ceiling=820 --detail
+npm run scout -- examples/studio/worlds/03-krossa.json valley.json --ceiling=820 --detail
 npm run player -- --open=./valley.json --bookmark=vista-1 --gate
 ```
 
@@ -261,7 +261,7 @@ Chromium과 FFmpeg의 libx264, ffprobe가 필요합니다. 결과는 `artifacts/
 [눈높이 경로 생성](docs/guides/world/ground.ko.md)은 카메라를 원래의 진행 방향을 따라 초속 1.5 m로 이동시키면서 지면의 굴곡에 맞춰 높이를 조절합니다. 가까운 바위나 물가에서 촬영하기 위한 월드를 만듭니다.
 
 ```sh
-node scripts/rail.mjs worlds/03-krossa.json river-walk.json --shift=14 --photos=lava-02,ground-07,lava-09
+node scripts/rail.mjs examples/studio/worlds/03-krossa.json river-walk.json --shift=14 --photos=lava-02,ground-07,lava-09
 npm start -- --open=./river-walk.json --bookmark=middle --gate
 ```
 
@@ -324,7 +324,7 @@ npm run player -- --open=./edited.json --frame=240 --gate
 npm run check
 npm test
 npm run sample
-npm run world:check -- worlds/01-boreal.json --frame=240
+npm run world:check -- examples/studio/worlds/01-boreal.json --frame=240
 npm run bench:terrain
 npm run bench:sampling
 npm run test:consumer
@@ -333,7 +333,7 @@ npm run atlas
 ```
 
 - `npm run verify:desktop`은 순수 로직과 ESM 소비자, 빌드, ASAR, Player, 독립 실행 파일, 저장·재개방과 이미지 비교를 순서대로 실행합니다. 가상 디스플레이의 소프트웨어 검사에는 명시적으로 `SOFTWARE_GPU=1`을 지정합니다.
-- `npm run studio`는 개발용 브라우저 호스트입니다. `worlds/*.json`에 파일을 복사하고 이름·시드·지형·생성기를 바꾸면 개발 중 카탈로그에서 열 수 있습니다. 외부에서 직접 연 파일은 다시 열어야 합니다. 소스 JSON과 Studio에서 같은 값을 수정하면 편집기 값을 남기고 충돌한 필드를 알립니다. 원본 다시 읽기와 앱 종료 전에는 저장하세요.
+- `npm run studio`는 개발용 브라우저 호스트입니다. `examples/studio/worlds/*.json`에 파일을 복사하고 이름·시드·지형·생성기를 바꾸면 개발 중 카탈로그에서 열 수 있습니다. 외부에서 직접 연 파일은 다시 열어야 합니다. 소스 JSON과 Studio에서 같은 값을 수정하면 편집기 값을 남기고 충돌한 필드를 알립니다. 원본 다시 읽기와 앱 종료 전에는 저장하세요.
 - `npm run world:check -- <파일.json> --frame=240`은 GPU 없이 문서를 읽고 지형과 인스턴스를 생성합니다. 경로가 지형이나 수면에 닿는 시각, 시선이 사라지는 프레임, 지형 밖의 표본을 경고합니다.
 - `npm run atlas`로 사진 156장의 검색과 2장 비교를 지원하는 오프라인 자료집을 만듭니다. 개발용 Chromium을 설치한 뒤 `npm run study`를 실행하면 같은 프레임에서 조건 하나씩을 바꾼 여덟 쌍을 그려 `artifacts/study/everlight-terrain-study.ko.html`로 저장합니다. `npm run test:study`는 이 문서에서 월드 16개를 다시 꺼내 검증합니다.
 - `npm run bench:sampling`은 지형의 분할 방법에 따른 거리별 표면 높이 오차를 비교합니다. `npm run bench:horizon`은 구름의 적분 간격을 바꾸고 산 능선 주위의 색 오차를 잽니다.

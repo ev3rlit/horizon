@@ -6,7 +6,7 @@
 
 ## 재현용 프로젝트
 
-테스트마다 빈 임시 폴더와 별도 앱 프로필을 만든다. [Boreal 원본](../../../worlds/01-boreal.json)을 읽어 실제 YAML 매핑으로 변환한 `worlds/forest.world.yaml`과 JSON 대조군 `worlds/control.world.json`을 둔다. 다음 내용을 루트의 `everlight.project.json`으로 쓴다.
+테스트마다 빈 임시 폴더와 별도 앱 프로필을 만든다. [Boreal 원본](../../../examples/studio/worlds/01-boreal.json)을 읽어 실제 YAML 매핑으로 변환한 `worlds/forest.world.yaml`과 JSON 대조군 `worlds/control.world.json`을 둔다. 다음 내용을 루트의 `everlight.project.json`으로 쓴다.
 
 ```json
 {

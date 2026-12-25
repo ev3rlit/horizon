@@ -43,7 +43,7 @@ await browserTest(
         async ({ mode, gl, width, height }) => {
           const { ThreeRenderer } = await import('/src/three/renderer.ts')
           const { Runtime, compile } = await import('/src/engine/index.ts')
-          const { catalog } = await import('/src/host/catalog.ts')
+          const { catalog } = await import('/examples/studio/host/catalog.ts')
           window.omitClip = mode === 'unadjusted'
           const canvas = document.querySelector('canvas')
           const renderer = await ThreeRenderer.create(canvas, gl, mode !== 'standard')

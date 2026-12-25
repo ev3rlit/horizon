@@ -107,7 +107,10 @@ export async function inspectGeometry(rows) {
     const w = items[0].world
     const id = w.terrain.elevation.id
     assert.match(id, /^[a-z0-9-]+$/)
-    const grid = await decodeElevation(id, await readFile('worlds/relief/' + id + '.r16.gz'))
+    const grid = await decodeElevation(
+      id,
+      await readFile('examples/studio/worlds/relief/' + id + '.r16.gz'),
+    )
     const mesh = terrainMesh(w, w.render.terrainCells, grid)
     for (const { world, row } of items) {
       const { info, intervals, source } = row

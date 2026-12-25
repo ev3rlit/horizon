@@ -28,7 +28,9 @@ await browserTest(async (browser, url) => {
         ),
     )
   try {
-    await page.goto(url + '/?world=' + file + '.json' + (process.env.GL ? '&gl' : ''))
+    await page.goto(
+      url + '/examples/studio/index.html?world=' + file + '.json' + (process.env.GL ? '&gl' : ''),
+    )
     await button('속성 (I)').click({ timeout: 90000 })
     await button('합성').click()
     const toggle = page.getByLabel('시뮬레이션 적용')

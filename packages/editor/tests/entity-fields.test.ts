@@ -12,7 +12,7 @@ import { validateExample } from '../src/panels/candidates'
 import { attempt } from '../../../src/engine/result'
 import { ref } from '../../../src/engine/composition/dsl'
 import { defineWorld } from '../../../src/engine/world'
-import world from '../../../worlds/01-boreal.json' with { type: 'json' }
+import world from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import layout from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import encounter from '../../../docs/features/entity-modeling-language/examples/character/encounter.game.json' with { type: 'json' }
 

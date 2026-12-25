@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { TextureBudget, mipBytes, parseWorld, worldSchema } from '../src/engine/index'
-import { matterhornPass } from '../src/host/matterhorn-rocks'
+import { matterhornPass } from '../examples/studio/host/matterhorn-rocks'
 import { scanBudget, type ScanDemand } from '../src/three/virtual/scan-budget'
 import { scanResidency } from '../src/three/virtual/scan-residency'
 const MiB = 2 ** 20
@@ -126,7 +126,7 @@ test('The renderer defers an upgrade until the previous fade releases its last h
 })
 
 test('World documents configure the shared budget and reject unsupported or undersized policies', () => {
-  const alpine = readFileSync('worlds/09-matterhorn.json', 'utf8')
+  const alpine = readFileSync('examples/studio/worlds/09-matterhorn.json', 'utf8')
   const w = parseWorld(matterhornPass(alpine, 'virtual', false, 'predictive'))
   const v = w.render.virtualGeometry!
   assert.equal(v.textureBudgetMiB, 256)
@@ -136,7 +136,7 @@ test('World documents configure the shared budget and reject unsupported or unde
   assert.equal(worldSchema.safeParse(w).success, true)
   v.scans!.multiscale = true
   assert.equal(worldSchema.safeParse(w).success, false)
-  const coast = parseWorld(readFileSync('worlds/10-brimvik.json', 'utf8'))
+  const coast = parseWorld(readFileSync('examples/studio/worlds/10-brimvik.json', 'utf8'))
   assert.equal(coast.render.virtualGeometry?.textureBudgetMiB, 136)
   coast.render.virtualGeometry!.textureBudgetMiB = 5
   assert.equal(worldSchema.safeParse(coast).success, false)

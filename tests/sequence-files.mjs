@@ -10,7 +10,7 @@ import { exclusive, inspect, number, openJob, sha } from '../scripts/sequence/st
 
 const root = await mkdtemp(join(tmpdir(), 'everlight-sequence-'))
 const dir = join(root, '구름 사이')
-const world = await readFile('worlds/00-rime.json', 'utf8')
+const world = await readFile('examples/studio/worlds/00-rime.json', 'utf8')
 const host = { device: { name: 'fixture' }, chromium: 'test' }
 const settings = { fps: 24, start: 37, end: 45, stride: 1, width: 96, height: 40 }
 const frame = (i) => join(dir, 'frames', number(i) + '.png')

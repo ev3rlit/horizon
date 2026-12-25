@@ -50,7 +50,7 @@ Epic의 공개 설계에서 깊이와 식별자를 한 번에 경쟁시키는 64
 
 ## 3. Everlight에서 실제로 켠 기능
 
-- [현재 월드](../../../../worlds/09-matterhorn.json)는 `compactAlpine`과 기존 바위 상세도 설정을 사용한다. `virtualGeometry`는 지정하지 않았다. 실험은 메모리에서 설정을 바꿨다.
+- [현재 월드](../../../../examples/studio/worlds/09-matterhorn.json)는 `compactAlpine`과 기존 바위 상세도 설정을 사용한다. `virtualGeometry`는 지정하지 않았다. 실험은 메모리에서 설정을 바꿨다.
 - **바위** — [CPU 기준 선택](../../../../src/three/virtual/selection.ts), [GPU DAG 순회와 출력 위치 계산](../../../../src/three/virtual/gpu.ts), [직접 그리기](../../../../src/three/virtual/direct.ts), [범위 읽기](../../../../src/three/virtual/residency.ts)가 있다. 측정한 `direct` 경로에는 Pooya식 2단계 HZB가 없다. 별도 [래스터화 실험](../../../../src/three/virtual/raster.ts)과 구분한다.
 - **지형** — [워커](../../../../src/three/virtual/terrain.worker.ts)가 지형을 준비하고 [CPU가 3단계 중 선택](../../../../src/three/virtual/terrain.ts)한다. 본 카메라와 반사 시야를 함께 고려한다. 지형의 페이지 교체는 로컬 버퍼 갱신이다. 지형 그림자 버퍼는 별도로 유지한다.
 - **재질** — [512px 묶음](../../../../src/three/compact-alpine.ts)과 저장소의 기존 768~4,096px 맵을 바꿨다. 모든 실험에 같은 지형과 바위 원본을 사용했다. 새 스캔이나 Megascans는 추가하지 않았다.
@@ -84,7 +84,7 @@ Apple M1 Max · Chrome 159.0.8154.108 · 네이티브 WebGPU Metal · 역방향 
 
 Epic의 [디스크 사용량 사례](https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-technical-details)에서 약 150만 면 나나이트 메시가 19.64MB, 4K 법선 맵 한 장이 21.85MB다. 자산별 편차가 크다. 마터호른에서 전환한 지표 맵 9장의 파일 크기 합계는 3,128,098 → 23,338,346바이트다. 모두 RGBA8로 풀면 최상위 레벨만 9 → 128.5MiB로 추산된다. 밉맵·디코딩 버퍼·실제 GPU 할당량과 웹 전송량은 별도다.
 
-1. **기준 자산으로 먼저 검증한다.** 저장소에 이미 있는 [Poly Haven CC0 스캔 두 점](../../../../assets/virtual/sources.json)은 원본 2,829,072면이다. [기존 롬스달렌 기록](../../../../REALTIME.md#고밀도-실사-스캔--g19)은 근접 719,676면, 전경 388,972면을 선택했다. 이번 마터호른 수치와 구분한다. 같은 바위 하나를 고갯길에 묻고 카메라를 0.3m, 2m, 10m, 50m로 옮긴다. 동일한 원본·재질로 전체 상세 고정과 DAG 선택을 비교한다. 바닥과의 틈, 시차, 실루엣, 그림자와 보행 충돌을 검사한다.
+1. **기준 자산으로 먼저 검증한다.** 저장소에 이미 있는 [Poly Haven CC0 스캔 두 점](../../../../examples/studio/assets/virtual/sources.json)은 원본 2,829,072면이다. [기존 롬스달렌 기록](../../../../REALTIME.md#고밀도-실사-스캔--g19)은 근접 719,676면, 전경 388,972면을 선택했다. 이번 마터호른 수치와 구분한다. 같은 바위 하나를 고갯길에 묻고 카메라를 0.3m, 2m, 10m, 50m로 옮긴다. 동일한 원본·재질로 전체 상세 고정과 DAG 선택을 비교한다. 바닥과의 틈, 시차, 실루엣, 그림자와 보행 충돌을 검사한다.
 2. **가까운 자산에만 큰 맵을 할당한다.** 겉윤곽과 깊은 절리는 실제 형상, 얕은 결은 법선과 거칠기, 먼 사면의 색 변화는 기존 절차적 재질에 둔다. 작은 기본 맵을 우선 표시하고 접근하는 바위와 길의 상세 밉을 별도 요청한다. KTX2 압축, 부분 전송, GPU 상주 정책을 각각 검증한다. 타일 단위 피드백과 캐시가 필요한 [가상 텍스처](https://dev.epicgames.com/documentation/unreal-engine/streaming-virtual-texturing-in-unreal-engine)는 더 큰 면적에서 전송량과 지연을 따로 비교한다.
 3. **웹 빌드의 누락과 과전송을 검사한다.** [전용 빌드](../../../../scripts/build-matterhorn.mjs)는 원본 맵과 선택 스캔 아카이브를 제외한다. 쓸 파일만 명시하고 실제 호스트에서 Range 요청에 206과 올바른 Content-Range가 오는지, 전체 파일을 반복 전송하지 않는지 확인한다. 새 캐시와 재방문에서 첫 조작 가능 시간, 첫 고화질 도달 시점, 다운로드 바이트, 업로드 순간의 p95를 기록한다.
 4. **Megascans는 취득 조건을 자산별로 기록한다.** [Fab Standard 요약](https://www.fab.com/eula)은 호환 도구 사용과 프로젝트에 통합한 배포를 허용하고 자산 자체의 독립 배포를 제한한다. [과거 Quixel 취득분](https://dev.epicgames.com/documentation/en-us/fab/purchasing-and-downloading-assets-in-fab)은 라이선스가 다를 수 있다. 웹 사용 권리, 원본 접근 제한과 배포 형식을 확인한 항목만 포함한다.

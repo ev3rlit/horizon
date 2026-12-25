@@ -60,11 +60,12 @@ test('inspect the original binary and export a cropped height field with its cub
   assert.deepEqual(await readFile(file), Buffer.from(input))
 })
 test('an actual Stokksnes window samples the same positions as the published raw grid reader', async () => {
-  const binary = await readFile(root + 'worlds/relief/stokksnes.r16.gz')
+  const binary = await readFile(root + 'examples/studio/worlds/relief/stokksnes.r16.gz')
   const grid = await decodeElevation('stokksnes', binary)
   const center = (grid.side - 1) / 2
   // The exact centre lies at sea level. Use a mountain slope 4 km north.
-  const source = region('stokksnes', center - 4, (center * 3) / 4 - 4, 9, 9)
+  const studio = ['--project', 'examples/studio']
+  const source = [...region('stokksnes', center - 4, (center * 3) / 4 - 4, 9, 9), ...studio]
   const patch = cli(source).value
   const { space } = patch.lattice
   assert.equal(patch.unit, 'm')
@@ -85,7 +86,7 @@ test('an actual Stokksnes window samples the same positions as the published raw
     x.map((a, i) => unwrap(plan.read(point(space, a, z[i]))).value),
     expected,
   )
-  assert.equal(cli(region('stokksnes', 0, 0, 255, 255), 1).error.code, 'field.capacity')
+  assert.equal(cli([...region('stokksnes', 0, 0, 255, 255), ...studio], 1).error.code, 'field.capacity')
 })
 test('a missing or malformed relief, an escaping symlink and invalid windows cannot produce partial declarations', async (t) => {
   const { dir, call } = await project(t)
@@ -95,7 +96,7 @@ test('a missing or malformed relief, an escaping symlink and invalid windows can
   assert.equal(bad.error.context.file, './Survey.r16.gz')
   await writeFile(join(dir, 'Survey.r16.gz'), gzipSync(Buffer.alloc(6)))
   assert.equal(call(args, 1).error.code, 'world.elevation')
-  await symlink(root + 'worlds/relief/stokksnes.r16.gz', join(dir, 'Outside.r16.gz'))
+  await symlink(root + 'examples/studio/worlds/relief/stokksnes.r16.gz', join(dir, 'Outside.r16.gz'))
   const outside = call([...region('Outside'), '--relief', '.'], 1)
   assert.equal(outside.error.cause.code, 'file.scope')
   await writeFile(join(dir, 'Survey.r16.gz'), bytes())

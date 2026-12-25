@@ -1,6 +1,6 @@
 # 스캔 텍스처 예산과 화질 비교
 
-[측정 데이터](../../../measurements/texture-budget.json) · [코어 API](../../architecture/core.ko.md#스캔-텍스처-예산) · [월드 설정](../../../../worlds/10-brimvik.json) · [원자료와 설치](../worlds/brimvik.ko.md)
+[측정 데이터](../../../measurements/texture-budget.json) · [코어 API](../../architecture/core.ko.md#스캔-텍스처-예산) · [월드 설정](../../../../examples/studio/worlds/10-brimvik.json) · [원자료와 설치](../worlds/brimvik.ko.md)
 
 Brimvík에서 **136MiB**로 설정하면 고해상도 상시 로드에 비해 이동 중 스캔 맵 평균이 **40.9%**, 장면 전체 텍스처 평균이 **13.3%** 줄었다. 프레임 시간 차이는 작았다. 해안에서 걸어 다닐 때는 이 설정을 기본으로 두고, 북마크를 자주 바꾸거나 고해상도 복원이 더 중요하면 **192MiB**를 권한다.
 

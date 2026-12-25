@@ -8,11 +8,13 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
 const root = 'artifacts/reference/polar-relay'
-const out = 'assets/polar-relay/level'
-const files = JSON.parse(readFileSync('assets/polar-relay/level-sources.json', 'utf8')).assets
+const out = 'examples/studio/assets/polar-relay/level'
+const files = JSON.parse(
+  readFileSync('examples/studio/assets/polar-relay/level-sources.json', 'utf8'),
+).assets
 files.exterior_aircon_unit = {
   files: Object.fromEntries(
-    JSON.parse(readFileSync('assets/polar-relay/aircon-source.json', 'utf8')).files.map(
+    JSON.parse(readFileSync('examples/studio/assets/polar-relay/aircon-source.json', 'utf8')).files.map(
       (f: { path: string }) => [f.path, f],
     ),
   ),

@@ -20,9 +20,9 @@ if (!positionals.length && values.bookmark) throw Error('북마크가 있는 월
 const inputs = positionals.length
   ? positionals.map((path) => [path, values.bookmark])
   : [
-      ['worlds/03-krossa.json', ['moss', 'veil']],
-      ['worlds/04-stokksnes.json', ['tide']],
-      ['worlds/05-landmannalaugar.json', ['crest', 'shelter']],
+      ['examples/studio/worlds/03-krossa.json', ['moss', 'veil']],
+      ['examples/studio/worlds/04-stokksnes.json', ['tide']],
+      ['examples/studio/worlds/05-landmannalaugar.json', ['crest', 'shelter']],
     ]
 const shots = []
 for (const [path, ids] of inputs) {

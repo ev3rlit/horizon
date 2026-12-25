@@ -41,7 +41,7 @@ console.log(speed())
 
 **구름 걷기 추가**로 현재 프레임에 사건을 넣습니다. 구름이 먼저 걷히고 1.5초 뒤부터 빛이 따라옵니다. 구름은 3초 뒤 가장 적어지고 두 효과 모두 6초 뒤 끝납니다. 저장한 JSON에는 수정한 규칙, 강도와 입력이 함께 남습니다.
 
-프로젝트에서 11개 작품의 원본은 `works/00-rime.ts`부터 `works/10-brimvik.ts`까지입니다. 공통 날씨를 만드는 `works/weather.ts`의 `passingFront`는 다음 흐름을 한 번에 선언합니다.
+프로젝트에서 11개 작품의 원본은 `examples/studio/works/00-rime.ts`부터 `examples/studio/works/10-brimvik.ts`까지입니다. 공통 날씨를 만드는 `works/weather.ts`의 `passingFront`는 다음 흐름을 한 번에 선언합니다.
 
 - 작품별 시작 시각에 구름이 들어오거나 걷힙니다. `boost`의 `pulse` 곡선을 쓰므로 변화량은 처음과 끝에 0입니다.
 - 같은 강도에서 구름량, 대기 밀도, 블룸 또는 노출을 계산합니다. 각 작품은 연결할 항목과 변화량을 선택합니다.
@@ -53,7 +53,7 @@ npm run worlds:compose
 npm run studio
 ```
 
-[시간과 게임 데이터 가이드](time-and-data.ko.md)의 `works/data/` 아래에서 수치와 시간, 공통 주기를 편집합니다. `weatherFor('08-romsdalen')`은 작품의 두 관계를 따라 전선과 효과 주기를 찾아 합성합니다. `worlds:check`는 Go로 카탈로그를 대조한 뒤 선언을 컴파일해 배포용 `worlds/*.json`과 비교합니다. `worlds:compose`는 차이가 있는 출력 파일을 다시 씁니다. **Studio에서 내려받은 JSON을 보관하거나 변경을 원본에 옮긴 후** 재생성하세요. Studio가 임의의 TypeScript 코드를 역으로 수정하지는 않습니다. 배포용 JSON은 그대로 열고 고칠 수 있습니다. 기존 v1 문서는 `simulation`이 없어도 동작합니다.
+[시간과 게임 데이터 가이드](time-and-data.ko.md)의 `works/data/` 아래에서 수치와 시간, 공통 주기를 편집합니다. `weatherFor('08-romsdalen')`은 작품의 두 관계를 따라 전선과 효과 주기를 찾아 합성합니다. `worlds:check`는 Go로 카탈로그를 대조한 뒤 선언을 컴파일해 배포용 `examples/studio/worlds/*.json`과 비교합니다. `worlds:compose`는 차이가 있는 출력 파일을 다시 씁니다. **Studio에서 내려받은 JSON을 보관하거나 변경을 원본에 옮긴 후** 재생성하세요. Studio가 임의의 TypeScript 코드를 역으로 수정하지는 않습니다. 배포용 JSON은 그대로 열고 고칠 수 있습니다. 기존 v1 문서는 `simulation`이 없어도 동작합니다.
 
 `world(name, ...parts)`는 `seed`, `terrain`, `water`, `atmosphere`, `architecture`, `camera(shot(seconds(0), …), …)`, `rendering` 같은 정적 섹션과 게임 로직, `bind`, `cue`, `simulation({ intensity: 0.7 })`을 한 월드로 합칩니다. `Runtime.load`와 `update`는 월드 객체 또는 JSON 문자열을 받습니다. `game(...)`은 렌더러 없이도 실행할 수 있는 로직 단위이며 월드의 일부로도 쓸 수 있습니다.
 
@@ -117,7 +117,7 @@ const trail = game(
 - `when(below(ref('stamina'), 20), emit('rest'))`는 거짓에서 참으로 바뀔 때 한 번 실행합니다. 초기화 시 이미 참인 조건에는 발동하지 않습니다. `and`, `or`, `not`, `between`, `atLeast`를 조합할 수 있습니다. `between`은 양 끝을 포함합니다.
 - `when(every(seconds(1)), guard(above(ref('wave'), 0), …))`처럼 연속 신호의 판정 시각을 명시하세요. `sine`이나 펄스를 직접 관찰하는 경계 규칙은 화면 주사율에 따라 결과가 바뀔 수 있어 거부합니다.
 
-Meridian은 `src/meridian/composition.ts`에서 일조 방향과 보행 압력, 접촉 시간, 재질별 발소리를 정합니다. Polar Relay는 `src/level/composition.ts`에서 밟는 지면과의 관계, 남은 눈과 다짐 정도에 따른 속도와 시점 흔들림을 정합니다. 두 작품은 `src/interaction/contact.ts`의 발걸음 시스템을 공유합니다. 실제 지면 찍기와 음향 출력은 `emit`을 받아 호스트가 수행합니다.
+Meridian은 `works/meridian.ts`에서 일조 방향과 보행 압력, 접촉 시간, 재질별 발소리를 정합니다. Polar Relay는 `works/polar-walk.ts`에서 밟는 지면과의 관계, 남은 눈과 다짐 정도에 따른 속도와 시점 흔들림을 정합니다. 두 작품은 `works/footsteps.ts`의 발걸음 시스템을 공유합니다. 실제 지면 찍기와 음향 출력은 `emit`을 받아 호스트가 수행합니다.
 
 지형 변형 실험실에서는 `works/contacts.ts`가 `db.expand(rows('brushes'), tool.declaration)`로 도구를 엔티티로 만듭니다. `divide(payload(), ref('speed'))`는 이동 거리를 속도로 나눠 접촉 시간을 계산합니다. 분모가 0이면 해당 선언의 경로와 함께 오류가 발생합니다.
 
@@ -151,7 +151,7 @@ npm run -s game:inspect -- --catalog
 npm run -s game:inspect -- --schema=game
 npm run -s game:inspect -- works/expedition.compose.yaml --ir
 npm run -s game:inspect -- works/expedition.yaml --replay=works/expedition.replay.json --at=5.5 --trace
-npm run -s game:inspect -- worlds/08-romsdalen.json --at=5 --replay=works/sunbreak.replay.json --trace
+npm run -s game:inspect -- examples/studio/worlds/08-romsdalen.json --at=5 --replay=works/sunbreak.replay.json --trace
 npm run -s game:inspect -- meridian --at=7.5
 npm run -s game:inspect -- polar-relay
 npm run -s game:inspect -- works/deformation.compose.yaml --replay=works/deformation.replay.json --trace

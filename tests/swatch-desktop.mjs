@@ -11,7 +11,7 @@ import { parseWorld } from 'everlight-engine/core'
 const out = process.env.OUT ?? 'artifacts/swatch'
 await mkdir(out, { recursive: true })
 const digest = (b) => createHash('sha256').update(b).digest('hex')
-const original = parseWorld(await readFile('worlds/03-krossa.json', 'utf8'))
+const original = parseWorld(await readFile('examples/studio/worlds/03-krossa.json', 'utf8'))
 const saved = resolve(out, '가을 강둑.json')
 await rm(saved, { force: true })
 process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/desktop.json', 'utf8')).binary

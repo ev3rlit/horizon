@@ -10,13 +10,13 @@
 npm ci
 npx playwright install chromium
 npm run build:core
-node scripts/sequence.mjs worlds/03-krossa.json artifacts/river --end=96 --limit=12
+node scripts/sequence.mjs examples/studio/worlds/03-krossa.json artifacts/river --end=96 --limit=12
 ```
 
 위 명령은 0번부터 95번까지의 작업을 만들고 **12장을 촬영한 뒤 정지**한다. `artifacts/river/frames/000000.png`에서 구도를 확인한다. 같은 명령에 `--resume`을 붙이고 `--limit`을 빼면 12번부터 이어진다. 다음은 FFmpeg의 libx264와 ffprobe가 있을 때의 명령이다.
 
 ```sh
-node scripts/sequence.mjs worlds/03-krossa.json artifacts/river --end=96 --resume --mp4
+node scripts/sequence.mjs examples/studio/worlds/03-krossa.json artifacts/river --end=96 --resume --mp4
 ```
 
 `artifacts/river/sequence.mp4`와 `results.json`에서 1,920×800, 24 Hz, 96장, 4초를 확인한다. 인코더 없이 PNG만 만들려면 `--mp4`를 뺀다. 나중에 인코더를 설치한 후 `--resume --mp4`를 주면 이미 완성된 프레임의 해시를 확인하고 렌더링을 생략한다.
@@ -25,7 +25,7 @@ node scripts/sequence.mjs worlds/03-krossa.json artifacts/river --end=96 --resum
 
 ```sh
 node scripts/sequence.mjs docs/references/worlds/rainline.json artifacts/still --end=1 --reference
-node scripts/sequence.mjs worlds/04-stokksnes.json artifacts/sea --start=288 --end=313 --stride=12 --width=1152 --height=480
+node scripts/sequence.mjs examples/studio/worlds/04-stokksnes.json artifacts/sea --start=288 --end=313 --stride=12 --width=1152 --height=480
 ```
 
 첫 명령은 외부 월드의 0프레임을 기준 크기로 그린다. 두 번째는 해안의 288, 300, 312프레임을 출력한다. 시퀀스는 시간에 따른 카메라 키를 따라간다. 자유 시점 북마크를 구간의 시작으로 삼으려면 Studio에서 북마크를 고른 뒤 **카메라 → 키 저장**을 누르고 새 월드로 저장한다.

@@ -19,7 +19,7 @@ for (const [title, key] of [
   ['Underleaf', '07-jungfrau'],
 ]) {
   process.env.EVERLIGHT_EXECUTABLE = join(root, title + '.command')
-  const w = JSON.parse(await readFile('worlds/' + key + '.json', 'utf8'))
+  const w = JSON.parse(await readFile('examples/studio/worlds/' + key + '.json', 'utf8'))
   shots[title] = await desktop([], async ({ app, page, size, capture }) => {
     await size(1152, 590)
     await page.waitForFunction((n) => document.title === 'Everlight Player · ' + n, w.name)

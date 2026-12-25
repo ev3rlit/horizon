@@ -30,7 +30,7 @@ import { gravelHeight } from '../src/three/gravel'
 import { spruceBatches } from '../src/three/spruce'
 import { sceneKey, materialKey } from '../src/three/scene-key'
 
-const source = readFileSync('worlds/09-matterhorn.json', 'utf8')
+const source = readFileSync('examples/studio/worlds/09-matterhorn.json', 'utf8')
 const world = parseWorld(source)
 const site = world.terrain.elevation!
 const alpine = site.alpine!
@@ -55,7 +55,7 @@ test('Compact and full gravel keep the same two-metre repeat at negative coordin
 })
 
 test('Alpine controls reject invalid footprints and unrelated scene profiles', () => {
-  const base = JSON.parse(readFileSync('worlds/00-rime.json', 'utf8'))
+  const base = JSON.parse(readFileSync('examples/studio/worlds/00-rime.json', 'utf8'))
   for (const flag of [
     'grassColonies',
     'cloudOcclusion',
@@ -211,7 +211,10 @@ test('Geometry, material and hot edit keys invalidate the stages that consume ea
 })
 
 test('Swiss summit, planted roots and settled blocks agree with the actual walking mesh', async () => {
-  const grid = await decodeElevation(site.id, readFileSync('worlds/relief/matterhorn.r16.gz'))
+  const grid = await decodeElevation(
+    site.id,
+    readFileSync('examples/studio/worlds/relief/matterhorn.r16.gz'),
+  )
   assert.equal(grid.side, 2049)
   const top = readElevation(grid, -3235, 2610)
   assert.ok(top > 4460 && top < 4480)

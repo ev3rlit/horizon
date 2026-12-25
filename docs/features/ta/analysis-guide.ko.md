@@ -36,8 +36,8 @@ npm start -- --world=05-landmannalaugar.json --frame=0 --gate
 ## 3. 제작용 마스크 저장
 
 ```sh
-npm run bake:masks -- worlds/04-stokksnes.json artifacts/masks/dunes --span=125
-npm run bake:masks -- worlds/05-landmannalaugar.json artifacts/masks/ridges --span=8000
+npm run bake:masks -- examples/studio/worlds/04-stokksnes.json artifacts/masks/dunes --span=125
+npm run bake:masks -- examples/studio/worlds/05-landmannalaugar.json artifacts/masks/ridges --span=8000
 ```
 
 [내보내기 도구](../../../scripts/bake-masks.mjs)는 새 폴더에만 쓴다. 같은 작업을 다시 실행할 때는 새 출력 경로를 선택한다. 마지막에 기록되는 `manifest.json`에 월드 해시, 좌상단 첫 셀 중심, 축, 표본 간격, 방위와 채널별 복원식·체크섬이 있다. 표고 원자료를 쓴 경우 함께 복사한 `NOTICE.txt`를 유지한다.
@@ -66,7 +66,7 @@ PNG 7장은 선형 데이터다. 제작 도구에서 자동 sRGB 변환을 끄�
 ### 이웃 셀을 포함해 나누기
 
 ```sh
-npm run bake:masks -- worlds/06-namib.json artifacts/namib-tiles --side=384 --span=3072 --tiles=3
+npm run bake:masks -- examples/studio/worlds/06-namib.json artifacts/namib-tiles --side=384 --span=3072 --tiles=3
 npm run test:mask-tiles
 ```
 

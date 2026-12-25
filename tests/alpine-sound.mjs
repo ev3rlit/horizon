@@ -10,7 +10,7 @@ process.env.EVERLIGHT_EXECUTABLE ??= JSON.parse(await readFile('artifacts/deskto
 await mkdir(out, { recursive: true })
 const report = {}
 for (const [i, id] of sites.entries()) {
-  const world = JSON.parse(await readFile('worlds/' + id + '.json', 'utf8'))
+  const world = JSON.parse(await readFile('examples/studio/worlds/' + id + '.json', 'utf8'))
   const args = [
     '--player',
     '--world=' + id + '.json',

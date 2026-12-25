@@ -47,7 +47,7 @@ test('source review and Studio agree on all eight families, including the saved 
     ['game', 'works/expedition.yaml'],
     ['features', expedition],
     ['scenario', 'works/expedition.scenario.yaml'],
-    ['world', 'worlds/01-boreal.json'],
+    ['world', 'examples/studio/worlds/01-boreal.json'],
     ['domain', 'packages/cli/examples/beacon.domain.yaml'],
     ['network', 'packages/cli/examples/lift.network.yaml'],
   ] as const

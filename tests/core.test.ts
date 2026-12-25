@@ -8,9 +8,9 @@ import { decodeElevation } from '../src/engine/elevation'
 import { heightAt, noise, terrainMesh } from '../src/engine/terrain'
 import { setKey, timecode } from '../src/engine/shot'
 
-const worlds = readdirSync('worlds')
+const worlds = readdirSync('examples/studio/worlds')
   .filter((x) => x.endsWith('.json'))
-  .map((f) => parseWorld(readFileSync('worlds/' + f, 'utf8')))
+  .map((f) => parseWorld(readFileSync('examples/studio/worlds/' + f, 'utf8')))
 const world = worlds[0]
 const close = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) < e, a + ' vs ' + b)
 
@@ -56,7 +56,7 @@ for (const w of worlds) {
   test(w.name + ' evaluates independently of playback history', async () => {
     const id = w.terrain.elevation?.id
     const grid = id
-      ? await decodeElevation(id, readFileSync('worlds/relief/' + id + '.r16.gz'))
+      ? await decodeElevation(id, readFileSync('examples/studio/worlds/relief/' + id + '.r16.gz'))
       : undefined
     for (const { eye, target, at, fov } of w.camera) {
       assert.deepEqual(cameraAt(w.camera, at), { eye, target, fov })

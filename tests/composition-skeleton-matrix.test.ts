@@ -53,7 +53,7 @@ const radians = (n: number) => quantity('rad', n)
 const metres = (n: number) => quantity('m', n)
 
 test('Surveyed first-person limb lengths survive 2,400 frames of turns, stride, translation and independent left and right loading', (t) => {
-  // Local centres from the two leg tubes in src/meridian/walker.ts.
+  // Local centres from the two leg tubes in examples/studio/meridian/walker.ts.
   // The reference world matrices come from a different math library.
   const legs = [-1, 1].flatMap((s) => {
     const side = s < 0 ? 'Left' : 'Right'

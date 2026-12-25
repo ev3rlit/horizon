@@ -26,7 +26,7 @@ async function run(browser, url) {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
     const { Runtime } = await import('/src/engine/index.ts')
     const { generate } = await import('/src/host/worker.ts')
-    const { catalog } = await import('/src/host/catalog.ts')
+    const { catalog } = await import('/examples/studio/host/catalog.ts')
     const gpu = await ThreeRenderer.create(document.querySelector('canvas'), false, true)
     gpu.resize(innerWidth, innerHeight)
     window.test = { gpu, engine: new Runtime(gpu, generate), source: catalog['09-matterhorn.json'] }

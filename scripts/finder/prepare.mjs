@@ -51,13 +51,15 @@ export async function prepare(extended) {
   assert.equal(entries.length, 3)
   assert.equal(photos.length, 156)
   const notices = (
-    await Promise.all(['worlds/relief/NOTICE.txt', 'assets/tundra/NOTICE.txt'].map(read))
+    await Promise.all(
+      ['examples/studio/worlds/relief/NOTICE.txt', 'examples/studio/assets/tundra/NOTICE.txt'].map(read),
+    )
   ).join('\n')
   for (const entry of photos) {
     assert.match(entry.serial, /^[a-z]+-\d\d$/)
     assert.match(entry.file, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
     assert.match(entry.licenseURL, /^https:\/\/creativecommons\.org\/licenses\/by(-sa)?\//)
-    const bytes = await readFile('assets/references/' + entry.serial + '.jpg')
+    const bytes = await readFile('examples/studio/assets/references/' + entry.serial + '.jpg')
     assert.equal(sha(bytes), entry.sha256)
     entry.image = source(bytes)
   }

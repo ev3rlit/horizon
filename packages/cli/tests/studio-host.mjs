@@ -2,7 +2,7 @@ import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
-import config from '../../../vite.config.ts'
+import config from '../../../examples/studio/vite.config.ts'
 
 // This optional host is used only in integration tests. All requests must stay local.
 export async function studioHost(root, dir, live, verify, entries) {

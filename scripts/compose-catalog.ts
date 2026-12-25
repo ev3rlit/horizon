@@ -71,7 +71,7 @@ async function build() {
   compileGame(contactLab(data))
   const defaults = featuresFor(data)
   const works = data.collection('works')
-  const files = (await readdir('works')).sort()
+  const files = [...(await readdir('works')), ...(await readdir('examples/studio/works'))].sort()
   async function read<T>(file: string, interpret: (input: unknown) => T) {
     const text = await readFile(join('works', file), 'utf8')
     try {

@@ -12,12 +12,12 @@ const playback = process.argv.includes('--playback')
 const repeat = positive('REPEAT', route ? 1 : 4, 1, 12)
 await mkdir(out, { recursive: true })
 await onLandscape({ width, height, gl: false }, async ({ page, system, device, load, errors }) => {
-  const source = await readFile('worlds/08-romsdalen.json')
+  const source = await readFile('examples/studio/worlds/08-romsdalen.json')
   const world = JSON.parse(source)
   world.render.virtualGeometry = {
     raster: 'direct',
     scans: await page.evaluate(async () => {
-      const { romsdalenScans } = await import('/src/host/geology.ts')
+      const { romsdalenScans } = await import('/examples/studio/host/geology.ts')
       return romsdalenScans()
     }),
     terrain: {},

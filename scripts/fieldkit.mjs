@@ -54,7 +54,7 @@ async function putReference(name, source, studio, player) {
 let home = await text(new URL('fieldkit/index.html', import.meta.url))
 assert.equal(views.version, version)
 for (const [i, id] of ['03-krossa', '04-stokksnes', '05-landmannalaugar'].entries()) {
-  const original = await readFile('worlds/' + id + '.json')
+  const original = await readFile('examples/studio/worlds/' + id + '.json')
   assert.equal(hash(original), views.shots.find((s) => s.id === id).sha256)
   const world = parseWorld(original.toString('utf8'))
   const file = join(root, 'locations/downloads/Everlight-field-0' + (i + 1) + '.json')
@@ -86,7 +86,7 @@ for (const id of ['rainline', 'cottongrass']) {
   assert.equal(w.bookmarks[0].frame, 0)
   const ref = w.bookmarks[0].reference
   const photo = photos.find((r) => r.serial === ref)
-  const jpeg = await readFile('assets/references/' + ref + '.jpg')
+  const jpeg = await readFile('examples/studio/assets/references/' + ref + '.jpg')
   assert.equal(hash(jpeg), photo.sha256)
   assert.equal(photo.sha256, result.photos[0].sha256)
   await putReference(id, saved, result.shots[0].studio, result.shots[0].player)
@@ -209,7 +209,9 @@ home = home
 await put('index.html', home.replaceAll('__VERSION__', version))
 await put(
   'NOTICE.txt',
-  (await text('worlds/relief/NOTICE.txt')) + '\n' + (await text('assets/tundra/NOTICE.txt')),
+  (await text('examples/studio/worlds/relief/NOTICE.txt')) +
+    '\n' +
+    (await text('examples/studio/assets/tundra/NOTICE.txt')),
 )
 await put(
   'CREDITS.txt',

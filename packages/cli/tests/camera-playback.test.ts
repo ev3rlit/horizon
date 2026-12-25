@@ -91,7 +91,16 @@ test('reject invalid camera arguments before loading relief or unrelated inputs,
   }
   assert.equal(
     cli(
-      ['run', 'world', '-f', 'worlds/03-krossa.json', '--bookmark', 'absent', '--relief', 'missing'],
+      [
+        'run',
+        'world',
+        '-f',
+        'examples/studio/worlds/03-krossa.json',
+        '--bookmark',
+        'absent',
+        '--relief',
+        'missing',
+      ],
       1,
     ).error.code,
     'bookmark.missing',

@@ -10,7 +10,7 @@ const cinematic = process.argv.includes('--cinematic')
 const playback = process.argv.includes('--playback')
 const out = process.env.OUT ?? 'artifacts/weather-cache'
 const file = join(out, cinematic ? 'cinematic.json' : 'base.json')
-const source = await readFile('worlds/08-romsdalen.json')
+const source = await readFile('examples/studio/worlds/08-romsdalen.json')
 const world = JSON.parse(source)
 const route = Array.from({ length: 12 }, (_, i) =>
   Array.from({ length: 6 }, (_, j) => 60 * i + 27 + j),
@@ -21,7 +21,7 @@ await onLandscape({ width, height, gl: false }, async ({ page, system, device, l
   assert.ok(device.compute, 'WebGPU compute required')
   if (cinematic) {
     const scans = await page.evaluate(async () => {
-      const { romsdalenScans } = await import('/src/host/geology.ts')
+      const { romsdalenScans } = await import('/examples/studio/host/geology.ts')
       return romsdalenScans()
     })
     world.render.virtualGeometry = { raster: 'direct', scans, terrain: {}, micro: {} }

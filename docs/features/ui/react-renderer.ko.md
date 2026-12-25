@@ -44,8 +44,8 @@ React DOM의 HTML 태그나 CSS 레이아웃이 게임 노드에 자동 적용�
 
 ## 실행 경계
 
-- **Studio** — [기존 진입점](../../../src/studio/main.tsx)은 React DOM으로 패널을 그린다. 캔버스와 GPU 장치는 React 트리 밖에 둔다. 게임 UI 미리보기는 별도의 React 루트를 사용하고, 두 루트에 필요한 상태는 명시적으로 공유한다.
-- **Player** — [기본 Player](../../../src/player/main.ts)의 진단 HUD와 [React 로딩 검사](../../../tests/player.mjs)를 유지한다. 게임 UI를 선택한 경우에만 커스텀 렌더러를 로드한다. 기존 [Viewport](../../../src/host/viewport.ts)가 프레임 루프와 장치 입력을 계속 관리한다.
+- **Studio** — [기존 진입점](../../../examples/studio/app/main.tsx)은 React DOM으로 패널을 그린다. 캔버스와 GPU 장치는 React 트리 밖에 둔다. 게임 UI 미리보기는 별도의 React 루트를 사용하고, 두 루트에 필요한 상태는 명시적으로 공유한다.
+- **Player** — [기본 Player](../../../examples/studio/player/main.ts)의 진단 HUD와 [React 로딩 검사](../../../tests/player.mjs)를 유지한다. 게임 UI를 선택한 경우에만 커스텀 렌더러를 로드한다. 기존 [Viewport](../../../examples/studio/host/viewport.ts)가 프레임 루프와 장치 입력을 계속 관리한다.
 - **헤드리스** — [코어 빌드](../../../tsconfig.core.json)와 [독립 패키지](../../../scripts/core-package.mjs)에 React, DOM, GPU 의존성을 넣지 않는다. UI가 없어도 같은 입력에서 게임 상태와 출력 이벤트가 같아야 한다.
 - **플러그인** — UI 노드와 바인딩은 엔진이 제공한다. 인벤토리나 전투처럼 게임 규칙을 해석하는 화면은 [게임플레이 확장](../../roadmap/gameplay.ko.md#게임플레이-ui)에 둔다.
 
@@ -81,7 +81,7 @@ TSX와 JSON에서 같은 노드와 바인딩을 만들면 동일한 검증을 �
 | 검증 | 통과 조건 |
 | --- | --- |
 | 메모리에서 TSX 실행 | DOM과 GPU 없이 렌더러의 노드 트리를 검사한다. 버튼을 눌러 상세 표시를 여닫고 목록 재배열 시 key별 상태 보존과 제거 후 구독 해제를 검사한다. |
-| 실제 화면 | [01-boreal](../../../worlds/01-boreal.json)을 열고 [2초의 sunbreak 입력](../../../works/sunbreak.replay.json)을 적용한다. 5초에서 입력 유무에 따른 표시 차이를 확인하고 8초에서 두 값이 다시 같아지는지 비교한다. |
+| 실제 화면 | [01-boreal](../../../examples/studio/worlds/01-boreal.json)을 열고 [2초의 sunbreak 입력](../../../works/sunbreak.replay.json)을 적용한다. 5초에서 입력 유무에 따른 표시 차이를 확인하고 8초에서 두 값이 다시 같아지는지 비교한다. |
 | 프레임 일치 | [실제 평가 프레임](../../../src/engine/time.ts)의 `environment.clouds`와 막대 비율을 대조한다. `Corona.cover`는 구름량에 더하는 변화량이다. HUD 때문에 시뮬레이션을 한 번 더 실행하지 않는다. |
 | 재생과 수명 | 5초 → 0초 → 5초로 이동해 표시가 재현되는지 확인한다. 일시 정지 중 클릭, 월드 교체, 반복 마운트와 해제 후 중복 입력·구독·GPU 자원 잔류를 검사한다. |
 | 회귀 방지 | Studio, 기본 Player, UI를 켠 Player, 독립 코어를 각각 실행한다. UI를 끈 경로는 기존 로딩 조건을 지키고 UI를 켠 경로는 실제 픽셀과 상호작용을 검증한다. |

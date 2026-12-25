@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib'
 import { PNG } from 'pngjs'
 import assert from 'node:assert/strict'
 
-const root = 'assets/virtual/'
+const root = 'examples/studio/assets/virtual/'
 const out = root + 'multiscale/'
 const check = process.argv.includes('--check')
 if (!check) await mkdir(out, { recursive: true })

@@ -13,7 +13,7 @@ import { PackedStream, rankRequests, openDirectory } from '../src/three/virtual/
 import { checksum } from '../src/three/virtual/archive'
 import { rangeSource, type ReadRange } from '../src/three/virtual/residency'
 
-const data = readFileSync('assets/virtual/crags.avg')
+const data = readFileSync('examples/studio/assets/virtual/crags.avg')
 const layout = readDirectory(data)
 const read: ReadRange = async (o, n) => data.slice(o, o + n)
 test('Electron file ranges with status 200 do not cache the first 24 bytes as a complete file', async (t) => {
@@ -44,7 +44,7 @@ test('AVG stores each complete hierarchy, with an independently decodable leaf f
     ['coastal_cliff_04', 1537926],
   ] as const
   for (const [name, faces] of models) {
-    const bin = readFileSync('assets/virtual/' + name + '.avg')
+    const bin = readFileSync('examples/studio/assets/virtual/' + name + '.avg')
     const dir = readDirectory(bin)
     assert.equal(dir.bytes, bin.length)
     let leaves = 0

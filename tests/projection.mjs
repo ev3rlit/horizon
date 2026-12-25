@@ -20,7 +20,7 @@ await browserTest(async (browser, url) => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
     const { Runtime } = await import('/src/engine/index.ts')
     const { generate } = await import('/src/host/worker.ts')
-    const { catalog } = await import('/src/host/catalog.ts')
+    const { catalog } = await import('/examples/studio/host/catalog.ts')
     const renderer = await ThreeRenderer.create(document.querySelector('canvas'), gl)
     renderer.resize(innerWidth, innerHeight)
     const world = JSON.parse(catalog['04-stokksnes.json'])

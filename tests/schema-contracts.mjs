@@ -819,10 +819,12 @@ for (const [name, source, group] of [
     step(data).z.steps[0].field.stray = 1
   })
 }
-for (const name of (await readdir('worlds')).filter((file) => /^\d+-.+\.json$/.test(file)).sort()) {
-  accept('world', JSON.parse(await readFile('worlds/' + name, 'utf8')), name)
+for (const name of (await readdir('examples/studio/worlds'))
+  .filter((file) => /^\d+-.+\.json$/.test(file))
+  .sort()) {
+  accept('world', JSON.parse(await readFile('examples/studio/worlds/' + name, 'utf8')), name)
 }
-const mapWorld = JSON.parse(await readFile('worlds/00-rime.json', 'utf8'))
+const mapWorld = JSON.parse(await readFile('examples/studio/worlds/00-rime.json', 'utf8'))
 mapWorld.projection = { kind: 'orthographic', height: 16 }
 accept('world', mapWorld, 'orthographic vertical span in metres')
 accept('world', { ...mapWorld, projection: { kind: 'perspective', fov: 60 } }, 'fixed perspective')

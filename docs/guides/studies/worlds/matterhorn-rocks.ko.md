@@ -8,9 +8,9 @@
 
 ## 같은 바위에서 출발하기
 
-저장소에 있는 Poly Haven [Coast Land Rocks 02](https://polyhaven.com/a/coast_land_rocks_02) 1,291,146면과 [Coastal Cliff 04](https://polyhaven.com/a/coastal_cliff_04) 1,537,926면을 사용했다. 두 자료 모두 Rob Tuytel이 촬영·처리하고 Rico Cilliers가 정리한 CC0 해안 암반이다. 마터호른 현지의 암질을 복원하는 자료로 해석할 수 없다. [원본 주소와 해시](../../../../assets/virtual/sources.json) · [고지](../../../../assets/virtual/NOTICE.txt)
+저장소에 있는 Poly Haven [Coast Land Rocks 02](https://polyhaven.com/a/coast_land_rocks_02) 1,291,146면과 [Coastal Cliff 04](https://polyhaven.com/a/coastal_cliff_04) 1,537,926면을 사용했다. 두 자료 모두 Rob Tuytel이 촬영·처리하고 Rico Cilliers가 정리한 CC0 해안 암반이다. 마터호른 현지의 암질을 복원하는 자료로 해석할 수 없다. [원본 주소와 해시](../../../../examples/studio/assets/virtual/sources.json) · [고지](../../../../examples/studio/assets/virtual/NOTICE.txt)
 
-고갯길 왼쪽의 깎인 사면 앞에 낮은 암석을 놓았다. 두 스캔의 열린 가장자리는 삼각형 지면을 따라 표본을 잡아 5.5cm 이상 묻히게 맞췄다. 길이 산허리로 휘어 들어가는 부분과 호수 쪽 시야를 남겼다. 표고, 호수, 초지, 수목, 태양과 날씨는 원래 월드에서 가져왔다. 기존 산책 월드와 소형 배포본은 그대로 두고 [별도 프리셋](../../../../src/host/matterhorn-rocks.ts)에서만 활성화했다.
+고갯길 왼쪽의 깎인 사면 앞에 낮은 암석을 놓았다. 두 스캔의 열린 가장자리는 삼각형 지면을 따라 표본을 잡아 5.5cm 이상 묻히게 맞췄다. 길이 산허리로 휘어 들어가는 부분과 호수 쪽 시야를 남겼다. 표고, 호수, 초지, 수목, 태양과 날씨는 원래 월드에서 가져왔다. 기존 산책 월드와 소형 배포본은 그대로 두고 [별도 프리셋](../../../../examples/studio/host/matterhorn-rocks.ts)에서만 활성화했다.
 
 다섯 카메라는 시야각 52°로 같은 표면을 겨눈다. 최상세 삼각형에 광선을 쏘아 월드 좌표 `[4761.954737, 181.279174, -1564.67891]`와 실제 교차점이 1mm 이내로 일치하는지 [테스트](../../../../tests/matterhorn-rocks.test.ts)한다. 거리는 이 표면점부터 카메라까지의 직선거리다. 별도로 눈높이에서 보는 ‘암반 아래’와 기존 ‘고갯길’ 시점도 기록했다.
 

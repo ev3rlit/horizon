@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { run, ready, stats, root, settle } from './launch.mjs'
 import { add, button, click, download, field, loaded, shot, tool, reveal } from './actions.mjs'
 import { join } from 'node:path'
-import solace from '../../../worlds/02-solace.json' with { type: 'json' }
+import solace from '../../../examples/studio/worlds/02-solace.json' with { type: 'json' }
 const send = async (page, data) =>
   page.locator('input[aria-label="패키지 파일"]').setInputFiles({
     name: 'import.editor.json',
@@ -24,7 +24,7 @@ await run(async ({ open, dir, save }) => {
     buffer: Buffer.from('{"name":"Bad"}'),
   })
   await fresh.getByRole('alert').waitFor()
-  await file.setInputFiles(join(root, 'worlds/02-solace.json'))
+  await file.setInputFiles(join(root, 'examples/studio/worlds/02-solace.json'))
   await ready(fresh)
   assert.equal((await stats(fresh)).workspace.documents.world, 'worlds/02-solace.json')
   await shot(fresh, dir, 'solace-original')

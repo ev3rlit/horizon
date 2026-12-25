@@ -33,7 +33,7 @@ await browserTest(async (browser, url) => {
   const record = { width, height, device, browser: browser.version(), results: [] }
   for (const study of studies) {
     const { id, world, bookmark } = study
-    const source = await readFile('worlds/' + world + '.json', 'utf8')
+    const source = await readFile('examples/studio/worlds/' + world + '.json', 'utf8')
     const { a, b, frame } = variants(source, study)
     const bytes = []
     let pose

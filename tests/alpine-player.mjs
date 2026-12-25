@@ -15,7 +15,7 @@ const results = {}
 const labels = ['기존 인스턴스 초지', '피복 0', '표면 피복', '이끼 둔덕', '9겹 셸', '이끼층만']
 const original = '월드 원본'
 for (const [i, id] of sites.entries()) {
-  const world = JSON.parse(await readFile('worlds/' + id + '.json', 'utf8'))
+  const world = JSON.parse(await readFile('examples/studio/worlds/' + id + '.json', 'utf8'))
   const bookmark = i ? 'riverside' : 'cushion'
   const index = world.bookmarks.find((b) => b.id === bookmark).frame
   const take = (key) => join(out, id + '-' + key + '.png')

@@ -23,8 +23,8 @@ import {
   system,
   when,
 } from '../src/engine/composition'
-import { polarWalk } from '../src/level/composition'
-import { meridian } from '../src/meridian/composition'
+import { polarWalk } from './polar-walk'
+import { meridian } from './meridian'
 import type { Catalogs } from '../src/engine/game-data'
 import { contactLab, forceSchema } from './contacts'
 

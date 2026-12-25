@@ -49,7 +49,7 @@ const proofs = shots.map((shot, k) => {
   }
 })
 for (const [k, shot] of shots.entries()) {
-  const text = await read('worlds/' + shot.id + '.json')
+  const text = await read('examples/studio/worlds/' + shot.id + '.json')
   assert.equal(shot.sha256, hash(text))
   const world = (worlds[shot.id] = parseWorld(text))
   const marks = world.bookmarks ?? []

@@ -3,12 +3,12 @@ import * as T from 'three/webgpu'
 import { texture, uniform, uv } from 'three/tsl'
 import { scanResidency } from './scan-residency'
 import { surfaceMaps } from '../surface-maps'
-import cliffBase from '../../../assets/virtual/multiscale/coastal_cliff_04-base.png?url'
-import cliffSurface from '../../../assets/virtual/multiscale/coastal_cliff_04-surface.rgba.bin?url'
-import cliffDetail from '../../../assets/virtual/multiscale/coastal_cliff_04-detail.r8.bin?url'
-import ledgeBase from '../../../assets/virtual/multiscale/coast_land_rocks_02-base.png?url'
-import ledgeSurface from '../../../assets/virtual/multiscale/coast_land_rocks_02-surface.rgba.bin?url'
-import ledgeDetail from '../../../assets/virtual/multiscale/coast_land_rocks_02-detail.r8.bin?url'
+import cliffBase from '../../../examples/studio/assets/virtual/multiscale/coastal_cliff_04-base.png?url'
+import cliffSurface from '../../../examples/studio/assets/virtual/multiscale/coastal_cliff_04-surface.rgba.bin?url'
+import cliffDetail from '../../../examples/studio/assets/virtual/multiscale/coastal_cliff_04-detail.r8.bin?url'
+import ledgeBase from '../../../examples/studio/assets/virtual/multiscale/coast_land_rocks_02-base.png?url'
+import ledgeSurface from '../../../examples/studio/assets/virtual/multiscale/coast_land_rocks_02-surface.rgba.bin?url'
+import ledgeDetail from '../../../examples/studio/assets/virtual/multiscale/coast_land_rocks_02-detail.r8.bin?url'
 
 const sources = {
   coastal_cliff_04: { color: cliffBase, surface: cliffSurface, detail: cliffDetail },

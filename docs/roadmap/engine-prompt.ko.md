@@ -50,7 +50,7 @@
 먼저 [React 커스텀 렌더러 설계](../features/ui/react-renderer.ko.md)를 읽는다. 같은 HUD를 메모리에서 검증한 뒤 실제 Player에 표시하고, 클릭에 따른 상태 변화와 월드 교체 후 정리까지 확인한다.
 
 - Studio의 React DOM과 기본 Player의 경량 실행 경계를 유지한다. 게임 UI를 선택한 실행 경로에 React 커스텀 렌더러를 연결한다. 설치된 React와 호환되는 렌더러 API를 확인한다. React가 컴포넌트 상태와 트리 갱신을, 엔진이 UI 노드·배치·입력·그리기를 맡는다. 헤드리스 코어는 React 및 DOM 없이 작동해야 한다.
-- 첫 HUD에서 `worlds/01-boreal.json`과 `works/sunbreak.replay.json`을 사용한다. 실제 프레임의 `environment.clouds`와 표시값을 비교한다. 입력 전후, 되감기, 일시 정지, 월드 변경과 해제까지 검증한다. 화면과 별도의 두 번째 시뮬레이션을 돌리지 않는다.
+- 첫 HUD에서 `examples/studio/worlds/01-boreal.json`과 `works/sunbreak.replay.json`을 사용한다. 실제 프레임의 `environment.clouds`와 표시값을 비교한다. 입력 전후, 되감기, 일시 정지, 월드 변경과 해제까지 검증한다. 화면과 별도의 두 번째 시뮬레이션을 돌리지 않는다.
 - 이후 피격 → 체력 변경 → HUD 갱신과 소리 출력 → 재시작을 한 플레이 흐름으로 연결한다. 거부·실패 시 잘못된 연출이 발생하지 않아야 한다. 같은 입력을 헤드리스에서 재생해 상태와 이벤트를 대조한다. 실제 화면과 입력을 확인하고 근거를 남긴다.
 
 ### 4. 이후 로드맵 진행

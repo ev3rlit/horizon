@@ -3,12 +3,12 @@ import { decodeElevation } from '../engine/elevation'
 
 // Only accept resources from the build graph. A project cannot cause a file
 // path or network URL to be opened. Plain procedural worlds load no map.
-const maps = import.meta.glob<string>('../../worlds/relief/**/*.r16.gz', {
+const maps = import.meta.glob<string>('../../examples/studio/worlds/relief/**/*.r16.gz', {
   query: '?url&inline',
   import: 'default',
 })
 async function elevation(id: string, wide = false) {
-  const load = maps['../../worlds/relief/' + (wide ? 'surround/' : '') + id + '.r16.gz']
+  const load = maps['../../examples/studio/worlds/relief/' + (wide ? 'surround/' : '') + id + '.r16.gz']
   if (!load) throw new Error('설치되지 않은 표고 자료 · ' + id)
   const url = await load()
   const start = url.indexOf(';base64,')

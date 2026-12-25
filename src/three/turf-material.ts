@@ -33,10 +33,10 @@ import type { World } from '../engine/world'
 import type { PigmentNodes } from './pigments'
 import { surfaceMaps } from './surface-maps'
 import { strata } from './strata'
-import hummocks from '../../assets/alpine/hummocks.jpg?url'
-import heath from '../../assets/alpine/heath.jpg?url'
-import moss from '../../assets/alpine/moss.jpg?url'
-import shoots from '../../assets/alpine/shoots.jpg?url'
+import hummocks from '../../examples/studio/assets/alpine/hummocks.jpg?url'
+import heath from '../../examples/studio/assets/alpine/heath.jpg?url'
+import moss from '../../examples/studio/assets/alpine/moss.jpg?url'
+import shoots from '../../examples/studio/assets/alpine/shoots.jpg?url'
 
 type Scalar = T.Node<'float'>
 type V2 = T.Node<'vec2'>

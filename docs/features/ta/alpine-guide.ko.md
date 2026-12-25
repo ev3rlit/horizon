@@ -1,6 +1,6 @@
 # 아이거와 라우마강의 짧은 풀밭
 
-[TA 피처](README.md) · [실사 세 장과 이용 조건](../../references/alpine/README.md) · [고산 월드](../../../worlds/07-jungfrau.json) · [협곡 월드](../../../worlds/08-romsdalen.json) · [프레임 집계](../../measurements/ta/alpine/results.json) · [원시 시간 표본](../../measurements/ta/alpine/samples.json.gz) · [카메라와 픽셀 기록](../../measurements/ta/alpine/evidence.json)
+[TA 피처](README.md) · [실사 세 장과 이용 조건](../../references/alpine/README.md) · [고산 월드](../../../examples/studio/worlds/07-jungfrau.json) · [협곡 월드](../../../examples/studio/worlds/08-romsdalen.json) · [프레임 집계](../../measurements/ta/alpine/results.json) · [원시 시간 표본](../../measurements/ta/alpine/samples.json.gz) · [카메라와 픽셀 기록](../../measurements/ta/alpine/evidence.json)
 
 ![풀포기와 암반 너머로 눈을 이고 있는 아이거](../../stills/07-jungfrau.jpg)
 
@@ -207,7 +207,7 @@ npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --ga
 
 ![가까운 물가와 건너편 바위 사이의 깊이](../../stills/alpine-ford.jpg)
 
-1. [스위스](../../../worlds/07-jungfrau.json) 또는 [노르웨이](../../../worlds/08-romsdalen.json) 문서를 `my-valley.json`으로 복사한다. 표고를 사용하는 `terrain.profile = "tundra"`에서 `terrain.elevation.alpine`이 이 경로를 연다. 전체 [월드 규격](../../guides/world/worlds.ko.md)과 [JSON 스키마](../../schemas/world.schema.json)를 같이 본다.
+1. [스위스](../../../examples/studio/worlds/07-jungfrau.json) 또는 [노르웨이](../../../examples/studio/worlds/08-romsdalen.json) 문서를 `my-valley.json`으로 복사한다. 표고를 사용하는 `terrain.profile = "tundra"`에서 `terrain.elevation.alpine`이 이 경로를 연다. 전체 [월드 규격](../../guides/world/worlds.ko.md)과 [JSON 스키마](../../schemas/world.schema.json)를 같이 본다.
 2. `focus`를 옮기면 주변의 삼각형 밀도가 바뀐다. `alpine.fracture`는 바위의 파쇄 강도(0~2)다. 보행 면을 직접 조성하려면 `bench`의 반지름(8~2,000m), 중심의 로컬 Y, X·Z 방향 기울기를 정한다. `bench`를 생략하면 측량 지형 위에 국부 평탄화를 가하지 않는다. 강을 만들 때는 `bench.course`의 방향과 폭(1~400m), 수면과 양수인 `channelDepth`를 함께 설정한다.
 3. `terrain.cover`로 피복, `alpine.turfDepth`(0~0.28m)로 이끼 두께, `alpine.grassHeight`(0.06~0.52m)로 풀의 크기를 각각 조절한다. `turfDepth: 0`은 평평한 피복을 유지한다. 필드를 지우면 기존 인스턴스 경로로 돌아간다. 눈, 강, 식생의 경계에 카메라를 두고 아래 예처럼 긴 잎 세 단계를 끈다. 젖은 자갈과 잔설, 바위에 걸쳐 초록색이 번지는지를 확인한다.
 4. `npm start -- --open=./my-valley.json --gate`로 주변을 걸어 본 뒤 북마크와 경로를 저장한다. `node examples/check-world.mjs my-valley.json`으로 카메라의 지표 간격을 확인한다. 새 장소에 맞춰 경로와 조명을 함께 조절한다.
@@ -224,7 +224,7 @@ npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --ga
 
 ### 원자료와 배포
 
-[측량 자료, 변경 내용과 이용 조건](../../../worlds/relief/NOTICE.txt) · [가공 표면의 출처](../../../assets/alpine/NOTICE.txt) · [현장 사진과 저작자](../../references/alpine/README.md)
+[측량 자료, 변경 내용과 이용 조건](../../../examples/studio/worlds/relief/NOTICE.txt) · [가공 표면의 출처](../../../examples/studio/assets/alpine/NOTICE.txt) · [현장 사진과 저작자](../../references/alpine/README.md)
 
 완성된 높이와 표면은 앱에 들어 있다. 월드 편집과 재생은 오프라인에서도 된다. 새로 가공할 때만 다음 작업이 필요하다.
 
@@ -238,7 +238,7 @@ npm start -- --open=./docs/references/worlds/rainline.json --bookmark=field --ga
 | ![돌이 골고루 깔린 비구름 아래 들판](../../stills/ta-rainline-before.jpg) | ![비구름 아래 이끼와 초지 사이로 노출된 암반](../../stills/rainline.jpg) |
 | ![구릉이 비슷한 높이로 보이던 고원의 156프레임](../../stills/ta-landmannalaugar-before.jpg) | ![재구성한 고원의 첫 프레임](../../stills/05-landmannalaugar.jpg) |
 
-[비구름 아래 이끼밭](../../references/worlds/rainline.json)과 [란드만날뢰이가르](../../../worlds/05-landmannalaugar.json)는 지형, 카메라, 노출과 식생 분포를 함께 다시 잡았다. 아래쪽 이전 사진은 156프레임, 현재 사진은 첫 프레임이다. 이 표는 구도를 포함한 재작업을 보여 준다. 기법 하나의 효과를 판별할 때는 위쪽의 같은 카메라 실험을 사용한다.
+[비구름 아래 이끼밭](../../references/worlds/rainline.json)과 [란드만날뢰이가르](../../../examples/studio/worlds/05-landmannalaugar.json)는 지형, 카메라, 노출과 식생 분포를 함께 다시 잡았다. 아래쪽 이전 사진은 156프레임, 현재 사진은 첫 프레임이다. 이 표는 구도를 포함한 재작업을 보여 준다. 기법 하나의 효과를 판별할 때는 위쪽의 같은 카메라 실험을 사용한다.
 
 ## 재현과 독립 검사
 
@@ -306,7 +306,7 @@ Mac용 명령이다. 다른 플랫폼에서는 실행 경로를 바꾸고 `.comm
 
 ### 바람과 물소리
 
-[Jacob Job이 미국 콜로라도 로키산맥 국립공원에서 녹음한 자료](https://www.nps.gov/romo/learn/photosmultimedia/soundlibrary.htm) 중 Gem Lake의 바람과 Black Canyon Trail의 물소리를 사용했다. [발췌·가공과 공개 조건](../../../assets/field-audio/NOTICE.txt)을 함께 제공한다. 위치별로 [돌풍과 바람 가림, 하상과 카메라의 방향](../../../src/player/sound-field.ts)을 읽고 바람과 물소리의 음량과 음색을 바꾼다. 스위스와 노르웨이의 현장음 녹취로 쓸 수는 없다.
+[Jacob Job이 미국 콜로라도 로키산맥 국립공원에서 녹음한 자료](https://www.nps.gov/romo/learn/photosmultimedia/soundlibrary.htm) 중 Gem Lake의 바람과 Black Canyon Trail의 물소리를 사용했다. [발췌·가공과 공개 조건](../../../examples/studio/assets/field-audio/NOTICE.txt)을 함께 제공한다. 위치별로 [돌풍과 바람 가림, 하상과 카메라의 방향](../../../examples/studio/player/sound-field.ts)을 읽고 바람과 물소리의 음량과 음색을 바꾼다. 스위스와 노르웨이의 현장음 녹취로 쓸 수는 없다.
 
 [패키지의 오디오 검사](../../measurements/ta/alpine/sound.json)는 무음 시작, `M`을 누른 뒤의 지연 로드와 재생, 끄기와 다시 켜기를 확인한다. 스위스에서는 바람만, 노르웨이에서는 바람과 물소리가 로드됐다. 24fps로 만든 세 편에는 각 프레임의 카메라로 같은 오디오 그래프를 오프라인에서 평가해 소리를 붙였다. [영상별 SHA-256](../../measurements/ta/alpine/mix.json)에서 소리를 더하기 전후 영상 패킷이 같은지 확인할 수 있다. 보행 원본은 녹화 시점의 실제 오디오 출력을 담는다.
 

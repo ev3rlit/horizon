@@ -36,7 +36,7 @@ test('new documents and checkpoints reject occupied destinations even when only 
 
 test('planning enforces project limits, link and lock rules without opening a writer', async (t) => {
   const { dir, call } = await project(t)
-  await copyFile(join(root, 'worlds/01-boreal.json'), join(dir, 'base.json'))
+  await copyFile(join(root, 'examples/studio/worlds/01-boreal.json'), join(dir, 'base.json'))
   await symlink('base.json', join(dir, 'linked.json'))
   await mkdir(join(dir, 'actual'))
   await symlink('actual', join(dir, 'other'))

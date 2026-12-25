@@ -184,7 +184,7 @@ function verifyNormals(report, patch, terrain, u, v, expected, radius) {
 }
 const reports = []
 for (const id of ['jungfrau', 'krossa', 'landmannalaugar', 'namib', 'romsdalen', 'stokksnes']) {
-  const bytes = await readFile(join('worlds', 'relief', id + '.r16.gz'))
+  const bytes = await readFile(join('examples/studio/worlds/relief', id + '.r16.gz'))
   const reference = gunzipSync(bytes)
   const side = Math.sqrt(reference.length / 2)
   const decoded = await decodeElevation(id, bytes)

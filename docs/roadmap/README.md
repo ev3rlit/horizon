@@ -83,7 +83,7 @@ npm run -s game:inspect -- works/expedition.compose.yaml --replay=works/expediti
 
 ### 블룸 검사에서 확인한 차이
 
-[프레임 검사](../../tests/frame-pipeline.mjs)는 기본값 `world.render.bloom`을 0으로 설정하면 마지막 패스가 `resolve`일 것으로 기대한다. 그러나 [Romsdalen](../../works/08-romsdalen.ts)의 `stones` 지점(198프레임, 8.25초)에서는 [날씨 신호](../../works/weather.ts)를 [프레임에 더한](../../src/engine/composition/frame.ts) 최종 블룸 값이 약 0.01507이다. [렌더러](../../src/three/frame-pipeline.ts)는 이 값에 따라 `bloom-resolve`를 선택했다.
+[프레임 검사](../../tests/frame-pipeline.mjs)는 기본값 `world.render.bloom`을 0으로 설정하면 마지막 패스가 `resolve`일 것으로 기대한다. 그러나 [Romsdalen](../../examples/studio/works/08-romsdalen.ts)의 `stones` 지점(198프레임, 8.25초)에서는 [날씨 신호](../../works/weather.ts)를 [프레임에 더한](../../src/engine/composition/frame.ts) 최종 블룸 값이 약 0.01507이다. [렌더러](../../src/three/frame-pipeline.ts)는 이 값에 따라 `bloom-resolve`를 선택했다.
 
 **대조 실험**에서 블룸을 끄는 입력에만 `simulation.bindings`의 `render.bloom` 연결을 제외하자 WebGPU와 WebGL 2에서 두 월드 모두 통과했다. 기본값을 0으로 설정하는 경우와 최종 효과를 끄는 경우를 나눠 검사할 필요가 있다. 원본 검사는 로컬 서버 포트 충돌로 포트와 캐시 경로만 분리한 임시 복사본에서 실행했고, 대조 실험도 저장소의 테스트와 런타임을 수정하지 않고 진행했다.
 

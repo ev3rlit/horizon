@@ -109,7 +109,7 @@ const sight = (ground) => {
 report.projected = { original: sight(base), selected: sight(best) }
 assert.deepEqual(report.projected.original.point, [21123.36962, 1193.08507])
 console.log('Visible central row', report.projected)
-const sample = await readFile('worlds/00-rime.json', 'utf8')
+const sample = await readFile('examples/studio/worlds/00-rime.json', 'utf8')
 await assert.rejects(fit(sample), /적응형/)
 const roundTrip = structuredClone(world)
 roundTrip.camera.at(-1).eye = roundTrip.camera[0].eye

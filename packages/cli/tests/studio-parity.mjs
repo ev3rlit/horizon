@@ -10,7 +10,7 @@ const base = join(root, 'artifacts/cli')
 await mkdir(base, { recursive: true })
 const dir = await mkdtemp(join(base, 'studio-'))
 const file = join(dir, 'cli.json')
-const source = join(root, 'worlds/01-boreal.json')
+const source = join(root, 'examples/studio/worlds/01-boreal.json')
 const original = await readFile(source, 'utf8')
 await copyFile(source, file)
 const edit = ['feature', 'east-guard', 'height', '510m', '--project', dir, '-f', 'cli.json']

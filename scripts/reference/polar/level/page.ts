@@ -2,9 +2,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import { buildSync } from 'esbuild'
-import { stride } from '../../../../src/level/archive'
-import { retained } from '../../../../src/level/layout'
-import { views } from '../../../../src/level/views'
+import { stride } from '../../../../examples/studio/polar-relay/archive'
+import { retained } from '../../../../examples/studio/polar-relay/layout'
+import { views } from '../../../../examples/studio/polar-relay/views'
 import {
   paint,
   lights,
@@ -13,7 +13,7 @@ import {
   type Payload,
   type Group,
   type Instance,
-} from '../../../../src/level/scene'
+} from '../../../../examples/studio/polar-relay/scene'
 import { add, sub, scale, type Vec } from '../../../../src/reference/math'
 import type { Triangle } from '../../../../src/reference/scene'
 import { out } from '../render'
@@ -115,7 +115,7 @@ export function levelPage(level: Level) {
     },
   }
   const js = buildSync({
-    entryPoints: ['src/level/browser.ts'],
+    entryPoints: ['examples/studio/polar-relay/browser.ts'],
     loader: { '.glsl': 'text' },
     platform: 'browser',
     format: 'iife',

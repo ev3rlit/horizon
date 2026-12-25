@@ -71,7 +71,7 @@ Chrome에서 WebGPU가 켜진 상태로 `Meridian.html`을 연다. 화면을 클
 
 ### 공간과 구조
 
-`src/meridian/world.ts`는 미터 단위로 [수신기 71기](../../../stills/meridian-skyline.jpg), 남쪽 고리 3기, 중계기와 지상 시설을 만든다. 07번은 지름 약 255m, 외곽에서 가장 큰 원반은 약 1.08km다. 수신면의 기울기는 07번에서 약 16.5도, 서쪽 열에서 약 34.3도다. [받침](../../../stills/meridian-bearing.jpg)은 기울어진 회전부에 맞춰 높이와 법선을 함께 바꾼다. 07번의 열 개 절곡판은 모래 퇴적과 충돌에 같은 단면을 쓴다.
+`examples/studio/meridian/world.ts`는 미터 단위로 [수신기 71기](../../../stills/meridian-skyline.jpg), 남쪽 고리 3기, 중계기와 지상 시설을 만든다. 07번은 지름 약 255m, 외곽에서 가장 큰 원반은 약 1.08km다. 수신면의 기울기는 07번에서 약 16.5도, 서쪽 열에서 약 34.3도다. [받침](../../../stills/meridian-bearing.jpg)은 기울어진 회전부에 맞춰 높이와 법선을 함께 바꾼다. 07번의 열 개 절곡판은 모래 퇴적과 충돌에 같은 단면을 쓴다.
 
 정비용 사다리 세 곳에는 각 105개의 발판과 배선, 고정구를 붙였다. 보행용 계단은 길이 40m, 높이 22m, 120단이다. 계단 아래와 위쪽 발판은 현재 발 높이에 따라 따로 이동할 수 있다. [격자 발판](../../../stills/meridian-grate.jpg) 아래로 지나가는 빛과 [지상에서 올려다본 지지 구조](../../../stills/meridian-side.jpg)는 같은 형상에서 나온다. [전망대 난간](../../../stills/meridian-rail.jpg)의 볼트와 이음쇠도 그림자를 드리운다. 남쪽의 [고리 받침](../../../stills/meridian-pier.jpg)에는 반복 하중을 받는 유압 장치와 보강재를 배치했다.
 
@@ -90,7 +90,7 @@ Chrome에서 WebGPU가 켜진 상태로 `Meridian.html`을 연다. 화면을 클
 
 ### 모래와 소리
 
-`ground.ts`가 시점 주변의 지면을 16×16개의 타일로 나눠 보이는 범위를 제출한다. 발밑의 격자 간격은 3.125cm다. [기존 CC0 스캔](../../../../assets/desert/NOTICE.txt)의 기울기와 명암을 서로 다른 배율로 읽고 바람결과 굳은 소금층의 요철을 섞는다. `deposits.ts`가 [받침 주변 퇴적](../../../stills/meridian-drift.jpg), [정비소 모서리](../../../stills/meridian-lee.jpg), [주행 흔적](../../../stills/meridian-track.jpg)의 지형을 보완한다. 보행 중에만 [탐험자의 그림자](../../../stills/meridian-shadow.jpg)가 나타난다.
+`ground.ts`가 시점 주변의 지면을 16×16개의 타일로 나눠 보이는 범위를 제출한다. 발밑의 격자 간격은 3.125cm다. [기존 CC0 스캔](../../../../examples/studio/assets/desert/NOTICE.txt)의 기울기와 명암을 서로 다른 배율로 읽고 바람결과 굳은 소금층의 요철을 섞는다. `deposits.ts`가 [받침 주변 퇴적](../../../stills/meridian-drift.jpg), [정비소 모서리](../../../stills/meridian-lee.jpg), [주행 흔적](../../../stills/meridian-track.jpg)의 지형을 보완한다. 보행 중에만 [탐험자의 그림자](../../../stills/meridian-shadow.jpg)가 나타난다.
 
 평원에서는 [지형 변형 패키지](../../../../packages/terrain-deformation/README.md)가 1/96m 간격으로 왼발과 오른발의 압력을 기록한다. 한 걸음은 790N으로 0.22초, 달리기는 1,360N으로 0.17초를 가정했다. 보행 높이에는 변형량을 더하고, 정점 높이와 법선, 거칠기, 발자국 안쪽의 그림자는 WebGPU에서 같은 하중으로 계산한다. 금속 계단과 전망대 위에서는 발자국이 생기지 않는다. 아래로 지나갈 때는 흙을 밟을 수 있다.
 

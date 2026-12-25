@@ -19,13 +19,13 @@ try {
     'desktop/entry.cjs',
     'desktop/files.cjs',
     'desktop/preload.cjs',
-    'dist/index.html',
-    'dist/player.html',
-    'dist/assets',
+    'examples/studio/dist/index.html',
+    'examples/studio/dist/player.html',
+    'examples/studio/dist/assets',
   ])
     await cp(file, join(root, file), { recursive: true })
   for (const entry of ['index.html', 'player.html']) {
-    const page = await readFile(join(root, 'dist', entry), 'utf8')
+    const page = await readFile(join(root, 'examples/studio/dist', entry), 'utf8')
     assert.ok(
       page.includes("script-src 'self' 'wasm-unsafe-eval';") && page.includes("connect-src 'self';"),
     )
@@ -55,8 +55,8 @@ try {
   await createPackage(root, out)
   const files = listPackage(out).map((file) => file.replaceAll('\\', '/'))
   for (const page of [
-    'dist/index.html',
-    'dist/player.html',
+    'examples/studio/dist/index.html',
+    'examples/studio/dist/player.html',
     ...(editor ? ['packages/editor/dist/index.html'] : []),
   ])
     assert.ok(files.includes('/' + page), page)

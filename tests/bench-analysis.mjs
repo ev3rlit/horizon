@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { parseWorld, surfaceAt } from 'everlight-engine/core'
 import { compileExample } from '../examples/compile.mjs'
 import { finishRows } from '../src/engine/drainage.ts'
-import { chart, mapSource } from '../src/studio/topography.ts'
+import { chart, mapSource } from '../examples/studio/app/topography.ts'
 
 // CPU work on a committed mesh, excluding asset loading, canvas upload,
 // scheduling and the 3D renderer. Compare identical output at each step.
@@ -26,7 +26,7 @@ for (const [id, span] of [
   ['04-stokksnes', 125],
   ['05-landmannalaugar', 8000],
 ]) {
-  const world = parseWorld(await readFile('worlds/' + id + '.json', 'utf8'))
+  const world = parseWorld(await readFile('examples/studio/worlds/' + id + '.json', 'utf8'))
   const { terrain } = await compileExample(world)
   const [x, , z] = world.camera[0].eye
   const frame = chart(x, z, span)

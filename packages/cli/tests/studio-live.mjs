@@ -14,7 +14,7 @@ const output = join(root, 'artifacts/cli')
 await mkdir(output, { recursive: true })
 const dir = await mkdtemp(join(output, 'live-'))
 const copy = await realpath(await mkdtemp(join(tmpdir(), 'everlight-studio-')))
-const file = 'worlds/01-boreal.json'
+const file = 'examples/studio/worlds/01-boreal.json'
 const original = await readFile(join(root, file), 'utf8')
 const command = promisify(execFile)
 const target = ['feature', 'east-guard', 'height']
@@ -59,11 +59,7 @@ try {
     'package-lock.json',
     'tsconfig.json',
     'src',
-    'index.html',
-    'player.html',
-    'meridian.html',
-    'worlds',
-    'assets',
+    'examples/studio',
     'works',
     'docs/references/terrain.json',
     'packages/scene/src',

@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { encodePfm, layers, preview, sharedFilm, type Image } from '../../src/reference/film'
 import { renderer, type RenderOptions } from '../../src/reference/render'
 import type { Scene } from '../../src/reference/scene'
-import { stationIndex } from '../../src/reference/polar/index'
-import { instanceData, type Station } from '../../src/reference/polar/instances'
+import { stationIndex } from '../../examples/studio/polar-relay/reference/index'
+import { instanceData, type Station } from '../../examples/studio/polar-relay/reference/instances'
 import { runTiles, workerHeap } from './polar/workers'
 
 export function sha256(input: string | Buffer) {
@@ -79,7 +79,7 @@ export async function record(
   const code = {
     ...revision(),
     source: sourceHash(),
-    ...(station && { polar: sourceHash('src/reference/polar') }),
+    ...(station && { polar: sourceHash('examples/studio/polar-relay/reference') }),
     ...(jobs > 1 && { worker: workerHash() }),
   }
   const { film, stats, buildMs, accumulate, diagnostics } = renderer(

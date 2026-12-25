@@ -10,7 +10,7 @@ import { compare, measureRGB } from './pixels.mjs'
 
 const out = process.env.OUT ?? 'artifacts/shore'
 await mkdir(out, { recursive: true })
-const source = await readFile('worlds/04-stokksnes.json', 'utf8')
+const source = await readFile('examples/studio/worlds/04-stokksnes.json', 'utf8')
 const world = JSON.parse(source)
 const width = 2592,
   height = 1080

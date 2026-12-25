@@ -2,7 +2,7 @@
 // streak through the same camera and disappear behind the first opaque hit.
 // They contribute no geometry, shadows or radiance to the reference passes.
 import { add, cross, dot, scale, sub, unit, type Vec } from '../../../src/reference/math'
-import type { Primary } from '../../../src/reference/polar/primary'
+import type { Primary } from '../../../examples/studio/polar-relay/reference/primary'
 import { uniform } from '../../../src/reference/sampler'
 import type { Camera } from '../../../src/reference/scene'
 import { clamp } from './surfaces'

@@ -5,10 +5,11 @@ import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
 
 const server = await createServer({
+  configFile: 'examples/studio/vite.config.ts',
   server: { host: '127.0.0.1', port: 5283, strictPort: true, hmr: false },
 })
 await server.listen()
-const root = 'http://127.0.0.1:5283/meridian.html?qa&clean&sweep'
+const root = 'http://127.0.0.1:5283/examples/studio/meridian.html?qa&clean&sweep'
 const b = await chromium.launch({ channel: 'chrome', chromiumSandbox: true })
 try {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } })

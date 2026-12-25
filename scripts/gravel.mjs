@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
-const out = 'assets/alpine/gravel/'
+const out = 'examples/studio/assets/alpine/gravel/'
 await mkdir(out, { recursive: true })
 const hashes = {
   diff: '2f876d021171bbcaf8e2667c9a72fd1541dc9068e29b1a33a73a97d1d3d945e3',

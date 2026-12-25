@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 
-const folder = 'assets/alpine/compact'
+const folder = 'examples/studio/assets/alpine/compact'
 await mkdir(folder, { recursive: true })
 function bake(source, dest, crop = '') {
   const jpg = dest.endsWith('.jpg')

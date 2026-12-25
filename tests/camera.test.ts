@@ -23,7 +23,7 @@ test('Horizontal camera imports preserve the vertical projection and round trip'
 })
 
 test('Frame 240 at 24 fps reproduces the playing camera, environment and wind', () => {
-  const w = parseWorld(readFileSync('worlds/01-boreal.json', 'utf8'))
+  const w = parseWorld(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
   assert.equal(frameTime(240), 10)
   for (const bad of [NaN, Infinity, -1, 1.25]) assert.throws(() => frameTime(bad))
   assert.throws(() => frameTime(12, 0))
@@ -73,7 +73,7 @@ test('Eight-kilometer render cells bound eye magnitude without accumulating drif
 })
 
 test('A fractional endpoint uses the same final frame for timecode, bookmarks and evaluation', () => {
-  const doc = JSON.parse(readFileSync('worlds/01-boreal.json', 'utf8'))
+  const doc = JSON.parse(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
   const last = doc.camera.at(-1)
   last.at = 30.03
   const index = frameIndex(last.at)

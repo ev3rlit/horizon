@@ -125,7 +125,7 @@ const footsteps = game(
 
 ![현재 실시간 렌더러로 촬영한 롬스달렌의 여울과 암석](docs/stills/cinematic-run.jpg)
 
-*Romsdalen · 기존 실시간 렌더링 결과 · [월드 JSON](worlds/08-romsdalen.json) · [촬영 조건](GUIDE.md#다섯-기능을-함께-켠-롬스달렌)*
+*Romsdalen · 기존 실시간 렌더링 결과 · [월드 JSON](examples/studio/worlds/08-romsdalen.json) · [촬영 조건](GUIDE.md#다섯-기능을-함께-켠-롬스달렌)*
 
 지금은 실제 표고 기반 지형, 스캔 암석, 식생, 강물, 대기와 시간에 따른 카메라 경로를 다룰 수 있습니다. 롬스달렌은 앞으로 젖은 바위와 물의 반사·굴절, 대규모 지형을 검증할 두 번째 장면입니다. Polar Relay는 현재 독립 Reference 장면입니다. Studio와 Player의 월드 형식은 R5에서 연결합니다.
 

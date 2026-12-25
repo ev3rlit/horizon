@@ -5,7 +5,7 @@ import { launch } from './launch.mjs'
 import { measureRGB } from './pixels.mjs'
 
 const out = process.env.OUT ?? 'artifacts/coast/player'
-const scene = JSON.parse(await readFile('worlds/10-brimvik.json', 'utf8'))
+const scene = JSON.parse(await readFile('examples/studio/worlds/10-brimvik.json', 'utf8'))
 await mkdir(out, { recursive: true })
 const app = await launch([
   process.env.ASAR ?? '.',

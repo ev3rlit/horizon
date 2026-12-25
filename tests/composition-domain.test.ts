@@ -106,7 +106,7 @@ test('Domain fragments can be reopened, lowered to JSON and YAML and connected t
     const miss = act('probe')
     assert.equal(!miss.ok && miss.error.code, 'physics.miss')
     assert.equal(plan.create().run.read(ref('A', 'charge')), 1)
-    const world = parseWorld(readFileSync('worlds/01-boreal.json', 'utf8'))
+    const world = parseWorld(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
     const merged = plan.attach(world)
     assert.equal(evaluate(merged, 0).render.exposure, evaluate(world, 0).render.exposure + 1)
     assert.deepEqual(merged.simulation?.inputs, world.simulation?.inputs)

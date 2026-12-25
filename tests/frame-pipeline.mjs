@@ -29,7 +29,7 @@ function checkSurface(p) {
 
 async function worldProbe(page, gl, id, dir) {
   await page.evaluate(async (id) => {
-    const { catalog } = await import('/src/host/catalog.ts')
+    const { catalog } = await import('/examples/studio/host/catalog.ts')
     const source = catalog[id + '.json']
     const start = id.startsWith('08-') ? { bookmark: 'stones' } : { frame: 0 }
     if (!(await engine.load(source, start))) throw Error('load ' + id)
@@ -145,7 +145,7 @@ async function budgetProbe(forceWebGL) {
   const { ThreeRenderer } = await import('/src/three/renderer.ts')
   const { Runtime } = await import('/src/engine/index.ts')
   const { generate } = await import('/src/host/worker.ts')
-  const { catalog } = await import('/src/host/catalog.ts')
+  const { catalog } = await import('/examples/studio/host/catalog.ts')
   const canvas = document.createElement('canvas')
   const limit = 4 * 1024 * 1024
   const renderer = await ThreeRenderer.create(canvas, { forceWebGL, previewTargetBudgetBytes: limit })

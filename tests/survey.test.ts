@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { parseWorld, surveyCamera, type World } from '../src/engine'
 
 const terrain = { positions: new Float32Array([-1, 1, -1, 1, 1, -1, -1, 1, 1, 1, 1, 1]) }
-const source = readFileSync('worlds/01-boreal.json', 'utf8')
+const source = readFileSync('examples/studio/worlds/01-boreal.json', 'utf8')
 function flight(x: number, y: number, dx: number, dy: number) {
   const world = parseWorld(source)
   world.water = null

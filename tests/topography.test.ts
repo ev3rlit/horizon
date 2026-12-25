@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { chart, relief } from '../src/studio/topography'
+import { chart, relief } from '../examples/studio/app/topography'
 import { terrainProbe } from '../src/engine/rocks'
 
 test('Inspection resolves both diagonals of a regular grid and reports slope in degrees', () => {

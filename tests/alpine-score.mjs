@@ -73,8 +73,12 @@ const videoHash = (file) =>
   )
     .trim()
     .split('=')[1]
-const report = { rate, tracks: [], soundSources: await read('assets/field-audio/sources.json') }
-await copyFile('assets/field-audio/NOTICE.txt', join(out, 'NOTICE.txt'))
+const report = {
+  rate,
+  tracks: [],
+  soundSources: await read('examples/studio/assets/field-audio/sources.json'),
+}
+await copyFile('examples/studio/assets/field-audio/NOTICE.txt', join(out, 'NOTICE.txt'))
 await browserTest(async (browser, url) => {
   const page = await browser.newPage()
   const errors = []
@@ -85,10 +89,10 @@ await browserTest(async (browser, url) => {
     const clip = await page.evaluate(
       async ({ shots, fps, count, rate }) => {
         const { parseWorld, cameraAt, surfaceAt, terrainProbe } = await import('/src/engine/index.ts')
-        const { catalog } = await import('/src/host/catalog.ts')
+        const { catalog } = await import('/examples/studio/host/catalog.ts')
         const { generate } = await import('/src/host/worker.ts')
-        const { makeAmbience } = await import('/src/player/ambience.ts')
-        const { soundField } = await import('/src/player/sound-field.ts')
+        const { makeAmbience } = await import('/examples/studio/player/ambience.ts')
+        const { soundField } = await import('/examples/studio/player/sound-field.ts')
         const ctx = new OfflineAudioContext(2, (rate * count) / fps, rate)
         let start = 0
         const paths = []

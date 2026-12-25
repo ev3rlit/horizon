@@ -13,7 +13,7 @@
 ```sh
 npm ci
 npm run build
-node scripts/rail.mjs worlds/03-krossa.json river-walk.json --shift=14 --photos=lava-02,ground-07,lava-09
+node scripts/rail.mjs examples/studio/worlds/03-krossa.json river-walk.json --shift=14 --photos=lava-02,ground-07,lava-09
 npm run player -- --open=./river-walk.json --gate
 ```
 

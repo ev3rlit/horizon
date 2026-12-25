@@ -6,7 +6,7 @@
 
 ## 현재 구현과 경계
 
-[Landmannalaugar](../../../worlds/05-landmannalaugar.json)는 표고와 [지층 셰이딩](../../../src/three/tundra.ts)을 결합한다. [바위 메시](../../../src/three/rocks.ts)는 별도로 생성한다. `gullyDepth`는 해상도가 충분한 비탈에만 국소 침식골을 더한다. `talusBias`는 집수와 오목도, 삼각형 경사에 따라 너덜을 남긴다. [대조 화면](landscape-guide.ko.md)에서 골짜기의 눈과 바위 배치를 확인한다. 높이장만으로는 돌출부 아래나 동굴을 표현할 수 없다.
+[Landmannalaugar](../../../examples/studio/worlds/05-landmannalaugar.json)는 표고와 [지층 셰이딩](../../../src/three/tundra.ts)을 결합한다. [바위 메시](../../../src/three/rocks.ts)는 별도로 생성한다. `gullyDepth`는 해상도가 충분한 비탈에만 국소 침식골을 더한다. `talusBias`는 집수와 오목도, 삼각형 경사에 따라 너덜을 남긴다. [대조 화면](landscape-guide.ko.md)에서 골짜기의 눈과 바위 배치를 확인한다. 높이장만으로는 돌출부 아래나 동굴을 표현할 수 없다.
 
 ## 입력과 출력
 

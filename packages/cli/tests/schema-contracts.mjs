@@ -314,7 +314,7 @@ try {
           ? JSON.stringify(manifest)
           : file.endsWith('scene.json')
             ? '{}'
-            : env.read('worlds/01-boreal.json'),
+            : env.read('examples/studio/worlds/01-boreal.json'),
     })
     const invalid = [
       { name: '  ' },
@@ -1637,7 +1637,7 @@ try {
     false,
   )
   {
-    const world = ['--world', '03-krossa']
+    const world = ['--world', '03-krossa', '--project', 'examples/studio']
     const pathFrame = await success(['inspect', 'camera', ...world, '--frame', '480'])
     const free = await success(['query', 'camera', ...world, '--bookmark', 'braids'])
     const bookmark = await success(['inspect', 'bookmark', 'braids', ...world])

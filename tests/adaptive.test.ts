@@ -19,7 +19,7 @@ import {
 } from '../src/engine/index'
 import { channels } from '../src/engine/drainage'
 import { adaptive } from '../src/engine/adaptive'
-const fixture = () => parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
+const fixture = () => parseWorld(readFileSync('examples/studio/worlds/03-krossa.json', 'utf8'))
 test('D8 respects diagonals, sinks and flat plateaux without wraparound', () => {
   const flat = new Float32Array(9)
   assert.deepEqual(flowArea(3, flat), new Uint32Array(9).fill(1))
@@ -337,7 +337,10 @@ test('Only adaptive relief admits bounded additional detail sites', () => {
 
 test('Flow incision is non-negative, bounded, faded for distant coarse triangles, and leaves the original DEM intact', async () => {
   const w = fixture()
-  const grid = await decodeElevation('krossa', readFileSync('worlds/relief/krossa.r16.gz'))
+  const grid = await decodeElevation(
+    'krossa',
+    readFileSync('examples/studio/worlds/relief/krossa.r16.gz'),
+  )
   const original = grid.heights.slice()
   const dry = structuredClone(w)
   dry.terrain.elevation!.incision = 0
@@ -358,12 +361,12 @@ test('Flow incision is non-negative, bounded, faded for distant coarse triangles
 })
 
 test('A stitched coast resolves bundled views and photos, with distinct material and terrain keys', async () => {
-  const w = parseWorld(readFileSync('worlds/04-stokksnes.json', 'utf8'))
+  const w = parseWorld(readFileSync('examples/studio/worlds/04-stokksnes.json', 'utf8'))
   const { createHash } = await import('node:crypto')
   const { gunzipSync } = await import('node:zlib')
   const { compile, surveyCamera, geometryKeys } = await import('../src/engine/index')
   const { materialKey } = await import('../src/three/scene-key')
-  const bytes = readFileSync('worlds/relief/stokksnes.r16.gz')
+  const bytes = readFileSync('examples/studio/worlds/relief/stokksnes.r16.gz')
   assert.equal(
     createHash('sha256').update(gunzipSync(bytes)).digest('hex'),
     '2de28fe3f466752480cfb2818cb321b77425482dae1b78d393bdf963d0ee5abd',

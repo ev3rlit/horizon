@@ -106,7 +106,7 @@ npm --prefix packages/editor run dev
 ```
 
 - [두 캔버스 비교](http://127.0.0.1:5743/?sample=two-canvases)에서 왼쪽 **구조물**은 두 첨탑을, 오른쪽 **설경**은 지형과 빛을 편집한다. 오른쪽 장면을 드래그해 시점을 바꿔 본다. 두 뷰는 같은 월드와 재생 시각을 공유하고 각각 카메라와 선택을 유지한다.
-- [기본 Boreal](http://127.0.0.1:5743/)은 [원본 배치](../../docs/features/spatial-editor/boreal.workspace.json)와 [월드 사본](../../worlds/01-boreal.json)을 연다. [WebGL 2로 열기](http://127.0.0.1:5743/?gl)도 가능하다.
+- [기본 Boreal](http://127.0.0.1:5743/)은 [원본 배치](../../docs/features/spatial-editor/boreal.workspace.json)와 [월드 사본](../../examples/studio/worlds/01-boreal.json)을 연다. [WebGL 2로 열기](http://127.0.0.1:5743/?gl)도 가능하다.
 - [다른 월드 열기](http://127.0.0.1:5743/?project=open)에서 JSON이나 YAML을 선택한다. 한 앱은 월드 하나를 편집한다. 다른 월드를 함께 보려면 왼쪽 위 **Everlight → 다른 월드 열기**를 눌러 별도 브라우저 탭을 연다.
 
 개발 서버는 `127.0.0.1:5743`을 사용한다. 포트가 사용 중이면 `npm --prefix packages/editor run dev -- --port 5744`로 실행하고 링크의 포트를 바꾼다. Vite 캐시와 빌드 출력은 이 패키지 아래 `node_modules/.vite-editor`, `dist/`에 둔다.

@@ -119,7 +119,7 @@ test('Shipping worlds, authored sources, clocks, replays, scenarios, intent and 
     data: openCatalogs(JSON.parse(readFileSync(bundle, 'utf8'))),
   })
   for (const name of [
-    'worlds/01-boreal.json',
+    'examples/studio/worlds/01-boreal.json',
     'works/expedition.yaml',
     'works/expedition.clock.yaml',
     'works/expedition.compose.yaml',

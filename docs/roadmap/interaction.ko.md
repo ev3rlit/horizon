@@ -10,7 +10,7 @@
 
 ## Input & Camera
 
-**현재 범위** — [키보드·포인터 입력](../../src/host/viewport.ts), [자유 카메라](../../src/engine/time.ts)와 [키프레임 편집](../../src/engine/shot.ts)이 있다. 장치 독립적인 액션 매핑은 미확인이다.
+**현재 범위** — [키보드·포인터 입력](../../examples/studio/host/viewport.ts), [자유 카메라](../../src/engine/time.ts)와 [키프레임 편집](../../src/engine/shot.ts)이 있다. 장치 독립적인 액션 매핑은 미확인이다.
 
 투영은 [그래픽스](graphics.ko.md#graphics), 샷과 카메라 경로는 [시네마틱](#cinematic)에서 다룬다.
 

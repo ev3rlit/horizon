@@ -73,7 +73,6 @@ try {
     'src',
     'packages/scene',
     'packages/terrain-deformation',
-    'worlds',
     'works',
     'examples',
     'docs',
@@ -81,21 +80,16 @@ try {
     'scripts',
     'desktop',
     'tools/game-data',
-    'assets',
     'package.json',
     'tsconfig.json',
     'tsconfig.core.json',
-    'vite.config.ts',
-    'index.html',
-    'player.html',
-    'meridian.html',
   ])
     await cp(join(root, name), join(cwd, name), { recursive: true })
   const modules = {}
   for (const [name, entry] of [
     ['core', 'src/engine/index.ts'],
     ['game', 'src/game-ui/weather.tsx'],
-    ['player', 'src/player/main.ts'],
+    ['player', 'examples/studio/player/main.ts'],
     ['cli', 'packages/cli/src/main.ts'],
   ]) {
     const response = await build({
@@ -166,12 +160,16 @@ try {
     (await run('package-core', ['scripts/core-package.mjs'])) &&
     (await run('consumer', ['tests/consumer.mjs']))
   const player = async () =>
-    (await run('build-player', ['node_modules/vite/bin/vite.js', 'build'])) &&
+    (await run('build-player', [
+      'node_modules/vite/bin/vite.js',
+      'build',
+      'examples/studio',
+      '--config',
+      'examples/studio/vite.config.ts',
+    ])) &&
     (await run('package-player', ['scripts/package.mjs', '--studio-player-only'])) &&
     (await run('player', ['tests/player.mjs'])) &&
     (await run('ui-player', ['--import', 'tsx', 'tests/ui-player.mjs']))
-  // Root Vite deliberately clears its own dist before writing the client.
-  // Compile the core only after that build has completed.
   const passed = [
     await player(),
     await core(),

@@ -13,12 +13,17 @@ import { bvh } from '../src/reference/bvh'
 import { pinhole } from '../src/reference/camera'
 import { decodePfm, Film, sharedFilm } from '../src/reference/film'
 import { add, at, type Vec } from '../src/reference/math'
-import { aircon, coating, coatingAt, unitScale } from '../src/reference/polar/aircon'
-import { stationIndex } from '../src/reference/polar/index'
-import { expand, materialId, transform, type Model } from '../src/reference/polar/instances'
-import { Mesh } from '../src/reference/polar/mesh'
-import { capture, faceLabels } from '../src/reference/polar/primary'
-import { frame, polarRelay, stationCamera } from '../src/reference/polar/station'
+import { aircon, coating, coatingAt, unitScale } from '../examples/studio/polar-relay/reference/aircon'
+import { stationIndex } from '../examples/studio/polar-relay/reference/index'
+import {
+  expand,
+  materialId,
+  transform,
+  type Model,
+} from '../examples/studio/polar-relay/reference/instances'
+import { Mesh } from '../examples/studio/polar-relay/reference/mesh'
+import { capture, faceLabels } from '../examples/studio/polar-relay/reference/primary'
+import { frame, polarRelay, stationCamera } from '../examples/studio/polar-relay/reference/station'
 
 const station = polarRelay()
 const index = stationIndex(station)
@@ -69,7 +74,10 @@ test('Fourteen condensers share the same mesh and atlas but sample their own fin
   assert.ok(atlas.rgba.buffer instanceof SharedArrayBuffer)
   assert.equal(atlas.rgba.byteLength, 1024 * 1024)
   for (const file of ['aircon.json', 'aircon-color.png', 'aircon-surface.png'])
-    assert.equal(atlas.hashes[file], sha256(readFileSync(join('assets/polar-relay', file))))
+    assert.equal(
+      atlas.hashes[file],
+      sha256(readFileSync(join('examples/studio/assets/polar-relay', file))),
+    )
   const { data, layout } = condenserTexture(atlas)
   assert.deepEqual(layout, {
     width: 256,

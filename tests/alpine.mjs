@@ -45,10 +45,10 @@ for (const path of [
   'src/three',
   'packages/scene/src',
   'src/engine',
-  'assets/alpine',
-  'assets/tundra',
-  'worlds/relief',
-  'worlds/relief/surround',
+  'examples/studio/assets/alpine',
+  'examples/studio/assets/tundra',
+  'examples/studio/worlds/relief',
+  'examples/studio/worlds/relief/surround',
 ]) {
   for (const file of await readdir(path, { withFileTypes: true })) {
     if (file.isFile() && !file.name.startsWith('.')) files.push(join(path, file.name))
@@ -75,7 +75,7 @@ await onLandscape(settings, async ({ page, system, device, load, heap, errors })
     await writeFile(join(out, 'results.json'), JSON.stringify(report, null, 2) + '\n')
   }
   for (const id of sites) {
-    const source = await readFile('worlds/' + id + '.json')
+    const source = await readFile('examples/studio/worlds/' + id + '.json')
     const world = JSON.parse(source)
     assert.equal(world.render.resolution, 1)
     const marks = world.bookmarks.map((m) => m.id)

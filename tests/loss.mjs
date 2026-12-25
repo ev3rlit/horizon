@@ -23,8 +23,8 @@ await browserTest(async (browser, url) => {
       },
     }
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
-    const { Studio } = await import('/src/studio/controller.ts')
-    const { catalog } = await import('/src/host/catalog.ts')
+    const { Studio } = await import('/examples/studio/app/controller.ts')
+    const { catalog } = await import('/examples/studio/host/catalog.ts')
     const canvas = document.querySelector('canvas')
     // The bench has no host CSS. Decouple the layout from the backing
     // store before applying the half-resolution preview policy.

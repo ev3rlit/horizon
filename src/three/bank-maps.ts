@@ -1,8 +1,8 @@
 import { materialMap } from './material-sources'
 import * as T from 'three/webgpu'
-import colorUrl from '../../assets/alpine/bank/color.jpg?url'
-import normalUrl from '../../assets/alpine/bank/normal.jpg?url'
-import propertiesUrl from '../../assets/alpine/bank/properties.jpg?url'
+import colorUrl from '../../examples/studio/assets/alpine/bank/color.jpg?url'
+import normalUrl from '../../examples/studio/assets/alpine/bank/normal.jpg?url'
+import propertiesUrl from '../../examples/studio/assets/alpine/bank/properties.jpg?url'
 
 // Source rows run north to south. Keep the array unflipped and invert the
 // tangent Y component when projecting OpenGL normals into world coordinates.

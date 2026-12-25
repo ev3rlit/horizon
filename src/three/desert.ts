@@ -21,9 +21,9 @@ import type { World } from '../engine/world'
 import type { PigmentNodes } from './pigments'
 import { localOcclusion } from './occlusion'
 import { surfaceMaps } from './surface-maps'
-import sand from '../../assets/desert/sand.jpg?url'
-import clay from '../../assets/desert/clay.jpg?url'
-import stone from '../../assets/tundra/stone.jpg?url'
+import sand from '../../examples/studio/assets/desert/sand.jpg?url'
+import clay from '../../examples/studio/assets/desert/clay.jpg?url'
+import stone from '../../examples/studio/assets/tundra/stone.jpg?url'
 
 type V3 = T.Node<'vec3'>
 type Scalar = T.Node<'float'>

@@ -1,10 +1,19 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { aircon, linear, unitScale, type Coating } from '../../../src/reference/polar/aircon'
+import {
+  aircon,
+  linear,
+  unitScale,
+  type Coating,
+} from '../../../examples/studio/polar-relay/reference/aircon'
 import { add, scale, type Vec } from '../../../src/reference/math'
-import { materials, transform, type Station } from '../../../src/reference/polar/instances'
-import { faceLabels } from '../../../src/reference/polar/primary'
-import { frame } from '../../../src/reference/polar/station'
+import {
+  materials,
+  transform,
+  type Station,
+} from '../../../examples/studio/polar-relay/reference/instances'
+import { faceLabels } from '../../../examples/studio/polar-relay/reference/primary'
+import { frame } from '../../../examples/studio/polar-relay/reference/station'
 import type { Scene } from '../../../src/reference/scene'
 import { sha256 } from '../record'
 

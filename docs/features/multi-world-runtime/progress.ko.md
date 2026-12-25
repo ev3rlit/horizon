@@ -53,7 +53,7 @@
 | `npm run test:world-runtime` | 0 | 신규 런타임 63/63 | `matrix4/16-worlds` |
 | `git diff --check` | 0 | 작업본과 개별 월드 커밋의 공백 검사 통과 | `commits-worlds.txt`, `paths-worlds.txt` |
 
-처음 `npm run check`에서 보인 별도 컨텍스트 개발 중의 타입 오류 6건은 위 작업본에서 재현되지 않았다. `matrix1`의 소스 복사에서는 로컬 Megascans 원자료가 제외되어 1건을 건너뛰었다. 이후 `assets/coast/generated`를 함께 복사해 같은 검사를 실행했다. `matrix2`부터 건너뜀이 없다.
+처음 `npm run check`에서 보인 별도 컨텍스트 개발 중의 타입 오류 6건은 위 작업본에서 재현되지 않았다. `matrix1`의 소스 복사에서는 로컬 Megascans 원자료가 제외되어 1건을 건너뛰었다. 이후 `examples/studio/assets/coast/generated`를 함께 복사해 같은 검사를 실행했다. `matrix2`부터 건너뜀이 없다.
 
 신규 인수 검사 `npm run test:world-runtime:all`은 기존 지형·에디터 회귀에서 다루지 않는 복수 실행을 검증한다. `299063c4`의 커밋 파일만 푼 `acceptance5`에서 13/13 절차가 종료 0이다. `acceptance5/acceptance.json`에 명령별 결과가 있다. 다음으로 HTML 정렬까지 반영한 커밋을 검사하고 CPU 측정을 별도로 실행한다.
 

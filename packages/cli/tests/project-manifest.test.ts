@@ -83,7 +83,10 @@ test('a folder project resolves its declarations relative to the manifest and ke
   const { dir, call } = await project(t)
   const destination = join(dir, 'work')
   await mkdir(join(destination, 'worlds'), { recursive: true })
-  await copyFile(join(root, 'worlds/01-boreal.json'), join(destination, draft.entrypoints.world))
+  await copyFile(
+    join(root, 'examples/studio/worlds/01-boreal.json'),
+    join(destination, draft.entrypoints.world),
+  )
   await copyFile(join(dir, 'game.yaml'), join(destination, 'game.yaml'))
   await writeFile(join(destination, 'view.YmL'), 'kind: view\n')
   const file = 'work/' + manifestName

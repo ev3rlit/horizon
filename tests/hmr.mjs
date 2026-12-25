@@ -6,9 +6,9 @@ import { browserTest } from './browser.mjs'
 
 // Substitute raw modules in memory. The Vite invalidation and worker loads
 // are real, without writing to the artist's world or shader files.
-const file = normalizePath(resolve('worlds/01-boreal.json'))
-const other = normalizePath(resolve('worlds/02-solace.json'))
-const ui = normalizePath(resolve('src/studio/App.tsx'))
+const file = normalizePath(resolve('examples/studio/worlds/01-boreal.json'))
+const other = normalizePath(resolve('examples/studio/worlds/02-solace.json'))
+const ui = normalizePath(resolve('examples/studio/app/App.tsx'))
 let editUi = false
 let failShader = false
 let badSource = false

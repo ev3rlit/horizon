@@ -30,7 +30,7 @@ import {
   signals,
 } from '../src/engine/signals'
 import { accelerationRange, normalized, quantity, range } from '../src/engine/units'
-import boreal from '../works/01-boreal'
+import boreal from '../examples/studio/works/01-boreal'
 
 const physics = cadence('physics', frequency(4))
 const display = cadence('display', frequency(8))

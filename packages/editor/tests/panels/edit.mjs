@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { run, ready, stats } from '../launch.mjs'
 import { add, button, click, download, loaded, reveal, shot, tool } from '../actions.mjs'
 import { createGame, alternate, duplicateEntity, field, fill, select } from './steps.mjs'
-import original from '../../../../worlds/01-boreal.json' with { type: 'json' }
+import original from '../../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 await run(async ({ open, dir, save }) => {
   const page = await open()
   await ready(page)

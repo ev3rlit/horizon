@@ -20,7 +20,7 @@ async function embedded(path, format, hash) {
 for (const study of studies) {
   const record = results.results.find((r) => r.id === study.id)
   const ref = photos.find((p) => p.serial === study.reference)
-  const src = await text('worlds/' + study.world + '.json')
+  const src = await text('examples/studio/worlds/' + study.world + '.json')
   assert.equal(record.source, digest(src), 'Re-render the edited source ' + study.world)
   const { frame, a, b, left, right } = variants(src, study)
   assert.equal(frame, record.frame)
@@ -29,7 +29,11 @@ for (const study of studies) {
     record.documents,
     'Re-render the edited pair ' + study.id,
   )
-  const photo = await embedded('assets/references/' + ref.serial + '.jpg', 'jpeg', ref.sha256)
+  const photo = await embedded(
+    'examples/studio/assets/references/' + ref.serial + '.jpg',
+    'jpeg',
+    ref.sha256,
+  )
   const pair = await Promise.all(
     ['a', 'b'].map((side, i) =>
       embedded(out + '/' + study.id + '-' + side + '.png', 'png', record.png[i]),
@@ -47,7 +51,9 @@ for (const study of studies) {
     fov: record.pose.fov,
   })
 }
-const notices = await Promise.all(['worlds/relief/NOTICE.txt', 'assets/tundra/NOTICE.txt'].map(text))
+const notices = await Promise.all(
+  ['examples/studio/worlds/relief/NOTICE.txt', 'examples/studio/assets/tundra/NOTICE.txt'].map(text),
+)
 const payload = {
   version,
   entries,

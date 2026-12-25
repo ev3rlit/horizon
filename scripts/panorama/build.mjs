@@ -40,7 +40,10 @@ for (const [i, entry] of results.entries()) {
     photo = {
       ...source,
       group,
-      image: await image(join('assets/references', source.serial + '.jpg'), source.sha256),
+      image: await image(
+        join('examples/studio/assets/references', source.serial + '.jpg'),
+        source.sha256,
+      ),
     }
   }
   stops.push({
@@ -52,7 +55,9 @@ for (const [i, entry] of results.entries()) {
     sphere: await image(join(out, number + '.jpg'), entry.panorama),
   })
 }
-const info = await Promise.all(['worlds/relief/NOTICE.txt', 'assets/tundra/NOTICE.txt'].map(read))
+const info = await Promise.all(
+  ['examples/studio/worlds/relief/NOTICE.txt', 'examples/studio/assets/tundra/NOTICE.txt'].map(read),
+)
 const assets = {
   version,
   stops,

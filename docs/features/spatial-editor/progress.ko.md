@@ -105,7 +105,7 @@ npm --prefix packages/editor run test:roundtrip
 for t in browser imports composition linked-tabs leave; do npm --prefix packages/editor run "test:$t"; done
 ```
 
-- `packages/editor/src/{App.tsx,ui/Import.tsx,model/imports.ts}`, `packages/editor/tests/{imports.test.ts,roundtrip.mjs}`, `package.json`. `artifacts/editor/28-roundtrip/{browser-red.log,model-red.log}`와 `browser-0VhosZ/reopen.json`에서 제안 파일명 Boreal-Reach.json과 배치의 worlds/01-boreal.json이 달랐다. 배치 참조의 기본 파일명을 사용하고, 이름이 달라지면 새 월드와 고정 대상을 확인한 뒤에만 연결한다. 선택이 필요 없는 도구의 unselected 값은 연결 대상에서 제외했다.
+- `packages/editor/src/{App.tsx,ui/Import.tsx,model/imports.ts}`, `packages/editor/tests/{imports.test.ts,roundtrip.mjs}`, `package.json`. `artifacts/editor/28-roundtrip/{browser-red.log,model-red.log}`와 `browser-0VhosZ/reopen.json`에서 제안 파일명 Boreal-Reach.json과 배치의 examples/studio/worlds/01-boreal.json이 달랐다. 배치 참조의 기본 파일명을 사용하고, 이름이 달라지면 새 월드와 고정 대상을 확인한 뒤에만 연결한다. 선택이 필요 없는 도구의 unselected 값은 연결 대상에서 제외했다.
 - 실제 Chrome에서 다운로드한 01-boreal.json과 배치를 새 프로필에서 열어 동쪽 510 m, 서쪽 470 m, 두 그룹과 신호 탭을 복원했다. 이름을 바꿔 열었을 때 취소·적용·배치 실행 취소를 대조했다. `artifacts/editor/browser-Yflzq2/{01-boreal.json,reopen.json,restored.png,confirm.png,studio.editor.json,reopened.editor.json,relinked.editor.json,report.json,console.json}`. 타입과 모델 69건, 브라우저 6종 재검사 통과. `artifacts/editor/28-roundtrip/regression/`, `browser-{SJygXT,SrcsNy,HJnqeV,9GjvkF,Blq3I1,0KCB0E}`.
 - 공용 API 변경 없음. 파일명은 동일한 내용의 증명이 아니므로 다른 월드의 누락된 고정 대상은 다시 연결해야 한다. 다음은 기본 첫 화면을 유지하며 사용자가 두 캔버스를 즉시 비교할 수 있는 예제를 제공하고 탭 병합과 분할을 재검증한다.
 

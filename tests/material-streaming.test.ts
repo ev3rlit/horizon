@@ -21,7 +21,7 @@ function camera(z: number) {
   return camera
 }
 test('Automatic stage policy leaves the document intact and shares its ceiling with scans', () => {
-  const w = parseWorld(readFileSync('worlds/10-brimvik.json', 'utf8'))
+  const w = parseWorld(readFileSync('examples/studio/worlds/10-brimvik.json', 'utf8'))
   assert.deepEqual(materialBudget(undefined, 136), {
     limit: 384 * MiB,
     available: 248 * MiB,

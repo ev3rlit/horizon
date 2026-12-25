@@ -111,7 +111,7 @@ test('only an explicitly versioned output can be rebuilt and no unrelated file i
 
 test('surveyed relief uses the engine decoder, scoped binary files and a headless frame', async (t) => {
   const { call, dir } = await project(t)
-  const original = 'worlds/04-stokksnes.json'
+  const original = 'examples/studio/worlds/04-stokksnes.json'
   const terrain = JSON.parse(readFileSync(root + original, 'utf8'))
   terrain.render.terrainCells = 96
   const input = JSON.stringify(terrain)
@@ -122,7 +122,7 @@ test('surveyed relief uses the engine decoder, scoped binary files and a headles
   assert.ok(absent.error.cause)
   await writeFile(join(dir, grid), 'broken')
   assert.equal(call(args, 1, input).error.code, 'world.elevation')
-  await copyFile(root + 'worlds/relief/' + grid, join(dir, grid))
+  await copyFile(root + 'examples/studio/worlds/relief/' + grid, join(dir, grid))
   const found = call(args, 0, input).value
   assert.equal(found.name, 'Stokksnes')
   assert.ok(found.geometry.triangles > 0)

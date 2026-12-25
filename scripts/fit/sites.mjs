@@ -47,7 +47,7 @@ export async function highland(world) {
   const field = world.terrain.elevation
   if (field?.sampling !== 'adaptive' || !/^[a-z0-9-]+$/.test(field.id))
     throw Error('적응형 표고 지형을 선택하세요.')
-  const url = new URL('../../worlds/relief/' + field.id + '.r16.gz', import.meta.url)
+  const url = new URL('../../examples/studio/worlds/relief/' + field.id + '.r16.gz', import.meta.url)
   return decodeElevation(field.id, await readFile(url))
 }
 // The view and the horizontal test points are independent of the candidate.

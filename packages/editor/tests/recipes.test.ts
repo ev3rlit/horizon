@@ -20,7 +20,7 @@ import {
   type Recipe,
 } from '../src/panels/recipes'
 import { captureSheet, launchSheet } from '../src/panels/sheets'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import reference from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 const setup = () => new Editor(defineWorkspace(reference), defineWorld(source), async () => {})
 const targets = { east: 'east-guard', west: 'west-guard' }

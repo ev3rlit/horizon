@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three/webgpu'
 import { parseWorld, decodeElevation, surfaceAt, terrainMesh, scatter } from '../src/engine/index'
-import { romsdalenScans, surveyViews } from '../src/host/geology'
+import { romsdalenScans, surveyViews } from '../examples/studio/host/geology'
 import { checkPayload, readDirectory, absent, type Layout } from '../src/three/virtual/packed'
 import { proxyGeometry, scanTransform } from '../src/three/virtual/scan-shape'
 import { readCrags } from '../src/three/crags'
@@ -11,12 +11,12 @@ import { channelGrid, waterSections, solveFlow } from '../src/three/river-field'
 import { obstacle, riverObstacles } from '../src/three/river-flow'
 import { sceneKey, materialKey } from '../src/three/scene-key'
 
-const source = readFileSync('worlds/08-romsdalen.json', 'utf8')
+const source = readFileSync('examples/studio/worlds/08-romsdalen.json', 'utf8')
 const sites = ['coastal_cliff_04', 'coast_land_rocks_02'] as const
 const placements = romsdalenScans()
 const world = parseWorld(source)
 const cells = Number(process.env.TERRAIN_TEST_CELLS ?? 832)
-const grid = decodeElevation('romsdalen', readFileSync('worlds/relief/romsdalen.r16.gz'))
+const grid = decodeElevation('romsdalen', readFileSync('examples/studio/worlds/relief/romsdalen.r16.gz'))
 const land = grid.then((g) => terrainMesh(world, cells, g))
 
 test('The Romsdalen survey accepts independent tilt, builds a new scene for flow or placement, and rejects missing water inputs', () => {
@@ -110,7 +110,7 @@ function point(key: number, matrix: T.Matrix4) {
 for (const name of sites)
   test(name + ' fits the banks across all open edges, including submerged segments', async (t) => {
     const terrain = await land
-    const bin = readFileSync('assets/virtual/' + name + '.avg')
+    const bin = readFileSync('examples/studio/assets/virtual/' + name + '.avg')
     const layout = readDirectory(bin)
     const proxy = readProxy(layout, bin)
     const { matrix, drop } = scanTransform(layout, placements[name]!, terrain, proxy)
@@ -153,10 +153,12 @@ function readProxy(layout: Layout, data: Buffer) {
 test('Romsdalen velocity diverts around both families of measured obstacles and conserves discharge', async (t) => {
   const terrain = await land
   const channel = channelGrid(world)!
-  const library = readCrags(Uint8Array.from(readFileSync('assets/alpine/crags.bin')).buffer)
+  const library = readCrags(
+    Uint8Array.from(readFileSync('examples/studio/assets/alpine/crags.bin')).buffer,
+  )
   const obstacles = riverObstacles(channel, scatter(world, terrain), library)
   for (const name of sites) {
-    const data = readFileSync('assets/virtual/' + name + '.avg')
+    const data = readFileSync('examples/studio/assets/virtual/' + name + '.avg')
     const layout = readDirectory(data)
     const g = readProxy(layout, data)
     obstacles.push(obstacle(g, scanTransform(layout, placements[name]!, terrain, g).matrix, true))

@@ -19,7 +19,7 @@ await browserTest(async (browser, url) => {
   page.on('request', (r) => {
     const path = new URL(r.url()).pathname
     if (
-      path.startsWith('/assets/virtual/') &&
+      path.startsWith('/examples/studio/assets/virtual/') &&
       /\.(bin|png|jpg)$/.test(path) &&
       ['image', 'fetch'].includes(r.resourceType())
     )
@@ -30,8 +30,8 @@ await browserTest(async (browser, url) => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
     const { Runtime } = await import('/src/engine/index.ts')
     const { generate } = await import('/src/host/worker.ts')
-    const { catalog } = await import('/src/host/catalog.ts')
-    const { matterhornPass } = await import('/src/host/matterhorn-rocks.ts')
+    const { catalog } = await import('/examples/studio/host/catalog.ts')
+    const { matterhornPass } = await import('/examples/studio/host/matterhorn-rocks.ts')
     const gpu = await ThreeRenderer.create(document.querySelector('canvas'), false, true)
     gpu.resize(1280, 720)
     const engine = new Runtime(gpu, generate)

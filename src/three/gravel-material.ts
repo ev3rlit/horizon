@@ -17,9 +17,9 @@ import { physicalSurface } from './brdf'
 import { surfaceMaps } from './surface-maps'
 import { compact } from './compact-alpine'
 import type { Frame } from '../engine/time'
-import colorMap from '../../assets/alpine/gravel/diff.jpg?url'
-import normalMap from '../../assets/alpine/gravel/nor_gl.jpg?url'
-import surfaceMap from '../../assets/alpine/gravel/surface.png?url'
+import colorMap from '../../examples/studio/assets/alpine/gravel/diff.jpg?url'
+import normalMap from '../../examples/studio/assets/alpine/gravel/nor_gl.jpg?url'
+import surfaceMap from '../../examples/studio/assets/alpine/gravel/surface.png?url'
 
 type V3 = T.Node<'vec3'>
 type Scalar = T.Node<'float'>

@@ -58,7 +58,7 @@ await browserTest(async (browser, url) => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
     const { Runtime } = await import('/src/engine/index.ts')
     const { generate } = await import('/src/host/worker.ts')
-    const { catalog } = await import('/src/host/catalog.ts')
+    const { catalog } = await import('/examples/studio/host/catalog.ts')
     const canvas = document.querySelector('canvas')
     const renderer = await ThreeRenderer.create(canvas, gl)
     renderer.resize(innerWidth, innerHeight)
@@ -74,7 +74,7 @@ await browserTest(async (browser, url) => {
   console.log(device.api, device.name)
   for (const id of opts.worlds) {
     assert.match(id, /^[\w-]+$/)
-    const src = await readFile('worlds/' + id + '.json')
+    const src = await readFile('examples/studio/worlds/' + id + '.json')
     const entry = { id, sha256: hash(src), runs: [] }
     report.worlds.push(entry)
     const originals = []

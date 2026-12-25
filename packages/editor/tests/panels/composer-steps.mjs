@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import source from '../../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import { ready, stats, settle } from '../launch.mjs'
 import { add, button, click, loaded, reveal, shot, tool } from '../actions.mjs'
 import { example, createGame, duplicateEntity, field, fill, select } from './steps.mjs'

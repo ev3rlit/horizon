@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { layerWorld, nextLayer, strata } from '../src/player/vegetation.ts'
+import { layerWorld, nextLayer, strata } from '../examples/studio/player/vegetation.ts'
 import { alpineCase, layers, sites } from './alpine-cases.mjs'
 
 for (const id of [...sites, '09-matterhorn']) {
   test('Player vegetation comparisons reproduce the measured controls · ' + id, () => {
-    const source = JSON.parse(readFileSync('worlds/' + id + '.json', 'utf8'))
+    const source = JSON.parse(readFileSync('examples/studio/worlds/' + id + '.json', 'utf8'))
     const baseline = structuredClone(source)
     assert.deepEqual(
       strata.map((s) => s.id),
@@ -30,6 +30,6 @@ for (const id of [...sites, '09-matterhorn']) {
   })
 }
 test('Unrelated worlds cannot be changed by the Player vegetation shortcut', () => {
-  const world = JSON.parse(readFileSync('worlds/06-namib.json', 'utf8'))
+  const world = JSON.parse(readFileSync('examples/studio/worlds/06-namib.json', 'utf8'))
   assert.throws(() => layerWorld(world, strata[0]), /이끼층/)
 })

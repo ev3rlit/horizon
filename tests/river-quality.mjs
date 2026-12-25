@@ -7,7 +7,7 @@ import { measureRGB } from './pixels.mjs'
 
 // Compare the shipping valley and its previous settings. Shader compilation,
 // loading, timestamp queries and image readback are outside the timed loop.
-const source = await readFile('worlds/08-romsdalen.json')
+const source = await readFile('examples/studio/worlds/08-romsdalen.json')
 const on = JSON.parse(source)
 const off = structuredClone(on)
 delete off.render.rockPixelError

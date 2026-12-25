@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
 const dir = 'artifacts/matterhorn/webgpu/'
-const source = JSON.parse(await readFile('worlds/09-matterhorn.json'))
+const source = JSON.parse(await readFile('examples/studio/worlds/09-matterhorn.json'))
 for (const name of ['hero', 'motion', 'final', 'shore'])
   assert.deepEqual(JSON.parse(await readFile(dir + name + '/D-full-low.json')), source)
 for (const name of ['A', 'D'])

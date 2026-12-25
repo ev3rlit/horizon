@@ -14,7 +14,8 @@ import {
   type Vec3,
 } from '../src/engine/index'
 
-const read = (file: string) => parseWorld(readFileSync('worlds/' + file + '.json', 'utf8'))
+const read = (file: string) =>
+  parseWorld(readFileSync('examples/studio/worlds/' + file + '.json', 'utf8'))
 const nature = read('00-rime'),
   city = read('02-solace')
 

@@ -15,7 +15,7 @@ import {
 } from '../src/model/spatial'
 import { Editor } from '../src/model/editor'
 import { defineWorld } from '../../../src/engine/world'
-import world from '../../../worlds/01-boreal.json' with { type: 'json' }
+import world from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 
 const ws = defineWorkspace(example),
   root = ws.layout as Canvas

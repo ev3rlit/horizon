@@ -81,7 +81,7 @@ npm run reference -- --scene=walkway --width=320 --height=180 --spp=64 --seed=7 
 
 ### R4 확장 · 설원에서 걷기와 조명 비교
 
-[촬영과 재현 방법](docs/guides/studies/worlds/polar-relay-winter.ko.md) · [원본 모델과 재질 출처](assets/polar-relay/NOTICE.md) · [검증 기록](docs/measurements/polar-relay-winter.json)
+[촬영과 재현 방법](docs/guides/studies/worlds/polar-relay-winter.ko.md) · [원본 모델과 재질 출처](examples/studio/assets/polar-relay/NOTICE.md) · [검증 기록](docs/measurements/polar-relay-winter.json)
 
 - [x] **설비와 재질** 2K 원본을 검증하고 계단, 작업등, 배전함, 환기구와 배관 등을 25종의 공유 메시로 제작한다. 배치 265곳의 변환과 각 부품의 UV, 포함된 이미지 103장의 해시를 Blender에서 다시 확인한다.
 - [x] **메시 비용** 카메라 7곳에서 원본과 자동 단순화 결과를 같은 재질로 대조한다. 원래 구도의 삼각형은 920,291개에서 213,309개로 줄었고, 7개 구도의 최저 SSIM은 0.9962다. 작은 부품이 사라지는 위치도 별도로 확인한다.

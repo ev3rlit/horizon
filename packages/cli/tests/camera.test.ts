@@ -16,10 +16,10 @@ import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'
 
 const load = (file: string) => readFileSync(root + file, 'utf8')
-const boreal = 'worlds/01-boreal.json',
-  krossa = 'worlds/03-krossa.json'
+const boreal = 'examples/studio/worlds/01-boreal.json',
+  krossa = 'examples/studio/worlds/03-krossa.json'
 const world = defineWorld(JSON.parse(load(boreal)))
-const sample = ['camera', '--world', '01-boreal']
+const sample = ['camera', '--world', '01-boreal', '--project', 'examples/studio']
 
 test('camera reads match engine samples at elapsed time, frame and a fractional endpoint', () => {
   const report = cli(['inspect', ...sample, '--at', '9s', '--read-only']).value
@@ -52,7 +52,7 @@ test('camera reads match engine samples at elapsed time, frame and a fractional 
   assert.equal(cli(['query', ...sample, '--at', '31s'], 1).error.code, 'world.duration')
 })
 test('a bookmark preserves its authored eye and focus, and recall uses the actual fly camera', () => {
-  const rows = cli(['get', 'bookmarks', '--world', '03-krossa']).value
+  const rows = cli(['get', 'bookmarks', '--world', '03-krossa', '--project', 'examples/studio']).value
   const source = defineWorld(JSON.parse(load(krossa)))
   assert.deepEqual(rows, source.bookmarks)
   const mark = source.bookmarks![1]
@@ -63,18 +63,45 @@ test('a bookmark preserves its authored eye and focus, and recall uses the actua
   const restored = new FlyCamera(mark).pose()
   assert.deepEqual(info.pose, restored)
   assert.deepEqual(info.pose, cameraAt(source.camera, 20))
-  const coast = defineWorld(JSON.parse(load('worlds/04-stokksnes.json')))
+  const coast = defineWorld(JSON.parse(load('examples/studio/worlds/04-stokksnes.json')))
   const still = coast.bookmarks!.find((item) => item.id === 'still')!
-  const saved = cli(['query', 'camera', '--world', '04-stokksnes', '--bookmark', 'still']).value
+  const saved = cli([
+    'query',
+    'camera',
+    '--world',
+    '04-stokksnes',
+    '--project',
+    'examples/studio',
+    '--bookmark',
+    'still',
+  ]).value
   assert.deepEqual(saved, new FlyCamera(still).pose())
   assert.notDeepEqual(saved.eye, cameraAt(coast.camera, frameTime(still.frame)).eye)
-  const q = ['query', 'camera', '--world', '03-krossa', '--bookmark', mark.id]
+  const q = [
+    'query',
+    'camera',
+    '--world',
+    '03-krossa',
+    '--project',
+    'examples/studio',
+    '--bookmark',
+    mark.id,
+  ]
   const result = processRun([...q, '--pass-through'])
   assert.equal(result.status, 0, result.stderr)
   assert.deepEqual(JSON.parse(result.stdout), restored)
-  const raw = cli(['export', 'bookmark', 'braids', '--world', '03-krossa']).value
+  const raw = cli([
+    'export',
+    'bookmark',
+    'braids',
+    '--world',
+    '03-krossa',
+    '--project',
+    'examples/studio',
+  ]).value
   assert.deepEqual(raw, mark)
-  const names = processRun(['complete', '--', 'inspect', 'bookmark', '--world', '03-krossa', 'b'])
+  const bare = ['complete', '--', 'inspect', 'bookmark', '--world', '03-krossa', 'b']
+  const names = processRun(bare, undefined, undefined, root + 'examples/studio')
   assert.equal(names.stdout, 'braids\n')
   const selected = processRun(['complete', '--', 'query', 'camera', '-f', krossa, '--bookmark', 'v'])
   assert.equal(selected.stdout, 'veil\n')
@@ -83,7 +110,9 @@ test('the SDK observes every world without loading height fields, running simula
   const registry = createRegistry()
   let frames = 0,
     marks = 0
-  const files = readdirSync(root + 'worlds').filter((name) => /^\d+-.*\.json$/.test(name))
+  const files = readdirSync(root + 'examples/studio/worlds').filter((name) =>
+    /^\d+-.*\.json$/.test(name),
+  )
   // Require the published set and exercise every additional local world.
   for (const name of [
     '00-rime',
@@ -98,7 +127,7 @@ test('the SDK observes every world without loading height fields, running simula
   ])
     assert.ok(files.includes(name + '.json'), name)
   for (const file of files) {
-    const path = 'worlds/' + file,
+    const path = 'examples/studio/worlds/' + file,
       text = load(path)
     const data = defineWorld(JSON.parse(text))
     const last = frameIndex(data.camera.at(-1)!.at)

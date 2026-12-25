@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
 const output = process.env.OUT ?? 'artifacts/player'
 await mkdir(output, { recursive: true })
-const doc = JSON.parse(await readFile('worlds/01-boreal.json', 'utf8'))
+const doc = JSON.parse(await readFile('examples/studio/worlds/01-boreal.json', 'utf8'))
 doc.name = '외부 테스트'
 doc.seed++
 // End at 720.72 ticks. The final timecode, Studio and Player should all
@@ -70,7 +70,7 @@ try {
   await page.keyboard.press('n')
   await ready('Krossá Highlands')
   await page.screenshot({ path: output + '/terrain.png' })
-  const corrupt = JSON.parse(await readFile('worlds/03-krossa.json', 'utf8'))
+  const corrupt = JSON.parse(await readFile('examples/studio/worlds/03-krossa.json', 'utf8'))
   corrupt.terrain.elevation.id = 'MissingTile'
   await page.locator('#open').setInputFiles({
     name: 'missing.json',
@@ -102,7 +102,7 @@ try {
   await ready('Namib Sand Sea')
   await page.screenshot({ path: output + '/namib.png' })
   for (const id of ['07-jungfrau', '08-romsdalen', '09-matterhorn', '10-brimvik']) {
-    const { name } = JSON.parse(await readFile('worlds/' + id + '.json', 'utf8'))
+    const { name } = JSON.parse(await readFile('examples/studio/worlds/' + id + '.json', 'utf8'))
     await page.keyboard.press('n')
     await ready(name)
     await page.screenshot({ path: output + '/' + id.slice(3) + '.png' })

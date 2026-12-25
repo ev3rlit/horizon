@@ -23,7 +23,7 @@ import { WeatherHud } from '../src/game-ui/weather'
 import { evaluate } from '../src/engine/time'
 import { ref } from '../src/engine/composition'
 import { defineWorld } from '../src/engine/world'
-import boreal from '../works/01-boreal'
+import boreal from '../examples/studio/works/01-boreal'
 import inputs from '../works/sunbreak.replay.json' with { type: 'json' }
 
 const recorded = defineWorld({ ...boreal, simulation: { ...boreal.simulation, inputs } })

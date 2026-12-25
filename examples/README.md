@@ -15,6 +15,8 @@
 | [도토리 원정대 · Mossmarch](mossmarch/README.md) · [5189](http://127.0.0.1:5189/) | `npm --prefix examples/mossmarch run dev` | 세로 화면에서 길과 병사 카드를 누르세요. 스스로 싸우는 병사들을 집결시켜 두 다리를 차지하고 붉은 성을 무너뜨리세요. |
 | [들판의 마법 전쟁 · Spellimals](spellimals/README.md) · [5191](http://127.0.0.1:5191/) | `npm --prefix examples/spellimals run dev` | 평화로운 들판에서 동물 세 마리로 3D 자동 전투를 시작하세요. 성장 카드로 새 친구를 맞거나 마법을 합성해 다섯 라운드마다 나타나는 우두머리에게 도전하세요. |
 
+[Everlight Studio](studio/README.md)는 게임이 아니라 예전 실시간 렌더링 데모와 월드를 보관하는 폴더입니다.
+
 여섯 게임 모두 마우스와 터치로 조작할 수 있습니다. 여우숲 수호전과 Spellimals에는 WebGL 2가 필요합니다. 소리와 동작을 줄여도 위험 표시와 행동 결과는 화면에 남습니다.
 
 ## 단일 파일 다시 만들기

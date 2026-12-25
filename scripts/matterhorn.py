@@ -1,7 +1,7 @@
 """Bake the Matterhorn elevation grids, without any colour or normal map.
 
 uv run --with rasterio==1.4.4 scripts/matterhorn.py
-Sources and redistribution notice in worlds/relief/NOTICE.txt.
+Sources and redistribution notice in examples/studio/worlds/relief/NOTICE.txt.
 """
 import gzip
 import json
@@ -50,7 +50,7 @@ CRS = '+proj=aeqd +lat_0=46 +lon_0=7.7 +datum=WGS84 +units=m +no_defs'
 
 
 def summit_patch(heights, transform):
-    records = json.loads(Path('assets/alpine/matterhorn.json').read_text())
+    records = json.loads(Path('examples/studio/assets/alpine/matterhorn.json').read_text())
     tiles = [acquire(*item, summit=True) for item in records.items()]
     summit, origin = merge(tiles)
     assert summit.shape == (1, 1000, 1000) and summit.min() > 2500 and summit.max() < 4500
@@ -80,7 +80,7 @@ def bake(source, origin, radius, side, folder):
     if not (np.isfinite(heights).all() and heights.min() > 0 and heights.max() < 4700):
         raise ValueError('Missing or invalid alpine elevation')
     packed = np.rint((heights + 1024) * 8).astype('<u2').tobytes()
-    path = Path('worlds/relief') / folder / 'matterhorn.r16.gz'
+    path = Path('examples/studio/worlds/relief') / folder / 'matterhorn.r16.gz'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(gzip.compress(packed, compresslevel=9, mtime=0))
     print(path, side, spacing, heights.min(), heights.max(), sha256(packed).hexdigest())

@@ -25,7 +25,7 @@ npm run player -- --world=05-landmannalaugar.json --bookmark=pass --gate
 
 ### 나미브 모래바다
 
-| 같은 표고에서 능선 보정·보조 사구·마른 하상·풍화 끔 | [현재 월드](../../../worlds/06-namib.json) |
+| 같은 표고에서 능선 보정·보조 사구·마른 하상·풍화 끔 | [현재 월드](../../../examples/studio/worlds/06-namib.json) |
 |---|---|
 | ![기본 표고의 넓고 평평한 능선](../../stills/ta-namib-crest-control.jpg) | ![가파른 그늘과 좁아진 볕 드는 능선](../../stills/ta-namib-crest.jpg) |
 | ![하상까지 모래 물결이 이어지는 대조 설정](../../stills/ta-namib-clay-control.jpg) | ![마른 하상의 균열과 풀 사이로 보이는 먼 사구](../../stills/ta-namib-clay.jpg) |
@@ -40,12 +40,12 @@ npm run player -- --world=05-landmannalaugar.json --bookmark=pass --gate
 
 ### 아이슬란드 고원
 
-| 이전 월드의 미술 설정 | [현재 월드](../../../worlds/05-landmannalaugar.json) |
+| 이전 월드의 미술 설정 | [현재 월드](../../../examples/studio/worlds/05-landmannalaugar.json) |
 |---|---|
 | ![156프레임에서 넓게 남은 눈과 어두운 능선](../../stills/ta-landmannalaugar-156-control.jpg) | ![같은 프레임에서 골을 따라 가늘어진 눈과 빛을 받은 지층](../../stills/ta-landmannalaugar-156.jpg) |
 | ![그늘에 묻힌 오른쪽 비탈](../../stills/ta-landmannalaugar-shelter-control.jpg) | ![뒷골의 잔설과 밝은 오른쪽 비탈](../../stills/ta-landmannalaugar-shelter.jpg) |
 
-[현장 사진 FOLD-08](../../../assets/references/fold-08.jpg)에서 흰 눈이 어두운 홈에 길게 남는 모습과 높은 사면의 노란 광물층을 먼저 보았다. [원본](https://commons.wikimedia.org/wiki/File:Landmannalaugar_Iceland_2005_2.JPG)은 Chris 73 / Wikimedia Commons, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)이다. 실제 사진의 렌즈·광원과 렌더 카메라는 다르다. 눈의 면적, 지형의 겹침과 사면 결의 방향을 관찰했다.
+[현장 사진 FOLD-08](../../../examples/studio/assets/references/fold-08.jpg)에서 흰 눈이 어두운 홈에 길게 남는 모습과 높은 사면의 노란 광물층을 먼저 보았다. [원본](https://commons.wikimedia.org/wiki/File:Landmannalaugar_Iceland_2005_2.JPG)은 Chris 73 / Wikimedia Commons, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)이다. 실제 사진의 렌즈·광원과 렌더 카메라는 다르다. 눈의 면적, 지형의 겹침과 사면 결의 방향을 관찰했다.
 
 `shelter`에서 오른쪽 비탈이 어둡고 바닥의 눈이 넓어 골이 묻히던 문제를 줄였다. 국소 설선 435→486 m, 유로 절개 18→26 m, 침식골 상한 10.5 m, 구름량 0.93→0.856, 태양 방위·고도 218°/26°→209°/24°를 적용했다. 너덜의 밀도·광물색도 함께 바뀌므로 이 두 화면에서 특정 셰이더 하나의 기여도를 추론할 수 없다.
 
@@ -71,7 +71,7 @@ npm run player -- --world=05-landmannalaugar.json --bookmark=pass --gate
 
 ## 새 월드 제작 절차
 
-1. [나미브 JSON](../../../worlds/06-namib.json)이나 [고원 JSON](../../../worlds/05-landmannalaugar.json)을 별도 파일로 복사한다. `name`, `seed`, `terrain.elevation.focus`와 카메라를 정한다. 새 표고 파일을 내장할 때만 [자료 가공](../../../scripts/relief.mjs)과 앱 빌드를 다시 한다.
+1. [나미브 JSON](../../../examples/studio/worlds/06-namib.json)이나 [고원 JSON](../../../examples/studio/worlds/05-landmannalaugar.json)을 별도 파일로 복사한다. `name`, `seed`, `terrain.elevation.focus`와 카메라를 정한다. 새 표고 파일을 내장할 때만 [자료 가공](../../../scripts/relief.mjs)과 앱 빌드를 다시 한다.
 2. Studio에서 `npm start -- --open=./my-world.json --frame=0 --gate`로 연다. **속성 → 생성**에서 사구 높이·파장·모래 이동 방향·마른 하상 높이 또는 사면 침식골 깊이를 조절한다. 나미브는 파장 88 m, 높이 2.91 m, 국소 하상 기준 102 m다. 지형을 바꾸면 배치와 카메라 간격도 다시 검사한다.
 3. **속성 → 환경**의 사구 풍식과 퇴적 또는 사면 풍화와 물길은 `terrain.weathering` 강도다. 0을 넣으면 자료를 유지하고 셰이더 반응만 줄인다. 필드 자체를 빼려면 `rocks[].talusBias`도 제거한다. **생성**에서 군락의 `windwardThinning` 또는 바위 필드의 `talusBias`만 바꾸면 해당 배치만 다시 만든다.
 4. `M`으로 지면을 확인하고 `T`로 걷는다. Studio의 `B`로 북마크를 추가하고 저장한다. [제작용 마스크](analysis-guide.ko.md)는 전체 창을 분석한 다음 타일마다 1셀을 겹친다. 분석용 PNG를 내보내도 런타임은 이 파일에 의존하지 않는다.

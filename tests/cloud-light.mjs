@@ -9,7 +9,9 @@ import { browserTest } from './browser.mjs'
 
 const gl = process.env.GL === '1'
 const out = process.env.OUT ?? 'artifacts/cloud-light'
-const files = ['03-krossa', '04-stokksnes', '05-landmannalaugar'].map((id) => 'worlds/' + id + '.json')
+const files = ['03-krossa', '04-stokksnes', '05-landmannalaugar'].map(
+  (id) => 'examples/studio/worlds/' + id + '.json',
+)
 if (!process.argv.includes('--catalog'))
   files.push(
     ...['rainline', 'cottongrass', 'cloudbreak'].map((id) => 'docs/references/worlds/' + id + '.json'),

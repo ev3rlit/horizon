@@ -20,7 +20,11 @@ if (!values.scout && tokens.some((t) => t.kind === 'option'))
   throw Error('새 시점의 탐색 조건은 --scout과 함께 지정하세요.')
 const inputs = positionals.length
   ? positionals
-  : ['worlds/03-krossa.json', 'worlds/04-stokksnes.json', 'worlds/05-landmannalaugar.json']
+  : [
+      'examples/studio/worlds/03-krossa.json',
+      'examples/studio/worlds/04-stokksnes.json',
+      'examples/studio/worlds/05-landmannalaugar.json',
+    ]
 const out = process.env.OUT ?? 'artifacts/locations'
 const width = 1440,
   height = 600,
@@ -72,7 +76,7 @@ await browserTest(async (browser, url) => {
     const { ThreeRenderer } = await import('/src/three/renderer.ts')
     const { Runtime } = await import('/src/engine/index.ts')
     const { generate } = await import('/src/host/worker.ts')
-    const { chart, relief } = await import('/src/studio/topography.ts')
+    const { chart, relief } = await import('/examples/studio/app/topography.ts')
     const canvas = document.querySelector('canvas')
     const renderer = await ThreeRenderer.create(canvas, gl)
     renderer.resize(innerWidth, innerHeight)

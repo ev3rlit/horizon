@@ -3,6 +3,7 @@ import { createServer } from 'vite'
 export async function browserTest(callback, plugins = [], root = process.cwd(), extraArgs = []) {
   const server = await createServer({
     root,
+    configFile: 'examples/studio/vite.config.ts',
     plugins,
     cacheDir: 'node_modules/.vite-tests',
     server: { port: 5199, host: '127.0.0.1', hmr: plugins.length ? {} : false, open: false },

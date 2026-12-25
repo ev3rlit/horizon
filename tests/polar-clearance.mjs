@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { Box2, Box3, Vector2, Vector3 } from 'three'
 import { chromium } from 'playwright'
-import { polarPassage } from '../src/level/clearance.ts'
+import { polarPassage } from '../examples/studio/polar-relay/clearance.ts'
 
 const dir = process.argv[2] ?? 'artifacts/engine/relay-page'
 const out = process.env.OUT ?? 'artifacts/engine/polar-clearance'

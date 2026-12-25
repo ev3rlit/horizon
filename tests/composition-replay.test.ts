@@ -43,7 +43,7 @@ import {
   type Output,
 } from '../src/engine/composition'
 import { defineWorld } from '../src/engine/world'
-import valley from '../works/08-romsdalen'
+import valley from '../examples/studio/works/08-romsdalen'
 
 test('Relations resolve per ECS row, even when a target is declared later', () => {
   const mount = (id: string, target: string) =>
@@ -316,7 +316,7 @@ test('Machine interface round trips YAML and JSON, reproduces replay and emits s
     assert.deepEqual(replaySchema.toJSONSchema({ io: 'input' }), schema)
     assert.deepEqual(cli('--schema=replay'), schema)
     const world = cli(
-      'worlds/08-romsdalen.json',
+      'examples/studio/worlds/08-romsdalen.json',
       '--replay=works/sunbreak.replay.json',
       '--at=5',
       '--trace',

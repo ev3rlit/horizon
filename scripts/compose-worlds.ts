@@ -6,11 +6,13 @@ import { defineWorld, parseWorld } from '../src/engine/world'
 
 // Only import trusted project modules. External documents use inspect-game.
 const write = process.argv.includes('--write')
-const files = (await readdir('works')).filter((f) => /^\d\d-[a-z0-9-]+\.ts$/.test(f)).sort()
+const files = (await readdir('examples/studio/works'))
+  .filter((f) => /^\d\d-[a-z0-9-]+\.ts$/.test(f))
+  .sort()
 const updates: { file: string; path: string; json: string }[] = []
 for (const file of files) {
-  const world = defineWorld((await import('../works/' + file)).default)
-  const path = 'worlds/' + file.replace(/\.ts$/, '.json')
+  const world = defineWorld((await import('../examples/studio/works/' + file)).default)
+  const path = 'examples/studio/worlds/' + file.replace(/\.ts$/, '.json')
   const source = await readFile(path, 'utf8').catch((error: NodeJS.ErrnoException) => {
     if (error.code !== 'ENOENT') throw error
     return ''

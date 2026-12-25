@@ -6,9 +6,9 @@ import { materialKey, sceneKey } from '../src/three/scene-key'
 import { geometryKeys } from '../src/engine/compile'
 import { evaluate, defaultMist, defaultCloudBase } from '../src/engine/time'
 
-const source = parseWorld(readFileSync('worlds/01-boreal.json', 'utf8'))
+const source = parseWorld(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
 test('projected crags stay live across tolerance changes and use the original placement data', () => {
-  const world = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const world = parseWorld(readFileSync('examples/studio/worlds/08-romsdalen.json', 'utf8'))
   const setting = (w: World, rockPixelError: unknown) =>
     parseWorld(JSON.stringify({ ...w, render: { ...w.render, rockPixelError } }))
   const small = setting(world, 0.25)
@@ -25,7 +25,7 @@ test('projected crags stay live across tolerance changes and use the original pl
 })
 
 test('river RGB extinction varies per frame without replacing the geometry or stage', () => {
-  const base = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const base = parseWorld(readFileSync('examples/studio/worlds/08-romsdalen.json', 'utf8'))
   const withRGB = (extinction: unknown) =>
     parseWorld(
       JSON.stringify({
@@ -55,7 +55,7 @@ test('river RGB extinction varies per frame without replacing the geometry or st
     assert.throws(() => withRGB(invalid), /extinction/)
 })
 test('switching weather integration replaces only the stage, while weather edits remain live', () => {
-  const world = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const world = parseWorld(readFileSync('examples/studio/worlds/08-romsdalen.json', 'utf8'))
   const withCache = (weatherCache: unknown) =>
     parseWorld(
       JSON.stringify({
@@ -77,7 +77,7 @@ test('switching weather integration replaces only the stage, while weather edits
   assert.equal(sceneKey(on), sceneKey(live))
 })
 test('the rock BRDF uses scanned alpine surfaces and shares existing geometry', () => {
-  const world = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const world = parseWorld(readFileSync('examples/studio/worlds/08-romsdalen.json', 'utf8'))
   const pass = (w: World, enabled: boolean) =>
     parseWorld(
       JSON.stringify({
@@ -93,7 +93,7 @@ test('the rock BRDF uses scanned alpine surfaces and shares existing geometry', 
   assert.throws(() => pass(source, true), /rockBRDF/)
 })
 test('river refraction replaces the stage without rebuilding the terrain or rock buffers', () => {
-  const world = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const world = parseWorld(readFileSync('examples/studio/worlds/08-romsdalen.json', 'utf8'))
   const withPass = (w: World, enabled: unknown) =>
     parseWorld(
       JSON.stringify({
@@ -141,7 +141,7 @@ test('Scene changes that require new buffers, textures or materials invalidate t
   }
 })
 test('Current, ripples and colours are live, the water plane and silt graph are structural', () => {
-  const world = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
+  const world = parseWorld(readFileSync('examples/studio/worlds/03-krossa.json', 'utf8'))
   const edited = structuredClone(world)
   edited.water!.current = { heading: 54, speed: 6 }
   edited.water!.sediment!.density = 1.8
@@ -170,7 +170,7 @@ test('Current, ripples and colours are live, the water plane and silt graph are 
   }
 })
 test('Cloud base is a metric uniform independent from ground mist and terrain', () => {
-  const world = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
+  const world = parseWorld(readFileSync('examples/studio/worlds/03-krossa.json', 'utf8'))
   assert.equal(defaultCloudBase, 880)
   assert.equal(evaluate(world, 0).cloudBase, 880)
   const edited = structuredClone(world)
@@ -192,7 +192,7 @@ test('Cloud base is a metric uniform independent from ground mist and terrain', 
   assert.throws(() => parseWorld(JSON.stringify(invalid)), /cloudBase/)
 })
 test('Low fog is a live tundra uniform with explicit metric ranges and neutral zero density', () => {
-  const world = parseWorld(readFileSync('worlds/03-krossa.json', 'utf8'))
+  const world = parseWorld(readFileSync('examples/studio/worlds/03-krossa.json', 'utf8'))
   delete world.environment.mist
   assert.deepEqual(evaluate(world, 0.5).mist, defaultMist)
   const other = structuredClone(world)
@@ -227,7 +227,7 @@ test('Only graph configuration and material constants require a new shader stage
 })
 
 test('The shore transition is a live depth in metres on water over a sampled bed', () => {
-  const coast = parseWorld(readFileSync('worlds/04-stokksnes.json', 'utf8'))
+  const coast = parseWorld(readFileSync('examples/studio/worlds/04-stokksnes.json', 'utf8'))
   const edit = structuredClone(coast)
   for (const value of [0, 0.01, 0.06, 0.3]) {
     edit.water!.shoreDepth = value

@@ -48,7 +48,7 @@ const output = join(root, 'artifacts/cli')
 await mkdir(output, { recursive: true })
 const dir = await mkdtemp(join(output, 'capture-'))
 const copy = await mkdtemp(join(tmpdir(), 'everlight-capture-'))
-const original = await readFile(join(root, 'worlds/01-boreal.json'), 'utf8')
+const original = await readFile(join(root, 'examples/studio/worlds/01-boreal.json'), 'utf8')
 const world = JSON.parse(original)
 Object.assign(world.render, { terrainCells: 192, bloom: 0, resolution: 0.5 })
 const { eye, target, fov } = world.camera[0]
@@ -58,7 +58,8 @@ try {
     'src',
     'tsconfig.json',
     'package.json',
-    'assets',
+    'examples/studio/assets',
+    'examples/studio/worlds',
     'packages/scene/src',
     'packages/terrain-deformation/src',
   ])
@@ -206,5 +207,5 @@ try {
   )
 } finally {
   await rm(copy, { recursive: true, force: true })
-  assert.equal(await readFile(join(root, 'worlds/01-boreal.json'), 'utf8'), original)
+  assert.equal(await readFile(join(root, 'examples/studio/worlds/01-boreal.json'), 'utf8'), original)
 }

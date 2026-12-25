@@ -77,7 +77,9 @@ export async function verifyBrowserAudio(installed) {
     await page.addScriptTag({ content: source })
     const examples = join(installed ?? pkg, 'examples')
     const field = async (name) =>
-      (await readFile(join(root, 'assets/field-audio', name + '.ogg'))).toString('base64')
+      (await readFile(join(root, 'examples/studio/assets/field-audio', name + '.ogg'))).toString(
+        'base64',
+      )
     const result = await page.evaluate(testSignal, {
       graph: await readFile(join(examples, 'valley.audioGraph.yaml'), 'utf8'),
       levels: await readFile(join(examples, 'valley.levels.yaml'), 'utf8'),

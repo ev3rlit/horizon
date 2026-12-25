@@ -13,7 +13,9 @@ import {
   type RockSurface,
 } from '../src/three/virtual/micro-mesh'
 
-const { shapes, variants } = readCrags(Uint8Array.from(readFileSync('assets/alpine/crags.bin')).buffer)
+const { shapes, variants } = readCrags(
+  Uint8Array.from(readFileSync('examples/studio/assets/alpine/crags.bin')).buffer,
+)
 function source(i: number): RockSurface {
   const g = shapes[variants * 3 + i]
   return {
@@ -246,7 +248,7 @@ test('projection · monotone level and continuous weight both ways, no oscillati
 })
 
 test('micro geometry is opt-in and bounded by the world schema', () => {
-  const raw = JSON.parse(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const raw = JSON.parse(readFileSync('examples/studio/worlds/08-romsdalen.json', 'utf8'))
   assert.equal(parseWorld(JSON.stringify(raw)).render.virtualGeometry?.micro, undefined)
   raw.render.virtualGeometry = { raster: 'direct', micro: {} }
   const micro = () => parseWorld(JSON.stringify(raw)).render.virtualGeometry!.micro!

@@ -1,5 +1,5 @@
-import wind from '../../assets/field-audio/wind.ogg?url'
-import water from '../../assets/field-audio/water.ogg?url'
+import wind from '../studio/assets/field-audio/wind.ogg?url'
+import water from '../studio/assets/field-audio/water.ogg?url'
 import { chargeRatio, type Battle, type Cue } from './battle'
 import type { Habitat } from './habitats'
 import { kindOf, sizeFor } from './herd'

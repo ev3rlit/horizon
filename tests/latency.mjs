@@ -40,19 +40,16 @@ try {
     'src',
     'packages/scene/src',
     'tsconfig.json',
-    'index.html',
-    'player.html',
-    'worlds',
-    'assets',
+    'works',
+    'examples/studio',
     'docs/references/terrain.json',
-    'vite.config.ts',
   ])
     await cp(path, join(root, path), { recursive: true })
   await symlink(resolve('node_modules'), join(root, 'node_modules'), 'junction')
-  const file = join(root, 'worlds/01-boreal.json')
-  const ui = join(root, 'src/studio/App.tsx')
+  const file = join(root, 'examples/studio/worlds/01-boreal.json')
+  const ui = join(root, 'examples/studio/app/App.tsx')
   const shader = join(root, 'src/three/shading.ts')
-  const main = join(root, 'src/studio/main.tsx')
+  const main = join(root, 'examples/studio/app/main.tsx')
   const text = (path) => readFile(path, 'utf8')
   const world = JSON.parse(await text(file))
   const uiSource = await text(ui),

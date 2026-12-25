@@ -63,7 +63,7 @@ test('Six overlapping faces reconstruct the 3D rays at the poles, equator, corne
 })
 
 test('A panorama export adds exactly one unique camera bookmark preserving time, reference and location', () => {
-  const source = parseWorld(readFileSync('worlds/04-stokksnes.json', 'utf8'))
+  const source = parseWorld(readFileSync('examples/studio/worlds/04-stokksnes.json', 'utf8'))
   const mark = source.bookmarks[1]
   source.bookmarks[0].id = 'pano-1'
   const angles = { yaw: -1.4, pitch: 0.56, fov: 38 }

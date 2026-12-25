@@ -10,7 +10,7 @@ const root = process.env.OUT ?? 'artifacts/alpine-ascent'
 const json = async (name) => JSON.parse(await readFile(join(root, name), 'utf8'))
 const audit = await json('audit.json'),
   motion = await json('motion.json')
-const bytes = await readFile('worlds/' + motion.id + '.json')
+const bytes = await readFile('examples/studio/worlds/' + motion.id + '.json')
 assert.equal(digest(bytes), audit.sha256)
 const original = JSON.parse(bytes)
 const { width, height } = motion

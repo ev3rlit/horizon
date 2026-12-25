@@ -7,7 +7,7 @@ import { defineWorld, type Vec3, type Pose } from '../../../src/engine/world'
 import { generate } from '../../../src/engine/architecture'
 import { axisTravel, projectHandles, guideBoxes } from '../src/host/handles'
 import initial from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 
 const setup = () => new Editor(defineWorkspace(initial), defineWorld(source), async () => {})
 test('position edit records the initial document, structure and axis. Inactive tabs cannot drop a draft', async () => {

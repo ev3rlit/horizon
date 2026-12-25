@@ -11,7 +11,10 @@ import { crossSection } from './sections/terrain.mjs'
 const output = process.argv[2]
 if (!output || extname(output).toLowerCase() !== '.json' || process.argv.length !== 3)
   throw Error('사용법  node scripts/crossing.mjs 새파일.json')
-const source = await readFile(new URL('../worlds/03-krossa.json', import.meta.url), 'utf8')
+const source = await readFile(
+  new URL('../examples/studio/worlds/03-krossa.json', import.meta.url),
+  'utf8',
+)
 const { json } = await scoutWorld(source, {
   sites: '256',
   count: '6',

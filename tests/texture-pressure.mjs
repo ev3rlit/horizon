@@ -19,7 +19,7 @@ await browserTest(async (browser, url) => {
     if (!gpu.backend.isWebGPUBackend) throw Error('Native WebGPU required')
     const images = await Promise.all(
       ['coast_land_rocks_02', 'coastal_cliff_04'].map(async (id) => {
-        const response = await fetch('/assets/virtual/' + id + '-color.jpg')
+        const response = await fetch('/examples/studio/assets/virtual/' + id + '-color.jpg')
         return createImageBitmap(await response.blob())
       }),
     )

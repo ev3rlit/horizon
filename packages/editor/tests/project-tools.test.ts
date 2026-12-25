@@ -4,7 +4,7 @@ import { defineWorld } from '../../../src/engine/world'
 import { defineWorkspace } from '../src/model/workspace'
 import { Editor } from '../src/model/editor'
 import { defineTool, registerProjectTools, type ProjectTools } from '../src/panels/project'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import reference from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 const setup = (tools?: ProjectTools) =>
   new Editor(

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import urllib.request
 
-ASSETS = Path(__file__).resolve().parents[3] / "assets/polar-relay"
+ASSETS = Path(__file__).resolve().parents[3] / "examples/studio/assets/polar-relay"
 SOURCE = json.loads((ASSETS / "aircon-source.json").read_bytes())
 ORIGINAL = "exterior_aircon_unit_2k.blend"
 

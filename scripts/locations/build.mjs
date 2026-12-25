@@ -14,7 +14,7 @@ for (const photo of photos) {
   assert.match(photo.serial, /^[a-z]+-\d\d$/)
   assert.match(photo.file, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
   assert.match(photo.licenseURL, /^https:\/\/creativecommons\.org\/licenses\//)
-  const bytes = await readFile(join('assets/references', photo.serial + '.jpg'))
+  const bytes = await readFile(join('examples/studio/assets/references', photo.serial + '.jpg'))
   assert.equal(createHash('sha256').update(bytes).digest('hex'), photo.sha256)
   photo.image = 'data:image/jpeg;base64,' + bytes.toString('base64')
 }
@@ -28,7 +28,9 @@ for (const entry of entries) {
   entry.map = await embed(entry.map)
   for (const shot of entry.shots) shot.preview = await embed(shot.preview)
 }
-const notices = await Promise.all(['worlds/relief/NOTICE.txt', 'assets/tundra/NOTICE.txt'].map(text))
+const notices = await Promise.all(
+  ['examples/studio/worlds/relief/NOTICE.txt', 'examples/studio/assets/tundra/NOTICE.txt'].map(text),
+)
 const doc = {
   entries,
   photos,

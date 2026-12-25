@@ -9,7 +9,7 @@ import { normalizePath } from 'vite'
 const paths = ['01-boreal.json', '02-solace.json']
 const files = new Map()
 for (const id of paths) {
-  const file = normalizePath(resolve('worlds', id))
+  const file = normalizePath(resolve('examples/studio/worlds', id))
   files.set(file, await readFile(file, 'utf8'))
 }
 const fixture = {
@@ -44,7 +44,7 @@ await browserTest(
     const meta = await page.evaluate(
       async ({ gl, rebuild }) => {
         const { ThreeRenderer } = await import('/src/three/renderer.ts')
-        const { Studio } = await import('/src/studio/controller.ts')
+        const { Studio } = await import('/examples/studio/app/controller.ts')
         const canvas = document.querySelector('canvas')
         canvas.style.cssText = 'width:100vw;height:100vh'
         const renderer = await ThreeRenderer.create(canvas, gl)
@@ -96,7 +96,7 @@ await browserTest(
       return result
     }
     for (const [i, id] of paths.entries()) {
-      const file = normalizePath(resolve('worlds', id))
+      const file = normalizePath(resolve('examples/studio/worlds', id))
       const doc = JSON.parse(files.get(file))
       if (i) await page.evaluate((id) => studio.load(id), id)
       await ready(doc.name)

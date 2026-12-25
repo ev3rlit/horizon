@@ -21,7 +21,8 @@ const frames = [
 await onLandscape(settings, async ({ page, system, device, load, errors }) => {
   const shots = {}
   for (const [id, keys] of frames) {
-    const file = (id === 'rainline' ? 'docs/references/worlds/' : 'worlds/') + id + '.json'
+    const file =
+      (id === 'rainline' ? 'docs/references/worlds/' : 'examples/studio/worlds/') + id + '.json'
     const bytes = await readFile(file)
     const world = JSON.parse(bytes)
     assert.equal(world.render.resolution, 1)

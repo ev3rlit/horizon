@@ -14,7 +14,7 @@
 
 ## 비교 화면 열기
 
-저장소 루트에서 Node.js 24로 실행한다. [Blender 부품 데이터](../../../../assets/polar-relay/kit.json)가 있어서 기본 렌더에는 Blender가 필요 없다.
+저장소 루트에서 Node.js 24로 실행한다. [Blender 부품 데이터](../../../../examples/studio/assets/polar-relay/kit.json)가 있어서 기본 렌더에는 Blender가 필요 없다.
 
 ```sh
 npm ci
@@ -28,7 +28,7 @@ npm run reference:polar
 
 ## 같은 구도를 어떻게 판정했나
 
-[원본 주석](../../../references/polar-relay-r4.json)에는 사진에서 직접 읽은 좌표와 통로 외곽을 기록했다. [장면 생성](../../../../src/reference/polar/station.ts)과 렌더에는 사진 픽셀이나 주석을 입력하지 않는다. 미터 단위, 카메라 높이 2.16 m, 수직 화각 77.37983°, 우측 회전 4.31645°, 상향 회전 5.75949°는 한 장의 이미지로 추정한 제작값이다. 렌더 후 크롭이나 위치 보정은 없다.
+[원본 주석](../../../references/polar-relay-r4.json)에는 사진에서 직접 읽은 좌표와 통로 외곽을 기록했다. [장면 생성](../../../../examples/studio/polar-relay/reference/station.ts)과 렌더에는 사진 픽셀이나 주석을 입력하지 않는다. 미터 단위, 카메라 높이 2.16 m, 수직 화각 77.37983°, 우측 회전 4.31645°, 상향 회전 5.75949°는 한 장의 이미지로 추정한 제작값이다. 렌더 후 크롭이나 위치 보정은 없다.
 
 | 측정 대상 | 원본 좌표 (px) | 첫 교차점에서 측정 (px) |
 | --- | ---: | ---: |
@@ -51,7 +51,7 @@ npm run reference:polar
 
 ![열교환기의 팬 가드, 루버, 판금 이음새와 녹 자국을 보여주는 WebGL 근접 화면](../../../stills/polar-relay/view-plant.png)
 
-[Blender 부품 제작](../../../../scripts/reference/polar/kit.py)에서는 해치, 윈치, 기지 모듈, 안테나의 실루엣과 틈을 형상으로 만들었다. 실외기는 [Poly Haven 원본](../../../../assets/polar-relay/NOTICE.md)에서 외형을 추출하고 [다방향 투영](../../../../scripts/reference/polar/aircon_bake.py)으로 촘촘한 보호망과 판금 마감을 남겼다. [구조 검수 셰이더](../../../../scripts/reference/polar/weather.glsl)는 부품 좌표와 월드 좌표를 이용해 표면의 마모와 서리를 표현한다.
+[Blender 부품 제작](../../../../scripts/reference/polar/kit.py)에서는 해치, 윈치, 기지 모듈, 안테나의 실루엣과 틈을 형상으로 만들었다. 실외기는 [Poly Haven 원본](../../../../examples/studio/assets/polar-relay/NOTICE.md)에서 외형을 추출하고 [다방향 투영](../../../../scripts/reference/polar/aircon_bake.py)으로 촘촘한 보호망과 판금 마감을 남겼다. [구조 검수 셰이더](../../../../scripts/reference/polar/weather.glsl)는 부품 좌표와 월드 좌표를 이용해 표면의 마모와 서리를 표현한다.
 
 | 고유 메시 | 저장 삼각형 | 배치 수 |
 | --- | ---: | ---: |
@@ -92,7 +92,7 @@ npm run reference:polar -- --compare-only
 
 빠른 확인에는 `npm run reference -- --scene=polar-relay --width=480 --spp=4`를 쓴다. 전체 비교에는 원본 해상도가 필요하다. 각 실행은 `artifacts/reference/polar-relay/path/<run-id>/`에 따로 보관한다.
 
-[2단계 BVH](../../../../src/reference/polar/index.ts)는 배치와 메시 내부를 분리한다. 반복 각재는 로컬 좌표에서 상자와 직접 교차한다. [펼친 삼각형 BVH와 대조](../../../../scripts/reference/polar/benchmark.ts)한 결과 전체 픽셀의 가시성·구조·재질·법선·깊이가 허용 오차 안에서 일치했다. 최대 깊이 차이는 1.47×10⁻¹² m다. 화면 내 광선 10만 개, 임의 위치 광선 10만 개와 유효 그림자 구간 55,506개에서도 불일치가 없었다.
+[2단계 BVH](../../../../examples/studio/polar-relay/reference/index.ts)는 배치와 메시 내부를 분리한다. 반복 각재는 로컬 좌표에서 상자와 직접 교차한다. [펼친 삼각형 BVH와 대조](../../../../scripts/reference/polar/benchmark.ts)한 결과 전체 픽셀의 가시성·구조·재질·법선·깊이가 허용 오차 안에서 일치했다. 최대 깊이 차이는 1.47×10⁻¹² m다. 화면 내 광선 10만 개, 임의 위치 광선 10만 개와 유효 그림자 구간 55,506개에서도 불일치가 없었다.
 
 Apple M1 Max에서 양쪽을 한 번씩 예열한 뒤 같은 카메라 광선 5만 개를 검사했다. 먼저 실행하는 방식을 번갈아 바꾸며 5회 측정했다. 교차 검사 중앙값은 펼친 삼각형 BVH 591.40 ms, 인스턴스 BVH 167.10 ms로 **3.54배** 차이가 났다. 장면 빌드, 광원 표본화와 파일 출력은 제외했다. 동시 실행의 영향이 있어 처리 시간은 이 실행의 관측값으로만 사용한다. [측정 파일](../../../measurements/polar-relay-r4.json)의 `timing`에 각 실행 시간을 남겼다.
 
@@ -122,11 +122,11 @@ P=artifacts/reference/polar-relay
 python3 scripts/reference/polar/aircon_source.py "$P/sources/exterior_aircon_unit" --fetch
 "$B" -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/reference/polar/aircon.py -- \
   --source "$P/sources/exterior_aircon_unit" --out "$P/aircon"
-cmp "$P/aircon/aircon.json" assets/polar-relay/aircon.json
+cmp "$P/aircon/aircon.json" examples/studio/assets/polar-relay/aircon.json
 
 "$B" -b --factory-startup --python-exit-code 1 -P scripts/reference/polar/kit.py -- \
   --blend "$P/Relay-Kit.blend" --export "$P/kit.json"
-cmp "$P/kit.json" assets/polar-relay/kit.json
+cmp "$P/kit.json" examples/studio/assets/polar-relay/kit.json
 npm run reference:polar -- --scene-only
 "$B" -b --factory-startup -t 5 --python-exit-code 1 -P scripts/reference/polar/scene.py -- \
   --station "$P/station.json" --out "$P/cycles" --samples 128 --render

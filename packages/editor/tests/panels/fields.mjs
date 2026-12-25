@@ -6,7 +6,7 @@ import { field, fill, select } from './steps.mjs'
 import { openSheet, showSheet } from './canvas-steps.mjs'
 import { sharing } from './exchange-steps.mjs'
 import { reading } from './composer-steps.mjs'
-import scene from '../../../../worlds/01-boreal.json' with { type: 'json' }
+import scene from '../../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import game from '../../../../docs/features/entity-modeling-language/examples/character/encounter.game.json' with { type: 'json' }
 
 await run(async ({ open, dir, save }) => {

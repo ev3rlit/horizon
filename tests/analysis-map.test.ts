@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chart, mapSource, relief } from '../src/studio/topography'
-import { mapCell, describeCell, drainageLine } from '../src/studio/analysis-map'
+import { chart, mapSource, relief } from '../examples/studio/app/topography'
+import { mapCell, describeCell, drainageLine } from '../examples/studio/app/analysis-map'
 import { finishRows } from '../src/engine/drainage'
 
 test('Switching diagnostic layers reuses the map samples and preserves relief pixels', () => {

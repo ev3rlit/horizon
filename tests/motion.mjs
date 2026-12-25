@@ -95,7 +95,7 @@ try {
   }
   for (let k = 0; k < shots.length; k++) {
     const { first, id, translationOnly, actual } = shots[k]
-    const world = parseWorld(await read('worlds/' + id + '.json'))
+    const world = parseWorld(await read('examples/studio/worlds/' + id + '.json'))
     await press(String(k + 1))
     const start = k * countPerShot
     for (const local of [0, reel.shots[k].control.frame - first, countPerShot - 1]) {

@@ -21,7 +21,7 @@ assert.equal(views.length, record.views.length)
 const bytes = (url) => Buffer.from(url.split(',')[1], 'base64')
 for (const p of photos) {
   assert.equal(p.sha256, sha(bytes(p.image)))
-  assert.equal(p.sha256, sha(await readFile('assets/references/' + p.serial + '.jpg')))
+  assert.equal(p.sha256, sha(await readFile('examples/studio/assets/references/' + p.serial + '.jpg')))
 }
 for (const view of views) view.feature = descriptor(view.lab)
 assert.deepEqual(windowRect(960, 640, 0), { x: 0, y: 0, w: 960, h: 400 })

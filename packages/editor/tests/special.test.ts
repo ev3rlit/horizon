@@ -1,15 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { seconds } from '../../../src/engine/chrono/units'
-import mountain from '../../../worlds/09-matterhorn.json' with { type: 'json' }
-import layered from '../../../worlds/08-romsdalen.json' with { type: 'json' }
+import mountain from '../../../examples/studio/worlds/09-matterhorn.json' with { type: 'json' }
+import layered from '../../../examples/studio/worlds/08-romsdalen.json' with { type: 'json' }
 import { defineWorld } from '../../../src/engine/world'
 import { evaluate } from '../../../src/engine/time'
 import { Screen } from '../../../src/engine/ui'
 import { planWorld, type WorldCommand } from '../src/model/edit'
 import { getParameter, shaderPaths } from '../src/model/parameters'
 import { uiDocument, reviseUI } from '../src/model/widgets'
-import original from '../../../worlds/01-boreal.json' with { type: 'json' }
+import original from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 
 const world = defineWorld(original)
 const version = { document: 'world', revision: 0 }

@@ -4,7 +4,7 @@ import { Editor } from '../src/model/editor'
 import { defineWorld } from '../../../src/engine/world'
 import { defineWorkspace, refs } from '../src/model/workspace'
 import { allSheets, visibleSheets, deckOf, pageFor, scopeOf, changeTabs } from '../src/model/canvases'
-import original from '../../../worlds/01-boreal.json' with { type: 'json' }
+import original from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import sample from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 const setup = () =>
   new Editor(defineWorkspace(sample), defineWorld(original), async () => {

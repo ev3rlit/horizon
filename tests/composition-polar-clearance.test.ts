@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { polarPassage, visitorRadius, type Placement } from '../src/level/clearance'
+import { polarPassage, visitorRadius, type Placement } from '../examples/studio/polar-relay/clearance'
 import { compileController, point } from '../src/engine/physics'
 import type { Result } from '../src/engine/result'
 

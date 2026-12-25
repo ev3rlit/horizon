@@ -1,8 +1,8 @@
 import { ThreeRenderer } from '../src/three/renderer'
 import { Runtime } from '../src/engine/index'
 import { generate } from '../src/host/worker'
-import { catalog } from '../src/host/catalog'
-import { matterhornPass, rockViews } from '../src/host/matterhorn-rocks'
+import { catalog } from '../examples/studio/host/catalog'
+import { matterhornPass, rockViews } from '../examples/studio/host/matterhorn-rocks'
 
 window.startStudy = async (mode) => {
   const canvas = document.querySelector('canvas')

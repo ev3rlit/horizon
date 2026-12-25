@@ -1545,6 +1545,8 @@ if (process.env.ASAR) {
 } else
   await browserTest(async (browser, url) => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 950 }, acceptDownloads: true })
-    await page.goto(url + '/?world=01-boreal.json' + (process.env.GL ? '&gl' : ''))
+    await page.goto(
+      url + '/examples/studio/index.html?world=01-boreal.json' + (process.env.GL ? '&gl' : ''),
+    )
     await check(page)
   })

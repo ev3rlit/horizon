@@ -6,7 +6,7 @@ import { run, root, stats, ready, settle } from './launch.mjs'
 import { button, click, tool, field, loaded, shot, download, inputFile, drag, pick } from './actions.mjs'
 import { measureRGB } from '../../../tests/pixels.mjs'
 
-const source = JSON.parse(await readFile(join(root, 'worlds/01-boreal.json')))
+const source = JSON.parse(await readFile(join(root, 'examples/studio/worlds/01-boreal.json')))
 const reference = JSON.parse(
   await readFile(join(root, 'docs/features/spatial-editor/boreal.workspace.json')),
 )
@@ -236,7 +236,10 @@ await run(async ({ open, dir, save, log }) => {
   }
   const workers = log.filter((entry) => entry[1] === 'worker')
   assert.equal(workers.length, 2)
-  assert.deepEqual(JSON.parse(await readFile(join(root, 'worlds/01-boreal.json'))), source)
+  assert.deepEqual(
+    JSON.parse(await readFile(join(root, 'examples/studio/worlds/01-boreal.json'))),
+    source,
+  )
   await save('report', { initial, pixels, picks, moved, preChurn, postChurn, restored, workers })
   console.log('Saved, inspected by CLI and reopened in a new profile', restored.views[0].device.name)
 })

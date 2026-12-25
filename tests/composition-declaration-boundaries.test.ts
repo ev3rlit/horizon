@@ -164,7 +164,7 @@ test('Issue validation never calls accessors, mutates host data or loops while j
 test('Clocks, in-memory worlds, catalog tables and table queries validate before reading a field', () => {
   const sky = clock(instant('2026-12-20T09:00:00Z'))
   const table = () => JSON.parse(readFileSync('works/data/catalog.json', 'utf8'))
-  const world = () => JSON.parse(readFileSync('worlds/01-boreal.json', 'utf8'))
+  const world = () => JSON.parse(readFileSync('examples/studio/worlds/01-boreal.json', 'utf8'))
   let calls = 0
   const getter = <T extends object>(value: T, key: keyof T) => {
     const copy = { ...value }

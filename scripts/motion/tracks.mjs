@@ -69,12 +69,15 @@ export async function trackShots() {
   for (const [id, first, label, pixels] of setups) {
     if (prev !== id) {
       prev = id
-      const text = await readFile('worlds/' + id + '.json', 'utf8')
+      const text = await readFile('examples/studio/worlds/' + id + '.json', 'utf8')
       sha256 = hash(text)
       world = parseWorld(text)
       assert.equal(world.render.resolution, 1)
       const { id: relief } = world.terrain.elevation
-      const grid = await decodeElevation(relief, await readFile('worlds/relief/' + relief + '.r16.gz'))
+      const grid = await decodeElevation(
+        relief,
+        await readFile('examples/studio/worlds/relief/' + relief + '.r16.gz'),
+      )
       mesh = terrainMesh(world, world.render.terrainCells, grid)
       hit = terrainRay(mesh)
     }

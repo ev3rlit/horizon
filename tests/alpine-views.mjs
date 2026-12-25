@@ -26,10 +26,10 @@ for (const dir of [
   'src/engine',
   'src/three',
   'packages/scene/src',
-  'assets/alpine',
-  'assets/tundra',
-  'worlds/relief',
-  'worlds/relief/surround',
+  'examples/studio/assets/alpine',
+  'examples/studio/assets/tundra',
+  'examples/studio/worlds/relief',
+  'examples/studio/worlds/relief/surround',
 ]) {
   for (const file of await readdir(dir, { withFileTypes: true }))
     if (file.isFile() && !file.name.startsWith('.')) tests.push(join(dir, file.name))
@@ -39,7 +39,8 @@ await onLandscape(settings, async ({ page, system, device, load, errors }) => {
   for (const f of tests) evidence.sources[f] = digest(await readFile(f))
   const save = () => writeFile(join(out, 'evidence.json'), JSON.stringify(evidence, null, 2) + '\n')
   for (const id of [...sites, 'rainline', '05-landmannalaugar']) {
-    const document = (id === 'rainline' ? 'docs/references/worlds/' : 'worlds/') + id + '.json'
+    const document =
+      (id === 'rainline' ? 'docs/references/worlds/' : 'examples/studio/worlds/') + id + '.json'
     const bytes = await readFile(document)
     const w = JSON.parse(bytes)
     const swiss = id === sites[0],

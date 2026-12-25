@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { defineWorld, serializeWorld } from '../../../src/engine/world'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import reference from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import { defineWorkspace } from '../src/model/workspace'
 import { beginField, planWorld, resolveTarget, type DocumentState } from '../src/model/edit'

@@ -1,6 +1,6 @@
 # 마터호른 · 빙하호의 아침
 
-[월드 09](../../../../worlds/09-matterhorn.json) · 2026-12-18 · Everlight Engine · [고갯길 실사 암반과 가상화 비교](matterhorn-rocks.ko.md)
+[월드 09](../../../../examples/studio/worlds/09-matterhorn.json) · 2026-12-18 · Everlight Engine · [고갯길 실사 암반과 가상화 비교](matterhorn-rocks.ko.md)
 
 ![고갯길에서 바라본 호수와 마터호른. WebGPU 1920×1080, 198프레임](../../../stills/09-matterhorn.jpg)
 
@@ -87,7 +87,7 @@ ffmpeg -y -i before-walk.mp4 -i after-walk.mp4 -filter_complex vstack -c:v libx2
 
 네 장의 참고 사진에서 뾰족한 설봉의 좌우 비대칭, 암벽을 가로지르는 낮은 구름, 청록색 수면, 비탈을 따라 굽은 흙길을 골랐다. 사람과 집 대신 등산로 폭, 수관 높이, 나란히 놓인 크기가 다른 바위가 거리의 단서다. [체르마트의 슈텔리 호수](https://zermatt.swiss/en/p/stellisee-01tVj000005DjcPIAS)는 호숫가에서 설봉을 올려다보는 구도를 참고했다. 이 월드의 호수와 물가는 창작했다.
 
-- 산맥은 [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/) 네 타일, 정상부는 [swissALTI3D 2024 ©swisstopo](https://www.swisstopo.admin.ch/en/height-model-swissalti3d)의 2m 격자 네 장에서 가져왔다. [변환 코드](../../../../scripts/matterhorn.py)와 [출처 및 이용 조건](../../../../worlds/relief/NOTICE.txt)에 원자료와 처리 범위를 기록했다.
+- 산맥은 [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/) 네 타일, 정상부는 [swissALTI3D 2024 ©swisstopo](https://www.swisstopo.admin.ch/en/height-model-swissalti3d)의 2m 격자 네 장에서 가져왔다. [변환 코드](../../../../scripts/matterhorn.py)와 [출처 및 이용 조건](../../../../examples/studio/worlds/relief/NOTICE.txt)에 원자료와 처리 범위를 기록했다.
 - 북위 46°, 동경 7.7°를 중심으로 X는 동쪽, Z는 남쪽이다. 정상 주변 2×2km의 가장자리에서 200m에 걸쳐 두 자료를 섞었다. 중앙 32km는 2049² 격자에 15.625m 간격으로, 원경 80km는 641² 격자에 125m 간격으로 담았다. 원본 격자를 수정하지 않고 렌더링할 때 기준 고도 2032m와의 차이를 1.1375배로 늘렸다. 산 정상 부근 좌표 (−3235, 2610)의 원자료 보간값은 4472.9m다.
 - [빙퇴석](../../../../src/engine/moraine.ts)은 능선 양 끝의 높이와 폭, 퇴적 사면의 방향을 지정해 바닥이 낮은 부분만 채운다. 아홉 줄기의 능선과 [폭 1.56m의 길](../../../../src/engine/trail.ts)은 월드 좌표에 고정했다. 길의 중심선 한 개로 절토, 가장자리의 마모, 풀과 바위 배치를 맞췄다. 수면, 바위 접지와 보행은 같은 삼각형 지표를 사용한다.
 - [너덜](../../../../src/engine/scree.ts)은 완성한 지표를 24m 간격으로 다시 읽어 계산한다. 높은 절벽에서 나온 돌 부스러기가 주변 여덟 칸 중 더 낮은 쪽으로 이동하고, 경사가 완만해지면 부채꼴로 쌓인다. 이 값은 암석의 노출과 풀·나무가 자랄 확률에 함께 쓰인다. 연간 낙석량을 측정한 값은 아니다.
@@ -133,7 +133,7 @@ ffmpeg -y -i before-walk.mp4 -i after-walk.mp4 -filter_complex vstack -c:v libx2
 
 ## 512px로 남긴 것과 잃은 것
 
-[변환 스크립트](../../../../scripts/compact-alpine.mjs)로 별도 파일을 만들고, 캡처 때 디코더가 읽은 각 파일의 고유 경로와 크기를 검사했다. 기본 월드에서는 아래 아홉 장을 읽는다. JPEG 7장과 PNG 2장으로 3,128,098바이트다. 지의류는 이미 풀잎에 쓰는 `moss`를 공유한다. [지표 자료와 원저작자](../../../../assets/alpine/NOTICE.txt)는 엔진에 포함되어 있다.
+[변환 스크립트](../../../../scripts/compact-alpine.mjs)로 별도 파일을 만들고, 캡처 때 디코더가 읽은 각 파일의 고유 경로와 크기를 검사했다. 기본 월드에서는 아래 아홉 장을 읽는다. JPEG 7장과 PNG 2장으로 3,128,098바이트다. 지의류는 이미 풀잎에 쓰는 `moss`를 공유한다. [지표 자료와 원저작자](../../../../examples/studio/assets/alpine/NOTICE.txt)는 엔진에 포함되어 있다.
 
 | 표면 파일 | 기존 한 변 | 월드 09의 한 변 |
 | --- | ---: | ---: |
@@ -200,7 +200,7 @@ Apple M1 Max 32GB · 전원 연결 · Chrome 159.0.8154.59 · WebGPU Metal · 4�
 
 ## 회귀 검사와 범위
 
-- `npm test` 254개와 `npm run check`, `npm run build`, `npm run world:check -- worlds/09-matterhorn.json --frame=198`가 통과했다. [새 테스트](../../../../tests/matterhorn.test.ts)는 고도 격자, 퇴적, 절토, 숲의 범위, 나무와 돌의 접지, 보행 여유, 편집 반영과 재질을 다룬다. `npm run schema`로 재생성한 스키마의 SHA-256도 기존 생성 결과와 같았다.
+- `npm test` 254개와 `npm run check`, `npm run build`, `npm run world:check -- examples/studio/worlds/09-matterhorn.json --frame=198`가 통과했다. [새 테스트](../../../../tests/matterhorn.test.ts)는 고도 격자, 퇴적, 절토, 숲의 범위, 나무와 돌의 접지, 보행 여유, 편집 반영과 재질을 다룬다. `npm run schema`로 재생성한 스키마의 SHA-256도 기존 생성 결과와 같았다.
 - `npm run test:shaders`는 월드 10개의 기본·시네마틱·다층 조합에서 서로 다른 프래그먼트 셰이더 118개를 검사했다. 셰이더 하나에서 참조한 샘플 텍스처는 최대 16개였다. 월드 전체가 읽은 파일 수와 집계 범위가 다르다. 융프라우·롬스달렌·마터호른에서 구름·절리·재질을 다르게 조합한 추가 검사도 각 API에서 15건씩 통과했다.
 - WebGPU와 WebGL 2에서 A~D, 무광·축소·휘도·512px, 식생을 켠 원본 대비 512px, 선택형 다층 지표와 자갈 변위를 촬영했다. 기본판에서 호숫가 → 산길 조망 → 자갈밭 → 호숫가 순으로 이동했을 때 두 API 각각의 출발·복귀 화면이 같았다. API 사이에 픽셀 일치 조건은 두지 않았다. 기본 512px판의 두 API 간 RGB 평균 차이는 네 시점에서 1.59~2.33이었다.
 - 네 시점을 번갈아 77번씩 찍은 별도 실험에서 같은 시점의 첫 PNG와 바이트가 일치한 수는 WebGPU 76장, WebGL 2 77장이었다. 다른 한 장은 WebGPU 호숫가에서 평균 0.063, 99백분위 2, 최대 46이었다. 다층 지표를 켠 WebGPU 자갈밭 재방문 한 번은 평균 0.158, 99백분위 3, 최대 78이었다. [기존 기준](../../../../tests/pixels.mjs)은 평균 0.5 이하, 99백분위 3 이하다. 이 기준은 그대로 뒀다. 개발 중 그림자·지형 가시성·MSAA를 따로 끄고 반복 촬영했지만 간헐적인 차이의 원인은 확정하지 못했다.
@@ -249,7 +249,7 @@ A의 관찰 가능 9항목은 평균 1.94, 최종판 10항목은 평균 2.45다.
 npm run check
 npm test
 npm run build
-npm run world:check -- worlds/09-matterhorn.json --frame=198
+npm run world:check -- examples/studio/worlds/09-matterhorn.json --frame=198
 
 export NATIVE_GPU=1
 export CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'

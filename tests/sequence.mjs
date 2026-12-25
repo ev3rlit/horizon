@@ -11,7 +11,7 @@ const target = process.env.OUT ?? 'artifacts/sequence-test'
 await mkdir(target, { recursive: true })
 const run = await mkdtemp(join(target, 'capture-'))
 const out = join(run, '촬영')
-const world = 'worlds/03-krossa.json'
+const world = 'examples/studio/worlds/03-krossa.json'
 const args = [world, out, '--start=22', '--end=26', '--mp4']
 const runCLI = (...rest) =>
   execFileSync(process.execPath, ['scripts/sequence.mjs', ...rest], {
@@ -45,7 +45,7 @@ const at22 = await stat(frame(22), { bigint: true })
 const p23 = await readFile(frame(23))
 reject(args, /빈 폴더/)
 reject([...args, '--resume', '--width=960'], /바뀌/)
-reject(['worlds/04-stokksnes.json', ...args.slice(1), '--resume'], /바뀌/)
+reject(['examples/studio/worlds/04-stokksnes.json', ...args.slice(1), '--resume'], /바뀌/)
 await writeFile(frame(23), p23.subarray(0, p23.length - 7))
 reject([...args, '--resume'], /손상된 프레임 23/)
 console.log(runCLI(...args, '--resume', '--repair'))

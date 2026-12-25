@@ -1,9 +1,13 @@
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
-import { instanceData, materials, type Station } from '../../../src/reference/polar/instances'
-import { capture, type Primary } from '../../../src/reference/polar/primary'
-import { frame, polarRelay } from '../../../src/reference/polar/station'
+import {
+  instanceData,
+  materials,
+  type Station,
+} from '../../../examples/studio/polar-relay/reference/instances'
+import { capture, type Primary } from '../../../examples/studio/polar-relay/reference/primary'
+import { frame, polarRelay } from '../../../examples/studio/polar-relay/reference/station'
 import { sha256, sourceHash } from '../record'
 import { benchmark } from './benchmark'
 import { toSRGB } from './colour'
@@ -17,7 +21,7 @@ export function snapshot(s: Station) {
     scene: sha256(JSON.stringify(data)),
     station: JSON.stringify({ ...data, frame, finishes: materials }),
     tracer: sourceHash(),
-    geometry: sourceHash('src/reference/polar'),
+    geometry: sourceHash('examples/studio/polar-relay/reference'),
     study: sha256(
       ['render', 'study', 'surfaces', 'flurries', 'benchmark', 'colour']
         .map((file) => sha256(readFileSync('scripts/reference/polar/' + file + '.ts')))

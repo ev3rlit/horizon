@@ -12,7 +12,7 @@ import { digest } from './landscape-metrics.mjs'
 const ascent = process.argv.includes('--ascent')
 const out = process.env.OUT ?? (ascent ? 'artifacts/alpine-ascent' : 'artifacts/alpine-detail')
 const id = sites[0]
-const data = await readFile('worlds/' + id + '.json')
+const data = await readFile('examples/studio/worlds/' + id + '.json')
 const world = JSON.parse(data)
 const preview = process.argv.includes('--preview')
 const fps = 24,

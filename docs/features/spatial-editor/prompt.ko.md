@@ -17,7 +17,7 @@
 | --- | --- |
 | 에디터 세션 소유 | `packages/editor/`에 독립 실행 진입점, TypeScript·Vite 설정, React TSX 화면, 모델, 호스트 연결부, 테스트와 사용법을 둔다. 기존 파일이 생겼다면 먼저 읽고 이어서 작업한다. |
 | 기록과 증거 | `docs/features/spatial-editor/progress.ko.md`와 `artifacts/editor/<실행별 폴더>/`를 쓴다. 월드와 작업 공간은 사본에서 편집한다. 브라우저 프로필, Vite 캐시, 포트와 빌드 출력도 분리한다. |
-| 다른 세션과 공유 | `src/engine/`, `src/host/`, `src/studio/`, `src/three/`, `src/game-ui/`, `packages/cli/`, 루트 설정·잠금 파일, 기존 테스트·월드·스키마는 읽고 재사용한다. 병렬 개발 중 직접 수정이 필요한 부분은 최소 재현과 필요한 공개 API 또는 연결 지점을 기록해 인계한다. |
+| 다른 세션과 공유 | `src/engine/`, `src/host/`, `examples/studio/app/`, `src/three/`, `src/game-ui/`, `packages/cli/`, 루트 설정·잠금 파일, 기존 테스트·월드·스키마는 읽고 재사용한다. 병렬 개발 중 직접 수정이 필요한 부분은 최소 재현과 필요한 공개 API 또는 연결 지점을 기록해 인계한다. |
 
 루트에 설치된 도구부터 사용한다. 루트 의존성 설치, 공용 산출물 재생성, 다른 세션의 프로세스 종료, 저장소 전체 포맷을 피한다. 별도 요청 없이 커밋·푸시·배포하지 않는다. 공용 파일 변경이 필요해도 독립 진입점에서 실제 엔진 연동과 검증을 계속한다. 기존 Studio에 통합한 범위와 별도 앱에서 검증한 범위를 구분한다.
 
@@ -34,16 +34,16 @@ node --import tsx packages/cli/src/main.ts inspect workspace \
   --workspace --selection scene=west-guard --json
 ```
 
-응답의 `value.tools`에서 `view`는 뷰포트, `pinned`는 `east-guard`, `following`은 `west-guard`다. [월드 원본](../../../worlds/01-boreal.json)에서 두 높이는 각각 470 m다. 이 결과를 에디터의 최초 상태와 대조한다.
+응답의 `value.tools`에서 `view`는 뷰포트, `pinned`는 `east-guard`, `following`은 `west-guard`다. [월드 원본](../../../examples/studio/worlds/01-boreal.json)에서 두 높이는 각각 470 m다. 이 결과를 에디터의 최초 상태와 대조한다.
 
 먼저 에디터 전용 회귀 테스트를 작성한다. 서쪽이 선택된 상태에서 고정 인스펙터로 동쪽 높이를 510 m로 확정한다. 다음으로 서쪽 높이에 530을 입력하던 중 선택을 동쪽으로 바꾸고 지연된 편집을 처리한다. **동쪽은 510 m를 유지해야 한다.** 서쪽 초안은 서쪽에만 확정하거나 취소할 수 있다. 실패를 확인하고 원인을 기록한 다음 최소 구현으로 통과시킨다.
 
 ## 4. 구현의 기준
 
 - **작업 공간** — [기존 모델](../../../packages/cli/src/layout.ts)의 `defineWorkspace`, `changeWorkspace`와 [검사 사례](../../../packages/cli/tests/workspace.test.ts)를 기준으로 삼는다. `@everlight/cli/workspace`의 실제 설치 여부와 브라우저 번들 호환성을 확인한다. 독립 진입점에서는 필요한 함수만 어댑터로 격리해 재사용한다. Node 전용 코드가 섞이면 순수 연산 분리 요청을 기록하고 파일 경계에서 호환성을 검사한다. CLI 실행 파일을 화면 동작마다 호출하거나 배치 규격을 중복 구현하지 않는다.
-- **실제 화면** — [Studio 진입점](../../../src/studio/main.tsx), [컨트롤러](../../../src/studio/controller.ts), [Viewport](../../../src/host/viewport.ts)를 따라 실제 월드를 연다. React DOM과 TSX로 도구를 조합하고 캔버스와 렌더러의 수명을 React 부모 변경에서 분리한다. 코어·게임·CLI가 에디터를 불러오지 않아야 한다.
-- **편집과 선택** — [Inspector](../../../src/studio/Inspector.tsx), [숫자 입력](../../../src/studio/Numeric.tsx), [초안](../../../src/studio/drafts.ts)을 확인한다. 편집 시작 시 문서, 대상 ID, 속성 경로와 기준 버전을 고정한다. 전역 선택을 잠시 바꿔서 쓰지 않는다. 대상 삭제나 버전 충돌 시 원본과 초안을 보호하고 원인과 경로를 표시한다.
-- **상태와 이력** — 게임 선언, 작업 공간 배치, 일시적인 세션 상태를 분리한다. [기존 게임 이력](../../../src/studio/history.ts)을 존중하고 배치 전용 실행 취소와 다시 실행을 제공한다. 이동은 도구 ID를 유지하고 복제는 독립 상태를 만든다. 닫을 때 소유한 자원만 한 번 해제한다. 잘못된 명령은 구조화된 오류로 돌려주고 직전 정상 상태를 보존한다.
+- **실제 화면** — [Studio 진입점](../../../examples/studio/app/main.tsx), [컨트롤러](../../../examples/studio/app/controller.ts), [Viewport](../../../examples/studio/host/viewport.ts)를 따라 실제 월드를 연다. React DOM과 TSX로 도구를 조합하고 캔버스와 렌더러의 수명을 React 부모 변경에서 분리한다. 코어·게임·CLI가 에디터를 불러오지 않아야 한다.
+- **편집과 선택** — [Inspector](../../../examples/studio/app/Inspector.tsx), [숫자 입력](../../../examples/studio/app/Numeric.tsx), [초안](../../../examples/studio/app/drafts.ts)을 확인한다. 편집 시작 시 문서, 대상 ID, 속성 경로와 기준 버전을 고정한다. 전역 선택을 잠시 바꿔서 쓰지 않는다. 대상 삭제나 버전 충돌 시 원본과 초안을 보호하고 원인과 경로를 표시한다.
+- **상태와 이력** — 게임 선언, 작업 공간 배치, 일시적인 세션 상태를 분리한다. [기존 게임 이력](../../../examples/studio/app/history.ts)을 존중하고 배치 전용 실행 취소와 다시 실행을 제공한다. 이동은 도구 ID를 유지하고 복제는 독립 상태를 만든다. 닫을 때 소유한 자원만 한 번 해제한다. 잘못된 명령은 구조화된 오류로 돌려주고 직전 정상 상태를 보존한다.
 - **작업 경험** — 월드와 편집 대상을 주인공으로 둔다. 고정과 선택 추적 상태, 단위, 미확정 변경, 도킹 위치가 보이게 한다. 빈 캔버스, 3D 뷰포트, 입력 필드가 포인터와 키보드 입력을 서로 가로채지 않도록 한다. 포커스 표시, 키보드 조작, 취소와 작은 창에서의 접근성을 실제로 확인한다.
 
 ## 5. 첫 완료 판정

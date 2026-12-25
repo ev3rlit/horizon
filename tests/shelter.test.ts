@@ -16,7 +16,7 @@ import {
 import { shelterGrid, vertexShelter } from '../src/engine/shelter'
 import { materialKey, sceneKey } from '../src/three/scene-key'
 
-const fixture = () => parseWorld(readFileSync('worlds/05-landmannalaugar.json', 'utf8'))
+const fixture = () => parseWorld(readFileSync('examples/studio/worlds/05-landmannalaugar.json', 'utf8'))
 
 test('Shelter vanishes for a plane and changes sign between a basin and a peak', () => {
   const side = 33
@@ -78,7 +78,7 @@ test('Azimuth, dip, band spacing, strength, drift and snowline are live uniforms
 
 test('Four highland tiles form a finite, bounded surface along the entire authored route', async () => {
   const w = fixture()
-  const packed = readFileSync('worlds/relief/landmannalaugar.r16.gz')
+  const packed = readFileSync('examples/studio/worlds/relief/landmannalaugar.r16.gz')
   assert.equal(
     createHash('sha256').update(gunzipSync(packed)).digest('hex'),
     '5ed1dad7da3bdadc94b15fd63cd7bf35728b813b4527b3d5225779ca7a42e64e',

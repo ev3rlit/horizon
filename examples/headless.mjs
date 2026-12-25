@@ -39,7 +39,7 @@ for (const file of [
   '09-matterhorn',
   '10-brimvik',
 ]) {
-  await runtime.load(readFileSync(new URL('../worlds/' + file + '.json', import.meta.url), 'utf8'))
+  await runtime.load(readFileSync(new URL('./studio/worlds/' + file + '.json', import.meta.url), 'utf8'))
   runtime.clock.seek(8)
   runtime.draw()
 }

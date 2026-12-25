@@ -7,7 +7,7 @@ from pathlib import Path
 from time import sleep
 from urllib.request import Request, urlopen
 
-ASSETS = Path(__file__).resolve().parents[4] / "assets/polar-relay"
+ASSETS = Path(__file__).resolve().parents[4] / "examples/studio/assets/polar-relay"
 MANIFEST = json.loads((ASSETS / "level-sources.json").read_bytes())
 CACHE = Path("artifacts/reference/polar-relay/sources")
 

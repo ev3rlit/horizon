@@ -3,13 +3,17 @@ import { gpuPages, type Placement } from '../src/three/virtual/gpu'
 import { absent, readDirectory } from '../src/three/virtual/packed'
 import { selectCut } from '../src/three/virtual/selection'
 import { decodePage, type Archive } from '../src/three/virtual/archive'
-import manifest from '../assets/alpine/crags.vg.json'
+import manifest from '../examples/studio/assets/alpine/crags.vg.json'
 
 // The reference traverses actual CPU cluster IDs, removing each parent.
 // The GPU uses a different page graph, rank dispatches and child masks.
 export async function verifyKernel(canvas: HTMLCanvasElement) {
-  const packed = new Uint8Array(await (await fetch('/assets/virtual/crags.avg')).arrayBuffer())
-  const bytes = new Uint8Array(await (await fetch('/assets/alpine/crags.vg.bin')).arrayBuffer())
+  const packed = new Uint8Array(
+    await (await fetch('/examples/studio/assets/virtual/crags.avg')).arrayBuffer(),
+  )
+  const bytes = new Uint8Array(
+    await (await fetch('/examples/studio/assets/alpine/crags.vg.bin')).arrayBuffer(),
+  )
   const layout = readDirectory(packed)
   const archive = manifest as Archive
   // Directory order is not numeric cluster ID order on the legacy crags.
@@ -188,7 +192,7 @@ export async function verifyScans(canvas: HTMLCanvasElement) {
     camera.position.set(0.1, 0.35, 0.65)
     camera.lookAt(0, 0, 0)
     for (const id of ['coastal_cliff_04', 'coast_land_rocks_02']) {
-      const read = rangeSource('/assets/virtual/' + id + '.avg')
+      const read = rangeSource('/examples/studio/assets/virtual/' + id + '.avg')
       const layout = await openDirectory(read, new AbortController().signal)
       const batch = gpuPages(
         gpu,

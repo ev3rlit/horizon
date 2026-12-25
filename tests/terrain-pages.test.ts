@@ -13,12 +13,12 @@ import { terrainPool } from '../src/three/virtual/terrain'
 
 const cells = Number(process.env.TERRAIN_TEST_CELLS ?? 128)
 async function survey(name: string) {
-  const world = parseWorld(readFileSync('worlds/' + name + '.json', 'utf8'))
+  const world = parseWorld(readFileSync('examples/studio/worlds/' + name + '.json', 'utf8'))
   const id = world.terrain.elevation!.id
-  const grid = await decodeElevation(id, readFileSync('worlds/relief/' + id + '.r16.gz'))
+  const grid = await decodeElevation(id, readFileSync('examples/studio/worlds/relief/' + id + '.r16.gz'))
   const ring = await decodeElevation(
     id + '-surround',
-    readFileSync('worlds/relief/surround/' + id + '.r16.gz'),
+    readFileSync('examples/studio/worlds/relief/surround/' + id + '.r16.gz'),
   )
   const { terrain } = generateParts(
     { world, changes: { terrain: true, noise: false, sections: false, plants: false, rocks: false } },

@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { empty, walkway } from '../src/reference/fixtures'
 import { modes } from '../src/reference/integrator'
-import { frame, polarRelay } from '../src/reference/polar/station'
+import { frame, polarRelay } from '../examples/studio/polar-relay/reference/station'
 import { record } from './reference/record'
 
 const { values } = parseArgs({

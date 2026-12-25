@@ -24,7 +24,7 @@ const spacing = 0.125
 const options = { height: '28', ceiling: '820', sites: '256', frame: '0', count: '6', detail: true }
 const results = []
 for (const file of ['03-krossa', '04-stokksnes', '05-landmannalaugar']) {
-  const input = await readFile('worlds/' + file + '.json', 'utf8')
+  const input = await readFile('examples/studio/worlds/' + file + '.json', 'utf8')
   const original = parseWorld(input)
   const { json, marks } = await scoutWorld(input, options)
   const focused = parseWorld(json)
@@ -41,7 +41,10 @@ for (const file of ['03-krossa', '04-stokksnes', '05-landmannalaugar']) {
   const { id, focus } = focused.terrain.elevation
   const cells = focused.render.terrainCells
   const height = (w) => terrainMesh(w, cells, grid)
-  const grid = await decodeElevation(id, await readFile('worlds/relief/' + id + '.r16.gz'))
+  const grid = await decodeElevation(
+    id,
+    await readFile('examples/studio/worlds/relief/' + id + '.r16.gz'),
+  )
   const before = height(original),
     after = height(focused)
   const triangles = [before, after].map((m) => m.indices.length / 3)

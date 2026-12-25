@@ -6,7 +6,7 @@
 
 ## 현재 구현과 경계
 
-저장소는 [표고 고지](../../../worlds/relief/NOTICE.txt), [툰드라 표면](../../../assets/tundra/sources.json)과 [사막 스캔 원본](../../../assets/desert/sources.json), [참고 사진과 권리](../../references/README.md)를 구분한다. [표면 변환기](../../../scripts/surfaces.mjs)는 이미 확보한 소스를 가공한다. 현장 스캔 복원 전체를 수행하지 않는다.
+저장소는 [표고 고지](../../../examples/studio/worlds/relief/NOTICE.txt), [툰드라 표면](../../../examples/studio/assets/tundra/sources.json)과 [사막 스캔 원본](../../../examples/studio/assets/desert/sources.json), [참고 사진과 권리](../../references/README.md)를 구분한다. [표면 변환기](../../../scripts/surfaces.mjs)는 이미 확보한 소스를 가공한다. 현장 스캔 복원 전체를 수행하지 않는다.
 
 ## 입력과 출력
 

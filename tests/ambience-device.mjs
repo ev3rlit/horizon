@@ -67,7 +67,7 @@ await browserTest(async (browser, url) => {
   // The test page routes no audio to hardware. Use a real offline graph and
   // decoding, with a controllable clock and an explicit async decode barrier.
   const sessions = await page.evaluate(async () => {
-    const { Ambience } = await import('/src/player/ambience.ts')
+    const { Ambience } = await import('/examples/studio/player/ambience.ts')
     const devices = [],
       failures = []
     let release, loading

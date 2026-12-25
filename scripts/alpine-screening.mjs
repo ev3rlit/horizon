@@ -165,8 +165,8 @@ for (const [folder, name, file = name] of [
 ])
   await keep(join(folder, name), 'records/' + file)
 for (const [from, to] of [
-  ['assets/alpine/NOTICE.txt', 'surface'],
-  ['worlds/relief/NOTICE.txt', 'relief'],
+  ['examples/studio/assets/alpine/NOTICE.txt', 'surface'],
+  ['examples/studio/worlds/relief/NOTICE.txt', 'relief'],
 ])
   await keep(from, 'records/' + to + '.txt')
 assert.equal(survey.versions.hybrid.frames.length, survey.count)

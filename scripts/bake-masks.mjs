@@ -57,7 +57,10 @@ async function bake() {
     } else channels[id] = { ...image, ...encoding }
   }
   if (world.terrain.elevation)
-    await copyFile(new URL('../worlds/relief/NOTICE.txt', import.meta.url), join(out, 'NOTICE.txt'))
+    await copyFile(
+      new URL('../examples/studio/worlds/relief/NOTICE.txt', import.meta.url),
+      join(out, 'NOTICE.txt'),
+    )
   const manifest = {
     version: layout.tiles > 1 ? 2 : 1,
     ...(layout.tiles > 1

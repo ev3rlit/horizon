@@ -17,10 +17,10 @@ import {
 import { PageCache, rangeSource, type ReadRange } from '../src/three/virtual/residency'
 import { buildCut, selectCut, predictEye } from '../src/three/virtual/selection'
 
-const data = Uint8Array.from(readFileSync('assets/alpine/crags.bin'))
+const data = Uint8Array.from(readFileSync('examples/studio/assets/alpine/crags.bin'))
 const scans = readCrags(data.buffer)
-const archive: Archive = JSON.parse(readFileSync('assets/alpine/crags.vg.json', 'utf8'))
-const bytes = Uint8Array.from(readFileSync('assets/alpine/crags.vg.bin'))
+const archive: Archive = JSON.parse(readFileSync('examples/studio/assets/alpine/crags.vg.json', 'utf8'))
+const bytes = Uint8Array.from(readFileSync('examples/studio/assets/alpine/crags.vg.bin'))
 const owners = validateArchive(archive, data)
 const read: ReadRange = async (offset, size) => bytes.slice(offset, offset + size)
 const decode = (id: number) => {
@@ -61,7 +61,10 @@ test('all 15 scan DAGs preserve winding, triangle multiplicity and each replacem
     (sum, _, id) => sum + decode(id).reduce((n, c) => n + c.indices.byteLength, 0),
     0,
   )
-  assert.ok(bytes.byteLength + readFileSync('assets/alpine/crags.vg.json').byteLength < rawIndexBytes)
+  assert.ok(
+    bytes.byteLength + readFileSync('examples/studio/assets/alpine/crags.vg.json').byteLength <
+      rawIndexBytes,
+  )
   let splitDependencies = 0
   for (const [vi, model] of archive.variants.entries()) {
     const scan = scans.shapes[scans.variants * 3 + vi],
@@ -250,7 +253,7 @@ test('HTTP Range validates both offset and length, and reuses a complete respons
   assert.deepEqual([...(await rangeSource('http://localhost/test', 4)(0, 2, sig))], [1, 2])
 })
 test('virtual geometry settings require scans and a screen error and rebuild the GPU stage', () => {
-  const w = parseWorld(readFileSync('worlds/08-romsdalen.json', 'utf8'))
+  const w = parseWorld(readFileSync('examples/studio/worlds/08-romsdalen.json', 'utf8'))
   const set = (options: object, error?: number) =>
     parseWorld(
       JSON.stringify({ ...w, render: { ...w.render, rockPixelError: error, virtualGeometry: options } }),

@@ -19,7 +19,6 @@ for (const item of await readdir(join(root, 'node_modules'))) {
   await symlink(join(root, 'node_modules', item), join(cwd, 'node_modules', item), 'dir')
 }
 for (const name of [
-  'assets',
   'desktop',
   'docs',
   'examples',
@@ -29,15 +28,10 @@ for (const name of [
   'tests',
   'tools',
   'works',
-  'worlds',
-  'index.html',
-  'player.html',
-  'meridian.html',
   'tsconfig.json',
   'tsconfig.core.json',
   'package.json',
   'package-lock.json',
-  'vite.config.ts',
 ]) {
   await cp(join(root, name), join(cwd, name), {
     recursive: true,

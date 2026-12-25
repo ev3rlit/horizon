@@ -1,5 +1,5 @@
 import reference from '../../../docs/references/polar-relay-r4.json' with { type: 'json' }
-import type { Primary } from '../../../src/reference/polar/primary'
+import type { Primary } from '../../../examples/studio/polar-relay/reference/primary'
 
 export const tolerance = 0.03
 type Point = [number, number]

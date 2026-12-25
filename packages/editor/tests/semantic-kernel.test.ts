@@ -25,7 +25,7 @@ import { declarePanel } from '../src/panels/definition'
 import { exportKit, reviewKit, planImport } from '../src/panels/library'
 import { analysisCanvas, derive, transform } from '../src/panels/recipes'
 import { libraryFor, launchSheet } from '../src/panels/sheets'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import workspace from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 
 const good = readFileSync(new URL('../../cli/examples/gravity.signals.yaml', import.meta.url), 'utf8')

@@ -1,7 +1,7 @@
 {
   "json.schemas": [
     {
-      "fileMatch": ["/worlds/*.json"],
+      "fileMatch": ["/examples/studio/worlds/*.json"],
       "url": "./docs/schemas/world.schema.json"
     }
   ]

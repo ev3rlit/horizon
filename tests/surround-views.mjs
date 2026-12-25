@@ -42,7 +42,7 @@ await browserTest(async (browser, url) => {
     return renderer.device
   }, process.env.GL === '1')
   for (const [id, label, reference, eye, target, cloudBase] of frames) {
-    const source = await readFile('worlds/' + id + '.json', 'utf8')
+    const source = await readFile('examples/studio/worlds/' + id + '.json', 'utf8')
     const world = parseWorld(source)
     const mark = { id: 'outer', label, reference, eye, target, fov: 39, frame: 0 }
     world.bookmarks.push(mark)

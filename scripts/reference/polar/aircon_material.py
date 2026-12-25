@@ -5,7 +5,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-ASSETS = Path(__file__).resolve().parents[3] / "assets/polar-relay"
+ASSETS = Path(__file__).resolve().parents[3] / "examples/studio/assets/polar-relay"
 
 
 def coating(directory):

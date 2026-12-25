@@ -114,7 +114,7 @@ test('world-level constraints point to the added bookmark, with no imaginary fil
   )
   assert.equal(
     cli(
-      ['compose', 'bookmark', '--world', '01-boreal', '--with', '-'],
+      ['compose', 'bookmark', '--world', '01-boreal', '--project', 'examples/studio', '--with', '-'],
       1,
       JSON.stringify({ ...view, id: 'east-guard' }),
     ).locations[0].source.at(-1),

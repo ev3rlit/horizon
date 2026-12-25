@@ -21,7 +21,7 @@ import {
   emit,
 } from '../../../src/engine/composition/dsl'
 import { integerInput } from '../../../src/engine/composition/argument'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import reference from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 function setup() {
   const target = (id: string) =>

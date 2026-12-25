@@ -18,7 +18,7 @@ npm run test:panorama
 - 월드 경로를 주면 그 문서의 첫 북마크를 사용한다. `--bookmark`로 한 곳 이상을 지정할 수 있다. 여러 문서에 공통으로 적용하며 합계 12개까지 받는다. 입력 파일은 바꾸지 않는다.
 
 ```sh
-npm run panorama -- worlds/03-krossa.json --bookmark=moss --bookmark=braids --size=1024
+npm run panorama -- examples/studio/worlds/03-krossa.json --bookmark=moss --bookmark=braids --size=1024
 npm run panorama -- highlands.json --bookmark=vista-1
 ```
 

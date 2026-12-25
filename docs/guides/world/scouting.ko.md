@@ -16,7 +16,7 @@
 저장소 루트에서 Node.js 24와 `npm ci`를 준비한다. 다음 예에서 `highlands.json`은 새 파일명이다.
 
 ```sh
-npm run scout -- worlds/03-krossa.json highlands.json --ceiling=820 --detail
+npm run scout -- examples/studio/worlds/03-krossa.json highlands.json --ceiling=820 --detail
 npm run build
 npm run player -- --open=./highlands.json --bookmark=vista-1 --gate
 npm start -- --open=./highlands.json --bookmark=vista-1 --gate
@@ -64,7 +64,7 @@ npm run test:visits
 
 `npm run locations`만 실행하면 기본 지형 세 곳의 원래 북마크 13개를 그린다. 위 예는 각 월드에 6개씩 추가해 모두 31곳이다. `npm run locations -- ./highlands.json`처럼 북마크가 든 파일을 직접 넘겨도 된다. 출력은 `artifacts/locations/everlight-locations.ko.html`이다. GPU가 없는 Linux에서는 가상 디스플레이에서 `SOFTWARE_GPU=1 GL=1`로 렌더하고 `SOFTWARE_GPU=1`로 데스크톱 검사를 한다.
 
-- [렌더 단계](../../../scripts/locations/render.mjs)는 런타임의 `recall`로 자유 카메라와 시간을 복원하고, 같은 캔버스에서 PNG와 미리보기 JPEG를 함께 읽는다. 지도는 Studio의 [지형도](../../../src/studio/topography.ts)를 768×768로 그린다. 부채꼴의 각도는 렌즈의 수평 화각이다. 부채꼴의 반지름은 화면 표시용이다.
+- [렌더 단계](../../../scripts/locations/render.mjs)는 런타임의 `recall`로 자유 카메라와 시간을 복원하고, 같은 캔버스에서 PNG와 미리보기 JPEG를 함께 읽는다. 지도는 Studio의 [지형도](../../../examples/studio/app/topography.ts)를 768×768로 그린다. 부채꼴의 각도는 렌즈의 수평 화각이다. 부채꼴의 반지름은 화면 표시용이다.
 - HTML 하나에 렌더 미리보기와 지도, 월드 원문, [참고 사진](../../references/README.md) 156장, 개별 저자와 라이선스가 들어간다. 로컬에서 인터넷 없이 브라우저로 열 수 있다. 출처 링크를 직접 열면 해당 사이트로 이동한다.
 - 월드 이름을 고르고 지도에서 번호를 누른다. 가까운 지점의 번호는 묶어서 표시하므로 같은 점을 여러 번 누르거나 아래 필름 띠에서 고른다. 좌우 방향키는 시점 이동, 렌더 클릭은 확대, Esc는 닫기다.
 - **Studio 참고 사진** 아래 버튼을 누르면 사진과 렌더를 비교한다. 다른 주제와 사진을 고르고 **이 시점에 사진 연결**을 누른다. 여러 시점을 바꿀 수 있다. **연결본 저장**으로 월드마다 내려받은 JSON을 Studio에서 열고 **참고 사진 → 사진과 연결한 시점**에서 해당 북마크를 고른다. 창을 닫으면 아직 저장하지 않은 수정은 사라진다.

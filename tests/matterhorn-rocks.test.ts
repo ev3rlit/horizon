@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three/webgpu'
 import { cameraAt, decodeElevation, parseWorld, surfaceAt, terrainMesh } from '../src/engine/index'
 import { belowTerrain } from '../src/engine/adaptive'
-import { matterhornPass, matterhornScans, rockViews } from '../src/host/matterhorn-rocks'
+import { matterhornPass, matterhornScans, rockViews } from '../examples/studio/host/matterhorn-rocks'
 import { indexedScan } from '../src/three/virtual/indexed'
 import { checkPayload, clusterBounds, readDirectory } from '../src/three/virtual/packed'
 import { burialTest, proxyGeometry, scanTransform } from '../src/three/virtual/scan-shape'
@@ -14,11 +14,11 @@ import { PageSlots } from '../src/three/virtual/slots'
 import { PackedStream } from '../src/three/virtual/stream'
 import { absent } from '../src/three/virtual/packed'
 
-const source = readFileSync('worlds/09-matterhorn.json', 'utf8')
+const source = readFileSync('examples/studio/worlds/09-matterhorn.json', 'utf8')
 const world = parseWorld(matterhornPass(source))
 
 test('Tight scan slots survive repeated eviction, relocation and changing demand without corrupting bytes', async () => {
-  const bin = readFileSync('assets/virtual/coast_land_rocks_02.avg')
+  const bin = readFileSync('examples/studio/assets/virtual/coast_land_rocks_02.avg')
   const layout = readDirectory(bin)
   const budget = 89
   const slots = new PageSlots(layout, budget)
@@ -95,7 +95,8 @@ test('The pass comparisons fix the terrain, vegetation, sun and camera and leave
 
 test('Both compact scan sets have the expected texel count and quantized surface channels', () => {
   for (const id of ['coastal_cliff_04', 'coast_land_rocks_02']) {
-    const file = (suffix: string) => readFileSync('assets/virtual/multiscale/' + id + '-' + suffix)
+    const file = (suffix: string) =>
+      readFileSync('examples/studio/assets/virtual/multiscale/' + id + '-' + suffix)
     const base = file('base.png')
     assert.equal(base.readUInt32BE(16), 512)
     assert.equal(base.readUInt32BE(20), 512)
@@ -121,7 +122,10 @@ test('Multiscale material selection isolates the scene cache without changing th
 })
 
 test('A fixed WebGL cut reads one intermediate span per scan and retains the upper lip', async () => {
-  const dem = await decodeElevation('matterhorn', readFileSync('worlds/relief/matterhorn.r16.gz'))
+  const dem = await decodeElevation(
+    'matterhorn',
+    readFileSync('examples/studio/worlds/relief/matterhorn.r16.gz'),
+  )
   const land = terrainMesh(world, world.render.terrainCells, dem)
   const eye = new T.Vector3(...rockViews[0].eye)
   const ray = new T.Raycaster(eye, new T.Vector3(...rockViews[0].target).sub(eye).normalize())
@@ -130,7 +134,7 @@ test('A fixed WebGL cut reads one intermediate span per scan and retains the upp
     total = 0,
     nearest = Infinity
   for (const name of ['coast_land_rocks_02', 'coastal_cliff_04'] as const) {
-    const bytes = readFileSync('assets/virtual/' + name + '.avg')
+    const bytes = readFileSync('examples/studio/assets/virtual/' + name + '.avg')
     const layout = readDirectory(bytes)
     let reads = 0
     const { geometry } = await indexedScan(
@@ -185,7 +189,10 @@ test('A burial proof covers a finite sphere, both sides of a crease and the surv
 })
 
 test('The moving camera stays clear and the five distances hit the same finest rock surface', async () => {
-  const dem = await decodeElevation('matterhorn', readFileSync('worlds/relief/matterhorn.r16.gz'))
+  const dem = await decodeElevation(
+    'matterhorn',
+    readFileSync('examples/studio/worlds/relief/matterhorn.r16.gz'),
+  )
   const land = terrainMesh(world, world.render.terrainCells, dem)
   for (let frame = 0; frame <= 720; frame++) {
     const [x, y, z] = cameraAt(world.camera, frame / 24).eye
@@ -200,7 +207,7 @@ test('The moving camera stays clear and the five distances hit the same finest r
     faces = 0,
     buried = 0
   for (const name of ['coast_land_rocks_02', 'coastal_cliff_04'] as const) {
-    const bytes = readFileSync('assets/virtual/' + name + '.avg')
+    const bytes = readFileSync('examples/studio/assets/virtual/' + name + '.avg')
     const layout = readDirectory(bytes)
     const payload = (i: number) => {
       const page = layout.pages[i]
@@ -237,7 +244,7 @@ test('The moving camera stays clear and the five distances hit the same finest r
 
 test('Per-cluster bounds contain the exact packed vertices including the last page', () => {
   for (const name of ['coast_land_rocks_02', 'coastal_cliff_04']) {
-    const bytes = readFileSync('assets/virtual/' + name + '.avg')
+    const bytes = readFileSync('examples/studio/assets/virtual/' + name + '.avg')
     const { pages } = readDirectory(bytes)
     const bounds = new Float32Array(pages.reduce((n, p) => n + p.children.length, 0) * 4)
     for (const p of pages) {

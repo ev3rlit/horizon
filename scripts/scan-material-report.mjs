@@ -46,9 +46,11 @@ for (const [id] of views) {
 const assets = { virtual: 0, multiscale: 0 }
 for (const name of ['coastal_cliff_04', 'coast_land_rocks_02']) {
   for (const suffix of ['color.jpg', 'normal.jpg', 'arm.jpg'])
-    assets.virtual += (await stat('assets/virtual/' + name + '-' + suffix)).size
+    assets.virtual += (await stat('examples/studio/assets/virtual/' + name + '-' + suffix)).size
   for (const suffix of ['base.png', 'surface.rgba.bin', 'detail.r8.bin'])
-    assets.multiscale += (await stat('assets/virtual/multiscale/' + name + '-' + suffix)).size
+    assets.multiscale += (
+      await stat('examples/studio/assets/virtual/multiscale/' + name + '-' + suffix)
+    ).size
 }
 // Time weight the displayed allocation, including the last partial interval.
 function playbackStats({ frames, duration }) {

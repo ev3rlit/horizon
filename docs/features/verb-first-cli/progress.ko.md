@@ -1194,7 +1194,7 @@
 
 ## 2026-12-20 KST · H71a · 물소리와 바람에서 측정한 신호를 실제 게임에 재생
 
-- `packages/cli/tests/audio-field.mjs`, `package.json`, README. `npm --prefix packages/cli run test:audio`는 FFmpeg·FFprobe로 `assets/field-audio/{water,wind}.ogg`를 디코딩하고 독립적인 `astats`를 구한다. CLI로 물체·음량계와 두 포트를 꺼내 공개 `atTick/remap/bind`로 연결하고, CLI로 게임·신호 조립과 측정·재생·스냅샷 복원을 실행한다. 원본은 읽기만 하며 임시 PCM은 닫은 뒤 지운다.
+- `packages/cli/tests/audio-field.mjs`, `package.json`, README. `npm --prefix packages/cli run test:audio`는 FFmpeg·FFprobe로 `examples/studio/assets/field-audio/{water,wind}.ogg`를 디코딩하고 독립적인 `astats`를 구한다. CLI로 물체·음량계와 두 포트를 꺼내 공개 `atTick/remap/bind`로 연결하고, CLI로 게임·신호 조립과 측정·재생·스냅샷 복원을 실행한다. 원본은 읽기만 하며 임시 PCM은 닫은 뒤 지운다.
 - 48 kHz 스테레오 물소리 40초(1,920,000프레임)와 바람 55초(2,640,000프레임)를 파일과 표준 입력에서 대조했다. 100ms 구간 400+550개 각각에서 RMS와 피크 기록이 일치하고 FFmpeg와의 최대 차이는 모두 5×10⁻⁷ dB 미만이었다. 20.015초·27.515초 복원 결과가 처음부터 재생한 최종 상태와 같았다. FFmpeg 수치로 따로 계산한 높이와 속도의 최대 차이는 6.78×10⁻⁷m와 7.11×10⁻⁸m/s 미만이다. `artifacts/cli/phase-h71a-audio.{log,json}` 참조.
 - 압축 음원 디코딩은 시험 도구의 역할이다. 현재 별도 스크립트에서 신호 바인딩 한 건은 공개 SDK로 조립한다. 다음은 새 `motionSource`로 생성된 운동 규칙의 높이·속도 오류를 원문에 연결하고 별도 입력 기록에는 실제 입력 위치가 남는지 확인하는 일이다.
 

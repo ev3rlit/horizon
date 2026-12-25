@@ -1,6 +1,6 @@
 # Everlight 시네마틱 월드 개발 방향과 세션 인계
 
-2026-12-18 · 기준 월드 [Romsdalen · 강이 열리는 골짜기](../../worlds/08-romsdalen.json) · [기능별 TODO와 연구 자료](../../REALTIME.md)
+2026-12-18 · 기준 월드 [Romsdalen · 강이 열리는 골짜기](../../examples/studio/worlds/08-romsdalen.json) · [기능별 TODO와 연구 자료](../../REALTIME.md)
 
 **다음 세션에서 먼저 볼 것은 계곡 전체다.** 산등성이를 넘어가는 순간 수 km 너머의 설산, 구름 그림자가 흐르는 사면, 숲과 모래톱 사이로 굽어 흐르는 강이 한눈에 들어오는 장면을 목표로 한다. 가로 320픽셀로 축소해도 산의 규모와 강의 흐름이 읽히고, 눈높이로 걸어 들어가도 그 인상이 이어져야 한다.
 
@@ -47,7 +47,7 @@
 
 ![같은 강변에서 태양과 대기 조건을 달리한 네 화면](../stills/romsdalen-world-stones.png)
 
-**강 위쪽의 조망** · `overlook` 실험 카메라. 카메라 `[3350.915, 12.4, 2220.029]`, 목표점 `[3327, 3, 2159.475]`, 시야각 43°. [지질 촬영용 카메라](../../src/host/geology.ts)의 `valley`와 같은 위치다.
+**강 위쪽의 조망** · `overlook` 실험 카메라. 카메라 `[3350.915, 12.4, 2220.029]`, 목표점 `[3327, 3, 2159.475]`, 시야각 43°. [지질 촬영용 카메라](../../examples/studio/host/geology.ts)의 `valley`와 같은 위치다.
 
 ![같은 조망에서 태양과 대기 조건을 달리한 네 화면](../stills/romsdalen-world-overlook.png)
 
@@ -387,18 +387,18 @@ const valley = world({
 | Anisotropic Noise, Gabor | 방향성이 있는 모래결과 층리 |
 | Blue Noise | 표본 위치 분산용. 입자 색이나 퇴적량과 분리한다 |
 
-**현행 경로**　[원본 목록](../../assets/tundra/sources.json)과 [가공 스크립트](../../scripts/bake-materials.mjs)에서 1K 암반·자갈·모래·지의류 4종을 준비한다. [두 텍스처 배열](../../src/three/bank-maps.ts)에 알베도 RGB·AO와 법선 XY·거칠기·상대 높이를 담는다. [다층 재질](../../src/three/layered-material.ts)은 높이로 섞고 수막을 적용한다. 암반·자갈·모래에는 확률적 타일링을, 절벽에는 삼축 투영을 쓴다. 시드 기반 Value, 6옥타브 fBm, Worley F2−F1, 도메인 워프, 능선 변환과 수로 방향 비등방성 표본을 사용한다.
+**현행 경로**　[원본 목록](../../examples/studio/assets/tundra/sources.json)과 [가공 스크립트](../../scripts/bake-materials.mjs)에서 1K 암반·자갈·모래·지의류 4종을 준비한다. [두 텍스처 배열](../../src/three/bank-maps.ts)에 알베도 RGB·AO와 법선 XY·거칠기·상대 높이를 담는다. [다층 재질](../../src/three/layered-material.ts)은 높이로 섞고 수막을 적용한다. 암반·자갈·모래에는 확률적 타일링을, 절벽에는 삼축 투영을 쓴다. 시드 기반 Value, 6옥타브 fBm, Worley F2−F1, 도메인 워프, 능선 변환과 수로 방향 비등방성 표본을 사용한다.
 
 ### 8.5 자갈을 30cm에서 확인하기 위한 여섯 과제
 
 | ID | 과제 | 현재 적용 범위와 남은 검증 |
 | --- | --- | --- |
-| M26 | 4K–8K PBR 원본 | [2m 폭 자갈 스캔과 출처](../../assets/alpine/gravel/NOTICE.txt)의 4K 색·법선과 1K 높이·AO·거칠기를 사용한다. 8K와 동일 조건 비교가 남았다. |
+| M26 | 4K–8K PBR 원본 | [2m 폭 자갈 스캔과 출처](../../examples/studio/assets/alpine/gravel/NOTICE.txt)의 4K 색·법선과 1K 높이·AO·거칠기를 사용한다. 8K와 동일 조건 비교가 남았다. |
 | M27 | 미세 변위와 실제 입체 자갈 | [카메라 주변 2.5m 지표](../../src/three/gravel.ts)를 약 3.91mm 간격으로 변위한다. 연속 높이장이므로 개별 돌의 분리된 옆면과 틈, 패치 경계와 이동 시 전환을 확인해야 한다. |
 | M28 | 침식·곡률·퇴적량 기반 분포 | 경사·수면 높이·배수·수로 방향에 따라 퇴적 띠를 만든다. 입도별 운반과 퇴적물 수지 검증이 남았다. |
 | M29 | 바위·지면 정밀 접합 | [96m 범위의 512² 접촉 높이](../../src/three/ground-contact.ts)로 흙 부착을 근사한다. 큰 바위와 미세 변위 지표의 높이 공유, 수위·경사 변화 검사가 필요하다. |
 | M30 | 다중 스케일 RNM | [자갈 재질](../../src/three/gravel-material.ts)의 두 주파수 법선을 합성한다. 변위면, 축 방향과 이동 중 반짝임을 확인한다. |
-| M31 | 레이어별 실시간 편집기 | [Studio 환경 탭](../../src/studio/Inspector.tsx)의 `terrain.materialLayers`에서 암반·자갈·모래·지의류·디테일·높이를 조절한다. 레이어 단독 보기와 원복·저장·재로드 검증이 남았다. |
+| M31 | 레이어별 실시간 편집기 | [Studio 환경 탭](../../examples/studio/app/Inspector.tsx)의 `terrain.materialLayers`에서 암반·자갈·모래·지의류·디테일·높이를 조절한다. 레이어 단독 보기와 원복·저장·재로드 검증이 남았다. |
 
 **이전 실행 기록**　근접 작업 당시 `npm run check`와 `npm run build`가 성공했고 `npm test` 241개, `test:shaders`의 9개 월드와 시네마틱 모드에서 서로 다른 프래그먼트 셰이더 89개가 통과했다. 당시의 검사 결과이며 이 문서를 작성하면서 엔진 검사를 재실행하지 않았다.
 
@@ -421,7 +421,7 @@ npm run build
 npm run test:gravel
 ```
 
-[기본 월드](../../worlds/08-romsdalen.json)는 `render.passes.layeredMaterials`와 `gravelRelief`가 켜져 있고 잔디가 남아 있다. `test:gravel`은 복제본에서 지표 피복·잔디·셸·풀 그림자를 끄고 식생 인스턴스 0을 확인한다. `artifacts/close/webgpu/base.json`은 자갈 변위를 끈 조건, `relief.json`은 켠 조건이다. 2절의 촬영에는 후자를 썼다.
+[기본 월드](../../examples/studio/worlds/08-romsdalen.json)는 `render.passes.layeredMaterials`와 `gravelRelief`가 켜져 있고 잔디가 남아 있다. `test:gravel`은 복제본에서 지표 피복·잔디·셸·풀 그림자를 끄고 식생 인스턴스 0을 확인한다. `artifacts/close/webgpu/base.json`은 자갈 변위를 끈 조건, `relief.json`은 켠 조건이다. 2절의 촬영에는 후자를 썼다.
 
 아래 명령은 각각 별도로 실행한다. Studio에서는 롬스달렌을 열고 속성(I) → 환경에서 렌더 패스를 본다. Player의 `F8`과 `Shift+F8`로 진단 화면을 순환하고 백틱 키로 성능 패널을 연다.
 
@@ -501,7 +501,7 @@ npm run bench:river -- --playback
 
 ## 10. 2026-12-18 · 마터호른과 빙하호
 
-[월드 09](../../worlds/09-matterhorn.json) · [검증 기록과 재현 명령](../guides/studies/worlds/matterhorn.ko.md) · [고갯길](../stills/09-matterhorn.jpg) · [물가](../stills/matterhorn-bank.jpg)
+[월드 09](../../examples/studio/worlds/09-matterhorn.json) · [검증 기록과 재현 명령](../guides/studies/worlds/matterhorn.ko.md) · [고갯길](../stills/09-matterhorn.jpg) · [물가](../stills/matterhorn-bank.jpg)
 
 새 알프스 월드에서 1·2단계를 함께 시험했다. 먼저 9.2절의 롬스달렌 주간 두 시점을 식생 없이 저장했다. 물가에서는 맞은편 강둑까지 한 번에 드러났고 조망에서는 골짜기 입구와 사면의 밝기가 비슷했다. 마터호른에서는 관찰자가 올라설 때 수로가 열리는지, 하늘에 보이는 구름의 두께로 어느 사면을 그늘에 둘 수 있는지 따로 검사했다.
 

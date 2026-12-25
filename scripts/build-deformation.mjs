@@ -3,7 +3,7 @@ import { build } from 'esbuild'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
-const entry = 'src/deformation-lab/main.ts'
+const entry = 'examples/studio/deformation/main.ts'
 const { outputFiles, metafile } = await build({
   entryPoints: [entry],
   bundle: true,
@@ -17,9 +17,9 @@ const { outputFiles, metafile } = await build({
 assert.equal(outputFiles.length, 1)
 assert.deepEqual(Object.values(metafile.outputs)[0].imports, [])
 assert(!Object.keys(metafile.inputs).some((p) => p.includes('node_modules/three/')))
-const page = await readFile('deformation.html', 'utf8')
-const notice = await readFile('assets/desert/NOTICE.txt', 'utf8')
-const script = `<script type="module" src="/${entry}"></script>`
+const page = await readFile('examples/studio/deformation.html', 'utf8')
+const notice = await readFile('examples/studio/assets/desert/NOTICE.txt', 'utf8')
+const script = '<script type="module" src="./deformation/main.ts"></script>'
 assert(page.includes(script))
 const output = 'artifacts/terrain-deformation.html'
 await mkdir('artifacts', { recursive: true })

@@ -81,7 +81,7 @@ const input = process.argv[2] ?? 'docs/references/worlds/crossing.json'
 const source = await readFile(input, 'utf8')
 const world = parseWorld(source)
 const out = process.env.OUT ?? 'artifacts/crossing'
-const original = await readFile('worlds/03-krossa.json', 'utf8')
+const original = await readFile('examples/studio/worlds/03-krossa.json', 'utf8')
 const { json } = await scoutWorld(original, {
   sites: '256',
   count: '6',

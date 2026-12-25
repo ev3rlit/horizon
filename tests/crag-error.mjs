@@ -43,7 +43,9 @@ function percentile({ samples }, { faces }) {
   return Math.sqrt(squared[Math.ceil(samples.length * 0.95) - 1])
 }
 
-const { shapes, variants } = readCrags(Uint8Array.from(readFileSync('assets/alpine/crags.bin')).buffer)
+const { shapes, variants } = readCrags(
+  Uint8Array.from(readFileSync('examples/studio/assets/alpine/crags.bin')).buffer,
+)
 const worst = cragErrors.slice(0, -1).map(() => 0)
 for (let i = 0; i < variants; i++) {
   const reference = surface(shapes[i + variants * worst.length])

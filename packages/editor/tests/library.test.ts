@@ -15,7 +15,7 @@ import {
   parseProject,
   forDocument,
 } from '../src/panels/library'
-import source from '../../../worlds/01-boreal.json' with { type: 'json' }
+import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 const panel = declarePanel({
   id: 'meter',
   title: '실험실',

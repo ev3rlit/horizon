@@ -14,7 +14,7 @@
 
 ## Gameplay
 
-**현재 범위** — [탐험자의 보온과 이동 규칙](../../works/library.ts), [두 장면이 공유하는 발걸음](../../src/interaction/contact.ts)이 있다. [체력과 피격](../../tests/composition.test.ts)은 합성 테스트용 예제다. 전투·인벤토리·퀘스트 시스템은 미확인이다.
+**현재 범위** — [탐험자의 보온과 이동 규칙](../../works/library.ts), [두 장면이 공유하는 발걸음](../../works/footsteps.ts)이 있다. [체력과 피격](../../tests/composition.test.ts)은 합성 테스트용 예제다. 전투·인벤토리·퀘스트 시스템은 미확인이다.
 
 피해, 성장, 소유권, 거래 같은 게임 규칙을 [공통 합성 연산](language.ko.md#game-algebra)으로 표현한다. 특정 장르의 예외 처리가 코어에 들어가지 않도록 규칙 간 의존성과 효과를 드러낸다.
 

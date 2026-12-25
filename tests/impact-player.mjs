@@ -13,7 +13,7 @@ import { impact, health, heat, shield } from '../src/plugins/impact.ts'
 const off = process.env.VFX_OFF === '1'
 const dir = process.env.OUT ?? 'artifacts/engine/impact'
 await mkdir(dir, { recursive: true })
-const world = impact.attach(parseWorld(await readFile('worlds/01-boreal.json', 'utf8')))
+const world = impact.attach(parseWorld(await readFile('examples/studio/worlds/01-boreal.json', 'utf8')))
 const plan = compileGame(world.simulation.game)
 const commands = [
   'fire',
@@ -326,7 +326,7 @@ if (process.env.ASAR) {
       await probe(page, () =>
         page.goto(
           url +
-            '/player.html?world=01-boreal.json&paused=1&ui=impact' +
+            '/examples/studio/player.html?world=01-boreal.json&paused=1&ui=impact' +
             (off ? '&vfx=off' : '') +
             (process.env.GL ? '&gl' : ''),
         ),

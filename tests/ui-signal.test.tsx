@@ -8,7 +8,7 @@ import { animate, convert, reframe } from '../src/engine/signals'
 import { quantity } from '../src/engine/units'
 import { Screen, stateValue, uiSchema } from '../src/engine/ui'
 import { evaluate } from '../src/engine/time'
-import boreal from '../works/01-boreal'
+import boreal from '../examples/studio/works/01-boreal'
 import { Panel, Icon, Text, Button, gameRoot, type WidgetHandle } from '../src/game-ui/react'
 
 const head = compilePlayhead(playhead('Hand', playWhen(at(seconds(0)))))

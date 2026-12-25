@@ -6,7 +6,7 @@ import { compare } from './pixels.mjs'
 
 const out = process.env.OUT ?? 'artifacts/map-test'
 await mkdir(out, { recursive: true })
-const original = JSON.parse(await readFile('worlds/04-stokksnes.json', 'utf8'))
+const original = JSON.parse(await readFile('examples/studio/worlds/04-stokksnes.json', 'utf8'))
 const saved = resolve(out, '검은 모래.json')
 await rm(saved, { force: true })
 const result = await desktop(

@@ -8,7 +8,7 @@ const gl = args.includes('--gl')
 const dir = 'artifacts/matterhorn/' + (gl ? 'webgl2' : 'webgpu') + '/leaves/'
 const width = 1200,
   height = 500
-const world = JSON.parse(await readFile('worlds/09-matterhorn.json'))
+const world = JSON.parse(await readFile('examples/studio/worlds/09-matterhorn.json'))
 const phases = ['original', 'folded', 'light', 'dry', 'complete']
 const switches = ['grassFolds', 'grassTransmission', 'grassDry', 'grassLitter']
 const requested = args.filter((a) => phases.includes(a))

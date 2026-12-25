@@ -57,7 +57,7 @@ async function photo(serial) {
   assert.ok(entry && entry.file.startsWith('https://commons.wikimedia.org/wiki/File:'))
   assert.ok(entry.licenseURL.startsWith('https://creativecommons.org/licenses/'))
   if (!files.has(path)) {
-    const bytes = await readFile('assets/references/' + serial + '.jpg')
+    const bytes = await readFile('examples/studio/assets/references/' + serial + '.jpg')
     assert.equal(sha(bytes), entry.sha256)
     await put(path, bytes)
     credits.push(path, entry.title, '저자 · ' + entry.author)
@@ -178,7 +178,7 @@ await put('index.html', page)
 await put('CREDITS.txt', credits.join('\n'))
 await put(
   'NOTICE.txt',
-  (await text('worlds/relief/NOTICE.txt')) + '\n' + (await text('assets/tundra/NOTICE.txt')),
+  (await text('examples/studio/worlds/relief/NOTICE.txt')) + '\n' + (await text('examples/studio/assets/tundra/NOTICE.txt')),
 )
 await put(
   'README.ko.txt',

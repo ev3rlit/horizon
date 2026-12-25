@@ -11,7 +11,7 @@ const dir = resolve(process.env.OUT ?? 'artifacts/landscape-studio')
 await mkdir(dir, { recursive: true })
 const results = {}
 for (const id of worlds) {
-  const original = parseWorld(await readFile('worlds/' + id + '.json', 'utf8'))
+  const original = parseWorld(await readFile('examples/studio/worlds/' + id + '.json', 'utf8'))
   const desert = original.terrain.profile === 'desert'
   const target = structuredClone(original)
   const { terrain } = await compileExample(original)

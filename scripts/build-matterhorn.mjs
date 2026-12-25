@@ -13,7 +13,7 @@ function walkAssets() {
       if (!query?.startsWith('url')) return
       if (path.endsWith('.r16.gz') && !path.endsWith('/matterhorn.r16.gz'))
         return 'export default undefined'
-      if (!path.startsWith(resolve('assets') + '/')) return
+      if (!path.startsWith(resolve('examples/studio/assets') + '/')) return
       if (path.endsWith('/alpine/crags.bin')) return
       if (
         /\/alpine\/compact\/(lava|stone|lichen|shingle|crag-relief|crag-patina|hummocks|heath|moss|shoots)\.(jpg|png)$/.test(
@@ -28,7 +28,7 @@ function walkAssets() {
 const outDir = resolve('artifacts/matterhorn/web/dist')
 await build({
   configFile: false,
-  root: 'src/walk',
+  root: 'examples/studio/walk',
   base: './',
   resolve: { alias: [{ find: /^three$/, replacement: 'three/webgpu' }] },
   plugins: [walkAssets()],
@@ -36,9 +36,9 @@ await build({
   build: { outDir, emptyOutDir: true, target: 'esnext', chunkSizeWarningLimit: 4000 },
 })
 const credits = [
-  'worlds/relief/NOTICE.txt',
-  'assets/alpine/NOTICE.txt',
-  'assets/tundra/NOTICE.txt',
+  'examples/studio/worlds/relief/NOTICE.txt',
+  'examples/studio/assets/alpine/NOTICE.txt',
+  'examples/studio/assets/tundra/NOTICE.txt',
   'node_modules/three/LICENSE',
   'node_modules/zod/LICENSE',
   'node_modules/jsonc-parser/LICENSE.md',

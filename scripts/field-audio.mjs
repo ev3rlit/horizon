@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, basename } from 'node:path'
 import assert from 'node:assert/strict'
-const root = 'assets/field-audio'
+const root = 'examples/studio/assets/field-audio'
 const manifest = join(root, 'sources.json')
 const records = JSON.parse(await readFile(manifest, 'utf8'))
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')

@@ -30,7 +30,8 @@ import { renderWindow } from '../src/three/diagnostics'
 import { PerspectiveCamera, Vector3, Matrix4 } from 'three/webgpu'
 import { terrainRanges, terrainDrawLimit, terrainVisibility } from '../src/three/terrain-ranges'
 
-const world = (id = '06-namib') => parseWorld(readFileSync('worlds/' + id + '.json', 'utf8'))
+const world = (id = '06-namib') =>
+  parseWorld(readFileSync('examples/studio/worlds/' + id + '.json', 'utf8'))
 const mountain = () => world('05-landmannalaugar')
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 const fake = (h: number, grade = 0): ElevationGrid => ({
@@ -180,8 +181,8 @@ test('Wind shelter protects established candidates on a locally exposed slope in
 
 test('Original Namib survey and surround preserve shared buffers, the entire route, bookmarks and the drainage boundary', async () => {
   const w = world(),
-    center = readFileSync('worlds/relief/namib.r16.gz'),
-    outer = readFileSync('worlds/relief/surround/namib.r16.gz')
+    center = readFileSync('examples/studio/worlds/relief/namib.r16.gz'),
+    outer = readFileSync('examples/studio/worlds/relief/surround/namib.r16.gz')
   assert.equal(
     hash(gunzipSync(center)),
     '8bbe1ceee1111aaeb77e1318b21f6872a755a0f006468a703e2b4eb1eaf78baf',
@@ -306,7 +307,7 @@ test('Scree interpolates the rendered triangle and a scatter-only job keeps ever
   const w = mountain()
   const g = await decodeElevation(
     'landmannalaugar',
-    readFileSync('worlds/relief/landmannalaugar.r16.gz'),
+    readFileSync('examples/studio/worlds/relief/landmannalaugar.r16.gz'),
   )
   w.render.terrainCells = 128
   const mesh = terrainMesh(w, 128, g)

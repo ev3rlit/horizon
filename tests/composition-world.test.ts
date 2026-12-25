@@ -31,10 +31,10 @@ import { evaluate, type Frame } from '../src/engine/time'
 import { Runtime } from '../src/engine/runtime'
 import { geometryKeys, geometryOrder, type Geometry } from '../src/engine/compile'
 import { materialKey, sceneKey } from '../src/three/scene-key'
-import { rebaseDraft } from '../src/studio/drafts'
-import rime from '../works/00-rime'
-import boreal from '../works/01-boreal'
-import valley from '../works/08-romsdalen'
+import { rebaseDraft } from '../examples/studio/app/drafts'
+import rime from '../examples/studio/works/00-rime'
+import boreal from '../examples/studio/works/01-boreal'
+import valley from '../examples/studio/works/08-romsdalen'
 
 const base = compose(
   seed(7),
@@ -87,11 +87,13 @@ test('Nested world composition round trips with typed units, explicit overrides 
 })
 
 test('Every shipped composition matches its JSON and samples exactly after rewind, input and loop', async () => {
-  const files = readdirSync('works').filter((file) => /^\d\d-.*\.ts$/.test(file))
+  const files = readdirSync('examples/studio/works').filter((file) => /^\d\d-.*\.ts$/.test(file))
   assert.equal(files.length, 11)
   for (const file of files) {
-    const scene: World = (await import('../works/' + file)).default
-    const doc = parseWorld(readFileSync('worlds/' + file.replace(/\.ts$/, '.json'), 'utf8'))
+    const scene: World = (await import('../examples/studio/works/' + file)).default
+    const doc = parseWorld(
+      readFileSync('examples/studio/worlds/' + file.replace(/\.ts$/, '.json'), 'utf8'),
+    )
     assert.deepEqual(scene, doc, file)
     const { simulation, ...before } = doc
     assert.ok(simulation)
@@ -176,7 +178,7 @@ test('A score reload updates uniforms without GPU preparation, discards bad draf
 test('Switching every world and seeking 72 → 192 → 72 reproduces the exact frame, graph state and pending effects', async () => {
   // Compare the data actually delivered to a stage, before asynchronous
   // texture residency or the GPU rasterizer can affect a displayed image.
-  const files = readdirSync('worlds')
+  const files = readdirSync('examples/studio/worlds')
     .filter((file) => /^\d\d-.*\.json$/.test(file))
     .sort()
   const snapshots = new Map<string, string>()
@@ -211,7 +213,7 @@ test('Switching every world and seeking 72 → 192 → 72 reproduces the exact f
   try {
     for (const order of [files, files.toReversed()]) {
       for (const file of order) {
-        const source = parseWorld(readFileSync('worlds/' + file, 'utf8'))
+        const source = parseWorld(readFileSync('examples/studio/worlds/' + file, 'utf8'))
         const scene = world(source.name, source, cue(seconds(2), 'sunbreak'))
         assert.ok(await runtime.load(scene))
         assert.equal(stages, 1)

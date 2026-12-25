@@ -28,7 +28,7 @@ async function fixture(t: TestContext) {
   const dir = await mkdtemp(join(tmpdir(), 'everlight-layout-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   await mkdir(join(dir, 'worlds'))
-  await copyFile(root + world, join(dir, world))
+  await copyFile(root + 'examples/studio/' + world, join(dir, world))
   await copyFile(root + example, join(dir, workspace))
   const flags = ['--workspace', '--project', dir]
   const call = (args: string[], status = 0, stdin?: string) => cli([...args, ...flags], status, stdin)
