@@ -2,6 +2,10 @@
 
 당시의 버전과 환경에서 확인한 결과입니다. 현재 사용법은 [가이드](../guides/README.md)를, 피처별 진행 기록은 [피처](../features/README.md)를 보세요.
 
+## 결정
+
+- [Everlight 결정 이력](history.ko.md) — 사용자가 이미 정한 내용과 아직 정하지 않은 내용
+
 ## 릴리스와 검증
 
 - [원경과 구도 찾기를 추가한 Astra Engine 0.2.0](release.ko.md)
