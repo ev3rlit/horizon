@@ -109,6 +109,7 @@
     "bench:streaming": "npm run build:core && node tests/streaming-bench.mjs",
     "bench:trials": "npm run build:core && node tests/trials-bench.mjs",
     "bench:buffer": "npm run build:core && node tests/event-buffer-bench.mjs",
+    "bench:entities": "npm run build:core && node tests/entity-rows-bench.mjs",
     "bench:composition": "npm run build:core && node tests/composition-bench.mjs",
     "bench:animation": "npm run build:core && node tests/animation-blend-bench.mjs",
     "bench:rig": "npm run build:core && node tests/animation-rig-bench.mjs",
