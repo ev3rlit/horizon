@@ -4702,6 +4702,10 @@
     "type": [],
     "host": ["mount", "prepare"]
   },
+  "@everlight/scene": {
+    "type": ["GLSLProgram", "MaterialExtension", "Pixels", "SceneAssets", "Triangles"],
+    "host": ["mountScene", "mountSceneResult", "webglScene"]
+  },
   "@everlight/terrain-deformation": {
     "type": [
       "Brush",
