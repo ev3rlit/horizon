@@ -29,6 +29,7 @@ export function normalizeGame({ ir }: GamePlan): Game {
   if (!game.queries?.length) delete game.queries
   if (!game.relationTypes?.length) delete game.relationTypes
   if (game.types && !Object.keys(game.types).length) delete game.types
+  if (game.functions && !Object.keys(game.functions).length) delete game.functions
   if (game.templates && !Object.keys(game.templates).length) delete game.templates
   return freeze(game)
 }

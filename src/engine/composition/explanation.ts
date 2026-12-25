@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { attempt, EngineFault, issue, type SourcePath } from '../result.js'
 import { standardAlgebra } from './algebra.js'
-import { instructionsIn, type GameGraph, type Instruction, type Layout } from './plan.js'
+import { draws, instructionsIn, type GameGraph, type Instruction, type Layout } from './plan.js'
 
 const path = z.array(z.union([z.string(), z.int().nonnegative()]))
 const count = z.int().nonnegative()
@@ -255,12 +255,7 @@ function analyze(
     const action = layout.actions.get(row.id)!
     const steps = [...instructionsIn(action.instructions)]
     rows.push({
-      ...base(
-        row,
-        row.reads,
-        row.writes,
-        steps.some((op) => op.kind === 'chance'),
-      ),
+      ...base(row, row.reads, row.writes, steps.some(draws)),
       trigger: row.trigger.kind,
       relations: row.relationReads ?? [],
       ...(row.watches && { watches: row.watches }),

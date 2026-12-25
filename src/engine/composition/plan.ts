@@ -1,3 +1,4 @@
+import { validRange } from '../random.js'
 import { optimizationSettings, type OptimizationSettings } from './optimization.js'
 import { collection, type Collection, type Recorder } from './telemetry.js'
 import type { RuleCache } from './incremental.js'
@@ -9,6 +10,7 @@ import { descend, freeze, sameData } from '../declarations.js'
 import { EngineFault, errorDetails, issue, type EngineIssue, type ErrorSelector } from '../result.js'
 import { matchesRow, resolveSlot, referenceError } from './references.js'
 import { accessWalker } from './access.js'
+import { expandFunctions, relocate } from './function-link.js'
 import { bindReason, type BoundReason } from './reason.js'
 import { checkUnit, checkWithin } from '../units/range.js'
 import type { Unit } from '../units/catalog.js'
@@ -19,6 +21,7 @@ import {
   CompositionError,
   unbound,
   type FoldCounts,
+  missingFunction,
 } from './calculation.js'
 export { CompositionError } from './calculation.js'
 import { DependencyCycle, executionOrder } from './graph.js'
@@ -58,6 +61,7 @@ import type {
   ChangeTrigger,
   EventValue,
   EventField,
+  Random,
 } from './schema.js'
 import { changeFields, eventContracts } from './fields.js'
 import { checkPort, checkPortUse, portClocks } from './ports.js'
@@ -95,7 +99,7 @@ export type Instruction = { path: Path } & (
   | ({ kind: 'ensure'; test: Predicate } & BoundReason<Context>)
   | ({ kind: 'reject' | 'fail' } & BoundReason<Context>)
   | { kind: 'atomic'; body: Instruction[] }
-  | { kind: 'withValue'; value: Compute; body: Instruction[] }
+  | { kind: 'withValue'; value: Compute | Draw; body: Instruction[] }
   | { kind: 'recover'; body: Instruction[]; handlers: Handler[] }
   | { kind: 'set' | 'increment'; operand: number; value: Compute }
   | {
@@ -114,6 +118,10 @@ export type Instruction = { path: Path } & (
   | { kind: 'chance'; probability: number; body: Instruction[] }
   | { kind: 'guard'; test: Predicate; body: Instruction[] }
 )
+/** Bounds are read before the draw, so an invalid range consumes nothing. */
+export type Draw = { min: Compute; max: Compute; integer: boolean; path: Path }
+export const draws = (op: Instruction) =>
+  op.kind === 'chance' || (op.kind === 'withValue' && typeof op.value === 'object')
 /** Walk compiled instructions without evaluating expressions or host code. */
 export function* instructionsIn(body: readonly Instruction[]): Generator<Instruction> {
   for (const op of body) {
@@ -220,6 +228,9 @@ export const bindPorts = (ir: Game, ports: ReadonlyMap<string, PortContract>) =>
 export type Row = {
   /** Never reused. Serial order is document order. */
   readonly serial: number
+  /** As the author wrote it. Edits and saves use this form. */
+  readonly source: Entity
+  /** With every function call expanded. Only the linker reads this form. */
   readonly entity: Entity
   readonly path: Path
   components: string[]
@@ -483,12 +494,13 @@ export function linker(game: Game, store: Store, { registry, settings, capture, 
   }
 
   /** Expand one placement. Slots do not exist yet. */
-  function survey(entity: Entity, serial: number): Row {
+  function survey(entity: Entity, serial: number, source = entity): Row {
     const budget = store.work
     const path = rowPath(serial)
     if (rows.has(entity.id)) throw new CompositionError([...path, 'id'], '중복 엔티티 ' + entity.id)
     const row: Row = {
       serial,
+      source,
       entity,
       path,
       components: [],
@@ -787,12 +799,29 @@ export function linker(game: Game, store: Store, { registry, settings, capture, 
       }
       return bindReason({ code, details }, path, observations.expression)
     }
+    function bound(node: Expression | Random, path: Path): Compute | Draw {
+      if (typeof node === 'number' || node.kind !== 'random') return expression(node, path)
+      const { min, max, integer = false } = node
+      if (typeof min !== 'number' || typeof max !== 'number')
+        failures.push({ code: 'random.range', path })
+      else if (!validRange(min, max, integer))
+        throw new CompositionError(path, '난수의 범위가 올바르지 않습니다.', 'random.range')
+      const at = { min: [...path, 'min'], max: [...path, 'max'] }
+      if (units) {
+        const low = units.infer(min, at.min),
+          high = units.infer(max, at.max)
+        if (low && high) checkUnit(high, low, at.max)
+      }
+      return { min: expression(min, at.min), max: expression(max, at.max), integer, path }
+    }
     function instructions(nodes: Effect[], parent: Path = source): Instruction[] {
       return nodes.map((node, i) => instruction(node, [...parent, 'effects', i]))
     }
     function instruction(node: Effect, path: Path): Instruction {
       charge(path)
       switch (node.kind) {
+        case 'invoke':
+          return missingFunction(node, path)
         case 'reject':
         case 'fail':
         case 'ensure': {
@@ -804,7 +833,7 @@ export function linker(game: Game, store: Store, { registry, settings, capture, 
           return { kind: node.kind, ...explain(node, path), path }
         }
         case 'withValue': {
-          const value = expression(node.value, [...path, 'value'])
+          const value = bound(node.value, [...path, 'value'])
           const site = { id: node.id, path, uses: [] }
           declarations.push(site)
           lexical.push(site)
@@ -1577,7 +1606,7 @@ export function linker(game: Game, store: Store, { registry, settings, capture, 
   }
 }
 
-const forbidden = new Set(['wait', 'chance', 'boost', 'cancel', 'dispel'])
+const forbidden = new Set(['wait', 'boost', 'cancel', 'dispel'])
 /** An atomic region can only undo column writes. Follow everything its writes
  * can wake, once for all regions, and refuse an effect that would escape. */
 export function sealer(
@@ -1595,7 +1624,7 @@ export function sealer(
         for (const op of body) stack.push({ op, links })
       }
       charge(origin)
-      if (forbidden.has(op.kind))
+      if (forbidden.has(op.kind) || draws(op))
         throw new CompositionError(
           op.path,
           'atomic 범위에서 되돌릴 수 없는 연산입니다. ' +
@@ -1649,38 +1678,45 @@ export function selection(query: NamedQuery) {
 /** Resolve symbolic references and joins once. State is laid out by component,
  * densely, without allocating entityCount × componentCount cells for sparse data. */
 export function linkGame(
-  game: Game,
+  ir: Game,
   registry: Algebra,
   settings: OptimizationSettings = optimizationSettings(),
   capture: Collection = collection(),
   cache?: RuleCache,
 ): Layout {
+  const game = expandFunctions(ir)
+  // Report a problem where the author wrote it, not where a call expanded to.
+  const authored = (error: EngineFault) => (game === ir ? error : relocate(ir, error))
   try {
-    return linkAll(game, { registry, settings, capture, cache })
+    return linkAll(ir, game, { registry, settings, capture, cache })
   } catch (error) {
     // Rows are numbered in document order here, so a serial is an index.
     if (error instanceof CompositionError) {
       const { path, message = '', code, phase, context } = error.data
-      throw new CompositionError(
-        locatePaths(path, Number),
-        message,
-        code,
-        phase,
-        locatePaths(context, Number),
+      throw authored(
+        new CompositionError(
+          locatePaths(path, Number),
+          message,
+          code,
+          phase,
+          locatePaths(context, Number),
+        ),
       )
     }
-    throw error instanceof EngineFault ? new EngineFault(locatePaths(error.data, Number)) : error
+    throw error instanceof EngineFault
+      ? authored(new EngineFault(locatePaths(error.data, Number)))
+      : error
   }
 }
-function linkAll(game: Game, options: LinkOptions) {
+function linkAll(ir: Game, game: Game, options: LinkOptions) {
   const store = emptyStore(game)
   const link = linker(game, store, options)
   const { graph, reactions, charge } = link
   const { list, columns, paths, slots, names, deadlines } = store
   const relations: Edge[] = []
   const storage = new Map<string, string[]>()
-  for (const entity of game.entities) {
-    const row = link.survey(entity, store.serial++)
+  for (const [i, entity] of game.entities.entries()) {
+    const row = link.survey(entity, store.serial++, ir.entities[i])
     list.push(row)
     for (const id of row.components) {
       const owners = columns.get(id)
@@ -1818,7 +1854,7 @@ function linkAll(game: Game, options: LinkOptions) {
     charge,
   )
   for (const { path, body, links } of link.transactions) seal(path, body, links)
-  bindPorts(game, store.published)
+  bindPorts(ir, store.published)
   // Tools read the whole graph on demand. Most structural edits never do.
   function describe(): GameGraph {
     const shapes = new Map<string, GameGraph['archetypes'][number]>()
@@ -1870,7 +1906,9 @@ function linkAll(game: Game, options: LinkOptions) {
     positions: sequence.slice(),
     dependents,
     temporal,
-    ir: () => game,
+    header: ir,
+    ir: () => ir,
+    program: () => game,
     describe,
     canonical: () => Int32Array.from(names, (_, i) => i),
     compareSlots: (a, b) => a - b,
@@ -1899,7 +1937,10 @@ export type Initializer = { name: string; slot: number; compute: Compute }
 type Parts = Propagation & {
   relationships: Relationships
   initializers: Initializer[]
+  /** The authored declaration. Its entities belong to the first revision. */
+  header: Game
   ir: () => Game
+  program: () => Game
   describe: () => GameGraph
   canonical: () => Int32Array
   /** The same order for a few slots, without listing every column. */
@@ -1910,7 +1951,7 @@ type Parts = Propagation & {
 export function planOf(
   link: Linker,
   parts: Parts,
-  origin?: { ir: Game; token: object; description: GameGraph },
+  origin?: { ir: Game; program: Game; token: object; description: GameGraph },
 ) {
   const { game, store } = link
   const { slots, names, rows, events, members } = store
@@ -1918,12 +1959,16 @@ export function planOf(
     return lowerBound(store.list, (row) => row.serial, serial)
   }
   const place = <T>(value: T): T => locatePaths(value, indexOf)
-  let cached: { ir?: Game; graph?: GameGraph; description?: GameGraph; dense?: Int32Array } = {
-    ir: origin?.ir,
-  }
+  let cached: {
+    ir?: Game
+    program?: Game
+    graph?: GameGraph
+    description?: GameGraph
+    dense?: Int32Array
+  } = { ir: origin?.ir, program: origin?.program }
   const plan = {
     /** The declaration without its entities is the same for every revision. */
-    header: game,
+    header: parts.header,
     parts,
     link,
     /** Replaced by each edit. Observations compare it instead of the graph. */
@@ -1935,6 +1980,10 @@ export function planOf(
     },
     get ir() {
       return (cached.ir ??= parts.ir())
+    },
+    /** The same game with every function call expanded, as it was linked. */
+    get program() {
+      return (cached.program ??= parts.program())
     },
     /** Sources of this graph still name rows by serial. */
     get graph() {

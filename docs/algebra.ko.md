@@ -2,6 +2,153 @@
 
 [합성 사용법](composition.ko.md) · [오류 스키마](error.schema.json) · [게임 스키마](game.schema.json)
 
+## 함수를 데이터로 만들고 나누어 적용하기
+
+`lambda`는 매개변수와 본문을 JSON으로 남깁니다. `partial`은 앞의 인수를 먼저 채운 새 함수를, `curry`는 인수를 하나씩 받는 함수를 만듭니다. 남은 인수까지 모두 채우는 `invoke`는 기존 수식, 조건 또는 효과로 펼칩니다. 실행기는 직접 작성한 선언과 같은 데이터를 받습니다.
+
+```js
+import assert from 'node:assert/strict'
+import {
+  lambda, partial, curry, invoke, maximum, multiply, subtract, payload,
+  game, entity, component, when, event, set, compileGame, ref,
+} from 'everlight-engine/composition'
+
+const damage = lambda(['armor', 'scale', 'attack'], ({ armor, scale, attack }) =>
+  maximum(0, subtract(multiply(attack, scale), armor)))
+const againstKnight = partial(damage, 3)
+assert.deepEqual(againstKnight.parameters, ['scale', 'attack'])
+assert.deepEqual(againstKnight.bound, { armor: 3 })
+
+const critical = curry(againstKnight)(2)
+const run = compileGame(game(entity('Knight', component('taken', 0),
+  when(event('hit'), set('taken', critical(payload())))))).create()
+run.send('hit', 10)
+assert.equal(run.read(ref('Knight', 'taken')), 17)
+run.dispose()
+```
+
+- 본문 콜백은 `lambda`를 부를 때 한 번 실행됩니다. 결과에는 콜백이 남지 않으므로 저장하거나 네트워크로 보낼 수 있습니다. 받은 쪽은 `readFunction`으로 검사합니다. 기능의 옵션 스키마에는 `functionSchema`를 사용합니다.
+- 인수로는 수식만 받습니다. 본문은 매개변수를 `local(이름)`으로 읽으며, 선언하지 않은 이름이 있으면 `function.unbound`로 거부합니다. 본문의 `withValue`가 호출자의 지역 값과 같은 이름을 쓰면 안쪽 이름을 바꾸어 서로 섞이지 않게 합니다.
+- `partial(add, 1)`처럼 TypeScript 함수와 `primitive`에도 사용할 수 있습니다. 이때 결과는 데이터가 아닌 작성용 함수입니다. `sequence`처럼 인수 개수가 정해지지 않은 함수에는 `curry(sequence, 2)`로 개수를 지정합니다.
+- 같은 매개변수를 본문에서 여러 번 읽으면 인수의 수식도 그만큼 복제됩니다. 비용이 큰 수식은 `withValue`로 한 번 계산한 뒤 넘기세요.
+
+### 게임 JSON에서 함수를 정의하고 호출하기
+
+게임의 `functions`에 이름을 붙여 정의하고, 수식·조건·효과 자리에서 `invoke` 노드로 호출합니다. TypeScript 없이 JSON만으로 작성할 수 있습니다.
+
+```json
+{
+  "version": 1,
+  "functions": {
+    "scaled": {
+      "kind": "function",
+      "parameters": ["amount", "rate"],
+      "body": { "kind": "multiply", "left": { "kind": "local", "id": "amount" }, "right": { "kind": "local", "id": "rate" } }
+    },
+    "critical": {
+      "kind": "function",
+      "parameters": ["amount"],
+      "bound": { "rate": 2 },
+      "body": { "kind": "invoke", "function": "scaled", "args": [{ "kind": "local", "id": "amount" }, { "kind": "local", "id": "rate" }] }
+    }
+  },
+  "entities": [{
+    "kind": "entity",
+    "id": "Knight",
+    "components": [{ "kind": "component", "id": "taken", "initial": 0 }],
+    "rules": [{
+      "kind": "when",
+      "trigger": { "kind": "event", "name": "hit" },
+      "effects": [{
+        "kind": "set",
+        "target": { "kind": "ref", "component": "taken" },
+        "value": { "kind": "invoke", "function": "critical", "args": [{ "kind": "payload" }] }
+      }]
+    }]
+  }],
+  "systems": []
+}
+```
+
+TypeScript에서는 `functions({ critical: partial(damage, 3) })`를 `game(...)`에 합성하고 `invoke('critical', payload())`처럼 이름으로 호출합니다. 만들어지는 데이터는 같습니다. 여러 조각이 같은 이름을 정의하면 내용도 같아야 하며, 다르면 `composition.duplicate`로 거부합니다.
+
+- **부분 적용도 데이터입니다.** 미리 채운 인수는 `bound`에 적습니다. `bound`의 수식에서는 바깥 지역 값을 읽을 수 없습니다.
+- **호출할 수 있는 곳은 수식·조건·효과를 적는 모든 자리입니다.** 규칙, 파생 값, 타입의 `initialize`·`computed`·`constraints`, 질의의 `where`·`orderBy`, 실행 중에 추가하는 엔티티와 관찰식이 포함됩니다.
+- **효과 목록을 반환하는 함수는 호출한 자리에 그 목록을 이어 붙입니다.** 직접 적은 것과 읽는 상태가 같습니다. 앞 효과의 결과를 뒤 효과가 읽어야 하면 본문을 `sequence`로 적습니다.
+- **컴파일할 때 기존 선언으로 펼칩니다.** 실행 비용은 직접 적은 선언과 같습니다. `plan.ir`, 세이브와 스냅샷은 정의와 호출을 그대로 보존합니다.
+- **오류는 작성한 위치를 가리킵니다.** 본문의 실수는 `functions.이름.body...`로, 인수의 실수는 호출한 자리로 보고합니다. 거쳐 온 호출은 `context.calls`에 담습니다. `plan.graph`와 실행 중 오류의 경로는 펼친 선언을 기준으로 하므로 `plan.declarationOf(path)`로 작성 위치를 찾습니다.
+
+| 오류 코드 | 뜻 |
+| --- | --- |
+| `function.missing` | 정의하지 않은 함수를 호출했습니다. |
+| `function.arity` | 인수의 개수가 다릅니다. |
+| `function.result` | 수식 자리에서 조건 함수를 호출하는 등 결과의 종류가 다릅니다. |
+| `function.cycle` | 함수가 자기 자신을 다시 호출합니다. 재귀는 지원하지 않습니다. |
+| `function.unbound`, `function.duplicateParameter` | 선언하지 않은 지역 값을 읽거나 매개변수 이름이 겹칩니다. |
+| `function.limit` | 펼친 결과가 선언의 크기·깊이 한도나 한 목록의 효과 64개를 넘습니다. |
+
+플러그인은 자신의 조각에 정의한 함수만 호출할 수 있고, 본문의 읽기와 쓰기도 계약으로 검사합니다. 애니메이션 `marker`의 효과 자리에서는 함수를 호출할 수 없습니다(`animation.functionCall`). 본문이 재생 시계를 바꾸는지 그 단계에서 확인할 수 없기 때문입니다. 값 자리의 호출은 사용할 수 있습니다.
+
+### 조건, 논리와 상태를 합성하는 함수
+
+| 함수 | 펼친 의미 |
+| --- | --- |
+| `unless(c, ...effects)` | `guard(not(c), ...effects)` |
+| `xor(a, b)`, `none(...cs)`, `atMost(v, max)` | `and`, `or`, `not`, `above`의 조합 |
+| `match(guard(...), ..., otherwise(...))` | 처음으로 참인 경우 하나만 실행합니다. |
+| `transition(state, from, to, ...effects)` | `state`가 `from`일 때만 `to`로 바꾸고 효과를 차례로 실행합니다. |
+| `toggle(state)` | 0과 1을 서로 바꿉니다. |
+| `subtract`, `negate`, `absolute`, `clampTo(v, bounds)` | `add`, `multiply`, `minimum`, `maximum`의 조합 |
+| `easeIn`, `easeOut`, `smoothstep` | 0~1로 제한한 진행률에 곡선을 적용합니다. |
+
+`sequence(guard(c, a), guard(not(c), b))`에서는 `a`가 `c`를 바꾸면 `b`까지 실행될 수 있습니다. `match`는 모든 조건을 같은 상태에서 판정하므로 한 경우만 실행합니다.
+
+## 조건에 따라 값 고르기
+
+`choose(조건, 참일 때의 값, 거짓일 때의 값)`은 수식입니다. 파생 값, 효과의 값, 질의의 정렬 기준처럼 수식을 적는 모든 자리에서 사용합니다. 실행할 효과를 고르는 `guard`, `match`와 달리 값만 고릅니다.
+
+```js
+derive('tier', choose(above(ref('hp'), 60), 3, choose(above(ref('hp'), 20), 2, 1)))
+set('ratio', choose(equals(ref('total'), 0), 0, divide(ref('done'), ref('total'))))
+```
+
+```json
+{ "kind": "choose", "condition": { "kind": "above", "left": { "kind": "ref", "component": "hp" }, "right": 60 }, "value": 3, "otherwise": 1 }
+```
+
+- 고른 쪽의 값만 계산합니다. 위 예처럼 0으로 나누는 경우를 피할 수 있습니다.
+- 두 값은 모두 컴파일할 때 검사하고 의존성에 포함합니다. 단위가 있으면 서로 같아야 합니다.
+
+## 난수로 값과 효과 고르기
+
+난수는 `withValue`로 이름을 붙여야만 얻을 수 있습니다. 블록에 들어갈 때 한 번 뽑으며, 이름을 여러 번 읽거나 `wait` 뒤에 읽어도 같은 값입니다. 수식 안에는 직접 적을 수 없어서 파생 값이나 함수 인수에서 모르는 사이에 다시 뽑히지 않습니다.
+
+```js
+withValue('damage', randomInteger(8, 12),
+  increment('hp', negate(local('damage'))),
+  emit('hit', local('damage')))
+```
+
+| 함수 | 결과 |
+| --- | --- |
+| `randomBetween(min, max)` | `min` 이상 `max` 미만의 실수 |
+| `randomInteger(min, max)` | `min`부터 `max`까지의 정수. 양 끝을 포함합니다. |
+| `weighted(weight(70, ...), weight(30, ...))` | 가중치에 따라 효과 하나를 실행합니다. |
+| `withWeighted(이름, [weight(1, 10), weight(2, 30)], ...effects)` | 가중치에 따라 고른 값에 이름을 붙입니다. |
+
+```js
+weighted(
+  weight(70, emit('common', 1)),
+  weight(25, [increment('gold', 5), emit('rare', 1)]),
+  weight(5, emit('legend', 1)))
+```
+
+- 범위와 가중치에는 수식을 적을 수 있습니다. 가중치는 다른 항목과의 비율이며 합이 100일 필요는 없습니다. 효과가 여럿이면 배열로 묶고, 적은 순서대로 실행합니다.
+- `weighted`와 `withWeighted`는 난수 하나와 `guard`, `choose`를 합성한 선언입니다. 항목이 몇 개든 난수는 한 번 뽑습니다.
+- 난수는 `chance`처럼 게임의 `seed`와 규칙별 난수열에서 나옵니다. 같은 시드와 입력은 같은 결과를 내고, 다른 규칙을 추가해도 기존 규칙의 결과가 바뀌지 않습니다. 세이브에는 뽑은 값과 난수열의 위치가 함께 남습니다.
+- 되돌릴 수 없으므로 `atomic` 안에서는 뽑을 수 없습니다. `withValue`로 먼저 뽑고 그 안에 `atomic`을 적습니다.
+- 범위가 비었거나 정수 범위가 2³²개를 넘으면 `random.range` 오류입니다. 상태에서 읽은 가중치가 모두 0 이하일 때도 같습니다. 난수를 뽑기 전에 실패하며 `recover`로 처리할 수 있습니다. 상수로 적은 가중치가 잘못되면 선언할 때 `weight.invalid`로 거부합니다.
+
 ## 같은 실패를 데이터로 처리하기
 
 `compileGameResult`, `compileScenarioResult`, `run.trySend`와 `run.tryAdvanceTo`는 `{ok:true, value}` 또는 `{ok:false, error}`를 반환합니다. 기존 `compileGame`, `send`, `advanceTo`의 호출 방식은 유지됩니다. 예외를 받는 호스트는 `asIssue(error)`로 같은 데이터를 읽습니다. 실행 도중 이미 확정된 출력까지 받아야 하면 `onEmit`을 사용하세요. 직접 보낸 입력의 즉시 출력과 `onEmit`을 같은 장치에 중복 연결하지 마세요.

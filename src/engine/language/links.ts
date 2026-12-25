@@ -102,6 +102,7 @@ function modelLinks({ root, path, key }: Focus) {
     return keys(types)
   const base = path.slice(0, parent === 'path' ? -2 : -1)
   const kind = descend(root, [...base, 'kind'])
+  if (inGame && kind === 'invoke' && field === 'function') return keys([...prefix, 'functions'])
   if (
     inGame &&
     ((kind === 'relation' && field === 'id') || field === 'relation' || parent === 'include')
@@ -142,7 +143,8 @@ function inRule(path: SourcePath, game: SourcePath) {
  * before its own binding exists. A sibling block never appears on this path. */
 function effectOrigins(root: unknown, path: SourcePath) {
   const game = sourcePath(root, path)
-  if (!inRule(path, game) || path.includes('options')) return
+  const inFunction = game.every((key, i) => path[i] === key) && path[game.length] === 'functions'
+  if ((!inRule(path, game) && !inFunction) || path.includes('options')) return
   if (path.at(-1) !== 'id' || descend(root, [...path.slice(0, -1), 'kind']) !== 'local')
     return recoveryLinks(root, path)
   const names = new Map<string, SourcePath>()
@@ -153,6 +155,20 @@ function effectOrigins(root: unknown, path: SourcePath) {
     if (descend(block, ['kind']) !== 'withValue') continue
     const key = id.safeParse(descend(block, ['id']))
     if (key.success && !names.has(key.data)) names.set(key.data, [...owner, 'id'])
+  }
+  // Inside a definition, parameters and supplied arguments are also in scope.
+  if (inFunction && path[game.length + 2] === 'body') {
+    const owner = path.slice(0, game.length + 2)
+    const parameters = descend(root, [...owner, 'parameters'])
+    if (Array.isArray(parameters))
+      for (const [i, item] of parameters.entries()) {
+        const key = id.safeParse(item)
+        if (key.success && !names.has(key.data)) names.set(key.data, [...owner, 'parameters', i])
+      }
+    const bound = descend(root, [...owner, 'bound'])
+    if (bound && typeof bound === 'object' && !Array.isArray(bound))
+      for (const name of Object.keys(bound))
+        if (id.safeParse(name).success && !names.has(name)) names.set(name, [...owner, 'bound', name])
   }
   return Array.from(names, ([name, path]) => ({ name, path }))
 }

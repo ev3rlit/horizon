@@ -24,6 +24,7 @@ function summary(trigger: Trigger) {
 }
 
 function effectName(effect: Effect): string {
+  if (effect.kind === 'invoke') return '함수 · ' + effect.function
   if ('code' in effect) return effect.kind + ' · ' + effect.code
   if (effect.kind === 'atomic') return '함께 확정'
   if (effect.kind === 'withValue') return '값 공유 · ' + effect.id
@@ -92,8 +93,14 @@ function EffectInputs({ s, effects }: { s: Studio; effects: Effects }) {
             ))}
         </div>
       )
-    if ('code' in effect) return <small key={index}>{effectName(effect)}</small>
-    if ('id' in effect) return <small key={index}>{effect.kind} · {effect.id}</small>
+    if ('code' in effect || effect.kind === 'invoke')
+      return <small key={index}>{effectName(effect)}</small>
+    if ('id' in effect)
+      return (
+        <small key={index}>
+          {effect.kind} · {effect.id}
+        </small>
+      )
     if (effect.kind === 'wait')
       return (
         <Numeric

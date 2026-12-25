@@ -61,7 +61,7 @@ function sites(layout: Layout, charge: (path: Path, cost?: number) => void) {
   function add(site: Site) {
     const node = layout
       .place(site.path)
-      .reduce<unknown>((value, field) => (value as Record<string, unknown>)[field], layout.ir) as {
+      .reduce<unknown>((value, field) => (value as Record<string, unknown>)[field], layout.program) as {
       kind: string
       id: string
     }

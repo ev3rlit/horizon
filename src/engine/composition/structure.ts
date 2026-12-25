@@ -268,7 +268,7 @@ class Draft implements Members {
     return this.own.has(id) ? this.own.get(id) !== undefined : this.old.rowOf(id) !== undefined
   }
   get(id: string) {
-    return this.own.has(id) ? this.own.get(id) : this.old.rowOf(id)?.entity
+    return this.own.has(id) ? this.own.get(id) : this.old.rowOf(id)?.source
   }
   set(id: string, entity: Entity): Map<string, Entity> {
     if (!this.has(id)) this.places.set(id, this.last++)

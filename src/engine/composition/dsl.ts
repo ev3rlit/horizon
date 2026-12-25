@@ -26,6 +26,7 @@ import {
   type Entity,
   type Expression,
   type Local,
+  type Random,
   type Game,
   type Probability,
   type Ref,
@@ -251,10 +252,26 @@ export const ensure = (condition: Condition, why: string | Reason): Effect => ({
 })
 export const reject = (why: string | Reason): Effect => ({ kind: 'reject', ...explanation(why) })
 export const fail = (why: string | Reason): Effect => ({ kind: 'fail', ...explanation(why) })
+/** The value of the branch that applies. The other one is not evaluated. */
+export const choose = (condition: Condition, value: Expression, otherwise: Expression): Expression => ({
+  kind: 'choose',
+  condition,
+  value,
+  otherwise,
+})
+/** One value in [min, max), drawn when withValue is entered. */
+export const randomBetween = (min: Expression, max: Expression): Random => ({ kind: 'random', min, max })
+/** One whole number from min to max, both included. */
+export const randomInteger = (min: Expression, max: Expression): Random => ({
+  kind: 'random',
+  min,
+  max,
+  integer: true,
+})
 /** Evaluate in the enclosing scope once per entry, before preparing the child effects. */
 export const withValue = (
   name: string | Local,
-  value: Expression,
+  value: Expression | Random,
   ...effects: Part<Effect>[]
 ): Effect => ({
   kind: 'withValue',

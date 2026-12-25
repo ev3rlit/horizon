@@ -22,6 +22,7 @@ type Schema = {
   $defs?: Record<string, Schema>
   items?: Schema
   properties?: Record<string, Schema>
+  additionalProperties?: Schema | boolean
   oneOf?: Schema[]
   anyOf?: Schema[]
   required?: string[]
@@ -81,8 +82,14 @@ export function suggest(schema: Schema, focus: Cursor, json: boolean) {
         const binding = rule['x-everlight-binds']
         if (typeof binding === 'string') bindings.add(binding)
         const child =
-          typeof part === 'number' ? rule.items : (member(rule.properties, part) as Schema | undefined)
-        if (child) linked.add(child)
+          typeof part === 'number'
+            ? rule.items
+            : ((member(rule.properties, part) as Schema | undefined) ?? rule.additionalProperties)
+        if (!child || child === true) continue
+        linked.add(child)
+        // A union has no fields of its own, so its branches lose this mark.
+        const inside = child['x-everlight-binds']
+        if (typeof inside === 'string') bindings.add(inside)
       }
     }
     layer = [...linked]

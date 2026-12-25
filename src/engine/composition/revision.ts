@@ -1,6 +1,7 @@
 import { freeze } from '../declarations.js'
 import { clock } from './calculation.js'
 import { checkedData } from './data.js'
+import { functionsOf } from './function-link.js'
 import { gameWorkBudget } from './game-tree.js'
 import {
   bindPorts,
@@ -91,7 +92,11 @@ const spare = 8
 /** A private copy of a plan that can be edited in place. Its tables overlay
  * the original, and all compiled code is shared. */
 export function revisable(origin: Layout): RevisableLayout {
-  const { header: game, link: source, parts } = origin
+  const { header, link: source, parts } = origin
+  const { game } = source
+  const functions = functionsOf(header)
+  const survey = (entity: Entity, serial: number) =>
+    link.survey(functions?.entity(entity, serial) ?? entity, serial, entity)
   const base = source.store
   const journal = new Journal()
   const over = <K, V>(table: Pick<Map<K, V>, 'get' | 'has'>) => new Overlay(table, journal)
@@ -752,7 +757,7 @@ export function revisable(origin: Layout): RevisableLayout {
     const targets = new Map(changed)
     const touch = (id: string) => {
       const row = rows.get(id)
-      if (row && !removed.has(id) && !targets.has(id)) targets.set(id, row.entity)
+      if (row && !removed.has(id) && !targets.has(id)) targets.set(id, row.source)
     }
     const altered = new Set(removed)
     for (const key of reset) altered.add(key.slice(0, key.indexOf('.')))
@@ -810,11 +815,11 @@ export function revisable(origin: Layout): RevisableLayout {
     const linked: Row[] = []
     const fresh = new Set<number>()
     const survivors = [...targets].sort((a, b) => old.get(a[0])!.serial - old.get(b[0])!.serial)
-    for (const [id, entity] of survivors) linked.push(link.survey(entity, old.get(id)!.serial))
+    for (const [id, entity] of survivors) linked.push(survey(entity, old.get(id)!.serial))
     const created: Row[] = []
     for (const entity of added.values()) {
-      if (!fitsOrder(entity)) throw new Relink('unsupported')
-      const row = link.survey(entity, store.serial++)
+      const row = survey(entity, store.serial++)
+      if (!fitsOrder(row.entity)) throw new Relink('unsupported')
       linked.push(row)
       created.push(row)
     }
@@ -876,8 +881,8 @@ export function revisable(origin: Layout): RevisableLayout {
           if (!rows.has(edge.to)) throw new Relink('refused')
           addedEdges.push(edge)
         }
-        const before = old.get(id)?.entity
-        if (before && before.components !== row.entity.components) reshaped.add(id)
+        const before = old.get(id)?.source
+        if (before && before.components !== row.source.components) reshaped.add(id)
       } else row.edges = old.get(id)!.edges
     }
     relationships.revise(removedEdges, addedEdges, reshaped)
@@ -1012,7 +1017,7 @@ export function revisable(origin: Layout): RevisableLayout {
     return result
   }
   const document = () => {
-    const ir = freeze({ ...game, entities: list.map((row) => row.entity) })
+    const ir = freeze({ ...header, entities: list.map((row) => row.source) })
     bindPorts(ir, new Map(store.published))
     return ir
   }
@@ -1034,7 +1039,9 @@ export function revisable(origin: Layout): RevisableLayout {
     Object.assign(propagation, {
       relationships,
       initializers: [],
+      header,
       ir: document,
+      program: () => (functions ? functions.game(plan.ir) : plan.ir),
       canonical,
       // Tools rarely look at the graph of a running game. Expanding it from
       // the current declaration keeps one definition of that format.

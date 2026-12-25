@@ -5,7 +5,7 @@ import type { ValueType } from '../composition/schema.js'
 import { accessWalker } from '../composition/access.js'
 import { fragmentSchema, type Contract, type Plugin } from './schema.js'
 
-type Access = 'reads' | 'writes' | 'emits' | 'raises'
+type Access = 'reads' | 'writes' | 'emits' | 'raises' | 'calls'
 
 /** Inspect every emitted rule before the linker specializes an ECS query.
  * An empty query today may have matching entities after a structural edit.
@@ -20,6 +20,8 @@ export function enforce(
     writes: new Set(contract.writes),
     emits: new Set(contract.emits),
     raises: new Set(contract.raises),
+    // Only functions this fragment declares, whose bodies are checked below.
+    calls: new Set<string>(),
   }
   function check(access: Access, name: string, fragmentPath: SourcePath) {
     if (!allowed[access].has(name))
@@ -48,6 +50,7 @@ export function enforce(
     },
     emit: (name, at) => check('emits', name, at),
     raise: (code, at) => check('raises', code, at),
+    invoke: (node, at) => check('calls', node.function, [...at, 'function']),
   })
   function inspectType(type: ValueType, at: SourcePath) {
     if (type.type === 'number' || type.type === 'integer') {
@@ -67,6 +70,14 @@ export function enforce(
         const at = [...path, 'types', name]
         check('writes', name, at)
         inspectType(type, at)
+      }
+      for (const [name, spec] of Object.entries(node.functions ?? {})) {
+        const at = [...path, 'functions', name]
+        for (const [id, value] of Object.entries(spec.bound ?? {}))
+          access.inspect(value, [...at, 'bound', id])
+        if (Array.isArray(spec.body))
+          spec.body.forEach((effect, i) => access.inspect(effect, [...at, 'body', i]))
+        else access.inspect(spec.body, [...at, 'body'])
       }
       node.relationTypes?.forEach((value, i) => visit(value, [...path, 'relationTypes', i]))
       node.queries?.forEach((value, i) => visit(value, [...path, 'queries', i]))
@@ -125,6 +136,10 @@ export function enforce(
           }),
         )
       const parts = parsed.value
+      allowed.calls.clear()
+      for (const part of Array.isArray(parts) ? parts : [parts])
+        if ('version' in part)
+          for (const name of Object.keys(part.functions ?? {})) allowed.calls.add(name)
       if (Array.isArray(parts)) parts.forEach((node, i) => visit(node, [i]))
       else visit(parts, [])
       return parts

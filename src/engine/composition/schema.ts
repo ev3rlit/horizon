@@ -70,6 +70,14 @@ const localValue = z.strictObject({
   id,
 })
 export type Local = z.infer<typeof localValue>
+/** Use a function declared in the same game. It stands for one expression,
+ * condition or effect, whichever the body of that function produces. */
+export type Invoke = { kind: 'invoke'; function: string; args: Expression[] }
+const invocation = z.strictObject({
+  kind: z.literal('invoke'),
+  function: id,
+  args: z.lazy(() => z.array(expression).max(32)),
+})
 export type Call = {
   kind: 'call'
   id: string
@@ -87,6 +95,7 @@ export type Count = z.infer<typeof countSchema>
 export type Expression =
   | number
   | Call
+  | Invoke
   | Count
   | Location
   | Local
@@ -96,34 +105,58 @@ export type Expression =
   | { kind: 'reported'; id: string; fallback?: Expression }
   | { kind: 'sine'; period: Seconds; phase: number }
   | { kind: 'add' | 'multiply' | 'divide' | 'min' | 'max'; left: Expression; right: Expression }
+  | { kind: 'choose'; condition: Condition; value: Expression; otherwise: Expression }
+/** One draw from the rule's own stream. Only withValue accepts it, so a draw
+ * has a name, happens once and is never repeated by reading the value. */
+export type Random = { kind: 'random'; min: Expression; max: Expression; integer?: true }
+const terms = () =>
+  [
+    referenceSchema,
+    relative,
+    countSchema,
+    localValue,
+    invocation,
+    z.strictObject({ kind: z.literal('gameTime') }),
+    z.strictObject({ kind: z.literal('gameTick') }),
+    z.strictObject({
+      kind: z.literal('call'),
+      id: errorCode,
+      version: z.int().positive(),
+      options: operationOptions,
+      args: z.array(expression).max(32),
+    }),
+    z.strictObject({ kind: z.literal('payload'), field: id.optional() }),
+    z.strictObject({
+      kind: z.literal('reported').meta({ 'x-everlight-requires': 'error' }),
+      id,
+      fallback: expression.optional(),
+    }),
+    z.strictObject({ kind: z.literal('sine'), period: interval, phase: scalar }),
+    z.strictObject({
+      kind: z.enum(['add', 'multiply', 'divide', 'min', 'max']),
+      left: expression,
+      right: expression,
+    }),
+    z.strictObject({
+      kind: z.literal('choose'),
+      condition: z.lazy(() => conditions),
+      value: expression,
+      otherwise: expression,
+    }),
+  ] as const
 const expression: z.ZodType<Expression> = z.lazy(() =>
+  z.union([scalar, z.discriminatedUnion('kind', terms())]),
+)
+const bindable: z.ZodType<Expression | Random> = z.lazy(() =>
   z.union([
     scalar,
     z.discriminatedUnion('kind', [
-      referenceSchema,
-      relative,
-      countSchema,
-      localValue,
-      z.strictObject({ kind: z.literal('gameTime') }),
-      z.strictObject({ kind: z.literal('gameTick') }),
+      ...terms(),
       z.strictObject({
-        kind: z.literal('call'),
-        id: errorCode,
-        version: z.int().positive(),
-        options: operationOptions,
-        args: z.array(expression).max(32),
-      }),
-      z.strictObject({ kind: z.literal('payload'), field: id.optional() }),
-      z.strictObject({
-        kind: z.literal('reported').meta({ 'x-everlight-requires': 'error' }),
-        id,
-        fallback: expression.optional(),
-      }),
-      z.strictObject({ kind: z.literal('sine'), period: interval, phase: scalar }),
-      z.strictObject({
-        kind: z.enum(['add', 'multiply', 'divide', 'min', 'max']),
-        left: expression,
-        right: expression,
+        kind: z.literal('random'),
+        min: expression,
+        max: expression,
+        integer: z.literal(true).optional(),
       }),
     ]),
   ]),
@@ -135,11 +168,13 @@ const comparison = z.strictObject({
 })
 export type Condition =
   | z.infer<typeof comparison>
+  | Invoke
   | { kind: 'and' | 'or'; conditions: Condition[] }
   | { kind: 'not'; condition: Condition }
 const condition: z.ZodType<Condition> = z.lazy(() => conditions)
 const conditions = z.discriminatedUnion('kind', [
   comparison,
+  invocation,
   z.strictObject({ kind: z.enum(['and', 'or']), conditions: z.array(condition).min(1).max(64) }),
   z.strictObject({ kind: z.literal('not'), condition }),
 ])
@@ -172,8 +207,9 @@ export type Reason = z.infer<typeof reasonSchema>
 export type Effect =
   | ({ kind: 'ensure'; condition: Condition } & Reason)
   | ({ kind: 'reject' | 'fail' } & Reason)
+  | Invoke
   | { kind: 'atomic'; effects: Effect[] }
-  | { kind: 'withValue'; id: string; value: Expression; effects: Effect[] }
+  | { kind: 'withValue'; id: string; value: Expression | Random; effects: Effect[] }
   | { kind: 'recover'; effects: Effect[]; handlers: Handler[] }
   | { kind: 'set' | 'increment'; target: Location; value: Expression }
   | Boost
@@ -188,11 +224,12 @@ const effect: z.ZodType<Effect> = z.lazy(() =>
   z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('ensure'), condition, ...explanation }),
     z.strictObject({ kind: z.enum(['reject', 'fail']), ...explanation }),
+    invocation,
     z.strictObject({ kind: z.literal('atomic'), effects: effects() }),
     z.strictObject({
       kind: z.literal('withValue'),
       id,
-      value: expression,
+      value: bindable,
       effects: effects().meta({ 'x-everlight-binds': 'local' }),
     }),
     z.strictObject({
@@ -230,6 +267,14 @@ const effect: z.ZodType<Effect> = z.lazy(() =>
 function effects() {
   return z.array(effect).min(1).max(64)
 }
+/** A closed function over expressions. Supplied arguments stay in bound. */
+export const functionSchema = z.strictObject({
+  kind: z.literal('function'),
+  parameters: z.array(id).max(32),
+  bound: z.record(id, expression).optional(),
+  body: z.union([expression, condition, effect, effects()]).meta({ 'x-everlight-binds': 'local' }),
+})
+export type FunctionDefinition = z.infer<typeof functionSchema>
 export const frequencySchema = z.strictObject({
   kind: z.literal('frequency'),
   count: z.int().min(1).max(86400000),
@@ -480,6 +525,7 @@ export type Query = z.infer<typeof querySchema>
 export const gameSchema = z.strictObject({
   version: z.literal(1),
   types: z.record(id, valueTypeSchema).optional(),
+  functions: z.record(id, functionSchema).optional(),
   templates: templates.optional(),
   entities: z.array(entitySchema),
   systems: z.array(system).max(256),
