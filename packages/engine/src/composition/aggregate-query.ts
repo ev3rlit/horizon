@@ -1,21 +1,15 @@
-import { z } from 'zod'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { receivers } from '../subscription.js'
 import type { Catalogs } from '../game-data/catalog.js'
 import type { Query as CatalogQuery, Row } from '../game-data/schema.js'
 import type { Simulation } from './simulation.js'
-import { programSchema, valueSchema, type Value } from './record-language.js'
-import { compileRecords } from './record-plan.js'
+import type { Value } from './record-language.js'
+import { linkQuery, pipelineSchema, type Pipeline } from './record-query.js'
 import { projectColumns, type Projection } from './entity-changes.js'
 import { materialize } from './materialized.js'
 import type { ChangeSource } from './change-set.js'
 
-export const pipelineSchema = z.strictObject({
-  value: valueSchema,
-  data: programSchema.shape.data.optional(),
-  views: programSchema.shape.views.optional(),
-})
-export type Pipeline = z.infer<typeof pipelineSchema>
+export { pipelineSchema, type Pipeline } from './record-query.js'
 export type Planning = { fuse?: boolean }
 
 /** Standalone read-only adapter over the same linker as rows.rules. The caller
@@ -24,30 +18,16 @@ export function compileQuery(source: Pipeline, options: Planning = {}) {
   if ('incremental' in options) throw Error('Use plan.materialize(source) for incremental queries')
   checkTree(source)
   const ir = freeze(pipelineSchema.parse(source))
-  if (ir.views && Object.hasOwn(ir.views, 'result')) throw Error('Reserved view name result')
-  const plan = compileRecords(
-    'Query',
-    {},
-    {
-      data: ir.data ?? {},
-      views: { ...ir.views, result: ir.value },
-      commands: {},
-    },
-    {},
-    options,
-  )
-  const unavailable = (): never => {
-    throw Error('Read-only query')
-  }
-  const run = plan.open(unavailable, {}, 0, unavailable)
+  const { analysis, open } = linkQuery(ir, {}, { fuse: options.fuse })
+  const run = open()
   return {
     ir,
-    analysis: freeze(plan.analysis),
+    analysis,
     statistics: run.statistics,
     materialize: (source: ChangeSource) => materialize(ir, source),
     read(input: unknown, tick = 0) {
       checkTree(input, 4_000_000, 76)
-      return run.read('result', tick, input)
+      return run.read(input, tick)
     },
   }
 }

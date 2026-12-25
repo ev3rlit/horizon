@@ -4,6 +4,7 @@ import { conversion, isTemperature, unitSchema, type Unit } from '../units/catal
 import { checkedValue } from '../units/range.js'
 import type { Aggregate, Metric, Order } from './record-language.js'
 import type { Eval, Frame } from './record-plan.js'
+import { inRow, isLocated } from './trace.js'
 
 export type Scalar = number | string | boolean | null
 type Row = Record<string, unknown>
@@ -45,12 +46,14 @@ export function convertQuantity(value: unknown, target: unknown) {
     value: checkedValue(unit, conversion(source.unit, unit, []).apply(source.value), []),
   }
 }
-function located<T>(path: SourcePath, run: () => T): T {
-  try {
-    return run()
-  } catch (e) {
-    throw new EngineFault(issue('records.aggregate', { path, message: String(e).slice(0, 500) }))
-  }
+function failure(error: unknown, path: SourcePath, index?: number) {
+  if (isLocated(error)) return index === undefined ? error : inRow(error, index)
+  return new EngineFault(
+    issue('records.aggregate', {
+      path: index === undefined ? path : [...path, index],
+      message: String(error).slice(0, 500),
+    }),
+  )
 }
 
 export function ordered(rows: unknown[], frame: Frame, slot: number, order: Order[], keys: Eval[]) {
@@ -58,8 +61,8 @@ export function ordered(rows: unknown[], frame: Frame, slot: number, order: Orde
   return rows
     .map((row, index) => {
       frame.locals[slot] = row
-      const values = keys.map((key, i) =>
-        located(['order', i, index], () => {
+      const values = keys.map((key, i) => {
+        try {
           const raw = key(frame)
           const measure = raw && typeof raw === 'object' ? numeric(raw) : undefined
           const unit = typeof measure === 'object' ? measure.unit : undefined
@@ -68,8 +71,10 @@ export function ordered(rows: unknown[], frame: Frame, slot: number, order: Orde
             throw Error('Incompatible sort keys')
           types[i] = unit ?? typeof v
           return v
-        }),
-      )
+        } catch (e) {
+          throw failure(e, ['order', i], index)
+        }
+      })
       return { row, values }
     })
     .sort((a, b) => {
@@ -136,9 +141,7 @@ export function aggregatePlan(
       try {
         return scalar(read(frame))
       } catch (e) {
-        throw new EngineFault(
-          issue('records.aggregate', { path: ['group', name, index], message: String(e).slice(0, 500) }),
-        )
+        throw failure(e, ['group', name], index)
       }
     }
     each(frame, (row) => {
@@ -169,12 +172,7 @@ export function aggregatePlan(
           const v = m.kind === 'distinct' ? scalar(m.read!(frame)) : numeric(m.read!(frame))
           accept(states[i], m.kind, v, size)
         } catch (e) {
-          throw new EngineFault(
-            issue('records.aggregate', {
-              path: ['metrics', m.name, index],
-              message: String(e).slice(0, 500),
-            }),
-          )
+          throw failure(e, ['metrics', m.name], index)
         }
       }
       bucket.size++
@@ -188,7 +186,11 @@ export function aggregatePlan(
       frame.stats.accumulated += size
       const result = b.keys
       metrics.forEach((m, i) => {
-        result[m.name] = located(['metrics', m.name], () => finish(states[i], m.kind, size))
+        try {
+          result[m.name] = finish(states[i], m.kind, size)
+        } catch (e) {
+          throw failure(e, ['metrics', m.name])
+        }
       })
       out.push(result)
     }

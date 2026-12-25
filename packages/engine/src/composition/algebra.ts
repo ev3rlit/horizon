@@ -29,6 +29,7 @@ import {
 } from '../field/scalar.js'
 import { prepareTrack, trackSchema, type Track } from '../animation/track.js'
 import { prepareBlendChannel, blendChannelSchema } from '../animation/blend.js'
+import { hash } from '../hash.js'
 import { blendWithin, canonical, finiteSpan, interpolateRange } from '../interval.js'
 import { operationOptions, type Bounds, type Call, type Expression } from './schema.js'
 import { equals } from './dsl.js'
@@ -293,6 +294,20 @@ export const magnitude = (x: Expression, y: Expression) => length2(null, x, y)
 /** Linear interpolation. An amount outside 0 to 1 extrapolates. */
 export const interpolate = (from: Expression, to: Expression, amount: Expression) =>
   mix(null, from, to, amount)
+const keyed = primitive({
+  id: 'random.keyed',
+  version: 1,
+  parameters: ['x', 'y', 'seed'],
+  options: z.null(),
+  failures: [{ code: 'random.key', kind: 'rejection' }],
+  bind: () => (x, y, seed) =>
+    [x, y, seed].every(Number.isSafeInteger)
+      ? hash(x, y, seed)
+      : err(issue('random.key', { kind: 'rejection', context: { x, y, seed } })),
+})
+/** A fraction from 0 up to 1 that belongs to a pair of whole numbers and a seed. It consumes no
+ * random stream, so any order of evaluation gives the same values. */
+export const keyedRandom = (x: Expression, y: Expression, seed: Expression) => keyed(null, x, y, seed)
 const interval = z.strictObject({ min: z.number(), max: z.number() }).refine(finiteSpan)
 const transfer = primitive({
   id: 'math.remap',
@@ -370,6 +385,7 @@ export const standardAlgebra = algebra(
   animationBlend,
   duration,
   safeInteger,
+  keyed,
 )
 export type CompileOptions = {
   processors?: readonly import('./processor.js').Processor[]

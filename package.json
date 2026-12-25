@@ -244,6 +244,10 @@
       "types": "./dist/core/composition/index.d.ts",
       "import": "./dist/core/composition/index.js"
     },
+    "./operation": {
+      "types": "./dist/core/operation/index.d.ts",
+      "import": "./dist/core/operation/index.js"
+    },
     "./scenario": {
       "types": "./dist/core/scenario.d.ts",
       "import": "./dist/core/scenario.js"

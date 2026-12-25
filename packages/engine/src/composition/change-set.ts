@@ -32,6 +32,24 @@ export function connectChanges(source: ChangeSource, participant: Participant) {
   if (!bind) throw Error('Inactive change source')
   return bind(participant)
 }
+/** Every current row of a source in table order. A participant that is still
+ * preparing a batch passes it to see the rows as they would be after it. */
+export function rowsOf(source: ChangeSource, batch?: ChangeSet): readonly RowData[] {
+  const rows = new Map<RowId, VersionedRow>()
+  const apply = ({ changes }: ChangeSet) => {
+    for (const { id, before, after } of changes) {
+      if (!after || before?.order !== after.order) rows.delete(id)
+      if (after) rows.set(id, after)
+    }
+  }
+  const prepare = (set: ChangeSet) => {
+    apply(set)
+    return { install() {}, notify() {} }
+  }
+  connectChanges(source, { prepare, close() {} })()
+  if (batch && batch.revision !== source.revision) apply(batch)
+  return Array.from(rows.values(), (entry) => entry.row)
+}
 export function rowId(value: unknown): RowId {
   if (
     (typeof value === 'string' && value.length) ||

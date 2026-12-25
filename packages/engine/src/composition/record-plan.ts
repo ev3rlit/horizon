@@ -1,7 +1,10 @@
-import { asIssue, EngineFault, issue } from '../result.js'
+import { asIssue, EngineFault, issue, type SourcePath } from '../result.js'
+import { bindCall, standardAlgebra, type Algebra } from './algebra.js'
 import { synchronous } from './command-boundary.js'
-import type { Value, Effect, Program } from './record-language.js'
+import { inRow, locate } from './trace.js'
+import type { Value, Effect, Program, Scalar } from './record-language.js'
 import type { Processor, ProcessorDependencies } from './processor.js'
+import type { Call } from './schema.js'
 import type { RecordChanges } from './record-changes.js'
 import {
   aggregatePlan,
@@ -12,7 +15,7 @@ import {
 } from './aggregation-plan.js'
 
 type Row = Record<string, unknown>
-type Getter = <T>(key: Processor<T>) => T
+export type Getter = <T>(key: Processor<T>) => T
 export interface Port {
   kind: 'query' | 'command'
   arity: number
@@ -44,6 +47,8 @@ function field(x: unknown, k: unknown) {
   if (typeof k !== 'string' && typeof k !== 'number') throw Error('Invalid key')
   return x && typeof x === 'object' && Object.hasOwn(x, k) ? Reflect.get(x, k) : undefined
 }
+// One range cannot allocate more rows than an input may contain.
+const maxRange = 4_000_000
 const binary = (fn: (a: number, b: number) => number | boolean) => (x: unknown, y: unknown) =>
   fn(number(x), number(y))
 const operations: Record<string, (...args: unknown[]) => unknown> = {
@@ -58,6 +63,13 @@ const operations: Record<string, (...args: unknown[]) => unknown> = {
   limit: (x, n) => {
     if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) throw Error('Invalid limit')
     return list(x).slice(0, n)
+  },
+  range: (from, to) => {
+    if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to)) throw Error('Expected integer bounds')
+    const start = from as number,
+      size = Math.max(0, (to as number) - start)
+    if (size > maxRange) throw Error('Range is too long')
+    return Array.from({ length: size }, (_, i) => start + i)
   },
   eq: (x, y) => x === y,
   not: (x) => !x,
@@ -85,6 +97,7 @@ export type Frame = {
   seed: number
   locals: unknown[]
   calls: ((...args: unknown[]) => unknown)[]
+  shared?: Map<string, { input: unknown; value: unknown }>
   emit: (name: string, data: unknown) => void
 }
 export type Eval = (f: Frame) => unknown
@@ -92,6 +105,22 @@ type Scope = Map<string, number>
 const named = <T>(table: Record<string, T>, key: string): T => {
   if (!Object.hasOwn(table, key)) throw Error('Unknown name ' + key)
   return table[key]
+}
+
+export type RecordOptions = {
+  /** Combine pure row steps with the aggregate that consumes them. */
+  fuse?: boolean
+  /** Evaluate expressions of literals once, while compiling. */
+  fold?: boolean
+  /** Evaluate each view at most once per input during one read. */
+  share?: boolean
+  /** Numeric operations that call nodes may use. */
+  algebra?: Algebra
+  /** Authored location of each node. Given this map, errors name the
+   * innermost expression and the rows that led to it. */
+  origins?: ReadonlyMap<object, SourcePath>
+  /** Known columns of an input collection, by its read path. */
+  columns?: (path: string) => readonly string[] | undefined
 }
 
 // Compile paths, lexical scopes and external references once per plan. Nested
@@ -102,7 +131,7 @@ export function compileRecords(
   initial: Row,
   program: Program,
   ports: Ports,
-  options: { fuse?: boolean } = {},
+  options: RecordOptions = {},
 ) {
   const reads = new Set<string>(),
     writes = new Set<string>(),
@@ -111,7 +140,27 @@ export function compileRecords(
   const views = new Map<string, Eval>(),
     visiting = new Set<string>()
   let slots = 0
-  let fused = 0
+  let fused = 0,
+    folded = 0
+  const { origins, algebra = standardAlgebra } = options
+  const literals = new WeakMap<Eval, { value: unknown }>()
+  const literal = (value: unknown): Eval => {
+    const read = () => value
+    literals.set(read, { value })
+    return read
+  }
+  // Only an operation of this table is folded. A port or a call belongs to
+  // the host, and a failure stays where it would have happened.
+  function fold(read: Eval, args: Eval[]): Eval {
+    if (!options.fold || !args.every((arg) => literals.has(arg))) return read
+    try {
+      const value = read(undefined as never)
+      folded++
+      return literal(value)
+    } catch {
+      return read
+    }
+  }
   const paths = new Set<string>()
   const shapes = new Map<number, Set<string>>()
   // The shape of an arbitrary port is dynamic. Projections and grouped
@@ -133,6 +182,10 @@ export function compileRecords(
         shapes.set(slot, new Set([...Object.keys(from.group), ...Object.keys(from.metrics)]))
       if (from.select === 'map' && from.by && typeof from.by === 'object' && 'fields' in from.by)
         shapes.set(slot, new Set(Object.keys(from.by.fields)))
+    }
+    if (from && typeof from === 'object' && 'read' in from) {
+      const columns = options.columns?.(from.read)
+      if (columns) shapes.set(slot, new Set(columns))
     }
     return slot
   }
@@ -180,12 +233,24 @@ export function compileRecords(
     const index = links.indexOf(p)
     return (f) => f.calls[index](...args.map((arg) => arg(f)))
   }
+  // A frame lives for one read, so nothing outlives the inputs it saw.
+  const share =
+    (key: string, body: Eval): Eval =>
+    (f) => {
+      const known = f.shared?.get(key)
+      if (known && known.input === f.input) return known.value
+      const value = body(f)
+      f.shared ??= new Map()
+      f.shared.set(key, { input: f.input, value })
+      return value
+    }
   function compileView(key: string): Eval {
     if (visiting.has(key)) throw Error('Recursive view ' + key)
     const found = views.get(key)
     if (found) return found
     visiting.add(key)
-    const read = expr(named(program.views, key), new Map())
+    const body = expr(named(program.views, key), new Map())
+    const read = options.share ? share(key, body) : body
     views.set(key, read)
     visiting.delete(key)
     return read
@@ -230,7 +295,24 @@ export function compileRecords(
     }
   }
   function expr(node: Value, scope: Scope): Eval {
-    if (node === null || typeof node !== 'object') return () => node
+    if (node === null || typeof node !== 'object') return literal(node)
+    const path = origins?.get(node)
+    if (!path) return build(node, scope)
+    let read: Eval
+    try {
+      read = build(node, scope)
+    } catch (error) {
+      throw locate(error, path, 'compile')
+    }
+    return (f) => {
+      try {
+        return read(f)
+      } catch (error) {
+        throw locate(error, path, 'runtime')
+      }
+    }
+  }
+  function build(node: Exclude<Value, Scalar>, scope: Scope): Eval {
     if ('read' in node) {
       paths.add(node.read)
       const [root, ...path] = node.read.split('.')
@@ -312,10 +394,19 @@ export function compileRecords(
         by = expr(node.by, inner)
       return (f) => {
         const rows = list(source(f))
-        const test = (row: unknown) => {
+        const read = (row: unknown) => {
           f.locals[slot] = row
           return by(f)
         }
+        const test = origins
+          ? (row: unknown, index: number) => {
+              try {
+                return read(row)
+              } catch (error) {
+                throw inRow(error, index)
+              }
+            }
+          : read
         switch (node.select) {
           case 'some':
             return rows.some(test)
@@ -326,22 +417,31 @@ export function compileRecords(
           case 'map':
             return rows.map(test)
           case 'flatMap':
-            return rows.flatMap((row) => list(test(row)))
+            return rows.flatMap((row, index) => list(test(row, index)))
           case 'sort':
             return rows
-              .map((row) => ({ row, key: number(test(row)) }))
+              .map((row, index) => ({ row, key: number(test(row, index)) }))
               .sort((a, b) => a.key - b.key)
               .map((v) => v.row)
         }
       }
     }
     const args = node.args.map((arg) => expr(arg, scope))
+    if ('kind' in node) {
+      const { run } = bindCall(algebra, node as Call, [])
+      return (f) => run(args.map((arg) => number(arg(f))))
+    }
     if (node.op === 'lookup') lookupPath(node, scope)
-    if (node.op === 'array') return (f) => args.map((a) => a(f))
+    if (node.op === 'array') return fold((f) => args.map((a) => a(f)), args)
     if (node.op === 'all') return (f) => args.every((arg) => arg(f))
     if (node.op === 'any') return (f) => args.some((arg) => arg(f))
     if (node.op === 'choose') {
       if (args.length !== 3) throw Error('Expected three branches')
+      const condition = options.fold && literals.get(args[0])
+      if (condition) {
+        folded++
+        return condition.value ? args[1] : args[2]
+      }
       return (f) => (args[0](f) ? args[1](f) : args[2](f))
     }
     if (!Object.hasOwn(operations, node.op)) return external(node.op, 'query', args)
@@ -356,10 +456,10 @@ export function compileRecords(
         if (input === null || typeof input !== 'object') number(input)
       }
     }
-    return (f) => {
+    return fold((f) => {
       const v = args.length === 1 ? fn(args[0](f)) : fn(args[0](f), args[1](f))
       return typeof v === 'number' ? number(v) : v
-    }
+    }, args)
   }
   const replaced = new Set<string>()
   function block(nodes: Effect[], outer: Scope = new Map()): Eval {
@@ -480,7 +580,7 @@ export function compileRecords(
     valid = expr(program.invariant ?? true, new Map())
   return {
     replaceable,
-    analysis: { paths: [...paths], fused },
+    analysis: { paths: [...paths], fused, ...(options.fold && { folded }) },
     dependencies: { reads: [...reads], writes: [...writes], emits: [...emits] },
     open(get: Getter, state: Row, seed: number, emit: Frame['emit'], tracking?: RecordChanges) {
       const calls = links.map((p) => synchronous(p.open(get)))

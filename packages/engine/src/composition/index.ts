@@ -125,6 +125,7 @@ export {
   interpolate,
   blend,
   mapRange,
+  keyedRandom,
   coordinates,
   sampleAt,
   type Algebra,

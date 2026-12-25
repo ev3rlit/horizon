@@ -23,6 +23,7 @@ export {
   type SurfaceReadings,
   type SurfacePlan,
 } from './surface.js'
+export { readSurface, sampleField, surfacePort } from './operations.js'
 export { elevationPatch, type ElevationWindow } from './elevation.js'
 export {
   axis,
