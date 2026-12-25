@@ -86,7 +86,7 @@ test('ice doubles chain damage and thorns pair with wisps for a quicker dash', (
 test('shield absorbs one hit; comet waits before impact and is triggered by nova', () => {
   const s = fixture()
   for (const k of ['comet', 'nova', 'shell'] as const) learn(s, k)
-  s.seeds.push({ x: 0, z: 0, vx: 0, vz: 0, life: 1 })
+  s.launch('seed', { x: 0, z: 0, vx: 0, vz: 0, life: 1 })
   s.enemies = [{ ...createRun().enemies[0], x: 6, z: 0, hp: 34 }]
   s.stats.advance(60)
   s.stats.send('bolt')
@@ -125,6 +125,33 @@ test('the engine clock, HUD and simulation share one run and reject terminal res
   step(s, idle)
   assert.equal(s.mode, 'loss')
   assert.equal(s.frame, 1440)
+})
+test('every missile is an entity of the running game, and firing never links the game again', () => {
+  const s = createRun()
+  const { run } = s.stats
+  let most = 0
+  for (let i = 0; i < 3000 && s.mode !== 'loss'; i++) {
+    step(s, { x: Math.cos(i / 111), z: Math.sin(i / 111), dash: false })
+    while (s.mode === 'choose') choose(s, s.choices[0])
+    assert.equal(run.query('shot').length, s.shots.length)
+    assert.equal(run.query('seed').length, s.seeds.length)
+    most = Math.max(most, s.shots.length + s.seeds.length)
+  }
+  const { revised, relinked } = run.structuralWork()
+  assert.ok(most > 3 && revised > 100)
+  assert.deepEqual(relinked, {})
+  // A free name is used again, but the new missile joins the end of its flock.
+  s.fly('shot', () => true)
+  const still = { x: 0, z: 0, vx: 0, vz: 0, life: 1 }
+  s.launch('shot', still, { ...still, x: 1 }, { ...still, x: 2 })
+  s.fly('shot', (b) => b.x === 1)
+  s.launch('shot', { ...still, x: 3 })
+  assert.deepEqual(run.query('shot'), ['shot1', 'shot3', 'shot2'])
+  assert.deepEqual(
+    s.shots.map((b) => b.x),
+    [0, 2, 3],
+  )
+  run.dispose()
 })
 test('the ranged behavior selects aimed, radial and enraged patterns', () => {
   const { stats } = createRun()

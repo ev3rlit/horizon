@@ -1,4 +1,5 @@
 import { field as formation, forestRules, forestOptions } from './combat'
+import { flights } from './missiles'
 import { signal, expose } from '../../src/engine/signals'
 import { range } from '../../src/engine/units'
 import { ability, damage, spend } from '../../src/engine/gameplay/ability'
@@ -324,6 +325,7 @@ export const encounter = compileDomain(
   domain(
     expose(entity('Fox', session, health, progression, clock, casting, movement), foxX, foxZ, heading),
     archer,
+    ...flights(tick),
     forestRules,
     formation(shrines),
     command('aimed', 'single', 'Archer'),

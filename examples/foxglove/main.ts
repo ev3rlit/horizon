@@ -78,7 +78,7 @@ function togglePause() {
   else if (s.mode === 'play' || s.mode === 'ready') s.mode = 'pause'
   resetInput()
 }
-const slot = 'everlight.foxglove.checkpoint.v1'
+const slot = 'everlight.foxglove.checkpoint.v2'
 const resume = $('resume')
 function hasSave() {
   try {

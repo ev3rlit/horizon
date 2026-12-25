@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { records, type Simulation } from '../../src/engine/composition/index'
+import { connectMissiles } from './missiles'
 import {
   AbilityRuntime,
   gameplay,
@@ -13,7 +14,6 @@ import {
 // formation. Health and the four status lifetimes live on the actor.
 const number = z.number()
 const position = z.object({ x: number, z: number })
-const missile = position.extend({ vx: number, vz: number, life: number.positive() })
 const creature = position.extend({
   id: z.int().nonnegative(),
   owner: z.int().positive(),
@@ -54,8 +54,6 @@ const schema = z
     warning: number.nonnegative(),
     nextSlam: number,
     target: position,
-    seeds: z.array(missile).max(4096),
-    shots: z.array(missile).max(4096),
     enemies: z.array(creature).max(88),
     drops: z.array(position.extend({ xp: number.nonnegative() })).max(65536),
     choices: z.array(blessing).max(3),
@@ -79,8 +77,6 @@ export const field = (wells: readonly { x: number; z: number }[]) =>
     warning: 0,
     nextSlam: 0,
     target: { x: 0, z: 0 },
-    seeds: [],
-    shots: [],
     enemies: [],
     drops: [],
     choices: [],
@@ -230,7 +226,10 @@ export function connectForest<T extends object>(sim: Simulation, host: T) {
   }
   // Expose the live table through the existing frame API. The host itself
   // (readers, input and transient effects) is never written to a checkpoint.
-  const view = Object.assign(host, { combat })
+  const view = Object.defineProperties(
+    Object.assign(host, { combat }),
+    Object.getOwnPropertyDescriptors(connectMissiles(sim)),
+  ) as T & { combat: typeof combat } & ReturnType<typeof connectMissiles>
   for (const key of Object.keys(board) as (keyof typeof board)[]) {
     Object.defineProperty(view, key, {
       enumerable: true,

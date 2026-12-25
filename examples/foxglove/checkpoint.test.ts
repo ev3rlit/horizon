@@ -37,11 +37,13 @@ test('same hero, different formation, projectile and drop produce distinct next 
   first.mode = 'play'
   const second = restoreRun(save(first))
   second.enemies[0].x += 0.5
-  second.shots.push({ x: second.enemies[0].x, z: second.enemies[0].z, vx: 0, vz: 0, life: 1 })
+  second.launch('shot', { x: second.enemies[0].x, z: second.enemies[0].z, vx: 0, vz: 0, life: 1 })
   second.drops.push({ x: 0, z: 0, xp: 1 })
   const one = save(first),
     two = save(second)
-  assert.deepEqual(one.base, two.base)
+  const hero = ({ stats: { run } }: Run) => run.fields('Fox').map((field) => run.read(field.ref))
+  assert.deepEqual(hero(first), hero(second))
+  assert.equal(two.game.entities.length, one.game.entities.length + 1)
   assert.notDeepEqual(one.processors, two.processors)
   const a = restoreRun(one),
     b = restoreRun(two)
@@ -82,12 +84,12 @@ test('shield consumption is saved before a second projectile and an expiring fie
   // A blessing itself grants 0.55 s of invulnerability before the ward can break.
   for (let i = 0; i < 40; i++) step(s, still)
   s.effects.length = 0
-  s.seeds.push({ x: 0, z: 0, vx: 0, vz: 0, life: 1 })
+  s.launch('seed', { x: 0, z: 0, vx: 0, vz: 0, life: 1 })
   step(s, still)
   assert.ok(s.effects.some((e) => e.kind === 'block'))
   assert.equal(s.blocked, false)
   assert.equal(s.stats.read('hp'), 100)
-  s.seeds.push({ x: 0, z: 0, vx: 0, vz: 0, life: 1 })
+  s.launch('seed', { x: 0, z: 0, vx: 0, vz: 0, life: 1 })
   s.fields.push({ kind: 'ice', r: 2, x: s.enemies[0].x, z: s.enemies[0].z, life: 0.15 })
   compare(s, 68)
   s.stats.run.dispose()
@@ -141,8 +143,12 @@ test('the first bolt reports its actual target, change and spell, and a derived 
     const power = change.before!.current - change.after!.current
     assert.equal(power, compiled === other ? 2 : 12)
     assert.equal(s.effects.find((e) => e.kind === 'spark')!.value, power)
-    if (compiled === other)
+    if (compiled === other) {
       assert.equal(api.resolveSystem(report.targetId)?.snapshot().tags['State.Flinch'], 1)
+      // Missiles may differ from the declared game. Rules may not.
+      s.launch('shot', { x: 0, z: 0, vx: 1, vz: 0, life: 1 })
+      assert.throws(() => restoreRun(save(s)), /Different forest rules/)
+    }
     s.stats.run.dispose()
   }
 })

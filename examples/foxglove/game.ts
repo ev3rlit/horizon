@@ -1,4 +1,7 @@
 import { connectForest, type Enemy } from './combat'
+import { grounded } from './missiles'
+import { restoreGame } from '../../src/engine/composition/index'
+import { sameData } from '../../src/engine/declarations'
 import { sweepSphere } from '../../src/engine/domains/physics'
 import { executionOrder } from '../../src/engine/composition/graph'
 import { hash } from '../../src/engine/field-noise'
@@ -6,6 +9,7 @@ import {
   plan,
   modes,
   type Mode,
+  foxOptions,
   hz,
   creatures,
   heroStats,
@@ -69,8 +73,10 @@ export function createRun(seed = 41, compiled = plan) {
   return connect(heroStats(compiled.create({ seed })), seed)
 }
 export function restoreRun(snapshot: unknown, compiled = plan) {
-  const run = compiled.restore(snapshot)
+  // Missiles in the air are part of the saved game. Its rules must still match.
+  const run = restoreGame(snapshot, {}, foxOptions)
   try {
+    if (!sameData(grounded(run.ir), compiled.ir)) throw Error('Different forest rules')
     const state = connect(heroStats(run))
     const time = state.frame * tick
     const read = state.stats.read
@@ -265,10 +271,13 @@ function hurt(s: Run, amount: number) {
 }
 function volley(s: Run, e: Enemy, angle: number) {
   const { count, speed, reload } = s.stats.aim(e.kind, e.hp)
-  for (let j = 0; j < count; j++) {
-    const a = angle + (j * tau) / count
-    s.seeds.push({ x: e.x, z: e.z, vx: Math.sin(a) * speed, vz: Math.cos(a) * speed, life: 2.7 })
-  }
+  s.launch(
+    'seed',
+    ...Array.from({ length: count }, (_, j) => {
+      const a = angle + (j * tau) / count
+      return { x: e.x, z: e.z, vx: Math.sin(a) * speed, vz: Math.cos(a) * speed, life: 2.7 }
+    }),
+  )
   e.reload = reload
 }
 function pursue(s: Run) {
@@ -318,15 +327,10 @@ function pursue(s: Run) {
       }
     }
   }
-  s.seeds = s.seeds.filter((b) => {
-    b.x += b.vx * tick
-    b.z += b.vz * tick
-    b.life -= tick
-    if (touches(b, 0.25, h, 0.34)) {
-      hurt(s, 16)
-      return false
-    }
-    return b.life > 0
+  s.fly('seed', (b) => {
+    const struck = touches(b, 0.25, h, 0.34)
+    if (struck) hurt(s, 16)
+    return struck
   })
 }
 export function orbit(s: Run, i: number) {
@@ -416,21 +420,21 @@ function attacks(s: Run) {
   s.stats.send('cast')
   if (!read('fire') && s.enemies.length) {
     const targets = s.enemies.slice().sort((a, b) => dist(h, a) - dist(h, b))
-    for (let i = 0; i < read('bolt'); i++) {
-      const target = targets[i % targets.length]
-      const angle = Math.atan2(target.x - h.x, target.z - h.z)
-      s.shots.push({ x: h.x, z: h.z, vx: Math.sin(angle) * 17, vz: Math.cos(angle) * 17, life: 1.55 })
-    }
+    s.launch(
+      'shot',
+      ...Array.from({ length: read('bolt') }, (_, i) => {
+        const target = targets[i % targets.length]
+        const angle = Math.atan2(target.x - h.x, target.z - h.z)
+        return { x: h.x, z: h.z, vx: Math.sin(angle) * 17, vz: Math.cos(angle) * 17, life: 1.55 }
+      }),
+    )
     s.stats.send('bolt')
     emit(s, 'shot', h)
   }
-  s.shots = s.shots.filter((b) => {
-    b.x += b.vx * tick
-    b.z += b.vz * tick
-    b.life -= tick
+  s.fly('shot', (b) => {
     const target = s.enemies.find((e) => e.hp > 0 && touches(b, 0.2, e, creatures[e.kind].radius))
     if (target) hit(s, target, 12, 0.22, 'bolt')
-    return !target && b.life > 0
+    return !!target
   })
   const nova = read('nova'),
     pulse = nova && !read('pulse'),
