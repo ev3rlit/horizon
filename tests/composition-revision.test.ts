@@ -227,3 +227,27 @@ test('A refused edit reports the full link and leaves plan, state and schedule a
   assert.ok(refused > 10, String(refused))
   assert.deepEqual(shape(layout), shape(relinked(layout)))
 })
+
+test('Relations name the place in the document, also after an edit moved it', () => {
+  const node = (id: string, to: string) => entity(id, component('x', 0), relation('feeds', to))
+  const run = compileGame(
+    game(relationType('feeds', ['x'], ['x'], { inverse: 'fedBy' }), node('A', 'B'), node('B', 'C'), node('C', 'B')),
+  ).create()
+  const check = (id: string) => {
+    const rows = run.graph.relations.filter((edge) => edge.relation === 'feeds')
+    const incoming = rows.filter((edge) => edge.to === id)
+    assert.deepEqual(
+      run.relations(id, 'feeds'),
+      rows.filter((edge) => edge.from === id),
+    )
+    assert.deepEqual(run.relations(id, 'feeds', true), incoming)
+    assert.deepEqual(run.relations(id, 'fedBy'), incoming)
+  }
+  for (const id of ['A', 'B', 'C']) check(id)
+  assert.deepEqual(run.relations('B', 'feeds')[0].path, ['entities', 1, 'relations', 0])
+  const result = run.edit(disconnect('A', 'feeds', 'B'), despawn('A'), spawn(node('D', 'B')))
+  assert.equal(result.ok, true, JSON.stringify(result))
+  for (const id of ['B', 'C', 'D']) check(id)
+  assert.deepEqual(run.relations('B', 'feeds')[0].path, ['entities', 0, 'relations', 0])
+  assert.throws(() => Object.assign(run.relations('B', 'feeds')[0], { to: 'D' }), TypeError)
+})

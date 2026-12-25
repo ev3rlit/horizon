@@ -855,7 +855,11 @@ class Simulation {
   }
   relations(entity: string, role: string, reverse = false) {
     this.usable()
-    return [...this.layout.relationships.adjacent(entity, role, reverse)]
+    // The tables name rows by serial. Report the place in the document, as the
+    // graph does.
+    return this.layout.relationships
+      .adjacent(entity, role, reverse)
+      .map((edge) => freeze(this.layout.place(edge)))
   }
   traverse(entity: string, role: string) {
     this.usable()
