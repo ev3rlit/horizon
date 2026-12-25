@@ -1,7 +1,7 @@
 import { runTask, task, timeout, using } from '../engine/tasks'
 import { err, issue, ok, type Result } from '../engine/result'
 import { seconds } from '../engine/chrono/units'
-import type { Review, ReviewRequest } from './source-review'
+import type { Review, ReviewRequest } from '../../works/review'
 
 import type { RowRequest, RowReview } from './inspect-rows'
 

@@ -43,6 +43,7 @@ const files = [
 ]
 for (const path of [
   'src/three',
+  'packages/scene/src',
   'src/engine',
   'assets/alpine',
   'assets/tundra',

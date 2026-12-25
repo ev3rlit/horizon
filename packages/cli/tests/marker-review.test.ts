@@ -4,7 +4,7 @@ import test from 'node:test'
 import { parse } from 'yaml'
 import { compilePlayhead, marker, playhead, playWhen } from '../../../src/engine/animation/index.js'
 import { at, compileGame, emit, game, gameTick, seconds } from '../../../src/engine/composition/index.js'
-import { reviewSource } from '../../../src/studio/source-review.js'
+import { reviewSource } from '../../../works/review.js'
 import { gameFeatures } from '../../../works/library.js'
 import { cli, root } from './process.js'
 

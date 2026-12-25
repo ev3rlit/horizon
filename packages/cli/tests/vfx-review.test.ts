@@ -13,7 +13,7 @@ import {
   burstAt,
   vfxSequence,
 } from '../../../src/engine/vfx/index.js'
-import { reviewSource } from '../../../src/studio/source-review.js'
+import { reviewSource } from '../../../works/review.js'
 import { cli } from './process.js'
 
 test('source review shares the layer graph, live counts and neighboring launch ticks with Studio', () => {

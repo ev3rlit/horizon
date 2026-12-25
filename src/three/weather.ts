@@ -1,4 +1,4 @@
-import type { ViewCamera } from './camera'
+import type { ViewCamera } from '../../packages/scene/src/camera'
 import { cloudShadow } from './cloud-shadow'
 import * as T from 'three/webgpu'
 import {

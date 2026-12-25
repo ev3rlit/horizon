@@ -25,7 +25,7 @@ import { trials, trial, compileTrials, until } from '../src/engine/trials'
 import { asset, chunk, grid, meters, streaming } from '../src/engine/streaming'
 import { reviewer, type DeclarationText } from '../src/engine/review'
 import { languageTools } from '../src/engine/language'
-import { reviewSource } from '../src/studio/source-review'
+import { reviewSource } from '../works/review'
 
 const editor = reviewer()
 const language = languageTools()

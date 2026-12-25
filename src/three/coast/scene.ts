@@ -1,4 +1,4 @@
-import type { ViewCamera } from '../camera'
+import type { ViewCamera } from '../../../packages/scene/src/camera'
 import * as T from 'three/webgpu'
 import type { Geometry } from '../../engine/compile'
 import type { Frame } from '../../engine/time'

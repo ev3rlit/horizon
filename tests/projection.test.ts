@@ -14,7 +14,7 @@ import {
   override,
   world,
 } from '../src/engine/index'
-import { createCamera, applyProjection, pixelScale } from '../src/three/camera'
+import { createCamera, applyProjection, pixelScale } from '../packages/scene/src/camera'
 import { sceneKey, materialKey } from '../src/three/scene-key'
 
 test('world projection composes, survives JSON and invalidates captured stages', () => {

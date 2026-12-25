@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { parse } from 'yaml'
-import { reviewSource } from '../../../src/studio/source-review.js'
+import { reviewSource } from '../../../works/review.js'
 import { cli, root } from './process.js'
 
 const raw = readFileSync(root + 'packages/cli/examples/grab.rig.yaml', 'utf8')

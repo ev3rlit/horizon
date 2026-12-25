@@ -28,7 +28,7 @@ import {
   textureUniform,
   texture,
 } from '../src/engine/scene'
-import { mountScene, mountSceneResult, type GLSLProgram } from '../src/three/scene'
+import { mountScene, mountSceneResult, type GLSLProgram } from '../packages/scene/src/scene'
 import type { Result } from '../src/engine/result'
 
 function rejected(result: Result<unknown>, code: string, path?: (string | number)[]) {

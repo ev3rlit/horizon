@@ -11,8 +11,7 @@ import {
   EyeOff,
   RefreshCw,
 } from 'lucide-react'
-import { download } from '../../../../src/host/download'
-import { readFile } from '../../../../src/host/platform'
+import { download, readFile } from '../host/files'
 import { declarationSource } from '../../../../src/engine/authoring'
 import { reviseUI } from '../model/widgets'
 import { Problem } from './Sources'

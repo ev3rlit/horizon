@@ -48,4 +48,4 @@ const plan = compileModel(lamp)
 
 `compileModelResult`와 `bakeModelResult`는 선언이나 메시가 잘못된 경우 오류를 반환합니다. 겹치는 양 끝점, 안쪽 반지름이 바깥쪽 반지름 이상인 고리, 특이 행렬, 범위 밖 인덱스, 정점 300만 개 초과 등은 실패합니다. 완성되지 않은 버퍼를 게시하지 않습니다. 호스트는 부수 효과가 없는 삼각형 생성 함수를 제공해야 합니다.
 
-저장소의 Three.js 어댑터는 `src/three/modeling.ts`에 있습니다. `examples/foxglove/models.ts`는 게임별 모양과 색을 선언하고 `geometry.ts`에서 어댑터를 선택합니다. 코어 배포본은 특정 그래픽 라이브러리를 요구하지 않습니다.
+저장소의 Three.js 어댑터는 `packages/scene/src/modeling.ts`에 있습니다. `examples/foxglove/models.ts`는 게임별 모양과 색을 선언하고 `geometry.ts`에서 어댑터를 선택합니다. 코어 배포본은 특정 그래픽 라이브러리를 요구하지 않습니다.

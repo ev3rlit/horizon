@@ -1,6 +1,6 @@
 import { rememberLayout } from './layout-history'
 import { sameData } from '../../../../src/engine/declarations'
-import type { Direction } from '../../../../src/studio/history'
+import type { Direction } from './history'
 import { withPublished } from '../panels/library'
 import type { ProjectTools } from '../panels/project'
 import type { Values } from '../panels/definition'

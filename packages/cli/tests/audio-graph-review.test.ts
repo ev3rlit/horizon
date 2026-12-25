@@ -15,7 +15,7 @@ import {
   speaker,
 } from '../../../src/engine/audio/index.js'
 import { normalized, range } from '../../../src/engine/units/index.js'
-import { reviewSource } from '../../../src/studio/source-review.js'
+import { reviewSource } from '../../../works/review.js'
 import { project } from './sessions.js'
 
 const graph = audioGraph(

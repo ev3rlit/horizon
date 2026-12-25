@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { stringify } from 'yaml'
-import { reviewSource } from '../src/studio/source-review'
+import { reviewSource } from '../works/review'
 import {
   game,
   compileGame,

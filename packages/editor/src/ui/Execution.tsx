@@ -7,7 +7,7 @@ import type {
   TraceEntry,
 } from '../../../../src/engine/composition/telemetry'
 import type { Result } from '../../../../src/engine/result'
-import { download } from '../../../../src/host/download'
+import { download } from '../host/files'
 import { entityTarget } from '../panels/game-tools'
 import { linkedGame } from '../panels/controls'
 import { PlayControls } from './DebugPanels'

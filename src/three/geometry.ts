@@ -1,4 +1,4 @@
-import { pixelScale, type ViewCamera } from './camera'
+import { pixelScale, type ViewCamera } from '../../packages/scene/src/camera'
 import {coastScene} from './coast/scene'
 import { screeCover } from '../engine/scree'
 import { trailWear } from '../engine/trail'

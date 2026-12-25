@@ -1,4 +1,4 @@
-import type { GLSLProgram } from '../../src/three/scene'
+import type { GLSLProgram } from '../../packages/scene/src/scene'
 
 // Blade motion is local to this game. Everlight supplies all three inputs.
 export const grass = {

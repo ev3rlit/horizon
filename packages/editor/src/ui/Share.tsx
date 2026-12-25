@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, Download, FolderOpen, Radio, Send, Trash2, Undo2, Flag } from 'lucide-react'
 import { asIssue, type EngineIssue } from '../../../../src/engine/result'
-import { readFile } from '../../../../src/host/platform'
+import { readFile } from '../host/files'
 import type { Room } from '../host/room'
 import { mergeExchange, sharedWorkspace, type Answers } from '../model/share'
 import type { Permissions, Review } from '../model/commands'

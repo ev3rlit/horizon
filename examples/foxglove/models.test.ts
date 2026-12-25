@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { mountScene } from '../../src/three/scene'
+import { mountScene } from '../../packages/scene/src/scene'
 import { createRun, step } from './game'
 import { grove } from './geometry'
 

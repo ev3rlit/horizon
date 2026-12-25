@@ -38,6 +38,7 @@ try {
     'package.json',
     'package-lock.json',
     'src',
+    'packages/scene/src',
     'tsconfig.json',
     'index.html',
     'player.html',

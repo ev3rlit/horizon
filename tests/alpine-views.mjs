@@ -25,6 +25,7 @@ const tests = [
 for (const dir of [
   'src/engine',
   'src/three',
+  'packages/scene/src',
   'assets/alpine',
   'assets/tundra',
   'worlds/relief',

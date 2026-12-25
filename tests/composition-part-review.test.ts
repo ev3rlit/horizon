@@ -7,7 +7,7 @@ import { languageTools } from '../src/engine/language'
 import { reviewer, type DeclarationText } from '../src/engine/review'
 import { cadence } from '../src/engine/signals'
 import { quantity, per, accelerationRange, range } from '../src/engine/units'
-import { reviewSource } from '../src/studio/source-review'
+import { reviewSource } from '../works/review'
 
 const studio = reviewer()
 const language = languageTools()

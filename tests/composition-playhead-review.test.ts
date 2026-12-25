@@ -20,7 +20,7 @@ import {
 } from '../src/engine/composition'
 import { languageTools } from '../src/engine/language'
 import { reviewer } from '../src/engine/review'
-import { reviewSource } from '../src/studio/source-review'
+import { reviewSource } from '../works/review'
 
 const engine = reviewer()
 const tools = languageTools()

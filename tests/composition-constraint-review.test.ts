@@ -26,7 +26,7 @@ import { axis, lattice, scalarField, surface } from '../src/engine/field'
 import { quantity } from '../src/engine/units'
 import { languageTools } from '../src/engine/language'
 import { reviewer } from '../src/engine/review'
-import { reviewSource } from '../src/studio/source-review'
+import { reviewSource } from '../works/review'
 
 const value = <T>(r: Result<T>) => {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

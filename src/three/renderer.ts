@@ -1,4 +1,4 @@
-import { applyProjection, createCamera } from './camera'
+import { applyProjection, createCamera } from '../../packages/scene/src/camera'
 import { compileProjection, perspective } from '../engine/projection'
 import { sceneMaterials } from './material-streaming'
 import { collectMaterialMaps } from './material-sources'

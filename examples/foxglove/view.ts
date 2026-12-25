@@ -1,4 +1,4 @@
-import { webglScene } from '../../src/three/scene'
+import { webglScene } from '../../packages/scene/src/scene'
 import type { InstanceBuffer } from '../../src/engine/scene'
 import { grove, tilt } from './geometry'
 import { EngineFault } from '../../src/engine/result'

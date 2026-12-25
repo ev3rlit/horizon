@@ -11,7 +11,7 @@ import {
   timeUniform,
   uniform,
 } from '../../src/engine/scene'
-import { webglScene, type GLSLProgram } from '../../src/three/scene'
+import { webglScene, type GLSLProgram } from '../../packages/scene/src/scene'
 
 // Browser-only smoke fixture. Read the framebuffer while it is still current.
 export function shaderProbe(invalid = false) {

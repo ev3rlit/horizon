@@ -1,11 +1,11 @@
-import type { ViewCamera } from './camera'
+import type { ViewCamera } from '../../packages/scene/src/camera'
 import { beachOcclusion } from './coast/occlusion'
 import { debugPipeline, type DebugSupport, type DebugView } from './debug-pipeline'
 import * as T from 'three/webgpu'
 import { mix, texture, vec4 } from 'three/tsl'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import type { Frame } from '../engine/time'
-import { compileGraph, TargetPool, type RenderPass, type RenderPlan } from './render-graph'
+import { compileGraph, TargetPool, type RenderPass, type RenderPlan } from '../../packages/scene/src/render-graph'
 import { renderTo, present } from './render-state'
 import { riverLayer, type RiverSource } from './river-optics'
 

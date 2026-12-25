@@ -59,6 +59,7 @@ try {
     'tsconfig.json',
     'package.json',
     'assets',
+    'packages/scene/src',
     'packages/terrain-deformation/src',
   ])
     await cp(join(root, file), join(copy, file), { recursive: true })

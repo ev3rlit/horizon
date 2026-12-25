@@ -1,4 +1,4 @@
-import { pixelScale } from './camera'
+import { pixelScale } from '../../packages/scene/src/camera'
 import * as T from 'three/webgpu'
 import type { Boulder } from '../engine/rocks'
 import type { Vec3 } from '../engine/world'

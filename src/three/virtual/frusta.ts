@@ -1,4 +1,4 @@
-import type { ViewCamera } from '../camera'
+import type { ViewCamera } from '../../../packages/scene/src/camera'
 import * as T from 'three/webgpu'
 
 // Geometry pages are in absolute survey space. Test both the primary view

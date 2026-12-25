@@ -15,7 +15,7 @@ import {
 import { reviewer } from '../../../src/engine/review.js'
 import { trials, trial, until, compileTrials } from '../../../src/engine/trials/index.js'
 import { languageTools } from '../../../src/engine/language/index.js'
-import { reviewSource } from '../../../src/studio/source-review.js'
+import { reviewSource } from '../../../works/review.js'
 import { createRegistry, execute, unwrap } from '../src/index.js'
 import { parseArgv } from '../src/argv.js'
 import { cli, processRun, root } from './process.js'

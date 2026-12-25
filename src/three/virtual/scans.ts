@@ -1,4 +1,4 @@
-import { pixelScale, type ViewCamera } from '../camera'
+import { pixelScale, type ViewCamera } from '../../../packages/scene/src/camera'
 import { mipBytes } from '../../engine/texture-budget'
 import { scanBudget, type ScanDemand } from './scan-budget'
 import * as T from 'three/webgpu'

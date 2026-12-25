@@ -5,7 +5,7 @@ import { type Result } from '../src/engine/composition'
 import { axis, lattice, point, sample, scalarField, space } from '../src/engine/field'
 import { languageTools } from '../src/engine/language'
 import { reviewer } from '../src/engine/review'
-import { reviewSource } from '../src/studio/source-review'
+import { reviewSource } from '../works/review'
 import { celsius } from '../src/engine/units'
 
 const ridge = space('Ridge', 'm')

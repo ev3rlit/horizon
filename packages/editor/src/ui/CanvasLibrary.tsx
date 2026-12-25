@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { declarationWriter } from '../../../../src/engine/authoring'
 import { asIssue, type EngineIssue } from '../../../../src/engine/result'
-import { download } from '../../../../src/host/download'
+import { download } from '../host/files'
 import { decode } from '../host/source'
 import type { Editor } from '../model/editor'
 import { savePackage } from '../model/package'

@@ -1,4 +1,4 @@
-import { linearRGB } from '../../src/studio/swatch'
+import { Color } from 'three'
 import {
   geometry,
   texture,
@@ -34,6 +34,7 @@ function field(x: number, z: number) {
   const shade = smooth(0.83, 1.1, edge(x, z)) * 0.73 + 0.27 * smooth(0.73, 1, Math.hypot(x / 13, z / 9))
   return { light, patch, soil, shade }
 }
+const linearRGB = (color: string) => new Color(color).toArray()
 const deep = linearRGB('#216449'),
   fresh = linearRGB('#95d940'),
   earth = linearRGB('#e7b875'),

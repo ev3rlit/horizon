@@ -1,4 +1,4 @@
-import type { ViewCamera } from '../camera'
+import type { ViewCamera } from '../../../packages/scene/src/camera'
 import * as T from 'three/webgpu'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Ground } from '../../engine/adaptive'

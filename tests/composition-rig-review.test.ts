@@ -23,7 +23,7 @@ import { seconds, type Result } from '../src/engine/composition'
 import { languageTools } from '../src/engine/language'
 import { reviewer } from '../src/engine/review'
 import { quantity } from '../src/engine/units'
-import { reviewSource } from '../src/studio/source-review'
+import { reviewSource } from '../works/review'
 
 function take<T>(r: Result<T>) {
   if (!r.ok) assert.fail(JSON.stringify(r.error))

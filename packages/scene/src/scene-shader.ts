@@ -1,6 +1,6 @@
 import * as T from 'three'
-import type { SceneState } from '../engine/scene'
-import { EngineFault, issue, type SourcePath } from '../engine/result'
+import type { SceneState } from '../../../src/engine/scene'
+import { EngineFault, issue, type SourcePath } from '../../../src/engine/result'
 
 type Format = 'float' | 'vec2' | 'vec3' | 'vec4' | 'sampler2D'
 type Signature = { inputs: Readonly<Record<string, Format>> }

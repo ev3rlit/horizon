@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { compileGraph, TargetPool, type RenderPass } from '../src/three/render-graph'
+import { compileGraph, TargetPool, type RenderPass } from '../packages/scene/src/render-graph'
 
 function pass(name: string, reads: string[], ...writes: string[]): RenderPass<string[]> {
   return { name, reads, writes, run: (log) => log.push(name) }

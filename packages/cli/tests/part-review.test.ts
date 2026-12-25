@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { reviewer } from '../../../src/engine/review.js'
-import { reviewSource } from '../../../src/studio/source-review.js'
+import { reviewSource } from '../../../works/review.js'
 import { cli, root } from './process.js'
 
 for (const name of ['music.meter.yaml', 'stone.motion.yaml']) {

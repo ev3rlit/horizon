@@ -13,7 +13,7 @@ import {
   payload,
   ref,
 } from '../../../src/engine/composition/index.js'
-import { reviewSource } from '../../../src/studio/source-review.js'
+import { reviewSource } from '../../../works/review.js'
 import { cli, root } from './process.js'
 const raw = readFileSync(root + 'packages/cli/examples/lift.playhead.yaml', 'utf8')
 test('a source check never advances the local clock and preview agrees with Studio at both control edges', () => {

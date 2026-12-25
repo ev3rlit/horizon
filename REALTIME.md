@@ -71,7 +71,7 @@ engine.draw()
 
 | 항목 | 구현과 재현 방법 | 확인한 범위 |
 | --- | --- | --- |
-| E01–E03 | [그래프 컴파일러와 풀](src/three/render-graph.ts), [실행 경로](src/three/frame-pipeline.ts), [단위 검사](tests/render-graph.test.ts) | 출력부터 역추적해 실행할 패스를 정한다. 외부 입력과 내보낼 결과의 수명을 구분한다. 호환 타깃 재사용, 별도 스테이지의 독립 소유, 실패와 이중 해제를 검사한다. |
+| E01–E03 | [그래프 컴파일러와 풀](packages/scene/src/render-graph.ts), [실행 경로](src/three/frame-pipeline.ts), [단위 검사](tests/render-graph.test.ts) | 출력부터 역추적해 실행할 패스를 정한다. 외부 입력과 내보낼 결과의 수명을 구분한다. 호환 타깃 재사용, 별도 스테이지의 독립 소유, 실패와 이중 해제를 검사한다. |
 | E04, E05 | [표면 버퍼](src/three/surface-buffer.ts), [깊이 피라미드](src/three/depth-pyramid.ts), `npm run test:frame-pipeline` | 한 번의 불투명 지오메트리 제출로 HDR·월드 법선·재질 ID·카메라 속도·가시율·식생 단계를 쓴다. 8개 크기 × 두 깊이 방향에서 API마다 5,916개 축소 결과를 원본을 직접 스캔한 CPU 값과 대조했다. 타깃 하나만 허용한 경로도 시험했다. |
 | C01, E15, E17 | [표면 기준 장면](tests/surface-probe.mjs)과 [고정 시점 비교](tests/frame-pipeline.mjs) | 선형 밝기 4를 보존하고 직접 출력과 합성 출력의 PNG가 일치했다. Rime과 Romsdalen에서 진단 → 촬영 → 복귀, 네 번의 크기 변경 뒤 타깃·텍스처·지오메트리 개수를 확인했다. 결과는 `artifacts/frame-pipeline/{webgpu,webgl}/`에 남긴다. |
 | E12 | [미리보기 예산](src/three/frame-budget.ts), [단위 검사](tests/frame-pipeline.test.ts) | HDR·MSAA·블룸·진단·전체 깊이 단계·선택적 수면 타깃의 픽셀 용량을 보수적으로 계산한다. Rime에서 4MiB 한도로 내부 322×134, 지정 촬영 2592×1080과 복귀를 확인했다. 버퍼를 포함하는 Three 추적치는 중복 합산하지 않는다. 에셋·그림자·반사·드라이버 메모리의 통합 제어는 남아 있다. |

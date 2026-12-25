@@ -17,7 +17,7 @@ import {
   issue,
 } from '../src/engine/composition'
 import { reviewer } from '../src/engine/review'
-import { reviewSource } from '../src/studio/source-review'
+import { reviewSource } from '../works/review'
 
 const features = library({
   stash: defineFeatureResult(z.strictObject({ stock: z.number() }), ({ stock }) =>

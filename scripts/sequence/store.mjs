@@ -18,6 +18,7 @@ export async function fingerprint() {
   for (const file of [
     'src/engine',
     'src/three',
+    'packages/scene/src',
     'src/host',
     'assets/tundra',
     'worlds/relief',

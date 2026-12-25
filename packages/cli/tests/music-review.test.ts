@@ -4,7 +4,7 @@ import { stringify } from 'yaml'
 import { z } from 'zod'
 import { music, soundtrack, crossfade, onOutput, stem } from '../../../src/engine/audio/index.js'
 import { seconds } from '../../../src/engine/chrono/index.js'
-import { reviewSource } from '../../../src/studio/source-review.js'
+import { reviewSource } from '../../../works/review.js'
 import { cli } from './process.js'
 
 const theme = music('Cove', stem('pier'), stem('sea'), onOutput('sail', crossfade('sea', seconds(2))))

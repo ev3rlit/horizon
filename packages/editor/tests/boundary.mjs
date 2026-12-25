@@ -71,6 +71,7 @@ try {
   // without packages/editor and would also be visible in the source graph.
   for (const name of [
     'src',
+    'packages/scene',
     'packages/terrain-deformation',
     'worlds',
     'works',

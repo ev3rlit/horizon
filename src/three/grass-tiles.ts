@@ -1,4 +1,4 @@
-import type { ViewCamera } from './camera'
+import type { ViewCamera } from '../../packages/scene/src/camera'
 import { rootTable, type RootKernel } from './grass-growth'
 import { turfShadowLayer } from './contact'
 import { vegetationView, bladeLayer, type VegetationView } from './vegetation-view'

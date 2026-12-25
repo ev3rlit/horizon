@@ -10,7 +10,7 @@
 
 ## Graphics
 
-**현재 범위** — [WebGPU·WebGL 2 렌더러](../../src/three/renderer.ts)가 [렌더 그래프](../../src/three/render-graph.ts)를 사용한다. [CPU 경로 추적](../guides/studies/worlds/reference.ko.md)은 별도 검증 경로다. [블룸 검사에서 확인한 차이](README.md#검증-기록)도 참고한다.
+**현재 범위** — [WebGPU·WebGL 2 렌더러](../../src/three/renderer.ts)가 [렌더 그래프](../../packages/scene/src/render-graph.ts)를 사용한다. [CPU 경로 추적](../guides/studies/worlds/reference.ko.md)은 별도 검증 경로다. [블룸 검사에서 확인한 차이](README.md#검증-기록)도 참고한다.
 
 렌더 패스가 읽고 쓰는 자원과 의존성을 선언한다. 주력 백엔드 후보는 WebGPU다. 전용 하드웨어 광선 추적 지원을 전제하지 않고, 장치에 따라 컴퓨트 기반 구현이나 별도 백엔드를 검토한다.
 

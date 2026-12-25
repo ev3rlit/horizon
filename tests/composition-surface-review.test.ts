@@ -13,7 +13,7 @@ import {
 } from '../src/engine/field'
 import { languageTools } from '../src/engine/language'
 import { reviewer } from '../src/engine/review'
-import { reviewSource } from '../src/studio/source-review'
+import { reviewSource } from '../works/review'
 import { quantity, convert } from '../src/engine/units'
 
 const ridge = space('Approach', 'm')

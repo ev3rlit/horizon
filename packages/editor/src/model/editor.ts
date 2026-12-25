@@ -30,7 +30,7 @@ import {
   type Result,
 } from '../../../../src/engine/result'
 import { defineWorld, type World } from '../../../../src/engine/world'
-import { History, type Direction } from '../../../../src/studio/history'
+import { History, type Direction } from './history'
 import {
   beginField,
   planWorld,

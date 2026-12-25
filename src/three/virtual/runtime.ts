@@ -1,4 +1,4 @@
-import { pixelScale, type ViewCamera } from '../camera'
+import { pixelScale, type ViewCamera } from '../../../packages/scene/src/camera'
 import * as T from 'three/webgpu'
 import type { Batch as DirectBatch } from './direct'
 import type { World } from '../../engine/world'

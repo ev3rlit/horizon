@@ -61,7 +61,7 @@ console.log(moving.pose('cart').x) // 7
 ## 실행과 자원 수명
 
 - `batch(id).push(x, y, z, sx, sy, sz, rx, ry, rz, color)`는 인스턴스 하나를 씁니다. 기본 순서는 XYZ이고 YXZ도 지정할 수 있습니다. 배율 0은 효과의 시작과 소멸에 쓸 수 있습니다. 색상을 쓰려면 `colors: true`를 선언합니다. 색상은 sRGB 정수 또는 `#RRGGBB`입니다. 용량 초과 시 기본 정책은 거부입니다. `overflow: 'truncate'`는 초과분에 대해 false를 반환하고 `dropped`를 늘립니다. `clear()`는 개수와 누락 수를 초기화합니다.
-- 저장소의 `src/three/scene.ts`가 WebGL 실행을 담당합니다. `webglScene(canvas, plan, 'eye', assets)`로 만들고 반환된 `state`에 프레임 데이터를 씁니다. `resize(width, height, pixelRatio)` 후 `draw(run)`을 호출하면 신호를 읽고 변경된 인스턴스 버퍼를 올린 뒤 렌더링합니다. 게임 신호가 없으면 `draw()`로 호출합니다. 그린 뒤 `screen(x,y,z)`는 캔버스 좌측 상단 기준 CSS 픽셀을 돌려줍니다.
+- 저장소의 `packages/scene/src/scene.ts`가 WebGL 실행을 담당합니다. `webglScene(canvas, plan, 'eye', assets)`로 만들고 반환된 `state`에 프레임 데이터를 씁니다. `resize(width, height, pixelRatio)` 후 `draw(run)`을 호출하면 신호를 읽고 변경된 인스턴스 버퍼를 올린 뒤 렌더링합니다. 게임 신호가 없으면 `draw()`로 호출합니다. 그린 뒤 `screen(x,y,z)`는 캔버스 좌측 상단 기준 CSS 픽셀을 돌려줍니다.
 - 모델을 생략한 `geometry`에는 호스트가 같은 이름의 삼각형 배열을 제공합니다. 위치와 법선은 Float32 세 성분, 선택 색상은 선형 RGB, UV는 두 성분입니다. 텍스처는 RGBA8 배열과 폭·높이를 받습니다. 축소와 확대 필터를 각각 선택할 수 있습니다. 재질은 PBR, Lambert 조명, 무조명, 독립 셰이더와 색상·텍스처·투명도·혼합 방식·깊이 쓰기를 지원합니다.
 - 기존 재질의 `extension` 이름과 `textures` 목록이 호스트 확장의 의존성을 나타냅니다. 실행 코드와 장치 객체는 선언 바깥의 `assets.extensions`에서 공급합니다. 이식할 때는 새 호스트에서도 해당 이름의 구현을 제공해야 합니다. 한 재질에 `extension`과 `shader`를 함께 지정할 수 없습니다.
 - `dispose()`는 어댑터가 만든 공유 형상, 텍스처, 재질, 인스턴스, 그림자와 렌더러를 해제합니다. 반복 호출해도 안전합니다. 외부에서 제공한 원본 배열은 호출자가 관리합니다.
@@ -93,7 +93,7 @@ console.log(frame.uniforms[0][0], frame.uniforms[1][0]) // 1.5 7
 저장소의 WebGL 어댑터에 다음과 같이 등록합니다. 아래 코드는 브라우저에서 실행합니다.
 
 ```ts
-import { webglScene, type GLSLProgram } from './src/three/scene'
+import { webglScene, type GLSLProgram } from './packages/scene/src/scene'
 const breeze: GLSLProgram = {
   kind: 'surface',
   inputs: { elapsed: 'float', cartX: 'float', amplitude: 'float' },

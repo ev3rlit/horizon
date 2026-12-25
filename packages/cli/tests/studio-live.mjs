@@ -66,6 +66,7 @@ try {
     'assets',
     'works',
     'docs/references/terrain.json',
+    'packages/scene/src',
     'packages/terrain-deformation/src',
   ])
     await cp(join(root, path), join(copy, path), { recursive: true })

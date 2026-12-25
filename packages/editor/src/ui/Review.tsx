@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import type { Editor } from '../model/editor'
 import type { Difference } from '../model/commands'
-import { download } from '../../../../src/host/download'
+import { download } from '../host/files'
 export function saveJSON(data: unknown, file: string) {
   download(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }), file)
 }

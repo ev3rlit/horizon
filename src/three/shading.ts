@@ -1,4 +1,4 @@
-import type { ViewCamera } from './camera'
+import type { ViewCamera } from '../../packages/scene/src/camera'
 import {coastAtlas,type Block} from './coast/atlas'
 import {daylight} from './coast/light'
 import {minerals} from './coast/minerals'

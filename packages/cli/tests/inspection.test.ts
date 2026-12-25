@@ -11,7 +11,8 @@ import {
   readout,
   valueAt,
 } from '../../../src/engine/inspection/index.js'
-import { reviewRows } from '../../../src/studio/inspect-rows.js'
+import { declarationSource } from '../../../src/engine/authoring.js'
+import type { SourcePath } from '../../../src/engine/result.js'
 import { cli, processRun, root, scout } from './process.js'
 import { project } from './sessions.js'
 const file = 'packages/cli/examples/scout.inspector.yaml'
@@ -60,7 +61,7 @@ test('share one versioned inspection with the reference CLI and consume both rea
   }
   assert.equal(processRun(['complete', '--', 'query', ...args, '--row', '']).stdout, 'heat\nspeed\n')
 })
-test('explain the exact source of replaced and removed rows with the same offsets as Studio', async (t) => {
+test('explain the exact source of replaced and removed rows with document offsets', async (t) => {
   const { call, dir } = await project(t)
   const input = cli(scout)
   await writeFile(join(dir, 'frame.json'), JSON.stringify(input))
@@ -68,10 +69,26 @@ test('explain the exact source of replaced and removed rows with the same offset
     ['yaml', '\uFEFF# 🧭 여정\r\n' + source.replaceAll('\n', '\r\n')],
     ['json', JSON.stringify(tool)],
   ] as const) {
-    const expected = reviewRows({ tool: { name: '-', format, text }, input })
-    assert.ok(expected.ok)
+    const doc = declarationSource(text, format, '-')
+    const values = plan.read(input)
+    const locate = (path: SourcePath) => {
+      const span = doc.span(path)
+      assert.ok(span.ok)
+      return span.value
+    }
+    assert.ok(values.ok)
     const answer = call(['explain', 'inspection', '--stdin', '--input', 'frame.json'], 0, text).value
-    assert.deepEqual({ ok: true, ...answer }, expected)
+    const expected = {
+      id: plan.ir.id,
+      values: values.value,
+      steps: plan.steps.map(({ kind, id, source, previous }) => ({
+        kind,
+        id,
+        source: locate(source),
+        ...(previous && { previous: locate(previous) }),
+      })),
+    }
+    assert.deepEqual({ ...answer }, expected)
     const prior = answer.steps[3].previous
     assert.deepEqual(prior.source, ['parts', 0, 'parts', 0])
     assert.match(text.slice(prior.start.offset, prior.end.offset), /heat/)

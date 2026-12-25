@@ -20,7 +20,7 @@ import { readProfile } from '../src/engine/animation/profile'
 import { languageTools } from '../src/engine/language'
 import { reviewer } from '../src/engine/review'
 import { convert, quantity } from '../src/engine/units'
-import { reviewSource } from '../src/studio/source-review'
+import { reviewSource } from '../works/review'
 
 const engine = reviewer(),
   tools = languageTools()

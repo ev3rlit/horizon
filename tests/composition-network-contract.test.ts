@@ -33,7 +33,7 @@ import {
   replica,
   networkSchema,
 } from '../src/engine/network'
-import { reviewSource } from '../src/studio/source-review'
+import { reviewSource } from '../works/review'
 
 function unwrap<T>(x: Result<T>): T {
   if (!x.ok) assert.fail(JSON.stringify(x.error))

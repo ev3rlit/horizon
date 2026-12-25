@@ -1,4 +1,4 @@
-import { readFile } from '../../../../src/host/platform'
+import { readFile } from './files'
 import { declarationSource } from '../../../../src/engine/authoring'
 import { EngineFault } from '../../../../src/engine/result'
 

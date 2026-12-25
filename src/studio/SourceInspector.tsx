@@ -29,7 +29,7 @@ import { ControllerPlot } from './ControllerPlot'
 import { AudioPlot } from './AudioPlot'
 import { MusicPlot } from './MusicPlot'
 import { VfxPlot } from './VfxPlot'
-import type { Review } from './source-review'
+import type { Review } from '../../works/review'
 import type { DeclarationText as Draft } from '../engine/review'
 import './source-inspector.css'
 
