@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "environment": {
+    "cpu": "Apple M1 Max",
+    "cores": 10,
+    "memoryGiB": 32,
+    "os": "darwin 25.2.0 arm64",
+    "node": "v24.18.0",
+    "load": [
+      26,
+      41,
+      44.2
+    ]
+  },
+  "results": [
+    {
+      "count": 100,
+      "compileMs": 24.41,
+      "spawn": {
+        "medianMs": 2.9791,
+        "p95Ms": 9.128,
+        "samples": 200
+      },
+      "despawn": {
+        "medianMs": 2.8031,
+        "p95Ms": 9.5635,
+        "samples": 200
+      },
+      "spawn100": {
+        "medianMs": 6.338,
+        "p95Ms": 11.8497,
+        "samples": 200
+      },
+      "despawn100": {
+        "medianMs": 3.1739,
+        "p95Ms": 9.0359,
+        "samples": 200
+      },
+      "attach": {
+        "medianMs": 2.8341,
+        "p95Ms": 9.4001,
+        "samples": 200
+      },
+      "detach": {
+        "medianMs": 2.7415,
+        "p95Ms": 8.6857,
+        "samples": 200
+      },
+      "connect": {
+        "medianMs": 2.5997,
+        "p95Ms": 9.2078,
+        "samples": 200
+      },
+      "disconnect": {
+        "medianMs": 2.6715,
+        "p95Ms": 9.8597,
+        "samples": 200
+      },
+      "broadcast": {
+        "medianMs": 0.0243,
+        "p95Ms": 0.0846,
+        "samples": 200
+      },
+      "targeted": {
+        "medianMs": 0.0003,
+        "p95Ms": 0.0005,
+        "samples": 2000
+      },
+      "tick": {
+        "medianMs": 0.0442,
+        "p95Ms": 0.1281,
+        "samples": 50
+      },
+      "peakProcessKiB": 398128
+    },
+    {
+      "count": 1000,
+      "compileMs": 71.015,
+      "spawn": {
+        "medianMs": 39.4946,
+        "p95Ms": 53.8592,
+        "samples": 34
+      },
+      "despawn": {
+        "medianMs": 36.4013,
+        "p95Ms": 66.1259,
+        "samples": 34
+      },
+      "spawn100": {
+        "medianMs": 41.1114,
+        "p95Ms": 64.3975,
+        "samples": 34
+      },
+      "despawn100": {
+        "medianMs": 39.064,
+        "p95Ms": 106.1325,
+        "samples": 34
+      },
+      "attach": {
+        "medianMs": 37.4929,
+        "p95Ms": 59.72,
+        "samples": 37
+      },
+      "detach": {
+        "medianMs": 36.9387,
+        "p95Ms": 60.6535,
+        "samples": 37
+      },
+      "connect": {
+        "medianMs": 35.3556,
+        "p95Ms": 58.1839,
+        "samples": 39
+      },
+      "disconnect": {
+        "medianMs": 35.0507,
+        "p95Ms": 54.9705,
+        "samples": 39
+      },
+      "broadcast": {
+        "medianMs": 0.2275,
+        "p95Ms": 0.7998,
+        "samples": 200
+      },
+      "targeted": {
+        "medianMs": 0.0003,
+        "p95Ms": 0.0008,
+        "samples": 2000
+      },
+      "tick": {
+        "medianMs": 0.5743,
+        "p95Ms": 1.0097,
+        "samples": 50
+      },
+      "peakProcessKiB": 676304
+    },
+    {
+      "count": 10000,
+      "compileMs": 615.232,
+      "spawn": {
+        "medianMs": 600.5003,
+        "p95Ms": 812.6343,
+        "samples": 5
+      },
+      "despawn": {
+        "medianMs": 656.1667,
+        "p95Ms": 969.3198,
+        "samples": 5
+      },
+      "spawn100": {
+        "medianMs": 553.9022,
+        "p95Ms": 1140.4212,
+        "samples": 5
+      },
+      "despawn100": {
+        "medianMs": 552.9279,
+        "p95Ms": 735.7584,
+        "samples": 5
+      },
+      "attach": {
+        "medianMs": 532.8421,
+        "p95Ms": 739.8557,
+        "samples": 5
+      },
+      "detach": {
+        "medianMs": 494.3427,
+        "p95Ms": 723.3711,
+        "samples": 5
+      },
+      "connect": {
+        "medianMs": 507.8218,
+        "p95Ms": 717.8048,
+        "samples": 5
+      },
+      "disconnect": {
+        "medianMs": 508.415,
+        "p95Ms": 718.1275,
+        "samples": 5
+      },
+      "broadcast": {
+        "medianMs": 11.9403,
+        "p95Ms": 14.4356,
+        "samples": 200
+      },
+      "targeted": {
+        "medianMs": 0.0003,
+        "p95Ms": 0.0008,
+        "samples": 2000
+      },
+      "tick": {
+        "medianMs": 13.2513,
+        "p95Ms": 15.9769,
+        "samples": 50
+      },
+      "peakProcessKiB": 2764192
+    },
+    {
+      "count": 100000,
+      "compileMs": 8109.387,
+      "failed": {
+        "operation": "spawn",
+        "reason": "memory"
+      }
+    }
+  ]
+}
