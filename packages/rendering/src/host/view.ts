@@ -1,0 +1,792 @@
+import { compilePlan, createSchedule, scheduleFrame } from '../compile'
+import { factsOf, type PlanFacts } from '../compile/facts'
+import type { ExternalSizes, PassStep, ScheduledFrame, ScheduleState } from '../compile/types'
+import type { Device, DeviceBuffer, DeviceTexture, FrameTiming, Pixels } from '../device/types'
+import { EngineFault } from '../engine'
+import type { Document, Id, Texture } from '../ir/types'
+import { cameraValues, type CameraFrame } from '../scene/camera'
+import type { Camera, RenderWorld } from '../scene/types'
+import { fault } from '../ir/fault'
+import { validateCamera, validateWorld } from '../scene/validate'
+import { packUniforms, viewLayout } from '../shader/layout'
+import { createFrameContext, type ContextSource, type ModuleStates } from './context'
+import { blameView, debugDocument, findDebugView } from './debug'
+import { runStep, type DrawCount } from './execute'
+import type { HostModules } from './inputs'
+import type { PipelineCache } from './pipelines'
+import type { Placeholders } from './placeholders'
+import { preparePlan, type ReadyPlan } from './program'
+import { report } from './report'
+import { planRooms, type Room } from './rooms'
+import {
+  sharedKeys,
+  type Capture,
+  type CycleViews,
+  type Member,
+  type SharedKeys,
+  type SharedStates,
+} from './shared'
+import { storageBytes, type Storage, type StoragePool } from './storage'
+import type { FrameInput, HostModule, RenderView, ViewOptions, ViewReport } from './types'
+import type { Uploads } from './uploads'
+
+/** Everything that lives and dies with one device. */
+export type Core = Readonly<{
+  device: Device
+  pool: StoragePool
+  pipelines: PipelineCache
+  uploads: Uploads
+  placeholders: Placeholders
+  shared: SharedStates
+}>
+/** A world that views show, with the state that host modules keep about it. */
+export type WorldEntry = { world: RenderWorld; states: ModuleStates; readonly views: Set<object> }
+/** What a view asks of the renderer that made it. */
+export type ViewHost = Readonly<{
+  modules: HostModules
+  uploadBudget: number
+  core(): Core
+  /** Null while a new device is being made. Throws when there will not be one. */
+  ready(): Core | null
+  /** Resolves when a device is there again. */
+  recovered(): Promise<void>
+  lost(core: Core, reason: string): void
+  /** Joins the views of a world. A world that is known already keeps its current content. */
+  enterWorld(world: RenderWorld, view: object): WorldEntry
+  leaveWorld(id: string, view: object): void
+  /** Starts a device frame. The renderer uses the number to match GPU times with views. */
+  nextFrame(view: View, frame: number): number
+  collectTimings(): void
+  closed(view: View): void
+}>
+export type View = RenderView &
+  Readonly<{
+    /** Compiles the first plan. */
+    build(): Promise<void>
+    /** Compiles everything again for a new device. When that fails, `render` says why. */
+    revive(): void
+    forget(): void
+    measured(timing: FrameTiming): void
+  }>
+
+type Settings = Readonly<{
+  document: Document
+  show: Id | null
+  world: RenderWorld
+  camera: Camera
+  size: readonly [number, number]
+  scale: readonly [number, number]
+  jitter: boolean | undefined
+  retain: boolean
+  place: ViewOptions['place']
+  cycleBudget: number | undefined
+  progress: ViewOptions['progress']
+}>
+type Change = Partial<Settings>
+/** A plan at work: its storage, and what it remembers between frames. */
+type Instance = Member & {
+  readonly core: Core
+  readonly ready: ReadyPlan
+  readonly facts: PlanFacts
+  readonly keys: SharedKeys
+  readonly rooms: readonly Room[]
+  readonly roomOf: ReadonlyMap<Id, string>
+  readonly world: string
+  readonly retain: boolean
+  /** External textures whose size a host module knows. */
+  readonly sized: readonly Id[]
+  schedule: ScheduleState
+  cycles: Map<Id, CycleViews>
+  /** Generations of the storage at the end of the last frame. */
+  generations: Map<Id, number>
+}
+/** What the last frame did, for reports and captures. */
+export type FrameRecord = Readonly<{
+  frame: number
+  scheduled: ScheduledFrame
+  cpu: ReadonlyMap<Id, number>
+  metrics: Readonly<Record<string, number>>
+}>
+
+const reasonOf = (error: unknown) =>
+  error instanceof EngineFault
+    ? String(error.data.context?.reason ?? error.data.message)
+    : (error as Error).message
+const codeOf = (error: unknown) => (error instanceof EngineFault ? error.data.code : null)
+
+// Views count their own frames, but the results of shared cycles carry the number of whichever
+// view made them, so the numbers that the scheduler sees must not repeat.
+const frameSpan = 2 ** 40
+let views = 0
+
+function checkSizes(size: readonly number[], scale: readonly number[], limit: number) {
+  if (size.length !== 2 || !size.every((edge) => Number.isInteger(edge) && edge > 0 && edge <= limit))
+    throw fault('viewSize', ['size'], `The size of a view is two whole numbers from 1 to ${limit}.`, {
+      size: size.map(String),
+    })
+  if (scale.length !== 2 || !scale.every((part) => Number.isFinite(part) && part > 0))
+    throw fault('viewScale', ['scale'], 'The render scale is a ratio of two positive numbers.', {
+      scale: scale.map(String),
+    })
+}
+const renderSizeOf = ({
+  size,
+  scale: [numerator, denominator],
+}: Settings): readonly [number, number] => [
+  Math.max(1, Math.ceil((size[0] * numerator) / denominator)),
+  Math.max(1, Math.ceil((size[1] * numerator) / denominator)),
+]
+
+function checkPlace({ size, place, cycleBudget }: Settings, limit: number) {
+  if (cycleBudget !== undefined && !(Number.isInteger(cycleBudget) && cycleBudget >= 0))
+    throw fault('cycleBudget', ['cycleBudget'], 'A cycle budget is a whole number of parts.', {
+      cycleBudget: String(cycleBudget),
+    })
+  if (!place) return
+  const { x, y, canvas } = place
+  checkSizes(canvas, [1, 1], limit)
+  if (
+    ![x, y].every(Number.isInteger) ||
+    x < 0 ||
+    y < 0 ||
+    x + size[0] > canvas[0] ||
+    y + size[1] > canvas[1]
+  )
+    throw fault('viewPlace', ['place'], 'The view does not fit into the canvas at this place.', {
+      place: [String(x), String(y)],
+      size: [...size],
+      canvas: [...canvas],
+    })
+}
+
+/** Every surface that is drawn needs a shader that the document supplies. */
+function checkMaterials(ready: ReadyPlan, world: RenderWorld) {
+  if (!ready.plan.passes.some(({ pass }) => pass.type === 'raster' && pass.materials)) return
+  const known = new Set(ready.plan.document.materials.map((item) => item.id))
+  const used = new Set(world.instances.map((item) => item.surface))
+  world.surfaces.forEach(({ id, program }, i) => {
+    if (used.has(id) && !known.has(program))
+      throw fault(
+        'unknownMaterial',
+        ['world', 'surfaces', i, 'program'],
+        `Surface ${id} uses the material ${program}, which the document does not have.`,
+        { surface: id, program, known: [...known] },
+      )
+  })
+}
+
+/** Creates a view that has no plan yet. `build` compiles the first one. */
+export function createView(options: ViewOptions, host: ViewHost): View {
+  const { id } = options
+  const identity = {}
+  const base = ++views * frameSpan
+  let settings: Settings = {
+    document: options.document,
+    show: null,
+    world: options.world,
+    camera: options.camera,
+    size: options.size,
+    scale: options.scale ?? [1, 1],
+    jitter: options.jitter,
+    retain: options.retain ?? false,
+    place: options.place,
+    cycleBudget: options.cycleBudget,
+    progress: options.progress,
+  }
+  check(settings)
+  let entry = host.enterWorld(settings.world, identity)
+  entry.world = settings.world
+  let instance: Instance | null = null
+  /** Changes that wait for a document to compile. */
+  let pending: Change | null = null
+  let building: Promise<void> = Promise.resolve()
+  let serial = 0
+  let disposed = false
+  let frame = 0
+  let camera: CameraFrame | null = null
+  let shown = ''
+  let shownWorld: string | null = null
+  let last: FrameRecord | null = null
+  let timing: FrameTiming | null = null
+  /** Reported by the next frame. */
+  let failure: unknown = null
+  /** Why there is no plan for the current device. */
+  let stuck: unknown = null
+  let checked: RenderWorld | null = null
+  let states: ModuleStates = new Map<HostModule, unknown>()
+  const readbacks = new Map<Id, Readonly<{ frame: number; pixels: Pixels }>>()
+  const levers = new Map<Id, number>()
+
+  function check(wanted: Settings) {
+    const limit = host.core().device.capabilities.limits.textureSize
+    validateWorld(wanted.world)
+    for (const key of Object.keys(wanted.world.environment)) {
+      const owner = host.modules.owner(key)
+      if (owner)
+        throw fault(
+          'inputConflict',
+          ['world', 'environment', key],
+          `The host module ${owner.id} supplies ${key} itself, so a value in the environment would have no effect.`,
+          { input: key, module: owner.id },
+        )
+    }
+    validateCamera(wanted.camera)
+    checkSizes(wanted.size, wanted.scale, limit)
+    checkPlace(wanted, limit)
+  }
+  function assertOpen() {
+    if (disposed) throw fault('disposed', ['views', id], `The view ${id} was disposed.`, { view: id })
+  }
+  function current(): Instance {
+    assertOpen()
+    if (!instance)
+      throw fault('notReady', ['views', id], `The view ${id} has no plan yet.`, { view: id })
+    return instance
+  }
+
+  // ------------------------------------------------------------------ plans
+
+  async function prepare(core: Core, document: Document, show: Id | null): Promise<ReadyPlan> {
+    const { progress } = settings
+    const make = (wanted: Document) =>
+      preparePlan(wanted, core.device, core.pipelines, host.modules, progress)
+    if (show === null) return make(document)
+    const plan = compilePlan(document, core.device.capabilities)
+    const view = findDebugView(plan.views, show)
+    // The planner offers only views of textures.
+    const resource = factsOf(plan).declared.get(view.resource) as Texture
+    const wanted = debugDocument(document, view, resource)
+    try {
+      return await make(wanted)
+    } catch (error) {
+      throw blameView(error, plan, view)
+    }
+  }
+
+  /** Asks once for every input of a plan, so that a missing one is found before the plan replaces
+   * another. The host modules start with fresh view state, which is then thrown away. */
+  function askInputs(ready: ReadyPlan, next: Settings, core: Core, home: WorldEntry) {
+    contextFor(ready, next, core, {
+      world: next.world === settings.world ? home.world : next.world,
+      states: { view: new Map(), world: home.states },
+      time: 0,
+      delta: 0,
+      historyValid: false,
+      storage: () => null,
+      measure: () => {},
+    }).inputs(ready.inputs)
+  }
+  const contextFor = (
+    { plan, resources }: ReadyPlan,
+    { camera, size, ...rest }: Settings,
+    { device, uploads }: Core,
+    now: Pick<
+      ContextSource,
+      'world' | 'states' | 'time' | 'delta' | 'historyValid' | 'storage' | 'measure'
+    >,
+  ) =>
+    createFrameContext({
+      ...now,
+      device,
+      plan,
+      modules: host.modules,
+      camera,
+      frame,
+      renderSize: renderSizeOf({ ...rest, camera, size }),
+      outputSize: size,
+      resources,
+      declared: factsOf(plan).declared,
+      uploads,
+      readback: (to) => readbacks.get(to) ?? null,
+    })
+
+  /** Builds a plan for the pending changes and puts it to work. Only the newest one counts. */
+  async function build(): Promise<void> {
+    const turn = ++serial
+    for (;;) {
+      if (!host.ready()) await host.recovered()
+      if (disposed) return
+      if (turn !== serial) return building
+      const core = host.core()
+      const wanted = { ...settings, ...pending }
+      let ready: ReadyPlan
+      try {
+        ready = await prepare(core, wanted.document, wanted.show)
+      } catch (error) {
+        if (turn !== serial) return building
+        // The device may be gone, which says nothing about the document.
+        if (host.ready() !== core) continue
+        pending = null
+        throw error
+      }
+      if (disposed || turn !== serial) {
+        ready.release()
+        return disposed ? undefined : building
+      }
+      if (host.ready() !== core) continue
+      const next: Settings = { ...settings, ...pending }
+      pending = null
+      try {
+        install(ready, next, core)
+      } catch (error) {
+        ready.release()
+        throw error
+      }
+      return
+    }
+  }
+  const start = () => (building = build())
+
+  /** Replaces the plan and the settings at once, or throws and changes nothing. */
+  function install(ready: ReadyPlan, next: Settings, core: Core) {
+    const moves = next.world.id !== entry.world.id
+    const home = moves ? host.enterWorld(next.world, identity) : entry
+    try {
+      replace(ready, next, core, home)
+    } catch (error) {
+      if (moves) host.leaveWorld(next.world.id, identity)
+      throw error
+    }
+  }
+  function replace(ready: ReadyPlan, next: Settings, core: Core, home: WorldEntry) {
+    checkMaterials(ready, next.world === settings.world ? home.world : next.world)
+    askInputs(ready, next, core, home)
+    const old = instance
+    const facts = factsOf(ready.plan)
+    const keys = sharedKeys(facts, next.world.id)
+    const rooms = planRooms(ready, facts, keys, String(base), next.retain)
+    const sameWorld = old?.world === next.world.id && old.core === core
+    const made: Instance = {
+      view: identity,
+      core,
+      ready,
+      facts,
+      keys,
+      rooms,
+      roomOf: new Map(rooms.flatMap((room) => room.ids.map((item) => [item, room.key] as const))),
+      world: next.world.id,
+      retain: next.retain,
+      sized: [...facts.declared.values()].flatMap(({ id: item, kind, lifetime }) =>
+        kind === 'texture' && lifetime.kind === 'external' && host.modules.size(item) ? [item] : [],
+      ),
+      schedule: createSchedule(ready.plan, old?.core === core ? old.schedule : undefined),
+      cycles: new Map(sameWorld ? old.cycles : []),
+      generations: new Map(old?.core === core ? old.generations : []),
+    }
+    core.shared.join(made, facts, keys)
+    for (const room of rooms) core.pool.claim(room.key, made)
+    instance = made
+    stuck = null
+    if (old) retire(old, old.ready !== ready)
+    enter(next, home)
+    const known = new Set(ready.plan.levers.map((lever) => lever.id))
+    for (const lever of levers.keys()) if (!known.has(lever)) levers.delete(lever)
+  }
+  function retire(old: Instance, withPlan: boolean) {
+    old.core.shared.leave(old)
+    for (const room of old.rooms) old.core.pool.release(room.key, old)
+    if (withPlan) old.ready.release()
+  }
+  function enter(next: Settings, home: WorldEntry) {
+    if (home !== entry) {
+      const left = entry.world.id
+      entry = home
+      entry.world = next.world
+      host.leaveWorld(left, identity)
+    } else if (next.world !== settings.world) entry.world = next.world
+    settings = next
+  }
+
+  /** Makes a change that needs no compilation. */
+  function apply(change: Change) {
+    const next: Settings = { ...settings, ...change }
+    const { ready, core } = current()
+    if (next.world.id !== instance!.world || next.retain !== instance!.retain) install(ready, next, core)
+    else {
+      if (change.world) {
+        checkMaterials(ready, next.world)
+        askInputs(ready, next, core, entry)
+      }
+      enter(next, entry)
+    }
+  }
+  async function update(change: Partial<Omit<ViewOptions, 'id'>>): Promise<void> {
+    assertOpen()
+    const { scale, retain, ...rest } = change
+    const wanted: Change = Object.fromEntries(
+      Object.entries({ ...rest, scale, retain }).filter(([, value]) => value !== undefined),
+    )
+    // These go back to their default when they are given as undefined.
+    for (const key of ['jitter', 'place', 'cycleBudget', 'progress'] as const)
+      if (key in change) Object.assign(wanted, { [key]: change[key] })
+    check({ ...settings, ...wanted })
+    if (wanted.document) {
+      pending = { ...pending, ...wanted }
+      return start()
+    }
+    // A later change wins over the same change that still waits.
+    if (pending)
+      pending = Object.fromEntries(Object.entries(pending).filter(([key]) => !(key in wanted))) as Change
+    if (instance) apply(wanted)
+    else {
+      pending = { ...pending, ...wanted }
+      return building
+    }
+  }
+
+  // ------------------------------------------------------------------ frames
+
+  function render(input: FrameInput) {
+    assertOpen()
+    if (failure !== null) {
+      const error = failure
+      failure = null
+      throw error
+    }
+    const core = host.ready()
+    // Until a new device is ready the canvas keeps its last picture, if it kept any.
+    if (!core) return
+    if (instance?.core !== core) {
+      if (stuck !== null) throw stuck
+      return
+    }
+    try {
+      draw(instance, input)
+    } catch (error) {
+      if (codeOf(error) === 'render.deviceLost') {
+        host.lost(core, reasonOf(error))
+        // Throws when nobody can make a new device.
+        host.ready()
+        return
+      }
+      // Some of the work may be done and some not. The next frame starts from nothing.
+      core.pool.drop(instance)
+      camera = null
+      throw error
+    }
+  }
+
+  function draw(at: Instance, input: FrameInput) {
+    const began = performance.now()
+    const { core, ready, facts, keys } = at
+    const { device, pool, uploads } = core
+    const { plan } = ready
+    if (checked !== entry.world) checkMaterials(ready, entry.world)
+    checked = entry.world
+    host.collectTimings()
+
+    const renderSize = renderSizeOf(settings)
+    const outputSize = settings.size
+    const surface = outputSize.join()
+    // Another world has nothing in common with the last picture. A new render size does not break the
+    // movement of anything: only content of that size is lost, and its readers learn that one by one.
+    const cut = input.cut === true || (shownWorld !== null && shownWorld !== entry.world.id)
+    const reset = cut || surface !== shown
+    const metrics = new Map<string, number>()
+    const measure = (name: string, value: number) => metrics.set(name, (metrics.get(name) ?? 0) + value)
+    const storageOf = (item: Id) => pool.get(at.roomOf.get(item) ?? '')
+    const context = contextFor(ready, settings, core, {
+      world: entry.world,
+      states: { view: states, world: entry.states },
+      time: input.time,
+      delta: input.delta,
+      historyValid: !reset && camera !== null,
+      storage: storageOf,
+      measure,
+    })
+    const state = core.shared.bring(at.schedule, keys, base + frame)
+    const values = context.inputs(ready.inputs)
+    const external: ExternalSizes = Object.fromEntries(
+      at.sized.map((item) => {
+        const { module, run } = host.modules.size(item)!
+        return [item, run(context.of(module))]
+      }),
+    )
+    const knownGeneration = (item: Id) =>
+      keys.resources.has(item)
+        ? core.shared.generation(keys.resources.get(item)!)
+        : at.generations.get(item)
+    const generationOf = (item: Id) => storageOf(item)?.generation ?? 0
+    const lostSince = () =>
+      [...ready.resources.keys()].filter((item) => generationOf(item) !== knownGeneration(item))
+    const schedule = (lost: readonly Id[]) =>
+      scheduleFrame(state, {
+        time: input.time,
+        delta: input.delta,
+        frame: base + frame,
+        cut,
+        inputs: values,
+        sizes: { render: renderSize, output: outputSize },
+        external,
+        lost,
+        levers: Object.fromEntries(levers),
+        ...(settings.cycleBudget !== undefined && { budget: settings.cycleBudget }),
+      })
+    const lost = lostSince()
+    let scheduled = schedule(lost)
+
+    const number = host.nextFrame(view, frame)
+    const encoder = device.begin(number)
+    const { sizes } = scheduled
+    for (const room of at.rooms)
+      pool.ensure(room.key, room.shape(sizes[room.ids[0]]), encoder, room.shared)
+    // Storage that had to be made anew has lost what the schedule relies on.
+    const gone = lostSince().filter((item) => !lost.includes(item))
+    if (gone.length) scheduled = schedule([...lost, ...gone])
+
+    const jitter = settings.jitter ?? ready.readsJitter
+    const viewFrame = {
+      render: renderSize,
+      output: outputSize,
+      frame,
+      time: input.time,
+      delta: input.delta,
+      jitter,
+    }
+    const main = cameraValues(settings.camera, { ...viewFrame, previous: reset ? null : camera })
+    const block = packUniforms(viewLayout, main.values)
+    const cycleViews = new Map<Id, CycleViews>()
+    const viewsOf = (cycle: Id): CycleViews =>
+      cycleViews.get(cycle) ??
+      (keys.cycles.has(cycle) ? core.shared.views(keys.cycles.get(cycle)!) : at.cycles.get(cycle)) ?? {
+        current: null,
+        completed: null,
+      }
+    const viewBlock = (step: PassStep): Uint8Array => {
+      const { cycle } = plan.passes[step.index].pass
+      if (cycle === undefined || !facts.cycles.has(cycle)) return block
+      const known = viewsOf(cycle)
+      if (step.captured !== base + frame) return known.current?.block ?? block
+      if (cycleViews.has(cycle)) return known.current!.block
+      // The history of a cycle is its last complete result, however long ago that was.
+      const completed = !reset && state.cycles[cycle]?.completed ? known.completed : null
+      const seen = cameraValues(settings.camera, { ...viewFrame, previous: completed })
+      const made: Capture = { block: packUniforms(viewLayout, seen.values), camera: seen.next }
+      cycleViews.set(cycle, { current: made, completed: known.completed })
+      return made.block
+    }
+
+    let budget = host.uploadBudget
+    const advance = () => {
+      if (budget > 0) budget -= uploads.advance(budget)
+    }
+    advance()
+    const cpu = new Map<Id, number>()
+    const count: DrawCount = { calls: 0, instances: 0, triangles: 0, unknown: 0 }
+    const now = frame
+    for (const step of scheduled.steps) {
+      const before = performance.now()
+      runStep(step, {
+        encoder,
+        ready,
+        sizes,
+        storage: storageOf,
+        placeholders: core.placeholders,
+        viewBlock,
+        host(planned, running) {
+          const { pass } = planned
+          if (pass.type !== 'host') return
+          const { module, run } = host.modules.operation(pass.operation)
+          run(context.of(module, { planned, step: running }))
+          advance()
+        },
+        deliver(to, pixels) {
+          pixels.then(
+            (found) => {
+              if (!disposed && (readbacks.get(to)?.frame ?? -1) < now)
+                readbacks.set(to, { frame: now, pixels: found })
+            },
+            (error: unknown) => {
+              const code = codeOf(error)
+              if (code !== 'render.frameDropped' && code !== 'render.deviceLost') failure = error
+            },
+          )
+        },
+        present(from, copy) {
+          const [width, height] = outputSize
+          const { place } = settings
+          device.resize(...(place?.canvas ?? outputSize))
+          encoder.present(
+            storageOf(from)!.handles[copy] as DeviceTexture,
+            place && { x: place.x, y: place.y, width, height },
+          )
+        },
+        fill: uploads.now,
+        count,
+      })
+      if (step.kind === 'pass')
+        cpu.set(step.pass, (cpu.get(step.pass) ?? 0) + performance.now() - before)
+    }
+    encoder.submit()
+
+    for (const [cycle, { completed }] of Object.entries(scheduled.state.cycles)) {
+      const seen = viewsOf(cycle)
+      if (completed && completed !== state.cycles[cycle]?.completed)
+        cycleViews.set(cycle, { current: null, completed: seen.current?.camera ?? seen.completed })
+      else cycleViews.set(cycle, seen)
+    }
+    at.cycles = cycleViews
+    core.shared.keep(scheduled.state, keys, generationOf, viewsOf)
+    at.schedule = scheduled.state
+    at.generations = new Map([...ready.resources.keys()].map((item) => [item, generationOf(item)]))
+    camera = main.next
+    shown = surface
+    shownWorld = entry.world.id
+    const all = pool.all()
+    const compiled = core.pipelines.statistics()
+    last = {
+      frame,
+      scheduled,
+      cpu,
+      metrics: {
+        ...Object.fromEntries(metrics),
+        'render.frame.cpu.duration': performance.now() - began,
+        'render.draw.calls': count.calls,
+        'render.draw.instances': count.instances,
+        'render.geometry.triangles': count.triangles,
+        'render.draw.uncounted': count.unknown,
+        ...poolMetrics(all),
+        'render.shader.compile.duration': compiled.milliseconds,
+        'render.pipeline.cache.hit': compiled.hits,
+        'render.pipeline.cache.miss': compiled.misses,
+        'render.streaming.upload.bytes': uploads.take(),
+        'render.streaming.pending.requests': uploads.pending(),
+      },
+    }
+    frame++
+  }
+
+  async function capture(
+    resource: Id,
+    at: Readonly<{ mip?: number; layer?: number }> = {},
+  ): Promise<Pixels> {
+    const { core, ready, roomOf, rooms } = current()
+    if (!host.ready() || !last || last.scheduled.state.plan !== ready.plan)
+      throw fault('notRendered', ['resources', resource], 'Render a frame before you capture one.', {
+        view: id,
+      })
+    const planned = ready.resources.get(resource)
+    if (!planned)
+      throw fault('unknownResource', ['resources', resource], `The plan has no resource ${resource}.`, {
+        resource,
+        known: [...ready.resources.keys()],
+      })
+    const ran = new Set(
+      last.scheduled.passes.flatMap((item) =>
+        item.state === 'ran' || item.state === 'part' ? [item.pass] : [],
+      ),
+    )
+    const room = rooms.find((item) => item.key === roomOf.get(resource))!
+    const later = room.ids.find((other) => {
+      const item = ready.resources.get(other)!
+      return (
+        other !== resource && item.first > planned.last && item.writers.some((pass) => ran.has(pass))
+      )
+    })
+    if (later !== undefined)
+      throw fault(
+        'notRetained',
+        ['resources', resource],
+        `${later} has reused the storage of ${resource}. Create the view with \`retain\` to capture it.`,
+        { resource, reusedBy: later },
+      )
+    const storage = core.pool.get(room.key)!
+    const handle = storage.handles[last.scheduled.current[resource] ?? 0]
+    const encoder = core.device.begin(host.nextFrame(view, -1))
+    const { mip = 0, layer = 0 } = at
+    const pixels = encoder.read(
+      storage.shape.kind === 'texture'
+        ? { texture: handle as DeviceTexture, mip, layer }
+        : (handle as DeviceBuffer),
+    )
+    encoder.submit()
+    return pixels
+  }
+
+  const view: View = {
+    id,
+    get plan() {
+      return current().ready.plan
+    },
+    update,
+    render,
+    capture,
+    async show(wanted) {
+      assertOpen()
+      if (wanted === (pending?.show !== undefined ? pending.show : settings.show)) return building
+      pending = { ...pending, show: wanted }
+      return start()
+    },
+    setLever(lever, value) {
+      const found = current().ready.plan.levers.find((item) => item.id === lever)
+      if (!found)
+        throw fault('unknownLever', ['levers', lever], `The plan has no lever ${lever}.`, {
+          lever,
+          known: current().ready.plan.levers.map((item) => item.id),
+        })
+      const [low, high] = [Math.min(...found.levels), Math.max(...found.levels)]
+      if (!(value >= low && value <= high))
+        throw fault('outOfRange', ['levers', lever], `Lever ${lever} goes from ${low} to ${high}.`, {
+          lever,
+          value: String(value),
+        })
+      levers.set(lever, value)
+    },
+    inspect(): ViewReport {
+      const { core, ready, roomOf } = current()
+      if (host.ready() === core) host.collectTimings()
+      return report({
+        id,
+        world: entry.world.id,
+        renderSize: renderSizeOf(settings),
+        outputSize: settings.size,
+        ready,
+        last: last?.scheduled.state.plan === ready.plan ? last : null,
+        timing,
+        roomOf,
+        storage: (item) => core.pool.get(roomOf.get(item) ?? ''),
+      })
+    },
+    dispose() {
+      if (disposed) return
+      disposed = true
+      serial++
+      if (instance) retire(instance, true)
+      instance = null
+      host.leaveWorld(entry.world.id, identity)
+      readbacks.clear()
+      host.closed(view)
+    },
+    build: start,
+    revive() {
+      start().catch((error: unknown) => {
+        stuck = error
+      })
+    },
+    forget() {
+      // Handles of a lost device are dead, so there is nothing to release.
+      instance = null
+      last = null
+      camera = null
+      timing = null
+      shown = ''
+      shownWorld = null
+      states = new Map<HostModule, unknown>()
+      readbacks.clear()
+    },
+    measured(found) {
+      timing = found
+    },
+  }
+  return view
+}
+
+function poolMetrics(all: readonly Storage[]): Record<string, number> {
+  const copies = (kind: Storage['shape']['kind']) =>
+    all.reduce((sum, { shape }) => sum + (shape.kind === kind ? shape.copies : 0), 0)
+  return {
+    'render.resource.allocated.bytes': all.reduce((sum, { shape }) => sum + storageBytes(shape), 0),
+    'render.resource.texture.count': copies('texture'),
+    'render.resource.buffer.count': copies('buffer'),
+  }
+}

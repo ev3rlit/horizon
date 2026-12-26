@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "paths": {
+      "@everlight/rendering": ["../../packages/rendering/src/index.ts"],
+      "@everlight/rendering/features": ["../../packages/rendering/src/features/index.ts"],
+      "@everlight/rendering/material": ["../../packages/rendering/src/features/material/index.ts"],
+      "@everlight/rendering/host": ["../../packages/rendering/src/host/index.ts"],
+      "@everlight/rendering/webgpu": ["../../packages/rendering/src/device/webgpu/index.ts"],
+      "@everlight/rendering/webgl2": ["../../packages/rendering/src/device/webgl2/index.ts"]
+    }
+  },
+  "include": ["**/*.ts"]
+}

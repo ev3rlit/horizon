@@ -7,8 +7,11 @@ export * from './schema.js'
 export {
   compileModel,
   compileModelResult,
+  instancesFrom,
   type Affine,
   type Instance,
   type ModelPlan,
+  type Placement,
 } from './compile.js'
 export * from './mesh.js'
+export { jitteredGrid, type Area, type Site } from './placement.js'

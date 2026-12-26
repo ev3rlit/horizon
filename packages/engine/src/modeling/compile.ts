@@ -52,6 +52,7 @@ function basis([x, y, z, w]: readonly number[], [sx, sy, sz]: XYZ, p: XYZ): Affi
     ...p,
   ]
 }
+type Placing = Pick<Extract<ModelNode, { kind: 'transform' }>, 'position' | 'rotation' | 'scale'>
 function local(node: Extract<ModelNode, { kind: 'transform' | 'between' }>, path: SourcePath): Affine {
   if (node.kind === 'between') {
     const [x, y, z] = node.from,
@@ -71,6 +72,9 @@ function local(node: Extract<ModelNode, { kind: 'transform' | 'between' }>, path
         : [0, 0, 0, 1]
     return basis(q, [1, length, 1], [x + dx / 2, y + dy / 2, z + dz / 2])
   }
+  return placed(node)
+}
+function placed(node: Placing): Affine {
   const [x, y, z] = node.rotation ?? [0, 0, 0]
   const a = Math.cos(x / 2),
     b = Math.cos(y / 2),
@@ -126,5 +130,27 @@ export function compileModel(source: unknown) {
   return freeze({ ir, shapes: shapes as readonly Shape[], instances: instances as readonly Instance[] })
 }
 export type ModelPlan = ReturnType<typeof compileModel>
+/** Where to put one copy of a model, in meters and radians. */
+export type Placement = Readonly<{
+  id: string | number
+  position: XYZ
+  rotation?: XYZ
+  scale?: XYZ
+}>
+/** Put a compiled model at each placement. Shapes are shared, and every instance names the
+ * placement it belongs to, so one site with several shapes still counts once. */
+export function instancesFrom(plan: ModelPlan, placements: readonly Placement[]) {
+  const instances = placements.flatMap((placement, index) => {
+    const base = placed(placement)
+    const det = determinant(base)
+    if (!det || !base.every(Number.isFinite)) invalid('transform', [index])
+    return plan.instances.map((part) => {
+      const matrix = multiply(base, part.matrix)
+      if (!matrix.every(Number.isFinite)) invalid('transform', [index])
+      return { ...part, matrix, reversed: part.reversed !== det < 0, site: placement.id }
+    })
+  })
+  return freeze({ shapes: plan.shapes, instances })
+}
 export const compileModelResult = (source: unknown) =>
   attempt(() => compileModel(source), 'compile', 'model.invalid')

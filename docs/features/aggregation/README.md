@@ -6,6 +6,8 @@
 
 게임 제작자가 항로별 전력을 한 번 선언하면 AI는 총 체력이 가장 높은 항로를 고르고, HUD는 두 항로의 전력을 함께 표시하고, 테스트는 편성의 균형을 확인할 수 있다. [MongoDB의 집계 파이프라인](https://www.mongodb.com/docs/manual/core/aggregation-pipeline/)처럼 각 연산의 출력을 다음 연산의 입력으로 사용한다. Everlight에서는 집계 결과를 시간에 따라 바뀌는 신호와 게임 규칙에도 연결한다.
 
+여러 월드에서 재사용하거나 능력치·지형과 함께 계산하려면 [Composable Operation](../composable-operation/README.md)의 `collection`을 사용한다. 같은 실행기를 쓰며 `rows`의 식과 섞을 수 있다.
+
 ## 현재 가능한 표현
 
 - [엔티티 질의](../../../packages/engine/src/composition/schema.ts)는 조건, 관계 탐색, 공간 범위, 정렬과 개수 제한을 지원한다. [관계의 `count`](../../../packages/engine/src/composition/relations.ts)는 한 엔티티에 연결된 관계 중 속성 조건을 만족하는 건수를 센다.

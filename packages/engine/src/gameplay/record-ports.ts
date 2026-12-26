@@ -1,4 +1,6 @@
+import { op, type Operand, type Operation } from '../composition/record-language.js'
 import { port, type Ports } from '../composition/record-plan.js'
+import { lower } from '../composition/record-tree.js'
 import type { Processor } from '../composition/processor.js'
 import type { AbilityRuntime, AbilitySystem, CastOptions } from './abilities/runtime.js'
 import type { Result } from './abilities/contracts.js'
@@ -89,3 +91,12 @@ export function gameplayPorts(runtime: Processor<AbilityRuntime>): Ports {
     ),
   }
 }
+
+/** Read an attribute of an actor in an operation. The ability runtime stays the only place that
+ * combines modifiers. Pass gameplayPorts to compile and the processor of the world to the
+ * context. */
+export const readAttribute = (
+  actor: Operand<Owner>,
+  attribute: string,
+  kind: 'current' | 'base' = 'current',
+): Operation<number> => op(kind === 'base' ? 'attributeBase' : 'attribute', lower(actor), attribute)

@@ -4,11 +4,17 @@ import { checkedValue } from '../units/range.js'
 import { isTemperature, type Unit } from '../units/catalog.js'
 import { addTo, rounded, type Total } from './aggregate-sum.js'
 import { numeric, scalar, type Measure, type Scalar } from './aggregation-plan.js'
-import { connectChanges, type ChangeSource, type RowData, type RowId } from './change-set.js'
+import {
+  connectChanges,
+  type ChangeSet,
+  type ChangeSource,
+  type RowData,
+  type RowId,
+} from './change-set.js'
 import { orderedIndex, type Index } from './ordered-index.js'
-import { compileRecords } from './record-plan.js'
+import { compileRecords, type RecordOptions } from './record-plan.js'
 import { fields, select, type Metric, type Order, type Value } from './record-language.js'
-import type { Pipeline } from './aggregate-query.js'
+import type { Pipeline } from './record-query.js'
 
 type Rank = readonly [number, number]
 const byRank = (a: Rank, b: Rank) => a[0] - b[0] || a[1] - b[1]
@@ -89,9 +95,10 @@ function inspect(value: Value, as: string, dependencies: Set<string>) {
     if (root === as) dependencies.add(name ?? '*')
   } else if ('fields' in value) {
     for (const child of Object.values(value.fields)) inspect(child, as, dependencies)
-  } else if ('op' in value) {
+  } else if ('args' in value) {
     const [owner, key] = value.args
     if (
+      'op' in value &&
       (value.op === 'lookup' || value.op === 'get') &&
       owner &&
       typeof owner === 'object' &&
@@ -106,7 +113,9 @@ function inspect(value: Value, as: string, dependencies: Set<string>) {
   } else throw Error('Expected a row-local expression in materialized query')
 }
 
-function compileIndex(ir: Pipeline) {
+/** Decide whether a query can be kept current from row changes alone, and
+ * link the row-local parts once. The result holds no session state. */
+export function compileIndex(ir: Pipeline, options: Pick<RecordOptions, 'algebra'> = {}) {
   let node = ir.value,
     limit = Infinity,
     first = false,
@@ -183,12 +192,8 @@ function compileIndex(ir: Pipeline) {
   const fail = (): never => {
     throw Error('Expected a pure query')
   }
-  const run = compileRecords('Index', {}, { views, data: ir.data ?? {}, commands: {} }, {}).open(
-    fail,
-    {},
-    0,
-    fail,
-  )
+  const program = { views, data: ir.data ?? {}, commands: {} }
+  const run = compileRecords('Index', {}, program, {}, options).open(fail, {}, 0, fail)
   function project(row: RowData, sequence: number): Contribution[] {
     const results = run.read('contributions', 0, [row]) as { keys: RowData; values: RowData }[]
     return results.map(({ keys, values }, i) => ({
@@ -227,8 +232,13 @@ function compileIndex(ir: Pipeline) {
   return { metrics, whole, project, position, positions, limit, first, reduced, deps }
 }
 
-export function materialize(ir: Pipeline, source: ChangeSource) {
-  const { metrics, whole, project, position, positions, limit, first, reduced, deps } = compileIndex(ir)
+export function materialize(
+  ir: Pipeline,
+  source: ChangeSource,
+  { metrics, whole, project, position, positions, limit, first, reduced, deps } = compileIndex(ir),
+  // The caller may find a more precise reason for refusing a batch.
+  refuse: (error: unknown, batch: ChangeSet) => unknown = (error) => error,
+) {
   const contributions = new Map<RowId, Contribution[]>()
   const groups = new Map<string, Group>()
   const events = receivers<[ViewChange]>()
@@ -248,9 +258,9 @@ export function materialize(ir: Pipeline, source: ChangeSource) {
   function active() {
     if (closed) throw Error('Inactive materialized query')
   }
-  const stop = connectChanges(source, {
+  const participant = {
     close,
-    prepare(batch) {
+    prepare(batch: ChangeSet) {
       const rows = new Map<RowId, Contribution[]>()
       const dirty = new Map<string, Group>()
       let evaluated = 0
@@ -325,6 +335,16 @@ export function materialize(ir: Pipeline, source: ChangeSource) {
         notify() {
           if (changed.length) events.deliver(freeze({ revision, groups: changed }))
         },
+      }
+    },
+  }
+  const stop = connectChanges(source, {
+    ...participant,
+    prepare(batch) {
+      try {
+        return participant.prepare(batch)
+      } catch (error) {
+        throw refuse(error, batch)
       }
     },
   })

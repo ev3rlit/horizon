@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import { qualifiedId } from '../identifier.js'
-import { id } from './schema.js'
+import { errorCode } from '../result.js'
+import { id, operationOptions, type Condition, type DataValue, type Expression } from './schema.js'
 
 // A lexical row is borrowed for a single iteration. Only explicit effects
 // can write a table or dispatch a command through a registered port.
-type Scalar = string | number | boolean | null
+export type Scalar = string | number | boolean | null
 export type Metric =
   | { kind: 'count' }
   | { kind: 'sum' | 'avg' | 'min' | 'max' | 'distinct'; value: Value }
@@ -28,6 +29,38 @@ export type Value =
   | Aggregate
   | { let: string; value: Value; in: Value }
   | { view: string; input: Value }
+  | { kind: 'call'; id: string; version: number; options: DataValue; args: Value[] }
+
+/** A calculation that has not run. It is an ordinary node of the record
+ * language, so it can be saved, compared and nested in another one. The type
+ * of its result exists only for the author, never in the data. */
+export type Operation<T = unknown> = Exclude<Value, Scalar> & { readonly '~output'?: T }
+
+/** What an operation accepts where a value of this type belongs: the value,
+ * another operation, or an expression of the game language. */
+export type Operand<T = any> = 0 extends 1 & T
+  ? Scalar | Operation<any> | Expression | Condition
+  : | (T extends Scalar ? T : never)
+    | Operation<T>
+    | (T extends number ? Expression : T extends boolean ? Condition : never)
+/** The type an operand has once it runs. */
+export type OutputOf<O> = O extends Scalar
+  ? O extends number
+    ? number
+    : O extends string
+      ? string
+      : O extends boolean
+        ? boolean
+        : O
+  : O extends { readonly '~output'?: infer T }
+    ? unknown extends T
+      ? O extends Condition
+        ? boolean
+        : O extends Expression
+          ? number
+          : T
+      : T
+    : never
 
 export type Effect =
   | { when: Value; then: Effect[]; otherwise: Effect[] }
@@ -77,6 +110,13 @@ export const valueSchema: z.ZodType<Value> = z.lazy(() =>
     ]),
     z.strictObject({ let: name, value: valueSchema, in: valueSchema }),
     z.strictObject({ view: id, input: valueSchema }),
+    z.strictObject({
+      kind: z.literal('call'),
+      id: errorCode,
+      version: z.int().positive(),
+      options: operationOptions,
+      args: z.array(valueSchema).max(32),
+    }),
   ]),
 )
 export const metricSchema: z.ZodType<Metric> = z.lazy(() =>
@@ -124,17 +164,21 @@ export const programSchema = z.strictObject({
 })
 export type Program = z.infer<typeof programSchema>
 /** Read a local name or a state path. */
-export const read = (path: string): Value => ({ read: path })
+export const read = <T = any>(path: string): Operation<T> => ({ read: path })
 /** Call a built-in operation of the record language by name. */
-export const op = (op: string, ...args: Value[]): Value => ({ op, args })
+export const op = <T = any>(op: string, ...args: Value[]): Operation<T> => ({ op, args })
 /** Build a record from named values. */
-export const fields = (fields: Record<string, Value>): Value => ({ fields })
+export const fields = (fields: Record<string, Value>): Operation<any> => ({ fields })
 /** Evaluate a named view of the program. */
-export const view = (view: string, input: Value = null): Value => ({ view, input })
+export const view = (view: string, input: Value = null): Operation<any> => ({ view, input })
 /** Name a value for use inside the body. */
-export const letIn = (name: string, value: Value, body: Value): Value => ({ let: name, value, in: body })
+export const letIn = (name: string, value: Value, body: Value): Operation<any> => ({
+  let: name,
+  value,
+  in: body,
+})
 /** Low-level form of filter, map, find and the other selections. Prefer where and project. */
-export const select = (select: Selection, from: Value, as: string, by: Value): Value => ({
+export const select = (select: Selection, from: Value, as: string, by: Value): Operation<any> => ({
   select,
   from,
   as,

@@ -1,0 +1,17 @@
+/** Water: spectra of waves and their sums, bodies with their own level and flow, the light in and on
+ * them, and the same surface for game logic. */
+export { waterSlots } from './slots'
+export { waterHost, hostWaves } from './host'
+export { waterMesh } from './mesh'
+export { waterShading } from './shade'
+export { waterCaustics } from './caustics'
+export { waterMirror } from './mirror'
+export { spectralWaves } from './spectral'
+export { gerstnerWaves } from './trains'
+export { createFourier, fourierTransform, fourierStages, type FourierOptions } from './fourier'
+export * from './spectrum'
+export * from './waves'
+export { foamPattern } from './foam'
+export * from './flow'
+export { waterBodies, type BodiesOptions, type WaterBody } from './bodies'
+export { waterQuery, type WaterQuery } from './query'

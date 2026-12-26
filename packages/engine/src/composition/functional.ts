@@ -1,6 +1,15 @@
+import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { EngineFault, issue, type ErrorContext, type SourcePath } from '../result.js'
 import { local } from './dsl.js'
+import {
+  valueSchema,
+  type Operand,
+  type Operation,
+  type OutputOf,
+  type Value,
+} from './record-language.js'
+import { fill, freeNames, isRecord, lower, mapChildren } from './record-tree.js'
 import {
   expressionSchema,
   functionSchema,
@@ -13,13 +22,13 @@ import {
 } from './schema.js'
 
 /** What a function may return. Each one is ordinary declaration data. */
-export type Body = Expression | Condition | Effect | Effect[]
+export type Body = Expression | Condition | Effect | Effect[] | Operation<any>
 /** A closed function over expressions. Arguments already supplied stay in
  * bound, so a partially applied function can be inspected, saved and edited. */
 export type Lambda<P extends readonly string[] = readonly string[], B extends Body = Body> = {
   readonly kind: 'function'
   readonly parameters: P
-  readonly bound?: Readonly<Record<string, Expression>>
+  readonly bound?: Readonly<Record<string, Operand>>
   readonly body: B
 }
 
@@ -45,12 +54,19 @@ export const nested = [
   'handlers',
 ] as const
 type Node = Record<string, unknown>
-type Scope = ReadonlyMap<string, Expression>
+type Scope = ReadonlyMap<string, Operand>
 
 function visit(node: unknown, bound: ReadonlySet<string>, found: (id: string) => void): void {
   if (Array.isArray(node)) return node.forEach((item) => visit(item, bound, found))
   if (!node || typeof node !== 'object') return
   const item = node as Node
+  if (isRecord(node)) {
+    mapChildren(node, (child) => {
+      visit(child, bound, found)
+      return child
+    })
+    return
+  }
   if (item.kind === 'local') {
     if (!bound.has(item.id as string)) found(item.id as string)
     return
@@ -68,12 +84,36 @@ export function freeLocals(node: unknown) {
   return ids
 }
 
+// A game expression that contains a record node can only run as an operation.
+function hasRecord(node: unknown): boolean {
+  if (Array.isArray(node)) return node.some(hasRecord)
+  if (!node || typeof node !== 'object') return false
+  return isRecord(node) || nested.some((key) => hasRecord((node as Node)[key]))
+}
+/** Validate an operation that may still contain function parameters. */
+function readOperation(node: unknown): Value {
+  const value = lower(node as Operand)
+  valueSchema.parse(fill(value, () => 0))
+  return value
+}
+const readOperand = (value: unknown): Operand =>
+  hasRecord(value) || value === null || typeof value === 'string' || typeof value === 'boolean'
+    ? readOperation(value)
+    : expressionSchema.parse(value)
+
+const namesIn = (scope: Scope) => {
+  const names = new Set<string>()
+  for (const value of scope.values()) if (hasRecord(value)) freeNames(lower(value), names)
+  return names
+}
+
 /** Simultaneous substitution. A withValue inside the body never captures a
  * local supplied by the caller. Rename the inner one when they collide. */
 export function substitute(node: unknown, scope: Scope, outside: ReadonlySet<string>): unknown {
   if (Array.isArray(node)) return node.map((item) => substitute(item, scope, outside))
   if (!node || typeof node !== 'object') return node
   const item = node as Node
+  if (isRecord(node)) return fill(node, (id) => scope.get(id), namesIn(scope))
   if (item.kind === 'local') return scope.get(item.id as string) ?? node
   const copy: Node = { ...item }
   let inner = scope
@@ -111,13 +151,34 @@ export function checkFunction(spec: Lambda, path: SourcePath = []) {
 /** Validate a function read from JSON, or one assembled by hand. */
 export function readFunction(input: unknown): Lambda {
   checkTree(input)
-  const spec = functionSchema.parse(input) as Lambda
+  const { bound, body } = (input ?? {}) as Partial<Lambda>
+  const spec = hasRecord([...Object.values(bound ?? {}), body])
+    ? readOperationFunction(input)
+    : (functionSchema.parse(input) as Lambda)
   checkFunction(spec)
   return freeze(spec)
 }
+const operationFunction = functionSchema.extend({
+  bound: z.record(z.string(), z.unknown()).optional(),
+  body: z.unknown(),
+})
+function readOperationFunction(input: unknown): Lambda {
+  const { bound, body, ...spec } = operationFunction.parse(input)
+  const operands = bound && Object.entries(bound).map(([id, value]) => [id, readOperand(value)])
+  return {
+    ...spec,
+    ...(operands && { bound: Object.fromEntries(operands) }),
+    body: hasRecord(body)
+      ? (readOperation(body) as Operation)
+      : (functionSchema.shape.body.parse(body) as Body),
+  }
+}
 
-type Arguments<P extends readonly string[]> = { -readonly [K in keyof P]: Expression }
-type Locals<P extends readonly string[]> = { readonly [K in P[number]]: Local }
+// An operation accepts other operations. A game expression stays inside the
+// game language unless it is applied to one.
+type Argument<B> = [B] extends [Operation<any>] ? Operand : Expression
+type Arguments<P extends readonly string[], T = Expression> = { -readonly [K in keyof P]: T }
+type Locals<P extends readonly string[]> = { readonly [K in P[number]]: Local & Operation<any> }
 /** Declare a function as data. The builder runs once, here. The result holds
  * its parameters and body, never the callback. */
 export function lambda<const P extends readonly string[], B extends Body>(
@@ -137,17 +198,24 @@ export function lambda<const P extends readonly string[], B extends Body>(
 export function invoke(source: string, ...args: Expression[]): Invoke
 export function invoke<const P extends readonly string[], B extends Body>(
   source: Lambda<P, B>,
-  ...args: Arguments<P>
+  ...args: Arguments<P, Argument<B>>
 ): B
-export function invoke(source: string | Lambda, ...args: Expression[]): Body {
-  if (typeof source === 'string') return { kind: 'invoke', function: source, args }
+export function invoke<const P extends readonly string[], B extends Expression | Condition>(
+  source: Lambda<P, B>,
+  ...args: Arguments<P, Operand>
+): Operation<OutputOf<B>>
+export function invoke(source: string | Lambda, ...args: Operand[]): Body {
+  if (typeof source === 'string') return { kind: 'invoke', function: source, args: args as Expression[] }
   const { parameters, bound, body } = readFunction(source)
   if (args.length !== parameters.length)
     fault('function.arity', ['parameters'], { expected: parameters.length, received: args.length })
   const scope = new Map(Object.entries(bound ?? {}))
-  parameters.forEach((id, index) => scope.set(id, expressionSchema.parse(args[index])))
+  // Text and conditions are operands of an operation, not of a game expression.
+  const read = hasRecord([body, ...scope.values(), ...args]) ? readOperand : expressionSchema.parse
+  parameters.forEach((id, index) => scope.set(id, read(args[index])))
   const outside = new Set([...scope.values()].flatMap((value) => [...freeLocals(value)]))
-  const result = substitute(body, scope, outside)
+  const filled = substitute(body, scope, outside)
+  const result = hasRecord(filled) ? lower(filled as Operand) : filled
   checkTree(result)
   return freeze(result) as Body
 }
@@ -177,7 +245,7 @@ type Callable = (...args: never[]) => unknown
 export function partial<
   const P extends readonly string[],
   B extends Body,
-  const A extends Prefix<Arguments<P>>,
+  const A extends Prefix<Arguments<P, Operand>>,
 >(source: Lambda<P, B>, ...args: A): Lambda<Extract<Rest<P, A>, readonly string[]>, B>
 export function partial<A extends readonly unknown[], R extends readonly unknown[], T>(
   source: (...args: [...A, ...R]) => T,
@@ -205,7 +273,7 @@ export type Curried<A extends readonly unknown[], T> = A extends readonly [infer
  * count, so pass the number of arguments to collect for those functions. */
 export function curry<const P extends readonly string[], B extends Body>(
   source: Lambda<P, B>,
-): Curried<Arguments<P>, B>
+): Curried<Arguments<P, Argument<B>>, B>
 export function curry<A extends readonly unknown[], T>(source: (...args: A) => T): Curried<A, T>
 export function curry(source: Callable, arity: number): (value: unknown) => unknown
 export function curry(source: Lambda | Callable, arity?: number): unknown {

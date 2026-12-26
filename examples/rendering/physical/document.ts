@@ -1,0 +1,63 @@
+/** Everything between the yard and the screen, put together from features of the engine. */
+import { render } from '@everlight/rendering'
+import {
+  atmosphere,
+  autoExposure,
+  bilinearResolve,
+  bloom,
+  cascadedShadows,
+  clusteredLights,
+  contactShadows,
+  deferredLighting,
+  environmentSlots,
+  frame,
+  frameDebug,
+  geometry,
+  imageBasedLighting,
+  lightingSlots,
+  localShadows,
+  present,
+  reflectionProbes,
+  shadowMask,
+  skyComposite,
+  skySlots,
+  standardMaterial,
+  surfaces,
+  surfaceShading,
+  toneMapping,
+} from '@everlight/rendering/features'
+import { sceneData } from '@everlight/rendering/host'
+import { wetness } from './ground'
+import { materials } from './materials'
+
+export const document = render.define(
+  'physical',
+  sceneData({ textureSize: 4 }),
+  frame(),
+  environmentSlots(),
+  wetness,
+  surfaces(),
+  // The materials are made of dozens of patterns, so each pixel may evaluate only one.
+  geometry({ prepass: true }),
+  ...materials,
+  standardMaterial('glowing', { emissive: true }),
+  lightingSlots(),
+  surfaceShading(),
+  deferredLighting(),
+  clusteredLights(),
+  skySlots(),
+  atmosphere(),
+  imageBasedLighting(),
+  reflectionProbes({ count: 1, distance: 60 }),
+  skyComposite(),
+  cascadedShadows({ distance: 220, nearest: 7 }),
+  contactShadows({ length: 0.25 }),
+  shadowMask(),
+  localShadows(),
+  bilinearResolve(),
+  autoExposure(),
+  bloom({ intensity: 0.02 }),
+  toneMapping(),
+  present(),
+  frameDebug(),
+)

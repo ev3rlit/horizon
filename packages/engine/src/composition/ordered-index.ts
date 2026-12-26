@@ -1,6 +1,6 @@
 // Path-copying AVL index. A candidate retains only the search paths it
 // edits, so a failed batch can be discarded without restoring a journal.
-type Node<K, V> = { key: K; value: V; height: number; left: Tree<K, V>; right: Tree<K, V> }
+export type Node<K, V> = { key: K; value: V; height: number; left: Tree<K, V>; right: Tree<K, V> }
 type Tree<K, V> = Node<K, V> | undefined
 function height(node: Tree<unknown, unknown>) {
   return node?.height ?? 0

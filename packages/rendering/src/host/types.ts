@@ -1,0 +1,180 @@
+import type { Buffer, Document, HostPass, Id, InputValue, Plan, Texture } from '../ir/types'
+import type { Device, FrameTiming, Pixels } from '../device/types'
+import type { Camera, RenderWorld } from '../scene/types'
+
+export type { InputValue } from '../ir/types'
+
+/** What a host operation may see and do. Writes are limited to declared resources. */
+export interface HostContext {
+  readonly device: Device
+  readonly plan: Plan
+  readonly world: RenderWorld
+  readonly camera: Camera
+  readonly time: number
+  readonly delta: number
+  readonly frame: number
+  readonly renderSize: readonly [number, number]
+  readonly outputSize: readonly [number, number]
+  /** False on the first frame and after a cut, a change of the output size or of the world, like
+   * `view.historyValid`. */
+  readonly historyValid: boolean
+  /** The pass that runs this operation, with the values its uniforms have now. Null while the
+   * module answers an input. */
+  readonly running: Readonly<{
+    pass: HostPass
+    uniforms: Readonly<Record<string, InputValue>>
+  }> | null
+  /** Private to one module and one view (or one world), and survives between frames. A lost
+   * device takes it along, because it may describe what was on the GPU. */
+  state<T>(scope: 'view' | 'world', create: () => T): T
+  input(id: Id): InputValue
+  resource(id: Id): Texture | Buffer
+  /** Changes when the storage of a resource was made anew and its contents are lost. Null when
+   * the plan has no such resource. A buffer that grows keeps its contents. */
+  generation(id: Id): number | null
+  /** Writes at once, or, with `later`, in the first frame that has upload budget left. `later`
+   * runs when all of the data was written. The data must not change until then. */
+  writeBuffer(id: Id, offset: number, data: ArrayBufferView, later?: () => void): void
+  writeTexture(
+    id: Id,
+    region: Readonly<{
+      x: number
+      y: number
+      layer?: number
+      mip?: number
+      width: number
+      height: number
+    }>,
+    data: ArrayBufferView,
+    later?: () => void,
+  ): void
+  /** Adds to a metric of this frame, e.g. `render.culling.visible`. */
+  measure(name: string, value: number): void
+  /** The latest delivery of a readback pass, with the frame it was made in. */
+  readback(to: Id): Readonly<{ frame: number; pixels: Pixels }> | null
+}
+
+export type TextureSize = Readonly<{ width: number; height: number; depth: number }>
+/** Trusted code that a document refers to by id. A document stays data; the host decides
+ * which operations it offers. */
+export type HostModule = Readonly<{
+  id: Id
+  /** Runs before scheduling, and once more before a new document or world takes effect, with
+   * fresh view state. Each id must be unique among the modules of a renderer. */
+  inputs?: Readonly<Record<Id, (context: HostContext) => InputValue>>
+  /** Answers inputs whose ids depend on the world or the document. */
+  input?: (id: Id, context: HostContext) => InputValue | undefined
+  /** Actual sizes of external textures. The document declares the largest. */
+  sizes?: Readonly<Record<Id, (context: HostContext) => TextureSize>>
+  operations?: Readonly<Record<Id, (context: HostContext) => void>>
+}>
+
+export type RendererOptions = Readonly<{
+  device: Device
+  /** Default: `sceneHost()` alone. */
+  modules?: readonly HostModule[]
+  /** Bytes that writes with `later` may take per frame. Default 16 MiB. */
+  uploadBudget?: number
+  /** Makes a new device after the old one was lost. Views are then rebuilt on it. Without it
+   * they throw `render.deviceLost`. */
+  recover?: (reason: string) => Promise<Device>
+}>
+export type ViewOptions = Readonly<{
+  id: string
+  world: RenderWorld
+  document: Document
+  camera: Camera
+  /** Output size in pixels. */
+  size: readonly [number, number]
+  /** Render size as a ratio of the output size. */
+  scale?: readonly [number, number]
+  /** Moves the camera within a pixel, for features that collect samples over time. Default: on
+   * when a program of the document reads `view.jitter`. */
+  jitter?: boolean
+  /** Gives every resource its own storage, so that `capture` can read all of them. */
+  retain?: boolean
+  /** Shows the view in a part of a canvas of this size, whose top left corner is at `x`, `y`.
+   * Views that are rendered in the same task then share the canvas, later ones on top. Default:
+   * the canvas takes the size of the view. */
+  place?: Readonly<{ x: number; y: number; canvas: readonly [number, number] }>
+  /** Most parts of cycles to run per frame, over all cycles. The first result of a cycle does not
+   * count, because its readers have nothing older to show. Default: no limit. */
+  cycleBudget?: number
+  /** Hears how far the pipelines of a document are, when it is compiled for the first time, for a
+   * change, a debug view or a new device. Until all are there the view draws what it drew before. */
+  progress?: (state: CompileProgress) => void
+}>
+/** Pipelines of a document that are ready to draw, out of all it needs. */
+export type CompileProgress = Readonly<{ done: number; total: number }>
+/** Everything a view needs, in one value. Tools load a file whose default export is one. */
+export type RenderScene = Readonly<{
+  document: Document
+  world: RenderWorld
+  camera: Camera
+  /** Output size in pixels. */
+  size?: readonly [number, number]
+  /** Render size as a ratio of the output size. */
+  scale?: readonly [number, number]
+  /** Default: `sceneHost()` alone. */
+  modules?: readonly HostModule[]
+  /** What is different in a frame, counted from 0. */
+  at?: (frame: number) => Readonly<{ world?: RenderWorld; camera?: Camera; cut?: boolean }>
+}>
+export type FrameInput = Readonly<{ time: number; delta: number; cut?: boolean }>
+
+export interface RenderView {
+  readonly id: string
+  readonly plan: Plan
+  /** Changes parts of the view. A new document is compiled first, and everything that came
+   * with it takes effect in one frame; until then the old picture stays. Without a document
+   * the change shows in the next frame. A world is shared by all views that show its id. */
+  update(change: Partial<Omit<ViewOptions, 'id'>>): Promise<void>
+  render(frame: FrameInput): void
+  /** Reads what a resource holds after the last frame. Fails when another resource has reused
+   * its storage since; see `ViewOptions.retain`. */
+  capture(resource: Id, options?: Readonly<{ mip?: number; layer?: number }>): Promise<Pixels>
+  /** Shows a debug view instead of the final image, or the final image for null. */
+  show(view: Id | null): Promise<void>
+  setLever(id: Id, value: number): void
+  inspect(): ViewReport
+  dispose(): void
+}
+export type ViewReport = Readonly<{
+  id: string
+  world: string
+  frame: number
+  renderSize: readonly [number, number]
+  outputSize: readonly [number, number]
+  /** What the last frame did with each pass, and why it was skipped. */
+  passes: readonly Readonly<{
+    pass: Id
+    feature: Id
+    state: 'ran' | 'part' | 'fresh' | 'disabled' | 'outOfRange'
+    cpu: number
+    gpu: number | null
+  }>[]
+  resources: readonly Readonly<{
+    id: Id
+    type: string
+    size: readonly number[]
+    mips?: number
+    format?: string
+    lifetime: string
+    /** Computed from the description. The API does not reveal real residency. */
+    estimatedBytes: number
+    producers: readonly Id[]
+    consumers: readonly Id[]
+    sharedWith: readonly Id[]
+  }>[]
+  timing: FrameTiming | null
+  metrics: Readonly<Record<string, number>>
+}>
+export interface Renderer {
+  readonly device: Device
+  /** Compiles a document and resolves when every pipeline of it is there. Nothing touches the canvas
+   * before the first `render` of the view, and no frame is ever drawn with a part of the document.
+   * Drivers of WebGL 2 finish some of the work in the first frame, so a page that hides its loading
+   * screen waits for `device.idle()` after it. */
+  view(options: ViewOptions): Promise<RenderView>
+  dispose(): void
+}

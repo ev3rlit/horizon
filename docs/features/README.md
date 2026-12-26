@@ -8,6 +8,7 @@
 | [컴파일 타임 역량 탐색](capability-discovery/README.md) | 공개 함수와 타입을 빌드할 때 자동으로 추출해 AI가 CLI에서 엔진의 역량을 조회하게 한다. [성공 기준과 단계](capability-discovery/development.ko.md) · [평가 계획](capability-discovery/evaluation.ko.md) · [제안서](capability-discovery/proposal.ko.md) |
 | [API Document와 가이드 조회](api-document/README.md) | **구현**. 함수뿐 아니라 메서드, 타입, 필드와 사용 가이드를 CLI에서 조회한다. 엔진 소스를 열지 않고 새 게임을 시작하게 한다. [제안서](api-document/proposal.ko.md) |
 | [Entity Modeling Language](entity-modeling-language/README.md) | **엔진 핵심 피처 설계안**. 스키마와 인스턴스를 분리하고 상태·관계·연산을 합성한다. [리팩토링 계획](entity-modeling-language/refactoring.ko.md) · [선언 예제와 완료 기준](entity-modeling-language/development.ko.md) · [Persistent 리팩토링 프롬프트](entity-modeling-language/prompt.ko.md) |
+| [Composable Operation](composable-operation/README.md) | **엔진 핵심 피처, M0–M5 구현**. 컬렉션·수치·능력치·지형 계산을 한 번 선언하고, 컴파일한 계획 하나를 여러 월드에서 따로 실행한다. [RFC](composable-operation/proposal.ko.md) · [검증](../../tests/operation.test.ts) |
 | [선언형 집계와 반응형 질의](aggregation/README.md) | **엔진 핵심 피처**. 엔티티·관계·레코드를 그룹별로 집계하고 그 결과를 다른 질의, 게임 규칙, UI에서 재사용한다. [Saltwake 적용 예제](../../examples/saltwake/game.ts) · [집계 검증](../../tests/composition-aggregation.test.ts) |
 | [메트릭 시스템](metrics/README.md) | **엔진 핵심 피처**. 확정된 게임 사건에서 퀘스트 진행도와 시간 구간별 DPS를 계산하고, 월드 복원과 화면 구독을 연결한다. [실행 예제](../../examples/metrics/headless.mjs) · [공개 API](metrics/api.ko.md) · [제안서](metrics/proposal.ko.md) |
 | [반응형 컨텍스트와 로컬라이징](reactive-context/README.md) | **엔진 핵심 피처**. 하나의 게임과 인벤토리에서 범위별 언어·테마·배율·음성·자막을 바꾼다. [실행 예제](../../examples/reactive-context/README.md) · [공개 API](reactive-context/api.ko.md) · [CLI와 편집기](reactive-context/tools.ko.md) · [측정 결과](reactive-context/measurements.ko.md) · [개발 프롬프트](reactive-context/prompt.ko.md) |
@@ -18,5 +19,6 @@
 | [공간형 게임 에디터](spatial-editor/README.md) | **핵심 개발 피처**. 무한 캔버스, 탭과 분할 화면에서 같은 도구를 합성한다. [첫 개발 과제](spatial-editor/development.ko.md)는 두 인스펙터로 한 월드를 편집하고 작업 공간을 복원하는 것이다. |
 | [데스크톱 통합과 Project Explorer](project-explorer/README.md) | **공간형 에디터 후속 피처**. [M1](project-explorer/development.ko.md)은 로컬 프로젝트 열기부터 YAML 원본 저장과 재시작 복원까지다. [Persistent 실행 프롬프트](project-explorer/prompt.ko.md) |
 | [선언형 캔버스 합성](composable-canvas/README.md) | **에디터 후속 피처**. 엔진 기본 캔버스를 사용자가 데이터로 편집하고 함수로 다시 합성한다. [설계](composable-canvas/design.ko.md) · [첫 개발 과제와 검증](composable-canvas/development.ko.md) · [패널 시스템부터 사용자 정의 패널 제작까지 · Persistent 프롬프트](composable-canvas/prompt.ko.md) · [개발 기록](composable-canvas/progress.ko.md) |
+| [렌더링](rendering/README.md) | **엔진 핵심 피처 · 개발 중**. 렌더링 기술을 선언하고 합성하고 교체하고 관측한다. 렌더 그래프부터 대규모 월드까지 P0–P4를 구현한다. [제안서](rendering/proposal.ko.md) |
 | [자연환경 TA](ta/README.md) | 지형, 표면, 식생, 대기, 렌더링의 구현 근거와 실험·검증 가이드 |
 | [게임 UI](ui/README.md) | **첫 단계 구현**. 씬과 독립적인 화면 흐름, 레이어, 바인딩, 입력과 좌표 투영을 합성한다. 현재 Saltwake의 주문과 도움말에 적용했다. [실행 규약](ui/design.ko.md) · [Saltwake와 React DOM·Tailwind CSS 검증 계획](ui/development.ko.md) |

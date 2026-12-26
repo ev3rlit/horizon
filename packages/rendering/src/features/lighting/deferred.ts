@@ -1,0 +1,101 @@
+import { debugView, pass, read, wgsl, write } from '../../ir/build'
+import { defineFeature, parameter } from '../../ir/feature'
+
+/** Half floats end at 65504, and infinity would spread through every filter after it. Both lighting
+ * passes together stay below it. */
+const limits = { direct: 48000, ambient: 16000 } as const
+
+/** Lights the G-buffer into `scene.color`. Everything else that matters arrives through slots and
+ * through the optional textures `lighting.shadow`, `.occlusion`, `.indirect` and `.reflection`, so
+ * features can be added or left out without a change here. It needs `lightingSlots`,
+ * `surfaceShading` and `surfaces`. */
+export const deferredLighting = defineFeature({
+  id: 'lighting.deferred',
+  category: 'lighting',
+  description: 'Lights the opaque surfaces with the sun, the lamps and the surroundings.',
+  parameters: {
+    direct: parameter.boolean(true, 'Light that arrives straight from the sun and the lamps.'),
+    ambient: parameter.boolean(true, 'Light of the sky and the surroundings.'),
+  },
+  build: ({ direct, ambient }) => [
+    ...(direct ? [directPass] : []),
+    ...(ambient ? [ambientPass] : []),
+    debugView('lighting', {
+      description: 'Light that surfaces reflect, after the exposure of the camera.',
+      resource: 'scene.color',
+      stage: 'lighting',
+      show: 'pow(saturate(value.rgb * view.exposure), vec3f(1.0 / 2.2))',
+    }),
+  ],
+})
+const target = write('scene.color', {
+  ...{ as: 'color', stage: 'lighting', mode: 'modify' },
+  ...{ blend: 'add', commutes: true },
+} as const)
+const directPass = pass.image('lighting.direct', {
+  description: 'Sun and lamps.',
+  reads: [
+    read('scene.depth', { as: 'depth' }),
+    read('lighting.shadow', { as: 'shadow', optional: true }),
+  ],
+  writes: [target],
+  program: {
+    uses: [
+      ...['frame.position', 'frame.facet', 'gbuffer.surface', 'lighting.surface', 'lighting.sun'],
+      ...['lighting.local', 'sun.visibility'],
+    ],
+    code: wgsl`
+      fn kernel(id: vec3u) -> Out {
+        let texel = vec2i(id.xy);
+        let d = textureLoad(depth, texel, 0);
+        if (d == 0.0) { return Out(vec4f(0.0)); }
+        let p = frame_position((vec2f(id.xy) + 0.5) / vec2f(u.target_size.xy), d);
+        let surface = gbuffer_load(texel);
+        let s = shading_surface(surface, -normalize(p));
+        let facet = frame_facet(texel, p, surface.normal);
+        var visible = 1.0;
+        if (has_shadow) {
+          let mask = textureLoad(shadow, texel, 0);
+          visible = mask.r * mask.g;
+        } else { visible = sun_visibility(p, facet); }
+        let sun = sun_reflected(s, p, visible);
+        let light = sun + local_light(s, p, facet, sun);
+        return Out(vec4f(min(light, vec3f(${limits.direct}.0)), 0.0));
+      }
+    `,
+  },
+})
+const ambientPass = pass.image('lighting.ambient', {
+  description: 'Sky, probes, bounced light and reflections.',
+  reads: [
+    read('scene.depth', { as: 'depth' }),
+    read('lighting.occlusion', { as: 'occlusion', optional: true }),
+    read('lighting.indirect', { as: 'indirect', optional: true }),
+    read('lighting.reflection', { as: 'reflection', optional: true }),
+  ],
+  writes: [target],
+  program: {
+    uses: ['frame.position', 'gbuffer.surface', 'lighting.surface', 'lighting.surroundings'],
+    code: wgsl`
+      fn kernel(id: vec3u) -> Out {
+        let texel = vec2i(id.xy);
+        let d = textureLoad(depth, texel, 0);
+        if (d == 0.0) { return Out(vec4f(0.0)); }
+        let p = frame_position((vec2f(id.xy) + 0.5) / vec2f(u.target_size.xy), d);
+        let surface = gbuffer_load(texel);
+        var around = Surroundings(surface.normal, surface.occlusion, vec4f(0.0), vec4f(0.0));
+        if (has_occlusion) {
+          let near = textureLoad(occlusion, texel, 0);
+          let open = near.rgb * 2.0 - 1.0;
+          if (dot(open, open) > 0.01) { around.open = normalize(open); }
+          // Both estimate the same thing at different scales, so they do not multiply.
+          around.visible = min(surface.occlusion, near.a);
+        }
+        if (has_indirect) { around.diffuse = textureLoad(indirect, texel, 0); }
+        if (has_reflection) { around.mirror = textureLoad(reflection, texel, 0); }
+        let light = ambient_reflected(shading_surface(surface, -normalize(p)), p, around);
+        return Out(vec4f(min(light, vec3f(${limits.ambient}.0)), 0.0));
+      }
+    `,
+  },
+})

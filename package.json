@@ -70,6 +70,7 @@
     "test:world-runtime:consumer": "npm run package:core && npm --prefix packages/cli run build && node tests/multi-world-consumer.mjs --browser",
     "build:world-runtime": "npm run build:core && tsc -p examples/multi-world-runtime && node examples/multi-world-runtime/build.mjs",
     "build:world-runtime:tools": "npm run build:world-runtime && npm --prefix packages/cli run build && npm --prefix packages/editor run build",
+    "demo:rendering": "vite examples/rendering/viewer",
     "demo:world-runtime": "npm run build:world-runtime:tools && npm run play:world-runtime",
     "demo:world-portals": "npm run build:world-runtime && node examples/multi-world-runtime/serve.mjs --portals",
     "demo:world-lab": "npm run build:world-runtime && node examples/multi-world-runtime/serve.mjs --lab",
@@ -243,6 +244,10 @@
     "./composition": {
       "types": "./dist/core/composition/index.d.ts",
       "import": "./dist/core/composition/index.js"
+    },
+    "./operation": {
+      "types": "./dist/core/operation/index.d.ts",
+      "import": "./dist/core/operation/index.js"
     },
     "./scenario": {
       "types": "./dist/core/scenario.d.ts",
