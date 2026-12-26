@@ -2,6 +2,43 @@
 
 `everlight-engine/modeling`에서 도형과 배치를 합성합니다. TypeScript로 만든 모델과 [JSON 스키마](../../schemas/model.schema.json)를 따르는 파일이 같은 컴파일러를 거칩니다. 모델 데이터에는 렌더러나 그래픽 장치가 필요 없습니다.
 
+## 편집할 모델 원본
+
+치수와 편집 순서를 보존할 때는 [`modeling.source` v1](../../schemas/modelSource.schema.json)을 씁니다. [장갑판 원본](../../features/procedural-modeling/armor.source.json)은 `plate`를 왼쪽 `port`와 오른쪽 `starboard`에 배치합니다. 왼쪽만 모따기하고 윗면을 좁힌 뒤 안쪽을 올립니다. 기존 `model3d` 파일은 아래의 `compileModel`로 계속 읽을 수 있습니다.
+
+저장소 루트에서 다음 명령으로 [수정 예제](../../../examples/procedural-modeling/edit.ts)를 실행합니다. 폭 8 m로 시작해 두 판을 10 m로 넓히고 왼쪽 돌출을 0.3 m로 낮췄다가 되돌립니다. 마지막 두 줄에 JSON과 YAML에서 복원한 같은 덮개 키가 나옵니다.
+
+```sh
+npm run build:core
+node --import tsx examples/procedural-modeling/edit.ts
+node --import tsx packages/cli/src/main.ts validate source -f docs/features/procedural-modeling/armor.source.json --json
+```
+
+실행 중인 편집기에서는 호출 ID와 현재 버전을 함께 보냅니다. 다음 코드는 저장소 루트에서 장갑판 원본을 열어 폭을 8 m로 바꿉니다.
+
+```ts
+import { readFileSync } from 'node:fs'
+import { inspectModel, openModelSession } from 'everlight-engine/modeling'
+
+const file = 'docs/features/procedural-modeling/armor.source.json'
+const opened = openModelSession(JSON.parse(readFileSync(file, 'utf8')))
+if (!opened.ok) throw Error(JSON.stringify(opened.error))
+const session = opened.value
+try {
+  const { source, revision } = session.read().plan
+  const next = session.edit({ document: source.id, revision, call: 'plate', field: 'width', value: 8 })
+  if (!next.ok) throw Error(JSON.stringify(next.error))
+  console.log(inspectModel(next.value).parts)
+} finally {
+  session.dispose()
+}
+```
+
+- `workshop.search('box width')`로 표준 호출과 입력 스키마를 찾습니다. 사용자 레시피는 `defineFeature`와 `modelDefinitions`로 등록하고 버전과 내용 ID를 고정합니다.
+- `compileModelSource`는 원본의 ID와 의존 관계를 검사합니다. `openModelSource`는 계산까지 마칩니다. 형상을 바꾼 뒤에는 해당 버전의 선택을 다시 구합니다. `session.undo(revision)`는 바로 전 원본을 새 버전으로 평가합니다. 실패한 변경은 마지막 정상 결과를 유지합니다.
+- 저장할 값은 `session.read().plan.source`입니다. 표시하려면 `materializeModel(parts, plan.revision)`으로 메시를 만들고 `pickModelFace`에 표시 버전과 인스턴스·삼각형 번호를 전달합니다. `inspectModel`의 부피는 로컬 좌표 기준입니다.
+- 에디터 선언 탭에서 **월드 사본 열기 또는 모델 원본 검사**로 JSON·YAML을 검사할 수 있습니다. 모델은 검사 전용입니다. [지원하는 편집과 재현 결과](../../features/procedural-modeling/progress.ko.md)를 참고하세요.
+
 ## 작은 탁상 조명
 
 ```ts
