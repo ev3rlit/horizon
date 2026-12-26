@@ -15,3 +15,15 @@ export {
 } from './compile.js'
 export * from './mesh.js'
 export { jitteredGrid, type Area, type Site } from './placement.js'
+export type { SolidPart, Solid, SolidFace, ElementKey, CornerUV } from './solid.js'
+export {
+  compileModelSource,
+  modelOptionPath,
+  modelDefinitions,
+  modelSourceSchema,
+  workshop,
+  type ModelSource,
+  type ModelDefinitions,
+  type ModelingPlan,
+  type ModelStep,
+} from './source.js'

@@ -1,0 +1,265 @@
+import { z } from 'zod'
+import { defineFeature, type FeatureSource } from '../composition/dsl.js'
+import { library } from '../composition/library.js'
+import { connectionSchema, checkConnection } from '../composition/ports.js'
+import { checkTree, freeze } from '../declarations.js'
+import { id } from '../identifier.js'
+import { documentSchema } from '../operation/normal.js'
+import { compile, type Plan } from '../operation/index.js'
+import { measureSchema } from '../units/index.js'
+import {
+  EngineFault,
+  asIssue,
+  attempt,
+  issue,
+  schemaIssue,
+  type Result,
+  type SourcePath,
+} from '../result.js'
+import type { ElementKey } from './solid.js'
+
+const versioned = z.string().regex(/^[A-Za-z][\w.-]*@[1-9]\d*$/)
+const options = z.strictObject({ id }).catchall(z.json())
+const call = z.strictObject({ use: versioned, options })
+/** The stored calls stay separate from their expansion and all evaluated geometry. */
+export const modelSourceSchema = z.strictObject({
+  kind: z.literal('modeling.source'),
+  version: z.literal(1),
+  id,
+  library: versioned,
+  unit: z.literal('m'),
+  angle: z.literal('rad'),
+  seed: z.int(),
+  program: z.strictObject({ version: z.literal(1), compose: z.array(call).min(1).max(1024) }),
+  outputs: z.array(id).min(1).max(1024),
+})
+export type ModelSource = z.infer<typeof modelSourceSchema>
+const vector = z.tuple([z.number(), z.number(), z.number()])
+const positive = z.number().positive()
+const length = z.union([positive, z.strictObject({ from: id, output: z.literal('value') })])
+const element: z.ZodType<ElementKey> = z.lazy(() => z.array(z.union([z.string(), element])).nonempty())
+const box = z.strictObject({ id, width: length, height: length, depth: length })
+const placement = z.strictObject({
+  id,
+  input: id,
+  position: vector,
+  rotation: vector.optional(),
+  scale: vector.optional(),
+})
+const facing = z.strictObject({
+  id,
+  input: id,
+  axis: vector,
+  space: z.enum(['local', 'world']),
+  minDot: z.number().min(-1).max(1),
+  expect: z.enum(['one', 'nonempty', 'many']),
+  pin: element.optional(),
+})
+const calculation = z.strictObject({
+  id,
+  operation: documentSchema,
+  bindings: z.record(id, z.union([z.number(), measureSchema])),
+})
+const port = connectionSchema.extend({ id, sample: z.number() })
+const primitives = {
+  'shape.box@1': box,
+  'part.place@1': placement,
+  'faces.facing@1': facing,
+  'length.operation@1': calculation,
+  'length.port@1': port,
+}
+type Steps = typeof primitives
+export type ModelStep = { [K in keyof Steps]: { use: K; options: z.infer<Steps[K]> } }[keyof Steps]
+type Recipe = FeatureSource & { declaration: z.ZodType }
+type Recorder = Parameters<ReturnType<typeof library>['expand']>[1]
+export type ModelDefinitions = Readonly<{
+  name: string
+  contentId: string
+  search: (text?: string) => readonly { use: string; input: object }[]
+  catalog: () => object
+  expand: (program: unknown, record?: Recorder) => readonly unknown[]
+}>
+
+/** Install trusted recipes next to the standard calls. A recipe emits ordinary calls with
+ * local IDs, naming its single public result with the caller's ID. Pin a new content ID on changes. */
+export function modelDefinitions(
+  name: string,
+  contentId: string,
+  recipes: Record<string, Recipe> = {},
+): ModelDefinitions {
+  versioned.parse(name)
+  z.string().min(1).parse(contentId)
+  const entries: Record<string, Recipe> = Object.fromEntries(
+    Object.entries(primitives).map(([use, schema]) => [
+      use,
+      defineFeature(schema, (options) => ({ use, options })),
+    ]),
+  )
+  for (const [use, recipe] of Object.entries(recipes)) {
+    versioned.parse(use)
+    if (Object.hasOwn(entries, use)) fail('duplicateFeature', [use])
+    entries[use] = recipe
+  }
+  const features = library(entries)
+  return Object.freeze({
+    name,
+    contentId,
+    search: features.search,
+    catalog: features.catalog,
+    expand: features.expand,
+  })
+}
+export const workshop = modelDefinitions('workshop@1', 'everlight.modeling/1')
+
+export function fail(code: string, path: SourcePath): never {
+  throw new EngineFault(issue('model.' + code, { kind: 'rejection', phase: 'compile', path }))
+}
+export function checked<T>(input: Result<T>): T {
+  if (!input.ok) throw new EngineFault(input.error)
+  return input.value
+}
+export function located<T>(prefix: SourcePath, fn: () => T): T {
+  try {
+    return fn()
+  } catch (error) {
+    if (error instanceof z.ZodError) throw new EngineFault(schemaIssue(error, prefix))
+    const fault = asIssue(error, 'compile', 'model.invalid')
+    throw new EngineFault(issue(fault.code, { ...fault, path: [...prefix, ...fault.path] }))
+  }
+}
+type LinkedCall = Readonly<{ step: ModelStep; path: SourcePath; calculation?: Plan }>
+export type ModelingPlan = Readonly<{
+  source: ModelSource
+  contentId: string
+  calls: readonly LinkedCall[]
+  revision: number
+}>
+
+/** Locate an authored argument by ID, including after a reorder. */
+export function modelOptionPath(plan: ModelingPlan, callId: string, field: string): SourcePath {
+  const index = plan.source.program.compose.findIndex((item) => item.options.id === callId)
+  if (index < 0) fail('missing', ['program', 'compose'])
+  return ['program', 'compose', index, 'options', field]
+}
+
+function link(source: ModelSource, definitions: ModelDefinitions) {
+  const raw = source.program.compose
+  const base = (i: number): SourcePath => ['program', 'compose', i, 'options']
+  const names = new Set<string>()
+  for (const [i, item] of raw.entries()) {
+    if (names.has(item.options.id)) fail('duplicate', [...base(i), 'id'])
+    names.add(item.options.id)
+  }
+  const origins: number[] = []
+  const expanded = located(['program'], () =>
+    definitions.expand(source.program, (call, part) => {
+      origins[part] = call
+    }),
+  )
+  if (expanded.length > 1024) fail('limit', ['program', 'compose'])
+  const byName = new Map<string, LinkedCall>()
+  const publicIds = new Set<string>()
+  const privateIds = new Map<number, Set<string>>()
+  // Scope the inner calls of a recipe before resolving even forward references.
+  const steps = expanded.map((value, k) => {
+    const i = origins[k],
+      parent = raw[i].options.id
+    const item = located(base(i), () => call.parse(value))
+    if (!Object.hasOwn(primitives, item.use)) fail('recipe', [...base(i)])
+    const use = item.use as keyof Steps
+    const step = located(
+      base(i),
+      () => ({ use, options: primitives[use].parse(item.options) }) as ModelStep,
+    )
+    if (step.options.id === parent) publicIds.add(parent)
+    else {
+      if (!privateIds.has(i)) privateIds.set(i, new Set())
+      privateIds.get(i)!.add(step.options.id)
+    }
+    return step
+  })
+  for (const [i, item] of raw.entries())
+    if (!publicIds.has(item.options.id)) fail('recipeOutput', base(i))
+  for (const [k, step] of steps.entries()) {
+    const i = origins[k],
+      path = base(i)
+    const scope = (key: string) => (privateIds.get(i)?.has(key) ? raw[i].options.id + '.' + key : key)
+    const o = step.options
+    o.id = scope(o.id)
+    if ('input' in o) o.input = scope(o.input)
+    if (step.use === 'shape.box@1')
+      for (const length of [step.options.width, step.options.height, step.options.depth]) {
+        if (typeof length !== 'number') length.from = scope(length.from)
+      }
+    if (byName.has(o.id)) fail('duplicate', [...path, 'id'])
+    let calculation: Plan | undefined
+    if (step.use === 'length.operation@1') {
+      const { operation, bindings } = step.options
+      const inputs = Object.fromEntries(Object.keys(bindings).map((name) => [name, z.number()]))
+      calculation = located([...path, 'operation'], () => checked(compile(operation, { inputs })))
+    }
+    if (step.use === 'length.port@1') {
+      const { source, target } = step.options
+      located(path, () => checked(checkConnection({ source, target })))
+      if (target.range.unit !== 'm') fail('unit', [...path, 'target', 'range', 'unit'])
+      if (target.space !== 'local') fail('space', [...path, 'target', 'space'])
+    }
+    byName.set(o.id, { step, path, ...(calculation && { calculation }) })
+  }
+  const calls: LinkedCall[] = []
+  const visiting = new Set<string>(),
+    seen = new Set<string>()
+  function visit(name: string, path: SourcePath): ModelStep {
+    const call = byName.get(name)
+    if (!call) fail('missing', path)
+    if (visiting.has(name)) fail('cycle', path)
+    const { step, path: p } = call
+    if (seen.has(name)) return step
+    visiting.add(name)
+    if ('input' in step.options) part(step.options.input, [...p, 'input'])
+    if (step.use === 'shape.box@1')
+      for (const field of ['width', 'height', 'depth'] as const) {
+        const length = step.options[field]
+        if (typeof length === 'number') continue
+        const value = visit(length.from, [...p, field, 'from'])
+        if (value.use !== 'length.operation@1' && value.use !== 'length.port@1')
+          fail('output', [...p, field, 'output'])
+      }
+    visiting.delete(name)
+    seen.add(name)
+    calls.push(call)
+    return step
+  }
+  function part(name: string, path: SourcePath) {
+    const step = visit(name, path)
+    if (step.use !== 'shape.box@1' && step.use !== 'part.place@1') fail('output', path)
+  }
+  for (const [name, call] of byName) visit(name, call.path)
+  const outputs = new Set<string>()
+  source.outputs.forEach((name, index) => {
+    part(name, ['outputs', index])
+    if (outputs.has(name)) fail('duplicateOutput', ['outputs', index])
+    outputs.add(name)
+  })
+  return calls
+}
+
+/** Check and link an immutable source plan without constructing vertices or opening a world. */
+export function compileModelSource(
+  input: unknown,
+  definitions: ModelDefinitions = workshop,
+  revision = 0,
+): Result<ModelingPlan> {
+  return attempt(
+    () => {
+      checkTree(input)
+      const source = modelSourceSchema.parse(input)
+      if (source.library !== definitions.name) fail('library', ['library'])
+      if (!Number.isSafeInteger(revision) || revision < 0) fail('revision', [])
+      const calls = link(source, definitions)
+      return freeze({ source, calls, contentId: definitions.contentId, revision })
+    },
+    'compile',
+    'model.invalid',
+  )
+}
