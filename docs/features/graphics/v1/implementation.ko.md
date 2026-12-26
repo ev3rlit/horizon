@@ -73,7 +73,7 @@ node --import tsx packages/cli/src/main.ts describe api opaqueHit,checkFrame,pla
 
 ## 04 실기 평가의 경계
 
-[04 실기 입력과 판정](measurement.ko.md)에 같은 조건으로 실행하는 방법을 정리했다.
+[04 결과와 선택 설정](results.ko.md)에서 실제 장치로 확인한 범위와 미달한 조건을 확인할 수 있다. [실기 입력과 판정](measurement.ko.md)에 같은 조건으로 실행하는 방법을 정리했다.
 
 기록 장치는 계획, 업로드, 명령, 실행 순서와 수명을 검증한다. 실제 드라이버의 셰이더 수락, 고스팅, 노출, GPU 시간, 점유 메모리에는 실기 결과가 필요하다. [AO와 직접광 픽셀 비교](../../../../packages/rendering/tests/gpu/lighting-visibility.test.ts)는 실기용으로 준비했다.
 
