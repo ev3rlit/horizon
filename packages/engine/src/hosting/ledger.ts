@@ -69,6 +69,14 @@ export class CommandLedger {
     return outcome
   }
 
+  /** Resolve an inbox slot against the sole copy of the validated request. */
+  pending(sequence: number): Readonly<Entry> {
+    const entry = this.entries.get(sequence)
+    if (this.halted || entry?.outcome.kind !== 'accepted')
+      throw new EngineFault(issue('hosting.commandOrder', { kind: 'invariant' }))
+    return entry
+  }
+
   /** Called in inbox order after the whole step has succeeded. */
   finish(sequence: number, outcome: CommandFinal): void {
     const entry = this.entries.get(sequence)

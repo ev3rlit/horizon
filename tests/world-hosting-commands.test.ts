@@ -547,3 +547,35 @@ for (const failAt of [0.02, 0.12, 0]) {
     },
   )
 }
+
+test('H1-C: forgetting a queued occupant frees history without reusing the slot or the identity', (t) => {
+  const { host, ada, step, state, outputs, pending } = shop(t, { history: 2, capacity: 2 })
+  const id = ada.scope.participantId
+  const old = buy(ada)
+  take(ada.exchange(old))
+  denied(host.forget(id), 'hosting.authority')
+  const next = take(host.join('left', 'Ada'))
+  const former = take(host.history(id))
+  take(host.forget(id))
+  denied(host.inspect(id), 'hosting.authority')
+  denied(former.exchange(lookup(former, old)), 'hosting.stale')
+  denied(next.exchange(lookup(next, old)), 'hosting.authority')
+  assert.equal(pending(), 1)
+
+  const q = buy(next, 1, 1)
+  take(next.exchange(q))
+  denied(next.exchange(buy(next, 2)), 'hosting.capacity')
+  assert.deepEqual(take(host.inspect(next.scope.participantId)).retained, [
+    { sequence: 1, order: 2, step: 1 },
+  ])
+  step()
+  assert.equal(pending(), 0)
+  assert.deepEqual(outputs, [[0, 'supplied', 1]])
+  assert.deepEqual(state(), [7, 16, 1])
+  const result = take(next.exchange(q))
+  assert.ok(result.kind === 'final' && result.status === 'applied')
+  const accepted = take(next.exchange(buy(next, 2)))
+  assert.ok(accepted.kind === 'accepted' && accepted.step === 2)
+  step()
+  assert.deepEqual(state(), [5, 8, 3])
+})

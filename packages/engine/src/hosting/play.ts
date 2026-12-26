@@ -27,7 +27,7 @@ type Participant = {
   disconnect?: () => void
 }
 
-type Entry = { participant: Participant; request: CommandRequest; step: number }
+type Slot = { participantId: string; sequence: number }
 type Exchange = (message: CommandRequest | CommandLookup) => CommandReply
 
 // A retained stale connection must release the ledger and host along with its writer.
@@ -86,13 +86,26 @@ export function commandRoom<T>(
   let next = 0
   let halted = false
   let draining = false
-  const candidates: Array<{ entry: Entry; finish: (point: CommandFinal['point']) => CommandFinal }> = []
-  const binding = bindWorldInputs<T, Entry>(live, handle, {
-    consume(entry, port, inputUs) {
-      const { participant: player, request, step } = entry
+  const candidates: Array<{
+    ledger: CommandLedger
+    sequence: number
+    finish: (point: CommandFinal['point']) => CommandFinal
+  }> = []
+  const binding = bindWorldInputs<T, Slot>(live, handle, {
+    consume({ participantId, sequence }, port, inputUs) {
+      // A forgotten occupant still consumes the FIFO slot. IDs are never reused,
+      // so even an undrained inbox need not keep the occupant or ledger alive.
+      const player = participants.get(participantId)
+      if (!player) return
+      const { ledger } = player
+      const {
+        request,
+        outcome: { step },
+      } = ledger.pending(sequence)
       if (player.retired || seats.get(player.seat) !== player) {
         candidates.push({
-          entry,
+          ledger,
+          sequence,
           finish: (point) => ({
             kind: 'final',
             step,
@@ -113,7 +126,8 @@ export function commandRoom<T>(
         throw new EngineFault(result.error)
       const outcome = publicOutcome(result, codes)
       candidates.push({
-        entry,
+        ledger,
+        sequence,
         finish: (point) => {
           const common = { kind: 'final' as const, step, inputUs, point }
           return outcome.ok
@@ -123,8 +137,7 @@ export function commandRoom<T>(
       })
     },
     commit(point) {
-      for (const { entry, finish } of candidates)
-        entry.participant.ledger.finish(entry.request.sequence, finish(point))
+      for (const { ledger, sequence, finish } of candidates) ledger.finish(sequence, finish(point))
       candidates.length = 0
     },
     fail() {
@@ -160,7 +173,10 @@ export function commandRoom<T>(
               request,
               step,
               () => actions.authorize(player.peer, request),
-              () => gate(() => binding.enqueue({ participant: player, request, step })),
+              () =>
+                gate(() =>
+                  binding.enqueue({ participantId: scope.participantId, sequence: request.sequence }),
+                ),
             )
       return freeze({
         version: 2 as const,
