@@ -3,6 +3,7 @@ import {
   above,
   add,
   attempt,
+  choose,
   defineFeatureResult,
   duration,
   emit,
@@ -15,7 +16,6 @@ import {
   guard,
   integerInput,
   issue,
-  multiply,
   ok,
   payload,
   ref,
@@ -56,13 +56,13 @@ function eligibility({ actor, target, cost }: Shot) {
 
 function resolve(id: string, strikes: Shot[]) {
   const hits = new Map<string, Expression>()
-  const selected = (s: Shot) => equals(payload(s.id), 1)
+  const selected = (s: Shot) => above(payload(s.id), 0)
   for (const s of strikes) {
-    const hit = multiply(payload(s.id), s.damage)
+    const hit = choose(selected(s), s.damage, 0)
     const prior = hits.get(s.target)
     hits.set(s.target, prior === undefined ? hit : add(prior, hit))
   }
-  const fields = strikes.map((s) => field(s.id, integerInput(0, 1)))
+  const fields = strikes.map((s) => field(s.id, integerInput(0, strikes.length)))
   return entity(
     id,
     strikes.map(({ id, target, ...values }) => relation(id, target, values)),
@@ -93,14 +93,24 @@ function resolve(id: string, strikes: Shot[]) {
               guard(above(amount, 0), damage(ref(target, 'health'), amount)),
             ),
           ),
-          sequence(strikes.map((s) => guard(selected(s), emit('contact', ref(s.target, 'health'))))),
+          // Rank zero skips a shot. Equal positive ranks preserve declaration
+          // order for local callers. A host assigns one rank per accepted seat.
+          sequence(
+            strikes.map((_, rank) =>
+              sequence(
+                strikes.map((s) =>
+                  guard(equals(payload(s.id), rank + 1), emit('contact', ref(s.target, 'health'))),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     ),
   )
 }
 
-/** Compose individually usable strikes and a named simultaneous resolution rule in stable action order.
+/** Compose individual strikes and a named simultaneous rule that emits contacts in ranked order.
  * Each strike has a distinct actor and a fixed target, and several strikes may hit the same target. */
 export const simultaneousStrikes = defineFeatureResult(group, ({ id, strikes }): Result<GamePart[]> => {
   const parts: GamePart[] = []
@@ -200,7 +210,7 @@ export function linkSimultaneous(game: GamePlan, id: string, events: readonly st
   )
   function run(port: GamePort, inputUs: number, hits: readonly Hit[]): Result<readonly Outcome[]> {
     return attempt(() => {
-      const active = new Set<string>()
+      const active = new Map<string, number>()
       const seen = new Set<string>()
       const view = { tick: inputUs, read: (field: Parameters<GamePort['read']>[0]) => port.read(field) }
       const decisions = hits.map((hit) => {
@@ -212,21 +222,20 @@ export function linkSimultaneous(game: GamePlan, id: string, events: readonly st
           if (!valid.ok) throw new EngineFault(valid.error)
           if (!valid.value) return err(issue(code, { kind: 'rejection', context: { committed: false } }))
         }
-        active.add(hit.event)
+        active.set(hit.event, active.size + 1)
       })
       const outputs = new Map<string, Output>()
       if (active.size) {
-        const selected = Array.from(targets.keys()).filter((name) => active.has(name))
         const values = Object.fromEntries(
-          Array.from(targets.keys(), (name) => [name, active.has(name) ? 1 : 0]),
+          Array.from(targets.keys(), (name) => [name, active.get(name) ?? 0]),
         )
         const result = port.trySend(id, values, id)
         if (!result.ok) throw new EngineFault(result.error)
         const contacts = result.value.filter(
           (output) => output.entity === id && output.name === 'contact',
         )
-        if (contacts.length !== selected.length) throw new EngineFault(issue('ability.outputs'))
-        selected.forEach((event, i) => outputs.set(event, contacts[i]))
+        if (contacts.length !== active.size) throw new EngineFault(issue('ability.outputs'))
+        active.forEach((rank, event) => outputs.set(event, contacts[rank - 1]))
       }
       return decisions.map((rejection, i) => rejection ?? ok([outputs.get(hits[i].event)!]))
     })

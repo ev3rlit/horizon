@@ -11,11 +11,11 @@ import { command, domainResult, integerInput } from '../../packages/engine/src/d
 import { combatant, simultaneousStrikes } from '../../packages/engine/src/gameplay'
 import { grant, network, replicate, serverOnly, type Network } from '../../packages/engine/src/network'
 
-export function duel(shielded = false): Network {
+export function duel(shielded = false, health = [4, 4]): Network {
   const shared = { cost: 3, damage: 6, cooldown: '250ms' }
   const game = domainResult(
-    combatant({ id: 'Ada', health: 4, energy: 7 }),
-    combatant({ id: 'Bo', health: 4, energy: 7, shielded }),
+    combatant({ id: 'Ada', health: health[0], energy: 7 }),
+    combatant({ id: 'Bo', health: health[1], energy: 7, shielded }),
     simultaneousStrikes({
       id: 'duelHit',
       strikes: [

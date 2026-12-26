@@ -14,8 +14,8 @@ function denied(result: Result<unknown>, code: string) {
   assert.equal(result.error.code, code, JSON.stringify(result.error))
 }
 
-function arena(source: 'manual' | 'virtual', shielded = false) {
-  const policy = duel(shielded)
+function arena(source: 'manual' | 'virtual', shielded = false, health?: number[]) {
+  const policy = duel(shielded, health)
   const rooms = hosting.roomFragment('duel', {
     version: 1,
     rooms: [
@@ -304,5 +304,78 @@ test('H2-C: replacing a held seat clears its movement, preserves cancellation an
     denied(west.control.decide({ number: 1, after: 6, rows: [] }), 'hosting.driver')
   } finally {
     take(manual.close())
+  }
+})
+
+test('H2-C · linking requires distinct seats and valid levels, no unresolved rule or alternate grant for a grouped event', () => {
+  const policy = duel()
+  const fire = policy.commands!.find((op) => op.id === 'fireAda')!
+  const def = {
+    id: 'match',
+    world: 'Duel',
+    owner: 'worldRuntime',
+    driver: { kind: 'manual', source: 'manual' },
+    publish: { replication: 'policy', after: 'step' },
+    recovery: 'volatile',
+    commands: { version: 2, boundary: 'beforeStep', history: 8 },
+  }
+  const action = { actions: ['fireAda', 'fireBo'], resolve: 'duelHit' }
+  const timing = { seats: ['left', 'right'], simultaneous: [action] }
+  const link = (policy: ReturnType<typeof duel>, input: unknown) =>
+    hosting.compileHosting(
+      hosting.roomFragment('rules', { version: 1, rooms: [{ ...def, timing: input }] }),
+      {
+        version: 1,
+        definitions: [{ id: 'Duel', game: policy.game, clock: { source: 'manual', hz: 120 } }],
+      },
+      { policy },
+    )
+  denied(link(policy, { ...timing, seats: ['left', 'left'] }), 'hosting.conflict')
+  denied(
+    link(policy, { ...timing, levels: [{ action: 'move', neutral: 2, holdSteps: 0 }] }),
+    'hosting.invalid',
+  )
+  denied(
+    link(policy, { ...timing, simultaneous: [{ ...action, resolve: 'absent' }] }),
+    'hosting.invalid',
+  )
+  const alias = {
+    ...policy,
+    commands: [...policy.commands!, { ...fire, id: 'another' }],
+    grants: [
+      ...policy.grants!,
+      { kind: 'grant' as const, peer: 'Ada', action: 'another', rejections: [] },
+    ],
+  }
+  denied(link(alias, timing), 'hosting.conflict')
+})
+test('H2-C · contacts follow seats even when strike declaration and arrival both put the other player first', () => {
+  const contacts: number[] = []
+  const group = take(
+    arena('virtual', false, [8, 10]).openGroup([entries[0]], {
+      onOutput: ({ output }) => {
+        if (output.name === 'contact') contacts.push(output.value)
+      },
+    }),
+  )
+  try {
+    const room = take(group.room('east'))
+    const bo = take(room.commands.join('left', 'Bo'))
+    const ada = take(room.commands.join('right', 'Ada'))
+    take(ada.exchange(submit(ada, 1, 'fireAda')))
+    take(bo.exchange(submit(bo, 1, 'fireBo')))
+    assert.deepEqual(take(group.sample({ source: 'virtual', seq: 1, atUs: 8333 })).failures, [])
+    assert.deepEqual(contacts, [2, 4])
+    const recorded = take(room.control.record()).steps[0]
+    assert.deepEqual(
+      recorded.applied.filter((a) => a.id.startsWith('fire')).map((a) => a.id),
+      ['fireBo', 'fireAda'],
+    )
+    assert.deepEqual(
+      recorded.outputs.map((o) => o.value),
+      [2, 4],
+    )
+  } finally {
+    take(group.close())
   }
 })

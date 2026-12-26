@@ -42,6 +42,11 @@ export function linkTiming(policy: Policy, path: SourcePath, game: GamePlan, net
     const ops = group.actions.map((name, j) => action(name, [...at, 'actions', j]))
     if ([...commands.values()].some((c) => grants.has(c.id) && c.event === group.resolve))
       rejectLink('unsupported', origin)
+    // A second name for a grouped event would enable a sequential attack
+    // that bypasses the shared pre-impact state.
+    for (const op of commands.values())
+      if (grants.has(op.id) && ops.some((grouped) => grouped.event === op.event && grouped.id !== op.id))
+        rejectLink('conflict', origin, undefined, { action: op.id })
     let resolve
     try {
       resolve = linkSimultaneous(

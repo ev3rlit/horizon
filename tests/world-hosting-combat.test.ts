@@ -107,7 +107,7 @@ test('H2-B: grouped and ordinary fire share the 30th and 31st step boundaries an
   assert.deepEqual(run(true), direct)
 })
 
-test('H2-C: aggregate shared damage before all contacts and publish in declaration order', () => {
+test('H2-C: aggregate shared damage before all contacts and publish in the supplied seat order', () => {
   for (const target of ['Tower', 'Bridge']) {
     const plan = range(target)
     const resolve = linkSimultaneous(plan, 'volley', ['fire', 'aim'])
@@ -115,13 +115,13 @@ test('H2-C: aggregate shared damage before all contacts and publish in declarati
     const sim = plan.create({ seed: 71, onEmit: (o) => contacts.push(o.value) })
     try {
       const result = take(resolve(sim, 0, [{ ...aim, target }, shoot]))
-      const expected = target === 'Tower' ? [1, 1] : [4, 6]
+      const expected = target === 'Tower' ? [1, 1] : [6, 4]
       assert.deepEqual(contacts, expected)
       assert.deepEqual(
         result.map((outcome) => take(outcome)[0].value),
-        [...expected].reverse(),
+        expected,
       )
-      assert.equal(sim.read(ref('Tower', 'health')), expected[0])
+      assert.equal(sim.read(ref('Tower', 'health')), expected[1])
       assert.deepEqual(status(sim, 'Ranger'), [4, 4, 250000])
       assert.deepEqual(status(sim, 'Scout'), [3, 1, 250000])
 
@@ -130,6 +130,47 @@ test('H2-C: aggregate shared damage before all contacts and publish in declarati
       denied(next[0], 'ability.resource')
       assert.equal(take(next[1])[0].value, 0)
       assert.deepEqual(status(sim, 'Scout'), [3, 1, 250000])
+    } finally {
+      sim.dispose()
+    }
+  }
+})
+
+test('H2-C: a full group uses rank only for output order and charges each actor exactly once', () => {
+  const shots = Array.from({ length: 32 }, (_, i) => ({
+    ...ranger,
+    id: 'shot' + i,
+    actor: 'Archer' + i,
+    target: i % 2 ? 'Bridge' : 'Tower',
+  }))
+  const ir = take(
+    gameResult(
+      combatant({ id: 'Tower', health: 100 }),
+      combatant({ id: 'Bridge', health: 98 }),
+      shots.map(({ actor }) => combatant({ id: actor, health: 7, energy: 7 })),
+      simultaneousStrikes({ id: 'volley', strikes: shots }),
+    ),
+  )
+  const plan = compileGame(JSON.parse(JSON.stringify(ir)))
+  const resolve = linkSimultaneous(
+    plan,
+    'volley',
+    shots.map((s) => s.id),
+  )
+  const hits = shots.map((s) => ({ event: s.id, target: s.target }))
+  for (const reverse of [false, true]) {
+    const contacts: number[] = []
+    const sim = plan.create({ onEmit: (o) => contacts.push(o.value) })
+    try {
+      const ordered = reverse ? [...hits].reverse() : hits
+      const expected = ordered.map((hit) => (hit.target === 'Bridge' ? 2 : 4))
+      const results = take(resolve(sim, 0, ordered))
+      assert.deepEqual(contacts, expected)
+      assert.deepEqual(
+        results.map((r) => take(r)[0].value),
+        expected,
+      )
+      for (const { actor } of shots) assert.deepEqual(status(sim, actor), [7, 4, 250000])
     } finally {
       sim.dispose()
     }
