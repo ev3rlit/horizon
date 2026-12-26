@@ -9,6 +9,7 @@ import {
   type ChangeSet,
   type ChangeSource,
   type ConnectionEvent,
+  type InitialReplay,
   type RowData,
   type RowId,
 } from './change-set.js'
@@ -29,6 +30,8 @@ export type IndexOptions = {
   omitMembers?: boolean
   fixedKeys?: boolean
   directRow?: boolean
+  shareInitial?: boolean
+  skipInitialFields?: boolean
   observe?: (
     event:
       | ConnectionEvent
@@ -314,6 +317,7 @@ export function materialize(
   plan = compileIndex(ir),
   // The caller may find a more precise reason for refusing a batch.
   refuse: (error: unknown, batch: ChangeSet) => unknown = (error) => error,
+  replay?: InitialReplay,
 ) {
   const {
     metrics,
@@ -430,7 +434,7 @@ export function materialize(
       }
     },
   }
-  const stop = connectChanges(
+  const { release: stop } = connectChanges(
     source,
     {
       ...participant,
@@ -442,7 +446,7 @@ export function materialize(
         }
       },
     },
-    observe,
+    { observe, replay },
   )
   return {
     get revision() {

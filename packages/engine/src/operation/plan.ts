@@ -58,6 +58,25 @@ function columnsOf(schema: z.ZodType | undefined) {
 }
 
 const plain = [z.ZodNumber, z.ZodString, z.ZodBoolean, z.ZodNull, z.ZodEnum, z.ZodLiteral]
+// Reuse the first connection's rows only for plain data. Custom checks,
+// coercions and transforms may call the host while validating the table.
+function replayable(schema: z.ZodType) {
+  if (!(schema instanceof z.ZodArray) || schema.def.checks?.length) return false
+  const row = schema.element
+  return (
+    row instanceof z.ZodObject &&
+    !row.def.checks?.length &&
+    (!row.def.catchall || row.def.catchall instanceof z.ZodNever) &&
+    Object.values(row.shape).every(
+      (field) =>
+        field instanceof z.ZodType &&
+        plain.some((kind) => field instanceof kind) &&
+        !field.def.checks?.length &&
+        !('coerce' in field.def && field.def.coerce),
+    )
+  )
+}
+
 /** Whether parsing alone guarantees detached JSON data. A schema that lets
  * unknown values through needs a separate walk over the whole input. */
 function describesAll(schema: unknown): boolean {
@@ -216,7 +235,13 @@ function link<T, I extends Inputs>(
       opening: inspect?.opening,
       projectRow: (node) => rowProjection(node, schemas[slot]),
     })
-    return { query, index }
+    const initial =
+      inspect?.opening?.shareInitial === false || !replayable(schemas[slot])
+        ? 'separate'
+        : inspect?.opening?.skipInitialFields === false
+          ? 'share'
+          : 'rows'
+    return { query, index, initial } as const
   }
   function index(slot: string) {
     let found = indexes.get(slot)

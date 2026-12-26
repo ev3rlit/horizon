@@ -30,9 +30,11 @@ assert.ok(['cold', 'warm', 'heap', 'alloc'].includes(mode))
 const switches = {
   base: {},
   current: {},
-  reference: { omitMembers: false, fixedKeys: false },
-  ranks: { fixedKeys: false },
-  keys: { directRow: false },
+  reference: { omitMembers: false, fixedKeys: false, shareInitial: false },
+  ranks: { fixedKeys: false, shareInitial: false },
+  keys: { directRow: false, shareInitial: false },
+  row: { shareInitial: false },
+  list: { skipInitialFields: false },
 }
 for (const variant of variants) assert.ok(Object.hasOwn(switches, variant), variant)
 if (variants.includes('base'))

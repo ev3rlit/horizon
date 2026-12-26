@@ -56,7 +56,11 @@ type Linked = {
   described: ReadonlySet<string>
   main: Link
   reference: () => Link
-  index: (slot: string) => { query: Pipeline; index: ReturnType<typeof compileIndex> }
+  index: (slot: string) => {
+    query: Pipeline
+    index: ReturnType<typeof compileIndex>
+    initial: 'separate' | 'share' | 'rows'
+  }
   eligibility: (slot: string) => Eligibility
 }
 
@@ -203,30 +207,35 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
     // or a failed evaluation therefore leaves the table and all results alone.
     const idle = { install() {}, notify() {} }
     if (choice.eligible) {
-      const { query, index } = plan.index(slot)
+      const { query, index, initial: strategy } = plan.index(slot)
       observe = index.observe
       for (const name of names) if (name !== slot) parse(name)
-      releases.push(
-        connectChanges(
-          table,
-          {
-            close,
-            prepare({ changes }) {
-              for (const { id, after } of changes) if (after) checkRow(after.row, id)
-              return idle
-            },
+      const { initial, release } = connectChanges(
+        table,
+        {
+          close,
+          prepare({ changes }) {
+            for (const { id, after } of changes) if (after) checkRow(after.row, id)
+            return idle
           },
-          observe,
-        ),
+        },
+        { observe, rowsOnly: strategy === 'rows' },
       )
-      const view = materialize(query, table, index, (error, batch) => {
-        try {
-          evaluate(resolve(batch))
-          return error
-        } catch (precise) {
-          return precise
-        }
-      })
+      releases.push(release)
+      const view = materialize(
+        query,
+        table,
+        index,
+        (error, batch) => {
+          try {
+            evaluate(resolve(batch))
+            return error
+          } catch (precise) {
+            return precise
+          }
+        },
+        strategy === 'separate' ? undefined : initial,
+      )
       incremental = view
       releases.push(view.dispose)
       view.subscribe(publish)
@@ -243,7 +252,7 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
               notify: publish,
             }
           },
-        }),
+        }).release,
       )
     }
   }

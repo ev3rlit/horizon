@@ -24,7 +24,7 @@ const living = c.filter(fleet, compare.above(hp, 0))
 const report = fields({ n: c.count(living), total: c.sum(living, hp), max: c.max(living, hp) })
 const ship = (id: number, hp: number) => ({ id, hp, lane: 'north' })
 type Opening = NonNullable<Inspection['opening']>
-const reference: Opening = { omitMembers: false, fixedKeys: false }
+const reference: Opening = { omitMembers: false, fixedKeys: false, shareInitial: false }
 function inspect(expr: Declaration, settings: Opening) {
   const work: Record<string, number> = {}
   const opening: Opening = {
@@ -49,6 +49,7 @@ test('initial replay counts validated rows, emitted contributions and membership
   assert.deepEqual(work, {
     connect: 2,
     'initial-list': 2,
+    'initial-fields': 2,
     validate: 3,
     project: 3,
     singleton: 3,
@@ -73,53 +74,65 @@ test('initial replay counts validated rows, emitted contributions and membership
   table.dispose()
 })
 
-test('commits before the first read, refusal, listeners and release agree with snapshots', () => {
-  const table = rows.track([ship(2, 12), ship(3, 4)])
-  const { plan } = inspect(report, reference)
-  const session = value(plan.open({ inputs: { fleet: table } }))
-  table.commit([{ id: 2, patch: { hp: 0 } }])
-  const expected = { n: 1, total: 4, max: 4 }
-  const events: unknown[] = []
-  session.subscribe((now, previous) => events.push({ now, previous, revision: table.revision }))
-  assert.deepEqual(session.read(), expected)
-  assert.deepEqual(events, [])
-  assert.throws(() => table.commit([{ id: 2, patch: { lane: 17 } }]))
-  assert.equal(table.revision, 1)
-  assert.deepEqual(events, [])
-  table.commit([{ remove: 2 }, { insert: ship(2, 4) }])
-  const next = value(execute(plan, { inputs: { fleet: [ship(3, 4), ship(2, 4)] } }))
-  assert.deepEqual(next, { n: 2, total: 8, max: 4 })
-  assert.deepEqual(events, [{ now: next, previous: expected, revision: 2 }])
-  session.dispose()
-  table.commit([{ remove: 2 }])
-  assert.equal(events.length, 1)
-  table.dispose()
-})
-
-test('validation completes before evaluation and a failed initial aggregate leaves no participant', () => {
-  const huge = Number.MAX_VALUE
-  const { plan, work } = inspect(report, reference)
-  const table = rows.track([ship(9, huge), ship(8, huge), { ...ship(7, 0), lane: 7 }])
-  const open = () => plan.open({ inputs: { fleet: table } })
-  const invalid = problem(open())
-  assert.deepEqual(invalid.path, ['inputs', 'fleet', 7, 'lane'])
-  assert.equal(work.project, undefined)
-  table.commit([{ id: 7, patch: { lane: 'south' } }])
-  const overflow = problem(open())
-  const snapshot = problem(
-    execute(plan, { inputs: { fleet: [ship(9, huge), ship(8, huge), ship(7, 0)] } }),
+for (const [name, settings] of [
+  ['reference', reference],
+  ['optimized', {}],
+] as const) {
+  test(
+    name + ' commits before the first read, refusal, listeners and release agree with snapshots',
+    () => {
+      const table = rows.track([ship(2, 12), ship(3, 4)])
+      const { plan } = inspect(report, settings)
+      const session = value(plan.open({ inputs: { fleet: table } }))
+      table.commit([{ id: 2, patch: { hp: 0 } }])
+      const expected = { n: 1, total: 4, max: 4 }
+      const events: unknown[] = []
+      session.subscribe((now, previous) => events.push({ now, previous, revision: table.revision }))
+      assert.deepEqual(session.read(), expected)
+      assert.deepEqual(events, [])
+      assert.throws(() => table.commit([{ id: 2, patch: { lane: 17 } }]))
+      assert.equal(table.revision, 1)
+      assert.deepEqual(events, [])
+      table.commit([{ remove: 2 }, { insert: ship(2, 4) }])
+      const next = value(execute(plan, { inputs: { fleet: [ship(3, 4), ship(2, 4)] } }))
+      assert.deepEqual(next, { n: 2, total: 8, max: 4 })
+      assert.deepEqual(events, [{ now: next, previous: expected, revision: 2 }])
+      session.dispose()
+      table.commit([{ remove: 2 }])
+      assert.equal(events.length, 1)
+      table.dispose()
+    },
   )
-  assert.deepEqual(overflow.path, snapshot.path)
-  assert.equal(overflow.code, snapshot.code)
-  const failed = { ...work }
-  table.commit([{ id: 8, patch: { hp: 'invalid' } }])
-  assert.deepEqual(work, failed)
-  table.commit([{ id: 8, patch: { hp: 0 } }])
-  const session = value(open())
-  assert.deepEqual(session.read(), { n: 1, total: huge, max: huge })
-  table.dispose()
-  assert.throws(() => session.read())
-})
+
+  test(
+    name +
+      ' validation completes before evaluation and a failed initial aggregate leaves no participant',
+    () => {
+      const huge = Number.MAX_VALUE
+      const { plan, work } = inspect(report, settings)
+      const table = rows.track([ship(9, huge), ship(8, huge), { ...ship(7, 0), lane: 7 }])
+      const open = () => plan.open({ inputs: { fleet: table } })
+      const invalid = problem(open())
+      assert.deepEqual(invalid.path, ['inputs', 'fleet', 7, 'lane'])
+      assert.equal(work.project, undefined)
+      table.commit([{ id: 7, patch: { lane: 'south' } }])
+      const overflow = problem(open())
+      const snapshot = problem(
+        execute(plan, { inputs: { fleet: [ship(9, huge), ship(8, huge), ship(7, 0)] } }),
+      )
+      assert.deepEqual(overflow.path, snapshot.path)
+      assert.equal(overflow.code, snapshot.code)
+      const failed = { ...work }
+      table.commit([{ id: 8, patch: { hp: 'invalid' } }])
+      assert.deepEqual(work, failed)
+      table.commit([{ id: 8, patch: { hp: 0 } }])
+      const session = value(open())
+      assert.deepEqual(session.read(), { n: 1, total: huge, max: huge })
+      table.dispose()
+      assert.throws(() => session.read())
+    },
+  )
+}
 
 test('a whole aggregate needs no member tree even when extrema tie and distinct changes order', () => {
   const table = rows.track([ship(1, 9), ship(2, 3), ship(3, 9)])
@@ -282,4 +295,84 @@ test('a refined numeric column keeps the general projection even when its value 
   assert.throws(() => table.commit([{ id: 1, patch: { hp: -1 } }]))
   assert.equal(live.read(), 5)
   table.dispose()
+})
+
+test('an initial list is local to one open, with independent sessions, worlds and subscriptions', () => {
+  const a = rows.track([ship(1, 12), ship(2, 0)])
+  const b = rows.track([ship(1, 7)])
+  const { plan, work } = inspect(report, {})
+  const events: unknown[] = []
+  a.subscribe((event) => events.push(event.changes.map((c) => c.fields)))
+  const open = (fleet: typeof a) => value(plan.open({ inputs: { fleet } }))
+  const first = open(a)
+  const second = open(a)
+  const other = open(b)
+  assert.deepEqual(work, { connect: 6, 'initial-list': 3, validate: 5, project: 5, contribute: 3 })
+  assert.deepEqual(events, [])
+  assert.equal(first.statistics().scanned, 2)
+  assert.deepEqual(first.read(), second.read())
+  assert.deepEqual(other.read(), { n: 1, total: 7, max: 7 })
+  first.dispose()
+  a.commit([{ id: 2, patch: { lane: 'west' } }])
+  assert.equal(work.validate, 6)
+  assert.equal(work.project, 5)
+  a.commit([{ id: 1, patch: { hp: 9 } }])
+  assert.equal(work.validate, 7)
+  assert.equal(work.project, 6)
+  assert.deepEqual(events, [[['lane']], [['hp']]])
+  assert.deepEqual(second.read(), { n: 1, total: 9, max: 9 })
+  assert.deepEqual(other.read(), { n: 1, total: 7, max: 7 })
+  a.dispose()
+  assert.throws(() => second.read())
+  b.commit([{ remove: 1 }])
+  assert.deepEqual(other.read(), { n: 0, total: 0, max: null })
+  b.dispose()
+})
+
+test('a revision change between connections forces a fresh replay, and inactive tables cannot be reused', () => {
+  for (const edit of ['change', 'dispose'] as const) {
+    const table = rows.track([ship(1, 12)])
+    const stages: string[] = []
+    const opening: Opening = {
+      observe(stage) {
+        stages.push(stage)
+        if (stage !== 'validate' || table.revision !== 0) return
+        if (edit === 'dispose') table.dispose()
+        else table.commit([{ id: 1, patch: { hp: 3 } }])
+      },
+    }
+    const options = { inputs: schemas, [diagnostics]: { opening } }
+    const plan = value(compile(report, options))
+    const result = plan.open({ inputs: { fleet: table } })
+    if (edit === 'dispose') {
+      assert.match(problem(result).message ?? '', /Inactive change source/)
+      assert.equal(stages.includes('project'), false)
+    } else {
+      assert.deepEqual(value(result).read(), { n: 1, total: 3, max: 3 })
+      assert.equal(stages.filter((s) => s === 'initial-list').length, 2)
+      assert.equal(table.revision, 1)
+      table.dispose()
+    }
+  }
+})
+
+test('custom schema checks use independent replays, including a reentrant edit', () => {
+  for (const reenter of [false, true]) {
+    const table = rows.track([ship(1, 12)])
+    const stages: string[] = []
+    const schema = schemas.fleet.element.refine(() => {
+      if (reenter && table.revision === 0) table.commit([{ id: 1, patch: { hp: 6 } }])
+      return true
+    })
+    const options = {
+      inputs: { fleet: z.array(schema) },
+      [diagnostics]: { opening: { observe: (stage: string) => stages.push(stage) } },
+    }
+    const plan = value(compile(c.sum(fleet, hp), options))
+    const s = value(plan.open({ inputs: { fleet: table } }))
+    assert.equal(s.read(), reenter ? 6 : 12)
+    assert.equal(stages.filter((s) => s === 'initial-list').length, 2)
+    assert.equal(stages.filter((s) => s === 'validate').length, 1)
+    table.dispose()
+  }
 })
