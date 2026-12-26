@@ -162,6 +162,54 @@ function checkLight(reads: NonNullable<ViewReport['execution']['reads']>) {
 }
 
 for (const compute of [true, false]) {
+  test(`lit bounds follow the updated layers, compute ${compute}`, async () => {
+    const device = createRecordingDevice({ compute })
+    const renderer = createRenderer({ device, modules })
+    try {
+      const document = scene(f.terrainSlots(), skyLighting({ litBounds: true }), ambientOcclusion())
+      const plan = compilePlan(document, device.capabilities)
+      const ordinary = compilePlan(weather, device.capabilities)
+      for (const id of ['shadow.peaks', 'shadow.farPeaks']) {
+        assert.ok(!ordinary.resources.some(({ resource }) => resource.id === id))
+        const map = plan.resources.find(({ resource }) => resource.id === id)!
+        assert.deepEqual(map.writers, [id + '0', id + '1'])
+        assert.equal(map.resource.lifetime.kind, 'persistent')
+        assert.ok(map.readers.includes('volume.march'))
+        assert.ok(map.readers.includes('shadow.sun'))
+      }
+      const view = await renderer.view({
+        id: 'bounds',
+        document,
+        world,
+        camera,
+        size: [160, 90],
+        cycleOrder: 'dependency',
+        cycleBudget: 6,
+      })
+      for (const step of [0, 1, 2]) {
+        if (step === 2) await view.update({ world: { ...world, revision: 2, instances: [] } })
+        view.render({ time: step / 60, delta: step ? 1 / 60 : 0 })
+        const report = view.inspect()
+        const ran = report.passes.filter((row) => row.state === 'ran').map((row) => row.pass)
+        const count = report.metrics['render.shadow.cascades.drawn']
+        assert.equal(count > 0, step !== 1)
+        for (const prefix of ['shadow.peaks', 'shadow.farPeaks'])
+          assert.equal(ran.filter((id) => id.startsWith(prefix)).length, count)
+        for (const layer of [0, 1]) {
+          const copied = ran.indexOf('shadow.cascade' + layer + '.copy')
+          const fine = ran.indexOf('shadow.peaks' + layer)
+          const coarse = ran.indexOf('shadow.farPeaks' + layer)
+          if (copied < 0) assert.deepEqual([fine, coarse], [-1, -1])
+          else assert.ok(copied < fine && fine < coarse && coarse < ran.indexOf('volume.march'))
+        }
+      }
+    } finally {
+      renderer.dispose()
+      assert.deepEqual(device.live, [])
+      device.dispose()
+    }
+  })
+
   test(`the visibility regression scene records both probes, compute ${compute}`, async () => {
     const device = createRecordingDevice({ compute })
     const renderer = createRenderer({ device, modules: visibility.modules })

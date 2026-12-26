@@ -15,6 +15,7 @@ export const skyLightingSchema = z.strictObject({
   environmentHz: z.number().positive().max(60).optional(),
   cascades: z.number().int().min(1).max(6).optional(),
   resolution: z.literal(cascadedShadows.parameters.resolution.choices).optional(),
+  litBounds: z.boolean().optional(),
 })
 export type SkyOptions = Readonly<z.infer<typeof skyLightingSchema>>
 
@@ -40,6 +41,7 @@ export function skyLighting(options: SkyOptions = {}): Document {
     environmentHz = 2,
     cascades = 2,
     resolution = 512,
+    litBounds = false,
   } = checked.data
   return define(
     'sky.lighting',
@@ -51,7 +53,7 @@ export function skyLighting(options: SkyOptions = {}): Document {
     cloudDome(),
     imageBasedLighting({ rate: environmentHz }),
     skyComposite(),
-    cascadedShadows({ count: cascades, resolution }),
+    cascadedShadows({ count: cascades, resolution, litBounds }),
     contactShadows(),
     shadowMask(),
     groundFog(),
