@@ -8,7 +8,7 @@
 
 ## 시작 순서
 
-**[2회차 Ultra 구현](progress.ko.md#2회차-ultra)을 마쳤다. 다음은 [3회차 Persistent의 P2 실기 검증](prompt.ko.md#3회차-persistent)이다.** [복도 재생과 실기 인계](p2-replay.ko.md)에서 원본과 CPU 기준을 확인한다. [P3 전체 계산 비교기](p3-replay.ko.md)는 4회차에서 부분 계산과 대조한다.
+**[3회차 Persistent의 P2 실기 검증](progress.ko.md#3회차-persistent)을 마쳤다. 다음은 [4회차 Ultra](prompt.ko.md#4회차-ultra)다.** [실기 원자료](p2-replay.ko.md#실기-원자료-확인하기)로 256개 표본을 독립 검산한다. [P3 전체 계산 비교기](p3-replay.ko.md)는 부분 계산과 대조한다.
 
 - **P0~P4**는 기능 범위다. [P0 원본과 조회](#p0-원본과-조회)와 [P1 형상 변경과 조립](#p1-형상-변경과-조립)은 첫 구현과 검증을 마쳤다. [P2 디테일과 표면](#p2-디테일과-표면), [P3 제작과 배포](#p3-제작과-배포), [P4 고급 형상](#p4-고급-형상)은 아래 순서로 진행한다.
 - **01~05**는 분석·결정·구현·실험·교차 검증의 역할이다. 예를 들어 `P2-04`는 P2 실기 측정, `P2-A`는 구역 배치 시험이다. 기존 시험 ID와 관측 결과를 유지한다.
@@ -35,14 +35,19 @@
 | --- | --- |
 | [P2~P4 공통 원본과 주소](model-contract.ko.md) | 원본 v1 유지, 면 속성·반복 배치의 두 연결, 선택 소유자와 변환 대응, 손실. [같은 화면 번호에서 다른 부품이 선택되는 반례](verification/contract-identity.test.mts) |
 | [P2-A~D 배치와 표면](p2-design.ko.md) | [시드별 후보와 경계 우선순위](verification/p2-selection.test.mts), [코너·투영 누락과 관통부](verification/p2-transfer.test.mts) |
-| [B03 고정 표본](p2-sampling.ko.md) | [기대값 256행](verification/p2-reference.mts)과 [CPU 검산](verification/p2-samples.test.mts). 실제 두 API의 출력은 3회차에 확인한다. |
+| [B03 고정 표본](p2-sampling.ko.md) | [기대값 256행](verification/p2-reference.mts)과 [CPU 검산](verification/p2-samples.test.mts). [두 API의 실기 결과](progress.ko.md#p2-04-실기-결과). |
 | [P3-A·C·D 게시·취소·편집](p3-publication.ko.md) | [게시 9건](p3-publication.ko.md#아홉-가지-판정)과 [전체 값·선택·편집 충돌](verification/p3-publication.test.mts) |
 | [P3-B·E 재사용과 배포](p3-comparison.ko.md) | [B04·B05 편집 60행](verification/p3-reference.mts), [돌출과 간섭](verification/p3-comparison.test.mts), LOD 재선택·GLB 왕복 및 비용 판정 |
 
 ### 2회차 구현
 
-- [P2-A~D](p2-replay.ko.md)에서 원본 v1을 유지한 채 `workshop@2`로 면 속성과 반복 배치를 연결했다. [B03의 두 시드·자세·예산](verification/p2/frames.jsonl)과 [표본별 CPU 값](verification/p2/cpu.jsonl)을 저장했다. 실기 사용량은 0/4다.
+- [P2-A~D](p2-replay.ko.md)에서 원본 v1을 유지한 채 `workshop@2`로 면 속성과 반복 배치를 연결했다. [B03의 두 시드·자세·예산](verification/p2/frames.jsonl)과 [표본별 CPU 값](verification/p2/cpu.jsonl)을 저장했다. 2회차 종료 시점의 실기 사용량은 0/4회였다.
 - [P3 전체 계산과 비교기](p3-replay.ko.md)는 60개 편집의 재생, 게시 9건과 오래된 값 두 건의 검출을 확인했다. 4회차가 부분 계산·편집기·LOD·GLB를 연결하고 7회차가 120쌍을 측정한다.
+
+### 3회차 실기 검증
+
+- [복도 본체 재사용](progress.ko.md#p2-04-개선안-채택)으로 높은 예산에서 장면당 배치 계산은 69회에서 37회로 줄었다. 편집 가능한 원본과 표시 결과가 유지됐다.
+- [WebGL 2·WebGPU 원자료와 화면](progress.ko.md#p2-04-실기-결과)에서 시드 42·43의 표본 256개가 모두 통과했다. 4/4회를 사용했다. 다음 회차에는 P2-04를 재실행하지 않는다.
 
 ### 회차 사이의 의존성
 
