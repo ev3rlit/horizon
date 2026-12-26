@@ -15,4 +15,6 @@ export function profile(name: string | undefined) {
     }
   throw Error('Unknown hardware profile ' + name)
 }
-export const driver = profile(process.argv.slice(2).find((v) => v.startsWith('--')))
+const args = process.argv.slice(2)
+export const diagnostic = args.includes('--diagnostic')
+export const driver = profile(args.find((v) => v.startsWith('--') && v !== '--diagnostic'))

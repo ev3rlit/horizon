@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { load, digest } from './freeze'
-import { driver } from './profile'
+import { driver, diagnostic } from './profile'
 import { ready } from './gates'
 import { session } from './session'
 import { limits } from './guard'
@@ -137,7 +137,10 @@ export async function series(
   const height = heights.find((v) => String(v) === where)
   if (!height || (height < 720 && which === 'cost')) throw Error('Invalid resolution')
   const data = load(height)
-  ready(api, data.input)
+  const qualified = ready(api, data.input)
+  if (diagnostic && (height > 720 || version !== 'baseline'))
+    throw Error('Diagnostics stop at the baseline at 720p')
+  if (!qualified) console.warn('No performance decision on this path')
   const chosen = modes.filter((m) => only === undefined || only === 'all' || m === only)
   if (!chosen.length) throw Error('Invalid mode')
   const names = which === 'cost' ? ['cost1', 'cost2', 'cost3', 'cost4', 'cost5'] : ['capture']
@@ -181,7 +184,8 @@ export async function series(
           'err',
           value.metrics.revealed.p95,
         )
-      if (!value.pass) throw Error('Acceptance failed ' + path)
+      if (!value.pass && !(diagnostic && value.kind === 'cost' && value.rates.pass))
+        throw Error('Acceptance failed ' + path)
     }
   }
 }
