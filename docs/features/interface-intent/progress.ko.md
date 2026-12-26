@@ -583,3 +583,22 @@ node --test tests/interface-p2-{measurement,baseline,decision}.test.mjs
 **최초 불일치와 한계.** 기준 한 세트에서 오류·누락·동작 불일치는 없었다. 제품 변경, 추가 기준 측정과 04B 변경안 실험은 하지 않았다. 엔진 `Screen`과 로컬 프로세스를 사용했다. 실기기 접근성, 브라우저, 외부 로그인·결제·전송은 측정하지 않았다.
 
 **다음 블록은 [P2 04B Persistent](prompt.ko.md#p2-04b-persistent)다.** 마지막 결과와 조건을 지킨 최선의 결과는 이 한 세트로 같다. K=0, 시도 0/3, 연속 미달 0/2, 미달 조건 없음. [판정 기준](development.ko.md#p2-04b-판정-기준)에 따라 위 원자료와 기능을 확인한 뒤 변경안 0개로 종료한다. 측정 구간 단축이나 별도의 CLI 최적화는 이 실험에서 시도하지 않는다.
+
+## P2 04B 재검증 결과
+
+### 기준 원자료와 제품 일치 확인
+
+**2026-12-26 · Persistent.** 기존 `feat/interface-intent`의 `3d0389fd`에서 시작했다. [04A의 다섯 원자료](#시간과-검산)를 먼저 검산했다. [기준 한 세트](../../measurements/interface-intent/p2-04a/)의 예열 50표본과 본측정 500표본은 그대로 보존했다. 새 시간 표본은 수집하지 않았다.
+
+| 판정 항목 | 기준과 대조한 결과 |
+| --- | --- |
+| 공개 값 구성 | 8,000건 모두 권한을 검사했다. Ada·Bo의 0판과 1판에서 각 500회, 합계 2,000회 구성했다. 각 표본의 1·2·9·10번째에만 구성해 **K=0**이다. |
+| 16건 전체 p95 | 실행 순서로 2,917,040,625 · 3,149,782,500 · 3,904,327,500 · 3,477,522,167 · 3,043,309,417ns다. 중앙값 **3,149,782,500ns**는 고정 상한 **3,904,327,500ns**보다 754,545,000ns 낮다. |
+| 원자료 무결성 | [환경·입력](../../measurements/interface-intent/p2-04a/context.json)과 5개 JSONL의 해시, [집계](../../measurements/interface-intent/p2-04a/summary.json)와 [고정값 시험](../../../tests/interface-p2-baseline.test.mjs)이 일치했다. Python에서도 각 실행의 100개 중 여섯 번째로 큰 시간과 네 묶음별 초과분을 독립적으로 확인했다. |
+
+```sh
+node scripts/interface-intent/p2-measure.mjs verify | cmp - docs/measurements/interface-intent/p2-04a/summary.json
+node --test tests/interface-p2-{measurement,baseline,decision}.test.mjs
+```
+
+집계는 바이트 단위로 일치했고 10건이 통과했다. [04A와 같은 환경](#p2-04a-실행과-재개)에서 [코어와 CLI 빌드 및 공개 API 검사](#p2-03-실행-기록) 네 명령을 다시 실행했다. 진입점 94개가 일치했다. `fd3de6cd` 이후 제품·예제·전송 코드 차이는 없고 새 코어, CLI 빌드 목록 17개 파일, 로컬 MCP, 계측기와 의존성 잠금 파일의 해시도 04A와 같았다. `node --import tsx scripts/interface-intent/repeat.mjs --verify`로 [03의 기능 표본](../../measurements/interface-intent/p2-03/repeat.json)을 재현해 16건의 응답과 권한 검사, 구성 4회와 초과 0건을 확인했다.

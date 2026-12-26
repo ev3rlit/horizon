@@ -58,6 +58,8 @@
 
 **P2 기준 측정 요청(2026-12-26).** 기존 워크트리에서 [P2 04A Persistent](../features/interface-intent/prompt.ko.md#p2-04a-persistent)로 HUD·CLI·로컬 MCP의 [반복 조회](../features/interface-intent/development.ko.md#p2-반복-조회-입력)를 한 세트 측정한다. 공개 값 구성 초과 횟수와 p95를 검증하고 04B의 개선 목표와 중단 조건을 확정한다. 작업 단위마다 커밋한다.
 
+**P2 개선 판정 요청(2026-12-26).** 기존 워크트리에서 [P2 04B Persistent](../features/interface-intent/prompt.ko.md#p2-04b-persistent)로 [04A 원자료](../features/interface-intent/progress.ko.md#p2-04a-기준-측정-결과), P2-A~D와 기존 회귀 시험을 재검증한다. K=0과 성능 상한이 유지되면 변경안 0개로 종료하고 [P2 05 Ultra](../features/interface-intent/prompt.ko.md#p2-05-ultra)로 인계한다. 작업 단위마다 커밋한다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.
