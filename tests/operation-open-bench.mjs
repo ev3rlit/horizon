@@ -26,12 +26,11 @@ const rounds = Number(values.rounds)
 const variants = values.variants.split(',')
 const { mode, explain, unique } = values
 assert.ok(Number.isSafeInteger(n) && n >= 2 && Number.isSafeInteger(rounds) && rounds >= 1)
-assert.ok(['cold', 'warm', 'heap', 'alloc', 'updates', 'paired', 'trace'].includes(mode))
+assert.ok(['cold', 'warm', 'heap', 'alloc', 'updates', 'paired', 'cpu', 'trace'].includes(mode))
 const paired = mode === 'paired'
-if (paired) {
-  assert.deepEqual([...variants].sort(), ['base', 'current'])
-  assert.equal(typeof process.threadCpuUsage, 'function')
-}
+const cpu = mode === 'cpu'
+if (paired) assert.deepEqual([...variants].sort(), ['base', 'current'])
+if (paired || cpu) assert.equal(typeof process.threadCpuUsage, 'function')
 const switches = {
   base: {},
   current: {},
@@ -46,6 +45,11 @@ if (variants.includes('base'))
   assert.ok(values.baseline, 'Provide a compiled control with --baseline /path/to/dist/core')
 const now = () => performance.now()
 const round = (v) => Number(v.toFixed(6))
+
+function threadMilliseconds(start, count = 1) {
+  const used = process.threadCpuUsage(start)
+  return round((used.user + used.system) / (1000 * count))
+}
 
 // V8 allocation sampling includes short-lived objects. Run separately from heap and timing.
 async function allocation(open) {
@@ -139,8 +143,10 @@ async function worker(variant) {
   const t0 = now()
   const plan = compile(q, options).value
   const t1 = now()
+  const tracking = cpu ? process.threadCpuUsage() : undefined
   const table = rows.track(data)
   const t2 = now()
+  const cpuTrack = tracking && threadMilliseconds(tracking)
   if (explain) plan.explain()
   const open = () => plan.open({ inputs: { fleet: table } }).value
   const check = (s) => {
@@ -191,11 +197,11 @@ async function worker(variant) {
         }
       }
       return () => {
-        const cpu = paired ? process.threadCpuUsage() : undefined
+        const firstCpu = paired ? process.threadCpuUsage() : undefined
         const begin = now()
         update(remove)
         const changed = now()
-        const used = cpu && process.threadCpuUsage(cpu)
+        const cpuEdit = firstCpu && threadMilliseconds(firstCpu, width)
         assert.equal(events, width)
         for (const s of live) assert.deepEqual(s.read(), { n: n - 1, total: total - first, max: next })
         for (let k = 0; k < 20; k++) update(k % 2 ? remove : restore)
@@ -203,7 +209,7 @@ async function worker(variant) {
         const start = now()
         for (let k = 0; k < batch; k++) update(k % 2 ? remove : restore)
         const end = now()
-        const steadyUsed = steadyCpu && process.threadCpuUsage(steadyCpu)
+        const cpuSteady = steadyCpu && threadMilliseconds(steadyCpu, width * batch)
         assert.equal(events, width * (1 + 20 + batch))
         for (let j = 0; j < width; j++) {
           assert.equal(live[j].statistics().scanned, n + 1 + 20 + batch)
@@ -216,13 +222,7 @@ async function worker(variant) {
           samples.push({
             edit: round((changed - begin) / width),
             steady: round((end - start) / (width * batch)),
-            ...(paired
-              ? {
-                  cpuEdit: round((used.user + used.system) / (1000 * width)),
-                  cpuSteady: round((steadyUsed.user + steadyUsed.system) / (1000 * width * batch)),
-                  load1: round(loadavg()[0]),
-                }
-              : {}),
+            ...(paired ? { cpuEdit, cpuSteady, load1: round(loadavg()[0]) } : {}),
           })
       }
     }
@@ -249,19 +249,23 @@ async function worker(variant) {
   const steadyCount = 128
   const warm = mode === 'warm'
   for (let i = warm ? -20 : 0; i < (warm ? 60 : 1); i++) {
+    const opening = cpu ? process.threadCpuUsage() : undefined
     const start = now()
     const s = open()
     const opened = now()
     const initial = s.read()
     const read = now()
+    const cpuReady = opening && threadMilliseconds(opening)
     assert.deepEqual(initial, { n, total, max: first })
     assert.equal(s.mode.kind, 'incremental')
     let events = 0
     s.subscribe(() => events++)
+    const firstCpu = cpu ? process.threadCpuUsage() : undefined
     const edit = now()
     table.commit(remove)
     const result = s.read()
     const updated = now()
+    const cpuEdit = firstCpu && threadMilliseconds(firstCpu)
     assert.deepEqual(result, { n: n - 1, total: total - first, max: next })
     assert.equal(events, 1)
     // Warm up the update path on this session. A block averages out sub-millisecond timer noise.
@@ -269,6 +273,7 @@ async function worker(variant) {
       table.commit(j % 2 ? remove : restore)
       s.read()
     }
+    const steadyCpu = cpu ? process.threadCpuUsage() : undefined
     const steadyStart = now()
     for (let j = 0; j < steadyCount; j++) {
       table.commit(j % 2 ? remove : restore)
@@ -276,6 +281,7 @@ async function worker(variant) {
       if (current.max !== (j % 2 ? next : first)) throw Error('Unexpected maximum')
     }
     const steady = (now() - steadyStart) / steadyCount
+    const cpuSteady = steadyCpu && threadMilliseconds(steadyCpu, steadyCount)
     assert.equal(events, 1 + 20 + steadyCount)
     assert.equal(s.statistics().scanned, n + events)
     const release = now()
@@ -291,6 +297,7 @@ async function worker(variant) {
         edit: round(updated - edit),
         steady: round(steady),
         dispose: round(disposed - release),
+        ...(cpu ? { cpuTrack, cpuReady, cpuEdit, cpuSteady, load1: round(loadavg()[0]) } : {}),
       })
   }
   table.dispose()
