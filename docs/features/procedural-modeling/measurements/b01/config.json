@@ -1,0 +1,211 @@
+{
+  "build": "1bd9422ebc4b1aa8df82e9dc0a4ba3e773b73b14",
+  "scene": "B01",
+  "seed": 42,
+  "initial": {
+    "kind": "modeling.source",
+    "version": 1,
+    "id": "industrialCrate",
+    "library": "workshop@1",
+    "unit": "m",
+    "angle": "rad",
+    "seed": 42,
+    "program": {
+      "version": 1,
+      "compose": [
+        {
+          "use": "shape.box@1",
+          "options": {
+            "id": "plate",
+            "width": 10,
+            "height": 4,
+            "depth": 6
+          }
+        },
+        {
+          "use": "part.place@1",
+          "options": {
+            "id": "port",
+            "input": "plate",
+            "position": [
+              -6,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "use": "part.place@1",
+          "options": {
+            "id": "starboard",
+            "input": "plate",
+            "position": [
+              6,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "use": "edge.bevel@1",
+          "options": {
+            "id": "trim",
+            "input": "port",
+            "edges": "all",
+            "distance": 0.2,
+            "segments": 1,
+            "junction": "triangle"
+          }
+        },
+        {
+          "use": "faces.facing@1",
+          "options": {
+            "id": "roof",
+            "input": "trim",
+            "space": "local",
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "minDot": 0.999999,
+            "expect": "one",
+            "pin": [
+              "plate",
+              "face",
+              "+Y"
+            ]
+          }
+        },
+        {
+          "use": "face.inset@1",
+          "options": {
+            "id": "border",
+            "input": "trim",
+            "faces": {
+              "from": "roof",
+              "output": "faces"
+            },
+            "distance": 0.2
+          }
+        },
+        {
+          "use": "face.extrude@1",
+          "options": {
+            "id": "lift",
+            "input": "border",
+            "faces": {
+              "from": "border",
+              "output": "inner"
+            },
+            "distance": 0.5
+          }
+        },
+        {
+          "use": "part.attribute@1",
+          "options": {
+            "id": "finish",
+            "input": "lift",
+            "name": "role",
+            "value": "mechanical-part"
+          }
+        },
+        {
+          "use": "solid.boxBoolean@1",
+          "options": {
+            "id": "casing",
+            "operation": "difference",
+            "left": {
+              "center": [
+                0,
+                -4,
+                0
+              ],
+              "size": [
+                24,
+                4,
+                9
+              ]
+            },
+            "right": {
+              "center": [
+                0,
+                -4,
+                0
+              ],
+              "size": [
+                1.2,
+                6,
+                4
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "outputs": [
+      "finish",
+      "starboard",
+      "casing"
+    ]
+  },
+  "size": [
+    640,
+    360
+  ],
+  "camera": {
+    "position": [
+      0,
+      8,
+      27
+    ],
+    "rotation": [
+      -0.14353028825236297,
+      0,
+      0,
+      0.9896459247398506
+    ],
+    "fov": 0.9,
+    "near": 0.1,
+    "aperture": 8,
+    "shutter": 0.008,
+    "iso": 100
+  },
+  "widths": [
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10,
+    8,
+    10
+  ],
+  "machine": "B01-host-1",
+  "os": "darwin 25.2.0",
+  "node": "v24.18.0",
+  "clock": "Host input acceptance to first verified compositor screenshot, including capture overhead (ms)."
+}

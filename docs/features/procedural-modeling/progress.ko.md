@@ -1,8 +1,8 @@
-# 절차적 모델링 P0·P1 구현 기록
+# 절차적 모델링 P0·P1 구현과 측정 기록
 
-[개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [다음 실행 P0-04](prompt.ko.md#p0-04-persistent)
+[개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정)
 
-**2026-12-26 · 03 Ultra 구현 시험 통과.** 장갑판 두 장의 공통 폭을 8 m에서 10 m로 넓히고 왼쪽 돌출만 낮췄다가 되돌렸다. JSON과 YAML로 다시 읽어도 선택한 덮개의 키가 같았다. B01과 B02 예제까지 CPU에서 확인했다. 04의 실기 측정과 05의 독립 검증은 미실행이다.
+**2026-12-26 · 03 Ultra 구현 시험 통과.** 장갑판 두 장의 공통 폭을 8 m에서 10 m로 넓히고 왼쪽 돌출만 낮췄다가 되돌렸다. JSON과 YAML로 다시 읽어도 선택한 덮개의 키가 같았다. B01과 B02 예제까지 CPU에서 확인했다. 03 종료 시점에 실기 측정과 독립 검증은 남겨 두었다.
 
 - 기준은 `main`의 `86c6b757`이다. 새 워크트리 `.worktrees/modeling-03`의 `feat/modeling-03`에서 작업했다. 기준 브랜치에 커밋되지 않았던 모델링 문서와 입력만 선별해 `9d5a0916`에 담았다. 다른 작업의 변경은 가져오지 않았다.
 - 환경은 macOS arm64, Darwin 25.2.0, Node.js 24.18.0, zsh다. 설치된 의존성은 원래 워크트리의 `node_modules`를 링크해 사용했다. 코어 빌드와 시험은 새 워크트리에서 실행했다.
@@ -93,21 +93,44 @@ node --import tsx docs/features/procedural-modeling/rendering.probe.mts
 
 **지원 범위.** 한 단 상자 모따기, 볼록 평면 한 면의 안쪽 이동과 바깥 돌출, 축 정렬 상자 두 개의 불 연산을 제공한다. B02 간섭 검사는 평행한 외접 원기둥 쌍의 보수적 검사다. glTF·GLB는 파일 버전과 삼각형 출처를 보존한다. 원래 다각형과 제작 이력은 복원하지 못한다. 재질·텍스처·조명은 가져온 `world`를 사용하고 `artifact.losses`도 확인한다. 에디터의 모델 원본은 검사 전용이다.
 
-## 다음 실행과 중단 조건
+## P0-04 실기 기준 측정
 
-**03에서 사용한 실기 횟수는 0/6이다.** 실제 표시 지연, p95, 장치 간 화면 차이는 미측정이다. 기록 장치 시험은 제출과 형상 변경을 확인했다. 표시 판독기 시험에는 합성한 픽셀을 사용했다.
+**2026-12-26 · 완료.** [B01](../../../examples/procedural-modeling/crate.ts)에서 편집 180건 모두 입력 폭, 양쪽 면 선택과 화면에 표시된 버전이 일치했다. 결측과 최초 불일치는 없었다. 마지막 정상 표본은 [WebGPU 3회차](measurements/b01/webgpu-3.json)의 30번 편집이다. **실기 6/6회를 사용했고 남은 횟수는 0회다.**
 
-1. [P0-04 Persistent](prompt.ko.md#p0-04-persistent)에서 [장치 절차](development.ko.md#persistent-완료와-중단)를 확인하고, 아래 명령 중 **하나씩** 실행한다. 첫 회차부터 마지막까지 동일한 결과 폴더를 사용한다. 빌드·원본·장비·브라우저·카메라를 고정한다. [장면](../../../examples/procedural-modeling/measure-scene.ts)은 시드 42, 640 × 360, 카메라 [0, 8, 27], 목표 [0, 0, 0]이다.
-2. [측정기](../../../examples/procedural-modeling/measure.ts)는 한 번에 한 실행을 기록한다. API별 3회, 합계 6회가 상한이다. 장치 확인 25초, 장면 시작 55초, 프레임 15초를 넘기거나 잠금 충돌·장치 손실·응답 중단·누락·불일치가 발생하면 즉시 중단한다. 실패한 폴더와 횟수를 그대로 보존하고 원인·재개 조건을 확인한다. 자동 재시도하거나 새 폴더로 횟수를 초기화하지 않는다.
+| API | 1회 p95 | 2회 p95 | 3회 p95 | 중앙값 | 최솟값~최댓값 | 유효 편집 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| WebGL 2 | [54.738](measurements/b01/webgl2-1.json) | [50.127](measurements/b01/webgl2-2.json) | [50.907](measurements/b01/webgl2-3.json) | **50.907 ms** | 50.127~54.738 ms | 90/90 |
+| WebGPU | [50.025](measurements/b01/webgpu-1.json) | [50.859](measurements/b01/webgpu-2.json) | [50.030](measurements/b01/webgpu-3.json) | **50.030 ms** | 50.025~50.859 ms | 90/90 |
+
+각 값의 단위는 ms다. [측정기](../../../examples/procedural-modeling/measure.ts)는 입력을 받는 호스트 시각부터 브라우저 합성 화면을 캡처하고 [버전과 실루엣을 판독](../../../examples/procedural-modeling/measure-evidence.ts)한 시각까지 잰다. 통신·PNG 캡처·판독 비용을 포함하므로 이 수치로 GPU 실행 시간이나 모니터 표시 주기를 추정하지 않는다. 최초 장면을 제외한 30건의 `elapsed`를 정렬해 29번째를 취하고 API별 세 값의 중앙값과 범위를 구했다. [반올림 전 수치](measurements/b01/summary.json)를 보존했다. 이번 결과는 기준 측정이며 두 API의 속도 우열이나 최적화 효과는 판정하지 않았다.
+
+| 첫 편집 · 8 m | 두 번째 편집 · 10 m |
+| --- | --- |
+| ![8 m 장갑판과 화면 버전 1](measurements/b01/frames/1.png) | ![10 m 장갑판과 화면 버전 2](measurements/b01/frames/2.png) |
+
+왼쪽의 세로 줄에는 두 기준 칸과 버전 다섯 비트가 들어 있다. 장갑판과 같은 조명 패스에서 그렸다. 중앙 가로선에서 양쪽 판 중심, 사이 틈과 바깥 두 지점을 검사했다. 캡처에서 확인한 버전과 폭이 현재 결과와 맞아야 다음 입력을 보냈다.
+
+### 장비와 재현 근거
+
+- `feat/modeling-03`의 `1bd9422ebc4b1aa8df82e9dc0a4ba3e773b73b14`에서 시작했다. 미커밋 변경이 없었고 실기 도중 코드나 설정을 바꾸지 않았다. 위 [통합 명령](#실행-명령과-최초-차이)으로 CPU·기록 장치 575개를 다시 통과했다. 브라우저 번들 생성과 B01의 WGSL 프로그램 11개에 대한 Naga 29.0.0 검사도 통과했다.
+- MacBook Pro, Apple M1 Max, 메모리 32 GB, macOS 26.2, Node.js 24.18.0, Chrome 159.0.8154.113, Playwright 1.66.0이다. WebGL 2는 ANGLE Metal, WebGPU는 Apple metal-3였다. 두 경로 모두 하드웨어 어댑터였다.
+- [공통 입력](measurements/b01/config.json)은 시드 42, 640 × 360, 카메라 위치 [0, 8, 27], 목표 [0, 0, 0], 수직 시야각 0.9 rad다. [장면 선언](../../../examples/procedural-modeling/measure-scene.ts)은 지터와 가림을 끄고 프레임당 1/60초를 적용한다. 첫 표시 폭은 10 m다. `plate.width`만 8·10 m 순으로 15쌍 바꿨다.
+- [장치 절차](development.ko.md#persistent-완료와-중단)에 따라 실행 전 기존 프로세스와 공유 잠금을 확인했다. 최초 폴더에 기존 회차가 없었다. 11:20:31~11:21:49 UTC에 순서대로 여섯 회차를 시작했다. 회차마다 브라우저 하나로 API 하나만 사용했고 종료와 잠금 반납을 확인했다. 장치 25초, 최초 표시 55초, 각 편집 15초 한도 안에 끝났다. 충돌·장치 손실·재시도는 없었다.
+
+다음은 실행 이력이다. WebGL 2와 WebGPU를 한 회씩 번갈아 총 세 쌍 실행했다. 이 배치에는 추가 실기를 배정하지 않는다.
 
 ```sh
-# 04 전용. 기존 결과가 있으면 동일한 디렉터리로 이어간다.
 results="$HOME/everlight-evidence/modeling/B01-P0-04"
 node --import tsx examples/procedural-modeling/measure.ts "$results" webgl2
-# 직전 기록과 장치 상태를 확인한 뒤 별도로 실행한다.
 node --import tsx examples/procedural-modeling/measure.ts "$results" webgpu
 ```
 
-- `webgl2-1/run.json`, `webgpu-1/run.json` 등에서 `config.initial`, `config.widths`, 빌드와 장치를 확인한다. `samples[0]`은 최초 표시다. 이후 30개에서 `revision`, `draw.geometry.edit`, `evaluated`, 양쪽 `width/y/volume/hit/selection`, `display.displayed`, `display.width`, `image`를 PNG와 함께 보존한다. 실패 시 `stage`, `lastConfirmed`, `error`, `resume`을 확인한다.
-- [표시 판정](../../../examples/procedural-modeling/measure-evidence.ts)은 입력 수락부터 캡처한 화면의 버전과 양쪽 폭 확인까지 잰다. 캡처 비용을 포함한다. 30개 `elapsed`를 오름차순 정렬한 29번째 값이 해당 회차 p95다. `summary.json`에 API별 세 값과 중앙값·최솟값·최댓값을 남긴다. 180건이 모두 일치해야 완료다.
-- [P1-04](prompt.ko.md#p1-04-persistent)는 같은 180건을 한 번만 오프라인으로 [폭별 기대값](development.ko.md#p1-형상-변경과-조립)과 대조한다. 추가 GPU 실행은 0회다. 양쪽 키·최대 Y·부피·버전과 p95 여섯 개, 폭별 최대 오차와 첫 차이를 기록한다. 누락·한도 소진은 미완료로 닫는다. 다음 순서는 [P0-05](prompt.ko.md#p0-05-ultra)와 [P1-05](prompt.ko.md#p1-05-ultra)다.
+원본 폴더에 회차별 `run.json`과 PNG 31장, 전체 `summary.json`을 남겼다. 각 회차의 `samples[0]`은 초기 표시이며 `samples[1..30]`은 편집이다. 입력은 `draw.geometry.edit`, 평가 버전은 `evaluated`, 각 판의 선택과 수치는 `port`와 `starboard`, 제출은 `draw.frame`과 `draw.submitted`, 표시 결과는 `display`와 `image`에서 찾는다. `accepted`와 `confirmed`는 같은 회차의 단조 시계 값이다.
+
+[보관 도구](measurements/archive.mjs)는 공통 설정을 분리하고 호스트명에 `B01-host-1`이라는 별칭을 썼다. PNG 186장 중 바이트가 같은 것만 공유해 실제 파일 31장으로 보관했다. 6개 보고서의 모든 필드와 PNG 186장의 원본 대응을 확인했다. [순서와 SHA-256 목록](measurements/b01/manifest.json)은 원본 보고서와 저장소 사본의 해시를 따로 제공한다. 다음 명령은 저장된 원본으로 보관본을 만든다. 대상은 새 디렉터리여야 한다.
+
+```sh
+node docs/features/procedural-modeling/measurements/archive.mjs "$results" docs/features/procedural-modeling/measurements/b01
+```
+
+[P1-04](prompt.ko.md#p1-04-persistent)에는 이 여섯 회차를 그대로 넘긴다. 입력 순서대로 180건을 한 번만 오프라인 대조한다. 실기를 추가하거나 누락된 표본을 새로 만들지 않는다.
