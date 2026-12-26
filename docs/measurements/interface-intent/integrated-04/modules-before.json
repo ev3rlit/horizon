@@ -1,0 +1,26 @@
+{
+  "source": {
+    "modules": 584,
+    "core": 390,
+    "cli": 11,
+    "schemas": 4,
+    "testing": 8,
+    "workspace": 0
+  },
+  "bound": {
+    "modules": 601,
+    "core": 406,
+    "cli": 12,
+    "schemas": 4,
+    "testing": 8,
+    "workspace": 0
+  },
+  "mcp": {
+    "modules": 419,
+    "core": 235,
+    "cli": 0,
+    "schemas": 4,
+    "testing": 8,
+    "workspace": 0
+  }
+}

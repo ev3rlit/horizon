@@ -1,0 +1,243 @@
+{
+  "started": "2026-12-26T15:45:25.374Z",
+  "parent": 16082,
+  "original": {
+    "head": "ca2746822a736c60663c2b39918eddfe2126b1d4",
+    "environment": {
+      "platform": "darwin",
+      "release": "25.2.0",
+      "arch": "arm64",
+      "cpu": "Apple M1 Max",
+      "logical": 10,
+      "memoryBytes": 34359738368,
+      "node": "v24.18.0",
+      "v8": "13.6.233.17-node.50",
+      "tsx": "4.23.15",
+      "typescript": "7.0.2",
+      "zod": "4.6.7",
+      "options": [
+        "--import",
+        "tsx"
+      ],
+      "lock": "f9de3297997a25e4883a479994871607e4a97777137d4fa59735e8b01ef04a15"
+    },
+    "npm": "11.16.0",
+    "manifest": "2a5a394f74560f637127302aaa9d87fcacb6d553781d9da16aadb2879da859f2",
+    "files": {
+      "tsconfig.json": "9bb161e7ad494b6c5100fd7c6a4a4557211c50a1850f8c756c680facaf467df3",
+      "tsconfig.core.json": "87bbbaa38c3b73edba925c5a4cbffb5bd8b9be5f962fe25074a7ff898515d61f",
+      "examples/studio/worlds/01-boreal.json": "2dd487a0e5019e2b60a1890530a4d3245363bae361838a0365b8eacc026ca5f9",
+      "docs/features/spatial-editor/boreal.workspace.json": "443ff9026f81dbcb7466ceb600467d7056d997317baf37b10bd95f5b7a6d8a4b",
+      "scripts/interface-intent/integrated-archives.mjs": "52c031d8adf5bcf9b9a509e41b09b417f0569f42d52b6719529c48d19fa6ead6",
+      "scripts/interface-intent/integrated-protocol.mjs": "3b88edc464858218fa01c434e2e4eac75b57fad2b8418e2959f4d20da299a5fc",
+      "scripts/interface-intent/integrated-prepare.mjs": "cfb8e88d232f6098bb61901c65df2ddef08b8b673443bbe9775e4cab7b3b8df8",
+      "scripts/interface-intent/integrated-measure.mjs": "a9ad01271649a792d4b5e6a01e4fa4cb22f4a839035aaf80bc84521e3831c8d5"
+    },
+    "engine": "64a4e9e241038232004b1c27896e1386a737378810f175460a42d8fb1df14bc2",
+    "editor": "16f27a216f13add05524dcddc3e4b96440cdbde0aec734d8cdbc739d18058970",
+    "cliSource": "60a36ac0a4b4263233794819dc0c207aa0bc15b4242658d297efb5951c892700",
+    "core": "e1e181e11f66fad23b858dc330f8701c8be092947e555c64d3ffee25c1abad79",
+    "cli": "6a5b45f134fb58645b39036e86d8ac2cc2de5616b0ca8ac8b2e136d73553c33c"
+  },
+  "before": "708aa0f936d48630ddba715df553d5b029af9135",
+  "controls": {
+    "beforeJs": "405e8b6c9aea5f25e3e5ccac26b6dee27db0257ef0eeb17e6df08da965b0cb93",
+    "sourceJs": "4571133a6f930cd188066ec122c17479fe2e634b24912643f1ee4fa00fd5fa90",
+    "direct": "be0db84fd4a2e70fa3237ef44e6054494093e7e2fd0a88631da4e28b63ca65aa",
+    "demo": "81a0bece06d84909e0ae5baf10828520ec29adafa2a23da139216ad1346bfb13"
+  },
+  "builds": [
+    {
+      "command": "node_modules/.bin/tsc -p artifacts/interface-intent/integrated-b1jdbD/before/tsconfig.core.json",
+      "ns": 2378704542
+    },
+    {
+      "command": "npm run package:core",
+      "ns": 36632156375
+    },
+    {
+      "command": "npm --prefix packages/cli run build",
+      "ns": 10499672791
+    }
+  ],
+  "prepareNs": 55242177375,
+  "plan": {
+    "runs": 5,
+    "warmup": 10,
+    "samples": 100,
+    "timer": "process.hrtime.bigint",
+    "seed": null,
+    "order": [
+      {
+        "input": "panels",
+        "run": 1
+      },
+      {
+        "input": "panels",
+        "run": 2
+      },
+      {
+        "input": "panels",
+        "run": 3
+      },
+      {
+        "input": "panels",
+        "run": 4
+      },
+      {
+        "input": "panels",
+        "run": 5
+      },
+      {
+        "input": "comparison",
+        "run": 1
+      },
+      {
+        "input": "comparison",
+        "run": 2
+      },
+      {
+        "input": "comparison",
+        "run": 3
+      },
+      {
+        "input": "comparison",
+        "run": 4
+      },
+      {
+        "input": "comparison",
+        "run": 5
+      },
+      {
+        "input": "markers",
+        "run": 1
+      },
+      {
+        "input": "markers",
+        "run": 2
+      },
+      {
+        "input": "markers",
+        "run": 3
+      },
+      {
+        "input": "markers",
+        "run": 4
+      },
+      {
+        "input": "markers",
+        "run": 5
+      },
+      {
+        "input": "recovery",
+        "run": 1
+      },
+      {
+        "input": "purchase",
+        "run": 1
+      },
+      {
+        "input": "recovery",
+        "run": 2
+      },
+      {
+        "input": "purchase",
+        "run": 2
+      },
+      {
+        "input": "recovery",
+        "run": 3
+      },
+      {
+        "input": "purchase",
+        "run": 3
+      },
+      {
+        "input": "recovery",
+        "run": 4
+      },
+      {
+        "input": "purchase",
+        "run": 4
+      },
+      {
+        "input": "recovery",
+        "run": 5
+      },
+      {
+        "input": "purchase",
+        "run": 5
+      },
+      {
+        "input": "p2-source",
+        "run": 1
+      },
+      {
+        "input": "p2-source",
+        "run": 2
+      },
+      {
+        "input": "p2-source",
+        "run": 3
+      },
+      {
+        "input": "p2-source",
+        "run": 4
+      },
+      {
+        "input": "p2-source",
+        "run": 5
+      },
+      {
+        "input": "p2-bound",
+        "run": 1
+      },
+      {
+        "input": "p2-bound",
+        "run": 2
+      },
+      {
+        "input": "p2-bound",
+        "run": 3
+      },
+      {
+        "input": "p2-bound",
+        "run": 4
+      },
+      {
+        "input": "p2-bound",
+        "run": 5
+      }
+    ],
+    "expected": {
+      "panels": "29d75a2798502d56e8d5072e8e2b0213be0efc067172909ceae586cbdb7e1b86",
+      "comparison": "67adf824b636235428d43e54256dc5cc6260cfb42a3f6c14b2a93afcc896290a",
+      "markers": "d7b7d0350ef36bf53cd622141859fc6919e51ba1ee24ac367318e5954e8058a8"
+    },
+    "baseline": [
+      "panels",
+      "comparison",
+      "markers"
+    ],
+    "compliance": [
+      "recovery",
+      "purchase",
+      "p2-source",
+      "p2-bound"
+    ],
+    "boundaries": {
+      "panels": [
+        "beforeMove",
+        "afterSubmit"
+      ],
+      "comparison": [
+        "beforeSort",
+        "afterSort"
+      ],
+      "markers": [
+        "beforeUpdate",
+        "afterFrame"
+      ]
+    }
+  }
+}
