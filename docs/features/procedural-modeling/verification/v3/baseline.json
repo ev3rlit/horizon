@@ -1,0 +1,118 @@
+{
+  "steering": {
+    "from": 0,
+    "to": 0.48,
+    "moved": 26
+  },
+  "comparison": {
+    "calls": 182,
+    "reEvaluated": 182,
+    "rebuilt": 49,
+    "poseOnlyRebuilt": 0
+  },
+  "wheel": {
+    "hubMetres": [
+      0.74,
+      0.34600000000000003,
+      1.03
+    ],
+    "caliperFixed": true,
+    "markerDistanceMetres": 0.4610336213336291
+  },
+  "shapes": {
+    "box": 47,
+    "lathe": 78,
+    "pipe": 8
+  },
+  "unique": {
+    "meshes": 49,
+    "vertices": 15288,
+    "triangles": 5432,
+    "constantNormal": 5432,
+    "collapsedUV": 80
+  },
+  "placements": {
+    "meshes": 133,
+    "vertices": 40368,
+    "triangles": 14020,
+    "constantNormal": 14020,
+    "collapsedUV": 160
+  },
+  "collapsed": [
+    {
+      "part": "rearLeftArch",
+      "triangles": 20
+    },
+    {
+      "part": "rearLeftLip",
+      "triangles": 20
+    },
+    {
+      "part": "frontLeftArch",
+      "triangles": 20
+    },
+    {
+      "part": "frontLeftLip",
+      "triangles": 20
+    },
+    {
+      "part": "rearRightArch",
+      "triangles": 20
+    },
+    {
+      "part": "rearRightLip",
+      "triangles": 20
+    },
+    {
+      "part": "frontRightArch",
+      "triangles": 20
+    },
+    {
+      "part": "frontRightLip",
+      "triangles": 20
+    }
+  ],
+  "glb": {
+    "placements": 133,
+    "triangles": 14020,
+    "maxError": 6.106226635438361e-16,
+    "bytes": 862964,
+    "losses": 5,
+    "materials": 10,
+    "parameters": [
+      "0.12/0.48/OPAQUE"
+    ],
+    "textures": 0,
+    "animations": 0
+  },
+  "boundaries": {
+    "nonPlanar": "model.nonPlanarFace",
+    "continuous": {
+      "gapMetres": 0,
+      "normalDegrees": 0
+    },
+    "clamped": {
+      "gapMetres": 0,
+      "normalDegrees": 7.15266874999469
+    },
+    "midpointGapMm": 0.7812500116415322
+  },
+  "materials": {
+    "windscreen": "render.glbMaterial",
+    "strict": "render.glbRequired",
+    "approved": [
+      [
+        "car",
+        "lampLeft",
+        "0"
+      ],
+      [
+        "car",
+        "lampRight",
+        "0"
+      ]
+    ],
+    "missingTexture": "render.unknownTexture",
+    "withTextureBundle": true
+  }
+}
