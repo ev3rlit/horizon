@@ -15,7 +15,9 @@ const omitted = {
   attributes: 'Custom attributes have no static mapping.',
   wear: 'World-dependent wear is frozen at the recorded time.',
   program: 'The material program is reduced to opaque PBR factors.',
-  rig: 'A posed mesh replaces joints, weights and animation.',
+  rig: 'A posed mesh replaces joints and animation.',
+  weights: 'Static positions replace per-vertex influences.',
+  sculpt: 'A static surface replaces authored brush strokes.',
   upstream: 'The source artifact already reports a conversion loss.',
 } as const
 export type GlbLossKind = keyof typeof omitted
@@ -200,7 +202,7 @@ export function exportModelGlb(artifact: ModelArtifact, options: ModelGlbOptions
         loss(
           item,
           path,
-          item === 'rig'
+          item === 'rig' || item === 'weights' || item === 'sculpt'
             ? 'posed vertices'
             : item === 'wear' || item === 'program'
               ? 'PBR factors'
