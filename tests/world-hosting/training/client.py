@@ -164,9 +164,29 @@ def check_batch(stub):
     print("H6-C  conflict shape stale expired lost-session repeated-close isolated-session OK")
 
 
+def check_open_limit(channel, stub, limit):
+    request = pb.Open(space=SPACE, slots=["A", "B", "C", "D"], max_bytes=MAX_BYTES)
+    assert request.ByteSize() == 192
+    if limit == 277:
+        expect_error(stub.OpenSession, request, grpc.StatusCode.INVALID_ARGUMENT, "training.messageLimit")
+    else:
+        # Check the original wire length before decoding drops default-valued fields.
+        raw_open = channel.unary_unary("/everlight.training.v1.Environment/OpenSession",
+                                       request_serializer=pb.Open.SerializeToString)
+        wire = raw_open(request, timeout=TIMEOUT)
+        assert len(wire) == limit
+        opened = pb.Opened.FromString(wire)
+        assert opened.max_bytes == limit and len(opened.tokens) == 4
+        assert stub.CloseSession(pb.Close(session=opened.session), timeout=TIMEOUT).released
+    fresh = stub.OpenSession(pb.Open(space=SPACE, slots=["A"], max_bytes=MAX_BYTES), timeout=TIMEOUT)
+    assert fresh.max_bytes == limit and len(fresh.tokens) == 1
+    assert stub.CloseSession(pb.Close(session=fresh.session), timeout=TIMEOUT).released
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("port", type=int)
+    parser.add_argument("--open-limit", type=int, choices=[277, 278])
     args = parser.parse_args()
     if not __debug__:
         raise RuntimeError("Do not disable Python assertions")
@@ -175,6 +195,8 @@ def main():
                ("grpc.max_send_message_length", MAX_BYTES)]
     with grpc.insecure_channel(f"127.0.0.1:{args.port}", options=options) as channel:
         stub = services.EnvironmentStub(channel)
+        if args.open_limit:
+            return check_open_limit(channel, stub, args.open_limit)
         check_single(stub)
         check_batch(stub)
 

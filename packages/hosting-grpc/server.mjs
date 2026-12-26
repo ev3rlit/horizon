@@ -56,12 +56,26 @@ export async function listenTraining(sessions, { port = 0, maxBytes = 65536 } = 
     }
   }
   server.addService(Environment.service, {
-    openSession: unary(({ maxBytes: offered, ...request }) => {
+    openSession: unary(async ({ maxBytes: offered, ...request }) => {
       if (offered < maxBytes) return { ok: false, error: { code: 'training.messageLimit' } }
       const result = sessions.openSession(request)
       if (!result.ok) return result
-      active.add(result.value.session)
-      return { ok: true, value: { ...result.value, maxBytes } }
+      const value = { ...result.value, maxBytes }
+      // The reply carries a new session ID and tokens. gRPC rejects oversized
+      // responses after the handler returns, leaving the client unable to close them.
+      let size
+      try {
+        size = Environment.service.OpenSession.responseSerialize(value).byteLength
+      } catch (error) {
+        await sessions.closeSession(value.session)
+        throw error
+      }
+      if (size > maxBytes) {
+        const closed = await sessions.closeSession(value.session)
+        return closed.ok ? { ok: false, error: { code: 'training.messageLimit' } } : closed
+      }
+      active.add(value.session)
+      return { ok: true, value }
     }),
     resetBatch: unary((input) => sessions.resetBatch(input)),
     stepBatch: unary((input) => sessions.stepBatch(input)),

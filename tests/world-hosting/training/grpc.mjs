@@ -58,6 +58,25 @@ function direct() {
   }
 }
 
+async function checkOpenLimit(python, program) {
+  // A 192-byte Open is valid on both servers. The four-token reply takes 278 bytes.
+  for (const maxBytes of [277, 278]) {
+    const { sessions, stats } = duelPool()
+    const service = await listenTraining(sessions, { maxBytes })
+    try {
+      const port = service.address.split(':')[1]
+      await promisify(execFile)(python, ['-B', program, port, '--open-limit', String(maxBytes)], {
+        timeout: 15000,
+      })
+    } finally {
+      const remaining = stats.leases
+      await service.close()
+      assert.equal(remaining, 0, 'unreachable leases before server shutdown at ' + maxBytes + ' bytes')
+    }
+  }
+  console.log('H6-C  OpenSession response limit 277/278 bytes, no outstanding leases')
+}
+
 const reference = direct()
 let barrier, release, before, alarm
 const { sessions, stats } = duelPool(() => barrier)
@@ -113,6 +132,7 @@ try {
     console.log('Listening on', host.address, '— run the test client once, then press Ctrl+C')
     await new Promise((resolve) => process.once('SIGINT', resolve))
   } else {
+    await checkOpenLimit(python, program)
     // Pass only the endpoint. The child uses the protobuf service for all game data and commands.
     const { stdout } = await promisify(execFile)(python, ['-B', program, port], { timeout: 45000 })
     process.stdout.write(stdout)
