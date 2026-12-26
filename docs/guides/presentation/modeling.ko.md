@@ -86,3 +86,57 @@ const plan = compileModel(lamp)
 `compileModelResult`와 `bakeModelResult`는 선언이나 메시가 잘못된 경우 오류를 반환합니다. 겹치는 양 끝점, 안쪽 반지름이 바깥쪽 반지름 이상인 고리, 특이 행렬, 범위 밖 인덱스, 정점 300만 개 초과 등은 실패합니다. 완성되지 않은 버퍼를 게시하지 않습니다. 호스트는 부수 효과가 없는 삼각형 생성 함수를 제공해야 합니다.
 
 저장소의 Three.js 어댑터는 `packages/scene/src/modeling.ts`에 있습니다. `examples/foxglove/models.ts`는 게임별 모양과 색을 선언하고 `geometry.ts`에서 어댑터를 선택합니다. 코어 배포본은 특정 그래픽 라이브러리를 요구하지 않습니다.
+
+## 한 면을 칠하고 같은 부품을 반복 배치하기
+
+원본 형식은 `modeling.source` v1입니다. 새 호출을 쓰는 원본은 `library`를 `workshop@2`로 정하고 `openModelSource(source, workshopV2)`로 엽니다. 기존 파일과 `workshop@1` 호출은 그대로 유지됩니다.
+
+```ts
+import { openModelSource, workshopV2, materializeModel } from 'everlight-engine/modeling'
+import { compile, fields, list } from 'everlight-engine/operation'
+
+const places = compile(list(
+  fields({ site: list('left'), position: list(-6, 0, 0) }),
+  fields({ site: list('right'), position: list(6, 0, 0) }),
+), { inputs: {} })
+if (!places.ok) throw Error(places.error.code)
+const source = {
+  kind: 'modeling.source', version: 1, id: 'deck', library: workshopV2.name,
+  unit: 'm', angle: 'rad', seed: 42, outputs: ['tiles'],
+  program: { version: 1, compose: [
+    { use: 'shape.box@1', options: { id: 'plate', width: 10, height: 4, depth: 6 } },
+    { use: 'faces.attribute@1', options: {
+      id: 'coat', input: 'plate', name: 'material', value: 'paint',
+      faces: { keys: [['plate', 'face', '+Y']] },
+    } },
+    { use: 'part.instances@1', options: {
+      id: 'tiles', input: 'coat', operation: places.value.document, bindings: {},
+    } },
+  ] },
+}
+const opened = openModelSource(source, workshopV2)
+if (!opened.ok) throw Error(opened.error.code)
+const { parts, plan } = opened.value
+const display = materializeModel(parts, plan.revision)
+if (!display.ok) throw Error(display.error.code)
+console.log(parts.length, display.value.meshes.length, display.value.instances.length) // 2 2 4
+```
+
+두 배치가 같은 형상을 공유합니다. 윗면 도장과 나머지 면을 분리하므로 표시 메시가 두 개이고 그리기 배치는 네 개입니다.
+
+- `faces.attribute@1`은 같은 부품에서 선택한 `{from, output}` 또는 중복 없는 고정 면 키를 받습니다. `role`과 `material` 중 하나를 바꾸며 새 부품의 `faces`를 돌려줍니다. `inspectModel`의 `faceAttributes`와 `pickModelFace`로 면별 결과를 확인합니다.
+- `part.instances@1`은 각 행의 `site` 문자열 경로와 `position`, 선택적 `rotation`·`scale`을 사용합니다. 같은 경로를 두 번 쓸 수 없습니다. 중첩하면 바깥 장소부터 `placements`에 기록합니다. `workshopV2`의 배치 한도는 65,536개입니다. 호출 수 한도는 그대로 1,024개입니다.
+- [복도 예제](../../../examples/procedural-modeling/corridor.ts)는 `resolveModelSites`로 입력 판과 완전한 구역 목록을 확인한 뒤 앞선 승자와 간격을 검사합니다. `spacing`은 로컬 XZ의 거리(m)입니다. 먼저 간격을 정하고 `budget`을 적용하므로 탈락 원인을 구별할 수 있습니다.
+- [덮개 투영](../../../examples/procedural-modeling/cover.ts)은 `projectModelSurface`에 같은 부품 로컬 공간의 두 형상, 대상 면, 허용한 원본 면과 UV 표본을 전달합니다. 접선 공간 법선과 마스크를 읽습니다. 필수 교점이 없으면 `model.projection`이 발생합니다. `optional: true`에서만 누락된 자리를 `null`로 두고 `losses`를 돌려줍니다.
+
+```sh
+node --import tsx examples/procedural-modeling/p2-replay.ts --source 42 0 high | node --import tsx packages/cli/src/main.ts validate source --stdin --input-format json --json
+node --import tsx examples/procedural-modeling/p2-replay.ts --summary 43 1 low
+node --import tsx examples/procedural-modeling/p2-replay.ts --cpu
+```
+
+위 명령은 고예산 복도 원본 검사, 이동 후 저예산 배치 사유, 시드별 두 자세에서 같은 32곳의 CPU 값 확인 순서입니다. 원본에서 장식의 규격과 장소를 읽고 `corridorParts`가 해당 규격에 [회전체](../../../examples/procedural-modeling/engine-shapes.ts)를 적용합니다. 도장·금속·먼지와 조명은 [표시 예제](../../../examples/procedural-modeling/p2-scene.ts)에서 연결합니다.
+
+## 편집 결과를 같은 시점에서 비교하기
+
+생산자가 확정한 전체 입력과 시점 기록을 `readModelInputs`에 전달합니다. 전체 자료가 없어 `undefined`가 돌아오면 비교를 보류합니다. `observeModel`은 닫힌 형상과 배치, 원본 키와 별도로 주어진 선택·진단을 보존합니다. `compareModelEvaluations`에서 `match`는 허용 오차 이내 일치, `different`는 첫 차이, `deferred`는 입력 부족 또는 불일치입니다. [편집 60건과 게시 9건 재생](../../features/procedural-modeling/p3-replay.ko.md)에서 전체 계산 기준을 확인할 수 있습니다.
