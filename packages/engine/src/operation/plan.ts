@@ -14,6 +14,7 @@ import {
 import type { Ports } from '../composition/record-plan.js'
 import { linkQuery } from '../composition/record-query.js'
 import { normalize, type Declaration, type Document } from './normal.js'
+import { analyzePair, diagnostics, type Inspection } from './optimizer.js'
 import { openSession, type Context, type Session } from './session.js'
 
 export type Inputs = Readonly<Record<string, z.ZodType>>
@@ -110,7 +111,10 @@ export function compile(declaration: Declaration | Operand, options: CompileOpti
   return attempt(() => link(declaration, options), 'compile', 'operation.invalid')
 }
 
-function link<T, I extends Inputs>(declaration: Declaration<T> | Operand, options: CompileOptions<I>) {
+function link<T, I extends Inputs>(
+  declaration: Declaration<T> | Operand,
+  options: CompileOptions<I> & { [diagnostics]?: Inspection },
+) {
   const { ports = {}, algebra, optimize = {} } = options
   const schemas: Inputs = { ...options.inputs }
   const names = Object.keys(schemas)
@@ -119,7 +123,8 @@ function link<T, I extends Inputs>(declaration: Declaration<T> | Operand, option
       throw new EngineFault(issue('operation.input', { phase: 'compile', path: ['inputs', name] }))
   const described = new Set(names.filter((name) => describesAll(schemas[name])))
   const { share = true, fuse = true, fold = true } = optimize
-  const { document, origins, uses } = normalize(declaration, new Set(names), share)
+  const normal = normalize(declaration, new Set(names), share)
+  const { document, origins, uses } = normal
   const ir = { value: document.value as Value, views: { ...document.views } }
   const columns = (path: string) => {
     const [root, slot, ...rest] = path.split('.')
@@ -137,6 +142,8 @@ function link<T, I extends Inputs>(declaration: Declaration<T> | Operand, option
     reference()
     throw error
   }
+  const pair = analyzePair(normal, schemas, ports)
+  options[diagnostics]?.report?.(freeze(pair.decision))
   const indexes = new Map<string, ReturnType<typeof prepareIndex>>()
   function prepareIndex(slot: string) {
     const value = rebase(ir.value, slot)
