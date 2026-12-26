@@ -139,7 +139,12 @@ test('H1: processor subscriptions must not publish root or scene outputs before 
   const scene = { ...project(), scenes: [{ id: 'Market', game: policy.game }] }
   assert.equal(linkHosting(base, game, { policy }).room('shop').report.open, true)
   const rootFailure = reject('unsupported', () => linkHosting(timed, game, { policy }))
-  const sceneFailure = reject('unsupported', () => linkHosting(timed, scene, { policy: counter() }))
+  assert.ok(linkHosting(timed, scene, { policy: counter() }).room('shop').report.open)
+  const placed = {
+    ...scene,
+    definitions: [{ ...scene.definitions[0], scenes: [{ id: 'panel', scene: 'Market' }] }],
+  }
+  const sceneFailure = reject('unsupported', () => linkHosting(timed, placed, { policy: counter() }))
   assert.deepEqual(rootFailure.path, ['project', 'definitions', 0, 'game', 'processors'])
   assert.deepEqual(sceneFailure.path, ['project', 'scenes', 0, 'game', 'processors'])
 })

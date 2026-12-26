@@ -113,10 +113,13 @@ export function linkHosting(
         rejectLink('unsupported', [...source, 'clock', 'source'], undefined, { supports: 'manual' })
       if (project.ir.routes.length) rejectLink('unsupported', ['project', 'routes'])
       // Processor readers can notify independently of the world's output buffer.
-      // Even a scene absent at startup can be placed later in the same world.
+      // Timed worlds keep a fixed set of placements for this binding.
       if (definition.spec.game.processors?.length)
         rejectLink('unsupported', [...source, 'game', 'processors'])
-      const scene = project.ir.scenes.findIndex((entry) => entry.game.processors?.length)
+      const placed = new Set(definition.spec.scenes.map((placement) => placement.scene))
+      const scene = project.ir.scenes.findIndex(
+        (entry) => placed.has(entry.id) && entry.game.processors?.length,
+      )
       if (scene >= 0) rejectLink('unsupported', ['project', 'scenes', scene, 'game', 'processors'])
     }
 
