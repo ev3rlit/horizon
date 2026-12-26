@@ -12,7 +12,7 @@ import {
   type Value,
 } from '../composition/record-language.js'
 import { fill, lower } from '../composition/record-tree.js'
-import { build, fresh, isLambda, select, type Selected, type Selector } from './authoring.js'
+import { build, fields, fresh, isLambda, select, type Selected, type Selector } from './authoring.js'
 
 type Source<T> = Operation<readonly T[]>
 /** The sum of quantities is a quantity, except that no rows give plain zero. */
@@ -31,6 +31,13 @@ export function map<T, const S extends Selector<T>>(
   const { as, body } = select(selector as Selector<T>)
   return choose('map', source, as, body)
 }
+/** Project each row to the named columns. Only explicitly named fields are retained. */
+export function project<T, const C extends Record<string, Operand>>(
+  source: Source<T>,
+  columns: C,
+): Operation<{ [K in keyof C]: OutputOf<C[K]> }[]> {
+  return map(source, fields(columns))
+}
 /** The lists given by each row, joined in order. */
 export function flatMap<T, const S extends Selector<T>>(
   source: Source<T>,
@@ -43,6 +50,16 @@ export function flatMap<T, const S extends Selector<T>>(
 export function some<T>(source: Source<T>, predicate: Selector<T>): Operation<boolean> {
   const { as, body } = select(predicate)
   return choose('some', source, as, body)
+}
+type Predicate<T> =
+  | Operand<boolean>
+  | ((row: Operation<T>) => Operand<boolean>)
+  | Lambda<readonly [string], Operation<boolean> | import('../composition/schema.js').Condition>
+
+/** Test whether all rows pass, stopping at the first failure. An empty input passes. */
+export function every<T>(source: Source<T>, predicate: Predicate<T>): Operation<boolean> {
+  const { as, body } = select(predicate)
+  return op('not', choose('some', source, as, op('not', body)))
 }
 /** Whole numbers from the first bound up to, but not including, the second. */
 export const range = (from: Operand<number>, to: Operand<number>): Operation<number[]> =>

@@ -7,13 +7,7 @@ import type { Inputs, Plan } from './plan.js'
 import type { Context } from './session.js'
 import { ok, type Result } from '../result.js'
 import { field as readField, lookup as readKey } from '../composition/aggregation.js'
-import {
-  op,
-  fields as record,
-  type Operand,
-  type Operation,
-  type OutputOf,
-} from '../composition/record-language.js'
+import { op, type Operand, type Operation, type OutputOf } from '../composition/record-language.js'
 import { lower } from '../composition/record-tree.js'
 
 export * as collection from './collection.js'
@@ -56,11 +50,7 @@ export const lookup = <T, const K extends keyof T & string>(
   source: Operation<T>,
   key: K,
 ): Operation<T[K]> => readKey(source, key) as Operation<T[K]>
-/** Build a record from named operations. */
-export const fields = <const C extends Record<string, Operand>>(
-  columns: C,
-): Operation<{ [K in keyof C]: OutputOf<C[K]> }> =>
-  record(Object.fromEntries(Object.entries(columns).map(([name, value]) => [name, lower(value)])))
+export { fields } from './authoring.js'
 /** Build a list from operations, such as the parts of a position. */
 export const list = <const L extends readonly Operand[]>(
   ...items: L
