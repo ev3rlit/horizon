@@ -2332,6 +2332,7 @@
   },
   "everlight-engine/interface": {
     "type": [
+      "CueChannel", "InterfaceMarker", "MarkerCommand", "MarkerFrame",
       "GoalFrame", "PlanComparison", "PlanCondition", "PlanForecast", "PlanGoal", "PlanSelection",
       "ActionSpec", "ApprovalHost", "ApprovalPolicy", "ApprovalRecord",
       "DelegatedOrder", "DelegatedPlan", "DelegatedStep", "DelegationArchive", "DelegationEvidence",
@@ -2345,6 +2346,7 @@
     "declare": ["editIntentArguments"],
     "compile": ["compileInterface"],
     "host": [
+      "createCueReceiver",
       "createApprovalHost", "createDelegationHost", "createInterfaceHost", "openDelegationRoom",
       "DelegationHost.approve", "DelegationHost.cancel", "DelegationHost.check", "DelegationHost.commit",
       "DelegationHost.edit", "DelegationHost.generations", "DelegationHost.intent", "DelegationHost.order",
@@ -2363,7 +2365,7 @@
       "InterfaceSession.observe", "InterfaceSession.refresh", "InterfaceSession.stats", "InterfaceSession.subscribe"
     ],
     "execute": ["previewPlan"],
-    "analyze": ["combineVerdicts", "comparePlans", "judgeGoal", "judgeGoalSet"]
+    "analyze": ["combineVerdicts", "comparePlans", "judgeGoal", "judgeGoalSet", "pickMarker", "projectMarkers"]
   },
   "everlight-engine/intent": {
     "type": ["Budget", "Choice", "Edit", "Goal", "Intent", "Scalar", "Slot"],
