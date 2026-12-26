@@ -1,19 +1,29 @@
-// node --import tsx tests/world-hosting/command-bench.mjs [--check]
+// node --import tsx tests/world-hosting/command-bench.mjs [--check|--final|--observe-final]
 import assert from 'node:assert/strict'
 import { cpus, arch, release } from 'node:os'
+import { performance, PerformanceObserver } from 'node:perf_hooks'
+import { setImmediate } from 'node:timers/promises'
 import { buy, lookup, shop } from './command-fixture.mjs'
 import { hz, seed, take } from './fixture.mjs'
 
-const check = process.argv[2] === '--check'
+const mode = process.argv[2]
+assert.ok([undefined, '--check', '--final', '--observe-final'].includes(mode))
+const check = mode === '--check'
+const focus = mode === '--final' || mode === '--observe-final'
+const windows = []
+const collections = []
+const observer =
+  mode === '--observe-final' && new PerformanceObserver((list) => collections.push(...list.getEntries()))
+if (observer) observer.observe({ entryTypes: ['gc'] })
 const warmup = check ? 0 : 16
-const repeats = check ? 0 : 32
+const repeats = check ? 0 : focus ? 96 : 32
 const steps = 64
 const history = 64
 const capacity = 64
 const batch = 8
 const volume = steps * batch
 const open = shop({ history, capacity })
-const cases = [
+const all = [
   { id: 'direct', direct: true, orders: 0 },
   { id: 'hostPost', orders: 0 },
   { id: 'submit', orders: 2 },
@@ -23,6 +33,7 @@ const cases = [
   { id: 'final', orders: volume, retry: 'final' },
   { id: 'lookup', orders: volume, retry: 'lookup' },
 ]
+const cases = focus ? all.filter((spec) => spec.id === 'final') : all
 const samples = Object.fromEntries(cases.map((c) => [c.id, []]))
 let control
 
@@ -39,6 +50,7 @@ function trial({ direct = false, orders, watch, retry }) {
     const frames = watch && Array(steps)
     // Both low-volume paths buy twice at t=0. The high-volume paths add
     // 510 domain rejections to turn the history over without new payments.
+    const before = observer && performance.now()
     const start = process.hrtime.bigint()
     if (!orders) {
       run.post('purchaseItem', 2)
@@ -55,6 +67,7 @@ function trial({ direct = false, orders, watch, retry }) {
       if (bo) frames[i] = bo.poll()
     }
     const ns = Number(process.hrtime.bigint() - start)
+    if (observer) windows.push([before, performance.now()])
 
     assert.deepEqual(run.outputs, [
       [0, 'supplied', 2],
@@ -107,6 +120,7 @@ function trial({ direct = false, orders, watch, retry }) {
 
 // Gate timing on equivalence and verify every measured invocation again.
 // Rotate through all eight positions in each direction before repeating.
+if (focus) trial(all[0])
 for (const spec of cases) trial(spec)
 for (let i = 0; i < warmup + repeats; i++) {
   const offset = i % cases.length
@@ -116,6 +130,21 @@ for (let i = 0; i < warmup + repeats; i++) {
     const elapsed = trial(spec)
     if (i >= warmup) samples[spec.id].push(elapsed)
   }
+}
+// GC observation is an independent run. Keep its timing out of the main comparison.
+let gcOverlapNs
+if (observer) {
+  await setImmediate()
+  await setImmediate()
+  collections.push(...observer.takeRecords())
+  observer.disconnect()
+  assert.ok(collections.length)
+  gcOverlapNs = windows.slice(-repeats).map(([from, to]) => {
+    let ms = 0
+    for (const { startTime, duration } of collections)
+      ms += Math.max(0, Math.min(to, startTime + duration) - Math.max(from, startTime))
+    return Math.round(ms * 1e6)
+  })
 }
 const machine = {
   cpu: cpus()[0].model,
@@ -138,5 +167,6 @@ console.log(
     repeats,
     failures: 0,
     samplesNs: samples,
+    gcOverlapNs,
   }),
 )
