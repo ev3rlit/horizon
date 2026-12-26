@@ -2,7 +2,9 @@
 
 [개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정) · [P1-04 오프라인 대조](#p1-04-오프라인-대조) · [P0-05 교차 검증](#p0-05-교차-검증) · [P1-05 교차 검증](#p1-05-교차-검증)
 
-**2026-12-26 · [1회차 Max 설계 완료](#1회차-max).** [P2 설계와 P3·P4 공통 계약](development.ko.md#1회차-결정)을 정하고 기존 엔진의 동작과 기대값을 대조했다. 다음은 [2회차 Ultra의 P2 구현과 P3 비교 기반](prompt.ko.md#2회차-ultra)이다.
+**2026-12-26 · [2회차 Ultra 구현 완료](#2회차-ultra).** [B03 복도와 CPU 기준](p2-replay.ko.md), [P3 전체 계산 비교기](p3-replay.ko.md)를 준비했다. 다음은 [3회차 Persistent](prompt.ko.md#3회차-persistent)다. 실기는 0/4회 사용했다.
+
+**2026-12-26 · [1회차 Max 설계 완료](#1회차-max).** [P2 설계와 P3·P4 공통 계약](development.ko.md#1회차-결정)을 정하고 기존 엔진의 동작과 기대값을 대조했다.
 
 **2026-12-26 · [P2-01 Ultra 분석 완료](#p2-01-ultra).** [구역 배치·마모·코너 UV·디테일 예산](p2-analysis.ko.md)의 재현 시험 14건과 관련 회귀 139건이 통과했다.
 
@@ -352,3 +354,61 @@ node_modules/.bin/prettier --check docs/features/procedural-modeling/verificatio
 - **[2회차 Ultra](prompt.ko.md#2회차-ultra).** [B01](../../../examples/procedural-modeling/crate.ts)과 [B03 바닥](p2-input.mts)에서 시작한다. P2-A~D를 제품에 연결하고 B03 복도 전체와 카메라·CPU 값·두 판독기를 준비한다. 새 원본 호출은 공개 정의와 연결기에서 함께 검증한다. P3은 전체 계산과 비교기, 최소 입력을 만든다. 부분 경로 채택과 도구 통합은 4회차에 판정한다.
 - **측정 한도.** 3회차 [P2 실기](development.ko.md#p2-측정) 0/4회, 7회차 [P3 실기](development.ko.md#p3-측정) 0/8회, [P4 CPU](development.ko.md#p4-측정) 0/6회다. 제품 구현과 새 실기 측정은 이번 회차에서 진행하지 않았다. [장치 중단 조건](development.ko.md#persistent-완료와-중단)을 유지한다.
 - **P4.** 원본·변환·선택·손실·게시 계약만 적용한다. 거리장·추출·조각·변형의 고유 결정은 4회차 사전 분석 뒤 [5회차 Max](prompt.ko.md#5회차-max)에서 한다.
+
+## 2회차 Ultra
+
+**2026-12-26 · [2회차 구현](prompt.ko.md#2회차-ultra) 통과.** `feat/modeling-03`의 깨끗한 `d093cdfd`에서 시작했다. `23fc88e2`까지의 코드와 자료를 Node.js 24.18.0, CPU, 렌더링 기록 장치에서 확인했다. 관련 자동 시험 **653건 통과, 실패·건너뜀 0건**이다. P2 실기는 **0/4회**, P3 성능 측정은 **0/120쌍**이다.
+
+### P2 구현과 판정
+
+[공개 모델링 API](../../../packages/engine/src/modeling/index.ts)와 [사용 예](../../guides/presentation/modeling.ko.md#한-면을-칠하고-같은-부품을-반복-배치하기)를 갱신했다. `modeling.source` v1과 `workshop@1`을 유지한다. `workshop@2`에서 `faces.attribute@1`은 선택한 면에 역할과 재질을 붙이고 `part.instances@1`은 기존 Operation 문서의 결과를 안정된 장소 경로로 배치한다. [소유자·역할 시험](../../../tests/modeling-authoring2-faces.test.ts)과 [직렬화·중첩·상한 시험](../../../tests/modeling-authoring2-instances.test.ts)에서 다른 원본의 선택, 중복 주소와 잘못된 변환을 거부했다.
+
+| 시험 | 입력과 기대 | 관측과 첫 차이 |
+| --- | --- | --- |
+| P2-A | [복도 8모듈](../../../examples/procedural-modeling/corridor.ts)에서 시드 42·43 각각 전체와 두 분할 순서를 비교했다. | [기존 Collection 식으로 전체 후보를 판정](../../../packages/engine/src/modeling/distribution.ts)했다. 두 시드 모두 `m0, m2, m3, m5, m7`이 남았다. `m1`은 허용 밖, `m6`은 금지, `m4`는 `m3`과 0.25 m여서 최소 0.50 m에 미달했다. [같은 시드의 배치·표현·원본·표시 차이](../../../tests/modeling-corridor.test.ts)는 0건이다. [불완전한 구역과 중복](../../../tests/modeling-distribution.test.ts)을 거부했다. |
+| P2-B | [공간 필드와 도장·금속·먼지](../../../examples/procedural-modeling/p2-style.ts)를 B01과 B03에 적용했다. 월드 마모와 로컬 흠집을 서로 다른 좌표로 계산했다. | [제품 CPU 표본 128개](verification/p2/cpu.jsonl)를 [두 API의 기대값 256행](verification/p2-reference.mts)과 대조했다. 불일치가 없다. `m0/A`의 마모는 0.5 → 0.75, 흠집은 1 → 1이다. [가림·차트 누락·UV 변경](../../../tests/modeling-p2-samples.test.ts)과 [빈 기록 장치·잘못된 깊이·다른 판](../../../tests/modeling-p2-render-reader.test.ts)을 검출했다. |
+| P2-C | [덮개와 측벽](p2-corners.probe.mts)이 공유하는 정점 한 개에서 두 코너를 확인했다. [법선 투영](../../../packages/engine/src/modeling/transfer.ts)은 허용한 면·재질·방향과 거리로 제한했다. | 첫 통합에서 이전 분석의 기대값 두 건이 달랐다. `pickModelFace`에 역할이 추가됐고 `cover`를 `replacement`로 바꾸면 같은 면의 역할도 바뀌었다. 면 키·재질 유지까지 검증하도록 갱신했다. [투영 회귀](../../../tests/modeling-transfer.test.ts)는 4개 지점과 32 × 16 표본 512개가 모두 맞았다. 넓은 판의 `(0.98, 1/30)`은 두 개 중 유일한 누락으로 필수 투영을 거부했다. |
+| P2-D | [예산 전환과 개구부 검사](../../../examples/procedural-modeling/p2-preservation.ts)를 실행했다. | B03은 높은 예산에서 체결부 5개를 더해 37개를 배치했다. 낮은 예산에서는 `m0, m2`에 재질 자국을 남기고 3개는 예산으로 생략했다. 두 자세 모두 충돌체 8개와 부착 7쌍이 같다. B01의 64 → 26 삼각형 후보는 중심 광선에 접촉 높이 −6, −2 m가 생겨 거부했다. 원래 개구부와 충돌체는 13개 광선에서 일치한다. [B02 부착 11쌍·간극 36건](../../../tests/modeling-p2-preservation.test.ts) 중 모터 연결을 뺀 입력도 거부했다. |
+
+[저장한 여덟 원본과 그리기 데이터](verification/p2/frames.jsonl)를 [빌드한 SDK](verification/p2-sdk.test.mjs)로 다시 열었다. CLI는 B03 높은 예산에서 배치 37개·원형 4개, B01에서 배치 3개·원형 3개를 보고했다. 복도 체결부의 회전 단면과 표면은 예제에서 적용한다. [양쪽 기록 장치](../../../tests/modeling-p2-render.test.ts)에서 8 × 4 선형 표본과 1280 × 720 면 ID·깊이 읽기 명령을 검사했다. 두 브라우저 진입점은 esbuild로 번들만 확인했다.
+
+### P3 비교 기반과 판정
+
+- **P3-A** · [혼합 입력의 두 갱신 순서](../../../examples/procedural-modeling/p3-updates.ts) 모두 면 6개와 길이 12 → 18에서 승인한 전체 입력은 2 → 3이었다. 단일 표의 역할 집계는 6 → 6과 6 → 5로 맞았다. 기존 혼합 경로는 두 번 모두 2를 유지했다. [비교기](../../../packages/engine/src/modeling/comparison.ts)가 `facts.width[0]`에서 기대 3 m와 실제 2 m를 구분했다. 전체 입력이 없으면 보류하며, 같은 개수의 다른 면은 고정 선택에서 거부하고 조건 선택에서 다시 찾는다.
+- **P3-B·E** · [B04·B05 편집](p3-replay.ko.md#같은-입력으로-60건-비교하기)을 독립 프로세스 두 개로 전체 계산해 60건 모두 일치했다. B04는 공유 원형 하나에 1,024개를 배치하고 하나만 돌출할 때 원형이 둘이 됐다. B05는 조종석 누락과 빈 필수 장식 영역을 구분했다. 상세 메시 외의 직접 선택은 거부했다. 기존 GLB의 원본 키와 손실을 확인했다.
+- **P3-C·D** · [게시 9건의 범위와 결과](p3-replay.ko.md#게시-9건의-관측-범위)에 현재 연결한 실행·자원·장면 패킹·파일 경로를 기록했다. [회귀 시험](../../../tests/modeling-p3-publication.test.ts)에서 9번이 먼저 완료되면 8번은 한 번 폐기됐다. 두 소유자의 편집, 저장 충돌, 취소·재개방과 최종 반납을 확인했다. 장치 실패는 주입했고 화면 판은 CPU에서 준비한 후보까지만 추적했다.
+
+### 2회차 재현
+
+[복도 원본·두 자세·표본 비교 명령](p2-replay.ko.md#브라우저-없이-재생하기)과 [P3 비교 명령](p3-replay.ko.md#같은-입력으로-60건-비교하기)을 실행했다. 두 JSONL은 새 프로세스의 출력과 바이트 단위로 일치했다. 다음은 같은 워크트리 루트에서 실행한 통합 검사다.
+
+```sh
+npm run build:core
+npm run check
+for area in packages/{cli,rendering,scene,editor} examples/procedural-modeling; do
+  echo $area
+  node_modules/.bin/tsc -p "$area/tsconfig.json" --noEmit || exit
+done
+node --import tsx packages/cli/src/main.ts find guide '한 면을 칠하고'
+node --import tsx packages/cli/src/main.ts describe api workshopV2,resolveModelSites,projectModelSurface,readModelInputs,observeModel,compareModelEvaluations --module modeling
+node --import tsx packages/cli/src/main.ts export document-type modelSource --json
+node --import tsx docs/features/procedural-modeling/operations.probe.mts
+node --import tsx --test --test-concurrency=4 \
+  tests/{modeling,scene,execution-clock,multi-world-execution,composition-entity-language,testing-calculation,composition-units,composition-writing,composition-rig,composition-rig-review,composition-field-surface,composition-field-batch,composition-plugins,composition-semantics,composition-history,composition-inspector,composition-feature-source,context-transaction}.test.ts \
+  tests/operation*.test.ts tests/modeling-*.test.ts tests/composition-schema-set.test.ts \
+  packages/rendering/tests/{field,material,geometry,scene-pack,scene-gltf,scene-meshes,integration,source,source-contract,document,model}.test.ts \
+  packages/editor/tests/*.test.ts packages/cli/tests/{language,schema-language,modeling}.test.ts \
+  examples/foxglove/models.test.ts examples/procedural-modeling/measure.test.ts \
+  docs/features/procedural-modeling/{authoring,geometry,proposal-v2,p2-*}.probe.mts \
+  docs/features/procedural-modeling/verification/{*.test.mts,p1.test.mjs,p2-sdk.test.mjs}
+```
+
+**통과한 검사.** 코어 빌드, 루트 및 위 다섯 경로의 타입 검사, CLI의 가이드·여섯 API 조회와 [기존 스키마](../../schemas/modelSource.schema.json) 일치, 자동 시험 653건이 통과했다. `operations.probe.mts`가 출력한 `STALE` 두 건은 P3-A의 오답 검출 입력이다.
+
+**별도 검사 실패.** `npm run --silent check:public-api`에서 기준 커밋은 119건, [공개 항목 분류](../declaration-api/public-api.json) 갱신 뒤에는 51건이 남았다. 남은 행은 모두 `d093cdfd`의 목록에 있었고 모델링 항목과 신규 오류는 0건이다. 첫 행은 `everlight-engine/execution` 진입점 미분류다. 코어 빌드의 기존 `@everlight/compose#aggregation` 색인 경고도 남는다.
+
+### 3회차와 4회차 인계
+
+[3회차 Persistent](prompt.ko.md#3회차-persistent)는 [실기 명령과 장부](p2-replay.ko.md#3회차에만-실기-실행하기)를 사용한다. 아직 실기 빌드와 출력 루트는 정하지 않았고 네 조합 모두 남아 있다. 중복 평가가 재현될 때만 첫 시도 전에 개선안 하나를 한 번 대조한다. 같은 빌드와 장부에서 한 장치씩 실행한다. 4회 소진 또는 장치 이상·잠금 충돌·시간 초과·응답 중단 시 즉시 중단하고 자동 재시도하지 않는다. 실기 오차·화면·성능은 미측정이다.
+
+[4회차 Ultra](prompt.ko.md#4회차-ultra)는 실기 원자료를 독립 검산하고 [전체 계산과 후보 비교](p3-replay.ko.md)에 부분 계산을 연결한다. 실제 편집기·도구 간 게시, 업로드 바이트, LOD 상세 재선택과 B04·B05 GLB 내보내기·재입력은 이 회차의 후속 작업이다.
