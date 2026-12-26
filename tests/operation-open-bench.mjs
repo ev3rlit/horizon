@@ -26,7 +26,7 @@ const rounds = Number(values.rounds)
 const variants = values.variants.split(',')
 const { mode, explain, unique } = values
 assert.ok(Number.isSafeInteger(n) && n >= 2 && Number.isSafeInteger(rounds) && rounds >= 1)
-assert.ok(['cold', 'warm', 'heap', 'alloc'].includes(mode))
+assert.ok(['cold', 'warm', 'heap', 'alloc', 'updates', 'trace'].includes(mode))
 const switches = {
   base: {},
   current: {},
@@ -62,8 +62,57 @@ async function allocation(open) {
   }
 }
 
+// Match the phase boundaries in the original M8 experiment. Only the trace
+// worker instruments its compiled modules. A changed boundary invalidates it.
+async function traceOpening(root, base) {
+  const { registerHooks } = await import('node:module')
+  const points = {
+    'change-set.js': [
+      base ? 'const changes = Array.from(entries,' : 'let initial = replay;',
+      base ? 'p.prepare({ revision, changes }).install();' : 'p.prepare(initial.batch).install();',
+      'participants.add(p);',
+    ],
+    'materialized.js': [
+      'for (const list of rows.values())',
+      'let candidate = index;',
+      'scanned += evaluated;',
+    ],
+  }
+  const prefix = pathToFileURL(resolve(root, 'composition')).href + '/'
+  const marks = []
+  globalThis.markOpening = () => marks.push(now())
+  registerHooks({
+    load(url, ctx, next) {
+      const result = next(url, ctx)
+      if (!url.startsWith(prefix)) return result
+      const boundaries = points[url.slice(prefix.length)]
+      if (!boundaries) return result
+      let source = Buffer.from(result.source).toString()
+      for (const token of boundaries) {
+        assert.equal(source.split(token).length, 2, token)
+        source = source.replace(token, 'globalThis.markOpening(); ' + token)
+      }
+      return { ...result, source }
+    },
+  })
+  return (start, end) => {
+    assert.equal(marks.length, 9)
+    const [a, b, c, d, e, f, g, h, j] = marks
+    return {
+      lists: round(b - a + e - d),
+      validation: round(c - b),
+      project: round(f - e),
+      apply: round(g - f),
+      finish: round(h - g),
+      installed: round(j - h),
+      other: round(a - start + d - c + end - j),
+    }
+  }
+}
+
 async function worker(variant) {
   const root = variant === 'base' ? values.baseline : values.core
+  const trace = mode === 'trace' ? await traceOpening(root, variant === 'base') : undefined
   const load = (file) => import(pathToFileURL(resolve(root, file)).href)
   const { rows } = await load('composition/index.js')
   const { diagnostics } = await load('operation/optimizer.js')
@@ -116,6 +165,64 @@ async function worker(variant) {
   const samples = []
   const remove = [{ id: 0, patch: { hp: 0 } }],
     restore = [{ id: 0, patch: { hp: first } }]
+  // Recheck short, noisy updates. Each first change affects a freshly
+  // opened session on its own table. Time the whole block, including reads.
+  if (mode === 'updates') {
+    const width = 4
+    const tables = [table, ...Array.from({ length: width - 1 }, () => rows.track(data))]
+    const batch = 256
+    for (let i = -5; i < 25; i++) {
+      let events = 0
+      const live = tables.map((fleet) => {
+        const s = plan.open({ inputs: { fleet } }).value
+        check(s)
+        s.subscribe(() => events++)
+        return s
+      })
+      const update = (edits) => {
+        for (let j = 0; j < width; j++) {
+          tables[j].commit(edits)
+          live[j].read()
+        }
+      }
+      const begin = now()
+      update(remove)
+      const changed = now()
+      assert.equal(events, width)
+      for (const s of live) assert.deepEqual(s.read(), { n: n - 1, total: total - first, max: next })
+      for (let k = 0; k < 20; k++) update(k % 2 ? remove : restore)
+      const start = now()
+      for (let k = 0; k < batch; k++) update(k % 2 ? remove : restore)
+      const end = now()
+      assert.equal(events, width * (1 + 20 + batch))
+      for (let j = 0; j < width; j++) {
+        assert.equal(live[j].statistics().scanned, n + 1 + 20 + batch)
+        assert.deepEqual(live[j].read(), { n: n - 1, total: total - first, max: next })
+        live[j].dispose()
+        tables[j].commit(restore)
+      }
+      assert.equal(events, width * (1 + 20 + batch))
+      if (i >= 0)
+        samples.push({
+          edit: round((changed - begin) / width),
+          steady: round((end - start) / (width * batch)),
+        })
+    }
+    for (const t of tables) t.dispose()
+    return { width, batch, samples }
+  }
+
+  if (trace) {
+    const start = now()
+    const session = open()
+    const end = now()
+    const phases = trace(start, end)
+    check(session)
+    session.dispose()
+    table.dispose()
+    return { samples: [{ open: round(end - start), ...phases }] }
+  }
+
   const steadyCount = 128
   const warm = mode === 'warm'
   for (let i = warm ? -20 : 0; i < (warm ? 60 : 1); i++) {
