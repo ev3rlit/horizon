@@ -3955,6 +3955,7 @@
       "ModelPresentation.submit",
       "defineFeature",
       "modelDefinitions",
+      "modelDisplayId",
       "modelWorkshop",
       "openModelDocument",
       "openModelMaterializer",

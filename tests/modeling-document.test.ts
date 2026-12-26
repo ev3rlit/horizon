@@ -391,3 +391,53 @@ test('P4-E a pose can advance the display revision independently without accepti
   assert.equal(doc.read().view, frame)
   assert.equal(doc.read().model, model)
 })
+
+test('P4-E: a display number cannot relabel a different tick, source edit or open document', async (t) => {
+  const plant = openPlant()
+  const doc = value(
+    openModelDocument(plant.source, {
+      scope: { id: 'garden', generation: 4 },
+      definitions: workshopV3,
+      assets: plant.assets,
+    }),
+  )
+  t.after(() => doc.dispose())
+  const model = doc.read().model
+  const displayRevision = 17
+  const current = posePlant(model, 2, 2, displayRevision).artifact
+  const old = posePlant(model, 1, 1, displayRevision).artifact
+  const foreign = posePlant(plant.model, 2, 2, displayRevision).artifact
+  const unposed = value(materializeModel(model.parts, displayRevision))
+  let releases = 0
+  const present = (artifact: typeof current, tick?: number) =>
+    doc.present({
+      view: 'garden',
+      device: 1,
+      tick,
+      displayRevision,
+      async submit() {
+        return {
+          value: artifact,
+          confirmed: Promise.resolve(51),
+          release: () => {
+            releases++
+          },
+        }
+      },
+    })
+  const frame = value(await present(current, 2))
+  const hit = { revision: displayRevision, instance: 'draw1', triangle: 0 }
+  const wrongEdit = { ...current, pose: { ...current.pose!, editRevision: 99 } }
+  for (const bad of [old, foreign, unposed, wrongEdit]) {
+    assert.equal(problem(await present(bad, 2)).code, 'model.staleDisplay')
+    assert.equal(doc.read().view, frame)
+    assert.equal(value(doc.pick(frame, hit)).part, 'movingLeaf')
+  }
+  assert.equal(problem(await present(current)).code, 'model.staleDisplay')
+  assert.equal(releases, 5)
+  value(value(doc.stage(change(doc, [0, 0, 0], 'sculpted', 'delta'))).complete())
+  assert.equal(problem(await present(current, 2)).code, 'model.staleDisplay')
+  assert.equal(doc.read().view, frame)
+  assert.equal(problem(doc.pick(frame, hit)).code, 'model.staleDisplay')
+  assert.equal(releases, 6)
+})

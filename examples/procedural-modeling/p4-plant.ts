@@ -1,5 +1,6 @@
 import {
   materializeModel,
+  modelDisplayId,
   compileModelSource,
   evaluateModelCandidate,
   type ModelCallTrace,
@@ -121,6 +122,11 @@ export function posePlant(model: EvaluatedModel, tick: number, speed = tick, dis
   )
   const artifact: ModelArtifact = {
     ...raw,
+    pose: Object.freeze({
+      tick: pose.tick,
+      owner: modelDisplayId(model),
+      editRevision: model.plan.revision,
+    }),
     meshes: Array.from(meshes.values()),
     instances: raw.instances.map((i) => ({ ...i, mesh: meshes.get(i.mesh)! })),
   }

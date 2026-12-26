@@ -1,6 +1,7 @@
 import { walkData } from '../declarations.js'
 import { attempt, type Result } from '../result.js'
 import { determinant, type Affine } from './compile.js'
+import type { EvaluatedModel } from './evaluate.js'
 import { validateSolid } from './quality.js'
 import { linearRGB } from './rgb.js'
 import type { ElementKey, Solid, SolidFace, SolidPart } from './solid.js'
@@ -31,10 +32,28 @@ export type ArtifactInstance = Readonly<{
 }>
 export type ModelArtifact = Readonly<{
   revision: number
+  /** The actual sampled tick and the evaluation that supplied its binding, independent of display revision. */
+  pose?: Readonly<{ tick: number; owner: number; editRevision: number }>
   meshes: readonly ArtifactMesh[]
   instances: readonly ArtifactInstance[]
   losses: readonly string[]
 }>
+
+const displayIds = new WeakMap<EvaluatedModel, number>()
+let nextDisplayId = 0
+
+/** A process-local display namespace for an accepted evaluation. Two independent openings
+ * may have identical document IDs and revision numbers. Never persist this number as a source key. */
+export function modelDisplayId(model: EvaluatedModel): number {
+  let id = displayIds.get(model)
+  if (id === undefined) {
+    if (!Number.isSafeInteger(nextDisplayId + 1)) invalidShape('revision', ['display'])
+    id = ++nextDisplayId
+    displayIds.set(model, id)
+  }
+  return id
+}
+
 export type ModelHit = Readonly<{
   revision: number
   instance: string

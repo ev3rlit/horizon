@@ -15,7 +15,7 @@ import {
   type Result,
 } from '../result.js'
 import { releaseOnce } from '../subscription.js'
-import { pickModelFace, type ModelArtifact, type ModelHit } from './artifact.js'
+import { modelDisplayId, pickModelFace, type ModelArtifact, type ModelHit } from './artifact.js'
 import { readModelInputs, type ModelInputCut, type ModelInputs } from './comparison.js'
 import type { ModelAssets } from './deform.js'
 import { modelEditingPlan } from './editing-plan.js'
@@ -83,6 +83,7 @@ export type ModelPreparation = Readonly<{
 export type ModelPresentation = Readonly<{
   view: string
   device: number
+  /** An animated submission must return the matching pose stamp on the artifact. */
   tick?: number
   /** Use an independent display revision for animated geometry within a single edit. */
   displayRevision?: number
@@ -375,11 +376,20 @@ export function openModelDocument(
             const lease = await submit(base, inner)
             try {
               const frame = await lease.confirmed
+              const { pose } = lease.value
+              // Static documents may carry a view tick without changing their geometry.
+              const matchingPose = pose
+                ? tick !== undefined &&
+                  pose.tick === tick &&
+                  pose.owner === modelDisplayId(base) &&
+                  pose.editRevision === base.plan.revision
+                : tick === undefined || !base.parts.some((part) => part.deformation?.skin)
               if (
                 !valid() ||
                 !Number.isSafeInteger(frame) ||
                 frame < 0 ||
-                lease.value.revision !== displayRevision
+                lease.value.revision !== displayRevision ||
+                !matchingPose
               )
                 fail('staleDisplay', ['frame'])
               const token = freeze({
