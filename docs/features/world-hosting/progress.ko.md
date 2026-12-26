@@ -1,17 +1,56 @@
 # Networking, World Hosting & Dedicated Server 진행 기록
 
-**현재 H1-05 Ultra · H1-A~D 및 H0-A~D 통과 · 2026-12-26**
+**현재 H2-01 Ultra · 시간 진행 경로 분석과 반례 재현 완료 · 2026-12-26**
 
-**다음 작업은 [H2-01 Ultra](prompt.ko.md#h2-01-ultra)다.** [수동 월드의 입력과 공개 순서](h1-verification.ko.md#purchase) · [H2 개발 계획과 완료 시험](development.ko.md#h2) · [공통 지침](prompt.ko.md#common)
+**다음 작업은 [H2-02 Max](prompt.ko.md#h2-02-max)다.** [결정할 질문](h2-analysis.ko.md#decision) · [H2 개발 계획과 완료 시험](development.ko.md#h2) · [공통 지침](prompt.ko.md#common)
 
 ```text
-docs/features/world-hosting/prompt.ko.md의 공통 지침과 H2-01 Ultra 작업을 수행해 주세요.
-실시간 경과 표본, 수동 step, Execution 요청이 시각을 전진시키는 경로를 분리해 조사해 주세요.
-실험 ②·④에서 두 방의 12스텝과 24스텝, 예산으로 나뉜 1회와 11회, 복원한 소유자 등록 실패를 재현해 주세요.
-전투 시험의 249,999 µs와 250,000 µs를 120 Hz 스텝 시작 시각과 대조해 입력 마감·소비·공개를 각각 어디서 기록할지 제시해 주세요.
+docs/features/world-hosting/prompt.ko.md의 공통 지침과 H2-02 Max 작업을 수행해 주세요.
+한 번의 경과 표본으로 여러 방과 여러 스텝을 진행할 때 입력 마감을 소유할 경로를 결정해 주세요.
+방별 호출과 스케줄러별 호출을 대조하고 수동·자동 진행의 배타성, 누락 행동, 동시 판정, 지연 입력과 일시정지 정책을 정해 주세요.
+Execution의 동일 요청 재개, 마지막 확정 시각과 외부 응답 보관을 구별하고 30·31번째 스텝의 발사 판정과 100 ms 작업 수를 계산해 주세요.
 ```
 
-H1의 수동 메모리 방은 검증을 마쳤다. H2의 실시간 진행과 입력 마감은 미착수다. 독립된 학습 경로 **H6은 미착수**다. H2와 시뮬레이션 P0의 준비 여부를 별도로 확인한다.
+H0-A~D와 H1-A~D는 통과했다. H2는 조사 단계로 실시간 명령과 공동 행동의 완료 판정은 보류한다. 독립된 학습 경로 **H6은 미착수**다. H2와 시뮬레이션 P0의 준비 여부는 별도로 확인한다.
+
+## H2-01 Ultra
+
+**100 ms를 한 번 받은 두 방은 각 12스텝을 처리한다.** 방마다 같은 시간을 공급하면 각 24스텝이 된다. 하나의 호출 안에서도 방별·스텝별 마감, 입력 소비, 공개를 구분해야 한다. [기록 위치 제안](h2-analysis.ko.md#records)은 수신함을 읽기 직전의 마지막 순번, 게임이 입력을 읽은 시각, 스텝 종료 후의 공개 지점을 따로 남긴다. H2-02에서는 이 마감을 어느 경로가 소유할지 결정한다.
+
+`world-hosting`의 분리된 HEAD `c469fac62a66685fbd125125b2927793acb6d84d`에서 시작했다. 기존 추적 변경 12개, 미추적 28개, 스테이징 0개였다. 기획 문서와 Execution 소스·시험 등 기존 40개 파일은 보존했다. macOS 26.2 arm64, Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15에서 확인했다. 고정 주기 월드와 다중 주기 작업은 별도 소유자로 실행했다. 01에서는 문서와 직접 실행 기록만 추가했다. 정책 확정은 02, 제품 코드와 자동 시험 구현은 03에 남겼다.
+
+| 커밋 | 담당 경로와 조사 결과 |
+| --- | --- |
+| `ce7f53fd` | [두 방, 수동 구매, 발사와 공동 행동](h2-observations.ko.md). 시간 지급과 스텝의 관계, 전투 원자료와 순서 반전 결과를 비교했다. |
+| `ad707639` | [Execution 요청과 복원](h2-execution.ko.md). 예산별 재개, 0회 복원본, 중간 실패와 격리, 시각 0의 구간 읽기를 대조했다. |
+| `88e86018` | [세 진행 경로 분석](h2-analysis.ko.md). 기존 동작과 제안하는 기록 위치, ID별 미지원 범위와 Max가 정할 질문을 합쳤다. |
+
+### H2-01에서 확인한 범위
+
+| ID | 기대값과 실제값, 최초 차이 | 현재 판정 |
+| --- | --- | --- |
+| H2-A | [100 ms와 10 ms 열 번](h2-observations.ko.md#sample)은 각 12스텝, 중복 지급 두 번째 호출에서 24스텝. 1번 구매 뒤 호출 반환을 기다리면 다음 구매를 `step(1)` 뒤 2번, `step(12)` 뒤 13번에 배정했다. | 기존 배분 통과. 실시간 v2는 `hosting.unsupported`로 통합 미실행 |
+| H2-B | [전투](h2-observations.ko.md#combat)는 249,999 µs에 1 µs가 남는다. 30번 입력 241,667 µs 거절 → 250,000 µs 공개, 31번 입력 250,000 µs 성공 → 258,333 µs 공개. 종료 시각 대조군은 30번에서 조기 발사했다. | v1·직접·수동 경계 통과. 실시간 통합 미실행 |
+| H2-C | [동시 공격](h2-observations.ko.md#duel)은 양쪽 체력 0을 기대하지만 먼저 접수한 쪽만 생존했다. 한쪽의 잘못된 제출 뒤에도 유효한 입력으로 1스텝 진행했다. 수동 공동 행동의 기대값은 0스텝이다. | 현행 경로로 H2 기준 실패. 누락·지연 정책 미구현 |
+| H2-D | [100 ms의 직접 요청](h2-execution.ko.md#request)은 12회와 1+11회 모두 작업 12·6·1회, 확정 12회, 완료 원문 재전달 통지 0건이다. [복원](h2-execution.ko.md#owner) 후 1·12회는 `world.owner`, 0회 대기는 등록되고 첫 50 ms에 `execution.request`로 실패했다. | 직접 진행 통과. 신규 소유자 식별과 최초 외부 응답 보관 미해결 |
+| H2-E | [두 방의 가상 시간](h2-execution.ko.md#failure). A는 8,333 µs에 1건 확정 뒤 16,667 µs의 출력은 0건, B는 12회에서 24회로 진행했다. | Execution 격리 통과. 호스팅 연동 미실행 |
+
+[시각 0의 누름](h2-execution.ko.md#zero)을 포함한 같은 네 사건에서 `windowOf`는 3건, `event`는 4건이었다. H1의 시각 0 입력을 재생할 때 첫 구간의 열린 경계를 고려한다. 기존 v1 즉시 처리와 수동 명령의 접수·판정은 유지한다.
+
+### H2-01 실행 기록
+
+아래 명령은 저장소 루트에서 실행했다. 별도로 표시한 실패 외에는 종료 코드 0이다. 집중 검사는 기존 회귀와 겹치므로 수를 합산하지 않았다.
+
+| 명령 | 관측 결과 |
+| --- | --- |
+| `npm run test:network` · `npm run test:world-runtime` · `node --import tsx --test tests/execution-clock.test.ts tests/context-network.test.ts` · `npm run test:hosting` · `npm run check` | 네트워크 첫 실행은 `listen EPERM 127.0.0.1` 5건으로 종료 코드 1. 로컬 수신이 가능한 환경에서 전체 명령을 다시 실행해 47·111·27·85개로 270개와 타입 검사 통과 |
+| [기존 대조 5개](verification.ko.md#다섯-대조-실험) · [시계·전투 두 블록](h2-observations.ko.md#run) · [Execution 두 블록](h2-execution.ko.md#run) | 기존 ②·④ 포함 5개 통과. 새 문서의 네 블록을 그대로 다시 실행해 각각 원래 표준 출력과 일치 |
+| `node --import tsx --test tests/execution-clock.test.ts tests/multi-world-execution.test.ts tests/multi-world-execution-scheduler.test.ts` | 미커밋 Execution 관련 32개 통과 |
+| `node --import tsx --test tests/composition-combat.test.ts tests/world-hosting-command-target.test.ts` · `node --import tsx --test tests/multi-world-clock.test.ts tests/multi-world-scheduler.test.ts tests/world-hosting-commands-link.test.ts tests/world-hosting.test.ts` | 전투·대상 9개, 시계·스케줄러·관전과 연결 41개 통과 |
+| `git archive c469fac6` 사본에서 의존성 연결 후 `npm --prefix packages/compose run prebuild`, 위 전투와 시계 시험 여섯 파일 및 시계·전투 블록 실행 | 50개 통과, 두 블록의 표준 출력이 워크트리와 일치. Execution 소스·내보내기·시험이 이 커밋에 없어 해당 경로는 커밋 사본에서 미실행 |
+| `npm run check:public-api` | 워크트리는 기존과 같은 Execution 진입점 1개와 worlds 항목 22개, 총 23개 미분류로 종료 코드 1. 커밋 사본은 공개 진입점 94개 통과 |
+
+실제 브라우저 전송과 Python 연동은 실행하지 않았다. H2-01은 시각과 결과를 비교했으며 처리량이나 운영 한도를 측정하지 않았다.
 
 ## H1-05 Ultra
 
