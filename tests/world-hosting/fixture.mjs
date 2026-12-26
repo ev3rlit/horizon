@@ -1,5 +1,4 @@
 import { counter } from '../network-counter.ts'
-import { hosting, random, runtime, world } from '../../packages/engine/src/public.ts'
 import {
   component,
   entity,
@@ -31,26 +30,30 @@ const project = {
   version: 1,
   definitions: [{ id: 'Store', game: policy.game, clock: { source: 'manual', hz } }],
 }
-const parts = hosting.roomFragment('store', {
-  version: 1,
-  rooms: [
-    {
-      id: 'shop',
-      world: 'Store',
-      owner: 'worldRuntime',
-      driver: { kind: 'manual', source: 'manual' },
-      publish: { replication: 'counter', after: 'step' },
-      recovery: 'volatile',
-    },
-  ],
-})
-
 export function take(result) {
   if (!result.ok) throw new Error(result.error.code)
   return result.value
 }
 
-export const plan = take(hosting.compileHosting(parts, project, { counter: policy }))
-export const declaration = runtime.compile(
-  runtime.from(project, world.instance('store', 'Store', random.seed(seed))),
-)
+// Only declarations cross the source/build boundary, never a plan or a session.
+export function compileShop({ hosting, random, runtime, world }) {
+  const parts = hosting.roomFragment('store', {
+    version: 1,
+    rooms: [
+      {
+        id: 'shop',
+        world: 'Store',
+        owner: 'worldRuntime',
+        driver: { kind: 'manual', source: 'manual' },
+        publish: { replication: 'counter', after: 'step' },
+        recovery: 'volatile',
+      },
+    ],
+  })
+
+  const plan = take(hosting.compileHosting(parts, project, { counter: policy }))
+  const declaration = runtime.compile(
+    runtime.from(project, world.instance('store', 'Store', random.seed(seed))),
+  )
+  return { plan, declaration }
+}

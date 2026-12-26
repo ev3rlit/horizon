@@ -1,8 +1,10 @@
 // node --expose-gc --import tsx tests/world-hosting/lifetime.mjs
 import assert from 'node:assert/strict'
 import { setImmediate } from 'node:timers/promises'
-import { hosting, runtime } from '../../packages/engine/src/public.ts'
-import { declaration, plan, seed, take } from './fixture.mjs'
+import * as engine from '../../packages/engine/src/public.ts'
+import { compileShop, seed, take } from './fixture.mjs'
+const { hosting, runtime } = engine
+const { declaration, plan } = compileShop(engine)
 
 assert.equal(typeof global.gc, 'function', 'Run with --expose-gc')
 const rounds = 12
