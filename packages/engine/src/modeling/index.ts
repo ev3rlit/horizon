@@ -22,6 +22,7 @@ export {
   modelDefinitions,
   modelSourceSchema,
   workshop,
+  workshopV2,
   type ModelSource,
   type ModelDefinitions,
   type ModelingPlan,
@@ -44,4 +45,5 @@ export * from './boolean.js'
 export * from './assembly.js'
 export * from './session.js'
 export { inspectModel } from './inspect.js'
+export * from './comparison.js'
 export * from './distribution.js'
