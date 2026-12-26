@@ -30,9 +30,14 @@ test('04 restored edit costs and volumes reproduce the reports and reject mismat
   writeFileSync(source, facts)
   const surface = join(dir, 'p4-volume/trial-1/surface.json')
   const changed = JSON.parse(readFileSync(surface, 'utf8'))
-  changed.solid.vertices[0][0] += 0.25
+  const missing = changed.solid.faces.pop()
   writeFileSync(surface, JSON.stringify(changed))
-  assert.throws(() => volumes(config), /Surface error|Volume mismatch|axis hit|strictly deep-equal/)
+  assert.throws(() => volumes(config), /model\.openBoundary/)
+  changed.solid.faces.push(missing)
+  // Translation preserves closure and volume but changes radius and the six intersections.
+  for (const vertex of changed.solid.vertices) vertex[0] += 0.02
+  writeFileSync(surface, JSON.stringify(changed))
+  assert.throws(() => volumes(config), assert.AssertionError)
   writeFileSync(join(dir, 'p3-trial-2/capture/B04-3.json'), '{}')
   assert.throws(() => report(dir), /Changed evidence/)
 })

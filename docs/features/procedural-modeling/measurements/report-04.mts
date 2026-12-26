@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { validateSolid } from '../../../../packages/engine/src/modeling/index.js'
 import type { Evidence } from '../../../../examples/procedural-modeling/integrated-check.js'
 import { p95 } from '../../../../examples/procedural-modeling/measure-evidence.js'
 import {
@@ -50,9 +51,14 @@ export function volumes(config: Config) {
     const data = readFileSync(join(dir, 'surface.json'))
     const sha256 = createHash('sha256').update(data).digest('hex')
     const { ms, peakBytes, ...geometry } = facts
+    // The same surface bytes must recur three times. Check closure on the first copy of each.
+    const { solid } = JSON.parse(data.toString('utf8'))
     if (surfaces.has(spacing)) assert.equal(sha256, surfaces.get(spacing))
-    else surfaces.set(spacing, sha256)
-    assert.deepEqual(verifyUnitSphere(JSON.parse(data.toString('utf8')).solid, spacing), geometry)
+    else {
+      validateSolid(solid)
+      surfaces.set(spacing, sha256)
+    }
+    assert.deepEqual(verifyUnitSphere(solid, spacing), geometry)
     return { attempt, started, spacing, ms, peakBytes, sha256 }
   })
   const grids = stats.map(({ spacing, ...ranges }) => {
