@@ -412,3 +412,13 @@ node --import tsx --test --test-concurrency=4 \
 [3회차 Persistent](prompt.ko.md#3회차-persistent)는 [실기 명령과 장부](p2-replay.ko.md#3회차에만-실기-실행하기)를 사용한다. 아직 실기 빌드와 출력 루트는 정하지 않았고 네 조합 모두 남아 있다. 중복 평가가 재현될 때만 첫 시도 전에 개선안 하나를 한 번 대조한다. 같은 빌드와 장부에서 한 장치씩 실행한다. 4회 소진 또는 장치 이상·잠금 충돌·시간 초과·응답 중단 시 즉시 중단하고 자동 재시도하지 않는다. 실기 오차·화면·성능은 미측정이다.
 
 [4회차 Ultra](prompt.ko.md#4회차-ultra)는 실기 원자료를 독립 검산하고 [전체 계산과 후보 비교](p3-replay.ko.md)에 부분 계산을 연결한다. 실제 편집기·도구 간 게시, 업로드 바이트, LOD 상세 재선택과 B04·B05 GLB 내보내기·재입력은 이 회차의 후속 작업이다.
+
+## 3회차 Persistent
+
+**2026-12-26 · 시작 조건.** `feat/modeling-03`의 `c0e034bb`에서 시작했다. `git status --short --untracked-files=all`은 비어 있었다. [3회차 프롬프트](prompt.ko.md#3회차-persistent)와 [장치 지침](development.ko.md#persistent-완료와-중단)을 따른다. 2회차에서 사용한 실기는 0/4회다. 고정 출력 루트는 `/Users/danghamo/.codex/visualizations/2026/12/26/01a2b170-e142-70d0-9967-1b8b3be5daa6/modeling-round-3`이며 기존 장부가 없다. 실행 폴더는 그 아래 `p2/<api>-<seed>`다.
+
+### P2-04 측정 전 대조 조건
+
+- Node.js 24.18.0에서 [사전 검사](p2-replay.ko.md#브라우저-없이-재생하기)를 실행했다. 코어 빌드가 끝났고 기존 `@everlight/compose#aggregation` 경고가 남았다. SDK 1건과 CPU·기록 장치 21건이 통과했다. `--frames`와 `--cpu` 출력이 각각 저장한 8개 구성과 128개 표본에 바이트 단위로 일치했다. B01 개구부와 B02 부착 손실 후보를 거부했고 B03 충돌체·부착은 네 입력에서 유지됐다.
+- `node --import tsx docs/features/procedural-modeling/verification/p2-profile.mts`로 V8의 함수 호출 수를 세었다. [기준 원자료](verification/p2/before.jsonl)의 각 행은 두 시드와 두 자세를 포함한 네 장면이다. 높은 예산의 CPU와 GLSL·WGSL 기록 장치에서 각각 `placePart` 276회, `basePart` 28회, `boxSolid` 20회였다. 한 장면의 배치는 37개인데 69회 계산한다. [복도 생성](../../../examples/procedural-modeling/corridor.ts)에서 장식할 면을 구한 뒤 바닥·프레임·조명 배치 32개를 다시 열기 때문이다. 낮은 예산에서도 32개를 64회 계산한다.
+- **한 가지 후보만 한 번 대조한다.** 첫 평가의 복도 본체를 재사용하고 독립된 체결부 선언만 따로 평가한다. 같은 과정의 `placePart`가 한 건 이상 줄고 CPU의 원본·배치·형상·충돌·표면·카메라·선택·표본과 기록 장치의 입력·명령·업로드 바이트·판독 결과가 모두 같아야 채택한다. 계측값은 호출 수다. 벽시계 시간이나 실제 GPU 가속률은 이 대조에서 측정하지 않는다.

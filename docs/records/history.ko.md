@@ -54,6 +54,8 @@
 
 **2회차 구현 요청(2026-12-26).** [2회차 Ultra](../features/procedural-modeling/progress.ko.md#2회차-ultra)는 기존 모델링 워크트리에서 엔진의 기존 기능을 최대한 활용해 P2와 P3 비교 기반을 구현하고 작업 단위마다 커밋한다. [B03 재생 자료](../features/procedural-modeling/p2-replay.ko.md)는 3회차 실기 검증에, [전체 계산 비교기](../features/procedural-modeling/p3-replay.ko.md)는 4회차 부분 계산과 도구 통합에 사용한다.
 
+**3회차 실기 요청(2026-12-26).** 기존 모델링 워크트리에서 [3회차 Persistent](../features/procedural-modeling/prompt.ko.md#3회차-persistent)로 P2의 실기 검증과 최적화를 진행하고 작업 단위마다 커밋한다. 중간에도 작업 이미지를 채팅에 공유하고 마지막에 실기 화면을 보여 준다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.
