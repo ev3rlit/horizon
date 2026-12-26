@@ -1,6 +1,7 @@
 import { invoke, type Lambda } from '../composition/functional.js'
 import {
   read,
+  fields as record,
   type Operand,
   type Operation,
   type OutputOf,
@@ -48,3 +49,9 @@ export function select<T>(selector: Selector<T> | undefined): { as: string; body
   )
   return { as, body: lower(body as Operand) }
 }
+
+/** Build a record from named operations. */
+export const fields = <const C extends Record<string, Operand>>(
+  columns: C,
+): Operation<{ [K in keyof C]: OutputOf<C[K]> }> =>
+  record(Object.fromEntries(Object.entries(columns).map(([name, value]) => [name, lower(value)])))

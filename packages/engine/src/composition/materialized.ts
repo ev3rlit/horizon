@@ -8,15 +8,45 @@ import {
   connectChanges,
   type ChangeSet,
   type ChangeSource,
+  type ConnectionEvent,
+  type InitialReplay,
   type RowData,
   type RowId,
 } from './change-set.js'
 import { orderedIndex, type Index } from './ordered-index.js'
 import { compileRecords, type RecordOptions } from './record-plan.js'
-import { fields, select, type Metric, type Order, type Value } from './record-language.js'
+import {
+  fields,
+  select,
+  type Aggregate,
+  type Metric,
+  type Order,
+  type Value,
+} from './record-language.js'
 import type { Pipeline } from './record-query.js'
 
+// Internal probes observe work without inserting calls into an authored expression.
+export type IndexOptions = {
+  omitMembers?: boolean
+  fixedKeys?: boolean
+  directRow?: boolean
+  shareInitial?: boolean
+  skipInitialFields?: boolean
+  observe?: (
+    event:
+      | ConnectionEvent
+      | 'validate'
+      | 'project'
+      | 'contribute'
+      | 'serialize-key'
+      | 'member-write'
+      | 'position'
+      | 'singleton',
+  ) => void
+}
+
 type Rank = readonly [number, number]
+const emptyKeys: RowData = Object.freeze({})
 const byRank = (a: Rank, b: Rank) => a[0] - b[0] || a[1] - b[1]
 const ranks = orderedIndex<Rank, true>(byRank)
 const numbers = orderedIndex<number, number>((a, b) => a - b)
@@ -115,7 +145,14 @@ function inspect(value: Value, as: string, dependencies: Set<string>) {
 
 /** Decide whether a query can be kept current from row changes alone, and
  * link the row-local parts once. The result holds no session state. */
-export function compileIndex(ir: Pipeline, options: Pick<RecordOptions, 'algebra'> = {}) {
+export function compileIndex(
+  ir: Pipeline,
+  options: Pick<RecordOptions, 'algebra'> & {
+    opening?: IndexOptions
+    projectRow?: (node: Aggregate) => Value | undefined
+  } = {},
+) {
+  const observe = options.opening?.observe
   let node = ir.value,
     limit = Infinity,
     first = false,
@@ -180,13 +217,18 @@ export function compileIndex(ir: Pipeline, options: Pick<RecordOptions, 'algebra
   if (!from || typeof from !== 'object' || !('read' in from) || from.read !== 'input')
     throw Error('Materialized input must start at input with row-local transformations')
   order.forEach((k) => inspect(k.value, alias, new Set()))
+  const fixedKeys = whole && options.opening?.fixedKeys !== false
+  const direct =
+    fixedKeys && options.opening?.directRow !== false ? options.projectRow?.(node) : undefined
   const views = {
-    contributions: select(
-      'map',
-      node.from,
-      node.as,
-      fields({ keys: fields(keys), values: fields(expressions) }),
-    ),
+    contributions:
+      direct ??
+      select(
+        'map',
+        node.from,
+        node.as,
+        fixedKeys ? fields(expressions) : fields({ keys: fields(keys), values: fields(expressions) }),
+      ),
     order: select('map', from, alias, { op: 'array', args: order.map((k) => k.value) }),
   }
   const fail = (): never => {
@@ -195,17 +237,41 @@ export function compileIndex(ir: Pipeline, options: Pick<RecordOptions, 'algebra
   const program = { views, data: ir.data ?? {}, commands: {} }
   const run = compileRecords('Index', {}, program, {}, options).open(fail, {}, 0, fail)
   function project(row: RowData, sequence: number): Contribution[] {
-    const results = run.read('contributions', 0, [row]) as { keys: RowData; values: RowData }[]
-    return results.map(({ keys, values }, i) => ({
-      token: JSON.stringify(Object.values(keys).map(scalar)),
-      keys: Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, scalar(v)])),
-      rank: [sequence, i],
-      values: metrics.map(([name, m]) =>
-        m.kind === 'count' ? null : m.kind === 'distinct' ? scalar(values[name]) : numeric(values[name]),
-      ),
-    }))
+    observe?.('project')
+    if (direct) {
+      const values = run.read('contributions', 0, row) as Contribution['values'] | null
+      if (values === null) return []
+      observe?.('contribute')
+      // The record array belongs to this row. Normalize it in metric order.
+      for (let i = 0; i < metrics.length; i++)
+        if (metrics[i][1].kind !== 'count') values[i] = numeric(values[i])
+      return [{ token: '[]', keys: emptyKeys, rank: [sequence, 0], values }]
+    }
+    observe?.('singleton')
+    const results = run.read('contributions', 0, [row]) as RowData[]
+    return results.map((result, i) => {
+      observe?.('contribute')
+      const values = fixedKeys ? result : (result.values as RowData)
+      const keys = fixedKeys ? emptyKeys : (result.keys as RowData)
+      if (!fixedKeys) observe?.('serialize-key')
+      return {
+        token: fixedKeys ? '[]' : JSON.stringify(Object.values(keys).map(scalar)),
+        keys: fixedKeys
+          ? emptyKeys
+          : Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, scalar(v)])),
+        rank: [sequence, i],
+        values: metrics.map(([name, m]) =>
+          m.kind === 'count'
+            ? null
+            : m.kind === 'distinct'
+              ? scalar(values[name])
+              : numeric(values[name]),
+        ),
+      }
+    })
   }
   function position(row: RowData, rank: Rank): Position {
+    observe?.('position')
     const values = order.length ? (run.read('order', 0, [row]) as unknown[][])[0] : []
     const types: string[] = []
     const keys = values.map((raw) => {
@@ -229,16 +295,46 @@ export function compileIndex(ir: Pipeline, options: Pick<RecordOptions, 'algebra
     }
     return byRank(a.rank, b.rank)
   })
-  return { metrics, whole, project, position, positions, limit, first, reduced, deps }
+  // Only grouped output needs the first surviving member and the index
+  // of result positions. Whole aggregates read their sole group directly.
+  // Distinct keeps its own occurrences independently of both trees.
+  const rankGroups = !whole || options.opening?.omitMembers === false
+  return {
+    metrics,
+    whole,
+    project,
+    position,
+    positions,
+    limit,
+    first,
+    reduced,
+    deps,
+    observe,
+    rankGroups,
+  }
 }
 
 export function materialize(
   ir: Pipeline,
   source: ChangeSource,
-  { metrics, whole, project, position, positions, limit, first, reduced, deps } = compileIndex(ir),
+  plan = compileIndex(ir),
   // The caller may find a more precise reason for refusing a batch.
   refuse: (error: unknown, batch: ChangeSet) => unknown = (error) => error,
+  replay?: InitialReplay,
 ) {
+  const {
+    metrics,
+    whole,
+    project,
+    position,
+    positions,
+    limit,
+    first,
+    reduced,
+    deps,
+    observe,
+    rankGroups,
+  } = plan
   const contributions = new Map<RowId, Contribution[]>()
   const groups = new Map<string, Group>()
   const events = receivers<[ViewChange]>()
@@ -276,12 +372,15 @@ export function materialize(
       }
       function apply(c: Contribution, delta: 1 | -1) {
         const group = edit(c.token, c.keys)
-        group.members = ranks.put(group.members, c.rank, delta === 1 ? true : undefined)
+        if (rankGroups) {
+          observe?.('member-write')
+          group.members = ranks.put(group.members, c.rank, delta === 1 ? true : undefined)
+        }
         for (let i = 0; i < metrics.length; i++)
           adjust(group.cells[i], metrics[i][1].kind, c.values[i], c.rank, delta, group.size)
         group.size += delta
       }
-      if (whole && revision < 0) edit('[]', {})
+      if (whole && revision < 0) edit('[]', emptyKeys)
       for (const { id, before, after, fields } of batch.changes) {
         if (
           before &&
@@ -313,9 +412,13 @@ export function materialize(
           row[name] = output(group.cells[i], m.kind, group.size)
         })
         group.result = freeze(row)
-        group.position = position(row, whole ? [0, 0] : ranks.first(group.members!).key)
-        candidate = positions.put(candidate, group.position, group.result)
-        if (!before || !sameData(before, row) || !previous || byRank(previous.rank, group.position.rank))
+        let moved = false
+        if (rankGroups) {
+          group.position = position(row, whole ? [0, 0] : ranks.first(group.members!).key)
+          candidate = positions.put(candidate, group.position, group.result)
+          moved = !previous || byRank(previous.rank, group.position.rank) !== 0
+        }
+        if (!before || moved || !sameData(before, row))
           changed.push({ ...(before && { before }), after: group.result })
       }
       return {
@@ -338,16 +441,20 @@ export function materialize(
       }
     },
   }
-  const stop = connectChanges(source, {
-    ...participant,
-    prepare(batch) {
-      try {
-        return participant.prepare(batch)
-      } catch (error) {
-        throw refuse(error, batch)
-      }
+  const { release: stop } = connectChanges(
+    source,
+    {
+      ...participant,
+      prepare(batch) {
+        try {
+          return participant.prepare(batch)
+        } catch (error) {
+          throw refuse(error, batch)
+        }
+      },
     },
-  })
+    { observe, replay },
+  )
   return {
     get revision() {
       return revision

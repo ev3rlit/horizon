@@ -47,5 +47,6 @@
     "scripts/language-server.ts",
     "scripts/reference.ts",
     "scripts/reference/**/*.ts"
-  ]
+  ],
+  "exclude": ["tests/fixtures/operation-consumer.mts"]
 }

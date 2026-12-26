@@ -14,7 +14,14 @@ import {
 import type { Ports } from '../composition/record-plan.js'
 import { linkQuery } from '../composition/record-query.js'
 import { normalize, type Declaration, type Document } from './normal.js'
-import { analyzePair, analyzePrefix, diagnostics, type Inspection } from './optimizer.js'
+import {
+  analyzeMeasures,
+  analyzePrefix,
+  diagnostics,
+  rowProjection,
+  type Inspection,
+} from './optimizer.js'
+import { analyzeSequence } from './sequence.js'
 import { selectColumns } from './projection.js'
 import { openSession, type Context, type Session } from './session.js'
 
@@ -51,6 +58,25 @@ function columnsOf(schema: z.ZodType | undefined) {
 }
 
 const plain = [z.ZodNumber, z.ZodString, z.ZodBoolean, z.ZodNull, z.ZodEnum, z.ZodLiteral]
+// Reuse the first connection's rows only for plain data. Custom checks,
+// coercions and transforms may call the host while validating the table.
+function replayable(schema: z.ZodType) {
+  if (!(schema instanceof z.ZodArray) || schema.def.checks?.length) return false
+  const row = schema.element
+  return (
+    row instanceof z.ZodObject &&
+    !row.def.checks?.length &&
+    (!row.def.catchall || row.def.catchall instanceof z.ZodNever) &&
+    Object.values(row.shape).every(
+      (field) =>
+        field instanceof z.ZodType &&
+        plain.some((kind) => field instanceof kind) &&
+        !field.def.checks?.length &&
+        !('coerce' in field.def && field.def.coerce),
+    )
+  )
+}
+
 /** Whether parsing alone guarantees detached JSON data. A schema that lets
  * unknown values through needs a separate walk over the whole input. */
 function describesAll(schema: unknown): boolean {
@@ -132,44 +158,6 @@ function link<T, I extends Inputs>(
     return root === 'input' && !rest.length ? columnsOf(schemas[slot]) : undefined
   }
   const common = { algebra, share, columns }
-  // The authored order of evaluation decides which failure is reported. Link
-  // it only after a failure, because a healthy plan never needs it.
-  let ordered: ReturnType<typeof linkQuery> | undefined
-  const reference = () => (ordered ??= linkQuery(ir, ports, { ...common, fuse: false, origins }))
-  let main: ReturnType<typeof linkQuery>
-  try {
-    const prefix = fuse && analyzePrefix(ir.value, schemas)
-    main = linkQuery(ir, ports, {
-      ...common,
-      fuse,
-      fold,
-      ...(prefix && { prefix: { ...prefix, visit: options[diagnostics]?.visit } }),
-    })
-  } catch (error) {
-    reference()
-    throw error
-  }
-  const pair = analyzePair(normal, schemas, ports)
-  options[diagnostics]?.report?.(freeze(pair.decision))
-  // Validate the authored query first. Only the physical query loses the
-  // shared view; diagnostics and error replay still have both source paths.
-  const combined = options[diagnostics]?.combine === false ? undefined : pair.candidate
-  const projection = selectColumns(normal, schemas)
-  options[diagnostics]?.report?.(freeze(projection.decision))
-  const projected = options[diagnostics]?.project === false ? undefined : projection.candidate
-  const physical = combined ?? projected ?? ir.value
-  if (combined || projected) main = linkQuery({ value: physical }, ports, { ...common, fuse, fold })
-  const indexes = new Map<string, ReturnType<typeof prepareIndex>>()
-  function prepareIndex(slot: string) {
-    const value = rebase(physical, slot)
-    const query = { value }
-    return { query, index: compileIndex(query, { algebra }) }
-  }
-  function index(slot: string) {
-    let found = indexes.get(slot)
-    if (!found) indexes.set(slot, (found = prepareIndex(slot)))
-    return found
-  }
   // The index evaluates single rows. A read of the host could change without
   // any row changing.
   const portIn = (node: Value): string | undefined => {
@@ -181,8 +169,86 @@ function link<T, I extends Inputs>(
     })
     return found
   }
+  let host: string | undefined
+  if (Object.keys(ports).length) {
+    host = portIn(ir.value)
+    for (const view of Object.values(ir.views)) host ??= portIn(view)
+  }
+  // Host reads are observable, including on failure. Locate their errors on
+  // the first pass. Pure plans link the ordered evaluator only on failure.
+  let ordered: ReturnType<typeof linkQuery> | undefined
+  const reference = () => (ordered ??= linkQuery(ir, ports, { ...common, fuse: false, origins }))
+  let main: ReturnType<typeof linkQuery>
+  try {
+    const prefix = fuse && analyzePrefix(ir.value, schemas)
+    main = host
+      ? reference()
+      : linkQuery(ir, ports, {
+          ...common,
+          fuse,
+          fold,
+          ...(prefix && { prefix: { ...prefix, visit: options[diagnostics]?.visit } }),
+        })
+  } catch (error) {
+    reference()
+    throw error
+  }
+  const measures = analyzeMeasures(normal, schemas, ports, options[diagnostics]?.multi)
+  options[diagnostics]?.report?.(freeze(measures.decision))
+  // Validate the authored query first. Only the physical query loses the
+  // shared view; diagnostics and error replay still have both source paths.
+  const combined = host || options[diagnostics]?.combine === false ? undefined : measures.candidate
+  const projection = selectColumns(normal, schemas)
+  options[diagnostics]?.report?.(freeze(projection.decision))
+  const projected = host || options[diagnostics]?.project === false ? undefined : projection.candidate
+  const candidate = !host && analyzeSequence(ir.value, schemas)
+  const inspect = options[diagnostics]
+  inspect?.report?.(
+    freeze({
+      rule: 'sequence',
+      reason: candidate ? candidate.kind : 'unsupported',
+      paths: [],
+      columns: [],
+    }),
+  )
+  const switches = inspect?.sequences
+  if (
+    candidate &&
+    fuse &&
+    (typeof switches === 'object' ? switches[candidate.kind] : switches) !== false
+  ) {
+    const visit = inspect?.visit
+    const strategy =
+      candidate.kind === 'every'
+        ? { prefix: { ...candidate.prefix, visit } }
+        : { sequence: { ...candidate, visit } }
+    main = linkQuery(ir, ports, { ...common, fuse, fold, ...strategy })
+  }
+  const physical = combined ?? projected ?? ir.value
+  if (combined || projected) main = linkQuery({ value: physical }, ports, { ...common, fuse, fold })
+  const indexes = new Map<string, ReturnType<typeof prepareIndex>>()
+  function prepareIndex(slot: string) {
+    const value = rebase(physical, slot)
+    const query = { value }
+    const index = compileIndex(query, {
+      algebra,
+      opening: inspect?.opening,
+      projectRow: (node) => rowProjection(node, schemas[slot]),
+    })
+    const initial =
+      inspect?.opening?.shareInitial === false || !replayable(schemas[slot])
+        ? 'separate'
+        : inspect?.opening?.skipInitialFields === false
+          ? 'share'
+          : 'rows'
+    return { query, index, initial } as const
+  }
+  function index(slot: string) {
+    let found = indexes.get(slot)
+    if (!found) indexes.set(slot, (found = prepareIndex(slot)))
+    return found
+  }
   function eligibility(slot: string): Eligibility {
-    const host = portIn(physical)
     if (host) return { eligible: false, reason: 'Reads ' + host + ' from the host' }
     try {
       return { eligible: true, dependencies: [...index(slot).index.deps] }

@@ -24,6 +24,7 @@ export type Value =
   | { read: string }
   | { op: string; args: Value[] }
   | { fields: Record<string, Value> }
+  | { fromEntries: Value }
   | { from: Value; as: string; select: Selection; by: Value }
   | { select: 'order'; from: Value; as: string; order: Order[] }
   | Aggregate
@@ -85,6 +86,7 @@ export const valueSchema: z.ZodType<Value> = z.lazy(() =>
     z.strictObject({ read: path }),
     z.strictObject({ op: id, args: z.array(valueSchema) }),
     z.strictObject({ fields: z.record(qualifiedId(0), valueSchema) }),
+    z.strictObject({ fromEntries: valueSchema }),
     z.discriminatedUnion('select', [
       z.strictObject({
         from: valueSchema,

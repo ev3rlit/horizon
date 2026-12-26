@@ -25,12 +25,29 @@ export interface ChangeSource {
   subscribe(listener: (set: ChangeSet) => void): () => void
   dispose(): void
 }
-type Binding = (participant: Participant) => () => void
+export type ConnectionEvent = 'connect' | 'initial-list' | 'initial-fields'
+type Observe = (event: ConnectionEvent) => void
+// This handoff belongs to one synchronous open. Do not store it on the
+// source, the plan, a session or its release callback.
+export type InitialReplay = Readonly<{ source: ChangeSource; batch: ChangeSet }>
+const noFields: readonly string[] = Object.freeze([])
+type Connection = { observe?: Observe; replay?: InitialReplay; rowsOnly?: boolean }
+type Binding = (
+  participant: Participant,
+  options: Connection,
+) => {
+  initial: InitialReplay
+  release: () => void
+}
 const bindings = new WeakMap<ChangeSource, Binding>()
-export function connectChanges(source: ChangeSource, participant: Participant) {
+export function connectChanges(
+  source: ChangeSource,
+  participant: Participant,
+  options: Connection = {},
+) {
   const bind = bindings.get(source)
   if (!bind) throw Error('Inactive change source')
-  return bind(participant)
+  return bind(participant, options)
 }
 /** Every current row of a source in table order. A participant that is still
  * preparing a batch passes it to see the rows as they would be after it. */
@@ -46,7 +63,7 @@ export function rowsOf(source: ChangeSource, batch?: ChangeSet): readonly RowDat
     apply(set)
     return { install() {}, notify() {} }
   }
-  connectChanges(source, { prepare, close() {} })()
+  connectChanges(source, { prepare, close() {} }).release()
   if (batch && batch.revision !== source.revision) apply(batch)
   return Array.from(rows.values(), (entry) => entry.row)
 }
@@ -137,12 +154,33 @@ export function createSource(
       detach()
     },
   }
-  bindings.set(source, (p) => {
-    idle()
-    const changes = Array.from(entries, ([id, after]) => ({ id, after, fields: Object.keys(after.row) }))
-    p.prepare({ revision, changes }).install()
+  function register(p: Participant) {
     participants.add(p)
     return () => participants.delete(p)
+  }
+  bindings.set(source, (p, { observe, replay, rowsOnly }) => {
+    idle()
+    observe?.('connect')
+    let initial = replay
+    if (!initial || initial.source !== source || initial.batch.revision !== revision) {
+      observe?.('initial-list')
+      let changes: RowChange[]
+      if (rowsOnly) {
+        // Only validation and the index consume this initial replay. Neither
+        // consults the field list on insert. Never omit it on published edits.
+        changes = new Array(entries.size)
+        let next = 0
+        entries.forEach((after, id) => {
+          changes[next++] = { id, after, fields: noFields }
+        })
+      } else {
+        observe?.('initial-fields')
+        changes = Array.from(entries, ([id, after]) => ({ id, after, fields: Object.keys(after.row) }))
+      }
+      initial = { source, batch: { revision, changes } }
+    }
+    p.prepare(initial.batch).install()
+    return { initial, release: register(p) }
   })
   function prepare(edits: readonly RowEdit[], expected = revision) {
     idle()

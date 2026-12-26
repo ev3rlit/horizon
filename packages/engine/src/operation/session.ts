@@ -56,7 +56,11 @@ type Linked = {
   described: ReadonlySet<string>
   main: Link
   reference: () => Link
-  index: (slot: string) => { query: Pipeline; index: ReturnType<typeof compileIndex> }
+  index: (slot: string) => {
+    query: Pipeline
+    index: ReturnType<typeof compileIndex>
+    initial: 'separate' | 'share' | 'rows'
+  }
   eligibility: (slot: string) => Eligibility
 }
 
@@ -121,6 +125,7 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
     if (!parsed.success) throw new EngineFault(schemaIssue(parsed.error, path))
     return parsed.data
   }
+  let observe: ReturnType<typeof compileIndex>['observe']
   const rows = new WeakMap<RowData, RowData>()
   /** Rows of a table are checked once each. The index reads them as they are,
    * so a schema may drop columns but not compute them. */
@@ -129,6 +134,7 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
     if (known) return known
     const schema = schemas[slot] as z.ZodArray<z.ZodType>
     const path: SourcePath = ['inputs', slot, id]
+    observe?.('validate')
     const parsed = schema.element.safeParse(row)
     if (!parsed.success) throw new EngineFault(schemaIssue(parsed.error, path))
     const data = parsed.data as RowData
@@ -155,10 +161,12 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
     let value: unknown
     try {
       value = run.read(input, tick)
-    } catch {
+    } catch (error) {
+      const original = plan.reference()
+      if (original === main) throw error
       // A combined pass may meet a later mistake first. Report the one that
       // the authored order meets, with its place in the declaration.
-      value = plan.reference().open(get, context.seed).read(input, tick)
+      value = original.open(get, context.seed).read(input, tick)
     }
     // The result may contain parts of an input that its owner still edits.
     return freeze(structuredClone(value)) as T
@@ -199,25 +207,35 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
     // or a failed evaluation therefore leaves the table and all results alone.
     const idle = { install() {}, notify() {} }
     if (choice.eligible) {
-      const { query, index } = plan.index(slot)
+      const { query, index, initial: strategy } = plan.index(slot)
+      observe = index.observe
       for (const name of names) if (name !== slot) parse(name)
-      releases.push(
-        connectChanges(table, {
+      const { initial, release } = connectChanges(
+        table,
+        {
           close,
           prepare({ changes }) {
             for (const { id, after } of changes) if (after) checkRow(after.row, id)
             return idle
           },
-        }),
+        },
+        { observe, rowsOnly: strategy === 'rows' },
       )
-      const view = materialize(query, table, index, (error, batch) => {
-        try {
-          evaluate(resolve(batch))
-          return error
-        } catch (precise) {
-          return precise
-        }
-      })
+      releases.push(release)
+      const view = materialize(
+        query,
+        table,
+        index,
+        (error, batch) => {
+          try {
+            evaluate(resolve(batch))
+            return error
+          } catch (precise) {
+            return precise
+          }
+        },
+        strategy === 'separate' ? undefined : initial,
+      )
       incremental = view
       releases.push(view.dispose)
       view.subscribe(publish)
@@ -234,7 +252,7 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
               notify: publish,
             }
           },
-        }),
+        }).release,
       )
     }
   }

@@ -161,6 +161,16 @@ examples/        엔진으로 만든 작품
 
 ## 연산과 실행 계획
 
+**병합 결정(2026-12-26).** Collections v3의 M0부터 M8.4까지를 `main`에 병합하고 원격에 푸시한 뒤 전용 워크트리를 정리한다. [최초 실행 측정](../features/composable-operation/v3/m8-results.ko.md)에서 일부 변경의 p95가 허용선을 넘은 결과는 그대로 기록한다.
+
+**구현 결정(2026-12-26).** 기존 Collections v3 워크트리에서 [최초 실행 최적화 M8.0–M8.4](../features/composable-operation/v3/initial-open.ko.md)를 순서대로 구현한다. 완료 단위마다 커밋하고 변경 전후의 성능을 비교한다.
+
+**설계 요청(2026-12-26).** Collections v3의 후속 단계로 [최초 실행 비용 최적화](../features/composable-operation/v3/initial-open.ko.md)를 설계한다. M8의 구체적인 최적화 방법과 성능 기준은 검토할 제안이다.
+
+**구현 결정(2026-12-26).** [Collections v3 계획](../features/composable-operation/v3/development.ko.md)의 M0부터 M7까지 별도 워크트리에서 순서대로 구현하고 완료 단위마다 커밋한다.
+
+**설계 요청(2026-12-26).** Collections의 출발점인 Lodash의 함수 합성과 MongoDB의 집계 파이프라인을 살려 [v3 제안과 구현 계획](../features/composable-operation/v3/README.md)을 작성한다. 분할·묶음·위치 대응·키 조회·집합 연산과 `some`·`every`의 조건 체계를 우선 검토하고 기존 프로젝션 사용법을 구분한다. 구체적인 API와 동작은 검토안이다.
+
 **구현 결정(2026-12-26).** 기존 공개 API를 유지하고 내부 코어를 강화한다. [v2 계획](../features/composable-operation/v2/development.ko.md)의 M0부터 M6까지 별도 워크트리에서 순차적으로 진행하고 완료 단위마다 커밋한다.
 
 **문서 구분 결정(2026-12-26).** 기존 RFC와 구현 기록은 [v1](../features/composable-operation/v1/README.md)에 보존하고, 컬렉션 비교에 따른 기술 제안과 단계별 구현 계획은 [v2](../features/composable-operation/v2/README.md)에 둔다. 이 구분은 문서에 적용한다. v2의 기술 선택과 구현 순서는 검토할 제안이다.
