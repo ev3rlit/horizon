@@ -2,7 +2,9 @@
 
 [완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 지시문](prompt.ko.md#첫-구현-03-ultra) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
 
-**[P3 02 설계 통과](#p3-02-설계-결과)** · [승인과 재계획](p3-contract.ko.md) · [경합과 복원](p3-settlement.ko.md) · [검산](p3-cases.ko.md) · [다음 작업 · P3 03 Ultra](#p3-03-ultra-인계)
+**[P3 03 구현 통과](#p3-03-구현-결과)** · [검증 명령](#p3-03-실행-기록) · [계획 재생성 횟수](../../measurements/interface-intent/p3-03/panels.json) · [프로세스 간 복구](../../measurements/interface-intent/p3-03/restart.json) · [다음 작업 · P3 04A Persistent](#p3-04a-인계)
+
+**[P3 02 설계 통과](#p3-02-설계-결과)** · [승인과 재계획](p3-contract.ko.md) · [경합과 복원](p3-settlement.ko.md) · [검산](p3-cases.ko.md) · [03에 넘긴 시험](#p3-03-ultra-인계)
 
 **[P3 01 분석 통과](#p3-01-분석-결과)** · [공동 편집과 위임](p3-analysis.ko.md) · [P3-A~D 재현](p3-analysis.ko.md#재현-방법) · [02에 넘긴 반례](#p3-02-max-인계)
 
@@ -849,3 +851,62 @@ macOS 26.2 arm64, Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15에
 ### P3 03 Ultra 인계
 
 **다음 블록은 [P3 03 Ultra](prompt.ko.md#p3-03-ultra)다.** [편집기 검토와 수정, 호스트의 승인·위임·예산, 저장과 복원](development.ko.md#p3-03의-시험-방법)을 나눠 구현한다. [P3-A~D 대조군](p3-cases.ko.md)과 [두 계획에 수정·인수가 겹치는 경우](p3-settlement.ko.md#두-계획에-변경과-복원이-겹칠-때)를 실제 경로로 시험한다. 기존 회귀를 다시 확인하고, 패널 8회 이동과 수량 수정 1회의 계획 생성 계수를 구분해 04A에 남긴다.
+
+## P3 03 구현 결과
+
+**2026-12-26 · Ultra · 구현 통과.** 기존 `feat/interface-intent`의 `708f376e`에서 시작했다. 시작 시 미커밋 변경은 없었다. [공개 선언](../../../packages/engine/src/interface/delegation-types.ts), [위임 호스트](../../../packages/engine/src/interface/delegation.ts), [저장과 복원](../../../packages/engine/src/interface/delegation-room.ts), [편집기 패널](../../../packages/editor/src/ui/PlanReview.tsx)을 연결했다. 마지막 제품 변경은 `56e69901`이다.
+
+| 시험 | 확인할 동작 | 실행 결과와 증거 | 판정 |
+| --- | --- | --- | --- |
+| P3-A | 편집자가 같은 판본을 보고 각자 초안을 만든다. 먼저 확정한 수정만 적용되고 배치 변경은 승인을 유지한다. | [두 편집자](../../../tests/interface-plan-editor.test.ts)의 순서를 바꿨다. `west-coast`→`east-coast`와 10,000→8,000을 함께 확정하면 3판→4판이다. 도우미의 다음 읽기에 반영되고 옛 수정·승인의 효과는 0건이다. [두 패널](../../../packages/editor/tests/plan-review.test.ts)의 초안은 분리된다. 구매 수량을 바꾸면 미전송 예약은 8→0, 잔액은 20이다. | 통과 |
+| P3-B | 제안 전용과 고정 승인은 임의 실행·교체를 막는다. 범위 위임은 첫 접수 전에 명시한 교체만 허용한다. | [회복 실행](../../../tests/interface-delegated-scout.test.ts)에서 열린 회복소는 무료다. 닫힌 경우 허용된 회복소→물약 교체 1회와 새 `check`를 거쳐 체력 50→80, 물약 1→0, 마나 1 유지다. [선행 검사](../../../tests/interface-delegation.test.ts)를 건너뛰거나 다른 주체·대상에 빌려 쓰기, 접수 후 교체, 금지된 소비는 모두 0건이다. | 통과 |
+| P3-C | 목표 4개, 접수 2회, 공동 한도 8에서 예약과 사용의 합을 지킨다. 취소·권한 회수로 미전송분만 해제한다. | [고정·범위와 A→B·B→A](../../../tests/interface-shared-budget.test.ts) 모두 6+6은 첫 건만 접수해 사용 6, 잔액·보유·재고 14·2·6, 출력 `[2]`다. 4+4는 둘 다 접수해 사용 8, 12·4·4, `[2,2]`다. 최종 예약은 모두 0이다. 취소해도 접수 횟수가 돌아오거나 거절된 주문이 자동 실행되지 않았다. | 통과 |
+| P3-D | 접수·확정 뒤 인수하면 옛 쓰기를 차단한다. 기한·횟수·비용은 보존하고 늦은 결과를 최초 승인에 한 번 귀속한다. | [저장 시험](../../../tests/interface-delegation-room.test.ts)에서 같은 판본의 경쟁 인수는 하나만 성공했다. 조건부 저장 전후 응답 유실과 취소 경합을 확인했다. 근거가 없으면 미확인으로 예약을 유지했다. [SQLite 4세대](../../measurements/interface-intent/p3-03/restart.json)에서 4판으로 수정한 뒤 3판에만 6을 정산했다. 재확인 시 추가 차감·지급 0건이다. | 통과 |
+
+**01과 처음 갈라지는 지점.** [이전 경로](p3-analysis.ko.md)는 별도 편집 결과를 호스트에 전달하지 않으면 옛 주문이 8을 썼고, 독립 승인 두 개가 12를 예약했다. 방의 저장본만으로는 어느 위임이 주문을 냈는지 알 수 없었다. 이제 `createDelegationHost`는 한 위임 안에서 수정 확정과 승인 폐기를 함께 처리하고 두 번째 접수 전에 공용 잔여액을 검사한다. `openDelegationRoom`은 [저장형 상점](../../../examples/interface-intent/delegated-shop.ts)에서 Network v1 방과 원장, 원주문별 실제 차감 기록을 같은 저장 번호로 확정한다. 기존 Intent v1·Network v1과 직접 실행 경로를 유지했다. 새 코어 기본 연산은 추가하지 않았다.
+
+**복원 절차.** [프로세스 네 개](../../../scripts/interface-intent/p3-restart.mjs)가 순서대로 임시 SQLite 파일 하나만 이어받았다. 시드 7, 100,000µs에 `R1`을 접수해 8을 예약했다. 두 번째 소유자는 미전송이 입증된 같은 주문에 다시 동의하고 단가 3으로 2개를 구매했다. 응답이 사라져 잔액 14와 예약 8이 함께 남았다. 세 번째 소유자는 단가를 4로 바꾸고 수량을 수정했다. 승인 만료 900,000µs와 목표 기한 1,000,000µs를 지난 1,000,001µs에도 원주문의 실제 비용 6만 확정했다. 네 번째 소유자의 재조회까지 접수 1회, 출력 `[2]`, 최종 예약 0, 사용 6이다.
+
+### P3 03 실행 기록
+
+macOS 26.2 arm64, Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15에서 실행했다. 저장소 루트에서 아래 순서로 빌드하고 재현한다. 실행 로그는 로컬 `artifacts/ii/p303/`에 뒀다.
+
+```sh
+npm run build
+npm --prefix packages/cli run build
+npm --prefix packages/editor run build
+node --import tsx --test tests/interface-{delegation,shared-budget,delegation-room,delegated-scout,plan-editor}.test.ts \
+  packages/editor/tests/plan-review.test.ts tests/interface-p3-panels.test.mjs
+node --import tsx scripts/interface-intent/p3-restart.mjs
+GL=1 SOFTWARE_GPU=1 node packages/editor/tests/plan-review.mjs
+PRODUCTION=1 GL=1 SOFTWARE_GPU=1 node packages/editor/tests/plan-review.mjs
+```
+
+| 명령과 근거 | 실제 결과 |
+| --- | --- |
+| `node artifacts/cli/dist/everlight.mjs`의 `get guide`·`find guide 승인`·`describe guide`·`get api`·`describe api` | 의도·저장 가이드, 편집·승인·Network·저장 선언과 예제를 대조했다. 빌드 후 `createDelegationHost`·`openDelegationRoom` 공개 경로도 확인했다. |
+| 위 빌드 세 개, `npm --prefix packages/cli run check`, `npm --prefix packages/editor run check`, `npm run check:public-api` | 코어 타입 검사 포함 빌드·타입 검사 통과. 공개 진입점 94개 일치 |
+| 위 P3 집중 시험 7개 파일 | 54건 통과. A 8건, B 12건, C 20건, D 12건, C와 D가 겹치는 경합 2건. `p3-verified.log` |
+| [브라우저 시험](../../../packages/editor/tests/plan-review.mjs) 개발·프로덕션 | 헤드리스 Chrome 159.0.8154.113, 1500×960, WebGL 2·SwiftShader. 두 필드 차이와 4판, 수량 수정 후 실행 비활성화, 재동의 후 1개 구매와 4코인 사용, 실제 효과 4개를 확인했다. 프로덕션 콘솔 오류 0건, `ReadPixels` 성능 경고가 있었다. |
+| [기존 재현 6개](p3-analysis.ko.md#재현-방법), `node scripts/interface-intent/verify-examples.mjs` | 01의 `edit`·`delegation`·`budget`·`order`·`recovery`·`room`과 각각 바이트 일치. 회복·구매 단독·통합·보존한 대조군 일치 |
+| `npm run test:interface`, `npm --prefix packages/editor test`, [지정 회귀 11개 파일](development.ko.md#검증과-인계) | 각각 128건, 125건, 54건 통과 |
+| `node --import tsx --test`로 `tests/interface-channels.mjs`·`tests/interface-mcp.test.mjs`·`tests/multi-world-interfaces.mjs` 각각 실행 | HUD·CLI·로컬 MCP 9건, MCP 4건, 멀티 월드 1건 통과 |
+| [01의 추가 회귀 두 명령과 문서 검사](#p3-01-실행-기록), `npm test` | 저장·편집·CLI 45건, 편집기 공유 등 17건, 문서·측정 판정 26건, 전체 2,126건 통과. 전체 실패·취소·건너뜀 0건 |
+
+시험 집합은 겹치므로 합산하지 않는다. 변경한 소스·시험·스타일 24개 파일의 Prettier 검사, `git diff --check`, 링크와 앵커 93개를 확인했다. 프롬프트 본문 30개와 단계별 완료 조건, Persistent 중단 기준은 이전과 같다.
+
+**수정 후 재검증.** 첫 타입 검사에서 거절 결과의 타입을 좁히지 못한 분기를 고쳤다. 개발 브라우저의 해안 선택 상자는 선택지까지 이름으로 읽혀 대기 시간이 초과됐다. 명시적인 레이블을 붙이고 두 빌드에서 재실행했다. 선행 단계 누락, 권한 회복 후 옛 승인 부활, 영수증 중복과 총액이 같은 주문 간 비용 교환, 독립 실행 간 승인 재사용, 허용 수량 초과를 거절하는지 점검했다. 최종 실행에서 기대값과 다른 항목은 없었다.
+
+**검증 범위.** [계획 검토](README.md#계획-검토와-실행)는 편집기 한 세션에서 예제 두 개를 연다. 해안 도시는 검토와 수정까지, 구매는 로컬 Network 실행까지 확인했다. [회복 교체](../../../examples/interface-intent/delegated-scout.ts)와 저장 복구는 별도 자동 시험이다. 영속 방은 신뢰하는 소유자가 단일 실행 주체와 위임 하나를 관리한다. 편집기 배치 파일에는 승인·원장이 들어가지 않는다. 원격 다중 사용자 인증, 외부 지급, 하드웨어 GPU는 시험하지 않았다.
+
+### P3 04A 인계
+
+**다음 블록은 [P3 04A Persistent](prompt.ko.md#p3-04a-persistent)다.** `node --import tsx scripts/interface-intent/p3-panels.mjs`로 [패널 입력](development.ko.md#p3-03의-시험-방법)을 한 번 재현한다. [계측 코드](../../../scripts/interface-intent/p3-panels.mjs)는 실제 편집기 배치와 호스트의 계획 생성 호출을 센다. [이동별 원자료](../../measurements/interface-intent/p3-03/panels.json)를 [자동 시험](../../../tests/interface-p3-panels.test.mjs)에서 누계와 직전 차이로 재검산한다. 패널과 SQLite 모두 독립 재실행 사이의 출력이 바이트 단위로 같았고, 저장소의 JSON과 모든 필드가 일치했다.
+
+| 입력 | 배치 판본 | 의도 `I7` / 계획 `P2` 판본 | 계획 생성 누계 | 해당 입력의 재생성 | 실행 동의 |
+| --- | --- | --- | --- | --- | --- |
+| `buy(2)` 동의 후, 접수 전 | 1 | 3 / 1 | 1 | 초기 구성 제외 | 유효 |
+| `[8 × i, 8]`로 이동, `i=1..8` | 2부터 9까지 | 3 / 1 유지 | 매회 1 | **8회 합계 0회** | 매회 유효 |
+| 수량 2→1 수정 후 옛 승인 제출 | 9 | 4 / 2 | 2 | **1회** | `conflict`, 접수·예약·사용 0, 잔액 20, 출력 없음 |
+
+다음 측정에서는 표본마다 `panelSample({ beforeMove, afterSubmit })`을 새로 호출한다. 첫 이동 직전부터 옛 승인 제출이 반환된 직후까지 잰다. 초기 구성과 종료 정리는 제외한다. 이동 중 동의·판본 보존과 마지막 거절을 매번 대조한다. [측정 규칙](development.ko.md#04a-기준-측정)에 따라 제품 변경 없이 독립 실행 5회, 매회 예열 10회와 본측정 100회로 한 세트만 진행한다. 이번 03의 계수는 기능 확인용이다. K, p95와 상한 U는 04A에서 정한다.

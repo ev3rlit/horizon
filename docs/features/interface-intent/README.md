@@ -2,9 +2,11 @@
 
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
-**[P3 02 설계 완료](progress.ko.md#p3-02-설계-결과)** — [승인 판본과 교체 조건](p3-contract.ko.md), [두 계획의 예산과 복원 순서](p3-settlement.ko.md)를 정했다. 한도 8에 6을 두 번 요청하면 첫 접수만 허용한다. [P3 03 Ultra](prompt.ko.md#p3-03-ultra)에서 아래의 현행 차이를 해소한다.
+**[P3 03 구현 통과](progress.ko.md#p3-03-구현-결과)** — [편집기에서 계획을 검토하고 수정](#계획-검토와-실행)할 수 있다. [패널 이동 8회](../../measurements/interface-intent/p3-03/panels.json)에서 계획 재생성은 0회, 수량 변경에서는 1회였다. [SQLite 복원](../../measurements/interface-intent/p3-03/restart.json) 뒤에도 구매 한 건의 비용은 처음 승인한 판본에 한 번만 남았다. 다음 작업은 [P3 04A 기준 측정](prompt.ko.md#p3-04a-persistent)이다.
 
-**[P3 01 공동 편집과 위임 분석 완료](p3-analysis.ko.md)** — [수량 수정이 승인에 반영되는 시점](p3-analysis.ko.md#편집기에서-주문까지)을 추적했다. [두 계획](p3-analysis.ko.md#한도-8을-두-계획이-쓸-때)이 각각 6을 예약하면 합계가 12가 된다. [방 복원](p3-analysis.ko.md#재접속과-저장본-복원의-차이)으로 영수증을 되찾아도 어느 위임이 지출했는지 구별할 수 없다.
+**[P3 02 설계 완료](progress.ko.md#p3-02-설계-결과)** — [승인 판본과 교체 조건](p3-contract.ko.md), [두 계획의 예산과 복원 순서](p3-settlement.ko.md)를 정했다. 한도 8에 6을 두 번 요청하면 첫 접수만 허용한다.
+
+**[P3 01 공동 편집과 위임 분석 완료](p3-analysis.ko.md)** — [수량 수정이 승인에 반영되는 시점](p3-analysis.ko.md#편집기에서-주문까지)을 추적했다. 01의 기존 경로에서는 [두 계획](p3-analysis.ko.md#한도-8을-두-계획이-쓸-때)이 각각 6을 예약해 합계가 12가 됐다. [방 복원](p3-analysis.ko.md#재접속과-저장본-복원의-차이)으로 영수증을 되찾아도 어느 위임이 지출했는지 구별할 수 없었다.
 
 **[P2 완료 · 05 교차 검증 통과](progress.ko.md#p2-05-교차-검증-결과)** — 같은 정찰병과 상점의 상태를 [HUD](../../../examples/interface-intent/hud.ts), [CLI](../../../packages/cli/src/interface.ts), [로컬 MCP](../../../scripts/runtime-mcp.mjs)가 읽는다. 주문 응답을 잃어도 세 경로 모두 보유 2개와 비용 대기를 함께 표시한다. 위임받은 도우미가 원래 영수증을 대조하면 8코인이 한 번만 정산된다.
 
@@ -13,6 +15,22 @@
 **[P2 04A 기준 측정](progress.ko.md#p2-04a-기준-측정-결과)**에서 8,000건을 조회해 공개 값을 2,000회 구성했다. 초과 구성은 0건이다. 16건을 한 표본으로 잰 p95 중앙값은 3,149.7825ms였다.
 
 [04B](progress.ko.md#p2-04b-재검증-결과)는 변경안 0개로 종료했고 [05에서 원자료를 재검산](progress.ko.md#p2-성능-원자료와-종료-판정)했다.
+
+## 계획 검토와 실행
+
+저장소 루트에서 Node.js 24.18.0으로 `npm --prefix packages/editor run dev`를 실행하고 **도구 추가 → 계획 검토**를 연다. 이 패널은 편집기 세션 안의 [로컬 예제 두 개](../../../examples/interface-intent/plan-editor.ts)를 사용한다. 패널을 두 개 열면 같은 의도와 서로 다른 초안을 볼 수 있다.
+
+1. **해안 도시**에서 해안 영역을 `east-coast`, 엔티티 한도를 8,000으로 바꾸고 차이를 검토한 뒤 **수정 확정**을 누른다. 의도는 3판에서 4판으로 한 번 바뀐다. 다른 패널에서 **다시 읽기**로 새 값을 확인한다.
+2. **물품 구매**에서 **실행 동의**를 누른다. 패널을 옮겨도 동의는 유지된다. 수량을 2에서 1로 바꾸고 **수정 확정**을 누르면 이전 승인이 무효가 된다. 다시 동의하고 **주문 실행**을 누르면 4코인을 쓴 내역과 함께 승인한 효과와 실제 효과가 표시된다.
+3. [회복 수단 교체](../../../examples/interface-intent/delegated-scout.ts)와 [저장형 상점](../../../examples/interface-intent/delegated-shop.ts)은 아래 명령으로 시험한다. 저장형 예제는 임시 SQLite 파일을 사용한다. 편집기의 배치 파일에는 위임 기록을 저장하지 않는다.
+
+```sh
+node --import tsx --test tests/interface-{delegated-scout,shared-budget,delegation-room}.test.ts
+node --import tsx scripts/interface-intent/p3-panels.mjs
+node --import tsx scripts/interface-intent/p3-restart.mjs
+```
+
+[공개 모듈](../../../packages/engine/src/interface/index.ts)의 `createDelegationHost`는 위임 하나의 계획·접수·예약·정산을 관리한다. 영속 실행에는 `openDelegationRoom`으로 게임과 원장을 함께 저장한다. 두 호스트와 원본 저장 기록은 신뢰하는 소유자만 보관한다. 사용자 입력에 있는 이름을 인증 주체로 쓰지 않는다.
 
 ## 같은 실행에서 직접 확인하기
 

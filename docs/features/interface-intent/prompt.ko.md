@@ -2,7 +2,7 @@
 
 [단계별 개발 계획과 완료 시험](development.ko.md) · [제안서 보강본](proposal-v2.ko.md) · [검증 사례](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
-**[P3 02 설계](progress.ko.md#p3-02-설계-결과)를 마쳤다. 다음 블록은 [P3 03 Ultra](#p3-03-ultra)다.** [구현 범위와 검증 순서](progress.ko.md#p3-03-ultra-인계)를 확인하고 아래 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
+**[P3 03 구현과 검증](progress.ko.md#p3-03-구현-결과)을 마쳤다. 다음 블록은 [P3 04A Persistent](#p3-04a-persistent)다.** [측정 구간과 입력값](progress.ko.md#p3-04a-인계)을 확인하고 아래 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
 
 | 기능 범위 | 분석 · Ultra | 결정 · Max | 구현 · Ultra | 기준 측정 · Persistent | 개선 · Persistent | 교차 검증 · Ultra |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -205,6 +205,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P3 03 Ultra 작�
 ```
 
 ### P3 04A Persistent
+
+[03 인계](progress.ko.md#p3-04a-인계) · [패널 계측](../../../scripts/interface-intent/p3-panels.mjs) · [기준 입력 원자료](../../measurements/interface-intent/p3-03/panels.json) · [측정과 중단 기준](development.ko.md#04a-기준-측정)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 규칙과 P3 04A Persistent 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P3-A~D를 기준으로 삼으세요.

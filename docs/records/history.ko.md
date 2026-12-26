@@ -66,6 +66,8 @@
 
 **P3 설계 요청(2026-12-26).** 기존 워크트리에서 [P3 02 Max](../features/interface-intent/prompt.ko.md#p3-02-max)로 고정 계획 승인과 범위 위임을 비교하고 승인에 묶을 판본과 재계획 허용 범위를 확정한다. 두 계획의 예산 경합과 취소·변경·복원 시 확정 순서, 예약 해제와 늦은 결과의 귀속을 구체화하고 작업 단위마다 커밋한다. [공동 편집과 위임 계약](../features/interface-intent/p3-contract.ko.md)은 이 요청에 따른 03 구현 기준이다.
 
+**P3 구현 요청(2026-12-26).** 기존 워크트리에서 [P3 03 Ultra](../features/interface-intent/prompt.ko.md#p3-03-ultra)로 편집기의 계획 검토와 수정, 호스트의 승인·위임·공동 예산, 저장과 복구를 구현한다. 작업 단위마다 커밋하고 [P3-A~D와 회귀 결과](../features/interface-intent/progress.ko.md#p3-03-구현-결과), 패널 이동 8회와 수량 수정 1회의 계획 재생성 횟수를 04A에 남긴다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.
