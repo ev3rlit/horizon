@@ -2,9 +2,38 @@ import assert from 'node:assert/strict'
 import { verify } from './measure.mjs'
 import { inputs } from './protocol.mjs'
 
-// Apply the frozen 04A limits to a chronological record, without running any experiment.
-// The functional verdict comes from the P0/P1 tests and review, never from speed alone.
+function withinLimit(k, median, upper) {
+  return (
+    Number.isSafeInteger(k) && k >= 0 && Number.isSafeInteger(median) && median > 0 && median <= upper
+  )
+}
+
+// P0/P1 compare two owners independently. P2 has one mixed input including
+// the policy transition. Neither path may take a new upper limit from a candidate.
 export function decide(reference, attempts) {
+  return applyLimits(
+    reference,
+    attempts,
+    (metrics) =>
+      inputs.every((name) =>
+        withinLimit(metrics?.[name]?.K, metrics?.[name]?.ownerNs?.median, reference.upperNs[name]),
+      ) && metrics.K === metrics.recovery.K + metrics.purchase.K,
+  )
+}
+
+// Supply verified archives and a separate functional verdict. An invalid
+// baseline cannot open 04B, even when the reported excess is already zero.
+export function decideP2({ quality, metrics: baseline }, attempts) {
+  assert.equal(quality, 'pass')
+  const upper = baseline?.upperNs
+  assert.ok(Number.isSafeInteger(upper) && upper === baseline.elapsedNs?.max)
+  const eligible = (metrics) => withinLimit(metrics?.K, metrics?.elapsedNs?.median, upper)
+  assert.ok(eligible(baseline))
+  return applyLimits(baseline, attempts, eligible)
+}
+
+// Apply the frozen 04A limits to a chronological record, without running any experiment.
+function applyLimits(reference, attempts, eligible) {
   const { upperNs } = reference
   let best = 0
   let bestK = reference.K
@@ -15,21 +44,7 @@ export function decide(reference, attempts) {
     assert.equal(reason, 'continue', 'Attempt after the stopping condition')
     assert.ok(['pass', 'fail', 'unsafe'].includes(quality))
     used++
-    const eligible =
-      quality === 'pass' &&
-      inputs.every((name) => {
-        const median = metrics?.[name]?.ownerNs?.median
-        const k = metrics?.[name]?.K
-        return (
-          Number.isSafeInteger(median) &&
-          median > 0 &&
-          median <= upperNs[name] &&
-          Number.isSafeInteger(k) &&
-          k >= 0
-        )
-      }) &&
-      metrics.K === metrics.recovery.K + metrics.purchase.K
-    if (eligible && metrics.K < bestK) {
+    if (quality === 'pass' && eligible(metrics) && metrics.K < bestK) {
       best = used
       bestK = metrics.K
       stalled = 0
