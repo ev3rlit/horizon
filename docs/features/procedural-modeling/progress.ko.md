@@ -1,6 +1,8 @@
-# 절차적 모델링 P0·P1 구현과 검증 기록
+# 절차적 모델링 개발과 검증 기록
 
 [개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정) · [P1-04 오프라인 대조](#p1-04-오프라인-대조) · [P0-05 교차 검증](#p0-05-교차-검증) · [P1-05 교차 검증](#p1-05-교차-검증)
+
+**2026-12-26 · [P2-01 Ultra 분석 완료](#p2-01-ultra).** [구역 배치·마모·코너 UV·디테일 예산](p2-analysis.ko.md)의 재현 시험 14건과 관련 회귀 139건이 통과했다. 다음은 [P2-02 설계](prompt.ko.md#p2-02-max)다.
 
 **2026-12-26 · 05 Ultra 첫 회차 통과.** P0-A~E와 P1-A~E를 새 프로세스에서 검증했다. 실기 30쌍 중 28쌍이 RGB8 기준으로 일치했고 UV 검사 화면 2쌍은 각각 한 픽셀의 한 채널이 1만큼 달랐다. [장갑판](verification/p1/webgpu/armor-still.png) · [산업용 상자](verification/p1/webgpu/crate-orbit.png) · [기계 엔진](verification/p1/webgpu/engine-still.png)
 
@@ -244,3 +246,61 @@ node --import tsx docs/features/procedural-modeling/verification/screens.ts "$ou
 ```
 
 첫 회차의 필수 미실행과 남은 실패는 없다. [P2-01](prompt.ko.md#p2-01-ultra)은 시드 42의 [장갑판 원본](armor.source.json), [`crateSource(10)`](../../../examples/procedural-modeling/crate.ts), [`engineSource({ tallBolt: 'bolt3' })`와 `engineShapes()`](../../../examples/procedural-modeling/engine.ts)를 다시 생성할 수 있다. 장갑판 원본에는 8개 호출을 유지한다. 왼쪽 덮개의 출처는 `lift.cap → border.inner → plate.face.+Y`다. 검사 화면의 부품 구분색·UV 격자·조명은 [화면 검사 예제](../../../examples/procedural-modeling/verify-scene.ts)에만 둔다. 도색·마모와 LOD 전환은 이후 단계의 검증 범위다.
+
+## P2-01 Ultra
+
+**2026-12-26 · 분석 완료.** [P2-A~D](development.ko.md#p2-디테일과-표면)의 [재사용 경로와 최소 반례](p2-analysis.ko.md)를 정리했다. `.worktrees/modeling-03`의 `feat/modeling-03`에서 시작했다. 기준 `a17a7963`에 미커밋 변경은 없었다. Darwin 25.2.0 arm64, Node.js 24.18.0, zsh에서 기존 의존성과 P1 코어 빌드를 사용했다. 분석 문서와 재현 입력·시험, 문서 안내만 변경했다. P1의 원본·보관 화면과 04의 원자료는 그대로다.
+
+| ID | 입력과 확인할 조건 | 실제 결과와 첫 차이 |
+| --- | --- | --- |
+| P2-A | [B03 바닥 8장](p2-input.mts), 시드 42·43, X = 40 m에서 양방향 분할. [전체와 구역 후보](p2-distribution.probe.mts)의 키·위치·변형과 최소 간격을 비교한다. | 같은 시드에서 후보 6개가 일치하고 금지·중복은 0건이었다. 구역 내부에서는 놓친 `3:0`과 `4:0`의 거리 0.25 m를 합친 뒤 검출했다. 같은 `m4`도 오른쪽만 표시하면 [인스턴스 난수](p2-detail.probe.mts#L75)가 달라졌다. |
+| P2-B | [B01 덮개 정점](p2-field.probe.mts)을 0.5 m 올리고 X축으로 −90° 돌린다. 월드 마모가 자세를 따르고 로컬 흠집이 남아야 한다. | 마모는 0.625 → 0.750 → 0.775, 흠집은 1 → 1 → 1이었다. 첫 이동 때 XZ 지표는 3.475 m로 같고 월드에 고정해 둔 흠집은 0으로 바뀌었다. |
+| P2-C | [같은 정점의 두 코너](p2-corners.probe.mts)와 기준판 UV 두 점에서 역할·UV·접선과 대응을 추적한다. | 두 재질의 UV와 접선은 달랐다. 전개 시 역할만 바꾼 결과는 구분되지 않았다. UV 한 개 제거 시 `model.uv`가 났다. 유효한 기준판 표본 중 `(0.98, 1/30)` 한 점은 B01 덮개 범위를 벗어났다. |
+| P2-D | [예산·배치 순서와 메시 축소](p2-detail.probe.mts) 전후에 선택·개구부·부착 관계를 비교한다. | 동점에서 먼저 온 후보가 남았다. B01 본체가 64개에서 26개 삼각형으로 줄자 중심 광선이 막혔다. B02 부착이 11개에서 10개로 줄어도 표시 산출물은 같았다. |
+| P2-B·C·D 판독 | [CPU 투영·합성 표본·보관 화면](p2-observation.probe.mts)으로 좌표와 채널이 맞는지 본다. | 역방향 깊이가 다른 두 점이 같은 픽셀에 들어갔다. 네 번째 성분의 0.125 차이는 기본 RGB 비교에서 0이었다. P1 UV 정지 화면의 RGB8 최대 차이는 1이었다. |
+
+### P2 분석 실행 명령
+
+CLI로 재질 가이드 43건을 찾고 모듈별 공개 서명과 소스·시험을 대조했다. [도장 예제](../../../examples/rendering/materials/paint.ts)도 직렬화하고 다시 읽어 `sample [ 'opaque', 'solid' ] [ 'material.surface' ]`를 확인했다.
+
+```sh
+node --import tsx packages/cli/src/main.ts find guide '재질'
+node --import tsx packages/cli/src/main.ts describe api collection.partition,collection.sortBy,math.keyedRandom --module operation
+node --import tsx packages/cli/src/main.ts describe api field.slot,surface.layers,layer,defineMaterial,mapping.uv --module @everlight/rendering/material
+node --import tsx packages/cli/src/main.ts describe api modelWorld,deriveTangents,inspectRender,RenderView.capture --module @everlight/rendering/host
+node --import tsx packages/cli/src/main.ts describe api withLevels,declareField,evaluateField,fields.cells --module @everlight/rendering/features
+node --import tsx packages/cli/src/main.ts describe api inspectModel,combineAssembly,jitteredGrid,materializeModel --module modeling
+node --import tsx packages/cli/src/main.ts describe api surfacePort,readSurface,compileField --module field
+TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx --input-type=module <<'JS'
+import {paint} from './examples/rendering/materials/paint.ts'
+import {point,defineMaterial} from '@everlight/rendering/material'
+import {parseMaterial} from '@everlight/rendering'
+const at=point.object({shared:true})
+const m=defineMaterial('sample',paint({at,wear:0.25,seed:42}))
+const copy=parseMaterial(JSON.stringify(m))
+console.log(copy.id,copy.sets,copy.modules.map(x=>x.fills))
+JS
+```
+
+분석만 실행하면 **14건 통과**다. 아래 두 번째 명령은 같은 14건을 포함해 **153건 통과, 실패·건너뜀 0건**이다. 분석 파일의 엄격 타입 검사와 서식 검사도 통과했다.
+
+```sh
+node --import tsx --test docs/features/procedural-modeling/p2-*.probe.mts
+node --import tsx --test --test-concurrency=3 \
+  docs/features/procedural-modeling/p2-*.probe.mts \
+  docs/features/procedural-modeling/verification/p1.test.mjs \
+  tests/{operation-domains,operation-partition,operation-execution,composition-field-surface,composition-field-batch,modeling-reference,modeling-crate,modeling-topology-edits,modeling-assembly,modeling-inspection}.test.ts \
+  packages/rendering/tests/{field,material,geometry,scene-pack,scene-meshes,integration,model,source-contract}.test.ts
+node_modules/.bin/tsc --ignoreConfig --noEmit --target es2023 --module esnext --moduleResolution bundler \
+  --types node,vite/client --skipLibCheck --strict --lib esnext,dom,dom.iterable \
+  --allowImportingTsExtensions --noUnusedLocals --noUnusedParameters --resolveJsonModule docs/features/procedural-modeling/p2-*.mts
+node_modules/.bin/prettier --check docs/features/procedural-modeling/p2-*.mts
+```
+
+### P2 다음 실행
+
+- **[02 Max](prompt.ko.md#p2-02-max)**에서 위 반례를 입력으로 장소 키·시드·간격·동점, 코너 속성 전파와 측벽 UV·접선, 투영 누락, 예산별 필수 형상·충돌·부착을 결정한다. 같은 효과의 형상·재질·텍스처 대안을 비교하고 B01과 B03 정상·불량의 기대값, 자세·프레임·표본 좌표와 선형 판독법을 정하면 완료다. 0.5 m 간격과 키순 정렬은 분석용 조건이다.
+- **[03 Ultra](prompt.ko.md#p2-03-ultra)**에서 B03 전체 복도에 연결하고 B01과 스타일을 공유한다. 자동 시험, CPU 기준, 두 API의 판독기, 카메라와 이동 재생 명령, P3용 전체 결과까지 남긴다. 이번 01은 기록 장치의 명령 제출까지만 확인했다. 일반 투영, 충돌 보존과 실제 장치 출력의 성공 여부는 아직 판정하지 않았다.
+- **[04 Persistent](development.ko.md#p2-측정)**는 실기 **0/4회 사용, 4회 남음**이다. 고정 카메라에서 시드 42·43과 WebGL 2·WebGPU 조합을 한 번씩 직렬 실행한다. 매회 같은 로컬 표본 8 × 4개를 이동 전후에 읽는다. 총 256개의 조명 전 마모와 CPU `clamp(월드 Y / 4 m, 0, 1)`의 최대 절대 오차가 1/255 이내이고, 같은 코너 UV의 흠집 이동·필수 UV 누락·분할 차이가 모두 0건이어야 한다. API·시드별 평균·최대 오차, 최악 위치와 화면을 남긴다.
+- **[중단과 재개](development.ko.md#persistent-완료와-중단)**는 소형 검사 25초, 장면 시작 55초, 프레임 15초 상한을 따른다. 총 4회 또는 잠금 충돌·시간 초과·장치 손실·응답 중단 시 즉시 멈춘다. 장치 이상은 자동 재시도하지 않는다. 결측·불일치·장치 이상은 미완료로 기록하고 마지막 정상 결과, 미달 조건, 재개 조건, 사용 횟수와 원자료를 보존한다.
+- **[05 Ultra](prompt.ko.md#p2-05-ultra)**에서 새 프로세스로 분할 순서와 불량 입력을 바꿔 다시 판정한다. 두 API의 정지·이동 화면, 04 오차 재계산, P1 회귀를 확인하고 최초 차이와 P3 기준 장면을 남긴다.

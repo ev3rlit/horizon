@@ -81,7 +81,7 @@ P 번호는 개발할 기능, 01~05는 그 기능을 완성하는 작업 모드�
 
 ## P2 디테일과 표면
 
-[프롬프트](prompt.ko.md#p2-01-ultra) · [필드와 재질](proposal-v2.ko.md#공간-값과-세부-표현) · [기존 표면 합성](../../../packages/rendering/src/features/material/surface.ts)
+[프롬프트](prompt.ko.md#p2-01-ultra) · [P2-01 분석과 최소 입력](p2-analysis.ko.md) · [실행 기록](progress.ko.md#p2-01-ultra) · [필드와 재질](proposal-v2.ko.md#공간-값과-세부-표현) · [기존 표면 합성](../../../packages/rendering/src/features/material/surface.ts)
 
 **진입과 분담.** P1의 정상 원본에서 시작한다. B01의 형상은 고정하고 도색·노출 금속·먼지를 추가한다. B03에는 여덟 개의 복도 모듈을 둔다. 구역별 배치와 표면·UV 작업을 병행하고 같은 위치에서 CPU 평가와 화면 표본을 대조한다.
 

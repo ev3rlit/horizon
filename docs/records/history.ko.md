@@ -46,6 +46,8 @@
 
 **교차 검증 요청(2026-12-26).** 같은 워크트리에서 [P0-05](../features/procedural-modeling/prompt.ko.md#p0-05-ultra)와 [P1-05](../features/procedural-modeling/prompt.ko.md#p1-05-ultra)를 차례로 진행하고, 작업물의 실제 스크린샷을 채팅에 표시한다.
 
+**P2 분석 요청(2026-12-26).** 기존 모델링 워크트리에서 [P2-01 Ultra](../features/procedural-modeling/prompt.ko.md#p2-01-ultra)를 진행한다. 기존 엔진의 기능을 최대한 활용할 수 있도록 [재사용 경로와 반례](../features/procedural-modeling/p2-analysis.ko.md)를 분석하고 작업 단위마다 커밋한다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.
