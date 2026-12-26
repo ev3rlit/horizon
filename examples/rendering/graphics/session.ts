@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'
-import { cpus, release, totalmem } from 'node:os'
+import { cpus, release, totalmem, loadavg } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { withGpuPage, type Page } from '../../../packages/rendering/tools/gpu-page'
@@ -54,7 +54,9 @@ export async function session<T>(
   if (existsSync(path)) throw Error('Already recorded ' + path)
   const id = randomUUID()
   const temp = path + '.' + id + '.partial'
+  const before = cpus()
   const start = {
+    load: loadavg(),
     driver: driver.name,
     flags: driver.args,
     id,
@@ -95,7 +97,13 @@ export async function session<T>(
       },
       { gpu: 'profile', args: driver.args, viewport: { width, height } },
     )
-    writeFileSync(temp, JSON.stringify(result) + '\n')
+    const usage = cpus().map(({ times }, i) => {
+      const total = (t: typeof times) => Object.values(t).reduce((s, v) => s + v, 0)
+      const previous = before[i].times
+      return 1 - (times.idle - previous.idle) / Math.max(1, total(times) - total(previous))
+    })
+    const environment = { usage, loadAfter: loadavg(), finished: new Date().toISOString() }
+    writeFileSync(temp, JSON.stringify({ ...result, environment }) + '\n')
     renameSync(temp, path)
     return result
   } catch (reason) {
