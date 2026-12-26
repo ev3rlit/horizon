@@ -16,7 +16,7 @@ import {
 import { EngineFault, type SourcePath } from '../../../engine/src/result'
 import { download } from '../host/files'
 import { readModelAssets } from '../host/source'
-import { projectModelPreview } from '../host/model-preview'
+import { confirmModelPreview, paintModelPreview, projectModelPreview } from '../host/model-preview'
 import { Button, Modal } from './controls'
 import './model-inspector.css'
 
@@ -118,42 +118,51 @@ function Inspector({ doc, apply, format, close }: Props & { doc: ModelDocument }
   const writer = useMemo(() => declarationWriter(format), [format])
   const revision = model.plan.revision
   const current = view?.frame.evaluation === state.evaluation && !busy
-  const paint = () => {
-    if (!view || !canvas.current) return
-    const { map } = view
-    const ctx = canvas.current.getContext('2d')
-    if (ctx) ctx.putImageData(new ImageData(map.color(selected, mark), map.width, map.height), 0, 0)
+  function highlight(part: string, face: string) {
+    if (!current || !view) return
+    try {
+      paintModelPreview(canvas.current, view.map, part, face)
+      select({ part, face })
+      draft(undefined)
+      report('')
+    } catch (error) {
+      report(error instanceof EngineFault ? error.data.code : 'editor.modelCanvas')
+    }
   }
-  useLayoutEffect(paint, [view, selected, mark])
-  useEffect(() => {
-    let active = true
+  useLayoutEffect(() => {
+    const pending = new AbortController()
     let map: Projection
     wait(true)
     void doc
       .present({
         view: 'inspector',
         device: 0,
-        async submit() {
+        async submit(_, signal) {
           const mesh = materializeModel(model.parts, revision)
           if (!mesh.ok) throw new EngineFault(mesh.error)
           map = projectModelPreview(mesh.value, yaw, 0.6)
-          const confirmed = new Promise<number>((resolve) =>
-            requestAnimationFrame((stamp) => resolve(Math.floor(stamp))),
+          const confirmed = confirmModelPreview(
+            canvas.current,
+            map,
+            selected,
+            mark,
+            AbortSignal.any([pending.signal, signal]),
           )
           return { value: mesh.value, confirmed, release() {} }
         },
       })
       .then((result) => {
-        if (!active) return
+        if (pending.signal.aborted) return
         wait(false)
         if (!result.ok) {
           report(result.error.code)
           return
         }
+        report('')
         display({ map, frame: result.value })
       })
     return () => {
-      active = false
+      pending.abort()
     }
   }, [model, revision, doc, yaw])
 
@@ -207,9 +216,7 @@ function Inspector({ doc, apply, format, close }: Props & { doc: ModelDocument }
       report(result.error.code)
       return
     }
-    select({ part: result.value.part, face: JSON.stringify(result.value.face) })
-    draft(undefined)
-    report('')
+    highlight(result.value.part, JSON.stringify(result.value.face))
   }
   return (
     <div className="model-inspector">
@@ -245,11 +252,8 @@ function Inspector({ doc, apply, format, close }: Props & { doc: ModelDocument }
           <select
             aria-label="선택한 부품"
             value={selected}
-            onChange={(e) => {
-              select({ part: e.target.value, face: '' })
-              draft(undefined)
-              report('')
-            }}
+            disabled={!current}
+            onChange={(e) => highlight(e.target.value, '')}
           >
             {summary.parts.map((p) => (
               <option key={p.id} value={p.id}>

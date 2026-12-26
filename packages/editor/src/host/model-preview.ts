@@ -1,4 +1,5 @@
 import { Box3, Matrix4, Vector3 } from 'three'
+import { EngineFault, issue } from '../../../engine/src/result'
 import type { ModelArtifact, ModelHit } from '../../../engine/src/modeling/index'
 
 // A small orthographic inspection viewport independent of the live world's GPU.
@@ -135,4 +136,56 @@ export function projectModelPreview(
       return rgba
     },
   }
+}
+
+type Projection = ReturnType<typeof projectModelPreview>
+
+/** A null or lost 2D surface must not turn a prepared picking table into the displayed one. */
+export function paintModelPreview(
+  canvas: HTMLCanvasElement | null,
+  map: Projection,
+  part?: string,
+  face?: string,
+) {
+  const context = canvas?.getContext('2d')
+  if (
+    !context ||
+    context.isContextLost?.() ||
+    canvas?.width !== map.width ||
+    canvas.height !== map.height
+  )
+    throw new EngineFault(issue('editor.modelCanvas', { phase: 'effect' }))
+  const image = context.createImageData(map.width, map.height)
+  image.data.set(map.color(part, face))
+  context.putImageData(image, 0, 0)
+  if (context.isContextLost?.()) throw new EngineFault(issue('editor.modelCanvas', { phase: 'effect' }))
+}
+
+/** Resolve the CPU display receipt only after writing the pixels of this exact projection. */
+export function confirmModelPreview(
+  canvas: HTMLCanvasElement | null,
+  map: Projection,
+  part: string | undefined,
+  face: string,
+  signal: AbortSignal,
+  clock: Pick<Window, 'requestAnimationFrame' | 'cancelAnimationFrame'> = window,
+): Promise<number> {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted()
+    const frame = clock.requestAnimationFrame((stamp) => {
+      signal.removeEventListener('abort', abort)
+      try {
+        signal.throwIfAborted()
+        paintModelPreview(canvas, map, part, face)
+        resolve(Math.floor(stamp))
+      } catch (error) {
+        reject(error)
+      }
+    })
+    function abort() {
+      clock.cancelAnimationFrame(frame)
+      reject(signal.reason)
+    }
+    signal.addEventListener('abort', abort, { once: true })
+  })
 }
