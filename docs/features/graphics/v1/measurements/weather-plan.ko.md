@@ -1,6 +1,6 @@
 # 공간 보간의 마지막 후보 · 날씨 격자의 기울기
 
-[첫 후보의 비용과 미달](bounds-720.ko.md) · [변경 전 판정](choices.ko.md)
+[재사용 측정 결과](weather.ko.md) · [첫 후보의 비용과 미달](bounds-720.ko.md) · [변경 전 판정](choices.ko.md)
 
 `weather`는 `litBounds`를 유지한 채 날씨 지도의 기울기만 저장해서 다시 쓴다. 첫 후보의 느린 구간에서 `cloud.map` 완료 간격은 720p 원본과 ⅔ 공간에서 각각 0.721, 1.163 ms였다. [날씨 합성](../../../../../packages/rendering/src/features/cloud/layer.ts)의 기본 두 슬롯과 두 왜곡 채널은 매 프레임 512² 지점에서 각각 3주파수 × 8모서리를 조회한다. 총 25,165,824회다. 바람에 따라 위치가 달라져도 같은 격자점에서 [계산할 값](../../../../../packages/rendering/src/features/cloud/noise.ts)은 고정이다.
 
