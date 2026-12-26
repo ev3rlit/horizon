@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { build } from 'esbuild'
+import { build, type Plugin } from 'esbuild'
 import { chromium, type Browser, type BrowserServer, type Page } from 'playwright'
 
 export type { Page } from 'playwright'
@@ -14,6 +14,8 @@ export type GpuPageOptions = Readonly<{
   gpu?: 'metal' | 'profile' | 'swiftshader'
   /** More Chrome arguments. */
   args?: readonly string[]
+  /** Select and fingerprint the renderer revision for a controlled comparison. */
+  plugins?: readonly Plugin[]
   headless?: boolean
   viewport?: Readonly<{ width: number; height: number }>
   /** Console messages that a test expects, e.g. the compiler error it provokes. */
@@ -51,6 +53,7 @@ export async function withGpuPage<T>(
     write: false,
     format: 'esm',
     target: 'es2023',
+    plugins: [...(options.plugins ?? [])],
     sourcemap: 'inline',
     logLevel: 'silent',
   })

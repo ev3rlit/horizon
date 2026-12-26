@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib'
 import { load, digest } from './freeze'
 import { driver, diagnostic } from './profile'
 import { ready } from './gates'
+import { revisionFor } from './builds'
 import { session } from './session'
 import { limits } from './guard'
 import { cadence, type Evidence } from './evidence'
@@ -27,7 +28,7 @@ async function visit(job: Job, inputData: Input) {
   const path = file(api, height, mode, name, version)
   const capture = name === 'capture'
   const expected = JSON.parse(readFileSync(join(driver.path, 'gates', api, 'field.json'), 'utf8'))
-  const result = await session({ api, height, path, input }, async (call, record) => {
+  const result = await session({ api, height, path, input, version }, async (call, record) => {
     const start = await call('start', { height, mode, capture }, limits.scene)
     record(start)
     const measures: Cost[] = []
@@ -134,6 +135,7 @@ export async function series(
   version = 'baseline',
 ) {
   if (!['capture', 'cost'].includes(which)) throw Error('Expected capture or cost')
+  const revision = revisionFor(version)
   const height = heights.find((v) => String(v) === where)
   if (!height || (height < 720 && which === 'cost')) throw Error('Invalid resolution')
   const data = load(height)
@@ -144,6 +146,7 @@ export async function series(
   const chosen = modes.filter((m) => only === undefined || only === 'all' || m === only)
   if (!chosen.length) throw Error('Invalid mode')
   const names = which === 'cost' ? ['cost1', 'cost2', 'cost3', 'cost4', 'cost5'] : ['capture']
+  let script = ''
   for (const [i, name] of names.entries()) {
     // Balance thermal drift. Each round uses a fresh browser per setting.
     for (const mode of i % 2 ? [...chosen].reverse() : chosen) {
@@ -164,6 +167,11 @@ export async function series(
       )
         throw Error('Incompatible record')
       const value = result.data
+      if (result.build) {
+        script ||= result.build.script
+        if (result.build.revision !== revision || !script || result.build.script !== script)
+          throw Error('Changed renderer build')
+      } else if (version !== 'baseline' || which === 'cost') throw Error('Missing renderer build')
       if (value.kind === 'cost') {
         if (value.light !== capture!.data.light) throw Error('Capture and cost histories differ')
         console.log(

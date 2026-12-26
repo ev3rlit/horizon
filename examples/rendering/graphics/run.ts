@@ -25,7 +25,7 @@ async function main() {
   try {
     await exclusive(async () => {
       if (step === 'gates') return gates(api)
-      if (step === 'capture' || step === 'cost') return series(api, step, height, mode)
+      if (step === 'capture' || step === 'cost') return series(api, step, height, mode, version)
       throw Error('Unknown stage')
     })
   } catch (error) {

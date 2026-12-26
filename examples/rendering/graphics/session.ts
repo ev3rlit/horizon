@@ -9,6 +9,7 @@ import type { Calls } from './page'
 import { bounded, limits } from './guard'
 import { folder } from './freeze'
 import { driver } from './profile'
+import { sourceFor } from './builds'
 import type { Api, Height } from './route'
 
 const entry = fileURLToPath(new URL('./page.ts', import.meta.url))
@@ -41,7 +42,7 @@ function channel(page: Page) {
 }
 export type Channel = ReturnType<typeof channel>
 
-export type Config = { api: Api; height: Height; path: string; input: string }
+export type Config = { api: Api; height: Height; path: string; input: string; version?: string }
 export async function session<T>(
   config: Config,
   work: (call: Channel, record: (data: unknown) => void) => Promise<T>,
@@ -52,6 +53,7 @@ export async function session<T>(
   mkdirSync(dir, { recursive: true })
   if (existsSync(stop)) throw Error('Previous hardware fault. Examine ' + stop)
   if (existsSync(path)) throw Error('Already recorded ' + path)
+  const source = sourceFor(config.version ?? 'baseline')
   const id = randomUUID()
   const temp = path + '.' + id + '.partial'
   const before = cpus()
@@ -81,7 +83,8 @@ export async function session<T>(
       async (page, { browser }) => {
         const call = channel(page)
         const gpu = await call('open', { api, beforeFlush: driver.name === 'commands' }, limits.small)
-        record({ browser: browser.version(), gpu })
+        if (!source.info.script) throw Error('Missing bundle digest')
+        record({ browser: browser.version(), gpu, build: source.info })
         if (gpu.viewport[0] !== width || gpu.viewport[1] !== height) throw Error('Viewport mismatch')
         if (
           driver.name === 'opengl' &&
@@ -93,9 +96,9 @@ export async function session<T>(
         const data = await work(call, record)
         const stats = await call('finish')
         record({ stats })
-        return { ...start, browser: browser.version(), gpu, stats, data }
+        return { ...start, browser: browser.version(), gpu, build: source.info, stats, data }
       },
-      { gpu: 'profile', args: driver.args, viewport: { width, height } },
+      { gpu: 'profile', args: driver.args, viewport: { width, height }, plugins: [source.plugin] },
     )
     const usage = cpus().map(({ times }, i) => {
       const total = (t: typeof times) => Object.values(t).reduce((s, v) => s + v, 0)
