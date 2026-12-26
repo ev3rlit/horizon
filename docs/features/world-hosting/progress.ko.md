@@ -1,17 +1,59 @@
 # Networking, World Hosting & Dedicated Server 진행 기록
 
-**현재 H0-04 Persistent · 실험과 최적화 완료 · 2026-12-26**
+**현재 H0-05 Ultra · H0-A~D 통과 · 2026-12-26**
 
-**다음 작업은 [H0-05 Ultra](prompt.ko.md#h0-05-ultra)다.** [측정 결과와 재현 방법](h0-measurements.ko.md) · [관전 계약](h0-contract.ko.md) · [개발 계획](development.ko.md#h0) · [공통 지침](prompt.ko.md#common)
+**다음 작업은 [H1-01 Ultra](prompt.ko.md#h1-01-ultra)다.** [관전 결과](h0-verification.ko.md) · [H1 읽기 계약](h0-verification.ko.md#read) · [지원표](h0-verification.ko.md#support) · [H1 개발 계획](development.ko.md#h1) · [공통 지침](prompt.ko.md#common)
 
 ```text
-docs/features/world-hosting/prompt.ko.md의 공통 지침과 H0-05 Ultra 작업을 수행해 주세요.
-H0-A~D를 관전자 입장에서 교차 검증해 주세요. 서버의 공개 함수를 기대값 계산에 재사용하지 말고 상점 선언에서 허용 필드를 직접 열거해 주세요.
-세대 교체, 권한 축소, 기준 커서 유실, 선언 조각 역순, 두 번째 시간 공급자와 잘못된 게임 참조를 각각 시험해 주세요.
-관전자를 모두 제거해도 빌린 게임은 살아 있고 소유한 자원만 해제되는지 확인한 뒤 H1에서 사용할 읽기 계약과 지원표를 남겨 주세요.
+docs/features/world-hosting/prompt.ko.md의 공통 지침과 H1-01 Ultra 작업을 수행해 주세요.
+Ada의 buy(2)가 v1의 영수증으로 돌아오는 경로와 월드 수신함에서 purchaseItem이 소비되는 경로를 비교해 주세요.
+행동 권한·입력 범위·중복 이력, 도메인 명령과 대상 결정, 스텝 중 출력과 오류를 나눠 조사해 주세요.
+실험 ①·③·⑤를 실행하고 원문·입력 번호·판정 결과가 어디서 사라지는지 표시해 주세요. 같은 번호의 재전송과 서로 다른 두 구매를 구분할 최소 자료를 남겨 주세요.
 ```
 
-H0 전체 판정은 H0-05의 독립 교차 검증까지 보류한다. 별도 학습 연동 경로 **H6은 미착수**다.
+별도 학습 연동 경로 **H6은 미착수**다. H2와 시뮬레이션 P0의 준비 여부를 별도로 확인한다.
+
+## H0-05 Ultra
+
+**H0 완료 시험 4개 모두 통과, 실패·미실행 0개.** 같은 프로세스에서 한 소유자의 완료본을 관전자별로 읽는다. [설치한 엔진의 실제 응답](h0-verification.ko.md)까지 확인했다. H1에서는 원래 소유자의 진행 경로를 유지하며 명령과 판정의 상관관계를 조사한다.
+
+기준은 `world-hosting` 워크트리의 분리된 HEAD `bd39079932aaed88447b0684553bd840c0550b0f`다. 시작 시 추적 변경 12개, 미추적 28개, 스테이징 0개였다. [기존 변경](#작업-기준과-범위)에 포함된 Execution과 설계·계획·계약 파일을 보존했다. `package.json`은 `test:hosting:consumer`만 분리해 커밋했다. 기존 40개 파일의 내용과 스테이징 전후 경로를 대조했다. macOS 26.2, Apple M1 Max, Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15에서 실행했다.
+
+### H0-05 시험 판정
+
+[시드 71의 상점](../../../tests/network-counter.ts)과 [직접 실행 기록](../../../tests/world-hosting/trace.mjs)을 대조했다. 아래 건수는 `test:hosting`의 ID별 분류다. 별도 v1 시험 1개를 포함해 52개다.
+
+| ID | 독립 기대값과 관측 결과 | 판정 |
+| --- | --- | --- |
+| H0-A | 새 방과 빌린 방에 0·1·3명. 시작 규칙과 ready 출력은 각각 1회, 같은 판 10회 조회 중 입력·시각·다음 난수 불변. 전원 해제 후 빌린 상점에서 추가 구매가 성공했다. 세대·시계 교체 후 옛 방의 종료가 원본을 닫지 않았다. | **16개 통과** |
+| H0-B | Ada의 재고·잔액·수량 (8,20,0) → (6,12,2), Bo의 재고 8 → 6. 각자 전체 1 → 변경 2 → 빈 변경 3 → 기준 999로 전체 4. 단가 노출 0건. 권한 교대 1,024회, 이전 접속 거절 3,069건, 비공개 값 노출 0건. | **7개 통과** |
+| H0-C | 정·역순 합성과 오류 경로가 일치했다. 소유자·시간 공급자 중복, 단가 5의 다른 게임, 잘못된 공개 필드와 저장 필수를 거절했다. 공유 시계에 100 ms 한 번으로 두 방 각각 12스텝이다. | **17개 통과** |
+| H0-D | [분할 읽기 대조군](../../../tests/world-hosting/boundaries.mjs)의 잔액 20·수량 2 혼합을 64/64회 검출했다. 확정본 혼합 0/64회, 원본 핸들 노출·관전 쓰기 0건. 10 Hz에서 첫째·둘째 스텝 실패 뒤 마지막 성공 점수 0·1만 보였다. | **11개 통과** |
+
+### H0-05 최초 불일치와 커밋
+
+[재현 입력과 수정 근거](h0-verification.ko.md#최초-차이와-수정)를 함께 기록했다. 세션 수명·공개 범위·선언 경로를 나눠 검토하고 동일한 상점과 설치본에서 결과를 합쳤다.
+
+| 커밋 | 변경 경로와 재검사 |
+| --- | --- |
+| `5a963bc1` | [세션 종료권](../../../packages/engine/src/hosting/index.ts#L139)과 [월드의 교체 통지](../../../packages/engine/src/worlds/runtime.ts#L175). `node --import tsx --test tests/world-hosting.test.ts`에서 24개 중 5개가 늦은 종료로 실패했다(코드 1). 수정 후 `node --import tsx --test tests/world-hosting.test.ts tests/world-hosting-capture.test.ts`에서 36개 통과(0). 수명 검사도 144개 잔류(1)에서 0개(0)로 바뀌었다. |
+| `07de6b95` | [직렬화된 선언 검증](../../../packages/engine/src/hosting/definition.ts#L69). `node --import tsx --test tests/world-hosting-link.test.ts`에서 순서에 따라 오류 위치가 달라진 1건을 수정했다. 11/12(1) → 12/12(0). |
+| `9849fe56` | [스텝 중 재진입과 실패 후 커서](../../../tests/world-hosting.test.ts#L462). 출력 중 조회 거절, 변경 2와 전체 3의 마지막 성공 지점을 대조했다. 통합 시험 단독 24/24(0). |
+| `8646c52d` | [임시 설치](../../../tests/world-hosting/installed.mjs)와 [외부 수신 시험](../../../tests/world-hosting/consumer.mjs). 최초 실행 `npm_config_offline=true node --import tsx tests/world-hosting/installed.mjs`에서 출력의 초 단위 기대값을 바로잡았다. 4/5(1) → 5/5(0). |
+
+### H0-05 최종 재현
+
+| 명령 또는 재현 위치 | 종료 코드와 관측값 |
+| --- | --- |
+| `npm run check` · `npm run test:hosting` | 각각 0. 타입 검사와 52개 통과. 최초 기준은 43개 통과였다. |
+| `npm run test:hosting:lifetime` | 0. [216회 수명 관찰](../../../tests/world-hosting/lifetime.mjs)에서 의도적으로 보관한 런타임 24개 외 잔류 0개. |
+| `npm run --silent bench:hosting -- --check` | 0. 120 Hz, 120스텝, 스텝 전 0·30·60·90에 2·1·1·1개 구매. 14개 조건, 패킷 134,280개, 실패 0건. H0-04 검사 출력과 일치했다. [기존 원자료](../../measurements/world-hosting/h0.json)도 별도로 재계산했다. |
+| `npm_config_offline=true npm_config_loglevel=error npm run test:hosting:consumer` · `node examples/world-hosting/shop.mjs` | 각각 0. 엔진 0.2.0 패키지를 새로 빌드해 임시 설치, 5개 통과. 예제는 관전 종료 뒤 원래 소유자가 재고 6을 읽었다. 오프라인 옵션은 의존성이 캐시에 있을 때 사용한다. |
+| `npm run test:network` · `npm run test:world-runtime` · `node --import tsx --test tests/execution-clock.test.ts tests/context-network.test.ts` | 각각 0. 기존 시험 47·106·27개 통과. 관전 52개를 더한 232개 모두 실패·건너뜀 0개. |
+| [기존 대조 실험 ①~⑤](verification.ko.md#다섯-대조-실험) · [기존 v1 브라우저 전송](verification.ko.md#브라우저-전송) | 각각 0. 다섯 실험 통과. Chrome의 WebSocket과 로컬 WebRTC에서 구매 후 잔액 12·수량 2, 대기 0건. 관전 소켓은 H0 범위 밖이다. |
+| `npm run check:public-api` | **1**. 작업 전후 출력이 같다. 미커밋 `execution` 진입점 1개와 `worlds` 22개의 분류 누락이다. H0 관련 누락은 0건이다. |
+
+**커밋 단독 검증.** `git archive 8646c52d`를 임시 폴더에 풀고 빌드용 `node_modules`만 연결했다. `npm --prefix packages/compose run prebuild`, `npm run check:public-api`, `npm run --silent bench:hosting -- --check`, `npm run test:hosting`, `npm run test:hosting:lifetime`, `node examples/world-hosting/shop.mjs`, `npm run test:hosting:consumer`가 각각 0으로 끝났다. 공개 진입점 94개, 관전 52개와 별도 설치본 5개를 확인했다. 고정 입력 검사·수명 검사·예제 출력은 워크트리와 같았다. 설치본은 별도 임시 폴더에서 npm 캐시와 실제 배포 파일을 사용했다. 기존 Execution 소스가 필요한 대조 실험은 원래 워크트리에서 실행했다.
 
 ## H0-04 Persistent
 
@@ -21,10 +63,10 @@ H0 전체 판정은 H0-05의 독립 교차 검증까지 보류한다. 별도 학
 
 | 커밋 | 변경과 근거 |
 | --- | --- |
-| `7f9f94c9` | [방 종료](../../../packages/engine/src/hosting/index.ts#L140)와 [참조 해제 시험](../../../tests/world-hosting/lifetime.mjs). 연결 0개여도 남던 세션·런타임·핸들 144개를 해제했다. |
+| `7f9f94c9` | [방 종료](../../../packages/engine/src/hosting/index.ts#L160)와 [참조 해제 시험](../../../tests/world-hosting/lifetime.mjs). 연결 0개여도 남던 세션·런타임·핸들 144개를 해제했다. |
 | `52b14239` | [고정 입력과 독립 기대값](../../../tests/world-hosting/trace.mjs), [시점·권한 대조군](../../../tests/world-hosting/boundaries.mjs), `bench:hosting`과 `test:hosting:lifetime`을 추가했다. |
 | `0b86c068` · `d477ffc6` | [같은 확정본의 반복 읽기](../../../packages/engine/src/hosting/spectator.ts#L105)와 [재사용 가능한 빈 변경분](../../../packages/engine/src/network/projection.ts#L46)을 분리해 측정했다. 동결한 패킷을 중복 순회하지 않는다. |
-| `b095ce55` | [커서의 데이터 속성](../../../tests/world-hosting.test.ts#L632)을 검사한 값으로 판정한다. 저장된 번호가 1인데 다시 읽을 때 2를 반환하던 사례에서 전체 상태를 재전송한다. |
+| `b095ce55` | [커서의 데이터 속성](../../../tests/world-hosting.test.ts#L657)을 검사한 값으로 판정한다. 저장된 번호가 1인데 다시 읽을 때 2를 반환하던 사례에서 전체 상태를 재전송한다. |
 | `66a3e8bb` · `241ad566` | [단독 실행과 GC 관찰](../../../tests/world-hosting/bench.mjs), [원자료](../../measurements/world-hosting/h0.json). 48개 프로세스의 11,160개 실측 표본과 수명 검사 9회, 표본분산·실패 횟수를 보관했다. |
 
 ### H0-04 시험 판정
@@ -79,8 +121,8 @@ macOS 26.2 arm64, Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15. �
 | 커밋 | 담당 경로와 검증 |
 | --- | --- |
 | `383d6b4c` | [Network 공개 계산](../../../packages/engine/src/network/projection.ts#L35)을 기존 서버와 관전에서 공유한다. [표본과 v1 호환성](../../../tests/world-hosting-projection.test.ts) 4개 통과. |
-| `e4d1976b` | [월드 확정본](../../../packages/engine/src/worlds/capture.ts#L38)과 `Instance`·`WorldRuntime`의 완료 및 만료 시점. [월드 단위 시험](../../../tests/world-hosting-capture.test.ts) 12개 통과. |
-| `89acd25f` | [방 조각](../../../packages/engine/src/hosting/definition.ts#L61), [지원표와 계획 연결](../../../packages/engine/src/hosting/link.ts#L66), 기존 Network 바인딩 재사용. [연결 검사](../../../tests/world-hosting-link.test.ts) 10개 통과. |
+| `e4d1976b` | [월드 확정본](../../../packages/engine/src/worlds/capture.ts#L54)과 `Instance`·`WorldRuntime`의 완료 및 만료 시점. [월드 단위 시험](../../../tests/world-hosting-capture.test.ts) 12개 통과. |
+| `89acd25f` | [방 조각](../../../packages/engine/src/hosting/definition.ts#L63), [지원표와 계획 연결](../../../packages/engine/src/hosting/link.ts#L66), 기존 Network 바인딩 재사용. [연결 검사](../../../tests/world-hosting-link.test.ts) 10개 통과. |
 | `19ce9d0e` | 통합 담당자가 [공개 진입점](../../../packages/engine/src/hosting/index.ts), [관전 세션](../../../packages/engine/src/hosting/spectator.ts), 타입·패키지·API 목록과 [통합 시험](../../../tests/world-hosting.test.ts)을 함께 관리했다. 15개 통과. |
 | `22b57367` | [상점 예제](../../../examples/world-hosting/shop.mjs)에서 공개 패키지만 사용해 새 방과 빌린 방을 실행했다. |
 
