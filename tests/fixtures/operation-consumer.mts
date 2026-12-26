@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { z } from 'zod'
+import { rows } from 'everlight-engine/composition'
 import {
   collection as c,
   compare,
@@ -80,3 +81,35 @@ const { any, ...rest } = expected
 assert.deepEqual(result.value, { ...rest, ready: any })
 assert.equal(JSON.stringify(original.value.document), saved)
 console.log('Verified installed collection declarations, edits and execution')
+
+// Exercise the installed incremental path after a document round-trip.
+const living = c.filter(fleet, alive)
+const status = compile(
+  fields({ n: c.count(living), total: c.sum(living, hp), max: c.max(living, hp) }),
+  { inputs: schemas },
+)
+assert.ok(status.ok)
+const document = JSON.stringify(status.value.document)
+assert.doesNotMatch(document, /opening|omitMembers|fixedKeys|directRow|shareInitial|skipInitialFields/)
+const restored = compile(JSON.parse(document), { inputs: schemas })
+assert.ok(restored.ok)
+const table = rows.track([last, second])
+const opened = restored.value.open({ inputs: { fleet: table } })
+assert.ok(opened.ok)
+const live = opened.value
+assert.equal(live.mode.kind, 'incremental')
+assert.equal(live.statistics().scanned, 2)
+table.commit([{ id: 'A', patch: { hp: 0 } }])
+const afterSinking = { n: 1, total: 3, max: 3 }
+assert.deepEqual(live.read(), afterSinking)
+assert.equal(live.statistics().scanned, 3)
+const events: unknown[] = []
+live.subscribe((now, previous) => events.push([previous, now]))
+table.commit([{ remove: 'B' }])
+assert.deepEqual(events, [[afterSinking, { n: 0, total: 0, max: null }]])
+assert.equal(live.statistics().scanned, 3)
+live.dispose()
+table.commit([{ insert: second }])
+assert.equal(events.length, 1)
+table.dispose()
+console.log('Verified installed incremental opening, updates and release')
