@@ -325,6 +325,13 @@ function runModel(
             }
             case 'edge.bevel@1': {
               const original = parts.get(step.options.input)!
+              // This all-edge cut replaces every vertex with three descendants. None inherits the pin.
+              const pin = Object.entries(original.deformation?.attachments ?? {})[0]
+              if (pin)
+                fail('attachment', ['input', 'attachments', pin[0]], {
+                  owner: original.id,
+                  key: JSON.stringify(pin[1]),
+                })
               parts.set(
                 id,
                 freeze({

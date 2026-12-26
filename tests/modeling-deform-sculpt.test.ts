@@ -2,7 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { plantShapes, stemBrush } from '../examples/procedural-modeling/p4-plant-shapes.js'
 import { assetPart, openSculptPreview, sculptPart } from '../packages/engine/src/modeling/deform.js'
-import { boxSolid, materializeModel, validateSolid } from '../packages/engine/src/modeling/index.js'
+import {
+  boxSolid,
+  materializeModel,
+  validateSolid,
+  openModelSource,
+  workshopV3,
+} from '../packages/engine/src/modeling/index.js'
 import { EngineFault } from '../packages/engine/src/result.js'
 import { deriveTangents } from '../packages/rendering/src/host/index.js'
 import { value, problem } from './support/operation.js'
@@ -108,4 +114,72 @@ test('P4-C: reject unapproved inputs, invalid keys, degenerate brushes and non-t
       }),
     code('model.degenerateFace'),
   )
+})
+
+test('P4-C: a bevel cannot silently move a named attachment to one of its three new corners', () => {
+  const solid = boxSolid('cabinet', [2, 2, 2])
+  const key = solid.vertexKeys![7]
+  const shape = { version: '1', space: 'local', unit: 'm', usage: 'solid', solid } as const
+  const pinned = { shapes: { door: { ...shape, attachments: { hinge: key } } } }
+  const part = { use: 'part.asset@1', options: { id: 'panel', asset: 'door', version: '1' } }
+  const place = { use: 'part.place@1', options: { id: 'placed', input: 'panel', position: [1, 2, 3] } }
+  const source = (steps: unknown[]) => ({
+    kind: 'modeling.source',
+    version: 1,
+    id: 'cabinet',
+    library: workshopV3.name,
+    unit: 'm',
+    angle: 'rad',
+    seed: 42,
+    program: { version: 1, compose: [part, place, ...steps] },
+    outputs: ['edit'],
+  })
+  const bevel = source([
+    {
+      use: 'edge.bevel@1',
+      options: {
+        id: 'edit',
+        input: 'placed',
+        distance: 0.1,
+        edges: 'all',
+        segments: 1,
+        junction: 'triangle',
+      },
+    },
+  ])
+  const plain = value(openModelSource(bevel, workshopV3, 0, { shapes: { door: shape } })).parts[0]
+  assert.equal(plain.solid.vertexKeys!.length, 24)
+  const error = problem(openModelSource(bevel, workshopV3, 1, pinned))
+  assert.equal(error.code, 'model.attachment')
+  assert.deepEqual(error.path, ['program', 'compose', 2, 'options', 'input', 'attachments', 'hinge'])
+  assert.equal(error.context.key, JSON.stringify(key))
+  assert.equal(error.context.owner, 'placed')
+  for (const use of ['face.inset@1', 'face.extrude@1']) {
+    const sourceWithPin = source([
+      {
+        use: 'faces.facing@1',
+        options: {
+          id: 'front',
+          input: 'placed',
+          space: 'local',
+          axis: [0, 0, 1],
+          minDot: 0.99999,
+          expect: 'one',
+        },
+      },
+      {
+        use,
+        options: {
+          id: 'edit',
+          input: 'placed',
+          distance: 0.1,
+          faces: { from: 'front', output: 'faces' },
+        },
+      },
+    ])
+    const edited = value(openModelSource(sourceWithPin, workshopV3, 2, pinned)).parts[0]
+    assert.deepEqual(edited.deformation!.attachments!.hinge, key)
+    assert.deepEqual(edited.solid.vertexKeys![7], key)
+    assert.deepEqual(edited.solid.vertices[7], solid.vertices[7])
+  }
 })
