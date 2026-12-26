@@ -1,4 +1,5 @@
 import { declarationSource } from '../../../engine/src/authoring'
+import { readDeclaration, worldInput } from './declaration'
 import { ruleSchema } from '../../../engine/src/composition/schema'
 import { sameData } from '../../../engine/src/declarations'
 import { EngineFault } from '../../../engine/src/result'
@@ -43,7 +44,10 @@ function sourceChange(editor: Editor, id: string, source: SourceDraft): WorldCom
     if (!result.ok) throw new EngineFault(result.error)
     return result.value
   }
-  const parsed = declarationSource(text, format).read()
+  const parsed =
+    context?.kind !== 'rule' && editor.kind(id) === 'declaration'
+      ? worldInput(readDeclaration(text, format))
+      : declarationSource(text, format).read()
   if (!parsed.ok) throw new EngineFault(parsed.error)
   if (context?.kind === 'rule')
     return {

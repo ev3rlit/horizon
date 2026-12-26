@@ -2,6 +2,8 @@ import { declarationSource } from '../../../engine/src/authoring'
 import type { EngineIssue, SourcePath } from '../../../engine/src/result'
 import type { Editor } from '../model/editor'
 import { planWorld } from '../model/edit'
+import { inspectDeclaration } from '../model/declaration'
+import { indexLines, offsetFor } from '../model/reading'
 import { resolveForm } from './forms'
 import { linkedGame } from './controls'
 
@@ -112,21 +114,21 @@ export function problems(editor: Editor) {
   }
   for (const [tool, draft] of editor.sources) {
     if (editor.kind(tool) !== 'declaration') continue
-    const source = declarationSource(draft.text, draft.format)
-    const input = source.read()
-    const plan = input.ok
-      ? planWorld(editor.game, [
-          { kind: 'replace', world: input.value, revision: draft.revision, document: draft.document },
-        ])
-      : input
-    if (!plan.ok)
-      list.push({
-        tool,
-        error: plan.error,
-        label: editor.definition(tool).title,
-        field: '월드 선언',
-        range: sourceLocation(plan.error, draft.text, draft.format),
-      })
+    const { model, error, where } = inspectDeclaration(editor.game, draft)
+    if (!error) continue
+    const index = indexLines(draft.text)
+    list.push({
+      tool,
+      error,
+      label: editor.definition(tool).title,
+      field: model ? '모델 선언' : '월드 선언',
+      range: where
+        ? [
+            offsetFor(index, where.start) ?? where.start.offset,
+            offsetFor(index, where.end) ?? where.end.offset,
+          ]
+        : undefined,
+    })
   }
   for (const [tool, draft] of editor.properties) {
     const preview = editor.previewParameters(tool)
