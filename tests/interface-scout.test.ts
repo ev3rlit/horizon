@@ -288,6 +288,12 @@ test('P1-B · headless execution and probe read the committed owner outcome', (t
   )
   const probe = probeScout()
   t.after(probe.close)
+  const published = probe.stats()
+  assert.deepEqual(
+    [published.evaluatedCommit, published.commitEvaluations, published.records],
+    [1, 1, 2],
+  )
   const samples = Array.from({ length: 8 }, () => probe.read())
   assert.ok(samples.every((v) => v.condition && v.values.hp === 80 && v.commit === samples[0].commit))
+  assert.deepEqual(probe.stats(), published)
 })

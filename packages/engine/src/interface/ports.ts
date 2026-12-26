@@ -48,7 +48,8 @@ export type InterfaceOwner = {
   stamp(): Stamp
   /** Read a field from this generation. */
   read(id: string): number
-  /** Evaluate the pre-linked predicate over the declared dependencies. */
+  /** Evaluate a pure predicate over the declared dependencies at the stamped time.
+   * A session can reuse a boolean while those inputs and the authorized scope are unchanged. */
   condition(): boolean
   /** Authenticated projection. Advance revision on changes including revocation. */
   access(): InterfaceAccess
@@ -136,6 +137,28 @@ export function compileInterface(input: InterfaceDefinition): InterfacePlan {
   })
 }
 
+type PredicateResult = {
+  stamp: Stamp
+  access: InterfaceAccess
+  predicate: InterfaceOwner['condition']
+  dependencies: number[]
+  value: boolean
+}
+
+// Compare the same detached scope both for reuse and across a single observation.
+function sameScope(a: Stamp, left: InterfaceAccess, b: Stamp, right: InterfaceAccess) {
+  return (
+    a.commit === b.commit &&
+    a.timeUs === b.timeUs &&
+    left.subject === right.subject &&
+    left.revision === right.revision &&
+    left.fields.length === right.fields.length &&
+    left.actions.length === right.actions.length &&
+    left.fields.every((id, i) => id === right.fields[i]) &&
+    left.actions.every((id, i) => id === right.actions[i])
+  )
+}
+
 function connect(spec: InterfaceDefinition, owner: InterfaceOwner): InterfaceSession {
   const { run, generation } = owner
   const { target, clock } = spec
@@ -146,6 +169,8 @@ function connect(spec: InterfaceDefinition, owner: InterfaceOwner): InterfaceSes
   let evaluatedCommit: number | null = null
   let commitEvaluations = 0
   let deliveryFailures = 0
+  // The plan binds one goal and this session binds one run and generation.
+  let last: PredicateResult | undefined
   function currentOwner() {
     if (closed) throw new EngineFault(issue('interface.closed'))
     if (owner.run !== run || owner.generation !== generation)
@@ -167,42 +192,61 @@ function connect(spec: InterfaceDefinition, owner: InterfaceOwner): InterfaceSes
     return { commit: ordinal.parse(commit), timeUs: ordinal.parse(timeUs) }
   }
   function observe(): InterfaceSnapshot {
+    const prior = last
+    last = undefined
     currentOwner()
     const policy = access()
     const before = stamp()
     const values: Record<string, number> = Object.create(null)
-    let condition: boolean | null = null
+    let candidate: PredicateResult | undefined
     for (const id of policy.fields) {
       if (!Object.hasOwn(spec.fields, id)) continue
       const result = attempt(() => owner.read(id))
       if (result.ok && Number.isFinite(result.value)) values[id] = result.value
     }
     if (spec.goal.fields.every((id) => Object.hasOwn(values, id))) {
-      evaluations++
-      if (evaluatedCommit !== before.commit) {
-        evaluatedCommit = before.commit
-        commitEvaluations = 0
-      }
-      commitEvaluations++
-      const result = attempt(() => owner.condition())
-      if (result.ok && typeof result.value === 'boolean') condition = result.value
+      const result = attempt(() => {
+        const predicate = owner.condition
+        if (
+          prior &&
+          prior.predicate === predicate &&
+          sameScope(prior.stamp, prior.access, before, policy) &&
+          spec.goal.fields.every((id, i) => Object.is(prior.dependencies[i], values[id]))
+        )
+          return prior
+
+        evaluations++
+        if (evaluatedCommit !== before.commit) {
+          evaluatedCommit = before.commit
+          commitEvaluations = 0
+        }
+        commitEvaluations++
+        const value = predicate.call(owner)
+        if (typeof value !== 'boolean') return
+        const dependencies = spec.goal.fields.map((id) => values[id])
+        return { stamp: before, access: policy, predicate, dependencies, value }
+      })
+      if (result.ok) candidate = result.value
     }
     const after = stamp()
     const current = access()
     currentOwner()
-    const consistent = sameData(before, after) && sameData(policy, current)
+    const consistent = sameScope(before, policy, after, current)
+    // Never publish or retain evidence from an interrupted read, denial or failed predicate.
+    last = consistent ? candidate : undefined
+    const condition = last?.value ?? null
     const allowed = Object.entries(spec.actions).filter(([id]) => current.actions.includes(id))
     return freeze({
       run,
       generation,
       target,
       clock,
-      ...(consistent && condition !== null ? { goal: spec.goal.id, version: spec.version ?? 1 } : {}),
+      ...(condition !== null ? { goal: spec.goal.id, version: spec.version ?? 1 } : {}),
       ...after,
       subject: current.subject,
       revision: current.revision,
       values: consistent ? { ...values } : {},
-      condition: consistent ? condition : null,
+      condition,
       actions: consistent ? Object.fromEntries(allowed) : {},
     })
   }
@@ -261,6 +305,7 @@ function connect(spec: InterfaceDefinition, owner: InterfaceOwner): InterfaceSes
     }),
     close() {
       closed = true
+      last = undefined
       listeners.clear()
       inputs.clear()
     },

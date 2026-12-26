@@ -178,3 +178,134 @@ test('P0-B/D · missing reads and predicate errors are not denials or public dia
   assert.equal(port.stats().commitEvaluations, 2)
   port.close()
 })
+
+test('P0-B · one predicate call per stable commit, with fresh field, stamp and policy checks', (t) => {
+  const { owner, advance } = source()
+  const { read, stamp, access } = owner
+  const calls = { field: 0, stamp: 0, access: 0, predicate: 0 }
+  owner.read = (id) => {
+    calls.field++
+    return read(id)
+  }
+  owner.stamp = () => {
+    calls.stamp++
+    return stamp()
+  }
+  owner.access = () => {
+    calls.access++
+    return access()
+  }
+  owner.condition = function (this: InterfaceOwner) {
+    calls.predicate++
+    return this === owner && stamp().commit > 0
+  }
+  const port = plan.open(owner)
+  t.after(port.close)
+  const visits: (boolean | null)[] = []
+  port.subscribe((view) => visits.push(view.condition))
+  for (let commit = 0; commit < 3; commit++) {
+    if (commit) {
+      advance()
+      port.refresh()
+    }
+    for (let i = 0; i < 8; i++) assert.equal(port.observe().condition, commit > 0)
+    const checks = 18 * (commit + 1)
+    assert.deepEqual(calls, { field: checks, stamp: checks, access: checks, predicate: commit + 1 })
+    assert.equal(port.stats().evaluations, calls.predicate)
+    assert.equal(port.stats().evaluatedCommit, commit)
+    assert.equal(port.stats().commitEvaluations, 1)
+  }
+  assert.deepEqual(visits, [false, true, true])
+})
+
+test('P0-A · identical labels cannot share a result across sessions, goals or restored owners', (t) => {
+  const { owner } = source()
+  let calls = 0
+  owner.condition = () => {
+    calls++
+    return true
+  }
+  const other = compileInterface({ ...definition, goal: { ...definition.goal, id: 'ready' } })
+  const ports = [plan.open(owner), plan.open(owner), other.open(owner)]
+  for (const port of ports) {
+    t.after(port.close)
+    assert.equal(port.observe().condition, true)
+    assert.equal(port.observe().condition, true)
+  }
+  assert.equal(calls, 3)
+  assert.equal(ports[2].observe().goal, 'ready')
+  owner.generation++
+  assert.throws(ports[0].observe, /generation/)
+  const restored = plan.open(owner)
+  t.after(restored.close)
+  assert.equal(restored.observe().generation, 2)
+  assert.equal(calls, 4)
+  owner.run = 'new'
+  assert.throws(restored.observe, /run/)
+})
+
+test('P0-D · subject, policy revision and mutable permissions bound even a warm predicate', (t) => {
+  const { owner } = source()
+  const policy = { ...ownerAccess, fields: [...ownerAccess.fields], actions: ['heal'] }
+  owner.access = () => policy
+  const port = plan.open(owner)
+  t.after(port.close)
+  assert.equal(port.observe().subject, 'Ada')
+  policy.subject = 'Bo'
+  assert.equal(port.observe().subject, 'Bo')
+  policy.revision++
+  assert.equal(port.observe().revision, 2)
+  policy.actions.pop()
+  assert.deepEqual(port.observe().actions, {})
+  assert.equal(port.stats().evaluations, 4)
+
+  // The first access check must hold detached lists when the owner revokes during a read.
+  const read = owner.read
+  owner.read = (id) => {
+    if (id === 'max') policy.fields.pop()
+    return read(id)
+  }
+  const revoked = port.observe()
+  assert.equal(revoked.condition, null)
+  assert.deepEqual(revoked.values, {})
+  assert.equal(revoked.goal, undefined)
+  owner.read = read
+  const partial = port.observe()
+  assert.deepEqual(partial.values, { hp: 80 })
+  assert.equal(partial.condition, null)
+  assert.equal(port.stats().evaluations, 4)
+  policy.fields.push('max')
+  assert.equal(port.observe().condition, true)
+  assert.equal(port.stats().evaluations, 5)
+})
+
+test('P0-B · changed inputs, clock and predicate invalidate a result and failed reads can recover', (t) => {
+  const { owner } = source()
+  let hp = 79
+  let timeUs = 0
+  owner.stamp = () => ({ commit: 1, timeUs })
+  owner.read = (id) => (id === 'hp' ? hp : 100)
+  owner.condition = () => hp >= 80 && timeUs < 10
+  const port = plan.open(owner)
+  t.after(port.close)
+  assert.equal(port.observe().condition, false)
+  hp = 80
+  assert.equal(port.observe().condition, true)
+  timeUs = 10
+  assert.equal(port.observe().condition, false)
+  let attempts = 0
+  owner.condition = () => {
+    if (++attempts === 1) throw new Error('private fault')
+    return true
+  }
+  assert.equal(port.observe().condition, null)
+  assert.equal(port.observe().condition, true)
+  assert.equal(port.observe().condition, true)
+  assert.equal(attempts, 2)
+  hp = NaN
+  assert.equal(port.observe().condition, null)
+  hp = 80
+  assert.equal(port.observe().condition, true)
+  assert.equal(attempts, 3)
+  assert.equal(port.stats().commitEvaluations, 6)
+})

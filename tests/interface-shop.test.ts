@@ -123,13 +123,14 @@ test('P1-E · screen approval, helper handoff and confirmation retain the author
   const probe = probeShop()
   t.after(probe.close)
   const before = probe.stats()
+  assert.deepEqual([before.evaluatedCommit, before.commitEvaluations, before.records], [1, 1, 2])
   for (let i = 0; i < 8; i++) {
     const read = probe.read()
     assert.equal(read.evaluation.verdict, 'met')
     assert.equal(read.ledger.requests, 1)
     assert.equal(read.ledger.spent.coin, 8)
   }
-  assert.equal(probe.stats().records, before.records)
+  assert.deepEqual(probe.stats(), before)
   assert.equal(probe.stats().inputs, 1)
 })
 
