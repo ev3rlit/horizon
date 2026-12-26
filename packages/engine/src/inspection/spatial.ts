@@ -1,3 +1,4 @@
+import type { inspectModel } from '../modeling/inspect.js'
 import type { inspectField, inspectSurface } from '../field/index.js'
 import type { Unit } from '../units/index.js'
 import { inspector, labels, readout, valuesOf } from './schema.js'
@@ -50,5 +51,27 @@ export function surfaceInspector() {
     'Surface',
     fieldInspector(),
     readout('radius', '표본 반경', at('radius', 'value'), ' ', at('radius', 'unit')),
+  )
+}
+
+/** One entry of inspectModel(model).parts. */
+export function modelPartInspector() {
+  const at = valuesOf<ReturnType<typeof inspectModel>['parts'][number]>()
+  return inspector(
+    'ModelPart',
+    readout('part', '배치', at('id')),
+    readout('topology', '정점 · 변 · 면', at('vertices'), ' · ', at('edges'), ' · ', at('faces')),
+    readout('volume', '로컬 부피', at('volume'), ' m³'),
+  )
+}
+
+/** One entry of inspectModel(model).selections. Area uses the queried coordinate space. */
+export function modelSelectionInspector() {
+  const at = valuesOf<ReturnType<typeof inspectModel>['selections'][number]>()
+  return inspector(
+    'ModelSelection',
+    readout('origin', '선택', at('part'), ' / ', at('call'), '.', at('output')),
+    readout('count', '면 수', at('count')),
+    readout('area', '넓이', at('area'), ' m²'),
   )
 }

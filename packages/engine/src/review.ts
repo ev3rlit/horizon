@@ -59,7 +59,7 @@ import {
 } from './animation/index.js'
 import { compileModel } from './modeling/compile.js'
 import { openModelSource } from './modeling/evaluate.js'
-import { inspectTopology, solidVolume } from './modeling/topology.js'
+import { inspectModel } from './modeling/inspect.js'
 import { compileField, inspectField, compileSurface, inspectSurface } from './field/index.js'
 import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
@@ -445,29 +445,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
         } else {
           const result = openModelSource(doc)
           if (!result.ok) return failure(result.error)
-          const { parts, selections } = result.value
-          linked.model = {
-            instances: parts.length,
-            prototypes: new Set(parts.map((part) => part.solid)).size,
-            parts: parts.map(({ id, solid, role }) => {
-              const { vertices, edges, faces } = inspectTopology(solid)
-              return {
-                id,
-                vertices: vertices.length,
-                edges: edges.length,
-                faces: faces.length,
-                volume: solidVolume(solid),
-                ...(role && { role }),
-              }
-            }),
-            selections: selections.map(({ call, output, selection }) => ({
-              call,
-              output,
-              part: selection.owner.id,
-              count: selection.faces.length,
-              area: selection.area,
-            })),
-          }
+          linked.model = inspectModel(result.value)
         }
         return execute ? { ...linked, time: 0, outputs: 0, recovered: 0 } : linked
       }
