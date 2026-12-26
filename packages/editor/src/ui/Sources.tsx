@@ -1,4 +1,6 @@
 import { indexLines, offsetFor } from '../model/reading'
+import { ModelInspector } from './ModelInspector'
+import type { SourceDraft } from '../model/editor'
 import { SourceArea } from './SourceArea'
 import { useMemo, useRef, useState, type RefObject } from 'react'
 import { stringify } from 'yaml'
@@ -8,6 +10,7 @@ import {
   Download,
   CornerDownRight,
   FileCode,
+  Box,
   FolderOpen,
   Link2,
   RotateCcw,
@@ -77,6 +80,7 @@ export function Declaration({ editor, id }: ToolProps) {
   )
   const problem = inspection?.where
   const model = inspection?.model
+  const [preview, inspect] = useState<{ draft: SourceDraft; source: unknown }>()
   async function read(file: File) {
     try {
       const { text, name } = await readFile(file)
@@ -137,9 +141,32 @@ export function Declaration({ editor, id }: ToolProps) {
         {readonly
           ? (original?.name ?? 'works/01-boreal.ts') + ' · 읽기 전용'
           : model
-            ? '모델 원본 · 검사 전용'
+            ? inspection?.editable
+              ? '모델 원본'
+              : '모델 원본 · 검사 전용'
             : game.world.name + ' · ' + (draft ? '초안 v' + draft.revision : '사본 v' + game.revision)}
+        {draft && inspection?.editable && (
+          <Button
+            icon={Box}
+            label="모델 3D 편집"
+            text="3D 편집"
+            onClick={() => inspect({ draft, source: inspection.editable })}
+          />
+        )}
       </small>
+      {preview && (
+        <ModelInspector
+          scope={id}
+          source={preview.source}
+          format={preview.draft.format}
+          close={() => inspect(undefined)}
+          apply={(next) => {
+            if (editor.sources.get(id) !== preview.draft || editor.busy) return false
+            editor.text(id, preview.draft.format, next)
+            return editor.sources.get(id)?.text === next
+          }}
+        />
+      )}
       <SourceArea
         {...{ editor, id, area }}
         buffer={mode}

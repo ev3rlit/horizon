@@ -43,6 +43,15 @@ export function inspectDeclaration(game: DocumentState, draft: SourceDraft) {
       : input
   return {
     model,
+    editable:
+      model &&
+      input.ok &&
+      input.value &&
+      typeof input.value === 'object' &&
+      'kind' in input.value &&
+      input.value.kind === 'modeling.source'
+        ? input.value
+        : undefined,
     error: plan.ok ? undefined : plan.error,
     where: plan.ok ? undefined : source.diagnose(plan.error)[0],
   }

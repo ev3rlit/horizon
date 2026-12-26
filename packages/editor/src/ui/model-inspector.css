@@ -1,0 +1,116 @@
+dialog:has(.model-inspector) {
+  width: min(970px, 94vw);
+  overflow: auto;
+  max-height: 94dvh;
+}
+.model-inspector {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+.model-studio {
+  background-color: #101519;
+  background-image: radial-gradient(#46535d88 0.8px, transparent 1px);
+  background-size: 17px 17px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.model-caption,
+.model-value,
+.model-impact,
+.model-buttons,
+.model-facts {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.model-caption {
+  justify-content: space-between;
+  padding: 9px 17px;
+  color: var(--muted);
+  font-size: 12px;
+  background-color: #11161bc0;
+}
+.model-studio canvas {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+}
+.model-fields {
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 19px;
+  gap: 12px;
+  min-width: 0;
+}
+.model-fields label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.model-fields small,
+.model-facts {
+  color: var(--muted);
+  font-size: 12px;
+}
+.model-fields code,
+.model-fields [role='alert'] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-height: 4.5em;
+  overflow: auto;
+  color: var(--muted);
+  user-select: text;
+  font: 12px/1.5 var(--mono);
+}
+.model-fields code[aria-label] {
+  color: var(--warm);
+}
+.model-fields [role='alert'] {
+  color: var(--danger);
+}
+.model-facts,
+.model-impact,
+.model-buttons {
+  flex-wrap: wrap;
+}
+.model-impact span {
+  color: var(--accent);
+  background: #203833;
+  border-radius: 4px;
+  padding: 4px 7px;
+  font: 12px var(--mono);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.model-value input {
+  background: #14161b;
+  border-radius: 5px;
+  border: 1px solid var(--edge);
+  padding: 8px;
+  flex: 1;
+  min-width: 0;
+  font: 14px var(--mono);
+}
+.model-value button[type='submit'] {
+  background: #293832;
+  color: var(--accent);
+}
+.model-buttons {
+  padding: 14px;
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--edge);
+}
+.model-buttons > :first-child {
+  margin-right: auto;
+}
+@media (max-width: 745px) {
+  .model-inspector {
+    grid-template-columns: 1fr;
+  }
+  .model-fields {
+    border-left: 0;
+  }
+}
