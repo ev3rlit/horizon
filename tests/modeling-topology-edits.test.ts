@@ -149,3 +149,17 @@ test('P1: the same operations work on a sloping triangular junction', () => {
   assert.equal(result.sides.length, 3)
   near(solidVolume(result.solid) - solidVolume(cut), faceArea(solid, inner) * 0.2)
 })
+
+test('P1-B: editing a shallow-frozen solid never freezes or aliases the caller’s vertex and key data', () => {
+  const input = Object.freeze(structuredClone(boxSolid('panel', [10, 4, 6])))
+  const bevel = bevelBox(input, 'cut', 0.2)
+  const inset = insetFace(input, top(input), 'frame', 0.2)
+  const raised = extrudeFace(input, top(input), 'lift', 0.5)
+  assert.ok(!Object.isFrozen(input.faces[0].key))
+  assert.ok(!Object.isFrozen(input.vertices[0]))
+  assert.notEqual(bevel.faces[0].key, input.faces[0].key)
+  assert.notEqual(inset.solid.vertices[0], input.vertices[0])
+  assert.notEqual(raised.solid.vertices[0], input.vertices[0])
+  assert.ok(inset.solid.faces.includes(inset.inner))
+  assert.ok(raised.solid.faces.includes(raised.cap))
+})

@@ -134,7 +134,7 @@ export function bevelBox(input: Solid, id: string, distance: number): Solid {
   })
   const solid = { vertices, vertexKeys, faces: [...retained, ...strips, ...ends] }
   validateSolid(solid)
-  return freeze(Object.isFrozen(input) ? solid : structuredClone(solid))
+  return freeze(structuredClone(solid))
 }
 
 function replaceFace(
@@ -187,7 +187,8 @@ function replaceFace(
   }
   validateSolid(solid)
   const output = { solid, center, surrounding }
-  return freeze(Object.isFrozen(input) ? output : structuredClone(output))
+  // A frozen root does not imply ownership of the original vertices or corner data.
+  return freeze(structuredClone(output))
 }
 
 /** Offset the edges of one convex face in metres and return its inner face and rim. */
