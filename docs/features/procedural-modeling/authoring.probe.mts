@@ -71,8 +71,8 @@ test('CLI document types expose the 3D schema, while source linking takes anothe
   )
   const ring = JSON.stringify(model(disc({ radius: 1, innerRadius: 1 })))
   assert.equal(cli(['validate', 'document-type', 'model', '--input', '-'], 0, ring).value.valid, true)
-  assert.equal(cli(['diagnose', 'source', '--stdin'], 0, ring).value.valid, true)
-  assert.deepEqual(cli(['validate', 'source', '--stdin'], 1, ring).error.path, ['entities'])
+  assert.equal(cli(['diagnose', 'source', '--stdin'], 0, ring).value.valid, false)
+  assert.deepEqual(cli(['validate', 'source', '--stdin'], 1, ring).error.path, ['parts', 0, 'innerRadius'])
   assert.equal(cli(['validate', 'model', '--stdin'], 1, ring).error.code, 'resource.unknown')
 })
 
@@ -184,11 +184,9 @@ test('model schema validation, the source reviewer and compiled diagnostics have
       const ring = model(disc({ radius: 1, innerRadius }))
       const text = value(declarationWriter(format)(ring))
       const file = { name: 'ring.model.' + format, text, format }
-      assert.deepEqual(language.diagnostics(file), [])
       const review = reviewer().validate(file)
-      assert.ok(!review.ok)
-      assert.equal(review.error.code, 'schema.invalid')
-      assert.deepEqual(review.error.path, ['entities'])
+      assert.equal(review.ok, innerRadius === 0)
+      assert.deepEqual(language.diagnostics(file), review.ok ? [] : review.locations)
       const result = compileModelResult(ring)
       if (innerRadius === 0) {
         assert.ok(result.ok)
@@ -196,6 +194,9 @@ test('model schema validation, the source reviewer and compiled diagnostics have
       }
       const error = problem(result)
       assert.equal(error.code, 'model.radius')
+      assert.ok(!review.ok)
+      assert.equal(review.error.code, error.code)
+      assert.deepEqual(review.error.path, error.path)
       const diagnostic = declarationSource(text, format).diagnose(error)[0]
       assert.equal(diagnostic.match, 'exact')
       assert.deepEqual(diagnostic.path, ['parts', 0, 'innerRadius'])

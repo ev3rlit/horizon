@@ -40,6 +40,7 @@ import { signalsSchema, signalEditSchema } from '../signals/schema.js'
 import { musicSchema, soundtrackSchema } from '../audio/schema.js'
 import { controllerSchema } from '../physics/schema.js'
 import { sceneSchema } from '../scene/schema.js'
+import { modelSourceSchema } from '../modeling/source.js'
 import { modelSchema } from '../modeling/schema.js'
 import { audioGraphSchema } from '../audio/routing.js'
 import { vfxSchema, emissionSchema } from '../vfx/schema.js'
@@ -135,6 +136,7 @@ const declarations = {
   signalEdit: type(signalEditSchema),
   controller: type(controllerSchema, 'controller'),
   model: type(modelSchema, 'model3d'),
+  modelSource: shared(modelSourceSchema, 'modeling.source'),
   scene: type(sceneSchema, 'scene3d'),
   audioGraph: type(audioGraphSchema, 'audioGraph'),
   music: type(musicSchema, 'music'),
