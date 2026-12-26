@@ -46,8 +46,15 @@ const ball = Array.from(
   (_, i) =>
     [i === 0 || i === 12 ? 0 : Math.sin((i * Math.PI) / 12), -Math.cos((i * Math.PI) / 12)] as const,
 )
+const smallBall = ball.filter((_, i) => i % 2 === 0)
+
 export function orb(id: string, radii: V, color: string, position: V, rotation?: V): Piece {
   return lathe(id, ball, color, position, rotation, 20, radii)
+}
+
+/** Half as many rings and sectors for small decorations. Both poles remain exact. */
+export function bead(id: string, radii: V, color: string, position: V, rotation?: V): Piece {
+  return lathe(id, smallBall, color, position, rotation, 10, radii)
 }
 
 export function rod(id: string, from: V, to: V, radius: number, color: string, segments = 16): Piece {
