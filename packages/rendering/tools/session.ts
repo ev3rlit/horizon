@@ -1,11 +1,20 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, extname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { EngineFault } from '../src/engine'
+import { z } from 'zod'
+import { declarationReader, EngineFault } from '../src/engine'
 import type { RenderScene } from '../src/host'
+import { parseDocument, parseSource, renderPortSchema, type RenderingLibrary } from '../src/index'
 import { fail } from '../src/ir/fault'
+import { idSchema } from '../src/ir/schema'
 import { withGpuPage, type Page } from './gpu-page'
-import { startSession, type Answer, type Question, type SessionOptions } from './session.page'
+import {
+  startSession,
+  type Answer,
+  type AuthoredScene,
+  type Question,
+  type SessionOptions,
+} from './session.page'
 
 export type { Question, SessionOptions } from './session.page'
 
@@ -37,20 +46,78 @@ const unwrap = (given: Answer): unknown => {
 type PageScope = { session: (question: Question) => Promise<Answer> }
 type PageStart = { start: (options: SessionOptions) => Promise<Answer> }
 
-/** Opens a scene file on a backend and draws it. The file is a module whose default export is a
- * `RenderScene`, or a JSON document, which is drawn without a world. */
-export async function openSession(file: string, options: SessionOptions): Promise<Session> {
+const portRegistry = z
+  .strictObject({
+    inputs: z.record(idSchema, renderPortSchema),
+    outputs: z.record(idSchema, renderPortSchema),
+    required: z.array(idSchema).optional(),
+  })
+  .optional()
+
+/** Data files cannot choose the code that expands them. Only the host may provide a library. */
+async function offlineScene(path: string, library?: string): Promise<RenderScene | AuthoredScene> {
+  const format = extname(path).toLowerCase()
+  if (!['.json', '.yaml', '.yml'].includes(format)) {
+    if (library)
+      fail('library', ['scene'], 'A library requires a JSON or YAML rendering source.', {}, 'validation')
+    const { default: scene } = (await import(pathToFileURL(path).href)) as { default?: RenderScene }
+    if (!scene?.document) noScene(path)
+    return scene
+  }
+  // Read again on every request, including in a long-lived MCP process.
+  const reader = declarationReader((data) => data)
+  const data = reader[format === '.json' ? 'json' : 'yaml'](readFileSync(path, 'utf8'))
+  if ((data as { kind?: string } | null)?.kind !== 'rendering.source') {
+    if (library)
+      fail('library', ['library'], 'Only rendering.source data can use a library.', {}, 'validation')
+    return { ...emptyScene, document: parseDocument(data) }
+  }
+  const source = parseSource(data)
+  if (!library || !existsSync(resolve(library)))
+    fail(
+      'library',
+      ['library'],
+      'Supply a trusted library module for this rendering source.',
+      {},
+      'validation',
+    )
+  const module = (await import(pathToFileURL(resolve(library)).href)) as {
+    default?: RenderingLibrary
+    ports?: unknown
+    modules?: RenderScene['modules']
+  }
+  if (typeof module.default?.expand !== 'function')
+    fail('library', ['library'], 'The library must export a default RenderingLibrary.', {}, 'validation')
+  const ports = portRegistry.safeParse(module.ports)
+  if (!ports.success) {
+    const first = ports.error.issues[0]
+    fail(
+      'library',
+      ['library', 'ports', ...first.path.map((p) => (typeof p === 'number' ? p : String(p)))],
+      first.message,
+      {},
+      'validation',
+    )
+  }
+  const { modules } = module
+  if (
+    modules !== undefined &&
+    (!Array.isArray(modules) || modules.some((m) => typeof m?.id !== 'string'))
+  )
+    fail('library', ['library', 'modules'], 'Expected a list of host modules.', {}, 'validation')
+  return { ...emptyScene, source, library: module.default, ports: ports.data, modules }
+}
+
+/** Opens a scene module or expanded JSON. Offline sessions also accept a source and a trusted library. */
+export async function openSession(
+  file: string,
+  options: SessionOptions & { library?: string },
+): Promise<Session> {
   const path = resolve(file)
   if (!existsSync(path)) fail('sceneFile', ['scene'], `There is no file ${file}`, { file }, 'validation')
   const json = extname(path) === '.json'
   if (options.backend === 'offline') {
-    const loaded = (await import(pathToFileURL(path).href, json ? { with: { type: 'json' } } : {})) as {
-      default?: unknown
-    }
-    const scene = (json ? { ...emptyScene, document: loaded.default } : loaded.default) as
-      RenderScene | undefined
-    if (!scene?.document) noScene(file)
-    const ask = await startSession(scene, options)
+    const ask = await startSession(await offlineScene(path, options.library), options)
     // The same trip through JSON that an answer from a page takes.
     return {
       ask: async (question) => JSON.parse(JSON.stringify(await ask(question))) as unknown,
@@ -58,6 +125,8 @@ export async function openSession(file: string, options: SessionOptions): Promis
     }
   }
 
+  if (options.library || /\.ya?ml$/i.test(path))
+    fail('toolInput', ['backend'], 'Rendering sources are supported offline only.', {}, 'validation')
   const contents = `
     import { answer, startSession } from './session.page'
     // Loaded late, so that a mistake in the declarations of the scene is an answer too.

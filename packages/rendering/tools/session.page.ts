@@ -1,18 +1,30 @@
 /** Draws a scene file and answers questions about it. It runs in a browser page, and for the
  * backend `offline` in Node, where a device without a GPU checks every call. */
+import { inputUses } from '../src/compile/inputs'
 import type { Device, Pixels } from '../src/device/types'
 import { createRecordingDevice } from '../src/device/recording'
 import { createWebGL2Device } from '../src/device/webgl2'
 import { createWebGPUDevice } from '../src/device/webgpu'
-import type { EngineIssue } from '../src/engine'
+import { linkRendering } from '../src/integration/binding'
+import { EngineFault, issue, type EngineIssue } from '../src/engine'
 import {
   createRenderer,
   inspectRender,
   sceneHost,
+  type HostModule,
   type InspectTopic,
   type RenderScene,
 } from '../src/host'
-import { explainPlan } from '../src/index'
+import {
+  checkRenderValue,
+  type RenderPorts,
+  explainPlan,
+  type RenderingSource,
+  type RenderingLibrary,
+  type ExpandedSource,
+  type Plan,
+  type Explanation,
+} from '../src/index'
 import { fail } from '../src/ir/fault'
 
 export type SessionBackend = 'webgpu' | 'webgl2' | 'offline'
@@ -85,17 +97,123 @@ function encode({ data }: Pixels): string {
   return btoa(text)
 }
 
+export type AuthoredScene = Omit<RenderScene, 'document'> & {
+  source: RenderingSource
+  library: RenderingLibrary
+  ports?: RenderPorts
+}
+
+/** Bind only explicit host providers. The scene's default values cannot stand in for a world output. */
+function checkedModules(scene: AuthoredScene): readonly HostModule[] | undefined {
+  if (!scene.source.bindings.length) return scene.modules
+  const modules = [...(scene.modules ?? [])]
+  for (const [index, { source, target, kind }] of scene.source.bindings.entries()) {
+    const path = ['bindings', index, 'source']
+    const missing = () =>
+      fail('missingInput', path, 'The trusted library must provide the bound input.', { source, target })
+    if (kind === 'raster') {
+      if (
+        !modules.some(
+          (m) =>
+            m.sizes &&
+            Object.hasOwn(m.sizes, target) &&
+            typeof m.sizes[target] === 'function' &&
+            typeof m.operations?.['field.upload'] === 'function',
+        )
+      )
+        missing()
+      continue
+    }
+    const owner = modules.findIndex(
+      (m) => m.inputs && Object.hasOwn(m.inputs, target) && typeof m.inputs[target] === 'function',
+    )
+    if (owner < 0) missing()
+    const module = modules[owner]
+    const read = module.inputs![target]
+    const port = scene.ports!.outputs[source]
+    modules[owner] = {
+      ...module,
+      inputs: {
+        ...module.inputs,
+        [target]: (context) => {
+          const value = read(context)
+          if (value == null) missing()
+          const result = checkRenderValue(port, value)
+          if (!result.ok)
+            throw new EngineFault(
+              issue(result.error.code, {
+                kind: 'rejection',
+                phase: 'runtime',
+                path,
+                context: { source, target },
+                cause: result.error,
+              }),
+            )
+          return value
+        },
+      },
+    }
+  }
+  return modules
+}
+
+/** Keep all owners, including a call replaced by a later override. */
+function originOf(plan: Plan, expanded: ExpandedSource, item: Explanation) {
+  const owners = new Set<string>()
+  if (item.kind === 'feature' || item.kind === 'material') owners.add(item.id)
+  else if (item.kind === 'input') {
+    for (const use of inputUses(plan)) {
+      if (use.id !== item.id) continue
+      const [kind, index] = use.path
+      if ((kind === 'features' || kind === 'materials') && typeof index === 'number')
+        owners.add(plan.document[kind][index].id)
+    }
+  } else {
+    const fields = {
+      pass: 'passes',
+      resource: 'resources',
+      module: 'modules',
+      slot: 'slots',
+      cycle: 'cycles',
+      view: 'views',
+      lever: 'levers',
+    } as const
+    const key = fields[item.kind]
+    for (const feature of plan.document.features) {
+      const selected = plan.selected.find((s) => s.feature === feature.id)?.implementation
+      const impl = feature.implementations.find((i) => i.id === selected)
+      if (impl?.[key]?.some((x) => x.id === item.id)) owners.add(feature.id)
+    }
+    if (item.kind === 'module')
+      for (const material of plan.document.materials)
+        if (material.modules.some((m) => m.id === item.id)) owners.add(material.id)
+  }
+  return { kind: expanded.source.kind, origins: expanded.origins.filter((o) => owners.has(o.id)) }
+}
+
 /** Compiles and draws a scene, and returns a function that answers questions about it. */
 export async function startSession(
-  scene: RenderScene,
+  scene: RenderScene | AuthoredScene,
   options: SessionOptions,
 ): Promise<(question: Question) => Promise<unknown>> {
   const size = options.size ?? scene.size ?? [1280, 720]
   const device = await deviceOf(options.backend, size)
-  const renderer = createRenderer({ device, modules: scene.modules ?? [sceneHost()] })
+  const compiled =
+    'source' in scene
+      ? linkRendering(
+          scene.source,
+          scene.library,
+          scene.ports ?? { inputs: {}, outputs: {} },
+          device.capabilities,
+        )
+      : undefined
+  if (compiled && !compiled.ok) throw new EngineFault(compiled.error)
+  const expanded = compiled?.value
+  const modules = 'source' in scene ? checkedModules(scene) : scene.modules
+  const renderer = createRenderer({ device, modules: modules ?? [sceneHost()] })
   const view = await renderer.view({
     id: 'main',
-    document: scene.document,
+    document: 'document' in scene ? scene.document : expanded!.document,
     world: scene.world,
     camera: scene.camera,
     size,
@@ -158,10 +276,40 @@ export async function startSession(
   }
   return async (question) => {
     switch (question.ask) {
-      case 'inspect':
-        return question.topic ? inspectRender(view, question.topic) : inspectRender(view)
-      case 'explain':
-        return explainPlan(view.plan, question.id)
+      case 'inspect': {
+        if (question.topic && question.topic !== 'graph') return inspectRender(view, question.topic)
+        const report = inspectRender(view)
+        const source = expanded
+          ? { kind: expanded.source.kind, origins: expanded.origins }
+          : { kind: view.plan.document.kind }
+        const graph = { ...report.graph, source }
+        return question.topic ? graph : { ...report, graph }
+      }
+      case 'explain': {
+        const { plan } = view
+        const { cycles } = view.inspect().execution
+        return explainPlan(plan, question.id).map((item) => {
+          const pass = item.kind === 'pass' ? plan.passes.find((p) => p.pass.id === item.id) : undefined
+          const cycle = item.kind === 'cycle' ? item.id : pass?.pass.cycle
+          const execution = cycles.find((c) => c.id === cycle)
+          const source = expanded ? originOf(plan, expanded, item) : { kind: plan.document.kind }
+          const feature = item.kind === 'feature' ? item.id : pass?.feature
+          const selection = plan.selected.find((s) => s.feature === feature)
+          const bindings = expanded?.source.bindings ?? []
+          const index = bindings.findIndex(
+            (edge) =>
+              edge.target === item.id && item.kind === (edge.kind === 'input' ? 'input' : 'resource'),
+          )
+          const binding = index >= 0 ? { ...bindings[index], path: ['bindings', index] } : undefined
+          return {
+            ...item,
+            source,
+            ...(binding && { binding }),
+            ...(execution && { execution }),
+            ...(selection && { selection }),
+          }
+        })
+      }
       case 'capture':
         return capture(question)
     }

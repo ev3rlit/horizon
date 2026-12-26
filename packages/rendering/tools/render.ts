@@ -22,7 +22,14 @@ const common = {
   scene: z
     .string()
     .min(1)
-    .describe('A module whose default export is a RenderScene, or a JSON document without a world.'),
+    .describe('A module whose default export is a RenderScene, or JSON/YAML data without a world.'),
+  library: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      'Trusted module with a default RenderingLibrary and optional named ports and modules. Each offline binding needs an explicit host provider at the target ID.',
+    ),
   backend: z
     .enum(['webgpu', 'webgl2', 'offline'])
     .default('webgpu')
@@ -80,11 +87,12 @@ export async function runOperation(name: Operation, input: unknown): Promise<Res
         { operation: name },
         'validation',
       )
-    const { scene, backend, frames, size, ...rest } = parsed.data
+    const { scene, backend, frames, size, library, ...rest } = parsed.data
     const session = await openSession(scene, {
       backend,
       frames,
       ...(size && { size }),
+      ...(library && { library }),
       retain: name === 'capture',
     })
     let value: unknown
@@ -130,6 +138,7 @@ function save({ summary, base64 }: Captured, backend: string, out?: string): Sav
 const usage = `Usage: render <inspect [topic] | explain <id> | capture <id> | mcp> --scene <file>
   topics: ${inspectTopics.join(', ')}
   --backend webgpu|webgl2|offline  --frames 30  --size 1280x720
+  offline authored JSON/YAML: --library <trusted-module.ts> (default library, named ports and modules for bindings)
   capture only: --out <file.png>  --mip 0  --layer 0`
 
 async function commandLine(args: string[]): Promise<number> {
@@ -139,7 +148,7 @@ async function commandLine(args: string[]): Promise<number> {
       args,
       allowPositionals: true,
       options: Object.fromEntries(
-        ['scene', 'backend', 'frames', 'size', 'out', 'mip', 'layer'].map(
+        ['scene', 'library', 'backend', 'frames', 'size', 'out', 'mip', 'layer'].map(
           (key) => [key, { type: 'string' }] as const,
         ),
       ),
