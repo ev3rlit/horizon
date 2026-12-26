@@ -1,7 +1,14 @@
 import { z } from 'zod'
 import { checkTree, freeze } from '../declarations.js'
 import { id } from '../identifier.js'
-import { asIssue, EngineFault, issue, type EngineIssue, type SourcePath } from '../result.js'
+import {
+  asIssue,
+  EngineFault,
+  issue,
+  schemaIssue,
+  type EngineIssue,
+  type SourcePath,
+} from '../result.js'
 
 const room = z.strictObject({
   id,
@@ -16,10 +23,11 @@ const document = z.strictObject({
   rooms: z.array(room.partial().required({ id: true })).min(1),
 })
 const sourceName = z.string().min(1)
-const fragments = z.array(document.extend({ source: sourceName }))
+const fragment = document.extend({ source: sourceName })
+const namedParts = z.array(z.array(z.looseObject({ source: sourceName })))
 
 export type RoomDeclaration = z.infer<typeof room>
-export type RoomFragments = Readonly<z.infer<typeof fragments>>
+export type RoomFragments = readonly z.infer<typeof fragment>[]
 type Attribute = Exclude<keyof RoomDeclaration, 'id'>
 type Paths = Record<Attribute, SourcePath>
 export type RoomDefinition = { spec: RoomDeclaration; paths: Paths }
@@ -59,8 +67,20 @@ export function roomFragment(source: string, input: unknown): RoomFragments {
 
 /** Combine room fragments without losing their original names or row numbers. */
 export function composeRooms(...parts: RoomFragments[]): RoomFragments {
-  const entries = parse(z.array(fragments), parts).flat()
-  return freeze(entries.sort((a, b) => (a.source < b.source ? -1 : a.source > b.source ? 1 : 0)))
+  // Check the entire tree and its budget before reading names. Validate each
+  // body in source order so even schema errors refer to the original row.
+  const entries = parse(namedParts, parts).flat()
+  entries.sort((a, b) => (a.source < b.source ? -1 : a.source > b.source ? 1 : 0))
+  return freeze(
+    entries.map((entry) => {
+      const result = fragment.safeParse(entry)
+      if (!result.success) {
+        const cause = schemaIssue(result.error, [entry.source])
+        rejectLink('invalid', cause.path, cause)
+      }
+      return result.data
+    }),
+  )
 }
 
 // Conflict selection depends only on room id, attribute and the two source

@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { component, emit, entity, event, ref, when } from '../packages/engine/src/composition'
 import {
+  compileHosting,
   composeRooms,
   roomFragment,
   type RoomDeclaration,
   type RoomFragments,
-} from '../packages/engine/src/hosting/definition'
+} from '../packages/engine/src/hosting/index'
 import { linkHosting } from '../packages/engine/src/hosting/link'
 import { counter as count, metricProcessor } from '../packages/engine/src/metrics'
 import { network, replicate, serverOnly } from '../packages/engine/src/network'
@@ -70,6 +71,49 @@ test('H0-C: grouping and reordering room fragments preserve sources, game and pu
     { name: 'Counter.items', audience: ['Ada'] },
   ])
   assert.ok(Object.isFrozen(room.report.fields[1].audience))
+})
+
+test('H0-C: invalid serialized fragments keep the same source and row across composition and compilation', () => {
+  const badTime = JSON.parse(JSON.stringify(time))
+  badTime[0].rooms[0].driver.source = 42
+  const badView = JSON.parse(JSON.stringify(view))
+  badView[0].rooms[0].publish.after = false
+  const problem = rejected('invalid', () => composeRooms(base, badTime, view))
+  assert.deepEqual(problem.path, ['time', 'rooms', 0, 'driver', 'source'])
+  assert.equal(problem.cause?.code, 'schema.invalid')
+  assert.deepEqual(problem.cause.path, problem.path)
+  for (const parts of [
+    [base, badTime, view],
+    [badTime, composeRooms(view, base)],
+    [[...badView, ...badTime], base],
+    [base, [...badTime, ...badView]],
+  ]) {
+    assert.deepEqual(
+      rejected('invalid', () => composeRooms(...parts)),
+      problem,
+    )
+    const result = compileHosting(parts.flat(), project(), { 'store-v1': counter() })
+    assert.equal(result.ok, false)
+    assert.deepEqual(result.error, problem)
+  }
+})
+
+test('H0-C: composition checks the whole input before reading fragment names', () => {
+  let invoked = 0
+  const accessor = {
+    ...time[0],
+    get source() {
+      invoked++
+      return 'time'
+    },
+  }
+  const unsafe = rejected('invalid', () => composeRooms(base, [accessor]))
+  assert.equal(unsafe.cause?.code, 'declaration.value')
+  assert.equal(invoked, 0)
+  // Each part fits the declaration budget on its own, but both together do not.
+  const many = Array(15_000).fill(time[0])
+  const oversized = rejected('invalid', () => composeRooms(many, many))
+  assert.equal(oversized.cause?.code, 'declaration.limit')
 })
 
 test('H0-C: room types can share compiled plans without merging their identities', () => {
