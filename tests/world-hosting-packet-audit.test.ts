@@ -5,7 +5,8 @@ import { ok } from '../packages/engine/src/result'
 import { ref } from '../packages/engine/src/composition'
 import { stock, cash, items } from './network-counter'
 import { shops, take } from './world-hosting/h2-fixed'
-import { arena } from './world-hosting/duel'
+import { arena, arenaWithPolicy, duel } from './world-hosting/duel'
+import { hz, linear, replicate, serverOnly, visibleTo } from '../packages/engine/src/network'
 import { bootShop } from './world-hosting/server'
 
 test('H4-B/C · the latest receipt and both raw HTTP views supersede two predictions', async () => {
@@ -155,6 +156,67 @@ test('H4-B · expiration confirms consumption without claiming an action outcome
     assert.equal(ada.read(x), 8)
     assert.equal(take(await ada.lookup(first)).kind, 'expired')
     assert.equal(ada.read(x), 9)
+  } finally {
+    take(await server.shutdown())
+    take(group.close())
+  }
+})
+
+test('H4-B · an empty rate-limited delta does not confirm the predicted field', async () => {
+  let now = 0
+  const x = ref('Walker', 'x')
+  const policy = {
+    ...duel(),
+    fields: [
+      replicate(x, serverOnly(), hz(10), linear()),
+      replicate(ref('Bo', 'health'), serverOnly(), visibleTo('Bo')),
+    ],
+  }
+  const group = take(
+    arenaWithPolicy('virtual', policy).openGroup([{ type: 'match', roomId: 'Match', seed: 71 }], {
+      nowUs: () => now,
+    }),
+  )
+  const room = take(group.room('Match'))
+  const server = take(await startPlayServer({ types: { match: () => ok(serveRoom(room)) } }))
+  try {
+    take(await server.create({ type: 'match', roomId: 'Match', requestId: 'duel' }))
+    const token = take(await server.assign('Match', { peer: 'Ada', role: 'player', seat: 'left' }))
+    const polls: unknown[] = []
+    const ada = playClient(server.url, token, async (url, init) => {
+      const response = await fetch(url, init)
+      const message = JSON.parse(String(init?.body))
+      if (message.kind === 'poll') {
+        const { packet } = JSON.parse(await response.clone().text()).value
+        polls.push([!!message.after, packet.kind, packet.fields])
+      }
+      return response
+    })
+    take(await ada.connect())
+    const move = ada.command(1, 'move', 1)
+    take(await ada.exchange(move, { field: x, value: 8 }))
+    const tick = (seq: number, atUs: number) => {
+      now = atUs
+      take(group.sample({ source: 'virtual', seq, atUs }))
+    }
+    tick(1, 8333)
+    take(await ada.poll())
+    assert.equal(ada.read(x), 8)
+    assert.equal(take(await ada.lookup(move)).kind, 'final')
+    assert.equal(ada.read(x), 1)
+    // The held movement continues but ordinary 10 Hz polling must not accelerate.
+    tick(2, 16667)
+    take(await ada.poll())
+    assert.equal(ada.read(x), 1)
+    tick(3, 108333)
+    take(await ada.poll())
+    assert.equal(ada.read(x), 3)
+    assert.deepEqual(polls, [
+      [true, 'delta', []],
+      [false, 'snapshot', [{ field: 'Walker.x', tick: 8333, value: 1, linear: true, writable: false }]],
+      [true, 'delta', []],
+      [true, 'delta', [{ field: 'Walker.x', tick: 108333, value: 3 }]],
+    ])
   } finally {
     take(await server.shutdown())
     take(group.close())

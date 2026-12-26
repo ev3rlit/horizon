@@ -83,13 +83,21 @@ export function playClient(
   let frame: SpectatorFrame | undefined
   let generation = 0,
     finalized = 0
-  const predictions = new Map<number, { field: string; value: number; step: number }>()
+  const predictions = new Map<number, { field: string; value: number; step: number; sampled: boolean }>()
   function reconcile() {
     if (!frame) return
     // The ledger finalizes a contiguous prefix per participant. A later verdict
     // covers earlier admissions, but each still needs its own step to be visible.
-    for (const [seq, p] of predictions)
-      if (seq <= finalized && p.step <= frame.point.steps) predictions.delete(seq)
+    const { packet, point } = frame
+    for (const [seq, p] of predictions) {
+      if (point.steps < p.step) continue
+      // An omitted delta field may be rate-limited. Only a new sample or a
+      // complete replacement of the authorized view settles that field.
+      p.sampled ||=
+        packet.kind === 'snapshot' ||
+        packet.fields.some((f) => f.field === p.field && f.tick === packet.tick)
+      if (seq <= finalized && p.sampled) predictions.delete(seq)
+    }
   }
   function clear() {
     generation++
@@ -137,7 +145,8 @@ export function playClient(
       point.generation !== first.point.generation ||
       (frame && point.steps < frame.point.steps) ||
       packet.processed !== 0 ||
-      (packet.kind === 'snapshot' && (packet.actions || packet.fields.some((f) => f.writable)))
+      (packet.kind === 'snapshot' &&
+        (packet.actions || packet.fields.some((f) => f.writable || f.tick !== packet.tick)))
     )
       return invalid()
     const applied = view.accept(packet)
@@ -214,7 +223,7 @@ export function playClient(
       prediction &&
       !predictions.has(sequence)
     )
-      predictions.set(sequence, { field, value: prediction.value, step: reply.step })
+      predictions.set(sequence, { field, value: prediction.value, step: reply.step, sampled: false })
     if (reply.kind === 'final' || reply.kind === 'expired') {
       // Only finalized entries expire. Never infer the outcome of an expired action.
       finalized = Math.max(finalized, sequence)
@@ -223,7 +232,7 @@ export function playClient(
     }
     return ok(reply)
   }
-  async function poll(after?: SpectatorCursor | null) {
+  async function poll(after?: SpectatorCursor | null): Promise<Result<SpectatorFrame>> {
     const active = session
     if (!active || !frame) return stale()
     const { session: sessionId, epoch, cursor } = frame.packet
@@ -237,7 +246,15 @@ export function playClient(
       frameSchema,
     )
     if (!r.ok) return r
-    return session === active ? accept(r.value) : stale()
+    if (session !== active) return stale()
+    if (full && r.value.packet.kind !== 'snapshot') return invalid()
+    const applied = accept(r.value)
+    if (applied.ok && !full && r.value.packet.kind === 'delta') {
+      // Refresh once, without resubmitting the input or bypassing the audience policy.
+      for (const p of predictions.values())
+        if (!p.sampled && p.step <= r.value.point.steps) return poll(null)
+    }
+    return applied
   }
   async function leave() {
     const active = session
