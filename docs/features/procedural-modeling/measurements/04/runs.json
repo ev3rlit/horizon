@@ -1,0 +1,347 @@
+{
+  "build": "4f1d64158e4c14587a48b86e6f5b5400b8e66ac9",
+  "baseline": {
+    "colorGeometry": 0,
+    "colorBytes": 0,
+    "neighbors": 0,
+    "binds": 0,
+    "resamples": 0,
+    "extractions": 0
+  },
+  "p3": [
+    {
+      "trial": 1,
+      "started": "2026-12-26T17:00:11.794Z",
+      "subject": "B04",
+      "api": "webgl2",
+      "mode": "full",
+      "latencyMs": {
+        "min": 119.25999999791384,
+        "median": 127.1275000050664,
+        "p95": 153.22999999672174,
+        "max": 153.61500000208616
+      },
+      "resources": {
+        "allocated": 58,
+        "released": 58,
+        "remaining": 0
+      }
+    },
+    {
+      "trial": 2,
+      "started": "2026-12-26T17:00:20.773Z",
+      "subject": "B04",
+      "api": "webgl2",
+      "mode": "partial",
+      "latencyMs": {
+        "min": 110.27499999850988,
+        "median": 118.45500000193715,
+        "p95": 141.53499999642372,
+        "max": 153.79500000178814
+      },
+      "resources": {
+        "allocated": 58,
+        "released": 58,
+        "remaining": 0
+      }
+    },
+    {
+      "trial": 3,
+      "started": "2026-12-26T17:00:29.374Z",
+      "subject": "B04",
+      "api": "webgpu",
+      "mode": "full",
+      "latencyMs": {
+        "min": 78.74499999731779,
+        "median": 84.64250000193715,
+        "p95": 102.29999999701977,
+        "max": 102.96000000089407
+      },
+      "resources": {
+        "allocated": 69,
+        "released": 69,
+        "remaining": 0
+      }
+    },
+    {
+      "trial": 4,
+      "started": "2026-12-26T17:00:37.024Z",
+      "subject": "B04",
+      "api": "webgpu",
+      "mode": "partial",
+      "latencyMs": {
+        "min": 71.9050000011921,
+        "median": 80.13749999925494,
+        "p95": 92.86999999731779,
+        "max": 100.92499999701977
+      },
+      "resources": {
+        "allocated": 69,
+        "released": 69,
+        "remaining": 0
+      }
+    },
+    {
+      "trial": 5,
+      "started": "2026-12-26T17:00:44.228Z",
+      "subject": "B05",
+      "api": "webgl2",
+      "mode": "full",
+      "latencyMs": {
+        "min": 75.22500000149012,
+        "median": 82.08249999582767,
+        "p95": 100.32000000029802,
+        "max": 100.35000000149012
+      },
+      "resources": {
+        "allocated": 32,
+        "released": 32,
+        "remaining": 0
+      }
+    },
+    {
+      "trial": 6,
+      "started": "2026-12-26T17:00:49.864Z",
+      "subject": "B05",
+      "api": "webgl2",
+      "mode": "partial",
+      "latencyMs": {
+        "min": 64.14000000059605,
+        "median": 72.77249999716878,
+        "p95": 96.20499999821186,
+        "max": 96.71000000089407
+      },
+      "resources": {
+        "allocated": 32,
+        "released": 32,
+        "remaining": 0
+      }
+    },
+    {
+      "trial": 7,
+      "started": "2026-12-26T17:00:55.030Z",
+      "subject": "B05",
+      "api": "webgpu",
+      "mode": "full",
+      "latencyMs": {
+        "min": 33.99499999731779,
+        "median": 36.86749999970198,
+        "p95": 49.149999998509884,
+        "max": 49.23499999940395
+      },
+      "resources": {
+        "allocated": 43,
+        "released": 43,
+        "remaining": 0
+      }
+    },
+    {
+      "trial": 8,
+      "started": "2026-12-26T17:00:59.465Z",
+      "subject": "B05",
+      "api": "webgpu",
+      "mode": "partial",
+      "latencyMs": {
+        "min": 28.390000000596046,
+        "median": 29.970000002533197,
+        "p95": 43.1600000038743,
+        "max": 44.0899999961257
+      },
+      "resources": {
+        "allocated": 43,
+        "released": 43,
+        "remaining": 0
+      }
+    }
+  ],
+  "p4": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "started": "2026-12-26T17:01:25.595Z",
+        "spacing": 0.125,
+        "ms": 159.11145800000003,
+        "peakBytes": 291258368,
+        "sha256": "7f555edf38d7d16025b9a333066daaf4af497c6b45d7af11e776a9b4edb1bd06"
+      },
+      {
+        "attempt": 2,
+        "started": "2026-12-26T17:01:26.168Z",
+        "spacing": 0.0625,
+        "ms": 665.067708,
+        "peakBytes": 427720704,
+        "sha256": "91fbe73bae6b4f8fb32f29a070ae8b863c2216dec42362d128b5b28f906fcbed"
+      },
+      {
+        "attempt": 3,
+        "started": "2026-12-26T17:01:27.411Z",
+        "spacing": 0.125,
+        "ms": 168.08904199999995,
+        "peakBytes": 293912576,
+        "sha256": "7f555edf38d7d16025b9a333066daaf4af497c6b45d7af11e776a9b4edb1bd06"
+      },
+      {
+        "attempt": 4,
+        "started": "2026-12-26T17:01:28.014Z",
+        "spacing": 0.0625,
+        "ms": 695.5975840000001,
+        "peakBytes": 427147264,
+        "sha256": "91fbe73bae6b4f8fb32f29a070ae8b863c2216dec42362d128b5b28f906fcbed"
+      },
+      {
+        "attempt": 5,
+        "started": "2026-12-26T17:01:29.296Z",
+        "spacing": 0.125,
+        "ms": 233.09312500000004,
+        "peakBytes": 293601280,
+        "sha256": "7f555edf38d7d16025b9a333066daaf4af497c6b45d7af11e776a9b4edb1bd06"
+      },
+      {
+        "attempt": 6,
+        "started": "2026-12-26T17:01:30.022Z",
+        "spacing": 0.0625,
+        "ms": 908.987083,
+        "peakBytes": 425672704,
+        "sha256": "91fbe73bae6b4f8fb32f29a070ae8b863c2216dec42362d128b5b28f906fcbed"
+      }
+    ],
+    "grids": [
+      {
+        "vertices": 3500,
+        "triangles": 6996,
+        "spacing": 0.125,
+        "error": 0.005433298162723643,
+        "errorVertex": 369,
+        "volume": 4.155809731622726,
+        "volumeError": 0.032980473163664925,
+        "rays": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pin": [
+          "fruit",
+          "face",
+          [
+            "volume.sample@1",
+            "grid",
+            "ball",
+            [
+              "-1.5",
+              "-1.5",
+              "-1.5"
+            ],
+            "0.125",
+            [
+              "25",
+              "25",
+              "25"
+            ],
+            "reject",
+            "volume.surface@1",
+            "tetra6",
+            "0"
+          ],
+          "10133",
+          "XYZ",
+          [
+            "edge",
+            "10133",
+            "10159"
+          ],
+          [
+            "edge",
+            "10134",
+            "10159"
+          ],
+          [
+            "edge",
+            "10159",
+            "10784"
+          ]
+        ],
+        "ms": {
+          "min": 159.11145800000003,
+          "median": 168.08904199999995,
+          "max": 233.09312500000004
+        },
+        "peakBytes": {
+          "min": 291258368,
+          "median": 293601280,
+          "max": 293912576
+        }
+      },
+      {
+        "vertices": 14264,
+        "triangles": 28524,
+        "spacing": 0.0625,
+        "error": 0.0014081222060459142,
+        "errorVertex": 1215,
+        "volume": 4.180619692592621,
+        "volumeError": 0.008170512193769852,
+        "rays": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pin": [
+          "fruit",
+          "face",
+          [
+            "volume.sample@1",
+            "grid",
+            "ball",
+            [
+              "-1.5",
+              "-1.5",
+              "-1.5"
+            ],
+            "0.0625",
+            [
+              "49",
+              "49",
+              "49"
+            ],
+            "reject",
+            "volume.surface@1",
+            "tetra6",
+            "0"
+          ],
+          "20111",
+          "XYZ",
+          [
+            "edge",
+            "20111",
+            "22562"
+          ],
+          [
+            "edge",
+            "20161",
+            "22562"
+          ],
+          [
+            "edge",
+            "20112",
+            "22562"
+          ]
+        ],
+        "ms": {
+          "min": 665.067708,
+          "median": 695.5975840000001,
+          "max": 908.987083
+        },
+        "peakBytes": {
+          "min": 425672704,
+          "median": 427147264,
+          "max": 427720704
+        }
+      }
+    ]
+  }
+}
