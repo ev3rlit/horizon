@@ -48,8 +48,16 @@ export function moveGroundWindow(
 ): GroundWindow {
   checkWindow(window)
   check(revision > window.revision, 'revision', 'A moved window needs a newer revision.')
-  const center = (v: number, i: number) =>
-    window.centerXZ[i] + Math.floor((v - window.centerXZ[i]) / window.stepM) * window.stepM
+  const center = (v: number, i: number) => {
+    const origin = window.centerXZ[i]
+    const steps = (v - origin) / window.stepM
+    const nearest = Math.round(steps)
+    // A grid line such as 0.3 / 0.1 can land one rounding error below the integer.
+    // Include the origin's precision when subtracting two large coordinates.
+    const tolerance = 4 * Number.EPSILON * Math.max(Math.abs(v), Math.abs(origin), Math.abs(v - origin))
+    const aligned = Math.abs(v - origin - nearest * window.stepM) <= tolerance
+    return origin + (aligned ? nearest : Math.floor(steps)) * window.stepM
+  }
   const moved = { ...window, revision, centerXZ: [center(x, 0), center(z, 1)] as const }
   checkWindow(moved)
   return moved

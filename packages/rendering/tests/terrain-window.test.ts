@@ -114,6 +114,22 @@ test('Terrain exposes its four field contracts and checks the detail declaration
     fault(() => f.groundDocument({ ...options, ...change }, window), 'groundWindow')
 })
 
+test('A decimal grid snaps positions on the line, and floors positions below it', () => {
+  const window = { ...windowAt(0, 0), stepM: 0.1, protectedRadiusM: 0.075 }
+  const moved = f.moveGroundWindow(window, 0.3, -0.3, 2)
+  near(moved.centerXZ[0], 0.3)
+  near(moved.centerXZ[1], -0.3)
+  const next = f.moveGroundWindow(moved, 0.1, -0.6, 3)
+  near(next.centerXZ[0], 0.1)
+  near(next.centerXZ[1], -0.6)
+  const before = f.moveGroundWindow(window, 0.3 - 1e-9, -0.3 - 1e-9, 2)
+  near(before.centerXZ[0], 0.2)
+  near(before.centerXZ[1], -0.4)
+  const distant = f.moveGroundWindow({ ...window, centerXZ: [2800, -2800] }, 2800.1, -2799.9, 2)
+  near(distant.centerXZ[0], 2800.1)
+  near(distant.centerXZ[1], -2799.9)
+})
+
 test('The same fine contacts survive a window move, negative origins, and a 2.8 km translation', () => {
   for (const x of [0, -190, 500, 1000, 2800]) {
     const z = 0 - x
