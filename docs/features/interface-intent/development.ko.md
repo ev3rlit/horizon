@@ -1,6 +1,6 @@
 # Interface & Intent 단계별 개발 계획
 
-[P3 01 Ultra 프롬프트](prompt.ko.md#p3-01-ultra) · [P2 05 교차 검증](progress.ko.md#p2-05-교차-검증-결과) · [P2 04B 종료 판정](progress.ko.md#p2-04b-종료-판정) · [P2 04A 기준 측정](progress.ko.md#p2-04a-기준-측정-결과) · [P2 03 검증](progress.ko.md#p2-03-구현-결과) · [P2 02 계약](p2-contract.ko.md) · [P2 01 분석](p2-analysis.ko.md) · [모드별 프롬프트](prompt.ko.md) · [보강본](proposal-v2.ko.md) · [실행 예제](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
+[P3 02 Max 프롬프트](prompt.ko.md#p3-02-max) · [P3 01 분석](p3-analysis.ko.md) · [P2 05 교차 검증](progress.ko.md#p2-05-교차-검증-결과) · [P2 04B 종료 판정](progress.ko.md#p2-04b-종료-판정) · [P2 04A 기준 측정](progress.ko.md#p2-04a-기준-측정-결과) · [P2 03 검증](progress.ko.md#p2-03-구현-결과) · [P2 02 계약](p2-contract.ko.md) · [P2 01 분석](p2-analysis.ko.md) · [모드별 프롬프트](prompt.ko.md) · [보강본](proposal-v2.ko.md) · [실행 예제](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
 **2026-12-26 · 첫 구현과 P2 완료** — 첫 결과물은 **회복과 구매를 같은 인터페이스로 다루는 실행 예제 두 개**다. 정찰병은 물약 사용과 체력 목표를 따로 보고한다. 상점에서는 UI에서 시작한 요청을 도우미가 인계받아 이미 지출한 8코인을 다시 쓰지 않는다. 두 예제 모두 직접 행동과 승인한 계획을 지원하고, 화면 없이 같은 판정을 재현한다.
 
@@ -158,7 +158,7 @@ P0 결과로 회복과 구매 모두에서 한 상태를 읽고 명령을 직접
 
 ## P3 공동 편집과 위임
 
-**다음 작업은 [P3 01 Ultra](prompt.ko.md#p3-01-ultra)다.** [시험별 출발 자료](progress.ko.md#p3-01-ultra-인계)에서 편집 전후의 판본, 승인 범위, 예약 경합과 재접속을 추적한다.
+**다음 작업은 [P3 02 Max](prompt.ko.md#p3-02-max)다.** [01에서 재현한 사례](p3-analysis.ko.md#다음-결정)에 고정 승인과 범위 위임을 대조한다. 판본 변경, 예산 경합, 취소와 복원 순서별로 예약 해제와 지출 귀속을 정한다.
 
 [P3 프롬프트](prompt.ko.md#p3) · [위임 기준](proposal-v2.ko.md#사람과-ai-사이의-위임) · [에디터 검토 시험](../../../packages/editor/tests/commands.test.ts)
 
