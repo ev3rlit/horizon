@@ -1,6 +1,6 @@
 import * as volume from './volume.js'
 import * as deform from './deform.js'
-import { checkTree, freeze } from '../declarations.js'
+import { checkTree, freeze, sameData } from '../declarations.js'
 import { execute } from '../operation/index.js'
 import { attempt, type Result } from '../result.js'
 import { checkWithin } from '../units/range.js'
@@ -21,6 +21,7 @@ import {
   workshop,
   type ModelDefinitions,
   type ModelingPlan,
+  type ModelStep,
 } from './source.js'
 import { boxSolid, faceArea } from './topology.js'
 import { validateSolid } from './quality.js'
@@ -65,6 +66,75 @@ function pinnedFaces(owner: SolidPart, keys: readonly ElementKey[]) {
 /** Evaluate a pinned plan with independent Operation sessions. Box placements share their
  * local topology and build it only when queried or materialized. */
 export function evaluateModel(plan: ModelingPlan, assets?: deform.ModelAssets): Result<EvaluatedModel> {
+  return runModel(plan, assets)
+}
+
+type SavedCall = {
+  step: ModelStep
+  part?: SolidPart
+  group?: readonly SolidPart[]
+  model?: ModelPlan
+  value?: number
+  selections: EvaluatedModel['selections']
+}
+export type ModelCallTrace = Readonly<{
+  call: string
+  use: string
+  reads: readonly string[]
+  action: 'evaluate' | 'reuse'
+}>
+type Pass = { plan: ModelingPlan; calls: Map<string, SavedCall>; trace: ModelCallTrace[] }
+export type ModelCandidate = Readonly<{
+  model: EvaluatedModel
+  trace: readonly ModelCallTrace[]
+  /** Fork an evaluation from this successful result. Failures leave this version usable. */
+  next(plan: ModelingPlan, assets?: deform.ModelAssets): Result<ModelCandidate>
+}>
+
+function candidate(
+  plan: ModelingPlan,
+  assets?: deform.ModelAssets,
+  previous?: Pass,
+): Result<ModelCandidate> {
+  const pass: Pass = { plan, calls: new Map(), trace: [] }
+  const model = runModel(plan, assets, pass, previous)
+  return model.ok ? { ok: true, value: continuation(model.value, pass) } : model
+}
+// A continuation retains the current pass only, never the previous closure or rejected candidates.
+function continuation(model: EvaluatedModel, pass: Pass): ModelCandidate {
+  return Object.freeze({
+    model,
+    trace: freeze(pass.trace),
+    next: (plan: ModelingPlan, assets?: deform.ModelAssets) => candidate(plan, assets, pass),
+  })
+}
+
+/** Start a comparison-only chain. Advance only the successful branch accepted by the host. */
+export function evaluateModelCandidate(
+  plan: ModelingPlan,
+  assets?: deform.ModelAssets,
+): Result<ModelCandidate> {
+  return candidate(plan, assets)
+}
+
+function dependencies(step: ModelStep) {
+  const refs: string[] = []
+  const o = step.options
+  if ('input' in o) refs.push(o.input)
+  if ('faces' in o && 'from' in o.faces) refs.push(o.faces.from)
+  if (step.use === 'shape.box@1')
+    for (const v of [step.options.width, step.options.height, step.options.depth])
+      if (typeof v !== 'number') refs.push(v.from)
+  if (step.use === 'distance.combine@1') refs.push(step.options.left, step.options.right)
+  return refs
+}
+
+function runModel(
+  plan: ModelingPlan,
+  assets?: deform.ModelAssets,
+  pass?: Pass,
+  previous?: Pass,
+): Result<EvaluatedModel> {
   return attempt(
     () => {
       const parts = new Map<string, SolidPart>()
@@ -98,9 +168,52 @@ export function evaluateModel(plan: ModelingPlan, assets?: deform.ModelAssets): 
       function length(value: number | { from: string }) {
         return typeof value === 'number' ? value : values.get(value.from)!
       }
-      for (const { step, path, calculation } of plan.calls)
+      const prior = previous?.plan
+      const compatible =
+        prior &&
+        prior.contentId === plan.contentId &&
+        prior.definitionVersion === plan.definitionVersion &&
+        prior.maxInstances === plan.maxInstances &&
+        prior.source.library === plan.source.library &&
+        prior.source.id === plan.source.id
+      const reused = new Set<string>()
+      for (const { step, path, calculation } of plan.calls) {
+        const { id } = step.options
+        const start = selections.length
+        if (pass) {
+          const reads = dependencies(step)
+          const old = compatible ? previous?.calls.get(id) : undefined
+          // External asset approvals and intermediate grids are scoped to a single evaluation.
+          const reusable =
+            old &&
+            (old.part || old.group || old.value !== undefined || old.selections.length) &&
+            !['part.asset@1', 'part.skin@1', 'volume.surface@1'].includes(step.use) &&
+            (!calculation || prior?.source.seed === plan.source.seed) &&
+            reads.every((key) => reused.has(key)) &&
+            sameData(old.step, step)
+          pass.trace.push({ call: id, use: step.use, reads, action: reusable ? 'reuse' : 'evaluate' })
+          if (old && reusable) {
+            reused.add(id)
+            if (old.model) models.set(id, old.model)
+            if (old.value !== undefined) values.set(id, old.value)
+            // Publish new owners even for an unchanged shape. Keep the original lazy getter.
+            const copy = (p: SolidPart): SolidPart =>
+              Object.freeze(Object.create(Object.prototype, Object.getOwnPropertyDescriptors(p)))
+            if (old.part) parts.set(id, copy(old.part))
+            if (old.group) {
+              if (roots.has(id) && (remaining -= old.group.length) < 0)
+                fail('limit', [...path, 'operation'])
+              groups.set(id, old.group.map(copy))
+            }
+            for (const entry of old.selections) {
+              const owner = parts.get(step.use === 'faces.facing@1' ? step.options.input : id)!
+              selections.push({ ...entry, selection: { ...entry.selection, owner } })
+            }
+            pass.calls.set(id, old)
+            continue
+          }
+        }
         located(path, () => {
-          const { id } = step.options
           switch (step.use) {
             case 'distance.sphere@1':
               fields.set(id, volume.distanceSphere(step.options))
@@ -276,6 +389,15 @@ export function evaluateModel(plan: ModelingPlan, assets?: deform.ModelAssets): 
             }
           }
         })
+        pass?.calls.set(id, {
+          step,
+          part: parts.get(id),
+          group: groups.get(id),
+          model: models.get(id),
+          value: values.get(id),
+          selections: selections.slice(start),
+        })
+      }
       const seen = new Set<string>()
       const outputs = plan.source.outputs.flatMap((name, i) => {
         const batch = groups.get(name)

@@ -1,3 +1,4 @@
+import { walkData } from '../declarations.js'
 import { attempt, type Result } from '../result.js'
 import { determinant, type Affine } from './compile.js'
 import { validateSolid } from './quality.js'
@@ -84,6 +85,28 @@ function triangulate(id: string, solid: Solid, group: readonly SolidFace[]): Art
 /** Build local indexed triangles from convex faces, sharing identical solid references.
  * Keep the returned buffers and selection map together for this display revision. */
 export function materializeModel(parts: readonly SolidPart[], revision: number): Result<ModelArtifact> {
+  return buildArtifact(parts, revision)
+}
+
+type Groups = Map<string | undefined, ArtifactMesh>
+type MeshPass = { previous: WeakMap<Solid, Groups>; next: WeakMap<Solid, Groups>; created: string[] }
+
+/** Reuse immutable prototype buffers across consecutive revisions of one document.
+ * Treat published typed arrays as borrowed, read-only display data. */
+export function openModelMaterializer() {
+  let previous = new WeakMap<Solid, Groups>()
+  return (parts: readonly SolidPart[], revision: number) => {
+    const pass: MeshPass = { previous, next: new WeakMap(), created: [] }
+    const result = buildArtifact(parts, revision, pass)
+    if (result.ok) previous = pass.next
+    return { result, created: pass.created }
+  }
+}
+function buildArtifact(
+  parts: readonly SolidPart[],
+  revision: number,
+  pass?: MeshPass,
+): Result<ModelArtifact> {
   return attempt(
     () => {
       if (!Number.isSafeInteger(revision) || revision < 0) invalidShape('revision', ['revision'])
@@ -99,6 +122,15 @@ export function materializeModel(parts: readonly SolidPart[], revision: number):
         if (matrix.length !== 12 || !matrix.every(Number.isFinite) || !Number.isFinite(det) || !det)
           invalidShape('transform', [i, 'matrix'])
         let groups = shared.get(solid)
+        if (!groups && pass) {
+          const prior = pass.previous.get(solid)
+          if (prior && [...prior.values()].every((m, i) => m.id === 'mesh' + (meshes.length + i))) {
+            groups = prior
+            meshes.push(...prior.values())
+            shared.set(solid, groups)
+            pass.next.set(solid, groups)
+          }
+        }
         if (!groups) {
           validateSolid(solid, 'surface')
           groups = new Map()
@@ -111,9 +143,20 @@ export function materializeModel(parts: readonly SolidPart[], revision: number):
           for (const [material, group] of materials) {
             const mesh = triangulate('mesh' + meshes.length, solid, group)
             meshes.push(mesh)
+            pass?.created.push(mesh.id)
             groups.set(material, mesh)
           }
           shared.set(solid, groups)
+          if (pass && Object.isFrozen(solid)) {
+            let immutable = true
+            walkData(solid, {
+              nodes: Number.MAX_SAFE_INTEGER,
+              checked(v) {
+                if (!Object.isFrozen(v)) immutable = false
+              },
+            })
+            if (immutable) pass.next.set(solid, groups)
+          }
         }
         const tint = [...linearRGB(color), 1] as const
         for (const [material, mesh] of groups)

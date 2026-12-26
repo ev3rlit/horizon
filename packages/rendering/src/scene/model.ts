@@ -16,6 +16,8 @@ import type { Mesh, RenderWorld, Surface } from './types'
 
 export type ModelWorldOptions = Readonly<{
   id?: string
+  /** Reuse unchanged mesh objects within a single display session. */
+  reuse?: WeakMap<ArtifactMesh, Mesh>
   /** Choose the program and surface parameters for one material region. */
   paint?: (item: ArtifactInstance) => Omit<Surface, 'id'>
 }>
@@ -30,6 +32,9 @@ export function modelWorld(artifact: ModelArtifact, options: ModelWorldOptions =
     const matrix = [...m.slice(0, 3), 0, ...m.slice(3, 6), 0, ...m.slice(6, 9), 0, ...m.slice(9), 1]
     const pose = decompose(matrix)
     const name = pose ? mesh.id : mesh.id + '@' + id
+    // Shear is baked into the mesh. A different linear transform requires different vertices.
+    const cached = pose && options.reuse?.get(mesh)
+    if (cached && cached.id === name) meshes.set(name, cached)
     if (!meshes.has(name)) {
       const { positions, normals, uvs, colors, indices } = mesh
       const data = {
@@ -41,6 +46,7 @@ export function modelWorld(artifact: ModelArtifact, options: ModelWorldOptions =
         indices,
         tangents: mesh.tangents ?? deriveTangents(mesh),
       }
+      if (pose) options.reuse?.set(mesh, data)
       meshes.set(name, pose ? data : bakeLinear(data, matrix, name))
     }
     const surface = 'paint/' + id

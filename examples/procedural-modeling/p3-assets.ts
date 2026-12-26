@@ -2,10 +2,14 @@
 import { z } from 'zod'
 import {
   combineAssembly,
-  materializeModel,
+  compileModelSource,
+  evaluateModelCandidate,
+  openModelMaterializer,
+  type ModelCandidate,
+  type ArtifactMesh,
+  type Solid,
   modelSourceSchema,
   observeModel,
-  openModelSource,
   readModelInputs,
   selectModelFaces,
   workshopV2,
@@ -19,6 +23,7 @@ import {
 } from '../../packages/engine/src/modeling/index.js'
 import { compile, inputs } from '../../packages/engine/src/operation/index.js'
 import { EngineFault, attempt, issue, type Result } from '../../packages/engine/src/result.js'
+import { modelWorld, type Mesh } from '../../packages/rendering/src/scene/index.js'
 import { armorSource } from './armor.js'
 
 export type Asset = 'B04' | 'B05'
@@ -60,7 +65,32 @@ const selected = 'p15_15'
 const place = (n: number) => 'p' + (n % 32) + '_' + Math.floor(n / 32)
 
 // Change the bound rows, not the number of authored calls. A changed cap can share the entire inset.
-function structure(edit: Panel, revision: number) {
+function openPass(previous?: ReturnType<typeof caches>) {
+  const current = caches()
+  const created: string[] = []
+  function evaluate(doc: unknown, defs: typeof workshopV2, revision: number) {
+    const plan = read(compileModelSource(doc, defs, revision))
+    const before = previous?.plans.get(plan.source.id)
+    const next = read(before ? before.next(plan) : evaluateModelCandidate(plan))
+    current.plans.set(plan.source.id, next)
+    return next.model
+  }
+  function fixed(name: string, create: () => Solid) {
+    let shape = previous?.fixed.get(name)
+    if (!shape) {
+      shape = create()
+      created.push(name)
+    }
+    current.fixed.set(name, shape)
+    return shape
+  }
+  return { evaluate, fixed, current, created }
+}
+function caches() {
+  return { plans: new Map<string, ModelCandidate>(), fixed: new Map<string, Solid>() }
+}
+type Pass = ReturnType<typeof openPass>
+function structure(edit: Panel, revision: number, pass: Pass) {
   const src = panel(edit.width, initial.lift)
   src.id = 'structure'
   const sites = Array.from({ length: 1024 }, (_, n) => {
@@ -104,16 +134,14 @@ function structure(edit: Panel, revision: number) {
         sites.filter((row) => row.site[0] === selected),
       ),
     )
-  const evaluated = read(
-    openModelSource(
-      {
-        ...src,
-        program: { version: 1, compose: calls },
-        outputs: separate ? ['grid', 'single'] : ['grid'],
-      },
-      workshopV2,
-      revision,
-    ),
+  const evaluated = pass.evaluate(
+    {
+      ...src,
+      program: { version: 1, compose: calls },
+      outputs: separate ? ['grid', 'single'] : ['grid'],
+    },
+    workshopV2,
+    revision,
   )
   const bySite = new Map(evaluated.parts.map((part) => [part.placements![0][0], part]))
   const parts = sites.map(({ site: [id] }) => {
@@ -142,55 +170,53 @@ function structure(edit: Panel, revision: number) {
 }
 
 const facing = { space: 'local', axis: [0, 1, 0], minDot: 0.999999, expect: 'one' } as const
-function ship(edit: Panel, revision: number, options: ShipOptions) {
+function ship(edit: Panel, revision: number, options: ShipOptions, pass: Pass) {
   const cockpitX = options.cockpitX ?? 10.25
-  const plate = read(openModelSource(panel(edit.width, edit.lift), workshopV2, revision)).parts[0]
-  const hull = read(
-    openModelSource(
-      {
-        kind: 'modeling.source',
+  const plate = pass.evaluate(panel(edit.width, edit.lift), workshopV2, revision).parts[0]
+  const hull = pass.evaluate(
+    {
+      kind: 'modeling.source',
+      version: 1,
+      unit: 'm',
+      angle: 'rad',
+      seed: 42,
+      library: workshopV2.name,
+      id: 'ship',
+      program: {
         version: 1,
-        unit: 'm',
-        angle: 'rad',
-        seed: 42,
-        library: workshopV2.name,
-        id: 'ship',
-        program: {
-          version: 1,
-          compose: [
-            { use: 'shape.box@1', options: { id: 'body', width: 28, height: 4, depth: 20 } },
-            {
-              use: 'edge.bevel@1',
-              options: {
-                id: 'bevel',
-                input: 'body',
-                edges: 'all',
-                distance: 0.2,
-                segments: 1,
-                junction: 'triangle',
-              },
+        compose: [
+          { use: 'shape.box@1', options: { id: 'body', width: 28, height: 4, depth: 20 } },
+          {
+            use: 'edge.bevel@1',
+            options: {
+              id: 'bevel',
+              input: 'body',
+              edges: 'all',
+              distance: 0.2,
+              segments: 1,
+              junction: 'triangle',
             },
-            {
-              use: 'part.attribute@1',
-              options: { id: 'hull', input: 'bevel', name: 'role', value: 'primary-hull' },
+          },
+          {
+            use: 'part.attribute@1',
+            options: { id: 'hull', input: 'bevel', name: 'role', value: 'primary-hull' },
+          },
+          {
+            use: 'faces.attribute@1',
+            options: {
+              id: 'deck',
+              input: 'hull',
+              name: 'role',
+              value: 'detail-zone',
+              faces: { keys: [['body', 'face', '+Y']] },
             },
-            {
-              use: 'faces.attribute@1',
-              options: {
-                id: 'deck',
-                input: 'hull',
-                name: 'role',
-                value: 'detail-zone',
-                faces: { keys: [['body', 'face', '+Y']] },
-              },
-            },
-          ],
-        },
-        outputs: ['deck'],
+          },
+        ],
       },
-      workshopV2,
-      revision,
-    ),
+      outputs: ['deck'],
+    },
+    workshopV2,
+    revision,
   ).parts[0]
   const mounts: NonNullable<AssemblyLeaf['anchors']> = {}
   function child(id: string, x: number, y: number, z: number, shape: string): AssemblyLeaf {
@@ -223,8 +249,8 @@ function ship(edit: Panel, revision: number, options: ShipOptions) {
     combineAssembly(source, {
       plate: plate.solid,
       body: hull.solid,
-      shell: boxSolid('shell', [3.2, 2, 2.4]),
-      fin: boxSolid('fin', [2, 2, 2]),
+      shell: pass.fixed('shell', () => boxSolid('shell', [3.2, 2, 2.4])),
+      fin: pass.fixed('fin', () => boxSolid('fin', [2, 2, 2])),
     }),
   )
   const main = read(selectModelFaces(hull, facing)).faces.filter(
@@ -299,35 +325,68 @@ function meshFacts(artifact: ModelArtifact): ModelFact[] {
 }
 
 export function generateAsset(asset: Asset, edit: Panel, revision: number, options: ShipOptions = {}) {
-  return attempt(() => {
-    const scope = { id: 'preview/' + asset, generation: 1 }
-    const cut: ModelInputCut = {
-      scope,
-      baseRevision: Math.max(0, revision - 1),
-      request: revision,
-      seed: 42,
-      precision: 'cpu64',
-      quality: 'full',
-      assets: [{ id: asset, version: '1' }],
-      definition: workshopV2.contentId,
-      stamps: ['edit', 'options'].map((name) => ({
+  return openAssetPreview(asset, 'full')(edit, revision, options)
+}
+
+/** A host-owned comparison branch. Each successful revision replaces just this view's previous cut. */
+export function openAssetPreview(asset: Asset, mode: 'partial' | 'full') {
+  let previous: ReturnType<typeof caches> | undefined
+  const materialize = openModelMaterializer()
+  const reuse = new WeakMap<ArtifactMesh, Mesh>()
+  return (edit: Panel, revision: number, options: ShipOptions = {}) =>
+    attempt(() => {
+      const partial = mode === 'partial'
+      const pass = openPass(partial ? previous : undefined)
+      const scope = { id: 'preview/' + asset, generation: 1 }
+      const cut: ModelInputCut = {
         scope,
-        at: revision,
-        revision,
-        source: [name],
-        clock: 'author',
-      })),
-    }
-    const input = read(readModelInputs(cut, { cut, values: { edit, options } }))!
-    const built =
-      asset === 'B04'
-        ? structure(input.values.edit, revision)
-        : ship(input.values.edit, revision, input.values.options)
-    const artifact = read(materializeModel(built.parts, revision))
-    const report = read(observeModel(input, built.parts, [...built.facts, ...meshFacts(artifact)]))
-    const target = built.parts.find((p) => p.id === built.target)!
-    const cap = target.solid.faces.find((f) => f.key[1] === 'cap')!
-    const capY = target.matrix[10] + target.solid.vertices[cap.vertices[0]][1]
-    return { report, artifact, target: { color: target.color, position: target.matrix.slice(9), capY } }
-  })
+        baseRevision: Math.max(0, revision - 1),
+        request: revision,
+        seed: 42,
+        precision: 'cpu64',
+        quality: 'full',
+        assets: [{ id: asset, version: '1' }],
+        definition: workshopV2.contentId,
+        stamps: ['edit', 'options'].map((name) => ({
+          scope,
+          at: revision,
+          revision,
+          source: [name],
+          clock: 'author',
+        })),
+      }
+      const input = read(readModelInputs(cut, { cut, values: { edit, options } }))!
+      const built =
+        asset === 'B04'
+          ? structure(input.values.edit, revision, pass)
+          : ship(input.values.edit, revision, input.values.options, pass)
+      const drawn = (partial ? materialize : openModelMaterializer())(built.parts, revision)
+      const artifact = read(drawn.result)
+      const world = modelWorld(artifact, {
+        id: asset,
+        reuse: partial ? reuse : undefined,
+        paint: (item) => ({
+          program: 'standard',
+          baseColor: item.tint,
+          metallic: 0.38,
+          roughness: 0.52,
+        }),
+      })
+      const report = read(observeModel(input, built.parts, [...built.facts, ...meshFacts(artifact)]))
+      const target = built.parts.find((p) => p.id === built.target)!
+      const cap = target.solid.faces.find((f) => f.key[1] === 'cap')!
+      const capY = target.matrix[10] + target.solid.vertices[cap.vertices[0]][1]
+      const calls = [...pass.current.plans.values()].flatMap((p) =>
+        p.trace.map((t) => ({ ...t, document: p.model.plan.source.id })),
+      )
+      const cost = { calls, fixed: pass.created, meshes: drawn.created }
+      if (partial) previous = pass.current
+      return {
+        report,
+        artifact,
+        world,
+        cost,
+        target: { color: target.color, position: target.matrix.slice(9), capY },
+      }
+    })
 }

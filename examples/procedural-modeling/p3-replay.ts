@@ -5,19 +5,21 @@ import {
   type ModelObservation,
 } from '../../packages/engine/src/modeling/index.js'
 import { assets, edits } from '../../docs/features/procedural-modeling/verification/p3-reference.mts'
-import { generateAsset, initial, read } from './p3-assets.js'
+import { openAssetPreview, initial, read } from './p3-assets.js'
 
 /** Replay only changes from the dated input sequence. The independent expected fields are checks. */
-export function* fullReplay() {
+export function* replay(mode: 'full' | 'partial') {
   for (const asset of assets) {
     const state = { ...initial }
     let revision = 0
+    const generate = openAssetPreview(asset.id, mode)
+    read(generate(state, revision))
     for (const row of edits(asset)) {
       const { asset: id, base, field, before, value, target, expected } = row
       if (base !== revision || state[field] !== before)
         throw Error('Out-of-sequence edit ' + id + ' ' + base)
       Object.assign(state, { [field]: value })
-      const result = read(generateAsset(id, state, ++revision))
+      const result = read(generate(state, ++revision))
       if (
         revision !== row.revision ||
         !result.report.parts.some((part) => part.id === target.join('/')) ||
@@ -31,13 +33,18 @@ export function* fullReplay() {
   }
 }
 
+export function fullReplay() {
+  return replay('full')
+}
+
 async function run() {
   const [mode, file] = process.argv.slice(2)
-  if (mode === '--full') {
-    for (const report of fullReplay()) console.log(JSON.stringify(report))
+  if (mode === '--full' || mode === '--partial') {
+    for (const report of replay(mode === '--full' ? 'full' : 'partial'))
+      console.log(JSON.stringify(report))
     return
   }
-  if (mode !== '--compare' || !file) throw Error('Use --full or --compare <candidate.jsonl>')
+  if (mode !== '--compare' || !file) throw Error('Use --full, --partial or --compare <candidate.jsonl>')
   const lines = createInterface({ input: createReadStream(file), crlfDelay: Infinity })
   const iterator = lines[Symbol.asyncIterator]()
   let matches = 0
