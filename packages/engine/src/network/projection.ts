@@ -13,7 +13,8 @@ type Projection = {
   tick: number
   cursor: number
   after?: number
-  last?: ReadonlyMap<string, Declared>
+  last?: Map<string, Declared>
+  samePoint?: boolean
 }
 
 type Player = { processed: number; ack: number; list: Actions['list'] }
@@ -41,6 +42,12 @@ export function projectPacket(input: Projection, player?: Player) {
     processed: player?.processed ?? 0,
   }
   const delta = cursor > 0 && input.after === cursor && input.last !== undefined
+  // Only an acknowledged spectator baseline for this exact commitment can
+  // skip sampling. A v1 player can write again without advancing the clock.
+  if (!player && delta && input.samePoint && input.last) {
+    const packet: Packet = { ...header, kind: 'delta', base: cursor, fields: [] }
+    return { packet: freeze(packet), last: input.last }
+  }
   // Spectators resample from the pinned point on resync. Existing players
   // keep their rate-limited samples even when requesting a full packet.
   const previous = delta || player ? input.last : undefined

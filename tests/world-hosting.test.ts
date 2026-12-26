@@ -576,3 +576,50 @@ test('H0-D: the owner can finish the next point between two field encodes withou
   expectFields(take(a.poll(cursor(first))), 'delta', 2, [6, 12, 2])
   seats.end('closed')
 })
+
+test('H0-B: only a current acknowledgement can reuse the same committed samples', () => {
+  const columns = [...linkNetwork(counter()).fields.values()]
+  let reads = 0,
+    gates = 0
+  let point = { steps: 0, positionUs: 0, halted: false, values: [8, 20, 0] }
+  Object.defineProperty(point.values, 1, {
+    get() {
+      reads++
+      return 20
+    },
+  })
+  const seats = audience({ roomId: 'counter', ownerTerm: 1, generation: 1 }, columns, () => {
+    gates++
+    return point
+  })
+  try {
+    const a = take(seats.watch('north', 'Ada'))
+    const first = take(a.poll())
+    const repeated = take(a.poll(cursor(first)))
+    expectFields(repeated, 'delta', 2, [])
+    assert.equal(reads, 1)
+    assert.equal(gates, 3)
+    assert.ok(Object.isFrozen(repeated.point) && Object.isFrozen(repeated.packet.fields))
+    const replacement = take(a.poll(cursor(first)))
+    expectFields(replacement, 'snapshot', 3, [8, 20, 0])
+    assert.equal(reads, 2)
+    const b = take(seats.watch('south', 'Ada'))
+    const second = take(b.poll())
+    expectFields(second, 'snapshot', 1, [8, 20, 0])
+    assert.equal(reads, 3)
+    // A precise tick alone is not sufficient to identify a committed step.
+    point = { ...point, steps: 1, values: [6, 12, 2] }
+    const changed = take(a.poll(cursor(replacement)))
+    expectFields(changed, 'delta', 4, [6, 12, 2])
+    point = { ...point, halted: true }
+    const halted = take(a.poll(cursor(changed)))
+    expectFields(halted, 'delta', 5, [])
+    assert.equal(halted.state, 'halted')
+    assert.equal(changed.state, 'live')
+    seats.revoke('north')
+    rejected(a.poll(cursor(halted)), 'stale')
+    expectFields(take(b.poll(cursor(second))), 'delta', 2, [6, 12, 2])
+  } finally {
+    seats.end('closed')
+  }
+})

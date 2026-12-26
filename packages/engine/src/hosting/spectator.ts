@@ -76,7 +76,8 @@ function connect(peer: string, epoch: number, source: Feed) {
   const client = replica(peer)
   const issued = new WeakSet<SpectatorFrame>()
   let cursor = 0
-  let last: ReadonlyMap<string, Declared> | undefined
+  let last: Map<string, Declared> | undefined
+  let lastPoint: SpectatorFrame['point'] | undefined
   let ended: End = 'closed'
   let polling = false
 
@@ -86,6 +87,7 @@ function connect(peer: string, epoch: number, source: Feed) {
     feed.remove()
     feed = undefined
     last = undefined
+    lastPoint = undefined
     client.disconnect()
   }
 
@@ -107,6 +109,12 @@ function connect(peer: string, epoch: number, source: Feed) {
       if (!feed) return deny(ended)
       const { columns, address, read } = feed
       const { steps, positionUs, halted, values } = read()
+      // A feed is bound to one owner, generation, policy and recipient. A
+      // repeat still checks the live gate and observes a transition to halted.
+      const point =
+        lastPoint?.steps === steps && lastPoint.positionUs === positionUs
+          ? lastPoint
+          : { ...address, steps, positionUs }
       const next = projectPacket({
         columns,
         read: (_, i) => values[i],
@@ -116,17 +124,19 @@ function connect(peer: string, epoch: number, source: Feed) {
         cursor,
         tick: positionUs,
         after: base,
+        samePoint: point === lastPoint,
         last,
       })
       if (!feed) return deny(ended)
       const frame: SpectatorFrame = freeze({
-        point: { ...address, steps, positionUs },
+        point,
         state: halted ? 'halted' : 'live',
         packet: next.packet,
       })
       issued.add(frame)
       cursor = next.packet.cursor
       last = next.last
+      lastPoint = point
       return ok(frame)
     } catch (error) {
       if (!feed) return deny(ended)
