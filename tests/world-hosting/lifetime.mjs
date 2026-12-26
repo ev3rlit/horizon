@@ -29,7 +29,19 @@ function observe(owned, retained) {
   })
   // Keep a capability a caller could reasonably retain beyond close. The
   // control deliberately keeps the actual source so a broken probe fails.
-  keep.push({ room, close: room.close, connection, view, control: live }[retained])
+  const external = ['hostClose', 'stopClose', 'disposeClose', 'resetClose'].includes(retained)
+  keep.push(external ? room : { room, close: room.close, connection, view, control: live }[retained])
+  if (external) {
+    // The host retires a generation or closes first. Retaining the stale
+    // room without calling room.close must not keep the old source alive.
+    if (retained === 'stopClose') live.stop(handle)
+    if (retained === 'disposeClose') live.dispose(handle)
+    if (retained === 'resetClose') live.reset(handle)
+    runtime.close(session)
+    assert.equal(room.count(), 0)
+    assert.equal(view.after, undefined)
+    return
+  }
   connection.close()
   take(room.close())
   take(room.close())
@@ -43,7 +55,18 @@ function observe(owned, retained) {
 
 for (let i = 0; i < rounds; i++)
   for (const owned of [false, true]) {
-    for (const name of ['control', 'room', 'close', 'connection', 'view']) observe(owned, name)
+    for (const name of [
+      'control',
+      'room',
+      'close',
+      'connection',
+      'view',
+      'hostClose',
+      'stopClose',
+      'disposeClose',
+      'resetClose',
+    ])
+      observe(owned, name)
   }
 for (let i = 0; i < 6; i++) {
   await setImmediate()

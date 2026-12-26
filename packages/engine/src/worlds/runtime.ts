@@ -3,7 +3,7 @@ import { id } from '../identifier.js'
 import { asIssue, EngineFault, type EngineIssue } from '../result.js'
 import type { ContextRuntime, ContextScope, ContextChange } from '../context/index.js'
 import { openContext, inspectContext } from './contexts.js'
-import { registerCapture } from './capture.js'
+import { registerCapture, releaseScope } from './capture.js'
 import { readWorldSnapshot, validateRestore, type WorldSnapshot } from './snapshot.js'
 import { Journal, play, type ReplayResult, type WorldRecording } from './replay.js'
 import { schedule, type FrameBudget } from './scheduler.js'
@@ -172,6 +172,7 @@ export class WorldRuntime<T = unknown> {
   }
   #install(next: Instance, old?: Instance) {
     this.#instances.set(next.handle.id, next)
+    releaseScope(this)
     if (old) {
       this.#router.detach(old.handle)
       this.#views.detach(old.handle)
@@ -233,7 +234,11 @@ export class WorldRuntime<T = unknown> {
       updated.push(world.handle.id)
     }
     // Notify observers only after the whole policy change has committed.
-    for (const { world, def } of prepared) if (def) world.capture?.invalidate()
+    for (const { world, def } of prepared) {
+      if (!def) continue
+      releaseScope(this)
+      world.capture?.invalidate()
+    }
     return updated
   }
   /** Validate an unpublished candidate before releasing any current owner.
@@ -526,6 +531,7 @@ export class WorldRuntime<T = unknown> {
     if (this.#closed) return
     this.#mutate(() => {
       this.#closed = true
+      releaseScope(this)
       for (const world of this.#instances.values()) {
         this.#router.detach(world.handle)
         this.#views.detach(world.handle)

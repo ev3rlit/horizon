@@ -6,6 +6,22 @@ import type { WorldRuntime } from './runtime.js'
 type Resolve = (handle: WorldHandle) => Instance
 const runtimes = new WeakMap<object, Resolve>()
 
+// A single-world session can outlive its capture (stop or dispose). A
+// successful replacement, new sibling, clock change or host close ends the
+// original owner's exclusive scope even if that capture has already gone.
+const exclusive = new WeakMap<object, () => void>()
+
+export function onScopeChange<T>(host: WorldRuntime<T>, release: () => void) {
+  exclusive.set(host, release)
+}
+
+export function releaseScope<T>(host: WorldRuntime<T>) {
+  const release = exclusive.get(host)
+  if (!release) return
+  exclusive.delete(host)
+  release()
+}
+
 // Keep access to the idle gate and the actual generation out of the public runtime.
 export function registerCapture<T>(host: WorldRuntime<T>, resolve: Resolve) {
   runtimes.set(host, resolve)

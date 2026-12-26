@@ -18,7 +18,7 @@ import {
   type Result,
   type SourcePath,
 } from '../result.js'
-import { captureWorld } from '../worlds/capture.js'
+import { captureWorld, onScopeChange } from '../worlds/capture.js'
 import type { WorldHandle, WorldOutput } from '../worlds/instance.js'
 import { externalProcessor } from '../worlds/processors.js'
 import type { RoomFragments } from './definition.js'
@@ -42,7 +42,8 @@ export interface HostedRoom {
   revoke(seat: string): void
   /** Count live spectator connections without exposing their identities. */
   count(): number
-  /** Release this room and its owned session while still bound. After replacement, the host owns the session. */
+  /** Release the owned world and close its session while still exclusive.
+   * After replacement, clock change or adding another world, the host closes the session. */
   close(): Result<void>
 }
 
@@ -136,12 +137,19 @@ function bind<T>(
   const seats = audience({ roomId, ownerTerm, generation: handle.generation }, columns, capture.read)
   owners.set(handle, paths.owner)
   let current = true
+  let ownsSession = owned
+  if (owned) {
+    onScopeChange(live, () => {
+      ownsSession = false
+      if (!current) binding = undefined
+    })
+  }
 
   function invalidate(reason: 'closed' | 'stale') {
     if (!current || !binding) return
     current = false
     owners.delete(binding.handle)
-    if (!owned) binding = undefined
+    if (!ownsSession) binding = undefined
     seats.end(reason)
     reservations.delete(roomId)
   }
@@ -155,10 +163,10 @@ function bind<T>(
         const { live, handle, session } = binding
         closing = true
         try {
-          // Stopping or disposing the sole world still leaves an owned session to close.
-          // A newer generation or a new binding takes precedence over a late close.
-          if (owned && (current || (!owners.has(handle) && live.list().every((h) => h === handle))))
-            close(session)
+          // A new sibling shares the session, but the original room still
+          // owns its bound world. Never infer ownership from an empty list.
+          if (ownsSession) close(session)
+          else if (owned && current) live.dispose(handle)
           capture.close()
           invalidate('closed')
           binding = undefined

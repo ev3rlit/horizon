@@ -687,3 +687,104 @@ test('H0-D: cursor validation uses only the three own data fields without runnin
     take(room.close())
   }
 })
+
+for (const change of ['reset', 'restore', 'stop then reset'] as const) {
+  test('H0-A: an expired room cannot reclaim an empty session after ' + change, () => {
+    const { plan } = shop()
+    const { room, session } = take(plan.open('shop', 'store', { seed: 71 }))
+    const live = runtime.host(session)
+    const [h] = live.list()
+    try {
+      const spectator = take(room.watch('seat', 'Ada'))
+      if (change === 'stop then reset') live.stop(h)
+      const next = change === 'restore' ? live.restore(live.snapshot(h), h.id, h) : live.reset(h)
+      rejected(spectator.poll(), 'stale')
+      live.dispose(next)
+      take(room.close())
+      assert.equal(runtime.host(session), live)
+      const fresh = live.instantiate('Store', 'store', 71)
+      live.start(fresh)
+      take(room.close())
+      live.step(fresh)
+      assert.equal(live.inspect(fresh).steps, 1)
+    } finally {
+      runtime.close(session)
+    }
+  })
+}
+
+for (const latestFirst of [true, false]) {
+  test(
+    'H0-A: clock replacement hands the session back permanently, latest closes first ' + latestFirst,
+    () => {
+      const { plan } = shop()
+      const { room, session } = take(plan.open('shop', 'store', { seed: 71 }))
+      const live = runtime.host(session)
+      const [h] = live.list()
+      try {
+        const old = take(room.watch('window', 'Ada'))
+        const target = world.ref('store')
+        runtime.apply(session, world.configure(target, clock.fixed(90, 'manual')))
+        rejected(old.poll(), 'stale')
+        runtime.apply(session, world.configure(target, clock.fixed(120, 'manual')))
+        const next = take(plan.attach('shop', 'store', session, h))
+        live.post(h, 'purchaseItem', 2, live.entity(h, 'Counter'))
+        for (const r of latestFirst ? [next, room] : [room, next]) take(r.close())
+        assert.equal(runtime.host(session), live)
+        assert.equal(live.inspect(h).pending, 1)
+        live.step(h)
+        assert.equal(live.read(h, cash), 12)
+      } finally {
+        runtime.close(session)
+      }
+    },
+  )
+}
+
+test('H0-A: closing the original room releases only its world after the session grows', () => {
+  const { plan } = shop()
+  const { room, session } = take(plan.open('shop', 'east', { seed: 71 }))
+  const live = runtime.host(session)
+  const [east] = live.list()
+  try {
+    const a = take(room.watch('a', 'Ada'))
+    const west = live.instantiate('Store', 'west', 71)
+    live.start(west)
+    const other = take(plan.attach('shop', 'west', session, west))
+    const b = take(other.watch('b', 'Bo'))
+    live.post(west, 'purchaseItem', 2, live.entity(west, 'Counter'))
+    take(room.close())
+    rejected(a.poll(), 'closed')
+    assert.equal(runtime.host(session), live)
+    assert.deepEqual(live.list(), [west])
+    assert.throws(() => live.inspect(east), /world.stale/)
+    live.step(west)
+    expectFields(take(b.poll()), 'snapshot', 1, [6])
+    take(other.close())
+    live.step(west)
+    assert.equal(live.inspect(west).steps, 2)
+  } finally {
+    runtime.close(session)
+  }
+})
+
+test('H0-A: a failed replacement or direct disposal of the sole world keeps the close obligation', () => {
+  const { plan } = shop()
+  for (const end of ['failure', 'dispose', 'stop-dispose']) {
+    const { room, session } = take(plan.open('shop', 'single', { seed: 71 }))
+    const live = runtime.host(session)
+    const [h] = live.list()
+    try {
+      if (end === 'failure')
+        assert.throws(() => live.restore({ ...live.snapshot(h), version: 2 }, h.id, h))
+      else {
+        if (end === 'stop-dispose') live.stop(h)
+        live.dispose(h)
+      }
+      take(room.close())
+      assert.throws(() => runtime.host(session), /runtime.closed/)
+    } finally {
+      runtime.close(session)
+    }
+  }
+})
