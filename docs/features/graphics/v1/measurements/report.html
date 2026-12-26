@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주행 측정 결과 · Everlight Graphics v1</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:dark; --paper:#151819; --white:#f7f6f1; --sub:#adb9b6; --line:#3b4343; --good:#97e4cf; --bad:#ffb08b; --mono:ui-monospace,Menlo,monospace }
+body { margin:auto; max-width:1450px; background:var(--paper); color:var(--white); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif; font-variant-numeric:tabular-nums; word-break:keep-all; padding:26px clamp(18px,4vw,64px) 44px }
+h1,h2,p,figcaption { margin:0 }
+h1,h2 { letter-spacing:-.05em; line-height:1.35 }
+h1 { font-size:clamp(30px,3.8vw,48px) }
+h2 { font-size:clamp(21px,2vw,26px) }
+header,.top,.heading,.legend,.source,footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px }
+header,footer { border-bottom:1px solid var(--line); padding:0 0 18px }
+header,.kicker,.meta,.value,.scale,.section-number,td { font:12px/1.55 var(--mono) }
+header strong,.good,.kicker,.section-number { color:var(--good) }
+.bad { color:var(--bad) }
+header span,.meta,.legend,.source,p,footer,.scale { color:var(--sub) }
+a { color:var(--good); text-underline-offset:4px; text-decoration-thickness:1px }
+.top { margin:29px 0 30px }
+.top p { margin-top:6px; max-width:700px }
+.top a { text-decoration:none; border:1px solid #718d86; border-radius:5px; padding:10px 15px }
+.layout { display:grid; grid-template-columns:minmax(232px,25%) 1fr; gap:clamp(26px,4vw,70px) }
+nav,.detail { border-top:1px solid var(--line) }
+nav h2 { font-size:17px; padding:19px 0 7px }
+nav h2:first-child { padding-top:22px }
+button { font:inherit; color:inherit; cursor:pointer; background:none; text-align:left; border:1px solid transparent; border-bottom-color:#313738; padding:11px 13px; width:100%; display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 8px }
+button strong { font-size:15px }
+button .meta { grid-column:span 2; font-size:11px }
+button:hover,.top a:hover { background:#212727 }
+button[aria-pressed=true] { background:#253a36; border-color:var(--good); border-radius:5px }
+button:focus-visible,a:focus-visible { outline:2px solid #fbee94; outline-offset:3px }
+button .good,button .bad { font-size:12px }
+.heading { margin:21px 0 8px; align-items:flex-end }
+.section-number { margin:0 0 6px; letter-spacing:.6px }
+#verdict { font-size:14px; max-width:65ch }
+#verdict b { color:var(--white) }
+figure { margin:24px 0 0 }
+figcaption { font-size:15px; font-weight:650 }
+.legend { margin-top:4px; font-size:12px; justify-content:flex-start; gap:5px 16px }
+#chart { padding-top:8px }
+.bar-row { display:grid;grid-template-columns:132px minmax(0,1fr) 69px;align-items:center; gap:10px; margin:10px 0 }
+.label { font-size:13px }
+.value { text-align:right; font-size:15px }
+.axis,.track { position:relative; font-size:11px; color:var(--sub) }
+.track { height:30px; background:repeating-linear-gradient(90deg,#384141 0 1px,transparent 1px 25%) }
+.fill,.target,.dot,.range { position:absolute }
+.fill { top:8px; height:14px; background:#859b99 }
+.fill.good { background:#59ac98 }
+.fill.bad { background:#aa745a }
+.range { height:1px; top:15px; background:#e8eee9 }
+.dot { width:8px; height:8px; background:#141818; border:1.5px solid var(--white); border-radius:50%; transform:translate(-50%,-50%) }
+.target { top:0; bottom:0; border-left:1px dashed #f3de7c; z-index:1 }
+#goal { color:#f3de7c }
+.scale { display:flex; justify-content:space-between }
+#tabular { margin:24px 0 15px }
+table { width:100%; border-collapse:collapse; table-layout:fixed; margin-top:6px }
+th,td { text-align:right; border-bottom:1px solid var(--line);padding:8px 0 }
+th { font-size:13px; font-weight:500 }
+td { font-size:13px }
+th:first-child { width:37%; text-align:left; color:var(--sub) }
+thead th { color:var(--white); font-weight:700 }
+tbody th small { margin-left:.4em; color:#a2adaa; font-size:11px }
+.gates td { font-family:inherit }
+details { margin:0 0 16px }
+summary { cursor:pointer; font-size:13px;color:var(--sub) }
+.source { font-size:12px; justify-content:flex-start; gap:7px 20px }
+#why { font-size:13px; margin:13px 0 0; max-width:84ch }
+footer { margin-top:32px; border:0; border-top:1px solid var(--line); padding:18px 0 0; font-size:13px; align-items:flex-start }
+footer p { max-width:77ch }
+@media(max-width:880px) {
+  .layout { grid-template-columns:1fr; gap:20px }
+  nav { display:grid; grid-template-columns:1fr 1fr; gap:13px }
+  nav h2,nav h2:first-child { padding-top:15px }
+  button { padding:7px 5px }
+  button .meta { display:none }
+}
+@media(max-width:520px) {
+  body { font-size:14px }
+  button strong { font-size:13px }
+  .top { margin:22px 0 20px }
+  .top a { padding:6px 9px; font-size:13px }
+  .bar-row { grid-template-columns:94px minmax(0,1fr) 48px; gap:7px }
+  .label,.scale,td,th,.value { font-size:11px }
+  tbody th small { display:block; margin:0 }
+  th:first-child { width:32% }
+}
+</style>
+<header><strong>EVERLIGHT &nbsp; / &nbsp; GRAPHICS V1 &nbsp; / &nbsp; 04</strong><span>WebGPU · Apple M1 Max · Chrome 159.0.8154.113</span></header>
+<main>
+  <div class="top">
+    <div>
+      <h1>주행 중 GPU 비용과 화면 품질</h1>
+      <p id="summary"></p>
+    </div>
+    <a id="frames" href="frames/index.html#taa">실제 화면 확대 ↗</a>
+  </div>
+  <div class="layout">
+    <nav aria-label="출력과 복원 방식" id="modes"></nav>
+    <section class="detail" aria-live="polite">
+      <div class="heading"><h2 id="title"></h2><div class="meta" id="dims"></div></div>
+      <p id="verdict"></p>
+      <figure>
+        <figcaption>GPU 시간 p95 (ms)</figcaption>
+        <div class="legend"><span>막대는 5회 중앙값</span><span>○ 각 회차의 p95</span><span id="goal"></span></div>
+        <div id="chart"></div>
+      </figure>
+      <div id="tabular"></div>
+      <details><summary>회차별 시간과 가림 해제 직후 3프레임</summary><div id="samples"></div></details>
+      <div class="source" id="source"></div>
+      <p id="why"></p>
+    </section>
+  </div>
+</main>
+<footer>
+  <p>92 m 주행에서 60프레임 예열 뒤 정지 60 · 이동 120 · 정지 60프레임을 측정했다. GPU 시간은 중첩을 제거한 패스 구간이다. 유휴 시간에는 브라우저와 제출 비용도 들어간다. WebGL 2는 장치 시간 검사를 통과하지 못해 이 그래프에서 제외했다.</p>
+  <a href="../measurement.ko.md">측정 조건과 중단 규칙 ↗</a>
+</footer>
+<script src="report-data.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const names={native:'원본 공간',spatial:'⅔ 공간',temporal:'⅔ 복원',taa:'원본 TAA'}
+const fixed=(n,d=3)=>Number(n).toFixed(d)
+const change=r=>(r===0?'':r>0?'−':'+')+fixed(Math.abs(r)*100,2)+'%'
+const verdict=v=>v===null?'—':'<span class="'+(v?'good':'bad')+'">'+(v?'통과':'미달')+'</span>'
+const title=(row,s)=>({baseline:'변경 전',surface:'이력 보정',bounds:'그림자 상한',
+    boundedTaa:row.height===1080?'보정 + 상한':'그림자 상한',weather:'상한 + 기울기 재사용'})[s.id]
+const key=r=>r.height+'-'+r.mode
+const selected=r=>r.samples.find(s=>s.decision?.pass)
+const ids=roadTrials.filter(selected).length
+$('summary').textContent=roadTrials.length+'개 설정 중 '+ids+'개가 모든 기준을 통과했다. 출력과 복원 방식을 선택해 결과를 비교할 수 있다.'
+for(const h of [1080,720]){
+  const part=document.createElement('div')
+  part.innerHTML='<h2>'+h+'p</h2>'
+  for(const r of roadTrials.filter(v=>v.height===h)){
+    const s=selected(r),btn=document.createElement('button')
+    btn.dataset.key=key(r)
+    btn.innerHTML='<strong>'+names[r.mode]+'</strong>'+verdict(!!s)+'<span class="meta">'+
+      (s?fixed(r.samples[0].gpu.median,2)+' → '+fixed(s.gpu.median,2)+' ms':'변경 전 유지')+'</span>'
+    btn.onclick=()=>{location.hash=key(r)}
+    part.append(btn)
+  }
+  $('modes').append(part)
+}
+function bar(s,row,limit,target){
+  const position=n=>100*n/limit+'%'
+  const g=s.gpu
+  const color=s.decision?(s.decision.enough?'good':'bad'):''
+  const dots=g.values.map((ms,i)=>'<span class="dot" title="'+(i+1)+'회 '+fixed(ms)+' ms" style="left:'+position(ms)+';top:'+(5+5*i)+'px"></span>').join('')
+  return '<div class="bar-row"><div class="label">'+title(row,s)+'</div><div class="track">'+
+    '<span class="fill '+color+'" style="width:'+position(g.median)+'"></span>'+
+    '<span class="range" style="left:'+position(g.min)+';width:'+position(g.max-g.min)+'"></span>'+
+    '<span class="target" style="left:'+position(target)+'"></span>'+dots+
+    '</div><div class="value '+color+'">'+fixed(g.median)+'</div></div>'
+}
+function show(){
+  const row=roadTrials.find(r=>key(r)===location.hash.slice(1))||roadTrials.find(r=>key(r)==='1080-taa')
+  const {height,mode,samples,inner}=row,win=selected(row),base=samples[0]
+  for(const el of document.querySelectorAll('[data-key]'))el.setAttribute('aria-pressed',String(el.dataset.key===key(row)))
+  $('title').textContent=height+'p · '+names[mode]
+  $('dims').textContent='내부 '+inner.join(' × ')+'  /  46 m/s'
+  $('frames').href='frames/index.html#'+(height===1080?'taa':'temporal')
+  $('frames').textContent=(height===1080?'1080p TAA':'720p ⅔ 복원')+' 실제 화면 ↗'
+  $('verdict').innerHTML=win?
+    '<b>'+title(row,win)+'</b> 적용 시 GPU p95가 <b>'+fixed(win.decision.reduction*100,2)+'%</b> 줄었다. 화면과 두 실행 순서가 모두 기준을 충족했다.':
+    '<b>변경 전 설정 유지.</b> 비용·화질·순서 대조를 함께 통과한 후보가 없다.'
+  const target=base.gpu.median*.9
+  $('goal').textContent='┊ 목표 '+fixed(target)+' ms 이하'
+  const limit=4*Math.ceil((Math.max(...samples.map(s=>s.gpu.max))+0.25)/4)
+  $('chart').innerHTML=samples.map(s=>bar(s,row,limit,target)).join('')+
+    '<div class="bar-row"><span></span><div class="scale">'+[0,1,2,3,4].map(k=>'<span>'+k*limit/4+'</span>').join('')+'</div></div>'
+  const line=(name,value,units='')=>'<tr><th scope="row">'+name+'<small>'+units+'</small></th>'+samples.map(s=>'<td>'+value(s)+'</td>').join('')+'</tr>'
+  const pair=(s,field)=>s.orders?s.orders.map(o=>change(1-o[field])).join('<br>'):'—'
+  $('tabular').innerHTML='<table><thead><tr><th>측정값</th>'+samples.map((s,i)=>'<th scope="col">'+(i?i+'차':'변경 전')+'</th>').join('')+'</tr></thead><tbody>'+
+    line('GPU p95 변화',s=>s.decision?change(s.decision.reduction):'—')+
+    line('유휴 p50',s=>fixed(s.idle),'ms')+
+    line('동시 할당 추정',s=>fixed(s.memory/1048576,2),'MiB')+
+    line('정지 휘도 변동',s=>fixed(s.sd,4),'cd/m²')+
+    line('가림 해제 p95',s=>fixed(s.reveal,2),'cd/m²')+
+    line('동일한 화면',s=>s.same===null?'—':s.same+' / 240','프레임')+
+    line('이동 오차 p99',s=>s.motion??'—','RGB')+
+    line('접점 최대 오차',s=>fixed(s.contact,4),'mm')+
+    line('유휴 p50 변화',s=>pair(s,'idle50'),'AB / BA')+
+    line('유휴 p95 변화',s=>pair(s,'idle95'),'AB / BA')+
+    '</tbody><tbody class="gates">'+
+    ['enough','image','paired'].map((k,i)=>line(['GPU 10% 감소','화면 기준','실행 순서 대조'][i],s=>verdict(s.decision?.[k]??null))).join('')+
+    '</tbody></table>'
+  $('samples').innerHTML='<table><thead><tr><th>세부 값</th>'+samples.map((s,i)=>'<th>'+(i?i+'차':'변경 전')+'</th>').join('')+'</tr></thead><tbody>'+
+    base.gpu.values.map((_,i)=>line('GPU '+(i+1)+'회 p95',s=>fixed(s.gpu.values[i]),'ms')).join('')+
+    base.ages.map((_,i)=>line('해제 '+(i+1)+'회 p95',s=>fixed(s.ages[i],2),'cd/m²')).join('')+
+    '</tbody></table>'
+  $('why').textContent='각 후보는 같은 설정의 변경 전과 비교한다. 선형 휘도 오차는 같은 시각의 원본 공간을 참조한다. AB는 변경 전을 먼저, BA는 후보를 먼저 실행했다. 대시는 해당 비교를 하지 않았다는 뜻이다.'
+  $('source').innerHTML='원자료'+samples.map((s,i)=>'<a download href="'+s.key+'.json.gz">'+(i?i+'차':'변경 전')+' ↓</a>'+
+    (s.orders?'<a download href="'+s.key+'.controls.json.gz">'+i+'차 순서 대조 ↓</a>':'')).join('')
+}
+window.addEventListener('hashchange',show)
+show()
+</script>
+</html>

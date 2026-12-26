@@ -1,6 +1,6 @@
 # Graphics v1 · 04 Persistent 실기 측정 조건
 
-[03 구현](implementation.ko.md) · [소형 실기 결과](measurements/probes.ko.md) · [WebGPU 720p](measurements/webgpu-720.ko.md) · [WebGPU 1080p](measurements/webgpu-1080.ko.md) · [WebGL 2 주행](measurements/webgl2.ko.md) · [고정 입력](../../../../examples/rendering/graphics/route.ts) · [실행기](../../../../examples/rendering/graphics/run.ts) · [중단 조건](#stop)
+[03 구현](implementation.ko.md) · [8개 설정 비교](measurements/report.html) · [소형 실기 결과](measurements/probes.ko.md) · [WebGPU 720p](measurements/webgpu-720.ko.md) · [WebGPU 1080p](measurements/webgpu-1080.ko.md) · [WebGL 2 주행](measurements/webgl2.ko.md) · [고정 입력](../../../../examples/rendering/graphics/route.ts) · [실행기](../../../../examples/rendering/graphics/run.ts) · [중단 조건](#stop)
 
 2026-12-27에 03의 마지막 커밋 `20e19c2d`를 출발점으로 삼았다. 테스트용 도로에서 1~4순위를 함께 실행한다. Passage와 5~7순위는 변경하지 않는다. 아래 판정과 마스크는 도로의 첫 GPU 실행 전에 정했다.
 
@@ -55,6 +55,8 @@ node --import tsx examples/rendering/graphics/groups.ts docs/features/graphics/v
 ```
 
 [재계산기](../../../../examples/rendering/graphics/recheck.ts)는 기준과 후보의 압축 기록을 읽고 [구간 복원](../../../../examples/rendering/graphics/unpack.ts) 뒤 제출별 시간, 5회 요약, 독립 깊이와 선형 휘도를 대조한다. [판정기](../../../../examples/rendering/graphics/verdict.ts)는 보관된 표시 오차와 AB·BA 각 120개를 사용한다. 마지막 명령은 [영역별 시간](measurements/groups.ko.md)을 출력한다. 압축 자료는 프레임별 RGB 지문과 오차 통계까지 포함한다. 전체 화면 RGB 통계를 처음부터 다시 만들 때는 로컬의 전체 원본이 필요하다. [보관한 PNG](measurements/frames/index.html#taa)는 별도 [테스트](../../../../examples/rendering/graphics/screens.test.ts)로 검증한다.
+
+[비교 화면](measurements/report.html)은 원자료의 5회 p95, 각 후보와 기준의 화질 차이, 순서 대조를 보여 준다. `node --import tsx examples/rendering/graphics/report.ts`로 [표시용 데이터](measurements/report-data.js)가 보관한 측정과 일치하는지 확인한다. `--write`를 명시하면 이 파일만 다시 만든다.
 
 ### 최종 소스와 측정판 대조
 
