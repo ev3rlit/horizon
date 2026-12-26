@@ -1,6 +1,6 @@
 # Graphics v1 · 04 Persistent 실기 측정 조건
 
-[03 구현](implementation.ko.md) · [고정 입력](../../../../examples/rendering/graphics/route.ts) · [실행기](../../../../examples/rendering/graphics/run.ts) · [중단 조건](#stop)
+[03 구현](implementation.ko.md) · [소형 실기 결과](measurements/probes.ko.md) · [고정 입력](../../../../examples/rendering/graphics/route.ts) · [실행기](../../../../examples/rendering/graphics/run.ts) · [중단 조건](#stop)
 
 2026-12-27에 03의 마지막 커밋 `20e19c2d`를 출발점으로 삼았다. 테스트용 도로에서 1~4순위를 함께 실행한다. Passage와 5~7순위는 변경하지 않는다. 아래 판정과 마스크는 도로의 첫 GPU 실행 전에 정했다.
 
