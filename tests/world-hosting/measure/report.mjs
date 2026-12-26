@@ -11,7 +11,10 @@ export function spread(xs) {
   assert.equal(xs.length, plan.repeats)
   const min = Math.min(...xs),
     max = Math.max(...xs)
-  return { median: percentile(xs, 0.5), min, max, range: max - min }
+  const average = mean(xs)
+  // Population variance describes just the five observed runs. It is not a confidence interval.
+  const variance = mean(xs.map((x) => (x - average) ** 2))
+  return { median: percentile(xs, 0.5), min, max, range: max - min, variance }
 }
 const sum = (xs) => xs.reduce((a, b) => a + b, 0)
 const mean = (xs) => sum(xs) / xs.length

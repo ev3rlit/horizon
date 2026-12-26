@@ -11,7 +11,7 @@ test('the 95th percentile uses rank, and variation is the full five-run range', 
     ),
     19,
   )
-  assert.deepEqual(spread([5, 1, 4, 2, 2]), { median: 2, min: 1, max: 5, range: 4 })
+  assert.deepEqual(spread([5, 1, 4, 2, 2]), { median: 2, min: 1, max: 5, range: 4, variance: 2.16 })
   assert.throws(() => spread([1, 2, 3]))
   assert.throws(() => percentile([NaN], 0.95))
 })

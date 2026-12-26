@@ -27,7 +27,7 @@ export function verdict(group, baseline, a, b) {
   }
 }
 
-function compare(dir, group, number, roots) {
+export function compare(dir, group, number, roots = []) {
   const env = JSON.parse(readFileSync(join(dir, 'environment.json'), 'utf8'))
   assert.deepEqual(env.plan, plan)
   assert.ok(Object.hasOwn(plan.groups, group))
