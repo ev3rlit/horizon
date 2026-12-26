@@ -78,7 +78,7 @@ export async function session<T>(
       entry,
       async (page, { browser }) => {
         const call = channel(page)
-        const gpu = await call('open', api, limits.small)
+        const gpu = await call('open', { api, beforeFlush: driver.name === 'commands' }, limits.small)
         record({ browser: browser.version(), gpu })
         if (gpu.viewport[0] !== width || gpu.viewport[1] !== height) throw Error('Viewport mismatch')
         if (

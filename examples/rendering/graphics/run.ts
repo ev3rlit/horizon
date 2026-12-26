@@ -10,7 +10,7 @@ async function main() {
   const [step, api, height, mode] = process.argv.slice(2).filter((arg) => !arg.startsWith('--'))
   if (step === 'freeze') return freeze()
   if (api !== 'webgpu' && api !== 'webgl2') throw Error('Expected webgpu or webgl2')
-  if (driver.name === 'opengl' && api !== 'webgl2') throw Error('OpenGL is only for the GL backend')
+  if (driver.name !== 'default' && api !== 'webgl2') throw Error('Expected WebGL 2 for this profile')
   mkdirSync(folder, { recursive: true })
   try {
     await exclusive(async () => {

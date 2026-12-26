@@ -76,7 +76,7 @@ async function checkVisibility() {
 
 let prior = 0
 const operations = {
-  async open(api: Api) {
+  async open({ api, beforeFlush }: { api: Api; beforeFlush: boolean }) {
     if (!crossOriginIsolated || devicePixelRatio !== 1) throw Error('Clock isolation or DPR mismatch')
     device =
       api === 'webgpu'
@@ -89,7 +89,7 @@ const operations = {
       throw Error('Device lost: ' + reason)
     })
     void lost.catch(() => {})
-    clock = meter(device)
+    clock = meter(device, beforeFlush)
     return {
       adapter,
       features: device.capabilities.supports,

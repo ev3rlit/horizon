@@ -1,3 +1,4 @@
+import { timedSubmit } from './webgl'
 import type { Device, FrameTiming } from '@everlight/rendering/device'
 import type { WebGPUDevice } from '@everlight/rendering/webgpu'
 import type { WebGL2Device } from '@everlight/rendering/webgl2'
@@ -92,7 +93,7 @@ export function elapsedQuery(gl: WebGL2RenderingContext) {
 
 /** Wrap a single view on an otherwise idle device. Captures and inspection run after
  * finish and cannot contribute to submit, idle or GPU time. */
-export function meter(device: Hardware) {
+export function meter(device: Hardware, beforeFlush = false) {
   const { begin, writeBuffer, writeTexture } = device as Device
   const query = device.language === 'glsl' ? elapsedQuery(device.gpu) : null
   let previous: FrameTiming | null = null
@@ -107,7 +108,9 @@ export function meter(device: Hardware) {
     if (!submissions.length) query?.start()
     encoder.submit = () => {
       try {
-        submit.call(encoder)
+        if (beforeFlush && device.language === 'glsl' && query)
+          timedSubmit(device.gpu, query.stop, () => submit.call(encoder))
+        else submit.call(encoder)
         submissions.push(id)
       } finally {
         query?.stop()

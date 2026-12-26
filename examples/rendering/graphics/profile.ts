@@ -5,6 +5,8 @@ import { folder } from './freeze'
  * A different adapter profile must qualify from the first field sample. */
 export function profile(name: string | undefined) {
   if (name === undefined) return { name: 'default', path: folder, args: [] as string[] }
+  if (name === '--commands')
+    return { name: 'commands', path: join(folder, 'commands'), args: [] as string[] }
   if (name === '--gl')
     return {
       name: 'opengl',
