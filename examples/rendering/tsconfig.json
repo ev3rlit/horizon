@@ -4,6 +4,8 @@
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "paths": {
       "@everlight/rendering": ["../../packages/rendering/src/index.ts"],
+      "@everlight/rendering/device": ["../../packages/rendering/src/backend.ts"],
+      "@everlight/rendering/integration": ["../../packages/rendering/src/integration/index.ts"],
       "@everlight/rendering/features": ["../../packages/rendering/src/features/index.ts"],
       "@everlight/rendering/material": ["../../packages/rendering/src/features/material/index.ts"],
       "@everlight/rendering/host": ["../../packages/rendering/src/host/index.ts"],
