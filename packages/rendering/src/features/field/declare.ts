@@ -16,7 +16,7 @@ import {
 } from '../../ir/build'
 import { define, feature, type FeaturePart } from '../../ir/compose'
 import { fail } from '../../ir/fault'
-import { parameter } from '../../ir/feature'
+import { fieldRecordSchema, type FieldRecord } from '../../ir/field-record'
 import type {
   ColorFormat,
   Document,
@@ -66,17 +66,6 @@ export type FieldContract = Readonly<{
   /** Raise it when the field changes its meaning, so that what was derived from it is made again. */
   version?: number
 }>
-/** What the host finds in a document about a field. */
-export type FieldRecord = Readonly<{
-  program: FieldProgram
-  width: FieldWidth
-  range: readonly [number, number]
-  unit: string | null
-  space: SlotSpace
-  sampling: number
-  /** First and last sample of a baked field, world x and z, m. */
-  area: readonly [number, number, number, number] | null
-}>
 /** Name of the feature that declares a field. */
 export const fieldFeatureId = (id: Id): Id => `field.${id}`
 /** These slots answer heights relative to the camera, like all positions. Fields and the CPU use
@@ -124,7 +113,8 @@ function printProgram(program: FieldProgram, at: string, name: string) {
 }
 
 /** Makes the module that answers a slot with a field. */
-function fieldModule(id: Id, program: FieldProgram, contract: Omit<FieldRecord, 'program'>): Module {
+function fieldModule(id: Id, contract: FieldRecord): Module {
+  const { program } = contract
   const { range, space, sampling, width } = contract
   const name = identifier(id)
   const place = space === 'world' ? 'p' : 'vec3f(p.x, 0.0, p.y)'
@@ -134,6 +124,8 @@ function fieldModule(id: Id, program: FieldProgram, contract: Omit<FieldRecord, 
   return module(fieldFeatureId(id), {
     description: `Evaluates the field ${id}.`,
     fills: id,
+    field: contract,
+    fieldMeaning: meaningOf(id, contract),
     uses: printed.uses,
     ...(Object.keys(printed.uniforms).length && { uniforms: printed.uniforms }),
     code: [
@@ -160,7 +152,7 @@ function recordOf(id: Id, field: SpatialField, contract: FieldContract, area: Gr
       {},
       'validation',
     )
-  return {
+  return fieldRecordSchema.parse({
     program: lowerField(field),
     width: field.width,
     range,
@@ -172,15 +164,20 @@ function recordOf(id: Id, field: SpatialField, contract: FieldContract, area: Gr
       area.origin[0] + (area.columns - 1) * area.spacing,
       area.origin[1] + (area.rows - 1) * area.spacing,
     ],
-  }
+  })
 }
-const describedAs = (id: Id, { description, version = 1 }: FieldContract, record: FieldRecord) => ({
+const defaultUnit = (id: Id) =>
+  ['environment.moisture', 'environment.wetness', 'environment.snow'].includes(id)
+    ? 'normalized'
+    : 'unspecified'
+function meaningOf(id: Id, record: FieldRecord) {
+  const { width, space, unit, range } = record
+  return { quantity: id, width, space, unit: unit ?? defaultUnit(id), range }
+}
+const describedAs = (id: Id, { description, version = 1 }: FieldContract) => ({
   category: 'field',
   description: description ?? `The field ${id}.`,
   version,
-  parameters: {
-    declaration: parameter.text(JSON.stringify(record), 'The field as data. The host evaluates it.'),
-  },
 })
 
 /** Answers a slot such as `environment.moisture` with a field, for shaders and, through
@@ -197,9 +194,9 @@ export function declareField(
     fieldLibrary,
     feature(
       fieldFeatureId(id),
-      describedAs(id, contract, record),
+      describedAs(id, contract),
       ...(contract.slot ? [fieldSlot(id, { ...contract, width: made.width })] : []),
-      fieldModule(id, record.program, record),
+      fieldModule(id, record),
     ),
   )
 }
@@ -208,6 +205,7 @@ export function declareField(
 export function fieldSlot(
   id: Id,
   options: Readonly<{
+    range?: readonly [number, number]
     description?: string
     unit?: string
     space?: SlotSpace
@@ -222,6 +220,9 @@ export function fieldSlot(
     fallback: `return ${width === 1 ? literal(fallback) : `${typeOf(width)}(${literal(fallback)})`};`,
     space,
     ...(unit && { unit }),
+    ...(options.range && {
+      fieldMeaning: { quantity: id, width, space, unit: unit ?? defaultUnit(id), range: options.range },
+    }),
   })
 }
 
@@ -267,7 +268,7 @@ export function bakeField(
     fieldLibrary,
     feature(
       fieldFeatureId(id),
-      describedAs(id, contract, record),
+      describedAs(id, contract),
       ...(contract.slot ? [fieldSlot(id, { ...contract, width: made.width })] : []),
       texture(map, {
         description: `The field ${id}, one texel per sample.`,
@@ -307,6 +308,8 @@ export function bakeField(
       module(fieldFeatureId(id), {
         description: `Looks the field ${id} up.`,
         fills: id,
+        field: record,
+        fieldMeaning: meaningOf(id, record),
         uses: ['spatial.point', rasterModuleId(map)],
         code: [
           `${signatureOf(id, record.space, made.width)} {`,

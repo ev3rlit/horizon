@@ -17,8 +17,9 @@ function deepest(issue: z.core.$ZodIssue): { path: PropertyKey[]; message: strin
   return { path: [...issue.path, ...best.path], message: best.message }
 }
 
-const checked = new WeakSet<object>()
+const checks = new WeakMap<z.ZodType, WeakSet<object>>()
 function check<T extends object>(input: unknown, schema: z.ZodType<T>, what: string): T {
+  const checked = checks.get(schema) ?? new WeakSet<object>()
   if (typeof input === 'object' && input !== null && checked.has(input)) return input as T
   const parsed = schema.safeParse(input)
   if (!parsed.success) {
@@ -36,6 +37,7 @@ function check<T extends object>(input: unknown, schema: z.ZodType<T>, what: str
   }
   const data = freeze(parsed.data)
   checked.add(data)
+  checks.set(schema, checked)
   return data
 }
 

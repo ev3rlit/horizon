@@ -40,3 +40,5 @@ export {
   type RasterFilter,
   type Region,
 } from './raster'
+
+export { sourceField } from './source'

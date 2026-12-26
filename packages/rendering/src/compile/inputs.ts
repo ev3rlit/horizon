@@ -1,5 +1,8 @@
-import type { FaultPath } from '../ir/fault'
-import type { Id, Plan, Uniforms } from '../ir/types'
+import { fail, type FaultPath } from '../ir/fault'
+import { shapeOf } from '../shader/layout'
+import type { RenderPorts } from '../ir/semantics'
+import type { RenderingSource } from '../ir/source'
+import type { Id, Plan, Uniforms, ValueType } from '../ir/types'
 import { modulesOf, rangeInput } from './facts'
 import { select } from './select'
 
@@ -9,6 +12,7 @@ export type InputUse = Readonly<{
   path: FaultPath
   /** Who asks, in words: `the pass fog.march of volume.fog`. */
   by: string
+  uniformType?: ValueType
   owner: Readonly<{
     feature?: Id
     pass?: Id
@@ -37,11 +41,15 @@ export function inputUses(plan: Plan): readonly InputUse[] {
     by: string,
     owner: InputUse['owner'],
   ) => {
-    for (const [uniform, { value }] of Object.entries(all ?? {}))
-      search(value, [...path, 'uniforms', uniform, 'value'], `the uniform ${uniform} of ${by}`, {
-        ...owner,
-        uniform,
-      })
+    for (const [uniform, { value, type }] of Object.entries(all ?? {}))
+      if (typeof value === 'object' && 'kind' in value && value.kind === 'input')
+        note({
+          id: value.id,
+          path: [...path, 'uniforms', uniform, 'value'],
+          by: `the uniform ${uniform} of ${by}`,
+          owner: { ...owner, uniform },
+          uniformType: type,
+        })
   }
   for (const planned of plan.passes) {
     const { pass, feature } = planned
@@ -92,4 +100,41 @@ const materialPath = ({ document }: Plan, module: Id): FaultPath => {
   const material = document.materials.findIndex((item) => item.modules.some(({ id }) => id === module))
   const place = document.materials[material].modules.findIndex(({ id }) => id === module)
   return ['materials', material, 'modules', place]
+}
+
+/** Checks registered input widths against the actual consumers of the selected graph, including cached plans. */
+export function checkInputUses(plan: Plan, bindings: RenderingSource['bindings'], ports: RenderPorts) {
+  const edges = new Map(bindings.map((edge, index) => [edge.target, { edge, index }]))
+  for (const use of inputUses(plan)) {
+    const binding = edges.get(use.id)
+    if (!binding) continue
+    const { edge, index } = binding
+    const { owner } = use
+    const consumer = ports.inputs[edge.target]
+    const context = {
+      source: edge.source,
+      target: edge.target,
+      consumer: use.path,
+      feature: owner.feature,
+    }
+    const path = ['bindings', index, 'target']
+    if (edge.kind !== 'input') fail('inputKind', path, 'A raster cannot supply a numeric input', context)
+    if (!use.uniformType) continue
+    const { rows, columns } = shapeOf(use.uniformType)
+    if (rows * columns !== consumer.components.length)
+      fail('width', path, 'The port and shader expect different component counts', {
+        ...context,
+        expected: rows * columns,
+        actual: consumer.components.length,
+      })
+    const lever = plan.levers.find(
+      ({ controls }) =>
+        controls.kind === 'uniform' && controls.pass === owner.pass && controls.name === owner.uniform,
+    )
+    if (lever)
+      fail('inputConflict', path, 'A bound uniform cannot also be controlled by a quality lever', {
+        ...context,
+        lever: lever.id,
+      })
+  }
 }

@@ -72,7 +72,9 @@ export function select(document: Document, capabilities: Capabilities): Selectio
     features.add(feature.id)
     const rejected: { implementation: string; missing: string[] }[] = []
     const index = feature.implementations.findIndex((item) => {
-      const missing = needsOf(item).filter((need) => !supported.has(need))
+      const missing = [...new Set([...(feature.commonNeeds ?? []), ...needsOf(item)])].filter(
+        (need) => !supported.has(need),
+      )
       if (missing.length) rejected.push({ implementation: item.id, missing })
       return !missing.length
     })

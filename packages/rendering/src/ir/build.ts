@@ -168,8 +168,13 @@ export function wgsl(parts: TemplateStringsArray, ...values: readonly (string | 
     if (typeof value === 'number' && !Number.isFinite(value))
       fail('wgsl', [i], 'WGSL has no literal for this number', { value: String(value) }, 'validation')
     // Continuation lines of an inserted fragment take the indentation of the insertion point.
-    const indent = /(?:^|\n)([ \t]*)[^\n]*$/.exec(text)?.[1] ?? ''
-    text += String(value).replaceAll('\n', `\n${indent}`) + parts[i + 1]
+    let fragment = String(value)
+    if (fragment.includes('\n')) {
+      const line = text.slice(text.lastIndexOf('\n') + 1)
+      const indent = /^[ \t]*/.exec(line)![0]
+      fragment = fragment.replaceAll('\n', `\n${indent}`)
+    }
+    text += fragment + parts[i + 1]
   })
   const lines = text
     .replace(/^[ \t]*\n/, '')

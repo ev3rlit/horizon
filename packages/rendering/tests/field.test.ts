@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { convert, kelvin, measureResult } from '../../engine/src/units/index'
+import { library } from '../src/engine'
 import {
   changedRegion,
   createRaster,
@@ -19,6 +21,7 @@ import {
   rasterizeField,
   resampleRaster,
   sampleRaster,
+  sourceField,
   type FieldLike,
   type FieldSampler,
   type Raster,
@@ -27,6 +30,8 @@ import {
 import { sceneHost, type HostContext, type HostModule } from '../src/host'
 import {
   define,
+  expandSource,
+  sourceFeature,
   f32,
   feature,
   input,
@@ -291,8 +296,8 @@ async function ask(
   const { view } = setup({ modules: [sceneHost(), probe, ...more] })
   const main = await view({ document: define('asked', environmentSlots(), ...parts, look) })
   return {
-    ask() {
-      run(main)
+    ask(frame = 0) {
+      run(main, 1, frame)
       assert.ok(context)
       return answers
     },
@@ -335,4 +340,122 @@ test('The host evaluates the field that fills a slot, and its fallback without o
   near(edited.own!.at(6.5, 0, 0) as number, 7.75, 1e-5)
   assert.notEqual(edited.own!.version, first.own!.version)
   assert.equal(edited['environment.temperature']!.version, temperature.version)
+})
+
+const fieldCalls = library({ 'field@1': sourceField, 'environment@1': sourceFeature(environmentSlots) })
+const authored = (...compose: unknown[]) =>
+  expandSource(
+    JSON.stringify({
+      kind: 'rendering.source',
+      version: 1,
+      id: 'fields',
+      program: { version: 1, compose },
+    }),
+    fieldCalls,
+  )
+const fieldCall = (
+  id: string,
+  field: FieldLike,
+  contract: Parameters<typeof sourceField>[0]['contract'] = { slot: true, range: [0, 1] },
+) => fieldCalls.use('field@1', { operatorVersion: 1, id, field, contract })
+
+test('Editing a procedural source regenerates the host program and the shader together', async () => {
+  for (const value of [0.2, 0.8]) {
+    const result = authored(
+      fieldCall('mud', fields.constant(value)),
+      fieldCall('wet', fields.slot('mud')),
+    )
+    assert.ok(result.ok)
+    const document = parseDocument(serializeDocument(result.value.document))
+    const mud = document.features.find((f) => f.id === 'field.mud')!
+    const module = mud.implementations[0].modules![0]
+    assert.ok(!mud.parameters.declaration)
+    assert.deepEqual(module.field?.program.steps[0].values, [value])
+    assert.ok(module.code.includes(String(value)), module.code)
+    const probe = await ask(['wet', 'mud'], [document])
+    for (const item of Object.values(probe.ask())) assert.equal(item!.at(1e7, 0, -1e7), value)
+  }
+})
+
+test('Temperature source requires the slot unit and an explicit conversion', async () => {
+  const env = fieldCalls.use('environment@1', {})
+  const id = 'environment.temperature'
+  const wrong = authored(env, fieldCall(id, 280, { unit: 'K', range: [200, 300] }))
+  assert.equal(wrong.ok, false)
+  assert.equal(wrong.error.code, 'unit.mismatch')
+  assert.deepEqual(wrong.error.path, ['program', 'compose', 1, 'options'])
+  assert.deepEqual(wrong.error.cause?.path, ['slots', id, 'unit'])
+  const converted = measureResult(convert(kelvin(280), 'degC'))
+  assert.ok(converted.ok)
+  const good = authored(
+    env,
+    fieldCall(id, converted.value.value, { unit: converted.value.unit, range: [-40, 50] }),
+  )
+  assert.ok(good.ok)
+  const document = define(
+    'converted',
+    ...good.value.document.features.filter((f) => f.id !== 'environment.slots'),
+  )
+  const probe = await ask([id], [document])
+  near(probe.ask()[id]!.at(0, 0, 0) as number, 6.85, 1e-12)
+  assert.equal(authored(env, fieldCall('environment.moisture', 0.8, { range: [0, 2] })).ok, false)
+})
+
+test('An edited field rejects forged operators, arguments, lattices, locations and cycles before sampling', () => {
+  const tree = fields.add(1, fields.noise({ size: 10, seed: 7 }))
+  for (const invalid of [
+    { ...tree, op: 'unknown' },
+    { ...tree, width: 2 },
+    { ...tree, space: 'volume' },
+    { ...tree, args: [] },
+    { ...tree.args[1], values: {} },
+    { ...tree, values: 4 },
+  ]) {
+    const result = authored({
+      use: 'field@1',
+      options: {
+        id: 'mud',
+        operatorVersion: 1,
+        field: invalid,
+        contract: { slot: true, range: [0, 1] },
+      },
+    })
+    assert.equal(result.ok, false)
+    assert.deepEqual(result.error.path.slice(0, 4), ['program', 'compose', 0, 'options'])
+  }
+  const call = fieldCall('mud', 1)
+  assert.equal(authored({ ...call, options: { ...call.options, operatorVersion: 2 } }).ok, false)
+  assert.equal(
+    authored(fieldCall('mud', fields.altitude(), { space: 'world-xz', slot: true, range: [0, 1] })).ok,
+    false,
+  )
+  const loop = authored(fieldCall('a', fields.slot('b')), fieldCall('b', fields.slot('a')))
+  assert.equal(loop.ok, false)
+  assert.equal(loop.error.code, 'render.fieldCycle')
+})
+
+test('Seeded authored fields preserve precision, input revisions and clamping at large coordinates', async () => {
+  let tide = 0.2
+  const noise = fields.noise({ size: 87, turn: 2, seed: 7 })
+  const wave = fields.add(noise, fields.input('sea.tide'), fields.time())
+  const result = authored(fieldCall('wave', wave))
+  assert.ok(result.ok)
+  const probe = await ask(
+    ['wave'],
+    [result.value.document],
+    [{ id: 'sea', inputs: { 'sea.tide': () => tide } }],
+  )
+  const [x, z] = [1e8 + 3, -1e8 + 2]
+  const base = evaluateField(noise)(x, 0, z) as number
+  const before = probe.ask().wave!
+  const clock = before.at(x, 0, z) as number
+  near(clock, Math.min(1, Math.max(0, base + tide)), 1e-12)
+  const timed = probe.ask(15).wave!
+  near(timed.at(x, 0, z) as number, Math.min(1, Math.max(0, base + tide + 0.25)), 1e-12)
+  assert.notEqual(timed.version, before.version)
+  tide = 10
+  const after = probe.ask().wave!
+  assert.notEqual(before.version, after.version)
+  assert.equal(after.at(x, 0, z), 1)
+  assert.equal(before.at(x, 0, z), clock)
 })

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { violation } from './parameters'
+import { fieldRecordSchema, type FieldRecord } from './field-record'
 import type * as ir from './types'
 
 const id = z
@@ -7,6 +8,28 @@ const id = z
   .max(128)
   .regex(/^[A-Za-z][A-Za-z0-9_-]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)*$/)
   .describe('Dotted lower-camel name such as scene.depth')
+export const idSchema = id
+const channels = z
+  .array(
+    z
+      .strictObject({
+        quantity: id,
+        encoding: id,
+        space: id,
+      })
+      .readonly(),
+  )
+  .min(1)
+  .readonly()
+const fieldMeaning = z
+  .strictObject({
+    quantity: id,
+    unit: z.string().min(1),
+    width: z.int().min(1).max(4),
+    space: z.enum(['world', 'world-xz']),
+    range: z.tuple([z.number(), z.number()]).readonly(),
+  })
+  .readonly()
 const name = z
   .string()
   .max(64)
@@ -111,6 +134,7 @@ export const textureSchema = z
     lifetime: lifetimeSchema,
     stages: z.array(name).min(1).readonly().optional(),
     meaning: z.string().optional(),
+    channels: channels.optional(),
   })
   .readonly()
 export const bufferSchema = z
@@ -127,6 +151,7 @@ export const bufferSchema = z
     lifetime: lifetimeSchema,
     usage: list(z.enum(['vertex', 'index', 'indirect', 'storage'])).optional(),
     meaning: z.string().optional(),
+    channels: channels.optional(),
   })
   .readonly()
 export const resourceSchema = z.discriminatedUnion('kind', [textureSchema, bufferSchema])
@@ -193,11 +218,14 @@ export const moduleSchema = z
     samplers: samplers.optional(),
     needs: list(capabilitySchema).optional(),
     fills: id.optional(),
+    field: fieldRecordSchema.optional(),
+    fieldMeaning: fieldMeaning.optional(),
   })
   .readonly()
 export const slotSchema = z
   .strictObject({
     kind: z.literal('slot'),
+    fieldMeaning: fieldMeaning.optional(),
     id,
     description: z.string(),
     signature: z.string().regex(/^\s*fn\s+[A-Za-z_]\w*\s*\(/),
@@ -377,6 +405,7 @@ export const featureSchema = z
     category: z.string().min(1),
     description: z.string(),
     parameters: record(parameterSchema),
+    commonNeeds: list(capabilitySchema).optional(),
     implementations: z.array(implementationSchema).min(1).readonly(),
     edits: list(editSchema).optional(),
   })
@@ -443,7 +472,8 @@ export const capabilitiesSchema = z
 
 // A schema that drifts from its type fails to compile here. Mutual assignability would miss
 // an optional field that only one side has, so both sides are flattened and compared.
-type Flat<T> = T extends object ? { [K in keyof T]: Flat<T[K]> } : T
+// FieldRecord is derived from the schema itself. Its recursive JSON values have no finite flattening.
+type Flat<T> = T extends FieldRecord ? T : T extends object ? { [K in keyof T]: Flat<T[K]> } : T
 type Equal<A, B> =
   (<T>() => T extends Flat<A> ? 1 : 2) extends <T>() => T extends Flat<B> ? 1 : 2 ? true : false
 const equal = <A, S extends z.ZodType>(_: Equal<A, z.output<S>> & Equal<A, z.input<S>>) => undefined

@@ -52,6 +52,7 @@ export type FeatureDefinition<P extends Parameters = Parameters> = ((options?: O
     category: string
     description: string
     parameters: P
+    needs?: readonly Capability[]
     build: (options: Resolved<P>) => Change<FeaturePart>
   }>
 
@@ -64,12 +65,13 @@ export function defineFeature<const P extends Parameters>(
     Readonly<{ id: Id; parameters: P; build: (options: Resolved<P>) => Change<FeaturePart> }>,
 ): FeatureDefinition<P> {
   const { build, ...rest } = definition
+  freeze(rest)
   const create = (options: Options<P> = {}): Feature => {
-    const parameters = resolve(definition.id, definition.parameters, options)
+    const parameters = resolve(rest.id, rest.parameters, options)
     const values = Object.fromEntries(
       Object.entries(parameters).map(([key, item]) => [key, item.value]),
     ) as Resolved<P>
-    const made = feature(definition.id, { ...rest, parameters }, build(freeze(values)))
+    const made = feature(rest.id, { ...rest, parameters }, build(freeze(values)))
     definitions.set(made, result as unknown as FeatureDefinition)
     return made
   }
@@ -79,7 +81,8 @@ export function defineFeature<const P extends Parameters>(
     version,
     category,
     description,
-    parameters: freeze(definition.parameters),
+    ...(definition.needs && { needs: definition.needs }),
+    parameters: definition.parameters,
     build,
   }
   // `name` and `length` belong to functions, so the contract is attached explicitly.
@@ -102,9 +105,9 @@ export function withParameters(
 export function withParameters(target: object, options: object): unknown {
   const values = options as Readonly<Record<string, Parameter['value']>>
   if (typeof target === 'function') {
-    const { id, version, category, description, build, ...known } = target as FeatureDefinition
-    const parameters = resolve(id, known.parameters, values)
-    return defineFeature({ id, version, category, description, parameters, build })
+    const definition = target as FeatureDefinition
+    const parameters = resolve(definition.id, definition.parameters, values)
+    return defineFeature({ ...definition, parameters })
   }
   return rebuild(target as Feature, values)
 }

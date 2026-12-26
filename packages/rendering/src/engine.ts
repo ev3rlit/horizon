@@ -8,3 +8,13 @@ export {
   type EngineIssue,
   type Result,
 } from '../../engine/src/result'
+export { library } from '../../engine/src/composition/library'
+export { declarationReader } from '../../engine/src/authoring'
+export { defineFeature as defineCall } from '../../engine/src/composition/dsl'
+export { checkConnection } from '../../engine/src/composition/ports'
+export { portSchema } from '../../engine/src/composition/schema'
+export { checkTree } from '../../engine/src/declarations'
+export type { FieldPlan } from '../../engine/src/field/index'
+export type { WorldCommit } from '../../engine/src/worlds/execution'
+export type { Scope, Stamp, ExecutionRequest, ExecutionSession } from '../../engine/src/execution/types'
+export { compileExecution, type Report, type Ticket } from '../../engine/src/execution/index'

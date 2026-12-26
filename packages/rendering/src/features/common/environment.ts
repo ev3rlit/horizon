@@ -41,6 +41,13 @@ export const environmentSlots = defineFeature({
       fallback: 'return environment_even_wind();',
       space: 'world',
       unit: 'm/s',
+      fieldMeaning: {
+        quantity: 'environment.wind',
+        width: 3,
+        space: 'world',
+        unit: 'm/s',
+        range: [-Number.MAX_VALUE, Number.MAX_VALUE],
+      },
     }),
     ...Object.entries(fields).map(([name, [description, unit]]) =>
       slot(`environment.${name}`, {
@@ -50,6 +57,13 @@ export const environmentSlots = defineFeature({
         fallback: `return environment_even_${name}();`,
         space: 'world',
         ...(unit && { unit }),
+        fieldMeaning: {
+          quantity: 'environment.' + name,
+          width: 1,
+          space: 'world' as const,
+          unit: name === 'temperature' ? 'degC' : 'normalized',
+          range: name === 'temperature' ? ([-273.15, Number.MAX_VALUE] as const) : ([0, 1] as const),
+        },
       }),
     ),
   ],

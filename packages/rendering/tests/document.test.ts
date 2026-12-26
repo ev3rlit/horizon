@@ -169,6 +169,12 @@ test('Shader text loses its indentation and keeps that of what is inserted', () 
   assert.equal(fault(() => wgsl`${NaN}`, 'wgsl').context.value, 'NaN')
 })
 
+test('WGSL continuations use the current line, including indentation introduced by a fragment', () => {
+  const fragment = 'a\n  b'
+  assert.equal(wgsl`\tfoo ${fragment}${2}${'c\nd'}\nend`, '\tfoo a\n\t  b2c\n\t  d\nend')
+  assert.equal(wgsl`${'a\nb'}\n  ${'c\n\nd'}`, 'a\nb\n  c\n\n  d')
+})
+
 test('The schema accepts exactly the array types a uniform can have', () => {
   for (const type of ['array<vec4f,4>', 'array<mat4x4f,1>', 'mat3x3f'])
     assert(valueTypeSchema.safeParse(type).success, type)

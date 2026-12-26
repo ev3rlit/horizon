@@ -1,9 +1,11 @@
 import type { HostContext, HostModule } from '../../host/types'
 import { fail } from '../../ir/fault'
-import type { ColorFormat, Feature, Id, Slot } from '../../ir/types'
+import type { ColorFormat, Feature, Id, Plan, Slot } from '../../ir/types'
 import { hashText } from '../../shader/hash'
 import { toHalf } from '../common/half'
-import { fieldFeatureId, splitGrid, type FieldRecord } from './declare'
+import { fieldFeatureId, splitGrid } from './declare'
+import { fieldRecordSchema, type FieldRecord } from '../../ir/field-record'
+import { canonical } from '../../ir/data'
 import { runProgram } from './evaluate'
 import type { FieldEnvironment, FieldPlace, FieldValue } from './node'
 import { rasterModuleId } from './operators'
@@ -158,7 +160,7 @@ const records = new WeakMap<Feature, FieldRecord>()
 const recordOf = (feature: Feature): FieldRecord => {
   const known = records.get(feature)
   if (known) return known
-  const made = JSON.parse(String(feature.parameters.declaration.value)) as FieldRecord
+  const made = fieldRecordSchema.parse(JSON.parse(String(feature.parameters.declaration.value)))
   records.set(feature, made)
   return made
 }
@@ -179,20 +181,40 @@ function constantOf(slot: Slot): FieldValue | null {
   return size ? new Array<number>(Number(size)).fill(Number(value)) : Number(value)
 }
 
+type SelectedFields = {
+  slots: Map<Id, Slot>
+  owners: Map<Id, { feature: Feature; field?: FieldRecord }>
+}
+const selected = new WeakMap<Plan, SelectedFields>()
+const fingerprints = new WeakMap<FieldRecord, string>()
+function selectedFields(plan: Plan) {
+  const known = selected.get(plan)
+  if (known) return known
+  const result: SelectedFields = { slots: new Map(), owners: new Map() }
+  for (const [i, feature] of plan.document.features.entries()) {
+    const impl = feature.implementations.find((item) => item.id === plan.selected[i].implementation)!
+    for (const slot of impl.slots ?? []) result.slots.set(slot.id, slot)
+    for (const { fills, field } of impl.modules ?? [])
+      if (fills) result.owners.set(fills, { feature, field })
+  }
+  selected.set(plan, result)
+  return result
+}
+
 /** Finds the field that answers a slot in the document of a view, for host modules that place or
  * move things. Null means that only shaders know the values: the slot is missing, or something
  * other than `declareField` and `bakeField` fills it. Ask again in every frame. */
 export function hostField(context: HostContext, id: Id): FieldSampler | null {
-  const { plan } = context
-  const found = plan.document.features.find((item) => item.id === fieldFeatureId(id))
-  if (!found?.parameters.declaration) {
-    const slot = plan.document.features
-      .flatMap((item) => item.implementations.flatMap(({ slots = [] }) => slots))
-      .find((item) => item.id === id)
-    const filled = plan.document.features.some((item) =>
-      item.implementations.some(({ modules = [] }) => modules.some(({ fills }) => fills === id)),
-    )
-    if (!slot || filled) return null
+  return sampleField(context, id, new Set())
+}
+function sampleField(context: HostContext, id: Id, visiting: Set<Id>): FieldSampler | null {
+  if (visiting.has(id)) fail('fieldCycle', ['slots', id], 'A field reads itself', { id }, 'runtime')
+  const { owners, slots } = selectedFields(context.plan)
+  const owner = owners.get(id)
+  const found = owner?.feature
+  if (!found || (!owner?.field && !(found.id === fieldFeatureId(id) && found.parameters.declaration))) {
+    const slot = slots.get(id)
+    if (!slot || owner) return null
     const value = Object.hasOwn(even, id) ? (context.input(even[id]) as FieldValue) : constantOf(slot)
     if (value === null) return null
     const numbers = typeof value === 'number' ? [value] : value
@@ -204,12 +226,16 @@ export function hostField(context: HostContext, id: Id): FieldSampler | null {
       version: `even ${numbers.join(' ')}`,
     }
   }
-  const record = recordOf(found)
-  const versions = [`${found.version} ${hashText(String(found.parameters.declaration.value))}`]
+  visiting.add(id)
+  const record = owner?.field ?? recordOf(found)
+  const fingerprint = fingerprints.get(record) ?? hashText(canonical(record))
+  fingerprints.set(record, fingerprint)
+  const versions = [`${found.version} ${fingerprint}`]
   let known = true
   const environment: FieldEnvironment = {
     input: (name) => {
-      const value = context.input(name) as FieldValue
+      const input = context.input(name) as FieldValue
+      const value = typeof input === 'number' ? input : Array.from(input)
       versions.push(String(value))
       return value
     },
@@ -218,7 +244,7 @@ export function hostField(context: HostContext, id: Id): FieldSampler | null {
       return hostRaster(context, name)
     },
     slot: (name) => {
-      const sampler = hostField(context, name)
+      const sampler = sampleField(context, name, visiting)
       if (!sampler) {
         known = false
         return () => 0
@@ -228,6 +254,7 @@ export function hostField(context: HostContext, id: Id): FieldSampler | null {
     },
   }
   const run = runProgram(record.program, environment)
+  visiting.delete(id)
   if (!known) return null
   const { area, range, sampling } = record
   const cut = (value: number) => Math.min(Math.max(value, range[0]), range[1])

@@ -328,7 +328,7 @@ export type FeatureOptions = Readonly<{
   description: string
   version?: number
   parameters?: Readonly<Record<string, Parameter>>
-  /** Needs of the parts that are given without an implementation. */
+  /** Capabilities shared by every implementation, including later extensions. */
   needs?: readonly Capability[]
 }>
 
@@ -368,6 +368,7 @@ export function feature(
     category: options.category,
     description: options.description,
     parameters: options.parameters ?? {},
+    ...(implementations.some((item) => item.needs?.length) && { commonNeeds: options.needs ?? [] }),
     implementations,
   })
 }
@@ -412,10 +413,21 @@ export function extend(base: Feature, ...parts: readonly Change<FeaturePart | Wi
         for (const change of flat(changes)) contents.apply(change, `${from}.${id}`)
       })
     } else if (isImplementation(inner)) {
-      if (isOverride(part)) variants.replace(inner, from)
+      if (base.commonNeeds === undefined && base.implementations.some((item) => item.needs?.length))
+        fail(
+          'definition',
+          [base.id, 'commonNeeds'],
+          'Re-expand the source to distinguish common and per-implementation capabilities',
+          {},
+          'validation',
+        )
+      const next = base.commonNeeds?.length
+        ? { ...inner, needs: [...new Set([...base.commonNeeds, ...(inner.needs ?? [])])] }
+        : inner
+      if (isOverride(part)) variants.replace(next, from)
       else {
-        variants.add(inner, from)
-        added.push(inner)
+        variants.add(next, from)
+        added.push(next)
       }
     } else if (isRemove(part) && removesVariant(part)) variants.remove(part.id, from)
     else {
@@ -439,6 +451,9 @@ export function extend(base: Feature, ...parts: readonly Change<FeaturePart | Wi
   const all = [...variants.items.values()]
   return freeze({
     ...base,
+    ...(!base.commonNeeds &&
+      !base.implementations.some((item) => item.needs?.length) &&
+      all.some((item) => item.needs?.length) && { commonNeeds: [] }),
     implementations: [
       ...all.filter((item) => first.has(item.id)),
       ...all.filter((item) => !first.has(item.id)),

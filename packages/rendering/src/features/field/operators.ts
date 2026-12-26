@@ -72,7 +72,9 @@ registerOperator({
   print: ({ values }) => `u.${inputName((values as { id: Id }).id)}`,
   run: ({ values, environment }) => {
     const { id } = values as { id: Id }
-    return () => environment.input(id)
+    // Pin the input before the sampler publishes its version, as for raster and slot reads.
+    const value = environment.input(id)
+    return () => value
   },
   uniforms: (values) => {
     const { id, width } = values as { id: Id; width: number }

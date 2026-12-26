@@ -28,3 +28,14 @@ export {
 } from './ir/feature'
 export * from './compile'
 export type * from './ir/types'
+export * from './ir/source'
+export {
+  bindingSchema,
+  checkBindings,
+  checkRenderConnection,
+  checkRenderValue,
+  renderPortSchema,
+  validateSourceContracts,
+  type RenderPort,
+  type RenderPorts,
+} from './ir/semantics'

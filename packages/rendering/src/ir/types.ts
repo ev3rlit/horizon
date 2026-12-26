@@ -81,6 +81,16 @@ export type Lifetime =
    * a world or of all views, the host pass may belong to the document of another view. */
   | Readonly<{ kind: 'external'; scope: 'view' | 'world' | 'shared' }>
 
+/** Typed channel meanings in storage order. Descriptive text is independent. */
+export type Channel = Readonly<{ quantity: Id; encoding: Id; space: Id }>
+/** A field's result and the domain of its query position. */
+export type FieldMeaning = Readonly<{
+  quantity: Id
+  unit: string
+  width: number
+  space: 'world' | 'world-xz'
+  range: readonly [number, number]
+}>
 export type Texture = Readonly<{
   kind: 'texture'
   id: Id
@@ -95,6 +105,7 @@ export type Texture = Readonly<{
   stages?: readonly string[]
   /** What a texel means, e.g. `scene-linear radiance`, `reversed depth`, `m/s`. */
   meaning?: string
+  channels?: readonly Channel[]
 }>
 
 export type BufferField = Readonly<{ name: string; type: ValueType }>
@@ -109,6 +120,7 @@ export type Buffer = Readonly<{
   lifetime: Lifetime
   usage?: readonly ('vertex' | 'index' | 'indirect' | 'storage')[]
   meaning?: string
+  channels?: readonly Channel[]
 }>
 export type Resource = Texture | Buffer
 
@@ -203,12 +215,16 @@ export type Module = Readonly<{
   needs?: readonly Capability[]
   /** Fills this slot instead of its fallback. */
   fills?: Id
+  /** The CPU counterpart of this field, lowered from the same expression as the module. */
+  field?: import('./field-record').FieldRecord
+  fieldMeaning?: FieldMeaning
 }>
 
 /** A function that some module supplies and others call without knowing which one.
  * Environment fields are slots: `terrain.height`, `environment.wind`. */
 export type Slot = Readonly<{
   kind: 'slot'
+  fieldMeaning?: FieldMeaning
   id: Id
   description: string
   /** `fn terrain_height(p: vec2f) -> f32` */
@@ -417,6 +433,8 @@ export type Feature = Readonly<{
   category: string
   description: string
   parameters: Readonly<Record<string, Parameter>>
+  /** Explicitly common requirements. Missing on older expanded data. */
+  commonNeeds?: readonly Capability[]
   /** In order of preference. The first one whose needs are met is used. */
   implementations: readonly Implementation[]
   /** How `extend` derived this feature. It never changes the plan. */
