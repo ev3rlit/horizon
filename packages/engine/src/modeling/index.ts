@@ -38,3 +38,4 @@ export {
 export { validateSolid } from './quality.js'
 export * from './selection.js'
 export * from './evaluate.js'
+export * from './artifact.js'

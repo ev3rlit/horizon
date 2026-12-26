@@ -117,6 +117,16 @@ export async function loadGltf(
   data: ArrayBuffer | Uint8Array | string,
   options: GltfOptions = {},
 ): Promise<GltfParts> {
+  return readGltf(data, options)
+}
+
+/** Optional source correspondence for modeling. Flat normals duplicate display vertices. */
+export type PrimitiveSource = Readonly<{ id: string; original?: Uint32Array }>
+export async function readGltf(
+  data: ArrayBuffer | Uint8Array | string,
+  options: GltfOptions,
+  sources?: Map<string, PrimitiveSource>,
+): Promise<GltfParts> {
   const { gltf, binary } = parse(data)
   const prefix = options.prefix ?? 'gltf'
   const notes = check(gltf)
@@ -154,7 +164,10 @@ export async function loadGltf(
     const list = source.primitives.map((primitive, i) => {
       const path = ['meshes', index, 'primitives', i]
       if (primitive.targets?.length) notes.add('Morph targets are not loaded; the base shape is used.')
-      const mesh = readPrimitive(`${prefix}/mesh/${index}/${i}`, primitive, path, read)
+      for (const name of Object.keys(primitive.attributes))
+        if (!['POSITION', 'NORMAL', 'TANGENT', 'TEXCOORD_0', 'COLOR_0'].includes(name))
+          notes.add(`Vertex attribute ${name} is not loaded.`)
+      const mesh = readPrimitive(`${prefix}/mesh/${index}/${i}`, primitive, path, read, sources)
       const surface = surfaceOf(primitive.material, [...path, 'material'])
       const material = primitive.material === undefined ? {} : gltf.materials![primitive.material]
       checkCoordinates(material, primitive, path)
@@ -183,7 +196,8 @@ export async function loadGltf(
         // Uneven scale under a rotation shears, which an instance cannot hold. Such a mesh is
         // baked instead, and it keeps its exact shape.
         const parts = decompose(world)
-        const baked = parts ? mesh : bake(mesh, world, `${mesh.id}@${index}`)
+        const baked = parts ? mesh : bakeLinear(mesh, world, `${mesh.id}@${index}`)
+        if (!parts && sources) sources.set(baked.id, sources.get(mesh.id)!)
         if (!used.has(baked.id)) meshes.push(baked)
         used.add(baked.id)
         const position = [world[12], world[13], world[14]] as const
@@ -425,7 +439,13 @@ function accessorReader(gltf: Gltf, buffers: readonly Uint8Array[]): Read {
   }
 }
 
-function readPrimitive(id: string, primitive: Primitive, path: (string | number)[], read: Read): Mesh {
+function readPrimitive(
+  id: string,
+  primitive: Primitive,
+  path: (string | number)[],
+  read: Read,
+  sources?: Map<string, PrimitiveSource>,
+): Mesh {
   const mode = primitive.mode ?? 4
   if (mode < 4 || mode > 6)
     throw fault('gltfMode', [...path, 'mode'], 'Points and lines are not supported.', { mode })
@@ -439,6 +459,7 @@ function readPrimitive(id: string, primitive: Primitive, path: (string | number)
       ? Uint32Array.from({ length: count }, (_, i) => i)
       : Uint32Array.from(read(primitive.indices, ['SCALAR'], path))
   const indices = triangles(list, mode)
+  sources?.set(id, { id, original: NORMAL === undefined ? indices : undefined })
   const uvs = TEXCOORD_0 === undefined ? undefined : Float32Array.from(read(TEXCOORD_0, ['VEC2'], path))
   const colors = COLOR_0 === undefined ? undefined : read(COLOR_0, ['VEC3', 'VEC4'], path)
   const mesh = {
@@ -505,7 +526,7 @@ function unshare(mesh: Omit<Mesh, 'normals'>): Mesh {
   }
 }
 /** Applies the linear part of a matrix to a mesh, including its winding when it mirrors. */
-function bake(mesh: Mesh, m: Matrix, id: string): Mesh {
+export function bakeLinear(mesh: Mesh, m: Matrix, id: string): Mesh {
   const [x, y, z] = [0, 4, 8].map((i): Vec3 => [m[i], m[i + 1], m[i + 2]])
   const volume = dot(cross(x, y), z)
   const sign = volume < 0 ? -1 : 1

@@ -7,6 +7,7 @@ import { createSceneState, pbrMaps, type ScenePlan, type SceneReader } from '../
 import { compileProjection, type Projection } from '../../engine/src/projection'
 import { attempt, EngineFault, issue, type SourcePath } from '../../engine/src/result'
 import { modelGeometry } from './modeling'
+export { modelScene } from './modeling'
 import { createCamera, applyProjection, type ViewCamera } from './camera'
 import { linkPrograms, type GLSLProgram } from './scene-shader'
 export type { GLSLProgram } from './scene-shader'

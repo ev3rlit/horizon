@@ -1,0 +1,157 @@
+import { attempt, type Result } from '../result.js'
+import type { Affine } from './compile.js'
+import { validateSolid } from './quality.js'
+import { linearRGB } from './rgb.js'
+import type { ElementKey, Solid, SolidFace, SolidPart } from './solid.js'
+import { faceNormal, invalidShape, vertexKey } from './topology.js'
+
+/** A single material region. Each display vertex names its original editing vertex.
+ * Triangle keys are in index-list order, before any LOD simplification. */
+export type ArtifactMesh = Readonly<{
+  id: string
+  positions: Float32Array
+  normals: Float32Array
+  uvs?: Float32Array
+  colors?: Float32Array
+  tangents?: Float32Array
+  indices: Uint32Array
+  vertices: readonly ElementKey[]
+  faces: readonly ElementKey[]
+}>
+export type ArtifactInstance = Readonly<{
+  id: string
+  part: string
+  mesh: ArtifactMesh
+  matrix: Affine
+  tint: readonly [number, number, number, number]
+  material?: string
+}>
+export type ModelArtifact = Readonly<{
+  revision: number
+  meshes: readonly ArtifactMesh[]
+  instances: readonly ArtifactInstance[]
+  losses: readonly string[]
+}>
+export type ModelHit = Readonly<{
+  revision: number
+  instance: string
+  triangle: number
+  level?: number
+}>
+
+function triangulate(id: string, solid: Solid, group: readonly SolidFace[]): ArtifactMesh {
+  const positions: number[] = [],
+    normals: number[] = [],
+    uvs: number[] = [],
+    indices: number[] = []
+  const faces: ElementKey[] = [],
+    vertices: ElementKey[] = []
+  for (const face of group) {
+    const start = vertices.length
+    const normal = faceNormal(solid, face)
+    face.vertices.forEach((vertex, i) => {
+      positions.push(...solid.vertices[vertex])
+      normals.push(...normal)
+      uvs.push(...face.uv[i])
+      vertices.push(vertexKey(solid, vertex))
+      if (i >= 2) {
+        indices.push(start, start + i - 1, start + i)
+        faces.push(face.key)
+      }
+    })
+  }
+  const narrow = (data: number[]) => {
+    const result = Float32Array.from(data)
+    if (!result.every(Number.isFinite)) invalidShape('precision', [id])
+    return result
+  }
+  return {
+    id,
+    positions: narrow(positions),
+    normals: narrow(normals),
+    uvs: narrow(uvs),
+    indices: Uint32Array.from(indices),
+    vertices,
+    faces,
+  }
+}
+
+/** Build local indexed triangles from convex faces, sharing identical solid references.
+ * Keep the returned buffers and selection map together for this display revision. */
+export function materializeModel(parts: readonly SolidPart[], revision: number): Result<ModelArtifact> {
+  return attempt(
+    () => {
+      if (!Number.isSafeInteger(revision) || revision < 0) invalidShape('revision', ['revision'])
+      const shared = new Map<Solid, Map<string | undefined, ArtifactMesh>>()
+      const meshes: ArtifactMesh[] = [],
+        instances: ArtifactInstance[] = []
+      const seen = new Set<string>()
+      for (const [i, { id, solid, matrix, color }] of parts.entries()) {
+        if (!id || seen.has(id)) invalidShape('duplicateId', [i, 'id'])
+        seen.add(id)
+        if (!/^#[\da-f]{6}$/i.test(color)) invalidShape('color', [i, 'color'])
+        const [a, b, c, d, e, f, g, h, k] = matrix
+        const det = a * (e * k - f * h) + b * (f * g - d * k) + c * (d * h - e * g)
+        if (matrix.length !== 12 || !matrix.every(Number.isFinite) || !Number.isFinite(det) || !det)
+          invalidShape('transform', [i, 'matrix'])
+        let groups = shared.get(solid)
+        if (!groups) {
+          validateSolid(solid, 'surface')
+          groups = new Map()
+          const materials = new Map<string | undefined, SolidFace[]>()
+          for (const face of solid.faces) {
+            let group = materials.get(face.material)
+            if (!group) materials.set(face.material, (group = []))
+            group.push(face)
+          }
+          for (const [material, group] of materials) {
+            const mesh = triangulate('mesh' + meshes.length, solid, group)
+            meshes.push(mesh)
+            groups.set(material, mesh)
+          }
+          shared.set(solid, groups)
+        }
+        const tint = [...linearRGB(color), 1] as const
+        for (const [material, mesh] of groups)
+          instances.push({
+            id: 'draw' + instances.length,
+            part: id,
+            mesh,
+            matrix: [...matrix],
+            tint,
+            material,
+          })
+      }
+      return { revision, meshes, instances, losses: [] }
+    },
+    'validation',
+    'model.materialize',
+  )
+}
+
+/** Resolve a full-detail triangle on the display revision that produced it.
+ * Other levels must be picked again on the full mesh before editing. */
+export function pickModelFace(
+  artifact: ModelArtifact,
+  hit: ModelHit,
+): Result<
+  Readonly<{
+    part: string
+    face: ElementKey
+    material?: string
+  }>
+> {
+  return attempt(
+    () => {
+      if (hit.revision !== artifact.revision) invalidShape('staleDisplay', ['revision'])
+      if ((hit.level ?? 0) !== 0) invalidShape('selectionLevel', ['level'])
+      const item = artifact.instances.find((item) => item.id === hit.instance)
+      if (!item) invalidShape('selectionOwner', ['instance'])
+      if (!Number.isSafeInteger(hit.triangle) || !item.mesh.faces[hit.triangle])
+        invalidShape('missing', ['triangle'])
+      return { part: item.part, face: item.mesh.faces[hit.triangle], material: item.material }
+    },
+    'validation',
+    'model.pick',
+  )
+}

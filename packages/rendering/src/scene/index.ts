@@ -47,4 +47,5 @@ export {
   type Point2,
 } from './shapes'
 export { validateCamera, validateWorld, validateWorldResult } from './validate'
+export { modelWorld, loadModelGltf, type ModelWorldOptions, type ImportedModel } from './model'
 export type * from './types'
