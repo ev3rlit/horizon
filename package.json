@@ -34,6 +34,7 @@
     "build:functions": "node --import tsx packages/capability/src/main.ts",
     "sample": "npm run build:core && node examples/headless.mjs",
     "sample:execution": "TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --import tsx examples/rendering/execution/compare.ts",
+    "bench:execution": "TSX_TSCONFIG_PATH=examples/rendering/tsconfig.json node --expose-gc --import tsx examples/rendering/execution/measure/run.ts",
     "schema": "npm run build:core && node scripts/schema.mjs",
     "game-data": "node scripts/game-data.mjs",
     "data:build": "node --import tsx scripts/compose-catalog.ts",

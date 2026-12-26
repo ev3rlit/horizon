@@ -1,0 +1,213 @@
+{
+  "wgsl": {
+    "start": "03",
+    "adopted": true,
+    "sha256": {
+      "packages/rendering/src/ir/build.ts": [
+        "bf8142720a671633f4f97a4f6f6738908cae34e9a7e06d3a1e68a560809a70cd",
+        "4bed185470543a8804fbcb2fe29ab1729fe670694fb064d2df31f49d8319b2cd"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/ir/build.ts\n+++ b/packages/rendering/src/ir/build.ts\n@@ -168,8 +168,13 @@\n     if (typeof value === 'number' && !Number.isFinite(value))\n       fail('wgsl', [i], 'WGSL has no literal for this number', { value: String(value) }, 'validation')\n     // Continuation lines of an inserted fragment take the indentation of the insertion point.\n-    const indent = /(?:^|\\n)([ \\t]*)[^\\n]*$/.exec(text)?.[1] ?? ''\n-    text += String(value).replaceAll('\\n', `\\n${indent}`) + parts[i + 1]\n+    let fragment = String(value)\n+    if (fragment.includes('\\n')) {\n+      const line = text.slice(text.lastIndexOf('\\n') + 1)\n+      const indent = /^[ \\t]*/.exec(line)![0]\n+      fragment = fragment.replaceAll('\\n', `\\n${indent}`)\n+    }\n+    text += fragment + parts[i + 1]\n   })\n   const lines = text\n     .replace(/^[ \\t]*\\n/, '')\n"
+  },
+  "ports": {
+    "start": "03",
+    "adopted": true,
+    "sha256": {
+      "packages/rendering/src/ir/semantics.ts": [
+        "dc4dd6dd56697f802e3c0aea3098b8f1811e0748e21de0b12ff1db748276af46",
+        "f60cf49b360c2f00e4febbcf8bc045d77a190baf9ac902119eb4744e4daafbb0"
+      ],
+      "packages/rendering/src/index.ts": [
+        "f7f092f172e1c7a18abd2130915b871b5f19c7fa3318849728d45b5b4a05812b",
+        "cea58e84f361ede7b327ab855f73c805d44f7500203d0e0ff89fa02d74ed0bb4"
+      ],
+      "packages/rendering/src/integration/binding.ts": [
+        "a179c1c6239c70b010bec40675ec2f4ca48dd5bcc4f06b2605aec3616f9dc0eb",
+        "f1934877a367aa8988a1fad88bc27550ff4070cdbdb8ff4af3d1ce25eb980b08"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/ir/semantics.ts\n+++ b/packages/rendering/src/ir/semantics.ts\n@@ -73,31 +73,33 @@\n   )\n }\n \n+/** Internal value check for a port already validated and owned by the binding. */\n+export function validateBoundValue(input: RenderPort, value: number | ArrayLike<number>) {\n+  const values = typeof value === 'number' ? [value] : value\n+  const { min, max } = input.port.range\n+  if (values.length !== input.components.length)\n+    fail(\n+      'width',\n+      [input.id],\n+      'Wrong component count',\n+      { expected: input.components.length, actual: values.length },\n+      'runtime',\n+    )\n+  for (let i = 0; i < values.length; i++)\n+    if (!Number.isFinite(values[i]) || values[i] < min || values[i] > max)\n+      fail(\n+        'range',\n+        [input.id, i],\n+        'The supplied component violates its contract',\n+        { min, max, value: String(values[i]) },\n+        'runtime',\n+      )\n+}\n+\n /** Checks the width, bounds and finiteness of a value before publishing its revision. */\n export function checkRenderValue(contract: RenderPort, value: number | ArrayLike<number>): Result<void> {\n   return attempt(\n-    () => {\n-      const input = renderPortSchema.parse(contract)\n-      const values = typeof value === 'number' ? [value] : value\n-      const { min, max } = input.port.range\n-      if (values.length !== input.components.length)\n-        fail(\n-          'width',\n-          [input.id],\n-          'Wrong component count',\n-          { expected: input.components.length, actual: values.length },\n-          'runtime',\n-        )\n-      for (let i = 0; i < values.length; i++)\n-        if (!Number.isFinite(values[i]) || values[i] < min || values[i] > max)\n-          fail(\n-            'range',\n-            [input.id, i],\n-            'The supplied component violates its contract',\n-            { min, max, value: String(values[i]) },\n-            'runtime',\n-          )\n-    },\n+    () => validateBoundValue(renderPortSchema.parse(contract), value),\n     'runtime',\n     'render.value',\n   )\n--- a/packages/rendering/src/index.ts\n+++ b/packages/rendering/src/index.ts\n@@ -29,4 +29,13 @@\n export * from './compile'\n export type * from './ir/types'\n export * from './ir/source'\n-export * from './ir/semantics'\n+export {\n+  bindingSchema,\n+  checkBindings,\n+  checkRenderConnection,\n+  checkRenderValue,\n+  renderPortSchema,\n+  validateSourceContracts,\n+  type RenderPort,\n+  type RenderPorts,\n+} from './ir/semantics'\n--- a/packages/rendering/src/integration/binding.ts\n+++ b/packages/rendering/src/integration/binding.ts\n@@ -12,7 +12,7 @@\n import type { HostModule, RenderWorld } from '../host'\n import { freeze, same } from '../ir/data'\n import { fail } from '../ir/fault'\n-import { checkBindings, checkRenderValue, type RenderPort, type RenderPorts } from '../ir/semantics'\n+import { checkBindings, validateBoundValue, type RenderPort, type RenderPorts } from '../ir/semantics'\n import { compileSource, type RenderingSource, type RenderingLibrary } from '../ir/source'\n import type { Capabilities } from '../ir/types'\n \n@@ -179,7 +179,8 @@\n             grids.set(target, grid)\n           } else {\n             if (kind !== 'input') fail('inputKind', [target], 'Expected a field.')\n-            take(checkRenderValue(port, raw))\n+            // checkBindings checked our detached, frozen port at open. Only the value changes.\n+            validateBoundValue(port, raw)\n             values[target] = typeof raw === 'number' ? raw : Object.freeze([...raw])\n           }\n         }\n"
+  },
+  "record": {
+    "start": "03",
+    "adopted": true,
+    "sha256": {
+      "packages/engine/src/worlds/execution.ts": [
+        "9de4f8e444a303de61964091163b25116ffa105adb77f621174c23a171a55ede",
+        "7498ac2ae3645765513a28dca4fb0c9cee0cc435dc8ba4e3ee80b7b9e045d5ed"
+      ]
+    },
+    "patch": "--- a/packages/engine/src/worlds/execution.ts\n+++ b/packages/engine/src/worlds/execution.ts\n@@ -84,8 +84,17 @@\n   state: z.unknown(),\n   stopped: z.boolean(),\n })\n-function detached<T>(state: T): T {\n+function detached<T>(state: T, parsedRecord = false): T {\n   checkTree(state)\n+  // Object parsing has already made a new root. Only scalar members are safe\n+  // to keep without cloning: a field schema may return an external reference.\n+  if (\n+    parsedRecord &&\n+    state !== null &&\n+    typeof state === 'object' &&\n+    Object.values(state).every((v) => v === null || typeof v !== 'object')\n+  )\n+    return Object.freeze(state)\n   return freeze(structuredClone(state))\n }\n \n@@ -99,6 +108,8 @@\n   return attempt(\n     () => {\n       const { schema } = options\n+      // An object-level refinement or overwrite can retain or replace the parsed object.\n+      const parsedRecord = schema instanceof z.ZodObject && !schema.def.checks?.length\n       const scope = detached(options.scope)\n       const work = { ...options.work }\n       const verify = (group: Group, path: string[]) => {\n@@ -130,7 +141,7 @@\n         scope,\n         at: saved?.at ?? 0,\n         tick: saved?.tick ?? 0,\n-        state: detached(initial),\n+        state: detached(initial, parsedRecord),\n         outputs: [],\n         stopped: saved?.stopped ?? false,\n       })\n@@ -162,7 +173,7 @@\n           prepare(job) {\n             try {\n               const change = work[job.work](staged, job)\n-              staged = detached(schema ? schema.parse(change.state) : change.state)\n+              staged = detached(schema ? schema.parse(change.state) : change.state, parsedRecord)\n               const made = (change.outputs ?? []).map((port, i) =>\n                 freeze({\n                   scope,\n"
+  },
+  "timing": {
+    "start": "03",
+    "adopted": true,
+    "sha256": {
+      "packages/rendering/src/host/renderer.ts": [
+        "1df41d9972fa3f0cf67ac6464398ba846c60b75427f09fdcee14ae750d29e6d5",
+        "843f3066e284498321020de6184e3bf02db082c3b0c16d49f0ac0c2e205b5ec7"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/host/renderer.ts\n+++ b/packages/rendering/src/host/renderer.ts\n@@ -11,6 +11,10 @@\n import type { Renderer, RendererOptions } from './types'\n import { createUploads } from './uploads'\n import { createView, type Core, type View, type ViewHost, type WorldEntry } from './view'\n+\n+// Timers belong to the device. A replacement renderer must not reuse an earlier\n+// submission number, even while the previous renderer still has work in flight.\n+const deviceFrames = new WeakMap<Device, number>()\n \n const createCore = (device: Device): Core => ({\n   device,\n@@ -36,7 +40,6 @@\n   /** Device frames that no measurement has arrived for. */\n   const unmeasured = new Map<number, Readonly<{ view: View; frame: number }>>()\n   let core = createCore(options.device)\n-  let frames = 0\n   let disposed = false\n   /** Set while the device is gone. */\n   let gone: { recovery: Promise<void>; failure: unknown } | null = null\n@@ -98,7 +101,8 @@\n       if (entry?.views.delete(view) && !entry.views.size) worlds.delete(id)\n     },\n     nextFrame(view, frame) {\n-      const number = ++frames\n+      const number = (deviceFrames.get(core.device) ?? 0) + 1\n+      deviceFrames.set(core.device, number)\n       if (frame >= 0) unmeasured.set(number, { view, frame })\n       // A device without a timer may skip frames, and nobody asks for old ones.\n       if (unmeasured.size > 64) unmeasured.delete(unmeasured.keys().next().value!)\n"
+  },
+  "preview": {
+    "start": "03",
+    "adopted": true,
+    "sha256": {
+      "packages/rendering/src/host/context.ts": [
+        "d6786fd6561f2ba54677bbbe27106c34ebb30c71a237ae21fb589d1eaaf8d512",
+        "42e04dfeafe512c4c58f0c17d666611fb3e2882c58ab2ec5e01cba62ecb958a4"
+      ],
+      "packages/rendering/src/host/scene.ts": [
+        "b619a46ce7bfbf5a823321c2524e1489293b5299db81e176698daf6ade665fd6",
+        "f86eb835657a010efcbfe8169af1b79d84fd5a3e8c48043137b6f94c15877bdd"
+      ],
+      "packages/rendering/src/host/view.ts": [
+        "dd382a4c7d3a94667b5fbd80336f505438b4bc2976bff39c711fb6105df0528b",
+        "0cf41eea778ae60654d94cd645ea31ae90b2cb827214ebd491a03ad7604d6f24"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/host/context.ts\n+++ b/packages/rendering/src/host/context.ts\n@@ -11,7 +11,11 @@\n \n /** State that host modules keep, one per module and scope. */\n export type ModuleStates = Map<HostModule, unknown>\n+/** Only present while checking inputs. Live host states never enter this cache. */\n+export const probeValues = Symbol('probeValues')\n+export type ProbeValues = Map<Id, InputValue>\n export type ContextSource = Readonly<{\n+  probe?: ProbeValues\n   device: Device\n   plan: Plan\n   modules: HostModules\n@@ -100,6 +104,7 @@\n       return { storage, copy: running.step.writes[at].copy }\n     }\n     return {\n+      ...(source.probe && { [probeValues]: source.probe }),\n       device: source.device,\n       plan: source.plan,\n       world: source.world,\n--- a/packages/rendering/src/host/scene.ts\n+++ b/packages/rendering/src/host/scene.ts\n@@ -1,4 +1,4 @@\n-import type { Id } from '../ir/types'\n+import type { Id, Plan } from '../ir/types'\n import { cameraPlanes, defaultExposure, exposureOf, exposureValue } from '../scene/camera'\n import { sceneBuffers, sceneData, type SceneBufferName } from '../scene/layout'\n import { normalize, scaleVector, splitPosition } from '../scene/math'\n@@ -15,6 +15,8 @@\n   type LodState,\n } from '../scene/cull'\n import { createScenePack, sunOf, type ScenePack, type TextureArrayName } from '../scene/pack'\n+import type { RenderWorld } from '../scene/types'\n+import { probeValues, type ProbeValues } from './context'\n import type { HostContext, HostModule, InputValue } from './types'\n \n /** Angular radius of the sun as seen from the earth, rad. */\n@@ -43,6 +45,55 @@\n   pack.sync(context.world, viewOf(context), context.frame)\n   return pack\n }\n+\n+/** Memoize only the last successful validation in this view. A fresh pack's\n+ * counts and ranges depend on the geometry entries and the number of lights\n+ * other than the sun. The light values themselves are always read afresh. */\n+export function createSceneProbe() {\n+  const keys = ['meshes', 'textures', 'surfaces', 'instances'] as const\n+  type Shape = { id: string; lights: number; entries: (readonly object[])[] }\n+  let previous: { shape: Shape; plan: Plan; values: ProbeValues } | undefined\n+  return (world: RenderWorld, plan: Plan, check: (values: ProbeValues) => void) => {\n+    const sun = sunOf(world)\n+    const lights = world.lights.reduce((count, light) => count + Number(light !== sun), 0)\n+    const shape = previous?.shape\n+    // Compare each entry: replacing one item in a reused array must invalidate it.\n+    const same =\n+      shape &&\n+      previous?.plan === plan &&\n+      shape.id === world.id &&\n+      lights === shape.lights &&\n+      keys.every((key, i) => {\n+        const entries = shape.entries[i]\n+        return entries.length === world[key].length && entries.every((item, j) => world[key][j] === item)\n+      })\n+    const values: ProbeValues = new Map(same ? previous?.values : undefined)\n+    check(values)\n+    previous = values.size\n+      ? {\n+          plan,\n+          values,\n+          shape: same ? shape : { id: world.id, lights, entries: keys.map((key) => world[key].slice()) },\n+        }\n+      : undefined\n+  }\n+}\n+\n+// Only these explicit readers can reuse a probe result. Custom modules and\n+// all real frame operations still run with their own context and module state.\n+function packed(\n+  context: HostContext & { [probeValues]?: ProbeValues },\n+  id: Id,\n+  read: (pack: ScenePack) => InputValue,\n+) {\n+  const memo = context[probeValues]\n+  if (!memo) return read(packOf(context))\n+  const known = memo.get(id)\n+  if (known !== undefined) return typeof known === 'number' ? known : known.slice()\n+  const value = read(packOf(context))\n+  memo.set(id, typeof value === 'number' ? value : value.slice())\n+  return value\n+}\n /** What a view remembers about the scene. */\n type ViewState = {\n   lod: LodState | null\n@@ -156,15 +207,16 @@\n export function sceneHost(): HostModule {\n   const counts = (Object.keys(sceneBuffers) as SceneBufferName[]).flatMap((name) => {\n     const { id } = sceneBuffers[name]\n+    const capacity = (context: HostContext) =>\n+      packed(context, id + '.capacity', (pack) => pack.capacity(name)) as number\n+    const count = (context: HostContext) =>\n+      packed(context, id + '.count', (pack) => pack.count(name)) as number\n     return [\n-      [`${id}.capacity`, (context: HostContext) => packOf(context).capacity(name)],\n-      [`${id}.count`, (context: HostContext) => packOf(context).count(name)],\n+      [id + '.capacity', capacity],\n+      [id + '.count', count],\n       /** Groups of 256 threads that reach every element in use, and every element there is. */\n-      [`${id}.workgroups`, (context: HostContext) => Math.ceil(packOf(context).count(name) / workgroup)],\n-      [\n-        `${id}.workgroupCapacity`,\n-        (context: HostContext) => Math.ceil(packOf(context).capacity(name) / workgroup),\n-      ],\n+      [id + '.workgroups', (context: HostContext) => Math.ceil(count(context) / workgroup)],\n+      [id + '.workgroupCapacity', (context: HostContext) => Math.ceil(capacity(context) / workgroup)],\n     ] as const\n   })\n   const textures = (['scene.colorTextures', 'scene.dataTextures'] satisfies TextureArrayName[]).map(\n@@ -221,10 +273,12 @@\n         return light ? scaleVector(light.color, light.illuminance) : [0, 0, 0]\n       },\n       /** Changes when impostors have to be drawn again. */\n-      'scene.impostors.revision': (context) => packOf(context).impostorRevision(),\n+      'scene.impostors.revision': (context) =>\n+        packed(context, 'impostor', (pack) => pack.impostorRevision()),\n       /** See `ScenePack.casterChanges`. Caches of shadow maps ask for these. */\n-      'scene.casters.changes': (context) => packOf(context).casterChanges(viewOf(context)),\n-      'scene.casters.dynamic': (context) => packOf(context).dynamicCasters(),\n+      'scene.casters.changes': (context) =>\n+        packed(context, 'changes', (pack) => pack.casterChanges(viewOf(context))),\n+      'scene.casters.dynamic': (context) => packed(context, 'dynamic', (pack) => pack.dynamicCasters()),\n       'sun.angularRadius': (context) => sun(context)?.angularRadius ?? sunRadius,\n       ...Object.fromEntries(counts),\n     },\n@@ -237,7 +291,14 @@\n       const material = context.plan.document.materials.find((item) =>\n         item.sets.some((set) => `${set}.${item.id}` === range[1]),\n       )\n-      return material && packOf(context).records(material.id)[range[2] as 'first' | 'count']\n+      return (\n+        material &&\n+        packed(\n+          context,\n+          'records.' + material.id + '.' + range[2],\n+          (pack) => pack.records(material.id)[range[2] as 'first' | 'count'],\n+        )\n+      )\n     },\n     sizes: Object.fromEntries(textures),\n     operations: {\n--- a/packages/rendering/src/host/view.ts\n+++ b/packages/rendering/src/host/view.ts\n@@ -26,6 +26,7 @@\n import { preparePlan, type ReadyPlan } from './program'\n import { report } from './report'\n import { planRooms, type Room } from './rooms'\n+import { createSceneProbe } from './scene'\n import {\n   sharedKeys,\n   type Capture,\n@@ -290,17 +291,22 @@\n     }\n   }\n \n+  let probe = createSceneProbe()\n   /** A rejected probe must never have seen the live module states of either scope. */\n   function askInputs(ready: ReadyPlan, next: Settings, core: Core, home: WorldEntry) {\n-    contextFor(ready, next, core, {\n-      world: installed && next.world === settings.world ? home.world : next.world,\n-      states: { view: new Map(), world: new Map() },\n-      time: 0,\n-      delta: 0,\n-      historyValid: false,\n-      storage: () => null,\n-      measure: () => {},\n-    }).inputs(ready.inputs)\n+    const world = installed && next.world === settings.world ? home.world : next.world\n+    probe(world, ready.plan, (values) =>\n+      contextFor(ready, next, core, {\n+        world,\n+        probe: values,\n+        states: { view: new Map(), world: new Map() },\n+        time: 0,\n+        delta: 0,\n+        historyValid: false,\n+        storage: () => null,\n+        measure: () => {},\n+      }).inputs(ready.inputs),\n+    )\n   }\n   const contextFor = (\n     { plan, resources }: ReadyPlan,\n@@ -309,6 +315,7 @@\n     now: Pick<\n       ContextSource,\n       | 'world'\n+      | 'probe'\n       | 'states'\n       | 'time'\n       | 'delta'\n@@ -976,6 +983,7 @@\n       serial++\n       if (instance) retire(instance, true)\n       instance = null\n+      probe = createSceneProbe()\n       host.leaveWorld(entry.world.id, identity)\n       readbacks.clear()\n       host.closed(view)\n@@ -989,6 +997,7 @@\n     forget() {\n       // Handles of a lost device are dead, so there is nothing to release.\n       instance = null\n+      probe = createSceneProbe()\n       last = null\n       camera = null\n       timing = null\n"
+  },
+  "history": {
+    "start": "03",
+    "adopted": true,
+    "sha256": {
+      "packages/engine/src/execution/lane.ts": [
+        "e9df9b0ba34538f9326d4344e60193d65be425d3987a8d31ac231882060375ce",
+        "df3e9fd419993c9e552169046c40540fca7dddbaebac9acfc03d4acea9f7f55e"
+      ]
+    },
+    "patch": "--- a/packages/engine/src/execution/lane.ts\n+++ b/packages/engine/src/execution/lane.ts\n@@ -164,7 +164,7 @@\n // Future inputs of a budget-limited request must remain in the checkpoint.\n function prune(lane: Lane) {\n   const { history, counters } = lane.state\n-  history.forEach((items, slot) => {\n+  function trim(items: Stamp[], slot: number) {\n     if (items.length < 2) return\n     const users = lane.windows.get(slot)\n     let last = Infinity\n@@ -177,7 +177,14 @@\n     const latest = items.at(-1)!\n     const previous = lane.strict.has(slot) ? items[upper(items, latest.at - 1) - 1] : undefined\n     history[slot] = previous ? [previous, latest] : [latest]\n-  })\n+  }\n+  if (lane.state.done) history.forEach(trim)\n+  else {\n+    // Only local outputs are bounded by the committed cursor. External sources\n+    // can already contain later inputs or hold a cut from a different clock.\n+    for (const node of lane.nodes)\n+      for (const { slot } of node.outputs.values()) trim(history[slot], slot)\n+  }\n }\n \n function upper(items: Stamp[], at: number) {\n@@ -356,6 +363,7 @@\n         break\n       }\n       if (!budget) {\n+        if (notices.length) prune(lane)\n         waiting.push({ ...due, reason: 'budget' })\n         break\n       }\n"
+  },
+  "due": {
+    "start": "03",
+    "adopted": false,
+    "sha256": {
+      "packages/engine/src/execution/lane.ts": [
+        "e9df9b0ba34538f9326d4344e60193d65be425d3987a8d31ac231882060375ce",
+        "77b69aa4ea283d61e790ba03c70d4b6765cf11f4a24b9f7ccd1010077ee7a604"
+      ]
+    },
+    "patch": "--- a/packages/engine/src/execution/lane.ts\n+++ b/packages/engine/src/execution/lane.ts\n@@ -195,7 +195,8 @@\n   const request = state.done ? null : state.request\n   let at = Infinity,\n     owner = 0\n-  for (const [i, node] of nodes.entries()) {\n+  for (let i = 0; i < nodes.length; i++) {\n+    const node = nodes[i]\n     let due = Infinity\n     if (node.rate) due = state.counters[i].due\n     else if (node.cause && !node.cause.producer) {\n"
+  },
+  "refill": {
+    "start": "03",
+    "adopted": false,
+    "sha256": {
+      "packages/engine/src/execution/session.ts": [
+        "89d956264c49ba8bc882d3a9c1e7166b9dee5de1ec7632e1432742fbc2d22442",
+        "67aa3c4581c61b0bc3c20c9ec61385659053d53e79305163801f45592a2a2f24"
+      ]
+    },
+    "patch": "--- a/packages/engine/src/execution/session.ts\n+++ b/packages/engine/src/execution/session.ts\n@@ -12,7 +12,21 @@\n   sourcesSchema,\n } from './schema.js'\n import { restore, save } from './snapshot.js'\n-import type { Bindings, ExecutionSession, ExecutionSnapshot, Report } from './types.js'\n+import type { Bindings, ExecutionRequest, ExecutionSession, ExecutionSnapshot, Report } from './types.js'\n+\n+function readRequest(lanes: Map<string, Lane>, input: ExecutionRequest) {\n+  checkTree(input)\n+  const previous = lanes.get(input?.clock)?.state.request\n+  // A budget refill may change maxTurns only. Compare plain data with the\n+  // validated, detached request, never with the caller's previous object.\n+  if (previous && previous.seq === input.seq) {\n+    const { maxTurns, ...payload } = input\n+    if (sameData(previous, payload) && requestSchema.shape.maxTurns.safeParse(maxTurns).success)\n+      return { request: previous, maxTurns: maxTurns ?? Infinity }\n+  }\n+  const { maxTurns = Infinity, ...request } = requestSchema.parse(input)\n+  return { request, maxTurns }\n+}\n \n function authorize(graph: Graph, b: Bindings) {\n   checkTree(b.scope)\n@@ -120,8 +134,7 @@\n         },\n         advance(input) {\n           return guarded(() => {\n-            checkTree(input)\n-            const { maxTurns = Infinity, ...request } = requestSchema.parse(input)\n+            const { maxTurns, request } = readRequest(lanes, input)\n             if (!sameData(request.scope, bindings.scope)) reject('generation')\n             const lane = lanes.get(request.clock)\n             if (!lane) reject('clock')\n"
+  },
+  "diagnose": {
+    "start": "timing",
+    "adopted": false,
+    "sha256": {
+      "packages/rendering/src/device/webgl2/timer.ts": [
+        "6fa6bab6bfd4abd1f8f919412531d970423fc4e2a92739e7c0740029857a6e5c",
+        "484d5471660f3298789d53e429b51c3032933b63b6be41f5fbccdcf0af4c3adf"
+      ],
+      "examples/rendering/execution/measure/day.ts": [
+        "4f9d64cbbcf594a2934ae3fcf2e543a86d7e54e142e5722b01f1df3e0c56fe2b",
+        "3807f5fc57d4cd5a1db832a15557ef959966f3a80ee9ddb22fd02a5148d6b109"
+      ],
+      "examples/rendering/execution/measure/page.ts": [
+        "e65456b1947cb6a0f6df46158726d8ff82c3156158dce84328dcd35dbf1fc429",
+        "56b4ae42dadd13c2e2572baed69ec4b78071b2a540ba59e884e3cbfffaca0c33"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/device/webgl2/timer.ts\n+++ b/packages/rendering/src/device/webgl2/timer.ts\n@@ -112,6 +112,7 @@\n     while (pending.length && pending[0]!.queries.every(ready)) {\n       // Reading the flag clears it, and it spoils everything that was still under way.\n       const disjoint = gl.getParameter(query.GPU_DISJOINT_EXT) as boolean\n+      ;((globalThis as any).diagnostics??=[]).push(['ready',disjoint,pending.length])\n       const done = disjoint ? pending.splice(0) : [pending.shift()!]\n       if (!disjoint)\n         for (const sample of done)\n@@ -125,6 +126,7 @@\n \n   private evaluate({ frame, labels, begun, whole }: Sample, lengths: readonly number[]) {\n     const wall = performance.now() - begun\n+    ;((globalThis as any).diagnostics??=[]).push(['evaluate',frame,whole,wall,lengths.length,lengths.slice(0,3),lengths.reduce((a,b)=>a+b,0)])\n     if (whole) {\n       this.whole = lengths[0]!\n       const timing = measuredFrame(frame, labels.slice(0, 1), placePasses(lengths), wall)\n@@ -143,6 +145,7 @@\n \n   /** Several encoders may belong to one frame, for example one per view. */\n   private publish(timing: FrameTiming) {\n+    ;((globalThis as any).diagnostics??=[]).push(['publish',timing.frame,timing.gpu])\n     const { latest } = this\n     if (latest?.frame !== timing.frame) return void (this.latest = timing)\n     const start = latest.passes.reduce((end, pass) => Math.max(end, pass.end), 0)\n--- a/examples/rendering/execution/measure/day.ts\n+++ b/examples/rendering/execution/measure/day.ts\n@@ -91,8 +91,16 @@\n       upload = 0\n       prior = device.timing()\n     },\n-    read() {\n-      const timing = device.timing()\n+    async read() {\n+      let timing = device.timing()\n+      // A WebGL query may only become observable in a later browser task.\n+      // Poll outside both timed intervals, never substitute a previous frame.\n+      if (device.language === 'glsl' && device.capabilities.supports.includes('timestamps')) {\n+        for (let i = 0; i < 3 && timing?.frame !== numbers.at(-1); i++) {\n+          await new Promise((resolve) => setTimeout(resolve, 20))\n+          timing = device.timing()\n+        }\n+      }\n       const fresh = timing && timing !== prior && timing.frame === numbers.at(-1) ? timing : null\n       return {\n         upload,\n@@ -225,7 +233,7 @@\n       const submitted = performance.now()\n       await device.idle()\n       const idle = performance.now()\n-      const measured = meterOf.read()\n+      const measured = await meterOf.read()\n       const report = list[0].inspect()\n       const memory = seq === 0 || seq === frames - 1 ? inspectRender(list[0], 'memory') : null\n       const cycles = [...shown.group.cycles, ...report.execution.cycles]\n--- a/examples/rendering/execution/measure/page.ts\n+++ b/examples/rendering/execution/measure/page.ts\n@@ -64,7 +64,7 @@\n   },\n   finishMeter: async () => {\n     await device.idle()\n-    const stats = { ...device.statistics }\n+    const stats = { ...device.statistics, diagnostics:(globalThis as any).diagnostics }\n     device.dispose()\n     return stats\n   },\n"
+  },
+  "waterProbe": {
+    "start": "04",
+    "adopted": false,
+    "sha256": {
+      "packages/rendering/src/features/material/shaders/matter.ts": [
+        "689e7c38afb71365d217fe7db82062933140f8385aa05f2dec8de911fe96d195",
+        "d7b2935377be759fb13ba92cec945d38e5ad641e96a908f46b24fa546fa88290"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/features/material/shaders/matter.ts\n+++ b/packages/rendering/src/features/material/shaders/matter.ts\n@@ -160,7 +160,8 @@\n       let stands = flat * smoothstep(0.0, 1.0, (level * (1.0 + soft) - m.relief) / soft);\n       r.roughness = mix(smoother, 0.04, stands);\n       r.slope = Slope(m.slope.vector * (1.0 - stands), m.slope.lost * (1.0 - stands));\n-      r.occlusion = mix(m.occlusion, 1.0, stands);\n+      r.color = vec3f(amount, m.relief, min(1.0, m.depth * 10.0));\n+      r.occlusion = soft / (1.0 + soft);\n       r.wetness = saturate(max(m.wetness, max(soaked * 0.5, stands)));\n       return r;\n     }\n"
+  },
+  "pixelProbe": {
+    "start": "04",
+    "adopted": false,
+    "sha256": {
+      "packages/rendering/src/features/material/shaders/matter.ts": [
+        "689e7c38afb71365d217fe7db82062933140f8385aa05f2dec8de911fe96d195",
+        "45e7a908023a962436f680aa5fee7617de0e06cfeec7203b3e1809074de2d5ac"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/features/material/shaders/matter.ts\n+++ b/packages/rendering/src/features/material/shaders/matter.ts\n@@ -160,7 +160,8 @@\n       let stands = flat * smoothstep(0.0, 1.0, (level * (1.0 + soft) - m.relief) / soft);\n       r.roughness = mix(smoother, 0.04, stands);\n       r.slope = Slope(m.slope.vector * (1.0 - stands), m.slope.lost * (1.0 - stands));\n-      r.occlusion = mix(m.occlusion, 1.0, stands);\n+      r.color = vec3f(pixel * 10.0, input.footprint * 10.0, length(m.slope.vector) / (1.0 + length(m.slope.vector)));\n+      r.occlusion = m.slope.lost / (1.0 + m.slope.lost);\n       r.wetness = saturate(max(m.wetness, max(soaked * 0.5, stands)));\n       return r;\n     }\n"
+  },
+  "coverProbe": {
+    "start": "04",
+    "adopted": false,
+    "sha256": {
+      "packages/rendering/src/features/material/shaders/matter.ts": [
+        "689e7c38afb71365d217fe7db82062933140f8385aa05f2dec8de911fe96d195",
+        "013e647201737821f8a576152e06bf07f2a4be5a6cb845a77343bccd5723065b"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/features/material/shaders/matter.ts\n+++ b/packages/rendering/src/features/material/shaders/matter.ts\n@@ -132,6 +132,10 @@\n           below.slope.lost * s + laid.lost * w + hidden),\n         below.model, mix(below.amount, top.amount, w), below.grain,\n         mix(below.wetness, top.wetness, w), mix(below.reactive, top.reactive, w));\n+      if (abs(rise - 0.006) < 0.00001) {\n+        r.color = vec3f(length(below.slope.vector) / (1.0 + length(below.slope.vector)), length(top.slope.vector) / (1.0 + length(top.slope.vector)), length(laid.vector) / (1.0 + length(laid.vector)));\n+        r.occlusion = w;\n+      }\n       if (below.model != top.model) {\n         // A pixel has one model. It fades to nothing where the other one takes over.\n         r.amount = select(vec2f(below.amount.x * saturate(1.0 - 2.0 * w), below.amount.y),\n@@ -160,7 +164,8 @@\n       let stands = flat * smoothstep(0.0, 1.0, (level * (1.0 + soft) - m.relief) / soft);\n       r.roughness = mix(smoother, 0.04, stands);\n       r.slope = Slope(m.slope.vector * (1.0 - stands), m.slope.lost * (1.0 - stands));\n-      r.occlusion = mix(m.occlusion, 1.0, stands);\n+      r.color = vec3f(m.color);\n+      r.occlusion = m.occlusion;\n       r.wetness = saturate(max(m.wetness, max(soaked * 0.5, stands)));\n       return r;\n     }\n"
+  },
+  "gradientProbe": {
+    "start": "04",
+    "adopted": false,
+    "sha256": {
+      "packages/rendering/src/features/material/define.ts": [
+        "e67a078114fd17888445583072fee57effe05bebcb52f162688653ba18231244",
+        "269caea16516b2fa675f898d2da64faa86ac5d6f3c8df23533ef10badb89074b"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/features/material/define.ts\n+++ b/packages/rendering/src/features/material/define.ts\n@@ -16,7 +16,15 @@\n  * raster sets that its surface calls for. */\n export function defineMaterial(id: Id, from: Surface, options: MaterialOptions = {}): Material {\n   const { description, doubleSided, transparent } = options\n-  const { body, uses, uniforms } = print(from)\n+  let { body, uses, uniforms } = print(from)\n+  if (id === 'ground') body = body.replace('return matter_finish(input, v262);', `\n+    var painted = v262;\n+    let values = vec3f(length(v3.gradient),length(v29.gradient),length(v44.gradient));\n+    painted.color = values / (vec3f(1.0) + values);\n+    painted.occlusion = length(v55.slope.vector) / (1.0 + length(v55.slope.vector));\n+    painted.wetness = length(v52.slope.vector) / (1.0 + length(v52.slope.vector));\n+    return matter_finish(input, painted);\n+  `)\n   const has = (role: string) => steps(from).some((item) => item.role === role)\n   return material(id, {\n     sets: setsOf({ transparent, masked: has('cuts'), emissive: has('emits') }),\n"
+  },
+  "argsProbe": {
+    "start": "04",
+    "adopted": false,
+    "sha256": {
+      "packages/rendering/src/features/material/define.ts": [
+        "e67a078114fd17888445583072fee57effe05bebcb52f162688653ba18231244",
+        "a15fea2d22be2a3dabd07c0defb21f481c2154df0306f3f7925bc80862cf222b"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/features/material/define.ts\n+++ b/packages/rendering/src/features/material/define.ts\n@@ -16,7 +16,15 @@\n  * raster sets that its surface calls for. */\n export function defineMaterial(id: Id, from: Surface, options: MaterialOptions = {}): Material {\n   const { description, doubleSided, transparent } = options\n-  const { body, uses, uniforms } = print(from)\n+  let { body, uses, uniforms } = print(from)\n+  if (id === 'ground') body = body.replace('return matter_finish(input, v262);', `\n+    var painted = v262;\n+    let values = vec3f(length(v8.next.xyz) / v8.next.w, length(v8.nearest.xyz) / v8.nearest.w, point_scale(v7));\n+    painted.color = values / (vec3f(1.0) + values);\n+    painted.occlusion = v8.shown;\n+    painted.wetness = v8.spacing * 10.0;\n+    return matter_finish(input, painted);\n+  `)\n   const has = (role: string) => steps(from).some((item) => item.role === role)\n   return material(id, {\n     sets: setsOf({ transparent, masked: has('cuts'), emissive: has('emits') }),\n"
+  },
+  "branch": {
+    "start": "04",
+    "adopted": false,
+    "sha256": {
+      "packages/rendering/src/features/material/shaders/noise.ts": [
+        "6ea4228254aabc354ad7ae29f0add8d17e0c7715931c9a7310258df3f026513a",
+        "875266db687cdb1572c7302940dc528f74f5a13cc0677e378eaf411ac8fe0814"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/features/material/shaders/noise.ts\n+++ b/packages/rendering/src/features/material/shaders/noise.ts\n@@ -204,10 +204,13 @@\n             let away = f - vec3f(c) - 0.5 - (r - 0.5) * jitter;\n             let d = max(length(away), 1e-5);\n             let found = vec4f(away, d);\n-            let closer = d < nearest.w;\n-            next = select(select(next, found, d < next.w), nearest, closer);\n-            nearest = select(nearest, found, closer);\n-            id = select(id, cell + c, closer);\n+            if (d < nearest.w) {\n+              next = nearest;\n+              nearest = found;\n+              id = cell + c;\n+            } else if (d < next.w) {\n+              next = found;\n+            }\n           }\n         }\n         return Cells(nearest, next, id, shown, spacing, at.turn, point_scale(at), seed + at.seed);\n"
+  },
+  "unitVector": {
+    "start": "04",
+    "adopted": false,
+    "sha256": {
+      "packages/rendering/src/features/material/shaders/noise.ts": [
+        "6ea4228254aabc354ad7ae29f0add8d17e0c7715931c9a7310258df3f026513a",
+        "0bb4107d18d4c0960d0432620826aa6bd251ed99a95a36076abe56b03d0c7522"
+      ]
+    },
+    "patch": "--- a/packages/rendering/src/features/material/shaders/noise.ts\n+++ b/packages/rendering/src/features/material/shaders/noise.ts\n@@ -223,7 +223,7 @@\n         let hidden = (2.0 / 3.0) * ${statistics.edgeSlope.toFixed(5)}\n           * (1.0 - c.shown * c.shown) * c.scale / (c.spacing * c.spacing);\n         return Field(mix(${statistics.edge.toFixed(5)}, 0.5 * (c.next.w - c.nearest.w), c.shown),\n-          c.turn * (c.next.xyz / c.next.w - c.nearest.xyz / c.nearest.w) * (0.5 * c.shown / c.spacing),\n+          c.turn * (c.next.xyz / max(length(c.next.xyz), 1e-5) - c.nearest.xyz / c.nearest.w) * (0.5 * c.shown / c.spacing),\n           hidden);\n       }\n       /** A plane through each cell, tilted its own way, around 0.5. */\n"
+  },
+  "noCurve": {
+    "start": "04",
+    "adopted": false,
+    "sha256": {
+      "examples/rendering/materials/gravel.ts": [
+        "bfaab8a33d95d7ab428c5bf04b1de99d60af055bc2bf6ed61431a6efcfd3a934",
+        "20310e9ed0fcdf079f5170a0e255176896fb02c0f8fa8809c29fdfba719cf007"
+      ]
+    },
+    "patch": "--- a/examples/rendering/materials/gravel.ts\n+++ b/examples/rendering/materials/gravel.ts\n@@ -16,13 +16,7 @@\n   )\n   const stones = field.cells({ at: point.warp(at, [uneven, 0, uneven]), size, jitter: 0.85, seed })\n   // The lead over the next stone rises from the gaps, so this rounds the edge and flattens the top.\n-  const dome = field.curve(stones.edge, [\n-    [0, 0],\n-    [0.04, 0.3],\n-    [0.12, 0.66],\n-    [0.24, 0.9],\n-    [0.4, 1],\n-  ])\n+  const dome = stones.edge\n   const pits = field.fbm({ at, size: size * 0.25, octaves: 4, seed: seed + 2 })\n   const relief = field.clamp(\n     field.multiply(\n"
+  }
+}
