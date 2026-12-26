@@ -1,0 +1,24 @@
+{
+  "name": "@everlight/rendering",
+  "version": "0.1.0",
+  "description": "Declarative, composable rendering for WebGPU and WebGL 2",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./features": "./src/features/index.ts",
+    "./material": "./src/features/material/index.ts",
+    "./host": "./src/host/index.ts",
+    "./device": "./src/backend.ts",
+    "./webgpu": "./src/device/webgpu/index.ts",
+    "./webgl2": "./src/device/webgl2/index.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:gpu": "node --import tsx --test --test-concurrency=1 tests/gpu/*.test.ts",
+    "render": "node --import tsx tools/render.ts",
+    "format": "prettier --write src tests tools"
+  }
+}

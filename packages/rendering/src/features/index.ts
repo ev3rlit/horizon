@@ -1,0 +1,58 @@
+/** @module Rendering features that come with the engine. They are made of the same public parts
+ * as any other feature, so each can be extended, replaced or left out. */
+export { frame, gbufferWrites } from './frame'
+export { present } from './present'
+export { bilinearResolve } from './resolve'
+export { simpleToneMap } from './tonemap'
+export { frameDebug } from './debug'
+export {
+  defineMaterial,
+  materialSets,
+  shadingModel,
+  standardMaterial,
+  surfaces,
+  type MaterialOptions,
+  type MaterialSet,
+} from './material'
+export {
+  autoExposure,
+  bloom,
+  colorGrading,
+  colorLut,
+  colorLutHost,
+  parseCubeLut,
+  toneCurve,
+  toneMapping,
+  type CubeLut,
+} from './post'
+export { environmentSlots } from './common/environment'
+export {
+  brdf,
+  clusteredLights,
+  deferredLighting,
+  imageBasedLighting,
+  lightingSlots,
+  probeHost,
+  reflectionProbes,
+  skyBackground,
+  surfaceShading,
+} from './lighting'
+export { cascadedShadows, contactShadows, localShadows, shadowHost, shadowMask } from './shadow'
+export {
+  cullInstances,
+  geometry,
+  simplifyIndices,
+  withLevels,
+  type CullingOptions,
+  type InstanceList,
+} from './geometry'
+export { atmosphere, skyComposite, skySlots } from './atmosphere'
+export { cloudDome, cloudHost, cloudLayer, cloudShadows, cloudView } from './cloud'
+export { groundFog, mediumMarch } from './fog'
+export * from './field'
+export * from './terrain'
+export * from './water'
+export { renderScales, temporalResolve } from './temporal'
+export { depthOfField, filmGrain, lensEffects, motionBlur } from './post'
+export { accumulateOverTime } from './common/accumulate'
+export { temporalModules, temporalSlots } from './common/temporal'
