@@ -26,6 +26,13 @@ async function main() {
   try {
     await exclusive(async () => {
       if (step === 'gates') return gates(api)
+      if (step === 'capture-set' && height === '720') {
+        for (const size of heights) {
+          if (size > 720) break
+          await series(api, 'capture', String(size), mode, version)
+        }
+        return
+      }
       if (step === 'pair') return pairs(api, height, mode, version)
       if (step === 'capture' || step === 'cost') return series(api, step, height, mode, version)
       throw Error('Unknown stage')

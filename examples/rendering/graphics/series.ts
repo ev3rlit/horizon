@@ -142,6 +142,15 @@ function requireLower(job: Job, input: string) {
     }
 }
 
+/** Preserve the canonical order before alternating forward and backward rounds. */
+export function selectModes(only?: string) {
+  if (only === undefined || only === 'all') return [...modes]
+  const list = only.split(',')
+  const chosen = modes.filter((m) => list.includes(m))
+  if (chosen.length !== list.length) throw Error('Invalid or repeated mode')
+  return chosen
+}
+
 export async function series(
   api: Api,
   which: string,
@@ -158,8 +167,9 @@ export async function series(
   if (diagnostic && (height > 720 || (version !== 'baseline' && which !== 'capture')))
     throw Error('Diagnostic candidates are limited to pixel reads through 720p')
   if (!qualified) console.warn('No performance decision on this path')
-  const chosen = modes.filter((m) => only === undefined || only === 'all' || m === only)
-  if (!chosen.length) throw Error('Invalid mode')
+  const chosen = selectModes(only)
+  if (version === 'surface' && chosen.some((m) => !settings(height, m).temporal))
+    throw Error('The surface treatment requires a temporal resolve')
   const names = which === 'cost' ? ['cost1', 'cost2', 'cost3', 'cost4', 'cost5'] : ['capture']
   let script = ''
   for (const [i, name] of names.entries()) {

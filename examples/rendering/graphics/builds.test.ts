@@ -4,6 +4,14 @@ import { build } from 'esbuild'
 import { revisionFor, sourceFor, selection } from './builds'
 import { resolve } from 'node:path'
 import { digest } from './freeze'
+import { selectModes } from './series'
+
+test('candidate rounds balance only the selected, unique modes', () => {
+  assert.deepEqual(selectModes('taa,temporal'), ['temporal', 'taa'])
+  assert.deepEqual(selectModes('all'), selectModes())
+  for (const input of ['taa,taa', 'native,bad', 'all,taa', '', 'spatial,'])
+    assert.throws(() => selectModes(input), /mode/)
+})
 
 test('the control uses its pinned source and fingerprints the executed code without the sourcemap', async () => {
   assert.throws(() => revisionFor('../test'), /Unknown build/)
