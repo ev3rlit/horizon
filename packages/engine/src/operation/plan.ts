@@ -14,7 +14,13 @@ import {
 import type { Ports } from '../composition/record-plan.js'
 import { linkQuery } from '../composition/record-query.js'
 import { normalize, type Declaration, type Document } from './normal.js'
-import { analyzeMeasures, analyzePrefix, diagnostics, type Inspection } from './optimizer.js'
+import {
+  analyzeMeasures,
+  analyzePrefix,
+  diagnostics,
+  rowProjection,
+  type Inspection,
+} from './optimizer.js'
 import { analyzeSequence } from './sequence.js'
 import { selectColumns } from './projection.js'
 import { openSession, type Context, type Session } from './session.js'
@@ -205,7 +211,12 @@ function link<T, I extends Inputs>(
   function prepareIndex(slot: string) {
     const value = rebase(physical, slot)
     const query = { value }
-    return { query, index: compileIndex(query, { algebra, opening: inspect?.opening }) }
+    const index = compileIndex(query, {
+      algebra,
+      opening: inspect?.opening,
+      projectRow: (node) => rowProjection(node, schemas[slot]),
+    })
+    return { query, index }
   }
   function index(slot: string) {
     let found = indexes.get(slot)

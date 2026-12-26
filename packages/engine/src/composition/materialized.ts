@@ -14,12 +14,21 @@ import {
 } from './change-set.js'
 import { orderedIndex, type Index } from './ordered-index.js'
 import { compileRecords, type RecordOptions } from './record-plan.js'
-import { fields, select, type Metric, type Order, type Value } from './record-language.js'
+import {
+  fields,
+  select,
+  type Aggregate,
+  type Metric,
+  type Order,
+  type Value,
+} from './record-language.js'
 import type { Pipeline } from './record-query.js'
 
 // Internal probes observe work without inserting calls into an authored expression.
 export type IndexOptions = {
   omitMembers?: boolean
+  fixedKeys?: boolean
+  directRow?: boolean
   observe?: (
     event:
       | ConnectionEvent
@@ -33,6 +42,7 @@ export type IndexOptions = {
 }
 
 type Rank = readonly [number, number]
+const emptyKeys: RowData = Object.freeze({})
 const byRank = (a: Rank, b: Rank) => a[0] - b[0] || a[1] - b[1]
 const ranks = orderedIndex<Rank, true>(byRank)
 const numbers = orderedIndex<number, number>((a, b) => a - b)
@@ -133,7 +143,10 @@ function inspect(value: Value, as: string, dependencies: Set<string>) {
  * link the row-local parts once. The result holds no session state. */
 export function compileIndex(
   ir: Pipeline,
-  options: Pick<RecordOptions, 'algebra'> & { opening?: IndexOptions } = {},
+  options: Pick<RecordOptions, 'algebra'> & {
+    opening?: IndexOptions
+    projectRow?: (node: Aggregate) => Value | undefined
+  } = {},
 ) {
   const observe = options.opening?.observe
   let node = ir.value,
@@ -200,13 +213,18 @@ export function compileIndex(
   if (!from || typeof from !== 'object' || !('read' in from) || from.read !== 'input')
     throw Error('Materialized input must start at input with row-local transformations')
   order.forEach((k) => inspect(k.value, alias, new Set()))
+  const fixedKeys = whole && options.opening?.fixedKeys !== false
+  const direct =
+    fixedKeys && options.opening?.directRow !== false ? options.projectRow?.(node) : undefined
   const views = {
-    contributions: select(
-      'map',
-      node.from,
-      node.as,
-      fields({ keys: fields(keys), values: fields(expressions) }),
-    ),
+    contributions:
+      direct ??
+      select(
+        'map',
+        node.from,
+        node.as,
+        fixedKeys ? fields(expressions) : fields({ keys: fields(keys), values: fields(expressions) }),
+      ),
     order: select('map', from, alias, { op: 'array', args: order.map((k) => k.value) }),
   }
   const fail = (): never => {
@@ -216,14 +234,27 @@ export function compileIndex(
   const run = compileRecords('Index', {}, program, {}, options).open(fail, {}, 0, fail)
   function project(row: RowData, sequence: number): Contribution[] {
     observe?.('project')
-    observe?.('singleton')
-    const results = run.read('contributions', 0, [row]) as { keys: RowData; values: RowData }[]
-    return results.map(({ keys, values }, i) => {
+    if (direct) {
+      const values = run.read('contributions', 0, row) as Contribution['values'] | null
+      if (values === null) return []
       observe?.('contribute')
-      observe?.('serialize-key')
+      // The record array belongs to this row. Normalize it in metric order.
+      for (let i = 0; i < metrics.length; i++)
+        if (metrics[i][1].kind !== 'count') values[i] = numeric(values[i])
+      return [{ token: '[]', keys: emptyKeys, rank: [sequence, 0], values }]
+    }
+    observe?.('singleton')
+    const results = run.read('contributions', 0, [row]) as RowData[]
+    return results.map((result, i) => {
+      observe?.('contribute')
+      const values = fixedKeys ? result : (result.values as RowData)
+      const keys = fixedKeys ? emptyKeys : (result.keys as RowData)
+      if (!fixedKeys) observe?.('serialize-key')
       return {
-        token: JSON.stringify(Object.values(keys).map(scalar)),
-        keys: Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, scalar(v)])),
+        token: fixedKeys ? '[]' : JSON.stringify(Object.values(keys).map(scalar)),
+        keys: fixedKeys
+          ? emptyKeys
+          : Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, scalar(v)])),
         rank: [sequence, i],
         values: metrics.map(([name, m]) =>
           m.kind === 'count'
@@ -342,7 +373,7 @@ export function materialize(
           adjust(group.cells[i], metrics[i][1].kind, c.values[i], c.rank, delta, group.size)
         group.size += delta
       }
-      if (whole && revision < 0) edit('[]', {})
+      if (whole && revision < 0) edit('[]', emptyKeys)
       for (const { id, before, after, fields } of batch.changes) {
         if (
           before &&

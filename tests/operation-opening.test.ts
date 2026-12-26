@@ -10,6 +10,8 @@ import {
   field,
   fields,
   inputs,
+  list,
+  math,
   type Declaration,
 } from '../packages/engine/src/operation/index.js'
 import { diagnostics, type Inspection } from '../packages/engine/src/operation/optimizer.js'
@@ -22,7 +24,7 @@ const living = c.filter(fleet, compare.above(hp, 0))
 const report = fields({ n: c.count(living), total: c.sum(living, hp), max: c.max(living, hp) })
 const ship = (id: number, hp: number) => ({ id, hp, lane: 'north' })
 type Opening = NonNullable<Inspection['opening']>
-const reference: Opening = { omitMembers: false }
+const reference: Opening = { omitMembers: false, fixedKeys: false }
 function inspect(expr: Declaration, settings: Opening) {
   const work: Record<string, number> = {}
   const opening: Opening = {
@@ -147,6 +149,7 @@ test('a whole aggregate needs no member tree even when extrema tie and distinct 
     assert.deepEqual(a, b)
     assert.deepEqual(live.statistics(), previous.statistics())
     assert.equal(work['member-write'] ?? 0, 0)
+    assert.equal(work['serialize-key'] ?? 0, 0)
   }
   check([9, 3, 9])
   table.commit([{ remove: 1 }])
@@ -180,6 +183,103 @@ test('group membership survives a constant key and group order follows the first
   table.commit([{ remove: 2 }, { remove: 3 }])
   assert.deepEqual(groups.read(), [])
   assert.deepEqual(totals.read(), [])
-  for (const { work } of [constant, grouped]) assert.equal(work['member-write'], 6)
+  for (const { work } of [constant, grouped]) {
+    assert.equal(work['member-write'], 6)
+    assert.equal(work['serialize-key'], 3)
+  }
+  table.dispose()
+})
+
+test('one input row supplies at most one metric tuple without singleton arrays or empty key records', () => {
+  const summary = c.summarize(living, {
+    keys: c.count,
+    values: (g) => c.sum(g, hp),
+    low: (g) => c.min(g, hp),
+    high: (g) => c.max(g, hp),
+    mean: (g) => c.avg(g, hp),
+  })
+  for (const expr of [report, summary]) {
+    const table = rows.track([ship(1, 3), ship(2, -1), ship(3, 9)])
+    const { plan, work } = inspect(expr, {})
+    const generic = inspect(expr, { directRow: false })
+    assert.deepEqual(plan.document, generic.plan.document)
+    assert.deepEqual(plan.explain(), generic.plan.explain())
+    const a = value(plan.open({ inputs: { fleet: table } }))
+    const b = value(generic.plan.open({ inputs: { fleet: table } }))
+    assert.equal(a.mode.kind, 'incremental')
+    function check(scanned: number, emitted: number, rows: ReturnType<typeof ship>[]) {
+      assert.deepEqual(a.read(), b.read())
+      assert.deepEqual(a.read(), value(execute(plan, { inputs: { fleet: rows } })))
+      assert.equal(a.statistics().scanned, scanned)
+      assert.equal(work.project, scanned)
+      assert.equal(work.contribute, emitted)
+      assert.equal(work.singleton ?? 0, 0)
+      assert.equal(generic.work.singleton, scanned)
+      assert.equal(work['serialize-key'] ?? 0, 0)
+      assert.equal(generic.work['serialize-key'] ?? 0, 0)
+    }
+    check(3, 2, [ship(1, 3), ship(2, -1), ship(3, 9)])
+    table.commit([{ id: 1, patch: { hp: 0 } }])
+    check(4, 2, [ship(1, 0), ship(2, -1), ship(3, 9)])
+    table.commit([{ id: 2, patch: { hp: 2 } }])
+    check(5, 3, [ship(1, 0), ship(2, 2), ship(3, 9)])
+    table.dispose()
+  }
+})
+
+test('direct reductions normalize negative zero and retain the numerical accumulation rules', () => {
+  const data = [ship(1, -0), ship(2, 1e20), ship(3, 1), ship(4, -1e20)]
+  const table = rows.track(data)
+  const sum = inspect(c.sum(fleet, hp), {})
+  const live = value(sum.plan.open({ inputs: { fleet: table } }))
+  assert.equal(live.read(), 1)
+  assert.equal(sum.work.singleton, undefined)
+  table.commit([{ remove: 2 }, { remove: 3 }, { remove: 4 }])
+  for (const expr of [c.min(fleet, hp), c.max(fleet, hp), c.avg(fleet, hp), c.sum(fleet, hp)]) {
+    const { plan, work } = inspect(expr, {})
+    const s = value(plan.open({ inputs: { fleet: table } }))
+    assert.equal(s.read(), 0)
+    assert.equal(work.singleton, undefined)
+  }
+  table.dispose()
+})
+
+test('row expansion, computed values, ordered distinct and non-numeric filters use the generic projection', () => {
+  const data = [ship(1, 7), ship(2, 3)]
+  const doubled = c.flatMap(fleet, (row) => list(row, row))
+  for (const [expr, expected, count] of [
+    [c.summarize(doubled, { keys: c.count, values: (g) => c.sum(g, hp) }), { keys: 4, values: 20 }, 4],
+    [c.sum(fleet, math.multiply(hp, 2)), 20, 2],
+    [c.distinct(fleet, hp), [7, 3], 2],
+    [c.count(c.filter(fleet, compare.equals(field<string>('lane'), 'north'))), 2, 2],
+  ] as const) {
+    const table = rows.track(data)
+    const { plan, work } = inspect(expr, { directRow: true })
+    const s = value(plan.open({ inputs: { fleet: table } }))
+    assert.equal(s.mode.kind, 'incremental')
+    assert.deepEqual(s.read(), expected)
+    assert.deepEqual(s.read(), value(execute(plan, { inputs: { fleet: data } })))
+    assert.equal(work.singleton, 2)
+    assert.equal(work.contribute, count)
+    assert.equal(work['serialize-key'], undefined)
+    table.commit([{ remove: 1 }])
+    assert.deepEqual(s.read(), value(execute(plan, { inputs: { fleet: [data[1]] } })))
+    table.dispose()
+  }
+})
+
+test('a refined numeric column keeps the general projection even when its value is unchanged', () => {
+  const work: string[] = []
+  const options = {
+    inputs: { fleet: z.array(z.object({ id: z.number(), hp: z.number().min(0) })) },
+    [diagnostics]: { opening: { observe: (event: string) => work.push(event) } },
+  }
+  const plan = value(compile(c.sum(fleet, hp), options))
+  const table = rows.track([ship(1, 5)])
+  const live = value(plan.open({ inputs: { fleet: table } }))
+  assert.equal(live.read(), 5)
+  assert.equal(work.filter((k) => k === 'singleton').length, 1)
+  assert.throws(() => table.commit([{ id: 1, patch: { hp: -1 } }]))
+  assert.equal(live.read(), 5)
   table.dispose()
 })

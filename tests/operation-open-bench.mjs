@@ -27,7 +27,13 @@ const variants = values.variants.split(',')
 const { mode, explain, unique } = values
 assert.ok(Number.isSafeInteger(n) && n >= 2 && Number.isSafeInteger(rounds) && rounds >= 1)
 assert.ok(['cold', 'warm', 'heap', 'alloc'].includes(mode))
-const switches = { base: {}, current: {}, reference: { omitMembers: false } }
+const switches = {
+  base: {},
+  current: {},
+  reference: { omitMembers: false, fixedKeys: false },
+  ranks: { fixedKeys: false },
+  keys: { directRow: false },
+}
 for (const variant of variants) assert.ok(Object.hasOwn(switches, variant), variant)
 if (variants.includes('base'))
   assert.ok(values.baseline, 'Provide a compiled control with --baseline /path/to/dist/core')

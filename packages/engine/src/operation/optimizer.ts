@@ -2,7 +2,15 @@
 // switches out of saved documents, public options and running worlds.
 import { z } from 'zod'
 import { sameData } from '../declarations.js'
-import type { Aggregate, Metric, Value } from '../composition/record-language.js'
+import {
+  choose,
+  letIn,
+  op,
+  read,
+  type Aggregate,
+  type Metric,
+  type Value,
+} from '../composition/record-language.js'
 import { isNode, mapChildren } from '../composition/record-tree.js'
 import type { IndexOptions } from '../composition/materialized.js'
 import type { Sequence } from '../composition/record-plan.js'
@@ -70,6 +78,33 @@ export function numericCondition(
     columns.add(key)
     return true
   })
+}
+
+// A row contributes either no value (null) or one ordered tuple. Keep the
+// original predicate and metric expressions in the record compiler, including
+// their distinct lexical aliases. Never evaluate a metric for a rejected row.
+export function rowProjection(node: Aggregate, schema: z.ZodType) {
+  if (node.group !== null || !(schema instanceof z.ZodArray) || schema.def.checks?.length) return
+  const row = schema.element
+  if (!(row instanceof z.ZodObject) || row.def.checks?.length) return
+  const from = node.from
+  const filter = isNode(from) && 'select' in from && from.select === 'filter' ? from : undefined
+  const source = filter ? filter.from : from
+  if (!isNode(source) || !('read' in source) || source.read !== 'input') return
+  if (filter && !numericCondition(filter.by, filter.as, row, new Set())) return
+  const values: Value[] = []
+  for (const metric of Object.values(node.metrics)) {
+    if (metric.kind === 'count') {
+      values.push(null)
+      continue
+    }
+    if (metric.kind === 'distinct' || metric.kind === 'fold') return
+    const key = directColumn(metric.value, node.as)
+    if (!key || !numericColumn(row, key)) return
+    values.push(metric.value)
+  }
+  const tuple = letIn(node.as, read('input'), op('array', ...values))
+  return filter ? choose(letIn(filter.as, read('input'), filter.by), tuple, null) : tuple
 }
 
 function reduction(node: Value, views: Normal['document']['views']) {
