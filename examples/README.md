@@ -1,4 +1,6 @@
-# Everlight로 만든 여섯 게임
+# Everlight로 만든 게임
+
+**3D RTS · [DESK WAR](deskwar/README.md)** — `npm --prefix examples/deskwar run dev` 후 [5192](http://127.0.0.1:5192/)에서 실행합니다. 아군을 드래그하고 적색 본부를 우클릭하세요. 단일 HTML은 `npm --prefix examples/deskwar run build`로 `artifacts/deskwar/DeskWar.html`에 만듭니다.
 
 **바로 플레이** · [Everlight UI Demo](uidemo/UIDemo.html) · [여우숲 수호전](foxglove/Foxglove.html) · [소금등대](saltwake/Saltwake.html) · [접힌 달](inkfold/Inkfold.html) · [도토리 원정대](mossmarch/Mossmarch.html) · [Spellimals](spellimals/Spellimals.html)
 

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DESK WAR · 책상 위의 전쟁</title>
+    <link rel="stylesheet" href="./desk.css" />
+  </head>
+  <body>
+    <canvas id="desk" aria-label="책상 전장"></canvas>
+    <div id="labels"></div>
+    <div id="drag" hidden></div>
+    <div id="ping" hidden></div>
+    <header>
+      <section class="brand panel">
+        <svg
+          width="37"
+          height="38"
+          viewBox="0 0 38 38"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.2"
+        >
+          <path d="M2 25 19 34 36 25 M2 18 19 27 36 18 M3 11 19 3 35 11 19 20Z" />
+        </svg>
+        <div>
+          <h1>DESK WAR</h1>
+          <small>OFFICE OPERATIONS</small>
+        </div>
+      </section>
+      <section id="score" class="panel">
+        <div>청색 본부 <strong id="blue"></strong><meter min="0" max="420" id="blueBar"></meter></div>
+        <time id="time">00:00</time>
+        <div>적색 본부 <strong id="red"></strong><meter min="0" max="420" id="redBar"></meter></div>
+      </section>
+      <nav class="panel">
+        <button id="lens" title="시점 전환 (C)">매크로</button>
+        <button id="pause" title="일시정지 (Space)" aria-label="일시정지">Ⅱ</button>
+        <button id="help" title="조작법" aria-label="조작법">?</button>
+      </nav>
+    </header>
+    <div id="hint" role="status"></div>
+    <footer>
+      <section class="orders panel">
+        <div class="line">
+          <span class="eyebrow">선택 부대</span><button id="all">전군 선택 <kbd>A</kbd></button>
+        </div>
+        <div id="detail"></div>
+        <div id="status"></div>
+      </section>
+      <section class="factory panel">
+        <div class="line">
+          <b><span class="paper"></span> 용지 <strong id="stock"></strong></b> <span id="queue"></span
+          ><span id="count"></span>
+        </div>
+        <div id="cards"></div>
+      </section>
+    </footer>
+    <dialog id="modal">
+      <small>DESK WAR &nbsp; / &nbsp; FIELD MANUAL</small>
+      <h2 id="title"></h2>
+      <div id="manual">
+        <p>청색 부대를 지휘해 <b>적색 서류 본부</b>를 파괴하세요.</p>
+        <dl>
+          <dt>클릭 · 드래그</dt>
+          <dd>아군 선택 · Shift로 추가 · A 전군</dd>
+          <dt>우클릭</dt>
+          <dd>이동 · 적 집중 공격 · 빈 곳에서 자동 교전</dd>
+          <dt>노란 + 메모</dt>
+          <dd>종이클립으로 우클릭하면 2초마다 용지 6장</dd>
+          <dt>1 – 6</dt>
+          <dd>부대 생산 · 3초 소요</dd>
+          <dt>방향키 · 휠</dt>
+          <dd>화면 이동 · 확대 및 축소</dd>
+          <dt>Q / E · C</dt>
+          <dd>회전 · 선택 부대 근접 / 전략 시점</dd>
+          <dt>Home · Space</dt>
+          <dd>시점 초기화 · 일시정지</dd>
+        </dl>
+        <p>
+          가위는 근처 아군의 속박을 풀고 서류 본부에 추가 피해를 줍니다. 커피를 밟으면 방어력이
+          떨어집니다.
+        </p>
+      </div>
+      <div class="line">
+        <button id="resume">전장으로</button><button id="restart">다시 시작</button>
+      </div>
+    </dialog>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
