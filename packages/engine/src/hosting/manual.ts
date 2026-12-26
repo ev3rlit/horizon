@@ -29,7 +29,15 @@ export type Admission =
   | { kind: 'join'; seat: string; peer: string; participantId: string }
   | { kind: 'leave'; seat: string }
   | { kind: 'forget'; participantId: string }
-  | { kind: 'submit'; request: CommandRequest; step: number; receivedUs: number; order: number }
+  | {
+      kind: 'submit'
+      request: CommandRequest
+      step: number
+      receivedUs: number
+      order: number
+      /** Trusted ingress order when it differs from the inbox admission order. */
+      receivedOrder?: number
+    }
 
 export type StepRecord = Readonly<{
   steps: number
@@ -149,6 +157,7 @@ export function validateTape(input: InputRecord, hz: number, span: number) {
   if (!Array.isArray(input.pending) || typeof input.halted !== 'boolean') deny('hosting.invalid')
   if (input.halted || input.pending.length) deny('hosting.unsupported')
   let order = 0
+  const receipts = new Set<number>()
   for (const [i, row] of input.steps.entries()) {
     const divergent = (key: string): never => {
       throw new EngineFault(issue('hosting.divergence', { path: ['steps', i, key] }))
@@ -164,6 +173,10 @@ export function validateTape(input: InputRecord, hz: number, span: number) {
       if (e.kind !== 'submit') continue
       if (!Number.isSafeInteger(e.step) || e.step <= i || e.order !== ++order) divergent('admissions')
       if (e.step > input.steps.length) deny('hosting.unsupported')
+      const receipt = e.receivedOrder ?? e.order
+      if (!Number.isSafeInteger(receipt) || receipt < 1 || receipts.has(receipt))
+        divergent('receivedOrder')
+      receipts.add(receipt)
       if (
         !Number.isSafeInteger(e.receivedUs) ||
         e.receivedUs < deadline(e.step - 1, hz) ||

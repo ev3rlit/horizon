@@ -35,12 +35,13 @@ type Participant = {
   peer: string
   epoch: number
   lastStep: number
+  eligibleOrder: number
   retired: boolean
   disconnect?: () => void
 }
 
-type Slot = { participantId: string; sequence: number }
-type Stamp = { step: number; receivedUs: number }
+type Slot = { participantId: string; sequence: number; eligibleOrder: number }
+type Stamp = { step: number; receivedUs: number; receivedOrder: number }
 export type TimedBinding = {
   source: 'virtual' | 'realtime' | 'manual'
   type: string
@@ -115,6 +116,12 @@ export function commandRoom<T>(
   const participants = new Map<string, Participant>()
   const seats = new Map<string, Participant>()
   let next = 0
+  // A deferred delivery can reach the inbox after a later receipt. Give
+  // even equal timestamps a stable order at ingress, separate from admission.
+  let ingress = 0
+  function stampInput(time: NonNullable<TimedBinding['time']>): Stamp {
+    return { ...time.stamp(address.roomId), receivedOrder: ++ingress }
+  }
   let halted = false
   let draining = false
   const admissions: Admission[] = []
@@ -211,7 +218,9 @@ export function commandRoom<T>(
           ...hooks,
           source: timed.source,
           batch(slots, port, inputUs, step) {
-            const entries = slots.flatMap((slot) => select(slot, inputUs) ?? [])
+            const ordered =
+              slots.length < 2 ? slots : slots.toSorted((a, b) => a.eligibleOrder - b.eligibleOrder)
+            const entries = ordered.flatMap((slot) => select(slot, inputUs) ?? [])
             applied = resolve(entries, port, inputUs, step, replayEnd ?? joint.boundary())
           },
         }
@@ -251,7 +260,7 @@ export function commandRoom<T>(
     const previous = ledger.lookup(request)
     if (previous.kind === 'expired') deny('network.expired')
     if (previous.kind !== 'notAccepted') return previous
-    const receipt = stamp ?? timed?.time?.stamp(address.roomId)
+    const receipt = stamp ?? (timed?.time ? stampInput(timed.time) : undefined)
     const step = receipt?.step ?? now.step
     const slots = keys(player, request)
     return ledger.submit(
@@ -266,19 +275,28 @@ export function commandRoom<T>(
         }
       },
       () => {
+        // A later sequence cannot overtake its prerequisite. A stable tie
+        // preserves the participant's sequence while other seats keep their turn.
+        const eligibleOrder = Math.max(player.eligibleOrder, receipt?.receivedOrder ?? 0)
         const result = gate(() =>
-          binding.enqueue({ participantId: scope.participantId, sequence: request.sequence }, step),
+          binding.enqueue(
+            { participantId: scope.participantId, sequence: request.sequence, eligibleOrder },
+            step,
+          ),
         )
         if (timed) {
           const set = reserved.get(step)?.channels ?? new Set<string>()
           for (const key of slots) set.add(key)
           reserved.set(step, { channels: set, order: result.order })
           player.lastStep = step
+          player.eligibleOrder = eligibleOrder
           admissions.push({
             kind: 'submit',
             request,
             step,
             order: result.order,
+            ...(receipt &&
+              receipt.receivedOrder !== result.order && { receivedOrder: receipt.receivedOrder }),
             receivedUs: receipt?.receivedUs ?? position().positionUs,
           })
         }
@@ -415,6 +433,7 @@ export function commandRoom<T>(
           peer,
           epoch: 0,
           lastStep: 0,
+          eligibleOrder: 0,
           retired: false,
           ledger: new CommandLedger(history),
         }
@@ -476,7 +495,7 @@ export function commandRoom<T>(
             message.sequence
         )
           return () => connection.exchange(message)
-        const stamp = timed.time.stamp(address.roomId)
+        const stamp = stampInput(timed.time)
         return () => dispatch(message, stamp)
       }),
     decide: joint.decide,
@@ -506,7 +525,11 @@ export function commandRoom<T>(
               const original = readCommand(entry.request)
               if (original.kind !== 'submit') deny('schema.invalid')
               const request = freeze({ ...original, scope: player.scope, epoch: player.epoch })
-              submit(player, request, { step: entry.step, receivedUs: entry.receivedUs })
+              submit(player, request, {
+                step: entry.step,
+                receivedUs: entry.receivedUs,
+                receivedOrder: entry.receivedOrder ?? entry.order,
+              })
             },
             step(end) {
               replayEnd = end
