@@ -8,7 +8,7 @@ import { box, model, type XYZ } from './schema.js'
 import { boxBoolean } from './boolean.js'
 import { bevelBox, insetFace, extrudeFace } from './edits.js'
 import { selectModelFaces, selectedFace, type FaceSelection } from './selection.js'
-import type { Solid, SolidPart, SolidFace } from './solid.js'
+import type { ElementKey, Solid, SolidPart, SolidFace } from './solid.js'
 import {
   checked,
   compileModelSource,
@@ -47,6 +47,17 @@ function basePart(id: string, size: XYZ, plan: ModelPlan): SolidPart {
   })
 }
 
+function pinnedFaces(owner: SolidPart, keys: readonly ElementKey[]) {
+  const byKey = new Map(owner.solid.faces.map((face) => [JSON.stringify(face.key), face]))
+  const seen = new Set<string>()
+  return keys.map((key, i) => {
+    const token = JSON.stringify(key)
+    if (seen.has(token)) fail('duplicateKey', ['faces', 'keys', i])
+    seen.add(token)
+    return byKey.get(token) ?? fail('missing', ['faces', 'keys', i])
+  })
+}
+
 /** Evaluate a pinned plan with independent Operation sessions. Box placements share their
  * local topology and build it only when queried or materialized. */
 export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
@@ -56,6 +67,17 @@ export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
       const models = new Map<string, ModelPlan>()
       const values = new Map<string, number>()
       const selections: EvaluatedModel['selections'][number][] = []
+      const roles = plan.definitionVersion === 2
+      function selected(owner: SolidPart, ref: { from: string; output: string }) {
+        const entry = selections.find((s) => s.call === ref.from && s.output === ref.output)
+        if (!entry) fail('output', ['faces', 'output'])
+        if (entry.selection.owner !== owner) fail('selectionOwner', ['faces', 'from'])
+        return entry.selection
+      }
+      function publish(call: string, owner: SolidPart, output: string, faces: readonly SolidFace[]) {
+        const area = faces.reduce((sum, item) => sum + faceArea(owner.solid, item), 0)
+        selections.push({ call, output, selection: { owner, faces, area } })
+      }
       function length(value: number | { from: string }) {
         return typeof value === 'number' ? value : values.get(value.from)!
       }
@@ -134,11 +156,35 @@ export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
               parts.set(id, freeze({ ...original, role: step.options.value }))
               return
             }
+            case 'faces.attribute@1': {
+              const { input, faces, name, value } = step.options
+              const original = parts.get(input)!
+              const list =
+                'keys' in faces ? pinnedFaces(original, faces.keys) : selected(original, faces).faces
+              if (!list.length) fail('missing', ['faces'])
+              const changes = new Map(list.map((face) => [face, { ...face, [name]: value }]))
+              const solid = {
+                ...original.solid,
+                faces: original.solid.faces.map((face) => changes.get(face) ?? face),
+              }
+              const owner = freeze({ ...original, solid })
+              parts.set(id, owner)
+              publish(id, owner, 'faces', Array.from(changes.values()))
+              return
+            }
             case 'edge.bevel@1': {
               const original = parts.get(step.options.input)!
               parts.set(
                 id,
-                freeze({ ...original, solid: bevelBox(original.solid, id, step.options.distance) }),
+                freeze({
+                  ...original,
+                  solid: bevelBox(
+                    original.solid,
+                    id,
+                    step.options.distance,
+                    roles ? 'bevel' : undefined,
+                  ),
+                }),
               )
               return
             }
@@ -146,27 +192,31 @@ export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
             case 'face.extrude@1': {
               const { input, faces, distance } = step.options
               const original = parts.get(input)!
-              const selected = selections.find(
-                (entry) => entry.call === faces.from && entry.output === faces.output,
-              )
-              if (!selected) fail('output', ['faces', 'output'])
-              const face = checked(selectedFace(original, selected.selection))
-              function publish(owner: SolidPart, output: string, faces: readonly SolidFace[]) {
-                const area = faces.reduce((sum, item) => sum + faceArea(owner.solid, item), 0)
-                selections.push({ call: id, output, selection: { owner, faces, area } })
-              }
+              const face = checked(selectedFace(original, selected(original, faces)))
               if (step.use === 'face.inset@1') {
-                const { solid, inner, rim } = insetFace(original.solid, face, id, distance)
+                const { solid, inner, rim } = insetFace(
+                  original.solid,
+                  face,
+                  id,
+                  distance,
+                  roles ? 'rim' : undefined,
+                )
                 const owner = freeze({ ...original, solid })
                 parts.set(id, owner)
-                publish(owner, 'inner', [inner])
-                publish(owner, 'rim', rim)
+                publish(id, owner, 'inner', [inner])
+                publish(id, owner, 'rim', rim)
               } else {
-                const { solid, cap, sides } = extrudeFace(original.solid, face, id, distance)
+                const { solid, cap, sides } = extrudeFace(
+                  original.solid,
+                  face,
+                  id,
+                  distance,
+                  roles ? 'wall' : undefined,
+                )
                 const owner = freeze({ ...original, solid })
                 parts.set(id, owner)
-                publish(owner, 'cap', [cap])
-                publish(owner, 'sides', sides)
+                publish(id, owner, 'cap', [cap])
+                publish(id, owner, 'sides', sides)
               }
               return
             }

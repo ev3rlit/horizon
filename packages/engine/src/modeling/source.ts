@@ -39,6 +39,7 @@ const vector = z.tuple([z.number(), z.number(), z.number()])
 const positive = z.number().positive()
 const length = z.union([positive, z.strictObject({ from: id, output: z.literal('value') })])
 const element: z.ZodType<ElementKey> = z.lazy(() => z.array(z.union([z.string(), element])).nonempty())
+export { element as elementKeySchema }
 const box = z.strictObject({ id, width: length, height: length, depth: length })
 const placement = z.strictObject({
   id,
@@ -77,6 +78,10 @@ const faceEdit = z.strictObject({
   distance: positive,
 })
 const attribute = z.strictObject({ id, input: id, name: z.literal('role'), value: z.string().min(1) })
+const faceAttribute = attribute.extend({
+  faces: z.union([faceEdit.shape.faces, z.strictObject({ keys: z.array(element).min(1) })]),
+  name: z.enum(['role', 'material']),
+})
 const operand = z.strictObject({ center: vector, size: z.tuple([positive, positive, positive]) })
 const boxOperation = z.strictObject({
   id,
@@ -84,7 +89,7 @@ const boxOperation = z.strictObject({
   left: operand,
   right: operand,
 })
-const primitives = {
+const standard = {
   'solid.boxBoolean@1': boxOperation,
   'edge.bevel@1': bevel,
   'face.inset@1': faceEdit,
@@ -96,6 +101,10 @@ const primitives = {
   'length.operation@1': calculation,
   'length.port@1': port,
 }
+const primitives = {
+  ...standard,
+  'faces.attribute@1': faceAttribute,
+}
 type Steps = typeof primitives
 export type ModelStep = { [K in keyof Steps]: { use: K; options: z.infer<Steps[K]> } }[keyof Steps]
 type Recipe = FeatureSource & { declaration: z.ZodType }
@@ -103,6 +112,7 @@ type Recorder = Parameters<ReturnType<typeof library>['expand']>[1]
 export type ModelDefinitions = Readonly<{
   name: string
   contentId: string
+  version?: 2
   search: (text?: string) => readonly { use: string; input: object }[]
   catalog: () => object
   expand: (program: unknown, record?: Recorder) => readonly unknown[]
@@ -114,11 +124,12 @@ export function modelDefinitions(
   name: string,
   contentId: string,
   recipes: Record<string, Recipe> = {},
+  options?: { version: 2 },
 ): ModelDefinitions {
   versioned.parse(name)
   z.string().min(1).parse(contentId)
   const entries: Record<string, Recipe> = Object.fromEntries(
-    Object.entries(primitives).map(([use, schema]) => [
+    Object.entries(options?.version === 2 ? primitives : standard).map(([use, schema]) => [
       use,
       defineFeature(schema, (options) => ({ use, options })),
     ]),
@@ -132,12 +143,15 @@ export function modelDefinitions(
   return Object.freeze({
     name,
     contentId,
+    ...(options && { version: options.version }),
     search: features.search,
     catalog: features.catalog,
     expand: features.expand,
   })
 }
 export const workshop = modelDefinitions('workshop@1', 'everlight.modeling/1')
+/** Opt in to face attributes and derived face roles while retaining the v1 document format. */
+export const workshopV2 = modelDefinitions('workshop@2', 'everlight.modeling/2', {}, { version: 2 })
 
 export function fail(code: string, path: SourcePath, context: ErrorContext = {}): never {
   throw new EngineFault(issue('model.' + code, { kind: 'rejection', phase: 'compile', path, context }))
@@ -159,6 +173,7 @@ type LinkedCall = Readonly<{ step: ModelStep; path: SourcePath; calculation?: Pl
 export type ModelingPlan = Readonly<{
   source: ModelSource
   contentId: string
+  definitionVersion?: 2
   calls: readonly LinkedCall[]
   revision: number
 }>
@@ -195,7 +210,8 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     const i = origins[k],
       parent = raw[i].options.id
     const item = located(base(i), () => call.parse(value))
-    if (!Object.hasOwn(primitives, item.use)) fail('recipe', [...base(i)])
+    if (!Object.hasOwn(definitions.version === 2 ? primitives : standard, item.use))
+      fail('recipe', [...base(i)])
     const use = item.use as keyof Steps
     const step = located(
       base(i),
@@ -217,12 +233,13 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     const o = step.options
     o.id = scope(o.id)
     if ('input' in o) o.input = scope(o.input)
-    if ('faces' in o) o.faces.from = scope(o.faces.from)
-    if ('pin' in o && o.pin) {
-      const scopedKey = (key: ElementKey): ElementKey =>
-        key.map((v, k) => (typeof v === 'string' ? (k === 0 ? scope(v) : v) : scopedKey(v)))
-      o.pin = scopedKey(o.pin)
+    const scopedKey = (key: ElementKey): ElementKey =>
+      key.map((v, k) => (typeof v === 'string' ? (k === 0 ? scope(v) : v) : scopedKey(v)))
+    if ('faces' in o) {
+      if ('from' in o.faces) o.faces.from = scope(o.faces.from)
+      else o.faces.keys = o.faces.keys.map(scopedKey)
     }
+    if ('pin' in o && o.pin) o.pin = scopedKey(o.pin)
     if (step.use === 'shape.box@1')
       for (const length of [step.options.width, step.options.height, step.options.depth]) {
         if (typeof length !== 'number') length.from = scope(length.from)
@@ -257,17 +274,17 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     if (seen.has(name)) return step
     visiting.add(name)
     if ('input' in step.options) part(step.options.input, [...p, 'input'])
-    if ('faces' in step.options) {
+    if ('faces' in step.options && 'from' in step.options.faces) {
       const { input, faces } = step.options
       const producer = visit(faces.from, [...p, 'faces', 'from'])
-      const owner =
-        producer.use === 'faces.facing@1' && faces.output === 'faces'
-          ? producer.options.input
-          : producer.use === 'face.inset@1' && ['inner', 'rim'].includes(faces.output)
-            ? producer.options.id
-            : producer.use === 'face.extrude@1' && ['cap', 'sides'].includes(faces.output)
-              ? producer.options.id
-              : undefined
+      let owner: string | undefined
+      if (producer.use === 'faces.facing@1' && faces.output === 'faces') owner = producer.options.input
+      if (
+        (producer.use === 'faces.attribute@1' && faces.output === 'faces') ||
+        (producer.use === 'face.inset@1' && ['inner', 'rim'].includes(faces.output)) ||
+        (producer.use === 'face.extrude@1' && ['cap', 'sides'].includes(faces.output))
+      )
+        owner = producer.options.id
       if (owner === undefined) fail('output', [...p, 'faces', 'output'])
       if (input !== owner) fail('selectionOwner', [...p, 'faces', 'from'])
     }
@@ -316,7 +333,13 @@ export function compileModelSource(
       if (source.library !== definitions.name) fail('library', ['library'])
       if (!Number.isSafeInteger(revision) || revision < 0) fail('revision', [])
       const calls = link(source, definitions)
-      return freeze({ source, calls, contentId: definitions.contentId, revision })
+      return freeze({
+        source,
+        calls,
+        contentId: definitions.contentId,
+        revision,
+        ...(definitions.version && { definitionVersion: definitions.version }),
+      })
     },
     'compile',
     'model.invalid',

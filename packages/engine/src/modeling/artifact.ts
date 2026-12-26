@@ -17,6 +17,8 @@ export type ArtifactMesh = Readonly<{
   indices: Uint32Array
   vertices: readonly ElementKey[]
   faces: readonly ElementKey[]
+  /** Optional per-triangle roles in the same order as the face keys. */
+  faceRoles?: readonly (string | null)[]
 }>
 export type ArtifactInstance = Readonly<{
   id: string
@@ -46,6 +48,7 @@ function triangulate(id: string, solid: Solid, group: readonly SolidFace[]): Art
     indices: number[] = []
   const faces: ElementKey[] = [],
     vertices: ElementKey[] = []
+  const roles = group.some((f) => f.role !== undefined) ? ([] as (string | null)[]) : undefined
   for (const face of group) {
     const start = vertices.length
     const normal = faceNormal(solid, face)
@@ -57,6 +60,7 @@ function triangulate(id: string, solid: Solid, group: readonly SolidFace[]): Art
       if (i >= 2) {
         indices.push(start, start + i - 1, start + i)
         faces.push(face.key)
+        roles?.push(face.role ?? null)
       }
     })
   }
@@ -73,6 +77,7 @@ function triangulate(id: string, solid: Solid, group: readonly SolidFace[]): Art
     indices: Uint32Array.from(indices),
     vertices,
     faces,
+    ...(roles && { faceRoles: roles }),
   }
 }
 
@@ -137,6 +142,7 @@ export function pickModelFace(
   Readonly<{
     part: string
     face: ElementKey
+    role?: string
     material?: string
   }>
 > {
@@ -148,7 +154,13 @@ export function pickModelFace(
       if (!item) invalidShape('selectionOwner', ['instance'])
       if (!Number.isSafeInteger(hit.triangle) || !item.mesh.faces[hit.triangle])
         invalidShape('missing', ['triangle'])
-      return { part: item.part, face: item.mesh.faces[hit.triangle], material: item.material }
+      const role = item.mesh.faceRoles?.[hit.triangle]
+      return {
+        part: item.part,
+        face: item.mesh.faces[hit.triangle],
+        material: item.material,
+        ...(role && { role }),
+      }
     },
     'validation',
     'model.pick',

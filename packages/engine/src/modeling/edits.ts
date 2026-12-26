@@ -79,7 +79,7 @@ function material(faces: readonly SolidFace[]) {
 
 /** Cut all twelve edges of a rectangular box with flat strips and triangular junctions.
  * Each original face keeps its key. Incident materials must agree. */
-export function bevelBox(input: Solid, id: string, distance: number): Solid {
+export function bevelBox(input: Solid, id: string, distance: number, newFaceRole?: string): Solid {
   checkEdit(input, distance)
   const { faces, edges, corners } = inspectTopology(input)
   if (
@@ -111,6 +111,7 @@ export function bevelBox(input: Solid, id: string, distance: number): Solid {
       parents: [parent],
       vertices: loop,
       uv: projection(vertices, loop),
+      ...(newFaceRole && { role: newFaceRole }),
       ...material(source),
     }
   }
@@ -143,6 +144,7 @@ function replaceFace(
   id: string,
   distance: number,
   mode: 'inset' | 'extrude',
+  newFaceRole?: string,
 ) {
   checkEdit(input, distance)
   if (!input.faces.includes(face)) invalidShape('selectionOwner', ['faces'])
@@ -176,6 +178,7 @@ function replaceFace(
       key: [id, inset ? 'rim' : 'sides', face.key, parent],
       parents: [face.key, parent],
       vertices: strip,
+      ...(newFaceRole && { role: newFaceRole }),
       ...material([face]),
       uv: inset ? [face.uv[i], face.uv[j], uv[j], uv[i]] : projection(vertices, strip),
     }
@@ -192,13 +195,33 @@ function replaceFace(
 }
 
 /** Offset the edges of one convex face in metres and return its inner face and rim. */
-export function insetFace(input: Solid, face: SolidFace, id: string, distance: number) {
-  const { solid, center: inner, surrounding: rim } = replaceFace(input, face, id, distance, 'inset')
+export function insetFace(
+  input: Solid,
+  face: SolidFace,
+  id: string,
+  distance: number,
+  rimRole?: string,
+) {
+  const {
+    solid,
+    center: inner,
+    surrounding: rim,
+  } = replaceFace(input, face, id, distance, 'inset', rimRole)
   return { solid, inner, rim }
 }
 
 /** Lift one convex face outwards in metres. The cap consumes the original face. */
-export function extrudeFace(input: Solid, face: SolidFace, id: string, distance: number) {
-  const { solid, center: cap, surrounding: sides } = replaceFace(input, face, id, distance, 'extrude')
+export function extrudeFace(
+  input: Solid,
+  face: SolidFace,
+  id: string,
+  distance: number,
+  wallRole?: string,
+) {
+  const {
+    solid,
+    center: cap,
+    surrounding: sides,
+  } = replaceFace(input, face, id, distance, 'extrude', wallRole)
   return { solid, cap, sides }
 }
