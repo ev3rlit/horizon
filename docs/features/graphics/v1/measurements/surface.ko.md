@@ -2,6 +2,8 @@
 
 [사전 결정](choices.ko.md) · [측정 규칙](../measurement.ko.md) · [720p 원본](webgpu-720.ko.md) · [1080p 원본](webgpu-1080.ko.md)
 
+[화면 비교 도구](frames/index.html)는 720p ⅔ 복원의 가림 해제 오차가 가장 많이 줄어든 125번과 가장 늘어난 131번을 연다. 전체 화면을 누르거나 방향키로 같은 좌표의 세 원본을 확대할 수 있다. [추출기](../../../../../examples/rendering/graphics/screens.ts)가 표시 RGB를 그대로 PNG로 썼다. [검사](../../../../../examples/rendering/graphics/screens.test.ts)는 두 지점이 실제 극값인지와 여섯 원본의 RGB 지문을 다시 확인한다.
+
 ## 이동하는 깊이 경계
 
 [선언](../../../../../packages/rendering/src/features/temporal/resolve.ts)에서 `temporalResolve({ rejectDivergentHistory: true })`를 선택했다. 기본값은 `false`다. 명세가 고정된 [호출](../../../../../examples/rendering/graphics/choices/surface.ts)의 커밋은 `9281e97a`다.
