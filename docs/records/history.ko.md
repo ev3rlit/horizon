@@ -58,6 +58,8 @@
 
 **진행 방식 변경(2026-12-27).** 반복 분석과 모드 전환으로 구현이 지연돼 남은 기술 결정을 [통합 아키텍처](../features/procedural-modeling/architecture.ko.md)에 함께 문서화한다. 기존 1~3회차의 구현·검증·사용량은 보존한다. [03 Ultra 한 번](../features/procedural-modeling/prompt.ko.md#03-ultra-통합-구현)으로 P2 독립 검산부터 P3·P4 구현과 통합까지 잇고 [04 Persistent](../features/procedural-modeling/prompt.ko.md#04-persistent-측정과-개선)에서 측정과 개선을 진행한다. [개발 모드 규칙](../../rules/development-mode/README.md)에 따라 05 Ultra로 피처 전체를 교차 검증한다.
 
+**통합 구현과 장치 사용(2026-12-27).** 사용자가 기존 모델링 워크트리에서 P4까지 작업 단위로 커밋하고 중간 결과를 화면으로 확인하도록 요청했다. 그래픽 작업과 잠금이 겹쳐 중단한 뒤 사용자 지시에 따라 기존 소유자의 정상 반납과 단독 실행 가능 여부를 확인하고 재개했다. [03 결과와 검증 자료](../features/procedural-modeling/progress.ko.md#03-ultra-통합-구현)를 유지하며 04에 할당한 실기·CPU 성능 측정은 별도로 진행한다.
+
 **설계 선택.** [P4 추출 방식과 자원 한도](../features/procedural-modeling/p4-volume.ko.md), [조각·변형의 세부 입력](../features/procedural-modeling/p4-deform.ko.md), [04의 변경안 한도와 채택 기준](../features/procedural-modeling/development.ko.md#04a-기준과-04b-개선)은 다음 구현과 검증에 사용할 기술 설계에서 정한 값이다.
 
 ## 지속 평가 벤치마크

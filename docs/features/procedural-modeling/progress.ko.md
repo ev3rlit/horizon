@@ -2,7 +2,7 @@
 
 [개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정) · [P1-04 오프라인 대조](#p1-04-오프라인-대조) · [P0-05 교차 검증](#p0-05-교차-검증) · [P1-05 교차 검증](#p1-05-교차-검증)
 
-**2026-12-27 · [통합 설계 완료](#통합-설계와-재개-지점).** 다음은 [03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현)이다. P2 독립 검산과 P3·P4 구현을 한 요청에서 끝낸다. 이전 회차의 인계 순서는 아래 최신 계획으로 대체한다.
+**2026-12-27 · [03 Ultra 통합 구현 완료](#03-ultra-통합-구현).** 기능 24항목과 회귀 856건을 확인했다. [실기 화면과 재생](p34-replay.ko.md) · [다음 04 Persistent](prompt.ko.md#04-persistent-측정과-개선). 아래의 과거 재개 지점은 해당 회차의 기록이다.
 
 **2026-12-27 · [3회차 Persistent 실기 통과](#3회차-persistent).** [두 API의 표본 256개와 원본 화면 8장](#p2-04-실기-결과)을 보존했다. 실기는 4/4회 사용했다.
 
@@ -510,3 +510,70 @@ node --import tsx --test docs/features/procedural-modeling/verification/p4-refer
 ```
 
 **재개.** [03 Ultra](prompt.ko.md#03-ultra-통합-구현)는 B03 저장 자료의 독립 검산과 병행해 P3의 첫 부분 계산 및 P4의 두 형상 경로를 시작한다. 24개 인수 항목을 통합하고 [04 Persistent](prompt.ko.md#04-persistent-측정과-개선)에 같은 빌드로 실행할 계측 명령을 넘긴다. B01 6/6회, B03 4/4회, P3 0/8회, P4 0/6회다. 이번 설계에서 실기·격자 성능 측정·개선 시도는 0회다.
+
+## 03 Ultra 통합 구현
+
+2026-12-27, `feat/modeling-03`의 기준은 `75fdb2d7`이다. 시작 시 변경 파일은 없었다. 제품과 실기 기준은 `fce68694`, 장치 증거와 검산기는 `d959e645`, 가이드·재생 자료는 `f5d2cfe6`에 있다. Apple M1 Max, macOS 26.2 arm64, Darwin 25.2.0, Node.js 24.18.0에서 확인했다. [정확한 입력과 재생 명령](p34-replay.ko.md) · [최초 실패](verification/p34/stopped/split/report.json) · [WebGL 2](verification/p34/webgl2/report.json) · [WebGPU](verification/p34/webgpu/report.json)
+
+### 기능 판정 24항목
+
+아래 표는 [개발 계획](development.ko.md)의 기능 판정이다. P0·P1은 앞선 실기와 교차 검증을 재사용하고 공통 경로 회귀를 다시 실행했다. P2는 저장된 장치 자료를 독립 검산했다. P3·P4의 비용과 성능 채택 판정은 04에 남아 있다.
+
+| 시험 | 입력과 통과 근거 |
+| --- | --- |
+| P0-A | JSON·YAML, 호출 순서 변경, 공통 폭 8 → 10 m, 중복·누락·순환과 이전 판 유지. [SDK·선언 시험](../../../tests/modeling-source.test.ts) |
+| P0-B | 상자 8점·12변·6면, 로컬·월드 윗면과 회전 후 면적 60 → 24 m². [P0 검산](verification/p0.test.mjs) |
+| P0-C | 정상 원판과 폭 0을 구분해 `innerRadius`에서 거절한다. 퇴화면·열린 면과 문서 형식 검사를 구분한다. [CLI 대조](authoring.probe.mts) |
+| P0-D | 1,000 cm → 10 m, 단위·공간·주기와 중복 키, 빈 필수 선택을 검사했다. [입력 기준](verification/inputs.test.ts) |
+| P0-E | 기존 모델·glTF·GLB·변환의 24개 삼각형과 선택, 반사·비균일 확대·전단, 손실을 대조했다. [기존 화면과 판정](#p0-05-교차-검증) |
+| P1-A | 좁힘 0.2 m·돌출 0.5 m, 최대 Y 2.5 m, 부피 266.88과 262.362666… m³. [형상 시험](verification/p1.test.mjs) |
+| P1-B | 공통 폭과 왼쪽만의 돌출을 분리하고 되돌리기·저장·복원 후 부모 키와 코너 UV를 확인했다. [에디터 화면](verification/p34/editor.png) |
+| P1-C | 사라진 면, 여러 면, 같은 개수의 다른 면, 소유자·판 불일치, 붕괴를 거절하고 정상 판을 유지했다. [원본 편집](../../../tests/modeling-edit.test.ts) |
+| P1-D | B01 관통 구멍, 합·교·차집합 부피 18·2·14 m³와 부착을 재검산했다. [조립 시험](../../../tests/modeling-assembly-boolean.test.ts) |
+| P1-E | B02 회전체·배관·체결부 8개, 지지면과 부착·간극 및 국소 변경의 키를 대조했다. [P1 대조](#p1-05-교차-검증) |
+| P2-A | 8개 모듈의 전체·구역별 실행과 순서 변경, 금지 위치·중복·간격 위반 및 누락을 검사했다. [배치 시험](../../../tests/modeling-distribution.test.ts) |
+| P2-B | 시드 42·43, 정지·이동에서 월드 마모와 로컬 흠집을 계산했다. [장치 4회분](measurements/b03)의 256개 표본과 8장 해시를 별도 프로세스에서 확인했다. |
+| P2-C | UV 이음새·누락·접선, 삼각형 키·보간·깊이와 선형 성분을 대조했다. B01 정지·이동·이음새 6쌍은 RGB8 최대 오차 1 이내였다. [독립 검산기](verification/p2-independent.test.mjs) |
+| P2-D | 높은 예산 37개와 낮은 예산 32개에서 개구부·부착·충돌 유지 및 생략 원인을 검사했다. [복도](../../../tests/modeling-corridor.test.ts) · [빌드 SDK](verification/p2-sdk.test.mjs) |
+| P3-A | 면 6개와 길이 12 → 18에서 폭 2 → 3. 승인된 시점에 2를 재제출하면 `model.inputValue`로 거절했다. 선택 수가 5로 같아도 바뀐 키를 구별했다. [세 이력](verification/p34/inputs.jsonl) |
+| P3-B | 1,024개 배치와 우주선의 [편집 60건](verification/p34/partial.json) 전체·부분 일치. 상세 재선택과 생략된 부품을 분리했다. 색·이동은 기하 쓰기 0, 개별 돌출은 6,480바이트였다. [두 장치 검산](verification/p34-frames.test.mts) |
+| P3-C | [9가지 경우](p3-replay.ko.md#게시-9건의-관측-범위), 두 월드·역순 완료·취소·장치 실패·파일 충돌·재개방·마지막 반납을 대조했다. [문서 시험](../../../tests/modeling-document.test.ts) · [비동기 재생 5건](verification/p34/publication.jsonl) |
+| P3-D | [브라우저](verification/p34/editor.png)에서 오른쪽 +Y 면을 선택해 폭 10 → 8 → 10 m, 부피 240 → 192 → 240 m³를 확인했다. CLI와 구조화 요청은 같은 인수·영향 범위와 충돌 조건을 쓴다. [CLI](../../../packages/cli/tests/modeling-edit.test.ts) |
+| P3-E | 조종석 누락·간섭·빈 장식 구역을 거절했다. [GLB 4개](verification/p34/glb.jsonl)의 좌표·방향·UV·재질 최대 성분 오차 0. JSON·YAML 프로젝트 8개를 다시 열어 4번 편집까지 확인했다. |
+| P4-A | 단위 구 X 0·1·2 m에서 −1·0·+1 m, 합집합과 차집합은 부호 보장으로 구분했다. [거리장](../../../tests/modeling-distance-volume.test.ts) · [CPU 화면](verification/p34/volume.png) |
+| P4-B | 25³·49³ 격자에서 각각 3,500점·6,996면, 14,264점·28,524면. 부피 4.155810 → 4.180620 m³로 오차가 줄었다. 양쪽 모두 닫혔고 여섯 축 교점과 대응이 사라진 선택의 거절을 확인했다. [표면 시험](../../../tests/modeling-surface-volume.test.ts) |
+| P4-C | 국소 조각과 이웃 법선, 범위 밖 속성과 부착 보존, 취소·재적용을 검증했다. 모따기로 고정 정점이 사라지면 `model.attachment`다. [조각 시험](../../../tests/modeling-deform-sculpt.test.ts) |
+| P4-D | 자식 관절 +90°와 가중치 0·0.5·1에서 (1,0,0)·(0.5,0.5,0)·(0,1,0)이었다. 합 오류·없는 관절·비유한 값의 위치를 확인했다. [변형 시험](../../../tests/modeling-deform-skin.test.ts) |
+| P4-E | [세 자세](verification/p34/plant.jsonl) 모두 2,166개 삼각형, 두 부착 간극 0, 바인드와 가중치 각각 3개 유지. [식물](../../../tests/modeling-plant.test.ts)의 JSON·YAML 복원·다른 장면 재편집, 두 장치의 동일한 잎 선택, 오래된 자세 거절을 확인했다. [CPU 화면](verification/p34/wind.png) · [WebGPU](verification/p34/webgpu/plant-2.png) |
+
+### 실패에서 수정까지
+
+- [첫 시도](verification/p34/stopped/lock.json)는 별도 그래픽 작업의 잠금으로 브라우저를 열기 전에 중단했다. 사용자 승인 뒤 기존 잠금 반납과 소유 프로세스 종료, 경쟁 프로세스 부재를 확인했다. 타인의 잠금을 변경하지 않았다.
+- `156fe63f`에서 WebGL 2 B04 편집 3번, 픽셀 (626,350)의 깊이와 표시 ID가 모두 0이었다. 공유 메시를 분리한 첫 프레임에 `ScenePack`이 기존 배치 1개를 제외했다. CPU에서도 1,023/1,024를 재현했다. `fce68694`부터 기존에 표시하던 슬롯의 교체 형상은 즉시 올리고, 새 물체의 지연 전송은 유지한다. 저장소 교체로 쓰기가 바로 끝나는 경우에도 다음 배치를 갱신한다.
+- 수정 빌드에서 Chromium 159.0.8154.113, WebGL 2 ANGLE Metal과 WebGPU Apple Metal을 순서대로 실행했다. 1,280 × 720 이미지 11쌍 모두 SHA-256이 일치했다. RGB8 성분의 평균·p99·최대 차이는 0이다. 장면별 추적 자원은 WebGL 2에서 40·32·32개, WebGPU에서 51·43·43개를 할당했고 모두 반납했다. [수정 직후 화면](verification/p34/webgl2/B04-3.png) · [우주선](verification/p34/webgpu/B05-3.png)
+- B03의 손상 사본을 검사하는 자식 프로세스가 한 번 멈췄다. 해당 자식만 종료하고 30초 제한을 적용한 뒤 정상·불량 시험 모두 통과했다. CLI에 `model`이 생겨 `validate model`의 오류가 `resource.unknown`에서 `command.unsupported`로 바뀌었다. `inspect model`의 실제 인수와 기존 `validate source`의 오류 위치를 함께 확인했다. 언어 서비스도 기존 문서 검토기의 등록 버전 선택을 사용한다.
+
+### 최종 회귀와 인계
+
+빌드한 SDK에서 원본·에셋과 세 자세를 읽었다. CLI의 `inspect model`은 식물 부품 3개와 인수 27개를 반환했다. 공개 `modelSource` 스키마는 저장본과 일치한다. 엔진과 CLI 빌드, 여섯 경로의 타입 검사 및 아래 통합 시험 **856건 통과, 실패·취소·건너뜀 0건**을 확인했다. Foxglove, 호스트와 장면 배치, 편집기, CLI, Operation, 모델링, 저장된 실기 자료의 오프라인 판정을 포함한다.
+
+```sh
+npm run build
+npm --prefix packages/cli run build
+for area in packages/{cli,rendering,scene,editor} examples/{procedural-modeling,foxglove}; do
+  node_modules/.bin/tsc -p "$area/tsconfig.json" --noEmit || exit 1
+done
+node --import tsx --test --test-concurrency=3 --test-timeout=120000 \
+ tests/{scene,execution-clock,multi-world-execution,composition-entity-language,testing-calculation,composition-units,composition-writing,composition-local-model,composition-combat-model,composition-rig,composition-rig-review,composition-field-surface,composition-field-batch,composition-plugins,composition-semantics,composition-history,composition-inspector,composition-feature-source,context-transaction,composition-schema-set}.test.ts \
+ tests/operation*.test.ts tests/modeling*.test.ts \
+ packages/rendering/tests/{field,material,geometry,scene-pack,scene-gltf,scene-meshes,host,integration,source,source-contract,document,model*}.test.ts \
+ packages/editor/tests/*.test.ts packages/cli/tests/{language,schema-language,model*}.test.ts \
+ examples/foxglove/*.test.ts examples/procedural-modeling/*.test.ts \
+ docs/features/procedural-modeling/{authoring,geometry,proposal-v2,p2-*}.probe.mts \
+ docs/features/procedural-modeling/verification/*.test.{mjs,mts,ts} \
+ docs/features/procedural-modeling/measurements/b03-check.test.mjs
+```
+
+별도 `npm run check:public-api`는 기존 51건으로 실패했다. 미분류 50건과 공개 목록에만 있는 `@everlight/compose#aggregation` 1건이다. 모델링과 GLB의 신규 누락은 0건이다. 동일한 aggregation 색인 경고도 남아 있다.
+
+**다음은 [04 Persistent](prompt.ko.md#04-persistent-측정과-개선)다.** [계측 순서와 중단 조건](p34-replay.ko.md#04-전용-측정)에 따라 03 종료 커밋에서 변경 전 기준을 남긴다. 현재 기본 경로는 전체 계산이다. 부분 계산은 비교용이다. B01 6/6회·B03 4/4회는 재실행하지 않는다. P3 0/8회·P4 0/6회, 04A 기준과 개선안 측정은 미실행이다. 03에서 수행한 기능 검사는 성능 표본에서 제외한다. AI 제작 성공률과 제작 시간도 측정하지 않았다.

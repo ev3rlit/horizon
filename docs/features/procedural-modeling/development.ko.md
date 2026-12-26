@@ -2,7 +2,7 @@
 
 [03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현) · [통합 아키텍처](architecture.ko.md) · [제안서 v2](proposal-v2.ko.md) · [실행 기록](progress.ko.md) · [결정 이력](../../records/history.ko.md#선언형-절차적-모델링)
 
-**2026-12-27 · 다음 작업은 03 Ultra 한 번으로 남은 구현을 끝내는 것이다.** P0~P4는 기능과 시험의 범위다. 단계 하나를 통과하면 같은 요청 안에서 다음 구현을 계속한다. 구현을 마치고 [04 Persistent에서 측정과 개선](#persistent-완료와-중단)을 수행한 뒤 [05 Ultra로 최종 판정](prompt.ko.md#05-ultra-최종-교차-검증)한다.
+**2026-12-27 · [03 Ultra 통합 구현 완료](progress.ko.md#03-ultra-통합-구현).** 아래는 03의 구현 범위다. 다음은 [04 Persistent 측정과 개선](#persistent-완료와-중단)이다. [재생과 계측 명령](p34-replay.ko.md)으로 03 종료 빌드에서 시작하고 [05 Ultra](prompt.ko.md#05-ultra-최종-교차-검증)로 최종 판정한다.
 
 ## 시작 순서
 
