@@ -2,14 +2,15 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { limits } from './guard'
-import { folder, load } from './freeze'
+import { load } from './freeze'
+import { driver } from './profile'
 import { session } from './session'
 import type { Api } from './route'
 import type { DayRow } from './page'
 
 const probes = ['field', 'sky', 'cells', 'visibility'] as const
 const days = ['first', 'short', 'half-1', 'half-2', 'base-1', 'base-2'] as const
-const pathOf = (api: Api, name: string) => join(folder, 'gates', api, name + '.json')
+const pathOf = (api: Api, name: string) => join(driver.path, 'gates', api, name + '.json')
 
 export function ready(api: Api, input: string) {
   for (const part of [...probes, ...days]) {

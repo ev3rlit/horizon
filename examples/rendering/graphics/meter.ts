@@ -5,7 +5,7 @@ import type { WebGL2Device } from '@everlight/rendering/webgl2'
 export type Hardware = WebGPUDevice | WebGL2Device
 type Missing =
   'unsupported' | 'saturated' | 'expired' | 'identity' | 'multiple' | 'incomplete' | 'range' | 'disjoint'
-export type Reading = { gpu: number | null; missing: Missing | null }
+export type Reading = { gpu: number | null; missing: Missing | null; rawQueryMs?: number }
 const missing = (reason: Missing): Reading => ({ gpu: null, missing: reason })
 
 export function validateTime(value: number | null, elapsed: number): Reading {
@@ -81,7 +81,7 @@ export function elapsedQuery(gl: WebGL2RenderingContext) {
         }
         if (gl.getParameter(ext!.GPU_DISJOINT_EXT)) return missing('disjoint')
         const ns = gl.getQueryParameter(active, gl.QUERY_RESULT)
-        return validateTime(ns / 1e6, wall)
+        return { ...validateTime(ns / 1e6, wall), rawQueryMs: ns / 1e6 }
       } finally {
         dispose()
       }

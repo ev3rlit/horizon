@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { folder, load, digest } from './freeze'
+import { load, digest } from './freeze'
+import { driver } from './profile'
 import { ready } from './gates'
 import { session } from './session'
 import { limits } from './guard'
@@ -11,7 +12,7 @@ import { cost, quality, type Capture, type Cost } from './stats'
 import { heights, modes, route, settings, type Height, type Mode, type Api } from './route'
 
 export const file = (api: Api, height: Height, mode: Mode, name: string, version = 'baseline') =>
-  join(folder, version, api, String(height), mode, name + '.json')
+  join(driver.path, version, api, String(height), mode, name + '.json')
 
 type Input = ReturnType<typeof load>
 type Job = { api: Api; height: Height; mode: Mode; name: string; version: string }
@@ -25,7 +26,7 @@ async function visit(job: Job, inputData: Input) {
   const { input, frames, points } = inputData
   const path = file(api, height, mode, name, version)
   const capture = name === 'capture'
-  const expected = JSON.parse(readFileSync(join(folder, 'gates', api, 'field.json'), 'utf8'))
+  const expected = JSON.parse(readFileSync(join(driver.path, 'gates', api, 'field.json'), 'utf8'))
   const result = await session({ api, height, path, input }, async (call, record) => {
     const start = await call('start', { height, mode, capture }, limits.scene)
     record(start)

@@ -8,6 +8,7 @@ import { withGpuPage, type Page } from '../../../packages/rendering/tools/gpu-pa
 import type { Calls } from './page'
 import { bounded, limits } from './guard'
 import { folder } from './freeze'
+import { driver } from './profile'
 import type { Api, Height } from './route'
 
 const entry = fileURLToPath(new URL('./page.ts', import.meta.url))
@@ -54,6 +55,8 @@ export async function session<T>(
   const id = randomUUID()
   const temp = path + '.' + id + '.partial'
   const start = {
+    driver: driver.name,
+    flags: driver.args,
     id,
     api,
     input,
@@ -78,12 +81,19 @@ export async function session<T>(
         const gpu = await call('open', api, limits.small)
         record({ browser: browser.version(), gpu })
         if (gpu.viewport[0] !== width || gpu.viewport[1] !== height) throw Error('Viewport mismatch')
+        if (
+          driver.name === 'opengl' &&
+          (api !== 'webgl2' ||
+            /Metal Renderer|SwiftShader/i.test(gpu.adapter.name) ||
+            !/OpenGL/i.test(gpu.adapter.name))
+        )
+          throw Error('Requested OpenGL backend is unavailable ' + JSON.stringify(gpu.adapter))
         const data = await work(call, record)
         const stats = await call('finish')
         record({ stats })
         return { ...start, browser: browser.version(), gpu, stats, data }
       },
-      { gpu: 'profile', viewport: { width, height } },
+      { gpu: 'profile', args: driver.args, viewport: { width, height } },
     )
     writeFileSync(temp, JSON.stringify(result) + '\n')
     renameSync(temp, path)
