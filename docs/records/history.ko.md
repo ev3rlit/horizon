@@ -133,6 +133,8 @@ examples/        엔진으로 만든 작품
 
 ## 연산과 실행 계획
 
+**설계 요청(2026-12-26).** Collections v3의 후속 단계로 [최초 실행 비용 최적화](../features/composable-operation/v3/initial-open.ko.md)를 설계한다. M8의 구체적인 최적화 방법과 성능 기준은 검토할 제안이다.
+
 **구현 결정(2026-12-26).** [Collections v3 계획](../features/composable-operation/v3/development.ko.md)의 M0부터 M7까지 별도 워크트리에서 순서대로 구현하고 완료 단위마다 커밋한다.
 
 **설계 요청(2026-12-26).** Collections의 출발점인 Lodash의 함수 합성과 MongoDB의 집계 파이프라인을 살려 [v3 제안과 구현 계획](../features/composable-operation/v3/README.md)을 작성한다. 분할·묶음·위치 대응·키 조회·집합 연산과 `some`·`every`의 조건 체계를 우선 검토하고 기존 프로젝션 사용법을 구분한다. 구체적인 API와 동작은 검토안이다.

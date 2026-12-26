@@ -6,6 +6,7 @@
 
 | 문서 | 내용 |
 | --- | --- |
+| [M8 최초 실행 최적화 설계](initial-open.ko.md) · [기준 측정](initial-open-baseline.ko.md) | 변경 표를 처음 열 때의 비용과 구현 우선순위. 설계 단계 |
 | [구현 기록](progress.ko.md) · [측정 결과](measurements.ko.md) | 어떤 규칙을 켰고 어디서 이득이 줄어드는가 |
 | [기술 제안서](proposal.ko.md) | 어떤 연산을 제공하고, 빈 입력·중복·순서·오류를 어떻게 다룰 것인가 |
 | [단계별 구현 계획](development.ko.md) | 무엇부터 구현하고 어떤 테스트가 통과해야 기본 실행 경로에 넣을 것인가 |
