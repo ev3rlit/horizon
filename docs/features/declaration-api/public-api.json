@@ -2332,7 +2332,10 @@
   },
   "everlight-engine/interface": {
     "type": [
-      "ActionSpec", "ApprovalHost", "ApprovalPolicy", "ApprovalRecord", "GoalMode", "GoalSample",
+      "ActionSpec", "ApprovalHost", "ApprovalPolicy", "ApprovalRecord",
+      "DelegatedOrder", "DelegatedPlan", "DelegatedStep", "DelegationArchive", "DelegationEvidence",
+      "DelegationHost", "DelegationOutcome", "DelegationPolicy", "DelegationReview", "DelegationRoom",
+      "DelegationRoomOptions", "DelegationSnapshot", "GoalMode", "GoalSample",
       "IntentArguments", "InterfaceAccess", "InterfaceConnection", "InterfaceDefinition", "InterfaceGrant",
       "InterfaceOwner", "InterfacePlan", "InterfacePolicy", "InterfaceSession", "InterfaceSnapshot",
       "InterfaceSource", "PlanBinding", "Verdict"
@@ -2341,7 +2344,15 @@
     "declare": ["editIntentArguments"],
     "compile": ["compileInterface"],
     "host": [
-      "createApprovalHost", "createInterfaceHost",
+      "createApprovalHost", "createDelegationHost", "createInterfaceHost", "openDelegationRoom",
+      "DelegationHost.approve", "DelegationHost.cancel", "DelegationHost.check", "DelegationHost.commit",
+      "DelegationHost.edit", "DelegationHost.generations", "DelegationHost.intent", "DelegationHost.order",
+      "DelegationHost.read", "DelegationHost.recover", "DelegationHost.replace", "DelegationHost.resolve",
+      "DelegationHost.resume", "DelegationHost.review", "DelegationHost.revise", "DelegationHost.revoke",
+      "DelegationHost.submit", "DelegationHost.unknown", "DelegationPolicy.budget", "DelegationPolicy.generate",
+      "DelegationPolicy.inspect", "DelegationPolicy.validate", "DelegationRoom.close", "DelegationRoom.read",
+      "DelegationRoom.transact", "DelegationRoomOptions.debit", "DelegationRoomOptions.policy",
+      "DelegationRoomOptions.verify",
       "InterfaceConnection.call", "InterfaceConnection.epoch", "InterfaceConnection.onInvalidate",
       "InterfaceSource.events", "InterfaceSource.execute", "InterfaceSource.observe", "InterfaceSource.stamp",
       "ApprovalHost.approve", "ApprovalHost.cancel", "ApprovalHost.commit", "ApprovalHost.read",
