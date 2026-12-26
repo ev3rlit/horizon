@@ -10,6 +10,7 @@
 | 어떤 최적화를 적용했고 무엇을 실험으로 남겼는가 | [v2 단계별 구현 계획](v2/development.ko.md) · [구현 기록](v2/progress.ko.md) | M0–M4 적용, M5·M6 실험 완료 |
 | 변경 표에서 첫 집계가 준비될 때까지 무엇이 오래 걸리는가 | [v3 M8 설계](v3/initial-open.ko.md) · [기준 측정](v3/initial-open-baseline.ko.md) | [M8.0–M8.4 구현과 전후 비교](v3/m8-results.ko.md) |
 | 프로젝션·조건·집합 연산을 쓰고 독립 집계를 통합하려면 | [v3 사용 예](v3/README.md) · [기술 제안서](v3/proposal.ko.md) · [단계별 구현 계획](v3/development.ko.md) | [M0–M7 구현](v3/progress.ko.md) · [실측](v3/measurements.ko.md) |
+| M8 이후 어떤 지연을 다시 측정하고 어떤 최적화를 검토할 것인가 | [Collections v4 후속 개선 사항](v4/README.md) | 우선순위와 검증 기준 검토안 |
 
 [v2](v2/README.md)와 [v3](v3/README.md)는 `everlight-engine/operation`의 `collection`과 기존 레코드 실행기를 다룬다. 저장할 배열과 맵의 타입을 정의할 때는 [`everlight-engine/collections`](../../../packages/engine/src/collections.ts)를 사용한다. 문서 폴더의 버전은 패키지나 저장 문서의 버전과 독립적이다.
 

@@ -161,6 +161,8 @@ examples/        엔진으로 만든 작품
 
 ## 연산과 실행 계획
 
+**후속 기록 요청(2026-12-26).** Collections v3 M8.4까지 병합한 뒤 남은 개선 과제를 [Collections v4 후속 개선 사항](../features/composable-operation/v4/README.md)에 모은다. 우선순위와 검증 방법은 검토안이다.
+
 **병합 결정(2026-12-26).** Collections v3의 M0부터 M8.4까지를 `main`에 병합하고 원격에 푸시한 뒤 전용 워크트리를 정리한다. [최초 실행 측정](../features/composable-operation/v3/m8-results.ko.md)에서 일부 변경의 p95가 허용선을 넘은 결과는 그대로 기록한다.
 
 **구현 결정(2026-12-26).** 기존 Collections v3 워크트리에서 [최초 실행 최적화 M8.0–M8.4](../features/composable-operation/v3/initial-open.ko.md)를 순서대로 구현한다. 완료 단위마다 커밋하고 변경 전후의 성능을 비교한다.
