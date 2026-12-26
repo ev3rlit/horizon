@@ -5,9 +5,9 @@ import { readFileSync, realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
 import test from 'node:test'
 import { hosting, random, runtime, world } from 'everlight-engine'
-import { ref } from 'everlight-engine/composition'
+import { at, emit, entity, fail, ref, seconds, when } from 'everlight-engine/composition'
 import { compileHosting, composeRooms, roomFragment, spectatorView } from 'everlight-engine/hosting'
-import { compileNetwork, replica } from 'everlight-engine/network'
+import { compileNetwork, network, replica } from 'everlight-engine/network'
 
 const policy = JSON.parse(readFileSync('counter.json', 'utf8'))
 const project = {
@@ -484,3 +484,162 @@ for (const { quantities, state, outcomes, delivered } of [
     assert.deepEqual(outputs, expected.outputs)
     assert.equal(live.inspect(h).pending, 0)
   })
+
+test('H1-B/C: a lost write, reconnect and replacement never change the owner of a pending slot', (t) => {
+  const { room, live, h, host, ada, outputs } = openOrders(t, { history: 2 })
+  const id = ada.scope.participantId
+  const lost = submit(ada)
+  ada.close() // delivery dropped before first admission
+  const next = take(host.reconnect(id))
+  assert.equal(take(find(next, lost)).kind, 'notAccepted')
+  const q = submit(next)
+  const bo = take(host.join('right', 'Bo'))
+  const guest = join(room, 'right', 'Bo')
+  guest.read(0, 1, 'snapshot', [8])
+  for (const [client, message, code] of [
+    [ada, lost, 'hosting.stale'],
+    [bo, submit(bo), 'network.authority'],
+    [next, submit(next, 2), 'network.order'],
+    [next, { ...q, target: 'Counter' }, 'schema.invalid'],
+    [next, { ...q, value: 4 }, 'network.argument'],
+  ]) {
+    assert.equal(client.exchange(message).error.code, code)
+    assert.deepEqual(take(host.inspect(client.scope.participantId)), {
+      acceptedThrough: 0,
+      finalizedThrough: 0,
+      halted: false,
+      retained: [],
+    })
+    assert.equal(live.inspect(h).pending, 0)
+  }
+  take(next.exchange(q))
+  assert.equal(next.exchange({ ...q, value: 1 }).error.code, 'network.conflict')
+  live.step(h)
+  guest.read(1, 2, 'delta', [6])
+  const former = join(room, 'left', 'Ada')
+  former.read(1, 1, 'snapshot', [6, 12, 2])
+  const queued = [submit(next, 2), submit(next, 3)]
+  for (const request of queued) take(next.exchange(request))
+  const resumed = take(host.reconnect(id))
+  for (const request of queued) assert.equal(take(find(resumed, request)).kind, 'accepted')
+  assert.deepEqual(screen(former.view), empty)
+  const replacement = take(host.join('left', 'Ada'))
+  const reader = take(host.history(id))
+  reject(resumed.exchange(queued[0]), 'stale')
+  reject(find(replacement, q), 'authority')
+  assert.equal(take(find(reader, q)).status, 'applied')
+  take(replacement.exchange(submit(replacement, 1, 1)))
+  assert.deepEqual(take(host.inspect(replacement.scope.participantId)).retained, [
+    { sequence: 1, step: 2, order: 3 },
+  ])
+  live.step(h)
+  assert.equal(take(find(reader, q)).kind, 'expired')
+  for (const request of queued) {
+    const r = take(find(reader, request))
+    assert.deepEqual(
+      [r.status, r.code, r.point, 'inputUs' in r],
+      ['cancelled', 'hosting.cancelled', { steps: 2, positionUs: 16667 }, false],
+    )
+    reject(find(replacement, request), 'authority')
+  }
+  assert.deepEqual(outputs, [
+    [0, 'supplied', 2],
+    [0.008333, 'supplied', 1],
+  ])
+  assert.deepEqual(
+    fields.map((f) => live.read(h, f)),
+    [5, 8, 3, 4],
+  )
+  take(host.reconnect(bo.scope.participantId))
+  assert.deepEqual(screen(guest.view), empty)
+  const publicFrame = take(take(room.watch('right', 'Bo')).poll())
+  assert.equal(publicFrame.packet.kind, 'snapshot')
+  assert.deepEqual(
+    publicFrame.packet.fields.map((f) => [f.field, f.value]),
+    [['Counter.stock', 5]],
+  )
+})
+
+for (const faultMs of [20, 120, null])
+  test(
+    'H1-D: only closed purchases and payments survive ' +
+      (faultMs === null ? 'observer failure' : 'a fault at ' + faultMs + ' ms'),
+    (t) => {
+      const sale = network(
+        policy,
+        entity(
+          'Clock',
+          when(at(seconds(0.01)), emit('paid', 1)),
+          when(at(seconds(0.11)), emit('paid', 2)),
+          ...(faultMs === null ? [] : [when(at(seconds(faultMs / 1000)), fail('payment.stop'))]),
+        ),
+      )
+      const { live, h, room, host, ada, outputs } = openOrders(t, { sale, hz: 10 })
+      const viewer = take(room.watch('viewer', 'Ada'))
+      const payments = []
+      live.subscribe(h, () => {
+        throw Error('observer unavailable')
+      })
+      live.subscribe(h, ({ output }) => {
+        if (output.name === 'paid') payments.push(output.value)
+      })
+      const closed = faultMs === 20 ? 0 : faultMs === 120 ? 1 : 2
+      const submitted = []
+      for (let sequence = 1; sequence <= 2; sequence++) {
+        const q = submit(ada, sequence)
+        submitted.push(q)
+        take(ada.exchange(q))
+        if (sequence > closed) {
+          assert.throws(() => live.step(h), /payment.stop/)
+          reject(ada.exchange(q), 'halted')
+          assert.throws(() => live.step(h), /world.transition/)
+          break
+        }
+        live.step(h)
+        assert.equal(take(ada.exchange(q)).status, 'applied')
+      }
+      const ledger = take(host.inspect(ada.scope.participantId))
+      assert.deepEqual(
+        [ledger.acceptedThrough, ledger.finalizedThrough, ledger.halted],
+        [submitted.length, closed, closed < 2],
+      )
+      const current = take(host.reconnect(ada.scope.participantId))
+      for (const q of submitted) {
+        const reply = take(find(current, q))
+        if (q.sequence > closed) assert.equal(reply.kind, 'unknown')
+        else {
+          assert.equal(reply.status, 'applied')
+          assert.equal(reply.inputUs, 100000 * (q.sequence - 1))
+          assert.deepEqual(reply.point, { steps: q.sequence, positionUs: 100000 * q.sequence })
+        }
+      }
+      const { state, point, packet } = take(viewer.poll())
+      assert.equal(state, closed < 2 ? 'halted' : 'live')
+      assert.deepEqual(
+        [point.steps, point.positionUs, packet.tick],
+        [closed, closed * 100000, closed * 100000],
+      )
+      assert.deepEqual(
+        packet.fields.map((f) => f.value),
+        [
+          [8, 20, 0],
+          [6, 12, 2],
+          [4, 4, 4],
+        ][closed],
+      )
+      assert.deepEqual(
+        outputs,
+        [
+          [0, 'supplied', 2],
+          [0.01, 'paid', 1],
+          [0.1, 'supplied', 2],
+          [0.11, 'paid', 2],
+        ].slice(0, closed * 2),
+      )
+      // Attempted emissions include the failed step. Only the observers above
+      // can tell us whether a payment actually escaped.
+      assert.equal(live.profile(h).outputs, submitted.length * 2)
+      assert.deepEqual(payments, [1, 2].slice(0, closed))
+      assert.equal(live.diagnostics().filter((d) => d.code === 'world.observer').length, closed * 2)
+    },
+  )
