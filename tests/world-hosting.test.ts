@@ -628,3 +628,62 @@ test('H0-B: only a current acknowledgement can reuse the same committed samples'
     seats.end('closed')
   }
 })
+
+test('H0-D: cursor validation uses only the three own data fields without running accessors', () => {
+  const { room } = take(shop().plan.open('shop', 'cursor', { seed: 71 }))
+  try {
+    const a = take(room.watch('north', 'Ada'))
+    const first = take(a.poll())
+    const ack = cursor(first)
+    let reads = 0
+    const getter = Object.defineProperty({ ...ack }, 'cursor', {
+      enumerable: true,
+      get() {
+        reads++
+        return ack.cursor
+      },
+    })
+    const cyclic = { ...ack, cursor: {} }
+    cyclic.cursor = cyclic
+    for (const invalid of [
+      getter,
+      { ...ack, [Symbol('extra')]: true },
+      Object.defineProperty({ ...ack }, 'extra', { value: true }),
+      Object.defineProperty({ ...ack }, 'epoch', { enumerable: false }),
+      Object.assign(Object.create({ peer: 'Ada' }), ack),
+      { ...ack, cursor: Infinity },
+      { ...ack, epoch: 1n },
+      cyclic,
+    ])
+      rejected(a.poll(invalid), 'authority')
+    assert.equal(reads, 0)
+    const exact = Object.assign(Object.create(null), {
+      cursor: ack.cursor,
+      epoch: ack.epoch,
+      session: ack.session,
+    })
+    const second = take(a.poll(exact))
+    expectFields(second, 'delta', 2, [])
+    // The stored cursor is stale. Reading again through a proxy would let it
+    // present a different cursor after the own-data check.
+    const stale = new Proxy(ack, {
+      get(target, name, receiver) {
+        reads++
+        return name === 'cursor' ? second.packet.cursor : Reflect.get(target, name, receiver)
+      },
+    })
+    const reset = take(a.poll(stale))
+    expectFields(reset, 'snapshot', 3, [8, 20, 0])
+    assert.equal(reads, 0)
+    const revoked = new Proxy(cursor(reset), {
+      ownKeys(target) {
+        room.revoke('north')
+        return Reflect.ownKeys(target)
+      },
+    })
+    rejected(a.poll(revoked), 'stale')
+    assert.equal(room.count(), 0)
+  } finally {
+    take(room.close())
+  }
+})

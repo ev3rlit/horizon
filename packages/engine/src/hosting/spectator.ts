@@ -52,13 +52,24 @@ function deny(reason: End | 'unavailable' | 'busy' | 'authority' | 'baseline') {
   return err(issue('hosting.' + reason, { kind: 'rejection' }))
 }
 
-function validCursor(value: unknown): value is SpectatorCursor {
-  if (!value || typeof value !== 'object') return false
+function cursorStatus(value: unknown, session: string, epoch: number, cursor: number) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return 'invalid'
+  const proto = Object.getPrototypeOf(value)
+  if (proto !== Object.prototype && proto !== null) return 'invalid'
+  const keys = Reflect.ownKeys(value)
+  if (keys.length !== 3) return 'invalid'
+  let current = true
+  for (const key of keys) {
+    if (key !== 'session' && key !== 'epoch' && key !== 'cursor') return 'invalid'
+    const field = Object.getOwnPropertyDescriptor(value, key)
+    if (!field?.enumerable || !Object.hasOwn(field, 'value')) return 'invalid'
+    if (field.value !== (key === 'session' ? session : key === 'epoch' ? epoch : cursor)) current = false
+  }
+  // Exact matches have only the three known scalars. Preserve the complete
+  // data check for mismatches before allowing a snapshot resync.
+  if (current) return 'current'
   checkTree(value)
-  return (
-    Object.keys(value).length === 3 &&
-    ['session', 'epoch', 'cursor'].every((k) => Object.hasOwn(value, k))
-  )
+  return 'resync'
 }
 
 type Feed = {
@@ -99,9 +110,9 @@ function connect(peer: string, epoch: number, source: Feed) {
       let base: number | undefined
       if (after !== undefined) {
         try {
-          if (!validCursor(after)) return deny('authority')
-          if (after.session === session && after.epoch === epoch && after.cursor === cursor)
-            base = cursor
+          const status = cursorStatus(after, session, epoch, cursor)
+          if (status === 'invalid') return deny('authority')
+          if (status === 'current') base = cursor
         } catch {
           return deny('authority')
         }
