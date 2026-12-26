@@ -21,7 +21,12 @@ export function competingPids(
     const [, pid, args] = line.match(/^\s*(\d+)\s+(.+)$/) ?? []
     if (!args || Number(pid) === process.pid) return []
     const headless = /(?:chrom(e|ium)|headless[_ -]shell).*--headless/i.test(args)
+    const recordingOnly =
+      /execution\/measure\/(?:dependencies\.ts(?:\s|$)|run\.ts\s+(?:record|cells|mock)(?:\s|$))/.test(
+        args,
+      )
     const rendering =
+      !recordingOnly &&
       /(?:^|\/)(?:node|bun)\s/.test(args) &&
       /(?:tests\/gpu\/|tools\/render\.ts|execution\/measure\/|graphics\/run\.ts|gpu-page|gpu-guard|bench:execution)/.test(
         args,

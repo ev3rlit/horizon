@@ -22,6 +22,17 @@ test('competing owners and renderers start zero browsers and keep the shared loc
     ),
     [3, 2],
   )
+  assert.deepEqual(
+    competingPids(
+      [
+        '100 node examples/rendering/execution/measure/run.ts mock day',
+        '101 node examples/rendering/execution/measure/dependencies.ts --trace',
+        '102 node examples/rendering/execution/measure/run.ts gpu day',
+        '103 node examples/rendering/execution/measure/capture-v3.mjs',
+      ].join('\n'),
+    ),
+    [102, 103],
+  )
   await assert.rejects(
     exclusive(start, path, () => [4]),
     /active/,
