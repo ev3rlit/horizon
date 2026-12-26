@@ -162,7 +162,12 @@ export function commandRoom<T>(
         request.scope.participantId !== scope.participantId
       )
         deny('hosting.authority')
-      if (message.epoch !== epoch || !sameData(scope, message.scope) || !sameData(scope, request.scope))
+      // Submit is its own original. Only a lookup carries a second address.
+      if (
+        message.epoch !== epoch ||
+        !sameData(scope, message.scope) ||
+        (message.kind === 'lookup' && !sameData(scope, request.scope))
+      )
         deny('hosting.stale')
       const { step } = current()
       if (message.kind === 'submit' && player.retired) deny('hosting.authority')

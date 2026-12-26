@@ -579,3 +579,31 @@ test('H1-C: forgetting a queued occupant frees history without reusing the slot 
   step()
   assert.deepEqual(state(), [5, 8, 3])
 })
+
+test('H1-C: reconnect validates the lookup address and the enclosed original independently', (t) => {
+  const { ada, host, step, pending, state, outputs } = shop(t)
+  const q = buy(ada)
+  take(ada.exchange(q))
+  const next = take(host.reconnect(q.scope.participantId))
+  const query = lookup(next, q)
+  for (const phase of ['accepted', 'final']) {
+    if (phase === 'final') step()
+    for (const change of [
+      { roomId: 'elsewhere' },
+      { ownerTerm: q.scope.ownerTerm + 1 },
+      { generation: q.scope.generation + 1 },
+      { session: 'another' },
+      { participantId: 'somebody' },
+    ]) {
+      const scope = { ...q.scope, ...change }
+      const code = 'participantId' in change ? 'hosting.authority' : 'hosting.stale'
+      denied(next.exchange({ ...query, scope }), code)
+      denied(next.exchange({ ...query, request: { ...q, scope } }), code)
+      denied(next.exchange({ ...buy(next, 2), scope }), code)
+    }
+    assert.equal(take(next.exchange(query)).kind, phase)
+    assert.equal(pending(), phase === 'accepted' ? 1 : 0)
+  }
+  assert.deepEqual(state(), [6, 12, 2])
+  assert.deepEqual(outputs, [[0, 'supplied', 2]])
+})
