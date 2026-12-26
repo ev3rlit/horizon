@@ -18,7 +18,7 @@ node --import tsx --test tests/world-hosting-training.test.ts
 H6_PYTHON="$VENV/bin/python" node --import tsx tests/world-hosting/training/grpc.mjs
 ```
 
-마지막 명령은 [Node 시험 서버](../../../tests/world-hosting/training/grpc.mjs)를 빈 로컬 포트에 열고 [Python 클라이언트](../../../tests/world-hosting/training/client.py)를 실행한 뒤 서버를 닫는다. Python에는 포트 번호만 전달한다. 경기 입력과 결과는 모두 [버전 1의 단항 RPC](../../../packages/hosting-grpc/training.proto)를 사용한다. 두 프로세스를 따로 확인하려면 서버 명령에 `--serve`를 붙이고 두 번째 터미널에서 앞서 만든 가상 환경의 Python으로 `tests/world-hosting/training/client.py <포트번호>`를 한 번 실행한다. 완료 뒤 서버에서 Ctrl+C를 누르면 잔여 자원 검사를 마친다.
+마지막 명령은 [Node 시험 서버](../../../tests/world-hosting/training/grpc.mjs)를 빈 로컬 포트에 열고 [Python 클라이언트](../../../tests/world-hosting/training/client.py)를 실행한 뒤 서버를 닫는다. 일반 실행은 메시지 크기 경계 시험도 수행한다. 명령 끝에 `--trace`를 붙이면 [Python 수신 행](../../measurements/world-hosting/05/python.json)과 비교할 수 있는 JSON 한 행을 출력한다. 세션 식별자는 제외한다. 경기 입력과 결과는 모두 [버전 1의 단항 RPC](../../../packages/hosting-grpc/training.proto)를 사용한다. 두 프로세스를 따로 확인하려면 서버 명령에 `--serve`를 붙이고 두 번째 터미널에서 앞서 만든 가상 환경의 Python으로 `tests/world-hosting/training/client.py <포트번호>`를 한 번 실행한다. 완료 뒤 서버에서 Ctrl+C를 누르면 잔여 자원 검사를 마친다.
 
 ## 무엇을 대조하는가
 
@@ -37,6 +37,7 @@ H2의 [고정 기록](h2-verification.ko.md#manual)은 48틱 모두를 재생한
 
 - [루프백 서비스](../../../packages/hosting-grpc/server.mjs)는 시험용 평문 연결만 제공한다. 호스트의 수동 환경 제어기는 플레이 연결 및 운영 권한과 분리한다. 다른 주소에 노출하지 않는다.
 - 한 서비스에서 대여 8개, 한 세션에서 최대 4행, 완료한 요청은 최근 4건까지 보관하는 설정으로 실행했다. 각 요청에 5초 기한을 적용하고 Python의 자동 전송 재시도는 끈다. 같은 세션의 초기화와 진행에는 증가하는 요청 번호를 쓴다. 거절된 행동을 고칠 때는 유효한 결정 토큰과 새 번호를 사용한다.
+- `OpenSession`에서 받은 `limits.max_rows`가 초기화·진행 호출당 상한이다. 메시지 한도가 작으면 대여한 슬롯 수보다 작을 수 있다. [05의 278바이트 사례](05-verification.ko.md#training)는 4개 슬롯을 한 행씩 초기화한다. 응답을 담을 수 없는 호출은 진행 전에 `training.messageLimit`으로 거절한다. 이 경우에만 원래 번호가 예약되지 않았음을 확인하고 배치를 나눈다. 응답을 잃었다면 기존 결과부터 조회한다.
 - 진행 중인 세션의 새 배치는 거절한다. 확인할 수 없는 진행 결과는 해당 경기만 격리하고 자동으로 다시 제출하지 않는다. [자동 시험](../../../tests/world-hosting-training.test.ts)은 처리 도중 실패, C·B·A 순서로 완료, 대여 도중 실패와 종료 대기도 확인한다.
 - 시드 71 단일 경기와 세 경기, 별도 세션을 함께 실행한 결과는 초기화 6회, 완료 결정 13건, 실제 진행 134틱, 반납 뒤 대여 0개와 월드 0개였다. [04 측정](measurements.ko.md#h6)에서는 환경 수와 배치 크기를 각각 바꿨다. 42번을 세션 처리 전·한 환경 진행 뒤·응답 직전에 취소한 경우도 확인했다.
 

@@ -20,7 +20,7 @@ const server = await startPlayServer({
 ```
 
 - `pool.open`이 성공한 방은 H4의 `ServerRoom`이다. [메모리 예제](../../../tests/world-hosting/worker-game.ts)처럼 워커가 게임과 시계를 만들고 `pressure`로 미판정 예약과 미확인 출력을 센다. 서버의 드라이버만 `control`을 호출한다. 팩토리가 입력 스키마를 확인하고 진행 예산을 실행기에 넘긴다. 수신 시각은 대기열에 넣기 전에 정한다.
-- 한 방에서 한 요청씩 전달한다. 방별 요청이 밀리면 신규 접수를 거절하고 조회·확인용 여유와 반납 한 자리를 남긴다. `requestsPerSeat`와 `bytesPerSeat`는 진행 중인 일반 요청을 포함한다. `maxLagMs`를 넘은 워커는 신규 배정에서 제외한다. `heapMb`는 V8 구세대 힙 한도다. 전체 프로세스의 RSS는 별도로 확인한다.
+- 한 방에서 한 요청씩 전달한다. 방별 요청이 밀리면 신규 접수를 거절하고 조회·확인용 여유와 반납 한 자리를 남긴다. `requestsPerSeat`와 `bytesPerSeat`는 진행 중인 일반 요청을 포함한다. 재접속한 참여자의 조회에는 원래 명령과 현재 신원이 함께 들어간다. 원문이 최소 라우팅 정보와 함께 기존 한도에 맞으면 검증한 조회 전체에만 최대 `2 × bytesPerSeat`까지 허용한다. `maxLagMs`를 넘은 워커는 신규 배정에서 제외한다. `heapMb`는 V8 구세대 힙 한도다. 전체 프로세스의 RSS는 별도로 확인한다.
 - 정상 종료는 서버의 `shutdown()`으로 연결과 방을 반납한 뒤 `pool.close()`로 워커 종료까지 기다린다. 장애 시 `await pool.terminate(index)`로 해당 워커의 모든 배정을 무효화하고 종료를 기다린다. 진행 중이던 요청은 `hosting.unknown`, 대기 중인 요청은 `hosting.stale`이다. 이전 결과를 따로 보관했다면 공개 직전 `pool.current(address)`로 다시 검사한다.
 - 휘발성 방은 중단을 통지한다. [저장형 예제](../../../tests/world-hosting/worker-durable.ts)는 같은 저장소를 지정해 `mode: 'resume'`으로 H3 인수를 마친 뒤 인증한 기존 참가자로 재접속한다. 조회로 원래 명령의 결과를 확인하고 미확인 출력을 이어 간다. 감독자의 라우팅 세대와 저장소의 소유 기간은 별도로 검증한다.
 
@@ -37,6 +37,8 @@ node --import tsx tests/world-hosting/worker-bench.ts 2 2 2 5
 ```
 
 [측정기](../../../tests/world-hosting/worker-bench.ts)의 인자는 방 수, 방별 접속 수, 워커 수, 측정 반복 수, 예열 횟수(기본 1)다. 시드 71로 예열한 뒤 각 방에서 두 번 구매한다. 첫 수량이 1이면 두 번째 수량은 2, 첫 수량이 3이면 두 번째 수량은 1이다. 직접 실행의 재고·잔액·보유량과 지급 내역을 두 서버 경로에서 대조한다. 관전자에게 잔액이 보이면 실패한다.
+
+[05 배정·원복 검사](05-verification.ko.md#workers)는 `node --import tsx tests/world-hosting/worker-reuse.mjs`로 재현한다. 한 방 한도를 채우고 추가 배정을 거절한 뒤 같은 방을 128회 열고 반납한다. 워커를 모두 종료한 뒤 같은 입력을 직접 실행해 판정·지급·반납을 확인한다.
 
 ## 03 Ultra 기준 실행
 
