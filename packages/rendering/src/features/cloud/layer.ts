@@ -16,6 +16,7 @@ import {
 import { defineFeature, parameter } from '../../ir/feature'
 import { cloudMarch } from './march'
 import { cloudNoise } from './noise'
+import { weatherGradients, weatherSample } from './weather'
 
 /** Texels along an edge of the map of the weather. */
 const mapSize = 512
@@ -93,9 +94,14 @@ export const cloudLayer = defineFeature({
       unit: 'm',
     }),
     noise: parameter.choice(128, [64, 128], 'Width of the noise of the shapes.', { unit: 'texel' }),
+    cacheWeatherGradients: parameter.boolean(
+      false,
+      'Keep the gradient lattice of the four built-in weather slices in a 10.5 MiB texture.',
+    ),
   },
   build: (options) => [
     ...cloudNoise(options.noise),
+    ...(options.cacheWeatherGradients ? weatherGradients() : []),
     ...cloudMarch,
     module('cloud.layer', {
       description: 'The sides of the layer, and places in it.',
@@ -127,7 +133,11 @@ export const cloudLayer = defineFeature({
     // ------------------------------------------------------------------ operators
     module('cloud.areas', {
       description: 'Smooth areas over the land.',
-      uses: ['cloud.lattice', 'cloud.layer'],
+      uses: [
+        'cloud.lattice',
+        'cloud.layer',
+        ...(options.cacheWeatherGradients ? ['cloud.cachedGradient'] : []),
+      ],
       uniforms: {
         cloud_amount: f32(input('weather.cloudCoverage')),
         cloud_kind: f32(options.kind),
@@ -143,7 +153,7 @@ export const cloudLayer = defineFeature({
           for (var i = 0; i < 3; i++) {
             let k = f32(1 << u32(i));
             let period = 64 << u32(i);
-            sum += lattice_gradient(vec3f(p.xy, (layer + 0.31 * k) / f32(period)), period) / k;
+            sum += ${weatherSample(options.cacheWeatherGradients)} / k;
           }
           return 1.6 * sum;
         }

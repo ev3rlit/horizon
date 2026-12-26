@@ -16,6 +16,7 @@ export const skyLightingSchema = z.strictObject({
   cascades: z.number().int().min(1).max(6).optional(),
   resolution: z.literal(cascadedShadows.parameters.resolution.choices).optional(),
   litBounds: z.boolean().optional(),
+  cacheWeatherGradients: z.boolean().optional(),
 })
 export type SkyOptions = Readonly<z.infer<typeof skyLightingSchema>>
 
@@ -42,12 +43,13 @@ export function skyLighting(options: SkyOptions = {}): Document {
     cascades = 2,
     resolution = 512,
     litBounds = false,
+    cacheWeatherGradients = false,
   } = checked.data
   return define(
     'sky.lighting',
     skySlots(),
     atmosphere(),
-    cloudLayer(),
+    cloudLayer({ cacheWeatherGradients }),
     cloudShadows({ rate: shadowHz, parts: shadowParts }),
     cloudView(),
     cloudDome(),

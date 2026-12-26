@@ -14,6 +14,24 @@ import {
 import type { FeaturePart } from '../../ir/compose'
 
 const mipCount = 5
+
+/** The cached and procedural paths differ only in how they get a lattice value.
+ * Keep the eight contributions in the same order in both shaders. */
+export const gradientKernel = (sample: string) => wgsl`
+  let p = at * f32(period);
+  let base = floor(p);
+  let f = p - base;
+  let s = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  var sum = 0.0;
+  for (var k = 0; k < 8; k++) {
+    let c = vec3i(k & 1, (k >> 1) & 1, k >> 2);
+    let w = mix(1.0 - s, s, vec3f(c));
+    let g = ${sample} * 2.0 - 1.0;
+    sum += dot(g, f - vec3f(c)) * w.x * w.y * w.z;
+  }
+  return sum;
+`
+
 /** Noise that repeats, for the shapes of clouds: `size` texels wide for shapes, half of that for
  * details, in two textures with mips that are made once. */
 export const cloudNoise = (size: number): readonly FeaturePart[] => {
@@ -38,18 +56,7 @@ export const cloudNoise = (size: number): readonly FeaturePart[] => {
         }
         /** Perlin 2002 around 0, over a place in [0, 1). */
         fn lattice_gradient(at: vec3f, period: i32) -> f32 {
-          let p = at * f32(period);
-          let base = floor(p);
-          let f = p - base;
-          let s = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-          var sum = 0.0;
-          for (var k = 0; k < 8; k++) {
-            let c = vec3i(k & 1, (k >> 1) & 1, k >> 2);
-            let w = mix(1.0 - s, s, vec3f(c));
-            let g = lattice_hash(vec3i(base) + c, period) * 2.0 - 1.0;
-            sum += dot(g, f - vec3f(c)) * w.x * w.y * w.z;
-          }
-          return sum;
+          ${gradientKernel('lattice_hash(vec3i(base) + c, period)').trimEnd()}
         }
         /** 1 at the points of a jittered lattice, falling to 0 away from them (Worley 1996). */
         fn lattice_puffs(at: vec3f, period: i32) -> f32 {
