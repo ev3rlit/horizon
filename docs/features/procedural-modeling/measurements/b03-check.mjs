@@ -133,3 +133,40 @@ for (const [i, c] of all.components.entries()) {
   assert.ok(Math.abs(d.mean - c.mean) < 1e-7 && Math.abs(d.max - c.max) < 1e-7)
 }
 console.log({ samples: all.count, depthMax, components: all.components })
+
+// Only compare complete, validated pairs. These display-space differences
+// describe the saved PNGs and never decide the linear sample verdict.
+function picture(run, pose) {
+  const path = join(root, run.api + '-' + run.seed, run.frames[pose].image)
+  const { width, height, data } = PNG.sync.read(readFileSync(path))
+  return { width, height, channels: 4, data: Uint32Array.from(data) }
+}
+for (const gpu of runs.filter((run) => run.api === 'webgpu')) {
+  const gl = runs.find((run) => run.api === 'webgl2' && run.seed === gpu.seed)
+  for (const [pose, frame] of gpu.frames.entries()) {
+    const a = picture(gl, pose)
+    const b = picture(gpu, pose)
+    const rgb = difference(a, b, { channels: 3, unit: 1 })
+    const linearMismatches = frame.rows.filter((row, i) =>
+      row.gpu.some((v, c) => v !== gl.frames[pose].rows[i].gpu[c]),
+    ).length
+    let pixels = 0
+    let worst = null
+    for (let i = 0; i < a.data.length; i += 4) {
+      let changed = false
+      for (let c = 0; c < 3; c++) {
+        const webgl2 = a.data[i + c]
+        const webgpu = b.data[i + c]
+        if (webgl2 === webgpu) continue
+        changed = true
+        if (!worst && Math.abs(webgl2 - webgpu) === rgb.max) {
+          const x = (i / 4) % a.width
+          const y = Math.floor(i / 4 / a.width)
+          worst = { x, y, channel: 'RGB'[c], webgl2, webgpu }
+        }
+      }
+      if (changed) pixels++
+    }
+    console.log(JSON.stringify({ seed: gpu.seed, pose, linearMismatches, rgb, pixels, worst }))
+  }
+}
