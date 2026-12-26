@@ -1,4 +1,6 @@
-/** @module Runs render plans on WebGPU. */
+/** Runs render plans on WebGPU.
+ * @module
+ */
 export {
   createWebGPUDevice,
   createWebGPUDeviceResult,

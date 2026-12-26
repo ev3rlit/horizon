@@ -1,3 +1,6 @@
+/** Declares materials from layers, masks and fields, and the feature that holds them.
+ * @module
+ */
 import { defineFeature } from '../../ir/feature'
 import { contractModules, contractSlots, normalModule, standardModule } from './contract'
 import { libraryModules } from './library'

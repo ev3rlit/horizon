@@ -1,5 +1,7 @@
-/** @module Rendering features that come with the engine. They are made of the same public parts
- * as any other feature, so each can be extended, replaced or left out. */
+/** Rendering features that come with the engine. They are made of the same public parts
+ * as any other feature, so each can be extended, replaced or left out.
+ * @module
+ */
 export { frame, gbufferWrites } from './frame'
 export { present } from './present'
 export { bilinearResolve } from './resolve'

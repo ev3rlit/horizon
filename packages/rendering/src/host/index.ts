@@ -1,5 +1,7 @@
-/** @module Runs compiled plans on a device: views, storage, uploads, reports and the standard
- * host module that hands a world to a document. */
+/** Runs compiled plans on a device: views, storage, uploads, reports and the standard
+ * host module that hands a world to a document.
+ * @module
+ */
 export { createRenderer, createRendererResult } from './renderer'
 export {
   inspectRender,

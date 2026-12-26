@@ -1,6 +1,6 @@
 # Everlight 멀티 월드 런타임
 
-[피처 목록](../README.md) · [공개 API](api.ko.md) · [CLI](../../../packages/cli/guides/live-world.ko.md) · [측정 결과](measurements.ko.md) · [개발 기록과 인수 결과](progress.ko.md)
+[피처 목록](../README.md) · [공개 API](api.ko.md) · [CLI](../../../packages/cli/guides/live-world.ko.md) · [측정 결과](measurements.ko.md) · [개발 기록과 인수 결과](progress.ko.md) · [강화학습 제안서](multi-world-reinforcement-learning.md)
 
 [선언형 공개 API](../declaration-api/README.md)에서 월드와 씬의 정의, 인스턴스별 클록, 이벤트 연결과 스냅샷 분기 방법을 설명한다. [기존 런타임 API](api.ko.md)는 뷰·워커와 이전 호스트를 위한 호출 규약도 제공한다.
 

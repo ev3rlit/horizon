@@ -1,4 +1,6 @@
-/** @module Runs render plans on WebGL 2. */
+/** Runs render plans on WebGL 2.
+ * @module
+ */
 import { attempt, type Result } from '../../engine'
 import { createCanvas, openContext, probe, type WebGL2Options } from './context'
 import { Backend, type WebGL2Device } from './device'
