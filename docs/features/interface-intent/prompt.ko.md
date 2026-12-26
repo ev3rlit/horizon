@@ -2,7 +2,7 @@
 
 [단계별 개발 계획과 완료 시험](development.ko.md) · [제안서 보강본](proposal-v2.ko.md) · [검증 사례](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
-**[첫 구현 04B의 개선과 측정](progress.ko.md#04b-개선-결과)을 완료했다. 다음 블록은 [첫 구현 05 Ultra](#첫-구현-05-ultra)다.** 해당 절의 코드 블록 하나를 복사하면 공통 지침과 P0·P1의 완료 시험까지 함께 적용한다. 01·02 블록은 현재 사본에서 기존 근거가 달라졌을 때 그 부분만 보완하는 용도로도 쓸 수 있다.
+**[첫 구현 05 교차 검증](progress.ko.md#05-교차-검증-결과)을 통과했다. 다음 블록은 [P2 01 Ultra](#p2-01-ultra)다.** [인계 입력](progress.ko.md#p2-인계)과 [P2-A~D](development.ko.md#p2-표현과-도구)를 기준으로 HUD·CLI·로컬 MCP의 현재 동작과 누락을 조사한다. 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
 
 | 기능 범위 | 분석 · Ultra | 결정 · Max | 구현 · Ultra | 기준 측정 · Persistent | 개선 · Persistent | 교차 검증 · Ultra |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -91,6 +91,8 @@ node scripts/interface-intent/measure.mjs verify로 04A 원자료를 검산한�
 
 ### 첫 구현 05 Ultra
 
+**완료한 블록이다.** [13개 조건의 독립 대조](progress.ko.md#13개-조건의-독립-대조) · [04A·04B 검산](progress.ko.md#성능-원자료-독립-검산) · [B01~B14의 남은 검증](progress.ko.md#원문-시나리오별-검증-범위)
+
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 첫 구현 05 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P0-A~D와 P1-A~I를 기준으로 삼으세요.
 두 예제를 새 프로세스에서 다시 실행하고 13개 시험을 빠짐없이 대조하세요. 체력과 잔액은 실행기의 판정값을 참조하지 않고 입력 순서와 소비 기록으로 계산하세요.
@@ -103,6 +105,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 첫 구현 05 Ul
 [P2 표현과 도구](development.ko.md#p2-표현과-도구) · [공통 지침](#공통-지침)
 
 ### P2 01 Ultra
+
+[첫 회차에서 넘긴 입력과 권한 경계](progress.ko.md#p2-인계) · [정찰병](../../../examples/interface-intent/scout.ts) · [상점](../../../examples/interface-intent/shop.ts) · [기존 도구의 공개 범위](authority.ko.md)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 01 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.

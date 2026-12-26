@@ -2,9 +2,9 @@
 
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
-**[04B 개선 완료](progress.ko.md#04b-개선-결과)** — 승인한 행동을 실행하고 같은 판정을 8회 조회할 때 초과 평가가 [04A](progress.ko.md#04a-기준-측정-결과)의 회복·구매 각 4,000건에서 모두 0건으로 줄었다. 매번 권한과 값을 다시 확인한다. 회복과 구매의 p95 중앙값은 각각 124.750µs와 251.791µs로 [두 상한](development.ko.md#첫-구현의-04b-판정-기준)을 통과했다. 저장소 루트에서 `node scripts/interface-intent/decision.mjs pass`로 [원자료](../../measurements/interface-intent/04b-1/)를 검산한다. 다음 단계는 [05 Ultra 교차 검증](prompt.ko.md#첫-구현-05-ultra)이다.
+**[첫 회차 P0·P1 통과](progress.ko.md#05-교차-검증-결과)** — 회복과 구매의 [13개 조건](progress.ko.md#13개-조건의-독립-대조)을 독립적으로 확인했다. [04A·04B 원자료 검산](progress.ko.md#성능-원자료-독립-검산)에서도 초과 평가가 각각 4,000건에서 0건으로 줄고 두 p95 중앙값이 상한을 지켰다. [B01~B14의 확인 범위와 남은 항목](progress.ko.md#원문-시나리오별-검증-범위)을 바탕으로 [P2 01 Ultra](prompt.ko.md#p2-01-ultra)에서 HUD·CLI·로컬 MCP를 조사한다.
 
-**[P0·P1 구현과 13개 시험 결과](progress.ko.md)** — 정찰병이 체력 목표에 도달한 직후 다시 피해를 입는 경우와 도우미가 이미 결제된 주문을 이어받는 경우를 실행한다. 저장소 루트에서 `npm run sample:interface`로 두 결과를 보고 `npm run test:interface`로 자동 시험을 실행할 수 있다.
+**[회복과 구매 실행 방법](progress.ko.md#05-실행-기록)** — 저장소 루트에서 `npm run sample:interface`로 두 결과를 보고 `npm run test:interface`로 기능 시험을 실행한다. `node scripts/interface-intent/verify-examples.mjs`는 두 예제를 따로 실행해 통합 실행·직접 호출·저장본과 대조한다.
 
 [정찰병과 HUD](../../../examples/interface-intent/scout.ts) · [상점과 Network v1](../../../examples/interface-intent/shop.ts) · [직접 호출](../../../examples/interface-intent/direct.ts) · [공개 API](../../../packages/engine/src/interface/index.ts) · [첫 구현 03 Ultra 지시문](prompt.ko.md#첫-구현-03-ultra)
 

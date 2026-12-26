@@ -48,6 +48,8 @@
 
 **개선 요청(2026-12-26).** 기존 워크트리에서 [첫 구현 04B Persistent](../features/interface-intent/prompt.ko.md#첫-구현-04b-persistent)를 진행한다. 회복과 구매의 초과 평가를 각각 0건으로 줄이고 04A에서 확정한 시간 상한과 중단 조건을 지킨다. 13개 완료 조건과 기존 회귀 시험을 확인하고 작업 단위마다 커밋한다. [첫 변경안의 측정과 판정](../features/interface-intent/progress.ko.md#04b-개선-결과)을 남긴다.
 
+**교차 검증 요청(2026-12-26).** 기존 워크트리에서 [첫 구현 05 Ultra](../features/interface-intent/prompt.ko.md#첫-구현-05-ultra)로 회복·구매의 13개 완료 조건, 기존 회귀 시험과 04A·04B 원자료를 독립적으로 대조한다. [B01~B14별 검증 범위와 남은 항목](../features/interface-intent/progress.ko.md#원문-시나리오별-검증-범위)을 기록하고 첫 회차 통과 시 [P2 01 Ultra](../features/interface-intent/prompt.ko.md#p2-01-ultra)로 인계한다. 작업 단위마다 커밋한다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.
