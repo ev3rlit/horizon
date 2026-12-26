@@ -1,6 +1,8 @@
 import {
   materializeModel,
-  openModelSource,
+  compileModelSource,
+  evaluateModelCandidate,
+  type ModelCallTrace,
   poseModel,
   workshopV3,
   type EvaluatedModel,
@@ -69,14 +71,17 @@ export function plantSource(delta: XYZ = [0.04, 0, 0], segments = 16) {
 }
 
 /** Prepare versioned project assets once, outside the per-tick path. A resampled fruit needs a new key set. */
-export function plantAssets(segments = 16): ModelAssets {
+export function plantAssets(segments = 16, trace?: ModelCallTrace[]): ModelAssets {
   const shapes = plantShapes()
-  const prototype = checked(
-    openModelSource(
+  const plan = checked(
+    compileModelSource(
       { ...header, program: { version: 1, compose: fruit(segments) }, outputs: ['fruit'] },
       workshopV3,
     ),
   )
+  const candidate = checked(evaluateModelCandidate(plan))
+  trace?.push(...candidate.trace)
+  const prototype = candidate.model
   const full = () => 1
   return {
     shapes,
@@ -94,9 +99,12 @@ export function plantAssets(segments = 16): ModelAssets {
 }
 
 export function openPlant(delta: XYZ = [0.04, 0, 0], segments = 16) {
-  const assets = plantAssets(segments)
-  const model = checked(openModelSource(plantSource(delta, segments), workshopV3, 0, assets))
-  return { model, assets, source: model.plan.source }
+  const trace: ModelCallTrace[] = []
+  const assets = plantAssets(segments, trace)
+  const plan = checked(compileModelSource(plantSource(delta, segments), workshopV3))
+  const candidate = checked(evaluateModelCandidate(plan, assets))
+  trace.push(...candidate.trace)
+  return { model: candidate.model, assets, source: plan.source, trace }
 }
 
 /** Advance only the pose. Keep the editable model, rig binding and surface extraction shared. */

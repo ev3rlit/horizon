@@ -15,10 +15,15 @@ function socket(part: SolidPart, name: string) {
 }
 
 /** CPU observations only. The GPU reader checks these positions against the actual frame. */
-export function plantReplay(model: EvaluatedModel = openPlant().model) {
+export function plantReplay(
+  model: EvaluatedModel = openPlant().model,
+  observe?: (frame: ReturnType<typeof posePlant>) => void,
+) {
   const initial = model.parts.map((part) => part.deformation!.skin!)
   return [0, 1, 2].map((tick) => {
-    const { artifact, parts, bounds, deformedPrototypes } = posePlant(model, tick)
+    const frame = posePlant(model, tick)
+    observe?.(frame)
+    const { artifact, parts, bounds, deformedPrototypes } = frame
     const world = modelWorld(artifact)
     const [stem, leaf, fruit] = parts
     const a = socket(stem, 'leaf'),
