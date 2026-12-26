@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { relative } from 'node:path'
+import { relative, resolve } from 'node:path'
 import type { Plugin } from 'esbuild'
 import { digest } from './freeze'
 
@@ -7,6 +7,17 @@ import { digest } from './freeze'
  * product sources before bundling. A comparison never checks out files in the shared tree. */
 const revisions: Record<string, string> = {
   baseline: '03eab09ca264c61b7268d9ce54d35b2768cef539',
+}
+
+/** A treatment supplies only the feature factory imported by the road graph. The
+ * source tape, masks, camera and physical/wide probes keep their own imports. */
+export function selection(version: string, importer: string) {
+  if (
+    version === 'baseline' ||
+    relative(process.cwd(), importer) !== 'examples/rendering/graphics/scene.ts'
+  )
+    return undefined
+  return resolve('examples/rendering/graphics/choices/' + version + '.ts')
 }
 
 export function revisionFor(version: string) {
@@ -28,6 +39,7 @@ export function sourceFor(version: string) {
       'packages/rendering/src',
       'packages/engine/src',
       'examples/rendering/graphics/page.ts',
+      'examples/rendering/graphics/choices',
     ],
     { encoding: 'utf8' },
   )
@@ -36,6 +48,12 @@ export function sourceFor(version: string) {
   const plugin: Plugin = {
     name: 'measurement-source',
     setup(build) {
+      if (version !== 'baseline') {
+        build.onResolve({ filter: /^@everlight\/rendering\/features$/ }, ({ importer }) => {
+          const path = selection(version, importer)
+          return path ? { path } : undefined
+        })
+      }
       if (files.size)
         build.onLoad({ filter: /\.ts$/ }, ({ path }) => {
           const file = relative(process.cwd(), path)
