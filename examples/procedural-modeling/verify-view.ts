@@ -5,14 +5,20 @@ import { cameraFor, inspection, size, worldFor, type Subject, type Pose } from '
 type Handle = Parameters<Device['release']>[0]
 
 // Count the host's actual allocations, including those made for both consumers.
-function audit(device: Device) {
+export function audit(device: Device) {
+  let writes: { label: string; offset: number; bytes: number; allocation: number }[] = []
+  const ids = new Map<Handle, number>()
+  const note = (h: Handle, offset: number, bytes: number) => {
+    if (!live.has(h)) throw Error('Unowned device write')
+    writes.push({ label: live.get(h)!, offset, bytes, allocation: ids.get(h)! })
+  }
   const live = new Map<Handle, string>()
   let allocated = 0
   let released = 0
   function track<T extends Handle>(h: T, label: string) {
     if (live.has(h)) throw Error('Duplicate allocation: ' + label)
     live.set(h, label)
-    allocated++
+    ids.set(h, ++allocated)
     return h
   }
   // WebGL checks the exact receiver against the owner of each GPU handle.
@@ -20,8 +26,14 @@ function audit(device: Device) {
     capabilities: device.capabilities,
     language: device.language,
     lost: device.lost,
-    writeBuffer: device.writeBuffer.bind(device),
-    writeTexture: device.writeTexture.bind(device),
+    writeBuffer(h, offset, data) {
+      device.writeBuffer(h, offset, data)
+      note(h, offset, data.byteLength)
+    },
+    writeTexture(to, region, data) {
+      device.writeTexture(to, region, data)
+      note(to.texture, to.mip, data.byteLength)
+    },
     resize: device.resize.bind(device),
     begin: device.begin.bind(device),
     timing: device.timing.bind(device),
@@ -32,6 +44,7 @@ function audit(device: Device) {
     createPipeline: async (desc) => track(await device.createPipeline(desc), desc.program.label),
     release(h) {
       if (!live.delete(h)) throw Error('Double or unowned release')
+      ids.delete(h)
       device.release(h)
       released++
     },
@@ -41,6 +54,11 @@ function audit(device: Device) {
   }
   return {
     wrapped,
+    take() {
+      const result = writes
+      writes = []
+      return result
+    },
     mesh,
     finish() {
       if (live.size) throw Error('Leaked handles: ' + [...live.values()].join(', '))

@@ -153,26 +153,27 @@ export async function worldFor(subject: Subject) {
 }
 
 // Inspection light only. The world retains the authored triangles and corner normals.
-export const inspection = render.define(
-  'ModelInspection',
-  sceneData({ textureSize: 64 }),
-  frame(),
-  surfaces(),
-  geometry({ occlusion: false }),
-  standardMaterial(),
-  feature(
-    'inspection.light',
-    {
-      category: 'lighting',
-      description:
-        'Raking light and soft studio reflections for comparing silhouette, face normals and UVs.',
-    },
-    pass.image('inspection.light', {
-      reads: [read('scene.depth', { as: 'depth' })],
-      writes: [write('scene.color', { as: 'color', stage: 'lighting' })],
-      program: {
-        uses: ['gbuffer.surface', 'frame.position'],
-        code: wgsl`
+export function inspectionFor(material = standardMaterial()) {
+  return render.define(
+    'ModelInspection',
+    sceneData({ textureSize: 64 }),
+    frame(),
+    surfaces(),
+    geometry({ occlusion: false }),
+    material,
+    feature(
+      'inspection.light',
+      {
+        category: 'lighting',
+        description:
+          'Raking light and soft studio reflections for comparing silhouette, face normals and UVs.',
+      },
+      pass.image('inspection.light', {
+        reads: [read('scene.depth', { as: 'depth' })],
+        writes: [write('scene.color', { as: 'color', stage: 'lighting' })],
+        program: {
+          uses: ['gbuffer.surface', 'frame.position'],
+          code: wgsl`
  fn kernel(id:vec3u) -> Out {
    let p = vec2i(id.xy);
    let uv = (vec2f(id.xy)+0.5) / vec2f(u.target_size.xy);
@@ -209,10 +210,12 @@ export const inspection = render.define(
    let gloss = metal*(0.42*strip+0.48*top+0.8*fresnel+0.08*pow(edge,5.0));
    return Out(vec4f((diffuse+gloss)*ao*9600.0,1.0));
  }`,
-      },
-    }),
-  ),
-  bilinearResolve(),
-  simpleToneMap({ curve: 'linear' }),
-  present(),
-)
+        },
+      }),
+    ),
+    bilinearResolve(),
+    simpleToneMap({ curve: 'linear' }),
+    present(),
+  )
+}
+export const inspection = inspectionFor()

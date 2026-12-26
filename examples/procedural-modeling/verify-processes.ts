@@ -5,7 +5,7 @@ export function checkGpuProcesses() {
     .find(
       (line) =>
         Number(line.trim().split(/\s/)[0]) !== process.pid &&
-        (/^\s*\d+\s+(?:\S*\/)?node\s+.*(?:tests\/gpu\/|tools\/render\.ts|\/measure\.ts\s|measure\/gpu\.ts|\/measure\/main\.ts|\/(?:verify|p2-measure)\.ts\s)/.test(
+        (/^\s*\d+\s+(?:\S*\/)?node\s+.*(?:tests\/gpu\/|tools\/render\.ts|\/measure\.ts\s|measure\/gpu\.ts|\/measure\/main\.ts|\/(?:verify|p2-measure|integrated-check|p3-measure)\.ts\s)/.test(
           line,
         ) ||
           /^\s*\d+\s+[^;]*?(?:chrome|chromium)[^;]*? --headless/i.test(line)),

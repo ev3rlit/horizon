@@ -101,28 +101,35 @@ export const samplePasses = feature(
   `,
     },
   }),
-  texture('workshop.visible', { format: 'rgba32float', lifetime: lifetime.frame() }),
-  pass.raster('workshop.visible', {
-    effect: true,
-    depth: { resource: 'scene.depth', stage: 'opaque', compare: 'equal', write: false },
-    reads: [read('scene.surfaces', { as: 'coats' })],
-    writes: [write('workshop.visible', { as: 'identity', clear: [0, 0, 0, 0] })],
-    vertices: [
-      {
-        buffer: 'scene.vertices',
-        attributes: [
-          { location: 0, field: 'position' },
-          { location: 1, field: 'color' },
-          { location: 2, field: 'normal' },
-          { location: 4, field: 'uv' },
-        ],
-      },
-    ],
-    indices: 'scene.indices',
-    draw: { kind: 'indirect', args: 'geometry.seen.draws', count: input('scene.draws.count') },
-    program: {
-      uses: ['geometry.place', 'geometry.instance', 'scene.directions', 'scene.transforms'],
-      code: wgsl`
+  ...visibility(),
+)
+
+// Instrument the same depth-tested draw. Editing reads the submitted colour and placement
+// directly, while the original corridor probe carries a texture chart and stamp.
+export function visibility(editing = false) {
+  return [
+    texture('workshop.visible', { format: 'rgba32float', lifetime: lifetime.frame() }),
+    pass.raster('workshop.visible', {
+      effect: true,
+      depth: { resource: 'scene.depth', stage: 'opaque', compare: 'equal', write: false },
+      reads: [read('scene.surfaces', { as: 'coats' })],
+      writes: [write('workshop.visible', { as: 'identity', clear: [0, 0, 0, 0] })],
+      vertices: [
+        {
+          buffer: 'scene.vertices',
+          attributes: [
+            { location: 0, field: 'position' },
+            { location: 1, field: 'color' },
+            { location: 2, field: 'normal' },
+            { location: 4, field: 'uv' },
+          ],
+        },
+      ],
+      indices: 'scene.indices',
+      draw: { kind: 'indirect', args: 'geometry.seen.draws', count: input('scene.draws.count') },
+      program: {
+        uses: ['geometry.place', 'geometry.instance', 'scene.directions', 'scene.transforms'],
+        code: wgsl`
     struct Hit {
       @invariant @builtin(position) position: vec4f,
       @location(0) @interpolate(flat) owner: vec4f,
@@ -136,11 +143,12 @@ export const samplePasses = feature(
       let tag = coats[scene_instances[i].surface].extra1;
       var out: Hit;
       out.position = view.viewProjection * vec4f(at.now,1.0);
-      out.owner = vec4f(tag.x,f32(color & 0xffffffu),tag.y,tag.w);
+      out.owner = vec4f(tag.x,f32(color & 0xffffffu),${editing ? 'coats[scene_instances[i].surface].baseColor.r,scene_position(i,vec3f(0.0)).x' : 'tag.y,tag.w'});
       return out;
     }
     @fragment fn fragment(hit: Hit) -> Out { return Out(hit.owner); }
   `,
-    },
-  }),
-)
+      },
+    }),
+  ] as const
+}

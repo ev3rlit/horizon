@@ -4,7 +4,7 @@ import { openP2Reader } from './p2-reader'
 let reader: Awaited<ReturnType<typeof openP2Reader>>
 
 // Exercise the exact readback format on this same device before compiling the scene.
-async function probe(api: 'webgl2' | 'webgpu') {
+export async function probe(api: 'webgl2' | 'webgpu') {
   const adapter = await open(api)
   return checked(async () => {
     const texture = device.createTexture({
