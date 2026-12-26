@@ -12,13 +12,13 @@ export function fleetData(size: number, seed: number, legacy = false): Ship[] {
 }
 
 /** Independent integer reference, preserving the first occurrence of each surviving lane. */
-export function fleetSummary(data: readonly Ship[]) {
+export function fleetSummary(data: readonly Ship[], threshold = 0) {
   const groups = new Map<number, { lane: number; ships: number; hp: number }>()
   const lanes = new Set<number>()
   let passed = 0
   for (const { lane, hp } of data) {
     lanes.add(lane)
-    if (hp <= 0) continue
+    if (hp <= threshold) continue
     passed++
     const group = groups.get(lane) ?? { lane, ships: 0, hp: 0 }
     group.ships++

@@ -5,6 +5,8 @@ import { fleetData, fleetSummary } from './support/operation-benchmark.js'
 test('the benchmark separates a representative fleet from the historical low-bit sample', () => {
   const current = fleetSummary(fleetData(20_000, 73))
   const legacy = fleetSummary(fleetData(20_000, 73, true))
+  const sparse = fleetSummary(fleetData(20_000, 73), 90)
+  assert.deepEqual([sparse.groups.length, sparse.passed, sparse.rejected], [16, 1735, 18265])
   assert.deepEqual(
     [current.lanes, current.groups.length, current.passed, current.rejected],
     [16, 16, 19813, 187],

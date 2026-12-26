@@ -1,4 +1,4 @@
-// node --import tsx tests/operation-bench.mjs [--rows 20000] [--batch 1] [--legacy]
+// node --import tsx tests/operation-bench.mjs [--rows 20000] [--batch 1] [--legacy] [--threshold 90] [--skew]
 import assert from 'node:assert/strict'
 import { cpus } from 'node:os'
 import { parseArgs } from 'node:util'
@@ -14,6 +14,7 @@ import {
   fields,
   inputs,
 } from '../packages/engine/src/operation/index.js'
+import { diagnostics } from '../packages/engine/src/operation/optimizer.js'
 import { fleetData, fleetSummary } from './support/operation-benchmark.js'
 import { value } from './support/operation.js'
 
@@ -24,6 +25,8 @@ const { values } = parseArgs({
     samples: { type: 'string', default: '60' },
     warmup: { type: 'string', default: '20' },
     legacy: { type: 'boolean', default: false },
+    threshold: { type: 'string', default: '0' },
+    skew: { type: 'boolean', default: false },
   },
 })
 const size = Number(values.rows)
@@ -32,10 +35,13 @@ const samples = Number(values.samples)
 const warmup = Number(values.warmup)
 for (const n of [size, batch, samples, warmup]) assert.ok(Number.isSafeInteger(n) && n >= 0)
 assert.ok(batch <= size && samples > 0)
+const threshold = Number(values.threshold)
+assert.ok(Number.isFinite(threshold))
 const seed = 73
 const data = fleetData(size, seed, values.legacy)
-const initial = fleetSummary(data)
-if (size === 20_000) {
+if (values.skew) for (const row of data) if (row.id % 10 !== 0) row.lane = 0
+const initial = fleetSummary(data, threshold)
+if (size === 20_000 && !values.skew && threshold === 0) {
   assert.deepEqual([initial.groups.length, initial.rejected], values.legacy ? [8, 0] : [16, 187])
 }
 
@@ -43,12 +49,18 @@ const schemas = { fleet: z.array(z.object({ id: z.number(), lane: z.number(), hp
 const { fleet } = inputs(schemas)
 const lane = field('lane'),
   hp = field('hp')
-const living = c.map(c.filter(fleet, compare.above(hp, 0)), fields({ lane, hp }))
+const living = c.map(c.filter(fleet, compare.above(hp, threshold)), fields({ lane, hp }))
 const measures = { ships: c.count, hp: (group) => c.sum(group, hp) }
 const byLane = c.groupBy(living, { lane }, measures)
-const link = (optimize) => value(compile(byLane, { inputs: schemas, optimize }))
+const link = () => value(compile(byLane, { inputs: schemas }))
 const plan = link()
-const plain = link({ fuse: false, fold: false, share: false })
+const plain = value(
+  compile(byLane, {
+    inputs: schemas,
+    optimize: { fuse: false, fold: false, share: false },
+    [diagnostics]: { project: false, combine: false },
+  }),
+)
 const query = r.compileQuery({
   value: JSON.parse(JSON.stringify(plan.document.value).replaceAll('input.fleet', 'input')),
 })
@@ -86,7 +98,7 @@ for (let i = 0; i < warmup + samples; i++) {
   time('compile', () => link(), i >= warmup)
   for (let j = 0; j < candidates.length; j++) {
     const [name, run] = candidates[(i + j) % candidates.length]
-    time(name, run, i >= warmup)
+    assert.deepEqual(time(name, run, i >= warmup), initial.groups)
   }
 }
 
@@ -118,7 +130,7 @@ for (let i = 0; i < warmup + edits; i++) {
   time('read', live.read, record)
 }
 assert.equal(changed, expectedChanges)
-const final = fleetSummary(mirror).groups
+const final = fleetSummary(mirror, threshold).groups
 assert.deepEqual(live.read(), final)
 assert.deepEqual(query.read(mirror), final)
 assert.deepEqual(value(execute(plain, { inputs: { fleet: mirror } })), final)
@@ -137,6 +149,8 @@ console.log(
       passed: initial.passed,
       rejected: initial.rejected,
       legacy: values.legacy,
+      skew: values.skew,
+      threshold,
       seed,
       warmup,
       samples,
