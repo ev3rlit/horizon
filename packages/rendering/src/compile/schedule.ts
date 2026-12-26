@@ -11,12 +11,14 @@ import {
   type ResourceFacts,
   type WriteFacts,
 } from './facts'
+import { isPlain } from './cycles'
 import { overlaps, type Part } from './access'
 import { loadRule } from './plan'
 import { checkSize, mipExtent, required, resourceSizes, type Inputs } from './size'
 import type {
   Box,
   Captured,
+  CycleDecision,
   CycleState,
   FrameRequest,
   PassState,
@@ -82,6 +84,25 @@ export function scheduleFrame(state: ScheduleState, request: FrameRequest): Sche
   return new Frame(state, request).run()
 }
 
+/** The host can submit world cycles before their readers, sharing one budget across views. */
+export type FrameSelection = Readonly<{
+  phase: 'shared' | 'view'
+  sequence: number
+  shared: ReadonlySet<Id>
+  demanded: ReadonlySet<Id>
+  held: ReadonlySet<Id>
+}>
+
+/** Checks demand without allocating storage, stepping a cycle or spending a budget. */
+export function frameDemand(state: ScheduleState, request: FrameRequest) {
+  return new Frame(state, request).probe()
+}
+
+/** Schedules one phase from the same immutable state that scheduleFrame accepts. */
+export function schedulePhase(state: ScheduleState, request: FrameRequest, selection: FrameSelection) {
+  return new Frame(state, request, selection).run()
+}
+
 /** Decides one frame like `scheduleFrame` and returns a Result. */
 export const scheduleFrameResult = (
   state: ScheduleState,
@@ -123,6 +144,7 @@ class Frame {
   private readonly resources = new Map<Id, Working>()
   private readonly states = new Map<Id, CycleState>()
   private readonly running = new Map<Id, Running>()
+  private readonly decisions = new Map<Id, CycleDecision>()
   private readonly cut: number
   private readonly steps: Step[] = []
   /** Plain passes that did run in this frame. */
@@ -133,6 +155,7 @@ class Frame {
   constructor(
     private readonly state: ScheduleState,
     private readonly request: FrameRequest,
+    private readonly selection?: FrameSelection,
   ) {
     this.facts = factsOf(state.plan)
     this.inputs = request.inputs ?? {}
@@ -149,6 +172,11 @@ class Frame {
       fail('frame', [field], message, { frame, time, delta, last, sizes, budget }, 'runtime')
     if (!Number.isInteger(frame) || frame < 0 || (last !== null && frame <= last))
       reject('frame', `Frame numbers are whole and grow, but ${frame} follows ${last ?? 'nothing'}`)
+    if (
+      this.request.sequence !== undefined &&
+      (!Number.isSafeInteger(this.request.sequence) || this.request.sequence < 0)
+    )
+      reject('sequence', 'A display sequence must be a nonnegative integer')
     if (!Number.isFinite(time)) reject('time', 'The time of a frame must be a finite number')
     if (!Number.isFinite(delta) || delta < 0)
       reject('delta', 'The time step of a frame cannot be negative')
@@ -240,10 +268,33 @@ class Frame {
       pass: pass.planned.pass.id,
       state: this.runPass(pass),
     }))
-    for (const item of this.resources.values()) if (!item.facts.cycle) this.publish(item)
+    if (this.selection?.phase !== 'shared')
+      for (const item of this.resources.values()) if (!item.facts.cycle) this.publish(item)
     const entries = [...this.resources]
     const { frame } = this.request
+    const decisions: CycleDecision[] = []
+    for (const cycle of this.state.plan.cycles) {
+      const decision = this.decisions.get(cycle.id)
+      if (decision) decisions.push(decision)
+      else if (!this.facts.cycles.has(cycle.id) && this.selection?.phase !== 'shared') {
+        // Plain every-frame cycles run as ordinary passes, outside the split work budget.
+        const ran = this.facts.passes.some(
+          (p) => p.planned.pass.cycle === cycle.id && this.ran.has(p.index),
+        )
+        decisions.push({
+          id: cycle.id,
+          update: 'everyFrame',
+          reason: 'everyFrame',
+          parts: ran ? 1 : 0,
+          charged: 0,
+          part: 0,
+          tick: null,
+          completed: ran ? (this.request.sequence ?? frame) : null,
+        })
+      }
+    }
     return freeze({
+      decisions,
       steps: this.steps,
       passes,
       sizes: Object.fromEntries(entries.map(([id, item]) => [id, item.size])),
@@ -274,14 +325,50 @@ class Frame {
     return running ? running.captured : this.live()
   }
 
-  private decide() {
+  probe() {
+    const { due, held } = this.demand()
+    return { due, held, sizes: Object.fromEntries([...this.resources].map(([id, r]) => [id, r.size])) }
+  }
+
+  private demand() {
     const cycles = [...this.facts.cycles.values()].sort((a, b) => a.members[0] - b.members[0])
     const due = new Set<Id>()
     for (const cycle of cycles) if (this.isDue(cycle)) due.add(cycle.cycle.id)
     this.spreadDemand(cycles, due)
+    const held = new Set<Id>()
+    for (const cycle of cycles)
+      if (this.states.get(cycle.cycle.id)!.part > 0) for (const id of cycle.outside) held.add(id)
+    return { cycles, due, held }
+  }
+
+  private decide() {
+    const { cycles, due, held } = this.demand()
+    const selection = this.selection
+    if (selection?.phase === 'shared') {
+      for (const id of selection.demanded) due.add(id)
+      for (const id of selection.held) held.add(id)
+    }
+    for (const {
+      cycle: { id, update },
+    } of cycles) {
+      if (selection && selection.shared.has(id) !== (selection.phase === 'shared')) {
+        due.delete(id)
+        continue
+      }
+      const state = this.states.get(id)!
+      this.decisions.set(id, {
+        id,
+        update: update.kind,
+        reason: 'fresh',
+        parts: 0,
+        charged: 0,
+        part: state.part,
+        tick: state.tick,
+        completed: state.completed?.sequence ?? state.completed?.frame ?? null,
+      })
+    }
 
     const { frame, time, delta } = this.request
-    const busy = cycles.filter((cycle) => this.states.get(cycle.cycle.id)!.part > 0)
     let budget = this.request.budget ?? Infinity
     const waiting = (cycle: CycleFacts) => this.states.get(cycle.cycle.id)!.waiting
     const first = (cycle: CycleFacts) => !this.states.get(cycle.cycle.id)!.completed
@@ -300,6 +387,7 @@ class Frame {
       const rate = this.hertz(cycle, starts ? this.levers : state.captured!.levers)
       const tick = starts ? (rate === null ? null : tickOf(time, rate)) : state.tick
       let to = total
+      const plain = isPlain(cycle.cycle)
       if (state.completed) {
         // A cycle advances one part per frame, and more when it would miss its period. By the
         // next frame it should be as far as that frame is into the period.
@@ -307,18 +395,32 @@ class Frame {
           rate === null || tick === null ? 0 : Math.ceil(((time + delta) * rate - tick) * total - 1e-6)
         to = Math.min(total, Math.max(state.part + 1, behind))
         // Publishing now would change what another cycle has begun to read.
-        const held = busy.some(
-          (other) => other !== cycle && other.outside.some((used) => cycle.makes.includes(used)),
-        )
-        if (held) to = Math.min(to, total - 1)
-        to = Math.min(to, state.part + budget)
+        const blocked = cycle.makes.some((id) => held.has(id))
+        if (blocked) to = Math.min(to, total - 1)
+        if (!plain) to = Math.min(to, state.part + budget)
         if (to <= state.part) {
+          this.decisions.set(id, {
+            ...this.decisions.get(id)!,
+            reason: blocked && state.part === total - 1 ? 'reader' : 'budget',
+          })
           this.states.set(id, { ...state, waiting: state.waiting + 1 })
           continue
         }
-        budget -= to - state.part
+        if (!plain) budget -= to - state.part
       }
       const captured = starts ? { ...this.live(), inputs: this.capture(cycle) } : state.captured!
+      this.decisions.set(id, {
+        ...this.decisions.get(id)!,
+        reason: !state.completed && !plain ? 'first' : starts ? cycle.cycle.update.kind : 'continue',
+        parts: to - state.part,
+        charged: state.completed && !plain ? to - state.part : 0,
+        tick,
+        part: to === total ? 0 : to,
+        completed:
+          to === total
+            ? (this.request.sequence ?? frame)
+            : (state.completed!.sequence ?? state.completed!.frame),
+      })
       this.running.set(id, {
         facts: cycle,
         state: { ...state, tick, ran: starts ? [] : state.ran },
@@ -342,7 +444,13 @@ class Frame {
         part: completes ? 0 : to,
         tick: state.tick,
         captured: completes ? null : running.captured,
-        completed: completes ? { ...running.captured, frame } : state.completed,
+        completed: completes
+          ? {
+              ...running.captured,
+              frame,
+              ...(this.request.sequence !== undefined && { sequence: this.request.sequence }),
+            }
+          : state.completed,
         ran: [],
         blend: completes ? (rate === null ? Math.max(0, built) : 1 / rate) : state.blend,
         waiting: 0,
@@ -468,6 +576,7 @@ class Frame {
   }
 
   private runPass(pass: PassFacts): PassState {
+    if (this.selection?.phase === 'shared' && !pass.cycle) return 'fresh'
     const running = pass.cycle && this.running.get(pass.cycle.cycle.id)
     if (pass.cycle && !running)
       return this.obstacle(pass, this.live()) === 'disabled' ? 'disabled' : 'fresh'

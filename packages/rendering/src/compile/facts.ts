@@ -158,8 +158,18 @@ const sharedClear = (plan: Plan, write: Write): Write['clear'] =>
 function derive(plan: Plan): PlanFacts {
   const cycles = new Map<Id, CycleFacts>()
   const definitions = new Map(plan.cycles.map((cycle) => [cycle.id, cycle]))
+  // Plain view cycles need no persistent state. A shared writer still needs an
+  // identity so a display group can run it once, even for an every-frame policy.
+  const sharedWriters = new Set(
+    plan.resources.flatMap(({ resource, writers }) =>
+      'scope' in resource.lifetime && resource.lifetime.scope !== 'view' ? writers : [],
+    ),
+  )
+  const sharedCycles = new Set(
+    plan.passes.filter((p) => sharedWriters.has(p.pass.id)).map((p) => p.pass.cycle),
+  )
   for (const cycle of plan.cycles)
-    if (!isPlain(cycle))
+    if (!isPlain(cycle) || sharedCycles.has(cycle.id))
       cycles.set(cycle.id, {
         cycle,
         members: plan.passes.flatMap((item, i) => (item.pass.cycle === cycle.id ? [i] : [])),

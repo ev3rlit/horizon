@@ -1,4 +1,4 @@
-import type { Id, InputValue, Plan } from '../ir/types'
+import type { Id, InputValue, Plan, Update } from '../ir/types'
 
 /** Pixel sizes that relative extents refer to. */
 export type SurfaceSizes = Readonly<{
@@ -53,7 +53,7 @@ export type CycleState = Readonly<{
   tick: number | null
   captured: Captured | null
   /** What the newest complete result was made from. */
-  completed: Captured | null
+  completed: (Captured & { readonly sequence?: number }) | null
   /** Passes that did run since the cycle began. */
   ran: readonly Id[]
   /** Seconds over which consumers blend from the previous result to the newest. */
@@ -138,6 +138,8 @@ export type FrameRequest = Readonly<{
   delta: number
   /** Counts rendered frames. A jump means that history was not continued. */
   frame: number
+  /** Stable display sequence reported externally when the host reserves private frame identifiers. */
+  sequence?: number
   cut?: boolean
   inputs?: Readonly<Record<Id, InputValue>>
   sizes: SurfaceSizes
@@ -153,7 +155,21 @@ export type FrameRequest = Readonly<{
   budget?: number
 }>
 export type PassState = 'ran' | 'part' | 'fresh' | 'disabled' | 'outOfRange'
+/** A proposed cycle transition. Only a submitted frame advances the host's counters. */
+export type CycleDecision = Readonly<{
+  id: Id
+  update: Update['kind']
+  reason: 'first' | 'continue' | 'fresh' | 'budget' | 'reader' | Update['kind']
+  /** Work done and budget spent. First results are not charged. */
+  parts: number
+  charged: number
+  /** Part, period and last completed frame after this transition. */
+  part: number
+  tick: number | null
+  completed: number | null
+}>
 export type ScheduledFrame = Readonly<{
+  decisions: readonly CycleDecision[]
   steps: readonly Step[]
   /** Every pass of the plan in order, with the reason when it did not run. */
   passes: readonly Readonly<{ pass: Id; state: PassState }>[]

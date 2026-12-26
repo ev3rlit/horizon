@@ -602,3 +602,25 @@ test('Parts divide slices or rows without a gap or an overlap', () => {
         assert.equal(new Set(rows).size, rows.length)
       }
 })
+
+test('the cycle report agrees with the scheduled writes for all five policies without a second run', () => {
+  const scenarios = [
+    [update.everyFrame(), ['everyFrame', 'everyFrame', 'everyFrame', 'everyFrame', 'everyFrame']],
+    [update.frequency(8), ['first', 'fresh', 'fresh', 'frequency', 'first']],
+    [update.onChange('sun'), ['first', 'fresh', 'onChange', 'fresh', 'first']],
+    [update.onDemand(), ['first', 'fresh', 'fresh', 'fresh', 'first']],
+    [update.once(), ['first', 'fresh', 'fresh', 'fresh', 'first']],
+  ] as const
+  for (const [trigger, reasons] of scenarios) {
+    const play = player(sky({ update: trigger }))
+    for (const [i, time] of [0, 0.02, 0.07, 0.125, 0.15].entries()) {
+      const made = play.next({ time, inputs: { sun: i < 2 ? 1 : 2 }, lost: i === 4 ? ['sky'] : [] })
+      const [decision] = made.decisions
+      assert.equal(decision.update, trigger.kind)
+      assert.equal(decision.reason, reasons[i])
+      assert.equal(decision.parts > 0, Boolean(step(made, 'sky.make')))
+      assert.equal(state(made, 'sky.make'), reasons[i] === 'fresh' ? 'fresh' : 'ran')
+      assert.equal(decision.charged, ['frequency', 'onChange'].includes(reasons[i]) ? 1 : 0)
+    }
+  }
+})
