@@ -4,7 +4,9 @@
 
 **[P2 03 Ultra 구현과 검증](progress.ko.md#p2-03-구현-결과)** — 같은 정찰병과 상점의 상태를 [HUD](../../../examples/interface-intent/hud.ts), [CLI](../../../packages/cli/src/interface.ts), [로컬 MCP](../../../scripts/runtime-mcp.mjs)가 읽는다. 주문 응답을 잃어도 세 경로 모두 보유 2개와 비용 대기를 함께 표시한다. 위임받은 도우미가 원래 영수증을 대조하면 8코인이 한 번만 정산된다.
 
-[실제 도구 사용 기록](../../measurements/interface-intent/p2-03/player.json) · [16회 조회와 공개 값 구성 4회](../../measurements/interface-intent/p2-03/repeat.json) · [다음 작업 P2 04A Persistent](prompt.ko.md#p2-04a-persistent)
+[실제 도구 사용 기록](../../measurements/interface-intent/p2-03/player.json) · [16회 조회와 공개 값 구성 4회](../../measurements/interface-intent/p2-03/repeat.json)
+
+**[P2 04A 기준 측정](progress.ko.md#p2-04a-기준-측정-결과)**에서 8,000건을 조회해 공개 값을 2,000회 구성했다. 초과 구성은 0건이다. 16건을 한 표본으로 잰 p95 중앙값은 3,149.7825ms였다. [다음 작업 P2 04B Persistent](prompt.ko.md#p2-04b-persistent)에서 [원자료와 기능](progress.ko.md#p2-04a-실행과-재개)을 확인하면 변경 없이 끝낼 수 있다.
 
 ## 같은 실행에서 직접 확인하기
 
