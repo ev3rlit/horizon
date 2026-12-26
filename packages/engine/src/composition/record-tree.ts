@@ -7,7 +7,7 @@ type Bound = readonly [from: string, to: string]
 type Rename = (name: string, role: 'row' | 'value' | 'acc') => string
 type Visit = (child: Value, path: SourcePath, bound: readonly Bound[]) => Value
 
-const recordKeys = ['read', 'op', 'fields', 'select', 'let', 'view']
+const recordKeys = ['read', 'op', 'fields', 'fromEntries', 'select', 'let', 'view']
 /** Whether a node belongs to the record language rather than the game language. */
 export const isRecord = (node: unknown): node is Node =>
   !!node &&
@@ -32,6 +32,7 @@ export function mapChildren(node: Node, visit: Visit, rename: Rename = (name) =>
     return { kind: 'call', id: node.id, version: node.version, options: node.options, args }
   }
   if ('fields' in node) return { fields: each(node.fields, 'fields', []) }
+  if ('fromEntries' in node) return { fromEntries: visit(node.fromEntries, ['fromEntries'], []) }
   if ('view' in node) return { view: node.view, input: visit(node.input, ['input'], []) }
   if ('let' in node) {
     const name = rename(node.let, 'value')

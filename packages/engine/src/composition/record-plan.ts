@@ -389,6 +389,33 @@ export function compileRecords(
         }
       }
     }
+    if ('fromEntries' in node) {
+      const entries = expr(node.fromEntries, scope)
+      return (f) => {
+        const source = list(entries(f))
+        const result: Row = Object.create(null)
+        for (const [index, entry] of source.entries()) {
+          const key = field(entry, 'key')
+          const value = field(entry, 'value')
+          if (typeof key !== 'string' || key === '__proto__' || value === undefined) {
+            const column = typeof key !== 'string' || key === '__proto__' ? 'key' : 'value'
+            throw new EngineFault(
+              issue('records.entry', {
+                phase: 'runtime',
+                path: [index, column],
+                context: { rows: [index], column },
+                message:
+                  column === 'key'
+                    ? 'Expected a string key other than __proto__'
+                    : 'Missing entry value',
+              }),
+            )
+          }
+          result[key] = value
+        }
+        return result
+      }
+    }
     if ('let' in node) {
       const inner = new Map(scope),
         slot = local(inner, node.let),

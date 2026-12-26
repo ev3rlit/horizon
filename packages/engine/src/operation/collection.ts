@@ -41,6 +41,25 @@ export function project<T, const C extends Record<string, Operand>>(
 ): Operation<{ [K in keyof C]: OutputOf<C[K]> }[]> {
   return map(source, fields(columns))
 }
+/** Build a dictionary from key/value records. The last entry wins and __proto__ is reserved. */
+export function fromEntries<T>(
+  source: Source<{ key: string; value: T }>,
+): Operation<Partial<Record<string, T>>> {
+  return { fromEntries: source }
+}
+
+/** Index rows by a string selector. The last row for each key wins in input order. */
+export function keyBy<T>(
+  source: Source<T>,
+  key:
+    | Operand<string>
+    | ((row: Operation<T>) => Operand<string>)
+    | Lambda<readonly [string], Operation<string>>,
+): Operation<Partial<Record<string, T>>> {
+  const { as, body } = select(key)
+  return fromEntries<T>(choose('map', source, as, fields({ key: body, value: read(as) })))
+}
+
 /** The lists given by each row, joined in order. */
 export function flatMap<T, const S extends Selector<T>>(
   source: Source<T>,
