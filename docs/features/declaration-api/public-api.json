@@ -2339,6 +2339,14 @@
   },
   "everlight-engine/hosting": {
     "type": [
+      "CommandConnection",
+      "CommandFinal",
+      "CommandHost",
+      "CommandLookup",
+      "CommandOutcome",
+      "CommandReply",
+      "CommandRequest",
+      "CommandScope",
       "HostedRoom",
       "HostingPlan",
       "HostingReport",
@@ -2354,6 +2362,13 @@
     "declare": ["composeRooms", "roomFragment"],
     "compile": ["compileHosting"],
     "host": [
+      "CommandConnection.close",
+      "CommandConnection.exchange",
+      "CommandHost.drain",
+      "CommandHost.forget",
+      "CommandHost.history",
+      "CommandHost.join",
+      "CommandHost.reconnect",
       "HostedRoom.close",
       "HostedRoom.count",
       "HostedRoom.revoke",

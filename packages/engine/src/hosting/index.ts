@@ -1,5 +1,5 @@
 /**
- * Host one live world per room and issue read-only, recipient-specific spectator connections.
+ * Host one live world per room with read-only spectators and optional step-timed commands.
  * @module
  */
 import { from } from '../declaration/compiler.js'
@@ -13,6 +13,7 @@ import {
   asIssue,
   attempt,
   EngineFault,
+  err,
   issue,
   type EngineIssue,
   type Result,
@@ -21,6 +22,8 @@ import {
 import { captureWorld, onScopeChange } from '../worlds/capture.js'
 import type { WorldHandle, WorldOutput } from '../worlds/instance.js'
 import { externalProcessor } from '../worlds/processors.js'
+import type { CommandHost } from './commands.js'
+import { commandRoom } from './play.js'
 import type { RoomFragments } from './definition.js'
 import { linkHosting, type HostingReport, type LinkedRoom } from './link.js'
 import { audience, type Spectator } from './spectator.js'
@@ -35,10 +38,23 @@ export {
   type SpectatorCursor,
 } from './spectator.js'
 
+export type {
+  CommandConnection,
+  CommandFinal,
+  CommandHost,
+  CommandLookup,
+  CommandOutcome,
+  CommandReply,
+  CommandRequest,
+  CommandScope,
+} from './commands.js'
+
 export interface HostedRoom {
+  /** Trusted participant management, only for rooms that declare command version 2. */
+  readonly commands?: CommandHost
   /** Authorize a local seat for a peer. Reusing a seat revokes its previous connection first. */
   watch(seat: string, peer: string): Result<Spectator>
-  /** Withdraw the current seat's access, including its local replica. */
+  /** Withdraw the seat's commands and local replica between host operations. */
   revoke(seat: string): void
   /** Count live spectator connections without exposing their identities. */
   count(): number
@@ -134,7 +150,11 @@ function bind<T>(
     },
     () => invalidate(closing ? 'closed' : 'stale'),
   )
-  const seats = audience({ roomId, ownerTerm, generation: handle.generation }, columns, capture.read)
+  const address = { roomId, ownerTerm, generation: handle.generation }
+  const seats = audience(address, columns, capture.read)
+  const play = spec.commands
+    ? commandRoom(live, handle, address, linked.actions, spec.commands.history, seats.revoke)
+    : undefined
   owners.set(handle, paths.owner)
   let current = true
   let ownsSession = owned
@@ -150,12 +170,18 @@ function bind<T>(
     current = false
     owners.delete(binding.handle)
     if (!ownsSession) binding = undefined
+    play?.end()
     seats.end(reason)
     reservations.delete(roomId)
   }
   return Object.freeze({
-    watch: seats.watch,
-    revoke: seats.revoke,
+    ...(play && { commands: play.commands }),
+    watch(seat: string, peer: string) {
+      if (play && !play.matches(seat, peer))
+        return err(issue('hosting.authority', { kind: 'rejection' }))
+      return seats.watch(seat, peer)
+    },
+    revoke: play?.revoke ?? seats.revoke,
     count: seats.count,
     close: () =>
       attempt(() => {
@@ -215,6 +241,8 @@ export function compileHosting(
         attach(type, roomId, session, handle) {
           return attempt(() => {
             const selected = linked.room(type)
+            if (!selected.report.attach)
+              reject('unsupported', selected.paths.commands ?? selected.paths.driver)
             return reserve(selected, roomId, (ownerTerm) =>
               bind(selected, roomId, ownerTerm, session, handle, false),
             )

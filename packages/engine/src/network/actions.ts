@@ -68,7 +68,7 @@ export function bindActions(game: GamePlan, ir: Network) {
   return {
     connect: domain?.connect,
     list: (peer: string) => lists.get(peer),
-    authorize(peer: string, request: ActionRequest) {
+    authorize(peer: string, request: Pick<ActionRequest, 'id' | 'value'>) {
       const right = permissions.get(peer)?.get(request.id)
       if (!right) deny('network.authority')
       if (!acceptsArgument(right.action.input, request.value)) deny('network.argument')
