@@ -45,6 +45,10 @@ test('the archived image, independent depth and GPU timings must reproduce their
   row.values.layers[0] = 0
   assert.throws(() => verifyArchive(record, record), /Depth/)
   row.values.layers[0] = layer
+  const stats = record.runs[0].data.resources
+  record.runs[0].data.resources = { ...stats, textures: 1 }
+  assert.throws(() => verifyArchive(record, record), /Unreleased road/)
+  record.runs[0].data.resources = stats
   record.runs[0].data.measures[route.warm].timing.passes = []
   assert.throws(() => verifyArchive(record, record), /Missing pass times/)
 })

@@ -70,6 +70,17 @@ export function verifyArchive(record: Archive, reference: Archive, masks = selec
     throw Error('Wrong reference')
   const src = reviewCapture(reference, reference.capture)
   const data = reviewCapture(record, capture)
+  // Resources owned by the closed road must be released before disposal of
+  // the device. WebGPU can still hold device-scoped layouts and samplers.
+  const released =
+    api === 'webgpu'
+      ? ['textures', 'buffers']
+      : ['textures', 'buffers', 'programs', 'framebuffers', 'vertexArrays']
+  for (const trial of [capture, ...runs]) {
+    const stats: Readonly<Record<string, number>> = trial.data.resources
+    if (released.some((name) => stats[name] !== 0))
+      throw Error('Unreleased road resources at ' + trial.id)
+  }
   if (!isDeepStrictEqual(quality(data.pixels, src.pixels, masks), data.metrics))
     throw Error('Luminance differs')
   let samples = 0,
