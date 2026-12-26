@@ -1,0 +1,643 @@
+{
+  "api": "webgl2",
+  "build": "156fe63f96ec40f170962d51951e3993c0ab03cf",
+  "status": "failed",
+  "step": "B04-3",
+  "captures": [
+    {
+      "subject": "B04",
+      "tick": 0,
+      "frame": 0,
+      "revision": 0,
+      "camera": {
+        "position": [
+          186,
+          300,
+          124
+        ],
+        "rotation": [
+          -0.7071067811865475,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "near": 0.1,
+        "fov": 0.9272952180016122,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "sample": {
+        "hit": {
+          "part": "p15_15",
+          "face": [
+            "lift",
+            "cap",
+            [
+              "border",
+              "inner",
+              [
+                "plate",
+                "face",
+                "+Y"
+              ]
+            ]
+          ]
+        },
+        "pixel": [
+          625,
+          350
+        ],
+        "depth": 0.00033613445702940226,
+        "expectedDepth": 0.0003361344537815126,
+        "red": 0.03071344457566738,
+        "relativeX": -6,
+        "stamp": 496,
+        "triangle": 4
+      },
+      "writes": [
+        {
+          "label": "scene.vertices",
+          "offset": 0,
+          "bytes": 5760,
+          "allocation": 6
+        },
+        {
+          "label": "scene.indices",
+          "offset": 0,
+          "bytes": 720,
+          "allocation": 7
+        },
+        {
+          "label": "scene.meshes",
+          "offset": 0,
+          "bytes": 48,
+          "allocation": 8
+        },
+        {
+          "label": "scene.instances",
+          "offset": 0,
+          "bytes": 196608,
+          "allocation": 9
+        },
+        {
+          "label": "scene.surfaces",
+          "offset": 0,
+          "bytes": 114688,
+          "allocation": 10
+        },
+        {
+          "label": "scene.batches",
+          "offset": 0,
+          "bytes": 20,
+          "allocation": 12
+        },
+        {
+          "label": "scene.members",
+          "offset": 0,
+          "bytes": 8192,
+          "allocation": 13
+        },
+        {
+          "label": "scene.draws",
+          "offset": 0,
+          "bytes": 20,
+          "allocation": 15
+        },
+        {
+          "label": "scene.casterDraws",
+          "offset": 0,
+          "bytes": 20,
+          "allocation": 16
+        },
+        {
+          "label": "geometry.lod",
+          "offset": 0,
+          "bytes": 4096,
+          "allocation": 30
+        },
+        {
+          "label": "geometry.counters",
+          "offset": 0,
+          "bytes": 36,
+          "allocation": 31
+        },
+        {
+          "label": "geometry.seen.visible",
+          "offset": 0,
+          "bytes": 4096,
+          "allocation": 27
+        },
+        {
+          "label": "geometry.seen.ranges",
+          "offset": 0,
+          "bytes": 8,
+          "allocation": 28
+        },
+        {
+          "label": "geometry.seen.draws",
+          "offset": 0,
+          "bytes": 20,
+          "allocation": 29
+        },
+        {
+          "label": "geometry.counters",
+          "offset": 0,
+          "bytes": 36,
+          "allocation": 31
+        }
+      ],
+      "geometryBytes": 6480,
+      "cost": {
+        "calls": [
+          {
+            "call": "plate",
+            "use": "shape.box@1",
+            "reads": [],
+            "action": "evaluate",
+            "document": "structure"
+          },
+          {
+            "call": "port",
+            "use": "part.place@1",
+            "reads": [
+              "plate"
+            ],
+            "action": "evaluate",
+            "document": "structure"
+          },
+          {
+            "call": "starboard",
+            "use": "part.place@1",
+            "reads": [
+              "plate"
+            ],
+            "action": "evaluate",
+            "document": "structure"
+          },
+          {
+            "call": "trim",
+            "use": "edge.bevel@1",
+            "reads": [
+              "port"
+            ],
+            "action": "evaluate",
+            "document": "structure"
+          },
+          {
+            "call": "roof",
+            "use": "faces.facing@1",
+            "reads": [
+              "trim"
+            ],
+            "action": "evaluate",
+            "document": "structure"
+          },
+          {
+            "call": "border",
+            "use": "face.inset@1",
+            "reads": [
+              "trim",
+              "roof"
+            ],
+            "action": "evaluate",
+            "document": "structure"
+          },
+          {
+            "call": "lift",
+            "use": "face.extrude@1",
+            "reads": [
+              "border",
+              "border"
+            ],
+            "action": "evaluate",
+            "document": "structure"
+          },
+          {
+            "call": "finish",
+            "use": "part.attribute@1",
+            "reads": [
+              "lift"
+            ],
+            "action": "evaluate",
+            "document": "structure"
+          },
+          {
+            "call": "grid",
+            "use": "part.instances@1",
+            "reads": [
+              "finish"
+            ],
+            "action": "evaluate",
+            "document": "structure"
+          }
+        ],
+        "fixed": [],
+        "meshes": [
+          "mesh0"
+        ]
+      },
+      "times": {
+        "accepted": 527.7600000053644,
+        "evaluated": 527.7600000053644,
+        "ready": 527.7600000053644,
+        "submitted": 593.1200000047684,
+        "confirmed": 686.2600000053644,
+        "readback": 686.5450000017881
+      },
+      "image": "B04-0.png",
+      "sha256": "7dee71a065905d3d0ef82904c88589baa2424962ccb29f67612aae7535db1db8",
+      "elapsed": 226.39158299999986
+    },
+    {
+      "subject": "B04",
+      "tick": 1,
+      "frame": 1,
+      "revision": 1,
+      "field": "color",
+      "camera": {
+        "position": [
+          186,
+          300,
+          124
+        ],
+        "rotation": [
+          -0.7071067811865475,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "near": 0.1,
+        "fov": 0.9272952180016122,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "sample": {
+        "hit": {
+          "part": "p15_15",
+          "face": [
+            "lift",
+            "cap",
+            [
+              "border",
+              "inner",
+              [
+                "plate",
+                "face",
+                "+Y"
+              ]
+            ]
+          ]
+        },
+        "pixel": [
+          625,
+          350
+        ],
+        "depth": 0.00033613445702940226,
+        "expectedDepth": 0.0003361344537815126,
+        "red": 0.5520114302635193,
+        "relativeX": -6,
+        "stamp": 2544,
+        "triangle": 4
+      },
+      "writes": [
+        {
+          "label": "scene.surfaces",
+          "offset": 0,
+          "bytes": 114688,
+          "allocation": 10
+        },
+        {
+          "label": "geometry.counters",
+          "offset": 0,
+          "bytes": 36,
+          "allocation": 31
+        },
+        {
+          "label": "geometry.seen.visible",
+          "offset": 0,
+          "bytes": 4096,
+          "allocation": 27
+        },
+        {
+          "label": "geometry.seen.ranges",
+          "offset": 0,
+          "bytes": 8,
+          "allocation": 28
+        },
+        {
+          "label": "geometry.seen.draws",
+          "offset": 0,
+          "bytes": 20,
+          "allocation": 29
+        },
+        {
+          "label": "geometry.counters",
+          "offset": 0,
+          "bytes": 36,
+          "allocation": 31
+        }
+      ],
+      "geometryBytes": 0,
+      "cost": {
+        "calls": [
+          {
+            "call": "plate",
+            "use": "shape.box@1",
+            "reads": [],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "port",
+            "use": "part.place@1",
+            "reads": [
+              "plate"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "starboard",
+            "use": "part.place@1",
+            "reads": [
+              "plate"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "trim",
+            "use": "edge.bevel@1",
+            "reads": [
+              "port"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "roof",
+            "use": "faces.facing@1",
+            "reads": [
+              "trim"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "border",
+            "use": "face.inset@1",
+            "reads": [
+              "trim",
+              "roof"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "lift",
+            "use": "face.extrude@1",
+            "reads": [
+              "border",
+              "border"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "finish",
+            "use": "part.attribute@1",
+            "reads": [
+              "lift"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "grid",
+            "use": "part.instances@1",
+            "reads": [
+              "finish"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          }
+        ],
+        "fixed": [],
+        "meshes": []
+      },
+      "times": {
+        "accepted": 755.5550000071526,
+        "evaluated": 790.8550000041723,
+        "ready": 801.0750000029802,
+        "submitted": 812.7200000062585,
+        "confirmed": 897.8700000047684,
+        "readback": 897.9750000014901
+      },
+      "image": "B04-1.png",
+      "sha256": "c11d19f974301c249e4643d37e39bf9c95a9cd5eafdbb495ce208dca65589e2d",
+      "elapsed": 216.36587499999996
+    },
+    {
+      "subject": "B04",
+      "tick": 2,
+      "frame": 2,
+      "revision": 2,
+      "field": "offsetX",
+      "camera": {
+        "position": [
+          186,
+          300,
+          124
+        ],
+        "rotation": [
+          -0.7071067811865475,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "near": 0.1,
+        "fov": 0.9272952180016122,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "sample": {
+        "hit": {
+          "part": "p15_15",
+          "face": [
+            "lift",
+            "cap",
+            [
+              "border",
+              "inner",
+              [
+                "plate",
+                "face",
+                "+Y"
+              ]
+            ]
+          ]
+        },
+        "pixel": [
+          626,
+          350
+        ],
+        "depth": 0.00033613445702940226,
+        "expectedDepth": 0.0003361344537815126,
+        "red": 0.5520114302635193,
+        "relativeX": -5.75,
+        "stamp": 4592,
+        "triangle": 4
+      },
+      "writes": [
+        {
+          "label": "scene.instances",
+          "offset": 95040,
+          "bytes": 192,
+          "allocation": 9
+        },
+        {
+          "label": "scene.surfaces",
+          "offset": 0,
+          "bytes": 114688,
+          "allocation": 10
+        },
+        {
+          "label": "geometry.counters",
+          "offset": 0,
+          "bytes": 36,
+          "allocation": 31
+        },
+        {
+          "label": "geometry.seen.visible",
+          "offset": 0,
+          "bytes": 4096,
+          "allocation": 27
+        },
+        {
+          "label": "geometry.seen.ranges",
+          "offset": 0,
+          "bytes": 8,
+          "allocation": 28
+        },
+        {
+          "label": "geometry.seen.draws",
+          "offset": 0,
+          "bytes": 20,
+          "allocation": 29
+        },
+        {
+          "label": "geometry.counters",
+          "offset": 0,
+          "bytes": 36,
+          "allocation": 31
+        }
+      ],
+      "geometryBytes": 0,
+      "cost": {
+        "calls": [
+          {
+            "call": "plate",
+            "use": "shape.box@1",
+            "reads": [],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "port",
+            "use": "part.place@1",
+            "reads": [
+              "plate"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "starboard",
+            "use": "part.place@1",
+            "reads": [
+              "plate"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "trim",
+            "use": "edge.bevel@1",
+            "reads": [
+              "port"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "roof",
+            "use": "faces.facing@1",
+            "reads": [
+              "trim"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "border",
+            "use": "face.inset@1",
+            "reads": [
+              "trim",
+              "roof"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "lift",
+            "use": "face.extrude@1",
+            "reads": [
+              "border",
+              "border"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "finish",
+            "use": "part.attribute@1",
+            "reads": [
+              "lift"
+            ],
+            "action": "reuse",
+            "document": "structure"
+          },
+          {
+            "call": "grid",
+            "use": "part.instances@1",
+            "reads": [
+              "finish"
+            ],
+            "action": "evaluate",
+            "document": "structure"
+          }
+        ],
+        "fixed": [],
+        "meshes": []
+      },
+      "times": {
+        "accepted": 973.4050000011921,
+        "evaluated": 1013.6350000053644,
+        "ready": 1024.2700000032783,
+        "submitted": 1035.5,
+        "confirmed": 1117.640000000596,
+        "readback": 1117.7300000041723
+      },
+      "image": "B04-2.png",
+      "sha256": "404a10048e0ddafe3a71dea52644f0a4aeca4b484628aea4d1500a54629b1af3",
+      "elapsed": 236.36674999999968
+    }
+  ],
+  "resources": [],
+  "browser": "159.0.8154.113",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+  "error": "Error: page.evaluate: Error: Unexpected owner, pose or material {\"part\":\"p15_15\",\"tick\":3,\"i\":495,\"x\":626,\"y\":350,\"stamp\":0,\"tag\":0,\"red\":0,\"relativeX\":0,\"z\":0,\"distance\":297.7}\n    at verify (http://127.0.0.1:54747/bundle.js:88865:11)\n    at Object.draw (http://127.0.0.1:54747/bundle.js:88951:44)\n    at async http://127.0.0.1:54747/bundle.js:89002:49\n    at async <anonymous>:388:23"
+}

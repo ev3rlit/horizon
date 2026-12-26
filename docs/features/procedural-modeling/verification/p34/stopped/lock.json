@@ -1,0 +1,9 @@
+{
+  "api": "webgl2",
+  "build": "633f2ce049326337253ffa48a0229a5ef8b01f5d",
+  "status": "failed",
+  "step": "lock",
+  "captures": [],
+  "resources": [],
+  "error": "Error: EEXIST: file already exists, open '/var/folders/71/g8r1q34n1_7dnyt30v2221kc0000gn/T/everlight-execution-gpu.lock'"
+}
