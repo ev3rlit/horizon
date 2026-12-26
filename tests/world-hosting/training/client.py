@@ -197,6 +197,23 @@ def check_open_limit(channel, stub, limit):
         assert len(wire) == limit
         opened = pb.Opened.FromString(wire)
         assert opened.max_bytes == limit and len(opened.tokens) == 4
+        assert opened.limits.max_rows == 1
+        key = pb.Query(session=opened.session, request=1)
+        expect_error(stub.ResetBatch, reset(opened.session, 1, opened.tokens),
+                     grpc.StatusCode.INVALID_ARGUMENT, "training.messageLimit")
+        expect_error(stub.GetResult, key, grpc.StatusCode.NOT_FOUND, "training.missing")
+        starts = []
+        for i, token in enumerate(opened.tokens, 1):
+            response = stub.ResetBatch(reset(opened.session, i, [token]), timeout=TIMEOUT)
+            assert response.rows[0].token.generation == 1
+            starts.append(response.rows[0].token)
+        key.request = 5
+        expect_error(stub.StepBatch, step(opened.session, 5, *[(t, [1, 0]) for t in starts]),
+                     grpc.StatusCode.INVALID_ARGUMENT, "training.messageLimit")
+        expect_error(stub.GetResult, key, grpc.StatusCode.NOT_FOUND, "training.missing")
+        committed = stub.StepBatch(step(opened.session, 5, (starts[0], [1, 0])), timeout=TIMEOUT)
+        assert committed.rows[0].token.decision == 1
+        assert committed == stub.GetResult(key, timeout=TIMEOUT)
         assert stub.CloseSession(pb.Close(session=opened.session), timeout=TIMEOUT).released
     fresh = stub.OpenSession(pb.Open(space=SPACE, slots=["A"], max_bytes=MAX_BYTES), timeout=TIMEOUT)
     assert fresh.max_bytes == limit and len(fresh.tokens) == 1

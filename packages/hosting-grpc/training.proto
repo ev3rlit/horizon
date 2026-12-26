@@ -40,6 +40,8 @@ message Open {
 message Limits {
   uint32 capacity = 1;
   uint32 history = 2;
+  // Maximum rows per ResetBatch or StepBatch. A session can have more slots
+  // when the byte budget requires splitting a call into smaller batches.
   uint32 max_rows = 3;
 }
 

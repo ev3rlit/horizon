@@ -68,6 +68,10 @@ async function checkOpenLimit(python, program) {
       await promisify(execFile)(python, ['-B', program, port, '--open-limit', String(maxBytes)], {
         timeout: 15000,
       })
+      assert.deepEqual(
+        [stats.resets, stats.decisions, stats.ticks],
+        maxBytes === 278 ? [4, 1, 12] : [0, 0, 0],
+      )
     } finally {
       const remaining = stats.leases
       await service.close()
