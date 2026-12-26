@@ -7,6 +7,7 @@ import { series } from './series'
 import { compare } from './compare'
 import { heights, modes } from './route'
 import { driver } from './profile'
+import { pairs } from './pairs'
 
 async function main() {
   const [step, api, height, mode, version = 'baseline'] = process.argv
@@ -25,6 +26,7 @@ async function main() {
   try {
     await exclusive(async () => {
       if (step === 'gates') return gates(api)
+      if (step === 'pair') return pairs(api, height, mode, version)
       if (step === 'capture' || step === 'cost') return series(api, step, height, mode, version)
       throw Error('Unknown stage')
     })

@@ -104,7 +104,14 @@ export function readCapture(
   version = 'baseline',
   root = driver.path,
 ): {
-  data: { pixels: PixelRow[]; pass: boolean; light: string; metrics: ReturnType<typeof quality> }
+  data: {
+    pixels: PixelRow[]
+    pass: boolean
+    light: string
+    metrics: ReturnType<typeof quality>
+    start: Result['data']['start']
+  }
+  build?: Result['build']
   browser: string
   gpu: Result['gpu']
   id: string
@@ -148,8 +155,8 @@ export async function series(
   if (!height || (height < 720 && which === 'cost')) throw Error('Invalid resolution')
   const data = load(height)
   const qualified = ready(api, data.input)
-  if (diagnostic && (height > 720 || version !== 'baseline'))
-    throw Error('Diagnostics stop at the baseline at 720p')
+  if (diagnostic && (height > 720 || (version !== 'baseline' && which !== 'capture')))
+    throw Error('Diagnostic candidates are limited to pixel reads through 720p')
   if (!qualified) console.warn('No performance decision on this path')
   const chosen = modes.filter((m) => only === undefined || only === 'all' || m === only)
   if (!chosen.length) throw Error('Invalid mode')
