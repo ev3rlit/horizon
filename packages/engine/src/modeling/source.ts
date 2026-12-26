@@ -101,7 +101,7 @@ const standard = {
   'length.operation@1': calculation,
   'length.port@1': port,
 }
-const primitives = {
+const repeated = {
   ...standard,
   'faces.attribute@1': faceAttribute,
   'part.instances@1': z.strictObject({
@@ -111,6 +111,47 @@ const primitives = {
     bindings: z.record(id, z.json()),
   }),
 }
+const gridCount = z.int().min(2)
+const assetRef = z.strictObject({ asset: id, version: z.string().min(1) })
+const primitives = {
+  ...repeated,
+  'distance.sphere@1': z.strictObject({ id, center: vector, radius: positive }),
+  'distance.combine@1': z.strictObject({
+    id,
+    left: id,
+    right: id,
+    operation: z.enum(['union', 'difference']),
+  }),
+  'volume.sample@1': z.strictObject({
+    id,
+    input: id,
+    origin: vector,
+    spacing: positive,
+    count: z.tuple([gridCount, gridCount, gridCount]),
+    edge: z.literal('reject'),
+  }),
+  'volume.surface@1': z.strictObject({ id, input: id, method: z.literal('tetra6'), iso: z.literal(0) }),
+  'part.asset@1': assetRef.extend({ id }),
+  'part.sculpt@1': z.strictObject({
+    id,
+    input: id,
+    keys: z.array(element).min(1),
+    center: vector,
+    radius: positive,
+    delta: vector,
+    falloff: z.literal('quadratic'),
+  }),
+  'part.skin@1': z.strictObject({
+    id,
+    input: id,
+    rig: assetRef,
+    weights: assetRef,
+    driver: z.strictObject({ id, unit: z.literal('m/s'), clock: z.literal('tick') }),
+  }),
+}
+function vocabulary(version?: 2 | 3) {
+  return version === 3 ? primitives : version === 2 ? repeated : standard
+}
 type Steps = typeof primitives
 export type ModelStep = { [K in keyof Steps]: { use: K; options: z.infer<Steps[K]> } }[keyof Steps]
 type Recipe = FeatureSource & { declaration: z.ZodType }
@@ -118,7 +159,7 @@ type Recorder = Parameters<ReturnType<typeof library>['expand']>[1]
 export type ModelDefinitions = Readonly<{
   name: string
   contentId: string
-  version?: 2
+  version?: 2 | 3
   maxInstances?: number
   search: (text?: string) => readonly { use: string; input: object }[]
   catalog: () => object
@@ -132,12 +173,12 @@ export function modelDefinitions(
   name: string,
   contentId: string,
   recipes: Record<string, Recipe> = {},
-  options?: { version: 2; maxInstances?: number },
+  options?: { version: 2 | 3; maxInstances?: number },
 ): ModelDefinitions {
   versioned.parse(name)
   z.string().min(1).parse(contentId)
   const entries: Record<string, Recipe> = Object.fromEntries(
-    Object.entries(options?.version === 2 ? primitives : standard).map(([use, schema]) => [
+    Object.entries(vocabulary(options?.version)).map(([use, schema]) => [
       use,
       defineFeature(schema, (options) => ({ use, options })),
     ]),
@@ -167,6 +208,9 @@ export const workshop = modelDefinitions('workshop@1', 'everlight.modeling/1')
 /** Opt in to face attributes, derived roles and keyed placements while retaining the v1 document format. */
 export const workshopV2 = modelDefinitions('workshop@2', 'everlight.modeling/2', {}, { version: 2 })
 
+/** Enable signed fields, volume extraction and binding to approved shape and rig assets. */
+export const workshopV3 = modelDefinitions('workshop@3', 'everlight.modeling/3', {}, { version: 3 })
+
 export function fail(code: string, path: SourcePath, context: ErrorContext = {}): never {
   throw new EngineFault(issue('model.' + code, { kind: 'rejection', phase: 'compile', path, context }))
 }
@@ -187,7 +231,7 @@ type LinkedCall = Readonly<{ step: ModelStep; path: SourcePath; calculation?: Pl
 export type ModelingPlan = Readonly<{
   source: ModelSource
   contentId: string
-  definitionVersion?: 2
+  definitionVersion?: 2 | 3
   maxInstances?: number
   calls: readonly LinkedCall[]
   revision: number
@@ -225,8 +269,7 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     const i = origins[k],
       parent = raw[i].options.id
     const item = located(base(i), () => call.parse(value))
-    if (!Object.hasOwn(definitions.version === 2 ? primitives : standard, item.use))
-      fail('recipe', [...base(i)])
+    if (!Object.hasOwn(vocabulary(definitions.version), item.use)) fail('recipe', [...base(i)])
     const use = item.use as keyof Steps
     const step = located(
       base(i),
@@ -250,6 +293,11 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     if ('input' in o) o.input = scope(o.input)
     const scopedKey = (key: ElementKey): ElementKey =>
       key.map((v, k) => (typeof v === 'string' ? (k === 0 ? scope(v) : v) : scopedKey(v)))
+    if (step.use === 'distance.combine@1') {
+      step.options.left = scope(step.options.left)
+      step.options.right = scope(step.options.right)
+    }
+    if (step.use === 'part.sculpt@1') step.options.keys = step.options.keys.map(scopedKey)
     if ('faces' in o) {
       if ('from' in o.faces) o.faces.from = scope(o.faces.from)
       else o.faces.keys = o.faces.keys.map(scopedKey)
@@ -279,6 +327,12 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
   const calls: LinkedCall[] = []
   const visiting = new Set<string>(),
     seen = new Set<string>()
+  const bound = new Set<string>()
+  function distance(name: string, path: SourcePath) {
+    const producer = visit(name, path)
+    if (producer.use !== 'distance.sphere@1' && producer.use !== 'distance.combine@1')
+      fail('output', path)
+  }
   function visit(name: string, path: SourcePath): ModelStep {
     const call = byName.get(name)
     if (!call) fail('missing', path)
@@ -289,8 +343,22 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     const { step, path: p } = call
     if (seen.has(name)) return step
     visiting.add(name)
-    if ('input' in step.options)
+    if (step.use === 'distance.combine@1') {
+      distance(step.options.left, [...p, 'left'])
+      distance(step.options.right, [...p, 'right'])
+    } else if (step.use === 'volume.sample@1') distance(step.options.input, [...p, 'input'])
+    else if (step.use === 'volume.surface@1') {
+      if (visit(step.options.input, [...p, 'input']).use !== 'volume.sample@1')
+        fail('output', [...p, 'input'])
+    } else if ('input' in step.options) {
       part(step.options.input, [...p, 'input'], step.use === 'part.instances@1')
+      if (bound.has(step.options.input)) {
+        if (!['part.place@1', 'part.instances@1', 'faces.facing@1'].includes(step.use))
+          fail('boundInput', [...p, 'input'])
+        bound.add(name)
+      }
+      if (step.use === 'part.skin@1') bound.add(name)
+    }
     if ('faces' in step.options && 'from' in step.options.faces) {
       const { input, faces } = step.options
       const producer = visit(faces.from, [...p, 'faces', 'from'])
@@ -321,6 +389,9 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
   function part(name: string, path: SourcePath, allowSet: boolean) {
     const step = visit(name, path)
     if (
+      step.use === 'distance.sphere@1' ||
+      step.use === 'distance.combine@1' ||
+      step.use === 'volume.sample@1' ||
       (!allowSet && step.use === 'part.instances@1') ||
       step.use === 'faces.facing@1' ||
       step.use === 'length.port@1' ||
