@@ -52,6 +52,30 @@ def open_game(stub, slots):
     return reply
 
 
+ACTIONS = [[5, 1], [1, 0], [0, 0], [4, 0]]
+
+
+def verify_point(row, index):
+    after_hit = [12, 2, 4, 250000, 4, 4, 250000]
+    expected = [
+        (after_hit, 100000, -0.001),
+        (after_hit, 200000, -0.001),
+        ([0] + after_hit[1:], 300000, -0.001),
+        ([0, 2, 1, 550000, 0, 4, 250000], 308333, 1.04 - 8333 / 100_000_000),
+    ]
+    terminal = index == 3
+    observation, at, reward = expected[index]
+    allowed = [True, True, True, False, False, False, True, False]
+    if index >= 2:
+        allowed = [not terminal] * 8
+    assert row.status == ("terminal" if terminal else "ready")
+    assert list(row.point.observation) == observation
+    assert list(row.point.mask) == allowed
+    assert row.point.ticks == (1 if terminal else 12)
+    assert row.point.reason == ("victory" if terminal else "decision")
+    assert row.point.at_us == at and math.isclose(row.point.reward, reward)
+
+
 def check_single(stub):
     wrong = pb.Open(space=SPACE, slots=["A"], max_bytes=MAX_BYTES)
     wrong.space.fields.reverse()
@@ -65,40 +89,29 @@ def check_single(stub):
     assert list(row.point.observation) == [0, 8, 7, 0, 10, 7, 0]
     assert row.point.reason == "initial" and row.point.at_us == row.point.ticks == 0
     assert list(row.point.mask) == [True] * 8
-    after_hit = [12, 2, 4, 250000, 4, 4, 250000]
-    expected = [
-        (after_hit, 100000, -0.001),
-        (after_hit, 200000, -0.001),
-        ([0] + after_hit[1:], 300000, -0.001),
-        ([0, 2, 1, 550000, 0, 4, 250000], 308333, 1.04 - 8333 / 100_000_000),
-    ]
-    for index, actions in enumerate([[5, 1], [1, 0], [0, 0], [4, 0]]):
+    for index, actions in enumerate(ACTIONS):
         result = stub.StepBatch(step(session, 2 + index, (row.token, actions)), timeout=TIMEOUT)
         row = result.rows[0]
-        terminal = index == 3
-        observation, at, reward = expected[index]
-        allowed = [True, True, True, False, False, False, True, False]
-        if index >= 2:
-            allowed = [not terminal] * 8
-        assert row.status == ("terminal" if terminal else "ready")
-        assert list(row.point.observation) == observation
-        assert list(row.point.mask) == allowed
-        assert row.point.ticks == (1 if terminal else 12)
-        assert row.point.reason == ("victory" if terminal else "decision")
-        assert row.point.at_us == at and math.isclose(row.point.reward, reward)
+        verify_point(row, index)
     assert stub.CloseSession(pb.Close(session=session), timeout=TIMEOUT).released
     print("H6-A  seed=71 ticks=37 at_us=308333 terminal=victory")
 
 
-def check_batch(stub):
-    batch = open_game(stub, ["A", "B", "C"])
-    observer = open_game(stub, ["A"])
+def prepare_42(stub, batch):
     session = batch.session
     start = stub.ResetBatch(reset(session, 38, batch.tokens), timeout=TIMEOUT)
     a, b, c = start.rows
     for n, actions in enumerate([[5, 1], [1, 0], [0, 0]], 39):
         b = stub.StepBatch(step(session, n, (b.token, actions)), timeout=TIMEOUT).rows[0]
     lost = step(session, 42, (a.token, [1, 0]), (b.token, [4, 0]), (c.token, [4, 1]))
+    return lost
+
+
+def check_batch(stub):
+    batch = open_game(stub, ["A", "B", "C"])
+    observer = open_game(stub, ["A"])
+    session = batch.session
+    lost = prepare_42(stub, batch)
     # The test adapter discards exactly this response after the host commits all three rows.
     future = stub.StepBatch.future(lost, timeout=TIMEOUT)
     key = pb.Query(session=session, request=42)
