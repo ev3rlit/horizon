@@ -1,6 +1,6 @@
 # WebGL 2 · 720p 주행 결과
 
-[04 기준](../measurement.ko.md) · [소형 검사](probes.ko.md) · [추출기](../../../../../examples/rendering/graphics/archive.ts)
+[04 기준](../measurement.ko.md) · [후보 화면](webgl2-images.ko.md) · [소형 검사](probes.ko.md) · [추출기](../../../../../examples/rendering/graphics/archive.ts)
 
 Apple M1 Max, Chrome 159.0.8154.113, ANGLE Metal의 `--commands --diagnostic` 경로에서 네 조건을 각각 독립 브라우저 다섯 번으로 실행했다. **GPU 시간 판정은 미완료**다. 4,800개 제출에서 단일 경과 쿼리가 전부 인코딩~장치 유휴 시간 +0.35 ms를 넘었다. 이 경로는 1080p와 성능 채택을 열지 않는다.
 
