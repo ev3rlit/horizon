@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package everlight.training.v1;
+
+// The controller owns every listed seat of each match. One RPC advances one batch.
+service Environment {
+  rpc OpenSession(Open) returns (Opened);
+  rpc ResetBatch(Reset) returns (Batch);
+  rpc StepBatch(Step) returns (Batch);
+  rpc GetResult(Query) returns (Batch);
+  rpc CloseSession(Close) returns (Closed);
+}
+
+message Seat {
+  string name = 1;
+  repeated string actions = 2;
+}
+
+message Space {
+  uint32 protocol = 1;
+  string task = 2;
+  // Ordered scalar float64 features. Task version fixes units and mask semantics.
+  repeated string fields = 3;
+  repeated Seat seats = 4;
+}
+
+message Token {
+  string slot = 1;
+  uint32 generation = 2;
+  uint32 episode = 3;
+  uint32 decision = 4;
+}
+
+message Open {
+  Space space = 1;
+  repeated string slots = 2;
+  uint32 max_bytes = 3;
+}
+
+message Limits {
+  uint32 capacity = 1;
+  uint32 history = 2;
+  uint32 max_rows = 3;
+}
+
+message Opened {
+  string session = 1;
+  Space space = 2;
+  repeated Token tokens = 3;
+  Limits limits = 4;
+  uint32 max_bytes = 5;
+}
+
+message ResetRow {
+  Token token = 1;
+  uint32 seed = 2;
+}
+
+message StepRow {
+  Token token = 1;
+  // One discrete action index per negotiated seat.
+  repeated uint32 actions = 2;
+}
+
+message Reset {
+  string session = 1;
+  uint32 request = 2;
+  repeated ResetRow rows = 3;
+}
+
+message Step {
+  string session = 1;
+  uint32 request = 2;
+  repeated StepRow rows = 3;
+}
+
+message Query {
+  string session = 1;
+  uint32 request = 2;
+}
+
+message Point {
+  repeated double observation = 1;
+  // Concatenated in seat order. True means permitted.
+  repeated bool mask = 2;
+  double reward = 3;
+  uint32 ticks = 4;
+  uint64 at_us = 5;
+  string reason = 6;
+}
+
+message Row {
+  Token token = 1;
+  string status = 2;
+  Point point = 3;
+  string code = 4;
+}
+
+message Batch {
+  string session = 1;
+  uint32 request = 2;
+  string status = 3;
+  repeated Row rows = 4;
+  string code = 5;
+}
+
+message Close { string session = 1; }
+message Closed { bool released = 1; }

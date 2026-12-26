@@ -111,7 +111,7 @@ function open(seed: number) {
   }
 }
 
-export function duelPool() {
+export function duelPool(beforeStep?: () => Promise<void> | undefined) {
   const stats = { leases: 0, worlds: 0, resets: 0, decisions: 0, ticks: 0, reward: 0 }
   const sessions = take(
     trainingSessions(space, { capacity: 8, maxRows: 4, history: 4 }, (): TrainingLease => {
@@ -131,7 +131,8 @@ export function duelPool() {
           stats.resets++
           return match.initial
         },
-        step(actions) {
+        async step(actions) {
+          await beforeStep?.()
           const point = match!.step(actions)
           stats.decisions++
           stats.ticks += point.ticks
