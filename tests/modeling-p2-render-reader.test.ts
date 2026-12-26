@@ -1,3 +1,7 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { reserveP2 } from '../examples/procedural-modeling/p2-trials.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createRecordingDevice } from '../packages/rendering/src/backend'
@@ -123,3 +127,27 @@ for (const compute of [false, true])
       }
     },
   )
+
+test('B03: reserve each of four slots once, block incomplete evidence and changes to the build', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'b03-trials-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const attempts = (['webgl2', 'webgpu'] as const).flatMap((api) =>
+    ([42, 43] as const).map((seed) => ({ api, seed, build: 'same' })),
+  )
+  for (const [i, run] of attempts.entries()) {
+    const { dir, previous } = reserveP2(root, run)
+    assert.equal(previous.length, i)
+    const next = attempts[(i + 1) % 4]
+    assert.throws(() => reserveP2(root, next), /Interrupted reservation/)
+    const write = (status: string, frames: unknown = []) =>
+      writeFileSync(join(dir, 'report.json'), JSON.stringify({ ...run, status, frames }))
+    for (const status of ['running', 'failed']) {
+      write(status)
+      assert.throws(() => reserveP2(root, next), /interrupted trial/)
+    }
+    const frames = ([0, 1] as const).map((pose) => fixture(run.seed, pose).read())
+    write('complete', frames)
+    assert.throws(() => reserveP2(root, { ...next, build: 'changed' }), /prior build/)
+    assert.throws(() => reserveP2(root, run), /EEXIST/)
+  }
+})

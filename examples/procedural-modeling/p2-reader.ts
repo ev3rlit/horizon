@@ -72,8 +72,12 @@ export function readP2Samples(
 
 export async function openP2Reader(device: Device, seed: 42 | 43) {
   const views = ([0, 1] as const).map((pose) => {
-    const { artifact, sites } = corridor({ seed, pose, budget: 'high' })
-    return { artifact, scene: p2Scene(artifact, { seed, pose, sites, subject: 'corridor' }) }
+    const { artifact, source, sites } = corridor({ seed, pose, budget: 'high' })
+    return {
+      artifact,
+      input: { source, sites, seed, pose, revision: artifact.revision },
+      scene: p2Scene(artifact, { seed, pose, sites, subject: 'corridor' }),
+    }
   })
   const renderer = createRenderer({ device })
   const view = await renderer.view({ ...views[0].scene, id: 'B03-' + seed }).catch((error) => {
@@ -82,6 +86,7 @@ export async function openP2Reader(device: Device, seed: 42 | 43) {
   })
   let next = 0
   return {
+    inputs: views.map((v) => v.input),
     async draw(pose: 0 | 1) {
       if (pose !== next) throw Error('Read each pose once, before replacing its frame')
       next = -1
@@ -128,7 +133,9 @@ export function p2Statistics(runs: readonly Run[]) {
       )
         throw Error('Missing or stale frame')
       return frames.flatMap((f) =>
-        f.rows.map((row) => {
+        f.rows.map((row, j) => {
+          if (row.part !== 'm' + Math.floor(j / 4) || row.id !== 'ABCD'[j % 4])
+            throw Error('Out of order sample')
           if (row.seed !== seed || row.pose !== f.pose || row.revision !== f.revision)
             throw Error('Stale row')
           return { key: [api, seed, row.pose, row.part, row.id].join('/'), row }
