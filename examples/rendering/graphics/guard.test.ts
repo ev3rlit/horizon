@@ -32,6 +32,7 @@ test('competing owners and renderers start zero browsers and keep the shared loc
         '104 node examples/rendering/graphics/run.ts compare webgpu 720 taa',
         '105 node examples/rendering/graphics/run.ts cross webgl2 720 native',
         '106 node examples/rendering/graphics/run.ts capture webgpu 720',
+        '107 node examples/rendering/graphics/run.ts prior webgpu 1080 taa boundedTaa',
       ].join('\n'),
     ),
     [102, 103, 106],

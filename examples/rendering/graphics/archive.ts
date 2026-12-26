@@ -42,7 +42,7 @@ for (const mode of pick) {
   function diff(kind: string) {
     const v = read(path('capture') + '.' + kind + '.json')
     const refApi = kind === 'cross' ? 'webgpu' : job.api
-    const refVersion = kind === 'cross' ? version : 'baseline'
+    const refVersion = kind === 'cross' ? version : kind === 'prior' ? 'surface' : 'baseline'
     const refMode = kind === 'cross' || version !== 'baseline' ? mode : 'native'
     const ref = read(
       file(refApi, job.height, refMode, 'capture', refVersion, kind === 'cross' ? folder : driver.path),
@@ -100,7 +100,18 @@ for (const mode of pick) {
       },
     }
   })
-  const records = { ...job, qualified, summary, comparison, cross, capture, labels, runs: compact }
+  const combined = version === 'boundedTaa' && height === 1080
+  const records = {
+    ...job,
+    qualified,
+    summary,
+    comparison,
+    cross,
+    capture,
+    labels,
+    runs: compact,
+    ...(combined && { prior: diff('prior') }),
+  }
   const payload = gzipSync(JSON.stringify(records))
   const target = join(out, [api, height, mode, version].join('-') + '.json.gz')
   if (existsSync(target) && digest(readFileSync(target)) !== digest(payload))

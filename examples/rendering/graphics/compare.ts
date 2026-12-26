@@ -14,13 +14,25 @@ function rgb(path: string, seq: number, expected: string) {
 
 /** A baseline mode comparison is diagnostic. A changed build is compared to the same
  * mode and must preserve the light publication history and the linear metrics too. */
-export function compare(api: Api, height: Height, mode: Mode, version: string, cross = false) {
+export function compare(
+  api: Api,
+  height: Height,
+  mode: Mode,
+  version: string,
+  cross = false,
+  prior = false,
+) {
   if (cross && api !== 'webgl2') throw Error('Use the WebGL 2 profile to compare against WebGPU')
+  if (
+    prior &&
+    (cross || api !== 'webgpu' || height !== 1080 || mode !== 'taa' || version !== 'boundedTaa')
+  )
+    throw Error('Only the 1080p TAA combination has a retained history treatment')
   const { input, frames } = load(height)
   const { width } = settings(height, mode)
   const refMode = !cross && version === 'baseline' ? 'native' : mode
   const refApi = cross ? 'webgpu' : api,
-    refVersion = cross ? version : 'baseline'
+    refVersion = cross ? version : prior ? 'surface' : 'baseline'
   const a = readCapture(refApi, height, refMode, input, refVersion, cross ? folder : undefined),
     b = readCapture(api, height, mode, input, version)
   const base = file(refApi, height, refMode, 'capture', refVersion, cross ? folder : undefined),
@@ -83,7 +95,7 @@ export function compare(api: Api, height: Height, mode: Mode, version: string, c
     pass: cross || version === 'baseline' ? null : result.pass && light && stable && reveal,
   }
   writeFileSync(
-    candidate + (cross ? '.cross.json' : '.diff.json'),
+    candidate + (cross ? '.cross.json' : prior ? '.prior.json' : '.diff.json'),
     JSON.stringify(summary, null, 2) + '\n',
   )
   return summary

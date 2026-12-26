@@ -5,6 +5,7 @@ import { revisionFor, sourceFor, selection, treatment } from './builds'
 import { resolve } from 'node:path'
 import { digest } from './freeze'
 import { selectModes } from './series'
+import { compare } from './compare'
 
 test('candidate rounds balance only the selected, unique modes', () => {
   assert.deepEqual(selectModes('taa,temporal'), ['temporal', 'taa'])
@@ -19,6 +20,8 @@ test('only full HD TAA retained the first history treatment for the shadow compa
   assert.equal(treatment('boundedTaa', 1080), 'combined')
   assert.equal(treatment('bounds', 1080), 'bounds')
   assert.throws(() => treatment('combined', 720), /Unknown build/)
+  assert.throws(() => compare('webgpu', 720, 'taa', 'boundedTaa', false, true), /retained history/)
+  assert.throws(() => compare('webgpu', 1080, 'temporal', 'bounds', false, true), /retained history/)
 })
 
 test('the control uses its pinned source and fingerprints the executed code without the sourcemap', async () => {
