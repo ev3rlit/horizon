@@ -1,0 +1,132 @@
+{
+  "stage": "p2-04a",
+  "started": "2026-12-26T12:29:03.884Z",
+  "source": "fd3de6cd40913938324d9bd4d7f1d725ecd8629b",
+  "protocol": {
+    "runs": 5,
+    "warmup": 10,
+    "samples": 100,
+    "allowance": 1,
+    "timer": "process.hrtime.bigint",
+    "seed": null,
+    "commit": 1,
+    "timeUs": 20000,
+    "control": "c58845ae3604914f4e27be14dc69be5a915512ee3ae787f0e086eb1fac5a2a2b",
+    "scopes": [
+      "Ada-0",
+      "Bo-0",
+      "Ada-1",
+      "Bo-1"
+    ],
+    "requests": [
+      [
+        "HUD",
+        "Ada-0"
+      ],
+      [
+        "HUD",
+        "Bo-0"
+      ],
+      [
+        "CLI",
+        "Ada-0"
+      ],
+      [
+        "CLI",
+        "Bo-0"
+      ],
+      [
+        "MCP",
+        "Ada-0"
+      ],
+      [
+        "MCP",
+        "Bo-0"
+      ],
+      [
+        "HUD",
+        "Ada-0"
+      ],
+      [
+        "HUD",
+        "Bo-0"
+      ],
+      [
+        "HUD",
+        "Ada-1"
+      ],
+      [
+        "HUD",
+        "Bo-1"
+      ],
+      [
+        "CLI",
+        "Ada-1"
+      ],
+      [
+        "CLI",
+        "Bo-1"
+      ],
+      [
+        "MCP",
+        "Ada-1"
+      ],
+      [
+        "MCP",
+        "Bo-1"
+      ],
+      [
+        "HUD",
+        "Ada-1"
+      ],
+      [
+        "HUD",
+        "Bo-1"
+      ]
+    ],
+    "owner": {
+      "stock": 6,
+      "cash": 12,
+      "items": 2,
+      "requests": 1,
+      "spent": 8,
+      "reserved": 0,
+      "outputs": [
+        2
+      ]
+    }
+  },
+  "input": {
+    "head": "3ee5714755b66b0523e364eb320b32563652c12c",
+    "environment": {
+      "platform": "darwin",
+      "release": "25.2.0",
+      "arch": "arm64",
+      "cpu": "Apple M1 Max",
+      "logical": 10,
+      "memoryBytes": 34359738368,
+      "node": "v24.18.0",
+      "v8": "13.6.233.17-node.50",
+      "tsx": "4.23.15",
+      "typescript": "7.0.2",
+      "zod": "4.6.7",
+      "options": [
+        "--import",
+        "tsx"
+      ],
+      "lock": "f9de3297997a25e4883a479994871607e4a97777137d4fa59735e8b01ef04a15",
+      "npm": "11.16.0"
+    },
+    "driver": "5904a475b3e22ea4b6dfc77d9553b3364adba2b184f4c86299610c6d0f86d429",
+    "core": "078dee29c2eebf4893a80db92559c7e7ea0f1be1c138514a941d33b35139a004",
+    "cli": "20d79a5d72962abecc17042919d655ba017f28119e765d2d7b857ffea7dfe976",
+    "mcp": "9d8ce0ab91cc96e7f1ed9b3d696a92cbbac05e33b53f22444e4386cceaaf2fea"
+  },
+  "builds": {
+    "npm run build": 17847099250,
+    "npm run check:public-api": 10803613708,
+    "npm --prefix packages/cli run check": 2763270416,
+    "npm --prefix packages/cli run build": 6211951041
+  },
+  "prepareNs": 41945066083
+}
