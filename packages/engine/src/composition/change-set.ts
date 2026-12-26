@@ -185,12 +185,13 @@ export function createSource(initial: readonly RowData[], key: string, release?:
       if (!fields.length && before?.order === after?.order) continue
       changes.push({ id, ...(before && { before }), ...(after && { after }), fields })
     }
-    if (!changes.length) return { install() {}, notify() {} }
+    if (!changes.length) return { changes, install() {}, notify() {} }
     if (!Number.isSafeInteger(next) || !Number.isSafeInteger(revision + 1))
       throw Error('Change sequence exhausted')
     const batch = freeze({ revision: revision + 1, changes })
     const staged = Array.from(participants, (p) => p.prepare(batch))
     return {
+      changes: batch.changes,
       install() {
         for (const { id, after, before } of changes) {
           if (!after || before?.order !== after.order) entries.delete(id)
