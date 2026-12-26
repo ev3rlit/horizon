@@ -71,6 +71,7 @@ export function openSculptPreview(
             const edit = next.deformation?.sculpt
             if (
               !edit ||
+              edit.owner !== part.id ||
               edit.original !== part.solid ||
               next.deformation?.skin ||
               next.solid.faces !== part.solid.faces ||

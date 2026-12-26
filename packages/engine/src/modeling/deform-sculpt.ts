@@ -4,7 +4,7 @@ import type { ModelAssetRef, ModelAssets, SculptBrush } from './deform-types.js'
 import { validateSolid } from './quality.js'
 import type { Solid, SolidPart } from './solid.js'
 import { elementKeySchema, fail, located } from './source.js'
-import { inspectTopology, minus } from './topology.js'
+import { cross, dot, inspectTopology, minus } from './topology.js'
 
 export function approved<T extends { version: string }>(
   entries: Readonly<Record<string, T>> | undefined,
@@ -39,6 +39,17 @@ export function keyed(solid: Solid) {
 export function triangles(solid: Solid) {
   for (const [i, face] of solid.faces.entries())
     if (face.vertices.length !== 3) fail('triangles', ['input', 'faces', i])
+}
+
+// Validation in double precision alone cannot detect a collapse in a GPU position buffer.
+export function displayTriangles(solid: Solid, indices: Iterable<number> = solid.faces.keys()) {
+  for (const i of indices) {
+    const p = solid.faces[i].vertices.map((k) => solid.vertices[k])
+    const narrowed = p.map(([x, y, z]) => [Math.fround(x), Math.fround(y), Math.fround(z)] as const)
+    const area = (v: typeof p) => cross(minus(v[1], v[0]), minus(v[2], v[0]))
+    const align = dot(area(p), area(narrowed))
+    if (!(align > 0 && Number.isFinite(align))) fail('precision', ['faces', i])
+  }
 }
 
 /** Read a pinned local shape and resolve each named attachment to one editable vertex. */
@@ -111,7 +122,9 @@ export function sculptPart(original: SolidPart, brush: SculptBrush): SolidPart {
   validateSolid(output, usage)
   const changed = new Set<number>()
   for (const { vertex, face } of inspectTopology(solid).corners) if (moved.has(vertex)) changed.add(face)
+  displayTriangles(output, changed)
   const sculpt = {
+    owner: original.id,
     id: brush.id,
     original: solid,
     changedVertices: Array.from(moved, (i) => solid.vertexKeys![i]),

@@ -68,6 +68,7 @@ export type PartDeformation = Readonly<{
   attachments?: Readonly<Record<string, ElementKey>>
   sculpt?: Readonly<{
     id: string
+    owner: string
     original: Solid
     changedVertices: readonly ElementKey[]
     changedFaces: readonly ElementKey[]

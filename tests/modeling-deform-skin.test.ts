@@ -162,3 +162,11 @@ test('P4-D: invalid inputs are located at the binding, and a stale driver never 
   ref.program.compose.push({ use: 'part.skin@1', options: { ...options, id: 'again', input: 'copy' } })
   assert.equal(openModelSource(ref, workshopV3, 0, assets(1)).ok, false)
 })
+
+test('P4-D: reject a valid double-precision triangle that collapses in the display buffer', () => {
+  const far = structuredClone(source)
+  Object.assign(far.program.compose[1].options, { position: [1e8, 0, 0] })
+  const error = problem(openModelSource(far, workshopV3, 1, assets(1)))
+  assert.equal(error.code, 'model.precision')
+  assert.deepEqual(error.path, ['program', 'compose', 2, 'options', 'faces', 0])
+})

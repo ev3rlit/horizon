@@ -5,7 +5,7 @@ import { checkTree, freeze } from '../declarations.js'
 import { attempt, type Result } from '../result.js'
 import { quantity } from '../units/index.js'
 import { determinant, placed, type Affine } from './compile.js'
-import { approved, keyed, triangles } from './deform-sculpt.js'
+import { approved, displayTriangles, keyed, triangles } from './deform-sculpt.js'
 import type { ModelAssets, ModelSkin, SkinBinding, VertexWeights } from './deform-types.js'
 import { validateSolid } from './quality.js'
 import type { XYZ } from './schema.js'
@@ -102,6 +102,7 @@ export function skinPart(original: SolidPart, options: ModelSkin, assets?: Model
   const usage = original.deformation?.usage ?? 'solid'
   const bind = bindGeometry(original)
   validateSolid(bind, usage)
+  displayTriangles(bind)
   const rows = located(['weights'], () => bindRows(bind, weights.rows, plan))
   const skin = { ...structuredClone(options), matrix: original.matrix, bind, plan, rows }
   return freeze({
@@ -133,6 +134,7 @@ function poseSkin(skin: SkinBinding, sample: ModelPoseInput, usage: 'surface' | 
   })
   const solid = { ...skin.bind, vertices }
   validateSolid(solid, usage)
+  displayTriangles(solid)
   return solid
 }
 
