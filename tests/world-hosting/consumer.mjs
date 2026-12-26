@@ -24,10 +24,13 @@ const take = (r) => {
   assert.ok(r.ok, r.error?.code)
   return r.value
 }
-function reject(result, code) {
-  assert.equal(result.ok, false)
-  assert.equal(result.error.code, 'hosting.' + code)
+function denied(result, code) {
+  assert.equal(result.ok, false, 'expected rejection ' + code)
+  assert.equal(result.error.code, code)
   return result.error
+}
+function reject(result, code) {
+  return denied(result, 'hosting.' + code)
 }
 const plan = take(compile())
 const fields = ['stock', 'cash', 'items', 'unitPrice'].map((name) => ref('Counter', name))
@@ -382,7 +385,7 @@ function immediate(quantities, outcomes) {
       const reply = send({ kind: 'confirm', version: 1, session, epoch: next.epoch, request })
       assert.equal(reply.kind, 'confirmation')
       assert.deepEqual(reply.receipt, receipts[i])
-      assert.equal(server.exchange('Ada', request).error.code, 'network.epoch')
+      denied(server.exchange('Ada', request), 'network.epoch')
     }
     return { state: fields.slice(0, 3).map((f) => server.read(f)), outputs }
   } finally {
@@ -503,7 +506,7 @@ test('H1-B/C: a lost write, reconnect and replacement never change the owner of 
     [next, { ...q, target: 'Counter' }, 'schema.invalid'],
     [next, { ...q, value: 4 }, 'network.argument'],
   ]) {
-    assert.equal(client.exchange(message).error.code, code)
+    denied(client.exchange(message), code)
     assert.deepEqual(take(host.inspect(client.scope.participantId)), {
       acceptedThrough: 0,
       finalizedThrough: 0,
@@ -513,7 +516,7 @@ test('H1-B/C: a lost write, reconnect and replacement never change the owner of 
     assert.equal(live.inspect(h).pending, 0)
   }
   take(next.exchange(q))
-  assert.equal(next.exchange({ ...q, value: 1 }).error.code, 'network.conflict')
+  denied(next.exchange({ ...q, value: 1 }), 'network.conflict')
   live.step(h)
   guest.read(1, 2, 'delta', [6])
   const former = join(room, 'left', 'Ada')
