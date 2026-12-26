@@ -87,15 +87,23 @@ export function compose(spell:Spell,raw:Edit,origin:Origin,dice:Dice):Spell {
   const change=edit.parse(raw)
   const id=dice.pick(compatible(spell,change))
   const parent=spell[id]
+  const element=change.op==='branch'?dice.pick(elements.filter(e=>e!==parent.element)):parent.element
+  const at=change.op==='insert'?dice.integer(parent.parts.length+1):parent.parts.length
+  return placeEdit(spell, change, origin, id, element, at)
+}
+
+// Both editors apply the same transformation. Only demo drafts draw a location and element.
+export function placeEdit(spell:Spell,change:Edit,origin:Origin,id:number,element:Element,at:number):Spell {
+  const parent=spell[id]
+  if(!compatible(spell,change).includes(id) || !Number.isInteger(at) || at<0 || at>parent.parts.length)
+    throw Error('edit.incompatible')
   if(change.op==='branch') {
-    const element=dice.pick(elements.filter(e=>e!==parent.element))
     return [...spell,{...define(change.form,element)[0],via:{...change,...origin,parent:id}}]
   }
   const result=spell.slice()
   if(change.op==='wrap') result[id]={...parent,wraps:[...parent.wraps,{...change,...origin}]}
   else {
     const parts=parent.parts.slice()
-    const at=change.op==='append'?parts.length:dice.integer(parts.length+1)
     parts.splice(at,0,{...change.part,...origin})
     result[id]={...parent,parts}
   }

@@ -102,8 +102,52 @@ function formation(size: number, i: number, side: Side) {
   return { x, z: lane, lane }
 }
 
-export function battle(seed: number, round: number, party: Party, rally?: { side: Side; barrier: number }) {
-  const world = openWorld(seed)
+type Rally = { side: Side; barrier: number }
+export type CombatContext = {
+  fighters: Fighter[]
+  events: Cue[]
+  arts: ReturnType<typeof rites>
+  teams: Record<Side, Fighter[]>
+  missiles: Missile[]
+}
+export type CombatDirector = {
+  begin(frame: number): void
+  command(u: Fighter): boolean
+  steer(u: Fighter): Point | undefined
+  resolve(): void
+  emitted(u: Fighter, node: Pattern): void
+  finish(): Outcome | undefined
+}
+type CombatSpec = {
+  seed: number
+  round: number
+  squads: Record<Side, Animal[]>
+  rally?: Rally
+  positions?: Record<Side, (Point & { lane: number })[]>
+  direct?: (context: CombatContext) => CombatDirector
+}
+
+export function battle(seed: number, round: number, party: Party, rally?: Rally) {
+  const squads = { dawn: party.dawn.units, dusk: party.dusk.units }
+  return Object.assign(runCombat({ seed, round, squads, rally }), { party })
+}
+
+/** Open a fresh simulation, releasing partially enlisted actors on setup failure. */
+export function runCombat(spec: CombatSpec) {
+  const world = openWorld(spec.seed)
+  try {
+    return initialize(spec, world)
+  } catch (error) {
+    world.dispose()
+    throw error
+  }
+}
+
+function initialize(
+  { seed, round, squads, rally, positions, direct }: CombatSpec,
+  world: ReturnType<typeof openWorld>,
+) {
+  let disposed = false
   const dice = stream(seed, round, 'battle')
   let frame = 0,
     serial = 0,
@@ -119,13 +163,17 @@ export function battle(seed: number, round: number, party: Party, rally?: { side
   let resolving = 0
   const load = () => missiles.length + fields.length + queue.length + resolving
   for (const side of sides) {
-    const units = party[side].units
+    const units = squads[side]
     const slots = units.map((u) => u.id)
     const order = round === 1 ? slots : stream(seed, round, side, 'formation').shuffle(slots)
     for (const animal of units) {
       const elite = side === 'dusk' && animal.id === 0 && champion(round)
       const attrs = elite
-        ? { ...animal.stats, health: Math.round(animal.stats.health * 1.6), power: animal.stats.power + 5 }
+        ? {
+            ...animal.stats,
+            health: Math.round(animal.stats.health * 1.6),
+            power: animal.stats.power + 5,
+          }
         : animal.stats
       const setup = state(animal, 22 + dice.integer(31))
       const mod = setup.profile.mod
@@ -153,11 +201,14 @@ export function battle(seed: number, round: number, party: Party, rally?: { side
         )
       if (mod.shots)
         root.volleys = root.volleys.flatMap((v) =>
-          Array.from({ length: mod.shots! }, (_, i) => ({ ...v, angle: v.angle + (i - 5.5) * mod.spread! })),
+          Array.from({ length: mod.shots! }, (_, i) => ({
+            ...v,
+            angle: v.angle + (i - 5.5) * mod.spread!,
+          })),
         )
       fighters.push({
         ...setup,
-        ...formation(units.length, order[animal.id], side),
+        ...(positions?.[side][animal.id] ?? formation(units.length, order[animal.id], side)),
         side,
         animal,
         elite,
@@ -198,6 +249,7 @@ export function battle(seed: number, round: number, party: Party, rally?: { side
       if (target) fire(from, target, 0.5, place(to, 45))
     },
   })
+  const director = direct?.({ fighters, events, arts, teams, missiles })
   const delayed: { at: number; resolve: () => void }[] = []
   function fire(u: Fighter, target: Fighter, ratio: number, origin = place(u, 45)) {
     origin.x += Math.cos(u.heading) * u.radius
@@ -431,6 +483,7 @@ export function battle(seed: number, round: number, party: Party, rally?: { side
     if (target.hidden > frame) cast.angle += Math.sin(frame * 1.39 + target.wave) * 0.31
     record(cast, 'activations', 1)
     cue('cast', cast, origin)
+    director?.emitted(source, node)
     trigger(cast, 'cast', origin)
     if (node.form === 'beam') {
       const a = angleTo(origin, target) + cast.angle
@@ -453,7 +506,9 @@ export function battle(seed: number, round: number, party: Party, rally?: { side
       if (node.form === 'shield' && alive(source)) {
         arts.grant(source, Math.max(1, Math.round(node.power * cast.ratio * 0.34)))
       }
-      const decoy = arts.zones.find((z) => z.owner.side !== source.side && z.kind === 'golem' && z.hp > 0)
+      const decoy = arts.zones.find(
+        (z) => z.owner.side !== source.side && z.kind === 'golem' && z.hp > 0,
+      )
       const flight = launch(node, origin, decoy?.center ?? target, cast.angle)
       const mod = source.profile.mod
       if (mod.size) flight.radius *= mod.size
@@ -618,12 +673,11 @@ export function battle(seed: number, round: number, party: Party, rally?: { side
     const pace = u.body.actor.read('Pace') / hz
     const want = 365 + 38 * Math.cos(u.wave)
     const range = Math.sqrt(distance2(u, target))
-    const dx = Math.cos(u.heading) * clamp((range - want) / 92, -0.38, 1)
-    const dz = clamp(
-      (target.z * 0.09 + u.lane * 0.91 - u.z) / 58 + 0.6 * Math.sin(u.wave + time * 1.65),
-      -1,
-      1,
-    )
+    const evade = director?.steer(u)
+    const dx = evade?.x ?? Math.cos(u.heading) * clamp((range - want) / 92, -0.38, 1)
+    const dz =
+      evade?.z ??
+      clamp((target.z * 0.09 + u.lane * 0.91 - u.z) / 58 + 0.6 * Math.sin(u.wave + time * 1.65), -1, 1)
     const { profile: p, animal } = u
     if (u.stun > frame || u.channel > frame) return
     const canCast = frame >= u.first && u.silence <= frame
@@ -685,13 +739,15 @@ export function battle(seed: number, round: number, party: Party, rally?: { side
     return teams[side].reduce((n, u) => n + u.hp, 0) / teams[side].reduce((n, u) => n + u.maxHp, 0)
   }
   function tick() {
-    if (outcome) return false
+    if (outcome || disposed) return false
     world.advance(++frame)
     events.length = 0
+    director?.begin(frame)
     arts.tick(frame)
     while (delayed.length && delayed[0].at <= frame) delayed.shift()!.resolve()
     // All living casters commit before resolving any hit in this frame.
-    for (const u of fighters) if (alive(u)) command(u)
+    for (const u of fighters) if (alive(u) && !director?.command(u)) command(u)
+    director?.resolve()
     const pending = queue.splice(0)
     resolving = pending.length
     for (const c of pending) {
@@ -702,11 +758,27 @@ export function battle(seed: number, round: number, party: Party, rally?: { side
     channel()
     fly()
     for (const side of sides) settle(teams[side])
-    if (!teams.dawn.some(alive) || !teams.dusk.some(alive) || frame >= combatRules.frames) {
+    if (director) outcome = director.finish()
+    else if (!teams.dawn.some(alive) || !teams.dusk.some(alive) || frame >= combatRules.frames) {
       const diff = remaining('dawn') - remaining('dusk')
       outcome = diff === 0 ? 'draw' : diff > 0 ? 'dawn' : 'dusk'
     }
     return true
+  }
+  function unitReports() {
+    return fighters.map((u) => ({
+      side: u.side,
+      id: u.animal.id,
+      hp: u.hp,
+      blocked: u.blocked,
+      manaGiven: u.manaGiven,
+      warded: u.warded,
+      ...u.stats,
+      attacks: u.attacks,
+      skill: u.meters[u.plan.length],
+      passive: u.meters[u.plan.length + 1],
+      nodes: u.meters.slice(0, u.plan.length),
+    }))
   }
   function result() {
     if (!outcome) throw Error('Round still active')
@@ -716,26 +788,14 @@ export function battle(seed: number, round: number, party: Party, rally?: { side
       outcome,
       frame,
       denied,
-      units: fighters.map((u) => ({
-        side: u.side,
-        id: u.animal.id,
-        hp: u.hp,
-        blocked: u.blocked,
-        manaGiven: u.manaGiven,
-        warded: u.warded,
-        ...u.stats,
-        attacks: u.attacks,
-        skill: u.meters[u.plan.length],
-        passive: u.meters[u.plan.length + 1],
-        nodes: u.meters.slice(0, u.plan.length),
-      })),
+      units: unitReports(),
     }
   }
   return {
     seed,
     round,
     rally,
-    party,
+    unitReports,
     zones: arts.zones,
     fighters,
     teams,
@@ -758,10 +818,14 @@ export function battle(seed: number, round: number, party: Party, rally?: { side
     get denied() {
       return denied
     },
-    dispose: world.dispose,
+    dispose() {
+      disposed = true
+      world.dispose()
+    },
   }
 }
 export const chargeRatio = (u: Fighter, frame: number) =>
   u.release || u.skillEnd ? clamp((frame - u.started) / Math.max(1, u.wind), 0, 1) : 0
+export type Combat = ReturnType<typeof runCombat>
 export type Battle = ReturnType<typeof battle>
 export type Report = ReturnType<Battle['result']>

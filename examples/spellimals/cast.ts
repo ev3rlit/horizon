@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { chargeRatio, type Battle, type Cue, type Fighter, type Missile } from './battle'
+import { chargeRatio, type Combat as Battle, type Cue, type Fighter, type Missile } from './battle'
 import { bends, panes, strokes, tau, type Brushes } from './energy'
 import { clamp, type Position } from './flight'
 import type { Habitat } from './habitats'
@@ -58,7 +58,11 @@ export function choreography(b: Brushes, trace: Trace) {
     place = habitat
     herd = animals
     if (current === fight) return
+    release()
     current = fight
+  }
+  function release() {
+    current = undefined
     queue.length = 0
     trails.clear()
     trace.marks.fill(0)
@@ -647,6 +651,6 @@ export function choreography(b: Brushes, trace: Trace) {
     }
     return visual
   }
-  return { step, draw, follow: (fight: Battle, habitat: Habitat, animals: Troupe) => update(fight, habitat, animals) }
+  return { step, draw, release, follow: (fight: Battle, habitat: Habitat, animals: Troupe) => update(fight, habitat, animals) }
 }
 export const callOf = (u: Fighter) => species[kindOf(u)].call

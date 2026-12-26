@@ -18,6 +18,7 @@ export type Moment = {
   /** Distance walked, in simulation steps. */
   steps: number
   moving: number
+  stamp?: number
   wave: number
   charge: number
   release: number
@@ -71,6 +72,16 @@ export function pose(kind: Species, m: Moment): Pose {
     p.lift = Math.abs(Math.sin(walk)) * 0.035 * go
     p.roll = Math.sin(walk) * (gait === 'waddle' ? 0.05 : 0.018) * go
     p.neck[0] = Math.sin(walk * 2) * 0.035 * go
+  }
+  if (m.stamp) {
+    // One forefoot lifts between two alarm beats, then drops as weight
+    // shifts onto it. The cue timing comes from combat and survives replay.
+    const raise = m.stamp * (1 - m.down)
+    p.legFL[0] -= raise * 0.86
+    p.shinFL[0] += raise * 1.32
+    p.roll -= raise * 0.07
+    p.body[0] -= raise * 0.15
+    p.neck[0] += raise * 0.22
   }
   // Grazing: heads go down one after another, stay a while, and come back up.
   const cycle = 0.5 + 0.5 * Math.sin(t * 0.34 + Math.sin(t * 0.13))

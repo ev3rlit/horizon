@@ -2,7 +2,7 @@ import type { Animal, Side } from './cards'
 import type { Form } from './spell'
 
 // What an animal looks and moves like. The rules never read this file: a
-// species is a pure function of the animal's innate form, id and side.
+// campaign appearance is fixed. Demo animals inherit their form, id and side.
 export type SpeciesId = 'llama' | 'rabbit' | 'deer' | 'hippo' | 'camel' | 'sheep' | 'cat'
 type Tint = readonly [number, number, number]
 export type Species = {
@@ -123,10 +123,12 @@ export const herd: Record<Form, readonly SpeciesId[]> = {
   shield: ['sheep'],
 }
 export function speciesOf(animal: Animal, side: Side): SpeciesId {
+  if (animal.appearance) return animal.appearance.species
   const kin = herd[animal.spell[0].form]
   return kin[(Math.floor(animal.id / 5) + (side === 'dusk' ? 1 : 0)) % kin.length]
 }
 export function coatOf(animal: Animal, side: Side) {
+  if (animal.appearance) return animal.appearance.coat
   const { coats } = species[speciesOf(animal, side)]
   let h = side === 'dawn' ? 1 : 2
   for (const key of animal.name) h = (h * 31 + key.codePointAt(0)!) >>> 0

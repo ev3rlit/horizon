@@ -22,11 +22,15 @@
 | [animals.glb](animals.glb) | [animals.py](source/animals.py) | 라마, 토끼, 사슴, 하마, 쌍봉낙타, 양, 고양이. 종마다 관절 14개, 발사 위치 `muzzle`·`crown`·`chest` |
 | [nature.glb](nature.glb) | [nature.py](source/nature.py) | 나무, 침엽수, 관목, 꽃, 갈대, 바위, 통나무, 울타리, 건초, 헛간 |
 
+RPG의 [hamlet.glb](hamlet.glb)는 [hamlet.py](source/hamlet.py)로 제작합니다. 목장 종, 종탑, 방울, 가판대, 집, 이정표, 과녁, 수차를 한 재질에 정점 색으로 담았습니다. 소품의 중심은 바닥에 두며 회전하는 수차와 방울은 중심을 축으로 씁니다. [현장 로더](../field/models.ts)에서 이름으로 찾아 배치합니다.
+
 동물은 해부 덩어리의 목록으로 선언합니다. 덩어리마다 따르는 뼈, 털색, 털 길이가 있고, 모두를 한 표면으로 이어 관절과 색 경계가 자연스럽게 섞입니다. 털 길이는 정점 색의 알파에 담깁니다. 예제 폴더에서 Blender 5.3으로 다시 만듭니다.
 
 ```sh
 blender -b --factory-startup -P art/source/animals.py -- art/animals.glb
 blender -b --factory-startup -P art/source/nature.py -- art/nature.glb
+# RPG 소품은 Blender 5.2.4 LTS에서 검증했습니다.
+blender -b --factory-startup --python-exit-code 1 -P art/source/hamlet.py -- art/hamlet.glb
 ```
 
 - 털은 [herd.ts](../herd.ts)가 표면을 여러 겹 띄워 그립니다. 화면에서 동물이 차지하는 픽셀 수에 맞춰 가닥 굵기를 바꿉니다.

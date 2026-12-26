@@ -132,7 +132,20 @@ export type Attributes = {
 }
 export function openWorld(seed: number) {
   const run = arenaPlan.create({ seed })
-  const api = run.processor(abilities)
+  let disposed = false
+  function dispose() {
+    if (disposed) return
+    disposed = true
+    run.dispose()
+  }
+  const api = (() => {
+    try {
+      return run.processor(abilities)
+    } catch (error) {
+      dispose()
+      throw error
+    }
+  })()
   function enlist(
     a: Attributes,
     side: string,
@@ -206,7 +219,7 @@ export function openWorld(seed: number) {
     api,
     enlist,
     advance: (frame: number) => run.advanceToTick(Math.round((frame * 1e6) / hz)),
-    dispose: () => run.dispose(),
+    dispose,
   }
 }
 export type Body = ReturnType<ReturnType<typeof openWorld>['enlist']>

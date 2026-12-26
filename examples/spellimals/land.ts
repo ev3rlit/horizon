@@ -6,6 +6,8 @@ import nature from './art/nature.glb?url'
 import { habitats, height, layout, noise, outside, shore, waterLevel, type Habitat, type HabitatId, type PropId } from './habitats'
 import { plot, type Trace } from './reactions'
 import { stream } from './spell'
+import { terrain } from './field/terrain'
+import { centers, regions } from './field/world'
 
 export type Scenery = { props: Record<string, T.BufferGeometry>; sand: T.Texture; shingle: T.Texture }
 export async function loadScenery(): Promise<Scenery> {
@@ -46,6 +48,8 @@ const noiseGL = `
   float inside(vec2 uv) { vec2 e = smoothstep(vec2(0.), vec2(.03), uv) * smoothstep(vec2(1.), vec2(.97), uv); return e.x * e.y; }`
 
 export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
+  const local = new T.Group()
+  parent.add(local)
   const texture = (data: Float32Array) => {
     const t = new T.DataTexture(data, plot.columns, plot.rows, T.RGBAFormat, T.FloatType)
     t.minFilter = t.magFilter = T.LinearFilter
@@ -59,6 +63,10 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
     time: { value: 0 },
     wind: { value: 1 },
     marks: { value: marks },
+    hasRoad: { value: false },
+    roadMap: { value: marks as T.Texture },
+    roadSize: { value: new T.Vector2(26, 14) },
+    roadColor: { value: c('#000') },
     bend: { value: bend },
     sandMap: { value: scenery.sand },
     stoneMap: { value: scenery.shingle },
@@ -79,28 +87,57 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
   // --- ground ---
   const size = { x: 128, z: 96, nx: 224, nz: 168 }
   const sheet = new T.PlaneGeometry(size.x, size.z, size.nx, size.nz).rotateX(-Math.PI / 2).translate(-2, 0, -8)
+  const layers = `
+    #ifdef OPEN_FIELD
+      varying vec4 layer0, layer1, layer2, layer3, layer4;
+    #endif`
   const soil = new T.MeshStandardMaterial({ roughness: 1 })
   soil.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u)
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 ground;')
-      .replace('#include <begin_vertex>', 'vec3 transformed = position; ground = position;')
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 ground;
+        ${layers}
+        #ifdef OPEN_FIELD
+          attribute vec4 soil0, soil1, soil2, soil3, soil4;
+        #endif`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `vec3 transformed = position; ground = position;
+        #ifdef OPEN_FIELD
+          layer0 = soil0; layer1 = soil1; layer2 = soil2; layer3 = soil3; layer4 = soil4;
+        #endif`,
+      )
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
         varying vec3 ground;
-        uniform sampler2D marks, bend, sandMap, stoneMap;
-        uniform vec3 low, high, meadow, mud;
-        uniform vec4 kind; // rough, stones, ripples, sparkle
-        uniform float grain, time;
-        uniform vec2 river;
+        uniform sampler2D marks, bend, sandMap, stoneMap, roadMap;
+        uniform bool hasRoad;
+        uniform vec2 roadSize;
+        uniform float time;
+        ${layers}
+        #ifndef OPEN_FIELD
+          uniform vec3 roadColor, low, high, meadow, mud;
+          uniform vec4 kind; // rough, stones, ripples, sparkle
+          uniform float grain;
+          uniform vec2 river;
+        #endif
         ${noiseGL}
         vec3 slope; float wetness; vec3 embers; float frosty;`,
       )
       .replace(
         '#include <color_fragment>',
         `vec2 p = ground.xz;
+        #ifdef OPEN_FIELD
+          vec3 low = layer0.rgb, high = layer1.rgb, meadow = layer2.rgb, mud = layer3.rgb, roadColor = layer4.rgb;
+          vec4 kind = vec4(layer0.a, layer1.a, layer2.a, layer3.a);
+          float grain = layer4.a;
+        #endif
         vec2 uv = plotUV(p);
         float known = inside(uv);
         vec4 mark = texture2D(marks, uv) * known;
@@ -117,8 +154,12 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
         earth = mix(earth, mud, worn);
         slope = vec3(scan.rg - .5, 0.) * grain * 1.1 + vec3(near.rg - .5, 0.) * grain * .8;
         // River bed: gravel, darker where it stays wet.
-        float bed = river.x > 90. ? 0. : smoothstep(river.x + 2.6, river.x + .2, p.y + .55 * -sin(p.x * .31) - .3 * sin(p.x * .83 + 1.));
-        bed *= smoothstep(river.y - 3.4, river.y - .6, p.y);
+        #ifdef OPEN_FIELD
+          float bed = smoothstep(.0, .105, -ground.y);
+        #else
+          float bed = river.x > 90. ? 0. : smoothstep(river.x + 2.6, river.x + .2, p.y + .55 * -sin(p.x * .31) - .3 * sin(p.x * .83 + 1.));
+          bed *= smoothstep(river.y - 3.4, river.y - .6, p.y);
+        #endif
         float gravel = max(bed, kind.y * smoothstep(.62, .74, drifted(p * .9 + 91.)) * .8);
         vec3 pebbles = mix(vec3(.34, .31, .27), vec3(.72, .68, .6), stone.b) * (.7 + .5 * soft(p * 3.1));
         earth = mix(earth, pebbles, gravel);
@@ -136,6 +177,11 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
         earth *= 1. - lean.b * .16;
         // What magic left.
         float ragged = drifted(p * 5.3) * .7 + soft(p * 17.) * .3;
+        if (hasRoad) {
+          float trail = texture2D(roadMap, p / roadSize + .5).r;
+          float rim = smoothstep(.08, .88, trail + (ragged - .5) * .55 + tone * .32);
+          earth = mix(earth, roadColor * (.75 + .4 * middle + tone), rim * .85);
+        }
         float char_ = smoothstep(.12, .75, mark.r + (ragged - .5) * .5) * step(.02, mark.r);
         earth = mix(earth, mix(vec3(.018, .015, .013), vec3(.12, .1, .085), ragged * ragged), char_ * .93);
         float seam = pow(1. - abs(2. * soft(p * 7.) - 1.), 5.);
@@ -167,7 +213,7 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
   const ground = new T.Mesh(sheet, soil)
   ground.name = 'Ground'
   ground.receiveShadow = true
-  parent.add(ground)
+  local.add(ground)
 
   // --- grass: one tuft drawn many times ---
   const tuft = new T.InstancedBufferGeometry()
@@ -207,21 +253,33 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
         '#include <common>',
         `#include <common>
         attribute vec4 along, seat, look;
-        uniform sampler2D marks, bend;
+        uniform sampler2D marks, bend, roadMap;
+        uniform bool hasRoad;
+        uniform vec2 roadSize;
         uniform float time, wind;
-        uniform vec2 blade;
+        #ifdef OPEN_FIELD
+          attribute vec3 coat0, coat1, coat2;
+          varying vec3 root, tip, dry;
+        #else
+          uniform vec2 blade;
+        #endif
         varying vec4 vBlade; varying vec4 vMark;
         ${noiseGL}`,
       )
       .replace(
         '#include <begin_vertex>',
         `float t = along.z, cr = cos(look.w), sr = sin(look.w);
+        #ifdef OPEN_FIELD
+          vec2 blade = vec2(1., seat.w);
+          root = coat0; tip = coat1; dry = coat2;
+        #endif
         vec2 uv0 = plotUV(seat.xz);
         float known = inside(uv0);
         vec4 mark = texture2D(marks, uv0) * known;
         vec4 lean = texture2D(bend, uv0) * known;
         float burnt = smoothstep(.1, .6, mark.r + (look.y - .5) * .3) * step(.02, mark.r);
         float tall = blade.x * look.x * (1. - burnt * .72) * (1. - lean.b * .55);
+        if (hasRoad) tall *= 1. - .95 * smoothstep(.05, .65, texture2D(roadMap, seat.xz / roadSize + .5).r);
         vec3 q = vec3(position.x * cr - position.z * sr, position.y, position.x * sr + position.z * cr);
         vec2 across = vec2(along.x * cr - along.y * sr, along.x * sr + along.y * cr);
         float s2 = tall / .8;
@@ -244,7 +302,11 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
       .replace(
         '#include <common>',
         `#include <common>
-        uniform vec3 root, tip, dry;
+        #ifdef OPEN_FIELD
+          varying vec3 root, tip, dry;
+        #else
+          uniform vec3 root, tip, dry;
+        #endif
         uniform float glow;
         varying vec4 vBlade; varying vec4 vMark;`,
       )
@@ -271,7 +333,7 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
   field.name = 'Grass'
   field.frustumCulled = false
   field.receiveShadow = true
-  parent.add(field)
+  local.add(field)
 
   // --- props ---
   const wood = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: 1 })
@@ -345,7 +407,7 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
       b.receiveShadow = true
       b.frustumCulled = false
       b.count = 0
-      parent.add(b)
+      local.add(b)
       batches.set(prop, b)
     }
     return b
@@ -398,7 +460,7 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
   water.name = 'Water'
   water.receiveShadow = true
   water.renderOrder = 1
-  parent.add(water)
+  local.add(water)
 
   // --- things in the air ---
   const mote = new T.InstancedBufferGeometry()
@@ -413,7 +475,7 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
   const floating = new T.Mesh(
     mote,
     new T.ShaderMaterial({
-      uniforms: { ...u, ...flow },
+      uniforms: { time: u.time, wind: u.wind, ...flow },
       transparent: true,
       depthWrite: false,
       side: T.DoubleSide,
@@ -435,7 +497,7 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
           float s = shape < .5 ? .018 + .018 * seed.w : shape < 1.5 ? .014 + .02 * seed.w : shape < 2.5 ? .022 + .03 * seed.w
             : shape < 3.5 ? .075 + .05 * seed.w : shape < 4.5 ? .05 : 1.8 + 1.6 * seed.w;
           fade = smoothstep(0., .9, p.y) * smoothstep(box.x * .5, box.x * .4, abs(p.x));
-          if (shape > 4.5) { fade = smoothstep(-1.5, -7., p.z) * smoothstep(box.x * .5, box.x * .3, abs(p.x)); s *= 1.; }
+          if (shape > 4.5) fade = smoothstep(-1.5, -7., p.z) * smoothstep(box.x * .5, box.x * .3, abs(p.x));
           vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
           vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
           vec2 q = position.xy;
@@ -445,8 +507,13 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
             q = vec2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a));
             q.x *= .35 + .65 * abs(sin(a * .7 + seed.y * 9.));
           }
-          if (shape > 4.5) q.y *= .42;
-          gl_Position = projectionMatrix * viewMatrix * vec4(p + (right * q.x + up * q.y) * s, 1.);
+          // Lay mist along the water so the ground never clips a billboard in half.
+          if (shape > 4.5) {
+            right = vec3(1., 0., .15);
+            up = vec3(-.15, 0., 1.);
+            q.y *= .48;
+          }
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p + (right * q.x + up * q.y) * s, 1.);
         }`,
       fragmentShader: `
         uniform float shape, time; uniform vec3 hue, sunny;
@@ -471,7 +538,7 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
   floating.name = 'Drift'
   floating.frustumCulled = false
   floating.renderOrder = 6
-  parent.add(floating)
+  local.add(floating)
   const shapes = ['pollen', 'dust', 'snow', 'leaves', 'straw', 'mist']
 
   let current: Habitat | undefined
@@ -500,12 +567,64 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
     seat.needsUpdate = look.needsUpdate = true
   }
   const matrix = new T.Matrix4(), turn = new T.Quaternion(), up = new T.Vector3(0, 1, 0)
-  function settle(id: HabitatId, compact: boolean) {
+  // The same meshes and wind shader are also used at landmarks.
+  function vegetation(prop: PropId, count: number) {
+    const group = new T.InstancedMesh(scenery.props[prop], wood, count)
+    group.name = prop
+    group.customDepthMaterial = shade
+    group.castShadow = !['pebble', 'daisy', 'poppy', 'cornflower'].includes(prop)
+    group.receiveShadow = true
+    return group
+  }
+
+  let continent: ReturnType<typeof terrain> | undefined
+  let open = false
+  const wind = () => (open ? habitats.farm.wind : (current?.wind ?? 1))
+  const sky = new T.Group()
+  function outdoors(compact: boolean) {
+    if (!continent) {
+      continent = terrain(soil, tuft, turf, stream_, vegetation)
+      parent.add(continent.group)
+      continent.group.add(sky)
+      for (const id of regions) {
+        const { drift, light } = habitats[id]
+        const mat = floating.material.clone()
+        mat.uniforms = {
+          time: u.time, wind: u.wind,
+          shape: { value: shapes.indexOf(drift.kind) },
+          hue: { value: c(drift.hue) },
+          sunny: { value: c(light.sun).lerp(c(light.sky), 0.35) },
+        }
+        const cloud = new T.Mesh(mote.clone(), mat)
+        cloud.position.set(centers[id].x, 0, centers[id].z)
+        cloud.geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 3, 0), 24)
+        cloud.renderOrder = 6
+        sky.add(cloud)
+      }
+    }
+    sky.children.forEach((cloud, i) => {
+      const count = habitats[regions[i]].drift.count
+      ;(cloud as T.Mesh<T.InstancedBufferGeometry>).geometry.instanceCount = Math.round(count * (compact ? 0.5 : 1))
+    })
+    continent.resize(compact)
+    u.glow.value = habitats.farm.light.power / 3.5
+    const river = habitats.riverside.water!
+    tide.shallow.value.set(river.shallow)
+    tide.deep.value.set(river.deep)
+  }
+  function settle(id: HabitatId, compact: boolean, openWorld = false) {
     const place = habitats[id]
     const amount = compact ? 1 : 2
-    if (place === current && amount === budget) return false
-    current = place
+    if (openWorld === open && amount === budget && (open || current === place)) return false
+    open = openWorld
     budget = amount
+    local.visible = !open
+    if (continent) continent.group.visible = open
+    if (open) {
+      outdoors(compact)
+      return true
+    }
+    current = place
     const { ground: g, grass, water: w, drift, light } = place
     u.low.value.set(g.low)
     u.high.value.set(g.high)
@@ -554,16 +673,23 @@ export function land(parent: T.Scene, scenery: Scenery, trace: Trace) {
   let shown = -1
   return {
     settle,
-    wind: () => current?.wind ?? 1,
+    vegetation,
+    roads(map?: { texture: T.Texture; hue: number; width?: number; depth?: number }) {
+      u.roadSize.value.set(map?.width ?? 26, map?.depth ?? 14)
+      u.hasRoad.value = !!map
+      u.roadMap.value = map?.texture ?? marks
+      if (map) u.roadColor.value.setHex(map.hue)
+    },
+    wind,
     render(seconds: number, calm: boolean, version: number, particles: boolean) {
       u.time.value = seconds
-      u.wind.value = calm ? 0 : (current?.wind ?? 1)
-      floating.visible = particles && !calm
+      u.wind.value = calm ? 0 : wind()
+      sky.visible = floating.visible = particles && !calm
       if (shown === version) return
       shown = version
       marks.needsUpdate = bend.needsUpdate = true
     },
-    blades: () => tuft.instanceCount,
+    blades: () => (open ? continent!.blades() : tuft.instanceCount),
     rock: scenery.props.rock,
   }
 }

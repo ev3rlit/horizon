@@ -7,7 +7,12 @@
     "prepare-engine": "node ../../scripts/web-game.mjs",
     "predev": "npm run prepare-engine",
     "dev": "vite --host 127.0.0.1 --port 5191 --strictPort",
-    "build": "node ../../scripts/web-game.mjs build",
+    "build": "node ../../scripts/web-game.mjs build && node edition.mjs",
+    "prerpg:check": "npm run prepare-engine",
+    "rpg:check": "node --import tsx rpg-check.ts",
+    "rpg:smoke": "node rpg-smoke.mjs",
+    "rpg:ui": "node rpg-ui.mjs",
+    "rpg:storage": "node rpg-storage.mjs",
     "pretest": "npm run prepare-engine",
     "test": "node --import tsx --test *.test.ts",
     "prebalance": "npm run prepare-engine",
@@ -23,6 +28,6 @@
   },
   "localNotices": [
     "art/NOTICE.txt",
-    "../../assets/field-audio/NOTICE.txt"
+    "../studio/assets/field-audio/NOTICE.txt"
   ]
 }

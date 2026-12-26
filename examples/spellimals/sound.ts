@@ -9,13 +9,15 @@ import { recipes, sampleRate } from './voices'
 // A quiet place first. The recorded wind and stream never stop; birds and
 // insects fall silent while energy is flying and come back afterwards.
 // Limits use real time, so fast-forward does not stack full-scale hits.
+type SoundFrame = Pick<Battle,'fighters'|'events'|'frame'>
 const beds = { wind: { url: wind, seam: 4 }, water: { url: water, seam: 3 } }
 type Bed = keyof typeof beds
 export function sound(enabled: boolean, onError: () => void) {
+  let ambience = 1, effects = 1
   let mixer: AudioContext | undefined
   let master: GainNode, air: GainNode
   let place: Habitat | undefined
-  let fight: Battle | undefined
+  let fight: SoundFrame | undefined
   let timer = 0
   let loud = 0
   let mark = 0
@@ -70,7 +72,7 @@ export function sound(enabled: boolean, onError: () => void) {
     if (!mixer || !place) return
     const t = mixer.currentTime
     for (const [bed, level] of levels) level.gain.setTargetAtTime(place.sound[bed] * (bed === 'wind' ? 0.5 : 0.42), t, 1.2)
-    air.gain.setTargetAtTime(1 - 0.45 * loud, t, loud > 0.3 ? 0.2 : 1.6)
+    air.gain.setTargetAtTime((1 - 0.45 * loud) * ambience, t, loud > 0.3 ? 0.2 : 1.6)
   }
   function perform(name: string) {
     const wave = samples.get(name) ?? recipes[name]()
@@ -100,7 +102,7 @@ export function sound(enabled: boolean, onError: () => void) {
     const source = mixer.createBufferSource(), gain = mixer.createGain(), panner = mixer.createStereoPanner()
     source.buffer = buffer
     source.playbackRate.value = speed
-    gain.gain.value = level
+    gain.gain.value = level * (name.startsWith('bird-') || name==='insects' ? ambience : effects)
     panner.pan.value = Math.max(-0.8, Math.min(0.8, pan))
     source.connect(gain).connect(panner).connect(master)
     live.add(source)
@@ -165,7 +167,7 @@ export function sound(enabled: boolean, onError: () => void) {
     if (mixer.state === 'suspended') void mixer.resume().catch(failed)
     play()
   }
-  function step(battle: Battle) {
+  function step(battle: SoundFrame) {
     fight = battle
     if (!mixer || !enabled || !place) return
     for (const u of battle.fighters) {
@@ -215,9 +217,14 @@ export function sound(enabled: boolean, onError: () => void) {
     unlock,
     step,
     /** Where the herd stands now; changes the wind, water and wildlife. */
-    settle(habitat: Habitat, battle: Battle) {
+    settle(habitat: Habitat, battle?: SoundFrame) {
       place = habitat
       fight = battle
+      balance()
+    },
+    volumes(nature: number, cues: number) {
+      ambience = nature
+      effects = cues
       balance()
     },
     get enabled() {

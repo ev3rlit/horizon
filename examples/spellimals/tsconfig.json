@@ -1,4 +1,4 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["*.ts"]
+  "include": ["*.ts", "campaign/**/*.ts", "content/**/*.ts", "encounters/**/*.ts", "field/**/*.ts", "screens/**/*.ts"]
 }

@@ -2,6 +2,22 @@
 
 [플레이 파일 열기](Spellimals.html) · [검증 기록](QA.md) · [미술과 소리](art/README.md)
 
+## RPG
+
+[SpellimalsRPG.html](SpellimalsRPG.html)을 WebGL 2 브라우저에서 열면 바로 플레이할 수 있습니다. [개발 서버의 RPG](http://127.0.0.1:5191/?edition=rpg)는 `npm --prefix examples/spellimals run dev`로 엽니다.
+
+식빵·곶감·인절미가 목장에서 출발합니다. 동쪽 길은 초원과 설원으로, 남쪽 길은 강변으로 이어집니다. 강변에서 동쪽으로 가면 가을 숲과 사막이 나옵니다. 처음부터 여섯 지역을 걸어서 오갈 수 있습니다.
+
+- **우클릭**으로 땅이나 표식을 지정하고 도착하면 E로 조사합니다. WASD·방향키로 직접 움직이고 Shift를 누른 채 달립니다. 왼쪽 드래그와 휠로 시점을 바꿉니다.
+- **M**으로 지도를 열고 원하는 곳을 누르면 일행이 걸어갑니다. 목장과 등록한 이정표에는 바로 이동할 수도 있습니다.
+- 지도의 발바닥은 야생 동물, 별은 아직 교감하지 않은 꽃밭입니다. 야생 동물 곁에서 **E**를 눌러 겨루기를 선택하세요. 첫 승으로 얻은 패시브는 **Tab → 동료**에서 장착합니다.
+- 수첩의 **의뢰**에서 진행을 잠시 미루거나 이어갈 수 있습니다. Esc로 이전 화면으로 돌아갑니다.
+- 전투 중 **1**은 지원 공격, **2**는 방벽입니다. 둘은 재사용 대기시간 5초를 공유합니다.
+- 여행은 브라우저의 IndexedDB 세 칸에 자동 저장됩니다. 같은 브라우저와 경로에서 열어 주세요. 개발 서버와 파일 실행은 저장소가 다를 수 있습니다. 임시 여행은 창을 닫으면 사라집니다.
+- [기획과 사이트맵](docs/README.md) · [구현과 검증 기록](docs/progress.ko.md#오픈-필드)
+
+## 라운드 데모
+
 **평화로운 자연, 복슬복슬한 동물, 터무니없는 마법 전투.** 자연 다큐멘터리 같은 들판에서 라마가 평소처럼 한 번 울고 고출력 레이저를 쏩니다. 아침 무리의 동물 세 마리로 시작하는 3D 자동 전투 게임입니다. 매번 승패를 확인하고, 새 친구를 맞을지 한 마리의 마법을 더 깊게 합성할지 고르세요. 다섯 라운드마다 저녁 무리의 선봉이 우두머리로 나타납니다. 져도 다음 보상을 받고 계속 도전할 수 있습니다.
 
 ## 첫 전투
@@ -133,6 +149,11 @@ npm --prefix examples/spellimals test
 npm --prefix examples/spellimals run restores
 npm --prefix examples/spellimals run balance -- 1001 36 6
 npm --prefix examples/spellimals run build
+npm --prefix examples/spellimals run rpg:check -- P6
+npm --prefix examples/spellimals run rpg:smoke -- P6
+npm --prefix examples/spellimals run rpg:smoke -- screens
+npm --prefix examples/spellimals run rpg:ui
+npm --prefix examples/spellimals run rpg:storage
 npm --prefix examples/spellimals run smoke
 npm --prefix examples/spellimals run readability
 npm --prefix examples/spellimals run playtest
@@ -142,7 +163,8 @@ npm --prefix examples/spellimals run observe -- 1800
 - `restores`는 중단하지 않은 실행과 저장 후 새로 연 실행을 24개 시드에서 비교합니다. 첫 시드와 개수를 지정할 수 있습니다.
 - `balance`의 인수는 첫 시드, 라운드 수, 월드 수입니다. 각 전장에 독립된 컴파일 결과 인스턴스를 만들고 번갈아 한 틱씩 전진시킵니다. 단일 스레드에서 렌더링 없이 실행합니다.
 - `SPELLIMALS_RECORDS=/tmp/spellimals npm --prefix examples/spellimals run balance -- 1001 36 6`으로 각 월드의 리플레이를 남길 수 있습니다. `npm --prefix examples/spellimals run verify -- /tmp/spellimals/1001.json`은 해당 기록을 다시 계산하고 선택만으로 복원한 무리과도 비교합니다.
-- `build`는 TypeScript 검사 후 `artifacts/spellimals/Spellimals.html`을 만듭니다. 배포본을 갱신하려면 `cp artifacts/spellimals/Spellimals.html examples/spellimals/`을 실행합니다. 한 파일에 모든 리소스를 넣으므로 Vite가 청크 크기 경고를 출력할 수 있습니다.
+- `rpg:check`는 화면 없이 두 여행을 실행합니다. `rpg:smoke`의 P6는 배포본의 두 엔딩 경로, screens는 U01~U20의 조작 영역을 확인합니다. `rpg:ui`는 키보드, 모의 패드와 터치, `rpg:storage`는 임시 프로필의 저장 실패와 충돌을 검사합니다.
+- `build`는 타입 검사 후 `artifacts/spellimals/`에 `Spellimals.html`과 `SpellimalsRPG.html`을 함께 만듭니다. 예제의 배포 사본을 갱신할 때는 검증한 파일만 예제 폴더에 복사합니다. 한 파일에 모든 리소스를 넣으므로 Vite가 청크 크기 경고를 출력할 수 있습니다.
 - `readability`는 시드 1005에서 30라운드를 자동으로 진행한 뒤 같은 31라운드 장면을 Chrome에서 재생합니다. 다섯 모드에서 투사체 184발의 본체가 모두 그려지는지 확인합니다. 엔진의 공개 내보내기를 바꾼 직후에는 `npm --prefix examples/spellimals run dev -- --force`로 Vite 캐시를 갱신합니다.
 - 브라우저 검사는 새 Chrome 프로필에서 네트워크를 차단하고 단일 HTML을 엽니다. `smoke`는 화면 시간을 조절하며 실제 버튼, 키, 터치로 여러 라운드를 검사합니다. `playtest`는 실제 속도로 플레이하고 `observe`는 지정한 초 동안 두 번의 초기 입력만으로 진행하여 `watch.json`, 화면 캡처, `replay.json`을 남깁니다. `CHROMIUM_PATH`, `GAME_HTML`, `GAME_OUTPUT`으로 실행 파일과 경로를 바꿀 수 있습니다.
 - 동물과 자연물을 고치려면 [animals.py](art/source/animals.py)와 [nature.py](art/source/nature.py)를 Blender 5.3으로 다시 실행합니다. 명령은 [미술과 소리](art/README.md)에 있습니다.

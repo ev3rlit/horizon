@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier'
-import type { Battle, Fighter } from './battle'
+import type { Combat as Battle, Fighter } from './battle'
 import { choreography } from './cast'
 import { brushes } from './energy'
 import { clamp } from './flight'
@@ -80,6 +80,8 @@ export async function viewport(canvas: HTMLCanvasElement) {
   const trace = emptyTrace()
   const world = land(scene, scenery, trace)
   const animals = troupe(scene, herd)
+  const village = new T.Group(), warnings = new T.Group()
+  scene.add(village, warnings)
   const brush = brushes(scene, warp, scenery.props.rock)
   const magic = choreography(brush, trace)
   const pipeline = lens(renderer)
@@ -126,10 +128,16 @@ export async function viewport(canvas: HTMLCanvasElement) {
       sun.shadow.mapSize.set(pixels, pixels)
     }
   }
-  function move(id: HabitatId) {
-    world.settle(id, compact)
-    const next = habitats[id]
-    if (next === place) return
+  let sunset = false
+  function move(id: HabitatId, dusk = false, focus?: T.Vector3) {
+    world.settle(id, compact, !!focus)
+    // One sun follows the travelling party. Entering a new patch of soil
+    // must not swap the sky or move the shadow frustum back to the ranch.
+    const next = habitats[focus ? 'farm' : id]
+    sun.target.position.set(focus?.x ?? 0, 0, focus?.z ?? 0)
+    sun.position.copy(sunDirection).multiplyScalar(42).add(sun.target.position)
+    if (next === place && sunset === dusk) return
+    sunset = dusk
     place = next
     const { light, air } = place
     scene.environment = environment(place)
@@ -139,11 +147,19 @@ export async function viewport(canvas: HTMLCanvasElement) {
     sun.color.set(light.sun)
     sun.intensity = light.power
     sunDirection.copy(sunlight(place))
-    sun.position.copy(sunDirection).multiplyScalar(42)
     fill.color.set(light.sky)
     fill.groundColor.set(light.bounce)
     fill.intensity = 0.55 * light.ambient
     renderer.toneMappingExposure = light.exposure
+    if (dusk) {
+      sun.color.set('#ffb265')
+      sunDirection.y *= 0.44
+      sunDirection.normalize()
+      fill.color.set('#edb4bc')
+      haze.color.set('#ffb373')
+      ;(scene.background as T.Color).copy(haze.color)
+    }
+    sun.position.copy(sunDirection).multiplyScalar(42).add(sun.target.position)
   }
   /** The preferred angle, or the nearest one no other animal stands in. */
   function clearView(fight: Battle, subject: Fighter, preferred: number) {
@@ -174,9 +190,13 @@ export async function viewport(canvas: HTMLCanvasElement) {
     director: boolean
     habitat: HabitatId
     focus?: Fighter
+    stamp?: (actor: Fighter) => number
   }
-  function render(fight: Battle, { observation, seconds, dt, calm, after, director, habitat, focus }: Frame) {
+  function render(fight: Battle, { observation, seconds, dt, calm, after, director, habitat, focus, stamp }: Frame) {
     resize()
+    world.roads()
+    village.visible = false
+    warnings.visible = true
     dirty = false
     if (fight !== lastFight) {
       lastFight = fight
@@ -232,7 +252,7 @@ export async function viewport(canvas: HTMLCanvasElement) {
     haze.near = far + place!.air.near * 0.36
     haze.far = far + place!.air.far * 0.8
     animals.resolve((height * renderer.getPixelRatio()) / (2 * half))
-    animals.draw(fight, seconds, calm, compact, after, world.wind(), focus)
+    animals.draw(fight, seconds, calm, compact, after, world.wind(), focus, stamp)
     brush.begin(seconds, sunDirection)
     const visual = magic.draw(fight, seconds, calm, after, observation, place!, animals)
     brush.end()
@@ -246,6 +266,65 @@ export async function viewport(canvas: HTMLCanvasElement) {
     magic.follow(fight, habitats[habitat], animals)
     animals.step(fight)
     magic.step(fight)
+  }
+  // Field metres and encounter coordinates share a camera, HDR pipeline and rig pool.
+  function explore(
+    id: HabitatId,
+    seconds: number,
+    calm: boolean,
+    frame: (aspect: number) => { center: T.Vector3; angle: number; tilt: number; half: number; close: boolean; dusk?: boolean },
+    compose: (animals: ReturnType<typeof troupe>, brush: ReturnType<typeof brushes>) => void,
+  ) {
+    resize()
+    if (!width || !height) return
+    if (lastFight) {
+      magic.release()
+      lastFight = undefined
+    }
+    village.visible = true
+    warnings.visible = false
+    const aspect = width / height
+    const shot = frame(aspect)
+    move(id, shot.dusk, shot.close ? undefined : shot.center)
+    const half = shot.half / (shot.close ? 1 : zoom)
+    const a = shot.angle + (shot.close ? 0 : yaw)
+    const tilt = shot.close ? shot.tilt : clamp(shot.tilt + pitch, 0.46, 1.36)
+    camera.left = -half * aspect
+    camera.right = half * aspect
+    camera.top = half
+    camera.bottom = -half
+    camera.position.set(Math.sin(a) * Math.cos(tilt), Math.sin(tilt), Math.cos(a) * Math.cos(tilt))
+      .multiplyScalar(70).add(shot.center)
+    camera.lookAt(shot.center)
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    haze.near = 70 + (shot.close ? 1.5 : place!.air.near * 0.36)
+    haze.far = 70 + place!.air.far * (shot.close ? 0.43 : 0.8)
+    animals.resolve((height * renderer.getPixelRatio()) / (2 * half))
+    animals.begin(calm ? 0 : seconds, calm ? 0 : world.wind())
+    brush.begin(seconds, sunDirection)
+    compose(animals, brush)
+    animals.end(shot.close ? 34 : compact ? 15 : 26, shot.close ? 1 : compact ? 0.6 : 1, true)
+    brush.end()
+    world.render(seconds, calm, trace.version, true)
+    pipeline.draw(scene, undefined, camera, post, 0.3, shot.close ? 0.78 : 0, 0.49)
+  }
+  function projectGround(p: { x: number; z: number }, y = 0) {
+    const v = new T.Vector3(p.x, y, p.z).project(camera)
+    return { x: (1 + v.x) * width / 2, y: (1 - v.y) * height / 2 }
+  }
+  // All walkable points lie on the flat part of the terrain. Use the camera
+  // that rendered this frame, including orbit, pitch, zoom and CSS scaling.
+  function groundAt(clientX: number, clientY: number) {
+    const rect = canvas.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const ray = new T.Raycaster()
+    ray.setFromCamera(new T.Vector2(
+      2 * (clientX - rect.left) / rect.width - 1,
+      1 - 2 * (clientY - rect.top) / rect.height,
+    ), camera)
+    const p = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0)), new T.Vector3())
+    if (p) return { x: p.x, z: p.z }
   }
   function project(u: Fighter, y: number) {
     const p = position(u, y).project(camera)
@@ -360,6 +439,27 @@ export async function viewport(canvas: HTMLCanvasElement) {
   }
   return {
     render,
+    village,
+    vegetation: world.vegetation,
+    roads: world.roads,
+    warnings,
+    explore,
+    projectGround,
+    groundAt,
+    angle: () => yaw,
+    rotate(radians: number) {
+      takeCamera()
+      yaw += radians
+    },
+    dispose() {
+      pointers.clear()
+      canvas.onpointerdown = canvas.onpointermove = canvas.onlostpointercapture = canvas.onwheel = null
+      studio?.film.dispose()
+      studio?.animals.dispose()
+      animals.dispose()
+      sun.shadow.dispose()
+      renderer.dispose()
+    },
     reset,
     project,
     diagnostics,

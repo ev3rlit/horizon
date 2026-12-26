@@ -2,7 +2,7 @@ import * as T from 'three'
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import animals from './art/animals.glb?url'
-import { chargeRatio, type Battle, type Fighter } from './battle'
+import { chargeRatio, type Combat as Battle, type Fighter } from './battle'
 import { clamp } from './flight'
 import { joints, parents, pose, type Joint, type Moment } from './pose'
 import { coatOf, species, speciesOf, type SpeciesId } from './species'
@@ -382,6 +382,7 @@ export function troupe(parent: T.Object3D, herd: Herd) {
     return { sockets: { muzzle: reach('muzzle'), crown: reach('crown'), chest: reach('chest') }, top: r.build.height * size - drop * size }
   }
   function begin(seconds: number, wind: number) {
+    places.clear()
     clock.time.value = seconds
     clock.wind.value = wind
     for (const r of ranks.values()) r.rows = 0
@@ -408,11 +409,10 @@ export function troupe(parent: T.Object3D, herd: Herd) {
       if (r.hull.geometry.index !== low) r.hull.geometry.setIndex(low)
     }
   }
-  function draw(fight: Battle, seconds: number, calm: boolean, compact: boolean, after: number, wind: number, close?: Fighter) {
+  function draw(fight: Battle, seconds: number, calm: boolean, compact: boolean, after: number, wind: number, close?: Fighter, stamp?: (actor: Fighter) => number) {
     const count = fight.fighters.length
     const now = fight.frame + after
     begin(calm ? 0 : seconds, calm ? 0.2 : wind)
-    places.clear()
     const over = fight.outcome ? clamp((after - 14) / 46, 0, 1) : 0
     for (const u of fight.fighters) {
       const gone = u.fallen === -1 ? -1 : now - u.fallen
@@ -443,6 +443,7 @@ export function troupe(parent: T.Object3D, herd: Herd) {
             time: calm ? u.wave : seconds,
             steps: u.steps,
             moving: pace.get(u)?.moving ?? 0,
+            stamp: stamp?.(u),
             wave: u.wave,
             charge,
             release,
@@ -476,8 +477,14 @@ export function troupe(parent: T.Object3D, herd: Herd) {
     },
     begin,
     end,
-    seat: (kind: SpeciesId, moment: Moment, at: T.Vector3, yaw: number, size: number, coat: number) =>
-      seatAnimal(rank(kind), kind, moment, at, yaw, size, { coat, flash: 0, fluff: 1, frost: 0, soak: 0 }),
+    seat(kind: SpeciesId, moment: Moment, at: T.Vector3, yaw: number, size: number, coat: number, outfit?: T.Group) {
+      const seated = seatAnimal(rank(kind), kind, moment, at, yaw, size, { coat, flash: 0, fluff: 1, frost: 0, soak: 0 })
+      if (outfit) {
+        outfit.matrix.copy(world[joints.indexOf('body')])
+        outfit.matrixWorldNeedsUpdate = true
+      }
+      return seated
+    },
     spot: (u: Fighter, name: 'muzzle' | 'crown' | 'chest') => places.get(u)?.sockets[name] ?? position(u, 1.1 * sizeFor(u)),
     top: (u: Fighter) => places.get(u)?.top ?? herd[kindOf(u)].height * sizeFor(u),
     dispose() {

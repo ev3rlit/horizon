@@ -31,6 +31,7 @@ export function state(animal: Animal, first: number) {
     skillEnd: 0,
     locked: -1,
     interrupted: 0,
+    interruptedBy: -1,
     stun: 0,
     silence: 0,
     channel: 0,
@@ -148,7 +149,10 @@ export function rites({ fighters, events, enemies, friends, copy }: Options) {
       deal(fighters[v.curseBy], v, n * 0.5)
       return
     }
-    const actual = u.body.heal(v.body.actor, Math.round(n * (v.animal.pact === 'burn' && u !== v ? 0.5 : 1)))
+    const actual = u.body.heal(
+      v.body.actor,
+      Math.round(n * (v.animal.pact === 'burn' && u !== v ? 0.5 : 1)),
+    )
     if (actual) {
       v.hp += actual
       add(u, m, 'healing', actual)
@@ -300,18 +304,24 @@ export function rites({ fighters, events, enemies, friends, copy }: Options) {
     zones.push(z)
     return z
   }
-  function interrupt(v: Fighter) {
+  function interrupt(v: Fighter, owner: Fighter) {
     if (!v.skillEnd && !v.release && v.channel <= frame) return
     v.skillEnd = v.release = v.channel = 0
     v.interrupted++
+    v.interruptedBy = owner.body.actor.id
     v.skillReady = Math.max(frame + 120, v.skillReady)
     notice(v, '충전 중단')
     cue(v, v, 'clash')
   }
-  function hush(v: Fighter) {
+  function curse(u: Fighter, v: Fighter, end: number) {
+    v.cursed = end
+    v.curseBy = fighters.indexOf(u)
+    purify(v)
+  }
+  function hush(v: Fighter, owner: Fighter) {
     v.silence = frame + 32
     purify(v)
-    if (v.silence > frame) interrupt(v)
+    if (v.silence > frame) interrupt(v, owner)
   }
   function begin(u: Fighter, wind: number) {
     u.started = frame
@@ -344,7 +354,8 @@ export function rites({ fighters, events, enemies, friends, copy }: Options) {
     if (u.body.actor.read('Mana') < s.cost) return
     const v = target(u)
     if (!v) return
-    if (u.animal.skill === 'dome' && !friends(u).some((f) => remaining(f) > 0 && close(f, u, s.radius))) return
+    if (u.animal.skill === 'dome' && !friends(u).some((f) => remaining(f) > 0 && close(f, u, s.radius)))
+      return
     if (s.aim === 'weak' && u.animal.skill !== 'bless' && v.hp === v.maxHp) return
     u.locked = fighters.indexOf(v)
     u.body.mana(-s.cost)
@@ -391,9 +402,7 @@ export function rites({ fighters, events, enemies, friends, copy }: Options) {
         heal(u, v, 36)
         break
       case 'curse':
-        v.cursed = end
-        v.curseBy = fighters.indexOf(u)
-        purify(v)
+        curse(u, v, end)
         break
       case 'bless':
       case 'morph': {
@@ -475,7 +484,7 @@ export function rites({ fighters, events, enemies, friends, copy }: Options) {
       const c = counters[i]
       if (c.at > frame) continue
       if (living(c.owner) && living(c.target) && c.target.started === c.start) {
-        hush(c.target)
+        hush(c.target, c.owner)
         cue(c.owner, c.target, 'link')
       }
       counters.splice(i, 1)
@@ -535,11 +544,11 @@ export function rites({ fighters, events, enemies, friends, copy }: Options) {
           v.drift.x += (z.center.x - v.x) * 0.004
           v.drift.z += (z.center.z - v.z) * 0.004
         }
-      if (k === 'hush' && age % 30 === 1) for (const v of foes.filter(inside)) hush(v)
+      if (k === 'hush' && age % 30 === 1) for (const v of foes.filter(inside)) hush(v, u)
       if (k === 'trap' && age >= 45 && foes.some(inside)) {
         for (const v of foes.filter(inside)) {
           v.stun = frame + 65
-          interrupt(v)
+          interrupt(v, u)
           deal(u, v, 15)
         }
         cue(u, u, 'burst', z.radius, z.center, z.center)
@@ -565,7 +574,8 @@ export function rites({ fighters, events, enemies, friends, copy }: Options) {
         }
       if (k === 'weather') {
         const v =
-          foes.find((f) => f.body.actor.readTagCount('State.Charge')) ?? foes[((age - 1) / hz) % foes.length]
+          foes.find((f) => f.body.actor.readTagCount('State.Charge')) ??
+          foes[((age - 1) / hz) % foes.length]
         if (v) {
           cue(u, v, 'link', 0, place(v, 300))
           deal(u, v, 10)
@@ -663,7 +673,10 @@ export function rites({ fighters, events, enemies, friends, copy }: Options) {
         if (k === 'gate') m.power *= 1.7
         if (k === 'fork') split(m)
         if (k === 'storm' && m.cast.source.animal.pact !== 'mono')
-          m.cast = { ...m.cast, node: { ...m.cast.node, elements: ['bolt'], chain: m.cast.node.chain + 1 } }
+          m.cast = {
+            ...m.cast,
+            node: { ...m.cast.node, elements: ['bolt'], chain: m.cast.node.chain + 1 },
+          }
         if (k === 'portal' && z.exit) {
           m.x = z.exit.x
           m.z = z.exit.z
@@ -683,6 +696,8 @@ export function rites({ fighters, events, enemies, friends, copy }: Options) {
     zones,
     tick,
     deal,
+    curse,
+    hush,
     heal,
     grant,
     assist,

@@ -9,6 +9,7 @@ import {
   type Skill,
   type Passive,
 } from './grimoire'
+import type { SpeciesId } from './species'
 import { flying } from './spell'
 import { z } from 'zod'
 import { castIntervals, grow, progression, type Attributes, type Rule, type Rules } from './gas'
@@ -31,7 +32,13 @@ import {
 
 export const sides = ['dawn', 'dusk'] as const
 export type Side = (typeof sides)[number]
-export type Animal = Loadout & { id: number; name: string; stats: Attributes; spell: Spell }
+export type Animal = Loadout & {
+  id: number
+  name: string
+  stats: Attributes
+  spell: Spell
+  appearance?: { species: SpeciesId; coat: number }
+}
 export type Team = { units: Animal[]; rules: Rules }
 export type Party = Record<Side, Team>
 export const seedType = z.uint32()
@@ -45,7 +52,9 @@ export function recruit(seed: number, side: Side, id: number, round: number): An
   const element = stream(seed, side, 'elements', Math.floor(id / elements.length)).shuffle(elements)[
     id % elements.length
   ]
-  const form = stream(seed, side, 'forms', Math.floor(id / forms.length)).shuffle(forms)[id % forms.length]
+  const form = stream(seed, side, 'forms', Math.floor(id / forms.length)).shuffle(forms)[
+    id % forms.length
+  ]
   const choose = <T extends string>(list: T[], channel: string) =>
     stream(seed, side, channel, Math.floor(id / list.length)).shuffle(list)[id % list.length]
   const skill = choose(
@@ -138,9 +147,15 @@ export const formTrait: Record<Form, string> = {
   field: '적의 발밑에서 세 번 맥동하는 에너지장',
   shield: '보호막을 두르고 반격탄 발사',
 }
-const summon = card('recruit', '합류', '새 친구', '고유한 마법을 가진 동물 한 마리가 무리에 합류합니다.', {
-  kind: 'recruit',
-})
+const summon = card(
+  'recruit',
+  '합류',
+  '새 친구',
+  '고유한 마법을 가진 동물 한 마리가 무리에 합류합니다.',
+  {
+    kind: 'recruit',
+  },
+)
 const pool: Card[] = [
   summon,
   mutation('split', '발동', '삼중 분열', '적중 지점에서 새 원소의 탄 세 발이 갈라집니다.', {
@@ -150,13 +165,19 @@ const pool: Card[] = [
     count: 3,
     ratio: 0.37,
   }),
-  mutation('nova', '발동', '잔류 에너지', '마법이 끝날 때 가까운 적의 발밑에 다른 원소의 에너지장을 남깁니다.', {
-    op: 'branch',
-    when: 'expire',
-    form: 'field',
-    count: 1,
-    ratio: 0.68,
-  }),
+  mutation(
+    'nova',
+    '발동',
+    '잔류 에너지',
+    '마법이 끝날 때 가까운 적의 발밑에 다른 원소의 에너지장을 남깁니다.',
+    {
+      op: 'branch',
+      when: 'expire',
+      form: 'field',
+      count: 1,
+      ratio: 0.68,
+    },
+  ),
   mutation('recast', '발동', '연쇄 조준', '처치 시 새로운 적에게 레이저 세 줄기를 쏩니다.', {
     op: 'branch',
     when: 'kill',
@@ -206,21 +227,23 @@ const pool: Card[] = [
       part: { kind: 'element', element },
     }),
   ),
-  ...motions
-    .slice(1)
-    .map((motion) =>
-      mutation(motion, '궤적', motionName[motion] + ' 궤도', paths[motion], {
-        op: 'insert',
-        part: { kind: 'motion', motion },
-      }),
-    ),
+  ...motions.slice(1).map((motion) =>
+    mutation(motion, '궤적', motionName[motion] + ' 궤도', paths[motion], {
+      op: 'insert',
+      part: { kind: 'motion', motion },
+    }),
+  ),
   ...forms.map((form) =>
     mutation(
       form,
       '형태',
       form === 'shield' ? '보호막 강화' : formName[form] + ' 추가',
       form === 'shield'
-        ? '최대 보호막 +' + shieldRules.step + ' · 보호막 마법 합성 · 한 마리당 최대 ' + shieldRules.levels + '회'
+        ? '최대 보호막 +' +
+            shieldRules.step +
+            ' · 보호막 마법 합성 · 한 마리당 최대 ' +
+            shieldRules.levels +
+            '회'
         : '시전 시 무작위 원소의 ' + formName[form] + ' 마법을 55% 위력으로 추가합니다.',
       { op: 'branch', when: 'cast', form, count: 1, ratio: 0.55 },
     ),
@@ -248,7 +271,11 @@ export function preview(animal: Animal, c: Card) {
   const a = c.action
   if (a.kind === 'equip') {
     if (animal[a.slot] === a.key) return
-    if (a.slot === 'pact' && ['giant', 'scatter', 'fractal'].includes(a.key) && !flying(animal.spell[0].form))
+    if (
+      a.slot === 'pact' &&
+      ['giant', 'scatter', 'fractal'].includes(a.key) &&
+      !flying(animal.spell[0].form)
+    )
       return
     return { kind: a.kind, slot: a.slot, before: animal[a.slot], after: a.key }
   }
@@ -263,7 +290,11 @@ export function preview(animal: Animal, c: Card) {
       a.change.part.kind === 'element'
     )
       return
-    if (a.change.op === 'branch' && a.change.form === 'shield' && wardRank(animal.spell) >= shieldRules.levels)
+    if (
+      a.change.op === 'branch' &&
+      a.change.form === 'shield' &&
+      wardRank(animal.spell) >= shieldRules.levels
+    )
       return
     const nodes = compatible(animal.spell, a.change)
     if (nodes.length) return { kind: a.kind, nodes }
@@ -343,7 +374,10 @@ export type Decision = z.infer<typeof decision>
 export function applyDraft(seed: number, round: number, side: Side, team: Team, raw: Decision): Team {
   const { picks, rerolls } = decision.parse(raw)
   const offered = offer(seed, round, side, team, rerolls)
-  if (picks.length !== team.rules.cardPickCount || new Set(picks.map((p) => p.card)).size !== picks.length)
+  if (
+    picks.length !== team.rules.cardPickCount ||
+    new Set(picks.map((p) => p.card)).size !== picks.length
+  )
     throw Error('Wrong pick count')
   const next = { units: team.units.slice(), rules: team.rules }
   const rules: { key: Rule; amount: number }[] = []
