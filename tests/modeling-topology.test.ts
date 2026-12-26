@@ -12,6 +12,33 @@ import type { Solid, SolidFace } from '../packages/engine/src/modeling/solid.js'
 import type { XYZ } from '../packages/engine/src/modeling/schema.js'
 
 const box = boxSolid('body', [10, 4, 6])
+
+test('a shared diagonal cannot masquerade as a disconnected UV seam', () => {
+  const quad = (i: number): SolidFace => ({
+    key: [String(i)],
+    vertices: [i, i + 1, i + 2, i + 3],
+    uv: [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ],
+  })
+  const crossing: Solid = {
+    vertices: [
+      [-1, 0, 0],
+      [0, -1, 0],
+      [1, 0, 0],
+      [0, 1, 0],
+      [-1, 0, 0],
+      [0, 0, 1],
+      [1, 0, 0],
+      [0, 0, -1],
+    ],
+    faces: [quad(0), quad(4)],
+  }
+  assert.throws(() => validateSolid(crossing, 'surface'), /model.selfIntersection/)
+})
 const triangle = (name: string, ...vertices: number[]): SolidFace => ({
   key: [name],
   vertices,

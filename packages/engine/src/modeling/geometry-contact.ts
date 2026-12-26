@@ -85,17 +85,18 @@ function intersects(a: Patch, b: Patch, closed: boolean) {
     const limit = boundaryAllowed ? eps : -eps
     return !separated(a, b, limit) && !separated(b, a, limit)
   }
-  if (common >= 2) return false
   const line: XYZ = [direction[0] / length, direction[1] / length, direction[2] / length]
   const left = interval(a, b, a.points[0], line, eps)
   const right = interval(b, a, a.points[0], line, eps)
   const overlap = Math.min(left.high, right.high) - Math.max(left.low, right.low)
   if (overlap < -eps) return false
-  if (!closed) {
-    // An exported UV seam may have two independent copies of the same edge.
-    const liesOnEdge = (face: Patch, plane: Patch) =>
-      face.points.filter((p) => Math.abs(dot(plane.normal, minus(p, plane.points[0]))) <= eps).length >=
-      2
+  if (common >= 2 || !closed) {
+    // A shared edge (possibly split at a UV seam) is legal. Two opposite
+    // corners on the other plane describe an intersecting diagonal instead.
+    const liesOnEdge = (face: Patch, plane: Patch) => {
+      const near = (p: XYZ) => Math.abs(dot(plane.normal, minus(p, plane.points[0]))) <= eps
+      return face.points.some((p, i) => near(p) && near(face.points[(i + 1) % face.points.length]))
+    }
     if (liesOnEdge(a, b) && liesOnEdge(b, a)) return false
   }
   return overlap > eps || !boundaryAllowed
