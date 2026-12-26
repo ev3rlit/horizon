@@ -1,3 +1,4 @@
+import { deadline } from '../worlds/clock.js'
 import { z } from 'zod'
 import type { Output } from '../composition/simulation.js'
 import { checkTree, freeze, sameData } from '../declarations.js'
@@ -139,6 +140,47 @@ export function jointControl(config: {
         if (!active || number !== active.number) deny('hosting.order')
         return drive(number, maxSteps)
       }),
+  }
+}
+
+// Verify receipt metadata before creating a single participant. No snapshot or
+// incomplete budget request is implicitly converted into a finished replay.
+export function validateTape(input: InputRecord, hz: number, span: number) {
+  if (!Array.isArray(input.pending) || typeof input.halted !== 'boolean') deny('hosting.invalid')
+  if (input.halted || input.pending.length) deny('hosting.unsupported')
+  let order = 0
+  for (const [i, row] of input.steps.entries()) {
+    const divergent = (key: string): never => {
+      throw new EngineFault(issue('hosting.divergence', { path: ['steps', i, key] }))
+    }
+    if (row.steps !== i + 1 || row.positionUs !== deadline(i + 1, hz) || row.inputUs !== deadline(i, hz))
+      divergent('positionUs')
+    if (row.decisionEnd !== undefined) {
+      if (row.decisionEnd !== Math.ceil((i + 1) / span) * span) divergent('decisionEnd')
+      if (row.decisionEnd > input.steps.length) deny('hosting.unsupported')
+    }
+    if (!Array.isArray(row.admissions)) deny('hosting.invalid')
+    for (const e of row.admissions) {
+      if (e.kind !== 'submit') continue
+      if (!Number.isSafeInteger(e.step) || e.step <= i || e.order !== ++order) divergent('admissions')
+      if (e.step > input.steps.length) deny('hosting.unsupported')
+      if (
+        !Number.isSafeInteger(e.receivedUs) ||
+        e.receivedUs < deadline(e.step - 1, hz) ||
+        e.receivedUs >= deadline(e.step, hz)
+      )
+        divergent('receivedUs')
+      const command = readCommand(e.request)
+      const { roomId, ownerTerm, generation, session } = command.scope
+      if (
+        command.kind !== 'submit' ||
+        roomId !== input.roomId ||
+        ownerTerm !== input.ownerTerm ||
+        generation !== input.generation ||
+        session !== input.session
+      )
+        divergent('scope')
+    }
   }
 }
 

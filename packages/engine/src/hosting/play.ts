@@ -7,6 +7,7 @@ import { createBatch, outcome, type AppliedInput, type Timing } from './batch.js
 import {
   jointControl,
   replaySteps,
+  validateTape,
   type Admission,
   type StepControl,
   type InputRecord,
@@ -44,6 +45,7 @@ export type TimedBinding = {
   source: 'virtual' | 'realtime' | 'manual'
   type: string
   seed: number
+  hz: number
   timing: Timing
   time?: ReturnType<typeof createTime>
   step(): void
@@ -488,6 +490,7 @@ export function commandRoom<T>(
         checkTree(input)
         if (input.version !== 1 || input.seed !== timed.seed || !Array.isArray(input.steps))
           deny('hosting.invalid')
+        validateTape(input, timed.hz, timed.timing.policy.decisionSteps)
         replaying = true
         restoring = true
         try {

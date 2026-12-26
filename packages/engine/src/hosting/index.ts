@@ -178,6 +178,7 @@ function bind<T>(
           ? {
               type: spec.id,
               seed: group.seed,
+              hz: definition.spec.clock.hz,
               source: definition.spec.clock.source,
               timing: linked.timing,
               time: group.time,

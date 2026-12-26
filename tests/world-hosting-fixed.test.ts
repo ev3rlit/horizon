@@ -199,3 +199,34 @@ test('H2-B · a real domain sweep at 249999 and 250000 us uses steps 30 and 31; 
     take(group.close())
   }
 })
+
+test('H2-A · manual replay refuses pending work and validates all acquisition boundaries before starting', () => {
+  const live = shops('virtual')
+  const manual = shops('manual', {}, ['Replay'])
+  try {
+    const source = take(live.room('North'))
+    const ada = take(source.commands.join('customer', 'Ada'))
+    take(ada.exchange(buy(ada, 1, 2)))
+    const target = take(manual.room('Replay'))
+    const pending = target.control.replay(take(source.control.record()))
+    assert.ok(!pending.ok && pending.error.code === 'hosting.unsupported')
+    take(live.sample({ source: 'virtual', seq: 1, atUs: 8333 }))
+    const tape = take(source.control.record())
+    for (const change of [{ order: 30 }, { receivedUs: 8333 }, { step: 2 }]) {
+      const corrupted = {
+        ...tape,
+        steps: tape.steps.map((s) => ({
+          ...s,
+          admissions: s.admissions.map((a) => (a.kind === 'submit' ? { ...a, ...change } : a)),
+        })),
+      }
+      const bad = target.control.replay(corrupted)
+      assert.ok(!bad.ok)
+      assert.equal(take(target.control.record()).steps.length, 0)
+    }
+    assert.equal(take(target.control.replay(tape)).steps.length, 1)
+  } finally {
+    take(live.close())
+    take(manual.close())
+  }
+})
