@@ -68,6 +68,8 @@
 
 **P3 구현 요청(2026-12-26).** 기존 워크트리에서 [P3 03 Ultra](../features/interface-intent/prompt.ko.md#p3-03-ultra)로 편집기의 계획 검토와 수정, 호스트의 승인·위임·공동 예산, 저장과 복구를 구현한다. 작업 단위마다 커밋하고 [P3-A~D와 회귀 결과](../features/interface-intent/progress.ko.md#p3-03-구현-결과), 패널 이동 8회와 수량 수정 1회의 계획 재생성 횟수를 04A에 남긴다.
 
+**진행 방식 변경(2026-12-26).** 페이즈마다 모드를 다시 나누면서 구현이 끊겼다. [Interface & Intent 개발 계획](../features/interface-intent/development.ko.md#어디서-시작할까)에서 구현을 시작하면 남은 모든 페이즈를 [03 Ultra 한 번](../features/interface-intent/prompt.ko.md#03-ultra-통합-구현)으로 구현·통합한다. 페이즈는 시험과 재개 지점으로 유지한다. P3 구현 이후에는 P4와 P5를 이어서 구현한다. 전체 통합 후 [04 Persistent](../features/interface-intent/prompt.ko.md#04-persistent-최적화와-개선)에서 기준 측정과 필요한 최적화·개선을 함께 진행하고 [05 Ultra](../features/interface-intent/prompt.ko.md#05-ultra-최종-검증)에서 최종 검증한다. 앞서 기록한 페이즈별 요청과 측정 결과는 당시 이력으로 보존한다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.

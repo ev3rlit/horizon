@@ -1,8 +1,10 @@
 # Interface & Intent 검증 기록
 
-[완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 지시문](prompt.ko.md#첫-구현-03-ultra) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
+[완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
 
-**[P3 03 구현 통과](#p3-03-구현-결과)** · [검증 명령](#p3-03-실행-기록) · [계획 재생성 횟수](../../measurements/interface-intent/p3-03/panels.json) · [프로세스 간 복구](../../measurements/interface-intent/p3-03/restart.json) · [다음 작업 · P3 04A Persistent](#p3-04a-인계)
+**[다음 작업 · 03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현)** · [P4에서 재개해 P5까지 연결](#통합-구현-재개) · [전체 완료 조건](development.ko.md#모드별-완료-조건)
+
+**[P3 03 구현 통과](#p3-03-구현-결과)** · [검증 명령](#p3-03-실행-기록) · [계획 재생성 횟수](../../measurements/interface-intent/p3-03/panels.json) · [프로세스 간 복구](../../measurements/interface-intent/p3-03/restart.json) · [통합 후 측정할 패널 입력](#p3-04a-인계)
 
 **[P3 02 설계 통과](#p3-02-설계-결과)** · [승인과 재계획](p3-contract.ko.md) · [경합과 복원](p3-settlement.ko.md) · [검산](p3-cases.ko.md) · [03에 넘긴 시험](#p3-03-ultra-인계)
 
@@ -901,7 +903,7 @@ PRODUCTION=1 GL=1 SOFTWARE_GPU=1 node packages/editor/tests/plan-review.mjs
 
 ### P3 04A 인계
 
-**다음 블록은 [P3 04A Persistent](prompt.ko.md#p3-04a-persistent)다.** `node --import tsx scripts/interface-intent/p3-panels.mjs`로 [패널 입력](development.ko.md#p3-03의-시험-방법)을 한 번 재현한다. [계측 코드](../../../scripts/interface-intent/p3-panels.mjs)는 실제 편집기 배치와 호스트의 계획 생성 호출을 센다. [이동별 원자료](../../measurements/interface-intent/p3-03/panels.json)를 [자동 시험](../../../tests/interface-p3-panels.test.mjs)에서 누계와 직전 차이로 재검산한다. 패널과 SQLite 모두 독립 재실행 사이의 출력이 바이트 단위로 같았고, 저장소의 JSON과 모든 필드가 일치했다.
+**[전체 04 Persistent](prompt.ko.md#04-persistent-최적화와-개선)에서 사용할 입력이다.** `node --import tsx scripts/interface-intent/p3-panels.mjs`로 [패널 입력](development.ko.md#p3-03의-시험-방법)을 한 번 재현한다. [계측 코드](../../../scripts/interface-intent/p3-panels.mjs)는 실제 편집기 배치와 호스트의 계획 생성 호출을 센다. [이동별 원자료](../../measurements/interface-intent/p3-03/panels.json)를 [자동 시험](../../../tests/interface-p3-panels.test.mjs)에서 누계와 직전 차이로 재검산한다. 패널과 SQLite 모두 독립 재실행 사이의 출력이 바이트 단위로 같았고, 저장소의 JSON과 모든 필드가 일치했다.
 
 | 입력 | 배치 판본 | 의도 `I7` / 계획 `P2` 판본 | 계획 생성 누계 | 해당 입력의 재생성 | 실행 동의 |
 | --- | --- | --- | --- | --- | --- |
@@ -910,3 +912,11 @@ PRODUCTION=1 GL=1 SOFTWARE_GPU=1 node packages/editor/tests/plan-review.mjs
 | 수량 2→1 수정 후 옛 승인 제출 | 9 | 4 / 2 | 2 | **1회** | `conflict`, 접수·예약·사용 0, 잔액 20, 출력 없음 |
 
 다음 측정에서는 표본마다 `panelSample({ beforeMove, afterSubmit })`을 새로 호출한다. 첫 이동 직전부터 옛 승인 제출이 반환된 직후까지 잰다. 초기 구성과 종료 정리는 제외한다. 이동 중 동의·판본 보존과 마지막 거절을 매번 대조한다. [측정 규칙](development.ko.md#04a-기준-측정)에 따라 제품 변경 없이 독립 실행 5회, 매회 예열 10회와 본측정 100회로 한 세트만 진행한다. 이번 03의 계수는 기능 확인용이다. K, p95와 상한 U는 04A에서 정한다.
+
+## 통합 구현 재개
+
+**2026-12-26 · 진행 방식 변경.** `fde14e41`까지 [P0·P1](#05-교차-검증-결과)과 [P2](#p2-05-교차-검증-결과)는 당시 교차 검증을 통과했고 [P3](#p3-03-구현-결과)는 구현 시험까지 통과했다. 아래 순서가 앞선 기록의 개별 인계 지시를 대체한다. 이번 변경은 개발 계획과 실행 지침에 한정한다.
+
+1. **[03 Ultra](prompt.ko.md#03-ultra-통합-구현)**에서 이전 결과를 현행 코드와 대조한다. [P4 계획 비교·격리](development.ko.md#p4-계획-선택과-격리-실험)와 [P5 공간 표시·사용자 확장](development.ko.md#p5-공간-표현과-사용자-확장)을 같은 요청에서 구현하고 [통합 경로](development.ko.md#통합-구현을-마치는-시험)와 회귀를 검증한다.
+2. **[04 Persistent](prompt.ko.md#04-persistent-최적화와-개선)**에서만 최적화와 개선을 진행한다. 이전 측정 근거와 한도는 보존한다. P3의 계획 재생성 0회·1회는 기능 검증 결과이며 [패널 입력](#p3-04a-인계)의 p95와 U는 아직 측정하지 않았다.
+3. **[05 Ultra](prompt.ko.md#05-ultra-최종-검증)**에서 최종 통합본의 29개 조건과 B01~B14, 회귀와 성능 판정을 함께 교차 검증한다. 전체 구현·최적화·최종 검증은 아직 완료되지 않았다.

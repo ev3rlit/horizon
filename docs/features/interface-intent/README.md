@@ -2,7 +2,11 @@
 
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
-**[P3 03 구현 통과](progress.ko.md#p3-03-구현-결과)** — [편집기에서 계획을 검토하고 수정](#계획-검토와-실행)할 수 있다. [패널 이동 8회](../../measurements/interface-intent/p3-03/panels.json)에서 계획 재생성은 0회, 수량 변경에서는 1회였다. [SQLite 복원](../../measurements/interface-intent/p3-03/restart.json) 뒤에도 구매 한 건의 비용은 처음 승인한 판본에 한 번만 남았다. 다음 작업은 [P3 04A 기준 측정](prompt.ko.md#p3-04a-persistent)이다.
+**[03 Ultra 통합 구현을 이어 가기](prompt.ko.md#03-ultra-통합-구현)** — P3까지의 결과를 확인하고 P4 계획 비교·격리와 P5 공간 표시·사용자 확장을 한 번에 구현한다. 페이즈별로 시험하고 작업 단위마다 커밋한다.
+
+[개발 계획과 완료 조건](development.ko.md) · [04 Persistent 최적화와 개선](prompt.ko.md#04-persistent-최적화와-개선) · [05 Ultra 최종 검증](prompt.ko.md#05-ultra-최종-검증)
+
+**[P3 03 구현 통과](progress.ko.md#p3-03-구현-결과)** — [편집기에서 계획을 검토하고 수정](#계획-검토와-실행)할 수 있다. [패널 이동 8회](../../measurements/interface-intent/p3-03/panels.json)에서 계획 재생성은 0회, 수량 변경에서는 1회였다. [SQLite 복원](../../measurements/interface-intent/p3-03/restart.json) 뒤에도 구매 한 건의 비용은 처음 승인한 판본에 한 번만 남았다. [패널 입력](progress.ko.md#p3-04a-인계)은 전체 구현 후 최적화에 사용한다.
 
 **[P3 02 설계 완료](progress.ko.md#p3-02-설계-결과)** — [승인 판본과 교체 조건](p3-contract.ko.md), [두 계획의 예산과 복원 순서](p3-settlement.ko.md)를 정했다. 한도 8에 6을 두 번 요청하면 첫 접수만 허용한다.
 
@@ -65,7 +69,7 @@ mcp everlight.interface_read {"id":"<id>","ref":"<ref>"}
 
 **[회복과 구매 실행 방법](progress.ko.md#05-실행-기록)** — 저장소 루트에서 `npm run sample:interface`로 두 결과를 보고 `npm run test:interface`로 기능 시험을 실행한다. `node scripts/interface-intent/verify-examples.mjs`는 두 예제를 따로 실행해 통합 실행·직접 호출·저장본과 대조한다.
 
-[정찰병과 HUD](../../../examples/interface-intent/scout.ts) · [상점과 Network v1](../../../examples/interface-intent/shop.ts) · [직접 호출](../../../examples/interface-intent/direct.ts) · [공개 API](../../../packages/engine/src/interface/index.ts) · [첫 구현 03 Ultra 지시문](prompt.ko.md#첫-구현-03-ultra)
+[정찰병과 HUD](../../../examples/interface-intent/scout.ts) · [상점과 Network v1](../../../examples/interface-intent/shop.ts) · [직접 호출](../../../examples/interface-intent/direct.ts) · [공개 API](../../../packages/engine/src/interface/index.ts) · [통합 구현 지시문](prompt.ko.md#03-ultra-통합-구현)
 
 [단계별 개발 계획과 완료 시험](development.ko.md) · [모드별 프롬프트](prompt.ko.md) · [Persistent 완료와 중단 조건](development.ko.md#persistent-완료와-중단)
 
