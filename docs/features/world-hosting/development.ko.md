@@ -2,7 +2,7 @@
 
 [설계 제안서](proposal.ko.md) · [기존 동작 재현](verification.ko.md) · [모드별 개발 프롬프트](prompt.ko.md) · [개발 모드 선택](../../../rules/development-mode/README.md) · [시뮬레이션 P0~P5](../multi-world-runtime/simulation-development.ko.md)
 
-**2026-12-27 · [03 통합 구현 결과](implementation.ko.md)**. [진행 기록](progress.ko.md)에 따라 H3~H5와 H6에서 실제로 연결한 경로를 [04 Persistent](#measure)로 측정한다. P0·P2 의존 시험은 선행 구현 후 H6에서 이어 간다. H 번호는 의존 관계와 시험 지점을 나타낸다.
+**2026-12-27 · [03 통합 구현](implementation.ko.md) · [04 측정 결과](measurements.ko.md#results)**. H3 복구 시간은 목표 미달로 남았다. [진행 기록](progress.ko.md#phase04)에서 누적 한도를 확인하고 05에서 연결한 경로를 검증한다. P0·P2·P3.1 의존 시험은 선행 구현 후 H6에서 이어 간다. H 번호는 의존 관계와 시험 지점을 나타낸다.
 
 ## 개발 순서와 의존 관계
 

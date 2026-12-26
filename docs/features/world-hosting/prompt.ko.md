@@ -4,9 +4,11 @@
 
 <a id="시작-문장"></a>
 
+**[04 진행 기록](progress.ko.md#phase04)과 [보존 자료 검산](measurements.ko.md#replay)부터 확인한다.** H3 인수 복구는 시간 목표 미달로 미완료이며 개선 후보 2개를 소진했다. 같은 실험을 반복하지 않는다. 연결된 범위의 다음 독립 작업은 [05 Ultra](#05-ultra-최종-검증)다.
+
 ## 03 Ultra 통합 구현
 
-**[03 구현 결과](implementation.ko.md)와 [진행 기록](progress.ko.md)을 확인한다.** 연결된 범위의 다음 작업은 [04 Persistent](#04-persistent-측정과-개선)다. P0·P2가 준비되면 아래 03 지침으로 해당 H6 시험을 이어 간다. [통합 기술 설계](architecture.ko.md) · [구현 순서](development.ko.md#integration)
+[03 구현 결과](implementation.ko.md) · [통합 기술 설계](architecture.ko.md) · [구현 순서](development.ko.md#integration). P0·P2·P3.1이 준비되면 아래 지침으로 해당 H6 시험을 이어 간다.
 
 ```text
 docs/features/world-hosting/prompt.ko.md의 공통 지침과 architecture.ko.md, development.ko.md에 따라 03 Ultra 통합 구현을 진행해 주세요.

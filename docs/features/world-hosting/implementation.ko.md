@@ -66,7 +66,7 @@ try {
 
 ## 다음 측정에서 고정할 입력
 
-저장소 루트에서 아래 명령으로 기능을 먼저 확인한다. [04 측정표](development.ko.md#measure)의 반복 수와 후보 한도는 별도로 적용한다.
+아래는 03에서 준비한 기능 확인 명령이다. [04 측정표](development.ko.md#measure)의 실험은 [결과와 남은 한도](measurements.ko.md#results)에 기록했다. 04 재개 시에는 [보존 자료 검산](measurements.ko.md#replay)을 먼저 실행한다.
 
 ```sh
 node --import tsx --test tests/world-hosting-durable*.test.ts
