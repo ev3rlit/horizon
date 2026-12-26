@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
+import { decide } from '../scripts/interface-intent/decision.mjs'
 import { verify } from '../scripts/interface-intent/measure.mjs'
 import {
   base,
@@ -34,6 +35,43 @@ test('04A saved controls, all ten raw runs and the two frozen limits agree witho
     assert.equal(times[5], summary[input].ownerNs.p95[run - 1])
     assert.equal(summary[input].excess[run - 1], 800)
   }
+})
+
+test('04B-1 retained one evaluation and both frozen limits across all ten recorded runs', () => {
+  const reference = verify()
+  const metrics = verify('04b-1')
+  const baseline = json(base + '/04a/context.json')
+  const current = json(base + '/04b-1/context.json')
+  assert.equal(current.head, '30d34dbf3e16498d7f32e3e41743fb87a919b974')
+  assert.equal(current.build.off.ref, current.head)
+  assert.equal(metrics.recovery.ownerNs.median, 124750)
+  assert.equal(metrics.purchase.ownerNs.median, 251791)
+  for (const key of ['driver', 'environment', 'protocol', 'demo', 'direct'])
+    assert.deepEqual(current[key], baseline[key])
+  for (const { input, run } of schedule) {
+    const rows = readFileSync(base + '/04b-1/' + input + '-' + run + '.jsonl', 'utf8')
+      .trimEnd()
+      .split('\n')
+      .slice(1)
+      .map((line) => JSON.parse(line))
+    assert.equal(rows.length, 110)
+    for (const [index, row] of rows.entries())
+      assert.deepEqual(row.slice(0, 7), [index, 1, 8, 1, 1, 2, Number(input === 'purchase')])
+    const times = rows
+      .slice(10)
+      .map((row) => row[8])
+      .sort((a, b) => b - a)
+    assert.equal(times[5], metrics[input].ownerNs.p95[run - 1])
+    assert.equal(metrics[input].excess[run - 1], 0)
+  }
+  assert.deepEqual(decide(reference, [{ quality: 'pass', metrics }]), {
+    reason: 'complete',
+    used: 1,
+    stalled: 0,
+    best: 1,
+    bestK: 0,
+    upperNs: reference.upperNs,
+  })
 })
 
 // Made-up times in descending order. No products, workers or real measurement sets.

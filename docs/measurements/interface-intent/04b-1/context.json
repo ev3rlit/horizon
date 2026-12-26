@@ -1,0 +1,512 @@
+{
+  "stage": "04b-1",
+  "started": "2026-12-26T08:59:53.611Z",
+  "driver": "81db6323cdc27ec6facac1fa803c2d91ddda3178bbfa9bc319550211daf40487",
+  "protocol": {
+    "runs": 5,
+    "warmup": 10,
+    "samples": 100,
+    "reads": 8,
+    "allowance": 1,
+    "seed": null,
+    "timer": "process.hrtime.bigint",
+    "columns": [
+      "index",
+      "commit",
+      "reads",
+      "onCommit",
+      "afterReads",
+      "records",
+      "inputs",
+      "setupNs",
+      "ownerNs",
+      "commitNs",
+      "readsNs",
+      "beforeNs",
+      "offNs",
+      "beforeSetupNs",
+      "offSetupNs"
+    ],
+    "purchaseOnly": [
+      "poll20Ns",
+      "confirmNs",
+      "poll50Ns",
+      "replicaNs"
+    ]
+  },
+  "source": "252df87294e51f3706e81509ee17376007336118",
+  "before": "708aa0f936d48630ddba715df553d5b029af9135",
+  "head": "30d34dbf3e16498d7f32e3e41743fb87a919b974",
+  "environment": {
+    "platform": "darwin",
+    "release": "25.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M1 Max",
+    "logical": 10,
+    "memoryBytes": 34359738368,
+    "node": "v24.18.0",
+    "v8": "13.6.233.17-node.50",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "zod": "4.6.7",
+    "options": [
+      "--import",
+      "tsx"
+    ],
+    "lock": "f9de3297997a25e4883a479994871607e4a97777137d4fa59735e8b01ef04a15"
+  },
+  "build": {
+    "before": {
+      "ref": "708aa0f936d48630ddba715df553d5b029af9135",
+      "js": "405e8b6c9aea5f25e3e5ccac26b6dee27db0257ef0eeb17e6df08da965b0cb93",
+      "buildNs": 4800175917
+    },
+    "off": {
+      "ref": "30d34dbf3e16498d7f32e3e41743fb87a919b974",
+      "js": "8570c24e578d76f20014acb6288e48bfb7f13a6d0702c5a125fec38b4ab2a69c",
+      "buildNs": 4622920625
+    }
+  },
+  "prepareNs": 16365445875,
+  "direct": {
+    "recovery": [
+      {
+        "command": {
+          "ok": true,
+          "value": {
+            "command": "potion",
+            "outputs": [
+              {
+                "time": 0,
+                "rule": "Scout#0",
+                "entity": "Scout",
+                "name": "consumed",
+                "value": 0
+              },
+              {
+                "time": 0,
+                "rule": "Scout#0",
+                "entity": "Scout",
+                "name": "healed",
+                "value": 70
+              }
+            ],
+            "presentation": []
+          }
+        },
+        "immediate": {
+          "hp": 70,
+          "potions": 0,
+          "satisfied": false
+        },
+        "final": {
+          "hp": 60,
+          "potions": 0,
+          "satisfied": false
+        }
+      },
+      {
+        "command": {
+          "ok": true,
+          "value": {
+            "command": "potion",
+            "outputs": [
+              {
+                "time": 0,
+                "rule": "Scout#0",
+                "entity": "Scout",
+                "name": "consumed",
+                "value": 0
+              },
+              {
+                "time": 0,
+                "rule": "Scout#0",
+                "entity": "Scout",
+                "name": "healed",
+                "value": 80
+              }
+            ],
+            "presentation": []
+          }
+        },
+        "immediate": {
+          "hp": 80,
+          "potions": 0,
+          "satisfied": true
+        },
+        "final": {
+          "hp": 70,
+          "potions": 0,
+          "satisfied": false
+        }
+      },
+      {
+        "command": {
+          "ok": true,
+          "value": {
+            "command": "potion",
+            "outputs": [
+              {
+                "time": 0,
+                "rule": "Scout#0",
+                "entity": "Scout",
+                "name": "consumed",
+                "value": 0
+              },
+              {
+                "time": 0,
+                "rule": "Scout#0",
+                "entity": "Scout",
+                "name": "healed",
+                "value": 80
+              }
+            ],
+            "presentation": []
+          }
+        },
+        "immediate": {
+          "hp": 80,
+          "potions": 0,
+          "satisfied": false
+        },
+        "final": {
+          "hp": 70,
+          "potions": 0,
+          "satisfied": false
+        }
+      },
+      {
+        "command": {
+          "ok": false,
+          "error": {
+            "kind": "rejection",
+            "code": "empty",
+            "phase": "runtime",
+            "path": [
+              "entities",
+              0,
+              "rules",
+              0,
+              "effects",
+              0,
+              "effects",
+              0
+            ],
+            "context": {
+              "entity": "Scout",
+              "rule": "Scout#0",
+              "tick": 0,
+              "source": "input",
+              "committed": false
+            }
+          }
+        },
+        "immediate": {
+          "hp": 50,
+          "potions": 0,
+          "satisfied": false
+        },
+        "final": {
+          "hp": 40,
+          "potions": 0,
+          "satisfied": false
+        }
+      }
+    ],
+    "purchase": {
+      "receipt": {
+        "kind": "receipt",
+        "version": 1,
+        "peer": "Ada",
+        "epoch": 1,
+        "session": "Shop",
+        "sequence": 1,
+        "tick": 0,
+        "result": {
+          "ok": true,
+          "value": true
+        }
+      },
+      "state": {
+        "stock": 6,
+        "cash": 12,
+        "items": 2
+      },
+      "outputs": [
+        2
+      ],
+      "frames": [
+        {
+          "timeUs": 20000,
+          "sampleUs": 0,
+          "items": 0,
+          "cash": 12
+        },
+        {
+          "timeUs": 50000,
+          "sampleUs": 50000,
+          "items": 2,
+          "cash": 12
+        }
+      ]
+    }
+  },
+  "demo": {
+    "recovery": {
+      "plan": {
+        "status": "applied",
+        "requests": 1,
+        "revision": 1,
+        "reserved": {
+          "potions": 0,
+          "mana": 0
+        },
+        "spent": {
+          "potions": 1,
+          "mana": 0
+        },
+        "request": "heal-1"
+      },
+      "command": {
+        "ok": true,
+        "value": {
+          "command": "potion",
+          "outputs": [
+            {
+              "time": 0,
+              "rule": "Scout#0",
+              "entity": "Scout",
+              "name": "consumed",
+              "value": 0
+            },
+            {
+              "time": 0,
+              "rule": "Scout#0",
+              "entity": "Scout",
+              "name": "healed",
+              "value": 80
+            }
+          ],
+          "presentation": []
+        }
+      },
+      "delivery": "delivered",
+      "evidence": [
+        {
+          "commit": 0,
+          "timeUs": 0,
+          "condition": false
+        },
+        {
+          "commit": 1,
+          "timeUs": 0,
+          "condition": true
+        },
+        {
+          "commit": 2,
+          "timeUs": 1000000,
+          "condition": false
+        }
+      ],
+      "immediate": {
+        "run": "demo",
+        "generation": 1,
+        "target": "Scout",
+        "clock": "battle",
+        "goal": "recover",
+        "version": 1,
+        "commit": 1,
+        "timeUs": 0,
+        "subject": "Ada",
+        "revision": 1,
+        "values": {
+          "hp": 80,
+          "maxHp": 100,
+          "mana": 1,
+          "potions": 0
+        },
+        "condition": true,
+        "actions": {
+          "potion": {
+            "min": 1,
+            "max": 1,
+            "effects": [
+              "potions.consume",
+              "hp.add",
+              "consumed.emit",
+              "healed.emit"
+            ]
+          },
+          "spell": {
+            "min": 1,
+            "max": 1,
+            "effects": [
+              "mana.consume",
+              "hp.add",
+              "consumed.emit",
+              "healed.emit"
+            ]
+          }
+        }
+      },
+      "final": {
+        "run": "demo",
+        "generation": 1,
+        "target": "Scout",
+        "clock": "battle",
+        "goal": "recover",
+        "version": 1,
+        "commit": 2,
+        "timeUs": 1000000,
+        "subject": "Ada",
+        "revision": 1,
+        "values": {
+          "hp": 70,
+          "maxHp": 100,
+          "mana": 1,
+          "potions": 0
+        },
+        "condition": false,
+        "actions": {
+          "potion": {
+            "min": 1,
+            "max": 1,
+            "effects": [
+              "potions.consume",
+              "hp.add",
+              "consumed.emit",
+              "healed.emit"
+            ]
+          },
+          "spell": {
+            "min": 1,
+            "max": 1,
+            "effects": [
+              "mana.consume",
+              "hp.add",
+              "consumed.emit",
+              "healed.emit"
+            ]
+          }
+        }
+      },
+      "reach": "met",
+      "at": "missed"
+    },
+    "purchase": {
+      "initial": {
+        "ledger": {
+          "status": "applied",
+          "requests": 1,
+          "revision": 3,
+          "reserved": {
+            "coin": 0
+          },
+          "spent": {
+            "coin": 8
+          },
+          "request": "R1"
+        },
+        "observation": {
+          "run": "Shop",
+          "generation": 4,
+          "target": "Counter",
+          "clock": "shop",
+          "goal": "stockUp",
+          "version": 1,
+          "commit": 1,
+          "timeUs": 0,
+          "subject": "Ada",
+          "revision": 0,
+          "values": {
+            "stock": 6,
+            "cash": 12,
+            "items": 2
+          },
+          "condition": true,
+          "actions": {
+            "buy": {
+              "min": 1,
+              "max": 3,
+              "effects": [
+                "debit",
+                "transfer"
+              ]
+            }
+          }
+        },
+        "evidence": [
+          {
+            "commit": 0,
+            "timeUs": 0,
+            "condition": false
+          },
+          {
+            "commit": 1,
+            "timeUs": 0,
+            "condition": true
+          }
+        ],
+        "evaluation": {
+          "goal": "met",
+          "orders": "met",
+          "cost": "met",
+          "verdict": "met"
+        },
+        "delivery": "delivered",
+        "receipt": {
+          "kind": "receipt",
+          "version": 1,
+          "peer": "Ada",
+          "epoch": 1,
+          "session": "Shop",
+          "sequence": 1,
+          "tick": 0,
+          "result": {
+            "ok": true,
+            "value": true
+          }
+        },
+        "result": {
+          "status": "applied",
+          "commit": 1,
+          "atUs": 0,
+          "effects": {
+            "cash.debit": 8,
+            "items.add": 2,
+            "stock.remove": 2,
+            "supplied.emit": 1
+          }
+        },
+        "request": {
+          "id": "R1",
+          "caller": "helper",
+          "step": "S1",
+          "revision": 3,
+          "plan": "P2"
+        }
+      },
+      "delayed": {
+        "timeUs": 20000,
+        "sampleUs": 0,
+        "items": 0,
+        "cash": 12
+      },
+      "confirmed": "applied",
+      "fresh": {
+        "timeUs": 50000,
+        "sampleUs": 50000,
+        "items": 2,
+        "cash": 12
+      },
+      "state": {
+        "stock": 6,
+        "cash": 12,
+        "items": 2
+      },
+      "outputs": [
+        2
+      ]
+    }
+  }
+}
