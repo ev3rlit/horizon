@@ -1,0 +1,35 @@
+{
+  "minChannelDifference": 8,
+  "pairs": [
+    {
+      "id": "car",
+      "pixels": 409600,
+      "changed": 5801,
+      "retained": 49
+    },
+    {
+      "id": "robot",
+      "pixels": 409600,
+      "changed": 17180,
+      "retained": 45
+    },
+    {
+      "id": "interior",
+      "pixels": 409600,
+      "changed": 118492,
+      "retained": 69
+    },
+    {
+      "id": "tree",
+      "pixels": 409600,
+      "changed": 45227,
+      "retained": 31
+    },
+    {
+      "id": "fox",
+      "pixels": 409600,
+      "changed": 33892,
+      "retained": 17
+    }
+  ]
+}

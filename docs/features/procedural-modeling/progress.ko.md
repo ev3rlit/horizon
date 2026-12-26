@@ -2,6 +2,8 @@
 
 [개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정) · [P1-04 오프라인 대조](#p1-04-오프라인-대조) · [P0-05 교차 검증](#p0-05-교차-검증) · [P1-05 교차 검증](#p1-05-교차-검증)
 
+**2026-12-27 · [모델링 실험 02](gallery-02.ko.md).** 자동차·로봇·서재·나무·붉은여우를 제작했다. 29개 입력 설정과 GLB 10개, 회귀 검사 183건이 통과했다. [기본형](verification/gallery-02/gallery.png) · [변경형](verification/gallery-02/gallery-edited.png) · [편집과 재현](gallery-02.ko.md#편집과-재현).
+
 **2026-12-27 · [여섯 가지 모델링 실험](gallery.ko.md).** 등대·수상비행기·카메라·관절식 스탠드·주전자·선인장의 기본형과 변경형을 저장하고 다시 열었다. 조립 설정 58개와 GLB 12개를 확인했다. [미리보기](verification/gallery/gallery.png) · [직접 수정하기](gallery.ko.md#결과를-직접-열고-수정하기). 이 실험은 05의 최종 교차 검증과 구분한다.
 
 **2026-12-27 · [04 Persistent 통합 측정 완료](#04-persistent-통합-측정).** P3 실기 120쌍과 P4 단위 구 6회가 통과했다. [원자료 검산](p34-replay.ko.md#04-원자료-검산) · [다음 05 Ultra](prompt.ko.md#05-ultra-최종-교차-검증).

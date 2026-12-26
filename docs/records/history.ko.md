@@ -64,6 +64,8 @@
 
 **모델링 예제 평가(2026-12-27).** 사용자가 다양한 모델을 먼저 나열하고 직접 만들어 평가하도록 요청했다. [여섯 가지 모델링 실험](../features/procedural-modeling/gallery.ko.md)에서 매개변수 편집, 조립 관계, 형상 재사용과 정적 배포 결과를 비교했다. 04의 비용 측정 자료와 05의 교차 검증 기준은 유지했다.
 
+**모델링 예제 확장(2026-12-27).** 사용자가 자동차, 로봇, 건축물 내부, 나무와 동물을 기존 엔진으로 만들어 평가하도록 요청했다. [두 번째 갤러리](../features/procedural-modeling/gallery-02.ko.md)는 첫 갤러리의 주전자와 원본·배포 절차를 재사용하고, 고정 배치에서의 조각과 새 배치 추가를 나누어 평가한다.
+
 **설계 선택.** [P4 추출 방식과 자원 한도](../features/procedural-modeling/p4-volume.ko.md), [조각·변형의 세부 입력](../features/procedural-modeling/p4-deform.ko.md), [04의 변경안 한도와 채택 기준](../features/procedural-modeling/development.ko.md#04a-기준과-04b-개선)은 다음 구현과 검증에 사용할 기술 설계에서 정한 값이다.
 
 ## 지속 평가 벤치마크

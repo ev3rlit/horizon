@@ -1,6 +1,6 @@
 # 여섯 가지 모델링 실험
 
-[개발 기록](progress.ko.md) · [모델별 코드](../../../examples/procedural-modeling/gallery) · [12개 모델의 실측값](verification/gallery/summary.json) · [화면 차이와 동일 자산 수](verification/gallery/changes.json)
+[개발 기록](progress.ko.md) · [두 번째 갤러리](gallery-02.ko.md) · [모델별 코드](../../../examples/procedural-modeling/gallery) · [12개 모델의 실측값](verification/gallery/summary.json) · [화면 차이와 동일 자산 수](verification/gallery/changes.json)
 
 2026-12-27에 건축물, 탈것, 정밀 기기, 관절 구조, 생활용품, 식물을 한 가지씩 만들었다. 같은 종류 안에서 입력 하나만 바꾸고 조립 관계가 유지되는지, 어떤 형상을 다시 쓸 수 있는지 확인했다.
 
@@ -41,7 +41,8 @@ Node.js 24.18.0과 저장소 의존성을 사용했다. 저장소 루트에서 �
 
 ```sh
 E=examples/procedural-modeling
-out=$(mktemp -d)
+mkdir -p artifacts
+out=$(mktemp -d ./artifacts/gallery-01.XXXXXX)
 node --import tsx "$E/gallery.ts" "$out/models"
 node --import tsx "$E/gallery/compare.ts" "$out/models"
 printf '%s\n' "$out/models/index.html"
