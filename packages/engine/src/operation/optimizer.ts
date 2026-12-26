@@ -18,6 +18,7 @@ type Decision = {
 export const diagnostics = Symbol('operation diagnostics')
 export type Inspection = {
   visit?: (stage: string) => void
+  project?: boolean
   combine?: boolean
   report?: (decision: Decision) => void
 }

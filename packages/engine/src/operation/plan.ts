@@ -15,6 +15,7 @@ import type { Ports } from '../composition/record-plan.js'
 import { linkQuery } from '../composition/record-query.js'
 import { normalize, type Declaration, type Document } from './normal.js'
 import { analyzePair, analyzePrefix, diagnostics, type Inspection } from './optimizer.js'
+import { selectColumns } from './projection.js'
 import { openSession, type Context, type Session } from './session.js'
 
 export type Inputs = Readonly<Record<string, z.ZodType>>
@@ -153,8 +154,11 @@ function link<T, I extends Inputs>(
   // Validate the authored query first. Only the physical query loses the
   // shared view; diagnostics and error replay still have both source paths.
   const combined = options[diagnostics]?.combine === false ? undefined : pair.candidate
-  const physical = combined ?? ir.value
-  if (combined) main = linkQuery({ value: combined }, ports, { ...common, fuse, fold })
+  const projection = selectColumns(normal, schemas)
+  options[diagnostics]?.report?.(freeze(projection.decision))
+  const projected = options[diagnostics]?.project === false ? undefined : projection.candidate
+  const physical = combined ?? projected ?? ir.value
+  if (combined || projected) main = linkQuery({ value: physical }, ports, { ...common, fuse, fold })
   const indexes = new Map<string, ReturnType<typeof prepareIndex>>()
   function prepareIndex(slot: string) {
     const value = rebase(physical, slot)
