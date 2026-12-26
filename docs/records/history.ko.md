@@ -62,6 +62,8 @@
 
 **P2 교차 검증 요청(2026-12-26).** 기존 워크트리에서 [P2 05 Ultra](../features/interface-intent/prompt.ko.md#p2-05-ultra)로 HUD·CLI·로컬 MCP의 P2-A~D, 기존 회귀 시험과 04A·04B의 성능 판정을 독립적으로 대조한다. [교차 검증](../features/interface-intent/progress.ko.md#p2-05-교차-검증-결과)이 통과하면 P2를 완료하고 [P3 01 Ultra](../features/interface-intent/prompt.ko.md#p3-01-ultra)로 인계한다. 작업 단위마다 커밋한다.
 
+**P3 분석 요청(2026-12-26).** 기존 워크트리에서 [P3 01 Ultra](../features/interface-intent/prompt.ko.md#p3-01-ultra)로 공동 편집과 위임의 현행 경로를 분석한다. 계획 수정·취소·재접속 전후의 승인과 예약·사용액을 추적하고 두 계획의 예산 경합과 복구 공백을 재현한다. [P3-A~D별 현재 구현과 누락 항목](../features/interface-intent/p3-analysis.ko.md)을 정리하고 작업 단위마다 커밋한다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.

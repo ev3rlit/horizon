@@ -767,3 +767,47 @@ node scripts/interface-intent/p2-measure.mjs verify | cmp - docs/measurements/in
 | P3-B | [한 단계 승인](../../../packages/engine/src/interface/approval.ts)과 [위임 기준](proposal-v2.ko.md#사람과-ai-사이의-위임) | 제안만 허용한 경우와 승인한 수단을 교체할 때의 권한·효과 범위를 추적한다. |
 | P3-C | [상점의 접수와 취소](../../../examples/interface-intent/shop.ts) | 한도 8에 각각 6을 쓰는 두 계획을 양쪽 순서로 접수한다. 취소·회수 전후의 예약액과 사용액이 어디에 남는지 기록한다. |
 | P3-D | [저장형 방](../../../packages/cli/tests/rooms.test.ts)과 [원주문 확인](../../../tests/interface-live.test.ts) | 접수 직후와 확정 직후에 각각 저장·복원하고 재접속해 원래 판본·기한·횟수·비용·이전 세대의 쓰기와 복구 공백을 확인한다. |
+
+## P3 01 분석 결과
+
+**2026-12-26 · Ultra · 분석 통과.** 기존 `feat/interface-intent`의 `b53974c2`에서 시작했다. 시작 시 미커밋 변경은 없었다. [공동 편집과 위임의 현행 경로](p3-analysis.ko.md)에 [P2에서 인계한 네 시험](#p3-01-ultra-인계)의 재현 입력과 최초 차이를 남겼다. 아래 판정은 현행 경로와 누락 항목을 확인한 결과다. P3 제품 시험은 아직 완료하지 않았다.
+
+| 시험 | 기대와 실제로 확인한 최초 차이 | 01 분석 |
+| --- | --- | --- |
+| P3-A | [편집 결과를 같은 의도에 반영](p3-analysis.ko.md#편집기에서-주문까지). 패널 이동은 게임 판본을 보존하지만 검토는 만료된다. 해안과 한도 10,000→8,000을 편집해 4판을 얻었다. 별도 구매 수량 2→1 편집을 호스트에 전달하지 않으면 3판 주문이 실행된다. 직접 반영하면 실행 시 거절된다. 도우미의 주문 조회에는 4판이 없다. | 통과 |
+| P3-B | [제안·고정 승인·범위 안의 교체](p3-analysis.ko.md#회복-수단과-선행-단계). 물약 1병만 소모, 마나 소비 0, 체력 50→80이다. 수단마다 별도 승인이 생기고 제안 전용 역할과 재계획 범위를 지정할 수 없다. 편집기의 선행 검사와 게임 위임은 분리돼 있다. | 통과 |
+| P3-C | [한도 8, 비용 6 두 건](p3-analysis.ko.md#한도-8을-두-계획이-쓸-때). 공동 예산으로는 1건만 접수해야 하지만 두 승인 호스트는 양쪽 순서 모두 두 번째 접수에서 합계 12를 예약했다. 실행 전 회수·취소로 6을 해제해도 앞선 초과가 남는다. 접수 전후 취소는 요청 횟수 0과 1로 구별됐다. | 통과 |
+| P3-D | [접수 직후와 확정 직후의 복원](p3-analysis.ko.md#재접속과-저장본-복원의-차이). 같은 호스트는 재접속 후 900,000µs 경계와 원래 3판 지출을 지켰다. 방은 옛 쓰기를 거절하지만 접수 때부터 위임 이력을 구별할 수 없다. 구매 뒤 게임만 복원하면 원문 확인이 `network.unprocessed`이고 방 전체를 복원하면 성공이다. | 통과 |
+
+### P3 01 실행 기록
+
+macOS 26.2 arm64, Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15에서 실행했다. [P2 04A 기준 정보](../../measurements/interface-intent/p2-04a/context.json)의 환경·잠금 파일·코어·CLI 17개 파일·MCP·측정 드라이버와 현재 해시가 일치해 기존 빌드를 사용했다. 측정은 새로 하지 않았다. 저장 방 대조에 시드 7을 지정했다. 나머지는 고정 입력과 기본 시드를 쓰고 매 실행 달라지는 공개 대상 ID는 해당 실행에서 대조한 뒤 출력에서 뺐다.
+
+| 명령과 근거 | 최종 결과 |
+| --- | --- |
+| `node artifacts/cli/dist/everlight.mjs`의 `get guide`, `find guide 승인`, `describe guide language/intent`·`gameplay/network`, `get api`·`describe api` | 편집·승인·복제·저장 API의 선언, 소스와 실제 예 확인 |
+| [재현 명령 6개](p3-analysis.ko.md#재현-방법), `node_modules/.bin/prettier --check scripts/interface-intent/p3-*.mjs` | [편집](../../../scripts/interface-intent/p3-edit.mjs), [위임](../../../scripts/interface-intent/p3-delegation.mjs), [예산](../../../scripts/interface-intent/p3-budget.mjs), [주문](../../../scripts/interface-intent/p3-order.mjs), [저장 비교](../../../scripts/interface-intent/p3-recovery.mjs), [CLI 방](../../../scripts/interface-intent/p3-room.mjs) 각각 새 프로세스 2회 실행. `cmp`로 JSON 바이트 일치, 형식 검사 통과 |
+| `npm run check`, `npm --prefix packages/cli run check`, `npm run check:public-api` | 두 타입 검사 통과, 공개 진입점 94개 일치 |
+| `npm run test:interface`, [지정 회귀 11개 파일](development.ko.md#검증과-인계) | 각각 77건, 54건 통과. 기존 영수증 보관 범위 이탈과 [48개 실행 순서](../../../tests/interface-shop.test.ts#L253) 포함 |
+| `node --import tsx --test`로 `tests/interface-channels.mjs`, `tests/interface-mcp.test.mjs`, `tests/multi-world-interfaces.mjs` 각각 실행 | HUD·CLI·로컬 MCP 9건, MCP 4건, 멀티 월드 1건 통과 |
+| 아래의 두 추가 회귀 명령 | 저장·주문·방·편집기·CLI 45건, 편집기 공유·변경·소유권·위치 17건 통과 |
+| `node scripts/interface-intent/verify-examples.mjs`, [문서 예제 실행 절차](#05-실행-기록), [P2 출력 검증](p2-outputs.ko.md) | 회복·구매 단독·통합·기존 대조군 일치. README 2개, 기존 분석 9개, 판정·위임 3개, P2 출력 1개 실행 성공 |
+| `npm test` | 2,074건 통과. 실패·취소·건너뜀 0건 |
+| 아래 문서와 측정 판정 검사 | 26건 통과. 새 문서의 링크와 앵커, 이전 판정, 프롬프트 본문 30개와 완료 조건도 대조했다. |
+
+```sh
+node --import tsx --test --test-concurrency=3 \
+  tests/{composition-persistence,composition-network-orders,composition-room-review}.test.ts \
+  packages/editor/tests/{composer,live-world}.test.ts packages/cli/tests/{rooms,room-delivery,intent}.test.ts
+node --import tsx --test --test-concurrency=3 packages/editor/tests/{share,changes,edit,ownership,position}.test.ts
+node --import tsx --test tests/docs.test.ts tests/start-guide.test.ts \
+  tests/interface-{results-crosscheck,measurement,decision,p2-measurement,p2-baseline,p2-decision}.test.mjs
+```
+
+최종 명령은 모두 종료 코드 0이다. 시험 집합은 겹치므로 합산하지 않는다. `npm test` 최초 실행은 샌드박스의 tsx IPC 생성 제한으로 시작 전 종료됐다. 같은 명령을 허용된 환경에서 다시 실행했다. 문서 검사 중 새 분석서로 가는 색인 링크 누락을 확인해 피처 README에서 연결하고 재검증했다.
+
+**남은 범위.** 편집기 모델과 공유 시험을 실행했다. 실제 브라우저 탭 전송과 인증·외부 지급은 미실행이다. 기존 W2 실험은 해당 모듈이 이 사본에 없어 제외했다. B03·B05·B06·B07·B13의 P3 관련 공백은 [기존 시나리오 판정](#p2-완료-시점의-시나리오별-검증-범위)에 남는다. 제품·예제·공개 API와 기존 측정 원자료는 변경하지 않았다.
+
+### P3 02 Max 인계
+
+**다음 블록은 [P3 02 Max](prompt.ko.md#p3-02-max)다.** [세 가지 반례](p3-analysis.ko.md#다음-결정)를 고정 승인과 범위 위임에 각각 적용한다. 수단·효과·대상·비용·판본과 재계획 허용 범위를 비교하고 6+6 접수, 취소·변경·복원 순서마다 예약 해제와 늦은 결과의 귀속을 표로 정한다.
