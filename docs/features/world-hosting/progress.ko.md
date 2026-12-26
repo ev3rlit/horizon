@@ -1,17 +1,65 @@
 # Networking, World Hosting & Dedicated Server 진행 기록
 
-**현재 H1-03 Ultra · 시간 지정 명령과 재접속 구현 완료 · 2026-12-26**
+**현재 H1-04 Persistent · 응답 유실과 이력 보관 반복 실험 완료 · 2026-12-26**
 
-**다음 작업은 [H1-04 Persistent](prompt.ko.md#h1-04-persistent)다.** [실행 예제](../../../examples/world-hosting/shop.mjs#L120) · [명령 계약](h1-contract.ko.md#transitions) · [H1 계획](development.ko.md#h1) · [공통 지침](prompt.ko.md#common)
+**다음 작업은 [H1-05 Ultra](prompt.ko.md#h1-05-ultra)다.** [실험과 재현 명령](h1-measurements.ko.md) · [측정 원자료](../../measurements/world-hosting/h1.json) · [H1 완료 시험](development.ko.md#h1) · [공통 지침](prompt.ko.md#common)
 
 ```text
-docs/features/world-hosting/prompt.ko.md의 공통 지침과 H1-04 Persistent 작업을 수행해 주세요.
-같은 구매를 접수 전, 접수 후, 판정 후, 재접속 후에 반복하고 응답을 한 지점씩 버려 최초로 중복이 생기는 입력을 찾으세요.
-보관 한도 직전과 직후, 대기열 포화, 번호 공백과 다른 원문을 섞어 처리 번호·잔액·출력 수·이력 크기를 기록해 주세요.
-대기 건을 잃지 않으면서 완료 이력을 제한하는 방법을 실험하고 10 ms 출력 후 20 ms 실패에서 외부 성공이 없는지 재검사해 주세요.
+docs/features/world-hosting/prompt.ko.md의 공통 지침과 H1-05 Ultra 작업을 수행해 주세요.
+H1-A~D와 H0의 관전 회귀를 검증해 주세요. 기존 v1, 수동 월드, 손으로 계산한 상점 결과를 별도로 비교해 주세요.
+구매가 시각 0에 소비되고 8,333 µs에 처음 공개되는지, 재전송 뒤 재고 6·잔액 12·물품 2·출력 1건인지 확인해 주세요.
+옛 연결의 쓰기, 새 참여자의 과거 결과 조회, Bo의 구매와 내부 대상 지정을 거절하고 기존 v1의 즉시 처리와 확인 동작을 보존했는지 판정해 주세요.
 ```
 
-H0-A~D 통과. H1-A~D는 이번 구현 시험을 통과했다. 반복 실험은 H1-04, 최종 교차 검증은 H1-05에서 진행한다. 별도 학습 경로 **H6은 미착수**다. H2와 시뮬레이션 P0의 준비 여부를 별도로 확인한다.
+H0-A~D 통과. H1-A~D는 04의 반복 검사를 통과했다. 다음 05에서 H0 관전 회귀와 함께 최종 판정한다. 독립된 학습 경로 **H6은 미착수**다. H2와 시뮬레이션 P0의 준비 여부는 별도로 확인한다.
+
+## H1-04 Persistent
+
+**같은 연결에서 `buy(2)` 1번을 반복해도 공급은 1건이었다.** 재접속한 뒤 새 접속 번호로 원래 1번을 조회해도 결과는 같았다. 접수 응답을 잃고 새 번호 2를 부여한 대조군은 두 번째 접수에서 접수 번호 A가 2로 올라갔고 스텝 뒤 잔액 4, 공급 2건이 됐다. H1-05에서는 접수와 판정의 차이를 원문과 외부 출력으로 확인한다.
+
+한 담당자가 `world-hosting`의 분리된 HEAD `ba97a5de24b2b2672c8e76d88a3e518c58874593`에서 시작했다. 기존 추적 변경 12개, 미추적 28개, 스테이징 0개였다. 미커밋 Execution 소스·시험, 기획 문서 등 40개 파일의 경로와 내용 해시를 보존했다. macOS 26.2 arm64, Apple M1 Max, Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15에서 실행했다. 게임 규칙, 공개 API, Execution과 v1은 변경하지 않았다.
+
+| 커밋 | 담당 경로와 결과 |
+| --- | --- |
+| `e41dbeb0` · `2005fcaa` | [수명 실험](../../../tests/world-hosting/command-lifetime.mjs)과 [수신함 수정](../../../packages/engine/src/hosting/play.ts#L95). 참여 ID와 번호만 대기열에 남기고 원문은 이력에서 찾는다. |
+| `ec3b1349` · `a10f4ea1` | [응답 유실·장애](../../../tests/world-hosting/command-replay.mjs)와 [보관·포화](../../../tests/world-hosting/command-history.mjs). 동일 원문과 새 번호를 비교하고 한도 앞뒤의 모든 미확정 번호를 확인했다. |
+| `4d53cded` · `001c16cb` | [직접 실행부터 관전·이력 교체까지](../../../tests/world-hosting/command-bench.mjs). 긴 표본을 보존하고 판정 후 재전송에 대해 GC 관찰을 분리했다. |
+| `b36834d6` · `3e88635a` | [동일 구매 반복](../../../tests/world-hosting/command-retry.mjs)과 [주소 비교 수정](../../../packages/engine/src/hosting/play.ts#L165). 제출 주소는 한 번, 조회 주소와 내부 원문 주소는 각각 검사한다. |
+| `7d6896b9` · `8a72925c` | [H1 원자료](../../measurements/world-hosting/h1.json)와 [재현 보고서](h1-measurements.ko.md). 응답·이력 기록, 비교 구현의 첫 실패, 수명 관찰값, 실행 순서별 시간과 분산을 보존했다. |
+
+### H1-04 판정
+
+| ID | 기대값과 관측 결과 | 판정 |
+| --- | --- | --- |
+| H1-A | [시드 71의 구매](h1-measurements.ko.md#loss). 접수 때 잔액 20, 입력 0 µs, 완료 8,333 µs, 재고·잔액·수량 (6,12,2), 공급 1건을 기대한 대로 확인했다. 직접 실행 저장본과 일치했고 Bo는 재고 6만 읽었다. v1 확인은 tick 0이다. | **통과** |
+| H1-B | 응답을 한 곳씩 버린 7조건과 대조군 2개를 각 32회 실행해 추가 공급 0건이었다. Bo의 구매, 대상 위조, 번호 공백, 다른 원문과 잘못된 인자는 번호를 소비하지 않았다. 재접속 뒤 규칙 거절도 동일했다. | **통과** |
+| H1-C | [17개 조합](h1-measurements.ko.md#window)에서 52,036건 접수, 보관 중 160,400회 조회. W=64이면 65번의 판정 직후 1번만 만료됐다. 포화 시 거절된 번호를 다음 스텝에 받았다. 자리 교체 시 옛 구매는 취소됐고 새 점유자의 과거 조회는 차단됐다. | **통과** |
+| H1-D | [100 ms 스텝](h1-measurements.ko.md#failure)의 10 ms 지급과 20 ms 장애를 32회 주입했다. 직접 실행은 매번 지급 1건, 호스팅은 최종 성공·지급 0건, 재조회 `unknown`이었다. 확정 후 관측자 예외는 진단 2건, 추가 실행 0건이었다. | **통과** |
+
+### H1-04에서 바꾼 조건과 근거
+
+1. [해제된 이력](h1-measurements.ko.md#release)을 방이 닫히기 전에 측정했다. 선행 사건이 실패해 뒤의 구매가 소비되지 않으면 조회 권한 해제 뒤에도 수신함이 판정 이력을 계속 참조했다. W=64인 12개 방에서 이전 완료 지점 768개와 주소 12개가 남았다. 수정 후 두 값 모두 0, 권한을 유지한 대조군은 768개와 12개 그대로였다. 정상 대기 중 해제한 건도 원래 수신 순번과 용량을 유지했다.
+2. 완료 때만 W건을 남기고 대기는 참여자별 W와 공용 수신함 용량으로 제한한다. 복사본에서 접수 때 삭제, 대기 제한 제거, 삭제 생략을 하나씩 시험했다. 각각 1번 판정의 조기 소실, 스텝 직후 만료, 만료된 원문 잔류가 드러나 모두 제외했다.
+3. [동일 구매 2,048회 반복](h1-measurements.ko.md#timing)에서 주소 비교를 줄인 후보의 건당 평균 비용 중앙값이 판정 전 5.89%, 판정 후 6.17% 감소했다. 최종 커밋 재측정의 p50도 두 조건에서 줄었고 판정 뒤 p95는 1.05% 늘었다. 규칙 거절 510건을 포함한 별도 부하에서 248.965 ms 표본이 한 번 있었다. 분리 재측정에서는 같은 크기의 지연이 재현되지 않았다. 원인과 운영 한도는 확정하지 않았다.
+
+### H1-04 실행 기록
+
+[실행 절차](h1-measurements.ko.md#run)와 [원자료](../../measurements/world-hosting/h1.json)에 조건별 입력, 명령과 측정 순서를 기록했다. 작업 전 CLI의 `get guide`, `find guide 네트워크`, `describe guide gameplay/network`, `get api`와 composition·network·domains·worlds·runtime·hosting·persistence 목록을 확인했다. `describe api`로 grant와 제출·조회·진행·관전·해제의 시그니처와 사용 예를 대조했다. 별도 표시가 없는 명령은 종료 코드 0이다. 겹치는 검사와 대조 실험을 회귀 합계에 더하지 않았다.
+
+| 명령 | 결과 |
+| --- | --- |
+| [기존 대조 실험](verification.ko.md#다섯-대조-실험) · `npm run test:network` · `npm run test:world-runtime` · `node --import tsx --test tests/execution-clock.test.ts tests/context-network.test.ts` | 시작과 종료 때 대조 5개, 네트워크 47개, 월드 111개, 시계·컨텍스트 27개 통과. 루프백과 미커밋 Execution 경로를 포함했다. |
+| `npm run test:hosting` · `node --import tsx --test tests/composition-domain.test.ts` · `npm run check` | 호스팅 83 → 85개, 도메인 6개, 타입 검사 통과. 앞 행의 세 회귀 묶음을 합하면 274 → 276개, 실패·건너뜀 0개다. |
+| `node_modules/.bin/tsc -p tsconfig.core.json` · `node --import tsx --test tests/world-hosting-commands.test.ts` | 빌드와 명령 시험 22개 통과. [해제 후 다음 점유자의 순번](../../../tests/world-hosting-commands.test.ts#L551)과 [주소별 거절](../../../tests/world-hosting-commands.test.ts#L583)을 추가했다. |
+| `node --import tsx tests/world-hosting/command-replay.mjs` · `node --import tsx tests/world-hosting/command-history.mjs` | 호스팅 방 512개에서 유실·잘못된 재시도·장애 검증. 이력 17조합과 수신함 공유·교체 검사 통과. 세 대조 구현은 각각 1로 종료하며 오동작을 검출했다. |
+| `node --expose-gc --import tsx tests/world-hosting/command-lifetime.mjs` · `npm run test:hosting:lifetime` | 전용 실험은 기준 1, 수정 0. 각 144개 방, 세 차례 같은 결과였다. 기존 종료·구독 수명 검사도 통과했다. |
+| `node --import tsx tests/world-hosting/command-bench.mjs`와 `--check`, `--final`, `--observe-final` · `node --import tsx tests/world-hosting/command-retry.mjs` | 조건별 결과와 직접 실행 저장본이 일치했다. 6,592개 측정 묶음과 GC 중첩을 포함한 50개 분포의 요약을 독립 재집계했다. |
+| `node --import tsx tests/world-hosting/bench.mjs --check` · `npm run test:hosting:consumer` · `node examples/world-hosting/shop.mjs` | H0 혼합 공개 검출 대조군 64/64, 실제 경로 0/64. 설치본 6개 통과. 예제의 접수 잔액 20, 완료 8,333 µs, 잔액 12, 공급 1건이었다. |
+| `npm run check:public-api` | 현재 워크트리 **1**. 기존 Execution 진입점 1개와 worlds 22개가 미분류였다. `ba97a5de`에 기존 엔진·설정 파일 17개만 반영한 사본에서도 같은 23개가 같은 순서로 나왔다. 최종 커밋 단독 사본은 **0**, 공개 진입점 94개 통과. |
+
+**보고서 재현.** zsh에서 읽기 전용인 `status`를 `life_exit`로 고쳤다. [재현 절차](h1-measurements.ko.md#run)의 세 코드 블록을 실행해 기준과 두 수정본의 동일성, 참조 검사 종료 코드 1·0·0과 측정 프로세스 8개의 표본 수를 다시 확인했다. 별도 재현 표본 2,048개는 원래 비교에 합치지 않았다.
+
+**커밋 단독 재현.** `git archive 3e88635a`에 설치 의존성을 연결해 `npm --prefix packages/compose run prebuild`, 공개 API·타입 검사와 위 회귀를 실행했다. 미커밋 `tests/execution-clock.test.ts`는 제외하고 `node --import tsx --test tests/context-network.test.ts tests/composition-domain.test.ts`로 두 파일을 확인했다. 네트워크 47, 월드 101, 호스팅 85, 컨텍스트·도메인 11로 244개와 설치본 6개가 통과했다. 유실·보관·참조 검사 및 H0 관전 결과는 워크트리와 일치했다. 실제 브라우저 전송과 외부 지급은 이번 수동 월드 검증 대상에 포함하지 않았다.
 
 ## H1-03 Ultra
 
