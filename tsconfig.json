@@ -4,6 +4,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
+      "@everlight/rendering/material": ["./packages/rendering/src/features/material/index.ts"],
       "everlight-engine": ["./packages/engine/src/public.ts"],
       "everlight-engine/world": ["./packages/engine/src/declaration/world.ts"],
       "everlight-engine/runtime": ["./packages/engine/src/declaration/index.ts"],
