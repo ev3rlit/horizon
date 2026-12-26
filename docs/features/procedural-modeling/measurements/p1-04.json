@@ -1,0 +1,124 @@
+{
+  "status": "complete",
+  "tolerance": {
+    "width": 0.00001,
+    "y": 0.00001,
+    "volume": 0.0001
+  },
+  "captures": 186,
+  "edits": 180,
+  "byWidth": {
+    "8": {
+      "edits": 90,
+      "pairs": 45,
+      "reference": {
+        "port": {
+          "width": 8,
+          "y": 2.5,
+          "volume": 209.32266666666666
+        },
+        "starboard": {
+          "width": 8,
+          "y": 2,
+          "volume": 192
+        }
+      },
+      "maxError": {
+        "port": {
+          "width": 0,
+          "y": 0,
+          "volume": 2.842170943040401e-14
+        },
+        "starboard": {
+          "width": 0,
+          "y": 0,
+          "volume": 0
+        }
+      }
+    },
+    "10": {
+      "edits": 90,
+      "pairs": 45,
+      "reference": {
+        "port": {
+          "width": 10,
+          "y": 2.5,
+          "volume": 262.36266666666666
+        },
+        "starboard": {
+          "width": 10,
+          "y": 2,
+          "volume": 240
+        }
+      },
+      "maxError": {
+        "port": {
+          "width": 0,
+          "y": 0,
+          "volume": 5.684341886080802e-14
+        },
+        "starboard": {
+          "width": 0,
+          "y": 0,
+          "volume": 0
+        }
+      }
+    }
+  },
+  "maxPairError": {
+    "width": 0,
+    "y": 0,
+    "volume": 0
+  },
+  "runs": [
+    {
+      "id": "webgl2-1",
+      "edits": 30,
+      "rank29Revision": 25,
+      "recordedMs": 54.738332999999784,
+      "recomputedMs": 54.738332999999784
+    },
+    {
+      "id": "webgpu-1",
+      "edits": 30,
+      "rank29Revision": 20,
+      "recordedMs": 50.02525000000014,
+      "recomputedMs": 50.02525000000014
+    },
+    {
+      "id": "webgl2-2",
+      "edits": 30,
+      "rank29Revision": 5,
+      "recordedMs": 50.127083000000084,
+      "recomputedMs": 50.127083000000084
+    },
+    {
+      "id": "webgpu-2",
+      "edits": 30,
+      "rank29Revision": 27,
+      "recordedMs": 50.859249999999975,
+      "recomputedMs": 50.859249999999975
+    },
+    {
+      "id": "webgl2-3",
+      "edits": 30,
+      "rank29Revision": 3,
+      "recordedMs": 50.90708399999994,
+      "recomputedMs": 50.90708399999994
+    },
+    {
+      "id": "webgpu-3",
+      "edits": 30,
+      "rank29Revision": 15,
+      "recordedMs": 50.03037500000005,
+      "recomputedMs": 50.03037500000005
+    }
+  ],
+  "lastGood": {
+    "id": "webgpu-3",
+    "revision": 30
+  },
+  "firstDifference": null,
+  "build": "1bd9422ebc4b1aa8df82e9dc0a4ba3e773b73b14",
+  "uniqueImages": 31
+}
