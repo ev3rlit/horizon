@@ -2,9 +2,34 @@
 
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
+**[P2 03 Ultra 구현과 검증](progress.ko.md#p2-03-구현-결과)** — 같은 정찰병과 상점의 상태를 [HUD](../../../examples/interface-intent/hud.ts), [CLI](../../../packages/cli/src/interface.ts), [로컬 MCP](../../../scripts/runtime-mcp.mjs)가 읽는다. 주문 응답을 잃어도 세 경로 모두 보유 2개와 비용 대기를 함께 표시한다. 위임받은 도우미가 원래 영수증을 대조하면 8코인이 한 번만 정산된다.
+
+[실제 도구 사용 기록](../../measurements/interface-intent/p2-03/player.json) · [16회 조회와 공개 값 구성 4회](../../measurements/interface-intent/p2-03/repeat.json) · [다음 작업 P2 04A Persistent](prompt.ko.md#p2-04a-persistent)
+
+## 같은 실행에서 직접 확인하기
+
+저장소 루트에서 Node.js 24.18.0으로 실행한다. [로컬 콘솔](../../../scripts/interface-intent/player.mjs)은 다섯 과제를 순서대로 열고 소유자가 지정한 주체로만 도구를 연결한다. 외부 결제나 네트워크 서비스는 사용하지 않는다.
+
+```sh
+npm run build
+npm --prefix packages/cli run build
+node --import tsx scripts/interface-intent/player.mjs
+```
+
+콘솔에 `cli --help` 또는 `mcp list`를 입력한다. `cli get interfaces`에서 `Counter`의 `id`와 `refs`를 찾는다. 아래 예의 `<id>`와 `<ref>`를 실제 값으로 바꾼다. 첫 결과를 확인하고 `next`를 입력하면 도우미가 확인한 뒤 같은 주문을 다시 열 수 있다. `quit`로 종료한다.
+
+```text
+cli inspect interface <id>
+mcp everlight.interface_read {"id":"<id>","ref":"<ref>"}
+```
+
+일반 셸에서 따로 실행한 CLI에는 이 연결이 없다. 같은 실행에서 [화면·CLI·MCP를 함께 검사](../../../tests/interface-channels.mjs)하려면 빌드 뒤 `node --import tsx --test tests/interface-channels.mjs`를 실행한다.
+
+## 구현 기준
+
 **[P2 02 Max · 공개 관측과 주문 인계 계약](p2-contract.ko.md)** — 같은 권한의 HUD·CLI·로컬 MCP가 소유자의 공개 결과를 공유한다. [권한 변경 시 무효화](p2-contract.ko.md#권한-변경-시-무효화)와 [원래 주문을 이어받는 절차](p2-contract.ko.md#원래-주문-인계)를 구현 기준으로 정했다.
 
-[HUD·CLI·로컬 MCP 기대 출력](p2-outputs.ko.md) · [대조용 JSON](p2-expected.json) · [P2-A~D 완료 조건](development.ko.md#p2-표현과-도구) · [설계 검증 기록](progress.ko.md#p2-02-설계-결과) · [다음 작업 P2 03 Ultra](prompt.ko.md#p2-03-ultra)
+[HUD·CLI·로컬 MCP 기대 출력](p2-outputs.ko.md) · [대조용 JSON](p2-expected.json) · [P2-A~D 완료 조건](development.ko.md#p2-표현과-도구) · [설계 검증 기록](progress.ko.md#p2-02-설계-결과)
 
 **[P2 01 Ultra 분석](p2-analysis.ko.md)** — 구매 20ms 뒤 Ada의 관측은 보유량 2, 복제본은 0이다. [HUD·CLI·로컬 MCP에서 확인한 내용과 누락](p2-analysis.ko.md#구매-한-건을-세-경로에서-열기)과 [사용자 전환 후 남는 정보](p2-analysis.ko.md#사용자를-바꾼-뒤-남는-정보)를 확인했다.
 

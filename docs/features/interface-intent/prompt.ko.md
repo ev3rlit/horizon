@@ -2,7 +2,7 @@
 
 [단계별 개발 계획과 완료 시험](development.ko.md) · [제안서 보강본](proposal-v2.ko.md) · [검증 사례](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
-**[P2 02 설계](progress.ko.md#p2-02-설계-결과)를 마쳤다. 다음 블록은 [P2 03 Ultra](#p2-03-ultra)다.** [공개 관측과 주문 인계 계약](p2-contract.ko.md)과 [P2-A~D 완료 조건](development.ko.md#p2-표현과-도구)에 따라 세 매체를 같은 실행에 연결한다. 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
+**[P2 03 구현과 검증](progress.ko.md#p2-03-구현-결과)을 마쳤다. 다음 블록은 [P2 04A Persistent](#p2-04a-persistent)다.** [반복 조회 입력과 구성 횟수](progress.ko.md#p2-04a-인계)를 재현하고 기준을 측정한다. 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
 
 | 기능 범위 | 분석 · Ultra | 결정 · Max | 구현 · Ultra | 기준 측정 · Persistent | 개선 · Persistent | 교차 검증 · Ultra |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -137,7 +137,7 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 03 Ultra 작�
 
 ### P2 04A Persistent
 
-[주체·정책별로 구성 횟수를 세는 순서](development.ko.md#p2-반복-조회-입력) · [측정 규칙](development.ko.md#persistent-완료와-중단)
+[03의 실행 환경과 계측 명령](progress.ko.md#p2-04a-인계) · [기능 대조용 표본](../../measurements/interface-intent/p2-03/repeat.json) · [주체·정책별로 구성 횟수를 세는 순서](development.ko.md#p2-반복-조회-입력) · [측정 규칙](development.ko.md#persistent-완료와-중단)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 규칙과 P2 04A Persistent 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.

@@ -2,7 +2,9 @@
 
 [완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 지시문](prompt.ko.md#첫-구현-03-ultra) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
 
-**[P2 02 설계 통과](#p2-02-설계-결과)** · [관측과 인계](p2-contract.ko.md) · [매체별 기대 출력](p2-outputs.ko.md) · [P2-A~D 완료 조건](development.ko.md#p2-표현과-도구) · [다음 작업 · P2 03 Ultra](prompt.ko.md#p2-03-ultra)
+**[P2 03 구현 통과](#p2-03-구현-결과)** · [에이전트의 판단](#공개-도구-시험에서-내린-판단) · [반복 조회 입력과 구성 횟수](#p2-04a-인계) · [다음 작업 · P2 04A Persistent](prompt.ko.md#p2-04a-persistent)
+
+**[P2 02 설계 통과](#p2-02-설계-결과)** · [관측과 인계](p2-contract.ko.md) · [매체별 기대 출력](p2-outputs.ko.md) · [P2-A~D 완료 조건](development.ko.md#p2-표현과-도구)
 
 [P2 01 분석 통과](#p2-01-분석-결과) · [P2-A~D의 현황과 누락](p2-analysis.ko.md)
 
@@ -439,3 +441,68 @@ macOS 26.2 arm64, Node.js 24.18.0, TypeScript 7.0.2, tsx 4.23.15를 사용했다
 **미실행.** P2 어댑터와 인증 연결, 같은 실행에서의 세 매체 인계·무효화, 실제 접근성 장치 전달, 공개 도구만 쓰는 에이전트의 자율 탐색은 제품 검증이 남았다. [반복 조회 16건에서 구성 4회](development.ko.md#p2-반복-조회-입력)는 목표다. P2의 K·p95·U를 측정하지 않았다.
 
 **다음 블록은 [P2 03 Ultra](prompt.ko.md#p2-03-ultra)다.** 소유자의 공개 관측과 주문 처리, CLI·로컬 MCP 연결, HUD 입력·알림을 구현한다. 한 실행에서 P2-A~D와 기존 회귀를 검증하고 반복 조회의 재현 명령과 구성 횟수를 남긴다.
+
+## P2 03 구현 결과
+
+**2026-12-26 · Ultra · P2-A~D 통과.** 기존 `feat/interface-intent`의 `dc14bb619172`에서 시작해 제품과 시험을 `c6745616`까지 검증했다. [회복과 구매 실행 소유자](../../../examples/interface-intent/live.ts)가 [공개 관측과 권한](../../../packages/engine/src/interface/connection.ts)을 관리한다. [엔진 HUD](../../../examples/interface-intent/hud.ts), [CLI](../../../packages/cli/src/interface.ts), [로컬 MCP](../../../scripts/runtime-mcp.mjs)는 [같은 실행의 연결](../../../scripts/interface-intent/channels.mjs)을 사용한다. [직접 실행 방법](README.md#같은-실행에서-직접-확인하기)
+
+| 시험 | 기대값과 실제 결과 | 판정 |
+| --- | --- | --- |
+| P2-A | [세 경로 통합](../../../tests/interface-channels.mjs)에서 확정 직후와 20·50ms에 공개 관측과 `R1`이 [기대값](p2-expected.json)과 같았다. 지연된 복제본은 0→2, 세 경로의 보유량은 계속 2였다. 요청 1회, 지출 8코인, 지급 출력 `[2]`였다. 응답 유실 시 수량 달성·비용 대기, 도우미의 확인 뒤에만 예약 8→0과 기록 2→3이 관측됐다. [별도 표본](../../../tests/interface-live.test.ts)에서 재고 소진, 선물, 취소·만료, 알림 실패, 후속 거절 64회도 대조했다. | 통과 |
+| P2-B | [권한 교체와 세대 시험](../../../tests/interface-connection.test.ts)에서 Ada→Bo→Ada, 정책 판본을 유지한 축소와 확대, 읽는 중 회수, 중첩 오류, 대상 세대 교체를 재현했다. Bo에게는 재고만 남았다. 화면·기본값·연결에 남은 정보와 두 도구의 응답에서 이전 계좌와 비공개 사유 노출 0건이다. [MCP](../../../tests/interface-mcp.test.mjs)의 일반·읽기 전용 도구 수는 기본 13·6개, Interface 전용 4·2개다. 읽기 전용의 쓰기 세션 생성·정산·사건 확인은 0건이었다. | 통과 |
+| P2-C | [HUD 입력과 접근성](../../../tests/interface-hud.test.ts)에서 799와 800의 표시가 모두 80%였고 판정은 미달→달성이었다. 별도 표본은 첫 누름으로 799→829, 같은 입력의 CLI·MCP 재전달 시 추가 소비 0건이었다. 같은 시각의 두 경고를 3회 전달했다. 첫 키는 ‘위험’·소리·섬광, 둘째 키는 24px ‘Danger’·보조 텍스트를 각 1회 전달했다. 응답 유실·언어·설정 변경으로 인한 재생은 0건이었다. | 통과 |
+| P2-D | 별도 에이전트가 [시험 콘솔](../../../scripts/interface-intent/player.mjs)의 과제와 공개 도움말만으로 대상을 찾아 CLI 15회·MCP 13회를 호출했다. [실제 호출 28건과 소유자 기록 5건](../../measurements/interface-intent/p2-03/player.json)을 대조하고 새 실행에서 재생했다. 시험자가 결과·명령·ID·게임 소스를 미리 주지 않았다. | 통과 |
+
+### 공개 도구 시험에서 내린 판단
+
+에이전트는 물약 1병으로 30포인트를 회복하고 구매 단위가 1~3개임을 확인했다. 기존 주문에서 보유 2개와 미확정 지출을 구별했다. 다음 과제로 넘어갈 때 시험 호스트가 별도의 도우미 연결로 원주문을 확인했고, 에이전트가 같은 참조에서 요청 1회와 8코인 정산을 읽었다. 관전자 구매는 `interface.denied`, 별도 상점의 자원 부족은 `supply.insufficient`로 구별했다. `network.actionRejected`만 공개된 경우 현재 재고가 0이어도 거절 당시의 원인은 알 수 없다고 답했다.
+
+공개 콘솔과 시험자용 기록 채널을 나눴다. [검산 도구](../../../scripts/interface-intent/verify-player.mjs)는 실행 ID·기준·통신 번호만 일관된 별칭으로 바꾸고, 발견 전 ID 사용과 사유 추가·중복 지급을 검출한다. 원자료는 로컬 `artifacts/ii/p203/player.jsonl`에 있다. 보관본의 재생은 첫 탐색의 재현이다. 독립 에이전트가 새로 탐색한 횟수는 한 번이다.
+
+### P2 03 실행 기록
+
+macOS 26.2 arm64, Node.js 24.18.0, TypeScript 7.0.2, tsx 4.23.15를 사용했다. 저장소 루트에서 빌드를 마친 뒤 프로세스 시험을 실행한다. 시험 집합은 일부 겹친다.
+
+```sh
+npm run build
+npm run check:public-api
+npm --prefix packages/cli run check
+npm --prefix packages/cli run build
+npm run test:interface
+node --import tsx --test tests/interface-channels.mjs
+node scripts/interface-intent/verify-player.mjs
+node scripts/interface-intent/verify-player.mjs --replay
+node scripts/interface-intent/verify-examples.mjs
+node --import tsx --test tests/multi-world-interfaces.mjs
+node --import tsx --test --test-concurrency=3 packages/cli/tests/{interface,completion,input,pipeline}.test.ts
+npm test
+```
+
+| 범위 | 결과 |
+| --- | --- |
+| 코어·CLI 타입과 빌드, [공개 API 분류](../declaration-api/public-api.json) | 빌드와 검사 통과. 공개 진입점 94개 일치 |
+| Interface와 실제 프로세스 | `test:interface` 77건, 별도 통합 시험 5건 통과. 실제 호출 기록과 재생 결과가 모두 일치했다. |
+| [지정 회귀 11개 파일](development.ko.md#검증과-인계), 첫 회차 예제와 별도 런타임 | 54건 통과. 두 실행·직접 호출과 저장본 일치. 기존 런타임 도구 통합 1건 통과 |
+| [01의 CLI·표현 회귀 두 명령](#p2-01-실행-기록)과 추가 CLI 검사 | 75건·10건·19건 통과. 시나리오 Intent v1, Network v1, 제작용 도구와 읽기 전용 동작 유지 |
+| `p2-hud.mjs`·`p2-mcp.mjs`·`p2-cli.mjs`를 02 출력과 대조 | HUD와 MCP는 바이트 단위로 일치했다. CLI는 작성용 함수 목록에 `createInterfaceHost`가 추가됐고 나머지 JSON은 같았다. |
+| `node --import tsx --test tests/docs.test.ts tests/start-guide.test.ts tests/interface-{results-crosscheck,measurement,decision}.test.mjs` | 문서·입문 가이드와 기존 측정·판정 검산 16건 통과. 새 링크·앵커 48건과 프롬프트 30개 본문, 고정된 Persistent 기준의 보존을 확인했다. |
+| `npm test` | 최종 2,064건 통과. 실패·취소·건너뜀 0건 |
+
+**최초 차이와 수정.** 관측 실패 복구 시험이 호스트가 발급할 다음 기준의 철자를 가정했다. 실패한 읽기에서도 번호가 바뀔 수 있어 이전 기준 폐기와 실제 구성 횟수를 확인하도록 고쳤다. 계정 정책을 바꾸는 첫 콜백 안에서 다른 연결의 옛 응답을 읽을 수 있던 문제는 콜백 전에 관련 연결 전부의 세대를 올려 막았다. 동일 확정본에서 정산·선물로 판정이 바뀐 경우도 대기 응답을 다시 검사한다. 통합 시험에서는 계좌 조회 거절로 지운 HUD 목록을 다시 읽고 정산하도록 절차를 고쳤다. 빌드와 병행한 최초 실행에서 CLI 응답이 한 번 비었다. 원인은 특정하지 못했으며 빌드 완료 뒤 두 차례 통합 시험은 통과했다.
+
+**확인한 경계.** 인증 주체는 예제 호스트가 로컬 연결에 부여한다. 외부 로그인 서비스는 연결하지 않았다. 실제 엔진 `Screen`과 접근성 수신자를 사용했다. 브라우저·스피커·물리 패드·화면 읽기 프로그램과 사용자 인지는 미실행이다. 이 예제는 별도 공개 요약·추적 저장소를 만들지 않으며 이전 주체의 기록을 새 연결에 싣지 않는다. 외부에서 이미 보관한 출력은 소급해 지우지 않는다.
+
+### P2 04A 인계
+
+`node --import tsx scripts/interface-intent/repeat.mjs --verify`로 [03의 표본](../../measurements/interface-intent/p2-03/repeat.json)을 재현한다. [실행 코드](../../../scripts/interface-intent/repeat.mjs)는 상점 확정본 1과 20,000µs를 유지한다. Ada와 Bo가 번갈아 HUD→CLI→MCP→HUD를 한 번씩 돌고 정책을 바꾼 뒤 같은 순서를 반복한다. Ada는 재고만 남기고 Bo는 같은 허용 목록의 판본만 올린다.
+
+| 범위 | 요청 | 공개 값 구성 | 초과 구성 |
+| --- | ---: | ---: | ---: |
+| Ada 0판 | 4 | 1 | 0 |
+| Bo 0판 | 4 | 1 | 0 |
+| Ada 1판 | 4 | 1 | 0 |
+| Bo 1판 | 4 | 1 | 0 |
+
+최종 빌드에서 저장한 표본의 결과와 다시 일치했다. 16건 모두 요청 권한을 검사했다. 1·2·9·10번째에만 값을 구성했다. HUD 프레임 8개·CLI 응답 4개·MCP 응답 4개가 생성됐다. MCP의 텍스트와 구조화 결과는 한 요청의 두 표현이다. 계측은 실제 소유자가 공개 값을 구성한 곳에서 하며, 복사와 직렬화를 구성 횟수에 넣지 않는다.
+
+**다음 블록은 [P2 04A Persistent](prompt.ko.md#p2-04a-persistent)다.** 이번 결과는 기능 표본이다. [기준 한 세트](development.ko.md#persistent-완료와-중단)의 K·p95·상한 U는 미측정이다. 04A에서 연결 준비와 표본 초기화를 구분하고 첫 조회부터 마지막 응답까지의 시간과 정책 변경 비용을 보존한다.
