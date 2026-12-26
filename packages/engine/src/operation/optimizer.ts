@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { sameData } from '../declarations.js'
 import type { Aggregate, Metric, Value } from '../composition/record-language.js'
 import { isNode, mapChildren } from '../composition/record-tree.js'
+import type { Sequence } from '../composition/record-plan.js'
 import type { SourcePath } from '../result.js'
 import type { Normal } from './normal.js'
 import type { Inputs } from './plan.js'
@@ -21,6 +22,7 @@ export type Inspection = {
   project?: boolean
   combine?: boolean
   multi?: boolean
+  sequences?: boolean | Partial<Record<Sequence['kind'] | 'every', boolean>>
   report?: (decision: Decision) => void
 }
 

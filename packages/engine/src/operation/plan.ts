@@ -15,6 +15,7 @@ import type { Ports } from '../composition/record-plan.js'
 import { linkQuery } from '../composition/record-query.js'
 import { normalize, type Declaration, type Document } from './normal.js'
 import { analyzeMeasures, analyzePrefix, diagnostics, type Inspection } from './optimizer.js'
+import { analyzeSequence } from './sequence.js'
 import { selectColumns } from './projection.js'
 import { openSession, type Context, type Session } from './session.js'
 
@@ -175,6 +176,29 @@ function link<T, I extends Inputs>(
   const projection = selectColumns(normal, schemas)
   options[diagnostics]?.report?.(freeze(projection.decision))
   const projected = host || options[diagnostics]?.project === false ? undefined : projection.candidate
+  const candidate = !host && analyzeSequence(ir.value, schemas)
+  const inspect = options[diagnostics]
+  inspect?.report?.(
+    freeze({
+      rule: 'sequence',
+      reason: candidate ? candidate.kind : 'unsupported',
+      paths: [],
+      columns: [],
+    }),
+  )
+  const switches = inspect?.sequences
+  if (
+    candidate &&
+    fuse &&
+    (typeof switches === 'object' ? switches[candidate.kind] : switches) !== false
+  ) {
+    const visit = inspect?.visit
+    const strategy =
+      candidate.kind === 'every'
+        ? { prefix: { ...candidate.prefix, visit } }
+        : { sequence: { ...candidate, visit } }
+    main = linkQuery(ir, ports, { ...common, fuse, fold, ...strategy })
+  }
   const physical = combined ?? projected ?? ir.value
   if (combined || projected) main = linkQuery({ value: physical }, ports, { ...common, fuse, fold })
   const indexes = new Map<string, ReturnType<typeof prepareIndex>>()

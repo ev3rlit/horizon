@@ -26,3 +26,8 @@
 `fields`는 이름이 고정되고 `valueFor`는 한 번에 한 값을 찾는다. `groupBy`와 `reduce`로도 입력 문자열을 새 속성 이름으로 바꿀 수 없어 공통 기본 연산 `collection.fromEntries` 하나를 추가했다. `keyBy`는 `map`에서 만든 키·값 레코드를 이 연산으로 묶는다. [사전 테스트](../../../../tests/operation-keyed.test.ts)에서 마지막 행 우선, 삭제·재삽입, 잘못된 키와 거부, 두 월드, 직렬화·조회 및 자체 속성을 확인했다.
 
 저장 문서 외피는 version 1을 유지한다. 새 구문은 `{ fromEntries: ... }`로 구분하여 같은 이름의 기존 호스트 호출과 충돌하지 않는다. `31c3b7b8`의 판독기에 새 문서를 전달했을 때 실행 전 `schema.invalid`로 거부했다. 이 기능의 문서는 v3 지원 판독기가 필요하다. 기존 문서는 새 판독기에 그대로 입력한다. 타입 검사와 관련 검사 114개가 통과했다.
+## M6 · 반복 순회와 중간값
+
+[실측](measurements.ko.md)과 [차등 검사](../../../../tests/operation-sequences.test.ts)에 따라 최상위 식에서 `every`, `partition`, `zip`, `chunk`, `intersection`, `difference`를 최적화한다. 원래 식을 먼저 링크하고 일치하는 부분만 바꾼다. 외부 포트와 수정된 다른 식은 원래 경로를 따른다. 내부 `sequences: false` 또는 `sequences: { zip: false }`로 대조할 수 있다. 공개 `optimize.fuse: false`도 이 여섯 경로를 끈다.
+
+누락된 판정이나 원소, 출력 필드 순서 변경, 400만 건 범위 한도, 150회 변경의 값과 통지까지 검사했다. 타입과 관련 검사 121개가 통과했다. 필터 이동 및 상위 K개 선택은 실험에 남겼다.

@@ -49,6 +49,9 @@ function field(x: unknown, k: unknown) {
 }
 // One range cannot allocate more rows than an input may contain.
 const maxRange = 4_000_000
+function checkRange(size: number) {
+  if (size > maxRange) throw Error('Range is too long')
+}
 const binary = (fn: (a: number, b: number) => number | boolean) => (x: unknown, y: unknown) =>
   fn(number(x), number(y))
 const operations: Record<string, (...args: unknown[]) => unknown> = {
@@ -68,7 +71,7 @@ const operations: Record<string, (...args: unknown[]) => unknown> = {
     if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to)) throw Error('Expected integer bounds')
     const start = from as number,
       size = Math.max(0, (to as number) - start)
-    if (size > maxRange) throw Error('Range is too long')
+    checkRange(size)
     return Array.from({ length: size }, (_, i) => start + i)
   },
   eq: (x, y) => x === y,
@@ -107,7 +110,16 @@ const named = <T>(table: Record<string, T>, key: string): T => {
   return table[key]
 }
 
+export type Sequence = { consumer: Value } & (
+  | { kind: 'chunk'; size: number }
+  | { kind: 'zip' }
+  | { kind: 'partition'; tagged: Extract<Value, { select: string }>; predicate: Value }
+  | { kind: 'intersection' | 'difference'; left: Value; right: Value }
+)
+
 export type RecordOptions = {
+  /** Exact bound expression verified by the operation compiler. */
+  sequence?: Sequence & { visit?: (stage: string) => void }
   /** A verified, total pipeline ending at this exact consumer. */
   prefix?: { consumer: Value; source: Value; count: number; visit?: (stage: string) => void }
   /** Combine pure row steps with the aggregate that consumes them. */
@@ -317,6 +329,69 @@ export function compileRecords(
     }
   }
   function build(node: Exclude<Value, Scalar>, scope: Scope): Eval {
+    const sequence = options.sequence
+    if (sequence && node === sequence.consumer) {
+      if (sequence.kind === 'partition') {
+        const inner = new Map(scope)
+        const slot = rowSlot(inner, sequence.tagged)
+        const source = expr(sequence.tagged.from, scope)
+        const test = expr(sequence.predicate, inner)
+        return (f) => {
+          const passed: unknown[] = [],
+            failed: unknown[] = []
+          for (const item of list(source(f))) {
+            f.locals[slot] = item
+            sequence.visit?.('partition')
+            const pass = test(f)
+            // The expanded facet looks up both fields. Replay it to locate
+            // missing values in the original branch and row order.
+            if (pass === undefined || item === undefined) throw Error('Missing partition field')
+            const target = pass ? passed : failed
+            target.push(item)
+          }
+          return { passed, failed }
+        }
+      }
+      if (sequence.kind === 'intersection' || sequence.kind === 'difference') {
+        const left = expr(sequence.left, scope),
+          right = expr(sequence.right, scope)
+        return (f) => {
+          const rows = list(left(f)),
+            keys = new Set(list(right(f)))
+          return rows.filter((row) => keys.has(row) === (sequence.kind === 'intersection'))
+        }
+      }
+      if ('let' in node && sequence.kind === 'zip') {
+        const source = expr(node.value, scope)
+        return (f) => {
+          const [a, b] = list(source(f)),
+            left = list(a),
+            right = list(b)
+          const size = Math.min(left.length, right.length)
+          checkRange(size)
+          const pairs: unknown[][] = []
+          for (let i = 0; i < size; i++)
+            pairs.push([operations.lookup(left, i), operations.lookup(right, i)])
+          return pairs
+        }
+      }
+      if ('let' in node && sequence.kind === 'chunk') {
+        const source = expr(node.value, scope),
+          size = sequence.size
+        return (f) => {
+          const rows = list(source(f))
+          checkRange(Math.ceil(rows.length / size))
+          checkRange(Math.min(size, rows.length))
+          const groups: unknown[][] = []
+          for (let i = 0; i < rows.length; i += size) {
+            const group = rows.slice(i, i + size)
+            if (group.includes(undefined)) throw Error('Missing item')
+            groups.push(group)
+          }
+          return groups
+        }
+      }
+    }
     const prefix = options.prefix
     if (prefix && node === prefix.consumer) {
       const source = stream(prefix.source, scope)
