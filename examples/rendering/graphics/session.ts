@@ -1,0 +1,106 @@
+import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { appendFileSync, existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'
+import { cpus, release, totalmem } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { withGpuPage, type Page } from '../../../packages/rendering/tools/gpu-page'
+import type { Calls } from './page'
+import { bounded, limits } from './guard'
+import { folder } from './freeze'
+import type { Api, Height } from './route'
+
+const entry = fileURLToPath(new URL('./page.ts', import.meta.url))
+const stop = join(folder, 'STOP.json')
+function channel(page: Page) {
+  let error: Error | undefined
+  const fail = (message: string) => (error ??= Error(message))
+  page.on('crash', () => fail('Page crashed'))
+  page.on('pageerror', (e) => fail(e.message))
+  page.on('console', (m) => {
+    if (['error', 'warning'].includes(m.type()) && !/GPU stall due to ReadPixels/.test(m.text()))
+      fail(m.text())
+  })
+  return async function call<K extends keyof Calls>(
+    name: K,
+    arg?: Parameters<Calls[K]>[0],
+    ms: number = limits.frame,
+  ): Promise<Awaited<ReturnType<Calls[K]>>> {
+    if (error) throw error
+    const expression =
+      'globalThis.graphics(' + JSON.stringify(name) + ',' + JSON.stringify(arg ?? null) + ')'
+    const result = await bounded(
+      name,
+      () => page.evaluate<Awaited<ReturnType<Calls[K]>>>(expression),
+      ms,
+    )
+    if (error) throw error
+    return result
+  }
+}
+export type Channel = ReturnType<typeof channel>
+
+export type Config = { api: Api; height: Height; path: string; input: string }
+export async function session<T>(
+  config: Config,
+  work: (call: Channel, record: (data: unknown) => void) => Promise<T>,
+) {
+  const { api, height, path, input } = config
+  const width = (height * 16) / 9
+  const dir = dirname(path)
+  mkdirSync(dir, { recursive: true })
+  if (existsSync(stop)) throw Error('Previous hardware fault. Examine ' + stop)
+  if (existsSync(path)) throw Error('Already recorded ' + path)
+  const id = randomUUID()
+  const temp = path + '.' + id + '.partial'
+  const start = {
+    id,
+    api,
+    input,
+    width,
+    height,
+    started: new Date().toISOString(),
+    head: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+    cpu: cpus()[0].model,
+    os: release(),
+    bytes: totalmem(),
+    node: process.version,
+  }
+  writeFileSync(temp, JSON.stringify(start) + '\n', { flag: 'wx' })
+  function record(data: unknown) {
+    appendFileSync(temp, JSON.stringify(data) + '\n')
+  }
+  try {
+    const result = await withGpuPage(
+      entry,
+      async (page, { browser }) => {
+        const call = channel(page)
+        const gpu = await call('open', api, limits.small)
+        record({ browser: browser.version(), gpu })
+        if (gpu.viewport[0] !== width || gpu.viewport[1] !== height) throw Error('Viewport mismatch')
+        const data = await work(call, record)
+        const stats = await call('finish')
+        record({ stats })
+        return { ...start, browser: browser.version(), gpu, stats, data }
+      },
+      { gpu: 'profile', viewport: { width, height } },
+    )
+    writeFileSync(temp, JSON.stringify(result) + '\n')
+    renameSync(temp, path)
+    return result
+  } catch (reason) {
+    const error =
+      reason instanceof Error
+        ? (reason.stack ?? reason.message) + ' ' + String(reason.cause ?? '')
+        : String(reason)
+    const failure = { id, path: temp, error, stopped: new Date().toISOString() }
+    record(failure)
+    if (
+      /timed out|timeout|device[ ._-]?lost|context (?:was )?lost|crash|target .*closed|gpu hang|unresponsive|reset by|terminated unexpectedly/i.test(
+        error,
+      )
+    )
+      writeFileSync(stop, JSON.stringify(failure, null, 2), { flag: 'wx' })
+    throw reason
+  }
+}

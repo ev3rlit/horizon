@@ -99,12 +99,19 @@ export function meter(device: Hardware) {
   let submissions: number[] = []
   let rejected = 0
   let upload = 0
+  let armed = false
   device.begin = (id) => {
     const encoder = begin.call(device, id)
+    if (!armed) return encoder
     const submit = encoder.submit
+    if (!submissions.length) query?.start()
     encoder.submit = () => {
-      submit.call(encoder)
-      submissions.push(id)
+      try {
+        submit.call(encoder)
+        submissions.push(id)
+      } finally {
+        query?.stop()
+      }
     }
     return encoder
   }
@@ -124,16 +131,10 @@ export function meter(device: Hardware) {
       rejected = device.language === 'wgsl' ? device.statistics.rejectedTimings : 0
       submissions = []
       upload = 0
-    },
-    draw(render: () => void) {
-      query?.start()
-      try {
-        render()
-      } finally {
-        query?.stop()
-      }
+      armed = true
     },
     async finish(wall: number) {
+      armed = false
       const current = device.timing()
       const result = query
         ? await query.read(submissions, wall)
