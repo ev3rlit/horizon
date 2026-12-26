@@ -11,7 +11,8 @@ export type HitPass = Pick<RasterPass, 'id' | 'program' | 'reads' | 'uniforms' |
   }>
 
 /** Add a full-screen analytic opaque surface to the common reversed depth and G-buffer.
- * The fragment must discard misses and emit frag_depth, albedo, normal, material and unjittered motion. */
+ * The fragment must discard misses and emit frag_depth, albedo, normal, material and unjittered motion.
+ * checkFrame inspects the linked fragment outputs, including declarations from imported modules. */
 export function opaqueHit({
   id,
   passId,

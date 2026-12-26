@@ -5,6 +5,7 @@ import { parseDocument } from '../../ir/document'
 import { fail } from '../../ir/fault'
 import { validateSourceContracts } from '../../ir/semantics'
 import type { Capabilities, Document, Plan, PlannedPass } from '../../ir/types'
+import { suppliesDepth } from '../../shader/link'
 import { frameTextures, gbufferWrites } from './resources'
 import { validateCasterLayers } from '../shadow/layers'
 import { terrainSettings } from '../terrain/window'
@@ -37,7 +38,8 @@ export function validateFramePlan(plan: Plan): void {
   }
   const reject = (row: PlannedPass, message: string): never =>
     fail('frameSurface', ['passes', row.pass.id], message, { feature: row.feature, pass: row.pass.id })
-  const tested = new Set<string>()
+  const prepasses = new Set<string>()
+  const unmatched = new Map<string, PlannedPass>()
   let writers = 0
   for (const row of plan.passes) {
     const { pass, writes } = row
@@ -51,11 +53,15 @@ export function validateFramePlan(plan: Plan): void {
         (depth.compare && depth.compare !== 'greater-equal' && depth.compare !== 'greater')
       )
         reject(row, 'Opaque depth must start at zero and keep the nearest hit.')
-      tested.add(row.feature)
+      if (!surface.length) {
+        prepasses.add(row.feature)
+        unmatched.set(row.feature, row)
+      }
     }
     if (!surface.length) continue
-    if (!depth || (depth.write === false && (depth.compare !== 'equal' || !tested.has(row.feature))))
+    if (!depth || (depth.write === false && (depth.compare !== 'equal' || !prepasses.has(row.feature))))
       reject(row, 'Each surface must write scene.depth or test against its depth prepass.')
+    if (depth?.write === false) unmatched.delete(row.feature)
     if (
       writes.length !== channels.length ||
       surface.length !== channels.length ||
@@ -74,17 +80,14 @@ export function validateFramePlan(plan: Plan): void {
       ['scene.color'],
       'A deferred frame needs both opaque surfaces and linear lighting.',
     )
-  for (const row of plan.passes) {
-    if (
-      row.depth?.to?.resource === 'scene.depth' &&
-      !plan.passes.some(
-        (p) =>
-          p.feature === row.feature &&
-          p.writes.some((w) => w.write.stage === 'opaque' && w.write.resource === 'gbuffer.albedo'),
+  for (const row of unmatched.values())
+    reject(row, 'A depth prepass needs a later equal-depth opaque draw in the same feature.')
+  for (const row of plan.passes)
+    if (row.depth?.to?.resource === 'scene.depth' && !suppliesDepth(row, plan))
+      reject(
+        row,
+        'A fullscreen surface using the generated vertex must return @builtin(frag_depth) as f32.',
       )
-    )
-      reject(row, 'A depth-only producer needs a matching opaque surface in the same feature.')
-  }
   const stage = (resource: string, name: string) => {
     const matching = plan.passes.filter((row) =>
       row.writes.some((w) => w.write.resource === resource && w.write.stage === name),

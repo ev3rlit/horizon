@@ -192,6 +192,22 @@ export const linkProgramResult = (
 ): Result<LinkedProgram> =>
   attempt(() => linkProgram(planned, programIndex, plan, target), 'compile', 'render.link')
 
+/** The generated fullscreen triangle sits at depth zero. A draw that needs its own depth
+ * must either supply vertex positions or emit an actual scalar depth from its fragment. */
+export function suppliesDepth(planned: PlannedPass, plan: Plan): boolean {
+  const { pass } = planned
+  if (pass.type !== 'raster' || pass.draw.kind !== 'fullscreen') return true
+  const path = locate(plan, 'passes', pass.id)
+  const target = plan.capabilities.backend === 'webgl2' ? 'glsl' : 'wgsl'
+  return planned.programs.every(({ material }) => {
+    const linked = assemble(planned, pass.program, material, plan, path, target)
+    if (!linked.generated.has('vertex')) return true
+    if (!linked.entries.some(({ stage }) => stage === 'fragment')) return false
+    const depths = ioOf(linked, 'fragment').outputs.filter(({ builtin }) => builtin === 'frag_depth')
+    return depths.length === 1 && show(depths[0].type) === 'f32'
+  })
+}
+
 function assemble(
   planned: PlannedPass,
   program: Program,

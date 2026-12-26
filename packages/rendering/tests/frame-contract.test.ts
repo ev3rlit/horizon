@@ -2,7 +2,15 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { z } from 'zod'
 import { defineCall, library } from '../src/engine'
-import { compileSource, feature, render, pass, read, type Document } from '../src/index'
+import {
+  compileSource,
+  feature,
+  module as shaderModule,
+  render,
+  pass,
+  read,
+  type Document,
+} from '../src/index'
 import { sceneData } from '../src/host'
 import {
   checkFrame,
@@ -37,11 +45,11 @@ const program = {
     let p = frame_ray(in.uv) * 5.0;
     let z = dot(p,view.forward);
     if (z < view.near) { discard; }
-    let move = frame_motion((view.stableViewProjection * vec4f(p,1.0)).xyw,
+    let movement = frame_motion((view.stableViewProjection * vec4f(p,1.0)).xyw,
                             (view.previousViewProjection * vec4f(p,1.0)).xyw);
     return Hit(view.near/z,vec4f(0.3,0.4,0.5,1.0),
       gbuffer_pack_normal(vec3f(0.0,1.0,0.0),0.6,0.0),
-      gbuffer_pack_material(MODEL_STANDARD,0.0,0.0,move.z),vec4f(move.xy,0.0,0.0));
+      gbuffer_pack_material(MODEL_STANDARD,0.0,0.0,movement.z),vec4f(movement.xy,0.0,0.0));
   }`,
 }
 const analytic = { id: 'shape', passId: 'shape.hit', description: 'Test shell', program }
@@ -131,3 +139,97 @@ test('Opaque hit rejects reading any reserved attachment', () => {
     fault(() => opaqueHit({ ...analytic, reads: [read(id)] }), 'surfaceFeedback')
   }
 })
+
+for (const compute of [true, false])
+  test('Only a real depth output or vertex can own an opaque pixel, compute ' + compute, () => {
+    const device = createRecordingDevice({ compute })
+    try {
+      const caps = device.capabilities
+      const colors =
+        '@fragment fn fragment() -> Out {return Out(vec4f(1.0),vec4f(1.0),vec4f(1.0),vec4f(0.0));}'
+      const noDepth = render.define(
+        'missing',
+        base,
+        opaqueHit({
+          ...analytic,
+          program: {
+            code: 'struct Unused { @builtin(frag_depth) value: f32 }\n' + colors,
+          },
+        }),
+      )
+      const missing = checkFrame(noDepth, caps)
+      assert.ok(!missing.ok && missing.error.code === 'render.frameSurface')
+      const { source, registry } = sourceOf(noDepth)
+      const compiled = compileSource(source, registry, caps)
+      assert.ok(!compiled.ok && compiled.error.code === 'render.frameSurface')
+      assert.deepEqual(compiled.error.path, ['program', 'compose', 0, 'options'])
+
+      // The hit struct may be declared by any module visible to this pass.
+      const start = program.code.indexOf('@fragment')
+      const imported = render.define(
+        'imported',
+        base,
+        feature(
+          'shape.library',
+          { category: 'geometry', description: 'Shared output type' },
+          shaderModule('shape.outputs', {
+            description: 'Depth and four attachments',
+            code: program.code.slice(0, start),
+          }),
+        ),
+        opaqueHit({
+          ...analytic,
+          program: { uses: [...program.uses, 'shape.outputs'], code: program.code.slice(start) },
+        }),
+      )
+      const linked = checkFrame(imported, caps)
+      assert.ok(linked.ok, JSON.stringify(!linked.ok && linked.error))
+
+      const mesh = render.define(
+        'positions',
+        base,
+        feature(
+          'positions.draw',
+          { category: 'geometry', description: 'Vertex depth' },
+          pass.raster('positions.hit', {
+            writes: gbufferWrites(),
+            depth: { resource: 'scene.depth', stage: 'opaque', clear: 0 },
+            program: {
+              code:
+                `@vertex fn vertex(@builtin(vertex_index) i:u32) -> @builtin(position) vec4f {
+          let p=vec2f(f32(i & 2u),f32((i << 1u) & 2u));
+          return vec4f(p*2.0-1.0,0.5,1.0);
+        }` + colors,
+            },
+          }),
+        ),
+      )
+      const vertex = checkFrame(mesh, caps)
+      assert.ok(vertex.ok, JSON.stringify(!vertex.ok && vertex.error))
+
+      const orphan = render.define(
+        'orphan',
+        base,
+        feature(
+          'shape',
+          { category: 'geometry', description: 'Extra depth' },
+          pass.raster('shape.hit', {
+            program,
+            depth: { resource: 'scene.depth', stage: 'opaque', clear: 0 },
+            writes: gbufferWrites(),
+          }),
+          pass.raster('shape.extra', {
+            depth: { resource: 'scene.depth', stage: 'opaque', clear: 0 },
+            program: {
+              code: '@fragment fn fragment(in:Screen) -> @builtin(frag_depth) f32 {return 1.0;}',
+            },
+          }),
+        ),
+      )
+      const unpaired = checkFrame(orphan, caps)
+      assert.ok(!unpaired.ok && unpaired.error.code === 'render.frameSurface')
+      assert.deepEqual(unpaired.error.path, ['passes', 'shape.extra'])
+    } finally {
+      device.dispose()
+    }
+  })
