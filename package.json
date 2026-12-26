@@ -257,6 +257,10 @@
       "types": "./dist/core/domains/index.d.ts",
       "import": "./dist/core/domains/index.js"
     },
+    "./interface": {
+      "types": "./dist/core/interface/index.d.ts",
+      "import": "./dist/core/interface/index.js"
+    },
     "./intent": {
       "types": "./dist/core/intent/index.d.ts",
       "import": "./dist/core/intent/index.js"

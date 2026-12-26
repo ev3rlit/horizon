@@ -2330,6 +2330,25 @@
       "compileMotionResult"
     ]
   },
+  "everlight-engine/interface": {
+    "type": [
+      "ActionSpec", "ApprovalHost", "ApprovalPolicy", "ApprovalRecord", "GoalMode", "GoalSample",
+      "IntentArguments", "InterfaceAccess", "InterfaceDefinition", "InterfaceOwner", "InterfacePlan",
+      "InterfaceSession", "InterfaceSnapshot", "PlanBinding", "Verdict"
+    ],
+    "schema": ["interfaceSchema", "planBindingSchema"],
+    "declare": ["editIntentArguments"],
+    "compile": ["compileInterface"],
+    "host": [
+      "createApprovalHost",
+      "ApprovalHost.approve", "ApprovalHost.cancel", "ApprovalHost.commit", "ApprovalHost.read",
+      "ApprovalHost.revoke", "ApprovalHost.settle", "ApprovalHost.submit", "ApprovalPolicy.inspect",
+      "InterfaceOwner.access", "InterfaceOwner.act", "InterfaceOwner.condition", "InterfaceOwner.read",
+      "InterfaceOwner.stamp", "InterfacePlan.open", "InterfaceSession.close", "InterfaceSession.invoke",
+      "InterfaceSession.observe", "InterfaceSession.refresh", "InterfaceSession.stats", "InterfaceSession.subscribe"
+    ],
+    "analyze": ["combineVerdicts", "judgeGoal"]
+  },
   "everlight-engine/intent": {
     "type": ["Budget", "Choice", "Edit", "Goal", "Intent", "Scalar", "Slot"],
     "declare": ["editScenario", "expectIssue", "expectOutput", "expectValue", "intent", "vary"],
