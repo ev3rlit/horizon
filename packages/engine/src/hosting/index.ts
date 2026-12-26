@@ -13,7 +13,6 @@ import {
   asIssue,
   attempt,
   EngineFault,
-  err,
   issue,
   type EngineIssue,
   type Result,
@@ -178,11 +177,16 @@ function bind<T>(
   return Object.freeze({
     ...(play && { commands: play.commands }),
     watch(seat: string, peer: string) {
-      if (play && !play.matches(seat, peer))
-        return err(issue('hosting.authority', { kind: 'rejection' }))
+      if (current && play) {
+        const allowed = play.authorizeView(seat, peer)
+        if (!allowed.ok) return allowed
+      }
       return seats.watch(seat, peer)
     },
-    revoke: play?.revoke ?? seats.revoke,
+    revoke(seat: string) {
+      if (current && play) play.revoke(seat)
+      else seats.revoke(seat)
+    },
     count: seats.count,
     close: () =>
       attempt(() => {

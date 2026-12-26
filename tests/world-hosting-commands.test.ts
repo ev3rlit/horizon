@@ -376,6 +376,36 @@ test('H1-C: a replacement on the same seat and peer has no access to the former 
   denied(host.history(id), 'hosting.authority')
 })
 
+test('H1-C: rejecting a malformed replacement preserves the queued order and its seat', (t) => {
+  const { room, ada, host, step, state } = shop(t)
+  const viewer = take(room.watch('left', 'Ada'))
+  const q = buy(ada)
+  take(ada.exchange(q))
+  denied(host.join('left', ''), 'hosting.authority')
+  assert.equal(take(ada.exchange(q)).kind, 'accepted')
+  step()
+  assert.deepEqual(state(), [6, 12, 2])
+  assert.equal(take(viewer.poll()).point.steps, 1)
+})
+
+test('H1-C: reentrant seat changes cannot disconnect viewers during output delivery', (t) => {
+  const { room, ada, step, live, world } = shop(t)
+  const viewer = take(room.watch('left', 'Ada'))
+  const other = take(room.watch('right', 'Bo'))
+  const changes: Result<unknown>[] = []
+  live.subscribe(world, () => {
+    changes.push(room.watch('left', 'Ada'))
+    room.revoke('right')
+  })
+  take(ada.exchange(buy(ada)))
+  step()
+  denied(changes[0], 'hosting.busy')
+  assert.equal(room.count(), 2)
+  assert.equal(take(viewer.poll()).point.steps, 1)
+  assert.equal(take(other.poll()).point.steps, 1)
+  assert.ok(live.diagnostics().some((problem) => problem.cause?.code === 'hosting.busy'))
+})
+
 test('H1-C: graceful drain only marks cancellations until the owner steps', (t) => {
   const { host, ada, pending, step, outputs } = shop(t)
   const q = buy(ada)

@@ -208,9 +208,8 @@ export function commandRoom<T>(
         current()
         if (halted) deny('hosting.halted')
         if (draining) deny('hosting.closed')
-        if (!id.safeParse(seat).success) deny('hosting.authority')
+        if (!id.safeParse(seat).success || !id.safeParse(peer).success) deny('hosting.authority')
         retire(seat)
-        if (!id.safeParse(peer).success) deny('hosting.authority')
         const participantId = session + '-' + ++next
         const scope = Object.freeze({ ...address, session, participantId })
         const player: Participant = {
@@ -245,12 +244,17 @@ export function commandRoom<T>(
 
   return {
     commands: Object.freeze(commands),
-    matches(seat: string, peer: string) {
-      const player = seats.get(seat)
-      return !player || player.peer === peer
+    authorizeView(seat: string, peer: string) {
+      // audience.watch withdraws the previous view before binding its replacement.
+      // Reject re-entry before touching any slot, even a spectator-only one.
+      return attempt(() => {
+        current()
+        if (halted) deny('hosting.unavailable')
+        const player = seats.get(seat)
+        if (player && player.peer !== peer) deny('hosting.authority')
+      })
     },
     revoke(seat: string) {
-      if (!seats.has(seat)) return revokeView(seat)
       current()
       retire(seat)
     },
