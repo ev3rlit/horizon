@@ -17,7 +17,7 @@ function applied(step: number): CommandFinal {
     inputUs: (step - 1) * 100_000,
   }
 }
-const pass = () => {}
+const pass = () => ({ order: 1 })
 const unexpected = () => assert.fail('must not reach validation or enqueue')
 const reject = (code: string) => () => {
   throw new EngineFault(issue(code, { kind: 'rejection' }))

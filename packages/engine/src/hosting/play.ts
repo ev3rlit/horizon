@@ -196,6 +196,13 @@ export function commandRoom<T>(
   }
 
   const commands: CommandHost = {
+    inspect: (participantId) =>
+      attempt(() => {
+        current()
+        const player = participants.get(participantId)
+        if (!player) deny('hosting.authority')
+        return player.ledger.inspect()
+      }),
     join: (seat, peer) =>
       attempt(() => {
         current()

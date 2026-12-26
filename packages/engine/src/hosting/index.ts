@@ -44,6 +44,7 @@ export type {
   CommandHost,
   CommandLookup,
   CommandOutcome,
+  CommandProgress,
   CommandReply,
   CommandRequest,
   CommandScope,

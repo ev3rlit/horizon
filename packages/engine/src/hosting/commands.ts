@@ -60,7 +60,16 @@ export interface CommandConnection {
   close(): void
 }
 
+export type CommandProgress = Readonly<{
+  acceptedThrough: number
+  finalizedThrough: number
+  halted: boolean
+  retained: readonly Readonly<{ sequence: number; step: number; order: number }>[]
+}>
+
 export interface CommandHost {
+  /** Inspect one participant's retained FIFO positions on the trusted host, without exposing payloads. */
+  inspect(participantId: string): Result<CommandProgress>
   /** Assign an authenticated peer a fresh participant ID, retiring the previous occupant first. */
   join(seat: string, peer: string): Result<CommandConnection>
   /** Renew the active participant's connection after independently verifying their identity. */

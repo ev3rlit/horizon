@@ -5,6 +5,7 @@ import type { CommandFinal, CommandOutcome, CommandRequest } from './commands.js
 
 type Entry = {
   request: CommandRequest
+  order: number
   outcome: Extract<CommandOutcome, { kind: 'accepted' | 'final' }>
 }
 
@@ -22,6 +23,19 @@ export class CommandLedger {
 
   constructor(private readonly history: number) {}
 
+  inspect() {
+    return freeze({
+      acceptedThrough: this.accepted,
+      finalizedThrough: this.finalized,
+      halted: this.halted,
+      retained: Array.from(this.entries, ([sequence, entry]) => ({
+        sequence,
+        step: entry.outcome.step,
+        order: entry.order,
+      })),
+    })
+  }
+
   lookup(request: CommandRequest): CommandOutcome {
     const { sequence } = request
     if (sequence > this.accepted) return notAccepted
@@ -36,7 +50,7 @@ export class CommandLedger {
     request: CommandRequest,
     step: number,
     validate: () => void,
-    enqueue: () => void,
+    enqueue: () => { order: number },
   ): CommandOutcome {
     if (this.halted) deny('hosting.halted')
     const previous = this.lookup(request)
@@ -49,8 +63,8 @@ export class CommandLedger {
     // The synchronous world enqueue may still reject. It cannot execute an
     // input or notify observers, so only a successful append consumes a number.
     const outcome = Object.freeze({ kind: 'accepted', step })
-    enqueue()
-    this.entries.set(request.sequence, { request, outcome })
+    const { order } = enqueue()
+    this.entries.set(request.sequence, { request, order, outcome })
     this.accepted = request.sequence
     return outcome
   }

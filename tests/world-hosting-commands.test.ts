@@ -204,6 +204,41 @@ test('H1-B: reject before allocating, compare immutable originals before new arg
   assert.deepEqual(state(), [5, 8, 3])
 })
 
+test('H1-B: host diagnostics retain the mixed FIFO slots without exposing purchase data', (t) => {
+  const { host, ada, live, world, step, outputs, state } = shop(t, { history: 2 })
+  const inspect = () => take(host.inspect(ada.scope.participantId))
+  live.post(world, 'purchaseItem', 1, live.entity(world, 'Counter'))
+  take(ada.exchange(buy(ada)))
+  take(ada.exchange(buy(ada)))
+  take(ada.exchange(buy(ada, 2)))
+  const pending = inspect()
+  assert.deepEqual(pending, {
+    acceptedThrough: 2,
+    finalizedThrough: 0,
+    halted: false,
+    retained: [
+      { sequence: 1, step: 1, order: 2 },
+      { sequence: 2, step: 1, order: 3 },
+    ],
+  })
+  step()
+  assert.deepEqual(inspect(), { ...pending, finalizedThrough: 2 })
+  assert.deepEqual(
+    outputs.map((o) => o[2]),
+    [1, 2, 2],
+  )
+  assert.deepEqual(state(), [3, 0, 5])
+  take(ada.exchange(buy(ada, 3)))
+  assert.equal(inspect().retained.length, 3)
+  step()
+  assert.deepEqual(inspect().retained, [
+    { sequence: 2, step: 1, order: 3 },
+    { sequence: 3, step: 2, order: 1 },
+  ])
+  assert.equal(pending.finalizedThrough, 0)
+  assert.ok(Object.isFrozen(pending.retained[0]))
+})
+
 test('H1-B: rule rejections consume a number and do not block later orders', (t) => {
   const { ada, state, outputs, step, host } = shop(t)
   const qs = [3, 3, 1].map((n, i) => buy(ada, i + 1, n))
