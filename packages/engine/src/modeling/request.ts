@@ -4,6 +4,7 @@ import { scopeSchema } from '../execution/schema.js'
 import type { Scope } from '../execution/types.js'
 import { id } from '../identifier.js'
 import { attempt, type Result, type SourcePath } from '../result.js'
+import { modelDependencies } from './dependencies.js'
 import type { ModelAssets } from './deform.js'
 import { openModelSource, type EvaluatedModel } from './evaluate.js'
 import {
@@ -85,17 +86,9 @@ function influence({ plan, parts }: EvaluatedModel) {
   const owners = new Map<string, string>()
   for (const { step, path } of plan.calls) {
     const o = step.options
-    const deps: string[] = []
-    if ('input' in o) deps.push(o.input)
-    if ('faces' in o && 'from' in o.faces) deps.push(o.faces.from)
-    if (step.use === 'shape.box@1') {
-      const { width, height, depth } = step.options
-      for (const length of [width, height, depth]) if (typeof length !== 'number') deps.push(length.from)
-    }
-    if ('left' in o && typeof o.left === 'string' && 'right' in o && typeof o.right === 'string')
-      deps.push(o.left, o.right)
     const source = new Set([Number(path[2])])
-    for (const dep of deps) for (const parent of ancestors.get(dep) ?? []) source.add(parent)
+    for (const dep of modelDependencies(step))
+      for (const parent of ancestors.get(dep) ?? []) source.add(parent)
     ancestors.set(o.id, source)
     owners.set(
       o.id,

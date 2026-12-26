@@ -1,3 +1,4 @@
+import { modelDependencies } from './dependencies.js'
 import * as volume from './volume.js'
 import * as deform from './deform.js'
 import { checkTree, freeze, sameData } from '../declarations.js'
@@ -117,18 +118,6 @@ export function evaluateModelCandidate(
   return candidate(plan, assets)
 }
 
-function dependencies(step: ModelStep) {
-  const refs: string[] = []
-  const o = step.options
-  if ('input' in o) refs.push(o.input)
-  if ('faces' in o && 'from' in o.faces) refs.push(o.faces.from)
-  if (step.use === 'shape.box@1')
-    for (const v of [step.options.width, step.options.height, step.options.depth])
-      if (typeof v !== 'number') refs.push(v.from)
-  if (step.use === 'distance.combine@1') refs.push(step.options.left, step.options.right)
-  return refs
-}
-
 function runModel(
   plan: ModelingPlan,
   assets?: deform.ModelAssets,
@@ -181,7 +170,7 @@ function runModel(
         const { id } = step.options
         const start = selections.length
         if (pass) {
-          const reads = dependencies(step)
+          const reads = modelDependencies(step)
           const old = compatible ? previous?.calls.get(id) : undefined
           // External asset approvals and intermediate grids are scoped to a single evaluation.
           const reusable =
