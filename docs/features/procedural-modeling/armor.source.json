@@ -1,0 +1,72 @@
+{
+  "kind": "modeling.source",
+  "version": 1,
+  "id": "armor",
+  "library": "workshop@1",
+  "unit": "m",
+  "angle": "rad",
+  "seed": 42,
+  "program": {
+    "version": 1,
+    "compose": [
+      {
+        "use": "shape.box@1",
+        "options": { "id": "plate", "width": 10, "height": 4, "depth": 6 }
+      },
+      {
+        "use": "part.place@1",
+        "options": { "id": "port", "input": "plate", "position": [-6, 0, 0] }
+      },
+      {
+        "use": "part.place@1",
+        "options": { "id": "starboard", "input": "plate", "position": [6, 0, 0] }
+      },
+      {
+        "use": "edge.bevel@1",
+        "options": {
+          "id": "trim",
+          "input": "port",
+          "edges": "all",
+          "distance": 0.2,
+          "segments": 1,
+          "junction": "triangle"
+        }
+      },
+      {
+        "use": "faces.facing@1",
+        "options": {
+          "id": "roof",
+          "input": "trim",
+          "space": "local",
+          "axis": [0, 1, 0],
+          "minDot": 0.999999,
+          "expect": "one",
+          "pin": ["plate", "face", "+Y"]
+        }
+      },
+      {
+        "use": "face.inset@1",
+        "options": {
+          "id": "border",
+          "input": "trim",
+          "faces": { "from": "roof", "output": "faces" },
+          "distance": 0.2
+        }
+      },
+      {
+        "use": "face.extrude@1",
+        "options": {
+          "id": "lift",
+          "input": "border",
+          "faces": { "from": "border", "output": "inner" },
+          "distance": 0.5
+        }
+      },
+      {
+        "use": "part.attribute@1",
+        "options": { "id": "finish", "input": "lift", "name": "role", "value": "mechanical-part" }
+      }
+    ]
+  },
+  "outputs": ["finish", "starboard"]
+}

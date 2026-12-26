@@ -11,6 +11,7 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
+| [선언형 절차적 모델링](#선언형-절차적-모델링) | 기존 엔진을 최대한 활용하는 [제안서 v2](../features/procedural-modeling/proposal-v2.ko.md)를 기준으로 [P0~P4 개발 계획](../features/procedural-modeling/development.ko.md)과 [모드별 프롬프트](../features/procedural-modeling/prompt.ko.md)를 작성한다. | 2026-12-26 |
 | 지속 평가 벤치마크 | 제안서 원문을 보존하고 기존 평가 도구를 최대한 활용해 설계안과 단계별 개발 계획을 작성한다. | 2026-12-26 |
 | 렌더링 제안서 | 새 렌더링의 큰 그림이다. 엔진의 핵심이 될 수 있다. | 2026-12-25 |
 | 렌더링 개발 범위 | 제안서의 P0부터 P4까지 끝까지 구현한다. 모호한 부분은 묻지 않고 언리얼, 유니티, 후디니, 엔비디아처럼 잘 알려진 방식을 찾아 따른다. | 2026-12-25 |
@@ -30,6 +31,16 @@
 | [작업 방식](#작업-방식) | 저장소 공통 작업 규칙은 `rules/` 아래에 주제별 폴더로 관리한다. | 2026-12-26 |
 | [Git 작업](../../rules/git/README.md) | `main`에서 커밋한다. 요청 없이 브랜치를 만들거나 바꾸지 않는다. | 2026-12-25 |
 | [개발 모드 선택](../../rules/development-mode/README.md) | 과제의 성격에 따라 Ultra, Max, Persistent를 선택한다. | 2026-12-26 |
+
+## 선언형 절차적 모델링
+
+**설계 요청(2026-12-26).** [제안서 원문](../features/procedural-modeling/proposal.ko.md)을 보존한다. [01 Ultra 분석](../features/procedural-modeling/analysis.ko.md)을 반영해 기존 엔진의 기능을 최대한 활용하는 방향으로 모델링 핵심 아키텍처를 결정하고 [02 Max 제안서 v2](../features/procedural-modeling/proposal-v2.ko.md)를 작성한다.
+
+**v2의 설계 선택.** 전개한 장면에는 원래 인수 이름이 사라지고 표시용 삼각형만으로는 면의 연결 관계를 복원할 수 없다. 생성 호출을 별도 원본으로 보존하고 기존 모델·연산·실행·렌더링 경로에 연결한다. 편집용 형상에서는 요소와 출처를 함께 전달한다. [장갑판 사례와 검증 결과](../features/procedural-modeling/verification-v2.ko.md)를 남긴다. 구체적인 형식과 API는 이번 설계안에 속한다.
+
+**개발 계획 요청(2026-12-26).** 제안서 v2를 바탕으로 [P0~P4 단계별 개발 계획](../features/procedural-modeling/development.ko.md)과 [모드별 개발 프롬프트](../features/procedural-modeling/prompt.ko.md)를 작성한다. 장갑판 조회와 편집을 첫 구현 회차에 연결하는 순서와 단계별 실험 규모는 개발 계획에서 제안한 값이다.
+
+**첫 구현 요청(2026-12-26).** 별도 워크트리에서 03 Ultra로 P0과 P1을 구현하고 작업 단위별로 커밋한다.
 
 ## 지속 평가 벤치마크
 
