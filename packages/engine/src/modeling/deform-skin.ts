@@ -36,6 +36,7 @@ function transform(m: Affine, [x, y, z]: XYZ): XYZ {
 
 function bindGeometry({ solid, matrix }: SolidPart): Solid {
   triangles(solid)
+  if (placed({}).every((entry, index) => matrix[index] === entry)) return solid
   const det = determinant(matrix)
   if (!det || !Number.isFinite(det)) fail('transform', ['input'])
   // T moves into the rig space once. Reversing both arrays keeps the same UV on each corner.
