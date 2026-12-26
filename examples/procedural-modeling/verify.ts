@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { checkGpuProcesses } from './verify-processes'
 import { withGpuPage } from '../../packages/rendering/tools/gpu-page'
 import { acquireLock, within, type Api } from './measure-evidence'
 import { poses, size, subjects } from './verify-scene'
@@ -52,17 +53,7 @@ async function run(base: string, stage: keyof typeof subjects, api: Api) {
       dir,
     })
     save('processes')
-    const busy = execFileSync('ps', ['-ax', '-o', 'pid=,args='], { encoding: 'utf8' })
-      .split('\n')
-      .find(
-        (line) =>
-          Number(line.trim().split(/\s/)[0]) !== process.pid &&
-          (/^\s*\d+\s+(?:\S*\/)?node\s+.*(?:tests\/gpu\/|tools\/render\.ts|\/measure\.ts\s|measure\/gpu\.ts|\/measure\/main\.ts|\/verify\.ts\s)/.test(
-            line,
-          ) ||
-            /^\s*\d+\s+[^;]*?(?:chrome|chromium)[^;]*? --headless/i.test(line)),
-      )
-    if (busy) throw Error('GPU process already running: ' + busy.match(/\d+/)?.[0])
+    checkGpuProcesses()
     save('browser')
     await withGpuPage(
       fileURLToPath(new URL('./verify-page.ts', import.meta.url)),
