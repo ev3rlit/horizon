@@ -1,0 +1,71 @@
+[
+  {
+    "cut": "before",
+    "status": "missing",
+    "cancelled": true,
+    "reset": "B",
+    "reward": 1.03791667,
+    "rows": [
+      "ready",
+      "terminal",
+      "ready"
+    ],
+    "atCut": [
+      0,
+      0,
+      0
+    ],
+    "recovered": [
+      3,
+      25,
+      0
+    ],
+    "released": true
+  },
+  {
+    "cut": "during",
+    "status": "pending",
+    "cancelled": true,
+    "reset": "B",
+    "reward": 1.03791667,
+    "rows": [
+      "ready",
+      "terminal",
+      "ready"
+    ],
+    "atCut": [
+      1,
+      12,
+      0
+    ],
+    "recovered": [
+      3,
+      25,
+      0
+    ],
+    "released": true
+  },
+  {
+    "cut": "after",
+    "status": "completed",
+    "cancelled": true,
+    "reset": "B",
+    "reward": 1.03791667,
+    "rows": [
+      "ready",
+      "terminal",
+      "ready"
+    ],
+    "atCut": [
+      3,
+      25,
+      0
+    ],
+    "recovered": [
+      3,
+      25,
+      0
+    ],
+    "released": true
+  }
+]
