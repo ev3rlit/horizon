@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "base": "60039c7c",
+  "seed": 71,
+  "repeats": 5,
+  "rssMiB": 1024,
+  "groups": {
+    "h3": {
+      "cases": [
+        [0, 1],
+        [2, 1],
+        [0, 2]
+      ],
+      "warmups": 6,
+      "rounds": 30,
+      "stageBudgetMs": 2.0833333333333335,
+      "limit": 2
+    },
+    "h4": {
+      "cases": [
+        [1, 2],
+        [2, 2],
+        [1, 4]
+      ],
+      "warmups": 2,
+      "rounds": 12,
+      "commandP95Ms": 50,
+      "bytesPerPeerCommand": 4096,
+      "faultRuns": 3,
+      "limit": 2
+    },
+    "h5": {
+      "cases": [
+        [1, 1, 1],
+        [1, 2, 1],
+        [1, 4, 1],
+        [2, 2, 1],
+        [4, 2, 1],
+        [2, 2, 2]
+      ],
+      "warmups": 3,
+      "rounds": 20,
+      "p95Ms": 50,
+      "deadlineMs": 100,
+      "maxMissRate": 0.05,
+      "limit": 1
+    },
+    "h6": {
+      "cases": [
+        [1, 1],
+        [2, 1],
+        [4, 1],
+        [4, 2],
+        [4, 4]
+      ],
+      "warmups": 8,
+      "rounds": 32,
+      "decisionsPerSecond": 500,
+      "limit": 2
+    }
+  }
+}
