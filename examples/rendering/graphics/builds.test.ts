@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { build } from 'esbuild'
-import { revisionFor, sourceFor, selection } from './builds'
+import { revisionFor, sourceFor, selection, treatment } from './builds'
 import { resolve } from 'node:path'
 import { digest } from './freeze'
 import { selectModes } from './series'
@@ -11,6 +11,14 @@ test('candidate rounds balance only the selected, unique modes', () => {
   assert.deepEqual(selectModes('all'), selectModes())
   for (const input of ['taa,taa', 'native,bad', 'all,taa', '', 'spatial,'])
     assert.throws(() => selectModes(input), /mode/)
+})
+
+test('only full HD TAA retained the first history treatment for the shadow comparison', () => {
+  assert.throws(() => treatment('boundedTaa'), /resolution/)
+  for (const h of [90, 180, 720] as const) assert.equal(treatment('boundedTaa', h), 'bounds')
+  assert.equal(treatment('boundedTaa', 1080), 'combined')
+  assert.equal(treatment('bounds', 1080), 'bounds')
+  assert.throws(() => treatment('combined', 720), /Unknown build/)
 })
 
 test('the control uses its pinned source and fingerprints the executed code without the sourcemap', async () => {

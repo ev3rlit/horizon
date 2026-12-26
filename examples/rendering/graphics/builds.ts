@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { relative, resolve } from 'node:path'
 import type { Plugin } from 'esbuild'
 import { digest } from './freeze'
+import type { Height } from './route'
 
 /** The renderer in this revision produced the original reference images. Select the
  * product sources before bundling. A comparison never checks out files in the shared tree. */
@@ -9,6 +10,7 @@ const revisions: Record<string, string> = {
   baseline: '03eab09ca264c61b7268d9ce54d35b2768cef539',
   surface: '9281e97a8b1bfec3a1aefd057f0e12239c25536d',
   bounds: '6c778b2c721d3e301b87a4faa831b7aee1e1c64a',
+  boundedTaa: '01936a42294b9c750bff7f88abebc195dea0611a',
 }
 
 /** A treatment supplies only the feature factory imported by the road graph. The
@@ -27,8 +29,19 @@ export function revisionFor(version: string) {
   return revisions[version]
 }
 
-export function sourceFor(version: string) {
+/** A per-output comparison, fixed by the first resolve trials. Smaller outputs
+ * retain their original history rule. The engine never reads the screen size
+ * to pick a treatment. Each selected wrapper has its own script fingerprint. */
+export function treatment(version: string, height?: Height) {
+  revisionFor(version)
+  if (version !== 'boundedTaa') return version
+  if (!height) throw Error('Select the measured TAA resolution')
+  return height === 1080 ? 'combined' : 'bounds'
+}
+
+export function sourceFor(version: string, height?: Height) {
   const revision = revisionFor(version)
+  const features = treatment(version, height)
   const changed = execFileSync(
     'git',
     [
@@ -46,13 +59,13 @@ export function sourceFor(version: string) {
     { encoding: 'utf8' },
   )
   const files = new Set(changed.split('\0').filter(Boolean))
-  const info = { version, revision, script: '' }
+  const info = { version, revision, script: '', ...(version === 'boundedTaa' && { features }) }
   const plugin: Plugin = {
     name: 'measurement-source',
     setup(build) {
       if (version !== 'baseline') {
         build.onResolve({ filter: /^@everlight\/rendering\/features$/ }, ({ importer }) => {
-          const path = selection(version, importer)
+          const path = selection(features, importer)
           return path ? { path } : undefined
         })
       }
