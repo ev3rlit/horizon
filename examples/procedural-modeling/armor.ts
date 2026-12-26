@@ -1,3 +1,4 @@
+import type { ModelingPlan } from '../../packages/engine/src/modeling/source.js'
 import original from '../../docs/features/procedural-modeling/armor.source.json' with { type: 'json' }
 
 /** Independent copies of the fixture, sharing the same IDs across all three authoring stages. */
@@ -13,4 +14,19 @@ export function armorSource(stage: 'query' | 'reference' | 'edited' = 'edited', 
   }
   if (stage === 'query') source.outputs = ['port', 'starboard']
   return source
+}
+
+/** Project requirement. The rim is a valid output, but this lid raises only the inner face. */
+export function checkArmorLift(plan: ModelingPlan) {
+  const lift = plan.calls.find(({ step }) => step.options.id === 'lift')
+  if (lift?.step.use !== 'face.extrude@1')
+    return { code: 'armor.missingLift', path: ['program', 'compose'] }
+  const { faces } = lift.step.options
+  if (faces.from !== 'border' || faces.output !== 'inner')
+    return {
+      code: 'armor.innerOnly',
+      path: [...lift.path, 'faces', faces.from !== 'border' ? 'from' : 'output'],
+      expected: { from: 'border', output: 'inner' },
+      actual: faces,
+    }
 }

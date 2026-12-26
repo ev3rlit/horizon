@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { z } from 'zod'
-import { armorSource } from '../examples/procedural-modeling/armor.js'
+import { armorSource, checkArmorLift } from '../examples/procedural-modeling/armor.js'
 import { declarationSource, declarationWriter } from '../packages/engine/src/authoring.js'
 import {
+  compileModelSource,
   defineFeature,
+  selectModelFaces,
   editModelSource,
   modelDefinitions,
   openModelSource,
@@ -127,4 +129,28 @@ test('P1-C: selection ownership, ambiguity, replacement, disappearance and colla
     )
   }
   assert.equal(JSON.stringify(m), before)
+})
+
+test('P1-C: the old roof splits into five candidates and the lid requires the inner output', () => {
+  const input = armorSource()
+  const model = value(openModelSource(input))
+  assert.equal(checkArmorLift(model.plan), undefined)
+  const split = model.selections.find((s) => s.output === 'inner')!.selection.owner
+  const up = { axis: [0, 1, 0], space: 'local', minDot: 0.999999 } as const
+  const all = value(selectModelFaces(split, { ...up, expect: 'many' }))
+  assert.equal(all.faces.length, 5)
+  assert.ok(Math.abs(all.area - 9.6 * 5.6) < 1e-6)
+  const pinned = selectModelFaces(split, { ...up, expect: 'one', pin: ['plate', 'face', '+Y'] })
+  assert.equal(problem(pinned).code, 'model.ambiguous')
+
+  input.program.compose.reverse()
+  const index = input.program.compose.findIndex((c) => c.options.id === 'lift')
+  input.program.compose[index].options.faces!.output = 'rim'
+  const plan = value(compileModelSource(input))
+  assert.deepEqual(checkArmorLift(plan), {
+    code: 'armor.innerOnly',
+    path: ['program', 'compose', index, 'options', 'faces', 'output'],
+    expected: { from: 'border', output: 'inner' },
+    actual: { from: 'border', output: 'rim' },
+  })
 })
