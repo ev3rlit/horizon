@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// One isolated declaration session per stdio connection. The transport has
-// no filesystem, network, module loading or native extension operations.
+// One isolated declaration session or one host-bound Interface channel per
+// stdio connection. Neither mode exposes filesystem or network operations.
 import { createInterface } from 'node:readline'
 import { once } from 'node:events'
 import * as runtime from 'everlight-engine/runtime'
@@ -13,35 +13,45 @@ import manifest from '../package.json' with { type: 'json' }
 
 const protocolVersion = '2025-11-25'
 const flags = process.argv.slice(2)
-if (flags.some((flag) => flag !== '--read-only')) {
-  console.error('Usage: everlight-mcp [--read-only]')
+if (flags.some((flag) => flag !== '--read-only' && flag !== '--interface')) {
+  console.error('Usage: everlight-mcp [--interface] [--read-only]')
   process.exit(2)
 }
 const readOnly = flags.includes('--read-only')
+const player = flags.includes('--interface')
 const document = z
   .record(z.string(), z.unknown())
   .describe('Inline declaration object. See everlight.get_schema for the full contract.')
 const project = { project: document }
 const tools = new Map()
 let session
-function tool(name, description, properties, read, invoke) {
+function register(name, description, validator, read, invoke) {
   if (readOnly && !read) return
-  const validator = z.strictObject(properties)
   const spec = {
     name: 'everlight.' + name,
     description,
     inputSchema: validator.toJSONSchema({ io: 'input' }),
     annotations: { readOnlyHint: read, openWorldHint: false },
   }
-  tools.set(spec.name, {
-    spec,
-    invoke: (args) => {
-      // Check the envelope but pass the original JSON through the same data
-      // guard as the SDK, including keys a record parser can silently drop.
-      validator.parse(args)
-      return invoke(args)
-    },
-  })
+  tools.set(spec.name, { spec, invoke })
+}
+
+function tool(name, description, properties, read, invoke) {
+  if (player) return
+  const validator = z.strictObject(properties)
+  register(name, description, validator, read, (input) =>
+    attempt(
+      () => {
+        // Check the envelope but pass the original JSON through the same data
+        // guard as the SDK, including keys a record parser can silently drop.
+        const args = input ?? {}
+        validator.parse(args)
+        return invoke(args)
+      },
+      'runtime',
+      'runtime.tool',
+    ),
+  )
 }
 tool(
   'get_schema',
@@ -131,9 +141,98 @@ for (const [verb, args, description, read] of [
   })
 }
 
+// Only public codes cross this connection. Never copy a diagnostic, raw
+// argument, observed state or nested cause into either MCP representation.
+function interfaceError(code) {
+  const kind = code === 'interface.unavailable' ? 'failure' : 'rejection'
+  const phase = code === 'interface.argument' ? 'validation' : 'runtime'
+  return { ok: false, error: { kind, code, phase, path: [], context: {} } }
+}
+
+function exchange(request) {
+  const unavailable = interfaceError('interface.unavailable')
+  if (!process.connected) return unavailable
+  // The stdio loop awaits one response before reading the next request.
+  // Losing this channel cannot open a new session or replay a write.
+  return new Promise((resolve) => {
+    function finish(result) {
+      process.off('message', receive)
+      process.off('disconnect', disconnected)
+      resolve(result)
+    }
+    function disconnected() {
+      finish(unavailable)
+    }
+    function receive(result) {
+      if (result?.ok === true && Object.hasOwn(result, 'value'))
+        return finish({ ok: true, value: result.value })
+      const code = result?.error?.code
+      const known = ['interface.denied', 'interface.conflict', 'interface.stale', 'interface.argument']
+      finish(result?.ok === false && known.includes(code) ? interfaceError(code) : unavailable)
+    }
+    process.once('message', receive)
+    process.once('disconnect', disconnected)
+    process.send(request, (error) => {
+      if (error) disconnected()
+    })
+  })
+}
+
+if (player) {
+  function expose(op, description, fields, read) {
+    const schema = z.strictObject(fields)
+    const validator =
+      op === 'read'
+        ? schema
+            .refine((args) => !(args.ref && args.events))
+            .meta({ not: { required: ['ref', 'events'] } })
+        : schema
+    register('interface_' + op, description, validator, read, (input) => {
+      const parsed = validator.safeParse(input)
+      if (!parsed.success) return interfaceError('interface.argument')
+      return exchange({ op, ...parsed.data, readOnly })
+    })
+  }
+  const id = z.string().min(1).describe('A visible id returned by interface_list.')
+  const ref = z.string().min(1).describe('An existing request reference in refs for this id.')
+  expose(
+    'list',
+    'Start here. List visible ids, existing refs and permissions. Use interface_read next. Read-only connections can only list and read.',
+    {},
+    true,
+  )
+  expose(
+    'read',
+    'Read the current observation, action inputs, units, effects and basis. Alternatively pass ref for the original result or events for history, never both. Reading does not submit, settle or acknowledge.',
+    { id, ref: ref.optional(), events: z.literal(true).optional() },
+    true,
+  )
+  expose(
+    'run',
+    'Submit one new direct action when canSubmit is true. Reuse identical arguments for a retry. Check status for the outcome. For an existing order use interface_read with ref.',
+    {
+      id,
+      basis: z.string().min(1).describe('The observation basis from interface_read.'),
+      inputId: z
+        .string()
+        .regex(/^in-.+/)
+        .describe('New input id starting with in-, never an order ref.'),
+      action: z.string().min(1).describe('A key in the actions of the current observation.'),
+      value: z.int().describe('An explicit integer within the action input range, in its unit.'),
+    },
+    false,
+  )
+  expose(
+    'resolve',
+    'Explicitly reconcile an existing receipt only when canResolve is true. This may settle reserved cost. It never submits another order.',
+    { id, ref },
+    false,
+  )
+}
+
 let phase = 'new'
 const messages = declarationReader((value) => value)
-function reply(line) {
+async function reply(line) {
   let message
   const error = (code, message, id = null) => ({ jsonrpc: '2.0', id, error: { code, message } })
   if (Buffer.byteLength(line) > 4 * 1024 * 1024) return error(-32600, 'Request too large')
@@ -167,7 +266,7 @@ function reply(line) {
   if (method !== 'tools/call') return error(-32601, 'Method not found', id)
   const entry = tools.get(params?.name)
   if (!entry) return error(-32602, 'Unknown tool', id)
-  const result = attempt(() => entry.invoke(params.arguments ?? {}), 'runtime', 'runtime.tool')
+  const result = await entry.invoke(params.arguments === undefined ? {} : params.arguments)
   return respond({
     isError: !result.ok,
     structuredContent: result,
@@ -177,7 +276,7 @@ function reply(line) {
 try {
   const lines = createInterface({ input: process.stdin, crlfDelay: Infinity })
   for await (const line of lines) {
-    const response = reply(line)
+    const response = await reply(line)
     if (response && !process.stdout.write(JSON.stringify(response) + '\n'))
       await once(process.stdout, 'drain')
   }
