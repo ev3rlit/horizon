@@ -22,7 +22,7 @@ const living = c.filter(fleet, compare.above(hp, 0))
 const report = fields({ n: c.count(living), total: c.sum(living, hp), max: c.max(living, hp) })
 const ship = (id: number, hp: number) => ({ id, hp, lane: 'north' })
 type Opening = NonNullable<Inspection['opening']>
-const reference: Opening = {}
+const reference: Opening = { omitMembers: false }
 function inspect(expr: Declaration, settings: Opening) {
   const work: Record<string, number> = {}
   const opening: Opening = {
@@ -117,4 +117,69 @@ test('validation completes before evaluation and a failed initial aggregate leav
   assert.deepEqual(session.read(), { n: 1, total: huge, max: huge })
   table.dispose()
   assert.throws(() => session.read())
+})
+
+test('a whole aggregate needs no member tree even when extrema tie and distinct changes order', () => {
+  const table = rows.track([ship(1, 9), ship(2, 3), ship(3, 9)])
+  const summary = c.summarize(fleet, {
+    n: c.count,
+    max: (g) => c.max(g, hp),
+    min: (g) => c.min(g, hp),
+    order: (g) => c.distinct(g, hp),
+  })
+  const { plan, work } = inspect(summary, {})
+  const control = inspect(summary, reference)
+  const open = (p: typeof plan) => value(p.open({ inputs: { fleet: table } }))
+  const live = open(plan)
+  const previous = open(control.plan)
+  const a: unknown[] = [],
+    b: unknown[] = []
+  live.subscribe((next, old) => a.push([old, next]))
+  previous.subscribe((next, old) => b.push([old, next]))
+  function check(rows: number[]) {
+    assert.deepEqual(live.read(), {
+      n: rows.length,
+      min: rows.length ? Math.min(...rows) : null,
+      max: rows.length ? Math.max(...rows) : null,
+      order: [...new Set(rows)],
+    })
+    assert.deepEqual(live.read(), previous.read())
+    assert.deepEqual(a, b)
+    assert.deepEqual(live.statistics(), previous.statistics())
+    assert.equal(work['member-write'] ?? 0, 0)
+  }
+  check([9, 3, 9])
+  table.commit([{ remove: 1 }])
+  check([3, 9])
+  table.commit([{ remove: 3 }, { remove: 2 }])
+  check([])
+  table.commit([{ insert: ship(1, 3) }, { insert: ship(3, 9) }])
+  check([3, 9])
+  assert.equal(control.work['member-write'], 8)
+  table.dispose()
+})
+
+test('group membership survives a constant key and group order follows the first surviving row', () => {
+  const table = rows.track([ship(1, 3), { ...ship(2, 8), lane: 'west' }, ship(3, 4)])
+  const grouped = inspect(c.groupBy(fleet, { lane: field('lane') }, { n: c.count }), {})
+  const empty = compile(c.groupBy(fleet, {}, { n: c.count }), { inputs: schemas })
+  assert.match(problem(empty).message ?? '', /Expected a group key/)
+  const constant = inspect(c.groupBy(fleet, { all: 1 }, { n: c.count }), {})
+  const groups = value(grouped.plan.open({ inputs: { fleet: table } }))
+  const totals = value(constant.plan.open({ inputs: { fleet: table } }))
+  assert.deepEqual(groups.read(), [
+    { lane: 'north', n: 2 },
+    { lane: 'west', n: 1 },
+  ])
+  table.commit([{ remove: 1 }])
+  assert.deepEqual(groups.read(), [
+    { lane: 'west', n: 1 },
+    { lane: 'north', n: 1 },
+  ])
+  assert.deepEqual(totals.read(), [{ all: 1, n: 2 }])
+  table.commit([{ remove: 2 }, { remove: 3 }])
+  assert.deepEqual(groups.read(), [])
+  assert.deepEqual(totals.read(), [])
+  for (const { work } of [constant, grouped]) assert.equal(work['member-write'], 6)
+  table.dispose()
 })

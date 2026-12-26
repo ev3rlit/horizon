@@ -19,6 +19,7 @@ import type { Pipeline } from './record-query.js'
 
 // Internal probes observe work without inserting calls into an authored expression.
 export type IndexOptions = {
+  omitMembers?: boolean
   observe?: (
     event:
       | ConnectionEvent
@@ -258,18 +259,44 @@ export function compileIndex(
     }
     return byRank(a.rank, b.rank)
   })
-  return { metrics, whole, project, position, positions, limit, first, reduced, deps, observe }
+  // Only grouped output uses the first surviving member as its rank.
+  // Distinct keeps its own occurrences and does not consult this tree.
+  const trackMembers = !whole || options.opening?.omitMembers === false
+  return {
+    metrics,
+    whole,
+    project,
+    position,
+    positions,
+    limit,
+    first,
+    reduced,
+    deps,
+    observe,
+    trackMembers,
+  }
 }
 
 export function materialize(
   ir: Pipeline,
   source: ChangeSource,
-  { metrics, whole, project, position, positions, limit, first, reduced, deps, observe } = compileIndex(
-    ir,
-  ),
+  plan = compileIndex(ir),
   // The caller may find a more precise reason for refusing a batch.
   refuse: (error: unknown, batch: ChangeSet) => unknown = (error) => error,
 ) {
+  const {
+    metrics,
+    whole,
+    project,
+    position,
+    positions,
+    limit,
+    first,
+    reduced,
+    deps,
+    observe,
+    trackMembers,
+  } = plan
   const contributions = new Map<RowId, Contribution[]>()
   const groups = new Map<string, Group>()
   const events = receivers<[ViewChange]>()
@@ -307,8 +334,10 @@ export function materialize(
       }
       function apply(c: Contribution, delta: 1 | -1) {
         const group = edit(c.token, c.keys)
-        observe?.('member-write')
-        group.members = ranks.put(group.members, c.rank, delta === 1 ? true : undefined)
+        if (trackMembers) {
+          observe?.('member-write')
+          group.members = ranks.put(group.members, c.rank, delta === 1 ? true : undefined)
+        }
         for (let i = 0; i < metrics.length; i++)
           adjust(group.cells[i], metrics[i][1].kind, c.values[i], c.rank, delta, group.size)
         group.size += delta
