@@ -21,8 +21,28 @@ import type { Adapter, DrawRecord } from './measure-page'
 import { camera, initial, size, widths } from './measure-scene'
 
 function fixed() {
+  const cwd = fileURLToPath(new URL('../../', import.meta.url))
+  const inputs = [
+    'packages/engine/src',
+    'packages/rendering/src',
+    'packages/rendering/tools/gpu-page.ts',
+    'examples/procedural-modeling',
+    'docs/features/procedural-modeling/armor.source.json',
+    'package.json',
+    'package-lock.json',
+    'tsconfig.json',
+  ]
+  const changes = execFileSync(
+    'git',
+    ['status', '--porcelain', '--untracked-files=all', '--', ...inputs],
+    {
+      cwd,
+      encoding: 'utf8',
+    },
+  )
+  if (changes) throw Error('B01 measurement inputs differ from HEAD\n' + changes)
   return {
-    build: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+    build: execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim(),
     scene: 'B01',
     seed: initial.seed,
     initial,
@@ -54,6 +74,7 @@ type Report = {
   samples: Sample[]
   lastConfirmed?: number
   error?: string
+  resume?: string
   browser?: string
   adapter?: Adapter
   p95?: number
@@ -155,6 +176,8 @@ async function run(base: string, api: Api) {
   } catch (error) {
     report.status = 'failed'
     report.error = String(error)
+    report.resume =
+      'Stop. Preserve this trial, its last confirmed revision and the shared run count. Investigate the failure before any further device work.'
     if (!releaseLock && report.stage === 'lock') {
       try {
         report.error += ' owner ' + readFileSync(lock, 'utf8')
