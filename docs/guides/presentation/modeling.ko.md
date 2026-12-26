@@ -36,8 +36,33 @@ try {
 
 - `workshop.search('box width')`로 표준 호출과 입력 스키마를 찾습니다. 사용자 레시피는 `defineFeature`와 `modelDefinitions`로 등록하고 버전과 내용 ID를 고정합니다.
 - `compileModelSource`는 원본의 ID와 의존 관계를 검사합니다. `openModelSource`는 계산까지 마칩니다. 형상을 바꾼 뒤에는 해당 버전의 선택을 다시 구합니다. `session.undo(revision)`는 바로 전 원본을 새 버전으로 평가합니다. 실패한 변경은 마지막 정상 결과를 유지합니다.
-- 저장할 값은 `session.read().plan.source`입니다. 표시하려면 `materializeModel(parts, plan.revision)`으로 메시를 만들고 `pickModelFace`에 표시 버전과 인스턴스·삼각형 번호를 전달합니다. `inspectModel`의 부피는 로컬 좌표 기준입니다.
-- 에디터 선언 탭에서 **월드 사본 열기 또는 모델 원본 검사**로 JSON·YAML을 검사할 수 있습니다. 모델은 검사 전용입니다. [지원하는 편집과 재현 결과](../../features/procedural-modeling/progress.ko.md)를 참고하세요.
+- 저장할 값은 `session.read().plan.source`입니다. 표시하려면 `materializeModel(parts, plan.revision)`으로 메시를 만들고 `pickModelFace`에 표시 버전과 인스턴스·삼각형 번호를 전달합니다. `inspectModel`의 부피는 로컬 좌표 기준입니다. 닫히지 않은 표면 에셋의 부피는 `null`입니다.
+
+## 화면에서 선택하고 원본을 편집하기
+
+1. 에디터 선언 탭에서 **월드 사본 열기 또는 모델 원본 검사**로 [장갑판 JSON](../../features/procedural-modeling/armor.source.json)을 엽니다. 검사를 통과한 `modeling.source`에서 **3D 편집**을 누릅니다. `model3d`는 선언 검사만 지원합니다.
+2. 오른쪽 판의 윗면을 누릅니다. `starboard`의 `["plate","face","+Y"]`가 선택됩니다. 미리보기는 월드와 독립된 CPU 직교 투영 화면입니다. 각 픽셀의 깊이를 검사해 가장 가까운 삼각형에서 원본 면 키를 찾습니다. 회전한 뒤에도 보이는 면을 다시 선택할 수 있습니다.
+3. `plate.width`의 원본 위치 `program.compose[0].options.width`와 영향받는 `port`, `starboard`를 확인합니다. 값을 10에서 8로 바꾸고 **적용**을 누르면 오른쪽 부피가 240에서 192 m³로 바뀝니다. 배치별로 달라지는 인수는 해당 부품을 선택했을 때만 보입니다.
+4. **입력 취소**는 작성 중인 값을 지우고 **되돌리기**는 이전 원본을 새 버전에서 복원합니다. **선언에 반영**은 열린 탭의 사본만 갱신합니다. 파일로 보관할 때는 **JSON 저장** 또는 **YAML 저장**으로 사본을 내려받습니다. 월드에는 적용되지 않습니다.
+
+## CLI와 구조화 요청으로 편집하기
+
+다음 명령은 임시 프로젝트에 복사한 원본에서 실행합니다. `inspect model`로 원본 인수와 영향을 확인한 뒤 `edit model --dry-run`으로 검증한 요청 묶음을 그대로 저장합니다. 미리보기의 `revision`은 읽은 파일의 내용 버전이며 `nextRevision`은 저장할 파일의 내용 버전입니다.
+
+```sh
+work=$(mktemp -d)
+cp docs/features/procedural-modeling/armor.source.json "$work/armor.json"
+node --import tsx packages/cli/src/main.ts inspect model --project "$work" -f armor.json --part starboard --json
+node --import tsx packages/cli/src/main.ts edit model --project "$work" -f armor.json --call plate --field width --value 8 --dry-run --json > "$work/preview.json"
+revision=$(node -p "require(process.argv[1]).value.revision" "$work/preview.json")
+node -p "JSON.stringify(require(process.argv[1]).value.requests)" "$work/preview.json" > "$work/batch.json"
+node --import tsx packages/cli/src/main.ts edit model --project "$work" -f armor.json --with batch.json --expected-revision "$revision" --json
+```
+
+- `--with`에는 한 건 또는 배열 형태의 `modelRequestSchema` 자료를 전달합니다. `--with -`로 표준 입력을 써도 됩니다. 이전 값, 단위, 정의 버전이나 영향 범위가 다르면 묶음 전체가 거절됩니다. 파일이 바뀌면 `revision.conflict`, 잠금이 있으면 `revision.busy`를 반환합니다. 최신 파일을 다시 확인해 새 제안을 준비하세요.
+- `workshop@3`에서 형상과 리그를 참조할 때는 `--assets assets.json`으로 승인한 `ModelAssets`를 명시합니다. 원본에 들어 있는 이름으로 임의의 파일을 열지 않습니다.
+- SDK에서는 `openModelDocument`에 문서를 연 범위와 세대를 넘깁니다. `inspectModelArguments`로 얻은 인수에서 `proposeModelEdit`으로 요청을 만들고 `stage`가 반환한 작업을 `complete` 또는 `cancel`합니다. 가장 최근 요청만 확정할 수 있습니다. `present`의 `confirmed`가 완료되면 해당 표시 판을 `pick`에 전달합니다. 자세만 바뀌는 경우 `tick`과 `displayRevision`을 지정합니다. `retain`으로 빌린 프레임은 사용 후 `release`하고 문서를 닫을 때 `dispose`합니다.
+- 파일 저장은 별도 동작입니다. `save`는 지정한 정상 판과 파일 버전을 확인합니다. 저장 호스트는 파일 잠금 안에서 교체 직전에 전달받은 `guard`를 실행해야 합니다. [게시와 편집 시험](../../../tests/modeling-document.test.ts)과 [저장 충돌 시험](../../../packages/cli/tests/modeling-edit.test.ts)에서 취소와 복원을 재현할 수 있습니다.
 
 ## 작은 탁상 조명
 
