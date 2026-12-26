@@ -1,8 +1,15 @@
-// node --import tsx examples/procedural-modeling/gallery.ts <new directory> [recipe.json [value]]
+// node --import tsx examples/procedural-modeling/gallery.ts <new directory> [--series=2 | recipe.json [value]]
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { preview, type Image } from '../../packages/reference/src/film.js'
-import { catalog, names, fromRecipe, recipeFor, type Name } from './gallery/catalog.js'
+import {
+  catalog,
+  firstSeries,
+  secondSeries,
+  fromRecipe,
+  recipeFor,
+  type Name,
+} from './gallery/catalog.js'
 import { openProject } from './gallery/project.js'
 import { snapshot } from './gallery/export.js'
 import { frame, geometry, render } from './gallery/studio.js'
@@ -44,15 +51,18 @@ async function publish(root: string, recipe: Recipe, revision: number, authored 
 }
 
 type Item = Awaited<ReturnType<typeof publish>>
-function sheet(cols: number, rows: number, size: number) {
+function sheet(cols: number, count: number, size: number) {
+  const rows = Math.ceil(count / cols)
   const gap = 6,
     width = cols * (size + gap) - gap,
     height = rows * (size + gap) - gap
   const rgb = new Float64Array(width * height * 3).fill(1)
   return {
     put(index: number, image: Image) {
-      const left = (index % cols) * (size + gap),
-        top = Math.floor(index / cols) * (size + gap)
+      const row = Math.floor(index / cols)
+      const offset = (cols - Math.min(cols, count - row * cols)) / 2
+      const left = Math.round((offset + (index % cols)) * (size + gap)),
+        top = row * (size + gap)
       for (let y = 0; y < size; y++)
         rgb.set(image.rgb.subarray(y * size * 3, (y + 1) * size * 3), ((top + y) * width + left) * 3)
     },
@@ -62,7 +72,7 @@ function sheet(cols: number, rows: number, size: number) {
   }
 }
 
-async function gallery(root: string, recipeFile?: string, value?: string) {
+async function gallery(root: string, series: readonly Name[], recipeFile?: string, value?: string) {
   const single: Recipe | undefined = recipeFile ? read(recipeFile) : undefined
   if (recipeFile && !single) throw Error('Expected a gallery recipe')
   if (single && value !== undefined) {
@@ -71,10 +81,10 @@ async function gallery(root: string, recipeFile?: string, value?: string) {
     single.value = Number(value)
   }
   const authored = single ? fromRecipe(single) : undefined
-  const selected: readonly Name[] = single ? [single.model] : names
+  const selected: readonly Name[] = single ? [single.model] : series
   const size = 640
   mkdirSync(root)
-  const board = single ? undefined : sheet(3, 2, size)
+  const boards = single ? [] : [sheet(3, selected.length, size), sheet(3, selected.length, size)]
   const summary: Item['metrics'][] = []
   for (const [index, id] of selected.entries()) {
     const first = await publish(root, single ?? recipeFor(id), 0, authored)
@@ -87,10 +97,10 @@ async function gallery(root: string, recipeFile?: string, value?: string) {
       items.map((x) => x.view),
       catalog[id].direction,
     )
-    for (const item of items) {
+    for (const [revision, item] of items.entries()) {
       const image = render(item.view, camera, size)
       writeFileSync(item.path('png'), preview(image), { flag: 'wx' })
-      if (item === first) board?.put(index, image)
+      boards[revision]?.put(index, image)
       summary.push(item.metrics)
       console.log(
         item.metrics.label,
@@ -100,13 +110,16 @@ async function gallery(root: string, recipeFile?: string, value?: string) {
       )
     }
   }
-  board?.write(join(root, 'gallery.png'))
+  boards[0]?.write(join(root, 'gallery.png'))
+  boards[1]?.write(join(root, 'gallery-edited.png'))
   save(join(root, 'summary.json'), summary)
 }
 
 if (import.meta.main) {
   const [dir, recipe, value, ...extra] = process.argv.slice(2)
-  if (!dir || recipe === '' || extra.length)
-    throw Error('gallery.ts <new directory> [recipe.json [value]]')
-  await gallery(dir, recipe, value)
+  const second = recipe === '--series=2'
+  if (!dir || recipe === '' || extra.length || (second && value !== undefined))
+    throw Error('gallery.ts <new directory> [--series=2 | recipe.json [value]]')
+  if (second) await gallery(dir, secondSeries)
+  else await gallery(dir, firstSeries, recipe, value)
 }

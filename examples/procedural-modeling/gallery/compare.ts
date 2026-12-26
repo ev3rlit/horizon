@@ -4,9 +4,15 @@ import { readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ModelAssets } from '../../../packages/engine/src/modeling/index.js'
 import { PNG } from 'pngjs'
-import { catalog, names, recipeFor, type Name } from './catalog.js'
+import { catalog, firstSeries, secondSeries, recipeFor, type Name } from './catalog.js'
 
 const notes: Record<Name, string> = {
+  car: '차체와 뒷바퀴가 그대로인 동안 앞바퀴와 휠 장식 26개가 좌우 차축 끝을 중심으로 함께 회전합니다.',
+  robot: '어깨를 들면 팔꿈치도 굽혀집니다. 두 집게 끝 사이의 간격과 양발의 위치는 그대로입니다.',
+  interior:
+    '방 폭에 맞춰 창과 러그가 넓어집니다. 탁자 위에는 첫 실험의 법랑 주전자를 그대로 옮겼습니다.',
+  tree: '곁가지 네 개를 보태도 먼저 자란 가지와 새집은 움직이지 않습니다. 같은 형상을 여러 곳에 배치했습니다.',
+  fox: '꼬리 뿌리는 그대로 두고 두 색의 경계가 벌어지지 않도록 두 조각에 같은 브러시를 적용했습니다.',
   lighthouse: '문과 계단은 제자리에 남고 난간과 등실, 지붕이 전망대와 함께 올라갑니다.',
   seaplane: '양쪽 날개 끝이 각각 1 m 늘어납니다. 동체의 지지대 뿌리와 날개 쪽 끝을 비교해 보세요.',
   camera:
@@ -34,6 +40,8 @@ export function changedPixels(a: PNG, b: PNG) {
 
 export function compare(root: string) {
   const rows = JSON.parse(readFileSync(join(root, 'summary.json'), 'utf8'))
+  const second = rows[0]?.label === secondSeries[0]
+  const names = second ? secondSeries : firstSeries
   assert.equal(rows.length, names.length * 2)
   const changes = names.map((id, n) => {
     const spec = catalog[id]
@@ -83,13 +91,16 @@ export function compare(root: string) {
     JSON.stringify({ minChannelDifference: 8, pairs: data }, null, 2) + '\n',
     { flag: 'wx' },
   )
-  writeFileSync(join(root, 'index.html'), page(changes.map((c) => c.html).join('\n')), { flag: 'wx' })
+  writeFileSync(join(root, 'index.html'), page(changes.map((c) => c.html).join('\n'), second), {
+    flag: 'wx',
+  })
 }
 
-function page(items: string) {
+function page(items: string, second: boolean) {
+  const title = second ? '다섯 가지 형태 실험' : '여섯 가지 형태 실험'
   return `<!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>여섯 가지 형태 실험 · Everlight</title>
+<title>${title} · Everlight</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:1320px;padding:0 clamp(18px,4vw,60px) 42px;background:#fcfbf8;color:#202d36;font:16px/1.6 system-ui,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
@@ -111,7 +122,7 @@ a{color:#126765;text-underline-offset:3px}figure p{font-size:13px;color:#54636a}
 @media(max-width:940px){main{grid-template-columns:1fr}}
 @media(max-width:480px){label{padding:9px 13px}.note{font-size:15px}figure p{font-size:12px}}
 </style>
-<header><b>EVERLIGHT　/　MODEL STUDIES　01</b><h1>여섯 가지 형태 실험</h1>
+<header><b>EVERLIGHT　/　MODEL STUDIES　${second ? '02' : '01'}</b><h1>${title}</h1>
 <p>한 번에 하나의 값만 바꿨습니다. 같은 모델의 두 화면은 카메라 위치와 배율이 같습니다.</p></header>
 <input type="radio" name="view" id="both" checked><input type="radio" name="view" id="before"><input type="radio" name="view" id="after">
 <nav aria-label="비교할 형태"><label for="both">나란히</label><label for="before">기본형</label><label for="after">변경형</label></nav>

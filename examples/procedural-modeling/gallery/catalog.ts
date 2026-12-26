@@ -3,6 +3,11 @@ import { scale } from '../../../packages/reference/src/math.js'
 import { cactus } from './cactus.js'
 import { camera } from './camera.js'
 import { kettle } from './kettle.js'
+import { car } from './car.js'
+import { robot } from './robot.js'
+import { interior } from './interior.js'
+import { tree } from './tree.js'
+import { fox } from './fox.js'
 import { lamp } from './lamp.js'
 import { lighthouse } from './lighthouse.js'
 import { seaplane } from './seaplane.js'
@@ -19,7 +24,9 @@ function metres(pieces: Piece[], unit: number) {
   }))
 }
 
-export const names = ['lighthouse', 'seaplane', 'camera', 'lamp', 'kettle', 'cactus'] as const
+export const firstSeries = ['lighthouse', 'seaplane', 'camera', 'lamp', 'kettle', 'cactus'] as const
+export const secondSeries = ['car', 'robot', 'interior', 'tree', 'fox'] as const
+export const names = [...firstSeries, ...secondSeries] as const
 export type Name = (typeof names)[number]
 type Study = {
   title: string
@@ -91,6 +98,56 @@ export const catalog: Record<Name, Study> = {
     edited: 4,
     direction: [0.45, 0.34, 1],
     make: cactus,
+  },
+  car: {
+    title: '클래식 랠리 자동차',
+    field: 'steering',
+    label: '앞바퀴 조향각',
+    unit: 'rad',
+    initial: 0,
+    edited: 0.48,
+    direction: [1.2, 0.46, 1],
+    make: car,
+  },
+  robot: {
+    title: '탐사 로봇',
+    field: 'lift',
+    label: '어깨 각도',
+    unit: 'rad',
+    initial: 0.25,
+    edited: 1.7,
+    direction: [0.46, 0.25, 1],
+    make: robot,
+  },
+  interior: {
+    title: '창가 서재',
+    field: 'width',
+    label: '실내 폭',
+    unit: 'm',
+    initial: 4.2,
+    edited: 5.8,
+    direction: [0.82, 0.8, 1],
+    make: interior,
+  },
+  tree: {
+    title: '가을 나무',
+    field: 'branches',
+    label: '곁가지 수',
+    unit: '개',
+    initial: 4,
+    edited: 8,
+    direction: [0.52, 0.31, 1],
+    make: tree,
+  },
+  fox: {
+    title: '붉은여우',
+    field: 'curl',
+    label: '꼬리 끝 변위',
+    unit: 'm',
+    initial: 0.055,
+    edited: 0.35,
+    direction: [0.44, 0.25, 1],
+    make: fox,
   },
 }
 

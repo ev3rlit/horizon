@@ -5,7 +5,7 @@ import {
   workshopV3,
   type SolidPart,
 } from '../../../packages/engine/src/modeling/index.js'
-import { catalog, names, fromRecipe, recipeFor, type Name } from './catalog.js'
+import { catalog, firstSeries, names, fromRecipe, recipeFor, type Name } from './catalog.js'
 import { openProject, unwrap } from './project.js'
 import { snapshot } from './export.js'
 import { verifyGlb } from '../p3-glb.js'
@@ -114,6 +114,11 @@ const stable = {
   lamp: 'base',
   kettle: 'knob',
   cactus: 'pot',
+  car: 'body',
+  robot: 'torso',
+  interior: undefined,
+  tree: 'trunk',
+  fox: 'body',
 }
 for (const id of names) {
   test(
@@ -127,23 +132,28 @@ for (const id of names) {
         const doc = JSON.parse(JSON.stringify(fromRecipe({ ...recipe, value })))
         const { model, artifact } = openProject(doc)
         dimensions(id, value, model.parts)
-        if (id === 'lamp' || id === 'camera' || id === 'kettle')
+        if (id !== 'lighthouse' && id !== 'seaplane' && id !== 'cactus')
           assert.equal(
             encoded(doc.assets),
             encoded(base.assets),
-            'rigid or scaled edits reuse all local solids',
+            'placements and brushes preserve all input solids',
           )
         const lookup = new Map(model.parts.map((p) => [p.id, p]))
         assert.equal(lookup.size, model.parts.length)
         for (const p of original.model.parts) {
           assert.ok(lookup.has(p.id))
-          if (id === 'cactus' || p.id === stable[id])
+          if (id === 'cactus' || id === 'tree' || p.id === stable[id])
             assert.equal(encoded(lookup.get(p.id)), encoded(p), p.id)
         }
-        assert.ok(lookup.has(stable[id]))
+        const fixed = stable[id]
+        if (fixed) assert.ok(lookup.has(fixed))
         if (value === spec.initial)
           assert.equal(encoded(artifact), encoded(original.artifact), 'reopened display')
-        else
+        else if (id === 'fox') {
+          const positions = (a: typeof artifact) =>
+            a.instances.find((p) => p.part === 'tailTip')!.mesh.positions
+          assert.notDeepEqual(positions(artifact), positions(original.artifact))
+        } else
           assert.notDeepEqual(
             artifact.instances.map((i) => i.matrix),
             original.artifact.instances.map((i) => i.matrix),
@@ -177,7 +187,8 @@ for (const id of names) {
     },
   )
 }
-const ranges: Record<Name, readonly [number, number, number]> = {
+// The five second-series studies check their own ranges and assembly constraints in per-model tests.
+const ranges: Record<(typeof firstSeries)[number], readonly [number, number, number]> = {
   lighthouse: [5, 9, 8],
   seaplane: [8, 13, 8],
   camera: [0, 16.25, 8],
@@ -185,7 +196,7 @@ const ranges: Record<Name, readonly [number, number, number]> = {
   kettle: [0.18, 0.3, 12],
   cactus: [0, 4, 4],
 }
-for (const id of names) {
+for (const id of firstSeries) {
   test(id + ' accepts both endpoints and intermediate inputs and rejects out-of-range edits', () => {
     const [min, max, steps] = ranges[id]
     for (let i = 0; i <= steps; i++) {
