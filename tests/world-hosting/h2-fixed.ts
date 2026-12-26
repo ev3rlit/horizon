@@ -8,11 +8,7 @@ export function take<T>(r: Result<T>) {
   return r.value
 }
 
-export function shops(
-  source: 'virtual' | 'manual' | 'realtime',
-  options: hosting.GroupOptions = {},
-  ids = ['North', 'South'],
-) {
+export function shopDefinition(source: 'virtual' | 'manual' | 'realtime') {
   const sale = counter()
   const fragment = hosting.roomFragment('stores', {
     version: 1,
@@ -33,6 +29,15 @@ export function shops(
     version: 1,
     definitions: [{ id: 'Shop', game: sale.game, clock: { source, hz: 120 } }],
   }
+  return { fragment, project, sale }
+}
+
+export function shops(
+  source: 'virtual' | 'manual' | 'realtime',
+  options: hosting.GroupOptions = {},
+  ids = ['North', 'South'],
+) {
+  const { fragment, project, sale } = shopDefinition(source)
   const plan = take(hosting.compileHosting(fragment, project, { sale }))
   return take(
     plan.openGroup(
