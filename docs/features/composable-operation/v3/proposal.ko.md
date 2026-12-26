@@ -1,6 +1,8 @@
 # Collections v3 기술 제안서
 
-**검토안 · 2026-12-26** · [현재 API 예제](README.md) · [단계별 구현 계획](development.ko.md) · [재현 실험](verification.ko.md)
+**기술 제안과 구현 결정 · 2026-12-26** · [현재 API 예제](README.md) · [단계별 구현 계획](development.ko.md) · [재현 실험](verification.ko.md)
+
+[구현 기록](progress.ko.md)과 [측정 결과](measurements.ko.md)에 각 후보의 적용 범위를 정리했다. 자동 필터 이동과 정렬 후 상위 일부만 유지하는 최적화는 보류했다.
 
 ## 1. 해결할 두 가지 문제
 
@@ -31,7 +33,7 @@
 
 연산은 값을 계산한다. 출격 명령이나 재고 차감은 별도 효과로 선언한다. 수량과 체력이 같은 숫자 타입이라도 서로 더하지 않는다. 단위 변환과 시간 기준 정렬은 명시하며 `zip`으로 서로 다른 시점의 입력을 자동 동기화하지 않는다.
 
-[설계 헌법](../../../../rule/constitution.md) 제3.2·3.9·3.10절에 따라 편의 함수의 구성을 공개하고 외부 제작자도 같은 식으로 만들 수 있게 한다. 제3.12절과 제8장에 따라 계획과 원본 경로를 연결한다. 제14장과 작업본 제14.2절에 따라 월드가 없어도 실행할 수 있으며 시계·포트·입력 버전·구독·해제는 각 세션이 소유한다. 제5.1·15.1절에 따라 기존 합성으로 표현하지 못하는 의미를 확인한 뒤에만 기본 연산을 검토한다.
+[저장소 원칙](../../../../AGENTS.md)이 지정한 설계 헌법 제3.2·3.9·3.10절에 따라 편의 함수의 구성을 공개하고 외부 제작자도 같은 식으로 만들 수 있게 한다. 제3.12절과 제8장에 따라 계획과 원본 경로를 연결한다. 제14장과 작업본 제14.2절에 따라 월드가 없어도 실행할 수 있으며 시계·포트·입력 버전·구독·해제는 각 세션이 소유한다. 제5.1·15.1절에 따라 기존 합성으로 표현하지 못하는 의미를 확인한 뒤에만 기본 연산을 검토한다.
 
 ## 3. 프로젝션과 조건식
 
@@ -45,9 +47,9 @@
 | `rows.project(columns)` | `Step` | `rows.pipe`에서 앞 단계의 모든 행에 같은 변환을 적용한다 |
 | `fields({ n: c.count(fleet), hp: c.sum(fleet, hp) })` | 집계 두 개 → 한 레코드 | 행 바깥에서도 레코드를 구성한다 |
 
-[현재 project 구현](../../../../packages/engine/src/composition/aggregation.ts#L32)은 `select('map', from, as, fields(columns))`를 만든다. [fields](../../../../packages/engine/src/operation/index.ts#L60)와 [map](../../../../packages/engine/src/operation/collection.ts#L27)은 그 두 부분을 따로 제공한다. [MongoDB의 $project](https://www.mongodb.com/docs/manual/reference/operator/aggregation/project/)에서 유용한 선택·이름 변경·계산 열을 가져온다. 출력에는 명시한 필드만 넣는다. `id`를 자동으로 유지하지 않고 `0`과 `1`은 숫자 리터럴이다. 누락 열은 기존 오류를 따른다.
+[현재 project 구현](../../../../packages/engine/src/composition/aggregation.ts#L32)은 `select('map', from, as, fields(columns))`를 만든다. [fields](../../../../packages/engine/src/operation/authoring.ts#L54)와 [map](../../../../packages/engine/src/operation/collection.ts#L30)은 그 두 부분을 따로 제공한다. [MongoDB의 $project](https://www.mongodb.com/docs/manual/reference/operator/aggregation/project/)에서 유용한 선택·이름 변경·계산 열을 가져온다. 출력에는 명시한 필드만 넣는다. `id`를 자동으로 유지하지 않고 `0`과 `1`은 숫자 리터럴이다. 누락 열은 기존 오류를 따른다.
 
-**제안** · `c.project(source, columns)`를 `c.map(source, fields(columns))`로 펼친다. `columns`는 `fields`와 같은 이름별 `Operand`를 받고 필드별 결과 타입을 보존한다. `c.map`은 스칼라 반환이나 행 빌더가 필요할 때도 쓸 수 있다. 별도 노드, 포함·제외 문법, 새로운 실행 옵션은 추가하지 않는다. 아래는 **v3 제안 문법**이며 `fleet`은 [현재 예제](README.md)의 입력이다.
+**구현** · `c.project(source, columns)`를 `c.map(source, fields(columns))`로 펼친다. `columns`는 `fields`와 같은 이름별 `Operand`를 받고 필드별 결과 타입을 보존한다. `c.map`은 스칼라 반환이나 행 빌더가 필요할 때도 쓸 수 있다. 별도 노드, 포함·제외 문법, 새로운 실행 옵션은 추가하지 않는다. 아래는 **v3 문법**이며 `fleet`은 [현재 예제](README.md)의 입력이다.
 
 ```ts
 const hp = field<number>('hp')
@@ -70,9 +72,9 @@ const allReady = c.every(fleet, ready)
 | 형태 | 뜻 | 빈 입력 | 단락 평가 |
 | --- | --- | --- | --- |
 | `c.some(xs, p)` · 현재 | 하나라도 만족 | 거짓 | 첫 참에서 판정 종료 |
-| `c.every(xs, p)` · 제안 | 모두 만족 | 참 | 첫 거짓에서 판정 종료 |
+| `c.every(xs, p)` · v3 | 모두 만족 | 참 | 첫 거짓에서 판정 종료 |
 | `logic.not(c.some(xs, p))` · 현재 | 하나도 만족하지 않음 | 참 | 첫 참에서 판정 종료 |
-| `c.partition(xs, p)` · 제안 | 두 목록으로 분리 | `{ passed: [], failed: [] }` | 전체 분류 |
+| `c.partition(xs, p)` · v3 | 두 목록으로 분리 | `{ passed: [], failed: [] }` | 전체 분류 |
 
 `logic.and`와 `logic.or`는 고정된 조건 여러 개를 결합한다. `some`과 `every`는 입력 길이가 달라지는 목록을 검사한다. `every`는 같은 행 바인딩에서 `not(some(xs, not(p)))`로 펼친다. 빌더나 람다 자체에 `not`을 적용하지 않고 [선택자 해석](../../../../packages/engine/src/operation/authoring.ts)을 거친 본문을 부정한다. 기존 `some`의 참·거짓 판정과 호환한다. 새 예제와 타입은 불리언 선택자를 우선하며 기존 `some`의 허용 범위를 좁히지 않는다.
 
@@ -80,11 +82,11 @@ const allReady = c.every(fleet, ready)
 
 ## 4. 새 연산의 결과와 경계
 
-아래 타입과 이름은 **검토안**이다. 표에서 `T[]` 등은 실행 결과 타입을 뜻한다. 작성 중에는 `Operation<T[]>`처럼 식으로 감싼다. 입력은 읽기 전용이며 원본 순서와 원본 값을 변경하지 않는다.
+표에서 `T[]` 등은 실행 결과 타입을 뜻한다. 작성 중에는 `Operation<T[]>`처럼 식으로 감싼다. 입력은 읽기 전용이며 원본 순서와 원본 값을 변경하지 않는다.
 
 ### 분할과 위치 대응
 
-| 제안 | 계약 | 경계 사례 |
+| 함수 | 계약 | 경계 사례 |
 | --- | --- | --- |
 | `partition(xs, p)` → `{ passed: T[], failed: T[] }` | 입력 순서대로 행마다 한 번 판정한다. 중복된 행도 위치별로 한쪽에 정확히 한 번 들어간다 | `[3, 0, 3]`에 양수 조건을 쓰면 `{ passed: [3, 3], failed: [0] }` |
 | `chunk(xs, size)` → `T[][]` | 앞에서부터 인접한 원소를 묶고 짧은 마지막 묶음은 유지한다 | `chunk([1,2,3], 2)` → `[[1,2],[3]]`. 빈 입력은 `[]`. 0·음수·소수·안전한 정수 범위 밖은 빈 입력에서도 거부 |
@@ -100,7 +102,7 @@ const allReady = c.every(fleet, ready)
 
 `A = ['B','A','B','C']`, `B = ['C','D','C']`를 기준으로 한다.
 
-| 제안 | 결과 | 순서·중복 규칙 | 기존 합성의 기준식 |
+| 함수 | 결과 | 순서·중복 규칙 | 기존 합성의 기준식 |
 | --- | --- | --- | --- |
 | `union(A, B)` | `['B','A','C','D']` | 왼쪽부터 이어 읽고 처음 나온 값만 유지 | `list` → `flatMap` → `distinct` |
 | `intersection(A, B)` | `['C']` | 왼쪽 첫 등장 순서, 결과 중복 제거 | `distinct(A)` → `filter`와 오른쪽 `some` |
@@ -112,7 +114,7 @@ const allReady = c.every(fleet, ready)
 
 ### 집합 결과를 다음 단계에 연결하기
 
-다음은 **v3 제안 문법**이다. 생존 ID 중 출전이 허가된 함선을 구하고 우선 출전 명단 순으로 정렬한다. 허가 여부를 다시 확인하고 정비 대상을 제외한 뒤 사용 가능한 도크에 순서대로 배정한다. 모든 목록은 같은 시점의 스냅숏이다.
+다음은 **v3 문법**이다. 생존 ID 중 출전이 허가된 함선을 구하고 우선 출전 명단 순으로 정렬한다. 허가 여부를 다시 확인하고 정비 대상을 제외한 뒤 사용 가능한 도크에 순서대로 배정한다. 모든 목록은 같은 시점의 스냅숏이다.
 
 ```ts
 const activeIds = c.map(sailing, field<string>('ship'))
@@ -126,10 +128,10 @@ const assignments = c.zip(dispatch, availableDocks)
 
 ### 키로 찾기
 
-`keyBy(xs, key)`의 제안 결과는 문자열 키의 사전인 `Operation<Partial<Record<string, T>>>`다. 처음에는 문자열 키만 받는다. 숫자를 문자열로 강제 변환하지 않는다. 중복 키는 [Lodash keyBy](https://lodash.com/docs/4.18.1#keyBy)처럼 입력 순서상 마지막 행을 선택한다. 중복을 허용하지 않는 원본 표의 ID 규칙은 별도로 유지한다.
+`keyBy(xs, key)`의 결과는 문자열 키의 사전인 `Operation<Partial<Record<string, T>>>`다. 처음에는 문자열 키만 받는다. 숫자를 문자열로 강제 변환하지 않는다. 중복 키는 [Lodash keyBy](https://lodash.com/docs/4.18.1#keyBy)처럼 입력 순서상 마지막 행을 선택한다. 중복을 허용하지 않는 원본 표의 ID 규칙은 별도로 유지한다.
 
 ```ts
-// v3 제안. 두 척이 north에 있으면 입력 순서상 마지막 함선을 선택한다.
+// 두 척이 north에 있으면 입력 순서상 마지막 함선을 선택한다.
 const lastShip = c.keyBy(fleet, field<string>('lane'))
 const north = lookup(lastShip, 'north')
 ```
@@ -138,7 +140,7 @@ const north = lookup(lastShip, 'north')
 - 키가 누락됐거나 문자열이 아니거나 `__proto__`이면 해당 행에서 거부한다. 사전 생성과 조회는 자체 속성만 다룬다. `constructor`와 `toString`은 실제 데이터가 있을 때만 조회 가능해야 한다. 마지막 행을 삭제하면 그 직전의 같은 키가 다시 나타난다.
 - [rows.valueFor](../../../../packages/engine/src/composition/aggregation.ts#L95)는 지정한 키를 찾아 한 값을 반환한다. `fields`의 출력 이름은 선언 시 결정된다. 두 방법 모두 실행 중 발견한 모든 키로 새 레코드를 만들기에는 부족하다.
 
-**코어 후보는 동적 키로 레코드를 만드는 한 가지 의미다.** 먼저 `entries = map(xs, {key, value})`를 공개 식으로 만들고, `fromEntries(entries)`에 해당하는 공통 연산을 검토한다. 임의의 키를 만들 수 있는 기존 연산이 발견되면 그 합성으로 대체한다. 새 연산이 필요하면 외부 작성자도 같은 입력 타입과 검증 경로로 호출할 수 있게 한다. `keyBy` 전용 엔진 분기를 만들지 않는다.
+**M5에서 공통 연산 `collection.fromEntries`를 채택했다.** `keyBy`는 `map`에서 행마다 `{ key, value }`를 만들고 `fromEntries`에 전달한다. 공개 함수만으로 같은 문서를 만들 수 있다. [타입과 동작 예제](../../../../tests/operation-keyed.test.ts)에서 두 식을 비교한다.
 
 | 헌법 제5.1절 검토 | `fromEntries`의 통과 조건 |
 | --- | --- |
@@ -160,7 +162,7 @@ const north = lookup(lastShip, 'north')
 ### 첫 자동 통합 대상
 
 ```ts
-// 두 표현 모두 현재 API다. 아래 식들이 같은 실행 방식을 얻는 것이 v3 목표다.
+// 두 표현 모두 현재 API다. 아래 두 식은 v3에서 같은 집계로 실행된다.
 const independent = fields({
   ships: c.count(living),
   health: c.sum(living, hp),
@@ -188,6 +190,6 @@ const summary = c.summarize(living, {
 ## 6. 호환성과 범위
 
 - `collection` 이름공간에 추가하는 방식을 우선한다. 기존 함수의 인자 순서·반환 타입·빈값 정책은 유지한다. `rows.facet`은 이미 [여러 파이프라인을 같은 입력에 적용](https://www.mongodb.com/docs/manual/reference/operator/aggregation/facet/)하는 기능이므로 새 이름을 중복 추가하지 않는다.
-- 기존 노드로 풀리는 선언은 기존 `Document.version = 1`에서 JSON·YAML 왕복과 구버전 읽기를 시험한다. 동적 키 연산이 새 노드를 요구한다면 새 판독기의 구문 지원, 구버전의 명시적 거부, 문서 버전 또는 기능 표시 정책을 먼저 확정한다. 미지원 연산을 조용히 무시하지 않는다.
+- `Document.version = 1`을 유지한다. 저장된 `{ fromEntries: ... }` 구문 자체로 새 기능을 식별한다. 이전 판독기는 이를 `schema.invalid`로 거부한다. 구버전과 문서를 교환할 때는 이 연산을 포함하는 `keyBy`와 `fromEntries`를 사용하기 전에 판독기를 갱신한다.
 - `partition`, `zip`, `chunk`, 집합, 사전의 첫 구현은 정확한 전체 실행을 허용한다. 변경 행 하나가 뒤쪽 위치나 중복 키의 대표값을 바꿀 수 있다. 별도 증거 없이 증분 실행 가능하다고 설명하지 않는다.
 - 다중 변경 표의 범용 조인, 윈도우 집계, 외부 DB 연결, 자동 하드웨어 선택은 이번 제안에서 보류한다. [v2의 공동 확정과 장치 실험](../v2/progress.ko.md)을 계속 대조군으로 쓴다.

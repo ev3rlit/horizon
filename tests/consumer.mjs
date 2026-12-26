@@ -56,7 +56,8 @@ try {
   await cp('docs/features/entity-modeling-language/examples', join(root, 'examples'), {
     recursive: true,
   })
-  const snippets = []
+  const snippets = ['operation-consumer.mts']
+  await cp('tests/fixtures/operation-consumer.mts', join(root, 'operation-consumer.mts'))
   const metricGuide = join('docs', 'features', 'metrics', 'api.ko.md')
   const metricText = await readFile(join(root, 'node_modules', name, metricGuide), 'utf8')
   assert.equal(metricText, await readFile(metricGuide, 'utf8'))

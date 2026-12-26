@@ -1,10 +1,10 @@
 # Collections v3 단계별 구현 계획
 
-**제안 · 2026-12-26** · [기술 계약](proposal.ko.md) · [실행 가능한 기준식](verification.ko.md) · [v2 기록](../v2/progress.ko.md)
+**구현 계획 · 2026-12-26** · [기술 계약](proposal.ko.md) · [실행 가능한 기준식](verification.ko.md) · [v2 기록](../v2/progress.ko.md)
 
 ## 배포 단위
 
-첫 배포의 사용자는 기존 함대 질의에서 표시할 열을 고르고 생존 여부를 판정한다. AI와 HUD가 따로 작성한 건수·합계·최댓값이 같은 입력을 읽으면 한 묶음으로 갱신한다. 다음 배포에서 목록 변환과 키 기반 조회를 확장한다. 단계 번호는 이 문서 안에서만 쓴다. **현재는 구현 전이며 M0의 대조 실험만 일부 실행했다.**
+첫 배포의 사용자는 기존 함대 질의에서 표시할 열을 고르고 생존 여부를 판정한다. AI와 HUD가 따로 작성한 건수·합계·최댓값이 같은 입력을 읽으면 한 묶음으로 갱신한다. 다음 배포에서 목록 변환과 키 기반 조회를 확장한다. 단계 번호는 이 문서 안에서만 쓴다. M0부터 M7까지의 [구현 기록](progress.ko.md)과 [측정 결과](measurements.ko.md)를 함께 읽는다.
 
 | 단계 | 선행 | 산출물 | 완료 증거 |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ M0–M2가 첫 배포 단위다. M3·M4는 각각 준비되면 적용한다. M5�
 
 ## M1. 프로젝션과 조건식을 공개 합성으로 제공한다
 
-**시작 위치** · [collection.ts](../../../../packages/engine/src/operation/collection.ts), [authoring.ts](../../../../packages/engine/src/operation/authoring.ts), [fields](../../../../packages/engine/src/operation/index.ts#L60), [logic.ts](../../../../packages/engine/src/operation/logic.ts), [rows.project](../../../../packages/engine/src/composition/aggregation.ts#L32)
+**시작 위치** · [collection.ts](../../../../packages/engine/src/operation/collection.ts), [authoring.ts](../../../../packages/engine/src/operation/authoring.ts), [fields](../../../../packages/engine/src/operation/authoring.ts#L54), [logic.ts](../../../../packages/engine/src/operation/logic.ts), [rows.project](../../../../packages/engine/src/composition/aggregation.ts#L32)
 
 - `project`에서 `fields`와 같은 열 타입을 받아 `map`으로 펼친다. `index.ts`는 이미 `collection`을 내보낸다. 순환 import를 피하려면 레코드 생성부만 하위 모듈로 옮겨 두 경로에서 쓰고 공개 export를 유지한다.
 - `every`는 한 번 해석한 선택자 본문에 부정을 적용해 `some`과 조합한다. 기존 `some`이 받는 연산·빌더·람다 세 형태와 중첩 바인딩을 검사한다. `none`은 `not(some(...))` 예제로 먼저 제공한다.
@@ -112,21 +112,23 @@ M0–M2가 첫 배포 단위다. M3·M4는 각각 준비되면 적용한다. M5�
 
 ## M7. 배포 전 공통 검사
 
-아래는 **구현 후 실행할 명령**이다. Node 24에서 저장소 루트를 기준으로 실행한다. 새 테스트 이름은 `tests/operation-*.test.ts`에 포함한다.
+아래 명령으로 공통 검사를 재현한다. Node 24에서 저장소 루트를 기준으로 실행한다. 새 테스트 이름은 `tests/operation-*.test.ts`에 포함한다.
 
 ```bash
 npm run build:core
 npm --prefix examples/saltwake run prepare-engine
+node_modules/.bin/tsc --noEmit --project examples/saltwake/tsconfig.json
 node --import tsx --test tests/operation*.test.ts \
   tests/composition-{aggregation,change-set,functional}.test.ts \
   examples/saltwake/operation.test.ts
 node --import tsx packages/cli/src/main.ts get api --module operation
 node --import tsx packages/cli/src/main.ts describe api collection.project,collection.every,collection.partition
-node --import tsx packages/cli/src/main.ts describe api collection.chunk,collection.zip,collection.keyBy
+node --import tsx packages/cli/src/main.ts describe api collection.chunk,collection.zip,collection.keyBy,collection.fromEntries
 node --import tsx packages/cli/src/main.ts describe api collection.union,collection.intersection,collection.difference
 npm run check:public-api
 npm run build
 npm test
+npm run test:consumer
 ```
 
 - 새 공개 함수에 영문 JSDoc과 실제 예제를 작성한다. [공개 API 목록](../../declaration-api/public-api.json)을 검토하고 기존 진입점과 타입 호환성을 확인한다. 위 `describe`에는 해당 배포에서 채택한 함수만 넣는다.
