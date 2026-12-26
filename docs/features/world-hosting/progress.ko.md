@@ -1,28 +1,81 @@
 # Networking, World Hosting & Dedicated Server 진행 기록
 
-**현재 통합 설계 정리 완료 · 다음은 [03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현) · 2026-12-27**
+**2026-12-27 · 03 Ultra 통합 구현 · 다음은 [04 Persistent 측정과 개선](prompt.ko.md#04-persistent-측정과-개선)**
 
-첫 미완료 항목은 **H3-A의 접수 저장과 최종 저장**이다. [통합 기술 설계](architecture.ko.md) · [구현과 시험 순서](development.ko.md#integration) · [공통 지침](prompt.ko.md#common)
+[실행 예제와 저장 계약](implementation.ko.md) · [전용 서버](server.ko.md) · [상주 워커](workers.ko.md) · [Python gRPC](training.ko.md) · [공통 지침](prompt.ko.md#common)
+
+플레이 경로는 저장형 방부터 실제 HTTP 접속과 워커 복구까지 연결했다. **다음 실행은 04A의 기준 측정**이다. H5의 부하 예시에서 지연 목표를 넘겼다. 깨끗한 측정 환경에서 기준부터 고정한다. **남은 첫 의존 시험은 H6-A의 별도 P0 아레나 대조**다. H6-B·C의 P2 풀과 P3.1 전체 환경 서비스 대조도 해당 구현이 필요하다. 준비되면 그 시험만 03에서 이어 간다. 아래 판정은 03의 자동 시험 결과다. 피처 전체의 최종 판정은 보류한다.
 
 ```text
-docs/features/world-hosting/prompt.ko.md의 공통 지침과 architecture.ko.md, development.ko.md에 따라 03 Ultra 통합 구현을 진행해 주세요.
-검증된 H0~H2를 재사용하고 진행 기록의 첫 미완료 항목부터 시작하세요. 현재 시작점은 H3-A의 상점 예약 저장과 최종 판정 저장입니다.
-H3의 후보 격리·SQLite 복구·인수·지급과 H4의 메모리 서버·v2 HTTP 접속을 병렬로 구현한 뒤 저장형 재시작과 H5 상주 워커까지 연결하세요.
-H6은 P0·P2·P3.1과 H4의 준비 범위에 따라 단일 경기, 실제 Python gRPC 배치 회수, 라이브 봇 권한을 각각 구현·검증하세요.
-각 H의 자동 시험과 회귀를 통과하면 별도 승인 없이 다음 구현으로 이어 가세요. 막힌 항목만 분리하고 독립 작업은 계속하세요.
-주요 작업마다 커밋하고 통합 예제, 실행 명령, 시험 ID별 결과와 미실행 사유, 04에서 재생할 입력을 진행 기록에 남겨 주세요.
+docs/features/world-hosting/prompt.ko.md의 공통 지침과 development.ko.md의 04 측정표에 따라 통합본을 04 Persistent로 측정·개선해 주세요.
+03에서 보존한 입력으로 저장 중단과 지급, 실제 재접속과 권한 변경, 포화·워커 중단, Python 요청 42 회수를 검증하세요.
+잔액 12와 지급 1건, 예측 8 → 5, 다른 방의 독립 진행, 다음 결정 2건·종료 1건, 중복·노출 0건을 지키세요.
+04A에서 같은 빌드·장비·시드 71로 입력, 길이, 예열, 주 지표·목표와 허용 자원을 먼저 고정하세요. 기준은 조건별 5회입니다. 04B는 미달 항목만 바꾸고 기존안과 후보를 번갈아 조건별 5쌍 비교하세요. 같은 판정·출력 순서와 자원 반환을 유지하며 목표를 충족해야 합니다. 성능 개선은 중앙값이 목표 방향으로 기준 5회의 범위(최대−최소)보다 더 움직여야 인정하세요. 기준이 이미 목표를 충족하면 변경 없이 끝내세요.
+
+H3·H4·H6은 각각 최대 2안, H5는 1안입니다. H3 저장 지연·출력 길이와 H4 전송 주기·접속 수는 축별 2개 값, H4 장애는 각각 3회입니다. H5는 축별 최대 4단계로 첫 미달에서 증설을 멈추고, H6 환경 수·배치 크기는 축별 최대 3개 값입니다. 기각한 안과 재개 전 사용량을 합산하세요. 정확성 수정 뒤 추가 재검사는 항목별 최대 2회입니다. 기한이 있으면 먼저 도달한 한도에서 멈추세요. 필수 결과 미달은 미완료로 남기고 마지막 검증값·사용량·남은 조건·재개 명령을 기록하세요.
+원자료, 기준 변동 폭과 변경 전후의 최초 차이, 채택·원복 사유와 미실행 경로를 남겨 주세요.
 ```
 
-| 범위 | 판정과 근거 | 이어서 할 일 |
-| --- | --- | --- |
-| H0-A~D · H1-A~D | [관전](h0-verification.ko.md)·[구매](h1-verification.ko.md) 통과 | 변경한 경로에서 기존 v1과 메모리 방 회귀 |
-| H2-A~E | [메모리 실행 통과](h2-verification.ko.md). D·E는 워크트리의 별도 Execution 소스를 사용했다. | [12번째 스텝의 미래 예약](h2-verification.ko.md#storage)과 수동 결정을 복원 입력으로 재사용 |
-| H3-A~D | [기존 저장 대조](verification.ko.md#recovery-probe) 확인. 새 방은 미구현·미실행 | 상점 예약부터 후보 격리, SQLite 강제 종료, 출력 수신자와 인수까지 |
-| H4-A~D | v1을 대조군으로 확보. 새 전용 서버 미구현·미실행 | 메모리 서버와 HTTP v2는 H3와 병렬, 저장형 재시작은 H3 뒤 |
-| H5-A~D | 평가 워커 시험 통과. 상주 방은 미구현·미실행 | H4 기준으로 상주 배정·회수·포화·장애를 연결 |
-| H6-A~D | [시드 71 입력](../../../tests/world-hosting/h2-manual.json) 준비. 실제 Python gRPC 연동 미실행 | P0 단일 경기, P2·P3.1 배치, H4 봇의 선행 구현을 각각 확인하고 가능한 범위부터 연결 |
+## 03 Ultra 통합 구현
 
-### 통합 설계와 진행 방식 변경
+분리된 HEAD `b1863c0b42df3958deaf0d7da8cf3e1a6ecbfdbb`에서 시작했다. 추적 변경 12개·미추적 24개·스테이징 0개였다. 별도 Execution 소스·시험·월드 연결, 개발 규칙·기획서와 빌드 설정을 보존했다. `package.json`은 새 서버·워커 경로 8줄만 커밋하고 기존 6줄은 그대로 두었다. macOS 26.2 arm64, Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15, SQLite 3.53.1에서 확인했다. Python 3.13과 gRPC 의존성의 버전·설치 명령은 [실행과 종료](training.ko.md#실행과-종료)에 있다.
+
+통합 담당자가 H3·공개 진입점·설치 시험을 맡고, 서버·워커·학습 담당자가 각 어댑터와 재현 시험을 구현했다. `2d479d4e`·`be254d0c`는 예약 저장과 SQLite 장애, `e4599868`은 수동 Execution, `9a1da543`·`97d9c16e`는 저장 기록·시계 검증이다. `d9584fb1`은 H4, `10e2a0c0`은 H5, `ddf51e41`·`b3d762b0`은 H6 세션과 Python 연결, `a808cb9e`는 패키지 공개와 설치 시험이다.
+
+### 03 시험별 결과
+
+| ID | 기대값과 관측값 | 03 판정 |
+| --- | --- | --- |
+| H0-A~D | [단일 소유자와 관전](h0-verification.ko.md)의 권한·커서·실패 시 공개본과 수명 회귀를 확인했다. | 통과 |
+| H1-A~D | [상점](h1-verification.ko.md)의 직접 실행·v1·v2 결과, 유실 후 조회와 실패 직전 지급이 일치했다. | 통과 |
+| H2-A~C | [세 재생 기록](h2-verification.ko.md)의 시간 배분·사격·수동 결정이 저장한 JSON과 바이트 단위로 같았다. | 통과 |
+| H2-D·E | 100 ms에서 12·6·1회 실행, 실패한 A의 마지막 출력 보존과 B 독립 진행을 확인했다. | 워크트리 통과 |
+| H3-A | [다섯 중단 지점](implementation.ko.md#storage) 중 접수 전은 미접수, 접수 직후와 판정 직전은 예약, 판정 직후는 최종 영수증이다. 복구 후 재고 6·잔액 12·물품 2다. | 통과 |
+| H3-B | 지급 후 확인 직전 종료해도 장부 1행, 수량 2다. 한 버전 두 건 중 부분 성공 시 확인 위치를 유지했다. | 통과 |
+| H3-C | [두 프로세스](../../../tests/world-hosting-durable-sqlite.test.ts)에서 인수 1건·`save.conflict` 1건이다. 이전 소유자의 조회·쓰기·지급은 모두 차단됐다. 응답 유실 후 새 소유자가 실제 저장값을 확인했다. | 통과 |
+| H3-D | [복원 시험](implementation.ko.md#시계와-실패가-남기는-값)에서 미래 예약·정지·유지와 1+11회가 일치했다. 실패한 시각·손상된 저장본을 거절하고 v1 회귀도 통과했다. | 고정 주기 통과, 수동 Execution은 워크트리 통과 |
+| H4-A | [로컬 HTTP](../../../tests/world-hosting-server.test.ts)에서 두 방 생성, 중복 배정 방지, 지원 밖 버전과 관리 명령 거절을 확인했다. | 통과 |
+| H4-B | 재접속·역할 변경 후 기존 비공개 필드·대기 패킷 노출 0건, 예측 8 → 5 보정 후 추가 소비 0건이다. | 통과 |
+| H4-C | 같은 참여자만 영수증을 조회했다. 지연된 접수 응답은 완료한 예측을 되살리지 않았다. 이탈 시 유지·회수·봇 대체를 확인했다. | 통과 |
+| H4-D | [서버 재시작](../../../tests/world-hosting-server-restart.test.ts) 전후 방 2 → 1, 소유 기간 1 → 2, 미확인 출력 `[4,0,2]` 유지. A의 비동기 저장 대기 중 B가 진행했다. 정상 종료·기한 초과와 타이머 정리를 구분했다. | 통과 |
+| H5-A | [워커](../../../tests/world-hosting-workers.test.ts)에서 첫 관측에 따라 두 번째 구매를 바꿨다. 완료 순서가 뒤집혀도 판정과 출력이 일치했다. | 통과 |
+| H5-B | 예약·미확인 출력·느린 연결 한도에서 추가 입력은 거절하고 조회와 반납은 유지했다. 다른 방에서 유실·중복은 0건이다. | 통과 |
+| H5-C | [워커 강제 종료](../../../tests/world-hosting-worker-integration.test.ts) 뒤 저장형 예약과 판정을 복구하고 이전 배정의 응답을 폐기했다. 다른 워커의 HTTP 플레이어가 계속 진행했다. | 통과 |
+| H5-D | 반복 반납 후 대여 0건. [단일 측정](workers.ko.md)에서 2방·방당 2접속·워커 1개 p95 37.16 ms, 2개 80.42 ms였다. 후자는 50 ms 목표 초과다. | 기능 통과, 일부 부하 미달 |
+| H6-A | [시드 71 결투](training.ko.md)에서 직접 실행과 실제 Python의 관측·마스크·보상·승리 시각 37틱, 308,333 µs가 일치했다. | 결투 통과, P0 전체 미실행 |
+| H6-B | 응답을 버린 요청 42에서 A 진행·B 종료·C 진행을 회수했다. 추가 틱·보상·초기화 0건, B만 초기화하고 A·C 결정 2를 유지했다. | 프로세스 내 환경 3개 통과, P2 연동 미실행 |
+| H6-C | 원문 충돌·규격·낡은 세대·처리 중·만료·세션 상실을 구분했다. 반복 종료 후 대여와 월드는 각각 0개다. | 실제 gRPC 통과, P2·P3.1 전체 대조 미실행 |
+| H6-D | [플레이 봇](server.ko.md)으로 다른 자리·시계·초기화 접근이 거절됐다. 지연 중에도 400,000 µs에서 48스텝까지 진행했다. | 통과 |
+
+### 03 재현과 검증 경계
+
+저장소 루트에서 실행했다. 별도로 표시한 실패 외에는 종료 코드 0이다. **워크트리 393개와 설치본 15개가 통과했다.** 커밋 사본과 개별 재검사는 이 합계에 더하지 않는다.
+
+```sh
+npm run test:hosting
+npm run test:network
+npm run test:world-runtime
+node --import tsx --test tests/execution-clock.test.ts tests/context-network.test.ts tests/composition-domain.test.ts tests/composition-combat.test.ts
+npm run test:hosting:lifetime
+npm run test:hosting:consumer
+npm run check
+npm run check:public-api
+```
+
+- 위 순서로 195·47·111·40개 통과, 건너뜀 0개다. 수명 시험 12회 실패 0건, 설치본 15개와 타입 검사 통과다. [엔진 조회](../../../rules/engine-usage/README.md)에서 가이드와 `composition`·`hosting`·`network`·`worlds`·`persistence`, `compileHosting`·`compileWorlds`·`compileNetwork`·`sqliteStore`·`memoryStore`·`roomFragment`의 사용 예를 확인했다. 변경한 TS·MJS와 공개 목록 서식, `git diff --check`가 통과했다.
+- `npm run check:public-api`는 기존 미커밋 `execution` 진입점 1개와 `worlds` 22개 미분류로 종료 코드 1이다. `git archive 97d9c16e` 사본에 기존 `node_modules`를 연결하고 `npm --prefix packages/compose run prebuild` 후 같은 공개 검사와 타입 검사를 실행했다. 96개 진입점과 타입 검사 통과, `node --import tsx --test --test-concurrency=4 tests/world-hosting*.test.ts`는 177개 통과, 별도 Execution이 없는 H2 16개·H3 2개는 건너뛰었다.
+- `node --import tsx --test --test-name-pattern='pause at the sample' tests/world-hosting-durable.test.ts`는 수정 전 `hosting.unsupported`로 종료 코드 1이었다. 수정 후 저장형 방·시간·시계·고정 주기 27개와 전체 시험을 통과했다. 기본 가상 시각 복구의 25 → 13스텝 차이, 저장 원문 누락·역순도 [회귀 시험](../../../tests/world-hosting-durable.test.ts)으로 고정했다.
+- `node --import tsx tests/world-hosting/server.ts`와 [Python 재현 절차](training.ko.md#실행과-종료)도 통과했다. Python 수신 결과는 초기화 6회·결정 13건·134틱이다. [브라우저 전송 시험](verification.ko.md#브라우저-전송)의 `npm run test:network:browser`는 Chrome의 기존 WebSocket·로컬 WebRTC에서 통과했다. 새 v2는 Node HTTP 루프백으로 검증했다.
+- 다음 명령으로 H2 기준을 재생한다. 04의 [고정 입력](implementation.ko.md#다음-측정에서-고정할-입력)과 [누적 한도](development.ko.md#measure)를 유지한다. 통합 04A 기준 측정과 04B 개선 후보 사용량은 모두 0이다. H5의 단일 관측으로 최대 수용량을 확정하지 않는다.
+
+```sh
+set -eo pipefail
+for run in h2-partition h2-attacks h2-turns; do
+  node --import tsx tests/world-hosting/$run.ts | cmp - "docs/measurements/world-hosting/h2/${run#h2-}.json"
+done
+```
+
+### 통합 설계와 진행 방식 변경 당시 기록
 
 기준 `da7c6369`에서 시작했다. `817b402e`에서 기본 저장소 `8368ed77`의 피처 단위 [개발 모드 기준](../../../rules/development-mode/README.md)을 반영하고 `aeb999ee`에서 통합 설계와 복원 실험을 기록했다. H0~H2는 아래 당시 기록을 유지한다. 이번에 정한 [H3~H6의 저장·연결·배정·세션 계약](architecture.ko.md)은 다음 구현의 시험 기준이다.
 

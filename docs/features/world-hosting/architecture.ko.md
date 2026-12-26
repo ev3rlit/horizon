@@ -2,7 +2,7 @@
 
 [진행 기록](progress.ko.md) · [03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현) · [완료 시험](development.ko.md#coverage) · [기존 동작 재현](verification.ko.md#recovery-probe)
 
-**2026-12-27 · 구현 기준.** H0~H2의 메모리 경로는 [교차 검증](h2-verification.ko.md)을 마쳤다. 아래 H3~H6의 자료형 이름과 전송 방식은 다음 구현에서 사용할 설계 선택이다. 현재 [링커](../../../packages/engine/src/hosting/link.ts#L93)는 `volatile`만 허용한다. 실제 지원 여부는 [시험별 판정](progress.ko.md)으로 확인한다.
+**2026-12-27 · [03 구현 결과와 실제 API](implementation.ko.md)**. H0~H2의 메모리 경로는 [교차 검증](h2-verification.ko.md)을 마쳤다. [링커](../../../packages/engine/src/hosting/link.ts)는 지원하는 v2 방에 `durable`을 허용한다. 아래는 구현에 사용한 설계 기준이다. 조합별 지원 여부와 검증 환경은 [시험별 판정](progress.ko.md)에서 확인한다.
 
 ## 한 구매의 수명
 

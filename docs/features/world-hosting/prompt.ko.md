@@ -6,11 +6,11 @@
 
 ## 03 Ultra 통합 구현
 
-**다음 작업은 H3-A부터 시작하는 03 Ultra 한 번이다.** [통합 기술 설계](architecture.ko.md) · [구현 순서](development.ko.md#integration) · [현재 진행 기록](progress.ko.md)
+**[03 구현 결과](implementation.ko.md)와 [진행 기록](progress.ko.md)을 확인한다.** 연결된 범위의 다음 작업은 [04 Persistent](#04-persistent-측정과-개선)다. P0·P2가 준비되면 아래 03 지침으로 해당 H6 시험을 이어 간다. [통합 기술 설계](architecture.ko.md) · [구현 순서](development.ko.md#integration)
 
 ```text
 docs/features/world-hosting/prompt.ko.md의 공통 지침과 architecture.ko.md, development.ko.md에 따라 03 Ultra 통합 구현을 진행해 주세요.
-검증된 H0~H2를 재사용하고 진행 기록의 첫 미완료 항목부터 시작하세요. 현재 시작점은 H3-A의 상점 예약 저장과 최종 판정 저장입니다.
+검증된 H0~H2를 재사용하고 진행 기록의 첫 미완료 항목부터 시작하세요. 재개할 때는 통과한 구현을 유지하고 선행 기능이 준비된 항목부터 처리하세요.
 H3의 후보 격리·SQLite 복구·인수·지급과 H4의 메모리 서버·v2 HTTP 접속을 병렬로 구현한 뒤 저장형 재시작과 H5 상주 워커까지 연결하세요.
 H6은 P0·P2·P3.1과 H4의 준비 범위에 따라 단일 경기, 실제 Python gRPC 배치 회수, 라이브 봇 권한을 각각 구현·검증하세요.
 각 H의 자동 시험과 회귀를 통과하면 별도 승인 없이 다음 구현으로 이어 가세요. 막힌 항목만 분리하고 독립 작업은 계속하세요.

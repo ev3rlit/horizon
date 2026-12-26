@@ -2,7 +2,7 @@
 
 [설계 제안서](proposal.ko.md) · [기존 동작 재현](verification.ko.md) · [모드별 개발 프롬프트](prompt.ko.md) · [개발 모드 선택](../../../rules/development-mode/README.md) · [시뮬레이션 P0~P5](../multi-world-runtime/simulation-development.ko.md)
 
-**2026-12-27 · H0~H2 메모리 경로 검증 완료.** [통합 기술 설계](architecture.ko.md)를 기준으로 [03 Ultra](prompt.ko.md#03-ultra-통합-구현)에서 H3부터 구현을 잇는다. H 번호는 의존 관계와 시험 지점을 나타낸다. 구현 범위와 실행 결과는 [진행 기록](progress.ko.md)에 구분해 남긴다.
+**2026-12-27 · [03 통합 구현 결과](implementation.ko.md)**. [진행 기록](progress.ko.md)에 따라 H3~H5와 H6에서 실제로 연결한 경로를 [04 Persistent](#measure)로 측정한다. P0·P2 의존 시험은 선행 구현 후 H6에서 이어 간다. H 번호는 의존 관계와 시험 지점을 나타낸다.
 
 ## 개발 순서와 의존 관계
 

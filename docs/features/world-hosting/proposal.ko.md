@@ -2,7 +2,7 @@
 
 [H0~H6 개발 계획](development.ko.md) · [모드별 개발 프롬프트](prompt.ko.md) · [기존 동작과 재현 절차](verification.ko.md) · [Network 가이드](../../guides/gameplay/network.ko.md) · [멀티 월드](../multi-world-runtime/README.md) · [Execution 계약](../execution/contract.ko.md) · [시뮬레이션과 강화학습](../multi-world-runtime/multi-world-reinforcement-learning.md) · [설계 헌법](../../../rules/constitution/README.md)
 
-**2026-12-27 · [통합 기술 설계](architecture.ko.md)에서 H3~H6의 구현 기준을 정했다.** [H0~H2](h2-verification.ko.md)는 메모리 실행까지 검증했다. 다음 [03 Ultra](prompt.ko.md#03-ultra-통합-구현)는 H3의 예약 저장부터 남은 기능을 한 번에 연결한다. [04 Persistent](development.ko.md#measure)와 [05 Ultra](prompt.ko.md#05-ultra-최종-검증)는 통합 후 한 번씩 수행한다.
+**2026-12-27 · [통합 기술 설계](architecture.ko.md)와 [03 구현 결과](implementation.ko.md)**. 저장형 방부터 전용 서버·상주 워커까지 연결했다. Python gRPC는 수동 결투로 검증했다. [진행 기록](progress.ko.md)의 선행 조건과 미실행 항목을 구분해 [04 Persistent](development.ko.md#measure)와 [05 Ultra](prompt.ko.md#05-ultra-최종-검증)를 수행한다.
 
 **초기 제안(2026-12-26).** 1장은 제안 당시의 관측이다. 이후 장의 선언과 메시지는 예시다. 실제 구현 범위와 지원 제약은 [진행 기록](progress.ko.md)을 따른다. Python과의 첫 통신에 gRPC를 쓴다는 [기존 결정](../../records/history.ko.md#멀티-월드-시뮬레이션과-강화학습)을 따른다.
 
