@@ -103,18 +103,21 @@ export function openShop(options: ShopOptions = {}) {
   function viewer(initial: 'Ada' | 'Bo') {
     let active = initial === 'Ada' ? ada : bo
     let revision = 0
+    let last: ReturnType<typeof transact> | undefined
     const port = bind(
       () => active,
       () => revision,
       (_id, quantity) => {
         if (active !== ada) return false
-        transact(quantity)
+        last = transact(quantity)
         return true
       },
     )
     const refresh = () => port.refresh()
     updates.set(refresh, port.close)
     return {
+      // The owner inspects the actual receipt. A client only sees whether the input was accepted.
+      lastOrder: () => last,
       client: {
         observe: port.observe,
         subscribe: port.subscribe,
@@ -323,6 +326,7 @@ export function openShop(options: ShopOptions = {}) {
   let proposal: ReturnType<typeof stockUp> | undefined
   const propose = () => (proposal ??= stockUp())
   return {
+    stamp: () => ({ run: host.session, generation: 4, commit, timeUs: host.tick }),
     counter: {
       state: counter.state,
       poll: counter.poll,
@@ -351,9 +355,8 @@ export function openShop(options: ShopOptions = {}) {
   }
 }
 
-function buyOnce(options?: ShopOptions) {
-  const shop = openShop(options)
-  const order = shop.propose()
+/** Bind the trusted owner's approval control to the one reviewed step. */
+export function approvalScreen(order: ReturnType<ReturnType<typeof openShop>['propose']>) {
   const screen = new Screen({
     command(id) {
       if (id === 'approve' && order.approval.approve('Ada')) order.submit('helper', 'R1')
@@ -374,7 +377,13 @@ function buyOnce(options?: ShopOptions) {
       ],
     },
   ])
-  screen.press('approveOrder')
+  return screen
+}
+
+function buyOnce(options?: ShopOptions) {
+  const shop = openShop(options)
+  const order = shop.propose()
+  approvalScreen(order).press('approveOrder')
   const { request } = order.approval.read()
   if (request) order.execute('helper', request)
   return { shop, order, close: shop.close }

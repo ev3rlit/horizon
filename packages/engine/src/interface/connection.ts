@@ -59,7 +59,7 @@ export type InterfaceSource = {
   events?(): { gap: boolean; entries: readonly { key: string; timeUs: number; cue: string }[] }
   /** Project the original order from trusted evidence, without forwarding raw host reports. */
   order?: {
-    ref(): string | undefined
+    ref(subject: string): string | undefined
     read(): { recordRevision: number; status: string; [key: string]: unknown }
     resolve(): void
   }
@@ -161,7 +161,7 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
   const targets = new Map(sources.map((source) => [source.id, source]))
   if (targets.size !== sources.length) throw Error('interface.duplicate')
   const policies = new Map<string, InterfacePolicy>()
-  const clients = new Set<{ subject: string; invalidate: () => void }>()
+  const clients = new Set<{ subject: string; invalidate: () => () => void }>()
   const cache = new Map<string, Cached>()
   const inputs = new Map<string, Map<string, Input>>()
   const counts = new Map<string, number>()
@@ -172,7 +172,11 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
     if (sameData(policies.get(subject), next)) return
     policies.set(subject, freeze(structuredClone(next)))
     for (const [id, entry] of cache) if (entry.view.subject === subject) cache.delete(id)
-    for (const client of [...clients]) if (client.subject === subject) client.invalidate()
+    // Revoke the whole audience before the first reentrant display callback.
+    const notify = [...clients]
+      .filter((client) => client.subject === subject)
+      .map((client) => client.invalidate())
+    for (const clear of notify) clear()
   }
 
   function observation(
@@ -246,7 +250,8 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
         if (!Object.hasOwn(policy, id)) continue
         const grant = policy[id]
         const refs: string[] = []
-        const ref = grant.orders && source.order?.ref()
+        const ref = grant.orders && source.order?.ref(subject)
+        if (!ref && !grant.fields.length && !grant.actions.length) continue
         if (ref) refs.push(ref)
         for (const [key, input] of ledger ?? [])
           if (input.body.id === id && grant.actions.includes(input.body.action)) refs.push(key)
@@ -254,7 +259,7 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
           id,
           target: source.definition.target,
           canSubmit: write && !!grant.submit && grant.actions.length > 0,
-          canResolve: write && !!grant.orders && !!grant.resolve && !!source.order,
+          canResolve: write && !!grant.resolve && !!ref,
           refs,
         })
       }
@@ -306,13 +311,14 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
       if (q.op === 'read' && input?.body.id === q.id && grant.actions.includes(input.body.action))
         return ok(freeze(inputRecord(input, grant)))
       const order = source.order
-      if (!grant.orders || !order || order.ref() !== q.ref) return failure('denied')
+      if (!grant.orders || !order || order.ref(subject) !== q.ref) return failure('denied')
       if (q.op === 'resolve') {
         if (!write || !grant.resolve || !valid()) return failure('denied')
         order.resolve()
       }
-      const detail = order.read()
+      const { code, ...detail } = order.read()
       const { recordRevision, status } = detail
+      if (typeof code === 'string' && grant.errors?.includes(code)) detail.code = code
       return ok(
         freeze({
           ...(grant.orders === 'detail' ? detail : { recordRevision, status }),
@@ -334,11 +340,13 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
       subject: principal,
       invalidate() {
         epoch++
-        for (const clear of [...listeners]) {
-          try {
-            clear()
-          } catch {
-            /* One failed display must not block revocation on the others. */
+        return () => {
+          for (const clear of [...listeners]) {
+            try {
+              clear()
+            } catch {
+              /* One failed display must not block revocation on the others. */
+            }
           }
         }
       },
@@ -379,21 +387,43 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
       authenticate(next: string) {
         if (closed || !active) return
         client.subject = next
-        client.invalidate()
+        client.invalidate()()
       },
       /** Capture one synchronous operation. Recheck its audience before crossing a queued transport. */
       prepare(raw: unknown) {
         const start = epoch
         const expected = sequence + 1
+        const subject = client.subject
+        const policy = policies.get(subject)
         const result = call(raw)
-        return () =>
-          active && !closed && epoch === start && sequence === expected ? result : failure('stale')
+        const current = () =>
+          active &&
+          !closed &&
+          epoch === start &&
+          sequence === expected &&
+          policies.get(subject) === policy
+        // Compare queued reads with live evidence, including revisions that can change
+        // without advancing the game clock. Never repeat a command or a settlement.
+        const q = result.ok ? request.parse(raw) : undefined
+        return () => {
+          if (!current()) return failure('stale')
+          if (q && policy && q.op !== 'run') {
+            try {
+              const read = q.op === 'resolve' ? { ...q, op: 'read' as const } : q
+              const latest = dispatch(read, subject, policy, !readOnly && !q.readOnly, current)
+              if (!current() || !sameData(result, latest)) return failure('stale')
+            } catch {
+              return failure('unavailable')
+            }
+          }
+          return result
+        }
       },
       close() {
         if (closed) return
         closed = true
         clients.delete(client)
-        client.invalidate()
+        client.invalidate()()
         listeners.clear()
       },
     }
@@ -411,7 +441,7 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
     }),
     close() {
       active = false
-      for (const client of clients) client.invalidate()
+      for (const clear of [...clients].map((client) => client.invalidate())) clear()
       clients.clear()
       cache.clear()
       inputs.clear()
