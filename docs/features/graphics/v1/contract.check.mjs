@@ -23,6 +23,7 @@ import {
 import { defineFeature, frequency, library } from '../../../../packages/engine/src/composition/index.ts'
 import {
   compileSource,
+  createSourceEditor,
   expandSource,
   render,
   remove,
@@ -229,12 +230,14 @@ const {
   heightM,
   epsilonM,
 } = cases.ground
-function planeAt(center, count = 2 * k + 1, h = cases.ground.spacingM, bump = 0) {
+function planeAt(center, count = 2 * k + 1, h = cases.ground.spacingM, bump = 0, elevation = 1) {
   const line = axis(center - k * h, center + (count - 1 - k) * h, count)
   const data = Array.from(
     { length: count * count },
     (_, i) =>
-      1 + (i === k * count + k ? bump : 0) + h * (2 * ((i % count) - k) + (Math.floor(i / count) - k)),
+      elevation +
+      (i === k * count + k ? bump : 0) +
+      h * (2 * ((i % count) - k) + (Math.floor(i / count) - k)),
   )
   return compileField(scalarField(lattice(spaceXZ, line, line), 'm', data, { edge: 'clamp' }))
 }
@@ -294,6 +297,14 @@ const cut = take(
   f.planGround({ base: planeAt(0, 9, 1), fine: planeAt(0, 9, h, 0.08), window, relief: 1 }),
 )
 assert.ok(Math.abs(cut.maxOffsetM - 0.08) < epsilonM)
+const moved = take(
+  f.planGround({
+    base: cut.bed,
+    fine: planeAt(2, 9, h, 0.08, 7),
+    window: f.moveGroundWindow(window, 2, 2, 2),
+    relief: 1,
+  }),
+)
 const rule = take(
   f.compileScatter({
     id: 'pebbles',
@@ -374,7 +385,10 @@ for (const compute of [true, false]) {
     const provider = {
       read: ({ tick }) => ({
         ok: true,
-        value: { bed: tick === 1 ? cut.bed : planeAt(0, 17), detail: cut.detail },
+        value: {
+          bed: tick === 2 ? planeAt(0, 17) : cut.bed,
+          detail: tick === 3 ? moved.detail : cut.detail,
+        },
       }),
       dispose() {},
     }
@@ -394,6 +408,21 @@ for (const compute of [true, false]) {
         f.terrainHost({ material: 'soil' }),
       ],
     })
+    // Cancel while a real view is preparing. Disposal must release the late candidate.
+    let released = 0
+    const editor = createSourceEditor(
+      ({ document }) =>
+        renderer.view({ id: 'candidate', document, world: boundWorld, camera, size: [160, 90] }),
+      (item) => {
+        released++
+        item.dispose()
+      },
+    )
+    const pending = editor.update(linked)
+    editor.dispose()
+    assert.equal((await pending).error.code, 'render.superseded')
+    assert.equal(released, 1)
+    assert.equal(editor.read(), undefined)
     for (const built of [foundation, spatial]) {
       const preview = await renderer.view({
         id: 'preview',
@@ -406,7 +435,9 @@ for (const compute of [true, false]) {
       })
       try {
         preview.render({ time: 0, delta: 0, cut: true })
-        assert.ok(preview.inspect().passes.some((p) => p.pass === 'resolve.bilinear' && p.state === 'ran'))
+        assert.ok(
+          preview.inspect().passes.some((p) => p.pass === 'resolve.bilinear' && p.state === 'ran'),
+        )
       } finally {
         preview.dispose()
       }
@@ -564,15 +595,19 @@ for (const compute of [true, false]) {
     const controllers = views.map((view, initial) =>
       createTemporalView(view, { targetMs: 10, deviceGeneration: view.deviceGeneration, initial }),
     )
-    const extracted = {
-      scope,
-      tick: pinned.tick,
-      at: pinned.stamp.at,
-      world,
-      revisions: { bed: cut.revision, weather: 1 },
-    }
     try {
       for (let seq = 0; seq < 2; seq++) {
+        if (seq === 1) take(binding.publish(commit(3)))
+        const current = take(binding.pin())
+        const extracted = {
+          scope,
+          tick: current.tick,
+          at: current.stamp.at,
+          world,
+          revisions: { bed: cut.revision, detail: seq ? moved.revision : cut.revision, weather: 1 },
+        }
+        assert.deepEqual(current.raster('ground.offset').origin, seq ? moved.originXZ : cut.originXZ)
+        assert.deepEqual(pinned.raster('ground.offset').origin, cut.originXZ)
         const request = { seq, time: 4 + seq / fps, continuity: 'continuous' }
         const prepared = await Promise.all(
           controllers.map((c, i) =>
@@ -584,7 +619,7 @@ for (const compute of [true, false]) {
           views,
           world,
           extracted,
-          committedThrough: pinned.stamp.at,
+          committedThrough: current.stamp.at,
           cycleBudget: partsPerFrame,
         }
         const stale = await display.render({
@@ -593,7 +628,9 @@ for (const compute of [true, false]) {
         })
         assert.equal(stale.error.code, 'render.staleInput')
         const accepted = take(await display.render(frame))
-        assert.equal(accepted.inputTick, 1)
+        assert.equal(accepted.inputTick, seq ? 3 : 1)
+        assert.equal(accepted.stamp.revision, seq + 1)
+        assert.ok(views.every((view) => view.plan.hash === linked.plan.hash))
         assert.deepEqual(accepted.revisions, extracted.revisions)
         assert.deepEqual(
           presentationSamples(accepted, prepared).map((s) => s.scale),
