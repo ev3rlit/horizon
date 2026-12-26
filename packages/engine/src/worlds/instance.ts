@@ -42,6 +42,7 @@ export function reject(code: string, handle?: WorldHandle, operation?: string): 
 export class Instance {
   readonly requests?: Requests
   recording?: Journal
+  capture?: { commit(): void; invalidate(): void }
   readonly profile: Profile
   readonly placements: Placements
   readonly outputs = receivers<[WorldOutput]>()
@@ -83,13 +84,7 @@ export class Instance {
           }),
         )
       } catch (error) {
-        this.report(
-          issue('world.observer', {
-            phase: 'effect',
-            context: { ...handle, ...(scene && { placement: scene.id }), committed: true },
-            cause: asIssue(error, 'effect'),
-          }),
-        )
+        this.observerFailure(error, scene)
       }
     }
     this.simulation = saved
@@ -123,6 +118,15 @@ export class Instance {
       throw error
     }
   }
+  observerFailure(error: unknown, scene?: Placement) {
+    this.report(
+      issue('world.observer', {
+        phase: 'effect',
+        context: { ...this.handle, ...(scene && { placement: scene.id }), committed: true },
+        cause: asIssue(error, 'effect'),
+      }),
+    )
+  }
   live(operation: string) {
     if (this.requests) reject('isolated', this.handle, operation)
     return this
@@ -130,6 +134,7 @@ export class Instance {
   transition(status: WorldStatus) {
     this.status = status
     this.profile.record(this.simulation.tick, 'lifecycle', status)
+    if (status === 'stopped') this.capture?.invalidate()
   }
   require(operation: string, ...allowed: WorldStatus[]) {
     if (!allowed.includes(this.status)) reject('transition', this.handle, operation)
@@ -203,6 +208,7 @@ export class Instance {
       this.clock.commit(manual)
       this.profile.ticks.record(start)
     })
+    this.capture?.commit()
   }
   snapshot(): WorldSnapshot {
     if (this.status === 'failed') reject('transition', this.handle, 'snapshot')
@@ -229,6 +235,7 @@ export class Instance {
     })
   }
   dispose() {
+    this.capture?.invalidate()
     this.recording = undefined
     this.context.dispose()
     this.inbox.length = 0
