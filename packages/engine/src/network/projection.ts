@@ -19,6 +19,8 @@ type Projection = {
 
 type Player = { processed: number; ack: number; list: Actions['list'] }
 
+const emptyFields = freeze<never[]>([])
+
 function encode(value: number, step: number | undefined) {
   if (!step) return value
   const units = value / step
@@ -45,8 +47,8 @@ export function projectPacket(input: Projection, player?: Player) {
   // Only an acknowledged spectator baseline for this exact commitment can
   // skip sampling. A v1 player can write again without advancing the clock.
   if (!player && delta && input.samePoint && input.last) {
-    const packet: Packet = { ...header, kind: 'delta', base: cursor, fields: [] }
-    return { packet: freeze(packet), last: input.last }
+    const packet: Packet = { ...header, kind: 'delta', base: cursor, fields: emptyFields }
+    return { packet: Object.freeze(packet), last: input.last }
   }
   // Spectators resample from the pinned point on resync. Existing players
   // keep their rate-limited samples even when requesting a full packet.

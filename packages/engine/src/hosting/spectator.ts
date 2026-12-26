@@ -1,5 +1,5 @@
 import type { Ref } from '../composition/schema.js'
-import { checkTree, freeze } from '../declarations.js'
+import { checkTree } from '../declarations.js'
 import { id } from '../identifier.js'
 import { replica } from '../network/client.js'
 import type { Column } from '../network/index.js'
@@ -114,7 +114,7 @@ function connect(peer: string, epoch: number, source: Feed) {
       const point =
         lastPoint?.steps === steps && lastPoint.positionUs === positionUs
           ? lastPoint
-          : { ...address, steps, positionUs }
+          : Object.freeze({ ...address, steps, positionUs })
       const next = projectPacket({
         columns,
         read: (_, i) => values[i],
@@ -128,7 +128,8 @@ function connect(peer: string, epoch: number, source: Feed) {
         last,
       })
       if (!feed) return deny(ended)
-      const frame: SpectatorFrame = freeze({
+      // Both components are already frozen, including all packet fields.
+      const frame: SpectatorFrame = Object.freeze({
         point,
         state: halted ? 'halted' : 'live',
         packet: next.packet,

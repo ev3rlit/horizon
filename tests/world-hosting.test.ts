@@ -74,7 +74,10 @@ function expectFields(
   index: number,
   values: number[],
 ) {
-  const packet = packetSchema.parse(frame.packet)
+  const { packet: raw } = frame
+  for (const value of [frame, frame.point, raw, raw.fields, ...raw.fields])
+    assert.ok(Object.isFrozen(value))
+  const packet = packetSchema.parse(raw)
   assert.equal(packet.kind, kind)
   assert.equal(packet.cursor, index)
   assert.equal(packet.processed, 0)
@@ -599,7 +602,9 @@ test('H0-B: only a current acknowledgement can reuse the same committed samples'
     expectFields(repeated, 'delta', 2, [])
     assert.equal(reads, 1)
     assert.equal(gates, 3)
-    assert.ok(Object.isFrozen(repeated.point) && Object.isFrozen(repeated.packet.fields))
+    assert.equal(Reflect.set(repeated.packet.fields, '0', first.packet.fields[1]), false)
+    assert.equal(Reflect.set(repeated.packet, 'cursor', 99), false)
+    assert.equal(Reflect.set(repeated.point, 'steps', 17), false)
     const replacement = take(a.poll(cursor(first)))
     expectFields(replacement, 'snapshot', 3, [8, 20, 0])
     assert.equal(reads, 2)
