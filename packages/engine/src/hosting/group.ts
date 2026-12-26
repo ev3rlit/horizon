@@ -4,7 +4,7 @@ import { host } from '../declaration/index.js'
 import { seed } from '../declaration/random.js'
 import { run, close, type Session } from '../declaration/state.js'
 import { instance } from '../declaration/world.js'
-import { checkTree, freeze } from '../declarations.js'
+import { checkTree } from '../declarations.js'
 import { id } from '../identifier.js'
 import { deny } from '../network/actions.js'
 import { attempt, EngineFault, type Result } from '../result.js'
@@ -15,7 +15,7 @@ import type { linkHosting, LinkedRoom } from './link.js'
 import type { CommandHost } from './commands.js'
 import type { StepControl } from './manual.js'
 import { reserveRoom, type Reservation } from './reservation.js'
-import { createTime, type TimeReport, type TimeSample } from './time.js'
+import { createTime, type FundingRecord, type TimeReport, type TimeSample } from './time.js'
 
 const entries = z.array(z.strictObject({ type: id, roomId: id, seed: z.uint32().default(0) })).min(1)
 export type GroupEntry = Readonly<z.input<typeof entries>[number]>
@@ -24,7 +24,7 @@ export type GroupOptions = Pick<OpenOptions, 'onOutput'> & {
   nowUs?: () => number
 }
 export type TimedRoom = HostedRoom & { readonly commands: CommandHost; readonly control: StepControl }
-export type FundingRecord = Readonly<{ sample?: TimeSample; limits: FrameBudget; result: TimeReport }>
+export type { FundingRecord } from './time.js'
 export interface HostingGroup {
   /** Get the trusted controller for one member of this group, without exposing the runtime. */
   room(roomId: string): Result<TimedRoom>
@@ -93,6 +93,7 @@ export function openGroup(
               source,
               options.nowUs ??
                 (source === 'virtual' ? () => 0 : () => Math.floor(performance.now() * 1000)),
+              history,
             )
       const members = new Map(handles.map((h) => [h.id, h]))
       for (const [i, row] of rows.entries()) {
@@ -116,46 +117,20 @@ export function openGroup(
         }
       }
       initial.length = 0
-      function driver() {
-        if (!session) deny('hosting.closed')
-        return time ?? deny('hosting.driver')
-      }
-      function fund(
-        sample: TimeSample | undefined,
-        limits: FrameBudget,
-        drain: boolean,
-      ): Result<TimeReport> {
+      function drive(call: (clock: NonNullable<typeof time>) => Result<TimeReport>) {
         return attempt(() => {
-          const clock = driver()
-          if (sample !== undefined) {
-            checkTree(sample)
-            sample = structuredClone(sample)
-          }
-          checkTree(limits)
-          limits = structuredClone(limits)
-          const result = drain ? clock.drain(limits) : clock.sample(sample!, limits)
+          if (!session) deny('hosting.closed')
+          if (!time) deny('hosting.driver')
+          const result = call(time)
           if (!result.ok) throw new EngineFault(result.error)
-          if (drain || history.at(-1)?.result.seq !== result.value.seq)
-            history.push(
-              freeze({
-                ...(sample && { sample }),
-                limits,
-                result: result.value,
-              }),
-            )
           return result.value
         })
       }
       const group: HostingGroup = {
         room: (id) => attempt(() => rooms.get(id) ?? deny('hosting.closed')),
-        sample: (input, limits = {}) => fund(input, limits, false),
-        drain: (limits = {}) => fund(undefined, limits, true),
-        inspect: () =>
-          attempt(() => {
-            const result = driver().inspect()
-            if (!result.ok) throw new EngineFault(result.error)
-            return result.value
-          }),
+        sample: (input, limits) => drive((clock) => clock.sample(input, limits)),
+        drain: (limits) => drive((clock) => clock.drain(limits)),
+        inspect: () => drive((clock) => clock.inspect()),
         history: () => Object.freeze(history.slice()),
         close: () =>
           attempt(() => {

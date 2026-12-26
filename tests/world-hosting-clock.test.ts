@@ -4,7 +4,7 @@ import { openExecutionGroup } from '../packages/engine/src/hosting'
 import { compileWorlds } from '../packages/engine/src/worlds'
 import { counter } from './network-counter'
 import { available, exercise } from './world-hosting/h2-execution'
-import { shops, take } from './world-hosting/h2-fixed'
+import { buy, shops, take } from './world-hosting/h2-fixed'
 
 test('H2-A/B · whole microseconds do not move a half-tick carry across a deadline', () => {
   const project = compileWorlds({
@@ -90,3 +90,60 @@ test(
     }
   },
 )
+
+test('H2-A · funding history detaches control lists before observers and records only accepted calls', () => {
+  const source = 'virtual'
+  const pause = ['North']
+  const resume = ['North']
+  const limits = { maxSteps: 1 }
+  const group = shops(
+    source,
+    {
+      onOutput: () => {
+        pause[0] = 'South'
+        limits.maxSteps = 0
+      },
+    },
+    ['North'],
+  )
+  try {
+    const room = take(group.room('North'))
+    const buyer = take(room.commands.join('customer', 'Ada'))
+    take(buyer.exchange(buy(buyer, 1, 2)))
+    const input = { seq: 1, source: 'virtual' as const, atUs: 100000, pause }
+    const original = structuredClone(input)
+    const first = take(group.sample(input, limits))
+    assert.deepEqual(pause, ['South'])
+    assert.ok(first.rooms[0].paused)
+    assert.equal(take(group.sample({ ...original, resume: [] })), first)
+    const invalid = group.sample({ ...original, pause: [] })
+    assert.ok(!invalid.ok && invalid.error.code === 'hosting.conflict')
+    const second = take(group.sample({ seq: 2, source, atUs: 105000, resume }))
+    resume.length = 0
+    const last = take(group.drain())
+    assert.equal(last.rooms[0].steps, 12)
+    assert.deepEqual(group.history(), [
+      { sample: original, limits: { maxSteps: 1 }, result: first },
+      { sample: { seq: 2, source, atUs: 105000, resume: ['North'] }, limits: {}, result: second },
+      { limits: {}, result: last },
+    ])
+    const history = group.history()
+    assert.ok(Object.isFrozen(history[0].sample!.pause))
+    assert.ok(Object.isFrozen(history[1].sample!.resume))
+    assert.ok(Object.isFrozen(history[0].limits))
+    let reads = 0
+    const refused = group.sample({
+      source,
+      seq: 3,
+      get atUs() {
+        reads++
+        return 200000
+      },
+    })
+    assert.ok(!refused.ok)
+    assert.equal(reads, 0)
+    assert.deepEqual(group.history(), history)
+  } finally {
+    take(group.close())
+  }
+})

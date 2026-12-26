@@ -35,12 +35,14 @@ export type TimeReport = Readonly<{
   failures: readonly EngineIssue[]
 }>
 
+export type FundingRecord = Readonly<{ sample?: TimeSample; limits: FrameBudget; result: TimeReport }>
+
 const sampleSchema = z.strictObject({
   source: z.enum(['virtual', 'realtime']),
   seq: z.int().positive(),
   atUs: z.int().nonnegative(),
-  pause: z.array(id).default([]),
-  resume: z.array(id).default([]),
+  pause: z.array(id).optional(),
+  resume: z.array(id).optional(),
 })
 type Sample = z.output<typeof sampleSchema>
 const assigned = new WeakSet<object>()
@@ -66,6 +68,7 @@ export function createTime<T>(
   handles: readonly WorldHandle[],
   source: Source,
   nowUs: () => number,
+  history?: FundingRecord[],
 ) {
   const rooms = new Map(handles.map((handle) => [handle.id, handle]))
   const activeHandles = live.list()
@@ -159,13 +162,16 @@ export function createTime<T>(
       if (sample.source !== source) deny('hosting.driver')
       if (sample.seq < previous) deny('hosting.expired')
       if (latest && sample.seq === previous) {
-        if (!sameData(latest.input, sample)) deny('hosting.conflict')
+        // An omitted list and an empty list mean the same thing on retry,
+        // while the history keeps the submitted shape.
+        const normalized = (s: Sample) => ({ pause: [], resume: [], ...s })
+        if (!sameData(normalized(latest.input), normalized(sample))) deny('hosting.conflict')
         return latest.result
       }
       if (sample.seq !== previous + 1) deny('hosting.order')
       if (sample.atUs < atUs) deny('hosting.time')
       for (const op of ['pause', 'resume'] as const) {
-        for (const roomId of sample[op]) {
+        for (const roomId of sample[op] ?? []) {
           if (changes.has(roomId)) deny('hosting.conflict')
           active(roomId, op === 'resume')
           changes.set(roomId, op)
@@ -192,6 +198,9 @@ export function createTime<T>(
       }
       atUs = end
       const result = report(sample?.seq ?? previous, failures)
+      // The schemas already detached the inputs before any game callback.
+      // Retain those copies only after a new funding or drain succeeds.
+      history?.push(freeze({ ...(sample && { sample }), limits: budget, result }))
       if (sample) latest = { input: sample, result }
       return result
     } catch (error) {
