@@ -17,9 +17,11 @@
 | [도토리 원정대 · Mossmarch](mossmarch/README.md) · [5189](http://127.0.0.1:5189/) | `npm --prefix examples/mossmarch run dev` | 세로 화면에서 길과 병사 카드를 누르세요. 스스로 싸우는 병사들을 집결시켜 두 다리를 차지하고 붉은 성을 무너뜨리세요. |
 | [들판의 마법 전쟁 · Spellimals](spellimals/README.md) · [5191](http://127.0.0.1:5191/) | `npm --prefix examples/spellimals run dev` | 평화로운 들판에서 동물 세 마리로 3D 자동 전투를 시작하세요. 성장 카드로 새 친구를 맞거나 마법을 합성해 다섯 라운드마다 나타나는 우두머리에게 도전하세요. |
 
+[두 월드와 8 Hz 하늘](rendering/execution/compare.ts)은 `npm run sample:execution`으로 실행합니다. 같은 전투를 화면 없이 진행한 뒤 여러 프레임 속도와 카메라 순서로 재생해 결과를 대조합니다. [실행 가이드](../docs/guides/language/execution.ko.md)에 조건별 명령이 있습니다.
+
 [렌더링 예제](rendering/viewer/index.html)는 `npm run demo:rendering`으로 실행하고 [5192](http://127.0.0.1:5192/)에서 엽니다. 장면과 WebGPU·WebGL 2, 카메라, 디버그 뷰를 골라 패스별 GPU 시간을 볼 수 있습니다.
 
-> **주의:** 렌더링 예제는 개발 중이며 뷰어를 브라우저에서 열어 확인한 적이 없습니다. 개발 중 GPU가 멈춰 컴퓨터를 재부팅한 일이 있었고, 원인은 아직 모릅니다. 저장하지 않은 작업을 먼저 저장하고, 유력한 원인인 `physical/night` 장면은 열지 마세요. [자세한 기록](../docs/features/rendering/progress.ko.md#gpu-멈춤)
+> **주의:** 렌더링 예제는 개발 중이며 뷰어를 브라우저에서 열어 확인한 적이 없습니다. 개발 중 GPU가 멈춰 컴퓨터를 재부팅한 일이 있었고, 원인은 아직 모릅니다. 저장하지 않은 작업을 먼저 저장하고, 유력한 원인인 `physical/night` 장면은 열지 마세요. [자세한 기록](../docs/features/rendering/v1/progress.ko.md#gpu-멈춤)
 
 [Everlight Studio](studio/README.md)는 게임이 아니라 예전 실시간 렌더링 데모와 월드를 보관하는 폴더입니다.
 

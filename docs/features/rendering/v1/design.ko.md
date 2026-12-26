@@ -1,6 +1,6 @@
 # 렌더링 설계
 
-[개요](README.md) · [제안서](proposal.ko.md) · [설계 헌법](../../../rules/constitution/README.md)
+[개요](README.md) · [제안서](proposal.ko.md) · [설계 헌법](../../../../rules/constitution/README.md)
 
 **렌더링 기능은 데이터다.** 셰이더 코드까지 포함해 문서 하나로 직렬화된다. 컴파일러가 이 문서와 장치의 역량을 받아 실행 계획을 만들고, 호스트가 프레임마다 계획을 스케줄링하고, 얇은 백엔드가 GPU 명령으로 바꾼다.
 
@@ -9,7 +9,7 @@ render.define(...)  ->  Document  ->  compilePlan  ->  Plan  ->  scheduleFrame  
    함수 합성              JSON         역량·의존성       JSON       갱신 주기·해상도    WebGPU / WebGL 2
 ```
 
-타입의 원본은 [`ir/types.ts`](../../../packages/rendering/src/ir/types.ts), [`shader/types.ts`](../../../packages/rendering/src/shader/types.ts), [`device/types.ts`](../../../packages/rendering/src/device/types.ts), [`scene/types.ts`](../../../packages/rendering/src/scene/types.ts), [`host/types.ts`](../../../packages/rendering/src/host/types.ts)다.
+타입의 원본은 [`ir/types.ts`](../../../../packages/rendering/src/ir/types.ts), [`shader/types.ts`](../../../../packages/rendering/src/shader/types.ts), [`device/types.ts`](../../../../packages/rendering/src/device/types.ts), [`scene/types.ts`](../../../../packages/rendering/src/scene/types.ts), [`host/types.ts`](../../../../packages/rendering/src/host/types.ts)다.
 
 ## 핵심 결정
 
@@ -94,7 +94,7 @@ render.define(...)  ->  Document  ->  compilePlan  ->  Plan  ->  scheduleFrame  
 | `water.flow`                                | `fn water_flow(p: vec2f) -> vec2f`                                             | 0, m/s                                                   |
 | `probe.irradiance`                          | `fn probe_irradiance(p: vec3f, n: vec3f) -> vec4f`                             | 0; a는 신뢰도                                            |
 
-교체할 수 있는 계산도 슬롯이다. BRDF의 항은 `brdf.distribution`·`masking`·`fresnel`·`diffuse`, 광원 후보 목록은 `lighting.candidates`, 노출은 `exposure.factor`·`weight`, 색 보정과 톤 곡선은 `grade.scene`·`grade.display`·`tone.curve`, 조리개 모양과 렌즈의 투과율은 `lens.aperture`·`lens.transmission`이 맡는다. 서명은 [`lighting/`](../../../packages/rendering/src/features/lighting)과 [`post/`](../../../packages/rendering/src/features/post)에 있다.
+교체할 수 있는 계산도 슬롯이다. BRDF의 항은 `brdf.distribution`·`masking`·`fresnel`·`diffuse`, 광원 후보 목록은 `lighting.candidates`, 노출은 `exposure.factor`·`weight`, 색 보정과 톤 곡선은 `grade.scene`·`grade.display`·`tone.curve`, 조리개 모양과 렌즈의 투과율은 `lens.aperture`·`lens.transmission`이 맡는다. 서명은 [`lighting/`](../../../../packages/rendering/src/features/lighting)과 [`post/`](../../../../packages/rendering/src/features/post)에 있다.
 
 ## 시간축 처리
 

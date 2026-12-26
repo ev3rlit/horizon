@@ -42,4 +42,4 @@ P0가 끝난 시점의 GPU 테스트 142개는 두 API에서 모두 통과했다
 - 두꺼운 구름은 몬테카를로 기준보다 최대 40% 어둡다.
 - 긴 광원이 물체에 가까우면 반그림자가 실제보다 좁다.
 - 문서에 저장된 기능의 매개변수를 JSON에서 고쳐도 화면은 바뀌지 않는다.
-- 애플의 Metal 컴파일러는 성분이 넷 이상인 함수 결과를 잃을 때가 있다. 셰이더 출력기가 이 형태를 피한다([`wgsltext.ts`](../../../packages/rendering/src/shader/wgsltext.ts)).
+- 애플의 Metal 컴파일러는 성분이 넷 이상인 함수 결과를 잃을 때가 있다. 셰이더 출력기가 이 형태를 피한다([`wgsltext.ts`](../../../../packages/rendering/src/shader/wgsltext.ts)).

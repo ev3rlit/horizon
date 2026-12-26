@@ -26,6 +26,7 @@
 - [함수 합성으로 게임 만들기](language/composition.ko.md)
 - [Game Algebra와 오류 처리](language/algebra.ko.md)
 - [게임 시간과 게임 데이터](language/time-and-data.ko.md)
+- [서로 다른 주기로 전투와 화면 실행하기](language/execution.ko.md)
 - [게임의 서로 다른 신호 연결하기](language/signals.ko.md)
 - [단위가 있는 계산](language/units.ko.md)
 - [하나의 실행에 충돌, 상태, 화면, 소리 연결하기](language/domains.ko.md)
