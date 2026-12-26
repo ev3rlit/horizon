@@ -1,8 +1,10 @@
-# Interface & Intent 첫 구현 검증 기록
+# Interface & Intent 검증 기록
 
 [완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 지시문](prompt.ko.md#첫-구현-03-ultra) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
 
-**[05 교차 검증 통과](#05-교차-검증-결과)** · [13개 조건](#13개-조건의-독립-대조) · [04A·04B 검산](#성능-원자료-독립-검산) · [B01~B14](#원문-시나리오별-검증-범위) · [다음 작업 · P2 01 Ultra](prompt.ko.md#p2-01-ultra)
+**[P2 01 분석 통과](#p2-01-분석-결과)** · [P2-A~D의 현황과 누락](p2-analysis.ko.md) · [다음 작업 · P2 02 Max](prompt.ko.md#p2-02-max)
+
+**[첫 회차 05 교차 검증 통과](#05-교차-검증-결과)** · [13개 조건](#13개-조건의-독립-대조) · [04A·04B 검산](#성능-원자료-독립-검산) · [B01~B14](#원문-시나리오별-검증-범위)
 
 ## 2026-12-26 · P0·P1 · 03 Ultra
 
@@ -368,3 +370,41 @@ node scripts/interface-intent/compare-observations.mjs 04b-1 "$tmp/04a/dist/core
 - 기준 입력은 정찰병 799/1,000→800/1,000과 상점 `R1`의 확정 직후·20ms·50ms다. 같은 주체·확정본에서 행동 ID, 인자, 단위, 판정과 근거가 매체별로 일치하는지 확인한다. 주문·알림의 재전달과 새 사건을 구분한다.
 - Ada→Bo 전환 전의 패킷과 오류를 늦게 전달해 이력·출력·요약까지 추적한다. 관전자가 볼 수 있는 재고와 볼 수 없는 잔액·보유량을 대조한다. 호스트용 `order.report()`와 예제 JSON 전체는 공개 응답으로 사용하지 않는다.
 - `get api`, `get capabilities`, `get actions`의 출력과 실행 직전 권한 검사의 위치를 구분한다. 기존 CLI·MCP 회귀 통과는 새 포트가 세 매체에 모두 연결됐다는 근거로 쓰지 않는다.
+
+## P2 01 분석 결과
+
+**2026-12-26 · Ultra · 분석 통과.** 기존 `feat/interface-intent`의 `4966aa6f`에서 시작했다. [경로별 출력·권한 검사와 재현 입력](p2-analysis.ko.md)에 첫 회차의 [인계 사례](#p2-인계)를 대조했다. 01에서 제품 코드와 공개 API, 성능 원자료는 변경하지 않았다. 아래 판정은 현행 동작과 최초 차이를 재현했는지에 대한 것이다.
+
+| 항목 | 기대한 비교와 확인한 최초 차이 | 01 분석 |
+| --- | --- | --- |
+| P2-A | [같은 구매를 다시 열기](p2-analysis.ko.md#구매-한-건을-세-경로에서-열기). 포트는 보유 2를 읽지만 CLI는 이 관측을 거절하고 MCP는 실행을 열지 못한다. 독립된 저장 방의 확인은 성공했다. 별도 포트에 직접 쓰면 같은 문자열로도 구매가 추가됐다. | 통과 |
+| P2-B | [이전 주체의 값과 늦은 오류 차단](p2-analysis.ko.md#사용자를-바꾼-뒤-남는-정보). Bo는 재고만 받았다. 이전 호출에 보관된 잔액과 오류 응답까지 철회할 연결은 없다. 읽기 전용 MCP의 쓰기 세션은 0개다. | 통과 |
+| P2-C | [같은 입력과 고유 사건 구분](p2-analysis.ko.md#입력을-바꾸고-사건을-다시-받기). 새 ID 없는 Enter는 실행 0건, 동일 ID의 세 경로는 실행 1건이었다. 별도 알림의 전달 3회가 사건 2건으로 남았다. | 통과 |
+| P2-D | [소스 없이 두 행동과 거절·대기 구분](p2-analysis.ko.md#도구-사용-기록). 조회 명령과 표본을 제공한 시험에서 두 행동과 결과 종류를 구별했다. 정확한 회복량·구매 인자 단위는 공개 결과에서 알 수 없었다. | 통과 |
+
+### P2 01 실행 기록
+
+macOS 26.2 arm64, Node.js 24.18.0, TypeScript 7.0.2, tsx 4.23.15를 사용했다. 시험 집합은 겹치므로 합산하지 않는다.
+
+| 명령·근거 | 결과 |
+| --- | --- |
+| `npm run build`, `npm run check:public-api`, `npm --prefix packages/cli run build` | 타입 검사·코어·CLI 빌드 통과, 공개 진입점 94개 일치 |
+| [세 경로 재현](p2-analysis.ko.md#재현-방법)과 `node_modules/.bin/prettier --check scripts/interface-intent/p2-{hud,cli,mcp}.mjs` | 세 스크립트 각각 재실행 출력 일치. 별도 에이전트가 읽은 표본 7개와 생성한 JSON 일치. 포맷 검사 통과 |
+| `npm run test:interface`와 [지정 회귀 11개 파일](development.ko.md#검증과-인계) | 각각 54건 통과. 시나리오 Intent v1, 직접 호출과 Network v1 포함 |
+| `node scripts/interface-intent/verify-examples.mjs`, `node --import tsx --test tests/multi-world-interfaces.mjs` | 두 예제 단독·통합·직접 호출 및 기존 저장본 대조 통과. 별도 런타임 방의 CLI·MCP 등 대조 1건 통과 |
+| [첫 회차 문서 실행 절차](#05-실행-기록) | README 예제 2건, 기존 분석 실험 9건, 판정·위임 예제 3건 통과. W2는 이 사본에 실행 모듈이 없어 제외 |
+| 아래 두 명령 | CLI 행동·권한·방·시나리오, 문맥·표현·사건, 렌더링 도구 75건 및 CLI 도메인·세션 10건 통과 |
+| `npm test` | 처음에는 샌드박스가 tsx IPC 파이프 생성을 막아 시험 시작 전에 중단됐다. 같은 명령을 허용된 환경에서 다시 실행해 2,037건 통과, 실패·취소·건너뜀 0건 |
+| `node --import tsx --test tests/docs.test.ts tests/start-guide.test.ts tests/interface-{results-crosscheck,measurement,decision}.test.mjs` | 문서·입문 가이드 5건과 기존 측정·판정 검산 11건 통과. 별도로 새 링크와 앵커, P2 시험 ID와 프롬프트 30개 본문, 고정한 성능 기준의 보존을 확인했다. |
+
+```sh
+node --import tsx --test --test-concurrency=3 \
+  packages/cli/tests/{action-discovery,action-values,service,network-actions,network,room-delivery,rooms,intent}.test.ts \
+  tests/{context-impact,context-presentation,composition-domain,composition-signal-observation,composition-publication}.test.ts \
+  tests/{ui-signal,ui-navigation,ui-impact}.test.tsx packages/rendering/tests/tools.test.ts
+node --import tsx --test --test-concurrency=2 packages/cli/tests/{domain,session}.test.ts
+```
+
+**미실행.** 세 매체가 같은 실행을 열어 인계하는 P2 제품 시험, 실제 인증 및 매체별 이력·요약·추적의 지연 오류 차단, 실장치 접근성·알림 재전달과 소스 없는 에이전트의 자율적인 세션 탐색은 남았다. P2 성능 측정은 시작하지 않았다.
+
+**다음 블록은 [P2 02 Max](prompt.ko.md#p2-02-max)다.** [판단할 사례](p2-analysis.ko.md#다음-결정)에서 매체별 계산과 공개 결과 공유를 비교한다. 특히 `R1` 재조회와 새 행동의 구분, 권한 전환 뒤 응답 폐기, 기존 CLI 명령과 읽기 전용 접속의 범위를 정한다.

@@ -2,7 +2,9 @@
 
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
-**[첫 회차 P0·P1 통과](progress.ko.md#05-교차-검증-결과)** — 회복과 구매의 [13개 조건](progress.ko.md#13개-조건의-독립-대조)을 독립적으로 확인했다. [04A·04B 원자료 검산](progress.ko.md#성능-원자료-독립-검산)에서도 초과 평가가 각각 4,000건에서 0건으로 줄고 두 p95 중앙값이 상한을 지켰다. [B01~B14의 확인 범위와 남은 항목](progress.ko.md#원문-시나리오별-검증-범위)을 바탕으로 [P2 01 Ultra](prompt.ko.md#p2-01-ultra)에서 HUD·CLI·로컬 MCP를 조사한다.
+**[P2 01 Ultra 분석](p2-analysis.ko.md)** — 구매 20ms 뒤 Ada의 관측은 보유량 2, 복제본은 0이다. [HUD·CLI·로컬 MCP에서 확인한 내용과 누락](p2-analysis.ko.md#구매-한-건을-세-경로에서-열기)과 [사용자 전환 후 남는 정보](p2-analysis.ko.md#사용자를-바꾼-뒤-남는-정보)를 바탕으로 [P2 02 Max](prompt.ko.md#p2-02-max)에서 매체 간 조회와 인계 규칙을 정한다.
+
+**[첫 회차 P0·P1 통과](progress.ko.md#05-교차-검증-결과)** — 회복과 구매의 [13개 조건](progress.ko.md#13개-조건의-독립-대조)을 독립적으로 확인했다. [04A·04B 원자료 검산](progress.ko.md#성능-원자료-독립-검산)에서도 초과 평가가 각각 4,000건에서 0건으로 줄고 두 p95 중앙값이 상한을 지켰다. [B01~B14의 확인 범위와 남은 항목](progress.ko.md#원문-시나리오별-검증-범위)을 기록했다.
 
 **[회복과 구매 실행 방법](progress.ko.md#05-실행-기록)** — 저장소 루트에서 `npm run sample:interface`로 두 결과를 보고 `npm run test:interface`로 기능 시험을 실행한다. `node scripts/interface-intent/verify-examples.mjs`는 두 예제를 따로 실행해 통합 실행·직접 호출·저장본과 대조한다.
 

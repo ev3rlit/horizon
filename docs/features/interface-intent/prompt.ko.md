@@ -2,7 +2,7 @@
 
 [단계별 개발 계획과 완료 시험](development.ko.md) · [제안서 보강본](proposal-v2.ko.md) · [검증 사례](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
-**[첫 구현 05 교차 검증](progress.ko.md#05-교차-검증-결과)을 통과했다. 다음 블록은 [P2 01 Ultra](#p2-01-ultra)다.** [인계 입력](progress.ko.md#p2-인계)과 [P2-A~D](development.ko.md#p2-표현과-도구)를 기준으로 HUD·CLI·로컬 MCP의 현재 동작과 누락을 조사한다. 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
+**[P2 01 현황 분석](p2-analysis.ko.md)을 마쳤다. 다음 블록은 [P2 02 Max](#p2-02-max)다.** [실행 기록](progress.ko.md#p2-01-분석-결과)과 [P2-A~D](development.ko.md#p2-표현과-도구)를 기준으로 HUD·CLI·로컬 MCP의 조회·인계 규칙을 정한다. 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
 
 | 기능 범위 | 분석 · Ultra | 결정 · Max | 구현 · Ultra | 기준 측정 · Persistent | 개선 · Persistent | 교차 검증 · Ultra |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -116,6 +116,8 @@ get api, get capabilities, get actions와 실제 실행 권한을 구분하세�
 ```
 
 ### P2 02 Max
+
+[현행 출력과 권한 검사](p2-analysis.ko.md) · [비교할 사례](p2-analysis.ko.md#다음-결정) · [기존 CLI의 저장 방 확인](p2-analysis.ko.md#저장한-방에서는-원래-결과를-찾을-수-있다)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 02 Max 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.
