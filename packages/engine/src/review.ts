@@ -59,7 +59,8 @@ import {
 } from './animation/index.js'
 import { compileModel } from './modeling/compile.js'
 import { openModelSource } from './modeling/evaluate.js'
-import { elementKeySchema, workshopV2 } from './modeling/source.js'
+import { elementKeySchema } from './modeling/source.js'
+import { modelWorkshop } from './modeling/request.js'
 import { inspectModel } from './modeling/inspect.js'
 import { compileField, inspectField, compileSurface, inspectSurface } from './field/index.js'
 import { compileSignals, type SignalPlan } from './signals/index.js'
@@ -131,7 +132,7 @@ export const modelSummarySchema = z.strictObject({
         vertices: z.int(),
         edges: z.int(),
         faces: z.int(),
-        volume: z.number(),
+        volume: z.number().nullable(),
         role: z.string().optional(),
         placements: z.array(z.array(z.string())).optional(),
         faceAttributes: z
@@ -454,9 +455,7 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
           const model = compileModel(doc)
           linked.model = { instances: model.instances.length, prototypes: model.shapes.length }
         } else {
-          const definitions =
-            object && 'library' in object && object.library === workshopV2.name ? workshopV2 : undefined
-          const result = openModelSource(doc, definitions)
+          const result = openModelSource(doc, modelWorkshop(doc))
           if (!result.ok) return failure(result.error)
           linked.model = inspectModel(result.value)
         }

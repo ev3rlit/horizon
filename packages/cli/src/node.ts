@@ -116,6 +116,7 @@ async function save(
   next: Content,
   apply: boolean,
   signal?: AbortSignal,
+  guard?: () => void,
 ) {
   checkCancelled(signal)
   checkSize(Buffer.byteLength(next), typeof next === 'string' ? size : binarySize)
@@ -186,6 +187,8 @@ async function save(
     }
 
     await validateRevision()
+    guard?.()
+    checkCancelled(signal)
     if (expected !== null) {
       await rename(temp, path)
       staged = false
@@ -278,11 +281,11 @@ export function localEnvironment(
     reject('input.limit', ['maxInputBytes'], '읽을 수 있는 최대 바이트 수는 양의 정수여야 합니다.')
   const writer =
     (apply: boolean, binary = false) =>
-    async (file: string, expected: string | null, next: Content) => {
+    async (file: string, expected: string | null, next: Content, guard?: () => void) => {
       try {
         if (binary ? !(next instanceof Uint8Array) : typeof next !== 'string')
           reject('file.content', ['arguments', 'file'], '저장할 데이터 형식을 확인하세요.', { file })
-        await save(base, file, expected, next, apply, options.signal)
+        await save(base, file, expected, next, apply, options.signal, guard)
       } catch (error) {
         if (error instanceof EngineFault) throw error
         checkCancelled(options.signal)

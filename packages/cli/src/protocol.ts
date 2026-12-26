@@ -83,7 +83,8 @@ export type VersionedFiles<T, Revision = string> = {
   revision(content: T): Revision
   /** Verify the same path, size and version constraints without creating files. */
   check(file: string, expected: string | null, next: T): Promise<void>
-  commit(file: string, expected: string | null, next: T): Promise<void>
+  /** Recheck the evaluation owner under the file lock just before replacement. */
+  commit(file: string, expected: string | null, next: T, guard?: () => void): Promise<void>
 }
 export type Documents = VersionedFiles<string>
 export type BinaryFiles = VersionedFiles<Uint8Array<ArrayBuffer>, string | Promise<string>>
