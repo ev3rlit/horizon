@@ -172,14 +172,14 @@ async function loadSample(input) {
   }
 }
 
-async function worker(position, tmp) {
-  const context = json(data('context.json'))
+export async function worker(position, tmp, output = directory) {
+  const context = json(join(output, 'context.json'))
   assert.equal(process.ppid, context.parent)
   assert.deepEqual(process.execArgv, options)
   assert.deepEqual(environment(), context.original.environment)
   const item = order[position]
   const { input } = item
-  const path = data(file(item))
+  const path = join(output, file(item))
   assert.ok(!existsSync(path))
   const start = clock()
   const header = () => JSON.stringify({ ...item, pid: process.pid, initNs: Number(clock() - start) })
@@ -265,7 +265,7 @@ async function record() {
   }
 }
 
-async function verify() {
+export async function verify() {
   const report = await recalculate()
   assert.deepEqual(report, json(summary))
   return report

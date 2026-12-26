@@ -161,3 +161,57 @@ export function decision(metrics, history) {
     ),
   }
 }
+
+// A previously completed P2 path can miss its frozen time limit on integration with
+// zero excess work. Reopen only the affected transport comparison, never its 04A.
+export function compareTransports(initial, attempts) {
+  const { history } = initial
+  const [a, b] = [history.source.p2, history.bound.p2]
+  assert.equal(a.used, b.used)
+  assert.equal(a.stalled, b.stalled)
+  let used = a.used,
+    stalled = a.stalled
+  let bestK = a.bestK + b.bestK
+  let best = 'previous'
+  let reason = initial.failed.length
+    ? stalled >= 2
+      ? 'stalled'
+      : used >= 3
+        ? 'limit'
+        : 'continue'
+    : 'complete'
+  let checks = initial.checks
+  let last = 'integrated'
+  for (const input of initial.failed) assert.ok(transports.includes(input))
+  for (const attempt of attempts) {
+    assert.equal(reason, 'continue', 'Attempt after the stopping condition')
+    assert.equal(attempt.number, used + 1)
+    assert.ok(['pass', 'fail', 'unsafe'].includes(attempt.quality))
+    used++
+    last = attempt.number
+    if (attempt.quality === 'pass') {
+      checks = { ...initial.checks }
+      for (const input of transports) checks[input] = verdict(input, attempt.metrics[input], history)
+      const K = sum(Object.values(checks).map((row) => row.K))
+      // Completion precedes stagnation. With K already zero, meeting the latency
+      // limit is sufficient provided all checks (including the other connection) pass.
+      if (Object.values(checks).every((row) => row.pass)) {
+        best = last
+        bestK = 0
+        stalled = 0
+        reason = 'complete'
+      } else if (Object.values(checks).every((row) => row.within) && K < bestK) {
+        best = last
+        bestK = K
+        stalled = 0
+      } else stalled++
+    } else {
+      checks = null
+      stalled++
+      if (attempt.quality === 'unsafe') reason = 'unsafe'
+    }
+    if (reason === 'continue' && stalled >= 2) reason = 'stalled'
+    if (reason === 'continue' && used >= 3) reason = 'limit'
+  }
+  return { reason, used, stalled, best, bestK, last, checks, next: reason === 'complete' ? '05' : '04' }
+}

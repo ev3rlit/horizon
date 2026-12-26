@@ -6,6 +6,7 @@ import { distribution } from '../scripts/interface-intent/integrated-archives.mj
 import {
   baseline,
   checkWork,
+  compareTransports,
   decision,
   file,
   order,
@@ -120,4 +121,42 @@ test('04 applies each original cap to the current median and carries historical 
   assert.deepEqual(failed.failed, ['recovery', 'p2-bound', 'comparison'])
   assert.throws(() => decision({ ...data, markers: { ...fresh, upperNs: 999 } }, history))
   assert.throws(() => decision({ ...data, panels: undefined }, history))
+})
+
+test('04 stops on completion before a time-only repair can count as a K stall', () => {
+  const at = (n) => distribution([n, n, n, n, n])
+  const original = {
+    history,
+    K: 0,
+    failed: ['p2-source'],
+    checks: {
+      'p2-source': { K: 0, within: false, pass: false },
+      'p2-bound': { K: 0, within: true, pass: true },
+    },
+  }
+  const pass = {
+    number: 1,
+    quality: 'pass',
+    metrics: {
+      'p2-source': { K: 0, elapsedNs: at(history.source.p2.upperNs) },
+      'p2-bound': { K: 0, readsNs: at(history.bound.p2.upperNs) },
+    },
+  }
+  const repaired = compareTransports(original, [pass])
+  assert.deepEqual(
+    [repaired.reason, repaired.stalled, repaired.bestK, repaired.used, repaired.next],
+    ['complete', 0, 0, 1, '05'],
+  )
+  assert.throws(() => compareTransports(original, [pass, pass]))
+  assert.throws(() => compareTransports({ ...original, failed: [] }, [pass]))
+  const slow = structuredClone(pass)
+  slow.metrics['p2-bound'].readsNs = at(history.bound.p2.upperNs + 1)
+  assert.equal(compareTransports(original, [slow]).reason, 'continue')
+  assert.equal(compareTransports(original, [slow, { number: 2, quality: 'fail' }]).reason, 'stalled')
+  assert.equal(compareTransports(original, [{ number: 1, quality: 'unsafe' }]).reason, 'unsafe')
+  assert.equal(compareTransports(original, [slow, { ...pass, number: 2 }]).reason, 'complete')
+  const carried = structuredClone(original)
+  for (const family of ['source', 'bound']) carried.history[family].p2.used = 2
+  assert.equal(compareTransports(carried, [{ ...slow, number: 3 }]).reason, 'limit')
+  assert.equal(compareTransports(carried, [{ ...pass, number: 3 }]).reason, 'complete')
 })
