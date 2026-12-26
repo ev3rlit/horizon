@@ -1,7 +1,7 @@
 import { compileRigResult, type RigPlan } from '../animation/rig.js'
 import { atRow } from '../animation/rigid.js'
 import { rotateVector } from '../animation/two-bone.js'
-import { checkTree, freeze } from '../declarations.js'
+import { checkTree, freeze, walkData } from '../declarations.js'
 import { attempt, type Result } from '../result.js'
 import { quantity } from '../units/index.js'
 import { determinant, placed, type Affine } from './compile.js'
@@ -55,7 +55,17 @@ function bindRows(solid: Solid, weights: readonly VertexWeights[], plan: RigPlan
   const vertices = keyed(solid)
   const joints = new Map(plan.order.map((joint, i) => [joint, i]))
   const rows: Array<SkinBinding['rows'][number]> = new Array(vertices.size)
-  checkTree(weights)
+  // Validate plain data before reading any sibling. Defer only weight scalars so the
+  // range check below can name both the vertex and joint, regardless of property order.
+  walkData(weights, {
+    prefix: ['rows'],
+    numbers: 'schema',
+    checked(value, path) {
+      if (typeof value !== 'number' || Number.isFinite(value)) return
+      if (path.length === 5 && path[2] === 'influences' && path[4] === 'weight') return
+      located([...path], () => checkTree(value))
+    },
+  })
   for (const [i, row] of weights.entries()) {
     const key = JSON.stringify(row.vertex)
     const index = vertices.get(key)

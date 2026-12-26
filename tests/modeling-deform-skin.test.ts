@@ -170,3 +170,43 @@ test('P4-D: reject a valid double-precision triangle that collapses in the displ
   assert.equal(error.code, 'model.precision')
   assert.deepEqual(error.path, ['program', 'compose', 2, 'options', 'faces', 0])
 })
+
+test('P4-D: non-finite weights report the source call, vertex and joint without evaluating getters', () => {
+  for (const weight of [NaN, Infinity, -Infinity]) {
+    const rows = windWeights(triangle, () => 0.5).reverse()
+    rows[2] = { ...rows[2], influences: [rows[2].influences[0], { weight, joint: 'Child' }] }
+    const error = problem(openModelSource(source, workshopV3, 0, assets(0, rows)))
+    assert.equal(error.code, 'model.weight')
+    assert.deepEqual(error.path, [
+      'program',
+      'compose',
+      2,
+      'options',
+      'weights',
+      'rows',
+      2,
+      'influences',
+      1,
+      'weight',
+    ])
+    assert.deepEqual(error.context, { key: JSON.stringify(['a']), joint: 'Child' })
+  }
+  const other = windWeights(triangle, () => 0.5)
+  Object.assign(other[0], { metadata: { weight: Infinity } })
+  const invalid = problem(openModelSource(source, workshopV3, 0, assets(0, other)))
+  assert.equal(invalid.code, 'declaration.value')
+  assert.deepEqual(invalid.path.slice(-4), ['rows', 0, 'metadata', 'weight'])
+  const rows = windWeights(triangle, () => 0.5)
+  let reads = 0
+  Object.defineProperty(rows[0].influences[0], 'weight', {
+    get() {
+      reads++
+      return 0.5
+    },
+  })
+  assert.equal(
+    problem(openModelSource(source, workshopV3, 0, assets(0, rows))).code,
+    'declaration.value',
+  )
+  assert.equal(reads, 0)
+})
