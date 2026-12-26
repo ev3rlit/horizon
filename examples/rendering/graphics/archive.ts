@@ -4,12 +4,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { ready } from './gates'
-import { digest, load } from './freeze'
-import { file, type Result } from './series'
-import { review } from './trials'
-import { modes } from './route'
+import { digest, load, folder } from './freeze'
+import { file, selectModes, type Result } from './series'
+import { review, reviewCapture } from './trials'
 import { revisionFor } from './builds'
-import { driver } from './profile'
+import { diagnostic, driver } from './profile'
 
 const [api, where, only = 'all', version = 'baseline'] = process.argv
   .slice(2)
@@ -20,8 +19,10 @@ if (height !== 720 && height !== 1080) throw Error('Expected 720 or 1080')
 const revision = revisionFor(version)
 const { input } = load(height)
 const qualified = ready(api, input)
-const pick = modes.filter((m) => only === m || only === 'all')
-if (!pick.length) throw Error('Unknown mode')
+const pick = selectModes(only)
+const imagesOnly = !qualified && diagnostic && version !== 'baseline'
+if (imagesOnly && (api !== 'webgl2' || height !== 720))
+  throw Error('Screen diagnostics require WebGL 2 at 720p')
 const out = 'docs/features/graphics/v1/measurements'
 mkdirSync(out, { recursive: true })
 for (const mode of pick) {
@@ -29,15 +30,39 @@ for (const mode of pick) {
   const path = (name: string) => file(api, height, mode, name, version)
   const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
   const capture: Result = read(path('capture'))
-  const runs: Result[] = Array.from({ length: 5 }, (_, i) => read(path('cost' + (i + 1))))
+  const runs: Result[] = imagesOnly
+    ? []
+    : Array.from({ length: 5 }, (_, i) => read(path('cost' + (i + 1))))
+  if (capture.driver !== driver.name || (capture.build && capture.build.revision !== revision))
+    throw Error('Wrong capture build')
   if (runs.some((r) => r.build.revision !== revision || r.driver !== driver.name))
     throw Error('Wrong build')
-  const summary = review(job, capture, runs, qualified)
-  const image = capture.data
-  if (image.kind !== 'capture') throw Error('Wrong capture')
+  const summary = imagesOnly ? null : review(job, capture, runs, qualified)
+  if (imagesOnly) reviewCapture(job, capture)
   function diff(kind: string) {
     const v = read(path('capture') + '.' + kind + '.json')
-    if (v.input !== input || v.comparison !== capture.id || v.mode !== mode || v.version !== version)
+    const refApi = kind === 'cross' ? 'webgpu' : job.api
+    const refVersion = kind === 'cross' ? version : 'baseline'
+    const refMode = kind === 'cross' || version !== 'baseline' ? mode : 'native'
+    const ref = read(
+      file(refApi, job.height, refMode, 'capture', refVersion, kind === 'cross' ? folder : driver.path),
+    )
+    // Original within-build comparisons predate the cross-API fields. Their
+    // reference capture id must still match the local native road exactly.
+    const original =
+      kind === 'diff' && version === 'baseline' && !('refApi' in v) && !('refVersion' in v)
+    if (
+      v.input !== input ||
+      v.comparison !== capture.id ||
+      v.mode !== mode ||
+      v.version !== version ||
+      v.api !== api ||
+      v.height !== height ||
+      v.refMode !== refMode ||
+      (!original && (v.refVersion !== refVersion || v.refApi !== refApi)) ||
+      v.reference !== ref.id ||
+      ref.input !== input
+    )
       throw Error('Wrong colour comparison')
     return v
   }
@@ -85,9 +110,9 @@ for (const mode of pick) {
     target,
     payload.length,
     digest(payload).slice(0, 16),
-    summary.valid,
-    summary.gpu95?.median ?? 'N/A',
-    summary.idle50.median,
-    summary.peak.max,
+    summary?.valid ?? 'pixels only',
+    summary?.gpu95?.median ?? 'N/A',
+    summary?.idle50.median ?? 'N/A',
+    summary?.peak.max ?? 'N/A',
   )
 }

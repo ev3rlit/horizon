@@ -54,19 +54,46 @@ export function aggregate(runs: Run[], qualified: boolean) {
 
 type Job = { api: Api; height: Height; mode: Mode; version: string; input: string }
 
-export function review(job: Job, capture: Result, runs: Result[], qualified: boolean) {
+/** An image-only diagnostic still needs the complete tape, the same device and
+ * the declared build. It never creates a synthetic set of five cost visits. */
+export function reviewCapture(job: Job, capture: Result) {
   const { api, height, mode, version, input } = job
   const { width, inner } = settings(height, mode)
   const ref = capture.data
   if (
+    capture.input !== input ||
+    capture.api !== api ||
+    capture.height !== height ||
+    capture.width !== width ||
+    ref.api !== api ||
+    ref.mode !== mode ||
+    ref.version !== version ||
+    ref.height !== height ||
     ref.kind !== 'capture' ||
+    ref.name !== 'capture' ||
+    !isDeepStrictEqual(ref.start.inner, inner) ||
+    !isDeepStrictEqual(capture.gpu.viewport, [width, height]) ||
+    capture.gpu.dpr !== 1 ||
+    capture.gpu.adapter.fallback ||
+    (version !== 'baseline' && (!capture.build?.script || capture.build.version !== version)) ||
     !ref.pass ||
     ref.pixels.length !== route.frames ||
+    ref.pixels.some(
+      (row, i) =>
+        row.seq !== route.warm + i || row.depth.mismatches !== 0 || !(row.depth.maxContact <= 0.001),
+    ) ||
     ref.mismatch !== 0 ||
-    ref.contact > 0.001 ||
+    ref.contact !== Math.max(...ref.pixels.map((row) => row.depth.maxContact)) ||
     !ref.rates.pass
   )
     throw Error('Unusable image reference')
+  return ref
+}
+
+export function review(job: Job, capture: Result, runs: Result[], qualified: boolean) {
+  const { api, height, mode, version, input } = job
+  const { width, inner } = settings(height, mode)
+  const ref = reviewCapture(job, capture)
   const ids = new Set([capture.id])
   const script = runs[0]?.build?.script
   for (const r of [capture, ...runs]) {
