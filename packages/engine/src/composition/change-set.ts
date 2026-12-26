@@ -73,7 +73,12 @@ export function deliverAll(actions: (() => void)[]) {
   if (failure) throw failure.error
 }
 
-export function createSource(initial: readonly RowData[], key: string, release?: () => void) {
+export function createSource(
+  initial: readonly RowData[],
+  key: string,
+  release?: () => void,
+  beforeDispose?: () => void,
+) {
   if (typeof key !== 'string' || !key || key === '__proto__') throw Error('Invalid ID column')
   if (!Array.isArray(initial)) throw Error('Expected an array of rows')
   const detach = releaseOnce(release)
@@ -121,6 +126,8 @@ export function createSource(initial: readonly RowData[], key: string, release?:
     },
     dispose() {
       if (closed) return
+      // An owner may be in the middle of publishing a coordinated update.
+      beforeDispose?.()
       closed = true
       bindings.delete(source)
       for (const p of participants) p.close()

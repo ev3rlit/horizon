@@ -165,6 +165,8 @@ test('throwing observers see installed inputs and cannot reenter or suppress not
       { lane: 'north', n: 1, hp: 70 },
     ])
     assert.throws(() => tables.commit({ left: [{ remove: 'c' }] }))
+    for (const owner of [tables, tables.left, tables.right, tables.joined])
+      assert.throws(() => owner.dispose(), /Reentrant linked disposal/)
     events.push('left')
     throw Error('HUD closed')
   })

@@ -54,14 +54,17 @@ export function linkedTables({ left, right, foreignKey, columns }: Connection) {
   let revision = 0,
     busy = false,
     closed = false
+  function allowDispose() {
+    if (busy) throw Error('Reentrant linked disposal')
+  }
   function close() {
     if (closed) return
     closed = true
     dependents.clear()
     deliverAll([a.source.dispose, b.source.dispose, output.source.dispose])
   }
-  const a = createSource(left, 'id', close)
-  const b = createSource(right, 'id', close)
+  const a = createSource(left, 'id', close, allowDispose)
+  const b = createSource(right, 'id', close, allowDispose)
   const output = createSource(
     rowsOf(a.source).map((row) => {
       add(row)
@@ -69,6 +72,7 @@ export function linkedTables({ left, right, foreignKey, columns }: Connection) {
     }),
     'id',
     close,
+    allowDispose,
   )
 
   function commit(edits: Edits, expected = revision) {
@@ -127,7 +131,7 @@ export function linkedTables({ left, right, foreignKey, columns }: Connection) {
     },
     commit,
     dispose() {
-      if (busy) throw Error('Reentrant linked disposal')
+      allowDispose()
       close()
     },
   }
