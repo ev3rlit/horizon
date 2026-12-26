@@ -2,7 +2,7 @@
 // switches out of saved documents, public options and running worlds.
 import { z } from 'zod'
 import { sameData } from '../declarations.js'
-import type { Aggregate, Value } from '../composition/record-language.js'
+import type { Aggregate, Metric, Value } from '../composition/record-language.js'
 import { isNode, mapChildren } from '../composition/record-tree.js'
 import type { SourcePath } from '../result.js'
 import type { Normal } from './normal.js'
@@ -20,6 +20,7 @@ export type Inspection = {
   visit?: (stage: string) => void
   project?: boolean
   combine?: boolean
+  multi?: boolean
   report?: (decision: Decision) => void
 }
 
@@ -67,7 +68,7 @@ export function numericCondition(
   })
 }
 
-function reduction(node: Value) {
+function reduction(node: Value, views: Normal['document']['views']) {
   if (
     !isNode(node) ||
     !('op' in node) ||
@@ -76,7 +77,8 @@ function reduction(node: Value) {
     node.args[1] !== 'result'
   )
     return
-  const group = node.args[0]
+  const child = node.args[0]
+  const group = isNode(child) && 'view' in child ? views[child.view] : child
   if (
     isNode(group) &&
     'metrics' in group &&
@@ -102,37 +104,43 @@ function barrier(node: Value, ports: object): string | undefined {
   return found
 }
 
-export function analyzePair(normal: Normal, schemas: Inputs, ports: object) {
-  const { document, origins, uses } = normal
+export function analyzeMeasures(normal: Normal, schemas: Inputs, ports: object, multi = true) {
+  const { document, origins } = normal
   const root = document.value
   const paths: SourcePath[] = []
   const columns = new Set<string>()
   const finish = (reason: string, candidate?: Aggregate, slot?: string) => ({
     candidate,
-    decision: { rule: 'combine-count-sum', reason, paths, columns: [...columns], ...(slot && { slot }) },
+    decision: { rule: 'combine-measures', reason, paths, columns: [...columns], ...(slot && { slot }) },
   })
-  if (!isNode(root) || !('fields' in root) || Object.keys(root.fields).length !== 2)
-    return finish('expected two independent measures')
+  if (!isNode(root) || !('fields' in root) || Object.keys(root.fields).length < 2)
+    return finish('expected independent measures')
   const entries = Object.entries(root.fields)
   const groups: Aggregate[] = []
   for (const [name, node] of entries) {
-    const group = reduction(node)
+    const group = reduction(node, document.views)
     if (!group) return finish('expected a single unconditional reduction per field')
-    paths.push(origins.get(group) ?? ['fields', name, 'args', 0])
+    paths.push([
+      ...(isNode(node) ? (origins.get(node) ?? ['fields', name]) : ['fields', name]),
+      'args',
+      0,
+    ])
     groups.push(group)
   }
-  const [left, right] = groups
   const metrics = groups.map((g) => g.metrics.result)
-  const sum = metrics.find((m) => m.kind === 'sum')
-  if (!sum || sum.kind !== 'sum' || !metrics.some((m) => m.kind === 'count'))
-    return finish(metrics.some((m) => m.kind === 'fold') ? 'ordered fold' : 'expected count and sum')
+  const pair =
+    metrics.length === 2 &&
+    metrics.some((m) => m.kind === 'sum') &&
+    metrics.some((m) => m.kind === 'count')
+  if (!pair && !multi) return finish('multi-measure optimization disabled')
+  if (metrics.some((m) => m.kind === 'fold')) return finish('ordered fold')
+  if (metrics.some((m) => m.kind === 'distinct')) return finish('ordered distinct')
   if (Object.keys(schemas).length !== 1) return finish('expected one input')
-  if (!sameData(left.from, right.from)) return finish('different sources or filters')
-  let from = left.from
-  if (isNode(from) && 'view' in from) {
-    if (uses[from.view]?.length !== 2) return finish('other view consumers')
-    from = document.views[from.view]
-  }
+  // The entire root consists of reductions. Repeated metrics may themselves
+  // be named views, so counting references to the filter would undercount.
+  let from = groups[0].from
+  if (!groups.every((g) => sameData(g.from, from))) return finish('different sources or filters')
+  if (isNode(from) && 'view' in from) from = document.views[from.view]
   const filter = isNode(from) && 'select' in from && from.select === 'filter' ? from : undefined
   const source = filter ? filter.from : from
   if (!isNode(source) || !('read' in source) || !source.read.startsWith('input.'))
@@ -144,19 +152,28 @@ export function analyzePair(normal: Normal, schemas: Inputs, ports: object) {
   const row = schema.element
   if (filter && !numericCondition(filter.by, filter.as, row, columns))
     return finish(barrier(filter.by, ports) ?? 'filter may fail')
-  const by = metrics[0] === sum ? left : right
-  const key = directColumn(sum.value, by.as)
-  if (!key || !numericColumn(row, key))
-    return finish(barrier(sum.value, ports) ?? 'sum requires a finite numeric column')
-  columns.add(key)
+  const as = groups[0].as
+  const measures: [string, Metric][] = []
+  for (const [i, [name]] of entries.entries()) {
+    const metric = metrics[i]
+    if (metric.kind === 'count') {
+      measures.push([name, metric])
+      continue
+    }
+    const key = directColumn(metric.value, groups[i].as)
+    if (!key || !numericColumn(row, key))
+      return finish(barrier(metric.value, ports) ?? metric.kind + ' requires a finite numeric column')
+    columns.add(key)
+    measures.push([name, { ...metric, value: { op: 'lookup', args: [{ read: as }, key] } }])
+  }
   return finish(
     'compatible',
     {
       select: 'aggregate',
       group: null,
-      as: by.as,
+      as,
       from,
-      metrics: Object.fromEntries(entries.map(([name], i) => [name, metrics[i]])),
+      metrics: Object.fromEntries(measures),
     },
     slot,
   )

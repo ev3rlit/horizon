@@ -14,7 +14,7 @@ import {
 import type { Ports } from '../composition/record-plan.js'
 import { linkQuery } from '../composition/record-query.js'
 import { normalize, type Declaration, type Document } from './normal.js'
-import { analyzePair, analyzePrefix, diagnostics, type Inspection } from './optimizer.js'
+import { analyzeMeasures, analyzePrefix, diagnostics, type Inspection } from './optimizer.js'
 import { selectColumns } from './projection.js'
 import { openSession, type Context, type Session } from './session.js'
 
@@ -149,11 +149,11 @@ function link<T, I extends Inputs>(
     reference()
     throw error
   }
-  const pair = analyzePair(normal, schemas, ports)
-  options[diagnostics]?.report?.(freeze(pair.decision))
+  const measures = analyzeMeasures(normal, schemas, ports, options[diagnostics]?.multi)
+  options[diagnostics]?.report?.(freeze(measures.decision))
   // Validate the authored query first. Only the physical query loses the
   // shared view; diagnostics and error replay still have both source paths.
-  const combined = options[diagnostics]?.combine === false ? undefined : pair.candidate
+  const combined = options[diagnostics]?.combine === false ? undefined : measures.candidate
   const projection = selectColumns(normal, schemas)
   options[diagnostics]?.report?.(freeze(projection.decision))
   const projected = options[diagnostics]?.project === false ? undefined : projection.candidate
