@@ -81,6 +81,7 @@
     "test:trials:browser": "npm run build:core && node tests/trials-browser.mjs",
     "test:testing": "node --import tsx --test tests/testing-*.test.ts",
     "test:streaming": "npm run build:core && node --import tsx --test tests/composition-streaming*.test.ts && node --expose-gc tests/subscription-lifetime.mjs && node --expose-gc tests/streaming-lifetime.mjs",
+    "test:hosting": "node --import tsx --test tests/world-hosting*.test.ts",
     "test:network": "node --import tsx --test tests/composition-network*.test.ts tests/network-*.test.ts",
     "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
     "test:buffer": "npm run build:core && node --import tsx --test tests/composition-buffer.test.ts tests/composition-fields.test.ts && node tests/event-buffer-mix.mjs && node --expose-gc tests/event-buffer-lifetime.mjs",
@@ -260,6 +261,10 @@
     "./intent": {
       "types": "./dist/core/intent/index.d.ts",
       "import": "./dist/core/intent/index.js"
+    },
+    "./hosting": {
+      "types": "./dist/core/hosting/index.d.ts",
+      "import": "./dist/core/hosting/index.js"
     },
     "./network": {
       "types": "./dist/core/network/index.d.ts",

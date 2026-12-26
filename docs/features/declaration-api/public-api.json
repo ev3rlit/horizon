@@ -551,6 +551,7 @@
       "hash",
       "heightAt",
       "horizontalFov",
+      "hosting",
       "hours",
       "immuneWhen",
       "increased",
@@ -2335,6 +2336,37 @@
     "declare": ["editScenario", "expectIssue", "expectOutput", "expectValue", "intent", "vary"],
     "schema": ["editSchema", "intentSchema"],
     "analyze": ["evaluateIntent", "solveIntent"]
+  },
+  "everlight-engine/hosting": {
+    "type": [
+      "HostedRoom",
+      "HostingPlan",
+      "HostingReport",
+      "OpenOptions",
+      "OwnedRoom",
+      "RoomDeclaration",
+      "RoomFragments",
+      "Spectator",
+      "SpectatorCursor",
+      "SpectatorFrame",
+      "SpectatorView"
+    ],
+    "declare": ["composeRooms", "roomFragment"],
+    "compile": ["compileHosting"],
+    "host": [
+      "HostedRoom.close",
+      "HostedRoom.count",
+      "HostedRoom.revoke",
+      "HostedRoom.watch",
+      "HostingPlan.attach",
+      "HostingPlan.open",
+      "OpenOptions.onOutput",
+      "Spectator.close",
+      "Spectator.poll",
+      "SpectatorView.accept",
+      "SpectatorView.read",
+      "spectatorView"
+    ]
   },
   "everlight-engine/network": {
     "type": [
