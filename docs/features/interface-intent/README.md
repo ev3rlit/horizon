@@ -2,7 +2,9 @@
 
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
-**[P3 01 공동 편집과 위임 분석 완료](p3-analysis.ko.md)** — [수량 수정이 승인에 반영되는 시점](p3-analysis.ko.md#편집기에서-주문까지)을 추적했다. [두 계획](p3-analysis.ko.md#한도-8을-두-계획이-쓸-때)이 각각 6을 예약하면 합계가 12가 된다. [방 복원](p3-analysis.ko.md#재접속과-저장본-복원의-차이)으로 영수증을 되찾아도 어느 위임이 지출했는지 구별할 수 없다. 다음 작업은 [P3 02 Max](prompt.ko.md#p3-02-max)다.
+**[P3 02 설계 완료](progress.ko.md#p3-02-설계-결과)** — [승인 판본과 교체 조건](p3-contract.ko.md), [두 계획의 예산과 복원 순서](p3-settlement.ko.md)를 정했다. 한도 8에 6을 두 번 요청하면 첫 접수만 허용한다. [P3 03 Ultra](prompt.ko.md#p3-03-ultra)에서 아래의 현행 차이를 해소한다.
+
+**[P3 01 공동 편집과 위임 분석 완료](p3-analysis.ko.md)** — [수량 수정이 승인에 반영되는 시점](p3-analysis.ko.md#편집기에서-주문까지)을 추적했다. [두 계획](p3-analysis.ko.md#한도-8을-두-계획이-쓸-때)이 각각 6을 예약하면 합계가 12가 된다. [방 복원](p3-analysis.ko.md#재접속과-저장본-복원의-차이)으로 영수증을 되찾아도 어느 위임이 지출했는지 구별할 수 없다.
 
 **[P2 완료 · 05 교차 검증 통과](progress.ko.md#p2-05-교차-검증-결과)** — 같은 정찰병과 상점의 상태를 [HUD](../../../examples/interface-intent/hud.ts), [CLI](../../../packages/cli/src/interface.ts), [로컬 MCP](../../../scripts/runtime-mcp.mjs)가 읽는다. 주문 응답을 잃어도 세 경로 모두 보유 2개와 비용 대기를 함께 표시한다. 위임받은 도우미가 원래 영수증을 대조하면 8코인이 한 번만 정산된다.
 

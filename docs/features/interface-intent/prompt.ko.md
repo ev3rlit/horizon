@@ -2,7 +2,7 @@
 
 [단계별 개발 계획과 완료 시험](development.ko.md) · [제안서 보강본](proposal-v2.ko.md) · [검증 사례](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
-**[P3 01 현행 경로 분석](progress.ko.md#p3-01-분석-결과)을 마쳤다. 다음 블록은 [P3 02 Max](#p3-02-max)다.** [반례와 결정 범위](progress.ko.md#p3-02-max-인계)를 확인하고 아래 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
+**[P3 02 설계](progress.ko.md#p3-02-설계-결과)를 마쳤다. 다음 블록은 [P3 03 Ultra](#p3-03-ultra)다.** [구현 범위와 검증 순서](progress.ko.md#p3-03-ultra-인계)를 확인하고 아래 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
 
 | 기능 범위 | 분석 · Ultra | 결정 · Max | 구현 · Ultra | 기준 측정 · Persistent | 개선 · Persistent | 교차 검증 · Ultra |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -195,6 +195,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P3 02 Max 작업
 ```
 
 ### P3 03 Ultra
+
+[승인과 재계획](p3-contract.ko.md) · [예산과 복원 순서](p3-settlement.ko.md) · [판정 사례](p3-cases.ko.md) · [시험과 04A 입력](development.ko.md#p3-03의-시험-방법) · [03 인계](progress.ko.md#p3-03-ultra-인계)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P3 03 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P3-A~D를 기준으로 삼으세요.
