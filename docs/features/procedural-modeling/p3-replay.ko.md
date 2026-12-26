@@ -1,8 +1,10 @@
-# P3 전체 계산 재생과 첫 차이 찾기
+# P3 전체·부분 계산 재생과 첫 차이 찾기
 
 [2회차 Ultra](prompt.ko.md#2회차-ultra) · [비교 기준](p3-comparison.ko.md) · [게시 9건](p3-publication.ko.md#아홉-가지-판정) · [03 통합 구현](prompt.ko.md#03-ultra-통합-구현)
 
-**2026-12-26 · CPU 기준.** 각 편집에서 현재 원본과 승인된 입력 전체를 새로 열어 계산한다. 외부에서 가져온 계산 결과를 비교할 수 있다. 이번 검증에서는 서로 독립적인 프로세스 두 개가 전체 계산을 재생했다. [부분 계산 후보](architecture.ko.md#전체-계산과-부분-계산의-경계)는 03에서 연결한다.
+**2026-12-27 · [전체와 부분 계산 60건 일치](verification/p34/partial.json).** 아래의 마지막 명령은 부분 계산 후보와 전체 기준을 별도 프로세스에서 실행한다. 원본 복원, GLB, 장치 기능 확인과 04 전용 명령은 [통합 재생](p34-replay.ko.md)에 있다.
+
+**2026-12-26 · CPU 기준.** 각 편집에서 현재 원본과 승인된 입력 전체를 새로 열어 계산한다. 외부에서 가져온 계산 결과를 비교할 수 있다. 이번 검증에서는 서로 독립적인 프로세스 두 개가 전체 계산을 재생했다. [부분 계산 후보](architecture.ko.md#전체-계산과-부분-계산의-경계)는 이후 03에서 연결했다.
 
 ## 같은 입력으로 60건 비교하기
 
@@ -12,7 +14,7 @@
 node --import tsx --test tests/modeling-p3-*.test.ts
 node --import tsx examples/procedural-modeling/p3-updates.ts
 node --import tsx examples/procedural-modeling/p3-publication.ts
-node --import tsx examples/procedural-modeling/p3-replay.ts --full | node --import tsx examples/procedural-modeling/p3-replay.ts --compare /dev/stdin
+node --import tsx examples/procedural-modeling/p3-replay.ts --partial | node --import tsx examples/procedural-modeling/p3-replay.ts --compare /dev/stdin
 ```
 
 마지막 명령은 macOS에서 `{"matches":60}`을 출력했다. [재생기](../../../examples/procedural-modeling/p3-replay.ts)의 `--full`은 편집마다 JSON 한 줄을 쓴다. 다른 프로세스의 `--compare`는 같은 순서로 전체 계산을 다시 실행하면서 표준 입력 또는 지정한 JSONL 파일의 각 행을 검사한다. 후보 파일을 보관한 경우 `/dev/stdin` 대신 그 파일을 지정한다. 기준과 후보 중 어느 쪽이든 입력이 없거나 서로 다르면 `deferred`다. 첫 차이는 `different`와 범위·요청·출력 경로·단위·허용 오차·기대값·실제값으로 보고한다. 보류·차이·잘못된 행·남는 행은 종료 코드가 0이 아니다.
@@ -38,9 +40,9 @@ node --import tsx examples/procedural-modeling/p3-replay.ts --full | node --impo
 
 | 번호 | 입력과 확인한 결과 |
 | --- | --- |
-| 1 | [역할을 세는 한 표](../../../examples/procedural-modeling/p3-updates.ts)는 증분 집계로 6 → 6 또는 6 → 5다. 혼합 경로는 두 번 모두 2 → 2였다. 전체 계산은 2 → 3이고 첫 차이 `facts.width[0]`를 검출했다. |
+| 1 | [역할을 세는 한 표](../../../examples/procedural-modeling/p3-updates.ts)는 증분 집계로 6 → 6 또는 6 → 5다. 혼합 경로는 두 번 모두 2 → 2였다. 전체 계산은 2 → 3이고 첫 차이 `facts.width[0]`를 검출했다. 03은 같은 개수에서 실제 면 키가 바뀌는 세 번째 시점을 추가했다. [문서 시험](../../../tests/modeling-document.test.ts)에서 승인된 입력으로 다시 계산하고 18/6에 2를 제출하면 `model.inputValue`로 거부한다. |
 | 2 | `roof`의 축 +Y → +X에서 고정 선택은 `model.retargeted`다. 조건 선택은 +X 한 면이며 이전 키와 구별된다. |
-| 3 | 색을 바꿔도 형상과 면 대응·배치가 같고 표면 색만 달라졌다. 기하 생성·업로드 0건은 후속 부분 계산의 조건이다. |
+| 3 | 색을 바꿔도 형상과 면 대응·배치가 같고 표면 색만 달라졌다. 03의 두 장치에서 지정한 색 편집의 기하 버퍼 쓰기는 0바이트다. |
 | 4 | 별도 세대에서 문서를 열었다. 두 번째 작성자의 오래된 요청은 거부되고 다른 쪽의 판과 복원 이력은 유지됐다. |
 | 5 | [두 작업을 역순으로 완료](../../../examples/procedural-modeling/p3-publication.ts)하면 9만 게시된다. 8은 한 번 폐기되고 중복 완료는 `execution.staleCompletion`이다. |
 | 6 | 9가 잘못된 폭이면 `schema.invalid`와 초안 9가 남고 평가와 표시 후보는 7이다. |
@@ -50,4 +52,4 @@ node --import tsx examples/procedural-modeling/p3-replay.ts --full | node --impo
 
 5~9번의 `submitted`에는 Execution 입력과 티켓, `published`와 `dropped`에는 요청 번호, `released`에는 Context가 반납한 자원이 들어 있다. `writes`는 [ScenePack](../../../packages/rendering/src/scene/pack.ts)이 요청한 대상과 바이트다. `view`는 CPU에서 준비한 표시 후보의 요청 번호다. 실제 화면 확인 시각과 [장치 쓰기](../../../packages/rendering/src/host/uploads.ts#L59)는 아직 관측하지 않았다.
 
-**03에 남은 구현.** [P0 입력](../../../examples/procedural-modeling/verify-inputs.ts)의 GLB를 읽어 파일 삼각형 키와 이력·추가 UV 손실을 확인했다. 상세 메시 이외의 LOD를 직접 선택하면 `model.selectionLevel`이다. B04·B05 내보내기와 재입력, 상세 재선택, 실제 편집기·도구 통합과 부분 계산은 03에서 구현한다. CPU 60건의 대조는 [04의 120쌍](development.ko.md#p3-측정) 측정 횟수에 포함하지 않는다.
+**초기 대조군과 통합 결과.** [P0 입력](../../../examples/procedural-modeling/verify-inputs.ts)의 GLB를 읽어 파일 삼각형 키와 이력·추가 UV 손실을 확인했다. 상세 메시 이외의 LOD를 직접 선택하면 `model.selectionLevel`이다. 03에서 B04·B05 내보내기와 재입력, 상세 재선택, 실제 편집기·도구 통합과 부분 계산을 [추가 검증했다](progress.ko.md#03-ultra-통합-구현). CPU 60건의 대조는 [04의 120쌍](development.ko.md#p3-측정) 측정 횟수에 포함하지 않는다.

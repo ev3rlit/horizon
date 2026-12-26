@@ -116,7 +116,7 @@ const plan = compileModel(lamp)
 
 ## 한 면을 칠하고 같은 부품을 반복 배치하기
 
-원본 형식은 `modeling.source` v1입니다. 새 호출을 쓰는 원본은 `library`를 `workshop@2`로 정하고 `openModelSource(source, workshopV2)`로 엽니다. 기존 파일과 `workshop@1` 호출은 그대로 유지됩니다.
+원본 형식은 `modeling.source` v1입니다. 면 속성과 반복 배치를 쓰는 원본은 `library`를 `workshop@2`로 정하고 `openModelSource(source, workshopV2)`로 엽니다. 기존 파일과 `workshop@1` 호출은 그대로 유지됩니다.
 
 ```ts
 import { openModelSource, workshopV2, materializeModel } from 'everlight-engine/modeling'
@@ -167,3 +167,32 @@ node --import tsx examples/procedural-modeling/p2-replay.ts --cpu
 ## 편집 결과를 같은 시점에서 비교하기
 
 생산자가 확정한 전체 입력과 시점 기록을 `readModelInputs`에 전달합니다. 전체 자료가 없어 `undefined`가 돌아오면 비교를 보류합니다. `observeModel`은 닫힌 형상과 배치, 원본 키와 별도로 주어진 선택·진단을 보존합니다. `compareModelEvaluations`에서 `match`는 허용 오차 이내 일치, `different`는 첫 차이, `deferred`는 입력 부족 또는 불일치입니다. [편집 60건과 게시 9건 재생](../../features/procedural-modeling/p3-replay.ko.md)에서 전체 계산 기준을 확인할 수 있습니다.
+
+
+## 거리장과 관절이 있는 식물 편집하기
+
+[식물 모델](../../features/procedural-modeling/verification/p34/plant.source.json)의 `library`는 `workshop@3`입니다. 열매는 `distance.sphere@1` → `volume.sample@1` → `volume.surface@1` 순서로 실행합니다. 단위는 m이고 음수가 내부입니다. `distance.combine@1`의 합집합과 차집합은 부호를 보존합니다. 정확한 거리 크기가 필요한 곳에서는 `signOnly` 결과를 거부합니다. 격자 밖으로 표면이 나가면 원점·간격·개수를 조정해 여유를 둡니다.
+
+줄기는 `part.asset@1`에서 승인한 원형을 읽고 `part.sculpt@1`에서 지정한 반경과 감쇠로 정점을 움직입니다. `part.skin@1`에서 정점 키와 관절 이름으로 연결한 가중치의 합은 1이어야 합니다. 격자를 바꿔 열매를 다시 추출하면 새 정점 키에 맞는 가중치도 준비합니다.
+
+```ts
+import { openModelSource, poseModel, workshopV3, type ModelAssets } from 'everlight-engine/modeling'
+
+function openWind(source: unknown, assets: ModelAssets) {
+  const opened = openModelSource(source, workshopV3, 0, assets)
+  if (!opened.ok) throw Error(opened.error.code)
+  const { parts } = opened.value
+  return (tick: number, speed: number) =>
+    poseModel(parts, {
+      tick, time: tick / 60, drivers: { wind: { tick, unit: 'm/s', value: speed } },
+    })
+}
+```
+
+연속 재생에서는 [식물 예제](../../../examples/procedural-modeling/p4-plant.ts)처럼 원본과 에셋을 한 번 열고 `poseModel`만 틱마다 실행합니다. `modelDisplayId`는 현재 평가의 표시용 번호입니다. 같은 파일을 두 번 열어도 원형이 섞이지 않도록 표시 메시 ID와 자세에 쓰고 원본에 저장하지 않습니다. [같은 모델의 세 자세와 원본 재생 명령](../../features/procedural-modeling/p34-replay.ko.md)을 참고하세요.
+
+## 상세 면 선택과 정적 내보내기
+
+간소화한 장면에서 `selectModelLevel`로 표시할 부품을 정하고 `repickModelFace`에 해당 판의 배치와 월드 광선을 전달합니다. 생략한 부품은 화면에서 고를 수 없고 상세 면을 하나로 특정할 수 없으면 면 편집을 보류합니다.
+
+[GLB 내보내기 예제](../../../examples/procedural-modeling/p3-glb.ts)는 `@everlight/rendering/host`의 `exportModelGlb`로 현재 메시를 고정합니다. 형상 생성 이력·조각·리그·가중치와 부착점 등은 손실 목록에서 확인하고, 허용할 항목만 명시합니다. 재편집하려면 선언과 에셋 버전을 함께 보관하세요.
