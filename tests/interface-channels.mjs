@@ -107,6 +107,41 @@ test('P2-A · the HUD, CLI process and MCP stdio read the same purchase at 0, 20
   assert.equal(g.order.report().ledger.requests, 1)
 })
 
+test('P2-A · acceptance, cancellation and expiry are visible before any purchase is committed', async (t) => {
+  for (const status of ['cancelled', 'rejected']) {
+    const g = start(t)
+    const id = g.ids.shop
+    const { compare } = await attach(t, g)
+    g.approve()
+    const ref = 'R1'
+    const accepted = {
+      ...expected.results.pending,
+      id,
+      recordRevision: 1,
+      status: 'accepted',
+      delivery: 'none',
+      evaluation: { goal: 'pending', orders: 'met', cost: 'pending', verdict: 'pending' },
+    }
+    assert.deepEqual(await compare(id, { ref }), { ok: true, value: accepted })
+    assert.deepEqual(g.shop.counter.outputs, [])
+    if (status === 'cancelled') assert.ok(g.order.approval.cancel('Ada'))
+    else g.shop.counter.poll(900_000)
+    g.execute()
+    assert.deepEqual(await compare(id, { ref }), {
+      ok: true,
+      value: {
+        ...accepted,
+        status,
+        recordRevision: 2,
+        cost: { unit: 'coin', limit: 8, reserved: 0, spent: 0 },
+        evaluation: { ...accepted.evaluation, cost: 'met' },
+      },
+    })
+    assert.deepEqual(g.shop.counter.state(), { stock: 8, cash: 20, items: 0 })
+    assert.deepEqual(g.shop.counter.outputs, [])
+  }
+})
+
 test('P2-A/B · read-only connections cannot settle, acknowledge events, open a second order or run controls', async (t) => {
   const g = start(t, { loseReply: true })
   const id = g.ids.shop
@@ -205,6 +240,31 @@ test('P2-B · discard both late bodies, CLI diagnostics and all HUD controls acr
   assert.deepEqual(g.shop.counter.outputs, [2])
 })
 
+test('P2-C · a one-point change keeps the same rounded text but changes the decision on every channel', async (t) => {
+  const g = start(t)
+  const id = g.ids.scout
+  const { compare, hud } = await attach(t, g)
+  hud.list()
+  let previous
+  for (const commit of [0, 1]) {
+    if (commit) g.scout.change(1)
+    const reply = await compare(id)
+    const { basis } = reply.value
+    assert.ok(basis && basis !== previous)
+    previous = basis
+    const hp = 799 + commit
+    const condition = 5 * hp >= 4 * 1000
+    const values = { hp, maxHp: 1000, potions: 2, mana: 1 }
+    assert.deepEqual(reply, {
+      ok: true,
+      value: { ...expected.views.scout799, id, basis, commit, values, condition },
+    })
+    assert.equal(hud.frame().ratio, hp / 1000)
+    assert.match(hud.frame().text, condition ? /80%.*달성/ : /80%.*미달/)
+  }
+  assert.equal(g.scout.receipts.length, 0)
+})
+
 test('P2-C · one physical action, two structured retries, two publications and three deliveries', async (t) => {
   const g = start(t)
   const id = g.ids.scout
@@ -216,29 +276,25 @@ test('P2-C · one physical action, two structured retries, two publications and 
   assert.equal(hud.frame().ratio, 0.799)
   const applied = { ok: true, value: { ...expected.results.direct, id } }
   assert.deepEqual(hud.key('Enter', true), applied)
-  assert.deepEqual(
-    await cli(
-      'run',
-      'interface',
-      id,
-      '--basis',
-      basis,
-      '--action',
-      'potion',
-      '--input-id',
-      'in-H1',
-      '--value',
-      '1',
-    ),
-    applied,
-  )
-  assert.deepEqual(
-    await mcp('run', { id, basis, inputId: 'in-H1', action: 'potion', value: 1 }),
-    applied,
-  )
+  async function retry(action, result) {
+    const inputId = 'in-H1'
+    const args = ['--basis', basis, '--action', action, '--input-id', inputId, '--value', '1']
+    assert.deepEqual(await cli('run', 'interface', id, ...args), result)
+    assert.deepEqual(await mcp('run', { id, basis, inputId, action, value: 1 }), result)
+  }
+  await retry('potion', applied)
+  await retry('spell', {
+    ok: false,
+    error: { ...expected.denied.error, code: 'interface.conflict' },
+  })
   assert.deepEqual(await compare(id, { ref: 'in-H1' }), applied)
   assert.equal(g.scout.receipts.length, 1)
-  assert.equal((await compare(id)).value.values.hp, 829)
+  assert.deepEqual((await compare(id)).value.values, {
+    hp: 799 + 30,
+    maxHp: 1000,
+    potions: 2 - 1,
+    mana: 1,
+  })
   g.alerts.bind(hud.receive)
   g.alerts.ring(true)
   hud.configure({ language: 'en', fontSize: 24, muted: true, reducedMotion: true })
