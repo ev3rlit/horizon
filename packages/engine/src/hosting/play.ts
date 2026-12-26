@@ -1,4 +1,4 @@
-import { checkTree, freeze, sameData } from '../declarations.js'
+import { freeze, sameData, walkData } from '../declarations.js'
 import { id } from '../identifier.js'
 import { deny, publicOutcome, type Actions } from '../network/actions.js'
 import { asIssue, attempt, EngineFault, type Result } from '../result.js'
@@ -465,6 +465,7 @@ export function commandRoom<T>(
   function record(): InputRecord {
     if (!timed) deny('hosting.driver')
     current()
+    const pendingDecision = joint.pending()
     return freeze({
       version: 1 as const,
       ...address,
@@ -473,6 +474,7 @@ export function commandRoom<T>(
       seed: timed.seed,
       steps: steps.slice(),
       pending: admissions.slice(),
+      ...(pendingDecision && { pendingDecision }),
       halted,
     })
   }
@@ -506,7 +508,9 @@ export function commandRoom<T>(
         current()
         if (timed?.source !== 'manual' || replaying || next || steps.length || draining)
           deny('hosting.driver')
-        checkTree(input)
+        // Apply the existing plain-data limits to each step, so the size of
+        // unrelated earlier steps does not shorten a valid recording.
+        walkData(input, { table: (path) => path.length === 1 && path[0] === 'steps' })
         if (input.version !== 1 || input.seed !== timed.seed || !Array.isArray(input.steps))
           deny('hosting.invalid')
         validateTape(input, timed.hz, timed.timing.policy.decisionSteps)

@@ -62,6 +62,8 @@ export type InputRecord = Readonly<{
   seed: number
   steps: readonly StepRecord[]
   pending: readonly Admission[]
+  /** The accepted but unfinished joint decision, even when every action list is empty. */
+  pendingDecision?: JointDecision
   halted: boolean
 }>
 
@@ -122,7 +124,7 @@ export function jointControl(config: {
     return status(number, config.position().steps === end ? 'completed' : 'budget')
   }
   return {
-    pending: () => !!active && config.position().steps < end,
+    pending: () => (active && config.position().steps < end ? active : undefined),
     boundary: () => (active ? end : undefined),
     decide: (input: JointDecision, maxSteps = config.span) =>
       attempt(() => {
@@ -155,25 +157,34 @@ export function jointControl(config: {
 // incomplete budget request is implicitly converted into a finished replay.
 export function validateTape(input: InputRecord, hz: number, span: number) {
   if (!Array.isArray(input.pending) || typeof input.halted !== 'boolean') deny('hosting.invalid')
-  if (input.halted || input.pending.length) deny('hosting.unsupported')
+  if (input.halted || input.pending.length || input.pendingDecision !== undefined)
+    deny('hosting.unsupported')
+  const joint = input.steps[0]?.decisionEnd !== undefined
+  const sequences = new Map<string, number>()
   let order = 0
   const receipts = new Set<number>()
   for (const [i, row] of input.steps.entries()) {
     const divergent = (key: string): never => {
       throw new EngineFault(issue('hosting.divergence', { path: ['steps', i, key] }))
     }
-    if (row.steps !== i + 1 || row.positionUs !== deadline(i + 1, hz) || row.inputUs !== deadline(i, hz))
-      divergent('positionUs')
+    if (row.steps !== i + 1) divergent('steps')
+    if (row.inputUs !== deadline(i, hz)) divergent('inputUs')
+    if (row.positionUs !== deadline(i + 1, hz)) divergent('positionUs')
+    if ((row.decisionEnd !== undefined) !== joint) divergent('decisionEnd')
     if (row.decisionEnd !== undefined) {
       if (row.decisionEnd !== Math.ceil((i + 1) / span) * span) divergent('decisionEnd')
       if (row.decisionEnd > input.steps.length) deny('hosting.unsupported')
     }
     if (!Array.isArray(row.admissions)) deny('hosting.invalid')
     for (const e of row.admissions) {
+      if (e.kind === 'join') {
+        if (sequences.has(e.participantId)) divergent('admissions')
+        sequences.set(e.participantId, 0)
+      }
       if (e.kind !== 'submit') continue
       if (!Number.isSafeInteger(e.step) || e.step <= i || e.order !== ++order) divergent('admissions')
       if (e.step > input.steps.length) deny('hosting.unsupported')
-      const receipt = e.receivedOrder ?? e.order
+      const receipt = e.receivedOrder === undefined ? e.order : e.receivedOrder
       if (!Number.isSafeInteger(receipt) || receipt < 1 || receipts.has(receipt))
         divergent('receivedOrder')
       receipts.add(receipt)
@@ -193,6 +204,12 @@ export function validateTape(input: InputRecord, hz: number, span: number) {
         session !== input.session
       )
         divergent('scope')
+      // Replaying a duplicate through the idempotent command API would
+      // otherwise hide a fictitious admission from the trace comparison.
+      const id = command.scope.participantId
+      const previous = sequences.get(id)
+      if (previous === undefined || e.request.sequence !== previous + 1) divergent('admissions')
+      sequences.set(id, e.request.sequence)
     }
   }
 }
