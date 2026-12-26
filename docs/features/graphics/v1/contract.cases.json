@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "output": [1392, 600],
+  "resolutions": [
+    {
+      "scale": [1, 1],
+      "render": [1392, 600],
+      "colorBytes": 6681600
+    },
+    {
+      "scale": [2, 3],
+      "render": [928, 400],
+      "colorBytes": 2969600
+    }
+  ],
+  "writers": ["geometry.draw", "terrain.draw", "test.hit"],
+  "depth": {
+    "nearM": 0.04,
+    "rayLengthM": 5,
+    "forwardDot": 0.8,
+    "meshForwardM": 4.5,
+    "expected": 0.01,
+    "winner": "hit"
+  },
+  "ground": {
+    "centersM": [0, -190, 500, 1000, 2800],
+    "spacingM": 0.125,
+    "halfWidthInSteps": 4,
+    "offsetM": [0.03125, 0.0625],
+    "heightM": 1.125,
+    "epsilonM": 0.000001
+  },
+  "history": [
+    {
+      "from": 44.99,
+      "to": 45,
+      "reason": "cameraCut",
+      "expected": "reset"
+    },
+    {
+      "from": 107.99,
+      "to": 108,
+      "reason": "continuous",
+      "expected": "keep"
+    },
+    {
+      "from": 119.99,
+      "to": 120,
+      "reason": "handoff",
+      "expected": "keep"
+    },
+    {
+      "from": 120,
+      "to": 41.5,
+      "reason": "continuous",
+      "expected": "reset"
+    },
+    {
+      "from": 41.5,
+      "to": 41.7,
+      "reason": "seek",
+      "expected": "reset"
+    },
+    {
+      "from": 41.5,
+      "to": 41.7,
+      "reason": "continuous",
+      "expected": "keep"
+    },
+    {
+      "from": 41.5,
+      "to": 41.7,
+      "reason": "scaleOnly",
+      "expected": "revalidate"
+    },
+    {
+      "from": 41.5,
+      "to": 41.7,
+      "reason": "worldReplaced",
+      "expected": "reset"
+    }
+  ],
+  "motion": {
+    "current": [0.4, 0.25],
+    "previous": [0.375, 0.3],
+    "expected": [0.025, -0.05]
+  },
+  "shadow": {
+    "consumers": ["lighting.direct", "volume.march", "atmosphere.aerial"],
+    "unoccluded": 100,
+    "visibility": 0.5,
+    "contact": 0.8,
+    "transmission": [1, 0.25],
+    "surfaceDirect": [40, 10],
+    "fogDirect": [50, 12.5]
+  },
+  "resize": {
+    "output": [1393, 601],
+    "sequence": [
+      { "scale": [1, 1], "render": [1393, 601], "cut": true, "history": 0 },
+      { "scale": [1, 1], "render": [1393, 601], "cut": false, "history": 1 },
+      { "scale": [2, 3], "render": [929, 401], "cut": false, "history": 1 },
+      { "scale": [2, 3], "render": [929, 401], "cut": true, "history": 0 },
+      { "scale": [2, 3], "render": [929, 401], "cut": false, "history": 1 }
+    ]
+  },
+  "lightCadence": {
+    "fps": 24,
+    "partsPerFrame": 6,
+    "frames": 32
+  }
+}
