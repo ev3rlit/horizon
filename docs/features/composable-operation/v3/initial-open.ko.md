@@ -1,28 +1,28 @@
 # M8 · 변경 표의 첫 집계 비용 줄이기
 
-**설계안** · 기준 `c1d4d038` · [기준 측정과 재현](initial-open-baseline.ko.md) · [단계별 계획](development.ko.md) · [M0–M7 구현 결과](progress.ko.md)
+**M8 설계** · 기준 `c1d4d038` · [구현 결과와 채택 판정](m8-results.ko.md) · [기준 측정과 재현](initial-open-baseline.ko.md) · [단계별 계획](development.ko.md) · [M0–M7 구현 결과](progress.ko.md)
 
-## 결정할 사항
+## 설계 목표
 
-**세션을 열 때 첫 결과와 변경 처리에 필요한 상태를 함께 완성한다.** 첫 구현은 전체 집계에서 쓰지 않는 행 순위 트리를 제거한다. 다음으로 행마다 만드는 임시 값과 중복된 초기 변경 목록을 줄인다. 공개 API와 저장 문서, `session.mode`, 조회와 갱신 시점은 유지한다. 아래 변경은 아직 실행기에 적용하지 않았다.
+**세션을 열 때 첫 결과와 변경 처리에 필요한 상태를 함께 완성한다.** 첫 구현은 전체 집계에서 쓰지 않는 행 순위 트리를 제거한다. 다음으로 행마다 만드는 임시 값과 중복된 초기 변경 목록을 줄인다. 공개 API와 저장 문서, `session.mode`, 조회와 갱신 시점은 유지한다. 아래 수치는 설계를 시작할 때의 측정값이다. 구현 후 같은 조건에서 교차 측정한 결과는 [M8 실행 기록](m8-results.ko.md)에 있다.
 
 함대 화면이 열리면 생존 수·총 체력·최대 체력을 즉시 보여야 한다. 화면이 처음 값을 읽기 전에 함선이 침몰해도 다음 읽기는 새 값을 반환해야 한다. 창고 대시보드도 재고 품목 수·총 수량·최댓값에 같은 계약을 쓴다. 어느 쪽도 초기 결과를 만들기 위해 게임 월드나 다음 프레임을 기다리지 않는다.
 
 | 구간 | 2만 행 중앙값 | 설계에 반영할 점 |
 | --- | ---: | --- |
 | 통합을 끈 세 지표의 첫 `open` | 30.33ms | 비교용 전체 계산이다. 이후 매 변경마다 다시 계산한다 |
-| 현재 증분 경로의 첫 `open` | 55.56ms | 첫 변경 전부터 비용이 크다 |
+| 최적화 전 증분 경로의 첫 `open` | 55.56ms | 첫 변경 전부터 비용이 크다 |
 | 열린 증분 세션의 첫 `read` | 0.034ms | 읽기 자체의 비용은 작다 |
 | 같은 계획·표로 새 증분 세션 열기 | 34.09–35.06ms | 계획 재사용 후에도 세션마다 인덱스를 만든다 |
 
 새 프로세스 20개씩 측정한 첫 열기와 반복 개설 4회의 중앙값 범위를 구분했다. 별도 계측에서 **행별 기여분 생성 18.79ms, 인덱스 반영 13.65ms, 검증 11.67ms, 초기 변경 목록 두 번 생성 6.87ms**였다. 구간에는 할당과 GC가 포함된다. 각 수치는 후보 구간의 비용이며 절감 가능한 시간은 실험으로 확인한다.
 
-## 현재 어디에서 비용이 생기는가
+## 최적화 전의 비용과 구현 위치
 
-1. [계획의 적격성 검사](../../../../packages/engine/src/operation/plan.ts#L210)는 필요한 입력 슬롯의 인덱스 계산식을 연결하고 성공한 결과를 계획에서 재사용한다. `explain()`도 이 과정을 거칠 수 있다. 계획에는 특정 표의 값이나 구독을 보관하지 않는다.
-2. [세션](../../../../packages/engine/src/operation/session.ts#L203)은 검증 참여자와 [집계 참여자](../../../../packages/engine/src/composition/materialized.ts#L235)를 순서대로 연결한다. [표의 초기 연결](../../../../packages/engine/src/composition/change-set.ts#L140)은 그때마다 모든 행의 `{ id, after, fields }`를 만든다. 한 세션에서 행 스키마를 두 번 검사한다는 뜻은 아니다. [검증](../../../../packages/engine/src/operation/session.ts#L124)은 행 객체별로 결과를 기억한다.
-3. [행별 계산](../../../../packages/engine/src/composition/materialized.ts#L197)은 한 행을 길이 1의 배열로 전달하고, 필터를 통과한 각 항목을 그룹 키·순위·지표 값으로 바꾼다. 전체 집계도 매번 빈 키를 만들고 문자열로 변환한다.
-4. [기여분 반영](../../../../packages/engine/src/composition/materialized.ts#L277)은 그룹 구성원의 순위와 각 지표를 갱신한다. [그룹 위치](../../../../packages/engine/src/composition/materialized.ts#L316)는 전체 집계에서 항상 `[0, 0]`이고 [읽기](../../../../packages/engine/src/composition/materialized.ts#L363)는 고정된 한 그룹을 직접 참조한다.
+1. [계획의 적격성 검사](../../../../packages/engine/src/operation/plan.ts#L230)는 필요한 입력 슬롯의 인덱스 계산식을 연결하고 성공한 결과를 계획에서 재사용한다. `explain()`도 이 과정을 거칠 수 있다. 계획에는 특정 표의 값이나 구독을 보관하지 않는다.
+2. [세션](../../../../packages/engine/src/operation/session.ts#L213)은 검증 참여자와 [집계 참여자](../../../../packages/engine/src/composition/materialized.ts#L317)를 순서대로 연결한다. [표의 초기 연결](../../../../packages/engine/src/composition/change-set.ts#L161)에서 최적화 전에는 참여자마다 모든 행의 `{ id, after, fields }`를 만들었다. 지금은 조건을 만족하면 두 참여자가 초기 목록을 한 번만 만든다. [검증](../../../../packages/engine/src/operation/session.ts#L132)은 행 객체별로 결과를 기억한다.
+3. [행별 계산](../../../../packages/engine/src/composition/materialized.ts#L239)은 기존에 한 행을 길이 1의 배열로 전달하고, 통과한 각 항목을 그룹 키·순위·지표 값으로 바꿨다. M8.2에서 전체 집계의 빈 그룹 키를 재사용하고, 검증한 숫자 집계에는 행을 직접 전달한다.
+4. [기여분 반영](../../../../packages/engine/src/composition/materialized.ts#L373)은 기존에 그룹 구성원의 순위와 각 지표를 갱신했다. 전체 집계는 [그룹 위치](../../../../packages/engine/src/composition/materialized.ts#L417)의 순위가 항상 `[0, 0]`이고 [읽기](../../../../packages/engine/src/composition/materialized.ts#L470)에서 한 그룹을 직접 참조한다. 따라서 M8에서는 전체 집계의 구성원 순위와 결과 위치 갱신을 생략한다.
 
 ## 구현 순서
 
@@ -36,7 +36,7 @@
 
 ### M8.1 · 전체 집계에서 구성원 순위 생략
 
-가장 먼저 검증할 변경은 [`apply`](../../../../packages/engine/src/composition/materialized.ts#L277)의 `group.members` 갱신 조건 하나다.
+가장 먼저 검증할 변경은 [`apply`](../../../../packages/engine/src/composition/materialized.ts#L373)의 `group.members` 갱신 조건 하나다.
 
 ```text
 whole = node.group === null
@@ -51,7 +51,7 @@ if !whole
 
 ### M8.2 · 행별 그룹 키와 임시 객체 생성 줄이기
 
-1. `whole`에서 내부 그룹 토큰 `'[]'`과 불변 빈 키를 재사용한다. [기여분 계산식](../../../../packages/engine/src/composition/materialized.ts#L183)에서도 사용하지 않을 빈 키 레코드 생성을 제거한다. 추가 연산의 종류와 관계없이 동일한 조건을 사용한다.
+1. `whole`에서 내부 그룹 토큰 `'[]'`과 불변 빈 키를 재사용한다. [기여분 계산식](../../../../packages/engine/src/composition/materialized.ts#L223)에서도 사용하지 않을 빈 키 레코드 생성을 제거한다. 추가 연산의 종류와 관계없이 동일한 조건을 사용한다.
 2. 첫 변경의 효과를 측정한 뒤에도 투영 비용이 크면 입력 한 행에서 기여분이 0개 또는 1개인 전체 집계만 별도 비교한다. 직접 입력에 필터가 없거나 필수 숫자 열만 비교하는 경우로 한정한다. 지표는 `count/sum/min/max/avg`다. [기존 레코드 실행기](../../../../packages/engine/src/composition/record-plan.ts)에서 행 바인딩과 지표 평가를 연결해 한 행짜리 입력 배열과 중간 레코드 생성을 줄인다. 계산식을 별도 언어로 다시 해석하지 않는다.
 3. `flatMap`, 순서가 필요한 지표, 임의 호출, 계산 열, 단위 값, 복수 그룹은 2번의 대상에서 제외한다. 같은 입력의 여러 지표도 원래 순서로 검사한다. [정확한 누적과 반올림](../../../../packages/engine/src/composition/aggregate-sum.ts), 비유한 결과의 거부, 원본 식의 오류 복원을 유지한다.
 
@@ -78,13 +78,13 @@ if !whole
 
 | 검증 대상 | 반드시 일치할 결과 |
 | --- | --- |
-| [독립 지표와 명시적 집계](../../../../tests/operation-multi.test.ts) | 0·1·1천·2만·10만 행, 필터 통과율 0·10·90·100%, 고유 값과 동점 집중. 빈 집계와 산술 범위 초과 시 원래 필드·행 위치 유지 |
+| [독립 지표와 명시적 집계](../../../../tests/operation-multi.test.ts) · [규모별 검사](../../../../tests/operation-opening-matrix.test.ts) | 0·1·1천·2만·10만 행, 필터 통과율 0·10·90·100%, 고유 값과 동점 집중. 빈 집계와 산술 범위 초과 시 원래 필드·행 위치 유지 |
 | [창고](../../../../tests/operation-multi-edits.test.ts)와 [Saltwake](../../../../examples/saltwake/operation.test.ts) | 시드 73으로 각 150회 이상 변경. 첫 읽기 전 변경, 삭제·재삽입, 무관한 열, 다른 참여자의 거부를 포함해 매 확정 결과와 알림 이력 비교 |
 | [그룹과 순서](../../../../tests/composition-change-set.test.ts) | 첫 구성원 삭제 후 그룹 순서, `distinct` 대표 변경, `flatMap` 한 행의 여러 기여, 동점과 부호 있는 0 보존 |
 | [세션 격리](../../../../tests/operation-execution.test.ts) | 같은 계획과 같은 표의 두 세션, 서로 다른 월드, 구독자 예외·재진입·해제, 열기 실패 후 재시도. 한 세션 해제 후 다른 세션 정상 작동 |
-| 실패와 수명 | 앞 행 계산 실패와 뒷행 검증 실패가 공존하는 입력, 변환된 열, 숨긴 열, 구독 전 표 해제. 실패한 열기에 남은 참여자 0명과 기존 오류 우선순위 확인 |
+| [실패](../../../../tests/operation-opening.test.ts)와 [수명](../../../../tests/operation-opening-lifetime.mjs) | 앞 행 계산 실패와 뒷행 검증 실패가 공존하는 입력, 변환된 열, 숨긴 열, 구독 전 표 해제. 실패한 열기에 남은 참여자 0명과 기존 오류 우선순위 확인 |
 
-**채택 기준 제안**은 다음과 같다. 수치는 구현 후 판정할 목표다.
+**채택 기준**은 다음과 같다. 최초 설계에서 정한 수치와 [실측 판정](m8-results.ko.md)을 구분한다.
 
 - `c1d4d038`의 증분 경로와 후보를 같은 입력·기기에서 교차 실행한다. 새 프로세스 첫 열기는 조건별 최소 20개로 탐색하고 최종 p95 판정은 100개 이상으로 한다. 반복 개설은 예열 20회, 측정 60회, 정·역방향 각 2회다. 계산 전 `explain()` 호출은 별도 조건으로 분리한다.
 - 2만 행과 10만 행에서 첫 `open` 중앙값을 각각 20% 이상 줄이는 것이 전체 단계의 목표다. 이번 2만 행 기준으로 약 44.5ms다. 개별 규칙은 두 크기에서 개선 방향이 반복되고 조합 후에도 이득이 남을 때만 켠다.

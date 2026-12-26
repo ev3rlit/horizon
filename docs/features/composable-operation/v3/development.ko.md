@@ -4,7 +4,7 @@
 
 ## 배포 단위
 
-첫 배포의 사용자는 기존 함대 질의에서 표시할 열을 고르고 생존 여부를 판정한다. AI와 HUD가 따로 작성한 건수·합계·최댓값이 같은 입력을 읽으면 한 묶음으로 갱신한다. 다음 배포에서 목록 변환과 키 기반 조회를 확장한다. 단계 번호는 이 문서 안에서만 쓴다. M0부터 M7까지의 [구현 기록](progress.ko.md)과 [측정 결과](measurements.ko.md)를 함께 읽는다.
+첫 배포의 사용자는 기존 함대 질의에서 표시할 열을 고르고 생존 여부를 판정한다. AI와 HUD가 따로 작성한 건수·합계·최댓값이 같은 입력을 읽으면 한 묶음으로 갱신한다. 다음 배포에서 목록 변환과 키 기반 조회를 확장한다. 단계 번호는 이 문서 안에서만 쓴다. M0부터 M8.4까지의 [구현 기록](progress.ko.md)과 [M6 측정](measurements.ko.md), [최초 실행 실험](m8-results.ko.md)을 함께 읽는다.
 
 | 단계 | 선행 | 산출물 | 완료 증거 |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@
 | M5 | M0·M1 | `keyBy`와 동적 키 구성 방식 결정 | 조회·충돌·저장 호환성·실패 경로 검사 |
 | M6 | M2–M5 중 채택한 연산 | 반복 순회와 중간값 최적화 | 규칙별 전환 비교, 오류·알림 불변성 |
 | M7 | 배포 대상 단계 | 적용 범위, 사용 예와 실측 보고서 | 두 도메인, 두 월드, 설치한 패키지에서 검증 |
-| M8 설계 | M7 | [최초 실행 비용 최적화](initial-open.ko.md) | [개설 비용 분해](initial-open-baseline.ko.md) 완료. 실행기 변경과 채택 검증은 후속 작업 |
+| M8.0–M8.4 | M7 | [최초 실행 비용 최적화](initial-open.ko.md) | [기준 측정](initial-open-baseline.ko.md) · [단계별 구현과 성능 판정](m8-results.ko.md) |
 
 M0–M2가 첫 배포 단위다. M3·M4는 각각 준비되면 적용한다. M5의 저장 형식이 미정이면 해당 기능만 보류한다. M6의 후보는 측정 기준을 통과한 것만 켠다. M7의 공통 검사는 각 배포 전에 반복한다. 각 단계의 계약 테스트, 구현, 기록을 함께 검토할 수 있게 커밋한다.
 
@@ -126,6 +126,7 @@ node --import tsx packages/cli/src/main.ts get api --module operation
 node --import tsx packages/cli/src/main.ts describe api collection.project,collection.every,collection.partition
 node --import tsx packages/cli/src/main.ts describe api collection.chunk,collection.zip,collection.keyBy,collection.fromEntries
 node --import tsx packages/cli/src/main.ts describe api collection.union,collection.intersection,collection.difference
+node --expose-gc tests/operation-opening-lifetime.mjs
 npm run check:public-api
 npm run build
 npm test

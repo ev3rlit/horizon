@@ -1,8 +1,8 @@
 # M8 기준 실험 · 첫 세션과 반복 개설
 
-[설계안](initial-open.ko.md) · [기존 실행 전략 실험](measurements.ko.md) · [M2 집계 계약](../../../../tests/operation-multi.test.ts)
+[설계](initial-open.ko.md) · [M8 전후 비교](m8-results.ko.md) · [기존 실행 전략 실험](measurements.ko.md) · [M2 집계 계약](../../../../tests/operation-multi.test.ts)
 
-2026-12-26 · `feat/collections-v3`의 `c1d4d038` · Apple M1 Max · Node v24.18.0. **최적화 전 기준선**을 측정했다. 아직 M8 후보를 적용한 결과는 없다.
+2026-12-26 · `feat/collections-v3`의 `c1d4d038` · Apple M1 Max · Node v24.18.0. **최적화 전 기준선**을 측정했다. 이 문서의 계측 코드는 당시 빌드에 맞춘 것이다. 현재 코드와의 비교에는 [공통 측정 도구](../../../../tests/operation-open-bench.mjs)를 사용한다.
 
 ## 첫 실행에서 무엇을 기다리는가
 
@@ -55,7 +55,7 @@
 
 워크트리 루트에서 Node 24.18.0과 Python 3을 사용한다. `npm run build:core`로 해당 커밋의 배포용 JS를 만든 뒤 아래 블록을 Bash에서 실행한다. 첫 개설은 `중앙값/p95`, 반복 개설은 `중앙값 최솟값/최댓값`과 `p95 최솟값/최댓값` 순서로 출력한다. JSONL 파일에는 프로세스별 수치가 남는다. RSS는 프로세스 최고치이며 인덱스 보유량을 뜻하지 않는다.
 
-계측은 해당 빌드에서 [표의 연결](../../../../packages/engine/src/composition/change-set.ts#L140)과 [집계 준비·설치](../../../../packages/engine/src/composition/materialized.ts#L260) 경계에만 시간을 기록한다. `trace` 프로세스 안에서만 로딩 중인 모듈에 표시를 삽입한다. 소스와 빌드 파일은 변경하지 않는다. 빌드 모양이 달라지면 각 위치를 한 번만 찾았는지와 전체 표시 아홉 개를 검사하다가 멈춘다. M8 구현 후에는 바뀐 경계에 맞춰 계측을 갱신하고, 채택 여부는 계측을 끈 실행으로 판정한다.
+계측은 해당 빌드에서 [표의 연결](../../../../packages/engine/src/composition/change-set.ts#L161)과 [집계 준비·설치](../../../../packages/engine/src/composition/materialized.ts#L317) 경계에만 시간을 기록한다. `trace` 프로세스 안에서만 로딩 중인 모듈에 표시를 삽입한다. 소스와 빌드 파일은 변경하지 않는다. 빌드 모양이 달라지면 각 위치를 한 번만 찾았는지와 전체 표시 아홉 개를 검사하다가 멈춘다. 두 빌드의 바뀐 경계를 함께 확인하는 실험은 [M8 실행 기록](m8-results.ko.md)의 `trace` 모드에 있다. 채택 여부는 계측을 끈 실행으로 판정한다.
 
 ```bash
 set -e
