@@ -1,17 +1,51 @@
 # Networking, World Hosting & Dedicated Server 진행 기록
 
-**현재 H2-04 Persistent · 마감과 예산 경계 수정, 반복 대조 및 전후 측정 통과 · 2026-12-27**
+**현재 H2-05 Ultra · H2-A~E 독립 교차 검증과 H0·H1 회귀 통과 · 2026-12-27**
 
-**다음 작업은 [H2-05 Ultra](prompt.ko.md#h2-05-ultra)다.** [측정과 재현](h2-measurements.ko.md) · [H2 완료 시험](development.ko.md#h2) · [공통 지침](prompt.ko.md#common)
+**다음 작업은 [H3-01 Ultra](prompt.ko.md#h3-01-ultra)다.** [교차 검증 결과](h2-verification.ko.md) · [저장 경계](h2-verification.ko.md#storage) · [공통 지침](prompt.ko.md#common)
 
 ```text
-docs/features/world-hosting/prompt.ko.md의 공통 지침과 H2-05 Ultra 작업을 수행해 주세요.
-H2-A~E를 독립적으로 검증해 주세요. 마감 시각은 스케줄러 구현을 재사용하지 말고 기준점과 주기에서 직접 계산해 주세요.
-241,667 µs의 거절과 250,000 µs의 허용, 두 방 각 12스텝, 작업 12·6·1회와 확정 시각 12개를 확인해 주세요.
-중간 실패·재개·완료 요청 재전달·늦은 새 입력에서 외부 결과가 늘지 않는지 확인하고 H3의 저장 경계와 H6에서 사용할 수동 기준 기록을 남겨 주세요.
+docs/features/world-hosting/prompt.ko.md의 공통 지침과 H3-01 Ultra 작업을 수행해 주세요.
+기존 Room의 조건부 쓰기·출력 대기열, WorldRuntime 저장·분기, Execution 저장과 복원 제약을 나눠 조사해 주세요.
+실험 ③·④·⑤에서 잔액은 같지만 원래 영수증을 잃는 경우, 복원은 되지만 자동 진행은 거절되는 경우, 출력 뒤 실패하는 경우를 재현해 주세요.
+예약·소비 위치·외부 지급 중 각 저장본에 남는 정보와 지원하지 않는 게임 조합을 표로 만들어 주세요.
 ```
 
-H0-A~D·H1-A~D는 통과했다. H2-A~E는 이번 반복 실험 범위에서 통과했고 독립적인 최종 판정은 H2-05에 남는다. 독립된 학습 경로 **H6은 미착수**다. 시뮬레이션 P0의 준비 여부는 별도로 확인한다.
+**H6은 미착수**다. [시드 71 수동 기준 기록](h2-verification.ko.md#manual)을 준비했다. P0의 아레나·평가와 Python gRPC 연동은 별도 검증이 필요하다.
+
+## H2-05 Ultra
+
+**100 ms를 한 번 공급하면 두 방 각각 12스텝이고, 별도 Execution 방은 12개 시각에 19개 작업을 확정한다.** 응답 재전달·예산 재개·늦은 새 입력에서 이미 발생한 외부 결과가 늘지 않았다. 수신 순서가 뒤집힌 주문, 진행 중인 무행동 결정, 중복 접수 기록과 긴 기록 재생의 오류를 수정하고 [최초 반례](h2-verification.ko.md#regressions)를 다시 실행했다.
+
+분리된 HEAD `806b7c679f41136a3d1a992438ca3d3f4a082048`에서 시작했다. 추적 변경 12개, 미추적 28개, 스테이징 0개였다. 기존 Execution 소스·연결·시험, 빌드 설정과 미커밋 기획·규칙 문서 등 40개는 커밋에서 제외하고 작업 전후의 경로와 내용을 대조했다. Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15, macOS 26.2 arm64에서 검증했다. [고정 주기 계약](h2-contract.ko.md)과 [Execution 계약](h2-execution-contract.ko.md)에 따라 각 경로에 별도 소유자를 두고, 마감은 기준점과 주기의 정수 비율로 독립 계산했다.
+
+### H2-05 담당 경로와 판정
+
+| ID | 커밋과 근거 | 비교 결과 | 판정 |
+| --- | --- | --- | --- |
+| H2-A | `01a86d6b` [두 상점](../../../tests/world-hosting-shop-acceptance.test.ts) · `c3b8d3eb` [수신·전달 순서](../../../tests/world-hosting-ingress-order.test.ts) | 100 ms 한 번은 각 12스텝, 중복 지급은 24스텝이다. 99,999·100,000 µs의 주문은 12·13번에 소비했다. 같은 시각에 받은 주문도 수신 순서대로 판정한다. | 통과 |
+| H2-B | `b7faae0e` [발사 마감](../../../tests/world-hosting-combat-acceptance.test.ts) | 241,667 µs 거절, 250,000 µs 허용이다. 258,333 µs의 에너지 1·목표 체력 0이 직접 실행과 v1에 일치한다. | 통과 |
+| H2-C | `b13ba4c2` [재생 사전 검사](../../../tests/world-hosting-replay-boundary.test.ts) · `1b57d52b` [공동 결정](../../../tests/world-hosting-manual-reference.test.ts) | 누락과 권한 오류에서 진행 0, 지연·중복 누름의 추가 피해 0이다. 양쪽 입력의 행 순서를 바꿔도 48스텝의 상태와 사건이 같았다. | 통과 |
+| H2-D | `cb8258cf` [실제 구독과 응답 비교](../../../tests/world-hosting-execution-acceptance.test.ts) | 120·60·10 Hz 작업은 12·6·1회다. 확정·점수는 각 12건, 완료 원문 재전달 뒤 추가 통지 0건이다. | 현재 워크트리 통과 |
+| H2-E | `cb8258cf` [실패 위치별 검사](../../../tests/world-hosting-execution-acceptance.test.ts) · [두 방의 외부 발행](h2-verification.ko.md#subscribe) | A는 8,333 µs까지 성공하고 16,667 µs에 실패했다. 누적 점수는 A 1 → 1건, B 12 → 24건이다. 세 작업이 겹친 100 ms의 한 작업만 실패시켜도 직전 11건까지만 보존했다. | 현재 워크트리 통과 |
+
+[입력 처리](../../../packages/engine/src/hosting/play.ts)와 [수동 기록](../../../packages/engine/src/hosting/manual.ts)의 수정은 통합 담당자가 맡았다. 상점과 Execution은 각각 별도 담당자가 검증했다. 지연 전달과 재생을 독립 검토한 담당자가 수정 뒤 네 반례를 다시 확인했다. 원래 요청·응답과 출력의 비교에는 실제 연결에서 발급받은 주소를 사용했다. [수동 기준 JSON](../../../tests/world-hosting/h2-manual.json)은 주소를 제외한 재사용 입력·공개 관측·판정·사건이다.
+
+### H2-05 실행 기록
+
+저장소 루트에서 실행했다. 아래에 별도로 명시한 실패 외에는 종료 코드 0이다. [실행 명령과 기존 대조군](h2-verification.ko.md#reproduce)을 함께 확인한다.
+
+| 실행 범위와 명령 | 관측 결과 |
+| --- | --- |
+| `node --import tsx --test tests/world-hosting-ingress-order.test.ts` · `node --import tsx --test tests/world-hosting-replay-boundary.test.ts` | 각 수정 전 종료 코드 1로 각각 1·3개 실패, 수정 후 2·3개 통과. 이번에 추가한 시험은 총 15개이며 전체 호스팅 시험에 포함된다. |
+| `npm run test:network` · `npm run test:world-runtime` · `node --import tsx --test tests/execution-clock.test.ts tests/context-network.test.ts` | 47·111·27개 통과. 최초 네트워크 시험은 샌드박스의 루프백 수신 차단으로 종료 코드 1이었다. 수신을 허용한 환경에서 수정 전후 모두 통과했다. |
+| `npm run test:hosting` · `node --import tsx --test tests/composition-combat.test.ts` · `node --import tsx --test tests/composition-domain.test.ts` | 152·7·6개 통과. 앞 행을 합해 **350개 통과, 건너뜀 0개**다. |
+| `npm run test:hosting:lifetime` · `npm run test:hosting:consumer` · [이전 검증](h1-verification.ko.md#run)의 `bench.mjs --check`부터 `shop.mjs`까지 | 수명 12회 실패 0건, 별도 설치본 시험 13개 통과. H0·H1 정확성 검사 6개와 상점 예제 출력은 커밋 사본과 바이트 단위로 일치했다. |
+| `npm run check` · CLI 가이드와 API 목록·사용 예 · 변경 코드와 JSON의 `prettier --check` · `git diff --check` | 타입·사용 예·서식 검사 통과. 공개 함수 진입점 추가는 없다. |
+| `npm run check:public-api` | 현재 워크트리에서는 종료 코드 1이다. 미커밋 Execution 진입점 1개와 worlds 22개 등 기존 미분류 23개 진단이 작업 전후 동일했다. |
+| `git archive 1b57d52b` 사본에 기존 `node_modules` 연결 후 `npm --prefix packages/compose run prebuild`, 공개 API·타입·네트워크·월드·호스팅·수명·설치본 검사. 개별 시험은 `node --import tsx --test tests/context-network.test.ts tests/composition-domain.test.ts tests/composition-combat.test.ts` | 공개 진입점 94개와 타입 검사 통과. 네트워크 47·월드 101·호스팅 136·개별 18개로 총 302개 통과. 설치본은 별도 13개 통과. Execution 소스가 없어 호스팅 16개를 건너뛰었다. |
+
+H2는 메모리 호스팅까지만 확인했다. 브라우저 전송 경로는 변경하지 않았고 브라우저 시험은 실행하지 않았다. H3 저장·인수, H4 전용 서버, H5 상주 워커와 H6 Python 학습의 통과 판정은 남아 있다.
 
 ## H2-04 Persistent
 
@@ -220,10 +254,10 @@ H0-A~D·H1-A~D는 통과했다. H2-A~E는 이번 반복 실험 범위에서 통�
 
 | 커밋 | 담당 경로와 결과 |
 | --- | --- |
-| `e41dbeb0` · `2005fcaa` | [수명 실험](../../../tests/world-hosting/command-lifetime.mjs)과 [수신함 수정](../../../packages/engine/src/hosting/play.ts#L138). 참여 ID와 번호만 대기열에 남기고 원문은 이력에서 찾는다. |
+| `e41dbeb0` · `2005fcaa` | [수명 실험](../../../tests/world-hosting/command-lifetime.mjs)과 [수신함 수정](../../../packages/engine/src/hosting/play.ts#L145). 참여 ID와 번호만 대기열에 남기고 원문은 이력에서 찾는다. |
 | `ec3b1349` · `a10f4ea1` | [응답 유실·장애](../../../tests/world-hosting/command-replay.mjs)와 [보관·포화](../../../tests/world-hosting/command-history.mjs). 동일 원문과 새 번호를 비교하고 한도 앞뒤의 모든 미확정 번호를 확인했다. |
 | `4d53cded` · `001c16cb` | [직접 실행부터 관전·이력 교체까지](../../../tests/world-hosting/command-bench.mjs). 긴 표본을 보존하고 판정 후 재전송에 대해 GC 관찰을 분리했다. |
-| `b36834d6` · `3e88635a` | [동일 구매 반복](../../../tests/world-hosting/command-retry.mjs)과 [주소 비교 수정](../../../packages/engine/src/hosting/play.ts#L346). 제출 주소는 한 번, 조회 주소와 내부 원문 주소는 각각 검사한다. |
+| `b36834d6` · `3e88635a` | [동일 구매 반복](../../../tests/world-hosting/command-retry.mjs)과 [주소 비교 수정](../../../packages/engine/src/hosting/play.ts#L365). 제출 주소는 한 번, 조회 주소와 내부 원문 주소는 각각 검사한다. |
 | `7d6896b9` · `8a72925c` | [H1 원자료](../../measurements/world-hosting/h1.json)와 [재현 보고서](h1-measurements.ko.md). 응답·이력 기록, 비교 구현의 첫 실패, 수명 관찰값, 실행 순서별 시간과 분산을 보존했다. |
 
 ### H1-04 판정

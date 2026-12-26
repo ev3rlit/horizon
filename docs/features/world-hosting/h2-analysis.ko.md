@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | 경과 표본 | [시간 배분 직전](../../../packages/engine/src/worlds/scheduler.ts#L30) | 런타임 또는 스케줄러, 출처, 표본 순번, 한 번 지급한 경과량, 일시정지·재개 구간. 재생 때 벽시계를 다시 읽지 않는다. |
 | 접수와 마감 | [수신함 배정](../../../packages/engine/src/worlds/instance.ts#L180)과 [각 스텝의 소비 루프 직전](../../../packages/engine/src/worlds/instance.ts#L218) | 접수 당시 배정한 스텝과 순번을 유지한다. 방마다 실행할 스텝, 포함할 마지막 수신 순번과 실제 선택한 자리별 입력·대체 사유를 고정한다. 입력이 없는 구간도 남긴다. 현재 접수 행만으로는 묶음의 끝이나 누락을 알 수 없다. |
-| 입력 소비 | [게임의 현재 tick을 전달하는 지점](../../../packages/engine/src/worlds/capture.ts#L39)과 [권한 재검사·도메인 실행](../../../packages/engine/src/hosting/play.ts#L119) | 스텝 시작 `inputUs`, 실제 순서, 한 번 소비하는 누름과 유지하는 이동, 동시 후보의 공통 기준 상태를 구별한다. 적용·거절은 판정 후보이고 실행하지 않은 취소에는 소비 시각을 만들지 않는다. |
+| 입력 소비 | [게임의 현재 tick을 전달하는 지점](../../../packages/engine/src/worlds/capture.ts#L39)과 [권한 재검사·도메인 실행](../../../packages/engine/src/hosting/play.ts#L233) | 스텝 시작 `inputUs`, 실제 순서, 한 번 소비하는 누름과 유지하는 이동, 동시 후보의 공통 기준 상태를 구별한다. 적용·거절은 판정 후보이고 실행하지 않은 취소에는 소비 시각을 만들지 않는다. |
 | 확정과 공개 | [게임·배치·시계 후 확정](../../../packages/engine/src/worlds/instance.ts#L253) → [관전 표본](../../../packages/engine/src/worlds/capture.ts#L170) → 보류한 출력 전달 | 완료 스텝·`positionUs`, 최종 판정, 출력의 발생 시각과 전달 순서, 마지막 성공과 첫 실패를 기록한다. [관전자별 커서](../../../packages/engine/src/hosting/spectator.ts#L125)는 실제 조회 때 붙인다. 방의 확정 횟수, 소비 시각, 저장 버전과 분리한다. |
 | 다중 주기 요청 | [요청 수락](../../../packages/engine/src/execution/session.ts#L124)과 [시각별 통지](../../../packages/engine/src/execution/lane.ts#L455) | 소유 범위·세대·시계와 `seq`별 원문을 고정한다. `through`·입력·`cuts`와 재개 예산, 시각별 통지·대기 이유·실패를 구분한다. 완료 원문 재전달 때 통지가 비어도 최초 외부 응답을 찾을 수 있어야 한다. |
 
