@@ -1,9 +1,19 @@
-import { freeze, sameData } from '../declarations.js'
+import { checkTree, freeze, sameData } from '../declarations.js'
 import { id } from '../identifier.js'
 import { deny, publicOutcome, type Actions } from '../network/actions.js'
 import { asIssue, attempt, EngineFault, type Result } from '../result.js'
 import { bindWorldInputs } from '../worlds/capture.js'
-import type { WorldHandle } from '../worlds/instance.js'
+import { createBatch, outcome, type AppliedInput, type Timing } from './batch.js'
+import {
+  jointControl,
+  replaySteps,
+  type Admission,
+  type StepControl,
+  type InputRecord,
+  type StepRecord,
+} from './manual.js'
+import type { createTime } from './time.js'
+import type { WorldHandle, WorldOutput } from '../worlds/instance.js'
 import type { WorldRuntime } from '../worlds/runtime.js'
 import {
   readCommand,
@@ -23,12 +33,23 @@ type Participant = {
   seat: string
   peer: string
   epoch: number
+  lastStep: number
   retired: boolean
   disconnect?: () => void
 }
 
 type Slot = { participantId: string; sequence: number }
-type Exchange = (message: CommandRequest | CommandLookup) => CommandReply
+type Stamp = { step: number; receivedUs: number }
+export type TimedBinding = {
+  source: 'virtual' | 'realtime' | 'manual'
+  type: string
+  seed: number
+  timing: Timing
+  time?: ReturnType<typeof createTime>
+  step(): void
+  values(): number[]
+}
+type Exchange = (message: CommandRequest | CommandLookup, stamp?: Stamp) => CommandReply
 
 // A retained stale connection must release the ledger and host along with its writer.
 function connect(scope: CommandScope, epoch: number, exchange: Exchange) {
@@ -46,7 +67,14 @@ function connect(scope: CommandScope, epoch: number, exchange: Exchange) {
       send = undefined
     },
   }
-  return Object.freeze(connection)
+  return {
+    connection: Object.freeze(connection),
+    dispatch: (message: CommandRequest, stamp: Stamp) =>
+      attempt(() => {
+        if (!send) deny('hosting.stale')
+        return send(message, stamp)
+      }),
+  }
 }
 
 // Map only known runtime gate errors. Internal cause paths and handles stay on the host.
@@ -77,6 +105,7 @@ export function commandRoom<T>(
   actions: Actions,
   history: number,
   revokeView: (seat: string) => void,
+  timed?: TimedBinding,
 ) {
   // Only the public identity of this volatile run varies across restarts.
   // Neither a session name nor a participant ID grants access to the room.
@@ -86,58 +115,84 @@ export function commandRoom<T>(
   let next = 0
   let halted = false
   let draining = false
+  const admissions: Admission[] = []
+  const steps: StepRecord[] = []
+  const reserved = new Map<number, { channels: Set<string>; order: number }>()
+  let applied: AppliedInput[] = []
+  let throughOrder = 0
+  let replaying = false
+  let restoring = false
+  let replayEnd: number | undefined
+  const scheduled = new WeakMap<
+    CommandConnection,
+    (request: CommandRequest, stamp: Stamp) => Result<CommandReply>
+  >()
+  const resolve = timed && createBatch(timed.timing, actions, seats)
   const candidates: Array<{
-    ledger: CommandLedger
+    player: Participant
     sequence: number
-    finish: (point: CommandFinal['point']) => CommandFinal
+    finish?: (point: CommandFinal['point']) => CommandFinal
   }> = []
-  const binding = bindWorldInputs<T, Slot>(live, handle, {
-    consume({ participantId, sequence }, port, inputUs) {
-      // A forgotten occupant still consumes the FIFO slot. IDs are never reused,
-      // so even an undrained inbox need not keep the occupant or ledger alive.
-      const player = participants.get(participantId)
-      if (!player) return
-      const { ledger } = player
-      const {
-        request,
-        outcome: { step },
-      } = ledger.pending(sequence)
-      if (player.retired || seats.get(player.seat) !== player) {
-        candidates.push({
-          ledger,
-          sequence,
-          finish: (point) => ({
-            kind: 'final',
-            step,
-            point,
-            status: 'cancelled',
-            code: 'hosting.cancelled',
-          }),
-        })
-        return
-      }
-      // The linked grant is immutable. Check it again at the actual FIFO slot,
-      // then let the domain resolve defaults and contacts against live state.
-      const codes = actions.authorize(player.peer, request)
-      const domain = actions.connect?.(port)
-      if (!domain) deny('network.authority')
-      const result = domain.act(request.id, request.value)
-      if (!result.ok && (result.error.kind !== 'rejection' || result.error.context.committed === true))
-        throw new EngineFault(result.error)
-      const outcome = publicOutcome(result, codes)
-      candidates.push({
-        ledger,
-        sequence,
-        finish: (point) => {
-          const common = { kind: 'final' as const, step, inputUs, point }
-          return outcome.ok
-            ? { ...common, status: 'applied' }
-            : { ...common, status: 'rejected', code: outcome.error.code }
-        },
+  function select({ participantId, sequence }: Slot, inputUs: number) {
+    const player = participants.get(participantId)
+    if (!player) return
+    const {
+      request,
+      outcome: { step },
+    } = player.ledger.pending(sequence)
+    const candidate: (typeof candidates)[number] = { player, sequence }
+    candidates.push(candidate)
+    if (player.retired || seats.get(player.seat) !== player) {
+      candidate.finish = (point) => ({
+        kind: 'final',
+        step,
+        point,
+        status: 'cancelled',
+        code: 'hosting.cancelled',
       })
-    },
-    commit(point) {
-      for (const { ledger, sequence, finish } of candidates) ledger.finish(sequence, finish(point))
+      return
+    }
+    return {
+      player,
+      request,
+      finish(result: ReturnType<typeof publicOutcome>) {
+        candidate.finish = (point) => {
+          const common = { kind: 'final' as const, step, inputUs, point }
+          return result.ok
+            ? { ...common, status: 'applied' }
+            : { ...common, status: 'rejected', code: result.error.code }
+        }
+      },
+    }
+  }
+  const hooks = {
+    commit(point: CommandFinal['point'], outputs: readonly WorldOutput[]) {
+      const finals = candidates.map(({ player, sequence, finish }) => {
+        if (!finish) deny('hosting.unavailable')
+        const result = finish(point)
+        player.ledger.finish(sequence, result)
+        return { seat: player.seat, sequence, result }
+      })
+      if (timed) {
+        // Future reservations can be in this inbox while an older paid interval
+        // is catching up. Only advance the receipt boundary for the due step.
+        throughOrder = Math.max(throughOrder, reserved.get(point.steps)?.order ?? 0)
+        const decisionEnd = replayEnd ?? joint.boundary()
+        steps.push(
+          freeze({
+            ...point,
+            inputUs: position().positionUs,
+            throughOrder,
+            admissions: admissions.splice(0),
+            ...(decisionEnd !== undefined && { decisionEnd }),
+            applied,
+            finals,
+            outputs: outputs.map((m) => m.output),
+            values: timed.values(),
+          }),
+        )
+        reserved.delete(point.steps)
+      }
       candidates.length = 0
     },
     fail() {
@@ -145,17 +200,142 @@ export function commandRoom<T>(
       candidates.length = 0
       for (const player of participants.values()) player.ledger.halt()
     },
-  })
+  }
+  const binding = bindWorldInputs<T, Slot>(
+    live,
+    handle,
+    timed && resolve
+      ? {
+          ...hooks,
+          source: timed.source,
+          batch(slots, port, inputUs, step) {
+            const entries = slots.flatMap((slot) => select(slot, inputUs) ?? [])
+            applied = resolve(entries, port, inputUs, step, replayEnd ?? joint.boundary())
+          },
+        }
+      : {
+          ...hooks,
+          consume(slot, port, inputUs) {
+            const entry = select(slot, inputUs)
+            if (!entry) return
+            const { player, request } = entry
+            const codes = actions.authorize(player.peer, request)
+            const domain = actions.connect?.(port)
+            if (!domain) deny('network.authority')
+            entry.finish(outcome(domain.act(request.id, request.value), codes))
+          },
+        },
+  )
 
+  function position() {
+    const last = steps.at(-1)
+    return { steps: last?.steps ?? 0, positionUs: last?.positionUs ?? 0 }
+  }
   function current() {
+    timed?.time?.assertIdle()
     return gate(binding.check)
+  }
+
+  function keys(player: Participant, request: CommandRequest) {
+    const slot = timed?.timing.channel(request.id)
+    if (!slot) return []
+    return [player.seat + ':' + slot, ...(slot.startsWith('group:') ? ['action:' + request.id] : [])]
+  }
+  function submit(player: Participant, request: CommandRequest, stamp?: Stamp) {
+    const { ledger, scope } = player
+    const now = current()
+    if (halted) deny('hosting.halted')
+    // Duplicates must not depend on a later clock, pause or full queue.
+    const previous = ledger.lookup(request)
+    if (previous.kind === 'expired') deny('network.expired')
+    if (previous.kind !== 'notAccepted') return previous
+    const receipt = stamp ?? timed?.time?.stamp(address.roomId)
+    const step = receipt?.step ?? now.step
+    const slots = keys(player, request)
+    return ledger.submit(
+      request,
+      step,
+      () => {
+        actions.authorize(player.peer, request)
+        if (timed) {
+          timed.time?.check(address.roomId, step)
+          if (step < now.step || step < player.lastStep) deny('hosting.lateInput')
+          if (slots.some((key) => reserved.get(step)?.channels.has(key))) deny('hosting.conflict')
+        }
+      },
+      () => {
+        const result = gate(() =>
+          binding.enqueue({ participantId: scope.participantId, sequence: request.sequence }, step),
+        )
+        if (timed) {
+          const set = reserved.get(step)?.channels ?? new Set<string>()
+          for (const key of slots) set.add(key)
+          reserved.set(step, { channels: set, order: result.order })
+          player.lastStep = step
+          admissions.push({
+            kind: 'submit',
+            request,
+            step,
+            order: result.order,
+            receivedUs: receipt?.receivedUs ?? position().positionUs,
+          })
+        }
+        return result
+      },
+    )
+  }
+  const joint = jointControl({
+    check() {
+      current()
+      if (halted) deny('hosting.halted')
+      if (timed?.source !== 'manual' || replaying) deny('hosting.driver')
+    },
+    position,
+    span: timed?.timing.policy.decisionSteps ?? 1,
+    step: () => timed!.step(),
+    reserve(input) {
+      if (!timed) deny('hosting.driver')
+      const { remaining } = current()
+      const occupied = new Set<string>()
+      const channels = new Set<string>()
+      const pending: { player: Participant; command: CommandRequest }[] = []
+      for (const row of input.rows) {
+        const player = participants.get(row.participantId)
+        if (!player || player.retired) deny('hosting.authority')
+        if (occupied.has(player.seat)) deny('hosting.conflict')
+        occupied.add(player.seat)
+        const { acceptedThrough, finalizedThrough } = player.ledger.inspect()
+        if (acceptedThrough - finalizedThrough + row.actions.length > history) deny('hosting.capacity')
+        for (const [i, command] of row.actions.entries()) {
+          if (!sameData(command.scope, player.scope) || command.epoch !== player.epoch)
+            deny('hosting.stale')
+          if (command.sequence !== acceptedThrough + i + 1) deny('network.order')
+          actions.authorize(player.peer, command)
+          for (const key of keys(player, command)) {
+            if (channels.has(key)) deny('hosting.conflict')
+            channels.add(key)
+          }
+          pending.push({ player, command })
+        }
+      }
+      if (pending.length > remaining) deny('hosting.capacity')
+      if (occupied.size !== timed.timing.policy.seats.length) return false
+      // No callbacks or progress between the last check and the last append.
+      for (const { player, command } of pending) submit(player, command)
+      return true
+    },
+  })
+  function checkRoster() {
+    current()
+    if (joint.pending()) deny('hosting.busy')
+    if (replaying && !restoring) deny('hosting.driver')
   }
 
   function open(player: Participant) {
     const { scope, ledger } = player
     player.disconnect?.()
     const epoch = ++player.epoch
-    const connection = connect(scope, epoch, (message) => {
+    const { connection, dispatch } = connect(scope, epoch, (message, stamp) => {
       const request = message.kind === 'submit' ? message : message.request
       if (
         message.scope.participantId !== scope.participantId ||
@@ -169,20 +349,10 @@ export function commandRoom<T>(
         (message.kind === 'lookup' && !sameData(scope, request.scope))
       )
         deny('hosting.stale')
-      const { step } = current()
+      current()
       if (message.kind === 'submit' && player.retired) deny('hosting.authority')
-      const outcome =
-        message.kind === 'lookup'
-          ? ledger.lookup(request)
-          : ledger.submit(
-              request,
-              step,
-              () => actions.authorize(player.peer, request),
-              () =>
-                gate(() =>
-                  binding.enqueue({ participantId: scope.participantId, sequence: request.sequence }),
-                ),
-            )
+      if (message.kind === 'submit' && timed?.source === 'manual') deny('hosting.driver')
+      const outcome = message.kind === 'lookup' ? ledger.lookup(request) : submit(player, request, stamp)
       return freeze({
         version: 2 as const,
         scope,
@@ -192,6 +362,7 @@ export function commandRoom<T>(
         ...outcome,
       })
     })
+    if (timed?.time) scheduled.set(connection, dispatch)
     player.disconnect = connection.close
     return connection
   }
@@ -199,6 +370,7 @@ export function commandRoom<T>(
   function retire(seat: string) {
     const player = seats.get(seat)
     if (player) {
+      if (timed) admissions.push({ kind: 'leave', seat })
       player.retired = true
       player.disconnect?.()
       seats.delete(seat)
@@ -229,6 +401,8 @@ export function commandRoom<T>(
         current()
         if (halted) deny('hosting.halted')
         if (draining) deny('hosting.closed')
+        checkRoster()
+        if (timed && !timed.timing.policy.seats.includes(seat)) deny('hosting.authority')
         if (!id.safeParse(seat).success || !id.safeParse(peer).success) deny('hosting.authority')
         retire(seat)
         const participantId = session + '-' + ++next
@@ -238,9 +412,11 @@ export function commandRoom<T>(
           seat,
           peer,
           epoch: 0,
+          lastStep: 0,
           retired: false,
           ledger: new CommandLedger(history),
         }
+        if (timed) admissions.push({ kind: 'join', seat, peer, participantId })
         seats.set(seat, player)
         participants.set(participantId, player)
         return open(player)
@@ -253,17 +429,97 @@ export function commandRoom<T>(
         const player = participants.get(participantId)
         if (!player?.retired) deny('hosting.authority')
         player.disconnect?.()
+        if (timed) admissions.push({ kind: 'forget', participantId })
         participants.delete(participantId)
       }),
     drain: () =>
       attempt(() => {
         current()
+        checkRoster()
         draining = true
         for (const seat of seats.keys()) retire(seat)
       }),
   }
 
+  function record(): InputRecord {
+    if (!timed) deny('hosting.driver')
+    current()
+    return freeze({
+      version: 1 as const,
+      ...address,
+      session,
+      type: timed.type,
+      seed: timed.seed,
+      steps: steps.slice(),
+      pending: admissions.slice(),
+      halted,
+    })
+  }
+  function take<R>(result: Result<R>): R {
+    if (!result.ok) throw new EngineFault(result.error)
+    return result.value
+  }
+  const control: StepControl = {
+    receive: (connection, input) =>
+      attempt(() => {
+        current()
+        const dispatch = scheduled.get(connection)
+        if (!dispatch) deny('hosting.authority')
+        const message = readCommand(input)
+        if (message.kind !== 'submit') deny('schema.invalid')
+        if (!timed?.time) deny('hosting.driver')
+        if (
+          connection.scope.participantId === message.scope.participantId &&
+          (participants.get(connection.scope.participantId)?.ledger.inspect().acceptedThrough ?? 0) >=
+            message.sequence
+        )
+          return () => connection.exchange(message)
+        const stamp = timed.time.stamp(address.roomId)
+        return () => dispatch(message, stamp)
+      }),
+    decide: joint.decide,
+    resume: joint.resume,
+    record: () => attempt(record),
+    replay: (input) =>
+      attempt(() => {
+        current()
+        if (timed?.source !== 'manual' || replaying || next || steps.length || draining)
+          deny('hosting.driver')
+        checkTree(input)
+        if (input.version !== 1 || input.seed !== timed.seed || !Array.isArray(input.steps))
+          deny('hosting.invalid')
+        replaying = true
+        restoring = true
+        try {
+          replaySteps(structuredClone(input), {
+            join: (seat, peer) => take(commands.join(seat, peer)).scope.participantId,
+            leave: retire,
+            forget: (id) => {
+              take(commands.forget(id))
+            },
+            submit(entry, id) {
+              const player = participants.get(id)
+              if (!player || player.retired) deny('hosting.authority')
+              const original = readCommand(entry.request)
+              if (original.kind !== 'submit') deny('schema.invalid')
+              const request = freeze({ ...original, scope: player.scope, epoch: player.epoch })
+              submit(player, request, { step: entry.step, receivedUs: entry.receivedUs })
+            },
+            step(end) {
+              replayEnd = end
+              timed!.step()
+              return steps.at(-1)!
+            },
+          })
+        } finally {
+          restoring = false
+        }
+        return record()
+      }),
+  }
+
   return {
+    ...(timed && { control: Object.freeze(control) }),
     commands: Object.freeze(commands),
     authorizeView(seat: string, peer: string) {
       // audience.watch withdraws the previous view before binding its replacement.
@@ -276,13 +532,17 @@ export function commandRoom<T>(
       })
     },
     revoke(seat: string) {
-      current()
+      checkRoster()
       retire(seat)
     },
     end() {
       for (const player of participants.values()) player.disconnect?.()
       seats.clear()
       participants.clear()
+      timed = undefined
+      steps.length = 0
+      reserved.clear()
+      admissions.length = 0
       candidates.length = 0
     },
   }

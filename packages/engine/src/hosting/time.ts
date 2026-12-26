@@ -219,6 +219,9 @@ export function createTime<T>(
         const { steps, elapsed, policy } = active(roomId)
         if (step <= steps || deadline(step, policy.hz) <= elapsed) deny('hosting.lateInput')
       }),
+    assertIdle() {
+      if (busy) deny('hosting.busy')
+    },
     release(roomId: string) {
       if (busy) deny('hosting.busy')
       rooms.delete(roomId)

@@ -17,6 +17,16 @@ const room = z.strictObject({
   driver: z.strictObject({ kind: id, source: id }),
   publish: z.strictObject({ replication: id, after: id }),
   recovery: id,
+  timing: z
+    .strictObject({
+      seats: z.array(id).min(1),
+      levels: z
+        .array(z.strictObject({ action: id, neutral: z.number(), holdSteps: z.int().nonnegative() }))
+        .default([]),
+      simultaneous: z.array(z.strictObject({ actions: z.array(id).min(2), resolve: id })).default([]),
+      decisionSteps: z.int().min(1).max(1_000_000).default(1),
+    })
+    .optional(),
   commands: z
     .strictObject({
       version: z.literal(2),
@@ -113,7 +123,15 @@ export function assemble(rooms: RoomFragments) {
       rows.sort((a, b) => (a.source === b.source ? a.index - b.index : a.source < b.source ? -1 : 1))
     const paths = {} as Paths
     const input: Record<string, unknown> = { id }
-    for (const name of ['commands', 'driver', 'owner', 'publish', 'recovery', 'world'] as const) {
+    for (const name of [
+      'commands',
+      'driver',
+      'owner',
+      'publish',
+      'recovery',
+      'timing',
+      'world',
+    ] as const) {
       for (const { value, source, index } of rows) {
         if (value[name] === undefined) continue
         const at = [source, 'rooms', index, name]

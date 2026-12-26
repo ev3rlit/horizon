@@ -22,12 +22,28 @@ import { captureWorld, onScopeChange } from '../worlds/capture.js'
 import type { WorldHandle, WorldOutput } from '../worlds/instance.js'
 import { externalProcessor } from '../worlds/processors.js'
 import type { CommandHost } from './commands.js'
+import {
+  openGroup,
+  type GroupEntry,
+  type GroupOptions,
+  type HostingGroup,
+  type GroupBinding,
+} from './group.js'
 import { commandRoom } from './play.js'
 import type { RoomFragments } from './definition.js'
 import { linkHosting, type HostingReport, type LinkedRoom } from './link.js'
 import { audience, type Spectator } from './spectator.js'
 
 export { composeRooms, roomFragment, type RoomDeclaration, type RoomFragments } from './definition.js'
+export type { GroupEntry, GroupOptions, HostingGroup, TimedRoom, FundingRecord } from './group.js'
+export type { TimeSample, TimeReport } from './time.js'
+export type { InputRecord, StepRecord, StepControl, JointDecision, DecisionResult } from './manual.js'
+export {
+  openExecutionHost,
+  openExecutionGroup,
+  type ExecutionHost,
+  type ExecutionGroup,
+} from './execution.js'
 export type { HostingReport } from './link.js'
 export {
   spectatorView,
@@ -72,6 +88,8 @@ export type OpenOptions = {
 
 export interface HostingPlan {
   readonly report: readonly HostingReport[]
+  /** Reserve and start timed rooms together on a single private scheduler. */
+  openGroup(rooms: readonly GroupEntry[], options?: GroupOptions): Result<HostingGroup>
   /** Start a single manual world. Keep this result, including the session, on the trusted host. */
   open(type: string, roomId: string, options?: OpenOptions): Result<OwnedRoom>
   /** Borrow a running or paused world by its actual local handle without acquiring clock or close rights. */
@@ -118,6 +136,7 @@ function bind<T>(
   session: Session<T>,
   handle: WorldHandle,
   owned: boolean,
+  group?: GroupBinding,
 ): HostedRoom {
   const columns = [...linked.fields.values()]
   const { spec, paths, definition } = linked
@@ -148,12 +167,31 @@ function bind<T>(
   const address = { roomId, ownerTerm: lease.ownerTerm, generation: handle.generation }
   const seats = audience(address, columns, capture.read)
   const play = spec.commands
-    ? commandRoom(live, handle, address, linked.actions, spec.commands.history, seats.revoke)
+    ? commandRoom(
+        live,
+        handle,
+        address,
+        linked.actions,
+        spec.commands.history,
+        seats.revoke,
+        group && linked.timing
+          ? {
+              type: spec.id,
+              seed: group.seed,
+              source: definition.spec.clock.source,
+              timing: linked.timing,
+              time: group.time,
+              step: () => binding!.live.step(binding!.handle),
+              values: () =>
+                columns.map((column) => binding!.live.read(binding!.handle, column.field.signal)),
+            }
+          : undefined,
+      )
     : undefined
   owners.set(handle, paths.owner)
   let current = true
-  let ownsSession = owned
-  if (owned) {
+  let ownsSession = owned && !group
+  if (ownsSession) {
     onScopeChange(live, () => {
       ownsSession = false
       if (!current) binding = undefined
@@ -167,10 +205,13 @@ function bind<T>(
     if (!ownsSession) binding = undefined
     play?.end()
     seats.end(reason)
+    group?.release()
+    group = undefined
     lease.release()
   }
   return Object.freeze({
     ...(play && { commands: play.commands }),
+    ...(play?.control && { control: play.control }),
     watch(seat: string, peer: string) {
       if (current && play) {
         const allowed = play.authorizeView(seat, peer)
@@ -187,6 +228,7 @@ function bind<T>(
       attempt(() => {
         if (!binding) return
         const { live, handle, session } = binding
+        group?.time?.assertIdle()
         closing = true
         try {
           // A new sibling shares the session, but the original room still
@@ -217,6 +259,7 @@ export function compileHosting(
       const linked = linkHosting(rooms, project, replications)
       const plan: HostingPlan = {
         report: linked.report,
+        openGroup: (rooms, options = {}) => openGroup(linked, bind, rooms, options),
         open(type, roomId, options = {}) {
           return attempt(() => {
             const selected = linked.room(type)

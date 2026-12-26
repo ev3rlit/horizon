@@ -1,4 +1,5 @@
 import { freeze, sameData } from '../declarations.js'
+import { linkTiming } from './timing.js'
 import type { Actions } from '../network/actions.js'
 import type { Column } from '../network/index.js'
 import { bindNetwork, readNetwork } from '../network/link.js'
@@ -42,7 +43,16 @@ function describe(
   return freeze({
     ...spec,
     clock,
-    open: !hasRoutes && clock.source === 'manual',
+    ...(spec.timing && {
+      group: {
+        automatic: clock.source !== 'manual',
+        joint: clock.source === 'manual',
+        replay: true,
+        levels: spec.timing.levels.length,
+        simultaneous: spec.timing.simultaneous.length,
+      },
+    }),
+    open: !spec.timing && !hasRoutes && clock.source === 'manual',
     attach: !spec.commands,
     watch: true,
     writable: !!spec.commands,
@@ -61,6 +71,7 @@ export type LinkedRoom = RoomDefinition & {
   definition: LinkedWorld
   fields: ReadonlyMap<string, Column>
   actions: Actions
+  timing?: ReturnType<typeof linkTiming>
   report: HostingReport
 }
 
@@ -108,8 +119,15 @@ export function linkHosting(
         { required: clock.source },
       )
 
+    if (spec.timing) {
+      if (!spec.commands) rejectLink('unsupported', paths.timing!)
+      const execution = definition.spec.execution
+      if (clock.scale !== 1) rejectLink('unsupported', [...source, 'clock', 'scale'])
+      if (execution.catchUp !== 'carry' || execution.visibility !== 'always')
+        rejectLink('unsupported', [...source, 'execution'])
+    }
     if (spec.commands) {
-      if (clock.source !== 'manual')
+      if (!spec.timing && clock.source !== 'manual')
         rejectLink('unsupported', [...source, 'clock', 'source'], undefined, { supports: 'manual' })
       if (project.ir.routes.length) rejectLink('unsupported', ['project', 'routes'])
       // Processor readers can notify independently of the world's output buffer.
@@ -152,6 +170,9 @@ export function linkHosting(
         definition,
         fields: network.fields,
         actions: network.actions,
+        ...(spec.timing && {
+          timing: linkTiming(spec.timing, paths.timing!, definition.plan, network.ir),
+        }),
         report,
       }),
     )
