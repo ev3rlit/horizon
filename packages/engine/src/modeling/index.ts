@@ -23,6 +23,7 @@ export {
   modelSourceSchema,
   workshop,
   workshopV2,
+  workshopV3,
   type ModelSource,
   type ModelDefinitions,
   type ModelingPlan,
@@ -48,3 +49,7 @@ export { inspectModel } from './inspect.js'
 export * from './transfer.js'
 export * from './comparison.js'
 export * from './distribution.js'
+export * from './volume.js'
+export * from './deform.js'
+export * from './request.js'
+export * from './publication.js'

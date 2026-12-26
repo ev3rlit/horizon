@@ -22,6 +22,7 @@ export type Solid = Readonly<{
 export type SolidPart = Readonly<{
   id: string
   solid: Solid
+  deformation?: import('./deform.js').PartDeformation
   matrix: Affine
   color: string
   role?: string

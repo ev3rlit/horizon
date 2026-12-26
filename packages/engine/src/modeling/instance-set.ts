@@ -29,6 +29,7 @@ export function placePart(
     id,
     matrix: freeze(matrix),
     color: original.color,
+    ...(original.deformation && { deformation: original.deformation }),
     ...(original.role !== undefined && { role: original.role }),
     ...(placements && { placements: freeze(placements) }),
     get solid() {

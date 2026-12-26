@@ -1,3 +1,5 @@
+import * as volume from './volume.js'
+import * as deform from './deform.js'
 import { checkTree, freeze } from '../declarations.js'
 import { execute } from '../operation/index.js'
 import { attempt, type Result } from '../result.js'
@@ -28,6 +30,7 @@ export type EvaluatedModel = Readonly<{
   parts: readonly SolidPart[]
   selections: readonly Readonly<{ call: string; output: string; selection: FaceSelection }>[]
   values: Readonly<Record<string, number>>
+  volumeReports?: readonly volume.VolumeReport[]
 }>
 
 function basePart(id: string, size: XYZ, plan: ModelPlan): SolidPart {
@@ -61,7 +64,7 @@ function pinnedFaces(owner: SolidPart, keys: readonly ElementKey[]) {
 
 /** Evaluate a pinned plan with independent Operation sessions. Box placements share their
  * local topology and build it only when queried or materialized. */
-export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
+export function evaluateModel(plan: ModelingPlan, assets?: deform.ModelAssets): Result<EvaluatedModel> {
   return attempt(
     () => {
       const parts = new Map<string, SolidPart>()
@@ -78,7 +81,10 @@ export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
       const models = new Map<string, ModelPlan>()
       const values = new Map<string, number>()
       const selections: EvaluatedModel['selections'][number][] = []
-      const roles = plan.definitionVersion === 2
+      const roles = plan.definitionVersion !== undefined
+      const fields = new Map<string, volume.DistanceField>()
+      const grids = new Map<string, volume.SampledVolume>()
+      const volumeReports: volume.VolumeReport[] = []
       function selected(owner: SolidPart, ref: { from: string; output: string }) {
         const entry = selections.find((s) => s.call === ref.from && s.output === ref.output)
         if (!entry) fail('output', ['faces', 'output'])
@@ -96,6 +102,37 @@ export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
         located(path, () => {
           const { id } = step.options
           switch (step.use) {
+            case 'distance.sphere@1':
+              fields.set(id, volume.distanceSphere(step.options))
+              return
+            case 'distance.combine@1':
+              fields.set(
+                id,
+                volume.combineDistance(
+                  step.options,
+                  fields.get(step.options.left)!,
+                  fields.get(step.options.right)!,
+                ),
+              )
+              return
+            case 'volume.sample@1':
+              grids.set(id, volume.sampleVolume(step.options, fields.get(step.options.input)!))
+              return
+            case 'volume.surface@1': {
+              const surface = volume.extractVolumeSurface(step.options, grids.get(step.options.input)!)
+              parts.set(id, surface.part)
+              volumeReports.push(surface.report)
+              return
+            }
+            case 'part.asset@1':
+              parts.set(id, deform.assetPart(step.options, assets))
+              return
+            case 'part.sculpt@1':
+              parts.set(id, deform.sculptPart(parts.get(step.options.input)!, step.options))
+              return
+            case 'part.skin@1':
+              parts.set(id, deform.skinPart(parts.get(step.options.input)!, step.options, assets))
+              return
             case 'length.port@1': {
               const { sample, source } = step.options
               checkWithin(sample, source.range, ['sample'])
@@ -248,7 +285,13 @@ export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
         seen.add(part.id)
         return [part]
       })
-      return freeze({ plan, parts: outputs, selections, values: Object.fromEntries(values) })
+      return freeze({
+        plan,
+        parts: outputs,
+        selections,
+        values: Object.fromEntries(values),
+        ...(volumeReports.length && { volumeReports }),
+      })
     },
     'runtime',
     'model.evaluate',
@@ -260,9 +303,10 @@ export function openModelSource(
   input: unknown,
   definitions: ModelDefinitions = workshop,
   revision = 0,
+  assets?: deform.ModelAssets,
 ): Result<EvaluatedModel> {
   const result = compileModelSource(input, definitions, revision)
-  return result.ok ? evaluateModel(result.value) : result
+  return result.ok ? evaluateModel(result.value, assets) : result
 }
 
 export type ModelEdit = Readonly<{
@@ -278,6 +322,7 @@ export function editModelSource(
   current: EvaluatedModel,
   edit: ModelEdit,
   definitions: ModelDefinitions = workshop,
+  assets?: deform.ModelAssets,
 ): Result<EvaluatedModel> {
   return attempt(() => {
     checkTree(edit)
@@ -292,6 +337,6 @@ export function editModelSource(
     if (old && typeof old === 'object' && 'from' in old && typeof edit.value === 'number')
       fail('derived', path)
     Object.assign(options, { [edit.field]: edit.value })
-    return checked(openModelSource(next, definitions, plan.revision + 1))
+    return checked(openModelSource(next, definitions, plan.revision + 1, assets))
   })
 }
