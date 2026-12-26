@@ -1,7 +1,7 @@
 // P2 01 · Run the built CLI in an isolated local project. No live R1 is available to this process.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -129,6 +129,49 @@ function replay(peer, steps) {
   return call(['replay', 'network', '--actions', 'orders.json', '--peer', peer], shopDocument)
 }
 
+// A saved room has its own history. Confirm its original write without touching the approval host.
+function savedRoom() {
+  const room = ['room', 'market']
+  const initial = call(['create', ...room], shopDocument)
+  const { error, observed } = call([
+    'run',
+    ...room,
+    '--peer',
+    'Ada',
+    '--action',
+    'buy',
+    '--value',
+    '2',
+    '--lost-replies',
+    '3',
+    '--expected-revision',
+    initial.revision,
+  ])
+  assert.equal(error.code, 'network.unavailable')
+  const read = () => readFileSync(join(project, '.everlight.room.market.json'))
+  const stored = read()
+  const confirm = ['confirm', ...room, '--read-only', '--peer']
+  const sequence = String(observed.request.sequence)
+  const receipt = call([...confirm, 'Ada', '--sequence', sequence])
+  assert.deepEqual(call([...confirm, 'Ada'], observed.request), receipt)
+  const other = call([...confirm, 'Bo'], observed.request).error.code
+  const fields = (peer) => call(['inspect', ...room, '--peer', peer, '--read-only']).fields
+  const ada = fields('Ada')
+  const bo = fields('Bo')
+  const outbox = call(['get', 'outbox', 'market', '--read-only']).outputs
+  assert.deepEqual(read(), stored)
+  return {
+    outcome: observed.outcome,
+    deliveries: observed.deliveries,
+    room: observed.room,
+    receipt,
+    other,
+    ada,
+    bo,
+    hostOutputs: outbox.map(({ output }) => output.name),
+  }
+}
+
 function rejection() {
   const counter = openCounter()
   try {
@@ -171,7 +214,7 @@ function probe() {
     for (const [id, data] of Object.entries({ view, Ada, Bo, case1, case2, case3, case4 }))
       writeFileSync(join(samples, id + '.json'), JSON.stringify(data) + '\n')
   }
-  return { catalog, scout, order, network, repeated, case1, case2, case3, case4 }
+  return { catalog, scout, order, network, repeated, case1, case2, case3, case4, room: savedRoom() }
 }
 
 try {
