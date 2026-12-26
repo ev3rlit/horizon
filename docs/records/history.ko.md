@@ -62,6 +62,8 @@
 
 **통합 측정과 인계(2026-12-27).** [04 기록](../features/procedural-modeling/progress.ko.md#04-persistent-통합-측정)의 변경 전 기준에서 불필요한 생성·쓰기 여섯 지표가 모두 0이어서 구현과 기본 경로를 유지했다. 빌드 `4f1d6415`에서 P3 실기 8회와 P4 CPU 6회를 마쳤다. 05에서는 [저장한 장부](../features/procedural-modeling/p34-replay.ko.md#04-원자료-검산)로 비용과 오차를 독립 판정하고 별도 기능 확인은 측정 횟수와 구분한다.
 
+**모델링 예제 평가(2026-12-27).** 사용자가 다양한 모델을 먼저 나열하고 직접 만들어 평가하도록 요청했다. [여섯 가지 모델링 실험](../features/procedural-modeling/gallery.ko.md)에서 매개변수 편집, 조립 관계, 형상 재사용과 정적 배포 결과를 비교했다. 04의 비용 측정 자료와 05의 교차 검증 기준은 유지했다.
+
 **설계 선택.** [P4 추출 방식과 자원 한도](../features/procedural-modeling/p4-volume.ko.md), [조각·변형의 세부 입력](../features/procedural-modeling/p4-deform.ko.md), [04의 변경안 한도와 채택 기준](../features/procedural-modeling/development.ko.md#04a-기준과-04b-개선)은 다음 구현과 검증에 사용할 기술 설계에서 정한 값이다.
 
 ## 지속 평가 벤치마크

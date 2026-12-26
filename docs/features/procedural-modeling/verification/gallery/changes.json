@@ -1,0 +1,41 @@
+{
+  "minChannelDifference": 8,
+  "pairs": [
+    {
+      "id": "lighthouse",
+      "pixels": 409600,
+      "changed": 35426,
+      "retained": 26
+    },
+    {
+      "id": "seaplane",
+      "pixels": 409600,
+      "changed": 8727,
+      "retained": 35
+    },
+    {
+      "id": "camera",
+      "pixels": 409600,
+      "changed": 40603,
+      "retained": 35
+    },
+    {
+      "id": "lamp",
+      "pixels": 409600,
+      "changed": 58124,
+      "retained": 21
+    },
+    {
+      "id": "kettle",
+      "pixels": 409600,
+      "changed": 113631,
+      "retained": 21
+    },
+    {
+      "id": "cactus",
+      "pixels": 409600,
+      "changed": 21151,
+      "retained": 20
+    }
+  ]
+}
