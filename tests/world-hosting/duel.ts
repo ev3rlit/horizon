@@ -44,7 +44,9 @@ export function duel(shielded = false, health = [4, 4]): Network {
 }
 
 export function arena(source: 'manual' | 'virtual', shielded = false, health?: number[]) {
-  const policy = duel(shielded, health)
+  return arenaWithPolicy(source, duel(shielded, health))
+}
+export function arenaWithPolicy(source: 'manual' | 'virtual', policy: Network) {
   const rooms = hosting.roomFragment('duel', {
     version: 1,
     rooms: [

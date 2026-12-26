@@ -1,4 +1,4 @@
-// node --import tsx tests/world-hosting/worker-bench.ts [rooms=2] [clients per room=2] [workers=2] [rounds=5]
+// node --import tsx tests/world-hosting/worker-bench.ts [rooms=2] [clients per room=2] [workers=2] [rounds=5] [warmups=1]
 import assert from 'node:assert/strict'
 import { cpus, release } from 'node:os'
 import { compileDomain } from '../../packages/engine/src/domains'
@@ -11,14 +11,17 @@ import {
 } from '../../packages/engine/src/hosting/workers'
 import { stock, cash, items, trading } from '../network-counter'
 import { take } from './h2-fixed'
+import { meteredFetch } from './measure/traffic'
 import { openWorkerRoom } from './worker-game'
 
-const [rooms = 2, clients = 2, workers = 2, rounds = 5] = process.argv.slice(2).map(Number)
-for (const n of [rooms, clients, workers, rounds]) assert.ok(Number.isSafeInteger(n) && n >= 1)
-assert.ok(workers <= Math.min(16, rooms) && rooms <= 64 && clients <= 8 && rounds <= 100)
+const [rooms = 2, clients = 2, workers = 2, rounds = 5, warmups = 1] = process.argv.slice(2).map(Number)
+for (const n of [rooms, clients, workers, rounds, warmups]) assert.ok(Number.isSafeInteger(n) && n >= 1)
+assert.ok(
+  workers <= Math.min(16, rooms) && rooms <= 64 && clients <= 8 && rounds <= 100 && warmups <= 100,
+)
 const budget = { maxSteps: 12, pending: 64, outputs: 64 }
 const limits = { p95Ms: 50, deadlineMs: 100, maxMissRate: 0.05, rssMiB: 1024 }
-const workload = { rooms, clients, workers, rounds, warmups: 1, seed: 71, limits }
+const workload = { rooms, clients, workers, rounds, warmups, seed: 71, limits }
 const environment = {
   node: process.version,
   os: process.platform,
@@ -66,13 +69,8 @@ async function hosted(pool: RoomWorkers | undefined, latencies: number[]) {
       },
     }),
   )
-  let bytes = 0
-  const transport: typeof fetch = async (input, init) => {
-    bytes += Buffer.byteLength(String(init?.body))
-    const result = await fetch(input, init)
-    bytes += Number(result.headers.get('content-length'))
-    return result
-  }
+  const bytes = { sent: 0, received: 0 }
+  const transport = meteredFetch(bytes)
   try {
     await Promise.all(
       names.map(async (roomId, index) => {
@@ -122,10 +120,15 @@ async function hosted(pool: RoomWorkers | undefined, latencies: number[]) {
     )
   } finally {
     take(await server.shutdown())
-    assert.equal(server.inspect().connections, 0)
+    const status = server.inspect()
+    assert.deepEqual(
+      [status.connections, status.pending, status.grants, status.rooms, status.timers],
+      [0, 0, 0, 0, 0],
+    )
     if (pool) assert.deepEqual([pool.inspect().rooms, pool.inspect().outstanding], [0, 0])
   }
-  return bytes
+  assert.ok(bytes.received > 0 && bytes.sent > 0)
+  return bytes.sent + bytes.received
 }
 
 async function measure(mode: 'direct' | 'server' | 'workers') {
@@ -148,7 +151,7 @@ async function measure(mode: 'direct' | 'server' | 'workers') {
     return 0
   }
   try {
-    await run([])
+    for (let i = 0; i < warmups; i++) await run([])
     const before = pool?.inspect()
     const cpu = process.cpuUsage()
     let rss = process.memoryUsage.rss(),

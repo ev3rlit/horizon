@@ -497,3 +497,46 @@ test(
     assert.deepEqual(server.inspect(), ended)
   },
 )
+
+test('H4-C · repeated reconnects leave one feed and preserve the single receipt through reassignment', async () => {
+  const live = shops('virtual', { nowUs: () => 0 }, ['North'])
+  const room = take(live.room('North'))
+  const server = take(await startPlayServer({ types: { store: () => ok(serveRoom(room)) } }))
+  try {
+    take(await server.create(north))
+    const c = playClient(server.url, take(await server.assign('North', customer)))
+    take(await c.connect())
+    const q = c.command(1, 'buy', 2)
+    assert.equal(take(await c.exchange(q)).kind, 'accepted')
+    for (let i = 0; i < 8; i++) {
+      const previous = c.identity!
+      if (i === 4) take(live.sample({ source: 'virtual', seq: 1, atUs: 8333 }))
+      take(await c.leave())
+      assert.equal(room.count(), 0)
+      assert.equal(take(await c.connect()).packet.kind, 'snapshot')
+      assert.equal(room.count(), 1)
+      assert.equal(c.identity!.epoch, previous.epoch + 1)
+      assert.equal(c.identity!.scope.participantId, previous.scope.participantId)
+      assert.equal(take(await c.lookup(q)).kind, i < 4 ? 'accepted' : 'final')
+      assert.equal(c.read(cash), i < 4 ? 20 : 12)
+    }
+    const view = playClient(
+      server.url,
+      take(await server.assign('North', { ...spectator, seat: 'customer' })),
+    )
+    const frame = take(await view.connect())
+    assert.deepEqual(
+      frame.packet.fields.map((f) => f.field),
+      ['Counter.stock'],
+    )
+    assert.equal(view.read(cash), undefined)
+    failed(await c.lookup(q), 'hosting.authority')
+    assert.equal(room.count(), 1)
+    assert.equal(take(room.control.record()).steps.flatMap((s) => s.outputs).length, 1)
+  } finally {
+    take(await server.shutdown())
+    take(live.close())
+  }
+  assert.equal(room.count(), 0)
+  assert.deepEqual(server.inspect(), ended)
+})
