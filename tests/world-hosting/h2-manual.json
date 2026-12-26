@@ -1,0 +1,95 @@
+{
+  "seed": 71,
+  "roomId": "Match",
+  "hz": 120,
+  "decisionSteps": 12,
+  "fields": [
+    "Walker.x",
+    "Ada.health",
+    "Ada.energy",
+    "Ada.readyAt",
+    "Bo.health",
+    "Bo.energy",
+    "Bo.readyAt"
+  ],
+  "initial": [0, 8, 7, 0, 10, 7, 0],
+  "decisions": [
+    {
+      "number": 1,
+      "after": 0,
+      "left": [
+        {
+          "sequence": 1,
+          "id": "move",
+          "value": 1
+        },
+        {
+          "sequence": 2,
+          "id": "fireAda"
+        }
+      ],
+      "right": [
+        {
+          "sequence": 1,
+          "id": "fireBo"
+        }
+      ],
+      "fireResults": ["applied", "applied"],
+      "atUs": 100000,
+      "observation": [12, 2, 4, 250000, 4, 4, 250000],
+      "events": [
+        [0, "contact", 4],
+        [0, "contact", 2]
+      ]
+    },
+    {
+      "number": 2,
+      "after": 12,
+      "left": [
+        {
+          "sequence": 3,
+          "id": "fireAda"
+        }
+      ],
+      "right": [],
+      "fireResults": ["ability.cooldown"],
+      "atUs": 200000,
+      "observation": [12, 2, 4, 250000, 4, 4, 250000],
+      "events": []
+    },
+    {
+      "number": 3,
+      "after": 24,
+      "left": [
+        {
+          "sequence": 4,
+          "id": "move",
+          "value": -1
+        }
+      ],
+      "right": [],
+      "fireResults": [],
+      "atUs": 300000,
+      "observation": [0, 2, 4, 250000, 4, 4, 250000],
+      "events": [
+        [250000, "ready", 250000],
+        [250000, "ready", 250000]
+      ]
+    },
+    {
+      "number": 4,
+      "after": 36,
+      "left": [
+        {
+          "sequence": 5,
+          "id": "fireAda"
+        }
+      ],
+      "right": [],
+      "fireResults": ["applied"],
+      "atUs": 400000,
+      "observation": [0, 2, 1, 550000, 0, 4, 250000],
+      "events": [[300000, "contact", 0]]
+    }
+  ]
+}
