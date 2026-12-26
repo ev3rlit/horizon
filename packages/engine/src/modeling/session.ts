@@ -1,42 +1,10 @@
 import { checkTree } from '../declarations.js'
-import { compileExecution, type ExecutionPlan } from '../execution/index.js'
+import { modelEditingPlan } from './editing-plan.js'
+import type { ModelAssets } from './deform.js'
 import { EngineFault, attempt, ok, type Result } from '../result.js'
 import { editModelSource, openModelSource, type EvaluatedModel, type ModelEdit } from './evaluate.js'
 import { checked, fail, workshop, type ModelDefinitions, type ModelSource } from './source.js'
 
-function schedule() {
-  return checked(
-    compileExecution(
-      {
-        version: 1,
-        sources: { edit: { clock: 'author', contract: 'model.edit' } },
-        maps: {},
-        root: {
-          kind: 'group',
-          id: 'model',
-          pause: 'inherit',
-          inputs: { edit: { port: 'edit' } },
-          outputs: {},
-          children: [
-            {
-              kind: 'unit',
-              id: 'evaluate',
-              work: 'apply',
-              clock: 'author',
-              when: { kind: 'change', from: { port: 'edit' } },
-              reads: {},
-            },
-          ],
-        },
-      },
-      {
-        contracts: { 'model.edit': 'value' },
-        work: { apply: { executor: 'cpu', inputs: {}, outputs: {}, writes: ['source'], effects: [] } },
-      },
-    ),
-  )
-}
-let plan: ExecutionPlan | undefined
 export type ModelSession = Readonly<{
   read(): EvaluatedModel
   edit(change: ModelEdit): Result<EvaluatedModel>
@@ -50,16 +18,17 @@ export function openModelSession(
   source: unknown,
   definitions: ModelDefinitions = workshop,
   generation = 0,
+  assets?: ModelAssets,
 ): Result<ModelSession> {
   return attempt(() => {
-    let current = checked(openModelSource(source, definitions))
+    let current = checked(openModelSource(source, definitions, 0, assets))
     const scope = { id: current.plan.source.id, generation }
     let previous: ModelSource | undefined
     let serial = 0
     let candidate: Result<EvaluatedModel> | undefined
     let active: { base: EvaluatedModel; apply: () => Result<EvaluatedModel> } | undefined
     const session = checked(
-      (plan ??= schedule()).open({
+      modelEditingPlan().open({
         scope,
         sources: { edit: { scope, source: ['edit'] } },
         initial: {},
@@ -118,12 +87,14 @@ export function openModelSession(
         return attempt(() => {
           checkTree(change)
           const request = structuredClone(change)
-          return checked(submit(request.revision, () => editModelSource(current, request, definitions)))
+          return checked(
+            submit(request.revision, () => editModelSource(current, request, definitions, assets)),
+          )
         })
       },
       undo(revision: number) {
         return submit(revision, () =>
-          previous ? openModelSource(previous, definitions, revision + 1) : fail('noUndo', []),
+          previous ? openModelSource(previous, definitions, revision + 1, assets) : fail('noUndo', []),
         )
       },
       dispose() {
