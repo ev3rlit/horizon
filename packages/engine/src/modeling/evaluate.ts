@@ -1,0 +1,184 @@
+import { checkTree, freeze } from '../declarations.js'
+import { execute } from '../operation/index.js'
+import { attempt, type Result } from '../result.js'
+import { checkWithin } from '../units/range.js'
+import { measureResult } from '../units/index.js'
+import { compileModel, instancesFrom, multiply, placed, determinant, type ModelPlan } from './compile.js'
+import { box, model, type XYZ } from './schema.js'
+import { selectModelFaces, type FaceSelection } from './selection.js'
+import type { Solid, SolidPart } from './solid.js'
+import {
+  checked,
+  compileModelSource,
+  fail,
+  located,
+  modelOptionPath,
+  workshop,
+  type ModelDefinitions,
+  type ModelingPlan,
+} from './source.js'
+import { boxSolid } from './topology.js'
+import { validateSolid } from './quality.js'
+
+export type EvaluatedModel = Readonly<{
+  plan: ModelingPlan
+  parts: readonly SolidPart[]
+  selections: readonly Readonly<{ call: string; output: string; selection: FaceSelection }>[]
+  values: Readonly<Record<string, number>>
+}>
+
+function basePart(id: string, size: XYZ, plan: ModelPlan): SolidPart {
+  const { matrix, color } = plan.instances[0]
+  let solid: Solid | undefined
+  return Object.freeze({
+    id,
+    matrix,
+    color,
+    get solid() {
+      if (!solid) {
+        const shape = boxSolid(id, size)
+        validateSolid(shape)
+        solid = shape
+      }
+      return solid
+    },
+  })
+}
+
+/** Evaluate a pinned plan with independent Operation sessions. Box placements share their
+ * local topology and build it only when queried or materialized. */
+export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
+  return attempt(
+    () => {
+      const parts = new Map<string, SolidPart>()
+      const models = new Map<string, ModelPlan>()
+      const values = new Map<string, number>()
+      const selections: EvaluatedModel['selections'][number][] = []
+      function length(value: number | { from: string }) {
+        return typeof value === 'number' ? value : values.get(value.from)!
+      }
+      for (const { step, path, calculation } of plan.calls)
+        located(path, () => {
+          const { id } = step.options
+          switch (step.use) {
+            case 'length.port@1': {
+              const { sample, source } = step.options
+              checkWithin(sample, source.range, ['sample'])
+              if (sample <= 0) fail('size', ['sample'])
+              values.set(id, sample)
+              return
+            }
+            case 'length.operation@1': {
+              const entries = Object.entries(step.options.bindings).map(([name, value]) => {
+                if (typeof value === 'number') return [name, value]
+                const q = located(['bindings', name], () => checked(measureResult(value)))
+                if (q.unit !== 'm') fail('unit', ['bindings', name])
+                return [name, q.value]
+              })
+              const value = located(['operation'], () =>
+                checked(
+                  execute(calculation!, { inputs: Object.fromEntries(entries), seed: plan.source.seed }),
+                ),
+              )
+              if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0)
+                fail('size', ['operation'])
+              values.set(id, value)
+              return
+            }
+            case 'shape.box@1': {
+              const { width, height, depth } = step.options
+              const size: XYZ = [length(width), length(height), length(depth)]
+              const primitive = compileModel(model(box(size)))
+              models.set(id, primitive)
+              parts.set(id, basePart(id, size, primitive))
+              return
+            }
+            case 'part.place@1': {
+              const { input } = step.options
+              const original = parts.get(input)!
+              // Use the standard placement path even when placing an already edited part.
+              const base = models.get(input)
+              const matrix = base
+                ? instancesFrom(base, [step.options]).instances[0].matrix
+                : multiply(placed(step.options), original.matrix)
+              if (
+                !determinant(matrix) ||
+                !Number.isFinite(determinant(matrix)) ||
+                !matrix.every(Number.isFinite)
+              )
+                fail('transform', ['position'])
+              parts.set(
+                id,
+                Object.freeze({
+                  id,
+                  matrix: freeze(matrix),
+                  color: original.color,
+                  ...(original.role !== undefined && { role: original.role }),
+                  get solid() {
+                    return original.solid
+                  },
+                }),
+              )
+              return
+            }
+            case 'faces.facing@1': {
+              const selection = checked(selectModelFaces(parts.get(step.options.input)!, step.options))
+              selections.push({ call: id, output: 'faces', selection })
+              return
+            }
+          }
+        })
+      const seen = new Set<string>()
+      const outputs = plan.source.outputs.map((name, i) => {
+        const part = parts.get(name)!
+        if (seen.has(part.id)) fail('duplicatePlacement', ['outputs', i])
+        seen.add(part.id)
+        return part
+      })
+      return freeze({ plan, parts: outputs, selections, values: Object.fromEntries(values) })
+    },
+    'runtime',
+    'model.evaluate',
+  )
+}
+
+/** Compile and evaluate one stored document with the caller's approved definitions. */
+export function openModelSource(
+  input: unknown,
+  definitions: ModelDefinitions = workshop,
+  revision = 0,
+): Result<EvaluatedModel> {
+  const result = compileModelSource(input, definitions, revision)
+  return result.ok ? evaluateModel(result.value) : result
+}
+
+export type ModelEdit = Readonly<{
+  document: string
+  revision: number
+  call: string
+  field: string
+  value: unknown
+}>
+/** Return a new evaluated revision only if the addressed edit is valid. Keep the previous
+ * value to undo; derived dimensions are edited through their upstream bindings. */
+export function editModelSource(
+  current: EvaluatedModel,
+  edit: ModelEdit,
+  definitions: ModelDefinitions = workshop,
+): Result<EvaluatedModel> {
+  return attempt(() => {
+    checkTree(edit)
+    const { plan } = current
+    if (edit.document !== plan.source.id || edit.revision !== plan.revision) fail('stale', ['revision'])
+    if (plan.contentId !== definitions.contentId) fail('library', ['library'])
+    const path = modelOptionPath(plan, edit.call, edit.field)
+    const next = structuredClone(plan.source)
+    const options = next.program.compose[path[2] as number].options
+    if (edit.field === 'id' || !Object.hasOwn(options, edit.field)) fail('argument', path)
+    const old = options[edit.field]
+    if (old && typeof old === 'object' && 'from' in old && typeof edit.value === 'number')
+      fail('derived', path)
+    Object.assign(options, { [edit.field]: edit.value })
+    return checked(openModelSource(next, definitions, plan.revision + 1))
+  })
+}

@@ -27,5 +27,14 @@ export {
   type ModelingPlan,
   type ModelStep,
 } from './source.js'
-export { boxSolid, faceArea, faceNormal, inspectTopology, solidVolume, type Topology } from './topology.js'
+export {
+  boxSolid,
+  faceArea,
+  faceNormal,
+  inspectTopology,
+  solidVolume,
+  type Topology,
+} from './topology.js'
 export { validateSolid } from './quality.js'
+export * from './selection.js'
+export * from './evaluate.js'
