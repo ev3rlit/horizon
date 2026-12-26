@@ -155,10 +155,12 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
     let value: unknown
     try {
       value = run.read(input, tick)
-    } catch {
+    } catch (error) {
+      const original = plan.reference()
+      if (original === main) throw error
       // A combined pass may meet a later mistake first. Report the one that
       // the authored order meets, with its place in the declaration.
-      value = plan.reference().open(get, context.seed).read(input, tick)
+      value = original.open(get, context.seed).read(input, tick)
     }
     // The result may contain parts of an input that its owner still edits.
     return freeze(structuredClone(value)) as T

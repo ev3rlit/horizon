@@ -132,19 +132,37 @@ function link<T, I extends Inputs>(
     return root === 'input' && !rest.length ? columnsOf(schemas[slot]) : undefined
   }
   const common = { algebra, share, columns }
-  // The authored order of evaluation decides which failure is reported. Link
-  // it only after a failure, because a healthy plan never needs it.
+  // The index evaluates single rows. A read of the host could change without
+  // any row changing.
+  const portIn = (node: Value): string | undefined => {
+    if (!isNode(node)) return
+    let found = 'op' in node && Object.hasOwn(ports, node.op) ? node.op : undefined
+    mapChildren(node, (child) => {
+      found ??= portIn(child)
+      return child
+    })
+    return found
+  }
+  let host: string | undefined
+  if (Object.keys(ports).length) {
+    host = portIn(ir.value)
+    for (const view of Object.values(ir.views)) host ??= portIn(view)
+  }
+  // Host reads are observable, including on failure. Locate their errors on
+  // the first pass. Pure plans link the ordered evaluator only on failure.
   let ordered: ReturnType<typeof linkQuery> | undefined
   const reference = () => (ordered ??= linkQuery(ir, ports, { ...common, fuse: false, origins }))
   let main: ReturnType<typeof linkQuery>
   try {
     const prefix = fuse && analyzePrefix(ir.value, schemas)
-    main = linkQuery(ir, ports, {
-      ...common,
-      fuse,
-      fold,
-      ...(prefix && { prefix: { ...prefix, visit: options[diagnostics]?.visit } }),
-    })
+    main = host
+      ? reference()
+      : linkQuery(ir, ports, {
+          ...common,
+          fuse,
+          fold,
+          ...(prefix && { prefix: { ...prefix, visit: options[diagnostics]?.visit } }),
+        })
   } catch (error) {
     reference()
     throw error
@@ -153,10 +171,10 @@ function link<T, I extends Inputs>(
   options[diagnostics]?.report?.(freeze(measures.decision))
   // Validate the authored query first. Only the physical query loses the
   // shared view; diagnostics and error replay still have both source paths.
-  const combined = options[diagnostics]?.combine === false ? undefined : measures.candidate
+  const combined = host || options[diagnostics]?.combine === false ? undefined : measures.candidate
   const projection = selectColumns(normal, schemas)
   options[diagnostics]?.report?.(freeze(projection.decision))
-  const projected = options[diagnostics]?.project === false ? undefined : projection.candidate
+  const projected = host || options[diagnostics]?.project === false ? undefined : projection.candidate
   const physical = combined ?? projected ?? ir.value
   if (combined || projected) main = linkQuery({ value: physical }, ports, { ...common, fuse, fold })
   const indexes = new Map<string, ReturnType<typeof prepareIndex>>()
@@ -170,19 +188,7 @@ function link<T, I extends Inputs>(
     if (!found) indexes.set(slot, (found = prepareIndex(slot)))
     return found
   }
-  // The index evaluates single rows. A read of the host could change without
-  // any row changing.
-  const portIn = (node: Value): string | undefined => {
-    if (!isNode(node)) return
-    let found = 'op' in node && Object.hasOwn(ports, node.op) ? node.op : undefined
-    mapChildren(node, (child) => {
-      found ??= portIn(child)
-      return child
-    })
-    return found
-  }
   function eligibility(slot: string): Eligibility {
-    const host = portIn(physical)
     if (host) return { eligible: false, reason: 'Reads ' + host + ' from the host' }
     try {
       return { eligible: true, dependencies: [...index(slot).index.deps] }

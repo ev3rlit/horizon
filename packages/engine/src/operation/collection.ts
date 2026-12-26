@@ -3,6 +3,8 @@ import { EngineFault, issue } from '../result.js'
 import * as rows from '../composition/aggregation.js'
 import {
   op,
+  letIn,
+  read,
   select as choose,
   type Metric,
   type Operand,
@@ -60,6 +62,63 @@ type Predicate<T> =
 export function every<T>(source: Source<T>, predicate: Predicate<T>): Operation<boolean> {
   const { as, body } = select(predicate)
   return op('not', choose('some', source, as, op('not', body)))
+}
+/** Split rows in input order, testing each row once and preserving duplicates. */
+export function partition<T>(
+  source: Source<T>,
+  predicate: Predicate<T>,
+): Operation<{ passed: T[]; failed: T[] }> {
+  const { as, body } = select(predicate)
+  const tagged = choose('map', source, as, fields({ item: read(as), pass: body }))
+  const passes = rows.field('pass')
+  const items: rows.Step = (from) => choose('map', from, 'row', rows.field('item'))
+  return rows.facet({
+    passed: [rows.where(passes), items],
+    failed: [rows.where(op('not', passes)), items],
+  })(tagged) as Operation<{ passed: T[]; failed: T[] }>
+}
+
+// Both expressions are outside the new binding, so neither can capture
+// a free name in the other. A subsequent loop reads each bound list by index.
+function withLists<A, B>(
+  left: Source<A>,
+  right: Source<B>,
+  use: (a: Operation<A[]>, b: Operation<B[]>) => Value,
+) {
+  const pair = read('lists')
+  return letIn('lists', op('array', left, right), use(op('lookup', pair, 0), op('lookup', pair, 1)))
+}
+
+/** Pair elements by position, stopping at the shorter list without padding. */
+export function zip<A, B>(left: Source<A>, right: Source<B>): Operation<[A, B][]> {
+  return withLists(left, right, (a, b) => {
+    const size = op<number>('min', op('length', a), op('length', b))
+    return map(range(0, size), (i) => op('array', rows.lookup(a, i), rows.lookup(b, i)))
+  })
+}
+
+/** Split adjacent rows into groups, keeping a short final group. Size must be a positive safe integer. */
+export function chunk<T>(source: Source<T>, size: number): Operation<T[][]> {
+  if (!Number.isSafeInteger(size) || size < 1)
+    throw new EngineFault(
+      issue('operation.chunk', {
+        phase: 'validation',
+        path: ['size'],
+        message: 'Expected a positive safe integer',
+      }),
+    )
+  const xs = read('items')
+  const length = op('length', xs)
+  const count = op<number>('add', 1, op('floor', op('div', op('sub', length, 1), size)))
+  return letIn(
+    'items',
+    source,
+    map(range(0, count), (group) => {
+      const start = op<number>('mul', group, size)
+      const end = op<number>('add', start, op('min', size, op('sub', length, start)))
+      return map(range(start, end), (i) => rows.lookup(xs, i))
+    }),
+  )
 }
 /** Whole numbers from the first bound up to, but not including, the second. */
 export const range = (from: Operand<number>, to: Operand<number>): Operation<number[]> =>
