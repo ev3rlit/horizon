@@ -2332,6 +2332,7 @@
   },
   "everlight-engine/interface": {
     "type": [
+      "GoalFrame", "PlanComparison", "PlanCondition", "PlanForecast", "PlanGoal", "PlanSelection",
       "ActionSpec", "ApprovalHost", "ApprovalPolicy", "ApprovalRecord",
       "DelegatedOrder", "DelegatedPlan", "DelegatedStep", "DelegationArchive", "DelegationEvidence",
       "DelegationHost", "DelegationOutcome", "DelegationPolicy", "DelegationReview", "DelegationRoom",
@@ -2361,7 +2362,8 @@
       "InterfaceOwner.stamp", "InterfacePlan.open", "InterfaceSession.close", "InterfaceSession.invoke",
       "InterfaceSession.observe", "InterfaceSession.refresh", "InterfaceSession.stats", "InterfaceSession.subscribe"
     ],
-    "analyze": ["combineVerdicts", "judgeGoal"]
+    "execute": ["previewPlan"],
+    "analyze": ["combineVerdicts", "comparePlans", "judgeGoal", "judgeGoalSet"]
   },
   "everlight-engine/intent": {
     "type": ["Budget", "Choice", "Edit", "Goal", "Intent", "Scalar", "Slot"],
