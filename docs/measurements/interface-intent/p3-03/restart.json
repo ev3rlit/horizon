@@ -1,0 +1,62 @@
+[
+  {
+    "phase": "accept",
+    "generation": 1,
+    "tick": 100000,
+    "revision": 3,
+    "original": 3,
+    "status": "accepted",
+    "record": 1,
+    "requests": 1,
+    "reserved": 8,
+    "spent": 0,
+    "cash": 20,
+    "items": 0,
+    "outputs": []
+  },
+  {
+    "phase": "apply",
+    "generation": 2,
+    "tick": 100000,
+    "revision": 3,
+    "original": 3,
+    "status": "pending",
+    "record": 2,
+    "requests": 1,
+    "reserved": 8,
+    "spent": 0,
+    "cash": 14,
+    "items": 2,
+    "outputs": [2]
+  },
+  {
+    "phase": "settle",
+    "generation": 3,
+    "tick": 1000001,
+    "revision": 4,
+    "original": 3,
+    "status": "applied",
+    "record": 3,
+    "requests": 1,
+    "reserved": 0,
+    "spent": 6,
+    "cash": 14,
+    "items": 2,
+    "outputs": [2]
+  },
+  {
+    "phase": "reread",
+    "generation": 4,
+    "tick": 1000001,
+    "revision": 4,
+    "original": 3,
+    "status": "applied",
+    "record": 3,
+    "requests": 1,
+    "reserved": 0,
+    "spent": 6,
+    "cash": 14,
+    "items": 2,
+    "outputs": [2]
+  }
+]
