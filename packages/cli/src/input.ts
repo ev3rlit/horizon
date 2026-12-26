@@ -8,7 +8,7 @@ import {
   type EngineIssue,
   type SourcePath,
   type Diagnostic,
-} from './core.js'
+} from './core-command.js'
 import {
   bindEnvironment,
   inputFile,

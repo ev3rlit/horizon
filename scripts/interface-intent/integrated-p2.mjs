@@ -26,6 +26,7 @@ const checks = [
   'npm run check:public-api',
   'npm --prefix packages/cli run check',
   'node tests/interface-player-startup.mjs',
+  'node packages/cli/tests/consumer.mjs --models-only',
   'npm run test:interface',
   'node --import tsx --test --test-concurrency=3 tests/interface-channels.mjs tests/interface-mcp.test.mjs tests/multi-world-interfaces.mjs tests/interface-p2-sample.mjs',
   'node scripts/interface-intent/verify-player.mjs --integrated',
@@ -44,9 +45,12 @@ function fingerprint() {
     if (path.startsWith('artifacts/cli/dist/')) continue
     files[path] = digest(path)
     if (
-      !['scripts/runtime-mcp.mjs', 'packages/cli/src/main.ts', 'packages/cli/src/interface.ts'].includes(
-        path,
-      )
+      ![
+        'scripts/runtime-mcp.mjs',
+        'packages/cli/build.mjs',
+        'packages/cli/src/main.ts',
+        'packages/cli/src/interface.ts',
+      ].includes(path)
     )
       assert.equal(files[path], expected, path)
   }

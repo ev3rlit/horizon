@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { parseArguments, withConditions, type ArgumentCondition } from './conditions.js'
 import { checkArguments } from './options.js'
-import { asIssue, EngineFault, issue, type EngineIssue } from './core.js'
+import { asIssue, EngineFault, issue, type EngineIssue } from './core-command.js'
 import { identifier, name, reject, type Command, type Environment, type Permission } from './protocol.js'
 
 export type Call = {

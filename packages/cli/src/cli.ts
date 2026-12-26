@@ -5,31 +5,31 @@
 import { describeCondition } from './conditions.js'
 import { stdinArgument } from './options.js'
 import { readSource, inputPath, type SourceDocument } from './input.js'
-import { requestLocations } from './requests.js'
-import { dispatch, preflight, readOnlyPermissions } from './service.js'
-import { diagnostics } from './diagnostics.js'
-import { captured } from './core-rules.js'
+import { dispatch, execute, preflight, readOnlyPermissions } from './service.js'
 import { declarationJSON, serializeJSON } from './json.js'
-import { declarationWriter, diagnosticPage, referenceSiteSchema } from './core.js'
+import { declarationWriter, diagnosticPage, referenceSiteSchema } from './core-command.js'
 import { stringify } from 'yaml'
 import { checkFormat, help, parseArgv, type Invocation } from './argv.js'
 import { parseCommand, requestIdOf } from './wire.js'
 import { LocatedFailure } from './protocol.js'
 import {
   bindEnvironment,
-  execute,
   failure,
   identifier,
   reject,
   unwrap,
   type Environment,
-  type Registry,
   type Response,
-} from './index.js'
+} from './protocol.js'
+import type { Registry } from './registry.js'
 export { help, parseArgv, type Invocation } from './argv.js'
 
-function textOutput(response: Response, options?: Invocation) {
+async function textOutput(response: Response, options?: Invocation) {
   if (!response.ok) {
+    const [{ diagnostics }, { captured }] = await Promise.all([
+      import('./diagnostics.js'),
+      import('./core-rules.js'),
+    ])
     const report = diagnostics(response.error, 32)
     const lines = report.diagnostics.map(
       ({ origin, parent, branch, index, kind, code, phase, path, context, message }) => {
@@ -251,6 +251,7 @@ export async function runCli(
   } catch (error) {
     response = failure(error, correlation)
     if (requestSource && !(error instanceof LocatedFailure) && !response.ok) {
+      const { requestLocations } = await import('./requests.js')
       const locations = requestLocations(requestSource, response.error)
       if (locations.length) response = { ...response, locations }
     }
@@ -295,7 +296,7 @@ export async function runCli(
     ? serializeJSON(response)
     : format === 'yaml'
       ? stringify(response, { aliasDuplicateObjects: false }).trimEnd()
-      : textOutput(response, invocation)
+      : await textOutput(response, invocation)
   const errorText = !response.ok && !isJson && format !== 'yaml'
   return {
     code: response.ok ? 0 : 1,

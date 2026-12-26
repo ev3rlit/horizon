@@ -3,10 +3,7 @@
 // stdio connection. Neither mode exposes filesystem or network operations.
 import { createInterface } from 'node:readline'
 import { once } from 'node:events'
-import * as runtime from 'everlight-engine/runtime'
 import { declarationReader } from 'everlight-engine/authoring'
-import { runTests } from 'everlight-engine/testing'
-import { standardSchemas } from 'everlight-engine/schemas'
 import { attempt, EngineFault } from 'everlight-engine/result'
 import { z } from 'zod'
 import manifest from '../package.json' with { type: 'json' }
@@ -19,10 +16,6 @@ if (flags.some((flag) => flag !== '--read-only' && flag !== '--interface')) {
 }
 const readOnly = flags.includes('--read-only')
 const player = flags.includes('--interface')
-const document = z
-  .record(z.string(), z.unknown())
-  .describe('Inline declaration object. See everlight.get_schema for the full contract.')
-const project = { project: document }
 const tools = new Map()
 let session
 function register(name, description, validator, read, invoke) {
@@ -36,109 +29,121 @@ function register(name, description, validator, read, invoke) {
   tools.set(spec.name, { spec, invoke })
 }
 
-function tool(name, description, properties, read, invoke) {
-  if (player) return
-  const validator = z.strictObject(properties)
-  register(name, description, validator, read, (input) =>
-    attempt(
-      () => {
-        // Check the envelope but pass the original JSON through the same data
-        // guard as the SDK, including keys a record parser can silently drop.
-        const args = input ?? {}
-        validator.parse(args)
-        return invoke(args)
-      },
-      'runtime',
-      'runtime.tool',
-    ),
+// A player-only process can never open a declaration session. Do not
+// initialize its compiler, schema catalog or test runner during authentication.
+const runtime = player ? undefined : await import('everlight-engine/runtime')
+if (runtime) {
+  const [{ runTests }, { standardSchemas }] = await Promise.all([
+    import('everlight-engine/testing'),
+    import('everlight-engine/schemas'),
+  ])
+  const document = z
+    .record(z.string(), z.unknown())
+    .describe('Inline declaration object. See everlight.get_schema for the full contract.')
+  const project = { project: document }
+  function tool(name, description, properties, read, invoke) {
+    const validator = z.strictObject(properties)
+    register(name, description, validator, read, (input) =>
+      attempt(
+        () => {
+          // Check the envelope but pass the original JSON through the same data
+          // guard as the SDK, including keys a record parser can silently drop.
+          const args = input ?? {}
+          validator.parse(args)
+          return invoke(args)
+        },
+        'runtime',
+        'runtime.tool',
+      ),
+    )
+  }
+  tool(
+    'get_schema',
+    'Read a declaration schema from the installed registry.',
+    {
+      id: z.enum(standardSchemas.entries.map((entry) => entry.id)),
+    },
+    true,
+    ({ id }) => {
+      const result = standardSchemas.json(id)
+      if (!result.ok) throw Error(result.error.code)
+      return result.value
+    },
   )
-}
-tool(
-  'get_schema',
-  'Read a declaration schema from the installed registry.',
-  {
-    id: z.enum(standardSchemas.entries.map((entry) => entry.id)),
-  },
-  true,
-  ({ id }) => {
-    const result = standardSchemas.json(id)
-    if (!result.ok) throw Error(result.error.code)
-    return result.value
-  },
-)
-tool(
-  'validate',
-  'Check structure, references and route contracts without starting a world.',
-  project,
-  true,
-  ({ project }) => {
-    const { hash } = runtime.compile(project)
-    return { valid: true, hash }
-  },
-)
-tool(
-  'compile',
-  'Normalize a project and return its dependency graph and hash.',
-  project,
-  true,
-  ({ project }) => runtime.compile(project),
-)
-tool(
-  'analyze',
-  'Check an operation against the initial project and describe the reads and writes.',
-  { ...project, operation: document },
-  true,
-  ({ project, operation }) => runtime.analyze(project, operation),
-)
-tool(
-  'explain',
-  'Explain definitions and references, optionally by ID.',
-  { ...project, id: z.string().optional() },
-  true,
-  ({ project, id }) => runtime.explain(project, id),
-)
-tool(
-  'diff',
-  'Compare two normalized projects.',
-  { before: document, after: document },
-  true,
-  ({ before, after }) => runtime.diff(before, after),
-)
-tool(
-  'run_tests',
-  'Run cases in isolated sessions and return a test report. The active project is unchanged.',
-  { suite: document, id: z.string().optional() },
-  false,
-  ({ suite, id }) => runTests(suite, { id }),
-)
-tool(
-  'run',
-  'Start a project. Close the current session before starting another.',
-  project,
-  false,
-  ({ project }) => {
-    if (session) throw Error('Session already running')
-    session = runtime.run(project)
-    return runtime.observe(session)
-  },
-)
-tool('close', 'Release the current session and all snapshot slots.', {}, false, () => {
-  if (session) runtime.close(session)
-  session = undefined
-  return { closed: true }
-})
-for (const [verb, args, description, read] of [
-  ['apply', { change: document }, 'Apply managed state or a revision-pinned patch.', false],
-  ['execute', { operation: document }, 'Execute a one-shot operation program.', false],
-  ['query', { query: document }, 'Read a world, declaration or snapshot slot.', true],
-  ['observe', {}, 'Read a consistent frame of the active session.', true],
-]) {
-  if (readOnly) continue // This process cannot own a live session.
-  tool(verb, description, args, read, (input) => {
-    const result = runtime.dispatch(session, { verb, ...input })
-    if (!result.ok) throw new EngineFault(result.error)
-    return result.value
+  tool(
+    'validate',
+    'Check structure, references and route contracts without starting a world.',
+    project,
+    true,
+    ({ project }) => {
+      const { hash } = runtime.compile(project)
+      return { valid: true, hash }
+    },
+  )
+  tool(
+    'compile',
+    'Normalize a project and return its dependency graph and hash.',
+    project,
+    true,
+    ({ project }) => runtime.compile(project),
+  )
+  tool(
+    'analyze',
+    'Check an operation against the initial project and describe the reads and writes.',
+    { ...project, operation: document },
+    true,
+    ({ project, operation }) => runtime.analyze(project, operation),
+  )
+  tool(
+    'explain',
+    'Explain definitions and references, optionally by ID.',
+    { ...project, id: z.string().optional() },
+    true,
+    ({ project, id }) => runtime.explain(project, id),
+  )
+  tool(
+    'diff',
+    'Compare two normalized projects.',
+    { before: document, after: document },
+    true,
+    ({ before, after }) => runtime.diff(before, after),
+  )
+  tool(
+    'run_tests',
+    'Run cases in isolated sessions and return a test report. The active project is unchanged.',
+    { suite: document, id: z.string().optional() },
+    false,
+    ({ suite, id }) => runTests(suite, { id }),
+  )
+  tool(
+    'run',
+    'Start a project. Close the current session before starting another.',
+    project,
+    false,
+    ({ project }) => {
+      if (session) throw Error('Session already running')
+      session = runtime.run(project)
+      return runtime.observe(session)
+    },
+  )
+  tool('close', 'Release the current session and all snapshot slots.', {}, false, () => {
+    if (session) runtime.close(session)
+    session = undefined
+    return { closed: true }
   })
+  for (const [verb, args, description, read] of [
+    ['apply', { change: document }, 'Apply managed state or a revision-pinned patch.', false],
+    ['execute', { operation: document }, 'Execute a one-shot operation program.', false],
+    ['query', { query: document }, 'Read a world, declaration or snapshot slot.', true],
+    ['observe', {}, 'Read a consistent frame of the active session.', true],
+  ]) {
+    if (readOnly) continue // This process cannot own a live session.
+    tool(verb, description, args, read, (input) => {
+      const result = runtime.dispatch(session, { verb, ...input })
+      if (!result.ok) throw new EngineFault(result.error)
+      return result.value
+    })
+  }
 }
 
 // Only public codes cross this connection. Never copy a diagnostic, raw

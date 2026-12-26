@@ -6,12 +6,10 @@ import {
   signalKeySchema,
   type Diagnostic,
   type EngineIssue,
-  type Migrations,
-  type PluginRegistry,
   type Result,
   type SourcePath,
-  type TrialPool,
-} from './core.js'
+} from './core-command.js'
+import type { Migrations, PluginRegistry, TrialPool } from './core.js'
 
 export const text = z
   .string()

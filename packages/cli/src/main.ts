@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { runCli } from './cli.js'
-import { createInterfaceRegistry, createRegistry, type InterfaceExchange } from './index.js'
-import { localEnvironment, readStdin, readStdinBytes } from './node.js'
+import { createInterfaceRegistry, type InterfaceExchange } from './interface.js'
 
 const controller = new AbortController()
 function cancel() {
@@ -46,15 +45,21 @@ const exchange: InterfaceExchange = (request, { signal, timeoutMs }) =>
     }
   })
 
+// The authenticated child has no project or filesystem. Keep its startup
+// independent of project registry construction, including optional tools.
+async function projectRegistry(withWorkspace: boolean) {
+  const { createRegistry } = await import('./index.js')
+  return withWorkspace
+    ? createRegistry(...(await import('./workspace.js')).workspaceResources)
+    : createRegistry()
+}
+
 try {
   const argv = process.argv.slice(2)
   const player = typeof process.send === 'function'
   const withWorkspace = argv.includes('--workspace')
-  const registry = player
-    ? createInterfaceRegistry(exchange)
-    : withWorkspace
-      ? createRegistry(...(await import('./workspace.js')).workspaceResources)
-      : createRegistry()
+  const local = player ? undefined : await import('./node.js')
+  const registry = player ? createInterfaceRegistry(exchange) : await projectRegistry(withWorkspace)
   if (!player && argv.some((token) => token === 'live-world' || token === 'live-worlds'))
     registry.register((await import('./live-world.js')).liveWorldResource())
   const result = await runCli(
@@ -62,7 +67,7 @@ try {
     registry,
     randomUUID(),
     ({ command, timeout }) => {
-      if (player)
+      if (!local)
         return {
           project: '.',
           permissions: ['read', 'control'],
@@ -75,11 +80,11 @@ try {
         process.env.EVERLIGHT_MAX_INPUT_BYTES === undefined
           ? undefined
           : Number(process.env.EVERLIGHT_MAX_INPUT_BYTES)
-      const host = localEnvironment(command.context.project, {
+      const host = local.localEnvironment(command.context.project, {
         maxInputBytes,
         signal: controller.signal,
-        stdin: () => readStdin(timeout, controller.signal, maxInputBytes),
-        stdinBytes: readStdinBytes,
+        stdin: () => local.readStdin(timeout, controller.signal, maxInputBytes),
+        stdinBytes: local.readStdinBytes,
       })
       return withWorkspace ? { ...host, permissions: [...host.permissions, 'workspace'] } : host
     },

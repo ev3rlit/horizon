@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { EngineFault, issue } from './core.js'
+import { EngineFault, issue } from './core-command.js'
 import { identifier, type Environment } from './protocol.js'
 import { operation, Registry, type Call, type Resource } from './registry.js'
 
