@@ -1,8 +1,10 @@
 # Everlight Interface & Intent
 
+**[03 Ultra 통합 구현 통과](integrated-03.ko.md#조건별-대조)** · [새벽 능선 실행](integrated-03.ko.md#새벽-능선-실행) · [04 Persistent에 넘기는 세 입력](integrated-03.ko.md#04에서-재현할-입력)
+
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
-**[03 Ultra 통합 구현을 이어 가기](prompt.ko.md#03-ultra-통합-구현)** — P3까지의 결과를 확인하고 P4 계획 비교·격리와 P5 공간 표시·사용자 확장을 한 번에 구현한다. 페이즈별로 시험하고 작업 단위마다 커밋한다.
+정찰병의 물약과 마법을 비교하고 승인한 행동 하나를 실행한다. HUD·월드 마커·CLI는 같은 관측을 사용한다. [위젯을 교체하고 배치를 복원하는 예제](../../../examples/interface-intent/lookout/consumer.ts)와 [응답을 잃은 주문을 다른 매체에서 확인하는 예제](../../../examples/interface-intent/compared-shop.ts)는 [29개 조건과 회귀](integrated-03.ko.md#검증-명령)를 통과했다. 다음 작업은 통합본 최적화다.
 
 [개발 계획과 완료 조건](development.ko.md) · [04 Persistent 최적화와 개선](prompt.ko.md#04-persistent-최적화와-개선) · [05 Ultra 최종 검증](prompt.ko.md#05-ultra-최종-검증)
 

@@ -1,6 +1,8 @@
 # Interface & Intent 통합 개발 프롬프트
 
-**지금은 03 Ultra 요청 하나로 P4와 P5를 이어서 구현한다.** [현재 진행 상황](progress.ko.md#통합-구현-재개)과 [페이즈별 시험](development.ko.md#어디서-시작할까)을 기준으로 삼는다. 전체 구현이 통과한 뒤 [04 Persistent](#04-persistent-최적화와-개선)와 [05 Ultra](#05-ultra-최종-검증)를 각각 한 번 진행한다.
+**현재 인계 · [04 Persistent 최적화와 개선](#04-persistent-최적화와-개선)**. [03 Ultra의 29개 인수 결과](integrated-03.ko.md#조건별-대조)와 [실측할 입력·구간·기존 상한](integrated-03.ko.md#04에서-재현할-입력)을 읽고 이어 간다. 04 통과 후 [05 Ultra 최종 검증](#05-ultra-최종-검증)을 진행한다.
+
+[진행 기록](progress.ko.md#03-ultra-통합-결과) · [페이즈별 시험](development.ko.md#어디서-시작할까)
 
 ## 03 Ultra 통합 구현
 

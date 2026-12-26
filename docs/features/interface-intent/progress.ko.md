@@ -2,7 +2,7 @@
 
 [완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
 
-**[다음 작업 · 03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현)** · [P4에서 재개해 P5까지 연결](#통합-구현-재개) · [전체 완료 조건](development.ko.md#모드별-완료-조건)
+**[03 Ultra 통합 구현 통과](#03-ultra-통합-결과)** · [29개 조건](integrated-03.ko.md#조건별-대조) · [다음 작업 04 Persistent](prompt.ko.md#04-persistent-최적화와-개선)
 
 **[P3 03 구현 통과](#p3-03-구현-결과)** · [검증 명령](#p3-03-실행-기록) · [계획 재생성 횟수](../../measurements/interface-intent/p3-03/panels.json) · [프로세스 간 복구](../../measurements/interface-intent/p3-03/restart.json) · [통합 후 측정할 패널 입력](#p3-04a-인계)
 
@@ -920,3 +920,11 @@ PRODUCTION=1 GL=1 SOFTWARE_GPU=1 node packages/editor/tests/plan-review.mjs
 1. **[03 Ultra](prompt.ko.md#03-ultra-통합-구현)**에서 이전 결과를 현행 코드와 대조한다. [P4 계획 비교·격리](development.ko.md#p4-계획-선택과-격리-실험)와 [P5 공간 표시·사용자 확장](development.ko.md#p5-공간-표현과-사용자-확장)을 같은 요청에서 구현하고 [통합 경로](development.ko.md#통합-구현을-마치는-시험)와 회귀를 검증한다.
 2. **[04 Persistent](prompt.ko.md#04-persistent-최적화와-개선)**에서만 최적화와 개선을 진행한다. 이전 측정 근거와 한도는 보존한다. P3의 계획 재생성 0회·1회는 기능 검증 결과이며 [패널 입력](#p3-04a-인계)의 p95와 U는 아직 측정하지 않았다.
 3. **[05 Ultra](prompt.ko.md#05-ultra-최종-검증)**에서 최종 통합본의 29개 조건과 B01~B14, 회귀와 성능 판정을 함께 교차 검증한다. 전체 구현·최적화·최종 검증은 아직 완료되지 않았다.
+
+## 03 Ultra 통합 결과
+
+**2026-12-27 · [P0~P5 총 29개 조건](integrated-03.ko.md#조건별-대조) 통과.** 위의 재개 계획을 실행했다. `27ea33c4`에서 시작해 기존 두 연결의 미커밋 통합 변경을 유지했다. `45bd1692`까지의 P4·P5 코드와 [새벽 능선 실행](integrated-03.ko.md#새벽-능선-실행), [주문 인계와 동의 회수](integrated-03.ko.md#통합-경로와-발견한-차이)를 검증했다.
+
+- 회복은 마나 한도 0을 유지하고 HP 50→80, 물약 1병, 원본 적용 1회다. [실제 Chrome과 CLI](../../measurements/interface-intent/integrated-03/lookout.json)에서 확인했다. 구매는 8코인을 예약하고 6코인을 정산한 뒤에도 최초 3판에만 비용을 기록했다. [독립 플레이어의 공개 호출 44건](../../measurements/interface-intent/integrated-03/player.json)을 새 소유자로 재생했다.
+- [실행 환경·명령·최초 차이·미검증 범위](integrated-03.ko.md#검증-명령)에 기록했다. Interface 277건, 에디터 125건, 지정 회귀 54건, 루트 2,242건이 통과했다. 별도 Execution 코어를 사용하는 과거 W2와 두 파일 32건은 `e9396513`에서만 확인했다.
+- [04 Persistent](prompt.ko.md#04-persistent-최적화와-개선)에서는 [기존 측정 검산과 새 입력](integrated-03.ko.md#04에서-재현할-입력)을 한 요청에서 이어 간다. 패널 이동 8회 재생성 0회, 수량 변경 1회 재생성 1회, 정렬 8회 재시뮬레이션 0회, 대기 피해 변경 재평가 2회, 가려진 마커 명령 0건이다. P3~P5의 p95·U와 05 최종 검증은 남아 있다.
