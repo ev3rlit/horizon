@@ -6,7 +6,7 @@
 
 ## 시작과 재개
 
-1. 저장소의 `AGENTS.md`와 [설계 헌법](../../rule/constitution.md) 전문을 먼저 읽는다. 제14장을 설계 및 리뷰 기준으로 적용한다. 헌법의 예시 API와 성능 목표는 현재 구현과 구분한다.
+1. 저장소의 `AGENTS.md`와 [설계 헌법](../../rules/constitution/README.md) 전문을 먼저 읽는다. 제14장을 설계 및 리뷰 기준으로 적용한다. 헌법의 예시 API와 성능 목표는 현재 구현과 구분한다.
 2. `git status --short`, `git diff --stat`, `git diff --cached --stat`, `git log -1 --oneline`으로 출발점을 확인한다. 신규 파일까지 포함해 작업할 파일의 현재 내용을 읽는다. 기존 작업과 동시 변경을 보존하고 충돌하는 부분은 최신 내용을 다시 읽어 조정한다. 별도 지시 없이 커밋, 푸시, 배포, 기존 변경 폐기를 하지 않는다.
 3. [로드맵](README.md), [도메인 경계](domains.ko.md), [단계별 근거](phases.ko.md), [오류 모델](../guides/architecture/error-model.ko.md), [합성 API](../guides/language/composition.ko.md)를 확인한다. 과거 구현 판정은 현재 코드와 테스트로 갱신한다. [개발 계획](reference.ko.md)은 패스 트레이서, [REALTIME](../../examples/studio/docs/REALTIME.md)은 실시간 렌더링의 세부 계획이다.
 4. `docs/records/engine-progress.ko.md`가 있으면 마지막 검증과 미완료 작업을 확인한다. 실제 변경과 관련 테스트를 대조한 뒤 첫 미완료 지점부터 이어간다. 이미 해결된 문제는 회귀 검증을 확인하고 넘어간다. 진행 기록이 없으면 아래 첫 재현부터 시작한다.

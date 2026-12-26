@@ -1,6 +1,6 @@
 # 선언형 집계와 반응형 질의
 
-**엔진 핵심 피처** · [피처 목록](../README.md) · [모델 질의](../entity-modeling-language/queries.ko.md) · [신호](../../guides/language/signals.ko.md) · [설계 헌법](../../../rule/constitution.md)
+**엔진 핵심 피처** · [피처 목록](../README.md) · [모델 질의](../entity-modeling-language/queries.ko.md) · [신호](../../guides/language/signals.ko.md) · [설계 헌법](../../../rules/constitution/README.md)
 
 **어느 항로에 방어 시설을 더 배치해야 할까?** Saltwake의 마지막 웨이브에는 원본 편성 기준으로 북쪽에 8척, 남쪽에 21척이 등장한다. 총 체력은 북쪽이 1,410 HP, 남쪽이 816 HP다. 적의 수와 총 체력 중 무엇을 기준으로 삼느냐에 따라 방어 전략이 달라진다.
 
@@ -16,7 +16,7 @@
 
 ## 제공하는 기능
 
-`everlight-engine/composition`의 `rows` 또는 `@everlight/compose`의 `aggregation`을 사용한다. [합성 함수](../../../packages/engine/src/composition/aggregation.ts)가 [레코드 선언](../../../packages/engine/src/composition/record-language.ts)을 만들면 [실행기](../../../packages/engine/src/composition/aggregation-plan.ts)가 질의를 처리한다. [헌법 제15.1절](../../../rule/constitution.md)에 따라 `pipe`와 `facet` 같은 편의 함수는 작성할 때 공개 연산으로 펼쳐진다. JSON과 YAML에는 함수가 남지 않는다.
+`everlight-engine/composition`의 `rows` 또는 `@everlight/compose`의 `aggregation`을 사용한다. [합성 함수](../../../packages/engine/src/composition/aggregation.ts)가 [레코드 선언](../../../packages/engine/src/composition/record-language.ts)을 만들면 [실행기](../../../packages/engine/src/composition/aggregation-plan.ts)가 질의를 처리한다. [헌법 제15.1절](../../../rules/constitution/README.md)에 따라 `pipe`와 `facet` 같은 편의 함수는 작성할 때 공개 연산으로 펼쳐진다. JSON과 YAML에는 함수가 남지 않는다.
 
 | 기능 | 연산과 동작 |
 | --- | --- |

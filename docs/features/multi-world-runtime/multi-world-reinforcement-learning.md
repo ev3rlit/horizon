@@ -4,7 +4,7 @@
 
 > 2026-12-26 · 검토용 제안. 2장은 현재 작업 트리에서 확인한 동작이다. 나머지 장의 Simulation Contract, TypeScript 선언, 도구 화면과 수용 기준은 설계 예시다. 성능 수치는 계산을 설명하기 위한 가정이다.
 
-[설계 헌법](../../../rule/constitution.md) · [피처 목록](../README.md) · [멀티 월드 런타임](README.md) · [공개 API](api.ko.md) · [기존 제안서](proposal.ko.md) · [메트릭](../metrics/api.ko.md) · [게임플레이](../../guides/gameplay/gameplay.ko.md)
+[설계 헌법](../../../rules/constitution/README.md) · [피처 목록](../README.md) · [멀티 월드 런타임](README.md) · [공개 API](api.ko.md) · [기존 제안서](proposal.ko.md) · [메트릭](../metrics/api.ko.md) · [게임플레이](../../guides/gameplay/gameplay.ko.md)
 
 ## 1. 같은 아레나에서 세 종류의 플레이어가 만난다
 

@@ -88,7 +88,7 @@ sequence(
 
 ### 오류 처리
 
-**엔진 필수 · 공통 합성 연산.** [설계 헌법 제6장](../../rule/constitution.md)에서 정한 원칙에 따라 오류와 결과를 데이터로 표현한다. 복구 규칙을 적용한 효과도 다른 `sequence`나 `parallel` 안에 넣을 수 있어야 한다. 아래 연산 이름과 규칙은 [오류 모델 설계안](../guides/architecture/error-model.ko.md)이며, 현재 공개 API는 [합성 가이드](../guides/language/composition.ko.md)를 따른다.
+**엔진 필수 · 공통 합성 연산.** [설계 헌법 제6장](../../rules/constitution/README.md)에서 정한 원칙에 따라 오류와 결과를 데이터로 표현한다. 복구 규칙을 적용한 효과도 다른 `sequence`나 `parallel` 안에 넣을 수 있어야 한다. 아래 연산 이름과 규칙은 [오류 모델 설계안](../guides/architecture/error-model.ko.md)이며, 현재 공개 API는 [합성 가이드](../guides/language/composition.ko.md)를 따른다.
 
 | 책임 | 연산 후보 | 합성 규칙 |
 | --- | --- | --- |

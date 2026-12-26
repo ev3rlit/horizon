@@ -6,7 +6,7 @@
 >
 > 이전 감사 기준 `f0f9fe4`와 조사 시점 `main`의 HEAD `f0f9fe44cb1e311a54f6f6ed62ac24d3c7316c55`가 일치한다. 소스 링크는 기존 미커밋 변경을 포함한 작업 트리를 기준으로 한다. **현행**은 확인한 구현, **제안**과 **후보**는 도입할 계약이다. 별도 표시가 없는 설계와 수용 기준도 제안이다.
 
-[설계 헌법](../../../../rule/constitution.md) · [결정 이력](../../../records/history.ko.md) · [피처 목록](../../README.md) · [선언형 집계](../../aggregation/README.md) · [멀티 월드](../../multi-world-runtime/README.md) · [Gameplay Ability System](../../gameplay-ability-system/README.md)
+[설계 헌법](../../../../rules/constitution/README.md) · [결정 이력](../../../records/history.ko.md) · [피처 목록](../../README.md) · [선언형 집계](../../aggregation/README.md) · [멀티 월드](../../multi-world-runtime/README.md) · [Gameplay Ability System](../../gameplay-ability-system/README.md)
 
 ## 1. 목표와 비목표
 
@@ -21,7 +21,7 @@
 
 ### 비목표와 중복 금지
 
-기존 record 실행기, 게임 링커, 스케줄러, GAS 집계기, 모델 컴파일러를 유지한다. 공통 인터프리터를 하나 더 만들거나 모든 도메인의 저장 형식을 일괄 교체하지 않는다. 컬렉션 전용 `pipe`·커링·체인 객체, 같은 연산의 즉시 계산판, 두 번째 수기 함수 목록도 추가하지 않는다. GPU 지원이나 속도 향상을 전제하지 않는다. [헌법 §5.1·§15.1](../../../../rule/constitution.md)에 따라 기존 합성으로 표현되지 않는 의미부터 입증한다.
+기존 record 실행기, 게임 링커, 스케줄러, GAS 집계기, 모델 컴파일러를 유지한다. 공통 인터프리터를 하나 더 만들거나 모든 도메인의 저장 형식을 일괄 교체하지 않는다. 컬렉션 전용 `pipe`·커링·체인 객체, 같은 연산의 즉시 계산판, 두 번째 수기 함수 목록도 추가하지 않는다. GPU 지원이나 속도 향상을 전제하지 않는다. [헌법 §5.1·§15.1](../../../../rules/constitution/README.md)에 따라 기존 합성으로 표현되지 않는 의미부터 입증한다.
 
 ## 2. 전체 아키텍처와 상태의 소유자
 
@@ -513,7 +513,7 @@ node --import tsx --test tests/composition-functional.test.ts tests/composition-
 
 ## 20. 헌법 추가 후보
 
-[헌법 제14장](../../../../rule/constitution.md)의 합성 폐쇄성, 명시적 의존성과 효과, 통합 의미, 표현 독립성, 결정성과 관측 가능성을 실제 리뷰에서 판정하기 위한 문안이다. **헌법 변경은 이 RFC의 범위 밖이다.** 기존 조문으로 판단할 수 있는 항목은 검토 질문으로만 남긴다.
+[헌법 제14장](../../../../rules/constitution/README.md)의 합성 폐쇄성, 명시적 의존성과 효과, 통합 의미, 표현 독립성, 결정성과 관측 가능성을 실제 리뷰에서 판정하기 위한 문안이다. **헌법 변경은 이 RFC의 범위 밖이다.** 기존 조문으로 판단할 수 있는 항목은 검토 질문으로만 남긴다.
 
 | 후보 문안 | 리뷰에서 요구할 증거 |
 | --- | --- |

@@ -1,6 +1,6 @@
 # 규칙 계획과 엔티티 행의 분리
 
-[설계 헌법](../../../rule/constitution.md) · [합성 가이드](../language/composition.ko.md) · [컴파일과 실행 계획](../../features/entity-modeling-language/compiler-and-runtime.ko.md) · [기존 측정 기록](../../records/semantic-kernel.ko.md)
+[설계 헌법](../../../rules/constitution/README.md) · [합성 가이드](../language/composition.ko.md) · [컴파일과 실행 계획](../../features/entity-modeling-language/compiler-and-runtime.ko.md) · [기존 측정 기록](../../records/semantic-kernel.ko.md)
 
 **2026-12-25 · 1~6단계 구현** — 규칙은 한 번만 연결하고, 엔티티를 만들 때는 그 엔티티의 행만 추가한다. 게임 선언, `sim.edit`, 스냅샷 형식과 실행 결과는 바꾸지 않았다. 설계와 다르게 구현한 부분과 남은 한계는 [구현 결과](#구현-결과)에 적었다. 그 밖의 절은 구현 전에 쓴 설계다.
 

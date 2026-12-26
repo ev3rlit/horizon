@@ -6,7 +6,7 @@
 
 ## 1. 시작과 재개
 
-1. [AGENTS.md](../../../AGENTS.md)와 [설계 헌법](../../../rule/constitution.md) 전문을 먼저 읽어라. [피처 개요](README.md), [제안서](proposal.ko.md), [개발 명세](development.ko.md)를 읽고 현재 코드와 대조하라. 제안서의 함수명, 패키지 트리, 도구와 성능 수치는 후보와 예시로 다뤄라.
+1. [AGENTS.md](../../../AGENTS.md)와 [설계 헌법](../../../rules/constitution/README.md) 전문을 먼저 읽어라. [피처 개요](README.md), [제안서](proposal.ko.md), [개발 명세](development.ko.md)를 읽고 현재 코드와 대조하라. 제안서의 함수명, 패키지 트리, 도구와 성능 수치는 후보와 예시로 다뤄라.
 2. 저장소 루트에서 아래 상태를 확인하라. [루트](../../../package.json)와 [CLI](../../../packages/cli/package.json)가 지원하는 Node.js 버전을 사용하라. 현재 CLI의 최소 버전은 24다.
 
 ```sh

@@ -1,6 +1,6 @@
 # Everlight Engine — Multi-World Runtime Architecture 제안서
 
-[피처 개요](README.md) · [현재 구현과 개발 순서](development.ko.md) · [설계 헌법](../../../rule/constitution.md)
+[피처 개요](README.md) · [현재 구현과 개발 순서](development.ko.md) · [설계 헌법](../../../rules/constitution/README.md)
 
 > **문서 상태** — 전달받은 제안서 23장의 순서와 내용을 유지하고, 시각화와 진행 표시를 표와 목록으로 정리했다. 아래 API와 CLI는 제안 예시다. 22장은 헌법 개정 후보이며 채택 여부는 별도 검토한다.
 

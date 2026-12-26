@@ -4,7 +4,7 @@
 
 > 2026-12-25 · 검토용 제안. **패키지별 Skill을 만들지 않고 단일 Everlight `SKILL.md`에서 지식을 계층적으로 공개한다**는 방향은 합의했다. 1장의 현황과 14장의 실제 사례를 제외한 파일 배치, 조회 계약, 단계와 수용 기준은 설계안이다.
 
-[설계 헌법](../../../rule/constitution.md) · [피처 목록](../README.md) · [API Document](../api-document/proposal.ko.md) · [컴파일 타임 역량 탐색](../capability-discovery/README.md) · [Verb-First CLI](../verb-first-cli/proposal.ko.md) · [기존 가이드](../../guides/README.md)
+[설계 헌법](../../../rules/constitution/README.md) · [피처 목록](../README.md) · [API Document](../api-document/proposal.ko.md) · [컴파일 타임 역량 탐색](../capability-discovery/README.md) · [Verb-First CLI](../verb-first-cli/proposal.ko.md) · [기존 가이드](../../guides/README.md)
 
 ## 1. 배경 — 함수를 찾은 다음에 남는 질문
 
@@ -14,7 +14,7 @@ DESK WAR의 종이클립은 채집 명령을 받고 자원 지점에 들어가�
 
 ### 현재 작업 트리에서 확인한 사실
 
-- [저장소 작업 지침](../../../AGENTS.md)은 게임 규칙을 작성할 때 `composition` 목록부터 보고 함수를 고른 뒤 상세와 호출 예를 확인하도록 한다. [함수 조회](../../../packages/cli/src/functions.ts)와 [등록 기능 조회](../../../packages/cli/src/discovery.ts#L203)가 있고, [함수 합성](../../guides/language/composition.ko.md)과 [능력의 조건과 결과](../../guides/gameplay/gameplay.ko.md)를 설명하는 문서가 있다. 저장소에 별도 `SKILL.md`나 `skills/everlight/` 트리는 없다.
+- [엔진 사용법 찾기](../../../rules/engine-usage/README.md)에서는 게임 규칙을 작성할 때 `composition` 목록부터 보고 함수를 고른 뒤 상세와 호출 예를 확인하도록 한다. [함수 조회](../../../packages/cli/src/functions.ts)와 [등록 기능 조회](../../../packages/cli/src/discovery.ts#L203)가 있고, [함수 합성](../../guides/language/composition.ko.md)과 [능력의 조건과 결과](../../guides/gameplay/gameplay.ko.md)를 설명하는 문서가 있다. 저장소에 별도 `SKILL.md`나 `skills/everlight/` 트리는 없다.
 - 기존 빌드의 함수 목록으로 아래 상세를 조회하면 `cast`와 `contribution`의 사용 예가 나온다. `AbilitySystem.grant`, `AbilitySystem.readGrants`, `AbilitySystem.revoke`는 `missing`에 남는다. [DESK WAR 조사 기록](../../../examples/deskwar/ENGINE.md)에서도 함수 조회 후 가이드와 구현, 테스트를 열어 호출 방법을 확인했다. 조회 누락만으로 엔진 기능이 없다고 판단할 수 없다.
 - 조사 시작 시점의 CLI에서 `get guide`, `get example`, `get api`는 모두 `resource.unknown`을 반환했다. [API Document 제안서](../api-document/proposal.ko.md)와 `examples/deskwar/`는 당시 미추적 자료였다. 두 자료를 가리키는 링크는 해당 작업 트리를 기준으로 한다.
 - 작성 중 작업 트리에 추가된 `packages/capability/src/guides.ts`에는 기존 `docs/guides/`를 제목별로 나누고 코드의 공개 경로를 연결하는 수집기가 있다. 이 수집기의 입력과 6장의 Skill 참조 트리는 구분한다. 9장의 명령과 출력은 이 제안에서 기대하는 계약이다.
@@ -50,7 +50,7 @@ Constitution → Skill → Knowledge → API Document / Examples → Engine
 
 | 계층 | 책임 | 원본과 변경 위치 |
 | --- | --- | --- |
-| Constitution | 어떤 설계를 받아들일지 정한다. | [헌법](../../../rule/constitution.md) 제3·5·13·14·15장. 원칙을 바꾸는 결정은 여기서 다룬다. |
+| Constitution | 어떤 설계를 받아들일지 정한다. | [헌법](../../../rules/constitution/README.md) 제3·5·13·14·15장. 원칙을 바꾸는 결정은 여기서 다룬다. |
 | Skill | 어떤 질문부터 하고 언제 탐색을 멈출지 안내한다. | 단일 `skills/everlight/SKILL.md`의 작업 절차와 탐색 지침 |
 | Knowledge | 개념, 선택 기준, 합성 순서, 실패 양상과 검증 방법을 설명한다. | 주제별 Markdown 본문과 명시한 관계. 이미 있는 설명은 원문을 연결한다. |
 | API Document | 공개 이름, 수신자, 서명, 타입, 등록 옵션과 출처를 제공한다. | 공개 선언·스키마·JSDoc에서 추출한 조회 결과. 오류는 해당 원자료나 추출기에서 고친다. |
@@ -129,7 +129,7 @@ skills/everlight/
 
 1. **원자료에서 기대 동작을 적는다.** 규칙, 예시 입력과 관찰할 결과부터 확인한다. ‘안에 있다’라는 상태와 ‘들어왔다’라는 변화를 구분한다.
 2. **일곱 질문으로 분해한다.** 아래 질문에 답하고 없거나 미정인 항목을 구별한다. 질문을 채우려고 비용이나 이벤트를 새로 만들지 않는다.
-3. **기존 조합을 찾는다.** 과제와 패턴에서 후보를 좁힌다. 현재는 [함수 조회 순서](../../../AGENTS.md)를 따르고, 새 API 조회가 제공되면 공개 경로와 타입을 따라간다. 입력과 출력의 단위, 시간 기준, 대상, 실패 분기를 대조한다.
+3. **기존 조합을 찾는다.** 과제와 패턴에서 후보를 좁힌다. 현재는 [함수 조회 순서](../../../rules/engine-usage/README.md)를 따르고, 새 API 조회가 제공되면 공개 경로와 타입을 따라간다. 입력과 출력의 단위, 시간 기준, 대상, 실패 분기를 대조한다.
 4. **작은 선언을 합성한다.** 조건, 비용, 효과와 반복 정책을 독립적으로 정의하고 다시 쓸 수 있는 조합에 이름을 붙인다. 어느 상태를 읽고 무엇을 변경하는지, 어떤 변환이 필요한지 드러낸다.
 5. **실행 경계를 정하고 검증한다.** 선언을 실행할 입력, 외부로 보낼 명령과 결과 처리 지점을 고른다. 정상 경로와 거부, 중복, 종료 후의 상태를 검사한다.
 
@@ -145,7 +145,7 @@ skills/everlight/
 
 **선언과 명령형 실행의 경계.** 게임 규칙은 조건과 효과가 보이는 데이터로 합성한다. 호스트가 입력을 받고 시간을 전진시키거나 런타임에 명령을 전달할 때는 수신자와 실행 시점, 결과와 실패 처리를 드러낸다. 호스트에서 같은 비용 차감이나 효과 지급을 다시 계산하지 않는다. 실행 순서와 데이터 배치 최적화는 선언의 의미를 보존하는 컴파일러와 런타임의 책임이다.
 
-**확장 판단.** 도메인 함수의 합성으로 해결할 수 있으면 코어를 확장하지 않는다. 찾지 못했을 때는 먼저 조회 누락과 표현력 부족을 구분한다. 표현할 수 없는 의미가 남을 때만 시도한 조합과 반례, 다른 규칙에서의 재사용 사례를 기록하고 [헌법](../../../rule/constitution.md) 제5.1절과 제15.1절에 따라 새 연산을 검토한다.
+**확장 판단.** 도메인 함수의 합성으로 해결할 수 있으면 코어를 확장하지 않는다. 찾지 못했을 때는 먼저 조회 누락과 표현력 부족을 구분한다. 표현할 수 없는 의미가 남을 때만 시도한 조합과 반례, 다른 규칙에서의 재사용 사례를 기록하고 [헌법](../../../rules/constitution/README.md) 제5.1절과 제15.1절에 따라 새 연산을 검토한다.
 
 ## 9. Verb-First CLI로 필요한 만큼 조회하기
 

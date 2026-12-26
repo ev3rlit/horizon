@@ -1,6 +1,6 @@
 # Semantic Kernel 구현과 검증 기록
 
-[마일스톤](../roadmap/semantic-kernel.ko.md) · [설계 헌법](../../rule/constitution.md) · [성능 원자료](../measurements/semantic-kernel/baseline.json)
+[마일스톤](../roadmap/semantic-kernel.ko.md) · [설계 헌법](../../rules/constitution/README.md) · [성능 원자료](../measurements/semantic-kernel/baseline.json)
 
 ## SK-00 조사 기준
 

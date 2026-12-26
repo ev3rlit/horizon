@@ -6,7 +6,7 @@ Goalify나 별도 자동화를 시작하지 않는다. 한국어로 진행 상�
 
 ## 1. 코어 개발과 충돌하지 않는 작업 경계
 
-1. [AGENTS.md](../../../AGENTS.md)와 [설계 헌법](../../../rule/constitution.md) 전문을 먼저 읽는다. `git status --short --untracked-files=all`, `git diff --stat`, `git diff --cached --stat`, `git log -1 --oneline`으로 기존 작업을 파악한다. 이 저장소의 최신 코어와 예제에는 미커밋 파일이 있다. 현재 체크아웃의 실제 파일을 기준으로 작업한다.
+1. [AGENTS.md](../../../AGENTS.md)와 [설계 헌법](../../../rules/constitution/README.md) 전문을 먼저 읽는다. `git status --short --untracked-files=all`, `git diff --stat`, `git diff --cached --stat`, `git log -1 --oneline`으로 기존 작업을 파악한다. 이 저장소의 최신 코어와 예제에는 미커밋 파일이 있다. 현재 체크아웃의 실제 파일을 기준으로 작업한다.
 2. [CLI 피처](README.md), [첫 개발 과제](development.ko.md), [제안서](proposal.ko.md), [명령 예시](inspect-scout.command.json)를 읽는다. [코어 진행 기록](../../records/engine-progress.ko.md)은 연동 현황을 파악하는 데만 사용한다. CLI 재개 기록이 있으면 현재 코드와 테스트를 대조하고 미완료 지점부터 시작한다.
 3. 아래 소유 범위를 지킨다. 처음부터 남의 변경이 있는 파일은 현재 내용을 보존한다. 시작 시점 이후 같은 파일에 들어온 변경도 반영한다.
 

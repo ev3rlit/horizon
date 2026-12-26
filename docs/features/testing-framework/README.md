@@ -1,6 +1,6 @@
 # Everlight 선언형 테스트 프레임워크
 
-[피처 목록](../README.md) · [제안서](proposal.ko.md) · [개발 순서와 완료 기준](development.ko.md) · [구현 및 검증 기록](progress.ko.md) · [설계 헌법](../../../rule/constitution.md)
+[피처 목록](../README.md) · [제안서](proposal.ko.md) · [개발 순서와 완료 기준](development.ko.md) · [구현 및 검증 기록](progress.ko.md) · [설계 헌법](../../../rules/constitution/README.md)
 
 **체력 100에서 피해 30을 받으면 70이 남아야 한다.** 피해를 20으로 잘못 입력해도 재생한 결과는 매번 80이고 체력 범위도 유효하다. 0.5초의 기대값을 따로 선언하면 이 오류를 잡을 수 있다.
 

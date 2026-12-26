@@ -4,7 +4,7 @@
 
 > 2026-12-25 · 검토용 제안. 2장은 현재 작업 트리와 기존 빌드 산출물에서 확인한 사실이다. 3장부터는 구현할 동작과 수용 기준이다. `api` 명령과 새 산출물은 아직 제공하지 않는다.
 
-[설계 헌법](../../../rule/constitution.md) · [피처 목록](../README.md) · [컴파일 타임 역량 탐색](../capability-discovery/README.md) · [Verb-First CLI](../verb-first-cli/proposal.ko.md) · [선언형 공개 API](../declaration-api/proposal.ko.md)
+[설계 헌법](../../../rules/constitution/README.md) · [피처 목록](../README.md) · [컴파일 타임 역량 탐색](../capability-discovery/README.md) · [Verb-First CLI](../verb-first-cli/proposal.ko.md) · [선언형 공개 API](../declaration-api/proposal.ko.md)
 
 ## 1. 첫 번째 질문
 
@@ -62,7 +62,7 @@ node --import tsx packages/cli/src/main.ts get api --json
 
 ## 3. 제안하는 문서의 단위와 경계
 
-[헌법 제3·13·14장](../../../rule/constitution.md)에 따라 사람이 읽는 설명과 AI가 탐색하는 관계를 같은 선언에서 얻는다. 함수 합성을 이해하려면 입력과 출력 사이의 타입, 제약, 효과를 확인할 수 있어야 한다. 인스턴스 메서드도 이때 필요한 호출 규약이다. 게임 규칙을 클래스 생명주기로 바꾸거나 게임 IR에 문서 전용 연산을 추가할 이유는 없다.
+[헌법 제3·13·14장](../../../rules/constitution/README.md)에 따라 사람이 읽는 설명과 AI가 탐색하는 관계를 같은 선언에서 얻는다. 함수 합성을 이해하려면 입력과 출력 사이의 타입, 제약, 효과를 확인할 수 있어야 한다. 인스턴스 메서드도 이때 필요한 호출 규약이다. 게임 규칙을 클래스 생명주기로 바꾸거나 게임 IR에 문서 전용 연산을 추가할 이유는 없다.
 
 - **공개 경로**는 사용자가 실제로 가져올 수 있는 모듈과 이름이다. 공개 경로마다 값·타입 공간을 구분한다. `export type { AbilitySystem }`은 인스턴스 탐색을 허용한다. 이 경로에 `new AbilitySystem()`이나 정적 호출을 제안하지 않는다.
 - **선언**은 함수, 타입 별칭, 인터페이스, 클래스, 메서드, 프로퍼티, 상수, 네임스페이스다. 각 선언에 서명, 멤버와 참조를 연결한다. 호출 가능한 프로퍼티는 프로퍼티로 남기고 호출 서명을 붙인다.

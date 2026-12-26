@@ -1,6 +1,6 @@
 # 멀티 월드 런타임 개발 순서와 완료 기준
 
-[피처 개요](README.md) · [아키텍처 제안서](proposal.ko.md) · [설계 헌법](../../../rule/constitution.md)
+[피처 개요](README.md) · [아키텍처 제안서](proposal.ko.md) · [설계 헌법](../../../rules/constitution/README.md)
 
 이 문서는 구현 전 기준선과 5단계 인수 조건을 보존한다. 실제 실행은 [게임과 에디터 열기](README.md), [공개 API로 전투 두 개 실행하기](api.ko.md), [단계별 검증 기록](progress.ko.md)에서 확인한다.
 

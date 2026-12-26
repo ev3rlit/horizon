@@ -259,4 +259,4 @@ node --import tsx packages/cli/src/main.ts inspect workspace \
   --workspace --selection scene=west-guard --json
 ```
 
-설계와 검증의 기준은 [설계 헌법](../../rule/constitution.md), [개발 순서와 완료 기준](../../docs/features/spatial-editor/development.ko.md), [에디터 진행 기록](../../docs/features/spatial-editor/progress.ko.md)에 있다. Progressive JSON은 별도 검토 범위다.
+설계와 검증의 기준은 [설계 헌법](../../rules/constitution/README.md), [개발 순서와 완료 기준](../../docs/features/spatial-editor/development.ko.md), [에디터 진행 기록](../../docs/features/spatial-editor/progress.ko.md)에 있다. Progressive JSON은 별도 검토 범위다.

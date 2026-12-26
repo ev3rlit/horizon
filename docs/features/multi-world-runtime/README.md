@@ -113,4 +113,4 @@ npm run sample:world-runtime
 
 화면 시험은 로컬 포트와 Chromium이 필요하다. `CHROMIUM_PATH`로 실행 파일을 지정할 수 있다. 기본 실행에 사용된 렌더러는 `environment.json`과 `result.json`에서 확인한다. 설치 시험은 npm 캐시에 없는 의존성을 내려받을 수 있다. 일반 조작은 UI와 CLI를 사용하며 문맥 손실만 WebGL 확장으로 유발한다.
 
-[공개 API와 지원 범위](api.ko.md) · [개발 명세와 기존 격리 예제](development.ko.md) · [아키텍처 제안서](proposal.ko.md) · [Persistent 개발 프롬프트](prompt.ko.md) · [설계 헌법](../../../rule/constitution.md)
+[공개 API와 지원 범위](api.ko.md) · [개발 명세와 기존 격리 예제](development.ko.md) · [아키텍처 제안서](proposal.ko.md) · [Persistent 개발 프롬프트](prompt.ko.md) · [설계 헌법](../../../rules/constitution/README.md)

@@ -1,6 +1,6 @@
 # 렌더링 설계
 
-[개요](README.md) · [제안서](proposal.ko.md) · [설계 헌법](../../../rule/constitution.md)
+[개요](README.md) · [제안서](proposal.ko.md) · [설계 헌법](../../../rules/constitution/README.md)
 
 **렌더링 기능은 데이터다.** 셰이더 코드까지 포함해 문서 하나로 직렬화된다. 컴파일러가 이 문서와 장치의 역량을 받아 실행 계획을 만들고, 호스트가 프레임마다 계획을 스케줄링하고, 얇은 백엔드가 GPU 명령으로 바꾼다.
 

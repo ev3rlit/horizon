@@ -1,6 +1,6 @@
 # 선언형 테스트 프레임워크 개발 순서와 완료 기준
 
-[피처 개요](README.md) · [제안서](proposal.ko.md) · [설계 헌법](../../../rule/constitution.md)
+[피처 개요](README.md) · [제안서](proposal.ko.md) · [설계 헌법](../../../rules/constitution/README.md)
 
 첫 목표는 **게임과 독립적으로 작성한 기대값을 실행 결과와 대조하고, 실패한 선언의 위치를 돌려주는 것**이다. 1~2단계의 사용법은 [실행 안내](README.md), 실제 시험과 결과는 [구현 기록](progress.ko.md)에서 볼 수 있다. 3~6단계는 후속 설계다.
 

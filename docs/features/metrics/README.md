@@ -1,6 +1,6 @@
 # Everlight 메트릭 시스템
 
-**엔진 핵심 피처** · [공개 API](api.ko.md) · [실행 예제](../../../examples/metrics/headless.mjs) · [피처 목록](../README.md) · [제안서 14장](proposal.ko.md) · [설계 헌법](../../../rule/constitution.md)
+**엔진 핵심 피처** · [공개 API](api.ko.md) · [실행 예제](../../../examples/metrics/headless.mjs) · [피처 목록](../README.md) · [제안서 14장](proposal.ko.md) · [설계 헌법](../../../rules/constitution/README.md)
 
 **숲에서 고블린을 30마리 처치하는 퀘스트를 수락했다. 이미 처치한 18마리도 인정할까?** 누적 실적을 인정하면 첫 화면에 18/30을 표시한다. 수락 이후의 처치만 인정하면 수락 시점의 18을 기준값으로 저장하고 0/30부터 시작한다.
 

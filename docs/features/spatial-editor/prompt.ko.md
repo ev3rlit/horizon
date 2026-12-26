@@ -6,7 +6,7 @@
 
 ## 1. 시작과 재개
 
-1. [AGENTS.md](../../../AGENTS.md)와 [설계 헌법](../../../rule/constitution.md) 전문을 읽는다. 제3.8절과 제14장을 설계·리뷰에 적용한다. 도구와 배치를 데이터로 선언하고 함수로 합성한다. 합성한 작업 공간도 다시 배치할 수 있게 한다. 명령의 의존성, 효과와 실패를 추적할 수 있어야 한다.
+1. [AGENTS.md](../../../AGENTS.md)와 [설계 헌법](../../../rules/constitution/README.md) 전문을 읽는다. 제3.8절과 제14장을 설계·리뷰에 적용한다. 도구와 배치를 데이터로 선언하고 함수로 합성한다. 합성한 작업 공간도 다시 배치할 수 있게 한다. 명령의 의존성, 효과와 실패를 추적할 수 있어야 한다.
 2. 저장소 루트에서 `git status --short --untracked-files=all`, `git diff --stat`, `git diff --cached --stat`, `git log -1 --oneline`을 확인한다. 추적되지 않은 파일과 작업 중 들어온 변경을 보존한다. [코어 기록](../../records/engine-progress.ko.md)과 [CLI 기록](../verb-first-cli/progress.ko.md)은 현재 코드와 대조한다.
 3. [피처 개요](README.md), [개발 순서와 완료 기준](development.ko.md), [Boreal 배치](boreal.workspace.json), [제안서](proposal.ko.md), [React TSX 설계](../ui/react-renderer.ko.md)를 확인한다. 제안서의 패키지 목록은 설계 후보로 다룬다.
 4. `docs/features/spatial-editor/progress.ko.md`가 있으면 상단의 재현 명령을 실행한다. 통과한 단계는 유지하고 첫 미완료 동작부터 이어간다. 이미 동작하는 기능을 다시 만들지 않는다.

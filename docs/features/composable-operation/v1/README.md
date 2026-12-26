@@ -2,7 +2,7 @@
 
 [버전 안내](../README.md) · [v2 기술 제안](../v2/proposal.ko.md)
 
-**엔진 핵심 피처 · M0–M5 구현, M6 측정** · [피처 목록](../../README.md) · [RFC](proposal.ko.md) · [선언형 집계](../../aggregation/README.md) · [설계 헌법](../../../../rule/constitution.md)
+**엔진 핵심 피처 · M0–M5 구현, M6 측정** · [피처 목록](../../README.md) · [RFC](proposal.ko.md) · [선언형 집계](../../aggregation/README.md) · [설계 헌법](../../../../rules/constitution/README.md)
 
 계산을 한 번 선언해 저장하고, 한 번 컴파일한 계획을 여러 월드에서 따로 실행한다. 전투 AI, HUD와 밸런스 도구가 "살아 있는 함선의 체력 합계"를 각자 다시 작성하지 않는다. 어느 월드를 읽고 언제 갱신할지만 소비자마다 정한다.
 

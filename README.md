@@ -44,7 +44,7 @@ Declarative programming and functional composition guide every design decision. 
 
 **Object-oriented programming is optional. Composition is essential.**
 
-[문서 목차](docs/README.md)에서 가이드, 피처, 로드맵을 주제별로 찾을 수 있습니다. [Everlight 설계 헌법](rule/constitution.md)은 모든 구현과 개발 절차의 기준입니다. [게임 엔진 장기 로드맵](docs/roadmap/README.md)에서 단계별 목표와 영역별 기능을 확인할 수 있습니다.
+[문서 목차](docs/README.md)에서 가이드, 피처, 로드맵을 주제별로 찾을 수 있습니다. [Everlight 설계 헌법](rules/constitution/README.md)은 모든 구현과 개발 절차의 기준입니다. [게임 엔진 장기 로드맵](docs/roadmap/README.md)에서 단계별 목표와 영역별 기능을 확인할 수 있습니다.
 
 ## 함수 합성으로 만드는 세계
 

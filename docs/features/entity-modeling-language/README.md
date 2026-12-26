@@ -41,4 +41,4 @@ Encounter는 [TypeScript](examples/character/encounter.ts), [JSON](examples/char
 
 [Component · Field · Type System](proposals/component-field-type-system.ko.md) · [필드 중심 재귀 합성](proposals/recursive-composition.ko.md) · [게임 관계 모델](proposals/relational-modeling.ko.md) · [모델링 패러다임](proposals/modeling-paradigm.ko.md) · [선언 범위별 함수와 패키지 제안](proposals/declaration-scopes.ko.md)
 
-원문은 제안 당시 예시를 그대로 보존한다. 원문 사이의 차이는 [설계 결정](design.ko.md)에서 다룬다. [헌법](../../../rule/constitution.md)이 모든 설계와 검증에 우선한다.
+원문은 제안 당시 예시를 그대로 보존한다. 원문 사이의 차이는 [설계 결정](design.ko.md)에서 다룬다. [헌법](../../../rules/constitution/README.md)이 모든 설계와 검증에 우선한다.

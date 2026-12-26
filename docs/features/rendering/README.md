@@ -1,6 +1,6 @@
 # Everlight 렌더링
 
-[설계](design.ko.md) · [진행 상황](progress.ko.md) · [제안서 원문](proposal.ko.md) · [결정 이력](../../records/history.ko.md#렌더링) · [피처 목록](../README.md) · [설계 헌법](../../../rule/constitution.md)
+[설계](design.ko.md) · [진행 상황](progress.ko.md) · [제안서 원문](proposal.ko.md) · [결정 이력](../../records/history.ko.md#렌더링) · [피처 목록](../README.md) · [설계 헌법](../../../rules/constitution/README.md)
 
 **엔진 핵심 피처.** 렌더링 기술을 선언하고 합성하고 교체하고 관측할 수 있는 기반을 만들고, 그 위에 제안서의 P0–P4를 구현한다. 새 코드는 `packages/rendering/`에 둔다.
 

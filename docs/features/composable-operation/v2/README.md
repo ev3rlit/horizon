@@ -17,4 +17,4 @@ v2에서는 같은 조건의 두 선언 모두 처음에 20,000행을 집계하�
 
 두 표를 함께 확정하는 실험은 두 원본을 한 소유자가 관리하는 경우만 다룬다. WASM SIMD와 WebGPU는 범위가 제한된 정수 합계로 측정했다. 이 실험들은 모두 일반 실행 경로에서 제외했다.
 
-[버전 안내](../README.md) · [v1 구현](../v1/README.md) · [설계 헌법](../../../../rule/constitution.md) · [결정 이력](../../../records/history.ko.md#연산과-실행-계획)
+[버전 안내](../README.md) · [v1 구현](../v1/README.md) · [설계 헌법](../../../../rules/constitution/README.md) · [결정 이력](../../../records/history.ko.md#연산과-실행-계획)

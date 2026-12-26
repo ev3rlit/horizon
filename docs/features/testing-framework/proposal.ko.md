@@ -1,6 +1,6 @@
 # Everlight 선언형 테스트 프레임워크 제안서
 
-[피처 개요](README.md) · [현재 구현과 개발 순서](development.ko.md) · [설계 헌법](../../../rule/constitution.md)
+[피처 개요](README.md) · [현재 구현과 개발 순서](development.ko.md) · [설계 헌법](../../../rules/constitution/README.md)
 
 > **문서 상태** — 전달받은 제안서의 16개 장과 코드 예제를 유지하고, 실행 화면과 단계별 결과를 표로 정리했다. 함수명, 패키지 경계와 CLI 문법은 제안이다. 예시의 성공·실패 기록과 성능 수치는 설명용 가상 데이터다.
 

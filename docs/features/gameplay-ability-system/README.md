@@ -2,7 +2,7 @@
 
 **게임플레이 피처 설계안 · Everfense의 `gas-ts` 이식과 선언형 전환**
 
-[피처 목록](../README.md) · [설계 헌법](../../../rule/constitution.md) · [현재 능력 API](../../guides/gameplay/gameplay.ko.md) · [개발 순서와 인수 테스트 · 11~18절](development.ko.md) · [세 작품을 완성하는 Persistent 개발 프롬프트](prompt.ko.md)
+[피처 목록](../README.md) · [설계 헌법](../../../rules/constitution/README.md) · [현재 능력 API](../../guides/gameplay/gameplay.ko.md) · [개발 순서와 인수 테스트 · 11~18절](development.ko.md) · [세 작품을 완성하는 Persistent 개발 프롬프트](prompt.ko.md)
 
 마법사가 화염구를 시전한다. 마나를 한 번 지불하고, 투사체가 적중하면 피해와 화상을 적용한다. 화상이 세 번 겹친 상태로 저장했다가 다시 열어도 남은 피해, 만료 시점, 연출의 종료가 일치해야 한다. 게임 제작자는 화염구의 비용이나 적중 효과만 교체해 다른 주문을 만들 수 있어야 한다.
 
@@ -23,7 +23,7 @@ Everfense의 TypeScript 패키지 `@everfense/gas`가 구현한 Gameplay Ability
 
 ## 2. 설계 원칙과 판단 기준
 
-작업 전에 [저장소 지침](../../../AGENTS.md), [헌법 전문](../../../rule/constitution.md), 원본 저장소의 `AGENTS.md`를 읽는다. 헌법 제14장을 설계와 리뷰의 기준으로 삼고 제15장의 절차에 따라 기본 연산을 검토한다.
+작업 전에 [저장소 지침](../../../AGENTS.md), [헌법 전문](../../../rules/constitution/README.md), 원본 저장소의 `AGENTS.md`를 읽는다. 헌법 제14장을 설계와 리뷰의 기준으로 삼고 제15장의 절차에 따라 기본 연산을 검토한다.
 
 - **도메인과 의미 우선** — 값의 단위, 상태 전이, 소유 관계, 사건, 제약, 실패 시 확정 범위를 먼저 정의한다.
 - **선언과 합성** — 규칙과 실행 흐름을 분석 가능한 데이터로 표현한다. 합성 결과를 다시 합성하고, 내부 구성을 탐색·편집하며 원본과 변경 출처를 추적한다.

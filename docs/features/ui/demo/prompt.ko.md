@@ -4,7 +4,7 @@ Horizon 저장소에서 **Everlight UI Demo를 실제로 플레이할 수 있는
 
 ## 1. 범위와 출발점
 
-1. [AGENTS.md](../../../../AGENTS.md)와 [설계 헌법](../../../../rule/constitution.md) 전문을 먼저 읽어라. [데모 기획](README.md), [화면 명세](screens.ko.md), [D1~D4 및 시나리오 A~E](development.ko.md)를 인수 기준으로 사용하라. 공통 동작은 [UI 실행 규약](../design.ko.md)을 따른다.
+1. [AGENTS.md](../../../../AGENTS.md)와 [설계 헌법](../../../../rules/constitution/README.md) 전문을 먼저 읽어라. [데모 기획](README.md), [화면 명세](screens.ko.md), [D1~D4 및 시나리오 A~E](development.ko.md)를 인수 기준으로 사용하라. 공통 동작은 [UI 실행 규약](../design.ko.md)을 따른다.
 2. `git status --short --untracked-files=all`, `git diff --stat`, `git diff --cached --stat`, `git log -5 --oneline`으로 현재 상태를 확인하라. 이미 구현한 부분은 재사용하고 기존 변경·저장 데이터·다른 작업의 산출물을 보존하라.
 3. 실행 진입점은 `examples/uidemo/`, 표시 이름은 **Everlight UI Demo**, 단일 파일은 `UIDemo.html`로 한다. 별도의 게임 고유명을 붙이지 마라. 우편 열차 배경은 예시로 활용하되 플레이 흐름과 수집·육성·전투의 연결을 우선하라.
 4. 이 작업의 대상은 신규 데모다. Saltwake 전체 전환은 별도 과제다. 공용 UI 기능이 아직 없다면 필요한 부분부터 공개 합성 API로 구현하고, Saltwake 주문과 데모 상점이 같은 확인 동작을 쓰는 작은 통합 시험으로 재사용성을 증명하라.

@@ -1,6 +1,6 @@
 # Gameplay Ability System 이식과 인수 테스트
 
-[목표와 설계 · 1~10절](README.md) · [피처 목록](../README.md) · [설계 헌법](../../../rule/constitution.md) · [Persistent 개발 프롬프트](prompt.ko.md)
+[목표와 설계 · 1~10절](README.md) · [피처 목록](../README.md) · [설계 헌법](../../../rules/constitution/README.md) · [Persistent 개발 프롬프트](prompt.ko.md)
 
 **구현과 인수 검사 완료** · 15절에 실행 조건·증거 경로·미검증 범위를, 17절에 항목별 결과를 기록했다.
 

@@ -298,7 +298,7 @@
 
 ## 2026-12-20 KST · Studio에서 제약 원문과 도달 거리 확인
 
-- `4e2be58`에 이어 `src/engine/review.ts`의 선택적 `traceConstraints`와 `language/links.ts`, `src/studio/{source-review,JointPlot,source-inspector.css}`, [가이드](../guides/presentation/animation.ko.md#손목과-목표-사이의-거리-확인하기)를 갱신했다. 기준 자세·기본 검사 응답은 보존했다. 작업 중 변경된 `rule/constitution.md` 779행 전문을 다시 확인했다. 신규 3.9–3.12는 기본 제공 기능과 도구를 같은 공개 규격으로 합성하고 탐색·편집하도록 요구한다. 진행 중인 별도 CLI·Editor 작업을 건드리지 않았다.
+- `4e2be58`에 이어 `src/engine/review.ts`의 선택적 `traceConstraints`와 `language/links.ts`, `src/studio/{source-review,JointPlot,source-inspector.css}`, [가이드](../guides/presentation/animation.ko.md#손목과-목표-사이의-거리-확인하기)를 갱신했다. 기준 자세·기본 검사 응답은 보존했다. 작업 당시 변경된 [설계 헌법](../../rules/constitution/README.md) 전문 779행을 다시 확인했다. 신규 3.9–3.12는 기본 제공 기능과 도구를 같은 공개 규격으로 합성하고 탐색·편집하도록 요구한다. 진행 중인 별도 CLI·Editor 작업을 건드리지 않았다.
 - `artifacts/engine/constraint-review-red.log`의 4건과 `rig-channel-red.log`의 누락된 채널 제안을 재현하고 수정했다. `constraint-lsp.log`의 언어 85건·타입·빌드, `constraint-recheck.log`의 합성 682건·11월드, `constraint-all.log`의 전체 1,100건 통과. 마지막 혼합 채널 회귀 검사는 개별 언어와 전체 모음에 포함했다. `constraint-guide.log`에서 예제 13개, `constraint-isolated.log`와 `constraint-consumer.log`에서 분리한 9월드·언어·패키지 설치와 CLI를 확인했다.
 - `constraint-review-gpu/grip.png`에서 점선, 1 m 남음과 목표 원문 80행을 확인했다. `constraint-review-gl.log`, `constraint-package.log`, `constraint-release-asar.log`의 Studio 합성, 두 렌더러 프레임 복원, ASAR 및 Player 검사가 통과했다. [검증 범위](../roadmap/verified-engine.ko.md)를 갱신했다.
 - 다음은 `src/engine/terrain.ts`의 양방향 높이 차분을 `Field`의 공개 합성 연산으로 만들고 평면과 원본 R16의 높이·법선으로 대조한다. 이어 사용자가 직접 조합·교체할 수 있는 목표 투영과 방향 정렬로 `footIK`를 구성한다. 기본 보정 선언과 검사 도구의 출처·변경 관계를 보존한다.
@@ -1051,7 +1051,7 @@
 
 ## 시작 상태
 
-- `AGENTS.md`, [개발 지침](../roadmap/engine-prompt.ko.md), [헌법](../../rule/constitution.md), [오류 정책](../guides/architecture/error-model.ko.md), [도메인](../roadmap/domains.ko.md), [단계](../roadmap/phases.ko.md), [합성](../guides/language/composition.ko.md)을 확인했다. 진행 기록은 없었다.
+- `AGENTS.md`, [개발 지침](../roadmap/engine-prompt.ko.md), [헌법](../../rules/constitution/README.md), [오류 정책](../guides/architecture/error-model.ko.md), [도메인](../roadmap/domains.ko.md), [단계](../roadmap/phases.ko.md), [합성](../guides/language/composition.ko.md)을 확인했다. 진행 기록은 없었다.
 - HEAD `c9c1d0f`. `git status --short` 389줄, 추적 파일 98개 변경, 스테이징 0건. 원래 월드·렌더러·작품·문서와 앞선 합성/시계/게임 데이터 작업을 보존한다. 시작 시점의 파일 목록과 통계, 코어 일부 사본은 로컬 `artifacts/engine/{status.before,diff.before,index.before,start/}`에 있다. 커밋, 푸시, 배포, 자동화는 하지 않는다.
 - Node 24.18.0, macOS arm64, Apple M1 Max. `npm run test:composition` 42개 통과. `npm run bench:composition`의 대상 지정 입력 8,192개 중앙값은 관측소 64/1,024/4,096개에서 각 3.95/4.69/6.14 ms. `artifacts/engine/baseline.log`. 한 번의 계측이므로 성능 결론에 쓰지 않는다.
 - [오류 모델의 재현 명령](../guides/architecture/error-model.ko.md#첫-구현-과제) 관측값은 `{ mana: 7, changes: [], outputs: [] }`. `artifacts/engine/repro-before.log`. 시나리오 소스와 IR의 기존 수동 재생은 `artifacts/composition/expedition{,-take}.json`. 이전 전체 428개 통과는 시나리오 추가 전 결과다.

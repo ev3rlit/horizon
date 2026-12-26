@@ -1,6 +1,6 @@
 # Everlight 메트릭 시스템 제안서
 
-[피처 개요](README.md) · [피처 목록](../README.md) · [설계 헌법](../../../rule/constitution.md)
+[피처 개요](README.md) · [피처 목록](../README.md) · [설계 헌법](../../../rules/constitution/README.md)
 
 > **구현 안내** · 실제 선언 문법과 시간 단위는 [공개 API](api.ko.md)에서 확인합니다. 7장의 실행 예제와 [패키지 예제](../../../examples/metrics/headless.mjs)는 그대로 실행할 수 있습니다. 나머지 코드 블록과 대시보드 수치는 설계 의도를 설명하는 예시입니다.
 
@@ -449,7 +449,7 @@ select(kills, { world: simulationA, player: playerA })
 
 공개 경로는 `everlight-engine/metrics`입니다. [구현 모듈](../../../packages/engine/src/metrics/index.ts)은 계측기와 선언 검증, 기록, 시간 구간, 파생식, 알림, 저장본, 게임 수집기와 화면 연결을 제공합니다. 아래는 초기 제안의 책임 분류입니다.
 
-[설계 헌법 제15.1절](../../../rule/constitution.md)에 따라 공통 집계, 반응형 계산, 게임 규칙은 기존 모듈을 사용합니다.
+[설계 헌법 제15.1절](../../../rules/constitution/README.md)에 따라 공통 집계, 반응형 계산, 게임 규칙은 기존 모듈을 사용합니다.
 
 ```text
 metrics/

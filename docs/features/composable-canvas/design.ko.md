@@ -1,6 +1,6 @@
 # 캔버스를 데이터로 선언하고 함수로 합성하는 설계
 
-[개요](README.md) · [개발 순서](development.ko.md) · [설계 헌법](../../../rule/constitution.md)
+[개요](README.md) · [개발 순서](development.ko.md) · [설계 헌법](../../../rules/constitution/README.md)
 
 ## 1. 무엇을 저장하고 무엇을 실행하는가
 

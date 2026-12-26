@@ -2,7 +2,7 @@
 
 **Package-oriented, Declaration-first, Composition-driven Architecture**
 
-> 이 문서는 제안 당시의 23개 장을 순서대로 정리한다. 예시의 이름, 타입과 실행 정책에는 검토 중인 내용이 포함된다. 현재 작동하는 코드는 [공개 API 가이드](README.md), 조사한 이름은 [공개 API 분류표](public-api.json), 확인한 수치와 한계는 [측정과 검증](measurements.ko.md)에서 확인한다. 최상위 설계 기준은 저장소의 `rule/constitution.md`다.
+> 이 문서는 제안 당시의 23개 장을 순서대로 정리한다. 예시의 이름, 타입과 실행 정책에는 검토 중인 내용이 포함된다. 현재 작동하는 코드는 [공개 API 가이드](README.md), 조사한 이름은 [공개 API 분류표](public-api.json), 확인한 수치와 한계는 [측정과 검증](measurements.ko.md)에서 확인한다. 최상위 설계 기준은 저장소의 [설계 헌법](../../../rules/constitution/README.md)이다.
 
 ## 1. 제안 배경
 

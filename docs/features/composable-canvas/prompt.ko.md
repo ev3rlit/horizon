@@ -15,7 +15,7 @@
 
 ## 2. 작업 시작과 재개
 
-- [AGENTS.md](../../../AGENTS.md)와 [설계 헌법](../../../rule/constitution.md) 전문을 먼저 읽어라. 특히 3.8~3.12와 제14·15장을 구현과 리뷰에 적용하라.
+- [AGENTS.md](../../../AGENTS.md)와 [설계 헌법](../../../rules/constitution/README.md) 전문을 먼저 읽어라. 특히 3.8~3.12와 제14·15장을 구현과 리뷰에 적용하라.
 - [캔버스 설계](design.ko.md), [C1~C5 작업표](development.ko.md), [원안](proposal.ko.md), [공간형 에디터](../spatial-editor/README.md), [Project Explorer M1](../project-explorer/development.ko.md)을 읽어라. 원안의 패키지 목록과 API는 설계 후보로 다룬다. C1~C5는 아래 단계에 통합해 검증하고, 중복 구현하지 마라.
 - [에디터 사용법](../../../packages/editor/README.md), [프로젝트 인수 기록](../project-explorer/progress.ko.md), [엔진 기록](../../records/engine-progress.ko.md), [CLI 기록](../verb-first-cli/progress.ko.md)을 현재 코드와 대조하라. 과거 개발 프롬프트의 종료 조건을 이번 작업에 적용하지 마라.
 - 루트에서 `git status --short --untracked-files=all`, `git diff --stat`, `git diff --cached --stat`, `git log -1 --oneline`, `node --version`을 확인하라. Node.js 24를 기준으로 한다. 기존 변경과 미추적 코드, 다른 세션의 프로필·서버·빌드 결과를 보존하라. 공유 파일은 수정 직전에 다시 읽어라. 별도 요청 없이 커밋·푸시·배포하거나 예약 작업을 만들지 마라.

@@ -6,7 +6,7 @@
 
 ## 1. 시작과 재개
 
-1. [AGENTS.md](../../../AGENTS.md)와 [설계 헌법](../../../rule/constitution.md) 전문을 먼저 읽어라. [피처 개요](README.md), [실행 규약](design.ko.md), [로컬라이징](localization.ko.md), [개발 순서와 인수 시험](development.ko.md)을 구현 기준으로 사용하라. [제안서 원문](proposal.ko.md)에서 의도와 누락된 경계를 확인하라. 원문의 내장 설정 전체 목록, 패키지명, 문법, 성능 예시와 헌법 개정안은 검토 후보로 유지하라.
+1. [AGENTS.md](../../../AGENTS.md)와 [설계 헌법](../../../rules/constitution/README.md) 전문을 먼저 읽어라. [피처 개요](README.md), [실행 규약](design.ko.md), [로컬라이징](localization.ko.md), [개발 순서와 인수 시험](development.ko.md)을 구현 기준으로 사용하라. [제안서 원문](proposal.ko.md)에서 의도와 누락된 경계를 확인하라. 원문의 내장 설정 전체 목록, 패키지명, 문법, 성능 예시와 헌법 개정안은 검토 후보로 유지하라.
 2. 저장소 루트에서 아래 상태를 확인하라. [CLI](../../../packages/cli/package.json)와 [에디터](../../../packages/editor/package.json)의 지원 버전을 확인하고 현재 셸에서 Node.js 24를 선택하라. 전역 기본값을 바꾸지 마라.
 
 ```sh

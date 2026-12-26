@@ -11,4 +11,4 @@
 
 [v2](v2/README.md)는 `everlight-engine/operation`의 `collection`과 기존 레코드 실행기를 다룬다. 저장할 배열과 맵의 타입을 정의할 때는 [`everlight-engine/collections`](../../../packages/engine/src/collections.ts)를 사용한다. 문서 폴더의 버전은 패키지나 저장 문서의 버전과 독립적이다.
 
-[피처 목록](../README.md) · [선언형 집계](../aggregation/README.md) · [결정 이력](../../records/history.ko.md#연산과-실행-계획) · [설계 헌법](../../../rule/constitution.md)
+[피처 목록](../README.md) · [선언형 집계](../aggregation/README.md) · [결정 이력](../../records/history.ko.md#연산과-실행-계획) · [설계 헌법](../../../rules/constitution/README.md)

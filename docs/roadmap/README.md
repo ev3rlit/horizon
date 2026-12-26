@@ -1,6 +1,6 @@
 # Everlight Engine 장기 로드맵
 
-[설계 헌법](../../rule/constitution.md) · [상위 도메인 24개](domains.ko.md) · [42개 목표별 구현 근거](phases.ko.md) · [영역별 기능 목록](#영역별-기능-목록) · [검증 기록](#검증-기록)
+[설계 헌법](../../rules/constitution/README.md) · [상위 도메인 24개](domains.ko.md) · [42개 목표별 구현 근거](phases.ko.md) · [영역별 기능 목록](#영역별-기능-목록) · [검증 기록](#검증-기록)
 
 Everlight의 장기 목표는 **작은 선언을 합성해 게임 전체를 표현하는 것**이다. 예를 들어 캐릭터가 피해를 받으면 전투 규칙이 체력을 바꾸고, UI는 그 값을 표시하며, 애니메이션과 음향은 같은 피격 사건에 반응한다. 이 동작을 하나의 기능으로 묶어 다른 캐릭터에도 적용할 수 있어야 한다.
 
@@ -107,7 +107,7 @@ npm run -s game:inspect -- works/expedition.compose.yaml --replay=works/expediti
 
 ## 구현 과제로 옮길 때
 
-[설계 헌법](../../rule/constitution.md) 제14장에 따라 실제 게임에서 검증할 장면을 먼저 고른다. 기능의 범위를 정할 때 다음 질문에 답한다.
+[설계 헌법](../../rules/constitution/README.md) 제14장에 따라 실제 게임에서 검증할 장면을 먼저 고른다. 기능의 범위를 정할 때 다음 질문에 답한다.
 
 | 검토할 내용 | 확인할 질문 |
 | --- | --- |

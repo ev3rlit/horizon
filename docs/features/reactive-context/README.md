@@ -57,4 +57,4 @@ npm --prefix packages/editor run build
 PRODUCTION=1 npm --prefix packages/editor run test:context
 ```
 
-브라우저 검사에는 실제 음성 클립과 Chrome이 필요하다. 실행 환경과 출력 경로는 [예제 안내](../../../examples/reactive-context/README.md)에 있다. [단계별 인수 명세](development.ko.md) · [Persistent 개발 프롬프트](prompt.ko.md) · [진행 기록](progress.ko.md) · [설계 헌법](../../../rule/constitution.md)
+브라우저 검사에는 실제 음성 클립과 Chrome이 필요하다. 실행 환경과 출력 경로는 [예제 안내](../../../examples/reactive-context/README.md)에 있다. [단계별 인수 명세](development.ko.md) · [Persistent 개발 프롬프트](prompt.ko.md) · [진행 기록](progress.ko.md) · [설계 헌법](../../../rules/constitution/README.md)
