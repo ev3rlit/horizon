@@ -12,6 +12,7 @@ import {
   inputs,
   math,
 } from '../packages/engine/src/operation/index.js'
+import { diagnostics } from '../packages/engine/src/operation/optimizer.js'
 import { problem, value } from './support/operation.js'
 
 const schemas = { fleet: z.array(z.object({ id: z.number(), hp: z.number() })) }
@@ -27,9 +28,12 @@ test('independent measures and a summary agree with a snapshot, rows and a manua
   const sessions = [separate, together].map((expr) =>
     value(value(compile(expr, { inputs: schemas })).open({ inputs: { fleet: table } })),
   )
-  const reference = value(
-    compile(separate, { inputs: schemas, optimize: { share: false, fold: false, fuse: false } }),
-  )
+  const unoptimized = {
+    inputs: schemas,
+    optimize: { share: false, fold: false, fuse: false },
+    [diagnostics]: { combine: false },
+  }
+  const reference = value(compile(separate, unoptimized))
   const legacy = rows.compileQuery({
     value: JSON.parse(JSON.stringify(reference.document.value).replaceAll('input.fleet', 'input')),
   })
@@ -48,12 +52,17 @@ test('independent measures and a summary agree with a snapshot, rows and a manua
 })
 
 test('snapshot and live scan counters distinguish aggregate visits from row reprojections', () => {
-  for (const [expr, mode, start, delta] of [
-    [separate, 'full', 40000, 39998],
-    [together, 'incremental', 20000, 1],
+  for (const [expr, combine, mode, start, delta] of [
+    [separate, false, 'full', 40000, 39998],
+    [separate, true, 'incremental', 20000, 1],
+    [together, true, 'incremental', 20000, 1],
   ] as const) {
     const table = rows.track(data)
-    const plan = value(compile(expr, { inputs: schemas }))
+    const settings = { inputs: schemas, [diagnostics]: { combine } }
+    const plan = value(compile(expr, settings))
+    const snapshot = value(plan.open({ inputs: { fleet: data } }))
+    assert.equal(snapshot.statistics().scanned, start)
+    snapshot.dispose()
     const session = value(plan.open({ inputs: { fleet: table } }))
     assert.equal(session.mode.kind, mode)
     assert.equal(session.statistics().scanned, start)

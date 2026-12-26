@@ -16,7 +16,7 @@ type Decision = {
   slot?: string
 }
 export const diagnostics = Symbol('operation diagnostics')
-export type Inspection = { report?: (decision: Decision) => void }
+export type Inspection = { combine?: boolean; report?: (decision: Decision) => void }
 
 export function directColumn(node: Value, alias: string) {
   if (!isNode(node) || !('op' in node) || node.op !== 'lookup' || node.args.length !== 2) return

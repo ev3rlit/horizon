@@ -144,9 +144,14 @@ function link<T, I extends Inputs>(
   }
   const pair = analyzePair(normal, schemas, ports)
   options[diagnostics]?.report?.(freeze(pair.decision))
+  // Validate the authored query first. Only the physical query loses the
+  // shared view; diagnostics and error replay still have both source paths.
+  const combined = options[diagnostics]?.combine === false ? undefined : pair.candidate
+  const physical = combined ?? ir.value
+  if (combined) main = linkQuery({ value: combined }, ports, { ...common, fuse, fold })
   const indexes = new Map<string, ReturnType<typeof prepareIndex>>()
   function prepareIndex(slot: string) {
-    const value = rebase(ir.value, slot)
+    const value = rebase(physical, slot)
     const query = { value }
     return { query, index: compileIndex(query, { algebra }) }
   }
@@ -167,7 +172,7 @@ function link<T, I extends Inputs>(
     return found
   }
   function eligibility(slot: string): Eligibility {
-    const host = portIn(ir.value)
+    const host = portIn(physical)
     if (host) return { eligible: false, reason: 'Reads ' + host + ' from the host' }
     try {
       return { eligible: true, dependencies: [...index(slot).index.deps] }
@@ -177,8 +182,17 @@ function link<T, I extends Inputs>(
   }
   const plan: Plan<T, I> = Object.freeze({
     document: document as Document<T>,
-    open: (context: Context<I>) =>
-      openSession<T>({ schemas, described, main, reference, index, eligibility }, context as Context),
+    open: (context: Context<I>) => {
+      // A live clock is an observable host read on every full update.
+      const strategy =
+        combined && typeof context.tick === 'function'
+          ? () => ({ eligible: false as const, reason: 'Reads a clock from the host' })
+          : eligibility
+      return openSession<T>(
+        { schemas, described, main, reference, index, eligibility: strategy },
+        context as Context,
+      )
+    },
     explain: () =>
       freeze({
         document,
@@ -188,7 +202,7 @@ function link<T, I extends Inputs>(
         optimizations: {
           fused: main.analysis.fused,
           folded: main.analysis.folded ?? 0,
-          shared: { ...uses },
+          shared: combined ? {} : { ...uses },
         },
         incremental: Object.fromEntries(names.map((name) => [name, eligibility(name)])),
       }),
