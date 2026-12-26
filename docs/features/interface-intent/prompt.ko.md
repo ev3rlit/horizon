@@ -2,7 +2,7 @@
 
 [단계별 개발 계획과 완료 시험](development.ko.md) · [제안서 보강본](proposal-v2.ko.md) · [검증 사례](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
-**[P2 04B](progress.ko.md#p2-04b-재검증-결과)를 변경안 0개로 마쳤다. 다음 블록은 [P2 05 Ultra](#p2-05-ultra)다.** [검증 자료와 인계 범위](progress.ko.md#p2-05-ultra-인계)를 확인하고 아래 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
+**[P2 05 교차 검증](progress.ko.md#p2-05-교차-검증-결과)을 통과했다. 다음 블록은 [P3 01 Ultra](#p3-01-ultra)다.** [인계 자료와 분석 범위](progress.ko.md#p3-01-ultra-인계)를 확인하고 아래 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
 
 | 기능 범위 | 분석 · Ultra | 결정 · Max | 구현 · Ultra | 기준 측정 · Persistent | 개선 · Persistent | 교차 검증 · Ultra |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -175,6 +175,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 05 Ultra 작�
 [P3 공동 편집과 위임](development.ko.md#p3-공동-편집과-위임) · [공통 지침](#공통-지침)
 
 ### P3 01 Ultra
+
+[P2에서 인계한 근거](progress.ko.md#p3-01-ultra-인계) · [P3-A~D](development.ko.md#p3-공동-편집과-위임) · [B01~B14의 남은 검증](progress.ko.md#p2-완료-시점의-시나리오별-검증-범위)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P3 01 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P3-A~D를 기준으로 삼으세요.

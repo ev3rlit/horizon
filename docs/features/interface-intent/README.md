@@ -2,13 +2,13 @@
 
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
-**[P2 03 Ultra 구현과 검증](progress.ko.md#p2-03-구현-결과)** — 같은 정찰병과 상점의 상태를 [HUD](../../../examples/interface-intent/hud.ts), [CLI](../../../packages/cli/src/interface.ts), [로컬 MCP](../../../scripts/runtime-mcp.mjs)가 읽는다. 주문 응답을 잃어도 세 경로 모두 보유 2개와 비용 대기를 함께 표시한다. 위임받은 도우미가 원래 영수증을 대조하면 8코인이 한 번만 정산된다.
+**[P2 완료 · 05 교차 검증 통과](progress.ko.md#p2-05-교차-검증-결과)** — 같은 정찰병과 상점의 상태를 [HUD](../../../examples/interface-intent/hud.ts), [CLI](../../../packages/cli/src/interface.ts), [로컬 MCP](../../../scripts/runtime-mcp.mjs)가 읽는다. 주문 응답을 잃어도 세 경로 모두 보유 2개와 비용 대기를 함께 표시한다. 위임받은 도우미가 원래 영수증을 대조하면 8코인이 한 번만 정산된다.
 
-[실제 도구 사용 기록](../../measurements/interface-intent/p2-03/player.json) · [16회 조회와 공개 값 구성 4회](../../measurements/interface-intent/p2-03/repeat.json)
+[03 구현과 검증](progress.ko.md#p2-03-구현-결과) · [16회 조회와 공개 값 구성 4회](../../measurements/interface-intent/p2-03/repeat.json) · [독립 에이전트의 실제 호출 27건](../../measurements/interface-intent/p2-05/player.json) · [03과 05의 탐색 비교](progress.ko.md#p2-d-실제-탐색과-재생) · [B01~B14의 현재 범위](progress.ko.md#p2-완료-시점의-시나리오별-검증-범위)
 
 **[P2 04A 기준 측정](progress.ko.md#p2-04a-기준-측정-결과)**에서 8,000건을 조회해 공개 값을 2,000회 구성했다. 초과 구성은 0건이다. 16건을 한 표본으로 잰 p95 중앙값은 3,149.7825ms였다.
 
-**[P2 04B 재검증 통과](progress.ko.md#p2-04b-재검증-결과)**. 기능과 성능 상한을 확인해 변경안 0개로 종료했다. [다음 작업 P2 05 Ultra](prompt.ko.md#p2-05-ultra)에서 [검증 근거](progress.ko.md#p2-05-ultra-인계)를 독립적으로 대조한다.
+[04B](progress.ko.md#p2-04b-재검증-결과)는 변경안 0개로 종료했고 [05에서 원자료를 재검산](progress.ko.md#p2-성능-원자료와-종료-판정)했다. 다음 작업은 [P3 01 Ultra](prompt.ko.md#p3-01-ultra)다. [공동 편집과 위임 분석의 출발 자료](progress.ko.md#p3-01-ultra-인계)를 정리했다.
 
 ## 같은 실행에서 직접 확인하기
 
