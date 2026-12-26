@@ -73,7 +73,16 @@ test('CLI document types expose the 3D schema, while source linking takes anothe
   assert.equal(cli(['validate', 'document-type', 'model', '--input', '-'], 0, ring).value.valid, true)
   assert.equal(cli(['diagnose', 'source', '--stdin'], 0, ring).value.valid, false)
   assert.deepEqual(cli(['validate', 'source', '--stdin'], 1, ring).error.path, ['parts', 0, 'innerRadius'])
-  assert.equal(cli(['validate', 'model', '--stdin'], 1, ring).error.code, 'resource.unknown')
+  // The source checker owns validation. The model resource now handles inspection and edits.
+  assert.equal(cli(['validate', 'model', '--stdin'], 1, ring).error.code, 'command.unsupported')
+  const file = 'docs/features/procedural-modeling/armor.source.json'
+  const inspected = cli(['inspect', 'model', '--file', file]).value
+  assert.equal(inspected.model.instances, 2)
+  assert.ok(
+    inspected.arguments.some(
+      (arg: { call: string; field: string }) => arg.call === 'plate' && arg.field === 'width',
+    ),
+  )
 })
 
 test('a shared definition edit changes both plates, a slot override changes only port', () => {
