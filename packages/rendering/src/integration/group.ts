@@ -10,6 +10,8 @@ export type DisplayGroupRequest = FrameInput &
   Readonly<{
     seq: number
     views: readonly RenderView[]
+    /** Additional camera cuts by view ID, independent of the group's global cut. */
+    cuts?: Readonly<Record<string, boolean>>
     cycleBudget?: number
   }>
 /** Accepted submissions only. Device completion must be observed separately. */
@@ -29,6 +31,13 @@ const mismatch = () =>
 function prepare(request: DisplayGroupRequest) {
   const { seq, time, delta, cut, cycleBudget } = request
   const views = [...request.views]
+  const cuts = { ...request.cuts }
+  if (
+    Object.entries(cuts).some(
+      ([id, value]) => typeof value !== 'boolean' || !views.some((v) => v.id === id),
+    )
+  )
+    throw mismatch()
   if (
     !views.length ||
     views.some((v) => typeof (v as View).stage !== 'function') ||
@@ -37,7 +46,9 @@ function prepare(request: DisplayGroupRequest) {
     throw mismatch()
   if (cycleBudget !== undefined && (!Number.isSafeInteger(cycleBudget) || cycleBudget < 0))
     throw fault('cycleBudget', ['cycleBudget'], 'The shared budget must be a nonnegative integer.')
-  const staged = views.map((view) => (view as View).stage({ time, delta, cut }))
+  const staged = views.map((view) =>
+    (view as View).stage(cuts[view.id] === true ? { time, delta: 0, cut: true } : { time, delta, cut }),
+  )
   const participants = staged.filter((v) => v.shared.size)
   const producer = participants[0]
   const shared = new Set(producer?.shared.keys())
@@ -80,6 +91,7 @@ function prepare(request: DisplayGroupRequest) {
         r.time === time &&
         r.delta === delta &&
         r.cut === cut &&
+        same(r.cuts ?? {}, cuts) &&
         r.cycleBudget === cycleBudget &&
         r.views.length === views.length &&
         r.views.every((v, i) => v === views[i])

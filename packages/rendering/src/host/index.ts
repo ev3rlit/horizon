@@ -3,6 +3,7 @@
  * @module
  */
 export { createRenderer, createRendererResult } from './renderer'
+export * from './temporal'
 export {
   inspectRender,
   inspectRenderResult,

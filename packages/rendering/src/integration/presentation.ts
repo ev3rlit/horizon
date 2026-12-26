@@ -120,6 +120,7 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
                 request.time !== input.time ||
                 request.delta !== input.delta ||
                 request.cut !== input.cut ||
+                !same(request.cuts ?? {}, input.cuts ?? {}) ||
                 request.committedThrough !== input.committedThrough ||
                 request.cycleBudget !== input.cycleBudget ||
                 request.views.length !== input.views.length ||
@@ -143,7 +144,7 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
               )
                 return err(issue('render.staleInput'))
               candidate = {
-                request: { ...input, views: [...input.views] },
+                request: { ...input, views: [...input.views], cuts: { ...input.cuts } },
                 frame: pinned.value,
                 installed: false,
               }

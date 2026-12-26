@@ -16,15 +16,7 @@ import { previousExposureSlot } from '../common/display'
 import { temporalModules } from '../common/temporal'
 import { sharpen } from './sharpen'
 
-/** Rendered pixels per shown pixel along each axis, for the `scale` of a view. The ratios are those
- * of FSR 2. A view may use any other ratio and change it in every frame. */
-export const renderScales = {
-  native: [1, 1],
-  quality: [2, 3],
-  balanced: [10, 17],
-  performance: [1, 2],
-  ultraPerformance: [1, 3],
-} as const satisfies Readonly<Record<string, readonly [number, number]>>
+export { renderScales } from './policy'
 
 /** Makes `scene.resolved` from many frames, each of which sees other places inside of the pixels:
  * antialiasing at equal sizes, and more detail than one frame has when the scene is rendered
