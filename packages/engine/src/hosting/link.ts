@@ -1,4 +1,5 @@
 import { freeze, sameData } from '../declarations.js'
+import type { Actions } from '../network/actions.js'
 import type { Column } from '../network/index.js'
 import { bindNetwork, readNetwork } from '../network/link.js'
 import { asIssue, issue, type EngineIssue, type SourcePath } from '../result.js'
@@ -42,9 +43,9 @@ function describe(
     ...spec,
     clock,
     open: !hasRoutes && clock.source === 'manual',
-    attach: true,
+    attach: !spec.commands,
     watch: true,
-    writable: false,
+    writable: !!spec.commands,
     recoverable: false,
     contracts: (network.ir.contracts ?? []).map(({ id, version }) => ({ id, version })),
     fields: [...network.fields.values()].map(({ name, audience }) => ({
@@ -59,6 +60,7 @@ export type HostingReport = ReturnType<typeof describe>
 export type LinkedRoom = RoomDefinition & {
   definition: LinkedWorld
   fields: ReadonlyMap<string, Column>
+  actions: Actions
   report: HostingReport
 }
 
@@ -106,6 +108,18 @@ export function linkHosting(
         { required: clock.source },
       )
 
+    if (spec.commands) {
+      if (clock.source !== 'manual')
+        rejectLink('unsupported', [...source, 'clock', 'source'], undefined, { supports: 'manual' })
+      if (project.ir.routes.length) rejectLink('unsupported', ['project', 'routes'])
+      // Processor readers can notify independently of the world's output buffer.
+      // Even a scene absent at startup can be placed later in the same world.
+      if (definition.spec.game.processors?.length)
+        rejectLink('unsupported', [...source, 'game', 'processors'])
+      const scene = project.ir.scenes.findIndex((entry) => entry.game.processors?.length)
+      if (scene >= 0) rejectLink('unsupported', ['project', 'scenes', scene, 'game', 'processors'])
+    }
+
     // A policy may name fields present in an unrelated game. Compare the
     // full normalized rules before binding directly to this world's plan.
     const name = publish.replication
@@ -128,7 +142,16 @@ export function linkHosting(
         rejectLink('unsupported', [...at, 'fields', i, 'signal'], undefined, { requires: 'readSample' })
     }
     const report = describe(declaration, definition, network, project.ir.routes.length > 0)
-    linked.set(spec.id, Object.freeze({ ...declaration, definition, fields: network.fields, report }))
+    linked.set(
+      spec.id,
+      Object.freeze({
+        ...declaration,
+        definition,
+        fields: network.fields,
+        actions: network.actions,
+        report,
+      }),
+    )
   }
   return Object.freeze({
     project,

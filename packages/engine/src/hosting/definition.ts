@@ -17,6 +17,13 @@ const room = z.strictObject({
   driver: z.strictObject({ kind: id, source: id }),
   publish: z.strictObject({ replication: id, after: id }),
   recovery: id,
+  commands: z
+    .strictObject({
+      version: z.literal(2),
+      boundary: z.literal('beforeStep'),
+      history: z.int().positive(),
+    })
+    .optional(),
 })
 const document = z.strictObject({
   version: z.literal(1),
@@ -28,8 +35,7 @@ const namedParts = z.array(z.array(z.looseObject({ source: sourceName })))
 
 export type RoomDeclaration = z.infer<typeof room>
 export type RoomFragments = readonly z.infer<typeof fragment>[]
-type Attribute = Exclude<keyof RoomDeclaration, 'id'>
-type Paths = Record<Attribute, SourcePath>
+type Paths = { [K in keyof RoomDeclaration as Exclude<K, 'id'>]: SourcePath }
 export type RoomDefinition = { spec: RoomDeclaration; paths: Paths }
 
 export function rejectLink(
@@ -107,7 +113,7 @@ export function assemble(rooms: RoomFragments) {
       rows.sort((a, b) => (a.source === b.source ? a.index - b.index : a.source < b.source ? -1 : 1))
     const paths = {} as Paths
     const input: Record<string, unknown> = { id }
-    for (const name of ['driver', 'owner', 'publish', 'recovery', 'world'] as const) {
+    for (const name of ['commands', 'driver', 'owner', 'publish', 'recovery', 'world'] as const) {
       for (const { value, source, index } of rows) {
         if (value[name] === undefined) continue
         const at = [source, 'rooms', index, name]
