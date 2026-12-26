@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { parse, stringify } from 'yaml'
-import { openPanelProject, panelProject, projectArgument } from './p3-project.js'
+import { initial, openAssetPreview, read } from './p3-assets.js'
+import { openComparedPreview, openPanelProject, panelProject, projectArgument } from './p3-project.js'
 
 for (const asset of ['B04', 'B05'] as const)
   test('P3-E: ' + asset + ' stores compact inputs and leaves the third revision editable', () => {
@@ -71,7 +72,7 @@ test('P3-E: project references are pinned and shared edits resolve beyond the se
 
 test('P3-E: a failed cockpit constraint never replaces a previously opened project', () => {
   const source = panelProject('B05', 0)
-  const session = openPanelProject(source)
+  const session = openPanelProject(source, 'partial')
   const update = {
     document: 'B05',
     revision: 0,
@@ -88,4 +89,26 @@ test('P3-E: a failed cockpit constraint never replaces a previously opened proje
     11,
   )
   assert.equal(moved.source.revision, 1)
+})
+
+test('P3-B: a stale or failed preview cannot replace the full result or seed the next candidate', () => {
+  let forks = 0
+  const preview = openComparedPreview('B05', () => {
+    const compute = openAssetPreview('B05', 'partial')
+    const id = ++forks
+    return (edit, revision, options) =>
+      compute(
+        id === 1 ? { ...edit, width: 8 } : edit,
+        revision,
+        id === 2 ? { missingCockpit: true } : options,
+      )
+  })
+  const stale = read(preview(initial, 0))
+  assert.deepEqual(stale.comparison, { status: 'deferred', reason: 'input' })
+  assert.deepEqual(stale.report, read(openAssetPreview('B05', 'full')(initial, 0)).report)
+  const failed = read(preview(initial, 1))
+  assert.equal(failed.comparison.status, 'failed')
+  assert.equal(failed.artifact.revision, 1)
+  assert.equal(read(preview(initial, 2)).comparison.status, 'match')
+  assert.equal(forks, 3)
 })

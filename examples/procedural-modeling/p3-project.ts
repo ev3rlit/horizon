@@ -144,13 +144,37 @@ export function projectArgument(p: PanelProject, placement: readonly string[], f
   return { path: ['overrides', id, field], before: args(p).panel[field], scope: 'placement' as const }
 }
 
+/** The editable project always publishes the full path until 04 accepts a candidate.
+ * A mismatch drops the entire speculative session, including mesh and renderer caches. */
+export function openComparedPreview(asset: Asset, fork = () => openAssetPreview(asset, 'partial')) {
+  const full = openAssetPreview(asset, 'full')
+  let partial = fork()
+  return (...args: Parameters<typeof full>) => {
+    const valid = full(...args)
+    const candidate = partial(...args)
+    if (!valid.ok) {
+      partial = fork()
+      return valid
+    }
+    const compared = candidate.ok
+      ? compareModelEvaluations(valid.value.report, candidate.value.report)
+      : candidate
+    const comparison = compared.ok
+      ? compared.value
+      : { status: 'failed' as const, error: compared.error }
+    if (comparison.status !== 'match') partial = fork()
+    return { ok: true as const, value: { ...valid.value, comparison } }
+  }
+}
+
 /** Isolate a preview per opening and publish only successful edits. A rejected edit keeps its original source. */
 export function openPanelProject(input: unknown, mode: 'full' | 'partial' = 'full') {
   let source = checked(input)
-  const preview = openAssetPreview(source.asset, mode)
+  const compare = mode === 'partial' ? openComparedPreview(source.asset) : undefined
   const evaluate = (p: PanelProject) => {
     const { panel, options } = args(p)
-    return read(preview(panel, p.revision, options))
+    if (compare) return read(compare(panel, p.revision, options))
+    return { ...read(generateAsset(p.asset, panel, p.revision, options)), comparison: undefined }
   }
   let result = evaluate(source)
   function edit(input: unknown) {
@@ -195,6 +219,8 @@ function verify(
     if (row.revision > source.revision) break
     Object.assign(expected, { [row.field]: row.value })
   }
+  if (result.comparison?.status !== 'match')
+    throw Error('Candidate diverged on project reopen ' + JSON.stringify(result.comparison))
   const reference = read(generateAsset(source.asset, expected, source.revision))
   const match = read(compareModelEvaluations(reference.report, result.report))
   if (match.status !== 'match') throw Error('Project diverged ' + JSON.stringify(match))
