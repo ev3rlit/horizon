@@ -53,11 +53,13 @@ function consume<Input>(hooks: WorldInputHooks<Input>, input: Input, game: Simul
   }
 }
 
-function inputChannel<Input>(handle: WorldHandle, resolve: Resolve | undefined) {
-  const current = () => resolve?.(handle) ?? reject('stale')
+function inputChannel<Input>(handle: WorldHandle, resolve: Resolve) {
+  // A retained command host must release both the runtime and its old generation.
+  let source: { handle: WorldHandle; resolve: Resolve } | undefined = { handle, resolve }
+  const current = () => source?.resolve(source.handle) ?? reject('stale')
   return {
     close: () => {
-      resolve = undefined
+      source = undefined
     },
     access: Object.freeze({
       check: () => ({ step: current().clock.steps + 1 }),

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { setImmediate } from 'node:timers/promises'
 import * as engine from '../../packages/engine/src/public.ts'
-import { compileShop, seed, take } from './fixture.mjs'
+import { compileShop, hz, policy, seed, take } from './fixture.mjs'
 const { hosting, runtime } = engine
 const { declaration, plan } = compileShop(engine)
 
@@ -53,6 +53,58 @@ function observe(owned, retained) {
   }
 }
 
+// Retain only public capabilities. The point returned by lookup is shared
+// with the final record, so a retained ledger is observable without test hooks.
+const timed = take(
+  hosting.compileHosting(
+    hosting.roomFragment('timed', {
+      version: 1,
+      rooms: [
+        {
+          id: 'shop',
+          world: 'Store',
+          owner: 'worldRuntime',
+          driver: { kind: 'manual', source: 'manual' },
+          publish: { replication: 'counter', after: 'step' },
+          recovery: 'volatile',
+          commands: { version: 2, boundary: 'beforeStep', history: 2 },
+        },
+      ],
+    }),
+    { version: 1, definitions: [{ id: 'Store', game: policy.game, clock: { source: 'manual', hz } }] },
+    { counter: policy },
+  ),
+)
+
+function observeCommands(retained) {
+  const { room, session } = take(timed.open('shop', 'store', { seed }))
+  const live = runtime.host(session)
+  const [handle] = live.list()
+  const { commands } = room
+  const player = take(commands.join('north', 'Ada'))
+  const { scope, epoch } = player
+  const request = { version: 2, kind: 'submit', scope, epoch, sequence: 1, id: 'buy', value: 2 }
+  const lookup = { version: 2, kind: 'lookup', scope, epoch, request }
+  take(player.exchange(request))
+  live.step(handle)
+  const { point } = take(player.exchange(lookup))
+  const refs = { session, live, handle, point }
+  probes.push({
+    owned: true,
+    retained,
+    refs: Object.entries(refs).map(([key, value]) => [key, new WeakRef(value)]),
+  })
+  keep.push(
+    { timedRoom: room, timedClose: room.close, player, commands, resetCommands: commands }[retained],
+  )
+  if (retained === 'resetCommands') {
+    live.reset(handle)
+    runtime.close(session)
+  } else take(room.close())
+  assert.equal(player.exchange(lookup).error.code, 'hosting.stale')
+  assert.equal(commands.reconnect(scope.participantId).error.code, 'hosting.stale')
+}
+
 for (let i = 0; i < rounds; i++)
   for (const owned of [false, true]) {
     for (const name of [
@@ -68,6 +120,9 @@ for (let i = 0; i < rounds; i++)
     ])
       observe(owned, name)
   }
+for (let i = 0; i < rounds; i++)
+  for (const name of ['timedRoom', 'timedClose', 'player', 'commands', 'resetCommands'])
+    observeCommands(name)
 for (let i = 0; i < 6; i++) {
   await setImmediate()
   global.gc()
