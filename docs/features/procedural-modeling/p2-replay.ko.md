@@ -48,7 +48,7 @@ node --test docs/features/procedural-modeling/measurements/b03-check.test.mjs
 
 [검사기](measurements/b03-check.mjs)는 빌드·입력·카메라·순서·표시 버전, 원본 키, 화면 소유자와 역깊이, PNG 크기와 SHA-256을 확인한다. 성분별 오차와 첫 최악 키를 출력한 뒤 같은 시드·자세에 대해 두 API의 선형 표본 불일치 수와 최종 PNG의 RGB 차이를 보여 준다. [회귀 시험](measurements/b03-check.test.mjs)은 보존한 네 쌍의 화면 차이와 손상된 복사본의 거부를 확인한다.
 
-[4회차 독립 검증](prompt.ko.md#4회차-ultra)에서는 위 요약과 `report.json`의 `stats`를 정답으로 사용하지 않는다. `inputs[pose]`와 `frames[pose].rows`를 [원본 키·코너·가중치와 카메라](p2-sampling.ko.md)에 대조하고 직접 계산한 오차와 집계를 비교한다. 마지막 `webgpu-43/report.json`의 `overall`은 네 실행 전체에 해당한다.
+[03 통합 구현 중 P2 독립 검산](prompt.ko.md#03-ultra-통합-구현)에서는 위 요약과 `report.json`의 `stats`를 정답으로 사용하지 않는다. `inputs[pose]`와 `frames[pose].rows`를 [원본 키·코너·가중치와 카메라](p2-sampling.ko.md)에 대조하고 직접 계산한 오차와 집계를 비교한다. 마지막 `webgpu-43/report.json`의 `overall`은 네 실행 전체에 해당한다.
 
 ## 3회차에만 실기 실행하기
 

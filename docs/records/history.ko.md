@@ -11,7 +11,7 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
-| [선언형 절차적 모델링](#선언형-절차적-모델링) | 기존 엔진을 최대한 활용하는 [제안서 v2](../features/procedural-modeling/proposal-v2.ko.md)를 기준으로 P2-01 이후는 [8회차 계획](../features/procedural-modeling/development.ko.md#후속-8회차)과 [모드별 프롬프트](../features/procedural-modeling/prompt.ko.md)에 따라 진행한다. | 2026-12-26 |
+| [선언형 절차적 모델링](#선언형-절차적-모델링) | [통합 설계](../features/procedural-modeling/architecture.ko.md)에 따라 [03 Ultra](../features/procedural-modeling/prompt.ko.md#03-ultra-통합-구현) 한 번으로 남은 기능을 P4까지 구현하고, 04 Persistent로 측정·개선한 뒤 05 Ultra로 최종 검증한다. | 2026-12-27 |
 | 지속 평가 벤치마크 | 제안서 원문을 보존하고 기존 평가 도구를 최대한 활용해 설계안과 단계별 개발 계획을 작성한다. | 2026-12-26 |
 | 렌더링 제안서 | 새 렌더링의 큰 그림이다. 엔진의 핵심이 될 수 있다. | 2026-12-25 |
 | 렌더링 개발 범위 | 제안서의 P0부터 P4까지 끝까지 구현한다. 모호한 부분은 묻지 않고 언리얼, 유니티, 후디니, 엔비디아처럼 잘 알려진 방식을 찾아 따른다. | 2026-12-25 |
@@ -48,13 +48,17 @@
 
 **P2 분석 요청(2026-12-26).** 기존 모델링 워크트리에서 [P2-01 Ultra](../features/procedural-modeling/prompt.ko.md#p2-01-ultra)를 진행한다. 기존 엔진의 기능을 최대한 활용할 수 있도록 [재사용 경로와 반례](../features/procedural-modeling/p2-analysis.ko.md)를 분석하고 작업 단위마다 커밋한다.
 
-**P2~P4 진행 순서 변경(2026-12-26).** 각 기능마다 01~05를 반복하던 계획을 [P2-01 이후 8회차](../features/procedural-modeling/development.ko.md#후속-8회차)로 묶는다. 이미 검증한 기반을 재사용하고 모드 전환을 줄이기 위해 Max는 P2와 공통 계약, P4 고급 형상을 결정할 때 사용한다. Ultra는 P2 구현과 P3 기반, P3 구현과 P4 사전 분석, P4 구현과 통합, 최종 교차 검증을 맡는다. Persistent는 P2 실기와 전체 성능·품질 검증을 맡는다. 기존 모델링 워크트리에서 계획과 프롬프트를 수정하고 작업 단위마다 커밋한다.
+**이전 순서(2026-12-26, 12월 27일 대체).** 각 기능마다 01~05를 반복하던 계획을 [P2-01 이후 8회차](../features/procedural-modeling/development.ko.md#기존-근거)로 묶는다. 이미 검증한 기반을 재사용하고 모드 전환을 줄이기 위해 Max는 P2와 공통 계약, P4 고급 형상을 결정할 때 사용한다. Ultra는 P2 구현과 P3 기반, P3 구현과 P4 사전 분석, P4 구현과 통합, 최종 교차 검증을 맡는다. Persistent는 P2 실기와 전체 성능·품질 검증을 맡는다. 기존 모델링 워크트리에서 계획과 프롬프트를 수정하고 작업 단위마다 커밋한다.
 
-**1회차 설계 요청(2026-12-26).** 기존 모델링 워크트리에서 [1회차 Max](../features/procedural-modeling/prompt.ko.md#1회차-max)로 기존 엔진의 기능을 최대한 활용해 P2 핵심 설계와 P3·P4 공통 계약을 결정하고 작업 단위마다 커밋한다. 구체적인 [원본·배치·게시 규칙과 시험별 기대값](../features/procedural-modeling/development.ko.md#1회차-결정)은 이번 설계에서 선택했다. P4 고유의 형상·변형 방식은 4회차의 반례를 확인한 뒤 5회차에서 정한다.
+**1회차 설계 요청(2026-12-26).** 기존 모델링 워크트리에서 [1회차 Max](../features/procedural-modeling/prompt.ko.md#1회차-max)로 기존 엔진의 기능을 최대한 활용해 P2 핵심 설계와 P3·P4 공통 계약을 결정하고 작업 단위마다 커밋한다. 구체적인 [원본·배치·게시 규칙과 시험별 기대값](../features/procedural-modeling/development.ko.md#1회차-결정)은 이번 설계에서 선택했다. 이때 P4 고유의 형상·변형 방식은 후속 설계로 남겼다.
 
 **2회차 구현 요청(2026-12-26).** [2회차 Ultra](../features/procedural-modeling/progress.ko.md#2회차-ultra)는 기존 모델링 워크트리에서 엔진의 기존 기능을 최대한 활용해 P2와 P3 비교 기반을 구현하고 작업 단위마다 커밋한다. [B03 재생 자료](../features/procedural-modeling/p2-replay.ko.md)는 3회차 실기 검증에, [전체 계산 비교기](../features/procedural-modeling/p3-replay.ko.md)는 4회차 부분 계산과 도구 통합에 사용한다.
 
 **3회차 실기 요청(2026-12-26).** 기존 모델링 워크트리에서 [3회차 Persistent](../features/procedural-modeling/prompt.ko.md#3회차-persistent)로 P2의 실기 검증과 최적화를 진행하고 작업 단위마다 커밋한다. 중간에도 작업 이미지를 채팅에 공유하고 마지막에 실기 화면을 보여 준다.
+
+**진행 방식 변경(2026-12-27).** 반복 분석과 모드 전환으로 구현이 지연돼 남은 기술 결정을 [통합 아키텍처](../features/procedural-modeling/architecture.ko.md)에 함께 문서화한다. 기존 1~3회차의 구현·검증·사용량은 보존한다. [03 Ultra 한 번](../features/procedural-modeling/prompt.ko.md#03-ultra-통합-구현)으로 P2 독립 검산부터 P3·P4 구현과 통합까지 잇고 [04 Persistent](../features/procedural-modeling/prompt.ko.md#04-persistent-측정과-개선)에서 측정과 개선을 진행한다. [개발 모드 규칙](../../rules/development-mode/README.md)에 따라 05 Ultra로 피처 전체를 교차 검증한다.
+
+**설계 선택.** [P4 추출 방식과 자원 한도](../features/procedural-modeling/p4-volume.ko.md), [조각·변형의 세부 입력](../features/procedural-modeling/p4-deform.ko.md), [04의 변경안 한도와 채택 기준](../features/procedural-modeling/development.ko.md#04a-기준과-04b-개선)은 다음 구현과 검증에 사용할 기술 설계에서 정한 값이다.
 
 ## 지속 평가 벤치마크
 

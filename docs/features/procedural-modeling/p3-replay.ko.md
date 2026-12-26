@@ -1,8 +1,8 @@
 # P3 전체 계산 재생과 첫 차이 찾기
 
-[2회차 Ultra](prompt.ko.md#2회차-ultra) · [비교 기준](p3-comparison.ko.md) · [게시 9건](p3-publication.ko.md#아홉-가지-판정) · [4회차 구현](prompt.ko.md#4회차-ultra)
+[2회차 Ultra](prompt.ko.md#2회차-ultra) · [비교 기준](p3-comparison.ko.md) · [게시 9건](p3-publication.ko.md#아홉-가지-판정) · [03 통합 구현](prompt.ko.md#03-ultra-통합-구현)
 
-**2026-12-26 · CPU 기준.** 각 편집에서 현재 원본과 승인된 입력 전체를 새로 열어 계산한다. 외부에서 가져온 계산 결과를 비교할 수 있다. 이번 검증에서는 서로 독립적인 프로세스 두 개가 전체 계산을 재생했다. 실제 부분 계산 후보는 4회차에 연결한다.
+**2026-12-26 · CPU 기준.** 각 편집에서 현재 원본과 승인된 입력 전체를 새로 열어 계산한다. 외부에서 가져온 계산 결과를 비교할 수 있다. 이번 검증에서는 서로 독립적인 프로세스 두 개가 전체 계산을 재생했다. [부분 계산 후보](architecture.ko.md#전체-계산과-부분-계산의-경계)는 03에서 연결한다.
 
 ## 같은 입력으로 60건 비교하기
 
@@ -50,4 +50,4 @@ node --import tsx examples/procedural-modeling/p3-replay.ts --full | node --impo
 
 5~9번의 `submitted`에는 Execution 입력과 티켓, `published`와 `dropped`에는 요청 번호, `released`에는 Context가 반납한 자원이 들어 있다. `writes`는 [ScenePack](../../../packages/rendering/src/scene/pack.ts)이 요청한 대상과 바이트다. `view`는 CPU에서 준비한 표시 후보의 요청 번호다. 실제 화면 확인 시각과 [장치 쓰기](../../../packages/rendering/src/host/uploads.ts#L59)는 아직 관측하지 않았다.
 
-**4회차 인계.** [P0 입력](../../../examples/procedural-modeling/verify-inputs.ts)의 GLB를 읽어 파일 삼각형 키와 이력·추가 UV 손실을 확인했다. 상세 메시 이외의 LOD를 직접 선택하면 `model.selectionLevel`이다. B04·B05 내보내기와 재입력, 상세 재선택, 실제 편집기·도구 통합과 부분 계산은 4회차에서 구현한다. CPU 60건의 대조는 [7회차 120쌍](development.ko.md#p3-측정) 측정 횟수에 포함하지 않는다.
+**03에 남은 구현.** [P0 입력](../../../examples/procedural-modeling/verify-inputs.ts)의 GLB를 읽어 파일 삼각형 키와 이력·추가 UV 손실을 확인했다. 상세 메시 이외의 LOD를 직접 선택하면 `model.selectionLevel`이다. B04·B05 내보내기와 재입력, 상세 재선택, 실제 편집기·도구 통합과 부분 계산은 03에서 구현한다. CPU 60건의 대조는 [04의 120쌍](development.ko.md#p3-측정) 측정 횟수에 포함하지 않는다.

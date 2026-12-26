@@ -63,7 +63,7 @@
 
 ## P3-D 도구가 공유하는 편집
 
-[현재 Inspector](../../../packages/engine/src/modeling/inspect.ts)와 [편집 충돌 사례](../../../packages/editor/tests/edit.test.ts)를 활용한다. 모델 원본의 통합 편집·저장은 4회차 구현 대상이다. 3D 선택·Inspector, CLI, 구조화 요청에서 각각 같은 초기 상태를 열고 아래 자료를 넘긴다. `edit`가 기존 `ModelEdit`이다. 나머지는 호스트가 검사하는 제안 정보다.
+[현재 Inspector](../../../packages/engine/src/modeling/inspect.ts)와 [편집 충돌 사례](../../../packages/editor/tests/edit.test.ts)를 활용한다. 모델 원본의 통합 편집·저장은 [03 통합 구현 대상](architecture.ko.md#요청을-처리하는-곳)이다. 3D 선택·Inspector, CLI, 구조화 요청에서 각각 같은 초기 상태를 열고 아래 자료를 넘긴다. `edit`가 기존 `ModelEdit`이다. 나머지는 호스트가 검사하는 제안 정보다.
 
 ```json
 {
@@ -88,4 +88,4 @@ node --import tsx docs/features/procedural-modeling/operations.probe.mts
 node --import tsx --test docs/features/procedural-modeling/verification/p3-publication.test.mts tests/modeling-{context,session}.test.ts
 ```
 
-첫 명령은 현재 혼합 세션의 오답을 보여 준다. 두 번째는 전체 입력의 정답, 고정·조건 선택, 동기 충돌·복원, 기존 두 독자 경로를 검사한다. 2회차에 9건의 재생 입력과 비교기를 만들고 4회차에 실제 비동기 게시·도구·파일 경로에서 이 표를 검사한다.
+첫 명령은 현재 혼합 세션의 오답을 보여 준다. 두 번째는 전체 입력의 정답, 고정·조건 선택, 동기 충돌·복원, 기존 두 독자 경로를 검사한다. 2회차에 9건의 재생 입력과 비교기를 만들었다. 03에서 실제 비동기 게시·도구·파일 경로에서 이 표를 검사한다.
