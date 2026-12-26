@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { createHash } from 'node:crypto'
 import {
   materializeModel,
@@ -18,14 +19,14 @@ export function unwrap<T>(value: Result<T>): T {
 
 /** One versioned local asset per distinct profile and paint. Every placement keeps its semantic ID. */
 export function project(id: string, pieces: readonly Piece[]): Project {
-  const inputs = new Map<string, string>()
+  const inputs = new Map<string, { id: string; asset: string }>()
   const shapes: Record<string, NonNullable<ModelAssets['shapes']>[string]> = {}
   const compose: ModelSource['program']['compose'] = []
-  for (const { id: part, shape, color, position, rotation, scale } of pieces) {
+  for (const { id: part, shape, color, position, rotation, scale, sculpt } of pieces) {
     const key = JSON.stringify([shape, color])
-    let input = inputs.get(key)
-    if (!input) {
-      input = 'base_' + part
+    let geometry = inputs.get(key)
+    if (!geometry) {
+      const input = 'base_' + part
       const asset = 'shape_' + part
       const version = createHash('sha256').update(key).digest('hex')
       shapes[asset] = {
@@ -36,8 +37,28 @@ export function project(id: string, pieces: readonly Piece[]): Project {
         color,
         solid: solid(asset, shape),
       }
-      inputs.set(key, input)
+      geometry = { id: input, asset }
+      inputs.set(key, geometry)
       compose.push({ use: 'part.asset@1', options: { id: input, asset, version } })
+    }
+    let input = geometry.id
+    if (sculpt) {
+      const keys = shapes[geometry.asset].solid.vertexKeys
+      if (!keys) throw Error('Brush requires stable vertex keys for ' + part)
+      const id = 'brush_' + part
+      compose.push({
+        use: 'part.sculpt@1',
+        options: {
+          id,
+          input,
+          keys: z.json().parse(keys),
+          center: [...sculpt.center],
+          radius: sculpt.radius,
+          delta: [...sculpt.delta],
+          falloff: 'quadratic',
+        },
+      })
+      input = id
     }
     compose.push({
       use: 'part.place@1',

@@ -23,11 +23,11 @@ async function publish(root: string, recipe: Recipe, revision: number, authored 
   save(path('source.json'), authored.source)
   save(path('assets.json'), authored.assets)
   // Reopen the two files that an editor would receive, before baking the static delivery copy.
-  const { artifact } = openProject(
+  const { model, artifact } = openProject(
     { source: read(path('source.json')), assets: read(path('assets.json')) },
     revision,
   )
-  const out = snapshot(recipe.model, artifact)
+  const out = snapshot(model, artifact)
   writeFileSync(path('glb'), out.file.bytes, { flag: 'wx' })
   const facts = await verifyGlb(out, readFileSync(path('glb')), out.file.report)
   save(path('glb.json'), out.file.report)

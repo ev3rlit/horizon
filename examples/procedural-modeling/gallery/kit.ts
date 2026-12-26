@@ -1,4 +1,9 @@
-import { bevelBox, boxSolid, type XYZ } from '../../../packages/engine/src/modeling/index.js'
+import {
+  bevelBox,
+  boxSolid,
+  type SculptBrush,
+  type XYZ,
+} from '../../../packages/engine/src/modeling/index.js'
 import { revolve, roundPipe } from '../engine-shapes.js'
 
 export type V = XYZ
@@ -16,6 +21,7 @@ export type Piece = Readonly<{
   position: V
   rotation?: V
   scale?: V
+  sculpt?: Pick<SculptBrush, 'center' | 'radius' | 'delta'>
 }>
 
 export function box(id: string, size: V, color: string, position: V, bevel = 0, rotation?: V): Piece {

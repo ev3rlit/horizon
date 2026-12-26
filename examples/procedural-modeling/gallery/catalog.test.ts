@@ -148,7 +148,7 @@ for (const id of names) {
             artifact.instances.map((i) => i.matrix),
             original.artifact.instances.map((i) => i.matrix),
           )
-        const src = snapshot(id, artifact)
+        const src = snapshot(model, artifact)
         const verified = await verifyGlb(src, src.file.bytes, src.file.report)
         assert.equal(verified.placements, model.parts.length)
         assert.ok(verified.maxError <= 1e-5)
