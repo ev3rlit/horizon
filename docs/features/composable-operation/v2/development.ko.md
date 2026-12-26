@@ -1,6 +1,6 @@
 # Collections v2 단계별 구현 계획
 
-**구현 전 · 2026-12-26** · [기술 제안서](proposal.ko.md) · [비교 실험](baseline.ko.md) · [v1 구현 범위](../v1/README.md)
+**구현 계획 · 2026-12-26** · [기술 제안서](proposal.ko.md) · [비교 실험](baseline.ko.md) · [v1 구현 범위](../v1/README.md)
 
 ## 배포 단위와 의존 관계
 
@@ -100,9 +100,9 @@
 저장소 루트에서 실행하는 **현재 회귀 검사**다. 첫 명령은 Saltwake가 사용하는 로컬 엔진 배포본을 준비한다. 이후 새 테스트 파일을 추가할 때 실행 목록에 함께 포함한다.
 
 ```bash
-(cd examples/saltwake && node ../../scripts/prepare-engine.mjs)
+npm --prefix examples/saltwake run prepare-engine
 node --import tsx --test \
-  tests/operation.test.ts tests/operation-execution.test.ts tests/operation-domains.test.ts \
+  tests/operation*.test.ts \
   tests/composition-aggregation.test.ts tests/composition-change-set.test.ts \
   tests/composition-functional.test.ts examples/saltwake/operation.test.ts
 ```

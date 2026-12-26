@@ -7,7 +7,7 @@
 | 지금 함선의 체력을 집계하고 변경을 구독하려면 | [v1 사용법과 구현 기록](v1/README.md) · [최초 RFC](v1/proposal.ko.md) | M0–M5 구현, M6 측정 |
 | 같은 계산을 다르게 작성하면 왜 비용이 달라지는가 | [v2 비교 실험과 재현 절차](v2/baseline.ko.md) | v1에서 관측한 결과 |
 | 어느 연산을 합치고 언제 순회를 멈출 수 있는가 | [v2 기술 제안서](v2/proposal.ko.md) | 검토안 |
-| 어디서 시작하고 무엇으로 통과를 판정하는가 | [v2 단계별 구현 계획](v2/development.ko.md) | 구현 전 |
+| 어디서 시작하고 무엇으로 통과를 판정하는가 | [v2 단계별 구현 계획](v2/development.ko.md) | [구현 기록](v2/progress.ko.md) |
 
 [v2](v2/README.md)는 `everlight-engine/operation`의 `collection`과 기존 레코드 실행기를 다룬다. 저장할 배열과 맵의 타입을 정의할 때는 [`everlight-engine/collections`](../../../packages/engine/src/collections.ts)를 사용한다. 문서 폴더의 버전은 패키지나 저장 문서의 버전과 독립적이다.
 
