@@ -1,0 +1,117 @@
+# Interface & Intent 첫 구현 검증 기록
+
+[완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 지시문](prompt.ko.md#첫-구현-03-ultra) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
+
+## 2026-12-26 · P0·P1 · 03 Ultra
+
+물약을 한 병 사용한 정찰병은 체력 50에서 80에 도달했다. 1초 뒤에는 70이므로 **도달은 달성, 종료 시점은 미달**이다. 상점에서 UI로 승인한 주문은 도우미가 이어받았다. 20ms에 아직 보유량이 0으로 보여도 원래 주문을 확인해 **구매 1회, 지출 8코인**으로 끝났다. 50ms에는 보유량 2가 복제됐다.
+
+기준은 `708aa0f936d4`다. 새 워크트리의 `feat/interface-intent`에서 작업했다. 기존 작업 트리에서 이 피처의 제안서·분석·계획과 해당 목차·결정 이력만 가져왔다. 원문은 변경하지 않았다. 제품과 실행 예제의 검증 대상은 `cf424fbb`까지다. Node.js 22.16.0으로 도입 전 코어를 빌드했고 최종 검증에는 Node.js 24.18.0을 사용했다. 입력은 고정값이며 난수와 벽시계를 사용하지 않는다.
+
+### 실행 방법
+
+저장소 루트에서 실행한다. 첫 명령은 코어와 API 목록까지 생성한다. 예제는 화면이나 외부 서비스 없이 동작한다.
+
+```sh
+npm run build
+npm run check:public-api
+npm run test:interface
+node --import tsx examples/interface-intent/direct.ts
+npm run sample:interface
+npm run sample:interface -- probe
+npm test
+```
+
+[직접 호출](../../../examples/interface-intent/direct.ts)은 기존 도메인과 Network v1만 읽는다. 기본 예제의 JSON에서 회복의 `command`, `plan.spent`, `delivery`, `evidence`, `reach`, `at`을 각각 확인할 수 있다. 구매는 `initial` 안에 승인 기록, 원래 요청·영수증, 효과, 전달 상태와 판정 근거가 있다. `delayed`와 `fresh`는 복제본에서 읽은 표본이다. 이 출력은 **호스트 검증용**이다. 실제 사용자는 현재 권한으로 허용한 값만 받아야 한다.
+
+### 검증 결과
+
+아래 각 명령의 최종 종료 코드는 0이다. 시험 집합은 서로 겹친다. 전체 시험에는 신규 시험도 포함된다.
+
+| 검사 | 결과 |
+| --- | --- |
+| `npm run build`와 `npm run check` | 타입 검사, 코어와 API 목록 생성 통과 |
+| `npm run check:public-api` | 94개 공개 진입점 일치. 별도로 빌드된 `everlight-engine/interface`의 값 7개와 판정 호출 확인 |
+| `npm run test:interface` | 신규 5개 파일 42건 통과 |
+| [계획의 11개 파일 명령](development.ko.md#검증과-인계) | 구현 전 54건, 구현 후 54건 통과 |
+| `npm test` | 2,014건 통과. 실패·취소·건너뜀 0건 |
+| [01 분석 회귀 목록](analysis.ko.md#재현-방법) 중 이 브랜치의 31개 파일 | `node --import tsx --test --test-concurrency=3` 뒤에 해당 경로를 전달해 161건 통과 |
+| `npm --prefix packages/cli run build` 후 `node --import tsx tests/multi-world-interfaces.mjs` | 기존 DSL·JSON·에디터·CLI·로컬 MCP에서 계획, 요청, 판본과 관측 일치 |
+| `node --import tsx --test tests/docs.test.ts tests/start-guide.test.ts` | 문서 링크·목차와 입문 가이드 5건 통과 |
+| `node_modules/.bin/prettier --check packages/engine/src/interface/*.ts examples/interface-intent/*.ts tests/interface-*.test.ts` | 변경한 TypeScript 파일 형식 통과 |
+
+**처음 발견한 차이와 조치.** 초기 전체 실행에서 7건이 실패했다. 외부 작업 트리만 가진 자료로 연결되던 링크 18개를 당시 경로 표기로 바꿨다. 기존 모듈에 추가한 전역 경로 매핑 때문에 입문 예제에서 소스와 빌드의 타입이 달라져 새 공개 모듈의 매핑만 유지했다. Node.js 22.16.0에서 기존 TypeScript 워커 관련 5건이 실패해 24.18.0에서 전체를 다시 확인했다. 워커와 기존 시험 코드는 변경하지 않았다.
+
+**범위.** 01 분석 당시의 미커밋 Execution 코드와 `tests/execution-clock.test.ts`, `tests/multi-world-execution.test.ts`는 기준 커밋에 없다. 따라서 별도 W2 실험과 이 두 파일은 이번 브랜치의 통과 건수에서 제외했다. P1-D에서는 실제 도메인 저장본과 순서가 있는 대기 입력을 사용했다. 기존 CLI·MCP 검사는 호환성 확인이며 P2의 신규 도구 연동은 남아 있다.
+
+### 13개 완료 조건
+
+[포트 시험](../../../tests/interface-ports.test.ts) · [목표 시험](../../../tests/interface-goals.test.ts) · [승인 시험](../../../tests/interface-approval.test.ts) · [정찰병 시험](../../../tests/interface-scout.test.ts) · [상점 시험](../../../tests/interface-shop.test.ts)
+
+| ID | 검사한 조건 | 실제 결과 | 판정 |
+| --- | --- | --- | --- |
+| P0-A | 선언 왕복, 같은 계획에서 독립 실행, 연결 오류 | 다른 정찰병·상점의 변경과 출력 0건. 의미·단위·대상·시계·세대·읽기 의존성 충돌 위치 확인 | 통과 |
+| P0-B | HUD 반올림과 원본, 읽는 도중 확정본 변경 | 799/1,000과 800/1,000 모두 80%로 표시. 판정은 거짓→참. 서로 다른 확정본이면 값 묶음 폐기, 판정 미확인 | 통과 |
+| P0-C | 버튼·패드·구조화 입력·직접 호출, 중복 입력 | 1병일 때 +30과 소비 1회. 0병이면 소비·마법 0회. 직접 호출과 결과·오류·출력 순서 일치 | 통과 |
+| P0-D | 역할 변경·지연 패킷·해제 | Ada는 재고 8, 잔액 20, 보유 0, 수량 1~3을 조회. Bo는 재고만 조회. 비공개 값·관전자 쓰기·해제 후 통지 0건 | 통과 |
+| P1-A | 세 초기 상태에서 물약 +30, 1초 뒤 피해 10 | 40/100→70→60, 50/100→80→70, 50/120→80→70. 세 명령 모두 성공. 둘째만 기한 내 도달, 1초 시점은 모두 미달 | 통과 |
+| P1-B | 제안, 마나 금지, 특정 계획 승인, 이미 달성 | 미리보기와 금지된 마법은 소비 0. 승인한 물약만 1병 소비. 이미 80이면 위임 소비 0. 출력 실패 뒤에도 기존 소비 보존 | 통과 |
+| P1-C | 같은 시각의 입력 순서와 불완전한 기록 | 80→60→80은 유지 실패, 80→100→80은 유지 성공. 중간 누락은 열린 구간에서 대기, 닫히면 판정 불가. 가능한 완전 기록과 108가지 대조에서 차이 0건 | 통과 |
+| P1-D | 저장·복원한 지연 효과, 격리와 선행 입력 변경 | 요청 11·22 모두 체력 80. 연결 근거가 없으면 완료 미확인. 피해 15로 예상 80→65, 옛 계획 차단. 격리 불가 시 거절. 외부 효과 감시 지점 호출 0건 | 통과 |
+| P1-E | UI 승인, 도우미 인계, 20Hz 보유량 | 0ms에 재고 6·잔액 12·보유 2. 20ms와 50ms의 보유/잔액은 각각 0/12, 2/12. 원래 요청 확인, 추가 주문 0건 | 통과 |
+| P1-F | 정상·품절·출력 실패·응답 유실, 충돌·재접속·만료 | 품절에서 지출·출력 0. 나머지는 각 지출 8·출력 1회. 다른 원문은 충돌. 재접속 후 확인, 이력 만료 시 8 예약 유지 | 통과 |
+| P1-G | 접수 경합·취소·회수·거절·미확인 | 승인 호스트에서 변경 12종 × 요청 순서 2종 × 변경 시점 2종 및 예약 사례 일치. 실제 Network v1에서도 48가지 확인. 접수 최대 1회, 변경 전후 지출 0 또는 8 | 통과 |
+| P1-H | 영역·한도·인자·판본·세대·가격·만료 | 10,000→8,000 수정 후 오래된 패치와 승인 거절. 수량 감소, 가격 10, 만료 시각 900,000µs에도 변경 0건. 늦은 결과는 3판에 한 번만 정산 | 통과 |
+| P1-I | 수량과 지출의 독립 판정 | 보유 4·지출 16이면 수량 달성, 종합 미달. 지출 근거 대기와 유실을 구분. 처음부터 두 개 보유 시 주문 0건 | 통과 |
+
+### 구현 경계
+
+- [관측과 행동](../../../packages/engine/src/interface/ports.ts)은 직렬화한 의미·단위·효과와 기존 조건식의 읽기 목록을 연결한다. 호스트가 인증과 정책, 실행 세대, 단조 증가하는 확정 순번을 제공한다. 읽기 전후의 기준이 달라지면 그 표본을 폐기한다. 입력 중복 기록은 세션을 닫을 때 폐기한다.
+- [목표](../../../packages/engine/src/interface/goals.ts)는 시작 시점부터 각 확정 직후의 조건을 재사용한다. 같은 시각이라도 순번이 다르면 별도 입력이다. 끝 경계를 닫는 쪽은 그 시각까지의 처리를 완료한 소유자다. 확정된 반례와 복구 불가능한 누락을 구별한다.
+- [승인](../../../packages/engine/src/interface/approval.ts)은 호스트 메모리에 보관한 한 단계만 집행한다. 현재 비용과 조건을 접수·변경 직전에 재검사한다. 변경 함수는 동기식이며 실제 효과의 상한을 보장하는 도메인 소유자가 제공한다. 호스트 객체와 원장은 클라이언트에 넘기지 않는다. 예제 주체는 로컬 호스트가 구별하며 실제 AI 서비스나 별도 인증 서버를 연결하지 않았다.
+- 기존 조건식만으로는 같은 시각의 중간 위반을 알 수 없다. 기존 영수증만으로는 서로 다른 요청 번호가 같은 승인에 속하는지 알 수 없다. 그래서 승인별 예약과 확정 순서를 실행마다 보관한다. 공통 코드에는 회복·구매 규칙을 넣지 않았으며 기존 시나리오 Intent v1, Network v1, 표현식 IR은 유지했다.
+- 미리보기는 정찰병 도메인의 저장본을 구독자 없이 복원한다. 파일·전송·지급은 실제 서비스 호출을 대신한 감시 함수와 양성 대조로 확인했다. 프로세스 간 승인 복구, 범위 위임, 임의 외부 효과의 격리와 범용 계획 선택은 이후 회차의 범위다.
+
+### 변경 전후 직접 호출
+
+빌드 전에 기록한 기준 커밋에서 코어를 컴파일해 `artifacts/ii/before-core`에 따로 보관했다. [기존 회복 대조군](README.md#회복-실험)과 [구매 대조군](verification.ko.md#실행-방법)을 먼저 확인했다. 새 예제와 같은 입력을 비교하려고 [회복 도메인](../../../examples/interface-intent/scout-domain.ts)과 [상점 도메인](../../../examples/interface-intent/shop-network.ts)을 선택 기능 없이 두 코어에 연결했다. 명령 결과, 출력 순서, 상태와 복제 표본을 포함한 JSON이 기준 코어, 새 코어, 현재 소스에서 바이트 단위로 일치했다.
+
+- 입력 순서는 회복 `(40,100,1)`, `(50,100,1)`, `(50,120,1)`, `(50,100,0)`과 구매 `buy(2)`다. 회복 인자는 현재 체력·최대 체력·물약 수다.
+- 결과 파일의 SHA-256은 `be0db84fd4a2e70fa3237ef44e6054494093e7e2fd0a88631da4e28b63ca65aa`다. 개행을 포함한다.
+- 아래 명령은 기준 커밋의 엔진 소스만 임시 경로에 풀어 원래 워크트리를 전환하지 않고 재현한다. 현재 빌드가 있어야 한다.
+
+```sh
+set -eu
+mkdir -p artifacts
+tmp=$(mktemp -d artifacts/interface-check.XXXXXX)
+git archive 708aa0f936d4 packages/engine/src tsconfig.json tsconfig.core.json package.json | tar -x -C "$tmp"
+node_modules/.bin/tsc -p "$tmp/tsconfig.core.json"
+for version in before after
+do
+  root="$tmp/$version"
+  mkdir -p "$root/examples/interface-intent" "$root/packages/engine"
+  for file in direct scout-domain shop-network
+  do
+    cp "examples/interface-intent/$file.ts" "$root/examples/interface-intent/"
+  done
+  core="$PWD/dist/core"
+  if [ "$version" = before ]; then core="$PWD/$tmp/dist/core"; fi
+  ln -s "$core" "$root/packages/engine/src"
+  node --import tsx "$root/examples/interface-intent/direct.ts" > "$root.json"
+done
+node --import tsx examples/interface-intent/direct.ts > "$tmp/source.json"
+cmp "$tmp/before.json" "$tmp/after.json"
+cmp "$tmp/before.json" "$tmp/source.json"
+shasum -a 256 "$tmp/before.json"
+```
+
+### 04A로 인계할 입력
+
+[다음 프롬프트](prompt.ko.md#첫-구현-04a-persistent)는 기준 측정이다. `npm run sample:interface -- probe`는 [계측 코드](../../../examples/interface-intent/headless.ts)로 회복과 구매를 각각 한 번 준비한 뒤 동일한 소유자 판정을 8번씩 다시 읽는다. 각 입력의 관측값과 판정, 명령 수, 기록 수가 바뀌면 실패한다. 시간 측정과 최적화는 아직 수행하지 않았다.
+
+| 단일 표본 | 확정 순번 | 확정 직후 평가 | 8회 조회 후 누적 평가 | 초과 | 보관한 관측 기록 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 회복 | 1 | 1 | 9 | 8 | 2 |
+| 구매 | 1 | 1 | 9 | 8 | 2 |
+
+`stats().commitEvaluations`는 가장 최근에 평가한 확정본에서 소유자 조건식을 실행한 횟수다. 04A에서는 표본마다 초기화하고 마지막 확정본의 `max(0, afterReads - 1)`만 합산한다. 승인 직전의 이전 확정본 검사, 접근 권한 검사, 복제 지연과 표시 비용을 구별한다. 표의 초과 8건은 단일 표본에서 계수가 동작함을 확인한 값이다. [측정 계획](development.ko.md#persistent-완료와-중단)의 독립 실행 5회, 시간 분포와 상한 U, 최적화 및 05 교차 검증은 이후 단계다.
