@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { runCli } from './cli.js'
-import { createRegistry } from './index.js'
+import { createInterfaceRegistry, createRegistry, type InterfaceExchange } from './index.js'
 import { localEnvironment, readStdin, readStdinBytes } from './node.js'
 
 const controller = new AbortController()
@@ -18,19 +18,59 @@ function writeLine(line: string) {
     process.stdout.write(line, (error) => (error ? reject(error) : resolve()))
   })
 }
+// A fork has exactly one owner, one operation and one response. The player can
+// neither select a peer nor provide an alternate transport through argv/stdin.
+const exchange: InterfaceExchange = (request, { signal, timeoutMs }) =>
+  new Promise<unknown>((resolve) => {
+    function finish(reply?: unknown) {
+      clearTimeout(timer)
+      process.off('message', finish)
+      process.off('disconnect', unavailable)
+      signal?.removeEventListener('abort', unavailable)
+      resolve(reply)
+    }
+    function unavailable() {
+      finish()
+    }
+    const timer = setTimeout(unavailable, timeoutMs)
+    if (signal?.aborted || !process.connected || !process.send) return unavailable()
+    process.once('message', finish)
+    process.once('disconnect', unavailable)
+    signal?.addEventListener('abort', unavailable)
+    try {
+      process.send(request, (error: Error | null) => {
+        if (error) unavailable()
+      })
+    } catch {
+      unavailable()
+    }
+  })
+
 try {
   const argv = process.argv.slice(2)
+  const player = typeof process.send === 'function'
   const withWorkspace = argv.includes('--workspace')
-  const registry = withWorkspace
-    ? createRegistry(...(await import('./workspace.js')).workspaceResources)
-    : createRegistry()
-  if (argv.some((token) => token === 'live-world' || token === 'live-worlds'))
+  const registry = player
+    ? createInterfaceRegistry(exchange)
+    : withWorkspace
+      ? createRegistry(...(await import('./workspace.js')).workspaceResources)
+      : createRegistry()
+  if (!player && argv.some((token) => token === 'live-world' || token === 'live-worlds'))
     registry.register((await import('./live-world.js')).liveWorldResource())
   const result = await runCli(
     argv,
     registry,
     randomUUID(),
     ({ command, timeout }) => {
+      if (player)
+        return {
+          project: '.',
+          permissions: ['read', 'control'],
+          signal: controller.signal,
+          read: async () => {
+            throw Error('Files are unavailable on player connections')
+          },
+        }
       const maxInputBytes =
         process.env.EVERLIGHT_MAX_INPUT_BYTES === undefined
           ? undefined

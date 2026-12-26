@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { parseArguments, withConditions, type ArgumentCondition } from './conditions.js'
 import { checkArguments } from './options.js'
-import { asIssue, EngineFault, issue } from './core.js'
+import { asIssue, EngineFault, issue, type EngineIssue } from './core.js'
 import { identifier, name, reject, type Command, type Environment, type Permission } from './protocol.js'
 
 export type Call = {
@@ -145,6 +145,12 @@ function registeredOperation(op: Operation): Operation {
 
 export class Registry {
   private readonly kinds = new Map<string, Resource>()
+  /** A restricted shell can omit authoring transports and publish only public errors. */
+  readonly cliPolicy?: {
+    helpCommand: readonly [string, string]
+    globalFlags: readonly string[]
+    publicIssue: (error: EngineIssue) => EngineIssue
+  }
 
   constructor(...resources: Resource[]) {
     if (resources.length) this.registerAll(...resources)

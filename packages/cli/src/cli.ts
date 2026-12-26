@@ -97,9 +97,15 @@ function textOutput(response: Response, options?: Invocation) {
         ...[...verbs.keys()].sort().map((verb) => '  ' + verb.padEnd(14) + verbs.get(verb)!.join('  ')),
         '',
         'Use everlight help <verb> [resource] for options, aliases and permissions.',
-        'Use --workspace to include optional workspace commands.',
-        'Use --emit-command to export a command without executing it.',
-        'Use everlight --request <file|-> to execute one saved command.',
+        ...(global.includes('--workspace')
+          ? ['Use --workspace to include optional workspace commands.']
+          : []),
+        ...(global.includes('--emit-command')
+          ? [
+              'Use --emit-command to export a command without executing it.',
+              'Use everlight --request <file|-> to execute one saved command.',
+            ]
+          : []),
         '',
         'Options  ' + global.join(' '),
       ].join('\n')
@@ -249,6 +255,13 @@ export async function runCli(
       if (locations.length) response = { ...response, locations }
     }
   }
+  if (registry.cliPolicy && !response.ok)
+    response = {
+      protocolVersion: '1',
+      requestId: response.requestId,
+      ok: false,
+      error: registry.cliPolicy.publicIssue(response.error),
+    }
   const format = invocation?.format ?? hints.format
   const isJson = format === 'json'
   const ndjson = format === 'ndjson'

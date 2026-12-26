@@ -69,11 +69,13 @@ export function help(registry: Registry, [verb, kind]: string[]) {
   return {
     usage: 'everlight <verb> <resource> [id] [options]',
     commands,
-    global: [...fields().keys(), '--help'].filter(
-      (flag) =>
-        (flag !== '--session' || commands.some((c) => c.session)) &&
-        (flag !== '--expected-revision' || commands.some((c) => c.revision)),
-    ),
+    global:
+      registry.cliPolicy?.globalFlags ??
+      [...fields().keys(), '--help'].filter(
+        (flag) =>
+          (flag !== '--session' || commands.some((c) => c.session)) &&
+          (flag !== '--expected-revision' || commands.some((c) => c.revision)),
+      ),
   }
 }
 
@@ -106,7 +108,7 @@ export function parseArgv(
     helpTarget = []
     while (tokens.length && !tokens[0].startsWith('-')) helpTarget.push(tokens.shift()!)
     if (helpTarget.length > 2) reject('help.target', ['resource'], '동사와 리소스까지만 지정하세요.')
-    tokens.unshift('get', 'resources')
+    tokens.unshift(...(registry.cliPolicy?.helpCommand ?? ['get', 'resources']))
   }
   if (!tokens[1] || tokens[1].startsWith('-')) {
     const fallback = registry.defaultKind(tokens[0])
@@ -117,6 +119,10 @@ export function parseArgv(
     reject('command.missing', ['resource'], '동사와 리소스를 지정하세요.')
   const { resource, op } = registry.resolve(verb, kind)
   const specs = fields(op)
+  if (registry.cliPolicy) {
+    for (const flag of fields().keys())
+      if (!registry.cliPolicy.globalFlags.includes(flag)) specs.delete(flag)
+  }
   const values = new Map<string, unknown>()
   const positional: string[] = []
   function assign(key: string, raw: unknown) {
