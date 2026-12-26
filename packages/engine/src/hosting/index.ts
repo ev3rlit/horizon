@@ -110,14 +110,20 @@ function bind<T>(
   const columns = [...linked.fields.values()]
   const { spec, paths, definition } = linked
   let closing = false
-  let closed = false
   const live = host(session)
+  const owner = owners.get(handle)
+  // A retained room (or just its close function) must not keep a released
+  // session, generation or its runtime alive.
+  let binding: { session: Session<T>; live: typeof live; handle: WorldHandle } | undefined = {
+    session,
+    live,
+    handle,
+  }
   const capture = captureWorld(
     live,
     handle,
     columns.map((c) => c.field.signal),
     (actual, custom) => {
-      const owner = owners.get(handle)
       if (owner) reject('owner', paths.owner, issue('world.owner', { path: owner }))
       if (custom || externalProcessor(actual.spec.game)) reject('unsupported', paths.world)
       if (actual.spec.id !== spec.world || !sameData(actual.spec.game, definition.spec.game))
@@ -132,9 +138,10 @@ function bind<T>(
   let current = true
 
   function invalidate(reason: 'closed' | 'stale') {
-    if (!current) return
+    if (!current || !binding) return
     current = false
-    owners.delete(handle)
+    owners.delete(binding.handle)
+    if (!owned) binding = undefined
     seats.end(reason)
     reservations.delete(roomId)
   }
@@ -144,7 +151,8 @@ function bind<T>(
     count: seats.count,
     close: () =>
       attempt(() => {
-        if (closed) return
+        if (!binding) return
+        const { live, handle, session } = binding
         closing = true
         try {
           // Stopping or disposing the sole world still leaves an owned session to close.
@@ -153,7 +161,7 @@ function bind<T>(
             close(session)
           capture.close()
           invalidate('closed')
-          closed = true
+          binding = undefined
         } catch (error) {
           const cause = asIssue(error)
           reject(cause.code === 'world.busy' ? 'busy' : 'unavailable', paths.owner, cause)
