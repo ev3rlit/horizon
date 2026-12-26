@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { declarationSource, declarationWriter } from '../packages/engine/src/authoring.js'
+import { modelWorld } from '../packages/rendering/src/host/index.js'
 import {
   openModelSession,
   openModelDocument,
@@ -56,6 +57,30 @@ test('P4-E: three poses retain binds and editable keys while sockets, projected 
   assert.notEqual(a.artifact.meshes[0].id, b.artifact.meshes[0].id)
   assert.notDeepEqual(a.bounds.movingLeaf, b.bounds.movingLeaf)
   assert.deepEqual(a.bounds.movingLeaf, observations[0].bounds.movingLeaf)
+})
+
+test('P4-E: two different stems at the same document revision, tick and speed retain both meshes in one world', () => {
+  const flat = openPlant([0, 0, 0]).model
+  const stem = (owner: typeof model) =>
+    posePlant(owner, 1).artifact.instances.find((i) => i.part === 'movingStem')!
+  const a = stem(model)
+  const b = stem(flat)
+  assert.equal(stem(model).mesh.id, a.mesh.id)
+  assert.notDeepEqual(a.mesh.positions, b.mesh.positions)
+  const world = modelWorld({
+    revision: 1,
+    losses: [],
+    meshes: [a.mesh, b.mesh],
+    instances: [
+      { ...a, id: 'left' },
+      { ...b, id: 'right' },
+    ],
+  })
+  assert.equal(world.meshes.length, 2)
+  for (const [i, original] of [a, b].entries()) {
+    const actual = world.meshes.find((m) => m.id === world.instances[i].mesh)!
+    assert.deepEqual(actual.positions, original.mesh.positions)
+  }
 })
 
 test('P4-E: JSON and YAML restore all poses and keys. An independent edit and undo preserve the untouched scene', () => {

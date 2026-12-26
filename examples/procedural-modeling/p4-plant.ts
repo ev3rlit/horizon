@@ -114,19 +114,13 @@ export function posePlant(model: EvaluatedModel, tick: number, speed = tick, dis
   const pose = checked(poseModel(model.parts, sample))
   const parts = pose.parts.map((p) => (p.id === 'movingFruit' ? { ...p, color: '#ec763c' } : p))
   const raw = checked(materializeModel(parts, displayRevision))
-  const meshes = new Map(
-    raw.meshes.map((m) => [
-      m,
-      { ...m, id: [model.plan.source.id, model.plan.revision, tick, speed, m.id].join('/') },
-    ]),
-  )
+  const owner = modelDisplayId(model)
+  // A world can show several independent edits of the same plant side by side.
+  const prefix = [model.plan.source.id, owner, model.plan.revision, pose.tick, speed].join('/')
+  const meshes = new Map(raw.meshes.map((m) => [m, { ...m, id: prefix + '/' + m.id }]))
   const artifact: ModelArtifact = {
     ...raw,
-    pose: Object.freeze({
-      tick: pose.tick,
-      owner: modelDisplayId(model),
-      editRevision: model.plan.revision,
-    }),
+    pose: Object.freeze({ tick: pose.tick, owner, editRevision: model.plan.revision }),
     meshes: Array.from(meshes.values()),
     instances: raw.instances.map((i) => ({ ...i, mesh: meshes.get(i.mesh)! })),
   }
