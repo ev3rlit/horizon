@@ -192,6 +192,8 @@ export type Patch = Readonly<{
 }>
 /** A camera in metres from the first sample, with its height in the world. */
 export type Eye = Readonly<{ x: number; y: number; z: number }>
+/** The held contact disk in metres from the first bed sample. */
+export type Protection = Readonly<{ x: number; z: number; radius: number }>
 
 const outside = (value: number, start: number, end: number) => Math.max(start - value, 0, value - end)
 
@@ -221,7 +223,7 @@ export function choosePatches(
   relief: Relief,
   ranges: Ranges,
   eye: Eye,
-  options: Readonly<{ clearance: number; pad: number; limit: number }>,
+  options: Readonly<{ clearance: number; pad: number; limit: number; protection?: Protection }>,
 ): readonly Patch[] | null {
   const { layout, low, high } = relief
   const { quads, spacing, refinement, top, close } = layout
@@ -230,10 +232,25 @@ export function choosePatches(
   const even = (level: number) => close / 2 ** (-level - 1)
   const visit = (level: number, x: number, z: number): boolean => {
     const width = quads * spacing * 2 ** level
-    const distance = Math.max(
+    const cameraDistance = Math.max(
       Math.hypot(outside(eye.x, x * width, (x + 1) * width), outside(eye.z, z * width, (z + 1) * width)),
       options.clearance,
     )
+    // Both distances are 1-Lipschitz, and so is their minimum. Thus the same corner ranges
+    // and one-level neighbourhood guarantee apply even to two disjoint foci.
+    const held = options.protection
+    const distance = held
+      ? Math.min(
+          cameraDistance,
+          Math.max(
+            0,
+            Math.hypot(
+              outside(held.x, x * width, (x + 1) * width),
+              outside(held.z, z * width, (z + 1) * width),
+            ) - held.radius,
+          ),
+        )
+      : cameraDistance
     const [across] = patchesOf(layout, Math.max(level, 0))
     if (level > -refinement) {
       const finer = level > 0 ? childrenMost(ranges.most[level - 1], across, x, z) : even(level - 1)

@@ -24,7 +24,7 @@ import type { Id, Input, Module, RasterPass, Uniforms, Value } from '../../ir/ty
 import { rasterModuleId } from '../field/operators'
 import { gbufferWrites } from '../frame'
 import { slide } from './levels'
-import { heightsId } from './resources'
+import { heightsId, type TerrainFilter } from './resources'
 
 /** The buffers that the host fills. */
 export const gridParts = (quads: number, patches: number): readonly FeaturePart[] => [
@@ -105,7 +105,7 @@ export function patchList(
 
 const place = (what: string) => input(`${rasterModuleId(heightsId)}.${what}`)
 /** The shape of the terrain for vertex stages. Camera and shadows call it, so they agree. */
-export const shapeModule = (quads: number, refinement: number): Module =>
+export const shapeModule = (quads: number, refinement: number, filter: TerrainFilter): Module =>
   module('terrain.shape', {
     description: 'Finds the vertices of a patch, with the slide into the next level.',
     uses: ['spatial.point', rasterModuleId(heightsId), 'terrain.detail', 'surface.deformation'],
@@ -118,6 +118,7 @@ export const shapeModule = (quads: number, refinement: number): Module =>
       terrain_local: vec2f(place('local'), 'm'),
       terrain_step: f32(input('terrain.step'), 'm'),
       terrain_eye: vec2f(input('terrain.eye'), 'm'),
+      terrain_protected: vec3f(input('terrain.protected'), 'm'),
       terrain_clearance: f32(input('terrain.clearance'), 'm'),
       terrain_close: f32(input('terrain.closeDistance'), 'm'),
       terrain_top: i32(input('terrain.top')),
@@ -132,7 +133,10 @@ export const shapeModule = (quads: number, refinement: number): Module =>
         slide: f32,
       }
       fn terrain_distance(place: vec2f) -> f32 {
-        return max(length(place - u.terrain_eye), u.terrain_clearance);
+        let camera = max(length(place - u.terrain_eye), u.terrain_clearance);
+        if (u.terrain_protected.z < 0.0) { return camera; }
+        let held = max(0.0, length(place - u.terrain_protected.xy) - u.terrain_protected.z);
+        return min(camera, held);
       }
       /** How much of what is finer than the samples shows at a distance. */
       fn terrain_closeness(distance: f32) -> f32 {
@@ -150,7 +154,7 @@ export const shapeModule = (quads: number, refinement: number): Module =>
         } else {
           let at = SpatialPoint(
             vec3i(u.terrain_cell.x, 0, u.terrain_cell.y), vec3f(inside.x, 0.0, inside.y), 0.0);
-          height = raster_terrain_heights_cubic(at).x;
+          height = raster_terrain_heights_${filter}(at).x;
         }
         let near = terrain_closeness(terrain_distance(place));
         if (near > 0.0) { height += near * (terrain_detail(xz) + surface_deformation(xz).x); }
@@ -252,7 +256,14 @@ export const drawTerrain = (list: PatchList): RasterPass =>
     indices: 'terrain.grid',
     draw: { kind: 'indirect', args: list.draws, count: 1 },
     program: {
-      uses: ['terrain.shape', 'terrain.slope', 'surface.types', 'surface.gbuffer', 'material.surface'],
+      uses: [
+        'terrain.shape',
+        'terrain.slope',
+        'surface.types',
+        'surface.gbuffer',
+        'material.surface',
+        'frame.motion',
+      ],
       code: wgsl`
         struct Vertex {
           @invariant @builtin(position) position: vec4f,
@@ -277,12 +288,14 @@ export const drawTerrain = (list: PatchList): RasterPass =>
           let surface = material_surface(SurfaceInput(
             in.at, n, along, in.place, vec4f(1.0), 0u, 0u, true,
             ground.dx.xz, ground.dy.xz, ground.width));
-          let motion = (in.now.xy / in.now.z - in.before.xy / in.before.z) * vec2f(0.5, -0.5);
+          let movement = frame_motion(in.now, in.before);
+          var packed = surface_pack_material(surface);
+          packed.a = max(packed.a, movement.z);
           return Out(
             surface_pack_albedo(surface),
             surface_pack_normal(surface),
-            surface_pack_material(surface),
-            vec4f(motion, 0.0, 0.0),
+            packed,
+            vec4f(movement.xy, 0.0, 0.0),
           );
         }
       `,

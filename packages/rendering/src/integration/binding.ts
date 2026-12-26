@@ -9,6 +9,7 @@ import {
 } from '../engine'
 import { fieldHost } from '../features/field/host'
 import { createRaster, type Raster } from '../features/field/raster'
+import { groundPublication } from '../features/terrain/window'
 import type { HostModule, RenderWorld } from '../host'
 import { freeze, same } from '../ir/data'
 import { fail } from '../ir/fault'
@@ -102,6 +103,7 @@ type RasterLimit = Readonly<{ width: number; height: number }>
 function openBinding<S>(
   options: BindingOptions<S>,
   limits?: ReadonlyMap<string, RasterLimit>,
+  checkGrids?: (grids: ReadonlyMap<string, Raster>) => void,
 ): Result<WorldBinding<S>> {
   return attempt(
     () => {
@@ -184,6 +186,7 @@ function openBinding<S>(
             values[target] = typeof raw === 'number' ? raw : Object.freeze([...raw])
           }
         }
+        checkGrids?.(grids)
         const stamp = freeze({
           scope,
           clock,
@@ -301,10 +304,15 @@ export function linkRendering(
           )
         limits.set(binding.target, texture.size)
       }
+      const checkGrids = groundPublication(compiled.plan.document, limits, checked)
       return Object.freeze({
         ...compiled,
         open: <S>(options: Pick<BindingOptions<S>, 'clock' | 'scope' | 'provider'>) =>
-          openBinding({ ...options, bindings: compiled.source.bindings, ports: checked }, limits),
+          openBinding(
+            { ...options, bindings: compiled.source.bindings, ports: checked },
+            limits,
+            checkGrids,
+          ),
       })
     },
     'compile',

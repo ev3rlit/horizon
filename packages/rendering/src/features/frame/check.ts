@@ -7,6 +7,7 @@ import { validateSourceContracts } from '../../ir/semantics'
 import type { Capabilities, Document, Plan, PlannedPass } from '../../ir/types'
 import { frameTextures, gbufferWrites } from './resources'
 import { validateCasterLayers } from '../shadow/layers'
+import { terrainSettings } from '../terrain/window'
 
 const expected = frameTextures({ depth: 0, resolved: 0 })
 const channels = gbufferWrites().map((w) => w.resource)
@@ -14,6 +15,7 @@ const channels = gbufferWrites().map((w) => w.resource)
 /** Validate the selected graph of a complete deferred frame. Intermediate documents need not be complete. */
 export function validateFramePlan(plan: Plan): void {
   validateCasterLayers(plan)
+  terrainSettings(plan.document)
   const resources = new Map(plan.resources.map((r) => [r.resource.id, r]))
   for (const standard of expected) {
     const id = standard.id
