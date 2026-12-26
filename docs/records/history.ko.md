@@ -204,6 +204,8 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 
 **적용 단위 변경(2026-12-26).** 새 세션에서 이미 설계한 피처도 페이즈마다 분석부터 다시 시작해 구현이 끊겼다. [개발 모드](../../rules/development-mode/README.md)는 한 피처 전체에 적용한다. 전체 설계를 마쳤으면 03 Ultra 한 번으로 남은 페이즈를 모두 구현·통합한다. 페이즈는 의존 순서와 시험·재개 지점으로 유지한다. 이후 04 Persistent에서 기준 측정과 필요한 개선을 함께 진행하고 05 Ultra에서 최종 검증한다. 기존 페이즈별 프롬프트의 실행 순서도 이 기준을 따른다.
 
+**월드 호스팅 적용(2026-12-27).** 페이즈마다 조사와 설계를 반복하며 구현이 지연돼 [통합 기술 설계](../features/world-hosting/architecture.ko.md)에 남은 계약과 실패 조건을 모았다. H0~H2의 검증 결과를 재사용하고 [03 Ultra](../features/world-hosting/prompt.ko.md#03-ultra-통합-구현) 한 번으로 H3부터 남은 구현과 시험을 이어 간다. 통합 뒤 [04 Persistent](../features/world-hosting/development.ko.md#measure)에서 필요한 항목을 측정·개선하고 전체 05에서 최종 교차 검증한다.
+
 ## 엔진 사용법 조회
 
 **결정.** DESK WAR를 만들 때 엔진을 어떻게 쓰는지부터 막혔다. 그래서 CLI의 조회 범위를 함수에서 사용법까지 넓힌다. 메서드와 타입을 조회하고 가이드를 검색하며, 새 게임을 시작하는 안내를 둔다. 증분 빌드와 조회 캐시, 에디터와 MCP 연동은 이번 범위에서 뺀다. 구현과 제안서에서 달라진 점은 [API Document](../features/api-document/README.md)에 있다.

@@ -1,17 +1,34 @@
 # Networking, World Hosting & Dedicated Server 진행 기록
 
-**현재 H2-05 Ultra · H2-A~E 독립 교차 검증과 H0·H1 회귀 통과 · 2026-12-27**
+**현재 통합 설계 정리 완료 · 다음은 [03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현) · 2026-12-27**
 
-**다음 작업은 [H3-01 Ultra](prompt.ko.md#h3-01-ultra)다.** [교차 검증 결과](h2-verification.ko.md) · [저장 경계](h2-verification.ko.md#storage) · [공통 지침](prompt.ko.md#common)
+첫 미완료 항목은 **H3-A의 접수 저장과 최종 저장**이다. [통합 기술 설계](architecture.ko.md) · [구현과 시험 순서](development.ko.md#integration) · [공통 지침](prompt.ko.md#common)
 
 ```text
-docs/features/world-hosting/prompt.ko.md의 공통 지침과 H3-01 Ultra 작업을 수행해 주세요.
-기존 Room의 조건부 쓰기·출력 대기열, WorldRuntime 저장·분기, Execution 저장과 복원 제약을 나눠 조사해 주세요.
-실험 ③·④·⑤에서 잔액은 같지만 원래 영수증을 잃는 경우, 복원은 되지만 자동 진행은 거절되는 경우, 출력 뒤 실패하는 경우를 재현해 주세요.
-예약·소비 위치·외부 지급 중 각 저장본에 남는 정보와 지원하지 않는 게임 조합을 표로 만들어 주세요.
+docs/features/world-hosting/prompt.ko.md의 공통 지침과 architecture.ko.md, development.ko.md에 따라 03 Ultra 통합 구현을 진행해 주세요.
+검증된 H0~H2를 재사용하고 진행 기록의 첫 미완료 항목부터 시작하세요. 현재 시작점은 H3-A의 상점 예약 저장과 최종 판정 저장입니다.
+H3의 후보 격리·SQLite 복구·인수·지급과 H4의 메모리 서버·v2 HTTP 접속을 병렬로 구현한 뒤 저장형 재시작과 H5 상주 워커까지 연결하세요.
+H6은 P0·P2·P3.1과 H4의 준비 범위에 따라 단일 경기, 실제 Python gRPC 배치 회수, 라이브 봇 권한을 각각 구현·검증하세요.
+각 H의 자동 시험과 회귀를 통과하면 별도 승인 없이 다음 구현으로 이어 가세요. 막힌 항목만 분리하고 독립 작업은 계속하세요.
+주요 작업마다 커밋하고 통합 예제, 실행 명령, 시험 ID별 결과와 미실행 사유, 04에서 재생할 입력을 진행 기록에 남겨 주세요.
 ```
 
-**H6은 미착수**다. [시드 71 수동 기준 기록](h2-verification.ko.md#manual)을 준비했다. P0의 아레나·평가와 Python gRPC 연동은 별도 검증이 필요하다.
+| 범위 | 판정과 근거 | 이어서 할 일 |
+| --- | --- | --- |
+| H0-A~D · H1-A~D | [관전](h0-verification.ko.md)·[구매](h1-verification.ko.md) 통과 | 변경한 경로에서 기존 v1과 메모리 방 회귀 |
+| H2-A~E | [메모리 실행 통과](h2-verification.ko.md). D·E는 워크트리의 별도 Execution 소스를 사용했다. | [12번째 스텝의 미래 예약](h2-verification.ko.md#storage)과 수동 결정을 복원 입력으로 재사용 |
+| H3-A~D | [기존 저장 대조](verification.ko.md#recovery-probe) 확인. 새 방은 미구현·미실행 | 상점 예약부터 후보 격리, SQLite 강제 종료, 출력 수신자와 인수까지 |
+| H4-A~D | v1을 대조군으로 확보. 새 전용 서버 미구현·미실행 | 메모리 서버와 HTTP v2는 H3와 병렬, 저장형 재시작은 H3 뒤 |
+| H5-A~D | 평가 워커 시험 통과. 상주 방은 미구현·미실행 | H4 기준으로 상주 배정·회수·포화·장애를 연결 |
+| H6-A~D | [시드 71 입력](../../../tests/world-hosting/h2-manual.json) 준비. 실제 Python gRPC 연동 미실행 | P0 단일 경기, P2·P3.1 배치, H4 봇의 선행 구현을 각각 확인하고 가능한 범위부터 연결 |
+
+### 통합 설계와 진행 방식 변경
+
+기준 `da7c6369`에서 시작했다. `817b402e`에서 기본 저장소 `8368ed77`의 피처 단위 [개발 모드 기준](../../../rules/development-mode/README.md)을 반영하고 `aeb999ee`에서 통합 설계와 복원 실험을 기록했다. H0~H2는 아래 당시 기록을 유지한다. 이번에 정한 [H3~H6의 저장·연결·배정·세션 계약](architecture.ko.md)은 다음 구현의 시험 기준이다.
+
+- **다시 확인한 결과** · Node.js 24.18.0에서 [대조 실험 ①~⑤와 추가 시험 44개·7개](verification.ko.md#recovery-probe) 모두 통과했다. 종료 코드 0, 건너뜀 0개다. 상점·결투의 시계 6조합에서 13번째 명령이 남은 동안 저장이 거절됐고 소비 후 108,333 µs에서 복원됐다. 기존 자동 시계는 해당 복원본 4개를 거절했다.
+- **검증 경계** · 기존 미커밋 Execution 소스와 연결을 사용했다. 공개 API의 기존 진단과 커밋 사본의 차이는 [H2-05](#h2-05-ultra)에 있다. 이번에는 새 서버·브라우저·Python·성능 시험을 실행하지 않았다.
+- **인계** · 03 안에서 시험이 끝난 순서대로 다음 구현을 연결한다. 막힌 선행 기능은 의존하는 시험과 함께 표시한다. 통합 후 [04 Persistent](development.ko.md#measure)에서 한 번 측정·개선하고 [05 Ultra](prompt.ko.md#05-ultra-최종-검증)에서 최종 판정한다. 통합 04의 실험 한도는 아직 사용하지 않았다.
 
 ## H2-05 Ultra
 
