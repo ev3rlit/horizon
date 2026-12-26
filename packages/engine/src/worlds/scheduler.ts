@@ -11,7 +11,7 @@ export type FrameBudget = z.input<typeof budgetSchema>
 export type Scheduled = {
   readonly handle: { id: string; generation: number }
   readonly status: string
-  readonly def: LinkedWorld
+  readonly def: Pick<LinkedWorld, 'source'> & { readonly spec: Pick<LinkedWorld['spec'], 'execution'> }
   readonly clock: WorldClock
   tick(manual: boolean): void
 }

@@ -15,6 +15,9 @@ export { viewSchema } from './views.js'
 export type { WorldPlan } from './plan.js'
 
 export type { FrameBudget } from './scheduler.js'
+export * from './execution.js'
+export * from './execution-scheduler.js'
+export { bindWorldOperation } from './operation.js'
 export {
   deriveWorld,
   executionSchema,
