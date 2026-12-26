@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { digest, load, folder } from './freeze'
 import { compareRgb } from './rgb'
+import { retained } from './builds'
 import { file, readCapture } from './series'
 import { settings, type Api, type Height, type Mode } from './route'
 
@@ -23,16 +24,13 @@ export function compare(
   prior = false,
 ) {
   if (cross && api !== 'webgl2') throw Error('Use the WebGL 2 profile to compare against WebGPU')
-  if (
-    prior &&
-    (cross || api !== 'webgpu' || height !== 1080 || mode !== 'taa' || version !== 'boundedTaa')
-  )
-    throw Error('Only the 1080p TAA combination has a retained history treatment')
+  const previous = retained(version, height, mode)
+  if (prior && (cross || !previous)) throw Error('No retained first treatment for this comparison')
   const { input, frames } = load(height)
   const { width } = settings(height, mode)
   const refMode = !cross && version === 'baseline' ? 'native' : mode
   const refApi = cross ? 'webgpu' : api,
-    refVersion = cross ? version : prior ? 'surface' : 'baseline'
+    refVersion = cross ? version : prior ? previous! : 'baseline'
   const a = readCapture(refApi, height, refMode, input, refVersion, cross ? folder : undefined),
     b = readCapture(api, height, mode, input, version)
   const base = file(refApi, height, refMode, 'capture', refVersion, cross ? folder : undefined),

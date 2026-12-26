@@ -7,7 +7,7 @@ import { ready } from './gates'
 import { digest, load, folder } from './freeze'
 import { file, selectModes, type Result } from './series'
 import { review, reviewCapture } from './trials'
-import { revisionFor } from './builds'
+import { revisionFor, retained } from './builds'
 import { diagnostic, driver } from './profile'
 
 const [api, where, only = 'all', version = 'baseline'] = process.argv
@@ -42,7 +42,8 @@ for (const mode of pick) {
   function diff(kind: string) {
     const v = read(path('capture') + '.' + kind + '.json')
     const refApi = kind === 'cross' ? 'webgpu' : job.api
-    const refVersion = kind === 'cross' ? version : kind === 'prior' ? 'surface' : 'baseline'
+    const refVersion =
+      kind === 'cross' ? version : kind === 'prior' ? retained(version, job.height, mode)! : 'baseline'
     const refMode = kind === 'cross' || version !== 'baseline' ? mode : 'native'
     const ref = read(
       file(refApi, job.height, refMode, 'capture', refVersion, kind === 'cross' ? folder : driver.path),
@@ -100,7 +101,7 @@ for (const mode of pick) {
       },
     }
   })
-  const combined = version === 'boundedTaa' && height === 1080
+  const combined = retained(version, height, mode)
   const records = {
     ...job,
     qualified,

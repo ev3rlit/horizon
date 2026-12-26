@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { relative, resolve } from 'node:path'
 import type { Plugin } from 'esbuild'
 import { digest } from './freeze'
-import type { Height } from './route'
+import type { Height, Mode } from './route'
 
 /** The renderer in this revision produced the original reference images. Select the
  * product sources before bundling. A comparison never checks out files in the shared tree. */
@@ -11,6 +11,7 @@ const revisions: Record<string, string> = {
   surface: '9281e97a8b1bfec3a1aefd057f0e12239c25536d',
   bounds: '6c778b2c721d3e301b87a4faa831b7aee1e1c64a',
   boundedTaa: '01936a42294b9c750bff7f88abebc195dea0611a',
+  weather: 'ecbc350e8614abe8a2ce1ad880fd1c5a8c757d1b',
 }
 
 /** A treatment supplies only the feature factory imported by the road graph. The
@@ -37,6 +38,13 @@ export function treatment(version: string, height?: Height) {
   if (version !== 'boundedTaa') return version
   if (!height) throw Error('Select the measured TAA resolution')
   return height === 1080 ? 'combined' : 'bounds'
+}
+
+/** Which prior image choice stayed enabled when varying the second factor? */
+export function retained(version: string, height: Height, mode: Mode) {
+  if (version === 'boundedTaa' && height === 1080 && mode === 'taa') return 'surface'
+  if (version === 'weather' && (mode === 'native' || mode === 'spatial')) return 'bounds'
+  return null
 }
 
 export function sourceFor(version: string, height?: Height) {

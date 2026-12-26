@@ -172,6 +172,8 @@ export async function series(
     throw Error('The surface treatment requires a temporal resolve')
   if (version === 'boundedTaa' && (chosen.length !== 1 || chosen[0] !== 'taa'))
     throw Error('The bounded TAA profile is only for full-resolution temporal AA')
+  if (version === 'weather' && chosen.some((m) => settings(height, m).temporal))
+    throw Error('The weather comparison is only for spatial resolution')
   const names = which === 'cost' ? ['cost1', 'cost2', 'cost3', 'cost4', 'cost5'] : ['capture']
   let script = ''
   for (const [i, name] of names.entries()) {
