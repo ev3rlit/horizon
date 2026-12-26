@@ -14,6 +14,7 @@ import {
   issue,
   schemaIssue,
   type Result,
+  type ErrorContext,
   type SourcePath,
 } from '../result.js'
 import type { ElementKey } from './solid.js'
@@ -138,8 +139,8 @@ export function modelDefinitions(
 }
 export const workshop = modelDefinitions('workshop@1', 'everlight.modeling/1')
 
-export function fail(code: string, path: SourcePath): never {
-  throw new EngineFault(issue('model.' + code, { kind: 'rejection', phase: 'compile', path }))
+export function fail(code: string, path: SourcePath, context: ErrorContext = {}): never {
+  throw new EngineFault(issue('model.' + code, { kind: 'rejection', phase: 'compile', path, context }))
 }
 export function checked<T>(input: Result<T>): T {
   if (!input.ok) throw new EngineFault(input.error)
@@ -172,10 +173,12 @@ export function modelOptionPath(plan: ModelingPlan, callId: string, field: strin
 function link(source: ModelSource, definitions: ModelDefinitions) {
   const raw = source.program.compose
   const base = (i: number): SourcePath => ['program', 'compose', i, 'options']
-  const names = new Set<string>()
+  const names = new Map<string, number>()
   for (const [i, item] of raw.entries()) {
-    if (names.has(item.options.id)) fail('duplicate', [...base(i), 'id'])
-    names.add(item.options.id)
+    const previous = names.get(item.options.id)
+    if (previous !== undefined)
+      fail('duplicateId', [...base(i), 'id'], { previousPath: [...base(previous), 'id'] })
+    names.set(item.options.id, i)
   }
   const origins: number[] = []
   const expanded = located(['program'], () =>
@@ -224,7 +227,8 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
       for (const length of [step.options.width, step.options.height, step.options.depth]) {
         if (typeof length !== 'number') length.from = scope(length.from)
       }
-    if (byName.has(o.id)) fail('duplicate', [...path, 'id'])
+    const previous = byName.get(o.id)
+    if (previous) fail('duplicateId', [...path, 'id'], { previousPath: [...previous.path, 'id'] })
     let calculation: Plan | undefined
     if (step.use === 'length.operation@1') {
       const { operation, bindings } = step.options
@@ -245,7 +249,10 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
   function visit(name: string, path: SourcePath): ModelStep {
     const call = byName.get(name)
     if (!call) fail('missing', path)
-    if (visiting.has(name)) fail('cycle', path)
+    if (visiting.has(name)) {
+      const chain = [...visiting]
+      fail('cycle', path, { cycle: [...chain.slice(chain.indexOf(name)), name] })
+    }
     const { step, path: p } = call
     if (seen.has(name)) return step
     visiting.add(name)

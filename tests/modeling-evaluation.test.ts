@@ -55,7 +55,7 @@ test('P0-B: world normals follow rotation, scale and reflection; local pins keep
 })
 test('P0-D: saved operations accept explicit unit conversions and reject mixed units or negative results', () => {
   const schema = { length: z.number() }
-  const operation = value(compile(math.multiply(inputs(schema).length, 2), { inputs: schema })).document
+  const operation = value(compile(math.multiply(inputs(schema).length, 1), { inputs: schema })).document
   function from(length: unknown) {
     const raw = armorSource('query')
     Object.assign(raw.program.compose[0].options, { width: { from: 'span', output: 'value' } })
@@ -71,7 +71,9 @@ test('P0-D: saved operations accept explicit unit conversions and reject mixed u
     }
   }
   const source = from(convert(quantity('cm', 1000), 'm'))
-  assert.equal(value(openModelSource(JSON.parse(JSON.stringify(source)))).values.span, 20)
+  const model = value(openModelSource(JSON.parse(JSON.stringify(source))))
+  assert.equal(model.values.span, 10)
+  assert.equal(model.selections[0].selection.area, 60)
   assert.equal(problem(openModelSource(from(quantity('cm', 1000)))).code, 'model.unit')
   assert.equal(problem(openModelSource(from(-1))).code, 'model.size')
 })

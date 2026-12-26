@@ -44,7 +44,15 @@ test('P0-A: reject unsupported versions, duplicate, unknown, cyclic and non-shap
   }
   assert.equal(problem(compileModelSource({ ...source, version: 2 })).path[0], 'version')
   assert.equal(problem(compileModelSource({ ...source, library: 'workshop@2' })).code, 'model.library')
-  assert.deepEqual(revise(1, { id: 'plate' }).path, ['program', 'compose', 1, 'options', 'id'])
+  const duplicate = revise(1, { id: 'starboard' })
+  assert.equal(duplicate.code, 'model.duplicateId')
+  assert.deepEqual(duplicate.path, ['program', 'compose', 2, 'options', 'id'])
+  assert.deepEqual(duplicate.context.previousPath, ['program', 'compose', 1, 'options', 'id'])
+  const edited = armorSource()
+  edited.program.compose[3].options.input = 'lift'
+  const cycle = problem(compileModelSource(edited))
+  assert.equal(cycle.code, 'model.cycle')
+  assert.deepEqual(cycle.context.cycle, ['trim', 'lift', 'border', 'trim'])
   assert.equal(revise(1, { input: 'gone' }).code, 'model.missing')
   assert.equal(revise(1, { input: 'roof' }).code, 'model.cycle')
   assert.equal(revise(2, { input: 'roof' }).code, 'model.output')
