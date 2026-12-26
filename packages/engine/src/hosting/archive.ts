@@ -146,6 +146,7 @@ export function decode(
         q.scope.generation !== q.scope.ownerTerm ||
         q.epoch > p.epoch ||
         order > s.order ||
+        (i > 0 && order <= p.entries[i - 1].order) ||
         orders.has(order) ||
         r.step < previous
       )
@@ -199,6 +200,8 @@ export function decode(
       deny('incompatible')
     room.actions.authorize(p.peer, { id: action, value: h.value })
   }
+  if (room.timing && source === 'manual' && !s.decision && (steps || s.reservations.length))
+    deny('incompatible')
   if (s.decision) {
     const span = room.timing?.policy.decisionSteps
     const { number, after, rows } = s.decision
@@ -212,14 +215,23 @@ export function decode(
       new Set(rows.map((r) => r.participantId)).size !== rows.length
     )
       deny('incompatible')
+    const used = new Set<string>()
+    const expected = s.participants
+      .flatMap((p) => p.entries.filter((e) => e.outcome.step === after + 1).map((e) => e.order))
+      .sort((a, b) => a - b)
+    const originals: number[] = []
     for (const row of rows) {
       const p = s.participants.find((p) => p.participantId === row.participantId)
       if (!p || (p.retired && steps < after + span)) deny('incompatible')
+      if (used.has(p.seat)) deny('incompatible')
+      used.add(p.seat)
       for (const q of row.actions) {
         const e = p.entries.find((e) => e.request.sequence === q.sequence)
         if (!e || !sameData(q, e.request) || e.outcome.step !== after + 1) deny('incompatible')
+        originals.push(e.order)
       }
     }
+    if (!sameData(originals, expected)) deny('incompatible')
   }
   if (s.last) {
     const { sample, receipt } = s.last

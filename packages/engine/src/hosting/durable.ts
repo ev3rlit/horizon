@@ -167,6 +167,9 @@ export async function openDurable(
       },
       release,
     )
+    // An injected monotonic clock restarts at its new origin. Virtual samples
+    // without a clock are absolute offsets in the original simulation.
+    if (source === 'virtual' && !options.nowUs && log.state.last) origin = log.state.last.sample.atUs
     const { ownerTerm } = log
     const address = { roomId, ownerTerm, generation: ownerTerm }
     const scope = (p: Participant) => ({ ...address, session, participantId: p.participantId })

@@ -280,3 +280,70 @@ test('H3-D · inconsistent ledger, stamp, policy and snapshot cannot claim a new
   const resumed = take(await p.openDurable('persistent', 'Shop', { mode: 'resume', store }))
   take(await resumed.close())
 })
+
+test('H3-D · default virtual timestamps stay in the original coordinate system after a restart', async () => {
+  const plan = durablePlan('virtual'),
+    store = memoryStore()
+  const first = take(await plan.openDurable('persistent', 'Default', { mode: 'create', store }))
+  take(await first.sample({ source: 'virtual', seq: 1, atUs: 100000 }))
+  take(await first.close())
+  const restored = take(await plan.openDurable('persistent', 'Default', { mode: 'resume', store }))
+  try {
+    const report = take(await restored.sample({ source: 'virtual', seq: 2, atUs: 108333 }))
+    assert.deepEqual([report.steps, report.elapsedUs, report.positionUs], [13, 108333, 108333])
+  } finally {
+    take(await restored.close())
+  }
+})
+test('H3-D · reject reordered or missing original decisions before taking ownership', async () => {
+  for (const change of ['swap', 'missing', 'omit', 'duplicate']) {
+    const plan = durablePlan('manual', change !== 'swap'),
+      store = memoryStore()
+    const room = take(await plan.openDurable('persistent', 'Broken', { mode: 'create', store }))
+    if (change === 'swap') {
+      const a = take(await room.join('customer', 'Ada'))
+      for (const seq of [1, 2]) take(await room.exchange('customer', command(a, seq, 'buy', 1)))
+    } else {
+      const a = take(await room.join('left', 'Ada')),
+        b = take(await room.join('right', 'Bo'))
+      take(
+        await room.decide(
+          {
+            number: 1,
+            after: 0,
+            rows: [
+              { participantId: a.scope.participantId, actions: [command(a, 1, 'move', 1)] },
+              { participantId: b.scope.participantId, actions: [] },
+            ],
+          },
+          change === 'missing' ? 1 : 0,
+        ),
+      )
+    }
+    take(await room.close())
+    const entry = take(await store.read('hosting/rooms/Broken'))!
+    const saved = JSON.parse(entry.text)
+    if (change === 'swap') {
+      const [a, b] = saved.state.participants[0].entries
+      ;[a.order, b.order] = [b.order, a.order]
+    } else if (change === 'missing') delete saved.state.decision
+    else {
+      const list = saved.state.decision.rows[0].actions
+      if (change === 'omit') list.pop()
+      else list.push(list[0])
+    }
+    let writes = 0
+    const bad: SaveStore = {
+      read: () => ({ ok: true, value: { ...entry, text: JSON.stringify(saved) } }),
+      write: () => {
+        writes++
+        return err(issue('save.write'))
+      },
+    }
+    expectFailure(
+      await plan.openDurable('persistent', 'Broken', { mode: 'resume', store: bad }),
+      'hosting.incompatible',
+    )
+    assert.equal(writes, 0)
+  }
+})
