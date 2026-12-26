@@ -1,7 +1,8 @@
 import { checkTree, freeze } from '../declarations.js'
 import type { GamePlan, SimulationOptions } from '../composition/simulation.js'
 import { id, type Ref, type EventValue } from '../composition/schema.js'
-import { EngineFault, attempt, issue, type Result } from '../result.js'
+import { attempt, type Result } from '../result.js'
+import { projectPacket } from './projection.js'
 import { deny, sameWrite, publicOutcome, type Actions } from './actions.js'
 import type { Column } from './index.js'
 import {
@@ -25,14 +26,6 @@ export type Peer = {
   last: Map<string, Declared>
 }
 export const windowSize = 64
-function encode(value: number, step: number | undefined) {
-  if (!step) return value
-  const units = value / step
-  if (!Number.isFinite(units) || Math.abs(units) > Number.MAX_SAFE_INTEGER)
-    throw new EngineFault(issue('network.precision'))
-  const rounded = Math.round(units) * step
-  return rounded === 0 ? 0 : rounded
-}
 
 /** The transport supplies the authenticated peer separately. No message can
  * choose a recipient, expand its audience or bootstrap from the game's IR. */
@@ -48,12 +41,11 @@ export function createHost(
   id.parse(session)
   const run = saved ? game.restore(saved.snapshot, options) : game.create(options)
   const execution = actions.connect?.(run)
-  const readers = [...fields.values()].map((column) => ({
-    column,
-    read: game.hasSample(column.field.signal)
-      ? () => run.readSample(column.field.signal)
-      : run.reader(column.field.signal),
-  }))
+  const columns = [...fields.values()]
+  const readers = columns.map(({ field }) =>
+    game.hasSample(field.signal) ? () => run.readSample(field.signal) : run.reader(field.signal),
+  )
+  const read = (_: Column, index: number) => readers[index]()
   let closed = false,
     writing = false
   function available() {
@@ -79,45 +71,24 @@ export function createHost(
     return p
   }
   function publish(peer: string, p: Peer, after?: number): Packet {
-    const cursor = p.cursor + 1,
-      tick = run.tick
-    const header = {
-      version: 1 as const,
-      peer,
-      session,
-      epoch: p.epoch,
-      tick,
-      cursor,
-      processed: p.processed,
-    }
-    const delta = p.cursor > 0 && after === p.cursor
-    const updates: Declared[] = [],
-      next = new Map<string, Declared>()
-    for (const { column, read } of readers) {
-      const { name, audience, step, interval, linear, field } = column
-      if (audience && !audience.has(peer)) continue
-      const last = p.last.get(name)
-      const writable = field.authority.kind === 'client' && field.authority.peer === peer
-      // A processed command must reconcile predictions immediately, even
-      // when its normal publication period has not yet elapsed.
-      const sample = !last || tick - last.tick >= interval || (writable && p.ack !== p.processed)
-      const row = sample ? { field: name, tick, value: encode(read(), step), linear, writable } : last
-      next.set(name, row)
-      if (!delta || !last || last.value !== row.value) updates.push(row)
-    }
-    const catalog = delta ? undefined : actions.list(peer)
-    const packet: Packet = delta
-      ? {
-          ...header,
-          kind: 'delta',
-          base: after,
-          fields: updates.map(({ field, value, tick }) => ({ field, value, tick })),
-        }
-      : { ...header, kind: 'snapshot', fields: updates, ...(catalog && { actions: catalog }) }
-    p.last = next
-    p.cursor = cursor
+    const { packet, last } = projectPacket(
+      {
+        columns,
+        read,
+        peer,
+        session,
+        epoch: p.epoch,
+        tick: run.tick,
+        cursor: p.cursor,
+        after,
+        last: p.last,
+      },
+      { processed: p.processed, ack: p.ack, list: actions.list },
+    )
+    p.last = last
+    p.cursor = packet.cursor
     p.ack = p.processed
-    return freeze(packet)
+    return packet
   }
   function open(peer: string): Packet {
     available()
