@@ -44,6 +44,8 @@
 
 **구현 요청(2026-12-26).** 새 워크트리에서 [첫 구현 03 Ultra](../features/interface-intent/prompt.ko.md#첫-구현-03-ultra)를 진행한다. P0·P1의 회복과 구매를 함께 구현하고 13개 완료 조건과 기존 회귀 시험을 검증하며 작업 단위마다 커밋한다.
 
+**기준 측정 요청(2026-12-26).** 기존 워크트리에서 [첫 구현 04A Persistent](../features/interface-intent/prompt.ko.md#첫-구현-04a-persistent)로 회복과 구매의 기준 성능을 측정하고 작업 단위마다 커밋한다. [측정 결과](../features/interface-intent/progress.ko.md#04a-기준-측정-결과)로 [04B 개선 목표와 중단 조건](../features/interface-intent/development.ko.md#첫-구현의-04b-판정-기준)을 확정한다. 제품 최적화는 04B에서 다룬다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.
