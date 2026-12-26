@@ -121,6 +121,7 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
     if (!parsed.success) throw new EngineFault(schemaIssue(parsed.error, path))
     return parsed.data
   }
+  let observe: ReturnType<typeof compileIndex>['observe']
   const rows = new WeakMap<RowData, RowData>()
   /** Rows of a table are checked once each. The index reads them as they are,
    * so a schema may drop columns but not compute them. */
@@ -129,6 +130,7 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
     if (known) return known
     const schema = schemas[slot] as z.ZodArray<z.ZodType>
     const path: SourcePath = ['inputs', slot, id]
+    observe?.('validate')
     const parsed = schema.element.safeParse(row)
     if (!parsed.success) throw new EngineFault(schemaIssue(parsed.error, path))
     const data = parsed.data as RowData
@@ -202,15 +204,20 @@ function start<T>(plan: Linked, context: Context, releases: (() => void)[]): Ses
     const idle = { install() {}, notify() {} }
     if (choice.eligible) {
       const { query, index } = plan.index(slot)
+      observe = index.observe
       for (const name of names) if (name !== slot) parse(name)
       releases.push(
-        connectChanges(table, {
-          close,
-          prepare({ changes }) {
-            for (const { id, after } of changes) if (after) checkRow(after.row, id)
-            return idle
+        connectChanges(
+          table,
+          {
+            close,
+            prepare({ changes }) {
+              for (const { id, after } of changes) if (after) checkRow(after.row, id)
+              return idle
+            },
           },
-        }),
+          observe,
+        ),
       )
       const view = materialize(query, table, index, (error, batch) => {
         try {

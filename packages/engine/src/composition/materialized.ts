@@ -8,6 +8,7 @@ import {
   connectChanges,
   type ChangeSet,
   type ChangeSource,
+  type ConnectionEvent,
   type RowData,
   type RowId,
 } from './change-set.js'
@@ -15,6 +16,20 @@ import { orderedIndex, type Index } from './ordered-index.js'
 import { compileRecords, type RecordOptions } from './record-plan.js'
 import { fields, select, type Metric, type Order, type Value } from './record-language.js'
 import type { Pipeline } from './record-query.js'
+
+// Internal probes observe work without inserting calls into an authored expression.
+export type IndexOptions = {
+  observe?: (
+    event:
+      | ConnectionEvent
+      | 'validate'
+      | 'project'
+      | 'contribute'
+      | 'serialize-key'
+      | 'member-write'
+      | 'singleton',
+  ) => void
+}
 
 type Rank = readonly [number, number]
 const byRank = (a: Rank, b: Rank) => a[0] - b[0] || a[1] - b[1]
@@ -115,7 +130,11 @@ function inspect(value: Value, as: string, dependencies: Set<string>) {
 
 /** Decide whether a query can be kept current from row changes alone, and
  * link the row-local parts once. The result holds no session state. */
-export function compileIndex(ir: Pipeline, options: Pick<RecordOptions, 'algebra'> = {}) {
+export function compileIndex(
+  ir: Pipeline,
+  options: Pick<RecordOptions, 'algebra'> & { opening?: IndexOptions } = {},
+) {
+  const observe = options.opening?.observe
   let node = ir.value,
     limit = Infinity,
     first = false,
@@ -195,15 +214,25 @@ export function compileIndex(ir: Pipeline, options: Pick<RecordOptions, 'algebra
   const program = { views, data: ir.data ?? {}, commands: {} }
   const run = compileRecords('Index', {}, program, {}, options).open(fail, {}, 0, fail)
   function project(row: RowData, sequence: number): Contribution[] {
+    observe?.('project')
+    observe?.('singleton')
     const results = run.read('contributions', 0, [row]) as { keys: RowData; values: RowData }[]
-    return results.map(({ keys, values }, i) => ({
-      token: JSON.stringify(Object.values(keys).map(scalar)),
-      keys: Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, scalar(v)])),
-      rank: [sequence, i],
-      values: metrics.map(([name, m]) =>
-        m.kind === 'count' ? null : m.kind === 'distinct' ? scalar(values[name]) : numeric(values[name]),
-      ),
-    }))
+    return results.map(({ keys, values }, i) => {
+      observe?.('contribute')
+      observe?.('serialize-key')
+      return {
+        token: JSON.stringify(Object.values(keys).map(scalar)),
+        keys: Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, scalar(v)])),
+        rank: [sequence, i],
+        values: metrics.map(([name, m]) =>
+          m.kind === 'count'
+            ? null
+            : m.kind === 'distinct'
+              ? scalar(values[name])
+              : numeric(values[name]),
+        ),
+      }
+    })
   }
   function position(row: RowData, rank: Rank): Position {
     const values = order.length ? (run.read('order', 0, [row]) as unknown[][])[0] : []
@@ -229,13 +258,15 @@ export function compileIndex(ir: Pipeline, options: Pick<RecordOptions, 'algebra
     }
     return byRank(a.rank, b.rank)
   })
-  return { metrics, whole, project, position, positions, limit, first, reduced, deps }
+  return { metrics, whole, project, position, positions, limit, first, reduced, deps, observe }
 }
 
 export function materialize(
   ir: Pipeline,
   source: ChangeSource,
-  { metrics, whole, project, position, positions, limit, first, reduced, deps } = compileIndex(ir),
+  { metrics, whole, project, position, positions, limit, first, reduced, deps, observe } = compileIndex(
+    ir,
+  ),
   // The caller may find a more precise reason for refusing a batch.
   refuse: (error: unknown, batch: ChangeSet) => unknown = (error) => error,
 ) {
@@ -276,6 +307,7 @@ export function materialize(
       }
       function apply(c: Contribution, delta: 1 | -1) {
         const group = edit(c.token, c.keys)
+        observe?.('member-write')
         group.members = ranks.put(group.members, c.rank, delta === 1 ? true : undefined)
         for (let i = 0; i < metrics.length; i++)
           adjust(group.cells[i], metrics[i][1].kind, c.values[i], c.rank, delta, group.size)
@@ -338,16 +370,20 @@ export function materialize(
       }
     },
   }
-  const stop = connectChanges(source, {
-    ...participant,
-    prepare(batch) {
-      try {
-        return participant.prepare(batch)
-      } catch (error) {
-        throw refuse(error, batch)
-      }
+  const stop = connectChanges(
+    source,
+    {
+      ...participant,
+      prepare(batch) {
+        try {
+          return participant.prepare(batch)
+        } catch (error) {
+          throw refuse(error, batch)
+        }
+      },
     },
-  })
+    observe,
+  )
   return {
     get revision() {
       return revision

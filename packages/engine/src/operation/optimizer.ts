@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { sameData } from '../declarations.js'
 import type { Aggregate, Metric, Value } from '../composition/record-language.js'
 import { isNode, mapChildren } from '../composition/record-tree.js'
+import type { IndexOptions } from '../composition/materialized.js'
 import type { Sequence } from '../composition/record-plan.js'
 import type { SourcePath } from '../result.js'
 import type { Normal } from './normal.js'
@@ -19,6 +20,7 @@ type Decision = {
 export const diagnostics = Symbol('operation diagnostics')
 export type Inspection = {
   visit?: (stage: string) => void
+  opening?: IndexOptions
   project?: boolean
   combine?: boolean
   multi?: boolean

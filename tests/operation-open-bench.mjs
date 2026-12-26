@@ -1,0 +1,204 @@
+// Run on compiled ES modules. See docs/features/composable-operation/v3/m8-results.ko.md.
+// The parent alternates the order of separate processes and emits one JSON line per process.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { cpus } from 'node:os'
+import { resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
+import { z } from 'zod'
+
+const { values } = parseArgs({
+  options: {
+    rows: { type: 'string', default: '20000' },
+    mode: { type: 'string', default: 'cold' },
+    rounds: { type: 'string', default: '4' },
+    variants: { type: 'string', default: 'base,current' },
+    baseline: { type: 'string' },
+    core: { type: 'string', default: 'dist/core' },
+    worker: { type: 'string' },
+    explain: { type: 'boolean', default: false },
+    unique: { type: 'boolean', default: false },
+  },
+})
+const n = Number(values.rows)
+const rounds = Number(values.rounds)
+const variants = values.variants.split(',')
+const { mode, explain, unique } = values
+assert.ok(Number.isSafeInteger(n) && n >= 2 && Number.isSafeInteger(rounds) && rounds >= 1)
+assert.ok(['cold', 'warm', 'heap', 'alloc'].includes(mode))
+const switches = { base: {}, current: {} }
+for (const variant of variants) assert.ok(Object.hasOwn(switches, variant), variant)
+if (variants.includes('base'))
+  assert.ok(values.baseline, 'Provide a compiled control with --baseline /path/to/dist/core')
+const now = () => performance.now()
+const round = (v) => Number(v.toFixed(6))
+
+// V8 allocation sampling includes short-lived objects. Run separately from heap and timing.
+async function allocation(open) {
+  const { Session } = await import('node:inspector/promises')
+  const profiler = new Session()
+  profiler.connect()
+  try {
+    await profiler.post('HeapProfiler.startSampling', {
+      samplingInterval: 8192,
+      includeObjectsCollectedByMajorGC: true,
+      includeObjectsCollectedByMinorGC: true,
+    })
+    const session = open()
+    const { profile } = await profiler.post('HeapProfiler.stopSampling')
+    const size = (node) => node.selfSize + node.children.reduce((total, child) => total + size(child), 0)
+    return { session, allocated: size(profile.head) }
+  } finally {
+    profiler.disconnect()
+  }
+}
+
+async function worker(variant) {
+  const root = variant === 'base' ? values.baseline : values.core
+  const load = (file) => import(pathToFileURL(resolve(root, file)).href)
+  const { rows } = await load('composition/index.js')
+  const { diagnostics } = await load('operation/optimizer.js')
+  const { collection: c, field, fields, inputs, compile, compare } = await load('operation/index.js')
+  const schema = { fleet: z.array(z.object({ id: z.number(), hp: z.number(), lane: z.string() })) }
+  const hp = field('hp')
+  const fleet = c.filter(inputs(schema).fleet, compare.above(hp, 0))
+  const q = fields({ n: c.count(fleet), total: c.sum(fleet, hp), max: c.max(fleet, hp) })
+  const options = { inputs: schema }
+  if (variant !== 'base' && variant !== 'current') options[diagnostics] = { opening: switches[variant] }
+  const first = unique ? n : 12
+  const total = unique ? (n * (n + 1)) / 2 : 4 * n + 8
+  const next = unique ? n - 1 : 4
+  const data = Array.from({ length: n }, (_, id) => ({
+    id,
+    hp: unique ? n - id : id ? 4 : 12,
+    lane: 'north',
+  }))
+  const t0 = now()
+  const plan = compile(q, options).value
+  const t1 = now()
+  const table = rows.track(data)
+  const t2 = now()
+  if (explain) plan.explain()
+  const open = () => plan.open({ inputs: { fleet: table } }).value
+  const check = (s) => {
+    assert.equal(s.mode.kind, 'incremental')
+    assert.deepEqual(s.read(), { n, total, max: first })
+    assert.equal(s.statistics().scanned, n)
+  }
+  if (mode === 'heap' || mode === 'alloc') {
+    global.gc()
+    let session, bytes
+    if (mode === 'heap') {
+      const before = process.memoryUsage().heapUsed
+      session = open()
+      global.gc()
+      bytes = process.memoryUsage().heapUsed - before
+    } else {
+      const result = await allocation(open)
+      session = result.session
+      bytes = result.allocated
+    }
+    check(session)
+    session.dispose()
+    table.dispose()
+    return { bytes }
+  }
+
+  const samples = []
+  const remove = [{ id: 0, patch: { hp: 0 } }],
+    restore = [{ id: 0, patch: { hp: first } }]
+  const steadyCount = 128
+  const warm = mode === 'warm'
+  for (let i = warm ? -20 : 0; i < (warm ? 60 : 1); i++) {
+    const start = now()
+    const s = open()
+    const opened = now()
+    const initial = s.read()
+    const read = now()
+    assert.deepEqual(initial, { n, total, max: first })
+    assert.equal(s.mode.kind, 'incremental')
+    let events = 0
+    s.subscribe(() => events++)
+    const edit = now()
+    table.commit(remove)
+    const result = s.read()
+    const updated = now()
+    assert.deepEqual(result, { n: n - 1, total: total - first, max: next })
+    assert.equal(events, 1)
+    // Warm up the update path on this session. A block averages out sub-millisecond timer noise.
+    for (let j = 0; j < 20; j++) {
+      table.commit(j % 2 ? remove : restore)
+      s.read()
+    }
+    const steadyStart = now()
+    for (let j = 0; j < steadyCount; j++) {
+      table.commit(j % 2 ? remove : restore)
+      const current = s.read()
+      if (current.max !== (j % 2 ? next : first)) throw Error('Unexpected maximum')
+    }
+    const steady = (now() - steadyStart) / steadyCount
+    assert.equal(events, 1 + 20 + steadyCount)
+    assert.equal(s.statistics().scanned, n + events)
+    const release = now()
+    s.dispose()
+    const disposed = now()
+    table.commit(restore)
+    assert.equal(events, 1 + 20 + steadyCount)
+    if (i >= 0)
+      samples.push({
+        open: round(opened - start),
+        read: round(read - opened),
+        ready: round(read - start),
+        edit: round(updated - edit),
+        steady: round(steady),
+        dispose: round(disposed - release),
+      })
+  }
+  table.dispose()
+  return {
+    compile: round(t1 - t0),
+    track: round(t2 - t1),
+    samples,
+    peakKiB: process.resourceUsage().maxRSS,
+  }
+}
+
+if (values.worker) {
+  assert.ok(variants.includes(values.worker))
+  console.log(JSON.stringify(await worker(values.worker)))
+} else {
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+  const head = git('rev-parse', 'HEAD')
+  const dirty = !!git('status', '--porcelain')
+  console.log(
+    JSON.stringify({
+      head,
+      dirty,
+      node: process.version,
+      cpu: cpus()[0].model,
+      mode,
+      n,
+      rounds,
+      variants,
+      unique,
+      explain,
+    }),
+  )
+  for (let r = 0; r < rounds; r++) {
+    for (const variant of r % 2 ? variants.toReversed() : variants) {
+      const result = execFileSync(
+        process.execPath,
+        [
+          ...(mode === 'heap' || mode === 'alloc' ? ['--expose-gc'] : []),
+          fileURLToPath(import.meta.url),
+          ...process.argv.slice(2),
+          '--worker',
+          variant,
+        ],
+        { encoding: 'utf8' },
+      )
+      console.log(JSON.stringify({ round: r + 1, variant, ...JSON.parse(result) }))
+    }
+  }
+}

@@ -205,7 +205,7 @@ function link<T, I extends Inputs>(
   function prepareIndex(slot: string) {
     const value = rebase(physical, slot)
     const query = { value }
-    return { query, index: compileIndex(query, { algebra }) }
+    return { query, index: compileIndex(query, { algebra, opening: inspect?.opening }) }
   }
   function index(slot: string) {
     let found = indexes.get(slot)

@@ -25,12 +25,14 @@ export interface ChangeSource {
   subscribe(listener: (set: ChangeSet) => void): () => void
   dispose(): void
 }
-type Binding = (participant: Participant) => () => void
+export type ConnectionEvent = 'connect' | 'initial-list'
+type Observe = (event: ConnectionEvent) => void
+type Binding = (participant: Participant, observe?: Observe) => () => void
 const bindings = new WeakMap<ChangeSource, Binding>()
-export function connectChanges(source: ChangeSource, participant: Participant) {
+export function connectChanges(source: ChangeSource, participant: Participant, observe?: Observe) {
   const bind = bindings.get(source)
   if (!bind) throw Error('Inactive change source')
-  return bind(participant)
+  return bind(participant, observe)
 }
 /** Every current row of a source in table order. A participant that is still
  * preparing a batch passes it to see the rows as they would be after it. */
@@ -137,8 +139,10 @@ export function createSource(
       detach()
     },
   }
-  bindings.set(source, (p) => {
+  bindings.set(source, (p, observe) => {
     idle()
+    observe?.('connect')
+    observe?.('initial-list')
     const changes = Array.from(entries, ([id, after]) => ({ id, after, fields: Object.keys(after.row) }))
     p.prepare({ revision, changes }).install()
     participants.add(p)
