@@ -95,7 +95,7 @@ async function visit(job: Job, inputData: Input) {
   return result
 }
 
-type Result = Awaited<ReturnType<typeof visit>>
+export type Result = Awaited<ReturnType<typeof visit>>
 export function readCapture(
   api: Api,
   height: Height,
