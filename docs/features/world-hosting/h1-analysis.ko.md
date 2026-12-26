@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 입력 | 어댑터가 지정한 Ada와 `act` 원문이 [서버에 도착](../../../packages/engine/src/network/server.ts#L165)한다. | 소유자가 실제 Counter를 찾아 [사건을 게시](../../../packages/engine/src/worlds/runtime.ts#L402)한다. 대기 1건, 잔액 20이다. |
 | 규칙 실행 | 요청을 처리하는 동안 `buy(2)`를 도메인에 전달한다. 시각 0에 잔액이 12가 된다. | [첫 스텝 시작](../../../packages/engine/src/worlds/instance.ts#L218)에 `purchaseItem(2)`를 시각 0에서 소비한다. `supplied(2)`를 수신하는 동안 관전은 `hosting.busy`다. |
-| 처음 확인할 수 있는 결과 | `exchange`가 tick 0, sequence 1 영수증을 돌려준다. 이후 플레이어 패킷의 처리 번호는 1이다. | [시계 반영](../../../packages/engine/src/worlds/clock.ts#L92) 후 [확정본](../../../packages/engine/src/worlds/capture.ts#L170)을 갱신한다. 120 Hz에서 1스텝, 8,333 µs에 Ada가 (6,12,2), Bo가 재고 6을 본다. 관전의 처리 번호는 0이다. |
+| 처음 확인할 수 있는 결과 | `exchange`가 tick 0, sequence 1 영수증을 돌려준다. 이후 플레이어 패킷의 처리 번호는 1이다. | [시계 반영](../../../packages/engine/src/worlds/clock.ts#L103) 후 [확정본](../../../packages/engine/src/worlds/capture.ts#L170)을 갱신한다. 120 Hz에서 1스텝, 8,333 µs에 Ada가 (6,12,2), Bo가 재고 6을 본다. 관전의 처리 번호는 0이다. |
 | 동일 입력 반복 | 같은 접속과 1번 원문으로 다시 보내면 이전 영수증을 돌려준다. | 사건을 두 번 게시하면 수신함에 두 행이 생긴다. 같은 스텝 안에서도 둘 다 실행된다. |
 
 [①과 직접 실행 B](h1-observations.ko.md#mail)는 각각 스텝을 나눠 게시한 경우와 한 스텝 안에 게시한 경우다. 어떤 경우에도 월드는 두 번 구매한다. [직접 실행 D](h1-observations.ko.md#frame)는 H0의 실제 관전 결과다. 패킷 커서는 읽을 때 증가한다. 명령 번호와 관계가 없다.

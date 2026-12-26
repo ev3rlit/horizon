@@ -1,17 +1,58 @@
 # Networking, World Hosting & Dedicated Server 진행 기록
 
-**현재 H2-03 Ultra · 고정 주기 방과 별도 Execution 진행 구현 및 통합 시험 통과 · 2026-12-26**
+**현재 H2-04 Persistent · 마감과 예산 경계 수정, 반복 대조 및 전후 측정 통과 · 2026-12-27**
 
-**다음 작업은 [H2-04 Persistent](prompt.ko.md#h2-04-persistent)다.** [실행 예제와 API](h2-implementation.ko.md) · [H2 완료 시험](development.ko.md#h2) · [공통 지침](prompt.ko.md#common)
+**다음 작업은 [H2-05 Ultra](prompt.ko.md#h2-05-ultra)다.** [측정과 재현](h2-measurements.ko.md) · [H2 완료 시험](development.ko.md#h2) · [공통 지침](prompt.ko.md#common)
 
 ```text
-docs/features/world-hosting/prompt.ko.md의 공통 지침과 H2-04 Persistent 작업을 수행해 주세요.
-같은 마감 기록으로 100 ms 한 번, 10 ms 열 번, 한 번에 한 시각씩 처리하는 예산을 비교해 주세요. 주기별 작업 횟수와 시각 확정 수를 따로 세어 주세요.
-두 방 순서, 같은 시각의 공격 순서, 일시정지 구간과 송신 빈도를 하나씩 바꾸고 첫 차이가 나타나는 입력으로 줄여 주세요.
-마감 초과와 남은 진행량을 측정하며 시간 중복·누락·조기 발사가 없도록 개선하고 직접 실행과 판정을 다시 대조해 주세요.
+docs/features/world-hosting/prompt.ko.md의 공통 지침과 H2-05 Ultra 작업을 수행해 주세요.
+H2-A~E를 독립적으로 검증해 주세요. 마감 시각은 스케줄러 구현을 재사용하지 말고 기준점과 주기에서 직접 계산해 주세요.
+241,667 µs의 거절과 250,000 µs의 허용, 두 방 각 12스텝, 작업 12·6·1회와 확정 시각 12개를 확인해 주세요.
+중간 실패·재개·완료 요청 재전달·늦은 새 입력에서 외부 결과가 늘지 않는지 확인하고 H3의 저장 경계와 H6에서 사용할 수동 기준 기록을 남겨 주세요.
 ```
 
-H0-A~D와 H1-A~D는 통과했다. H2-A~E는 아래 구현 시험 범위에서 통과했다. 반복 측정과 최종 교차 판정은 각각 H2-04·05에 남는다. 독립된 학습 경로 **H6은 미착수**다. 시뮬레이션 P0의 준비 여부는 별도로 확인한다.
+H0-A~D·H1-A~D는 통과했다. H2-A~E는 이번 반복 실험 범위에서 통과했고 독립적인 최종 판정은 H2-05에 남는다. 독립된 학습 경로 **H6은 미착수**다. 시뮬레이션 P0의 준비 여부는 별도로 확인한다.
+
+## H2-04 Persistent
+
+**두 상점에 100 ms를 한 번 공급하면 각각 12스텝을 진행한다.** 한도 1로 두 방을 진행하면 첫 호출 후 23스텝이 남는다. 별도 Execution 방은 12개 시각에 작업 19개를 확정한다. 분할해 지급할 때 1 µs가 사라지는 경우와 실행 예산이 끝났는데 다음 스텝을 시작하는 경우를 수정했다. [최초 반례와 전후 결과](h2-measurements.ko.md#differences)에 두 오류를 재현한 입력과 수정 결과를 기록했다.
+
+2026-12-26~27 KST에 한 담당자가 분리된 HEAD `a6378876e48ecc84ee3b24563f0cb304f60ff1ce`에서 시작했다. 추적 변경 12개, 미추적 28개, 스테이징 0개였다. 기존 40개 중 [공유 스케줄러](../../../packages/engine/src/worlds/scheduler.ts)의 `Scheduled.def` 타입 변경 한 줄은 예산 계산과 나눠 기존 변경으로 남겼다. 기존 타입 변경 부분과 나머지 39개 파일의 내용이 시작 시점과 같다. 미커밋 Execution·기획 문서·빌드 설정을 포함하지 않았다. macOS 26.2 arm64, Apple M1 Max, Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15에서 실행했다.
+
+| 커밋 | 담당 경로와 결과 |
+| --- | --- |
+| `c4fab0e2` | [월드 시계](../../../packages/engine/src/worlds/clock.ts)와 [시간 공급](../../../packages/engine/src/hosting/time.ts)·[자동 Execution](../../../packages/engine/src/hosting/execution-group.ts)에서 정수 환산 오차와 지급 전 거절을 통일했다. |
+| `e80d14db` · `4f24315b` | [부하 비교](../../../tests/world-hosting/h2-bench.mjs) 후 [그룹](../../../packages/engine/src/hosting/group.ts)의 중복 검사와 복사를 없앴다. 검사가 끝난 표본과 예산을 재사용한다. |
+| `8108cf9f` · `e896ec41` | [고정 주기](../../../tests/world-hosting/h2-partition.ts), [주기별 작업](../../../tests/world-hosting/h2-turns.ts), [공격](../../../tests/world-hosting/h2-attacks.ts)별 비교를 분리했다. |
+| `831b42b6` | [실행 비용 주입](../../../tests/world-hosting-budget.test.ts)으로 재현한 공유 예산이나 방별 예산을 소진한 뒤 새 스텝이 시작되는 문제를 수정했다. 진행 중인 스텝과 같은 시각의 작업은 끝까지 처리한다. |
+| `f259932c` · `9c07dc2e` | [비교 및 지연 조사](../../../tests/world-hosting/h2-compare.mjs)와 [원자료 8개](../../measurements/world-hosting/h2)를 보존했다. |
+
+### H2-04 ID별 판정
+
+| ID | 입력·기대값과 관측 결과 | 판정 |
+| --- | --- | --- |
+| H2-A | 한 번, 10 ms씩 열 번, 매 호출 한 스텝의 결과가 모두 각 12스텝이다. 중복 지급은 두 번째 호출에서 각 24스텝으로 검출했다. [10가지 조건](../../measurements/world-hosting/h2/partition.json)의 구매 2·1개는 직접 실행·손계산·v1·수동 재생과 같은 (5,8,3)이다. 50 ms 정지로 해당 방만 6스텝 줄었다. | 통과 |
+| H2-B | [발사](../../measurements/world-hosting/h2/attacks.json)는 첫 명중 후 30번 시작 241,667 µs에서 비용·피해 0, 31번 시작 250,000 µs에서 허용이다. 직접 실행의 249,999 µs도 거절했다. 258,333 µs에 에너지 1·체력 0·준비 500,000이다. | 통과 |
+| H2-C | 공격 원문 도착 순서를 뒤집어도 명중 출력 4, 2가 같다. 직렬 대조는 두 번째 공격이 거절된다. [지연·재전달·공동 행동](../../../tests/world-hosting-joint.test.ts)에서 추가 피해와 잘못된 결정의 진행량은 각각 0이다. | 통과 |
+| H2-D | [직접·수동·자동](../../measurements/world-hosting/h2/turns.json)에서 120·60·10 Hz 작업 12·6·1회, 시각 12개, 점수 12건이다. 첫 1회 뒤 11회가 남는다. 완료 원문 재전달은 보관 응답 12건, 추가 통지 0건이다. | 현재 워크트리 통과 |
+| H2-E | 최초 실패가 관측된 호출은 일괄·분할·공유 한도 1에서 1·2·3번으로 달랐다. 모두 8,333 µs까지 성공, 16,667 µs 실패, 기존 점수 1건 유지, 다른 방 12 → 24회다. | 현재 워크트리 통과 |
+
+### H2-04 실행 기록
+
+저장소 루트에서 실행했다. 별도로 표시한 실패 외에는 종료 코드 0이다. [재현 명령과 측정 범위](h2-measurements.ko.md#reproduce)에서 기준·수정 빌드와 계측을 구분한다.
+
+| 명령 | 확인한 내용 |
+| --- | --- |
+| `node --import tsx --test tests/world-hosting-clock.test.ts` · `node --import tsx --test tests/world-hosting-budget.test.ts` | 기준 엔진에 새 시험을 적용하면 각각 종료 코드 1, 각 3개 실패다. 수정 후 각 4개 통과. 시뮬레이션의 분수 잔량과 실행 예산의 ±1 ns, ±1 µs 경계를 검사했다. |
+| `node --import tsx tests/world-hosting/h2-partition.ts` · `node --import tsx tests/world-hosting/h2-attacks.ts` · `node --import tsx tests/world-hosting/h2-turns.ts` | 각 3회와 최종 예산 수정 뒤 각 3회, 기준 제품 코드에 같은 실험을 적용한 출력도 `cmp`로 일치했다. [추가 시험](../../../tests/world-hosting-partition.test.ts)의 시드 71, 80회 × 25표본에서도 두 진행기의 확정 시각과 처리량이 일치했다. |
+| `npm run test:network` · `npm run test:world-runtime` · `node --import tsx --test tests/execution-clock.test.ts tests/context-network.test.ts` · `npm run test:hosting` · `node --import tsx --test tests/composition-combat.test.ts` | 47·111·27·137·7개, **329개 통과**. 건너뛴 시험 0개. 호스팅은 기존 125개와 신규 12개다. |
+| [기존 대조 실험](verification.ko.md#다섯-대조-실험) · `node --import tsx tests/world-hosting/h2-fixed.ts` · `node --import tsx tests/world-hosting/h2-execution.ts` | 대조 5개 통과. 이전 두 예제도 시작 시점 세 번과 최종 실행에서 같은 값을 냈다. |
+| `npm run test:hosting:lifetime` · `npm run test:hosting:consumer` | 수명 확인 12회 실패 0건. core 재빌드와 패키지 설치 후 별도 시험 13개 통과. |
+| `npm run check` · CLI `describe api compileHosting,openExecutionHost,openExecutionGroup,simultaneousStrikes` · 코드의 `prettier --check` · `git diff --check` | 타입, API 조회 및 서식 검사 통과 |
+| `npm run check:public-api` | 워크트리에서는 종료 코드 1이다. 기존 미커밋 Execution 진입점 1개와 worlds 22개 등 미분류 23개로 이전 진단과 같다. |
+| `git archive 831b42b6` 사본에 기존 `node_modules` 연결 후 `npm --prefix packages/compose run prebuild` · `npm run check:public-api` · `npm run test:hosting` · `npm run check` | 공개 진입점 94개와 타입 검사 통과. 호스팅 125개 통과, 별도 Execution 런타임에 의존하는 12개 건너뜀. 고정 주기와 공격 기록은 현재 워크트리와 일치했다. |
+
+[최종 비용 비교](h2-measurements.ko.md#timing)에서 호스팅 p50은 10회 분할 257 → 213 µs, 한 스텝씩 319 → 254 µs로 줄었다. 일괄 호스팅 p95는 934 → 3,751 µs로 늘었다. 8,333 µs 초과 호출은 전체 69 → 62건이었고 1 ms 분할을 제외하면 22 → 35건이었다. 지연 상한이나 운영 수용량은 확정하지 않았다. H2의 기록은 휘발성이다. 저장·복원, 브라우저 전송과 Python 학습 연결은 이번 범위에서 실행하지 않았다.
 
 ## H2-03 Ultra
 

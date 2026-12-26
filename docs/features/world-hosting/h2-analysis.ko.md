@@ -12,14 +12,14 @@
 
 | 경로 | 실제 진행 단위와 호출자 | 확인된 제약 |
 | --- | --- | --- |
-| 고정 주기 자동 진행 | [`WorldRuntime.advance(seconds, source, limits)`](../../../packages/engine/src/worlds/runtime.ts#L465) → [`schedule`](../../../packages/engine/src/worlds/scheduler.ts#L35) → 적격 월드별 `clock.add` → 한 차례에 방마다 최대 한 번 `tick(false)` | 기본 출처는 `virtual`이다. 실시간 호출자는 `realtime`과 경과 초를 명시한다. 반환값은 실패 목록이다. 같은 표본인지 검사하는 번호는 없어서 양의 경과량을 다시 주면 적격 월드마다 다시 반영된다. |
-| 수동 진행 | [`WorldRuntime.step(handle,count)`](../../../packages/engine/src/worlds/runtime.ts#L450) → 한 방의 `tick(true)` 반복 → [시계 확정](../../../packages/engine/src/worlds/clock.ts#L92) | 수동 월드는 실행 중과 일시정지 중에 가능하다. 자동 월드도 일시정지하면 이 API로 진행할 수 있다. H1의 명령은 고정 주기 수동 방만 받는다. |
+| 고정 주기 자동 진행 | [`WorldRuntime.advance(seconds, source, limits)`](../../../packages/engine/src/worlds/runtime.ts#L465) → [`schedule`](../../../packages/engine/src/worlds/scheduler.ts#L38) → 적격 월드별 `clock.add` → 한 차례에 방마다 최대 한 번 `tick(false)` | 기본 출처는 `virtual`이다. 실시간 호출자는 `realtime`과 경과 초를 명시한다. 반환값은 실패 목록이다. 같은 표본인지 검사하는 번호는 없어서 양의 경과량을 다시 주면 적격 월드마다 다시 반영된다. |
+| 수동 진행 | [`WorldRuntime.step(handle,count)`](../../../packages/engine/src/worlds/runtime.ts#L450) → 한 방의 `tick(true)` 반복 → [시계 확정](../../../packages/engine/src/worlds/clock.ts#L103) | 수동 월드는 실행 중과 일시정지 중에 가능하다. 자동 월드도 일시정지하면 이 API로 진행할 수 있다. H1의 명령은 고정 주기 수동 방만 받는다. |
 | 다중 주기 진행 | [`ExecutionWorld.advance`](../../../packages/engine/src/worlds/execution.ts#L224) → 세션이 소유 범위와 시계를 확인 → [같은 시각의 작업을 확정](../../../packages/engine/src/worlds/execution.ts#L197) | 직접 요청은 목표 시각을 µs로 준다. 별도 [자동 스케줄러](../../../packages/engine/src/worlds/execution-scheduler.ts#L78)는 미리 받은 입력을 자르고 예산 0으로 요청을 만든 뒤 한 시각씩 처리한다. 자동 경로의 수동 출처와 `discard`는 미지원이다. |
 
 [선언 실행](../../../packages/engine/src/declaration/operations.ts#L347)과 [관리 명령](../../../packages/engine/src/worlds/manager.ts#L169)도 기존 런타임으로 전달된다. 여러 호출 경로가 같은 표본을 넘기면 각각 유효한 시간 공급이다. [기존 v1](../../../packages/engine/src/network/server.ts#L154)은 현재 게임 시각에 명령을 처리하고 즉시 영수증을 만든다. [`advanceToTick`](../../../packages/engine/src/network/server.ts#L205)으로 직접 시각을 지정할 수 있어 발사 직전의 기준값을 구하는 데 썼다. 같은 실전 방에 v1 서버와 월드를 따로 열지 않는다.
 
 - [고정 시계](../../../packages/engine/src/worlds/clock.ts#L7)는 기준 스텝과 기준 시각에서 마감을 계산한다. `elapsed`는 지급된 시간, `position`은 마지막 확정 시각, `steps`는 완료 횟수다. 예산이 끝난 100 ms 표본에서 A의 `elapsed=100000`, `position=8333`, `steps=1`이 동시에 성립한다. 다음 호출에서 미처리분을 소진할 때 경과 표본을 다시 더하면 중복된다.
-- [시계 선택](../../../packages/engine/src/worlds/scheduler.ts#L38)에서 정지 중인 방은 제외된다. 재개 첫 표본이 정지 전부터의 간격까지 포함하는지는 외부에서만 안다. 기존 미처리 시간의 보관 정책과 멈춘 기간의 제외를 별도로 재현해야 한다.
+- [시계 선택](../../../packages/engine/src/worlds/scheduler.ts#L41)에서 정지 중인 방은 제외된다. 재개 첫 표본이 정지 전부터의 간격까지 포함하는지는 외부에서만 안다. 기존 미처리 시간의 보관 정책과 멈춘 기간의 제외를 별도로 재현해야 한다.
 - [선언 연결](../../../packages/engine/src/hosting/link.ts#L111)과 [실제 수신함 연결](../../../packages/engine/src/worlds/capture.ts#L79)이 모두 자동 시계의 명령을 막는다. [기존 방 열기와 연결](../../../packages/engine/src/hosting/link.ts#L45)도 구분된다. 실시간 관전이 가능하다는 사실만으로 실시간 명령까지 허용할 수 없다.
 
 <a id="records"></a>
