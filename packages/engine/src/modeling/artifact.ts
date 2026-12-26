@@ -1,5 +1,5 @@
 import { attempt, type Result } from '../result.js'
-import type { Affine } from './compile.js'
+import { determinant, type Affine } from './compile.js'
 import { validateSolid } from './quality.js'
 import { linearRGB } from './rgb.js'
 import type { ElementKey, Solid, SolidFace, SolidPart } from './solid.js'
@@ -90,8 +90,7 @@ export function materializeModel(parts: readonly SolidPart[], revision: number):
         if (!id || seen.has(id)) invalidShape('duplicateId', [i, 'id'])
         seen.add(id)
         if (!/^#[\da-f]{6}$/i.test(color)) invalidShape('color', [i, 'color'])
-        const [a, b, c, d, e, f, g, h, k] = matrix
-        const det = a * (e * k - f * h) + b * (f * g - d * k) + c * (d * h - e * g)
+        const det = determinant(matrix)
         if (matrix.length !== 12 || !matrix.every(Number.isFinite) || !Number.isFinite(det) || !det)
           invalidShape('transform', [i, 'matrix'])
         let groups = shared.get(solid)
