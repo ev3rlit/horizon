@@ -5,8 +5,9 @@ import { checkWithin } from '../units/range.js'
 import { measureResult } from '../units/index.js'
 import { compileModel, instancesFrom, multiply, placed, determinant, type ModelPlan } from './compile.js'
 import { box, model, type XYZ } from './schema.js'
-import { selectModelFaces, type FaceSelection } from './selection.js'
-import type { Solid, SolidPart } from './solid.js'
+import { bevelBox, insetFace, extrudeFace } from './edits.js'
+import { selectModelFaces, selectedFace, type FaceSelection } from './selection.js'
+import type { Solid, SolidPart, SolidFace } from './solid.js'
 import {
   checked,
   compileModelSource,
@@ -17,7 +18,7 @@ import {
   type ModelDefinitions,
   type ModelingPlan,
 } from './source.js'
-import { boxSolid } from './topology.js'
+import { boxSolid, faceArea } from './topology.js'
 import { validateSolid } from './quality.js'
 
 export type EvaluatedModel = Readonly<{
@@ -119,6 +120,47 @@ export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
                   },
                 }),
               )
+              return
+            }
+            case 'part.attribute@1': {
+              const original = parts.get(step.options.input)!
+              parts.set(id, freeze({ ...original, role: step.options.value }))
+              return
+            }
+            case 'edge.bevel@1': {
+              const original = parts.get(step.options.input)!
+              parts.set(
+                id,
+                freeze({ ...original, solid: bevelBox(original.solid, id, step.options.distance) }),
+              )
+              return
+            }
+            case 'face.inset@1':
+            case 'face.extrude@1': {
+              const { input, faces, distance } = step.options
+              const original = parts.get(input)!
+              const selected = selections.find(
+                (entry) => entry.call === faces.from && entry.output === faces.output,
+              )
+              if (!selected) fail('output', ['faces', 'output'])
+              const face = checked(selectedFace(original, selected.selection))
+              function publish(owner: SolidPart, output: string, faces: readonly SolidFace[]) {
+                const area = faces.reduce((sum, item) => sum + faceArea(owner.solid, item), 0)
+                selections.push({ call: id, output, selection: { owner, faces, area } })
+              }
+              if (step.use === 'face.inset@1') {
+                const { solid, inner, rim } = insetFace(original.solid, face, id, distance)
+                const owner = freeze({ ...original, solid })
+                parts.set(id, owner)
+                publish(owner, 'inner', [inner])
+                publish(owner, 'rim', rim)
+              } else {
+                const { solid, cap, sides } = extrudeFace(original.solid, face, id, distance)
+                const owner = freeze({ ...original, solid })
+                parts.set(id, owner)
+                publish(owner, 'cap', [cap])
+                publish(owner, 'sides', sides)
+              }
               return
             }
             case 'faces.facing@1': {

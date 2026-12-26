@@ -61,7 +61,26 @@ const calculation = z.strictObject({
   bindings: z.record(id, z.union([z.number(), measureSchema])),
 })
 const port = connectionSchema.extend({ id, sample: z.number() })
+const bevel = z.strictObject({
+  id,
+  input: id,
+  edges: z.literal('all'),
+  distance: positive,
+  segments: z.literal(1),
+  junction: z.literal('triangle'),
+})
+const faceEdit = z.strictObject({
+  id,
+  input: id,
+  faces: z.strictObject({ from: id, output: id }),
+  distance: positive,
+})
+const attribute = z.strictObject({ id, input: id, name: z.literal('role'), value: z.string().min(1) })
 const primitives = {
+  'edge.bevel@1': bevel,
+  'face.inset@1': faceEdit,
+  'face.extrude@1': faceEdit,
+  'part.attribute@1': attribute,
   'shape.box@1': box,
   'part.place@1': placement,
   'faces.facing@1': facing,
@@ -187,6 +206,12 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     const o = step.options
     o.id = scope(o.id)
     if ('input' in o) o.input = scope(o.input)
+    if ('faces' in o) o.faces.from = scope(o.faces.from)
+    if ('pin' in o && o.pin) {
+      const scopedKey = (key: ElementKey): ElementKey =>
+        key.map((v, k) => (typeof v === 'string' ? (k === 0 ? scope(v) : v) : scopedKey(v)))
+      o.pin = scopedKey(o.pin)
+    }
     if (step.use === 'shape.box@1')
       for (const length of [step.options.width, step.options.height, step.options.depth]) {
         if (typeof length !== 'number') length.from = scope(length.from)
@@ -217,6 +242,20 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     if (seen.has(name)) return step
     visiting.add(name)
     if ('input' in step.options) part(step.options.input, [...p, 'input'])
+    if ('faces' in step.options) {
+      const { input, faces } = step.options
+      const producer = visit(faces.from, [...p, 'faces', 'from'])
+      const owner =
+        producer.use === 'faces.facing@1' && faces.output === 'faces'
+          ? producer.options.input
+          : producer.use === 'face.inset@1' && ['inner', 'rim'].includes(faces.output)
+            ? producer.options.id
+            : producer.use === 'face.extrude@1' && ['cap', 'sides'].includes(faces.output)
+              ? producer.options.id
+              : undefined
+      if (owner === undefined) fail('output', [...p, 'faces', 'output'])
+      if (input !== owner) fail('selectionOwner', [...p, 'faces', 'from'])
+    }
     if (step.use === 'shape.box@1')
       for (const field of ['width', 'height', 'depth'] as const) {
         const length = step.options[field]
@@ -232,7 +271,12 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
   }
   function part(name: string, path: SourcePath) {
     const step = visit(name, path)
-    if (step.use !== 'shape.box@1' && step.use !== 'part.place@1') fail('output', path)
+    if (
+      step.use === 'faces.facing@1' ||
+      step.use === 'length.port@1' ||
+      step.use === 'length.operation@1'
+    )
+      fail('output', path)
   }
   for (const [name, call] of byName) visit(name, call.path)
   const outputs = new Set<string>()
