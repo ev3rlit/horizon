@@ -5,3 +5,4 @@
 export * from './ports.js'
 export * from './goals.js'
 export * from './approval.js'
+export * from './connection.js'
