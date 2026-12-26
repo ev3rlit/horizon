@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { boxBoolean, type BoxOperand } from '../packages/engine/src/modeling/boolean.js'
-import { solidVolume } from '../packages/engine/src/modeling/topology.js'
+import { boxBoolean, solidVolume, type BoxOperand } from '../packages/engine/src/modeling/index.js'
 import { EngineFault } from '../packages/engine/src/result.js'
 
 const block: BoxOperand = { center: [0, 0, 0], size: [4, 2, 2] }
