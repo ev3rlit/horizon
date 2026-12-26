@@ -36,10 +36,14 @@
   @media(max-width:840px){ .panel { grid-template-columns:1fr; gap:16px } .columns { gap:8px } figcaption { gap:2px } }
   @media(max-width:560px){ .columns{ grid-template-columns:1fr; gap:18px } button,select{ font-size:13px; padding:7px 9px } }
 </style>
-<header><strong>EVERLIGHT &nbsp; / &nbsp; GRAPHICS V1 &nbsp; / &nbsp; 04</strong><span>WebGPU · Apple M1 Max · 1280 × 720 · 46 m/s</span></header>
+<header><strong>EVERLIGHT &nbsp; / &nbsp; GRAPHICS V1 &nbsp; / &nbsp; 04</strong><span>WebGPU · Apple M1 Max · 46 m/s</span></header>
 <main>
   <h1>가림 해제 직후의 한 픽셀</h1>
-  <p>시간축 복원에서 가까운 물체의 움직임을 배경에 적용하지 않으면 어떤 차이가 생길까? 가림 해제 표본 13,974개 중 선형 휘도 오차가 가장 많이 줄고 늘어난 지점을 비교한다.</p>
+  <div class="section">
+    <label>측정 설정 &nbsp;<select id="series"><option value="taa">1080p · 원본 TAA</option><option value="temporal">720p · ⅔ 복원</option></select></label>
+    <output id="decision"></output>
+  </div>
+  <p>시간축 복원에서 가까운 물체의 움직임을 배경에 적용하지 않으면 어떤 차이가 생길까? 가림 해제 표본 <span id="count"></span>개 중 선형 휘도 오차가 가장 많이 줄고 늘어난 지점을 비교한다.</p>
   <div class="section">
     <nav aria-label="표본">
       <button data-index="0" aria-pressed="true">125 &nbsp; 최대 개선</button>
@@ -69,29 +73,59 @@
 </main>
 <script>
 const byId = id => document.getElementById(id)
-const cases = [
+const rows = {
+  taa: {
+    w:1920, h:1080, dir:'taa/', count:'14,730', status:'통과 · GPU p95  21.66 → 18.40 ms',
+    captions:['원본 공간 참조','기존 TAA','보정과 그림자 상한'],
+    cases:[
+      [124,1000,624,'구 뒤에서 드러난 지면','표본의 중심은 지면을 가리키고 바로 옆은 구다. 가까운 물체의 움직임을 거르면 이 지점은 참조와 거의 같은 밝기로 돌아온다.',4312.1736,2556.4068,4304.4624],
+      [195,1065,624,'기둥에 가려진 내부 표본','참조는 방금 드러난 지면이다. 지터가 적용된 표본은 여전히 전경을 가리킨다. 이곳에서는 보정 후 오차가 오히려 커졌다.',3397.9996,3019.8264,2789],
+    ]
+  },
+  temporal: {
+    w:1280, h:720, dir:'', count:'13,974', status:'미달 · 정지 휘도 변동과 이동 오차 증가',
+    captions:['원본 공간 참조','⅔ 기존 복원','⅔ 보정 적용'],
+    cases:[
   [125,661,416,'구의 윤곽에서 드러난 지면','내부 표본의 중심은 지면이고 바로 옆은 구다. 보정은 더 가까운 이웃의 움직임이 지면과 크게 다를 때 그 이력을 버린다.',4432.7192,2550.4088,4420.7192],
   [131,718,447,'기둥 가장자리에 걸친 지면','출력의 중심은 지면이지만 지터가 적용된 내부 표본의 중심은 기둥이다. 이 경우 현재 표본도 참조와 다른 물체를 가리킨다.',4162.1384,4055.2224,2391.2692],
-]
+    ]
+  }
+}
+let row
+function setSeries() {
+  const key=location.hash==='#taa'?'taa':'temporal'
+  row=rows[key]
+  byId('series').value=key
+  byId('count').textContent=row.count
+  byId('decision').textContent=row.status
+  document.querySelectorAll('[data-index]').forEach((el,i)=>{
+    el.textContent=row.cases[i][0]+'  ·  '+(i?'최대 악화':'최대 개선')
+  })
+  document.querySelectorAll('figure').forEach((el,i)=>{
+    el.querySelector('span').textContent=row.captions[i]
+    byId('source').options[i].textContent=row.captions[i]
+  })
+  selectCase(0)
+}
 const labels = ['reference','before','after']
 let sample, x, y
 function focusAt(a,b) {
-  x=Math.min(1279,Math.max(0,a))
-  y=Math.min(719,Math.max(0,b))
+  x=Math.min(row.w-1,Math.max(0,a))
+  y=Math.min(row.h-1,Math.max(0,b))
   const scale=Number(byId('zoom').value)
-  byId('mark').style.left=(x+.5)/12.8+'%'
-  byId('mark').style.top=(y+.5)/7.2+'%'
+  byId('mark').style.left=(x+.5)*100/row.w+'%'
+  byId('mark').style.top=(y+.5)*100/row.h+'%'
   byId('where').textContent='X '+x+'   Y '+y
   for(const view of document.querySelectorAll('.zoom')){
     view.style.setProperty('--px',scale+'px')
-    view.style.backgroundSize=1280*scale+'px '+720*scale+'px'
-    view.style.backgroundPosition='calc(50% + '+(639.5-x)*scale+'px) calc(50% + '+(359.5-y)*scale+'px)'
+    view.style.backgroundSize=row.w*scale+'px '+row.h*scale+'px'
+    view.style.backgroundPosition='calc(50% + '+(row.w/2-.5-x)*scale+'px) calc(50% + '+(row.h/2-.5-y)*scale+'px)'
   }
 }
 function reset(){ focusAt(sample[1],sample[2]) }
-function swap(){ byId('image').src=sample[0]+'-'+byId('source').value+'.png' }
+function swap(){ byId('image').src=row.dir+sample[0]+'-'+byId('source').value+'.png' }
 function selectCase(i) {
-  sample=cases[i]
+  sample=row.cases[i]
   const [seq,a,b,title,detail,ref,first,last]=sample
   for(const btn of document.querySelectorAll('[data-index]')) btn.setAttribute('aria-pressed',String(Number(btn.dataset.index)===i))
   byId('sample').textContent='FRAME '+seq+'    ·    X '+a+'    Y '+b
@@ -101,7 +135,7 @@ function selectCase(i) {
   byId('change').style.color=i?'#ffbf9f':''
   byId('units').textContent='표본의 절대오차 (cd/m²)   ·   참조 '+ref.toFixed(2)
   document.querySelectorAll('figure').forEach((figure,j)=>{
-    const url=seq+'-'+labels[j]+'.png'
+    const url=row.dir+seq+'-'+labels[j]+'.png'
     const link=figure.querySelector('a')
     link.href=url
     link.target='_blank'
@@ -115,7 +149,7 @@ function selectCase(i) {
 for(const button of document.querySelectorAll('[data-index]')) button.onclick=()=>selectCase(Number(button.dataset.index))
 byId('scene').onclick=event=>{
   const r=event.currentTarget.getBoundingClientRect()
-  focusAt(Math.floor(1280*(event.clientX-r.left)/r.width),Math.floor(720*(event.clientY-r.top)/r.height))
+  focusAt(Math.floor(row.w*(event.clientX-r.left)/r.width),Math.floor(row.h*(event.clientY-r.top)/r.height))
 }
 byId('source').onchange=swap
 byId('zoom').onchange=()=>focusAt(x,y)
@@ -125,6 +159,8 @@ document.onkeydown=event=>{
   const move={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key]
   if(move){event.preventDefault();focusAt(x+move[0],y+move[1])}
 }
-selectCase(0)
+byId('series').onchange=()=>{ location.hash=byId('series').value }
+window.addEventListener('hashchange',setSeries)
+setSeries()
 </script>
 </html>

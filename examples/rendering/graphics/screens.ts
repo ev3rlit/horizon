@@ -9,14 +9,15 @@ import { neighbourhood } from './exposure'
 import { file, readCapture } from './series'
 import { settings } from './route'
 
-const height = 720
-const { width } = settings(height, 'temporal')
+const height = process.argv[2] === '1080' ? 1080 : 720
+const mode = height === 1080 ? 'taa' : 'temporal'
+const { width } = settings(height, mode)
 const { input, frames } = load(height)
-const out = 'docs/features/graphics/v1/measurements/frames'
+const out = join('docs/features/graphics/v1/measurements/frames', height === 1080 ? 'taa' : '')
 const captures = [
   ['native', 'baseline', 'reference'],
-  ['temporal', 'baseline', 'before'],
-  ['temporal', 'surface', 'after'],
+  [mode, 'baseline', 'before'],
+  [mode, height === 1080 ? 'boundedTaa' : 'surface', 'after'],
 ] as const
 const sources = captures.map(([mode, version, name]) => ({
   name,
@@ -46,7 +47,7 @@ for (const example of [differences[0], differences.at(-1)!]) {
   const { i, seq, pixel } = example
   const x = pixel % width,
     y = Math.floor(pixel / width)
-  console.log({ ...example, x, y, kind: neighbourhood(height, 'temporal', seq, pixel) })
+  console.log({ ...example, x, y, kind: neighbourhood(height, mode, seq, pixel) })
   for (const { name, pixels, root } of sources) {
     const raw = gunzipSync(readFileSync(join(root, seq + '.gz')))
     if (pixels[i].seq !== seq || raw.length !== width * height * 3 || digest(raw) !== pixels[i].digest)
