@@ -13,6 +13,7 @@ test('P0-A/C: CLI and SDK link the same document and distinguish syntax from a z
   assert.ok(current.ok)
   const summary = cli(['validate', 'source', '--stdin'], 0, text).value.model
   assert.deepEqual(summary, current.model)
+  assert.ok(summary?.selections)
   assert.equal(summary.prototypes, 1)
   assert.equal(summary.instances, 2)
   assert.equal(summary.selections[0].area, 60)
