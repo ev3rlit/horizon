@@ -93,3 +93,23 @@ test('projection cannot discard parse errors, failing expressions or dynamic rea
   const invalid = compile(c.sum(mapped, field('typo')), { inputs: schemas })
   assert.equal(problem(invalid).code, 'records.field')
 })
+
+test('a declared column omitted by the parser must still fail on unused and skipped reads', () => {
+  const key = '__proto__'
+  const schema = { fleet: z.array(z.object({ hp: z.number(), [key]: z.number() })) }
+  const { fleet } = inputs(schema)
+  const binding = { inputs: { fleet: [{ hp: 4, [key]: 3 }] } }
+  const projected = c.map(fleet, fields({ amount: field('hp'), extra: field(key) }))
+  for (const expression of [c.sum(projected, field('amount')), c.limit(c.map(fleet, field(key)), 0)]) {
+    const control = {
+      inputs: schema,
+      optimize: { fuse: false },
+      [diagnostics]: { project: false },
+    }
+    const expected = problem(execute(value(compile(expression, control)), binding))
+    assert.match(expected.message ?? '', /Missing field or key __proto__/)
+    assert.deepEqual(expected.context.rows, [0])
+    const optimized = value(compile(expression, { inputs: schema }))
+    assert.deepEqual(problem(execute(optimized, binding)), expected)
+  }
+})

@@ -26,6 +26,9 @@ export type Inspection = {
 export function directColumn(node: Value, alias: string) {
   if (!isNode(node) || !('op' in node) || node.op !== 'lookup' || node.args.length !== 2) return
   const [owner, key] = node.args
+  // Zod can omit this key from parsed objects even if the shape requires it.
+  // A runtime lookup may fail, so it cannot be moved or skipped.
+  if (key === '__proto__') return
   if (isNode(owner) && 'read' in owner && owner.read === alias && typeof key === 'string') return key
 }
 
