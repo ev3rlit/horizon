@@ -325,3 +325,162 @@ test('H1: installed v2 room separates acceptance from settlement and recovers a 
     take(room.close())
   }
 })
+
+// Compare public observations with a hand-written price table. A raw second
+// post is the negative control for a transport retry that became a new order.
+function manual(quantities) {
+  const outputs = []
+  const session = runtime.run(runtime.from(project, world.instance('store', 'Store', random.seed(71))), {
+    onOutput: ({ output }) => outputs.push([output.time, output.name, output.value]),
+  })
+  try {
+    const live = runtime.host(session)
+    const [h] = live.list()
+    for (const n of quantities) live.post(h, 'purchaseItem', n, live.entity(h, 'Counter'))
+    assert.deepEqual(
+      fields.map((f) => live.read(h, f)),
+      [8, 20, 0, 4],
+    )
+    assert.deepEqual(outputs, [])
+    live.step(h)
+    assert.equal(live.inspect(h).elapsed, 8333)
+    return { state: fields.slice(0, 3).map((f) => live.read(h, f)), outputs }
+  } finally {
+    runtime.close(session)
+  }
+}
+
+function immediate(quantities, outcomes) {
+  const outputs = []
+  const server = compileNetwork(policy).server('store', {
+    seed: 71,
+    onEmit: (o) => outputs.push([o.time, o.name, o.value]),
+  })
+  try {
+    const { session, epoch } = take(server.join('Ada'))
+    const requests = quantities.map((value, i) => ({
+      kind: 'act',
+      version: 1,
+      session,
+      epoch,
+      sequence: i + 1,
+      id: 'buy',
+      value,
+    }))
+    const send = (q) => take(server.exchange('Ada', q))
+    const receipts = requests.map((q, i) => {
+      const receipt = send(q)
+      assert.equal(receipt.kind, 'receipt')
+      assert.equal(receipt.tick, 0)
+      assert.equal(receipt.sequence, i + 1)
+      assert.equal(receipt.result.ok ? 'applied' : receipt.result.error.code, outcomes[i])
+      assert.deepEqual(send(q), receipt)
+      return receipt
+    })
+    const next = take(server.join('Ada'))
+    for (const [i, request] of requests.entries()) {
+      const reply = send({ kind: 'confirm', version: 1, session, epoch: next.epoch, request })
+      assert.equal(reply.kind, 'confirmation')
+      assert.deepEqual(reply.receipt, receipts[i])
+      assert.equal(server.exchange('Ada', request).error.code, 'network.epoch')
+    }
+    return { state: fields.slice(0, 3).map((f) => server.read(f)), outputs }
+  } finally {
+    server.dispose()
+  }
+}
+
+function openOrders(t, { sale = policy, hz = 120, history = 3 } = {}) {
+  const timing = part('orders', { commands: { version: 2, boundary: 'beforeStep', history } })
+  const source = {
+    version: 1,
+    definitions: [{ id: 'Store', game: sale.game, clock: { source: 'manual', hz } }],
+  }
+  const orders = take(compileHosting(composeRooms(rooms, timing), source, { 'shop-v1': sale }))
+  const outputs = []
+  const { room, session } = take(
+    orders.open('shop', 'store', {
+      seed: 71,
+      onOutput: ({ output: o }) => outputs.push([o.time, o.name, o.value]),
+    }),
+  )
+  t.after(() => take(room.close()))
+  const live = runtime.host(session)
+  const [h] = live.list()
+  const host = room.commands
+  const ada = take(host.join('left', 'Ada'))
+  return { room, live, h, host, ada, outputs }
+}
+const submit = ({ scope, epoch }, sequence = 1, value = 2) => ({
+  kind: 'submit',
+  version: 2,
+  scope,
+  epoch,
+  sequence,
+  id: 'buy',
+  value,
+})
+const find = (client, request) =>
+  client.exchange({ kind: 'lookup', version: 2, scope: client.scope, epoch: client.epoch, request })
+
+for (const { quantities, state, outcomes, delivered } of [
+  { quantities: [2], state: [6, 12, 2], outcomes: ['applied'], delivered: [2] },
+  {
+    quantities: [3, 3, 1],
+    state: [4, 4, 4],
+    outcomes: ['applied', 'supply.insufficient', 'applied'],
+    delivered: [3, 1],
+  },
+])
+  test('H1-A/B: installed hand calculation, manual, v1 and v2 agree for ' + quantities, (t) => {
+    const expected = { state, outputs: delivered.map((n) => [0, 'supplied', n]) }
+    assert.deepEqual(manual(quantities), expected)
+    assert.deepEqual(immediate(quantities, outcomes), expected)
+    if (quantities.length === 1) {
+      const doubled = manual([2, 2])
+      assert.deepEqual(doubled, {
+        state: [4, 4, 4],
+        outputs: [
+          [0, 'supplied', 2],
+          [0, 'supplied', 2],
+        ],
+      })
+      assert.notDeepEqual(doubled, expected)
+    }
+    const { room, live, h, host, ada, outputs } = openOrders(t)
+    const buyer = join(room, 'left', 'Ada')
+    const bo = join(room, 'right', 'Bo')
+    const start = buyer.read(0, 1, 'snapshot', [8, 20, 0])
+    assert.deepEqual(bo.read(0, 1, 'snapshot', [8]).point, start.point)
+    const orders = quantities.map((n, i) => submit(ada, i + 1, n))
+    for (const q of orders) {
+      const r = take(ada.exchange(q))
+      assert.equal(r.kind, 'accepted')
+      assert.equal(r.step, 1)
+      assert.deepEqual(take(ada.exchange(structuredClone(q))), r)
+      assert.deepEqual(take(find(ada, q)), r)
+    }
+    assert.equal(live.inspect(h).pending, orders.length)
+    join(room, 'extra', 'Ada').read(0, 1, 'snapshot', [8, 20, 0])
+    assert.deepEqual(outputs, [])
+    live.step(h)
+    const frame = buyer.read(1, 2, 'delta', state)
+    assert.deepEqual(frame.point, { ...start.point, steps: 1, positionUs: 8333 })
+    assert.deepEqual(bo.read(1, 2, 'delta', [state[0]]).point, frame.point)
+    assert.deepEqual(screen(bo.view), [state[0], undefined, undefined, undefined])
+    assert.deepEqual({ state: screen(buyer.view).slice(0, 3), outputs }, expected)
+    const settled = orders.map((q) => take(ada.exchange(q)))
+    const next = take(host.reconnect(ada.scope.participantId))
+    assert.deepEqual(screen(buyer.view), empty)
+    for (const [i, q] of orders.entries()) {
+      const r = settled[i]
+      assert.deepEqual(
+        [r.kind, r.sequence, r.inputUs, r.point],
+        ['final', i + 1, 0, { steps: 1, positionUs: 8333 }],
+      )
+      assert.equal(r.status === 'rejected' ? r.code : r.status, outcomes[i])
+      assert.deepEqual(take(find(next, q)), { ...r, epoch: 2 })
+    }
+    assert.deepEqual(outputs, expected.outputs)
+    assert.equal(live.inspect(h).pending, 0)
+  })
