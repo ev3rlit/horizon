@@ -1,0 +1,2314 @@
+{
+  "version": 1,
+  "source": {
+    "base": "ba97a5de",
+    "fixed": "2005fcaa",
+    "single": {"parent":"2005fcaa","change":"Compare the original address a second time only for lookup","committedAs":"3e88635a"},
+    "final": "3e88635a"
+  },
+  "drivers": {
+    "lifetime": "e41dbeb0",
+    "replay": "ec3b1349",
+    "history": "a10f4ea1",
+    "releaseTime": "4d53cded",
+    "focusedTime": "001c16cb",
+    "retryTime": "b36834d6",
+    "broadTime": "001c16cb",
+    "retryConfirmation": "b36834d6"
+  },
+  "conditions": {"system":"macOS 26.2","npm":"11.16.0","tsx":"4.23.15","typescript":"7.0.2","seed":71,"clock":"manual","hz":120,"faultHz":10,"revision":null},
+  "replay": {
+    "seed": 71,
+    "hz": 120,
+    "rounds": 32,
+    "rooms": 512,
+    "roomId": "store",
+    "generation": 1,
+    "revision": null,
+    "v1": {"tick":0,"sequence":1,"state":[6,12,2],"outputs":[[0,"supplied",2]]},
+    "losses": [
+      {
+        "reconnect": "final",
+        "drop": "none",
+        "events": ["notAccepted","accepted","accepted","applied","applied"],
+        "pending": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "final": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "inputUs": 0,
+        "point": {"steps":1,"positionUs":8333},
+        "bo": {"cursor":2,"state":"live","values":[6]},
+        "ada": {"cursor":1,"state":"live","values":[6,12,2]},
+        "outputs": [[0,"supplied",2]]
+      },
+      {
+        "reconnect": "final",
+        "drop": "before",
+        "discarded": {"A":0,"F":0,"retained":0,"pending":0,"cash":20,"outputs":0},
+        "events": ["notAccepted","accepted","accepted","applied","applied"],
+        "pending": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "final": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "inputUs": 0,
+        "point": {"steps":1,"positionUs":8333},
+        "bo": {"cursor":2,"state":"live","values":[6]},
+        "ada": {"cursor":1,"state":"live","values":[6,12,2]},
+        "outputs": [[0,"supplied",2]]
+      },
+      {
+        "reconnect": "final",
+        "drop": "admission",
+        "discarded": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "events": ["notAccepted","accepted","accepted","applied","applied"],
+        "pending": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "final": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "inputUs": 0,
+        "point": {"steps":1,"positionUs":8333},
+        "bo": {"cursor":2,"state":"live","values":[6]},
+        "ada": {"cursor":1,"state":"live","values":[6,12,2]},
+        "outputs": [[0,"supplied",2]]
+      },
+      {
+        "reconnect": "final",
+        "drop": "pending",
+        "discarded": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "events": ["notAccepted","accepted","accepted","applied","applied"],
+        "pending": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "final": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "inputUs": 0,
+        "point": {"steps":1,"positionUs":8333},
+        "bo": {"cursor":2,"state":"live","values":[6]},
+        "ada": {"cursor":1,"state":"live","values":[6,12,2]},
+        "outputs": [[0,"supplied",2]]
+      },
+      {
+        "reconnect": "final",
+        "drop": "final",
+        "discarded": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "events": ["notAccepted","accepted","accepted","applied","applied"],
+        "pending": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "final": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "inputUs": 0,
+        "point": {"steps":1,"positionUs":8333},
+        "bo": {"cursor":2,"state":"live","values":[6]},
+        "ada": {"cursor":1,"state":"live","values":[6,12,2]},
+        "outputs": [[0,"supplied",2]]
+      },
+      {
+        "reconnect": "final",
+        "drop": "reconnected",
+        "discarded": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "events": ["notAccepted","accepted","accepted","applied","applied"],
+        "pending": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "final": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "inputUs": 0,
+        "point": {"steps":1,"positionUs":8333},
+        "bo": {"cursor":2,"state":"live","values":[6]},
+        "ada": {"cursor":1,"state":"live","values":[6,12,2]},
+        "outputs": [[0,"supplied",2]]
+      },
+      {
+        "reconnect": "pending",
+        "drop": "none",
+        "events": ["notAccepted","accepted","accepted","accepted","applied"],
+        "pending": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "final": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "inputUs": 0,
+        "point": {"steps":1,"positionUs":8333},
+        "bo": {"cursor":2,"state":"live","values":[6]},
+        "ada": {"cursor":1,"state":"live","values":[6,12,2]},
+        "outputs": [[0,"supplied",2]]
+      },
+      {
+        "reconnect": "pending",
+        "drop": "resumedPending",
+        "discarded": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "events": ["notAccepted","accepted","accepted","accepted","applied"],
+        "pending": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "final": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "inputUs": 0,
+        "point": {"steps":1,"positionUs":8333},
+        "bo": {"cursor":2,"state":"live","values":[6]},
+        "ada": {"cursor":1,"state":"live","values":[6,12,2]},
+        "outputs": [[0,"supplied",2]]
+      },
+      {
+        "reconnect": "pending",
+        "drop": "reconnected",
+        "discarded": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "events": ["notAccepted","accepted","accepted","accepted","applied"],
+        "pending": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+        "final": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+        "inputUs": 0,
+        "point": {"steps":1,"positionUs":8333},
+        "bo": {"cursor":2,"state":"live","values":[6]},
+        "ada": {"cursor":1,"state":"live","values":[6,12,2]},
+        "outputs": [[0,"supplied",2]]
+      }
+    ],
+    "controls": [
+      {
+        "lost": "admission",
+        "same": {
+          "sequence": 1,
+          "before": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+          "resubmitted": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+          "assigned": 1,
+          "final": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+          "outputs": [[0,"supplied",2]]
+        },
+        "changed": {
+          "sequence": 2,
+          "before": {"A":1,"F":0,"retained":1,"pending":1,"cash":20,"outputs":0},
+          "resubmitted": {"A":2,"F":0,"retained":2,"pending":2,"cash":20,"outputs":0},
+          "assigned": 1,
+          "final": {"A":2,"F":2,"retained":2,"pending":0,"cash":4,"outputs":2},
+          "outputs": [[0,"supplied",2],[0,"supplied",2]]
+        }
+      },
+      {
+        "lost": "final",
+        "same": {
+          "sequence": 1,
+          "before": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+          "resubmitted": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+          "assigned": 1,
+          "final": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+          "outputs": [[0,"supplied",2]]
+        },
+        "changed": {
+          "sequence": 2,
+          "before": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":1},
+          "resubmitted": {"A":2,"F":1,"retained":2,"pending":1,"cash":12,"outputs":1},
+          "assigned": 2,
+          "final": {"A":2,"F":2,"retained":2,"pending":0,"cash":4,"outputs":2},
+          "outputs": [[0,"supplied",2],[0.008333,"supplied",2]]
+        }
+      }
+    ],
+    "settlements": [
+      {"direct":true,"fault":true,"observer":false,"diagnostics":0,"internal":[6,12,2],"outputs":[[0,"supplied",2],[0.01,"paid",1]],"payments":1},
+      {
+        "direct": false,
+        "fault": true,
+        "observer": false,
+        "diagnostics": 0,
+        "internal": [6,12,2],
+        "outputs": [],
+        "result": "unknown",
+        "point": {"steps":0,"positionUs":0},
+        "published": {"cursor":1,"state":"halted","values":[8,20,0]},
+        "ledger": {"A":1,"F":0,"retained":1,"pending":0,"cash":12,"outputs":0},
+        "payments": 0
+      },
+      {
+        "direct": false,
+        "fault": false,
+        "observer": false,
+        "diagnostics": 0,
+        "internal": [6,12,2],
+        "outputs": [[0,"supplied",2],[0.01,"paid",1]],
+        "result": "applied",
+        "point": {"steps":1,"positionUs":100000},
+        "published": {"cursor":1,"state":"live","values":[6,12,2]},
+        "ledger": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":2},
+        "payments": 1
+      },
+      {
+        "direct": false,
+        "fault": false,
+        "observer": true,
+        "diagnostics": 2,
+        "internal": [6,12,2],
+        "outputs": [[0,"supplied",2],[0.01,"paid",1]],
+        "result": "applied",
+        "point": {"steps":1,"positionUs":100000},
+        "published": {"cursor":1,"state":"live","values":[6,12,2]},
+        "ledger": {"A":1,"F":1,"retained":1,"pending":0,"cash":12,"outputs":2},
+        "payments": 1
+      }
+    ],
+    "identity": "Run-local session and participant identifiers, room, generation, owner term and epoch checked before omitting tokens.",
+    "control": {"state":[6,12,2],"outputs":[[0,"supplied",2]],"directSnapshotEqual":true},
+    "failures": 0
+  },
+  "history": {
+    "seed": 71,
+    "hz": 120,
+    "rounds": 4,
+    "batches": 12,
+    "columns": ["stage","A","F","oldest","retained","pending","cash","outputs","step","positionUs"],
+    "matrix": [
+      {
+        "W": 1,
+        "C": 1,
+        "width": 1,
+        "lookups": 40,
+        "points": [
+          ["W-1",0,0,null,0,0,20,0,0,0],
+          ["W",1,1,1,1,0,12,1,1,8333],
+          ["W+1 pending",2,1,1,2,1,12,1,1,8333],
+          ["W+1 final",2,2,2,1,0,4,2,2,16667],
+          ["full",3,2,2,2,1,4,2,2,16667],
+          ["drained",14,14,14,1,0,4,2,14,116667]
+        ]
+      },
+      {
+        "W": 1,
+        "C": 2,
+        "width": 1,
+        "lookups": 40,
+        "points": [
+          ["W-1",0,0,null,0,0,20,0,0,0],
+          ["W",1,1,1,1,0,12,1,1,8333],
+          ["W+1 pending",2,1,1,2,1,12,1,1,8333],
+          ["W+1 final",2,2,2,1,0,4,2,2,16667],
+          ["full",3,2,2,2,1,4,2,2,16667],
+          ["drained",14,14,14,1,0,4,2,14,116667]
+        ]
+      },
+      {
+        "W": 2,
+        "C": 1,
+        "width": 1,
+        "lookups": 68,
+        "points": [
+          ["W-1",1,1,1,1,0,12,1,1,8333],
+          ["W",2,2,1,2,0,4,2,2,16667],
+          ["W+1 pending",3,2,1,3,1,4,2,2,16667],
+          ["W+1 final",3,3,2,2,0,4,2,3,25000],
+          ["full",4,3,2,3,1,4,2,3,25000],
+          ["drained",15,15,14,2,0,4,2,15,125000]
+        ]
+      },
+      {
+        "W": 2,
+        "C": 2,
+        "width": 2,
+        "lookups": 80,
+        "points": [
+          ["W-1",1,1,1,1,0,12,1,1,8333],
+          ["W",2,2,1,2,0,4,2,2,16667],
+          ["W+1 pending",3,2,1,3,1,4,2,2,16667],
+          ["W+1 final",3,3,2,2,0,4,2,3,25000],
+          ["full",5,3,2,4,2,4,2,3,25000],
+          ["drained",27,27,26,2,0,4,2,15,125000]
+        ]
+      },
+      {
+        "W": 2,
+        "C": 3,
+        "width": 2,
+        "lookups": 80,
+        "points": [
+          ["W-1",1,1,1,1,0,12,1,1,8333],
+          ["W",2,2,1,2,0,4,2,2,16667],
+          ["W+1 pending",3,2,1,3,1,4,2,2,16667],
+          ["W+1 final",3,3,2,2,0,4,2,3,25000],
+          ["full",5,3,2,4,2,4,2,3,25000],
+          ["drained",27,27,26,2,0,4,2,15,125000]
+        ]
+      },
+      {
+        "W": 3,
+        "C": 2,
+        "width": 2,
+        "lookups": 108,
+        "points": [
+          ["W-1",2,2,1,2,0,4,2,2,16667],
+          ["W",3,3,1,3,0,4,2,3,25000],
+          ["W+1 pending",4,3,1,4,1,4,2,3,25000],
+          ["W+1 final",4,4,2,3,0,4,2,4,33333],
+          ["full",6,4,2,5,2,4,2,4,33333],
+          ["drained",28,28,26,3,0,4,2,16,133333]
+        ]
+      },
+      {
+        "W": 3,
+        "C": 3,
+        "width": 3,
+        "lookups": 120,
+        "points": [
+          ["W-1",2,2,1,2,0,4,2,2,16667],
+          ["W",3,3,1,3,0,4,2,3,25000],
+          ["W+1 pending",4,3,1,4,1,4,2,3,25000],
+          ["W+1 final",4,4,2,3,0,4,2,4,33333],
+          ["full",7,4,2,6,3,4,2,4,33333],
+          ["drained",40,40,38,3,0,4,2,16,133333]
+        ]
+      },
+      {
+        "W": 3,
+        "C": 4,
+        "width": 3,
+        "lookups": 120,
+        "points": [
+          ["W-1",2,2,1,2,0,4,2,2,16667],
+          ["W",3,3,1,3,0,4,2,3,25000],
+          ["W+1 pending",4,3,1,4,1,4,2,3,25000],
+          ["W+1 final",4,4,2,3,0,4,2,4,33333],
+          ["full",7,4,2,6,3,4,2,4,33333],
+          ["drained",40,40,38,3,0,4,2,16,133333]
+        ]
+      },
+      {
+        "W": 8,
+        "C": 7,
+        "width": 7,
+        "lookups": 308,
+        "points": [
+          ["W-1",7,7,1,7,0,4,2,7,58333],
+          ["W",8,8,1,8,0,4,2,8,66667],
+          ["W+1 pending",9,8,1,9,1,4,2,8,66667],
+          ["W+1 final",9,9,2,8,0,4,2,9,75000],
+          ["full",16,9,2,15,7,4,2,9,75000],
+          ["drained",93,93,86,8,0,4,2,21,175000]
+        ]
+      },
+      {
+        "W": 8,
+        "C": 8,
+        "width": 8,
+        "lookups": 320,
+        "points": [
+          ["W-1",7,7,1,7,0,4,2,7,58333],
+          ["W",8,8,1,8,0,4,2,8,66667],
+          ["W+1 pending",9,8,1,9,1,4,2,8,66667],
+          ["W+1 final",9,9,2,8,0,4,2,9,75000],
+          ["full",17,9,2,16,8,4,2,9,75000],
+          ["drained",105,105,98,8,0,4,2,21,175000]
+        ]
+      },
+      {
+        "W": 8,
+        "C": 9,
+        "width": 8,
+        "lookups": 320,
+        "points": [
+          ["W-1",7,7,1,7,0,4,2,7,58333],
+          ["W",8,8,1,8,0,4,2,8,66667],
+          ["W+1 pending",9,8,1,9,1,4,2,8,66667],
+          ["W+1 final",9,9,2,8,0,4,2,9,75000],
+          ["full",17,9,2,16,8,4,2,9,75000],
+          ["drained",105,105,98,8,0,4,2,21,175000]
+        ]
+      },
+      {
+        "W": 64,
+        "C": 63,
+        "width": 63,
+        "lookups": 2548,
+        "points": [
+          ["W-1",63,63,1,63,0,4,2,63,525000],
+          ["W",64,64,1,64,0,4,2,64,533333],
+          ["W+1 pending",65,64,1,65,1,4,2,64,533333],
+          ["W+1 final",65,65,2,64,0,4,2,65,541667],
+          ["full",128,65,2,127,63,4,2,65,541667],
+          ["drained",821,821,758,64,0,4,2,77,641667]
+        ]
+      },
+      {
+        "W": 64,
+        "C": 64,
+        "width": 64,
+        "lookups": 2560,
+        "points": [
+          ["W-1",63,63,1,63,0,4,2,63,525000],
+          ["W",64,64,1,64,0,4,2,64,533333],
+          ["W+1 pending",65,64,1,65,1,4,2,64,533333],
+          ["W+1 final",65,65,2,64,0,4,2,65,541667],
+          ["full",129,65,2,128,64,4,2,65,541667],
+          ["drained",833,833,770,64,0,4,2,77,641667]
+        ]
+      },
+      {
+        "W": 64,
+        "C": 65,
+        "width": 64,
+        "lookups": 2560,
+        "points": [
+          ["W-1",63,63,1,63,0,4,2,63,525000],
+          ["W",64,64,1,64,0,4,2,64,533333],
+          ["W+1 pending",65,64,1,65,1,4,2,64,533333],
+          ["W+1 final",65,65,2,64,0,4,2,65,541667],
+          ["full",129,65,2,128,64,4,2,65,541667],
+          ["drained",833,833,770,64,0,4,2,77,641667]
+        ]
+      },
+      {
+        "W": 257,
+        "C": 256,
+        "width": 256,
+        "lookups": 10268,
+        "points": [
+          ["W-1",256,256,1,256,0,4,2,256,2133333],
+          ["W",257,257,1,257,0,4,2,257,2141667],
+          ["W+1 pending",258,257,1,258,1,4,2,257,2141667],
+          ["W+1 final",258,258,2,257,0,4,2,258,2150000],
+          ["full",514,258,2,513,256,4,2,258,2150000],
+          ["drained",3330,3330,3074,257,0,4,2,270,2250000]
+        ]
+      },
+      {
+        "W": 257,
+        "C": 257,
+        "width": 257,
+        "lookups": 10280,
+        "points": [
+          ["W-1",256,256,1,256,0,4,2,256,2133333],
+          ["W",257,257,1,257,0,4,2,257,2141667],
+          ["W+1 pending",258,257,1,258,1,4,2,257,2141667],
+          ["W+1 final",258,258,2,257,0,4,2,258,2150000],
+          ["full",515,258,2,514,257,4,2,258,2150000],
+          ["drained",3342,3342,3086,257,0,4,2,270,2250000]
+        ]
+      },
+      {
+        "W": 257,
+        "C": 258,
+        "width": 257,
+        "lookups": 10280,
+        "points": [
+          ["W-1",256,256,1,256,0,4,2,256,2133333],
+          ["W",257,257,1,257,0,4,2,257,2141667],
+          ["W+1 pending",258,257,1,258,1,4,2,257,2141667],
+          ["W+1 final",258,258,2,257,0,4,2,258,2150000],
+          ["full",515,258,2,514,257,4,2,258,2150000],
+          ["drained",3342,3342,3086,257,0,4,2,270,2250000]
+        ]
+      }
+    ],
+    "shared": {
+      "errors": ["network.authority","schema.invalid","network.order","hosting.capacity","network.conflict"],
+      "points": [
+        ["network.authority",0,0,null,0,0,20,0,0,0],
+        ["schema.invalid",0,0,null,0,0,20,0,0,0],
+        ["network.order",0,0,null,0,0,20,0,0,0],
+        ["post",1,0,1,1,2,20,0,0,0],
+        ["hosting.capacity",1,0,1,1,2,20,0,0,0],
+        ["network.conflict",1,0,1,1,2,20,0,0,0],
+        ["step 1",1,1,1,1,0,12,1,1,8333],
+        ["retry",2,1,1,2,1,12,1,1,8333],
+        ["step 2",2,2,1,2,0,12,1,2,16667]
+      ],
+      "second": "network.actionRejected"
+    },
+    "replace": {"slots":[1,2],"results":["cancelled","applied"],"points":[["retired",1,1,1,1,0,16,1,1,8333],["current",1,1,1,1,0,16,1,1,8333]]},
+    "summary": {"inputs":52036,"retainedLookups":160400},
+    "failures": 0
+  },
+  "variants": {
+    "history": 1,
+    "capacity": 2,
+    "changes": {
+      "fixed": "evict at finalization, cap pending at W",
+      "early": "move entries.delete(sequence - history) to submission",
+      "nocap": "omit participant pending cap",
+      "keep": "omit deletion on finalization"
+    },
+    "matrixFirstFailures": {
+      "early": "W=1 C=1 W+1 pending at A=2 F=1, retained 1 instead of 2",
+      "nocap": "W=1 C=2 at A=3 F=2, accepted instead of hosting.capacity",
+      "keep": "W=1 C=1 W+1 final at A=2 F=2, retained 2 instead of 1"
+    },
+    "traces": [
+      {
+        "mode": "fixed",
+        "stepBetween": true,
+        "rows": [
+          {"input":"submit(1)","A":1,"F":0,"pending":1,"cash":20,"outputs":0,"retained":[1],"first":"accepted"},
+          {"input":"step","A":1,"F":1,"pending":0,"cash":12,"outputs":1,"retained":[1],"first":"final"},
+          {"input":"submit(2)","A":2,"F":1,"pending":1,"cash":12,"outputs":1,"retained":[1,2],"first":"final"},
+          {"input":"step","A":2,"F":2,"pending":0,"cash":4,"outputs":2,"retained":[2],"first":"expired"}
+        ]
+      },
+      {
+        "mode": "fixed",
+        "stepBetween": false,
+        "rows": [
+          {"input":"submit(1)","A":1,"F":0,"pending":1,"cash":20,"outputs":0,"retained":[1],"first":"accepted"},
+          {"input":"submit(2) hosting.capacity","A":1,"F":0,"pending":1,"cash":20,"outputs":0,"retained":[1],"first":"accepted"},
+          {"input":"step","A":1,"F":1,"pending":0,"cash":12,"outputs":1,"retained":[1],"first":"final"}
+        ]
+      },
+      {
+        "mode": "early",
+        "stepBetween": true,
+        "rows": [
+          {"input":"submit(1)","A":1,"F":0,"pending":1,"cash":20,"outputs":0,"retained":[1],"first":"accepted"},
+          {"input":"step","A":1,"F":1,"pending":0,"cash":12,"outputs":1,"retained":[1],"first":"final"},
+          {"input":"submit(2)","A":2,"F":1,"pending":1,"cash":12,"outputs":1,"retained":[2],"first":"unknown"},
+          {"input":"step","A":2,"F":2,"pending":0,"cash":4,"outputs":2,"retained":[2],"first":"expired"}
+        ]
+      },
+      {
+        "mode": "early",
+        "stepBetween": false,
+        "rows": [
+          {"input":"submit(1)","A":1,"F":0,"pending":1,"cash":20,"outputs":0,"retained":[1],"first":"accepted"},
+          {"input":"submit(2) hosting.capacity","A":1,"F":0,"pending":1,"cash":20,"outputs":0,"retained":[1],"first":"accepted"},
+          {"input":"step","A":1,"F":1,"pending":0,"cash":12,"outputs":1,"retained":[1],"first":"final"}
+        ]
+      },
+      {
+        "mode": "nocap",
+        "stepBetween": true,
+        "rows": [
+          {"input":"submit(1)","A":1,"F":0,"pending":1,"cash":20,"outputs":0,"retained":[1],"first":"accepted"},
+          {"input":"step","A":1,"F":1,"pending":0,"cash":12,"outputs":1,"retained":[1],"first":"final"},
+          {"input":"submit(2)","A":2,"F":1,"pending":1,"cash":12,"outputs":1,"retained":[1,2],"first":"final"},
+          {"input":"step","A":2,"F":2,"pending":0,"cash":4,"outputs":2,"retained":[2],"first":"expired"}
+        ]
+      },
+      {
+        "mode": "nocap",
+        "stepBetween": false,
+        "rows": [
+          {"input":"submit(1)","A":1,"F":0,"pending":1,"cash":20,"outputs":0,"retained":[1],"first":"accepted"},
+          {"input":"submit(2)","A":2,"F":0,"pending":2,"cash":20,"outputs":0,"retained":[1,2],"first":"accepted"},
+          {"input":"step","A":2,"F":2,"pending":0,"cash":4,"outputs":2,"retained":[2],"first":"expired"}
+        ]
+      },
+      {
+        "mode": "keep",
+        "stepBetween": true,
+        "rows": [
+          {"input":"submit(1)","A":1,"F":0,"pending":1,"cash":20,"outputs":0,"retained":[1],"first":"accepted"},
+          {"input":"step","A":1,"F":1,"pending":0,"cash":12,"outputs":1,"retained":[1],"first":"final"},
+          {"input":"submit(2)","A":2,"F":1,"pending":1,"cash":12,"outputs":1,"retained":[1,2],"first":"final"},
+          {"input":"step","A":2,"F":2,"pending":0,"cash":4,"outputs":2,"retained":[1,2],"first":"expired"}
+        ]
+      },
+      {
+        "mode": "keep",
+        "stepBetween": false,
+        "rows": [
+          {"input":"submit(1)","A":1,"F":0,"pending":1,"cash":20,"outputs":0,"retained":[1],"first":"accepted"},
+          {"input":"submit(2) hosting.capacity","A":1,"F":0,"pending":1,"cash":20,"outputs":0,"retained":[1],"first":"accepted"},
+          {"input":"step","A":1,"F":1,"pending":0,"cash":12,"outputs":1,"retained":[1],"first":"final"}
+        ]
+      }
+    ]
+  },
+  "lifetime": {
+    "runsPerBuild": 3,
+    "base": {
+      "seed": 71,
+      "roomsPerMode": 12,
+      "collections": 6,
+      "samples": [
+        {
+          "history": 1,
+          "stage": "open",
+          "rows": {
+            "authorized": {"expired":0,"points":12,"scopes":12},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":12,"scopes":12},
+            "halted": {"expired":0,"points":12,"scopes":12}
+          }
+        },
+        {
+          "history": 1,
+          "stage": "closed",
+          "rows": {
+            "authorized": {"expired":0,"points":0,"scopes":0},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":0,"scopes":0},
+            "halted": {"expired":0,"points":0,"scopes":0}
+          }
+        },
+        {
+          "history": 8,
+          "stage": "open",
+          "rows": {
+            "authorized": {"expired":0,"points":96,"scopes":12},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":96,"scopes":12},
+            "halted": {"expired":0,"points":96,"scopes":12}
+          }
+        },
+        {
+          "history": 8,
+          "stage": "closed",
+          "rows": {
+            "authorized": {"expired":0,"points":0,"scopes":0},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":0,"scopes":0},
+            "halted": {"expired":0,"points":0,"scopes":0}
+          }
+        },
+        {
+          "history": 64,
+          "stage": "open",
+          "rows": {
+            "authorized": {"expired":0,"points":768,"scopes":12},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":768,"scopes":12},
+            "halted": {"expired":0,"points":768,"scopes":12}
+          }
+        },
+        {
+          "history": 64,
+          "stage": "closed",
+          "rows": {
+            "authorized": {"expired":0,"points":0,"scopes":0},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":0,"scopes":0},
+            "halted": {"expired":0,"points":0,"scopes":0}
+          }
+        }
+      ],
+      "failures": 1824
+    },
+    "fixed": {
+      "seed": 71,
+      "roomsPerMode": 12,
+      "collections": 6,
+      "samples": [
+        {
+          "history": 1,
+          "stage": "open",
+          "rows": {
+            "authorized": {"expired":0,"points":12,"scopes":12},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":0,"scopes":0},
+            "halted": {"expired":0,"points":0,"scopes":0}
+          }
+        },
+        {
+          "history": 1,
+          "stage": "closed",
+          "rows": {
+            "authorized": {"expired":0,"points":0,"scopes":0},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":0,"scopes":0},
+            "halted": {"expired":0,"points":0,"scopes":0}
+          }
+        },
+        {
+          "history": 8,
+          "stage": "open",
+          "rows": {
+            "authorized": {"expired":0,"points":96,"scopes":12},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":0,"scopes":0},
+            "halted": {"expired":0,"points":0,"scopes":0}
+          }
+        },
+        {
+          "history": 8,
+          "stage": "closed",
+          "rows": {
+            "authorized": {"expired":0,"points":0,"scopes":0},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":0,"scopes":0},
+            "halted": {"expired":0,"points":0,"scopes":0}
+          }
+        },
+        {
+          "history": 64,
+          "stage": "open",
+          "rows": {
+            "authorized": {"expired":0,"points":768,"scopes":12},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":0,"scopes":0},
+            "halted": {"expired":0,"points":0,"scopes":0}
+          }
+        },
+        {
+          "history": 64,
+          "stage": "closed",
+          "rows": {
+            "authorized": {"expired":0,"points":0,"scopes":0},
+            "settled": {"expired":0,"points":0,"scopes":0},
+            "waiting": {"expired":0,"points":0,"scopes":0},
+            "halted": {"expired":0,"points":0,"scopes":0}
+          }
+        }
+      ],
+      "failures": 0
+    },
+    "exits": {"base":[1,1,1],"fixed":[0,0,0]},
+    "finalMatches": "fixed"
+  },
+  "releaseTime": {
+    "setup": {
+      "machine": {"cpu":"Apple M1 Max","arch":"arm64","os":"25.2.0","node":"v24.18.0","v8":"13.6.233.17-node.50"},
+      "seed": 71,
+      "hz": 120,
+      "steps": 64,
+      "history": 64,
+      "capacity": 64,
+      "batch": 8,
+      "cases": [
+        {"id":"direct","direct":true,"orders":0},
+        {"id":"hostPost","orders":0},
+        {"id":"submit","orders":2},
+        {"id":"watch","orders":2,"watch":true},
+        {"id":"roll","orders":512},
+        {"id":"pending","orders":512,"retry":"pending"},
+        {"id":"final","orders":512,"retry":"final"},
+        {"id":"lookup","orders":512,"retry":"lookup"}
+      ],
+      "warmup": 16,
+      "repeats": 32,
+      "failures": 0
+    },
+    "runs": [
+      {
+        "version": "base",
+        "samplesNs": {
+          "direct": [
+            63292, 86125, 93750, 66625, 77542, 49375, 70875, 70708, 33792, 28042, 31958, 34625,
+            50917, 28833, 31167, 29625, 47500, 42875, 48458, 45333, 43708, 45459, 43917, 44708,
+            30667, 24833, 29041, 30583, 27000, 27625, 28625, 38709
+          ],
+          "hostPost": [
+            63000, 68334, 54042, 68417, 61375, 54750, 71333, 84125, 52709, 54334, 49959, 55667,
+            1397542, 55000, 52750, 53417, 52625, 78459, 45542, 44833, 42666, 44833, 82667, 44792,
+            47334, 52875, 50917, 68458, 44750, 47958, 52333, 233042
+          ],
+          "submit": [
+            86250, 129875, 76500, 94208, 65917, 88375, 65833, 97542, 74375, 76542, 58667, 60000,
+            54875, 52584, 75625, 61208, 60750, 62042, 55792, 57375, 54125, 96166, 67500, 53875,
+            52792, 75500, 56334, 51625, 50500, 76583, 61375, 55166
+          ],
+          "watch": [
+            191584, 145834, 117042, 132000, 460875, 109667, 106041, 215834, 133583, 143916, 122417, 140083,
+            113083, 108959, 195583, 113667, 102625, 103000, 96875, 107000, 94125, 120500, 97875, 95959,
+            105708, 119000, 119750, 123375, 91500, 105375, 127917, 137667
+          ],
+          "roll": [
+            47058958, 56058167, 64043625, 43634416, 46141875, 62025625, 56831209, 52097417, 48422500, 50020958, 49756125, 46708417,
+            57785792, 47669917, 45042834, 47186584, 41754375, 43172417, 38271125, 41751250, 39950291, 40914750, 39922208, 41301167,
+            41102459, 38306792, 39121666, 40105333, 40899750, 40650125, 84540916, 43514417
+          ],
+          "pending": [
+            44691541, 69115750, 56238416, 48007291, 75348041, 65466042, 55300500, 54857709, 50747875, 48070375, 49811792, 56652583,
+            70229000, 53673042, 49786416, 45570333, 45539292, 42218083, 43268292, 44601084, 38227208, 43368166, 38832166, 38513958,
+            40462333, 43046875, 43716291, 46631792, 46441708, 40453084, 44176250, 41354167
+          ],
+          "final": [
+            49835333, 57585959, 75304875, 53087542, 51658459, 65961500, 65652792, 52196125, 48384666, 52431167, 50303083, 57266792,
+            52102958, 48594708, 45699750, 43020292, 45306667, 46663083, 87990625, 43548375, 42098334, 39217708, 39019292, 41692458,
+            39356584, 41185000, 42468209, 41794417, 39901583, 46984625, 43359417, 44962625
+          ],
+          "lookup": [
+            52105958, 52078500, 91112708, 50618875, 61329125, 66599709, 54577750, 55745041, 49097209, 64901208, 57846500, 47470833,
+            46727458, 47535167, 53056875, 47296459, 45551084, 49826416, 50889042, 45421917, 42755584, 43340208, 43890459, 47420542,
+            42895375, 42298667, 43157084, 46840458, 43045625, 45854958, 53086042, 45419583
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "direct": [
+            58542, 73083, 75417, 64625, 70792, 50500, 72000, 49458, 62083, 31334, 31459, 31916,
+            31417, 30625, 30583, 29916, 43750, 43208, 56917, 43000, 43292, 45250, 44292, 45792,
+            28167, 25791, 28500, 30334, 26750, 29209, 27667, 27792
+          ],
+          "hostPost": [
+            58417, 79875, 57167, 50208, 49125, 77458, 85792, 98500, 71208, 53958, 64292, 53958,
+            52750, 59375, 63208, 52292, 46042, 73542, 52292, 41667, 49292, 43083, 44000, 59750,
+            49375, 51250, 42834, 81166, 63416, 95500, 48167, 62083
+          ],
+          "submit": [
+            70125, 85209, 70583, 61708, 62875, 83708, 81417, 158417, 78250, 95125, 72083, 78417,
+            55042, 72209, 59041, 60666, 55625, 53542, 55042, 53125, 67208, 54792, 55792, 67333,
+            72875, 61375, 74084, 81000, 55500, 55709, 61000, 85500
+          ],
+          "watch": [
+            143000, 117792, 121875, 139583, 175083, 109042, 121333, 241583, 136208, 178125, 149583, 144708,
+            115416, 161875, 131167, 128125, 101625, 92583, 127208, 111000, 193834, 124541, 97625, 97333,
+            121291, 110542, 126833, 126416, 106500, 117209, 224500, 115791
+          ],
+          "roll": [
+            43681708, 46754625, 40083583, 44398750, 45284417, 46736916, 43034250, 63740167, 50629916, 40786417, 41586042, 41898833,
+            43401833, 49230416, 44988875, 41973666, 36996417, 38685917, 40837208, 39918000, 37593625, 36514542, 39742291, 38067000,
+            38651333, 38930333, 41644375, 45654083, 40884375, 44821125, 67395750, 38720083
+          ],
+          "pending": [
+            50721917, 43595208, 48364709, 49367500, 44511417, 49261625, 41697125, 45001500, 51027209, 43452833, 44516292, 41139792,
+            57137833, 43838834, 48725166, 41313875, 39861917, 42011166, 54578875, 39605875, 43304708, 42531375, 42985708, 42037417,
+            42551916, 44132583, 40428583, 49274209, 53408042, 42136833, 41259917, 40055917
+          ],
+          "final": [
+            52021959, 69186208, 47909834, 49674458, 48985875, 43668750, 44624833, 45397209, 48435417, 44170583, 44191709, 43229375,
+            49273958, 58031667, 44859667, 46192667, 42197208, 44361000, 72620375, 41758916, 45468209, 41259375, 96814709, 41813792,
+            42707125, 46759875, 42273000, 49635042, 46576041, 38662625, 43107708, 41991542
+          ],
+          "lookup": [
+            50777209, 51572708, 47021042, 48297125, 47531292, 53825833, 44993459, 47556000, 45427708, 49449708, 44794792, 45274542,
+            48827791, 55862000, 47950042, 47555792, 43868500, 40948375, 43107917, 42084625, 41910125, 43397375, 43823708, 46486000,
+            41791750, 42561833, 45430958, 48553917, 47542667, 42543625, 51608750, 42848708
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "direct": [
+            57042, 83917, 70083, 56500, 79208, 46125, 67625, 56792, 32458, 28166, 32000, 33583,
+            63500, 29291, 29958, 30417, 44625, 56417, 47292, 205625, 55708, 62917, 47458, 42417,
+            29292, 25250, 46083, 31000, 28417, 28417, 29291, 29791
+          ],
+          "hostPost": [
+            55542, 72166, 51208, 69042, 58959, 44042, 72791, 67375, 52000, 49125, 45375, 52209,
+            54458, 58209, 48500, 65084, 43083, 68125, 46417, 53500, 45542, 45875, 58458, 43958,
+            47625, 47583, 44834, 80583, 86167, 48125, 48000, 51208
+          ],
+          "submit": [
+            74750, 69083, 64875, 65042, 60458, 71416, 62500, 88791, 75209, 57208, 60167, 80208,
+            148917, 69625, 59667, 51250, 52417, 62583, 75500, 61833, 62542, 60166, 73875, 66916,
+            79083, 66625, 53958, 51167, 52125, 74417, 55291, 60208
+          ],
+          "watch": [
+            111834, 143875, 110209, 141375, 101833, 95542, 119709, 149042, 181667, 108208, 121584, 129458,
+            387917, 113250, 118291, 112750, 94708, 102833, 104292, 107042, 103250, 108250, 106417, 101291,
+            135292, 121250, 112625, 115500, 99625, 153750, 117416, 116042
+          ],
+          "roll": [
+            40443250, 44546834, 46322167, 39654083, 40121042, 41936291, 43954666, 44298959, 39982417, 41672292, 42482500, 40375500,
+            42450917, 42988417, 41958625, 42621666, 40234959, 40072834, 38415625, 43434833, 41264042, 41127459, 39129250, 38812125,
+            41560833, 43791417, 41736833, 44225209, 41035375, 39631000, 40258917, 43213875
+          ],
+          "pending": [
+            43301667, 46214792, 41286750, 44550583, 43749125, 44886125, 46588875, 45378250, 41956833, 42924000, 45346458, 47464166,
+            43223750, 44963042, 40962584, 45812458, 42238792, 39384583, 42510625, 41297584, 38823167, 43376375, 38147916, 37859041,
+            44875084, 47014208, 50977500, 44534750, 65043834, 42957500, 47609875, 46578167
+          ],
+          "final": [
+            43904000, 44166208, 43512917, 43615292, 41665916, 45244416, 45130375, 42664542, 48106208, 44116000, 41761333, 49032333,
+            45631500, 45507250, 39782708, 41671375, 39419541, 41296792, 41543625, 43229625, 42929000, 39515541, 40248084, 40575875,
+            45218209, 46427792, 50568750, 41827625, 40319084, 44183042, 42436750, 44932167
+          ],
+          "lookup": [
+            47464500, 45294042, 47059125, 43956625, 43442542, 45496458, 47158167, 51865750, 45132333, 46640125, 46962292, 42146042,
+            46287500, 43951083, 47295584, 41355625, 42229625, 43829458, 41527959, 49056625, 44147708, 43959417, 43377750, 42763458,
+            45910959, 43204750, 66281500, 43987209, 42951708, 48692125, 44528375, 48833500
+          ]
+        }
+      },
+      {
+        "version": "base",
+        "samplesNs": {
+          "direct": [
+            54542, 76667, 75625, 58792, 66792, 47750, 69042, 52791, 72959, 29625, 31583, 32792,
+            35000, 31167, 44208, 30209, 49667, 43708, 59250, 42375, 54459, 54583, 46375, 51500,
+            29958, 25708, 28542, 29084, 26958, 27083, 27833, 27334
+          ],
+          "hostPost": [
+            52708, 104750, 54208, 48792, 47375, 48334, 67458, 84125, 53542, 49834, 44667, 50000,
+            48917, 53000, 48375, 59417, 52042, 74333, 45375, 42417, 43250, 149583, 43708, 92542,
+            57000, 46416, 39500, 70042, 45958, 45208, 50666, 44750
+          ],
+          "submit": [
+            65542, 78125, 90625, 82834, 59167, 74500, 66125, 77459, 76250, 65166, 58416, 56417,
+            53167, 56084, 50542, 52833, 74750, 69375, 226000, 61167, 59291, 94458, 56167, 59334,
+            53291, 48959, 65208, 74875, 49958, 52834, 62625, 46458
+          ],
+          "watch": [
+            114125, 131791, 126708, 134417, 101958, 103208, 105709, 140833, 136833, 150459, 121750, 115166,
+            99250, 127125, 113500, 113500, 109875, 286292, 115083, 111125, 95083, 118000, 124584, 108333,
+            107125, 104042, 110959, 114292, 97625, 146958, 147417, 108084
+          ],
+          "roll": [
+            43274792, 43799583, 42788375, 42144292, 41423750, 41234084, 40845583, 43328875, 43483375, 42432791, 43447750, 40252041,
+            43174459, 40621666, 42839042, 39617166, 40784083, 44293500, 37465042, 38687166, 37968584, 57946000, 38624709, 39650041,
+            39965916, 36582292, 35691333, 37987500, 39314416, 36482166, 38436042, 38732125
+          ],
+          "pending": [
+            46886125, 48121333, 43426458, 44440167, 47925458, 44268333, 42049583, 46635458, 43189792, 41805125, 45564917, 45519000,
+            45387333, 45195459, 41977208, 43642875, 43667375, 38709334, 41044083, 41537709, 38241333, 41742042, 41612833, 42656708,
+            41379208, 43084375, 40310459, 45020333, 40281334, 38812083, 39817084, 38139916
+          ],
+          "final": [
+            45100792, 41634542, 42579917, 43749583, 43877667, 45223125, 44155375, 43184292, 45654042, 44710917, 42191875, 43552584,
+            43126208, 43746792, 41669333, 42439625, 40131792, 44470541, 42343375, 40330667, 40122833, 39464375, 43710000, 43016375,
+            40032042, 43130625, 39301375, 41380542, 41906000, 39662250, 40275500, 41218125
+          ],
+          "lookup": [
+            48027792, 46810083, 45019750, 44498625, 45606166, 44382167, 43014375, 43795625, 44421166, 45827750, 44780833, 43066834,
+            44825417, 45281000, 49226500, 40716041, 44068917, 43533917, 41434458, 41981458, 42284458, 61646208, 45415708, 44407042,
+            43501083, 41340709, 41346250, 42587500, 42677625, 41967042, 38835958, 41436667
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "direct": [
+            53791, 74708, 75417, 69291, 68666, 47167, 84250, 59792, 31625, 28042, 28917, 31083,
+            29541, 28667, 30375, 27834, 49125, 43791, 62083, 49959, 41125, 47459, 55750, 44958,
+            28958, 26584, 29083, 27125, 25500, 27375, 27833, 26583
+          ],
+          "hostPost": [
+            53916, 70375, 70375, 47166, 43250, 49291, 124917, 77792, 49417, 48166, 42500, 52209,
+            48833, 52250, 48958, 64416, 48792, 63792, 48083, 56666, 42959, 47000, 47375, 43125,
+            49583, 61958, 44625, 78209, 44875, 50208, 49792, 56958
+          ],
+          "submit": [
+            61916, 65000, 63750, 73166, 51625, 83333, 74375, 79666, 71666, 51250, 56042, 71167,
+            54750, 52667, 52291, 50042, 61666, 58125, 55042, 58333, 52792, 61833, 63750, 57458,
+            69500, 59625, 55458, 48416, 61792, 56042, 69333, 67541
+          ],
+          "watch": [
+            109125, 135125, 108958, 142500, 94083, 109833, 139416, 142083, 132667, 112666, 112209, 118084,
+            106292, 114875, 113000, 112875, 104875, 96083, 101792, 105000, 94792, 122416, 146875, 97500,
+            117417, 104167, 119917, 125750, 95458, 194083, 120125, 123875
+          ],
+          "roll": [
+            39045041, 40878667, 39841958, 39917708, 40717708, 42550667, 42367875, 42330000, 39987500, 41614584, 41820875, 41161250,
+            41176708, 41489125, 41263000, 35853875, 38721166, 37794709, 36945875, 37355250, 37931625, 40418375, 41237292, 38502833,
+            49731667, 36317458, 36715291, 39756167, 39330291, 35992709, 39270041, 42242500
+          ],
+          "pending": [
+            43179292, 41795917, 41027500, 46203208, 43709583, 41902916, 43956625, 46905500, 44220708, 42545958, 42466667, 44706042,
+            41296500, 41648208, 42497167, 41028417, 40406125, 40024667, 39768791, 40203917, 37942250, 41753500, 39973875, 39544958,
+            41963125, 40604709, 40572459, 40485708, 41130291, 38970792, 40620917, 66650000
+          ],
+          "final": [
+            42986833, 41645750, 42933000, 46160583, 40183250, 45469666, 44453958, 42038208, 42504083, 44709333, 41444250, 42909417,
+            42055500, 43125084, 37190542, 40324416, 39843333, 44914625, 39279625, 38346666, 40619417, 40554459, 41266167, 42690542,
+            40479250, 40758167, 39463625, 41931083, 39138792, 42529292, 39886125, 39732292
+          ],
+          "lookup": [
+            41821000, 43637542, 46165834, 45340042, 45568083, 43726750, 45562000, 42070792, 44090167, 45875917, 44270833, 42334500,
+            45028334, 43072875, 60284375, 40684042, 40238209, 41172875, 37847750, 39824291, 40516500, 42023667, 41177458, 44120958,
+            41690375, 38827417, 40398333, 42251458, 43307750, 42586125, 39742000, 41814708
+          ]
+        }
+      },
+      {
+        "version": "base",
+        "samplesNs": {
+          "direct": [
+            58125, 72875, 70625, 63000, 71750, 102458, 69542, 56791, 32708, 28167, 28291, 33667,
+            33542, 30125, 51000, 28166, 45209, 63250, 45708, 42042, 66125, 95917, 47709, 43333,
+            28625, 24750, 28417, 33291, 95958, 26667, 27125, 27083
+          ],
+          "hostPost": [
+            57625, 73459, 50250, 49542, 64333, 53458, 66750, 82916, 54792, 64083, 45833, 67417,
+            56541, 52584, 63625, 47875, 49583, 61125, 46625, 191084, 60834, 46958, 49125, 62583,
+            49459, 47500, 44292, 97917, 61209, 47250, 50041, 55500
+          ],
+          "submit": [
+            90542, 73167, 70834, 63250, 80500, 105417, 67125, 81542, 76292, 55875, 57917, 56208,
+            60458, 67334, 222833, 56667, 57167, 64459, 82167, 67709, 111333, 87042, 68375, 64209,
+            88208, 53958, 59708, 80208, 76333, 54292, 82750, 75584
+          ],
+          "watch": [
+            117250, 118666, 113750, 124833, 112667, 127125, 103417, 142750, 130959, 122042, 135542, 127000,
+            114250, 125708, 122417, 115500, 105500, 102750, 106792, 105833, 126708, 99750, 104750, 99083,
+            118708, 115667, 114959, 125208, 101375, 124458, 120708, 116208
+          ],
+          "roll": [
+            42944000, 39730958, 39144167, 43665833, 43111584, 43616167, 48167458, 46107292, 80560708, 43289750, 46011666, 49928000,
+            47473458, 40561792, 43930791, 41483667, 51369292, 50077041, 42660250, 52586750, 39515667, 42913792, 39153250, 38860917,
+            40045417, 43161458, 43494542, 40310834, 51077958, 41664292, 39127125, 43150750
+          ],
+          "pending": [
+            43812000, 42427458, 46146834, 47309958, 43506000, 42078083, 50521458, 42356958, 47121125, 48494166, 45560500, 44220542,
+            46214958, 42111708, 44224750, 42275708, 49067458, 58071375, 41315750, 52417959, 42708042, 48478708, 45198000, 44560542,
+            42246625, 39518000, 43470083, 45878916, 47518875, 42688416, 44305792, 49765083
+          ],
+          "final": [
+            45706000, 45803417, 54293583, 43588833, 45064792, 44387542, 46042584, 48901875, 50989291, 55452958, 49976333, 48816750,
+            42353750, 45253625, 41100000, 42744375, 46553125, 59376458, 50310500, 89536750, 46025291, 44353791, 44700333, 51122084,
+            44096875, 45425250, 40473917, 50602333, 50861375, 43258959, 43451167, 41806167
+          ],
+          "lookup": [
+            48593791, 46385541, 48532750, 47091375, 46722375, 49085083, 51460000, 43917500, 52610375, 46806792, 47995417, 63020041,
+            48991792, 45344833, 42855208, 58433000, 51920042, 49045625, 50383959, 44343667, 43136500, 43167875, 43917500, 48861792,
+            45587833, 49216292, 44893667, 44562084, 46503584, 48148875, 45107834, 45029958
+          ]
+        }
+      },
+      {
+        "version": "base",
+        "samplesNs": {
+          "direct": [
+            57417, 73250, 67375, 60792, 73292, 52459, 72000, 55625, 31625, 28208, 30833, 32625,
+            32625, 30834, 31000, 30167, 47417, 106667, 51083, 53667, 43333, 44792, 47042, 43042,
+            29875, 24541, 31666, 33125, 26583, 27958, 28083, 26708
+          ],
+          "hostPost": [
+            54250, 72125, 48416, 44792, 52834, 54791, 78583, 79500, 48416, 53792, 44708, 54459,
+            53709, 53667, 50208, 49542, 46875, 76750, 47958, 58459, 41667, 42542, 49625, 43584,
+            55584, 49708, 44708, 66334, 43375, 45125, 46125, 45292
+          ],
+          "submit": [
+            62459, 70458, 75375, 58250, 85375, 78125, 123125, 106333, 76042, 96042, 53334, 52250,
+            53875, 71792, 60458, 56208, 259834, 63416, 80541, 187542, 55458, 75875, 57958, 54500,
+            56708, 51833, 47125, 49458, 50583, 51792, 52875, 53084
+          ],
+          "watch": [
+            105500, 153334, 117208, 116416, 131750, 217000, 120834, 144666, 225458, 110542, 119625, 132542,
+            107458, 121792, 133042, 125625, 124833, 99792, 103541, 109792, 93708, 95833, 96458, 93875,
+            117250, 114417, 109167, 127292, 100083, 110791, 118958, 124208
+          ],
+          "roll": [
+            44830334, 44221000, 43878625, 43882917, 42104958, 44718167, 41725125, 42702833, 44040125, 41351000, 40291583, 41567875,
+            45217458, 44715458, 45809917, 42689083, 40325958, 41236334, 42360875, 42395875, 38710625, 40461542, 40457541, 40758542,
+            39916250, 36891208, 36827000, 40683167, 40603000, 38425291, 45084792, 41319750
+          ],
+          "pending": [
+            45307291, 48598166, 43231000, 46897959, 48500750, 45325500, 44103584, 46991542, 44533875, 41987334, 44663667, 45196667,
+            45307000, 50230584, 45614708, 47422708, 41097542, 48580000, 46437792, 44574167, 39729375, 40421416, 38395375, 39556833,
+            41628834, 40903000, 42571000, 40721458, 41413042, 41619166, 41789959, 43628000
+          ],
+          "final": [
+            48531792, 43268708, 45728000, 48108041, 45049375, 47117958, 45791583, 43036584, 47172291, 43196166, 42016208, 42758541,
+            82855625, 47386792, 43811375, 85737958, 95762584, 52773292, 44652375, 44290041, 41834917, 42185583, 41382709, 42945083,
+            41157833, 43624833, 42989959, 51074583, 41317958, 41593334, 41653250, 42787625
+          ],
+          "lookup": [
+            46599375, 46728667, 47839834, 44848750, 47851167, 44009209, 45214792, 44597417, 46480458, 45040125, 44796750, 41302791,
+            46744959, 49652792, 46712542, 49665667, 43617292, 48536667, 46609125, 43443083, 42651875, 44284625, 43529416, 43593500,
+            44254750, 41016459, 45528875, 44955375, 43395250, 43664667, 42930250, 43288625
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "direct": [
+            59583, 77667, 79750, 61834, 77833, 42833, 87958, 53625, 33334, 27792, 29500, 31000,
+            31875, 29875, 29333, 29708, 51958, 44375, 43625, 45750, 42167, 42875, 60125, 44250,
+            26750, 24333, 26375, 31375, 26166, 25375, 26000, 53334
+          ],
+          "hostPost": [
+            60000, 69000, 46667, 49916, 45500, 44750, 76542, 86000, 48917, 45875, 40750, 47750,
+            53500, 45833, 51000, 50000, 43708, 85000, 41625, 42250, 42750, 42583, 53833, 43750,
+            44750, 54708, 40958, 104041, 44792, 47792, 43083, 43750
+          ],
+          "submit": [
+            75625, 75042, 60500, 70791, 56583, 80167, 53917, 79875, 62292, 50375, 52709, 51333,
+            52667, 69458, 91250, 51208, 54458, 62375, 68083, 51041, 51250, 51292, 70500, 52750,
+            57667, 53542, 71750, 90458, 46584, 54041, 47917, 46917
+          ],
+          "watch": [
+            116167, 115083, 282584, 112083, 94333, 95666, 110042, 149500, 121083, 119000, 116958, 122500,
+            100833, 116625, 113375, 117333, 98208, 99417, 107084, 97292, 95542, 100625, 104292, 93875,
+            129209, 110000, 108750, 108417, 89416, 186458, 109500, 103208
+          ],
+          "roll": [
+            53585000, 44883458, 42450083, 39564666, 42429000, 42677917, 43683417, 41670375, 43202291, 43513958, 44037625, 40675958,
+            43843709, 47525041, 42067541, 39082667, 41336084, 38823042, 36662875, 38101042, 38163125, 38607291, 44586750, 42214917,
+            44902458, 40495417, 41865625, 38791625, 48800541, 50582334, 39490958, 35015250
+          ],
+          "pending": [
+            47236917, 42583667, 40153000, 42394166, 42519834, 43364667, 45461292, 77804416, 44815667, 44253334, 45578875, 44569375,
+            75754000, 45812583, 43309208, 45186250, 43057375, 37440042, 39722750, 40632291, 39973708, 40623708, 43915541, 42602125,
+            40595625, 39576417, 53015958, 39792959, 44640750, 41150375, 39381583, 39092458
+          ],
+          "final": [
+            52250250, 44747458, 44151500, 42901750, 40435708, 43280541, 42961167, 40402458, 44766750, 45448542, 43558959, 46186416,
+            248965250, 43228167, 41284750, 40758000, 39119750, 42799625, 39790958, 62646792, 41524541, 40038542, 40119625, 43175334,
+            41285667, 38439291, 53478375, 46942917, 42055666, 39430291, 41249667, 39978375
+          ],
+          "lookup": [
+            49528208, 64132250, 44250500, 43956250, 46110041, 42825625, 42677458, 45182792, 78106709, 46881958, 45362709, 44139917,
+            46720125, 51676625, 45624750, 53231458, 40747875, 41805000, 39085542, 43524416, 40980250, 41887625, 44369042, 43369667,
+            43760541, 40234959, 48682834, 44315709, 43076959, 43395709, 40178167, 41299250
+          ]
+        }
+      }
+    ],
+    "columns": ["n","p50Ns","p95Ns","meanNs","varianceNs2","minNs","maxNs"],
+    "stats": {
+      "base": {
+        "direct": [128,43333,77542,45922,362559674,24541,106667],
+        "hostPost": [128,52708,92542,69209,14603341287,39500,1397542],
+        "submit": [128,64209,111333,72746,1012256909,46458,259834],
+        "watch": [128,116208,191584,124256,1630019737,91500,460875],
+        "roll": [128,42360875,56831209,43813928,48432774301625,35691333,84540916],
+        "pending": [128,44224750,56238416,45383433,35661741310750,38139916,75348041],
+        "final": [128,44096875,65961500,47248056,100463308660240,39019292,95762584],
+        "lookup": [128,45415708,58433000,47051685,38889880399020,38835958,91112708]
+      },
+      "fixed": {
+        "direct": [128,42833,77833,45085,488922030,24333,205625],
+        "hostPost": [128,50208,85792,55980,215664362,40750,124917],
+        "submit": [128,61833,85500,65282,243696137,46584,158417],
+        "watch": [128,115083,186458,124014,1399024508,89416,387917],
+        "roll": [128,41263000,49230416,41879945,19223361457096,35015250,67395750],
+        "pending": [128,42924000,53408042,44229637,36921332915816,37440042,77804416],
+        "final": [128,42929000,53478375,45914180,374640708201524,37190542,248965250],
+        "lookup": [128,44090167,53231458,45314138,27383123402806,37847750,78106709]
+      }
+    }
+  },
+  "focusedTime": {
+    "orders": 512,
+    "warmup": 16,
+    "repeats": 96,
+    "failures": 0,
+    "runs": [
+      {
+        "version": "base",
+        "ns": [
+          40953792, 45604625, 41581250, 40731250, 43001000, 45310542, 41864417, 44305292, 43797250, 41863667, 44641916, 44958458,
+          49372958, 42538291, 42452667, 42531708, 41309584, 44056416, 48029541, 43975000, 46113750, 45141709, 43793417, 45457083,
+          44965917, 42775584, 44713208, 43379250, 45700084, 45540375, 44967541, 41698791, 42988500, 44265125, 42497250, 42109083,
+          48831542, 44009667, 41591000, 43440708, 44433417, 41112666, 45807125, 43110125, 41260542, 42247958, 42841959, 41077875,
+          42838791, 42642875, 43467333, 43488667, 43407791, 40517291, 44432041, 43566708, 42493375, 42296583, 44085958, 42913250,
+          41598125, 43274041, 44078292, 40547250, 41976250, 43733917, 41911000, 45028709, 42323583, 41502459, 42786333, 43040708,
+          40994125, 43022125, 43924583, 41120292, 42289583, 43399833, 42155584, 42819375, 42849334, 45362084, 42584042, 43794709,
+          44282042, 41846542, 44950250, 48742334, 42194125, 47955208, 49267250, 63588166, 54288000, 45104083, 44459625, 42920708
+        ]
+      },
+      {
+        "version": "fixed",
+        "ns": [
+          40019458, 42601458, 41812000, 41075375, 44281333, 44181583, 41851083, 44472084, 44382000, 43497666, 43134833, 44768959,
+          45296000, 42816792, 45679458, 45418375, 45910792, 44900042, 47122000, 45890500, 44400250, 46458542, 43331583, 46150542,
+          46688875, 44267500, 44627917, 46266084, 42811458, 46662459, 47837000, 42897500, 43662375, 44743792, 46648167, 43970541,
+          44377417, 46759000, 43136917, 46291666, 48786583, 41896500, 44328416, 46806125, 44268792, 44357625, 44348334, 44685042,
+          45748916, 43077209, 42070500, 45564834, 45601500, 42752000, 41801750, 44571167, 46429750, 42378708, 43144459, 43874208,
+          42272000, 44752042, 44165834, 43121291, 43589625, 45209666, 42070500, 43661958, 44578167, 43534625, 46620833, 46027166,
+          44916833, 44332833, 44652792, 41263708, 42951083, 43194292, 46229875, 42723625, 45024375, 43772084, 43260333, 44025958,
+          44103958, 42248125, 43373958, 46094417, 42840833, 45663666, 44168417, 43268125, 44922250, 46139875, 44472542, 45500791
+        ]
+      },
+      {
+        "version": "fixed",
+        "ns": [
+          40166000, 42677334, 41995500, 42601208, 44079959, 46419292, 43369958, 44610250, 44141417, 41695250, 42615667, 43957625,
+          45162708, 41512042, 43609583, 43366875, 41724000, 42300417, 43732834, 43398792, 46195917, 44021917, 41742375, 44877167,
+          46417917, 43406250, 46035958, 45275625, 44169667, 44811167, 44292333, 43786459, 43595667, 44343375, 44963458, 41494625,
+          44204583, 44889458, 43184333, 43174125, 46388750, 42094625, 44076292, 43309167, 41516250, 44502625, 43447292, 43198708,
+          42906417, 45067166, 42189833, 45365833, 44461417, 43277792, 45762125, 46237208, 43802917, 40633667, 46617250, 43959917,
+          40813916, 44639833, 43591708, 65982292, 44327708, 43817083, 42776166, 43215000, 42397167, 42545667, 44523750, 43443709,
+          42523000, 43789792, 42343125, 42966625, 54814958, 45094333, 43785708, 41163083, 43822250, 43257708, 41133958, 44807792,
+          44074334, 41994250, 42574041, 43290709, 41236000, 43340833, 44408625, 41861125, 42325750, 44748000, 41458417, 44549416
+        ],
+        "gcOverlapNs": [
+          0, 1301458, 1163958, 0, 1091084, 2215792, 0, 1221459, 1227458, 0, 0, 1179917,
+          1134584, 0, 1268791, 1216834, 0, 1149500, 1172208, 0, 1298833, 1149667, 0, 1407125,
+          1343625, 0, 1487792, 1263041, 0, 1190083, 1195916, 0, 0, 1698833, 1658042, 0,
+          1406417, 1259792, 0, 1175792, 1388958, 0, 1196542, 1094833, 0, 1411166, 1314708, 0,
+          1680166, 1157417, 0, 1197500, 1183000, 0, 0, 1192583, 1210125, 0, 1278833, 1248500,
+          0, 1336542, 1160417, 0, 1200084, 1319083, 0, 1203333, 1247542, 0, 1638500, 1058542,
+          0, 1132292, 1373292, 0, 1313292, 1370833, 1213083, 0, 1142209, 1223458, 0, 1303959,
+          1437250, 0, 1334000, 1136417, 0, 1269667, 1242667, 0, 1196167, 1184334, 0, 1178250
+        ]
+      },
+      {
+        "version": "base",
+        "ns": [
+          39018875, 41712333, 44708000, 42780000, 45188292, 45846625, 41346583, 43287458, 44848084, 42382750, 43235333, 45868792,
+          44785958, 42239792, 45311625, 45420584, 42529667, 44090500, 45345042, 41907250, 44017208, 45118625, 43026042, 44093875,
+          45020417, 42350333, 45402500, 44602500, 42535209, 43978167, 45140209, 44335875, 44558083, 44434375, 43554292, 42680375,
+          47746042, 44328792, 43352125, 48412750, 44336375, 48878208, 46104500, 49241709, 67448583, 44717167, 45558625, 45397375,
+          45199666, 44814542, 42704542, 43812917, 44824250, 41974833, 46659542, 45831709, 44982208, 41309125, 43614584, 47428916,
+          43316958, 43861084, 44748584, 42975000, 44614375, 43609667, 42957625, 42663458, 43396834, 41846709, 42728875, 42552000,
+          41167125, 42765500, 43588250, 42615542, 43242417, 42518375, 42888167, 42850292, 45742583, 45506083, 41258041, 43296667,
+          46307333, 42556416, 45035333, 48462708, 42914917, 45069167, 45225250, 43662334, 43176791, 44541875, 42140500, 44592209
+        ],
+        "gcOverlapNs": [
+          0, 1136292, 1256375, 0, 1205250, 1246625, 0, 1335541, 1121708, 0, 0, 1744292,
+          1350958, 0, 1339708, 1300708, 0, 1177750, 1293709, 0, 1263875, 1514417, 0, 1300208,
+          1276709, 0, 1200875, 1230167, 0, 1147000, 1748875, 0, 0, 1230750, 1160833, 0,
+          1548541, 1250208, 0, 1892500, 1259375, 0, 1338084, 1256542, 0, 1325875, 1329875, 0,
+          1507791, 1317458, 0, 1247042, 1209083, 0, 1097208, 1344292, 1224917, 0, 1174542, 1424625,
+          0, 1294416, 1443458, 0, 1231125, 1226709, 0, 1110500, 1183750, 0, 1141959, 1144209,
+          0, 1194667, 1153208, 0, 1099708, 1128458, 0, 0, 1463917, 1234875, 0, 1217708,
+          1236666, 0, 1263500, 1231459, 0, 1227042, 1227084, 0, 1045208, 1185959, 0, 1559167
+        ]
+      },
+      {
+        "version": "fixed",
+        "ns": [
+          39799125, 47108208, 42457917, 40435375, 44799875, 48550666, 42718250, 44034375, 46672333, 43725584, 46709667, 44095167,
+          45041709, 43586375, 46256833, 50797500, 45581042, 44665292, 47552750, 121582042, 73205458, 53293833, 54486000, 52191292,
+          47562209, 43613958, 53467834, 63873083, 56382875, 52992041, 47844417, 50067083, 45297709, 46122958, 49237792, 43554375,
+          45560500, 43906125, 42981875, 46193000, 46561333, 42632209, 43214125, 44448417, 42762625, 43826125, 45907833, 42761125,
+          44753667, 43652333, 41411125, 44129417, 43263959, 42312916, 42917000, 45825917, 78631125, 49820750, 69336334, 43462917,
+          41205583, 44011416, 42873375, 41197791, 42498500, 43565916, 41357208, 44209000, 43637625, 41718500, 42453416, 42926958,
+          40329958, 42915625, 42607209, 42144459, 42202666, 42467041, 42976458, 42094750, 43937875, 44303250, 41834792, 44108500,
+          42497125, 41887584, 43048541, 42693791, 40297750, 42691625, 44272875, 41158792, 43318833, 43253500, 42200333, 44579250
+        ]
+      },
+      {
+        "version": "base",
+        "ns": [
+          43884000, 45239584, 47402000, 41685625, 45723459, 46367041, 43319500, 46456042, 45766250, 44405208, 87272000, 51612958,
+          51380584, 42968834, 44973583, 45028000, 44406958, 45230083, 45844417, 43669125, 44759792, 44851250, 43282625, 55472083,
+          45736209, 41809541, 45068958, 45786875, 43680875, 45015500, 45923125, 42028417, 44757875, 45149166, 43877125, 42823750,
+          44329834, 46617458, 42870292, 45679833, 47689125, 44887042, 44934542, 45100625, 41538417, 44174500, 44359750, 44030083,
+          43564000, 44663625, 44026000, 45711083, 42737250, 44236250, 51935542, 45725000, 45076833, 41277125, 44269208, 43201250,
+          43037458, 47205125, 43078333, 65141792, 43575834, 43320333, 42517750, 45221500, 43800208, 43483459, 43721292, 46140708,
+          42512167, 43005750, 44325125, 42629666, 43606708, 43402583, 42455292, 43989458, 44851125, 44296500, 43070416, 45237250,
+          43959125, 40644500, 42798833, 45783416, 41246167, 45172708, 44130459, 43292250, 44632709, 47622541, 74633750, 44607166
+        ]
+      },
+      {
+        "version": "base",
+        "ns": [
+          41097875, 43108333, 43702167, 41516167, 46190708, 45772583, 42129416, 43175333, 44473292, 42955000, 42547542, 42989167,
+          41394875, 44084292, 43667916, 43362333, 41283000, 42632917, 43323458, 43326708, 43578916, 43760875, 42906042, 45616792,
+          46163125, 45101750, 43770167, 45608583, 42405250, 45550041, 45359333, 42407125, 46457208, 45120958, 42715167, 43929000,
+          44965875, 45924208, 44051250, 45867917, 47487792, 45537208, 45004625, 45672834, 43283459, 44989000, 45159250, 44965542,
+          43454333, 44169375, 43416875, 46415917, 72446417, 45087125, 45102250, 43873458, 42413333, 49636125, 45923042, 48262125,
+          42819291, 42778750, 44665917, 41940125, 44490292, 43503375, 41525416, 43546750, 43850833, 42785375, 42801791, 44622083,
+          43612292, 43866709, 44390833, 43130000, 43833625, 43330000, 41914375, 42031958, 43156083, 41542916, 43573333, 44980959,
+          44889875, 41173250, 43586917, 44070208, 45714000, 45229292, 42651750, 40116708, 44114542, 43332250, 40797375, 42147875
+        ],
+        "gcOverlapNs": [
+          0, 1279542, 1343333, 0, 1226583, 1262209, 0, 1012917, 1226250, 0, 1377084, 1316209,
+          0, 1172667, 1285459, 1202417, 0, 1208417, 1256709, 0, 1054417, 1381375, 0, 1350083,
+          1324333, 0, 1301625, 1350833, 0, 1290541, 1267916, 0, 1137791, 1189625, 0, 1067875,
+          1267916, 1353042, 0, 1403459, 1340291, 0, 1325667, 1302375, 0, 1422459, 1327542, 0,
+          1393000, 1382750, 0, 1196041, 13031625, 0, 1454666, 1124125, 0, 1340625, 1362667, 1301375,
+          0, 1182542, 1282125, 0, 1286959, 1276542, 0, 1210750, 1267584, 0, 1201292, 1255208,
+          0, 1224625, 1159292, 0, 1220416, 1221084, 0, 1244333, 1186583, 0, 0, 1284292,
+          1143750, 0, 1211542, 1239375, 0, 1172292, 1186250, 0, 1237375, 1197834, 0, 1184041
+        ]
+      },
+      {
+        "version": "fixed",
+        "ns": [
+          40254042, 40797875, 40543917, 44629084, 44467625, 43550375, 41574958, 43667291, 44966959, 43214583, 43120458, 43500458,
+          43529084, 43189000, 45898125, 44803250, 42077125, 44191250, 43103958, 42825083, 46065833, 45020875, 43877083, 44293292,
+          44894166, 43350334, 44558334, 44124500, 42665959, 44359708, 44215708, 46233459, 41411000, 45042125, 44811792, 41095292,
+          43829375, 45178125, 41493334, 45895417, 44178708, 41446917, 44141625, 45445083, 41233084, 47476000, 42991333, 41955958,
+          43419375, 42945333, 40659542, 42357167, 42326000, 40372500, 42589667, 42132792, 42255875, 41252125, 44794584, 51411250,
+          43088625, 47163791, 49202000, 43434625, 45557625, 45995958, 44283833, 45331250, 46063458, 43051625, 44379792, 48553125,
+          42148334, 49309958, 46021042, 45618750, 52289083, 44274750, 44592167, 42763208, 42486625, 43912583, 42720959, 43890708,
+          43673542, 42163833, 46130750, 45248334, 44127875, 43571708, 43677125, 41865541, 43579583, 45053375, 42377250, 42495750
+        ],
+        "gcOverlapNs": [
+          0, 1270333, 1188833, 0, 1239917, 1112041, 0, 1152083, 1243125, 0, 0, 1252042,
+          1279583, 0, 1141708, 1231708, 0, 1183375, 1234125, 0, 1297000, 1202458, 0, 1286042,
+          1551417, 0, 1149375, 1159083, 0, 1186083, 1161708, 1223084, 0, 1157375, 1473583, 0,
+          1260458, 1223500, 0, 1107500, 1242667, 0, 1246750, 1344458, 0, 1538709, 1201416, 0,
+          1167708, 1274042, 0, 1048041, 1139625, 0, 0, 1146000, 1209167, 0, 1160833, 1828084,
+          0, 1361042, 1337667, 0, 1577750, 1339958, 0, 1364583, 1383459, 0, 1179334, 1193667,
+          0, 1317875, 1270750, 0, 0, 1145583, 1642000, 0, 1175958, 1250166, 0, 1261209,
+          1210625, 0, 1264625, 1229792, 0, 1215458, 1160417, 0, 1365583, 1530792, 0, 1259500
+        ]
+      }
+    ],
+    "stats": {
+      "base": {"ns":[192,43924583,49372958,44729473,23615189876225,40517291,87272000],"over100ms":0},
+      "baseGC": {
+        "ns": [192,43833625,47487792,44263467,9940428593947,39018875,72446417],
+        "overlap": [192,1189625,1454666,895142,1151315774861,0,13031625],
+        "overlapAtSlowest": 13031625,
+        "over100ms": 0
+      },
+      "fixed": {"ns":[192,44129417,52992041,45424249,52318046919708,39799125,121582042],"over100ms":1},
+      "fixedGC": {
+        "ns": [192,43673542,46617250,43937895,6550039749501,40166000,65982292],
+        "overlap": [192,1172208,1538709,823960,391419527911,0,2215792],
+        "overlapAtSlowest": 0,
+        "over100ms": 0
+      }
+    }
+  },
+  "retryTime": {
+    "setup": {"node":"v24.18.0","seed":71,"hz":120,"history":1,"capacity":1,"requests":2048,"warmup":12,"repeats":36,"failures":0},
+    "runs": [
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "pending": [
+            6584167, 6547583, 6447708, 7240500, 6469083, 6714291, 6885083, 6806167, 6813583, 6623208, 7324458, 6500542,
+            6756417, 6819084, 7082083, 6400417, 7179708, 6702125, 6738667, 13768333, 7241917, 6587833, 7786334, 6598583,
+            7333334, 7446166, 7727208, 7115333, 6662250, 6862375, 7447459, 7777209, 6722417, 6725625, 6638541, 7348166
+          ],
+          "final": [
+            7903625, 6673958, 6668917, 6614583, 7714084, 7377541, 7691084, 7195750, 7056250, 6556792, 7331292, 6664459,
+            6819833, 7104000, 6912500, 6690333, 7109542, 6778042, 6578542, 6779083, 6643833, 6922750, 6693000, 8041583,
+            7825250, 7461375, 6718292, 7805958, 7088666, 7990916, 7045292, 6925208, 6998500, 7518000, 6732916, 6637667
+          ],
+          "lookup": [
+            10512666, 10488458, 10942416, 11090291, 10282333, 12530625, 10694666, 11594666, 11088708, 11337583, 10491792, 11105625,
+            10867000, 11694000, 10761875, 11242166, 10612167, 10935917, 11611792, 11467708, 10845834, 11294042, 10813000, 10815959,
+            12216167, 10258334, 10470500, 10719917, 11451750, 10517917, 10427042, 10904750, 10502500, 10627916, 11812709, 11013042
+          ]
+        }
+      },
+      {
+        "version": "single",
+        "samplesNs": {
+          "pending": [
+            6962375, 7338792, 6363166, 6144792, 6392541, 7020667, 6717250, 6363875, 6488708, 6715958, 6429667, 6373292,
+            6401833, 6258333, 7164667, 6632292, 6342792, 6544417, 7178375, 6797500, 6258417, 6179042, 6315042, 7272333,
+            6492958, 6413375, 6146458, 6083000, 6190834, 6262209, 6195000, 7577125, 7554458, 6589000, 6875958, 6883500
+          ],
+          "final": [
+            6520333, 6937166, 7536584, 6980625, 6407625, 6479250, 7383125, 6496708, 6618334, 6362292, 7459708, 6737584,
+            6719583, 6570208, 6257000, 6375375, 6538084, 7374708, 6349584, 6270958, 7015584, 6344084, 6467500, 6401750,
+            7379792, 6650292, 6476417, 6332083, 7267042, 6429083, 6248750, 6146708, 6203708, 6771375, 6518917, 7115500
+          ],
+          "lookup": [
+            10171791, 10618958, 10591792, 10504958, 11974333, 10807666, 10871208, 10724834, 11402500, 11198333, 10595042, 11286791,
+            11042417, 11377333, 10519791, 11141875, 10546500, 10462208, 10445917, 10257625, 10416375, 10511625, 11308833, 10467333,
+            10309917, 10536708, 11449458, 11241916, 10872625, 11176167, 11076417, 11212250, 10772292, 11153959, 10461709, 10972541
+          ]
+        }
+      },
+      {
+        "version": "single",
+        "samplesNs": {
+          "pending": [
+            7378583, 6983625, 6501458, 6401708, 6236916, 7618250, 6119542, 6582000, 6015125, 6746708, 6016166, 6633333,
+            6597292, 6313459, 6963958, 6221666, 6528500, 6232084, 6855542, 7455000, 6478458, 6235333, 6134583, 7530417,
+            6178500, 6807833, 6126875, 6571667, 6628542, 6317584, 6727667, 6269042, 7282584, 6456084, 7160667, 6192250
+          ],
+          "final": [
+            6241542, 7015792, 7111416, 6872000, 6353042, 6407500, 7049875, 6473458, 6549666, 6445250, 7305542, 6610959,
+            6638875, 6967500, 6706458, 6250666, 6658667, 7857958, 6481791, 6707792, 7386125, 6550125, 6410792, 6531625,
+            7522709, 6387791, 6895541, 6477792, 7369833, 6480667, 6788125, 6280833, 14108333, 6721459, 6828708, 7983000
+          ],
+          "lookup": [
+            11294875, 10293125, 10711375, 10587916, 11871209, 10953167, 10156167, 10427042, 11448750, 11447625, 10379083, 12140334,
+            11294500, 11776458, 11085167, 11538042, 11006208, 10416041, 10300125, 10910000, 11164375, 10690750, 11902209, 10227250,
+            10547459, 11060125, 11645833, 11440833, 10243125, 11555000, 11060292, 11331208, 11803375, 11576875, 10201500, 10705292
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "pending": [
+            6951125, 6616750, 6811417, 7132500, 8057958, 6716500, 7744959, 6899542, 7321875, 6645083, 7691750, 6756959,
+            6866667, 13054833, 7693208, 6662875, 6576917, 6832834, 7423167, 7467250, 7559042, 7170333, 6752042, 6743083,
+            7745041, 7444416, 7105750, 6430000, 6461334, 7494708, 6737542, 6892667, 6700250, 7275500, 6444083, 7691291
+          ],
+          "final": [
+            6974458, 7450541, 7184125, 6898833, 7815459, 7051459, 6763750, 6803875, 7449292, 7116584, 6765208, 7414584,
+            6893958, 6861708, 6872875, 7158042, 6859667, 8251958, 6666583, 6797416, 6654042, 7323459, 7037709, 7494625,
+            6716125, 7498916, 7435292, 7605417, 6994042, 6940459, 6788417, 7267625, 7565666, 7027958, 6820917, 6686875
+          ],
+          "lookup": [
+            10677250, 11593042, 11601958, 11614250, 10779417, 11912750, 11599833, 11549375, 10273791, 11389667, 10515541, 12607708,
+            11568458, 21414750, 12323000, 10818625, 10697750, 11302000, 11109708, 10592042, 10566042, 10318417, 11300083, 10738417,
+            10650875, 10619875, 10146750, 10566375, 11459542, 12382125, 11041458, 10538959, 11468584, 11539958, 11885792, 11353667
+          ]
+        }
+      },
+      {
+        "version": "single",
+        "samplesNs": {
+          "pending": [
+            7000750, 7321000, 6343916, 6094375, 6429292, 7342166, 7238792, 6462333, 6403292, 6344500, 6967708, 6120541,
+            6380500, 6243834, 7194291, 6409375, 6259166, 6416875, 7305916, 7676375, 6985000, 6358958, 6366292, 7163542,
+            6563042, 6232000, 6759041, 7033792, 6590709, 6035584, 6330583, 6851875, 6795458, 6514000, 7051667, 6493291
+          ],
+          "final": [
+            6310000, 6465583, 6999916, 6561417, 6705500, 6585708, 7884875, 6398583, 7287500, 6304000, 8131167, 6839584,
+            6461334, 6444208, 6491833, 6940667, 6242417, 8184375, 6319958, 6668083, 7281625, 6471042, 6433667, 6721833,
+            7249583, 6406958, 9280917, 6778083, 7349542, 6546750, 6476833, 6549125, 6353375, 6435208, 6516708, 7425042
+          ],
+          "lookup": [
+            10473500, 10468875, 10612125, 10622083, 11692250, 11051750, 10544792, 10386208, 11606166, 11434792, 10858167, 11848250,
+            11490750, 12811416, 10490625, 11366000, 10988834, 10964209, 10819292, 10559625, 11976208, 10882459, 11606250, 10752625,
+            10507750, 10491875, 14781083, 13992166, 10716959, 11088875, 11337750, 11596250, 11175458, 11330750, 10388416, 11640916
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "pending": [
+            7275667, 7030125, 6541084, 6829500, 8130208, 6490792, 7109125, 6865792, 7424667, 7014500, 6690333, 6671458,
+            7431500, 7244917, 8086917, 6783709, 6623500, 6745625, 7394708, 7804667, 6761042, 6470250, 6576208, 8160584,
+            7435375, 6714375, 7020334, 7786583, 6480625, 7485792, 6891208, 6970833, 6729417, 7482125, 6956166, 6806208
+          ],
+          "final": [
+            7147334, 6786333, 6618542, 6745083, 6856625, 7826542, 6697958, 7204459, 6944542, 6675333, 6704791, 8014083,
+            7182166, 7011666, 6865333, 7230042, 6984375, 6898584, 6909250, 6948167, 7751000, 10946625, 6688791, 7050583,
+            7316833, 7520041, 7859709, 6744667, 6675083, 7263500, 7817041, 8193791, 7481000, 7178166, 7089250, 6657166
+          ],
+          "lookup": [
+            11878084, 12007458, 10453625, 11911583, 10651000, 12127917, 11556459, 11695166, 10706375, 10439292, 11274833, 11209334,
+            11540875, 11047000, 10830000, 10437208, 11821750, 10484875, 10650291, 10993792, 10407042, 10563375, 12035458, 10911375,
+            11411375, 10339416, 10564375, 11833542, 11996208, 10471083, 10914792, 10664542, 11498167, 10624042, 10816208, 10983208
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "pending": [
+            6758458, 6871542, 6705625, 6923875, 7340416, 6836750, 6885209, 6604083, 7419958, 25176333, 20864000, 8812917,
+            6817583, 6725875, 8062042, 10590542, 16188250, 22510334, 7640417, 7736250, 7593334, 7066208, 7077000, 6526834,
+            7699416, 7141666, 6498167, 6883250, 6547750, 7295667, 6797917, 6620500, 6980125, 7253708, 6709000, 7313916
+          ],
+          "final": [
+            6928167, 7034375, 8371875, 6758750, 8603875, 8364208, 6956208, 7525958, 6787125, 6831250, 18901250, 9002417,
+            6786208, 6766834, 7041209, 7554000, 6866916, 8052666, 7327709, 7269541, 7178458, 7756708, 6706459, 6870708,
+            7215541, 7705541, 7859042, 8078708, 7001125, 6902666, 6643250, 7553708, 7734958, 7144125, 7069792, 7190209
+          ],
+          "lookup": [
+            11394709, 11591417, 12532209, 12158209, 10953125, 12164875, 12140208, 12209625, 10736667, 11875416, 40939208, 19411875,
+            12692750, 12382916, 11772000, 11122291, 11614791, 12241500, 11611958, 11445125, 10635042, 10624459, 12397583, 10391667,
+            10576750, 10782958, 10289625, 10722125, 11964000, 10512458, 10823417, 10538625, 11000709, 10950375, 11639333, 10666958
+          ]
+        }
+      },
+      {
+        "version": "single",
+        "samplesNs": {
+          "pending": [
+            6221584, 6203417, 7774625, 6419583, 6009750, 6665583, 7757875, 7838000, 6339833, 6599042, 6657834, 7553375,
+            6483084, 6443459, 6172458, 6098459, 6256917, 6641875, 6383667, 6444917, 7245334, 6428250, 6494875, 6305958,
+            7591000, 7194625, 6470750, 6639375, 6660750, 7281084, 6449917, 7288958, 6497375, 7255042, 6416250, 6398375
+          ],
+          "final": [
+            6421958, 6269583, 6479750, 6444459, 6597250, 7438292, 6289500, 6673333, 7228625, 6640959, 6539667, 6484000,
+            7036666, 6755875, 6675167, 6429500, 7801500, 6667625, 6474208, 6550125, 6690792, 6607084, 6461500, 7639334,
+            7221125, 6913667, 8561208, 6505042, 6651417, 6907291, 7782542, 6998125, 6821417, 6472958, 7074167, 6457125
+          ],
+          "lookup": [
+            11473625, 12241625, 10637625, 12097375, 10353750, 11483333, 10622541, 10431750, 10809458, 10826834, 11711459, 10403500,
+            10535000, 11048292, 11421375, 11465500, 10614125, 12896875, 11449250, 11650292, 10398542, 12063750, 10701084, 11412125,
+            10919250, 10668000, 11325959, 11079917, 11511208, 10527875, 10704542, 10418042, 11400084, 11259834, 10995500, 10947875
+          ]
+        }
+      }
+    ],
+    "columns": ["n","p50Ns","p95Ns","meanNs","varianceNs2","minNs","maxNs"],
+    "stats": {
+      "fixed": {
+        "pending": [144,6899542,8812917,7551292,6492174714433,6400417,25176333],
+        "final": [144,7041209,8193791,7277801,1276333594564,6556792,18901250],
+        "lookup": [144,11013042,12397583,11498748,7683919466122,10146750,40939208]
+      },
+      "single": {
+        "pending": [144,6492958,7554458,6646403,204627016378,6009750,7838000],
+        "final": [144,6607084,7857958,6831517,630429284759,6146708,14108333],
+        "lookup": [144,10972541,12063750,11066232,455269260943,10156167,14781083]
+      }
+    },
+    "decision": {
+      "criteria": {
+        "median": "pending and final p50 each at least 5 percent lower in both mirrored halves",
+        "tail": "pooled p95 regression at most 5 percent per mode",
+        "lookup": "lookup pooled p50 regression at most 5 percent",
+        "safety": "identical state, receipts, admission, expiry, stale/authority/conflict and release checks"
+      },
+      "stats": {
+        "fixed": {
+          "pending": {
+            "all": [144,6899542,8812917,7551292,6492174714433,6400417,25176333],
+            "forward": [72,6862375,7786334,7180489,1306162901718,6400417,13768333],
+            "reverse": [72,6980125,16188250,7922095,11490762825013,6470250,25176333]
+          },
+          "final": {
+            "all": [144,7041209,8193791,7277801,1276333594564,6556792,18901250],
+            "forward": [72,6994042,7903625,7099685,170186190174,6556792,8251958],
+            "reverse": [72,7089250,8603875,7455917,2336113469651,6618542,18901250]
+          },
+          "lookup": {
+            "all": [144,11013042,12397583,11498748,7683919466122,10146750,40939208],
+            "forward": [72,10942416,12382125,11230023,1817874305888,10146750,21414750],
+            "reverse": [72,11047000,12532209,11767473,13511728299269,10289625,40939208]
+          }
+        },
+        "single": {
+          "pending": {
+            "all": [144,6492958,7554458,6646403,204627016378,6009750,7838000],
+            "forward": [72,6488708,7530417,6603042,184789175381,6015125,7618250],
+            "reverse": [72,6493291,7676375,6689765,223533490528,6009750,7838000]
+          },
+          "final": {
+            "all": [144,6607084,7857958,6831517,630429284759,6146708,14108333],
+            "forward": [72,6570208,7536584,6827398,932956694140,6146708,14108333],
+            "reverse": [72,6607084,8131167,6835637,336746742366,6242417,9280917]
+          },
+          "lookup": {
+            "all": [144,10972541,12063750,11066232,455269260943,10156167,14781083],
+            "forward": [72,10910000,11871209,10939926,256840791617,10156167,12140334],
+            "reverse": [72,10995500,12811416,11192537,627754535382,10353750,14781083]
+          }
+        }
+      },
+      "deltaPercent": {
+        "pending": {"p50":-5.89,"p95":-14.28,"first":-5.45,"second":-6.97},
+        "final": {"p50":-6.17,"p95":-4.1,"first":-6.06,"second":-6.8},
+        "lookup": {"p50":-0.37,"p95":-2.69,"first":-0.3,"second":-0.47}
+      },
+      "adopt": true,
+      "label": "Paired decision on the source candidate. Fresh confirmation on committed code used reversed starting order."
+    }
+  },
+  "cpuProfile": {
+    "samples": 14072,
+    "topFrames": [
+      ["result.js:93 EngineFault",4739],
+      ["declarations.js:29 visit",1313],
+      ["result.js:38 issue",613],
+      ["composition/tables.js:138 visit",574],
+      ["declarations.js:102 freeze",419],
+      ["composition/simulation.js:1828 transaction",388],
+      [":0 (garbage collector)",382],
+      ["schemas.js:1723 inst._zod.parse",272],
+      ["result.js:29 readIssue",248],
+      ["composition/simulation.js:2115 interrupted",246],
+      ["composition/simulation.js:1699 stage",230],
+      ["memoizer.js:231 wrapped",226],
+      ["schemas.js:97 inst._zod.run",223],
+      [":3 (anonymous)",215],
+      ["composition/reason.js:25 explain",207]
+    ],
+    "topFiles": [
+      ["result.js",5660],
+      ["declarations.js",1868],
+      ["composition/simulation.js",1649],
+      ["schemas.js",1420],
+      ["",883],
+      ["composition/tables.js",592],
+      ["memoizer.js",289],
+      ["composition/reason.js",207],
+      ["hosting/play.js",173],
+      ["js_transferable",152],
+      ["command-bench.mjs",86],
+      ["utils",83],
+      ["composition/plan.js",78],
+      ["worlds/instance.js",69],
+      ["domains/execution.js",67]
+    ]
+  },
+  "unpairedFixed": {
+    "mixed": {
+      "samplesNs": {
+        "direct": [
+          58208, 129375, 75958, 70250, 68250, 50250, 71750, 59416, 33417, 30417, 32333, 32000,
+          33833, 34125, 59000, 30750, 51250, 59000, 1802208, 48250, 43417, 47791, 56417, 48750,
+          29375, 25083, 30000, 29458, 28208, 27917, 27709, 27250
+        ],
+        "hostPost": [
+          113041, 70000, 52125, 70375, 49541, 59041, 329542, 84625, 56875, 50709, 43959, 52750,
+          54125, 65416, 52083, 50292, 49292, 64416, 64417, 46292, 47125, 52334, 125416, 46708,
+          49416, 48708, 43917, 74750, 53584, 49875, 56334, 50417
+        ],
+        "submit": [
+          87833, 72083, 84166, 98625, 59792, 94208, 88333, 90000, 74041, 65250, 61250, 57334,
+          70750, 62625, 59667, 55125, 65167, 71958, 74625, 58375, 64417, 66375, 78917, 63500,
+          70250, 53583, 56750, 51625, 60167, 72875, 97000, 56583
+        ],
+        "watch": [
+          135875, 229042, 160916, 122667, 98875, 137250, 180584, 148958, 136708, 130750, 126500, 125625,
+          139625, 126166, 121208, 114375, 102209, 109167, 139667, 151625, 108291, 258041, 278333, 103000,
+          110791, 111625, 118625, 319667, 114750, 123708, 120292, 116542
+        ],
+        "roll": [
+          49062041, 46659208, 43520834, 56357459, 49790541, 44453875, 45721708, 41977334, 46223875, 43697583, 46482250, 54060917,
+          47732791, 80905500, 47378625, 48464666, 59765500, 57605209, 52322750, 43190917, 40552208, 47168834, 87307834, 58368917,
+          59889875, 39652917, 43985875, 59737750, 45297250, 40453083, 51625208, 42514208
+        ],
+        "pending": [
+          47029416, 51432375, 44772500, 50762708, 120162083, 48035875, 45674542, 48453375, 48415125, 44070708, 48080292, 55487916,
+          100371958, 62029500, 55152417, 56319500, 74549458, 57235000, 41271083, 46295666, 51614292, 54961791, 102120584, 49269334,
+          44050084, 47826417, 44825958, 48764125, 47078209, 44912708, 45716042, 46746666
+        ],
+        "final": [
+          45914458, 51142500, 48636083, 53455000, 55382417, 47183042, 49603084, 52460584, 55930709, 47410333, 45254083, 46364292,
+          58934958, 143854334, 50408500, 47177792, 68526792, 61147625, 44099666, 45630417, 51804625, 47120500, 59926083, 45054666,
+          42055167, 47318417, 45514167, 65458375, 46081000, 49706459, 45981375, 46649000
+        ],
+        "lookup": [
+          45464125, 55803542, 46766417, 53060958, 51282917, 46283875, 46052750, 66774542, 48270375, 64606291, 45924875, 44656709,
+          59103084, 206409166, 63726792, 48223333, 52948417, 65291042, 46697750, 46448208, 44731333, 53812042, 91442833, 68565750,
+          46956958, 52483875, 44423667, 66835375, 48219667, 50149666, 43228958, 59113625
+        ]
+      }
+    },
+    "final": {
+      "samplesNs": {
+        "final": [
+          43070416, 44107667, 42139125, 40565209, 44328041, 44321958, 41714041, 42085333, 43586000, 44689834, 43513875, 45059125,
+          44688750, 42265750, 45842875, 46891334, 47957625, 44752875, 45000792, 43699958, 44731500, 44253084, 42097459, 44927666,
+          46956083, 42247500, 44968250, 43970833, 44008917, 43275958, 45736542, 45535500, 42043542, 43539792, 45343375, 42994209,
+          44707042, 44488167, 43402583, 43550208, 44561417, 41894000, 48744458, 50218458, 49732666, 146743375, 110006958, 44319625,
+          42742084, 43779417, 44159875, 42656375, 44923500, 45714958, 41564750, 43222459, 43245708, 41191625, 42516500, 42783834,
+          41128708, 42427667, 42771000, 41155125, 42728709, 43422375, 44836166, 43442375, 44324042, 43070375, 43824625, 43728125,
+          45375667, 44057834, 44687459, 43258958, 43063167, 45904084, 81102791, 45826959, 76987166, 43797083, 42270125, 44405042,
+          44869916, 40937500, 45536000, 44242417, 41477084, 42526917, 46274666, 43524625, 45436084, 43348292, 42405209, 43002375
+        ]
+      }
+    },
+    "observed": {
+      "samplesNs": {
+        "final": [
+          40843833, 41972750, 41094750, 40988583, 45474541, 46220417, 42362125, 43742584, 44632166, 44347625, 43249458, 42916250,
+          44546958, 43493875, 44818750, 46155750, 42375500, 43476959, 43228333, 43487084, 45748375, 44780958, 43564459, 43848791,
+          46748083, 43504583, 60990375, 48048375, 45990958, 47637083, 46913292, 46918375, 44338083, 45330459, 43699958, 43978625,
+          43811791, 45649542, 41766625, 44844417, 42747041, 43344667, 44463292, 44014125, 42738541, 45561541, 45899125, 42460416,
+          44980375, 44149084, 44678833, 44880083, 46393750, 45934833, 43142708, 43572959, 45439667, 45080792, 45858541, 46035500,
+          49875541, 44358333, 48323500, 42682000, 45196750, 45844959, 44531292, 43218458, 43012250, 42210708, 43194459, 43165000,
+          42803958, 43914875, 44342375, 43683750, 42223916, 43432667, 44189667, 48055291, 46787000, 46425083, 43356750, 45210083,
+          44960125, 46781917, 46708625, 44640375, 44973291, 46059250, 44612667, 44067250, 46193250, 46613583, 41850209, 43666833
+        ]
+      },
+      "gcOverlapNs": [
+        0, 1724416, 1225750, 0, 1239250, 1772625, 0, 1236917, 1215625, 1394292, 0, 1149542,
+        1326208, 0, 1193959, 1260875, 0, 1183708, 1181000, 0, 1244041, 1488500, 0, 1227375,
+        1165125, 0, 1341042, 1373916, 0, 0, 1501167, 1340125, 0, 1170084, 1222542, 0,
+        1348625, 1248250, 0, 1265000, 1189208, 0, 1305250, 1397125, 0, 1431958, 1341625, 0,
+        1534375, 1548417, 0, 1238875, 1293417, 1183500, 0, 1331167, 1258375, 0, 1251125, 1288000,
+        0, 1264000, 1482917, 0, 1287792, 1245334, 0, 1278792, 1167708, 0, 1179084, 1177917,
+        0, 1061250, 1185167, 1113458, 0, 1170667, 1365875, 0, 1139250, 1524167, 0, 1221083,
+        1319708, 0, 1165625, 1234541, 0, 1251416, 1270666, 0, 1216708, 1336417, 0, 1264583
+      ]
+    },
+    "retry": {
+      "samplesNs": {
+        "pending": [
+          6563916, 6514750, 6741250, 7695875, 7552500, 6520000, 6610334, 6546084, 7445917, 7222709, 6507458, 6631125,
+          7435583, 7778292, 7798792, 7339584, 6633083, 7014625, 7287959, 7739292, 6769375, 6932833, 7114208, 7832333,
+          8193625, 6795250, 6887250, 7291709, 6727208, 7541375, 6613875, 6519208, 6774500, 8839416, 6714250, 6569209
+        ],
+        "final": [
+          6693875, 7121209, 6953750, 6777750, 7175292, 7664542, 7052584, 6748750, 6553041, 6748166, 6678375, 7562750,
+          6848750, 7062750, 6626084, 7498250, 6906708, 7769083, 7334917, 6891791, 7635708, 7555167, 6894708, 7983500,
+          6987750, 7323000, 7723875, 6709041, 6943958, 6952000, 8104708, 8055750, 7706791, 7305833, 7431542, 7495500
+        ],
+        "lookup": [
+          11865209, 11426416, 10436792, 11948208, 10488583, 11664875, 11668458, 11596000, 10493875, 10673333, 10811875, 10449000,
+          12327958, 10945500, 11109250, 10776167, 11348792, 10740750, 10532708, 10758917, 10696458, 10703958, 11584792, 10633667,
+          10698375, 11335042, 11673708, 10445250, 11602458, 10417167, 10321166, 10717209, 11111000, 11715375, 10955875, 10466041
+        ]
+      }
+    },
+    "profile": {
+      "samplesNs": {
+        "direct": [
+          58541, 87583, 77250, 87875, 70125, 50958, 86250, 55833, 48041, 28875, 33083, 36333,
+          33541, 34666, 32209, 40375, 55250, 76167, 53417, 49208, 49625, 214833, 47667, 50084,
+          30375, 25208, 30250, 32625, 28833, 46333, 28250, 29250
+        ],
+        "hostPost": [
+          61958, 84167, 56083, 1191375, 49292, 54541, 2914125, 3886667, 54167, 63192083, 91000, 92708,
+          53375, 58291, 49917, 73750, 1394291, 81459, 50458, 52542, 48000, 68291, 53833, 49041,
+          47416, 51542, 45750, 50084, 51250, 53042, 48375, 47541
+        ],
+        "submit": [
+          71375, 101084, 75584, 80250, 85667, 90500, 5467250, 1439250, 69125, 107750, 64291, 3090792,
+          65042, 94042, 60959, 59000, 86791, 65583, 68667, 75875, 61584, 76833, 59458, 64750,
+          53334, 89083, 54750, 69708, 87708, 61166, 69667, 54917
+        ],
+        "watch": [
+          241500, 137750, 138333, 134792, 130125, 105834, 186666, 256917, 125167, 1455666, 127958, 153625,
+          115250, 136041, 128041, 118917, 108708, 133000, 104083, 115375, 104375, 105917, 100792, 104625,
+          112208, 123042, 113583, 181791, 161000, 138959, 128750, 110458
+        ],
+        "roll": [
+          273728792, 181085458, 172096291, 154330750, 148026792, 123222583, 116612666, 171234584, 80093000, 150242458, 161616041, 90168750,
+          73425500, 109067292, 129182583, 113896875, 255443291, 140660375, 80216209, 134258458, 199291792, 97171458, 156259875, 143697875,
+          98670542, 154334292, 203941000, 91884666, 146544875, 100627209, 134212167, 117655375
+        ],
+        "pending": [
+          306915958, 338585500, 169085583, 160796166, 190797583, 147603209, 121172125, 113875125, 92992291, 105977834, 206019250, 89033292,
+          107474292, 211191417, 333119500, 173560458, 161708791, 177383709, 103152875, 65590083, 53139708, 207972625, 96489583, 162373958,
+          539129125, 104605000, 246302833, 138365625, 100769042, 174364250, 88619125, 155963042
+        ],
+        "final": [
+          155765208, 236646375, 170090250, 134069041, 128167459, 115426125, 92243125, 141254458, 224533333, 112979958, 300029000, 194997083,
+          114910125, 185601500, 233001042, 227633375, 138196542, 199324666, 94836667, 63795708, 137384666, 88663458, 57465291, 116850833,
+          185937875, 97603542, 132512500, 102833792, 136517834, 164218292, 199496250, 106743958
+        ],
+        "lookup": [
+          184800791, 173331583, 114221291, 149993958, 176464291, 181534125, 183151500, 160314291, 102359042, 98848000, 217043458, 126717917,
+          341669916, 107528875, 212070833, 97541750, 219044625, 111115541, 162535459, 174459583, 135714000, 127984042, 196786125, 132556958,
+          92028917, 172790042, 139425334, 197167209, 113087709, 88444917, 164172125, 96142209
+        ]
+      }
+    }
+  },
+  "broadTime": {
+    "setup": {
+      "machine": {"cpu":"Apple M1 Max","arch":"arm64","os":"25.2.0","node":"v24.18.0","v8":"13.6.233.17-node.50"},
+      "seed": 71,
+      "hz": 120,
+      "steps": 64,
+      "history": 64,
+      "capacity": 64,
+      "batch": 8,
+      "cases": [
+        {"id":"direct","direct":true,"orders":0},
+        {"id":"hostPost","orders":0},
+        {"id":"submit","orders":2},
+        {"id":"watch","orders":2,"watch":true},
+        {"id":"roll","orders":512},
+        {"id":"pending","orders":512,"retry":"pending"},
+        {"id":"final","orders":512,"retry":"final"},
+        {"id":"lookup","orders":512,"retry":"lookup"}
+      ],
+      "warmup": 16,
+      "repeats": 32,
+      "failures": 0
+    },
+    "runs": [
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "direct": [
+            55125, 75167, 87125, 71000, 65500, 46875, 65667, 52875, 29584, 24833, 27958, 33584,
+            31208, 38959, 31875, 30458, 50791, 51625, 53291, 47167, 44833, 56584, 47750, 129875,
+            28750, 24250, 65083, 30375, 29416, 28208, 30000, 28375
+          ],
+          "hostPost": [
+            54334, 66708, 54125, 47625, 45167, 45584, 65625, 113917, 48083, 51584, 40042, 49583,
+            50542, 87167, 65542, 46750, 45125, 74708, 48291, 146042, 42833, 44625, 66042, 66875,
+            47458, 110250, 51709, 67875, 67416, 47542, 47750, 57542
+          ],
+          "submit": [
+            62792, 63500, 66208, 68959, 54750, 70958, 57792, 76541, 65959, 53417, 63417, 63792,
+            56666, 87959, 55500, 49584, 55375, 53541, 66791, 68625, 52250, 73875, 76542, 81708,
+            55667, 48458, 68125, 56250, 76250, 60709, 55333, 73625
+          ],
+          "watch": [
+            107917, 130750, 111000, 153167, 97833, 109958, 140792, 143542, 119333, 124083, 141917, 184833,
+            118458, 122875, 109833, 108584, 104959, 96125, 121666, 169125, 152667, 225041, 104750, 400958,
+            123333, 117125, 129417, 125459, 180583, 124584, 114125, 140416
+          ],
+          "roll": [
+            41310000, 41483250, 42414209, 42561708, 80051375, 41654750, 39352250, 40762583, 39163500, 42562667, 44334750, 40997583,
+            43733416, 42152875, 39771083, 40730250, 38427667, 40062042, 364531959, 47695542, 44529209, 41567375, 48754959, 44667167,
+            41045333, 44203083, 41699584, 51117292, 54819750, 52543291, 41188208, 40440500
+          ],
+          "pending": [
+            46459500, 51598958, 43625625, 43776500, 45753458, 43815792, 43864708, 47294083, 42849875, 41570084, 44860041, 54055042,
+            44361167, 43687292, 43936084, 40957750, 40503042, 41460333, 65478750, 55006459, 48033292, 44032292, 51685167, 46386459,
+            46796334, 50145000, 42358667, 49051208, 46430792, 42792708, 41266792, 42946375
+          ],
+          "final": [
+            44404667, 42608459, 45758000, 45175792, 44366916, 44086167, 46647792, 44206167, 43961042, 44261958, 40976125, 45469000,
+            47102125, 41972708, 40713750, 39340583, 40905459, 80958584, 50266125, 57863917, 47559250, 41937625, 45266417, 48407917,
+            49904958, 47622375, 42506584, 64231250, 51958708, 44169583, 44064792, 43621791
+          ],
+          "lookup": [
+            42767875, 45445291, 47602750, 49394292, 43181500, 42371000, 43330417, 46041875, 43809708, 43051875, 44224375, 46922292,
+            45749708, 46238542, 44715917, 40113083, 43174666, 103421958, 51745625, 53083875, 47115917, 43626458, 46826917, 84113541,
+            77870792, 48627500, 43878167, 55811375, 52203375, 43512875, 46553541, 43292792
+          ]
+        }
+      },
+      {
+        "version": "final",
+        "samplesNs": {
+          "direct": [
+            53041, 78334, 70167, 57250, 85750, 50041, 78458, 50959, 29000, 25125, 29917, 31750,
+            28500, 28708, 31209, 52750, 44500, 41708, 48209, 43042, 42958, 41625, 46292, 43250,
+            146625, 45500, 30000, 27208, 26250, 24209, 30083, 24959
+          ],
+          "hostPost": [
+            71541, 101459, 51750, 50375, 50708, 63458, 71375, 63833, 56916, 53667, 53708, 47875,
+            48875, 52042, 54458, 327750, 43333, 61833, 54833, 43250, 43000, 80084, 45584, 43875,
+            84750, 50208, 57333, 44875, 53750, 43375, 47417, 43000
+          ],
+          "submit": [
+            84917, 69000, 68208, 70250, 63333, 105209, 67667, 75125, 65917, 64542, 51375, 49875,
+            48958, 63583, 66042, 51542, 55459, 61834, 59334, 52959, 53750, 56459, 60333, 56208,
+            55334, 52667, 52042, 48209, 65375, 46083, 80792, 45917
+          ],
+          "watch": [
+            127917, 130208, 164542, 120666, 134333, 126625, 214875, 142666, 130458, 120458, 107000, 108542,
+            94958, 127833, 135250, 107208, 97541, 96916, 101625, 116042, 94750, 157750, 103417, 96083,
+            122709, 114708, 111000, 111583, 97500, 107500, 110125, 101375
+          ],
+          "roll": [
+            43774417, 41602375, 42067458, 43832709, 41933375, 41086833, 44094542, 43224416, 39443042, 42505125, 39857334, 42112708,
+            40610000, 43601458, 41816000, 41094583, 38949458, 39351083, 37153750, 36416833, 39135084, 43104667, 41420625, 39231541,
+            40032125, 38904125, 35403417, 38361417, 39899708, 37262791, 38981500, 37660333
+          ],
+          "pending": [
+            43073542, 45665833, 47078542, 48599167, 42623542, 45021250, 46491583, 48010250, 44858166, 44466750, 41651583, 42304542,
+            51562042, 45545625, 45156125, 44566167, 41880458, 38989875, 41672833, 41028125, 41857041, 42438083, 38822958, 41191958,
+            39386208, 41452167, 41166750, 39648709, 40865750, 39065958, 39037459, 39518791
+          ],
+          "final": [
+            44114792, 46806625, 50633750, 43258042, 44319500, 51568500, 47680167, 45600625, 42025333, 46669500, 48371667, 43515875,
+            44585083, 49720125, 47628541, 48173042, 40173334, 39648458, 40033708, 38205500, 38417333, 38812000, 41469084, 41682209,
+            39089958, 38867291, 42179958, 42868458, 40521250, 41934417, 40378834, 40081583
+          ],
+          "lookup": [
+            48616000, 48635583, 43131250, 46083208, 43354750, 52075084, 48111291, 46340375, 46767333, 42932459, 51904542, 44089042,
+            43043292, 46606333, 52103416, 40885916, 41953167, 44365584, 42919792, 42088750, 41560417, 43244416, 42718917, 44273250,
+            40544250, 43283166, 40526625, 41666959, 42782458, 43097833, 39643666, 40921458
+          ]
+        }
+      },
+      {
+        "version": "final",
+        "samplesNs": {
+          "direct": [
+            55458, 75291, 73875, 148375, 75334, 61250, 67875, 54958, 30625, 26167, 27125, 30000,
+            34500, 50167, 29541, 30750, 46125, 42833, 47750, 41959, 43417, 44958, 45917, 46209,
+            29250, 53458, 31125, 28459, 25584, 27666, 27625, 27541
+          ],
+          "hostPost": [
+            53167, 91042, 50417, 284500, 47959, 82458, 76125, 90167, 48416, 44416, 39084, 49958,
+            149458, 155792, 47834, 58833, 45708, 65042, 43292, 42125, 43167, 66791, 45541, 55834,
+            49417, 58792, 45375, 47542, 45166, 48791, 52583, 48291
+          ],
+          "submit": [
+            63334, 74625, 94167, 162958, 60084, 112500, 60750, 120125, 65125, 46417, 55375, 66125,
+            92459, 86333, 53042, 50292, 60000, 181750, 54334, 50458, 49875, 69334, 54375, 58333,
+            71542, 2764833, 49208, 50167, 46250, 51209, 72291, 59875
+          ],
+          "watch": [
+            106958, 135542, 121250, 129833, 106542, 134042, 125917, 242875, 119291, 105417, 111167, 182334,
+            177167, 124542, 111375, 110416, 104250, 122291, 96709, 106833, 95000, 124417, 102791, 96000,
+            122334, 102541, 108000, 114292, 98250, 110000, 109208, 112791
+          ],
+          "roll": [
+            42561333, 50602083, 48799667, 45649291, 212567958, 46200209, 43889667, 54849042, 48590209, 40617167, 41304250, 95817250,
+            69398667, 59096667, 47466625, 39988292, 45626917, 44580250, 36801458, 38143875, 38017542, 42746958, 40940833, 38780958,
+            38898250, 35308792, 37245042, 39024375, 41463000, 42749250, 40226042, 38129167
+          ],
+          "pending": [
+            52589417, 54009917, 51030833, 51887917, 62090167, 42632750, 45662792, 44887458, 49638125, 47173750, 40563500, 43539292,
+            70894667, 51345417, 43189750, 46336917, 47944917, 42002291, 40363167, 40035458, 41873417, 42471542, 43260708, 39033833,
+            38180542, 39861916, 43841375, 38397500, 50250041, 42065792, 39959458, 37740042
+          ],
+          "final": [
+            46216250, 52605667, 45581000, 49242083, 42304042, 42248375, 47097709, 47510834, 41525166, 44288875, 43741959, 42091542,
+            131902417, 61646959, 41983875, 42700291, 59441792, 45326833, 42801292, 39938500, 42455375, 41294000, 43430125, 42432083,
+            37088250, 38233167, 42510791, 43281583, 39027209, 48891458, 40944667, 38756708
+          ],
+          "lookup": [
+            51401417, 51712250, 49574834, 149543208, 44770875, 47682750, 47203916, 46392916, 45323041, 45242792, 43429500, 45152458,
+            57829375, 72095708, 44274292, 56568417, 60928375, 43995750, 42005417, 39009000, 43641375, 49753375, 56187167, 43292459,
+            42265458, 41215584, 43039167, 43320709, 47627625, 47257292, 39569625, 42196000
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "direct": [
+            62875, 84000, 75125, 61833, 67000, 47459, 169125, 53834, 29625, 26709, 26792, 31792,
+            31125, 28667, 28083, 27417, 43208, 44416, 47291, 43792, 45292, 50958, 76000, 47167,
+            26625, 24083, 30042, 29250, 26583, 26125, 26166, 36208
+          ],
+          "hostPost": [
+            60541, 125375, 52458, 48667, 48083, 48333, 87125, 66667, 48375, 43417, 38416, 64250,
+            59792, 49292, 48292, 54166, 47000, 103875, 50041, 42958, 57625, 49167, 62250, 54291,
+            48292, 1588959, 60458, 132792, 62250, 50250, 45959, 87833
+          ],
+          "submit": [
+            86542, 85208, 72042, 1247416, 68292, 75917, 73584, 73584, 69666, 49625, 121333, 78334,
+            181875, 70458, 91084, 100333, 56042, 57875, 54291, 53833, 67416, 74291, 78083, 65458,
+            69917, 317583, 92500, 1552750, 115750, 78042, 51541, 49167
+          ],
+          "watch": [
+            330958, 167917, 121958, 133083, 103750, 102959, 121000, 134333, 117458, 114208, 204750, 137125,
+            122625, 196083, 111708, 112875, 107584, 97250, 98042, 108833, 98416, 137500, 109917, 103458,
+            119917, 109083, 117541, 109166, 97542, 116500, 109500, 108125
+          ],
+          "roll": [
+            49562209, 44951625, 43966625, 46995167, 45948917, 48086291, 53736500, 47758875, 43595084, 43692792, 46014709, 62865750,
+            51535500, 44086500, 46562625, 37053292, 41837959, 42045917, 39551375, 39779250, 43516041, 47173500, 39779542, 39245709,
+            39500583, 42427750, 172104292, 37986417, 50098416, 41108083, 39752625, 40670250
+          ],
+          "pending": [
+            49185750, 46637583, 42562291, 45230792, 43789375, 45639666, 49146708, 45927959, 44790709, 45206833, 50723875, 60037625,
+            49933459, 51243292, 43966334, 41925875, 40527458, 39704083, 43337916, 41917791, 41056167, 48248417, 39242041, 45060750,
+            42661250, 49256250, 62875083, 39226459, 44926916, 38296375, 41793834, 44448416
+          ],
+          "final": [
+            45810334, 48539916, 43128209, 45773167, 42414542, 47186875, 48456583, 45600583, 46241500, 45032709, 71999459, 97195875,
+            204535834, 51975792, 47806292, 41307917, 39020833, 44283625, 42158959, 38998084, 43462958, 43970791, 43968917, 45038333,
+            41915125, 41010375, 48514542, 43563791, 44453584, 42010458, 45022375, 41849292
+          ],
+          "lookup": [
+            45966125, 51763750, 45637500, 48712542, 45850416, 47222208, 79152375, 43567292, 46972750, 48668542, 130958959, 51407041,
+            56222667, 51123292, 50805667, 39749084, 43721750, 45898625, 42854875, 41834916, 44409250, 46338167, 42081375, 43086417,
+            43532709, 39519917, 45892792, 135233417, 42790292, 44176375, 41240000, 50269750
+          ]
+        }
+      },
+      {
+        "version": "final",
+        "samplesNs": {
+          "direct": [
+            56375, 95500, 72583, 60583, 74667, 45708, 106958, 57583, 41625, 25625, 27708, 33250,
+            30417, 30083, 31375, 29667, 42000, 43875, 46417, 47041, 43084, 47792, 43750, 45750,
+            27792, 24750, 32375, 29750, 25917, 26958, 26958, 27250
+          ],
+          "hostPost": [
+            53333, 73208, 50167, 51292, 54125, 99667, 84250, 71375, 55000, 43833, 39166, 56750,
+            46667, 47250, 50166, 48584, 41958, 74709, 42709, 43583, 44250, 44292, 55333, 56375,
+            47666, 57916, 101292, 54041, 44458, 50667, 51333, 50584
+          ],
+          "submit": [
+            64333, 208750, 88250, 64959, 59292, 77666, 78500, 76041, 67291, 49083, 93292, 78958,
+            50541, 51208, 55875, 55625, 112708, 55084, 56917, 53375, 56000, 56167, 105625, 60917,
+            71166, 49125, 67041, 59208, 44708, 58709, 51375, 108292
+          ],
+          "watch": [
+            117000, 142417, 150917, 125917, 104041, 106167, 114750, 145209, 131333, 109000, 160875, 112583,
+            111459, 112084, 116708, 113084, 137500, 95875, 101292, 102042, 95084, 100416, 112209, 101500,
+            121250, 106541, 109791, 120541, 92792, 134125, 120250, 106959
+          ],
+          "roll": [
+            45455917, 46644750, 51373417, 42473708, 45736167, 41493000, 40278667, 41861250, 39795666, 43880375, 42881875, 40132416,
+            39535625, 42342500, 39297416, 38705000, 37854458, 38013000, 41310166, 42402459, 36874709, 40995333, 39917500, 38247875,
+            42341458, 42403917, 35270875, 39561542, 38582250, 37520625, 40140166, 39730792
+          ],
+          "pending": [
+            45466500, 45371708, 54535875, 45019167, 46400208, 45122125, 47575542, 44208666, 42190875, 43719625, 41836583, 43439792,
+            50353625, 44311250, 46585292, 39933958, 40537708, 39370000, 40501541, 41204667, 42064333, 42073292, 38993125, 39689375,
+            44700250, 42850000, 41303208, 39178042, 40703375, 39320958, 40838083, 38411125
+          ],
+          "final": [
+            43808125, 47688708, 54197500, 42937666, 43922708, 47487250, 43576417, 46653666, 41112250, 44597292, 44037292, 41322625,
+            46770959, 43255916, 41510541, 38363916, 40917833, 40901916, 42334708, 40157250, 39546916, 41336042, 39723750, 74209125,
+            40274917, 39517083, 42460250, 42763666, 39329209, 40634291, 39964834, 41325792
+          ],
+          "lookup": [
+            48157125, 51529875, 45287042, 48423125, 46460000, 46615917, 47368083, 46433500, 46524375, 42547416, 44818917, 48882833,
+            45990333, 45032167, 43940834, 39155833, 41032125, 43912958, 40927709, 39218500, 40975708, 43214334, 42274917, 45632459,
+            45188375, 41397125, 42710167, 44970541, 42807375, 43915542, 40653500, 41632333
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "direct": [
+            55583, 92583, 68291, 68417, 70375, 84667, 78125, 52083, 30708, 26625, 26875, 33750,
+            32833, 29542, 28083, 28875, 43458, 42416, 63792, 46708, 64209, 44667, 54625, 46708,
+            29000, 25083, 26584, 32792, 27458, 25750, 27000, 24667
+          ],
+          "hostPost": [
+            60500, 352375, 56959, 145250, 49208, 72000, 93917, 72292, 50750, 47125, 41708, 54709,
+            67000, 59041, 49250, 47667, 43875, 68958, 56084, 57375, 53542, 49083, 47416, 42833,
+            64791, 58333, 41750, 44292, 49667, 47958, 48083, 43500
+          ],
+          "submit": [
+            96792, 79958, 87167, 78291, 65917, 96333, 68417, 80500, 73834, 52791, 62667, 57416,
+            61083, 53291, 50792, 61417, 54000, 53166, 57083, 63791, 62250, 59333, 69584, 51417,
+            51500, 55541, 62834, 53125, 49791, 57375, 49208, 46416
+          ],
+          "watch": [
+            118750, 112583, 115958, 135875, 150500, 122291, 121541, 146917, 127083, 113458, 130583, 114917,
+            119584, 119583, 110042, 1580834, 95750, 98792, 98084, 105291, 95375, 124292, 102959, 93750,
+            111500, 124834, 119459, 120958, 98458, 120333, 103833, 102792
+          ],
+          "roll": [
+            44337083, 46058875, 46481875, 43862417, 44465708, 48587541, 55953667, 49766500, 41698833, 50666875, 71195041, 41749042,
+            50590000, 61881250, 42790458, 37178250, 39657833, 38068791, 36356042, 38958750, 39978250, 39191500, 39613292, 37777833,
+            40296709, 37529000, 39472708, 38384625, 38045083, 37643541, 38809208, 39645833
+          ],
+          "pending": [
+            48989416, 48710750, 45654917, 46625250, 51196959, 49524458, 45306459, 53643500, 49247209, 48225292, 49502875, 43451542,
+            41569833, 42144542, 40945500, 39896750, 63143833, 39137792, 42920167, 41978333, 44358417, 40883209, 39180416, 40411416,
+            47200000, 40626375, 40959500, 39775917, 40909584, 38699458, 41961416, 43225125
+          ],
+          "final": [
+            48929125, 44602083, 46947625, 51485583, 55745708, 47397084, 119547709, 49285500, 48063208, 50691833, 46724750, 43388875,
+            44665958, 46370667, 43014333, 40066667, 38409750, 43443541, 42059667, 40191083, 39842125, 45171917, 40838417, 41161583,
+            38365958, 39053208, 44205625, 46759458, 40835916, 41017791, 41014542, 40927542
+          ],
+          "lookup": [
+            51634834, 55062333, 46671750, 46522334, 47875833, 50350750, 161448958, 50928292, 51610000, 46499500, 53622583, 44636125,
+            55061041, 43571458, 46540958, 39849292, 41412125, 42262458, 41101458, 41412333, 43765417, 45353334, 42658875, 43686459,
+            43636458, 40748000, 40731208, 42046083, 43296208, 44669667, 43293834, 43153583
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "direct": [
+            72375, 79417, 123125, 61125, 68625, 48291, 69916, 50541, 33708, 27750, 33209, 33250,
+            31667, 28959, 29750, 28541, 45125, 45583, 49750, 44875, 54125, 45083, 46209, 53000,
+            28875, 24875, 40791, 29416, 61625, 27333, 26750, 80333
+          ],
+          "hostPost": [
+            66125, 71708, 90458, 48042, 48333, 103500, 135000, 95875, 53667, 60708, 49667, 55083,
+            62667, 58250, 47083, 48250, 48917, 66625, 48083, 50625, 55708, 44583, 46834, 47750,
+            53166, 46250, 51083, 51000, 334625, 48042, 50250, 193917
+          ],
+          "submit": [
+            71250, 69750, 69000, 60834, 60833, 83500, 67667, 82417, 65959, 53917, 58750, 56750,
+            66834, 51333, 52833, 50500, 65959, 59750, 60833, 65416, 75083, 55041, 60125, 63708,
+            77000, 49083, 54792, 51000, 65542, 49458, 98917, 124250
+          ],
+          "watch": [
+            150292, 117083, 114667, 134167, 106041, 109416, 121791, 179875, 119458, 107125, 119250, 121375,
+            115375, 108791, 119709, 108709, 107875, 106333, 281333, 157417, 150000, 121417, 98208, 102583,
+            128833, 107375, 111500, 118583, 112084, 108791, 111791, 102000
+          ],
+          "roll": [
+            43860250, 47498417, 43781875, 44858084, 39766333, 41235542, 44785875, 43472458, 41818375, 43236250, 43289584, 43072041,
+            39511875, 43456292, 39927292, 40155292, 39582875, 46100709, 42008250, 42320167, 39460917, 40997917, 43782708, 42483291,
+            41898917, 40125584, 41119458, 42778250, 104065834, 42286667, 41249458, 39195208
+          ],
+          "pending": [
+            46608917, 45686041, 43044292, 43971416, 41918209, 45024792, 50797709, 46185917, 44458500, 44829666, 45191167, 46121792,
+            45013667, 45739750, 43526250, 43424542, 43523792, 41253625, 42352750, 43788041, 40895375, 48433875, 41954667, 41394459,
+            41829375, 42520417, 45366125, 45876292, 65825125, 43342875, 42569208, 40808125
+          ],
+          "final": [
+            45663167, 42744625, 44910958, 46058584, 45988250, 44221125, 49760834, 43558292, 46076625, 46428375, 44359542, 47045167,
+            44092542, 46424458, 43315250, 39501250, 40543000, 44635750, 42591250, 45075917, 43076458, 45849583, 46610125, 42856417,
+            53628250, 40413084, 45145042, 46818791, 42814875, 41154459, 38963625, 41455083
+          ],
+          "lookup": [
+            46063667, 48158125, 49903250, 58432000, 44660792, 47755250, 43610750, 43245875, 45306000, 46838458, 45873750, 45335833,
+            47551042, 44132500, 48084250, 43674125, 44637917, 83480042, 41820416, 47985083, 44531875, 42702500, 46992000, 48304416,
+            42914083, 49225000, 41770875, 43760625, 52362792, 47322375, 44372458, 41885292
+          ]
+        }
+      },
+      {
+        "version": "final",
+        "samplesNs": {
+          "direct": [
+            55459, 86916, 77750, 63042, 79750, 46458, 68959, 51542, 29333, 24792, 26333, 31875,
+            28125, 28292, 28291, 29209, 41375, 44708, 54625, 47708, 43583, 45208, 55209, 47833,
+            27958, 24208, 26750, 27833, 25084, 24625, 37750, 26500
+          ],
+          "hostPost": [
+            55792, 106333, 55666, 47375, 49583, 47125, 66417, 61167, 56042, 43208, 37750, 50375,
+            46708, 47209, 47375, 44500, 42667, 108708, 60542, 46625, 44750, 54500, 49500, 51791,
+            45625, 53833, 39709, 54583, 49958, 43625, 67375, 49625
+          ],
+          "submit": [
+            66750, 78083, 69000, 56167, 58333, 78542, 67333, 73042, 64584, 46084, 64625, 54084,
+            54000, 54042, 50334, 48083, 50709, 70583, 64167, 54875, 55541, 70833, 223667, 59917,
+            48209, 48917, 49750, 47917, 52833, 48208, 83250, 75834
+          ],
+          "watch": [
+            114541, 135708, 121916, 153167, 98625, 188375, 111500, 141708, 136625, 102334, 138875, 120500,
+            116750, 121667, 116750, 107708, 96083, 126667, 101459, 126375, 133250, 107667, 131416, 98125,
+            106583, 108042, 108708, 128917, 114084, 106708, 123333, 124000
+          ],
+          "roll": [
+            42441917, 47082916, 43663375, 42390709, 42316334, 42453000, 45412625, 41243708, 41644167, 39439875, 41603292, 41590250,
+            37466084, 41683750, 40918875, 39300417, 37549458, 39567833, 35829875, 37768208, 38770875, 51383042, 43312125, 43648666,
+            41502375, 35272666, 35607375, 83131125, 37424875, 36434500, 41421708, 40910833
+          ],
+          "pending": [
+            44675875, 42542750, 46478958, 48019542, 41891458, 42469542, 45402125, 41922292, 46471833, 41325542, 40598334, 43013041,
+            42078625, 41818375, 42591084, 40063084, 41622833, 38036417, 39697375, 41297291, 39915541, 50899542, 41912667, 40121084,
+            53102792, 39846833, 39998125, 43273167, 42109125, 38434208, 45027042, 37659333
+          ],
+          "final": [
+            47899792, 48167041, 44975834, 43072791, 44348458, 43785250, 42568083, 44148584, 41175875, 45905084, 42869500, 41157833,
+            43858791, 41251916, 43688750, 38227667, 39776208, 41467250, 39519459, 42560583, 40546500, 46556833, 40058000, 40595333,
+            49561542, 38581000, 39669375, 43304042, 38819167, 42891875, 41599334, 42326917
+          ],
+          "lookup": [
+            52341125, 54695292, 46266583, 46578042, 47217333, 43624042, 44546500, 44075791, 44813166, 43848500, 43593834, 45190042,
+            40835834, 44855125, 46405958, 40373958, 43002042, 41371625, 41989500, 44544709, 40894875, 48721875, 47700458, 42002584,
+            45243917, 44498459, 41692833, 46407875, 44249917, 41399042, 39835291, 41908000
+          ]
+        }
+      }
+    ],
+    "columns": ["n","p50Ns","p95Ns","meanNs","varianceNs2","minNs","maxNs"],
+    "stats": {
+      "fixed": {
+        "direct": [128,43458,84000,46447,525325881,24083,169125],
+        "hostPost": [128,51709,135000,77507,19957708208,38416,1588959],
+        "submit": [128,63792,115750,90171,28625007570,46416,1552750],
+        "watch": [128,117458,196083,138067,18158970832,93750,1580834],
+        "roll": [128,42286667,61881250,47681202,990438260764905,36356042,364531959],
+        "pending": [128,43971416,54055042,45301953,25662389092331,38296375,65825125],
+        "final": [128,44366916,57863917,47473045,290269436905916,38365958,204535834],
+        "lookup": [128,45637500,79152375,49720997,289380189173254,39519917,161448958]
+      },
+      "final": {
+        "direct": [128,42000,79750,44741,471923682,24208,148375],
+        "hostPost": [128,50417,101459,60511,1327797175,37750,327750],
+        "submit": [128,59917,112708,88674,57607945924,44708,2764833],
+        "watch": [128,113084,160875,119566,522643966,92792,242875],
+        "roll": [128,41094583,51383042,43619122,283275126014747,35270875,212567958],
+        "pending": [128,42190875,51887917,43606080,22818910123907,37659333,70894667],
+        "final": [128,42510791,51568500,44212113,84199006702882,37088250,131902417],
+        "lookup": [128,44249917,54695292,45985374,106244176080602,39009000,149543208]
+      }
+    }
+  },
+  "retryConfirmation": {
+    "setup": {"node":"v24.18.0","seed":71,"hz":120,"history":1,"capacity":1,"requests":2048,"warmup":12,"repeats":36,"failures":0},
+    "runs": [
+      {
+        "version": "final",
+        "samplesNs": {
+          "pending": [
+            9346208, 6985167, 7251750, 6554333, 6235875, 7411500, 6237250, 6721791, 6781750, 7359917, 6359041, 6405042,
+            6456083, 6299958, 6187458, 6250666, 7053458, 6372416, 6321833, 7143875, 6507291, 6455000, 6491750, 7306459,
+            6835417, 8474916, 6753500, 9047416, 6938750, 9913250, 6573708, 6699625, 8001416, 6243625, 8274917, 6463625
+          ],
+          "final": [
+            7463917, 6867291, 6897458, 7468833, 7671958, 6683917, 7319083, 7793958, 7007125, 6543500, 7368875, 6498333,
+            7999542, 6731333, 6597000, 6430750, 6382334, 7631333, 6642792, 6849541, 6215125, 8077791, 6774208, 7300750,
+            6511667, 7920750, 7766375, 7527167, 7558209, 7447750, 6756833, 6808458, 6920083, 6612542, 7319166, 8068375
+          ],
+          "lookup": [
+            14391042, 10750667, 11087750, 10987458, 12357167, 11676708, 10842458, 11639333, 11739625, 10399875, 11845833, 11525291,
+            11619458, 11615666, 10737000, 11261542, 11033458, 10311500, 11267958, 11139834, 11089500, 10426542, 11720875, 11048625,
+            11012708, 13821625, 17893500, 11517834, 20611833, 12227125, 12276834, 13134416, 12482917, 13478500, 12540791, 13736958
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "pending": [
+            7616042, 75488917, 10579958, 9126417, 7934166, 8095333, 7487458, 7634083, 7128542, 7451708, 6684791, 6980500,
+            6770959, 7817750, 8021916, 6884250, 8769625, 7610791, 7102791, 7562333, 7712125, 7115250, 6670292, 7091542,
+            8375875, 7890959, 7071041, 6734166, 7611291, 7746750, 7849166, 8677875, 7053833, 6730125, 6651834, 7587041
+          ],
+          "final": [
+            7575083, 61651334, 8951458, 8067209, 7880792, 7038958, 10125625, 8530625, 7034666, 8190292, 8174583, 6885917,
+            7995959, 6937125, 6917250, 7839250, 7956500, 7632792, 7305667, 6879125, 6783083, 7057167, 6956458, 8057208,
+            7660291, 8320000, 7186083, 8520875, 7218833, 7205042, 7214875, 8455125, 7717833, 7107042, 7834208, 6878333
+          ],
+          "lookup": [
+            16444208, 21197125, 62719167, 12332792, 11831917, 11080625, 13460833, 20543834, 13227042, 15597375, 11561083, 12344625,
+            11426334, 12367792, 13161542, 14299417, 10820792, 13650000, 13198291, 12401417, 12683709, 10969166, 11413167, 12138792,
+            13349000, 11592166, 10622833, 10708625, 11595334, 10865333, 10698167, 11087084, 12008833, 10461292, 12208666, 11399792
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "pending": [
+            7714458, 7174792, 7605083, 7167208, 8836208, 7505416, 8839708, 9128042, 7715500, 8092916, 8202750, 7405625,
+            9290333, 8943666, 11914125, 7155750, 8796708, 7621500, 10126834, 9731375, 9617166, 7421583, 7671375, 8407083,
+            8539750, 7082875, 7988167, 8145084, 8657625, 9138791, 7742041, 8838333, 7965375, 10255708, 8428250, 11330791
+          ],
+          "final": [
+            7824958, 7707875, 8049750, 7348750, 7572333, 7844542, 7251125, 7559084, 7967834, 7277917, 7933042, 8029834,
+            7794792, 7224541, 8842958, 8498750, 8063333, 8855541, 7341625, 9394292, 10361917, 8546083, 7350875, 7839208,
+            7715292, 8982959, 9981666, 7160458, 8186750, 9161042, 8430375, 8546083, 9450667, 7716250, 11544459, 8661708
+          ],
+          "lookup": [
+            11659125, 12358167, 11214792, 16388375, 12119208, 15589750, 13087959, 14330375, 10661458, 11203083, 11242166, 13384792,
+            14199417, 12347250, 13886209, 11439167, 14948417, 13217292, 12059291, 11980834, 12961458, 11968250, 13975625, 11685375,
+            11302417, 11255625, 14827041, 14597750, 19953250, 14275666, 14359542, 11130625, 12723666, 11892375, 13715875, 11384250
+          ]
+        }
+      },
+      {
+        "version": "final",
+        "samplesNs": {
+          "pending": [
+            8547125, 17201208, 9563000, 6254917, 9827625, 7090042, 11460875, 17457208, 8071416, 6510542, 7220750, 8688292,
+            6674791, 8301583, 8339916, 6343667, 6422333, 6360416, 6648208, 6883708, 8456916, 6876875, 6212625, 6605125,
+            7710500, 7417208, 6394917, 7262084, 6707041, 6309042, 6765750, 7107958, 6221792, 6380833, 7488500, 7234167
+          ],
+          "final": [
+            8944792, 18374959, 9256791, 11651583, 13383833, 10743333, 6678584, 10408083, 10630167, 7069209, 8587375, 6920584,
+            8526708, 6993708, 7063542, 6697375, 8448583, 7055292, 6622417, 8696166, 7405292, 6761959, 7416541, 8115291,
+            6687416, 9431625, 7502000, 6949666, 6807000, 6346750, 7945583, 6526625, 6620917, 6604334, 6976917, 6688542
+          ],
+          "lookup": [
+            16097542, 19690209, 21895917, 14880208, 23530875, 22810583, 15320125, 13558583, 12591708, 13097875, 17356833, 12936875,
+            11564792, 11706500, 14740667, 12170458, 10325416, 12511417, 13165875, 12775875, 10936166, 11491792, 12861666, 11059583,
+            11891917, 10864000, 10822792, 10712917, 11831042, 10989417, 11161000, 11589583, 12942042, 12935000, 11325542, 11982208
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "pending": [
+            6719958, 6797167, 6992750, 6816500, 8072541, 25401417, 7172167, 6945334, 7905458, 6917833, 7826458, 6898750,
+            6859959, 8367083, 7884917, 7625625, 6614792, 7073666, 7495958, 9370792, 7516834, 7215042, 6634417, 7174375,
+            8701042, 8990541, 7273333, 6884458, 8212500, 8019583, 8928709, 7045375, 6824958, 7713792, 6868000, 9062209
+          ],
+          "final": [
+            7628333, 6888041, 7006000, 6981666, 8334459, 7807667, 8795292, 7004000, 6845375, 6855292, 6955416, 7989167,
+            7346333, 7311458, 7213750, 7263000, 7142292, 8453750, 7012333, 7609292, 7110875, 7823792, 7678042, 6944417,
+            7927250, 7708125, 8089875, 8303667, 7138000, 7564417, 6867417, 8885250, 8287250, 7128166, 7205750, 7698292
+          ],
+          "lookup": [
+            10494708, 13106083, 12025708, 11905375, 11608583, 12719041, 11808750, 11528125, 10794167, 12782000, 10541500, 11643208,
+            12591334, 12051083, 12680000, 10544167, 10378417, 10856500, 11343334, 10998917, 10867209, 10455458, 12929000, 13818333,
+            11778166, 10197166, 10664000, 11391792, 13571792, 10918917, 11272834, 10805250, 10800166, 11098209, 12522417, 13579125
+          ]
+        }
+      },
+      {
+        "version": "final",
+        "samplesNs": {
+          "pending": [
+            7138292, 6998000, 6285375, 6365250, 6235000, 7087042, 6181125, 6074292, 6343417, 6878375, 6120875, 6025625,
+            6066125, 6157458, 6121000, 6584875, 7189959, 6453083, 5970958, 7294500, 6011042, 6340791, 6354125, 7007083,
+            6483917, 6305541, 6783542, 7545041, 7501042, 6854500, 6794083, 6094667, 6274166, 6320125, 7086750, 6998792
+          ],
+          "final": [
+            6486708, 7185375, 6345000, 7481250, 6560750, 6401042, 7132167, 7904000, 6496916, 6826875, 7118541, 6559500,
+            6285750, 6441958, 6407042, 6819917, 6567542, 7378708, 6328584, 6275292, 6505667, 7127416, 6531625, 6298042,
+            6343709, 7725791, 6631500, 6457959, 7701167, 6786542, 6506500, 7070209, 6916750, 6486458, 6547792, 7334875
+          ],
+          "lookup": [
+            11302791, 10306167, 10694625, 10840292, 11737125, 10333167, 11400500, 10448250, 11507208, 10707417, 10716917, 11517500,
+            11195792, 11670625, 10660916, 11466875, 10476792, 10228458, 11329334, 10338750, 10329667, 10244541, 11442333, 10273000,
+            10233250, 10263709, 11609167, 10400208, 10426125, 11414000, 10574167, 11698958, 11511167, 11251208, 10324875, 11603708
+          ]
+        }
+      },
+      {
+        "version": "final",
+        "samplesNs": {
+          "pending": [
+            7046792, 6942667, 6289166, 6651959, 6659709, 7363625, 6087792, 6086750, 6109375, 6265334, 6329000, 6664667,
+            6230417, 6280250, 7241875, 6571708, 6168458, 6311458, 6989917, 7116375, 6138083, 6289709, 6286334, 7252500,
+            6108542, 6541583, 6322583, 6722583, 6009042, 6205667, 6385792, 6165084, 6564250, 6269750, 6999041, 6177750
+          ],
+          "final": [
+            6397833, 6406542, 7627041, 6492500, 6335083, 6329541, 7530500, 6226875, 6441542, 6410000, 7083000, 7036750,
+            6894708, 7029792, 6233542, 6430458, 6556958, 7510042, 6221417, 6544791, 7307000, 6468167, 7408333, 6226667,
+            7491750, 6337417, 7053041, 7011584, 7193542, 6497709, 6482459, 6375542, 6323125, 6532625, 6429041, 7069125
+          ],
+          "lookup": [
+            10646584, 10346458, 10219125, 10386083, 12106625, 10695083, 10320250, 10650083, 11410708, 11529333, 10323625, 11170708,
+            11000459, 11673209, 11115458, 11095875, 10405042, 10318291, 10148167, 10880041, 10557208, 10492250, 11497542, 10159375,
+            10383625, 10131208, 12268583, 11922291, 10427042, 11247417, 11083458, 11374542, 10513167, 11142750, 10281708, 10628208
+          ]
+        }
+      },
+      {
+        "version": "fixed",
+        "samplesNs": {
+          "pending": [
+            6511750, 6669542, 6435708, 7297875, 6724166, 6991083, 6578708, 6562583, 6448250, 6763750, 6494041, 6665416,
+            6622292, 6841833, 6683875, 6596833, 7247833, 6583375, 6648292, 6652334, 7596375, 6397000, 7756042, 6384417,
+            6955291, 6619625, 7487625, 6768416, 6979917, 6359250, 7167959, 7522708, 7533708, 6490708, 6333083, 6411041
+          ],
+          "final": [
+            7830583, 7856292, 6714583, 6550833, 7629458, 6639458, 7636833, 6686584, 6869459, 6619750, 7365459, 6938833,
+            6935958, 6914542, 6857000, 6679875, 8701333, 6920959, 6805000, 6700791, 6892375, 7063000, 6904291, 7684709,
+            6733334, 6769125, 6584916, 6567542, 7053166, 7383542, 6599417, 6787083, 6806167, 7525916, 6762416, 7261625
+          ],
+          "lookup": [
+            10460500, 10265958, 11102333, 10613292, 10304791, 12085250, 10881292, 11167667, 10848416, 11009834, 10537792, 10999250,
+            10452333, 11852625, 12248416, 11412125, 11000916, 11293250, 11283500, 11131792, 11105166, 12161333, 10662792, 11597292,
+            11394292, 11370791, 10717250, 10736834, 10586333, 10668375, 11497250, 11155375, 10315500, 10614000, 11093958, 10920417
+          ]
+        }
+      }
+    ],
+    "columns": ["n","p50Ns","p95Ns","meanNs","varianceNs2","minNs","maxNs"],
+    "stats": {
+      "final": {
+        "pending": [144,6573708,9047416,6999350,2274670590751,5970958,17457208],
+        "final": [144,6849541,9256791,7221490,1972242831871,6215125,18374959],
+        "lookup": [144,11261542,16097542,11863933,5301372463291,10131208,23530875]
+      },
+      "fixed": {
+        "pending": [144,7487458,9731375,8202239,35111321470492,6333083,75488917],
+        "final": [144,7525916,9161042,7998591,20963092991112,6550833,61651334],
+        "lookup": [144,11561083,15589750,12454258,21056029981502,10197166,62719167]
+      }
+    },
+    "deltaPercent": {
+      "pending": {"p50":-12.2,"p95":-7.03,"first":-12.4,"second":-8.34},
+      "final": {"p50":-8.99,"p95":1.05,"first":-9.89,"second":-7.51},
+      "lookup": {"p50":-2.59,"p95":3.26,"first":-4.81,"second":-3.67}
+    }
+  },
+  "profileDescription": "One dedicated fixed run of command-bench.mjs, --cpu-prof, default sampling interval. Includes startup, assertions and preparation. Self samples by function and file, omitting absolute paths."
+}
