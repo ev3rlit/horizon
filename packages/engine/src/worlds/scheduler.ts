@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { asIssue, EngineFault, issue, type EngineIssue } from '../result.js'
-import { interval, type WorldClock } from './clock.js'
+import { interval, millionths, type WorldClock } from './clock.js'
 import type { LinkedWorld } from './definition.js'
 
 export const budgetSchema = z.strictObject({
@@ -29,7 +29,10 @@ export function schedule(
   if (source !== 'virtual' && source !== 'realtime') throw new EngineFault(issue('world.source'))
   const delta = interval(seconds)
   const { maxSteps = Number.MAX_SAFE_INTEGER, budgetMs } = budgetSchema.parse(limits)
-  const end = budgetMs === undefined ? Infinity : now() + budgetMs
+  // Compare elapsed work in ns. Adding 8.333 ms to 16.666 ms can otherwise
+  // leave a positive remainder at exactly 24.999 ms and admit another step.
+  const budgetNs = budgetMs === undefined ? undefined : millionths(budgetMs)
+  const startNs = budgetNs === undefined ? 0 : millionths(now())
   const failures: EngineIssue[] = []
   const jobs = []
   for (const world of worlds) {
@@ -64,7 +67,7 @@ export function schedule(
     const limit = clock.visible
       ? policy.maxSteps
       : Math.min(policy.maxSteps, policy.backgroundSteps ?? Infinity)
-    jobs.push({ world, policy, limit, count: 0, spent: 0 })
+    jobs.push({ world, policy, limit, count: 0, spentNs: 0 })
   }
   jobs.sort(
     (a, b) =>
@@ -82,11 +85,11 @@ export function schedule(
         !world.clock.due ||
         job.count >= limit ||
         world.status !== 'running' ||
-        (policy.budgetMs !== undefined && job.spent >= policy.budgetMs)
+        (policy.budgetMs !== undefined && job.spentNs >= millionths(policy.budgetMs))
       )
         continue
-      if (!remaining || (budgetMs !== undefined && now() >= end)) break rounds
-      const start = policy.budgetMs === undefined ? 0 : now()
+      if (!remaining || (budgetNs !== undefined && millionths(now()) - startNs >= budgetNs)) break rounds
+      const start = policy.budgetMs === undefined ? 0 : millionths(now())
       remaining--
       job.count++
       try {
@@ -94,7 +97,7 @@ export function schedule(
       } catch (error) {
         failures.push(asIssue(error))
       }
-      if (policy.budgetMs !== undefined) job.spent += now() - start
+      if (policy.budgetMs !== undefined) job.spentNs += millionths(now()) - start
       active ||= world.clock.due && job.count < limit
     }
   }
