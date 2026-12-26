@@ -1,6 +1,6 @@
 # Collections v2 기술 제안서
 
-**검토안 · 2026-12-26** · [v1 구현](../v1/README.md) · [측정과 재현](baseline.ko.md) · [단계별 구현 계획](development.ko.md)
+**설계 제안 · 2026-12-26** · [실제 적용 범위와 측정 결과](progress.ko.md) · [v1 구현](../v1/README.md) · [측정과 재현](baseline.ko.md) · [단계별 구현 계획](development.ko.md)
 
 ## 1. 어떤 합성을 더 쉽게 만들 것인가
 
