@@ -7,6 +7,7 @@ import {
   read,
   select as choose,
   type Metric,
+  type Scalar,
   type Operand,
   type Operation,
   type Order as SortKey,
@@ -151,6 +152,51 @@ export const distinct: {
   <T>(source: Source<T>): Operation<T[]>
   <T, const S extends Selector<T>>(source: Source<T>, selector: S): Operation<Selected<S>[]>
 } = metric('distinct')
+// Materialize both key sets before any short-circuit test. Even a difference
+// from an empty list must validate every element of the right operand.
+function setQuery<A extends Scalar, B extends Scalar>(
+  left: Source<A>,
+  right: Source<B>,
+  kind: 'union' | 'intersection' | 'difference',
+) {
+  return withLists(left, right, (a, b) => {
+    const first = read<A[]>('keys.left')
+    const second = read<B[]>('keys.right')
+    const keys = fields({ left: distinct(a), right: distinct(b) })
+    const result =
+      kind === 'union'
+        ? distinct(flatMap(op<(A[] | B[])[]>('array', first, second), (xs) => xs))
+        : filter(kind === 'difference' ? a : first, (x) => {
+            const found = some(second, (y) => op('eq', x, y))
+            return kind === 'difference' ? op('not', found) : found
+          })
+    return letIn('keys', keys, result)
+  })
+}
+
+/** Keep the first occurrence of each scalar, reading the left list before the right. */
+export function union<A extends Scalar, B extends Scalar>(
+  left: Source<A>,
+  right: Source<B>,
+): Operation<(A | B)[]> {
+  return setQuery(left, right, 'union')
+}
+
+/** Keep common scalar values once, in order of first occurrence on the left. */
+export function intersection<A extends Scalar, B extends Scalar>(
+  left: Source<A>,
+  right: Source<B>,
+): Operation<A[]> {
+  return setQuery(left, right, 'intersection')
+}
+
+/** Keep all left elements absent from the right, including duplicates in their original order. */
+export function difference<A extends Scalar, B extends Scalar>(
+  left: Source<A>,
+  right: Source<B>,
+): Operation<A[]> {
+  return setQuery(left, right, 'difference')
+}
 /** The number of rows. */
 export const count = (source: Source<unknown>): Operation<number> =>
   rows.reduce(rows.count())(source) as Operation<number>
