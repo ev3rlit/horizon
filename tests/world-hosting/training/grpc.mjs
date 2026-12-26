@@ -83,7 +83,8 @@ const { sessions, stats } = duelPool(() => barrier)
 let dropped,
   first,
   pending = false
-let checked = 0
+const single = []
+let selectiveReset
 const host = await listenTraining({
   ...sessions,
   getResult(q) {
@@ -94,6 +95,17 @@ const host = await listenTraining({
       clearTimeout(alarm)
       release()
       barrier = undefined
+    }
+    return result
+  },
+  async resetBatch(q) {
+    const result = await sessions.resetBatch(q)
+    if (q.request === 43 && result.ok) {
+      assert.equal(stats.decisions, dropped.decisions)
+      assert.equal(stats.ticks, dropped.ticks)
+      assert.equal(stats.reward, dropped.reward)
+      assert.equal(stats.resets, dropped.resets + 1)
+      selectiveReset = result.value.rows
     }
     return result
   },
@@ -109,12 +121,31 @@ const host = await listenTraining({
     }
     const result = await sessions.stepBatch(q)
     if (result.ok && q.request <= 5) {
-      const point = result.value.rows[0].point
-      assert.deepEqual(point, reference[checked++])
+      assert.deepEqual(result.value.rows[0].point, reference[single.length])
+      single.push(...result.value.rows)
     }
     if (result.ok && q.request === 42 && !dropped) {
       dropped = { ...stats }
       first = result.value
+      assert.deepEqual(
+        [stats.decisions - before.decisions, stats.ticks - before.ticks, stats.resets - before.resets],
+        [3, 25, 0],
+      )
+      assert.deepEqual(
+        first.rows.map((r) => r.point),
+        [
+          {
+            observation: [0, 8, 7, 0, 10, 7, 0],
+            mask: Array(8).fill(true),
+            reason: 'decision',
+            ticks: 12,
+            atUs: 100000,
+            reward: -0.001,
+          },
+          reference[3],
+          { ...reference[0], observation: [0, 2, 4, 250000, 4, 4, 250000] },
+        ],
+      )
       throw Error('drop after commit')
     }
     if (result.ok && q.request === 42) {
@@ -134,10 +165,23 @@ try {
   } else {
     await checkOpenLimit(python, program)
     // Pass only the endpoint. The child uses the protobuf service for all game data and commands.
-    const { stdout } = await promisify(execFile)(python, ['-B', program, port], { timeout: 45000 })
-    process.stdout.write(stdout)
+    const { stdout } = await promisify(execFile)(python, ['-B', program, port, '--trace'], {
+      timeout: 45000,
+    })
+    const lines = stdout.trimEnd().split('\n')
+    const received = JSON.parse(lines.pop())
+    console.log(lines.join('\n'))
+    assert.deepEqual(received.single, single)
+    assert.deepEqual(received.batch, {
+      request: first.request,
+      rows: first.rows,
+      reset: selectiveReset[0],
+      next: [2, 4, 2],
+    })
+    if (process.argv.includes('--trace')) console.log(JSON.stringify(received))
   }
-  assert.equal(checked, 4)
+  assert.equal(single.length, 4)
+  assert.equal(selectiveReset.length, 1)
   assert.ok(pending && dropped)
   assert.equal(stats.resets, 6)
   assert.equal(stats.decisions, 13)

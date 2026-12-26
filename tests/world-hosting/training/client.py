@@ -1,6 +1,7 @@
 """Exercise Python gRPC requests using the H2 duel's public projection."""
 
 import argparse
+import json
 import math
 import sys
 import time
@@ -76,6 +77,18 @@ def verify_point(row, index):
     assert row.point.at_us == at and math.isclose(row.point.reward, reward)
 
 
+def received(row):
+    # Retain the decoded Python values, never the session identifier.
+    point = row.point
+    token = row.token
+    return dict(status=row.status,
+                token=dict(slot=token.slot, generation=token.generation, episode=token.episode,
+                           decision=token.decision),
+                point=dict(observation=list(point.observation), mask=list(point.mask),
+                           ticks=point.ticks, atUs=point.at_us, reward=point.reward,
+                           reason=point.reason))
+
+
 def check_single(stub):
     wrong = pb.Open(space=SPACE, slots=["A"], max_bytes=MAX_BYTES)
     wrong.space.fields.reverse()
@@ -89,12 +102,15 @@ def check_single(stub):
     assert list(row.point.observation) == [0, 8, 7, 0, 10, 7, 0]
     assert row.point.reason == "initial" and row.point.at_us == row.point.ticks == 0
     assert list(row.point.mask) == [True] * 8
+    trace = []
     for index, actions in enumerate(ACTIONS):
         result = stub.StepBatch(step(session, 2 + index, (row.token, actions)), timeout=TIMEOUT)
         row = result.rows[0]
         verify_point(row, index)
+        trace.append(received(row))
     assert stub.CloseSession(pb.Close(session=session), timeout=TIMEOUT).released
     print("H6-A  seed=71 ticks=37 at_us=308333 terminal=victory")
+    return trace
 
 
 def prepare_42(stub, batch):
@@ -150,6 +166,8 @@ def check_batch(stub):
     advance = step(session, 45, (a.token, [1, 0]), (b.token, [4, 0]), (c.token, [1, 0]))
     again = stub.StepBatch(advance, timeout=TIMEOUT)
     assert [r.token.decision for r in again.rows] == [2, 4, 2]
+    assert [(r.token.slot, r.token.generation, r.token.episode, r.status) for r in again.rows] == [
+        ("A", 1, 1, "ready"), ("B", 1, 1, "rejected"), ("C", 1, 1, "ready")]
     assert again.rows[1].code == "training.stale"
     valid = step(session, 46, (new.token, [1, 0]))
     assert stub.StepBatch(valid, timeout=TIMEOUT).rows[0].status == "ready"
@@ -162,6 +180,8 @@ def check_batch(stub):
     assert stub.ResetBatch(other, timeout=TIMEOUT).rows[0].status == "ready"
     assert stub.CloseSession(pb.Close(session=observer.session), timeout=TIMEOUT).released
     print("H6-C  conflict shape stale expired lost-session repeated-close isolated-session OK")
+    return dict(request=recovered.request, rows=[received(r) for r in recovered.rows],
+                reset=received(new), next=[r.token.decision for r in again.rows])
 
 
 def check_open_limit(channel, stub, limit):
@@ -187,6 +207,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("port", type=int)
     parser.add_argument("--open-limit", type=int, choices=[277, 278])
+    parser.add_argument("--trace", action="store_true")
     args = parser.parse_args()
     if not __debug__:
         raise RuntimeError("Do not disable Python assertions")
@@ -197,8 +218,10 @@ def main():
         stub = services.EnvironmentStub(channel)
         if args.open_limit:
             return check_open_limit(channel, stub, args.open_limit)
-        check_single(stub)
-        check_batch(stub)
+        single = check_single(stub)
+        batch = check_batch(stub)
+        if args.trace:
+            print(json.dumps(dict(single=single, batch=batch)))
 
 
 if __name__ == "__main__":
