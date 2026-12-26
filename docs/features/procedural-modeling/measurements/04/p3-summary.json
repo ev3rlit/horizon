@@ -1,0 +1,1484 @@
+{
+  "build": "4f1d64158e4c14587a48b86e6f5b5400b8e66ac9",
+  "browser": "159.0.8154.113",
+  "adapters": {
+    "webgl2": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+    "webgpu": "apple metal-3"
+  },
+  "comparisons": [
+    {
+      "api": "webgl2",
+      "subject": "B04",
+      "pairs": 30,
+      "p95": {
+        "full": 153.22999999672174,
+        "partial": 141.53499999642372,
+        "delta": -11.695000000298023
+      },
+      "byField": [
+        {
+          "field": "color",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 105,
+              "partial": 0,
+              "delta": -105
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 105,
+              "delta": 105
+            },
+            {
+              "key": "generated",
+              "full": 60,
+              "partial": 0,
+              "delta": -60
+            },
+            {
+              "key": "neighbors",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "key": "vertices",
+              "full": 1920,
+              "partial": 0,
+              "delta": -1920
+            },
+            {
+              "key": "triangles",
+              "full": 900,
+              "partial": 0,
+              "delta": -900
+            },
+            {
+              "key": "geometry",
+              "full": 97200,
+              "partial": 0,
+              "delta": -97200
+            },
+            {
+              "key": "total",
+              "full": 1286900,
+              "partial": 1188980,
+              "delta": -97920
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 720,
+              "partial": 720,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 120,
+              "partial": 120,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.visible",
+              "full": 40960,
+              "partial": 40960,
+              "delta": 0
+            },
+            {
+              "label": "scene.batches",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.casterDraws",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.draws",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 10800,
+              "partial": 0,
+              "delta": -10800
+            },
+            {
+              "label": "scene.instances",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.members",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 720,
+              "partial": 0,
+              "delta": -720
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 1146880,
+              "partial": 1146880,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 86400,
+              "partial": 0,
+              "delta": -86400
+            }
+          ]
+        },
+        {
+          "field": "offsetX",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 105,
+              "partial": 10,
+              "delta": -95
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 95,
+              "delta": 95
+            },
+            {
+              "key": "generated",
+              "full": 60,
+              "partial": 0,
+              "delta": -60
+            },
+            {
+              "key": "neighbors",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "key": "vertices",
+              "full": 1920,
+              "partial": 0,
+              "delta": -1920
+            },
+            {
+              "key": "triangles",
+              "full": 900,
+              "partial": 0,
+              "delta": -900
+            },
+            {
+              "key": "geometry",
+              "full": 97200,
+              "partial": 0,
+              "delta": -97200
+            },
+            {
+              "key": "total",
+              "full": 1288820,
+              "partial": 1190900,
+              "delta": -97920
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 720,
+              "partial": 720,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 120,
+              "partial": 120,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.visible",
+              "full": 40960,
+              "partial": 40960,
+              "delta": 0
+            },
+            {
+              "label": "scene.batches",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.casterDraws",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.draws",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 10800,
+              "partial": 0,
+              "delta": -10800
+            },
+            {
+              "label": "scene.instances",
+              "full": 1920,
+              "partial": 1920,
+              "delta": 0
+            },
+            {
+              "label": "scene.members",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 720,
+              "partial": 0,
+              "delta": -720
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 1146880,
+              "partial": 1146880,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 86400,
+              "partial": 0,
+              "delta": -86400
+            }
+          ]
+        },
+        {
+          "field": "lift",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 105,
+              "partial": 25,
+              "delta": -80
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 80,
+              "delta": 80
+            },
+            {
+              "key": "generated",
+              "full": 60,
+              "partial": 10,
+              "delta": -50
+            },
+            {
+              "key": "neighbors",
+              "full": 50,
+              "partial": 0,
+              "delta": -50
+            },
+            {
+              "key": "vertices",
+              "full": 1920,
+              "partial": 640,
+              "delta": -1280
+            },
+            {
+              "key": "triangles",
+              "full": 900,
+              "partial": 300,
+              "delta": -600
+            },
+            {
+              "key": "geometry",
+              "full": 97200,
+              "partial": 32400,
+              "delta": -64800
+            },
+            {
+              "key": "total",
+              "full": 1332280,
+              "partial": 1267000,
+              "delta": -65280
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 720,
+              "partial": 720,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 120,
+              "partial": 120,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.visible",
+              "full": 40960,
+              "partial": 40960,
+              "delta": 0
+            },
+            {
+              "label": "scene.batches",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "scene.casterDraws",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "scene.draws",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 10800,
+              "partial": 3600,
+              "delta": -7200
+            },
+            {
+              "label": "scene.instances",
+              "full": 1920,
+              "partial": 1920,
+              "delta": 0
+            },
+            {
+              "label": "scene.members",
+              "full": 42320,
+              "partial": 42320,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 960,
+              "partial": 480,
+              "delta": -480
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 1146880,
+              "partial": 1146880,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 86400,
+              "partial": 28800,
+              "delta": -57600
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "api": "webgpu",
+      "subject": "B04",
+      "pairs": 30,
+      "p95": {
+        "full": 102.29999999701977,
+        "partial": 92.86999999731779,
+        "delta": -9.429999999701977
+      },
+      "byField": [
+        {
+          "field": "color",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 105,
+              "partial": 0,
+              "delta": -105
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 105,
+              "delta": 105
+            },
+            {
+              "key": "generated",
+              "full": 60,
+              "partial": 0,
+              "delta": -60
+            },
+            {
+              "key": "neighbors",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "key": "vertices",
+              "full": 1920,
+              "partial": 0,
+              "delta": -1920
+            },
+            {
+              "key": "triangles",
+              "full": 900,
+              "partial": 0,
+              "delta": -900
+            },
+            {
+              "key": "geometry",
+              "full": 97200,
+              "partial": 0,
+              "delta": -97200
+            },
+            {
+              "key": "total",
+              "full": 1245580,
+              "partial": 1147660,
+              "delta": -97920
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 360,
+              "partial": 360,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 120,
+              "partial": 120,
+              "delta": 0
+            },
+            {
+              "label": "scene.batches",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.casterDraws",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.draws",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 10800,
+              "partial": 0,
+              "delta": -10800
+            },
+            {
+              "label": "scene.instances",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.members",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 720,
+              "partial": 0,
+              "delta": -720
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 1146880,
+              "partial": 1146880,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 86400,
+              "partial": 0,
+              "delta": -86400
+            }
+          ]
+        },
+        {
+          "field": "offsetX",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 105,
+              "partial": 10,
+              "delta": -95
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 95,
+              "delta": 95
+            },
+            {
+              "key": "generated",
+              "full": 60,
+              "partial": 0,
+              "delta": -60
+            },
+            {
+              "key": "neighbors",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "key": "vertices",
+              "full": 1920,
+              "partial": 0,
+              "delta": -1920
+            },
+            {
+              "key": "triangles",
+              "full": 900,
+              "partial": 0,
+              "delta": -900
+            },
+            {
+              "key": "geometry",
+              "full": 97200,
+              "partial": 0,
+              "delta": -97200
+            },
+            {
+              "key": "total",
+              "full": 1247500,
+              "partial": 1149580,
+              "delta": -97920
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 360,
+              "partial": 360,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 120,
+              "partial": 120,
+              "delta": 0
+            },
+            {
+              "label": "scene.batches",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.casterDraws",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.draws",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 10800,
+              "partial": 0,
+              "delta": -10800
+            },
+            {
+              "label": "scene.instances",
+              "full": 1920,
+              "partial": 1920,
+              "delta": 0
+            },
+            {
+              "label": "scene.members",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 720,
+              "partial": 0,
+              "delta": -720
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 1146880,
+              "partial": 1146880,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 86400,
+              "partial": 0,
+              "delta": -86400
+            }
+          ]
+        },
+        {
+          "field": "lift",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 105,
+              "partial": 25,
+              "delta": -80
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 80,
+              "delta": 80
+            },
+            {
+              "key": "generated",
+              "full": 60,
+              "partial": 10,
+              "delta": -50
+            },
+            {
+              "key": "neighbors",
+              "full": 50,
+              "partial": 0,
+              "delta": -50
+            },
+            {
+              "key": "vertices",
+              "full": 1920,
+              "partial": 640,
+              "delta": -1280
+            },
+            {
+              "key": "triangles",
+              "full": 900,
+              "partial": 300,
+              "delta": -600
+            },
+            {
+              "key": "geometry",
+              "full": 97200,
+              "partial": 32400,
+              "delta": -64800
+            },
+            {
+              "key": "total",
+              "full": 1290960,
+              "partial": 1225680,
+              "delta": -65280
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 360,
+              "partial": 360,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 120,
+              "partial": 120,
+              "delta": 0
+            },
+            {
+              "label": "scene.batches",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "scene.casterDraws",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "scene.draws",
+              "full": 300,
+              "partial": 300,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 10800,
+              "partial": 3600,
+              "delta": -7200
+            },
+            {
+              "label": "scene.instances",
+              "full": 1920,
+              "partial": 1920,
+              "delta": 0
+            },
+            {
+              "label": "scene.members",
+              "full": 42320,
+              "partial": 42320,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 960,
+              "partial": 480,
+              "delta": -480
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 1146880,
+              "partial": 1146880,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 86400,
+              "partial": 28800,
+              "delta": -57600
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "api": "webgl2",
+      "subject": "B05",
+      "pairs": 30,
+      "p95": {
+        "full": 100.32000000029802,
+        "partial": 96.20499999821186,
+        "delta": -4.115000002086163
+      },
+      "byField": [
+        {
+          "field": "color",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 120,
+              "partial": 0,
+              "delta": -120
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 120,
+              "delta": 120
+            },
+            {
+              "key": "generated",
+              "full": 120,
+              "partial": 0,
+              "delta": -120
+            },
+            {
+              "key": "neighbors",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "key": "vertices",
+              "full": 2720,
+              "partial": 0,
+              "delta": -2720
+            },
+            {
+              "key": "triangles",
+              "full": 1280,
+              "partial": 0,
+              "delta": -1280
+            },
+            {
+              "key": "geometry",
+              "full": 138240,
+              "partial": 0,
+              "delta": -138240
+            },
+            {
+              "key": "total",
+              "full": 147800,
+              "partial": 7640,
+              "delta": -140160
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 720,
+              "partial": 720,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 800,
+              "partial": 800,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 320,
+              "partial": 320,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.visible",
+              "full": 200,
+              "partial": 200,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 15360,
+              "partial": 0,
+              "delta": -15360
+            },
+            {
+              "label": "scene.instances",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 1920,
+              "partial": 0,
+              "delta": -1920
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 5600,
+              "partial": 5600,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 122880,
+              "partial": 0,
+              "delta": -122880
+            }
+          ]
+        },
+        {
+          "field": "offsetX",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 120,
+              "partial": 0,
+              "delta": -120
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 120,
+              "delta": 120
+            },
+            {
+              "key": "generated",
+              "full": 120,
+              "partial": 0,
+              "delta": -120
+            },
+            {
+              "key": "neighbors",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "key": "vertices",
+              "full": 2720,
+              "partial": 0,
+              "delta": -2720
+            },
+            {
+              "key": "triangles",
+              "full": 1280,
+              "partial": 0,
+              "delta": -1280
+            },
+            {
+              "key": "geometry",
+              "full": 138240,
+              "partial": 0,
+              "delta": -138240
+            },
+            {
+              "key": "total",
+              "full": 149720,
+              "partial": 9560,
+              "delta": -140160
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 720,
+              "partial": 720,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 800,
+              "partial": 800,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 320,
+              "partial": 320,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.visible",
+              "full": 200,
+              "partial": 200,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 15360,
+              "partial": 0,
+              "delta": -15360
+            },
+            {
+              "label": "scene.instances",
+              "full": 1920,
+              "partial": 1920,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 1920,
+              "partial": 0,
+              "delta": -1920
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 5600,
+              "partial": 5600,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 122880,
+              "partial": 0,
+              "delta": -122880
+            }
+          ]
+        },
+        {
+          "field": "lift",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 120,
+              "partial": 20,
+              "delta": -100
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 100,
+              "delta": 100
+            },
+            {
+              "key": "generated",
+              "full": 120,
+              "partial": 20,
+              "delta": -100
+            },
+            {
+              "key": "neighbors",
+              "full": 100,
+              "partial": 0,
+              "delta": -100
+            },
+            {
+              "key": "vertices",
+              "full": 2720,
+              "partial": 1280,
+              "delta": -1440
+            },
+            {
+              "key": "triangles",
+              "full": 1280,
+              "partial": 600,
+              "delta": -680
+            },
+            {
+              "key": "geometry",
+              "full": 138240,
+              "partial": 64800,
+              "delta": -73440
+            },
+            {
+              "key": "total",
+              "full": 149720,
+              "partial": 74840,
+              "delta": -74880
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 720,
+              "partial": 720,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 800,
+              "partial": 800,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 320,
+              "partial": 320,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.visible",
+              "full": 200,
+              "partial": 200,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 15360,
+              "partial": 7200,
+              "delta": -8160
+            },
+            {
+              "label": "scene.instances",
+              "full": 1920,
+              "partial": 1920,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 1920,
+              "partial": 480,
+              "delta": -1440
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 5600,
+              "partial": 5600,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 122880,
+              "partial": 57600,
+              "delta": -65280
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "api": "webgpu",
+      "subject": "B05",
+      "pairs": 30,
+      "p95": {
+        "full": 49.149999998509884,
+        "partial": 43.1600000038743,
+        "delta": -5.989999994635582
+      },
+      "byField": [
+        {
+          "field": "color",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 120,
+              "partial": 0,
+              "delta": -120
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 120,
+              "delta": 120
+            },
+            {
+              "key": "generated",
+              "full": 120,
+              "partial": 0,
+              "delta": -120
+            },
+            {
+              "key": "neighbors",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "key": "vertices",
+              "full": 2720,
+              "partial": 0,
+              "delta": -2720
+            },
+            {
+              "key": "triangles",
+              "full": 1280,
+              "partial": 0,
+              "delta": -1280
+            },
+            {
+              "key": "geometry",
+              "full": 138240,
+              "partial": 0,
+              "delta": -138240
+            },
+            {
+              "key": "total",
+              "full": 147240,
+              "partial": 7080,
+              "delta": -140160
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 360,
+              "partial": 360,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 800,
+              "partial": 800,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 320,
+              "partial": 320,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 15360,
+              "partial": 0,
+              "delta": -15360
+            },
+            {
+              "label": "scene.instances",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 1920,
+              "partial": 0,
+              "delta": -1920
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 5600,
+              "partial": 5600,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 122880,
+              "partial": 0,
+              "delta": -122880
+            }
+          ]
+        },
+        {
+          "field": "offsetX",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 120,
+              "partial": 0,
+              "delta": -120
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 120,
+              "delta": 120
+            },
+            {
+              "key": "generated",
+              "full": 120,
+              "partial": 0,
+              "delta": -120
+            },
+            {
+              "key": "neighbors",
+              "full": 0,
+              "partial": 0,
+              "delta": 0
+            },
+            {
+              "key": "vertices",
+              "full": 2720,
+              "partial": 0,
+              "delta": -2720
+            },
+            {
+              "key": "triangles",
+              "full": 1280,
+              "partial": 0,
+              "delta": -1280
+            },
+            {
+              "key": "geometry",
+              "full": 138240,
+              "partial": 0,
+              "delta": -138240
+            },
+            {
+              "key": "total",
+              "full": 149160,
+              "partial": 9000,
+              "delta": -140160
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 360,
+              "partial": 360,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 800,
+              "partial": 800,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 320,
+              "partial": 320,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 15360,
+              "partial": 0,
+              "delta": -15360
+            },
+            {
+              "label": "scene.instances",
+              "full": 1920,
+              "partial": 1920,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 1920,
+              "partial": 0,
+              "delta": -1920
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 5600,
+              "partial": 5600,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 122880,
+              "partial": 0,
+              "delta": -122880
+            }
+          ]
+        },
+        {
+          "field": "lift",
+          "costs": [
+            {
+              "key": "evaluations",
+              "full": 120,
+              "partial": 20,
+              "delta": -100
+            },
+            {
+              "key": "reused",
+              "full": 0,
+              "partial": 100,
+              "delta": 100
+            },
+            {
+              "key": "generated",
+              "full": 120,
+              "partial": 20,
+              "delta": -100
+            },
+            {
+              "key": "neighbors",
+              "full": 100,
+              "partial": 0,
+              "delta": -100
+            },
+            {
+              "key": "vertices",
+              "full": 2720,
+              "partial": 1280,
+              "delta": -1440
+            },
+            {
+              "key": "triangles",
+              "full": 1280,
+              "partial": 600,
+              "delta": -680
+            },
+            {
+              "key": "geometry",
+              "full": 138240,
+              "partial": 64800,
+              "delta": -73440
+            },
+            {
+              "key": "total",
+              "full": 149160,
+              "partial": 74280,
+              "delta": -74880
+            }
+          ],
+          "writes": [
+            {
+              "label": "geometry.counters",
+              "full": 360,
+              "partial": 360,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.draws",
+              "full": 800,
+              "partial": 800,
+              "delta": 0
+            },
+            {
+              "label": "geometry.seen.ranges",
+              "full": 320,
+              "partial": 320,
+              "delta": 0
+            },
+            {
+              "label": "scene.indices",
+              "full": 15360,
+              "partial": 7200,
+              "delta": -8160
+            },
+            {
+              "label": "scene.instances",
+              "full": 1920,
+              "partial": 1920,
+              "delta": 0
+            },
+            {
+              "label": "scene.meshes",
+              "full": 1920,
+              "partial": 480,
+              "delta": -1440
+            },
+            {
+              "label": "scene.surfaces",
+              "full": 5600,
+              "partial": 5600,
+              "delta": 0
+            },
+            {
+              "label": "scene.vertices",
+              "full": 122880,
+              "partial": 57600,
+              "delta": -65280
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "pairs": 120,
+  "targets": {
+    "colorGeometry": 0,
+    "colorBytes": 0,
+    "neighbors": 0,
+    "binds": 0,
+    "resamples": 0,
+    "extractions": 0
+  },
+  "status": "complete"
+}
