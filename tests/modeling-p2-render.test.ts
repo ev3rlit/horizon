@@ -1,3 +1,5 @@
+/// <reference lib="es2024.promise" />
+// The recording device uses Promise.withResolvers in Node, like the rendering package tests.
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createRecordingDevice } from '../packages/rendering/src/backend'
