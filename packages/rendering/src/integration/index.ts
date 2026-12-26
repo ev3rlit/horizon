@@ -5,3 +5,4 @@
 export * from './binding'
 export * from './group'
 export * from './presentation'
+export * from './evidence'

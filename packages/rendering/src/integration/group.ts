@@ -1,7 +1,8 @@
 import type { CycleDecision } from '../compile/types'
 import { EngineFault } from '../engine'
 import type { FrameInput, RenderView } from '../host/types'
-import type { StagedView, View } from '../host/view'
+import type { StagedView, View, SubmissionReceipt } from '../host/view'
+export type { SubmissionReceipt } from '../host/view'
 import { same } from '../ir/data'
 import { fault } from '../ir/fault'
 
@@ -20,6 +21,7 @@ export type DisplayGroupReport = Readonly<{
   shared: number
   views: readonly string[]
   cycles: readonly CycleDecision[]
+  submissions: readonly SubmissionReceipt[]
 }>
 
 const mismatch = () =>
@@ -79,6 +81,7 @@ function prepare(request: DisplayGroupRequest) {
   }
 
   let cycles: readonly CycleDecision[] = []
+  const submissions: SubmissionReceipt[] = []
   let sharedDone = false
   let pinned: (() => boolean) | undefined
   let next = 0
@@ -106,17 +109,23 @@ function prepare(request: DisplayGroupRequest) {
       try {
         if (producer && !sharedDone) {
           running = producer
-          cycles = producer.submit({ sequence: seq, phase: 'shared', shared, demanded, held }, budget)
+          const result = producer.submit(
+            { sequence: seq, phase: 'shared', shared, demanded, held },
+            budget,
+          )
+          cycles = result.cycles
+          if (result.receipt) submissions.push(result.receipt)
           sharedDone = true
           pinned = producer.pinShared()
         }
         for (; next < staged.length; next++) {
           running = staged[next]
           if (pinned && !pinned()) throw mismatch()
-          running.submit(
+          const { receipt } = running.submit(
             { sequence: seq, phase: 'view', shared: new Set(running.shared.keys()), demanded, held },
             running.budget,
           )
+          if (receipt) submissions.push(receipt)
         }
       } catch (error) {
         // The backend must explicitly signal that nothing was submitted. Unknown outcomes
@@ -143,6 +152,7 @@ function prepare(request: DisplayGroupRequest) {
         shared: cycles.some((d) => d.parts > 0) ? 1 : 0,
         views: Object.freeze(views.map((v) => v.id)),
         cycles: Object.freeze(cycles),
+        submissions: Object.freeze(submissions),
       })
       return report
     },

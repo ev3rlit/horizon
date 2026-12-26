@@ -131,6 +131,8 @@ export type FrameInput = Readonly<{ time: number; delta: number; cut?: boolean }
 
 export interface RenderView {
   readonly id: string
+  /** Starts at one and advances on renderer device replacement. */
+  readonly deviceGeneration: number
   readonly plan: Plan
   /** Changes parts of the view. A new document is compiled first, and everything that came
    * with it takes effect in one frame; until then the old picture stays. Without a document
@@ -195,7 +197,8 @@ export type ViewReport = Readonly<{
     consumers: readonly Id[]
     sharedWith: readonly Id[]
   }>[]
-  timing: FrameTiming | null
+  /** The original device submission as well as the view-local frame number. */
+  timing: (FrameTiming & { submission?: number; deviceGeneration?: number }) | null
   metrics: Readonly<Record<string, number>>
 }>
 export interface Renderer {

@@ -16,8 +16,9 @@ import { createView, type Core, type View, type ViewHost, type WorldEntry } from
 // submission number, even while the previous renderer still has work in flight.
 const deviceFrames = new WeakMap<Device, number>()
 
-const createCore = (device: Device): Core => ({
+const createCore = (device: Device, generation = 1): Core => ({
   device,
+  generation,
   pool: createStoragePool(device),
   pipelines: createPipelineCache(device),
   uploads: createUploads(device),
@@ -67,7 +68,7 @@ export function createRenderer(options: RendererOptions): Renderer {
       try {
         const device = await recover(reason)
         if (disposed) return
-        core = createCore(device)
+        core = createCore(device, core.generation + 1)
         gone = null
         watch(core)
         for (const view of views.values()) view.revive()
@@ -112,7 +113,12 @@ export function createRenderer(options: RendererOptions): Renderer {
       const timing = core.device.timing()
       const found = timing && unmeasured.get(timing.frame)
       if (!found) return
-      found.view.measured({ ...timing, frame: found.frame })
+      found.view.measured({
+        ...timing,
+        frame: found.frame,
+        submission: timing.frame,
+        deviceGeneration: core.generation,
+      })
       for (const number of unmeasured.keys()) if (number <= timing.frame) unmeasured.delete(number)
     },
     closed(view) {

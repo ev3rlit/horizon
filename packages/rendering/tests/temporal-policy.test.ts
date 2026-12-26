@@ -268,6 +268,11 @@ test('delayed per-view costs do not alter an open group or duplicate shared work
     assert.equal(b.inspect().level, 0)
     const retried = group.render({ ...temporalGroup([first, second]), views })
     assert.equal(submissions, 4)
+    assert.deepEqual(
+      retried.submissions.map((r) => r.owner),
+      [null, 'left', 'right'],
+    )
+    assert.equal(new Set(retried.submissions.map((r) => r.submission)).size, 3)
     assert.equal(work('sky.draw').length, count + 1)
     const old = a.accept(retried)
     assert.equal(old.level, 0)
@@ -287,6 +292,7 @@ test('delayed per-view costs do not alter an open group or duplicate shared work
       ],
     )
     const replacement = createTemporalView(views[0], { ...policy, deviceGeneration: 2 })
+    await assert.rejects(replacement.render(request(14)), codeOf('render.frameIdentity'))
     assert.equal(replacement.observe(a.accept(receipt), 11).reason, 'stale')
     assert.deepEqual(replacement.inspect(), start)
     replacement.dispose()
@@ -296,6 +302,56 @@ test('delayed per-view costs do not alter an open group or duplicate shared work
     group.dispose()
     renderer.dispose()
     assert.deepEqual(device.live, [])
+  }
+})
+
+test('the view timer consumes only the requested submission and cannot invent missing GPU time', async () => {
+  const { view, device, renderer } = setup()
+  const v = await view()
+  const c = createTemporalView(v, policy)
+  const recorded = device.timing.bind(device)
+  try {
+    device.timing = () => null
+    const t = await c.render(request(0))
+    assert.equal(c.poll(t), undefined)
+    assert.equal(recorded()?.frame, t.submission)
+    device.timing = () => ({
+      frame: t.submission,
+      gpu: 11,
+      passes: [{ label: 'draw', begin: 0, end: 11, milliseconds: 11 }],
+    })
+    assert.equal(c.poll(t)?.next.high, 1)
+    assert.equal(c.poll(t)?.reason, 'stale')
+    device.timing = recorded
+    const t1 = await c.render(request(1))
+    const t2 = await c.render(request(2))
+    assert.equal(c.poll(t1)?.reason, 'missing')
+    assert.equal(c.poll(t2)?.reason, 'missing')
+    assert.equal(c.inspect().high, 0)
+  } finally {
+    c.dispose()
+    renderer.dispose()
+    assert.deepEqual(device.live, [])
+  }
+})
+
+test('matching view names on different renderers cannot exchange receipts', async () => {
+  const a = setup(),
+    b = setup()
+  const group = createDisplayGroup()
+  try {
+    const v = await a.view()
+    const other = await b.view()
+    const controller = createTemporalView(v, policy)
+    const frame = await controller.prepare(request(1))
+    const wrong = group.render({ ...frame, views: [other] })
+    assert.throws(() => controller.accept(wrong), codeOf('render.frameIdentity'))
+    assert.equal((await controller.render(request(1))).frame, 0)
+    controller.dispose()
+  } finally {
+    group.dispose()
+    a.renderer.dispose()
+    b.renderer.dispose()
   }
 })
 

@@ -12,6 +12,7 @@ import { sampleRaster } from '../src/features/field/raster'
 import { createWorldBinding, fieldRaster, linkRendering } from '../src/integration/binding'
 import type { RenderPort } from '../src/ir/semantics'
 import { openPresentation } from '../src/integration/presentation'
+import { frameEvidence } from '../src/integration/evidence'
 import { fault } from '../src/ir/fault'
 import { setup, world, output } from './host-kit'
 import { webgpu } from './graph-fixtures'
@@ -233,7 +234,21 @@ test('a rejected request cannot replace the pinned inputs for a retry or an acce
   const failure = await drawing
   assert.ok(!failure.ok && failure.error.context.retry === true)
   assert.equal((await display.render(next)).ok, false)
-  assert.equal(unwrap(await display.render(base)).inputTick, 41)
+  const accepted = unwrap(await display.render(base))
+  assert.equal(accepted.inputTick, 41)
+  assert.equal(accepted.stamp.at, 41000)
+  assert.deepEqual(
+    accepted.group.submissions.map((r) => r.owner),
+    ['a', 'b'],
+  )
+  const rows = frameEvidence(accepted.group, views[0].plan)
+  assert.deepEqual([...new Set(rows.map((row) => row.owner))], ['a', 'b'])
+  assert.ok(
+    rows.every((row) => row.sourcePath[0] === 'features' && row.sequence === 1 && row.implementation),
+  )
+  assert.throws(() => frameEvidence(accepted.group, { ...views[0].plan, hash: 'other' }))
+  const ids = accepted.group.submissions.map((r) => r.submission)
+  assert.equal(ids[1] - ids[0], 2)
   assert.equal(calls, 3)
   assert.equal((await display.render({ ...base, seq: 0 })).ok, false)
   assert.equal((await display.render({ ...base, delta: 0.5 })).ok, false)
@@ -243,7 +258,23 @@ test('a rejected request cannot replace the pinned inputs for a retry or an acce
   const altered = await display.render(base)
   assert.ok(!altered.ok && altered.error.code === 'render.frameIdentity')
   assert.equal(calls, 3)
-  assert.equal(unwrap(await display.render(next)).inputTick, 42)
+  const extracted = { world: next.world, scope, at: 42000, tick: 42, revisions: { bed: 1 } }
+  for (const bad of [
+    { tick: 41 },
+    { at: 41000 },
+    { world: world() },
+    { scope: { ...scope, generation: 0 } },
+    { revisions: { bed: -1 } },
+  ]) {
+    const rejected = await display.render({ ...next, extracted: { ...extracted, ...bad } })
+    assert.ok(!rejected.ok && rejected.error.code === 'render.staleInput')
+    assert.equal(calls, 3)
+  }
+  const fresh = unwrap(await display.render({ ...next, extracted }))
+  assert.equal(fresh.inputTick, 42)
+  extracted.revisions.bed = 2
+  assert.equal(fresh.revisions?.bed, 1)
+  assert.ok(!(await display.render({ ...next, extracted })).ok)
   assert.equal(calls, 5)
   display.dispose()
   renderer.dispose()

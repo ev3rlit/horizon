@@ -42,6 +42,7 @@ import type { Uploads } from './uploads'
 /** Everything that lives and dies with one device. */
 export type Core = Readonly<{
   device: Device
+  generation: number
   pool: StoragePool
   pipelines: PipelineCache
   uploads: Uploads
@@ -76,7 +77,7 @@ export type View = RenderView &
     /** Compiles everything again for a new device. When that fails, `render` says why. */
     revive(): void
     forget(): void
-    measured(timing: FrameTiming): void
+    measured(timing: NonNullable<ViewReport['timing']>): void
   }>
 
 /** Pins all inputs at the start of a group, before any view can submit commands. */
@@ -90,7 +91,35 @@ export type StagedView = Readonly<{
   held: ReadonlySet<Id>
   current(accepted?: boolean): boolean
   pinShared(): () => boolean
-  submit(selection: FrameSelection, budget?: number): readonly CycleDecision[]
+  submit(
+    selection: FrameSelection,
+    budget?: number,
+  ): Readonly<{
+    cycles: readonly CycleDecision[]
+    receipt?: SubmissionReceipt
+  }>
+}>
+
+const owners = new WeakMap<SubmissionReceipt, WeakRef<RenderView>>()
+
+/** Check an accepted receipt without retaining its view after disposal or trusting a reusable name. */
+export function acceptedBy(receipt: SubmissionReceipt, view: RenderView): boolean {
+  return owners.get(receipt)?.deref() === view
+}
+
+/** Device-local submission and the exact plan steps that ran in this part of the group. */
+export type SubmissionReceipt = Readonly<{
+  time: number
+  delta: number
+  cut: boolean
+  owner: string | null
+  deviceGeneration: number
+  submission: number
+  frame: number | null
+  planHash: string
+  passes: readonly number[]
+  size: readonly [number, number]
+  scale: readonly [number, number]
 }>
 
 type Settings = Readonly<{
@@ -723,7 +752,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       }
       const lost = lostSince()
       let scheduled = schedule(lost)
-      if (shared && scheduled.decisions.every((d) => d.parts === 0)) return scheduled.decisions
+      if (shared && scheduled.decisions.every((d) => d.parts === 0))
+        return { cycles: scheduled.decisions }
       const number = host.nextFrame(view, shared ? -1 : frame)
       const encoder = device.begin(number)
       const { sizes } = scheduled
@@ -838,6 +868,24 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       }
       accepted = true
       if (!shared) submitted++
+      const receipt: SubmissionReceipt | undefined =
+        selection &&
+        Object.freeze({
+          time: input.time,
+          delta: input.delta,
+          cut: !!input.cut,
+          owner: shared ? null : id,
+          deviceGeneration: core.generation,
+          submission: number,
+          frame: shared ? null : frame,
+          planHash: plan.hash,
+          passes: Object.freeze(
+            scheduled.steps.flatMap((step) => (step.kind === 'pass' ? [step.index] : [])),
+          ),
+          size: Object.freeze([...settings.size] as const),
+          scale: Object.freeze([...settings.scale] as const),
+        })
+      if (receipt && !shared) owners.set(receipt, new WeakRef(view))
 
       for (const [cycle, { completed }] of Object.entries(scheduled.state.cycles)) {
         const seen = viewsOf(cycle)
@@ -856,7 +904,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       core.shared.keep(scheduled.state, publishKeys, generationOf, viewsOf)
       if (shared) {
         notify()
-        return scheduled.decisions
+        return { cycles: scheduled.decisions, receipt }
       }
       at.cycles = cycleViews
       at.schedule = scheduled.state
@@ -888,7 +936,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       }
       frame++
       notify()
-      return scheduled.decisions
+      return { cycles: scheduled.decisions, receipt }
     }
     function notify() {
       warnings = frameWarnings
@@ -952,6 +1000,9 @@ export function createView(options: ViewOptions, host: ViewHost): View {
 
   const view: View = {
     id,
+    get deviceGeneration() {
+      return host.core().generation
+    },
     get plan() {
       return current().ready.plan
     },

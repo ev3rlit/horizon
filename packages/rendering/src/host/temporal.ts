@@ -13,6 +13,7 @@ import { createDisplayGroup, type DisplayGroupReport } from '../integration/grou
 import { same } from '../ir/data'
 import { fault } from '../ir/fault'
 import type { RenderView } from './types'
+import { acceptedBy } from './view'
 
 export type TemporalRequest = Readonly<{
   seq: number
@@ -23,6 +24,7 @@ export type TemporalRequest = Readonly<{
 }>
 export type TemporalFrame = HistoryStep &
   Readonly<{
+    continuity: Transition['continuity']
     view: string
     seq: number
     time: number
@@ -32,8 +34,11 @@ export type TemporalFrame = HistoryStep &
 export type TemporalTicket = TemporalFrame &
   Readonly<{
     deviceGeneration: number
+    submission: number
+    frame: number
   }>
-type Accepted = Pick<DisplayGroupReport, 'seq' | 'views'>
+type Accepted = Pick<DisplayGroupReport, 'seq' | 'views'> &
+  Partial<Pick<DisplayGroupReport, 'submissions'>>
 type Pending = {
   transition: Transition
   frame: TemporalFrame
@@ -107,6 +112,7 @@ export function createTemporalView(view: RenderView, options: TemporalPolicy) {
   }
 
   async function stage(request: TemporalRequest) {
+    if (view.deviceGeneration !== policy.deviceGeneration) throw mismatch()
     const { seq, time, continuity, sameScope = true, sameProjectionModel = true } = request
     if (!Number.isSafeInteger(seq) || seq < 0 || (pending && seq < pending.frame.seq)) throw mismatch()
     const retry = pending?.frame.seq === seq ? pending : undefined
@@ -118,6 +124,7 @@ export function createTemporalView(view: RenderView, options: TemporalPolicy) {
       return retry.frame
     }
     const frame: TemporalFrame = Object.freeze({
+      continuity,
       view: view.id,
       seq,
       time,
@@ -133,16 +140,45 @@ export function createTemporalView(view: RenderView, options: TemporalPolicy) {
   }
   function commit(report: Accepted): TemporalTicket {
     if (!pending || pending.frame.seq !== report.seq || !report.views.includes(view.id)) throw mismatch()
+    const receipt = report.submissions?.find((s) => s.owner === view.id)
+    if (
+      !receipt ||
+      !acceptedBy(receipt, view) ||
+      receipt.frame === null ||
+      receipt.deviceGeneration !== policy.deviceGeneration ||
+      receipt.time !== pending.frame.time ||
+      receipt.delta !== pending.frame.delta ||
+      receipt.cut !== pending.frame.cut ||
+      !same(receipt.scale, pending.frame.scale) ||
+      (pending.ticket && receipt.submission !== pending.ticket.submission)
+    )
+      throw mismatch()
     if (!pending.ticket) {
       last = pending.transition
       pending.ticket = Object.freeze({
         ...pending.frame,
         deviceGeneration: policy.deviceGeneration,
+        submission: receipt.submission,
+        frame: receipt.frame,
       })
       pending.samples.add(pending.ticket)
     }
     return pending.ticket
   }
+  function observe(ticket: TemporalTicket, milliseconds: number | null): ScaleDecision {
+    if (disposed) throw fault('disposed', [], 'The temporal controller was disposed.')
+    if (!samples.delete(ticket) || view.deviceGeneration !== policy.deviceGeneration)
+      return { next: state, reason: 'stale' }
+    const decision = chooseScale(
+      state,
+      { seq: ticket.seq, level: ticket.level, targetMs: policy.targetMs, milliseconds },
+      policy,
+    )
+    if (decision.next.level !== state.level) samples = new WeakSet<TemporalTicket>()
+    state = Object.freeze(decision.next)
+    return decision
+  }
+
   return {
     /** Installs the next scale before an external display group opens. An exact retry reuses its inputs. */
     async prepare(request: TemporalRequest): Promise<TemporalFrame> {
@@ -173,22 +209,23 @@ export function createTemporalView(view: RenderView, options: TemporalPolicy) {
     },
     /** Consumes a completed, private GPU duration for the original ticket, or null for a missing measurement.
      * Timings delivered after a request opened can only influence later requests. */
-    observe(ticket: TemporalTicket, milliseconds: number | null): ScaleDecision {
-      if (disposed) throw fault('disposed', [], 'The temporal controller was disposed.')
-      if (!samples.delete(ticket)) return { next: state, reason: 'stale' }
-      const decision = chooseScale(
-        state,
-        {
-          seq: ticket.seq,
-          level: ticket.level,
-          targetMs: policy.targetMs,
-          milliseconds,
-        },
-        policy,
+    observe,
+    /** Consume a matching view timer once. Undefined means it has not arrived yet.
+     * A skipped measurement breaks the streak without substituting a CPU cost. */
+    poll(ticket: TemporalTicket): ScaleDecision | undefined {
+      available()
+      if (!samples.has(ticket) || view.deviceGeneration !== policy.deviceGeneration)
+        return { next: state, reason: 'stale' }
+      const measured = view.inspect().timing
+      if (!measured || measured.frame < ticket.frame) return undefined
+      return observe(
+        ticket,
+        measured.frame === ticket.frame &&
+          measured.submission === ticket.submission &&
+          measured.deviceGeneration === ticket.deviceGeneration
+          ? measured.gpu
+          : null,
       )
-      if (decision.next.level !== state.level) samples = new WeakSet<TemporalTicket>()
-      state = Object.freeze(decision.next)
-      return decision
     },
     /** Returns the current counters and the level selected for the next new request. */
     inspect(): ScaleState {
