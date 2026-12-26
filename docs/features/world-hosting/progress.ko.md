@@ -1,17 +1,58 @@
 # Networking, World Hosting & Dedicated Server 진행 기록
 
-**현재 H0-05 Ultra · H0-A~D 통과 · 2026-12-26**
+**현재 H1-01 Ultra · 현행 경로 분석과 대조 실험 완료 · 2026-12-26**
 
-**다음 작업은 [H1-01 Ultra](prompt.ko.md#h1-01-ultra)다.** [관전 결과](h0-verification.ko.md) · [H1 읽기 계약](h0-verification.ko.md#read) · [지원표](h0-verification.ko.md#support) · [H1 개발 계획](development.ko.md#h1) · [공통 지침](prompt.ko.md#common)
+**다음 작업은 [H1-02 Max](prompt.ko.md#h1-02-max)다.** [구매와 판정 경로](h1-analysis.ko.md) · [재현 입력과 관측값](h1-observations.ko.md) · [H1 개발 계획](development.ko.md#h1) · [공통 지침](prompt.ko.md#common)
 
 ```text
-docs/features/world-hosting/prompt.ko.md의 공통 지침과 H1-01 Ultra 작업을 수행해 주세요.
-Ada의 buy(2)가 v1의 영수증으로 돌아오는 경로와 월드 수신함에서 purchaseItem이 소비되는 경로를 비교해 주세요.
-행동 권한·입력 범위·중복 이력, 도메인 명령과 대상 결정, 스텝 중 출력과 오류를 나눠 조사해 주세요.
-실험 ①·③·⑤를 실행하고 원문·입력 번호·판정 결과가 어디서 사라지는지 표시해 주세요. 같은 번호의 재전송과 서로 다른 두 구매를 구분할 최소 자료를 남겨 주세요.
+docs/features/world-hosting/prompt.ko.md의 공통 지침과 H1-02 Max 작업을 수행해 주세요.
+시간 지정 명령에 대해 언제 번호를 소비하고 무엇을 성공으로 답할지 결정해 주세요.
+v1 영수증을 재사용하는 안과 별도 버전에서 접수·최종 판정·조회를 분리하는 안을 같은 응답 유실 사례로 비교해 주세요.
+접수 전 거절, 대기, 규칙 거절, 자리 교체에 따른 취소, 완료, 만료와 결과 불명을 전이표로 만들고 각 경우의 재전송·조회 권한과 공개 오류를 정해 주세요.
 ```
 
-별도 학습 연동 경로 **H6은 미착수**다. H2와 시뮬레이션 P0의 준비 여부를 별도로 확인한다.
+H0-A~D는 통과했다. H1-A~D는 시간 지정 명령 경로가 없어 미실행이다. 별도 학습 연동 경로 **H6은 미착수**다. H2와 시뮬레이션 P0 준비 여부를 별도로 확인한다.
+
+## H1-01 Ultra
+
+**재전송과 새 구매의 차이는 수신함에 넣기 전에 보존해야 한다.** [두 입력의 최소 반례](h1-analysis.ko.md#minimum)에서 1번의 재전송과 새 2번은 모두 `purchaseItem(2)`로 바뀐다. 같은 경기의 참여자·명령 번호와 기본값 적용 전 원문을 함께 추적해야 한다. [H1-02의 질문](h1-analysis.ko.md#decision)은 응답 유실 뒤 언제 번호를 소비하고 언제부터 성공을 답할 수 있는지다.
+
+기준은 `world-hosting` 워크트리의 분리된 HEAD `2cc150593caf2d38835a15495c0e96d6c09721dc`다. 시작 시 추적 변경 12개, 미추적 28개, 스테이징 0개였다. 기존 Execution 소스와 시험, 제안서·계획·프롬프트·검토 재현을 포함한 40개 파일을 보존했다. macOS 26.2 arm64, Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15를 사용했다.
+
+| 커밋 | 담당 범위 |
+| --- | --- |
+| `2567a68a` | [직접 실행과 대조 실험](h1-observations.ko.md). 시드 71의 v1·도메인·월드·저장형 방·H0 관전을 각각 실행했다. |
+| `16664133` | [경로 분석](h1-analysis.ko.md). v1 권한과 이력, 도메인과 수신함, 스텝 실패와 출력 전달을 나눠 조사하고 소스·기존 시험·실행 결과를 대조했다. |
+
+기존 v1의 즉시 판정과 [H0 읽기 계약](h0-verification.ko.md#read)을 분석 기준으로 유지했다. 새 API와 상태 전이는 H1-02 검토 대상이다. 이번 단계에서는 제품 코드나 자동 시험을 추가하지 않았다.
+
+### H1-01 완료 시험별 근거
+
+아래 대조군은 기존 동작의 관측 결과다. H1의 새 경로에 대한 통과 판정은 보류한다.
+
+| ID | 기대값과 기존 경로에서 확인한 차이 | 새 경로 판정 |
+| --- | --- | --- |
+| H1-A | [①과 실제 관전](h1-observations.ko.md#frame). 2개 구매 직전 잔액 20, v1 영수증과 월드 소비 시각 0, 8,333 µs에 재고 6·잔액 12·물품 2, 공급 1건. 월드에 게시한 시점에는 접수 번호가 없다. | **미실행** · 시간 지정 접수와 최종 결과 연결 필요 |
+| H1-B | [1번 재전송](h1-observations.ko.md#receipt)은 출력 1건, [같은 사건 두 번 게시](h1-observations.ko.md#mail)는 출력 2건이다. v1은 권한·인자·순서 오류 시 번호를 유지하고 규칙 거절 영수증은 다시 찾는다. | **미실행** · 판정 전후 중복 처리와 기존 입력 순서 검증 필요 |
+| H1-C | [③과 복원](h1-observations.ko.md#restore). 잔액 12인 게임 복원은 미처리, 방 복원은 원래 영수증을 반환했다. v1의 65번째 판정 뒤 1번은 만료된다. 접속을 바꾼 같은 사람과 새 자리 점유자를 peer만으로 구분할 수 없다. | **미실행** · 대기 보존·자리 교체 취소·조회 격리 필요 |
+| H1-D | [⑤와 출력 전달](h1-observations.ko.md#effect). 10 ms 출력 후 20 ms에 실패한 월드는 완료 0스텝이다. 연결된 다른 월드에는 1건이 도착했다. 실제 외부 지급은 실행하지 않았다. | **미실행** · 실패 시 최종 성공·지급 0건, 확정 뒤 관측자 실패 시 재실행 0건 검증 필요 |
+
+### H1-01 실행 기록
+
+| 명령과 증거 | 종료 코드와 결과 |
+| --- | --- |
+| [검토 재현의 다섯 대조 실험](verification.ko.md#다섯-대조-실험) 전체 | 0. 지정한 ①·③·⑤ 포함 5개 통과. 기존 미커밋 Execution 경로도 사용했다. |
+| [추가 관찰 A~E](h1-observations.ko.md#receipt)의 각 `node --import tsx --input-type=module` 블록 | 각각 0. 문서에서 다시 꺼내 실행한 출력은 최초 기록과 같았다. `git archive 2567a68a`에서 엔진 소스·상점 선언·설정·관찰 문서를 꺼내 기존 의존성만 연결한 임시 사본에서도 5개 출력이 일치했다. |
+| `npm run test:network` · `npm run test:world-runtime` · `node --import tsx --test tests/execution-clock.test.ts tests/context-network.test.ts` | 각각 0. 47·106·27개 통과. |
+| `npm run test:hosting` · `node --import tsx --test tests/composition-domain.test.ts` · `npm run check` | 각각 0. 52·6개 통과, 타입 검사 통과. 위 세 묶음과 합쳐 238개 통과, 실패·건너뜀 0개. |
+| 아래 실패 시점 집중 검사 | 0. [확정 뒤 구독자 실패](../../../tests/multi-world-execution.test.ts#L50) 등 6개 통과. 이미 실행한 시험과 겹치므로 합계에 더하지 않았다. |
+
+```sh
+node --import tsx --test \
+  --test-name-pattern='a world owns each instant|Only declared rejections|Failed host operations|output receiver failure|H0-D: a failed step exposes' \
+  tests/multi-world-execution.test.ts tests/composition-network-actions.test.ts tests/composition-network-room.test.ts \
+  tests/multi-world.test.ts tests/world-hosting.test.ts
+```
 
 ## H0-05 Ultra
 
