@@ -269,6 +269,14 @@
       "types": "./dist/core/hosting/index.d.ts",
       "import": "./dist/core/hosting/index.js"
     },
+    "./hosting/server": {
+      "types": "./dist/core/hosting/server.d.ts",
+      "import": "./dist/core/hosting/server.js"
+    },
+    "./hosting/workers": {
+      "types": "./dist/core/hosting/workers.d.ts",
+      "import": "./dist/core/hosting/workers.js"
+    },
     "./network": {
       "types": "./dist/core/network/index.d.ts",
       "import": "./dist/core/network/index.js"

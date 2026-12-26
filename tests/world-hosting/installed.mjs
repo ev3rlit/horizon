@@ -12,7 +12,8 @@ const cwd = await mkdtemp(join(tmpdir(), 'everlight-hosting-consumer-'))
 try {
   await writeFile(join(cwd, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
   await writeFile(join(cwd, 'counter.json'), JSON.stringify(counter()))
-  await cp(new URL('./consumer.mjs', import.meta.url), join(cwd, 'consumer.mjs'))
+  const suites = ['consumer.mjs', 'consumer-integration.mjs']
+  for (const suite of suites) await cp(new URL(suite, import.meta.url), join(cwd, suite))
   execFileSync(
     'npm',
     [
@@ -26,7 +27,7 @@ try {
     ],
     { cwd, stdio: 'inherit' },
   )
-  execFileSync(process.execPath, ['--test', 'consumer.mjs'], { cwd, stdio: 'inherit' })
+  execFileSync(process.execPath, ['--test', ...suites], { cwd, stdio: 'inherit' })
 } finally {
   await rm(cwd, { recursive: true, force: true })
 }
