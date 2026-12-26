@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict'
 import { random, runtime, world } from 'everlight-engine'
 import * as rules from 'everlight-engine/composition'
-import { domain } from 'everlight-engine/domains'
+import { domain, command, integerInput } from 'everlight-engine/domains'
 import * as net from 'everlight-engine/network'
-import { compileHosting, roomFragment, spectatorView } from 'everlight-engine/hosting'
+import { compileHosting, composeRooms, roomFragment, spectatorView } from 'everlight-engine/hosting'
 
 function value(result) {
   if (!result.ok) throw Error(result.error.code)
@@ -29,6 +29,7 @@ const shop = domain(
           rules.increment('stock', rules.multiply(-1, rules.payload())),
           rules.increment('cash', rules.multiply(-1, cost)),
           rules.increment('items', rules.payload()),
+          rules.emit('supplied', rules.payload()),
         ),
       ),
     ),
@@ -113,4 +114,69 @@ try {
   console.log('After detach, owner still sees stock', owner.read(handle, stock))
 } finally {
   runtime.close(session)
+}
+
+// Opt in on a new owned world. Keep the host and its session on the server.
+const trading = net.network(
+  policy,
+  command('buy', 'purchaseItem', 'Counter', 1, integerInput(1, 3)),
+  net.grant('Ada', 'buy', 'shop.funds'),
+)
+const timing = roomFragment('orders', {
+  version: 1,
+  rooms: [{ id: 'shop', commands: { version: 2, boundary: 'beforeStep', history: 64 } }],
+})
+const timed = value(compileHosting(composeRooms(rooms, timing), project, { 'store-v1': trading }))
+const supplied = []
+const market = value(
+  timed.open('shop', 'market', {
+    seed: 71,
+    onOutput: ({ output }) => supplied.push([output.time, output.name, output.value]),
+  }),
+)
+try {
+  const { room, session } = market
+  const host = room.commands
+  const owner = runtime.host(session)
+  const [store] = owner.list()
+  const player = value(host.join('left', 'Ada'))
+  const bo = value(room.watch('right', 'Bo'))
+  const { scope, epoch } = player
+  // Keep this original across a lost response and a new connection.
+  const request = { version: 2, kind: 'submit', scope, epoch, sequence: 1, id: 'buy', value: 2 }
+  value(player.exchange(request))
+  const accepted = value(player.exchange(request))
+  assert.equal(accepted.kind, 'accepted')
+  assert.equal(owner.read(store, cash), 20)
+  assert.equal(owner.inspect(store).pending, 1)
+  console.log('market', accepted.kind, 'step', accepted.step, 'cash', owner.read(store, cash))
+  display(bo)
+
+  player.close()
+  const next = value(host.reconnect(scope.participantId))
+  const lookup = { version: 2, kind: 'lookup', scope, epoch: next.epoch, request }
+  assert.equal(value(next.exchange(lookup)).kind, 'accepted')
+  owner.step(store)
+  const result = value(next.exchange(lookup))
+  assert.equal(result.kind, 'final')
+  assert.equal(result.status, 'applied')
+  assert.equal(result.inputUs, 0)
+  assert.deepEqual(result.point, { steps: 1, positionUs: 8333 })
+  assert.equal(owner.read(store, cash), 12)
+  assert.deepEqual(supplied, [[0, 'supplied', 2]])
+  console.log(
+    'market',
+    result.status,
+    result.inputUs,
+    '->',
+    result.point.positionUs,
+    'cash',
+    owner.read(store, cash),
+    'outputs',
+    supplied.length,
+  )
+  display(bo)
+  display(value(room.watch('left', 'Ada')))
+} finally {
+  value(market.room.close())
 }

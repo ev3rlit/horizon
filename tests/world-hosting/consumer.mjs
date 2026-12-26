@@ -275,3 +275,53 @@ test('H0-B/D: a v1 player receipt and pending command remain isolated from the s
     server.dispose()
   }
 })
+
+test('H1: installed v2 room separates acceptance from settlement and recovers a lost reply', () => {
+  const timing = part('orders', { commands: { version: 2, boundary: 'beforeStep', history: 2 } })
+  const timed = take(compile(composeRooms(rooms, timing)))
+  const outputs = []
+  const { room, session } = take(
+    timed.open('shop', 'store', { seed: 71, onOutput: ({ output }) => outputs.push(output.value) }),
+  )
+  try {
+    const { commands } = room
+    const live = runtime.host(session)
+    const [store] = live.list()
+    const ada = take(commands.join('left', 'Ada'))
+    const bo = join(room, 'right', 'Bo')
+    const { scope, epoch } = ada
+    const request = { kind: 'submit', version: 2, scope, epoch, sequence: 1, id: 'buy', value: 2 }
+    const accepted = take(ada.exchange(request))
+    assert.equal(accepted.kind, 'accepted')
+    assert.deepEqual(take(ada.exchange(structuredClone(request))), accepted)
+    assert.equal(live.read(store, fields[1]), 20)
+    bo.read(0, 1, 'snapshot', [8])
+    live.step(store)
+    const next = take(commands.reconnect(scope.participantId))
+    reject(ada.exchange(request), 'stale')
+    const lookup = { kind: 'lookup', version: 2, scope, epoch: next.epoch, request }
+    assert.deepEqual(take(next.exchange(lookup)), {
+      kind: 'final',
+      status: 'applied',
+      version: 2,
+      scope,
+      epoch: 2,
+      sequence: 1,
+      requestEpoch: 1,
+      step: 1,
+      point: { steps: 1, positionUs: 8333 },
+      inputUs: 0,
+    })
+    assert.deepEqual(take(commands.inspect(scope.participantId)), {
+      acceptedThrough: 1,
+      finalizedThrough: 1,
+      halted: false,
+      retained: [{ sequence: 1, step: 1, order: 1 }],
+    })
+    bo.read(1, 2, 'delta', [6])
+    join(room, 'left', 'Ada').read(1, 1, 'snapshot', [6, 12, 2])
+    assert.deepEqual(outputs, [2])
+  } finally {
+    take(room.close())
+  }
+})
