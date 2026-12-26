@@ -137,3 +137,18 @@ test('P2-B · same labels on a replacement owner cannot revive an old connection
   assert.equal(code(next.a.connection.call({ ...read, subject: 'Ada' })), 'interface.argument')
   assert.equal(next.writes(), 0)
 })
+
+test('P2-B · a changed generation retires the old target even at the same time and commit', () => {
+  const { source, host, a, b } = fixture()
+  const previous = source.observe
+  let generation = 1
+  source.observe = (subject) => ({ ...previous.call(source, subject), generation })
+  source.stamp = () => ({ run: 'battle', generation, commit: 0, timeUs: 0 })
+  const late = a.prepare(read)
+  generation++
+  assert.equal(code(b.connection.call(read)), 'interface.stale')
+  assert.equal(code(late()), 'interface.stale')
+  assert.equal(code(b.connection.call(run)), 'interface.denied')
+  assert.deepEqual(a.connection.call({ op: 'list' }), { ok: true, value: [] })
+  assert.equal(host.stats().retained, 0)
+})

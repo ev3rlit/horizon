@@ -2333,14 +2333,17 @@
   "everlight-engine/interface": {
     "type": [
       "ActionSpec", "ApprovalHost", "ApprovalPolicy", "ApprovalRecord", "GoalMode", "GoalSample",
-      "IntentArguments", "InterfaceAccess", "InterfaceDefinition", "InterfaceOwner", "InterfacePlan",
-      "InterfaceSession", "InterfaceSnapshot", "PlanBinding", "Verdict"
+      "IntentArguments", "InterfaceAccess", "InterfaceConnection", "InterfaceDefinition", "InterfaceGrant",
+      "InterfaceOwner", "InterfacePlan", "InterfacePolicy", "InterfaceSession", "InterfaceSnapshot",
+      "InterfaceSource", "PlanBinding", "Verdict"
     ],
     "schema": ["interfaceSchema", "planBindingSchema"],
     "declare": ["editIntentArguments"],
     "compile": ["compileInterface"],
     "host": [
-      "createApprovalHost",
+      "createApprovalHost", "createInterfaceHost",
+      "InterfaceConnection.call", "InterfaceConnection.epoch", "InterfaceConnection.onInvalidate",
+      "InterfaceSource.events", "InterfaceSource.execute", "InterfaceSource.observe", "InterfaceSource.stamp",
       "ApprovalHost.approve", "ApprovalHost.cancel", "ApprovalHost.commit", "ApprovalHost.read",
       "ApprovalHost.revoke", "ApprovalHost.settle", "ApprovalHost.submit", "ApprovalPolicy.inspect",
       "InterfaceOwner.access", "InterfaceOwner.act", "InterfaceOwner.condition", "InterfaceOwner.read",
@@ -4513,6 +4516,8 @@
       "Documents",
       "Environment",
       "IdentifierQuery",
+      "InterfaceExchange",
+      "InterfaceRequest",
       "Operation",
       "Permission",
       "Pipeline",
@@ -4567,6 +4572,7 @@
       "VersionedFiles.revision",
       "bindEnvironment",
       "checkCancelled",
+      "createInterfaceRegistry",
       "createRegistry",
       "failure",
       "operation",

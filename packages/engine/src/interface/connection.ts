@@ -54,13 +54,19 @@ export type InterfaceSource = {
   /** Optional fast path. The stamp must cover every change in values, predicate and permissions.
    * Include private validity changes in dependency. Never include it in a public result. */
   stamp?(subject: string): Execution
+  /** Read the owner's consistent snapshot for this authenticated subject. */
   observe(subject: string): InterfaceSnapshot
+  /** Recheck the action in the authoritative domain and return only its actual outcome. */
   execute(subject: string, input: string, action: string, value: number): InputResult
+  /** Inspect retained public cues without advancing the receiver's delivery position. */
   events?(): { gap: boolean; entries: readonly { key: string; timeUs: number; cue: string }[] }
   /** Project the original order from trusted evidence, without forwarding raw host reports. */
   order?: {
+    /** Return a reference only while this subject is allowed to inspect it. */
     ref(subject: string): string | undefined
+    /** Read the approved public fields, with no acknowledgement or settlement. */
     read(): { recordRevision: number; status: string; [key: string]: unknown }
+    /** Check the original envelope at most once per terminal outcome. */
     resolve(): void
   }
 }
@@ -163,10 +169,36 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
   const policies = new Map<string, InterfacePolicy>()
   const clients = new Set<{ subject: string; invalidate: () => () => void }>()
   const cache = new Map<string, Cached>()
+  const identities = new Map<string, string>()
   const inputs = new Map<string, Map<string, Input>>()
   const counts = new Map<string, number>()
   let checks = 0
   let active = true
+  /** Invalidate an execution before detaching its owner or replacing its target generation. */
+  function retire(id: string) {
+    if (!targets.delete(id)) return
+    identities.delete(id)
+    for (const [key, entry] of cache) if (entry.view.id === id) cache.delete(key)
+    const affected = [...clients].filter((client) =>
+      Object.hasOwn(policies.get(client.subject) ?? {}, id),
+    )
+    for (const clear of affected.map((client) => client.invalidate())) clear()
+  }
+  function pin(source: InterfaceSource, stamp: Execution) {
+    const identity = JSON.stringify([
+      stamp.run,
+      stamp.generation,
+      source.definition.target,
+      source.definition.clock,
+    ])
+    const prior = identities.get(source.id)
+    if (prior !== undefined && prior !== identity) {
+      retire(source.id)
+      throw Error('interface.stale')
+    }
+    identities.set(source.id, identity)
+  }
+  /** Replace an authenticated subject's detached policy and synchronously revoke the prior audience. */
   function setPolicy(subject: string, next: InterfacePolicy) {
     checkTree(next)
     if (sameData(policies.get(subject), next)) return
@@ -188,9 +220,11 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
     const scope = JSON.stringify([source.id, subject])
     const old = cache.get(scope)
     try {
-      const stamp = source.stamp?.(subject)
+      const stamp = source.stamp ? { ...source.stamp(subject) } : undefined
+      if (stamp) pin(source, stamp)
       if (stamp && old && sameData(old.stamp, stamp)) return old.view
       const raw = source.observe(subject)
+      if (!stamp) pin(source, raw)
       const { run, generation, commit, timeUs } = raw
       if (
         raw.subject !== subject ||
@@ -215,8 +249,8 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
         view,
         sample: stamp ? undefined : structuredClone(raw),
       })
-      const key = JSON.stringify([source.id, subject, grant.revision, commit])
-      counts.set(key, (counts.get(key) ?? 0) + 1)
+      const group = JSON.stringify([source.id, subject, grant.revision, commit])
+      counts.set(group, (counts.get(group) ?? 0) + 1)
       return view
     } catch (error) {
       cache.delete(scope)
@@ -331,6 +365,7 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
     return ok(observation(source, subject, grant, valid))
   }
 
+  /** Bind a trusted principal, with an optional transport-level write prohibition. */
   function attach(principal: string, readOnly = false) {
     let epoch = 0
     let closed = false
@@ -431,6 +466,7 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
   return {
     attach,
     setPolicy,
+    retire,
     stats: () => ({
       checks,
       retained: cache.size,
@@ -443,6 +479,8 @@ export function createInterfaceHost(sources: readonly InterfaceSource[], allocat
       active = false
       for (const clear of [...clients].map((client) => client.invalidate())) clear()
       clients.clear()
+      targets.clear()
+      identities.clear()
       cache.clear()
       inputs.clear()
       policies.clear()
