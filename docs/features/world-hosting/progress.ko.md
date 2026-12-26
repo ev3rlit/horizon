@@ -1,17 +1,51 @@
 # Networking, World Hosting & Dedicated Server 진행 기록
 
-**현재 H1-01 Ultra · 현행 경로 분석과 대조 실험 완료 · 2026-12-26**
+**현재 H1-02 Max · 명령 번호와 최종 판정 설계 완료 · 2026-12-26**
 
-**다음 작업은 [H1-02 Max](prompt.ko.md#h1-02-max)다.** [구매와 판정 경로](h1-analysis.ko.md) · [재현 입력과 관측값](h1-observations.ko.md) · [H1 개발 계획](development.ko.md#h1) · [공통 지침](prompt.ko.md#common)
+**다음 작업은 [H1-03 Ultra](prompt.ko.md#h1-03-ultra)다.** [명령 계약](h1-contract.ko.md) · [전이표](h1-contract.ko.md#transitions) · [시험별 기대값](h1-contract.ko.md#acceptance) · [H1 계획](development.ko.md#h1) · [공통 지침](prompt.ko.md#common)
 
 ```text
-docs/features/world-hosting/prompt.ko.md의 공통 지침과 H1-02 Max 작업을 수행해 주세요.
-시간 지정 명령에 대해 언제 번호를 소비하고 무엇을 성공으로 답할지 결정해 주세요.
-v1 영수증을 재사용하는 안과 별도 버전에서 접수·최종 판정·조회를 분리하는 안을 같은 응답 유실 사례로 비교해 주세요.
-접수 전 거절, 대기, 규칙 거절, 자리 교체에 따른 취소, 완료, 만료와 결과 불명을 전이표로 만들고 각 경우의 재전송·조회 권한과 공개 오류를 정해 주세요.
+docs/features/world-hosting/prompt.ko.md의 공통 지침과 H1-03 Ultra 작업을 수행해 주세요.
+접수와 중복 이력, 수신함의 승인된 도메인 명령 실행, 결과 조회와 재접속을 나눠 구현해 주세요. 공통 명령 자료형과 상점 통합 예제는 한 담당자가 관리해 주세요.
+기존 grant와 도메인 검사를 실제 입력 시점에 적용하고 기존 post와의 소비 순서를 보존해 주세요. 접수 응답과 닫힌 스텝의 최종 결과를 분리해 주세요.
+v1을 그대로 실행하면서 새 메모리 방에서 구매·재전송·거절·취소·실패를 자동 시험해 주세요.
 ```
 
 H0-A~D는 통과했다. H1-A~D는 시간 지정 명령 경로가 없어 미실행이다. 별도 학습 연동 경로 **H6은 미착수**다. H2와 시뮬레이션 P0 준비 여부를 별도로 확인한다.
+
+## H1-02 Max
+
+**접수 시 번호를 소비하고, 해당 스텝을 마친 뒤에만 구매 성공을 답한다.** [같은 응답 유실 사례](h1-contract.ko.md#comparison)에 v1 영수증 재사용과 별도 버전의 접수·판정·조회를 적용했다. H1-03에는 두 번째 안을 제안한다. 재접속과 자리 교체를 구분하고 대기 건을 완료 이력에서 분리한다. 스텝 실패 시 방을 격리하고 보류한 출력과 판정 후보를 폐기한다. v1과 H0의 기존 계약은 유지한다.
+
+기준은 `world-hosting` 워크트리의 분리된 HEAD `a8544aea675e2f8430ad5c8a5eedff633beae97d`다. 시작 시 추적 변경 12개, 미추적 28개, 스테이징 0개였다. 기존 Execution 소스·시험, 설계 제안서·계획·프롬프트·검토 재현을 포함한 40개 파일은 보존했다. macOS 26.2 arm64, Node.js 24.18.0, npm 11.16.0, TypeScript 7.0.2, tsx 4.23.15를 사용했다.
+
+| 커밋 | 담당 범위 |
+| --- | --- |
+| `e53abbf6` | [H1 계약](h1-contract.ko.md). v1 대조 실험과 선택 근거, 명령 주소와 원문, 상태 전이·조회 권한·공개 오류, 순서와 실패 처리 |
+| `05b4b130` | [H1 완료 시험별 기대값과 구현 인계](h1-contract.ko.md#acceptance). 응답 유실, 기존 게시와의 순서, 이력 한도, 실패 시점별 검증 조건 |
+
+이 문서의 제안은 사용자 확정 결정과 구분한다. 공통 지침에 따라 제품 코드와 새 자동 시험은 H1-03에서 시작한다.
+
+### H1-02 완료 시험별 근거
+
+| ID | 구현 후 기대값과 이번 대조군의 관측값 | 시간 지정 경로 |
+| --- | --- | --- |
+| H1-A | 접수 때 잔액 20, 입력 0 µs, 완료 8,333 µs에 (재고 6, 잔액 12, 물품 2)와 공급 1건을 기대한다. [v1 응답 유실](h1-contract.ko.md#replay)에서는 스텝 없이 tick 0 영수증과 잔액 12가 나왔다. [수동 관전](h1-observations.ko.md#frame)은 완료 시각과 세 값이 일치했다. | **미실행** |
+| H1-B | 동일 1번을 반복하면 구매 한 번, 새 2번이면 두 번을 기대한다. [v1](h1-observations.ko.md#receipt)은 중복 시 잔액 12, [원시 사건 두 건](h1-observations.ko.md#mail)은 잔액 4다. 3·3·1개 순서에서는 두 번째만 잔액 부족으로 거절됐다. | **미실행** |
+| H1-C | 본인의 대기·판정 조회, 자리 교체 시 취소, 새 점유자 차단, 만료와 결과 불명 구분이 필요하다. [재접속](h1-contract.ko.md#replay) 직후 v1 대기 수는 전달 전후 모두 0이었다. 원문 확인 결과는 각각 미처리와 성공이다. [복원 대조](h1-observations.ko.md#restore)에서도 잔액만으로 결과를 구별할 수 없었다. | **미실행** |
+| H1-D | 10 ms 출력 후 20 ms 실패에서 최종 성공·외부 지급 0건, 확정 뒤 관측자 예외에서 재실행 0건을 기대한다. [기존 전달](h1-observations.ko.md#effect)에서는 100 ms 스텝 완료 0건에도 연결된 Bank가 1건을 받았다. 실제 지급은 실행하지 않았다. | **미실행** |
+
+### H1-02 실행 기록
+
+| 명령과 근거 | 종료 코드와 결과 |
+| --- | --- |
+| `node --import tsx packages/cli/src/main.ts`로 가이드·모듈 목록과 API 사용 예 조회 | 목록과 가이드 0. `describe api`에 이름을 한꺼번에 넣자 `schema.invalid`가 발생해 1로 종료했다. 같은 이름을 네 묶음으로 나누자 각각 0으로 종료했다. |
+| [기존 다섯 대조 실험](verification.ko.md#다섯-대조-실험) 전체와 [H1-01의 A~E](h1-observations.ko.md#receipt) 명령 | 각각 0. ①·③·⑤ 포함 5개 통과, 추가 관찰 5개도 이전 기록과 일치했다. 미커밋 Execution 경로가 포함된 현재 사본에서 실행했다. |
+| [v1 전달 전후와 처리 번호 대조](h1-contract.ko.md#replay)의 `node --import tsx --input-type=module` | 0. 인위적으로 `processed=1`만 적용하자 잔액 20, 대기 0건, 다음 번호 2였다. 문서에서 명령을 다시 추출해 실행해도 세 줄의 출력이 일치했다. |
+| `npm run test:network` | 샌드박스에서 `listen EPERM 127.0.0.1`로 5건이 막혀 종료 코드 1이었다. 루프백을 허용해 같은 명령으로 다시 실행한 결과 0, 47개 통과. |
+| `npm run test:world-runtime` · `node --import tsx --test tests/execution-clock.test.ts tests/context-network.test.ts` | 각각 0. 106·27개 통과. |
+| `npm run test:hosting` · `node --import tsx --test tests/composition-domain.test.ts` · `npm run check` | 각각 0. 52·6개 통과, 타입 검사 통과. 기존 회귀 시험은 합계 238개 통과, 실패·건너뜀 0개. |
+| [H1-01 실행 기록](#h1-01-실행-기록)의 실패 시점 집중 검사 | 0. 6개 통과. 회귀 시험과 겹쳐 합계에서는 제외했다. |
 
 ## H1-01 Ultra
 
