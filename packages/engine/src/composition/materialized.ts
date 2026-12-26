@@ -40,6 +40,7 @@ export type IndexOptions = {
       | 'contribute'
       | 'serialize-key'
       | 'member-write'
+      | 'position'
       | 'singleton',
   ) => void
 }
@@ -270,6 +271,7 @@ export function compileIndex(
     })
   }
   function position(row: RowData, rank: Rank): Position {
+    observe?.('position')
     const values = order.length ? (run.read('order', 0, [row]) as unknown[][])[0] : []
     const types: string[] = []
     const keys = values.map((raw) => {
@@ -293,9 +295,10 @@ export function compileIndex(
     }
     return byRank(a.rank, b.rank)
   })
-  // Only grouped output uses the first surviving member as its rank.
-  // Distinct keeps its own occurrences and does not consult this tree.
-  const trackMembers = !whole || options.opening?.omitMembers === false
+  // Only grouped output needs the first surviving member and the index
+  // of result positions. Whole aggregates read their sole group directly.
+  // Distinct keeps its own occurrences independently of both trees.
+  const rankGroups = !whole || options.opening?.omitMembers === false
   return {
     metrics,
     whole,
@@ -307,7 +310,7 @@ export function compileIndex(
     reduced,
     deps,
     observe,
-    trackMembers,
+    rankGroups,
   }
 }
 
@@ -330,7 +333,7 @@ export function materialize(
     reduced,
     deps,
     observe,
-    trackMembers,
+    rankGroups,
   } = plan
   const contributions = new Map<RowId, Contribution[]>()
   const groups = new Map<string, Group>()
@@ -369,7 +372,7 @@ export function materialize(
       }
       function apply(c: Contribution, delta: 1 | -1) {
         const group = edit(c.token, c.keys)
-        if (trackMembers) {
+        if (rankGroups) {
           observe?.('member-write')
           group.members = ranks.put(group.members, c.rank, delta === 1 ? true : undefined)
         }
@@ -409,9 +412,13 @@ export function materialize(
           row[name] = output(group.cells[i], m.kind, group.size)
         })
         group.result = freeze(row)
-        group.position = position(row, whole ? [0, 0] : ranks.first(group.members!).key)
-        candidate = positions.put(candidate, group.position, group.result)
-        if (!before || !sameData(before, row) || !previous || byRank(previous.rank, group.position.rank))
+        let moved = false
+        if (rankGroups) {
+          group.position = position(row, whole ? [0, 0] : ranks.first(group.members!).key)
+          candidate = positions.put(candidate, group.position, group.result)
+          moved = !previous || byRank(previous.rank, group.position.rank) !== 0
+        }
+        if (!before || moved || !sameData(before, row))
           changed.push({ ...(before && { before }), after: group.result })
       }
       return {

@@ -56,6 +56,7 @@ test('initial replay counts validated rows, emitted contributions and membership
     contribute: 2,
     'serialize-key': 2,
     'member-write': 2,
+    position: 1,
   })
   assert.deepEqual(session.statistics(), { evaluations: 0, scanned: 3, groups: 1 })
   assert.deepEqual(session.read(), { n: 2, total: 12, max: 9 })
@@ -65,7 +66,14 @@ test('initial replay counts validated rows, emitted contributions and membership
   table.commit([{ id: 3, patch: { lane: 'east' } }])
   assert.deepEqual(work, { ...initial, validate: 4 })
   table.commit([{ id: 1, patch: { hp: 0 } }])
-  assert.deepEqual(work, { ...initial, validate: 5, project: 4, singleton: 4, 'member-write': 3 })
+  assert.deepEqual(work, {
+    ...initial,
+    validate: 5,
+    project: 4,
+    singleton: 4,
+    'member-write': 3,
+    position: 2,
+  })
   assert.deepEqual(session.read(), { n: 1, total: 9, max: 9 })
   session.dispose()
   const disposed = { ...work }
@@ -162,6 +170,7 @@ test('a whole aggregate needs no member tree even when extrema tie and distinct 
     assert.deepEqual(a, b)
     assert.deepEqual(live.statistics(), previous.statistics())
     assert.equal(work['member-write'] ?? 0, 0)
+    assert.equal(work.position ?? 0, 0)
     assert.equal(work['serialize-key'] ?? 0, 0)
   }
   check([9, 3, 9])
@@ -198,6 +207,7 @@ test('group membership survives a constant key and group order follows the first
   assert.deepEqual(totals.read(), [])
   for (const { work } of [constant, grouped]) {
     assert.equal(work['member-write'], 6)
+    assert.ok(work.position > 0)
     assert.equal(work['serialize-key'], 3)
   }
   table.dispose()
@@ -375,4 +385,29 @@ test('custom schema checks use independent replays, including a reentrant edit',
     assert.equal(stages.filter((s) => s === 'validate').length, 1)
     table.dispose()
   }
+})
+
+test('the directly read aggregate stays silent when a batch changes only member order or distribution', () => {
+  const query = rows.compileQuery({
+    value: rows.pipe(rows.read('input'), rows.reduce(rows.sum(rows.field('hp')))),
+  })
+  const table = rows.track([ship(1, 4), ship(2, 7)])
+  const view = query.materialize(table)
+  const events: unknown[] = []
+  view.subscribe((change) => events.push(change))
+  table.commit([{ remove: 1 }, { insert: ship(1, 4) }])
+  table.commit([
+    { id: 1, patch: { hp: 5 } },
+    { id: 2, patch: { hp: 6 } },
+  ])
+  assert.equal(view.read(), 11)
+  assert.deepEqual(events, [])
+  table.commit([{ remove: 2 }])
+  table.commit([{ remove: 1 }])
+  assert.equal(view.read(), 0)
+  assert.deepEqual(events, [
+    { revision: 3, groups: [{ before: { result: 11 }, after: { result: 5 } }] },
+    { revision: 4, groups: [{ before: { result: 5 }, after: { result: 0 } }] },
+  ])
+  table.dispose()
 })
