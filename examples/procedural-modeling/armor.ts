@@ -16,8 +16,10 @@ export function armorSource(stage: 'query' | 'reference' | 'edited' = 'edited', 
   return source
 }
 
+type ArmorCall = Pick<ModelingPlan['calls'][number], 'step' | 'path'>
+
 /** Project requirement. The rim is a valid output, but this lid raises only the inner face. */
-export function checkArmorLift(plan: ModelingPlan) {
+export function checkArmorLift(plan: { calls: readonly ArmorCall[] }) {
   const lift = plan.calls.find(({ step }) => step.options.id === 'lift')
   if (lift?.step.use !== 'face.extrude@1')
     return { code: 'armor.missingLift', path: ['program', 'compose'] }
