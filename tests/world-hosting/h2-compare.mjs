@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 
 const order = 'ABBA' + 'BAAB'
 const bench = fileURLToPath(new URL('h2-bench.mjs', import.meta.url))
-const [before, after] = process.argv.slice(2)
+const [before, after, flag] = process.argv.slice(2)
+assert.ok(flag === undefined || flag === '--observe')
 if (!before) throw Error('Expected a capture, or two core build directories.')
 
 function record() {
@@ -15,7 +16,7 @@ function record() {
   for (const label of order) {
     const output = execFileSync(
       process.execPath,
-      ['--import', 'tsx', bench, label === 'A' ? before : after],
+      ['--import', 'tsx', bench, label === 'A' ? before : after, ...(flag ? [flag] : [])],
       { encoding: 'utf8' },
     )
     const { samples, ...meta } = JSON.parse(output)
@@ -43,9 +44,12 @@ function summarize({ order: sequence, setup, runs }) {
     const rows = runs.map((run) => run[key])
     for (const run of rows) {
       assert.equal(run.length, setup.repeats)
-      for (const [total, both, peak, late, overrun] of run) {
+      for (const row of run) {
+        assert.equal(row.length, setup.columns.length)
+        const [total, both, peak, late, overrun] = row
         assert.ok(total >= both && both > 0 && total >= peak && peak > 0)
-        assert.ok(late >= 0 && late <= calls && late > 0 === peak > setup.limitNs)
+        assert.ok(Number.isInteger(late) && late >= 0 && late <= calls)
+        assert.equal(late > 0, peak > setup.limitNs)
         assert.ok(overrun >= Math.max(0, peak - setup.limitNs) && overrun <= total)
       }
     }
@@ -53,7 +57,18 @@ function summarize({ order: sequence, setup, runs }) {
       const select = (start, end) =>
         rows.flatMap((r, i) => (sequence[i] === label && i >= start && i < end ? r : []))
       const all = select(0, 8)
+      const lateWindows = all.filter((row) => row[3] > 0)
       table[key + '.' + label] = {
+        ...(setup.columns.includes('threadUs') && {
+          threadUs: distribution(all.map((row) => row[5])),
+          gcWindows: all.filter((row) => row[6]).length,
+          lateWindows: lateWindows.length,
+          lateWithGC: lateWindows.filter((row) => row[6]).length,
+          lateBelowHalfBudgetCPU: lateWindows.filter((row) => row[5] * 1000 < setup.limitNs / 2).length,
+          lateBelowHalfBudgetCPUWithoutGC: lateWindows.filter(
+            (row) => !row[6] && row[5] * 1000 < setup.limitNs / 2,
+          ).length,
+        }),
         windows: all.length,
         calls: all.length * calls,
         ...distribution(all.map((a) => a[0])),

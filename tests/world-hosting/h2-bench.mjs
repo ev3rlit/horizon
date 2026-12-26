@@ -1,7 +1,9 @@
-// npm run build:core && node --import tsx tests/world-hosting/h2-bench.mjs [core directory]
+// npm run build:core && node --import tsx tests/world-hosting/h2-bench.mjs [core directory] [--observe]
 import assert from 'node:assert/strict'
 import { arch, cpus, release } from 'node:os'
 import { resolve } from 'node:path'
+import { performance, PerformanceObserver } from 'node:perf_hooks'
+import { setImmediate } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 import { cash, items, stock } from '../network-counter.ts'
 import { buy, shopDefinition, take } from './h2-fixed.ts'
@@ -29,6 +31,15 @@ const repeats = 48
 const limitNs = 8333000
 const span = 100000
 const stages = ['direct', 'host', 'replica']
+
+// Optional diagnostics bracket the same trial without timing the assertions.
+// The main thread's CPU usage and overlapping GC windows are observations,
+// not an attribution of the wall-clock delay to a single cause.
+const observe = process.argv[3] === '--observe'
+const windows = [],
+  collections = []
+const observer = observe && new PerformanceObserver((list) => collections.push(...list.getEntries()))
+if (observer) observer.observe({ entryTypes: ['gc'] })
 
 function schedule(count, cap) {
   return Array.from({ length: count }, (_, i) => ({
@@ -70,6 +81,8 @@ function trial({ calls, stage }) {
       peak = 0,
       late = 0,
       overrun = 0
+    const from = observe && performance.now()
+    const cpu = observe && process.threadCpuUsage()
     const start = process.hrtime.bigint()
     if (direct)
       for (let i = 0; i < handles.length; i++) live.post(handles[i], 'purchaseItem', 2, targets[i])
@@ -94,6 +107,12 @@ function trial({ calls, stage }) {
       }
     }
     const window = Number(end - start)
+    const row = [window, both, peak, late, overrun]
+    if (observe) {
+      const usage = process.threadCpuUsage(cpu)
+      row.push(usage.user + usage.system)
+      windows.push({ from, to: performance.now(), row })
+    }
     // Verify each trial after stopping the clock. Fail fast, never discard a mismatch.
     assert.ok(both > 0)
     assert.deepEqual(
@@ -135,7 +154,7 @@ function trial({ calls, stage }) {
           )
       }
     }
-    return [window, both, peak, late, overrun]
+    return row
   } finally {
     if (direct) runtime.close(session)
     else take(group.close())
@@ -151,6 +170,19 @@ for (let r = 0; r < warmup + repeats; r++) {
     const row = trial(spec)
     if (r >= warmup) samples[spec.key].push(row)
   }
+}
+const columns = ['windowNs', 'bothPublishedNs', 'maxCallNs', 'lateCalls', 'overrunNs']
+if (observer) {
+  await setImmediate()
+  collections.push(...observer.takeRecords())
+  observer.disconnect()
+  columns.push('threadUs', 'gcOverlap')
+  for (const { from, to, row } of windows)
+    row.push(
+      Number(
+        collections.some((entry) => entry.startTime < to && entry.startTime + entry.duration > from),
+      ),
+    )
 }
 console.log(
   JSON.stringify({
@@ -168,7 +200,7 @@ console.log(
     warmup,
     repeats,
     limitNs,
-    columns: ['windowNs', 'bothPublishedNs', 'maxCallNs', 'lateCalls', 'overrunNs'],
+    columns,
     calls: Object.fromEntries(cases.map((c) => [c.key, c.calls.length])),
     mismatches: 0,
     samples,
