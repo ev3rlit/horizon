@@ -3,7 +3,7 @@ import test from 'node:test'
 import { openPlant, posePlant } from '../examples/procedural-modeling/p4-plant.js'
 import { workshopV3 } from '../packages/engine/src/modeling/index.js'
 import { armorSource } from '../examples/procedural-modeling/armor.js'
-import { mixedHistory } from '../examples/procedural-modeling/p3-updates.js'
+import { mixedHistory, panelCalculation } from '../examples/procedural-modeling/p3-updates.js'
 import { EngineFault, issue } from '../packages/engine/src/result.js'
 import {
   openModelDocument,
@@ -53,9 +53,26 @@ function render(released: number[] = [], override: Partial<ModelPresentation> = 
     ...override,
   }
 }
-test('P3-A/1 publishes both complete cuts, rejects mixed times, unapproved inputs and revocation', async (t) => {
-  for (const kind of ['same', 'changed', 'mixed', 'missing', 'revoked']) {
-    const doc = open(armorSource('query', 2))
+test('P3-A/1 publishes the full operation and rejects stale, partial or revoked cuts', async (t) => {
+  for (const kind of [
+    'same',
+    'changed',
+    'mixed',
+    'missing',
+    'revoked',
+    'stale',
+    'unstamped',
+    'wrongRevision',
+    'bypass',
+  ]) {
+    const doc = value(
+      openModelDocument(armorSource('query', 2), {
+        scope,
+        initialRequest: 7,
+        fileRevision: 'f7',
+        calculation: panelCalculation,
+      }),
+    )
     t.after(() => doc.dispose())
     value(await doc.present(render()))
     const history = mixedHistory(kind === 'changed')[1]
@@ -63,33 +80,81 @@ test('P3-A/1 publishes both complete cuts, rejects mixed times, unapproved input
       ...history.cut,
       scope,
       baseRevision: 0,
-      definition: doc.read().model.plan.contentId,
       stamps: history.cut.stamps.map((s) => ({ ...s, scope })),
     }
     if (kind === 'mixed') cut.stamps[1].at--
-    const snapshot = {
-      cut,
-      values: { length: 18, faces: ['top', 'bottom', 'left', 'right', 'front', 'back'] },
-    }
+    if (kind === 'unstamped') cut.stamps.pop()
+    if (kind === 'wrongRevision') cut.stamps[1].revision++
+    const snapshot = { cut, values: structuredClone(history.values) }
     let valid = true
     const job = value(
-      doc.stage(change(doc, history.full), {
-        inputs: { cut, snapshot: kind === 'missing' ? undefined : snapshot, current: () => valid },
-      }),
+      doc.stage(
+        change(doc, kind === 'stale' ? 2 : history.full),
+        kind === 'bypass'
+          ? undefined
+          : {
+              inputs: {
+                cut,
+                snapshot: kind === 'missing' ? undefined : snapshot,
+                current: (approved) =>
+                  valid && approved.stamps[1].revision === history.cut.stamps[1].revision,
+              },
+            },
+      ),
     )
     if (kind === 'revoked') valid = false
+    // Producer storage may move on once the detached snapshot has been prepared.
+    snapshot.values.length = 12
+    snapshot.values.faces.length = 0
     const result = job.complete()
     if (kind === 'same' || kind === 'changed') {
       value(result)
       value(await doc.present(render()))
+      const { calculated } = doc.read()
+      assert.deepEqual(calculated?.outputs, history.published)
+      assert.deepEqual(calculated?.cut, cut)
       assert.equal(change(doc, 9).before, 3)
       assert.deepEqual(versions(doc), [8, 8, 8, 'f7'])
+      value(doc.undo(1))
+      assert.equal(doc.read().calculated, undefined)
+      assert.equal(change(doc, 9).before, 2)
     } else {
-      assert.equal(problem(result).code, kind === 'missing' ? 'model.deferred' : 'model.inputCut')
+      const error = problem(result)
+      if (kind === 'stale') {
+        assert.equal(error.code, 'model.inputValue')
+        assert.deepEqual(error.context, { expected: 3, actual: 2 })
+        assert.deepEqual(error.path, ['program', 'compose', 0, 'options', 'width'])
+      } else
+        assert.equal(
+          error.code,
+          kind === 'missing' || kind === 'bypass' ? 'model.deferred' : 'model.inputCut',
+        )
       assert.deepEqual(versions(doc), [8, 7, 7, 'f7'])
+      assert.equal(doc.read().calculated, undefined)
       assert.equal(change(doc, 9).before, 2)
     }
   }
+})
+test('P3-A/2 publishes selected face identities again when two role changes preserve the count', () => {
+  const states = mixedHistory('swap')
+  assert.deepEqual(
+    states.map((x) => x.published.width),
+    [2, 3, 3],
+  )
+  assert.deepEqual(
+    states.map((x) => x.roleCount),
+    [6, 5, 5],
+  )
+  for (const state of states) {
+    const expected = state.values.faces.filter((face) => face.role === 'armor').map((face) => face.key)
+    assert.deepEqual(state.published.armor, expected)
+    assert.equal(expected.length, state.roleCount)
+  }
+  const [, before, after] = states
+  assert.notDeepEqual(before.published.armor, after.published.armor)
+  assert.deepEqual(before.values.faces[0].key, ['plate', 'face', '+Y'])
+  assert.deepEqual(after.values.faces[1].key, ['plate', 'face', '-Y'])
+  assert.equal(after.cut.stamps[1].revision, before.cut.stamps[1].revision + 1)
 })
 test('P3-C/2 changing a selection axis moves only a dynamic face filter', async (t) => {
   for (const pin of [false, true]) {

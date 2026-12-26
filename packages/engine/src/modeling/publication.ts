@@ -1,3 +1,5 @@
+import { z } from 'zod'
+import { execute, type Plan } from '../operation/index.js'
 import { pool, type ResourceLease, type Slot } from '../context/resources.js'
 import { checkTree, freeze, sameData } from '../declarations.js'
 import { scopeSchema } from '../execution/schema.js'
@@ -19,7 +21,14 @@ import type { ModelAssets } from './deform.js'
 import { modelEditingPlan } from './editing-plan.js'
 import { openModelSource, type EvaluatedModel } from './evaluate.js'
 import { applyModelRequests, type ModelChange, type ModelRequest } from './request.js'
-import { checked, fail, workshop, type ModelDefinitions, type ModelSource } from './source.js'
+import {
+  checked,
+  fail,
+  modelOptionPath,
+  workshop,
+  type ModelDefinitions,
+  type ModelSource,
+} from './source.js'
 
 export type ModelFrame = Readonly<{
   scope: Scope
@@ -35,12 +44,23 @@ export type ModelFrame = Readonly<{
 
 export type ModelDisplay = Readonly<{ frame: ModelFrame; artifact: ModelArtifact }>
 export type ModelDraft = Readonly<{ request: number; batch: readonly ModelRequest[] | { undo: number } }>
+type Calculation = Readonly<{
+  /** Linked by the host when opening the document. Input names must have direct producer stamps. */
+  plan: Plan
+  bindings: readonly Readonly<{ call: string; field: string; output: string }>[]
+}>
+type Calculated = Readonly<{
+  cut: ModelInputCut
+  outputs: Readonly<Record<string, ModelRequest['edit']['value']>>
+}>
 export type ModelDocumentState = Readonly<{
   scope: Scope
   latest: number
   draft: ModelDraft
   evaluation: number
   model: EvaluatedModel
+  /** Full results from the same input cut as this evaluation, including selection keys. */
+  calculated?: Calculated
   view?: ModelFrame
   file?: { revision: string; evaluation: number }
   diagnostic?: EngineIssue
@@ -55,7 +75,7 @@ export type ModelJob = Readonly<{
 }>
 export type ModelPreparation = Readonly<{
   /** The producer supplies a complete cut and can revoke it before completion. */
-  inputs?: { cut: ModelInputCut; snapshot?: ModelInputs; current: () => boolean }
+  inputs?: { cut: ModelInputCut; snapshot?: ModelInputs; current: (cut: ModelInputCut) => boolean }
   /** Release the producer's temporary input lease after completion or cancellation. */
   release?: () => void
 }>
@@ -97,6 +117,46 @@ export type ModelDocument = Readonly<{
   dispose(): void
 }>
 
+/** Recompute every bound value from a single detached input. A proposal cannot substitute
+ * an older aggregate just because the table revision or the number of matches is unchanged. */
+function calculate(
+  calculation: Calculation,
+  snapshot: ModelInputs,
+  base: EvaluatedModel,
+  requests: readonly ModelRequest[],
+): Calculated {
+  const { cut, values } = snapshot
+  const { plan, bindings } = calculation
+  const names = plan.explain().inputs
+  if (
+    !names.length ||
+    names.length !== cut.stamps.length ||
+    cut.stamps.some((stamp) => stamp.source.length !== 1 || !names.includes(stamp.source[0])) ||
+    !values ||
+    typeof values !== 'object' ||
+    Array.isArray(values)
+  )
+    fail('inputCut', ['cut', 'stamps'])
+  const inputs = Object.fromEntries(names.map((name) => [name, Reflect.get(values, name)]))
+  const result = checked(execute(plan, { inputs, seed: cut.seed, tick: cut.stamps[0].at }))
+  checkTree(result)
+  const outputs = z.record(z.string(), z.json()).parse(result)
+  if (!bindings.length || bindings.length !== requests.length) fail('inputBinding', ['bindings'])
+  const remaining = new Map(requests.map(({ edit }) => [JSON.stringify([edit.call, edit.field]), edit]))
+  for (const { call, field, output } of bindings) {
+    const key = JSON.stringify([call, field])
+    const edit = remaining.get(key)
+    if (!edit || !Object.hasOwn(outputs, output)) fail('inputBinding', ['bindings', output])
+    remaining.delete(key)
+    if (!sameData(edit.value, outputs[output]))
+      fail('inputValue', modelOptionPath(base.plan, call, field), {
+        expected: outputs[output],
+        actual: edit.value,
+      })
+  }
+  return freeze({ cut, outputs })
+}
+
 /** Open a scoped editor with independent Execution tickets, revocable frame publication and
  * explicit file commits. The host assigns a new scope generation on every reopen. */
 export function openModelDocument(
@@ -107,6 +167,8 @@ export function openModelDocument(
     assets?: ModelAssets
     fileRevision?: string
     initialRequest?: number
+    /** Require every forward edit to match the bound operation on an approved snapshot. */
+    calculation?: Calculation
   },
 ): Result<ModelDocument> {
   return attempt(() => {
@@ -118,6 +180,11 @@ export function openModelDocument(
     if (!Number.isSafeInteger(latest) || latest < 0) fail('revision', ['initialRequest'])
     let evaluation = latest
     let draft: ModelDraft = freeze({ request: latest, batch: [] })
+    const calculation = options.calculation && {
+      plan: options.calculation.plan,
+      bindings: freeze(structuredClone(options.calculation.bindings)),
+    }
+    let calculated: Calculated | undefined
     let previous: ModelSource | undefined
     let diagnostic: EngineIssue | undefined
     let file =
@@ -163,8 +230,12 @@ export function openModelDocument(
       const { inputs, release } = preparation ?? {}
       const drop = releaseOnce(release)
       const current = inputs?.current
+      let next: Calculated | undefined
       const change = attempt(() => {
+        if (!('undo' in batch) && calculation && !inputs) fail('deferred', ['cut'])
         if (inputs) {
+          if (!calculation) fail('inputBinding', ['calculation'])
+          if (typeof current !== 'function') fail('inputCut', ['current'])
           const { cut, snapshot } = inputs
           if (
             !sameData(cut.scope, scope) ||
@@ -174,10 +245,13 @@ export function openModelDocument(
             cut.definition !== base.plan.contentId
           )
             fail('inputCut', ['cut'])
-          if (!checked(readModelInputs(cut, snapshot))) fail('deferred', ['cut'])
+          const authorized = checked(readModelInputs(cut, snapshot))
+          if (!authorized) fail('deferred', ['cut'])
+          next = calculate(calculation, authorized, base, requests)
         }
         if ('undo' in batch) {
           if (!previous) fail('noUndo', [])
+          // Undo restores the source, but cannot authorize an old input cut for a new request.
           return {
             model: checked(openModelSource(previous, definitions, batch.undo + 1, assets)),
             edits: [],
@@ -195,7 +269,7 @@ export function openModelDocument(
           authorize: () => ok({ source: scope.id }),
           prepare: () => ({ status: 'pending' }),
           commit() {
-            const revoked = request === latest && current && !current()
+            const revoked = request === latest && current && next && current(next.cut) !== true
             if (closed || request !== latest || base !== model)
               return { status: 'failed', retry: false, error: issue('model.stale') }
             if (!change.ok || revoked) {
@@ -203,6 +277,7 @@ export function openModelDocument(
               return { status: 'failed', retry: false, error: diagnostic }
             }
             previous = base.plan.source
+            calculated = next
             model = change.value.model
             evaluation = request
             return { status: 'committed', warnings: [] }
@@ -254,6 +329,7 @@ export function openModelDocument(
           draft,
           evaluation,
           model,
+          calculated,
           view: display?.value.frame,
           file,
           diagnostic,
