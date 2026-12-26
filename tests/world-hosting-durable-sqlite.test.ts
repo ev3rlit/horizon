@@ -121,3 +121,47 @@ test(
     take(await r.close())
   },
 )
+
+test('H3-B · a partial same-revision payment remains idempotent through SQLite takeover', async (t) => {
+  const db = new DatabaseSync(database(t))
+  t.after(() => db.close())
+  const store = take(sqliteStore(db)),
+    pay = receiver(db),
+    plan = durablePlan()
+  let owner = take(await plan.openDurable('persistent', 'Shop', { store, seed: 71, mode: 'create' }))
+  const delivered = () =>
+    db
+      .prepare('SELECT rev,idx FROM shipments ORDER BY rev,idx')
+      .all()
+      .map((r) => [r.rev, r.idx])
+  try {
+    const who = take(await owner.join('customer', 'Ada'))
+    for (const n of [1, 2]) take(await owner.exchange('customer', command(who, n, 'buy', 1)))
+    take(await owner.step())
+    const initial = take(await owner.inspect())
+    assert.equal(initial.outbox.length, 2)
+    const rev = initial.revision
+    const half = await owner.flush((item, term) => {
+      if (item.index === 1) throw Error('lost receiver')
+      pay(item, term)
+    })
+    assert.equal(half.ok, false)
+    assert.deepEqual(delivered(), [[rev, 0]])
+    assert.equal(take(await owner.inspect()).acknowledged, 0)
+    take(await owner.close())
+    owner = take(await plan.openDurable('persistent', 'Shop', { store, mode: 'resume' }))
+    assert.throws(() => pay(initial.outbox[1], initial.ownerTerm), /stale owner/)
+    assert.deepEqual(delivered(), [[rev, 0]])
+    assert.equal(take(await owner.flush(pay)), 2)
+    assert.equal(take(await owner.flush(pay)), 0)
+    assert.deepEqual(delivered(), [
+      [rev, 0],
+      [rev, 1],
+    ])
+    assert.equal(db.prepare('SELECT delivered FROM quantities').get()?.delivered, 2)
+    assert.deepEqual(await stocktake(owner), [6, 12, 2])
+    assert.equal(take(await owner.inspect()).acknowledged, rev)
+  } finally {
+    take(await owner.close())
+  }
+})

@@ -14,11 +14,14 @@ import { ok } from '../../packages/engine/src/result'
 import { cash, stock, items } from '../network-counter'
 import { shopDefinition, shops, take } from './h2-fixed'
 
-export function durableShops() {
+export function savedShopDefinition() {
   const { fragment, project, sale } = shopDefinition('manual')
   const { timing: _, ...base } = fragment[0].rooms[0]
   const spec = roomFragment('savedStores', { version: 1, rooms: [{ ...base, recovery: 'durable' }] })
-  return take(compileHosting(spec, project, { sale }))
+  return [spec, project, { sale }] as const
+}
+export function durableShops() {
+  return take(compileHosting(...savedShopDefinition()))
 }
 
 async function child(file: string, participantId?: string) {
