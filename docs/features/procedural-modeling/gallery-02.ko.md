@@ -1,6 +1,6 @@
 # 모델링 실험 02 · 자동차부터 붉은여우까지
 
-[첫 갤러리](gallery.ko.md) · [모델 생성 코드](../../../examples/procedural-modeling/gallery) · [기본형](verification/gallery-02/gallery.png) · [변경형](verification/gallery-02/gallery-edited.png) · [GLB 측정값](verification/gallery-02/summary.json) · [화면과 자산 비교](verification/gallery-02/changes.json)
+[자동차 엔진 분석](analysis-v3.ko.md) · [모델링 v3 기술 제안](proposal-v3.ko.md) · [첫 갤러리](gallery.ko.md) · [모델 생성 코드](../../../examples/procedural-modeling/gallery) · [기본형](verification/gallery-02/gallery.png) · [변경형](verification/gallery-02/gallery-edited.png) · [GLB 측정값](verification/gallery-02/summary.json) · [화면과 자산 비교](verification/gallery-02/changes.json)
 
 2026-12-27에 다섯 모델에서 입력 하나씩을 바꿔 보았다. **다섯 쌍 모두 기본형과 변경형의 로컬 형상 자산이 동일했다.** 자동차와 로봇은 움직이는 부품만 회전했다. 서재는 방 전체의 배치가 바뀌었다. 나무는 기존 가지를 그대로 보존하고 새 가지를 더했다. 여우는 배치에 손대지 않고 두 조각 연산으로 꼬리의 정점을 바꿨다.
 

@@ -66,6 +66,8 @@
 
 **모델링 예제 확장(2026-12-27).** 사용자가 자동차, 로봇, 건축물 내부, 나무와 동물을 기존 엔진으로 만들어 평가하도록 요청했다. [두 번째 갤러리](../features/procedural-modeling/gallery-02.ko.md)는 첫 갤러리의 주전자와 원본·배포 절차를 재사용하고, 고정 배치에서의 조각과 새 배치 추가를 나누어 평가한다.
 
+**모델링 시스템 v3 제안 요청(2026-12-27).** 사용자는 두 번째 갤러리의 전반적인 결과가 프로덕션 품질에 미치지 못한다고 평가했다. AAA급 자동차 모델링을 목표로 기존 모델링 워크트리에서 01 Ultra로 [기존 엔진을 분석](../features/procedural-modeling/analysis-v3.ko.md)하고 기존 기능을 최대한 활용하는 [v3 기술 제안서](../features/procedural-modeling/proposal-v3.ko.md)를 작성해 작업 단위별로 커밋한다. 제안한 차종·곡면 표현·검사 수치와 배포 범위는 통합 설계에서 검토할 후보로 남긴다.
+
 **설계 선택.** [P4 추출 방식과 자원 한도](../features/procedural-modeling/p4-volume.ko.md), [조각·변형의 세부 입력](../features/procedural-modeling/p4-deform.ko.md), [04의 변경안 한도와 채택 기준](../features/procedural-modeling/development.ko.md#04a-기준과-04b-개선)은 다음 구현과 검증에 사용할 기술 설계에서 정한 값이다.
 
 ## 지속 평가 벤치마크

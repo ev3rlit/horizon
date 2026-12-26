@@ -1,6 +1,6 @@
 # Everlight · 선언형 절차적 모델링 제안서 v2
 
-[통합 아키텍처](architecture.ko.md) · [P0~P4 개발 계획](development.ko.md) · [모드별 개발 프롬프트](prompt.ko.md) · [제안서 원문](proposal.ko.md) · [01 Ultra 분석](analysis.ko.md) · [장갑판 원본 예시](armor.source.json) · [설계 검증과 재현](verification-v2.ko.md) · [결정 이력](../../records/history.ko.md#선언형-절차적-모델링)
+[자동차 모델링 v3 기술 제안](proposal-v3.ko.md) · [통합 아키텍처](architecture.ko.md) · [P0~P4 개발 계획](development.ko.md) · [모드별 개발 프롬프트](prompt.ko.md) · [제안서 원문](proposal.ko.md) · [01 Ultra 분석](analysis.ko.md) · [장갑판 원본 예시](armor.source.json) · [설계 검증과 재현](verification-v2.ko.md) · [결정 이력](../../records/history.ko.md#선언형-절차적-모델링)
 
 **02 Max · 2026-12-26 · 핵심 아키텍처 설계**
 
