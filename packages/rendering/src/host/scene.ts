@@ -1,4 +1,4 @@
-import type { Id } from '../ir/types'
+import type { Id, Plan } from '../ir/types'
 import { cameraPlanes, defaultExposure, exposureOf, exposureValue } from '../scene/camera'
 import { sceneBuffers, sceneData, type SceneBufferName } from '../scene/layout'
 import { normalize, scaleVector, splitPosition } from '../scene/math'
@@ -15,6 +15,8 @@ import {
   type LodState,
 } from '../scene/cull'
 import { createScenePack, sunOf, type ScenePack, type TextureArrayName } from '../scene/pack'
+import type { RenderWorld } from '../scene/types'
+import { probeValues, type ProbeValues } from './context'
 import type { HostContext, HostModule, InputValue } from './types'
 
 /** Angular radius of the sun as seen from the earth, rad. */
@@ -42,6 +44,55 @@ function packOf(context: HostContext): ScenePack {
   const pack = context.state('world', createScenePack)
   pack.sync(context.world, viewOf(context), context.frame)
   return pack
+}
+
+/** Memoize only the last successful validation in this view. A fresh pack's
+ * counts and ranges depend on the geometry entries and the number of lights
+ * other than the sun. The light values themselves are always read afresh. */
+export function createSceneProbe() {
+  const keys = ['meshes', 'textures', 'surfaces', 'instances'] as const
+  type Shape = { id: string; lights: number; entries: (readonly object[])[] }
+  let previous: { shape: Shape; plan: Plan; values: ProbeValues } | undefined
+  return (world: RenderWorld, plan: Plan, check: (values: ProbeValues) => void) => {
+    const sun = sunOf(world)
+    const lights = world.lights.reduce((count, light) => count + Number(light !== sun), 0)
+    const shape = previous?.shape
+    // Compare each entry: replacing one item in a reused array must invalidate it.
+    const same =
+      shape &&
+      previous?.plan === plan &&
+      shape.id === world.id &&
+      lights === shape.lights &&
+      keys.every((key, i) => {
+        const entries = shape.entries[i]
+        return entries.length === world[key].length && entries.every((item, j) => world[key][j] === item)
+      })
+    const values: ProbeValues = new Map(same ? previous?.values : undefined)
+    check(values)
+    previous = values.size
+      ? {
+          plan,
+          values,
+          shape: same ? shape : { id: world.id, lights, entries: keys.map((key) => world[key].slice()) },
+        }
+      : undefined
+  }
+}
+
+// Only these explicit readers can reuse a probe result. Custom modules and
+// all real frame operations still run with their own context and module state.
+function packed(
+  context: HostContext & { [probeValues]?: ProbeValues },
+  id: Id,
+  read: (pack: ScenePack) => InputValue,
+) {
+  const memo = context[probeValues]
+  if (!memo) return read(packOf(context))
+  const known = memo.get(id)
+  if (known !== undefined) return typeof known === 'number' ? known : known.slice()
+  const value = read(packOf(context))
+  memo.set(id, typeof value === 'number' ? value : value.slice())
+  return value
 }
 /** What a view remembers about the scene. */
 type ViewState = {
@@ -156,15 +207,16 @@ const sun = (context: HostContext) => sunOf(context.world)
 export function sceneHost(): HostModule {
   const counts = (Object.keys(sceneBuffers) as SceneBufferName[]).flatMap((name) => {
     const { id } = sceneBuffers[name]
+    const capacity = (context: HostContext) =>
+      packed(context, id + '.capacity', (pack) => pack.capacity(name)) as number
+    const count = (context: HostContext) =>
+      packed(context, id + '.count', (pack) => pack.count(name)) as number
     return [
-      [`${id}.capacity`, (context: HostContext) => packOf(context).capacity(name)],
-      [`${id}.count`, (context: HostContext) => packOf(context).count(name)],
+      [id + '.capacity', capacity],
+      [id + '.count', count],
       /** Groups of 256 threads that reach every element in use, and every element there is. */
-      [`${id}.workgroups`, (context: HostContext) => Math.ceil(packOf(context).count(name) / workgroup)],
-      [
-        `${id}.workgroupCapacity`,
-        (context: HostContext) => Math.ceil(packOf(context).capacity(name) / workgroup),
-      ],
+      [id + '.workgroups', (context: HostContext) => Math.ceil(count(context) / workgroup)],
+      [id + '.workgroupCapacity', (context: HostContext) => Math.ceil(capacity(context) / workgroup)],
     ] as const
   })
   const textures = (['scene.colorTextures', 'scene.dataTextures'] satisfies TextureArrayName[]).map(
@@ -221,10 +273,12 @@ export function sceneHost(): HostModule {
         return light ? scaleVector(light.color, light.illuminance) : [0, 0, 0]
       },
       /** Changes when impostors have to be drawn again. */
-      'scene.impostors.revision': (context) => packOf(context).impostorRevision(),
+      'scene.impostors.revision': (context) =>
+        packed(context, 'impostor', (pack) => pack.impostorRevision()),
       /** See `ScenePack.casterChanges`. Caches of shadow maps ask for these. */
-      'scene.casters.changes': (context) => packOf(context).casterChanges(viewOf(context)),
-      'scene.casters.dynamic': (context) => packOf(context).dynamicCasters(),
+      'scene.casters.changes': (context) =>
+        packed(context, 'changes', (pack) => pack.casterChanges(viewOf(context))),
+      'scene.casters.dynamic': (context) => packed(context, 'dynamic', (pack) => pack.dynamicCasters()),
       'sun.angularRadius': (context) => sun(context)?.angularRadius ?? sunRadius,
       ...Object.fromEntries(counts),
     },
@@ -237,7 +291,14 @@ export function sceneHost(): HostModule {
       const material = context.plan.document.materials.find((item) =>
         item.sets.some((set) => `${set}.${item.id}` === range[1]),
       )
-      return material && packOf(context).records(material.id)[range[2] as 'first' | 'count']
+      return (
+        material &&
+        packed(
+          context,
+          'records.' + material.id + '.' + range[2],
+          (pack) => pack.records(material.id)[range[2] as 'first' | 'count'],
+        )
+      )
     },
     sizes: Object.fromEntries(textures),
     operations: {

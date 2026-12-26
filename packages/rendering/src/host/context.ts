@@ -11,7 +11,11 @@ import type { Uploads } from './uploads'
 
 /** State that host modules keep, one per module and scope. */
 export type ModuleStates = Map<HostModule, unknown>
+/** Only present while checking inputs. Live host states never enter this cache. */
+export const probeValues = Symbol('probeValues')
+export type ProbeValues = Map<Id, InputValue>
 export type ContextSource = Readonly<{
+  probe?: ProbeValues
   device: Device
   plan: Plan
   modules: HostModules
@@ -30,6 +34,8 @@ export type ContextSource = Readonly<{
   storage(id: Id): Storage | null
   uploads: Uploads
   measure(name: string, value: number): void
+  afterSubmit?(notify: () => void): void
+  capture?: boolean
   readback(to: Id): Readonly<{ frame: number; pixels: Pixels }> | null
 }>
 
@@ -63,7 +69,8 @@ export function createFrameContext(source: ContextSource): FrameContext {
       })
     asking.add(id)
     try {
-      const value = source.modules.input(id, (module) => of(module))
+      const supplied = source.modules.input(id, (module) => of(module))
+      const value = source.capture && typeof supplied === 'object' ? supplied.slice() : supplied
       known.set(id, value)
       return value
     } finally {
@@ -97,6 +104,7 @@ export function createFrameContext(source: ContextSource): FrameContext {
       return { storage, copy: running.step.writes[at].copy }
     }
     return {
+      ...(source.probe && { [probeValues]: source.probe }),
       device: source.device,
       plan: source.plan,
       world: source.world,
@@ -110,6 +118,8 @@ export function createFrameContext(source: ContextSource): FrameContext {
       running: running
         ? { pass: running.planned.pass as HostPass, uniforms: uniformsOf(running) }
         : null,
+      afterSubmit: (notify) => source.afterSubmit?.(notify),
+      optionalInput: ask,
       state<T>(scope: 'view' | 'world', create: () => T): T {
         if (!states[scope].has(module)) states[scope].set(module, create())
         return states[scope].get(module) as T

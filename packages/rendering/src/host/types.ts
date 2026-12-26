@@ -1,6 +1,7 @@
 import type { Buffer, Document, HostPass, Id, InputValue, Plan, Texture } from '../ir/types'
 import type { Device, FrameTiming, Pixels } from '../device/types'
 import type { Camera, RenderWorld } from '../scene/types'
+import type { CycleDecision } from '../compile/types'
 
 export type { InputValue } from '../ir/types'
 
@@ -27,6 +28,10 @@ export interface HostContext {
   /** Private to one module and one view (or one world), and survives between frames. A lost
    * device takes it along, because it may describe what was on the GPU. */
   state<T>(scope: 'view' | 'world', create: () => T): T
+  /** Defer a notification until this frame is adopted. Failed frames discard these actions. */
+  afterSubmit(notify: () => void): void
+  /** Resolve an optional provider without suppressing errors thrown by that provider. */
+  optionalInput(id: Id): InputValue | undefined
   input(id: Id): InputValue
   resource(id: Id): Texture | Buffer
   /** Changes when the storage of a resource was made anew and its contents are lost. Null when
@@ -60,7 +65,7 @@ export type TextureSize = Readonly<{ width: number; height: number; depth: numbe
 export type HostModule = Readonly<{
   id: Id
   /** Runs before scheduling, and once more before a new document or world takes effect, with
-   * fresh view state. Each id must be unique among the modules of a renderer. */
+   * fresh view and world state. Each id must be unique among the modules of a renderer. */
   inputs?: Readonly<Record<Id, (context: HostContext) => InputValue>>
   /** Answers inputs whose ids depend on the world or the document. */
   input?: (id: Id, context: HostContext) => InputValue | undefined
@@ -141,6 +146,14 @@ export interface RenderView {
 }
 export type ViewReport = Readonly<{
   id: string
+  /** Counts view schedule candidates and successful submissions, never GPU completion. */
+  execution: Readonly<{
+    plans: number
+    submitted: number
+    adopted: number
+    warnings: readonly string[]
+    cycles: readonly CycleDecision[]
+  }>
   world: string
   frame: number
   renderSize: readonly [number, number]

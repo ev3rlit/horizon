@@ -1,4 +1,5 @@
 import type { HostContext, HostModule } from '../../host/types'
+import { fault } from '../../ir/fault'
 
 type Drift = { time: number; offset: [number, number] }
 
@@ -14,17 +15,38 @@ export function cloudHost(): HostModule {
     inputs: {
       'cloud.wind': windOf,
       'cloud.drift': (context) => {
+        // The simulation owns this integration when it publishes the displacement.
+        const committed = context.optionalInput('weather.drift')
+        if (committed !== undefined) {
+          if (
+            typeof committed === 'number' ||
+            committed.length !== 2 ||
+            !committed.every(Number.isFinite)
+          )
+            throw fault(
+              'inputKind',
+              ['inputs', 'weather.drift'],
+              'Cloud drift needs an east and north displacement.',
+            )
+          return committed
+        }
         const wind = windOf(context)
         const { time } = context
         const drift = context.state('world', (): Drift => ({
-          time,
-          offset: [wind[0] * time, wind[1] * time],
+          time: 0,
+          offset: [0, 0],
         }))
         // Several views may show the world, each at its own time.
         const passed = time - drift.time
-        drift.offset = [drift.offset[0] + wind[0] * passed, drift.offset[1] + wind[1] * passed]
-        drift.time = time
-        return [...drift.offset]
+        const offset: [number, number] = [
+          drift.offset[0] + wind[0] * passed,
+          drift.offset[1] + wind[1] * passed,
+        ]
+        // A slower view may sample an older instant but cannot rewind the world.
+        context.afterSubmit(() => {
+          if (time > drift.time) Object.assign(drift, { offset, time })
+        })
+        return offset
       },
     },
   }

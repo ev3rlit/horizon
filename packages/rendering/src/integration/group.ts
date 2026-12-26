@@ -1,0 +1,174 @@
+import type { CycleDecision } from '../compile/types'
+import { EngineFault } from '../engine'
+import type { FrameInput, RenderView } from '../host/types'
+import type { StagedView, View } from '../host/view'
+import { same } from '../ir/data'
+import { fault } from '../ir/fault'
+
+/** One explicit display frame. The budget applies to the shared graph once. */
+export type DisplayGroupRequest = FrameInput &
+  Readonly<{
+    seq: number
+    views: readonly RenderView[]
+    cycleBudget?: number
+  }>
+/** Accepted submissions only. Device completion must be observed separately. */
+export type DisplayGroupReport = Readonly<{
+  seq: number
+  shared: number
+  views: readonly string[]
+  cycles: readonly CycleDecision[]
+}>
+
+const mismatch = () =>
+  fault(
+    'frameIdentity',
+    ['seq'],
+    'A display frame requires a unique, increasing sequence number and immutable participants.',
+  )
+function prepare(request: DisplayGroupRequest) {
+  const { seq, time, delta, cut, cycleBudget } = request
+  const views = [...request.views]
+  if (
+    !views.length ||
+    views.some((v) => typeof (v as View).stage !== 'function') ||
+    new Set(views.map((v) => v.id)).size !== views.length
+  )
+    throw mismatch()
+  if (cycleBudget !== undefined && (!Number.isSafeInteger(cycleBudget) || cycleBudget < 0))
+    throw fault('cycleBudget', ['cycleBudget'], 'The shared budget must be a nonnegative integer.')
+  const staged = views.map((view) => (view as View).stage({ time, delta, cut }))
+  const participants = staged.filter((v) => v.shared.size)
+  const producer = participants[0]
+  const shared = new Set(producer?.shared.keys())
+  const demanded = new Set<string>()
+  const held = new Set<string>()
+  const budget = cycleBudget ?? producer?.budget
+  for (const view of staged) {
+    if (view.core !== staged[0].core)
+      throw fault('deviceMismatch', ['views', view.id], 'A group belongs to one renderer.')
+    if (!view.shared.size) continue
+    if (view.shared.size !== shared.size || (cycleBudget === undefined && view.budget !== budget))
+      throw fault(
+        'groupConflict',
+        ['views', view.id],
+        'Views must agree on the shared graph and group budget.',
+      )
+    for (const id of shared) {
+      if (!same(view.shared.get(id), producer.shared.get(id)))
+        throw fault(
+          'groupConflict',
+          ['views', view.id, 'cycles', id],
+          'The shared graph has different inputs, programs or storage.',
+          { id },
+        )
+      if (view.demand.has(id)) demanded.add(id)
+    }
+    for (const id of view.held) held.add(id)
+  }
+
+  let cycles: readonly CycleDecision[] = []
+  let sharedDone = false
+  let pinned: (() => boolean) | undefined
+  let next = 0
+  let report: DisplayGroupReport | undefined
+  let terminal: unknown
+  return {
+    seq,
+    matches(r: DisplayGroupRequest) {
+      return (
+        r.time === time &&
+        r.delta === delta &&
+        r.cut === cut &&
+        r.cycleBudget === cycleBudget &&
+        r.views.length === views.length &&
+        r.views.every((v, i) => v === views[i])
+      )
+    },
+    run() {
+      if (terminal) throw terminal
+      if (!staged.every((item, index) => item.current(index < next)) || (pinned && !pinned()))
+        throw mismatch()
+      if (report) return report
+      let running: StagedView | undefined
+      try {
+        if (producer && !sharedDone) {
+          running = producer
+          cycles = producer.submit({ sequence: seq, phase: 'shared', shared, demanded, held }, budget)
+          sharedDone = true
+          pinned = producer.pinShared()
+        }
+        for (; next < staged.length; next++) {
+          running = staged[next]
+          if (pinned && !pinned()) throw mismatch()
+          running.submit(
+            { sequence: seq, phase: 'view', shared: new Set(running.shared.keys()), demanded, held },
+            running.budget,
+          )
+        }
+      } catch (error) {
+        // The backend must explicitly signal that nothing was submitted. Unknown outcomes
+        // cannot be replayed, even when the application asks for this same frame again.
+        const retry = error instanceof EngineFault && error.data.code === 'render.frameDropped'
+        const failure = fault(
+          'displayFrame',
+          ['views', running?.id ?? ''],
+          String(error),
+          {
+            seq,
+            retry,
+            shared: sharedDone,
+            accepted: views.slice(0, next).map((v) => v.id),
+            cause: error instanceof EngineFault ? error.data.code : 'render.host',
+          },
+          'effect',
+        )
+        if (!retry) terminal = failure
+        throw failure
+      }
+      report = Object.freeze({
+        seq,
+        shared: cycles.some((d) => d.parts > 0) ? 1 : 0,
+        views: Object.freeze(views.map((v) => v.id)),
+        cycles: Object.freeze(cycles),
+      })
+      return report
+    },
+  }
+}
+
+/** Collects all demand before submitting one shared graph, followed by independent views.
+ * Retry only a frame explicitly rejected before submission. The views remain caller-owned. */
+export function createDisplayGroup() {
+  let current: ReturnType<typeof prepare> | undefined
+  let busy = false
+  let disposed = false
+  return {
+    /** Renders a frame or resumes its unsubmitted views with the same sequence and inputs. */
+    render(request: DisplayGroupRequest): DisplayGroupReport {
+      if (disposed) throw fault('disposed', [], 'The display group was disposed.')
+      if (
+        busy ||
+        !Number.isSafeInteger(request.seq) ||
+        request.seq < 0 ||
+        (current && request.seq < current.seq)
+      )
+        throw mismatch()
+      busy = true
+      try {
+        if (current?.seq === request.seq) {
+          if (!current.matches(request)) throw mismatch()
+        } else current = prepare(request)
+        return current.run()
+      } finally {
+        busy = false
+      }
+    },
+    /** Releases the pinned request and its participants, leaving view lifetimes to the caller. */
+    dispose() {
+      if (busy) throw mismatch()
+      disposed = true
+      current = undefined
+    },
+  }
+}

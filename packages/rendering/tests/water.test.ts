@@ -11,6 +11,7 @@ import {
   evaluateField,
   fields,
   fourierStages,
+  gerstnerWaves,
   gravity,
   groupSpeed,
   loopedTurns,
@@ -23,6 +24,8 @@ import {
   standingShare,
   swell,
   waterBodies,
+  waterHost,
+  waterSlots,
   waterQuery,
   waveFrequency,
   waveLoop,
@@ -30,6 +33,9 @@ import {
   windSea,
   type WaveDeclaration,
 } from '../src/features'
+import { sceneHost } from '../src/host'
+import { input, render } from '../src/index'
+import { basic, setup, world } from './host-kit'
 
 const near = (value: number, expected: number, share: number, what = '') =>
   assert.ok(
@@ -306,4 +312,47 @@ test('query: it finds the water over a place, not the water that rests there', (
   for (let i = 0; i < 2000; i++)
     square += stream.height((i % 50) * 9.7, Math.floor(i / 50) * 11.3)! ** 2 / 2000
   near(Math.sqrt(square), Math.sqrt(waves.waves.spectrum.variance()), 0.3)
+})
+
+test('a five percent wind change advances the input revision without changing the solved wave revision', async () => {
+  const scene = sceneHost()
+  const revisions: number[][] = []
+  const { view, renderer } = setup({
+    modules: [
+      waterHost(),
+      {
+        ...scene,
+        inputs: {
+          ...scene.inputs,
+          'camera.exposure': (context) => {
+            const revision = ['waves.inputRevision', 'waves.solvedRevision', 'waves.version'].map(
+              (key) => Number(context.input(key)),
+            )
+            context.afterSubmit(() => revisions.push(revision))
+            return 1
+          },
+        },
+      },
+    ],
+  })
+  const document = render.define(
+    'sea',
+    basic,
+    waterSlots(),
+    gerstnerWaves({ count: 4, systems: [windSea({ wind: input('wind') })] }),
+  )
+  const seaWorld = (revision: number, speed: number) =>
+    world('sea', { revision, environment: { wind: [speed, 0] } })
+  const a = await view({ document, world: seaWorld(10, 10) })
+  a.render({ time: 0, delta: 0 })
+  await a.update({ world: seaWorld(11, 10.5) })
+  a.render({ time: 1, delta: 1 })
+  await a.update({ world: seaWorld(12, 10.51) })
+  a.render({ time: 2, delta: 1 })
+  assert.deepEqual(revisions, [
+    [10, 10, 1],
+    [11, 10, 1],
+    [12, 12, 2],
+  ])
+  renderer.dispose()
 })

@@ -42,7 +42,7 @@ export type StoragePool = Readonly<{
   /** Everything that is allocated now. */
   all(): readonly Storage[]
   /** Frees everything an owner uses, so that the next frame starts from empty storage. */
-  drop(owner: object): void
+  drop(owner: object, keep?: ReadonlySet<string>): void
   clear(): void
 }>
 
@@ -114,9 +114,9 @@ export function createStoragePool(device: Device): StoragePool {
       }
       return old
     },
-    drop(owner) {
+    drop(owner, keep) {
       for (const entry of entries.values())
-        if (entry.storage && entry.owners.has(owner)) {
+        if (entry.storage && entry.owners.has(owner) && !keep?.has(entry.storage.key)) {
           free(entry.storage)
           entry.storage = null
         }

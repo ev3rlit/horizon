@@ -35,6 +35,7 @@ export type RenderInspection = Readonly<{
   resources: readonly PlanResourceReport[]
   capabilities: Capabilities & Readonly<{ selected: PlanReport['capabilities']['selected'] }>
   timings: Readonly<{
+    execution: ViewReport['execution']
     frame: number
     /** Milliseconds. The GPU time belongs to an earlier frame, and is null when the device
      * cannot measure it; it is never replaced by a CPU time. */
@@ -95,6 +96,7 @@ export function inspectRender(
     resources: report.resources.map((item) => resource(item, found.get(item.id)!)),
     capabilities: { ...plan.capabilities, selected: report.capabilities.selected },
     timings: {
+      execution: live.execution,
       frame: live.frame,
       cpu: live.metrics['render.frame.cpu.duration'] ?? null,
       gpu: live.timing?.gpu ?? null,

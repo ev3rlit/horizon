@@ -1,6 +1,14 @@
 import { compilePlan, createSchedule, scheduleFrame } from '../compile'
-import { factsOf, type PlanFacts } from '../compile/facts'
-import type { ExternalSizes, PassStep, ScheduledFrame, ScheduleState } from '../compile/types'
+import { frameDemand, schedulePhase, type FrameSelection } from '../compile/schedule'
+import { factsOf, modulesOf, type PlanFacts } from '../compile/facts'
+import type {
+  ExternalSizes,
+  PassStep,
+  ScheduledFrame,
+  ScheduleState,
+  CycleDecision,
+  FrameRequest,
+} from '../compile/types'
 import type { Device, DeviceBuffer, DeviceTexture, FrameTiming, Pixels } from '../device/types'
 import { EngineFault } from '../engine'
 import type { Document, Id, Texture } from '../ir/types'
@@ -18,6 +26,7 @@ import type { Placeholders } from './placeholders'
 import { preparePlan, type ReadyPlan } from './program'
 import { report } from './report'
 import { planRooms, type Room } from './rooms'
+import { createSceneProbe } from './scene'
 import {
   sharedKeys,
   type Capture,
@@ -61,6 +70,7 @@ export type ViewHost = Readonly<{
 }>
 export type View = RenderView &
   Readonly<{
+    stage(input: FrameInput): StagedView
     /** Compiles the first plan. */
     build(): Promise<void>
     /** Compiles everything again for a new device. When that fails, `render` says why. */
@@ -68,6 +78,20 @@ export type View = RenderView &
     forget(): void
     measured(timing: FrameTiming): void
   }>
+
+/** Pins all inputs at the start of a group, before any view can submit commands. */
+export type StagedView = Readonly<{
+  core: Core
+  id: string
+  budget?: number
+  /** Keys and compatibility data of shareable cycles, ordered by the compiled graph. */
+  shared: ReadonlyMap<Id, { key: string; signature: unknown }>
+  demand: ReadonlySet<Id>
+  held: ReadonlySet<Id>
+  current(accepted?: boolean): boolean
+  pinShared(): () => boolean
+  submit(selection: FrameSelection, budget?: number): readonly CycleDecision[]
+}>
 
 type Settings = Readonly<{
   document: Document
@@ -195,7 +219,6 @@ export function createView(options: ViewOptions, host: ViewHost): View {
   }
   check(settings)
   let entry = host.enterWorld(settings.world, identity)
-  entry.world = settings.world
   let instance: Instance | null = null
   /** Changes that wait for a document to compile. */
   let pending: Change | null = null
@@ -203,6 +226,11 @@ export function createView(options: ViewOptions, host: ViewHost): View {
   let serial = 0
   let disposed = false
   let frame = 0
+  let plans = 0
+  let submitted = 0
+  let warnings: string[] = []
+  let configuration = 0
+  let installed = false
   let camera: CameraFrame | null = null
   let shown = ''
   let shownWorld: string | null = null
@@ -263,18 +291,22 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     }
   }
 
-  /** Asks once for every input of a plan, so that a missing one is found before the plan replaces
-   * another. The host modules start with fresh view state, which is then thrown away. */
+  let probe = createSceneProbe()
+  /** A rejected probe must never have seen the live module states of either scope. */
   function askInputs(ready: ReadyPlan, next: Settings, core: Core, home: WorldEntry) {
-    contextFor(ready, next, core, {
-      world: next.world === settings.world ? home.world : next.world,
-      states: { view: new Map(), world: home.states },
-      time: 0,
-      delta: 0,
-      historyValid: false,
-      storage: () => null,
-      measure: () => {},
-    }).inputs(ready.inputs)
+    const world = installed && next.world === settings.world ? home.world : next.world
+    probe(world, ready.plan, (values) =>
+      contextFor(ready, next, core, {
+        world,
+        probe: values,
+        states: { view: new Map(), world: new Map() },
+        time: 0,
+        delta: 0,
+        historyValid: false,
+        storage: () => null,
+        measure: () => {},
+      }).inputs(ready.inputs),
+    )
   }
   const contextFor = (
     { plan, resources }: ReadyPlan,
@@ -282,7 +314,16 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     { device, uploads }: Core,
     now: Pick<
       ContextSource,
-      'world' | 'states' | 'time' | 'delta' | 'historyValid' | 'storage' | 'measure'
+      | 'world'
+      | 'probe'
+      | 'states'
+      | 'time'
+      | 'delta'
+      | 'historyValid'
+      | 'storage'
+      | 'measure'
+      | 'afterSubmit'
+      | 'capture'
     >,
   ) =>
     createFrameContext({
@@ -349,7 +390,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     }
   }
   function replace(ready: ReadyPlan, next: Settings, core: Core, home: WorldEntry) {
-    checkMaterials(ready, next.world === settings.world ? home.world : next.world)
+    checkMaterials(ready, installed && next.world === settings.world ? home.world : next.world)
     askInputs(ready, next, core, home)
     const old = instance
     const facts = factsOf(ready.plan)
@@ -378,6 +419,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     instance = made
     stuck = null
     if (old) retire(old, old.ready !== ready)
+    else if (!installed) home.world = next.world
+    installed = true
     enter(next, home)
     const known = new Set(ready.plan.levers.map((lever) => lever.id))
     for (const lever of levers.keys()) if (!known.has(lever)) levers.delete(lever)
@@ -388,6 +431,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     if (withPlan) old.ready.release()
   }
   function enter(next: Settings, home: WorldEntry) {
+    configuration++
     if (home !== entry) {
       const left = entry.world.id
       entry = home
@@ -451,7 +495,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       return
     }
     try {
-      draw(instance, input)
+      prepareFrame(instance, input).execute()
     } catch (error) {
       if (codeOf(error) === 'render.deviceLost') {
         host.lost(core, reasonOf(error))
@@ -466,7 +510,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     }
   }
 
-  function draw(at: Instance, input: FrameInput) {
+  function prepareFrame(at: Instance, input: FrameInput, capture = false) {
     const began = performance.now()
     const { core, ready, facts, keys } = at
     const { device, pool, uploads } = core
@@ -485,7 +529,20 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     const metrics = new Map<string, number>()
     const measure = (name: string, value: number) => metrics.set(name, (metrics.get(name) ?? 0) + value)
     const storageOf = (item: Id) => pool.get(at.roomOf.get(item) ?? '')
+    const version = configuration
+    const world = entry.world
+    const beforeFrame = frame
+    const current = (accepted = false) =>
+      !disposed &&
+      at === instance &&
+      version === configuration &&
+      entry.world === world &&
+      frame === beforeFrame + Number(accepted) &&
+      host.ready() === core
+    let notifications: (() => void)[] = []
     const context = contextFor(ready, settings, core, {
+      capture,
+      afterSubmit: (notify) => notifications.push(notify),
       world: entry.world,
       states: { view: states, world: entry.states },
       time: input.time,
@@ -494,7 +551,6 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       storage: storageOf,
       measure,
     })
-    const state = core.shared.bring(at.schedule, keys, base + frame)
     const values = context.inputs(ready.inputs)
     const external: ExternalSizes = Object.fromEntries(
       at.sized.map((item) => {
@@ -509,151 +565,307 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     const generationOf = (item: Id) => storageOf(item)?.generation ?? 0
     const lostSince = () =>
       [...ready.resources.keys()].filter((item) => generationOf(item) !== knownGeneration(item))
-    const schedule = (lost: readonly Id[]) =>
-      scheduleFrame(state, {
-        time: input.time,
-        delta: input.delta,
-        frame: base + frame,
-        cut,
-        inputs: values,
-        sizes: { render: renderSize, output: outputSize },
-        external,
-        lost,
-        levers: Object.fromEntries(levers),
-        ...(settings.cycleBudget !== undefined && { budget: settings.cycleBudget }),
-      })
-    const lost = lostSince()
-    let scheduled = schedule(lost)
-
-    const number = host.nextFrame(view, frame)
-    const encoder = device.begin(number)
-    const { sizes } = scheduled
-    for (const room of at.rooms)
-      pool.ensure(room.key, room.shape(sizes[room.ids[0]]), encoder, room.shared)
-    // Storage that had to be made anew has lost what the schedule relies on.
-    const gone = lostSince().filter((item) => !lost.includes(item))
-    if (gone.length) scheduled = schedule([...lost, ...gone])
-
-    const jitter = settings.jitter ?? ready.readsJitter
-    const viewFrame = {
-      render: renderSize,
-      output: outputSize,
-      frame,
+    const readState = () => core.shared.bring(at.schedule, keys, base + frame)
+    const request = (lost: readonly Id[], budget?: number, sequence = frame): FrameRequest => ({
+      sequence,
       time: input.time,
       delta: input.delta,
-      jitter,
+      frame: base + frame,
+      cut,
+      inputs: values,
+      sizes: { render: renderSize, output: outputSize },
+      external,
+      lost,
+      levers: Object.fromEntries(levers),
+      budget,
+    })
+    const inputNotifications = notifications
+    const frameWarnings: string[] = []
+    const resourcesOf = (selection: FrameSelection) => {
+      const names = new Set<Id>()
+      for (const id of selection.shared)
+        for (const resource of facts.cycles.get(id)!.makes) names.add(resource)
+      return names
     }
-    const main = cameraValues(settings.camera, { ...viewFrame, previous: reset ? null : camera })
-    const block = packUniforms(viewLayout, main.values)
-    const cycleViews = new Map<Id, CycleViews>()
-    const viewsOf = (cycle: Id): CycleViews =>
-      cycleViews.get(cycle) ??
-      (keys.cycles.has(cycle) ? core.shared.views(keys.cycles.get(cycle)!) : at.cycles.get(cycle)) ?? {
-        current: null,
-        completed: null,
+    function stage(): StagedView {
+      const advance = frameDemand(readState(), request(lostSince(), settings.cycleBudget))
+      const shared = new Map<Id, { key: string; signature: unknown }>()
+      for (const [id, key] of keys.cycles) {
+        const spec = facts.cycles.get(id)!
+        // A shared prepass must be executable before any participating view draws.
+        if (
+          spec.outside.some((used) => {
+            const source = facts.resources.get(used)?.cycle
+            return !source || !keys.cycles.has(source.cycle.id)
+          })
+        )
+          throw fault('sharedDependency', ['cycles', id], 'A shared cycle depends on view-local work.', {
+            id,
+          })
+        const usesView = spec.members.some((i) => {
+          const pass = plan.passes[i]
+          if (!('program' in pass.pass)) return true
+          return [pass.pass.program, ...modulesOf(plan, pass)].some((item) =>
+            /\bview\s*\./.test(item.code),
+          )
+        })
+        const controls = spec.rate ? [...spec.levers, spec.rate] : spec.levers
+        const signature = {
+          inputs: spec.inputs.map((name) => [name, values[name]]),
+          levers: controls.map((lever) => [lever.id, levers.get(lever.id) ?? lever.initial]),
+          storage: spec.makes.map((name) => [name, advance.sizes[name]]),
+          programs: spec.members.map((i) => ready.programs[i].map((p) => p.linked.key)),
+          ...(usesView && { camera: settings.camera, renderSize, outputSize }),
+        }
+        shared.set(id, { key, signature })
       }
-    const viewBlock = (step: PassStep): Uint8Array => {
-      const { cycle } = plan.passes[step.index].pass
-      if (cycle === undefined || !facts.cycles.has(cycle)) return block
-      const known = viewsOf(cycle)
-      if (step.captured !== base + frame) return known.current?.block ?? block
-      if (cycleViews.has(cycle)) return known.current!.block
-      // The history of a cycle is its last complete result, however long ago that was.
-      const completed = !reset && state.cycles[cycle]?.completed ? known.completed : null
-      const seen = cameraValues(settings.camera, { ...viewFrame, previous: completed })
-      const made: Capture = { block: packUniforms(viewLayout, seen.values), camera: seen.next }
-      cycleViews.set(cycle, { current: made, completed: known.completed })
-      return made.block
-    }
-
-    let budget = host.uploadBudget
-    const advance = () => {
-      if (budget > 0) budget -= uploads.advance(budget)
-    }
-    advance()
-    const cpu = new Map<Id, number>()
-    const count: DrawCount = { calls: 0, instances: 0, triangles: 0, unknown: 0 }
-    const now = frame
-    for (const step of scheduled.steps) {
-      const before = performance.now()
-      runStep(step, {
-        encoder,
-        ready,
-        sizes,
-        storage: storageOf,
-        placeholders: core.placeholders,
-        viewBlock,
-        host(planned, running) {
-          const { pass } = planned
-          if (pass.type !== 'host') return
-          const { module, run } = host.modules.operation(pass.operation)
-          run(context.of(module, { planned, step: running }))
-          advance()
-        },
-        deliver(to, pixels) {
-          pixels.then(
-            (found) => {
-              if (!disposed && (readbacks.get(to)?.frame ?? -1) < now)
-                readbacks.set(to, { frame: now, pixels: found })
-            },
-            (error: unknown) => {
-              const code = codeOf(error)
-              if (code !== 'render.frameDropped' && code !== 'render.deviceLost') failure = error
-            },
+      return {
+        id,
+        core,
+        budget: settings.cycleBudget,
+        shared,
+        current,
+        demand: advance.due,
+        held: advance.held,
+        pinShared() {
+          const saved = readState().cycles
+          const generations = [...shared.keys()].flatMap((name) =>
+            facts.cycles.get(name)!.makes.map((resource) => [resource, generationOf(resource)] as const),
           )
+          return () => {
+            const cycles = readState().cycles
+            return (
+              [...shared.keys()].every((name) => saved[name] === cycles[name]) &&
+              generations.every(([name, generation]) => generationOf(name) === generation)
+            )
+          }
         },
-        present(from, copy) {
-          const [width, height] = outputSize
-          const { place } = settings
-          device.resize(...(place?.canvas ?? outputSize))
-          encoder.present(
-            storageOf(from)!.handles[copy] as DeviceTexture,
-            place && { x: place.x, y: place.y, width, height },
-          )
+        submit(selection, budget) {
+          if (!current()) throw fault('frameIdentity', ['views', id], 'The staged view changed.')
+          // A confirmed rejection preserves encoded-only writes, unless a resize
+          // replaced their old handles or a host operation wrote immediately.
+          const before = new Map(at.rooms.map((room) => [room.key, pool.get(room.key)?.handles]))
+          try {
+            return execute(selection, budget)
+          } catch (error) {
+            if (codeOf(error) === 'render.deviceLost') host.lost(core, reasonOf(error))
+            else {
+              const names = resourcesOf(selection)
+              const shared = selection.phase === 'shared'
+              const clean =
+                codeOf(error) === 'render.frameDropped' &&
+                !plan.passes.some(
+                  ({ pass }) =>
+                    pass.type === 'host' &&
+                    shared === (pass.cycle !== undefined && selection.shared.has(pass.cycle)),
+                )
+              const keep = new Set(
+                at.rooms
+                  .filter(
+                    (room) =>
+                      names.has(room.ids[0]) !== shared ||
+                      (clean && pool.get(room.key)?.handles === before.get(room.key)),
+                  )
+                  .map((room) => room.key),
+              )
+              core.pool.drop(at, keep)
+              if (!shared && keep.size !== at.rooms.length) camera = null
+            }
+            throw error
+          }
         },
-        fill: uploads.now,
-        count,
-      })
-      if (step.kind === 'pass')
-        cpu.set(step.pass, (cpu.get(step.pass) ?? 0) + performance.now() - before)
+      }
     }
-    encoder.submit()
+    function execute(selection?: FrameSelection, budget = settings.cycleBudget) {
+      const shared = selection?.phase === 'shared'
+      const protectedResources = selection && resourcesOf(selection)
+      notifications = shared ? [] : [...inputNotifications]
+      const state = readState()
+      const schedule = (lost: readonly Id[]) => {
+        if (!shared) plans++
+        return selection
+          ? schedulePhase(state, request(lost, budget, selection.sequence), selection)
+          : scheduleFrame(state, request(lost, budget))
+      }
+      const lost = lostSince()
+      let scheduled = schedule(lost)
+      if (shared && scheduled.decisions.every((d) => d.parts === 0)) return scheduled.decisions
+      const number = host.nextFrame(view, shared ? -1 : frame)
+      const encoder = device.begin(number)
+      const { sizes } = scheduled
+      for (const room of at.rooms) {
+        if (protectedResources && protectedResources.has(room.ids[0]) !== shared) continue
+        pool.ensure(room.key, room.shape(sizes[room.ids[0]]), encoder, room.shared)
+      }
+      // Storage that had to be made anew has lost what the schedule relies on.
+      const gone = lostSince().filter((item) => !lost.includes(item))
+      if (gone.length) scheduled = schedule([...lost, ...gone])
 
-    for (const [cycle, { completed }] of Object.entries(scheduled.state.cycles)) {
-      const seen = viewsOf(cycle)
-      if (completed && completed !== state.cycles[cycle]?.completed)
-        cycleViews.set(cycle, { current: null, completed: seen.current?.camera ?? seen.completed })
-      else cycleViews.set(cycle, seen)
+      const jitter = settings.jitter ?? ready.readsJitter
+      const viewFrame = {
+        render: renderSize,
+        output: outputSize,
+        frame,
+        time: input.time,
+        delta: input.delta,
+        jitter,
+      }
+      const main = cameraValues(settings.camera, { ...viewFrame, previous: reset ? null : camera })
+      const block = packUniforms(viewLayout, main.values)
+      const cycleViews = new Map<Id, CycleViews>()
+      const viewsOf = (cycle: Id): CycleViews =>
+        cycleViews.get(cycle) ??
+        (keys.cycles.has(cycle) ? core.shared.views(keys.cycles.get(cycle)!) : at.cycles.get(cycle)) ?? {
+          current: null,
+          completed: null,
+        }
+      const viewBlock = (step: PassStep): Uint8Array => {
+        const { cycle } = plan.passes[step.index].pass
+        if (cycle === undefined || !facts.cycles.has(cycle)) return block
+        const known = viewsOf(cycle)
+        if (step.captured !== base + frame) return known.current?.block ?? block
+        if (cycleViews.has(cycle)) return known.current!.block
+        // The history of a cycle is its last complete result, however long ago that was.
+        const completed = !reset && state.cycles[cycle]?.completed ? known.completed : null
+        const seen = cameraValues(settings.camera, { ...viewFrame, previous: completed })
+        const made: Capture = { block: packUniforms(viewLayout, seen.values), camera: seen.next }
+        cycleViews.set(cycle, { current: made, completed: known.completed })
+        return made.block
+      }
+
+      let uploadLimit = host.uploadBudget
+      const advance = () => {
+        if (uploadLimit > 0) uploadLimit -= uploads.advance(uploadLimit)
+      }
+      if (!shared) advance()
+      const cpu = new Map<Id, number>()
+      const count: DrawCount = { calls: 0, instances: 0, triangles: 0, unknown: 0 }
+      const now = frame
+      let accepted = false
+      for (const step of scheduled.steps) {
+        const before = performance.now()
+        runStep(step, {
+          encoder,
+          ready,
+          sizes,
+          storage: storageOf,
+          placeholders: core.placeholders,
+          viewBlock,
+          host(planned, running) {
+            const { pass } = planned
+            if (pass.type !== 'host') return
+            const { module, run } = host.modules.operation(pass.operation)
+            run(context.of(module, { planned, step: running }))
+            advance()
+          },
+          deliver(to, pixels) {
+            pixels.then(
+              (found) => {
+                if (accepted && at === instance && !disposed && (readbacks.get(to)?.frame ?? -1) < now)
+                  readbacks.set(to, { frame: now, pixels: found })
+              },
+              (error: unknown) => {
+                const code = codeOf(error)
+                if (
+                  accepted &&
+                  at === instance &&
+                  code !== 'render.frameDropped' &&
+                  code !== 'render.deviceLost'
+                )
+                  failure = error
+              },
+            )
+          },
+          present(from, copy) {
+            const [width, height] = outputSize
+            const { place } = settings
+            device.resize(...(place?.canvas ?? outputSize))
+            encoder.present(
+              storageOf(from)!.handles[copy] as DeviceTexture,
+              place && { x: place.x, y: place.y, width, height },
+            )
+          },
+          fill: uploads.now,
+          count,
+        })
+        if (step.kind === 'pass')
+          cpu.set(step.pass, (cpu.get(step.pass) ?? 0) + performance.now() - before)
+      }
+      try {
+        encoder.submit()
+      } catch (error) {
+        if (
+          !selection ||
+          codeOf(error) === 'render.frameDropped' ||
+          codeOf(error) === 'render.deviceLost'
+        )
+          throw error
+        throw fault('submission', ['views', id], reasonOf(error), { retry: false }, 'effect')
+      }
+      accepted = true
+      if (!shared) submitted++
+
+      for (const [cycle, { completed }] of Object.entries(scheduled.state.cycles)) {
+        const seen = viewsOf(cycle)
+        if (completed && completed !== state.cycles[cycle]?.completed)
+          cycleViews.set(cycle, { current: null, completed: seen.current?.camera ?? seen.completed })
+        else cycleViews.set(cycle, seen)
+      }
+      const publishKeys: SharedKeys = protectedResources
+        ? {
+            resources: new Map(
+              [...keys.resources].filter(([resource]) => protectedResources.has(resource) === shared),
+            ),
+            cycles: shared ? keys.cycles : new Map(),
+          }
+        : keys
+      core.shared.keep(scheduled.state, publishKeys, generationOf, viewsOf)
+      if (shared) {
+        notify()
+        return scheduled.decisions
+      }
+      at.cycles = cycleViews
+      at.schedule = scheduled.state
+      at.generations = new Map([...ready.resources.keys()].map((item) => [item, generationOf(item)]))
+      camera = main.next
+      shown = surface
+      shownWorld = entry.world.id
+      const all = pool.all()
+      const compiled = core.pipelines.statistics()
+      last = {
+        frame,
+        scheduled,
+        cpu,
+        metrics: {
+          ...Object.fromEntries(metrics),
+          'render.frame.cpu.duration': performance.now() - began,
+          'render.draw.calls': count.calls,
+          'render.draw.instances': count.instances,
+          'render.geometry.triangles': count.triangles,
+          'render.draw.uncounted': count.unknown,
+          ...poolMetrics(all),
+          'render.shader.compile.duration': compiled.milliseconds,
+          'render.pipeline.cache.hit': compiled.hits,
+          'render.pipeline.cache.miss': compiled.misses,
+          'render.streaming.upload.bytes': uploads.take(),
+          'render.streaming.pending.requests': uploads.pending(),
+        },
+      }
+      frame++
+      notify()
+      return scheduled.decisions
     }
-    at.cycles = cycleViews
-    core.shared.keep(scheduled.state, keys, generationOf, viewsOf)
-    at.schedule = scheduled.state
-    at.generations = new Map([...ready.resources.keys()].map((item) => [item, generationOf(item)]))
-    camera = main.next
-    shown = surface
-    shownWorld = entry.world.id
-    const all = pool.all()
-    const compiled = core.pipelines.statistics()
-    last = {
-      frame,
-      scheduled,
-      cpu,
-      metrics: {
-        ...Object.fromEntries(metrics),
-        'render.frame.cpu.duration': performance.now() - began,
-        'render.draw.calls': count.calls,
-        'render.draw.instances': count.instances,
-        'render.geometry.triangles': count.triangles,
-        'render.draw.uncounted': count.unknown,
-        ...poolMetrics(all),
-        'render.shader.compile.duration': compiled.milliseconds,
-        'render.pipeline.cache.hit': compiled.hits,
-        'render.pipeline.cache.miss': compiled.misses,
-        'render.streaming.upload.bytes': uploads.take(),
-        'render.streaming.pending.requests': uploads.pending(),
-      },
+    function notify() {
+      warnings = frameWarnings
+      for (const send of notifications) {
+        try {
+          send()
+        } catch (error) {
+          warnings.push(String(error))
+        }
+      }
     }
-    frame++
+    return { stage, execute }
   }
 
   async function capture(
@@ -710,6 +922,16 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     },
     update,
     render,
+    stage(input) {
+      const at = current()
+      if (host.ready() !== at.core) throw fault('deviceLost', ['views', id], 'The device is not ready.')
+      if (failure !== null) {
+        const error = failure
+        failure = null
+        throw error
+      }
+      return prepareFrame(at, input, true).stage()
+    },
     capture,
     async show(wanted) {
       assertOpen()
@@ -731,6 +953,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           value: String(value),
         })
       levers.set(lever, value)
+      configuration++
     },
     inspect(): ViewReport {
       const { core, ready, roomOf } = current()
@@ -741,6 +964,13 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         renderSize: renderSizeOf(settings),
         outputSize: settings.size,
         ready,
+        execution: {
+          plans,
+          submitted,
+          adopted: frame,
+          warnings: [...warnings],
+          cycles: last?.scheduled.state.plan === ready.plan ? last.scheduled.decisions : [],
+        },
         last: last?.scheduled.state.plan === ready.plan ? last : null,
         timing,
         roomOf,
@@ -753,6 +983,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       serial++
       if (instance) retire(instance, true)
       instance = null
+      probe = createSceneProbe()
       host.leaveWorld(entry.world.id, identity)
       readbacks.clear()
       host.closed(view)
@@ -766,6 +997,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     forget() {
       // Handles of a lost device are dead, so there is nothing to release.
       instance = null
+      probe = createSceneProbe()
       last = null
       camera = null
       timing = null

@@ -22,6 +22,7 @@ export function unionOf(passes: readonly PassTiming[]): number | null {
 export function report(
   from: Readonly<{
     id: string
+    execution: ViewReport['execution']
     world: string
     renderSize: readonly [number, number]
     outputSize: readonly [number, number]
@@ -43,6 +44,7 @@ export function report(
   const states = new Map(last?.scheduled.passes.map((item) => [item.pass, item.state]))
   return {
     id: from.id,
+    execution: from.execution,
     world: from.world,
     frame: last?.frame ?? -1,
     renderSize: from.renderSize,

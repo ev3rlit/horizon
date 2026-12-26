@@ -12,8 +12,11 @@ type World = {
   winds: readonly (readonly number[])[]
   solved: SolvedWaves | null
   version: number
+  solvedRevision?: number
 }
 type View = { grid: number | null; starts: string }
+const wavesState = (context: HostContext) =>
+  context.state('world', (): World => ({ text: '', winds: [], solved: null, version: 0 }))
 
 const sources = ['waves.spectral', 'waves.trains']
 const declarations = new Map<string, WaveDeclaration>()
@@ -22,7 +25,7 @@ const declarations = new Map<string, WaveDeclaration>()
 export function hostWaves(context: HostContext): SolvedWaves | null {
   const found = context.plan.document.features.find((item) => sources.includes(item.id))
   const text = found ? String(found.parameters.declaration.value) : ''
-  const state = context.state('world', (): World => ({ text: '', winds: [], solved: null, version: 0 }))
+  const state = wavesState(context)
   if (!text) return null
   let declaration = declarations.get(text)
   if (!declaration) declarations.set(text, (declaration = JSON.parse(text) as WaveDeclaration))
@@ -40,13 +43,19 @@ export function hostWaves(context: HostContext): SolvedWaves | null {
   })
   if (state.text !== text || !state.solved || !same) {
     const solved = solveWaves(declaration, (id) => context.input(id) as readonly number[])
-    Object.assign(state, { text, winds, solved, version: state.version + 1 })
+    Object.assign(state, {
+      text,
+      winds: winds.map((w) => w.slice()),
+      solved,
+      version: state.version + 1,
+      solvedRevision: context.world.revision,
+    })
   }
   return state.solved
 }
 const versionOf = (context: HostContext) => {
   hostWaves(context)
-  return context.state('world', (): World => ({ text: '', winds: [], solved: null, version: 0 })).version
+  return wavesState(context).version
 }
 
 const [camX, camY, camZ] = [0, 1, 2]
@@ -193,6 +202,11 @@ export function waterHost(): HostModule {
     id: 'water',
     inputs: {
       'waves.version': versionOf,
+      'waves.inputRevision': (context) => context.world.revision,
+      'waves.solvedRevision': (context) => {
+        hostWaves(context)
+        return wavesState(context).solvedRevision ?? -1
+      },
       'waves.time': ({ time }) => fraction(time / waveLoop),
       /** Direction, 1 / size and height of the squares. */
       'waves.tiles': perCascade(({ cascades }, i) => {

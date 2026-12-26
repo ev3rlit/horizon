@@ -12,6 +12,10 @@ import type { Renderer, RendererOptions } from './types'
 import { createUploads } from './uploads'
 import { createView, type Core, type View, type ViewHost, type WorldEntry } from './view'
 
+// Timers belong to the device. A replacement renderer must not reuse an earlier
+// submission number, even while the previous renderer still has work in flight.
+const deviceFrames = new WeakMap<Device, number>()
+
 const createCore = (device: Device): Core => ({
   device,
   pool: createStoragePool(device),
@@ -36,7 +40,6 @@ export function createRenderer(options: RendererOptions): Renderer {
   /** Device frames that no measurement has arrived for. */
   const unmeasured = new Map<number, Readonly<{ view: View; frame: number }>>()
   let core = createCore(options.device)
-  let frames = 0
   let disposed = false
   /** Set while the device is gone. */
   let gone: { recovery: Promise<void>; failure: unknown } | null = null
@@ -98,7 +101,8 @@ export function createRenderer(options: RendererOptions): Renderer {
       if (entry?.views.delete(view) && !entry.views.size) worlds.delete(id)
     },
     nextFrame(view, frame) {
-      const number = ++frames
+      const number = (deviceFrames.get(core.device) ?? 0) + 1
+      deviceFrames.set(core.device, number)
       if (frame >= 0) unmeasured.set(number, { view, frame })
       // A device without a timer may skip frames, and nobody asks for old ones.
       if (unmeasured.size > 64) unmeasured.delete(unmeasured.keys().next().value!)

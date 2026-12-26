@@ -7,7 +7,7 @@ import {
   type RecordingOptions,
 } from '../src/device/recording'
 import type { PipelineDescription } from '../src/device/types'
-import { boxMesh, createRendererResult, type HostModule } from '../src/host'
+import { boxMesh, createRenderer, createRendererResult, type HostModule } from '../src/host'
 import {
   buffer,
   cycle,
@@ -100,6 +100,37 @@ test('views share pipelines and the world, and keep their own images', async () 
   run(b)
   b.dispose()
   assert.deepEqual(device.live, [])
+})
+
+test('GPU measurements have a device-wide order even across interleaved and replaced renderers', async () => {
+  const device = createRecordingDevice()
+  const a = createRenderer({ device }),
+    b = createRenderer({ device })
+  const make = (renderer: typeof a) =>
+    renderer.view({ id: 'eye', document: basic, world: world(), camera, size: [64, 32] })
+  const first = await make(a),
+    other = await make(b)
+  const serial: number[] = []
+  for (const [view, frame] of [
+    [first, 0],
+    [other, 0],
+    [first, 1],
+  ] as const) {
+    run(view)
+    serial.push(device.timing()!.frame)
+    assert.equal(view.inspect().timing?.frame, frame)
+  }
+  a.dispose()
+  b.dispose()
+  const c = createRenderer({ device })
+  const replacement = await make(c)
+  run(replacement)
+  serial.push(device.timing()!.frame)
+  assert.deepEqual(serial, [1, 2, 3, 4])
+  assert.equal(replacement.inspect().timing?.frame, 0)
+  c.dispose()
+  assert.deepEqual(device.live, [])
+  device.dispose()
 })
 
 test('disposing the renderer releases everything it made', async () => {
@@ -540,7 +571,7 @@ test('late uploads keep to the budget and carry over', async () => {
   assert.equal(main.inspect().metrics['render.draw.instances'], 8)
 })
 
-test('a lost device is replaced and every view is built again', async () => {
+test('a lost device is replaced and every view is built again', async (t) => {
   const second = createRecordingDevice()
   const reasons: string[] = []
   const { view, device, renderer } = setup({
@@ -554,10 +585,15 @@ test('a lost device is replaced and every view is built again', async () => {
   let next = run(main, 2)
   device.lose('driver reset')
   next = run(main, 1, next)
-  await settle()
-  await settle()
+  await t.waitFor(
+    () => {
+      assert.equal(renderer.device, second)
+      assert.ok(main.plan)
+      assert.ok(other.plan)
+    },
+    { timeout: 10_000 },
+  )
   assert.deepEqual(reasons, ['driver reset'])
-  assert.equal(renderer.device, second)
   run(main, 2, next)
   run(other, 1)
   const presented = second.commands.filter((item) => item.kind === 'present')

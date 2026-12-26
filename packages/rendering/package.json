@@ -10,6 +10,7 @@
     "./features": "./src/features/index.ts",
     "./material": "./src/features/material/index.ts",
     "./host": "./src/host/index.ts",
+    "./integration": "./src/integration/index.ts",
     "./device": "./src/backend.ts",
     "./webgpu": "./src/device/webgpu/index.ts",
     "./webgl2": "./src/device/webgl2/index.ts"
