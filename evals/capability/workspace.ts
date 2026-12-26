@@ -16,9 +16,19 @@ import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 /** Answers, hidden cases and the plan that describes them. */
-const withheld = ['evals', 'docs/features/capability-discovery', 'tests/capability-eval.test.ts']
+const withheld = [
+  'evals',
+  'docs/features/capability-discovery',
+  'packages/capability/tests',
+  'tests/capability-eval.test.ts',
+]
 /** Files that may link to them. Only the linking lines are dropped. */
-const mentions = ['docs/features/README.md', 'package.json']
+const mentions = [
+  'docs/features/README.md',
+  'docs/features/api-document/README.md',
+  'docs/features/api-document/proposal.ko.md',
+  'package.json',
+]
 const leak = /capability-discovery|evals\/capability|capability-eval/
 const judging = ['tasks.ts', 'judge.ts', 'judge-main.ts']
 
@@ -80,9 +90,10 @@ function applyOverlay(repo: string, base: string, { copies, patches, against, ex
   return () => {
     run(base, process.execPath, '--import', 'tsx', 'packages/capability/src/main.ts')
     if (examples) return
-    const output = join(base, 'dist/core/functions.json')
+    const output = join(base, 'dist/core/api.json')
     const index = JSON.parse(readFileSync(output, 'utf8'))
-    for (const item of index.functions) item.examples = []
+    const members = index.types.flatMap((type: { members: object[] }) => type.members)
+    for (const item of [...index.functions, ...members]) item.examples = []
     writeFileSync(output, JSON.stringify(index))
   }
 }
@@ -100,7 +111,7 @@ export function openLab(repo: string, revision: string, overlay?: Overlay): Lab 
     rmSync(archive)
     const buildIndex = overlay && applyOverlay(repo, base, overlay)
     for (const path of withheld) rmSync(join(base, path), { recursive: true, force: true })
-    for (const path of mentions) {
+    for (const path of mentions.filter((path) => existsSync(join(base, path)))) {
       const text = readFileSync(join(base, path), 'utf8')
       const kept = text.split('\n').filter((line) => !leak.test(line))
       writeFileSync(join(base, path), kept.join('\n'))
@@ -134,7 +145,7 @@ export function openLab(repo: string, revision: string, overlay?: Overlay): Lab 
     const added = overlay
       ? createHash('sha256')
           .update(readFileSync(join(root, 'overlay.patch')))
-          .update(readFileSync(join(base, 'dist/core/functions.json')))
+          .update(readFileSync(join(base, 'dist/core/api.json')))
           .digest('hex')
       : null
     const judge = join(root, 'judge')

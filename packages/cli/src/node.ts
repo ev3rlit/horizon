@@ -241,10 +241,10 @@ function subscribe(base: string, file: string) {
 
 /** Prefer the engine the project itself resolves, including the engine
  * repository, then the engine installed with this CLI. */
-async function readFunctionIndex(base: string) {
+async function readApiIndex(base: string) {
   for (const from of [join(base, 'package.json'), import.meta.url]) {
     try {
-      return await readText(createRequire(from).resolve('everlight-engine/functions.json'), 'utf8')
+      return await readText(createRequire(from).resolve('everlight-engine/api.json'), 'utf8')
     } catch (error) {
       if (
         !['MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED', 'ENOENT'].some((code) =>
@@ -302,7 +302,7 @@ export function localEnvironment(
     trialPool: nodeWorkers,
     ...host,
     subscribeFile: (file) => subscribe(base, file),
-    functionIndex: () => readFunctionIndex(base),
+    apiIndex: () => readApiIndex(base),
     async listFiles() {
       const entries = await readdir(base, { withFileTypes: true })
       return entries.filter((entry) => entry.isFile()).map((entry) => entry.name)

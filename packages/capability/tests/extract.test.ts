@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { compileIndex, IndexError } from '../src/compile.js'
-import type { FunctionIndex } from '../src/schema.js'
+import type { ApiIndex } from '../src/schema.js'
 import { entry, withExports, workspace } from './fixture.js'
 
-const texts = (index: FunctionIndex) =>
+const texts = (index: ApiIndex) =>
   Object.fromEntries(index.functions.map((item) => [item.id, item.signatures.map((one) => one.text)]))
 const failure = (root: string) => {
   try {
@@ -71,6 +71,7 @@ test('Signatures keep what the author wrote', () => {
     index.types.map((type) => type.text),
     [
       'type Amount = number | { ref: string }',
+      'class Bed',
       "type Branded = number & { readonly tag: 'Seconds' }",
       'type Tree = { value: number; children: Tree[] }',
     ],

@@ -1,6 +1,6 @@
 # Everlight 문서
 
-모든 구현과 절차는 [설계 헌법](../rule/constitution.md)을 따릅니다. 엔진을 처음 사용한다면 [함수 합성으로 게임 만들기](guides/language/composition.ko.md)에서 시작하세요.
+모든 구현과 절차는 [설계 헌법](../rule/constitution.md)을 따릅니다. 엔진을 처음 사용한다면 [새 게임 시작하기](guides/start.ko.md)를 따라 작은 게임을 하나 만든 뒤 [함수 합성으로 게임 만들기](guides/language/composition.ko.md)를 읽으세요.
 
 | 폴더 | 담는 내용 |
 | --- | --- |

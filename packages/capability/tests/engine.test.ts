@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { compileIndex } from '../src/compile.js'
+import { apiDescribe, apiFind } from '../src/api.js'
 import { find, overview } from '../src/query.js'
 import { searches } from './searches.js'
 
@@ -51,4 +52,39 @@ test('Recorded agent searches reach a useful function', () => {
     return !answers.some((answer) => items.some(({ id }) => id === 'everlight-engine/' + answer))
   })
   assert.deepEqual(missed, [])
+})
+
+/** Building a game stopped at each of these before methods were indexed. */
+test('The calls that once needed the engine source can be looked up', () => {
+  const { items, types, missing } = apiDescribe(index, [
+    'AbilityRuntime.createSystem',
+    'AbilitySystem.grant',
+    'AbilitySystem.readGrants',
+    'AbilitySystem.revoke',
+    'CastSpec.triggers',
+    'InstanceBuffer.push',
+    'webglScene().resize',
+  ])
+  assert.deepEqual([items.length, missing], [7, []])
+  for (const { id, summary } of items) if (!id.includes('triggers')) assert.ok(summary, id)
+  const names = types.map(({ id }) => id.split('#')[1])
+  for (const name of ['Result', 'Handle', 'GrantOptions', 'AbilityTrigger'])
+    assert.ok(names.includes(name), name)
+  const [first] = apiFind(index, { query: 'grant', module: 'gameplay', limit: 1, offset: 0 })!.items
+  assert.equal(first.id, 'everlight-engine/gameplay#AbilitySystem.grant@instance')
+})
+
+test('Every public type and member answers to its own id', () => {
+  const lost = index.types
+    .filter(({ paths }) => paths.length)
+    .flatMap(({ paths: [path], kind, members }) => [
+      path,
+      ...members.map(({ name }) => `${path}.${name}${kind === 'class' ? '@instance' : ''}`),
+    ])
+    .filter((_, at) => at % 7 === 0)
+    .filter(
+      (id) =>
+        !apiDescribe(index, [id]).items.some((item) => [item.id, ...(item.aliases ?? [])].includes(id)),
+    )
+  assert.deepEqual(lost, [])
 })

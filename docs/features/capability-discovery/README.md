@@ -1,5 +1,7 @@
 # 컴파일 타임 역량 탐색 (Capability Discovery)
 
+> 메서드, 타입과 가이드까지 조회하는 `api`, `guide` 명령은 [API Document와 가이드 조회](../api-document/README.md)에서 다룬다. 이 문서는 그 바탕이 된 함수 조회를 설명한다.
+
 **엔진 핵심 피처 · 1~3단계 구현 · 2026-12-25**
 
 [성공 기준과 개발 단계](development.ko.md) · [평가 계획](evaluation.ko.md) · [제안서 원문](proposal.ko.md) · [사용하기](#사용하기) · [구조](#구조) · [피처 목록](../README.md)
@@ -41,7 +43,7 @@ node --import tsx packages/cli/src/main.ts find function "temporary amount" --mo
 | --- | --- |
 | [packages/capability](../../../packages/capability/src) | 패키지와 진입점 발견, 추출, 사용 예 연결, 검색. 엔진과 게임은 이 패키지를 가져오지 않는다. |
 | [typescript.ts](../../../packages/capability/src/typescript.ts) | TypeScript의 `unstable` API를 다루는 유일한 모듈 |
-| `dist/core/functions.json` | Manifest. 빌드 산출물이며 엔진 패키지에 `everlight-engine/functions.json`으로 함께 배포한다. |
+| `dist/core/api.json` | Manifest. 빌드 산출물이며 엔진 패키지에 `everlight-engine/api.json`으로 함께 배포한다. 2026-12-26에 `functions.json`을 대신했다. |
 | [functions.ts](../../../packages/cli/src/functions.ts) | CLI의 `function` 리소스. Manifest만 읽고 TypeScript를 불러오지 않는다. |
 | [check-public-api.mjs](../../../scripts/check-public-api.mjs) | 같은 추출 결과로 공개 API 분류표를 검사한다. |
 
@@ -58,7 +60,7 @@ node --import tsx packages/cli/src/main.ts find function "temporary amount" --mo
 
 ### 규모와 비용
 
-2026-12-25 작업 트리에서 측정했다. Apple Silicon, Node.js 24.18.0.
+2026-12-25 작업 트리에서 함수만 실은 Manifest를 측정했다. Apple Silicon, Node.js 24.18.0. 메서드와 가이드를 더한 뒤의 값은 [API Document](../api-document/README.md#규모와-비용)에 있다.
 
 | 항목 | 값 |
 | --- | --- |
@@ -75,7 +77,7 @@ node --import tsx packages/cli/src/main.ts find function "temporary amount" --mo
 
 - `rows.op('floor', ...)`처럼 문자열로 부르는 연산은 함수가 아니므로 나오지 않는다. 문서에서 이름으로 쓰는 수치 연산은 `everlight get operations`로 본다.
 - `/composition` 밖의 함수는 대부분 설명이 없다. 이름, 타입과 사용 예만 제공한다.
-- 상수로만 공개된 값과 클래스 메서드는 함수 목록에 없다. 클래스는 생성자와 타입으로 나온다.
+- 상수로만 공개된 값과 클래스 메서드는 `function`에 없다. `api`로 조회한다.
 - 한국어 검색은 지원하지 않는다. 설명이 영어다.
 - 검색은 비슷한 말을 연결하지 않는다. 이름을 모를 때는 목록에서 고른다.
 - 설명 목록은 [AI 비교](evaluation.ko.md#조회-도구-비교) 뒤에 추가했다. AI가 이 목록으로 함수를 더 잘 찾는지는 아직 측정하지 않았다.

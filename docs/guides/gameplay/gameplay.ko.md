@@ -88,6 +88,45 @@ assert.deepEqual([run.read(energy), run.read(health)], [2, 3])
 
 `ability(a, b)`는 `atomic(sequence(a, b))`로 펼쳐집니다. `wait`와 난수 추첨, 일시 효과의 추가·해제처럼 원자적 범위에서 허용하지 않는 연산이 있으면 컴파일 단계에서 `atomic.unsupported`를 받습니다. 피격 표시는 `emit`이나 `decreased`로 알리고, 실제 재생은 확정된 결과를 받는 호스트가 담당합니다. 외부 장치 오류와 다른 수신 규칙까지 되돌리지는 않습니다.
 
+## 실행 중에 능력을 주고 빼앗기
+
+`actors`의 `grants`는 시작할 때 주는 능력입니다. 어떤 장소에 있는 동안에만 쓰는 능력은 실행 중에 `grant`로 주고 `revoke`로 회수합니다. `grant`를 두 번 부르면 능력도 두 개가 되므로 `readGrants`로 먼저 확인합니다.
+
+```js
+import assert from 'node:assert/strict'
+import { compileGame } from 'everlight-engine/composition'
+import { AbilityRuntime, attributeSet, cast, contribution, gameplay } from 'everlight-engine/gameplay'
+
+const abilities = AbilityRuntime.processor()
+const plan = compileGame(gameplay({
+  definitions: [
+    attributeSet('Bag', { id: 'Paper', base: 0, min: 0 }),
+    contribution('Sheet', 'Paper', 1),
+    cast('Gather', {}, { op: 'apply', effect: 'Sheet', to: 'owner' }),
+  ],
+  actors: [{ id: 'Clip', attributes: ['Bag'] }],
+}), { processors: [abilities] })
+const run = plan.create()
+const clip = run.processor(abilities).actor('Clip')
+const near = inside => {
+  const [held] = clip.readGrants({ definition: 'Gather' })
+  if (inside && !held) return clip.grant('Gather').status
+  if (!inside && held) return clip.revoke(held).status
+}
+
+near(true)
+near(true)
+const [gather] = clip.readGrants({ definition: 'Gather' })
+assert.equal(clip.readGrants().length, 1)
+assert.equal(clip.tryActivate(gather).status, 'Succeeded')
+near(false)
+assert.equal(clip.tryActivate(gather).failures[0].code, 'RemovedAbility')
+assert.equal(clip.read('Paper'), 1)
+run.dispose()
+```
+
+사용 중인 능력을 회수하면 그 자리에서 취소합니다. 쓰던 것까지는 마치게 하려면 `revoke(held, 'RemoveOnEnd')`를 씁니다. 실행 중에 개체를 만들려면 `run.processor(abilities).createSystem(['Bag'])`을 부르고, 돌려받은 `value`를 보관해 능력을 직접 줍니다.
+
 ## 선택 파일과 시나리오
 
 프로젝트에서 `gameplay.abilities` 1판을 선택하면 `combatant`와 `strike`가 제공됩니다. Studio의 선언 검사에서 선택 파일과 시나리오를 함께 열거나 아래 명령으로 확인할 수 있습니다. 플러그인 선택 없이 기본 기능만 사용하는 프로젝트의 목록은 그대로 유지됩니다.

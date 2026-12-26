@@ -8,7 +8,9 @@ export const projectionSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('orthographic'), height: z.number().positive() }),
 ])
 export type Projection = z.infer<typeof projectionSchema>
+/** A perspective lens. The vertical field of view is in degrees. */
 export const perspective = (fov: number) => ({ kind: 'perspective', fov }) as const
+/** A lens without perspective. The height is what the camera sees, in metres. */
 export const orthographic = (height: number) => ({ kind: 'orthographic', height }) as const
 const gateSchema = z
   .strictObject({

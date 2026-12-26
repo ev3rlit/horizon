@@ -8,7 +8,7 @@ import { compileIndex, IndexError } from './compile.js'
 const { values } = parseArgs({
   options: {
     root: { type: 'string', default: resolve(import.meta.dirname, '../../..') },
-    output: { type: 'string', default: 'dist/core/functions.json' },
+    output: { type: 'string', default: 'dist/core/api.json' },
     undocumented: { type: 'string' },
   },
 })

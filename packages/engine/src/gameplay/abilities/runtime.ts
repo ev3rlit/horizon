@@ -631,6 +631,8 @@ function checkDelivery(count: number, cause?: EngineIssue) {
       }),
     )
 }
+/** The ability side of one running game. Get it with `run.processor(processor)`, then use
+ * `actor` or `createSystem`. */
 export class AbilityRuntime {
   readonly calculations: Calculations
   readonly tagRelationships: readonly TagRelationship[]
@@ -673,6 +675,8 @@ export class AbilityRuntime {
   get run(): Simulation {
     return this.#host.simulation()
   }
+  /** The actor that the gameplay declaration lists under this id. Throws when there is
+   * none. */
   actor(id: string) {
     const key = this.#named.get(id)
     return (key !== undefined && this.#systems.get(key)) || fail('MissingActor', id)
@@ -793,7 +797,7 @@ export class AbilityRuntime {
     })
     this.completions = new CompletionQueue(this.dispatcher)
   }
-  /** The registry convenience form also links and runs through compileGame. */
+  /** Start a runtime directly from a definition registry, without a game of your own. */
   static create(
     definitions: DefinitionRegistry,
     implementations: Implementations = {},
@@ -807,6 +811,8 @@ export class AbilityRuntime {
       return plan.create().processor(processor)
     })
   }
+  /** The processor to pass to compileGame with a gameplay declaration. Give the same value
+   * to `run.processor` to reach this runtime. */
   static processor(
     implementations: Implementations = {},
     options: SessionOptions = {},
@@ -984,6 +990,8 @@ export class AbilityRuntime {
   get faultInfo() {
     return this.#fault
   }
+  /** Create an actor while the game runs, with the named attribute sets. It has no id, so
+   * keep the returned value and grant its abilities yourself. */
   createSystem(
     attributeSets: readonly string[] = [],
     timeOrder = 0,
@@ -1218,6 +1226,8 @@ export class AbilityRuntime {
     })
   }
 }
+/** One actor: its attributes, tags, active effects and granted abilities. Get one from
+ * `AbilityRuntime.actor` or `createSystem`. */
 export class AbilitySystem {
   #state: State
   /** Gameplay tag input; checked against the session's tag dictionary when one is defined. */
@@ -2309,6 +2319,8 @@ export class AbilitySystem {
     this.alive()
     return this.#state.attributes[id]?.base ?? fail('MissingAttribute', id)
   }
+  /** Current value of an attribute, with every active effect applied. Throws when this
+   * actor has no such attribute. */
   read(id: string) {
     this.alive()
     return this.#state.attributes[id]?.current ?? fail('MissingAttribute', id)
@@ -2326,6 +2338,8 @@ export class AbilitySystem {
     this.alive()
     return this.tagCounts().get(this.#tag(value)) ?? 0
   }
+  /** Handles of the abilities this actor holds now, in the order they were granted. Use it
+   * to find a handle for tryActivate or revoke when you did not keep it. */
   readGrants(query: { definition?: string; tag?: string } = {}) {
     this.alive()
     if (query.tag !== undefined) this.#tag(query.tag)
@@ -2714,6 +2728,7 @@ export class AbilitySystem {
       return capture
     })
   }
+  /** Watch every committed change of this actor. Call the returned function to stop. */
   observe(callback: (notice: Notice) => void): Result<() => void> {
     return this.command(() => {
       if (typeof callback !== 'function') fail('InvalidCallback')
@@ -2744,6 +2759,8 @@ export class AbilitySystem {
       return sub.value
     })
   }
+  /** Set the persistent value of an attribute. Active effects are still applied on top of
+   * it. */
   setBase(attribute: string, value: number): Result<void> {
     return this.command(() => {
       const next = this.stage(this.#state, new Map([[tag(attribute), finite(value)]]))
@@ -2771,6 +2788,7 @@ export class AbilitySystem {
         this.install(this.stage({ ...this.#state, model, attributes }))
     })
   }
+  /** Add a tag that lasts until removeTag receives the returned handle. */
   addTag(value: string): Result<Handle<'Tag'>> {
     return this.command(() => {
       const handle = this.next('Tag'),
@@ -2782,6 +2800,7 @@ export class AbilitySystem {
       return handle
     })
   }
+  /** Remove one tag that addTag created. Tags granted by effects end with their effect. */
   removeTag(handle: Handle<'Tag'>): Result<{ changed: boolean }> {
     return this.command(() => {
       checkHandle(handle, this.id, 'Tag', this.#handles.Tag, this.#owner)
@@ -3579,6 +3598,8 @@ export class AbilitySystem {
       notices,
     }
   }
+  /** Apply an effect to this actor by its definition id. Pass `source` when another actor
+   * caused it. */
   apply(id: string, options: ApplyOptions = {}): Result<ApplyValue> {
     return this.command(() => {
       const result = this.applyDraft(this.#state, id, options, this.allocator())
@@ -4131,6 +4152,8 @@ export class AbilitySystem {
       return count
     })
   }
+  /** Give this actor an ability by its definition id and get the handle that activates or
+   * revokes it. Granting twice makes two independent grants, so check readGrants first. */
   grant(id: string, level = 1, options: GrantOptions = {}): Result<Handle<'Ability'>> {
     return this.command(() => {
       const definition = this.session.definitions.ability(id)
@@ -4367,6 +4390,8 @@ export class AbilitySystem {
     const { failures, notEvaluated, payment } = this.activationPlan(grant, target, options)
     return freeze({ allowed: failures.length === 0, failures, notEvaluated, payment })
   }
+  /** Check whether tryActivate would succeed, without starting the ability or spending
+   * anything. */
   canActivate(
     handle: Handle<'Ability'>,
     target?: AbilitySystem,
@@ -4387,6 +4412,8 @@ export class AbilitySystem {
       ? freeze({ ...result, notEvaluated: result.value.notEvaluated })
       : result
   }
+  /** Start a granted ability now. The result is `Rejected`, not an error, when a cost,
+   * cooldown, tag or target requirement is not met. */
   tryActivate(
     handle: Handle<'Ability'>,
     target?: AbilitySystem,
@@ -5244,6 +5271,9 @@ export class AbilitySystem {
       throw e
     }
   }
+  /** Take a granted ability away, using the handle that grant returned. A running
+   * activation is cancelled unless the mode is `RemoveOnEnd`; revoking again reports
+   * `changed: false`. */
   revoke(
     handle: Handle<'Ability'>,
     mode: 'CancelImmediately' | 'RemoveOnEnd' = 'CancelImmediately',
@@ -5282,6 +5312,8 @@ export class AbilitySystem {
       return { changed: true }
     })
   }
+  /** Send a gameplay event to this actor. It starts every granted ability whose
+   * `GameplayEvent` trigger names the tag. */
   send(event: GameplayEvent): Result<void> {
     return this.command(() => {
       this.#tag(event.tag)

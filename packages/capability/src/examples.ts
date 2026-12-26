@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { compare } from './extract.js'
-import type { Example, FunctionEntry } from './schema.js'
+import type { Example } from './schema.js'
 import {
   API,
   compact,
@@ -25,7 +25,14 @@ const PER_FUNCTION = 2
 const folders = ['tests', 'examples']
 
 type Candidate = Example & { nested: number }
-export type Usage = { examples: Example[]; calls: number }
+/** Something that can be called, and the names a call may use for it. */
+export type Target = {
+  id: string
+  names: string[]
+  source: { file: string; line: number }
+  /** Called on a value, so no import leads to it. */
+  member?: boolean
+}
 
 /** Find real calls in tests and examples. The compiler resolves every callee,
  * so another function with the same name is never mistaken for this one. */
@@ -33,11 +40,19 @@ export function collectUsage(
   api: API,
   root: string,
   packages: readonly WorkspacePackage[],
-  functions: readonly Pick<FunctionEntry, 'id' | 'name' | 'aliases' | 'source'>[],
-): Map<string, Usage> {
-  const byPlace = new Map(functions.map((item) => [place(item.source.file, item.source.line), item.id]))
-  const names = new Set(functions.flatMap(({ name, aliases }) => [name, ...aliases].map(lastName)))
-  const usage = new Map<string, { calls: number; candidates: Candidate[] }>()
+  targets: readonly Target[],
+): Map<string, Example[]> {
+  const byPlace = new Map<string, string[]>()
+  for (const { id, source, member, names } of targets) {
+    // Several members can share one line.
+    const key = place(source.file, source.line, member ? names[0] : '')
+    byPlace.set(key, [...(byPlace.get(key) ?? []), id])
+  }
+  const named = (member: boolean) =>
+    new Set(targets.filter((item) => !!item.member === member).flatMap((item) => item.names))
+  const names = named(false)
+  const members = named(true)
+  const usage = new Map<string, Candidate[]>()
   for (const { directory } of packages) {
     const config = join(directory, 'tsconfig.json')
     if (!existsSync(config)) continue
@@ -51,7 +66,7 @@ export function collectUsage(
         .filter((file) => !file.endsWith('.d.ts') && wanted.some((folder) => file.startsWith(folder)))
         .sort(compare)
       // Symbol numbers belong to one snapshot. Thousands of calls share few.
-      const resolved = new Map<number, string | undefined>()
+      const resolved = new Map<number, string[]>()
       for (const path of files) {
         const file = project.program.getSourceFile(path)
         if (file) scan(file, portable(relative(root, path)), project.checker, resolved)
@@ -64,16 +79,13 @@ export function collectUsage(
   function identify(symbol: Symbol, checker: Checker) {
     const original = originalSymbol(checker, symbol)
     const node = (original.valueDeclaration ?? original.declarations[0])?.resolve()
-    if (!node) return
+    if (!node) return []
     const file = node.getSourceFile()
-    return byPlace.get(place(portable(relative(root, file.fileName)), lineOf(file, node.getStart(file))))
+    const path = portable(relative(root, file.fileName))
+    const line = lineOf(file, node.getStart(file))
+    return ['', original.name].flatMap((name) => byPlace.get(place(path, line, name)) ?? [])
   }
-  function scan(
-    file: SourceFile,
-    path: string,
-    checker: Checker,
-    resolved: Map<number, string | undefined>,
-  ) {
+  function scan(file: SourceFile, path: string, checker: Checker, resolved: Map<number, string[]>) {
     const calls: { call: Node; callee: Node }[] = []
     // A public function reaches a file through an import. Skipping locals such
     // as `list.map` avoids type checking most of every test.
@@ -91,11 +103,14 @@ export function collectUsage(
         target.kind === SyntaxKind.PropertyAccessExpression ? (fields(target).name as Node) : target
       let owner = target
       while (owner.kind === SyntaxKind.PropertyAccessExpression) owner = fields(owner).expression
+      if (callee.kind !== SyntaxKind.Identifier) return
+      const name = fields(callee).text as string
+      const direct = owner.kind === SyntaxKind.Identifier && imported.has(fields(owner).text)
       if (
-        callee.kind === SyntaxKind.Identifier &&
-        names.has(callee === owner ? imported.get(fields(owner).text)! : fields(callee).text) &&
-        owner.kind === SyntaxKind.Identifier &&
-        imported.has(fields(owner).text)
+        direct
+          ? names.has(callee === owner ? imported.get(name)! : name) ||
+            (callee !== owner && members.has(name))
+          : callee !== target && members.has(name) && !COMMON.has(name)
       )
         calls.push({ call: node, callee })
     })
@@ -104,22 +119,26 @@ export function collectUsage(
     symbols.forEach((symbol, index) => {
       if (!symbol) return
       if (!resolved.has(symbol.id)) resolved.set(symbol.id, identify(symbol, checker))
-      const id = resolved.get(symbol.id)
-      if (!id) return
+      const ids = resolved.get(symbol.id)!
+      if (!ids.length) return
       const { call } = calls[index]
-      const entry = usage.get(id) ?? { calls: 0, candidates: [] }
-      entry.calls++
       const shown = surrounding(call)
-      if (shown) entry.candidates.push({ ...shown, file: path, line: lineOf(file, call.getStart(file)) })
-      usage.set(id, entry)
+      if (!shown) return
+      const candidate = { ...shown, file: path, line: lineOf(file, call.getStart(file)) }
+      for (const id of ids) usage.set(id, [...(usage.get(id) ?? []), candidate])
     })
   }
-  return new Map(
-    [...usage].map(([id, { calls, candidates }]) => [id, { calls, examples: choose(candidates) }]),
-  )
+  return new Map([...usage].map(([id, candidates]) => [id, choose(candidates)]))
 }
-const place = (file: string, line: number) => `${file}:${line}`
-const lastName = (id: string) => id.slice(Math.max(id.lastIndexOf('#'), id.lastIndexOf('.')) + 1)
+/** Arrays, maps and promises answer to these names almost every time. Asking
+ * the compiler about each call would cost more than the examples are worth. */
+const COMMON = new Set(
+  [Array.prototype, String.prototype, Map.prototype, Set.prototype, Promise.prototype].flatMap((type) =>
+    Object.getOwnPropertyNames(type),
+  ),
+)
+const place = (file: string, line: number, name: string) => `${file}:${line}:${name}`
+export const lastName = (id: string) => id.slice(Math.max(id.lastIndexOf('#'), id.lastIndexOf('.')) + 1)
 
 /** Show the call inside the composition that uses it, while it stays short. */
 function surrounding(call: Node): { code: string; nested: number } | undefined {

@@ -39,11 +39,13 @@ const lookup = {
     'packages/capability/package.json',
     'packages/capability/tsconfig.json',
     'packages/capability/src',
+    'packages/cli/src/api.ts',
     'packages/cli/src/functions.ts',
   ],
   patches: [
     'AGENTS.md',
     'package.json',
+    'packages/cli/src/cli.ts',
     'packages/cli/src/index.ts',
     'packages/cli/src/node.ts',
     'packages/cli/src/protocol.ts',

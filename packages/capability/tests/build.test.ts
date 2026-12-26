@@ -9,7 +9,7 @@ const main = resolve(import.meta.dirname, '../src/main.ts')
 const build = (root: string) =>
   spawnSync(
     process.execPath,
-    ['--import', import.meta.resolve('tsx'), main, '--root', root, '--output', 'dist/functions.json'],
+    ['--import', import.meta.resolve('tsx'), main, '--root', root, '--output', 'dist/api.json'],
     {
       encoding: 'utf8',
     },
@@ -17,7 +17,7 @@ const build = (root: string) =>
 
 test('A failed build keeps the last complete index', () => {
   using space = workspace({ 'src/index.ts': 'export function a(): void {}' })
-  const output = join(space.root, 'dist/functions.json')
+  const output = join(space.root, 'dist/api.json')
   const first = build(space.root)
   assert.equal(first.status, 0, first.stderr)
   const kept = readFileSync(output, 'utf8')
@@ -26,13 +26,13 @@ test('A failed build keeps the last complete index', () => {
   assert.equal(second.status, 1)
   assert.match(second.stderr, /symbol · garden#b/)
   assert.equal(readFileSync(output, 'utf8'), kept)
-  assert.deepEqual(readdirSync(join(space.root, 'dist')), ['functions.json'])
+  assert.deepEqual(readdirSync(join(space.root, 'dist')), ['api.json'])
 })
 
 test('The first build creates its folder', () => {
   using space = workspace({ 'src/index.ts': 'export function a(): void {}' })
   assert.ok(!existsSync(join(space.root, 'dist')))
   assert.equal(build(space.root).status, 0)
-  writeFileSync(join(space.root, 'dist/functions.json'), 'damaged')
+  writeFileSync(join(space.root, 'dist/api.json'), 'damaged')
   assert.equal(build(space.root).status, 0, 'A damaged index is only output')
 })

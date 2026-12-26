@@ -1,6 +1,6 @@
 /** The names a release promises, compared with the inventory that classifies
  * them by hand. The names come from the index. Only the classes are authored. */
-import type { FunctionIndex } from './schema.js'
+import type { ApiIndex } from './schema.js'
 
 /** What the package manifests publish besides TypeScript modules. */
 export type Publication = {
@@ -10,7 +10,7 @@ export type Publication = {
 }
 export type Surface = Record<string, Readonly<Record<string, readonly string[]>>>
 
-export function surface(index: FunctionIndex, publications: readonly Publication[]): Surface {
+export function surface(index: ApiIndex, publications: readonly Publication[]): Surface {
   const modules = new Map(index.modules.map((module) => [module.path, module]))
   const entries: Surface = {}
   for (const { name, bin = {}, exports = {} } of publications) {

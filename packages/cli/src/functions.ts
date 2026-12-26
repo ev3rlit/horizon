@@ -5,21 +5,22 @@ import {
   indexSchema,
   list,
   modulePaths,
+  modulesLike,
   overview,
-  type FunctionIndex,
+  type ApiIndex,
 } from '../../capability/src/index.js'
 import { reject, text, type Environment } from './protocol.js'
 import { operation, type Resource } from './registry.js'
 
 /** The index is build output. A missing or older one must never look like an
  * engine without functions. */
-async function load(env: Environment): Promise<FunctionIndex> {
-  const raw = await env.functionIndex?.()
+export async function load(env: Environment): Promise<ApiIndex> {
+  const raw = await env.apiIndex?.()
   if (raw === undefined)
     reject(
-      'function.index',
+      'api.index',
       ['context', 'project'],
-      '함수 목록이 없습니다. 엔진 저장소에서 npm run build:core를 실행하세요.',
+      '엔진 API 목록이 없습니다. 엔진 저장소에서 npm run build:core를 실행하세요.',
     )
   let value: unknown
   try {
@@ -30,9 +31,9 @@ async function load(env: Environment): Promise<FunctionIndex> {
   const index = indexSchema.safeParse(value)
   if (!index.success)
     reject(
-      'function.index',
+      'api.index',
       ['context', 'project'],
-      '함수 목록이 손상되었거나 이 CLI와 버전이 다릅니다. npm run build:core로 다시 만드세요.',
+      '엔진 API 목록이 손상되었거나 이 CLI와 버전이 다릅니다. npm run build:core로 다시 만드세요.',
     )
   return index.data
 }
@@ -59,11 +60,17 @@ const typeText = z.strictObject({
   summary: z.string().optional(),
   source: z.string().optional(),
 })
-const unknownModule = (index: FunctionIndex, module: string): never =>
-  reject('function.module', ['arguments', 'module'], '공개된 모듈이 아닙니다.', {
-    module,
-    available: modulePaths(index),
-  })
+export function unknownModule(index: ApiIndex, module: string): never {
+  const candidates = modulesLike(index, module)
+  return reject(
+    'api.module',
+    ['arguments', 'module'],
+    candidates.length
+      ? `이름이 같은 모듈이 여럿입니다. 전체 경로로 지정하세요: ${candidates.join(', ')}`
+      : '공개된 모듈이 아닙니다.',
+    { module, available: candidates.length ? candidates : modulePaths(index) },
+  )
+}
 
 export const functions: Resource = {
   kind: 'function',

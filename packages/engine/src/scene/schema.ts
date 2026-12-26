@@ -142,6 +142,7 @@ const root = z.strictObject({
 })
 const item: z.ZodType<SceneLeaf | Scene> = z.discriminatedUnion('kind', [...leaf.options, root])
 export const sceneSchema: z.ZodType<Scene> = root
+/** Compose nodes, resources and other scenes into one scene declaration for compileScene. */
 export function scene(...parts: ScenePart[]): Scene {
   const value = { kind: 'scene3d', version: 1, unit: 'm', angle: 'rad', parts: compose(...parts) }
   checkTree(value)
@@ -153,27 +154,37 @@ type Options<K extends SceneLeaf['kind'], P extends string = never> = Omit<
   Extract<SceneLeaf, { kind: K }>,
   'id' | 'kind' | P
 >
+/** Fill the scene behind everything with one color, such as '#10141c'. */
 export const background = (color: string) => ({ kind: 'background', color }) as const
+/** Register a model under an id that meshes and instances refer to. Without a model, the
+ * renderer must supply its triangles. */
 export const geometry = (id: string, model?: Model, options: Options<'geometry', 'model'> = {}) =>
   ({ ...options, kind: 'geometry', id, ...(model && { model }) }) as const
+/** Register a texture id and how it is filtered. The renderer supplies the pixels. */
 export const texture = (
   id: string,
   filter: 'nearest' | 'linear' = 'linear',
   magFilter = filter,
   colorSpace?: 'linear' | 'srgb',
 ) => ({ kind: 'texture', id, filter, magFilter, ...(colorSpace && { colorSpace }) }) as const
+/** Register a material under an id that meshes and instances refer to. */
 export const material = (id: string, options: Options<'material'>) =>
   ({ ...options, kind: 'material', id }) as const
+/** Register a physically based material, with color, roughness, metalness and maps. */
 export const pbr = (id: string, options: Options<'material', 'shading'> = {}) =>
   material(id, { ...options, shading: 'pbr' })
+/** A node without a shape. Nodes that name it as `parent` move with it. */
 export const group = (id: string, options: Options<'group'> = {}) =>
   ({ ...options, kind: 'group', id }) as const
+/** Place one geometry with one material, at a position, rotation in radians and scale. */
 export const mesh = (
   id: string,
   geometry: string,
   material: string,
   options: Options<'mesh', 'geometry' | 'material'> = {},
 ) => ({ ...options, kind: 'mesh', id, geometry, material }) as const
+/** Reserve room for many copies of one geometry, filled each frame through
+ * `state.batch(id)`. Declare `colors: true` to color each copy. */
 export const instances = (
   id: string,
   geometry: string,
@@ -181,10 +192,14 @@ export const instances = (
   capacity: number,
   options: Options<'instances', 'geometry' | 'material' | 'capacity'> = {},
 ) => ({ ...options, kind: 'instances', id, geometry, material, capacity }) as const
+/** A light with parallel rays, such as the sun, shining from its position. It casts shadows
+ * when `shadow` is given. */
 export const directional = (id: string, options: Options<'directional'>) =>
   ({ ...options, kind: 'directional', id }) as const
+/** Soft light from every direction, blended between a sky and a ground color. */
 export const hemisphere = (id: string, options: Options<'hemisphere'>) =>
   ({ ...options, kind: 'hemisphere', id }) as const
+/** A view of the scene, looking along its own -Z axis. `near` and `far` are required. */
 export const camera = (id: string, projection: Projection, options: ClipRange & Options<'group'>) =>
   ({ ...options, kind: 'camera', id, projection }) as const
 type Channel = z.infer<typeof bindingSchema>['channel']
@@ -195,6 +210,7 @@ type UnitOf<K> = K extends 'visible'
     : K extends 'sx' | 'sy' | 'sz'
       ? 'ratio'
       : 'm'
+/** Bind one channel of a node, such as x or visible, to a game signal. */
 export const drive = <K extends Channel>(
   node: string,
   channel: K,

@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 /** The index is build output. Every field is read from the sources, so nothing
  * here may be written by hand. Fields that could not be read stay absent. */
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 const text = z.string().min(1)
 const place = z.strictObject({ file: text, line: z.int().positive() })
@@ -39,14 +39,69 @@ export const functionSchema = z.strictObject({
   examples: z.array(example),
   source: place,
 })
+/** One name reachable from a value of the owner's type. */
+export const memberSchema = z.strictObject({
+  name: text,
+  /** Absent when it can be called. */
+  type: text.optional(),
+  signatures: z.array(signature).min(1).optional(),
+  optional: z.literal(true).optional(),
+  readonly: z.literal(true).optional(),
+  summary: text.optional(),
+  returns: text.optional(),
+  deprecated: z.string().optional(),
+  types: z.array(text),
+  examples: z.array(example),
+  source: place,
+})
 export const typeSchema = z.strictObject({
+  /** `<file>#<name>`, the key other entries refer to. `name()` is the unnamed
+   * object that the function or method `name` returns. */
   id: text,
   name: text,
+  kind: z.enum(['class', 'interface', 'type', 'enum', 'object']),
+  /** Import paths, best first. Empty when it is reachable but not exported. */
+  paths: z.array(text),
+  /** Some path exports the class itself, not only its type. */
+  value: z.literal(true).optional(),
   text,
   /** The declaration is longer than the index keeps. Read the source. */
   truncated: z.literal(true).optional(),
   summary: text.optional(),
+  deprecated: z.string().optional(),
+  members: z.array(memberSchema),
+  types: z.array(text),
   source: place,
+})
+/** An exported value that cannot be called. */
+export const constantSchema = z.strictObject({
+  id: text,
+  name: text,
+  module: text,
+  type: text,
+  summary: text.optional(),
+  deprecated: z.string().optional(),
+  aliases: z.array(text),
+  types: z.array(text),
+  source: place,
+})
+export const sectionSchema = z.strictObject({
+  title: text,
+  level: z.int().min(1).max(6),
+  line: z.int().positive(),
+  /** Markdown below the heading, up to the next one. */
+  text: z.string(),
+  /** Public paths whose names appear in this section's code. */
+  uses: z.array(text),
+})
+export const guideSchema = z.strictObject({
+  /** Path below `docs/guides` without its extension. */
+  id: text,
+  topic: text,
+  title: text,
+  summary: text.optional(),
+  file: text,
+  sections: z.array(sectionSchema).min(1),
 })
 export const moduleSchema = z.strictObject({
   path: text,
@@ -70,12 +125,17 @@ export const indexSchema = z.strictObject({
   modules: z.array(moduleSchema),
   functions: z.array(functionSchema),
   types: z.array(typeSchema),
+  constants: z.array(constantSchema),
+  guides: z.array(guideSchema),
   diagnostics: z.array(diagnosticSchema),
   hash: text,
 })
-export type FunctionIndex = z.infer<typeof indexSchema>
+export type ApiIndex = z.infer<typeof indexSchema>
 export type FunctionEntry = z.infer<typeof functionSchema>
 export type TypeEntry = z.infer<typeof typeSchema>
+export type MemberEntry = z.infer<typeof memberSchema>
+export type ConstantEntry = z.infer<typeof constantSchema>
+export type GuideEntry = z.infer<typeof guideSchema>
 export type ModuleEntry = z.infer<typeof moduleSchema>
 export type IndexDiagnostic = z.infer<typeof diagnosticSchema>
 export type Example = z.infer<typeof example>

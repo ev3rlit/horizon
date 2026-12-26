@@ -36,11 +36,15 @@ function instances(node: Extract<SceneNode, { kind: 'instances' }>) {
   let count = 0,
     dropped = 0,
     revision = 0
+  /** Remove every copy. Call it before pushing a new frame. */
   function clear() {
     count = 0
     dropped = 0
     revision++
   }
+  /** Add one copy at a position, with its scale and its rotation in radians. A color is
+   * accepted only when the instances node declares `colors: true`; past the capacity it
+   * fails unless `overflow` is 'truncate'. */
   function push(
     x: number,
     y: number,
@@ -114,7 +118,10 @@ function instances(node: Extract<SceneNode, { kind: 'instances' }>) {
     },
   })
 }
+/** The copies of one instances node for the current frame, from `state.batch(id)`. */
 export type InstanceBuffer = ReturnType<typeof instances>
+/** Create the values that change while a compiled scene runs: poses, instance batches and
+ * signal samples. A renderer creates its own, so read `stage.state` there. */
 export function createSceneState(plan: ScenePlan) {
   const poses = plan.nodes.map((row) => pose(row.item))
   const batches = plan.nodes.map(({ item }) => (item.kind === 'instances' ? instances(item) : undefined))
@@ -128,6 +135,7 @@ export function createSceneState(plan: ScenePlan) {
   function slot(id: string) {
     return plan.slot(id) ?? invalid(id, 'node')
   }
+  /** Read the bound game signals into poses and uniforms. */
   function sample(reader?: SceneReader, time?: number) {
     if (plan.usesTime && (typeof time !== 'number' || time < 0 || !Number.isFinite(Math.fround(time))))
       invalid('time', 'time')
@@ -184,11 +192,15 @@ export function createSceneState(plan: ScenePlan) {
     poses: Object.freeze(poses),
     batches: Object.freeze(batches),
     validate,
+    /** The position, rotation, scale and visibility of a node. Assign to its fields to move
+     * the node. */
     pose: (id: string) => poses[slot(id)],
+    /** The copies of an instances node. Clear it and push again each frame. */
     batch: (id: string) => batches[slot(id)] ?? invalid(id, 'batch'),
     sample,
     trySample: (reader?: SceneReader, time?: number) =>
       attempt(() => sample(reader, time), 'runtime', 'scene.sample'),
   })
 }
+/** What changes while a scene runs. Write poses and batches here, then draw. */
 export type SceneState = ReturnType<typeof createSceneState>

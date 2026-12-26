@@ -404,7 +404,7 @@
       "types": "./dist/core/game-data/index.d.ts",
       "import": "./dist/core/game-data/index.js"
     },
-    "./functions.json": "./dist/core/functions.json",
+    "./api.json": "./dist/core/api.json",
     "./schemas/*.json": "./docs/schemas/*.schema.json",
     "./schemas/declaration.json": "./tools/game-data/schemas/declaration.schema.json",
     "./data/catalog.json": "./works/data/catalog.json"

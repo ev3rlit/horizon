@@ -12,6 +12,7 @@ import { linkPrograms, type GLSLProgram } from './scene-shader'
 export type { GLSLProgram } from './scene-shader'
 import { compileGraph } from './render-graph'
 
+/** Texture pixels as RGBA bytes, row by row. */
 export type Pixels = { width: number; height: number; data: Uint8Array }
 export type Triangles = {
   position: Float32Array
@@ -314,6 +315,8 @@ export function mountScene(plan: ScenePlan, assets: SceneAssets = {}) {
 export const mountSceneResult = (plan: ScenePlan, assets?: SceneAssets) =>
   attempt(() => mountScene(plan, assets), 'effect', 'scene.mount')
 
+/** Draw a compiled scene on a canvas with WebGL 2. Call resize once before the first draw,
+ * then write to `state` and draw each frame. */
 export function webglScene(
   canvas: HTMLCanvasElement,
   plan: ScenePlan,
@@ -366,6 +369,8 @@ export function webglScene(
   function check() {
     if (closed) fail(cameraId, [], 'closed')
   }
+  /** Match the canvas size in CSS pixels and the device pixel ratio. Pass a lens to change
+   * the projection. */
   function resize(w: number, h: number, dpr = 1, lens: Projection = lensNode.projection) {
     check()
     if (![w, h, dpr].every((n) => Number.isFinite(n) && n > 0)) fail(cameraId, [], 'size')
@@ -397,15 +402,19 @@ export function webglScene(
   return Object.freeze({
     state: stage.state,
     resize,
+    /** Draw the current state. Pass the running game when the scene is driven by its
+     * signals. */
     draw(reader?: SceneReader, time?: number) {
       check()
       graph.run({ reader, time })
     },
+    /** Where a world position appears, in CSS pixels from the top left. */
     screen(x: number, y: number, z: number) {
       check()
       v.set(x, y, z).project(camera)
       return { x: ((1 + v.x) * width) / 2, y: ((1 - v.y) * height) / 2 }
     },
+    /** Free the GPU resources. The scene cannot be used afterwards. */
     dispose() {
       if (closed) return
       closed = true

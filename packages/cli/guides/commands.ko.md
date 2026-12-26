@@ -39,9 +39,29 @@ everlight help set feature
 
 요청을 생성하는 도구에는 `command` 스키마를, 일반 JSON 응답을 읽는 도구에는 `response` 스키마를 제공한다. 두 선택자를 생략하면 공통 형식만 받는다. `--verb`와 `--resource`를 함께 지정하면 해당 동작의 식별자·인자·세션 조건과 성공 결과가 반영된다. 실패 응답에는 코어 오류와 선택적인 원문 위치·관찰 결과가 들어간다. NDJSON으로 구독할 때는 줄마다 `session-event`를 사용한다.
 
-### 엔진 함수 찾기
+### 엔진 사용법 찾기
 
-`function`은 TypeScript에서 가져다 쓰는 엔진 함수다. 빌드할 때 소스에서 만든 목록을 읽으므로 설치한 엔진에 실제로 있는 함수만 나온다.
+`guide`는 엔진 가이드이고 `api`는 TypeScript에서 가져다 쓰는 모든 공개 선언이다. 함수뿐 아니라 메서드, 타입, 객체의 필드와 상수도 나온다.
+
+```sh
+everlight get guide
+everlight find guide 충돌
+everlight describe guide start
+everlight describe guide scene#3
+everlight get api
+everlight get api --module gameplay
+everlight find api grant --module gameplay --kind method
+everlight describe api AbilitySystem.grant,AbilitySystem.revoke,CastSpec.triggers
+everlight describe api cast,effect --module gameplay
+```
+
+처음이라면 `describe guide start`로 작은 게임을 하나 만들어 본다. `describe guide`는 짧은 가이드는 전체를, 긴 가이드는 소개와 절 목록을 보여 준다. 절은 `scene#3`처럼 번호로 연다. 가이드는 한국어로 검색한다.
+
+`get api --module`은 함수, 메서드가 있는 객체, 타입과 상수로 나눠 보여 준다. `describe api`에 객체 이름을 넣으면 생성자, 메서드와 필드가 나오고 `객체.메서드`를 넣으면 시그니처, 관련 타입, 실제 호출 예와 관련 가이드가 나온다. 같은 이름이 여러 모듈에 있으면 `--module`로 좁힌다. `import: Type only`로 표시된 이름은 값으로 가져올 수 없으며 다른 호출이 돌려주는 객체의 타입이다. `webglScene()`처럼 괄호로 끝나는 이름은 그 호출이 돌려주는 이름 없는 객체다. `--kind`에는 `function`, `class`, `method`, `property`, `type`, `interface`, `enum`, `object`, `constant`를 쓴다.
+
+### 엔진 함수만 찾기
+
+`function`은 위의 `api` 가운데 함수만 다룬다. 빌드할 때 소스에서 만든 목록을 읽으므로 설치한 엔진에 실제로 있는 함수만 나온다.
 
 ```sh
 everlight get functions

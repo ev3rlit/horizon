@@ -23,6 +23,7 @@ export type EffectSpec = Partial<Omit<EffectData, 'modifiers' | 'stacking' | 'du
   readonly duration?: number | Magnitude
   readonly period?: number | Magnitude
 }
+/** Conditions, costs, cooldown and triggers of an ability declared with `cast`. */
 export type CastSpec = Partial<Omit<AbilityData, 'implementation' | 'parameters'>>
 type KitSpec = Partial<Pick<SetData, 'attributes' | 'tags'>> & {
   abilities?: readonly Entry<SetData['abilities'][number], 'definition'>[]
@@ -32,10 +33,15 @@ function define<K extends Definition['kind'], T>(kind: K, id: string, data: T) {
   checkTree(data)
   return freeze({ schemaVersion: 1 as const, kind, id: tag(id), data: structuredClone(data) })
 }
+/** A fixed amount, where a magnitude may also read an attribute or a caller's value. */
 export const scalar = (value: number): Magnitude => ({ kind: 'Scalar', value })
+/** Declare the attributes an actor starts with, such as Health with its base, min and max. */
 export const attributeSet = (id: string, ...attributes: AttributeSpec[]) =>
   define('AttributeSet', id, { attributes })
+/** Declare abilities, effects, attributes and tags that are given and removed together. */
 export const abilitySet = (id: string, data: KitSpec) => define('AbilitySet', id, data)
+/** Declare an effect: attribute changes, granted tags and removals. Without a duration it
+ * happens once; with one it ends by itself. */
 export function effect(id: string, data: EffectSpec) {
   const { duration, period, ...rest } = data
   return define('Effect', id, {
@@ -61,6 +67,9 @@ export const contribution = (
       { attribute, operation: 'Add', magnitude: typeof amount === 'number' ? scalar(amount) : amount },
     ],
   })
+/** Declare an ability as steps that run in order. Steps are data such as `{ op: 'commit',
+ * key }` and `{ op: 'apply', effect, to }`; costs and the cooldown are taken only by a
+ * commit step. */
 export function cast(id: string, spec: CastSpec, ...steps: CastStep[]) {
   const requiresTarget = steps.some((step) => step.op === 'apply' && step.to === 'target')
   return define('Ability', id, {

@@ -37,6 +37,8 @@ export interface TagQuery {
   readonly tags: readonly Tag[]
   readonly queries: readonly TagQuery[]
 }
+/** Declare a tag condition such as `query({ op: 'Any', tags: ['State.Bound'] })`. A tag
+ * also matches the tags below it. */
 export function query(input: unknown = { op: 'All' }, depth = 0): TagQuery {
   if (depth > 64) fail('QueryDepthExceeded')
   const d = record(input)

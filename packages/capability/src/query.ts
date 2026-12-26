@@ -1,7 +1,7 @@
 /** Pure lookups over a loaded index. Nothing here reads files or sources. */
-import type { FunctionEntry, FunctionIndex, TypeEntry } from './schema.js'
+import type { FunctionEntry, ApiIndex, TypeEntry } from './schema.js'
 
-const words = (text: string) =>
+export const words = (text: string) =>
   text
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .toLowerCase()
@@ -9,15 +9,20 @@ const words = (text: string) =>
     .filter(Boolean)
 
 const idsOf = (item: FunctionEntry) => [item.id, ...item.aliases]
-const moduleOf = (id: string) => id.slice(0, id.indexOf('#'))
-const nameOf = (id: string) => id.slice(id.indexOf('#') + 1)
+export const moduleOf = (id: string) => id.slice(0, id.indexOf('#'))
+export const nameOf = (id: string) => id.slice(id.indexOf('#') + 1)
 
-/** Accept `composition` for `everlight-engine/composition`. */
-function moduleNamed(index: FunctionIndex, name: string) {
-  const paths = index.modules.map((module) => module.path)
-  return paths.find((path) => path === name) ?? paths.find((path) => path.endsWith('/' + name))
+/** Accept `composition` for `everlight-engine/composition`, unless several
+ * modules end so. Picking one of them would hide the others. */
+export function moduleNamed(index: ApiIndex, name: string) {
+  const [path, ...others] = modulesLike(index, name)
+  return others.length ? undefined : path
 }
-export const modulePaths = (index: FunctionIndex) => index.modules.map((module) => module.path)
+export function modulesLike(index: ApiIndex, name: string) {
+  const paths = modulePaths(index)
+  return paths.includes(name) ? [name] : paths.filter((path) => path.endsWith('/' + name))
+}
+export const modulePaths = (index: ApiIndex) => index.modules.map((module) => module.path)
 
 /** A reader who chose a module should see names importable from that module. */
 function seenFrom(item: FunctionEntry, module?: string) {
@@ -26,13 +31,13 @@ function seenFrom(item: FunctionEntry, module?: string) {
 }
 
 /** The workspace root comes first, so the engine precedes its tools. */
-function packageOrder(index: FunctionIndex) {
+export function packageOrder(index: ApiIndex) {
   const position = new Map(index.packages.map(({ name }, at) => [name, at]))
   const owners = new Map(index.modules.map((item) => [item.path, position.get(item.package) ?? 0]))
   return (module: string) => owners.get(module) ?? 0
 }
 
-export function overview(index: FunctionIndex) {
+export function overview(index: ApiIndex) {
   const order = packageOrder(index)
   return index.modules
     .toSorted((a, b) => order(a.path) - order(b.path))
@@ -45,7 +50,7 @@ export function overview(index: FunctionIndex) {
 }
 
 export type Page = { limit: number; offset: number }
-const page = <T>(items: readonly T[], { limit, offset }: Page) => ({
+export const page = <T>(items: readonly T[], { limit, offset }: Page) => ({
   total: items.length,
   offset,
   items: items.slice(offset, offset + limit),
@@ -74,7 +79,7 @@ export type Kind = {
 }
 /** Every function of a module with one sentence each, so a reader who knows no
  * names can still see what exists. */
-export function list(index: FunctionIndex, module: string) {
+export function list(index: ApiIndex, module: string) {
   const path = moduleNamed(index, module)
   if (!path) return undefined
   const members = index.functions
@@ -114,14 +119,17 @@ export function list(index: FunctionIndex, module: string) {
   }
 }
 
-/** Shared prefixes stand in for a stemmer: `stacking` finds `stack`. */
+/** Shared prefixes stand in for a stemmer: `stacking` finds `stack`. Korean
+ * words are shorter and carry particles: `능력을` finds `능력`. */
+const short = (text: string) => (/^\p{Script=Hangul}/u.test(text) ? 2 : 3)
 const related = (term: string, word: string) =>
   word === term
     ? 3
-    : (term.length > 2 && word.startsWith(term)) || (word.length > 3 && term.startsWith(word))
+    : (term.length >= short(term) && word.startsWith(term)) ||
+        (word.length >= short(word) + (short(word) === 3 ? 1 : 0) && term.startsWith(word))
       ? 2
       : 0
-function weigh(terms: readonly string[], texts: readonly [string, number][]) {
+export function weigh(terms: readonly string[], texts: readonly [string, number][]) {
   const fields = texts.map(([text, weight]) => [words(text), weight] as const)
   return terms.map((term) =>
     Math.max(
@@ -132,12 +140,25 @@ function weigh(terms: readonly string[], texts: readonly [string, number][]) {
     ),
   )
 }
-const summaryOf = (item: FunctionEntry) => {
-  const { summary } = item
+export const summaryOf = ({ summary }: { summary?: string }) => {
   if (!summary) return undefined
   // One sentence is enough to choose; `describe` returns the rest.
   const [sentence] = summary.split(/(?<=[.!?])\s/)
   return sentence
+}
+/** `oldest` says more than `replace`. A word counts for less the more
+ * candidates it matches, so a common name cannot hide a precise description.
+ * Agents list alternatives (`branch|ifElse`), so one strong match must beat
+ * several weak ones. Matching more of the words still adds up. */
+export function rank<T extends { scores: number[] }>(candidates: readonly T[]) {
+  const rarity = (candidates[0]?.scores ?? []).map((_, at) => {
+    const matches = candidates.filter(({ scores }) => scores[at]).length
+    return Math.log2(1 + candidates.length / Math.max(1, matches))
+  })
+  return candidates.map((candidate) => ({
+    ...candidate,
+    score: candidate.scores.reduce((sum, value, at) => sum + value * rarity[at], 0),
+  }))
 }
 export type Search = {
   query?: string
@@ -148,11 +169,12 @@ export type Search = {
 } & Page
 
 /** Enough to choose. A type the author never named can run to a full page. */
-const clip = (text: string) => (text.length > 200 ? text.slice(0, 200) + '…' : text)
-const mentions = (type: string, wanted: string) =>
+export const clip = (text: string, limit = 200) =>
+  text.length > limit ? text.slice(0, limit) + '…' : text
+export const mentions = (type: string, wanted: string) =>
   new RegExp(`(^|[^\\w$])${wanted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\w$])`).test(type)
 
-export function find(index: FunctionIndex, { query = '', module, returns, accepts, ...range }: Search) {
+export function find(index: ApiIndex, { query = '', module, returns, accepts, ...range }: Search) {
   const path = module && moduleNamed(index, module)
   if (module && !path) return undefined
   const terms = [...new Set(words(query))]
@@ -179,19 +201,7 @@ export function find(index: FunctionIndex, { query = '', module, returns, accept
     if (terms.length && !scores.some(Boolean)) return []
     return [{ item, id, scores }]
   })
-  // `oldest` says more than `replace`. A word counts for less the more
-  // functions it matches, so a common name cannot hide a precise description.
-  const rarity = terms.map((_, at) => {
-    const matches = candidates.filter(({ scores }) => scores[at]).length
-    return Math.log2(1 + candidates.length / Math.max(1, matches))
-  })
-  // Agents list alternatives (`branch|ifElse`), so one strong match must
-  // beat several weak ones. Matching more of the words still adds up.
-  const ranked = candidates.map(({ item, id, scores }) => ({
-    item,
-    id,
-    score: scores.reduce((sum, value, at) => sum + value * rarity[at], 0),
-  }))
+  const ranked = rank(candidates)
   // The index is already ordered by id and sort is stable, so ties never move.
   ranked.sort((a, b) => b.score - a.score || order(a.item.module) - order(b.item.module))
   const result = page(ranked, range)
@@ -210,7 +220,7 @@ export function find(index: FunctionIndex, { query = '', module, returns, accept
 
 /** A bare name may belong to several functions. Return them all rather than
  * guess. A module, when given, narrows them. */
-export function lookup(index: FunctionIndex, name: string): FunctionEntry[] {
+export function lookup(index: ApiIndex, name: string): FunctionEntry[] {
   const [module, member] = name.includes('#') ? name.split('#') : [undefined, name]
   const path = module && moduleNamed(index, module)
   if (module && !path) return []
@@ -219,7 +229,7 @@ export function lookup(index: FunctionIndex, name: string): FunctionEntry[] {
   )
 }
 
-export function describe(index: FunctionIndex, names: readonly string[]) {
+export function describe(index: ApiIndex, names: readonly string[]) {
   const table = new Map(index.types.map((type) => [type.id, type]))
   const matches = names.map((name) => lookup(index, name))
   const found = [...new Set(matches.flat())]
@@ -243,7 +253,7 @@ export function describe(index: FunctionIndex, names: readonly string[]) {
     missing: names.filter((_, position) => !matches[position].length),
   }
 }
-function parameterNotes(signatures: FunctionEntry['signatures']) {
+export function parameterNotes(signatures: FunctionEntry['signatures']) {
   const notes = Object.fromEntries(
     signatures.flatMap((one) =>
       one.parameters.flatMap((p) => (p.description ? [[p.name, p.description]] : [])),
@@ -252,7 +262,9 @@ function parameterNotes(signatures: FunctionEntry['signatures']) {
   return Object.keys(notes).length ? { parameters: notes } : {}
 }
 const describeType = ({ text, truncated, summary, source }: TypeEntry) => ({
-  text,
+  text: clip(text, TYPE_LIMIT),
   ...(summary && { summary }),
-  ...(truncated && { source: `${source.file}:${source.line}` }),
+  ...((truncated || text.length > TYPE_LIMIT) && { source: `${source.file}:${source.line}` }),
 })
+/** A type beside a function is context. Its own entry has all of it. */
+const TYPE_LIMIT = 600

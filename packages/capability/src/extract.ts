@@ -1,5 +1,13 @@
-import { dirname, relative } from 'node:path'
-import type { FunctionEntry, IndexDiagnostic, ModuleEntry, SignatureEntry, TypeEntry } from './schema.js'
+import { dirname, relative, resolve } from 'node:path'
+import type {
+  ConstantEntry,
+  FunctionEntry,
+  IndexDiagnostic,
+  MemberEntry,
+  ModuleEntry,
+  SignatureEntry,
+  TypeEntry,
+} from './schema.js'
 import {
   compact,
   fields,
@@ -8,26 +16,37 @@ import {
   SignatureKind,
   SymbolFlags,
   SyntaxKind,
+  TypeFlags,
   visit,
   type Checker,
   type Fields,
   type Node,
   type Program,
   type Signature,
+  type SourceFile,
   type Symbol,
+  type Type,
 } from './typescript.js'
+import { mentions } from './query.js'
 import { portable, type WorkspacePackage } from './workspace.js'
 
-const TYPE_LIMIT = 600
+const TYPE_LIMIT = 4000
+/** A longer type is abbreviated by the compiler, which keeps it readable. */
+const SPELL_LIMIT = 1500
+/** Enough to recognize a value. A schema object can spell out pages. */
+const CONSTANT_LIMIT = 300
 const DEPTH = 2
+/** Calls to follow through objects that have no named type. */
+const CALLS = 3
 
 export type Extraction = {
   modules: ModuleEntry[]
   functions: Omit<FunctionEntry, 'examples'>[]
   types: TypeEntry[]
+  constants: ConstantEntry[]
   diagnostics: IndexDiagnostic[]
 }
-type Route = { module: string; name: string; source: string; size: number }
+type Route = { module: string; name: string; source: string; size: number; value?: boolean }
 type Found = { symbol: Symbol; name: string; routes: Route[] }
 
 /** Exactly one path is the id; the rest are aliases. Prefer the module whose
@@ -55,22 +74,24 @@ export function extractPackage(
   pack: WorkspacePackage,
   program: Program,
   checker: Checker,
+  /** Types an earlier package already recorded. */
+  known: ReadonlyMap<string, TypeEntry> = new Map(),
 ): Extraction {
   const diagnostics: IndexDiagnostic[] = []
   const found = new Map<number, Found>()
   const types = new Map<string, TypeEntry>()
+  const constants = new Map<number, Found>()
+  /** Public paths of a type. A type without any can still be reached. */
+  const typeRoutes = new Map<number, Route[]>()
+  /** An unnamed object is known by the exported alias of the same type. */
+  const aliased = new Map<number, Symbol>()
+  const exportedTypes = new Map<number, Symbol>()
+  /** A chained call may return the same unnamed object again. */
+  const shapes = new Map<number, string>()
+  const pending: (() => void)[] = []
   const modules: ModuleEntry[] = []
   const local = (path: string) => portable(relative(root, path))
 
-  const declarationsOf = (symbol: Symbol) =>
-    symbol.declarations.flatMap((handle) => {
-      if (handle.path.includes('/node_modules/') || handle.path.endsWith('.d.ts')) return []
-      const node = handle.resolve()
-      const file = node?.getSourceFile()
-      if (!node || !file) return []
-      const path = local(file.fileName)
-      return path.startsWith('..') ? [] : [{ node, file, path }]
-    })
   /** Several entries re-export the same symbol. Ask the compiler only once. */
   function once<T>(read: (symbol: Symbol) => T) {
     const known = new Map<number, T>()
@@ -79,9 +100,32 @@ export function extractPackage(
       return known.get(symbol.id) as T
     }
   }
+  const declarationsOf = once((symbol: Symbol) =>
+    symbol.declarations.flatMap((handle) => {
+      if (handle.path.includes('/node_modules/') || handle.path.endsWith('.d.ts')) return []
+      const node = handle.resolve()
+      const file = node?.getSourceFile()
+      if (!node || !file) return []
+      const path = local(file.fileName)
+      return path.startsWith('..') ? [] : [{ node, file, path }]
+    }),
+  )
   const signaturesOf = (symbol: Symbol, kind: SignatureKind) => {
     const type = checker.getTypeOfSymbol(symbol)
     return type ? checker.getSignaturesOfType(type, kind) : []
+  }
+
+  /** `export type { Bed }` publishes a class that nobody can construct. */
+  function typeOnly(symbol: Symbol) {
+    for (let next: Symbol | undefined = symbol; next && next.flags & SymbolFlags.Alias;) {
+      const node = next.declarations[0]?.resolve()
+      // The mark is on the name itself, or on the statement around its list.
+      if (node && (fields(node).isTypeOnly || fields(node.parent?.parent)?.isTypeOnly)) return true
+      const target = checker.getImmediateAliasedSymbol(next)
+      if (!target || target.id === next.id) return false
+      next = target
+    }
+    return false
   }
 
   /** Class and interface members are public too when their type is exported. */
@@ -117,7 +161,7 @@ export function extractPackage(
     if (symbol.flags & SymbolFlags.Module)
       return checker.getExportsOfModule(symbol).flatMap((member): [string, Symbol][] => {
         const target = originalSymbol(checker, member)
-        return target.flags & SymbolFlags.Value ? [[member.name, target]] : []
+        return target.flags & SymbolFlags.Value && !typeOnly(member) ? [[member.name, target]] : []
       })
     const type = checker.getTypeOfSymbol(symbol)
     if (!type || type.isIntrinsicType() || type.isUnionType() || checker.isArrayLikeType(type)) return []
@@ -127,15 +171,24 @@ export function extractPackage(
       return [[member.name, memberTarget(member, declared.node)]]
     })
   })
-  function collect(symbol: Symbol, route: Omit<Route, 'name'>, name: string, depth: number) {
-    if (kindOf(symbol)) {
-      const entry = found.get(symbol.id) ?? { symbol, name, routes: [] }
+  function collect(
+    symbol: Symbol,
+    route: Omit<Route, 'name'>,
+    name: string,
+    depth: number,
+    of?: Symbol,
+  ) {
+    const callable = kindOf(symbol)
+    // Fields of an object are part of its type. A class's own values are not.
+    if (callable || !of || (of.flags & SymbolFlags.Class && name !== of.name + '.prototype')) {
+      const table = callable ? found : constants
+      const entry = table.get(symbol.id) ?? { symbol, name, routes: [] }
       entry.routes.push({ ...route, name })
-      found.set(symbol.id, entry)
+      if (declarationsOf(symbol).length) table.set(symbol.id, entry)
     }
     if (depth < DEPTH)
       for (const [member, target] of membersOf(symbol))
-        collect(target, route, `${name}.${member}`, depth + 1)
+        collect(target, route, `${name}.${member}`, depth + 1, symbol)
   }
   /** `{ where }` and `{ where: filter }` expose an existing function. */
   function memberTarget(member: Symbol, node: Node) {
@@ -186,11 +239,19 @@ export function extractPackage(
         continue
       }
       for (const name of memberNames(original)) names.value.push(`${symbol.name}.${name}`)
-      const alias = symbol.flags & SymbolFlags.Alias ? symbol.declarations[0]?.resolve() : undefined
-      const typeOnly = alias && (fields(alias).isTypeOnly || fields(alias.parent?.parent)?.isTypeOnly)
-      const value = !typeOnly && original.flags & SymbolFlags.Value
+      const value = !typeOnly(symbol) && original.flags & SymbolFlags.Value
       names[value ? 'value' : 'type'].push(symbol.name)
       if (value) collect(original, route, symbol.name, 0)
+      if (original.flags & NAMED && declarationsOf(original).length) {
+        const routes = typeRoutes.get(original.id) ?? []
+        if (!routes.length && original.flags & SymbolFlags.TypeAlias) {
+          const type = checker.getDeclaredTypeOfSymbol(original)
+          if (unnamed(type) && !aliased.has(type.id)) aliased.set(type.id, original)
+        }
+        routes.push({ ...route, name: symbol.name, value: !!value })
+        typeRoutes.set(original.id, routes)
+        exportedTypes.set(original.id, original)
+      }
     }
     const summary = moduleSummary(file.text)
     modules.push({
@@ -201,6 +262,17 @@ export function extractPackage(
       values: names.value.sort(compare),
       types: names.type.sort(compare),
     })
+  }
+
+  // The engine names the state that a renderer package returns unnamed.
+  for (const { id, kind, name, members } of known.values()) {
+    if (kind !== 'type' || !members.some(({ signatures }) => signatures)) continue
+    const file = program.getSourceFile(resolve(root, id.slice(0, id.indexOf('#'))))
+    const module = file && checker.getSymbolAtLocation(file)
+    const symbol = module && checker.getExportsOfModule(module).find((item) => item.name === name)
+    if (!symbol || !(symbol.flags & SymbolFlags.TypeAlias)) continue
+    const type = checker.getDeclaredTypeOfSymbol(symbol)
+    if (unnamed(type)) aliased.set(type.id, symbol)
   }
 
   /** The module named by the last import or export in an unresolved chain. */
@@ -227,7 +299,15 @@ export function extractPackage(
     const { description, parameters, returns, deprecated } = documentation(symbol)
     const mentioned = new Set<string>()
     const described = signatures.map((signature) =>
-      describe(signature, main.name, constructed, parameters, mentioned),
+      describe(
+        signature,
+        main.name,
+        constructed,
+        parameters,
+        mentioned,
+        `${own.path}#${main.name}()`,
+        () => ordered.map((route) => `${route.module}#${route.name}()`),
+      ),
     )
     const at = symbol.valueDeclaration?.resolve() ?? own.node
     const file = at.getSourceFile()
@@ -275,25 +355,31 @@ export function extractPackage(
     constructed: boolean,
     documented: Map<string, string>,
     mentioned: Set<string>,
+    /** Where the unnamed object it returns is recorded. */
+    shape: string,
+    paths: () => string[],
   ): SignatureEntry {
     const node = signature.declaration?.resolve()
-    // An instantiated signature no longer matches the text it was declared with.
-    const declared = node && !signature.getTarget() && fields(node).parameters ? fields(node) : undefined
+    const source = node && fields(node).parameters ? fields(node) : undefined
+    // An instantiated signature keeps its parameters, but not the types they
+    // were declared with.
+    const declared = signature.getTarget() ? undefined : source
     const symbols = signature.getParameters()
     const parameters = symbols.map((symbol, index) => {
-      const written: Fields | undefined = declared?.parameters?.filter(
+      const written: Fields | undefined = source?.parameters?.filter(
         (item: Fields) => item.name?.text !== 'this',
       )[index]
-      if (written?.type) mention(written.type, mentioned)
+      const typed = declared && (written?.type as Node | undefined)
+      if (typed) mention(typed, mentioned)
       const rest = written
         ? !!written.dotDotDotToken
         : signature.hasRestParameter && index === symbols.length - 1
       const label = written ? compact(written.name.getText()) : symbol.name
-      const type = written?.type
-        ? compact(written.type.getText())
-        : compact(checker.typeToString(checker.getParameterType(signature, index)!))
+      const actual = typed ? undefined : checker.getParameterType(signature, index)!
+      if (actual) mentionType(actual, mentioned)
       const initial = written?.initializer && compact(written.initializer.getText())
       const optional = !!(written?.questionToken || written?.initializer)
+      const type = actual ? spell(actual, optional) : compact(typed!.getText())
       const note = documented.get(label)
       return {
         name: label,
@@ -313,8 +399,9 @@ export function extractPackage(
       : written
         ? compact(written.getText())
         : result
-          ? compact(checker.typeToString(result))
+          ? spell(result)
           : 'unknown'
+    if (inferred && result) mentionType(result, mentioned, node ? { shape, paths, node } : undefined)
     for (const item of declared?.typeParameters ?? []) mention(item, mentioned)
     const generics = declared?.typeParameters?.length
       ? `<${declared.typeParameters.map((item: Node) => compact(item.getText())).join(', ')}>`
@@ -336,29 +423,261 @@ export function extractPackage(
     visit(node, (child) => {
       if (child.kind !== SyntaxKind.TypeReference) return
       const symbol = checker.getSymbolAtLocation(fields(child).typeName)
-      if (!symbol) return
-      const target = originalSymbol(checker, symbol)
-      if (target.flags & SymbolFlags.TypeParameter) return
-      const [own] = declarationsOf(target)
-      if (!own) return
-      const id = `${own.path}#${target.name}`
-      mentioned.add(id)
-      if (types.has(id)) return
-      const whole =
-        target.flags & SymbolFlags.Class ? `class ${target.name}` : compact(own.node.getText())
-      const text = whole.replace(/^export /, '').replace(/^declare /, '')
-      const summary = commentOf(target)
-      types.set(id, {
-        id,
-        name: target.name,
-        text: text.length > TYPE_LIMIT ? text.slice(0, TYPE_LIMIT) + '…' : text,
-        ...(text.length > TYPE_LIMIT && { truncated: true as const }),
-        ...(summary && { summary }),
-        source: { file: own.path, line: lineOf(own.file, own.node.getStart(own.file)) },
-      })
+      if (symbol) note(originalSymbol(checker, symbol), mentioned)
     })
   }
-  return { modules, functions, types: [...types.values()], diagnostics }
+  function note(symbol: Symbol, mentioned: Set<string>) {
+    if (!(symbol.flags & NAMED)) return false
+    const own = typeDeclaration(symbol)
+    if (!own) return false
+    const id = `${own.path}#${symbol.name}`
+    mentioned.add(id)
+    if (!types.has(id) && !known.has(id)) {
+      // Reserve the key and describe it later: types refer to each other in
+      // circles and in chains too long to follow by recursion.
+      const entry = { id } as TypeEntry
+      types.set(id, entry)
+      pending.push(() => Object.assign(entry, describeType(id, symbol, own)))
+    }
+    return true
+  }
+  /** The same, for a type the author never wrote down. */
+  function mentionType(
+    type: Type,
+    mentioned: Set<string>,
+    /** The declaration that returns this type, when nobody named it. */
+    returned?: { shape: string; paths: () => string[]; node: Node },
+    seen = new Set<number>(),
+  ) {
+    if (seen.has(type.id)) return
+    seen.add(type.id)
+    const alias = type.getAliasSymbol()
+    if (alias && note(alias, mentioned)) {
+      for (const item of type.getAliasTypeArguments()) mentionType(item, mentioned, undefined, seen)
+      return
+    }
+    if (type.isUnionType() || type.isIntersectionType()) {
+      for (const part of type.getTypes()) mentionType(part, mentioned, returned, seen)
+      return
+    }
+    if (!type.isObjectType()) return
+    const same = aliased.get(type.id)
+    if (same) return void note(same, mentioned)
+    const symbol = type.getSymbol()
+    if (symbol) note(symbol, mentioned)
+    // A library's own generics, such as a schema's, spell out their contents.
+    if (
+      symbol?.declarations.some(({ path }) =>
+        /\/node_modules\/(?!typescript\/|@typescript\/)/.test(path),
+      )
+    )
+      return
+    if (type.isTypeReference())
+      for (const item of checker.getTypeArguments(type)) mentionType(item, mentioned, returned, seen)
+    if (!returned || !unnamed(type)) return
+    const { shape, paths, node } = returned
+    const recorded = shapes.get(type.id) ?? (types.has(shape) ? shape : undefined)
+    if (recorded) return void mentioned.add(recorded)
+    if (shape.split('()').length > CALLS + 1) return
+    // `Object.freeze({ draw })` is declared by the library, not by the project.
+    const file = node.getSourceFile()
+    const path = local(file.fileName)
+    if (path.startsWith('..') || path.includes('node_modules/')) return
+    const entry = { id: shape } as TypeEntry
+    types.set(shape, entry)
+    shapes.set(type.id, shape)
+    const within = new Set<string>()
+    const members = membersOfType(type, shape, paths, within)
+    if (!members.some((member) => member.signatures)) {
+      types.delete(shape)
+      shapes.delete(type.id)
+      return
+    }
+    mentioned.add(shape)
+    Object.assign(entry, {
+      name: shape.slice(shape.indexOf('#') + 1),
+      kind: 'object',
+      paths: paths(),
+      ...clipped(spell(type), TYPE_LIMIT),
+      members,
+      types: [...within].sort(compare),
+      source: { file: path, line: lineOf(file, node.getStart(file)) },
+    } satisfies Omit<TypeEntry, 'id'>)
+  }
+  /** The mark on an optional name already says that it may be undefined. */
+  function spell(type: Type, optional = false) {
+    const same = aliased.get(type.id)
+    if (same) return same.name
+    const whole = checker.typeToString(type, undefined, NO_TRUNCATION)
+    const text = compact(whole.length > SPELL_LIMIT ? checker.typeToString(type) : whole)
+    return optional ? text.replace(/ \| undefined$/, '') : text
+  }
+
+  /** A name can be a value and a type at once. Only the type is meant here. */
+  function typeDeclaration(symbol: Symbol) {
+    return declarationsOf(symbol).find(({ node }) => node.kind in KINDS)
+  }
+  function describeType(
+    id: string,
+    symbol: Symbol,
+    { node, file, path }: { node: Node; file: SourceFile; path: string },
+  ): Omit<TypeEntry, 'id'> {
+    const kind = KINDS[node.kind]!
+    const routes = canonical(typeRoutes.get(symbol.id) ?? [], path)
+    const paths = [...new Set(routes.map((route) => `${route.module}#${route.name}`))]
+    const mentioned = new Set<string>()
+    const { typeParameters = [], heritageClauses = [], type: target } = fields(node)
+    for (const part of [...typeParameters, ...heritageClauses]) mention(part, mentioned)
+    if (target) mention(target, mentioned)
+    const text =
+      kind === 'class'
+        ? compact(
+            `class ${symbol.name}` +
+              (typeParameters.length
+                ? `<${typeParameters.map((item: Node) => item.getText()).join(', ')}>`
+                : '') +
+              heritageClauses.map((item: Node) => ' ' + item.getText()).join(''),
+          )
+        : compact(node.getText())
+            .replace(/^export /, '')
+            .replace(/^declare /, '')
+    const type = checker.getDeclaredTypeOfSymbol(symbol)
+    // `z.infer<typeof step>` names a value the reader cannot see.
+    const opaque = target && /\btypeof\b/.test(text) && !typeParameters.length
+    const expanded = opaque && compact(checker.typeToString(type, undefined, IN_ALIAS | NO_TRUNCATION))
+    // `type Hero = Actor` has nothing of its own to list.
+    const renamed =
+      target?.kind === SyntaxKind.TypeReference && !fields(target).typeArguments && mentioned.size > 0
+    const { description, deprecated } = documentation(symbol)
+    return {
+      name: symbol.name,
+      kind,
+      paths,
+      ...(kind === 'class' && routes.some((route) => route.value) && { value: true as const }),
+      ...clipped(expanded ? `type ${symbol.name} = ${expanded}` : text, TYPE_LIMIT),
+      ...(description && { summary: description }),
+      ...(deprecated !== undefined && { deprecated }),
+      members:
+        renamed || kind === 'enum'
+          ? []
+          : membersOfType(type, id, () => (paths.length ? paths : [id]), mentioned),
+      types: [...mentioned].filter((other) => other !== id).sort(compare),
+      source: { file: path, line: lineOf(file, node.getStart(file)) },
+    }
+  }
+
+  /** What a reader can use on a value of this type, however it was composed:
+   * `Partial<Omit<Data, 'id'>>` lists the names that remain. */
+  function membersOfType(type: Type, owner: string, paths: () => string[], mentioned: Set<string>) {
+    if (
+      type.isIntrinsicType() ||
+      type.isLiteralType() ||
+      checker.isArrayType(type) ||
+      type.isTupleType()
+    )
+      return []
+    const symbols = checker.getPropertiesOfType(type).filter((member) => {
+      const own = declarationsOf(member)
+      return (
+        IDENTIFIER.test(member.name) &&
+        !member.name.startsWith('__') &&
+        // `string | Duration` shares toString with a built-in type.
+        own.length === member.declarations.length &&
+        !own.some(
+          ({ node }) => hidden(node) || (node.kind === SyntaxKind.Parameter && !isProperty(node)),
+        )
+      )
+    })
+    if (!symbols.length) return []
+    const values = checker.getTypeOfSymbol(symbols)
+    return symbols.flatMap((member, index): MemberEntry[] => {
+      const value = values[index]
+      const [own] = declarationsOf(member)
+      if (!value || !own) return []
+      const { name } = member
+      const refs = new Set<string>()
+      const optional = !!(member.flags & SymbolFlags.Optional)
+      const present = optional && value.isUnionType() ? value.getTypes().filter(defined) : [value]
+      const calls =
+        present.length === 1 ? checker.getSignaturesOfType(present[0], SignatureKind.Call) : []
+      // `{ push }` is described where the function itself is written.
+      const target = memberTarget(member, own.node)
+      const [described] = declarationsOf(target)
+      const commented = described.file.text
+        .slice(described.node.pos, described.node.getStart(described.file))
+        .includes('/**')
+      const { description, parameters, returns, deprecated } = commented
+        ? documentation(target)
+        : { parameters: new Map<string, string>() }
+      const signatures = calls.map((signature) =>
+        describe(signature, name, false, parameters, refs, `${owner}.${name}()`, () =>
+          paths().map((path) => `${path}.${name}()`),
+        ),
+      )
+      const declared = fields(own.node).type as Node | undefined
+      // A mapped or instantiated member no longer matches its written type.
+      const written = !signatures.length && !member.checkFlags && declared
+      if (written) mention(written, refs)
+      else if (!signatures.length) mentionType(value, refs)
+      const text = written ? compact(written.getText()) : spell(value, optional)
+      // `Amount | undefined` keeps the name in its text but not in its type.
+      if (declared && !written && !signatures.length) {
+        const named = new Set<string>()
+        mention(declared, named)
+        for (const id of named) if (mentions(text, id.slice(id.indexOf('#') + 1))) refs.add(id)
+      }
+      for (const ref of refs) mentioned.add(ref)
+      const readonly =
+        !signatures.length &&
+        (member.checkFlags & READONLY ||
+          (member.flags & SymbolFlags.GetAccessor && !(member.flags & SymbolFlags.SetAccessor)) ||
+          fields(own.node).modifiers?.some((item: Node) => item.kind === SyntaxKind.ReadonlyKeyword))
+      return [
+        {
+          name,
+          ...(signatures.length ? { signatures } : { type: clipped(text, TYPE_LIMIT).text }),
+          ...(optional && { optional: true as const }),
+          ...(readonly && { readonly: true as const }),
+          ...(description && { summary: description }),
+          ...(returns && { returns }),
+          ...(deprecated !== undefined && { deprecated }),
+          types: [...refs].sort(compare),
+          examples: [],
+          source: { file: own.path, line: lineOf(own.file, own.node.getStart(own.file)) },
+        },
+      ]
+    })
+  }
+
+  // Reaching a type records everything it refers to, exported or not.
+  for (const symbol of exportedTypes.values()) note(symbol, new Set())
+  const values = [...constants.values()].map(({ symbol, routes }): ConstantEntry => {
+    const [own] = declarationsOf(symbol)
+    const [main, ...others] = canonical(routes, own.path)
+    const id = `${main.module}#${main.name}`
+    const { description, deprecated } = documentation(symbol)
+    const mentioned = new Set<string>()
+    const written = fields(own.node).type as Node | undefined
+    const type = symbol.flags & SymbolFlags.Module ? undefined : checker.getTypeOfSymbol(symbol)
+    if (written) mention(written, mentioned)
+    else if (type) mentionType(type, mentioned)
+    const text = written ? compact(written.getText()) : type ? spell(type) : 'namespace'
+    return {
+      id,
+      name: main.name,
+      module: main.module,
+      type: clipped(text, CONSTANT_LIMIT).text,
+      ...(description && { summary: description }),
+      ...(deprecated !== undefined && { deprecated }),
+      aliases: [...new Set(others.map((route) => `${route.module}#${route.name}`))].filter(
+        (alias) => alias !== id,
+      ),
+      types: [...mentioned].sort(compare),
+      source: { file: own.path, line: lineOf(own.file, own.node.getStart(own.file)) },
+    }
+  })
+  for (let next = pending.pop(); next; next = pending.pop()) next()
+  return { modules, functions, types: [...types.values()], constants: values, diagnostics }
 }
 
 /** `@module` marks a comment about the file, not about its first statement. */
@@ -371,3 +690,24 @@ const hidden = (node: Node) =>
   !!fields(node).modifiers?.some((item: Node) =>
     [SyntaxKind.PrivateKeyword, SyntaxKind.ProtectedKeyword].includes(item.kind),
   ) || fields(node).name?.kind === SyntaxKind.PrivateIdentifier
+
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/
+const NAMED = SymbolFlags.Class | SymbolFlags.Interface | SymbolFlags.TypeAlias | SymbolFlags.Enum
+const KINDS: Partial<Record<number, Exclude<TypeEntry['kind'], 'object'>>> = {
+  [SyntaxKind.ClassDeclaration]: 'class',
+  [SyntaxKind.InterfaceDeclaration]: 'interface',
+  [SyntaxKind.TypeAliasDeclaration]: 'type',
+  [SyntaxKind.EnumDeclaration]: 'enum',
+}
+/** NodeBuilderFlags.NoTruncation and InTypeAlias, and CheckFlags.Readonly. The
+ * compiler API accepts and returns them but does not export them. */
+const NO_TRUNCATION = 1
+/** Spell out the alias itself instead of answering with its name. */
+const IN_ALIAS = 1 << 23
+const READONLY = 8
+const clipped = (text: string, limit: number) =>
+  text.length > limit ? { text: text.slice(0, limit) + '…', truncated: true as const } : { text }
+const unnamed = (type: Type) => type.isObjectType() && !!type.getSymbol()?.name.startsWith('__')
+const defined = (type: Type) => !(type.flags & TypeFlags.Undefined)
+/** `constructor(readonly width: number)` declares a field. */
+const isProperty = (node: Node) => !!fields(node).modifiers?.length

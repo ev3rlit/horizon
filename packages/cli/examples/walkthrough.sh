@@ -5,10 +5,12 @@ set -euo pipefail
 if [[ -f packages/cli/src/main.ts && -f works/expedition.compose.yaml ]]; then
   command_line=(node --import tsx packages/cli/src/main.ts)
   engine=$PWD
+  worlds="$PWD/examples/studio/worlds"
   examples="$PWD/packages/cli/examples"
 elif [[ -x node_modules/.bin/everlight && -d node_modules/everlight-engine/works ]]; then
   command_line=("$PWD/node_modules/.bin/everlight")
   engine="$PWD/node_modules/everlight-engine"
+  worlds="$engine/worlds"
   examples="$PWD/node_modules/@everlight/cli/examples"
 else
   echo 'Run at the root of a checkout or an installed Everlight project.' >&2
@@ -20,7 +22,7 @@ project=$(mktemp -d "${TMPDIR:-/tmp}/everlight-demo.XXXXXXXX")
 echo "Demo project  $project" >&2
 cp "$engine/works/expedition.compose.yaml" "$project/game.yaml"
 cp "$engine/works/expedition.replay.json" "$project/inputs.json"
-cp "$engine/worlds/01-boreal.json" "$project/boreal.json"
+cp "$worlds/01-boreal.json" "$project/boreal.json"
 cp "$examples/boreal.edit.yaml" "$project/edit.yaml"
 
 everlight_demo() {

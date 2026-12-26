@@ -5,7 +5,7 @@ import { createRegistry } from '../src/index.js'
 import type { Environment } from '../src/protocol.js'
 
 const index = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   typescript: '7.0.2',
   packages: [{ name: 'garden' }],
   modules: [
@@ -40,19 +40,41 @@ const index = {
     {
       id: 'src/soil.ts#Amount',
       name: 'Amount',
+      kind: 'type',
+      paths: ['garden/soil#Amount'],
       text: 'type Amount = number',
+      members: [
+        {
+          name: 'pour',
+          signatures: [{ text: 'pour(into: Bed): void', parameters: [], returns: 'void' }],
+          types: [],
+          examples: [],
+          source: { file: 'src/soil.ts', line: 1 },
+        },
+      ],
+      types: [],
       source: { file: 'src/soil.ts', line: 1 },
+    },
+  ],
+  constants: [],
+  guides: [
+    {
+      id: 'care/water',
+      topic: 'Care',
+      title: 'Watering',
+      file: 'docs/guides/care/water.ko.md',
+      sections: [{ title: 'Watering', level: 1, line: 1, text: 'Every *day*.\n\n  water(3)', uses: [] }],
     },
   ],
   diagnostics: [],
   hash: 'sha256:0',
 }
-const run = async (argv: string[], functionIndex?: Environment['functionIndex']) => {
+const run = async (argv: string[], apiIndex?: Environment['apiIndex']) => {
   const host: Environment = {
     project: '.',
     permissions: ['read'],
     read: () => assert.fail('A lookup must not read project files'),
-    ...(functionIndex && { functionIndex }),
+    ...(apiIndex && { apiIndex }),
   }
   const result = await runCli([...argv, '--json'], createRegistry(), 'test', () => host)
   return { code: result.code, response: JSON.parse(result.stdout || result.stderr) }
@@ -101,21 +123,62 @@ test('An empty search succeeds but an unknown name or module fails with choices'
   assert.deepEqual(unknown.response.error.context.similar, ['garden/soil#water'])
   assert.match(unknown.response.error.message, /garden\/soil#water/)
   const module = await run(['get', 'function', '--module', 'sky'], built)
-  assert.equal(module.response.error.code, 'function.module')
+  assert.equal(module.response.error.code, 'api.module')
   assert.deepEqual(module.response.error.context.available, ['garden/soil'])
   const nothing = await run(['find', 'function'], built)
   assert.equal(nothing.response.error.code, 'argument.required')
 })
 
 test('A missing, damaged or newer index is an error, never an empty engine', async () => {
-  for (const functionIndex of [
+  for (const apiIndex of [
     undefined,
     async () => undefined,
     async () => '{',
-    async () => JSON.stringify({ ...index, schemaVersion: 2 }),
+    async () => JSON.stringify({ ...index, schemaVersion: index.schemaVersion + 1 }),
   ]) {
-    const { code, response } = await run(['get', 'function'], functionIndex)
-    assert.deepEqual([code, response.error.code], [1, 'function.index'])
+    const { code, response } = await run(['get', 'function'], apiIndex)
+    assert.deepEqual([code, response.error.code], [1, 'api.index'])
     assert.match(response.error.message, /build:core/)
   }
+})
+
+test('Methods, types and guides answer through their own resources', async () => {
+  const listed = await run(['get', 'api', '--module', 'soil'], built)
+  assert.deepEqual(listed.response.value.objects, { Amount: { methods: 'pour' } })
+  const found = await run(['find', 'api', 'pour', '--kind', 'method'], built)
+  assert.deepEqual(found.response.value.items, [
+    { id: 'garden/soil#Amount.pour', kind: 'method', signature: 'pour(into: Bed): void' },
+  ])
+  const described = await run(['describe', 'api', 'Amount.pour,dig,rake'], built)
+  assert.equal(described.response.value.items.length, 2)
+  assert.deepEqual(described.response.value.missing, ['rake'])
+  const within = await run(['describe', 'api', 'Amount.pour,rake', '--module', 'soil'], built)
+  assert.deepEqual(
+    within.response.value.items.map(({ id }: { id: string }) => id),
+    ['garden/soil#Amount.pour'],
+  )
+  assert.deepEqual(within.response.value.missing, ['rake'])
+  const elsewhere = await run(['describe', 'api', 'dig', '--module', 'sky'], built)
+  assert.equal(elsewhere.response.error.code, 'api.module')
+  const missing = await run(['describe', 'api', 'pou'], built)
+  assert.deepEqual(missing.response.error.context.similar, ['garden/soil#Amount.pour'])
+  const nothing = await run(['find', 'api', '--kind', 'method'], built)
+  assert.equal(nothing.response.error.code, 'argument.required')
+  const guides = await run(['get', 'guide'], built)
+  assert.deepEqual(guides.response.value, [{ topic: 'Care', guides: { 'care/water': 'Watering' } }])
+  const guide = await run(['describe', 'guide', 'water'], built)
+  assert.match(guide.response.value.guides[0].text, /^# Watering/)
+  const gone = await run(['describe', 'guide', 'gone'], built)
+  assert.deepEqual(gone.response.error.context.available, ['care/water'])
+})
+
+test('Text output keeps the lines of a guide', async () => {
+  const host: Environment = {
+    project: '.',
+    permissions: ['read'],
+    read: () => assert.fail('A lookup must not read project files'),
+    apiIndex: built,
+  }
+  const { stdout } = await runCli(['describe', 'guide', 'water'], createRegistry(), 'test', () => host)
+  assert.match(stdout, /text: \|-\n +# Watering\n\n +Every \*day\*\.\n\n +water\(3\)\n/)
 })

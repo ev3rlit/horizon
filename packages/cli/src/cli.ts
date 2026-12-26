@@ -136,7 +136,8 @@ function textOutput(response: Response, options?: Invocation) {
       'Options  ' + global.join(' '),
     ].join('\n')
   }
-  return stringify(response.value, { lineWidth: 100 }).trimEnd()
+  // Folding would double every line break in a guide's code.
+  return stringify(response.value, { lineWidth: 100, blockQuote: 'literal' }).trimEnd()
 }
 // Even a malformed invocation may have a valid correlation ID and output format.
 function responseHints(argv: readonly string[], fallback: string) {

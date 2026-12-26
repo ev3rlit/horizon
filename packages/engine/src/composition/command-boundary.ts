@@ -15,6 +15,8 @@ interface ResultBase {
   readonly notEvaluated: readonly string[]
   readonly notificationErrors: readonly NotificationError[]
 }
+/** The answer of a command. Only `Succeeded` carries a value. `Rejected` is a
+ * normal refusal and `Error` a wrong call; both explain themselves in `failures`. */
 export type Result<T> = ResultBase &
   (
     | { readonly status: 'Succeeded'; readonly value: T }

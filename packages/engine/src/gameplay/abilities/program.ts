@@ -59,6 +59,8 @@ type ReadonlyStep<S> = S extends { op: 'fork' }
           readonly parts?: readonly ('Cost' | 'Cooldown')[]
         }
       : Readonly<S>
+/** One step of an ability declared with `cast`: commit its costs, apply an
+ * effect, send a cue, refund a payment, wait, or fork. Write it as plain data. */
 export type CastStep = ReadonlyStep<Step>
 export const instructionCost = (step: CastStep) => (step.op === 'apply' ? (step.stacks ?? 1) : 1)
 const steps = (p: AbilityContext['parameters']) => p.steps as readonly CastStep[]
