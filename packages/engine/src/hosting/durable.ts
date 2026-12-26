@@ -146,7 +146,8 @@ export async function openDurable(
       'everlight.hosted-room',
       contract,
       (raw, term, revision) => {
-        const state = raw === undefined ? undefined : decode(raw, room, roomId, slot, term, revision)
+        const state =
+          raw === undefined ? undefined : decode(raw, linked.project, room, roomId, slot, term, revision)
         const initial = candidate(linked.project, room, roomId, seed, state)
         values = initial.values
         if (state) {

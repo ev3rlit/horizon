@@ -116,12 +116,35 @@ function restore<S extends Saved>(
     const prev = state.outbox[i - 1]
     if (
       o.slot !== slot ||
+      o.at > world.at ||
+      (prev && (prev.at > o.at || (prev.revision === o.revision && prev.at !== o.at))) ||
       o.revision > revision ||
       (prev && o.revision < prev.revision) ||
       o.index !== (prev?.revision === o.revision ? prev.index + 1 : 0)
     )
       deny('incompatible')
   }
+  // Acknowledgement removes whole commits from the front. Compare the
+  // overlapping suffix only: unacknowledged deliveries can outlive their replies.
+  let pending = state.outbox.length
+  for (let i = entries.length - 1; i >= 0 && pending; i--) {
+    const { commits } = entries[i]
+    for (let k = commits.length - 1; k >= 0 && pending; k--) {
+      const { at, outputs } = commits[k]
+      for (let j = outputs.length - 1; j >= 0; j--) {
+        const saved = state.outbox[--pending]
+        if (
+          !saved ||
+          saved.at !== at ||
+          saved.index !== j ||
+          saved.port !== outputs[j].port ||
+          saved.outputRevision !== outputs[j].revision
+        )
+          deny('incompatible')
+      }
+    }
+  }
+  if (pending && (!entries.length || entries[0].seq === 1)) deny('incompatible')
   return state
 }
 

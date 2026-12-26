@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { eventValueSchema } from '../composition/schema.js'
 import { outputSchema } from '../composition/events.js'
+import { ticks } from '../chrono/ticks.js'
+import type { LinkedProject } from '../worlds/definition.js'
 import { id } from '../identifier.js'
 import { worldSnapshotSchema, type WorldSnapshot } from '../worlds/snapshot.js'
 import { deadline } from '../worlds/clock.js'
@@ -85,6 +87,7 @@ export function activeDecision(state: Archive, room: LinkedRoom) {
 // In particular an accepted entry must have one and only one funding stamp.
 export function decode(
   raw: unknown,
+  project: LinkedProject,
   room: LinkedRoom,
   roomId: string,
   slot: string,
@@ -107,6 +110,11 @@ export function decode(
     mode !== 'live' ||
     (status !== 'running' && !(status === 'paused' && source !== 'manual' && s.last)) ||
     definition !== room.spec.world ||
+    s.world.scenes.length !== room.definition.spec.scenes.length ||
+    s.world.scenes.some(({ id, scene, origin }, i) => {
+      const placement = room.definition.spec.scenes[i]
+      return origin !== 0 || id !== placement.id || scene !== placement.scene
+    }) ||
     inbox.length ||
     simulation.tick !== deadline(steps, hz) ||
     s.acknowledged > revision ||
@@ -247,21 +255,40 @@ export function decode(
     )
       deny('incompatible')
   } else if (source !== 'manual' && elapsed) deny('incompatible')
+  if (!s.outbox.length) return s
+  // Placed scenes can emit too. Only declarations bound to this world are valid.
+  const plans = new Set([room.definition.plan])
+  for (const scene of room.definition.spec.scenes) plans.add(project.scene(scene.scene))
+  const allowed = new Set<string>()
+  for (const plan of plans)
+    for (const rule of plan.graph.rules)
+      for (const name of rule.emits) allowed.add(JSON.stringify([rule.id, rule.entity, name]))
+  // These fixed placements all start at zero. Each advances to the same
+  // boundary, in placement order rather than time order within one step.
   let version = s.acknowledged,
-    index = 0
+    index = 0,
+    priorMax = 0,
+    latest = 0
   for (const out of s.outbox) {
+    const { time, rule, entity, name } = out.output
+    if (out.revision > version) {
+      priorMax = latest
+      index = 0
+      version = out.revision
+    }
     if (
+      time < priorMax ||
+      time > simulation.tick / 1e6 ||
+      ticks(time) / 1e6 !== time ||
+      !allowed.has(JSON.stringify([rule, entity, name])) ||
       out.revision <= s.acknowledged ||
       out.revision > revision ||
       out.revision < version ||
       out.slot !== slot
     )
       deny('incompatible')
-    if (version !== out.revision) {
-      index = 0
-      version = out.revision
-    }
     if (out.index !== index++) deny('incompatible')
+    latest = Math.max(latest, time)
   }
   return s
 }
