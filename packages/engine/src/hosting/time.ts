@@ -47,6 +47,13 @@ export const sampleSchema = z.strictObject({
 type Sample = z.output<typeof sampleSchema>
 const assigned = new WeakSet<object>()
 
+// Omitted and empty lists have the same meaning on retry. Keep the original
+// shape in both the memory history and the durable receipt.
+export function sameSample(a: Sample, b: Sample) {
+  const normalized = (s: Sample) => ({ pause: [], resume: [], ...s })
+  return sameData(normalized(a), normalized(b))
+}
+
 // Both automatic drivers must reject a lossy delta before the scheduler can
 // fund any member or consume the sample number.
 export function fundingSeconds(delta: number) {
@@ -162,10 +169,7 @@ export function createTime<T>(
       if (sample.source !== source) deny('hosting.driver')
       if (sample.seq < previous) deny('hosting.expired')
       if (latest && sample.seq === previous) {
-        // An omitted list and an empty list mean the same thing on retry,
-        // while the history keeps the submitted shape.
-        const normalized = (s: Sample) => ({ pause: [], resume: [], ...s })
-        if (!sameData(normalized(latest.input), normalized(sample))) deny('hosting.conflict')
+        if (!sameSample(latest.input, sample)) deny('hosting.conflict')
         return latest.result
       }
       if (sample.seq !== previous + 1) deny('hosting.order')

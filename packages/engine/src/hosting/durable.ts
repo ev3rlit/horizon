@@ -27,7 +27,7 @@ import {
 } from './commands.js'
 import { parse, type JointDecision, type DecisionResult } from './manual.js'
 import { audience, type Spectator, type SpectatorCursor, type SpectatorFrame } from './spectator.js'
-import { fundingSeconds, sampleSchema, stepAfter, type TimeSample } from './time.js'
+import { fundingSeconds, sameSample, sampleSchema, stepAfter, type TimeSample } from './time.js'
 
 export type { Delivery } from './archive.js'
 type Reply<T> = Promise<Result<T>>
@@ -39,6 +39,7 @@ export type DurableStatus = Point &
     ownerTerm: number
     generation: number
     halted: boolean
+    paused: boolean
     participants: readonly {
       seat: string
       participantId: string
@@ -67,7 +68,7 @@ export interface DurableRoom {
   /** Finish an already stored joint decision without replacing its actions. */
   resume(number: number, maxSteps?: number): Reply<DecisionResult>
   /** Fund this automatic room once. Repeating the last sample only returns the saved receipt. */
-  sample(input: TimeSample, maxSteps?: number): Reply<Point>
+  sample(input: TimeSample, maxSteps?: number): Reply<Point & { readonly seq: number }>
   /** Spend unconsumed automatic budget without charging downtime. */
   drain(maxSteps?: number): Reply<Point>
   /** Read the trusted durable boundary, including pending external deliveries. */
@@ -324,6 +325,7 @@ export async function openDurable(
                 if (outcome.kind === 'expired') deny('expired')
                 if (outcome.kind === 'notAccepted') {
                   writable()
+                  if (s.world.status === 'paused') deny('paused')
                   const us = s.world.clock.elapsed + (source === 'manual' ? 0 : Math.max(0, at - origin))
                   outcome = reserve(s, p, q, us)
                   await log.write(s)
@@ -412,28 +414,41 @@ export async function openDurable(
               writable()
               budget(maxSteps)
               if (source === 'manual' || sample.source !== source) deny('driver')
-              if (sample.pause?.length || sample.resume?.length) deny('unsupported')
               const last = log.state.last
               if (last && last.sample.seq === sample.seq) {
-                if (!sameData(last.sample, sample)) deny('conflict')
+                if (!sameSample(last.sample, sample)) deny('conflict')
                 return freeze({ ...last.receipt })
               }
+              if (last && sample.seq < last.sample.seq) deny('expired')
               if (sample.seq !== (last?.sample.seq ?? 0) + 1) deny('order')
               if (sample.atUs < origin) deny('time')
               const s = copy()
-              const delta = fundingSeconds(sample.atUs - origin)
-              s.world = candidate(linked.project, room, roomId, seed, s, delta).world
+              const paused = s.world.status === 'paused'
+              let change: 'pause' | 'resume' | undefined
+              for (const op of ['pause', 'resume'] as const) {
+                for (const target of sample[op] ?? []) {
+                  if (change) deny('conflict')
+                  if (target !== roomId) deny('owner')
+                  if (paused !== (op === 'resume')) deny('paused')
+                  change = op
+                }
+              }
+              const seconds = fundingSeconds(sample.atUs - origin)
+              s.world = candidate(linked.project, room, roomId, seed, s, { seconds, change }).world
               s.last = { sample, receipt: { seq: sample.seq, ...point(s) } }
               await log.write(s)
               origin = sample.atUs
-              await advance(Math.min(limit, maxSteps), true)
+              if (!paused) await advance(Math.min(limit, maxSteps), true)
               return freeze({ ...log.state.last!.receipt })
             }),
         ),
       drain: (maxSteps = limit) =>
         log.run(() => {
           if (source === 'manual') deny('driver')
-          return advance(Math.min(limit, budget(maxSteps)))
+          const steps = Math.min(limit, budget(maxSteps))
+          writable()
+          if (log.state.world.status === 'paused') return point(log.state)
+          return advance(steps)
         }),
       inspect: () =>
         log.run(() =>
@@ -442,6 +457,7 @@ export async function openDurable(
             ...point(log.state),
             revision: log.revision,
             halted: log.state.halted,
+            paused: log.state.world.status === 'paused',
             participants: log.state.participants.map((p) => ({
               seat: p.seat,
               participantId: p.participantId,

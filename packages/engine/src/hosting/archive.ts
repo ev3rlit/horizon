@@ -105,7 +105,7 @@ export function decode(
   const history = room.spec.commands!.history
   if (
     mode !== 'live' ||
-    status !== 'running' ||
+    (status !== 'running' && !(status === 'paused' && source !== 'manual' && s.last)) ||
     definition !== room.spec.world ||
     inbox.length ||
     simulation.tick !== deadline(steps, hz) ||
@@ -237,6 +237,9 @@ export function decode(
     const { sample, receipt } = s.last
     if (
       sample.source !== source ||
+      (sample.pause?.length ?? 0) + (sample.resume?.length ?? 0) > 1 ||
+      (sample.pause?.length && (sample.pause[0] !== roomId || status !== 'paused')) ||
+      (sample.resume?.length && (sample.resume[0] !== roomId || status !== 'running')) ||
       sample.seq !== receipt.seq ||
       receipt.elapsedUs !== elapsed ||
       receipt.steps > steps ||

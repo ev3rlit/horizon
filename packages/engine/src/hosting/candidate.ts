@@ -19,7 +19,7 @@ export function candidate(
   roomId: string,
   seed: number,
   state?: Archive,
-  action?: 'step' | number,
+  action?: 'step' | { seconds: number; change?: 'pause' | 'resume' },
 ) {
   const live = new WorldRuntime(project, {})
   const outputs: WorldOutput['output'][] = []
@@ -39,6 +39,10 @@ export function candidate(
     )
     const source = room.definition.spec.clock.source
     if (state && action === 'step') {
+      // A pause takes effect at the end of this sample. The saved state
+      // already fences later drains, but this sample may spend its own budget.
+      const pausing = state.world.status === 'paused'
+      if (pausing) live.resume(h)
       const players = state.participants
       const actors = new Map(
         players
@@ -123,10 +127,12 @@ export function candidate(
       const consumed = new Set(due.map((d) => d.entry.order))
       state.reservations = state.reservations.filter((r) => !consumed.has(r.order))
       state.held = [...held]
-    } else if (typeof action === 'number') {
+      if (pausing) live.pause(h)
+    } else if (typeof action === 'object') {
       if (source === 'manual') deny('driver')
-      const failures = live.advance(action, source, { maxSteps: 0 })
+      const failures = live.advance(action.seconds, source, { maxSteps: 0 })
       if (failures.length) throw new EngineFault(failures[0])
+      if (action.change) live[action.change](h)
     }
     return { world: live.snapshot(h), values: capture.read().values, outputs }
   } finally {

@@ -213,6 +213,51 @@ test('H3-D · reserved step 13 survives a closed step, debt survives downtime, s
   }
 })
 
+test('H3-D · pause at the sample boundary survives takeover without spending or losing carried time', async () => {
+  for (const source of ['virtual', 'realtime'] as const) {
+    const store = memoryStore(),
+      p = durablePlan(source)
+    let now = 0
+    const open = async (mode: 'create' | 'resume') =>
+      take(await p.openDurable('persistent', 'North', { mode, store, nowUs: () => now }))
+    let r = await open('create')
+    try {
+      const who = take(await r.join('customer', 'Ada'))
+      now = 8333
+      const order = command(who, 1, 'buy', 2)
+      take(await r.exchange('customer', order))
+      now = 100000
+      const stop = { source, seq: 1, atUs: now, pause: ['North'] }
+      expectFailure(await r.sample({ ...stop, pause: ['South'] }), 'hosting.owner')
+      expectFailure(await r.sample({ ...stop, resume: ['North'] }), 'hosting.conflict')
+      const first = take(await r.sample(stop, 1))
+      assert.deepEqual(first, { seq: 1, steps: 1, positionUs: 8333, elapsedUs: 100000 })
+      assert.equal(take(await r.inspect()).paused, true)
+      assert.equal(take(await r.exchange('customer', order)).kind, 'accepted')
+      expectFailure(await r.exchange('customer', command(who, 2, 'buy', 1)), 'hosting.paused')
+      take(await r.close())
+      now += 90000000
+      r = await open('resume')
+      assert.deepEqual(take(await r.sample({ ...stop, resume: [] })), first)
+      assert.equal(take(await r.inspect()).paused, true)
+      assert.equal(take(await r.drain()).steps, 1)
+      now += 100000
+      const wait = { source, seq: 2, atUs: now }
+      expectFailure(await r.sample({ ...wait, pause: ['North'] }), 'hosting.paused')
+      assert.deepEqual(take(await r.sample(wait)), { ...first, seq: 2 })
+      now += 100000
+      const start = take(await r.sample({ source, seq: 3, atUs: now, resume: ['North'] }))
+      assert.deepEqual(start, { ...first, seq: 3 })
+      assert.equal(take(await r.inspect()).paused, false)
+      assert.equal(take(await r.drain()).steps, 12)
+      assert.deepEqual(await stocktake(r), [6, 12, 2])
+      assert.equal(take(await r.inspect()).outbox.length, 1)
+    } finally {
+      take(await r.close())
+    }
+  }
+})
+
 test('H3-D · neutral decision with zero budget, then restore the held value and consume a press once', async () => {
   const store = memoryStore(),
     p = durablePlan('manual', true)
