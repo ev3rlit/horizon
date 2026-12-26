@@ -142,4 +142,7 @@ export async function pairs(api: Api, where: string, only: string, version: stri
   }
   writeFileSync(file(api, height, mode, 'controls', version) + '.gz', gzipSync(JSON.stringify(value)))
   console.log('controls', first, last)
+  return value
 }
+
+export type PairLog = Awaited<ReturnType<typeof pairs>>
