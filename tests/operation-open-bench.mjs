@@ -26,9 +26,11 @@ const rounds = Number(values.rounds)
 const variants = values.variants.split(',')
 const { mode, explain, unique } = values
 assert.ok(Number.isSafeInteger(n) && n >= 2 && Number.isSafeInteger(rounds) && rounds >= 1)
-assert.ok(['cold', 'warm', 'heap', 'alloc', 'updates', 'paired', 'cpu', 'trace'].includes(mode))
+assert.ok(
+  ['cold', 'warm', 'heap', 'alloc', 'updates', 'paired', 'cpu', 'series', 'trace'].includes(mode),
+)
 const paired = mode === 'paired'
-const cpu = mode === 'cpu'
+const cpu = mode === 'cpu' || mode === 'series'
 if (paired) assert.deepEqual([...variants].sort(), ['base', 'current'])
 if (paired || cpu) assert.equal(typeof process.threadCpuUsage, 'function')
 const switches = {
@@ -272,6 +274,34 @@ async function worker(variant) {
     for (let j = 0; j < 20; j++) {
       table.commit(j % 2 ? remove : restore)
       s.read()
+    }
+    // Track successive windows on the same fresh session. Cumulative times
+    // start at open and include the initial read, subscription and 21 edits.
+    if (mode === 'series') {
+      const blocks = 8
+      for (let block = 0; block < blocks; block++) {
+        const beginCpu = process.threadCpuUsage()
+        const begin = now()
+        for (let j = 0; j < steadyCount; j++) {
+          table.commit(j % 2 ? remove : restore)
+          const current = s.read()
+          if (current.max !== (j % 2 ? next : first)) throw Error('Unexpected maximum')
+        }
+        const end = now()
+        samples.push({
+          steady: round((end - begin) / steadyCount),
+          cpuSteady: threadMilliseconds(beginCpu, steadyCount),
+          elapsed: round(end - start),
+          cpuElapsed: threadMilliseconds(opening),
+        })
+      }
+      assert.equal(events, 1 + 20 + blocks * steadyCount)
+      assert.equal(s.statistics().scanned, n + events)
+      assert.deepEqual(s.read(), { n: n - 1, total: total - first, max: next })
+      s.dispose()
+      table.commit(restore)
+      assert.equal(events, 1 + 20 + blocks * steadyCount)
+      continue
     }
     const steadyCpu = cpu ? process.threadCpuUsage() : undefined
     const steadyStart = now()
