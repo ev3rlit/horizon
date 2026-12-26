@@ -1,6 +1,8 @@
 # 절차적 모델링 P0·P1 구현과 검증 기록
 
-[개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정) · [P1-04 오프라인 대조](#p1-04-오프라인-대조) · [P0-05 교차 검증](#p0-05-교차-검증)
+[개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정) · [P1-04 오프라인 대조](#p1-04-오프라인-대조) · [P0-05 교차 검증](#p0-05-교차-검증) · [P1-05 교차 검증](#p1-05-교차-검증)
+
+**2026-12-26 · 05 Ultra 첫 회차 통과.** P0-A~E와 P1-A~E를 새 프로세스에서 검증했다. 실기 30쌍 중 28쌍이 RGB8 기준으로 일치했고 UV 검사 화면 2쌍은 각각 한 픽셀의 한 채널이 1만큼 달랐다. [장갑판](verification/p1/webgpu/armor-still.png) · [산업용 상자](verification/p1/webgpu/crate-orbit.png) · [기계 엔진](verification/p1/webgpu/engine-still.png)
 
 **2026-12-26 · 04 Persistent 완료.** B01 편집 180건의 형상·선택·화면 버전이 일치했다. 화면 확인 지연의 회차별 p95 중앙값은 WebGL 2가 50.907 ms, WebGPU가 50.030 ms였다. 두 값 모두 화면 캡처와 판독 시간을 포함한다.
 
@@ -200,3 +202,45 @@ node --import tsx examples/procedural-modeling/verify.ts "$out" p0 webgl2
 node --import tsx examples/procedural-modeling/verify.ts "$out" p0 webgpu
 node --import tsx docs/features/procedural-modeling/verification/screens.ts "$out/p0"
 ```
+
+## P1-05 교차 검증
+
+**2026-12-26 · P1-A~E 통과.** P0 판정 `f21e5997`에 이어 준비한 [공개 SDK 시험](verification/p1.test.mjs)을 새 프로세스에서 실행했다. 모델링·장면·렌더링·에디터·CLI·연산·기존 예제와 P0 재검사를 포함한 통합 시험 592건, 별도 [기록 장치 시험](../../../examples/procedural-modeling/verify.test.ts) 21건이 통과했다. 두 명령 모두 건너뛴 시험은 없었다. 루트와 관련 패키지 타입 검사, 예제·검증 파일의 strict 검사, 브라우저 번들, Prettier 검사도 통과했다.
+
+| ID | 기준과 독립 검사 | 결과 |
+| --- | --- | --- |
+| P1-A | [볼록 껍질과 덮개 고리로 만든 기준](../../../tests/modeling-reference.test.ts)과 원본의 좌표·외향 법선·경계·면적·부피, 표시 삼각형의 부피를 비교했다. | 폭 8·10 m에서 대조군 213.28·266.88 m³, 전체 209.322666…·262.362666… m³였다. 다각형 14·34개, 최대 Y 2.5 m였다. 길이 0.00001 m, 부피 0.0001 m³ 이내였다. 열린 변·감기·자기 교차 등 품질 검사를 통과했다. |
+| P1-B | [원본 편집](../../../tests/modeling-edit.test.ts)과 B01에서 8 → 10 m, 돌출 0.5 → 0.3 m, 되돌리기와 재개방을 확인했다. | 양쪽 중심 X는 −6·+6 m이고 왼쪽에만 역할과 돌출이 남았다. 덮개 삼각형 2개의 키와 코너 UV를 위치로 역산했다. 잘못된 편집 이후에도 직전 형상이 유지되고 되돌리면 새 버전에서 이전 표시 메시가 복원됐다. |
+| P1-C | 소유자·버전이 다른 선택, 사라진 면·5개로 분할된 면·다른 한 면, `rim`, 2.8 m 테두리를 넣었다. | 누락·모호함·대상 교체·소유자 오류·오래된 버전·붕괴 진단을 구별했다. `rim`은 유효한 출력이다. 프로젝트의 덮개 조건은 `armor.innerOnly`로 거절하고 단일 면 돌출도 4면을 한 면으로 처리하지 않았다. |
+| P1-D | 합·교·차집합의 X 방향 면적분과 B01의 표시 삼각형·관통 광선을 검사했다. | 검산 부피는 18·2·14 m³, 본체는 844.8 m³였다. 구멍 안 9개 광선은 통과했고 네 가장자리 바로 밖에서 Y = −6·−2 m를 만났다. 04의 두 폭과 덮개 키, P0-05의 지연 재계산이 모두 일치했다. |
+| P1-E | [조립 시험](../../../tests/modeling-assembly.test.ts)과 별도로 위치를 바꾸고 반지름 0.8 m, `bolt6` 교체, 역순 배치로 36쌍의 간극을 원주 현 길이와 비교했다. | 36쌍 모두 최소 0.1 m를 충족했다. 기본 반지름 0.9 m에서 `bolt3`만 바꾼 실기 원본은 11부품, 5메시, 부착 11쌍, 최소 간극 약 0.395 m였다. 다른 7개 원형은 유지됐다. |
+
+### 화면과 자원 수명
+
+실기 기준은 `de7a1df1`이다. P0와 같은 장비에서 [WebGL 2](verification/p1/webgl2/report.json)와 [WebGPU](verification/p1/webgpu/report.json)를 분리해 장면 6개에 대해 정지·회전·평행 이동을 순서대로 캡처했다. 36장 모두 프레임 제출과 캡처를 확인했다. 각 장면의 두 뷰에서 정점·인덱스 버퍼를 공유했다. 첫 뷰를 닫은 뒤에도 두 프레임을 더 그렸고 마지막 뷰에서 두 버퍼를 해제했다. 렌더러 종료까지 WebGL 2는 258개, WebGPU는 348개의 자원을 각각 한 번씩 반납했다. 장치 손실과 중복·미반납은 없었다.
+
+- [폭 8 m](verification/p1/webgpu/armor8-still.png)와 [폭 10 m](verification/p1/webgpu/armor-still.png)에서 판 두 장의 간격이 달라졌다. 왼쪽에만 모따기·테두리·돌출이 보인다. [B01 정면](verification/p1/webgl2/crate-still.png)과 [위에서 본 화면](verification/p1/webgpu/crate-orbit.png)에서 두 판과 관통부를 대조했다.
+- [B02 변경 전](verification/p1/webgpu/engineBefore-still.png)과 [변경 후](verification/p1/webgpu/engine-still.png)의 차이는 왼쪽 체결부 주변에 한정됐다. [회전 뒤](verification/p1/webgl2/engine-orbit.png)에도 배관과 여덟 체결부의 위치를 확인했다.
+- [화면 대조 결과](verification/p1/differences.json)에서 변경 전후 12쌍은 모두 차이가 있었다. API 간 18쌍 중 16쌍의 RGB8 평균·p99·최댓값은 모두 0이다. 나머지 2쌍은 각각 평균 0.000000362, p99 0, 최대 1이다. 왼쪽 위를 (0, 0)으로 두면 [UV 정지](verification/p1/webgpu/uv-still.png)는 (755, 273)의 녹색이 226 → 227, [UV 회전](verification/p1/webgl2/uv-orbit.png)은 (708, 223)의 빨강이 122 → 121이었다. 각 화면에서 채널 한 개만 달랐다. 실루엣·코너 방향·덮개와 측벽의 대응에는 차이가 없었다. 색 차이의 원인은 특정하지 않았다.
+
+### P1-05 재현과 P2 인계
+
+아래 실기는 P0와 같은 중단 조건을 따른다. 이미 보관한 PNG만 재검토하려면 `out=docs/features/procedural-modeling/verification`으로 설정한 뒤 마지막 명령만 실행한다. 이 명령은 대조 결과 JSON을 다시 쓴다.
+
+```sh
+node --import tsx --test docs/features/procedural-modeling/verification/p1.test.mjs
+node --import tsx --test --test-concurrency=4 tests/{modeling,scene,execution-clock,multi-world-execution,composition-entity-language,testing-calculation,composition-units,composition-writing,composition-rig,composition-rig-review,composition-field-surface,composition-field-batch,composition-plugins,composition-semantics,composition-history,composition-inspector,composition-feature-source,context-transaction}.test.ts tests/operation*.test.ts packages/rendering/tests/{field,material,geometry,scene-pack,scene-gltf,scene-meshes,integration,source,source-contract,document}.test.ts packages/editor/tests/*.test.ts examples/foxglove/models.test.ts packages/cli/tests/{language,schema-language}.test.ts tests/modeling-*.test.ts packages/cli/tests/modeling.test.ts packages/rendering/tests/model.test.ts examples/procedural-modeling/measure.test.ts tests/composition-schema-set.test.ts docs/features/procedural-modeling/{authoring,geometry,proposal-v2}.probe.mts docs/features/procedural-modeling/verification/{timing.test.mjs,p0.test.mjs,inputs.test.ts,p1.test.mjs}
+node --import tsx --test examples/procedural-modeling/verify.test.ts
+node --import tsx examples/procedural-modeling/engine.ts
+npm run check
+for area in cli rendering scene editor; do echo "Checking $area"; node_modules/.bin/tsc -p packages/$area/tsconfig.json --noEmit ; done
+node_modules/.bin/tsc --ignoreConfig --noEmit --target es2023 --module esnext --moduleResolution bundler --types node,vite/client --skipLibCheck --strict --lib esnext,dom,dom.iterable --allowImportingTsExtensions --noUnusedLocals --noUnusedParameters --resolveJsonModule examples/procedural-modeling/*.ts docs/features/procedural-modeling/verification/*.ts
+node --input-type=module -e "import { build } from 'esbuild'; await build({ entryPoints: ['examples/procedural-modeling/verify-page.ts'], bundle: true, write: false, format: 'esm', target: 'es2023' })"
+node_modules/.bin/prettier --check examples/procedural-modeling/verify*.ts docs/features/procedural-modeling/verification/*.{ts,mjs}
+out=$(mktemp -d)
+node --import tsx examples/procedural-modeling/verify.ts "$out" p1 webgl2
+node --import tsx examples/procedural-modeling/verify.ts "$out" p1 webgpu
+node --import tsx docs/features/procedural-modeling/verification/screens.ts "$out/p1"
+```
+
+첫 회차의 필수 미실행과 남은 실패는 없다. [P2-01](prompt.ko.md#p2-01-ultra)은 시드 42의 [장갑판 원본](armor.source.json), [`crateSource(10)`](../../../examples/procedural-modeling/crate.ts), [`engineSource({ tallBolt: 'bolt3' })`와 `engineShapes()`](../../../examples/procedural-modeling/engine.ts)를 다시 생성할 수 있다. 장갑판 원본에는 8개 호출을 유지한다. 왼쪽 덮개의 출처는 `lift.cap → border.inner → plate.face.+Y`다. 검사 화면의 부품 구분색·UV 격자·조명은 [화면 검사 예제](../../../examples/procedural-modeling/verify-scene.ts)에만 둔다. 도색·마모와 LOD 전환은 이후 단계의 검증 범위다.

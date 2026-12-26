@@ -39,7 +39,12 @@ const root = resolve(process.argv[2])
 const stage = z.enum(['p0', 'p1']).parse(basename(root))
 const failures: string[] = []
 const frames: Record<string, { sha256: string; rgbSha256: string; brightPixels: number }> = {}
-type Comparison = Difference & { a: string; b: string; sameCamera: boolean }
+type Comparison = Difference & {
+  a: string
+  b: string
+  sameCamera: boolean
+  firstDifference?: { x: number; y: number; channel: string; a: number; b: number }
+}
 const crossApi: Comparison[] = []
 const imports: Comparison[] = []
 const edits: Comparison[] = []
@@ -114,7 +119,19 @@ function compare(group: Comparison[], a: string, b: string) {
   // Already integer RGB8. The tool's default unit is for normalized floats.
   const picture = (data: Uint8Array) => ({ width, height, channels, data: Uint32Array.from(data) })
   const gap = difference(picture(first.rgb), picture(second.rgb), { channels, unit: 1 })
-  group.push({ a, b, sameCamera, ...gap })
+  const result: Comparison = { a, b, sameCamera, ...gap }
+  if (gap.max > 0) {
+    const i = first.rgb.findIndex((value, index) => value !== second.rgb[index])
+    const pixel = Math.floor(i / channels)
+    result.firstDifference = {
+      x: pixel % width,
+      y: Math.floor(pixel / width),
+      channel: 'RGB'[i % channels],
+      a: first.rgb[i],
+      b: second.rgb[i],
+    }
+  }
+  group.push(result)
   if (group === imports && gap.max !== 0) failures.push('Import differs ' + a + ' vs ' + b)
   if (group === edits && gap.max === 0) failures.push('Edit invisible ' + a + ' vs ' + b)
   // No numerical inter-API error budget was specified for P0/P1.
