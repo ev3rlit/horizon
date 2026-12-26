@@ -1,20 +1,69 @@
 # Networking, World Hosting & Dedicated Server 진행 기록
 
-**2026-12-27 · 03 Ultra 통합 구현 · 다음은 [04 Persistent 측정과 개선](prompt.ko.md#04-persistent-측정과-개선)**
+<a id="phase04"></a>
 
-[실행 예제와 저장 계약](implementation.ko.md) · [전용 서버](server.ko.md) · [상주 워커](workers.ko.md) · [Python gRPC](training.ko.md) · [공통 지침](prompt.ko.md#common)
+## 04 Persistent 통합 측정과 개선
 
-플레이 경로는 저장형 방부터 실제 HTTP 접속과 워커 복구까지 연결했다. **다음 실행은 04A의 기준 측정**이다. H5의 부하 예시에서 지연 목표를 넘겼다. 깨끗한 측정 환경에서 기준부터 고정한다. **남은 첫 의존 시험은 H6-A의 별도 P0 아레나 대조**다. H6-B·C의 P2 풀과 P3.1 전체 환경 서비스 대조도 해당 구현이 필요하다. 준비되면 그 시험만 03에서 이어 간다. 아래 판정은 03의 자동 시험 결과다. 피처 전체의 최종 판정은 보류한다.
+**2026-12-27 · 첫 미완료 항목은 [H3 인수 복구 시간](measurements.ko.md#h3)이다.** 17개 조건 중 14개가 사전 목표를 충족했다. H3의 세 조건은 기능 시험을 통과했지만 복구 p95 중앙값이 2.0833 ms를 넘었다. 04B 후보 2개를 모두 기각했다. 남은 H3 후보는 0개다. 소진한 실험을 재시작하지 않는다.
+
+[측정 조건·원자료·재개 명령](measurements.ko.md) · [03 구현](implementation.ko.md) · [공통 지침](prompt.ko.md#common) · [05 Ultra 독립 검증](prompt.ko.md#05-ultra-최종-검증)
+
+**재개 시 첫 명령은 `node --test tests/world-hosting/measure/*.test.mjs`다.** 원자료를 검산한 뒤 검증 가능한 경로는 05로 넘긴다. 05에서 H3의 시간 미달을 유지한다. P0 아레나·P2 풀·P3.1 전체 환경 서비스와의 H6 대조는 선행 구현 후 03에서 이어 간다. 피처 전체의 완료 판정은 보류한다.
 
 ```text
-docs/features/world-hosting/prompt.ko.md의 공통 지침과 development.ko.md의 04 측정표에 따라 통합본을 04 Persistent로 측정·개선해 주세요.
-03에서 보존한 입력으로 저장 중단과 지급, 실제 재접속과 권한 변경, 포화·워커 중단, Python 요청 42 회수를 검증하세요.
-잔액 12와 지급 1건, 예측 8 → 5, 다른 방의 독립 진행, 다음 결정 2건·종료 1건, 중복·노출 0건을 지키세요.
-04A에서 같은 빌드·장비·시드 71로 입력, 길이, 예열, 주 지표·목표와 허용 자원을 먼저 고정하세요. 기준은 조건별 5회입니다. 04B는 미달 항목만 바꾸고 기존안과 후보를 번갈아 조건별 5쌍 비교하세요. 같은 판정·출력 순서와 자원 반환을 유지하며 목표를 충족해야 합니다. 성능 개선은 중앙값이 목표 방향으로 기준 5회의 범위(최대−최소)보다 더 움직여야 인정하세요. 기준이 이미 목표를 충족하면 변경 없이 끝내세요.
-
-H3·H4·H6은 각각 최대 2안, H5는 1안입니다. H3 저장 지연·출력 길이와 H4 전송 주기·접속 수는 축별 2개 값, H4 장애는 각각 3회입니다. H5는 축별 최대 4단계로 첫 미달에서 증설을 멈추고, H6 환경 수·배치 크기는 축별 최대 3개 값입니다. 기각한 안과 재개 전 사용량을 합산하세요. 정확성 수정 뒤 추가 재검사는 항목별 최대 2회입니다. 기한이 있으면 먼저 도달한 한도에서 멈추세요. 필수 결과 미달은 미완료로 남기고 마지막 검증값·사용량·남은 조건·재개 명령을 기록하세요.
-원자료, 기준 변동 폭과 변경 전후의 최초 차이, 채택·원복 사유와 미실행 경로를 남겨 주세요.
+docs/features/world-hosting/prompt.ko.md의 공통 지침에 따라 통합본 전체를 05 Ultra로 한 번 교차 검증해 주세요.
+H0~H6 완료 시험과 영향받은 회귀를 독립 기대값으로 재현하고 실제 저장 장부·전송 패킷·워커 결과·Python 수신 기록을 대조하세요.
+04의 측정 조건·원자료·한도를 확인하고, 결함은 해당 구현에서 고친 뒤 영향받은 시험을 다시 실행하세요.
+메모리 방·저장형 방·전용 서버·워커·학습 연동별로 통과·실패·미실행과 남은 제약을 구분해 주세요.
 ```
+
+### 04 시험별 판정
+
+| ID | 판정 | 관측값과 한계 |
+| --- | --- | --- |
+| H0-A~D | 통과 | 소유권·관전·공개본·실패 격리 회귀 통과. 수명 시험 12회 실패 0건. |
+| H1-A~D | 통과 | 상점의 직접 실행·v1·v2, 접수와 판정, 중복과 실패 직전 출력이 일치했다. |
+| H2-A~C | 통과 | 시간 배분·사격·수동 결정의 세 재생 결과가 기존 JSON과 바이트 단위로 일치했다. |
+| H2-D·E | 워크트리 통과 | 기존 Execution 소스에서 100 ms 배분과 실패한 방의 출력 보존·다른 방 진행을 확인했다. |
+| H3-A·B | 통과 | 다섯 시점에 강제 종료한 단일 구매는 재고 6·잔액 12·물품 2·지급 1행. 같은 버전 두 지급의 부분 확인 뒤 나머지만 전달했다. |
+| H3-C·D | 기능 통과, 04 성능 미완료 | 두 경쟁자 중 한 명만 인수하고 이전 소유자의 반영은 0건이다. 복구 p95 중앙값 2.8518·2.2650·2.6025 ms. 수동 Execution 복원은 기존 워크트리에 의존한다. |
+| H4-A~D | 통과 | [실제 HTTP](measurements.ko.md#h4)에서 예측 8 → 5, 비공개 노출·유실 0건과 A 저장 대기 중 B 진행을 확인했다. 장애별 3/3회. 접속·전송 간격 3개 조건 통과. |
+| H5-A~C | 통과 | 포화 시 추가 요청 거절과 다른 방 진행, 워커 종료와 늦은 결과 차단을 확인했다. 강제 종료부터 저장형 방 재배정까지 별도 5회 중앙값 562.188 ms. |
+| H5-D | 측정한 6개 조건 통과 | [2방·방당 2접속·워커 2개](measurements.ko.md#h5)의 워커 p95 중앙값 10.68 ms. 일부 실행은 기준을 넘었다. 최대 수용량 미확정. |
+| H6-A | 결투 통과, P0 미실행 | 직접 실행과 Python의 시드 71 결투가 37틱·308,333 µs에 승리했다. |
+| H6-B·C | 프로세스 내 대여 통과, P2·P3.1 전체 대조 미실행 | [실제 gRPC](measurements.ko.md#h6)에서 42번 처리 전·도중·응답 전 단절 뒤 매번 다음 결정 2건과 종료 1건을 회수했다. 추가 진행·중복 보상 0건. B만 초기화하고 모든 대여를 반납했다. 처리율은 5개 조건 중앙값 기준 통과. |
+| H6-D | 통과 | 실제 HTTP에서 봇의 시간 제어와 권한 밖 쓰기를 거절하고 마감·대체 행동을 유지했다. |
+
+### 04 변경과 검증
+
+한 담당자가 분리된 HEAD `60039c7cbbc0b8973a201a728232297764a60680`에서 시작했다. 기존 추적 변경 12개·미추적 24개·스테이징 0개를 보존했다. 03과 동일하게 Execution 소스·시험·월드 연결과 `package.json`·`tsconfig.json`의 미커밋 변경이 있는 환경이다. [도구 버전과 실행 조건](measurements.ko.md#04a-사전-조건)은 기준 측정 전에 고정했다. 엔진 CLI에서 가이드와 `composition`·호스팅·서버·워커·네트워크·월드·영속화 목록과 사용 예를 확인했다.
+
+- `551162e0`에서 사전 목표와 중단 한도를 고정했다. `7eee56d6`은 SQLite 인수와 부분 지급, `ff3d9c01`은 HTTP 본문 계측과 재접속, `2d5cc4b1`은 실제 Python 호출 취소와 배치 측정이다. `4e346d3b`에서 순차 실행과 통계 판정을 고정하고 `15f515a1`에 기준 원자료를 보존했다.
+- `d4966f4c`에서 교대 비교를 구현했다. `93ab679d`와 `fafea530`은 검증 규칙 재사용과 WAL 설정을 각 15쌍 대조한 원자료 및 패치다. [두 안의 최초 차이와 기각 근거](measurements.ko.md#h3)를 남겼다. `7dcf495a`에서 보존 자료 검산을 추가했다. 엔진과 패키지 의존성은 변경하지 않았다.
+- 04A 85회와 별도 워커 복구 5회, 04B 30쌍을 실행했다. 04B 사용량은 H3 2/2, H4 0/2, H5 0/1, H6 0/2다. 장애 시험 횟수와 축별 사용량은 [측정 기록](measurements.ko.md#results)에 있다.
+
+다음 명령은 공개 API 검사 한 건 외에 모두 종료 코드 0이다. 두 번째 줄은 두 번, 전체 호스팅 시험은 한 번 실행했다. H4 장애별 총 3회에 포함하므로 04에서 다시 실행하지 않는다.
+
+```sh
+node --test tests/world-hosting/measure/*.test.mjs
+node --import tsx --test --test-concurrency=1 tests/world-hosting-server*.test.ts
+node --import tsx --test --test-concurrency=1 tests/world-hosting-durable-sqlite.test.ts tests/world-hosting-workers.test.ts
+npm run test:hosting
+npm run test:network
+npm run test:world-runtime
+node --import tsx --test tests/execution-clock.test.ts tests/context-network.test.ts tests/composition-domain.test.ts tests/composition-combat.test.ts
+npm run test:network:browser
+npm run test:hosting:lifetime
+npm run test:hosting:consumer
+npm run check
+npm run check:public-api
+```
+
+- 호스팅 198·네트워크 47·월드 111·실행과 조합 40개, 총 396개 통과·건너뜀 0개다. 설치본 15개와 보존 자료·통계 9개도 통과했다. 서버 11개씩 두 번, 저장·워커 14개와 후보별 21개는 합계에서 제외했다. [H2 재생 명령](#03-재현과-검증-경계)과 [실제 Python·측정 명령](measurements.ko.md#replay)도 통과했다.
+- [브라우저 전송 시험](verification.ko.md#브라우저-전송)은 Chrome에서 기존 WebSocket·로컬 WebRTC를 확인했다. 새 v2 HTTP는 Node 루프백, Python gRPC는 로컬 평문 채널로 시험했다. 광역망·운영 배포와 새 v2 브라우저 클라이언트는 미실행이다.
+- 현재 워크트리의 `npm run check:public-api`는 기존 `execution` 진입점 1개와 `worlds` 22개 미분류로 종료 코드 1이다. `git archive fafea530` 사본에 의존성을 연결하고 `npm --prefix packages/compose run prebuild` 후 `npm run check`와 같은 공개 검사를 실행했다. 타입 검사와 공개 진입점 96개 검사가 통과했다. 이 사본에서는 H4 장애 시험을 추가 실행하지 않았다.
+
+아래는 각 단계 당시의 기록이다. 04의 누적 한도와 재개 위치는 위 판정을 따른다.
 
 ## 03 Ultra 통합 구현
 
