@@ -83,6 +83,7 @@
     "test:streaming": "npm run build:core && node --import tsx --test tests/composition-streaming*.test.ts && node --expose-gc tests/subscription-lifetime.mjs && node --expose-gc tests/streaming-lifetime.mjs",
     "test:hosting": "node --import tsx --test tests/world-hosting*.test.ts",
     "test:hosting:lifetime": "node --expose-gc --import tsx tests/world-hosting/lifetime.mjs",
+    "test:hosting:consumer": "npm run package:core && node --import tsx tests/world-hosting/installed.mjs",
     "bench:hosting": "tsc -p tsconfig.core.json && node --import tsx tests/world-hosting/bench.mjs",
     "test:network": "node --import tsx --test tests/composition-network*.test.ts tests/network-*.test.ts",
     "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
