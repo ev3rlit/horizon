@@ -3,15 +3,17 @@ import { join } from 'node:path'
 import { exclusive } from './guard'
 import { folder, freeze } from './freeze'
 import { gates } from './gates'
+import { series } from './series'
 
 async function main() {
-  const [step, api] = process.argv.slice(2)
+  const [step, api, height, mode] = process.argv.slice(2)
   if (step === 'freeze') return freeze()
   if (api !== 'webgpu' && api !== 'webgl2') throw Error('Expected webgpu or webgl2')
   mkdirSync(folder, { recursive: true })
   try {
     await exclusive(async () => {
       if (step === 'gates') return gates(api)
+      if (step === 'capture' || step === 'cost') return series(api, step, height, mode)
       throw Error('Unknown stage')
     })
   } catch (error) {
