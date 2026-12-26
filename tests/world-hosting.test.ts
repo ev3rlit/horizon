@@ -464,12 +464,13 @@ for (const completed of [0, 1]) {
     'H0-D: a failed step exposes only the last success after ' + completed + ' complete steps',
     () => {
       const score = ref('Gate', 'score')
+      const scoreAndNotify = () => sequence(increment('score', 1), emit('private', 1))
       const policy = network(
         entity(
           'Gate',
           component('score', 0),
-          when(at(seconds(0.01)), increment('score', 1)),
-          when(at(seconds(0.11)), increment('score', 1)),
+          when(at(seconds(0.01)), scoreAndNotify()),
+          when(at(seconds(0.11)), scoreAndNotify()),
           when(at(seconds(completed ? 0.12 : 0.02)), fail('gate.jam')),
         ),
         replicate(score, serverOnly()),
@@ -480,14 +481,38 @@ for (const completed of [0, 1]) {
         const live = runtime.host(session),
           h = live.list()[0]
         const a = take(room.watch('a', 'Ada'))
+        let busy = 0
+        live.subscribe(h, () => {
+          rejected(a.poll(), 'busy')
+          busy++
+        })
+        const good = take(a.poll())
+        assert.equal(good.state, 'live')
         assert.throws(() => live.step(h, completed + 1), /gate.jam/)
+        assert.equal(busy, completed + 1)
+        const repeat = take(a.poll(cursor(good)))
+        assert.equal(repeat.state, 'halted')
+        assert.deepEqual(repeat.point, {
+          ...good.point,
+          steps: completed,
+          positionUs: completed * 100000,
+        })
+        assert.equal(repeat.packet.kind, 'delta')
+        assert.equal(repeat.packet.base, 1)
+        assert.equal(repeat.packet.cursor, 2)
+        assert.deepEqual(
+          repeat.packet.fields,
+          completed ? [{ field: 'Gate.score', value: 1, tick: 100000 }] : [],
+        )
+        assert.doesNotMatch(JSON.stringify(repeat), /private|gate.jam/)
         assert.equal(live.read(h, score), completed + 1)
         const frame = take(a.poll())
         assert.equal(frame.state, 'halted')
+        assert.equal(frame.packet.cursor, 3)
         assert.equal(frame.point.steps, completed)
         assert.equal(frame.point.positionUs, completed * 100000)
         assert.equal(frame.packet.fields[0].value, completed)
-        assert.doesNotMatch(JSON.stringify(frame), /gate.jam/)
+        assert.doesNotMatch(JSON.stringify(frame), /private|gate.jam/)
         rejected(room.watch('b', 'Bo'), 'unavailable')
       } finally {
         take(room.close())
