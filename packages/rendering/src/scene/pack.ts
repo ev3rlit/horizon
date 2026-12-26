@@ -332,6 +332,17 @@ export function createScenePack(): ScenePack {
     const entry = entries.get(instance.mesh)!
     if (mirrored) entry.variants[1] ??= addVariant(entry)
     const variant = entry.variants[mirrored ? 1 : 0]!
+    // Splitting a shared prototype replaces geometry for an already visible slot.
+    // Group before submission and upload that replacement in the same frame.
+    // A queued transfer still belongs to its original completion callback.
+    if (
+      !fresh &&
+      tables.instances.read(slot, 'flags')[0] & instanceFlag.resident &&
+      entry.stage !== 'sent' &&
+      variant.stage !== 'sent' &&
+      (entry.stage === 'none' || variant.stage === 'none')
+    )
+      entry.urgent = true
     const largest = Math.max(...scale.map(Math.abs))
     const reach = (r: Vec3) =>
       Math.abs(r[0]) * entry.extent[0] +
@@ -530,11 +541,14 @@ export function createScenePack(): ScenePack {
     const vertexData = sink.generation('scene.vertices') !== null
     const indexData = sink.generation('scene.indices') !== null
     if (!vertexData && !indexData) return
+    const loaded = generations.has('scene.vertices')
     const first = fresh(sink, 'scene.vertices')
     const again = fresh(sink, 'scene.indices') || first
     /** Marks data as sent and returns what to do when a deferred write was made. The first load
      * and replacements are not deferred. */
     const send = (item: { stage: Stage }, urgent: boolean) => {
+      // Reallocation can complete a new mesh immediately, without a later callback.
+      if (loaded && again && !urgent && item.stage !== 'here') regroup = true
       item.stage = again || urgent ? 'here' : 'sent'
       if (item.stage === 'here') return undefined
       return () => {

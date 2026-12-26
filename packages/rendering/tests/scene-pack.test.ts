@@ -239,6 +239,40 @@ test('a mesh added while running is drawn only after its data arrived', () => {
   assert.equal(pack.count('batches'), 3)
 })
 
+test('splitting a resident prototype keeps the edited instance in the same frame', () => {
+  const pack = createScenePack()
+  const view = {}
+  const { out, take } = sink()
+  pack.sync({ ...empty, meshes: [box], instances: [place('a', 0), place('b', 3)] }, view, 0)
+  pack.flush(out)
+  take()
+  const edited = { ...empty, revision: 2, instances: [place('a', 0), place('b', 3, { mesh: 'ball' })] }
+  pack.sync(edited, view, 1)
+  assert.equal(pack.count('batches'), 3)
+  assert.ok(pack.table('instances').read(1, 'flags')[0] & instanceFlag.resident)
+  pack.flush(out)
+  const geometry = take().filter((w) => ['scene.vertices', 'scene.indices'].includes(w.id))
+  assert.equal(geometry.length, 2)
+  assert.ok(geometry.every((write) => !write.later))
+})
+
+test('a new instance joins the next frame when storage replacement completed its upload', () => {
+  const pack = createScenePack()
+  const view = {}
+  const generations: Record<string, number> = {}
+  const { out } = sink(generations)
+  pack.sync({ ...empty, meshes: [box], instances: [place('a', 0)] }, view, 0)
+  pack.flush(out)
+  const added = { ...empty, revision: 2, instances: [place('a', 0), place('b', 3, { mesh: 'ball' })] }
+  pack.sync(added, view, 1)
+  assert.equal(pack.count('batches'), 1)
+  generations['scene.vertices'] = 2
+  generations['scene.indices'] = 2
+  pack.flush(out)
+  pack.sync(added, view, 2)
+  assert.equal(pack.count('batches'), 3)
+})
+
 test('a replaced mesh stays visible', () => {
   const pack = createScenePack()
   const view = {}

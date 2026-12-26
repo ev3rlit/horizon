@@ -38,6 +38,7 @@ for (const asset of ['B04', 'B05'] as const)
       first ??= result
       const writes: string[] = []
       pack.sync(result.world, view, i)
+      assert.equal(pack.count('members'), result.world.instances.length)
       pack.flush({
         generation: () => 1,
         writeTexture() {},
