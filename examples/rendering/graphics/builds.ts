@@ -8,6 +8,7 @@ import { digest } from './freeze'
 const revisions: Record<string, string> = {
   baseline: '03eab09ca264c61b7268d9ce54d35b2768cef539',
   surface: '9281e97a8b1bfec3a1aefd057f0e12239c25536d',
+  bounds: '6c778b2c721d3e301b87a4faa831b7aee1e1c64a',
 }
 
 /** A treatment supplies only the feature factory imported by the road graph. The
