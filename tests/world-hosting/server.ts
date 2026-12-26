@@ -71,7 +71,7 @@ async function child(file: string, participantId?: string) {
   }
 }
 
-export async function bootShop(file: string, participantId?: string) {
+export async function bootShop(file: string, participantId?: string, transport: typeof fetch = fetch) {
   const child = spawn(
     process.execPath,
     [
@@ -98,8 +98,8 @@ export async function bootShop(file: string, participantId?: string) {
   try {
     const { url, player, spectator, count } = await read()
     return {
-      ada: playClient(url, player),
-      bo: playClient(url, spectator),
+      ada: playClient(url, player, transport),
+      bo: playClient(url, spectator, transport),
       count: count as number,
       async inspect(step = false) {
         child.stdin.write(step ? 'step\n' : 'inspect\n')

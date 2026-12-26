@@ -83,7 +83,14 @@ export function playClient(
   let frame: SpectatorFrame | undefined
   let generation = 0,
     finalized = 0
-  const predictions = new Map<number, { field: string; value: number; step?: number }>()
+  const predictions = new Map<number, { field: string; value: number; step: number }>()
+  function reconcile() {
+    if (!frame) return
+    // The ledger finalizes a contiguous prefix per participant. A later verdict
+    // covers earlier admissions, but each still needs its own step to be visible.
+    for (const [seq, p] of predictions)
+      if (seq <= finalized && p.step <= frame.point.steps) predictions.delete(seq)
+  }
   function clear() {
     generation++
     finalized = 0
@@ -136,8 +143,7 @@ export function playClient(
     const applied = view.accept(packet)
     if (!applied.ok || !applied.value.applied) return invalid()
     frame = next
-    for (const [seq, p] of predictions)
-      if (p.step !== undefined && point.steps >= p.step) predictions.delete(seq)
+    reconcile()
     return ok(next)
   }
   async function connect() {
@@ -208,13 +214,12 @@ export function playClient(
       prediction &&
       !predictions.has(sequence)
     )
-      predictions.set(sequence, { field, value: prediction.value })
-    if (reply.kind === 'final') {
+      predictions.set(sequence, { field, value: prediction.value, step: reply.step })
+    if (reply.kind === 'final' || reply.kind === 'expired') {
+      // Only finalized entries expire. Never infer the outcome of an expired action.
       finalized = Math.max(finalized, sequence)
-      const p = predictions.get(sequence)
-      if (p && reply.status === 'applied' && (!frame || frame.point.steps < reply.step))
-        p.step = reply.step
-      else predictions.delete(sequence)
+      if (reply.kind === 'final' && reply.status !== 'applied') predictions.delete(sequence)
+      reconcile()
     }
     return ok(reply)
   }
@@ -222,7 +227,7 @@ export function playClient(
     const active = session
     if (!active || !frame) return stale()
     const { session: sessionId, epoch, cursor } = frame.packet
-    const full = after === null || Array.from(predictions.values()).some((p) => p.step !== undefined)
+    const full = after === null || Array.from(predictions.keys()).some((seq) => seq <= finalized)
     const r = await send(
       {
         kind: 'poll',
