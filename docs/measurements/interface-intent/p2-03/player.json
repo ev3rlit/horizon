@@ -1,0 +1,1067 @@
+{
+  "calls": [
+    {
+      "stage": 0,
+      "line": "cli --help",
+      "reply": {
+        "ok": true,
+        "protocolVersion": "1",
+        "requestId": "requestId-1",
+        "value": {
+          "usage": "everlight <verb> <resource> [id] [options]",
+          "commands": [
+            {
+              "verb": "get",
+              "kind": "interface",
+              "usage": "everlight get interface",
+              "summary": "List connected executions and visible request references. Use inspect interface <id> next.",
+              "aliases": ["interfaces"],
+              "options": [],
+              "permissions": ["read"],
+              "effect": "read"
+            },
+            {
+              "verb": "inspect",
+              "kind": "interface",
+              "usage": "everlight inspect interface <id>",
+              "identifier": "Execution ID from get interfaces on this connection",
+              "summary": "Read current values and actions, an existing result (--ref), or events. Read-only never settles an order.",
+              "aliases": ["interfaces"],
+              "conditions": [{ "when": "ref", "then": { "exclude": ["events"] } }],
+              "options": [
+                {
+                  "flag": "--ref",
+                  "type": "string",
+                  "description": "Original request reference returned by get interfaces",
+                  "required": false
+                },
+                {
+                  "flag": "--events",
+                  "type": "boolean",
+                  "description": "Read public event history without acknowledging it",
+                  "required": false
+                }
+              ],
+              "permissions": ["read"],
+              "effect": "read"
+            },
+            {
+              "verb": "run",
+              "kind": "interface",
+              "usage": "everlight run interface <id>",
+              "identifier": "Execution ID from get interfaces on this connection",
+              "summary": "Submit a direct action using its basis and a new input ID. For an existing order use inspect --ref.",
+              "aliases": ["interfaces"],
+              "options": [
+                {
+                  "flag": "--basis",
+                  "type": "string",
+                  "description": "Current basis from inspect interface",
+                  "required": true
+                },
+                {
+                  "flag": "--input-id",
+                  "type": "string",
+                  "description": "New input ID beginning with in-. Keep it and the original arguments on retry.",
+                  "required": true
+                },
+                {
+                  "flag": "--action",
+                  "type": "string",
+                  "description": "Action ID in the current public observation",
+                  "required": true
+                },
+                {
+                  "flag": "--value",
+                  "type": "integer",
+                  "description": "Explicit integer in the range and unit of the selected action",
+                  "required": true
+                }
+              ],
+              "permissions": ["read", "control"],
+              "effect": "control"
+            },
+            {
+              "verb": "resolve",
+              "kind": "interface",
+              "usage": "everlight resolve interface <id>",
+              "identifier": "Execution ID from get interfaces on this connection",
+              "summary": "Reconcile an original receipt with delegated permission. Never submit a new order.",
+              "aliases": ["interfaces"],
+              "options": [
+                {
+                  "flag": "--ref",
+                  "type": "string",
+                  "description": "Original request reference returned by get interfaces",
+                  "required": true
+                }
+              ],
+              "permissions": ["read", "control"],
+              "effect": "control"
+            }
+          ],
+          "global": [
+            "--request-id",
+            "--json",
+            "--format",
+            "--timeout",
+            "--non-interactive",
+            "--read-only",
+            "--help"
+          ]
+        }
+      }
+    },
+    {
+      "stage": 0,
+      "line": "mcp list",
+      "reply": [
+        {
+          "name": "everlight.interface_list",
+          "description": "Start here. List visible ids, existing refs and permissions. Use interface_read next. Read-only connections can only list and read.",
+          "inputSchema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "annotations": { "readOnlyHint": true, "openWorldHint": false }
+        },
+        {
+          "name": "everlight.interface_read",
+          "description": "Read the current observation, action inputs, units, effects and basis. Alternatively pass ref for the original result or events for history, never both. Reading does not submit, settle or acknowledge.",
+          "inputSchema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A visible id returned by interface_list."
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "description": "An existing request reference in refs for this id."
+              },
+              "events": { "type": "boolean", "const": true }
+            },
+            "required": ["id"],
+            "additionalProperties": false,
+            "not": { "required": ["ref", "events"] }
+          },
+          "annotations": { "readOnlyHint": true, "openWorldHint": false }
+        },
+        {
+          "name": "everlight.interface_run",
+          "description": "Submit one new direct action when canSubmit is true. Reuse identical arguments for a retry. Check status for the outcome. For an existing order use interface_read with ref.",
+          "inputSchema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A visible id returned by interface_list."
+              },
+              "basis": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The observation basis from interface_read."
+              },
+              "inputId": {
+                "type": "string",
+                "pattern": "^in-.+",
+                "description": "New input id starting with in-, never an order ref."
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A key in the actions of the current observation."
+              },
+              "value": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "An explicit integer within the action input range, in its unit."
+              }
+            },
+            "required": ["id", "basis", "inputId", "action", "value"],
+            "additionalProperties": false
+          },
+          "annotations": { "readOnlyHint": false, "openWorldHint": false }
+        },
+        {
+          "name": "everlight.interface_resolve",
+          "description": "Explicitly reconcile an existing receipt only when canResolve is true. This may settle reserved cost. It never submits another order.",
+          "inputSchema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A visible id returned by interface_list."
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "description": "An existing request reference in refs for this id."
+              }
+            },
+            "required": ["id", "ref"],
+            "additionalProperties": false
+          },
+          "annotations": { "readOnlyHint": false, "openWorldHint": false }
+        }
+      ]
+    },
+    {
+      "stage": 0,
+      "line": "cli get interfaces",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-2",
+        "ok": true,
+        "value": [
+          {
+            "id": "scout-1",
+            "target": "Scout",
+            "canSubmit": true,
+            "canResolve": false,
+            "refs": []
+          },
+          {
+            "id": "shop-1",
+            "target": "Counter",
+            "canSubmit": true,
+            "canResolve": false,
+            "refs": ["R1"]
+          }
+        ]
+      }
+    },
+    {
+      "stage": 0,
+      "line": "cli inspect interface scout-1",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-3",
+        "ok": true,
+        "value": {
+          "id": "scout-1",
+          "basis": "basis-1",
+          "run": "threshold",
+          "generation": 1,
+          "target": "Scout",
+          "clock": "battle",
+          "commit": 0,
+          "timeUs": 0,
+          "subject": "Ada",
+          "revision": 1,
+          "values": { "hp": 799, "maxHp": 1000, "mana": 1, "potions": 2 },
+          "units": { "hp": "point", "maxHp": "point", "mana": "point", "potions": "bottle" },
+          "goal": "recover",
+          "version": 1,
+          "criterion": { "metric": "hpRatio", "minimum": 0.8, "unit": "ratio" },
+          "condition": false,
+          "actions": {
+            "potion": {
+              "version": 1,
+              "input": {
+                "kind": "integer",
+                "name": "quantity",
+                "min": 1,
+                "max": 1,
+                "unit": "bottle"
+              },
+              "effect": "물약 1병 소비, 체력 30포인트 회복",
+              "readiness": "ready"
+            },
+            "spell": {
+              "version": 1,
+              "input": { "kind": "integer", "name": "casts", "min": 1, "max": 1, "unit": "cast" },
+              "effect": "마나 1포인트 소비, 체력 40포인트 회복",
+              "readiness": "ready"
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": 0,
+      "line": "mcp everlight.interface_read {\"id\":\"shop-1\"}",
+      "reply": {
+        "ok": true,
+        "value": {
+          "id": "shop-1",
+          "basis": "basis-2",
+          "run": "Shop",
+          "generation": 4,
+          "target": "Counter",
+          "clock": "shop",
+          "commit": 1,
+          "timeUs": 20000,
+          "subject": "Ada",
+          "revision": 0,
+          "values": { "stock": 6, "cash": 12, "items": 2 },
+          "units": { "stock": "item", "cash": "coin", "items": "item" },
+          "goal": "stockUp",
+          "version": 1,
+          "criterion": { "metric": "items", "minimum": 2, "unit": "item" },
+          "condition": true,
+          "actions": {
+            "buy": {
+              "version": 1,
+              "input": {
+                "kind": "integer",
+                "name": "quantity",
+                "min": 1,
+                "max": 3,
+                "unit": "item"
+              },
+              "effect": "코인을 지불하고 지정한 수량만큼 물품 구매",
+              "readiness": "unchecked"
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": 0,
+      "line": "cli inspect interface shop-1 --ref R1",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-4",
+        "ok": true,
+        "value": {
+          "recordRevision": 2,
+          "intent": "I7",
+          "intentRevision": 3,
+          "action": "buy",
+          "value": 2,
+          "unit": "item",
+          "status": "pending",
+          "delivery": "unconfirmed",
+          "cost": { "unit": "coin", "limit": 8, "reserved": 8, "spent": null },
+          "requests": 1,
+          "requestLimit": 1,
+          "throughUs": 1000000,
+          "evaluation": { "goal": "met", "orders": "met", "cost": "pending", "verdict": "pending" },
+          "id": "shop-1",
+          "ref": "R1"
+        }
+      }
+    },
+    {
+      "stage": 0,
+      "line": "mcp everlight.interface_run {\"id\":\"scout-1\",\"basis\":\"basis-1\",\"inputId\":\"in-heal1\",\"action\":\"potion\",\"value\":1}",
+      "reply": {
+        "ok": true,
+        "value": {
+          "id": "scout-1",
+          "ref": "in-heal1",
+          "action": "potion",
+          "value": 1,
+          "unit": "bottle",
+          "recordRevision": 2,
+          "status": "applied",
+          "delivery": "delivered",
+          "commit": 1,
+          "atUs": 0
+        }
+      }
+    },
+    {
+      "stage": 0,
+      "line": "cli inspect interface scout-1",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-5",
+        "ok": true,
+        "value": {
+          "id": "scout-1",
+          "basis": "basis-3",
+          "run": "threshold",
+          "generation": 1,
+          "target": "Scout",
+          "clock": "battle",
+          "commit": 1,
+          "timeUs": 0,
+          "subject": "Ada",
+          "revision": 1,
+          "values": { "hp": 829, "maxHp": 1000, "mana": 1, "potions": 1 },
+          "units": { "hp": "point", "maxHp": "point", "mana": "point", "potions": "bottle" },
+          "goal": "recover",
+          "version": 1,
+          "criterion": { "metric": "hpRatio", "minimum": 0.8, "unit": "ratio" },
+          "condition": true,
+          "actions": {
+            "potion": {
+              "version": 1,
+              "input": {
+                "kind": "integer",
+                "name": "quantity",
+                "min": 1,
+                "max": 1,
+                "unit": "bottle"
+              },
+              "effect": "물약 1병 소비, 체력 30포인트 회복",
+              "readiness": "ready"
+            },
+            "spell": {
+              "version": 1,
+              "input": { "kind": "integer", "name": "casts", "min": 1, "max": 1, "unit": "cast" },
+              "effect": "마나 1포인트 소비, 체력 40포인트 회복",
+              "readiness": "ready"
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": 1,
+      "line": "mcp everlight.interface_list {}",
+      "reply": {
+        "ok": true,
+        "value": [
+          {
+            "id": "scout-1",
+            "target": "Scout",
+            "canSubmit": true,
+            "canResolve": false,
+            "refs": ["in-heal1"]
+          },
+          {
+            "id": "shop-1",
+            "target": "Counter",
+            "canSubmit": true,
+            "canResolve": false,
+            "refs": ["R1"]
+          }
+        ]
+      }
+    },
+    {
+      "stage": 1,
+      "line": "mcp everlight.interface_read {\"id\":\"shop-1\",\"ref\":\"R1\"}",
+      "reply": {
+        "ok": true,
+        "value": {
+          "recordRevision": 3,
+          "intent": "I7",
+          "intentRevision": 3,
+          "action": "buy",
+          "value": 2,
+          "unit": "item",
+          "status": "applied",
+          "delivery": "delivered",
+          "commit": 1,
+          "atUs": 0,
+          "cost": { "unit": "coin", "limit": 8, "reserved": 0, "spent": 8 },
+          "requests": 1,
+          "requestLimit": 1,
+          "throughUs": 1000000,
+          "evaluation": { "goal": "met", "orders": "met", "cost": "met", "verdict": "met" },
+          "id": "shop-1",
+          "ref": "R1"
+        }
+      }
+    },
+    {
+      "stage": 1,
+      "line": "cli inspect interface shop-1",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-6",
+        "ok": true,
+        "value": {
+          "id": "shop-1",
+          "basis": "basis-2",
+          "run": "Shop",
+          "generation": 4,
+          "target": "Counter",
+          "clock": "shop",
+          "commit": 1,
+          "timeUs": 20000,
+          "subject": "Ada",
+          "revision": 0,
+          "values": { "stock": 6, "cash": 12, "items": 2 },
+          "units": { "stock": "item", "cash": "coin", "items": "item" },
+          "goal": "stockUp",
+          "version": 1,
+          "criterion": { "metric": "items", "minimum": 2, "unit": "item" },
+          "condition": true,
+          "actions": {
+            "buy": {
+              "version": 1,
+              "input": {
+                "kind": "integer",
+                "name": "quantity",
+                "min": 1,
+                "max": 3,
+                "unit": "item"
+              },
+              "effect": "코인을 지불하고 지정한 수량만큼 물품 구매",
+              "readiness": "unchecked"
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": 1,
+      "line": "cli inspect interface shop-1 --events",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-7",
+        "ok": false,
+        "error": {
+          "kind": "rejection",
+          "code": "interface.denied",
+          "phase": "runtime",
+          "path": [],
+          "context": {}
+        }
+      }
+    },
+    {
+      "stage": 2,
+      "line": "cli get interfaces",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-8",
+        "ok": true,
+        "value": [
+          {
+            "id": "shop-2",
+            "target": "Counter",
+            "canSubmit": false,
+            "canResolve": false,
+            "refs": []
+          }
+        ]
+      }
+    },
+    {
+      "stage": 2,
+      "line": "mcp list",
+      "reply": [
+        {
+          "name": "everlight.interface_list",
+          "description": "Start here. List visible ids, existing refs and permissions. Use interface_read next. Read-only connections can only list and read.",
+          "inputSchema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "annotations": { "readOnlyHint": true, "openWorldHint": false }
+        },
+        {
+          "name": "everlight.interface_read",
+          "description": "Read the current observation, action inputs, units, effects and basis. Alternatively pass ref for the original result or events for history, never both. Reading does not submit, settle or acknowledge.",
+          "inputSchema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A visible id returned by interface_list."
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "description": "An existing request reference in refs for this id."
+              },
+              "events": { "type": "boolean", "const": true }
+            },
+            "required": ["id"],
+            "additionalProperties": false,
+            "not": { "required": ["ref", "events"] }
+          },
+          "annotations": { "readOnlyHint": true, "openWorldHint": false }
+        },
+        {
+          "name": "everlight.interface_run",
+          "description": "Submit one new direct action when canSubmit is true. Reuse identical arguments for a retry. Check status for the outcome. For an existing order use interface_read with ref.",
+          "inputSchema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A visible id returned by interface_list."
+              },
+              "basis": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The observation basis from interface_read."
+              },
+              "inputId": {
+                "type": "string",
+                "pattern": "^in-.+",
+                "description": "New input id starting with in-, never an order ref."
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A key in the actions of the current observation."
+              },
+              "value": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "An explicit integer within the action input range, in its unit."
+              }
+            },
+            "required": ["id", "basis", "inputId", "action", "value"],
+            "additionalProperties": false
+          },
+          "annotations": { "readOnlyHint": false, "openWorldHint": false }
+        },
+        {
+          "name": "everlight.interface_resolve",
+          "description": "Explicitly reconcile an existing receipt only when canResolve is true. This may settle reserved cost. It never submits another order.",
+          "inputSchema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A visible id returned by interface_list."
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "description": "An existing request reference in refs for this id."
+              }
+            },
+            "required": ["id", "ref"],
+            "additionalProperties": false
+          },
+          "annotations": { "readOnlyHint": false, "openWorldHint": false }
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "line": "mcp everlight.interface_read {\"id\":\"shop-2\"}",
+      "reply": {
+        "ok": true,
+        "value": {
+          "id": "shop-2",
+          "basis": "basis-4",
+          "run": "Shop",
+          "generation": 4,
+          "target": "Counter",
+          "clock": "shop",
+          "commit": 0,
+          "timeUs": 0,
+          "subject": "Bo",
+          "revision": 1,
+          "values": { "stock": 8 },
+          "units": { "stock": "item" },
+          "condition": null,
+          "actions": {}
+        }
+      }
+    },
+    {
+      "stage": 2,
+      "line": "cli run interface shop-2 --basis basis-4 --input-id in-observe1 --action buy --value 1",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-9",
+        "ok": false,
+        "error": {
+          "kind": "rejection",
+          "code": "interface.denied",
+          "phase": "runtime",
+          "path": [],
+          "context": {}
+        }
+      }
+    },
+    {
+      "stage": 2,
+      "line": "cli inspect interface shop-2",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-10",
+        "ok": true,
+        "value": {
+          "id": "shop-2",
+          "basis": "basis-4",
+          "run": "Shop",
+          "generation": 4,
+          "target": "Counter",
+          "clock": "shop",
+          "commit": 0,
+          "timeUs": 0,
+          "subject": "Bo",
+          "revision": 1,
+          "values": { "stock": 8 },
+          "units": { "stock": "item" },
+          "condition": null,
+          "actions": {}
+        }
+      }
+    },
+    {
+      "stage": 2,
+      "line": "cli get interfaces",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-11",
+        "ok": true,
+        "value": [
+          {
+            "id": "shop-2",
+            "target": "Counter",
+            "canSubmit": false,
+            "canResolve": false,
+            "refs": []
+          }
+        ]
+      }
+    },
+    {
+      "stage": 3,
+      "line": "mcp everlight.interface_list {}",
+      "reply": {
+        "ok": true,
+        "value": [
+          {
+            "id": "scout-2",
+            "target": "Scout",
+            "canSubmit": true,
+            "canResolve": false,
+            "refs": []
+          },
+          {
+            "id": "shop-3",
+            "target": "Counter",
+            "canSubmit": true,
+            "canResolve": false,
+            "refs": []
+          }
+        ]
+      }
+    },
+    {
+      "stage": 3,
+      "line": "cli inspect interface shop-3",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-12",
+        "ok": true,
+        "value": {
+          "id": "shop-3",
+          "basis": "basis-5",
+          "run": "Shop",
+          "generation": 4,
+          "target": "Counter",
+          "clock": "shop",
+          "commit": 1,
+          "timeUs": 0,
+          "subject": "Ada",
+          "revision": 0,
+          "values": { "stock": 8, "cash": 20, "items": 0 },
+          "units": { "stock": "item", "cash": "coin", "items": "item" },
+          "goal": "stockUp",
+          "version": 1,
+          "criterion": { "metric": "items", "minimum": 2, "unit": "item" },
+          "condition": false,
+          "actions": {
+            "buy": {
+              "version": 1,
+              "input": {
+                "kind": "integer",
+                "name": "quantity",
+                "min": 1,
+                "max": 3,
+                "unit": "item"
+              },
+              "effect": "코인을 지불하고 지정한 수량만큼 물품 구매",
+              "readiness": "unchecked"
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": 3,
+      "line": "cli run interface shop-3 --basis basis-5 --input-id in-buyer1 --action buy --value 1",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-13",
+        "ok": true,
+        "value": {
+          "id": "shop-3",
+          "ref": "in-buyer1",
+          "action": "buy",
+          "value": 1,
+          "unit": "item",
+          "recordRevision": 2,
+          "status": "rejected",
+          "delivery": "none",
+          "code": "supply.insufficient"
+        }
+      }
+    },
+    {
+      "stage": 3,
+      "line": "mcp everlight.interface_read {\"id\":\"shop-3\"}",
+      "reply": {
+        "ok": true,
+        "value": {
+          "id": "shop-3",
+          "basis": "basis-5",
+          "run": "Shop",
+          "generation": 4,
+          "target": "Counter",
+          "clock": "shop",
+          "commit": 1,
+          "timeUs": 0,
+          "subject": "Ada",
+          "revision": 0,
+          "values": { "stock": 8, "cash": 20, "items": 0 },
+          "units": { "stock": "item", "cash": "coin", "items": "item" },
+          "goal": "stockUp",
+          "version": 1,
+          "criterion": { "metric": "items", "minimum": 2, "unit": "item" },
+          "condition": false,
+          "actions": {
+            "buy": {
+              "version": 1,
+              "input": {
+                "kind": "integer",
+                "name": "quantity",
+                "min": 1,
+                "max": 3,
+                "unit": "item"
+              },
+              "effect": "코인을 지불하고 지정한 수량만큼 물품 구매",
+              "readiness": "unchecked"
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": 3,
+      "line": "mcp everlight.interface_list {}",
+      "reply": {
+        "ok": true,
+        "value": [
+          {
+            "id": "scout-2",
+            "target": "Scout",
+            "canSubmit": true,
+            "canResolve": false,
+            "refs": []
+          },
+          {
+            "id": "shop-3",
+            "target": "Counter",
+            "canSubmit": true,
+            "canResolve": false,
+            "refs": ["in-buyer1"]
+          }
+        ]
+      }
+    },
+    {
+      "stage": 3,
+      "line": "mcp everlight.interface_read {\"id\":\"shop-3\",\"ref\":\"in-buyer1\"}",
+      "reply": {
+        "ok": true,
+        "value": {
+          "id": "shop-3",
+          "ref": "in-buyer1",
+          "action": "buy",
+          "value": 1,
+          "unit": "item",
+          "recordRevision": 2,
+          "status": "rejected",
+          "delivery": "none",
+          "code": "supply.insufficient"
+        }
+      }
+    },
+    {
+      "stage": 4,
+      "line": "cli get interfaces",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-14",
+        "ok": true,
+        "value": [
+          {
+            "id": "scout-3",
+            "target": "Scout",
+            "canSubmit": true,
+            "canResolve": false,
+            "refs": []
+          },
+          {
+            "id": "shop-4",
+            "target": "Counter",
+            "canSubmit": true,
+            "canResolve": false,
+            "refs": ["R1"]
+          }
+        ]
+      }
+    },
+    {
+      "stage": 4,
+      "line": "cli inspect interface shop-4 --ref R1",
+      "reply": {
+        "protocolVersion": "1",
+        "requestId": "requestId-15",
+        "ok": true,
+        "value": {
+          "recordRevision": 2,
+          "intent": "I7",
+          "intentRevision": 3,
+          "action": "buy",
+          "value": 2,
+          "unit": "item",
+          "status": "rejected",
+          "delivery": "none",
+          "code": "network.actionRejected",
+          "cost": { "unit": "coin", "limit": 8, "reserved": 0, "spent": 0 },
+          "requests": 1,
+          "requestLimit": 1,
+          "throughUs": 1000000,
+          "evaluation": { "goal": "pending", "orders": "met", "cost": "met", "verdict": "pending" },
+          "id": "shop-4",
+          "ref": "R1"
+        }
+      }
+    },
+    {
+      "stage": 4,
+      "line": "mcp everlight.interface_read {\"id\":\"shop-4\"}",
+      "reply": {
+        "ok": true,
+        "value": {
+          "id": "shop-4",
+          "basis": "basis-6",
+          "run": "Shop",
+          "generation": 4,
+          "target": "Counter",
+          "clock": "shop",
+          "commit": 1,
+          "timeUs": 20000,
+          "subject": "Ada",
+          "revision": 0,
+          "values": { "stock": 0, "cash": 20, "items": 0 },
+          "units": { "stock": "item", "cash": "coin", "items": "item" },
+          "goal": "stockUp",
+          "version": 1,
+          "criterion": { "metric": "items", "minimum": 2, "unit": "item" },
+          "condition": false,
+          "actions": {
+            "buy": {
+              "version": 1,
+              "input": {
+                "kind": "integer",
+                "name": "quantity",
+                "min": 1,
+                "max": 3,
+                "unit": "item"
+              },
+              "effect": "코인을 지불하고 지정한 수량만큼 물품 구매",
+              "readiness": "unchecked"
+            }
+          }
+        }
+      }
+    },
+    {
+      "stage": 4,
+      "line": "mcp everlight.interface_read {\"id\":\"shop-4\",\"events\":true}",
+      "reply": {
+        "ok": false,
+        "error": {
+          "kind": "rejection",
+          "code": "interface.denied",
+          "phase": "runtime",
+          "path": [],
+          "context": {}
+        }
+      }
+    }
+  ],
+  "owners": [
+    {
+      "ledger": {
+        "status": "unknown",
+        "requests": 1,
+        "revision": 3,
+        "reserved": { "coin": 8 },
+        "spent": { "coin": 0 },
+        "request": "R1"
+      },
+      "outputs": [2],
+      "state": { "stock": 6, "cash": 12, "items": 2 },
+      "scout": { "hp": 829, "maxHp": 1000, "mana": 1, "potions": 1 }
+    },
+    {
+      "ledger": {
+        "status": "applied",
+        "requests": 1,
+        "revision": 3,
+        "reserved": { "coin": 0 },
+        "spent": { "coin": 8 },
+        "request": "R1"
+      },
+      "outputs": [2],
+      "state": { "stock": 6, "cash": 12, "items": 2 },
+      "scout": { "hp": 829, "maxHp": 1000, "mana": 1, "potions": 1 }
+    },
+    {
+      "ledger": {
+        "status": "proposed",
+        "requests": 0,
+        "revision": 3,
+        "reserved": { "coin": 0 },
+        "spent": { "coin": 0 }
+      },
+      "outputs": [],
+      "state": { "stock": 8, "cash": 20, "items": 0 },
+      "scout": { "hp": 799, "maxHp": 1000, "mana": 1, "potions": 2 }
+    },
+    {
+      "ledger": {
+        "status": "proposed",
+        "requests": 0,
+        "revision": 3,
+        "reserved": { "coin": 0 },
+        "spent": { "coin": 0 }
+      },
+      "outputs": [],
+      "state": { "stock": 8, "cash": 20, "items": 0 },
+      "scout": { "hp": 799, "maxHp": 1000, "mana": 1, "potions": 2 }
+    },
+    {
+      "ledger": {
+        "status": "rejected",
+        "requests": 1,
+        "revision": 3,
+        "reserved": { "coin": 0 },
+        "spent": { "coin": 0 },
+        "request": "R1"
+      },
+      "outputs": [],
+      "state": { "stock": 0, "cash": 20, "items": 0 },
+      "scout": { "hp": 799, "maxHp": 1000, "mana": 1, "potions": 2 }
+    }
+  ]
+}
