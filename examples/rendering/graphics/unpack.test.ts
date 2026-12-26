@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { route } from './route'
+import { checkWindow, visibility } from './visibility'
 import { unpack, verifyArchive, type Archive } from './unpack'
 
 test('the compact timeline keeps repeated work, zero spans and absent results distinct', () => {
@@ -24,7 +25,12 @@ test('the archived image, independent depth and GPU timings must reproduce their
   const record: Archive = JSON.parse(gunzipSync(readFileSync(path)).toString())
   const data = record.capture.data
   assert.equal(data.kind, 'capture')
-  assert.deepEqual(verifyArchive(record, record), {
+  const { surfaces, detail, ...counts } = verifyArchive(record, record)
+  assert.equal(surfaces.bed.count, 26408)
+  assert.equal(surfaces.raised.count, 938)
+  assert.ok(surfaces.raised.maxHeightMm < 0.05)
+  assert.deepEqual(detail, [60, 120, 60])
+  assert.deepEqual(counts, {
     samples: 33405,
     contacts: 27346,
     pixels: 240,
@@ -41,4 +47,19 @@ test('the archived image, independent depth and GPU timings must reproduce their
   row.values.layers[0] = layer
   record.runs[0].data.measures[route.warm].timing.passes = []
   assert.throws(() => verifyArchive(record, record), /Missing pass times/)
+})
+
+test('a valid level bed cannot hide a lost displacement or a stale window', () => {
+  const coverage = visibility()
+  const row = { seq: 120, center: -1, revision: 121, patches: 142 }
+  checkWindow(row)
+  assert.throws(() => checkWindow({ ...row, center: 0 }), /window/)
+  assert.throws(() => checkWindow({ ...row, revision: 1 }), /window/)
+  assert.throws(() => checkWindow({ ...row, patches: 0 }), /window/)
+  coverage.frame(row.seq, [[4, 'bed', 0.01, 0.4]], [0.01])
+  assert.equal(coverage.surfaces.bed.maxHeightMm, 0)
+  assert.deepEqual(coverage.detail, [0, 0, 0])
+  coverage.frame(row.seq + 1, [[4, 'raised', 0.01, 0.4]], [0.01])
+  assert.deepEqual(coverage.detail, [0, 1, 0])
+  assert.equal(coverage.surfaces.raised.maxHeightMm, 62.5)
 })

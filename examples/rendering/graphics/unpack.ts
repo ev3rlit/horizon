@@ -1,9 +1,10 @@
 /** Reopen the compact 04 measurements without the machine-local browser cache. */
 import { isDeepStrictEqual } from 'node:util'
 import { revisionFor } from './builds'
+import { checkWindow, visibility } from './visibility'
 import { depths, select } from './masks'
 import { distances } from './read'
-import type { Api, Height, Mode } from './route'
+import { route, type Api, type Height, type Mode } from './route'
 import type { Result } from './series'
 import { cost, quality, type Cost } from './stats'
 import { aggregate, review, reviewCapture } from './trials'
@@ -49,6 +50,7 @@ function expand(labels: string[], { data, ...run }: Compact): Result {
     timing: { ...timing, passes: unpack(labels, timing.passes) },
   }))
   // Only the redundant, per-pass histograms were omitted when archiving.
+  for (const row of measures) checkWindow(row)
   const summary = { ...data.summary, passTimes: cost(measures).passTimes }
   return { ...run, data: { ...data, measures, summary } }
 }
@@ -72,13 +74,17 @@ export function verifyArchive(record: Archive, reference: Archive, masks = selec
     throw Error('Luminance differs')
   let samples = 0,
     contacts = 0
+  const { surfaces, detail, frame } = visibility()
   for (const row of data.pixels) {
     const points = depths(height, mode, row.seq)
     if (!isDeepStrictEqual(distances(row.values, points), row.depth))
       throw Error('Depth differs at ' + row.seq)
+    frame(row.seq, points, row.values.layers)
     samples += points.length
     contacts += row.depth.contacts
   }
+  if (!isDeepStrictEqual(detail, [route.still, route.moving, route.still]))
+    throw Error('Missing displaced contact in the drive')
   const revision = revisionFor(version)
   if (
     (capture.build && capture.build.revision !== revision) ||
@@ -100,5 +106,5 @@ export function verifyArchive(record: Archive, reference: Archive, masks = selec
     const measured = review(record, capture, trials, qualified)
     if (!isDeepStrictEqual(measured, summary)) throw Error('Trial aggregate differs')
   }
-  return { samples, contacts, pixels: data.pixels.length, valid: summary?.valid ?? 0 }
+  return { surfaces, detail, samples, contacts, pixels: data.pixels.length, valid: summary?.valid ?? 0 }
 }
