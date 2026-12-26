@@ -22,6 +22,7 @@ export function competingPids(
     if (!args || Number(pid) === process.pid) return []
     const headless = /(?:chrom(e|ium)|headless[_ -]shell).*--headless/i.test(args)
     const recordingOnly =
+      /graphics\/run\.ts\s+(?:compare|cross|freeze)(?:\s|$)/.test(args) ||
       /execution\/measure\/(?:dependencies\.ts(?:\s|$)|run\.ts\s+(?:record|cells|mock)(?:\s|$))/.test(
         args,
       )

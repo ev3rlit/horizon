@@ -15,11 +15,11 @@ async function main() {
   if (step === 'freeze') return freeze()
   if (api !== 'webgpu' && api !== 'webgl2') throw Error('Expected webgpu or webgl2')
   if (driver.name !== 'default' && api !== 'webgl2') throw Error('Expected WebGL 2 for this profile')
-  if (step === 'compare') {
+  if (step === 'compare' || step === 'cross') {
     const h = heights.find((value) => String(value) === height)
     const m = modes.find((value) => value === mode)
     if (!h || !m || !/^\w+$/.test(version)) throw Error('Specify a size, mode and build')
-    return console.log(compare(api, h, m, version))
+    return console.log(compare(api, h, m, version, step === 'cross'))
   }
   mkdirSync(folder, { recursive: true })
   try {

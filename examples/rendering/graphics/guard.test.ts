@@ -29,9 +29,12 @@ test('competing owners and renderers start zero browsers and keep the shared loc
         '101 node examples/rendering/execution/measure/dependencies.ts --trace',
         '102 node examples/rendering/execution/measure/run.ts gpu day',
         '103 node examples/rendering/execution/measure/capture-v3.mjs',
+        '104 node examples/rendering/graphics/run.ts compare webgpu 720 taa',
+        '105 node examples/rendering/graphics/run.ts cross webgl2 720 native',
+        '106 node examples/rendering/graphics/run.ts capture webgpu 720',
       ].join('\n'),
     ),
-    [102, 103],
+    [102, 103, 106],
   )
   await assert.rejects(
     exclusive(start, path, () => [4]),

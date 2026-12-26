@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { digest, load } from './freeze'
+import { digest, load, folder } from './freeze'
 import { compareRgb } from './rgb'
 import { file, readCapture } from './series'
 import { settings, type Api, type Height, type Mode } from './route'
@@ -14,20 +14,27 @@ function rgb(path: string, seq: number, expected: string) {
 
 /** A baseline mode comparison is diagnostic. A changed build is compared to the same
  * mode and must preserve the light publication history and the linear metrics too. */
-export function compare(api: Api, height: Height, mode: Mode, version: string) {
+export function compare(api: Api, height: Height, mode: Mode, version: string, cross = false) {
+  if (cross && api !== 'webgl2') throw Error('Use the WebGL 2 profile to compare against WebGPU')
   const { input, frames } = load(height)
   const { width } = settings(height, mode)
-  const refMode = version === 'baseline' ? 'native' : mode
-  const a = readCapture(api, height, refMode, input),
+  const refMode = !cross && version === 'baseline' ? 'native' : mode
+  const refApi = cross ? 'webgpu' : api,
+    refVersion = cross ? version : 'baseline'
+  const a = readCapture(refApi, height, refMode, input, refVersion, cross ? folder : undefined),
     b = readCapture(api, height, mode, input, version)
-  const base = file(api, height, refMode, 'capture'),
+  const base = file(refApi, height, refMode, 'capture', refVersion, cross ? folder : undefined),
     candidate = file(api, height, mode, 'capture', version)
-  if (a.browser !== b.browser || JSON.stringify(a.gpu.adapter) !== JSON.stringify(b.gpu.adapter))
+  if (
+    a.browser !== b.browser ||
+    (!cross && JSON.stringify(a.gpu.adapter) !== JSON.stringify(b.gpu.adapter))
+  )
     throw Error('Cannot compare across browsers or devices')
   if (a.data.pixels.length !== frames.length || b.data.pixels.length !== frames.length)
     throw Error('Nonmatching capture lengths')
   const table = compareRgb(width, height)
   let same = 0
+  let first
   for (const [i, mask] of frames.entries()) {
     const before = a.data.pixels[i],
       after = b.data.pixels[i]
@@ -35,8 +42,22 @@ export function compare(api: Api, height: Height, mode: Mode, version: string) {
     if (before.digest === after.digest) {
       same++
       table.frame(mask, null)
-    } else
-      table.frame(mask, [rgb(base, mask.seq, before.digest), rgb(candidate, mask.seq, after.digest)])
+    } else {
+      const left = rgb(base, mask.seq, before.digest),
+        right = rgb(candidate, mask.seq, after.digest)
+      if (!first) {
+        const k = left.findIndex((v, j) => v !== right[j])
+        first = {
+          seq: mask.seq,
+          x: Math.floor(k / 3) % width,
+          y: Math.floor(k / (3 * width)),
+          channel: 'rgb'[k % 3],
+          before: left[k],
+          after: right[k],
+        }
+      }
+      table.frame(mask, [left, right])
+    }
   }
   const result = table.finish()
   const light = a.data.light === b.data.light
@@ -49,6 +70,9 @@ export function compare(api: Api, height: Height, mode: Mode, version: string) {
     mode,
     version,
     refMode,
+    refApi,
+    refVersion,
+    first: first ?? null,
     reference: a.id,
     comparison: b.id,
     same,
@@ -56,8 +80,11 @@ export function compare(api: Api, height: Height, mode: Mode, version: string) {
     stable,
     reveal,
     result,
-    pass: version === 'baseline' ? null : result.pass && light && stable && reveal,
+    pass: cross || version === 'baseline' ? null : result.pass && light && stable && reveal,
   }
-  writeFileSync(candidate + '.diff.json', JSON.stringify(summary, null, 2) + '\n')
+  writeFileSync(
+    candidate + (cross ? '.cross.json' : '.diff.json'),
+    JSON.stringify(summary, null, 2) + '\n',
+  )
   return summary
 }

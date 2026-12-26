@@ -12,8 +12,14 @@ import { distances } from './read'
 import { cost, quality, type Capture, type Cost } from './stats'
 import { heights, modes, route, settings, type Height, type Mode, type Api } from './route'
 
-export const file = (api: Api, height: Height, mode: Mode, name: string, version = 'baseline') =>
-  join(driver.path, version, api, String(height), mode, name + '.json')
+export const file = (
+  api: Api,
+  height: Height,
+  mode: Mode,
+  name: string,
+  version = 'baseline',
+  root = driver.path,
+) => join(root, version, api, String(height), mode, name + '.json')
 
 type Input = ReturnType<typeof load>
 type Job = { api: Api; height: Height; mode: Mode; name: string; version: string }
@@ -96,19 +102,21 @@ export function readCapture(
   mode: Mode,
   input: string,
   version = 'baseline',
+  root = driver.path,
 ): {
   data: { pixels: PixelRow[]; pass: boolean; light: string; metrics: ReturnType<typeof quality> }
   browser: string
   gpu: Result['gpu']
   id: string
 } {
-  const result = JSON.parse(readFileSync(file(api, height, mode, 'capture', version), 'utf8'))
+  const result = JSON.parse(readFileSync(file(api, height, mode, 'capture', version, root), 'utf8'))
   if (
     result.input !== input ||
     result.api !== api ||
     result.height !== height ||
     result.data.mode !== mode ||
     result.data.kind !== 'capture' ||
+    result.data.version !== version ||
     !result.data.pass
   )
     throw Error('Invalid reference ' + [api, height, mode])
