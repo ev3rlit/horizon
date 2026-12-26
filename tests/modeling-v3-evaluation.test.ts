@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { languageTools } from '../packages/engine/src/language/index.js'
 import {
   openModelSource,
   workshopV3,
@@ -63,4 +64,25 @@ test('asset lookup is host-owned and diagnostics identify the source reference',
   const e = problem(openModelSource(doc, workshopV3))
   assert.equal(e.code, 'model.missingAsset')
   assert.deepEqual(e.path, ['program', 'compose', 0, 'options', 'asset'])
+})
+
+test('model source diagnostics use the same built-in version and source paths as document review', () => {
+  const tools = languageTools()
+  function diagnose(document: unknown) {
+    return tools.diagnostics({
+      name: 'fruit.model.json',
+      format: 'json',
+      text: JSON.stringify(document),
+    })
+  }
+  assert.deepEqual(diagnose(source), [])
+  assert.deepEqual(diagnose({ ...source, library: 'workshop@99' })[0].path, ['library'])
+  const missing = {
+    ...source,
+    program: {
+      version: 1,
+      compose: [{ use: 'part.asset@1', options: { id: 'placed', asset: 'plate', version: '1' } }],
+    },
+  }
+  assert.deepEqual(diagnose(missing)[0].path, ['program', 'compose', 0, 'options', 'asset'])
 })

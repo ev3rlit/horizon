@@ -21,8 +21,7 @@ import { asIssue, attempt, err, issue, ok, type SourcePath, type Result } from '
 import { reviewer, type DeclarationText } from '../review.js'
 import { worldSchema } from '../world.js'
 import { compileModel } from '../modeling/compile.js'
-import { openModelSource } from '../modeling/evaluate.js'
-import { checked, modelSourceSchema } from '../modeling/source.js'
+import { modelSourceSchema } from '../modeling/source.js'
 import { modelSchema } from '../modeling/schema.js'
 import { networkSchema } from '../network/schema.js'
 import { roomSchema } from '../network/room-state.js'
@@ -63,7 +62,6 @@ export type Definition = { path: SourcePath; start: number; end: number }
 // Validate references, ordering and units without playing a single frame.
 const staticChecks = new Map<z.ZodType, (input: unknown) => unknown>([
   [modelSchema, compileModel],
-  [modelSourceSchema, (input) => checked(openModelSource(input))],
   [clockSchema, compileClock],
   [controllerSchema, compileController],
   [audioGraphSchema, compileAudioGraph],
@@ -71,6 +69,7 @@ const staticChecks = new Map<z.ZodType, (input: unknown) => unknown>([
   [inspectorSchema, compileInspector],
 ])
 const linked = new Set<z.ZodType>([
+  modelSourceSchema,
   worldSchema,
   musicSchema,
   soundtrackSchema,
