@@ -46,6 +46,7 @@ const edits: Comparison[] = []
 const motion: { api: string; subject: string; distinctImages: number; orbit: boolean; move: boolean }[] =
   []
 const pictures = new Map<string, { camera: z.infer<typeof camera>; rgb: Uint8Array }>()
+let reference: { build: string; browser: string } | undefined
 
 function load(api: (typeof apis)[number]) {
   const report = z
@@ -53,9 +54,30 @@ function load(api: (typeof apis)[number]) {
       api: z.literal(api),
       stage: z.literal(stage),
       status: z.literal('complete'),
+      build: z.string().min(1),
+      browser: z.string().min(1),
+      resources: z
+        .array(
+          z.object({
+            subject: z.string(),
+            allocated: z.number().int().positive(),
+            released: z.number().int().positive(),
+            remaining: z.literal(0),
+            shared: z.array(z.string()),
+          }),
+        )
+        .length(subjects[stage].length),
       frames: z.array(frame).length(subjects[stage].length * poses.length),
     })
     .parse(JSON.parse(readFileSync(join(root, api, 'report.json'), 'utf8')))
+  const environment = { build: report.build, browser: report.browser }
+  reference ??= environment
+  assert.deepEqual(environment, reference, 'Different capture builds or browsers')
+  assert.deepEqual(new Set(report.resources.map((r) => r.subject)), new Set(subjects[stage]))
+  for (const audit of report.resources) {
+    assert.deepEqual(audit.shared.toSorted(), ['scene.indices', 'scene.vertices'])
+    assert.equal(audit.allocated, audit.released, api + ' ' + audit.subject)
+  }
   for (const shot of report.frames) {
     assert.ok(subjects[stage].includes(shot.subject), 'Unexpected subject ' + shot.subject)
     assert.equal(shot.image, shot.subject + '-' + shot.pose + '.png')

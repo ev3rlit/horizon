@@ -17,22 +17,52 @@ import {
 } from '../../packages/rendering/src/host'
 import { feature, pass, read, render, wgsl, write } from '../../packages/rendering/src/index'
 import { p0Inputs } from './verify-inputs'
+import {
+  combineAssembly,
+  materializeModel,
+  openModelSession,
+} from '../../packages/engine/src/modeling/index'
+import { EngineFault, type Result } from '../../packages/engine/src/result'
+import { armorSource } from './armor'
+import { industrialCrate } from './crate'
+import { engineShapes, engineSource } from './engine'
 
 export const size = [1280, 720] as const
 export const poses = ['still', 'orbit', 'move'] as const
-export const subjects = { p0: ['box', 'gltf', 'glb', 'transform'] } as const
+export const subjects = {
+  p0: ['box', 'gltf', 'glb', 'transform'],
+  p1: ['armor8', 'armor', 'uv', 'crate', 'engineBefore', 'engine'],
+} as const
 export type Subject = (typeof subjects)[keyof typeof subjects][number]
 export type Pose = (typeof poses)[number]
 
 export function cameraFor(subject: Subject, pose: Pose): Camera {
-  const target: Vec3 = [0, 0, 0]
-  const offset: Vec3 = pose === 'still' ? [13, 16, 32] : [-10, 20, 32]
-  const shift = pose === 'move' ? 1.05 : 0
+  const engine = subject === 'engine' || subject === 'engineBefore'
+  const crate = subject === 'crate'
+  const panels = subject === 'armor' || subject === 'armor8' || subject === 'uv'
+  const target: Vec3 = engine
+    ? [0.58, 1.7, -0.47]
+    : crate
+      ? [0, -3.05, 0.2]
+      : panels
+        ? [0, -0.35, 0]
+        : [0, 0, 0]
+  const still = pose === 'still'
+  let offset: Vec3 = still ? [13, 16, 32] : [-10, 20, 32]
+  let fov = subject === 'transform' ? 0.53 : 0.46
+  if (engine) {
+    offset = still ? [2.4, 4.5, 4.3] : [-2.6, 3, 5]
+    fov = 0.61
+  } else if (crate) {
+    offset = still ? [12, 20, 32] : [-1.3, 36, 16]
+    fov = 0.49
+  } else if (panels) fov = 0.415
+  const shift = pose === 'move' ? (engine ? 0.25 : 1.05) : 0
   const position: Vec3 = [target[0] + offset[0] + shift, target[1] + offset[1], target[2] + offset[2]]
   return {
     position,
     rotation: lookAt(offset, [0, 0, 0]),
-    fov: subject === 'transform' ? 0.53 : 0.46,
+    fov,
     near: 0.1,
     aperture: 8,
     shutter: 1 / 125,
@@ -60,7 +90,56 @@ function withGrid(world: RenderWorld): RenderWorld {
   }
 }
 
+function value<T>(result: Result<T>): T {
+  if (!result.ok) throw new EngineFault(result.error)
+  return result.value
+}
+
+function panels(wide: boolean) {
+  const session = value(openModelSession(armorSource('edited', 8)))
+  try {
+    const result = wide
+      ? value(
+          session.edit({
+            document: 'armor',
+            revision: session.read().plan.revision,
+            call: 'plate',
+            field: 'width',
+            value: 10,
+          }),
+        )
+      : session.read()
+    return value(materializeModel(result.parts, result.plan.revision))
+  } finally {
+    session.dispose()
+  }
+}
+
 export async function worldFor(subject: Subject) {
+  if (subject === 'engine' || subject === 'engineBefore') {
+    const edited = subject === 'engine'
+    const source = engineSource(edited ? { tallBolt: 'bolt3' } : {})
+    const { parts } = value(combineAssembly(source, engineShapes()))
+    return modelWorld(value(materializeModel(parts, edited ? 2 : 1)), { id: subject })
+  }
+  if (subject === 'uv') return withGrid(modelWorld(panels(true), { id: subject }))
+  if (subject === 'armor' || subject === 'armor8' || subject === 'crate') {
+    const plates =
+      subject === 'crate' ? value(materializeModel(industrialCrate(10), 1)) : panels(subject === 'armor')
+    // Inspection colors distinguish the edited part, shared prototype and stock.
+    return modelWorld(plates, {
+      id: subject,
+      paint: ({ part }) => ({
+        program: 'standard',
+        baseColor:
+          part === 'port'
+            ? [0.78, 0.268, 0.059, 1]
+            : part === 'starboard'
+              ? [0.28, 0.41, 0.54, 1]
+              : [0.07, 0.13, 0.21, 1],
+      }),
+    })
+  }
   const artifact = (await p0Inputs())[subject]
   return withGrid(
     modelWorld(artifact, {
