@@ -2,13 +2,16 @@
 // the shop. The timed path uses a single compiled engine and no source hooks.
 import assert from 'node:assert/strict'
 import { arch, cpus, release } from 'node:os'
-import { performance } from 'node:perf_hooks'
+import { performance, PerformanceObserver } from 'node:perf_hooks'
+import { setImmediate } from 'node:timers/promises'
 import { seed, hz } from './fixture.mjs'
-import { cases, inputs, reference, verify, start, steps, poll } from './trace.mjs'
+import { cases as allCases, inputs, reference, verify, start, steps, poll } from './trace.mjs'
 import { checkBoundaries } from './boundaries.mjs'
 
 const mode = process.argv[2] ?? '--measure'
-assert.ok(['--check', '--short', '--measure'].includes(mode))
+assert.ok(['--check', '--short', '--measure', '--only', '--observe-gc'].includes(mode))
+const cases = mode === '--only' ? allCases.filter((spec) => spec.id === process.argv[3]) : allCases
+assert.ok(cases.length, 'Specify one case: ' + allCases.map((spec) => spec.id).join(', '))
 const [warmup, repeats] = mode === '--check' ? [0, 0] : mode === '--short' ? [3, 7] : [6, 31]
 const info = {
   node: process.version,
@@ -23,17 +26,28 @@ const info = {
   inputs,
   warmup,
   repeats,
+  ...(mode === '--only' && { isolated: cases[0].id }),
 }
 const control = reference()
 const results = {}
 for (const spec of cases) results[spec.id] = { ...spec, ...verify(spec, control), samples: [] }
 const checks = checkBoundaries()
 
+// Diagnostic runs only. This observer never forces GC or subtracts pauses
+// from the samples. It can change timing, so report its runs separately.
+const entries = []
+const ranges = []
+const observer =
+  mode === '--observe-gc'
+    ? new PerformanceObserver((list) => entries.push(...list.getEntries()))
+    : undefined
+observer?.observe({ entryTypes: ['gc'] })
+
 // One wall-clock sample covers a complete fixed replay. The nested timer
 // measures groups of polls, never an individual one. JSON, client rendering,
 // registration, snapshots and assertions are excluded. Only 'local' applies
 // packets to the client replica during the timed section.
-function trial(spec) {
+function trial(spec, round) {
   const run = start(spec)
   try {
     let readMs = 0,
@@ -50,7 +64,9 @@ function trial(spec) {
       }
       run.advance()
     }
-    const elapsed = performance.now() - started
+    const end = performance.now()
+    const elapsed = end - started
+    if (observer && round >= 0) ranges.push({ id: spec.id, round, started, end })
     assert.deepEqual(run.snapshot(), control.checkpoints[steps])
     assert.deepEqual(run.outputs, control.outputs)
     const rows = spec.polls ? (spec.full ? steps * spec.polls : 1 + inputs.length) : 0
@@ -82,12 +98,28 @@ for (let round = -warmup; round < repeats; round++) {
   if (round % 2) ordered.reverse()
   for (const spec of ordered) {
     try {
-      const sample = trial(spec)
+      const sample = trial(spec, round)
       if (round >= 0) results[spec.id].samples.push(sample)
     } catch (error) {
       error.message = spec.id + ' round ' + round + ' ' + error.message
       throw error
     }
+  }
+}
+
+if (observer) {
+  await setImmediate()
+  await setImmediate()
+  entries.push(...observer.takeRecords())
+  observer.disconnect()
+  assert.ok(entries.length, 'No GC events observed')
+  for (const { id, round, started, end } of ranges) {
+    let overlap = 0
+    for (const { startTime, duration } of entries)
+      overlap += Math.max(0, Math.min(end, startTime + duration) - Math.max(started, startTime))
+    const row = results[id]
+    row.gcOverlapNs ??= []
+    row.gcOverlapNs[round] = Math.round(overlap * 1e6)
   }
 }
 
