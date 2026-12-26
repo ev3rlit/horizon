@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { checkTree } from '../declarations.js'
 import { id } from '../identifier.js'
 import { asIssue, err, issue, ok, type Result } from '../result.js'
+import { readCommand } from './commands.js'
 import { reserveRoom, type Reservation } from './reservation.js'
 import type { ServerRoom } from './server-room.js'
 import type {
@@ -96,6 +97,20 @@ type Slot = {
 }
 const fail = (key: string) => err(issue('hosting.' + key, { kind: 'rejection' }))
 const sizeOf = (value: unknown) => Buffer.byteLength(JSON.stringify(value))
+// A lookup wraps the exact original order in another authenticated header.
+// Reserve at most one extra envelope. Neither the original payload nor any
+// unvalidated fields may consume that allowance. Routing counters can grow
+// after reconnect or reassignment, so use their minimum widths for the order.
+function fitsLookup({ address, op }: Work, limit: number) {
+  if (op.kind !== 'exchange' || op.input?.kind !== 'lookup') return false
+  const original: Work = {
+    address: { ...address, worker: 0, generation: 1, ownerTerm: 1 },
+    request: 1,
+    atUs: 0,
+    op: { ...op, input: op.input.request },
+  }
+  return sizeOf(original) <= limit && readCommand(op.input).kind === 'lookup'
+}
 function sameOwner(a: WorkerAddress, b: WorkerAddress) {
   return (
     a.roomId === b.roomId &&
@@ -227,35 +242,46 @@ export function roomWorkers(options: RoomWorkerOptions): RoomWorkers {
     return lane
   }
 
+  function canSend(slot: Slot, op: Operation) {
+    return owned(slot) && !slot.closing && (!closing || op.kind === 'close')
+  }
   async function send<T>(slot: Slot, operation: Operation): Promise<Result<T>> {
-    if (!owned(slot) || slot.closing || (closing && operation.kind !== 'close')) return fail('stale')
+    if (!canSend(slot, operation)) return fail('stale')
+    let op: Operation, atUs: number
     try {
       checkTree(operation)
+      op = structuredClone(operation)
+      atUs = op.kind === 'close' ? 0 : nowUs()
     } catch {
       return fail('invalid')
     }
+    // Reading the host clock can synchronously stop a lane, close the room
+    // or enqueue another job. Admit against the resulting state.
+    if (!canSend(slot, op)) return fail('stale')
+    if (!Number.isSafeInteger(atUs) || atUs < 0) return fail('time')
     const count = slot.queue.length + Number(!!slot.active)
     const privileged =
-      operation.kind === 'control' ||
-      operation.kind === 'detach' ||
-      operation.kind === 'revoke' ||
-      (operation.kind === 'exchange' && operation.input?.kind === 'lookup')
+      op.kind === 'control' ||
+      op.kind === 'detach' ||
+      op.kind === 'revoke' ||
+      (op.kind === 'exchange' && op.input?.kind === 'lookup')
     // One additional queue for host operations and lookup. Close is unique
     // and has its own slot, even if the control queue is full.
-    if (operation.kind !== 'close' && count >= limits.requestsPerRoom * (privileged ? 2 : 1))
-      return capacity()
-    let work: Work, bytes: number
+    if (op.kind !== 'close' && count >= limits.requestsPerRoom * (privileged ? 2 : 1)) return capacity()
+    const work: Work = { address: slot.address, request: slot.next + 1, atUs, op }
+    let bytes: number
     try {
-      const op = structuredClone(operation)
-      const atUs = op.kind === 'close' ? 0 : nowUs()
-      if (!Number.isSafeInteger(atUs) || atUs < 0) return fail('time')
-      work = { address: slot.address, request: slot.next + 1, atUs, op }
       bytes = sizeOf(work)
+      if (
+        op.kind !== 'close' &&
+        bytes > limits.bytesPerSeat &&
+        (bytes > limits.bytesPerSeat * 2 || !fitsLookup(work, limits.bytesPerSeat))
+      )
+        return capacity()
     } catch {
       return fail('invalid')
     }
-    if (bytes > limits.bytesPerSeat && operation.kind !== 'close') return capacity()
-    const seat = 'seat' in operation && !privileged ? operation.seat : undefined
+    const seat = 'seat' in op && !privileged ? op.seat : undefined
     if (seat !== undefined) {
       const used = slot.seats.get(seat) ?? { requests: 0, bytes: 0 }
       if (used.requests >= limits.requestsPerSeat || used.bytes + bytes > limits.bytesPerSeat)
