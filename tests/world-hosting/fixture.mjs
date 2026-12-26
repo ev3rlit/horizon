@@ -26,17 +26,27 @@ export const policy = network(
     when(event('draw'), withValue('n', randomInteger(1, 1_000_000), set('ticket', local('n')))),
   ),
 )
-const project = {
-  version: 1,
-  definitions: [{ id: 'Store', game: policy.game, clock: { source: 'manual', hz } }],
-}
 export function take(result) {
   if (!result.ok) throw new Error(result.error.code)
   return result.value
 }
 
 // Only declarations cross the source/build boundary, never a plan or a session.
-export function compileShop({ hosting, random, runtime, world }) {
+export function compileShop(
+  { hosting, random, runtime, world },
+  { sale = policy, rate = hz, capacity, history } = {},
+) {
+  const project = {
+    version: 1,
+    definitions: [
+      {
+        id: 'Store',
+        game: sale.game,
+        clock: { source: 'manual', hz: rate },
+        ...(capacity === undefined ? {} : { capacity }),
+      },
+    ],
+  }
   const parts = hosting.roomFragment('store', {
     version: 1,
     rooms: [
@@ -47,11 +57,12 @@ export function compileShop({ hosting, random, runtime, world }) {
         driver: { kind: 'manual', source: 'manual' },
         publish: { replication: 'counter', after: 'step' },
         recovery: 'volatile',
+        ...(history === undefined ? {} : { commands: { version: 2, boundary: 'beforeStep', history } }),
       },
     ],
   })
 
-  const plan = take(hosting.compileHosting(parts, project, { counter: policy }))
+  const plan = take(hosting.compileHosting(parts, project, { counter: sale }))
   const declaration = runtime.compile(
     runtime.from(project, world.instance('store', 'Store', random.seed(seed))),
   )
