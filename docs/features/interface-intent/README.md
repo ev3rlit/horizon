@@ -6,7 +6,9 @@
 
 [실제 도구 사용 기록](../../measurements/interface-intent/p2-03/player.json) · [16회 조회와 공개 값 구성 4회](../../measurements/interface-intent/p2-03/repeat.json)
 
-**[P2 04A 기준 측정](progress.ko.md#p2-04a-기준-측정-결과)**에서 8,000건을 조회해 공개 값을 2,000회 구성했다. 초과 구성은 0건이다. 16건을 한 표본으로 잰 p95 중앙값은 3,149.7825ms였다. [다음 작업 P2 04B Persistent](prompt.ko.md#p2-04b-persistent)에서 [원자료와 기능](progress.ko.md#p2-04a-실행과-재개)을 확인하면 변경 없이 끝낼 수 있다.
+**[P2 04A 기준 측정](progress.ko.md#p2-04a-기준-측정-결과)**에서 8,000건을 조회해 공개 값을 2,000회 구성했다. 초과 구성은 0건이다. 16건을 한 표본으로 잰 p95 중앙값은 3,149.7825ms였다.
+
+**[P2 04B 재검증 통과](progress.ko.md#p2-04b-재검증-결과)**. 기능과 성능 상한을 확인해 변경안 0개로 종료했다. [다음 작업 P2 05 Ultra](prompt.ko.md#p2-05-ultra)에서 [검증 근거](progress.ko.md#p2-05-ultra-인계)를 독립적으로 대조한다.
 
 ## 같은 실행에서 직접 확인하기
 

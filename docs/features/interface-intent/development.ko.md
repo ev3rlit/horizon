@@ -1,8 +1,8 @@
 # Interface & Intent 단계별 개발 계획
 
-[P2 04B Persistent 프롬프트](prompt.ko.md#p2-04b-persistent) · [P2 04A 기준 측정](progress.ko.md#p2-04a-기준-측정-결과) · [P2 03 검증](progress.ko.md#p2-03-구현-결과) · [P2 02 계약](p2-contract.ko.md) · [P2 01 분석](p2-analysis.ko.md) · [모드별 프롬프트](prompt.ko.md) · [보강본](proposal-v2.ko.md) · [실행 예제](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
+[P2 05 Ultra 프롬프트](prompt.ko.md#p2-05-ultra) · [P2 04B 종료 판정](progress.ko.md#p2-04b-종료-판정) · [P2 04A 기준 측정](progress.ko.md#p2-04a-기준-측정-결과) · [P2 03 검증](progress.ko.md#p2-03-구현-결과) · [P2 02 계약](p2-contract.ko.md) · [P2 01 분석](p2-analysis.ko.md) · [모드별 프롬프트](prompt.ko.md) · [보강본](proposal-v2.ko.md) · [실행 예제](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
-**2026-12-26 · 첫 구현 05 및 P2 04A 기준 측정 완료** — 첫 결과물은 **회복과 구매를 같은 인터페이스로 다루는 실행 예제 두 개**다. 정찰병은 물약 사용과 체력 목표를 따로 보고한다. 상점에서는 UI에서 시작한 요청을 도우미가 인계받아 이미 지출한 8코인을 다시 쓰지 않는다. 두 예제 모두 직접 행동과 승인한 계획을 지원하고, 화면 없이 같은 판정을 재현한다.
+**2026-12-26 · 첫 구현 05 및 P2 04B 완료** — 첫 결과물은 **회복과 구매를 같은 인터페이스로 다루는 실행 예제 두 개**다. 정찰병은 물약 사용과 체력 목표를 따로 보고한다. 상점에서는 UI에서 시작한 요청을 도우미가 인계받아 이미 지출한 8코인을 다시 쓰지 않는다. 두 예제 모두 직접 행동과 승인한 계획을 지원하고, 화면 없이 같은 판정을 재현한다.
 
 [03의 13개 완료 조건](progress.ko.md#13개-완료-조건)과 [04A의 실측 결과](progress.ko.md#04a-기준-측정-결과)를 바탕으로 [첫 구현의 04B 판정 기준](#첫-구현의-04b-판정-기준)을 확정했다. [04B 첫 변경안](progress.ko.md#04b-개선-결과)에서 두 입력 모두 K=0이고 두 p95 중앙값도 상한 이하였다. [05 교차 검증](progress.ko.md#05-교차-검증-결과), [P2 01 현황 분석](progress.ko.md#p2-01-분석-결과)과 [P2 02 설계](progress.ko.md#p2-02-설계-결과)를 마쳤다.
 
@@ -80,7 +80,7 @@ P0 결과로 회복과 구매 모두에서 한 상태를 읽고 명령을 직접
 
 ## P2 표현과 도구
 
-**[04A 기준 측정 완료](progress.ko.md#p2-04a-기준-측정-결과).** 공개 값 구성 초과는 0건이었다. [04B 판정 기준](#p2-04b-판정-기준)에 따라 첫 검산에서 기능과 수치가 일치하면 변경 없이 끝낸다.
+**[04B 변경 없이 완료](progress.ko.md#p2-04b-재검증-결과).** 04A의 초과 구성 0건과 p95 상한, P2-A~D와 기존 회귀를 확인했다. [05 Ultra](progress.ko.md#p2-05-ultra-인계)에서 이 결과를 독립적으로 대조한다.
 
 **[03 Ultra 구현 통과](progress.ko.md#p2-03-구현-결과).** [01에서 재현한 차이](p2-analysis.ko.md)를 바탕으로 [공개 관측을 공유하는 기준과 주문 인계](p2-contract.ko.md), [세 경로의 기대 출력](p2-outputs.ko.md)을 정했다. 아래 네 항목은 [03 Ultra](prompt.ko.md#p2-03-ultra)에서 검증한 제품 완료 조건이다.
 
@@ -142,6 +142,8 @@ P0 결과로 회복과 구매 모두에서 한 상태를 읽고 명령을 직접
 3. 요청마다 권한을 검사한다. 응답 16건과 정책별 공개 범위를 먼저 대조한다. 소유자가 값을 조합하는 작업과 매체별 복사·표현·직렬화를 구분해 센다. 주체와 정책 판본으로 나눈 네 묶음마다 구성 횟수 `n`과 초과분 `max(0, n − 1)`을 남긴다. 한 묶음이라도 누락되거나 다른 권한의 값을 가져오면 기능 실패다. [03의 기능 표본](../../measurements/interface-intent/p2-03/repeat.json)은 네 묶음 각 1회였다. 본측정 500표본에서도 같았다.
 
 ### P2 04B 판정 기준
+
+**[판정 완료](progress.ko.md#p2-04b-종료-판정).** 기준 한 세트가 모든 조건을 충족해 변경안 0개, 추가 측정 0세트로 종료했다. 아래는 이때 적용한 기준이다.
 
 [04A의 원자료 검산](progress.ko.md#p2-04a-실행과-재개) · [측정 환경](../../measurements/interface-intent/p2-04a/context.json) · [집계](../../measurements/interface-intent/p2-04a/summary.json) · [04B 프롬프트](prompt.ko.md#p2-04b-persistent)
 

@@ -2,7 +2,7 @@
 
 [단계별 개발 계획과 완료 시험](development.ko.md) · [제안서 보강본](proposal-v2.ko.md) · [검증 사례](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
-**[P2 04A 기준 측정](progress.ko.md#p2-04a-기준-측정-결과)을 마쳤다. 다음 블록은 [P2 04B Persistent](#p2-04b-persistent)다.** [저장된 한 세트](progress.ko.md#p2-04a-실행과-재개)를 검산한다. K=0과 기능·상한이 유지되면 변경안 0개로 종료한다. 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
+**[P2 04B](progress.ko.md#p2-04b-재검증-결과)를 변경안 0개로 마쳤다. 다음 블록은 [P2 05 Ultra](#p2-05-ultra)다.** [검증 자료와 인계 범위](progress.ko.md#p2-05-ultra-인계)를 확인하고 아래 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
 
 | 기능 범위 | 분석 · Ultra | 결정 · Max | 구현 · Ultra | 기준 측정 · Persistent | 개선 · Persistent | 교차 검증 · Ultra |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -150,7 +150,7 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 
 
 [04A 원자료 검산과 기능 대조](progress.ko.md#p2-04a-실행과-재개) · [K=0과 상한 U=3,904,327,500ns](development.ko.md#p2-04b-판정-기준) · [중단 조건 시험](../../../tests/interface-p2-decision.test.mjs)
 
-04A 한 세트는 소진했다. `node scripts/interface-intent/p2-measure.mjs verify`로 저장값부터 확인한다. 이번 기준에서는 기능과 수치가 일치하면 추가 측정 없이 종료한다.
+[04B의 종료 판정](progress.ko.md#p2-04b-종료-판정)을 기록했다. 04A 한 세트는 소진했다. `node scripts/interface-intent/p2-measure.mjs verify`로 원자료를 검산할 수 있다.
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 규칙과 P2 04B Persistent 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.
@@ -161,6 +161,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 
 ```
 
 ### P2 05 Ultra
+
+[04B에서 인계받은 범위](progress.ko.md#p2-05-ultra-인계) · [P2-A~D 기준](development.ko.md#p2-03의-시험-방법) · [실제 도구 호출](../../measurements/interface-intent/p2-03/player.json) · [04A 원자료](progress.ko.md#시간과-검산) · [04B 종료 판정](progress.ko.md#p2-04b-종료-판정)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 05 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.
