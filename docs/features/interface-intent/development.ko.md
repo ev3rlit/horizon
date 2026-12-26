@@ -1,6 +1,6 @@
 # Interface & Intent 통합 개발 계획
 
-**[03 Ultra에서 29개 조건과 통합 회귀를 통과했다](integrated-03.ko.md#조건별-대조).** 다음 작업은 [04 Persistent 최적화와 개선](prompt.ko.md#04-persistent-최적화와-개선)이다. [설계 결정](integrated-03.ko.md#통합-결정)과 [패널·정렬·마커의 계측 입력](integrated-03.ko.md#04에서-재현할-입력)을 기준으로 삼는다.
+**[04 Persistent에서 일곱 입력의 K=0과 p95 상한을 확인했다](integrated-04.ko.md).** 다음 작업은 [05 Ultra 최종 검증](prompt.ko.md#05-ultra-최종-검증)이다. [03 인수 조건 29개](integrated-03.ko.md#조건별-대조)와 [04 측정 원자료](../../measurements/interface-intent/integrated-04)를 독립적으로 확인한다.
 
 [03 통합 구현](prompt.ko.md#03-ultra-통합-구현) → [04 최적화와 개선](prompt.ko.md#04-persistent-최적화와-개선) → [05 최종 검증](prompt.ko.md#05-ultra-최종-검증)
 
@@ -215,6 +215,8 @@ P3의 같은 위임 안에서 **03 Ultra**가 명시된 계획과 교체 가능�
 3. 공개 경로만 사용하는 소비자 빌드와 실제 화면·입력을 검사한다. 마커별 명령 생성 횟수, P4 정렬과 [P3 패널](progress.ko.md#p3-04a-인계) 입력을 재현할 명령을 남긴다. **29개 조건과 통합·회귀 시험을 모두 통과한 빌드**를 04에서 사용한다.
 
 ## Persistent 완료와 중단
+
+**[통합 판정 완료](integrated-04.ko.md#변경과-종료-판정).** 회복·구매와 P2의 기존 상한을 보존하고 P3~P5의 상한을 고정했다. 시간 상한을 넘긴 P2에 변경안 1개를 검증했다. [최종 결과](../../measurements/interface-intent/integrated-04/final.json)를 검산할 때는 `node scripts/interface-intent/integrated-p2.mjs verify`를 사용한다. 아래는 적용한 규칙이다.
 
 [04 Persistent 통합 요청](prompt.ko.md#04-persistent-최적화와-개선) · [측정 규칙](prompt.ko.md#persistent-공통-규칙) · [저장소 규칙](../../../rules/development-mode/README.md)
 

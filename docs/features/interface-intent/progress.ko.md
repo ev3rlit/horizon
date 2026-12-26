@@ -2,7 +2,7 @@
 
 [완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 통합 구현](prompt.ko.md#03-ultra-통합-구현) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
 
-**[03 Ultra 통합 구현 통과](#03-ultra-통합-결과)** · [29개 조건](integrated-03.ko.md#조건별-대조) · [다음 작업 04 Persistent](prompt.ko.md#04-persistent-최적화와-개선)
+**[04 Persistent 통합 검증 통과](#04-persistent-통합-결과)** · [29개 조건](integrated-03.ko.md#조건별-대조) · [다음 작업 05 Ultra](prompt.ko.md#05-ultra-최종-검증)
 
 **[P3 03 구현 통과](#p3-03-구현-결과)** · [검증 명령](#p3-03-실행-기록) · [계획 재생성 횟수](../../measurements/interface-intent/p3-03/panels.json) · [프로세스 간 복구](../../measurements/interface-intent/p3-03/restart.json) · [통합 후 측정할 패널 입력](#p3-04a-인계)
 
@@ -928,3 +928,11 @@ PRODUCTION=1 GL=1 SOFTWARE_GPU=1 node packages/editor/tests/plan-review.mjs
 - 회복은 마나 한도 0을 유지하고 HP 50→80, 물약 1병, 원본 적용 1회다. [실제 Chrome과 CLI](../../measurements/interface-intent/integrated-03/lookout.json)에서 확인했다. 구매는 8코인을 예약하고 6코인을 정산한 뒤에도 최초 3판에만 비용을 기록했다. [독립 플레이어의 공개 호출 44건](../../measurements/interface-intent/integrated-03/player.json)을 새 소유자로 재생했다.
 - [실행 환경·명령·최초 차이·미검증 범위](integrated-03.ko.md#검증-명령)에 기록했다. Interface 277건, 에디터 125건, 지정 회귀 54건, 루트 2,242건이 통과했다. 별도 Execution 코어를 사용하는 과거 W2와 두 파일 32건은 `e9396513`에서만 확인했다.
 - [04 Persistent](prompt.ko.md#04-persistent-최적화와-개선)에서는 [기존 측정 검산과 새 입력](integrated-03.ko.md#04에서-재현할-입력)을 한 요청에서 이어 간다. 패널 이동 8회 재생성 0회, 수량 변경 1회 재생성 1회, 정렬 8회 재시뮬레이션 0회, 대기 피해 변경 재평가 2회, 가려진 마커 명령 0건이다. P3~P5의 p95·U와 05 최종 검증은 남아 있다.
+
+## 04 Persistent 통합 결과
+
+**2026-12-27 · [7개 입력 모두 K=0, p95 중앙값 ≤ U](integrated-04.ko.md#통합본에서-잰-값).** [03](#03-ultra-통합-결과)에서 넘긴 116개 파일과 이전 두 연결의 [원자료 6세트](../../measurements/interface-intent/integrated-04/historical.json)를 확인했다. `8e4a074d`와 기존 통합 작업 128개 경로에서 시작했다.
+
+- [변경 전](../../measurements/interface-intent/integrated-04/summary.json) 회복·구매와 P3~P5, P2 공개 설명은 통과했다. P2 원본·정책 경로만 8,410,795,500ns로 기존 3,904,327,500ns를 넘었다. [실행 기록과 중단 판정](integrated-04.ko.md#변경과-종료-판정)에 원인과 확인 범위를 적었다.
+- `5aa46a2a`에서 플레이어가 시작할 때 작성 도구를 불러오던 경로를 분리했다. [최종 결과](../../measurements/interface-intent/integrated-04/final.json)에서 원본·정책 958,426,291ns, 공개 설명 2,445,608,250ns였다. 마지막 안과 채택한 최저 K의 안은 모두 1번이다. P2의 시도 1/3, 연속 미달 0/2에서 종료했다. 회복·구매와 P3~P5에 추가 변경은 없다.
+- [검증 명령과 회귀 결과](integrated-04.ko.md#재현과-검증)를 확인한다. [05 Ultra](prompt.ko.md#05-ultra-최종-검증)에서 P0~P5의 29개 조건과 B01~B14, 두 예제와 회귀를 독립적으로 대조한다. [04 원자료](../../measurements/interface-intent/integrated-04)를 검산하고 변경 전 미달과 최종 통과를 구분한다.

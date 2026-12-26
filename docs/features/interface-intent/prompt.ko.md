@@ -1,6 +1,6 @@
 # Interface & Intent 통합 개발 프롬프트
 
-**현재 인계 · [04 Persistent 최적화와 개선](#04-persistent-최적화와-개선)**. [03 Ultra의 29개 인수 결과](integrated-03.ko.md#조건별-대조)와 [실측할 입력·구간·기존 상한](integrated-03.ko.md#04에서-재현할-입력)을 읽고 이어 간다. 04 통과 후 [05 Ultra 최종 검증](#05-ultra-최종-검증)을 진행한다.
+**현재 인계 · [05 Ultra 최종 검증](#05-ultra-최종-검증)**. [03의 29개 인수 결과](integrated-03.ko.md#조건별-대조)와 [04의 최종 판정·원자료·재현 방법](integrated-04.ko.md)을 읽고 통합본 전체를 검증한다. 종료한 측정 세트와 개선 시도 횟수를 유지한다.
 
 [진행 기록](progress.ko.md#03-ultra-통합-결과) · [페이즈별 시험](development.ko.md#어디서-시작할까)
 

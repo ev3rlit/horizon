@@ -1,14 +1,14 @@
 # Everlight Interface & Intent
 
-**[03 Ultra 통합 구현 통과](integrated-03.ko.md#조건별-대조)** · [새벽 능선 실행](integrated-03.ko.md#새벽-능선-실행) · [04 Persistent에 넘기는 세 입력](integrated-03.ko.md#04에서-재현할-입력)
+**[04 Persistent 통과](integrated-04.ko.md)** · [다음 작업 05 Ultra 최종 검증](prompt.ko.md#05-ultra-최종-검증) · [03의 29개 조건](integrated-03.ko.md#조건별-대조) · [새벽 능선 실행](integrated-03.ko.md#새벽-능선-실행)
 
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
-정찰병의 물약과 마법을 비교하고 승인한 행동 하나를 실행한다. HUD·월드 마커·CLI는 같은 관측을 사용한다. [위젯을 교체하고 배치를 복원하는 예제](../../../examples/interface-intent/lookout/consumer.ts)와 [응답을 잃은 주문을 다른 매체에서 확인하는 예제](../../../examples/interface-intent/compared-shop.ts)는 [29개 조건과 회귀](integrated-03.ko.md#검증-명령)를 통과했다. 다음 작업은 통합본 최적화다.
+정찰병의 물약과 마법을 비교하고 승인한 행동 하나를 실행한다. HUD·월드 마커·CLI는 같은 관측을 사용한다. [위젯을 교체하고 배치를 복원하는 예제](../../../examples/interface-intent/lookout/consumer.ts)와 [응답을 잃은 주문을 다른 매체에서 확인하는 예제](../../../examples/interface-intent/compared-shop.ts)는 [29개 조건과 회귀](integrated-03.ko.md#검증-명령)를 통과했다. 통합본의 [일곱 입력](integrated-04.ko.md#통합본에서-잰-값)에서 초과 작업 K=0과 p95 상한을 확인했다.
 
 [개발 계획과 완료 조건](development.ko.md) · [04 Persistent 최적화와 개선](prompt.ko.md#04-persistent-최적화와-개선) · [05 Ultra 최종 검증](prompt.ko.md#05-ultra-최종-검증)
 
-**[P3 03 구현 통과](progress.ko.md#p3-03-구현-결과)** — [편집기에서 계획을 검토하고 수정](#계획-검토와-실행)할 수 있다. [패널 이동 8회](../../measurements/interface-intent/p3-03/panels.json)에서 계획 재생성은 0회, 수량 변경에서는 1회였다. [SQLite 복원](../../measurements/interface-intent/p3-03/restart.json) 뒤에도 구매 한 건의 비용은 처음 승인한 판본에 한 번만 남았다. [패널 입력](progress.ko.md#p3-04a-인계)은 전체 구현 후 최적화에 사용한다.
+**[P3 03 구현 통과](progress.ko.md#p3-03-구현-결과)** — [편집기에서 계획을 검토하고 수정](#계획-검토와-실행)할 수 있다. [패널 이동 8회](../../measurements/interface-intent/p3-03/panels.json)에서 계획 재생성은 0회, 수량 변경에서는 1회였다. [SQLite 복원](../../measurements/interface-intent/p3-03/restart.json) 뒤에도 구매 한 건의 비용은 처음 승인한 판본에 한 번만 남았다. [같은 입력](progress.ko.md#p3-04a-인계)의 본측정에서 패널 이동 4,000회에 따른 [재생성은 0회](integrated-04.ko.md#어떤-작업을-셌나)였다.
 
 **[P3 02 설계 완료](progress.ko.md#p3-02-설계-결과)** — [승인 판본과 교체 조건](p3-contract.ko.md), [두 계획의 예산과 복원 순서](p3-settlement.ko.md)를 정했다. 한도 8에 6을 두 번 요청하면 첫 접수만 허용한다.
 
