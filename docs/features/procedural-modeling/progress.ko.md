@@ -422,3 +422,27 @@ node --import tsx --test --test-concurrency=4 \
 - Node.js 24.18.0에서 [사전 검사](p2-replay.ko.md#브라우저-없이-재생하기)를 실행했다. 코어 빌드가 끝났고 기존 `@everlight/compose#aggregation` 경고가 남았다. SDK 1건과 CPU·기록 장치 21건이 통과했다. `--frames`와 `--cpu` 출력이 각각 저장한 8개 구성과 128개 표본에 바이트 단위로 일치했다. B01 개구부와 B02 부착 손실 후보를 거부했고 B03 충돌체·부착은 네 입력에서 유지됐다.
 - `node --import tsx docs/features/procedural-modeling/verification/p2-profile.mts`로 V8의 함수 호출 수를 세었다. [기준 원자료](verification/p2/before.jsonl)의 각 행은 두 시드와 두 자세를 포함한 네 장면이다. 높은 예산의 CPU와 GLSL·WGSL 기록 장치에서 각각 `placePart` 276회, `basePart` 28회, `boxSolid` 20회였다. 한 장면의 배치는 37개인데 69회 계산한다. [복도 생성](../../../examples/procedural-modeling/corridor.ts)에서 장식할 면을 구한 뒤 바닥·프레임·조명 배치 32개를 다시 열기 때문이다. 낮은 예산에서도 32개를 64회 계산한다.
 - **한 가지 후보만 한 번 대조한다.** 첫 평가의 복도 본체를 재사용하고 독립된 체결부 선언만 따로 평가한다. 같은 과정의 `placePart`가 한 건 이상 줄고 CPU의 원본·배치·형상·충돌·표면·카메라·선택·표본과 기록 장치의 입력·명령·업로드 바이트·판독 결과가 모두 같아야 채택한다. 계측값은 호출 수다. 벽시계 시간이나 실제 GPU 가속률은 이 대조에서 측정하지 않는다.
+
+### P2-04 개선안 채택
+
+[기준](verification/p2/before.jsonl)과 [후보](verification/p2/after.jsonl)를 같은 계측 명령으로 각각 한 번 실행했다. 시드 42·43에 자세 0·1을 적용한 합계다. `placePart`는 배치 객체 생성, `basePart`는 원형 선언 평가, `boxSolid`는 상자 위상 생성 횟수다.
+
+| 경로 | 배치 | 원형 | 상자 위상 | 표시 메시 전개 |
+| --- | --- | --- | --- | --- |
+| CPU 높은 예산 | 276 → 148 | 28 → 16 | 20 → 16 | 4 → 4 |
+| CPU 낮은 예산 | 256 → 128 | 24 → 12 | 16 → 12 | 4 → 4 |
+| GLSL 기록 장치 | 276 → 148 | 28 → 16 | 20 → 16 | 4 → 4 |
+| WGSL 기록 장치 | 276 → 148 | 28 → 16 | 20 → 16 | 4 → 4 |
+
+네 행의 `output`이 각각 일치했다. 기록 장치의 시드별 두 자세 쓰기 합계도 GLSL 49,092바이트, WGSL 48,576바이트로 같았다. 높은 예산에서 장면당 배치가 69회에서 37회로, 낮은 예산에서 64회에서 32회로 줄었다. **본체 재사용을 채택했다.** 첫 평가에 쓴 바닥을 충돌체와 장식에 함께 넘기고, 체결부에 의존하는 별도 입력은 모두 해당 선언 안에 둔다. 저장할 때는 다시 한 원본으로 합친다. [회귀 시험](../../../tests/modeling-corridor.test.ts)에서 여덟 원본 전체를 다시 열어 배치·형상과 원형 공유를 확인했다.
+
+```sh
+node --test docs/features/procedural-modeling/verification/p2-sdk.test.mjs
+node --import tsx --test --test-concurrency=2 tests/modeling-*.test.ts tests/modeling.test.ts examples/procedural-modeling/measure.test.ts docs/features/procedural-modeling/{p2-*.probe.mts,verification/p2-*.test.mts}
+npm run check
+node_modules/.bin/tsc -p examples/procedural-modeling/tsconfig.json --noEmit
+```
+
+SDK 1건과 관련 시험 120건이 모두 통과했고 두 저장 파일도 다시 일치했다. 루트와 예제 타입 검사, 두 브라우저 진입점 번들 검사도 통과했다. 기록 장치에서 얻은 WGSL 19개는 Naga 29.0.0에서 검증했다. 실제 장치의 출력은 아래 실기에서 판정한다.
+
+**사전 점검.** 13:41 UTC에 다른 측정 작업 `paired-v2.mjs`가 공유 잠금을 보유하고 있었다. 소유자 PID 98478, 잠금 시작 시각 13:38:13 UTC다. 실행 폴더 예약·잠금 획득·브라우저 시작 전이라 B03 시도 횟수는 0회다. 다른 작업이 직접 잠금을 반납하고 프로세스가 종료된 것을 확인할 때까지 실기를 시작하지 않는다.

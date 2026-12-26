@@ -62,6 +62,21 @@ test('P2-A/D: both region orders produce the same coherent floor, style, placeme
   }
 })
 
+test('B03: composing the room and optional heads agrees with re-evaluating the saved whole', () => {
+  for (const seed of [42, 43])
+    for (const pose of [0, 1] as const)
+      for (const budget of ['low', 'high'] as const) {
+        const { source, parts, collision } = corridor({ seed, pose, budget })
+        const reopened = corridorParts(structuredClone(source))
+        assert.deepEqual(parts, reopened)
+        assert.equal(new Set(parts.map((p) => p.solid)).size, budget === 'low' ? 3 : 4)
+        for (const [i, floor] of collision.parts.entries()) {
+          assert.equal(floor.solid, parts[i].solid)
+          assert.equal(parts[i].id, 'm' + i)
+        }
+      }
+})
+
 test('P2-C: the P1 casing and placement stay put while wall and lid have distinct UVs and tangents', () => {
   const { parts, artifact } = styledCrate()
   const original = industrialCrate(10)

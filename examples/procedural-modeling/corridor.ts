@@ -198,7 +198,11 @@ function decorate(floors: readonly SolidPart[], { seed, layout = 'whole', budget
 
 // A placed bounding box declares the dimensions and sites. The project style
 // resolves the high budget head to the same lathe recipe used by B02.
-function bolts(source: ModelSource, sites: ReturnType<typeof decorate>, pose: 0 | 1) {
+function bolts(
+  source: ModelSource,
+  sites: ReturnType<typeof decorate>,
+  pose: 0 | 1,
+): ModelSource | undefined {
   const rows = sites
     .filter((s) => s.representation === 'geometry')
     .map(({ site }) => {
@@ -211,7 +215,7 @@ function bolts(source: ModelSource, sites: ReturnType<typeof decorate>, pose: 0 
     })
   if (!rows.length) return
   const operation = value(compile(list(...rows), { inputs: {} })).document
-  source.program.compose.push(
+  const compose: ModelSource['program']['compose'] = [
     {
       use: 'shape.box@1',
       options: { id: 'head', width: 2 * layer.radius, height: layer.height, depth: 2 * layer.radius },
@@ -225,8 +229,8 @@ function bolts(source: ModelSource, sites: ReturnType<typeof decorate>, pose: 0 
         bindings: {},
       },
     },
-  )
-  source.outputs.push('bolts')
+  ]
+  return { ...source, program: { ...source.program, compose }, outputs: ['bolts'] }
 }
 function fitHeads(parts: readonly SolidPart[]) {
   const first = parts.find((p) => p.placements && p.solid.vertexKeys?.[0][0] === 'head')
@@ -276,12 +280,19 @@ export function corridorParts(source: unknown) {
 /** Generate the eight bays and all placement decisions, including the omitted sites. */
 export function corridor(options: CorridorOptions) {
   const source = room(options)
-  const floors = value(openModelSource(source, workshopV2)).parts.slice(0, 8)
+  const roomParts = value(openModelSource(source, workshopV2)).parts
+  const floors = roomParts.slice(0, moduleIds.length)
   const sites = decorate(floors, options)
-  bolts(source, sites, options.pose)
-  const parts = corridorParts(source)
+  // The fastener operation contains its own prototype and all site transforms.
+  // Evaluate only that section, then keep both declarations in the editable source.
+  const heads = bolts(source, sites, options.pose)
+  const parts = heads ? [...roomParts, ...corridorParts(heads)] : roomParts
+  if (heads) {
+    source.program.compose.push(...heads.program.compose)
+    source.outputs.push(...heads.outputs)
+  }
   const artifact = value(materializeModel(parts, options.pose))
-  const collision = gameplay(parts.slice(0, 8), options.pose)
+  const collision = gameplay(floors, options.pose)
   return { source, parts, artifact, sites, collision }
 }
 
