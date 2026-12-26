@@ -4,6 +4,8 @@
 
 **[P2 02 Max · 공개 관측과 주문 인계 계약](p2-contract.ko.md)** — 같은 권한의 HUD·CLI·로컬 MCP가 소유자의 공개 결과를 공유한다. [권한 변경 시 무효화](p2-contract.ko.md#권한-변경-시-무효화)와 [원래 주문을 이어받는 절차](p2-contract.ko.md#원래-주문-인계)를 구현 기준으로 정했다.
 
+[HUD·CLI·로컬 MCP 기대 출력](p2-outputs.ko.md) · [대조용 JSON](p2-expected.json) · [P2-A~D 완료 조건](development.ko.md#p2-표현과-도구) · [설계 검증 기록](progress.ko.md#p2-02-설계-결과) · [다음 작업 P2 03 Ultra](prompt.ko.md#p2-03-ultra)
+
 **[P2 01 Ultra 분석](p2-analysis.ko.md)** — 구매 20ms 뒤 Ada의 관측은 보유량 2, 복제본은 0이다. [HUD·CLI·로컬 MCP에서 확인한 내용과 누락](p2-analysis.ko.md#구매-한-건을-세-경로에서-열기)과 [사용자 전환 후 남는 정보](p2-analysis.ko.md#사용자를-바꾼-뒤-남는-정보)를 확인했다.
 
 **[첫 회차 P0·P1 통과](progress.ko.md#05-교차-검증-결과)** — 회복과 구매의 [13개 조건](progress.ko.md#13개-조건의-독립-대조)을 독립적으로 확인했다. [04A·04B 원자료 검산](progress.ko.md#성능-원자료-독립-검산)에서도 초과 평가가 각각 4,000건에서 0건으로 줄고 두 p95 중앙값이 상한을 지켰다. [B01~B14의 확인 범위와 남은 항목](progress.ko.md#원문-시나리오별-검증-범위)을 기록했다.

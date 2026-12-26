@@ -2,7 +2,7 @@
 
 [단계별 개발 계획과 완료 시험](development.ko.md) · [제안서 보강본](proposal-v2.ko.md) · [검증 사례](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
-**[P2 01 현황 분석](p2-analysis.ko.md)을 마쳤다. 다음 블록은 [P2 02 Max](#p2-02-max)다.** [실행 기록](progress.ko.md#p2-01-분석-결과)과 [P2-A~D](development.ko.md#p2-표현과-도구)를 기준으로 HUD·CLI·로컬 MCP의 조회·인계 규칙을 정한다. 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
+**[P2 02 설계](progress.ko.md#p2-02-설계-결과)를 마쳤다. 다음 블록은 [P2 03 Ultra](#p2-03-ultra)다.** [공개 관측과 주문 인계 계약](p2-contract.ko.md)과 [P2-A~D 완료 조건](development.ko.md#p2-표현과-도구)에 따라 세 매체를 같은 실행에 연결한다. 해당 절의 코드 블록 하나를 복사하면 공통 지침을 함께 적용한다.
 
 | 기능 범위 | 분석 · Ultra | 결정 · Max | 구현 · Ultra | 기준 측정 · Persistent | 개선 · Persistent | 교차 검증 · Ultra |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -127,6 +127,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 02 Max 작업
 
 ### P2 03 Ultra
 
+[권한 변경과 원래 주문 인계](p2-contract.ko.md) · [연결 방법과 기대 출력](p2-outputs.ko.md) · [기대값 JSON](p2-expected.json) · [P2-A~D 시험 방법](development.ko.md#p2-03의-시험-방법) · [04A에 넘길 입력](development.ko.md#p2-반복-조회-입력)
+
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 03 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.
 주체별 공개 값, CLI·MCP 어댑터, HUD와 접근성 입력을 나눠 구현하세요. 같은 실행에서 조회와 인계를 지원하고 언어나 입력을 바꿔도 명령과 경고를 재발행하지 마세요.
@@ -134,6 +136,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 03 Ultra 작�
 ```
 
 ### P2 04A Persistent
+
+[주체·정책별로 구성 횟수를 세는 순서](development.ko.md#p2-반복-조회-입력) · [측정 규칙](development.ko.md#persistent-완료와-중단)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 규칙과 P2 04A Persistent 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.

@@ -2,7 +2,9 @@
 
 [완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 지시문](prompt.ko.md#첫-구현-03-ultra) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
 
-**[P2 01 분석 통과](#p2-01-분석-결과)** · [P2-A~D의 현황과 누락](p2-analysis.ko.md) · [다음 작업 · P2 02 Max](prompt.ko.md#p2-02-max)
+**[P2 02 설계 통과](#p2-02-설계-결과)** · [관측과 인계](p2-contract.ko.md) · [매체별 기대 출력](p2-outputs.ko.md) · [P2-A~D 완료 조건](development.ko.md#p2-표현과-도구) · [다음 작업 · P2 03 Ultra](prompt.ko.md#p2-03-ultra)
+
+[P2 01 분석 통과](#p2-01-분석-결과) · [P2-A~D의 현황과 누락](p2-analysis.ko.md)
 
 **[첫 회차 05 교차 검증 통과](#05-교차-검증-결과)** · [13개 조건](#13개-조건의-독립-대조) · [04A·04B 검산](#성능-원자료-독립-검산) · [B01~B14](#원문-시나리오별-검증-범위)
 
@@ -408,3 +410,32 @@ node --import tsx --test --test-concurrency=2 packages/cli/tests/{domain,session
 **미실행.** 세 매체가 같은 실행을 열어 인계하는 P2 제품 시험, 실제 인증 및 매체별 이력·요약·추적의 지연 오류 차단, 실장치 접근성·알림 재전달과 소스 없는 에이전트의 자율적인 세션 탐색은 남았다. P2 성능 측정은 시작하지 않았다.
 
 **다음 블록은 [P2 02 Max](prompt.ko.md#p2-02-max)다.** [판단할 사례](p2-analysis.ko.md#다음-결정)에서 매체별 계산과 공개 결과 공유를 비교한다. 특히 `R1` 재조회와 새 행동의 구분, 권한 전환 뒤 응답 폐기, 기존 CLI 명령과 읽기 전용 접속의 범위를 정한다.
+
+## P2 02 설계 결과
+
+**2026-12-26 · Max · 설계 통과.** 기존 `feat/interface-intent`의 `0f5dac325dab`에서 시작했다. [두 방식의 비교](p2-contract.ko.md#두-방식의-비교)에 따라 소유자가 같은 주체와 공개 범위에서 관측을 구성해 공유한다. 주문 기록과 사건은 별도로 조회한다. [세 경로의 출력](p2-outputs.ko.md)과 [시험별 합격 조건](development.ko.md#p2-03의-시험-방법)은 03의 구현 기준이다. 아래 판정은 02의 결정과 기대값에 한정한다.
+
+| 시험 | 원자료에서 확인한 차이와 결정 | 02 |
+| --- | --- | --- |
+| P2-A | 최초 차이는 실제 관측을 `get actions --stdin`으로 넘겼을 때의 `schema.invalid`다. 새로 연 상점의 재고는 8, 원래 상점은 6이었다. [실행 ID와 원래 참조](p2-contract.ko.md#원래-주문-인계)로 결과를 읽는다. 20ms에 복제본이 0이어도 보유 2가 보인다. 응답 유실 시에는 수량 달성과 비용 대기가 동시에 성립한다. | 통과 |
+| P2-B | Bo는 재고 6만 봤지만 이전 호출자는 잔액 12를 보관했다. [권한 변경 시 무효화](p2-contract.ko.md#권한-변경-시-무효화)는 주체·정책·세대와 수신 연결을 검사하고 늦은 성공과 오류를 모두 차단한다. 조회와 정산 권한을 분리한다. | 통과 |
+| P2-C | 799와 800은 모두 80%로 보이지만 판정은 거짓과 참이다. 기존 Enter 입력은 ID 없이 0회 실행됐다. [입력과 사건](p2-contract.ko.md#입력과-사건의-수명)의 키를 나눠 새 누름은 1회 실행하고 전달 3회에서 고유 경고 2건을 보존한다. | 통과 |
+| P2-D | `interface` 모듈의 작성용 함수 5개와 제작 기능 8개로는 현재 실행의 행동·비용·결과를 알 수 없었다. [등록에서 실행까지](p2-outputs.ko.md#공개와-실행의-네-단계)의 공개 설명과 거절·대기 출력을 정했다. 소스나 정답을 주지 않은 실제 호출 기록을 요구한다. | 통과 |
+
+### P2 02 실행 기록
+
+macOS 26.2 arm64, Node.js 24.18.0, TypeScript 7.0.2, tsx 4.23.15를 사용했다. 제품 코드와 이전 측정 원자료는 그대로 두었다. 아래 시험 집합은 겹치므로 합산하지 않는다.
+
+| 명령과 비교 근거 | 실제 결과 |
+| --- | --- |
+| [01 재현 명령](p2-analysis.ko.md#재현-방법)의 `p2-hud.mjs`·`p2-cli.mjs`·`p2-mcp.mjs` | 세 출력 모두 01에서 남긴 출력과 바이트 단위로 일치했다. `R1` 재전달은 `[2]`, 별도 포트의 직접 구매는 `[2,2]`다. 로컬 비교본은 `artifacts/ii/p202/{hud,cli,mcp}.json`이다. |
+| `node artifacts/cli/dist/everlight.mjs --help --json`, `get guide`·`get api`·`describe api`·`get capabilities`, [옵션 검사](../../../packages/cli/src/options.ts#L25)와 기존 MCP 목록 | CLI 명령 562개와 별칭에 `interface`·`interfaces` 충돌 0건, 새 인자와 예약 옵션 충돌 0건이다. 기존 MCP 일반 13개·읽기 전용 6개와 새 도구 이름도 겹치지 않았다. |
+| [기대값 대조](p2-outputs.ko.md#기대값의-원자료-확인), [표현](representation.ko.md)·[권한](authority.ko.md)의 `js` 블록을 각각 `node --import tsx --input-type=module`로 실행 | 5개 블록 통과. [JSON](p2-expected.json)의 기존 관측 필드·단위·행동 범위, 정상·유실·확인·자원 부족 결과를 대조했다. 예시 응답 13개가 기존 CLI 응답 형식과 맞았다. `node_modules/.bin/prettier --check docs/features/interface-intent/p2-expected.json` 통과. |
+| `npm run test:interface`, [지정 회귀 11개 파일](development.ko.md#검증과-인계), `node scripts/interface-intent/verify-examples.mjs` | 각각 54건·54건 통과. 두 예제의 독립 실행과 통합 실행, 직접 호출과 저장본이 일치했다. |
+| `node --import tsx --test tests/multi-world-interfaces.mjs`와 [01의 추가 회귀 두 명령](#p2-01-실행-기록) | 기존 런타임 CLI·MCP 1건, 행동·권한·표현 75건, CLI 도메인·세션 10건 통과 |
+| `npm test` | 처음에는 tsx의 IPC 파이프 권한 오류로 시험 시작 전에 중단됐다. 같은 명령을 허용된 환경에서 다시 실행해 2,037건 통과, 실패·취소·건너뜀 0건 |
+| `node --import tsx --test tests/docs.test.ts tests/start-guide.test.ts`와 문서 변경 대조 | 문서·입문 가이드 5건 통과. 변경 문서의 새 링크와 앵커 89건을 확인했다. P2 시험 네 항목, 프롬프트 30개 본문과 기존 Persistent 기준도 보존됐다. |
+
+**미실행.** P2 어댑터와 인증 연결, 같은 실행에서의 세 매체 인계·무효화, 실제 접근성 장치 전달, 공개 도구만 쓰는 에이전트의 자율 탐색은 제품 검증이 남았다. [반복 조회 16건에서 구성 4회](development.ko.md#p2-반복-조회-입력)는 목표다. P2의 K·p95·U를 측정하지 않았다.
+
+**다음 블록은 [P2 03 Ultra](prompt.ko.md#p2-03-ultra)다.** 소유자의 공개 관측과 주문 처리, CLI·로컬 MCP 연결, HUD 입력·알림을 구현한다. 한 실행에서 P2-A~D와 기존 회귀를 검증하고 반복 조회의 재현 명령과 구성 횟수를 남긴다.
