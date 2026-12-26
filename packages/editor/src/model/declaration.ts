@@ -12,11 +12,20 @@ export function readDeclaration(text: string, format: SourceDraft['format'], fil
   const data = input.ok ? input.value : undefined
   const kind = data && typeof data === 'object' && 'kind' in data ? data.kind : undefined
   const model = kind === 'model3d' || kind === 'modeling.source'
+  const editable = kind === 'modeling.source' && data && typeof data === 'object' ? data : undefined
   if (model) {
     const review = reviewer().validate(source)
-    if (!review.ok) return { source, model, input: err(review.error) }
+    // Missing external inputs can be supplied in the inspector. Keep the error
+    // visible on the source and never admit a model into the game document.
+    if (!review.ok)
+      return {
+        source,
+        model,
+        editable: review.error.code === 'model.missingAsset' ? editable : undefined,
+        input: err(review.error),
+      }
   }
-  return { source, model, input }
+  return { source, model, editable, input }
 }
 
 /** The declaration tab can inspect a model. Only worlds can replace the current game. */
@@ -34,7 +43,7 @@ export function worldInput({ model, input }: ReturnType<typeof readDeclaration>)
 }
 
 export function inspectDeclaration(game: DocumentState, draft: SourceDraft) {
-  const { source, model, input } = readDeclaration(draft.text, draft.format)
+  const { source, model, editable, input } = readDeclaration(draft.text, draft.format)
   const plan =
     input.ok && !model
       ? planWorld(game, [
@@ -43,15 +52,7 @@ export function inspectDeclaration(game: DocumentState, draft: SourceDraft) {
       : input
   return {
     model,
-    editable:
-      model &&
-      input.ok &&
-      input.value &&
-      typeof input.value === 'object' &&
-      'kind' in input.value &&
-      input.value.kind === 'modeling.source'
-        ? input.value
-        : undefined,
+    editable,
     error: plan.ok ? undefined : plan.error,
     where: plan.ok ? undefined : source.diagnose(plan.error)[0],
   }

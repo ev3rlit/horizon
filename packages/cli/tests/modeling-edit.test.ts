@@ -4,6 +4,7 @@ import { readFile, readdir, writeFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parse, stringify } from 'yaml'
 import { armorSource } from '../../../examples/procedural-modeling/armor.js'
+import { plantAssets, plantSource } from '../../../examples/procedural-modeling/p4-plant.js'
 import {
   openModelDocument,
   inspectModelArguments,
@@ -140,4 +141,34 @@ test('P4-A both source validation and model inspection resolve workshop 3 only w
   ])
   await writeFile(join(dir, file), JSON.stringify({ ...data, library: 'workshop@2' }))
   assert.equal((await run(['validate', 'source', '-f', file], 1)).error.code, 'schema.invalid')
+})
+
+test('P4-E inspection and sculpt edits require the approved versioned plant assets', async (t) => {
+  const { dir, run } = await opening(t)
+  const file = 'plant.json'
+  const assets = 'assets.json'
+  const before = JSON.stringify(plantSource(undefined, 8))
+  await writeFile(join(dir, file), before)
+  await writeFile(join(dir, assets), JSON.stringify(plantAssets(8)))
+  const flags = ['-f', file, '--assets', assets]
+  assert.equal((await run(['inspect', 'model', '-f', file], 1)).error.code, 'model.missingAsset')
+  const info = (await run(['inspect', 'model', ...flags, '--part', 'movingLeaf'])).value
+  assert.equal(info.model.parts[1].volume, null)
+  const preview = (
+    await run([
+      'edit',
+      'model',
+      ...flags,
+      '--call',
+      'sculpted',
+      '--field',
+      'delta',
+      '--value',
+      '[0.02,0,0]',
+      '--dry-run',
+    ])
+  ).value
+  assert.deepEqual(preview.requests[0].affects, ['movingStem'])
+  assert.deepEqual(preview.requests[0].before, [0.04, 0, 0])
+  assert.equal(await readFile(join(dir, file), 'utf8'), before)
 })

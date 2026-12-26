@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { stringify } from 'yaml'
 import workspace from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
+import { plantAssets, plantSource } from '../../../examples/procedural-modeling/p4-plant'
 import { armorSource } from '../../../examples/procedural-modeling/armor'
 import world from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
-import { disc, model } from '../../engine/src/modeling/index'
+import { disc, model, openModelDocument, modelWorkshop } from '../../engine/src/modeling/index'
 import { EngineFault } from '../../engine/src/result'
 import { reviewer } from '../../engine/src/review'
 import { defineWorld } from '../../engine/src/world'
-import { decode } from '../src/host/source'
+import { decode, readModelAssets } from '../src/host/source'
 import { inspectDeclaration } from '../src/model/declaration'
 import { Editor } from '../src/model/editor'
 import { defineWorkspace } from '../src/model/workspace'
@@ -90,3 +91,37 @@ for (const format of ['json', 'yaml'] as const) {
     },
   )
 }
+
+test('P4-E authorizes a separate local bundle for the inspector while keeping the world and source isolated', async () => {
+  const { editor, id } = setup()
+  const before = editor.game
+  const text = JSON.stringify(plantSource(undefined, 8))
+  editor.text(id, 'json', text)
+  const tab = inspectDeclaration(editor.game, editor.sources.get(id)!)
+  assert.equal(tab.error?.code, 'model.missingAsset')
+  assert.ok(tab.editable)
+  await assert.rejects(readModelAssets(new File(['{}'], 'invalid.json')), /에셋/)
+  const approved = plantAssets(8)
+  const assets = await readModelAssets(new File([JSON.stringify(approved)], 'plant.json'))
+  const options = { scope: { id, generation: 1 }, definitions: modelWorkshop(tab.editable), assets }
+  const result = openModelDocument(tab.editable, options)
+  assert.ok(result.ok)
+  try {
+    assert.deepEqual(
+      result.value.read().model.parts.map((part) => part.id),
+      ['movingStem', 'movingLeaf', 'movingFruit'],
+    )
+    assert.equal(JSON.stringify(result.value.read().model.plan.source).includes('vertexKeys'), false)
+  } finally {
+    result.value.dispose()
+  }
+  const stale = await readModelAssets(
+    new File([stringify({ shapes: { stemShape: { version: '0' } } })], 'old.yaml'),
+  )
+  const rejected = openModelDocument(tab.editable, { ...options, assets: stale })
+  assert.ok(!rejected.ok)
+  assert.equal(rejected.error.code, 'model.assetVersion')
+  assert.ok(!(await editor.commitText(id)).ok)
+  assert.equal(editor.game, before)
+  assert.equal(editor.sources.get(id)?.text, text)
+})

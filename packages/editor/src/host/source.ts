@@ -1,3 +1,4 @@
+import type { ModelAssets } from '../../../engine/src/modeling/index'
 import { readFile } from './files'
 import { readDeclaration, worldInput } from '../model/declaration'
 import { EngineFault } from '../../../engine/src/result'
@@ -20,4 +21,17 @@ export async function decode(file: File, target?: 'world') {
     })
   }
   return { source, data: result.value }
+}
+
+/** The user chooses this bundle separately. The engine checks the referenced versions and topology. */
+export async function readModelAssets(file: File): Promise<ModelAssets> {
+  const { data } = await decode(file)
+  if (
+    !data ||
+    typeof data !== 'object' ||
+    Array.isArray(data) ||
+    !('shapes' in data || 'rigs' in data || 'weights' in data)
+  )
+    throw new Error('형상, 리그 또는 가중치를 담은 모델 에셋 파일을 선택하세요.')
+  return data as ModelAssets
 }

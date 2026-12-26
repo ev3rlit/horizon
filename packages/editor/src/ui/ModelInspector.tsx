@@ -9,11 +9,13 @@ import {
   openModelDocument,
   proposeModelEdit,
   type ModelArgument,
+  type ModelAssets,
   type ModelDocument,
   type ModelFrame,
 } from '../../../engine/src/modeling/index'
 import { EngineFault, type SourcePath } from '../../../engine/src/result'
 import { download } from '../host/files'
+import { readModelAssets } from '../host/source'
 import { projectModelPreview } from '../host/model-preview'
 import { Button, Modal } from './controls'
 import './model-inspector.css'
@@ -36,16 +38,31 @@ type Projection = ReturnType<typeof projectModelPreview>
 
 export function ModelInspector(props: Props) {
   const [opened, show] = useState<ReturnType<typeof openModelDocument>>()
+  const [assets, approve] = useState<ModelAssets>()
+  const [error, report] = useState('')
+  const [reading, wait] = useState(false)
+  async function load(file: File) {
+    wait(true)
+    try {
+      approve(await readModelAssets(file))
+      report('')
+    } catch (err) {
+      report(err instanceof Error ? err.message : String(err))
+    } finally {
+      wait(false)
+    }
+  }
   useEffect(() => {
     const result = openModelDocument(props.source, {
       scope: { id: props.scope, generation: ++generation },
       definitions: modelWorkshop(props.source),
+      assets,
     })
     show(result)
     return () => {
       if (result.ok) result.value.dispose()
     }
-  }, [props.source, props.scope])
+  }, [props.source, props.scope, assets])
   if (!opened) return null
   return (
     <Modal
@@ -55,7 +72,26 @@ export function ModelInspector(props: Props) {
       {opened.ok ? (
         <Inspector {...props} doc={opened.value} />
       ) : (
-        <div role="alert">{opened.error.code}</div>
+        <div className="model-fields">
+          <span role="alert">{error || opened.error.code + ' · ' + path(opened.error.path)}</span>
+          {(assets || opened.error.code === 'model.missingAsset') && (
+            <label>
+              모델 에셋 파일
+              <small>이 모델에 사용할 형상, 리그, 가중치를 선택하세요. 원본은 그대로 유지됩니다.</small>
+              <input
+                type="file"
+                aria-label="모델 에셋 파일"
+                accept=".json,.yaml,.yml"
+                disabled={reading}
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0]
+                  e.currentTarget.value = ''
+                  if (file) void load(file)
+                }}
+              />
+            </label>
+          )}
+        </div>
       )}
     </Modal>
   )
