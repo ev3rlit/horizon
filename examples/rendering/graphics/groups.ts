@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import { intervals } from './intervals'
+import { unpack } from './unpack'
 import { route } from './route'
 import { distribution } from './stats'
 
@@ -26,13 +27,9 @@ type RecordSet = {
 
 export function groups(labels: string[], { gpu, passes }: Timing) {
   if (!(gpu && gpu > 0 && Number.isFinite(gpu))) throw Error('Missing device time')
-  const parts = passes.flatMap((entry) => {
-    const [id, start, end] = entry
-    if (!labels[id] || ![1, 3].includes(entry.length)) throw Error('Invalid pass entry')
-    const label = labels[id],
-      owner = priority(label)
-    if (entry.length === 1) return []
-    return [{ owner, label, begin: start / 1e6, end: end / 1e6, milliseconds: (end - start) / 1e6 }]
+  const parts = unpack(labels, passes).flatMap((part) => {
+    const owner = priority(part.label)
+    return part.milliseconds === null ? [] : [{ ...part, owner }]
   })
   const { union: total, gaps } = intervals(parts.map((p) => ({ ...p, label: String(p.owner) })))
   if (Math.abs(total - gpu) > 1e-6) throw Error('Different whole-frame time')

@@ -44,6 +44,18 @@
 
 [기준 소스](../../../../examples/rendering/graphics/builds.ts)를 번들할 때 원래 커밋의 코드를 불러온다. [보관기](../../../../examples/rendering/graphics/archive.ts)는 입력·장치·주기와 독립 브라우저 5개를 재검사한 다음 JSON을 gzip으로 압축한다. 각 파일의 `capture.data.pixels`에 프레임별 휘도, 역깊이와 RGB 지문, `runs[].data.measures`에 예열을 포함한 제출별 시간과 갱신 기록이 있다. `timing.passes` 항목은 [`labels` 배열의 인덱스, 프레임 기준 시작 ns, 종료 ns]다. 원소가 하나면 빈 패스다. `comparison`과 `cross`에는 전체 화면과 국소 집계가 있다. 로컬 `artifacts/graphics-v1-04`에 보존한 `capture.json.frames/순번.gz`에서 좌상단부터 행 순서 RGB8 원본을 읽을 수 있다.
 
+### 보관 자료 재계산
+
+저장소 루트에서 아래 세 명령은 장치를 사용하지 않는다.
+
+```sh
+node --import tsx examples/rendering/graphics/recheck.ts
+node --import tsx examples/rendering/graphics/verdict.ts
+node --import tsx examples/rendering/graphics/groups.ts docs/features/graphics/v1/measurements/webgpu-*-baseline.json.gz
+```
+
+[재계산기](../../../../examples/rendering/graphics/recheck.ts)는 기준과 후보의 압축 기록을 읽고 [구간 복원](../../../../examples/rendering/graphics/unpack.ts) 뒤 제출별 시간, 5회 요약, 독립 깊이와 선형 휘도를 대조한다. [판정기](../../../../examples/rendering/graphics/verdict.ts)는 보관된 표시 오차와 AB·BA 각 120개를 사용한다. 마지막 명령은 [영역별 시간](measurements/groups.ko.md)을 출력한다. 압축 자료는 프레임별 RGB 지문과 오차 통계까지 포함한다. 전체 화면 RGB 통계를 처음부터 다시 만들 때는 로컬의 전체 원본이 필요하다. [보관한 PNG](measurements/frames/index.html#taa)는 별도 [테스트](../../../../examples/rendering/graphics/screens.test.ts)로 검증한다.
+
 ### 최종 소스와 측정판 대조
 
 저장소 루트에서 `node --import tsx examples/rendering/graphics/relink.ts`로 대조한다. [측정판 선택](../../../../examples/rendering/graphics/builds.ts)에 적힌 커밋을 읽을 수 있는 작업 사본에서 실행한다. [비교기](../../../../examples/rendering/graphics/relink.ts)는 보관된 WebGPU 설정을 하나씩 읽고, 같은 설정을 당시 소스와 현재 소스에서 각각 번들한다. [기록 장치](../../../../examples/rendering/graphics/relink-road.ts)에서 처음 제출한 프레임의 패스·자원·의존 관계, 파이프라인의 타깃·바인딩·셰이더를 비교한다. 캐시 키, 진단용 줄 번호, 빈 줄, 줄 양끝의 공백과 런타임 시간은 제외한다. 23개 설정을 WGSL·GLSL로 검사했다. 이 검사는 브라우저를 열지 않으며 WebGL 2의 실기 허용 범위를 넓히지 않는다.
