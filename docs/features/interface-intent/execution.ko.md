@@ -1,6 +1,6 @@
 # 계획을 미리 실행한 뒤 실제 월드에 적용하는 조건
 
-[전체 분석](analysis.ko.md) · [원문](proposal.ko.md) · [회복 판정](evaluation.ko.md) · [Execution 계약](../execution/contract.ko.md)
+[전체 분석](analysis.ko.md) · [원문](proposal.ko.md) · [회복 판정](evaluation.ko.md) · Execution 계약(`docs/features/execution/contract.ko.md`)
 
 **01 Ultra 분석 · 2026-12-26** — 원문 18~21·31·39~41·47·51절을 두 실행 방식에서 확인했다. 저장소 루트에서 각 JavaScript 블록을 `node --import tsx --input-type=module`로 독립 실행한다.
 
@@ -92,7 +92,7 @@ try {
 
 ## W2 · 두 번 회복해도 출력 번호는 그대로다
 
-[작업 트리의 Execution 월드](../../../packages/engine/src/worlds/execution.ts)에서 10 Hz로 체력을 10씩 올린다. 체력이 100에 도달할 때만 출력한다. 이 경로의 저장 데이터에 있는 `revision`은 발행한 출력 수에 따라 증가한다.
+작업 트리의 Execution 월드(`packages/engine/src/worlds/execution.ts`)에서 10 Hz로 체력을 10씩 올린다. 체력이 100에 도달할 때만 출력한다. 이 경로의 저장 데이터에 있는 `revision`은 발행한 출력 수에 따라 증가한다.
 
 | 전투 시각 | 확정 횟수 `tick` | 체력 | 출력 번호 `revision` |
 | --- | ---: | ---: | ---: |
@@ -103,7 +103,7 @@ try {
 
 세 번째 확정 때 화면 구독자가 실패했다. 결과는 `committed`와 경고 1건이었다. 같은 실행 요청을 다시 제출했을 때 새 통지는 0건이었다. 상태 목표는 100 ms에 이미 충족됐다. 출력 번호가 달라질 때만 목표를 평가하면 200 ms 늦게 발견한다.
 
-**제안.** 상태 관측에는 대상 세대와 확정 순서를 사용하고, 사건 소비는 해당 스트림의 발행 위치를 사용한다. [bindWorldOperation](../../../packages/engine/src/worlds/operation.ts)은 같은 세대·확정 틱의 계산을 여러 소비자가 재사용할 때 참고할 수 있다. [방의 저장 번호](authority.ko.md)와 [선언 편집 번호](../../../packages/engine/src/declaration/state.ts)도 증가 조건이 다르다. 모든 번호에 한 종류의 최신성 검사를 적용할 수 없다.
+**제안.** 상태 관측에는 대상 세대와 확정 순서를 사용하고, 사건 소비는 해당 스트림의 발행 위치를 사용한다. bindWorldOperation(`packages/engine/src/worlds/operation.ts`)은 같은 세대·확정 틱의 계산을 여러 소비자가 재사용할 때 참고할 수 있다. [방의 저장 번호](authority.ko.md)와 [선언 편집 번호](../../../packages/engine/src/declaration/state.ts)도 증가 조건이 다르다. 모든 번호에 한 종류의 최신성 검사를 적용할 수 없다.
 
 <details>
 <summary>W2 · 재현 코드</summary>
@@ -165,6 +165,6 @@ try {
 | [runtime.analyze와 execute](../../../packages/engine/src/declaration/operations.ts) | 초기 선언에 대한 참조·접근 분석과 실제 세션의 사전 검사 | 사전 검사 후에도 게임 규칙은 입력을 거부할 수 있다. 예상 영향과 실제로 반영된 범위를 따로 기록한다. |
 | [fork와 replay](../../../packages/engine/src/worlds/replay.ts) | 저장 가능한 월드에서 입력 후보별 결과와 발행 요청을 비교한다. | W1에서 분기 출력을 격리했다. 임의의 호스트 호출이나 외부 결제 격리는 증명하지 않았다. 분기 상태를 원본에 덮어쓰지 말고 승인된 행동을 현 상태에 적용한다. |
 | [evaluateWorlds](../../../packages/engine/src/worlds/evaluate.ts) | 미리 선언한 입력열을 비교한다. 외부 효과나 공유 자원 충돌은 병렬 배치를 제한한다. | 순차 실행도 외부 효과를 막아 주지는 않는다. 효과가 미상인 경우에는 효과를 차단하거나 모의할 수 있는 경로에서만 미리 실행한다. |
-| [저장 프로필 검사](../../../packages/engine/src/worlds/snapshot.ts) | `composition-v1`은 외부 프로세서나 사용자 대수가 포함된 경우를 제한한다. | [기존 GAS 실험 1절](../multi-world-runtime/simulation-verification.ko.md)을 재실행했다. 12틱 실행 후 저장이 `world.unsupported`로 거부됐다. 실행 가능과 미리보기 가능을 별도로 조회해야 한다. |
+| [저장 프로필 검사](../../../packages/engine/src/worlds/snapshot.ts) | `composition-v1`은 외부 프로세서나 사용자 대수가 포함된 경우를 제한한다. | 기존 GAS 실험 1절(`docs/features/multi-world-runtime/simulation-verification.ko.md`)을 재실행했다. 12틱 실행 후 저장이 `world.unsupported`로 거부됐다. 실행 가능과 미리보기 가능을 별도로 조회해야 한다. |
 
 W1은 기존 `WorldRuntime`, W2는 별도 `openExecutionWorld` 경로에서 실행했다. 두 경로의 저장본 교환, 자동 재계획, 실제 입출력 장치, 원격 거래의 원자성은 검증하지 않았다.

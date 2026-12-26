@@ -18,10 +18,6 @@
       "everlight-engine/ability": ["./packages/engine/src/declaration/ability.ts"],
       "everlight-engine/attribute": ["./packages/engine/src/declaration/attribute.ts"],
       "everlight-engine/tag": ["./packages/engine/src/declaration/tag.ts"],
-      "everlight-engine/composition": ["./packages/engine/src/composition/index.ts"],
-      "everlight-engine/domains": ["./packages/engine/src/domains/index.ts"],
-      "everlight-engine/network": ["./packages/engine/src/network/index.ts"],
-      "everlight-engine/ui": ["./packages/engine/src/ui/index.ts"],
       "everlight-engine/interface": ["./packages/engine/src/interface/index.ts"],
       "everlight-engine/worlds": ["./packages/engine/src/worlds/index.ts"]
     },

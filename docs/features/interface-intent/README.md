@@ -168,7 +168,7 @@ NODE
 | 누가 무엇을 요청할 수 있나? | [API 색인](../../../packages/capability/src/schema.ts)은 함수와 타입을 설명한다. [네트워크](../../../packages/engine/src/network/actions.ts)는 접속자별 명령을 공개하고 요청을 검사한다. | 기능의 존재, 주체의 권한, 현재 상태에서의 실행 가능 여부를 나눈다. 예를 들어 물약이 없으면 사용 불가 사유를 표시하되, 관전자에게는 사용 권한을 주지 않는다. |
 | 행동을 어디에 연결하나? | [UI 흐름](../../../packages/engine/src/ui/flow.ts)은 호스트에 명령을 제출한다. [AI 행동](../../../packages/engine/src/ai/index.ts)은 [도메인 명령](../../../packages/engine/src/domains/execution.ts)을 호출한다. | 두 경로가 같은 도메인 규칙과 거부 사유를 쓰게 한다. UI의 `accepted`만으로 목표 달성을 결정하지 않는다. |
 | 목표를 어떻게 판정하나? | [현재 Intent](../../../packages/engine/src/intent/schema.ts)는 시나리오의 특정 시각에 값·출력·오류를 검사한다. [solveIntent](../../../packages/engine/src/intent/index.ts)는 허용된 옵션을 바꿔 시나리오를 재생한다. | 실행 중인 대상은 [기존 관측식](../../../packages/engine/src/composition/observation.ts)으로 평가한다. 실행한 명령, 관측한 상태와 시각, 목표 판정을 따로 기록한다. 관측 실패와 목표 미달도 구별한다. |
-| 계획을 언제 다시 검사하나? | [규칙 분석](../../../packages/engine/src/composition/plan.ts)은 읽기·쓰기·출력을 수집한다. [Execution](../../../packages/engine/src/execution/types.ts)은 입력의 범위·세대·시각·변경 번호를 구분한다. | 의도의 수정 번호와 대상 상태의 변경 번호를 따로 확인한다. 미리보기 뒤 대상이나 권한이 바뀌면 효과를 적용하기 전에 다시 검사한다. |
+| 계획을 언제 다시 검사하나? | [규칙 분석](../../../packages/engine/src/composition/plan.ts)은 읽기·쓰기·출력을 수집한다. Execution(`packages/engine/src/execution/types.ts`)은 입력의 범위·세대·시각·변경 번호를 구분한다. | 의도의 수정 번호와 대상 상태의 변경 번호를 따로 확인한다. 미리보기 뒤 대상이나 권한이 바뀌면 효과를 적용하기 전에 다시 검사한다. |
 
 ## 첫 구현에서 확인할 것
 

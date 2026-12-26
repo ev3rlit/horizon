@@ -104,7 +104,7 @@ P2의 공개 경로에서 사람이 계획을 검토하고 고칠 수 있게 한
 
 ## P4 계획 선택과 격리 실험
 
-[P4 프롬프트](prompt.ko.md#p4) · [대기 입력과 분기](execution.ko.md) · [멀티 월드 복원 범위](../multi-world-runtime/simulation-verification.ko.md)
+[P4 프롬프트](prompt.ko.md#p4) · [대기 입력과 분기](execution.ko.md) · 멀티 월드 복원 범위(`docs/features/multi-world-runtime/simulation-verification.ko.md`)
 
 P3의 같은 위임 안에서 **03 Ultra**가 명시된 계획과 교체 가능한 두 번째 선택 방식, 분기 실행, 결과 비교를 연결한다. 산출물은 동일한 목표에 수단을 바꿀 수 있는 예제, 후보별 비용과 탈락 이유, 원본에 적용할 때의 재검사 기록이다.
 
@@ -130,7 +130,7 @@ P3의 같은 위임 안에서 **03 Ultra**가 명시된 계획과 교체 가능�
 
 ## Persistent 완료와 중단
 
-[04A·04B 실행 지침](prompt.ko.md#persistent-공통-규칙) · [저장소 규칙](../../../rules/development-mode/README.md#persistent의-종료-조건)
+[04A·04B 실행 지침](prompt.ko.md#persistent-공통-규칙) · [저장소 규칙](../../../rules/development-mode/README.md)
 
 각 회차의 03이 끝나면 **04A 기준 측정**을 먼저 한다. 측정값이 없으므로 특정 밀리초나 개선률을 가정하지 않는다. **04B 개선**은 같은 결과를 내는 데 불필요하게 반복한 일을 줄인다. 아래 입력·표본 수·상한은 이번 계획의 제안이다. 실제 시간이 정해지지 않아 실험 횟수로 한도를 정했다.
 

@@ -97,7 +97,7 @@ for (const mode of ['repeat', 'new', 'wait', 'slow']) {
 | Semantics · Observation · Representation | [신호 포트](../../../packages/engine/src/composition/ports.ts), [관측식](../../../packages/engine/src/composition/observation.ts), [컨텍스트](../../../packages/engine/src/context/runtime.ts), 화면·소리·구조화 데이터 | 단위가 같은 체력 비율과 마나 비율의 의미를 구별하고, 서로 다른 시점에 읽은 값이 한 상태처럼 보이지 않게 하는 규칙. |
 | Capability · Action · Authority | [도메인 명령](../../../packages/engine/src/domains/execution.ts), [AI 행동](../../../packages/engine/src/ai/index.ts), [GAS 활성화 검사](../../../packages/engine/src/gameplay/abilities/runtime.ts), 명령 허용과 결과 | 같은 행동을 새 매체로 전달해도 숨겨진 입력과 내부 사유가 노출되지 않고, 승인한 범위만 실행되는 연결. |
 | Intent · Constraint · Preference | [시나리오 목표](../../../packages/engine/src/intent/schema.ts), [테스트 불변식](../../../packages/engine/src/testing/world.ts), 기존 조건·수치식 | 직접 지정한 행동과 위임 범위, 필수 조건을 강제할 단계, 허용된 후보 사이의 선호 순서, 기한과 취소의 의미. |
-| Plan · Outcome | [실행 전 분석](../../../packages/engine/src/declaration/operations.ts), [Execution](../../../packages/engine/src/execution/types.ts), [명령 영수증](../../../packages/engine/src/network/server.ts), [발행 기록](../../../packages/engine/src/composition/publication.ts) | 선택한 행동과 전제가 담긴 계획, 그 계획의 실행 시도, 확정한 효과와 실제로 관측한 결과 사이의 대응. |
+| Plan · Outcome | [실행 전 분석](../../../packages/engine/src/declaration/operations.ts), Execution(`packages/engine/src/execution/types.ts`), [명령 영수증](../../../packages/engine/src/network/server.ts), [발행 기록](../../../packages/engine/src/composition/publication.ts) | 선택한 행동과 전제가 담긴 계획, 그 계획의 실행 시도, 확정한 효과와 실제로 관측한 결과 사이의 대응. |
 
 **권장하는 분리.** 화면을 열거나 물약 하나를 쓰는 호출은 지금처럼 직접 수행한다. 목표를 위임할 때는 목표와 제약을 직렬화 가능한 선언으로 보관하고, 누가 무엇을 맡겼는지와 그 진행 상태는 실행별로 관리한다. 조건 평가와 실행 시점은 기존 계산·실행 계획을 재사용한다. 계획이 바뀌어도 원래 목표의 식별과 수정 이력을 잃지 않아야 한다.
 
@@ -140,7 +140,7 @@ for (const mode of ['repeat', 'new', 'wait', 'slow']) {
 | B13 | 미검증. 시나리오 편집과 실행 중 재계획은 별개다. | 수정·취소 전 확정된 효과는 보존하고 늦게 도착한 옛 계획의 결과를 새 계획에 귀속하지 않는다. |
 | B14 | 부분 근거. 실제 CLI와 복제본의 허용 명령 목록이 일치했다. | 소스 접근 없이 AI가 공개 의미로 명령을 찾고 권한 없음·자원 부족·관측 지연을 구분한다. |
 
-**54~55절 측정 제안.** 기존 직접 호출과 기능을 사용하지 않는 새 빌드에 같은 입력을 재생해 상태·출력부터 대조한다. 이후 동일 장치에서 준비 시간과 반복 실행 비용을 분리하고 분포와 표본 수를 남긴다. 1%와 p95 목표는 아직 측정하지 않았다. [지속 평가 방식](../benchmark/contract.ko.md)으로 같은 예산에서 AI가 최초로 통과한 시점과 최종 제출을 따로 채점한다. 구매 과제에서는 최종 수량만 채점하지 않고 총지출, 중복 명령 수, 권한 밖 정보 노출도 확인한다.
+**54~55절 측정 제안.** 기존 직접 호출과 기능을 사용하지 않는 새 빌드에 같은 입력을 재생해 상태·출력부터 대조한다. 이후 동일 장치에서 준비 시간과 반복 실행 비용을 분리하고 분포와 표본 수를 남긴다. 1%와 p95 목표는 아직 측정하지 않았다. 지속 평가 방식(`docs/features/benchmark/contract.ko.md`)으로 같은 예산에서 AI가 최초로 통과한 시점과 최종 제출을 따로 채점한다. 구매 과제에서는 최종 수량만 채점하지 않고 총지출, 중복 명령 수, 권한 밖 정보 노출도 확인한다.
 
 ## 02 Max에서 결정할 사항
 
@@ -154,7 +154,7 @@ for (const mode of ['repeat', 'new', 'wait', 'slow']) {
 
 ## 재현 방법
 
-2026-12-26, Node.js 22.16.0, 기준 커밋 `708aa0f936d4`와 분석 당시 작업 트리에서 실행했다. W2와 일부 테스트는 아직 커밋되지 않은 [Execution](../../../packages/engine/src/execution/index.ts)과 [월드 연결](../../../packages/engine/src/worlds/execution.ts)이 필요하다. 저장소 루트에서 다음 명령으로 이번 분석의 **10개 실험**을 각각 새 프로세스에서 실행한다. 기존 README의 두 실험은 이 수에 포함하지 않았다.
+2026-12-26, Node.js 22.16.0, 기준 커밋 `708aa0f936d4`와 분석 당시 작업 트리에서 실행했다. W2와 일부 테스트는 아직 커밋되지 않은 Execution(`packages/engine/src/execution/index.ts`)과 월드 연결(`packages/engine/src/worlds/execution.ts`)이 필요하다. 저장소 루트에서 다음 명령으로 이번 분석의 **10개 실험**을 각각 새 프로세스에서 실행한다. 기존 README의 두 실험은 이 수에 포함하지 않았다.
 
 ```sh
 python3 - <<'PY'
@@ -198,6 +198,6 @@ node --import tsx --test \
 node --import tsx tests/multi-world-interfaces.mjs
 ```
 
-33개 파일에서 189건이 통과했고 실패·건너뜀은 0건이었다. 개별 문서의 테스트 수는 이 집계와 겹친다. 마지막 통합 검사는 별도로 통과했다. 기존에 빌드된 코어와 CLI, 소스의 에디터 모델과 로컬 MCP 서버를 사용했다. 원격 MCP 연결이나 브라우저 렌더링은 검사하지 않았다. 저장·분기 범위는 [멀티 월드 재현 문서](../multi-world-runtime/simulation-verification.ko.md) 1절의 세 시험도 별도로 재실행했다.
+33개 파일에서 189건이 통과했고 실패·건너뜀은 0건이었다. 개별 문서의 테스트 수는 이 집계와 겹친다. 마지막 통합 검사는 별도로 통과했다. 기존에 빌드된 코어와 CLI, 소스의 에디터 모델과 로컬 MCP 서버를 사용했다. 원격 MCP 연결이나 브라우저 렌더링은 검사하지 않았다. 저장·분기 범위는 멀티 월드 재현 문서(`docs/features/multi-world-runtime/simulation-verification.ko.md`) 1절의 세 시험도 별도로 재실행했다.
 
 </details>

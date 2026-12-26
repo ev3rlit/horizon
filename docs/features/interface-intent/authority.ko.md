@@ -1,6 +1,6 @@
 # 기능을 찾고 행동을 승인하는 기준
 
-[전체 분석](analysis.ko.md) · [원문](proposal.ko.md) · [월드 호스팅 제안](../world-hosting/proposal.ko.md)
+[전체 분석](analysis.ko.md) · [원문](proposal.ko.md) · 월드 호스팅 제안(`docs/features/world-hosting/proposal.ko.md`)
 
 **01 Ultra 분석 · 2026-12-26** — 원문 8·25·30·43~44절에서 “사용할 수 있다”의 의미를 구분해야 한다. 어떤 구매 명령이 등록돼 있고 그 명령을 보낼 권한이 있어도, 마지막 한 개가 그사이 팔렸다면 실행은 거부된다. 권한이 같은 두 사람도 각자 다른 시점의 재고를 볼 수 있다.
 
