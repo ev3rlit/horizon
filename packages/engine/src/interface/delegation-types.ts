@@ -17,6 +17,8 @@ export type DelegatedPlan = {
   replacements: { from: string; to: string }[]
 }
 export type DelegationPolicy = {
+  /** Fresh, public identifier for this execution, issued by the trusted adapter. */
+  publicId: string
   lineage: string
   grant: string
   owner: string
@@ -57,6 +59,8 @@ export type DelegationPolicy = {
   }
 }
 export type DelegationReview = {
+  execution: string
+  scope?: { candidates: DelegatedStep[]; replacements: DelegatedPlan['replacements']; limit: number }
   lineage: string
   grant: string
   intent: string

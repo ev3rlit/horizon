@@ -36,7 +36,8 @@ function matches(a: unknown, b: unknown) {
 /** Own one grant and its coexisting plans. Bind authenticated principals and trusted owner callbacks
  * on the server. Persist only the private read snapshot in the same transaction as the game. */
 export function createDelegationHost(policy: DelegationPolicy, saved?: unknown): DelegationHost {
-  const { generate, validate, inspect, budget, ...binding } = policy
+  const { generate, validate, inspect, budget, publicId, ...binding } = policy
+  identifier.parse(publicId)
   checkTree(binding)
   const grant = freeze(grantSchema.parse(binding))
   const { owner, delegate, limits } = grant
@@ -94,6 +95,16 @@ export function createDelegationHost(policy: DelegationPolicy, saved?: unknown):
       substituted: approved,
       checks: [],
       ticket: freeze({
+        execution: publicId,
+        ...(grant.mode === 'scope'
+          ? {
+              scope: {
+                candidates: d.candidates,
+                replacements: d.replacements,
+                limit: grant.replacements,
+              },
+            }
+          : {}),
         lineage: grant.lineage,
         grant: grant.grant,
         intent: state.intent.id,
@@ -247,7 +258,7 @@ export function createDelegationHost(policy: DelegationPolicy, saved?: unknown):
     order(who, id) {
       const o = order(id)
       if (!o) return
-      const header = { id: state.intent.id, ref: id, recordRevision: o.recordRevision, status: o.status }
+      const header = { id: publicId, ref: id, recordRevision: o.recordRevision, status: o.status }
       if (who === owner && access(who)?.read)
         return frozen({
           ...header,

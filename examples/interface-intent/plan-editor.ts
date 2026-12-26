@@ -13,7 +13,8 @@ const regions = ['west-coast', 'east-coast']
 /** Bind independent authoring rights to two collaborators in the coastal city example. */
 export function openCoastPlan() {
   const policy: DelegationPolicy = {
-    lineage: 'City',
+    publicId: crypto.randomUUID(),
+    lineage: crypto.randomUUID(),
     grant: 'coast',
     owner: 'Ada',
     delegate: 'helper',

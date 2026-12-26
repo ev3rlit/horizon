@@ -85,6 +85,7 @@ export function openDelegatedScout(mode: 'proposal' | 'fixed' | 'scope', replace
     }
   }
   const host = createDelegationHost({
+    publicId: crypto.randomUUID(),
     lineage: crypto.randomUUID(),
     grant: 'Recovery',
     owner: 'Ada',

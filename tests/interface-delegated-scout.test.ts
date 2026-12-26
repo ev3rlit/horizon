@@ -16,6 +16,13 @@ function approved(t: TestContext, mode: 'fixed' | 'scope', replacements: 0 | 1 =
   assert.ok(station)
   assert.equal(station.selected.action, 'station')
   assert.equal(station.planRevision, 1)
+  if (mode === 'scope') {
+    assert.deepEqual(
+      station.scope?.candidates.map((s) => s.action),
+      ['station', 'potion'],
+    )
+    assert.equal(station.scope?.limit, replacements)
+  } else assert.equal(station.scope, undefined)
   assert.ok(host.approve('Ada', station))
   return { ...battle, station }
 }

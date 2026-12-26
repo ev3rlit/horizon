@@ -70,6 +70,14 @@ const plan = z.strictObject({
   replacements: z.array(z.strictObject({ from: identifier, to: identifier })),
 })
 const ticket = z.strictObject({
+  execution: identifier,
+  scope: z
+    .strictObject({
+      candidates: plan.shape.candidates,
+      replacements: plan.shape.replacements,
+      limit: natural,
+    })
+    .optional(),
   lineage: identifier,
   grant: identifier,
   intent: identifier,
@@ -259,6 +267,12 @@ export function decodeArchive(
         t.planRevision === p.revision &&
         definitions.get(t.revision)?.some((def) => sameData(def, d)) &&
         d.candidates.some((s) => sameData(s, t.selected)) &&
+        sameData(
+          t.scope,
+          grant.mode === 'scope'
+            ? { candidates: d.candidates, replacements: d.replacements, limit: grant.replacements }
+            : undefined,
+        ) &&
         p.checks.every((key, i) => t.selected.requires[i] === key),
     )
   }

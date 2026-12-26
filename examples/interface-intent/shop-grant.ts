@@ -11,6 +11,7 @@ export function shopGrant(
 ): DelegationPolicy {
   const { race = false, scope = false, lineage = 'market' } = options
   return {
+    publicId: crypto.randomUUID(),
     lineage,
     grant: 'G4',
     owner: 'Ada',

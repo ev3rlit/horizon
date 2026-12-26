@@ -5,6 +5,7 @@ import type { DelegationPolicy } from '../packages/engine/src/interface/delegati
 
 function policy(): DelegationPolicy {
   return {
+    publicId: 'execution',
     lineage: 'test',
     grant: 'G',
     owner: 'owner',

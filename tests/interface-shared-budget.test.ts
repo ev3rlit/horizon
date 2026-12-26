@@ -69,7 +69,7 @@ for (const scope of [false, true])
           assert.deepEqual(counter.outputs, n === 1 ? [2] : [2, 2])
           assert.equal(host.intent('helper'), undefined)
           assert.deepEqual(host.order('helper', first), {
-            id: 'I7',
+            id: reviews[i].execution,
             ref: first,
             status: 'applied',
             recordRevision: 2,
@@ -200,6 +200,11 @@ test('P3-C · policy and archive boundaries reject invalid resources and mismatc
   const single = createDelegationHost(shopGrant(inspectPurchase(race(t).counter)))
   assert.equal(single.edit('Ada', { revision: 3, replace: { quantity: 4 } }).ok, false)
   assert.equal(single.generations(), 1)
+  const independent = race(t)
+  const original = host.review('Ada', 'B')!
+  assert.notEqual(original.execution, independent.reviews[1].execution)
+  assert.equal(independent.host.submit('helper', 'B', original), 'conflict')
+  assert.equal(independent.host.read().requests, 0)
   const tampered = structuredClone(saved)
   tampered.orders[0].review.selected.value = 1
   assert.throws(() => createDelegationHost(policy, tampered))
