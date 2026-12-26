@@ -8,6 +8,7 @@ import type { Vec3 } from '../../scene/types'
 import { viewMatrix, viewPlanes, type LightView, type LocalLight } from './atlas'
 import { windowCenter, windowMatrix, windowPlanes } from './cascades'
 import { lightBuffer, tileBuffer } from './local'
+import { validateCasterLayers } from './layers'
 import { advanceSun, createSun, isAnimated, type Cascade, type SunSettings, type SunState } from './sun'
 import { createTiles, scheduleTiles, type Face, type Tiles, type TileSettings } from './tiles'
 
@@ -45,6 +46,7 @@ function sunState(context: HostContext): SunState | null {
   const settings = optionsOf<SunSettings>(context, 'shadow.cascaded')
   if (!settings) return null
   const { sun } = stateOf(context)
+  if (sun.plan !== context.plan) validateCasterLayers(context.plan)
   if (sun.frame !== context.frame || sun.plan !== context.plan) advanceSun(context, sun, settings)
   return sun
 }
@@ -73,7 +75,7 @@ function localState(context: HostContext): LocalState | null {
     // Another plan may have made the atlas anew.
     Object.assign(local, { plan, world: world.id, tiles: createTiles(), frame: -1 })
   if (local.frame === frame) return local
-  local.frame = frame
+  const changes = context.input('shadow.casters.changes') as readonly number[]
   const planes = context.input('camera.frustum') as readonly number[]
   scheduleTiles(
     local.tiles,
@@ -83,11 +85,12 @@ function localState(context: HostContext): LocalState | null {
       camera: camera.position,
       frustum: Array.from({ length: 6 }, (_, i) => planes.slice(i * 4, i * 4 + 4)),
       pixelAngle: (2 * Math.tan(camera.fov / 2)) / renderSize[1],
-      changes: context.input('shadow.casters.changes') as readonly number[],
+      changes,
       animated: isAnimated(plan),
     },
     settings,
   )
+  local.frame = frame
   context.measure('render.shadow.tiles.drawn', local.tiles.updates.length)
   return local
 }
@@ -178,10 +181,28 @@ export type ShadowHostOptions = Readonly<{
    * radius means everything. */
   changes?: readonly Id[]
 }>
+/** Each sphere must be present, including its flag. An infinite radius dirties the entire map. */
+function validChanges(value: InputValue): value is readonly number[] {
+  if (!Array.isArray(value) || value.length % 5 !== 0) return false
+  for (let i = 0; i < value.length; i += 5) {
+    const radius = value[i + 3]
+    const still = value[i + 4]
+    if (
+      !Number.isFinite(value[i]) ||
+      !Number.isFinite(value[i + 1]) ||
+      !Number.isFinite(value[i + 2]) ||
+      typeof radius !== 'number' ||
+      !(radius >= 0) ||
+      (still !== 0 && still !== 1)
+    )
+      return false
+  }
+  return true
+}
 /** Reads one of the inputs that `shadowHost` was given. */
 function changesFrom(context: HostContext, id: Id): readonly number[] {
   const value = context.input(id)
-  if (!Array.isArray(value) || value.length % 5 || value.some((item) => Number.isNaN(item)))
+  if (!validChanges(value))
     throw fault(
       'casterChanges',
       ['inputs', id],
@@ -189,7 +210,7 @@ function changesFrom(context: HostContext, id: Id): readonly number[] {
       { input: id, length: Array.isArray(value) ? value.length : null },
       'runtime',
     )
-  return value as readonly number[]
+  return value
 }
 
 /** Supplies the inputs of `cascadedShadows` and `localShadows`: where every map lies, and whether

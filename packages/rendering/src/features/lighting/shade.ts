@@ -5,13 +5,13 @@ import type { FeaturePart } from '../../ir/compose'
 export const shadeModules: readonly FeaturePart[] = [
   module('lighting.sun', {
     description: 'Light of the sun that a surface reflects.',
-    uses: ['lighting.surface', 'sun.light', 'sun.radiance', 'cloud.transmittance'],
+    uses: ['lighting.surface', 'sun.light', 'sun.incident'],
     code: wgsl`
       /** Luminance towards the eye while a share \`visible\` of the sun is not hidden, cd/m^2. */
       fn sun_reflected(s: Shaded, p: vec3f, visible: f32) -> vec3f {
         let light = shading_light(s, sun_toward(), sun_spread());
         if (visible <= 0.0 || all(light <= vec3f(0.0))) { return vec3f(0.0); }
-        return light * sun_radiance(p) * (visible * cloud_transmittance(p));
+        return light * sun_incident(p, visible);
       }
     `,
   }),

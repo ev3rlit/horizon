@@ -7,7 +7,24 @@ type Drift = { time: number; offset: [number, number] }
  * clouds so far, m. A steady wind gives the same drift at a time however it was reached. */
 export function cloudHost(): HostModule {
   const windOf = (context: HostContext): readonly [number, number] => {
-    const wind = context.input('weather.wind') as readonly number[]
+    const wind = context.input('weather.wind')
+    if (
+      typeof wind === 'number' ||
+      wind.length !== 3 ||
+      ![wind[0], wind[1], wind[2]].every(Number.isFinite)
+    )
+      throw fault(
+        'inputKind',
+        ['inputs', 'weather.wind'],
+        'Cloud wind needs three finite components in metres per second.',
+      )
+    const coverage = context.optionalInput('weather.cloudCoverage')
+    if (coverage !== undefined && (typeof coverage !== 'number' || !(coverage >= 0 && coverage <= 1)))
+      throw fault(
+        'inputKind',
+        ['inputs', 'weather.cloudCoverage'],
+        'Cloud coverage needs a fraction from zero to one.',
+      )
     return [wind[0], wind[2]]
   }
   return {

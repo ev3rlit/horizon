@@ -127,6 +127,7 @@ type Instance = Member & {
 }
 /** What the last frame did, for reports and captures. */
 export type FrameRecord = Readonly<{
+  time: number
   frame: number
   scheduled: ScheduledFrame
   cpu: ReadonlyMap<Id, number>
@@ -866,6 +867,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const all = pool.all()
       const compiled = core.pipelines.statistics()
       last = {
+        time: input.time,
         frame,
         scheduled,
         cpu,
@@ -1007,6 +1009,19 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           ...(scheduled &&
             settings.cycleOrder === 'dependency' && {
               reads: frequencyReads(facts, scheduled),
+              completions: scheduled.decisions.flatMap(({ id, update }) => {
+                const sample = scheduled.state.cycles[id]?.completed
+                return update === 'frequency' && sample
+                  ? [
+                      {
+                        id,
+                        capturedTime: sample.time,
+                        age: last!.time - sample.time,
+                        inputRevisions: { ...sample.revisions },
+                      },
+                    ]
+                  : []
+              }),
             }),
         },
         last: last?.scheduled.state.plan === ready.plan ? last : null,

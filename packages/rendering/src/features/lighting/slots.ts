@@ -66,6 +66,16 @@ export const lightingSlots = defineFeature({
       fallback: 'return 1.0;',
       space: 'world',
     }),
+    module('sun.incident', {
+      description:
+        'Direct illumination after air, cloud transmission and the local visibility of the sun, lx.',
+      uses: ['sun.radiance', 'cloud.transmittance'],
+      code: wgsl`
+        fn sun_incident(p: vec3f, visible: f32) -> vec3f {
+          return sun_radiance(p) * (visible * cloud_transmittance(p));
+        }
+      `,
+    }),
 
     slot('sky.radiance', {
       description:

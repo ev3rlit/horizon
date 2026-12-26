@@ -155,6 +155,13 @@ export type ViewReport = Readonly<{
     adopted: number
     warnings: readonly string[]
     cycles: readonly CycleDecision[]
+    /** Time in seconds and input revisions of the last complete sample of each periodic job. */
+    completions?: readonly Readonly<{
+      id: Id
+      capturedTime: number
+      age: number
+      inputRevisions: Readonly<Record<Id, number>>
+    }>[]
     /** Periodic inputs of other passes in dependency mode, including both completed copies. */
     reads?: readonly (StepRead & {
       readonly pass: Id

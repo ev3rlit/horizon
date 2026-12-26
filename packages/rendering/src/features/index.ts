@@ -31,6 +31,10 @@ export {
 } from './post'
 export { environmentSlots } from './common/environment'
 export {
+  ambientOcclusion,
+  skyLighting,
+  skyLightingSchema,
+  type SkyOptions,
   brdf,
   clusteredLights,
   deferredLighting,
@@ -51,6 +55,7 @@ export {
   type InstanceList,
 } from './geometry'
 export { atmosphere, skyComposite, skySlots } from './atmosphere'
+export { inspectCloudShadow, type CloudShadowSample } from './cloud'
 export { cloudDome, cloudHost, cloudLayer, cloudShadows, cloudView } from './cloud'
 export { groundFog, mediumMarch } from './fog'
 export * from './field'
