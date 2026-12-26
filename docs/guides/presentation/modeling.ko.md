@@ -45,7 +45,7 @@ try {
 3. `plate.width`의 원본 위치 `program.compose[0].options.width`와 영향받는 `port`, `starboard`를 확인합니다. 값을 10에서 8로 바꾸고 **적용**을 누르면 오른쪽 부피가 240에서 192 m³로 바뀝니다. 배치별로 달라지는 인수는 해당 부품을 선택했을 때만 보입니다.
 4. **입력 취소**는 작성 중인 값을 지우고 **되돌리기**는 이전 원본을 새 버전에서 복원합니다. **선언에 반영**은 열린 탭의 사본만 갱신합니다. 파일로 보관할 때는 **JSON 저장** 또는 **YAML 저장**으로 사본을 내려받습니다. 월드에는 적용되지 않습니다.
 
-외부 형상이나 리그를 참조하는 `workshop@3` 원본에서 `model.missingAsset`이 뜨면 **3D 편집**에서 **모델 에셋 파일**로 승인할 `ModelAssets` 묶음을 선택합니다. JSON 또는 YAML 파일로 1 MiB까지 읽습니다. 에셋은 편집 창을 닫으면 해제되므로 다음에 다시 열 때도 같은 버전의 묶음이 필요합니다. 원본 사본에는 참조만 저장됩니다. [식물 예제](../../../examples/procedural-modeling/p4-plant.ts)에서 `plantSource(undefined, 8)`과 `plantAssets(8)`을 각각 JSON 파일로 저장해 원본과 에셋을 함께 시험할 수 있습니다.
+외부 형상이나 리그를 참조하는 `workshop@3` 원본에서 `model.missingAsset`이 뜨면 **3D 편집**에서 **모델 에셋 파일**로 승인할 `ModelAssets` 묶음을 선택합니다. JSON 또는 YAML 파일로 1 MiB까지 읽습니다. 에셋은 편집 창을 닫으면 해제되므로 다음에 다시 열 때도 같은 버전의 묶음이 필요합니다. 원본 사본에는 참조만 저장됩니다. [식물 원본](../../features/procedural-modeling/verification/p34/plant.source.json)을 열고 [같은 판의 에셋](../../features/procedural-modeling/verification/p34/plant.assets.json)을 선택하면 [식물 예제](../../../examples/procedural-modeling/p4-plant.ts)의 줄기 조각을 편집할 수 있습니다.
 
 ## CLI와 구조화 요청으로 편집하기
 
