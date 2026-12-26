@@ -4,6 +4,8 @@
 // the examiner's private capture, or --write <file.jsonl> to normalize it.
 // --crosscheck [file.jsonl] compares the independent 05 exercise with 03
 // and replays 05 on a fresh owner. A replay is not another discovery run.
+// --write-integrated <file.jsonl> records the new integrated 03 exercise
+// after verification and replay. --integrated [file.jsonl] checks it again.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -286,8 +288,70 @@ async function crosscheck(original, file) {
   return second
 }
 
+function verifyIntegrated(original, { calls, owners }) {
+  // Pin the blinded player's commands independently of their responses.
+  const inputs = calls.map(({ stage, line }) => [stage, line])
+  assert.equal(
+    createHash('sha256').update(JSON.stringify(inputs)).digest('hex'),
+    '0d8c9049a6981e559c7e2167589e471abebde0490d0387526f5e71c5915fef05',
+  )
+  assert.deepEqual(owners, original.owners)
+  // One row per exercise. Each number names a verified P2-03 call (1-based).
+  // Repeated numbers require the same public answer across both transports.
+  const sources = [
+    [1, 2, 3, 3, 4, 4, 5, 5, 7, 8, 8, 6, 6],
+    [9, 9, 10, 10, 12, 11],
+    [14, 1, 13, 13, 15, 15, 16, 16, 17, 18],
+    [19, 19, 20, 20, 21, 23, 22, 24, 24],
+    [25, 25, 26, 26, 27, 28],
+  ]
+  const refs = new Map([
+    ['in-heal1', 'in-ada-potion-1'],
+    ['in-buyer1', 'in-ada-market-1'],
+  ])
+  const rename = (ref) => refs.get(ref) ?? ref
+  let index = 0,
+    requests = 0
+  for (const [stage, numbers] of sources.entries()) {
+    for (const number of numbers) {
+      const { line } = calls[index]
+      const reply = structuredClone(original.calls[number - 1].reply)
+      delete reply.protocolVersion
+      delete reply.requestId
+      if (line.startsWith('cli ')) {
+        reply.protocolVersion = '1'
+        reply.requestId = 'requestId-' + ++requests
+      }
+      if (reply.value?.ref) reply.value.ref = rename(reply.value.ref)
+      if (Array.isArray(reply.value)) {
+        for (const entry of reply.value) entry.refs = entry.refs.map(rename)
+      }
+      assert.deepEqual(calls[index], { stage, line, reply }, 'Integrated call ' + (index + 1))
+      index++
+    }
+  }
+  assert.equal(index, calls.length)
+}
+
+async function integrated(original, file, write) {
+  const target = new URL('docs/measurements/interface-intent/integrated-03/player.json', root)
+  const raw = file && archive(readFileSync(file, 'utf8'))
+  const record = write ? raw : JSON.parse(readFileSync(target, 'utf8'))
+  assert(record, 'Expected a .jsonl capture')
+  verifyIntegrated(original, record)
+  if (raw && !write) assert.deepEqual(raw, record)
+  await replay(record)
+  if (write) {
+    const { format } = await import('prettier')
+    mkdirSync(new URL('.', target), { recursive: true })
+    writeFileSync(target, await format(JSON.stringify(record), { parser: 'json', printWidth: 100 }))
+  }
+  return record
+}
+
 const [mode, file] = process.argv.slice(2)
-assert([undefined, '--write', '--check', '--replay', '--crosscheck'].includes(mode))
+const combined = mode === '--integrated' || mode === '--write-integrated'
+assert(combined || [undefined, '--write', '--check', '--replay', '--crosscheck'].includes(mode))
 if (mode === '--write') {
   const evidence = archive(readFileSync(file, 'utf8'))
   verify(evidence)
@@ -308,7 +372,11 @@ duplicate.owners[1].outputs.push(2)
 assert.throws(() => verify(duplicate), assert.AssertionError)
 if (mode === '--check') assert.deepEqual(archive(readFileSync(file, 'utf8')), evidence)
 if (mode === '--replay') await replay(evidence)
-const checked = mode === '--crosscheck' ? await crosscheck(evidence, file) : evidence
+const checked = combined
+  ? await integrated(evidence, file, mode === '--write-integrated')
+  : mode === '--crosscheck'
+    ? await crosscheck(evidence, file)
+    : evidence
 console.log(
   'P2-D',
   mode ?? 'archive',
