@@ -149,15 +149,35 @@ test('P2-A/B · read-only connections cannot settle, acknowledge events, open a 
   g.execute()
   g.shop.counter.poll(20_000)
   g.alerts.ring(true)
-  const before = g.order.report()
+  const snapshot = () =>
+    structuredClone({
+      order: g.order.report(),
+      stamp: g.shop.stamp(),
+      stock: g.shop.counter.state(),
+      payouts: g.shop.counter.outputs,
+      pending: g.alerts.pending(),
+      attempts: g.alerts.attempts,
+      history: g.alerts.history(),
+      scout: g.scout.port.observe(),
+    })
+  const before = snapshot()
   const view = await attach(t, g, 'Ada', true)
-  await view.catalog('ada')
-  const {
-    value: { basis },
-  } = await view.compare(id)
+  const traces = [view.terminal, view.remote].map((binding) => t.mock.method(binding, 'prepare'))
   const pending = { ok: true, value: { ...expected.results.pending, id } }
-  assert.deepEqual(await view.compare(id, { ref: 'R1' }), pending)
-  await view.compare(g.ids.scout, { events: true })
+  async function inspect() {
+    await view.catalog('ada')
+    const reply = await view.compare(id)
+    const { basis } = reply.value
+    assert.deepEqual(reply, { ok: true, value: { ...expected.views.shop20, id, basis } })
+    assert.deepEqual(await view.compare(id, { ref: 'R1' }), pending)
+    assert.deepEqual(await view.compare(g.ids.scout, { events: true }), {
+      ok: true,
+      value: { gap: false, entries: [expected.events.entries[0]] },
+    })
+    assert.deepEqual(snapshot(), before)
+    return basis
+  }
+  const basis = await inspect()
   assert.equal(
     (
       await view.cli(
@@ -184,7 +204,18 @@ test('P2-A/B · read-only connections cannot settle, acknowledge events, open a 
   for (const name of ['interface_run', 'interface_resolve', 'run', 'execute']) {
     assert.equal((await view.tools.call('everlight.' + name, { id })).error.code, -32602)
   }
-  assert.deepEqual(g.order.report(), before)
+  assert.deepEqual(snapshot(), before)
+  assert.equal(await inspect(), basis)
+  const operations = ['list', 'read', 'read', 'read']
+  for (const trace of traces) {
+    const requests = trace.mock.calls.map((call) => call.arguments[0])
+    assert.deepEqual(
+      requests.map((q) => q.op),
+      [...operations, ...operations],
+    )
+    assert.ok(requests.every((q) => q.readOnly === true))
+    trace.mock.restore()
+  }
   assert.equal(g.alerts.pending().length, 1)
   const helper = await attach(t, g, 'helper')
   await helper.catalog('helper')
@@ -238,6 +269,62 @@ test('P2-B · discard both late bodies, CLI diagnostics and all HUD controls acr
     expected.denied,
   )
   assert.deepEqual(g.shop.counter.outputs, [2])
+})
+
+test('P2-B · switch each connection after preparing its private reply and before delivery', async (t) => {
+  const g = start(t)
+  g.approve()
+  g.execute()
+  const id = g.ids.shop
+  const client = await attach(t, g)
+  const prepared = []
+  for (const binding of [client.terminal, client.remote]) {
+    const prepare = binding.prepare
+    t.mock.method(binding, 'prepare', (request) => {
+      const deliver = prepare(request)
+      prepared.push(deliver())
+      binding.authenticate('Bo')
+      return deliver
+    })
+  }
+  const [packet, reply] = await Promise.all([
+    runCli(client.terminal, ['inspect', 'interface', id, '--ref', 'R1']),
+    client.tools.call('everlight.interface_read', { id, ref: 'R1' }),
+  ])
+  const order = { ok: true, value: { ...expected.results.applied, id } }
+  assert.deepEqual(prepared, [order, order])
+  const stale = { ok: false, error: { ...expected.denied.error, code: 'interface.stale' } }
+  assert.deepEqual(JSON.parse(packet.stdout), { protocolVersion: '1', requestId: null, ...stale })
+  assert.equal(packet.stderr, '')
+  assert.deepEqual(reply.result.structuredContent, stale)
+  assert.deepEqual(reply.result.content, [{ type: 'text', text: JSON.stringify(stale) }])
+  assert.deepEqual(g.shop.counter.outputs, [2])
+  assert.equal(g.order.report().ledger.spent.coin, 8)
+})
+
+test('P2-B · restoring the same policy number requires a fresh basis even on a fresh connection', async (t) => {
+  const g = start(t)
+  const id = g.ids.shop
+  const first = await attach(t, g)
+  const original = (await first.compare(id)).value
+  g.limit('Ada', 0)
+  const limited = await attach(t, g)
+  const restricted = (await limited.compare(id)).value
+  assert.deepEqual(restricted.values, { stock: 8 })
+  assert.deepEqual(restricted.actions, {})
+  g.restore(0)
+  const restored = await attach(t, g)
+  const fresh = (await restored.compare(id)).value
+  assert.deepEqual(fresh, { ...original, basis: fresh.basis })
+  assert.equal(new Set([original.basis, restricted.basis, fresh.basis]).size, 3)
+  const action = { id, action: 'buy', inputId: 'in-restored', value: 1 }
+  const stale = await restored.mcp('run', { ...action, basis: original.basis })
+  assert.deepEqual(stale, { ok: false, error: { ...expected.denied.error, code: 'interface.stale' } })
+  assert.deepEqual(g.shop.counter.outputs, [])
+  const result = await restored.mcp('run', { ...action, basis: fresh.basis })
+  assert.equal(result.value.status, 'applied')
+  assert.deepEqual(g.shop.counter.state(), { stock: 7, cash: 16, items: 1 })
+  assert.deepEqual(g.shop.counter.outputs, [1])
 })
 
 test('P2-C · a one-point change keeps the same rounded text but changes the decision on every channel', async (t) => {
