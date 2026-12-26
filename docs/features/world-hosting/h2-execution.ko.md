@@ -42,7 +42,7 @@ H2에서는 자동 경로가 새로 연 소유자인지 등록 전에 확인해�
 
 ## E. 두 번째 시각에서 작업 하나가 실패하면
 
-16,667 µs에 60 Hz 작업만 실패하도록 했다. [월드의 준비·확정](../../../packages/engine/src/worlds/execution.ts#L173)과 [거절 시 폐기](../../../packages/engine/src/execution/lane.ts#L311)를 외부 구독 기록과 대조했다.
+16,667 µs에 60 Hz 작업만 실패하도록 했다. [월드의 준비·확정](../../../packages/engine/src/worlds/execution.ts#L173)과 [거절 시 폐기](../../../packages/engine/src/execution/lane.ts#L312)를 외부 구독 기록과 대조했다.
 
 | 관측 위치 | A | B |
 | --- | --- | --- |
