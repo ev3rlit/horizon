@@ -1,0 +1,57 @@
+{
+  "chrome": "159.0.8154.113",
+  "observations": [
+    {
+      "hp": 50,
+      "visible": true,
+      "commit": 0,
+      "values": {
+        "hp": 50,
+        "maxHp": 100,
+        "mana": 1,
+        "potions": 1
+      },
+      "condition": false
+    },
+    {
+      "hp": 50,
+      "visible": false,
+      "commit": 0,
+      "values": {
+        "hp": 50,
+        "maxHp": 100,
+        "mana": 1,
+        "potions": 1
+      },
+      "condition": false
+    },
+    {
+      "hp": 80,
+      "visible": true,
+      "commit": 1,
+      "values": {
+        "hp": 80,
+        "maxHp": 100,
+        "mana": 1,
+        "potions": 0
+      },
+      "condition": true
+    }
+  ],
+  "receipts": {
+    "caption": 1,
+    "announce": 1,
+    "sound": 0,
+    "flash": 0
+  },
+  "action": {
+    "spent": {
+      "potions": 1,
+      "mana": 0
+    },
+    "requests": 1,
+    "events": ["consumed", "healed"],
+    "simulations": 2
+  },
+  "observer": "정찰대 2명   /   체력 20% 미만 1명"
+}
