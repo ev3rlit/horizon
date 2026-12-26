@@ -5,6 +5,7 @@ import { checkWithin } from '../units/range.js'
 import { measureResult } from '../units/index.js'
 import { compileModel, instancesFrom, multiply, placed, determinant, type ModelPlan } from './compile.js'
 import { box, model, type XYZ } from './schema.js'
+import { boxBoolean } from './boolean.js'
 import { bevelBox, insetFace, extrudeFace } from './edits.js'
 import { selectModelFaces, selectedFace, type FaceSelection } from './selection.js'
 import type { Solid, SolidPart, SolidFace } from './solid.js'
@@ -84,6 +85,12 @@ export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
               if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0)
                 fail('size', ['operation'])
               values.set(id, value)
+              return
+            }
+            case 'solid.boxBoolean@1': {
+              const { operation, left, right } = step.options
+              const solid = boxBoolean(id, operation, left, right)
+              parts.set(id, freeze({ id, solid, matrix: placed({}), color: '#ffffff' }))
               return
             }
             case 'shape.box@1': {

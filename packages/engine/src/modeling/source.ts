@@ -76,7 +76,15 @@ const faceEdit = z.strictObject({
   distance: positive,
 })
 const attribute = z.strictObject({ id, input: id, name: z.literal('role'), value: z.string().min(1) })
+const operand = z.strictObject({ center: vector, size: z.tuple([positive, positive, positive]) })
+const boxOperation = z.strictObject({
+  id,
+  operation: z.enum(['union', 'intersection', 'difference']),
+  left: operand,
+  right: operand,
+})
 const primitives = {
+  'solid.boxBoolean@1': boxOperation,
   'edge.bevel@1': bevel,
   'face.inset@1': faceEdit,
   'face.extrude@1': faceEdit,
