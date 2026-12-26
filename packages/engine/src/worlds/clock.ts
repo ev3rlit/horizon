@@ -15,7 +15,10 @@ export function interval(seconds: number) {
   const dt = Number.isFinite(seconds) ? ticks(seconds) : NaN
   if (!Number.isSafeInteger(dt) || seconds < 0 || dt > lastSimulationTick)
     throw new EngineFault(issue('world.time', { kind: 'rejection', path: ['seconds'] }))
-  return seconds * 1e6
+  // An integer microsecond interval expressed in seconds can multiply back
+  // just below its original value (e.g. 249 us). Only remove this conversion
+  // error on an exact round trip. Real fractional frames still need carry.
+  return seconds === dt / 1e6 ? dt : seconds * 1e6
 }
 
 /** Elapsed is the funded simulation time in integer microseconds. Position

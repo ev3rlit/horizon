@@ -3,6 +3,7 @@ import { freeze, sameData, checkTree } from '../declarations.js'
 import { id } from '../identifier.js'
 import { attempt, type EngineIssue, type Result } from '../result.js'
 import { reserveRoom } from './reservation.js'
+import { fundingSeconds } from './time.js'
 import {
   count,
   deny,
@@ -118,6 +119,7 @@ export function openExecutionGroup<P extends Plan, U extends Program, W extends 
       function advance(elapsed: number, maxSteps?: number) {
         if (halted) deny('halted')
         if (maxSteps !== undefined) count.parse(maxSteps)
+        const seconds = fundingSeconds(elapsed)
         const rows = new Map(
           [...worlds].map(([id, { owner }]) => [
             id,
@@ -128,7 +130,7 @@ export function openExecutionGroup<P extends Plan, U extends Program, W extends 
         // never reissue this elapsed interval to the entire group.
         halted = true
         const batch = take(
-          scheduler.advance(elapsed / 1e6, source, maxSteps === undefined ? {} : { maxSteps }),
+          scheduler.advance(seconds, source, maxSteps === undefined ? {} : { maxSteps }),
         )
         const attributed = new Set<EngineIssue>()
         for (const n of batch.notices) {

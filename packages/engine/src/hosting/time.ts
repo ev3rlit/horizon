@@ -45,6 +45,14 @@ const sampleSchema = z.strictObject({
 type Sample = z.output<typeof sampleSchema>
 const assigned = new WeakSet<object>()
 
+// Both automatic drivers must reject a lossy delta before the scheduler can
+// fund any member or consume the sample number.
+export function fundingSeconds(delta: number) {
+  const seconds = delta / 1e6
+  if (delta > lastSimulationTick || Math.round(seconds * 1e6) !== delta) deny('hosting.time')
+  return seconds
+}
+
 // Find the first rounded deadline strictly after the receipt. Estimate
 // within one second, then account for a boundary rounded down to this tick.
 function stepAfter(us: number, hz: number) {
@@ -166,8 +174,7 @@ export function createTime<T>(
     }
     const end = sample?.atUs ?? atUs
     const delta = end - atUs
-    const seconds = delta / 1e6
-    if (delta > lastSimulationTick || Math.round(seconds * 1e6) !== delta) deny('hosting.time')
+    const seconds = fundingSeconds(delta)
     // Validate every room before funding any room, even with no turn budget.
     for (const handle of rooms.values()) {
       const clock = readWorldClock(live, handle)
