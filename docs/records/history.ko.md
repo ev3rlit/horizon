@@ -11,7 +11,7 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
-| [선언형 절차적 모델링](#선언형-절차적-모델링) | 기존 엔진을 최대한 활용하는 [제안서 v2](../features/procedural-modeling/proposal-v2.ko.md)를 기준으로 [P0~P4 개발 계획](../features/procedural-modeling/development.ko.md)과 [모드별 프롬프트](../features/procedural-modeling/prompt.ko.md)를 작성한다. | 2026-12-26 |
+| [선언형 절차적 모델링](#선언형-절차적-모델링) | 기존 엔진을 최대한 활용하는 [제안서 v2](../features/procedural-modeling/proposal-v2.ko.md)를 기준으로 P2-01 이후는 [8회차 계획](../features/procedural-modeling/development.ko.md#후속-8회차)과 [모드별 프롬프트](../features/procedural-modeling/prompt.ko.md)에 따라 진행한다. | 2026-12-26 |
 | 지속 평가 벤치마크 | 제안서 원문을 보존하고 기존 평가 도구를 최대한 활용해 설계안과 단계별 개발 계획을 작성한다. | 2026-12-26 |
 | 렌더링 제안서 | 새 렌더링의 큰 그림이다. 엔진의 핵심이 될 수 있다. | 2026-12-25 |
 | 렌더링 개발 범위 | 제안서의 P0부터 P4까지 끝까지 구현한다. 모호한 부분은 묻지 않고 언리얼, 유니티, 후디니, 엔비디아처럼 잘 알려진 방식을 찾아 따른다. | 2026-12-25 |
@@ -47,6 +47,8 @@
 **교차 검증 요청(2026-12-26).** 같은 워크트리에서 [P0-05](../features/procedural-modeling/prompt.ko.md#p0-05-ultra)와 [P1-05](../features/procedural-modeling/prompt.ko.md#p1-05-ultra)를 차례로 진행하고, 작업물의 실제 스크린샷을 채팅에 표시한다.
 
 **P2 분석 요청(2026-12-26).** 기존 모델링 워크트리에서 [P2-01 Ultra](../features/procedural-modeling/prompt.ko.md#p2-01-ultra)를 진행한다. 기존 엔진의 기능을 최대한 활용할 수 있도록 [재사용 경로와 반례](../features/procedural-modeling/p2-analysis.ko.md)를 분석하고 작업 단위마다 커밋한다.
+
+**P2~P4 진행 순서 변경(2026-12-26).** 각 기능마다 01~05를 반복하던 계획을 [P2-01 이후 8회차](../features/procedural-modeling/development.ko.md#후속-8회차)로 묶는다. 이미 검증한 기반을 재사용하고 모드 전환을 줄이기 위해 Max는 P2와 공통 계약, P4 고급 형상을 결정할 때 사용한다. Ultra는 P2 구현과 P3 기반, P3 구현과 P4 사전 분석, P4 구현과 통합, 최종 교차 검증을 맡는다. Persistent는 P2 실기와 전체 성능·품질 검증을 맡는다. 기존 모델링 워크트리에서 계획과 프롬프트를 수정하고 작업 단위마다 커밋한다.
 
 ## 지속 평가 벤치마크
 
