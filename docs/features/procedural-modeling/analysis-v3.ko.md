@@ -1,6 +1,6 @@
 # 자동차를 근접 촬영하면 무엇이 부족한가
 
-[이전 실험](gallery-02.ko.md) · [검사 코드](verification/v3/audit.mts) · [측정 원본](verification/v3/baseline.json)
+[모델링 시스템 v3 기술 제안](proposal-v3.ko.md) · [이전 실험](gallery-02.ko.md) · [검사 코드](verification/v3/audit.mts) · [측정 원본](verification/v3/baseline.json)
 
 **01 Ultra · 2026-12-27 · 분석 기준 `feat/modeling-03`의 `5754c234`.** 현재 자동차는 조향과 형상 공유를 설명하는 예제로 쓸 수 있다. 가까이서 움직이는 반사를 볼 수 있는 차량으로 쓰기에는 차체 곡면, 부품 접합부, 창 안쪽 구조와 소재 표현이 부족하다. 이 결과만으로 Everlight의 렌더링 상한을 판단할 수도 없다. 기존 화면은 엔진의 실시간 재질을 사용하지 않는다.
 
@@ -105,4 +105,4 @@ node --import tsx --test --test-concurrency=2 tests/modeling*.test.ts "$E"/galle
 
 동일 환경에서 기준 JSON과 재실행 결과가 바이트 단위로 일치했다. 다른 실행 환경에서는 부동소수점 마지막 자릿수 차이를 검사 코드의 허용오차와 함께 판독한다. 기존 회귀 검사는 **183건 통과, 실패·건너뜀 0건**이다. 기준 PNG는 [기존 갤러리 생성 절차](gallery-02.ko.md#편집과-재현)의 산출물이다. 검사 스크립트는 메모리에서 별도로 원본과 GLB를 만든다.
 
-이 분석에는 신규 차량 설계도, 실차 치수 대조, WebGL 2·WebGPU 화면, 전송량·프레임 측정, 외부 뷰어 검수 결과가 없다. v3 기술 제안은 이 미검증 항목을 완료 판정에 포함한다.
+이 분석에는 신규 차량 설계도, 실차 치수 대조, WebGL 2·WebGPU 화면, 전송량·프레임 측정, 외부 뷰어 검수 결과가 없다. [v3 기술 제안](proposal-v3.ko.md)은 이 미검증 항목을 완료 판정에 포함한다.
