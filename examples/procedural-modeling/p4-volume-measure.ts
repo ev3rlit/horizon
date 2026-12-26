@@ -127,7 +127,8 @@ async function supervise(dir: string, h: number) {
 
 async function run(directory: string) {
   const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
-  const config = {
+  const frozen = {
+    root: realpathSync(directory),
     build: git('rev-parse', 'HEAD'),
     node: process.version,
     machine: hostname(),
@@ -136,9 +137,8 @@ async function run(directory: string) {
     memory: totalmem(),
     platform: process.platform,
     arch: process.arch,
-    maxMs,
-    maxRSS,
   }
+  const config = { ...frozen, maxMs, maxRSS }
   if (
     config.cpu !== 'Apple M1 Max' ||
     config.platform !== 'darwin' ||
@@ -154,6 +154,7 @@ async function run(directory: string) {
       '--untracked-files=all',
       '--',
       'packages/engine',
+      'packages/rendering',
       'examples/procedural-modeling',
       'package.json',
       'package-lock.json',
@@ -163,12 +164,17 @@ async function run(directory: string) {
   // Check permission for RSS monitoring before reserving the first slot.
   const rss = Number(execFileSync('ps', ['-o', 'rss=', '-p', String(process.pid)], { encoding: 'utf8' }))
   if (!(rss > 0)) throw Error('Cannot read P4 process RSS')
-  const base = join(realpathSync(directory), 'p4-volume')
+  const base = join(frozen.root, 'p4-volume')
   if (base.startsWith(resolve(root) + sep)) throw Error('Output must be outside the worktree')
-  mkdirSync(base, { recursive: true })
-  const releaseLock = acquireLock(join(base, '.lock'), { pid: process.pid })
+  const releaseLock = acquireLock(join(frozen.root, '.measure.lock'), { pid: process.pid })
   const path = (i: number) => join(base, 'trial-' + (i + 1))
   try {
+    deepStrictEqual(
+      JSON.parse(readFileSync(join(frozen.root, 'build.json'), 'utf8')),
+      frozen,
+      'P3 and P4 must use the same frozen build',
+    )
+    mkdirSync(base, { recursive: true })
     const consumed = readdirSync(base).filter((n) => n.startsWith('trial-')).length
     const rows: Record[] = []
     for (let i = 0; i < consumed; i++) {
