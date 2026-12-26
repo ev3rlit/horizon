@@ -1,8 +1,8 @@
 // Run on compiled ES modules. See docs/features/composable-operation/v3/m8-results.ko.md.
-// The parent alternates the order of separate processes and emits one JSON line per process.
+// The parent alternates variant order. Only paired updates share a process.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { cpus } from 'node:os'
+import { cpus, loadavg } from 'node:os'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -26,7 +26,12 @@ const rounds = Number(values.rounds)
 const variants = values.variants.split(',')
 const { mode, explain, unique } = values
 assert.ok(Number.isSafeInteger(n) && n >= 2 && Number.isSafeInteger(rounds) && rounds >= 1)
-assert.ok(['cold', 'warm', 'heap', 'alloc', 'updates', 'trace'].includes(mode))
+assert.ok(['cold', 'warm', 'heap', 'alloc', 'updates', 'paired', 'trace'].includes(mode))
+const paired = mode === 'paired'
+if (paired) {
+  assert.deepEqual([...variants].sort(), ['base', 'current'])
+  assert.equal(typeof process.threadCpuUsage, 'function')
+}
 const switches = {
   base: {},
   current: {},
@@ -167,11 +172,11 @@ async function worker(variant) {
     restore = [{ id: 0, patch: { hp: first } }]
   // Recheck short, noisy updates. Each first change affects a freshly
   // opened session on its own table. Time the whole block, including reads.
-  if (mode === 'updates') {
+  if (mode === 'updates' || paired) {
     const width = 4
     const tables = [table, ...Array.from({ length: width - 1 }, () => rows.track(data))]
     const batch = 256
-    for (let i = -5; i < 25; i++) {
+    const prepare = (i) => {
       let events = 0
       const live = tables.map((fleet) => {
         const s = plan.open({ inputs: { fleet } }).value
@@ -185,31 +190,49 @@ async function worker(variant) {
           live[j].read()
         }
       }
-      const begin = now()
-      update(remove)
-      const changed = now()
-      assert.equal(events, width)
-      for (const s of live) assert.deepEqual(s.read(), { n: n - 1, total: total - first, max: next })
-      for (let k = 0; k < 20; k++) update(k % 2 ? remove : restore)
-      const start = now()
-      for (let k = 0; k < batch; k++) update(k % 2 ? remove : restore)
-      const end = now()
-      assert.equal(events, width * (1 + 20 + batch))
-      for (let j = 0; j < width; j++) {
-        assert.equal(live[j].statistics().scanned, n + 1 + 20 + batch)
-        assert.deepEqual(live[j].read(), { n: n - 1, total: total - first, max: next })
-        live[j].dispose()
-        tables[j].commit(restore)
+      return () => {
+        const cpu = paired ? process.threadCpuUsage() : undefined
+        const begin = now()
+        update(remove)
+        const changed = now()
+        const used = cpu && process.threadCpuUsage(cpu)
+        assert.equal(events, width)
+        for (const s of live) assert.deepEqual(s.read(), { n: n - 1, total: total - first, max: next })
+        for (let k = 0; k < 20; k++) update(k % 2 ? remove : restore)
+        const steadyCpu = paired ? process.threadCpuUsage() : undefined
+        const start = now()
+        for (let k = 0; k < batch; k++) update(k % 2 ? remove : restore)
+        const end = now()
+        const steadyUsed = steadyCpu && process.threadCpuUsage(steadyCpu)
+        assert.equal(events, width * (1 + 20 + batch))
+        for (let j = 0; j < width; j++) {
+          assert.equal(live[j].statistics().scanned, n + 1 + 20 + batch)
+          assert.deepEqual(live[j].read(), { n: n - 1, total: total - first, max: next })
+          live[j].dispose()
+          tables[j].commit(restore)
+        }
+        assert.equal(events, width * (1 + 20 + batch))
+        if (i >= 0)
+          samples.push({
+            edit: round((changed - begin) / width),
+            steady: round((end - start) / (width * batch)),
+            ...(paired
+              ? {
+                  cpuEdit: round((used.user + used.system) / (1000 * width)),
+                  cpuSteady: round((steadyUsed.user + steadyUsed.system) / (1000 * width * batch)),
+                  load1: round(loadavg()[0]),
+                }
+              : {}),
+          })
       }
-      assert.equal(events, width * (1 + 20 + batch))
-      if (i >= 0)
-        samples.push({
-          edit: round((changed - begin) / width),
-          steady: round((end - start) / (width * batch)),
-        })
     }
-    for (const t of tables) t.dispose()
-    return { width, batch, samples }
+    const finish = () => {
+      for (const t of tables) t.dispose()
+      return { width, batch, samples }
+    }
+    if (paired) return { prepare, finish }
+    for (let i = -5; i < 25; i++) prepare(i)()
+    return finish()
   }
 
   if (trace) {
@@ -281,7 +304,19 @@ async function worker(variant) {
 
 if (values.worker) {
   assert.ok(variants.includes(values.worker))
-  console.log(JSON.stringify(await worker(values.worker)))
+  if (paired) {
+    const order = variants[0] === values.worker ? variants : variants.toReversed()
+    const a = await worker(order[0])
+    const b = await worker(order[1])
+    // Cross the order of opening and updating so neither build always
+    // measures first, nor always updates the more recently opened sessions.
+    for (let i = -5; i < 25; i++) {
+      const actions = (i % 2 ? [a, b] : [b, a]).map((runner) => runner.prepare(i))
+      if (Math.floor((i + 5) / 2) % 2) actions.reverse()
+      for (const measure of actions) measure()
+    }
+    console.log(JSON.stringify({ [order[0]]: a.finish(), [order[1]]: b.finish() }))
+  } else console.log(JSON.stringify(await worker(values.worker)))
 } else {
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
   const head = git('rev-parse', 'HEAD')
@@ -300,20 +335,25 @@ if (values.worker) {
       explain,
     }),
   )
+  const launch = (variant) => {
+    const result = execFileSync(
+      process.execPath,
+      [
+        ...(mode === 'heap' || mode === 'alloc' ? ['--expose-gc'] : []),
+        fileURLToPath(import.meta.url),
+        ...process.argv.slice(2),
+        '--worker',
+        variant,
+      ],
+      { encoding: 'utf8' },
+    )
+    return JSON.parse(result)
+  }
   for (let r = 0; r < rounds; r++) {
-    for (const variant of r % 2 ? variants.toReversed() : variants) {
-      const result = execFileSync(
-        process.execPath,
-        [
-          ...(mode === 'heap' || mode === 'alloc' ? ['--expose-gc'] : []),
-          fileURLToPath(import.meta.url),
-          ...process.argv.slice(2),
-          '--worker',
-          variant,
-        ],
-        { encoding: 'utf8' },
-      )
-      console.log(JSON.stringify({ round: r + 1, variant, ...JSON.parse(result) }))
+    const order = r % 2 ? variants.toReversed() : variants
+    const pair = paired ? launch(order[0]) : undefined
+    for (const variant of order) {
+      console.log(JSON.stringify({ round: r + 1, variant, ...(pair ? pair[variant] : launch(variant)) }))
     }
   }
 }
