@@ -73,6 +73,15 @@ function dimensions(id: Name, v: number, parts: readonly SolidPart[]) {
       const [ex, ey] = point('elbow')
       equal(point('wrist'), [ex + 1.62 * 0.24, ey + 0.56 * 0.24, 0])
       equal(point('shade'), point('wrist'))
+      for (const arm of ['lower', 'upper']) {
+        const spring = find(arm + 'Spring')
+        for (const i of [0, 1]) {
+          const ring = i ? spring.solid.vertices.slice(-8) : spring.solid.vertices.slice(0, 8)
+          const mean = (k: number) => ring.reduce((sum, p) => sum + at(spring, p)[k], 0) / ring.length
+          const [x, y] = point(arm + 'Post' + i)
+          equal([mean(0), mean(1), mean(2)], [x, y, 0.093 * 0.24])
+        }
+      }
       break
     }
     case 'kettle':
@@ -118,6 +127,12 @@ for (const id of names) {
         const doc = JSON.parse(JSON.stringify(fromRecipe({ ...recipe, value })))
         const { model, artifact } = openProject(doc)
         dimensions(id, value, model.parts)
+        if (id === 'lamp' || id === 'camera' || id === 'kettle')
+          assert.equal(
+            encoded(doc.assets),
+            encoded(base.assets),
+            'rigid or scaled edits reuse all local solids',
+          )
         const lookup = new Map(model.parts.map((p) => [p.id, p]))
         assert.equal(lookup.size, model.parts.length)
         for (const p of original.model.parts) {

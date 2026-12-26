@@ -34,29 +34,20 @@ function hinge(name: string, [x, y, z]: V): Piece[] {
   ]
 }
 
-function arm(name: string, [x, y]: V, end: V): Piece[] {
-  const dx = end[0] - x
-  const dy = end[1] - y
-  const length = Math.hypot(dx, dy)
-  const turn: V = [0, 0, Math.atan2(-dx, dy)]
-  // Along-arm distance and rail offset in local units, plus depth along the hinge axis.
-  const at = (d: number, offset = 0, z = 0): V => [
-    x + (dx * d + dy * offset) / length,
-    y + (dy * d - dx * offset) / length,
-    z,
-  ]
+function arm(name: string, [x, y]: V, length: number, angle: number): Piece[] {
+  const turn: V = [0, 0, angle]
+  const c = Math.cos(angle),
+    s = Math.sin(angle)
+  const at = (d: number, offset = 0, z = 0): V => [x - s * d + c * offset, y + c * d + s * offset, z]
   const a = 0.315,
     b = length - 0.315,
     depth = 0.093,
     radius = 0.052
   const turns = 9
-  const coil = Array.from({ length: turns * 8 + 1 }, (_, i) => {
+  // A rigid link turns as one unit. Keep its rail length and spring path independent of the pose.
+  const coil = Array.from({ length: turns * 8 + 1 }, (_, i): V => {
     const theta = (i * Math.PI) / 4
-    return at(
-      a + ((b - a) * i) / (turns * 8),
-      radius * Math.cos(theta),
-      depth + radius * Math.sin(theta),
-    )
+    return [radius * Math.cos(theta), a + ((b - a) * i) / (turns * 8), depth + radius * Math.sin(theta)]
   })
   return [
     ...[-1, 1].map((s) =>
@@ -73,7 +64,7 @@ function arm(name: string, [x, y]: V, end: V): Piece[] {
       box(name + 'Brace' + i, [0.245, 0.068, 0.09], frame, at(d), 0.009, turn),
       rod(name + 'Post' + i, at(d, radius, 0.037), at(d, radius, 0.121), 0.026, brass, 12),
     ]),
-    pipe(name + 'Spring', coil, 0.014, steel, 8),
+    { ...pipe(name + 'Spring', coil, 0.014, steel, 8), position: at(a, radius, depth), rotation: turn },
   ]
 }
 
@@ -145,8 +136,11 @@ export function lamp(angle = 0.62): Piece[] {
   if (!Number.isFinite(angle) || angle < 0.22 || angle > 0.82)
     throw RangeError('Lower arm angle must be in [0.22, 0.82] rad')
   const pivot: V = [0.6, 0.35, 0]
-  const elbow: V = [pivot[0] - 1.6 * Math.sin(angle), pivot[1] + 1.6 * Math.cos(angle), 0]
-  const wrist: V = [elbow[0] + 1.62, elbow[1] + 0.56, 0]
+  const lower = 1.6,
+    dx = 1.62,
+    dy = 0.56
+  const elbow: V = [pivot[0] - lower * Math.sin(angle), pivot[1] + lower * Math.cos(angle), 0]
+  const wrist: V = [elbow[0] + dx, elbow[1] + dy, 0]
   return [
     lathe(
       'base',
@@ -184,9 +178,9 @@ export function lamp(angle = 0.62): Piece[] {
     rod('switchBezel', [0.938, 0.154, 0.309], [0.938, 0.219, 0.309], 0.105, frame, 24),
     rod('switchButton', [0.938, 0.215, 0.309], [0.938, 0.254, 0.309], 0.064, '#f2dcc4', 16),
     ...hinge('pivot', pivot),
-    ...arm('lower', pivot, elbow),
+    ...arm('lower', pivot, lower, angle),
     ...hinge('elbow', elbow),
-    ...arm('upper', elbow, wrist),
+    ...arm('upper', elbow, Math.hypot(dx, dy), Math.atan2(-dx, dy)),
     ...hinge('wrist', wrist),
     ...head(wrist),
     pipe(
