@@ -37,7 +37,7 @@ export type TimeReport = Readonly<{
 
 export type FundingRecord = Readonly<{ sample?: TimeSample; limits: FrameBudget; result: TimeReport }>
 
-const sampleSchema = z.strictObject({
+export const sampleSchema = z.strictObject({
   source: z.enum(['virtual', 'realtime']),
   seq: z.int().positive(),
   atUs: z.int().nonnegative(),
@@ -57,7 +57,7 @@ export function fundingSeconds(delta: number) {
 
 // Find the first rounded deadline strictly after the receipt. Estimate
 // within one second, then account for a boundary rounded down to this tick.
-function stepAfter(us: number, hz: number) {
+export function stepAfter(us: number, hz: number) {
   const n = Math.floor(us / 1e6) * hz + Math.floor(((us % 1e6) * hz) / 1e6)
   return deadline(n + 1, hz) <= us ? n + 2 : n + 1
 }

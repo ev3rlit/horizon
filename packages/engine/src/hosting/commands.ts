@@ -14,7 +14,7 @@ const scope = z.strictObject({
   participantId: id,
 })
 const header = { version: z.literal(2), scope, epoch: number }
-const submit = z.strictObject({
+export const submit = z.strictObject({
   ...header,
   kind: z.literal('submit'),
   sequence: number,

@@ -52,11 +52,11 @@ function describe(
         simultaneous: spec.timing.simultaneous.length,
       },
     }),
-    open: !spec.timing && !hasRoutes && clock.source === 'manual',
+    open: spec.recovery === 'volatile' && !spec.timing && !hasRoutes && clock.source === 'manual',
     attach: !spec.commands,
     watch: true,
     writable: !!spec.commands,
-    recoverable: false,
+    recoverable: spec.recovery === 'durable',
     contracts: (network.ir.contracts ?? []).map(({ id, version }) => ({ id, version })),
     fields: [...network.fields.values()].map(({ name, audience }) => ({
       name,
@@ -71,6 +71,7 @@ export type LinkedRoom = RoomDefinition & {
   definition: LinkedWorld
   fields: ReadonlyMap<string, Column>
   actions: Actions
+  policy: ReturnType<typeof readNetwork>
   timing?: ReturnType<typeof linkTiming>
   report: HostingReport
 }
@@ -90,7 +91,7 @@ export function linkHosting(
     const { owner, driver, publish, recovery } = spec
     if (owner !== 'worldRuntime')
       rejectLink('unsupported', paths.owner, undefined, { owner, supports: 'worldRuntime' })
-    if (recovery !== 'volatile')
+    if (recovery !== 'volatile' && !(recovery === 'durable' && spec.commands && !project.customAlgebra))
       rejectLink('unsupported', paths.recovery, undefined, { recovery, supports: 'volatile' })
     if (publish.after !== 'step')
       rejectLink('unsupported', [...paths.publish, 'after'], undefined, {
@@ -170,6 +171,7 @@ export function linkHosting(
         definition,
         fields: network.fields,
         actions: network.actions,
+        policy: network.ir,
         ...(spec.timing && {
           timing: linkTiming(spec.timing, paths.timing!, definition.plan, network.ir),
         }),

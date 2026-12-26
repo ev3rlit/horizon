@@ -85,7 +85,7 @@ const decision = z.strictObject({
   after: z.int().nonnegative(),
   rows: z.array(z.strictObject({ participantId: z.string(), actions: z.array(z.unknown()) })),
 })
-function parse(input: JointDecision) {
+export function parse(input: JointDecision) {
   checkTree(input)
   const parsed = decision.safeParse(input)
   if (!parsed.success) deny('schema.invalid')

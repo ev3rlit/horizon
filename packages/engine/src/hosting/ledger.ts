@@ -3,7 +3,7 @@ import { deny } from '../network/actions.js'
 import { EngineFault, issue } from '../result.js'
 import type { CommandFinal, CommandOutcome, CommandRequest } from './commands.js'
 
-type Entry = {
+export type Entry = {
   request: CommandRequest
   order: number
   outcome: Extract<CommandOutcome, { kind: 'accepted' | 'final' }>
@@ -22,6 +22,19 @@ export class CommandLedger {
   private halted = false
 
   constructor(private readonly history: number) {}
+
+  // The durable decoder checks continuity and the owner of every original
+  // before handing detached entries to this private per-candidate ledger.
+  static restore(history: number, data: { accepted: number; finalized: number; entries: Entry[] }) {
+    const ledger = new CommandLedger(history)
+    ledger.accepted = data.accepted
+    ledger.finalized = data.finalized
+    for (const entry of data.entries) ledger.entries.set(entry.request.sequence, entry)
+    return ledger
+  }
+  save() {
+    return { accepted: this.accepted, finalized: this.finalized, entries: [...this.entries.values()] }
+  }
 
   inspect() {
     return freeze({

@@ -1,0 +1,282 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { memoryStore, type SaveStore } from '../packages/engine/src/persistence/store'
+import { err, issue, type Result } from '../packages/engine/src/result'
+import { take } from './world-hosting/h2-fixed'
+import { command, durablePlan, get, stocktake } from './world-hosting/durable'
+import { replica } from '../packages/engine/src/network'
+import { ref } from '../packages/engine/src/composition'
+
+function expectFailure(r: Result<unknown>, code?: string) {
+  assert.equal(r.ok, false)
+  if (code) assert.equal(r.error.code, code)
+}
+
+test('H3-A · volatile entry points cannot bypass a durable declaration and an uncommitted reservation is private', async () => {
+  const p = durablePlan(),
+    store = memoryStore()
+  assert.equal(p.report[0].recoverable, true)
+  expectFailure(p.open('persistent', 'Shop'))
+  expectFailure(p.openGroup([{ type: 'persistent', roomId: 'Shop' }]))
+  let release!: () => void, hit!: () => void
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const reached = new Promise<void>((resolve) => {
+    hit = resolve
+  })
+  const delayed: SaveStore = {
+    ...store,
+    async write(key, revision, text) {
+      if (revision === 2) {
+        hit()
+        await held
+      }
+      return store.write(key, revision, text)
+    },
+  }
+  const room = take(
+    await p.openDurable('persistent', 'Shop', { store: delayed, mode: 'create', seed: 71 }),
+  )
+  try {
+    const who = take(await room.join('customer', 'Ada'))
+    const original = command(who, 1, 'buy', 2)
+    const mutable = { ...original }
+    let done = false
+    const response = room.exchange('customer', mutable).then((r) => {
+      done = true
+      return take(r)
+    })
+    mutable.value = 3
+    await reached
+    assert.equal(done, false)
+    const before = take(await store.read('hosting/rooms/Shop'))!
+    assert.equal(JSON.parse(before.text).state.reservations.length, 0)
+    release()
+    assert.equal((await response).kind, 'accepted')
+    assert.deepEqual(await stocktake(room), [8, 20, 0])
+    assert.equal(take(await room.exchange('customer', original)).kind, 'accepted')
+    expectFailure(await room.exchange('customer', mutable), 'network.conflict')
+    assert.equal(take(await room.inspect()).revision, 3)
+    take(await room.step())
+    assert.deepEqual(await stocktake(room), [6, 12, 2])
+    assert.equal(take(await room.inspect()).outbox.length, 1)
+    const final = take(await get(room, who, original))
+    assert.ok(final.kind === 'final' && final.status === 'applied')
+    assert.equal(final.inputUs, 0)
+    assert.deepEqual(final.point, { steps: 1, positionUs: 8333 })
+    assert.deepEqual(take(await room.exchange('customer', original)), final)
+  } finally {
+    release()
+    take(await room.close())
+  }
+})
+
+for (const after of [false, true])
+  for (const phase of ['accept', 'finish']) {
+    test(
+      'H3-A/C · lost ' +
+        phase +
+        ' response ' +
+        (after ? 'after' : 'before') +
+        ' CAS requires fresh ownership',
+      async () => {
+        const p = durablePlan(),
+          store = memoryStore()
+        const fault: SaveStore = {
+          ...store,
+          async write(k, v, text) {
+            if (v !== (phase === 'accept' ? 2 : 3)) return store.write(k, v, text)
+            if (after) take(await store.write(k, v, text))
+            return err(issue('save.write'))
+          },
+        }
+        const room = take(await p.openDurable('persistent', 'Shop', { mode: 'create', store: fault }))
+        const who = take(await room.join('customer', 'Ada')),
+          q = command(who, 1, 'buy', 2)
+        const result = await room.exchange('customer', q)
+        if (phase === 'finish') {
+          take(result)
+          expectFailure(await room.step())
+        } else expectFailure(result)
+        expectFailure(await room.inspect(), 'hosting.closed')
+        expectFailure(await room.poll('customer', 'Ada'))
+        expectFailure(await room.flush(() => assert.fail()))
+        const next = take(await p.openDurable('persistent', 'Shop', { mode: 'resume', store }))
+        try {
+          const b = take(await next.join('customer', 'Ada', who.scope.participantId))
+          expectFailure(await next.exchange('customer', q), 'hosting.stale')
+          const previous = take(await get(next, b, q))
+          assert.equal(
+            previous.kind,
+            phase === 'accept' && !after
+              ? 'notAccepted'
+              : phase === 'finish' && after
+                ? 'final'
+                : 'accepted',
+          )
+          if (previous.kind === 'notAccepted')
+            take(await next.exchange('customer', command(b, 1, 'buy', 2)))
+          if (previous.kind !== 'final') take(await next.step())
+          assert.deepEqual(await stocktake(next), [6, 12, 2])
+          assert.equal(take(await next.inspect()).outbox.length, 1)
+        } finally {
+          take(await next.close())
+        }
+      },
+    )
+  }
+
+test('H3-B · overflow discards only the candidate, partial delivery does not acknowledge a revision', async () => {
+  const store = memoryStore(),
+    p = durablePlan()
+  let r = take(await p.openDurable('persistent', 'North', { mode: 'create', store, maxOutputs: 1 }))
+  const c = take(await r.join('customer', 'Ada'))
+  for (const n of [1, 2]) take(await r.exchange('customer', command(c, n, 'buy', 1)))
+  expectFailure(await r.step(), 'hosting.capacity')
+  assert.deepEqual(await stocktake(r), [8, 20, 0])
+  assert.equal(take(await r.inspect()).participants[0].finalizedThrough, 0)
+  take(await r.close())
+  r = take(await p.openDurable('persistent', 'North', { mode: 'resume', store, maxOutputs: 2 }))
+  try {
+    take(await r.step())
+    const keys = new Set<string>()
+    expectFailure(
+      await r.flush((o) => {
+        if (o.index === 1) throw Error('disconnect')
+        keys.add(JSON.stringify(o))
+      }),
+    )
+    const old = take(await r.inspect())
+    assert.equal(old.acknowledged, 0)
+    assert.equal(old.outbox.length, 2)
+    assert.equal(
+      take(
+        await r.flush((o) => {
+          keys.add(JSON.stringify(o))
+        }),
+      ),
+      2,
+    )
+    assert.equal(keys.size, 2)
+    assert.equal(take(await r.inspect()).acknowledged, old.outbox[0].revision)
+    assert.equal(take(await r.flush(() => assert.fail())), 0)
+  } finally {
+    take(await r.close())
+  }
+})
+
+test('H3-D · reserved step 13 survives a closed step, debt survives downtime, sample replay never pays twice', async () => {
+  for (const source of ['virtual', 'realtime'] as const) {
+    let now = 7000000
+    const store = memoryStore(),
+      p = durablePlan(source)
+    const open = async (mode: 'create' | 'resume') =>
+      take(await p.openDurable('persistent', 'Shop', { mode, store, nowUs: () => now, seed: 71 }))
+    let r = await open('create')
+    try {
+      const who = take(await r.join('customer', 'Ada'))
+      now += 99999
+      take(await r.exchange('customer', command(who, 1, 'buy', 2)))
+      now++
+      const q = command(who, 2, 'buy', 1)
+      take(await r.exchange('customer', q))
+      const sample = { source, seq: 1, atUs: now }
+      const head = take(await r.sample(sample, 1))
+      assert.equal(head.steps, 1)
+      take(await r.close())
+      now += 90000000
+      r = await open('resume')
+      assert.deepEqual(take(await r.sample(sample)), head)
+      assert.equal(take(await r.drain()).steps, 12)
+      assert.deepEqual(await stocktake(r), [6, 12, 2])
+      const pos = take(await r.inspect())
+      assert.deepEqual(
+        [pos.participants[0].acceptedThrough, pos.participants[0].finalizedThrough],
+        [2, 1],
+      )
+      take(await r.close())
+      r = await open('resume')
+      const next = take(await r.join('customer', 'Ada', who.scope.participantId))
+      assert.equal(take(await get(r, next, q)).kind, 'accepted')
+      now += 8333
+      take(await r.sample({ source, seq: 2, atUs: now }))
+      assert.deepEqual(await stocktake(r), [5, 8, 3])
+      assert.deepEqual(
+        take(await r.inspect()).outbox.map((o) => o.output.value),
+        [2, 1],
+      )
+      assert.equal(take(await get(r, next, q)).kind, 'final')
+    } finally {
+      take(await r.close())
+    }
+  }
+})
+
+test('H3-D · neutral decision with zero budget, then restore the held value and consume a press once', async () => {
+  const store = memoryStore(),
+    p = durablePlan('manual', true)
+  const open = async (mode: 'create' | 'resume') =>
+    take(await p.openDurable('persistent', 'Match', { store, mode, seed: 71 }))
+  let r = await open('create')
+  try {
+    const a = take(await r.join('left', 'Ada')),
+      b = take(await r.join('right', 'Bo'))
+    const row = {
+      participantId: a.scope.participantId,
+      actions: [command(a, 1, 'move', 1), command(a, 2, 'fireAda')],
+    }
+    const other = { participantId: b.scope.participantId, actions: [] }
+    assert.equal(take(await r.decide({ number: 1, after: 0, rows: [row] })).status, 'waiting')
+    assert.equal(take(await r.decide({ number: 1, after: 0, rows: [row, other] }, 1)).steps, 1)
+    take(await r.close())
+    r = await open('resume')
+    assert.equal(take(await r.resume(1)).steps, 12)
+    const client = replica('Ada')
+    take(client.accept(take(await r.poll('left', 'Ada')).packet))
+    assert.deepEqual(
+      [
+        client.read(ref('Walker', 'x')),
+        client.read(ref('Ada', 'energy')),
+        client.read(ref('Bo', 'health')),
+      ],
+      [12, 4, 4],
+    )
+    const neutral = { number: 2, after: 12, rows: [{ ...row, actions: [] }, other] }
+    assert.equal(take(await r.decide(neutral, 0)).status, 'budget')
+    take(await r.close())
+    r = await open('resume')
+    assert.equal(take(await r.decide(neutral)).steps, 12)
+    assert.equal(take(await r.resume(2)).steps, 24)
+    assert.equal(take(await r.inspect()).outbox.length, 1)
+  } finally {
+    take(await r.close())
+  }
+})
+
+test('H3-D · inconsistent ledger, stamp, policy and snapshot cannot claim a new term', async () => {
+  const store = memoryStore(),
+    p = durablePlan()
+  const r = take(await p.openDurable('persistent', 'Shop', { store, mode: 'create' }))
+  const a = take(await r.join('customer', 'Ada'))
+  take(await r.exchange('customer', command(a, 1, 'buy', 2)))
+  take(await r.close())
+  const entry = take(await store.read('hosting/rooms/Shop'))!
+  for (const change of ['owner', 'ledger', 'order', 'version', 'inbox', 'snapshot', 'policy']) {
+    const saved = JSON.parse(entry.text)
+    if (change === 'owner') saved.ownerTerm += 500
+    if (change === 'ledger') saved.state.participants[0].accepted++
+    if (change === 'order') saved.state.reservations[0].receivedOrder++
+    if (change === 'version') saved.version = 2
+    if (change === 'inbox') saved.state.reservations = []
+    if (change === 'snapshot') saved.state.world.mode = 'prediction'
+    if (change === 'policy') saved.contract.room.commands.history = 1
+    const fake: SaveStore = {
+      read: () => ({ ok: true, value: { ...entry, text: JSON.stringify(saved) } }),
+      write: () => assert.fail(),
+    }
+    expectFailure(await p.openDurable('persistent', 'Shop', { mode: 'resume', store: fake }))
+  }
+  const resumed = take(await p.openDurable('persistent', 'Shop', { mode: 'resume', store }))
+  take(await resumed.close())
+})

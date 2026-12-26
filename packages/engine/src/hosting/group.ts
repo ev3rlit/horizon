@@ -63,7 +63,7 @@ export function openGroup(
     const rows = parsed.data.map((row) => ({ ...row, link: linked.room(row.type) }))
     const source = rows[0].link.definition.spec.clock.source
     for (const { link } of rows) {
-      if (!link.timing) deny('hosting.unsupported')
+      if (!link.timing || link.report.recoverable) deny('hosting.unsupported')
       if (link.definition.spec.clock.source !== source) deny('hosting.driver')
     }
     const leases: Reservation[] = []

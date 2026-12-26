@@ -29,6 +29,8 @@ import {
   type HostingGroup,
   type GroupBinding,
 } from './group.js'
+import { openDurable, type DurableOptions, type DurableRoom } from './durable.js'
+export type { DurableOptions, DurableRoom, DurableStatus, Delivery } from './durable.js'
 import { commandRoom } from './play.js'
 import type { RoomFragments } from './definition.js'
 import { linkHosting, type HostingReport, type LinkedRoom } from './link.js'
@@ -88,6 +90,8 @@ export type OpenOptions = {
 
 export interface HostingPlan {
   readonly report: readonly HostingReport[]
+  /** Claim a persistent slot and publish only saved results. Resume explicitly fences the previous writer. */
+  openDurable(type: string, roomId: string, options: DurableOptions): Promise<Result<DurableRoom>>
   /** Reserve and start timed rooms together on a single private scheduler. */
   openGroup(rooms: readonly GroupEntry[], options?: GroupOptions): Result<HostingGroup>
   /** Start a single manual world. Keep this result, including the session, on the trusted host. */
@@ -260,6 +264,7 @@ export function compileHosting(
       const linked = linkHosting(rooms, project, replications)
       const plan: HostingPlan = {
         report: linked.report,
+        openDurable: (type, roomId, options) => openDurable(linked, type, roomId, options),
         openGroup: (rooms, options = {}) => openGroup(linked, bind, rooms, options),
         open(type, roomId, options = {}) {
           return attempt(() => {

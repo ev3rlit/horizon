@@ -25,9 +25,13 @@ export function outcome(result: Result<unknown>, codes: ReadonlySet<string>) {
 
 // Each binding owns its level state. No synthesized game input advances the
 // participant's ledger. A replacement never inherits another occupant's value.
-export function createBatch(timing: Timing, actions: Actions, seats: ReadonlyMap<string, Actor>) {
-  type Held = { until: number; value: CommandRequest['value']; participantId: string }
-  const held = new Map<string, Held>()
+export type Held = { until: number; value?: CommandRequest['value']; participantId: string }
+export function createBatch(
+  timing: Timing,
+  actions: Actions,
+  seats: ReadonlyMap<string, Actor>,
+  held = new Map<string, Held>(),
+) {
   return (entries: Entry[], port: GamePort, inputUs: number, step: number, decisionEnd?: number) => {
     const applied: AppliedInput[] = []
     function record(
