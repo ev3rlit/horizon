@@ -150,7 +150,10 @@ export async function verifyGlb(
     byPart.delete(part)
   }
   assert.equal(original.size + byPart.size, 0)
-  assert.equal(placements.size, report.document === 'B04' ? 1024 : 5)
+  const expected = new Set(source.artifact.instances.map((item) => item.part)).size
+  assert.equal(placements.size, expected)
+  if (report.document === 'B04') assert.equal(expected, 1024)
+  if (report.document === 'B05') assert.equal(expected, 5)
   return {
     placements: placements.size,
     triangles,

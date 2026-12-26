@@ -12,7 +12,7 @@ export function revolve(id: string, points: readonly Point2[], segments: number)
   return ringSolid(id, latheMesh(id, { points, segments }), labels)
 }
 
-function roundPipe(id: string, points: readonly XYZ[], radius: number, segments: number) {
+export function roundPipe(id: string, points: readonly XYZ[], radius: number, segments: number) {
   const labels: [string, string][] = []
   for (let row = 0; row < points.length; row++)
     for (let k = 0; k <= segments; k++) labels.push([String(row), String(k % segments)])
