@@ -104,6 +104,7 @@ type Settings = Readonly<{
   retain: boolean
   place: ViewOptions['place']
   cycleBudget: number | undefined
+  cycleOrder: ViewOptions['cycleOrder']
   progress: ViewOptions['progress']
 }>
 type Change = Partial<Settings>
@@ -161,7 +162,37 @@ const renderSizeOf = ({
   Math.max(1, Math.ceil((size[1] * numerator) / denominator)),
 ]
 
-function checkPlace({ size, place, cycleBudget }: Settings, limit: number) {
+function frequencyReads(facts: PlanFacts, frame: ScheduledFrame) {
+  return frame.steps.flatMap((step) => {
+    if (step.kind !== 'pass') return []
+    const reader = facts.passes[step.index]
+    return step.reads.flatMap((sample, index) => {
+      const input = reader.reads[index]
+      const producer = input?.resource.cycle
+      if (
+        !sample ||
+        !input ||
+        input.read.previous !== undefined ||
+        producer?.cycle.update.kind !== 'frequency' ||
+        reader.cycle === producer
+      )
+        return []
+      return [
+        {
+          ...sample,
+          pass: step.pass,
+          reader: reader.cycle?.cycle.id ?? null,
+          producer: producer.cycle.id,
+          revision: frame.state.resources[sample.resource].revision,
+        },
+      ]
+    })
+  })
+}
+
+function checkPlace({ size, place, cycleBudget, cycleOrder }: Settings, limit: number) {
+  if (cycleOrder !== undefined && cycleOrder !== 'dependency' && cycleOrder !== 'paced')
+    throw fault('cycleOrder', ['cycleOrder'], 'Cycle order must be paced or dependency.')
   if (cycleBudget !== undefined && !(Number.isInteger(cycleBudget) && cycleBudget >= 0))
     throw fault('cycleBudget', ['cycleBudget'], 'A cycle budget is a whole number of parts.', {
       cycleBudget: String(cycleBudget),
@@ -215,6 +246,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     retain: options.retain ?? false,
     place: options.place,
     cycleBudget: options.cycleBudget,
+    cycleOrder: options.cycleOrder,
     progress: options.progress,
   }
   check(settings)
@@ -461,7 +493,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       Object.entries({ ...rest, scale, retain }).filter(([, value]) => value !== undefined),
     )
     // These go back to their default when they are given as undefined.
-    for (const key of ['jitter', 'place', 'cycleBudget', 'progress'] as const)
+    for (const key of ['jitter', 'place', 'cycleBudget', 'cycleOrder', 'progress'] as const)
       if (key in change) Object.assign(wanted, { [key]: change[key] })
     check({ ...settings, ...wanted })
     if (wanted.document) {
@@ -577,6 +609,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       external,
       lost,
       levers: Object.fromEntries(levers),
+      cycleOrder: settings.cycleOrder,
       budget,
     })
     const inputNotifications = notifications
@@ -956,7 +989,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       configuration++
     },
     inspect(): ViewReport {
-      const { core, ready, roomOf } = current()
+      const { core, ready, roomOf, facts } = current()
+      const scheduled = last?.scheduled.state.plan === ready.plan ? last.scheduled : null
       if (host.ready() === core) host.collectTimings()
       return report({
         id,
@@ -969,7 +1003,11 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           submitted,
           adopted: frame,
           warnings: [...warnings],
-          cycles: last?.scheduled.state.plan === ready.plan ? last.scheduled.decisions : [],
+          cycles: scheduled?.decisions ?? [],
+          ...(scheduled &&
+            settings.cycleOrder === 'dependency' && {
+              reads: frequencyReads(facts, scheduled),
+            }),
         },
         last: last?.scheduled.state.plan === ready.plan ? last : null,
         timing,

@@ -12,6 +12,7 @@ import {
   type WriteFacts,
 } from './facts'
 import { isPlain } from './cycles'
+import { orderPeriodic } from './periodic'
 import { overlaps, type Part } from './access'
 import { loadRule } from './plan'
 import { checkSize, mipExtent, required, resourceSizes, type Inputs } from './size'
@@ -145,6 +146,7 @@ class Frame {
   private readonly states = new Map<Id, CycleState>()
   private readonly running = new Map<Id, Running>()
   private readonly decisions = new Map<Id, CycleDecision>()
+  private periodic?: ReturnType<typeof orderPeriodic>
   private readonly cut: number
   private readonly steps: Step[] = []
   /** Plain passes that did run in this frame. */
@@ -185,6 +187,9 @@ class Frame {
         reject('sizes', `The ${name} size must be two whole numbers above 0`)
     if (budget !== undefined && (!Number.isInteger(budget) || budget < 0))
       reject('budget', 'A budget is a whole number of cycle parts')
+    const { cycleOrder } = this.request
+    if (cycleOrder !== undefined && cycleOrder !== 'dependency' && cycleOrder !== 'paced')
+      reject('cycleOrder', 'Cycle order must be paced or dependency')
   }
 
   private readLevers(): Record<Id, number> {
@@ -379,6 +384,8 @@ class Frame {
         (a, b) =>
           Number(first(b)) - Number(first(a)) || waiting(b) - waiting(a) || a.members[0] - b.members[0],
       )
+    if (this.request.cycleOrder === 'dependency' && selection?.phase !== 'shared')
+      this.periodic = orderPeriodic(this.facts, this.states, queue)
     for (const cycle of queue) {
       const { id } = cycle.cycle
       const state = this.states.get(id)!
@@ -393,7 +400,11 @@ class Frame {
         // next frame it should be as far as that frame is into the period.
         const behind =
           rate === null || tick === null ? 0 : Math.ceil(((time + delta) * rate - tick) * total - 1e-6)
-        to = Math.min(total, Math.max(state.part + 1, behind))
+        const producers = this.periodic?.get(cycle)
+        const pending =
+          starts && budget > 0 && producers?.some((p) => !this.running.get(p.cycle.id)?.completes)
+        if (pending) to = 0
+        else if (!producers) to = Math.min(total, Math.max(state.part + 1, behind))
         // Publishing now would change what another cycle has begun to read.
         const blocked = cycle.makes.some((id) => held.has(id))
         if (blocked) to = Math.min(to, total - 1)
@@ -401,12 +412,13 @@ class Frame {
         if (to <= state.part) {
           this.decisions.set(id, {
             ...this.decisions.get(id)!,
-            reason: blocked && state.part === total - 1 ? 'reader' : 'budget',
+            reason: pending ? 'producer' : blocked && state.part === total - 1 ? 'reader' : 'budget',
           })
           this.states.set(id, { ...state, waiting: state.waiting + 1 })
           continue
         }
         if (!plain) budget -= to - state.part
+        if (producers && starts && to < total) for (const id of cycle.outside) held.add(id)
       }
       const captured = starts ? { ...this.live(), inputs: this.capture(cycle) } : state.captured!
       this.decisions.set(id, {
@@ -757,7 +769,9 @@ class Frame {
       const cycle = resource.cycle && this.states.get(resource.cycle.cycle.id)
       const continuous = older.frame >= this.cut && resource.cycle?.cycle.interpolate
       if (cycle && continuous && cycle.blend > 0) {
-        const mix = Math.min(1, Math.max(0, (this.request.time - newest.time) / cycle.blend))
+        const at =
+          pass.cycle && this.periodic?.has(pass.cycle) ? this.capturedBy(pass).time : this.request.time
+        const mix = Math.min(1, Math.max(0, (at - newest.time) / cycle.blend))
         return { ...base, copy: older.copy, next: newest.copy, mix, scale: newest.scale }
       }
     }

@@ -1,7 +1,7 @@
 import type { Buffer, Document, HostPass, Id, InputValue, Plan, Texture } from '../ir/types'
 import type { Device, FrameTiming, Pixels } from '../device/types'
 import type { Camera, RenderWorld } from '../scene/types'
-import type { CycleDecision } from '../compile/types'
+import type { CycleDecision, FrameRequest, StepRead } from '../compile/types'
 
 export type { InputValue } from '../ir/types'
 
@@ -105,6 +105,8 @@ export type ViewOptions = Readonly<{
   /** Most parts of cycles to run per frame, over all cycles. The first result of a cycle does not
    * count, because its readers have nothing older to show. Default: no limit. */
   cycleBudget?: number
+  /** Choose producer order for linked frequency cycles. The default is paced. */
+  cycleOrder?: FrameRequest['cycleOrder']
   /** Hears how far the pipelines of a document are, when it is compiled for the first time, for a
    * change, a debug view or a new device. Until all are there the view draws what it drew before. */
   progress?: (state: CompileProgress) => void
@@ -153,6 +155,13 @@ export type ViewReport = Readonly<{
     adopted: number
     warnings: readonly string[]
     cycles: readonly CycleDecision[]
+    /** Periodic inputs of other passes in dependency mode, including both completed copies. */
+    reads?: readonly (StepRead & {
+      readonly pass: Id
+      readonly producer: Id
+      readonly reader: Id | null
+      readonly revision: number
+    })[]
   }>
   world: string
   frame: number
