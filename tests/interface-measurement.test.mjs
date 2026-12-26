@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { checkRow, schedule, summarize } from '../scripts/interface-intent/protocol.mjs'
+import { sample } from '../scripts/interface-intent/sample.mjs'
+
+// Made-up times in descending order. No products, workers or real measurement sets.
+function synthetic() {
+  return schedule.map(({ input, run }, position) => {
+    const shop = input === 'purchase'
+    const base = (shop ? 1000 : 0) + [500, 200, 700, 300, 100][run - 1]
+    const rows = Array.from({ length: 110 }, (_, i) => {
+      const time = i < 10 ? 99999 : base + 110 - i
+      return [
+        i,
+        1,
+        8,
+        1,
+        i < 10 ? 51 : shop ? 1 : 9,
+        2,
+        Number(shop),
+        30,
+        time,
+        10,
+        20,
+        40,
+        50,
+        60,
+        70,
+        ...(shop ? [10, 20, 30, 60] : []),
+      ]
+    })
+    return { input, run, pid: position + 1, initNs: 1000, rows }
+  })
+}
+
+test('04A excludes warmup and ranks each process before taking the per-input median and maximum', () => {
+  const result = summarize(synthetic())
+  assert.deepEqual(result.recovery.ownerNs, {
+    p95: [595, 295, 795, 395, 195],
+    median: 395,
+    min: 195,
+    max: 795,
+    range: 600,
+  })
+  assert.equal(result.purchase.ownerNs.max, 1795)
+  assert.equal(result.purchase.replicaNs.median, 60)
+  assert.equal(result.recovery.replicaNs, undefined)
+  assert.deepEqual(result.recovery.excess, [800, 800, 800, 800, 800])
+  assert.equal(result.K, 4000)
+  assert.equal(result.purchase.K, 0)
+})
+
+test('04A counts the commit once and charges excess separately per sample', () => {
+  const runs = synthetic()
+  runs[1].rows[10][3] = 2
+  runs[1].rows[10][4] = 2
+  runs[1].rows[11][4] = 4
+  assert.equal(summarize(runs).purchase.K, 4)
+  const row = runs[1].rows[10]
+  row[3] = 0
+  assert.throws(() => checkRow('purchase', 10, row))
+})
+
+test('04A rejects missing, duplicate, stale, inconsistent or unclocked data including warmups', () => {
+  for (const change of [
+    (runs) => runs.pop(),
+    (runs) => (runs[0].pid = runs[1].pid),
+    (runs) => (runs[0].run = 2),
+    (runs) => runs[0].rows.pop(),
+    (runs) => (runs[0].rows[1] = runs[0].rows[0]),
+    (runs) => (runs[0].rows[1][1] = 0),
+    (runs) => (runs[0].rows[1][2] = 7),
+    (runs) => (runs[0].rows[1][5] = 3),
+    (runs) => (runs[0].rows[1][8] = NaN),
+    (runs) => runs[1].rows[10].pop(),
+    (runs) => (runs[1].rows[10][18] = 59),
+  ]) {
+    const runs = synthetic()
+    change(runs)
+    assert.throws(() => summarize(runs))
+  }
+})
+
+test('04A reads eight times after one action, balances controls, and closes on a mismatch', () => {
+  const calls = []
+  let read, changeAt
+  const session = {
+    apply: () => {
+      calls.push('apply')
+      return { requests: 1 }
+    },
+    read: () => ({ commit: 1, condition: ++read !== changeAt }),
+    stats: () => ({
+      evaluatedCommit: 1,
+      evaluations: 3 + read,
+      commitEvaluations: 1 + read,
+      records: 2,
+      inputs: 0,
+      deliveryFailures: 0,
+    }),
+    check: () => [],
+    close: () => calls.push('close'),
+  }
+  const cases = {
+    open: () => {
+      read = 0
+      return session
+    },
+    before: () => {
+      calls.push('before')
+      return [41, 51]
+    },
+    off: () => {
+      calls.push('off')
+      return [42, 52]
+    },
+    expected: { plan: { requests: 1 } },
+  }
+  for (const i of [0, 1]) {
+    const row = sample(i, cases)
+    assert.equal(read, 8)
+    assert.deepEqual(row.slice(0, 7), [i, 1, 8, 1, 9, 2, 0])
+    assert.deepEqual(row.slice(-4), [41, 42, 51, 52])
+  }
+  changeAt = 5
+  assert.throws(() => sample(2, cases))
+  assert.deepEqual(calls, [
+    'apply',
+    'before',
+    'off',
+    'close',
+    'apply',
+    'off',
+    'before',
+    'close',
+    'apply',
+    'close',
+  ])
+})
