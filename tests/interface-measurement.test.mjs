@@ -1,7 +1,40 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { checkRow, schedule, summarize } from '../scripts/interface-intent/protocol.mjs'
+import { readFileSync } from 'node:fs'
+import { verify } from '../scripts/interface-intent/measure.mjs'
+import {
+  base,
+  checkRow,
+  hash,
+  json,
+  schedule,
+  summarize,
+} from '../scripts/interface-intent/protocol.mjs'
 import { sample } from '../scripts/interface-intent/sample.mjs'
+
+test('04A saved controls, all ten raw runs and the two frozen limits agree without remeasurement', () => {
+  const summary = verify()
+  const context = json(base + '/04a/context.json')
+  assert.equal(hash(readFileSync('scripts/interface-intent/sample.mjs')), context.driver)
+  assert.equal(summary.K, 8000)
+  assert.deepEqual(summary.upperNs, { recovery: 147042, purchase: 325959 })
+  for (const { input, run } of schedule) {
+    const lines = readFileSync(base + '/04a/' + input + '-' + run + '.jsonl', 'utf8')
+      .trimEnd()
+      .split('\n')
+      .slice(1)
+    const rows = lines.map((line) => JSON.parse(line))
+    assert.equal(rows.length, 110)
+    assert.ok(rows.every((row) => row[3] === 1 && row[4] === 9))
+    // A second calculation uses the sixth largest value among the 100 timed samples.
+    const times = rows
+      .slice(10)
+      .map((row) => row[8])
+      .sort((a, b) => b - a)
+    assert.equal(times[5], summary[input].ownerNs.p95[run - 1])
+    assert.equal(summary[input].excess[run - 1], 800)
+  }
+})
 
 // Made-up times in descending order. No products, workers or real measurement sets.
 function synthetic() {
