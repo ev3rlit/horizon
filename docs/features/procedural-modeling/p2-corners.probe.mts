@@ -1,5 +1,5 @@
 // node --import tsx --test docs/features/procedural-modeling/p2-corners.probe.mts
-// P2-01 observations at the P1 boundary. No GPU, texture baking or new source operations.
+// Same P2-01 fixture as d093cdfd. P2 now carries face roles through display and picking.
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { armorSource } from '../../../examples/procedural-modeling/armor.ts'
@@ -71,7 +71,7 @@ test('P2-C: a B01 vertex has two samples, with distinct UVs, normals, tangents a
     assert.ok(v >= 0)
     const triangle = Math.floor(mesh.indices.indexOf(v) / 3)
     const pick = value(pickModelFace(artifact, { instance: draw.id, revision: 0, triangle }))
-    assert.deepEqual(pick, { part: 'port', face: faces[corner.face].key, material })
+    assert.deepEqual(pick, { part: 'port', face: faces[corner.face].key, material, role })
     near(mesh.positions.subarray(v * 3, v * 3 + 3), [4.6, 2.5, 2.6])
     near(mesh.uvs!.subarray(v * 2, v * 2 + 2), [...uv])
     near(mesh.normals.subarray(v * 3, v * 3 + 3), [...normal])
@@ -81,7 +81,7 @@ test('P2-C: a B01 vertex has two samples, with distinct UVs, normals, tangents a
   }
 })
 
-test('P2-C: role-only edits disappear at materialization, missing UVs fail earlier than shading', (t) => {
+test('P2-C: role-only edits survive picking and missing UVs fail before shading', (t) => {
   const original = value(materializeModel([panel], 0))
   const changed = {
     ...panel,
@@ -91,7 +91,19 @@ test('P2-C: role-only edits disappear at materialization, missing UVs fail earli
     },
   }
   assert.notDeepEqual(changed, panel)
-  assert.deepEqual(value(materializeModel([changed], 0)), original)
+  const edited = value(materializeModel([changed], 0))
+  const draw = original.instances.find((i) => i.material === 'paint')!
+  for (const triangle of draw.mesh.faces.keys()) {
+    const hit = { instance: draw.id, revision: 0, triangle }
+    const before = value(pickModelFace(original, hit))
+    assert.equal(before.role, 'cover')
+    assert.deepEqual(value(pickModelFace(edited, hit)), { ...before, role: 'replacement' })
+  }
+  assert.deepEqual(
+    edited.meshes.map((m) => m.faces),
+    original.meshes.map((m) => m.faces),
+  )
+  assert.deepEqual(edited.losses, [])
   assert.deepEqual(original.losses, [])
   const bad = withFaces((f) => (f === side ? { ...f, uv: f.uv.slice(1) } : f))
   const result = materializeModel([bad], 0)
