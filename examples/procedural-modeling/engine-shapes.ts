@@ -3,7 +3,7 @@ import { latheMesh, tubeMesh, type Point2 } from '../../packages/rendering/src/h
 
 // The renderer keeps UV and normal splits at profile edges. Label the samples
 // by the generating section and sector before checking the editing solid.
-function revolve(id: string, points: readonly Point2[], segments: number) {
+export function revolve(id: string, points: readonly Point2[], segments: number) {
   const labels: [string, string][] = []
   for (let edge = 0; edge < points.length - 1; edge++)
     for (const row of [edge, edge + 1])
