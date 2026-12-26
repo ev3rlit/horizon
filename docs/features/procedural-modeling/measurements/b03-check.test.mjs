@@ -10,9 +10,12 @@ import { fileURLToPath } from 'node:url'
 const archive = fileURLToPath(new URL('./b03/', import.meta.url))
 const checker = fileURLToPath(new URL('./b03-check.mjs', import.meta.url))
 function check(root, length) {
-  return spawnSync(process.execPath, ['--import', 'tsx', checker, root, String(length)], {
+  const result = spawnSync(process.execPath, ['--import', 'tsx', checker, root, String(length)], {
     encoding: 'utf8',
+    timeout: 30_000,
   })
+  if (result.error) throw result.error
+  return result
 }
 
 test('B03: reproduce the four saved WebGL 2 and WebGPU screen comparisons', () => {
