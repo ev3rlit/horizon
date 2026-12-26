@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ref, type Result } from '../packages/engine/src/composition'
 import { hosting } from '../packages/engine/src/public'
-import { duel } from './world-hosting/duel'
+import { arena, duel, submit } from './world-hosting/duel'
+import { attackPartitions } from './world-hosting/h2-attacks'
 
 function take<T>(result: Result<T>) {
   if (!result.ok) assert.fail(JSON.stringify(result.error))
@@ -12,35 +13,6 @@ function take<T>(result: Result<T>) {
 function denied(result: Result<unknown>, code: string) {
   if (result.ok) assert.fail('Expected ' + code)
   assert.equal(result.error.code, code, JSON.stringify(result.error))
-}
-
-function arena(source: 'manual' | 'virtual', shielded = false, health?: number[]) {
-  const policy = duel(shielded, health)
-  const rooms = hosting.roomFragment('duel', {
-    version: 1,
-    rooms: [
-      {
-        id: 'match',
-        world: 'Duel',
-        owner: 'worldRuntime',
-        driver: { kind: source, source },
-        publish: { replication: 'policy', after: 'step' },
-        recovery: 'volatile',
-        commands: { version: 2, boundary: 'beforeStep', history: 8 },
-        timing: {
-          seats: ['left', 'right'],
-          decisionSteps: 12,
-          levels: [{ action: 'move', neutral: 0, holdSteps: 2 }],
-          simultaneous: [{ actions: ['fireAda', 'fireBo'], resolve: 'duelHit' }],
-        },
-      },
-    ],
-  })
-  const project = {
-    version: 1,
-    definitions: [{ id: 'Duel', game: policy.game, clock: { source, hz: 120 } }],
-  }
-  return take(hosting.compileHosting(rooms, project, { policy }))
 }
 
 function join(room: hosting.TimedRoom) {
@@ -60,23 +32,6 @@ function join(room: hosting.TimedRoom) {
     }
   }
   return { ada, bo, inspect }
-}
-
-function submit(
-  player: hosting.CommandConnection,
-  sequence: number,
-  id: string,
-  value?: number,
-): hosting.CommandRequest {
-  return {
-    version: 2,
-    scope: player.scope,
-    epoch: player.epoch,
-    kind: 'submit',
-    sequence,
-    id,
-    ...(value !== undefined && { value }),
-  }
 }
 
 const row = (player: hosting.CommandConnection, ...actions: hosting.CommandRequest[]) => ({
@@ -378,4 +333,10 @@ test('H2-C · contacts follow seats even when strike declaration and arrival bot
   } finally {
     take(group.close())
   }
+})
+
+test('H2-B/C · the same attacks keep their input times across pauses, budgets and reversed arrival', () => {
+  const { runs } = attackPartitions()
+  assert.equal(runs.once.wallUs, 258333)
+  for (const key of ['pauseEarly', 'pauseLate']) assert.equal(runs[key].wallUs, 308333)
 })

@@ -1,3 +1,5 @@
+import { hosting } from '../../packages/engine/src/public'
+import { take } from './h2-fixed'
 import {
   component,
   entity,
@@ -39,4 +41,50 @@ export function duel(shielded = false, health = [4, 4]): Network {
       ['health', 'energy', 'readyAt'].map((key) => replicate(ref(actor, key), serverOnly())),
     ),
   )
+}
+
+export function arena(source: 'manual' | 'virtual', shielded = false, health?: number[]) {
+  const policy = duel(shielded, health)
+  const rooms = hosting.roomFragment('duel', {
+    version: 1,
+    rooms: [
+      {
+        id: 'match',
+        world: 'Duel',
+        owner: 'worldRuntime',
+        driver: { kind: source, source },
+        publish: { replication: 'policy', after: 'step' },
+        recovery: 'volatile',
+        commands: { version: 2, boundary: 'beforeStep', history: 8 },
+        timing: {
+          seats: ['left', 'right'],
+          decisionSteps: 12,
+          levels: [{ action: 'move', neutral: 0, holdSteps: 2 }],
+          simultaneous: [{ actions: ['fireAda', 'fireBo'], resolve: 'duelHit' }],
+        },
+      },
+    ],
+  })
+  const project = {
+    version: 1,
+    definitions: [{ id: 'Duel', game: policy.game, clock: { source, hz: 120 } }],
+  }
+  return take(hosting.compileHosting(rooms, project, { policy }))
+}
+
+export function submit(
+  player: hosting.CommandConnection,
+  sequence: number,
+  id: string,
+  value?: number,
+): hosting.CommandRequest {
+  return {
+    version: 2,
+    scope: player.scope,
+    epoch: player.epoch,
+    kind: 'submit',
+    sequence,
+    id,
+    ...(value !== undefined && { value }),
+  }
 }
