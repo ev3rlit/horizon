@@ -1,3 +1,4 @@
+import { verdict } from './compare.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { eligible, spread, percentile, summarize } from './report.mjs'
@@ -45,4 +46,37 @@ test('a single resource leak or a different trace fails even when tail times are
   rows[0].remaining = 0
   rows[4].verified.positions[1] = 8
   assert.throws(() => summarize('h4', 0, rows))
+})
+
+test('paired changes must move in the required direction by more than the baseline range', () => {
+  const baseline = {
+    pass: false,
+    missed: ['decisionsPerSecond'],
+    metrics: { decisionsPerSecond: { range: 100 } },
+  }
+  const measurement = (median, pass = true) => ({
+    metrics: { decisionsPerSecond: { median } },
+    pass,
+    missed: pass ? [] : ['decisionsPerSecond'],
+  })
+  const check = (n, pass) => verdict('h6', baseline, measurement(440, false), measurement(n, pass)).adopt
+  assert.equal(check(540), false)
+  assert.equal(check(541), true)
+  assert.equal(check(600, false), false)
+  assert.equal(check(200), false)
+})
+
+test('a faster recovery still has to meet all limits without any ties at the range boundary', () => {
+  const baseline = { pass: false, missed: ['recoveryMs'], metrics: { recoveryMs: { range: 1 } } }
+  const measurement = (median, missed = []) => ({
+    metrics: { recoveryMs: { median } },
+    pass: !missed.length,
+    missed,
+  })
+  const check = (n, missed) =>
+    verdict('h3', baseline, measurement(3, ['recoveryMs']), measurement(n, missed)).adopt
+  assert.equal(check(2), false)
+  assert.equal(check(1.8), true)
+  assert.equal(check(1.8, ['peakMiB']), false)
+  assert.equal(check(1.8, ['storeMs']), false)
 })
