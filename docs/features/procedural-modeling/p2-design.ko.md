@@ -38,7 +38,7 @@
 
 ## P2-C 경계 양쪽의 속성과 투영
 
-**한 정점에 UV 두 개를 허용한다.** 위치는 정점, 역할과 재질은 면, UV·음영 법선·접선은 코너에 붙인다. [공통 주소](model-contract.ko.md#무엇이-같은가)로 원본을 찾는다. `[lift, cap, [border, inner, [plate, face, +Y]]]`의 역할과 재질을 `cover / paint`로 정하고 +X 측벽에는 `wall / metal`을 준다. `port`의 부품 역할 `mechanical-part`와 오른쪽 판은 유지한다. 역할만 바꿔도 검사 결과와 출처표가 바뀌어야 한다. 재질이나 기하가 같으면 표시 메시를 재사용할 수 있다.
+**한 정점에 UV 두 개를 허용한다.** 위치는 정점, 역할과 재질은 면, UV·음영 법선·접선은 코너에 붙인다. [공통 주소](model-contract.ko.md#무엇이-같은가)로 원본을 찾는다. `[lift, cap, [border, inner, [plate, face, +Y]]]`의 역할과 재질을 `cover / paint`로 정하고 +X 측벽에는 `wall / metal`을 준다. `port`의 부품 역할 `mechanical-part`와 오른쪽 판은 유지한다. 역할만 바꿔도 검사 결과와 출처표가 바뀌어야 한다. 형상·코너 속성·재질 분할과 LOD 정책이 모두 같으면 [표시 메시를 재사용](p3-comparison.ko.md#재사용-여부를-정하는-입력)할 수 있다.
 
 | 사건 | 전파 또는 거절 |
 | --- | --- |

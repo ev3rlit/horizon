@@ -50,6 +50,8 @@
 
 **P2~P4 진행 순서 변경(2026-12-26).** 각 기능마다 01~05를 반복하던 계획을 [P2-01 이후 8회차](../features/procedural-modeling/development.ko.md#후속-8회차)로 묶는다. 이미 검증한 기반을 재사용하고 모드 전환을 줄이기 위해 Max는 P2와 공통 계약, P4 고급 형상을 결정할 때 사용한다. Ultra는 P2 구현과 P3 기반, P3 구현과 P4 사전 분석, P4 구현과 통합, 최종 교차 검증을 맡는다. Persistent는 P2 실기와 전체 성능·품질 검증을 맡는다. 기존 모델링 워크트리에서 계획과 프롬프트를 수정하고 작업 단위마다 커밋한다.
 
+**1회차 설계 요청(2026-12-26).** 기존 모델링 워크트리에서 [1회차 Max](../features/procedural-modeling/prompt.ko.md#1회차-max)로 기존 엔진의 기능을 최대한 활용해 P2 핵심 설계와 P3·P4 공통 계약을 결정하고 작업 단위마다 커밋한다. 구체적인 [원본·배치·게시 규칙과 시험별 기대값](../features/procedural-modeling/development.ko.md#1회차-결정)은 이번 설계에서 선택했다. P4 고유의 형상·변형 방식은 4회차의 반례를 확인한 뒤 5회차에서 정한다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.

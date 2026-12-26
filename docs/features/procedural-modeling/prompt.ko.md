@@ -2,12 +2,12 @@
 
 [8회차 개발 계획](development.ko.md#후속-8회차) · [공통 지침](#공통-지침) · [실행 기록](progress.ko.md) · [제안서 v2](proposal-v2.ko.md) · [완료한 작업](#완료한-작업)
 
-**[P2-01 분석](progress.ko.md#p2-01-ultra)을 마쳤으므로 [1회차 Max](#1회차-max)부터 시작한다.** 실행할 회차의 블록 하나를 복사한다. 재개할 때는 마지막 정상 결과와 남은 측정 횟수를 먼저 확인한다. 아래 표에서 각 회차에 필요한 입력을 확인할 수 있다.
+**[1회차 Max 결정](development.ko.md#1회차-결정)을 마쳤으므로 [2회차 Ultra](#2회차-ultra)부터 시작한다.** 실행할 회차의 블록 하나를 복사한다. 재개할 때는 마지막 정상 결과와 남은 측정 횟수를 먼저 확인한다. 아래 표에서 각 회차에 필요한 입력을 확인할 수 있다.
 
 | 실행 프롬프트 | 작업 | 시작할 때 필요한 자료 |
 | --- | --- | --- |
 | [1회차 Max](#1회차-max) | P2 핵심 설계와 P3·P4 공통 계약 | P2-01 분석과 P1 정상 원본 |
-| [2회차 Ultra](#2회차-ultra) | P2 구현과 P3 비교 기반 | 1회차 계약과 시험별 기대값 |
+| [2회차 Ultra](#2회차-ultra) | P2 구현과 P3 비교 기반 | [1회차 계약과 시험별 기대값](development.ko.md#1회차-결정) · [검증 기록](progress.ko.md#1회차-max) |
 | [3회차 Persistent](#3회차-persistent) | P2 실기 검증과 최적화 | 2회차 B03·판독기·CPU 기준 |
 | [4회차 Ultra](#4회차-ultra) | P2 교차 검증, P3 구현과 P4 사전 분석 | 3회차 원자료와 2회차 비교기 |
 | [5회차 Max](#5회차-max) | P4 고급 형상 설계 | 4회차 P4 반례와 P3 변환·게시 사례 |
@@ -27,7 +27,7 @@
 
 ## 1회차 Max
 
-**P2 핵심 설계와 P3·P4 공통 계약** · [P2 분석](p2-analysis.ko.md) · [게시 반례](verification-v2.ko.md#갱신과-게시의-판정)
+**P2 핵심 설계와 P3·P4 공통 계약** · [결정과 시험](development.ko.md#1회차-결정) · [P2 분석](p2-analysis.ko.md) · [게시 반례](verification-v2.ko.md#갱신과-게시의-판정)
 
 ```text
 기존 모델링 워크트리에서 1회차 Max로 P2를 설계하고 P3·P4 공통 계약을 정해 주세요.
@@ -41,21 +41,22 @@ B01·B03의 정상·불량과 CPU·두 GPU의 표본 기대값, B04·B05의 전�
 
 ## 2회차 Ultra
 
-**P2 구현과 P3 비교 기반** · [P2-A~D](development.ko.md#p2-디테일과-표면) · [갱신 순서](operations.probe.mts)
+**P2 구현과 P3 비교 기반** · [1회차 결정](development.ko.md#1회차-결정) · [P2-A~D](development.ko.md#p2-디테일과-표면) · [갱신 순서](operations.probe.mts)
 
 ```text
 기존 모델링 워크트리에서 2회차 Ultra로 P2를 구현하고 P3 전체 계산 비교기를 만들어 주세요.
 docs/features/procedural-modeling/prompt.ko.md의 공통 지침을 따르고 development.ko.md의 2회차 범위와 해당 시험의 완료 조건을 확인하세요. 작업 단위마다 커밋하세요.
-1회차 계약을 읽고 P2-A~D를 구현하세요. 구역 분포·예산, 필드·재질, 코너 UV·투영, 표시를 분담해 B03 복도 8개 모듈에 통합하세요. B01의 형상은 유지하고 두 장면이 함께 쓸 도색·노출 금속·먼지 스타일은 examples/에 두세요.
+같은 폴더의 model-contract.ko.md와 p2-design.ko.md를 기준으로 P2-A~D를 구현하세요. 구역 분포·예산, 필드·재질, 코너 UV·투영, 표시를 분담해 B03 복도 8개 모듈에 통합하세요. B01의 형상은 유지하고 두 장면이 함께 쓸 도색·노출 금속·먼지 스타일은 examples/에 두세요.
 시드 42·43의 전체·분할 순서와 간격, 금지·중복·변형, 이동·회전 중 월드 마모와 로컬 흠집, 이음새·접선과 필수 표본 누락을 검사하세요. 낮은 예산에서 실루엣·구멍·충돌·부착과 생략 사유를 확인하세요. P2-01 반례가 해결되면 새 기대값과 근거를 제품 회귀 시험으로 남기세요.
-P3 기반으로 operations.probe.mts의 두 갱신 순서를 재현하세요. 한 표의 집계와 혼합 입력을 구분하고 Execution 요청부터 Context 자원·장면 패킹·화면·파일까지 버전과 소유자를 추적하세요. B04 공유 원형, B05 부품·금지 구역과 조종석, 두 월드·역순 도착·편집 충돌·LOD·GLB의 최소 입력을 준비하세요.
+p2-sampling.ko.md와 verification/p2-reference.mts의 256행을 제품 CPU 값과 대조하세요. 원본 키와 코너 가중치로 표본을 재구성하세요. 기록 장치에서는 선형 성분과 화면 가림을 각각 판독할 명령을 확인하고 실기 결과는 3회차에 남기세요.
+P3 기반으로 p3-publication.ko.md의 게시 9건과 p3-comparison.ko.md의 비교 기준을 사용하세요. verification/p3-reference.mts에서 B04·B05의 편집 순서를 가져오고 operations.probe.mts의 두 갱신 순서를 재현하세요. 한 표의 집계와 혼합 입력을 구분하고 Execution 요청부터 Context 자원·장면 패킹·화면·파일까지 버전과 소유자를 추적하세요. B04 공유 원형, B05 부품·금지 구역과 조종석, 두 월드·역순 도착·편집 충돌·LOD·GLB의 최소 입력을 준비하세요.
 캐시 없는 전체 계산을 기준으로 비교기를 만드세요. 면 6개에서 길이를 12에서 18로 바꿔 2 → 3을 확인하고, 이전 값 2를 다시 게시한 오류를 검출하세요. 후보 수가 같아도 다른 면으로 바뀌면 고정 선택을 거부하고 조건 선택은 다시 계산하세요. 전체 입력이 없을 때는 비교를 보류하세요. 부분 계산 후보와 도구 통합은 4회차에 이어갑니다.
 공개 경로의 자동 시험이 통과하면 3회차용 B03 원본·카메라·자세 재생 명령, 표본별 CPU 값과 두 API 판독기, 4회차용 전체 결과·비교기와 관측 지점을 남기세요. 여기서 실기 측정 횟수를 쓰지 마세요.
 ```
 
 ## 3회차 Persistent
 
-**P2 실기 검증과 최적화** · [P2 측정](development.ko.md#p2-측정)
+**P2 실기 검증과 최적화** · [두 자세와 판독법](p2-sampling.ko.md) · [P2 측정](development.ko.md#p2-측정)
 
 ```text
 기존 모델링 워크트리에서 3회차 Persistent로 P2 실기 검증과 최적화를 진행해 주세요.
@@ -73,7 +74,7 @@ B03의 고정된 카메라와 마모 식 clamp(월드 Y / 4 m, 0, 1)을 쓴다. 
 
 ## 4회차 Ultra
 
-**P2 교차 검증, P3 구현과 P4 사전 분석** · [P3-A~E](development.ko.md#p3-제작과-배포) · [P4-A~E](development.ko.md#p4-고급-형상)
+**P2 교차 검증, P3 구현과 P4 사전 분석** · [게시와 편집](p3-publication.ko.md) · [재사용과 배포](p3-comparison.ko.md) · [P3-A~E](development.ko.md#p3-제작과-배포) · [P4-A~E](development.ko.md#p4-고급-형상)
 
 ```text
 기존 모델링 워크트리에서 4회차 Ultra로 P2 교차 검증, P3 구현과 P4 사전 분석을 진행해 주세요.
@@ -113,7 +114,7 @@ docs/features/procedural-modeling/prompt.ko.md의 공통 지침을 따르고 dev
 
 ## 7회차 Persistent
 
-**전체 성능·품질 검증** · [P3 측정](development.ko.md#p3-측정) · [P4 측정](development.ko.md#p4-측정)
+**전체 성능·품질 검증** · [편집 순서와 비용](p3-comparison.ko.md#편집-순서와-비용) · [P3 측정](development.ko.md#p3-측정) · [P4 측정](development.ko.md#p4-측정)
 
 ```text
 기존 모델링 워크트리에서 7회차 Persistent로 전체 성능·품질 검증을 진행해 주세요.

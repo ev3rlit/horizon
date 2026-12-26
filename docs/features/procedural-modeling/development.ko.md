@@ -8,7 +8,7 @@
 
 ## 시작 순서
 
-**[P2-01 분석](p2-analysis.ko.md)을 마쳤으므로 1회차 Max에서 P2 핵심 설계와 P3·P4 공통 계약을 정한다.** [실행 기록](progress.ko.md#p2-01-ultra)에서 현재 사본과 달라진 전제만 확인한다.
+**[1회차 Max 결정](#1회차-결정)을 마쳤다. 다음은 [2회차 Ultra](prompt.ko.md#2회차-ultra)의 P2 구현과 P3 전체 계산 비교기다.** [실행 기록](progress.ko.md#1회차-max)에서 검산한 입력과 제품에 남은 작업을 확인한다.
 
 - **P0~P4**는 기능 범위다. [P0 원본과 조회](#p0-원본과-조회)와 [P1 형상 변경과 조립](#p1-형상-변경과-조립)은 첫 구현과 검증을 마쳤다. [P2 디테일과 표면](#p2-디테일과-표면), [P3 제작과 배포](#p3-제작과-배포), [P4 고급 형상](#p4-고급-형상)은 아래 순서로 진행한다.
 - **01~05**는 분석·결정·구현·실험·교차 검증의 역할이다. 예를 들어 `P2-04`는 P2 실기 측정, `P2-A`는 구역 배치 시험이다. 기존 시험 ID와 관측 결과를 유지한다.
@@ -27,9 +27,21 @@
 | [7회차 Persistent](prompt.ko.md#7회차-persistent) | 전체 성능·품질 검증 | P0·P1 기준과 3회차 기록의 적용 범위를 확인한다. [P3의 120쌍](#p3-측정)과 [P4의 두 격자](#p4-측정)를 독립 판정한다. 두 측정이 모두 통과하고 앞선 근거와 연결되면 원자료·비용·변동 폭을 넘긴다. |
 | [8회차 Ultra](prompt.ko.md#8회차-ultra) | P0~P4 최종 교차 검증 | 원자료로 측정 결과를 재계산하고 B01~B05와 식물을 새 프로세스에서 재생한다. WebGL 2·WebGPU 화면, 원본 복원, 선택·손실·자원 수명과 회귀를 시험 ID별로 판정한다. 필수 실패나 미실행이 남으면 전체 완료를 보류한다. |
 
+### 1회차 결정
+
+[1회차 Max의 기록](progress.ko.md#1회차-max)에 기존 엔진으로 재현한 결과를 남겼다. 아래 수치와 판정은 후속 구현에 적용한다.
+
+| 결정 | 후속 회차에서 대조할 자료 |
+| --- | --- |
+| [P2~P4 공통 원본과 주소](model-contract.ko.md) | 원본 v1 유지, 면 속성·반복 배치의 두 연결, 선택 소유자와 변환 대응, 손실. [같은 화면 번호에서 다른 부품이 선택되는 반례](verification/contract-identity.test.mts) |
+| [P2-A~D 배치와 표면](p2-design.ko.md) | [시드별 후보와 경계 우선순위](verification/p2-selection.test.mts), [코너·투영 누락과 관통부](verification/p2-transfer.test.mts) |
+| [B03 고정 표본](p2-sampling.ko.md) | [기대값 256행](verification/p2-reference.mts)과 [CPU 검산](verification/p2-samples.test.mts). 실제 두 API의 출력은 3회차에 확인한다. |
+| [P3-A·C·D 게시·취소·편집](p3-publication.ko.md) | [게시 9건](p3-publication.ko.md#아홉-가지-판정)과 [전체 값·선택·편집 충돌](verification/p3-publication.test.mts) |
+| [P3-B·E 재사용과 배포](p3-comparison.ko.md) | [B04·B05 편집 60행](verification/p3-reference.mts), [돌출과 간섭](verification/p3-comparison.test.mts), LOD 재선택·GLB 왕복 및 비용 판정 |
+
 ### 회차 사이의 의존성
 
-**1회차에서 함께 정할 범위.** P2는 분할 순서에 무관한 장소 키와 시드, 간격과 우선순위, 월드 마모와 로컬 흠집, 코너 속성과 투영 누락, 예산별 개구부·충돌·부착 보존을 정한다. P3·P4에 공통으로 필요한 원본·배치·요소의 식별, 입력 시점·좌표·단위, 변환 전후 대응, 게시·취소·소유권과 손실 보고를 함께 결정한다. P3의 재사용 키와 편집 충돌은 이때 구체화한다. P4의 거리 정확도·추출 방법·조각 범위·스키닝은 4회차의 반례로 5회차에서 결정한다.
+**공통 계약의 범위.** [P2-01 분석](p2-analysis.ko.md)을 토대로 원본·배치·요소의 식별, 입력 시점·공간·단위, 변환 전후 대응, 게시·취소·소유권과 손실 보고를 정했다. P4의 거리 정확도·추출 방법·조각 범위·스키닝은 4회차의 반례로 5회차에서 결정한다.
 
 **P3의 두 구현 시점.** 2회차는 [두 갱신 순서](operations.probe.mts)를 재현하고 Execution 요청부터 Context·표시·파일까지 버전과 비용을 관측할 위치를 찾는다. 우선 전체 계산과 비교기를 연결한다. 4회차에는 3회차의 원자료를 다시 계산하고 B01·B03의 정지·이동 화면과 P1 회귀를 확인한 뒤, 검증된 B03을 기준으로 부분 계산 후보와 도구를 통합한다. 동등성이 입증될 때까지 부분 계산은 비교용으로만 실행한다.
 
@@ -100,7 +112,7 @@
 
 ## P2 디테일과 표면
 
-[설계](prompt.ko.md#1회차-max) · [구현](prompt.ko.md#2회차-ultra) · [실기](prompt.ko.md#3회차-persistent) · [교차 검증](prompt.ko.md#4회차-ultra) · [P2-01 분석과 최소 입력](p2-analysis.ko.md) · [실행 기록](progress.ko.md#p2-01-ultra) · [필드와 재질](proposal-v2.ko.md#공간-값과-세부-표현) · [기존 표면 합성](../../../packages/rendering/src/features/material/surface.ts)
+[설계](p2-design.ko.md) · [B03 표본](p2-sampling.ko.md) · [구현](prompt.ko.md#2회차-ultra) · [실기](prompt.ko.md#3회차-persistent) · [교차 검증](prompt.ko.md#4회차-ultra) · [P2-01 분석과 최소 입력](p2-analysis.ko.md) · [실행 기록](progress.ko.md#p2-01-ultra) · [필드와 재질](proposal-v2.ko.md#공간-값과-세부-표현) · [기존 표면 합성](../../../packages/rendering/src/features/material/surface.ts)
 
 **진입과 분담.** P1의 정상 원본에서 시작한다. B01의 형상은 고정하고 도색·노출 금속·먼지를 추가한다. B03에는 여덟 개의 복도 모듈을 둔다. 구역별 배치와 표면·UV 작업을 병행하고 같은 위치에서 CPU 평가와 화면 표본을 대조한다.
 
@@ -115,7 +127,7 @@
 
 ## P3 제작과 배포
 
-[공통 계약](prompt.ko.md#1회차-max) · [비교 기반](prompt.ko.md#2회차-ultra) · [구현](prompt.ko.md#4회차-ultra) · [측정](prompt.ko.md#7회차-persistent) · [검증](prompt.ko.md#8회차-ultra) · [부분 평가 조건](proposal-v2.ko.md#부분-재평가를-허용하는-조건) · [게시 반례 전부](verification-v2.ko.md#갱신과-게시의-판정) · [B05 조립 계약](proposal-v2.ko.md#조립과-게임에서-쓰는-우주선)
+[공통 계약](model-contract.ko.md) · [게시](p3-publication.ko.md) · [재사용과 배포](p3-comparison.ko.md) · [비교 기반](prompt.ko.md#2회차-ultra) · [구현](prompt.ko.md#4회차-ultra) · [측정](prompt.ko.md#7회차-persistent) · [검증](prompt.ko.md#8회차-ultra) · [부분 평가 조건](proposal-v2.ko.md#부분-재평가를-허용하는-조건) · [게시 반례 전부](verification-v2.ko.md#갱신과-게시의-판정) · [B05 조립 계약](proposal-v2.ko.md#조립과-게임에서-쓰는-우주선)
 
 **진입과 분담.** 캐시를 비운 전체 계산을 기준으로 삼는다. 같은 버전의 전체 입력을 확보할 수 없으면 비교를 보류하고 필요한 자료를 기록한다. 먼저 같은 입력을 두 경로에서 재생하는 비교기를 만든다. 그다음 평가·자원 수명, 편집기·CLI와 파일, LOD·내보내기를 분담한다. B04에는 같은 원형의 배치 32 × 32개를 둔다. B05는 선체·장갑판·엔진·방열기·조종석을 포함한다.
 

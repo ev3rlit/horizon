@@ -2,7 +2,9 @@
 
 [개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정) · [P1-04 오프라인 대조](#p1-04-오프라인-대조) · [P0-05 교차 검증](#p0-05-교차-검증) · [P1-05 교차 검증](#p1-05-교차-검증)
 
-**2026-12-26 · [P2-01 Ultra 분석 완료](#p2-01-ultra).** [구역 배치·마모·코너 UV·디테일 예산](p2-analysis.ko.md)의 재현 시험 14건과 관련 회귀 139건이 통과했다. 다음은 [1회차 Max의 P2 설계와 P3·P4 공통 계약](prompt.ko.md#1회차-max)이다.
+**2026-12-26 · [1회차 Max 설계 완료](#1회차-max).** [P2 설계와 P3·P4 공통 계약](development.ko.md#1회차-결정)을 정하고 기존 엔진의 동작과 기대값을 대조했다. 다음은 [2회차 Ultra의 P2 구현과 P3 비교 기반](prompt.ko.md#2회차-ultra)이다.
+
+**2026-12-26 · [P2-01 Ultra 분석 완료](#p2-01-ultra).** [구역 배치·마모·코너 UV·디테일 예산](p2-analysis.ko.md)의 재현 시험 14건과 관련 회귀 139건이 통과했다.
 
 **2026-12-26 · 05 Ultra 첫 회차 통과.** P0-A~E와 P1-A~E를 새 프로세스에서 검증했다. 실기 30쌍 중 28쌍이 RGB8 기준으로 일치했고 UV 검사 화면 2쌍은 각각 한 픽셀의 한 채널이 1만큼 달랐다. [장갑판](verification/p1/webgpu/armor-still.png) · [산업용 상자](verification/p1/webgpu/crate-orbit.png) · [기계 엔진](verification/p1/webgpu/engine-still.png)
 
@@ -306,3 +308,47 @@ P2-01 이후는 [후속 8회차](development.ko.md#후속-8회차)를 따른다.
 - **[3회차 Persistent](prompt.ko.md#3회차-persistent)**는 실기 **0/4회 사용, 4회 남음**이다. 고정 카메라에서 시드 42·43과 WebGL 2·WebGPU 조합을 한 번씩 직렬 실행한다. 매회 같은 로컬 표본 8 × 4개를 이동 전후에 읽는다. 총 256개의 조명 전 마모와 CPU `clamp(월드 Y / 4 m, 0, 1)`의 최대 절대 오차가 1/255 이내이고, 같은 코너 UV의 흠집 이동·필수 UV 누락·분할 차이가 모두 0건이어야 한다. API·시드별 평균·최대 오차, 최악 위치와 화면을 남긴다.
 - **[중단과 재개](development.ko.md#persistent-완료와-중단)**는 소형 검사 25초, 장면 시작 55초, 프레임 15초 상한을 따른다. 총 4회 또는 잠금 충돌·시간 초과·장치 손실·응답 중단 시 즉시 멈춘다. 장치 이상은 자동 재시도하지 않는다. 결측·불일치·장치 이상은 미완료로 기록하고 마지막 정상 결과, 미달 조건, 재개 조건, 사용 횟수와 원자료를 보존한다.
 - **[4회차 Ultra](prompt.ko.md#4회차-ultra)**에서 새 프로세스로 분할 순서와 불량 입력을 바꿔 다시 판정한다. 두 API의 정지·이동 화면, 3회차 오차 재계산, P1 회귀를 확인하고 최초 차이와 P3 기준 장면을 남긴다. 이어서 P3 구현과 P4 사전 분석을 진행한다.
+
+## 1회차 Max
+
+**2026-12-26 · 설계 완료.** [1회차 프롬프트](prompt.ko.md#1회차-max)에 따라 [설계와 실행 가능한 기대값](development.ko.md#1회차-결정)을 정했다. `feat/modeling-03`의 `2bf91548`에서 시작했고 미커밋 변경은 없었다. `a17a7963` 이후 `packages, examples, tests, package.json`의 차이가 없어 P1 정상 원본과 [P2-01 반례](p2-analysis.ko.md)를 유지했다. Node.js 24.18.0에서 CPU·기록 장치·기존 화면 파일을 사용했다.
+
+### 결정과 검산 결과
+
+| 대상 | 입력과 기대 | 기존 엔진에서 관측한 결과와 남은 검증 |
+| --- | --- | --- |
+| [P2~P4 공통](model-contract.ko.md) | 원본 v1을 유지하고 원형과 배치를 분리한다. 현재 소유자·세대·화면이 맞아야 편집을 허용한다. | [같은 판의 draw0](verification/contract-identity.test.mts)이 전체에서는 m0, 오른쪽에서는 m4다. 기본 원형 1개로 1,024개 배치가 되며 원본 1,025호출은 거부된다. 새 정의 묶음의 두 연결은 설계 단계다. |
+| [P2-A](p2-design.ko.md#p2-a-구역에서-같은-장소를-고르는-법) | 시드 42·43에서 전체·좌우·우좌 모두 `0,2,3,5,7`이며 4는 3과 0.25 m 차이로 탈락한다. | [기존 Collection 식](verification/p2-selection.test.mts)과 일치한다. 좌우가 독립적으로 확정하면 4까지 남는다. 연쇄 충돌은 여섯 순서가 모두 `2,10`이다. |
+| [P2-B](p2-sampling.ko.md) | 각 바닥의 네 점에서 마모가 모두 0.5였다가 `0.75, 0.8625, 0.3, 0.1875`로 바뀐다. A의 흠집은 유지한다. | [키·가중치·변환·CPU 식과 중심 광선](verification/p2-samples.test.mts)이 고정표와 일치한다. 두 API × 두 시드의 기대값 256행을 생성했다. 실제 셰이더 값과 장면 가림은 미측정이다. |
+| [P2-C](p2-design.ko.md#p2-c-경계-양쪽의-속성과-투영) | 같은 위치의 두 코너에서 서로 다른 UV·접선을 유지한다. 정상 투영의 누락은 0/4, 불량은 1/2이다. | [이음새](p2-corners.probe.mts)와 [광선 검산](verification/p2-transfer.test.mts)이 일치한다. 불량 덮개 XZ `(4.8,2.8)`에는 대응이 없다. |
+| P2-D | 낮은 예산에서 장식 `0,2`만 재질로 바꾼다. 관통부와 게임 부착점은 두 예산 모두 유지한다. | [상자 네 개](verification/p2-transfer.test.mts)로 관통부 안팎을 구별했다. [기존 축소](p2-detail.probe.mts)에서 중심을 막는 결과와 부착 하나가 누락된 결과는 거부 대상으로 정했다. |
+| [P3-A·C·D](p3-publication.ko.md) | 입력 두 종류 모두 2 → 3이다. 고정 +Y는 다른 한 면으로 옮겨갈 수 없다. 무효 요청과 취소 이후의 오래된 게시를 허용하지 않는다. | [혼합 경로](operations.probe.mts)는 두 번 모두 2를 반환했다. [전체 입력](verification/p3-publication.test.mts)은 3이며 `model.retargeted`, 동기 편집 충돌·복원과 두 세대 격리를 확인했다. [게시 9건](p3-publication.ko.md#아홉-가지-판정)의 비동기 통합은 남아 있다. |
+| [P3-B·E](p3-comparison.ko.md) | 에셋별 30건 뒤 원래 판의 형상으로 돌아온다. 조종석의 간극 0.25 m는 허용하고 누락·간극 미달·간섭을 구별한다. | [최소 입력](verification/p3-comparison.test.mts)에서 위치·돌출과 이웃 유지, 간섭 네 사례가 일치했다. 60행은 실기 입력이다. 실제 부분 계산·LOD·GLB 출력과 비용을 검증하지 않았다. |
+
+### 1회차 재현
+
+```sh
+git diff --stat a17a7963..2bf91548 -- packages examples tests package.json
+node --import tsx packages/cli/src/main.ts find guide '모델링'
+node --import tsx packages/cli/src/main.ts describe guide 'presentation/modeling#2'
+node --import tsx packages/cli/src/main.ts describe api openModelSession,editModelSource,jitteredGrid,materializeModel,pickModelFace --module modeling
+node --import tsx docs/features/procedural-modeling/operations.probe.mts
+node --import tsx docs/features/procedural-modeling/verification/p2-reference.mts | wc -l
+node --import tsx docs/features/procedural-modeling/verification/p3-reference.mts | wc -l
+node --import tsx --test docs/features/procedural-modeling/verification/*.test.mts
+node --import tsx --test --test-concurrency=3 \
+  docs/features/procedural-modeling/verification/{*.test.mts,p1.test.mjs} \
+  docs/features/procedural-modeling/p2-*.probe.mts \
+  tests/modeling-*.test.ts tests/{operation-domains,operation-partition,operation-execution,execution-clock,multi-world-execution,composition-field-surface,composition-field-batch}.test.ts \
+  packages/rendering/tests/{field,material,geometry,scene-pack,scene-meshes,integration,model,source-contract,scene-gltf}.test.ts packages/editor/tests/edit.test.ts
+node_modules/.bin/tsc --ignoreConfig --noEmit --target es2023 --module esnext --moduleResolution bundler --types node,vite/client --skipLibCheck --strict --lib esnext,dom,dom.iterable --allowImportingTsExtensions --noUnusedLocals --noUnusedParameters --resolveJsonModule docs/features/procedural-modeling/verification/*.mts docs/features/procedural-modeling/p2-*.mts
+node_modules/.bin/prettier --check docs/features/procedural-modeling/verification/*.mts
+```
+
+**새 검산 14건 통과.** 이를 포함한 관련 시험 **230건 통과, 실패·건너뜀 0건**이다. 엄격 타입 검사와 서식 검사도 통과했다. `operations.probe.mts`의 `STALE` 두 건은 기존 혼합 경로의 반례다. 2회차 비교기가 이 오답을 받아들이면 실패다.
+
+### 2회차 인계
+
+- **[2회차 Ultra](prompt.ko.md#2회차-ultra).** [B01](../../../examples/procedural-modeling/crate.ts)과 [B03 바닥](p2-input.mts)에서 시작한다. P2-A~D를 제품에 연결하고 B03 복도 전체와 카메라·CPU 값·두 판독기를 준비한다. 새 원본 호출은 공개 정의와 연결기에서 함께 검증한다. P3은 전체 계산과 비교기, 최소 입력을 만든다. 부분 경로 채택과 도구 통합은 4회차에 판정한다.
+- **측정 한도.** 3회차 [P2 실기](development.ko.md#p2-측정) 0/4회, 7회차 [P3 실기](development.ko.md#p3-측정) 0/8회, [P4 CPU](development.ko.md#p4-측정) 0/6회다. 제품 구현과 새 실기 측정은 이번 회차에서 진행하지 않았다. [장치 중단 조건](development.ko.md#persistent-완료와-중단)을 유지한다.
+- **P4.** 원본·변환·선택·손실·게시 계약만 적용한다. 거리장·추출·조각·변형의 고유 결정은 4회차 사전 분석 뒤 [5회차 Max](prompt.ko.md#5회차-max)에서 한다.
