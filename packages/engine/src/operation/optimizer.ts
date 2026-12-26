@@ -16,7 +16,11 @@ type Decision = {
   slot?: string
 }
 export const diagnostics = Symbol('operation diagnostics')
-export type Inspection = { combine?: boolean; report?: (decision: Decision) => void }
+export type Inspection = {
+  visit?: (stage: string) => void
+  combine?: boolean
+  report?: (decision: Decision) => void
+}
 
 export function directColumn(node: Value, alias: string) {
   if (!isNode(node) || !('op' in node) || node.op !== 'lookup' || node.args.length !== 2) return
@@ -33,7 +37,14 @@ export function numericColumn(row: unknown, key: string) {
   return type instanceof z.ZodNumber && !type.def.checks?.length
 }
 
-export function numericCondition(node: Value, alias: string, row: unknown, columns: Set<string>) {
+export function numericCondition(
+  node: Value,
+  alias: string,
+  row: unknown,
+  columns: Set<string>,
+): boolean {
+  if (isNode(node) && 'op' in node && node.op === 'not' && node.args.length === 1)
+    return numericCondition(node.args[0], alias, row, columns)
   if (
     !isNode(node) ||
     !('op' in node) ||
@@ -43,6 +54,8 @@ export function numericCondition(node: Value, alias: string, row: unknown, colum
     return false
   return node.args.every((arg) => {
     if (typeof arg === 'number') return Number.isFinite(arg)
+    if (isNode(arg) && 'read' in arg && arg.read === alias)
+      return row instanceof z.ZodNumber && !row.def.checks?.length
     const key = directColumn(arg, alias)
     if (!key || !numericColumn(row, key)) return false
     columns.add(key)
@@ -143,4 +156,43 @@ export function analyzePair(normal: Normal, schemas: Inputs, ports: object) {
     },
     slot,
   )
+}
+
+// A prefix consumer may only drop work whose inputs have already been validated.
+// No crossing a named view, sort, dynamic limit, port or arbitrary call.
+export function analyzePrefix(root: Value, schemas: Inputs) {
+  if (!isNode(root)) return
+  const some = 'select' in root && root.select === 'some' ? root : undefined
+  const take = 'op' in root && (root.op === 'first' || root.op === 'limit') ? root : undefined
+  if (!some && !take) return
+  const count = take?.op === 'limit' ? take.args[1] : 1
+  if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) return
+  const source = some ? some.from : take!.args[0]
+  if (!isNode(source) || !('by' in source)) return
+  const columns = new Set<string>()
+  function shape(node: Value): unknown {
+    if (!isNode(node)) return
+    if ('read' in node && node.read.startsWith('input.')) {
+      const input = schemas[node.read.slice(6)]
+      return input instanceof z.ZodArray && !input.def.checks?.length ? input.element : undefined
+    }
+    if (!('by' in node)) return
+    const row = shape(node.from)
+    if (!row) return
+    if (node.select === 'filter')
+      return numericCondition(node.by, node.as, row, columns) ? row : undefined
+    if (node.select !== 'map' && node.select !== 'flatMap') return
+    const key = directColumn(node.by, node.as)
+    let type: unknown
+    if (key && row instanceof z.ZodObject && !row.def.checks?.length && Object.hasOwn(row.shape, key)) {
+      columns.add(key)
+      type = row.shape[key]
+    } else if (isNode(node.by) && 'read' in node.by && node.by.read === node.as) type = row
+    if (node.select === 'flatMap')
+      return type instanceof z.ZodArray && !type.def.checks?.length ? type.element : undefined
+    return type instanceof z.ZodNumber && !type.def.checks?.length ? type : undefined
+  }
+  const row = shape(source)
+  if (!row || (some && !numericCondition(some.by, some.as, row, columns))) return
+  return { consumer: root, source, count, columns: [...columns] }
 }

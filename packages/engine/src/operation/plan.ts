@@ -14,7 +14,7 @@ import {
 import type { Ports } from '../composition/record-plan.js'
 import { linkQuery } from '../composition/record-query.js'
 import { normalize, type Declaration, type Document } from './normal.js'
-import { analyzePair, diagnostics, type Inspection } from './optimizer.js'
+import { analyzePair, analyzePrefix, diagnostics, type Inspection } from './optimizer.js'
 import { openSession, type Context, type Session } from './session.js'
 
 export type Inputs = Readonly<Record<string, z.ZodType>>
@@ -137,7 +137,13 @@ function link<T, I extends Inputs>(
   const reference = () => (ordered ??= linkQuery(ir, ports, { ...common, fuse: false, origins }))
   let main: ReturnType<typeof linkQuery>
   try {
-    main = linkQuery(ir, ports, { ...common, fuse, fold })
+    const prefix = fuse && analyzePrefix(ir.value, schemas)
+    main = linkQuery(ir, ports, {
+      ...common,
+      fuse,
+      fold,
+      ...(prefix && { prefix: { ...prefix, visit: options[diagnostics]?.visit } }),
+    })
   } catch (error) {
     reference()
     throw error

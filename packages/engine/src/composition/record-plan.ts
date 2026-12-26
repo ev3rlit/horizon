@@ -108,6 +108,8 @@ const named = <T>(table: Record<string, T>, key: string): T => {
 }
 
 export type RecordOptions = {
+  /** A verified, total pipeline ending at this exact consumer. */
+  prefix?: { consumer: Value; source: Value; count: number; visit?: (stage: string) => void }
   /** Combine pure row steps with the aggregate that consumes them. */
   fuse?: boolean
   /** Evaluate expressions of literals once, while compiling. */
@@ -265,7 +267,8 @@ export function compileRecords(
   }
   // Fuse a pure projection or filter with its consumer. Keep ordering and
   // materialization for operations such as sort, limit and named views.
-  type Stream = (frame: Frame, visit: (row: unknown) => void) => void
+  // Only an explicit true requests cancellation, including through nested lists.
+  type Stream = (frame: Frame, visit: (row: unknown) => boolean | void) => void
   function stream(node: Value, scope: Scope): Stream {
     if (
       options.fuse !== false &&
@@ -282,16 +285,17 @@ export function compileRecords(
       return (f, visit) =>
         source(f, (row) => {
           f.locals[slot] = row
+          options.prefix?.visit?.(node.select)
           const value = by(f)
-          if (node.select === 'map') visit(value)
+          if (node.select === 'map') return visit(value)
           else if (node.select === 'flatMap') {
-            for (const item of list(value)) visit(item)
-          } else if (value) visit(row)
+            for (const item of list(value)) if (visit(item) === true) return true
+          } else if (value) return visit(row)
         })
     }
     const read = expr(node, scope)
     return (f, visit) => {
-      for (const row of list(read(f))) visit(row)
+      for (const row of list(read(f))) if (visit(row) === true) return
     }
   }
   function expr(node: Value, scope: Scope): Eval {
@@ -313,6 +317,40 @@ export function compileRecords(
     }
   }
   function build(node: Exclude<Value, Scalar>, scope: Scope): Eval {
+    const prefix = options.prefix
+    if (prefix && node === prefix.consumer) {
+      const source = stream(prefix.source, scope)
+      if ('select' in node && node.select === 'some') {
+        const inner = new Map(scope),
+          slot = rowSlot(inner, node),
+          test = expr(node.by, inner)
+        return (f) => {
+          let found = false
+          source(f, (row) => {
+            prefix.visit?.('some')
+            f.locals[slot] = row
+            found = Boolean(test(f))
+            return found
+          })
+          return found
+        }
+      }
+      if ('op' in node && node.op === 'first' && node.args.length === 1)
+        return (f) => {
+          let first: unknown = null
+          source(f, (row) => {
+            first = row ?? null
+            return true
+          })
+          return first
+        }
+      if ('op' in node && node.op === 'limit' && node.args.length === 2)
+        return (f) => {
+          const result: unknown[] = []
+          if (prefix.count) source(f, (row) => result.push(row) === prefix.count)
+          return result
+        }
+    }
     if ('read' in node) {
       paths.add(node.read)
       const [root, ...path] = node.read.split('.')
