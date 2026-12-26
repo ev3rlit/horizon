@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { openExecutionHost, openExecutionGroup } from '../packages/engine/src/hosting/execution.js'
+import { openExecutionHost, openExecutionGroup } from '../packages/engine/src/hosting/index.js'
 import type { Result } from '../packages/engine/src/result.js'
 import { available, exercise, get } from './world-hosting/h2-execution.js'
 

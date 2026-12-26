@@ -646,3 +646,73 @@ for (const faultMs of [20, 120, null])
       assert.equal(live.diagnostics().filter((d) => d.code === 'world.observer').length, closed * 2)
     },
   )
+
+test('H2-A: the packaged group replays both stores without exposing session or clock to players', () => {
+  const setup = (source) => {
+    const type = part('mode', { driver: { kind: source, source } })
+    const orders = part('orders', {
+      commands: { version: 2, boundary: 'beforeStep', history: 8 },
+      timing: { seats: ['left'] },
+    })
+    const project = {
+      version: 1,
+      definitions: [{ id: 'Store', game: policy.game, clock: { source, hz: 120 } }],
+    }
+    const linked = take(
+      compileHosting(composeRooms(base, scope, type, orders), project, { 'shop-v1': policy }),
+    )
+    return take(linked.openGroup(['A', 'B'].map((roomId) => ({ roomId, type: 'shop', seed: 71 }))))
+  }
+  const live = setup('virtual')
+  let tapes
+  try {
+    const buyers = ['A', 'B'].map((id) => {
+      const room = take(live.room(id))
+      assert.equal('session' in room, false)
+      const client = take(room.commands.join('left', 'Ada'))
+      assert.deepEqual(Object.keys(client).sort(), ['close', 'epoch', 'exchange', 'scope'])
+      const request = submit(client)
+      assert.equal(take(client.exchange(request)).step, 1)
+      return { client, request, room }
+    })
+    const sample = { seq: 1, source: 'virtual', atUs: 100000 }
+    const first = take(live.sample(sample, { maxSteps: 2 }))
+    assert.deepEqual(
+      first.rooms.map((r) => r.steps),
+      [1, 1],
+    )
+    assert.deepEqual(take(live.sample(sample)), first)
+    assert.deepEqual(
+      take(live.drain()).rooms.map((r) => r.steps),
+      [12, 12],
+    )
+    tapes = buyers.map(({ client, request, room }) => {
+      const resumed = take(room.commands.reconnect(client.scope.participantId))
+      const verdict = take(find(resumed, request))
+      assert.equal(verdict.status, 'applied')
+      assert.equal(verdict.inputUs, 0)
+      const watch = take(room.watch('left', 'Ada'))
+      const view = spectatorView(watch)
+      take(view.accept(take(watch.poll())))
+      assert.deepEqual(screen(view), [6, 12, 2, undefined])
+      return JSON.parse(JSON.stringify(take(room.control.record())))
+    })
+  } finally {
+    take(live.close())
+  }
+  const playback = setup('manual')
+  try {
+    for (const tape of tapes) {
+      const room = take(playback.room(tape.roomId))
+      const result = take(room.control.replay(tape))
+      assert.equal(result.steps.length, 12)
+      assert.deepEqual(result.steps.at(-1).values, [6, 12, 2])
+      assert.deepEqual(
+        result.steps.flatMap((s) => s.outputs.map((o) => [o.name, o.value])),
+        [['supplied', 2]],
+      )
+    }
+  } finally {
+    take(playback.close())
+  }
+})

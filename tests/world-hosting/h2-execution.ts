@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs'
 import { z } from 'zod'
 import { frequency } from '../../packages/engine/src/composition/index.js'
-import { openExecutionGroup, openExecutionHost } from '../../packages/engine/src/hosting/execution.js'
+import { openExecutionGroup, openExecutionHost } from '../../packages/engine/src/hosting/index.js'
 import type { Result } from '../../packages/engine/src/result.js'
 
 // Execution lives in a separate workstream. Keep the rest of the hosting
