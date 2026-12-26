@@ -173,14 +173,16 @@ export const drawGbuffer = (
     ...options,
     set: 'opaque',
     writes: gbufferWrites(),
-    uses: ['surface.gbuffer'],
+    uses: ['surface.gbuffer', 'frame.motion'],
     shade: wgsl`
-      let motion = (in.now.xy / in.now.z - in.before.xy / in.before.z) * vec2f(0.5, -0.5);
+      let movement = frame_motion(in.now, in.before);
+      var packed = surface_pack_material(surface);
+      packed.a = max(packed.a, movement.z);
       return Out(
         surface_pack_albedo(surface),
         surface_pack_normal(surface),
-        surface_pack_material(surface),
-        vec4f(motion, 0.0, 0.0),
+        packed,
+        vec4f(movement.xy, 0.0, 0.0),
       );
     `,
   })

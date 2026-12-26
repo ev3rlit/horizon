@@ -3,6 +3,20 @@ import { module, read, wgsl } from '../../ir/build'
 
 /** Shader code that belongs to the shared textures: what their numbers mean, in one place. */
 export const frameModules: readonly Module[] = [
+  module('frame.motion', {
+    description:
+      'Unjittered current minus previous UV and a missing-correspondence flag, from clip xyw.',
+    code: wgsl`
+      fn frame_motion(now: vec3f, before: vec3f) -> vec3f {
+        if (view.historyValid == 0u || now.z <= 0.0 || before.z <= 0.0) {
+          return vec3f(0.0, 0.0, 1.0);
+        }
+        let movement = (now.xy / now.z - before.xy / before.z) * vec2f(0.5, -0.5);
+        if (any(abs(movement) > vec2f(1.0))) { return vec3f(0.0, 0.0, 1.0); }
+        return vec3f(movement, 0.0);
+      }
+    `,
+  }),
   module('math.octahedral', {
     description: 'Stores a unit vector in two numbers.',
     code: wgsl`

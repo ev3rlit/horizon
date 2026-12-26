@@ -3,6 +3,8 @@
  * @module
  */
 export { frame, gbufferWrites } from './frame'
+export { opaqueHit, type HitPass } from './frame/hit'
+export { checkFrame } from './frame/check'
 export { present } from './present'
 export { bilinearResolve } from './resolve'
 export { simpleToneMap } from './tonemap'
