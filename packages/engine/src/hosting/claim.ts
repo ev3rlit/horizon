@@ -127,6 +127,7 @@ export async function claim<T extends object>(
   return {
     slot,
     ownerTerm,
+    invalidate: close,
     run,
     write,
     current,

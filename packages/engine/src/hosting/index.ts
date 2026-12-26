@@ -36,6 +36,7 @@ import type { RoomFragments } from './definition.js'
 import { linkHosting, type HostingReport, type LinkedRoom } from './link.js'
 import { audience, type Spectator } from './spectator.js'
 
+export { openDurableExecution, type DurableExecutionHost } from './durable-execution.js'
 export { composeRooms, roomFragment, type RoomDeclaration, type RoomFragments } from './definition.js'
 export type { GroupEntry, GroupOptions, HostingGroup, TimedRoom, FundingRecord } from './group.js'
 export type { TimeSample, TimeReport } from './time.js'
