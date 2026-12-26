@@ -162,3 +162,34 @@ for (const id of names) {
     },
   )
 }
+const ranges: Record<Name, readonly [number, number, number]> = {
+  lighthouse: [5, 9, 8],
+  seaplane: [8, 13, 8],
+  camera: [0, 16.25, 8],
+  lamp: [0.22, 0.82, 12],
+  kettle: [0.18, 0.3, 12],
+  cactus: [0, 4, 4],
+}
+for (const id of names) {
+  test(id + ' accepts both endpoints and intermediate inputs and rejects out-of-range edits', () => {
+    const [min, max, steps] = ranges[id]
+    for (let i = 0; i <= steps; i++) {
+      const value = i === steps ? max : min + ((max - min) * i) / steps
+      try {
+        const doc = fromRecipe(recipeFor(id, value))
+        const { artifact, model } = openProject(doc)
+        dimensions(id, value, model.parts)
+        assert.deepEqual(
+          artifact.instances.map((part) => part.part),
+          doc.source.outputs,
+        )
+        assert.ok(artifact.meshes.length < artifact.instances.length)
+        assert.deepEqual(artifact.losses, [])
+      } catch (cause) {
+        throw Error(id + ' ' + value + ' ' + String(cause), { cause })
+      }
+    }
+    for (const v of [min - 0.001, max + 0.001, NaN, Infinity]) assert.throws(() => catalog[id].make(v))
+    if (id === 'cactus') assert.throws(() => catalog[id].make(1.5))
+  })
+}

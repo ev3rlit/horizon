@@ -60,7 +60,7 @@ export const catalog: Record<Name, Study> = {
     initial: 2.6,
     edited: 13,
     direction: [0.64, 0.38, 1],
-    make: (mm) => metres(camera(mm / 65), 0.065),
+    make: (mm) => metres(camera(mm), 0.065),
   },
   lamp: {
     title: '관절식 스탠드',

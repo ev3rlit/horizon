@@ -82,10 +82,11 @@ function lens(name: string, y: number, extension: number): Piece[] {
   ]
 }
 
-/** Twin-lens reflex camera. The extension is the forward focus travel in metres. */
-export function camera(extension = 0.04): Piece[] {
-  if (!Number.isFinite(extension) || extension < 0 || extension > 0.25)
-    throw RangeError('Focus extension must be in [0, 0.25] m')
+/** Twin-lens reflex camera. Each local unit spans 65 mm in the assembled object. */
+export function camera(mm = 2.6): Piece[] {
+  if (!Number.isFinite(mm) || mm < 0 || mm > 16.25)
+    throw RangeError('Focus extension must be in [0, 16.25] mm')
+  const extension = mm / 65
   const body = [
     box('body', [1.45, 1.96, 1.1], dark, [0, 1.035, -0.016], 0.086),
     box('foot', [1.42, 0.1, 1.09], nickel, [0, 0.05, -0.016], 0.03),

@@ -39,7 +39,7 @@ function arm(name: string, [x, y]: V, end: V): Piece[] {
   const dy = end[1] - y
   const length = Math.hypot(dx, dy)
   const turn: V = [0, 0, Math.atan2(-dx, dy)]
-  // Along-arm distance and rail offset in metres, plus depth along the hinge axis.
+  // Along-arm distance and rail offset in local units, plus depth along the hinge axis.
   const at = (d: number, offset = 0, z = 0): V => [
     x + (dx * d + dy * offset) / length,
     y + (dy * d - dx * offset) / length,
