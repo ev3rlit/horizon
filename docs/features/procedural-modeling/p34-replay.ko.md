@@ -1,6 +1,6 @@
 # P3·P4 원본 편집과 기능 확인
 
-[03 판정표](progress.ko.md#03-ultra-통합-구현) · [통합 아키텍처](architecture.ko.md) · [SDK 사용법](../../guides/presentation/modeling.ko.md) · [04 실행 조건](development.ko.md#persistent-완료와-중단)
+[03 판정표](progress.ko.md#03-ultra-통합-구현) · [통합 아키텍처](architecture.ko.md) · [SDK 사용법](../../guides/presentation/modeling.ko.md) · [04 원자료 검산](#04-원자료-검산)
 
 ## 같은 편집을 다시 열기
 
@@ -47,9 +47,43 @@ node --import tsx "$E/integrated-check.ts" "$out" webgpu
 
 각 API의 `functional/<api>/report.json`에는 빌드, 장치, 고정 카메라, 읽은 픽셀, 깊이, 배치와 면 키, 버퍼별 쓰기, 자원 반납과 PNG 해시가 담긴다. 초기 상태와 색 변경, 이동, 개별 돌출을 B04·B05 각각 네 장으로 확인한다. 식물은 세 자세의 잎에서 `["leaf","face","abc"]`를 읽는다. 11장은 기능 확인용이다. 30건의 p95나 장치별 비용 채택 근거로 사용할 수 없다.
 
+## 04 원자료 검산
+
+**측정은 끝났다.** [P3 실기 8/8회와 P4 CPU 6/6회](progress.ko.md#04-persistent-통합-측정)를 모두 사용했다. [05 Ultra](prompt.ko.md#05-ultra-최종-교차-검증)에서는 아래 명령으로 저장한 장부를 새 경로에 푼다. GPU나 새 추출 실행 없이 04에서 기록한 시각·비용·형상으로 당시 결과를 확인할 수 있다. 독립적인 05 판정에는 각 실행의 원자료를 사용한다.
+
+```sh
+D=docs/features/procedural-modeling
+E=examples/procedural-modeling
+M="$D/measurements"
+out=$(mktemp -d)
+node "$M/archive-04.mjs" --restore "$M/04" "$out/ledger"
+node --import tsx "$E/p3-measure.ts" --verify "$out/ledger" > "$out/p3.json"
+cmp "$out/p3.json" "$M/04/p3-summary.json"
+node --import tsx "$M/report-04.mts" --verify "$out/ledger" "$M/04"
+```
+
+[목록과 SHA-256](measurements/04/manifest.json)에는 795개 경로가 있다. [복원 도구](measurements/archive-04.mjs)는 같은 내용만 공유한다. 원 측정기의 이름은 `modeling-04-host-1`로 표시하고 `build.json`과 15개 `run.json`의 루트는 새 절대 경로로 맞춘다. 원래 장부의 시도 번호·상태·시작 시각·빌드·관측 해시는 유지한다. 이미 존재하는 대상에는 쓰지 않는다.
+
+| 복원 위치 | 확인할 값 |
+| --- | --- |
+| `p3-check-1/` | B04·B05의 CPU 관측과 호출, GLSL·WGSL 기록 장치의 쓰기·반납, `plant.json`의 자세와 부착, `plant-cpu.json`의 바인드와 가중치 |
+| `p3-trial-{1..8}/capture/` | 각 `report.json`의 장치·시각·카메라·선택·쓰기, 0~30번의 원본 관측 JSON과 PNG. 0번은 초기 화면이다. |
+| `p4-volume/trial-{1..6}/` | `run.json`의 입력과 자원 한도, `surface.json`의 원본 정점·삼각형·키와 추출 보고서, `facts.json`의 교점·오차·선택·시간·최대 RSS |
+
+[편집 240건](measurements/04/edits.csv)의 `latencyMs`는 `confirmedMs - acceptedMs`다. [실행별 요약](measurements/04/runs.json)은 경로별 변동 폭과 격자별 통계를, [편집 종류별 대조](measurements/04/p3-summary.json)는 호출·바이트의 전체 값, 부분 값과 차이를 담는다. [집계기](measurements/report-04.mts)는 같은 격자의 표면 파일 해시를 대조하고 복원된 형상에 엔진의 닫힌 입체 검사를 적용한다.
+
+[두 격자의 오차 비교도](measurements/04/radius.png)는 복원한 첫 번째와 두 번째 실행의 표면에서 그렸다. [그리기 도구](measurements/surface-04.mts)는 CPU 참조 렌더러의 재질·법선·깊이를 읽는다. 세 꼭짓점의 반지름 오차 중 가장 큰 값이 삼각형의 색을 정한다. [구간과 통계](progress.ko.md#p4-단위-구-6회)는 화면에 가려진 삼각형도 포함한다.
+
+```sh
+node --import tsx "$M/surface-04.mts" "$out/ledger" "$out/radius.png"
+cmp "$out/radius.png" "$M/04/radius.png"
+```
+
+보관할 때는 `node "$M/archive-04.mjs" --pack "$evidence" "$M/04"`로 측정 완료 후의 외부 원본을 새 폴더에 담았다. `node --import tsx "$M/report-04.mts" --write "$evidence" "$M/04"`로 편집 표와 실행 요약을 추가했다. 이 두 명령은 기존 보관본을 덮어쓰지 않는다.
+
 ## 04 전용 측정
 
-03에서 사용한 04 측정 한도는 P3 0/8회, P4 0/6회다. 다음 명령은 [04 프롬프트](prompt.ko.md)와 [중단 조건](development.ko.md#persistent-완료와-중단)을 적용할 때만 사용한다. 최초 실행 때 저장소 밖에 빈 폴더 하나를 만들고 그 절대 경로를 `evidence`로 정한다. 재개할 때는 같은 폴더와 장부를 사용한다.
+**실행 이력으로만 보존한다.** [04 프롬프트](prompt.ko.md#04-persistent-측정과-개선)와 [중단 조건](development.ko.md#persistent-완료와-중단)에 따라 빌드 `4f1d6415`에서 아래 순서를 마쳤다. `evidence`는 당시 저장소 밖의 공통 루트다. 남은 횟수는 두 측정 모두 0회다.
 
 1. `node --import tsx "$E/p3-measure.ts" --baseline "$evidence"`로 현재 빌드에서 60건과 식물 세 틱을 CPU·기록 장치로 재생한다. `p3-check-1`이 변경 전 기준이다. 실제 쓰기와 원형·메시 생성을 구분한다.
 2. 미달한 경우에만 해당 원인을 한 가지씩 개선한다. 다른 커밋에서 `--candidate`로 최대 두 안까지 대조한다. 동등성을 유지하고 기존 지표의 악화 없이 미달을 줄인 안만 유지한다.

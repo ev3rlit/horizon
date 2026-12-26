@@ -60,6 +60,8 @@
 
 **통합 구현과 장치 사용(2026-12-27).** 사용자가 기존 모델링 워크트리에서 P4까지 작업 단위로 커밋하고 중간 결과를 화면으로 확인하도록 요청했다. 그래픽 작업과 잠금이 겹쳐 중단한 뒤 사용자 지시에 따라 기존 소유자의 정상 반납과 단독 실행 가능 여부를 확인하고 재개했다. [03 결과와 검증 자료](../features/procedural-modeling/progress.ko.md#03-ultra-통합-구현)를 유지하며 04에 할당한 실기·CPU 성능 측정은 별도로 진행한다.
 
+**통합 측정과 인계(2026-12-27).** [04 기록](../features/procedural-modeling/progress.ko.md#04-persistent-통합-측정)의 변경 전 기준에서 불필요한 생성·쓰기 여섯 지표가 모두 0이어서 구현과 기본 경로를 유지했다. 빌드 `4f1d6415`에서 P3 실기 8회와 P4 CPU 6회를 마쳤다. 05에서는 [저장한 장부](../features/procedural-modeling/p34-replay.ko.md#04-원자료-검산)로 비용과 오차를 독립 판정하고 별도 기능 확인은 측정 횟수와 구분한다.
+
 **설계 선택.** [P4 추출 방식과 자원 한도](../features/procedural-modeling/p4-volume.ko.md), [조각·변형의 세부 입력](../features/procedural-modeling/p4-deform.ko.md), [04의 변경안 한도와 채택 기준](../features/procedural-modeling/development.ko.md#04a-기준과-04b-개선)은 다음 구현과 검증에 사용할 기술 설계에서 정한 값이다.
 
 ## 지속 평가 벤치마크

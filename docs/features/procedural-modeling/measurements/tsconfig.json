@@ -1,0 +1,4 @@
+{
+  "extends": "../../../../examples/procedural-modeling/tsconfig.json",
+  "include": ["*.mts"]
+}

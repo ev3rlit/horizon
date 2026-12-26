@@ -2,9 +2,9 @@
 
 [통합 아키텍처](architecture.ko.md) · [개발 계획](development.ko.md) · [진행 상황](progress.ko.md) · [공통 지침](#공통-지침)
 
-## 03 Ultra 통합 구현
+**다음은 [05 Ultra 최종 교차 검증](#05-ultra-최종-교차-검증)이다.** [03 통합 구현](progress.ko.md#03-ultra-통합-구현)과 [04 측정](progress.ko.md#04-persistent-통합-측정)을 완료했다. 두 프롬프트는 실행 이력으로 보존한다.
 
-**[03 통합 구현을 완료했다](progress.ko.md#03-ultra-통합-구현).** 아래는 실행한 프롬프트다. 다음 요청은 [04 Persistent](#04-persistent-측정과-개선)이며 [재생 명령과 장부](p34-replay.ko.md#04-전용-측정)를 이어받는다.
+## 03 Ultra 통합 구현
 
 ```text
 기존 모델링 워크트리에서 03 Ultra로 남은 모델링 구현을 P4까지 한 번에 진행해 주세요. 작업 단위마다 커밋하세요.
@@ -19,6 +19,8 @@ P4-A~E는 p4-volume.ko.md와 p4-deform.ko.md대로 구현하세요. 단위 구�
 ```
 
 ## 04 Persistent 측정과 개선
+
+**완료.** P3 실기 8/8회, P4 CPU 6/6회를 사용했다. 비용과 오차를 확인할 때는 [원자료 검산](p34-replay.ko.md#04-원자료-검산)을 사용한다.
 
 [완료와 중단](development.ko.md#persistent-완료와-중단) · [P3 편집과 비용](p3-comparison.ko.md#편집-순서와-비용) · [P4 추출 구간](p4-volume.ko.md#시험과-측정-한도)
 
@@ -51,6 +53,7 @@ P4는 Apple M1 Max 32 GB, macOS arm64, Node.js 24.18.0, 단일 JS 스레드·Flo
 ```text
 기존 모델링 워크트리에서 05 Ultra로 P0~P4 전체를 최종 교차 검증해 주세요. 작업 단위마다 커밋하세요.
 docs/features/procedural-modeling/prompt.ko.md의 공통 지침과 development.ko.md의 24개 시험, architecture.ko.md의 계약을 따르세요. 문제가 있으면 원인에 해당하는 부분만 고친 뒤 영향받은 시험을 다시 확인하세요. 이전 근거의 유효 범위와 측정 한도를 보존하세요.
+04의 고정 빌드는 4f1d6415입니다. p34-replay.ko.md의 ‘04 원자료 검산’ 절에 따라 measurements/04를 복원하세요. 8회와 6회를 모두 사용했으므로 원래 장부의 값과 별도 계산을 대조하고 새 성능 표본을 만들지 마세요.
 새 프로세스와 독립적인 계산으로 P0~P4를 교차 검증하세요. progress.ko.md의 원자료와 판정을 대조하세요. 실기 측정 횟수를 초기화하거나 빠진 표본을 새 화면으로 메우지 마세요.
 P0·P1의 장갑판과 B01·B02, 기존 model3d·scene3d와 Foxglove를 다시 열고 대표 편집과 저장·복원을 재생하세요. P2의 256개 선형 표본 오차와 분할·이음새·예산 판정을 다시 확인하세요.
 P3의 게시 9건과 120쌍을 재판정하세요. 두 월드·세대·취소·저장 충돌 뒤의 버전과 자원 반납, 편집기·CLI·구조화 요청, B04·B05의 LOD 선택과 GLB 왕복을 대조하세요. 전체 계산과 다른 결과, 늦은 게시, 조기·이중 해제, 누락 참조나 보고 없는 손실은 실패입니다.
