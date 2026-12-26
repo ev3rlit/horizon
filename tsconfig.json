@@ -18,7 +18,8 @@
       "everlight-engine/ability": ["./packages/engine/src/declaration/ability.ts"],
       "everlight-engine/attribute": ["./packages/engine/src/declaration/attribute.ts"],
       "everlight-engine/tag": ["./packages/engine/src/declaration/tag.ts"],
-      "everlight-engine/worlds": ["./packages/engine/src/worlds/index.ts"]
+      "everlight-engine/worlds": ["./packages/engine/src/worlds/index.ts"],
+      "everlight-engine/execution": ["./packages/engine/src/execution/index.ts"]
     },
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"],

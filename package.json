@@ -245,6 +245,10 @@
       "types": "./dist/core/composition/index.d.ts",
       "import": "./dist/core/composition/index.js"
     },
+    "./execution": {
+      "types": "./dist/core/execution/index.d.ts",
+      "import": "./dist/core/execution/index.js"
+    },
     "./operation": {
       "types": "./dist/core/operation/index.d.ts",
       "import": "./dist/core/operation/index.js"
