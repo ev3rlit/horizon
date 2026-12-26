@@ -25,12 +25,13 @@ export function inspectModel({ parts, selections }: EvaluatedModel) {
   return {
     instances: parts.length,
     prototypes: new Set(parts.map((part) => part.solid)).size,
-    parts: parts.map(({ id, solid, role }) => {
+    parts: parts.map(({ id, solid, role, placements }) => {
       if (!shared.has(solid)) shared.set(solid, describe(solid))
       return {
         id,
         ...shared.get(solid)!,
         ...(role && { role }),
+        ...(placements && { placements: placements.map((site) => [...site]) }),
       }
     }),
     selections: selections.map(({ call, output, selection }) => ({

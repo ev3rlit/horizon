@@ -3,7 +3,8 @@ import { execute } from '../operation/index.js'
 import { attempt, type Result } from '../result.js'
 import { checkWithin } from '../units/range.js'
 import { measureResult } from '../units/index.js'
-import { compileModel, instancesFrom, multiply, placed, determinant, type ModelPlan } from './compile.js'
+import { compileModel, instancesFrom, multiply, placed, type ModelPlan } from './compile.js'
+import { placePart, repeatParts } from './instance-set.js'
 import { box, model, type XYZ } from './schema.js'
 import { boxBoolean } from './boolean.js'
 import { bevelBox, insetFace, extrudeFace } from './edits.js'
@@ -64,6 +65,16 @@ export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
   return attempt(
     () => {
       const parts = new Map<string, SolidPart>()
+      const groups = new Map<string, readonly SolidPart[]>()
+      const roots = new Set(plan.source.outputs)
+      let remaining = plan.maxInstances ?? Infinity
+      // Reserve ordinary outputs before expanding any repeated root.
+      if (plan.maxInstances !== undefined) {
+        for (const { step } of plan.calls) {
+          if (step.use !== 'part.instances@1' && roots.has(step.options.id)) remaining--
+        }
+        if (remaining < 0) fail('limit', ['outputs'])
+      }
       const models = new Map<string, ModelPlan>()
       const values = new Map<string, number>()
       const selections: EvaluatedModel['selections'][number][] = []
@@ -131,24 +142,25 @@ export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
               const matrix = base
                 ? instancesFrom(base, [step.options]).instances[0].matrix
                 : multiply(placed(step.options), original.matrix)
-              if (
-                !determinant(matrix) ||
-                !Number.isFinite(determinant(matrix)) ||
-                !matrix.every(Number.isFinite)
-              )
-                fail('transform', ['position'])
-              parts.set(
-                id,
-                Object.freeze({
+              parts.set(id, placePart(id, original, matrix))
+              return
+            }
+            case 'part.instances@1': {
+              const { input, bindings } = step.options
+              const output = located(['operation'], () => {
+                const raw = checked(execute(calculation!, { inputs: bindings, seed: plan.source.seed }))
+                const children = groups.get(input) ?? [parts.get(input)!]
+                return repeatParts(
                   id,
-                  matrix: freeze(matrix),
-                  color: original.color,
-                  ...(original.role !== undefined && { role: original.role }),
-                  get solid() {
-                    return original.solid
-                  },
-                }),
-              )
+                  raw,
+                  children,
+                  models.get(input),
+                  plan.maxInstances!,
+                  roots.has(id) ? remaining : plan.maxInstances!,
+                )
+              })
+              groups.set(id, output)
+              if (roots.has(id)) remaining -= output.length
               return
             }
             case 'part.attribute@1': {
@@ -228,11 +240,13 @@ export function evaluateModel(plan: ModelingPlan): Result<EvaluatedModel> {
           }
         })
       const seen = new Set<string>()
-      const outputs = plan.source.outputs.map((name, i) => {
+      const outputs = plan.source.outputs.flatMap((name, i) => {
+        const batch = groups.get(name)
+        if (batch) return batch
         const part = parts.get(name)!
         if (seen.has(part.id)) fail('duplicatePlacement', ['outputs', i])
         seen.add(part.id)
-        return part
+        return [part]
       })
       return freeze({ plan, parts: outputs, selections, values: Object.fromEntries(values) })
     },

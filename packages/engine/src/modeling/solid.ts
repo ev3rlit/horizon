@@ -25,4 +25,6 @@ export type SolidPart = Readonly<{
   matrix: Affine
   color: string
   role?: string
+  /** Site paths from the outermost repetition to the original prototype. */
+  placements?: readonly (readonly string[])[]
 }>

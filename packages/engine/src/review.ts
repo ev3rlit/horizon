@@ -133,6 +133,7 @@ export const modelSummarySchema = z.strictObject({
         faces: z.int(),
         volume: z.number(),
         role: z.string().optional(),
+        placements: z.array(z.array(z.string())).optional(),
         faceAttributes: z
           .array(
             z.strictObject({

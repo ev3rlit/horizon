@@ -104,6 +104,12 @@ const standard = {
 const primitives = {
   ...standard,
   'faces.attribute@1': faceAttribute,
+  'part.instances@1': z.strictObject({
+    id,
+    input: id,
+    operation: documentSchema,
+    bindings: z.record(id, z.json()),
+  }),
 }
 type Steps = typeof primitives
 export type ModelStep = { [K in keyof Steps]: { use: K; options: z.infer<Steps[K]> } }[keyof Steps]
@@ -113,18 +119,20 @@ export type ModelDefinitions = Readonly<{
   name: string
   contentId: string
   version?: 2
+  maxInstances?: number
   search: (text?: string) => readonly { use: string; input: object }[]
   catalog: () => object
   expand: (program: unknown, record?: Recorder) => readonly unknown[]
 }>
 
 /** Install trusted recipes next to the standard calls. A recipe emits ordinary calls with
- * local IDs, naming its single public result with the caller's ID. Pin a new content ID on changes. */
+ * local IDs, naming its single public result with the caller's ID. Version 2 adds face attributes
+ * and row placements with a host limit of 65,536 by default. Pin a new content ID on changes. */
 export function modelDefinitions(
   name: string,
   contentId: string,
   recipes: Record<string, Recipe> = {},
-  options?: { version: 2 },
+  options?: { version: 2; maxInstances?: number },
 ): ModelDefinitions {
   versioned.parse(name)
   z.string().min(1).parse(contentId)
@@ -143,14 +151,20 @@ export function modelDefinitions(
   return Object.freeze({
     name,
     contentId,
-    ...(options && { version: options.version }),
+    ...(options && {
+      version: options.version,
+      maxInstances: z
+        .int()
+        .positive()
+        .parse(options.maxInstances ?? 65536),
+    }),
     search: features.search,
     catalog: features.catalog,
     expand: features.expand,
   })
 }
 export const workshop = modelDefinitions('workshop@1', 'everlight.modeling/1')
-/** Opt in to face attributes and derived face roles while retaining the v1 document format. */
+/** Opt in to face attributes, derived roles and keyed placements while retaining the v1 document format. */
 export const workshopV2 = modelDefinitions('workshop@2', 'everlight.modeling/2', {}, { version: 2 })
 
 export function fail(code: string, path: SourcePath, context: ErrorContext = {}): never {
@@ -174,6 +188,7 @@ export type ModelingPlan = Readonly<{
   source: ModelSource
   contentId: string
   definitionVersion?: 2
+  maxInstances?: number
   calls: readonly LinkedCall[]
   revision: number
 }>
@@ -247,9 +262,10 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     const previous = byName.get(o.id)
     if (previous) fail('duplicateId', [...path, 'id'], { previousPath: [...previous.path, 'id'] })
     let calculation: Plan | undefined
-    if (step.use === 'length.operation@1') {
+    if (step.use === 'length.operation@1' || step.use === 'part.instances@1') {
       const { operation, bindings } = step.options
-      const inputs = Object.fromEntries(Object.keys(bindings).map((name) => [name, z.number()]))
+      const schema = step.use === 'length.operation@1' ? z.number() : z.json()
+      const inputs = Object.fromEntries(Object.keys(bindings).map((name) => [name, schema]))
       calculation = located([...path, 'operation'], () => checked(compile(operation, { inputs })))
     }
     if (step.use === 'length.port@1') {
@@ -273,7 +289,8 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     const { step, path: p } = call
     if (seen.has(name)) return step
     visiting.add(name)
-    if ('input' in step.options) part(step.options.input, [...p, 'input'])
+    if ('input' in step.options)
+      part(step.options.input, [...p, 'input'], step.use === 'part.instances@1')
     if ('faces' in step.options && 'from' in step.options.faces) {
       const { input, faces } = step.options
       const producer = visit(faces.from, [...p, 'faces', 'from'])
@@ -301,9 +318,10 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
     calls.push(call)
     return step
   }
-  function part(name: string, path: SourcePath) {
+  function part(name: string, path: SourcePath, allowSet: boolean) {
     const step = visit(name, path)
     if (
+      (!allowSet && step.use === 'part.instances@1') ||
       step.use === 'faces.facing@1' ||
       step.use === 'length.port@1' ||
       step.use === 'length.operation@1'
@@ -313,7 +331,7 @@ function link(source: ModelSource, definitions: ModelDefinitions) {
   for (const [name, call] of byName) visit(name, call.path)
   const outputs = new Set<string>()
   source.outputs.forEach((name, index) => {
-    part(name, ['outputs', index])
+    part(name, ['outputs', index], true)
     if (outputs.has(name)) fail('duplicateOutput', ['outputs', index])
     outputs.add(name)
   })
@@ -338,7 +356,10 @@ export function compileModelSource(
         calls,
         contentId: definitions.contentId,
         revision,
-        ...(definitions.version && { definitionVersion: definitions.version }),
+        ...(definitions.version && {
+          definitionVersion: definitions.version,
+          maxInstances: z.int().positive().parse(definitions.maxInstances),
+        }),
       })
     },
     'compile',
