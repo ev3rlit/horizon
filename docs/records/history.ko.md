@@ -46,6 +46,8 @@
 
 **기준 측정 요청(2026-12-26).** 기존 워크트리에서 [첫 구현 04A Persistent](../features/interface-intent/prompt.ko.md#첫-구현-04a-persistent)로 회복과 구매의 기준 성능을 측정하고 작업 단위마다 커밋한다. [측정 결과](../features/interface-intent/progress.ko.md#04a-기준-측정-결과)로 [04B 개선 목표와 중단 조건](../features/interface-intent/development.ko.md#첫-구현의-04b-판정-기준)을 확정한다. 제품 최적화는 04B에서 다룬다.
 
+**개선 요청(2026-12-26).** 기존 워크트리에서 [첫 구현 04B Persistent](../features/interface-intent/prompt.ko.md#첫-구현-04b-persistent)를 진행한다. 회복과 구매의 초과 평가를 각각 0건으로 줄이고 04A에서 확정한 시간 상한과 중단 조건을 지킨다. 13개 완료 조건과 기존 회귀 시험을 확인하고 작업 단위마다 커밋한다. [첫 변경안의 측정과 판정](../features/interface-intent/progress.ko.md#04b-개선-결과)을 남긴다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.

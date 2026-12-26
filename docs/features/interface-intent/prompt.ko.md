@@ -2,7 +2,7 @@
 
 [단계별 개발 계획과 완료 시험](development.ko.md) · [제안서 보강본](proposal-v2.ko.md) · [검증 사례](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
-**[첫 구현 04A의 기준 측정](progress.ko.md#04a-기준-측정-결과)을 완료했다. 다음 블록은 [첫 구현 04B Persistent](#첫-구현-04b-persistent)다.** 해당 절의 코드 블록 하나를 복사하면 공통 지침과 P0·P1의 완료 시험까지 함께 적용한다. 01·02 블록은 현재 사본에서 기존 근거가 달라졌을 때 그 부분만 보완하는 용도로도 쓸 수 있다.
+**[첫 구현 04B의 개선과 측정](progress.ko.md#04b-개선-결과)을 완료했다. 다음 블록은 [첫 구현 05 Ultra](#첫-구현-05-ultra)다.** 해당 절의 코드 블록 하나를 복사하면 공통 지침과 P0·P1의 완료 시험까지 함께 적용한다. 01·02 블록은 현재 사본에서 기존 근거가 달라졌을 때 그 부분만 보완하는 용도로도 쓸 수 있다.
 
 | 기능 범위 | 분석 · Ultra | 결정 · Max | 구현 · Ultra | 기준 측정 · Persistent | 개선 · Persistent | 교차 검증 · Ultra |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -74,6 +74,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 
 ```
 
 ### 첫 구현 04B Persistent
+
+**완료한 블록이다.** [변경안 1](progress.ko.md#04b-개선-결과)에서 회복·구매 모두 K=0이고 두 상한을 통과해 종료했다. 재측정 없이 `node scripts/interface-intent/decision.mjs pass`로 [보관한 한 세트](../../measurements/interface-intent/04b-1/summary.json)를 검산한다.
 
 [확정한 판정 기준과 명령](development.ko.md#첫-구현의-04b-판정-기준) · [기준 원자료](../../measurements/interface-intent/04a/) · [측정 결과와 인계](progress.ko.md#04a-기준-측정-결과)
 

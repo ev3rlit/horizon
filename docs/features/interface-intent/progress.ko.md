@@ -2,7 +2,7 @@
 
 [완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 지시문](prompt.ko.md#첫-구현-03-ultra) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
 
-**[04A 기준 측정 완료](#04a-기준-측정-결과)** · [고정한 상한과 04B 중단 조건](development.ko.md#첫-구현의-04b-판정-기준) · [다음 작업 · 04B Persistent](prompt.ko.md#첫-구현-04b-persistent)
+**[04B 개선 완료](#04b-개선-결과)** · [04A 기준 측정](#04a-기준-측정-결과) · [고정한 상한과 04B 중단 조건](development.ko.md#첫-구현의-04b-판정-기준) · [다음 작업 · 05 Ultra](prompt.ko.md#첫-구현-05-ultra)
 
 ## 2026-12-26 · P0·P1 · 03 Ultra
 
@@ -190,6 +190,90 @@ node scripts/interface-intent/decision.mjs
 | `npm run check`, `npm run check:public-api` | 타입 검사와 공개 진입점 94개 통과 |
 | `npm test` | 2,022건 통과. 실패·취소·건너뜀 0건 |
 
-**조사할 위치.** [관측 포트의 `observe`](../../../packages/engine/src/interface/ports.ts)는 허용된 필드를 읽을 수 있으면 매번 `owner.condition()`을 호출한다. 두 사례 모두 확정본 1에서 구독 통지와 여덟 번의 조회가 이 경로를 거쳤다. 조회 시간에는 권한 확인, 값 구성과 구매 보고서 작성도 들어간다. 조건식 계산만 줄였을 때 절약할 시간은 아직 측정하지 않았다.
+**04A에서 확인한 원인.** [관측 포트의 `observe`](../../../packages/engine/src/interface/ports.ts)는 필수 필드를 읽을 수 있으면 매번 `owner.condition()`을 호출했다. 구독 통지 1회와 여덟 번의 조회가 같은 경로를 거쳤다. [04B](prompt.ko.md#첫-구현-04b-persistent)에 최저 K 8,000건, 시도 0/3, 연속 미달 0/2로 인계했다.
 
-**다음 블록은 [첫 구현 04B Persistent](prompt.ko.md#첫-구현-04b-persistent)다.** [판정 기준](development.ko.md#첫-구현의-04b-판정-기준)에 따라 최저 K 8,000건, 시도 0/3, 연속 미달 0/2에서 시작한다. 아직 변경안을 검증하지 않았다.
+## 04B 개선 결과
+
+**2026-12-26 · Persistent · 첫 변경안 채택 후 종료.** 회복과 구매에서 초과 평가가 각각 **4,000건 → 0건**으로 줄었다. 본측정 1,000개에서 확정 시 한 번씩 평가하고, 이후 8,000회의 조회에서는 조건식을 다시 실행하지 않았다. [13개 조건](#13개-완료-조건)과 기존 회귀를 통과했고, 두 입력의 p95 중앙값이 모두 [04A의 상한](development.ko.md#첫-구현의-04b-판정-기준) 이하였다.
+
+[환경·빌드와 대조 출력](../../measurements/interface-intent/04b-1/context.json) · [10개 실행 원자료](../../measurements/interface-intent/04b-1/) · [집계와 파일별 SHA-256](../../measurements/interface-intent/04b-1/summary.json) · [04A 집계](../../measurements/interface-intent/04a/summary.json)
+
+| 입력 | 실행 순서대로 본 p95 다섯 값 (µs) | 중앙값 (µs) | 최소 (µs) | 최대 (µs) | 범위 (µs) | 고정 상한 U (µs) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| P1-B 회복 | 138.125, 124.750, 202.875, 110.584, 113.917 | **124.750** | 110.584 | 202.875 | 92.291 | 147.042 |
+| P1-E 구매 | 360.375, 880.000, 214.250, 251.791, 222.833 | **251.791** | 214.250 | 880.000 | 665.750 | 325.959 |
+
+승인한 행동의 실행부터 여덟 번째 응답까지 잰 `ownerNs`에서 실행별 p95 다섯 값의 중앙값을 구했다. 회복은 **124,750ns ≤ 147,042ns**, 구매는 **251,791ns ≤ 325,959ns**로 각각 22,292ns와 74,168ns의 여유가 있었다. 04A의 중앙값과 비교하면 회복은 9.1% 낮고 구매는 2.6% 높았다.
+
+**실행 간 차이.** 회복 3회차, 구매 1·2회차의 p95는 개별적으로 U를 넘었다. 특히 구매 2회차에는 소유자 구간이 880.000µs였고, 도입 전 직접 호출도 292.542µs로 다섯 실행 중 가장 높았다. 모든 표본을 유지하고 사전에 정한 다섯 p95의 중앙값으로 판정했다. 구매 지연이 줄었다거나 매번 상한 이내라고 보장할 수 없다. 이 결과는 지정한 두 입력에 한정한다.
+
+### 변경과 동작 보존
+
+기존 `feat/interface-intent` 워크트리의 `3ec8e81e`에서 출발했다. 변경안 `30d34dbf`의 엔진 수정은 [관측 포트](../../../packages/engine/src/interface/ports.ts) 한 곳이다. 두 도메인의 규칙이나 계수기 정의, 예제, 측정 도구와 04A 원자료는 그대로 두었다.
+
+- **평가를 재사용하는 범위.** 한 세션에서 마지막으로 일관성을 확인한 순수 조건식의 참·거짓 한 건만 보관한다. 실행·세대와 목표는 세션에 묶인다. 확정 순번·시각, 주체·정책 판본·허용 필드와 행동, 조건식 함수와 의존 값이 모두 같아야 한다. 매 조회에서 권한과 확정 정보를 앞뒤로 확인하고 허용된 필드를 다시 읽는다. 필수 값 누락·판정 실패·읽기 중 변경 때는 이전 근거를 쓰지 않는다. 세션을 닫으면 보관한 결과를 지운다.
+- **계수와 보관량.** 모든 표본이 확정 순번 1, `reads=8`, `onCommit=1`, `afterReads=1`, `records=2`였다. 포트의 보관 입력은 회복 0건, 구매 1건이다. 확정본마다 `max(0, afterReads − 1)`을 더해 두 입력 모두 다섯 실행의 K가 각각 0이었다. [호출 수 대조](../../../tests/interface-ports.test.ts)에서도 두 필드를 읽는 구독 1회와 조회 8회당 실제 조건식 1회, 필드 읽기 18회, 권한 확인 18회, 확정 정보 확인 18회를 확인했다.
+- **회복과 구매.** [04A와 같은 입력](#입력과-관측-경계)에서 물약 1병으로 체력 50→80, 마나 1, `consumed → healed` 순서를 유지했다. 구매는 원주문 `R1` 한 건에 8코인을 쓰고 2개를 받았다. 20ms에 보유량이 0으로 표시돼도 원주문 확인은 `applied`였다. 50ms에는 보유량 2, 잔액 12였다. 추가 주문·지출은 없었다. 두 빌드의 직접 호출과 소스 실행 결과가 기존 대조 출력과 일치했다.
+- **실행 격리와 권한.** [빌드 간 대조](../../../scripts/interface-intent/compare-observations.mjs)에서 변경 전후 권한 4×4종, 변경 전후 체력 3×3종, 사건 6종을 조합했다. 같은 확정 정보, 새 확정 순번, 시각 변경, 읽기 실패, 도중 권한 회수, 도중 쓰기를 검사했다. 864가지 순서에서 각각 다섯 개씩 비교한 공개 관측 4,320개가 일치했다. 관전자에게는 재고만 허용하고, 읽기가 깨진 경우와 정상화된 다음 조회도 따로 확인했다.
+
+### 구간별 시간
+
+각 구간 자체의 p95 중앙값과 괄호 안의 최소~최대다. 단위는 µs다. 구간별 p95를 합산하지 않는다. 복제 확인은 수동 게임 시계에서 처리에 든 시간이다.
+
+| 구간 | 회복 | 구매 |
+| --- | ---: | ---: |
+| 도입 전 직접 호출 | 31.000 (22.708~68.875) | 61.458 (50.542~292.542) |
+| 변경안에서 기능을 끈 직접 호출 | 27.875 (22.667~35.375) | 62.833 (52.916~119.916) |
+| 소유자 행동 실행과 확정 | 53.416 (42.416~107.375) | 115.334 (114.417~459.125) |
+| 확정 직후 8회 조회 | 78.542 (68.500~84.583) | 138.041 (110.459~301.375) |
+| 20ms 조회 → 원주문 확인 → 50ms 조회 | 해당 없음 | 222.458 (103.375~556.000) |
+| 위 구간 중 원주문 확인 | 해당 없음 | 27.209 (20.042~101.500) |
+| 초기화·제안·승인·접수 | 465.375 (361.125~727.292) | 443.167 (279.458~979.583) |
+
+### 검증과 종료 기록
+
+04A와 같은 Apple M1 Max 10코어, 32GiB, macOS 26.2 arm64, Node.js 24.18.0, tsx 4.23.15, TypeScript 7.0.2에서 진행했다. 본측정 전에 다른 검사를 모두 마쳤다. 예제·빌드 설정·의존성 잠금 파일·표본 코드와 입력 순서는 04A와 일치했다. 난수는 사용하지 않았다. `node scripts/interface-intent/prepare.mjs` 후 `node scripts/interface-intent/measure.mjs 04b-1`을 **한 번** 실행했다. 회복과 구매를 번갈아 새 프로세스 10개에서 각각 예열 10개와 본측정 100개로 실행했다.
+
+아래 검사는 모두 종료 코드 0이었다. 시험 집합에는 겹치는 항목이 있다.
+
+| 명령 | 결과 |
+| --- | --- |
+| `npm run test:interface` | 46건 통과. [13개 조건](#13개-완료-조건)의 P0-A~D, P1-A~I를 모두 확인했다. 108가지 도달·유지 이력, 48가지 위임 순서와 예약 중인 경우도 일치했다. 비공개 정보 노출·중복 소비·격리 밖 효과를 관측하지 않았다. |
+| `npm run sample:interface -- probe` | 회복과 구매 모두 확정 직후와 조회 8회 뒤에 평가 1회, 초과 0건, 근거 2개 |
+| [지정 회귀 11개 파일](development.ko.md#검증과-인계) | 54건 통과 |
+| [01 분석 회귀 목록](analysis.ko.md#재현-방법) | 03과 같은 31개 파일을 `node --import tsx --test --test-concurrency=3`으로 실행해 161건 통과. 이 브랜치에 없는 `tests/execution-clock.test.ts`와 `tests/multi-world-execution.test.ts`는 미실행 |
+| `npm run build`, `npm run check:public-api` | 타입 검사, 코어 빌드, API 목록 생성, 공개 진입점 94개 통과 |
+| `npm --prefix packages/cli run build` 후 `node --import tsx tests/multi-world-interfaces.mjs` | DSL·JSON·에디터·CLI·로컬 MCP의 계획, 요청, 판본과 관측 일치 |
+| `npm test` | 측정 전 2,026건, 04B 저장본 검산 시험을 추가한 뒤 2,027건 통과. 두 실행 모두 실패·취소·건너뜀 0건 |
+| 아래 원자료 검산과 판정 시험 | 9건 통과. 원자료를 다시 집계한 JSON과 저장본이 바이트 단위로 일치했다. 별도 계산으로 예열을 제외한 100개 중 여섯 번째로 큰 값도 각 실행의 p95와 일치했다. |
+| `node --import tsx --test tests/docs.test.ts tests/start-guide.test.ts tests/interface-measurement.test.mjs tests/interface-decision.test.mjs` | 문서와 입문 가이드 5건 및 위 9건 통과. 별도로 새 링크 18개와 측정표 숫자를 확인하고 30개 프롬프트 본문과 04B 판정 기준이 유지됐는지 대조했다. |
+
+**마지막 안과 최선의 유효한 안은 모두 1번이다.** `decision.mjs pass` 결과는 `complete`, 시도 **1/3**, 연속 미달 **0/2**, 최저 K **8,000 → 0**이다. 미달 조건과 최초 동작 불일치는 없었다. 완료 즉시 실험을 종료해 2·3번은 실행하지 않았다. 같은 실험을 재개하거나 상한을 변경하지 않는다.
+
+### 저장본 검산과 다음 작업
+
+원자료와 검산 시험은 `c8e9c115`, 빌드 간 비교 도구는 `4486924f`에 있다. 다음 명령은 저장한 자료만 읽는다. `pass`는 위 기능 검증의 결과이며 판정 도구가 기능 시험을 대신 실행하지 않는다.
+
+```sh
+node scripts/interface-intent/measure.mjs verify
+node scripts/interface-intent/measure.mjs verify 04b-1
+node scripts/interface-intent/decision.mjs pass
+node --test tests/interface-measurement.test.mjs tests/interface-decision.test.mjs
+```
+
+아래 명령은 저장한 두 커밋에서 코어를 빌드하고 실행 파일의 해시를 확인한 뒤 관측을 대조한다. 성능 세트를 추가로 실행하지 않는다.
+
+```sh
+set -eu
+mkdir -p artifacts
+tmp=$(mktemp -d artifacts/ii-matrix.XXXXXX)
+for stage in 04a 04b-1; do
+  ref=$(node -p "require('./docs/measurements/interface-intent/$stage/context.json').head")
+  mkdir "$tmp/$stage"
+  git archive "$ref" packages/engine/src tsconfig.json tsconfig.core.json package.json | tar -xf - -C "$tmp/$stage"
+  node_modules/.bin/tsc -p "$tmp/$stage/tsconfig.core.json"
+done
+node scripts/interface-intent/compare-observations.mjs 04b-1 "$tmp/04a/dist/core" "$tmp/04b-1/dist/core"
+```
+
+**다음 블록은 [첫 구현 05 Ultra](prompt.ko.md#첫-구현-05-ultra)다.** 별도 교차 검증과 B01~B14의 최종 인수 판정은 이번 04B에서 진행하지 않았다.

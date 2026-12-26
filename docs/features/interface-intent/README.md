@@ -2,7 +2,7 @@
 
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
-**[04A 기준 측정 완료](progress.ko.md#04a-기준-측정-결과)** — 승인한 행동을 실행하고 같은 판정을 8회 읽을 때 회복과 구매에서 각각 4,000건의 초과 평가를 확인했다. [04B](prompt.ko.md#첫-구현-04b-persistent)의 목표는 초과 평가 0건이다. [기능과 시간 상한](development.ko.md#첫-구현의-04b-판정-기준)을 함께 지켜야 한다. 저장소 루트에서 `node scripts/interface-intent/measure.mjs verify`로 [측정 원자료](../../measurements/interface-intent/04a/)를 검산할 수 있다.
+**[04B 개선 완료](progress.ko.md#04b-개선-결과)** — 승인한 행동을 실행하고 같은 판정을 8회 조회할 때 초과 평가가 [04A](progress.ko.md#04a-기준-측정-결과)의 회복·구매 각 4,000건에서 모두 0건으로 줄었다. 매번 권한과 값을 다시 확인한다. 회복과 구매의 p95 중앙값은 각각 124.750µs와 251.791µs로 [두 상한](development.ko.md#첫-구현의-04b-판정-기준)을 통과했다. 저장소 루트에서 `node scripts/interface-intent/decision.mjs pass`로 [원자료](../../measurements/interface-intent/04b-1/)를 검산한다. 다음 단계는 [05 Ultra 교차 검증](prompt.ko.md#첫-구현-05-ultra)이다.
 
 **[P0·P1 구현과 13개 시험 결과](progress.ko.md)** — 정찰병이 체력 목표에 도달한 직후 다시 피해를 입는 경우와 도우미가 이미 결제된 주문을 이어받는 경우를 실행한다. 저장소 루트에서 `npm run sample:interface`로 두 결과를 보고 `npm run test:interface`로 자동 시험을 실행할 수 있다.
 
