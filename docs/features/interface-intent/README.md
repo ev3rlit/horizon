@@ -33,6 +33,8 @@ mcp everlight.interface_read {"id":"<id>","ref":"<ref>"}
 
 ## 구현 기준
 
+**[P3 02 Max · 공동 편집과 위임 계약](p3-contract.ko.md)** — [승인이 고정하는 값](p3-contract.ko.md#승인이-고정하는-값)과 [회복·구매 허용표](p3-contract.ko.md#회복과-구매의-허용표)를 03 구현 기준으로 정했다. 의도 수정과 계획 교체, 화면 배치 변경을 구분한다.
+
 **[P2 02 Max · 공개 관측과 주문 인계 계약](p2-contract.ko.md)** — 같은 권한의 HUD·CLI·로컬 MCP가 소유자의 공개 결과를 공유한다. [권한 변경 시 무효화](p2-contract.ko.md#권한-변경-시-무효화)와 [원래 주문을 이어받는 절차](p2-contract.ko.md#원래-주문-인계)를 구현 기준으로 정했다.
 
 [HUD·CLI·로컬 MCP 기대 출력](p2-outputs.ko.md) · [대조용 JSON](p2-expected.json) · [P2-A~D 완료 조건](development.ko.md#p2-표현과-도구) · [설계 검증 기록](progress.ko.md#p2-02-설계-결과)
