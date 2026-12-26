@@ -296,3 +296,5 @@ export function readVolume(grid: SampledVolume, p: XYZ): number {
   if (!Number.isFinite(value)) invalidShape('sample', ['point', ...p.map(String)])
   return value
 }
+
+export { extractVolumeSurface, type VolumeReport } from './volume-surface.js'
