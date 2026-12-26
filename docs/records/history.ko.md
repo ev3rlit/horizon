@@ -44,6 +44,8 @@
 
 **기준 측정 요청(2026-12-26).** 기존 모델링 워크트리에서 04 Persistent로 [P0-04 실기 측정](../features/procedural-modeling/prompt.ko.md#p0-04-persistent)과 [P1-04 오프라인 대조](../features/procedural-modeling/prompt.ko.md#p1-04-persistent)를 차례로 진행하고 작업 단위별로 커밋한다.
 
+**교차 검증 요청(2026-12-26).** 같은 워크트리에서 [P0-05](../features/procedural-modeling/prompt.ko.md#p0-05-ultra)와 [P1-05](../features/procedural-modeling/prompt.ko.md#p1-05-ultra)를 차례로 진행하고, 작업물의 실제 스크린샷을 채팅에 표시한다.
+
 ## 지속 평가 벤치마크
 
 **결정(2026-12-26).** 엔진을 지속적으로 평가하기 위해 [벤치마크 제안서 원문](../features/benchmark/proposal.ko.md)을 보존하고 기존 평가 도구를 최대한 활용한 [설계안](../features/benchmark/design.ko.md)과 [단계별 개발 계획](../features/benchmark/development.ko.md)을 작성한다.

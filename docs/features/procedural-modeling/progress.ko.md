@@ -1,6 +1,6 @@
-# 절차적 모델링 P0·P1 구현과 측정 기록
+# 절차적 모델링 P0·P1 구현과 검증 기록
 
-[개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정) · [P1-04 오프라인 대조](#p1-04-오프라인-대조) · [05 인계](#05-인계)
+[개발 계획](development.ko.md) · [첫 구현 프롬프트](prompt.ko.md#첫-구현-03-ultra) · [사용 가이드](../../guides/presentation/modeling.ko.md#편집할-모델-원본) · [P0-04 실기 측정](#p0-04-실기-기준-측정) · [P1-04 오프라인 대조](#p1-04-오프라인-대조) · [P0-05 교차 검증](#p0-05-교차-검증)
 
 **2026-12-26 · 04 Persistent 완료.** B01 편집 180건의 형상·선택·화면 버전이 일치했다. 화면 확인 지연의 회차별 p95 중앙값은 WebGL 2가 50.907 ms, WebGPU가 50.030 ms였다. 두 값 모두 화면 캡처와 판독 시간을 포함한다.
 
@@ -166,3 +166,37 @@ node "$d/compare.mjs" "$d/b01" > "$d/p1-04.json"
 ### 05 인계
 
 04의 측정과 대조 한도를 모두 사용했다. [P0-05](prompt.ko.md#p0-05-ultra)는 새 프로세스의 공개 SDK·CLI와 glTF·GLB·양쪽 장면 검증을, [P1-05](prompt.ko.md#p1-05-ultra)는 독립 기준 메시, 편집·복원·조립 및 실제 자원 반납 검증을 맡는다. 04의 지연은 보관본으로 재계산한다. 05의 정지·회전·이동 화면 비교와 장치 자원 수명 검사는 이번 실행 범위에 포함하지 않았다.
+
+## P0-05 교차 검증
+
+**2026-12-26 · P0-A~E 통과.** `feat/modeling-03`의 깨끗한 `ac4c2542`에서 시작했다. Node 24.18.0에서 `npm run build:core`로 공개 SDK를 다시 만들고 03에 기재한 CLI 가이드·API 조회와 장갑판 검증을 실행했다. 기존 `@everlight/compose#aggregation` 색인 경고가 남았다. 아래 CPU 시험 60건과 기록 장치 시험 9건을 통과했다. [독립 시험](verification/p0.test.mjs)에는 예전 probe의 등록부를 쓰지 않았다.
+
+| ID | 입력과 판정 기준 | 관측과 최초 차이 |
+| --- | --- | --- |
+| P0-A | 축소 원본의 호출을 역순으로 쓰고 JSON·YAML의 폭 8을 10으로 편집한다. | 두 배치가 원형을 공유했다. `compose[3].options.width`를 바꾸자 윗면이 48 → 60 m²가 됐고 이전 계획은 8 m였다. 미등록 버전·중복·누락·순환의 SDK와 CLI 진단 위치가 일치했다. |
+| P0-B | 모서리와 코너를 구분하고 Z축 90° 회전 전후 +Y를 고른다. | 정점 8, 변 12, 면 6, 코너 24개였다. 로컬 60 m²가 유지됐고 월드는 60 → 24 m²였다. 공유 변과 좌표만 겹치는 변의 경계 수는 4·6이었다. |
+| P0-C | 안쪽 반지름 0·1 m와 열린 평면·퇴화면을 대조한다. | 0은 통과했다. 1은 스키마 통과 뒤 `model.radius`가 숫자 1을 가리켰다. 열린 평면은 표면만 통과했고 퇴화면은 두 용도에서 거부됐다. |
+| P0-D | 길이 식과 포트에 변환한 1,000 cm, 잘못된 단위·공간·범위·주기, 빈 선택과 중복 키를 준다. | 변환 후 10 m였다. 잘못된 연결과 필수 선택의 누락·중복이 각각 거부됐다. |
+| P0-E | [공통 입력 4종](../../../examples/procedural-modeling/verify-inputs.ts)을 기존 장면과 새 표시 경로에 보낸다. | [CPU 검사](verification/inputs.test.ts)에서 삼각형 96개와 코너 288개의 위치·감기·법선·UV·선택 출처를 대조했다. 가져온 파일의 추가 UV와 편집 이력 등 손실을 확인했다. Foxglove도 통과했다. 첫 실기 설정 오류는 아래와 같이 수정했다. |
+
+**보존한 지연.** [검증 시험](verification/timing.test.mjs)은 보관본의 SHA-256, 화면 186건과 각 회차의 편집 30건을 확인했다. 첫 화면을 빼고 `confirmed − accepted`의 29번째 값을 구했다. 6회의 p95와 해당 편집 번호가 P1-04와 일치했고 중앙값은 WebGL 2 50.907 ms, WebGPU 50.030 ms였다. 호스트 원본의 재수집 없이 04 측정 6회와 대조 1회의 한도를 유지했다.
+
+**실기와 첫 오류.** Chrome 159.0.8154.113과 Apple M1 Max에서 API를 한 번에 하나씩 열었다. [첫 WebGL 2 실행](verification/p0-setup-failure/webgl2/report.json)은 버퍼를 쓸 때 검사 코드가 장치 객체의 동일성을 깨뜨려 첫 장면 설정에서 실패했다. 표시한 프레임은 0건이었다. 장치 손실·시간 초과는 없었다. CPU에서 재현한 뒤 [실제 소유자에 메서드를 바인딩](../../../examples/procedural-modeling/verify-view.ts)하고 회귀 시험을 추가했다. 엔진의 소유권 검사는 그대로 유지했다.
+
+**수정 후 실기 `37f6c805`.** [WebGL 2](verification/p0/webgl2/report.json)와 [WebGPU](verification/p0/webgpu/report.json)는 1280 × 720, 시드 42, 표시 버전 5, 지터 해제, 같은 [카메라 경로와 검사 조명](../../../examples/procedural-modeling/verify-scene.ts)을 사용했다. 두 뷰의 정점·인덱스 버퍼가 첫 뷰를 닫은 뒤에도 동일했고 마지막 뷰를 닫자 해제됐다. 장면당 할당·반납은 각각 43·43개와 58·58개이며 중복과 잔여는 0개였다.
+
+[화면 대조](verification/p0/differences.json)에서 API 간 12쌍과 같은 API 내 원본 대 가져오기 12쌍의 RGB8 평균·p99·최대 차이는 모두 0이었다. [회전한 상자](verification/p0/webgl2/box-orbit.png), [이동한 GLB](verification/p0/webgpu/glb-move.png), [반사와 전단](verification/p0/webgpu/transform-still.png)을 직접 확인했다. 주황색 UV 원점은 반사된 오른쪽 상자에서 반대쪽에 있었고 분리한 +Y 재질은 왼쪽의 월드 +X와 오른쪽의 윗면에 나타났다. 이 입력에서 추가로 발견한 제품 호환성 문제나 미실행 항목은 없다. P1은 같은 장갑판 원본과 화면 검사 경로를 이어 쓴다.
+
+### P0-05 재현
+
+아래 명령은 저장소 루트에서 실행한다. 실기는 별도 빈 폴더로 분리하고 각 명령의 성공과 장치 상태를 확인한 뒤 다음 명령을 실행한다. 공유 잠금 충돌, 시간 초과, 장치 손실이나 응답 중단이 있으면 남은 실기를 중단한다.
+
+```sh
+npm run build:core
+node --import tsx --test --test-concurrency=3 tests/modeling{,-source,-topology,-evaluation,-inspection}.test.ts tests/scene.test.ts packages/cli/tests/modeling.test.ts packages/editor/tests/modeling.test.ts packages/rendering/tests/model.test.ts examples/foxglove/models.test.ts docs/features/procedural-modeling/verification/{timing.test.mjs,p0.test.mjs,inputs.test.ts}
+node --import tsx --test examples/procedural-modeling/verify.test.ts
+out=$(mktemp -d)
+node --import tsx examples/procedural-modeling/verify.ts "$out" p0 webgl2
+node --import tsx examples/procedural-modeling/verify.ts "$out" p0 webgpu
+node --import tsx docs/features/procedural-modeling/verification/screens.ts "$out/p0"
+```
