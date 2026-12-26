@@ -16,7 +16,8 @@ import {
 } from './snapshot.js'
 import { Requests, type Journal } from './replay.js'
 import { Profile } from './profile.js'
-import { WorldClock } from './clock.js'
+import { atRate, WorldClock } from './clock.js'
+import { lastSimulationTick } from '../chrono/ticks.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
 
 import type { Router } from './routes.js'
@@ -39,9 +40,9 @@ export function reject(code: string, handle?: WorldHandle, operation?: string): 
   )
 }
 
-// Hosted commands are opaque to the world. Only the binding that admitted
-// them can interpret them, in the same FIFO and time slot as ordinary posts.
-type InboxItem = WorldInput | { command: unknown; scene?: never }
+// Only the binding that admitted a hosted command can interpret it.
+// Scheduled entries retain their assigned step until the batch is due.
+type InboxItem = WorldInput | { command: unknown; step: number; scene?: never }
 
 export class Instance {
   readonly requests?: Requests
@@ -54,12 +55,14 @@ export class Instance {
   readonly simulation: Simulation
   readonly inbox: InboxItem[] = []
   inputs?: {
-    consume(command: unknown, simulation: Simulation): void
-    commit(point: { steps: number; positionUs: number }): void
+    consume?(command: unknown, simulation: Simulation): void
+    batch?(commands: readonly unknown[], simulation: Simulation, step: number): void
+    commit(point: { steps: number; positionUs: number }, outputs: readonly WorldOutput[]): void
     fail(): void
     close(): void
   }
   private deferred?: WorldOutput[]
+  private arrival = 0
   status: WorldStatus = 'ready'
   constructor(
     public def: LinkedWorld,
@@ -86,7 +89,7 @@ export class Instance {
         }
       }
       const message = Object.freeze({ world: handle, ...(scene && { scene }), output: value })
-      // A bound manual step has no routes. Hold every output, including
+      // A bound step has no routes. Hold every output, including
       // timers and placed scenes, before any receiver can see it.
       if (this.deferred) {
         this.deferred.push(message)
@@ -177,18 +180,26 @@ export class Instance {
     this.inbox.push(input)
     this.recording?.post(this.clock.steps, input)
   }
-  enqueue(command: unknown) {
+  enqueue(command: unknown, step = this.clock.steps + 1) {
     this.require('post', 'running', 'paused')
     if (!this.inputs || this.recording) reject('unsupported', this.handle, 'post')
-    if (!this.clock.canStep(1)) reject('time', this.handle, 'post')
+    if (!this.inputs.batch && step !== this.clock.steps + 1) reject('unsupported', this.handle, 'post')
+    if (
+      !Number.isSafeInteger(step) ||
+      step <= this.clock.steps ||
+      atRate(step, this.clock.policy.hz, this.clock.epoch) > lastSimulationTick
+    )
+      reject('time', this.handle, 'post')
     if (this.inbox.length >= this.def.spec.capacity) reject('capacity', this.handle, 'post')
     this.profile.record(this.simulation.tick, 'input', 'command')
-    return { step: this.clock.steps + 1, order: this.inbox.push({ command }) }
+    const slot = this.inbox.push({ command, step })
+    return { step, order: this.inputs.batch ? ++this.arrival : slot }
   }
   unbindInputs() {
     if (!this.inputs) return
     this.inputs.close()
     this.inputs = undefined
+    this.arrival = 0
     // A policy change may leave the host's original world running. Never
     // let old command slots execute under a replacement binding.
     let kept = 0
@@ -218,17 +229,24 @@ export class Instance {
   tick(manual: boolean) {
     const start = performance.now()
     const inputs = this.inputs
+    if (manual && inputs?.batch && this.clock.policy.source !== 'manual')
+      reject('unsupported', this.handle, 'step')
     if (inputs) this.deferred = []
     this.execute('step', () => {
       // The router publishes new mail only after this dispatch boundary.
       // Consume once, keeping any unprocessed suffix after an execution fault.
-      let consumed = 0
+      const step = this.clock.steps + 1
+      const batch: unknown[] | undefined = inputs?.batch ? [] : undefined
+      let consumed = 0,
+        kept = 0
       try {
         for (const input of this.inbox) {
           consumed++
           if (!('event' in input)) {
-            if (!inputs) reject('stale', this.handle, 'step')
-            inputs.consume(input.command, this.simulation)
+            if (input.step > step) this.inbox[kept++] = input
+            else if (batch) batch.push(input.command)
+            else if (inputs?.consume) inputs.consume(input.command, this.simulation)
+            else reject('stale', this.handle, 'step')
             continue
           }
           const place = input.scene ? this.placements.find(input.scene) : undefined
@@ -248,12 +266,19 @@ export class Instance {
           )
         }
       } finally {
-        if (consumed) this.inbox.splice(0, consumed)
+        if (consumed > kept) this.inbox.splice(kept, consumed - kept)
       }
+      // Scheduled commands resolve after ordinary events, even for an empty
+      // batch (held values, neutral inputs, and a cut per successful step).
+      if (batch && inputs?.batch) inputs.batch(batch, this.simulation, step)
       this.simulation.advanceToTick(this.clock.target(manual))
       this.placements.advance(this.simulation.tick)
       this.clock.commit(manual)
-      inputs?.commit({ steps: this.clock.steps, positionUs: this.clock.position })
+      if (inputs && this.deferred)
+        inputs.commit(
+          { steps: this.clock.steps, positionUs: this.clock.position },
+          Object.freeze(this.deferred),
+        )
       this.profile.ticks.record(start)
     })
     this.capture?.commit()

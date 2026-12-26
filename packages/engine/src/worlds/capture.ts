@@ -1,7 +1,7 @@
 import type { Ref } from '../composition/schema.js'
 import type { Simulation } from '../composition/simulation.js'
 import type { LinkedWorld } from './definition.js'
-import { reject, type Instance, type WorldHandle } from './instance.js'
+import { reject, type Instance, type WorldHandle, type WorldOutput } from './instance.js'
 import type { WorldRuntime } from './runtime.js'
 
 type Resolve = (handle: WorldHandle) => Instance
@@ -28,26 +28,39 @@ export function registerCapture<T>(host: WorldRuntime<T>, resolve: Resolve) {
   runtimes.set(host, resolve)
 }
 
-export type WorldInputHooks<Input> = {
-  consume(input: Input, port: Pick<Simulation, 'read' | 'trySend'>, inputUs: number): void
-  commit(point: { steps: number; positionUs: number }): void
+/** Read the scheduler's actual clock without copying any gameplay state. */
+export function readWorldClock<T>(host: WorldRuntime<T>, handle: WorldHandle) {
+  const resolve = runtimes.get(host) ?? reject('stale')
+  const { status, clock, def } = resolve(handle)
+  const { steps, elapsed, position, policy } = clock
+  return { status, policy, execution: def.spec.execution, steps, elapsed, position }
+}
+
+type InputPort = Pick<Simulation, 'read' | 'trySend'>
+type StepHooks = {
+  commit(point: { steps: number; positionUs: number }, outputs: readonly WorldOutput[]): void
   fail(): void
 }
 
-// The command handler can access only the current input's game. A retained
-// port cannot send outside consumption or read a later generation.
-function consume<Input>(hooks: WorldInputHooks<Input>, input: Input, game: Simulation) {
+export type WorldInputHooks<Input> = StepHooks & {
+  consume(input: Input, port: InputPort, inputUs: number): void
+}
+
+export type WorldBatchHooks<Input> = StepHooks & {
+  source: 'manual' | 'virtual' | 'realtime'
+  batch(inputs: readonly Input[], port: InputPort, inputUs: number, step: number): void
+}
+
+// The interpreter sees the game only during this turn. A retained port
+// cannot send outside consumption or read a later generation.
+function withPort(game: Simulation, run: (port: InputPort) => void) {
   let active: Simulation | undefined = game
   const current = () => active ?? reject('stale')
   try {
-    hooks.consume(
-      input,
-      {
-        read: (field) => current().read(field),
-        trySend: (event, value, target) => current().trySend(event, value, target),
-      },
-      game.tick,
-    )
+    run({
+      read: (field) => current().read(field),
+      trySend: (event, value, target) => current().trySend(event, value, target),
+    })
   } finally {
     active = undefined
   }
@@ -62,17 +75,20 @@ function inputChannel<Input>(handle: WorldHandle, resolve: Resolve) {
       source = undefined
     },
     access: Object.freeze({
-      check: () => ({ step: current().clock.steps + 1 }),
-      enqueue: (input: Input) => current().enqueue(input),
+      check: () => {
+        const { clock, def, inbox } = current()
+        return { step: clock.steps + 1, remaining: def.spec.capacity - inbox.length }
+      },
+      enqueue: (input: Input, step?: number) => current().enqueue(input, step),
     }),
   }
 }
 
-/** Bind an exclusive, in-memory input interpreter to a captured manual world. */
+/** Bind an exclusive, in-memory input interpreter to a captured fixed-rate world. */
 export function bindWorldInputs<T, Input>(
   host: WorldRuntime<T>,
   handle: WorldHandle,
-  hooks: WorldInputHooks<Input>,
+  hooks: WorldInputHooks<Input> | WorldBatchHooks<Input>,
 ) {
   const resolve = runtimes.get(host) ?? reject('stale')
   const world = resolve(handle).live('bindInputs')
@@ -80,7 +96,11 @@ export function bindWorldInputs<T, Input>(
   if (!world.capture || world.inputs) reject('owner', handle)
   const { project, clock, placements } = world
   if (
-    clock.policy.source !== 'manual' ||
+    clock.policy.source !== ('batch' in hooks ? hooks.source : 'manual') ||
+    (clock.policy.source !== 'manual' &&
+      (clock.policy.scale !== 1 ||
+        world.def.spec.execution.visibility !== 'always' ||
+        world.def.spec.execution.catchUp !== 'carry')) ||
     clock.policy.mode !== 'fixed' ||
     project.ir.routes.length ||
     project.customAlgebra ||
@@ -93,8 +113,16 @@ export function bindWorldInputs<T, Input>(
   world.inputs = {
     // Only this channel enqueues commands. Releasing the capture removes
     // its commands before any other interpreter can bind.
-    consume: (input, simulation) => consume(hooks, input as Input, simulation),
-    commit: (point) => hooks.commit(point),
+    ...('batch' in hooks
+      ? {
+          batch: (inputs: readonly unknown[], game: Simulation, step: number) =>
+            withPort(game, (port) => hooks.batch(inputs as readonly Input[], port, game.tick, step)),
+        }
+      : {
+          consume: (input: unknown, game: Simulation) =>
+            withPort(game, (port) => hooks.consume(input as Input, port, game.tick)),
+        }),
+    commit: (point, outputs) => hooks.commit(point, outputs),
     fail: () => hooks.fail(),
     close: channel.close,
   }
