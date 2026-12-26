@@ -60,3 +60,31 @@ node --import tsx tests/operation-strategy-bench.mjs --case projection --rows 10
 [검증](../../../../tests/operation-linked.test.ts)에서 변경 중첩, 삭제·재삽입, 잘못된 참조, 오래된 버전, 오류 시 원자성, 통지 예외·재진입, 해제와 시드 73의 150회 편집을 검사했다. 모든 확정 결과를 수동 결합과 전체 스냅숏에 대조했다. 타입 검사 및 회귀 86개와 레코드 규칙 4개가 통과했다.
 
 `node --import tsx tests/operation-linked-bench.mjs`로 10,000행·참조 키 100개를 측정했다. M0 환경에서 최초 두 표·역색인·결합 표 구축 58.01ms와 집계 인덱스 열기 41.70ms는 각 1회다. 5회 예열 후 20회 측정한 중앙값과 p95는 한 행 이동 0.0695 / 0.1185ms, 참조 한 건 변경 0.9307 / 1.489ms, 전체 결합·집계 1.636 / 2.366ms였다. 이 표본에서 참조 변경 하나가 약 100행에 영향을 미친다. 초기 비용과 메모리, 공동 확정 권한이 필요하므로 일반 세션에 자동 적용하지 않는다.
+
+## M6 — 열과 장치별 실행 실험
+
+[벤치마크](../../../../tests/operation-backends.mjs)는 양수인 체력의 합을 수동 계산 및 공개 계획과 대조한다. M0와 같은 기기에서 Rust 1.88.0의 [WASM SIMD](../../../../tests/support/operation-simd.rs)와 Chrome의 [WebGPU](../../../../tests/support/operation-webgpu.mjs)를 실행했다. 어댑터는 Apple `metal-3`이고 `isFallbackAdapter`는 거짓이었다. 0·67·20,000·100,000행에서 두 장치의 결과가 일치했다. 생성하는 값은 −100부터 100까지의 정수다.
+
+```bash
+node --import tsx tests/operation-backends.mjs --js-only
+node --import tsx tests/operation-backends.mjs --rows 20000
+node --import tsx tests/operation-backends.mjs --rows 20000 --gpu
+```
+
+두 번째 명령부터 Rust의 `wasm32-unknown-unknown` 대상이 필요하다. 마지막 명령은 Chrome과 WebGPU를 사용한다. 장치가 없어도 엔진은 기존 경로로 동작한다. e9e5951b 위 실험에서 20,000행의 합은 502,284였다. 예열 10회 후 30회 측정했다.
+
+| 측정 범위 | 중앙값(ms) | p95(ms) |
+| --- | ---: | ---: |
+| 스키마 검증을 포함한 기존 세션 갱신 | 2.358 | 3.672 |
+| JavaScript 객체 행 반복 | 0.1419 | 0.1916 |
+| JavaScript 준비된 열 | 0.02029 | 0.02100 |
+| JavaScript 열 할당·변환·계산 | 0.05267 | 0.08750 |
+| WASM 메모리에 있는 열 | 0.007208 | 0.009333 |
+| WASM 기존 열 복사·계산 | 0.009334 | 0.1076 |
+| WASM 행에서 버퍼로 변환·계산 | 0.03096 | 0.04233 |
+| WebGPU 열 전송·계산·동기화·읽기 | 0.410 | 0.660 |
+| WebGPU 행 변환부터 결과 읽기까지 | 0.485 | 1.110 |
+
+계획 컴파일·열기·해제는 각 5.081·11.66·0.03717ms, Rust 빌드·WASM 컴파일·인스턴스 생성은 107.2·0.3861·0.06304ms, GPU 준비·컴파일·해제는 5.04·1.17·0.055ms였다. 각 수치는 단일 표본이다. WASM 참조 해제 0.02971ms에는 GC가 포함되지 않는다. 열 80,000바이트, WASM 선형 메모리 1,507,328바이트, GPU 요청 버퍼 합계 80,008바이트, Node 최대 RSS 213,536KiB다.
+
+첫 행만 전체 검증과 세션 계약을 포함한다. 이 정수 범위의 연산만 비교하면 WASM이 빨랐고 WebGPU는 전송과 읽기를 포함하면 CPU보다 느렸다. 일반 숫자의 정밀도·오류 순서와 장치의 동기 실행 계약을 입증하지 못했으므로 두 경로 모두 실험으로만 둔다. 엔진에 장치 탐색, 의존성, 공개 옵션을 추가하지 않았다.
