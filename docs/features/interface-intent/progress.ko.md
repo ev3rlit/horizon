@@ -2,7 +2,9 @@
 
 [완료 조건](development.ko.md#p0-관측과-직접-행동) · [03 Ultra 지시문](prompt.ko.md#첫-구현-03-ultra) · [회복 예제](../../../examples/interface-intent/scout.ts) · [구매 예제](../../../examples/interface-intent/shop.ts) · [공개 모듈](../../../packages/engine/src/interface/index.ts)
 
-**[P2 04A 기준 측정 완료](#p2-04a-기준-측정-결과)** · [원자료 검산](#p2-04a-실행과-재개) · [04B 판정 기준](development.ko.md#p2-04b-판정-기준) · [다음 작업 · P2 04B Persistent](prompt.ko.md#p2-04b-persistent)
+**[P2 04B 변경 없이 완료](#p2-04b-재검증-결과)** · [P2-A~D와 기존 회귀](#p2-04b-기능과-회귀) · [종료 판정](#p2-04b-종료-판정) · [다음 작업 · P2 05 Ultra](prompt.ko.md#p2-05-ultra)
+
+**[P2 04A 기준 측정 완료](#p2-04a-기준-측정-결과)** · [원자료 검산](#p2-04a-실행과-재개) · [04B 판정 기준](development.ko.md#p2-04b-판정-기준)
 
 **[P2 03 구현 통과](#p2-03-구현-결과)** · [에이전트의 판단](#공개-도구-시험에서-내린-판단) · [반복 조회 입력과 구성 횟수](#p2-04a-인계)
 
@@ -586,6 +588,8 @@ node --test tests/interface-p2-{measurement,baseline,decision}.test.mjs
 
 ## P2 04B 재검증 결과
 
+**P2-A~D와 기존 회귀 통과.** [04A 원자료](#p2-04a-기준-측정-결과)가 [완료 조건](development.ko.md#p2-04b-판정-기준)을 충족해 변경안 0개, 추가 측정 0세트로 종료했다.
+
 ### 기준 원자료와 제품 일치 확인
 
 **2026-12-26 · Persistent.** 기존 `feat/interface-intent`의 `3d0389fd`에서 시작했다. [04A의 다섯 원자료](#시간과-검산)를 먼저 검산했다. [기준 한 세트](../../measurements/interface-intent/p2-04a/)의 예열 50표본과 본측정 500표본은 그대로 보존했다. 새 시간 표본은 수집하지 않았다.
@@ -602,3 +606,45 @@ node --test tests/interface-p2-{measurement,baseline,decision}.test.mjs
 ```
 
 집계는 바이트 단위로 일치했고 10건이 통과했다. [04A와 같은 환경](#p2-04a-실행과-재개)에서 [코어와 CLI 빌드 및 공개 API 검사](#p2-03-실행-기록) 네 명령을 다시 실행했다. 진입점 94개가 일치했다. `fd3de6cd` 이후 제품·예제·전송 코드 차이는 없고 새 코어, CLI 빌드 목록 17개 파일, 로컬 MCP, 계측기와 의존성 잠금 파일의 해시도 04A와 같았다. `node --import tsx scripts/interface-intent/repeat.mjs --verify`로 [03의 기능 표본](../../measurements/interface-intent/p2-03/repeat.json)을 재현해 16건의 응답과 권한 검사, 구성 4회와 초과 0건을 확인했다.
+
+### P2 04B 기능과 회귀
+
+[03의 실행 명령](#p2-03-실행-기록)과 [지정 회귀](development.ko.md#검증과-인계)를 재실행했다. 아래 판정은 새 실행에서 얻은 응답과 소유자의 상태를 함께 대조한 결과다.
+
+| 시험 | 이번에 확인한 동작 | 판정 |
+| --- | --- | --- |
+| P2-A | [세 경로의 통합 시험](../../../tests/interface-channels.mjs)에서 구매 직후·20ms·50ms의 공개 값과 `buy`의 수량 범위 1~3개가 일치했다. 대기 중 보유 2개와 비용 미확정을 구별했고, 도우미가 `R1`을 재확인한 뒤에도 요청 1건·지출 8코인·지급 `[2]`였다. | 통과 |
+| P2-B | [권한 전환](../../../tests/interface-connection.test.ts) 후 Bo는 재고만 읽었다. 늦은 성공·오류에서 이전 잔액과 비공개 사유 노출 0건이었다. [읽기 전용 MCP](../../../tests/interface-mcp.test.mjs)에서 쓰기 전달 0건, CLI·MCP에서 조회와 금지된 쓰기 시도 후 원장과 미확인 알림에 변화가 없었다. | 통과 |
+| P2-C | [버튼·Enter·패드](../../../tests/interface-hud.test.ts)의 첫 입력은 각각 799→829, 물약 1병 소비였다. CLI·MCP 재전달로 인한 추가 소비 0건, 경고 전달 3회에 고유 키 2개였다. 언어·동작 설정 변경으로 알림을 다시 내보내지 않았다. | 통과 |
+| P2-D | [03에서 공개 설명만 사용한 에이전트의 호출](../../measurements/interface-intent/p2-03/player.json)과 당시 로컬 원본, 새 실행에서의 재생이 모두 일치했다. CLI 15건·MCP 13건과 소유자 기록 5건에서 권한 거절·공개 가능한 자원 부족·대기를 구별했다. 새 에이전트 탐색은 수행하지 않았다. | 통과 |
+
+`node scripts/interface-intent/verify-player.mjs --check artifacts/ii/p203/player.jsonl`로 03 당시의 원본을 검증했다. 이 파일은 기존 워크트리의 로컬 기록이다. 다른 사본에서는 [검증 도구](../../../scripts/interface-intent/verify-player.mjs)를 인자 없이 실행해 보관본을 검사하고 `--replay`로 새 소유자와 대조할 수 있다. [01의 HUD·CLI·MCP 대조군](p2-analysis.ko.md#재현-방법) 출력도 03에서 저장한 세 파일과 바이트 단위로 같았다.
+
+| 실행 범위 | 통과 건수 |
+| --- | --- |
+| `npm run test:interface` · `node --import tsx --test tests/interface-channels.mjs` · `node --import tsx --test tests/interface-mcp.test.mjs` | Interface 77건, 세 매체 통합 5건, MCP 4건. 실행 로그에서 P0·P1의 13개 ID와 P2-A~D를 확인했다. |
+| [지정 11개 파일](development.ko.md#검증과-인계) · [기존 CLI·표현 회귀](#p2-01-실행-기록) · [추가 CLI](#p2-03-실행-기록) | 지정 54건, 기존 두 집합 75건·10건, 추가 CLI 19건. 시나리오 Intent v1과 Network v1을 포함한다. |
+| [첫 회차 확장 회귀](#05-실행-기록) · `tests/multi-world-interfaces.mjs` | 31개 파일 161건 · 통합 1건. 회복·구매·직접 호출 대조와 `headless.ts probe`의 저장값도 일치했다. |
+| [표본·계측 시험](#p2-04a-실행과-재개) · 문서·입문 가이드와 기존 및 P2 측정·판정 검산 | 표본·계측 7건, 문서와 측정·판정 26건. `node --import tsx --test tests/docs.test.ts tests/start-guide.test.ts tests/interface-{results-crosscheck,measurement,decision,p2-measurement,p2-baseline,p2-decision}.test.mjs` |
+| `npm test` | 2,074건 통과. 실패·취소·건너뜀 0건. 시험 집합 간에 중복이 있다. |
+
+**최초 차이와 확인 범위.** 제품·원자료 불일치는 없었다. 추가 문서 검사에서 [검증 예제](verification.ko.md#실행-방법)를 입력 없이 실행해 `definition is not defined`가 발생했다. 안내대로 보강본의 목표·승인·판정 JSON을 주입하자 세 사례가 모두 통과했다. README 2건, 01 실험 9건, [P2 기대 응답 대조](p2-outputs.ko.md#기대값의-원자료-확인)도 통과했다. [기존 미포함 범위](#05-실행-기록)인 W2와 실행 시계·멀티 월드 실행 시험 두 파일은 필요한 모듈과 파일이 이 워크트리에 없어 확장 회귀에서 제외했다. 브라우저와 실기기 접근성은 미실행이다.
+
+### P2 04B 종료 판정
+
+[기능 검증](#p2-04b-기능과-회귀)을 통과한 뒤에만 `quality: 'pass'`를 입력했다. [판정 함수](../../../scripts/interface-intent/decision.mjs)에 검산된 04A 집계와 빈 변경안 이력을 전달했다.
+
+```sh
+node --input-type=module - <<'JS'
+import { verify } from './scripts/interface-intent/p2-protocol.mjs'
+import { decideP2 } from './scripts/interface-intent/decision.mjs'
+const metrics = verify()
+console.log(JSON.stringify(decideP2({ quality: 'pass', metrics }, [])))
+JS
+```
+
+```json
+{"reason":"complete","used":0,"stalled":0,"best":0,"bestK":0,"upperNs":3904327500}
+```
+
+**완료.** 마지막 결과와 최선의 적합 결과는 모두 [04A 기준](../../measurements/interface-intent/p2-04a/summary.json)이다. K=0이고 16건 전체 p95 중앙값은 3,149,782,500ns로 상한 3,904,327,500ns 이하다. 시도 0/3, 연속 미달 0/2, 남은 미달 조건은 없다. 제품·계측기·시험·원자료를 변경하지 않았다. 04B의 별도 성능 표본은 없다.
