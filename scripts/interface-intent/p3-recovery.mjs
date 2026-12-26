@@ -133,6 +133,24 @@ async function restore(store, write, receipt) {
   }
 }
 
+// Contrast a new host restored from the game snapshot alone with a resumed room.
+async function gameOnly(text, write) {
+  const host = value(shopPlan.resume('snapshot', JSON.parse(text).snapshot))
+  try {
+    const { link } = await join(host)
+    const result = await link.confirm(write)
+    assert.equal(result.error.code, 'network.unprocessed')
+    return {
+      tick: host.tick,
+      cash: host.read(cash),
+      items: host.read(items),
+      confirm: result.error.code,
+    }
+  } finally {
+    host.dispose()
+  }
+}
+
 async function compare(paid) {
   const control = await save(memoryStore(), paid)
   const runs = []
@@ -147,7 +165,15 @@ async function compare(paid) {
   }
   assert.notDeepEqual(runs[0].ledger, runs[1].ledger)
   assert.deepEqual(runs[0].restored, runs[1].restored)
-  return { sameBytesAsUndelegated: true, roomRevision: JSON.parse(control.text).revision, runs }
+  const snapshot = await gameOnly(control.text, control.write)
+  const { tick, cash, items } = runs[0].restored
+  assert.deepEqual(snapshot, { tick, cash, items, confirm: 'network.unprocessed' })
+  return {
+    sameBytesAsUndelegated: true,
+    roomRevision: JSON.parse(control.text).revision,
+    snapshot,
+    runs,
+  }
 }
 
 console.log(JSON.stringify({ accepted: await compare(false), applied: await compare(true) }))

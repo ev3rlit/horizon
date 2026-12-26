@@ -79,7 +79,7 @@ function deadline(timeUs) {
   }
 }
 
-function delayed() {
+function delayed(price) {
   const game = openLiveExample({ loseReply: true })
   try {
     const { order, shop, host, ids } = game
@@ -99,10 +99,12 @@ function delayed() {
     }
     game.approve()
     const accepted = sample()
-    shop.change('reprice', 3)
+    shop.change('reprice', price)
     game.execute()
+    shop.change('reprice', 4)
     const lost = sample()
-    assert.equal(lost.cash, 14)
+    const unresolved = order.approval.read()
+    assert.equal(lost.cash, 20 - 2 * price)
     assert.deepEqual(lost.owner, { ...accepted.owner, status: 'unknown' })
     assert.equal(lost.owner.reserved, 8)
     assert.equal(lost.displayedSpend, null)
@@ -132,9 +134,9 @@ function delayed() {
       revision: 3,
       requests: 1,
       reserved: 0,
-      spent: 6,
+      spent: 2 * price,
     })
-    assert.equal(settled.displayedSpend, 6)
+    assert.equal(settled.displayedSpend, 20 - settled.cash)
     assert.equal(order.approval.cancel('Ada'), false)
     game.execute()
     assert.deepEqual(sample(), settled)
@@ -149,6 +151,8 @@ function delayed() {
       ],
     )
     return {
+      price,
+      unresolved,
       trace,
       confirmedAtUs: shop.stamp().timeUs,
       request: order.report().request,
@@ -159,6 +163,15 @@ function delayed() {
   }
 }
 
+// Equal ApprovalRecords are insufficient to recover the cost at write time.
+const discounted = delayed(3)
+const regular = delayed(4)
+assert.deepEqual(discounted.unresolved, regular.unresolved)
+assert.deepEqual(
+  [discounted, regular].map((run) => run.trace.at(-1).displayedSpend),
+  [6, 8],
+)
+
 console.log(
   JSON.stringify({
     cancelBeforeSubmit: stop('before'),
@@ -166,6 +179,6 @@ console.log(
     withdrawThenRestore: stop('withdraw'),
     cancelAfterCommit: stop('applied'),
     reconnect: [deadline(899_999), deadline(900_000)],
-    late: delayed(),
+    late: [discounted, regular],
   }),
 )
