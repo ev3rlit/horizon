@@ -133,13 +133,17 @@ examples/        엔진으로 만든 작품
 
 ## 연산과 실행 계획
 
-**결정.** (2026-12-26) [Composable Operation RFC](../features/composable-operation/proposal.ko.md)를 기반으로 리팩토링한다. 선언형 연산은 계산하지 않고 합성할 수 있는 연산을 반환하며, 한 계획을 여러 실행에서 재사용한다. 기존 IR, 컴파일러, 실행기와 증분 평가를 최대한 재사용하고 같은 의미의 체계를 두 벌 만들지 않는다. 설계 문서를 기계적으로 구현하기보다 기존 엔진의 단순성, 합성 가능성, 독립성과 분석 가능성을 우선한다.
+**구현 결정(2026-12-26).** 기존 공개 API를 유지하고 내부 코어를 강화한다. [v2 계획](../features/composable-operation/v2/development.ko.md)의 M0부터 M6까지 별도 워크트리에서 순차적으로 진행하고 완료 단위마다 커밋한다.
+
+**문서 구분 결정(2026-12-26).** 기존 RFC와 구현 기록은 [v1](../features/composable-operation/v1/README.md)에 보존하고, 컬렉션 비교에 따른 기술 제안과 단계별 구현 계획은 [v2](../features/composable-operation/v2/README.md)에 둔다. 이 구분은 문서에 적용한다. v2의 기술 선택과 구현 순서는 검토할 제안이다.
+
+**결정.** (2026-12-26) [Composable Operation RFC](../features/composable-operation/v1/proposal.ko.md)를 기반으로 리팩토링한다. 선언형 연산은 계산하지 않고 합성할 수 있는 연산을 반환하며, 한 계획을 여러 실행에서 재사용한다. 기존 IR, 컴파일러, 실행기와 증분 평가를 최대한 재사용하고 같은 의미의 체계를 두 벌 만들지 않는다. 설계 문서를 기계적으로 구현하기보다 기존 엔진의 단순성, 합성 가능성, 독립성과 분석 가능성을 우선한다.
 
 **제안.** 이 기준에 따라 AI가 다음과 같이 구현했다. 사용자가 확정하지는 않았다.
 
 - 별도의 노드 IR 대신 기존 레코드 식을 연산으로 쓴다. 도메인은 읽기 포트와 `algebra`로 연결한다.
 - 갱신 방법은 옵션이 아니라 입력의 종류로 정한다. 전역 계획 캐시, 워커와 GPU 실행은 도입하지 않았다.
-- 다르게 구현한 이유와 측정값은 [피처 문서](../features/composable-operation/README.md#rfc와-다르게-구현한-부분)에 있다.
+- 다르게 구현한 이유와 측정값은 [피처 문서](../features/composable-operation/v1/README.md#rfc와-다르게-구현한-부분)에 있다.
 
 ## Studio
 
