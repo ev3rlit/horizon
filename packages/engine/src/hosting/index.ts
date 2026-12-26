@@ -8,7 +8,7 @@ import { seed } from '../declaration/random.js'
 import { run, close, type Session } from '../declaration/state.js'
 import { instance } from '../declaration/world.js'
 import { sameData } from '../declarations.js'
-import { id } from '../identifier.js'
+import { reserveRoom, type Reservation } from './reservation.js'
 import {
   asIssue,
   attempt,
@@ -80,7 +80,6 @@ export interface HostingPlan {
 
 // Different compiled plans share the same in-process room namespace. The
 // instance itself enforces exclusion across aliases of the same world.
-const reservations = new Map<string, SourcePath>()
 const owners = new WeakMap<WorldHandle, SourcePath>()
 const bindingFailures = new Map([
   ['world.owner', 'owner'],
@@ -89,7 +88,6 @@ const bindingFailures = new Map([
   ['runtime.closed', 'closed'],
   ['world.closed', 'closed'],
 ])
-let term = 0
 
 function reject(code: string, path: SourcePath, cause?: EngineIssue): never {
   throw new EngineFault(
@@ -101,15 +99,12 @@ function reject(code: string, path: SourcePath, cause?: EngineIssue): never {
   )
 }
 
-function reserve<T>(linked: LinkedRoom, roomId: string, start: (ownerTerm: number) => T): T {
-  if (!id.safeParse(roomId).success) reject('invalid', ['roomId'])
-  const existing = reservations.get(roomId)
-  if (existing) reject('owner', linked.paths.owner, issue('hosting.owner', { path: existing }))
-  reservations.set(roomId, linked.paths.owner)
+function reserve<T>(linked: LinkedRoom, roomId: string, start: (lease: Reservation) => T): T {
+  const lease = reserveRoom(roomId, linked.paths.owner)
   try {
-    return start(++term)
+    return start(lease)
   } catch (error) {
-    reservations.delete(roomId)
+    lease.release()
     const cause = asIssue(error)
     if (cause.code.startsWith('hosting.')) throw error
     reject(bindingFailures.get(cause.code) ?? 'unavailable', linked.paths.owner, cause)
@@ -119,7 +114,7 @@ function reserve<T>(linked: LinkedRoom, roomId: string, start: (ownerTerm: numbe
 function bind<T>(
   linked: LinkedRoom,
   roomId: string,
-  ownerTerm: number,
+  lease: Reservation,
   session: Session<T>,
   handle: WorldHandle,
   owned: boolean,
@@ -150,7 +145,7 @@ function bind<T>(
     },
     () => invalidate(closing ? 'closed' : 'stale'),
   )
-  const address = { roomId, ownerTerm, generation: handle.generation }
+  const address = { roomId, ownerTerm: lease.ownerTerm, generation: handle.generation }
   const seats = audience(address, columns, capture.read)
   const play = spec.commands
     ? commandRoom(live, handle, address, linked.actions, spec.commands.history, seats.revoke)
@@ -172,7 +167,7 @@ function bind<T>(
     if (!ownsSession) binding = undefined
     play?.end()
     seats.end(reason)
-    reservations.delete(roomId)
+    lease.release()
   }
   return Object.freeze({
     ...(play && { commands: play.commands }),
@@ -230,11 +225,11 @@ export function compileHosting(
                 'unsupported',
                 linked.project.ir.routes.length ? ['project', 'routes'] : selected.paths.driver,
               )
-            return reserve(selected, roomId, (ownerTerm) => {
+            return reserve(selected, roomId, (lease) => {
               const world = instance(roomId, selected.spec.world, seed(options.seed ?? 0))
               const session = run(from(linked.project.ir, world), { onOutput: options.onOutput })
               try {
-                const room = bind(selected, roomId, ownerTerm, session, host(session).list()[0], true)
+                const room = bind(selected, roomId, lease, session, host(session).list()[0], true)
                 return Object.freeze({ room, session })
               } catch (error) {
                 close(session)
@@ -248,8 +243,8 @@ export function compileHosting(
             const selected = linked.room(type)
             if (!selected.report.attach)
               reject('unsupported', selected.paths.commands ?? selected.paths.driver)
-            return reserve(selected, roomId, (ownerTerm) =>
-              bind(selected, roomId, ownerTerm, session, handle, false),
+            return reserve(selected, roomId, (lease) =>
+              bind(selected, roomId, lease, session, handle, false),
             )
           })
         },
