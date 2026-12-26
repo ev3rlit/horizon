@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { report, volumes } from './report-04.mjs'
+import { surfaceScene } from './surface-04.mjs'
 
 test('04 restored edit costs and volumes reproduce the reports and reject mismatched inputs', (t) => {
   const temp = mkdtempDisposableSync(join(tmpdir(), 'modeling-04-report-'))
@@ -21,6 +22,15 @@ test('04 restored edit costs and volumes reproduce the reports and reject mismat
   assert.equal(actual['edits.csv'].trimEnd().split('\n').length, 241)
   for (const [file, text] of Object.entries(actual))
     assert.equal(text, readFileSync(join(archive, file), 'utf8'), file)
+
+  const { triangles } = surfaceScene(dir).data
+  const bands = (from: number, count: number) => {
+    const bins = [0, 0, 0, 0, 0]
+    for (const { material } of triangles.slice(from, from + count)) bins[material]++
+    return bins
+  }
+  assert.deepEqual(bands(0, 6996), [74, 1712, 3236, 1246, 728])
+  assert.deepEqual(bands(6996, 28524), [14196, 14328, 0, 0, 0])
 
   const config = JSON.parse(readFileSync(join(dir, 'build.json'), 'utf8'))
   const source = join(dir, 'p4-volume/trial-1/facts.json')
