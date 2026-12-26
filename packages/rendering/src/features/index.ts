@@ -60,6 +60,7 @@ export { cloudDome, cloudHost, cloudLayer, cloudShadows, cloudView } from './clo
 export { groundFog, mediumMarch } from './fog'
 export * from './field'
 export * from './terrain'
+export * from './scatter'
 export * from './water'
 export * from './temporal'
 export { depthOfField, filmGrain, lensEffects, motionBlur } from './post'
