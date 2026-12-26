@@ -28,6 +28,7 @@ export type ModelFrame = Readonly<{
   tick?: number
   serial: number
   frame: number
+  displayRevision: number
   evaluation: number
   revision: number
 }>
@@ -63,6 +64,8 @@ export type ModelPresentation = Readonly<{
   view: string
   device: number
   tick?: number
+  /** Use an independent display revision for animated geometry within a single edit. */
+  displayRevision?: number
   /** Submit the view off screen. Resolve confirmed with its actual frame number after the backend acknowledges it. */
   submit: (
     model: EvaluatedModel,
@@ -127,6 +130,7 @@ export function openModelDocument(
     const jobs = new Set<() => void>()
     let display: Slot<ModelDisplay> | undefined
     let pending: { controller: AbortController; view: string; device: number } | undefined
+    const invalidated = new Map<string, number>()
     const submissions = new Map<string, (signal: AbortSignal) => Promise<ResourceLease<ModelDisplay>>>()
     const frames = pool<ModelDisplay>({
       async load(_, id, signal) {
@@ -268,7 +272,7 @@ export function openModelDocument(
           return checked(prepare({ undo: revision }).complete())
         })
       },
-      async present({ view, device, tick, submit }) {
+      async present({ view, device, tick, displayRevision = model.plan.revision, submit }) {
         const base = model,
           request = latest,
           id = ++serial
@@ -283,6 +287,9 @@ export function openModelDocument(
             !view ||
             !Number.isSafeInteger(device) ||
             device < 0 ||
+            device <= (invalidated.get(view) ?? -1) ||
+            !Number.isSafeInteger(displayRevision) ||
+            displayRevision < 0 ||
             (tick !== undefined && (!Number.isSafeInteger(tick) || tick < 0))
           )
             fail('staleDisplay', ['view'])
@@ -296,7 +303,7 @@ export function openModelDocument(
                 !valid() ||
                 !Number.isSafeInteger(frame) ||
                 frame < 0 ||
-                lease.value.revision !== base.plan.revision
+                lease.value.revision !== displayRevision
               )
                 fail('staleDisplay', ['frame'])
               const token = freeze({
@@ -306,6 +313,7 @@ export function openModelDocument(
                 ...(tick !== undefined && { tick }),
                 serial: id,
                 frame,
+                displayRevision,
                 evaluation,
                 revision: base.plan.revision,
               })
@@ -339,8 +347,10 @@ export function openModelDocument(
         }
       },
       invalidate(view, device) {
-        if (pending?.view === view && pending.device === device) pending.controller.abort()
-        if (display?.value.frame.view === view && display.value.frame.device === device) {
+        if (closed || !Number.isSafeInteger(device) || device < 0) return
+        invalidated.set(view, Math.max(device, invalidated.get(view) ?? -1))
+        if (pending?.view === view && pending.device <= device) pending.controller.abort()
+        if (display?.value.frame.view === view && display.value.frame.device <= device) {
           const retired = display
           display = undefined
           retired.release()
@@ -358,7 +368,11 @@ export function openModelDocument(
           ensureOpen()
           if (!display || !sameData(frame, display.value.frame) || frame.evaluation !== evaluation)
             fail('staleDisplay', ['frame'])
-          return checked(pickModelFace(display.value.artifact, hit))
+          const picked = checked(pickModelFace(display.value.artifact, hit))
+          const owner = model.parts.find((part) => part.id === picked.part)
+          if (!owner || !owner.solid.faces.some((face) => sameData(face.key, picked.face)))
+            fail('selectionOwner', ['instance'])
+          return picked
         })
       },
       async save(revision, expected, write) {

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { openPlant, posePlant } from '../examples/procedural-modeling/p4-plant.js'
+import { workshopV3 } from '../packages/engine/src/modeling/index.js'
 import { armorSource } from '../examples/procedural-modeling/armor.js'
 import { mixedHistory } from '../examples/procedural-modeling/p3-updates.js'
 import { EngineFault, issue } from '../packages/engine/src/result.js'
@@ -118,6 +120,7 @@ test('P3-C/3 rejects stale frame picks on a new pose, device and display revisio
   assert.deepEqual(value(doc.pick(b, hit)), picked)
   doc.invalidate('editor', 1)
   assert.equal(problem(doc.pick(b, hit)).code, 'model.staleDisplay')
+  assert.equal(problem(await doc.present(render())).code, 'model.staleDisplay')
   const c = value(await doc.present(render([], { device: 2 })))
   assert.deepEqual(value(doc.pick(c, hit)), picked)
 })
@@ -285,4 +288,41 @@ test('P3-C pending frames are not confirmed by submission and are discarded on a
   assert.equal(doc.read().view, first)
   assert.equal(freed, 1)
   assert.equal(doc.read().diagnostic?.code, 'schema.invalid')
+})
+
+test('P4-E a pose can advance the display revision independently without accepting stale artifacts', async (t) => {
+  const { source, assets } = openPlant()
+  const doc = value(
+    openModelDocument(source, {
+      scope: { id: 'garden', generation: 2 },
+      definitions: workshopV3,
+      assets,
+    }),
+  )
+  t.after(() => doc.dispose())
+  const model = doc.read().model
+  assert.deepEqual(
+    inspectModelArguments(model).find((x) => x.call === 'sculpted' && x.field === 'delta')?.affects,
+    ['movingStem'],
+  )
+  assert.deepEqual(
+    inspectModelArguments(model).find((x) => x.call === 'ball' && x.field === 'radius')?.affects,
+    ['movingFruit'],
+  )
+  const { artifact } = posePlant(model, 1, 1, 32)
+  const submit = async () => ({ value: artifact, confirmed: Promise.resolve(59), release() {} })
+  const frame = value(
+    await doc.present({ view: 'garden', device: 1, tick: 1, displayRevision: 32, submit }),
+  )
+  const instance = artifact.instances.find((x) => x.part === 'movingLeaf')!.id
+  const hit = { revision: 32, instance, triangle: 0 }
+  assert.deepEqual(value(doc.pick(frame, hit)).face, ['leaf', 'face', 'abc'])
+  assert.equal(frame.revision, 0)
+  assert.equal(frame.displayRevision, 32)
+  assert.equal(
+    problem(await doc.present({ view: 'garden', device: 1, tick: 2, displayRevision: 33, submit })).code,
+    'model.staleDisplay',
+  )
+  assert.equal(doc.read().view, frame)
+  assert.equal(doc.read().model, model)
 })
