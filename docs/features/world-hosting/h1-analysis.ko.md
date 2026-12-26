@@ -13,8 +13,8 @@
 | 경계 | 기존 Network v1 | 수동 월드와 H0 관전 |
 | --- | --- | --- |
 | 입력 | 어댑터가 지정한 Ada와 `act` 원문이 [서버에 도착](../../../packages/engine/src/network/server.ts#L165)한다. | 소유자가 실제 Counter를 찾아 [사건을 게시](../../../packages/engine/src/worlds/runtime.ts#L402)한다. 대기 1건, 잔액 20이다. |
-| 규칙 실행 | 요청을 처리하는 동안 `buy(2)`를 도메인에 전달한다. 시각 0에 잔액이 12가 된다. | [첫 스텝 시작](../../../packages/engine/src/worlds/instance.ts#L178)에 `purchaseItem(2)`를 시각 0에서 소비한다. `supplied(2)`를 수신하는 동안 관전은 `hosting.busy`다. |
-| 처음 확인할 수 있는 결과 | `exchange`가 tick 0, sequence 1 영수증을 돌려준다. 이후 플레이어 패킷의 처리 번호는 1이다. | [시계 반영](../../../packages/engine/src/worlds/clock.ts#L92) 후 [확정본](../../../packages/engine/src/worlds/capture.ts#L95)을 갱신한다. 120 Hz에서 1스텝, 8,333 µs에 Ada가 (6,12,2), Bo가 재고 6을 본다. 관전의 처리 번호는 0이다. |
+| 규칙 실행 | 요청을 처리하는 동안 `buy(2)`를 도메인에 전달한다. 시각 0에 잔액이 12가 된다. | [첫 스텝 시작](../../../packages/engine/src/worlds/instance.ts#L218)에 `purchaseItem(2)`를 시각 0에서 소비한다. `supplied(2)`를 수신하는 동안 관전은 `hosting.busy`다. |
+| 처음 확인할 수 있는 결과 | `exchange`가 tick 0, sequence 1 영수증을 돌려준다. 이후 플레이어 패킷의 처리 번호는 1이다. | [시계 반영](../../../packages/engine/src/worlds/clock.ts#L92) 후 [확정본](../../../packages/engine/src/worlds/capture.ts#L170)을 갱신한다. 120 Hz에서 1스텝, 8,333 µs에 Ada가 (6,12,2), Bo가 재고 6을 본다. 관전의 처리 번호는 0이다. |
 | 동일 입력 반복 | 같은 접속과 1번 원문으로 다시 보내면 이전 영수증을 돌려준다. | 사건을 두 번 게시하면 수신함에 두 행이 생긴다. 같은 스텝 안에서도 둘 다 실행된다. |
 
 [①과 직접 실행 B](h1-observations.ko.md#mail)는 각각 스텝을 나눠 게시한 경우와 한 스텝 안에 게시한 경우다. 어떤 경우에도 월드는 두 번 구매한다. [직접 실행 D](h1-observations.ko.md#frame)는 H0의 실제 관전 결과다. 패킷 커서는 읽을 때 증가한다. 명령 번호와 관계가 없다.
@@ -42,10 +42,10 @@
 
 | 현재 경로 | 유지하는 자료 | 비어 있는 부분 |
 | --- | --- | --- |
-| [WorldRuntime.post](../../../packages/engine/src/worlds/instance.ts#L142) | 상태, 대상 유효성, 용량, 사건, [사건 값](../../../packages/engine/src/composition/fields.ts#L144)을 검사한 뒤 사건명·값·선택적 장면·대상 ID와 세대를 넣는다. | 원격 명령을 받는 API가 없다. 이미 내부 사건으로 바꿔서 호출하면 참여자·번호·원문·행동 권한이 전달되지 않는다. 숫자 4도 이 상점의 사건으로는 실행된다. |
-| [수신함 소비](../../../packages/engine/src/worlds/instance.ts#L185) | 배열 순서로 `trySend`한다. 성공하면 다음 행으로 가고, 미반영 규칙 거절은 `consumed=true` 진단을 남기고 계속한다. 이미 반영된 거절이나 그 외 실패는 월드를 중단한다. | 성공 반환값은 보관하지 않는다. 거절도 원래 번호가 없다. [진단 목록](../../../packages/engine/src/worlds/runtime.ts#L69)은 최근 128건뿐이다. |
-| [소비 후 정리](../../../packages/engine/src/worlds/instance.ts#L203) | 실패한 시도까지 처리한 앞부분을 지우고 아직 시도하지 않은 뒷부분을 남긴다. 정상 경로는 이후 게임·장면·시계 순서로 전진한다. | 스텝 완료 전에도 입력이 사라질 수 있다. 빈 수신함은 구매 성공을 증명하지 않는다. |
-| [월드 저장](../../../packages/engine/src/worlds/instance.ts#L213)과 [재생 기록](../../../packages/engine/src/worlds/replay.ts#L57) | 저장본에는 남은 사건이 있다. 재생 입력에는 시작 대비 완료 스텝 수와 사건·값·대상 이름 등이 순서대로 남는다. | 출력과 입력의 명령별 연결은 없다. 실패한 월드는 저장 및 [기록 완료](../../../packages/engine/src/worlds/runtime.ts#L387)도 거절한다. |
+| [WorldRuntime.post](../../../packages/engine/src/worlds/instance.ts#L161) | 상태, 대상 유효성, 용량, 사건, [사건 값](../../../packages/engine/src/composition/fields.ts#L144)을 검사한 뒤 사건명·값·선택적 장면·대상 ID와 세대를 넣는다. | 원격 명령을 받는 API가 없다. 이미 내부 사건으로 바꿔서 호출하면 참여자·번호·원문·행동 권한이 전달되지 않는다. 숫자 4도 이 상점의 사건으로는 실행된다. |
+| [수신함 소비](../../../packages/engine/src/worlds/instance.ts#L227) | 배열 순서로 `trySend`한다. 성공하면 다음 행으로 가고, 미반영 규칙 거절은 `consumed=true` 진단을 남기고 계속한다. 이미 반영된 거절이나 그 외 실패는 월드를 중단한다. | 성공 반환값은 보관하지 않는다. 거절도 원래 번호가 없다. [진단 목록](../../../packages/engine/src/worlds/runtime.ts#L69)은 최근 128건뿐이다. |
+| [소비 후 정리](../../../packages/engine/src/worlds/instance.ts#L250) | 실패한 시도까지 처리한 앞부분을 지우고 아직 시도하지 않은 뒷부분을 남긴다. 정상 경로는 이후 게임·장면·시계 순서로 전진한다. | 스텝 완료 전에도 입력이 사라질 수 있다. 빈 수신함은 구매 성공을 증명하지 않는다. |
+| [월드 저장](../../../packages/engine/src/worlds/instance.ts#L268)과 [재생 기록](../../../packages/engine/src/worlds/replay.ts#L57) | 저장본에는 남은 사건이 있다. 재생 입력에는 시작 대비 완료 스텝 수와 사건·값·대상 이름 등이 순서대로 남는다. | 출력과 입력의 명령별 연결은 없다. 실패한 월드는 저장 및 [기록 완료](../../../packages/engine/src/worlds/runtime.ts#L387)도 거절한다. |
 
 [실험 B](h1-observations.ko.md#mail)의 3·3·1에서는 첫 구매 뒤 잔액 8이므로 두 번째는 거절되고 세 번째는 성공한다. 같은 스텝의 `emptyStock`과 구매 순서를 바꾸면 구매 성공 여부도 달라진다. 기존 게시 순서와 분리된 대기열에서 명령을 일괄 처리하면 이 차이를 보존하기 어렵다.
 
@@ -70,8 +70,8 @@
 
 [실험 D](h1-observations.ko.md#frame)의 10 Hz 상점은 정상과 실패 모두 시각 0에 공급 출력이 나왔고 원본 잔액은 12였다. **첫 차이는 20 ms의 실패다.** 성공한 경우에만 100 ms 위치가 확정된다. 실패한 경우 관전자는 스텝 0의 잔액 20과 `halted`를 받는다. H0는 중간값을 공개하지 않는다. 이미 다른 경로로 나간 출력은 취소할 수 없다. H1-D의 성공·지급 0건을 확인하려면 출력이 발생한 시점과 외부 전달을 허용한 시점을 따로 관측해야 한다.
 
-- [출력 통지](../../../packages/engine/src/worlds/instance.ts#L66)는 스텝 도중 발생한다. [⑤와 실험 E](h1-observations.ko.md#effect)에서 10 ms 출력 후 구독자가 던진 예외는 `world.observer`의 `committed=true`로 기록됐다. 뒤이어 20 ms에 게임이 실패해도 이 진단은 남았다. 이 값으로 **스텝 전체**의 확정을 판단할 수 없다.
-- [월드 간 전달](../../../packages/engine/src/worlds/runtime.ts#L49)은 호출 종료 시 실패 여부와 무관하게 [준비한 사건을 넘긴다](../../../packages/engine/src/worlds/routes.ts#L106). 연결된 Bank는 실패한 Gate의 출력을 다음 스텝에 소비했다. H0의 [새 방](../../../packages/engine/src/hosting/index.ts#L194)은 경로가 있는 프로젝트를 거절한다. 이 대조군은 직접 연결한 월드이며 실제 외부 지급을 실행하지 않았다.
+- [출력 통지](../../../packages/engine/src/worlds/instance.ts#L77)는 스텝 도중 발생한다. [⑤와 실험 E](h1-observations.ko.md#effect)에서 10 ms 출력 후 구독자가 던진 예외는 `world.observer`의 `committed=true`로 기록됐다. 뒤이어 20 ms에 게임이 실패해도 이 진단은 남았다. 이 값으로 **스텝 전체**의 확정을 판단할 수 없다.
+- [월드 간 전달](../../../packages/engine/src/worlds/runtime.ts#L49)은 호출 종료 시 실패 여부와 무관하게 [준비한 사건을 넘긴다](../../../packages/engine/src/worlds/routes.ts#L106). 연결된 Bank는 실패한 Gate의 출력을 다음 스텝에 소비했다. H0의 [새 방](../../../packages/engine/src/hosting/index.ts#L225)은 경로가 있는 프로젝트를 거절한다. 이 대조군은 직접 연결한 월드이며 실제 외부 지급을 실행하지 않았다.
 - [저장형 Room의 관리용 진행](../../../packages/engine/src/network/room.ts#L185)은 실패 전의 진행과 출력도 보존할 수 있다. [기존 시험](../../../tests/composition-network-room.test.ts#L389)과 실험 E에서 볼 수 있는 동작이다. 저장 성공이나 outbox 항목만으로 H1의 최종 성공을 만들 수 없다.
 - **확정 뒤의 예외**는 [Execution의 현재 사본](../../../packages/engine/src/worlds/execution.ts#L197)에서 따로 확인했다. 불변 상태를 교체한 뒤 구독자 예외를 경고로 남긴다. [동일 요청 재시도 시험](../../../tests/multi-world-execution.test.ts#L50)에서 추가 통지 0건, 다른 구독자는 1~12를 한 번씩 받았다. 이 경로는 미커밋 대조군이다. 수동 상점의 새 명령 처리 결과는 아직 검증할 수 없다.
 
@@ -99,7 +99,7 @@
 | 판정과 공개 | 번호별 대기·판정·취소 여부와 공개 가능한 결과, 완료 스텝·시각, 해당 출력의 순서와 전달 여부 | 규칙 거절과 스텝 실패, 출력 발생과 지급 가능 시점, 확정 뒤 재조회 |
 | 이력의 범위 | 보관 중인 대기 건, 완료 이력의 보존 범위, 이력 자체를 신뢰할 수 있는지 | 미접수·대기·만료·결과 불명 |
 
-[권한 연결](../../../packages/engine/src/network/link.ts#L25), 도메인의 `connect`, 기존 입력 순서, 성공한 스텝의 읽기 계약은 재사용 후보이다. 현재 [호스팅 연결](../../../packages/engine/src/hosting/link.ts#L124)은 Network 선언을 검사한 뒤 공개 필드와 지원표를 연결한다. [관전 패킷](../../../packages/engine/src/network/projection.ts#L35)은 쓰기 권한도 명령 이력도 주지 않는다. 이번 분석에서는 새 기본 연산을 도입하지 않았다.
+[권한 연결](../../../packages/engine/src/network/link.ts#L25), 도메인의 `connect`, 기존 입력 순서, 성공한 스텝의 읽기 계약은 재사용 후보이다. 현재 [호스팅 연결](../../../packages/engine/src/hosting/link.ts#L141)은 Network 선언을 검사한 뒤 공개 필드와 지원표를 연결한다. [관전 패킷](../../../packages/engine/src/network/projection.ts#L35)은 쓰기 권한도 명령 이력도 주지 않는다. 이번 분석에서는 새 기본 연산을 도입하지 않았다.
 
 <a id="decision"></a>
 

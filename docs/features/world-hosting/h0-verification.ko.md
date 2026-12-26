@@ -26,8 +26,8 @@
 | --- | --- | --- |
 | H0-A | [세대 교체](../../../tests/world-hosting.test.ts#L716) 후 새 월드를 해제하고 옛 방을 닫았다. `reset`, `restore`, 중지 후 `reset` 세 경로에서 빈 목록을 근거로 세션을 닫아 `runtime.closed`가 났다. | [교체가 확정된 순간](../../../packages/engine/src/worlds/runtime.ts#L175)에 세션 종료권을 반납한다. 새 세대를 해제해도 옛 방이 권한을 되찾지 않는다. |
 | H0-A | [120 → 90 → 120 Hz](../../../tests/world-hosting.test.ts#L741) 변경 후 재연결해 구매 1건을 게시했다. 새 방부터 닫으면 옛 방이 세션까지 닫았다. [동일 세션에 west 추가](../../../tests/world-hosting.test.ts#L769) 후 east를 닫아도 west까지 사라졌다. | 닫는 두 순서 모두 대기 1건이 남아 다음 스텝 잔액은 12다. east 종료 후 west만 남고 첫 스텝에 Bo가 재고 6을 읽는다. |
-| H0-A | [원래 호스트가 먼저 종료](../../../tests/world-hosting/lifetime.mjs#L14)한 뒤 방을 보관했다. 관전자가 0명이어도 소유 세션의 네 종료 경로에서 세션·런타임·핸들 참조 4 × 12 × 3 = 144개가 남았다. | [종료 통지](../../../packages/engine/src/worlds/capture.ts#L14)와 [등록 해제](../../../packages/engine/src/hosting/index.ts#L148)로 참조를 놓는다. 두 소유 방식 × 9가지 보관 조건 × 12회에서 의도적으로 잡아 둔 런타임 24개 외 잔류 0개다. 이 수치는 해당 GC 시험의 관측값이다. |
-| H0-C | 직렬화한 `time` 조각에 `driver.source = 42`를 넣었다. 순서에 따라 오류가 `[0,1,…]`과 `[0,0,…]`으로 달라졌다. | [전체 데이터 검사 후 이름별 검증](../../../packages/engine/src/hosting/definition.ts#L69)으로 정·역순 모두 `time.rooms[0].driver.source`다. [형식 시험](../../../tests/world-hosting-link.test.ts#L76)은 원인 경로까지 비교한다. 유효한 이름을 얻기 전의 구조 오류에는 입력 위치를 쓴다. |
+| H0-A | [원래 호스트가 먼저 종료](../../../tests/world-hosting/lifetime.mjs#L14)한 뒤 방을 보관했다. 관전자가 0명이어도 소유 세션의 네 종료 경로에서 세션·런타임·핸들 참조 4 × 12 × 3 = 144개가 남았다. | [종료 통지](../../../packages/engine/src/worlds/capture.ts#L15)와 [등록 해제](../../../packages/engine/src/hosting/index.ts#L168)로 참조를 놓는다. 두 소유 방식 × 9가지 보관 조건 × 12회에서 의도적으로 잡아 둔 런타임 24개 외 잔류 0개다. 이 수치는 해당 GC 시험의 관측값이다. |
+| H0-C | 직렬화한 `time` 조각에 `driver.source = 42`를 넣었다. 순서에 따라 오류가 `[0,1,…]`과 `[0,0,…]`으로 달라졌다. | [전체 데이터 검사 후 이름별 검증](../../../packages/engine/src/hosting/definition.ts#L75)으로 정·역순 모두 `time.rooms[0].driver.source`다. [형식 시험](../../../tests/world-hosting-link.test.ts#L76)은 원인 경로까지 비교한다. 유효한 이름을 얻기 전의 구조 오류에는 입력 위치를 쓴다. |
 | H0-A/B | 첫 설치 시험에서 두 번째 구매 출력의 시각을 8,333으로 예상했으나 실제는 0.008333이었다. | [출력 시각](../../../packages/engine/src/composition/simulation.ts#L810)은 초 단위다. 시험 기대값을 8,333 / 1,000,000으로 수정했다. 패킷과 완료 위치는 µs로 비교한다. |
 
 <a id="read"></a>
@@ -35,10 +35,10 @@
 ## H1에서 재사용할 읽기 계약
 
 1. **권한을 먼저 정한다.** 신뢰하는 호스트가 자리와 공개 대상을 정해 `room.watch(seat, peer)`를 호출한다. 연결에는 `poll`과 `close`만 있다. 원본 세션·핸들·관리용 방은 호스트가 보관한다. [현재 화면](../../../packages/engine/src/hosting/spectator.ts)은 `spectatorView(connection)`으로 얻는다. 이 화면은 해당 연결이 발행한 프로세스 내 원본 응답만 받는다.
-2. **성공한 지점을 읽는다.** 시작 완료 또는 각 스텝 성공 시 [한 번 고정한 값](../../../packages/engine/src/worlds/capture.ts#L54)으로 응답한다. `point`는 `roomId, ownerTerm, generation, steps, positionUs`다. `state`는 `live` 또는 `halted`다. `packet.tick`은 완료 위치이고 커서는 응답 번호다. 한 스텝 동안 여러 번 읽어도 스텝 수와 시계는 움직이지 않는다. 주기가 있는 필드는 [기존 표본 시각](../../../packages/engine/src/network/projection.ts)을 유지할 수 있다.
+2. **성공한 지점을 읽는다.** 시작 완료 또는 각 스텝 성공 시 [한 번 고정한 값](../../../packages/engine/src/worlds/capture.ts#L128)으로 응답한다. `point`는 `roomId, ownerTerm, generation, steps, positionUs`다. `state`는 `live` 또는 `halted`다. `packet.tick`은 완료 위치이고 커서는 응답 번호다. 한 스텝 동안 여러 번 읽어도 스텝 수와 시계는 움직이지 않는다. 주기가 있는 필드는 [기존 표본 시각](../../../packages/engine/src/network/projection.ts)을 유지할 수 있다.
 3. **연결별로 적용한다.** 첫 `poll()` 이후 `view.accept(frame)`이 적용한 `view.after`를 다음 `poll`에 보낸다. 같은 연결의 최신 `session, epoch, cursor`가 모두 맞아야 변경분을 받는다. 형식이 맞아도 기준이 다르면 현재 권한으로 전체를 읽는다. 여분 키·접근자·명령을 넣으면 `hosting.authority`이며 커서를 소비하지 않는다. 역할·정책·세대가 바뀌면 기존 연결을 버리고 빈 화면에서 다시 시작한다.
 4. **실패한 입력의 결과를 추정하지 않는다.** [10 Hz 시험](../../../tests/world-hosting.test.ts#L462)에서 10 ms 또는 110 ms 출력 중 조회는 `hosting.busy`였다. 20 ms에 실패하면 마지막 성공은 (0스텝, 0 µs, 점수 0), 120 ms에 실패하면 (1스텝, 100,000 µs, 점수 1)이다. 중단 뒤 기준 1로 받은 변경 2는 각각 빈 목록과 점수 1이다. 전체 3도 같은 성공 지점을 가리킨다. 원본의 중간 점수 1·2, 비공개 출력, 실패 사유는 응답에 없다. 새 관전은 거절된다.
-5. **세션 수명을 구분한다.** [방 종료](../../../packages/engine/src/hosting/index.ts#L160)는 빌린 월드의 관전 등록만 정리한다. 직접 연 단독 월드는 방에서 세션까지 닫는다. 단순 중지·폐기와 실패한 교체에서는 이 책임이 유지된다. 성공한 세대 교체·적용 시계 교체·다른 월드 추가 후에는 호스트가 `runtime.close(session)`을 책임진다. 다른 월드가 추가돼도 원래 방이 여전히 소유한 월드만 방 종료 때 해제한다. 만료된 방은 새 등록을 닫을 수 없다.
+5. **세션 수명을 구분한다.** [방 종료](../../../packages/engine/src/hosting/index.ts#L191)는 빌린 월드의 관전 등록만 정리한다. 직접 연 단독 월드는 방에서 세션까지 닫는다. 단순 중지·폐기와 실패한 교체에서는 이 책임이 유지된다. 성공한 세대 교체·적용 시계 교체·다른 월드 추가 후에는 호스트가 `runtime.close(session)`을 책임진다. 다른 월드가 추가돼도 원래 방이 여전히 소유한 월드만 방 종료 때 해제한다. 만료된 방은 새 등록을 닫을 수 없다.
 
 <a id="support"></a>
 
