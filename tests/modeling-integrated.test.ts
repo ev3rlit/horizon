@@ -20,7 +20,11 @@ for (const compute of [false, true])
             assert.equal(frame.revision, tick)
             if (tick === 0 || tick === 3 || subject === 'plant') assert.ok(frame.geometryBytes > 0)
             else assert.equal(frame.geometryBytes, 0)
-            if (subject === 'plant') assert.equal(frame.pose?.deformed, 3)
+            if (subject === 'plant') {
+              assert.equal(frame.pose?.deformed, 3)
+              assert.deepEqual(frame.pose?.retained, { bind: 3, weights: 3 })
+              assert.equal(!!frame.pose?.calls.length, tick === 0)
+            }
           }
         } finally {
           const log = view.finish()

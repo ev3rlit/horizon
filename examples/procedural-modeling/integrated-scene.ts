@@ -118,7 +118,8 @@ export async function openInspection(device: Device, subject: Subject, mode: Rou
   const log = audit(device)
   const renderer = createRenderer({ device: log.wrapped })
   const marked = new WeakMap<Mesh, Mesh>()
-  const plant = subject === 'plant' ? openPlant().model : undefined
+  const opened = subject === 'plant' ? openPlant() : undefined
+  const plant = opened?.model
   const preview = subject === 'plant' ? undefined : openAssetPreview(subject, mode)
   const rows = subject === 'plant' ? [] : [...edits(assets.find((a) => a.id === subject)!)]
   const state = { ...initial }
@@ -218,6 +219,15 @@ export async function openInspection(device: Device, subject: Subject, mode: Rou
         pose: posed && {
           bounds: posed.bounds,
           edit: posed.revision,
+          calls: tick === 0 ? opened!.trace : [],
+          retained: {
+            bind: posed.parts.filter(
+              (p, i) => p.deformation!.skin!.bind === plant!.parts[i].deformation!.skin!.bind,
+            ).length,
+            weights: posed.parts.filter(
+              (p, i) => p.deformation!.skin!.rows === plant!.parts[i].deformation!.skin!.rows,
+            ).length,
+          },
           deformed: posed.deformedPrototypes,
           sample: posed.sample,
         },
