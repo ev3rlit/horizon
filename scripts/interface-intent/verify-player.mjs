@@ -2,8 +2,11 @@
 // same public conversation against a fresh owner, not a second discovery run.
 // Run with no arguments to verify the archive, --check <file.jsonl> to compare
 // the examiner's private capture, or --write <file.jsonl> to normalize it.
+// --crosscheck [file.jsonl] compares the independent 05 exercise with 03
+// and replays 05 on a fresh owner. A replay is not another discovery run.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
@@ -240,8 +243,51 @@ async function replay(evidence) {
   }
 }
 
+async function crosscheck(original, file) {
+  const bytes = readFileSync(new URL('docs/measurements/interface-intent/p2-05/player.json', root))
+  assert.equal(
+    createHash('sha256').update(bytes).digest('hex'),
+    '4f47b70eac21f1a209d66f7e9088987d1be12be9bbff23669b6d8bbf326028ba',
+  )
+  const second = JSON.parse(bytes)
+  if (file) assert.deepEqual(archive(readFileSync(file, 'utf8')), second)
+  assert.deepEqual(second.owners, original.owners)
+
+  // The second player opened MCP help first, chose different input IDs and
+  // skipped the optional final event query. Compare every other public key.
+  const calls = original.calls.slice(0, -1)
+  assert.equal(original.calls.at(-1).line, 'mcp everlight.interface_read {"id":"shop-4","events":true}')
+  calls.splice(0, 2, calls[1], calls[0])
+  assert.equal(second.calls.length, calls.length)
+  const ids = new Map([
+    ['in-heal1', 'in-heal-1'],
+    ['in-buyer1', 'in-market-1'],
+  ])
+  const rename = (ref) => ids.get(ref) ?? ref
+  let requests = 0
+  for (const [index, { stage, line, reply }] of second.calls.entries()) {
+    const prior = calls[index]
+    assert.equal(stage, prior.stage)
+    const expectedReply = structuredClone(prior.reply)
+    delete expectedReply.protocolVersion
+    delete expectedReply.requestId
+    if (line.startsWith('cli ')) {
+      expectedReply.protocolVersion = '1'
+      expectedReply.requestId = 'requestId-' + ++requests
+    }
+    const { value } = expectedReply
+    if (value?.ref) value.ref = rename(value.ref)
+    if (Array.isArray(value)) {
+      for (const entry of value) entry.refs = entry.refs.map(rename)
+    }
+    assert.deepEqual(reply, expectedReply, '05 call ' + (index + 1))
+  }
+  await replay(second)
+  return second
+}
+
 const [mode, file] = process.argv.slice(2)
-assert([undefined, '--write', '--check', '--replay'].includes(mode))
+assert([undefined, '--write', '--check', '--replay', '--crosscheck'].includes(mode))
 if (mode === '--write') {
   const evidence = archive(readFileSync(file, 'utf8'))
   verify(evidence)
@@ -262,11 +308,12 @@ duplicate.owners[1].outputs.push(2)
 assert.throws(() => verify(duplicate), assert.AssertionError)
 if (mode === '--check') assert.deepEqual(archive(readFileSync(file, 'utf8')), evidence)
 if (mode === '--replay') await replay(evidence)
+const checked = mode === '--crosscheck' ? await crosscheck(evidence, file) : evidence
 console.log(
   'P2-D',
   mode ?? 'archive',
-  evidence.calls.length,
+  checked.calls.length,
   'calls,',
-  evidence.owners.length,
+  checked.owners.length,
   'owner snapshots verified',
 )
