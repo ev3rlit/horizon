@@ -15,7 +15,18 @@ function audit(device: Device) {
     allocated++
     return h
   }
-  const hooks: Pick<Device, 'createTexture' | 'createBuffer' | 'createPipeline' | 'release'> = {
+  // WebGL checks the exact receiver against the owner of each GPU handle.
+  const wrapped: Device = {
+    capabilities: device.capabilities,
+    language: device.language,
+    lost: device.lost,
+    writeBuffer: device.writeBuffer.bind(device),
+    writeTexture: device.writeTexture.bind(device),
+    resize: device.resize.bind(device),
+    begin: device.begin.bind(device),
+    timing: device.timing.bind(device),
+    idle: device.idle.bind(device),
+    dispose: device.dispose.bind(device),
     createTexture: (desc) => track(device.createTexture(desc), desc.label),
     createBuffer: (desc) => track(device.createBuffer(desc), desc.label),
     createPipeline: async (desc) => track(await device.createPipeline(desc), desc.program.label),
@@ -25,8 +36,6 @@ function audit(device: Device) {
       released++
     },
   }
-  const wrapped: Device = Object.create(device)
-  for (const [name, value] of Object.entries(hooks)) Object.defineProperty(wrapped, name, { value })
   function mesh() {
     return [...live].filter(([, label]) => label === 'scene.vertices' || label === 'scene.indices')
   }
