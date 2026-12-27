@@ -7,7 +7,6 @@ import { origin } from '../model/position'
 import { PositionForm } from './Position'
 import { Button } from './controls'
 
-import { rowsOf } from '../panels/controls'
 import { inspectStructure, type Inspection } from '../panels/inspection-view'
 import type { PanelDefinition } from '../panels/definition'
 
@@ -121,18 +120,8 @@ function FieldInput({
   )
 }
 
-function InspectionFields({
-  editor,
-  id,
-  view,
-  highlight,
-}: {
-  editor: Editor
-  id?: string
-  view: Inspection
-  highlight?: string
-}) {
-  const draft = id ? editor.drafts.get(id) : undefined
+function InspectionFields({ editor, id, view }: { editor: Editor; id: string; view: Inspection }) {
+  const draft = editor.drafts.get(id)
   return (
     <div className="field-list">
       {view.rows.map((row) => {
@@ -142,23 +131,10 @@ function InspectionFields({
             className={'field' + (dirty ? ' dirty' : '')}
             key={row.node.key}
             data-control={row.node.source.part}
-            data-highlight={row.node.source.part === highlight || undefined}
           >
             <span>{row.label}</span>
             <span className="numeric">
-              {id ? (
-                <FieldInput {...{ editor, id, view, row }} />
-              ) : row.property ? (
-                <input
-                  type="number"
-                  aria-label={row.label}
-                  tabIndex={-1}
-                  readOnly
-                  value={Number(row.node.props.value)}
-                />
-              ) : (
-                <output>{String(row.node.props.text)}</output>
-              )}
+              <FieldInput {...{ editor, id, view, row }} />
               <span>{row.unit}</span>
             </span>
           </label>
@@ -182,38 +158,6 @@ function Coordinates({ feature }: { feature: Feature }) {
         ))}
       </div>
     </div>
-  )
-}
-
-export function InspectorPreview({
-  editor,
-  def,
-  highlight,
-}: {
-  editor: Editor
-  def: PanelDefinition
-  highlight?: string
-}) {
-  const selected = rowsOf(def).rows.find((r) => r.item.id === highlight)?.item.binding
-  const target = editor.currentFeature()
-  const candidates = editor.game.world.architecture.features.filter(
-    (f) => f.id && (selected?.source !== 'feature' || Object.hasOwn(f, selected.field!)),
-  )
-  const feature = candidates.find((f) => f.id === target) ?? candidates[0]
-  const view = useInspection(editor, def, feature)
-  return view && feature ? (
-    <div className="inspector-body">
-      <div className="feature-heading">
-        <div>
-          <strong>{view.title}</strong>
-          <small>{view.category}</small>
-        </div>
-      </div>
-      <InspectionFields {...{ editor, view, highlight }} />
-      <Coordinates feature={feature} />
-    </div>
-  ) : (
-    <small>대상 없음</small>
   )
 }
 

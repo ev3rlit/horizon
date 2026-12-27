@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import example from '../../../docs/features/semantic-spatial-interface/v3/evidence/inspector/inspector.editor.json' with { type: 'json' }
+import workspace from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 import { ready, run, settle, stats } from './launch.mjs'
 import { button, click, closeTool, download, field, inputFile, loaded, shot, tool } from './actions.mjs'
 
@@ -49,11 +51,6 @@ async function checkLayout(scope) {
         issues.push('unit overlap: ' + unit.textContent)
       if (value.scrollWidth > value.clientWidth + 1) issues.push('value clipped: ' + value.textContent)
     }
-    if (root.matches('.panel-composer')) {
-      for (const node of [root, ...visible('header, .composer-properties, .inspector-body')]) {
-        if (node.scrollWidth > node.clientWidth + 1) issues.push('overflow: ' + node.className)
-      }
-    }
     if (root.matches('.tool')) {
       const title = root.querySelector('.tool-heading .handle')
       if (!title?.innerText.trim() || title.querySelector('svg')) issues.push('inspector title')
@@ -80,40 +77,16 @@ await run(async ({ open, dir }) => {
   page.context().on('page', () => extraPages++)
   const picker = page.getByRole('dialog', { name: '도구 추가' })
   await checkLayout(tool(page, 'following'))
+  // Supply only the project declarations. The editor places a new instance on demand.
+  await inputFile(page, { ...example, workspace, notes: { ...example.notes, tools: [] } })
+  await settle(page)
   await click(page, '도구 추가')
+  await button(picker, '구조물 점검 v1 추가').waitFor()
   await checkLayout(picker)
-  const edit = button(picker, '인스펙터 v1 제작 열기')
-  assert.equal(await edit.innerText(), '')
-  assert.equal(await edit.locator('svg').count(), 1)
-  await edit.click()
-  const form = page.locator('.panel-composer[data-presentation=inspector]')
-  const property = (name) => form.getByLabel(name, { exact: true })
-  await property('패널 ID').fill('towercheck')
-  await property('패널 이름').fill('구조물 점검')
-  await click(form, '높이 선택')
-  assert.equal(await property('구조물 속성').inputValue(), 'height')
-  await property('표시 이름').fill('탑 높이')
-  await click(form, '값 표시 배치')
-  await property('연결 종류').selectOption('parameter')
-  await property('월드 속성').selectOption('environment.clouds')
-  await property('표시 이름').fill('구름 밀도')
-  const preview = form.locator('[data-preview] [data-control]')
-  await preview.filter({ hasText: '탑 높이' }).waitFor()
-  await preview.filter({ hasText: '구름 밀도' }).waitFor()
+  assert.equal(await button(picker, '인스펙터 추가').count(), 1)
+  assert.equal(await button(picker, '인스펙터 v1 제작 열기').count(), 0)
+  assert.equal(await button(picker, '구조물 점검 v1 제작 열기').count(), 0)
   assert.equal((await stats(page)).revision, 0)
-  await checkLayout(form)
-  await shot(page, dir, 'inspector-composer')
-  assert.equal(await preview.locator('[aria-label="탑 높이"]').inputValue(), '470')
-  assert.equal(await preview.locator('[aria-label="탑 높이"]').isEditable(), false)
-  await page.setViewportSize({ width: 390, height: 844 })
-  await settle(page)
-  await click(form, '탑 높이 선택')
-  await click(form, '구름 밀도 선택')
-  await checkLayout(form)
-  await shot(page, dir, 'inspector-composer-390')
-  await page.setViewportSize({ width: 1550, height: 950 })
-  await settle(page)
-  await click(form, '패널 저장')
   await click(picker, '구조물 점검 v1 추가')
   await settle(page)
 

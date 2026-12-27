@@ -6,7 +6,12 @@ import { structureInspector } from '../panels/inspector'
 import { contextPanel } from '../panels/context'
 import { planPanel } from '../panels/plan-review'
 import { propertyPanel, rowsOf } from '../panels/controls'
-import { declarePanel, type PanelDefinition, type Values } from '../panels/definition'
+import {
+  declarePanel,
+  usesGenericControls,
+  type PanelDefinition,
+  type Values,
+} from '../panels/definition'
 export { declarePanel } from '../panels/definition'
 
 function spec(title: string, base: Tool['kind'], size: Pair, ...commands: string[]) {
@@ -120,7 +125,7 @@ export class PanelRegistry {
       for (const { item: row, source } of rows) {
         if (!row.panel) continue
         const child = this.get(row.panel.id, row.panel.version)
-        if (child.renderer !== 'controls' || child.presentation === 'inspector')
+        if (!usesGenericControls(child))
           reject('control.adapter', source, '공통 컨트롤 패널만 포함할 수 있습니다.')
         const dimensions = visit(child)
         count += dimensions.count

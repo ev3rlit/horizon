@@ -21,7 +21,7 @@ import {
 import { PanelComposer } from './PanelComposer'
 import { ContextPanel } from './ContextPanel'
 import { PlanReview } from './PlanReview'
-import { featurePort, type PanelDefinition } from '../panels/definition'
+import { featurePort, usesGenericControls, type PanelDefinition } from '../panels/definition'
 import { nameOf } from '../panels/recipes'
 import { replaceMember } from '../panels/sheets'
 import { savePackage } from '../model/package'
@@ -206,7 +206,7 @@ export function AddTool({
                     {versioned ? ' · v' + version : ''}
                   </span>
                 </button>
-                {renderer === 'controls' && (
+                {usesGenericControls(def) && (
                   <Button
                     label={title + ' v' + version + ' 제작 열기'}
                     icon={PencilLine}

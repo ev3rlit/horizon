@@ -31,11 +31,10 @@ const custom = deriveInspector(
       binding: { source: 'feature', field: 'height' },
     },
   },
-  { kind: 'remove', id: 'yaw' },
   {
     kind: 'add',
     row: {
-      id: 'clouds',
+      id: 'value-1',
       label: '구름 밀도',
       kind: 'value',
       binding: { source: 'parameter', field: 'environment.clouds' },
@@ -50,23 +49,22 @@ test('the public inspector declaration survives distribution, further compositio
   assert.equal(rowsOf(structureInspector).rows[0].item.label, '높이')
   const saved = readKit(JSON.parse(JSON.stringify(exportKit({ definitions: [custom] })))).panels[0]
   assert.deepEqual(saved, custom)
-  const next = deriveInspector(saved, { ...identity, version: 2 }, { kind: 'remove', id: 'clouds' })
+  const next = deriveInspector(saved, { ...identity, version: 2 }, { kind: 'remove', id: 'value-1' })
   assert.deepEqual(next.derivedFrom, { id: custom.id, version: 1 })
   const registry = new PanelRegistry([next])
   assert.equal(
-    rowsOf(registry.get(custom.id)).rows.some((r) => r.item.id === 'clouds'),
+    rowsOf(registry.get(custom.id)).rows.some((r) => r.item.id === 'value-1'),
     false,
   )
-  const design = newDesign('reordered', saved)
-  const moved = editDesign(design, { kind: 'move', id: 'radius', by: -1 })
-  const reordered = buildPanel(moved.design, registry)
-  assert.equal(reordered.presentation, 'inspector')
-  assert.deepEqual(
-    rowsOf(reordered)
-      .rows.slice(0, 2)
-      .map((r) => r.item.id),
-    ['radius', 'height'],
+  const first = rowsOf(saved).rows[0].item
+  const reordered = deriveInspector(
+    saved,
+    { ...identity, id: 'reordered' },
+    { kind: 'remove', id: first.id },
+    { kind: 'add', row: first },
   )
+  assert.equal(rowsOf(reordered).rows[0].item.id, 'radius')
+  assert.equal(rowsOf(reordered).rows.at(-1)?.item.id, 'height')
   assert.equal(rowsOf(custom).rows[0].item.id, 'height')
 })
 
@@ -151,6 +149,9 @@ test('a copied inspector cannot request new writes, replace builtins or bypass i
   assert.throws(() => registerProjectTools([], [{ ...custom, inputs: [] }]))
   assert.throws(() => registerProjectTools([], [{ ...custom, id: 'inspector' }]))
   assert.throws(() => registerProjectTools([], [{ ...custom, commands: [] }]))
+  for (const base of [structureInspector, custom]) {
+    assert.throws(() => newDesign('copy', base), /공통 컨트롤/)
+  }
   const nested = editDesign(newDesign('bad'), {
     kind: 'add',
     type: 'panel',
@@ -180,7 +181,7 @@ test('the saved Boreal layout opens in a fresh editor without preregistration or
   const id = 'towercheck-1'
   assert.equal(editor.target(id), 'west-guard')
   const panel = editor.definition(id)
-  assert.equal(panel.presentation, 'inspector')
+  assert.deepEqual(panel, custom)
   assert.deepEqual(panel.derivedFrom, { id: structureInspector.id, version: structureInspector.version })
   const view = inspectStructure(panel, tower, editor.game.world)
   assert.equal(view.rows.find((r) => r.label === '탑 높이')?.node.props.value, 470)

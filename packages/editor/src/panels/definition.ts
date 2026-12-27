@@ -112,6 +112,9 @@ export type PanelDefinition = z.output<typeof panelSchema>
 export type DefinitionRef = z.output<typeof ref>
 export type Values = z.output<typeof values>
 export type Port = z.output<typeof port>
+// Only plain controls can be edited and nested in the visual panel composer.
+export const usesGenericControls = (definition: PanelDefinition) =>
+  definition.renderer === 'controls' && !definition.presentation
 export const featurePort = (definition: PanelDefinition) =>
   definition.inputs.find((p) => p.type === 'feature')?.id
 const declared = new WeakSet<PanelDefinition>()

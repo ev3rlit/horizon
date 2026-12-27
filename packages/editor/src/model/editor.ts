@@ -406,15 +406,13 @@ export class Editor {
       )
     }
   }
-  currentFeature() {
-    const { objects } = scopeOf(this, this.activeTab.id)
-    const view = objects.find((t) => t.kind === 'viewport')
-    return view ? this.selections[view.document + '/' + view.selectionScope] : this.target(objects[0].id)
-  }
   openToolTab(name: Kind, version?: number): Result<string> {
     const page = this.activeTab.id
+    const view = scopeOf(this, page).objects.find((t) => t.kind === 'viewport')
     const id = newId(this.workspace, name)
-    const current = this.currentFeature()
+    const current = view
+      ? this.selections[view.document + '/' + view.selectionScope]
+      : this.target(scopeOf(this, page).objects[0].id)
     const pin = featurePort(registryFor(this.notes).get(name, version))
       ? (current ?? this.game.world.architecture.features[0]?.id)
       : undefined

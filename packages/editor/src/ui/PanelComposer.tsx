@@ -1,4 +1,4 @@
-import { useState, useReducer, useLayoutEffect, useRef, type KeyboardEvent } from 'react'
+import { useState, useReducer, type KeyboardEvent } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -36,9 +36,8 @@ import type { Editor } from '../model/editor'
 import { Button, Modal } from './controls'
 import { Failure } from './Failure'
 import { PanelRows } from './ControlPanel'
-import { InspectorPreview } from './Inspector'
 import { Entry } from './GameFields'
-import { ComposerProperties, inspectorKinds } from './ComposerProperties'
+import { ComposerProperties } from './ComposerProperties'
 const icons = {
   number: Hash,
   text: TextCursorInput,
@@ -70,7 +69,6 @@ function tree(rows: Control[]) {
   return result
 }
 export function PanelComposer({ editor, base, close }: Props) {
-  const inspector = base?.presentation === 'inspector'
   const registry = registryFor(editor.notes)
   const entities = editor.game.world.simulation?.game.entities.map((t) => t.id) ?? []
   const [entity, select] = useState(
@@ -105,19 +103,7 @@ export function PanelComposer({ editor, base, close }: Props) {
     return new Composer(design, registry, (p) => validateExample(editor.game, entity, p))
   })
   const d = c.current
-  const index = d.rows.findIndex((r) => r.id === c.selected)
-  const picked = d.rows[index]
-  const fields = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    if (!inspector) return
-    const list = fields.current
-    const item = list?.querySelector<HTMLElement>('[aria-pressed=true]')
-    if (!list || !item) return
-    const a = list.getBoundingClientRect()
-    const b = item.getBoundingClientRect()
-    if (b.bottom > a.bottom) list.scrollTop += b.bottom - a.bottom
-    else if (b.top < a.top) list.scrollTop -= a.top - b.top
-  }, [inspector, c.selected, index])
+  const picked = d.rows.find((r) => r.id === c.selected)
   const update = () => {
     editor.composing = c.canUndo
     fail(undefined)
@@ -153,12 +139,6 @@ export function PanelComposer({ editor, base, close }: Props) {
   }
   const apply = (action: 'duplicate' | 'remove' | 'group' | 'previous' | 'next' | 'narrow' | 'wide') => {
     if (!picked) return
-    if (inspector && (action === 'group' || action === 'narrow' || action === 'wide')) return
-    if (
-      inspector &&
-      ((action === 'previous' && index === 0) || (action === 'next' && index === d.rows.length - 1))
-    )
-      return
     const id = picked.id
     if (action === 'group')
       edit(groups.has(picked.kind) ? { kind: 'ungroup', id } : { kind: 'wrap', id, type: 'row' })
@@ -217,12 +197,7 @@ export function PanelComposer({ editor, base, close }: Props) {
   const problem = fault ?? c.error
   return (
     <Modal title="패널 제작" close={back}>
-      <div
-        className="panel-composer"
-        data-presentation={base?.presentation}
-        onKeyDown={keys}
-        inert={editor.busy}
-      >
+      <div className="panel-composer" onKeyDown={keys} inert={editor.busy}>
         <header>
           <Entry
             name="패널 이름"
@@ -251,16 +226,15 @@ export function PanelComposer({ editor, base, close }: Props) {
               }
             />
           ) : (
-            !inspector && <small>v{d.version}</small>
+            <small>v{d.version}</small>
           )}
           <div className="actions">
             <Button icon={Undo2} label="제작 실행 취소" onClick={undo} disabled={!c.canUndo} />
             <Button icon={Redo2} label="제작 다시 실행" onClick={redo} disabled={!c.canRedo} />
             <Button
-              textOnly={inspector}
               icon={Check}
               label="패널 저장"
-              text={inspector ? '저장' : '패널 저장'}
+              text="패널 저장"
               className="primary"
               disabled={!c.canSave || editor.busy}
               onClick={save}
@@ -269,11 +243,10 @@ export function PanelComposer({ editor, base, close }: Props) {
         </header>
         <div className="composer-body">
           <aside className="composer-tools">
-            {!inspector && <strong>컨트롤</strong>}
+            <strong>컨트롤</strong>
             <div className="control-palette">
-              {(inspector ? inspectorKinds : kinds).map((type) => (
+              {kinds.map((type) => (
                 <Button
-                  textOnly={inspector}
                   icon={icons[type]}
                   key={type}
                   label={palette[type] + ' 배치'}
@@ -282,13 +255,11 @@ export function PanelComposer({ editor, base, close }: Props) {
                 />
               ))}
             </div>
-            {!inspector && (
-              <div className="caption-row">
-                <strong>구성 트리</strong>
-                <small>{d.rows.length}개</small>
-              </div>
-            )}
-            <div ref={fields} className="control-tree" role="group" aria-label="구성 트리">
+            <div className="caption-row">
+              <strong>구성 트리</strong>
+              <small>{d.rows.length}개</small>
+            </div>
+            <div className="control-tree" role="group" aria-label="구성 트리">
               {tree(d.rows).map(({ row, depth }) => {
                 const Icon = icons[row.kind]
                 return (
@@ -301,7 +272,7 @@ export function PanelComposer({ editor, base, close }: Props) {
                     style={{ paddingLeft: 9 + Math.min(depth, 6) * 15 }}
                     onClick={() => choose(row.id)}
                   >
-                    {!inspector && <Icon />}
+                    <Icon />
                     <span>{row.label || row.id}</span>
                   </button>
                 )
@@ -311,13 +282,13 @@ export function PanelComposer({ editor, base, close }: Props) {
               <Button
                 icon={ArrowUp}
                 label="앞으로 이동"
-                disabled={!picked || (inspector && index === 0)}
+                disabled={!picked}
                 onClick={() => apply('previous')}
               />
               <Button
                 icon={ArrowDown}
                 label="뒤로 이동"
-                disabled={!picked || (inspector && index === d.rows.length - 1)}
+                disabled={!picked}
                 onClick={() => apply('next')}
               />
               <Button
@@ -326,14 +297,12 @@ export function PanelComposer({ editor, base, close }: Props) {
                 disabled={!picked}
                 onClick={() => apply('duplicate')}
               />
-              {!inspector && (
-                <Button
-                  icon={picked && groups.has(picked.kind) ? Ungroup : Group}
-                  label={picked && groups.has(picked.kind) ? '그룹 해제' : '행으로 그룹화'}
-                  disabled={!picked}
-                  onClick={() => apply('group')}
-                />
-              )}
+              <Button
+                icon={picked && groups.has(picked.kind) ? Ungroup : Group}
+                label={picked && groups.has(picked.kind) ? '그룹 해제' : '행으로 그룹화'}
+                disabled={!picked}
+                onClick={() => apply('group')}
+              />
               <Button
                 icon={Trash2}
                 label="요소 제거"
@@ -343,20 +312,18 @@ export function PanelComposer({ editor, base, close }: Props) {
             </nav>
           </aside>
           <section className="composer-stage">
-            {!inspector && (
-              <div className="caption-row">
-                <strong>미리보기</strong>
-                <Entry
-                  name="미리볼 엔티티"
-                  options={entities}
-                  value={entity}
-                  set={(id) => {
-                    select(id)
-                    c.checkWith((p) => validateExample(editor.game, id, p))
-                  }}
-                />
-              </div>
-            )}
+            <div className="caption-row">
+              <strong>미리보기</strong>
+              <Entry
+                name="미리볼 엔티티"
+                options={entities}
+                value={entity}
+                set={(id) => {
+                  select(id)
+                  c.checkWith((p) => validateExample(editor.game, id, p))
+                }}
+              />
+            </div>
             <div className="preview-space">
               {preview && (
                 <div
@@ -370,33 +337,29 @@ export function PanelComposer({ editor, base, close }: Props) {
                   }}
                 >
                   <div className="preview-title">
-                    {!inspector && <PanelTop />}
+                    <PanelTop />
                     {preview.title}
                   </div>
-                  {!inspector && !preview.parts.length && (
+                  {!preview.parts.length && (
                     <div className="start-hint">
                       <Plus />
                       <span>왼쪽에서 컨트롤을 선택하세요.</span>
                     </div>
                   )}
-                  {inspector ? (
-                    <InspectorPreview editor={editor} def={preview} highlight={c.selected} />
-                  ) : (
-                    <PanelRows
-                      editor={editor}
-                      id=""
-                      def={preview}
-                      preview={{
-                        entity,
-                        highlight: c.selected,
-                        feature: editor.game.world.architecture.features[0]?.id,
-                      }}
-                    />
-                  )}
+                  <PanelRows
+                    editor={editor}
+                    id=""
+                    def={preview}
+                    preview={{
+                      entity,
+                      highlight: c.selected,
+                      feature: editor.game.world.architecture.features[0]?.id,
+                    }}
+                  />
                 </div>
               )}
             </div>
-            {!inspector && <small>미리보기에서는 게임을 변경할 수 없습니다.</small>}
+            <small>미리보기에서는 게임을 변경할 수 없습니다.</small>
           </section>
           <ComposerProperties {...{ editor, composer: c, entity, edit }} />
         </div>
@@ -404,20 +367,8 @@ export function PanelComposer({ editor, base, close }: Props) {
           {confirm ? (
             <div className="caption-row">
               <b>저장하지 않은 패널을 버릴까요?</b>
-              <Button
-                textOnly={inspector}
-                icon={Undo2}
-                label="계속 제작"
-                text="계속 제작"
-                onClick={() => ask(false)}
-              />
-              <Button
-                textOnly={inspector}
-                label="제작 취소"
-                icon={Trash2}
-                text="버리기"
-                onClick={() => finish()}
-              />
+              <Button icon={Undo2} label="계속 제작" text="계속 제작" onClick={() => ask(false)} />
+              <Button label="제작 취소" icon={Trash2} text="버리기" onClick={() => finish()} />
             </div>
           ) : problem || editor.libraryNotice ? (
             <>
@@ -428,7 +379,6 @@ export function PanelComposer({ editor, base, close }: Props) {
               )}
               {(fault || editor.libraryNotice) && c.canSave && c.preview && editor.writeLibrary ? (
                 <Button
-                  textOnly={inspector}
                   label="제작본 내보내기"
                   text="제작본 내보내기"
                   icon={Copy}
@@ -451,18 +401,16 @@ export function PanelComposer({ editor, base, close }: Props) {
                   }}
                 />
               ) : (
-                !inspector && problem && <small>마지막 유효한 미리보기를 표시합니다.</small>
+                problem && <small>마지막 유효한 미리보기를 표시합니다.</small>
               )}
             </>
           ) : c.incomplete ? (
             <small>{c.incomplete.label}의 연결을 지정하세요.</small>
           ) : (
-            !inspector && (
-              <small>
-                구성 트리에서 Alt + ↑ ↓ 순서 변경 · Alt + ← → 너비 변경 · Alt + D 복제 · Alt + G 그룹 ·
-                Delete 제거
-              </small>
-            )
+            <small>
+              구성 트리에서 Alt + ↑ ↓ 순서 변경 · Alt + ← → 너비 변경 · Alt + D 복제 · Alt + G 그룹 ·
+              Delete 제거
+            </small>
           )}
         </footer>
       </div>
