@@ -5,7 +5,8 @@ import { featurePort } from '../panels/definition'
 import { nameOf } from '../panels/recipes'
 import { replaceMember } from '../panels/sheets'
 import { savePackage } from '../model/package'
-import { registryFor, newId, type Kind } from '../model/registry'
+import { BoundPanelView } from './BoundPanel'
+import { boundSource, registryFor, newId, type Kind } from '../model/registry'
 import { Hierarchy, Properties } from './Properties'
 import { IndependentPlay, UIPanel } from './Play'
 import type { Sessions } from '../host/sessions'
@@ -114,7 +115,9 @@ export function AddTool({
         <div>
           {filtered.map((def) => {
             const { id: kind, title, renderer, version } = def
-            const versioned = renderer === 'controls' && kind !== 'inspector' && def.adapter?.id !== kind
+            const versioned =
+              renderer === 'bound' ||
+              (renderer === 'controls' && kind !== 'inspector' && def.adapter?.id !== kind)
             return (
               <button
                 key={kind + '@' + version}
@@ -160,6 +163,7 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
   const definition = editor.definition(id)
   const inspector = definition.presentation === 'inspector'
   const Panel = panels[editor.renderer(id)]
+  const portable = boundSource(definition)
   const custom = editor.projectTools?.resolve(definition)
   const projectProps = {
     id,
@@ -256,7 +260,9 @@ export function ToolPanel({ editor, scene, sessions, tool, full, maximize, optio
         />
         <Button icon={MoreHorizontal} label="도구 메뉴" onClick={options} />
       </div>
-      {custom ? (
+      {portable ? (
+        <BoundPanelView {...{ editor, id, scene, sessions, panel: portable }} />
+      ) : custom ? (
         <custom.component key={nameOf(definition)} {...projectProps} />
       ) : (
         <Panel key={nameOf(definition)} {...{ editor, scene, sessions, tool, id, reveal }} />

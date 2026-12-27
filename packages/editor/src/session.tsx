@@ -3,6 +3,7 @@
  * @module
  */
 import type { ProjectTools } from './panels/project'
+import { panelMounts } from './host/panel-mount'
 import { playClock } from './host/play-clock'
 import type { Root } from 'react-dom/client'
 import { asIssue, ok, err, type Result } from '../../engine/src/result'
@@ -85,6 +86,7 @@ function session({ workspace, notes, world, original }: Project, tools?: Project
     metrics: () => ({
       ...scene.metrics(),
       plays: sessions.metrics(),
+      panelSessions: panelMounts(editor).metrics(),
       share: room.metrics(),
       targets: Object.fromEntries(
         editor.workspace.objects
