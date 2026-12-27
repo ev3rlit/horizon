@@ -140,7 +140,7 @@ export function cabin(car: Car) {
     const lower = (z: number, u: number): V => [s * (847 - 37 * u ** 2), 326 - 166 * u, z]
     fixed.surface('Rocker', 'body', (u, v) => lower(1652 * u - 826, v), 32, 16, s > 0)
     fixed.tube('Sill', 'chrome', [lower(-817, 0.73), lower(817, 0.73)], 5)
-    d.box('Backing', 'leather', [s * 769, 556, 90], [50, 444, 1115], 30)
+    d.box('Backing', 'leather', [s * 757, 556, 90], [32, 444, 1115], 15)
     d.box('Inset', 'saddle', [s * 745, 580, 113], [18, 291, 1012], 9)
     d.box('Arm', 'leather', [s * 709, 541, 65], [80, 55, 402], 22)
     d.tube(
@@ -165,7 +165,72 @@ export function cabin(car: Car) {
       )
       fixed.box('Jamb' + j, 'body', [s * 800, 566, z + (j ? 17 : -17)], [78, 521, 25], 11)
       d.box('Return' + j, 'body', [s * 809, 548, z + (j ? -13 : 10)], [56, 421, 14], 7)
-      const p: V = [s * 825, j ? 739 : 411, 718]
+      const h = j ? 638 : 411
+      d.box('HingeLeaf' + j, 'steel', [s * 799, h, 630], [57, 122, 12], 5)
+      d.box('HingeRib' + j, 'steel', [s * 801, h, 616], [39, 50, 19], 4)
+      d.lathe(
+        'HingeBarrel' + j,
+        'chrome',
+        [s * 793, h, 605],
+        [
+          [0.1, -30],
+          [8, -30],
+          [11, -25],
+          [11, -16],
+          [10, -15],
+          [10, 15],
+          [11, 16],
+          [11, 25],
+          [8, 30],
+          [0.1, 30],
+        ],
+        [0, 0, 0],
+        16,
+      )
+      d.lathe(
+        'HingeKnuckle' + j,
+        'brass',
+        [s * 793, h, 605],
+        [
+          [9, -12],
+          [12, -12],
+          [12, 12],
+          [9, 12],
+        ],
+        [0, 0, 0],
+        16,
+      )
+      for (const sign of [-1, 1]) {
+        const y = h + sign * 42
+        d.lathe(
+          'HingeRing' + j + sign,
+          'chrome',
+          [s * 806, y, 621],
+          [
+            [6, -3],
+            [10, -3],
+            [10, 3],
+            [6, 3],
+          ],
+          [Math.PI / 2, 0, 0],
+          16,
+        )
+        d.lathe(
+          'HingeBolt' + j + sign,
+          'brass',
+          [s * 806, y, 614],
+          [
+            [0.1, -5],
+            [7, -5],
+            [7, 5],
+            [0.1, 5],
+          ],
+          [Math.PI / 2, 0, 0],
+          6,
+        )
+      }
+
+      const p: V = [s * 825, h, 718]
       d.lathe(
         'Pin' + j,
         'brass',
