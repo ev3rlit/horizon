@@ -54,6 +54,19 @@ for (const compute of [true, false]) {
       const keys = (list: typeof selected) => list.map((p) => p.key)
       assert.deepEqual(keys(explicit), keys(usual))
       assert.deepEqual(keys(programs({ freshBackground: false })), keys(usual))
+      const limited = programs({ limitMovingHighlights: true })
+      const all = programs({
+        freshBackground: true,
+        limitMovingHighlights: true,
+        rejectDivergentHistory: true,
+      })
+      assert.deepEqual(keys(programs({ limitMovingHighlights: false })), keys(usual))
+      assert.deepEqual(keys(limited).slice(0, 2), keys(usual).slice(0, 2))
+      assert.deepEqual(keys(all).slice(0, 2), keys(selected).slice(0, 2))
+      assert.deepEqual(limited[2].bindings, fresh[2].bindings)
+      assert.deepEqual(all[2].bindings, fresh[2].bindings)
+      assert.equal(new Set([usual, limited, fresh, all].map((p) => p[2].key)).size, 4)
+      assert.deepEqual(idsOf(temporal({ limitMovingHighlights: true, sharpness: 0 })), idsOf(temporal()))
       assert.deepEqual(keys(fresh).slice(0, 2), keys(usual).slice(0, 2))
       assert.deepEqual(keys(both).slice(0, 2), keys(selected).slice(0, 2))
       assert.equal(fresh[2].key, both[2].key)

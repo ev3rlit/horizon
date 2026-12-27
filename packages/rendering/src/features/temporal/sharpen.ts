@@ -1,14 +1,15 @@
 import { f32, pass, read, wgsl, write } from '../../ir/build'
+import { movingHighlights } from './highlights'
 
 /** Writes `scene.resolved` from the mean of the frames. The history itself stays unsharpened, or
  * every frame would sharpen it again. It is RCAS of FSR 1: each pixel takes as much from its four
  * neighbours as the range of the display allows. */
-export const sharpen = (sharpness: number, freshBackground = false) =>
+export const sharpen = (sharpness: number, freshBackground = false, limitMovingHighlights = false) =>
   pass.image('temporal.sharpen', {
     description: 'Sharpens the mean of the frames.',
     reads: [
       read('temporal.color', { as: 'mean' }),
-      ...(freshBackground
+      ...(freshBackground || limitMovingHighlights
         ? [read('scene.color', { as: 'fresh' }), read('temporal.marks', { as: 'marks' })]
         : []),
     ],
@@ -18,10 +19,10 @@ export const sharpen = (sharpness: number, freshBackground = false) =>
       uses: [
         'temporal.color',
         'exposure.previous',
-        ...(freshBackground ? ['temporal.motion', 'temporal.jitter'] : []),
+        ...(freshBackground || limitMovingHighlights ? ['temporal.motion', 'temporal.jitter'] : []),
       ],
       code: wgsl`
-        fn at(texel: vec2i, exposure: f32) -> vec3f {
+        ${limitMovingHighlights ? movingHighlights : ''}fn at(texel: vec2i, exposure: f32) -> vec3f {
           let last = vec2i(u.target_size.xy) - 1;
           return temporal_compress(textureLoad(mean, clamp(texel, vec2i(0), last), 0).rgb, exposure);
         }
@@ -73,7 +74,7 @@ export const sharpen = (sharpness: number, freshBackground = false) =>
               : ''
           }let known = textureLoad(mean, texel, 0);
           let own = known.rgb;
-          if (u.sharpness <= 0.0) { return Out(vec4f(own, 1.0)); }
+          if (u.sharpness <= 0.0) { return Out(vec4f(${limitMovingHighlights ? 'moving_highlights(texel, own, own)' : 'own'}, 1.0)); }
           let exposure = exposure_previous();
           let e = temporal_compress(own, exposure);
           let b = at(texel + vec2i(0, -1), exposure);
@@ -94,7 +95,7 @@ export const sharpen = (sharpness: number, freshBackground = false) =>
           let range = max(dot(high, luma), dot(e, luma)) - min(dot(low, luma), dot(e, luma));
           lobe *= 1.0 - 0.5 * saturate(abs(mean_ - dot(e, luma)) / max(range, 1e-5));
           let c = (lobe * (b + d + f + h) + e) / (4.0 * lobe + 1.0);
-          return Out(vec4f(temporal_expand(c, exposure), 1.0));
+          return Out(vec4f(${limitMovingHighlights ? 'moving_highlights(texel, own, temporal_expand(c, exposure))' : 'temporal_expand(c, exposure)'}, 1.0));
         }
       `,
     },

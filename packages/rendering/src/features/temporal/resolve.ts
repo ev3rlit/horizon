@@ -49,6 +49,10 @@ export const temporalResolve = defineFeature({
       false,
       'Use the current colour behind a receding edge only when the samples enclosing the output centre agree on depth. Preserve both histories.',
     ),
+    limitMovingHighlights: parameter.boolean(
+      false,
+      'Fade unsupported bright history toward the current colour on fast, continuous surfaces. Leaves both histories intact.',
+    ),
     rejectDivergentHistory: parameter.boolean(
       false,
       'Restart the background when a closer neighbour moves at least one output pixel relative to it.',
@@ -72,6 +76,7 @@ export const temporalResolve = defineFeature({
     detail,
     rejectDivergentHistory,
     freshBackground,
+    limitMovingHighlights,
   }) => [
     ...temporalModules,
     previousExposureSlot,
@@ -105,7 +110,7 @@ export const temporalResolve = defineFeature({
     }),
     preparePass(rejectDivergentHistory),
     accumulatePass({ frames, movingFrames, clip, thin, rejectDivergentHistory }),
-    sharpen(sharpness, freshBackground),
+    sharpen(sharpness, freshBackground, limitMovingHighlights),
     lever('temporal.sharpness', {
       description: 'Contrast adaptive sharpening of the result.',
       controls: { kind: 'uniform', pass: 'temporal.sharpen', name: 'sharpness' },
