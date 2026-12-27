@@ -24,6 +24,14 @@ const revisions = {
 }
 const names = ['native', 'spatial', 'temporal', 'taa']
 
+// Explicit inventory. A missing candidate or control must not silently
+// disappear from a recalculation merely because its archive is absent.
+export const schedules = {
+  720: { native: [], spatial: [], temporal: ['covered'], taa: ['covered'] },
+  1080: { native: [], spatial: [], temporal: [], taa: [] },
+}
+export const verifiedPairs = []
+
 export function readers(row, prefix) {
   const required = ['atmosphere.aerial', 'lighting.direct', 'volume.march']
   if (prefix) required.push('atmosphere.aerialPrefixes')
@@ -248,8 +256,10 @@ export async function auditRoad({
     const checks = []
     let native, otherNative
     for (const mode of names) {
-      let baseline
-      for (const version of versions) {
+      let baseline, first
+      const required = versions === 'registered' ? ['baseline', ...schedules[height][mode]] : versions
+      assert(required[0] === 'baseline' && required.length <= 3)
+      for (const version of required) {
         const key = ['webgl2', height, mode, version].join('-')
         const item = open(key)
         const ctx = { spec, mode, version, verify, local, mask, reference: native?.capture.data.pixels }
@@ -285,11 +295,18 @@ export async function auditRoad({
           }
         } else {
           const image = check(baseline, item.comparison)
+          let prior = null
+          if (version === 'coveredSky') {
+            assert.equal(first.capture.data.version, 'covered')
+            prior = check(first, item.prior)
+          } else assert.equal(item.prior, undefined)
+          first ??= row
           const evidence = paired.includes(key)
             ? orderEvidence(open(key + '.controls'), ctx, baseline, row)
             : null
           adoption = {
-            ...gate(baseline.stats.gpu95, row.stats.gpu95, image, evidence),
+            ...gate(baseline.stats.gpu95, row.stats.gpu95, image && prior !== false, evidence),
+            ...(prior !== null && { prior }),
             orders: evidence,
           }
         }
@@ -313,7 +330,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       await auditRoad({
         local: process.argv.includes('--local'),
         ...(process.argv.includes('--720') && { heights: [720] }),
-        ...(process.argv.includes('--prefix') && { versions: ['baseline', 'prefix'] }),
+        versions: process.argv.includes('--baseline') ? ['baseline'] : 'registered',
+        paired: verifiedPairs,
       }),
       null,
       2,

@@ -197,3 +197,11 @@ WebGPU의 최대 절댓값 차이는 23번 화면의 31번 층, 93번 표본에�
 [WebGPU 보정 기록](measurements/recovery/projected-webgpu.json.gz)과 [WebGL 2 보정 기록](measurements/recovery/projected-webgl2.json.gz) 모두 7개 출력의 순서 차이가 0이었다. 기존 흙과 비교한 13장의 RGB 평균 오차는 최대 0.002454단계, p99는 모두 0, 최대는 1이었다. `scene.depth`와 `gbuffer.normal`의 법선 방향·금속성을 포함해 지정한 보존 채널이 정확히 같았다. 같은 필터에서 지점 복귀·기준 광선·수광도 다시 통과했다. `node examples/rendering/graphics/recovery/probes.mjs projected`로 검증한다.
 
 `f.projectedTerrainMaterial('soil', surface)`로 기존 재질 층을 그대로 넘긴다. 법선을 평가할 때 인접 지점의 층도 계산하는 선택형 경로다. 이 변경은 화면과 접지의 일관성 검증을 거쳤다. 원래 도로의 코드와 비용 자료에 포함하지 않았으며 기본 재질은 변경하지 않았다.
+
+## 720p 시간축 첫 후보
+
+[⅔ 시간축](measurements/recovery/webgl2-720-temporal-covered.json.gz) · [TAA](measurements/recovery/webgl2-720-taa-covered.json.gz)
+
+`covered`의 가림 해제 p95는 ⅔에서 163.2756 → 155.8713, TAA에서 92.7100 → 89.8372 cd/m²였다. 정지 편차는 7.025664와 6.813875로 각각 유지됐다. 두 설정에서 정지 120장의 표시 바이트가 모두 일치했다. 이동 RGB 변화 평균은 0.006751·0.004279이고 전체 절대오차 p99는 둘 다 0이었다. 국소적으로는 127번째의 (509,362)와 (993,409)에서 파랑이 각각 최대 72·49단계 달랐다. 변화량만으로 그 지점의 참조 오차가 줄었다고 판단하지 않는다.
+
+각각 1,200/1,200개가 유효했다. GPU p95의 5회 중앙값은 44.960708와 45.661249 ms로 기준 대비 3.18%, 5.68% 감소했다. 비용 10% 목표 미달이다. 720p의 마지막 후보 `coveredSky`는 이 보정을 유지하고 `prefix`의 적분 중간 합만 추가한다. 보정 전과 직전 후보를 모두 대조한다. 두 해상도의 원본 공간·⅔ 공간에서 시험하는 `prefix`와 이력 선택을 구별한다.
