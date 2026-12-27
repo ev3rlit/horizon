@@ -109,7 +109,14 @@ export function photoDocument(style: Studio, env: Environment, stage: Stage = 'p
     ...(stage === 'photo'
       ? [
           render.remove('resolve.bilinear', 'feature'),
-          temporalResolve({ frames: 32, movingFrames: 10, clip: 1.25, thin: true }),
+          temporalResolve({
+            frames: 32,
+            movingFrames: 2,
+            clip: 1.25,
+            thin: true,
+            limitMovingHighlights: true,
+            rejectDivergentHistory: true,
+          }),
           render.remove('toneMapping.simple', 'feature'),
           colorGrading({ temperature: 6500, exposure: 0, tint: 0, saturation: 1 }),
           toneMapping({ table: 0, dither: !inspect }),
