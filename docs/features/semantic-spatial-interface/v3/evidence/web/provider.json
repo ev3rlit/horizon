@@ -1,0 +1,18 @@
+{
+  "browser": "159.0.8154.113",
+  "meter": [
+    75,
+    40
+  ],
+  "renders": 16,
+  "events": [
+    {
+      "port": "inspect",
+      "args": {
+        "title": "차량 A"
+      }
+    }
+  ],
+  "subscriptions": 0,
+  "requests": 0
+}

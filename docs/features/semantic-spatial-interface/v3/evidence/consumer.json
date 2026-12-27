@@ -1,0 +1,100 @@
+[
+  {
+    "mode": "default",
+    "result": {
+      "id": "valueInspector",
+      "actions": 1,
+      "segments": 0
+    },
+    "comparison": [
+      {
+        "count": 2,
+        "price": 4
+      },
+      {
+        "count": 2,
+        "price": 4
+      }
+    ],
+    "modules": 306,
+    "bytes": 1695293
+  },
+  {
+    "mode": "relay",
+    "result": {
+      "id": "replay",
+      "actions": 6,
+      "segments": 0
+    },
+    "comparison": [
+      {
+        "count": 2,
+        "price": 4
+      },
+      {
+        "count": 2,
+        "price": 4
+      }
+    ],
+    "modules": 305,
+    "bytes": 1693172
+  },
+  {
+    "mode": "mixed",
+    "result": {
+      "id": "derived",
+      "actions": 0,
+      "segments": 10
+    },
+    "comparison": [
+      {
+        "count": 2,
+        "price": 4
+      },
+      {
+        "count": 2,
+        "price": 4
+      }
+    ],
+    "modules": 307,
+    "bytes": 1700277
+  },
+  {
+    "mode": "restored",
+    "result": {
+      "id": "derived",
+      "actions": 0,
+      "segments": 10
+    },
+    "comparison": [
+      {
+        "count": 2,
+        "price": 4
+      },
+      {
+        "count": 2,
+        "price": 4
+      }
+    ],
+    "modules": 308,
+    "bytes": 1711088
+  },
+  {
+    "mode": "republished",
+    "result": {
+      "before": [
+        75,
+        75,
+        40
+      ],
+      "after": [
+        75,
+        75,
+        60
+      ],
+      "requests": 0,
+      "events": 1,
+      "control": "slider"
+    }
+  }
+]

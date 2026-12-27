@@ -1,0 +1,125 @@
+{
+  "mode": "03",
+  "commit": "d7f0b044d99b3e05d1dba24f2acdc76924438f95",
+  "node": "v24.18.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "run": 1,
+  "input": "jsx",
+  "pid": 78025,
+  "warmups": 2,
+  "total": 8,
+  "samples": [
+    {
+      "index": 0,
+      "warmup": true,
+      "elapsedNs": 212070750,
+      "checks": 8,
+      "independent": 8,
+      "sources": 16,
+      "references": 8,
+      "normalizations": 0,
+      "K": 0
+    },
+    {
+      "index": 1,
+      "warmup": true,
+      "elapsedNs": 843667,
+      "checks": 8,
+      "independent": 8,
+      "sources": 16,
+      "references": 8,
+      "normalizations": 0,
+      "K": 0
+    },
+    {
+      "index": 2,
+      "warmup": false,
+      "elapsedNs": 729792,
+      "checks": 8,
+      "independent": 8,
+      "sources": 16,
+      "references": 8,
+      "normalizations": 0,
+      "K": 0
+    },
+    {
+      "index": 3,
+      "warmup": false,
+      "elapsedNs": 601333,
+      "checks": 8,
+      "independent": 8,
+      "sources": 16,
+      "references": 8,
+      "normalizations": 0,
+      "K": 0
+    },
+    {
+      "index": 4,
+      "warmup": false,
+      "elapsedNs": 769417,
+      "checks": 8,
+      "independent": 8,
+      "sources": 16,
+      "references": 8,
+      "normalizations": 0,
+      "K": 0
+    },
+    {
+      "index": 5,
+      "warmup": false,
+      "elapsedNs": 630375,
+      "checks": 8,
+      "independent": 8,
+      "sources": 16,
+      "references": 8,
+      "normalizations": 0,
+      "K": 0
+    },
+    {
+      "index": 6,
+      "warmup": false,
+      "elapsedNs": 555958,
+      "checks": 8,
+      "independent": 8,
+      "sources": 16,
+      "references": 8,
+      "normalizations": 0,
+      "K": 0
+    },
+    {
+      "index": 7,
+      "warmup": false,
+      "elapsedNs": 1294041,
+      "checks": 8,
+      "independent": 8,
+      "sources": 16,
+      "references": 8,
+      "normalizations": 0,
+      "K": 0
+    },
+    {
+      "index": 8,
+      "warmup": false,
+      "elapsedNs": 698584,
+      "checks": 8,
+      "independent": 8,
+      "sources": 16,
+      "references": 8,
+      "normalizations": 0,
+      "K": 0
+    },
+    {
+      "index": 9,
+      "warmup": false,
+      "elapsedNs": 63830291,
+      "checks": 8,
+      "independent": 8,
+      "sources": 16,
+      "references": 8,
+      "normalizations": 0,
+      "K": 0
+    }
+  ],
+  "K": 0
+}

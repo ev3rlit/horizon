@@ -1,0 +1,113 @@
+{
+  "browser": "159.0.8154.113",
+  "logs": [
+    {
+      "width": 390,
+      "height": 844,
+      "stats": {
+        "dom": {
+          "created": 13,
+          "removed": 4,
+          "updated": 18,
+          "events": 13
+        },
+        "bag": {
+          "created": 27,
+          "removed": 21,
+          "updated": 31,
+          "events": 2
+        }
+      },
+      "columns": [
+        [
+          3,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "pixels": [
+        [
+          64,
+          128,
+          160,
+          255
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          255,
+          255,
+          255
+        ]
+      ],
+      "roles": 9,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "stats": {
+        "dom": {
+          "created": 13,
+          "removed": 4,
+          "updated": 18,
+          "events": 13
+        },
+        "bag": {
+          "created": 27,
+          "removed": 21,
+          "updated": 31,
+          "events": 2
+        }
+      },
+      "columns": [
+        [
+          3,
+          true
+        ],
+        [
+          1,
+          true
+        ],
+        [
+          3,
+          true
+        ]
+      ],
+      "pixels": [
+        [
+          64,
+          128,
+          160,
+          255
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          255,
+          255,
+          255
+        ]
+      ],
+      "roles": 9,
+      "errors": []
+    }
+  ]
+}

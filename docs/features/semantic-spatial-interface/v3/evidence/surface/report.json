@@ -1,0 +1,1487 @@
+{
+  "head": "7c49f2fcd6604c854bca39e3e3d92b2178ae1c8e",
+  "backends": [
+    "webgpu",
+    "webgl2"
+  ],
+  "outputs": {
+    "webgpu": {
+      "moves": [
+        {
+          "submission": 10,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.2149999886751175,
+          "cpuSubmitMs": 0.10500000417232513,
+          "deviceMs": 0.088241,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 8452,
+          "glyphs": 3,
+          "point": {
+            "x": 960,
+            "y": 540
+          },
+          "center": [
+            960,
+            540
+          ]
+        },
+        {
+          "submission": 11,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.06999999284744263,
+          "cpuSubmitMs": 0.10499998927116394,
+          "deviceMs": 0.090744,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 772,
+          "glyphs": 3,
+          "point": {
+            "x": 960,
+            "y": 540
+          },
+          "center": [
+            960,
+            540
+          ]
+        },
+        {
+          "submission": 12,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.07500000298023224,
+          "cpuSubmitMs": 0.10000000894069672,
+          "deviceMs": 0.085412,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 772,
+          "glyphs": 3,
+          "point": {
+            "x": 960,
+            "y": 540
+          },
+          "center": [
+            960,
+            540
+          ]
+        },
+        {
+          "submission": 13,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.08000001311302185,
+          "cpuSubmitMs": 0.09999999403953552,
+          "deviceMs": 0.082913,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 772,
+          "glyphs": 3,
+          "point": {
+            "x": 960,
+            "y": 540
+          },
+          "center": [
+            960,
+            540
+          ]
+        },
+        {
+          "submission": 14,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.08999998867511749,
+          "cpuSubmitMs": 0.10500000417232513,
+          "deviceMs": 0.085746,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 772,
+          "glyphs": 3,
+          "point": {
+            "x": 1032,
+            "y": 540
+          },
+          "center": [
+            1032,
+            540
+          ]
+        },
+        {
+          "submission": 15,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.06999999284744263,
+          "cpuSubmitMs": 0.09999999403953552,
+          "deviceMs": 0.085831,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 772,
+          "glyphs": 3,
+          "point": {
+            "x": 1008,
+            "y": 540
+          },
+          "center": [
+            1008,
+            540
+          ]
+        },
+        {
+          "submission": 16,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.11499999463558197,
+          "cpuSubmitMs": 0.10500000417232513,
+          "deviceMs": 0.077997,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 772,
+          "glyphs": 3,
+          "point": {
+            "x": 983.9999999999999,
+            "y": 540
+          },
+          "center": [
+            984,
+            540
+          ]
+        },
+        {
+          "submission": 17,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.07500000298023224,
+          "cpuSubmitMs": 0.11499999463558197,
+          "deviceMs": 0.084123,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 772,
+          "glyphs": 3,
+          "point": {
+            "x": 960,
+            "y": 540
+          },
+          "center": [
+            960,
+            540
+          ]
+        },
+        {
+          "submission": 18,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.07500000298023224,
+          "cpuSubmitMs": 0.10499998927116394,
+          "deviceMs": 0.091248,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 772,
+          "glyphs": 3,
+          "point": {
+            "x": 936,
+            "y": 540
+          },
+          "center": [
+            936,
+            540
+          ]
+        },
+        {
+          "submission": 19,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.06499999761581421,
+          "cpuSubmitMs": 0.10000000894069672,
+          "deviceMs": 0.090081,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 772,
+          "glyphs": 3,
+          "point": {
+            "x": 912,
+            "y": 540
+          },
+          "center": [
+            912,
+            540
+          ]
+        },
+        {
+          "submission": 20,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.07000000774860382,
+          "cpuSubmitMs": 0.10999999940395355,
+          "deviceMs": 0.07329,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 772,
+          "glyphs": 3,
+          "point": {
+            "x": 888,
+            "y": 540
+          },
+          "center": [
+            888,
+            540
+          ]
+        },
+        {
+          "submission": 21,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.07500000298023224,
+          "cpuSubmitMs": 0.10500000417232513,
+          "deviceMs": 0.089041,
+          "deviceStatus": "measured",
+          "draws": 2,
+          "uploadBytes": 772,
+          "glyphs": 3,
+          "point": {
+            "x": 864,
+            "y": 540
+          },
+          "center": [
+            864,
+            540
+          ]
+        }
+      ],
+      "world": [
+        {
+          "kind": "front",
+          "visible": true,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 22
+          },
+          "submission": 22,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.625,
+          "cpuSubmitMs": 0.19500000774860382,
+          "deviceMs": 0.030917,
+          "deviceStatus": "measured",
+          "draws": 1,
+          "uploadBytes": 80384,
+          "glyphs": 3,
+          "point": {
+            "x": 134,
+            "y": 138
+          },
+          "fallback": {
+            "accepted": true,
+            "waitMs": 0.4099999964237213,
+            "sampledBytes": 4,
+            "texel": [
+              67,
+              69
+            ],
+            "depth": [
+              0.5303068422475515,
+              0
+            ],
+            "frame": 22
+          },
+          "captureEvidence": {
+            "waitMs": 38.46895899999981,
+            "rgbaBytes": 320000,
+            "frame": 22
+          }
+        },
+        {
+          "kind": "back",
+          "visible": false,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 23
+          },
+          "submission": 23,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.26000000536441803,
+          "cpuSubmitMs": 0.08500000834465027,
+          "deviceMs": null,
+          "deviceStatus": "unavailable",
+          "draws": 0,
+          "uploadBytes": 4,
+          "glyphs": 3,
+          "point": {
+            "x": 134,
+            "y": 138
+          },
+          "fallback": {
+            "accepted": false,
+            "waitMs": 0.030000001192092896,
+            "sampledBytes": 4,
+            "texel": [
+              67,
+              69
+            ],
+            "depth": [
+              0.5303068422475515,
+              0
+            ],
+            "frame": 23
+          },
+          "captureEvidence": {
+            "waitMs": 39.21141699999998,
+            "rgbaBytes": 320000,
+            "frame": 23
+          }
+        },
+        {
+          "kind": "occluded",
+          "visible": false,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 24
+          },
+          "submission": 24,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.32500000298023224,
+          "cpuSubmitMs": 0.12999999523162842,
+          "deviceMs": 0.0315,
+          "deviceStatus": "measured",
+          "draws": 1,
+          "uploadBytes": 80384,
+          "glyphs": 3,
+          "point": {
+            "x": 134,
+            "y": 138
+          },
+          "fallback": {
+            "accepted": false,
+            "waitMs": 0.11500000953674316,
+            "sampledBytes": 4,
+            "texel": [
+              67,
+              69
+            ],
+            "depth": [
+              0.5303068422475515,
+              0.949999988079071
+            ],
+            "frame": 24
+          },
+          "captureEvidence": {
+            "waitMs": 38.870124999999916,
+            "rgbaBytes": 320000,
+            "frame": 24
+          }
+        },
+        {
+          "kind": "outside",
+          "visible": false,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 25
+          },
+          "submission": 25,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.2849999964237213,
+          "cpuSubmitMs": 0.10999999940395355,
+          "deviceMs": 0.039957,
+          "deviceStatus": "measured",
+          "draws": 1,
+          "uploadBytes": 80384,
+          "glyphs": 3,
+          "point": {
+            "x": 332.5919247028502,
+            "y": 131.95902405335346
+          },
+          "fallback": {
+            "accepted": false,
+            "waitMs": 0.07500000298023224,
+            "sampledBytes": 4,
+            "texel": [
+              166,
+              65
+            ],
+            "depth": [
+              0.4396922030478535,
+              0
+            ],
+            "frame": 25
+          },
+          "captureEvidence": {
+            "waitMs": 38.69587500000034,
+            "rgbaBytes": 320000,
+            "frame": 25
+          }
+        },
+        {
+          "kind": "noDepth",
+          "visible": false,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 26
+          },
+          "submission": 26,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.5900000035762787,
+          "cpuSubmitMs": 0.125,
+          "deviceMs": 0.032542,
+          "deviceStatus": "measured",
+          "draws": 1,
+          "uploadBytes": 80384,
+          "glyphs": 3,
+          "point": {
+            "x": 134,
+            "y": 138
+          },
+          "fallback": {
+            "accepted": false,
+            "waitMs": 0.06499999761581421,
+            "sampledBytes": 4,
+            "texel": [
+              67,
+              69
+            ],
+            "depth": [
+              0.5303068422475515,
+              null
+            ],
+            "frame": 26
+          },
+          "captureEvidence": {
+            "waitMs": 39.84091699999999,
+            "rgbaBytes": 320000,
+            "frame": 26
+          }
+        },
+        {
+          "kind": "otherFrame",
+          "visible": false,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 27
+          },
+          "submission": 27,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.2800000011920929,
+          "cpuSubmitMs": 0.08000001311302185,
+          "deviceMs": null,
+          "deviceStatus": "unavailable",
+          "draws": 0,
+          "uploadBytes": 4,
+          "glyphs": 3,
+          "point": {
+            "x": 134,
+            "y": 138
+          },
+          "fallback": {
+            "accepted": false,
+            "waitMs": 0.06000000238418579,
+            "sampledBytes": 0,
+            "frame": 27
+          },
+          "captureEvidence": {
+            "waitMs": 39.628917,
+            "rgbaBytes": 320000,
+            "frame": 27
+          }
+        }
+      ],
+      "semantic": [
+        [
+          [
+            "meter",
+            "내구도",
+            "75"
+          ],
+          [
+            "button",
+            "상세",
+            null
+          ]
+        ],
+        [
+          [
+            "meter",
+            "내구도",
+            "75"
+          ],
+          [
+            "button",
+            "상세",
+            null
+          ]
+        ],
+        [
+          [
+            "meter",
+            "내구도",
+            "75"
+          ],
+          [
+            "button",
+            "상세",
+            null
+          ]
+        ],
+        [
+          [
+            "meter",
+            "내구도",
+            "75"
+          ],
+          [
+            "button",
+            "상세",
+            null
+          ]
+        ]
+      ],
+      "updates": [
+        {
+          "submission": 2,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.4099999964237213,
+          "cpuSubmitMs": 0.12999999523162842,
+          "deviceMs": 0.03825,
+          "deviceStatus": "measured",
+          "draws": 3,
+          "uploadBytes": 22212,
+          "glyphs": 2
+        },
+        {
+          "submission": 3,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.15000000596046448,
+          "cpuSubmitMs": 0.125,
+          "deviceMs": 0.045625,
+          "deviceStatus": "measured",
+          "draws": 3,
+          "uploadBytes": 1732,
+          "glyphs": 2
+        },
+        {
+          "submission": 4,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.10000000894069672,
+          "cpuSubmitMs": 0.14500001072883606,
+          "deviceMs": 0.048791,
+          "deviceStatus": "measured",
+          "draws": 3,
+          "uploadBytes": 1732,
+          "glyphs": 2
+        },
+        {
+          "submission": 5,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.07999999821186066,
+          "cpuSubmitMs": 0.08499999344348907,
+          "deviceMs": 0.045996,
+          "deviceStatus": "measured",
+          "draws": 3,
+          "uploadBytes": 1732,
+          "glyphs": 2
+        },
+        {
+          "submission": 6,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.0950000137090683,
+          "cpuSubmitMs": 0.08999998867511749,
+          "deviceMs": 0.044787,
+          "deviceStatus": "measured",
+          "draws": 3,
+          "uploadBytes": 1732,
+          "glyphs": 2
+        },
+        {
+          "submission": 7,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.08499999344348907,
+          "cpuSubmitMs": 0.09000000357627869,
+          "deviceMs": 0.045953,
+          "deviceStatus": "measured",
+          "draws": 3,
+          "uploadBytes": 1732,
+          "glyphs": 2
+        },
+        {
+          "submission": 8,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.09000000357627869,
+          "cpuSubmitMs": 0.0949999988079071,
+          "deviceMs": 0.042454,
+          "deviceStatus": "measured",
+          "draws": 3,
+          "uploadBytes": 1732,
+          "glyphs": 2
+        },
+        {
+          "submission": 9,
+          "backend": "webgpu",
+          "adapter": "apple metal-3 Apple M1 Max",
+          "prepareMs": 0.08500000834465027,
+          "cpuSubmitMs": 0.0949999988079071,
+          "deviceMs": 0.041704,
+          "deviceStatus": "measured",
+          "draws": 3,
+          "uploadBytes": 1732,
+          "glyphs": 2
+        }
+      ],
+      "adapter": "apple metal-3 Apple M1 Max",
+      "reference": {
+        "submission": 1,
+        "backend": "webgpu",
+        "adapter": "apple metal-3 Apple M1 Max",
+        "prepareMs": 1.125,
+        "cpuSubmitMs": 0.26500000059604645,
+        "deviceMs": 0.052208,
+        "deviceStatus": "measured",
+        "draws": 3,
+        "uploadBytes": 22216,
+        "glyphs": 1
+      },
+      "match": {
+        "label": {
+          "iou": 1,
+          "boxes": [
+            [
+              25,
+              29,
+              59,
+              43
+            ],
+            [
+              25,
+              29,
+              59,
+              43
+            ]
+          ]
+        },
+        "icon": {
+          "iou": 0.96,
+          "boxes": [
+            [
+              352,
+              64,
+              375,
+              87
+            ],
+            [
+              352,
+              64,
+              374,
+              87
+            ]
+          ]
+        },
+        "filled": 1,
+        "remaining": 1,
+        "below": 1,
+        "above": 1
+      },
+      "brightness": {
+        "events": 1,
+        "accepted": [
+          100.00000000000003,
+          150
+        ],
+        "changes": [
+          65
+        ],
+        "frame": 28
+      },
+      "counters": {
+        "frames": 28,
+        "draws": 56,
+        "glyphs": 3,
+        "uploadBytes": 475424
+      },
+      "measurement": {
+        "missing": [],
+        "complete": true
+      },
+      "passed": true
+    },
+    "webgl2": {
+      "moves": [
+        {
+          "submission": 10,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.2199999988079071,
+          "deviceMs": 0.085708,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.07000000774860382,
+          "uploadBytes": 8452,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 960,
+            "y": 540
+          },
+          "center": [
+            960,
+            540
+          ]
+        },
+        {
+          "submission": 11,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.07500000298023224,
+          "deviceMs": 0.099541,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.05500000715255737,
+          "uploadBytes": 772,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 960,
+            "y": 540
+          },
+          "center": [
+            960,
+            540
+          ]
+        },
+        {
+          "submission": 12,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.06499999761581421,
+          "deviceMs": 0.118166,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.05499999225139618,
+          "uploadBytes": 772,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 960,
+            "y": 540
+          },
+          "center": [
+            960,
+            540
+          ]
+        },
+        {
+          "submission": 13,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.07500000298023224,
+          "deviceMs": 0.118916,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.05499999225139618,
+          "uploadBytes": 772,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 960,
+            "y": 540
+          },
+          "center": [
+            960,
+            540
+          ]
+        },
+        {
+          "submission": 14,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.06999999284744263,
+          "deviceMs": 0.117624,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.05500000715255737,
+          "uploadBytes": 772,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 1032,
+            "y": 540
+          },
+          "center": [
+            1032,
+            540
+          ]
+        },
+        {
+          "submission": 15,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.07500000298023224,
+          "deviceMs": 0.099249,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.04999999701976776,
+          "uploadBytes": 772,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 1008,
+            "y": 540
+          },
+          "center": [
+            1008,
+            540
+          ]
+        },
+        {
+          "submission": 16,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.0949999988079071,
+          "deviceMs": 0.120249,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.06000000238418579,
+          "uploadBytes": 772,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 983.9999999999999,
+            "y": 540
+          },
+          "center": [
+            984,
+            540
+          ]
+        },
+        {
+          "submission": 17,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.06999999284744263,
+          "deviceMs": 0.116874,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.05499999225139618,
+          "uploadBytes": 772,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 960,
+            "y": 540
+          },
+          "center": [
+            960,
+            540
+          ]
+        },
+        {
+          "submission": 18,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.07500000298023224,
+          "deviceMs": 0.115375,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.06499999761581421,
+          "uploadBytes": 772,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 936,
+            "y": 540
+          },
+          "center": [
+            936,
+            540
+          ]
+        },
+        {
+          "submission": 19,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.07000000774860382,
+          "deviceMs": 0.081749,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.06499999761581421,
+          "uploadBytes": 772,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 912,
+            "y": 540
+          },
+          "center": [
+            912,
+            540
+          ]
+        },
+        {
+          "submission": 20,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.06499999761581421,
+          "deviceMs": 0.11875,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.05500000715255737,
+          "uploadBytes": 772,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 888,
+            "y": 540
+          },
+          "center": [
+            888,
+            540
+          ]
+        },
+        {
+          "submission": 21,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.06999999284744263,
+          "deviceMs": 0.113999,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.06000000238418579,
+          "uploadBytes": 772,
+          "draws": 2,
+          "glyphs": 3,
+          "point": {
+            "x": 864,
+            "y": 540
+          },
+          "center": [
+            864,
+            540
+          ]
+        }
+      ],
+      "world": [
+        {
+          "kind": "front",
+          "visible": true,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 22
+          },
+          "submission": 22,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.5400000065565109,
+          "deviceMs": 0.110624,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.0599999874830246,
+          "uploadBytes": 80384,
+          "draws": 1,
+          "glyphs": 3,
+          "point": {
+            "x": 134,
+            "y": 138
+          },
+          "fallback": {
+            "accepted": true,
+            "waitMs": 0.11999998986721039,
+            "sampledBytes": 4,
+            "texel": [
+              67,
+              69
+            ],
+            "depth": [
+              0.5303068422475515,
+              0
+            ],
+            "frame": 22
+          },
+          "captureEvidence": {
+            "waitMs": 40.28966700000001,
+            "rgbaBytes": 320000,
+            "frame": 22
+          }
+        },
+        {
+          "kind": "back",
+          "visible": false,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 23
+          },
+          "submission": 23,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.22500000894069672,
+          "deviceMs": 0.034166,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.030000001192092896,
+          "uploadBytes": 4,
+          "draws": 0,
+          "glyphs": 3,
+          "point": {
+            "x": 134,
+            "y": 138
+          },
+          "fallback": {
+            "accepted": false,
+            "waitMs": 0.0299999862909317,
+            "sampledBytes": 4,
+            "texel": [
+              67,
+              69
+            ],
+            "depth": [
+              0.5303068422475515,
+              0
+            ],
+            "frame": 23
+          },
+          "captureEvidence": {
+            "waitMs": 39.42241699999977,
+            "rgbaBytes": 320000,
+            "frame": 23
+          }
+        },
+        {
+          "kind": "occluded",
+          "visible": false,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 24
+          },
+          "submission": 24,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.26500000059604645,
+          "deviceMs": 0.087541,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.05499999225139618,
+          "uploadBytes": 80384,
+          "draws": 1,
+          "glyphs": 3,
+          "point": {
+            "x": 134,
+            "y": 138
+          },
+          "fallback": {
+            "accepted": false,
+            "waitMs": 0.04500000178813934,
+            "sampledBytes": 4,
+            "texel": [
+              67,
+              69
+            ],
+            "depth": [
+              0.5303068422475515,
+              0.949999988079071
+            ],
+            "frame": 24
+          },
+          "captureEvidence": {
+            "waitMs": 40.147917000000234,
+            "rgbaBytes": 320000,
+            "frame": 24
+          }
+        },
+        {
+          "kind": "outside",
+          "visible": false,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 25
+          },
+          "submission": 25,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.2549999952316284,
+          "deviceMs": 0.072916,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.040000006556510925,
+          "uploadBytes": 80384,
+          "draws": 1,
+          "glyphs": 3,
+          "point": {
+            "x": 332.5919247028502,
+            "y": 131.95902405335346
+          },
+          "fallback": {
+            "accepted": false,
+            "waitMs": 0.030000001192092896,
+            "sampledBytes": 4,
+            "texel": [
+              166,
+              65
+            ],
+            "depth": [
+              0.4396922030478535,
+              0
+            ],
+            "frame": 25
+          },
+          "captureEvidence": {
+            "waitMs": 38.041708000000654,
+            "rgbaBytes": 320000,
+            "frame": 25
+          }
+        },
+        {
+          "kind": "noDepth",
+          "visible": false,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 26
+          },
+          "submission": 26,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.5750000029802322,
+          "deviceMs": 0.037416,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.040000006556510925,
+          "uploadBytes": 80384,
+          "draws": 1,
+          "glyphs": 3,
+          "point": {
+            "x": 134,
+            "y": 138
+          },
+          "fallback": {
+            "accepted": false,
+            "waitMs": 0.03999999165534973,
+            "sampledBytes": 4,
+            "texel": [
+              67,
+              69
+            ],
+            "depth": [
+              0.5303068422475515,
+              null
+            ],
+            "frame": 26
+          },
+          "captureEvidence": {
+            "waitMs": 39.28112500000043,
+            "rgbaBytes": 320000,
+            "frame": 26
+          }
+        },
+        {
+          "kind": "otherFrame",
+          "visible": false,
+          "input": {
+            "events": 1,
+            "accepted": [
+              100.00000000000003,
+              150
+            ],
+            "changes": [],
+            "frame": 27
+          },
+          "submission": 27,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.23999999463558197,
+          "deviceMs": 0.035875,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.040000006556510925,
+          "uploadBytes": 4,
+          "draws": 0,
+          "glyphs": 3,
+          "point": {
+            "x": 134,
+            "y": 138
+          },
+          "fallback": {
+            "accepted": false,
+            "waitMs": 0.030000001192092896,
+            "sampledBytes": 0,
+            "frame": 27
+          },
+          "captureEvidence": {
+            "waitMs": 39.94391700000051,
+            "rgbaBytes": 320000,
+            "frame": 27
+          }
+        }
+      ],
+      "semantic": [
+        [
+          [
+            "meter",
+            "내구도",
+            "75"
+          ],
+          [
+            "button",
+            "상세",
+            null
+          ]
+        ],
+        [
+          [
+            "meter",
+            "내구도",
+            "75"
+          ],
+          [
+            "button",
+            "상세",
+            null
+          ]
+        ],
+        [
+          [
+            "meter",
+            "내구도",
+            "75"
+          ],
+          [
+            "button",
+            "상세",
+            null
+          ]
+        ],
+        [
+          [
+            "meter",
+            "내구도",
+            "75"
+          ],
+          [
+            "button",
+            "상세",
+            null
+          ]
+        ]
+      ],
+      "updates": [
+        {
+          "submission": 2,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.25,
+          "deviceMs": 0.114374,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.06499999761581421,
+          "uploadBytes": 22212,
+          "draws": 3,
+          "glyphs": 2
+        },
+        {
+          "submission": 3,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.09999999403953552,
+          "deviceMs": 0.046125,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.20000000298023224,
+          "uploadBytes": 1732,
+          "draws": 3,
+          "glyphs": 2
+        },
+        {
+          "submission": 4,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.08499999344348907,
+          "deviceMs": 0.029791,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.06999999284744263,
+          "uploadBytes": 1732,
+          "draws": 3,
+          "glyphs": 2
+        },
+        {
+          "submission": 5,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.0949999988079071,
+          "deviceMs": 0.035958,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.040000006556510925,
+          "uploadBytes": 1732,
+          "draws": 3,
+          "glyphs": 2
+        },
+        {
+          "submission": 6,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.10000000894069672,
+          "deviceMs": 0.070374,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.03999999165534973,
+          "uploadBytes": 1732,
+          "draws": 3,
+          "glyphs": 2
+        },
+        {
+          "submission": 7,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.08999998867511749,
+          "deviceMs": 0.042708,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.034999996423721313,
+          "uploadBytes": 1732,
+          "draws": 3,
+          "glyphs": 2
+        },
+        {
+          "submission": 8,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.08499999344348907,
+          "deviceMs": 0.048541,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.04500000178813934,
+          "uploadBytes": 1732,
+          "draws": 3,
+          "glyphs": 2
+        },
+        {
+          "submission": 9,
+          "backend": "webgl2",
+          "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "prepareMs": 0.09000000357627869,
+          "deviceMs": 0.045624,
+          "deviceStatus": "measured",
+          "cpuSubmitMs": 0.03999999165534973,
+          "uploadBytes": 1732,
+          "draws": 3,
+          "glyphs": 2
+        }
+      ],
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "reference": {
+        "submission": 1,
+        "backend": "webgl2",
+        "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "prepareMs": 0.36500000953674316,
+        "deviceMs": 0.10525,
+        "deviceStatus": "measured",
+        "cpuSubmitMs": 0.11999998986721039,
+        "uploadBytes": 22216,
+        "draws": 3,
+        "glyphs": 1
+      },
+      "match": {
+        "label": {
+          "iou": 1,
+          "boxes": [
+            [
+              25,
+              29,
+              59,
+              43
+            ],
+            [
+              25,
+              29,
+              59,
+              43
+            ]
+          ]
+        },
+        "icon": {
+          "iou": 0.96,
+          "boxes": [
+            [
+              352,
+              64,
+              375,
+              87
+            ],
+            [
+              352,
+              64,
+              374,
+              87
+            ]
+          ]
+        },
+        "filled": 1,
+        "remaining": 1,
+        "below": 1,
+        "above": 1
+      },
+      "brightness": {
+        "events": 1,
+        "accepted": [
+          100.00000000000003,
+          150
+        ],
+        "changes": [
+          65
+        ],
+        "frame": 28
+      },
+      "counters": {
+        "frames": 28,
+        "draws": 56,
+        "glyphs": 3,
+        "uploadBytes": 475424
+      },
+      "measurement": {
+        "missing": [],
+        "complete": true
+      },
+      "passed": true
+    }
+  },
+  "errors": [],
+  "stage": "complete",
+  "browser": "159.0.8154.113",
+  "readyForDeviceTiming": true
+}
