@@ -62,8 +62,8 @@ def host(records, *flags):
                 raise
             if not proc.returncode and output:
                 closed = json.loads(output.splitlines()[-1])
-                write_keys = ("rooms", "workers", "outstanding", "leases")
-                if any(closed.get(key) != 0 for key in write_keys):
+                resources = ("rooms", "workers", "outstanding", "leases", "sessions", "traceErrors")
+                if any(closed.get(key) != 0 for key in resources):
                     raise RuntimeError(f"host not drained: {closed}")
             elif sys.exc_info()[0] is None:
                 raise RuntimeError(f"missing host release evidence ({proc.returncode})")

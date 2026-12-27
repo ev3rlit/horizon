@@ -12,6 +12,13 @@ SPACE_ID = "9c8f56595e97aedaae6b9704d87f57d918307d2291e0d0a2012516875171b1a5"
 SLOTS = ("A", "B", "C", "D")
 
 
+def allocation(start, episodes):
+    if episodes % len(SLOTS):
+        raise ValueError("must fill all four slots")
+    return {slot: list(range(start + i, start + episodes, len(SLOTS)))
+            for i, slot in enumerate(SLOTS)}
+
+
 def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
@@ -33,3 +40,9 @@ class Task:
         spec = root / "spec.json"
         self.spec_id = digest(spec)
         self.spec = json.loads(spec.read_bytes())
+        s = self.spec
+        if (s["task"] != TASK or s["space_sha256"] != SPACE_ID or s["mask"] != "true=allowed"
+                or s["transform"] != 1 or s["terminal"] != 1
+                or s["weights"] != [0, 0, .1, .1, .1, 1]
+                or len(s["game_sha256"]) != 64 or len(s["cards"]) != 101):
+            raise ValueError("incompatible game, transform, mask or weights")
