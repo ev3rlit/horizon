@@ -16,7 +16,7 @@
 | [04 Persistent](prompt.ko.md#measure) | 한 번의 요청에서 기준을 재고 필요한 경로만 개선한다. | 원자료, 변경 전후 차이, 채택 여부와 남은 한도 |
 | [05 Ultra](prompt.ko.md#verify) | 동결한 버전에서 전체 경로를 독립적으로 재생하고 실력과 사용성을 판정한다. | 시드별 대조표, 익명 과제 기록, 미측정·미달 항목과 기존 자동 선택 유지 여부 |
 
-**다음 작업은 [03 통합 구현](prompt.ko.md#implementation)이다.** P0-A에서 원본 경기를 고정하고 [선택](contract.ko.md#draft)과 [직렬 실행](contract.ko.md#turn)을 먼저 구현한다. P1 이후에는 P2의 전송·워커 작업과 P4의 수동 선택·기록 비교를 나눌 수 있다. P3의 동결 모델로 추천을 연결하고 P5에서 한 사람이 처음부터 따라갈 수 있게 합친다.
+**[03 통합 구현](implementation.ko.md)을 마쳤다. 다음 작업은 [04 측정과 개선](prompt.ko.md#measure)이다.** 구현을 재현할 때는 P0-A에서 원본 경기를 고정하고 [선택](contract.ko.md#draft)과 [직렬 실행](contract.ko.md#turn)을 먼저 구현한다. P1 이후에는 P2의 전송·워커 작업과 P4의 수동 선택·기록 비교를 나눌 수 있다. P3의 동결 모델로 추천을 연결하고 P5에서 한 사람이 처음부터 따라갈 수 있게 합친다.
 
 <a id="reference"></a>
 
@@ -65,7 +65,7 @@ JS
 node node_modules/typescript/bin/tsc -p examples/spellimals/tsconfig.json --noEmit
 ```
 
-[루트 경로 설정](../../../tsconfig.json)이 `everlight-engine/gameplay`는 소스로 연결하고 `everlight-engine/gameplay/spells`는 예제의 설치본에서 읽어 `AbilityRuntime` 타입이 달라졌다. [예제 설정](../../../examples/spellimals/tsconfig.json)을 상속하고 `compilerOptions.paths`만 빈 객체로 지정한 임시 대조에서는 통과했다. [01에서 충돌 3건을 재현했다](analysis.ko.md#discovery). 03은 예제 안에서만 설치본으로 맞추고 공개 경로와 기본 타입 검사를 함께 검증한다.
+[루트 경로 설정](../../../tsconfig.json)이 `everlight-engine/gameplay`는 소스로 연결하고 `everlight-engine/gameplay/spells`는 예제의 설치본에서 읽어 `AbilityRuntime` 타입이 달라졌다. [예제 설정](../../../examples/spellimals/tsconfig.json)을 상속하고 `compilerOptions.paths`만 빈 객체로 지정한 임시 대조에서는 통과했다. [01에서 충돌 3건을 재현했다](analysis.ko.md#discovery). 03에서 예제 안에서만 설치본으로 맞춰 공개 경로와 기본 타입 검사를 함께 통과했다.
 
 <a id="phases"></a>
 
@@ -158,7 +158,7 @@ node node_modules/typescript/bin/tsc -p examples/spellimals/tsconfig.json --noEm
 | 종료·분기 | 네 선택의 원본 기록, 별도 5라운드 판정, 원본 ID와 갈린 결정, 이후 사용한 제어기 | 원본에서 네 선택을 재적용한 뒤 마지막 전투도 대조한다. 점수 검산기는 승패와 가중치만 읽는다. |
 | 실패 | 최초 불일치의 입력·필드·기대값·실제값, 이미 확정된 범위, 회수·재생 결과 | 원본 실패 행을 유지하고 재실행 행을 연결한다. 최종 통계에는 한 여정당 검증된 결과 한 건만 넣는다. |
 
-진행 기록에는 시험 ID별 통과·실패·미실행, 근거 경로, 첫 미완료 항목과 누적 실험 횟수를 남긴다. 저장소 루트에서 확인할 기존 회귀 명령은 다음과 같다. [Python 환경 준비](../../../examples/training/python/README.md)를 마친 뒤 마지막 명령을 실행한다. 이 명령들은 기존 경로를 검증한다. **Spellimals 학습 명령은 03에서 예제와 함께 제공한다.**
+진행 기록에는 시험 ID별 통과·실패·미실행, 근거 경로, 첫 미완료 항목과 누적 실험 횟수를 남긴다. 저장소 루트에서 확인할 기존 회귀 명령은 다음과 같다. [Python 환경 준비](../../../examples/training/python/README.md)를 마친 뒤 마지막 명령을 실행한다. 이 명령들은 기존 경로를 검증한다. [Spellimals 학습과 추천 실행 안내](../../../examples/spellimals/learning/guide.md)에서 새 예제의 명령을 확인한다.
 
 ```sh
 npm --prefix examples/spellimals test
