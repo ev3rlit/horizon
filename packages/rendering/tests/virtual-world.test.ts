@@ -157,6 +157,7 @@ test('GPU feedback drives residency without a CPU cut, respects epochs and combi
       [prefix + 'selectedTriangles']: 70,
       [prefix + 'visited']: 12,
       [prefix + 'fallbacks']: 1,
+      [prefix + 'rasterCounts.frame']: 6,
       [prefix + 'rasterCounts.triangles']: 21,
       [prefix + 'rasterCounts.pixels']: 45,
     },
@@ -175,6 +176,7 @@ test('GPU feedback drives residency without a CPU cut, respects epochs and combi
   validateWorld(warm.world)
   assert.deepEqual(requests, ['scan', ...mesh.pages[0].children])
   assert.equal(warm.world.instances.length, 2 * requests.length)
+  assert.equal(warm.stats.rasterFrame, 6)
   assert.equal(warm.stats.rasterTriangles, 21)
   assert.equal(warm.stats.rasterPixels, 45)
   assert.equal(warm.stats.selectedTriangles, 70)
@@ -195,4 +197,29 @@ test('GPU feedback drives residency without a CPU cut, respects epochs and combi
   assert.equal(cpu.world.virtualGeometry, undefined)
   assert.deepEqual(cpu.world.instances, world.instances)
   stream.dispose()
+})
+
+test('a new GPU stream rejects an earlier directory and reserves ids even for nonresident pages', async () => {
+  const { mesh, payloads } = await build()
+  const source = await openGeometrySource([mesh], async (page) => payloads.get(page.id)!)
+  const previous = createVirtualGeometry(source, { bytes: 1 << 20 })
+  const next = createVirtualGeometry(source, { bytes: 1 << 20 })
+  const policy = { path: 'gpu' } as const
+  const { epoch } = previous.resolve(world, eyes, policy).stats
+  previous.dispose()
+  assert.notEqual(next.resolve(world, eyes, policy).stats.epoch, epoch)
+  next.feedback([
+    { metrics: { 'render.geometry.virtual.epoch': epoch!, 'render.geometry.virtual.request.0': 8 } },
+  ])
+  assert.equal(next.resolve(world, eyes, policy).stats.requests, 0)
+  const alias = {
+    ...world.instances[0],
+    id: 'vg/5/ridge/' + mesh.pages[0].children[0],
+    mesh: 'ordinary',
+  }
+  assert.throws(
+    () => next.resolve({ ...world, instances: [...world.instances, alias] }, eyes, policy),
+    /collides/,
+  )
+  next.dispose()
 })

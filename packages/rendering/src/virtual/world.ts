@@ -35,6 +35,8 @@ export type GeometryStats = ReturnType<ReturnType<typeof createPageCache>['stats
   /** -1 until an accepted GPU answer arrives. Camera counters refer to the first view. */
   feedbackFrame?: number
   visited?: number
+  /** Coverage counters use a separate asynchronous readback. */
+  rasterFrame?: number
   rasterTriangles?: number
   rasterPixels?: number
 }
@@ -126,6 +128,22 @@ export function createVirtualGeometry(source: GeometrySource, budget: GeometryBu
       for (const instance of world.instances)
         if (pages.has(instance.mesh) && !roots.has(instance.mesh))
           throw fault('geometryConflict', ['instances', instance.id], 'Instances must reference a root.')
+      // Reserve generated ids even before the corresponding children are loaded.
+      // Otherwise an ordinary slot with that name could be mistaken for a resident page.
+      const reserved = new Set(world.instances.filter((i) => i.id.startsWith('vg/')).map((i) => i.id))
+      if (reserved.size) {
+        const assets = new Map(source.meshes.map((mesh) => [mesh.id, mesh]))
+        for (const instance of world.instances) {
+          for (const page of assets.get(instance.mesh)?.pages ?? []) {
+            if (page.id !== instance.mesh && reserved.has(partId(instance, page.id)))
+              throw fault(
+                'geometryConflict',
+                ['instances', instance.id],
+                'A generated page id collides with an existing instance.',
+              )
+          }
+        }
+      }
       for (const row of world.deformations?.instances ?? [])
         if (world.instances.some((i) => i.id === row.instance && roots.has(i.mesh)))
           throw fault(

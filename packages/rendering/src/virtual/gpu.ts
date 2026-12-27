@@ -20,6 +20,9 @@ export const partId = (instance: Instance, page: string) =>
 type Cache = ReturnType<typeof createPageCache>
 type Reports = readonly Pick<ViewReport, 'metrics'>[]
 const prefix = 'render.geometry.virtual.'
+// A view can outlive a source. Do not reinterpret the previous stream's in-flight
+// readback as priorities for a new directory of the same size.
+let nextEpoch = 0
 
 /** The only GPU to CPU traffic is a delayed, per-page priority vector and counters.
  * A late answer never decides what to draw, even when the camera teleports. */
@@ -41,6 +44,7 @@ export function gpuSession(source: GeometrySource, cache: Cache) {
         | 'fallbacks'
         | 'feedbackFrame'
         | 'visited'
+        | 'rasterFrame'
         | 'rasterTriangles'
         | 'rasterPixels'
       >
@@ -52,13 +56,14 @@ export function gpuSession(source: GeometrySource, cache: Cache) {
         residents: ReturnType<Cache['resident']>
         surfaces: GeometryPolicy['surfaces']
         instances: readonly Instance[]
+        rootTriangles: number
         sourceTriangles: number
       }
     | undefined
   let priorPolicy: GeometryPolicy | undefined
 
   function reset() {
-    epoch = (epoch + 1) >>> 0 || 1
+    epoch = nextEpoch = (nextEpoch + 1) >>> 0 || 1
     demand.clear()
     last = sample = undefined
   }
@@ -75,6 +80,7 @@ export function gpuSession(source: GeometrySource, cache: Cache) {
           visited: m[prefix + 'visited'],
           selectedTriangles: m[prefix + 'selectedTriangles'],
           fallbacks: m[prefix + 'fallbacks'],
+          rasterFrame: m[prefix + 'rasterCounts.frame'],
           rasterTriangles: m[prefix + 'rasterCounts.triangles'] ?? 0,
           rasterPixels: m[prefix + 'rasterCounts.pixels'] ?? 0,
         }
@@ -106,7 +112,8 @@ export function gpuSession(source: GeometrySource, cache: Cache) {
     const surfaces = new Map(world.surfaces.map((s) => [s.id, s]))
     const byId = new Map(last?.instances.map((i) => [i.id, i]))
     const originals = new Map(last?.frame.placements.map((i) => [i.id, i]))
-    let sourceTriangles = 0
+    let sourceTriangles = 0,
+      rootTriangles = 0
     for (const instance of world.instances) {
       const asset = assets.get(instance.mesh)
       if (!asset) {
@@ -114,6 +121,7 @@ export function gpuSession(source: GeometrySource, cache: Cache) {
         continue
       }
       placements.push(instance)
+      rootTriangles += cache.get(asset.id)!.indices.length / 3
       sourceTriangles += triangles.get(asset.id)!
       for (const page of asset.pages) {
         if (!cache.get(page.id)) continue
@@ -149,12 +157,11 @@ export function gpuSession(source: GeometrySource, cache: Cache) {
       residents,
       surfaces: policy.surfaces,
       sourceTriangles,
+      rootTriangles,
     })
   }
 
   function stats(): GeometryStats {
-    const rootTriangles =
-      last?.frame.placements.reduce((n, i) => n + cache.get(i.mesh)!.indices.length / 3, 0) ?? 0
     return {
       ...cache.stats(),
       total: pageIds.length,
@@ -162,7 +169,7 @@ export function gpuSession(source: GeometrySource, cache: Cache) {
       path: last?.frame.raster ? 'hybrid' : 'gpu',
       epoch,
       feedbackFrame: -1,
-      selectedTriangles: rootTriangles,
+      selectedTriangles: last?.rootTriangles ?? 0,
       fallbacks: 0,
       ...sample,
     }

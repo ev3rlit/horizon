@@ -195,7 +195,11 @@ function measureCounters(context: HostContext, id: string, words: ArrayLike<numb
 function runMeasure(context: HostContext) {
   for (const { resource } of context.running!.pass.reads ?? []) {
     const found = context.readback(resource)
-    if (found) measureCounters(context, resource, found.pixels.data)
+    if (found) {
+      measureCounters(context, resource, found.pixels.data)
+      if (resource === 'geometry.virtual.rasterCounts')
+        context.measure('render.' + resource + '.frame', found.frame)
+    }
   }
 }
 /** Writes one record per batch that draws the pictures of its impostors, `views` of each. */
