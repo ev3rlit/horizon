@@ -154,3 +154,31 @@ test('fences fail closed without a complete device implementation', async () => 
   const gl = { fenceSync: () => null } as unknown as WebGL2RenderingContext
   assert.throws(() => fence(gl), /Cannot insert/)
 })
+
+test('streamed host writes keep their own bytes and place between draws', async () => {
+  const { clock, device, commands, log } = rig()
+  clock.reset()
+  const { encoder, state } = commands()
+  const tape = encoder as unknown as {
+    stagesUploads: boolean
+    stageUpload(label: string, data: ArrayBufferView, apply: (bytes: Uint8Array) => void): void
+  }
+  assert.equal(tape.stagesUploads, true)
+  const present = state.commands.pop()!
+  const bytes = new Uint8Array([42, 1, 2, 13])
+  tape.stageUpload('lod', bytes.subarray(1, 3), (value) => log.push('lod=' + value.join(',')))
+  bytes.fill(0)
+  state.commands.push(present)
+  encoder.submit()
+  await device.idle()
+  const result = await clock.finish(3)
+  assert.deepEqual(
+    result.batches?.map((v) => v.labels),
+    [
+      ['sky', 'cloud'],
+      ['lod upload', 'present'],
+    ],
+  )
+  assert.deepEqual(log.slice(4, 7), ['signalled', 'lod=1,2', 'present'])
+  clock.close()
+})

@@ -214,6 +214,13 @@ export class Backend implements WebGL2Device {
     this.assertAlive()
     checkTextureWrite(to, region, data)
     const texture = this.textureOf(to.texture)
+    if (this.session?.stagesUploads) {
+      const target = { ...to },
+        area = { ...region }
+      return this.session.stageUpload(texture.label, data, (bytes) =>
+        this.textures.write(target, area, bytes),
+      )
+    }
     this.session?.beforeWrite(texture)
     this.textures.write(to, region, data)
     this.verify(to.texture.description.label)
@@ -229,6 +236,10 @@ export class Backend implements WebGL2Device {
     this.assertAlive()
     checkBufferWrite(handle, offset, data)
     const buffer = this.bufferOf(handle)
+    if (this.session?.stagesUploads)
+      return this.session.stageUpload(buffer.label, data, (bytes) =>
+        this.buffers.write(buffer, offset, bytes),
+      )
     this.session?.beforeWrite(buffer)
     this.buffers.write(buffer, offset, data)
     this.verify(buffer.label)
@@ -818,6 +829,17 @@ class Recording implements Encoder {
   }
 
   private interrupted = false
+  stagesUploads = false
+
+  /** Host work can overwrite a buffer used by an earlier pass. Snapshot its bytes
+   * at the write and apply them in order rather than issuing the earlier draws
+   * ahead of the first barrier. Only the exclusive profiler opts into this. */
+  stageUpload(label: string, data: ArrayBufferView, apply: (bytes: Uint8Array<ArrayBuffer>) => void) {
+    this.assertOpen()
+    const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength).slice()
+    this.commands.push({ label: label + ' upload', run: () => apply(bytes) })
+  }
+
   beforeWrite(resource: Handle) {
     if (this.touched.has(resource)) {
       this.interrupted = true

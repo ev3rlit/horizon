@@ -123,6 +123,10 @@ export function meter(device: Hardware, beforeFlush = false, batchSize = 0) {
     if (pending) throw Error('Pending GPU submission')
     const encoder = begin.call(device, id)
     if (!armed) return encoder
+    if (batchSize) {
+      if (!('stagesUploads' in encoder)) throw Error('Fenced profiling needs ordered uploads')
+      encoder.stagesUploads = true
+    }
     const submit = encoder.submit
     if (!capture && !submissions.length) query?.start()
     encoder.submit = () => {
