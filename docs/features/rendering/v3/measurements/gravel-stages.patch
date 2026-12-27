@@ -1,0 +1,60 @@
+--- a/examples/rendering/execution/measure/gravel.ts
++++ b/examples/rendering/execution/measure/gravel.ts
+@@ -19,7 +19,9 @@
+   'edge',
+   ...lanes('gradient'),
+ ]
++const checks = ['initialZ', 'insideZ', 'returnedZ', 'edgeZ', 'ratio', 'gradientCheck']
+ export const taps = [
++  ...checks,
+   ...[300, 310].flatMap((seed) => fields.map((f) => seed + '.' + f)),
+   'moss',
+   'wetness',
+@@ -33,9 +35,46 @@
+
+ // Store four 8-bit integers as exact multiples of 1/256 in rgba16float. Negative
+ // metallic distinguishes our diagnostic from any ordinary surface or clear value.
+-export function instrument(text: string, language: Device['language'], tap: string) {
++export function instrument(text: string, language: Device['language'], tap: string): string {
+   if (!taps.includes(tap)) throw Error('Unknown gravel tap ' + tap)
+   const wg = language === 'wgsl'
++  if (checks.includes(tap)) {
++    // One independent reading per build. Keep both the input and calculation intact.
++    const original = instrument(text, language, '300.next.z')
++    const bits = (value: string) =>
++      'gravelBits = ' +
++      (wg ? 'bitcast<u32>' : 'floatBitsToUint') +
++      '(' +
++      value +
++      '); gravelValid = true;'
++    const old = bits('v8.next.z')
++    if (tap === 'ratio') return once(original, old, bits('length(v8.next.xyz) / v8.next.w'))
++    if (tap === 'gradientCheck') {
++      const calculated =
++        'v8.turn * (v8.next.xyz / v8.next.w - v8.nearest.xyz / v8.nearest.w) * (0.5 * v8.shown / v8.spacing)'
++      return once(original, old, bits('length(v29.gradient - (' + calculated + '))'))
++    }
++    const clean = once(original, old, '')
++    if (tap === 'returnedZ') {
++      const mark = wg ? 'let v8 = made_6;' : 'Cells v8 = cells_find(v7, 0.065, 0.85, 300u);'
++      return once(clean, mark, mark + ' ' + old)
++    }
++    if (tap === 'edgeZ') {
++      const mark = wg
++        ? 'fn cells_edge(result_1: ptr<function, Field>, c: Cells)  {'
++        : 'Field cells_edge(Cells c) {'
++      return once(clean, mark, mark + ' if (c.seed == 300u) { ' + bits('c.next.z') + ' }')
++    }
++    const read = 'if (seed == 300u) { ' + bits('next.z') + ' }'
++    if (tap === 'initialZ') {
++      const mark = wg ? 'var next = nearest;' : 'vec4 next = nearest;'
++      return once(clean, mark, mark + ' ' + read)
++    }
++    const mark =
++      (wg ? '*result_1 = ' : 'return ') +
++      'Cells(nearest, next, id, shown, spacing, at.turn, point_scale(at), seed + at.seed);'
++    return once(clean, mark, read + ' ' + mark)
++  }
+   const small = tap.startsWith('310.')
+   const field = tap.replace(/^\d+\./, '')
+   const [point, cells, edge] = small ? ['v59', 'v60', 'v74'] : ['v7', 'v8', 'v29']

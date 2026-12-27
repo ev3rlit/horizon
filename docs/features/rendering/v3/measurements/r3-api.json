@@ -1,0 +1,2398 @@
+[
+  {
+    "order": "AB",
+    "side": "A",
+    "mode": "api",
+    "reference": {
+      "file": "webgpu-r3-AB-A.json",
+      "api": "webgpu",
+      "name": "reference",
+      "native": true,
+      "regionsSha256": "fae927d161ae0eeb3c1a028b0ed94ea89a0970df6f608a172302bb36e9cf8b38",
+      "sha256": "c1ca6f2f40f02c11043c66882afcaba7ed53939a983815c0ef9604315f6049c7",
+      "completion": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          29
+        ]
+      ],
+      "age": {
+        "n": 31,
+        "p50": 0,
+        "p95": 1,
+        "p99": 1
+      },
+      "maxAge": 1,
+      "windLag": 0
+    },
+    "candidate": {
+      "file": "webgl2-r3-AB-A.json",
+      "api": "webgl2",
+      "name": "reference",
+      "native": true,
+      "regionsSha256": "b78c659c121459f9ad1a908f021b0a7ecd6cd23b3316764b46f53b782594062a",
+      "sha256": "6debf57dd944ccae6f69eb9f1bc19768432d7f22c47209e56a74125d20542e63",
+      "completion": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          29
+        ]
+      ],
+      "age": {
+        "n": 31,
+        "p50": 0,
+        "p95": 1,
+        "p99": 1
+      },
+      "maxAge": 1,
+      "windLag": 0
+    },
+    "summary": {
+      "pass": null,
+      "complete": true,
+      "variable": null,
+      "sameSchedule": true,
+      "maxExtraAge": 0,
+      "still": {
+        "n": 1209600,
+        "mean": 2.995018187830688,
+        "p99": 44,
+        "max": 103,
+        "first": {
+          "frame": 0,
+          "x": 0,
+          "y": 0,
+          "channel": 2,
+          "error": 1
+        },
+        "peak": {
+          "frame": 6,
+          "x": 263,
+          "y": 140,
+          "channel": 0,
+          "error": 103
+        },
+        "changed": 775325,
+        "aboveOne": 145216,
+        "aboveEight": 104540,
+        "above32": 29757
+      },
+      "motion": {
+        "n": 4147200,
+        "mean": 0.7528303433641975,
+        "p99": 11,
+        "max": 143,
+        "first": {
+          "frame": 7,
+          "x": 0,
+          "y": 0,
+          "channel": 0,
+          "error": 1
+        },
+        "peak": {
+          "frame": 16,
+          "x": 268,
+          "y": 131,
+          "channel": 0,
+          "error": 143
+        },
+        "changed": 1580074,
+        "aboveOne": 274090,
+        "aboveEight": 53864,
+        "above32": 7431
+      },
+      "all": {
+        "n": 5356800,
+        "mean": 3.592372125149343,
+        "p99": 53,
+        "max": 103,
+        "first": {
+          "frame": 0,
+          "x": 0,
+          "y": 0,
+          "channel": 2,
+          "error": 1
+        },
+        "peak": {
+          "frame": 6,
+          "x": 263,
+          "y": 140,
+          "channel": 0,
+          "error": 103
+        },
+        "changed": 4440091,
+        "aboveOne": 1159542,
+        "aboveEight": 467871,
+        "above32": 177993
+      },
+      "peak": {
+        "frame": 6,
+        "x": 263,
+        "y": 140,
+        "channel": 0,
+        "error": 103
+      }
+    },
+    "fixed": [
+      {
+        "id": "113,148",
+        "center": [
+          113,
+          148
+        ]
+      },
+      {
+        "id": "263,140",
+        "center": [
+          263,
+          140
+        ]
+      }
+    ],
+    "absent": [
+      "wheel"
+    ],
+    "missing": [],
+    "groups": {
+      "113,148": {
+        "all": {
+          "n": 837,
+          "mean": 7.968936678614098,
+          "p99": 39,
+          "max": 40,
+          "first": {
+            "frame": 0,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 0,
+            "x": 114,
+            "y": 148,
+            "channel": 0,
+            "error": 40
+          },
+          "changed": 733,
+          "aboveOne": 400,
+          "aboveEight": 251,
+          "above32": 24
+        },
+        "still": {
+          "n": 189,
+          "mean": 13.74074074074074,
+          "p99": 40,
+          "max": 40,
+          "first": {
+            "frame": 0,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 0,
+            "x": 114,
+            "y": 148,
+            "channel": 0,
+            "error": 40
+          },
+          "changed": 146,
+          "aboveOne": 84,
+          "aboveEight": 80,
+          "above32": 24
+        },
+        "motion": {
+          "n": 648,
+          "mean": 1.3858024691358024,
+          "p99": 23,
+          "max": 26,
+          "first": {
+            "frame": 7,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 16,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 26
+          },
+          "changed": 349,
+          "aboveOne": 86,
+          "aboveEight": 25,
+          "above32": 0
+        }
+      },
+      "263,140": {
+        "all": {
+          "n": 837,
+          "mean": 43.63799283154122,
+          "p99": 95,
+          "max": 103,
+          "first": {
+            "frame": 0,
+            "x": 262,
+            "y": 139,
+            "channel": 0,
+            "error": 38
+          },
+          "peak": {
+            "frame": 6,
+            "x": 263,
+            "y": 140,
+            "channel": 0,
+            "error": 103
+          },
+          "changed": 804,
+          "aboveOne": 769,
+          "aboveEight": 684,
+          "above32": 537
+        },
+        "still": {
+          "n": 189,
+          "mean": 46.3068783068783,
+          "p99": 95,
+          "max": 103,
+          "first": {
+            "frame": 0,
+            "x": 262,
+            "y": 139,
+            "channel": 0,
+            "error": 38
+          },
+          "peak": {
+            "frame": 6,
+            "x": 263,
+            "y": 140,
+            "channel": 0,
+            "error": 103
+          },
+          "changed": 189,
+          "aboveOne": 189,
+          "aboveEight": 175,
+          "above32": 134
+        },
+        "motion": {
+          "n": 648,
+          "mean": 4.320987654320987,
+          "p99": 36,
+          "max": 41,
+          "first": {
+            "frame": 7,
+            "x": 262,
+            "y": 139,
+            "channel": 0,
+            "error": 5
+          },
+          "peak": {
+            "frame": 28,
+            "x": 262,
+            "y": 140,
+            "channel": 0,
+            "error": 41
+          },
+          "changed": 554,
+          "aboveOne": 404,
+          "aboveEight": 75,
+          "above32": 9
+        }
+      },
+      "shore": {
+        "all": {
+          "n": 610914,
+          "mean": 11.113269625511938,
+          "p99": 60,
+          "max": 103,
+          "first": {
+            "frame": 0,
+            "x": 169,
+            "y": 132,
+            "channel": 0,
+            "error": 55
+          },
+          "peak": {
+            "frame": 6,
+            "x": 263,
+            "y": 140,
+            "channel": 0,
+            "error": 103
+          },
+          "changed": 501150,
+          "aboveOne": 318615,
+          "aboveEight": 220909,
+          "above32": 73233
+        },
+        "still": {
+          "n": 135555,
+          "mean": 10.493482350337501,
+          "p99": 57,
+          "max": 103,
+          "first": {
+            "frame": 0,
+            "x": 169,
+            "y": 132,
+            "channel": 0,
+            "error": 55
+          },
+          "peak": {
+            "frame": 6,
+            "x": 263,
+            "y": 140,
+            "channel": 0,
+            "error": 103
+          },
+          "changed": 103394,
+          "aboveOne": 67737,
+          "aboveEight": 49954,
+          "above32": 13773
+        },
+        "motion": {
+          "n": 475359,
+          "mean": 2.5617712087075244,
+          "p99": 37,
+          "max": 80,
+          "first": {
+            "frame": 7,
+            "x": 169,
+            "y": 132,
+            "channel": 0,
+            "error": 5
+          },
+          "peak": {
+            "frame": 21,
+            "x": 257,
+            "y": 148,
+            "channel": 0,
+            "error": 80
+          },
+          "changed": 289820,
+          "aboveOne": 135089,
+          "aboveEight": 33118,
+          "above32": 5946
+        }
+      },
+      "rock": {
+        "all": {
+          "n": 1137855,
+          "mean": 6.199244191922521,
+          "p99": 54,
+          "max": 99,
+          "first": {
+            "frame": 0,
+            "x": 12,
+            "y": 60,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 6,
+            "x": 254,
+            "y": 148,
+            "channel": 0,
+            "error": 99
+          },
+          "changed": 920634,
+          "aboveOne": 381258,
+          "aboveEight": 219523,
+          "above32": 68272
+        },
+        "still": {
+          "n": 255360,
+          "mean": 5.711336936090226,
+          "p99": 47,
+          "max": 99,
+          "first": {
+            "frame": 0,
+            "x": 12,
+            "y": 60,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 6,
+            "x": 254,
+            "y": 148,
+            "channel": 0,
+            "error": 99
+          },
+          "changed": 172950,
+          "aboveOne": 71036,
+          "aboveEight": 49894,
+          "above32": 12903
+        },
+        "motion": {
+          "n": 882495,
+          "mean": 1.604498609057275,
+          "p99": 27,
+          "max": 81,
+          "first": {
+            "frame": 7,
+            "x": 12,
+            "y": 60,
+            "channel": 2,
+            "error": 1
+          },
+          "peak": {
+            "frame": 18,
+            "x": 93,
+            "y": 125,
+            "channel": 0,
+            "error": 81
+          },
+          "changed": 431389,
+          "aboveOne": 146149,
+          "aboveEight": 35130,
+          "above32": 6235
+        }
+      },
+      "wheel": {
+        "all": null,
+        "still": null,
+        "motion": null
+      }
+    }
+  },
+  {
+    "order": "AB",
+    "side": "B",
+    "mode": "api",
+    "reference": {
+      "file": "webgpu-r3-AB-B.json",
+      "api": "webgpu",
+      "name": "reference",
+      "native": true,
+      "regionsSha256": "917ff071d508324145b283dc46e33a7abf9cb36630d874001cbdb995391a1f89",
+      "sha256": "c1ca6f2f40f02c11043c66882afcaba7ed53939a983815c0ef9604315f6049c7",
+      "completion": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          29
+        ]
+      ],
+      "age": {
+        "n": 31,
+        "p50": 0,
+        "p95": 1,
+        "p99": 1
+      },
+      "maxAge": 1,
+      "windLag": 0
+    },
+    "candidate": {
+      "file": "webgl2-r3-AB-B.json",
+      "api": "webgl2",
+      "name": "reference",
+      "native": true,
+      "regionsSha256": "88e913a49f4d92615ee9d9a4d32774b68d4bba5008054b6dfd61a74c184b0aa8",
+      "sha256": "ef10e48e510e61bcef09c512ed980f3ba8ffc50294ac798188e09cdfdc7b5dee",
+      "completion": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          29
+        ]
+      ],
+      "age": {
+        "n": 31,
+        "p50": 0,
+        "p95": 1,
+        "p99": 1
+      },
+      "maxAge": 1,
+      "windLag": 0
+    },
+    "summary": {
+      "pass": null,
+      "complete": true,
+      "variable": null,
+      "sameSchedule": true,
+      "maxExtraAge": 0,
+      "still": {
+        "n": 1209600,
+        "mean": 0.06638227513227513,
+        "p99": 1,
+        "max": 62,
+        "first": {
+          "frame": 0,
+          "x": 71,
+          "y": 0,
+          "channel": 2,
+          "error": 1
+        },
+        "peak": {
+          "frame": 6,
+          "x": 52,
+          "y": 170,
+          "channel": 0,
+          "error": 62
+        },
+        "changed": 46009,
+        "aboveOne": 10592,
+        "aboveEight": 978,
+        "above32": 16
+      },
+      "motion": {
+        "n": 4147200,
+        "mean": 0.09544029706790123,
+        "p99": 2,
+        "max": 143,
+        "first": {
+          "frame": 7,
+          "x": 36,
+          "y": 0,
+          "channel": 1,
+          "error": 1
+        },
+        "peak": {
+          "frame": 16,
+          "x": 268,
+          "y": 131,
+          "channel": 0,
+          "error": 143
+        },
+        "changed": 242718,
+        "aboveOne": 46362,
+        "aboveEight": 4241,
+        "above32": 303
+      },
+      "all": {
+        "n": 5356800,
+        "mean": 0.06980846774193548,
+        "p99": 1,
+        "max": 95,
+        "first": {
+          "frame": 0,
+          "x": 71,
+          "y": 0,
+          "channel": 2,
+          "error": 1
+        },
+        "peak": {
+          "frame": 15,
+          "x": 268,
+          "y": 131,
+          "channel": 1,
+          "error": 95
+        },
+        "changed": 208668,
+        "aboveOne": 49551,
+        "aboveEight": 4760,
+        "above32": 193
+      },
+      "peak": {
+        "frame": 15,
+        "x": 268,
+        "y": 131,
+        "channel": 1,
+        "error": 95
+      }
+    },
+    "fixed": [
+      {
+        "id": "113,148",
+        "center": [
+          113,
+          148
+        ]
+      },
+      {
+        "id": "263,140",
+        "center": [
+          263,
+          140
+        ]
+      }
+    ],
+    "absent": [
+      "wheel"
+    ],
+    "missing": [],
+    "groups": {
+      "113,148": {
+        "all": {
+          "n": 837,
+          "mean": 0.06929510155316607,
+          "p99": 1,
+          "max": 5,
+          "first": {
+            "frame": 7,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 22,
+            "x": 113,
+            "y": 147,
+            "channel": 1,
+            "error": 5
+          },
+          "changed": 41,
+          "aboveOne": 8,
+          "aboveEight": 0,
+          "above32": 0
+        },
+        "still": {
+          "n": 189,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "first": null,
+          "peak": {
+            "frame": 0,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 0
+          },
+          "changed": 0,
+          "aboveOne": 0,
+          "aboveEight": 0,
+          "above32": 0
+        },
+        "motion": {
+          "n": 648,
+          "mean": 0.17901234567901234,
+          "p99": 4,
+          "max": 5,
+          "first": {
+            "frame": 7,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 22,
+            "x": 113,
+            "y": 147,
+            "channel": 0,
+            "error": 5
+          },
+          "changed": 78,
+          "aboveOne": 17,
+          "aboveEight": 0,
+          "above32": 0
+        }
+      },
+      "263,140": {
+        "all": {
+          "n": 837,
+          "mean": 0.16367980884109917,
+          "p99": 2,
+          "max": 4,
+          "first": {
+            "frame": 0,
+            "x": 262,
+            "y": 140,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 27,
+            "x": 264,
+            "y": 140,
+            "channel": 0,
+            "error": 4
+          },
+          "changed": 119,
+          "aboveOne": 13,
+          "aboveEight": 0,
+          "above32": 0
+        },
+        "still": {
+          "n": 189,
+          "mean": 0.164021164021164,
+          "p99": 1,
+          "max": 1,
+          "first": {
+            "frame": 0,
+            "x": 262,
+            "y": 140,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 0,
+            "x": 262,
+            "y": 140,
+            "channel": 0,
+            "error": 1
+          },
+          "changed": 31,
+          "aboveOne": 0,
+          "aboveEight": 0,
+          "above32": 0
+        },
+        "motion": {
+          "n": 648,
+          "mean": 0.2638888888888889,
+          "p99": 3,
+          "max": 4,
+          "first": {
+            "frame": 7,
+            "x": 262,
+            "y": 140,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 27,
+            "x": 264,
+            "y": 140,
+            "channel": 1,
+            "error": 4
+          },
+          "changed": 136,
+          "aboveOne": 23,
+          "aboveEight": 0,
+          "above32": 0
+        }
+      },
+      "shore": {
+        "all": {
+          "n": 610914,
+          "mean": 0.15035504178984277,
+          "p99": 3,
+          "max": 61,
+          "first": {
+            "frame": 0,
+            "x": 185,
+            "y": 132,
+            "channel": 2,
+            "error": 1
+          },
+          "peak": {
+            "frame": 26,
+            "x": 51,
+            "y": 169,
+            "channel": 0,
+            "error": 61
+          },
+          "changed": 48092,
+          "aboveOne": 12644,
+          "aboveEight": 1317,
+          "above32": 52
+        },
+        "still": {
+          "n": 135555,
+          "mean": 0.13022758289992992,
+          "p99": 2,
+          "max": 41,
+          "first": {
+            "frame": 0,
+            "x": 185,
+            "y": 132,
+            "channel": 2,
+            "error": 1
+          },
+          "peak": {
+            "frame": 6,
+            "x": 51,
+            "y": 157,
+            "channel": 0,
+            "error": 41
+          },
+          "changed": 9810,
+          "aboveOne": 2262,
+          "aboveEight": 227,
+          "above32": 7
+        },
+        "motion": {
+          "n": 475359,
+          "mean": 0.24983223206040067,
+          "p99": 4,
+          "max": 61,
+          "first": {
+            "frame": 7,
+            "x": 173,
+            "y": 132,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 26,
+            "x": 51,
+            "y": 169,
+            "channel": 0,
+            "error": 61
+          },
+          "changed": 61741,
+          "aboveOne": 16370,
+          "aboveEight": 1746,
+          "above32": 74
+        }
+      },
+      "rock": {
+        "all": {
+          "n": 1137855,
+          "mean": 0.13380527395845693,
+          "p99": 3,
+          "max": 81,
+          "first": {
+            "frame": 0,
+            "x": 13,
+            "y": 63,
+            "channel": 2,
+            "error": 1
+          },
+          "peak": {
+            "frame": 18,
+            "x": 93,
+            "y": 125,
+            "channel": 0,
+            "error": 81
+          },
+          "changed": 74976,
+          "aboveOne": 21932,
+          "aboveEight": 2335,
+          "above32": 83
+        },
+        "still": {
+          "n": 255360,
+          "mean": 0.1275297619047619,
+          "p99": 3,
+          "max": 41,
+          "first": {
+            "frame": 0,
+            "x": 13,
+            "y": 63,
+            "channel": 2,
+            "error": 1
+          },
+          "peak": {
+            "frame": 6,
+            "x": 51,
+            "y": 157,
+            "channel": 0,
+            "error": 41
+          },
+          "changed": 15875,
+          "aboveOne": 4589,
+          "aboveEight": 524,
+          "above32": 7
+        },
+        "motion": {
+          "n": 882495,
+          "mean": 0.1964883653731749,
+          "p99": 3,
+          "max": 81,
+          "first": {
+            "frame": 7,
+            "x": 13,
+            "y": 60,
+            "channel": 1,
+            "error": 1
+          },
+          "peak": {
+            "frame": 18,
+            "x": 93,
+            "y": 125,
+            "channel": 0,
+            "error": 81
+          },
+          "changed": 90919,
+          "aboveOne": 23753,
+          "aboveEight": 2474,
+          "above32": 122
+        }
+      },
+      "wheel": {
+        "all": null,
+        "still": null,
+        "motion": null
+      }
+    }
+  },
+  {
+    "order": "BA",
+    "side": "A",
+    "mode": "api",
+    "reference": {
+      "file": "webgpu-r3-BA-A.json",
+      "api": "webgpu",
+      "name": "reference",
+      "native": true,
+      "regionsSha256": "989c92f3cbb546da17fbe696aee794d2705c85fd6c296616773700e556fe07f1",
+      "sha256": "c1ca6f2f40f02c11043c66882afcaba7ed53939a983815c0ef9604315f6049c7",
+      "completion": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          29
+        ]
+      ],
+      "age": {
+        "n": 31,
+        "p50": 0,
+        "p95": 1,
+        "p99": 1
+      },
+      "maxAge": 1,
+      "windLag": 0
+    },
+    "candidate": {
+      "file": "webgl2-r3-BA-A.json",
+      "api": "webgl2",
+      "name": "reference",
+      "native": true,
+      "regionsSha256": "2ad6070ed1e9a00045cd48f413838d3ea778c2695e120a878bcf3b5347c03361",
+      "sha256": "6debf57dd944ccae6f69eb9f1bc19768432d7f22c47209e56a74125d20542e63",
+      "completion": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          29
+        ]
+      ],
+      "age": {
+        "n": 31,
+        "p50": 0,
+        "p95": 1,
+        "p99": 1
+      },
+      "maxAge": 1,
+      "windLag": 0
+    },
+    "summary": {
+      "pass": null,
+      "complete": true,
+      "variable": null,
+      "sameSchedule": true,
+      "maxExtraAge": 0,
+      "still": {
+        "n": 1209600,
+        "mean": 2.995018187830688,
+        "p99": 44,
+        "max": 103,
+        "first": {
+          "frame": 0,
+          "x": 0,
+          "y": 0,
+          "channel": 2,
+          "error": 1
+        },
+        "peak": {
+          "frame": 6,
+          "x": 263,
+          "y": 140,
+          "channel": 0,
+          "error": 103
+        },
+        "changed": 775325,
+        "aboveOne": 145216,
+        "aboveEight": 104540,
+        "above32": 29757
+      },
+      "motion": {
+        "n": 4147200,
+        "mean": 0.7528303433641975,
+        "p99": 11,
+        "max": 143,
+        "first": {
+          "frame": 7,
+          "x": 0,
+          "y": 0,
+          "channel": 0,
+          "error": 1
+        },
+        "peak": {
+          "frame": 16,
+          "x": 268,
+          "y": 131,
+          "channel": 0,
+          "error": 143
+        },
+        "changed": 1580074,
+        "aboveOne": 274090,
+        "aboveEight": 53864,
+        "above32": 7431
+      },
+      "all": {
+        "n": 5356800,
+        "mean": 3.592372125149343,
+        "p99": 53,
+        "max": 103,
+        "first": {
+          "frame": 0,
+          "x": 0,
+          "y": 0,
+          "channel": 2,
+          "error": 1
+        },
+        "peak": {
+          "frame": 6,
+          "x": 263,
+          "y": 140,
+          "channel": 0,
+          "error": 103
+        },
+        "changed": 4440091,
+        "aboveOne": 1159542,
+        "aboveEight": 467871,
+        "above32": 177993
+      },
+      "peak": {
+        "frame": 6,
+        "x": 263,
+        "y": 140,
+        "channel": 0,
+        "error": 103
+      }
+    },
+    "fixed": [
+      {
+        "id": "113,148",
+        "center": [
+          113,
+          148
+        ]
+      },
+      {
+        "id": "263,140",
+        "center": [
+          263,
+          140
+        ]
+      }
+    ],
+    "absent": [
+      "wheel"
+    ],
+    "missing": [],
+    "groups": {
+      "113,148": {
+        "all": {
+          "n": 837,
+          "mean": 7.968936678614098,
+          "p99": 39,
+          "max": 40,
+          "first": {
+            "frame": 0,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 0,
+            "x": 114,
+            "y": 148,
+            "channel": 0,
+            "error": 40
+          },
+          "changed": 733,
+          "aboveOne": 400,
+          "aboveEight": 251,
+          "above32": 24
+        },
+        "still": {
+          "n": 189,
+          "mean": 13.74074074074074,
+          "p99": 40,
+          "max": 40,
+          "first": {
+            "frame": 0,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 0,
+            "x": 114,
+            "y": 148,
+            "channel": 0,
+            "error": 40
+          },
+          "changed": 146,
+          "aboveOne": 84,
+          "aboveEight": 80,
+          "above32": 24
+        },
+        "motion": {
+          "n": 648,
+          "mean": 1.3858024691358024,
+          "p99": 23,
+          "max": 26,
+          "first": {
+            "frame": 7,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 16,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 26
+          },
+          "changed": 349,
+          "aboveOne": 86,
+          "aboveEight": 25,
+          "above32": 0
+        }
+      },
+      "263,140": {
+        "all": {
+          "n": 837,
+          "mean": 43.63799283154122,
+          "p99": 95,
+          "max": 103,
+          "first": {
+            "frame": 0,
+            "x": 262,
+            "y": 139,
+            "channel": 0,
+            "error": 38
+          },
+          "peak": {
+            "frame": 6,
+            "x": 263,
+            "y": 140,
+            "channel": 0,
+            "error": 103
+          },
+          "changed": 804,
+          "aboveOne": 769,
+          "aboveEight": 684,
+          "above32": 537
+        },
+        "still": {
+          "n": 189,
+          "mean": 46.3068783068783,
+          "p99": 95,
+          "max": 103,
+          "first": {
+            "frame": 0,
+            "x": 262,
+            "y": 139,
+            "channel": 0,
+            "error": 38
+          },
+          "peak": {
+            "frame": 6,
+            "x": 263,
+            "y": 140,
+            "channel": 0,
+            "error": 103
+          },
+          "changed": 189,
+          "aboveOne": 189,
+          "aboveEight": 175,
+          "above32": 134
+        },
+        "motion": {
+          "n": 648,
+          "mean": 4.320987654320987,
+          "p99": 36,
+          "max": 41,
+          "first": {
+            "frame": 7,
+            "x": 262,
+            "y": 139,
+            "channel": 0,
+            "error": 5
+          },
+          "peak": {
+            "frame": 28,
+            "x": 262,
+            "y": 140,
+            "channel": 0,
+            "error": 41
+          },
+          "changed": 554,
+          "aboveOne": 404,
+          "aboveEight": 75,
+          "above32": 9
+        }
+      },
+      "shore": {
+        "all": {
+          "n": 610914,
+          "mean": 11.113269625511938,
+          "p99": 60,
+          "max": 103,
+          "first": {
+            "frame": 0,
+            "x": 169,
+            "y": 132,
+            "channel": 0,
+            "error": 55
+          },
+          "peak": {
+            "frame": 6,
+            "x": 263,
+            "y": 140,
+            "channel": 0,
+            "error": 103
+          },
+          "changed": 501150,
+          "aboveOne": 318615,
+          "aboveEight": 220909,
+          "above32": 73233
+        },
+        "still": {
+          "n": 135555,
+          "mean": 10.493482350337501,
+          "p99": 57,
+          "max": 103,
+          "first": {
+            "frame": 0,
+            "x": 169,
+            "y": 132,
+            "channel": 0,
+            "error": 55
+          },
+          "peak": {
+            "frame": 6,
+            "x": 263,
+            "y": 140,
+            "channel": 0,
+            "error": 103
+          },
+          "changed": 103394,
+          "aboveOne": 67737,
+          "aboveEight": 49954,
+          "above32": 13773
+        },
+        "motion": {
+          "n": 475359,
+          "mean": 2.5617712087075244,
+          "p99": 37,
+          "max": 80,
+          "first": {
+            "frame": 7,
+            "x": 169,
+            "y": 132,
+            "channel": 0,
+            "error": 5
+          },
+          "peak": {
+            "frame": 21,
+            "x": 257,
+            "y": 148,
+            "channel": 0,
+            "error": 80
+          },
+          "changed": 289820,
+          "aboveOne": 135089,
+          "aboveEight": 33118,
+          "above32": 5946
+        }
+      },
+      "rock": {
+        "all": {
+          "n": 1137855,
+          "mean": 6.199244191922521,
+          "p99": 54,
+          "max": 99,
+          "first": {
+            "frame": 0,
+            "x": 12,
+            "y": 60,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 6,
+            "x": 254,
+            "y": 148,
+            "channel": 0,
+            "error": 99
+          },
+          "changed": 920634,
+          "aboveOne": 381258,
+          "aboveEight": 219523,
+          "above32": 68272
+        },
+        "still": {
+          "n": 255360,
+          "mean": 5.711336936090226,
+          "p99": 47,
+          "max": 99,
+          "first": {
+            "frame": 0,
+            "x": 12,
+            "y": 60,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 6,
+            "x": 254,
+            "y": 148,
+            "channel": 0,
+            "error": 99
+          },
+          "changed": 172950,
+          "aboveOne": 71036,
+          "aboveEight": 49894,
+          "above32": 12903
+        },
+        "motion": {
+          "n": 882495,
+          "mean": 1.604498609057275,
+          "p99": 27,
+          "max": 81,
+          "first": {
+            "frame": 7,
+            "x": 12,
+            "y": 60,
+            "channel": 2,
+            "error": 1
+          },
+          "peak": {
+            "frame": 18,
+            "x": 93,
+            "y": 125,
+            "channel": 0,
+            "error": 81
+          },
+          "changed": 431389,
+          "aboveOne": 146149,
+          "aboveEight": 35130,
+          "above32": 6235
+        }
+      },
+      "wheel": {
+        "all": null,
+        "still": null,
+        "motion": null
+      }
+    }
+  },
+  {
+    "order": "BA",
+    "side": "B",
+    "mode": "api",
+    "reference": {
+      "file": "webgpu-r3-BA-B.json",
+      "api": "webgpu",
+      "name": "reference",
+      "native": true,
+      "regionsSha256": "04c69edcb76776c6c656d97c9f72eed0984777f05d01c6e5c06860b1c44e16b9",
+      "sha256": "c1ca6f2f40f02c11043c66882afcaba7ed53939a983815c0ef9604315f6049c7",
+      "completion": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          29
+        ]
+      ],
+      "age": {
+        "n": 31,
+        "p50": 0,
+        "p95": 1,
+        "p99": 1
+      },
+      "maxAge": 1,
+      "windLag": 0
+    },
+    "candidate": {
+      "file": "webgl2-r3-BA-B.json",
+      "api": "webgl2",
+      "name": "reference",
+      "native": true,
+      "regionsSha256": "ce4c5239cf5058398c54bed860574af68494e2aad30499bda20ef25c3d7f3588",
+      "sha256": "ef10e48e510e61bcef09c512ed980f3ba8ffc50294ac798188e09cdfdc7b5dee",
+      "completion": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          29
+        ]
+      ],
+      "age": {
+        "n": 31,
+        "p50": 0,
+        "p95": 1,
+        "p99": 1
+      },
+      "maxAge": 1,
+      "windLag": 0
+    },
+    "summary": {
+      "pass": null,
+      "complete": true,
+      "variable": null,
+      "sameSchedule": true,
+      "maxExtraAge": 0,
+      "still": {
+        "n": 1209600,
+        "mean": 0.06638227513227513,
+        "p99": 1,
+        "max": 62,
+        "first": {
+          "frame": 0,
+          "x": 71,
+          "y": 0,
+          "channel": 2,
+          "error": 1
+        },
+        "peak": {
+          "frame": 6,
+          "x": 52,
+          "y": 170,
+          "channel": 0,
+          "error": 62
+        },
+        "changed": 46009,
+        "aboveOne": 10592,
+        "aboveEight": 978,
+        "above32": 16
+      },
+      "motion": {
+        "n": 4147200,
+        "mean": 0.09544029706790123,
+        "p99": 2,
+        "max": 143,
+        "first": {
+          "frame": 7,
+          "x": 36,
+          "y": 0,
+          "channel": 1,
+          "error": 1
+        },
+        "peak": {
+          "frame": 16,
+          "x": 268,
+          "y": 131,
+          "channel": 0,
+          "error": 143
+        },
+        "changed": 242718,
+        "aboveOne": 46362,
+        "aboveEight": 4241,
+        "above32": 303
+      },
+      "all": {
+        "n": 5356800,
+        "mean": 0.06980846774193548,
+        "p99": 1,
+        "max": 95,
+        "first": {
+          "frame": 0,
+          "x": 71,
+          "y": 0,
+          "channel": 2,
+          "error": 1
+        },
+        "peak": {
+          "frame": 15,
+          "x": 268,
+          "y": 131,
+          "channel": 1,
+          "error": 95
+        },
+        "changed": 208668,
+        "aboveOne": 49551,
+        "aboveEight": 4760,
+        "above32": 193
+      },
+      "peak": {
+        "frame": 15,
+        "x": 268,
+        "y": 131,
+        "channel": 1,
+        "error": 95
+      }
+    },
+    "fixed": [
+      {
+        "id": "113,148",
+        "center": [
+          113,
+          148
+        ]
+      },
+      {
+        "id": "263,140",
+        "center": [
+          263,
+          140
+        ]
+      }
+    ],
+    "absent": [
+      "wheel"
+    ],
+    "missing": [],
+    "groups": {
+      "113,148": {
+        "all": {
+          "n": 837,
+          "mean": 0.06929510155316607,
+          "p99": 1,
+          "max": 5,
+          "first": {
+            "frame": 7,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 22,
+            "x": 113,
+            "y": 147,
+            "channel": 1,
+            "error": 5
+          },
+          "changed": 41,
+          "aboveOne": 8,
+          "aboveEight": 0,
+          "above32": 0
+        },
+        "still": {
+          "n": 189,
+          "mean": 0,
+          "p99": 0,
+          "max": 0,
+          "first": null,
+          "peak": {
+            "frame": 0,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 0
+          },
+          "changed": 0,
+          "aboveOne": 0,
+          "aboveEight": 0,
+          "above32": 0
+        },
+        "motion": {
+          "n": 648,
+          "mean": 0.17901234567901234,
+          "p99": 4,
+          "max": 5,
+          "first": {
+            "frame": 7,
+            "x": 112,
+            "y": 147,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 22,
+            "x": 113,
+            "y": 147,
+            "channel": 0,
+            "error": 5
+          },
+          "changed": 78,
+          "aboveOne": 17,
+          "aboveEight": 0,
+          "above32": 0
+        }
+      },
+      "263,140": {
+        "all": {
+          "n": 837,
+          "mean": 0.16367980884109917,
+          "p99": 2,
+          "max": 4,
+          "first": {
+            "frame": 0,
+            "x": 262,
+            "y": 140,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 27,
+            "x": 264,
+            "y": 140,
+            "channel": 0,
+            "error": 4
+          },
+          "changed": 119,
+          "aboveOne": 13,
+          "aboveEight": 0,
+          "above32": 0
+        },
+        "still": {
+          "n": 189,
+          "mean": 0.164021164021164,
+          "p99": 1,
+          "max": 1,
+          "first": {
+            "frame": 0,
+            "x": 262,
+            "y": 140,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 0,
+            "x": 262,
+            "y": 140,
+            "channel": 0,
+            "error": 1
+          },
+          "changed": 31,
+          "aboveOne": 0,
+          "aboveEight": 0,
+          "above32": 0
+        },
+        "motion": {
+          "n": 648,
+          "mean": 0.2638888888888889,
+          "p99": 3,
+          "max": 4,
+          "first": {
+            "frame": 7,
+            "x": 262,
+            "y": 140,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 27,
+            "x": 264,
+            "y": 140,
+            "channel": 1,
+            "error": 4
+          },
+          "changed": 136,
+          "aboveOne": 23,
+          "aboveEight": 0,
+          "above32": 0
+        }
+      },
+      "shore": {
+        "all": {
+          "n": 610914,
+          "mean": 0.15035504178984277,
+          "p99": 3,
+          "max": 61,
+          "first": {
+            "frame": 0,
+            "x": 185,
+            "y": 132,
+            "channel": 2,
+            "error": 1
+          },
+          "peak": {
+            "frame": 26,
+            "x": 51,
+            "y": 169,
+            "channel": 0,
+            "error": 61
+          },
+          "changed": 48092,
+          "aboveOne": 12644,
+          "aboveEight": 1317,
+          "above32": 52
+        },
+        "still": {
+          "n": 135555,
+          "mean": 0.13022758289992992,
+          "p99": 2,
+          "max": 41,
+          "first": {
+            "frame": 0,
+            "x": 185,
+            "y": 132,
+            "channel": 2,
+            "error": 1
+          },
+          "peak": {
+            "frame": 6,
+            "x": 51,
+            "y": 157,
+            "channel": 0,
+            "error": 41
+          },
+          "changed": 9810,
+          "aboveOne": 2262,
+          "aboveEight": 227,
+          "above32": 7
+        },
+        "motion": {
+          "n": 475359,
+          "mean": 0.24983223206040067,
+          "p99": 4,
+          "max": 61,
+          "first": {
+            "frame": 7,
+            "x": 173,
+            "y": 132,
+            "channel": 0,
+            "error": 1
+          },
+          "peak": {
+            "frame": 26,
+            "x": 51,
+            "y": 169,
+            "channel": 0,
+            "error": 61
+          },
+          "changed": 61741,
+          "aboveOne": 16370,
+          "aboveEight": 1746,
+          "above32": 74
+        }
+      },
+      "rock": {
+        "all": {
+          "n": 1137855,
+          "mean": 0.13380527395845693,
+          "p99": 3,
+          "max": 81,
+          "first": {
+            "frame": 0,
+            "x": 13,
+            "y": 63,
+            "channel": 2,
+            "error": 1
+          },
+          "peak": {
+            "frame": 18,
+            "x": 93,
+            "y": 125,
+            "channel": 0,
+            "error": 81
+          },
+          "changed": 74976,
+          "aboveOne": 21932,
+          "aboveEight": 2335,
+          "above32": 83
+        },
+        "still": {
+          "n": 255360,
+          "mean": 0.1275297619047619,
+          "p99": 3,
+          "max": 41,
+          "first": {
+            "frame": 0,
+            "x": 13,
+            "y": 63,
+            "channel": 2,
+            "error": 1
+          },
+          "peak": {
+            "frame": 6,
+            "x": 51,
+            "y": 157,
+            "channel": 0,
+            "error": 41
+          },
+          "changed": 15875,
+          "aboveOne": 4589,
+          "aboveEight": 524,
+          "above32": 7
+        },
+        "motion": {
+          "n": 882495,
+          "mean": 0.1964883653731749,
+          "p99": 3,
+          "max": 81,
+          "first": {
+            "frame": 7,
+            "x": 13,
+            "y": 60,
+            "channel": 1,
+            "error": 1
+          },
+          "peak": {
+            "frame": 18,
+            "x": 93,
+            "y": 125,
+            "channel": 0,
+            "error": 81
+          },
+          "changed": 90919,
+          "aboveOne": 23753,
+          "aboveEight": 2474,
+          "above32": 122
+        }
+      },
+      "wheel": {
+        "all": null,
+        "still": null,
+        "motion": null
+      }
+    }
+  }
+]

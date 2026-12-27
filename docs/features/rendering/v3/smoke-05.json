@@ -1,0 +1,556 @@
+{
+  "mixed": {
+    "diagnostic": true,
+    "conflict": {
+      "file": "webgl2-cells.json",
+      "started": "2026-12-27T03:16:09.316Z",
+      "run": "d31c8ee2-4cc9-4155-bd4b-04c563932188",
+      "reason": "Error: A GPU test or headless browser is already in use, pid 11139"
+    },
+    "browser": "159.0.8154.113",
+    "visits": [
+      {
+        "file": "webgpu-field.json",
+        "started": "2026-12-27T03:13:51.344Z",
+        "closed": "2026-12-27T03:14:09.503Z",
+        "run": "6df90b9a-0f59-4b58-a5e0-33809c3f80b2",
+        "session": "4dd5d690-9e35-4ce9-85e5-3e091b237f6e",
+        "generation": 1,
+        "submissions": 4,
+        "sha256": "0b6dff060e96993b35ab9bdb80f500e2f61bf4f3cddba09dd7a539e6bcbe90fb",
+        "data": "12c4c9669f1e911844097f30815b29d528d2b500fd071a5f87272096b690f8a3"
+      },
+      {
+        "file": "webgpu-sky.json",
+        "started": "2026-12-27T03:14:09.838Z",
+        "closed": "2026-12-27T03:14:28.195Z",
+        "run": "7acc4c2d-a784-46de-9c93-fadf2ea0feaa",
+        "session": "102cfe8f-361e-4e22-89f9-ae201d06747d",
+        "generation": 1,
+        "submissions": 42,
+        "sha256": "59eae2337a96b58dab33ef61ca87acaf73abf48a265c7b9a0cd6ffb685fcbc85",
+        "data": "ccb39d6006e5705fbac17701aead5eb1cf80b33a788fa1f8365924f434255ef6"
+      },
+      {
+        "file": "webgpu-cells.json",
+        "started": "2026-12-27T03:14:28.439Z",
+        "closed": "2026-12-27T03:14:47.021Z",
+        "run": "abdf4396-92c1-4eb5-8662-08780a815811",
+        "session": "92fce6a2-448f-4729-8f71-68c85ecee919",
+        "generation": 1,
+        "submissions": 4,
+        "sha256": "2e2baa2b99deee0533318380669438655f75e68856ce264d3fd65fcd4e51580e",
+        "data": "dd6bf3bda01bddf1ffa4f078622dbe9ace42ed87a43b359d184cdb967a84302c"
+      },
+      {
+        "file": "webgpu-smoke.json",
+        "started": "2026-12-27T03:14:47.243Z",
+        "closed": "2026-12-27T03:15:09.865Z",
+        "run": "b0469994-bf2a-4e90-8b36-328ae6d75fef",
+        "session": "47de370a-791e-49c5-b4b2-2bb5a4aa0c7e",
+        "generation": 1,
+        "submissions": 5,
+        "sha256": "7f71910c6d113aa598bdc01544c5a938c1a3032620f4d8f6b5a6d3528b210ca8",
+        "history": "99795ac12d1d690f8fdde1f0538f7111adc034820c6737006dfbd24b8626362d",
+        "frames": [
+          {
+            "seq": 0,
+            "submission": 1,
+            "rgba": "0523dd8a2769ea4d47b331699aa3bd4dc8eb3d143ef49abd9cfa075a7e9ac8ed",
+            "rgb": {
+              "changed": 97,
+              "mean": 0.0005844907407407408,
+              "p99": 0,
+              "max": 2,
+              "worst": {
+                "x": 285,
+                "y": 145,
+                "channel": "R",
+                "from": 83,
+                "to": 81
+              }
+            }
+          }
+        ]
+      },
+      {
+        "file": "webgpu-short.json",
+        "started": "2026-12-27T03:15:10.124Z",
+        "closed": "2026-12-27T03:15:31.241Z",
+        "run": "ef61201a-9693-4da5-a67c-89061a956068",
+        "session": "6985c775-4523-4d01-85cd-dc8f4fb86f08",
+        "generation": 1,
+        "submissions": 29,
+        "sha256": "c5b6f15c8c3ef3da20203ce37c87c6d7a3bef48fba16977f236f5183fe5c25aa",
+        "history": "119b7ef534db797c09ff82164c9347e6d746c2ee110acb66c1dfa7940bfd2495",
+        "frames": [
+          {
+            "seq": 0,
+            "submission": 1,
+            "rgba": "18d82218f8ba45f34fd2f69d1f1e46821d6b252e1b28c2d4c652c76841edd932",
+            "rgb": {
+              "changed": 305,
+              "mean": 0.00400462962962963,
+              "p99": 0,
+              "max": 26,
+              "worst": {
+                "x": 285,
+                "y": 74,
+                "channel": "R",
+                "from": 158,
+                "to": 132
+              }
+            }
+          },
+          {
+            "seq": 1,
+            "submission": 3,
+            "rgba": "5e6be60f0dd63cab5fd49dbac9a15481bab8c7be53b3ee16303f4bc8f30b0176",
+            "rgb": {
+              "changed": 70,
+              "mean": 0.00043402777777777775,
+              "p99": 0,
+              "max": 2,
+              "worst": {
+                "x": 285,
+                "y": 145,
+                "channel": "R",
+                "from": 83,
+                "to": 81
+              }
+            }
+          },
+          {
+            "seq": 2,
+            "submission": 5,
+            "rgba": "a3425fd735f8fc6337e2870d1dd9fdb90162caa2c9f425e6c57f8f85328c7445",
+            "rgb": {
+              "changed": 80,
+              "mean": 0.00047453703703703704,
+              "p99": 0,
+              "max": 2,
+              "worst": {
+                "x": 285,
+                "y": 145,
+                "channel": "R",
+                "from": 83,
+                "to": 81
+              }
+            }
+          },
+          {
+            "seq": 3,
+            "submission": 7,
+            "rgba": "04df7f180f4786aa28ad96ed042d7513b8d10cae2fa89ebedede9d17cd95ab0e",
+            "rgb": {
+              "changed": 76,
+              "mean": 0.0004571759259259259,
+              "p99": 0,
+              "max": 2,
+              "worst": {
+                "x": 285,
+                "y": 145,
+                "channel": "R",
+                "from": 83,
+                "to": 81
+              }
+            }
+          },
+          {
+            "seq": 4,
+            "submission": 9,
+            "rgba": "0ab7461643809e1a1925cdc34c74fe0c9c10b6d2ee3901e5dd657b9f2321f7c3",
+            "rgb": {
+              "changed": 77,
+              "mean": 0.00045138888888888887,
+              "p99": 0,
+              "max": 2,
+              "worst": {
+                "x": 285,
+                "y": 146,
+                "channel": "R",
+                "from": 78,
+                "to": 76
+              }
+            }
+          },
+          {
+            "seq": 5,
+            "submission": 11,
+            "rgba": "83c3ee6f4962400e8f154fb93c6c097273f32480e3b0fd6a3c6b0ccfe39749d7",
+            "rgb": {
+              "changed": 90,
+              "mean": 0.0005266203703703703,
+              "p99": 0,
+              "max": 2,
+              "worst": {
+                "x": 285,
+                "y": 146,
+                "channel": "R",
+                "from": 78,
+                "to": 76
+              }
+            }
+          },
+          {
+            "seq": 6,
+            "submission": 13,
+            "rgba": "964074bc090fa0eba49cf79e2e555b60945ca1c4f3324b3d6ccc9d1296fee078",
+            "rgb": {
+              "changed": 76,
+              "mean": 0.00045138888888888887,
+              "p99": 0,
+              "max": 2,
+              "worst": {
+                "x": 285,
+                "y": 145,
+                "channel": "R",
+                "from": 84,
+                "to": 82
+              }
+            }
+          }
+        ]
+      },
+      {
+        "file": "webgl2-field.json",
+        "started": "2026-12-27T03:15:31.380Z",
+        "closed": "2026-12-27T03:15:48.706Z",
+        "run": "57282198-50a3-4b68-8993-7ed17613058f",
+        "session": "4ffbcb72-a57b-4162-9d54-c9b4d81d48be",
+        "generation": 1,
+        "sha256": "023487b42d62f8a758f290404ce6cac597333256c35f9736a79ca886969f8c9b",
+        "data": "12c4c9669f1e911844097f30815b29d528d2b500fd071a5f87272096b690f8a3"
+      },
+      {
+        "file": "webgl2-sky.json",
+        "started": "2026-12-27T03:15:48.988Z",
+        "closed": "2026-12-27T03:16:09.057Z",
+        "run": "04ba75c1-615f-4294-986c-ddc390fa8a11",
+        "session": "3d333a9c-8c49-47d2-b957-37652733bbc2",
+        "generation": 1,
+        "sha256": "a17b2cddf6fc5b4d7e84a97bab7002268d78c0aa882fe1d012a045b606532196",
+        "data": "ccb39d6006e5705fbac17701aead5eb1cf80b33a788fa1f8365924f434255ef6"
+      }
+    ]
+  },
+  "scoped": {
+    "diagnostic": false,
+    "browser": "159.0.8154.113",
+    "visits": [
+      {
+        "file": "webgpu-field.json",
+        "started": "2026-12-27T03:22:14.463Z",
+        "closed": "2026-12-27T03:22:20.924Z",
+        "run": "0e7a6ab8-c3cb-469b-8f2d-eb48f59a77f4",
+        "session": "6d4dd5a0-5a5f-4982-b8fa-49c754f4b3c8",
+        "generation": 1,
+        "submissions": 4,
+        "sha256": "437a79f19d8ed70250a5c0292b15878c4c0eaa69e2357e9168c769ffdb7eedf3",
+        "data": "12c4c9669f1e911844097f30815b29d528d2b500fd071a5f87272096b690f8a3"
+      },
+      {
+        "file": "webgpu-sky.json",
+        "started": "2026-12-27T03:22:21.013Z",
+        "closed": "2026-12-27T03:22:26.299Z",
+        "run": "4dae2766-a9e1-46d4-bbe5-2cb635a5472b",
+        "session": "c8693391-9a83-463b-84de-8a4a29cb0f00",
+        "generation": 1,
+        "submissions": 42,
+        "sha256": "be02de845e4d612388c0700f17295bf6e0fc71283714116d324298697cb16c4e",
+        "data": "ccb39d6006e5705fbac17701aead5eb1cf80b33a788fa1f8365924f434255ef6"
+      },
+      {
+        "file": "webgpu-cells.json",
+        "started": "2026-12-27T03:22:26.404Z",
+        "closed": "2026-12-27T03:22:31.813Z",
+        "run": "e1ff3b18-2da3-45b9-938b-892c12ad8ca0",
+        "session": "4cd90903-3f3e-4fa8-aa89-2027a11a05f1",
+        "generation": 1,
+        "submissions": 4,
+        "sha256": "a48f1e190fa2bcf28174c0f1655fc0bae1753ce50007499a6b5ee740dbfc284f",
+        "data": "dd6bf3bda01bddf1ffa4f078622dbe9ace42ed87a43b359d184cdb967a84302c"
+      },
+      {
+        "file": "webgpu-smoke.json",
+        "started": "2026-12-27T03:22:31.896Z",
+        "closed": "2026-12-27T03:22:41.450Z",
+        "run": "54076698-3fe4-49dd-bcac-e227a1684bb4",
+        "session": "82c93168-1e0f-421a-9cdf-5a83bae13004",
+        "generation": 1,
+        "submissions": 5,
+        "sha256": "a29bfb25c5a6b41f02119d5f39a742a87e2cd5898613ca30095f66855eb9762f",
+        "history": "99795ac12d1d690f8fdde1f0538f7111adc034820c6737006dfbd24b8626362d",
+        "frames": [
+          {
+            "seq": 0,
+            "submission": 1,
+            "rgba": "8f3b0dd4e0b315b9b800c46ceb78288ae5e35f94422781307086a134cb504dae",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          }
+        ]
+      },
+      {
+        "file": "webgpu-short.json",
+        "started": "2026-12-27T03:22:41.540Z",
+        "closed": "2026-12-27T03:22:51.477Z",
+        "run": "f96613bd-1447-4bca-97fc-3a13b1521138",
+        "session": "50ca1085-358d-4bbe-966b-28726f73e1e6",
+        "generation": 1,
+        "submissions": 29,
+        "sha256": "3d22a7592251d52f8ab67f1faf0ba766f43636823edcfef2a13e968ac6161534",
+        "history": "119b7ef534db797c09ff82164c9347e6d746c2ee110acb66c1dfa7940bfd2495",
+        "frames": [
+          {
+            "seq": 0,
+            "submission": 1,
+            "rgba": "8f3b0dd4e0b315b9b800c46ceb78288ae5e35f94422781307086a134cb504dae",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 1,
+            "submission": 3,
+            "rgba": "a0373edd3139bdb071d9c85d820d8efd627ae9fe6a0485ee3c9c858007100676",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 2,
+            "submission": 5,
+            "rgba": "2c371fc9237dfbd3628359bcf955053d1d83ccff425e77131186da28c5c6e432",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 3,
+            "submission": 7,
+            "rgba": "abee382680bde390aafa4a2c92e9847fcbaec4c6e90c4eb01e27820b1d541737",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 4,
+            "submission": 9,
+            "rgba": "c4dc9f8da505f7f5bf523100d0f84d2167ac1b60534d8e299ff353f7b1642d7c",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 5,
+            "submission": 11,
+            "rgba": "476a4cae4b46aba5ae20fb55f5734de90c5ccb089d5d14a8b07923ad8d6dae7e",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 6,
+            "submission": 13,
+            "rgba": "daecfcaee0e3b0aabf33058293e98bbf38522d3d8273cd723cb7258a81a85ae4",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          }
+        ]
+      },
+      {
+        "file": "webgl2-field.json",
+        "started": "2026-12-27T03:22:51.562Z",
+        "closed": "2026-12-27T03:22:57.050Z",
+        "run": "35a675da-c04d-4062-be83-4e1df36a138b",
+        "session": "becbd22c-556b-490e-89be-7e27685db821",
+        "generation": 1,
+        "sha256": "02918e3a0b69e6c9621906dfb3a2ccb56191d1301e51032d6680de60a2f3620f",
+        "data": "12c4c9669f1e911844097f30815b29d528d2b500fd071a5f87272096b690f8a3"
+      },
+      {
+        "file": "webgl2-sky.json",
+        "started": "2026-12-27T03:22:57.135Z",
+        "closed": "2026-12-27T03:23:02.563Z",
+        "run": "8250f8f7-0764-449b-ae7e-270f28dacad2",
+        "session": "a42ba785-e69c-4b47-bf91-223638a4d619",
+        "generation": 1,
+        "sha256": "0cd34ba574bdb762110ceaca9fa22aa8bc40ea3c75936f9ffc712539f6ad9176",
+        "data": "ccb39d6006e5705fbac17701aead5eb1cf80b33a788fa1f8365924f434255ef6"
+      },
+      {
+        "file": "webgl2-cells.json",
+        "started": "2026-12-27T03:23:02.652Z",
+        "closed": "2026-12-27T03:23:08.089Z",
+        "run": "4c95f330-a4dc-4df2-bf24-708bdaeab53d",
+        "session": "ee084ca9-a5b3-40e0-8436-f1bdf256cbe5",
+        "generation": 1,
+        "sha256": "c348052b402dcef0f872e11582cf5994541401751f2150977ff3c12dc2addea3",
+        "data": "dd6bf3bda01bddf1ffa4f078622dbe9ace42ed87a43b359d184cdb967a84302c"
+      },
+      {
+        "file": "webgl2-smoke.json",
+        "started": "2026-12-27T03:23:08.180Z",
+        "closed": "2026-12-27T03:23:17.644Z",
+        "run": "35e07c1b-b19b-41ea-abe5-6e99c93e400c",
+        "session": "b85f2217-bbe1-44dc-8f52-78730c23da61",
+        "generation": 1,
+        "sha256": "68b07f47f901fd0692cf544d272520cbd98afc49bbedc6466dfe1ab53e39753e",
+        "history": "f1094f3d708e36a3832fa810c6eb7162aa5f2adcf16b6527cf7c866bab430253",
+        "frames": [
+          {
+            "seq": 0,
+            "submission": 1,
+            "missing": "range",
+            "rgba": "ad82217a4c376c783d38e122290a91be060ead4064d7f8eff6cc98678a100b45",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          }
+        ]
+      },
+      {
+        "file": "webgl2-short.json",
+        "started": "2026-12-27T03:23:17.741Z",
+        "closed": "2026-12-27T03:23:27.303Z",
+        "run": "2b782d30-1e1f-4a37-95c2-267bca1f4d4d",
+        "session": "50912e20-5036-4ee2-b41a-aeefde6b20e2",
+        "generation": 1,
+        "sha256": "32d8a6c10b928d6af4f611f4d7a176d132cc36254e0b0c6559e5a6f08fdc3618",
+        "history": "3f972631e2bc7504677ab8c48fb960a6806ea768e790d559155e14cb2a6e7e07",
+        "frames": [
+          {
+            "seq": 0,
+            "submission": 1,
+            "missing": "range",
+            "rgba": "ad82217a4c376c783d38e122290a91be060ead4064d7f8eff6cc98678a100b45",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 1,
+            "submission": 3,
+            "missing": "range",
+            "rgba": "4d39dca93c9be68329c71b3f6ec5ce4f5b3610abd382eb58403a6c0dd0077255",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 2,
+            "submission": 5,
+            "missing": "range",
+            "rgba": "7033411de8c87e56e94592085bf94936fcc244ff11929c86d09b5d32623fb4a5",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 3,
+            "submission": 7,
+            "missing": "range",
+            "rgba": "1f6d14b586a316895c13f43257fff7458f7141fd2db04c8d4e85bd9c69faea2d",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 4,
+            "submission": 9,
+            "missing": "range",
+            "rgba": "b7568d81b2cab3e979cdd9c60b11b0b511a792e6f91b814448c9c0a97ac655f5",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 5,
+            "submission": 11,
+            "missing": "range",
+            "rgba": "57706f1035fa688fa274a904ab49ba9f0f77be5a51c1866b754bce9241105fba",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          },
+          {
+            "seq": 6,
+            "submission": 13,
+            "missing": "range",
+            "rgba": "7425ff4e213644b52d0ebbc6a86a98e213c08d5ece2e3b0738626b06f89d16ec",
+            "rgb": {
+              "changed": 0,
+              "mean": 0,
+              "p99": 0,
+              "max": 0,
+              "worst": null
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

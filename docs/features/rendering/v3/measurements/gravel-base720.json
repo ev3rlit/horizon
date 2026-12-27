@@ -1,0 +1,3276 @@
+{
+  "name": "base720",
+  "vectorTolerance": 0.00001,
+  "count": 558,
+  "sessions": 168,
+  "first": {
+    "difference.300.turn[0].y": 146,
+    "difference.300.turn[0].z": 79,
+    "difference.300.nearest.x": 20,
+    "difference.300.turn[2].x": 30,
+    "difference.300.width": 12,
+    "difference.300.nearest.y": 3,
+    "difference.300.next.z": 7,
+    "difference.300.place.x": 64,
+    "difference.300.turn[0].x": 10,
+    "difference.300.nearest.z": 4,
+    "difference.300.nearest.w": 8,
+    "difference.300.next.x": 2,
+    "unavailable.300.place.x": 172,
+    "difference.300.next.y": 1
+  },
+  "firstBetweenApis": {
+    "300.turn[0].y": 146,
+    "300.turn[0].z": 79,
+    "300.nearest.z": 11,
+    "300.turn[2].x": 30,
+    "300.width": 12,
+    "300.nearest.y": 3,
+    "300.nearest.x": 9,
+    "300.next.z": 16,
+    "300.place.x": 64,
+    "300.turn[0].x": 10,
+    "300.next.y": 6,
+    "noGround": 172
+  },
+  "unmatched": {
+    "310.place.x": 164,
+    "310.place.y": 164,
+    "310.place.z": 164,
+    "310.cell.x": 164,
+    "310.cell.y": 164,
+    "310.cell.z": 164,
+    "310.size.x": 164,
+    "310.size.y": 164,
+    "310.size.z": 164,
+    "310.width": 164,
+    "310.seed": 164,
+    "310.turn[0].x": 164,
+    "310.turn[0].y": 164,
+    "310.turn[0].z": 164,
+    "310.turn[1].x": 164,
+    "310.turn[1].y": 164,
+    "310.turn[1].z": 164,
+    "310.turn[2].x": 164,
+    "310.turn[2].y": 164,
+    "310.turn[2].z": 164,
+    "310.shown": 164,
+    "310.id.x": 164,
+    "310.id.y": 164,
+    "310.id.z": 164,
+    "310.nearest.x": 164,
+    "310.nearest.y": 164,
+    "310.nearest.z": 164,
+    "310.nearest.w": 164,
+    "310.next.x": 164,
+    "310.next.y": 164,
+    "310.next.z": 164,
+    "310.next.w": 164,
+    "310.edge": 164,
+    "310.gradient.x": 164,
+    "310.gradient.y": 164,
+    "310.gradient.z": 164
+  },
+  "across": {
+    "300.place.x": {
+      "n": 386,
+      "different": 64,
+      "max": 0.000030517578125
+    },
+    "300.place.y": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.place.z": {
+      "n": 386,
+      "different": 62,
+      "max": 0.000030517578125
+    },
+    "300.cell.x": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.cell.y": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.cell.z": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.size.x": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.size.y": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.size.z": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.width": {
+      "n": 386,
+      "different": 76,
+      "max": 0.00033471453934907913
+    },
+    "300.seed": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.turn[0].x": {
+      "n": 386,
+      "different": 85,
+      "max": 0.007211029529571533
+    },
+    "300.turn[0].y": {
+      "n": 386,
+      "different": 223,
+      "max": 0.0066916123032569885
+    },
+    "300.turn[0].z": {
+      "n": 386,
+      "different": 250,
+      "max": 0.007857725024223328
+    },
+    "300.turn[1].x": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.turn[1].y": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.turn[1].z": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.turn[2].x": {
+      "n": 386,
+      "different": 206,
+      "max": 0.007211059331893921
+    },
+    "300.turn[2].y": {
+      "n": 386,
+      "different": 223,
+      "max": 0.0066916123032569885
+    },
+    "300.turn[2].z": {
+      "n": 386,
+      "different": 86,
+      "max": 0.007857739925384521
+    },
+    "300.shown": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.id.x": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.id.y": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.id.z": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.second.x": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.second.y": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.second.z": {
+      "n": 386,
+      "different": 0,
+      "max": 0
+    },
+    "300.nearest.x": {
+      "n": 386,
+      "different": 143,
+      "max": 0.00046539306640625
+    },
+    "300.nearest.y": {
+      "n": 386,
+      "different": 40,
+      "max": 5.960464477539063e-8
+    },
+    "300.nearest.z": {
+      "n": 386,
+      "different": 147,
+      "max": 0.00046539306640625
+    },
+    "300.nearest.w": {
+      "n": 386,
+      "different": 97,
+      "max": 0.0003018677234649658
+    },
+    "300.next.x": {
+      "n": 386,
+      "different": 130,
+      "max": 0.00046539306640625
+    },
+    "300.next.y": {
+      "n": 386,
+      "different": 72,
+      "max": 5.960464477539063e-8
+    },
+    "300.next.z": {
+      "n": 386,
+      "different": 386,
+      "max": 1024.915268778801
+    },
+    "300.next.w": {
+      "n": 386,
+      "different": 93,
+      "max": 0.0005213022232055664
+    },
+    "300.edge": {
+      "n": 386,
+      "different": 118,
+      "max": 0.0002745091915130615
+    },
+    "300.gradient.x": {
+      "n": 386,
+      "different": 386,
+      "max": 5145.547980308533
+    },
+    "300.gradient.y": {
+      "n": 386,
+      "different": 386,
+      "max": 6313.820905208588
+    },
+    "300.gradient.z": {
+      "n": 386,
+      "different": 386,
+      "max": 16578.824629068375
+    },
+    "moss": {
+      "n": 386,
+      "different": 125,
+      "max": 1.1920928955078125e-7
+    },
+    "wetness": {
+      "n": 386,
+      "different": 190,
+      "max": 0.5
+    },
+    "albedo.x": {
+      "n": 386,
+      "different": 329,
+      "max": 0.23317620158195496
+    },
+    "albedo.y": {
+      "n": 386,
+      "different": 328,
+      "max": 0.12283271551132202
+    },
+    "albedo.z": {
+      "n": 386,
+      "different": 331,
+      "max": 0.06329582259058952
+    },
+    "light.r": {
+      "n": 558,
+      "different": 511,
+      "max": 6506
+    },
+    "light.g": {
+      "n": 558,
+      "different": 512,
+      "max": 3772.5
+    },
+    "light.b": {
+      "n": 558,
+      "different": 519,
+      "max": 2095
+    },
+    "rgb.r": {
+      "n": 558,
+      "different": 547,
+      "max": 0.45098040997982025
+    },
+    "rgb.g": {
+      "n": 558,
+      "different": 551,
+      "max": 0.38823531568050385
+    },
+    "rgb.b": {
+      "n": 558,
+      "different": 557,
+      "max": 0.32549019157886505
+    },
+    "310.place.x": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.place.y": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.place.z": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.cell.x": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.cell.y": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.cell.z": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.size.x": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.size.y": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.size.z": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.width": {
+      "n": 222,
+      "different": 36,
+      "max": 0.0003296537324786186
+    },
+    "310.seed": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.turn[0].x": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.turn[0].y": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.turn[0].z": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.turn[1].x": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.turn[1].y": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.turn[1].z": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.turn[2].x": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.turn[2].y": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.turn[2].z": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.shown": {
+      "n": 222,
+      "different": 157,
+      "max": 0.0382668673992157
+    },
+    "310.id.x": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.id.y": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.id.z": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.second.x": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.second.y": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.second.z": {
+      "n": 222,
+      "different": 0,
+      "max": 0
+    },
+    "310.nearest.x": {
+      "n": 222,
+      "different": 46,
+      "max": 2.9802322387695312e-8
+    },
+    "310.nearest.y": {
+      "n": 222,
+      "different": 75,
+      "max": 5.960464477539063e-8
+    },
+    "310.nearest.z": {
+      "n": 222,
+      "different": 60,
+      "max": 5.960464477539063e-8
+    },
+    "310.nearest.w": {
+      "n": 222,
+      "different": 54,
+      "max": 1.1920928955078125e-7
+    },
+    "310.next.x": {
+      "n": 222,
+      "different": 32,
+      "max": 5.960464477539063e-8
+    },
+    "310.next.y": {
+      "n": 222,
+      "different": 41,
+      "max": 2.9802322387695312e-8
+    },
+    "310.next.z": {
+      "n": 222,
+      "different": 222,
+      "max": 1024.8444845080376
+    },
+    "310.next.w": {
+      "n": 222,
+      "different": 222,
+      "max": 1023.6044419407845
+    },
+    "310.edge": {
+      "n": 222,
+      "different": 222,
+      "max": 218.10304982960224
+    },
+    "310.gradient.x": {
+      "n": 222,
+      "different": 222,
+      "max": 10.143709659576416
+    },
+    "310.gradient.y": {
+      "n": 222,
+      "different": 222,
+      "max": 9.741501808166504
+    },
+    "310.gradient.z": {
+      "n": 222,
+      "different": 222,
+      "max": 20.12288999557495
+    }
+  },
+  "devices": [
+    {
+      "api": "webgpu",
+      "raw": [
+        [
+          "control",
+          "65f95d4ee5cd28af9ed4aa0a5471501ee6bf006df12ddcbf78807e36bf6bbaff"
+        ],
+        [
+          "300.place.x",
+          "a0b7100a09b695fc83ef14f9c5438572597cbd30b3fad727f9e41a5737de8cd3"
+        ],
+        [
+          "300.place.y",
+          "2c2c9b052e5237c1070c8d92d15e64ec5e3c8d70318ade0e14f400401f221387"
+        ],
+        [
+          "300.place.z",
+          "a0ab86c2901bcb18ca30fe17fcf02da9f8034f58e3b9327c4eff35b33b451fde"
+        ],
+        [
+          "300.cell.x",
+          "430f91c145c8f56f3704fb115c4f6be72104386f8f2ea7c3c79a8e332e5860a6"
+        ],
+        [
+          "300.cell.y",
+          "ee2fb2ef7572bd202a2862a6d163d43622956ed5b0ba2216667962835346880e"
+        ],
+        [
+          "300.cell.z",
+          "d8349020d832f7033fd397df18e785b5fc9839b1c25f85e808dfe16b056cea9b"
+        ],
+        [
+          "300.size.x",
+          "07235e28383793a67e7e0da642778d05c865b53e14b7eb212490125b08ee3d52"
+        ],
+        [
+          "300.size.y",
+          "a821d48d8af2009278d3334997f07d3b482b909848fde5b3a0025f4f56f7b596"
+        ],
+        [
+          "300.size.z",
+          "376457207acb1c386663b3c650bd743d2044b66c5546ea855de3a21ff173292d"
+        ],
+        [
+          "300.width",
+          "765cb09860d1b0cd9c35c6b31debe3f8fd3784afe5eb7977ed6a5a53cdc52c61"
+        ],
+        [
+          "300.seed",
+          "a0df0090d44c0ca00058dd17d59553a2dfb265410f03c254030833f7897abb72"
+        ],
+        [
+          "300.turn[0].x",
+          "43da840fdaec5585f687719a60c72a0cda9d59d6082883bcaa862f144e40d36f"
+        ],
+        [
+          "300.turn[0].y",
+          "e9c7f2b3ad4df217ebb3e0100aef7fd92600a2b95d487cedd9f5141441879c09"
+        ],
+        [
+          "300.turn[0].z",
+          "eee4f3a4bceed4655a5672a809ed3cbad43a240ed13502d696ca4e1245fa8cd6"
+        ],
+        [
+          "300.turn[1].x",
+          "3f07c832b92d39901154aad40b1722daafed73fda3b3c69212e5d4e2f9f6a3d7"
+        ],
+        [
+          "300.turn[1].y",
+          "5521dce7c0f52faf86c43ba1dcc9a764bcedefbad3556290c021fcb0a3bf34f7"
+        ],
+        [
+          "300.turn[1].z",
+          "78292556b77fd0f5f5851cd1e93945288dce917430b2110ca04bbb18ad791c73"
+        ],
+        [
+          "300.turn[2].x",
+          "f9976d5a8dda1c10effd9de83a195dc2d76600b83bbad594dda1c244339e1909"
+        ],
+        [
+          "300.turn[2].y",
+          "a3aa47c69f2b84a06f4dc3eb9d0b8af904cba10d2b34cf0b9a41000b89ddb62e"
+        ],
+        [
+          "300.turn[2].z",
+          "815331ddc536671077e5fe44e63c9ffe9a5dd1b1a1372dd7288f392c127c50c0"
+        ],
+        [
+          "300.shown",
+          "af4526050e81d265228466a4479cff2dde798af94b3a21da711a87bf6aeb756f"
+        ],
+        [
+          "300.id.x",
+          "023653066c9b80ce57a2381423054af2a9891cb9f182a3d55108efd696f97d98"
+        ],
+        [
+          "300.id.y",
+          "f0d877d99b97e1f9dcb851f0ac63291b8f5dd1eaf38fff0e32ee46cd2c2e0a5d"
+        ],
+        [
+          "300.id.z",
+          "253028a2331baf46b2729b08c7cddccd2ae1aed1ab35215d944ad50e22adf174"
+        ],
+        [
+          "300.second.x",
+          "585687e22168953a4e1734f6b7799d0897f5e7633501618a02572b34dea0743a"
+        ],
+        [
+          "300.second.y",
+          "b8f55ea9ca627362a16b0b5ebee19df4fcebf653de3117f48e278c2cf3d7eaee"
+        ],
+        [
+          "300.second.z",
+          "be672be615cfb59afefa4bc58b2fa1d6ac8372ca70ac4bddc24ab9d6af3b7b38"
+        ],
+        [
+          "300.nearest.x",
+          "55f7dd4525f2ac8b56b4977d1a2164a9210cf8ec4eb9a06a8877ba7a6ebc1014"
+        ],
+        [
+          "300.nearest.y",
+          "970da35b17ee4f9d6b883ccddc42de869b034ce2d36ca527a55ab86935822c6e"
+        ],
+        [
+          "300.nearest.z",
+          "b89acacf162396dc58d7c6f905e03f366008a9fdc1e531434a840c9b31f5ce19"
+        ],
+        [
+          "300.nearest.w",
+          "350683ebcb14279f1e3698fc04198bfa99c2be803768c6ba74ee2f56baef77b3"
+        ],
+        [
+          "300.next.x",
+          "cbf990fb173d5aa844b169ffd857e36adfe585b12327df2f2adbb556853a5ccd"
+        ],
+        [
+          "300.next.y",
+          "089eea484f2ac1760ddc59468d9c473afcdea95fe91163d70a77f06f7242ce3f"
+        ],
+        [
+          "300.next.z",
+          "a4f1264b94718df39fb854f3f238d5e9ebcb03175df223d5eb309130bc1b2505"
+        ],
+        [
+          "300.next.w",
+          "9b123b05acb4517f2185a15deab6bb0f79c9899b5996b8a7de38d747fb108745"
+        ],
+        [
+          "300.edge",
+          "164d445cd2da468c1aec0c95146a6bfb6f69dfcd733ea742ad19bfca74aae44c"
+        ],
+        [
+          "300.gradient.x",
+          "27d97fab314d24cfd3c1bae703208b64a9081d3699811aeef6096dbc6277a253"
+        ],
+        [
+          "300.gradient.y",
+          "579bd45ef6f1004f1614ec3bfacecf9f179279bf3bf181af80b8d0bf0a720454"
+        ],
+        [
+          "300.gradient.z",
+          "6a7fcc2f56a6e1d21c8d372a079588b79bba4470afbed8812796fd439c6fe572"
+        ],
+        [
+          "310.place.x",
+          "178123d821c00a4f1122f02baa78486d24b5ff407ac26a48b8493838e68e1b92"
+        ],
+        [
+          "310.place.y",
+          "067ab228bb0c7509e15842d4b68adb55fe690e86fe90e0561cd288ad8f29f358"
+        ],
+        [
+          "310.place.z",
+          "de365e4124a9864fd0f22de70792eac2bf3a65009ce903181be35e283dea4480"
+        ],
+        [
+          "310.cell.x",
+          "46983cdf315f7dfae3b7bcd0b37e489cc2a86c3a2b3003f1415fd46c04212888"
+        ],
+        [
+          "310.cell.y",
+          "5a4571088ddae26fd2641d2a88440289a29fa432841c27e4637de0aa576e1fe5"
+        ],
+        [
+          "310.cell.z",
+          "562cea33acee20f9dd7a3dc7585fa606549a46cfeccd1fd8524956c80ba59e19"
+        ],
+        [
+          "310.size.x",
+          "0c81be61b43163ea97fec40dda5f53c7aca4ece4378f01eab0cb0827588c9cd5"
+        ],
+        [
+          "310.size.y",
+          "5aeea692815ed995e3f5b9ca155fdc7ab933836ae4399f2aac396210e44aecf7"
+        ],
+        [
+          "310.size.z",
+          "864bc6cc9fc484a1ba36053625be93f8cb22a339c25192af957e7d52df074a55"
+        ],
+        [
+          "310.width",
+          "9da2de7f0743645eaaacf81e7bd3592cb6ea75506816342571f2bea3b2b72d4b"
+        ],
+        [
+          "310.seed",
+          "6a0b995716d36a7cee593f7e91b23f841ef7f9fd19dbc110236ee5a28f0c65a7"
+        ],
+        [
+          "310.turn[0].x",
+          "ca77879d8d404a0f76e892801ca140a952886ba39e2c6a218164f79d62d865bc"
+        ],
+        [
+          "310.turn[0].y",
+          "dbf9db351582f51f6140e78e365740ee3163269ba7549bce31529924f95317cd"
+        ],
+        [
+          "310.turn[0].z",
+          "c5b6a3b03c9b0a5a3084d31a42deb0d457b813e704b0961de91adfa4a0f4939d"
+        ],
+        [
+          "310.turn[1].x",
+          "317c9191c3e65ff979596a465e73d8325126a1728b88bdeaf5d9b588b6a00a23"
+        ],
+        [
+          "310.turn[1].y",
+          "eb316f650d7feeff2ee048bc1e4d30e62d4488694472e178504f54ccc9a6a619"
+        ],
+        [
+          "310.turn[1].z",
+          "2995f65c4dc811711bc6672ee6fd3b6cab7ac82b78ada69dfcac6c78d9402192"
+        ],
+        [
+          "310.turn[2].x",
+          "33720f677bbbff8f7c055dc24ba5684d804415e6d67f6a7bf87421f803997140"
+        ],
+        [
+          "310.turn[2].y",
+          "abe606e89729ca9133144731278c41348643082f6258bb5e3245816fa0a6ebc1"
+        ],
+        [
+          "310.turn[2].z",
+          "8e35dbaf4b8d6c1dac12e26046d4417bf5376ede6d1bd1a6581ed296660ce402"
+        ],
+        [
+          "310.shown",
+          "a71c3650bf6ce2b59ce8cb1eef84c630110f734389d9d733b977a1d897e3622d"
+        ],
+        [
+          "310.id.x",
+          "f5cc2b10216d0578646bbffaa55994e2483a7175b2c4c5c6071186a4ddd366cd"
+        ],
+        [
+          "310.id.y",
+          "43986c025460aac155942fb1ceed0cbe63bfe66dd691f2155a6ab75efeae7958"
+        ],
+        [
+          "310.id.z",
+          "aadd006eabbbb9571fc20a887e32a45416e5cded141ce058fdc6a49474096fa1"
+        ],
+        [
+          "310.second.x",
+          "abbf14d35e3911f6273599dfcd09b1139e176b26f47e90a9121a3152afe45c3b"
+        ],
+        [
+          "310.second.y",
+          "93ce1fd8f9e904cb52cfacb1b4c0cd2055054abecbcb9d65d01b542955d43a2d"
+        ],
+        [
+          "310.second.z",
+          "d2b905a476e3ce8d143e8ad15d711e432f12e91185ac42e3cb4d85edc29baac3"
+        ],
+        [
+          "310.nearest.x",
+          "d9ee50b09459fc206763452bc33c300d46ec3eaefbacedbea9cc3eee5344a265"
+        ],
+        [
+          "310.nearest.y",
+          "7f925b980277d5be9ad9980af544b144b0fdf14c59d8b937ee1466f98884999f"
+        ],
+        [
+          "310.nearest.z",
+          "cd48f5847ad6381f6d8292de44465c342e62cef8a9bd594d1604176a084a6ee5"
+        ],
+        [
+          "310.nearest.w",
+          "dffe9b48898ecba678ff90657ac7e53b3020c347a0743b6d270f0fdbc7c3d591"
+        ],
+        [
+          "310.next.x",
+          "30e082df367dfc627823352d92f1a9cbca3f84f69cdd6218e7256039393d516c"
+        ],
+        [
+          "310.next.y",
+          "c5ca429bb9485e82b49168f79161c6cbf111fda20a503cc4ea67147941ebb8b5"
+        ],
+        [
+          "310.next.z",
+          "8b5b6f1d4e85e57bc004d0f45a8fb2b83ec8851c4e75ac8511424a4d9984eb78"
+        ],
+        [
+          "310.next.w",
+          "d199000d2743b8421223b1d663c1c2aafe6f93deacdf01b37040891f914a403f"
+        ],
+        [
+          "310.edge",
+          "076f6a70b22442b4ee33bcb52f2ca2416fc80ab336c485ff4d5d3235a7bccb3b"
+        ],
+        [
+          "310.gradient.x",
+          "d15b8325886ec8d8594bbfd5331b7a865647a241cc44916f7042496503d4f71f"
+        ],
+        [
+          "310.gradient.y",
+          "3b637bb4e1bed9116bdacbd5e9b0f9596711aded0adca87b23b42169244e3e25"
+        ],
+        [
+          "310.gradient.z",
+          "2aa9e6772f7e52279f661dc1379b3b65a80066405765cd7aa44363771fec377c"
+        ],
+        [
+          "moss",
+          "61db28ca78aa72237320d134164eccda4703f30ddc3b892ea5128eae1842abf3"
+        ],
+        [
+          "wetness",
+          "62fffc219e9161287bcbd7ec9c99c6a6c992d39fb5ea7a57f6ba439227071555"
+        ],
+        [
+          "albedo.x",
+          "2346ff2d3abd0aa506abf2ee9fa48c152e3fe96f8f9ec829da51ea29cc0552c6"
+        ],
+        [
+          "albedo.y",
+          "3a3dc00f9bff12a593b058e2445f981423a4ce202f7132afb243b9b442c8c39b"
+        ],
+        [
+          "albedo.z",
+          "7a6d76fc61492a330b4aecc1d8e76d639a626b07fb272824d68faee1676960cc"
+        ]
+      ],
+      "original": "14cb3a6f646fbb6bcee9e1bc5ca6f1527ff719fd555b2ebc0fc13469b0fa45d0",
+      "rgbChecked": 1674,
+      "controlMatches": true,
+      "differences": [],
+      "cells": [
+        {
+          "seed": 300,
+          "skipped": 172,
+          "dormant": 0,
+          "active": 386,
+          "partial": 0,
+          "firstPartial": null,
+          "missing": {},
+          "checkedId": 386,
+          "checkedSecond": 386,
+          "wrongId": 0,
+          "wrongSecond": 0,
+          "consistency": [
+            {
+              "field": "nearest",
+              "visible": 386,
+              "aboveTolerance": 0,
+              "maxError": 5.89434960840407e-8,
+              "maxRatio": 1.000000079098654,
+              "peak": 316
+            },
+            {
+              "field": "next",
+              "visible": 386,
+              "aboveTolerance": 0,
+              "maxError": 8.948637608696686e-8,
+              "maxRatio": 1.0000001002199237,
+              "peak": 262
+            }
+          ]
+        },
+        {
+          "seed": 310,
+          "skipped": 336,
+          "dormant": 0,
+          "active": 222,
+          "partial": 0,
+          "firstPartial": null,
+          "missing": {},
+          "checkedId": 222,
+          "checkedSecond": 222,
+          "wrongId": 0,
+          "wrongSecond": 0,
+          "consistency": [
+            {
+              "field": "nearest",
+              "visible": 222,
+              "aboveTolerance": 0,
+              "maxError": 7.748372554683414e-8,
+              "maxRatio": 1.0000000717503437,
+              "peak": 174
+            },
+            {
+              "field": "next",
+              "visible": 222,
+              "aboveTolerance": 0,
+              "maxError": 1.1401558386303634e-7,
+              "maxRatio": 1.0000000701542464,
+              "peak": 139
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "300.id.x": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.id.y": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.id.z": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.second.x": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.second.y": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.second.z": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.nearest.x": {
+          "n": 386,
+          "different": 122,
+          "max": 5.960464477539063e-8
+        },
+        "300.nearest.y": {
+          "n": 386,
+          "different": 45,
+          "max": 5.960464477539063e-8
+        },
+        "300.nearest.z": {
+          "n": 386,
+          "different": 85,
+          "max": 2.9802322387695312e-8
+        },
+        "300.nearest.w": {
+          "n": 386,
+          "different": 161,
+          "max": 8.940696716308594e-8
+        },
+        "300.next.x": {
+          "n": 386,
+          "different": 89,
+          "max": 5.960464477539063e-8
+        },
+        "300.next.y": {
+          "n": 386,
+          "different": 72,
+          "max": 5.960464477539063e-8
+        },
+        "300.next.z": {
+          "n": 386,
+          "different": 76,
+          "max": 2.9802322387695312e-8
+        },
+        "300.next.w": {
+          "n": 386,
+          "different": 134,
+          "max": 1.1920928955078125e-7
+        },
+        "300.shown": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.edge": {
+          "n": 386,
+          "different": 235,
+          "max": 7.450580596923828e-8
+        },
+        "300.gradient.x": {
+          "n": 386,
+          "different": 224,
+          "max": 0.0000019073486328125
+        },
+        "300.gradient.y": {
+          "n": 386,
+          "different": 240,
+          "max": 0.0000019073486328125
+        },
+        "300.gradient.z": {
+          "n": 386,
+          "different": 228,
+          "max": 0.0000019073486328125
+        },
+        "310.id.x": {
+          "n": 222,
+          "different": 0,
+          "max": 0
+        },
+        "310.id.y": {
+          "n": 222,
+          "different": 0,
+          "max": 0
+        },
+        "310.id.z": {
+          "n": 222,
+          "different": 0,
+          "max": 0
+        },
+        "310.second.x": {
+          "n": 222,
+          "different": 0,
+          "max": 0
+        },
+        "310.second.y": {
+          "n": 222,
+          "different": 0,
+          "max": 0
+        },
+        "310.second.z": {
+          "n": 222,
+          "different": 0,
+          "max": 0
+        },
+        "310.nearest.x": {
+          "n": 222,
+          "different": 38,
+          "max": 2.9802322387695312e-8
+        },
+        "310.nearest.y": {
+          "n": 222,
+          "different": 34,
+          "max": 2.9802322387695312e-8
+        },
+        "310.nearest.z": {
+          "n": 222,
+          "different": 56,
+          "max": 5.960464477539063e-8
+        },
+        "310.nearest.w": {
+          "n": 222,
+          "different": 110,
+          "max": 1.1920928955078125e-7
+        },
+        "310.next.x": {
+          "n": 222,
+          "different": 44,
+          "max": 5.960464477539063e-8
+        },
+        "310.next.y": {
+          "n": 222,
+          "different": 62,
+          "max": 5.960464477539063e-8
+        },
+        "310.next.z": {
+          "n": 222,
+          "different": 45,
+          "max": 5.960464477539063e-8
+        },
+        "310.next.w": {
+          "n": 222,
+          "different": 99,
+          "max": 1.1920928955078125e-7
+        },
+        "310.shown": {
+          "n": 222,
+          "different": 176,
+          "max": 2.384185791015625e-7
+        },
+        "310.edge": {
+          "n": 222,
+          "different": 153,
+          "max": 2.9802322387695312e-8
+        },
+        "310.gradient.x": {
+          "n": 222,
+          "different": 191,
+          "max": 0.00000762939453125
+        },
+        "310.gradient.y": {
+          "n": 222,
+          "different": 198,
+          "max": 0.0000095367431640625
+        },
+        "310.gradient.z": {
+          "n": 222,
+          "different": 183,
+          "max": 0.000011444091796875
+        }
+      }
+    },
+    {
+      "api": "webgl2",
+      "raw": [
+        [
+          "control",
+          "3473b3f9f06383e95999fef5a3e36e6e4c9558ea84ae3ef390ab1d5ee59ff13b"
+        ],
+        [
+          "300.place.x",
+          "bd50ba560ae1e1ed1c59e5ff92f8c389673e2360ec463e1f8fd875c6c5c5e95c"
+        ],
+        [
+          "300.place.y",
+          "0a327d3d53e883e71a38cef285b1cbdc4de360966b4f84a068a77df9df332052"
+        ],
+        [
+          "300.place.z",
+          "ff79476881d594fe3b92e7ec7e19d2ce6b7ec63bef3a2e16dda091202c81cb6b"
+        ],
+        [
+          "300.cell.x",
+          "da6683debaf2a4e10d84438236844575309370b67d4bc81845cd266be4544478"
+        ],
+        [
+          "300.cell.y",
+          "269d98ecb6b02ecb019b7782facbfdf16643a604f4631d32621d82f155f2d87d"
+        ],
+        [
+          "300.cell.z",
+          "54bb511d06c5942c6e8ac5d97d9cb70b7680ced40be62c0c3a5f48ff15a763a4"
+        ],
+        [
+          "300.size.x",
+          "b2852f84e8d64dbcc1607f4d43a957965fee0a4d9d869f652b78bc264cadbc27"
+        ],
+        [
+          "300.size.y",
+          "b4971b0c975cc670cd5c18b53c27c16f31813c08baf9ac315f8fde7809931aee"
+        ],
+        [
+          "300.size.z",
+          "d853e34c62f802ea87a03262a7adb17afe27edda6c727f6db39859ec1cc04131"
+        ],
+        [
+          "300.width",
+          "ca9654b66084db7f6c98bde23f7448d50bc3c7bb7872720fde38033b64119fc6"
+        ],
+        [
+          "300.seed",
+          "5c3499523417d599aaaf65b3661bdedf4bf1f8bb511f4f31c5f1753d2bff514f"
+        ],
+        [
+          "300.turn[0].x",
+          "f4ce0b01fe052a6e391fa1d486ff4179b2ebca2ef881c78807766815cd2a2473"
+        ],
+        [
+          "300.turn[0].y",
+          "19d9d280b8256c004916ad9d79a3b0748a29033a459ee287094e08caa1425918"
+        ],
+        [
+          "300.turn[0].z",
+          "832b0af647bd2df07330bbc1cc25c80f77bbbceeec6597b1fd422dbeefe5c577"
+        ],
+        [
+          "300.turn[1].x",
+          "536618349b153fd46b3b71aafb7c135ae404ae135bc661d3fd3c00421ab9fd53"
+        ],
+        [
+          "300.turn[1].y",
+          "3504c18af1b0b33279de0fb7bcec43ddc1921b2035197060e7dd27c5d421a1bb"
+        ],
+        [
+          "300.turn[1].z",
+          "5b5a8b5c33334d759b054899826d9aac21466ff5856cc19e42d440a4ee2a4e05"
+        ],
+        [
+          "300.turn[2].x",
+          "af7695f1ea2fe100822328e6c485318aa96b310bafda6a8edfb1181bc7dd4686"
+        ],
+        [
+          "300.turn[2].y",
+          "08dae4ee17c4f58e69832fc2bd8b5da1a4f0d93bb6970c8e339926e93f3953fb"
+        ],
+        [
+          "300.turn[2].z",
+          "df67c41efa8572d9f15e46532314c5865bf80b4c4ff0ba0067d3916a5b17b338"
+        ],
+        [
+          "300.shown",
+          "ac83034187b343178ff2480e66f76bf4a812cbf22cf0cdc56812f2150bc29240"
+        ],
+        [
+          "300.id.x",
+          "5c5162100ff5fcac3ca978fae8b09ef3d9f151a1c37973c2b0b2ae8a1bc59747"
+        ],
+        [
+          "300.id.y",
+          "0d347d3df3779220629d3f9399aa04589ea6de8cec26942aa0a9933aaa414c43"
+        ],
+        [
+          "300.id.z",
+          "0719537d068b469e9cdf8686f5d52e0ef5348cf361e343bb7a6b5711755e895b"
+        ],
+        [
+          "300.second.x",
+          "0bc605672da5693d35eaaadc7d0ed95b1fcf8eb6adec44b7b5be67444d65da00"
+        ],
+        [
+          "300.second.y",
+          "520b7a1a0bee32fdcf8c35b1aba2ce6c71d4aa9b86d11096485844b475c0c19d"
+        ],
+        [
+          "300.second.z",
+          "61329645b45a65777a3c0190cf11db2ed47ed8a1be447e161a0193fae522ad3c"
+        ],
+        [
+          "300.nearest.x",
+          "d4ce97a22710f9bac6a23e9f08aff56783c95ec04bdd233fbf428ec0e326769a"
+        ],
+        [
+          "300.nearest.y",
+          "6db95ead1ae5b11aa4dca7825d208197a0790c7fd25d44f3570dfeaa29041a62"
+        ],
+        [
+          "300.nearest.z",
+          "0eb7f98e121d26593ba6eddf8a2027e558b0ab13a8247e5b2ba78634eaf2e798"
+        ],
+        [
+          "300.nearest.w",
+          "4b38cca522ead9acaace21dc249b770892f2bb80e1f18220e0bfaa6f7ac9145b"
+        ],
+        [
+          "300.next.x",
+          "b421d5d17c1b679cd5d47f6cdb419492167d29b9b160f207b5ca7c7be47c4acd"
+        ],
+        [
+          "300.next.y",
+          "1ff79b8f8d63ac5f4fac7bc7a10b273ba6e627bc0525b248bba49ca87dc78109"
+        ],
+        [
+          "300.next.z",
+          "9e28e93ab5ff237437379f4b2f42dc976766c91cf55a23bc3a9b3a26a5d0f155"
+        ],
+        [
+          "300.next.w",
+          "3de70f0a5de9002767a68420c80a50a061cec0109a93ee6e708c0b8eca8df859"
+        ],
+        [
+          "300.edge",
+          "4f27782551c3b1d71e1a6f9a1c320328b12bd81127db3062635b49c366a58a79"
+        ],
+        [
+          "300.gradient.x",
+          "23e0d97c982b795dc15ca2535a1d8ebc6c011af9625b3ef86a34530c86bf027c"
+        ],
+        [
+          "300.gradient.y",
+          "af24b048835a2aad5645ec424147e6881e42054bd5e1bc54dbf05252a5dfea04"
+        ],
+        [
+          "300.gradient.z",
+          "c937c1635a8d3b47e4f3f17c6e028c52caa3ee0f2cd7a05f3b819048900f4a65"
+        ],
+        [
+          "310.place.x",
+          "6e95416bb874680dbf009377b94f13d02f33eb0abb1b8ac9f5fc78f5c2821b1f"
+        ],
+        [
+          "310.place.y",
+          "75f3b87e67276e1dcfdb8115d0c43d3a6233b1e2b301ffbb7ad7f9f1761b5c5c"
+        ],
+        [
+          "310.place.z",
+          "9132c0c1ea90992ba8ef89384d521e522f40c69f5de6efbd29d9f808661ad2bf"
+        ],
+        [
+          "310.cell.x",
+          "f8a655001c018d2a1dd215e311fbc816786b44c1a54a253f94c8c64898bd657c"
+        ],
+        [
+          "310.cell.y",
+          "5f438a67c6abcfdbd8466ff4c805af050d1fa0341d539c90d7e8a591a3ab8e2b"
+        ],
+        [
+          "310.cell.z",
+          "5dba08c3c67c140db5a4907c3f606cefa82c406d47725ea53a0f4b8174b5981e"
+        ],
+        [
+          "310.size.x",
+          "22df45ad386ea71d7f89c04065d5d0a77a83ed6077776396db52af8f241e0404"
+        ],
+        [
+          "310.size.y",
+          "2de201db53475c3c9ee2c6309fe70cad2c407510b15a1ce1f65ba19dcf0ba45f"
+        ],
+        [
+          "310.size.z",
+          "dc4d0890dd3b6fb935fdda53fb2698ee20e643df683467fe48bb191375ea14f3"
+        ],
+        [
+          "310.width",
+          "0e527908e9187bd6fcdeda2309e12306863d33c1c332a3443e7f20b620a4914e"
+        ],
+        [
+          "310.seed",
+          "cc9234f1f294c8bb70c15bdd4907eda7299b172d81f33d7a83f4079748f8446d"
+        ],
+        [
+          "310.turn[0].x",
+          "ec5306b373c7a704b6c5984c20f276148dc524beab8a8cf609aa0951f5726d96"
+        ],
+        [
+          "310.turn[0].y",
+          "bf2898b8ba0e2a9afc10e734a954850f320be8aca5602a058e737f8a75f80a1c"
+        ],
+        [
+          "310.turn[0].z",
+          "bcd482ed21fd2a9f0336c232af101ffa520990224035dae3697dc9cf962f47ea"
+        ],
+        [
+          "310.turn[1].x",
+          "a082a950e69c134fcc0b278a2ea5708933b63be2ca896bab26ca25f37aebcbbe"
+        ],
+        [
+          "310.turn[1].y",
+          "7c05cbe2fef29bab89869c997889049a50656fbe3a6ccf3abace2b2b21df25b4"
+        ],
+        [
+          "310.turn[1].z",
+          "4fe8ce6d53d09cdd46c528d69e16bad140ade8f1c9141cb04680f472896fe685"
+        ],
+        [
+          "310.turn[2].x",
+          "078e3eb2c8a4ab033f902f5c257fc4246376be480b9d86d08a729bddf5d44cd1"
+        ],
+        [
+          "310.turn[2].y",
+          "52ec23b986ef78f42b2fba986b3039fb5a6f839d7a28153f817212bdce09f2d5"
+        ],
+        [
+          "310.turn[2].z",
+          "2b3660a3d75a896287ca1a8dfe8414b74c21099fc4d8416dc7bf3c432a2db828"
+        ],
+        [
+          "310.shown",
+          "69cc2aff44ba32a8f74a8f7b6c84d271d43a309148744282a7457023337191a1"
+        ],
+        [
+          "310.id.x",
+          "a3e902c56087e3256d924f3db001824350807fcd394111ab9dea1411f3042d49"
+        ],
+        [
+          "310.id.y",
+          "5b7f0a311e1202738a8faadfc7a9882137c5732d023bf81de4ca06a23f1e33c9"
+        ],
+        [
+          "310.id.z",
+          "c6ce4fd04fcc0f4a0b8fdee7913b4f8fa5d8d5f2828057db2c47fca5f800d026"
+        ],
+        [
+          "310.second.x",
+          "fdec2d56f75063ccd42176ffba1d2fc97b98c919172819773b4d72b98abb254f"
+        ],
+        [
+          "310.second.y",
+          "93a52ac635fe504a0a4da0e72bb92881fd47a719968ffd70b36be5bc9ce1cb78"
+        ],
+        [
+          "310.second.z",
+          "879d416313a908957ec15474fd2caec8056542b843b2cf5b352e2f146761f404"
+        ],
+        [
+          "310.nearest.x",
+          "812315292eec2b5804198b30ed01bef37d1496a7078c26c184029de46b01433c"
+        ],
+        [
+          "310.nearest.y",
+          "c4cab0c9864ecb6a6108a4dc2c276d038b01539dc367b7968d03a39194667316"
+        ],
+        [
+          "310.nearest.z",
+          "7c0e16757577111a9e108bc43be78454b79ffcdb4eb34924bb110f49bf578bf7"
+        ],
+        [
+          "310.nearest.w",
+          "6d732270c1b220acc337a44a90f34b88424f0c801a3e834b4319e360873137fe"
+        ],
+        [
+          "310.next.x",
+          "17eeb200d75ba18365347b61c47c242f29d94987c5b886585fb3b7bb1e850256"
+        ],
+        [
+          "310.next.y",
+          "f729e99f36c003fad4a6feb9a37a68da6566c247ac3a851342fd667a2748bb5b"
+        ],
+        [
+          "310.next.z",
+          "0ba841607c438f033738f1d04c235b2a0ef060b9b496c550393968b3e98f24a6"
+        ],
+        [
+          "310.next.w",
+          "0705d3c9f4babf869983ce553b3af7f928db91e4bf9f64e54a935b2b746a80a9"
+        ],
+        [
+          "310.edge",
+          "d8b03dd5201d7f3baaf8689ab848a87f278018557a0451de81dc54f0dd6bbc5c"
+        ],
+        [
+          "310.gradient.x",
+          "f4a61352fc7f72a5f924e6e5c753fd16468ea9ac0fbcecdcf6cb232a3381142f"
+        ],
+        [
+          "310.gradient.y",
+          "7e82055c04d8d3e1d697d960826c1e9bf560dd5964040a9151d081b9cf3a6e1f"
+        ],
+        [
+          "310.gradient.z",
+          "34210a4aab0096171da75b0cce68620f35ceea1dbb85c0146facba361851de81"
+        ],
+        [
+          "moss",
+          "c0a480bdb77219c0749bc5a6038f3b13d61cf730c2ef467c818ca1ecdaba9416"
+        ],
+        [
+          "wetness",
+          "695c4640d4afdf666d0ab7e8b85d5ef3357fac287232d864d0dc658c435597d4"
+        ],
+        [
+          "albedo.x",
+          "2e3452a3c2c6c8c4619dbde2214e53ee6fe62ba8f09db981ff535e54dcc4c954"
+        ],
+        [
+          "albedo.y",
+          "43ba93c180577870163ed64900b59eb30301a840d821dafa9c0f8994d64c5125"
+        ],
+        [
+          "albedo.z",
+          "b99c5482bc9e442a3f066b261d52de8ccf6766375c850e71495364df414b8809"
+        ]
+      ],
+      "original": "ac4478430ced460a91cf2d90dfbbb048ffaaf531fb788dbf986b5eb7a1b4c523",
+      "rgbChecked": 1674,
+      "controlMatches": true,
+      "differences": [],
+      "cells": [
+        {
+          "seed": 300,
+          "skipped": 172,
+          "dormant": 0,
+          "active": 386,
+          "partial": 0,
+          "firstPartial": null,
+          "missing": {},
+          "checkedId": 386,
+          "checkedSecond": 386,
+          "wrongId": 0,
+          "wrongSecond": 0,
+          "consistency": [
+            {
+              "field": "nearest",
+              "visible": 386,
+              "aboveTolerance": 0,
+              "maxError": 5.4385216330388175e-8,
+              "maxRatio": 1.000000081179565,
+              "peak": 340
+            },
+            {
+              "field": "next",
+              "visible": 386,
+              "aboveTolerance": 386,
+              "maxError": 1023.5758005007165,
+              "maxRatio": 2413.847371309861,
+              "peak": 405
+            }
+          ]
+        },
+        {
+          "seed": 310,
+          "skipped": 172,
+          "dormant": 0,
+          "active": 386,
+          "partial": 164,
+          "firstPartial": 0,
+          "missing": {
+            "310.second.x": 164,
+            "310.second.y": 164,
+            "310.second.z": 164
+          },
+          "checkedId": 386,
+          "checkedSecond": 222,
+          "wrongId": 0,
+          "wrongSecond": 0,
+          "consistency": [
+            {
+              "field": "nearest",
+              "visible": 386,
+              "aboveTolerance": 0,
+              "maxError": 7.748372554683414e-8,
+              "maxRatio": 1.0000000756655405,
+              "peak": 174
+            },
+            {
+              "field": "next",
+              "visible": 386,
+              "aboveTolerance": 382,
+              "maxError": 0.0004506999687237112,
+              "maxRatio": 1.0000004401366882,
+              "peak": 430
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "300.id.x": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.id.y": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.id.z": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.second.x": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.second.y": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.second.z": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.nearest.x": {
+          "n": 386,
+          "different": 134,
+          "max": 5.960464477539063e-8
+        },
+        "300.nearest.y": {
+          "n": 386,
+          "different": 28,
+          "max": 5.960464477539063e-8
+        },
+        "300.nearest.z": {
+          "n": 386,
+          "different": 72,
+          "max": 2.9802322387695312e-8
+        },
+        "300.nearest.w": {
+          "n": 386,
+          "different": 134,
+          "max": 1.1920928955078125e-7
+        },
+        "300.next.x": {
+          "n": 386,
+          "different": 103,
+          "max": 5.960464477539063e-8
+        },
+        "300.next.y": {
+          "n": 386,
+          "different": 63,
+          "max": 5.960464477539063e-8
+        },
+        "300.next.z": {
+          "n": 386,
+          "different": 386,
+          "max": 1024.9149941205978
+        },
+        "300.next.w": {
+          "n": 386,
+          "different": 155,
+          "max": 1.1920928955078125e-7
+        },
+        "300.shown": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "300.edge": {
+          "n": 386,
+          "different": 216,
+          "max": 5.960464477539063e-8
+        },
+        "300.gradient.x": {
+          "n": 386,
+          "different": 386,
+          "max": 5145.547981262207
+        },
+        "300.gradient.y": {
+          "n": 386,
+          "different": 386,
+          "max": 6313.820904254913
+        },
+        "300.gradient.z": {
+          "n": 386,
+          "different": 386,
+          "max": 16578.82462954521
+        },
+        "310.id.x": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "310.id.y": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "310.id.z": {
+          "n": 386,
+          "different": 0,
+          "max": 0
+        },
+        "310.nearest.x": {
+          "n": 386,
+          "different": 101,
+          "max": 2.9802322387695312e-8
+        },
+        "310.nearest.y": {
+          "n": 386,
+          "different": 127,
+          "max": 5.960464477539063e-8
+        },
+        "310.nearest.z": {
+          "n": 386,
+          "different": 131,
+          "max": 5.960464477539063e-8
+        },
+        "310.nearest.w": {
+          "n": 386,
+          "different": 185,
+          "max": 1.1920928955078125e-7
+        },
+        "310.next.x": {
+          "n": 386,
+          "different": 94,
+          "max": 5.960464477539063e-8
+        },
+        "310.next.y": {
+          "n": 386,
+          "different": 129,
+          "max": 5.960464477539063e-8
+        },
+        "310.next.z": {
+          "n": 386,
+          "different": 386,
+          "max": 1024.8521122336388
+        },
+        "310.next.w": {
+          "n": 386,
+          "different": 386,
+          "max": 1023.6044419407845
+        },
+        "310.shown": {
+          "n": 386,
+          "different": 331,
+          "max": 1.4901161193847656e-7
+        },
+        "310.edge": {
+          "n": 386,
+          "different": 386,
+          "max": 218.10304982960224
+        },
+        "310.gradient.x": {
+          "n": 386,
+          "different": 386,
+          "max": 10.143702030181885
+        },
+        "310.gradient.y": {
+          "n": 386,
+          "different": 386,
+          "max": 9.956775665283203
+        },
+        "310.gradient.z": {
+          "n": 386,
+          "different": 386,
+          "max": 20.122891902923584
+        },
+        "310.second.x": {
+          "n": 222,
+          "different": 0,
+          "max": 0
+        },
+        "310.second.y": {
+          "n": 222,
+          "different": 0,
+          "max": 0
+        },
+        "310.second.z": {
+          "n": 222,
+          "different": 0,
+          "max": 0
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "frame": 0,
+      "xy": [
+        454,
+        594
+      ],
+      "webgpu": {
+        "actual": {
+          "light.r": 157,
+          "light.g": 317.75,
+          "light.b": 385,
+          "rgb.r": 0.0784313753247261,
+          "rgb.g": 0.15294118225574493,
+          "rgb.b": 0.1764705926179886,
+          "300.place.x": -1.08364737033844,
+          "300.place.y": -0.7626218795776367,
+          "300.place.z": 6.253569602966309,
+          "300.cell.x": 0,
+          "300.cell.y": 0,
+          "300.cell.z": 0,
+          "300.size.x": 1024,
+          "300.size.y": 1024,
+          "300.size.z": 1024,
+          "300.width": 0.0152515210211277,
+          "300.seed": 0,
+          "300.turn[0].x": 1.15589439868927,
+          "300.turn[0].y": 0.09014828503131866,
+          "300.turn[0].z": 0.037569060921669006,
+          "300.turn[1].x": 0,
+          "300.turn[1].y": 1,
+          "300.turn[1].z": 0,
+          "300.turn[2].x": 0.15589436888694763,
+          "300.turn[2].y": 0.09014828503131866,
+          "300.turn[2].z": 1.0375690460205078,
+          "300.shown": 1,
+          "300.id.x": -17,
+          "300.id.y": -13,
+          "300.id.z": 96,
+          "300.second.x": -17,
+          "300.second.y": -12,
+          "300.second.z": 95,
+          "300.nearest.x": -0.3427761197090149,
+          "300.nearest.y": 0.4035837650299072,
+          "300.nearest.z": -0.07453884184360504,
+          "300.nearest.w": 0.534725546836853,
+          "300.next.x": 0.2284044623374939,
+          "300.next.y": -0.33670392632484436,
+          "300.next.z": 0.38020560145378113,
+          "300.next.w": 0.5568612217903137,
+          "300.edge": 0.011067837476730347,
+          "300.gradient.x": 10.332630157470703,
+          "300.gradient.y": -9.157811164855957,
+          "300.gradient.z": 6.86570930480957,
+          "310.place.x": -1.0846045017242432,
+          "310.place.y": -0.7626218795776367,
+          "310.place.z": 6.252612590789795,
+          "310.cell.x": 0,
+          "310.cell.y": 0,
+          "310.cell.z": 0,
+          "310.size.x": 1024,
+          "310.size.y": 1024,
+          "310.size.z": 1024,
+          "310.width": 0.013147716410458088,
+          "310.seed": 0,
+          "310.turn[0].x": 1,
+          "310.turn[0].y": 0,
+          "310.turn[0].z": 0,
+          "310.turn[1].x": 0,
+          "310.turn[1].y": 1,
+          "310.turn[1].z": 0,
+          "310.turn[2].x": 0,
+          "310.turn[2].y": 0,
+          "310.turn[2].z": 1,
+          "310.shown": 0.42005184292793274,
+          "310.id.x": -53,
+          "310.id.y": -37,
+          "310.id.z": 300,
+          "310.second.x": -53,
+          "310.second.y": -36,
+          "310.second.z": 300,
+          "310.nearest.x": 0.4913203716278076,
+          "310.nearest.y": -0.5066708326339722,
+          "310.nearest.z": 0.2324937880039215,
+          "310.nearest.w": 0.7430776357650757,
+          "310.next.x": 0.2687264382839203,
+          "310.next.y": -0.7745774984359741,
+          "310.next.z": 0.15471871197223663,
+          "310.next.w": 0.8343393206596375,
+          "310.edge": 0.07640820741653442,
+          "310.gradient.x": -3.4241654872894287,
+          "310.gradient.y": -2.489189386367798,
+          "310.gradient.z": -1.286821961402893,
+          "moss": 0.9987787008285522,
+          "wetness": 1,
+          "albedo.x": 0.07100288569927216,
+          "albedo.y": 0.08655250817537308,
+          "albedo.z": 0.019402621313929558
+        },
+        "expected": [
+          {
+            "id": [
+              -17,
+              -13,
+              96
+            ],
+            "second": [
+              -17,
+              -12,
+              95
+            ],
+            "nearest": [
+              -0.3427761197090149,
+              0.4035837650299072,
+              -0.07453884184360504,
+              0.534725546836853
+            ],
+            "next": [
+              0.2284044623374939,
+              -0.33670392632484436,
+              0.38020560145378113,
+              0.5568612217903137
+            ],
+            "shown": 1,
+            "edge": 0.011067837476730347,
+            "gradient": [
+              10.332629203796387,
+              -9.157811164855957,
+              6.865708827972412
+            ]
+          },
+          {
+            "id": [
+              -53,
+              -37,
+              300
+            ],
+            "second": [
+              -53,
+              -36,
+              300
+            ],
+            "nearest": [
+              0.4913203716278076,
+              -0.5066708326339722,
+              0.2324938029050827,
+              0.7430776953697205
+            ],
+            "next": [
+              0.2687264084815979,
+              -0.7745774984359741,
+              0.15471871197223663,
+              0.8343392610549927
+            ],
+            "shown": 0.42005181312561035,
+            "edge": 0.07640817761421204,
+            "gradient": [
+              -3.424165725708008,
+              -2.489189624786377,
+              -1.286821961402893
+            ]
+          }
+        ]
+      },
+      "webgl2": {
+        "actual": {
+          "light.r": 243.875,
+          "light.g": 438.25,
+          "light.b": 562,
+          "rgb.r": 0.13725490868091583,
+          "rgb.g": 0.2078431397676468,
+          "rgb.b": 0.24313725531101227,
+          "300.place.x": -1.08364737033844,
+          "300.place.y": -0.7626218795776367,
+          "300.place.z": 6.253569602966309,
+          "300.cell.x": 0,
+          "300.cell.y": 0,
+          "300.cell.z": 0,
+          "300.size.x": 1024,
+          "300.size.y": 1024,
+          "300.size.z": 1024,
+          "300.width": 0.0152515210211277,
+          "300.seed": 0,
+          "300.turn[0].x": 1.15589439868927,
+          "300.turn[0].y": 0.09014827758073807,
+          "300.turn[0].z": 0.037569060921669006,
+          "300.turn[1].x": 0,
+          "300.turn[1].y": 1,
+          "300.turn[1].z": 0,
+          "300.turn[2].x": 0.15589436888694763,
+          "300.turn[2].y": 0.09014827758073807,
+          "300.turn[2].z": 1.0375690460205078,
+          "300.shown": 1,
+          "300.id.x": -17,
+          "300.id.y": -13,
+          "300.id.z": 96,
+          "300.second.x": -17,
+          "300.second.y": -12,
+          "300.second.z": 95,
+          "300.nearest.x": -0.3427761197090149,
+          "300.nearest.y": 0.4035837650299072,
+          "300.nearest.z": -0.07453884184360504,
+          "300.nearest.w": 0.534725546836853,
+          "300.next.x": 0.2284044772386551,
+          "300.next.y": -0.33670392632484436,
+          "300.next.z": 1024,
+          "300.next.w": 0.5568612217903137,
+          "300.edge": 0.011067837476730347,
+          "300.gradient.x": 2214.673583984375,
+          "300.gradient.y": 1265.535888671875,
+          "300.gradient.z": 14678.056640625,
+          "310.place.x": -1.0846045017242432,
+          "310.place.y": -0.7626218795776367,
+          "310.place.z": 6.252612590789795,
+          "310.cell.x": 0,
+          "310.cell.y": 0,
+          "310.cell.z": 0,
+          "310.size.x": 1024,
+          "310.size.y": 1024,
+          "310.size.z": 1024,
+          "310.width": 0.013147716410458088,
+          "310.seed": 0,
+          "310.turn[0].x": 1,
+          "310.turn[0].y": 0,
+          "310.turn[0].z": 0,
+          "310.turn[1].x": 0,
+          "310.turn[1].y": 1,
+          "310.turn[1].z": 0,
+          "310.turn[2].x": 0,
+          "310.turn[2].y": 0,
+          "310.turn[2].z": 1,
+          "310.shown": 0.4200519025325775,
+          "310.id.x": -53,
+          "310.id.y": -37,
+          "310.id.z": 300,
+          "310.second.x": -53,
+          "310.second.y": -36,
+          "310.second.z": 300,
+          "310.nearest.x": 0.4913203716278076,
+          "310.nearest.y": -0.5066708922386169,
+          "310.nearest.z": 0.2324938029050827,
+          "310.nearest.w": 0.7430776953697205,
+          "310.next.x": 0.2687264382839203,
+          "310.next.y": -0.7745774984359741,
+          "310.next.z": 1024,
+          "310.next.w": 1024,
+          "310.edge": 214.96774291992188,
+          "310.gradient.x": -6.6737165451049805,
+          "310.gradient.y": 6.877320289611816,
+          "310.gradient.z": 6.938130855560303,
+          "moss": 0.9987787008285522,
+          "wetness": 0.9813923239707947,
+          "albedo.x": 0.07100288569927216,
+          "albedo.y": 0.08655250817537308,
+          "albedo.z": 0.019402621313929558
+        },
+        "expected": [
+          {
+            "id": [
+              -17,
+              -13,
+              96
+            ],
+            "second": [
+              -17,
+              -12,
+              95
+            ],
+            "nearest": [
+              -0.3427761197090149,
+              0.4035837650299072,
+              -0.07453884184360504,
+              0.534725546836853
+            ],
+            "next": [
+              0.2284044623374939,
+              -0.33670392632484436,
+              0.38020560145378113,
+              0.5568612217903137
+            ],
+            "shown": 1,
+            "edge": 0.011067837476730347,
+            "gradient": [
+              10.332629203796387,
+              -9.157811164855957,
+              6.865708827972412
+            ]
+          },
+          {
+            "id": [
+              -53,
+              -37,
+              300
+            ],
+            "second": [
+              -53,
+              -36,
+              300
+            ],
+            "nearest": [
+              0.4913203716278076,
+              -0.5066708326339722,
+              0.2324938029050827,
+              0.7430776953697205
+            ],
+            "next": [
+              0.2687264084815979,
+              -0.7745774984359741,
+              0.15471871197223663,
+              0.8343392610549927
+            ],
+            "shown": 0.42005181312561035,
+            "edge": 0.07640817761421204,
+            "gradient": [
+              -3.424165725708008,
+              -2.489189624786377,
+              -1.286821961402893
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "frame": 6,
+      "xy": [
+        1054,
+        562
+      ],
+      "webgpu": {
+        "actual": {
+          "light.r": 689.5,
+          "light.g": 645,
+          "light.b": 647,
+          "rgb.r": 0.2705882489681244,
+          "rgb.g": 0.25882354378700256,
+          "rgb.b": 0.2549019753932953,
+          "300.place.x": 4.150778293609619,
+          "300.place.y": -0.555734395980835,
+          "300.place.z": 5.239099979400635,
+          "300.cell.x": 0,
+          "300.cell.y": 0,
+          "300.cell.z": 0,
+          "300.size.x": 1024,
+          "300.size.y": 1024,
+          "300.size.z": 1024,
+          "300.width": 0.016435474157333374,
+          "300.seed": 0,
+          "300.turn[0].x": 1.2163641452789307,
+          "300.turn[0].y": -0.082959845662117,
+          "300.turn[0].z": -0.26007914543151855,
+          "300.turn[1].x": 0,
+          "300.turn[1].y": 1,
+          "300.turn[1].z": 0,
+          "300.turn[2].x": 0.2163640856742859,
+          "300.turn[2].y": -0.082959845662117,
+          "300.turn[2].z": 0.7399208545684814,
+          "300.shown": 1,
+          "300.id.x": 63,
+          "300.id.y": -9,
+          "300.id.z": 80,
+          "300.second.x": 64,
+          "300.second.y": -9,
+          "300.second.z": 80,
+          "300.nearest.x": 0.15029814839363098,
+          "300.nearest.y": 0.1463620364665985,
+          "300.nearest.z": 0.05293811857700348,
+          "300.nearest.w": 0.2163650244474411,
+          "300.next.x": -0.5001972913742065,
+          "300.next.y": 0.34147506952285767,
+          "300.next.z": -0.07650502771139145,
+          "300.next.w": 0.6104552149772644,
+          "300.edge": 0.19704508781433105,
+          "300.gradient.x": -14.782089233398438,
+          "300.gradient.y": 0.3016751706600189,
+          "300.gradient.z": 0.9230918288230896,
+          "310.place.x": null,
+          "310.place.y": null,
+          "310.place.z": null,
+          "310.cell.x": null,
+          "310.cell.y": null,
+          "310.cell.z": null,
+          "310.size.x": null,
+          "310.size.y": null,
+          "310.size.z": null,
+          "310.width": null,
+          "310.seed": null,
+          "310.turn[0].x": null,
+          "310.turn[0].y": null,
+          "310.turn[0].z": null,
+          "310.turn[1].x": null,
+          "310.turn[1].y": null,
+          "310.turn[1].z": null,
+          "310.turn[2].x": null,
+          "310.turn[2].y": null,
+          "310.turn[2].z": null,
+          "310.shown": null,
+          "310.id.x": null,
+          "310.id.y": null,
+          "310.id.z": null,
+          "310.second.x": null,
+          "310.second.y": null,
+          "310.second.z": null,
+          "310.nearest.x": null,
+          "310.nearest.y": null,
+          "310.nearest.z": null,
+          "310.nearest.w": null,
+          "310.next.x": null,
+          "310.next.y": null,
+          "310.next.z": null,
+          "310.next.w": null,
+          "310.edge": null,
+          "310.gradient.x": null,
+          "310.gradient.y": null,
+          "310.gradient.z": null,
+          "moss": 0.29757577180862427,
+          "wetness": 0.5,
+          "albedo.x": 0.27349087595939636,
+          "albedo.y": 0.1992417424917221,
+          "albedo.z": 0.12164106220006943
+        },
+        "expected": [
+          {
+            "id": [
+              63,
+              -9,
+              80
+            ],
+            "second": [
+              64,
+              -9,
+              80
+            ],
+            "nearest": [
+              0.15029814839363098,
+              0.1463620364665985,
+              0.05293811857700348,
+              0.2163650095462799
+            ],
+            "next": [
+              -0.5001972913742065,
+              0.34147506952285767,
+              -0.07650503516197205,
+              0.6104552149772644
+            ],
+            "shown": 1,
+            "edge": 0.19704510271549225,
+            "gradient": [
+              -14.782088279724121,
+              0.30167442560195923,
+              0.9230916500091553
+            ]
+          },
+          null
+        ]
+      },
+      "webgl2": {
+        "actual": {
+          "light.r": 1818,
+          "light.g": 1214,
+          "light.b": 689,
+          "rgb.r": 0.43921568989753723,
+          "rgb.g": 0.364705890417099,
+          "rgb.b": 0.2823529541492462,
+          "300.place.x": 4.150778293609619,
+          "300.place.y": -0.555734395980835,
+          "300.place.z": 5.239099979400635,
+          "300.cell.x": 0,
+          "300.cell.y": 0,
+          "300.cell.z": 0,
+          "300.size.x": 1024,
+          "300.size.y": 1024,
+          "300.size.z": 1024,
+          "300.width": 0.016435472294688225,
+          "300.seed": 0,
+          "300.turn[0].x": 1.2163640260696411,
+          "300.turn[0].y": -0.082959845662117,
+          "300.turn[0].z": -0.26007911562919617,
+          "300.turn[1].x": 0,
+          "300.turn[1].y": 1,
+          "300.turn[1].z": 0,
+          "300.turn[2].x": 0.2163640707731247,
+          "300.turn[2].y": -0.082959845662117,
+          "300.turn[2].z": 0.7399208545684814,
+          "300.shown": 1,
+          "300.id.x": 63,
+          "300.id.y": -9,
+          "300.id.z": 80,
+          "300.second.x": 64,
+          "300.second.y": -9,
+          "300.second.z": 80,
+          "300.nearest.x": 0.15029814839363098,
+          "300.nearest.y": 0.1463620364665985,
+          "300.nearest.z": 0.05293811857700348,
+          "300.nearest.w": 0.2163650244474411,
+          "300.next.x": -0.5001972317695618,
+          "300.next.y": 0.34147506952285767,
+          "300.next.z": 1024,
+          "300.next.w": 0.6104551553726196,
+          "300.edge": 0.19704505801200867,
+          "300.gradient.x": 2777.25048828125,
+          "300.gradient.y": -1070.2391357421875,
+          "300.gradient.z": 9549.1025390625,
+          "310.place.x": 4.151266574859619,
+          "310.place.y": -0.555734395980835,
+          "310.place.z": 5.239588260650635,
+          "310.cell.x": 0,
+          "310.cell.y": 0,
+          "310.cell.z": 0,
+          "310.size.x": 1024,
+          "310.size.y": 1024,
+          "310.size.z": 1024,
+          "310.width": 0.013184012845158577,
+          "310.seed": 0,
+          "310.turn[0].x": 1,
+          "310.turn[0].y": 0,
+          "310.turn[0].z": 0,
+          "310.turn[1].x": 0,
+          "310.turn[1].y": 1,
+          "310.turn[1].z": 0,
+          "310.turn[2].x": 0,
+          "310.turn[2].y": 0,
+          "310.turn[2].z": 1,
+          "310.shown": 0.41574203968048096,
+          "310.id.x": 199,
+          "310.id.y": -27,
+          "310.id.z": 251,
+          "310.second.x": null,
+          "310.second.y": null,
+          "310.second.z": null,
+          "310.nearest.x": 0.032295145094394684,
+          "310.nearest.y": 0.1983446180820465,
+          "310.nearest.z": 0.5867876410484314,
+          "310.nearest.w": 0.620244562625885,
+          "310.next.x": 0.8292685151100159,
+          "310.next.y": -0.03710062801837921,
+          "310.next.z": 1024,
+          "310.next.w": 1024,
+          "310.edge": 212.78866577148438,
+          "310.gradient.x": -0.5122678875923157,
+          "310.gradient.y": -3.1962244510650635,
+          "310.gradient.z": 0.5390803813934326,
+          "moss": 0.2975757420063019,
+          "wetness": 0.5,
+          "albedo.x": 0.23027092218399048,
+          "albedo.y": 0.17297331988811493,
+          "albedo.z": 0.10087432712316513
+        },
+        "expected": [
+          {
+            "id": [
+              63,
+              -9,
+              80
+            ],
+            "second": [
+              64,
+              -9,
+              80
+            ],
+            "nearest": [
+              0.15029814839363098,
+              0.1463620364665985,
+              0.05293811857700348,
+              0.2163650095462799
+            ],
+            "next": [
+              -0.5001972913742065,
+              0.34147506952285767,
+              -0.07650503516197205,
+              0.6104552149772644
+            ],
+            "shown": 1,
+            "edge": 0.19704510271549225,
+            "gradient": [
+              -14.782088279724121,
+              0.30167442560195923,
+              0.9230912327766418
+            ]
+          },
+          {
+            "id": [
+              199,
+              -27,
+              251
+            ],
+            "second": [
+              198,
+              -27,
+              251
+            ],
+            "nearest": [
+              0.032295145094394684,
+              0.1983446180820465,
+              0.5867876410484314,
+              0.620244562625885
+            ],
+            "next": [
+              0.8292684555053711,
+              -0.03710062801837921,
+              0.10647308826446533,
+              0.8368985056877136
+            ],
+            "shown": 0.41574209928512573,
+            "edge": 0.10270233452320099,
+            "gradient": [
+              9.382325172424316,
+              -3.6388988494873047,
+              -8.183274269104004
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "frame": 22,
+      "xy": [
+        1053,
+        561
+      ],
+      "webgpu": {
+        "actual": {
+          "light.r": 1524,
+          "light.g": 1526,
+          "light.b": 390,
+          "rgb.r": 0.40392157435417175,
+          "rgb.g": 0.3843137323856354,
+          "rgb.b": 0.20392157137393951,
+          "300.place.x": 4.2903733253479,
+          "300.place.y": -0.5407083034515381,
+          "300.place.z": 5.258169651031494,
+          "300.cell.x": 0,
+          "300.cell.y": 0,
+          "300.cell.z": 0,
+          "300.size.x": 1024,
+          "300.size.y": 1024,
+          "300.size.z": 1024,
+          "300.width": 0.016962729394435883,
+          "300.seed": 0,
+          "300.turn[0].x": 1.1848989725112915,
+          "300.turn[0].y": -0.01616211049258709,
+          "300.turn[0].z": -0.3541417121887207,
+          "300.turn[1].x": 0,
+          "300.turn[1].y": 1,
+          "300.turn[1].z": 0,
+          "300.turn[2].x": 0.1848989725112915,
+          "300.turn[2].y": -0.01616211049258709,
+          "300.turn[2].z": 0.6458582878112793,
+          "300.shown": 1,
+          "300.id.x": 66,
+          "300.id.y": -9,
+          "300.id.z": 80,
+          "300.second.x": 65,
+          "300.second.y": -9,
+          "300.second.z": 81,
+          "300.nearest.x": -0.2179356813430786,
+          "300.nearest.y": 0.062399089336395264,
+          "300.nearest.z": 0.3021278381347656,
+          "300.nearest.w": 0.37771791219711304,
+          "300.next.x": 0.14293858408927917,
+          "300.next.y": -0.14022868871688843,
+          "300.next.z": -0.3738313317298889,
+          "300.next.w": 0.42408183217048645,
+          "300.edge": 0.023181959986686707,
+          "300.gradient.x": 5.939630508422852,
+          "300.gradient.y": -3.718942403793335,
+          "300.gradient.z": -10.843337059020996,
+          "310.place.x": 4.289331912994385,
+          "310.place.y": -0.5407083034515381,
+          "310.place.z": 5.2571282386779785,
+          "310.cell.x": 0,
+          "310.cell.y": 0,
+          "310.cell.z": 0,
+          "310.size.x": 1024,
+          "310.size.y": 1024,
+          "310.size.z": 1024,
+          "310.width": 0.013715064153075218,
+          "310.seed": 0,
+          "310.turn[0].x": 1,
+          "310.turn[0].y": 0,
+          "310.turn[0].z": 0,
+          "310.turn[1].x": 0,
+          "310.turn[1].y": 1,
+          "310.turn[1].z": 0,
+          "310.turn[2].x": 0,
+          "310.turn[2].y": 0,
+          "310.turn[2].z": 1,
+          "310.shown": 0.3534931242465973,
+          "310.id.x": 206,
+          "310.id.y": -27,
+          "310.id.z": 252,
+          "310.second.x": 206,
+          "310.second.y": -26,
+          "310.second.z": 252,
+          "310.nearest.x": 0.07017907500267029,
+          "310.nearest.y": 0.28910887241363525,
+          "310.nearest.z": 0.177209734916687,
+          "310.nearest.w": 0.34628361463546753,
+          "310.next.x": -0.20614053308963776,
+          "310.next.y": -0.28464698791503906,
+          "310.next.z": 0.2052072286605835,
+          "310.next.w": 0.40697401762008667,
+          "310.edge": 0.07453704625368118,
+          "310.gradient.x": -6.026239395141602,
+          "310.gradient.y": -13.03772258758545,
+          "310.gradient.z": -0.06390555202960968,
+          "moss": 0.5855660438537598,
+          "wetness": 0.5,
+          "albedo.x": 0.08840569108724594,
+          "albedo.y": 0.10999634116888046,
+          "albedo.z": 0.021697010844945908
+        },
+        "expected": [
+          {
+            "id": [
+              66,
+              -9,
+              80
+            ],
+            "second": [
+              65,
+              -9,
+              81
+            ],
+            "nearest": [
+              -0.2179356813430786,
+              0.06239909678697586,
+              0.3021278381347656,
+              0.3777179419994354
+            ],
+            "next": [
+              0.14293858408927917,
+              -0.14022868871688843,
+              -0.3738313317298889,
+              0.42408183217048645
+            ],
+            "shown": 1,
+            "edge": 0.023181945085525513,
+            "gradient": [
+              5.939630508422852,
+              -3.718942165374756,
+              -10.84333610534668
+            ]
+          },
+          {
+            "id": [
+              206,
+              -27,
+              252
+            ],
+            "second": [
+              206,
+              -26,
+              252
+            ],
+            "nearest": [
+              0.07017907500267029,
+              0.28910887241363525,
+              0.177209734916687,
+              0.34628361463546753
+            ],
+            "next": [
+              -0.20614054799079895,
+              -0.28464698791503906,
+              0.2052072286605835,
+              0.4069739878177643
+            ],
+            "shown": 0.3534930944442749,
+            "edge": 0.07453704625368118,
+            "gradient": [
+              -6.02623987197876,
+              -13.037720680236816,
+              -0.06390489637851715
+            ]
+          }
+        ]
+      },
+      "webgl2": {
+        "actual": {
+          "light.r": 1290,
+          "light.g": 1066,
+          "light.b": 560.5,
+          "rgb.r": 0.38823530077934265,
+          "rgb.g": 0.3450980484485626,
+          "rgb.b": 0.250980406999588,
+          "300.place.x": 4.290356636047363,
+          "300.place.y": -0.5407083034515381,
+          "300.place.z": 5.258152961730957,
+          "300.cell.x": 0,
+          "300.cell.y": 0,
+          "300.cell.z": 0,
+          "300.size.x": 1024,
+          "300.size.y": 1024,
+          "300.size.z": 1024,
+          "300.width": 0.01670394465327263,
+          "300.seed": 0,
+          "300.turn[0].x": 1.188723087310791,
+          "300.turn[0].y": -0.011978684924542904,
+          "300.turn[0].z": -0.35547521710395813,
+          "300.turn[1].x": 0,
+          "300.turn[1].y": 1,
+          "300.turn[1].z": 0,
+          "300.turn[2].x": 0.18872305750846863,
+          "300.turn[2].y": -0.011978684924542904,
+          "300.turn[2].z": 0.6445248126983643,
+          "300.shown": 1,
+          "300.id.x": 66,
+          "300.id.y": -9,
+          "300.id.z": 80,
+          "300.second.x": 65,
+          "300.second.y": -9,
+          "300.second.z": 81,
+          "300.nearest.x": -0.21818745136260986,
+          "300.nearest.y": 0.06239909678697586,
+          "300.nearest.z": 0.3018760681152344,
+          "300.nearest.w": 0.37766197323799133,
+          "300.next.x": 0.14268681406974792,
+          "300.next.y": -0.14022868871688843,
+          "300.next.z": 1024,
+          "300.next.w": 0.4242190420627594,
+          "300.edge": 0.023278534412384033,
+          "300.gradient.x": 3511.418701171875,
+          "300.gradient.y": -226.2451934814453,
+          "300.gradient.z": 11961.111328125,
+          "310.place.x": 4.289331912994385,
+          "310.place.y": -0.5407083034515381,
+          "310.place.z": 5.2571282386779785,
+          "310.cell.x": 0,
+          "310.cell.y": 0,
+          "310.cell.z": 0,
+          "310.size.x": 1024,
+          "310.size.y": 1024,
+          "310.size.z": 1024,
+          "310.width": 0.013462306931614876,
+          "310.seed": 0,
+          "310.turn[0].x": 1,
+          "310.turn[0].y": 0,
+          "310.turn[0].z": 0,
+          "310.turn[1].x": 0,
+          "310.turn[1].y": 1,
+          "310.turn[1].z": 0,
+          "310.turn[2].x": 0,
+          "310.turn[2].y": 0,
+          "310.turn[2].z": 1,
+          "310.shown": 0.38290953636169434,
+          "310.id.x": 206,
+          "310.id.y": -27,
+          "310.id.z": 252,
+          "310.second.x": 206,
+          "310.second.y": -26,
+          "310.second.z": 252,
+          "310.nearest.x": 0.07017906755208969,
+          "310.nearest.y": 0.28910887241363525,
+          "310.nearest.z": 0.177209734916687,
+          "310.nearest.w": 0.34628358483314514,
+          "310.next.x": -0.20614053308963776,
+          "310.next.y": -0.28464701771736145,
+          "310.next.z": 1024,
+          "310.next.w": 1024,
+          "310.edge": 196.04428100585938,
+          "310.gradient.x": -1.867281436920166,
+          "310.gradient.y": -7.687355995178223,
+          "310.gradient.z": 4.494147777557373,
+          "moss": 0.5855660438537598,
+          "wetness": 0.5,
+          "albedo.x": 0.11776689440011978,
+          "albedo.y": 0.11511758714914322,
+          "albedo.z": 0.045647721737623215
+        },
+        "expected": [
+          {
+            "id": [
+              66,
+              -9,
+              80
+            ],
+            "second": [
+              65,
+              -9,
+              81
+            ],
+            "nearest": [
+              -0.21818745136260986,
+              0.06239909678697586,
+              0.3018760681152344,
+              0.3776620030403137
+            ],
+            "next": [
+              0.14268681406974792,
+              -0.14022868871688843,
+              -0.37408310174942017,
+              0.424219012260437
+            ],
+            "shown": 1,
+            "edge": 0.023278504610061646,
+            "gradient": [
+              5.91786003112793,
+              -3.743027925491333,
+              -10.834412574768066
+            ]
+          },
+          {
+            "id": [
+              206,
+              -27,
+              252
+            ],
+            "second": [
+              206,
+              -26,
+              252
+            ],
+            "nearest": [
+              0.07017907500267029,
+              0.28910887241363525,
+              0.177209734916687,
+              0.34628361463546753
+            ],
+            "next": [
+              -0.20614054799079895,
+              -0.28464698791503906,
+              0.2052072286605835,
+              0.4069739878177643
+            ],
+            "shown": 0.38290953636169434,
+            "edge": 0.07252629101276398,
+            "gradient": [
+              -6.527722358703613,
+              -14.122674942016602,
+              -0.0692228376865387
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "frame": 0,
+      "xy": [
+        453,
+        593
+      ],
+      "webgpu": {
+        "actual": {
+          "light.r": 181.25,
+          "light.g": 368.5,
+          "light.b": 398,
+          "rgb.r": 0.09019608050584793,
+          "rgb.g": 0.16862745583057404,
+          "rgb.b": 0.18039216101169586,
+          "300.place.x": -1.1003036499023438,
+          "300.place.y": -0.7614185810089111,
+          "300.place.z": 6.236268520355225,
+          "300.cell.x": 0,
+          "300.cell.y": 0,
+          "300.cell.z": 0,
+          "300.size.x": 1024,
+          "300.size.y": 1024,
+          "300.size.z": 1024,
+          "300.width": 0.013717842288315296,
+          "300.seed": 0,
+          "300.turn[0].x": 1.03298020362854,
+          "300.turn[0].y": 0.08412869274616241,
+          "300.turn[0].z": 0.004439028445631266,
+          "300.turn[1].x": 0,
+          "300.turn[1].y": 1,
+          "300.turn[1].z": 0,
+          "300.turn[2].x": 0.03298020735383034,
+          "300.turn[2].y": 0.08412869274616241,
+          "300.turn[2].z": 1.0044389963150024,
+          "300.shown": 1,
+          "300.id.x": -17,
+          "300.id.y": -12,
+          "300.id.z": 95,
+          "300.second.x": -18,
+          "300.second.y": -12,
+          "300.second.z": 96,
+          "300.nearest.x": -0.027847815304994583,
+          "300.nearest.y": -0.31819215416908264,
+          "300.nearest.z": 0.11403128504753113,
+          "300.nearest.w": 0.3391531705856323,
+          "300.next.x": 0.7158553004264832,
+          "300.next.y": -0.23485857248306274,
+          "300.next.z": -0.2684686481952667,
+          "300.next.w": 0.7998017072677612,
+          "300.edge": 0.23032426834106445,
+          "300.gradient.x": 7.593987464904785,
+          "300.gradient.y": 5.155622959136963,
+          "300.gradient.z": -5.1579813957214355,
+          "310.place.x": null,
+          "310.place.y": null,
+          "310.place.z": null,
+          "310.cell.x": null,
+          "310.cell.y": null,
+          "310.cell.z": null,
+          "310.size.x": null,
+          "310.size.y": null,
+          "310.size.z": null,
+          "310.width": null,
+          "310.seed": null,
+          "310.turn[0].x": null,
+          "310.turn[0].y": null,
+          "310.turn[0].z": null,
+          "310.turn[1].x": null,
+          "310.turn[1].y": null,
+          "310.turn[1].z": null,
+          "310.turn[2].x": null,
+          "310.turn[2].y": null,
+          "310.turn[2].z": null,
+          "310.shown": null,
+          "310.id.x": null,
+          "310.id.y": null,
+          "310.id.z": null,
+          "310.second.x": null,
+          "310.second.y": null,
+          "310.second.z": null,
+          "310.nearest.x": null,
+          "310.nearest.y": null,
+          "310.nearest.z": null,
+          "310.nearest.w": null,
+          "310.next.x": null,
+          "310.next.y": null,
+          "310.next.z": null,
+          "310.next.w": null,
+          "310.edge": null,
+          "310.gradient.x": null,
+          "310.gradient.y": null,
+          "310.gradient.z": null,
+          "moss": 0.9860472083091736,
+          "wetness": 1,
+          "albedo.x": 0.0922945961356163,
+          "albedo.y": 0.11380118876695633,
+          "albedo.z": 0.023634865880012512
+        },
+        "expected": [
+          {
+            "id": [
+              -17,
+              -12,
+              95
+            ],
+            "second": [
+              -18,
+              -12,
+              96
+            ],
+            "nearest": [
+              -0.02784782648086548,
+              -0.31819215416908264,
+              0.11403128504753113,
+              0.3391531705856323
+            ],
+            "next": [
+              0.7158553004264832,
+              -0.23485857248306274,
+              -0.2684686481952667,
+              0.7998017072677612
+            ],
+            "shown": 1,
+            "edge": 0.23032426834106445,
+            "gradient": [
+              7.593987464904785,
+              5.155622959136963,
+              -5.157980918884277
+            ]
+          },
+          null
+        ]
+      },
+      "webgl2": {
+        "actual": {
+          "light.r": 683.5,
+          "light.g": 930,
+          "light.b": 1020,
+          "rgb.r": 0.27450981736183167,
+          "rgb.g": 0.32156863808631897,
+          "rgb.b": 0.33725491166114807,
+          "300.place.x": -1.1003036499023438,
+          "300.place.y": -0.7614185810089111,
+          "300.place.z": 6.236268520355225,
+          "300.cell.x": 0,
+          "300.cell.y": 0,
+          "300.cell.z": 0,
+          "300.size.x": 1024,
+          "300.size.y": 1024,
+          "300.size.z": 1024,
+          "300.width": 0.013717842288315296,
+          "300.seed": 0,
+          "300.turn[0].x": 1.03298020362854,
+          "300.turn[0].y": 0.08412868529558182,
+          "300.turn[0].z": 0.004439026582986116,
+          "300.turn[1].x": 0,
+          "300.turn[1].y": 1,
+          "300.turn[1].z": 0,
+          "300.turn[2].x": 0.03298020735383034,
+          "300.turn[2].y": 0.08412868529558182,
+          "300.turn[2].z": 1.0044389963150024,
+          "300.shown": 1,
+          "300.id.x": -17,
+          "300.id.y": -12,
+          "300.id.z": 95,
+          "300.second.x": -18,
+          "300.second.y": -12,
+          "300.second.z": 96,
+          "300.nearest.x": -0.027847815304994583,
+          "300.nearest.y": -0.31819215416908264,
+          "300.nearest.z": 0.11403128504753113,
+          "300.nearest.w": 0.3391531705856323,
+          "300.next.x": 0.7158553004264832,
+          "300.next.y": -0.23485857248306274,
+          "300.next.z": 1024,
+          "300.next.w": 0.7998017072677612,
+          "300.edge": 0.23032426834106445,
+          "300.gradient.x": 332.4878845214844,
+          "300.gradient.y": 833.9222412109375,
+          "300.gradient.z": 9889.7490234375,
+          "310.place.x": -1.1002845764160156,
+          "310.place.y": -0.7614185810089111,
+          "310.place.z": 6.236287593841553,
+          "310.cell.x": 0,
+          "310.cell.y": 0,
+          "310.cell.z": 0,
+          "310.size.x": 1024,
+          "310.size.y": 1024,
+          "310.size.z": 1024,
+          "310.width": 0.013235923834145069,
+          "310.seed": 0,
+          "310.turn[0].x": 1,
+          "310.turn[0].y": 0,
+          "310.turn[0].z": 0,
+          "310.turn[1].x": 0,
+          "310.turn[1].y": 1,
+          "310.turn[1].z": 0,
+          "310.turn[2].x": 0,
+          "310.turn[2].y": 0,
+          "310.turn[2].z": 1,
+          "310.shown": 0.4095882177352905,
+          "310.id.x": -54,
+          "310.id.y": -37,
+          "310.id.z": 299,
+          "310.second.x": null,
+          "310.second.y": null,
+          "310.second.z": null,
+          "310.nearest.x": 0.32443341612815857,
+          "310.nearest.y": -0.3466401994228363,
+          "310.nearest.z": 0.14774741232395172,
+          "310.nearest.w": 0.4972381293773651,
+          "310.next.x": -0.26253247261047363,
+          "310.next.y": -0.44882097840309143,
+          "310.next.z": 1024,
+          "310.next.w": 1024,
+          "310.edge": 209.6656036376953,
+          "310.gradient.x": -6.426668643951416,
+          "310.gradient.y": 6.859548091888428,
+          "310.gradient.z": 6.920307159423828,
+          "moss": 0.9860471487045288,
+          "wetness": 0.9370226860046387,
+          "albedo.x": 0.09230425953865051,
+          "albedo.y": 0.1138017475605011,
+          "albedo.z": 0.023646904155611992
+        },
+        "expected": [
+          {
+            "id": [
+              -17,
+              -12,
+              95
+            ],
+            "second": [
+              -18,
+              -12,
+              96
+            ],
+            "nearest": [
+              -0.02784782648086548,
+              -0.31819215416908264,
+              0.11403128504753113,
+              0.3391531705856323
+            ],
+            "next": [
+              0.7158553004264832,
+              -0.23485857248306274,
+              -0.2684686481952667,
+              0.7998017072677612
+            ],
+            "shown": 1,
+            "edge": 0.23032426834106445,
+            "gradient": [
+              7.593987464904785,
+              5.155622959136963,
+              -5.157980918884277
+            ]
+          },
+          {
+            "id": [
+              -54,
+              -37,
+              299
+            ],
+            "second": [
+              -53,
+              -37,
+              300
+            ],
+            "nearest": [
+              0.32443341612815857,
+              -0.3466402292251587,
+              0.14774741232395172,
+              0.4972381591796875
+            ],
+            "next": [
+              -0.26253247261047363,
+              -0.44882097840309143,
+              -0.5523572564125061,
+              0.7585921883583069
+            ],
+            "shown": 0.4095882773399353,
+            "edge": 0.11179740726947784,
+            "gradient": [
+              -9.831589698791504,
+              1.03855562210083,
+              -10.094683647155762
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "frame": 23,
+      "xy": [
+        1054,
+        563
+      ],
+      "webgpu": {
+        "actual": {
+          "light.r": 836.5,
+          "light.g": 743.5,
+          "light.b": 416.5,
+          "rgb.r": 0.29411765933036804,
+          "rgb.g": 0.2666666805744171,
+          "rgb.b": 0.19607843458652496,
+          "300.place.x": 4.301548957824707,
+          "300.place.y": -0.5459775924682617,
+          "300.place.z": 5.2950263023376465,
+          "300.cell.x": 0,
+          "300.cell.y": 0,
+          "300.cell.z": 0,
+          "300.size.x": 1024,
+          "300.size.y": 1024,
+          "300.size.z": 1024,
+          "300.width": 0.015539578162133694,
+          "300.seed": 0,
+          "300.turn[0].x": 1.1352660655975342,
+          "300.turn[0].y": -0.2199077308177948,
+          "300.turn[0].z": -0.10828152298927307,
+          "300.turn[1].x": 0,
+          "300.turn[1].y": 1,
+          "300.turn[1].z": 0,
+          "300.turn[2].x": 0.1352660357952118,
+          "300.turn[2].y": -0.2199077308177948,
+          "300.turn[2].z": 0.8917185068130493,
+          "300.shown": 1,
+          "300.id.x": 65,
+          "300.id.y": -9,
+          "300.id.z": 81,
+          "300.second.x": 66,
+          "300.second.y": -9,
+          "300.second.z": 81,
+          "300.nearest.x": 0.3148746192455292,
+          "300.nearest.y": -0.2212957739830017,
+          "300.nearest.z": 0.19320052862167358,
+          "300.nearest.w": 0.43063244223594666,
+          "300.next.x": -0.2539435625076294,
+          "300.next.y": 0.48658937215805054,
+          "300.next.z": -0.0563042089343071,
+          "300.next.w": 0.5517488121986389,
+          "300.edge": 0.06055818498134613,
+          "300.gradient.x": -10.977652549743652,
+          "300.gradient.y": 13.683830261230469,
+          "300.gradient.z": -2.78499698638916,
+          "310.place.x": 4.2990922927856445,
+          "310.place.y": -0.5459775924682617,
+          "310.place.z": 5.292569637298584,
+          "310.cell.x": 0,
+          "310.cell.y": 0,
+          "310.cell.z": 0,
+          "310.size.x": 1024,
+          "310.size.y": 1024,
+          "310.size.z": 1024,
+          "310.width": 0.013379725627601147,
+          "310.seed": 0,
+          "310.turn[0].x": 1,
+          "310.turn[0].y": 0,
+          "310.turn[0].z": 0,
+          "310.turn[1].x": 0,
+          "310.turn[1].y": 1,
+          "310.turn[1].z": 0,
+          "310.turn[2].x": 0,
+          "310.turn[2].y": 0,
+          "310.turn[2].z": 1,
+          "310.shown": 0.39260926842689514,
+          "310.id.x": 206,
+          "310.id.y": -27,
+          "310.id.z": 254,
+          "310.second.x": 207,
+          "310.second.y": -26,
+          "310.second.z": 254,
+          "310.nearest.x": 0.5123899579048157,
+          "310.nearest.y": 0.5560048818588257,
+          "310.nearest.z": -0.12191236019134521,
+          "310.nearest.w": 0.7658638954162598,
+          "310.next.x": -0.39124637842178345,
+          "310.next.y": -0.8774736523628235,
+          "310.next.z": -0.07328677177429199,
+          "310.next.w": 0.9635376334190369,
+          "310.edge": 0.09875373542308807,
+          "310.gradient.x": -10.146376609802246,
+          "310.gradient.y": -15.446372985839844,
+          "310.gradient.z": 0.7844890356063843,
+          "moss": 0.5109429955482483,
+          "wetness": 0.5,
+          "albedo.x": 0.09156913310289383,
+          "albedo.y": 0.09043271094560623,
+          "albedo.z": 0.04465089365839958
+        },
+        "expected": [
+          {
+            "id": [
+              65,
+              -9,
+              81
+            ],
+            "second": [
+              66,
+              -9,
+              81
+            ],
+            "nearest": [
+              0.3148746192455292,
+              -0.2212957739830017,
+              0.19320054352283478,
+              0.43063244223594666
+            ],
+            "next": [
+              -0.2539435625076294,
+              0.4865894019603729,
+              -0.0563042089343071,
+              0.5517488121986389
+            ],
+            "shown": 1,
+            "edge": 0.06055818498134613,
+            "gradient": [
+              -10.977651596069336,
+              13.683832168579102,
+              -2.7849972248077393
+            ]
+          },
+          {
+            "id": [
+              206,
+              -27,
+              254
+            ],
+            "second": [
+              207,
+              -26,
+              254
+            ],
+            "nearest": [
+              0.5123899579048157,
+              0.5560048818588257,
+              -0.12191236019134521,
+              0.7658638954162598
+            ],
+            "next": [
+              -0.39124637842178345,
+              -0.8774736523628235,
+              -0.07328677177429199,
+              0.9635375738143921
+            ],
+            "shown": 0.3926093578338623,
+            "edge": 0.09875372052192688,
+            "gradient": [
+              -10.146378517150879,
+              -15.446377754211426,
+              0.784489095211029
+            ]
+          }
+        ]
+      },
+      "webgl2": {
+        "actual": {
+          "light.r": 930.5,
+          "light.g": 766,
+          "light.b": 530.5,
+          "rgb.r": 0.32549020648002625,
+          "rgb.g": 0.29019609093666077,
+          "rgb.b": 0.239215686917305,
+          "300.place.x": 4.301548957824707,
+          "300.place.y": -0.5459775924682617,
+          "300.place.z": 5.2950263023376465,
+          "300.cell.x": 0,
+          "300.cell.y": 0,
+          "300.cell.z": 0,
+          "300.size.x": 1024,
+          "300.size.y": 1024,
+          "300.size.z": 1024,
+          "300.width": 0.015539578162133694,
+          "300.seed": 0,
+          "300.turn[0].x": 1.1352660655975342,
+          "300.turn[0].y": -0.2199077159166336,
+          "300.turn[0].z": -0.10828151553869247,
+          "300.turn[1].x": 0,
+          "300.turn[1].y": 1,
+          "300.turn[1].z": 0,
+          "300.turn[2].x": 0.1352660208940506,
+          "300.turn[2].y": -0.2199077159166336,
+          "300.turn[2].z": 0.8917185068130493,
+          "300.shown": 1,
+          "300.id.x": 65,
+          "300.id.y": -9,
+          "300.id.z": 81,
+          "300.second.x": 66,
+          "300.second.y": -9,
+          "300.second.z": 81,
+          "300.nearest.x": 0.3148746192455292,
+          "300.nearest.y": -0.2212957739830017,
+          "300.nearest.z": 0.19320054352283478,
+          "300.nearest.w": 0.43063244223594666,
+          "300.next.x": -0.2539435625076294,
+          "300.next.y": 0.4865894019603729,
+          "300.next.z": 1024,
+          "300.next.w": 0.5517488121986389,
+          "300.edge": 0.06055818498134613,
+          "300.gradient.x": 1920.224853515625,
+          "300.gradient.y": -3125.9541015625,
+          "300.gradient.z": 12728.3427734375,
+          "310.place.x": 4.2990922927856445,
+          "310.place.y": -0.5459775924682617,
+          "310.place.z": 5.292569637298584,
+          "310.cell.x": 0,
+          "310.cell.y": 0,
+          "310.cell.z": 0,
+          "310.size.x": 1024,
+          "310.size.y": 1024,
+          "310.size.z": 1024,
+          "310.width": 0.013379725627601147,
+          "310.seed": 0,
+          "310.turn[0].x": 1,
+          "310.turn[0].y": 0,
+          "310.turn[0].z": 0,
+          "310.turn[1].x": 0,
+          "310.turn[1].y": 1,
+          "310.turn[1].z": 0,
+          "310.turn[2].x": 0,
+          "310.turn[2].y": 0,
+          "310.turn[2].z": 1,
+          "310.shown": 0.39260926842689514,
+          "310.id.x": 206,
+          "310.id.y": -27,
+          "310.id.z": 254,
+          "310.second.x": 207,
+          "310.second.y": -26,
+          "310.second.z": 254,
+          "310.nearest.x": 0.5123899579048157,
+          "310.nearest.y": 0.5560048818588257,
+          "310.nearest.z": -0.12191236019134521,
+          "310.nearest.w": 0.7658638954162598,
+          "310.next.x": -0.39124637842178345,
+          "310.next.y": -0.8774736523628235,
+          "310.next.z": 1024,
+          "310.next.w": 1024,
+          "310.edge": 200.92555236816406,
+          "310.gradient.x": -6.317775726318359,
+          "310.gradient.y": -6.859723091125488,
+          "310.gradient.z": 10.940046310424805,
+          "moss": 0.5109428763389587,
+          "wetness": 0.5,
+          "albedo.x": 0.11444953083992004,
+          "albedo.y": 0.105689637362957,
+          "albedo.z": 0.060719456523656845
+        },
+        "expected": [
+          {
+            "id": [
+              65,
+              -9,
+              81
+            ],
+            "second": [
+              66,
+              -9,
+              81
+            ],
+            "nearest": [
+              0.3148746192455292,
+              -0.2212957739830017,
+              0.19320054352283478,
+              0.43063244223594666
+            ],
+            "next": [
+              -0.2539435625076294,
+              0.4865894019603729,
+              -0.0563042089343071,
+              0.5517488121986389
+            ],
+            "shown": 1,
+            "edge": 0.06055818498134613,
+            "gradient": [
+              -10.977651596069336,
+              13.683832168579102,
+              -2.7849974632263184
+            ]
+          },
+          {
+            "id": [
+              206,
+              -27,
+              254
+            ],
+            "second": [
+              207,
+              -26,
+              254
+            ],
+            "nearest": [
+              0.5123899579048157,
+              0.5560048818588257,
+              -0.12191236019134521,
+              0.7658638954162598
+            ],
+            "next": [
+              -0.39124637842178345,
+              -0.8774736523628235,
+              -0.07328677177429199,
+              0.9635375738143921
+            ],
+            "shown": 0.3926093578338623,
+            "edge": 0.09875372052192688,
+            "gradient": [
+              -10.146378517150879,
+              -15.446377754211426,
+              0.784489095211029
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

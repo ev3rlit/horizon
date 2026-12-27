@@ -1,0 +1,184 @@
+{
+  "at": "2026-12-26T21:13:58.573Z",
+  "revision": "86c6b7576a0c5388d6bdb8caa3c3fbf1a5ecf134 + joint 03",
+  "scene": "physical/wide",
+  "playback": "reference",
+  "size": [
+    320,
+    180
+  ],
+  "dpr": 1,
+  "views": 1,
+  "seed": 17,
+  "hz": 60,
+  "parts": 1,
+  "probeSize": 128,
+  "inputs": {
+    "attackAt": 10000,
+    "windChangeAt": 250000,
+    "final": 500000
+  },
+  "full": [
+    31,
+    31,
+    31,
+    31,
+    31,
+    31
+  ],
+  "measured": 120,
+  "orders": [
+    "webgpu AB",
+    "webgpu BA",
+    "webgl2 AB",
+    "webgl2 BA"
+  ],
+  "condition": "per pair, per API; do not pool",
+  "minimumP50GainPct": 5,
+  "maximumP95IncreasePct": 10,
+  "minValidDeviceTimes": 114,
+  "image": {
+    "settings": {
+      "still": 1,
+      "motion": 1,
+      "extraAge": 1,
+      "extraWindLag": 1
+    },
+    "code": {
+      "still": 0.25,
+      "motion": 0.25,
+      "p99": 1,
+      "exactHistory": true
+    },
+    "maxMissing": 0
+  },
+  "trialLimit": 3,
+  "plan": [
+    {
+      "id": "r1",
+      "type": "settings",
+      "variable": "probeSize",
+      "from": 128,
+      "to": 64
+    },
+    {
+      "id": "r2",
+      "type": "settings",
+      "variable": "hz",
+      "from": 60,
+      "to": 30
+    },
+    {
+      "id": "r3",
+      "type": "code",
+      "variable": "repeated wide struct result transfer",
+      "from": "GLSL return by value",
+      "to": "GLSL out parameter for repeated struct initializers"
+    }
+  ],
+  "receipts": [
+    {
+      "file": "webgpu-reference-1.json",
+      "counts": {
+        "first": {
+          "total": 4,
+          "valid": 4,
+          "missing": {}
+        },
+        "later": {
+          "total": 120,
+          "valid": 120,
+          "missing": {}
+        }
+      },
+      "idle": {
+        "n": 120,
+        "p50": 25.990000002086163,
+        "p95": 37.41499999910593,
+        "p99": 38.00499999523163
+      }
+    },
+    {
+      "file": "webgpu-reference-2.json",
+      "counts": {
+        "first": {
+          "total": 4,
+          "valid": 4,
+          "missing": {}
+        },
+        "later": {
+          "total": 120,
+          "valid": 120,
+          "missing": {}
+        }
+      },
+      "idle": {
+        "n": 120,
+        "p50": 26.03999999910593,
+        "p95": 37.599999994039536,
+        "p99": 38.17999999970198
+      }
+    },
+    {
+      "file": "webgl2-reference-1.json",
+      "counts": {
+        "first": {
+          "total": 4,
+          "valid": 0,
+          "missing": {
+            "range": 4
+          }
+        },
+        "later": {
+          "total": 120,
+          "valid": 0,
+          "missing": {
+            "range": 120
+          }
+        }
+      },
+      "idle": {
+        "n": 120,
+        "p50": 34.07999999821186,
+        "p95": 45.01500000059605,
+        "p99": 45.54999999701977
+      }
+    },
+    {
+      "file": "webgl2-reference-2.json",
+      "counts": {
+        "first": {
+          "total": 4,
+          "valid": 0,
+          "missing": {
+            "range": 4
+          }
+        },
+        "later": {
+          "total": 120,
+          "valid": 0,
+          "missing": {
+            "range": 120
+          }
+        }
+      },
+      "idle": {
+        "n": 120,
+        "p50": 34,
+        "p95": 44.475000001490116,
+        "p99": 45.125
+      }
+    }
+  ],
+  "evidence": {
+    "baseline.json": "eea88ec5e1adc87b0028e19cee2edefddb0927a888706fcc1813f3f0723c2729",
+    "screens.json": "d6273aec40af38d102d1f95d5e8a65efbed50263fa53e55bb9e8c232714f1d80",
+    "webgl-query.json": "cee8c14a40eb36b7732b1dac3fd767389d168cb7c5ae266b31d3026611fe7ba0",
+    "fixed.json": "38937857214c275e9e8c3536033943a52fa3f5fba4e7ee0c35dcef8db0991d8b",
+    "gravel-half.json": "d1c80a6c811b153e0081393ef8dee0697345cd5d6717ddb29c1c786e3ca9fdc7",
+    "gravel-base.json": "7802f49620ee881d841fe6a8c6da47cf0f6a145c671f72b0b5100b6febe743d5",
+    "gravel-base720.json": "bac76505bacb36d47f998499122fceb6ebd15f7a2578d809214a5761ed6d88ab",
+    "gravel-base1080.json": "fb59bb75b52f01bdfb2df6c21ba5daed7d47b1c6b91efff09942ddf76170dc94",
+    "gravel-stages.json": "28413bcdbf1f5e7600b9f46b4eb4838d709a378b61e33a6263e396f1e91f7e55"
+  }
+}

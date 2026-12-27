@@ -1,0 +1,217 @@
+--- a/examples/rendering/execution/measure/cells.ts
++++ b/examples/rendering/execution/measure/cells.ts
+@@ -3,8 +3,10 @@
+ import { frame, present, simpleToneMap, surfaces } from '@everlight/rendering/features'
+ import { createRenderer, sceneData, sceneHost } from '@everlight/rendering/host'
+
++import { fixedCases } from './fixed'
++type Fixed = ReturnType<typeof fixedCases>
+ const names = ['nearest', 'next', 'edge'] as const
+-type Output = (typeof names)[number]
++type Output = (typeof names)[number] | 'rank'
+ const tolerance = 1e-5
+
+ // With zero jitter the centre of this cell is nearest. Since |x| > |y| > |z|
+@@ -23,8 +25,22 @@
+   }
+ }
+
+-function probe(outputs: readonly Output[]) {
+-  const values = { nearest: 'c.nearest', next: 'c.next', edge: 'vec4f(e.gradient, e.value)' }
++function probe(outputs: readonly Output[], fixed?: Fixed) {
++  const setup =
++    fixed?.shader ??
++    `
++          let f = vec3f(0.125 + 0.25 * f32(id.x),
++            0.4375 + 0.125 * f32(id.y % 2u), 0.46875 + 0.0625 * f32(id.y / 2u));
++          let at = Point(vec3i(0), f, vec3f(1.0),
++            mat3x3f(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), 0.0001, 0u);
++          let c = cells_find(at, 1.0, 0.0, 5u);
++  `
++  const values = {
++    rank: 'vec4f(vec3f(c.id), c.shown)',
++    nearest: 'c.nearest',
++    next: 'c.next',
++    edge: 'vec4f(e.gradient, e.value)',
++  }
+   return pass.image('cells.read.' + outputs[0], {
+     effect: true,
+     writes: outputs.map((name) => write('cells.' + name, { as: 'out_' + name })),
+@@ -32,11 +48,7 @@
+       uses: ['field.noise'],
+       code: wgsl`
+         fn kernel(id: vec3u) -> Out {
+-          let f = vec3f(0.125 + 0.25 * f32(id.x),
+-            0.4375 + 0.125 * f32(id.y % 2u), 0.46875 + 0.0625 * f32(id.y / 2u));
+-          let at = Point(vec3i(0), f, vec3f(1.0),
+-            mat3x3f(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), 0.0001, 0u);
+-          let c = cells_find(at, 1.0, 0.0, 5u);
++          ${setup}
+           let e = cells_edge(c);
+           return Out(${outputs.map((name) => values[name]).join(', ')});
+         }
+@@ -45,8 +57,12 @@
+   })
+ }
+
+-function compare(name: Output, pixels: Pixels | null) {
+-  const expected = Array.from({ length: 16 }, (_, i) => reference(i)[name])
++function compare(name: Output, pixels: Pixels | null, fixed?: Fixed) {
++  const expected = Array.from({ length: 16 }, (_, i) => {
++    if (fixed) return fixed.reference[i][name]
++    if (name === 'rank') throw Error('Missing fixed input')
++    return reference(i)[name]
++  })
+   if (!pixels) return { expected, actual: null, error: null }
+   if (pixels.width !== 4 || pixels.height !== 4 || pixels.channels !== 4 || pixels.data.length !== 64)
+     throw Error('Wrong cell readback size for ' + name)
+@@ -64,12 +80,23 @@
+
+ /** Read both ranked candidates and their half-distance difference at 16 non-tied positions. */
+ export async function cells(device: Device, capture: boolean) {
++  const base = await run(device, capture)
++  if (capture && !base.passed) throw Error('Zero-jitter control failed')
++  const fixed = []
++  for (let i = 0; i < 2; i++) fixed.push(await run(device, capture, fixedCases(i)))
++  return { ...base, fixed }
++}
++
++async function run(device: Device, capture: boolean, fixed?: Fixed) {
+   const renderer = createRenderer({ device, modules: [sceneHost()] })
+   try {
+     // Three rgba32float targets use 48 bytes. Default 32-byte raster devices need two passes.
+     const { colorBytes, colorAttachments } = device.capabilities.limits
++    const targets: readonly Output[] = fixed ? [...names, 'rank'] : names
+     const groups =
+-      colorBytes >= 48 && colorAttachments >= 3 ? [names] : [names.slice(0, 2), names.slice(2)]
++      colorBytes >= 16 * targets.length && colorAttachments >= targets.length
++        ? [targets]
++        : [targets.slice(0, 2), targets.slice(2)]
+     const document = render.define(
+       'cells',
+       sceneData({ textureSize: 4 }),
+@@ -78,14 +105,14 @@
+       feature(
+         'cells.probe',
+         { category: 'debug', description: 'Compare lattice distances and the edge gradient.' },
+-        names.map((name) =>
++        targets.map((name) =>
+           texture('cells.' + name, {
+             format: 'rgba32float',
+             size: extent.fixed(4, 4),
+             lifetime: lifetime.frame(),
+           }),
+         ),
+-        groups.map(probe),
++        groups.map((g) => probe(g, fixed)),
+         pass.image('cells.black', {
+           writes: [write('scene.resolved', { as: 'color', stage: 'resolve' })],
+           program: 'fn kernel(id: vec3u) -> Out { return Out(vec4f(0.0)); }',
+@@ -113,12 +140,25 @@
+     view.render({ time: 0, delta: 0 })
+     await device.idle()
+     const read = async (name: Output) =>
+-      compare(name, capture ? await view.capture('cells.' + name) : null)
++      compare(name, capture ? await view.capture('cells.' + name) : null, fixed)
+     const nearest = await read('nearest')
+     const next = await read('next')
+     const edge = await read('edge')
+-    const passed = capture ? [nearest, next, edge].every((v) => v.error! <= tolerance) : null
+-    return { tolerance, samples: 16, targets: groups.map((g) => g.length), passed, nearest, next, edge }
++    const rank = fixed ? await read('rank') : undefined
++    const passed = capture
++      ? [nearest, next, edge, ...(rank ? [rank] : [])].every((v) => v.error! <= tolerance)
++      : null
++    return {
++      tolerance,
++      samples: 16,
++      targets: groups.map((g) => g.length),
++      passed,
++      nearest,
++      next,
++      edge,
++      rank,
++      inputs: fixed?.samples,
++    }
+   } finally {
+     renderer.dispose()
+   }
+--- /dev/null
++++ b/examples/rendering/execution/measure/fixed.ts
+@@ -0,0 +1,76 @@
++import { gravelTies, referenceCells } from './gravel-reference'
++
++// Ground inputs read directly from geometry.draw/ground, WebGPU base, 0 and 6.
++// Each group uses a complete tie triplet for x/y/z and the real point plus
++// its six adjacent float32 positions. Nothing here changes the production shader.
++const measured = [
++  [-1.092362403869629, -0.7620294094085693, 6.244572162628174, 0.052557673305273056],
++  [4.149884223937988, -0.5544304847717285, 5.231103420257568, 0.052560534328222275],
++]
++function adjacent(x: number, step: number) {
++  const f = new Float32Array([x])
++  new Uint32Array(f.buffer)[0] += x < 0 ? -step : step
++  return f[0]
++}
++
++export function fixedCases(batch: number) {
++  const [x, y, z, width] = measured[batch]
++  const real = {
++    place: [x, y, z],
++    width,
++    seed: 0,
++    cell: [0, 0, 0],
++    size: [1024, 1024, 1024],
++    turn: [
++      [1, 0, 0],
++      [0, 1, 0],
++      [0, 0, 1],
++    ],
++  }
++  const samples = [
++    ...gravelTies.slice(3 * batch, 3 * batch + 3).flatMap(({ point, seed, axis }) =>
++      [-1, 0, 1].map((step) => {
++        const place = point.place.slice()
++        place[axis] = adjacent(place[axis], step)
++        return { point: { ...point, place }, seed }
++      }),
++    ),
++    { point: real, seed: 300 as const },
++    ...[0, 1, 2].flatMap((axis) =>
++      [-1, 1].map((step) => {
++        const place = real.place.slice()
++        place[axis] = adjacent(place[axis], step)
++        return { point: { ...real, place }, seed: 300 as const }
++      }),
++    ),
++  ]
++  const scalar = (n: number) => Math.fround(n).toPrecision(12)
++  const shader = [
++    'let idx = id.x + 4u * id.y;',
++    'var pos = vec3f(0.0); var width = 0.0; var size = 1.0; var spacing = 1.0; var salt = 0u;',
++    ...samples.map(
++      ({ point, seed }, i) =>
++        'if (idx == ' +
++        i +
++        'u) { pos = vec3f(' +
++        point.place.map(scalar).join(', ') +
++        '); width = ' +
++        scalar(point.width) +
++        '; size = ' +
++        scalar(point.size[0]) +
++        '; spacing = ' +
++        (seed === 300 ? '0.065' : '0.0208') +
++        '; salt = ' +
++        seed +
++        'u; }',
++    ),
++    'let at = Point(vec3i(0), pos, vec3f(size),',
++    '  mat3x3f(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), width, 0u);',
++    'let c = cells_find(at, spacing, 0.85, salt);',
++  ].join('\n')
++  const reference = samples.map(({ point, seed }) => {
++    const c = referenceCells(point, seed)
++    return { ...c, edge: [...c.gradient, c.edge], rank: [...c.id, c.shown] }
++  })
++  return { shader, samples, reference }
++}

@@ -1,0 +1,5179 @@
+{
+  "tag": "r1",
+  "settings": {
+    "A": {
+      "hz": 60,
+      "parts": 1,
+      "width": 320,
+      "height": 180,
+      "views": 1
+    },
+    "B": {
+      "hz": 60,
+      "parts": 1,
+      "width": 320,
+      "height": 180,
+      "views": 1,
+      "probeSize": 64
+    }
+  },
+  "mode": "settings",
+  "passed": false,
+  "pairs": [
+    {
+      "order": "AB",
+      "start": 1798319698219,
+      "end": 1798319733588,
+      "cost": {
+        "api": "webgpu",
+        "A": "webgpu-r1-AB-A.json",
+        "B": "webgpu-r1-AB-B.json",
+        "gain": 18.973346521568047,
+        "tail": -34.229366477331126,
+        "wallPass": true,
+        "timerPass": true
+      },
+      "image": {
+        "kind": "quality",
+        "mode": "settings",
+        "reference": {
+          "file": "webgpu-r1-AB-A.json",
+          "api": "webgpu",
+          "name": "reference",
+          "native": true,
+          "regionsSha256": "b35581e27254d913f6ff73906631b1cf4b5bd869bf5eb19fc691e42166556c42",
+          "sha256": "c1ca6f2f40f02c11043c66882afcaba7ed53939a983815c0ef9604315f6049c7",
+          "completion": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              15,
+              15
+            ],
+            [
+              17,
+              17
+            ],
+            [
+              19,
+              19
+            ],
+            [
+              21,
+              21
+            ],
+            [
+              23,
+              23
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              27,
+              27
+            ],
+            [
+              29,
+              29
+            ]
+          ],
+          "age": {
+            "n": 31,
+            "p50": 0,
+            "p95": 1,
+            "p99": 1
+          },
+          "maxAge": 1,
+          "windLag": 0
+        },
+        "candidate": {
+          "file": "webgpu-r1-AB-B.json",
+          "api": "webgpu",
+          "name": "referenceProbe64",
+          "native": true,
+          "regionsSha256": "3fb127681d31e875e9eb36795e930d382409871f51176a357f9b238d2f4ca4a4",
+          "sha256": "828ef868d0b714261435c358289e61e873782b47b9e081988a6682de7ca07bfa",
+          "completion": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              15,
+              15
+            ],
+            [
+              17,
+              17
+            ],
+            [
+              19,
+              19
+            ],
+            [
+              21,
+              21
+            ],
+            [
+              23,
+              23
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              27,
+              27
+            ],
+            [
+              29,
+              29
+            ]
+          ],
+          "age": {
+            "n": 31,
+            "p50": 0,
+            "p95": 1,
+            "p99": 1
+          },
+          "maxAge": 1,
+          "windLag": 0
+        },
+        "summary": {
+          "pass": true,
+          "complete": true,
+          "variable": "probeSize",
+          "sameSchedule": true,
+          "maxExtraAge": 0,
+          "still": {
+            "n": 1209600,
+            "mean": 0.02595899470899471,
+            "p99": 1,
+            "max": 74,
+            "first": {
+              "frame": 6,
+              "x": 73,
+              "y": 0,
+              "channel": 2,
+              "error": 1
+            },
+            "peak": {
+              "frame": 6,
+              "x": 52,
+              "y": 168,
+              "channel": 0,
+              "error": 74
+            },
+            "changed": 16241,
+            "aboveOne": 1617,
+            "aboveEight": 613,
+            "above32": 97
+          },
+          "motion": {
+            "n": 4147200,
+            "mean": 0.13063633294753085,
+            "p99": 1,
+            "max": 85,
+            "first": {
+              "frame": 7,
+              "x": 73,
+              "y": 0,
+              "channel": 2,
+              "error": 1
+            },
+            "peak": {
+              "frame": 22,
+              "x": 57,
+              "y": 168,
+              "channel": 0,
+              "error": 85
+            },
+            "changed": 490957,
+            "aboveOne": 11853,
+            "aboveEight": 1623,
+            "above32": 179
+          },
+          "all": {
+            "n": 5356800,
+            "mean": 0.13100993130227,
+            "p99": 1,
+            "max": 91,
+            "first": {
+              "frame": 6,
+              "x": 73,
+              "y": 0,
+              "channel": 2,
+              "error": 1
+            },
+            "peak": {
+              "frame": 30,
+              "x": 47,
+              "y": 168,
+              "channel": 0,
+              "error": 91
+            },
+            "changed": 375651,
+            "aboveOne": 33548,
+            "aboveEight": 14122,
+            "above32": 1737
+          },
+          "peak": {
+            "frame": 30,
+            "x": 47,
+            "y": 168,
+            "channel": 0,
+            "error": 91
+          }
+        },
+        "regions": {
+          "fixed": [
+            {
+              "id": "113,148",
+              "center": [
+                113,
+                148
+              ]
+            },
+            {
+              "id": "263,140",
+              "center": [
+                263,
+                140
+              ]
+            }
+          ],
+          "absent": [
+            "wheel"
+          ],
+          "missing": [],
+          "groups": {
+            "113,148": {
+              "all": {
+                "n": 837,
+                "mean": 0.14097968936678615,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "changed": 118,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "still": {
+                "n": 189,
+                "mean": 0.037037037037037035,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "changed": 7,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "motion": {
+                "n": 648,
+                "mean": 0.2623456790123457,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 7,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 7,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "changed": 170,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              }
+            },
+            "263,140": {
+              "all": {
+                "n": 837,
+                "mean": 0.03106332138590203,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "changed": 26,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "still": {
+                "n": 189,
+                "mean": 0.005291005291005291,
+                "p99": 0,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "changed": 1,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "motion": {
+                "n": 648,
+                "mean": 0.07716049382716049,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 7,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 7,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "changed": 50,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              }
+            },
+            "shore": {
+              "all": {
+                "n": 610914,
+                "mean": 0.37854591644650476,
+                "p99": 7,
+                "max": 91,
+                "first": {
+                  "frame": 6,
+                  "x": 116,
+                  "y": 133,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 30,
+                  "x": 47,
+                  "y": 168,
+                  "channel": 0,
+                  "error": 91
+                },
+                "changed": 87682,
+                "aboveOne": 13746,
+                "aboveEight": 5461,
+                "above32": 1116
+              },
+              "still": {
+                "n": 135555,
+                "mean": 0.0782117959499834,
+                "p99": 1,
+                "max": 71,
+                "first": {
+                  "frame": 6,
+                  "x": 116,
+                  "y": 133,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 49,
+                  "y": 160,
+                  "channel": 0,
+                  "error": 71
+                },
+                "changed": 3866,
+                "aboveOne": 623,
+                "aboveEight": 239,
+                "above32": 55
+              },
+              "motion": {
+                "n": 475359,
+                "mean": 0.29661582088484706,
+                "p99": 2,
+                "max": 85,
+                "first": {
+                  "frame": 7,
+                  "x": 178,
+                  "y": 132,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 22,
+                  "x": 57,
+                  "y": 168,
+                  "channel": 0,
+                  "error": 85
+                },
+                "changed": 107191,
+                "aboveOne": 6247,
+                "aboveEight": 1168,
+                "above32": 137
+              }
+            },
+            "rock": {
+              "all": {
+                "n": 1137855,
+                "mean": 0.23041600203892412,
+                "p99": 2,
+                "max": 91,
+                "first": {
+                  "frame": 6,
+                  "x": 267,
+                  "y": 63,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 30,
+                  "x": 47,
+                  "y": 168,
+                  "channel": 0,
+                  "error": 91
+                },
+                "changed": 118099,
+                "aboveOne": 14131,
+                "aboveEight": 5461,
+                "above32": 1116
+              },
+              "still": {
+                "n": 255360,
+                "mean": 0.04724702380952381,
+                "p99": 1,
+                "max": 71,
+                "first": {
+                  "frame": 6,
+                  "x": 267,
+                  "y": 63,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 49,
+                  "y": 160,
+                  "channel": 0,
+                  "error": 71
+                },
+                "changed": 5292,
+                "aboveOne": 652,
+                "aboveEight": 239,
+                "above32": 55
+              },
+              "motion": {
+                "n": 882495,
+                "mean": 0.21226975790231106,
+                "p99": 1,
+                "max": 85,
+                "first": {
+                  "frame": 7,
+                  "x": 26,
+                  "y": 61,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 22,
+                  "x": 57,
+                  "y": 168,
+                  "channel": 0,
+                  "error": 85
+                },
+                "changed": 153229,
+                "aboveOne": 6480,
+                "aboveEight": 1168,
+                "above32": 137
+              }
+            },
+            "wheel": {
+              "all": null,
+              "still": null,
+              "motion": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "order": "BA",
+      "start": 1798319733671,
+      "end": 1798319769407,
+      "cost": {
+        "api": "webgpu",
+        "A": "webgpu-r1-BA-A.json",
+        "B": "webgpu-r1-BA-B.json",
+        "gain": 20.434527298659265,
+        "tail": -34.93132239515636,
+        "wallPass": true,
+        "timerPass": true
+      },
+      "image": {
+        "kind": "quality",
+        "mode": "settings",
+        "reference": {
+          "file": "webgpu-r1-BA-A.json",
+          "api": "webgpu",
+          "name": "reference",
+          "native": true,
+          "regionsSha256": "93398d4bbd19863db9ac704c83ebf68b41770fe19cf77a2cb03d37253b2fad59",
+          "sha256": "c1ca6f2f40f02c11043c66882afcaba7ed53939a983815c0ef9604315f6049c7",
+          "completion": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              15,
+              15
+            ],
+            [
+              17,
+              17
+            ],
+            [
+              19,
+              19
+            ],
+            [
+              21,
+              21
+            ],
+            [
+              23,
+              23
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              27,
+              27
+            ],
+            [
+              29,
+              29
+            ]
+          ],
+          "age": {
+            "n": 31,
+            "p50": 0,
+            "p95": 1,
+            "p99": 1
+          },
+          "maxAge": 1,
+          "windLag": 0
+        },
+        "candidate": {
+          "file": "webgpu-r1-BA-B.json",
+          "api": "webgpu",
+          "name": "referenceProbe64",
+          "native": true,
+          "regionsSha256": "ac1ee520eb01947503f45ceb48f8a3e4c6b013665791cc583631a1a44fa10e81",
+          "sha256": "828ef868d0b714261435c358289e61e873782b47b9e081988a6682de7ca07bfa",
+          "completion": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              15,
+              15
+            ],
+            [
+              17,
+              17
+            ],
+            [
+              19,
+              19
+            ],
+            [
+              21,
+              21
+            ],
+            [
+              23,
+              23
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              27,
+              27
+            ],
+            [
+              29,
+              29
+            ]
+          ],
+          "age": {
+            "n": 31,
+            "p50": 0,
+            "p95": 1,
+            "p99": 1
+          },
+          "maxAge": 1,
+          "windLag": 0
+        },
+        "summary": {
+          "pass": true,
+          "complete": true,
+          "variable": "probeSize",
+          "sameSchedule": true,
+          "maxExtraAge": 0,
+          "still": {
+            "n": 1209600,
+            "mean": 0.02595899470899471,
+            "p99": 1,
+            "max": 74,
+            "first": {
+              "frame": 6,
+              "x": 73,
+              "y": 0,
+              "channel": 2,
+              "error": 1
+            },
+            "peak": {
+              "frame": 6,
+              "x": 52,
+              "y": 168,
+              "channel": 0,
+              "error": 74
+            },
+            "changed": 16241,
+            "aboveOne": 1617,
+            "aboveEight": 613,
+            "above32": 97
+          },
+          "motion": {
+            "n": 4147200,
+            "mean": 0.13063633294753085,
+            "p99": 1,
+            "max": 85,
+            "first": {
+              "frame": 7,
+              "x": 73,
+              "y": 0,
+              "channel": 2,
+              "error": 1
+            },
+            "peak": {
+              "frame": 22,
+              "x": 57,
+              "y": 168,
+              "channel": 0,
+              "error": 85
+            },
+            "changed": 490957,
+            "aboveOne": 11853,
+            "aboveEight": 1623,
+            "above32": 179
+          },
+          "all": {
+            "n": 5356800,
+            "mean": 0.13100993130227,
+            "p99": 1,
+            "max": 91,
+            "first": {
+              "frame": 6,
+              "x": 73,
+              "y": 0,
+              "channel": 2,
+              "error": 1
+            },
+            "peak": {
+              "frame": 30,
+              "x": 47,
+              "y": 168,
+              "channel": 0,
+              "error": 91
+            },
+            "changed": 375651,
+            "aboveOne": 33548,
+            "aboveEight": 14122,
+            "above32": 1737
+          },
+          "peak": {
+            "frame": 30,
+            "x": 47,
+            "y": 168,
+            "channel": 0,
+            "error": 91
+          }
+        },
+        "regions": {
+          "fixed": [
+            {
+              "id": "113,148",
+              "center": [
+                113,
+                148
+              ]
+            },
+            {
+              "id": "263,140",
+              "center": [
+                263,
+                140
+              ]
+            }
+          ],
+          "absent": [
+            "wheel"
+          ],
+          "missing": [],
+          "groups": {
+            "113,148": {
+              "all": {
+                "n": 837,
+                "mean": 0.14097968936678615,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "changed": 118,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "still": {
+                "n": 189,
+                "mean": 0.037037037037037035,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "changed": 7,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "motion": {
+                "n": 648,
+                "mean": 0.2623456790123457,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 7,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 7,
+                  "x": 113,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "changed": 170,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              }
+            },
+            "263,140": {
+              "all": {
+                "n": 837,
+                "mean": 0.03106332138590203,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "changed": 26,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "still": {
+                "n": 189,
+                "mean": 0.005291005291005291,
+                "p99": 0,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "changed": 1,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "motion": {
+                "n": 648,
+                "mean": 0.07716049382716049,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 7,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 7,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 2,
+                  "error": 1
+                },
+                "changed": 50,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              }
+            },
+            "shore": {
+              "all": {
+                "n": 610914,
+                "mean": 0.37854591644650476,
+                "p99": 7,
+                "max": 91,
+                "first": {
+                  "frame": 6,
+                  "x": 116,
+                  "y": 133,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 30,
+                  "x": 47,
+                  "y": 168,
+                  "channel": 0,
+                  "error": 91
+                },
+                "changed": 87682,
+                "aboveOne": 13746,
+                "aboveEight": 5461,
+                "above32": 1116
+              },
+              "still": {
+                "n": 135555,
+                "mean": 0.0782117959499834,
+                "p99": 1,
+                "max": 71,
+                "first": {
+                  "frame": 6,
+                  "x": 116,
+                  "y": 133,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 49,
+                  "y": 160,
+                  "channel": 0,
+                  "error": 71
+                },
+                "changed": 3866,
+                "aboveOne": 623,
+                "aboveEight": 239,
+                "above32": 55
+              },
+              "motion": {
+                "n": 475359,
+                "mean": 0.29661582088484706,
+                "p99": 2,
+                "max": 85,
+                "first": {
+                  "frame": 7,
+                  "x": 178,
+                  "y": 132,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 22,
+                  "x": 57,
+                  "y": 168,
+                  "channel": 0,
+                  "error": 85
+                },
+                "changed": 107191,
+                "aboveOne": 6247,
+                "aboveEight": 1168,
+                "above32": 137
+              }
+            },
+            "rock": {
+              "all": {
+                "n": 1137855,
+                "mean": 0.23041600203892412,
+                "p99": 2,
+                "max": 91,
+                "first": {
+                  "frame": 6,
+                  "x": 267,
+                  "y": 63,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 30,
+                  "x": 47,
+                  "y": 168,
+                  "channel": 0,
+                  "error": 91
+                },
+                "changed": 118099,
+                "aboveOne": 14131,
+                "aboveEight": 5461,
+                "above32": 1116
+              },
+              "still": {
+                "n": 255360,
+                "mean": 0.04724702380952381,
+                "p99": 1,
+                "max": 71,
+                "first": {
+                  "frame": 6,
+                  "x": 267,
+                  "y": 63,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 49,
+                  "y": 160,
+                  "channel": 0,
+                  "error": 71
+                },
+                "changed": 5292,
+                "aboveOne": 652,
+                "aboveEight": 239,
+                "above32": 55
+              },
+              "motion": {
+                "n": 882495,
+                "mean": 0.21226975790231106,
+                "p99": 1,
+                "max": 85,
+                "first": {
+                  "frame": 7,
+                  "x": 26,
+                  "y": 61,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 22,
+                  "x": 57,
+                  "y": 168,
+                  "channel": 0,
+                  "error": 85
+                },
+                "changed": 153229,
+                "aboveOne": 6480,
+                "aboveEight": 1168,
+                "above32": 137
+              }
+            },
+            "wheel": {
+              "all": null,
+              "still": null,
+              "motion": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "order": "AB",
+      "start": 1798319798790,
+      "end": 1798319839202,
+      "cost": {
+        "api": "webgl2",
+        "A": "webgl2-r1-AB-A.json",
+        "B": "webgl2-r1-AB-B.json",
+        "gain": 13.909331768195255,
+        "tail": -22.525750115341403,
+        "wallPass": true,
+        "timerPass": false
+      },
+      "image": {
+        "kind": "quality",
+        "mode": "settings",
+        "reference": {
+          "file": "webgl2-r1-AB-A.json",
+          "api": "webgl2",
+          "name": "reference",
+          "native": true,
+          "regionsSha256": "5fa870a29e622928f0a0b4d766e6bf5eab4bd6289e59bd9aca34e46248c39674",
+          "sha256": "6debf57dd944ccae6f69eb9f1bc19768432d7f22c47209e56a74125d20542e63",
+          "completion": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              15,
+              15
+            ],
+            [
+              17,
+              17
+            ],
+            [
+              19,
+              19
+            ],
+            [
+              21,
+              21
+            ],
+            [
+              23,
+              23
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              27,
+              27
+            ],
+            [
+              29,
+              29
+            ]
+          ],
+          "age": {
+            "n": 31,
+            "p50": 0,
+            "p95": 1,
+            "p99": 1
+          },
+          "maxAge": 1,
+          "windLag": 0
+        },
+        "candidate": {
+          "file": "webgl2-r1-AB-B.json",
+          "api": "webgl2",
+          "name": "referenceProbe64",
+          "native": true,
+          "regionsSha256": "3aea1384169a31a060528e3706add98abfa9bfe04deef5dbacfbc1d1d3cfd919",
+          "sha256": "4972c674548fe5538742ca4bd82397f2592d1bf3aec4ad30f78b92444125e0b4",
+          "completion": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              15,
+              15
+            ],
+            [
+              17,
+              17
+            ],
+            [
+              19,
+              19
+            ],
+            [
+              21,
+              21
+            ],
+            [
+              23,
+              23
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              27,
+              27
+            ],
+            [
+              29,
+              29
+            ]
+          ],
+          "age": {
+            "n": 31,
+            "p50": 0,
+            "p95": 1,
+            "p99": 1
+          },
+          "maxAge": 1,
+          "windLag": 0
+        },
+        "summary": {
+          "pass": true,
+          "complete": true,
+          "variable": "probeSize",
+          "sameSchedule": true,
+          "maxExtraAge": 0,
+          "still": {
+            "n": 1209600,
+            "mean": 0.017431382275132277,
+            "p99": 1,
+            "max": 9,
+            "first": {
+              "frame": 6,
+              "x": 29,
+              "y": 0,
+              "channel": 1,
+              "error": 1
+            },
+            "peak": {
+              "frame": 6,
+              "x": 301,
+              "y": 149,
+              "channel": 0,
+              "error": 9
+            },
+            "changed": 19171,
+            "aboveOne": 1641,
+            "aboveEight": 1,
+            "above32": 0
+          },
+          "motion": {
+            "n": 4147200,
+            "mean": 0.13190562307098766,
+            "p99": 1,
+            "max": 27,
+            "first": {
+              "frame": 7,
+              "x": 29,
+              "y": 0,
+              "channel": 1,
+              "error": 1
+            },
+            "peak": {
+              "frame": 20,
+              "x": 7,
+              "y": 171,
+              "channel": 0,
+              "error": 27
+            },
+            "changed": 536312,
+            "aboveOne": 8710,
+            "aboveEight": 40,
+            "above32": 0
+          },
+          "all": {
+            "n": 5356800,
+            "mean": 0.0910659348864994,
+            "p99": 1,
+            "max": 29,
+            "first": {
+              "frame": 6,
+              "x": 29,
+              "y": 0,
+              "channel": 1,
+              "error": 1
+            },
+            "peak": {
+              "frame": 27,
+              "x": 295,
+              "y": 149,
+              "channel": 0,
+              "error": 29
+            },
+            "changed": 449007,
+            "aboveOne": 31882,
+            "aboveEight": 212,
+            "above32": 0
+          },
+          "peak": {
+            "frame": 27,
+            "x": 295,
+            "y": 149,
+            "channel": 0,
+            "error": 29
+          }
+        },
+        "regions": {
+          "fixed": [
+            {
+              "id": "113,148",
+              "center": [
+                113,
+                148
+              ]
+            },
+            {
+              "id": "263,140",
+              "center": [
+                263,
+                140
+              ]
+            }
+          ],
+          "absent": [
+            "wheel"
+          ],
+          "missing": [],
+          "groups": {
+            "113,148": {
+              "all": {
+                "n": 837,
+                "mean": 0.18518518518518517,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 114,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 114,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "changed": 155,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "still": {
+                "n": 189,
+                "mean": 0.031746031746031744,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 114,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 114,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "changed": 6,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "motion": {
+                "n": 648,
+                "mean": 0.2839506172839506,
+                "p99": 1,
+                "max": 2,
+                "first": {
+                  "frame": 7,
+                  "x": 112,
+                  "y": 147,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 8,
+                  "x": 112,
+                  "y": 148,
+                  "channel": 0,
+                  "error": 2
+                },
+                "changed": 183,
+                "aboveOne": 1,
+                "aboveEight": 0,
+                "above32": 0
+              }
+            },
+            "263,140": {
+              "all": {
+                "n": 837,
+                "mean": 0.05137395459976105,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "changed": 43,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "still": {
+                "n": 189,
+                "mean": 0.005291005291005291,
+                "p99": 0,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "changed": 1,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "motion": {
+                "n": 648,
+                "mean": 0.12037037037037036,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 7,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 7,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "changed": 78,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              }
+            },
+            "shore": {
+              "all": {
+                "n": 610914,
+                "mean": 0.2332537804011694,
+                "p99": 2,
+                "max": 29,
+                "first": {
+                  "frame": 6,
+                  "x": 173,
+                  "y": 132,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 27,
+                  "x": 295,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 29
+                },
+                "changed": 126168,
+                "aboveOne": 13500,
+                "aboveEight": 103,
+                "above32": 0
+              },
+              "still": {
+                "n": 135555,
+                "mean": 0.046438714912766035,
+                "p99": 1,
+                "max": 9,
+                "first": {
+                  "frame": 6,
+                  "x": 173,
+                  "y": 132,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 301,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 9
+                },
+                "changed": 5463,
+                "aboveOne": 700,
+                "aboveEight": 1,
+                "above32": 0
+              },
+              "motion": {
+                "n": 475359,
+                "mean": 0.2871051142399744,
+                "p99": 2,
+                "max": 19,
+                "first": {
+                  "frame": 7,
+                  "x": 173,
+                  "y": 132,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 28,
+                  "x": 294,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 19
+                },
+                "changed": 130480,
+                "aboveOne": 5123,
+                "aboveEight": 15,
+                "above32": 0
+              }
+            },
+            "rock": {
+              "all": {
+                "n": 1137855,
+                "mean": 0.15170034846267758,
+                "p99": 2,
+                "max": 29,
+                "first": {
+                  "frame": 6,
+                  "x": 266,
+                  "y": 64,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 27,
+                  "x": 295,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 29
+                },
+                "changed": 155773,
+                "aboveOne": 13890,
+                "aboveEight": 103,
+                "above32": 0
+              },
+              "still": {
+                "n": 255360,
+                "mean": 0.030396303258145362,
+                "p99": 1,
+                "max": 9,
+                "first": {
+                  "frame": 6,
+                  "x": 266,
+                  "y": 64,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 301,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 9
+                },
+                "changed": 6894,
+                "aboveOne": 727,
+                "aboveEight": 1,
+                "above32": 0
+              },
+              "motion": {
+                "n": 882495,
+                "mean": 0.20536660264364104,
+                "p99": 1,
+                "max": 19,
+                "first": {
+                  "frame": 7,
+                  "x": 266,
+                  "y": 64,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 28,
+                  "x": 294,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 19
+                },
+                "changed": 174947,
+                "aboveOne": 5365,
+                "aboveEight": 15,
+                "above32": 0
+              }
+            },
+            "wheel": {
+              "all": null,
+              "still": null,
+              "motion": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "order": "BA",
+      "start": 1798319839276,
+      "end": 1798319879916,
+      "cost": {
+        "api": "webgl2",
+        "A": "webgl2-r1-BA-A.json",
+        "B": "webgl2-r1-BA-B.json",
+        "gain": 12.994938955460093,
+        "tail": -23.024983112289814,
+        "wallPass": true,
+        "timerPass": false
+      },
+      "image": {
+        "kind": "quality",
+        "mode": "settings",
+        "reference": {
+          "file": "webgl2-r1-BA-A.json",
+          "api": "webgl2",
+          "name": "reference",
+          "native": true,
+          "regionsSha256": "026d42047a9341516075a98761c121029882068ac8c1166a13cba5bd0ac71691",
+          "sha256": "6debf57dd944ccae6f69eb9f1bc19768432d7f22c47209e56a74125d20542e63",
+          "completion": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              15,
+              15
+            ],
+            [
+              17,
+              17
+            ],
+            [
+              19,
+              19
+            ],
+            [
+              21,
+              21
+            ],
+            [
+              23,
+              23
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              27,
+              27
+            ],
+            [
+              29,
+              29
+            ]
+          ],
+          "age": {
+            "n": 31,
+            "p50": 0,
+            "p95": 1,
+            "p99": 1
+          },
+          "maxAge": 1,
+          "windLag": 0
+        },
+        "candidate": {
+          "file": "webgl2-r1-BA-B.json",
+          "api": "webgl2",
+          "name": "referenceProbe64",
+          "native": true,
+          "regionsSha256": "104f5bba4f0413aade979105e0dea9208191a3bae47d5481d94dad3b3330f564",
+          "sha256": "4972c674548fe5538742ca4bd82397f2592d1bf3aec4ad30f78b92444125e0b4",
+          "completion": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              15,
+              15
+            ],
+            [
+              17,
+              17
+            ],
+            [
+              19,
+              19
+            ],
+            [
+              21,
+              21
+            ],
+            [
+              23,
+              23
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              27,
+              27
+            ],
+            [
+              29,
+              29
+            ]
+          ],
+          "age": {
+            "n": 31,
+            "p50": 0,
+            "p95": 1,
+            "p99": 1
+          },
+          "maxAge": 1,
+          "windLag": 0
+        },
+        "summary": {
+          "pass": true,
+          "complete": true,
+          "variable": "probeSize",
+          "sameSchedule": true,
+          "maxExtraAge": 0,
+          "still": {
+            "n": 1209600,
+            "mean": 0.017431382275132277,
+            "p99": 1,
+            "max": 9,
+            "first": {
+              "frame": 6,
+              "x": 29,
+              "y": 0,
+              "channel": 1,
+              "error": 1
+            },
+            "peak": {
+              "frame": 6,
+              "x": 301,
+              "y": 149,
+              "channel": 0,
+              "error": 9
+            },
+            "changed": 19171,
+            "aboveOne": 1641,
+            "aboveEight": 1,
+            "above32": 0
+          },
+          "motion": {
+            "n": 4147200,
+            "mean": 0.13190562307098766,
+            "p99": 1,
+            "max": 27,
+            "first": {
+              "frame": 7,
+              "x": 29,
+              "y": 0,
+              "channel": 1,
+              "error": 1
+            },
+            "peak": {
+              "frame": 20,
+              "x": 7,
+              "y": 171,
+              "channel": 0,
+              "error": 27
+            },
+            "changed": 536312,
+            "aboveOne": 8710,
+            "aboveEight": 40,
+            "above32": 0
+          },
+          "all": {
+            "n": 5356800,
+            "mean": 0.0910659348864994,
+            "p99": 1,
+            "max": 29,
+            "first": {
+              "frame": 6,
+              "x": 29,
+              "y": 0,
+              "channel": 1,
+              "error": 1
+            },
+            "peak": {
+              "frame": 27,
+              "x": 295,
+              "y": 149,
+              "channel": 0,
+              "error": 29
+            },
+            "changed": 449007,
+            "aboveOne": 31882,
+            "aboveEight": 212,
+            "above32": 0
+          },
+          "peak": {
+            "frame": 27,
+            "x": 295,
+            "y": 149,
+            "channel": 0,
+            "error": 29
+          }
+        },
+        "regions": {
+          "fixed": [
+            {
+              "id": "113,148",
+              "center": [
+                113,
+                148
+              ]
+            },
+            {
+              "id": "263,140",
+              "center": [
+                263,
+                140
+              ]
+            }
+          ],
+          "absent": [
+            "wheel"
+          ],
+          "missing": [],
+          "groups": {
+            "113,148": {
+              "all": {
+                "n": 837,
+                "mean": 0.18518518518518517,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 114,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 114,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "changed": 155,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "still": {
+                "n": 189,
+                "mean": 0.031746031746031744,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 114,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 114,
+                  "y": 147,
+                  "channel": 0,
+                  "error": 1
+                },
+                "changed": 6,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "motion": {
+                "n": 648,
+                "mean": 0.2839506172839506,
+                "p99": 1,
+                "max": 2,
+                "first": {
+                  "frame": 7,
+                  "x": 112,
+                  "y": 147,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 8,
+                  "x": 112,
+                  "y": 148,
+                  "channel": 0,
+                  "error": 2
+                },
+                "changed": 183,
+                "aboveOne": 1,
+                "aboveEight": 0,
+                "above32": 0
+              }
+            },
+            "263,140": {
+              "all": {
+                "n": 837,
+                "mean": 0.05137395459976105,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "changed": 43,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "still": {
+                "n": 189,
+                "mean": 0.005291005291005291,
+                "p99": 0,
+                "max": 1,
+                "first": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "changed": 1,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              },
+              "motion": {
+                "n": 648,
+                "mean": 0.12037037037037036,
+                "p99": 1,
+                "max": 1,
+                "first": {
+                  "frame": 7,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 7,
+                  "x": 262,
+                  "y": 139,
+                  "channel": 1,
+                  "error": 1
+                },
+                "changed": 78,
+                "aboveOne": 0,
+                "aboveEight": 0,
+                "above32": 0
+              }
+            },
+            "shore": {
+              "all": {
+                "n": 610914,
+                "mean": 0.2332537804011694,
+                "p99": 2,
+                "max": 29,
+                "first": {
+                  "frame": 6,
+                  "x": 173,
+                  "y": 132,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 27,
+                  "x": 295,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 29
+                },
+                "changed": 126168,
+                "aboveOne": 13500,
+                "aboveEight": 103,
+                "above32": 0
+              },
+              "still": {
+                "n": 135555,
+                "mean": 0.046438714912766035,
+                "p99": 1,
+                "max": 9,
+                "first": {
+                  "frame": 6,
+                  "x": 173,
+                  "y": 132,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 301,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 9
+                },
+                "changed": 5463,
+                "aboveOne": 700,
+                "aboveEight": 1,
+                "above32": 0
+              },
+              "motion": {
+                "n": 475359,
+                "mean": 0.2871051142399744,
+                "p99": 2,
+                "max": 19,
+                "first": {
+                  "frame": 7,
+                  "x": 173,
+                  "y": 132,
+                  "channel": 1,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 28,
+                  "x": 294,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 19
+                },
+                "changed": 130480,
+                "aboveOne": 5123,
+                "aboveEight": 15,
+                "above32": 0
+              }
+            },
+            "rock": {
+              "all": {
+                "n": 1137855,
+                "mean": 0.15170034846267758,
+                "p99": 2,
+                "max": 29,
+                "first": {
+                  "frame": 6,
+                  "x": 266,
+                  "y": 64,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 27,
+                  "x": 295,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 29
+                },
+                "changed": 155773,
+                "aboveOne": 13890,
+                "aboveEight": 103,
+                "above32": 0
+              },
+              "still": {
+                "n": 255360,
+                "mean": 0.030396303258145362,
+                "p99": 1,
+                "max": 9,
+                "first": {
+                  "frame": 6,
+                  "x": 266,
+                  "y": 64,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 6,
+                  "x": 301,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 9
+                },
+                "changed": 6894,
+                "aboveOne": 727,
+                "aboveEight": 1,
+                "above32": 0
+              },
+              "motion": {
+                "n": 882495,
+                "mean": 0.20536660264364104,
+                "p99": 1,
+                "max": 19,
+                "first": {
+                  "frame": 7,
+                  "x": 266,
+                  "y": 64,
+                  "channel": 0,
+                  "error": 1
+                },
+                "peak": {
+                  "frame": 28,
+                  "x": 294,
+                  "y": 149,
+                  "channel": 0,
+                  "error": 19
+                },
+                "changed": 174947,
+                "aboveOne": 5365,
+                "aboveEight": 15,
+                "above32": 0
+              }
+            },
+            "wheel": {
+              "all": null,
+              "still": null,
+              "motion": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "report": {
+    "journal": "917cf8695f398c85ad5c5f7d8babf9db7163f5b3afc2decba6e2b85a21b9ad72",
+    "conflicts": [],
+    "runs": [
+      {
+        "start": "2026-12-26T21:14:40.333Z",
+        "end": "2026-12-26T21:14:49.204Z",
+        "load": 6.14453125,
+        "file": "webgpu-r1-smoke.json",
+        "sha256": "3fd3d8b8dc76745c88066e37a7eb45bcf4b0ab9cd1f893851a7ebb9da6abe8e0",
+        "api": "webgpu",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "01249b38-6cc1-469c-8b80-b2d9041e53c2",
+          "session": "844e4a5f-66a7-496d-846c-8a2da8d85a03",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "apple",
+          "name": "metal-3 0x0000 Apple M1 Max",
+          "fallback": false
+        },
+        "timer": "nonempty-pass-union",
+        "setting": "referenceProbe64",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1,
+          "probeSize": 64
+        },
+        "extent": "smoke",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "687ec22a06205a8d94cd5bf4d0cfa9110ed1b493801a1efa5c3d1459717bc710",
+        "files": {
+          "png": "64365ddf9c3e9233596cbb4ba9c8ff09b34d9a53f33aeb08c02e6d75e084222f"
+        }
+      },
+      {
+        "start": "2026-12-26T21:14:49.284Z",
+        "end": "2026-12-26T21:14:58.141Z",
+        "load": 5.5869140625,
+        "file": "webgpu-r1-short.json",
+        "sha256": "76fb9918fad800f6b3b5bed898841d098f47ebc50bfad220d67a5e273a2c92c3",
+        "api": "webgpu",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "4e907616-6d61-410a-9de9-e45b4f543e85",
+          "session": "fdd781a8-f871-4114-871f-f446d4c090f3",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "apple",
+          "name": "metal-3 0x0000 Apple M1 Max",
+          "fallback": false
+        },
+        "timer": "nonempty-pass-union",
+        "setting": "referenceProbe64",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1,
+          "probeSize": 64
+        },
+        "extent": "short",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "3bac3a8c3cfbe2e3add0fbd5df51b53eeb4e43395afc4d28628cc39a2da4c3f9",
+        "files": {
+          "png": "2ccdbbf06022ed73110ca414df2c891dc7548f177d0f8757fe4c9d0dd97cf921"
+        }
+      },
+      {
+        "start": "2026-12-26T21:14:58.219Z",
+        "end": "2026-12-26T21:15:16.489Z",
+        "load": 5.29931640625,
+        "file": "webgpu-r1-AB-A.json",
+        "sha256": "98525eb4025d09471775e1f089e6c95af5cb39b5496145b8f9a5093cc5cb4e14",
+        "api": "webgpu",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "163c8aee-bb31-4c2c-b980-bbbfc2f715dd",
+          "session": "18f1f85f-4c55-4e68-a605-20ae290f1eb9",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "apple",
+          "name": "metal-3 0x0000 Apple M1 Max",
+          "fallback": false
+        },
+        "timer": "nonempty-pass-union",
+        "setting": "reference",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1
+        },
+        "extent": "full",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "7a6c43677c94aefe488dbb42ba35eda81826eb9c094a91dc2f2d0d18048b6a97",
+        "summary": {
+          "first.submitMs": {
+            "n": 4,
+            "p50": 76.95999999344349,
+            "p95": 77.9649999961257,
+            "p99": 77.9649999961257
+          },
+          "first.idleMs": {
+            "n": 4,
+            "p50": 110.4349999949336,
+            "p95": 112.73999999463558,
+            "p99": 112.73999999463558
+          },
+          "first.gpu": {
+            "n": 4,
+            "p50": 31.669684000000007,
+            "p95": 33.86678399999999,
+            "p99": 33.86678399999999
+          },
+          "first.lastGpu": {
+            "n": 4,
+            "p50": 31.669684000000007,
+            "p95": 33.86678399999999,
+            "p99": 33.86678399999999
+          },
+          "first.simulationMs": {
+            "n": 4,
+            "p50": 0.0650000050663948,
+            "p95": 0.09000000357627869,
+            "p99": 0.09000000357627869
+          },
+          "first.upload": {
+            "n": 4,
+            "p50": 13334792,
+            "p95": 13334792,
+            "p99": 13334792
+          },
+          "later.submitMs": {
+            "n": 120,
+            "p50": 5.634999997913837,
+            "p95": 6.530000001192093,
+            "p99": 6.625
+          },
+          "later.idleMs": {
+            "n": 120,
+            "p50": 25.325000002980232,
+            "p95": 37.01500000059605,
+            "p99": 37.44500000029802
+          },
+          "later.gpu": {
+            "n": 120,
+            "p50": 19.058705,
+            "p95": 29.904293999999997,
+            "p99": 30.123497
+          },
+          "later.lastGpu": {
+            "n": 120,
+            "p50": 19.058705,
+            "p95": 29.904293999999997,
+            "p99": 30.123497
+          },
+          "later.simulationMs": {
+            "n": 120,
+            "p50": 0.1850000023841858,
+            "p95": 0.23000000417232513,
+            "p99": 0.25
+          },
+          "later.upload": {
+            "n": 120,
+            "p50": 90812,
+            "p95": 175484,
+            "p99": 176156
+          }
+        },
+        "counts": {
+          "first": {
+            "total": 4,
+            "valid": 4,
+            "missing": {}
+          },
+          "later": {
+            "total": 120,
+            "valid": 120,
+            "missing": {}
+          }
+        },
+        "worst": {
+          "first.submitMs": {
+            "run": 3,
+            "seq": 0,
+            "value": 77.9649999961257
+          },
+          "first.idleMs": {
+            "run": 2,
+            "seq": 0,
+            "value": 112.73999999463558
+          },
+          "first.gpu": {
+            "run": 4,
+            "seq": 0,
+            "value": 33.86678399999999
+          },
+          "first.lastGpu": {
+            "run": 4,
+            "seq": 0,
+            "value": 33.86678399999999
+          },
+          "first.simulationMs": {
+            "run": 3,
+            "seq": 0,
+            "value": 0.09000000357627869
+          },
+          "first.upload": {
+            "run": 1,
+            "seq": 0,
+            "value": 13334792
+          },
+          "later.submitMs": {
+            "run": 3,
+            "seq": 1,
+            "value": 6.8599999994039536
+          },
+          "later.idleMs": {
+            "run": 1,
+            "seq": 10,
+            "value": 37.44500000029802
+          },
+          "later.gpu": {
+            "run": 1,
+            "seq": 16,
+            "value": 30.519578
+          },
+          "later.lastGpu": {
+            "run": 1,
+            "seq": 16,
+            "value": 30.519578
+          },
+          "later.simulationMs": {
+            "run": 3,
+            "seq": 1,
+            "value": 0.26999999582767487
+          },
+          "later.upload": {
+            "run": 1,
+            "seq": 4,
+            "value": 176156
+          }
+        },
+        "peakEstimatedBytes": 228988668,
+        "submissions": 186,
+        "timerPass": true,
+        "files": {
+          "png": "c7fabd27053688ffb2d6db54b053674977c7a21bf8c582d47502cdb507a8b615",
+          "masks": "b35581e27254d913f6ff73906631b1cf4b5bd869bf5eb19fc691e42166556c42",
+          "shore": [
+            5406,
+            5674
+          ],
+          "rock": [
+            11722,
+            12020
+          ]
+        },
+        "maxAge": 1,
+        "windLag": 0,
+        "completed": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            17,
+            17
+          ],
+          [
+            19,
+            19
+          ],
+          [
+            21,
+            21
+          ],
+          [
+            23,
+            23
+          ],
+          [
+            25,
+            25
+          ],
+          [
+            27,
+            27
+          ],
+          [
+            29,
+            29
+          ]
+        ],
+        "passes": [
+          [
+            "probes.face4",
+            {
+              "n": 20,
+              "p50": 23.281395,
+              "p95": 23.457349999999998,
+              "p99": 23.890803000000002
+            }
+          ],
+          [
+            "probes.face1",
+            {
+              "n": 20,
+              "p50": 17.996183,
+              "p95": 18.209055,
+              "p99": 18.231597
+            }
+          ],
+          [
+            "probes.face0",
+            {
+              "n": 20,
+              "p50": 14.717816999999998,
+              "p95": 14.916356,
+              "p99": 15.02448
+            }
+          ],
+          [
+            "probes.face5",
+            {
+              "n": 20,
+              "p50": 12.661473999999998,
+              "p95": 12.800011999999999,
+              "p99": 12.836846
+            }
+          ],
+          [
+            "probes.face3",
+            {
+              "n": 20,
+              "p50": 12.073647999999999,
+              "p95": 12.234812999999999,
+              "p99": 12.258147000000001
+            }
+          ]
+        ]
+      },
+      {
+        "start": "2026-12-26T21:15:16.573Z",
+        "end": "2026-12-26T21:15:33.588Z",
+        "load": 4.35595703125,
+        "file": "webgpu-r1-AB-B.json",
+        "sha256": "4bcb1d0d340e255745e4402ba9f56bb582868f591a33ddc51eb70ded461df47d",
+        "api": "webgpu",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "b33f47b0-2633-46e0-b07e-e997803353a9",
+          "session": "ae900129-13e6-4358-9de2-437fdbf6eeaa",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "apple",
+          "name": "metal-3 0x0000 Apple M1 Max",
+          "fallback": false
+        },
+        "timer": "nonempty-pass-union",
+        "setting": "referenceProbe64",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1,
+          "probeSize": 64
+        },
+        "extent": "full",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "7a6c43677c94aefe488dbb42ba35eda81826eb9c094a91dc2f2d0d18048b6a97",
+        "summary": {
+          "first.submitMs": {
+            "n": 4,
+            "p50": 74.45499999821186,
+            "p95": 76.5300000011921,
+            "p99": 76.5300000011921
+          },
+          "first.idleMs": {
+            "n": 4,
+            "p50": 105.42499999701977,
+            "p95": 107.875,
+            "p99": 107.875
+          },
+          "first.gpu": {
+            "n": 4,
+            "p50": 26.184310000000004,
+            "p95": 29.012978,
+            "p99": 29.012978
+          },
+          "first.lastGpu": {
+            "n": 4,
+            "p50": 26.184310000000004,
+            "p95": 29.012978,
+            "p99": 29.012978
+          },
+          "first.simulationMs": {
+            "n": 4,
+            "p50": 0.06499999761581421,
+            "p95": 0.09000000357627869,
+            "p99": 0.09000000357627869
+          },
+          "first.upload": {
+            "n": 4,
+            "p50": 13334792,
+            "p95": 13334792,
+            "p99": 13334792
+          },
+          "later.submitMs": {
+            "n": 120,
+            "p50": 5.625,
+            "p95": 6.434999994933605,
+            "p99": 6.869999997317791
+          },
+          "later.idleMs": {
+            "n": 120,
+            "p50": 20.519999995827675,
+            "p95": 24.344999998807907,
+            "p99": 24.719999998807907
+          },
+          "later.gpu": {
+            "n": 120,
+            "p50": 13.970284,
+            "p95": 17.073242,
+            "p99": 17.215237000000002
+          },
+          "later.lastGpu": {
+            "n": 120,
+            "p50": 13.970284,
+            "p95": 17.073242,
+            "p99": 17.215237000000002
+          },
+          "later.simulationMs": {
+            "n": 120,
+            "p50": 0.1850000023841858,
+            "p95": 0.22500000149011612,
+            "p99": 0.24499999731779099
+          },
+          "later.upload": {
+            "n": 120,
+            "p50": 90812,
+            "p95": 175484,
+            "p99": 176156
+          }
+        },
+        "counts": {
+          "first": {
+            "total": 4,
+            "valid": 4,
+            "missing": {}
+          },
+          "later": {
+            "total": 120,
+            "valid": 120,
+            "missing": {}
+          }
+        },
+        "worst": {
+          "first.submitMs": {
+            "run": 3,
+            "seq": 0,
+            "value": 76.5300000011921
+          },
+          "first.idleMs": {
+            "run": 2,
+            "seq": 0,
+            "value": 107.875
+          },
+          "first.gpu": {
+            "run": 2,
+            "seq": 0,
+            "value": 29.012978
+          },
+          "first.lastGpu": {
+            "run": 2,
+            "seq": 0,
+            "value": 29.012978
+          },
+          "first.simulationMs": {
+            "run": 3,
+            "seq": 0,
+            "value": 0.09000000357627869
+          },
+          "first.upload": {
+            "run": 1,
+            "seq": 0,
+            "value": 13334792
+          },
+          "later.submitMs": {
+            "run": 3,
+            "seq": 1,
+            "value": 7.059999994933605
+          },
+          "later.idleMs": {
+            "run": 3,
+            "seq": 1,
+            "value": 25.099999994039536
+          },
+          "later.gpu": {
+            "run": 4,
+            "seq": 28,
+            "value": 17.235815
+          },
+          "later.lastGpu": {
+            "run": 4,
+            "seq": 28,
+            "value": 17.235815
+          },
+          "later.simulationMs": {
+            "run": 3,
+            "seq": 1,
+            "value": 0.26000000536441803
+          },
+          "later.upload": {
+            "run": 1,
+            "seq": 4,
+            "value": 176156
+          }
+        },
+        "peakEstimatedBytes": 228521724,
+        "submissions": 186,
+        "timerPass": true,
+        "files": {
+          "png": "c5cbab26cd962d948093bfe761ca8f613a3497f1adcffa70d072c2054cc7a580",
+          "masks": "3fb127681d31e875e9eb36795e930d382409871f51176a357f9b238d2f4ca4a4",
+          "shore": [
+            5406,
+            5674
+          ],
+          "rock": [
+            11722,
+            12020
+          ]
+        },
+        "maxAge": 1,
+        "windLag": 0,
+        "completed": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            17,
+            17
+          ],
+          [
+            19,
+            19
+          ],
+          [
+            21,
+            21
+          ],
+          [
+            23,
+            23
+          ],
+          [
+            25,
+            25
+          ],
+          [
+            27,
+            27
+          ],
+          [
+            29,
+            29
+          ]
+        ],
+        "passes": [
+          [
+            "probes.face4",
+            {
+              "n": 20,
+              "p50": 10.359883,
+              "p95": 10.520923000000002,
+              "p99": 10.689837
+            }
+          ],
+          [
+            "probes.face1",
+            {
+              "n": 20,
+              "p50": 10.224719,
+              "p95": 10.316758,
+              "p99": 10.356634
+            }
+          ],
+          [
+            "probes.face0",
+            {
+              "n": 20,
+              "p50": 7.921963,
+              "p95": 8.071835,
+              "p99": 8.106043
+            }
+          ],
+          [
+            "probes.face5",
+            {
+              "n": 20,
+              "p50": 7.873588,
+              "p95": 8.078627000000001,
+              "p99": 8.148833999999999
+            }
+          ],
+          [
+            "probes.face3",
+            {
+              "n": 20,
+              "p50": 7.614548999999999,
+              "p95": 7.7230479999999995,
+              "p99": 7.7598400000000005
+            }
+          ]
+        ]
+      },
+      {
+        "start": "2026-12-26T21:15:33.671Z",
+        "end": "2026-12-26T21:15:50.526Z",
+        "load": 3.95654296875,
+        "file": "webgpu-r1-BA-B.json",
+        "sha256": "b770287f1d6f030cfe399a04170f2b78e3249bacb7746c99d6f403d5713d9d6c",
+        "api": "webgpu",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "07b0e857-a6b1-49c3-9d86-8e56f5e6805f",
+          "session": "88f43ca4-b808-4a50-9baa-52dda514b2c4",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "apple",
+          "name": "metal-3 0x0000 Apple M1 Max",
+          "fallback": false
+        },
+        "timer": "nonempty-pass-union",
+        "setting": "referenceProbe64",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1,
+          "probeSize": 64
+        },
+        "extent": "full",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "7a6c43677c94aefe488dbb42ba35eda81826eb9c094a91dc2f2d0d18048b6a97",
+        "summary": {
+          "first.submitMs": {
+            "n": 4,
+            "p50": 74.4649999961257,
+            "p95": 80.90999999642372,
+            "p99": 80.90999999642372
+          },
+          "first.idleMs": {
+            "n": 4,
+            "p50": 103.5949999988079,
+            "p95": 113.59999999403954,
+            "p99": 113.59999999403954
+          },
+          "first.gpu": {
+            "n": 4,
+            "p50": 25.322486999999995,
+            "p95": 28.995226000000006,
+            "p99": 28.995226000000006
+          },
+          "first.lastGpu": {
+            "n": 4,
+            "p50": 25.322486999999995,
+            "p95": 28.995226000000006,
+            "p99": 28.995226000000006
+          },
+          "first.simulationMs": {
+            "n": 4,
+            "p50": 0.06499999761581421,
+            "p95": 0.08500000089406967,
+            "p99": 0.08500000089406967
+          },
+          "first.upload": {
+            "n": 4,
+            "p50": 13334792,
+            "p95": 13334792,
+            "p99": 13334792
+          },
+          "later.submitMs": {
+            "n": 120,
+            "p50": 5.5150000005960464,
+            "p95": 6.375,
+            "p99": 6.8950000032782555
+          },
+          "later.idleMs": {
+            "n": 120,
+            "p50": 20.325000002980232,
+            "p95": 24.15999999642372,
+            "p99": 24.490000002086163
+          },
+          "later.gpu": {
+            "n": 120,
+            "p50": 13.926537,
+            "p95": 17.044280000000004,
+            "p99": 17.210028
+          },
+          "later.lastGpu": {
+            "n": 120,
+            "p50": 13.926537,
+            "p95": 17.044280000000004,
+            "p99": 17.210028
+          },
+          "later.simulationMs": {
+            "n": 120,
+            "p50": 0.1899999976158142,
+            "p95": 0.2199999988079071,
+            "p99": 0.25
+          },
+          "later.upload": {
+            "n": 120,
+            "p50": 90812,
+            "p95": 175484,
+            "p99": 176156
+          }
+        },
+        "counts": {
+          "first": {
+            "total": 4,
+            "valid": 4,
+            "missing": {}
+          },
+          "later": {
+            "total": 120,
+            "valid": 120,
+            "missing": {}
+          }
+        },
+        "worst": {
+          "first.submitMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 80.90999999642372
+          },
+          "first.idleMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 113.59999999403954
+          },
+          "first.gpu": {
+            "run": 3,
+            "seq": 0,
+            "value": 28.995226000000006
+          },
+          "first.lastGpu": {
+            "run": 3,
+            "seq": 0,
+            "value": 28.995226000000006
+          },
+          "first.simulationMs": {
+            "run": 3,
+            "seq": 0,
+            "value": 0.08500000089406967
+          },
+          "first.upload": {
+            "run": 1,
+            "seq": 0,
+            "value": 13334792
+          },
+          "later.submitMs": {
+            "run": 3,
+            "seq": 2,
+            "value": 7.050000004470348
+          },
+          "later.idleMs": {
+            "run": 1,
+            "seq": 1,
+            "value": 25.04499999433756
+          },
+          "later.gpu": {
+            "run": 1,
+            "seq": 22,
+            "value": 17.395402999999998
+          },
+          "later.lastGpu": {
+            "run": 1,
+            "seq": 22,
+            "value": 17.395402999999998
+          },
+          "later.simulationMs": {
+            "run": 1,
+            "seq": 1,
+            "value": 0.26000000536441803
+          },
+          "later.upload": {
+            "run": 1,
+            "seq": 4,
+            "value": 176156
+          }
+        },
+        "peakEstimatedBytes": 228521724,
+        "submissions": 186,
+        "timerPass": true,
+        "files": {
+          "png": "c5cbab26cd962d948093bfe761ca8f613a3497f1adcffa70d072c2054cc7a580",
+          "masks": "ac1ee520eb01947503f45ceb48f8a3e4c6b013665791cc583631a1a44fa10e81",
+          "shore": [
+            5406,
+            5674
+          ],
+          "rock": [
+            11722,
+            12020
+          ]
+        },
+        "maxAge": 1,
+        "windLag": 0,
+        "completed": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            17,
+            17
+          ],
+          [
+            19,
+            19
+          ],
+          [
+            21,
+            21
+          ],
+          [
+            23,
+            23
+          ],
+          [
+            25,
+            25
+          ],
+          [
+            27,
+            27
+          ],
+          [
+            29,
+            29
+          ]
+        ],
+        "passes": [
+          [
+            "probes.face4",
+            {
+              "n": 20,
+              "p50": 10.345216999999998,
+              "p95": 10.477924000000002,
+              "p99": 10.707587
+            }
+          ],
+          [
+            "probes.face1",
+            {
+              "n": 20,
+              "p50": 10.183261000000002,
+              "p95": 10.314967999999999,
+              "p99": 10.385091000000003
+            }
+          ],
+          [
+            "probes.face0",
+            {
+              "n": 20,
+              "p50": 7.950378999999999,
+              "p95": 8.054044000000001,
+              "p99": 8.077377
+            }
+          ],
+          [
+            "probes.face5",
+            {
+              "n": 20,
+              "p50": 7.840880000000001,
+              "p95": 7.974003000000001,
+              "p99": 8.005628000000002
+            }
+          ],
+          [
+            "probes.face3",
+            {
+              "n": 20,
+              "p50": 7.641008,
+              "p95": 7.726049,
+              "p99": 7.751339
+            }
+          ]
+        ]
+      },
+      {
+        "start": "2026-12-26T21:15:50.606Z",
+        "end": "2026-12-26T21:16:09.407Z",
+        "load": 3.8212890625,
+        "file": "webgpu-r1-BA-A.json",
+        "sha256": "32016e6785b75b6543432945cbbfe9e101cd37a630f3a6c0366aafd0da7b3ecf",
+        "api": "webgpu",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "0c321855-74bd-4abd-8137-e2fa31d8b1f1",
+          "session": "94e30a5c-a040-4d50-a727-c94211c349a8",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "apple",
+          "name": "metal-3 0x0000 Apple M1 Max",
+          "fallback": false
+        },
+        "timer": "nonempty-pass-union",
+        "setting": "reference",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1
+        },
+        "extent": "full",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "7a6c43677c94aefe488dbb42ba35eda81826eb9c094a91dc2f2d0d18048b6a97",
+        "summary": {
+          "first.submitMs": {
+            "n": 4,
+            "p50": 75.75,
+            "p95": 81.01500000059605,
+            "p99": 81.01500000059605
+          },
+          "first.idleMs": {
+            "n": 4,
+            "p50": 113.89999999850988,
+            "p95": 128.20499999821186,
+            "p99": 128.20499999821186
+          },
+          "first.gpu": {
+            "n": 4,
+            "p50": 31.355353,
+            "p95": 39.021404,
+            "p99": 39.021404
+          },
+          "first.lastGpu": {
+            "n": 4,
+            "p50": 31.355353,
+            "p95": 39.021404,
+            "p99": 39.021404
+          },
+          "first.simulationMs": {
+            "n": 4,
+            "p50": 0.06000000238418579,
+            "p95": 0.07999999821186066,
+            "p99": 0.07999999821186066
+          },
+          "first.upload": {
+            "n": 4,
+            "p50": 13334792,
+            "p95": 13334792,
+            "p99": 13334792
+          },
+          "later.submitMs": {
+            "n": 120,
+            "p50": 5.619999997317791,
+            "p95": 6.355000004172325,
+            "p99": 6.615000002086163
+          },
+          "later.idleMs": {
+            "n": 120,
+            "p50": 25.54500000178814,
+            "p95": 37.13000000268221,
+            "p99": 37.40500000119209
+          },
+          "later.gpu": {
+            "n": 120,
+            "p50": 19.083461000000003,
+            "p95": 30.177417000000002,
+            "p99": 30.457327
+          },
+          "later.lastGpu": {
+            "n": 120,
+            "p50": 19.083461000000003,
+            "p95": 30.177417000000002,
+            "p99": 30.457327
+          },
+          "later.simulationMs": {
+            "n": 120,
+            "p50": 0.1900000050663948,
+            "p95": 0.22999999672174454,
+            "p99": 0.26500000059604645
+          },
+          "later.upload": {
+            "n": 120,
+            "p50": 90812,
+            "p95": 175484,
+            "p99": 176156
+          }
+        },
+        "counts": {
+          "first": {
+            "total": 4,
+            "valid": 4,
+            "missing": {}
+          },
+          "later": {
+            "total": 120,
+            "valid": 120,
+            "missing": {}
+          }
+        },
+        "worst": {
+          "first.submitMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 81.01500000059605
+          },
+          "first.idleMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 128.20499999821186
+          },
+          "first.gpu": {
+            "run": 1,
+            "seq": 0,
+            "value": 39.021404
+          },
+          "first.lastGpu": {
+            "run": 1,
+            "seq": 0,
+            "value": 39.021404
+          },
+          "first.simulationMs": {
+            "run": 3,
+            "seq": 0,
+            "value": 0.07999999821186066
+          },
+          "first.upload": {
+            "run": 1,
+            "seq": 0,
+            "value": 13334792
+          },
+          "later.submitMs": {
+            "run": 1,
+            "seq": 1,
+            "value": 6.625
+          },
+          "later.idleMs": {
+            "run": 4,
+            "seq": 22,
+            "value": 37.57000000029802
+          },
+          "later.gpu": {
+            "run": 1,
+            "seq": 28,
+            "value": 30.523739
+          },
+          "later.lastGpu": {
+            "run": 1,
+            "seq": 28,
+            "value": 30.523739
+          },
+          "later.simulationMs": {
+            "run": 1,
+            "seq": 1,
+            "value": 0.2749999985098839
+          },
+          "later.upload": {
+            "run": 1,
+            "seq": 4,
+            "value": 176156
+          }
+        },
+        "peakEstimatedBytes": 228988668,
+        "submissions": 186,
+        "timerPass": true,
+        "files": {
+          "png": "c7fabd27053688ffb2d6db54b053674977c7a21bf8c582d47502cdb507a8b615",
+          "masks": "93398d4bbd19863db9ac704c83ebf68b41770fe19cf77a2cb03d37253b2fad59",
+          "shore": [
+            5406,
+            5674
+          ],
+          "rock": [
+            11722,
+            12020
+          ]
+        },
+        "maxAge": 1,
+        "windLag": 0,
+        "completed": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            17,
+            17
+          ],
+          [
+            19,
+            19
+          ],
+          [
+            21,
+            21
+          ],
+          [
+            23,
+            23
+          ],
+          [
+            25,
+            25
+          ],
+          [
+            27,
+            27
+          ],
+          [
+            29,
+            29
+          ]
+        ],
+        "passes": [
+          [
+            "probes.face4",
+            {
+              "n": 20,
+              "p50": 23.482184,
+              "p95": 23.66968,
+              "p99": 23.701971
+            }
+          ],
+          [
+            "probes.face1",
+            {
+              "n": 20,
+              "p50": 17.975309,
+              "p95": 18.323929,
+              "p99": 18.331761999999998
+            }
+          ],
+          [
+            "probes.face0",
+            {
+              "n": 20,
+              "p50": 14.701234,
+              "p95": 14.906897,
+              "p99": 15.204684999999998
+            }
+          ],
+          [
+            "probes.face5",
+            {
+              "n": 20,
+              "p50": 12.716972000000002,
+              "p95": 12.798013,
+              "p99": 12.913218999999998
+            }
+          ],
+          [
+            "probes.face3",
+            {
+              "n": 20,
+              "p50": 12.023816,
+              "p95": 12.180354999999999,
+              "p99": 12.215563
+            }
+          ]
+        ]
+      },
+      {
+        "start": "2026-12-26T21:16:21.524Z",
+        "end": "2026-12-26T21:16:29.866Z",
+        "load": 3.65283203125,
+        "file": "webgl2-r1-smoke.json",
+        "sha256": "c539fd4afb1b0e9198cb8bf2c4b005d8cf4e0d750381ee8c43e4d6326d7a76fb",
+        "api": "webgl2",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "45485ab5-c6fe-49e6-8e68-b7e48f97253a",
+          "session": "c149d022-1201-49dc-b4f5-3334581558b4",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "Google Inc. (Apple)",
+          "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "fallback": false
+        },
+        "timer": "whole-submission",
+        "setting": "referenceProbe64",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1,
+          "probeSize": 64
+        },
+        "extent": "smoke",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "687ec22a06205a8d94cd5bf4d0cfa9110ed1b493801a1efa5c3d1459717bc710",
+        "files": {
+          "png": "46353fae581bfecda20dee3d8ae63c1dfc15423b72ed85ec49e8052c5774e444"
+        }
+      },
+      {
+        "start": "2026-12-26T21:16:29.941Z",
+        "end": "2026-12-26T21:16:38.724Z",
+        "load": 3.5517578125,
+        "file": "webgl2-r1-short.json",
+        "sha256": "76b3f3cff2f716f52d21b41b837efa90455cd0fe99b2b2ae0f2aaff7ada367e8",
+        "api": "webgl2",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "5d88ec63-207d-4bfd-8305-161cce7e9d85",
+          "session": "4bba1b87-7c0b-4a63-b5ae-7d6f478ab79b",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "Google Inc. (Apple)",
+          "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "fallback": false
+        },
+        "timer": "whole-submission",
+        "setting": "referenceProbe64",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1,
+          "probeSize": 64
+        },
+        "extent": "short",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "3bac3a8c3cfbe2e3add0fbd5df51b53eeb4e43395afc4d28628cc39a2da4c3f9",
+        "files": {
+          "png": "f63a3b056c5b4e31061a68ba2803f3f59ddf35a72ce5509639194f1abcb60fe1"
+        }
+      },
+      {
+        "start": "2026-12-26T21:16:38.790Z",
+        "end": "2026-12-26T21:16:59.652Z",
+        "load": 3.74755859375,
+        "file": "webgl2-r1-AB-A.json",
+        "sha256": "0e46cf1d7e74c91ba3e19908e0ce278f6dff7540a2dc49e5714a9a2120cacbf3",
+        "api": "webgl2",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "3695c446-3e13-451a-9a65-9fad232c59e3",
+          "session": "a9028aac-efad-4e15-a875-c2aca7f3e865",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "Google Inc. (Apple)",
+          "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "fallback": false
+        },
+        "timer": "whole-submission",
+        "setting": "reference",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1
+        },
+        "extent": "full",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "7a6c43677c94aefe488dbb42ba35eda81826eb9c094a91dc2f2d0d18048b6a97",
+        "summary": {
+          "first.submitMs": {
+            "n": 4,
+            "p50": 108.47999999672174,
+            "p95": 114.73499999940395,
+            "p99": 114.73499999940395
+          },
+          "first.idleMs": {
+            "n": 4,
+            "p50": 136.39999999850988,
+            "p95": 139.3800000026822,
+            "p99": 139.3800000026822
+          },
+          "first.simulationMs": {
+            "n": 4,
+            "p50": 0.059999994933605194,
+            "p95": 0.07499999552965164,
+            "p99": 0.07499999552965164
+          },
+          "first.upload": {
+            "n": 4,
+            "p50": 13321904,
+            "p95": 13321904,
+            "p99": 13321904
+          },
+          "later.submitMs": {
+            "n": 120,
+            "p50": 6.420000001788139,
+            "p95": 9.674999997019768,
+            "p99": 10.530000001192093
+          },
+          "later.idleMs": {
+            "n": 120,
+            "p50": 33.96999999880791,
+            "p95": 44.6600000038743,
+            "p99": 45.225000001490116
+          },
+          "later.simulationMs": {
+            "n": 120,
+            "p50": 0.1850000023841858,
+            "p95": 0.2199999988079071,
+            "p99": 0.25
+          },
+          "later.upload": {
+            "n": 120,
+            "p50": 89740,
+            "p95": 125440,
+            "p99": 127248
+          }
+        },
+        "counts": {
+          "first": {
+            "total": 4,
+            "valid": 0,
+            "missing": {
+              "range": 4
+            }
+          },
+          "later": {
+            "total": 120,
+            "valid": 0,
+            "missing": {
+              "range": 120
+            }
+          }
+        },
+        "worst": {
+          "first.submitMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 114.73499999940395
+          },
+          "first.idleMs": {
+            "run": 2,
+            "seq": 0,
+            "value": 139.3800000026822
+          },
+          "first.simulationMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 0.07499999552965164
+          },
+          "first.upload": {
+            "run": 1,
+            "seq": 0,
+            "value": 13321904
+          },
+          "later.submitMs": {
+            "run": 2,
+            "seq": 1,
+            "value": 13.604999996721745
+          },
+          "later.idleMs": {
+            "run": 1,
+            "seq": 10,
+            "value": 45.225000001490116
+          },
+          "later.simulationMs": {
+            "run": 2,
+            "seq": 1,
+            "value": 0.255000002682209
+          },
+          "later.upload": {
+            "run": 1,
+            "seq": 19,
+            "value": 127248
+          }
+        },
+        "peakEstimatedBytes": 228670500,
+        "submissions": 186,
+        "timerPass": false,
+        "files": {
+          "png": "80c1c06561075e50148f96f11844f5c26675352727040171842158c52de7c917",
+          "masks": "5fa870a29e622928f0a0b4d766e6bf5eab4bd6289e59bd9aca34e46248c39674",
+          "shore": [
+            5406,
+            5674
+          ],
+          "rock": [
+            11722,
+            12020
+          ]
+        },
+        "maxAge": 1,
+        "windLag": 0,
+        "completed": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            17,
+            17
+          ],
+          [
+            19,
+            19
+          ],
+          [
+            21,
+            21
+          ],
+          [
+            23,
+            23
+          ],
+          [
+            25,
+            25
+          ],
+          [
+            27,
+            27
+          ],
+          [
+            29,
+            29
+          ]
+        ],
+        "passes": []
+      },
+      {
+        "start": "2026-12-26T21:16:59.727Z",
+        "end": "2026-12-26T21:17:19.202Z",
+        "load": 3.35546875,
+        "file": "webgl2-r1-AB-B.json",
+        "sha256": "5ccc86344aa233ba89d0459579fd3bc4454ce3d1fa0aff15e559239404be8626",
+        "api": "webgl2",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "75fee38b-4a9a-48bc-8034-ffdac112b245",
+          "session": "975634fc-fedd-41cd-8619-c127909eda4c",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "Google Inc. (Apple)",
+          "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "fallback": false
+        },
+        "timer": "whole-submission",
+        "setting": "referenceProbe64",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1,
+          "probeSize": 64
+        },
+        "extent": "full",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "7a6c43677c94aefe488dbb42ba35eda81826eb9c094a91dc2f2d0d18048b6a97",
+        "summary": {
+          "first.submitMs": {
+            "n": 4,
+            "p50": 110.00500000268221,
+            "p95": 113.14500000327826,
+            "p99": 113.14500000327826
+          },
+          "first.idleMs": {
+            "n": 4,
+            "p50": 132.0300000011921,
+            "p95": 136.9050000011921,
+            "p99": 136.9050000011921
+          },
+          "first.simulationMs": {
+            "n": 4,
+            "p50": 0.06000000238418579,
+            "p95": 0.07000000029802322,
+            "p99": 0.07000000029802322
+          },
+          "first.upload": {
+            "n": 4,
+            "p50": 13321904,
+            "p95": 13321904,
+            "p99": 13321904
+          },
+          "later.submitMs": {
+            "n": 120,
+            "p50": 6.3900000005960464,
+            "p95": 9.320000000298023,
+            "p99": 10.449999995529652
+          },
+          "later.idleMs": {
+            "n": 120,
+            "p50": 29.24499999731779,
+            "p95": 34.600000001490116,
+            "p99": 35.03999999910593
+          },
+          "later.simulationMs": {
+            "n": 120,
+            "p50": 0.1850000023841858,
+            "p95": 0.2199999988079071,
+            "p99": 0.24000000208616257
+          },
+          "later.upload": {
+            "n": 120,
+            "p50": 89740,
+            "p95": 125440,
+            "p99": 127248
+          }
+        },
+        "counts": {
+          "first": {
+            "total": 4,
+            "valid": 0,
+            "missing": {
+              "range": 4
+            }
+          },
+          "later": {
+            "total": 120,
+            "valid": 0,
+            "missing": {
+              "range": 120
+            }
+          }
+        },
+        "worst": {
+          "first.submitMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 113.14500000327826
+          },
+          "first.idleMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 136.9050000011921
+          },
+          "first.simulationMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 0.07000000029802322
+          },
+          "first.upload": {
+            "run": 1,
+            "seq": 0,
+            "value": 13321904
+          },
+          "later.submitMs": {
+            "run": 2,
+            "seq": 1,
+            "value": 13.57999999821186
+          },
+          "later.idleMs": {
+            "run": 2,
+            "seq": 1,
+            "value": 35.84000000357628
+          },
+          "later.simulationMs": {
+            "run": 2,
+            "seq": 1,
+            "value": 0.2900000065565109
+          },
+          "later.upload": {
+            "run": 1,
+            "seq": 19,
+            "value": 127248
+          }
+        },
+        "peakEstimatedBytes": 228203556,
+        "submissions": 186,
+        "timerPass": false,
+        "files": {
+          "png": "533e9f51eae5611d61ea52ce64c1ddc7aa78f3b39530589c6bcb59a2bb9f8781",
+          "masks": "3aea1384169a31a060528e3706add98abfa9bfe04deef5dbacfbc1d1d3cfd919",
+          "shore": [
+            5406,
+            5674
+          ],
+          "rock": [
+            11722,
+            12020
+          ]
+        },
+        "maxAge": 1,
+        "windLag": 0,
+        "completed": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            17,
+            17
+          ],
+          [
+            19,
+            19
+          ],
+          [
+            21,
+            21
+          ],
+          [
+            23,
+            23
+          ],
+          [
+            25,
+            25
+          ],
+          [
+            27,
+            27
+          ],
+          [
+            29,
+            29
+          ]
+        ],
+        "passes": []
+      },
+      {
+        "start": "2026-12-26T21:17:19.276Z",
+        "end": "2026-12-26T21:17:39.107Z",
+        "load": 3.2705078125,
+        "file": "webgl2-r1-BA-B.json",
+        "sha256": "bb1112783c124f824930ec83b3c3af4414d97f7d6f32ee6c3d657d583c94ec59",
+        "api": "webgl2",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "9bbb9142-dd16-48b4-9f75-42a6480dd122",
+          "session": "d192c94f-9e05-4426-b875-1481af05c88e",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "Google Inc. (Apple)",
+          "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "fallback": false
+        },
+        "timer": "whole-submission",
+        "setting": "referenceProbe64",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1,
+          "probeSize": 64
+        },
+        "extent": "full",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "7a6c43677c94aefe488dbb42ba35eda81826eb9c094a91dc2f2d0d18048b6a97",
+        "summary": {
+          "first.submitMs": {
+            "n": 4,
+            "p50": 110.39999999850988,
+            "p95": 115.95500000566244,
+            "p99": 115.95500000566244
+          },
+          "first.idleMs": {
+            "n": 4,
+            "p50": 134.1300000026822,
+            "p95": 134.52499999850988,
+            "p99": 134.52499999850988
+          },
+          "first.simulationMs": {
+            "n": 4,
+            "p50": 0.054999999701976776,
+            "p95": 0.08999999612569809,
+            "p99": 0.08999999612569809
+          },
+          "first.upload": {
+            "n": 4,
+            "p50": 13321904,
+            "p95": 13321904,
+            "p99": 13321904
+          },
+          "later.submitMs": {
+            "n": 120,
+            "p50": 6.300000004470348,
+            "p95": 9.400000005960464,
+            "p99": 10.54500000178814
+          },
+          "later.idleMs": {
+            "n": 120,
+            "p50": 29.225000001490116,
+            "p95": 34.20000000298023,
+            "p99": 34.95500000566244
+          },
+          "later.simulationMs": {
+            "n": 120,
+            "p50": 0.1850000023841858,
+            "p95": 0.2199999988079071,
+            "p99": 0.25999999791383743
+          },
+          "later.upload": {
+            "n": 120,
+            "p50": 89740,
+            "p95": 125440,
+            "p99": 127248
+          }
+        },
+        "counts": {
+          "first": {
+            "total": 4,
+            "valid": 0,
+            "missing": {
+              "range": 4
+            }
+          },
+          "later": {
+            "total": 120,
+            "valid": 0,
+            "missing": {
+              "range": 120
+            }
+          }
+        },
+        "worst": {
+          "first.submitMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 115.95500000566244
+          },
+          "first.idleMs": {
+            "run": 2,
+            "seq": 0,
+            "value": 134.52499999850988
+          },
+          "first.simulationMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 0.08999999612569809
+          },
+          "first.upload": {
+            "run": 1,
+            "seq": 0,
+            "value": 13321904
+          },
+          "later.submitMs": {
+            "run": 2,
+            "seq": 1,
+            "value": 13.53999999910593
+          },
+          "later.idleMs": {
+            "run": 3,
+            "seq": 16,
+            "value": 35.5350000038743
+          },
+          "later.simulationMs": {
+            "run": 2,
+            "seq": 1,
+            "value": 0.2800000011920929
+          },
+          "later.upload": {
+            "run": 1,
+            "seq": 19,
+            "value": 127248
+          }
+        },
+        "peakEstimatedBytes": 228203556,
+        "submissions": 186,
+        "timerPass": false,
+        "files": {
+          "png": "533e9f51eae5611d61ea52ce64c1ddc7aa78f3b39530589c6bcb59a2bb9f8781",
+          "masks": "104f5bba4f0413aade979105e0dea9208191a3bae47d5481d94dad3b3330f564",
+          "shore": [
+            5406,
+            5674
+          ],
+          "rock": [
+            11722,
+            12020
+          ]
+        },
+        "maxAge": 1,
+        "windLag": 0,
+        "completed": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            17,
+            17
+          ],
+          [
+            19,
+            19
+          ],
+          [
+            21,
+            21
+          ],
+          [
+            23,
+            23
+          ],
+          [
+            25,
+            25
+          ],
+          [
+            27,
+            27
+          ],
+          [
+            29,
+            29
+          ]
+        ],
+        "passes": []
+      },
+      {
+        "start": "2026-12-26T21:17:39.176Z",
+        "end": "2026-12-26T21:17:59.916Z",
+        "load": 3.03369140625,
+        "file": "webgl2-r1-BA-A.json",
+        "sha256": "b53fe955aaeb5bb810649bf2b444902fb4fdab00709abfe40d59570f23a417f0",
+        "api": "webgl2",
+        "browser": "159.0.8154.113",
+        "key": {
+          "run": "04448e13-96f4-4205-b3cd-ebf7f43e5d53",
+          "session": "3598888f-7a9e-47f0-96fe-9a1254203a70",
+          "generation": 1
+        },
+        "adapter": {
+          "vendor": "Google Inc. (Apple)",
+          "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "fallback": false
+        },
+        "timer": "whole-submission",
+        "setting": "reference",
+        "config": {
+          "hz": 60,
+          "parts": 1,
+          "width": 320,
+          "height": 180,
+          "views": 1
+        },
+        "extent": "full",
+        "anomalies": [
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          },
+          {
+            "orphan": 0,
+            "duplicate": 0,
+            "late": 0
+          }
+        ],
+        "history": "7a6c43677c94aefe488dbb42ba35eda81826eb9c094a91dc2f2d0d18048b6a97",
+        "summary": {
+          "first.submitMs": {
+            "n": 4,
+            "p50": 108.32999999821186,
+            "p95": 117.32000000029802,
+            "p99": 117.32000000029802
+          },
+          "first.idleMs": {
+            "n": 4,
+            "p50": 137.55000000447035,
+            "p95": 140.53499999642372,
+            "p99": 140.53499999642372
+          },
+          "first.simulationMs": {
+            "n": 4,
+            "p50": 0.059999994933605194,
+            "p95": 0.07000000029802322,
+            "p99": 0.07000000029802322
+          },
+          "first.upload": {
+            "n": 4,
+            "p50": 13321904,
+            "p95": 13321904,
+            "p99": 13321904
+          },
+          "later.submitMs": {
+            "n": 120,
+            "p50": 6.445000000298023,
+            "p95": 9.654999993741512,
+            "p99": 10.409999996423721
+          },
+          "later.idleMs": {
+            "n": 120,
+            "p50": 33.5899999961257,
+            "p95": 44.42999999970198,
+            "p99": 44.91499999910593
+          },
+          "later.simulationMs": {
+            "n": 120,
+            "p50": 0.1850000023841858,
+            "p95": 0.2150000035762787,
+            "p99": 0.24000000208616257
+          },
+          "later.upload": {
+            "n": 120,
+            "p50": 89740,
+            "p95": 125440,
+            "p99": 127248
+          }
+        },
+        "counts": {
+          "first": {
+            "total": 4,
+            "valid": 0,
+            "missing": {
+              "range": 4
+            }
+          },
+          "later": {
+            "total": 120,
+            "valid": 0,
+            "missing": {
+              "range": 120
+            }
+          }
+        },
+        "worst": {
+          "first.submitMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 117.32000000029802
+          },
+          "first.idleMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 140.53499999642372
+          },
+          "first.simulationMs": {
+            "run": 1,
+            "seq": 0,
+            "value": 0.07000000029802322
+          },
+          "first.upload": {
+            "run": 1,
+            "seq": 0,
+            "value": 13321904
+          },
+          "later.submitMs": {
+            "run": 1,
+            "seq": 5,
+            "value": 10.475000001490116
+          },
+          "later.idleMs": {
+            "run": 4,
+            "seq": 10,
+            "value": 45.28000000119209
+          },
+          "later.simulationMs": {
+            "run": 1,
+            "seq": 1,
+            "value": 0.27000000327825546
+          },
+          "later.upload": {
+            "run": 1,
+            "seq": 19,
+            "value": 127248
+          }
+        },
+        "peakEstimatedBytes": 228670500,
+        "submissions": 186,
+        "timerPass": false,
+        "files": {
+          "png": "80c1c06561075e50148f96f11844f5c26675352727040171842158c52de7c917",
+          "masks": "026d42047a9341516075a98761c121029882068ac8c1166a13cba5bd0ac71691",
+          "shore": [
+            5406,
+            5674
+          ],
+          "rock": [
+            11722,
+            12020
+          ]
+        },
+        "maxAge": 1,
+        "windLag": 0,
+        "completed": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            17,
+            17
+          ],
+          [
+            19,
+            19
+          ],
+          [
+            21,
+            21
+          ],
+          [
+            23,
+            23
+          ],
+          [
+            25,
+            25
+          ],
+          [
+            27,
+            27
+          ],
+          [
+            29,
+            29
+          ]
+        ],
+        "passes": []
+      }
+    ]
+  },
+  "digest": "d84fbdb8a48f6062709d12f351fa8705d00153a148311d2939297be9c40dc462"
+}

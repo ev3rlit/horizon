@@ -1,0 +1,440 @@
+{
+  "journal": "6cee66d272a11e960cacd73d8886538772f5df0d6d0d193941f2c4190be9703a",
+  "conflicts": [],
+  "runs": [
+    {
+      "start": "2026-12-26T21:25:11.150Z",
+      "end": "2026-12-26T21:25:21.003Z",
+      "load": 4.30908203125,
+      "file": "webgpu-probe-reference-300.next.z-B.json",
+      "sha256": "46dec391d3a3eba77669d90b23542505fba8d2de29aa31dff34a94e1b051ae15",
+      "api": "webgpu",
+      "scene": "gravel",
+      "params": [
+        "reference",
+        "300.next.z"
+      ],
+      "key": {
+        "run": "cb33ccfa-e814-4442-a529-8eab111e9cfe",
+        "session": "e3086fec-ece9-404d-8d13-d6cef568fcb3",
+        "generation": 1
+      },
+      "browser": "159.0.8154.113",
+      "adapter": {
+        "vendor": "apple",
+        "name": "metal-3 0x0000 Apple M1 Max",
+        "fallback": false
+      }
+    },
+    {
+      "start": "2026-12-26T21:25:21.079Z",
+      "end": "2026-12-26T21:25:30.844Z",
+      "load": 4.02099609375,
+      "file": "webgpu-probe-reference-300.gradient.z-B.json",
+      "sha256": "90cdd64670b4b5a9f60580ad2d2ff57e4e327ccf2545e0be051ff326dd6f45bc",
+      "api": "webgpu",
+      "scene": "gravel",
+      "params": [
+        "reference",
+        "300.gradient.z"
+      ],
+      "key": {
+        "run": "e12da906-e089-4204-a50d-f29d0ab5811f",
+        "session": "869b3286-ca82-47bc-b0a5-e000f72e94e1",
+        "generation": 1
+      },
+      "browser": "159.0.8154.113",
+      "adapter": {
+        "vendor": "apple",
+        "name": "metal-3 0x0000 Apple M1 Max",
+        "fallback": false
+      }
+    },
+    {
+      "start": "2026-12-26T21:28:15.064Z",
+      "end": "2026-12-26T21:28:25.732Z",
+      "load": 2.08837890625,
+      "file": "webgl2-probe-reference-300.next.z-B.json",
+      "sha256": "7799420fb3c4a170a4071f2c58ae011b23f2948168c9d13b5d4d22cc5b884b5b",
+      "api": "webgl2",
+      "scene": "gravel",
+      "params": [
+        "reference",
+        "300.next.z"
+      ],
+      "key": {
+        "run": "824797b7-37ca-47b6-9bff-b4b0fb2d33cc",
+        "session": "12f31409-97b7-4ab1-b99c-73e00a5533da",
+        "generation": 1
+      },
+      "browser": "159.0.8154.113",
+      "adapter": {
+        "vendor": "Google Inc. (Apple)",
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "fallback": false
+      }
+    },
+    {
+      "start": "2026-12-26T21:28:25.804Z",
+      "end": "2026-12-26T21:28:36.374Z",
+      "load": 2.3818359375,
+      "file": "webgl2-probe-reference-300.gradient.z-B.json",
+      "sha256": "54ead9ce71b91564f4f3b254de8d99e8dbdc9ee5e26276914aa78c093a583996",
+      "api": "webgl2",
+      "scene": "gravel",
+      "params": [
+        "reference",
+        "300.gradient.z"
+      ],
+      "key": {
+        "run": "43b5e516-f332-4618-a22c-ab53d6afd18c",
+        "session": "38019e5b-f7a2-48d1-adb4-4dafbde8339d",
+        "generation": 1
+      },
+      "browser": "159.0.8154.113",
+      "adapter": {
+        "vendor": "Google Inc. (Apple)",
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "fallback": false
+      }
+    },
+    {
+      "start": "2026-12-26T21:28:36.446Z",
+      "end": "2026-12-26T21:28:46.273Z",
+      "load": 2.32275390625,
+      "file": "webgl2-probe-reference-300.next.z-A.json",
+      "sha256": "1c130b8480b4baf2e43e324772708b9baccfc547ff813e5c32007ffb310e4b22",
+      "api": "webgl2",
+      "scene": "gravel",
+      "params": [
+        "reference",
+        "300.next.z"
+      ],
+      "key": {
+        "run": "8e4469d0-1baf-4414-bcec-41cbe62ba497",
+        "session": "fe35b9b4-739c-4784-93e2-9bc56010a9ed",
+        "generation": 1
+      },
+      "browser": "159.0.8154.113",
+      "adapter": {
+        "vendor": "Google Inc. (Apple)",
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "fallback": false
+      }
+    },
+    {
+      "start": "2026-12-26T21:28:46.349Z",
+      "end": "2026-12-26T21:28:56.088Z",
+      "load": 2.67333984375,
+      "file": "webgl2-probe-reference-300.gradient.z-A.json",
+      "sha256": "59a35c9674441712e2738728502c95995e40b0413b7478541a0665a336ee4057",
+      "api": "webgl2",
+      "scene": "gravel",
+      "params": [
+        "reference",
+        "300.gradient.z"
+      ],
+      "key": {
+        "run": "e5110a4b-8adc-424d-91d2-bdc3c5b313a5",
+        "session": "01828cd8-1cdb-42e8-96cc-417d86790b8c",
+        "generation": 1
+      },
+      "browser": "159.0.8154.113",
+      "adapter": {
+        "vendor": "Google Inc. (Apple)",
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "fallback": false
+      }
+    },
+    {
+      "start": "2026-12-26T21:28:56.163Z",
+      "end": "2026-12-26T21:29:05.998Z",
+      "load": 2.96337890625,
+      "file": "webgl2-probe-base-300.next.z-B.json",
+      "sha256": "81c109e6d7b0dbe7e7ea83fa7e9f6c04d1528795285c4387e29845a2f6d82ebe",
+      "api": "webgl2",
+      "scene": "gravel",
+      "params": [
+        "base",
+        "300.next.z"
+      ],
+      "key": {
+        "run": "00b61c58-ba76-4720-b0c5-87fe63e5850b",
+        "session": "2dc17a2f-8950-45e6-a514-80311e2402ca",
+        "generation": 1
+      },
+      "browser": "159.0.8154.113",
+      "adapter": {
+        "vendor": "Google Inc. (Apple)",
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "fallback": false
+      }
+    },
+    {
+      "start": "2026-12-26T21:29:06.076Z",
+      "end": "2026-12-26T21:29:16.102Z",
+      "load": 2.89501953125,
+      "file": "webgl2-probe-base-300.gradient.z-B.json",
+      "sha256": "a699a220df99d558f7f250d1acbb21a7a69bb504fb50d9fd920cf7942459105a",
+      "api": "webgl2",
+      "scene": "gravel",
+      "params": [
+        "base",
+        "300.gradient.z"
+      ],
+      "key": {
+        "run": "921505e7-133c-4a15-8815-9a8fde7edc61",
+        "session": "436f652f-eda7-402b-b2b2-8c9b4d71807a",
+        "generation": 1
+      },
+      "browser": "159.0.8154.113",
+      "adapter": {
+        "vendor": "Google Inc. (Apple)",
+        "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "fallback": false
+      }
+    }
+  ],
+  "summaries": [
+    {
+      "scene": "reference",
+      "api": "webgpu",
+      "side": "B",
+      "tap": "300.next.z",
+      "originalProgram": "14cb3a6f646fbb6bcee9e1bc5ca6f1527ff719fd555b2ebc0fc13469b0fa45d0",
+      "sameAs03": true,
+      "n": 345,
+      "at": [
+        -0.2129589468240738,
+        -0.1995290219783783
+      ],
+      "min": -0.8745278120040894,
+      "max": 0.9385096430778503,
+      "count1024": 0,
+      "vsOwnBase": {
+        "compared": 345,
+        "changed": 0,
+        "aboveTolerance": 0,
+        "max": 0,
+        "maskDifferences": 0
+      },
+      "vsWebGPUBase": {
+        "compared": 345,
+        "changed": 0,
+        "aboveTolerance": 0,
+        "max": 0,
+        "maskDifferences": 0
+      }
+    },
+    {
+      "scene": "reference",
+      "api": "webgpu",
+      "side": "B",
+      "tap": "300.gradient.z",
+      "originalProgram": "14cb3a6f646fbb6bcee9e1bc5ca6f1527ff719fd555b2ebc0fc13469b0fa45d0",
+      "sameAs03": true,
+      "n": 345,
+      "at": [
+        -0.4324527382850647,
+        0.0033351306337863207
+      ],
+      "min": -0.8432790040969849,
+      "max": 0.87631756067276,
+      "count1024": 0,
+      "vsOwnBase": {
+        "compared": 345,
+        "changed": 0,
+        "aboveTolerance": 0,
+        "max": 0,
+        "maskDifferences": 0
+      },
+      "vsWebGPUBase": {
+        "compared": 345,
+        "changed": 0,
+        "aboveTolerance": 0,
+        "max": 0,
+        "maskDifferences": 0
+      }
+    },
+    {
+      "scene": "reference",
+      "api": "webgl2",
+      "side": "B",
+      "tap": "300.next.z",
+      "originalProgram": "92907360257f70b37d7b56aab9e891082a4b3664ee9279cde3a9634031387096",
+      "sameAs03": false,
+      "n": 345,
+      "at": [
+        -0.2129589468240738,
+        -0.1995290219783783
+      ],
+      "min": -0.8745278120040894,
+      "max": 0.9385096430778503,
+      "count1024": 0,
+      "vsOwnBase": {
+        "compared": 345,
+        "changed": 345,
+        "aboveTolerance": 345,
+        "max": 1024.874527812004,
+        "maskDifferences": 0
+      },
+      "vsWebGPUBase": {
+        "compared": 345,
+        "changed": 0,
+        "aboveTolerance": 0,
+        "max": 0,
+        "maskDifferences": 0
+      }
+    },
+    {
+      "scene": "reference",
+      "api": "webgl2",
+      "side": "B",
+      "tap": "300.gradient.z",
+      "originalProgram": "92907360257f70b37d7b56aab9e891082a4b3664ee9279cde3a9634031387096",
+      "sameAs03": false,
+      "n": 345,
+      "at": [
+        -0.4324527382850647,
+        0.0033351306337863207
+      ],
+      "min": -0.8432790040969849,
+      "max": 0.8435806632041931,
+      "count1024": 0,
+      "vsOwnBase": {
+        "compared": 345,
+        "changed": 345,
+        "aboveTolerance": 345,
+        "max": 1105.510771870613,
+        "maskDifferences": 0
+      },
+      "vsWebGPUBase": {
+        "compared": 345,
+        "changed": 135,
+        "aboveTolerance": 135,
+        "max": 0.11751672625541687,
+        "maskDifferences": 0
+      }
+    },
+    {
+      "scene": "reference",
+      "api": "webgl2",
+      "side": "A",
+      "tap": "300.next.z",
+      "originalProgram": "ac4478430ced460a91cf2d90dfbbb048ffaaf531fb788dbf986b5eb7a1b4c523",
+      "sameAs03": true,
+      "n": 345,
+      "at": [
+        1024,
+        1024
+      ],
+      "min": 1024,
+      "max": 1024,
+      "count1024": 345,
+      "vsOwnBase": {
+        "compared": 345,
+        "changed": 0,
+        "aboveTolerance": 0,
+        "max": 0,
+        "maskDifferences": 0
+      },
+      "vsWebGPUBase": {
+        "compared": 345,
+        "changed": 345,
+        "aboveTolerance": 345,
+        "max": 1024.874527812004,
+        "maskDifferences": 0
+      }
+    },
+    {
+      "scene": "reference",
+      "api": "webgl2",
+      "side": "A",
+      "tap": "300.gradient.z",
+      "originalProgram": "ac4478430ced460a91cf2d90dfbbb048ffaaf531fb788dbf986b5eb7a1b4c523",
+      "sameAs03": true,
+      "n": 345,
+      "at": [
+        740.1952514648438,
+        747.0625610351562
+      ],
+      "min": 88.31563568115234,
+      "max": 1104.771728515625,
+      "count1024": 0,
+      "vsOwnBase": {
+        "compared": 345,
+        "changed": 0,
+        "aboveTolerance": 0,
+        "max": 0,
+        "maskDifferences": 0
+      },
+      "vsWebGPUBase": {
+        "compared": 345,
+        "changed": 345,
+        "aboveTolerance": 345,
+        "max": 1105.5167397856712,
+        "maskDifferences": 0
+      }
+    },
+    {
+      "scene": "base",
+      "api": "webgl2",
+      "side": "B",
+      "tap": "300.next.z",
+      "originalProgram": "92907360257f70b37d7b56aab9e891082a4b3664ee9279cde3a9634031387096",
+      "sameAs03": false,
+      "n": 345,
+      "at": [
+        -0.2129589468240738,
+        -0.1995290219783783
+      ],
+      "min": -0.8745278120040894,
+      "max": 0.9385096430778503,
+      "count1024": 0,
+      "vsOwnBase": {
+        "compared": 345,
+        "changed": 345,
+        "aboveTolerance": 345,
+        "max": 1024.874527812004,
+        "maskDifferences": 0
+      },
+      "vsWebGPUBase": {
+        "compared": 345,
+        "changed": 0,
+        "aboveTolerance": 0,
+        "max": 0,
+        "maskDifferences": 0
+      }
+    },
+    {
+      "scene": "base",
+      "api": "webgl2",
+      "side": "B",
+      "tap": "300.gradient.z",
+      "originalProgram": "92907360257f70b37d7b56aab9e891082a4b3664ee9279cde3a9634031387096",
+      "sameAs03": false,
+      "n": 345,
+      "at": [
+        -0.4324527382850647,
+        0.0033351306337863207
+      ],
+      "min": -0.8432790040969849,
+      "max": 0.8435806632041931,
+      "count1024": 0,
+      "vsOwnBase": {
+        "compared": 345,
+        "changed": 345,
+        "aboveTolerance": 345,
+        "max": 1105.510771870613,
+        "maskDifferences": 0
+      },
+      "vsWebGPUBase": {
+        "compared": 345,
+        "changed": 135,
+        "aboveTolerance": 135,
+        "max": 0.11751672625541687,
+        "maskDifferences": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+--- a/examples/rendering/execution/measure/day.ts
++++ b/examples/rendering/execution/measure/day.ts
+@@ -29,6 +29,7 @@
+   half,
+   stereo: { ...normal, views: 2 },
+   reference: { ...normal, ...reference },
++  referenceProbe64: { ...normal, ...reference, probeSize: 64 as const },
+   referenceHalf: { ...half, ...reference },
+   whole30Half: { ...half, ...whole30 },
+   base720: hd,
+@@ -136,7 +137,8 @@
+   retain = false,
+   book = timingBook({ run: 'record', session: 'record', generation: 1 }, false),
+ ) {
+-  const { hz, parts, width, height, views } = scenes[scene]
++  const config = scenes[scene]
++  const { hz, parts, width, height, views } = config
+   const started = performance.now()
+   const match = battle('east')
+   const { scope, binding, op, release, failures } = weather(match, device)
+@@ -146,8 +148,8 @@
+     'dayReplay',
+     wide.document,
+     render.override(atmosphere({ rate: hz, parts })),
+-    ...(scene === 'probe64'
+-      ? [render.override(reflectionProbes({ count: 1, distance: 60, size: scenes.probe64.probeSize }))]
++    ...('probeSize' in config
++      ? [render.override(reflectionProbes({ count: 1, distance: 60, size: config.probeSize }))]
+       : []),
+   )
+   const renderer = createRenderer({ device, modules: [...wide.modules, ...binding.modules] })

@@ -1,0 +1,405 @@
+{
+  "closed": 823,
+  "devices": {
+    "webgpu": {
+      "vendor": "apple",
+      "name": "metal-3 0x0000 Apple M1 Max",
+      "fallback": false
+    },
+    "webgl2": {
+      "vendor": "Google Inc. (Apple)",
+      "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "fallback": false
+    }
+  },
+  "baseline": {
+    "webgpu": {
+      "sessions": 16,
+      "first": 64,
+      "valid": 1920,
+      "range": 0,
+      "stale": 0,
+      "empty": 0,
+      "eligible": 16,
+      "playbackIntervals": 480,
+      "latePlayback": 0
+    },
+    "webgl2": {
+      "sessions": 16,
+      "first": 0,
+      "valid": 11,
+      "range": 1909,
+      "stale": 469,
+      "empty": 1440,
+      "eligible": 0,
+      "playbackIntervals": 480,
+      "latePlayback": 64
+    }
+  },
+  "candidates": {
+    "webgpu": {
+      "sessions": 12,
+      "first": 48,
+      "valid": 1440,
+      "range": 0,
+      "stale": 0,
+      "empty": 0,
+      "eligible": 12
+    },
+    "webgl2": {
+      "sessions": 12,
+      "first": 0,
+      "valid": 0,
+      "range": 1440,
+      "stale": 0,
+      "empty": 1440,
+      "eligible": 0
+    }
+  },
+  "diagnostic": {
+    "minimumGap": 3.02441600178814,
+    "queryP50": 72.751499,
+    "wallP50": 31.58500000089407,
+    "idleP50": 34.70499999821186,
+    "duplicates": [
+      188,
+      190,
+      192,
+      194,
+      196,
+      198,
+      200,
+      202,
+      204,
+      206,
+      208,
+      210,
+      212,
+      214,
+      216
+    ],
+    "diagnosticTail": [
+      {
+        "frame": 218,
+        "passes": 168,
+        "wall": 99.47500000149012,
+        "ns": 162706124,
+        "accepted": false
+      },
+      {
+        "frame": 221,
+        "passes": 87,
+        "wall": 34.95499999821186,
+        "ns": 47708874,
+        "accepted": false
+      },
+      {
+        "frame": 224,
+        "passes": 87,
+        "wall": 22.549999997019768,
+        "ns": 21696875,
+        "accepted": true
+      },
+      {
+        "frame": 227,
+        "passes": 87,
+        "wall": 37.32999999821186,
+        "ns": 48672750,
+        "accepted": false
+      },
+      {
+        "frame": 230,
+        "passes": 87,
+        "wall": 42.34499999880791,
+        "ns": 62769124,
+        "accepted": false
+      },
+      {
+        "frame": 233,
+        "passes": 93,
+        "wall": 27.695000000298023,
+        "ns": 54919124,
+        "accepted": false
+      },
+      {
+        "frame": 236,
+        "passes": 63,
+        "wall": 28.549999997019768,
+        "ns": 62252041,
+        "accepted": false
+      },
+      {
+        "frame": 239,
+        "passes": 138,
+        "wall": 41.270000003278255,
+        "ns": 85001666,
+        "accepted": false
+      },
+      {
+        "frame": 242,
+        "passes": 66,
+        "wall": 17.174999997019768,
+        "ns": 31242291,
+        "accepted": false
+      },
+      {
+        "frame": 245,
+        "passes": 134,
+        "wall": 31.179999999701977,
+        "ns": 83521958,
+        "accepted": false
+      },
+      {
+        "frame": 248,
+        "passes": 68,
+        "wall": 40.54500000178814,
+        "ns": 110618375,
+        "accepted": false
+      },
+      {
+        "frame": 251,
+        "passes": 160,
+        "wall": 36.33499999344349,
+        "ns": 81759333,
+        "accepted": false
+      },
+      {
+        "frame": 254,
+        "passes": 66,
+        "wall": 31.234999999403954,
+        "ns": 77875416,
+        "accepted": false
+      },
+      {
+        "frame": 257,
+        "passes": 136,
+        "wall": 40.55499999970198,
+        "ns": 82490041,
+        "accepted": false
+      },
+      {
+        "frame": 260,
+        "passes": 66,
+        "wall": 21.149999998509884,
+        "ns": 27547416,
+        "accepted": false
+      },
+      {
+        "frame": 263,
+        "passes": 136,
+        "wall": 31.78999999910593,
+        "ns": 80381666,
+        "accepted": false
+      },
+      {
+        "frame": 266,
+        "passes": 68,
+        "wall": 41.850000001490116,
+        "ns": 112661041,
+        "accepted": false
+      },
+      {
+        "frame": 269,
+        "passes": 158,
+        "wall": 31.29500000178814,
+        "ns": 86728958,
+        "accepted": false
+      },
+      {
+        "frame": 272,
+        "passes": 66,
+        "wall": 31.440000005066395,
+        "ns": 96137083,
+        "accepted": false
+      },
+      {
+        "frame": 275,
+        "passes": 138,
+        "wall": 37.76000000536442,
+        "ns": 84946250,
+        "accepted": false
+      },
+      {
+        "frame": 278,
+        "passes": 66,
+        "wall": 16.484999999403954,
+        "ns": 27572749,
+        "accepted": false
+      },
+      {
+        "frame": 281,
+        "passes": 134,
+        "wall": 30.50500000268221,
+        "ns": 75012875,
+        "accepted": false
+      },
+      {
+        "frame": 284,
+        "passes": 68,
+        "wall": 41.11999999731779,
+        "ns": 130635083,
+        "accepted": false
+      },
+      {
+        "frame": 287,
+        "passes": 160,
+        "wall": 35.42999999970198,
+        "ns": 87665708,
+        "accepted": false
+      },
+      {
+        "frame": 290,
+        "passes": 66,
+        "wall": 30.940000005066395,
+        "ns": 79189958,
+        "accepted": false
+      },
+      {
+        "frame": 293,
+        "passes": 136,
+        "wall": 36.63499999791384,
+        "ns": 84030749,
+        "accepted": false
+      },
+      {
+        "frame": 296,
+        "passes": 66,
+        "wall": 20.804999999701977,
+        "ns": 31103166,
+        "accepted": false
+      },
+      {
+        "frame": 299,
+        "passes": 136,
+        "wall": 31.184999994933605,
+        "ns": 76820750,
+        "accepted": false
+      },
+      {
+        "frame": 302,
+        "passes": 68,
+        "wall": 40.475000001490116,
+        "ns": 135290624,
+        "accepted": false
+      },
+      {
+        "frame": 305,
+        "passes": 158,
+        "wall": 31.83500000089407,
+        "ns": 91281499,
+        "accepted": false
+      },
+      {
+        "frame": 308,
+        "passes": 66,
+        "wall": 30.80000000447035,
+        "ns": 92969291,
+        "accepted": false
+      }
+    ]
+  },
+  "pairs": {
+    "r1": [
+      {
+        "api": "webgpu",
+        "order": "AB",
+        "gain": 18.973346521568047,
+        "tail": -34.229366477331126,
+        "timerPass": true,
+        "wallPass": true
+      },
+      {
+        "api": "webgpu",
+        "order": "BA",
+        "gain": 20.434527298659265,
+        "tail": -34.93132239515636,
+        "timerPass": true,
+        "wallPass": true
+      },
+      {
+        "api": "webgl2",
+        "order": "AB",
+        "gain": 13.909331768195255,
+        "tail": -22.525750115341403,
+        "timerPass": false,
+        "wallPass": true
+      },
+      {
+        "api": "webgl2",
+        "order": "BA",
+        "gain": 12.994938955460093,
+        "tail": -23.024983112289814,
+        "timerPass": false,
+        "wallPass": true
+      }
+    ],
+    "r2": [
+      {
+        "api": "webgpu",
+        "order": "AB",
+        "gain": -2.682974914513642,
+        "tail": -5.957849225442181,
+        "timerPass": true,
+        "wallPass": false
+      },
+      {
+        "api": "webgpu",
+        "order": "BA",
+        "gain": -2.750491141248254,
+        "tail": -6.086722320901101,
+        "timerPass": true,
+        "wallPass": false
+      },
+      {
+        "api": "webgl2",
+        "order": "AB",
+        "gain": -1.4206209706956239,
+        "tail": -3.388689419397723,
+        "timerPass": false,
+        "wallPass": false
+      },
+      {
+        "api": "webgl2",
+        "order": "BA",
+        "gain": -0.408938222866902,
+        "tail": -4.808017094390645,
+        "timerPass": false,
+        "wallPass": false
+      }
+    ],
+    "r3": [
+      {
+        "api": "webgpu",
+        "order": "AB",
+        "gain": 0.7120253152432309,
+        "tail": -0.17651051628976197,
+        "timerPass": true,
+        "wallPass": false
+      },
+      {
+        "api": "webgpu",
+        "order": "BA",
+        "gain": -0.29574133667979097,
+        "tail": -0.0808952238015807,
+        "timerPass": true,
+        "wallPass": false
+      },
+      {
+        "api": "webgl2",
+        "order": "AB",
+        "gain": 1.5424912937629305,
+        "tail": -0.5587840858031803,
+        "timerPass": false,
+        "wallPass": false
+      },
+      {
+        "api": "webgl2",
+        "order": "BA",
+        "gain": 1.1254019231329306,
+        "tail": 0.12326311005218052,
+        "timerPass": false,
+        "wallPass": false
+      }
+    ]
+  }
+}

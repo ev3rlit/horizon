@@ -1,5 +1,13 @@
 # 렌더링 v3 · 실기 계측과 게임 화면
 
+[렌더링 05 판정](progress.ko.md#05-ultra) · [시간과 비용](timing-05.ko.md) · [픽셀과 주기](pixels-05.ko.md) · [공동 05](../../execution/v2/integration-progress.ko.md#05-ultra)
+
+[렌더링 04 측정](measurements.ko.md) · [공동 04 측정](../../execution/v2/integration-measurements.ko.md) · [실행 04 측정과 채택](../../execution/v2/measurements.ko.md)
+
+[표시 02 계약](contract.ko.md) · [공동 02 계약과 병렬 구현 경계](../../execution/v2/integration-contract.ko.md) · [고정 입력](../../execution/v2/integration-input.json) · [기대값](../../execution/v2/integration-expected.json) · [실행 02 계약](../../execution/v2/contract.ko.md)
+
+[렌더링 01 근거](evidence.ko.md) · [렌더링 진행 기록](progress.ko.md) · [공동 01 반례와 통합 대상](../../execution/v2/integration-evidence.ko.md) · [공동 진행 기록](../../execution/v2/integration-progress.ko.md)
+
 [검은 모래 지형과 갱신 실험](black-sand.ko.md) · [우선순위별 계획](development.ko.md) · [01~05 개발 프롬프트](prompt.ko.md) · [Execution v2](../../execution/v2/README.md) · [엔진 공동 개발](../../execution/v2/integration-prompt.ko.md) · [통합 후 데모](../../execution/v2/demo-prompt.ko.md)
 
 검은 모래 평원에서 멀리 보이던 물길을 직접 건너며 지형과 수면이 일치하는지 확인한다. 바퀴가 물에 닿는 순간에는 물보라가 바로 보여야 한다. 하늘과 구름을 나눠 갱신할 때는 주기적인 끊김과 물에 비친 빛의 불일치를 검사한다. 새 3D 레벨에서 게임이 확정한 판, 렌더러가 채택한 입력, 장치에 제출한 프레임과 실제로 읽은 픽셀을 연결한다. 두 그래픽 API를 각각 검증한다.
@@ -13,7 +21,7 @@
 
 ## 시작 방법
 
-[렌더링 01](prompt.ko.md)과 [Execution 01](../../execution/v2/prompt.ko.md)은 병렬로 시작할 수 있다. 한 세션에서는 [공동 01](../../execution/v2/integration-prompt.ko.md)을 사용한다. 공동 02에서 화면에 넘길 입력을 고정하면 렌더링은 기록된 입력만으로 독립 구현할 수 있다. **실기 실행은 전 작업을 통틀어 한 번에 하나**다. [GPU 멈춤 기록](../v1/progress.ko.md#gpu-멈춤)을 먼저 읽는다.
+[렌더링 03](progress.ko.md#03-ultra)에서 CPU·기록 장치 검사를 마치고 [실제 실행 결과를 두 뷰에 연결](../../execution/v2/integration-progress.ko.md#03-ultra)했다. [공동 04](../../execution/v2/integration-measurements.ko.md)에서 네 해상도와 두 API의 기준 측정을 마쳤다. [WebGL 2의 장치 시간과 세 후보의 미달 사유](measurements.ko.md#판정과-재개-조건)를 남기고 03 설정을 유지했다. [05 교차 검증](progress.ko.md#05-ultra)에서 30 fps·예산 5의 환경광이 같은 기한의 구름 판을 읽도록 수정했다. 선택 설정인 `dependency`에 적용된다. **실기 실행은 전 작업을 통틀어 한 번에 하나**다. [GPU 멈춤 기록](../v1/progress.ko.md#gpu-멈춤)을 먼저 읽는다.
 
 [v2 설계와 기존 구현](../v2/README.md) 및 [이전 05 실측](../../execution/measurements/verification.ko.md)을 보존한다. v3는 후속 문서의 구분이다. 기존 렌더링 문서 형식과 기본 품질 설정을 자동으로 바꾸지 않는다.
 

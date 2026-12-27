@@ -1,0 +1,103 @@
+--- a/packages/rendering/src/shader/glsl.ts
++++ b/packages/rendering/src/shader/glsl.ts
+@@ -26,6 +26,7 @@
+ import { glsl, type Binding, type CombinedSampler, type LinkedProgram, type Source } from './types'
+ import type { BufferField, ValueType } from '../ir/types'
+ import { viewFields } from './view'
++import { resultsInMemory } from './wgsltext'
+
+ type TextureBinding = Extract<Binding, { kind: 'texture' }>
+ /** Text and how tightly its outermost operator binds. */
+@@ -190,6 +191,18 @@
+   const structNames = new Map<string, string>()
+   const globalNames = new Map<string, string>()
+   const instances = new Map<string, string>()
++  // Reuse the repeated-call analysis. Lower only matrix-bearing structures
++  // whose callers all initialize locals directly, preserving expression order.
++  const destinations = new Set([...checked.locals.keys()].map((local) => local.init))
++  const byOutput = new Set(
++    [...resultsInMemory(linked)].filter((name) => {
++      const type = checked.functions.get(name)!.result
++      return type.kind === 'struct' && matrixInStruct(type)
++    }),
++  )
++  for (const fn of checked.functions.values()) {
++    for (const { callee, call } of fn.calls) if (!destinations.has(call)) byOutput.delete(callee)
++  }
+   const names = namer()
+   // Author names come first, so that they stay as written wherever GLSL allows it.
+   for (const { name, declaration, unit, uniform } of checked.order)
+@@ -303,6 +316,7 @@
+
+   type State = {
+     readonly checked: CheckedFunction
++    output?: string
+     readonly bound: Bindings
+     readonly names: ReturnType<typeof namer>
+     readonly locals: Map<Local, string>
+@@ -342,7 +356,11 @@
+       state.locals.set(param, local)
+       return [`${pointed ? 'inout ' : ''}${typeName(pointed ?? param.type)} ${local}`]
+     })
+-    line(`${typeName(found.result)} ${text}(${params.join(', ')}) {`)
++    if (byOutput.has(name)) {
++      state.output = state.names.make('result')
++      params.unshift(`out ${typeName(found.result)} ${state.output}`)
++    }
++    line(`${state.output ? 'void' : typeName(found.result)} ${text}(${params.join(', ')}) {`)
+     inside(() => found.declaration.body.body.forEach(statement))
+     line('}')
+     const { lines } = state
+@@ -821,7 +839,7 @@
+
+   // ------------------------------------------------------------ calls
+
+-  function printCall(call: S.Call): Printed {
++  function printCall(call: S.Call, output?: string): Printed {
+     const { callee, args } = call
+     const { name } = callee
+     const made = checked.constructions.get(call)
+@@ -833,6 +851,7 @@
+         const { type } = target.params[i]
+         return isResource(type) ? [] : [print(arg, type).text]
+       })
++      if (output) values.unshift(output)
+       return primary(`${text}(${values.join(', ')})`)
+     }
+     if (name === 'bitcast') return printBitcast(args[0], checked.types.get(call)!)
+@@ -1029,6 +1048,13 @@
+         // A constant without a type is written out where it is used.
+         if (item.form === 'const' && isAbstract(entry.type)) return
+         if (entry.type.kind === 'pointer') return declarePointer(entry, item.init!)
++        if (item.init?.kind === 'call' && byOutput.has(item.init.callee.name)) {
++          const name = state.names.make(item.name)
++          line(`${typeName(entry.type)} ${name};`)
++          const call = printCall(item.init, name)
++          state.locals.set(entry, name)
++          return line(`${call.text};`)
++        }
+         const value = item.init ? text(item.init, entry.type) : zeroText(entry.type)
+         const name = state.names.make(item.name)
+         state.locals.set(entry, name)
+@@ -1093,6 +1119,10 @@
+         return line('}')
+       }
+       case 'return':
++        if (state.output && item.value) {
++          line(`${state.output} = ${text(item.value, state.checked.result)};`)
++          return line('return;')
++        }
+         return line(item.value ? `return ${text(item.value, state.checked.result)};` : 'return;')
+       case 'break':
+         return line('break;')
+--- a/packages/rendering/src/shader/wgsltext.ts
++++ b/packages/rendering/src/shader/wgsltext.ts
+@@ -295,7 +295,7 @@
+ const lines = (text: string) => text.split('\n').length
+
+ /** Functions whose result does not fit in three components and that one run may call repeatedly. */
+-function resultsInMemory({ checked, entries }: Linked): ReadonlySet<string> {
++export function resultsInMemory({ checked, entries }: Linked): ReadonlySet<string> {
+   const found = new Set<string>()
+   const repeated = new Set<string>()
+   const seen = new Set<string>(entries.map(({ name }) => name))

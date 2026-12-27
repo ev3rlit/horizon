@@ -1,0 +1,28 @@
+{
+  "time": "2026-12-26T12:55:42.806Z",
+  "base": "ef5d3bad9baec38a4622f906e0f2977c1f1f4870ee2d41dbc8dc3d6cb445dcd7",
+  "controlJournal": "e0bb7418dbbde0601c2040782788b2436d45b641e9d0974a2d1e1c0af8738a99",
+  "profile": "1080b1fe4261f9d81952240813dd033df369d2068f6db0be24823747e3329c87",
+  "counts": {
+    "samples": 4072,
+    "session": 4001,
+    "progress": 2987,
+    "checkTree": 345,
+    "accept": 89
+  },
+  "primary": "realtime.allocate3",
+  "guards": [
+    "cpu.onlineAndDraw",
+    "budget.budget1"
+  ],
+  "description": "예산 3은 매 프레임 공정성·미처리 시간·이어하기가 동시에 발생한다. 정순 60개 요청 전체를 재고 역순과 해소도 별도 보고한다. 최초 프로파일에서 closeInterval 하위를 뺀 run의 4072개 중 4001개가 세션, 2987개가 진행이다. 이미 수락한 같은 구간의 반복 검사를 우선 격리한다.",
+  "limits": {
+    "candidates": 3,
+    "gain": 5,
+    "wins": 7,
+    "tailPercent": 10,
+    "maxSlow": 1,
+    "minGuard": -5
+  },
+  "first": "네이티브 스케줄러가 이미 수용한 불변 요청을 세션 안에서 한 턴만 재개한다. 최초 수용 및 공개 API 검증은 유지한다."
+}
