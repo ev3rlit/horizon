@@ -1,3 +1,4 @@
+import { corners, liner } from './tail'
 import { pair, single, section } from './assembly'
 import { front, nose, type Layout } from './parameters'
 import { blend, clamp, ease, mix, pi, points, type Press, type V } from './forming'
@@ -115,6 +116,21 @@ function wing(
     const [x, y, z] = rim(u, 7)
     return [mix(x, d.half - 370, v), y + 32 * v, z]
   })
+  // The arch returns into a closed inner wheelhouse, not through to the other side.
+  g.sheet('liner', 44, 3, (u, v) => {
+    const [, y, z] = rim(u, 7)
+    return [d.half - 370, mix(d.sill - 46, y + 32, v), z]
+  })
+  for (const z of [a, b]) {
+    g.sheet('body', 5, 30, (u, v) => {
+      const y = mix(base, cap(z), v)
+      return [
+        mix(flank(d, y, z, axle, cap(z), bed), d.half - 141, u),
+        y,
+        z + (z === a ? -1 : 1) * Math.sin(u * pi) * 5,
+      ]
+    })
+  }
   for (const [lo, hi] of [
     [a, axle - w],
     [axle + w, b],
@@ -236,22 +252,4 @@ export const fascia = section('nose', '전면 마스크와 범퍼', ['half', 'ho
     g.pad('flute', [s * (width - 186), top - 52, nose - 44], [343, 24, 21], 9, 6)
   }
 })
-export const back = section(
-  'rear',
-  '뒷모서리와 램프',
-  ['half', 'sill', 'floor', 'rail', 'tail'],
-  pair,
-  (g, d) => {
-    const x = d.half - 74
-    g.pad('body', [x, (d.sill + d.rail) / 2, d.tail - 83], [134, d.rail - d.sill, 169], 29, 15)
-    g.pad('red', [x, d.rail - 220, d.tail - 31], [125, 399, 79], 24, 13)
-    g.pad(
-      'body',
-      [d.half * 0.45, (d.floor + d.sill) / 2, d.tail - 103],
-      [d.half * 0.9, d.floor - d.sill, 147],
-      12,
-      7,
-    )
-  },
-)
-export const panels = [cabFlanks, quarter, bonnet, fascia, back]
+export const panels = [cabFlanks, quarter, bonnet, fascia, corners, liner]

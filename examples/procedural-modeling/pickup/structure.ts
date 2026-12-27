@@ -1,4 +1,5 @@
-import { aft, axleSites, pair, section, single } from './assembly'
+import { gate, bumper } from './tail'
+import { axleSites, pair, section, single } from './assembly'
 import { front, nose } from './parameters'
 import { pi } from './forming'
 
@@ -221,12 +222,4 @@ export const wheelTubs = section(
     )
   },
 )
-export const gate = section('gate', '테일게이트', ['half', 'rail', 'floor'], aft, (g, d) => {
-  const h = d.rail - d.floor
-  g.pad('body', [0, d.rail - h / 2, -49], [2 * d.half - 286, h, 98], 19, 10)
-  g.pad('liner', [0, d.rail - h / 2, -96], [2 * d.half - 302, h - 24, 10], 8, 2)
-})
-export const bumper = section('step', '뒤 범퍼와 발판', ['half', 'floor', 'sill'], aft, (g, d) => {
-  g.pad('dark', [0, d.sill + 85, 23], [2 * d.half - 60, 215, 162], 38, 15)
-})
 export const chassis = [backbone, hubs, wheels, bedSides, bulkhead, wheelTubs, gate, bumper]

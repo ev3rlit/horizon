@@ -93,20 +93,21 @@ export const windowFrame = section('cab', '앞·중앙·뒤 필러와 도어 유
   )
 })
 export const canopy = section('canopy', '루프 패널과 유리 몰딩', profile, single, (g, d) => {
-  const { screen, front, rear, side } = cabin(d)
-  g.sheet('body', 44, 20, (u, v) => {
+  const { screen, rear } = cabin(d)
+  const roofPoint = (u: number, v: number): V => {
     const t = u * 2 - 1,
       q = 1 - t * t
     const [x, y, z] = screen(u, 1, false)
     const [, h, k] = screen(u, 1, true)
     const shape = 1 - (1 - q) ** 7
-    const crown = (30 + 0.72 * d.crown) * shape + 12 * q
+    const crown = (42 + 0.34 * d.crown) * shape + (20 - 0.34 * d.crown) * q
     return [
       x,
-      mix(y, h, v) + crown * (1 - (1 - ease(v * 5)) * 0.92 - ease((v - 0.84) * 6.25) * 0.92),
+      mix(y, h, v) + (crown - (mix(y, h, v) - d.roof + 62)) * ease(v * 5) * ease((1 - v) * 5),
       mix(z, k, v),
     ]
-  })
+  }
+  g.sheet('body', 52, 24, roofPoint)
   for (const back of [false, true]) {
     const offset = back ? 1 : -1
     const point = (u: number, v: number, dz = 0) => screen(u, v, back, dz * offset)
@@ -149,16 +150,17 @@ export const canopy = section('canopy', '루프 패널과 유리 몰딩', profil
     true,
   )
   for (const s of [-1, 1]) {
-    const [w, h] = side(front(1), 1)
-    g.tube(
-      'dark',
-      points(20, (t) => [
-        s * (w - 84),
-        h + 49 + 8 * Math.sin(t * pi),
-        mix(front(1) + 116, rear(1) - 106, t),
-      ]),
-      9,
-    )
+    const at = (t: number) => roofPoint(0.5 + s * 0.436, 0.12 + t * 0.76)
+    const gutter = points(40, at)
+    g.tube('ink', gutter, 6)
+    for (const t of [0.04, 0.96]) {
+      const [x, y, z] = at(t)
+      g.pad('dark', [x, y + 11, z], [51, 46, 143], 16, 13)
+    }
+    const [x, , a] = at(0.038),
+      [, , b] = at(0.962)
+    g.pad('dark', [x, d.roof + 17, (a + b) / 2], [42, 30, b - a], 13, 10)
+    g.pad('steel', [x + 16 * s, d.roof + 18, (a + b) / 2], [12, 17, b - a - 76], 5, 4)
   }
 })
 export const interior = section('cabin', '캐빈 실내와 좌석', [...profile, 'sill'], single, (g, d) => {
