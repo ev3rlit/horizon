@@ -5,7 +5,7 @@ import { editDocument, restore } from 'everlight-engine/ui/authoring'
 import type { Result } from 'everlight-engine/result'
 import { layoutFrame } from '@everlight/game-ui/portable'
 import { examples } from '@everlight/foundation/examples'
-import { tools } from '@everlight/foundation/tools'
+import { inspectionForm, tools } from '@everlight/foundation/tools'
 import {
   catalog,
   sample,
@@ -140,5 +140,43 @@ test('W13 Relay creates its own interval tool, changes drafts and uses a control
   assert.deepEqual(trace, [{ record: 'lap', revision: 2, start: 2, end: 4 }])
   assert.equal(items()[0].value, 0)
   assert.equal(session.inspect().requests, 0)
+  session.dispose()
+})
+
+test('Foundation inspector composes typed fields, readouts and host actions without the editor', () => {
+  const columns = [
+    { id: 'count', label: '개수', unit: '개', editor: { min: 1, max: 10, whole: true } },
+    { id: 'size', label: '크기', unit: 'm' },
+  ]
+  const original = inspectionForm('measure', columns)
+  const extended = inspectionForm('compare', [...columns, { id: 'width', label: '폭' }])
+  const inputs = { title: 'A', category: '표본', values: { count: 2, size: '3', width: '4' } }
+  const plan = ok(ui.compile(extended, tools))
+  assert.equal(
+    plan.prepare({ inputs: { ...inputs, values: { count: 1.5, size: '3', width: '4' } } }).ok,
+    false,
+  )
+  const emitted: unknown[] = []
+  const session = ok(
+    ok(plan.prepare({ inputs, emit: (port, args) => emitted.push([port, args]) })).commit(),
+  )
+  const [heading, rows] = session.read()!.children
+  assert.equal(original.body!.children![1].children!.length, 2)
+  assert.deepEqual(
+    rows.children.map((n) => n.props.name),
+    ['개수', '크기', '폭'],
+  )
+  const [number, readout] = rows.children
+  assert.equal(readout.props.text, '3')
+  assert.equal(session.dispatch(number.key, 'commit', { value: 11 }).ok, false)
+  assert.equal(session.dispatch(number.key, 'commit', { value: 1.5 }).ok, false)
+  assert.equal(session.dispatch(readout.key, 'commit', { value: 7 }).ok, false)
+  assert.equal(emitted.length, 0)
+  ok(session.dispatch(number.key, 'commit', { value: 7 }))
+  ok(session.dispatch(heading.children[3].children[0].key, 'activate'))
+  assert.deepEqual(emitted, [
+    ['change', { field: 'count', value: 7 }],
+    ['focus', {}],
+  ])
   session.dispose()
 })
