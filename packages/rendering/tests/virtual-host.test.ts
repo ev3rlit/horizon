@@ -1,3 +1,4 @@
+import { standardMaterial } from '../src/features/material/define'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { probeValues } from '../src/host/context'
@@ -147,4 +148,34 @@ test('live hierarchy keeps layout across lighting, threshold and transform revis
   const pinned = { ...moved, pixels: Infinity }
   assert.deepEqual(probe(pinned, 1), [true, 0])
   assert.deepEqual(probe(pinned, 2), [false, 0])
+})
+
+test('only the built-in one-sided opaque standard contract can use the visibility resolve', () => {
+  const enabled = sceneHost().inputs!['virtual.rasterEnabled']
+  function path(material: ReturnType<typeof standardMaterial>, displaced = false) {
+    const context = {
+      world: { ...world, virtualGeometry: { ...source, raster: true } },
+      plan: {
+        document: { materials: [material] },
+        modules: displaced ? [{ fills: 'material.offset' }] : [],
+      },
+    } as unknown as HostContext
+    return enabled(context)
+  }
+  const original = standardMaterial()
+  assert.equal(path(original), 1)
+  assert.equal(path(standardMaterial('standard', { description: 'Basalt' })), 1)
+  for (const option of [
+    { doubleSided: true },
+    { emissive: true },
+    { transparent: true },
+    { masked: true },
+  ]) {
+    assert.equal(path(standardMaterial('standard', option)), 0)
+  }
+  assert.equal(path(original, true), 0)
+  assert.equal(
+    path({ ...original, modules: original.modules.map((m) => ({ ...m, code: 'custom' })) }),
+    0,
+  )
 })

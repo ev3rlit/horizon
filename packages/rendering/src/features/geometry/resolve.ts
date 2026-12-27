@@ -107,7 +107,10 @@ export const virtualResolve = (): readonly ListPart[] => [
           let before = scene_previous_position(slot, local);
           let movement = frame_motion((view.stableViewProjection * vec4f(place, 1.0)).xyw,
                                       (view.previousViewProjection * vec4f(before, 1.0)).xyw);
-          return VirtualSample(surface, movement);
+          // Opaque standardMaterial forces alpha to one, even with an RGBA base map.
+          var opaque = surface;
+          opaque.alpha = 1.0;
+          return VirtualSample(opaque, movement);
         }
 
         @fragment

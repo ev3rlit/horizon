@@ -1,8 +1,33 @@
+import { standardMaterial } from '../features/material/define'
+import { canonical } from '../ir/data'
+import type { Material, Plan } from '../ir/types'
 import { partId, type VirtualFrame } from '../virtual/gpu'
 import { packGeometryHierarchy, readGeometryFeedback } from '../virtual/hierarchy'
 import type { ScenePack } from '../scene/pack'
 import type { Instance } from '../scene/types'
 import type { HostContext, HostModule } from './types'
+
+// The resolve shader implements precisely the built-in opaque surface. A document is free
+// to reuse its id for another material, or displace vertices before hardware rasterization.
+const interfaceOf = (material: Material) =>
+  canonical({
+    ...material,
+    description: undefined,
+    modules: material.modules.map((m) => ({ ...m, description: undefined })),
+  })
+const opaque = interfaceOf(standardMaterial())
+const compatible = new WeakMap<Plan, boolean>()
+function rasterSupported(plan: Plan) {
+  const known = compatible.get(plan)
+  if (known !== undefined) return known
+  const material = plan.document.materials.find((m) => m.id === 'standard')
+  const supported =
+    !!material &&
+    interfaceOf(material) === opaque &&
+    !plan.modules.some((m) => m.fills === 'material.offset')
+  compatible.set(plan, supported)
+  return supported
+}
 
 type Layout = ReturnType<typeof packGeometryHierarchy>
 type Mapping = {
@@ -129,7 +154,8 @@ export function hierarchyHost(
       const pixels = ctx.world.virtualGeometry?.pixels ?? Infinity
       return pixels === Infinity ? -1 : pixels
     },
-    'virtual.rasterEnabled': (ctx) => Number(!!ctx.world.virtualGeometry?.raster),
+    'virtual.rasterEnabled': (ctx) =>
+      Number(!!ctx.world.virtualGeometry?.raster && rasterSupported(ctx.plan)),
     'virtual.width': (ctx) => ctx.renderSize[0],
     'virtual.height': (ctx) => ctx.renderSize[1],
     'virtual.pixels': (ctx) => ctx.renderSize[0] * ctx.renderSize[1],
