@@ -1,21 +1,44 @@
 # Reinforcement Learning Editor 개발 프롬프트
 
-[제안서](proposal.ko.md) · [P0~P5 계획과 인수 시험 24개](development.ko.md#phases) · [개발 모드 선택 기준](../../../rules/development-mode/README.md) · [공통 지침](#common)
+**[02 Max 통합 설계](contract.ko.md)를 마쳤다. 다음 요청은 [03 Ultra 통합 구현](#implementation) 하나다.** 아래 요청문으로 P0~P5를 한 번에 진행한다. P 번호는 구현 순서와 시험·재개 지점이다.
 
-**다음 작업은 [02 Max 통합 설계](#design)다.** [01 결과와 남은 질문](analysis.ko.md#design), [진행 기록](progress.ko.md)을 먼저 확인한다. 모드 하나를 골라 해당 요청문만 복사한다. P 번호는 이 에디터의 시험과 재개 지점이다. 전체 설계를 마치면 [03 Ultra 한 번](#implementation)으로 남은 구현과 시험을 끝까지 진행한다.
+[공통 지침](#common) · [계획](development.ko.md) · [인수 시험 24개](contract.ko.md#acceptance) · [진행 기록](progress.ko.md#resume) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
-[01 Ultra 분석](#analysis) → [02 Max 통합 설계](#design) → [03 Ultra 통합 구현](#implementation) → [04 Persistent 측정과 개선](#measure) → [05 Ultra 최종 교차 검증](#verify)
+[01 Ultra 분석](#analysis) → [02 Max 설계](#design) → [03 Ultra 구현](#implementation) → [04 Persistent 측정과 개선](#measure) → [05 Ultra 최종 교차 검증](#verify)
+
+<a id="implementation"></a>
+
+## 03 Ultra 통합 구현
+
+**첫 구현은 P0-A부터 시작한다.** [공통 지침](#common)과 [변경 경로](contract.ko.md#implementation)를 확인한다. 재개할 때는 [진행 기록](progress.ko.md#resume)에서 첫 미완료 시험을 찾는다.
+
+```text
+현재 작업 브랜치에서 docs/features/reinforcement-learning-editor/prompt.ko.md의 공통 지침, contract.ko.md와 development.ko.md에 따라 Reinforcement Learning Editor P0~P5 전체를 03 Ultra 한 번으로 구현해 주세요.
+진행 기록과 contract.check.mjs로 기존 근거를 대조하고 변경 전 입력·검산 결과를 보존하세요. 기존 실행이 없으면 개발 계획의 대체 절차를 따르세요. 독립적인 작업을 나누고 각 페이즈에서 구현과 시험을 마친 뒤 같은 요청 안에서 다음 페이즈로 이어 가세요. 페이즈마다 새 분석·설계나 승인을 기다리지 마세요.
+
+P0. 실행과 명세, 확정 행, 시도, 학습 전이, 정책과 평가 결과를 읽고 검증하세요. 실행·시도·호스트·세션 안에서 직전 토큰으로 전이를 조립하고 일정의 완전성과 게임 재생을 각각 확인하세요. 미완성 줄·중복·누락·복구 행·손상 파일의 판정을 시험하세요.
+P1. 현행 에디터의 월드 열기에서 강화학습으로 들어가세요. 브라우저와 Electron에서 기록을 열고, 두 화면에 손패와 다음 전투를 고정해 관측·허용 행동·보상·종료를 검사하고 재생하게 하세요. 아레나 두 좌석과 렌더러 없는 표도 확인하세요.
+P2. 실제 네 슬롯과 두 워커의 확정 행을 읽는 실행 관리자를 연결하세요. 조회 전용 연결, WebSocket 요약과 HTTP 상세의 크기·순번·복구, 늦은 조회·느린 탭·재연결·부분 확정·기록기 실패와 호스트 종료 뒤 평가를 시험하세요.
+P3. Python의 실제 행동·버퍼 반영·정책 갱신을 별도 로컬 gRPC의 Observe·Control과 기록으로 연결하세요. 표본과 정상 반환을 실제 호출에서만 채집하세요. CPU 모델 시드 71, 여정 101000~101015에서 64전이와 갱신 1회를 추적하세요. 계측 전후의 결과 일치, 수집·갱신 중 실패, 지표 누락과 재전달을 확인하세요.
+P4. 검증된 묶음의 같은 입력 비교, 한 선택만 바꾼 분기, 별도 점검 경기 결과를 화면에서 구분하세요. 명세 불일치·누락·오래된 추천을 막고 사람이 바꾼 결과를 정책 평가에서 분리하세요.
+P5. 실행 소유자에게 시작·일시정지·계속·종료를 연결하세요. 요청 접수와 적용 시점, 중복·충돌·권한 거부·응답 유실·회수를 시험하세요. 화면만 멈추거나 닫아도 학습이 계속되는지 실제 실행으로 검증하세요.
+
+실제 브라우저와 Electron에서 새 학습 시작부터 첫 선택 고정, 갱신 확인, 정책 비교, 기록 재열람까지 자동화하고 기존 회귀를 실행하세요. 사용 안내와 재현 명령을 작성하고 contract.ko.md 11절의 04용 고정 입력·탐색 순서·측정 도구를 보존하세요.
+이 폴더의 implementation.ko.md와 progress.ko.md에 P0-A~P5-D의 판정, 최초 차이와 수정, 회귀 결과, 미실행 항목과 재개 위치를 남기세요. 성능 개선 실험은 04에서, 최종 판정은 05에서 진행합니다.
+```
+
+**완료** — [24개 인수 시험](contract.ko.md#acceptance)과 [필수 회귀](contract.ko.md#regression)가 실제 통합본에서 통과하고, 같은 판본과 입력으로 04의 기준을 측정할 수 있다.
 
 <a id="common"></a>
 
 ## 공통 지침
 
 1. [작업 원칙](../../../AGENTS.md), [헌법 전문](../../../rules/constitution/README.md), [결정 이력](../../records/history.ko.md), [작업 규칙](../../../rules/README.md), [Git 규칙](../../../rules/git/README.md)을 읽는다. 현재 작업 폴더·브랜치·판본·기존 변경을 먼저 확인한다. 다른 작업은 보존한다. 브랜치 변경·커밋·푸시는 사용자가 지정한 범위를 지킨다.
-2. 이 폴더의 [제안서](proposal.ko.md), [개발 계획](development.ko.md), 이미 작성된 분석·설계·진행 기록을 현재 소스와 대조한다. [엔진 사용법 찾기](../../../rules/engine-usage/README.md)와 [Everlight 스킬](../../../skills/everlight/SKILL.md)로 공개 기능과 예제를 먼저 확인한다. 검색 결과가 비면 색인의 출처, 실제 내보내기, 소스와 시험을 비교한다.
+2. 이 폴더의 [제안서](proposal.ko.md), [개발 계획](development.ko.md), [01 분석](analysis.ko.md), [02 설계](contract.ko.md), [진행 기록](progress.ko.md)을 현재 소스와 대조한다. [엔진 사용법 찾기](../../../rules/engine-usage/README.md)와 [Everlight 스킬](../../../skills/everlight/SKILL.md)로 공개 기능과 예제를 먼저 확인한다. 검색 결과가 비면 색인의 출처, 실제 내보내기, 소스와 시험을 비교한다.
 3. 작업 대상은 `packages/editor`의 강화학습 작업 공간이다. [Live World](../../../packages/editor/src/live-world/index.tsx)의 선택과 두 화면 배치를 활용하고, 학습 슬롯에 `WorldCommand` 권한을 부여하지 않는다. [환경](../../../packages/hosting-grpc/training.proto)과 [추천](../../../examples/spellimals/learning/python/policy.proto)의 기존 gRPC를 보존한다. Python과 실행 관리자 사이의 계측·제어도 별도 gRPC를 사용한다. 화면 구독과 재생은 학습의 진행 조건이 될 수 없다.
 4. [고정 입력](development.ko.md#inputs)의 실행·시도·호스트·세션과 토큰을 대조한다. 직전 관측·마스크, 실제 행동, 다음 전투 결과, 수집 버퍼 반영과 정책 갱신을 나눠 검증한다. 과거 기록에 없는 확률·손실·시각은 ‘미기록’으로 둔다. 계측을 위해 다시 추론하거나 새 행동을 제출하지 않는다.
 5. 기존 [Spellimals 03](../reinforcement-learning-example/implementation.ko.md)과 에디터 03을 구별한다. 기존 산출물은 읽기 전용으로 다룬다. 새 자료는 별도 경로에 보존한다. 기존 실행 ID에 한정된 기대값을 새 모델에 강제하지 않는다. 예제의 본 훈련·동결 평가·참가자 평가는 이 작업에서 실행하지 않는다.
-6. 처음에는 이 폴더에 `progress.ko.md`를 만든다. 이후 [시험별 근거](development.ko.md#evidence)에 따라 전체 범위·모드·판본·시험 ID·결과·미실행·사용한 한도·다음 재개 지점을 갱신한다. 판본과 입력을 대조해 유효한 선행 결과를 재사용한다. 새 반례가 나오면 영향받은 계약만 다시 검토한다. 외부 조건에 막힌 시험은 분리하고 가능한 작업을 계속한다. 필수 증거가 없으면 미완료다.
+6. [시험별 근거](development.ko.md#evidence)에 따라 `progress.ko.md`의 전체 범위·모드·판본·시험 ID·결과·미실행·사용한 한도·다음 재개 지점을 갱신한다. 판본과 입력을 대조해 유효한 선행 결과를 재사용한다. 새 반례가 나오면 영향받은 계약만 다시 검토한다. 외부 조건에 막힌 시험은 분리하고 가능한 작업을 계속한다. 필수 증거가 없으면 미완료다.
 
 <a id="analysis"></a>
 
@@ -38,7 +61,7 @@ Live World의 독립·연결 실행, 두 화면의 세대 고정, 아레나의 �
 
 ## 02 Max 통합 설계
 
-[01의 화면·기록 경계](analysis.ko.md#surface) · [수집과 정책 갱신 반례](analysis.ko.md#collector) · [P0~P5 설계 질문](analysis.ko.md#design)
+[02 결과](contract.ko.md) · [01의 화면·기록 경계](analysis.ko.md#surface) · [수집과 정책 갱신 반례](analysis.ko.md#collector) · [P0~P5 설계 질문](analysis.ko.md#design)
 
 **핵심 판단** — 실행과 관전의 속도가 달라도 기록과 라이브 화면이 같은 결정을 설명하고, 학습기의 제어권이 보존되도록 경계를 어디에 둘 것인가?
 
@@ -54,38 +77,15 @@ Node 실행 관리자, 별도 로컬 gRPC, 요약 WebSocket과 상세 HTTP의 �
 
 **완료** — 전체 범위의 설계에 근거가 있고 각 시험의 기대값을 계산할 수 있다. 의존하는 외부 결과와 독립적으로 구현할 부분을 분리했다.
 
-<a id="implementation"></a>
-
-## 03 Ultra 통합 구현
-
-**시작 조건** — 이 폴더의 통합 설계와 [24개 시험](development.ko.md#phases)을 대조했다. 처음 시작하면 P0-A부터, 재개하면 첫 미완료 시험부터 진행한다.
-
-```text
-현재 작업 브랜치에서 docs/features/reinforcement-learning-editor/prompt.ko.md의 공통 지침, contract.ko.md와 development.ko.md에 따라 Reinforcement Learning Editor P0~P5 전체를 03 Ultra 한 번으로 구현해 주세요.
-진행 기록에서 검증이 끝난 범위를 확인하고 변경 전 입력·검산 결과를 보존하세요. 독립적인 작업을 나누고 각 페이즈에서 구현과 시험을 마친 뒤 같은 요청 안에서 다음 페이즈로 이어 가세요. 페이즈마다 새 분석·설계나 승인을 기다리지 마세요.
-
-P0. 실행과 명세, 확정 행, 시도, 학습 전이, 정책과 평가 결과를 읽고 검증하세요. 직전 토큰으로 전이를 조립하고 미완성 줄·중복·누락·복구 행·손상 파일의 판정을 시험하세요.
-P1. 현행 에디터의 월드 열기에서 강화학습으로 들어가세요. 브라우저와 Electron에서 기록을 열고, 두 화면에 손패와 다음 전투를 고정해 관측·허용 행동·보상·종료를 검사하고 재생하게 하세요. 아레나 두 좌석과 렌더러 없는 표도 확인하세요.
-P2. 실제 네 슬롯과 두 워커의 확정 행을 읽는 실행 관리자를 연결하세요. 조회 전용 연결, 요약과 상세, 늦은 조회·느린 탭·재연결·부분 확정·기록기 실패와 호스트 종료 뒤 평가를 시험하세요.
-P3. Python의 실제 행동·버퍼 반영·정책 갱신을 별도 gRPC와 기록으로 연결하세요. CPU 모델 시드 71, 여정 101000~101015에서 64전이와 갱신 1회를 추적하세요. 계측 전후의 결과 일치, 수집·갱신 중 실패, 지표 누락과 재전달을 확인하세요.
-P4. 검증된 묶음의 같은 입력 비교, 한 선택만 바꾼 분기, 별도 점검 경기 결과를 화면에서 구분하세요. 명세 불일치·누락·오래된 추천을 막고 사람이 바꾼 결과를 정책 평가에서 분리하세요.
-P5. 실행 소유자에게 시작·일시정지·계속·종료를 연결하세요. 요청 접수와 적용 시점, 중복·충돌·권한 거부·응답 유실·회수를 시험하세요. 화면만 멈추거나 닫아도 학습이 계속되는지 실제 실행으로 검증하세요.
-
-실제 에디터에서 새 학습 시작부터 첫 선택 고정, 갱신 확인, 정책 비교, 기록 재열람까지 자동화하고 기존 회귀를 실행하세요. 사용 안내와 재현 명령을 작성하고 04용 고정 입력·탐색 순서·측정 도구를 보존하세요.
-이 폴더의 implementation.ko.md와 progress.ko.md에 P0-A~P5-D의 판정, 최초 차이와 수정, 회귀 결과, 미실행 항목과 재개 위치를 남기세요. 성능 개선 실험은 04에서, 최종 판정은 05에서 진행합니다.
-```
-
-**완료** — [24개 인수 시험](development.ko.md#phases)과 [필수 회귀](development.ko.md#evidence)가 실제 통합본에서 통과하고, 같은 판본과 입력으로 04의 기준을 측정할 수 있다.
-
 <a id="measure"></a>
 
 ## 04 Persistent 측정과 개선
 
-**시작 조건** — 03 통합본의 검증 결과, 측정 도구와 [비교 조건](development.ko.md#measure)을 확인했다. 04A와 04B는 한 요청으로 수행한다.
+**시작 조건** — 03 통합본의 검증 결과, 측정 도구와 [고정 입력·비교 순서](contract.ko.md#measure)을 확인했다. 04A와 04B는 한 요청으로 수행한다.
 
 ```text
 03 통합본이 있는 작업 브랜치에서 docs/features/reinforcement-learning-editor/prompt.ko.md의 공통 지침과 development.ko.md의 04 기준에 따라 피처 전체의 04 Persistent 측정과 개선을 진행해 주세요.
-implementation.ko.md의 판본·입력과 progress.ko.md의 사용 한도를 확인하세요. 장치, CPU 설정, 의존성, 뷰포트, 명세, 모델 시드 71, 여정 101000~101015, 네 슬롯과 두 워커를 고정하세요.
+contract.ko.md 11절의 고정 절차, implementation.ko.md의 판본·입력과 progress.ko.md의 사용 한도를 확인하세요. 장치, CPU 설정, 의존성, 뷰포트, 명세, 모델 시드 71, 여정 101000~101015, 네 슬롯과 두 워커를 고정하세요.
 
 04A. B는 선택 계측과 구독을 끈 학습, N은 A를 보는 일반 탭, S는 N에 1초씩 요약 소비를 지연하는 관전자를 추가한 학습입니다. 각 경로를 한 번 예열하고 B와 N, B와 S를 각각 5쌍씩 순서를 교대해 실행하세요.
 준비·재설정·정책 갱신·평가를 분리하고 실제 수집 전이 수를 수집 초로 나누세요. 쌍별 100 × (1 − 관전 처리량 / 같은 쌍 B 처리량)의 중앙값과 범위를 N과 S 각각 남기세요. 최대 대기 행·바이트, 요약 교체 수, 메모리와 전송량도 기록하세요.
@@ -103,7 +103,7 @@ implementation.ko.md의 판본·입력과 progress.ko.md의 사용 한도를 확
 
 ## 05 Ultra 최종 교차 검증
 
-**검증 기준** — [독립 대조 절차](development.ko.md#verify)와 [인수 시험 24개](development.ko.md#phases)를 적용한다. 통합본의 이전 판정과 독립적으로 결과를 산출한다.
+**검증 기준** — [독립 대조 절차](development.ko.md#verify)와 [인수 시험 24개](contract.ko.md#acceptance)를 적용한다. 통합본의 이전 판정과 독립적으로 결과를 산출한다.
 
 ```text
 검증할 통합본이 있는 작업 브랜치에서 docs/features/reinforcement-learning-editor/prompt.ko.md의 공통 지침에 따라 Reinforcement Learning Editor 전체의 05 Ultra 최종 교차 검증을 진행해 주세요.

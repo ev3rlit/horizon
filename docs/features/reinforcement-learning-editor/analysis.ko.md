@@ -1,6 +1,6 @@
 # Reinforcement Learning Editor · 01 Ultra 전체 시스템 분석
 
-[진행 기록](progress.ko.md) · [제안서](proposal.ko.md) · [인수 시험 24개](development.ko.md#phases) · [02 Max 통합 설계](prompt.ko.md#design)
+[진행 기록](progress.ko.md) · [제안서](proposal.ko.md) · [인수 시험 24개](development.ko.md#phases) · [02 Max 통합 설계](contract.ko.md) · [03 Ultra 통합 구현](prompt.ko.md#implementation)
 
 2026-12-27 · `feat/spellimals-rl` · 제품 소스 `a431c35e` · 분석 기준 문서 `b0a05736`. 이 문서의 P 번호는 **에디터**의 [개발 계획](development.ko.md)을 가리킨다. ‘03 원본’은 [기존 Spellimals 실행](../reinforcement-learning-example/implementation.ko.md) `065e4840-0190-450b-8940-cafcafb5efac`이다.
 
@@ -198,4 +198,4 @@ Python 3.13.7과 [고정 의존성](../../../examples/training/python/requiremen
 | P4-A~D | 저장된 입력과 답, 첫 분기, 정책·평가 검사 | 지문과 원본 입력, 마스크, 대상 무리와 선택 이력을 어디까지 맞춰야 비교를 허용할까? 같은 행동 번호지만 입력이 다른 110001을 어떻게 설명할까? |
 | P5-A~D | 새 경로 생성, 세션 회수, 요청·상태 대조 | 조회와 제어 권한을 누가 부여하고 회수할까? 접수 후 응답 유실, 자동 초기화·갱신 도중 정지, 마지막 갱신 뒤 만료를 어떻게 판정할까? |
 
-02에서 위 질문을 묶어 [인수 시험 24개](development.ko.md#phases)의 정상·거부·복구 기대값과 [04의 측정 경계](development.ko.md#measure)를 확정한다. 처리량, 상세 표시 지연과 개선 효과는 이번에 측정하지 않았다.
+이 질문에 대한 [02의 결정](contract.ko.md)과 [24개 인수 시험](contract.ko.md#acceptance)을 확인한다. 처리량, 상세 표시 지연과 개선 효과는 04에서 측정한다.

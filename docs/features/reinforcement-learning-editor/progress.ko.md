@@ -2,7 +2,9 @@
 
 [제안서](proposal.ko.md) · [개발 계획과 인수 시험](development.ko.md#phases) · [모드별 프롬프트](prompt.ko.md)
 
-**02 Max 통합 설계 진행 중** · [결정과 증거의 계약](contract.ko.md#identity) · [두 화면](contract.ko.md#workspace) · [비교 기준](contract.ko.md#comparison)
+**02 Max 통합 설계 완료 · 다음 작업은 [03 Ultra 통합 구현](prompt.ko.md#implementation)**
+
+[02 통합 설계](contract.ko.md) · [24개 시험과 판정 근거](contract.ko.md#acceptance) · [현재 재개 지점](#resume)
 
 ## 01 Ultra · 전체 시스템 분석
 
@@ -58,3 +60,22 @@ P0~P5를 시드 101000의 결정 0 → 1부터 대조했다. 기존 예제의 �
 - 계획과 시험 이름 24개, 판본당 예열 3회와 측정 10쌍, 100회 탐색·오름차순 95번째 및 합성 자료의 5%·250ms 경계가 맞았다.
 - 기존 A의 첫 두 토큰·마스크·결과와 Python 전이, 64개 탐색 대상의 순서·시드, 페이지 크기가 일치했다. 별도 문서 사본의 시험 ID 중복·사전 마스크 교체·실행 쌍 역전·순위 96·탐색 간격 16은 각각 검산에 실패했다.
 - [기존 회귀 첫 명령](development.ko.md#evidence)을 다시 실행해 35/35 통과했다. 03의 새 화면·실행 관리자·계측·제어 인수 시험과 04의 성능 측정은 아직 실행하지 않았다.
+
+02 종료 시 피처 문서의 링크·앵커와 프롬프트 다섯 개를 검사했다. `node --import tsx --test tests/docs.test.ts`는 변경 전후 모두 2/3 통과했다. 상대 링크 검사는 통과했고, 색인 도달성은 01에서 확인한 그래픽·절차 모델링 문서 두 건으로 실패했다. 새 문서에는 도달할 수 있다.
+
+<a id="resume"></a>
+
+## 03 Ultra 재개 지점
+
+[02 설계](contract.ko.md)는 `8f3bafe3`, `3a298ec5`, `6de2aaa2`에서 P0~P5 전체를 다뤘다. 제품 코드는 `d37d825e`에서 바뀌지 않았다. 03은 [통합 구현 요청 한 개](prompt.ko.md#implementation)로 시작한다. [설계 검산](contract.ko.md#regression)과 [고정 입력](development.ko.md#inputs)을 대조한 뒤 **P0-A의 실행 열기와 검증 범위**부터 구현한다.
+
+| 시험 | 02에서 확정한 계약 | 03에서 처음 확인할 결과 |
+| --- | --- | --- |
+| P0-A~D | [식별과 증거](contract.ko.md#identity) | 정상·부분·손상 사본별 판정과 첫 차이 |
+| P1-A~D | [두 화면과 가져오기](contract.ko.md#workspace) | 브라우저와 Electron에서 같은 A와 아레나 좌석 |
+| P2-A~D | [실시간 조회](contract.ko.md#live) | CLI 연결, 느린 탭·재등록과 누락 복구 |
+| P3-A~D | [학습기 사건](contract.ko.md#monitor) | 실제 표본, 64건의 버퍼와 성공 갱신 1회 |
+| P4-A~D | [비교 조건](contract.ko.md#comparison) | 저장된 답·한 선택 분기·점검 경기의 독립된 분모 |
+| P5-A~D | [권한과 정지](contract.ko.md#control) | 시작부터 재열람까지 실제 경로와 실패 후 회수 |
+
+**남은 범위** — 새 인수 시험은 24개 모두 미실행이다. 03 구현과 전체 회귀, 04 측정·개선, 05 교차 검증이 남았다. 04B 변경안은 누적 **0/3**이다. 예제의 본 훈련·동결 평가·참가자 시험은 범위 밖이다.

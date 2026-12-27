@@ -470,6 +470,8 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 
 **Reinforcement Learning Editor 개발 계획 요청(2026-12-27).** 기존 Live World와 Spellimals 학습을 분석한 [에디터 제안서](../features/reinforcement-learning-editor/proposal.ko.md)를 바탕으로 [단계별 개발 계획](../features/reinforcement-learning-editor/development.ko.md)과 [피처 전체의 모드별 프롬프트](../features/reinforcement-learning-editor/prompt.ko.md)를 작성한다. P0~P5 구분과 인수 시험·성능 목표는 계획에서 제안한 값이다.
 
+**Reinforcement Learning Editor 통합 설계(2026-12-27).** `feat/spellimals-rl`에서 [02 Max 설계](../features/reinforcement-learning-editor/contract.ko.md)를 마쳤다. 두 세션의 같은 슬롯이 관전 화면에서 겹치고 환경 확정과 버퍼 반영 시점이 달라 [조회 모델과 증거를 분리](../features/reinforcement-learning-editor/contract.ko.md#boundary)한다. Live World의 화면 구성을 공유하고 학습 계측·제어에는 별도 로컬 gRPC를 쓴다. [03 Ultra 한 번](../features/reinforcement-learning-editor/prompt.ko.md#implementation)으로 P0~P5를 구현한다. 전송 상한과 측정 조건은 이 피처의 시험 기준이다.
+
 ## 엔진 사용법 조회
 
 **결정(2026-12-25).** DESK WAR를 만들 때 엔진을 어떻게 쓰는지부터 막혔다. 그래서 CLI의 조회 범위를 함수에서 사용법까지 넓힌다. 메서드와 타입을 조회하고 가이드를 검색하며, 새 게임을 시작하는 안내를 둔다. 증분 빌드와 조회 캐시, 에디터와 MCP 연동은 이번 범위에서 뺀다. 구현과 제안서에서 달라진 점은 [API Document v1](../features/api-document/v1/README.md)에 있다.

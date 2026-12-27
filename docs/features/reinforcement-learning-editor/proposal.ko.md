@@ -2,7 +2,7 @@
 
 **2026-12-27 · 아키텍처 제안** · [피처 목록](../README.md) · [Live World](../multi-world-runtime/README.md) · [멀티 월드 강화학습](../multi-world-runtime/multi-world-reinforcement-learning.md) · [Spellimals 03 구현 결과](../reinforcement-learning-example/implementation.ko.md)
 
-[P0~P5 개발 계획](development.ko.md) · [인수 시험 24개](development.ko.md#phases) · [모드별 개발 프롬프트](prompt.ko.md) · [01 분석과 재현 근거](analysis.ko.md) · [진행 기록](progress.ko.md) · [다음 작업 02 Max](prompt.ko.md#design)
+**다음 작업은 [03 Ultra 통합 구현](prompt.ko.md#implementation)이다.** [02 통합 설계](contract.ko.md) · [인수 시험 24개](contract.ko.md#acceptance) · [진행 기록](progress.ko.md#resume) · [P0~P5 개발 계획](development.ko.md) · [01 분석과 재현 근거](analysis.ko.md)
 
 > 네 여정이 동시에 진행되는 동안 A의 첫 카드 선택에서 화면을 멈춰 보자. 모델은 어떤 카드를 고를 수 있었고, 무엇을 골랐으며, 다음 전투에서 얼마를 보상으로 받았을까? 이 경험을 학습한 뒤 같은 손패를 주면 선택이 바뀔까?
 
@@ -224,9 +224,9 @@ Spellimals의 표시 모듈은 [여정 복원](../../../examples/spellimals/jour
 | 장애와 권한 | [응답 유실·부분 확정](../../../examples/spellimals/learning/host.test.ts), 학습기 단절, 같은 명령 재전송, 관전자의 제어 시도를 주입한다. 중복 전이·의도하지 않은 재시작·권한 밖 명령은 0건이다. 종료 후 남은 방·워커·세션·요청도 0개다. |
 | 확장과 기존 경로 | 아레나 두 좌석에서 과제별 카드 UI 없이 전후 결정을 읽는다. [Live World 선택 시험](../../../packages/editor/tests/live-world.test.ts), [게임·CLI·에디터 통합](../../../tests/multi-world-editor.mjs), [플레이어 경계](../../../packages/editor/tests/boundary.mjs), [기존 관전·플레이](../../../examples/spellimals/learning/browser.test.mjs)를 다시 검증한다. |
 
-**성능 목표 초안**은 같은 장치·실행 설정에서 관전 시 수집 처리량 감소 중앙값 5% 이하, 로컬 상세 선택부터 표시까지 p95 250ms 이하다. 준비·학습 갱신·평가 시간은 수집과 분리한다. 워밍업 뒤 미연결과 연결을 교대로 5쌍 실행하고, 고정한 100회 탐색에서 표시 지연과 최대 큐 크기를 기록한다. 정상 관전과 느린 탭은 따로 보고한다. 이 에디터의 성능은 아직 측정하지 않았다.
+[02의 측정 조건](contract.ko.md#measure)에서 성능 목표는 같은 장치·실행 설정에서 관전 시 수집 처리량 감소 중앙값 5% 이하, 로컬 상세 선택부터 표시까지 p95 250ms 이하다. 준비·학습 갱신·평가 시간은 수집과 분리한다. 예열 뒤 정상 관전과 느린 관전을 각각 기준과 교대로 5쌍씩 실행하고, 고정한 100회 탐색에서 표시 지연과 최대 큐 크기를 기록한다. 정상 관전과 느린 탭은 따로 보고한다. 이 에디터의 성능은 아직 측정하지 않았다.
 
-[개발 모드 기준](../../../rules/development-mode/README.md)에 따라 전체 기능을 한 단위로 본다. 01에서 원본과 실패 사례를 재현하고 02에서 메시지·권한·계측 비용과 인수 기준을 확정한다. 03에서 기록 열람부터 실제 학습과 제어까지 통합한다. 04에서는 위의 정확성과 성능 조건을 모두 만족하면 마치고, 변경안 세 개를 검증해도 미달이면 미완료로 남긴다. 05에서 별도 실행과 변조한 사본으로 교차 검증한다. **이 문서는 설계 제안이며 각 단계의 완료를 선언하지 않는다.**
+[개발 모드 기준](../../../rules/development-mode/README.md)에 따라 전체 기능을 한 단위로 본다. [01에서 원본과 실패 사례](analysis.ko.md)를 재현하고 [02에서 메시지·권한·계측 한도와 인수 기준](contract.ko.md)을 정했다. 03에서 기록 열람부터 실제 학습과 제어까지 통합한다. 04에서는 위의 정확성과 성능 조건을 모두 만족하면 마치고, 변경안 세 개를 검증해도 미달이면 미완료로 남긴다. 05에서 별도 실행과 변조한 사본으로 교차 검증한다. 현재 판정은 [진행 기록](progress.ko.md#resume)에 남긴다.
 
 <a id="replay"></a>
 
