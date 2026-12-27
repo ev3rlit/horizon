@@ -2,7 +2,7 @@
 
 [제안서](proposal.ko.md) · [개발 계획과 인수 시험](development.ko.md#phases) · [모드별 프롬프트](prompt.ko.md)
 
-**01 Ultra 분석 완료 · 다음 작업은 [02 Max 통합 설계](prompt.ko.md#design)**
+**02 Max 통합 설계 진행 중** · [결정과 증거의 계약](contract.ko.md#identity) · [두 화면](contract.ko.md#workspace) · [비교 기준](contract.ko.md#comparison)
 
 ## 01 Ultra · 전체 시스템 분석
 
@@ -35,4 +35,12 @@ P0~P5를 시드 101000의 결정 0 → 1부터 대조했다. 기존 예제의 �
 
 [기존 회귀 35개와 원본 재생](development.ko.md#evidence), [검산 명령](analysis.ko.md#surface), 에디터 타입 검사와 빌드를 확인했다. 시험 묶음은 일부 중복되므로 단순 합산하지 않는다. 문서 파일 링크는 통과했다. 전체 문서의 색인 도달성 검사는 선행 작업에서도 누락된 `docs/features/graphics/v2/README.md`와 `docs/features/procedural-modeling/verification/v4/fit.ko.md` 두 건으로 실패했다.
 
-**재개 지점** — [02에서 결정할 여섯 가지 질문](analysis.ko.md#design)을 한 번에 검토해 `contract.ko.md`를 작성한다. 이 피처의 03 구현·04 측정·05 검증과 예제의 본 훈련·동결 평가·참가자 시험은 실행하지 않았다.
+**01 종료 시점** — [02에서 결정할 여섯 가지 질문](analysis.ko.md#design)을 한 번에 검토해 `contract.ko.md`를 작성한다. 이 피처의 03 구현·04 측정·05 검증과 예제의 본 훈련·동결 평가·참가자 시험은 실행하지 않았다.
+
+## 02 Max · 통합 설계
+
+2026-12-27 · `feat/spellimals-rl` · 시작 판본 `d37d825e`. [01의 여섯 질문](analysis.ko.md#design)을 P0~P5 하나의 설계로 다룬다. 새 동작의 검증은 03에서 시작한다.
+
+### 원본과 선택 · P0-A~D, P1-A~D, P4-A~D
+
+[세 대안](contract.ko.md#boundary)을 비교해 조회 모델을 분리했다. [결정 키](contract.ko.md#identity)와 [완전성 검사](contract.ko.md#integrity), [고정·이동·오프라인 읽기](contract.ko.md#workspace), [저장된 답과 경기 비교](contract.ko.md#comparison)를 정했다. 기존 03의 `records.probe.mjs`와 `surface.probe.mjs`를 같은 명령으로 재실행했다. 직전 마스크 64건 일치, 결과 마스크 오판 35건, 같은 슬롯 두 세션 중 최신 한 건, 입력 차이 19개·마스크 차이 1칸을 재확인했다. 원본은 수정하지 않았다.
