@@ -2,7 +2,7 @@
 
 [피처 목록](../README.md) · [설계 근거](analysis.ko.md) · [패키지](packages.ko.md) · [함수 사전](catalog.ko.md) · [데모 12개](demos.ko.md) · [검증과 진행](verification.ko.md) · [결정 이력](../../records/history.ko.md#모션리깅형상-변형)
 
-**04 Persistent · 2026-12-27 · 미완료** · [CPU 개선 채택](performance.ko.md#cpu) · [두 API의 전송량과 시간](performance.ko.md#results) · [실기 54번째 중단](performance.ko.md#stop) · [03 구현 범위와 인수 근거](progress.ko.md)
+**엔진 04 Persistent · 2026-12-27 · 미완료** · [CPU 개선 채택](performance.ko.md#cpu) · [두 API의 전송량과 시간](performance.ko.md#results) · [실기 54번째 중단](performance.ko.md#stop) · [03 구현 범위와 인수 근거](progress.ko.md)
 
 한 사람이 상자를 들어 움직이는 갑판 위의 로봇에게 넘긴다. 사람의 두 손은 한 몸의 균형을 지켜야 하고, 로봇은 다른 관절 구조와 힘의 한도를 갖는다. 상자의 손잡이는 양쪽이 함께 읽지만 상자 위치를 두 번 확정할 수 없다. 배가 기울면 상자에 남은 손과 갑판에 남은 발이 각각 다른 기준에서 움직인다. 바람에는 옷·머리카락·깃발이 함께 반응한다.
 
@@ -23,6 +23,7 @@
 | 어떤 순서로 계산하고 어디서 실패하는가 | [원본·리그·시각·변형·피드백 계약](semantics.ko.md) |
 | 두 문서에서 더 넓힐 부분은 무엇인가 | [성장과 파괴, 캡처와 교환, 공동 조작, 모션 생성과 학습](extensions.ko.md) |
 | 완성되면 무엇을 볼 수 있는가 | [숲·거미·여행자와 9개 대조 사례](demos.ko.md) |
+| 모션 기술 데모를 무엇으로 판단하는가 | [실패 원인과 검증의 한계](one-beat-ahead-retrospective.ko.md) · [다음 예제에서 먼저 볼 것](one-beat-ahead-retrospective.ko.md#review) |
 | 다른 사람이 결과를 재현할 수 있는가 | [인수 조건·검산 명령·04와 05 요청](verification.ko.md) |
 
 <a id="composition"></a>
