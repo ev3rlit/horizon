@@ -1,0 +1,77 @@
+{
+  "source": "examples/studio/worlds/01-boreal.json",
+  "gates": {
+    "common": ["PX01", "PX02", "PX03", "PX04", "PX05", "PX06"],
+    "activity": ["PA01", "PA02", "PA03", "PA04"],
+    "light": ["PB01", "PB02", "PB03", "PB04"],
+    "comparison": ["PC01", "PC02", "PC03", "PC04"]
+  },
+  "activity": {
+    "entity": "Corona",
+    "event": "sunbreak",
+    "value": 1,
+    "samples": [
+      {
+        "tick": 0,
+        "inputs": 1,
+        "stages": 1,
+        "evaluations": 11,
+        "changes": 0,
+        "outputs": 0,
+        "failures": 0,
+        "strength": 0,
+        "opening": 0,
+        "strengthCause": "initial",
+        "openingCause": "initial"
+      },
+      {
+        "tick": 1000000,
+        "inputs": 1,
+        "stages": 2,
+        "evaluations": 16,
+        "changes": 2,
+        "outputs": 0,
+        "failures": 0,
+        "strength": 0,
+        "opening": 0.2,
+        "strengthCause": "initial",
+        "openingCause": "recorded"
+      }
+    ],
+    "window": {
+      "other": "CloudTwin",
+      "count": 40,
+      "at": [2, 10, 12, 15, 20, 26, 34],
+      "retained": 32,
+      "omitted": 8,
+      "matching": 6,
+      "last": [34, 26, 20, 15, 12]
+    }
+  },
+  "light": {
+    "start": { "height": 470, "haze": 1, "clouds": 0.47, "revision": 0 },
+    "apply": { "height": 512, "haze": 0.7, "clouds": 0.47, "revision": 1 },
+    "undo": { "height": 470, "haze": 1, "clouds": 0.47, "revision": 2 },
+    "invalidHaze": 4,
+    "view": "west-view",
+    "otherView": "east-view",
+    "poses": {
+      "west-guard": { "eye": [-292.4, 329, -1394.5], "target": [-95, 258.5, -2170], "fov": 47 },
+      "east-guard": { "eye": [-67.4, 329, -1354.5], "target": [130, 258.5, -2130], "fov": 47 }
+    }
+  },
+  "comparison": {
+    "revision": 1,
+    "clouds": 0.82,
+    "before": [
+      { "label": "A", "baseline": 0, "tick": 1000000, "inputs": 1 },
+      { "label": "B", "baseline": 0, "tick": 2000000, "inputs": 2 }
+    ],
+    "after": [
+      { "label": "A", "baseline": 1, "tick": 0, "inputs": 0 },
+      { "label": "B", "baseline": 0, "tick": 2000000, "inputs": 2 }
+    ],
+    "visibleBefore": ["A", "B"],
+    "visibleAfter": ["B"]
+  }
+}
