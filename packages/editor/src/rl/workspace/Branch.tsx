@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { cards } from '../../../../../examples/spellimals/cards'
-import { savedAdvice, type branch, type DecisionRow, type Report } from '../records'
+import { savedAdvice, type branch, type DecisionRow } from '../records'
+import type { SelectionReport } from '../client'
+import { Advice } from './Advice'
 
 type Result = { results?: ReturnType<typeof branch>; error?: string }
 const outcomes = { dawn: '승리', dusk: '패배', draw: '무승부' }
 
-export function Branch({ report, row }: { report: Report; row: DecisionRow }) {
+export function Branch({ report, row }: { report: SelectionReport; row: DecisionRow }) {
   const {
     before,
     event: { action, hand = [] },
@@ -13,6 +15,8 @@ export function Branch({ report, row }: { report: Report; row: DecisionRow }) {
   const alternatives =
     before?.point.mask.flatMap((allowed, i) => (allowed && i !== action ? [i] : [])) ?? []
   const [chosen, choose] = useState(alternatives[0])
+  const [edit, discardAdvice] = useReducer((revision: number) => revision + 1, 0)
+  const [accepted, markAccepted] = useState<string>()
   const [answer, display] = useState<Result>({})
   const [busy, setBusy] = useState(false)
   const current = useRef<Worker | null>(null)
@@ -22,9 +26,10 @@ export function Branch({ report, row }: { report: Report; row: DecisionRow }) {
     current.current = null
   }
   useEffect(() => cancel, [])
-  if (!before || action === undefined || !alternatives.length)
-    return <p>이 선택에서 재생할 수 있는 다른 행동이 없습니다.</p>
-  function select(id: number) {
+  if (!before || action === undefined) return <p>이 선택에서 재생할 수 있는 다른 행동이 없습니다.</p>
+  function select(id: number, bundle?: string) {
+    discardAdvice()
+    markAccepted(bundle)
     cancel()
     setBusy(false)
     choose(id)
@@ -32,6 +37,7 @@ export function Branch({ report, row }: { report: Report; row: DecisionRow }) {
   }
   function simulate() {
     if (!alternatives.includes(chosen) || current.current) return
+    discardAdvice()
     display({})
     setBusy(true)
     try {
@@ -62,26 +68,43 @@ export function Branch({ report, row }: { report: Report; row: DecisionRow }) {
     <>
       <div className="rl-line rl-branch">
         <b>기록 {label(action)}</b>
-        <select
-          aria-label="대체 행동"
-          data-testid="rl-alternative"
-          value={chosen}
-          onChange={(e) => select(Number(e.target.value))}
-        >
-          {alternatives.map((id) => (
-            <option key={id} value={id}>
-              {label(id)}
-            </option>
-          ))}
-        </select>
-        <button data-testid="rl-fork" className="rl-primary" onClick={simulate} disabled={busy}>
-          {busy ? '재생 중…' : '두 분기 재생'}
-        </button>
-        {busy && <button onClick={() => select(chosen)}>취소</button>}
+        {alternatives.length ? (
+          <>
+            <select
+              aria-label="대체 행동"
+              data-testid="rl-alternative"
+              value={chosen}
+              onChange={(e) => select(Number(e.target.value))}
+            >
+              {alternatives.map((id) => (
+                <option key={id} value={id}>
+                  {label(id)}
+                </option>
+              ))}
+            </select>
+            <button data-testid="rl-fork" className="rl-primary" onClick={simulate} disabled={busy}>
+              {busy ? '재생 중…' : '두 분기 재생'}
+            </button>
+            {busy && <button onClick={() => select(chosen)}>취소</button>}
+          </>
+        ) : (
+          <span>기록한 행동만 허용됩니다.</span>
+        )}
+        {report.advice && (
+          <Advice
+            key={edit}
+            source={report.advice}
+            row={row}
+            label={label}
+            accept={(id) => select(id, report.advice?.bundleId)}
+          />
+        )}
         {pre === undefined && post === undefined ? (
-          <span>
-            같은 입력의 저장 답 없음 · 새 추천은 <code>learning:play</code>
-          </span>
+          report.advice ? null : (
+            <span>
+              같은 입력의 저장 답 없음 · 새 추천은 <code>learning:play</code>
+            </span>
+          )
         ) : (
           [pre, post].map(
             (id, i) =>
@@ -94,8 +117,12 @@ export function Branch({ report, row }: { report: Report; row: DecisionRow }) {
         )}
       </div>
       <p>
-        첫 행동만 지정하고 이후에는 양쪽에서 각각 자동으로 선택합니다. 원본 기록과 학습은 바뀌지
-        않습니다.
+        {accepted && (
+          <strong role="status">
+            묶음 {accepted.slice(0, 8)}의 추천 {label(chosen)}을 사본에 적용했습니다.{' '}
+          </strong>
+        )}
+        첫 행동 이후는 각각 자동으로 선택합니다. 수정 사본(manual)은 학습·점검·평가에서 제외됩니다.
       </p>
       {answer.error && (
         <p role="alert" className="rl-warn">

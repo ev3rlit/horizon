@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Report, DecisionRow, Token, TrainerEvent } from '../records'
-import type { Run } from '../client'
+import type { Run, SelectionReport } from '../client'
 import { Branch } from './Branch'
 
 export function signed(n: number) {
@@ -304,7 +304,17 @@ function Comparison({ report }: { report: Report }) {
   )
 }
 
-export function Inspector({ report, row, run }: { report: Report; row?: DecisionRow; run?: Run }) {
+export function Inspector({
+  report,
+  row,
+  run,
+  selection,
+}: {
+  report: SelectionReport
+  row?: DecisionRow
+  run?: Run
+  selection?: string
+}) {
   const [tab, choose] = useState(row ? 'decision' : 'evidence')
   const evidence = useMemo(() => inspect(report.trainer, row), [report.trainer, row])
   const choices = [
@@ -339,7 +349,11 @@ export function Inspector({ report, row, run }: { report: Report; row?: Decision
         {tab === 'training' && <Metrics evidence={evidence} report={report} run={run} />}
         {tab === 'compare' && <Comparison report={report} />}
         {tab === 'branch' &&
-          (row ? <Branch key={row.key} report={report} row={row} /> : <p>분기할 결정을 선택하세요.</p>)}
+          (row ? (
+            <Branch key={selection ?? row.key} report={report} row={row} />
+          ) : (
+            <p>분기할 결정을 선택하세요.</p>
+          ))}
         {tab === 'decision' && row && (
           <>
             <p>

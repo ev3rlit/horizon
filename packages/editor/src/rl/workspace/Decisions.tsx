@@ -411,7 +411,12 @@ function Browser({ report, rows, run }: { report: SelectionReport; rows: Timelin
             </button>
           ))}
         </div>
-        <Inspector row={full[state.active]} run={run} report={report} />
+        <Inspector
+          row={full[state.active]}
+          run={run}
+          report={report}
+          selection={JSON.stringify(state)}
+        />
       </div>
     </div>
   )
