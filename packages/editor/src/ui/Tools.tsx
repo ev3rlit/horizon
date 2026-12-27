@@ -96,8 +96,11 @@ const panels: Record<string, React.ComponentType<RenderProps>> = {
   inspector: ({ editor, id, scene }) => (
     <Inspector {...{ editor, id }} focus={(feature) => focusFeature(editor, scene, id, feature)} />
   ),
-  viewport: ({ editor, scene, tool }) =>
-    tool.kind === 'viewport' ? <Viewport {...{ editor, scene, tool }} /> : null,
+  viewport: ({ editor, scene, tool }) => {
+    const View = scene.presentation?.View
+    if (View) return <View editor={editor} />
+    return tool.kind === 'viewport' ? <Viewport {...{ editor, scene, tool }} /> : null
+  },
   play: IndependentPlay,
   ui: GameUI,
   controls: ControlPanel,

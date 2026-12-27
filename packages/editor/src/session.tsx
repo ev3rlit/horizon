@@ -23,10 +23,38 @@ import { Room } from './host/room'
 import { Sessions } from './host/sessions'
 import { Projects } from './host/projects'
 import { starter } from './model/personal'
+import { presentation, type Presentation } from './host/presentation'
+import { openWorld } from './model/project'
 
-type Project = Desk & { world: World; original?: SourceFile }
+function viewDesk(path: string): Desk {
+  return {
+    workspace: defineWorkspace({
+      version: 1,
+      id: 'project-view',
+      documents: { world: path },
+      objects: [{ id: 'view', kind: 'viewport', document: 'world', selectionScope: 'scene' }],
+      layout: { ref: 'view' },
+    }),
+    notes: emptyNotes(),
+  }
+}
+
+type Project = Desk & { world: World; original?: SourceFile; display?: Presentation }
 export async function prepare(file?: File): Promise<Result<Project>> {
   try {
+    if (!file && new URLSearchParams(location.search).get('sample') === 'motion-deformation') {
+      const { default: manifest } =
+        await import('../../../examples/motion-deformation/everlight.project.json')
+      const { default: text } =
+        await import('../../../examples/motion-deformation/worlds/hall.world.yaml?raw')
+      const { default: game } =
+        await import('../../../examples/motion-deformation/game/hall.runtime.json?raw')
+      const path = manifest.entrypoints.world
+      const display = await presentation({ text: game, path: manifest.entrypoints.game })
+      const doc = openWorld({ path, text })
+      display?.validate(doc.world)
+      return ok({ ...viewDesk(path), ...doc, display })
+    }
     if (!file) {
       const desk = { workspace: defineWorkspace(initial), notes: emptyNotes() }
       const world = defineWorld(source)
@@ -56,7 +84,7 @@ export async function prepare(file?: File): Promise<Result<Project>> {
   }
 }
 
-function session({ workspace, notes, world, original }: Project, tools?: ProjectTools) {
+function session({ workspace, notes, world, original, display }: Project, tools?: ProjectTools) {
   const scene: Scene = new Scene({
     update: () => editor.notify(),
     error: (error) => editor.report(error),
@@ -65,6 +93,7 @@ function session({ workspace, notes, world, original }: Project, tools?: Project
       if (view?.kind === 'viewport') editor.select(view.selectionScope, feature)
     },
   })
+  scene.presentation = display
   const editor: Editor = new Editor(
     workspace,
     world,
@@ -74,7 +103,7 @@ function session({ workspace, notes, world, original }: Project, tools?: Project
     tools,
   )
   const sessions = new Sessions(editor, scene)
-  const stopPlayClock = playClock(editor)
+  const stopPlayClock = playClock(editor, !!display)
   const room = new Room(editor)
 
   return {
@@ -120,10 +149,12 @@ export function mount(
   const projects: Projects = new Projects(
     current.editor,
     window.everlightProject,
-    async ({ world, original }, path, restored, projectId) => {
-      const desk = restored?.desk ?? starter(world, original.name, path)
+    async ({ world, original }, path, restored, projectId, game) => {
+      const display = await presentation(game)
+      const desk =
+        restored?.desk ?? (display && path ? viewDesk(path) : starter(world, original.name, path))
       const registered = projectId && path ? toolsForProject?.(projectId, path) : undefined
-      const next = session({ ...desk, world, original }, registered)
+      const next = session({ ...desk, world, original, display }, registered)
       if (restored) {
         Object.assign(next.editor.selections, restored.selections)
         next.editor.focusTab(restored.activeTab)

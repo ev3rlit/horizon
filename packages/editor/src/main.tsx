@@ -59,6 +59,9 @@ function ChooseWorld({
           <a className="button" href="./?sample=two-canvases">
             <Columns2 />두 캔버스 예제
           </a>
+          <a className="button" href="./?sample=motion-deformation">
+            <Layers /> 모션·리깅·형상 변형
+          </a>
           <a className="button" href="./?sample=worlds">
             <Layers />
             멀티 월드

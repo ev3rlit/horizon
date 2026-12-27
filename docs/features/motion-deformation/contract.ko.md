@@ -1,6 +1,8 @@
 # 모션·리깅·형상 변형 · Motion, Rigging & Deformation
 
-[피처 목록](../README.md) · [설계 근거](analysis.ko.md) · [패키지](packages.ko.md) · [함수 사전](catalog.ko.md) · [데모 12개](demos.ko.md) · [검증과 진행](verification.ko.md) · [결정 이력](../../records/history.ko.md#모션리깅형상-변형)
+[피처 목록](../README.md) · [설계 근거](analysis.ko.md) · [패키지](packages.ko.md) · [함수 사전](catalog.ko.md) · [예제 월드 상세 기획](demo-world.ko.md) · [설계 사례 12개](demos.ko.md) · [검증과 진행](verification.ko.md) · [결정 이력](../../records/history.ko.md#모션리깅형상-변형)
+
+[예제 열기와 조작](../../../examples/motion-deformation/README.md) · [예제 03 통합 구현과 실기](demo-world-03.ko.md)
 
 **엔진 04 Persistent · 2026-12-27 · 미완료** · [CPU 개선 채택](performance.ko.md#cpu) · [두 API의 전송량과 시간](performance.ko.md#results) · [실기 54번째 중단](performance.ko.md#stop) · [03 구현 범위와 인수 근거](progress.ko.md)
 
@@ -22,6 +24,7 @@
 | 제시한 함수는 무엇을 받고 무엇을 돌려주는가 | [37개 영역·628행 사전과 예시 이름 대조](catalog.ko.md) |
 | 어떤 순서로 계산하고 어디서 실패하는가 | [원본·리그·시각·변형·피드백 계약](semantics.ko.md) |
 | 두 문서에서 더 넓힐 부분은 무엇인가 | [성장과 파괴, 캡처와 교환, 공동 조작, 모션 생성과 학습](extensions.ko.md) |
+| 에디터에서 어떤 장치를 직접 만져 볼 수 있는가 | [예제 프로젝트 진입과 일곱 구역](demo-world.ko.md#map) · [조립대에서 재사용](demo-world.ko.md#z07) · [원본 수정과 재실행](demo-world.ko.md#edit) |
 | 완성되면 무엇을 볼 수 있는가 | [숲·거미·여행자와 9개 대조 사례](demos.ko.md) |
 | 모션 기술 데모를 무엇으로 판단하는가 | [실패 원인과 검증의 한계](one-beat-ahead-retrospective.ko.md) · [다음 예제에서 먼저 볼 것](one-beat-ahead-retrospective.ko.md#review) |
 | 다른 사람이 결과를 재현할 수 있는가 | [인수 조건·검산 명령·04와 05 요청](verification.ko.md) |

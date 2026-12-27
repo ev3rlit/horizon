@@ -59,6 +59,18 @@ export function ProjectActions({ projects, close }: { projects: Projects; close?
           void projects.choose()
         }}
       />
+      {close && import.meta.env.DEV && (
+        <Button
+          icon={FolderOpen}
+          label="에디터 예제 · 모션·리깅·형상 변형"
+          text="예제 · 모션·리깅·형상 변형"
+          disabled={projects.opening}
+          onClick={() => {
+            close()
+            void projects.choose('motion-deformation')
+          }}
+        />
+      )}
       {close && <SingleWorld projects={projects} close={close} />}
       {close && projects.file && (
         <>

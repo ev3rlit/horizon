@@ -1,0 +1,9 @@
+{
+  "kind": "everlight.project",
+  "version": 1,
+  "id": "motion-deformation",
+  "name": "모션·리깅·형상 변형",
+  "entrypoints": { "world": "worlds/hall.world.yaml", "game": "game/hall.runtime.json" },
+  "dependencies": {},
+  "workspaces": []
+}

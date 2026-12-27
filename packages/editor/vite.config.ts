@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import tsconfig from '../../tsconfig.json' with { type: 'json' }
 import { fileURLToPath } from 'node:url'
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url))
@@ -37,7 +38,15 @@ export default defineConfig({
       },
     },
   ],
-  resolve: { alias: [{ find: /^three$/, replacement: 'three/webgpu' }] },
+  resolve: {
+    alias: [
+      { find: /^three$/, replacement: 'three/webgpu' },
+      ...Object.entries(tsconfig.compilerOptions.paths).map(([name, [file]]) => ({
+        find: new RegExp('^' + name + '$'),
+        replacement: path('../../' + file),
+      })),
+    ],
+  },
   worker: { format: 'es', plugins: () => [browserOnly()] },
   assetsInclude: ['**/*.r16.gz'],
   server: {
