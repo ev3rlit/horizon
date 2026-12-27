@@ -415,6 +415,8 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 
 **강화학습 후속 예제 요청(2026-12-27).** 멀티 월드 강화학습은 [05 교차 검증](../features/multi-world-runtime/simulation-05.ko.md)으로 마무리한다. 다음에는 예제 하나로 실제 사용성을 평가할 [제안서](../features/reinforcement-learning-example/proposal.ko.md)를 먼저 작성한다. Spellimals 선정과 평가 기준은 검토안이다.
 
+**Spellimals 강화학습 예제 개발 계획 요청(2026-12-27).** `main`에서 Spellimals 제안서를 바탕으로 [단계별 개발 계획](../features/reinforcement-learning-example/development.ko.md)과 [개발 모드별 프롬프트](../features/reinforcement-learning-example/prompt.ko.md)를 작성한다. 예제의 P0~P5 구분과 실험 예산·판정 기준은 계획에서 제안한 값이다.
+
 ## 엔진 사용법 조회
 
 **결정(2026-12-25).** DESK WAR를 만들 때 엔진을 어떻게 쓰는지부터 막혔다. 그래서 CLI의 조회 범위를 함수에서 사용법까지 넓힌다. 메서드와 타입을 조회하고 가이드를 검색하며, 새 게임을 시작하는 안내를 둔다. 증분 빌드와 조회 캐시, 에디터와 MCP 연동은 이번 범위에서 뺀다. 구현과 제안서에서 달라진 점은 [API Document v1](../features/api-document/v1/README.md)에 있다.
