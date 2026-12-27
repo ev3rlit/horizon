@@ -1,6 +1,6 @@
 # World Rendering & Viewport · 월드 하나를 여러 화면에서 보기
 
-**아키텍처 설계 제안 · 2026-12-27** · [피처 목록](../README.md) · [현재 월드 API](../multi-world-runtime/api.ko.md) · [에디터의 캔버스 도구](../../../packages/editor/PANELS.ko.md) · [현재 학습 관전 사용법](../reinforcement-learning-editor/v3/implementation.ko.md#watch)
+**아키텍처 설계 제안 · 2026-12-27 · 12-28 병합 대상 대조** · [피처 목록](../README.md) · [현재 월드 API](../multi-world-runtime/api.ko.md) · [에디터의 캔버스 도구](../../../packages/editor/PANELS.ko.md) · [현재 학습 관전 사용법](../reinforcement-learning-editor/v3/implementation.ko.md#watch)
 
 **목표는 게임이 평소 쓰는 장면을 한 번 정의하고, 사용자가 월드를 고르면 같은 장면을 어느 월드 뷰포트에서나 볼 수 있게 하는 것이다.** 게임을 추가할 때 강화학습 에디터와 월드 관리자의 소스 코드를 고치는 일을 없앤다. 캐릭터, 배경, 모션과 효과를 어떻게 그리는지는 게임이 결정한다. 에디터는 어느 월드를 어느 카메라로 볼지 결정한다.
 
@@ -110,7 +110,19 @@
 
 **같은 장면의 기준.** 표시 시점, 허용 범위, 카메라, 자산과 품질 설정을 맞추면 일반 플레이와 관전의 개체 집합, 자세, 효과와 카메라 행렬이 일치해야 한다. 장치별 그림자 해상도와 후처리 차이는 품질 설정에 드러낸다. 다른 카메라의 시간 누적 버퍼, 노출과 가시성 결과를 그대로 돌려쓰지 않는다. GPU의 픽셀 일치와 게임 상태의 일치는 각각 검사한다.
 
-### 4.3 기존 경로를 합성하는 방법
+### 4.3 기존 관측과 카메라 계약을 쓴다
+
+**병합 대상 추가 확인(2026-12-28).** `main`의 `4933053e`에는 읽기 권한과 카메라별 출력 계약이 있다. 아래 파일은 이 커밋 기준이다. 앞의 화면 선언은 이미 정의한 장면과 카메라를 어떤 월드에 연결할지 지정한다. 기존 리그·시간축·관측 스키마를 다시 정의하지 않는다.
+
+| 기존 구현 | 이 제안에서 재사용할 부분 |
+| --- | --- |
+| `packages/engine/src/observation/grant.ts`와 `observation/index.ts` | 신뢰한 소유자가 `authorize`로 공개 범위·세대·필드·시각 구간을 정한다. `pin(query, grant)`으로 고정한 불변 관측을 출력 직전까지 유효성 검사하고, 사용 후 해제한다. 네트워크에서 온 JSON은 권한의 근거가 될 수 없다. |
+| `packages/engine/src/cinematic/session.ts` | 플레이는 `play/live`, 관전은 `watch/public`, 승인된 녹화본 미리보기는 `preview/take`를 선택한다. 같은 프로세스에서도 관전에는 게임 명령 제출 권한을 주지 않는다. 일반 학습 로그를 자동으로 녹화본으로 간주하지 않는다. |
+| `packages/engine/src/camera/index.ts`와 `cinematic/render.ts` | 선언된 리그와 렌즈에서 포즈를 얻는다. 화면별 `historyStep`과 `submit` 결과로 시간 누적의 유지·초기화와 장치 세대를 추적한다. 프로젝트가 장면을 찾는 에디터의 `Presentation`과 카메라별 프레임 제출은 서로 다른 책임이다. |
+
+여기서 빠진 것은 **선택한 월드에서 이 계약을 여는 경로**다. `world-selection-v1`은 관측값이나 권한을 복제하지 않고 호스트에 연결할 대상을 가리킨다. 현재 시네마틱 관측은 `at > committedThrough`를 거절한다. 학습 전이가 확정되기 전의 전투를 표시하려면 생산자인 게임이 읽기 가능한 **완료된 게임 틱**까지를 공개해야 한다. 게임 틱의 공개와 PPO 전이의 확정은 다른 사건이다. 게임이 틱 경계를 보장할 수 없다면 마지막으로 공개한 장면에서 대기한다.
+
+### 4.4 기존 경로를 합성하는 방법
 
 1. **편집 문서**에는 기존 `Scene → StageGroup → View`를 유지한다. 편집기는 같은 평가 결과에 출력을 붙인다. 관전으로 전환한 출력에서 원본 문서를 교체하거나 편집 이력을 만들지 않는다.
 2. **같은 프로세스의 월드**에는 `openView → render → closeView`를 쓴다. 등록된 장면이 `MountView`를 공급한다. 기존 `WorldInspection`이 충분하면 필요한 값만 뽑아 쓴다. 부족하면 게임이 틱 경계에서 공개한 표시 데이터를 읽는다. 화면을 열기 위해 월드 전체를 저장·복원하지 않는다.
@@ -206,6 +218,8 @@ node --import tsx --test tests/multi-world-{scenes,inspection,manager,fork,snaps
 (cd packages/editor && node --import tsx --test tests/{live-world,stage}.test.ts \
   tests/rl/{observed-worlds,viewer,training-session}.test.ts)
 ```
+
+병합 대상 `4933053e`와 통합한 작업본에서 `node --import tsx --test tests/cinematic/observe*.test.ts tests/cinematic/renderer.test.ts`로 관측·자원·카메라 출력 관련 기존 시험 17건도 확인했다. 이 시험은 권한, 자원 수명과 프레임 제출의 기준선이다.
 
 2절의 연결 실험은 아래 명령으로 재현한다. 현행에서는 포트 연결이 거절되고, 실행 월드에 직접 연 두 뷰는 모두 0틱의 같은 값을 읽는다.
 
