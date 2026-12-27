@@ -28,9 +28,14 @@ const names = ['native', 'spatial', 'temporal', 'taa']
 // disappear from a recalculation merely because its archive is absent.
 export const schedules = {
   720: { native: ['prefix'], spatial: ['prefix'], temporal: ['covered'], taa: ['covered'] },
-  1080: { native: [], spatial: [], temporal: ['covered'], taa: ['covered'] },
+  1080: { native: ['prefix'], spatial: ['prefix'], temporal: ['covered'], taa: ['covered'] },
 }
-export const verifiedPairs = ['webgl2-720-spatial-prefix', 'webgl2-720-native-prefix']
+export const verifiedPairs = [
+  'webgl2-1080-native-prefix',
+  'webgl2-1080-spatial-prefix',
+  'webgl2-720-spatial-prefix',
+  'webgl2-720-native-prefix',
+]
 
 export function readers(row, prefix) {
   const required = ['atmosphere.aerial', 'lighting.direct', 'volume.march']

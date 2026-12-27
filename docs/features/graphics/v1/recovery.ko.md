@@ -278,3 +278,12 @@ WebGL 2 직렬 계측 경로에서 두 설정 모두 첫 후보 `prefix`로 종�
 두 API에 걸쳐 29개 비교와 중복을 제외한 63장을 담았다. 720p와 1080p의 해제 표본에서 개선·악화 폭이 가장 큰 지점을 각각 고른다. 720p 239번째는 해제 지점 (665, 416)과 바닥 (607, 505)을 같은 원본에서 별도로 볼 수 있다. 이동 차폐물의 실패, 셔터, 방향 전환, 급경사와 격자 이동, 제출 순서와 광량 변화도 확인할 수 있다.
 
 저장소 루트에서 `node examples/rendering/graphics/recovery/gallery.mjs`로 PNG를 풀어 RGB의 SHA-256을 측정 기록과 대조한다. `--local`은 도로 원본까지 대조한다. HTML을 파일로 열 수 있다. `node --import tsx examples/rendering/graphics/recovery/gallery-smoke.mjs`로 설치된 Chrome에서 오프라인 선택·확대·키보드·초기화를 확인한다. 이 검사도 공유 잠금을 사용한다.
+
+## 1080p 공간 보간의 비용과 순서 대조
+
+| 설정과 본선 | GPU p95 ms | 감소 | 별도 대조 | AB 유휴 p50 / p95 | BA 유휴 p50 / p95 |
+| --- | ---: | ---: | --- | ---: | ---: |
+| [원본](measurements/recovery/webgl2-1080-native-prefix.json.gz) | 40.030 → 33.916 | 15.28% | [480개](measurements/recovery/webgl2-1080-native-prefix.controls.json.gz) | 0.928 / 0.985 | 0.887 / 0.886 |
+| [⅔ 공간](measurements/recovery/webgl2-1080-spatial-prefix.json.gz) | 45.800 → 36.419 | 20.48% | [480개](measurements/recovery/webgl2-1080-spatial-prefix.controls.json.gz) | 0.836 / 0.882 | 0.892 / 0.850 |
+
+두 설정 모두 `prefix`에서 종료했다. 2,400개 본선과 960개 순서 대조가 유효했다. 기준 대비 표시 480장과 두 휘도 지표가 같았고 추정 동시 할당 증가는 각각 229,376바이트였다. 공중 원근 전용 묶음의 신호 대기 합 중앙값은 10.850 → 6.070 ms, 14.550 → 6.715 ms였다.

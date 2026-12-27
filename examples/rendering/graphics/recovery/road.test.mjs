@@ -77,18 +77,19 @@ test('both corrected resolutions pass image checks yet miss the cost target', as
     }
 })
 
-test('both 720p spatial modes preserve every display byte and pass the moving controls', async () => {
-  const rows = await auditRoad({ heights: [720], versions: 'registered', paired: verifiedPairs })
-  for (const mode of ['native', 'spatial']) {
-    const k = 'webgl2-720-' + mode + '-'
-    const baseline = rows[k + 'baseline'],
-      candidate = rows[k + 'prefix']
-    assert.deepEqual([candidate.same, candidate.stats.valid], [240, 1200])
-    assert.equal(candidate.stats.peak - baseline.stats.peak, 229376)
-    assert(candidate.adoption.pass)
-    assert.equal(candidate.adoption.orders.length, 2)
-    assert(candidate.adoption.orders.every(({ idle50, idle95 }) => idle50 <= 0.95 && idle95 <= 1.1))
-  }
+test('all four spatial settings preserve every display byte and pass the moving controls', async () => {
+  const rows = await auditRoad({ versions: 'registered', paired: verifiedPairs })
+  for (const h of [720, 1080])
+    for (const mode of ['native', 'spatial']) {
+      const k = 'webgl2-' + h + '-' + mode + '-'
+      const baseline = rows[k + 'baseline'],
+        candidate = rows[k + 'prefix']
+      assert.deepEqual([candidate.same, candidate.stats.valid], [240, 1200])
+      assert.equal(candidate.stats.peak - baseline.stats.peak, 229376)
+      assert(candidate.adoption.pass)
+      assert.equal(candidate.adoption.orders.length, 2)
+      assert(candidate.adoption.orders.every(({ idle50, idle95 }) => idle50 <= 0.95 && idle95 <= 1.1))
+    }
 })
 
 test('AB/BA requires the timing and the light read at each frame, even with unchanged totals', () => {
