@@ -1,0 +1,12 @@
+{
+  "build": "6eb7c937588df0bacf9ba77e8a8cdc542b526fb4",
+  "api": "webgl2",
+  "width": 1600,
+  "height": 900,
+  "stage": "failed: lock Error: GPU process already running: 31359",
+  "browser": "",
+  "adapter": "",
+  "frames": [],
+  "resources": [],
+  "optics": null
+}
