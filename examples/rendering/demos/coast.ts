@@ -113,7 +113,7 @@ export const coast: Demo = {
         document: render.define(
           'glacialShelf',
           base.document,
-          render.override(geometry({ occlusion: false })),
+          render.override(geometry({ occlusion: true })),
           basalt,
           ambientOcclusion({ samples: 10, radiusM: 2.4 }),
           render.remove('water.mirror', 'feature'),

@@ -52,7 +52,14 @@ export const mediumMarch = defineFeature({
         uniforms: { medium_range: f32(range, 'm'), medium_forward: f32(forward) },
         program: {
           uses: [
-            ...['volume.medium', 'frame.position', 'sun.light', 'sun.incident', 'sun.visibility'],
+            ...[
+              'volume.medium',
+              'volume.emptyTail',
+              'frame.position',
+              'sun.light',
+              'sun.incident',
+              'sun.visibility',
+            ],
             'sky.irradiance',
           ],
           code: wgsl`
@@ -95,13 +102,16 @@ export const mediumMarch = defineFeature({
                 let width = far - near;
                 near = far;
                 let p = ray * t;
+                if (through == 0.0 || volume_empty_tail(p, ray)) { break; }
                 let medium = volume_medium(p);
                 if (medium.a <= 0.0) { continue; }
-                let sun = sun_incident(p, sun_visibility(p, sun_toward()));
                 let left = exp(-medium.a * width);
                 // Exact for an even medium, so few steps lose no energy.
                 let share = through * (1.0 - left);
-                light += medium.rgb / medium.a * (sun * phase + around) * share;
+                if (share > 0.0) {
+                  let sun = sun_incident(p, sun_visibility(p, sun_toward()));
+                  light += medium.rgb / medium.a * (sun * phase + around) * share;
+                }
                 weighted += t * share;
                 through *= left;
               }

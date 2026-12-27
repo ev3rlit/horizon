@@ -43,7 +43,11 @@ export function compose(frame: Frame) {
     f.frame(),
     f.environmentSlots(),
     f.surfaces(),
-    f.geometry({ occlusion: m.virtual, virtual: m.gpuGeometry, virtualRaster: m.software }),
+    f.geometry({
+      occlusion: m.virtual || !!frame.instanceGroups,
+      virtual: m.gpuGeometry,
+      virtualRaster: m.software,
+    }),
     f.standardMaterial(),
     f.standardMaterial('glow', { emissive: true }),
     f.lightingSlots(),
@@ -84,9 +88,10 @@ export function compose(frame: Frame) {
         'daylight',
         f.skyLighting({
           shadowParts: 4,
+          litBounds: true,
           ...(m.virtual ? { weatherHz: 4, shadowHz: 4, domeHz: 2, aerialPrefixes: true } : {}),
         }),
-        render.override(f.groundFog({ extinction: 0.001, depth: 4 })),
+        render.override(f.groundFog({ extinction: 0.001, depth: 4, follow: 0 })),
       ),
     )
   else
@@ -95,10 +100,10 @@ export function compose(frame: Frame) {
       f.atmosphere(),
       f.imageBasedLighting(),
       f.skyComposite(),
-      f.cascadedShadows({ count: 3, resolution: 1024, nearest: 7, distance: 280 }),
+      f.cascadedShadows({ count: 3, resolution: 1024, nearest: 7, distance: 280, litBounds: true }),
       f.shadowMask(),
     )
-  if (m.fog && !m.clouds) parts.push(f.groundFog({ extinction: 0.045 }), f.mediumMarch())
+  if (m.fog && !m.clouds) parts.push(f.groundFog({ extinction: 0.045, follow: 0 }), f.mediumMarch())
   if (m.probes && m.ambient !== false)
     parts.push(
       f.reflectionProbes({
