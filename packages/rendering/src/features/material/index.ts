@@ -3,6 +3,8 @@
  */
 import { defineFeature } from '../../ir/feature'
 import { contractModules, contractSlots, normalModule, standardModule } from './contract'
+import { latticeSlot } from './shaders/noise'
+export { materialLattice, latticePages } from './lattice'
 import { libraryModules } from './library'
 
 export { materialSets, shadingModel, type MaterialSet } from './contract'
@@ -31,5 +33,12 @@ export const surfaces = defineFeature({
   category: 'material',
   description: 'The contract between materials and the passes that draw them.',
   parameters: {},
-  build: () => [...contractModules, normalModule, standardModule, ...libraryModules, ...contractSlots],
+  build: () => [
+    ...contractModules,
+    normalModule,
+    standardModule,
+    ...libraryModules,
+    latticeSlot,
+    ...contractSlots,
+  ],
 })
