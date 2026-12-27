@@ -142,7 +142,14 @@ export function createPageCache(source: GeometrySource, { bytes, concurrency }: 
       if (requested) group.lastUsed = frame
       return true
     }
-    const ordered = [...demand].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1))
+    // A subpixel change in rank must not exchange two whole sibling groups every
+    // frame. Give still-requested groups the same 15% coarsening margin as LOD.
+    // Demand which has left the frustum receives no boost or reservation.
+    const rank = (id: string, score: number) => {
+      const group = groups.get(id)
+      return group && selected.has(group) ? score : score * 0.85
+    }
+    const ordered = [...demand].sort(([a, x], [b, y]) => rank(b, y) - rank(a, x) || (a < b ? -1 : 1))
     for (const [id, priority] of ordered) {
       const group = groups.get(id)
       if (group && priority > 0 && !admit(group, true)) blocked++

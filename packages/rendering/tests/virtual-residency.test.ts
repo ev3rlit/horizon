@@ -229,3 +229,26 @@ test('a smaller active budget evicts immediately but still accounts for aborted 
   assert.equal(cache.stats().budgetBytes, 700)
   assert.equal(used(), 600)
 })
+
+test('small rank reversals do not churn a tight budget while moving between two patches', async () => {
+  const { cache, reads } = stream(400)
+  const tick = (b: number, c: number) =>
+    cache.update(
+      new Map([
+        ['b', b],
+        ['c', c],
+      ]),
+    )
+  tick(11, 10)
+  reads[0].finish()
+  await setImmediate()
+  for (let i = 0; i < 40; i++) tick(10 + (i % 2), 11 - (i % 2))
+  assert.equal(cache.stats().requests, 1)
+  assert.equal(cache.stats().evictions, 0)
+  tick(10, 12)
+  assert.equal(cache.stats().evictions, 1)
+  assert.equal(reads[1].id, 'c1')
+  reads[1].finish()
+  await setImmediate()
+  assert.ok(cache.get('c1'))
+})
