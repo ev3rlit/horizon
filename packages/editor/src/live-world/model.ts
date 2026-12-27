@@ -8,8 +8,8 @@ import {
 } from '../../../../examples/multi-world-runtime/cast'
 
 export type Row = WorldFrame['worlds'][number]
-export type Index = 0 | 1
-export type Panels = { views: [string, string]; active: Index }
+import type { Panels } from './panels'
+export { focus, type Panels, type Index } from './panels'
 export const address = (handle: WorldHandle) => handle.id + '@' + handle.generation
 export const findWorld = (frame: WorldFrame, id: string) =>
   frame.worlds.find((row) => address(row.handle) === id)
@@ -18,18 +18,6 @@ export const hz = (frame: WorldFrame, world: Row) =>
 export function initialPanels(frame: WorldFrame): Panels {
   const ids = frame.worlds.map((w) => address(w.handle))
   return { views: [ids[0] ?? '', ids[1] ?? ''], active: 0 }
-}
-// Clicking a registry entry already on screen focuses that viewport. An
-// explicit viewport selector may also pin the same world to both cameras.
-export function focus(panels: Panels, id: string, slot?: Index): Panels {
-  if (slot === undefined) {
-    const index = panels.views.indexOf(id)
-    if (index === 0 || index === 1) return { ...panels, active: index }
-  }
-  const active = slot ?? panels.active
-  const views: Panels['views'] = [...panels.views]
-  views[active] = id
-  return { views, active }
 }
 export const statuses = {
   ready: '준비',
