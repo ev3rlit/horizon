@@ -1,0 +1,101 @@
+{
+  "stage": "p2-04a",
+  "started": "2026-12-26T13:11:46.947Z",
+  "parent": 43955,
+  "plan": {
+    "input": "counter",
+    "commit": 1,
+    "subjects": [
+      "Ada",
+      "Bo"
+    ],
+    "revisions": [
+      0,
+      1
+    ],
+    "route": [
+      "hud",
+      "cli",
+      "mcp",
+      "hud"
+    ],
+    "allowance": 1,
+    "seed": null,
+    "runs": 5,
+    "warmup": 10,
+    "samples": 100,
+    "timer": "process.hrtime.bigint",
+    "interval": "first read through last response, including reauthentication"
+  },
+  "original": {
+    "head": "f3e3d7e71e354b9e21886299a1b62039142dd49e",
+    "environment": {
+      "platform": "darwin",
+      "release": "25.2.0",
+      "arch": "arm64",
+      "cpu": "Apple M1 Max",
+      "logical": 10,
+      "memoryBytes": 34359738368,
+      "node": "v24.18.0",
+      "v8": "13.6.233.17-node.50",
+      "tsx": "4.23.15",
+      "typescript": "7.0.2",
+      "zod": "4.6.7",
+      "options": [
+        "--import",
+        "tsx"
+      ],
+      "lock": "f9de3297997a25e4883a479994871607e4a97777137d4fa59735e8b01ef04a15"
+    },
+    "source": {
+      "engine": "bb5ca537286f8b91cdb28e26f68c3516325f2c11d461c72a69b655b74ab25e83",
+      "files": {
+        "examples/interface-intent/alerts.ts": "9f09017ad73c545abba52ec97b0346399f78c2e4919a5f3014301ac08cf98117",
+        "examples/interface-intent/direct.ts": "0f35954e93de2bf2aafe1a166d318df90cd78e86335363de46f3a8d1c6322e42",
+        "examples/interface-intent/discover.ts": "e8bac5c26f1e8f4239d1e2dc3a67e6f4d744825c77fd0e8dec677e66f5e1d63b",
+        "examples/interface-intent/handoff.ts": "78f7a13189dfca406faf97466251627974a48d1d1aaad9f490305950ffccf185",
+        "examples/interface-intent/headless.ts": "3733e42339fa5dab5319d6ad01db812f2558023c96a827fa44b768036ff406d1",
+        "examples/interface-intent/hud.ts": "93e85c8dfb09f02beb0c86ba024b5a39a832724912ca27c578cbc65d73d40333",
+        "examples/interface-intent/live.ts": "d1aad59b599b9a31fcf55d42fba5502674580d11ceded2426ed55b2942da9c2d",
+        "examples/interface-intent/scout-domain.ts": "fac132aa27f7de0c298c5b6772b0fc7a91ebaf370b07cef29b5a70ac511a0c4d",
+        "examples/interface-intent/scout.ts": "6670f37f045e8b8b8ea79ded9aea93eee4e1cfcbf5a671931b16a43c28a2cc12",
+        "examples/interface-intent/shop-network.ts": "b019c44cfd6afe041d8ddca1091d5717afa3463bc5af1d01cee4bee2e6d7ebc0",
+        "examples/interface-intent/shop.ts": "79893497e1a7c78d52c2d7e05975036ee50d333297e4306d732105eed4e50d6f",
+        "examples/interface-intent/transport.ts": "9160789a421d70097441cb160bbe0dd3bf509b2897f159d7ab8443026f250037",
+        "package-lock.json": "f9de3297997a25e4883a479994871607e4a97777137d4fa59735e8b01ef04a15",
+        "package.json": "9930f159b0de1d02126a8e30d33d5bdbb2a0457f38681b1cbfe12e865d768e7d",
+        "tsconfig.core.json": "87bbbaa38c3b73edba925c5a4cbffb5bd8b9be5f962fe25074a7ff898515d61f",
+        "tsconfig.json": "ed6047ba3f9b07c14afa1185c8098a803a0d837f1d3ed40111998dd8a4c73215"
+      },
+      "cli": "f3ce10395a7800b6cd8e3342d95a411d1e72e9bc0f173a5e8a97bd935aa58159",
+      "adapters": {
+        "packages/cli/package.json": "278d1c2329a6392475b9e618158160a1197165259fa82d86a4492884188c9efc",
+        "packages/cli/tsconfig.json": "5c6ba0ad071c28fd99cf9782860a7d4ae09c123d4ba1a47957e33e27cde7c849",
+        "packages/cli/build.mjs": "5245558a959b58e86dc8a9c7151651855965fa3b3144c6b97b9cda5dcfafc99d",
+        "scripts/runtime-interface.mjs": "5d01efc056ef2c466c9d951465acf414334919cb6edc43494d2d85a3d0ebfb8c",
+        "scripts/runtime-mcp.mjs": "cdb121fc7c28e5dab91615677f1b2799b227a22598371fd34fe82139b1401a0d"
+      }
+    },
+    "tools": {
+      "scripts/interface-intent/prepare.mjs": "3559f1987351925845f82e539d2d367c1e4e721988f480d7fd497b1e8ddf36fd",
+      "scripts/interface-intent/protocol.mjs": "795fed4d87c0db7771573f112e34f1dcaf9ec7fddbd5b69c57b356acf9be853d",
+      "scripts/interface-intent/p2-sample.ts": "0f0e387df3915fa25f8e1421916b6d1c827f0753755aa55345acd49cd3011cc7",
+      "scripts/interface-intent/p2-protocol.mjs": "1b0c8480297a675df010c5563ca03b07c8c064476c6133da10449b8b1900e937",
+      "scripts/interface-intent/p2-measure.mjs": "f4d948f3225af8569a5b29d5deac92d14ca68ce7f119af796f6dbe89d79b8ee8"
+    },
+    "binaries": {
+      "core": "88b46c1cc1a0fd87c362236469be60655ab90f176fe4bc1c8b60993e677d9ea7",
+      "cli": "06bb81c962e645c61ff344d92053f7560ca4ace1e7d3a5fcffc8d18496176a9b"
+    }
+  },
+  "build": [
+    {
+      "command": "npm run build:core",
+      "ns": 22520258292
+    },
+    {
+      "command": "npm --prefix packages/cli run build",
+      "ns": 10726757250
+    }
+  ]
+}

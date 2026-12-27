@@ -114,6 +114,8 @@ test('P0-C · reject malformed arguments, deduplicate reentrant inputs and drop 
     assert.equal(port.invoke('one', id, n), false)
     return act(id, n)
   }
+  const malformed = JSON.parse('{"action":{"toString":"heal"}}')
+  assert.equal(port.invoke('one', malformed.action, 1), false)
   for (const n of [NaN, 0, 1.5, 3]) assert.equal(port.invoke('one', 'heal', n), false)
   assert.equal(port.invoke('one', 'heal', 1), true)
   assert.equal(port.invoke('one', 'heal', 2), false)
@@ -176,6 +178,26 @@ test('P0-B/D · missing reads and predicate errors are not denials or public dia
   owner.condition = () => false
   assert.equal(port.observe().condition, false)
   assert.equal(port.stats().commitEvaluations, 2)
+  port.close()
+})
+
+test('P0-D · unsubscribing during a projection prevents the in-flight delivery', () => {
+  const { owner, advance } = source()
+  const port = plan.open(owner)
+  const received: number[] = []
+  const stop = port.subscribe((s) => received.push(s.commit))
+  const other: number[] = []
+  port.subscribe((s) => other.push(s.commit))
+  const read = owner.read
+  owner.read = (id) => {
+    stop()
+    return read(id)
+  }
+  advance()
+  port.refresh()
+  assert.deepEqual(received, [0])
+  assert.deepEqual(other, [0, 1])
+  assert.equal(port.stats().subscriptions, 1)
   port.close()
 })
 
@@ -308,4 +330,36 @@ test('P0-B · changed inputs, clock and predicate invalidate a result and failed
   assert.equal(port.observe().condition, true)
   assert.equal(attempts, 3)
   assert.equal(port.stats().commitEvaluations, 6)
+})
+
+test('P0-B · a reused boolean never supplies other fields or outlives a failed final check', (t) => {
+  const { owner } = source()
+  const equipped = compileInterface({
+    ...definition,
+    fields: { ...definition.fields, potions: { meaning: 'inventory', unit: 'bottle' } },
+  })
+  let bottles = 2
+  let calls = 0
+  let checks = 0
+  let interrupt = false
+  owner.read = (id) => (id === 'potions' ? bottles : id === 'hp' ? 80 : 100)
+  owner.condition = () => {
+    calls++
+    return true
+  }
+  owner.access = () => {
+    if (++checks % 2 === 0 && interrupt) throw new Error('policy unavailable')
+    return { ...ownerAccess, fields: [...ownerAccess.fields, 'potions'] }
+  }
+  const port = equipped.open(owner)
+  t.after(port.close)
+  assert.equal(port.observe().values.potions, 2)
+  bottles--
+  assert.equal(port.observe().values.potions, 1)
+  assert.equal(calls, 1)
+  interrupt = true
+  assert.throws(port.observe, /policy unavailable/)
+  interrupt = false
+  assert.equal(port.observe().condition, true)
+  assert.equal(calls, 2)
 })

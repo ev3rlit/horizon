@@ -215,6 +215,11 @@ test('P1-D · a restored effect needs the original request link to establish com
       defaults.resume({ ...saved, snapshot: other.snapshot }, 'battle', request).completion,
       'unknown',
     )
+    const unrelated = defaults.defer('other', request)
+    const swapped = defaults.resume({ ...saved, snapshot: unrelated.snapshot }, 'battle', request)
+    assert.equal(swapped.hp, 80)
+    assert.equal(swapped.completion, 'unknown')
+    assert.equal(swapped.effect, undefined)
     delete saved.link
     const missing = defaults.resume(saved, 'battle', request)
     assert.deepEqual(
@@ -222,6 +227,46 @@ test('P1-D · a restored effect needs the original request link to establish com
       [80, 80, true, 'unknown'],
     )
   }
+})
+
+test('P1-D · an intervening input during queue delivery invalidates the approved recovery', (t) => {
+  for (const immediate of [true, false]) {
+    const scout = compileScout({ initial: 55 }).open('queue')
+    t.after(scout.close)
+    scout.queueDamage(5)
+    const plan = scout.propose('potion')
+    assert.equal(plan.forecast.hp, 80)
+    assert.ok(plan.approve('Ada'))
+    assert.equal(plan.submit('Helper', 'drink').status, 'accepted')
+    scout.port.subscribe(({ commit }) => {
+      if (commit !== 1) return
+      if (immediate) scout.change(-15)
+      else scout.queueDamage(15)
+    })
+    assert.equal(plan.commit('drink').status, 'rejected')
+    assert.equal(plan.read().spent.potions, 0)
+    assert.equal(plan.read().reserved.potions, 0)
+    assert.equal(scout.port.observe().values.potions, 1)
+    assert.equal(scout.preview('potion').hp, 65)
+    assert.deepEqual(scout.receipts, [])
+  }
+})
+
+test('P1-D · the exact reviewed queue permits one recovery after its inputs', (t) => {
+  const scout = compileScout({ initial: 55 }).open('queue')
+  t.after(scout.close)
+  scout.queueDamage(2, 3)
+  const plan = scout.propose('potion')
+  assert.equal(plan.forecast.hp, 80)
+  assert.ok(plan.approve('Ada'))
+  assert.equal(plan.submit('Helper', 'drink').status, 'accepted')
+  assert.equal(plan.commit('drink').status, 'applied')
+  assert.deepEqual(
+    scout.history.map((s) => s.values.hp),
+    [55, 53, 50, 80],
+  )
+  assert.equal(plan.read().spent.potions, 1)
+  assert.equal(scout.receipts.length, 1)
 })
 
 test('P1-D · revalidate after queued damage and keep the preview off live output sinks', (t) => {

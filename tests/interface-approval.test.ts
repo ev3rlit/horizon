@@ -258,3 +258,37 @@ test('P1-H · edit authorized region and budget together, rejecting stale writes
   assert.equal(source.arguments.targetRegion, 'west-coast')
   assert.equal(source.arguments.entityBudget, 10000)
 })
+
+test('P1-G · missing or unreadable owner evidence fails closed before admission and before writing', () => {
+  const invalidSamples: unknown[] = [
+    null,
+    {
+      get allowed() {
+        throw Error('read failed')
+      },
+    },
+  ]
+  for (const bad of invalidSamples) {
+    const { binding, policy, current } = order()
+    let available = false
+    const host = createApprovalHost({
+      ...policy,
+      inspect: () => (available ? current : (bad as typeof current)),
+    })
+    assert.equal(host.approve('Ada'), true)
+    assert.equal(host.submit('helper', 'R1', binding).status, 'rejected')
+    assert.equal(host.read().requests, 0)
+    available = true
+    assert.equal(host.submit('helper', 'R1', binding).status, 'accepted')
+    available = false
+    let writes = 0
+    const result = host.commit('R1', () => {
+      writes++
+      return { status: 'applied' }
+    })
+    assert.equal(writes, 0)
+    assert.equal(result.status, 'rejected')
+    assert.equal(result.requests, 1)
+    assert.equal(result.reserved.coin + result.spent.coin, 0)
+  }
+})

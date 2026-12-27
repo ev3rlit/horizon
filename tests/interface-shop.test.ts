@@ -95,6 +95,44 @@ function request(options: ShopOptions = {}) {
   return { shop, order, counter: shop.counter }
 }
 
+test('P1-F · a viewer distinguishes intake, application and delivery without disclosing a prior result', (t) => {
+  for (const [path, status, delivery] of [
+    ['empty', 'rejected', 'none'],
+    ['normal', 'applied', 'delivered'],
+    ['notification', 'applied', 'failed'],
+    ['lost', 'unknown', 'unconfirmed'],
+  ] as const) {
+    const shop = openShop({ failDelivery: path === 'notification', loseReply: path === 'lost' })
+    t.after(shop.close)
+    if (path === 'empty') shop.change('emptyStock', 0)
+    const viewer = shop.viewer('Ada')
+    assert.deepEqual(viewer.client.buyResult('button', 2), { accepted: true, status, delivery })
+    assert.deepEqual(viewer.client.buyResult('button', 2), { accepted: false })
+    viewer.authenticate('Bo')
+    assert.deepEqual(viewer.client.buyResult('other', 2), { accepted: false })
+    assert.deepEqual(shop.counter.state(), path === 'empty' ? { ...fresh, stock: 0 } : spent)
+    assert.deepEqual(shop.counter.outputs, path === 'empty' ? [] : [2])
+  }
+})
+
+test('P1-H · a report consumer cannot rewrite the retained effects of the approved order', (t) => {
+  const { shop, order } = request()
+  t.after(shop.close)
+  order.execute(helper, 'R1')
+  const first = order.report()
+  assert.ok(first.result)
+  first.result.effects['cash.debit'] = 0
+  assert.equal(order.report().result?.effects['cash.debit'], 8)
+})
+
+test('P1-I · invalid spending and request counts cannot pass as evidence within budget', () => {
+  const samples = [{ commit: 0, timeUs: 0, condition: true }]
+  for (const amount of [-1, 0.5, Infinity, NaN]) {
+    assert.throws(() => judgePurchase(samples, amount, 8), /shop.requests/)
+    assert.throws(() => judgePurchase(samples, 1, amount), /shop.coin/)
+  }
+})
+
 test('P1-E · screen approval, helper handoff and confirmation retain the authoritative verdict during 20 Hz lag', (t) => {
   const direct = directShop()
   const run = demoShop()
@@ -132,6 +170,33 @@ test('P1-E · screen approval, helper handoff and confirmation retain the author
   }
   assert.deepEqual(probe.stats(), before)
   assert.equal(probe.stats().inputs, 1)
+})
+
+test('P1-E · repeated owner reports stay authoritative across stale and current replica frames', (t) => {
+  const { shop, order, counter } = request()
+  t.after(shop.close)
+  assert.equal(order.execute(helper, 'R1')?.status, 'applied')
+  const original = order.report()
+  assert.deepEqual(original.observation.values, spent)
+  for (const [timeUs, items] of [
+    [20_000, 0],
+    [50_000, 2],
+  ]) {
+    const frame = counter.poll(timeUs)
+    assert.equal(frame.items, items)
+    assert.equal(order.confirm(helper, 'R1'), 'applied')
+    const current = order.report()
+    const first = order.stats()
+    assert.equal(current.observation.timeUs, timeUs)
+    assert.deepEqual(current.observation.values, spent)
+    assert.deepEqual(current.evidence, original.evidence)
+    assert.equal(current.evaluation.verdict, 'met')
+    assert.deepEqual(current.ledger, original.ledger)
+    for (let i = 0; i < 8; i++) assert.deepEqual(order.report(), current)
+    assert.deepEqual(order.stats(), first)
+  }
+  assert.deepEqual(counter.outputs, [2])
+  assert.deepEqual(counter.state(), spent)
 })
 
 test('P1-E/G · unrelated callers cannot approve, execute, observe confirmations or reuse the UI request', (t) => {

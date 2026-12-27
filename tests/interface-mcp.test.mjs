@@ -11,9 +11,9 @@ const ok = (value) => ({ ok: true, value })
 
 // Send pipelined stdio calls so an IPC answer cannot satisfy the next request.
 // Only the parent can answer the dedicated channel.
-async function serve(t, flags, calls, owner) {
+async function serve(t, flags, calls, owner, env = process.env) {
   const child = owner
-    ? fork(script, flags, { silent: true, execArgv: [] })
+    ? fork(script, flags, { silent: true, execArgv: [], env })
     : spawn(process.execPath, [script, ...flags])
   t.after(() => {
     if (child.exitCode === null) child.kill()
@@ -184,4 +184,20 @@ test('P2-B · unavailable or disconnected owner never starts a replacement sessi
     assert.equal(requests.length, owner ? 1 : 0)
     for (const result of results) assert.equal(result.error.code, 'interface.unavailable')
   }
+})
+
+test('A player transport never inherits local authoring or bound tools from the environment', async (t) => {
+  const { tools, results, requests } = await serve(
+    t,
+    ['--interface', '--read-only'],
+    [['get_interface'], ['run'], ['interface_list']],
+    () => ok([]),
+    { ...process.env, EVERLIGHT_INTERFACE_CHANNEL: '1' },
+  )
+  assert.deepEqual(
+    tools.map((tool) => tool.name),
+    ['everlight.interface_list', 'everlight.interface_read'],
+  )
+  assert.deepEqual(results, [-32602, -32602, ok([])])
+  assert.deepEqual(requests, [{ op: 'list', readOnly: true }])
 })

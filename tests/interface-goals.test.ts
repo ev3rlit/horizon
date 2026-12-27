@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { judgeGoal, combineVerdicts, type GoalSample } from '../packages/engine/src/interface/goals'
+import { compileScout } from '../examples/interface-intent/scout.js'
 
 function rows<T>(alphabet: readonly T[]) {
   return alphabet.flatMap((a) => alphabet.flatMap((b) => alphabet.map((c) => [a, b, c])))
@@ -25,6 +26,55 @@ test('P1-C · compare all 108 partial reach / maintain histories with their poss
         const expected =
           results.size === 1 ? (results.has(true) ? 'met' : 'missed') : closed ? 'unknown' : 'pending'
         const history = seen.map((condition, commit) => ({ condition, commit, timeUs: 0 }))
+        assert.equal(
+          judgeGoal(mode, history, 1_000_000, closed),
+          expected,
+          JSON.stringify({ mode, seen, closed }),
+        )
+        checked++
+      }
+    }
+  }
+  assert.equal(checked, 108)
+})
+
+test('P1-C · compare 108 owner verdicts against all completions of partial scout histories', () => {
+  let checked = 0
+  const full = rows([true, false])
+  const below = compileScout({ initial: 60 })
+  const reached = compileScout({ initial: 80 })
+  for (const seen of rows([true, false, null])) {
+    // Run all three boundaries on one clock, dropping evidence only after observation.
+    const scout = (seen[0] ? reached : below).open('history')
+    let history: GoalSample[]
+    try {
+      for (const next of seen.slice(1)) {
+        scout.change((next ? 80 : 60) - scout.port.observe().values.hp)
+      }
+      history = scout.history.map((sample, i) =>
+        seen[i] === null ? { ...sample, condition: null } : sample,
+      )
+      assert.deepEqual(
+        history.map((sample) => sample.condition),
+        seen,
+      )
+    } finally {
+      scout.close()
+    }
+    const completions = full.filter((row) => seen.every((v, i) => v === null || v === row[i]))
+    for (const mode of ['reach', 'maintain'] as const) {
+      for (const closed of [false, true]) {
+        const candidates = closed
+          ? completions
+          : completions.flatMap((row) => [
+              [...row, true],
+              [...row, false],
+            ])
+        const results = new Set(
+          candidates.map((row) => (mode === 'reach' ? row.some(Boolean) : row.every(Boolean))),
+        )
+        const expected =
+          results.size === 1 ? (results.has(true) ? 'met' : 'missed') : closed ? 'unknown' : 'pending'
         assert.equal(
           judgeGoal(mode, history, 1_000_000, closed),
           expected,
@@ -92,4 +142,21 @@ test('P1-I · a proven violation dominates missing evidence, success requires ev
   assert.equal(combineVerdicts(['met', 'unknown']), 'unknown')
   assert.equal(combineVerdicts(['met', 'met']), 'met')
   assert.equal(combineVerdicts([]), 'unknown')
+})
+
+test('P1-C · invalid identities and malformed entries cannot be used as goal evidence', () => {
+  const first = { timeUs: 0, commit: 0, goal: 'health', version: 1, condition: true }
+  const gap = { timeUs: 0, commit: 1, condition: null }
+  assert.equal(judgeGoal('maintain', [first, gap], 0, true), 'unknown')
+  assert.throws(
+    () => judgeGoal('maintain', [first, { ...gap, goal: 'mana', version: 1 }], 0, true),
+    /samples.1.goal/,
+  )
+  for (const [key, value] of Object.entries({ clock: '', version: 0, generation: -1, revision: 0.5 })) {
+    assert.throws(
+      () => judgeGoal('reach', [{ ...first, [key]: value }], 0, true),
+      new RegExp('samples.0.' + key),
+    )
+  }
+  assert.throws(() => judgeGoal('at', JSON.parse('[null]'), 0, true), /samples.0/)
 })
