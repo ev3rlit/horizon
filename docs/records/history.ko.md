@@ -11,6 +11,7 @@
 
 | 주제 | 결정 | 날짜 |
 | --- | --- | --- |
+| [Widget과 UI Authoring](#후속-인터페이스-피처) | v3에서는 누구나 파운데이션을 만들 수 있는 엔진의 공개 기반과 같은 기반으로 만든 Everlight 기본 파운데이션을 함께 제공한다. | 2026-12-27 |
 | [모션·리깅·형상 변형](#모션리깅형상-변형) | 캐릭터 애니메이션에서 생물·기계·식물과 물리 변형까지 범위를 넓혀 패키지와 함수, 데모 사례를 설계한다. [기존 이력](#캐릭터와-애니메이션) | 2026-12-27 |
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
@@ -218,6 +219,18 @@
 **후속 제안서 보강 요청(2026-12-26).** 원문을 유지하고 [별도 보강본](../features/semantic-spatial-interface/proposal-revised.ko.md)에 리뷰 결과와 두 피처의 책임, 회복·구매 시험을 이어받는 순서를 정리한다. [리뷰 사례 재현](../features/semantic-spatial-interface/verification.ko.md)에 현행 동작과 검증 방법을 남긴다. 보강본의 입력 처리 규칙, 단계별 완료 조건과 측정 한도는 검토할 제안이다.
 
 **후속 개발 계획과 프롬프트 요청(2026-12-26).** 보강본을 바탕으로 [Semantic & Spatial Interface 단계별 개발 계획](../features/semantic-spatial-interface/development.ko.md)과 [모드별 프롬프트](../features/semantic-spatial-interface/prompt.ko.md)를 작성한다. [Interface & Intent와의 선후 관계](../features/semantic-spatial-interface/development.ko.md#두-피처의-선후-관계)에 두 피처가 공유할 검증 결과와 병행할 수 있는 작업을 명시한다. 후속 회차별 진입 시점과 실험 한도는 검토안이다.
+
+**v3 범위 결정(2026-12-27).** 기존 v2 자료를 보존하고 [Semantic & Spatial Interface v3](../features/semantic-spatial-interface/v3/proposal.ko.md)를 별도 버전 폴더에 둔다. Widget과 UI Authoring을 핵심 기술로 삼는다. 미완성인 제작·편집 기능을 우선하고 기존 엔진을 최대한 활용해 에디터 위젯, 게임 UI, 월드 공간 UI를 같은 선언과 함수 합성으로 제작하고 재사용한다. 기본 제작 흐름은 Intent에 의존하지 않는다.
+
+**파운데이션 범위 결정(2026-12-27).** 엔진은 개발자가 자기 파운데이션을 만들 수 있는 기반을 공개한다. Everlight도 같은 기반으로 엔진의 정체성을 보여 주고 바로 사용할 수 있는 [기본 파운데이션](../features/semantic-spatial-interface/v3/proposal.ko.md#두-가지를-함께-만든다)을 제공한다. UI 선언·레이아웃·스타일의 구분과 React·CSS는 기존 제작 방식의 제약과 웹 생태계의 활용 가능성을 설명한 예시다. 이를 고정된 설계 요구로 해석했던 기록을 바로잡는다.
+
+**파운데이션의 의미 확인(2026-12-27).** 사용자가 Vercel과 OpenAI를 예로 들어 파운데이션의 수준을 짚었다. [v3의 디자인 시스템](../features/semantic-spatial-interface/v3/foundations.ko.md)은 여러 제품에서 공유할 시각 언어, 조작 규칙과 공통 컴포넌트를 다룬다. 앞선 주행 기록 예제는 작업 도구 합성 사례로 분류한다. 구체적인 디자인과 기술 선택은 검토안이다.
+
+**v3 분석 범위(2026-12-27).** 사용자는 Everlight와 외부 팀이 각자의 파운데이션과 제작 환경을 만들 때 필요한 원자적 역량과 합성 연산을 주요 UI 프레임워크의 접근법과 함께 분석하도록 했다. [01 Ultra 분석](../features/semantic-spatial-interface/v3/analysis.ko.md)에서 헌법에 따라 기존 공개 기능, 내부 구현과 새로 필요한 계약을 구분했다. 비교한 프레임워크의 채택과 구체적인 API는 결정하지 않았다.
+
+**v3 통합 설계 요청(2026-12-27).** 사용자는 01 분석에 근거해 두 팀이 동등하게 사용할 원자적 역량과 합성 연산, 편집 가능한 선언과 실행 코드의 경계를 정하고 헌법에 따라 v3 전체를 한 번에 설계하도록 했다.
+
+**02의 설계 선택.** [통합 설계](../features/semantic-spatial-interface/v3/contract.ko.md)는 기존 코어 위에 UI 도메인의 19개 책임과 아홉 합성 연산을 배정한다. 함수 교체가 저장에서 사라지는 문제를 막기 위해 원본 판본과 순서 있는 변경을 보존한다. 실행 구현은 기호와 판본으로 대조하고 권한은 호스트에서 다시 검사한다. [두 팀의 제작·편집·이식](../features/semantic-spatial-interface/v3/acceptance.ko.md#두-산출물의-검증)과 [기존 웹 자산 재사용](../features/semantic-spatial-interface/v3/proposal.ko.md#웹-생태계를-활용하는-예)을 각각 검증한다. API·파일 형식과 [P0~P3 인수 조건·측정 한도](../features/semantic-spatial-interface/v3/development.ko.md)는 구현 기준이다. 제품 검증은 03부터 진행한다.
 
 ## Graphics v1
 

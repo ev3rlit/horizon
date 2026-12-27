@@ -1,0 +1,36 @@
+.vehicle-marker {
+  position: absolute;
+  inline-size: 10rem;
+  transform: translate(-50%, -100%);
+}
+
+.vehicle-mount {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+.vehicle-status {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.vehicle-status meter {
+  display: block;
+  inline-size: 100%;
+  block-size: 1rem;
+}
+
+.vehicle-status button {
+  min-block-size: 2.75rem;
+  padding-inline: 0.875rem;
+}
+
+@container (min-width: 22rem) {
+  .vehicle-mount:not([data-layout='vertical']) > .vehicle-status {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  }
+}

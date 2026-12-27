@@ -1,0 +1,36 @@
+.vehicle-mount {
+  --vehicle-paper: #edf7f4;
+  --vehicle-ink: #133f39;
+  --vehicle-accent: #086b58;
+}
+
+.vehicle-mount[data-theme='night'] {
+  --vehicle-paper: #182439;
+  --vehicle-ink: #f1f6ff;
+  --vehicle-accent: #a6ccff;
+}
+
+.vehicle-status {
+  background: var(--vehicle-paper);
+  color: var(--vehicle-ink);
+  font:
+    500 0.875rem/1.45 system-ui,
+    sans-serif;
+  border-radius: 0.75rem;
+}
+
+.vehicle-status button {
+  font: inherit;
+  border: none;
+  border-radius: 0.5rem;
+  color: var(--vehicle-paper);
+  background: var(--vehicle-accent);
+}
+
+.vehicle-status button:disabled {
+  opacity: 0.55;
+}
+.vehicle-status button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}

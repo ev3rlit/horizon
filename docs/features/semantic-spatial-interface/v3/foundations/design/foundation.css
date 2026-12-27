@@ -1,0 +1,103 @@
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex;
+  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2');
+  font-display: swap;
+}
+.foundation {
+  --sans: Inter, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --mono: Plex, ui-monospace, monospace;
+  --gap: calc(3 * var(--unit));
+  background: var(--canvas);
+  color: var(--text);
+  font: 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+.foundation {
+  & [data-button] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap);
+    color: inherit;
+    font: inherit;
+    font-weight: 530;
+    cursor: pointer;
+  }
+  & [data-button]:disabled {
+    cursor: default;
+    opacity: 0.47;
+  }
+  & [data-button]:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  [data-button],
+  [data-field] {
+    min-height: var(--control);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--corner);
+    padding: 5px var(--gap);
+    transition:
+      background var(--duration),
+      color var(--duration),
+      border-color var(--duration);
+    justify-content: center;
+  }
+  [data-button='primary'],
+  [data-button][aria-pressed='true'] {
+    background: var(--action);
+    color: var(--onAction);
+    border-color: var(--mark);
+  }
+  [data-button='danger'] {
+    color: var(--danger);
+  }
+  [data-button]:enabled:hover {
+    border-color: var(--text);
+  }
+  [data-button]:enabled:active {
+    transform: translateY(1px);
+  }
+
+  .track {
+    flex: 1;
+    min-width: 90px;
+    height: 10px;
+    display: flex;
+    gap: 3px;
+  }
+  .track > i {
+    flex: 1;
+  }
+  .track:not(:has(i)),
+  .track > i {
+    background: var(--line);
+    border-radius: var(--corner);
+    overflow: hidden;
+  }
+  .track span {
+    display: block;
+    height: 100%;
+    background: var(--mark);
+  }
+
+  @media (pointer: coarse) {
+    [data-button] {
+      min-height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-button],
+    [data-field] {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200"
+     role="img" aria-labelledby="description">
+  <title id="description">75% · W09 공통 도형과 문자 비교 기준</title>
+  <defs>
+    <style>
+      @font-face {
+        font-family: "Reference Plex";
+        font-weight: 400;
+        src: url("../../../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+      }
+    </style>
+    <clipPath id="bounds"><rect x="24" y="64" width="320" height="24"/></clipPath>
+  </defs>
+  <rect id="background" width="400" height="200" fill="#000000"/>
+  <text id="label" x="24" y="44" font-family="Reference Plex" font-weight="400" font-size="20" fill="#ffffff">75%</text>
+  <g clip-path="url(#bounds)">
+    <rect id="track" x="24" y="64" width="320" height="24" fill="#404040"/>
+    <rect id="fill" x="24" y="64" width="240" height="24" fill="#c0c0c0"/>
+  </g>
+  <polygon id="icon" points="352,64 376,76 352,88" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,226 @@
+#foundation-lab {
+  --ink: light-dark(#182c33, #e4f3f1);
+  --paper: light-dark(#fff, #172326);
+  --tint: light-dark(#f1f6f5, #203134);
+  --subtle: light-dark(#516469, #acc2c2);
+  --line: light-dark(#d8e2df, #344e50);
+  --key: light-dark(#006857, #72e5c6);
+  --inverse: light-dark(#fff, #0b2520);
+  color: var(--ink);
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+  color-scheme: light dark;
+}
+#foundation-lab .telemetry {
+  max-width: 730px;
+  margin-inline: auto;
+  padding: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-sizing: border-box;
+  & header,
+  & h2,
+  & h3,
+  & [role='group'],
+  & .sample,
+  & .actions,
+  & [data-part='display'] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  & header,
+  & h3,
+  & .sample {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  & h2,
+  & h3,
+  & fieldset {
+    margin: 0;
+    padding: 0;
+  }
+  & h2 {
+    font-size: 18px;
+    letter-spacing: -0.035em;
+  }
+  & h2 span {
+    width: 8px;
+    height: 17px;
+    transform: skew(-18deg);
+    background: var(--key);
+  }
+  & small {
+    color: var(--subtle);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  & [role='group'] {
+    gap: 2px;
+    border-radius: 10px;
+    background: var(--tint);
+    padding: 3px;
+  }
+  & button,
+  & input,
+  & summary {
+    font: inherit;
+    cursor: pointer;
+  }
+  & button {
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 550;
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    border-radius: 8px;
+  }
+  & button:enabled:hover {
+    border-color: var(--key);
+    color: var(--key);
+  }
+  & button:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+  & [aria-pressed] {
+    background: transparent;
+    color: var(--subtle);
+    padding: 6px 10px;
+    border-color: transparent;
+  }
+  & .apply,
+  & button[aria-pressed='true'],
+  & .apply:enabled:hover,
+  & button[aria-pressed='true']:hover {
+    background: var(--key);
+    border-color: var(--key);
+    color: var(--inverse);
+  }
+  & fieldset {
+    min-inline-size: 0;
+    border: 0;
+    margin-block: 15px 10px;
+  }
+  & .vehicle-status,
+  & .comparison {
+    display: grid;
+    align-items: center;
+    gap: 12px;
+    grid-template-columns: 105px minmax(0, 1fr) 88px;
+    padding-block: 12px;
+    border-top: 1px solid var(--line);
+  }
+  & .comparison {
+    grid-template-columns: 105px minmax(0, 1fr) auto 88px;
+  }
+  & [data-part='display'] {
+    min-width: 0;
+  }
+  & [data-part='display'] strong,
+  & output {
+    font-size: 21px;
+    letter-spacing: -0.04em;
+    font-weight: 650;
+    color: var(--key);
+  }
+  & meter {
+    width: 100%;
+    min-width: 0;
+    height: 20px;
+  }
+  & meter::-webkit-meter-bar {
+    border: 0;
+    background: var(--line);
+  }
+  & meter::-webkit-meter-optimum-value {
+    background: var(--key);
+  }
+  & section {
+    background: var(--tint);
+    border-radius: 10px;
+    padding: 15px;
+    display: grid;
+    gap: 12px;
+  }
+  & h3 {
+    font-size: 15px;
+  }
+  & section > button,
+  & .actions {
+    justify-self: end;
+  }
+  & .sample code {
+    margin-right: auto;
+    font-size: 12px;
+    color: var(--subtle);
+  }
+  & label {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    align-items: center;
+  }
+  & input {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+    accent-color: var(--key);
+  }
+  & details {
+    border-top: 1px solid var(--line);
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  & summary {
+    color: var(--subtle);
+    font-size: 13px;
+  }
+  & pre {
+    margin: 10px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  @container (max-width: 490px) {
+    & header {
+      align-items: start;
+      flex-direction: column;
+    }
+    & .vehicle-status,
+    & .comparison {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+    }
+    & .comparison {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    & .comparison > span {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    & [data-part='display'] {
+      grid-column: 1 / -1;
+    }
+    & .vehicle-status button {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    & .sample code {
+      order: 3;
+      width: 100%;
+    }
+  }
+  @media (pointer: coarse) {
+    & button,
+    & input,
+    & summary {
+      min-height: 44px;
+    }
+  }
+}
