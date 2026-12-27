@@ -9,6 +9,7 @@
 - 01과 입력이 같은 대조는 [기존 근거](analysis.ko.md)를 유지했다. 변경된 로컬 프로젝트 색인 형식 3(`dist/core/api.json`, 해시 앞 8자리 `5fcc1368`)에서는 `describe api`로 `trainingSessions`, `roomWorkers`, `simulationPool`을 찾았다. 강화학습 가이드와 `trainingSessions` 사례 검색은 여전히 0건이다. 01의 `api.missing`은 당시 색인의 결과다.
 - [행동](contract.ko.md#draft)과 [관측](contract.ko.md#space) 설계 검산 통과. 원본 네 번째 손패와 전송 규격을 대조했다. 03 구현·04 측정·05 평가는 미실행이다.
 - [네 방의 배정과 소유권](contract.ko.md#workers) 설계 검산 통과. 기존 상점 모듈 두 스레드 중 하나를 종료하자 그 워커의 두 주소만 무효가 됐다. [복구 기준](contract.ko.md#recovery)을 확정했다.
+- [훈련과 재투입](contract.ko.md#training) 및 [추천과 직접 적용](contract.ko.md#play)의 경계를 정했다. 슬롯별 시드 목록과 최초 준비 상태의 독립 복사를 대조했다. 실제 PPO와 추천 서비스는 03에서 구현한다.
 
 ## 2026-12-27 · 01 Ultra 전체 시스템 분석 완료
 

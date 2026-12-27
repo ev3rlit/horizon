@@ -2,9 +2,9 @@
 // Run from the repository root after preparing the example and packages/hosting-grpc.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { readFileSync } from 'node:fs'
 import {
   accepts,
   applyDraft,
@@ -14,6 +14,7 @@ import {
   offer,
 } from '../../../examples/spellimals/cards.ts'
 import { contracts, passives, skills } from '../../../examples/spellimals/grimoire.ts'
+import { next, simulate, start, verdict } from '../../../examples/spellimals/journey.ts'
 import { elements, forms } from '../../../examples/spellimals/spell.ts'
 
 const range = (n) => Array.from({ length: n }, (_, i) => i)
@@ -79,7 +80,11 @@ assert.deepEqual(
 const fingerprint = createHash('sha256').update(JSON.stringify(space)).digest('hex')
 assert.equal(fingerprint, '9c8f56595e97aedaae6b9704d87f57d918307d2291e0d0a2012516875171b1a5')
 // In 03, optionally pass the example's own space.json to check its exact order.
-if (process.argv[2]) assert.deepEqual(JSON.parse(readFileSync(process.argv[2], 'utf8')), space)
+if (process.argv[2]) {
+  const file = readFileSync(process.argv[2])
+  assert.deepEqual(JSON.parse(file.toString('utf8')), space)
+  assert.equal(createHash('sha256').update(file).digest('hex'), fingerprint)
+}
 
 // Check two new cases on hand four against the original game without a rollout.
 for (const first of [8, 0]) {
@@ -108,6 +113,19 @@ for (const first of [8, 0]) {
   assert.deepEqual(inputs, first === 8 ? [8, 2, 0, 1] : [0, 2, 0, 2])
 }
 
+// Only play the preparation battle. Verify that a copied initial state is a valid reset input.
+const run = start(47341)
+const report = simulate(run)
+const saved = structuredClone({ run, report })
+const copy = structuredClone(saved)
+const pick = autoDraft(47341, 1, 'dawn', run.party.dawn)
+assert.deepEqual(next(copy.run, copy.report, pick), next(run, report, pick))
+copy.run.party.dawn.units[0].stats.health = 0
+copy.report.units[0].damage++
+assert.deepEqual(saved, { run, report })
+assert.notDeepEqual(copy, saved)
+assert.deepEqual(verdict(report), { outcome: 'dusk', frame: 1662, damage: [338, 439] })
+
 // Serialize the four-slot Open, Opened and a conservative maximum-width completed batch.
 // Use the same protobuf definition, loader and field-name conversion as listenTraining.
 const proto = new URL('../../../packages/hosting-grpc/training.proto', import.meta.url)
@@ -121,6 +139,20 @@ const definition = require('@grpc/proto-loader').loadSync(fileURLToPath(proto), 
 const { OpenSession, StepBatch } =
   grpc.loadPackageDefinition(definition).everlight.training.v1.Environment.service
 const slots = ['A', 'B', 'C', 'D']
+// Slot allocation is independent of model initialization. No games for these schedules are opened.
+for (const [base, perSlot, transitions, stats] of [
+  [101000, 4, 64, 68],
+  [100000, 128, 2048, 2052],
+]) {
+  const sequences = slots.map((_, i) => range(perSlot).map((k) => base + 4 * k + i))
+  const all = sequences.flat().sort((a, b) => a - b)
+  assert.deepEqual(
+    all,
+    range(transitions / 4).map((n) => base + n),
+  )
+  assert.equal(new Set(all).size, all.length)
+  assert.equal(all.length * 4 + slots.length, stats)
+}
 const session = 'training-00000000-0000-4000-8000-000000000000'
 const maxBytes = 65536
 const tokens = slots.map((slot) => ({ slot, generation: 0, episode: 0, decision: 0 }))
