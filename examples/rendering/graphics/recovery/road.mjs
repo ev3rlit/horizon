@@ -89,6 +89,31 @@ function identity(field) {
     }
   }
 }
+// Fence checks include time spent by the host. Group whole batches only.
+// The checkpoint write shares a batch with other passes on some frames.
+export function aerialSignals(rows) {
+  const selected = rows.map((r) => {
+    let layers = 0,
+      all = 0,
+      mixed = 0
+    for (const batch of r.timing.batches) {
+      const slices = batch.labels.filter((l) => l === 'atmosphere.aerial').length
+      if (slices > 0 && slices === batch.labels.length) {
+        layers += slices
+        all += batch.signalMs
+      } else if (slices > 0 || batch.labels.includes('atmosphere.aerialPrefixes')) {
+        mixed += batch.signalMs
+      }
+    }
+    assert(layers > 0 && layers <= 32)
+    return { layers, all, mixed }
+  })
+  return {
+    layers: quantiles(selected.map((v) => v.layers)),
+    isolatedMs: quantiles(selected.map((v) => v.all)),
+    sharedMs: quantiles(selected.map((v) => v.mixed)),
+  }
+}
 function visit(item, ctx) {
   const { spec, mode, version, verify, mask, local, reference } = ctx
   const { height } = spec
@@ -121,7 +146,7 @@ function visit(item, ctx) {
   const stats = cost(trials, item.summary, qualified)
   const rows = runs.flatMap((s) => s.data.measures.slice(60))
   const ratio = quantiles(rows.filter((r) => r.timing.gpu !== null).map((r) => r.timing.gpu / r.idleMs))
-  return { id: capture.id, ...quality, stats, ratio, dir, capture }
+  return { id: capture.id, ...quality, stats, ratio, signals: aerialSignals(rows), dir, capture }
 }
 
 export function orderEvidence(orders, ctx, baseline, candidate) {

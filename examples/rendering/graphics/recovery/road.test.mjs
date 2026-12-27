@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { auditRoad, readers, timedGl } from './road.mjs'
+import { aerialSignals, auditRoad, readers, timedGl } from './road.mjs'
 
 const data = JSON.parse(
   gunzipSync(
@@ -48,4 +48,17 @@ test('a partial integral has its own required read of the published shadow pair'
   assert.throws(() => readers(r, false))
   r.shadowReads.at(-1).mix = 0
   assert.throws(() => readers(r, true))
+})
+
+test('a mixed group cannot be attributed to the aerial integration alone', () => {
+  const batches = [
+    { labels: ['atmosphere.aerial', 'atmosphere.aerial'], signalMs: 5 },
+    { labels: ['other', 'atmosphere.aerial'], signalMs: 7 },
+    { labels: ['atmosphere.aerialPrefixes'], signalMs: 11 },
+    { labels: ['other'], signalMs: 17 },
+  ]
+  const r = aerialSignals([{ timing: { batches } }])
+  assert.equal(r.layers.p50, 2)
+  assert.equal(r.isolatedMs.p50, 5)
+  assert.equal(r.sharedMs.p50, 18)
 })
