@@ -1,3 +1,4 @@
+import { floorSlot, groundInputs } from './ground'
 import { render } from '../../../packages/rendering/src'
 import {
   sceneHost,
@@ -34,6 +35,7 @@ export type Stage = 'light' | 'material' | 'grain' | 'photo'
 const basic = surface.standard()
 const both = { doubleSided: true }
 const coat = surface.with(basic, { shading: shading.clearCoat(field.extra(0), field.extra(1)) })
+const ground = surface.with(basic, { occlusion: field.slot('rally.ground') })
 function materials(detail: boolean) {
   const at = point.object()
   const peel = field.fbm({ at: point.object({ shared: true }), size: 0.0035, seed: 42, octaves: 3 })
@@ -65,7 +67,7 @@ function materials(detail: boolean) {
     defineMaterial('hide', grain(0.0024, 0.00018, 0.64, 42), both),
     defineMaterial('compound', grain(0.0014, 0.000065, 0.97, 42), both),
     defineMaterial('machined', grain(0.00085, 0.000011, 0.12, 42, brushed), both),
-    defineMaterial('slate', grain(0.052, 0.00092, 0.91, 42), both),
+    defineMaterial('slate', grain(0.052, 0.00092, 0.91, 42, ground), both),
   ] as const
 }
 
@@ -99,6 +101,8 @@ export function photoDocument(style: Studio, env: Environment, stage: Stage = 'p
     old,
     ...sky,
     ...probe,
+    floorSlot,
+    defineMaterial('pavement', ground, both),
     ambientOcclusion({ radiusM: 0.5, biasM: 0.01, samples: 12 }),
     ...(inspect ? [render.remove('glass', 'feature'), layeredGlass({ inspect: true })] : []),
     ...(stage === 'light' ? [] : materials(stage !== 'material')),
@@ -161,7 +165,7 @@ export function photoWorld(env: Environment, stage: Stage = 'photo') {
         row.id === 'floor'
           ? {
               ...row,
-              program: stage === 'light' ? 'standard' : 'slate',
+              program: stage === 'light' ? 'pavement' : 'slate',
               baseColor: interior ? [0.145, 0.15, 0.16, 1] : [0.13, 0.124, 0.118, 1],
               roughness: interior ? 0.7 : 0.86,
             }
@@ -170,6 +174,7 @@ export function photoWorld(env: Environment, stage: Stage = 'photo') {
     )
     return validateWorld({
       ...world,
+      environment: { ...world.environment, ...groundInputs(state, control) },
       id: 'rally07/' + env.digest + '/' + style,
       surfaces,
       meshes: interior ? world.meshes.map((m) => (m.id === 'slab' ? cove : m)) : world.meshes,

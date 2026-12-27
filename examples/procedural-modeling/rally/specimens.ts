@@ -1,3 +1,4 @@
+import { groundInputs } from './ground'
 import { extent, feature, pass, render, texture, wgsl, write } from '../../../packages/rendering/src'
 import { sphereMesh, type RenderWorld, type Camera } from '../../../packages/rendering/src/host'
 import { type Environment } from './environment'
@@ -50,7 +51,7 @@ export function specimenWorld(env: Environment): RenderWorld {
     meshes: [sphereMesh('sphere', { radius: 0.39, segments: 96 })],
     textures: [],
     lights: [],
-    environment: {},
+    environment: groundInputs({ steer: 0, travel: 0 }),
     surfaces: [
       { id: 'card', program: 'standard', baseColor: gray, roughness: 0.9, metallic: 0 },
       { id: 'mirror', program: 'standard', baseColor: [1, 1, 1, 1], roughness: 0.012, metallic: 1 },

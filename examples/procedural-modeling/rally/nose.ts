@@ -1,3 +1,4 @@
+import { floorHeight, undertrays } from './dimensions'
 import { sheetMesh } from '../../../packages/rendering/src/host'
 import { type Car, type V, pi, mix, mm, Z } from './parts'
 import { hood } from './fender'
@@ -567,6 +568,5 @@ export function nose(car: Car) {
   frontEnd(car)
   rearEnd(car)
   const { box } = car.group('Bonnet')
-  box('Floor', 'liner', [0, 175, 0], [975, 30, 2990], 10, Z)
-  box('CentreFloor', 'liner', [0, 175, 0], [1435, 30, 1550], 10, Z)
+  for (const { id, size } of undertrays) box(id, 'liner', [0, floorHeight, 0], size, 10, Z)
 }
