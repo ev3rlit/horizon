@@ -8,7 +8,7 @@ import {
   type ModelSource,
 } from '../../../packages/engine/src/modeling'
 import { type Result, EngineFault } from '../../../packages/engine/src/result'
-import { type Car, type State, type V, mm, mix, axle, transform, Z } from './parts'
+import { type Car, type State, type V, mm, mix, axle, Z } from './parts'
 export function value<T>(r: Result<T>) {
   if (!r.ok) throw new EngineFault(r.error)
   return r.value
@@ -16,61 +16,143 @@ export function value<T>(r: Result<T>) {
 const rows = [0, 1, 2, 3]
 export function hood(z: number) {
   // Carry the same belt line across the door and both quarter panels.
-  if (z >= 826) return 873 - 0.054 * (z - 826) - 0.000063 * (z - 826) ** 2
+  if (z >= 826) return 873 - 0.088 * (z - 826) - (0.000063 - 0.034 / 768) * (z - 826) ** 2
   if (z <= -826) return 891 - 0.08 * (-z - 826) - 0.000032 * (-z - 826) ** 2
+  return waistHeight(z)
+}
+function waistHeight(z: number) {
   const u = (z + 826) / 1652
   return mix(891, 873, u * u * (3 - 2 * u)) + 7 * Math.sin(Math.PI * u)
 }
+// Top rail shared by the rear corner and the sail below the quarter light.
+// The final handle follows the outboard edge of the rolled deck lid.
+export function rearShoulder(u: number): V {
+  const h = hood(-1594)
+  return section(
+    [
+      [656, h, -1594],
+      [656, h - 120 * (0.08 + 0.000064 * 768), -1714],
+      [656, 798.6, -1878.6],
+      [656, 790, -1880],
+    ],
+    u,
+  )
+}
+
+// Width controls in mm, from arch foot to crown. Two spans let the haunch
+// turn into the door without flattening the crown or moving the wheel cut.
+function widths(end: number, inside: boolean) {
+  return end > 0
+    ? inside
+      ? [
+          [860, 860, 862, 878, 894, 920, 920],
+          [858, 864, 865, 885, 905, 920, 920],
+        ]
+      : [
+          [884, 887, 896, 905, 914, 920, 920],
+          [887, 895, 898, 906, 914, 920, 920],
+        ]
+    : inside
+      ? [
+          [879, 884, 889, 899, 909, 920, 920],
+          [889, 894, 897, 903, 909, 920, 920],
+        ]
+      : [
+          [887, 904, 906, 913, 920, 920, 920],
+          [917.5, 902, 899, 904, 909, 920, 920],
+        ]
+}
+
+// Split the upright arch in half without disturbing the side elevation.
+function split(a: number, b: number, c: number, d: number) {
+  return [
+    a,
+    (a + b) / 2,
+    (a + 2 * b + c) / 4,
+    (a + 3 * b + 3 * c + d) / 8,
+    (b + 2 * c + d) / 4,
+    (c + d) / 2,
+    d,
+  ]
+}
+function wingRib(end: number, i: number): V[] {
+  const inside = (i - 6) * end < 0
+  const dir = inside ? -end : end
+  const k = 6 - Math.abs(i - 6)
+  const [lip, waist] = widths(end, inside)
+  const z = end * 1210 + (i - 6) * 64
+  const h = hood(z)
+  // Compensate for the difference between sampled points and Bezier
+  // handles of the quadratic rail. Shared first derivatives are exact.
+  const top = h + (i % 3 ? ((end > 0 ? 0.000063 - 0.034 / 768 : 0.000032) * 192 ** 2) / 9 : 0)
+  const y = split(326, 538.077, 710, 710)[k]
+  const crown = 1 - ((6 - k) ** 2 - (k % 3 ? 1 : 0)) / 36
+  const shoulder = inside ? (end > 0 ? 823 : 847) : 860
+  // A tighter trailing return gives the rear wheel opening a rolled shoulder.
+  const inset = !inside && end < 0 ? [0, 0, 7.7, 4.8, 1.9, 0, 0][k] : 0
+  return [
+    [lip[k], y - 0.4 * inset, end * 1210 + dir * (split(384, 384, 212.077, 0)[k] - inset)],
+    [waist[k], mix(y, top, 0.44) + 5 * crown, z + dir * split(14, 0, 0, 0)[k]],
+    [mix(shoulder, 919, crown), top + mix(8, 18, crown), z],
+    [656, top, z],
+  ]
+}
+
 export function wingSource(end: number, flare: number): ModelSource {
   const net: SurfaceNetwork = {
     id: 'wing',
     points: {},
     patches: [],
-    seams: [{ id: 'crown', a: ['aft', 'u1'], b: ['fore', 'u0'], reverse: false, continuity: 'G1' }],
+    seams: [],
   }
   const weights: Record<string, number> = {}
-  const arc = [-384, -384, -212.077, 0, 212.077, 384, 384]
-  const height = [326, 538.077, 710, 710, 710, 538.077, 326]
-  for (let i = 0; i <= 6; i++) {
-    const z = end * 1210 + (i - 3) * 128
-    // Use derivative handles at 1/3 and 2/3 of each span. Sampling a quadratic
-    // directly at the handles lowers the crown relative to the bonnet.
-    const anchor = z + (i % 3 === 1 ? -128 : i % 3 === 2 ? 128 : 0)
-    const slope = end > 0 ? -0.054 - 0.000126 * (anchor - 826) : 0.08 + 0.000064 * (-anchor - 826)
-    const top = hood(anchor) + slope * (z - anchor)
-    const outside = i === 0 || i === 6
-    // Keep the door-facing haunch narrower than the outer bumper returns.
-    const inboard = (i - 3) * end < 0
-    const x = inboard ? [920, 920, 868, 861][Math.abs(i - 3)] : [920, 920, 897, 882][Math.abs(i - 3)]
-    const line: V[] = [
-      [-x, height[i], end * 1210 + arc[i]],
-      [
-        -(outside ? (inboard ? 882 : 913) : Math.min(920, x + 11)),
-        mix(height[i], top, 0.44),
-        end * 1210 + mix(arc[i], (i - 3) * 128, 0.4) + (i === 0 ? -14 : i === 6 ? 14 : 0),
-      ],
-      [-(outside ? 838 : 886), top + (outside ? 8 : 42), z],
-      [-656, top, z],
-    ]
-    for (const j of rows) {
-      const key = 'p' + j + 'x' + i
-      net.points[key] = [...mm(line[j])]
-      if (j === 0 && i >= 1 && i <= 5) weights[key] = i === 1 || i === 5 ? 0.45 : 1
+  const names = ['aftFoot', 'aft', 'fore', 'foreFoot']
+  const ribs = Array.from({ length: 13 }, (_, i) => wingRib(end, i))
+  const influence = [0, 0, 0.22, 0.5, 0.78, 1, 1]
+  // Two extra handles on the rear rolled edge round out its lower and upper
+  // returns independently. Split the other rails exactly, retaining 64 cuts.
+  const trailing = [887, 895.5, 901, 904, 907, 910.8, 914, 917.2, 918.2, 919.1, 920, 920, 920]
+  let column = 0
+  for (const [index, name] of names.entries()) {
+    const refine = end < 0 && index < 2
+    const pieces = refine ? 2 : 1
+    const start = index * 3
+    const line = (i: number, j: number, axis: number) => {
+      const coord = (k: number) => ribs[start + k][j][axis]
+      if (!refine) return coord(i)
+      if (j === 0 && axis === 0) return trailing[start * 2 + i]
+      return split(coord(0), coord(1), coord(2), coord(3))[i]
     }
-  }
-  for (const start of [0, 3]) {
-    net.patches.push({
-      id: start ? 'fore' : 'aft',
-      segments: [32, 16],
-      material: 'body',
-      uv: [start / 6, 0, (start + 3) / 6, 1],
-      net: rows.map((j) => rows.map((i) => 'p' + j + 'x' + (i + start))),
-    })
-  }
-  // Enforce coincident first derivatives at the crown, including the sloping bonnet.
-  for (const j of [1, 2, 3]) {
-    const p = net.points['p' + j + 'x3']
-    p[1] = (net.points['p' + j + 'x2'][1] + net.points['p' + j + 'x4'][1]) / 2
+    for (let i = 0; i <= 3 * pieces; i++)
+      for (const j of rows) {
+        const key = 'p' + j + 'x' + (column + i)
+        net.points[key] = [...mm([-line(i, j, 0), line(i, j, 1), line(i, j, 2)])]
+        if (j === 0) {
+          const w = (k: number) => influence[6 - Math.abs(start + k - 6)]
+          weights[key] = refine ? split(w(0), w(1), w(2), w(3))[i] : w(i)
+        }
+      }
+    for (let piece = 0; piece < pieces; piece++) {
+      const id = refine ? name + piece : name
+      const previous = net.patches.at(-1)
+      const u0 = (index + piece / pieces) / 4
+      net.patches.push({
+        id,
+        segments: [16 / pieces, 16],
+        material: 'body',
+        uv: [u0, 0, u0 + 0.25 / pieces, 1],
+        net: rows.map((j) => rows.map((i) => 'p' + j + 'x' + (i + column))),
+      })
+      if (previous)
+        net.seams.push({
+          id: 'rail' + column,
+          a: [previous.id, 'u1'],
+          b: [id, 'u0'],
+          reverse: false,
+          continuity: 'G1',
+        })
+      column += 3
+    }
   }
   return modelSourceSchema.parse({
     kind: 'modeling.source',
@@ -130,8 +212,12 @@ export function fenders(car: Car, s: State, mode?: 'preview' | 'final') {
       tube(
         'Lip',
         'body',
-        boundary.map(([x, y, z]) => [x - side * 5, y + 3, z]),
-        5,
+        boundary.map(([x, y, z]) => {
+          // Roll the lip away from the tyre around the actual arch, including its feet.
+          const angle = Math.atan2(y - 326, z - end * 1210)
+          return [x - side * 4, y + 4 * Math.sin(angle), z + 3.8 * Math.cos(angle)]
+        }),
+        4,
         10,
       )
       const point = (u: number, v: number): V => {
@@ -146,65 +232,71 @@ export function fenders(car: Car, s: State, mode?: 'preview' | 'final') {
     }
   }
 }
-export function outerRib(t: number, z: number): V {
-  const h = hood(z)
+function section(r: V[], t: number): V {
   const c = 1 - t
-  return [
-    847 * c ** 3 +
-      3 * 862 * c * c * t +
-      3 * 805 * c * t * t +
-      656 * t ** 3 +
-      Math.min(1, Math.max(0, (Math.abs(z) - 670) / 156)) ** 2 *
-        ((Math.abs(z) < 1000 ? 14 : 35) * c ** 3 +
-          (Math.abs(z) < 1000 ? 60 : 153) * c * c * t +
-          99 * t * t * c),
-    326 * c ** 3 + 3 * mix(326, h, 0.44) * c * c * t + 3 * (h + 8) * c * t * t + h * t ** 3,
-    z,
-  ]
+  const at = (i: number) => c ** 3 * r[0][i] + 3 * t * c * (c * r[1][i] + t * r[2][i]) + t ** 3 * r[3][i]
+  return [at(0), at(1), at(2)] as V
 }
-export function flank(car: Car) {
-  for (const side of [-1, 1]) {
-    const a = car.group(side < 0 ? 'Left' : 'Right', 'body', transform(Z, Z, [side, 1, 1]))
-    for (const end of [-1, 1]) {
-      const z0 = end * 1594
-      const name = end === 1 ? 'Nose' : 'Tail'
-      a.surface(
-        name,
-        'body',
-        (u, v) => {
-          const [x, y] = outerRib(v, z0)
-          const t = u * 1.42
-          let px = x - (182 - 181 * v ** 3) * (1 - Math.cos(t))
-          const py = y + u * (end > 0 ? -41 - 21 * u * v : -19)
-          // The return wraps around the lamp bucket. Leave clearance for the
-          // seal, including the chords between sampled elevations.
-          if (end > 0) {
-            const d = Math.hypot(px - 618, py - 591)
-            const tuck = d - 152
-            px += 0.5 * (Math.hypot(tuck, 6) - tuck)
-          }
-          const bend = 42 * v * (1 - v) ** 2 * (1 - u) ** 3
-          return [px, py, z0 + end * ((end > 0 ? 301 - 43 * v : 301) * Math.sin(t) + bend)]
-        },
-        32,
-        24,
-        end < 0,
-      )
-      a.surface(
-        name + 'Sill',
-        'body',
-        (u, v) => {
-          const t = u * 1.42
-          return [
-            882 - 182 * (1 - Math.cos(t)) - (47 + 34 * u) * v ** 2,
-            mix(326 - u * (end > 0 ? 41 : 19), 212 + 64 * u ** 1.65, v),
-            z0 + end * 301 * Math.sin(t),
-          ]
-        },
-        32,
-        8,
-        end > 0,
-      )
-    }
+
+// Transport the tangent plane of the bicubic wing through an adjacent sheet.
+// The arch is vertical at its foot, so a constant-Z cut would be singular there.
+export function edgeFrame(end: number, inside: boolean, t: number) {
+  const direction = inside ? -end : end
+  const index = direction > 0 ? 12 : 0
+  const r = wingRib(end, index)
+  const origin = section(r, t)
+  const next = section(wingRib(end, index - direction), t)
+  const prior = section(r, t - 0.0001)
+  const tangent = section(r, t + 0.0001).map((x, i) => x - prior[i])
+  const [dx, dy, dz] = next.map((x, i) => x - origin[i])
+  const nx = dy * tangent[2] - dz * tangent[1]
+  const ny = dz * tangent[0] - dx * tangent[2]
+  const nz = dx * tangent[1] - dy * tangent[0]
+  const follow = (x: number, y: number, z: number): V => {
+    const k = (nx * x + ny * y + nz * z) / (nx * nx + ny * ny)
+    return [x - nx * k, y - ny * k, z]
   }
+  const magnitude = Math.hypot(nx, ny, nz) * direction
+  const normal: V = [nx / magnitude, ny / magnitude, nz / magnitude]
+  return { origin, follow, normal }
+}
+export function outerRib(t: number, z: number): V {
+  const h = waistHeight(z)
+  const x = section(
+    [
+      [851, 0, 0],
+      [867, 0, 0],
+      [816, 0, 0],
+      [656, 0, 0],
+    ],
+    t,
+  )[0]
+  const y = section(
+    [
+      [0, 326, 0],
+      [0, mix(326, h, 0.44), 0],
+      [0, h + 8, 0],
+      [0, h, 0],
+    ],
+    t,
+  )[1]
+  const end = z < 0 ? -1 : 1
+  const span = end > 0 ? 136 : 338
+  const d = 826 - Math.abs(z)
+  if (d >= span) return [x, y, z]
+  const {
+    origin: [a, , c],
+    follow,
+  } = edgeFrame(end, true, t)
+  const u = d / span
+  const k = 1 - u * u * (3 - 2 * u)
+  const factor = u * (1 - u) ** 2
+  const rise = span * (1 - (1 - t) ** 3 - 1.68 * t * (1 - t) ** 2)
+  const slope = (end > 0 ? 0.088 : 0.08) * rise
+  const [dx, dy] = follow(0, slope, -end * span)
+  return [
+    mix(x, a, k) + factor * dx,
+    y + factor * (dy - (rise * 7 * Math.PI) / 1652),
+    z + (c - end * 826) * k,
+  ]
 }

@@ -1,6 +1,7 @@
 import { Car, base, type State } from './parts'
 import { wheels } from './wheels'
-import { fenders, flank } from './fender'
+import { fenders } from './fender'
+import { flank } from './flank'
 import { nose } from './nose'
 import { cabin } from './cabin'
 import { interior } from './interior'
