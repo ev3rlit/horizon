@@ -4,7 +4,7 @@ import { audit } from '../verify-view'
 import { render } from '../../../packages/rendering/src'
 import { checkGlass } from '../../../packages/rendering/tests/gpu/glass.scene'
 import { control } from './control'
-import { buildCar, changeWing } from './car'
+import { buildCar, buildV4, changeWing } from './car'
 import { type State, base } from './parts'
 import { camera, type Shot, type Studio, sweep, motion } from './camera'
 import { studio, showroom, documentFor } from './scene'
@@ -12,6 +12,7 @@ import { rallyLod } from './lod'
 import { allocations, screenClock, onDisplay, editStamp } from './observation'
 import limits from '../../../docs/features/procedural-modeling/verification/v3/design/limits.json'
 
+export type Variant = 'M0R0' | 'M1R0' | 'M0R1' | 'M1R1'
 export type Frame = {
   shot: Shot
   style?: Studio
@@ -24,12 +25,19 @@ export type Frame = {
   preview?: boolean
 }
 let idx = 0
-async function prepare(width: number, height: number, style: Studio, stamp = false) {
+async function prepare(
+  width: number,
+  height: number,
+  style: Studio,
+  stamp = false,
+  variant: Variant = 'M0R0',
+) {
   const log = audit(device),
     memory = allocations(log.wrapped),
     renderer = showroom(memory.wrapped)
+  const build = variant.startsWith('M1') ? buildV4 : buildCar
   const make = studio(),
-    car = buildCar(),
+    car = build(),
     lod = rallyLod(car)
   function world(...args: Parameters<typeof make>) {
     const w = make(...args)
@@ -61,7 +69,7 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
       current.state.flare !== state.flare ||
       current.state.wideRim !== state.wideRim
     )
-      current = state.flare || state.wideRim ? buildCar(state) : car
+      current = state.flare || state.wideRim ? build(state) : car
     pendingPreview = !!frame.preview
     const result = sample && !frame.full ? lod.update(state, cam) : undefined
     const a = frame.control
@@ -159,9 +167,9 @@ Object.assign(globalThis, {
         renderer.dispose()
       }
     }),
-  setup: ([w, h, style, stamp]: [number, number, Studio, boolean?]) =>
+  setup: ([w, h, style, stamp, variant]: [number, number, Studio, boolean?, Variant?]) =>
     checked(async () => {
-      scene = await prepare(w, h, style, stamp)
+      scene = await prepare(w, h, style, stamp, variant)
     }),
   draw: (frame: Frame) => checked(() => scene!.draw(frame)),
   closeScene: () =>

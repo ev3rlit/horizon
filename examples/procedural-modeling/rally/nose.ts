@@ -170,12 +170,16 @@ function lamp(car: Car, side: number, aux: boolean) {
         b = (v - 0.5) * 2
       const h = a * Math.sqrt(1 - b * b * 0.5),
         k = b * Math.sqrt(1 - a * a * 0.5)
-      return [x + rad * h, y + rad * k, z + 8 + (1 - h * h - k * k) * 14]
+      // Press the twenty-one ribs into a single optical sheet. Fade them out at the seat.
+      const fade = Math.min(1, Math.max(0, (1 - h * h - k * k) * 8))
+      const flute = car.kit ? 0.55 * (0.5 + 0.5 * Math.cos(h * 22 * Math.PI)) * fade : 0
+      return [x + rad * h, y + rad * k, z + 8 + (1 - h * h - k * k) * 14 + flute]
     },
-    32,
-    32,
+    car.kit ? 176 : 32,
+    car.kit ? 56 : 32,
     true,
   )
+  if (car.kit) return
   for (let i = -10; i <= 10; i++) {
     const h = i / 11
     const l = Math.sqrt(1 - h * h)

@@ -145,12 +145,52 @@ export function cabin(car: Car) {
   const seal = (tag: string, fn: Panel, role: string, group = roof, r = 12, flip = false) => {
     const columns = group === roof ? 48 : 40
     group.surface(tag, role, fn, columns, 24, flip)
+    // Extrude a U section along the two rails. Its web is 3 mm beyond the glass edge.
+    if (car.kit)
+      for (const e of [0, 1]) {
+        const profile = [
+          [6, -3.4],
+          [-3, -3.4],
+          [-3, 3.4],
+          [6, 3.4],
+          [6, 2],
+          [-1, 2],
+          [-1, -2],
+          [6, -2],
+        ]
+        group.surface(
+          tag + 'Rebate' + e,
+          'rubber',
+          (u, v) => {
+            const p = new Vector3(...fn(u, e)),
+              q = new Vector3(...fn(u, e ? 0.99 : 0.01)).sub(p).normalize()
+            const tangent = new Vector3(...fn(u + 0.001, e))
+              .sub(new Vector3(...fn(u - 0.001, e)))
+              .normalize()
+            const n = tangent.cross(q).normalize()
+            const [inset, h] =
+              profile[Math.max(0, Math.min(profile.length - 1, Math.round(v * (profile.length - 1))))]
+            return p.addScaledVector(q, inset).addScaledVector(n, h).toArray()
+          },
+          columns,
+          profile.length - 1,
+          flip,
+        )
+      }
     for (const e of [0, 1]) {
       finishedTube(
         group,
         tag + 'Foot' + e,
         'ink',
-        Array.from({ length: columns + 1 }, (_, i) => fn(i / columns, e)),
+        Array.from({ length: columns + 1 }, (_, i) => {
+          const u = i / columns,
+            p = new Vector3(...fn(u, e))
+          return car.kit
+            ? p
+                .addScaledVector(new Vector3(...fn(u, e ? 0.99 : 0.01)).sub(p).normalize(), 3 - r)
+                .toArray()
+            : p.toArray()
+        }),
         r,
       )
       finishedTube(

@@ -67,6 +67,35 @@ function seats(car: Car, side: number) {
   // Separate raised panels on the cushion and back leave compression channels visible at grazing angles.
   for (let i = 0; i < 8; i++) {
     const q = i - 3.5
+    if (car.kit) {
+      // Two lofted upholstery panels with a 2 mm rolled transition into each compressed seam.
+      const rise = (u: number, v: number) =>
+        2 * Math.sin(Math.PI * v) ** 2 + 2 * Math.sin(Math.PI * u) ** 2
+      g.surface(
+        'Pad' + i,
+        'leather',
+        (u, v) => [
+          326 * (u - 0.5),
+          35 + 1.14 * (q + v - 0.5) ** 2 + rise(u, v),
+          43 + 56 * (q + v - 0.5),
+        ],
+        32,
+        12,
+      )
+      back.surface(
+        'Pad' + i,
+        'leather',
+        (u, v) => [
+          320 * (u - 0.5),
+          43 + 56 * (i + v - 0.5),
+          85 + 1.15 * (q + v - 0.5) ** 2 + rise(u, v),
+        ],
+        32,
+        12,
+        true,
+      )
+      continue
+    }
     g.box('Pad' + i, 'leather', [0, 4 + q * q * 1.14, 43 + q * 56], [327, 65, 58], 20, [
       -0.042 * q,
       0,
