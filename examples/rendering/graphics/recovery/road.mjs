@@ -19,6 +19,8 @@ const open = (key) => JSON.parse(packed(path(key)))
 const revisions = {
   baseline: '5377662a17672d41605b62f0d627b11c3adcd26a',
   prefix: 'c9627957a2cbf014ea94342b7304660eedf7243a',
+  covered: '049ba99e818c50770904c3bb3dcf9c808da75114',
+  coveredSky: '049ba99e818c50770904c3bb3dcf9c808da75114',
 }
 const names = ['native', 'spatial', 'temporal', 'taa']
 
@@ -118,7 +120,7 @@ function visit(item, ctx) {
   const { spec, mode, version, verify, mask, local, reference } = ctx
   const { height } = spec
   const { capture, labels, runs, qualified } = item
-  const prefix = version === 'prefix'
+  const prefix = version === 'prefix' || version === 'coveredSky'
   const temporal = spec.settings.find((s) => s.mode === mode).temporal
   const dir = root + 'staged/' + [version, 'webgl2', height, mode].join('/') + '/'
   assert.deepEqual(
@@ -173,7 +175,11 @@ export function orderEvidence(orders, ctx, baseline, candidate) {
       assert.deepEqual(timing.submissions, r.submissions)
       assert.equal(timing.missing, r.missing)
       assert.equal(timing.gpu !== null, r.valid)
-      timedGl({ ...r, ...r.evidence }, ['temporal', 'taa'].includes(mode), b && version === 'prefix')
+      timedGl(
+        { ...r, ...r.evidence },
+        ['temporal', 'taa'].includes(mode),
+        b && (version === 'prefix' || version === 'coveredSky'),
+      )
     }
   }
   return controls(orders, true)

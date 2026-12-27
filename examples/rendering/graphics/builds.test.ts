@@ -50,3 +50,15 @@ test('feature treatments are scoped to the road and can never replace the input 
     assert.equal(selection('option', resolve('examples/rendering/graphics/' + other + '.ts')), undefined)
   }
 })
+
+test('the staged sky experiment retains the validated resolve only on temporal modes', () => {
+  for (const h of [720, 1080] as const) {
+    for (const m of selectModes()) {
+      assert.equal(retained('covered', h, m), null)
+      assert.equal(retained('prefix', h, m), null)
+      assert.equal(retained('coveredSky', h, m), ['taa', 'temporal'].includes(m) ? 'covered' : null)
+    }
+    assert.equal(revisionFor('covered'), revisionFor('coveredSky'))
+    assert.notEqual(revisionFor('prefix'), revisionFor('coveredSky'))
+  }
+})

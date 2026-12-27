@@ -168,8 +168,16 @@ export async function series(
     throw Error('Diagnostic candidates are limited to pixel reads through 720p')
   if (!qualified) console.warn('No performance decision on this path')
   const chosen = selectModes(only)
-  if (version === 'surface' && chosen.some((m) => !settings(height, m).temporal))
-    throw Error('The surface treatment requires a temporal resolve')
+  if (
+    ['prefix', 'covered', 'coveredSky'].includes(version) &&
+    (api !== 'webgl2' || driver.name !== 'staged' || diagnostic)
+  )
+    throw Error('Recovery candidates require qualified staged WebGL 2')
+  if (
+    ['surface', 'covered', 'coveredSky'].includes(version) &&
+    chosen.some((m) => !settings(height, m).temporal)
+  )
+    throw Error('The selected treatment requires a temporal resolve')
   if (version === 'boundedTaa' && (chosen.length !== 1 || chosen[0] !== 'taa'))
     throw Error('The bounded TAA profile is only for full-resolution temporal AA')
   if (version === 'weather' && chosen.some((m) => settings(height, m).temporal))
