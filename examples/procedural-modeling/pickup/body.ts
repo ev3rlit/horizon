@@ -3,7 +3,7 @@ import { liner } from './tail'
 import { cornerJoin, corners } from './corners'
 import { flareWidth, skinWidth } from './panels'
 import { pair, single, section } from './assembly'
-import { front, nose, type Layout } from './parameters'
+import { front, frontWallDepth, nose, type Layout } from './parameters'
 import { blend, clamp, ease, mix, pi, points, type Press, type V } from './forming'
 
 const skinKeys = [
@@ -163,7 +163,7 @@ export const quarter = section(
   [...skinKeys, 'rear', 'start', 'rail', 'tail'],
   pair,
   (g, d) => {
-    const a = d.start - 53,
+    const a = d.start - frontWallDepth,
       b = d.tail - cornerJoin
     wing(g, d, a, b, d.rear, () => d.rail, true)
     const x = d.half

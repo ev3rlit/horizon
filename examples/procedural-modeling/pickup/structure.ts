@@ -2,7 +2,7 @@ import { roundOutline } from '../../../packages/rendering/src/host'
 import { hubs, springs, wheels } from './running-gear'
 import { gate, bumper } from './tail'
 import { pair, section, single } from './assembly'
-import { front, nose } from './parameters'
+import { front, frontWallDepth, nose } from './parameters'
 import { mix, pi, type Pair } from './forming'
 
 export const backbone = section(
@@ -90,19 +90,19 @@ export const bedSides = section(
 export const bulkhead = section(
   'bulkhead',
   '적재함 앞벽',
-  ['half', 'cabEnd', 'floor', 'rail', 'sill'],
+  ['half', 'start', 'floor', 'rail', 'sill'],
   single,
   (g, d) => {
     g.pad(
       'body',
-      [0, (d.sill + d.rail) / 2, d.cabEnd + 50],
-      [d.half * 2 - 98, d.rail - d.sill, 58],
+      [0, (d.sill + d.rail) / 2, d.start - frontWallDepth / 2],
+      [d.half * 2 - 98, d.rail - d.sill, frontWallDepth],
       22,
       7,
     )
     g.pad(
       'liner',
-      [0, (d.floor + d.rail) / 2, d.cabEnd + 79],
+      [0, (d.floor + d.rail) / 2, d.start - 1],
       [d.half * 2 - 300, d.rail - d.floor, 10],
       5,
       2,

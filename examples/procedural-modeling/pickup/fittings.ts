@@ -1,5 +1,6 @@
 import { pair, section, single } from './assembly'
 import { cabin } from './cab'
+import { frontWallDepth } from './parameters'
 import { pi, mix, points } from './forming'
 
 // Separate mirror housing, gasket, reflector and indicator on the outer A-pillar foot.
@@ -118,7 +119,7 @@ const sportsBar = section(
   (g, d) => {
     const x = d.half - 93,
       y = d.rail,
-      z = d.start + 85
+      z = d.start - frontWallDepth + 102 + 36
     const high = d.roof - 77
     for (const side of [-1, 1]) {
       const w = x * side

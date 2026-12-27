@@ -17,17 +17,34 @@ function check(p: Pickup) {
   const d = p.dimensions
   let fore = Infinity,
     aft = -Infinity
+  let lastCab = -Infinity,
+    firstBed = Infinity,
+    bulkheadEnd = -Infinity
   for (const i of p.artifact.instances) {
+    const section = p.parts.get(i.id)!.id
+    const cab = ['side', 'cab', 'canopy', 'cabin', 'mirror', 'cockpit'].includes(section)
+    const bed = ['bulkhead', 'quarter', 'inside', 'hoop', 'deck', 'liner', 'tub'].includes(section)
     const z = i.mesh.positions
     for (let k = 2; k < z.length; k += 3) {
       const station = (z[k] + i.matrix[11]) * 1000
       fore = Math.min(fore, station)
       aft = Math.max(aft, station)
+      if (cab) lastCab = Math.max(lastCab, station)
+      if (bed) firstBed = Math.min(firstBed, station)
+      if (i.id === 'bulkhead_body') bulkheadEnd = Math.max(bulkheadEnd, station)
     }
   }
   assert.ok(
     Math.abs(aft - fore - d.length) < 0.001,
     'assembled length ' + (aft - fore) + ' vs ' + d.length,
+  )
+  assert.ok(
+    Number.isFinite(firstBed - lastCab) && firstBed > lastCab,
+    'cab to box clearance ' + (firstBed - lastCab),
+  )
+  assert.ok(
+    Math.abs(bulkheadEnd - d.start) < 0.001,
+    'the load box starts on the back face of the bulkhead',
   )
   const byName = new Map(p.artifact.instances.map((i) => [i.id, i]))
   assert.equal(byName.size, p.parts.size)
