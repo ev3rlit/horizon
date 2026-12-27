@@ -122,3 +122,9 @@ Apple M1 Max, Chrome 159.0.8154.113, DPR 1에서 두 경로의 8회가 모두 12
 [검산기](../../../../examples/rendering/graphics/recovery/road.mjs)의 `aerialSignals`는 한 묶음이 전부 공중 원근 층일 때에만 그 완료 대기를 합산한다. 720p 기준 설정별 1,200장에서 32개 중 24~32개 층이 이에 해당했다. 이 구간 대기 합의 중앙값은 원본 15.005, ⅔ 공간 16.860, ⅔ 시간축 16.860, TAA 15.035 ms였다. CPU에서 신호를 확인한 시간이며 GPU 개별 패스 시간으로 환산하지 않는다. 다른 패스와 섞인 울타리와 중간 합을 쓰는 작업은 별도 열에 둔다. 중간 합을 넣었을 때 묶음의 경계도 바뀌므로 순효과는 프레임 전체에서 비교한다.
 
 입력 `prefix`는 `c9627957`의 `skyLighting({ aerialPrefixes: true })` 한 가지만 켠다. `node --import tsx examples/rendering/graphics/relink.ts --staged prefix native,spatial`로 본선 전 WGSL·GLSL의 실행 계획과 모든 파이프라인을 원래 커밋과 대조했다. 먼저 작은 화면의 전체 투과율·광량·표시를 검증한다. 1080p 원본 기준 5회까지 각 설정의 결과를 확인한 뒤 본선 조합을 결정한다.
+
+### 모서리까지 포함한 화면 대조
+
+[전체 윤곽 검사](../../../../examples/rendering/graphics/recovery/silhouette.mjs)는 240장의 13,824,000픽셀을 같은 시각의 원본 공간 화면과 대조한다. 이 무채색 장면에서는 R·G·B 일치를 먼저 확인하고 표시 코드 하나로 오차를 잰다. 원본의 전경 코드 36을 이용해 새 가림 60,984개와 가림 해제 61,236개를 선택한다. 두 집합 모두 전환 프레임과 이후 두 장을 포함한다. 휘도 검사와 화소의 수와 단위가 다르다.
+
+두 API에서 첫 보정이 바꾼 TAA의 23,128픽셀 중 전경 2,436개, ⅔의 31,157픽셀 중 전경 3,948개가 모두 악화됐다. 전경에서 밝은 배경이 드러난 최대 오차는 두 설정에서 모두 211단계였다. 정지 화면에서 변화한 픽셀은 0개였다. `node examples/rendering/graphics/recovery/silhouette.mjs --initial`로 재계산한다.
