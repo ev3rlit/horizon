@@ -60,10 +60,19 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
     )
       current = state.flare || state.wideRim ? buildCar(state) : car
     pendingPreview = !!frame.preview
-    const result = sample ? lod.update(state, cam) : undefined
-    const a = result ? (frame.full ? result.full : result.artifact) : current.artifact(state)
+    const result = sample && !frame.full ? lod.update(state, cam) : undefined
+    const a = result?.artifact ?? current.artifact(state)
     const created = a.meshes.filter((m) => !previous.has(m)).length
     previous = new Set(a.meshes)
+    let wing
+    if (frame.preview !== undefined) {
+      const mesh = a.instances.find((i) => i.id === 'LeftFrontFender')?.mesh
+      if (!mesh) throw Error('Missing wing')
+      let mm = 0
+      for (let i = 0; i < mesh.positions.length; i += 3)
+        mm = Math.max(mm, Math.abs(mesh.positions[i]) * 1000)
+      wing = { mm, vertices: mesh.positions.length / 3 }
+    }
     const prepared = world(a, state, style)
     await view.update({ camera: cam, world: prepared })
     view.render({ time: 0, delta: 1 / 60 })
@@ -81,6 +90,7 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
       created,
       before,
       revision: prepared.revision,
+      wing,
       level: frame.full ? 0 : (result?.level ?? 0),
       geometryBytes,
       elapsed,
@@ -91,9 +101,20 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
     draw,
     async sequence() {
       const { warmup, frameMs } = limits.samples
+      // A slow frame may leave the browser unable to run a local timeout.
+      // Send at most one non-blocking heartbeat per second to the host watchdog.
+      let sent = performance.now()
+      async function present() {
+        const now = await onDisplay()
+        if (now - sent >= 1000) {
+          void (globalThis as unknown as { motionTick(): Promise<void> }).motionTick()
+          sent = now
+        }
+        return now
+      }
       for (let i = 0; i < warmup; i++) {
         await draw({ shot: 'Bfront', motion: i })
-        await onDisplay()
+        await present()
       }
       // Reset the trajectory and camera while preserving the resident resources.
       lod.reset()
@@ -102,7 +123,7 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
         frames = []
       for (let i = 0; i < frameMs; i++) {
         const frame = await draw({ shot: 'Bfront', motion: i })
-        timestamps.push(await onDisplay())
+        timestamps.push(await present())
         frames.push(frame)
       }
       lod.reset()
