@@ -17,7 +17,7 @@ export function createPanel() {
   const panel = q('#profiler')
   const button = q('#profile')
   const timelineData = timeline()
-  let enabled = new URLSearchParams(location.search).get('profile') === '1'
+  let enabled = false
   let scene = 0,
     lastUpdate = -Infinity
   let child: Window | null = null
@@ -36,7 +36,8 @@ export function createPanel() {
   const grid = q('#profile-grid')
   for (const [id, name] of rows) {
     const cell = document.createElement('div')
-    cell.append(name, field(id, 'b'))
+    if (id === 'gpu') cell.append(field('timer'), field(id, 'b'))
+    else cell.append(name, field(id, 'b'))
     grid.append(cell)
   }
   const costs = q('#profile-costs')
@@ -64,10 +65,9 @@ export function createPanel() {
     for (const key of fields.keys()) set(key, '—')
     chart.setAttribute('d', '')
     q('#profile-scope').textContent =
-      code(scene) +
-      ' · ' +
-      (api.value === 'webgpu' ? 'WebGPU' : 'WebGL 2') +
-      (scene === 4 ? ' · 뷰 A' : '')
+      code(scene) + ' · ' + (api.value === 'webgpu' ? 'WebGPU' : 'WebGL 2')
+    set('timer', api.value === 'webgpu' ? 'GPU' : 'GPU 쿼리')
+    q('#profile-split').hidden = scene !== 4
     q('#profile-count').textContent = 'ms'
     gpu.disabled = cpu.disabled = true
     gpu.ariaPressed = cpu.ariaPressed = 'false'
@@ -132,6 +132,12 @@ export function createPanel() {
     if (enabled) url.searchParams.set('profile', '1')
     else url.searchParams.delete('profile')
     history.replaceState(null, '', url)
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('#strip a, #catalogue a')) {
+      const link = new URL(a.href)
+      if (enabled) link.searchParams.set('profile', '1')
+      else link.searchParams.delete('profile')
+      a.href = link.href
+    }
     sync()
   }
   button.onclick = toggle
@@ -140,6 +146,8 @@ export function createPanel() {
       id: code(scene),
       api: api.value,
       view: scene === 4 ? 'A' : 'single',
+      loop: scene === 4 ? 'A+B' : 'single',
+      gpuSource: api.value === 'webgpu' ? 'timestamp-union' : 'elapsed-query',
       ...timelineData.read(prefer),
     }
     const a = document.createElement('a')

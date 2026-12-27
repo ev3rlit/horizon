@@ -103,6 +103,9 @@ async function save(id) {
   const data = JSON.parse(readFileSync(path, 'utf8'))
   assert.equal(data.id, id)
   assert.equal(data.api, api)
+  assert.equal(data.gpuSource, api === 'webgpu' ? 'timestamp-union' : 'elapsed-query')
+  assert.equal(data.loop, id === 'D04' ? 'A+B' : 'single')
+  if (api === 'webgl2') assert.match(await panel.innerText(), /GPU 쿼리/)
   verify(data)
   await page.screenshot({ path: join(out, id + '.jpg'), quality: 91 })
   console.log(api, id, data.samples.length, 'samples', data.summary.fps.toFixed(1), 'fps')
@@ -168,6 +171,18 @@ try {
   }
   const walk = await save('D13')
   assert.ok(walk.samples.every((s) => s.wait === 0))
+  if (process.argv.includes('--all')) {
+    for (let n = 1; n <= 20; n++) {
+      if ([4, 6, 13].includes(n)) continue
+      const id = 'D' + String(n).padStart(2, '0')
+      await click('#list')
+      await click('#catalogue a[aria-label^="' + id + ' "]')
+      await collect(id, 6)
+      assert.match(await panel.innerText(), new RegExp(id))
+      assert.ok(await page.locator('#profile-save').isEnabled())
+      console.log(api, id, 'live')
+    }
+  }
   assert.deepEqual(errors, [])
 } catch (error) {
   await page.screenshot({ path: join(out, 'profile-error.jpg'), timeout: 4000 }).catch(() => {})
