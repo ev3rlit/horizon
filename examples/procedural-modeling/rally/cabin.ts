@@ -1,5 +1,5 @@
 import { type Car, type V, mix, pi, path } from './parts'
-import { outerRib, hood } from './fender'
+import { outerRib, hood, rearShoulder } from './fender'
 import { deck } from './nose'
 type Panel = (u: number, v: number) => V
 export function cabin(car: Car) {
@@ -32,12 +32,25 @@ export function cabin(car: Car) {
         mix(front ? 810 - 21 * a * a : -1750 + 20 * a * a, z, v) + end * 9 * bow * (1 - a * a),
       ]
     }
-  // A flared buttress meets the rear quarter and returns over the shoulder.
-  const buttress = (side: number, v: number): V => [
-    side * (630 + 153 * (1 - v) + 61 * (1 - v) ** 8),
-    mix(846, 1286, v),
-    mix(-1450, -1012, v),
-  ]
+  const quarterLight =
+    (side: number): Panel =>
+    (u, v) => [
+      side * mix(770, 643, v),
+      mix(851 + 14 * u, 1295 - 38 * (1 - u) ** 3, v),
+      mix(mix(-1306, -1000, v), -534, u),
+    ]
+  const backlight: Panel = (u, v) => {
+    const [x, y, z] = windshield(-1)(u, 0)
+    const q = u * 2 - 1
+    const [dx, dy, dz] = deck(q, 0)
+    const p: V = [mix(x, dx, v), mix(y, dy, v) + 12 * v * (1 - v), mix(z, dz, v)]
+    // Evaluate the deck across both adjacent sample rows for a shared tangent.
+    if (v <= 0.62) return p
+    const t = Math.min(1, (v - 0.62) / 0.33)
+    const blend = t * t * (3 - 2 * t)
+    const [rx, ry, rz] = deck(q, v - 1)
+    return [mix(p[0], rx, blend), mix(p[1], ry, blend), mix(p[2], rz, blend)]
+  }
   roof.surface('Roof', 'ivory', shell, 48, 52)
   roof.surface(
     'Headliner',
@@ -101,27 +114,7 @@ export function cabin(car: Car) {
         48,
         8,
       )
-    if (end < 0)
-      roof.surface(
-        'BacklightReturn',
-        'body',
-        (u, v) => {
-          const [x, y, z] = screen(u, 0)
-          const q = u * 2 - 1
-          const [dx, dy, dz] = deck(q, 0)
-          const p: V = [mix(x, dx, v), mix(y, dy, v) + 12 * v * (1 - v), mix(z, dz, v)]
-          // Carry the adjacent cubic through the joint, including the two
-          // neighbouring rows used by sheetMesh to compute its normals.
-          if (v <= 0.62) return p
-          const t = Math.min(1, (v - 0.62) / 0.33)
-          const blend = t * t * (3 - 2 * t)
-          const [rx, ry, rz] = deck(q, v - 1)
-          return [mix(p[0], rx, blend), mix(p[1], ry, blend), mix(p[2], rz, blend)]
-        },
-        48,
-        24,
-        true,
-      )
+    if (end < 0) roof.surface('BacklightReturn', 'body', backlight, 48, 24, true)
     roof.tube(
       h + 'Moulding',
       'chrome',
@@ -141,22 +134,58 @@ export function cabin(car: Car) {
         16,
       )
       if (end < 0) {
+        // Curve the C-post through the quarter light and into the glass jamb.
+        const quarter = quarterLight(side)
         const sail: Panel = (u, v) => {
-          const [x, y, z] = screen(e, v)
-          const [sx, sy, sz] = buttress(side, v)
-          return [mix(sx, x, u), mix(sy, y, u), mix(sz, z, u)]
+          const [x, y, z] = quarter(0, v)
+          const [bx, by, bz] = screen(e, v)
+          const center = side * (630 + 151 * (1 - v) + 47 * (1 - v) ** 8)
+          const arch = 4 * u * (1 - u)
+          return [
+            mix(x, bx, u) + arch * (center - (x + bx) / 2),
+            mix(y, by, u) + arch * (mix(857, 1286, v) - (y + by) / 2),
+            mix(z, bz, u) + arch * 38 * (1 - v),
+          ]
         }
-        roof.surface('Sail' + side, 'body', sail, 20, 24, side > 0)
+        // 24 steps on the wing followed by 28 on the deck shoulder. The
+        // changing width below the pillar turns the pressing under the waist.
+        const fold: Panel = (u, v) => {
+          // Both rails leave the back corner tangentially. At the very tip
+          // use the interior secants (no extrapolation past that cusp).
+          u = Math.min(u, 1)
+          v = Math.min(v, 1)
+          const [x, y, z] = sail(u, 0)
+          const i = 52 * u
+          const [bx, by, bz] =
+            i <= 24 ? [656, hood(-1306 - 12 * i), -1306 - 12 * i] : rearShoulder((i - 24) / 28)
+          const [gx, gy, gz] = screen(e, 0)
+          const [dx, dy, dz] = deck(side, 0)
+          const [rx, ry, rz] = backlight(e, v)
+          const roll = 4 * u * (1 - u) * v * (1 - v)
+          return [
+            mix(x, side * bx, v) +
+              u * (rx - mix(gx, dx, v)) +
+              side * roll * 358 * (1 - v) * (1 - 0.58 * u ** 3),
+            mix(y, by, v) + u * (ry - mix(gy, dy, v)) - roll * 65 * (1 - v) ** 2,
+            mix(z, bz, v) + u * (rz - mix(gz, dz, v)),
+          ]
+        }
+        // The two halves of one pressing use the same neighbour samples
+        // across the bend rather than extrapolating each face separately.
+        const pressing: Panel = (u, v) => (v < 0 ? fold(u, -v) : sail(u, v))
+        roof.surface('Sail' + side, 'body', pressing, 52, 24, side > 0)
+        roof.surface('SailReturn' + side, 'body', (u, v) => pressing(u, -v), 52, 24, side < 0)
         roof.surface(
-          'SailReturn' + side,
+          'SailHeader' + side,
           'body',
           (u, v) => {
-            const [x, y, z] = sail(u, 0)
-            return [mix(x, side * 656, v), mix(y, hood(z), v), z]
+            const [x, y, z] = sail(u, 1)
+            const [rx, ry] = shell(e, (z + 1085) / 1397)
+            return [mix(x, rx - 3 * side, v), mix(y, ry + 2, v), z]
           },
-          20,
-          6,
-          side < 0,
+          52,
+          4,
+          side > 0,
         )
       }
     }
@@ -260,10 +289,10 @@ export function cabin(car: Car) {
         Array.from({ length: 29 }, (_, i) => skin(z + (j ? 1.75 : -1.75), z)(0, i / 28)),
         2.5,
       )
-      fixed.box('Jamb' + j, 'body', [s * 800, 566, z + (j ? 17 : -17)], [78, 521, 25], 11)
-      d.box('Return' + j, 'body', [s * 809, 548, z + (j ? -13 : 10)], [56, 421, 14], 7)
+      fixed.box('Jamb' + j, 'body', [s * 779, 525, z + (j ? 17 : -17)], [45, 429, 25], 11)
+      d.box('Return' + j, 'body', [s * 799, 513, z + (j ? -13 : 10)], [43, 351, 14], 7)
       const h = j ? 638 : 411
-      d.box('HingeLeaf' + j, 'steel', [s * 799, h, 630], [57, 122, 12], 5)
+      d.box('HingeLeaf' + j, 'steel', [s * 793, h, 630], [45, 122, 12], 5)
       d.box('HingeRib' + j, 'steel', [s * 801, h, 616], [39, 50, 19], 4)
       d.lathe(
         'HingeBarrel' + j,
@@ -341,7 +370,7 @@ export function cabin(car: Car) {
         [0, 0, 0],
         16,
       )
-      fixed.box('Hinge' + j, 'steel', [s * 818, p[1], 742], [45, 37, 56], 5)
+      fixed.box('Hinge' + j, 'steel', [s * 816, p[1], 742], [41, 37, 56], 5)
     }
     d.tube(
       'LowerGap',
@@ -363,11 +392,7 @@ export function cabin(car: Car) {
         z,
       ]
     }
-    const quarter: Panel = (u, v) => [
-      s * mix(770, 643, v),
-      mix(865 - 19 * (1 - u), 1295 - 38 * (1 - u) ** 3, v),
-      mix(mix(-1433, -1000, v), -534, u),
-    ]
+    const quarter = quarterLight(s)
     // Fold the header under the rain gutter. Its lower edge is covered by the moving seals.
     const edge = (z: number) => shell(s < 0 ? 0 : 1, (z + 1085) / 1397)
     for (const [label, window] of [
@@ -378,11 +403,16 @@ export function cabin(car: Car) {
         label + 'Header',
         'body',
         (u, v) => {
-          const [x, y, z] = window(u, 1),
-            [rx, ry] = edge(z)
-          return [mix(x - s * 8, rx, v), mix(y + 7, ry, v), z]
+          // Wrap the side header around the leading corner to the A-post.
+          const t = label === 'Side' ? (u * 44) / 40 : u
+          const [x, y, z] = window(Math.min(1, t), 1)
+          const r = Math.max(0, 10 * (t - 1))
+          const [ax, ay, az] = shell(s < 0 ? 0 : 1, 1)
+          const at = mix(z, az, r)
+          const [rx, ry] = edge(at)
+          return [mix(mix(x - s * 8, ax - s * 3, r), rx, v), mix(mix(y + 7, ay - 3, r), ry, v), at]
         },
-        36,
+        label === 'Side' ? 44 : 40,
         6,
         s < 0,
       )
@@ -396,24 +426,7 @@ export function cabin(car: Car) {
         return [mix(a[0], b[0] - s * 9, u), mix(a[1], b[1], u), mix(a[2], b[2] - 21, u)]
       },
       10,
-      18,
-      s < 0,
-    )
-    const web: Panel = (u, v) => {
-      const [x, y, z] = quarter(0, v)
-      const [bx, by, bz] = buttress(s, v)
-      return [mix(x, bx, u), mix(y, by, u), mix(z, bz, u)]
-    }
-    fixed.surface('QuarterWeb', 'body', web, 6, 24, s > 0)
-    fixed.surface(
-      'QuarterFold',
-      'body',
-      (u, v) => {
-        const [x, y, z] = web(u, 0)
-        return [mix(x, s * 656, v), mix(y, hood(z), v), z]
-      },
-      6,
-      6,
+      24,
       s < 0,
     )
     const screen = windshield(1)
@@ -449,7 +462,7 @@ export function cabin(car: Car) {
         return [mix(s * 656, x, v), mix(hood(z), y, v), z]
       },
       40,
-      6,
+      24,
       s > 0,
     )
     seal('Window', pane, 'glass', d, 14, s < 0)
