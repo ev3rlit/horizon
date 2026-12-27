@@ -311,6 +311,7 @@ async function whole(api, version, base, candidate) {
     still = buckets()
   const prior = new Int16Array(320 * 180 * 3)
   let same = 0
+  const changes = []
   for (let seq = 48; seq < 168; seq++) {
     const a = await screen(api, 'approach', base.reprojected, seq)
     if (!candidate) {
@@ -318,10 +319,14 @@ async function whole(api, version, base, candidate) {
       continue
     }
     const b = await screen(api, version, candidate.reprojected, seq)
+    const ref = await screen(api, 'approach', base.full, seq)
+    const changed = []
+    changes.push(changed)
     if (a.equals(b)) same++
     const move = moving(seq)
     for (let i = 0; i < a.length; i++) {
       const delta = b[i] - a[i]
+      if (delta) changed.push(i, ref[i], a[i], b[i])
       absolute.add(Math.abs(delta))
       if (move) travel.add(Math.abs(delta - prior[i]))
       else still.add(Math.abs(delta))
@@ -329,8 +334,80 @@ async function whole(api, version, base, candidate) {
     }
   }
   return candidate
-    ? { same, absolute: absolute.stats(), travel: travel.stats(), still: still.stats() }
-    : null
+    ? {
+        changes,
+        rgb: { same, absolute: absolute.stats(), travel: travel.stats(), still: still.stats() },
+      }
+    : { rgb: null }
+}
+
+// Keep every changed RGB channel, its reference and its position. Rebuild
+// changes of the signed error even when an offset returns to zero. For an
+// unchanged channel only its zero delta is known outside the measured patch.
+export function replayFloorChanges(base, candidate, changes, rgb) {
+  assert.equal(changes.length, 120)
+  const n = 320 * 180 * 3
+  let previous = new Int16Array(n)
+  const absolute = buckets(),
+    travel = buckets(),
+    still = buckets()
+  const deltaStats = { closer: 0, worse: 0, equal: 0, before: 0, after: 0, best: null, worst: null }
+  let same = 0
+  for (const [frame, entries] of changes.entries()) {
+    const seq = frame + 48
+    assert.equal(entries.length % 4, 0)
+    const equal = base.reprojected.data.rows[seq].digest === candidate.reprojected.data.rows[seq].digest
+    assert.equal(!entries.length, equal)
+    if (equal) same++
+    const now = new Int16Array(n)
+    let previousIndex = -1
+    for (let j = 0; j < entries.length; j += 4) {
+      const [i, ref, a, b] = entries.slice(j, j + 4)
+      assert(Number.isInteger(i) && previousIndex < i && i < n)
+      previousIndex = i
+      assert([ref, a, b].every((v) => Number.isInteger(v) && v >= 0 && v <= 255))
+      assert.notEqual(a, b)
+      now[i] = b - a
+      const gain = Math.abs(ref - a) - Math.abs(ref - b)
+      deltaStats[gain > 0 ? 'closer' : gain < 0 ? 'worse' : 'equal']++
+      deltaStats.before += Math.abs(ref - a)
+      deltaStats.after += Math.abs(ref - b)
+      const site = {
+        seq,
+        x: Math.floor(i / 3) % 320,
+        y: Math.floor(i / 960),
+        channel: i % 3,
+        ref,
+        a,
+        b,
+        gain,
+      }
+      if (gain > (deltaStats.best?.gain ?? 0)) deltaStats.best = site
+      if (gain < (deltaStats.worst?.gain ?? 0)) deltaStats.worst = site
+    }
+    const show = (v) => split('display.color', unpack(v.data.rows[seq].captures)['display.color'], false)
+    const a = show(base.reprojected),
+      b = show(candidate.reprojected)
+    for (let k = 0; k < 960; k++) {
+      const pixel = (130 + Math.floor(k / 48)) * 320 + 136 + (k % 48)
+      for (let c = 0; c < 3; c++)
+        assert.equal(now[3 * pixel + c], Math.round((b[4 * k + c] - a[4 * k + c]) * 255))
+    }
+    const move = moving(seq)
+    for (let i = 0; i < n; i++) {
+      absolute.add(Math.abs(now[i]))
+      if (move) travel.add(Math.abs(now[i] - previous[i]))
+      else still.add(Math.abs(now[i]))
+    }
+    previous = now
+  }
+  assert.deepEqual(rgb, {
+    same,
+    absolute: absolute.stats(),
+    travel: travel.stats(),
+    still: still.stats(),
+  })
+  return deltaStats
 }
 
 export function acceptFloor(result, rgb) {
@@ -376,8 +453,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const base = which === 'approach' ? records : open('approach', api).records
     const candidate = which === 'approach' ? null : records
     const summary = inspectFloor(api, base, which, candidate)
-    const rgb = local ? await whole(api, which, base, candidate) : open(which, api).rgb
-    const data = { records, rgb }
+    const data = local ? { records, ...(await whole(api, which, base, candidate)) } : open(which, api)
+    const { rgb } = data
+    const reference = candidate ? replayFloorChanges(base, candidate, data.changes, rgb) : null
     if (archive)
       writeFileSync(
         root + which + '-' + api + '.json.gz',
@@ -386,7 +464,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       )
     if (local) assert.deepEqual(data, open(which, api))
     const decision = candidate ? acceptFloor(summary, rgb) : null
-    out[api] = { ...summary, rgb, decision }
+    out[api] = { ...summary, rgb, decision, reference }
     if (decision && !decision.pass) process.exitCode = 1
   }
   console.log(JSON.stringify(out, null, 2))

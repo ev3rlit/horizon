@@ -2,7 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { acceptFloor, geometry, sampleAt, checkCycles, inspectFloor } from './approach-check.mjs'
+import {
+  acceptFloor,
+  geometry,
+  sampleAt,
+  checkCycles,
+  inspectFloor,
+  replayFloorChanges,
+} from './approach-check.mjs'
 
 test('both jitter axes map onto the revealed flat set with a one-texel margin', () => {
   const phase = sampleAt(0, 0, 0, true)
@@ -86,5 +93,33 @@ for (const api of ['webgpu', 'webgl2']) {
     assert(phases.moving.resolved.n === 61440 && depthError < 0.00011)
     records.coarse.data.rows[120].z = 0
     assert.throws(() => inspectFloor(api, records))
+  })
+}
+
+for (const api of ['webgpu', 'webgl2']) {
+  test('highlight limits preserve the histories and improve the moving reference on ' + api, () => {
+    const a = read(api).records,
+      b = read(api, 'limited')
+    const result = inspectFloor(api, a, 'limited', b.records)
+    const ref = replayFloorChanges(a, b.records, b.changes, b.rgb)
+    const check = acceptFloor(result, b.rgb)
+    assert(check.pass && check.reduction > 0.12)
+    assert.equal(b.rgb.same, 92)
+    assert.equal(b.rgb.absolute.n, 320 * 180 * 3 * 120)
+    assert.equal(b.rgb.still.max, 0)
+    assert.equal(ref.closer, api === 'webgpu' ? 42646 : 42801)
+    assert.equal(ref.worse + ref.equal, 0)
+    for (const name of ['initial', 'reverse', 'brake', 'finish'])
+      assert.deepEqual(result.phases[name].treatment, result.phases[name].resolved)
+    const peak = result.highlights.advance.worst
+    assert(Math.abs(peak.treatment - peak.target) < 21)
+    const different = b.changes.findIndex((v) => v.length > 0)
+    const invalid = [...b.changes]
+    invalid[different] = []
+    assert.throws(() => replayFloorChanges(a, b.records, invalid, b.rgb))
+    invalid[different] = [0, 11, 0, 2, 0, 10, 1, 4]
+    assert.throws(() => replayFloorChanges(a, b.records, invalid, b.rgb))
+    b.records.reprojected.data.rows[48].digest = '0'.repeat(64)
+    assert.throws(() => inspectFloor(api, a, 'limited', b.records))
   })
 }
