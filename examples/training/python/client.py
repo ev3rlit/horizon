@@ -1,4 +1,4 @@
-"""Arena v1. One trusted controller owns both seats, policies see one seat each."""
+"""Training session transport. By default a trusted controller owns both arena seats."""
 
 import logging
 import math
@@ -86,10 +86,20 @@ class Wire:
         return self.channel.unary_unary(method, encode, decode, **kwargs)
 
 
+def arena_point(point, token, previous):
+    if token.decision == 0:
+        return point.reason == "initial"
+    return (point.reason in ("decision", "victory", "defeat", "draw", "limit")
+            and 1 <= point.ticks <= 12 and point.at_us > previous.at_us)
+
+
 class Session:
     """Batch by slot on one reusable channel. Never retry an uncertain mutation."""
 
-    def __init__(self, endpoint, slots):
+    def __init__(self, endpoint, slots, *, space=SPACE, validate_point=arena_point):
+        self.space = space
+        self.mask_width = sum(len(seat.actions) for seat in space.seats)
+        self.validate_point = validate_point
         self.slots = tuple(slots)
         self.wire = Wire(endpoint)
         self.stub = EnvironmentStub(self.wire)
@@ -106,12 +116,12 @@ class Session:
         # abandon a live episode. Fence that entire session, reusing the channel.
         self.release()
         opened = self.stub.OpenSession(
-            pb.Open(space=SPACE, slots=self.slots, max_bytes=MAX_BYTES), timeout=TIMEOUT)
+            pb.Open(space=self.space, slots=self.slots, max_bytes=MAX_BYTES), timeout=TIMEOUT)
         self.session = opened.session
-        if (opened.space != SPACE or not self.session or not 0 < opened.max_bytes <= MAX_BYTES
+        if (opened.space != self.space or not self.session or not 0 < opened.max_bytes <= MAX_BYTES
                 or not opened.limits.max_rows
                 or list(opened.tokens) != [pb.Token(slot=s) for s in self.slots]):
-            raise RuntimeError("incompatible arena specification")
+            raise RuntimeError("incompatible training specification")
         self.max_rows = opened.limits.max_rows
         self.tokens = {t.slot: t for t in opened.tokens}
         self.points = {}
@@ -144,7 +154,7 @@ class Session:
                 raise
             # A lost lease can fail both GetResult and CloseSession. Preserve
             # the original gRPC status for the caller.
-            note = f"arena cleanup failed: {cleanup}"
+            note = f"{self.space.task.split('-', 1)[0]} cleanup failed: {cleanup}"
             if hasattr(error, "add_note"):
                 error.add_note(note)
             else:  # Python 3.10 still supports the standalone gRPC client.
@@ -202,6 +212,15 @@ class Session:
         if (batch.session != self.session or batch.request != req.request
                 or batch.status != "completed" or len(batch.rows) != len(req.rows)):
             raise RuntimeError(f"invalid batch {req.request} {batch.code}")
+        # Validate the exact slot set before publication. Return rows in request
+        # order even when a worker group finishes out of order.
+        ordered = [r.token.slot for r in req.rows]
+        received = {r.token.slot: r for r in batch.rows}
+        if len(received) != len(ordered) or set(ordered) != received.keys():
+            raise RuntimeError(f"invalid slots for request {req.request}")
+        if ordered != list(received):
+            batch = pb.Batch(session=batch.session, request=batch.request, status=batch.status,
+                             code=batch.code, rows=[received[slot] for slot in ordered])
         reset = isinstance(req, pb.Reset)
         for old, row in zip(req.rows, batch.rows, strict=True):
             t, p = old.token, row.point
@@ -209,14 +228,13 @@ class Session:
                                 episode=t.episode + reset, decision=0 if reset else t.decision + 1)
             if row.status not in ("ready", "terminal"):
                 raise RuntimeError(f"{t.slot} request {req.request} {row.status} {row.code}")
-            if (row.token != expected or len(p.observation) != len(SPACE.fields)
-                    or len(p.mask) != 2 * len(ACTIONS) or not math.isfinite(p.reward)
+            if (row.token != expected or len(p.observation) != len(self.space.fields)
+                    or len(p.mask) != self.mask_width or not math.isfinite(p.reward)
                     or any(not -1 <= x <= 1 for x in p.observation)
                     or (p.reason == "initial") != reset
                     or (row.status == "ready") != (p.reason in ("initial", "decision"))
-                    or p.reason not in ("initial", "decision", "victory", "defeat", "draw", "limit")
                     or (reset and (p.ticks or p.at_us or p.reward))
-                    or (not reset and (not 1 <= p.ticks <= 12 or p.at_us <= self.points[t.slot].at_us))):
+                    or not self.validate_point(p, expected, self.points.get(t.slot))):
                 raise RuntimeError(f"invalid transition for {t.slot} request {req.request}")
         # Only publish a complete, validated batch to the learner. On failure
         # keep the session fenced until the caller closes or abandons it.
