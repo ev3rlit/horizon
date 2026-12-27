@@ -27,10 +27,17 @@ const names = ['native', 'spatial', 'temporal', 'taa']
 // Explicit inventory. A missing candidate or control must not silently
 // disappear from a recalculation merely because its archive is absent.
 export const schedules = {
-  720: { native: ['prefix'], spatial: ['prefix'], temporal: ['covered'], taa: ['covered'] },
+  720: {
+    native: ['prefix'],
+    spatial: ['prefix'],
+    temporal: ['covered', 'coveredSky'],
+    taa: ['covered', 'coveredSky'],
+  },
   1080: { native: ['prefix'], spatial: ['prefix'], temporal: ['covered'], taa: ['covered'] },
 }
 export const verifiedPairs = [
+  'webgl2-720-temporal-coveredSky',
+  'webgl2-720-taa-coveredSky',
   'webgl2-1080-native-prefix',
   'webgl2-1080-spatial-prefix',
   'webgl2-720-spatial-prefix',
@@ -73,7 +80,7 @@ export function timedGl(row, temporal, prefix) {
   readers(row, prefix)
   return t.gpu
 }
-function identity(field) {
+export function identity(field) {
   const ids = new Set(),
     scripts = new Map()
   return (s, spec, mode, version, name) => {
@@ -323,7 +330,11 @@ export async function auditRoad({
             : null
           adoption = {
             ...gate(baseline.stats.gpu95, row.stats.gpu95, image && prior !== false, evidence),
-            ...(prior !== null && { prior }),
+            ...(prior !== null && {
+              prior,
+              priorFrames: item.prior.same,
+              priorError: item.prior.result.absolute.max,
+            }),
             orders: evidence,
           }
         }
