@@ -113,6 +113,8 @@ function openBinding<S>(
           fail('clock', [source], 'A publication must use its producer clock.')
       }
       type Bundle = { frame: FrameInputs; rasters: Map<string, Raster> }
+      // A producer revision alone collides when the source world is restored.
+      let serial = 0
       let published: Bundle | undefined
       let latest: WorldCommit<S> | undefined
       let active = new WeakMap<RenderWorld, Bundle>()
@@ -189,6 +191,7 @@ function openBinding<S>(
           revision: (published?.frame.stamp.revision ?? 0) + 1,
           source: ['published'],
         })
+        const projected = new WeakMap<RenderWorld, RenderWorld>()
         const frame: FrameInputs = Object.freeze({
           stamp,
           tick: commit.tick,
@@ -200,6 +203,8 @@ function openBinding<S>(
           },
           apply(base: RenderWorld) {
             if (disposed) fail('disposed', [], 'World binding is disposed.')
+            const prior = projected.get(base)
+            if (prior) return prior
             const table = base.deformations
             if (
               table &&
@@ -219,8 +224,9 @@ function openBinding<S>(
             const world = {
               ...base,
               id: JSON.stringify([base.id, scope.id, scope.generation]),
-              revision: base.revision + stamp.revision,
+              revision: ++serial,
             }
+            projected.set(base, world)
             active.set(world, { frame, rasters: grids })
             return world
           },

@@ -135,6 +135,25 @@ function build(document: Document, capabilities: Capabilities, hash: string): Pl
   const split = new Set(
     [...selection.cycles.values()].flatMap(({ item }) => ((item.parts ?? 1) > 1 ? [item.id] : [])),
   )
+  for (const { item, path } of selection.resources.values()) {
+    if (item.kind !== 'texture' || !item.depthChain) continue
+    const { stages, initial } = item.depthChain
+    const start = item.stages?.indexOf(stages[0]) ?? -1
+    if (
+      !item.format.startsWith('depth') ||
+      !Number.isFinite(initial) ||
+      initial < 0 ||
+      initial > 1 ||
+      start < 0 ||
+      !stages.length ||
+      stages.some((s, i) => item.stages?.[start + i] !== s)
+    )
+      fail(
+        'depthClear',
+        [...path, 'depthChain'],
+        'A depth chain requires consecutive depth stages and an initial value in [0,1].',
+      )
+  }
   alignDepth(nodes)
   for (const node of nodes) {
     checkPass(node, selection)
@@ -541,6 +560,26 @@ function alignDepth(nodes: readonly PassNode[]): void {
       groups.set(key, [...(groups.get(key) ?? []), write])
     }
   for (const group of groups.values()) {
+    const first = group[0]
+    const chain = first.resource.kind === 'texture' ? first.resource.depthChain : undefined
+    if (chain && chain.stages.includes(first.write.stage!)) {
+      // Preserve the previous stage as an input. A later stage can still be
+      // the first live writer when the earlier feature was culled or disabled.
+      const previous = [...groups.values()].some(
+        ([other]) =>
+          other.resource.id === first.resource.id &&
+          other.stage < first.stage &&
+          other.layer === first.layer &&
+          chain.stages.includes(other.write.stage!),
+      )
+      for (const write of group) {
+        if (write.write.clear !== undefined && write.write.clear !== chain.initial)
+          fail('depthClear', [...write.path, 'clear'], 'Depth clear differs from the attachment chain.')
+        write.mode = previous ? 'modify' : 'replace'
+        write.write = { ...write.write, mode: write.mode, clear: chain.initial }
+      }
+      continue
+    }
     const named = group.filter((write) => write.write.clear !== undefined)
     if (!named.length) continue
     const other = named.find((write) => write.write.clear !== named[0].write.clear)
@@ -884,6 +923,16 @@ function loadOf(write: WriteNode, order: readonly PassNode[]): 'clear' | 'load' 
     carried: carried(write.resource),
     earlier: earlier.length > 0,
     sibling: earlier.some((other) => other.stage === write.stage && other.commutes && write.commutes),
+    ...(write.depth &&
+      write.resource.kind === 'texture' &&
+      write.resource.depthChain?.stages.includes(write.write.stage!) && {
+        chain: earlier.some(
+          (other) =>
+            other.depth &&
+            other.resource.kind === 'texture' &&
+            other.resource.depthChain?.stages.includes(other.write.stage!),
+        ),
+      }),
   })
 }
 /** The one rule for what a target holds before a pass changes it. */
@@ -892,6 +941,7 @@ export function loadRule(
     /** Nothing has to be cleared for the pass, see `isWhole`. */
     whole: boolean
     swap: boolean
+    chain?: boolean
     modify: boolean
     carried: boolean
     /** An overlapping write came before it in this frame. */
@@ -900,6 +950,7 @@ export function loadRule(
     sibling: boolean
   }>,
 ): 'clear' | 'load' | 'discard' {
+  if (facts.chain !== undefined) return facts.chain ? 'load' : 'clear'
   if (facts.swap) return facts.whole ? 'discard' : 'clear'
   if (facts.modify) return facts.earlier || facts.carried ? 'load' : 'clear'
   if (facts.whole) return 'discard'

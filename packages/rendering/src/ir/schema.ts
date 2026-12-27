@@ -133,6 +133,13 @@ export const textureSchema = z
     mips: z.union([count, z.literal('full')]).optional(),
     lifetime: lifetimeSchema,
     stages: z.array(name).min(1).readonly().optional(),
+    depthChain: z
+      .strictObject({
+        stages: z.array(name).min(1).readonly(),
+        initial: z.number().min(0).max(1),
+      })
+      .readonly()
+      .optional(),
     meaning: z.string().optional(),
     channels: channels.optional(),
   })

@@ -31,7 +31,10 @@ const audio = new Audio(track)
 const params = new URLSearchParams(location.search)
 const embedded = document.documentElement.classList.contains('embedded')
 if (embedded) for (const element of main.querySelectorAll('[title]')) element.removeAttribute('title')
-const width = Math.min(2560, Math.max(464, Math.round(Number(params.get('width')) || 1392)))
+const width = Math.min(
+  embedded ? 3840 : 2560,
+  Math.max(464, Math.round(Number(params.get('width')) || 1392)),
+)
 const api = params.get('api') === 'webgl2' ? 'webgl2' : 'webgpu'
 const backend = api === 'webgpu' ? 'WebGPU' : 'WebGL 2'
 const preview = 96

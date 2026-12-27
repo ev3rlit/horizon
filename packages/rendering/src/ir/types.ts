@@ -103,6 +103,8 @@ export type Texture = Readonly<{
   lifetime: Lifetime
   /** Ordered steps at which passes may change this texture. See `Write.stage`. */
   stages?: readonly string[]
+  /** Continuous depth attachment. Only the first submitted writer clears. */
+  depthChain?: Readonly<{ stages: readonly string[]; initial: number }>
   /** What a texel means, e.g. `scene-linear radiance`, `reversed depth`, `m/s`. */
   meaning?: string
   channels?: readonly Channel[]

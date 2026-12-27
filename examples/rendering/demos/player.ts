@@ -14,6 +14,7 @@ export function player(
   device: Device,
   size: readonly [number, number],
   progress?: (v: { done: number; total: number }) => void,
+  native = false,
 ) {
   const publish = publication()
   let renderer: Renderer | undefined,
@@ -45,7 +46,7 @@ export function player(
     const base = publish(value)
     const two = !!value.secondary
     const cameras = [base.camera, ...(value.secondary ? [camera(value.secondary)] : [])]
-    const scale = value.scale ?? ([1, 1] as const)
+    const scale = native ? ([1, 1] as const) : (value.scale ?? ([1, 1] as const))
     const dimension = (n: number) => Math.max(1, Math.ceil((n * scale[0]) / scale[1]))
     const resolved = value.geometry?.stream.resolve(
       base.world,

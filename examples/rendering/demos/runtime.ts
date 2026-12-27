@@ -24,7 +24,8 @@ type Options = {
 export function viewport(): [number, number] {
   const base = parseInt(size.value)
   const aspect = Math.max(1, innerWidth) / Math.max(1, innerHeight)
-  const h = Math.min(2560, 2560 / aspect, Math.sqrt((base * base * 16) / 9 / aspect))
+  const longest = base === 2160 ? 3840 : 2560
+  const h = Math.min(longest, longest / aspect, Math.sqrt((base * base * 16) / 9 / aspect))
   return [Math.max(2, 2 * Math.round((h * aspect) / 2)), Math.max(2, Math.round(h))]
 }
 
@@ -54,7 +55,7 @@ export async function renderDemo(demo: Demo, options: Options) {
     device.dispose()
     return
   }
-  const createPlayer = () => player(device, [w, h])
+  const createPlayer = () => player(device, [w, h], undefined, parseInt(size.value) >= 1080)
   let stage = createPlayer(),
     step = explore(demo),
     clock = 0,
