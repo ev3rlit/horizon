@@ -29,6 +29,8 @@ const seek = document.querySelector('input')!
 const clock = document.querySelector('output')!
 const audio = new Audio(track)
 const params = new URLSearchParams(location.search)
+const embedded = document.documentElement.classList.contains('embedded')
+if (embedded) for (const element of main.querySelectorAll('[title]')) element.removeAttribute('title')
 const width = Math.min(2560, Math.max(464, Math.round(Number(params.get('width')) || 1392)))
 const api = params.get('api') === 'webgl2' ? 'webgl2' : 'webgpu'
 const backend = api === 'webgpu' ? 'WebGPU' : 'WebGL 2'
@@ -37,6 +39,13 @@ const limit = (time: number) => Math.max(0, Math.min(duration, time))
 const stamp = (time: number) =>
   Math.floor(time / 60) + ':' + String(Math.floor(time % 60)).padStart(2, '0')
 let failed = false
+
+function outputSize(): [number, number] {
+  if (!embedded || !innerWidth || !innerHeight) return [width, Math.round(width / 2.32)]
+  // Keep the long edge within the gallery's resolution budget after rotations.
+  const scale = width / Math.max(innerWidth, innerHeight)
+  return [Math.max(1, Math.round(innerWidth * scale)), Math.max(1, Math.round(innerHeight * scale))]
+}
 
 function fail(error: unknown, message = backend + '에서 장면을 그리지 못했습니다.') {
   console.error(error)
@@ -53,19 +62,20 @@ function fail(error: unknown, message = backend + '에서 장면을 그리지 �
   const url = new URL(location.href)
   url.searchParams.set('api', api === 'webgpu' ? 'webgl2' : 'webgpu')
   other.href = url.href
-  other.textContent = api === 'webgpu' ? 'WebGL 2로 열기' : 'WebGPU로 열기'
+  other.querySelector('span')!.textContent = api === 'webgpu' ? 'WebGL 2로 열기' : 'WebGPU로 열기'
   other.hidden = !!audio.error
 }
 
 function nameButton(button: HTMLButtonElement, label: string) {
   button.setAttribute('aria-label', label)
-  button.title = label + ' (' + button.getAttribute('aria-keyshortcuts') + ')'
+  if (!embedded) button.title = label + ' (' + button.getAttribute('aria-keyshortcuts') + ')'
 }
 
 function player(view: RenderView, first: number, ground: Ground) {
   let last = first
   let frames = 0
   let pending = false
+  let resized = false
   let timer = 0
   let helpTimer = 0
   let walker: Journey | undefined
@@ -115,6 +125,7 @@ function player(view: RenderView, first: number, ground: Ground) {
       clock.value = stamp(time) + ' / ' + stamp(duration)
     }
   }
+  const filmTime = () => (welcome.hidden ? limit(audio.currentTime) : preview)
   // Only a single camera submission may be in flight. When the last sample has
   // been presented, continue on the next animation frame with the same view.
   function requestFrame() {
@@ -127,9 +138,12 @@ function player(view: RenderView, first: number, ground: Ground) {
           travel(actor, input.intent(), previous === undefined ? 0 : (now - previous) * 0.001, ground)
           previous = now
         }
-        const time = actor?.time ?? limit(audio.currentTime)
-        if (time !== last || (actor && previous === now && time === duration)) {
-          await film.drawAt(view, last, time, actor)
+        const time = actor?.time ?? filmTime()
+        const resize = resized
+        resized = false
+        if (resize) await view.update({ size: outputSize() })
+        if (resize || time !== last || (actor && previous === now && time === duration)) {
+          await film.drawAt(view, resize ? -1 : last, time, actor)
           record(time, actor)
           last = time
         }
@@ -140,7 +154,7 @@ function player(view: RenderView, first: number, ground: Ground) {
       } finally {
         pending = false
       }
-      if (walker ? !stopped : !audio.paused || limit(audio.currentTime) !== last) requestFrame()
+      if (resized || (walker ? !stopped : !audio.paused || filmTime() !== last)) requestFrame()
     })
   }
   function wake() {
@@ -160,7 +174,8 @@ function player(view: RenderView, first: number, ground: Ground) {
     input.clear()
     previous = undefined
     rideBar.hidden = rest.hidden = hint.hidden = pause
-    button('resume').textContent = walker && driving(walker.bike) ? '계속 달리기' : '계속 걷기'
+    document.querySelector('#resume-label')!.textContent =
+      walker && driving(walker.bike) ? '계속 달리기' : '계속 걷기'
     if (walker && !pause) dashboard(walker, help)
     camp.hidden = !pause
     if (!pause) {
@@ -209,7 +224,7 @@ function player(view: RenderView, first: number, ground: Ground) {
     refresh()
   }
   function fullscreen() {
-    if (!document.fullscreenEnabled) return
+    if (embedded || !document.fullscreenEnabled) return
     const action = document.fullscreenElement ? document.exitFullscreen() : main.requestFullscreen()
     action.catch((error) => console.warn(error))
   }
@@ -251,7 +266,7 @@ function player(view: RenderView, first: number, ground: Ground) {
   audio.onseeked = requestFrame
   seek.oninput = () => jump(seek.valueAsNumber)
   button('restart').onclick = () => jump(0)
-  full.hidden = button('expand').hidden = !document.fullscreenEnabled
+  full.hidden = button('expand').hidden = embedded || !document.fullscreenEnabled
   full.onclick = button('expand').onclick = fullscreen
   document.onfullscreenchange = () => {
     const label = document.fullscreenElement ? '전체 화면 종료' : '전체 화면'
@@ -314,6 +329,16 @@ function player(view: RenderView, first: number, ground: Ground) {
     canvas.dataset.mode = 'preview'
   }
   canvas.dataset.api = api
+  if (embedded) {
+    const fit = () => {
+      const [w, h] = outputSize()
+      if (canvas.width === w && canvas.height === h) return
+      resized = true
+      requestFrame()
+    }
+    window.addEventListener('resize', fit)
+    fit()
+  }
 }
 
 async function start() {
@@ -337,7 +362,7 @@ async function start() {
       document: plan,
       world,
       camera: film.lens(preview),
-      size: [width, Math.round(width / 2.32)],
+      size: outputSize(),
     })
     view.render({ time: preview, delta: 0 })
     const ground = fromRelief(await view.capture('relief'))
