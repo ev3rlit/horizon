@@ -46,15 +46,11 @@ Declarative programming and functional composition guide every design decision. 
 
 **Object-oriented programming is optional. Composition is essential.**
 
-## Graphics v2 · 공용 렌더링 실행 02 Max 통합 설계
+## Graphics v2 · 공용 렌더링 실행 03 Ultra
 
-[열 가지 문제와 일곱 공용 기술](execution-contract.ko.md) · [선언과 인터페이스](execution-api.ko.md) · [설계 검증](execution-verification.ko.md)
+[구현 결과와 남은 조건](execution-implementation.ko.md) · [80개 조건 기록](verification/03-native/matrix.json) · [02 통합 설계](execution-contract.ko.md) · [실기 인수 기준](execution-acceptance.ko.md)
 
-**02 설계를 마쳤다.** FHD와 4K의 내부·출력 해상도와 효과 품질을 유지한다. [변경 전파와 캐시](execution-runtime.ko.md), [가시성과 GPU 작업 배정](execution-visibility.ko.md), [재질·빛·Passage](execution-shading.ko.md)를 같은 선언과 실행 계획으로 연결한다. 새 엔진 구현과 [두 API의 실기 판정](execution-acceptance.ko.md)은 남아 있다.
-
-> **03 Ultra · 공용 렌더링 실행 전체 구현 요청**
->
-> [02 통합 설계](execution-contract.ko.md)와 [인수 기준](execution-acceptance.ko.md)에 따라 열 가지 문제와 일곱 공용 기술의 E0~E4를 한 번에 구현하고 통합해주세요. 기존 입력과 기준 화면을 보존하고, 공용 엔진에서 함수 합성과 선언을 확장해 갤러리 D01~D20, 최신 Passage와 독립 소비자에 연결해주세요. WebGPU와 WebGL 2에서 FHD·4K의 내부 및 출력 1:1과 원래 화질을 유지해주세요. 작업 단위마다 시험하고 다음 구현을 이어가세요. 강제·자동·복귀 경로의 실제 사용 근거와 미완료 항목을 남기고, 실기 잠금과 단계별 측정 한도를 지켜주세요.
+공용 실행과 갤러리를 먼저 연결한 뒤 D01과 D20을 메인 병합 시점과 대조한다. 04 Persistent에서 반복 실측과 추가 최적화를 진행한다. FHD와 4K 원본 해상도를 유지한다.
 
 [원 제안](execution-proposal.ko.md) · [01 전체 분석](execution-analysis.ko.md) · [원본 격자 기록 장치 시험](execution-analysis-native.ko.md) · [기존 GPU 표본 재계산](execution-analysis-evidence.ko.md) · [장면별 반례](execution-validation.ko.md)
 

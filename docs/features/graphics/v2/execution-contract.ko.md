@@ -1,6 +1,6 @@
 # Graphics v2 · 02 Max 공용 렌더링 실행 통합 설계
 
-2026-12-27 · **02 설계 완료 · 03 구현 전** · [01 분석과 원자료](execution-analysis.ko.md) · [설계 검증](execution-verification.ko.md) · [Graphics v2](README.md)
+2026-12-27 · **02 설계 기록** · [03 구현 결과](execution-implementation.ko.md) · [01 분석과 원자료](execution-analysis.ko.md) · [설계 검증](execution-verification.ko.md) · [Graphics v2](README.md)
 
 **제작자는 무엇을 그릴지 기존 함수로 합성한다. 엔진은 그 결과를 누가 읽는지 알아낸 뒤, 필요한 값 중 아직 유효하지 않은 부분만 계산한다.** 화면에서 사라진 물체도 그림자나 강물에 기여하면 해당 계산에 남긴다. 유효성을 입증할 수 없으면 원래 전체 계산으로 돌아간다. 양쪽 모두 FHD 1920×1080과 4K UHD 3840×2160에서 같은 장면을 원본 격자로 그린다.
 
