@@ -1,4 +1,4 @@
-import { compilePlan, createSchedule, scheduleFrame } from '../compile'
+import { compilePlan, createSchedule, scheduleFrame, estimatedBytes } from '../compile'
 import { frameDemand, schedulePhase, type FrameSelection } from '../compile/schedule'
 import { factsOf, modulesOf, type PlanFacts } from '../compile/facts'
 import type {
@@ -57,6 +57,7 @@ export type Core = Readonly<{
 export type WorldEntry = { world: RenderWorld; states: ModuleStates; readonly views: Set<object> }
 /** What a view asks of the renderer that made it. */
 export type ViewHost = Readonly<{
+  execution?: import('../ir/types').ExecutionPolicy
   modules: HostModules
   uploadBudget: number
   core(): Core
@@ -164,6 +165,8 @@ type Instance = Member & {
 }
 /** What the last frame did, for reports and captures. */
 export type FrameRecord = Readonly<{
+  submission: number
+  deviceGeneration: number
   time: number
   frame: number
   scheduled: ScheduledFrame
@@ -368,6 +371,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     }
     validateCamera(wanted.camera)
     checkSizes(wanted.size, wanted.scale, limit)
+    if (host.execution?.resolution === 'native' && wanted.scale[0] !== wanted.scale[1])
+      throw fault('nativeSize', ['scale'], 'Native rendering requires a 1:1 scale.')
     checkPlace(wanted, limit)
   }
   function assertOpen() {
@@ -385,7 +390,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
   async function prepare(core: Core, document: Document, show: Id | null): Promise<ReadyPlan> {
     const { progress } = settings
     const make = (wanted: Document) =>
-      preparePlan(wanted, core.device, core.pipelines, host.modules, progress)
+      preparePlan(wanted, core.device, core.pipelines, host.modules, progress, host.execution)
     if (show === null) return make(document)
     const plan = compilePlan(document, core.device.capabilities)
     const view = findDebugView(plan.views, show)
@@ -872,6 +877,28 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const lost = lostSince()
       let scheduled = schedule(lost)
       if (shared && scheduled.decisions.every((d) => d.parts === 0)) return scheduled.decisions
+      const limits = plan.work?.policy.limits
+      if (limits) {
+        let total = 0,
+          cache = 0
+        for (const room of at.rooms) {
+          const id = room.ids[0],
+            item = ready.resources.get(id)!
+          const size = scheduled.sizes[id]
+          if (!size) continue
+          const bytes = estimatedBytes(item.resource, size) * item.copies
+          total += bytes
+          if (item.resource.lifetime.kind === 'persistent' || item.resource.lifetime.kind === 'history')
+            cache += bytes
+        }
+        if (total > limits.totalBytes || cache > limits.cacheBytes)
+          throw fault(
+            'executionBudget',
+            ['execution', 'limits'],
+            'The requested native plan exceeds its declared storage budget.',
+            { total, cache },
+          )
+      }
       const number = host.nextFrame(view, shared ? -1 : frame)
       const encoder = device.begin(number)
       const { sizes } = scheduled
@@ -1068,6 +1095,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const all = pool.all()
       const compiled = core.pipelines.statistics()
       last = {
+        submission: number,
+        deviceGeneration: core.generation,
         time: input.time,
         frame,
         scheduled,

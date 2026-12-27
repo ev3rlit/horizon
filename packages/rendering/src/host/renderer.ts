@@ -88,6 +88,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   }
 
   const host: ViewHost = {
+    execution: options.execution,
     modules: joined,
     uploadBudget,
     core: () => core,
@@ -126,7 +127,7 @@ export function createRenderer(options: RendererOptions): Renderer {
         submission: timing.frame,
         deviceGeneration: core.generation,
       })
-      for (const number of unmeasured.keys()) if (number <= timing.frame) unmeasured.delete(number)
+      unmeasured.delete(timing.frame)
     },
     closed(view) {
       if (views.get(view.id) === view) views.delete(view.id)

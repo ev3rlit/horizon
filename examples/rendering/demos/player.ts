@@ -62,7 +62,11 @@ export function player(
       close()
       group = createDisplayGroup()
       initial = true
-      renderer = createRenderer({ device, modules: next.modules })
+      renderer = createRenderer({
+        device,
+        modules: next.modules,
+        ...(native && { execution: { resolution: 'native', mode: 'auto', trace: 'counters' } }),
+      })
       debug = ''
       for (const [i, cam] of cameras.entries()) {
         const width = two ? size[0] / 2 : size[0]

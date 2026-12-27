@@ -200,7 +200,7 @@ function select(context: HostContext): void {
   let patches: readonly Patch[] | null = null
   // Budget first: a view that needs more patches gets larger errors, never holes.
   for (let round = 0; !patches; round++, error *= 1.25) {
-    if (round === 40)
+    if (round === 40 || (round > 0 && context.plan.work?.policy.resolution === 'native'))
       fail(
         'terrainPatches',
         ['features', 'terrain', 'patches'],

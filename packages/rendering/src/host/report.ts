@@ -1,3 +1,4 @@
+import { lowerWork } from './work'
 import { typeName } from '../compile/inspect'
 import type { FrameTiming, PassTiming } from '../device/types'
 import type { Id, Pass, PlannedResource } from '../ir/types'
@@ -43,6 +44,7 @@ export function report(
   }
   const states = new Map(last?.scheduled.passes.map((item) => [item.pass, item.state]))
   return {
+    ...(plan.work && last && plan.work.policy.trace !== 'off' && { work: lowerWork(plan.work, last) }),
     id: from.id,
     execution: from.execution,
     world: from.world,

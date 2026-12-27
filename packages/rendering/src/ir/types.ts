@@ -544,7 +544,31 @@ export type PlannedResource = Readonly<{
   copies: number
 }>
 
+export type ExecutionPolicy = Readonly<{
+  resolution: 'native'
+  trace: 'off' | 'counters' | 'detail'
+  limits?: Readonly<{ totalBytes: number; cacheBytes: number; workBytes: number }>
+}> &
+  (
+    | Readonly<{ mode: 'reference' | 'auto'; force?: never }>
+    | Readonly<{
+        mode: 'forced'
+        force: Readonly<{ work: Id; route: 'direct' | 'compute' | 'hardware' | 'tiles' }>
+      }>
+  )
+export type WorkOp = Readonly<{
+  key: Id
+  feature: Id
+  implementation: Id
+  pass: Id
+  output: Id
+  method: PlannedPass['method']
+  path: readonly (number | string)[]
+  needs: readonly Id[]
+}>
+export type WorkPlan = Readonly<{ hash: string; policy: ExecutionPolicy; ops: readonly WorkOp[] }>
 export type Plan = Readonly<{
+  work?: WorkPlan
   document: Document
   capabilities: Capabilities
   hash: string

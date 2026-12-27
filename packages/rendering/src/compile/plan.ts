@@ -8,6 +8,8 @@ import type {
   Buffer,
   Capabilities,
   Capability,
+  ExecutionPolicy,
+  WorkOp,
   Cycle,
   Document,
   Id,
@@ -57,7 +59,11 @@ const cacheSize = 32
 
 /** Turns a rendering document into the plan for one set of capabilities. The same document and
  * capabilities return the same plan. Throws an `EngineFault` that names what is wrong. */
-export function compilePlan(document: Document, capabilities: Capabilities): Plan {
+export function compilePlan(
+  document: Document,
+  capabilities: Capabilities,
+  execution?: ExecutionPolicy,
+): Plan {
   const checked = parseDocument(document)
   let device = keys.get(capabilities)
   if (device === undefined) {
@@ -71,25 +77,40 @@ export function compilePlan(document: Document, capabilities: Capabilities): Pla
     if (Object.isFrozen(capabilities)) keys.set(capabilities, device)
   }
   // The whole text is the key. A hash could give two documents the same plan.
-  const key = `${device}\n${documentKey(checked)}`
+  const sourceKey = `${device}\n${documentKey(checked)}`
+  const key = execution ? sourceKey + '\n' + canonical(execution) : sourceKey
   const known = plans.get(key)
   if (known) {
     plans.delete(key)
     plans.set(key, known)
     return known
   }
-  const plan = build(checked, freeze(structuredClone(capabilities)), hashText(key))
+  const plan = build(
+    checked,
+    freeze(structuredClone(capabilities)),
+    hashText(sourceKey),
+    execution && structuredClone(execution),
+  )
   plans.set(key, plan)
   if (plans.size > cacheSize) plans.delete(plans.keys().next().value!)
   return plan
 }
 /** Turns a document into a plan like `compilePlan` and returns a Result. */
-export const compilePlanResult = (document: Document, capabilities: Capabilities): Result<Plan> =>
-  attempt(() => compilePlan(document, capabilities), 'compile', 'render.compile')
+export const compilePlanResult = (
+  document: Document,
+  capabilities: Capabilities,
+  execution?: ExecutionPolicy,
+): Result<Plan> =>
+  attempt(() => compilePlan(document, capabilities, execution), 'compile', 'render.compile')
 
 type Program = Readonly<{ material: Material | null; closure: Closure }>
 
-function build(document: Document, capabilities: Capabilities, hash: string): Plan {
+function build(
+  document: Document,
+  capabilities: Capabilities,
+  hash: string,
+  execution?: ExecutionPolicy,
+): Plan {
   const notes: string[] = []
   const selection = select(document, capabilities)
   checkResources(selection, capabilities)
@@ -171,6 +192,55 @@ function build(document: Document, capabilities: Capabilities, hash: string): Pl
   checkTargets(nodes, selection)
   const live = findLive(nodes, accesses, resources)
   const methods = new Map(nodes.map((node) => [node, methodOf(node, capabilities)] as const))
+  const owners = new Map(selection.selected.map((s) => [s.feature, s.implementation]))
+  const outputs = (n: PassNode) => (n.writes.length ? n.writes.map((t) => t.resource.id) : [n.pass.id])
+  const operation = (n: PassNode, output: Id): WorkOp => {
+    const implementation = owners.get(n.feature) ?? n.feature
+    return {
+      key: JSON.stringify([n.feature, implementation, n.pass.id, output]),
+      feature: n.feature,
+      implementation,
+      pass: n.pass.id,
+      output,
+      method: methods.get(n)!,
+      path: n.path,
+      needs: [
+        ...new Set(
+          [...n.reads, ...n.sources, ...(n.depthRead ? [n.depthRead] : [])].map((r) => r.read.resource),
+        ),
+      ],
+    }
+  }
+  if (execution) {
+    if (
+      execution.resolution !== 'native' ||
+      !['reference', 'auto', 'forced'].includes(execution.mode) ||
+      !['off', 'detail', 'counters'].includes(execution.trace) ||
+      (execution.limits &&
+        ['totalBytes', 'workBytes', 'cacheBytes'].some((k) => {
+          const v = execution.limits![k as keyof typeof execution.limits]
+          return !Number.isSafeInteger(v) || v < 0
+        }))
+    )
+      fail('executionPolicy', ['execution'], 'Invalid execution policy')
+    const force = execution.force
+    if ((execution.mode === 'forced') !== !!force)
+      fail('executionPolicy', ['execution', 'force'], 'Supply exactly one target in forced mode')
+    if (force) {
+      const n = nodes.find((n) => outputs(n).some((o) => operation(n, o).key === force.work))
+      if (!n || !live.has(n)) fail('executionRoute', ['execution', 'force'], 'The target is not live')
+      if (n.pass.type === 'image' && force.route === 'compute' && fitsCompute(n, capabilities))
+        methods.set(n, 'compute')
+      else if (
+        n.pass.type === 'image' &&
+        force.route === 'direct' &&
+        !attachmentProblem(n, capabilities)
+      )
+        methods.set(n, 'fragment')
+      else if (n.pass.id !== 'geometry.virtual.classify' || !['hardware', 'tiles'].includes(force.route))
+        fail('executionRoute', ['execution', 'force'], 'Unsupported route for this operation')
+    }
+  }
   for (const node of nodes) checkLimits(node, methods.get(node)!, capabilities, notes)
   checkLevers(selection, nodes)
 
@@ -243,10 +313,14 @@ function build(document: Document, capabilities: Capabilities, hash: string): Pl
     closure(library, item.uses ?? [], [...path, 'uses'], `debug view ${item.id}`)
     return [item]
   })
+  const ops = execution ? order.flatMap((n) => outputs(n).map((o) => operation(n, o))) : []
   return freeze({
     document,
     capabilities,
     hash,
+    ...(execution && {
+      work: { hash: hashText(canonical([2, hash, execution, ops])), policy: execution, ops },
+    }),
     passes,
     resources: planned,
     cycles: [...cycles.values()].filter((cycle) => usedCycles.has(cycle.id)),

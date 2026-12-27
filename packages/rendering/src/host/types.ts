@@ -75,6 +75,7 @@ export type HostModule = Readonly<{
 }>
 
 export type RendererOptions = Readonly<{
+  execution?: import('../ir/types').ExecutionPolicy
   /** Opt in to device-wide deformation retention limits and completion tracking. */
   deformationRetention?: import('./deformation-retention').DeformationRetention
   device: Device
@@ -156,6 +157,7 @@ export interface RenderView {
   dispose(): void
 }
 export type ViewReport = Readonly<{
+  work?: import('./work').FrameWork
   id: string
   /** Counts view schedule candidates and successful submissions, never GPU completion. */
   execution: Readonly<{
