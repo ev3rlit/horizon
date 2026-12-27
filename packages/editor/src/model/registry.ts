@@ -68,9 +68,11 @@ export function definePanel({
       size: options.size ? [...options.size] : from.size,
       parts: steps,
     })
-    if (options.inputs || options.dependencies || !templates.some((source) => sameData(source, copy)))
+    const original = templates.find(({ id, version }) => id === copy.id && version === copy.version)
+    if (options.inputs || options.dependencies || !original || !sameData(original, copy))
       reject('panel.duplicate', [options.id], '다른 ID 또는 다음 판본을 지정하세요.')
-    return copy
+    // The original declaration owns the shared Foundation plan and its identity in the registry.
+    return original
   }
   if (from.adapter || from.presentation) return fromTemplate(from, options, steps)
   return compose(options, steps, from)

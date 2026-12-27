@@ -20,8 +20,10 @@ test('each shipped panel can be reconstructed solely from the project exports', 
     const { id, title, version, size } = from
     const rows = rowsOf(from).rows.map(({ item }) => item)
     const rebuilt = definePanel({ from, id, title, version, size, rows })
-    assert.deepEqual(rebuilt, from)
-    assert.deepEqual(panelView(rebuilt).form, panelView(from).form)
+    assert.equal(rebuilt, from)
+    assert.equal(panelView(rebuilt), panelView(from))
+    assert.throws(() => definePanel({ from, id, title: '변경', version, size, rows }))
+    assert.throws(() => definePanel({ from, id, title, version, size, rows: [] }))
     assert.equal(Object.isFrozen(from), true)
     for (const key of requiredSlots(from)) {
       assert.throws(
