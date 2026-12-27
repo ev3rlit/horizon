@@ -195,25 +195,31 @@ export const canopy = section(
     }
   },
 )
-export const interior = section('cabin', '캐빈 실내와 좌석', [...profile, 'sill'], single, (g, d) => {
-  const b = d.cowl + (d.cabEnd - d.cowl) * 0.54
-  const start = d.cowl + 268,
-    end = d.cabEnd - 36
-  for (const s of [-1, 1]) {
-    const x = s * (d.half * 0.465)
-    for (const z of [b - 126, d.cabEnd - 293]) {
-      g.pad('leather', [x, d.sill + 309, z - 160], [490, 158, 512], 57, 42)
-      g.pad('leather', [x, d.belt - 134, z], [492, 735, 166], 69, 43, [0.155, 0, 0])
-      g.pad('leather', [x, d.belt + 277, z + 62], [241, 197, 142], 51, 38, [0.122, 0, 0])
+export const interior = section(
+  'cabin',
+  '캐빈 실내와 좌석',
+  ['half', 'belt', 'cowl', 'cabEnd', 'sill'],
+  single,
+  (g, d) => {
+    const b = d.cowl + (d.cabEnd - d.cowl) * 0.54
+    const start = d.cowl + 268,
+      end = d.cabEnd - 36
+    for (const s of [-1, 1]) {
+      const x = s * (d.half * 0.465)
+      for (const z of [b - 126, d.cabEnd - 293]) {
+        g.pad('leather', [x, d.sill + 309, z - 160], [490, 158, 512], 57, 42)
+        g.pad('leather', [x, d.belt - 134, z], [492, 735, 166], 69, 43, [0.155, 0, 0])
+        g.pad('leather', [x, d.belt + 277, z + 62], [241, 197, 142], 51, 38, [0.122, 0, 0])
+      }
+      g.pad(
+        'leather',
+        [s * (d.half - 112), (d.belt + d.sill) / 2, (start + end) / 2],
+        [72, d.belt - d.sill - 15, end - start],
+        23,
+        12,
+      )
     }
-    g.pad(
-      'leather',
-      [s * (d.half - 112), (d.belt + d.sill) / 2, (start + end) / 2],
-      [72, d.belt - d.sill - 15, end - start],
-      23,
-      12,
-    )
-  }
-  g.pad('instrument', [0, d.belt - 116, d.cowl + 112], [2 * d.half - 169, 192, 485], 46, 25)
-})
+    g.pad('instrument', [0, d.belt - 116, d.cowl + 112], [2 * d.half - 169, 192, 485], 46, 25)
+  },
+)
 export const cabinParts = [windowFrame, canopy, interior]

@@ -2,7 +2,17 @@ import { createHash } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { modelWorld } from '../../../packages/rendering/src/host'
-import { bounds, defaults, edit, keys, parameters, presets, front, type Values } from './parameters'
+import {
+  bounds,
+  defaults,
+  edit,
+  keys,
+  parameters,
+  presets,
+  front,
+  type Values,
+  type Key,
+} from './parameters'
 import { truck } from './truck'
 import type { Pickup } from './assembly'
 
@@ -89,23 +99,57 @@ function check(p: Pickup) {
   assert.equal(modelWorld(p.artifact).instances.length, byName.size)
 }
 
+// A selectable section may include several finishes. Each wheel occurrence
+// also has its own placement inputs, independently of the mesh it shares.
+function bindings(p: Pickup) {
+  const groups = new Map<string, { hash: ReturnType<typeof createHash>; inputs: Key[] }>()
+  for (const i of p.artifact.instances) {
+    const { id, inputs } = p.parts.get(i.id)!
+    const key = id + (i.id.includes('Front') ? '/front' : i.id.includes('Rear') ? '/rear' : '')
+    const g = groups.get(key) ?? { hash: createHash('sha256'), inputs }
+    g.hash
+      .update(i.id)
+      .update(i.mesh.positions)
+      .update(i.mesh.normals)
+      .update(i.mesh.indices)
+      .update(JSON.stringify(i.matrix))
+    groups.set(key, g)
+  }
+  return Array.from(groups, ([id, g]) => ({ id, inputs: g.inputs, hash: g.hash.digest('hex') }))
+}
 test('each control deforms real geometry at both limits and resets exactly', (t) => {
   const session = truck()
   t.after(session.dispose)
   const first = session.evaluate(defaults)
   const original = shape(first)
+  const parts = bindings(first)
+  const wide = { ...defaults, tire: 880, archGap: 155 }
+  const corners = (flare: number) =>
+    bindings(session.evaluate({ ...wide, flare })).find((p) => p.id === 'corner')!.hash
+  assert.notEqual(corners(30), corners(115))
   for (const k of keys) {
     const { min, max } = bounds(k, defaults)
     const changed = new Set([original])
+    const affected = new Set<string>()
+    if (k === 'flare') affected.add('corner') // Only reached with a large arch.
     for (const n of [min, max]) {
       const p = edit(defaults, k, n)
       const displayed = session.evaluate(p)
       check(displayed)
+      for (const [i, result] of bindings(displayed).entries()) {
+        assert.equal(result.id, parts[i].id)
+        if (result.hash !== parts[i].hash) affected.add(result.id)
+      }
       changed.add(shape(displayed))
       assert.equal(displayed.dimensions[k], n)
       assert.ok([...displayed.parts.values()].some((part) => part.inputs.includes(k)))
     }
     assert.equal(changed.size, 3, k)
+    assert.deepEqual(
+      affected,
+      new Set(parts.filter((part) => part.inputs.includes(k)).map((part) => part.id)),
+      k,
+    )
     assert.equal(shape(session.evaluate(defaults)), original, k)
   }
 })

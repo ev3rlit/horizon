@@ -1,9 +1,9 @@
 import { sheetMesh } from '../../../packages/rendering/src/host'
 import { front, type Layout } from './parameters'
-import { flareWidth, type outer } from './panels'
+import { flareWidth, type Arch } from './panels'
 import { clamp, ease, mix, mm, type Press, type V } from './forming'
 
-type Body = Pick<Layout, (typeof outer)[number] | 'cowl' | 'cabEnd'>
+type Body = Pick<Layout, 'sill' | 'cowl' | 'cabEnd'>
 type Skin = (y: number, z: number, offset?: number) => V
 type Edge = readonly [gap: number, inset: number]
 
@@ -17,8 +17,8 @@ const hem: readonly Edge[] = [
   [6, 0.1],
   [10, 0],
 ]
-export function closures(g: Press, d: Body, skin: Skin, top: (z: number) => number) {
-  const arch = front + flareWidth(d)
+export function closures(g: Press, d: Body, skin: Skin, top: (z: number) => number, wheel?: Arch) {
+  const arch = wheel ? front + flareWidth(wheel) : front
   const first = Math.max(arch + 43, d.cowl + 148)
   const aPillar = Math.max(arch + 21, d.cowl + 82)
   const mid = d.cowl + (d.cabEnd - d.cowl) * 0.54,

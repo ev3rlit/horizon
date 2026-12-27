@@ -13,7 +13,7 @@ export function cornerSurface(d: Corner) {
   const x0 = d.half - 152
   return (u: number, y: number, offset = 0): V => {
     const a = clamp(u)
-    const x = skinWidth(d, y, rearSetback + gateDepth - cornerJoin, d.rail, d.rail - 85, 0, true)
+    const x = skinWidth(d, y, rearSetback + gateDepth - cornerJoin, d.rail, d.rail - 85, 0, true, d)
     const dz = d.rail - y
     const z =
       -24 + 13 * ease((dz - 22) / 28) - 12 * ease((dz - 104) / 34) - 12 * (1 - ease((y - d.sill) / 49))

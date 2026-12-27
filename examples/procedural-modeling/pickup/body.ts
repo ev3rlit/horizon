@@ -2,42 +2,33 @@ import { closures } from './closures'
 import { mask, lamps } from './face'
 import { liner } from './tail'
 import { cornerJoin, corners } from './corners'
-import { flareWidth, skinWidth } from './panels'
+import { flareWidth, skinWidth, type Arch } from './panels'
 import { pair, single, section } from './assembly'
 import { front, frontWallDepth, nose, type Layout } from './parameters'
 import { blend, clamp, ease, mix, pi, points, type Press, type V } from './forming'
 
-const skinKeys = [
-  'sill',
-  'belt',
-  'hood',
-  'half',
-  'cowl',
-  'cabEnd',
-  'radius',
-  'archGap',
-  'crown',
-  'shoulder',
-  'flare',
-] as const
-type Skin = Pick<Layout, (typeof skinKeys)[number]>
+const doorKeys = ['sill', 'belt', 'half', 'cowl', 'cabEnd', 'crown', 'shoulder'] as const
+const skinKeys = [...doorKeys, 'radius', 'archGap', 'flare'] as const
+type Door = Pick<Layout, (typeof doorKeys)[number]>
+type Skin = Door & Arch
+const noseTurn = (z: number) => 52 * (1 - ease((z - nose) / 223))
 const bell = (v: number) => Math.exp(-v * v)
 export const atBelt = (d: Pick<Skin, 'belt' | 'cowl' | 'cabEnd'>, z: number) =>
   d.belt + 38 * clamp((z - d.cowl) / (d.cabEnd - d.cowl))
-export function top(d: Skin, z: number) {
+export function top(d: Pick<Layout, 'cowl' | 'cabEnd' | 'hood' | 'belt'>, z: number) {
   const u = clamp((z - nose) / (d.cowl - nose))
   return z < d.cowl
     ? mix(d.hood - 23, d.belt, u * (1.55 - 0.55 * u)) - 25 * (1 - ease(u * 9))
     : atBelt(d, z)
 }
-function shoulder(d: Skin, z: number) {
+function shoulder(d: Door, z: number) {
   return d.belt + d.shoulder - 77 + 61 * ease((z - d.cowl + 850) / (d.cabEnd - d.cowl + 940))
 }
 // Evaluate door reveals and the rolled return of the wheel opening on the same skin.
 // The outer arch is a rounded rectangle whose plan width is independent of body lift.
-function flank(d: Skin, y: number, z: number, axle: number, upper: number, bed: boolean) {
-  const turn = bed ? 0 : 52 * (1 - ease((z - nose) / 223)) + 31 * ease((z - d.cabEnd + 73) / 73)
-  return skinWidth(d, y, z - axle, upper, shoulder(d, z), turn, bed)
+function flank(d: Door, y: number, z: number, axle: number, upper: number, bed: boolean, arch?: Arch) {
+  const turn = bed ? 0 : noseTurn(z) + 31 * ease((z - d.cabEnd + 73) / 73)
+  return skinWidth(d, y, z - axle, upper, shoulder(d, z), turn, bed, arch)
 }
 function wing(
   g: Press,
@@ -57,14 +48,14 @@ function wing(
     const scale = (Math.abs(x) ** 2.65 + y ** 2.65) ** (-1 / 2.65)
     const z = axle + (w + out) * x * scale
     const h = base + (2 * d.radius + d.archGap + 52 - base + out) * y * scale
-    return [flank(d, h, z, axle, cap(z), bed), h, z]
+    return [flank(d, h, z, axle, cap(z), bed, d), h, z]
   }
   const surface = (at: (u: number) => V, columns: number) => {
     g.sheet('body', columns, 30, (u, v) => {
       const [, h, z] = at(u),
         high = cap(z),
         y = mix(h, high, v)
-      return [flank(d, y, z, axle, high, bed), y, z]
+      return [flank(d, y, z, axle, high, bed, d), y, z]
     })
   }
   surface((u) => [0, base, mix(a, axle - w, u)], 16)
@@ -109,7 +100,7 @@ function wing(
     g.sheet('body', 5, 30, (u, v) => {
       const y = mix(base, cap(z), v)
       return [
-        mix(flank(d, y, z, axle, cap(z), bed), d.half - 141, u),
+        mix(flank(d, y, z, axle, cap(z), bed, d), d.half - 141, u),
         y,
         z + (z === a ? -1 : 1) * Math.sin(u * pi) * 5,
       ]
@@ -121,42 +112,45 @@ function wing(
   ]) {
     g.sheet('body', 22, 3, (u, v) => {
       const z = mix(lo, hi, u)
-      return [flank(d, base, z, axle, cap(z), bed) - 88 * v, base - 17 * Math.sin((v * pi) / 2), z]
+      return [flank(d, base, z, axle, cap(z), bed, d) - 88 * v, base - 17 * Math.sin((v * pi) / 2), z]
     })
   }
 }
-function doorTool(g: Press, d: Skin) {
+function doorTool(g: Press, d: Door, wheel?: Arch, cap = (z: number) => atBelt(d, z)) {
   const lower = (y: number, z: number, offset = 0): V => [
-    flank(d, y, z, front, top(d, z), false) + offset,
+    flank(d, y, z, front, cap(z), false, wheel) + offset,
     y,
     z,
   ]
-  return { ...closures(g, d, lower, (z) => top(d, z)), lower }
+  return { ...closures(g, d, lower, cap, wheel), lower }
 }
-export const cabFlanks = section('side', '앞 펜더와 도어 프레임', skinKeys, pair, (g, d) => {
-  wing(g, d, nose + 36, d.cabEnd, front, (z) => top(d, z), false)
-  const { first, last, aperture } = doorTool(g, d)
-  aperture()
-  const length = last - first + 159
-  g.pad('dark', [d.half - 8, d.sill - 44, (last + first) / 2], [163, 49, length], 21, 14)
-  g.pad('rubber', [d.half + 24, d.sill - 17, (last + first) / 2], [107, 9, length - 72], 4, 2)
-})
-const doors = ([1, 2] as const).map((i) =>
-  section(
-    i === 1 ? 'frontDoor' : 'rearDoor',
-    i === 1 ? '앞 도어와 핸들' : '뒤 도어와 핸들',
-    skinKeys,
-    pair,
-    (g, d) => {
-      const { press, mid, last, lower } = doorTool(g, d)
-      press(i)
-      const z = i === 1 ? mid - 167 : last - 149
-      const y = shoulder(d, z) - 68
-      g.pad('ink', lower(y, z, -2), [19, 55, 177], 9, 5)
-      g.pad('body', lower(y + 4, z + 2, 9), [30, 29, 175], 13, 9)
-    },
-  ),
+export const cabFlanks = section(
+  'side',
+  '앞 펜더와 도어 프레임',
+  [...skinKeys, 'hood'],
+  pair,
+  (g, d) => {
+    wing(g, d, nose + 36, d.cabEnd, front, (z) => top(d, z), false)
+    const { first, last, aperture } = doorTool(g, d, d, (z) => top(d, z))
+    aperture()
+    const length = last - first + 159
+    g.pad('dark', [d.half - 8, d.sill - 44, (last + first) / 2], [163, 49, length], 21, 14)
+    g.pad('rubber', [d.half + 24, d.sill - 17, (last + first) / 2], [107, 9, length - 72], 4, 2)
+  },
 )
+function door(g: Press, d: Door, i: 1 | 2, wheel?: Arch) {
+  const { press, mid, last, lower } = doorTool(g, d, wheel)
+  press(i)
+  const z = i === 1 ? mid - 167 : last - 149
+  const y = shoulder(d, z) - 68
+  g.pad('ink', lower(y, z, -2), [19, 55, 177], 9, 5)
+  g.pad('body', lower(y + 4, z + 2, 9), [30, 29, 175], 13, 9)
+}
+const doors = [
+  section('frontDoor', '앞 도어와 핸들', skinKeys, pair, (g, d) => door(g, d, 1, d)),
+  // The rear door lies outside the maximum front flare and ends ahead of the bed.
+  section('rearDoor', '뒤 도어와 핸들', doorKeys, pair, (g, d) => door(g, d, 2)),
+]
 export const quarter = section(
   'quarter',
   '적재함 외판과 뒤 펜더',
@@ -171,42 +165,48 @@ export const quarter = section(
     g.pad('body', [x - 77, d.rail - 40, a + 17], [117, 77, 39], 8, 4)
   },
 )
-export const bonnet = section('bonnet', '보닛과 파워 돔', skinKeys, single, (g, d) => {
-  const at = (u: number, v: number): V => {
-    const z = mix(nose + 36, d.cowl, v),
-      h = top(d, z)
-    const k = 2 * u - 1,
-      t = Math.abs(k)
-    const outer = flank(d, h, z, front, h, false)
-    const dome =
-      (d.crown + 14) *
-      (1 - ease((t - 0.46 - 0.115 * v) / 0.16)) *
-      (1 - ease((v - 0.84) / 0.16)) *
-      (0.4 + 0.6 * ease(v * 4))
-    const y = h + (1 - t * t) * (35 - 14 * v) + dome + 19 * bell((t - 0.79) / 0.09) * Math.sin(v * pi)
-    return [k * outer, y, z - (1 - t * t) * mix(35, 93, v)]
-  }
-  g.sheet('body', 64, 24, at)
-  for (const u of [0.091, 0.909])
+export const bonnet = section(
+  'bonnet',
+  '보닛과 파워 돔',
+  ['cowl', 'cabEnd', 'hood', 'half', 'belt', 'crown'],
+  single,
+  (g, d) => {
+    const at = (u: number, v: number): V => {
+      const z = mix(nose + 36, d.cowl, v),
+        h = top(d, z)
+      const k = 2 * u - 1,
+        t = Math.abs(k)
+      const outer = d.half - 63 - noseTurn(z)
+      const dome =
+        (d.crown + 14) *
+        (1 - ease((t - 0.46 - 0.115 * v) / 0.16)) *
+        (1 - ease((v - 0.84) / 0.16)) *
+        (0.4 + 0.6 * ease(v * 4))
+      const y = h + (1 - t * t) * (35 - 14 * v) + dome + 19 * bell((t - 0.79) / 0.09) * Math.sin(v * pi)
+      return [k * outer, y, z - (1 - t * t) * mix(35, 93, v)]
+    }
+    g.sheet('body', 64, 24, at)
+    for (const u of [0.091, 0.909])
+      g.tube(
+        'ink',
+        points(36, (v) => at(u, v)),
+        2.5,
+      )
+    g.sheet(
+      'body',
+      56,
+      6,
+      (u, v) => {
+        const [x, y, z] = at(u, 0)
+        return [x, y - 75 * v, z - 14 * Math.sin((v * pi) / 2)]
+      },
+      true,
+    )
     g.tube(
       'ink',
-      points(36, (v) => at(u, v)),
-      2.5,
+      points(52, (u) => at(u, 1)),
+      4,
     )
-  g.sheet(
-    'body',
-    56,
-    6,
-    (u, v) => {
-      const [x, y, z] = at(u, 0)
-      return [x, y - 75 * v, z - 14 * Math.sin((v * pi) / 2)]
-    },
-    true,
-  )
-  g.tube(
-    'ink',
-    points(52, (u) => at(u, 1)),
-    4,
-  )
-})
+  },
+)
 export const panels = [cabFlanks, ...doors, quarter, bonnet, mask, lamps, corners, liner]

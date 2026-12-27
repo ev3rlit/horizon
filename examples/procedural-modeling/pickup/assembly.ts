@@ -25,7 +25,7 @@ const upstream: Record<Exclude<Dim, Key>, readonly Key[]> = {
   wheelbase: ['hoodLength', 'cabLength', 'bedLength'],
   length: ['hoodLength', 'cabLength', 'bedLength'],
 }
-type Site = { id: string; at: V; side: number }
+type Site = { id: string; at: V; side: number; depends?: readonly Dim[] }
 type Sites = { depends: readonly Dim[]; place: (d: Layout) => Site[] }
 export const single: Sites = { depends: [], place: () => [{ id: '', at: [0, 0, 0], side: 1 }] }
 export const pair: Sites = {
@@ -39,6 +39,7 @@ export const axleSites: Sites = {
     d.axles.flatMap(({ station, track, radius }, i) =>
       [1, -1].map((side): Site => ({
         id: (i ? 'Rear' : 'Front') + (side === 1 ? 'R' : 'L'),
+        depends: i ? undefined : ['radius', 'track'],
         at: [side * track, radius, station],
         side,
       })),
@@ -109,13 +110,18 @@ export function assemble(sections: readonly Section[], initial: Values = default
       }
       for (const {
         id: site,
+        depends,
         at: [x, y, z],
         side,
       } of sites.place(dimensions)) {
+        // The rear pair follows wheelbase edits while the front pair stays on its fixed datum.
+        const binding = depends
+          ? { id, title: part.title, inputs: drivers([...uses, ...depends]) }
+          : part
         for (const [material, mesh] of layers) {
           const name = mesh.id + site
           if (parts.has(name)) throw Error('Duplicate part ' + name)
-          parts.set(name, part)
+          parts.set(name, binding)
           instances.push({
             id: name,
             part: name,

@@ -2,8 +2,9 @@ import { ease, mix } from './forming'
 import type { Layout } from './parameters'
 
 export const outer = ['sill', 'half', 'radius', 'archGap', 'crown', 'flare'] as const
-type Skin = Pick<Layout, (typeof outer)[number]>
-export function flareWidth(d: Skin) {
+type Skin = Pick<Layout, 'half' | 'sill' | 'crown'>
+export type Arch = Pick<Layout, 'radius' | 'archGap' | 'flare'>
+export function flareWidth(d: Arch) {
   return d.radius + d.archGap * 0.52 + 52
 }
 const bell = (v: number) => Math.exp(-v * v)
@@ -17,13 +18,16 @@ export function skinWidth(
   waist: number,
   corner: number,
   bed: boolean,
+  arch: Arch | undefined,
 ) {
   const h = y - d.sill
-  const dy = h / (d.radius * 2 + d.archGap + 52 - d.sill),
-    dz = station / flareWidth(d)
-  const distance = (Math.abs(dz) ** 2.65 + Math.abs(dy) ** 2.65) ** (1 / 2.65)
-  const muscle =
-    (d.flare + 9) * (1 - ease((distance - 0.97) / 0.53)) * (1 - ease((y - waist + 90) / 100))
+  let muscle = 0
+  if (arch) {
+    const dy = h / (arch.radius * 2 + arch.archGap + 52 - d.sill),
+      dz = station / flareWidth(arch)
+    const distance = (Math.abs(dz) ** 2.65 + Math.abs(dy) ** 2.65) ** (1 / 2.65)
+    muscle = (arch.flare + 9) * (1 - ease((distance - 0.97) / 0.53)) * (1 - ease((y - waist + 90) / 100))
+  }
   const relief =
     d.crown *
     (0.58 * bell((y - waist + 30) / 147) - 0.47 * bell((h - 129) / 76) + 0.21 * bell((h - 65) / 23))
