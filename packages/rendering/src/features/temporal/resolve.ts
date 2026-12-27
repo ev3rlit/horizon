@@ -45,9 +45,9 @@ export const temporalResolve = defineFeature({
       true,
       'Remembers features thinner than a pixel, which single frames miss, for one round of the jitter.',
     ),
-    thinGeometryOnly: parameter.boolean(
+    limitSkyOutliers: parameter.boolean(
       false,
-      'Keep subpixel detail only when an opaque surface is present in the surrounding 3×3 pixels. Avoids persisting sparse cloud samples as thin geometry. Requires thin.',
+      'Limit isolated bright and dark samples in empty sky at presentation. Disable to retain point light sources such as stars. Preserves temporal histories.',
     ),
     freshBackground: parameter.boolean(
       false,
@@ -76,7 +76,7 @@ export const temporalResolve = defineFeature({
     movingFrames,
     clip,
     thin,
-    thinGeometryOnly,
+    limitSkyOutliers,
     sharpness,
     detail,
     rejectDivergentHistory,
@@ -113,9 +113,9 @@ export const temporalResolve = defineFeature({
       meaning:
         'x 1 / distance, 1/m, y strength of the memory of a thin feature, and 2 more on the edge of something that passes, z and w mean and deviation over time of the luma around, compressed',
     }),
-    preparePass(rejectDivergentHistory, thin && thinGeometryOnly),
+    preparePass(rejectDivergentHistory),
     accumulatePass({ frames, movingFrames, clip, thin, rejectDivergentHistory }),
-    sharpen(sharpness, freshBackground, limitMovingHighlights),
+    sharpen(sharpness, freshBackground, limitMovingHighlights, limitSkyOutliers),
     lever('temporal.sharpness', {
       description: 'Contrast adaptive sharpening of the result.',
       controls: { kind: 'uniform', pass: 'temporal.sharpen', name: 'sharpness' },
@@ -169,12 +169,8 @@ const slotFillers = (detail: number) => [
   }),
 ]
 
-const preparePass = (rejectDivergentHistory: boolean, thinGeometryOnly: boolean) => {
-  // The nearest reversed depth is already the maximum of the surrounding nine taps.
-  // A thin silhouette needs the lock on both sides, even on the sky side of the edge.
-  const line = 'thin_at(texel, last, exposure_previous())'
-  const detail = thinGeometryOnly ? `select(0.0, ${line}, found.near > 0.0)` : line
-  return pass.image('temporal.prepare', {
+const preparePass = (rejectDivergentHistory: boolean) =>
+  pass.image('temporal.prepare', {
     description: 'Finds movement and thin features at render size.',
     reads: [
       read('scene.color', { as: 'color' }),
@@ -246,12 +242,11 @@ const preparePass = (rejectDivergentHistory: boolean, thinGeometryOnly: boolean)
           if (has_reactive) { changing = max(changing, textureLoad(reactive, other, 0).r); }
         }
         return Out(vec4f(found.motion, found.before, found.own),
-          vec4f(${detail}, changing, parting, edge));
+          vec4f(thin_at(texel, last, exposure_previous()), changing, parting, edge));
       }
     `,
     },
   })
-}
 
 const accumulatePass = (
   options: Readonly<{

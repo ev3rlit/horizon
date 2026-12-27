@@ -54,15 +54,15 @@ for (const compute of [true, false]) {
       const keys = (list: typeof selected) => list.map((p) => p.key)
       assert.deepEqual(keys(explicit), keys(usual))
       assert.deepEqual(keys(programs({ freshBackground: false })), keys(usual))
-      const geometry = programs({ thinGeometryOnly: true })
-      assert.deepEqual(keys(programs({ thinGeometryOnly: false })), keys(usual))
+      const sky = programs({ limitSkyOutliers: true })
+      assert.deepEqual(keys(programs({ limitSkyOutliers: false })), keys(usual))
+      assert.notEqual(sky[2].key, usual[2].key)
+      assert.deepEqual(keys(sky).slice(0, 2), keys(usual).slice(0, 2))
+      assert.deepEqual(idsOf(temporal({ limitSkyOutliers: true, sharpness: 0 })), idsOf(temporal()))
       assert.deepEqual(
-        keys(programs({ thin: false, thinGeometryOnly: true })),
-        keys(programs({ thin: false })),
+        programs({ limitSkyOutliers: true, freshBackground: true })[2].bindings,
+        fresh[2].bindings,
       )
-      assert.notEqual(geometry[0].key, usual[0].key)
-      assert.deepEqual(keys(geometry).slice(1), keys(usual).slice(1))
-      assert.deepEqual(geometry[0].bindings, usual[0].bindings)
       const limited = programs({ limitMovingHighlights: true })
       const all = programs({
         freshBackground: true,

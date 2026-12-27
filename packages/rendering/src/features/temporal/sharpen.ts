@@ -1,11 +1,20 @@
 import { f32, pass, read, wgsl, write } from '../../ir/build'
 import { movingHighlights } from './highlights'
+import { skyOutliers } from './sky'
 
 /** Writes `scene.resolved` from the mean of the frames. The history itself stays unsharpened, or
  * every frame would sharpen it again. It is RCAS of FSR 1: each pixel takes as much from its four
  * neighbours as the range of the display allows. */
-export const sharpen = (sharpness: number, freshBackground = false, limitMovingHighlights = false) =>
-  pass.image('temporal.sharpen', {
+export const sharpen = (
+  sharpness: number,
+  freshBackground = false,
+  limitMovingHighlights = false,
+  limitSkyOutliers = false,
+) => {
+  const finish = (value: string) =>
+    limitMovingHighlights ? `moving_highlights(texel, own, ${value})` : value
+  const unsharpened = `if (u.sharpness <= 0.0) { return Out(vec4f(${finish('own')}, 1.0)); }`
+  return pass.image('temporal.sharpen', {
     description: 'Sharpens the mean of the frames.',
     reads: [
       read('temporal.color', { as: 'mean' }),
@@ -19,7 +28,9 @@ export const sharpen = (sharpness: number, freshBackground = false, limitMovingH
       uses: [
         'temporal.color',
         'exposure.previous',
-        ...(freshBackground || limitMovingHighlights ? ['temporal.motion', 'temporal.jitter'] : []),
+        ...(freshBackground || limitMovingHighlights || limitSkyOutliers
+          ? ['temporal.motion', 'temporal.jitter']
+          : []),
       ],
       code: wgsl`
         ${limitMovingHighlights ? movingHighlights : ''}fn at(texel: vec2i, exposure: f32) -> vec3f {
@@ -74,8 +85,7 @@ export const sharpen = (sharpness: number, freshBackground = false, limitMovingH
               : ''
           }let known = textureLoad(mean, texel, 0);
           let own = known.rgb;
-          if (u.sharpness <= 0.0) { return Out(vec4f(${limitMovingHighlights ? 'moving_highlights(texel, own, own)' : 'own'}, 1.0)); }
-          let exposure = exposure_previous();
+          ${limitSkyOutliers ? '' : unsharpened + '\n          '}let exposure = exposure_previous();
           let e = temporal_compress(own, exposure);
           let b = at(texel + vec2i(0, -1), exposure);
           let d = at(texel + vec2i(-1, 0), exposure);
@@ -95,8 +105,9 @@ export const sharpen = (sharpness: number, freshBackground = false, limitMovingH
           let range = max(dot(high, luma), dot(e, luma)) - min(dot(low, luma), dot(e, luma));
           lobe *= 1.0 - 0.5 * saturate(abs(mean_ - dot(e, luma)) / max(range, 1e-5));
           let c = (lobe * (b + d + f + h) + e) / (4.0 * lobe + 1.0);
-          return Out(vec4f(${limitMovingHighlights ? 'moving_highlights(texel, own, temporal_expand(c, exposure))' : 'temporal_expand(c, exposure)'}, 1.0));
+          ${limitSkyOutliers ? skyOutliers + unsharpened + '\n          ' : ''}return Out(vec4f(${finish('temporal_expand(c, exposure)')}, 1.0));
         }
       `,
     },
   })
+}
