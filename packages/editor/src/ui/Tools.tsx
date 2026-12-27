@@ -170,10 +170,8 @@ export function AddTool({
                 aria-label={title + (versioned ? ' v' + version : '') + ' 추가'}
                 onClick={() => add(kind, tab, version)}
               >
-                <span>
-                  {title}
-                  {versioned ? ' · v' + version : ''}
-                </span>
+                <span>{title}</span>
+                {versioned && <small>v{version}</small>}
               </button>
             )
           })}

@@ -32,6 +32,11 @@ dialog:has(.tool-picker) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.tool-picker .row small {
+  flex: none;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
 .tool-picker > small {
   color: var(--muted);
 }

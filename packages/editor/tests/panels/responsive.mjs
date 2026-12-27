@@ -4,10 +4,11 @@ import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { run, ready, settle, stats, root } from '../launch.mjs'
 import { button, click, shot, tool } from '../actions.mjs'
-import { field, fill, select } from './steps.mjs'
+import { derivePanel, rowsOf } from '@everlight/editor/project'
+import { field, select } from './steps.mjs'
 import { showSheet } from './canvas-steps.mjs'
 import { sharing, mapFields } from './exchange-steps.mjs'
-import { openComposer, lab, reading, picker } from './composer-steps.mjs'
+import { importPanels, panelPicker, lab, reading } from './composer-steps.mjs'
 await run(async ({ open, dir, save }) => {
   const folder = join(dir, 'exercise')
   const command = (...args) =>
@@ -91,29 +92,50 @@ await run(async ({ open, dir, save }) => {
   assert.equal(await reading(tool(page, ids['vitals-2'])), 100)
   assert.equal((await stats(page)).playback.inputs, 1)
   await shot(page, dir, 'second-320')
-  const composer = await openComposer(page, lab.title)
-  await shot(page, dir, 'composer-start-320')
-  await click(composer, '현재 체력 선택')
-  await fill(composer, '표시 이름', '내구도')
+  const original = (await stats(page)).notes.definitions.find((p) => p.id === lab.id)
+  const row = rowsOf(original).rows.find(({ item }) => item.label === '현재 체력').item
+  const revision = derivePanel(
+    original,
+    { ...lab, title: lab.title + '에서 사용하는 대상의 체력 및 내구도 측정 결과', version: 2 },
+    { kind: 'replace', row: { ...row, label: '내구도' } },
+  )
+  await importPanels(page, [revision], {
+    'vitals@2 · 컴포넌트 Health': 'Hull',
+    'vitals@2 · 이벤트 hit': 'impact',
+  })
+  const picker = await panelPicker(page)
+  await picker.getByRole('searchbox').fill(lab.title)
+  await button(picker, lab.title + ' v1 추가').waitFor()
+  await button(picker, revision.title + ' v2 추가').waitFor()
   for (const width of [320, 375, 768, 960, 1200]) {
     await page.setViewportSize({ width, height: 780 })
     await inspect(
-      'edit-' + width,
-      '.panel-composer,.panel-composer > header,.composer-tools,.composer-properties,.control-actions,.panel-composer > footer',
+      'tools-' + width,
+      '.tool-picker, .tool-picker > div, .tool-picker .row, .tool-picker .open-in',
     )
-    const positions = await composer.evaluate((e) => {
-      const header = e.querySelector('.panel-composer > header')
-      return [
-        header.querySelector('.primary').getBoundingClientRect().bottom,
-        e.querySelector('.composer-body').getBoundingClientRect().top,
-      ]
-    })
-    reports.at(-1).headerGap = positions[1] - positions[0]
+    const versions = await picker.locator('button.row small').evaluateAll((items) =>
+      items.map((version) => {
+        const button = version.parentElement.getBoundingClientRect()
+        const box = version.getBoundingClientRect()
+        return box.width > 0 &&
+          box.right <= button.right &&
+          box.left >= button.left &&
+          version.scrollWidth <= version.clientWidth
+          ? version.textContent
+          : null
+      }),
+    )
+    assert.deepEqual(versions, ['v1', 'v2'])
+    const boxes = await picker
+      .locator('button.row')
+      .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()))
+    assert.equal(boxes.length, 2)
+    assert.equal(boxes[0].height, boxes[1].height)
+    assert.ok(boxes[0].bottom <= boxes[1].top || boxes[0].right <= boxes[1].left)
+    assert.ok(boxes[0].top === boxes[1].top || boxes[0].left === boxes[1].left)
   }
   await page.setViewportSize({ width: 375, height: 780 })
-  await click(composer, '패널 저장')
-  await button(picker(page), lab.title + ' v2 추가').waitFor()
-  await click(picker(page), '닫기')
+  await click(picker, '닫기')
   const m = await stats(page)
   assert.deepEqual(
     m.notes.definitions.map((d) => d.version),
@@ -121,10 +143,10 @@ await run(async ({ open, dir, save }) => {
   )
   assert.equal(m.revision, 0)
   await save('geometry', reports)
-  const issues = reports.filter((r) => r.values.some((v) => v.overflow > 1) || r.headerGap < 0)
+  const issues = reports.filter((r) => r.values.some((v) => v.overflow > 1))
   assert.deepEqual(issues, [])
   console.log(
-    'PASS compact sample project, GUI/CLI portable kit, independent damage, version edits, 320..1200',
+    'PASS compact sample project, GUI/CLI portable kit, independent damage, version picker, 320..1200',
     dir,
   )
 })
