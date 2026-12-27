@@ -15,6 +15,7 @@ import { surveyCount, scenes, type Survey } from './survey'
 import { floorFrames, floorModes, type FloorMode } from './approach'
 import { choice, compatible, coverage, timerPage, visits } from './cost-plan'
 import { shifts, length as shiftLength, type Shift } from './combined'
+import { skyFrames } from './sky'
 
 const [api, stage, only] = process.argv.slice(2).filter((v) => !v.startsWith('--'))
 if (
@@ -169,6 +170,58 @@ async function floorTiming(api: Api) {
   }
 }
 
+const skySources: Readonly<Record<string, string>> = {
+  sky: '3b3c003c295f4ba39deb0111e583acae745038a1',
+}
+async function stationary(api: Api) {
+  const input = digest(readFileSync('examples/rendering/graphics/recovery/sky.ts'))
+  const dir = join(folderOf(api), 'stationary')
+  if (existsSync(dir) && readdirSync(dir).some((v) => v.endsWith('.partial')))
+    throw Error('Inspect the interrupted sky acquisition')
+  const path = join(dir, stage + '.json')
+  const validation = skySources[stage]
+  const inspect = (
+    s: Parameters<typeof verify>[0] & {
+      driver: string
+      build: { revision: string }
+      data: { name: string; rows: unknown[]; released: { textures: number; buffers: number } }
+    },
+    name: string,
+  ) => {
+    verify(s, input)
+    if (
+      s.driver !== driver.name ||
+      s.build.revision !== skySources[name] ||
+      s.data.name !== name ||
+      s.data.rows.length !== skyFrames ||
+      s.data.released.textures ||
+      s.data.released.buffers
+    )
+      throw Error('Invalid sky acquisition')
+  }
+  const prior = Object.keys(skySources).slice(0, Object.keys(skySources).indexOf(stage))
+  if (prior.length > 2) throw Error('Two sky options at most')
+  for (const name of prior) inspect(JSON.parse(readFileSync(join(dir, name + '.json'), 'utf8')), name)
+  const run = existsSync(path)
+    ? JSON.parse(readFileSync(path, 'utf8'))
+    : await session({ api, height: 180, input, path, validation }, async (call, record) => {
+        await call('startSky', undefined, limits.scene)
+        const rows = []
+        for (let i = 0; i < skyFrames; i++) {
+          const sample = await call('sampleProbe', i)
+          if (!('rgb' in sample) || sample.seq !== i || !sample.rgb) throw Error('Incomplete sky frame')
+          const { captures, rgb, ...rest } = sample
+          const bytes = Buffer.from(rgb, 'base64')
+          if (bytes.length !== 320 * 180 * 4) throw Error('Invalid sky RGB')
+          const row = { ...rest, captures: compact(captures), rgb, digest: digest(bytes) }
+          record(row)
+          rows.push(row)
+        }
+        return { name: stage, rows, released: await call('endProbe') }
+      })
+  inspect(run, stage)
+  console.log(api, stage, run.data.rows.length, run.id)
+}
 async function ride(api: Api, shift: Shift) {
   const validation = '93222a41dfacaa93aa347fb995053612d5fe2f22'
   const input = digest(readFileSync('examples/rendering/graphics/recovery/combined.ts'))
@@ -282,6 +335,10 @@ async function sample(api: Api, mode: Survey | AirMode | PathMode) {
 try {
   await exclusive(async () => {
     if (!ready(api, route)) throw Error('Missing hardware qualification')
+    if (Object.hasOwn(skySources, stage)) {
+      if (only) throw Error('Run the full sky sequence')
+      return stationary(api)
+    }
     if (stage === 'combined') {
       if (only) throw Error('Run both directions')
       for (const shift of shifts) await ride(api, shift)
