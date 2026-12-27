@@ -38,6 +38,7 @@ export type ModelFrame = Readonly<{
   serial: number
   frame: number
   displayRevision: number
+  quality?: 'preview' | 'detail'
   evaluation: number
   revision: number
 }>
@@ -87,6 +88,8 @@ export type ModelPresentation = Readonly<{
   tick?: number
   /** Use an independent display revision for animated geometry within a single edit. */
   displayRevision?: number
+  /** Within one evaluated edit and tick, never replace an acknowledged detail frame with a preview. */
+  quality?: 'preview' | 'detail'
   /** Submit the view off screen. Resolve confirmed with its actual frame number after the backend acknowledges it. */
   submit: (
     model: EvaluatedModel,
@@ -168,6 +171,8 @@ export function openModelDocument(
     assets?: ModelAssets
     fileRevision?: string
     initialRequest?: number
+    /** Check host-owned assembly constraints on the initial model and each candidate before commit. */
+    validateCandidate?: (candidate: EvaluatedModel) => Result<void>
     /** Require every forward edit to match the bound operation on an approved snapshot. */
     calculation?: Calculation
   },
@@ -177,6 +182,8 @@ export function openModelDocument(
     const definitions = options.definitions ?? workshop
     const assets = options.assets && freeze(structuredClone(options.assets))
     let model = checked(openModelSource(source, definitions, 0, assets))
+    const validateCandidate = options.validateCandidate
+    if (validateCandidate) checked(validateCandidate(model))
     let latest = options.initialRequest ?? 0
     if (!Number.isSafeInteger(latest) || latest < 0) fail('revision', ['initialRequest'])
     let evaluation = latest
@@ -250,16 +257,28 @@ export function openModelDocument(
           if (!authorized) fail('deferred', ['cut'])
           next = calculate(calculation, authorized, base, requests)
         }
+        function accept(candidate: ModelChange) {
+          if (validateCandidate) checked(validateCandidate(candidate.model))
+          return candidate
+        }
         if ('undo' in batch) {
           if (!previous) fail('noUndo', [])
           // Undo restores the source, but cannot authorize an old input cut for a new request.
-          return {
+          return accept({
             model: checked(openModelSource(previous, definitions, batch.undo + 1, assets)),
             edits: [],
-          }
+          })
         }
-        return checked(
-          applyModelRequests(base, { scope, fileRevision: file?.revision }, batch, definitions, assets),
+        return accept(
+          checked(
+            applyModelRequests(
+              base,
+              { scope, fileRevision: file?.revision },
+              batch,
+              definitions,
+              assets,
+            ),
+          ),
         )
       })
       const job = checked(
@@ -349,7 +368,21 @@ export function openModelDocument(
           return checked(prepare({ undo: revision }).complete())
         })
       },
-      async present({ view, device, tick, displayRevision = model.plan.revision, submit }) {
+      async present({ view, device, tick, quality, displayRevision = model.plan.revision, submit }) {
+        const shown = display?.value.frame
+        if (
+          shown &&
+          shown.view === view &&
+          shown.device === device &&
+          shown.evaluation === evaluation &&
+          shown.tick === tick &&
+          ((quality === 'preview' && shown.quality === 'detail') ||
+            (quality &&
+              shown.quality &&
+              quality !== shown.quality &&
+              displayRevision === shown.displayRevision))
+        )
+          return err(issue('model.staleDisplay', { path: ['quality'] }))
         const base = model,
           request = latest,
           id = ++serial
@@ -400,6 +433,7 @@ export function openModelDocument(
                 serial: id,
                 frame,
                 displayRevision,
+                ...(quality && { quality }),
                 evaluation,
                 revision: base.plan.revision,
               })
