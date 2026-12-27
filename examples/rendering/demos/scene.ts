@@ -2,6 +2,7 @@ import { scanned } from './scanned'
 import { render, material, module, wgsl, type DocumentPart } from '@everlight/rendering'
 import * as f from '@everlight/rendering/features'
 import {
+  instancePublisher,
   sceneData,
   sceneHost,
   lookAt,
@@ -134,6 +135,7 @@ const identical = <T>(a: readonly T[], b: readonly T[]) =>
   a.length === b.length && a.every((item, i) => item === b[i])
 // The simulation owns new values. Preserve identity of unchanged uploads and probe inputs.
 export function publication() {
+  const publishRows = instancePublisher()
   let old: RenderWorld | undefined
   let graph: ReturnType<typeof compose>
   let key = ''
@@ -162,7 +164,9 @@ export function publication() {
       },
       ...(frame.lights ?? []),
     ])
-    const instances = stable(old?.instances ?? [], frame.instances)
+    const instances = frame.instanceGroups
+      ? publishRows(...frame.instanceGroups)
+      : publishRows(frame.instances)
     const surfaces = stable(old?.surfaces ?? [], frame.surfaces)
     const probes = stable(old?.probes ?? [], frame.probes ?? [])
     const meshes = [...shapes(), ...(frame.meshes ?? [])]

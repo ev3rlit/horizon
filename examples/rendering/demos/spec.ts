@@ -28,6 +28,7 @@ export type Frame = {
   target: Vec3
   fov?: number
   instances: Instance[]
+  instanceGroups?: readonly (readonly Instance[])[]
   surfaces: Surface[]
   meshes?: Mesh[]
   textures?: TextureData[]

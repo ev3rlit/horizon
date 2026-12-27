@@ -15,6 +15,7 @@ import type { Document, Id, Texture } from '../ir/types'
 import { cameraValues, type CameraFrame } from '../scene/camera'
 import type { Camera, RenderWorld } from '../scene/types'
 import { fault } from '../ir/fault'
+import { prepareDelta, usedSurfaces } from '../scene/changes'
 import { validateCamera, validateWorld } from '../scene/validate'
 import { packUniforms, viewLayout } from '../shader/layout'
 import { createFrameContext, type ContextSource, type ModuleStates, type ShadowFrame } from './context'
@@ -290,7 +291,7 @@ function checkMaterials(ready: ReadyPlan, world: RenderWorld) {
   }
   if (!ready.plan.passes.some(({ pass }) => pass.type === 'raster' && pass.materials)) return
   const known = new Set(ready.plan.document.materials.map((item) => item.id))
-  const used = new Set(world.instances.map((item) => item.surface))
+  const used = usedSurfaces(world.instances)
   world.surfaces.forEach(({ id, program }, i) => {
     if (used.has(id) && !known.has(program))
       throw fault(
@@ -562,9 +563,18 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       enter(next, entry)
     }
   }
-  async function update(change: Partial<Omit<ViewOptions, 'id'>>): Promise<void> {
+  async function update(change: import('./types').ViewChange): Promise<void> {
     assertOpen()
-    const { scale, retain, ...rest } = change
+    const { scale, retain, sceneUpdate, ...rest } = change
+    if (sceneUpdate) {
+      if (rest.world || pending || change.document)
+        throw fault(
+          'sceneConflict',
+          ['sceneUpdate'],
+          'Install the scene after any pending document change.',
+        )
+      Object.assign(rest, { world: prepareDelta(entry.world, sceneUpdate) })
+    }
     const wanted: Change = Object.fromEntries(
       Object.entries({ ...rest, scale, retain }).filter(([, value]) => value !== undefined),
     )

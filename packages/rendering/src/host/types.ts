@@ -131,6 +131,11 @@ export type RenderScene = Readonly<{
 }>
 export type FrameInput = Readonly<{ time: number; delta: number; cut?: boolean }>
 
+export type ViewChange = Partial<Omit<ViewOptions, 'id' | 'world'>> &
+  (
+    | { world?: RenderWorld; sceneUpdate?: never }
+    | { world?: never; sceneUpdate: import('../scene/changes').SceneUpdate }
+  )
 export interface RenderView {
   readonly id: string
   /** Starts at one and advances on renderer device replacement. */
@@ -139,7 +144,7 @@ export interface RenderView {
   /** Changes parts of the view. A new document is compiled first, and everything that came
    * with it takes effect in one frame; until then the old picture stays. Without a document
    * the change shows in the next frame. A world is shared by all views that show its id. */
-  update(change: Partial<Omit<ViewOptions, 'id'>>): Promise<void>
+  update(change: ViewChange): Promise<void>
   render(frame: FrameInput): void
   /** Reads what a resource holds after the last frame. Fails when another resource has reused
    * its storage since; see `ViewOptions.retain`. */

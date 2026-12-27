@@ -110,12 +110,15 @@ export const rain: Demo = {
   hint: 'A·D로 왼쪽과 오른쪽을 걸을 수 있습니다. 젖은 길에서는 이동이 느려집니다.',
   create() {
     const field = meadow()
+    const permanent = new Setpiece()
+    permanent.ridge(11)
+    permanent.box('lichen', 0, -0.65, 0, 32, 1.1, 28)
+    const fixed = Object.freeze(permanent.items)
     return ({ action, dt, keys }) => {
       field.run(dt, action, Number(keys.has('KeyD')) - Number(keys.has('KeyA')))
       const s = field.read()
       const land = new Setpiece()
-      land.ridge(11)
-      land.box('lichen', 0, -0.65, 0, 32, 1.1, 28)
+      land.items.push(...fixed)
       for (const [i, { x, z }] of tiles.entries()) {
         const cloud = s.fall && Math.abs(x - s.center) < 4
         const layer =
@@ -196,7 +199,11 @@ export const rain: Demo = {
           : '바람에 따라 풀과 깃발, 빗줄기가 함께 움직입니다.',
         0.66,
       )
-      return { ...frame, lux: s.fall ? 72000 : 96000 }
+      return {
+        ...frame,
+        instanceGroups: [fixed, land.items.slice(fixed.length)],
+        lux: s.fall ? 72000 : 96000,
+      }
     }
   },
 }

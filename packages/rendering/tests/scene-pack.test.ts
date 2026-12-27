@@ -547,3 +547,93 @@ test('a new cutout counts as a change of its casters', () => {
   assert.equal(at(3, leaf), 1)
   assert.equal(at(4, { ...leaf, alphaCutoff: 0.7 }), 1)
 })
+
+import { instancePublisher, instanceChanges, prepareDelta } from '../src/host'
+import { validateWorld as validateSnapshot } from '../src/scene/validate'
+
+test('a changed transform touches one row, settles once and never visits the frozen segment again', () => {
+  const publish = instancePublisher()
+  let reads = 0
+  const fixed = Object.freeze(
+    Array.from({ length: 9999 }, (_, i) => {
+      const instance = place(String(i), i)
+      return {
+        ...instance,
+        get position() {
+          reads++
+          return instance.position
+        },
+      }
+    }),
+  )
+  const pack = createScenePack(),
+    view = {},
+    writes = sink()
+  function step(x: number, frame: number) {
+    const instances = publish(fixed, [place('last', x)])
+    const world = validateSnapshot({ ...empty, revision: frame + 1, instances })
+    pack.sync(world, view, frame)
+    pack.flush(writes.out)
+    return {
+      instances,
+      writes: writes
+        .take()
+        .filter((w) => w.id === 'scene.instances')
+        .map((w) => [w.offset, w.bytes]),
+    }
+  }
+  step(0, 0)
+  reads = 0
+  const moved = step(4, 1)
+  assert.deepEqual(instanceChanges(moved.instances), { total: 10000, touched: 1, incremental: true })
+  assert.deepEqual(moved.writes, [[9999 * 192, 192]])
+  assert.deepEqual(step(4, 2).writes, [[9999 * 192, 192]])
+  assert.deepEqual(step(4, 3).writes, [])
+  assert.equal(reads, 0)
+  assert.throws(() =>
+    validateSnapshot({
+      ...empty,
+      instances: publish(fixed, [place('last', 0, { surface: 'missing' })]),
+    }),
+  )
+})
+
+test('a scene delta is bound to its immutable parent and preserves order on replacement', () => {
+  const base = { ...empty, instances: [place('i', 0), place('j', 1)] }
+  const version = (n: number) => ({
+    world: base.id,
+    base: n,
+    lineage: 'a',
+    snapshot: 's' + n,
+    publication: null,
+  })
+  const a = prepareDelta(empty, { kind: 'snapshot', world: base, version: version(1) })
+  const b = prepareDelta(a, {
+    kind: 'delta',
+    parent: version(1),
+    version: version(2),
+    rows: [{ table: 'instances', op: 'put', row: place('i', 2) }],
+  })
+  assert.equal(b.instances[0].position[0], 2)
+  assert.equal(a.instances[0].position[0], 0)
+  const c = prepareDelta(b, {
+    kind: 'delta',
+    parent: version(2),
+    version: version(3),
+    rows: [
+      { table: 'instances', op: 'remove', id: 'i' },
+      { table: 'instances', op: 'put', row: place('i', 3) },
+    ],
+  })
+  assert.deepEqual(
+    c.instances.map((i) => i.id),
+    ['j', 'i'],
+  )
+  const orphan = { kind: 'delta', parent: version(2), version: version(4), rows: [] } as const
+  assert.throws(() => prepareDelta(c, orphan))
+  const restored = prepareDelta(c, {
+    ...orphan,
+    fallback: { world: { ...base, revision: 4 }, version: version(4) },
+  })
+  assert.equal(restored.instances[0].position[0], 0)
+})

@@ -1,3 +1,4 @@
+import { instanceLayout } from '../scene/changes'
 import { hierarchyHost, sameHierarchy, type HierarchyState } from './virtual'
 import { deformationPlan, uploadDeformations, type DeformationHistory } from '../scene/deformation'
 import type { Id, Plan } from '../ir/types'
@@ -57,6 +58,7 @@ export function createSceneProbe() {
     id: string
     lights: number
     entries: (readonly object[])[]
+    layout?: object
     virtual: RenderWorld['virtualGeometry']
   }
   let previous: { shape: Shape; plan: Plan; values: ProbeValues } | undefined
@@ -72,6 +74,8 @@ export function createSceneProbe() {
       lights === shape.lights &&
       sameHierarchy(shape.virtual, world.virtualGeometry) &&
       keys.every((key, i) => {
+        if (key === 'instances' && shape.layout && shape.layout === instanceLayout(world.instances))
+          return true
         const entries = shape.entries[i]
         return entries.length === world[key].length && entries.every((item, j) => world[key][j] === item)
       })
@@ -87,6 +91,7 @@ export function createSceneProbe() {
                 id: world.id,
                 lights,
                 virtual: world.virtualGeometry,
+                layout: instanceLayout(world.instances),
                 entries: keys.map((key) => world[key].slice()),
               },
         }

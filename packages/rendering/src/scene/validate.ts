@@ -1,3 +1,4 @@
+import { validationRows, acceptRows } from './changes'
 import { attempt, type Result } from '../engine'
 import { fault } from '../ir/fault'
 import { cross, normalize } from './math'
@@ -203,7 +204,8 @@ export function validateWorld(world: RenderWorld): RenderWorld {
   const meshes = unique(world.meshes, 'meshes')
   const textures = unique(world.textures, 'textures')
   const surfaces = unique(world.surfaces, 'surfaces')
-  unique(world.instances, 'instances')
+  const touched = validationRows(world)
+  if (!touched) unique(world.instances, 'instances')
   unique(world.lights, 'lights')
   world.meshes.forEach((mesh, i) => once(mesh, () => checkMesh(mesh, ['meshes', i])))
   world.textures.forEach((texture, i) => once(texture, () => checkTexture(texture, ['textures', i])))
@@ -211,7 +213,7 @@ export function validateWorld(world: RenderWorld): RenderWorld {
     checkSurface(surface, textures, ['surfaces', i], !checked.has(surface))
     checked.add(surface)
   })
-  world.instances.forEach((instance, i) => {
+  const validateInstance = (instance: Instance, i: number) => {
     once(instance, () => checkInstance(instance, ['instances', i]))
     if (!meshes.has(instance.mesh))
       throw fault('unknownMesh', ['instances', i, 'mesh'], 'No mesh has this id.', { id: instance.mesh })
@@ -219,7 +221,10 @@ export function validateWorld(world: RenderWorld): RenderWorld {
       throw fault('unknownSurface', ['instances', i, 'surface'], 'No surface has this id.', {
         id: instance.surface,
       })
-  })
+  }
+  if (touched) for (const i of touched) validateInstance(world.instances[i], i)
+  else world.instances.forEach(validateInstance)
+  acceptRows(world)
   world.lights.forEach((light, i) => once(light, () => checkLight(light, ['lights', i])))
   unique(world.probes ?? [], 'probes')
   world.probes?.forEach((probe, i) => once(probe, () => checkProbe(probe, ['probes', i])))
