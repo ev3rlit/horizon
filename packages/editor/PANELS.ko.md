@@ -15,7 +15,7 @@
 
 ## 패널을 확장하는 순서
 
-[기본 패널 26종](tests/foundation-canvas.test.ts)과 프로젝트 파생판은 [같은 공개 API](src/project.ts)를 쓴다. AI는 `editorPanels`에서 원본을 골라 새 ID로 선언한다. 사용자는 **도구**에서 완성된 판본을 선택한다.
+AI는 [공개 API](src/project.ts)로 [새 일반 패널](../../docs/features/semantic-spatial-interface/v3/panel-example.mjs)을 작성하거나 `editorPanels`에서 [기본 패널 26종](tests/foundation-canvas.test.ts)을 파생할 수 있다. 전문 패널 24종은 영역 안의 동작과 표시를 내장 React 구현에 의존한다. [독립 제작 범위](../../docs/features/semantic-spatial-interface/v3/panel-inventory.ko.md)를 먼저 확인한다. 사용자는 **도구**에서 완성된 판본을 선택한다.
 
 1. `rowsOf(panel)`로 현재 행과 변경 출처를 읽는다. 전체 순서를 지정할 때는 `definePanel({ from, id, title, rows })`를 쓴다.
 2. 기존 변경 이력을 이어 가려면 `derivePanel(base, options, ...changes)`에 `add`·`replace`·`remove`를 순서대로 전달한다. 결과도 다시 파생할 수 있다.
