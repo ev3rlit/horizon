@@ -16,7 +16,8 @@ import type { Mask, DepthPoint } from './masks'
 import { motion, type TestMode } from './recovery/motion'
 import { air, type AirMode } from './recovery/air'
 import { survey, type Survey } from './recovery/survey'
-let probe: Awaited<ReturnType<typeof air | typeof survey>>
+import { turn, type PathMode } from './recovery/turn'
+let probe: Awaited<ReturnType<typeof air | typeof survey | typeof turn>>
 let exercise: Awaited<ReturnType<typeof motion>>
 let device: Hardware
 let clock: ReturnType<typeof meter>
@@ -110,6 +111,9 @@ const operations = {
     if (name === 'sky') return joint(device, true)
     if (name === 'cells') return cells(device, true)
     return checkVisibility()
+  },
+  async startTurn(mode: PathMode) {
+    probe = await turn(device, mode, clock)
   },
   async startSurvey(mode: Survey) {
     probe = await survey(device, mode, clock)
