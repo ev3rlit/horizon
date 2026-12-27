@@ -57,4 +57,4 @@ Declarative programming and functional composition guide every design decision. 
 | [미세 표면](micro-surface.ko.md) | 같은 부품을 따라가며 입자와 제조 흔적이 움직이는지 관찰한다. |
 | [사진적 출력](photographic-output.ko.md) | 노출·색상·톤매핑과 시간축 복원을 따로 비교한다. |
 
-[자동차 공동 검증](verification/rally-07.ko.md)에서 두 피처의 동일한 기준 화면, 재현 명령과 판정 조건을 관리한다. [이전 Graphics v1의 측정과 남은 항목](../v1/recovery.ko.md)은 기존 장부에 보존한다.
+[자동차 공동 검증](verification/rally-07.ko.md)에서 [Procedural Modeling v4](../../procedural-modeling/proposal-v4.ko.md)와 공유할 기준 화면, 재현 명령과 판정 조건을 관리한다. [이전 Graphics v1의 측정과 남은 항목](../v1/recovery.ko.md)은 기존 장부에 보존한다.
