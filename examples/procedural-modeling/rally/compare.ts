@@ -187,7 +187,9 @@ function indexLines(lines: Line[]): (point: Point, best: number) => number {
     return p[axis] < split ? d(p, a(p, best)) : a(p, d(p, best))
   }
 }
-function directed(from: Line[], to: Line[]) {
+type Sample = (x: number, y: number, distance: number) => void
+type ObserveMask = (axis: Axis, source: 'actual' | 'required', ...sample: Parameters<Sample>) => void
+function directed(from: Line[], to: Line[], observe?: Sample) {
   const nearest = indexLines(to)
   const values: number[] = []
   let max = -1,
@@ -203,6 +205,7 @@ function directed(from: Line[], to: Line[]) {
         worst = p
       }
       values.push(distance)
+      observe?.(p[0], p[1], distance)
       offset += 0.5
     }
     offset -= length
@@ -210,11 +213,16 @@ function directed(from: Line[], to: Line[]) {
   values.sort((a, b) => a - b)
   return { p95: values[Math.ceil(0.95 * values.length) - 1], max, worst, samples: values.length }
 }
-function compareMask(car: Car, key: Axis, save?: (key: Axis, svg: string) => void) {
+function compareMask(
+  car: Car,
+  key: Axis,
+  save?: (key: Axis, svg: string) => void,
+  observe?: ObserveMask,
+) {
   const target = reference(key),
     seen = outline(car, key)
-  const actual = directed(seen, target),
-    required = directed(target, seen)
+  const actual = directed(seen, target, observe?.bind(null, key, 'actual')),
+    required = directed(target, seen, observe?.bind(null, key, 'required'))
   const p95 = Math.max(actual.p95, required.p95),
     max = Math.max(actual.max, required.max)
   if (save) {
@@ -237,14 +245,14 @@ function compareMask(car: Car, key: Axis, save?: (key: Axis, svg: string) => voi
   }
   return { p95, max, actual, required, pass: p95 <= 2 && max <= 5 }
 }
-export function compareMasks(car: Car, save?: (key: Axis, svg: string) => void) {
+export function compareMasks(car: Car, save?: (key: Axis, svg: string) => void, observe?: ObserveMask) {
   if (car.state.flare || car.state.door || car.state.rightDoor)
     throw Error('Closed baseline body required')
   return {
-    side: compareMask(car, 'side', save),
-    plan: compareMask(car, 'plan', save),
-    front: compareMask(car, 'front', save),
-    rear: compareMask(car, 'rear', save),
+    side: compareMask(car, 'side', save, observe),
+    plan: compareMask(car, 'plan', save, observe),
+    front: compareMask(car, 'front', save, observe),
+    rear: compareMask(car, 'rear', save, observe),
   }
 }
 
