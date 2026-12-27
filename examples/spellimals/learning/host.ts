@@ -179,6 +179,7 @@ export function createHost({ serial = false, record, attempt, drop = 0 }: Option
       else if (event.tailReset) stats.tailResets++
       else stats.preparations++
       save(record, item)
+      if (stats.traceErrors) continue
       // Keep display data only. No command authority, policy vectors or result queue.
       const { seed, round, log, verdict, choice, action, party } = event
       latest.delete(slot)
@@ -271,7 +272,8 @@ export function createHost({ serial = false, record, attempt, drop = 0 }: Option
     }
     let request = 0
     try {
-      for (const row of records) {
+      // The replay sink may append to the same in-memory log.
+      for (const row of records.slice()) {
         const index = slots.indexOf(row.slot)
         const token = tokens[index]
         if (!isDeepStrictEqual(row.previous, token)) throw Error('missing confirmed input')
