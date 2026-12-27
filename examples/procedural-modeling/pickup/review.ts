@@ -1,5 +1,5 @@
 import { truck } from './truck'
-import { center, lens, shots, type Shot } from './studio'
+import { pivot, lens, shots, type Shot } from './studio'
 import { connect, studioView, type Api, type Connection } from './viewport'
 import {
   defaults,
@@ -18,7 +18,7 @@ canvas.style.display = 'block'
 let device: Connection, view: Awaited<ReturnType<typeof studioView>>
 const assembly = truck()
 const size = [innerWidth, innerHeight] as const
-const camera = (shot: Shot) => lens(shots[shot].eye, center, size[0] / size[1])
+const camera = (shot: Shot) => lens(shots[shot].eye, pivot(shot), size[0] / size[1])
 let body = assembly.evaluate(defaults),
   cam = camera('rear')
 let lost: string | undefined

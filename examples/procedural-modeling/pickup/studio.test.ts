@@ -7,7 +7,7 @@ import { decodeEnvironment } from '../rally/environment'
 import { photoRenderer } from '../rally/photography'
 import { defaults, layout } from './parameters'
 import { truck } from './truck'
-import { lens, shots, center, contact, ground, stage } from './studio'
+import { lens, shots, pivot, contact, ground, stage } from './studio'
 
 test('ground contacts follow the rear tyre, retaining the front pair', () => {
   const before = layout(defaults),
@@ -37,7 +37,7 @@ for (const compute of [true, false])
         id: 'talus',
         world: initial,
         document: set.document,
-        camera: lens(shots.rear.eye, center, 16 / 9),
+        camera: lens(shots.rear.eye, pivot('rear'), 16 / 9),
         size: [384, 216],
         jitter: true,
       })

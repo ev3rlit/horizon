@@ -1,17 +1,17 @@
 import { Quaternion, Vector3 } from 'three'
-import { center, lens, shots, type Shot } from './studio'
+import { pivot, lens, shots, type Shot } from './studio'
 import type { Size } from './viewport'
 
 // Coordinates are always relative to the user's pivot. Neither selection nor
 // geometry applies auto-fit when a new mesh arrives.
 export class Orbit {
-  private target = new Vector3(...center)
+  private target = new Vector3()
   private offset = new Vector3()
   constructor(shot: Shot = 'rear') {
     this.preset(shot)
   }
   preset(shot: Shot) {
-    this.target.set(...center)
+    this.target.set(...pivot(shot))
     this.offset.fromArray(shots[shot].eye).sub(this.target)
   }
   camera([width, height]: Size) {

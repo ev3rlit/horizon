@@ -54,15 +54,22 @@ export function ground(d: Layout) {
   }
 }
 export const shots = {
-  rear: { label: '후방 ¾', eye: [7.7, 3.72, 6.46] },
+  rear: { label: '후방 ¾', eye: [7.97, 3.7, 6.88] },
   front: { label: '전방 ¾', eye: [7.05, 3.22, -7.12] },
-  side: { label: '측면', eye: [10.65, 1.19, 0.145] },
+  side: { label: '측면', eye: [11, 1.19, 0.145] },
   head: { label: '전면', eye: [0, 1.42, -9.35] },
   tail: { label: '후면', eye: [0, 1.62, 9.65] },
-  box: { label: '적재함', eye: [4.87, 7.4, 8.33] },
+  box: { label: '적재함', eye: [5.42, 8.15, 9.42] },
 } as const
 export type Shot = keyof typeof shots
 export const center: V = [0, 0.94, 0.36]
+// Fixed, not driven by the current length. Even the longest combined edit
+// remains in frame and neither camera nor zoom reacts to a gesture.
+export function pivot(shot: Shot): V {
+  if (shot === 'rear') return [0, 0.85, 0.62]
+  if (shot === 'box') return [0, 0.77, 1.11]
+  return center
+}
 export function lens(eye: V, target: V, aspect: number): Camera {
   const c = camera('Bfront')
   const fov = 2 * Math.atan(Math.max(0.19, 0.364 / aspect))
