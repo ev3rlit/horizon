@@ -14,6 +14,8 @@ npm run demo:graphics
 
 ## 탐색과 장면 전환
 
+**[프로파일러로 시작](http://127.0.0.1:5198/rendering/demos/?profile=1)** · 오른쪽 위 맥박 아이콘 또는 `G`로 최근 120프레임을 확인한다. CPU·GPU 버튼은 패스별 시간의 기준을 바꾼다. 패널 안의 내려받기 버튼은 프레임별 JSON을 저장한다. [각 지표의 범위와 개선 전후 비교](profiling.ko.md)
+
 5198 포트에서 열린 [실시간 갤러리](http://127.0.0.1:5198/rendering/demos/)는 창 전체에 그린다. 오른쪽 위의 네 모서리 아이콘이나 `F`로 브라우저 전체 화면을 켜고 끈다. 장면을 바꿔도 전체 화면을 유지한다. 도구가 사라지면 마우스를 움직이거나 화면을 터치한다.
 
 - 아래쪽 사진과 화살표로 같은 분류의 장면을 전환한다. `[`와 `]`, Page Up과 Page Down도 같은 동작을 한다. 격자를 열면 풍경과 빛, 렌더링 비교, 엔진 기능 시험 순으로 20개 장면이 보인다.
@@ -89,7 +91,9 @@ Chrome 159.0.8154.113의 [WebGPU Metal](checks/webgpu/D01.json)과 [WebGL 2 ANGL
 | D19 | [654 / 23](trips/webgpu/D19.json) | [775 / 27](trips/webgl2/D19.json) | [물길 통과](trips/webgpu/D19-ford.jpg) |
 | D20 | [1,164 / 40](trips/webgpu/D20.json) | [1,560 / 53](trips/webgl2/D20.json) | [27번 창고](trips/webgpu/D20-seal.jpg) |
 
-### 720p 표시 간격
+### 프로파일러를 적용하기 전의 720p 표시 간격
+
+아래 표와 대기 정책은 이전 빌드의 기록이다. 현재 WebGPU는 제출별 완료 신호를 이용한다. [현재 720p 측정 결과](profiling.ko.md#720p-전후-측정)를 참고한다.
 
 [측정 코드](../../../../../examples/rendering/demos/focus.mjs)는 브라우저에서 30프레임을 건너뛰고 120개의 연속된 requestAnimationFrame 시간 간격을 기록한다. 아래 값은 95번째 백분위수이며 단위는 ms다. 값이 작을수록 긴 멈춤이 짧다. GPU 명령 시간이나 화면에 실제로 나타난 시각은 측정하지 않았다. 각 조합은 한 번씩 순서대로 실행했다. 같은 장치에서 다시 측정해도 편차가 있을 수 있다.
 
@@ -116,6 +120,8 @@ node docs/features/graphics/v1/demos/check.mjs
 [기록 재검사](check.mjs)는 저장한 40건의 장면 검사, 표시 간격, 전시실과 해질녘 PNG를 확인한다. 새 HUD의 화면과 조작 기록을 대조하고 D19·D20의 전후 입력 여덟 건을 새 시뮬레이션에서 재생한다. 아래 명령은 서버가 실행 중일 때 브라우저로 다시 측정한다. 결과는 `artifacts/demo-qa` 아래에 남는다. 정적 빌드는 `artifacts/demos`를 HTTP로 제공하고 `DEMO_BASE`에 해당 서버의 `/rendering/demos/`까지 지정할 수 있다.
 
 ```sh
+node examples/rendering/demos/verify-profile.mjs webgpu 540
+node examples/rendering/demos/verify-profile.mjs webgl2 540
 node examples/rendering/demos/verify-hud.mjs webgpu 540
 node examples/rendering/demos/verify-hud.mjs webgl2 540
 node examples/rendering/demos/verify.mjs webgpu '' 720

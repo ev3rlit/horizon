@@ -125,3 +125,48 @@ for (const [name, png] of [
 }
 assert.equal(a.data.equals(b.data), false)
 console.log({ visits, ticks, points, interactiveTicks, interactivePoints })
+
+// The HUD records completed intervals. Recompute the published rates independently.
+const intervals = json('profiling/intervals.json')
+const timings = json('profiling/samples.json')
+const images = json('profiling/pixels.json').results
+assert.equal(intervals.length, 24)
+assert.equal(images.length, 6)
+assert.equal(timings.length, 11)
+for (const { api, scene, rev, columns, rows } of timings) {
+  assert.equal(rows.length, 120)
+  assert.deepEqual(columns, ['frame', 'ms', 'cpu', 'wait', 'gpu', 'waves.start'])
+  for (const [i, [frame, ms, cpu, wait, gpu, wave]] of rows.entries()) {
+    assert.ok(!i || frame > rows[i - 1][0])
+    assert.ok(ms > 0 && cpu >= 0 && wait >= 0)
+    assert.ok(gpu === null || (Number.isFinite(gpu) && gpu >= 0))
+    if (scene === 'D08') assert.ok(Number.isFinite(wave) && wave >= 0)
+  }
+  const valid = rows.filter((r) => r[4] !== null).length
+  console.log(api, scene, rev, 'GPU samples', valid)
+}
+const document = readFileSync(url('profiling.ko.md'), 'utf8')
+for (const api of ['webgpu', 'webgl2']) {
+  for (const scene of ['D06', 'D08', 'D19']) {
+    const pair = images.find((r) => r.api === api && r.id === scene)
+    assert.deepEqual(pair.before.pose, pair.after.pose)
+    assert.equal(pair.before.plan, pair.after.plan)
+    assert.equal(pair.difference.pixelCount, 1280 * 720)
+    assert.equal(pair.difference.changed + pair.difference.alphaChanged, 0)
+    const results = ['90a309f8', '04d4bc77'].map((rev) => {
+      const runs = intervals.filter((r) => r.api === api && r.scene === scene && r.rev === rev)
+      assert.deepEqual(
+        runs.map((r) => r.trial),
+        [1, 2],
+      )
+      assert.ok(runs.every((r) => r.ms.length === 120 && r.ms.every((n) => n > 0)))
+      const ms = runs.flatMap((r) => r.ms)
+      const fps = 240000 / ms.reduce((total, n) => total + n, 0)
+      return [fps.toFixed(2), ms.toSorted((a, b) => a - b)[227].toFixed(2)]
+    })
+    const line = document
+      .split('\n')
+      .find((s) => s.startsWith('| ' + (api === 'webgpu' ? 'WebGPU' : 'WebGL 2') + ' | ' + scene))
+    for (const col of [0, 1]) assert.ok(line.includes(results.map((row) => row[col]).join(' → ')))
+  }
+}

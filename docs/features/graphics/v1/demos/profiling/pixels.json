@@ -1,0 +1,374 @@
+{
+  "builds": [
+    "baseline",
+    "hud1"
+  ],
+  "chrome": "159.0.8154.113",
+  "height": 720,
+  "hz": 60,
+  "keydownAfter": 12,
+  "keyupAfter": 28,
+  "results": [
+    {
+      "id": "D08",
+      "api": "webgpu",
+      "before": {
+        "tag": "baseline",
+        "url": "http://127.0.0.1:5199/baseline/rendering/demos/?api=webgpu&d=D08&h=720&shot=sunset",
+        "plan": "27cpc1sk71d25g3dadh21f",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            -0.28325044991446474,
+            1.67,
+            -5.690854755888935
+          ],
+          "target": [
+            -0.6623176158960575,
+            1.708831270661529,
+            -6.615408819258674
+          ],
+          "fov": 0.88
+        },
+        "meanLuma": 114.42329466513192,
+        "blackRatio": 0,
+        "opaqueRatio": 1,
+        "midRatio": 1
+      },
+      "after": {
+        "tag": "hud1",
+        "url": "http://127.0.0.1:5199/hud1/rendering/demos/?api=webgpu&d=D08&h=720&shot=sunset",
+        "plan": "27cpc1sk71d25g3dadh21f",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            -0.28325044991446474,
+            1.67,
+            -5.690854755888935
+          ],
+          "target": [
+            -0.6623176158960575,
+            1.708831270661529,
+            -6.615408819258674
+          ],
+          "fov": 0.88
+        },
+        "meanLuma": 114.42329466513192,
+        "blackRatio": 0,
+        "opaqueRatio": 1,
+        "midRatio": 1
+      },
+      "difference": {
+        "pixelCount": 921600,
+        "changed": 0,
+        "over1": 0,
+        "alphaChanged": 0,
+        "peak": 0,
+        "mae": 0,
+        "rmse": 0,
+        "identical": true
+      }
+    },
+    {
+      "id": "D19",
+      "api": "webgpu",
+      "before": {
+        "tag": "baseline",
+        "url": "http://127.0.0.1:5199/baseline/rendering/demos/?api=webgpu&d=D19&h=720",
+        "plan": "0jhposfg5pa0mhwhlkixkh",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            2.95,
+            19.204808527628582,
+            8.166666666666668
+          ],
+          "target": [
+            0,
+            16.974808527628582,
+            -5.493333333333333
+          ],
+          "fov": 0.83
+        },
+        "meanLuma": 103.9468681869559,
+        "blackRatio": 0,
+        "opaqueRatio": 1,
+        "midRatio": 1
+      },
+      "after": {
+        "tag": "hud1",
+        "url": "http://127.0.0.1:5199/hud1/rendering/demos/?api=webgpu&d=D19&h=720",
+        "plan": "0jhposfg5pa0mhwhlkixkh",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            2.95,
+            19.204808527628582,
+            8.166666666666668
+          ],
+          "target": [
+            0,
+            16.974808527628582,
+            -5.493333333333333
+          ],
+          "fov": 0.83
+        },
+        "meanLuma": 103.9468681869559,
+        "blackRatio": 0,
+        "opaqueRatio": 1,
+        "midRatio": 1
+      },
+      "difference": {
+        "pixelCount": 921600,
+        "changed": 0,
+        "over1": 0,
+        "alphaChanged": 0,
+        "peak": 0,
+        "mae": 0,
+        "rmse": 0,
+        "identical": true
+      }
+    },
+    {
+      "id": "D06",
+      "api": "webgpu",
+      "before": {
+        "tag": "baseline",
+        "url": "http://127.0.0.1:5199/baseline/rendering/demos/?api=webgpu&d=D06&h=720",
+        "plan": "1rmeandbnnl20hyw6mvyap",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            1.642970744236876,
+            1.82,
+            4.069116608277803
+          ],
+          "target": [
+            1.2743063401235142,
+            1.769430988816309,
+            3.140930564293278
+          ],
+          "fov": 0.866
+        },
+        "meanLuma": 87.04833986030125,
+        "blackRatio": 0.00017144097222222221,
+        "opaqueRatio": 1,
+        "midRatio": 0.9998285590277778
+      },
+      "after": {
+        "tag": "hud1",
+        "url": "http://127.0.0.1:5199/hud1/rendering/demos/?api=webgpu&d=D06&h=720",
+        "plan": "1rmeandbnnl20hyw6mvyap",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            1.642970744236876,
+            1.82,
+            4.069116608277803
+          ],
+          "target": [
+            1.2743063401235142,
+            1.769430988816309,
+            3.140930564293278
+          ],
+          "fov": 0.866
+        },
+        "meanLuma": 87.04833986030125,
+        "blackRatio": 0.00017144097222222221,
+        "opaqueRatio": 1,
+        "midRatio": 0.9998285590277778
+      },
+      "difference": {
+        "pixelCount": 921600,
+        "changed": 0,
+        "over1": 0,
+        "alphaChanged": 0,
+        "peak": 0,
+        "mae": 0,
+        "rmse": 0,
+        "identical": true
+      }
+    },
+    {
+      "id": "D08",
+      "api": "webgl2",
+      "before": {
+        "tag": "baseline",
+        "url": "http://127.0.0.1:5199/baseline/rendering/demos/?api=webgl2&d=D08&h=720&shot=sunset",
+        "plan": "286i735avno0riujt4evhe",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            -0.28325044991446474,
+            1.67,
+            -5.690854755888935
+          ],
+          "target": [
+            -0.6623176158960575,
+            1.708831270661529,
+            -6.615408819258674
+          ],
+          "fov": 0.88
+        },
+        "meanLuma": 114.42320606487283,
+        "blackRatio": 0,
+        "opaqueRatio": 1,
+        "midRatio": 1
+      },
+      "after": {
+        "tag": "hud1",
+        "url": "http://127.0.0.1:5199/hud1/rendering/demos/?api=webgl2&d=D08&h=720&shot=sunset",
+        "plan": "286i735avno0riujt4evhe",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            -0.28325044991446474,
+            1.67,
+            -5.690854755888935
+          ],
+          "target": [
+            -0.6623176158960575,
+            1.708831270661529,
+            -6.615408819258674
+          ],
+          "fov": 0.88
+        },
+        "meanLuma": 114.42320606487283,
+        "blackRatio": 0,
+        "opaqueRatio": 1,
+        "midRatio": 1
+      },
+      "difference": {
+        "pixelCount": 921600,
+        "changed": 0,
+        "over1": 0,
+        "alphaChanged": 0,
+        "peak": 0,
+        "mae": 0,
+        "rmse": 0,
+        "identical": true
+      }
+    },
+    {
+      "id": "D19",
+      "api": "webgl2",
+      "before": {
+        "tag": "baseline",
+        "url": "http://127.0.0.1:5199/baseline/rendering/demos/?api=webgl2&d=D19&h=720",
+        "plan": "0jkd1ufzcoo2cnfk6722su",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            2.95,
+            19.204808527628582,
+            8.166666666666668
+          ],
+          "target": [
+            0,
+            16.974808527628582,
+            -5.493333333333333
+          ],
+          "fov": 0.83
+        },
+        "meanLuma": 103.94667386881282,
+        "blackRatio": 0,
+        "opaqueRatio": 1,
+        "midRatio": 1
+      },
+      "after": {
+        "tag": "hud1",
+        "url": "http://127.0.0.1:5199/hud1/rendering/demos/?api=webgl2&d=D19&h=720",
+        "plan": "0jkd1ufzcoo2cnfk6722su",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            2.95,
+            19.204808527628582,
+            8.166666666666668
+          ],
+          "target": [
+            0,
+            16.974808527628582,
+            -5.493333333333333
+          ],
+          "fov": 0.83
+        },
+        "meanLuma": 103.94667386881282,
+        "blackRatio": 0,
+        "opaqueRatio": 1,
+        "midRatio": 1
+      },
+      "difference": {
+        "pixelCount": 921600,
+        "changed": 0,
+        "over1": 0,
+        "alphaChanged": 0,
+        "peak": 0,
+        "mae": 0,
+        "rmse": 0,
+        "identical": true
+      }
+    },
+    {
+      "id": "D06",
+      "api": "webgl2",
+      "before": {
+        "tag": "baseline",
+        "url": "http://127.0.0.1:5199/baseline/rendering/demos/?api=webgl2&d=D06&h=720",
+        "plan": "0zx29j1e2aa25qpyqag8k1",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            1.642970744236876,
+            1.82,
+            4.069116608277803
+          ],
+          "target": [
+            1.2743063401235142,
+            1.769430988816309,
+            3.140930564293278
+          ],
+          "fov": 0.866
+        },
+        "meanLuma": 87.04741880170621,
+        "blackRatio": 0.00017144097222222221,
+        "opaqueRatio": 1,
+        "midRatio": 0.9998285590277778
+      },
+      "after": {
+        "tag": "hud1",
+        "url": "http://127.0.0.1:5199/hud1/rendering/demos/?api=webgl2&d=D06&h=720",
+        "plan": "0zx29j1e2aa25qpyqag8k1",
+        "pose": {
+          "time": "0.450",
+          "eye": [
+            1.642970744236876,
+            1.82,
+            4.069116608277803
+          ],
+          "target": [
+            1.2743063401235142,
+            1.769430988816309,
+            3.140930564293278
+          ],
+          "fov": 0.866
+        },
+        "meanLuma": 87.04741880170621,
+        "blackRatio": 0.00017144097222222221,
+        "opaqueRatio": 1,
+        "midRatio": 0.9998285590277778
+      },
+      "difference": {
+        "pixelCount": 921600,
+        "changed": 0,
+        "over1": 0,
+        "alphaChanged": 0,
+        "peak": 0,
+        "mae": 0,
+        "rmse": 0,
+        "identical": true
+      }
+    }
+  ],
+  "errors": []
+}
