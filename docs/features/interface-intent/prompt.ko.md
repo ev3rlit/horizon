@@ -1,54 +1,81 @@
-# Interface & Intent 모드별 개발 프롬프트
+# Interface & Intent 통합 개발 프롬프트
 
-[단계별 개발 계획과 완료 시험](development.ko.md) · [제안서 보강본](proposal-v2.ko.md) · [검증 사례](verification.ko.md) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
+**[05 Ultra 완료 · 최종 검증 결과](integrated-05.ko.md)** · [재현 명령](integrated-05.ko.md#재현-명령) · [04 원자료와 중단 판정](integrated-05.ko.md#성능과-중단-판정). 아래 프롬프트는 검증을 다시 수행하거나 계약을 변경할 때 참고한다. 종료한 성능 측정 세트와 개선 시도 횟수는 유지한다.
+
+**[02 전체 설계 확정](#02-max-전체-설계-확정) → [03 통합 구현](#03-ultra-통합-구현) → [04 최적화와 개선](#04-persistent-최적화와-개선) → [05 최종 검증](#05-ultra-최종-검증)**
+
+[워크트리 통합 결과](integration.ko.md)와 기존 결정을 먼저 확인한다. 이미 정한 내용은 재사용한다. 미결 사항은 02 한 번에 확정하고, 전체 설계가 갖춰졌으면 곧바로 03 Ultra 요청 하나로 P4와 P5를 이어서 구현한다. [현재 진행 상황](progress.ko.md#통합-구현-재개)과 [페이즈별 시험](development.ko.md#어디서-시작할까)을 기준으로 삼는다. 전체 구현이 통과한 뒤 [04 Persistent](#04-persistent-최적화와-개선)와 [05 Ultra](#05-ultra-최종-검증)를 각각 한 번 진행한다.
+
+## 02 Max 전체 설계 확정
+
+```text
+Interface & Intent의 P0~P5 전체 02 Max를 진행하세요. 공통 지침과 통합 기록을 읽고, 기존 결정과 미결 사항을 구분하세요.
+P0·P1 회복과 구매, P2 원본별 정책 및 연결별 공개 설명, P3 편집·위임·복원 계약을 실제 코드와 시험에 대조하세요.
+두 연결의 요청·결과 형식, 동일 주문 식별과 권한 철회, 거절·미확인·늦은 결과에서 공유할 의미와 차이를 확정하세요.
+P4의 선택기와 탐색 중단, 분기 격리와 적용 전 재검사, P5의 공간 좌표·표시와 입력, 위젯 교체·권한·저장 경계를 함께 설계하세요.
+각 미결 판단은 같은 반례에서 대안 둘 이상을 비교하세요. 선행 피처와 후속 Semantic & Spatial Interface의 책임도 정하세요.
+development.ko.md의 모든 시험 ID에 소유자·입력·전제·허용 효과·거절·복구·기대값·검증 방법을 연결하세요.
+결정과 의존 순서, 모든 ID의 인수표와 미결 사항을 기록하세요. 전체 구현을 막는 미결 계약이나 빠진 기대값이 0건이어야 완료입니다.
+제품 구현과 성능 실험은 하지 마세요. 완료되면 아래의 단일 03 요청으로 인계하세요.
+```
 
 ## 03 Ultra 통합 구현
 
-**P0~P5 전체 설계가 준비되면 아래 한 블록으로 구현하거나 재개한다.** 설계가 남았다면 [피처 전체 작업](#피처-전체-작업)의 02에서 미결 사항을 함께 정한다.
-
 ```text
-docs/features/interface-intent/prompt.ko.md의 공통 지침과 development.ko.md에 따라 P0~P5 전체를 03 Ultra로 구현해 주세요.
-기존 설계와 진행 기록을 현재 코드·시험에 대조하고 첫 미완료 항목부터 모든 행의 03 요구를 한 번에 수행하세요.
-회복과 구매의 기존 분석·설계를 재사용하세요. P0·P1의 관측·행동·위임·판정 13건을 검증하고 P2 HUD·CLI·MCP, P3 공동 편집과 승인, P4 계획 비교와 격리, P5 공간 표시와 사용자 확장까지 연결하세요.
-각 페이즈의 구현 시험과 회귀를 통과하면 같은 요청에서 다음 구현으로 이어 가세요. 막힌 항목과 독립된 일은 계속하세요.
-전체 경로를 통합하고 실행 명령, 시험별 결과와 미실행 사유, 04에서 재생할 입력을 남기세요.
+기존 feat/interface-intent 워크트리에서 docs/features/interface-intent/prompt.ko.md의 공통 지침과 development.ko.md에 따라 P0~P5 전체를 03 Ultra 한 번으로 구현·통합해 주세요.
+전체 설계와 시험별 기대값이 확정되었는지 먼저 확인하세요. integration.ko.md의 두 연결과 progress.ko.md의 P0~P3 결과를 현재 코드와 시험에 대조하고 첫 미완료 항목부터 이어 가세요. 회복·구매 13개 조건, HUD·CLI·로컬 MCP의 공개 범위와 주문 인계, 공동 편집·위임·예산·복구를 유지하세요.
+P4의 계획 선택·격리·원본 재검사를 구현하고 P4-A~D와 회귀가 통과하면 곧바로 P5의 공간 표시·대체 알림·공개 위젯·비교 패널 복원을 구현하고 P5-A~D를 검증하세요. 페이즈 사이에 모드를 바꾸거나 다음 요청을 기다리지 마세요.
+각 페이즈에서 실패한 시험은 해당 구현에서 수정하고 독립 작업은 계속하세요. 작업 단위마다 커밋하세요.
+P0~P5의 29개 조건과 실제 통합 경로, 두 예제, 기존 회귀를 검증하고 시험별 근거와 미실행 사유를 남기세요. 04에서 재현할 입력·빌드·계측 명령과 패널 이동·정렬·마커의 작업 횟수를 기록하세요.
 ```
 
-## 피처 전체 작업
+## 04 Persistent 최적화와 개선
 
-[개발 모드 기준](../../../rules/development-mode/README.md)에 따라 같은 모드의 요구를 모든 행에서 모아 수행한다. 개별 블록의 범위 제한과 종료·인계 지시는 해당 블록만 요청할 때 적용한다.
+```text
+기존 워크트리에서 docs/features/interface-intent/prompt.ko.md의 공통 지침과 Persistent 공통 규칙, development.ko.md의 측정표에 따라 P0~P5 통합본을 최적화하고 개선해 주세요.
+완료한 회복·구매와 P2의 원자료·상한·회귀를 확인하고 P3 패널 이동, P4 후보 정렬, P5 마커 갱신까지 같은 요청에서 처리하세요. 기준 측정과 개선 사이에 별도 인계를 기다리지 마세요.
+기준이 없는 입력만 제품 변경 없이 입력별 한 세트씩 측정하세요. 독립 실행 5회, 매회 예열 10회와 본측정 100회로 K와 p95를 검산하고 입력별 최대 p95를 U로 고정하세요. 기존 기준과 누적 한도는 유지하세요. 오류·누락·동작 차이가 있으면 미완료로 중단하세요.
+모든 입력에서 K=0, p95 중앙값 ≤ U이고 기능과 품질이 유지되면 즉시 완료하세요. 이미 충족했다면 변경안 0개로 끝내세요. 미달한 항목만 한 번에 한 원인씩 바꾸고 변경안마다 동일 조건으로 최대 한 세트를 비교하세요.
+매번 완료 여부를 먼저 판정하세요. 미달 상태에서 변경안 3개를 검증했거나 2개 연속으로 최저 K를 1건 이상 줄이지 못하면 미완료로 중단하세요. 실패·누락·상한 초과도 횟수에 포함하세요. 비공개 정보 노출·중복 소비·외부 효과 유출은 즉시 미완료로 중단하세요.
+마지막 결과와 유효한 최저 K, 시도와 연속 미달 횟수, 원자료·재개 명령을 기록하고 작업 단위마다 커밋하세요.
+```
 
-| 모드 | P0~P5 전체에 사용할 요청 |
-| --- | --- |
-| 01 Ultra | `docs/features/interface-intent/prompt.ko.md의 전체 01을 수행해 주세요. 기존 근거를 재사용하고 현행 동작과 반례, 남은 설계 쟁점을 정리하세요.` |
-| 02 Max | `docs/features/interface-intent/prompt.ko.md의 전체 02를 수행해 주세요. 모든 페이즈의 계약과 의존성, 시험별 기대값을 한 번에 확정하고 통합 구현에 필요한 결정을 남기세요.` |
-| 03 Ultra | [통합 구현 또는 재개](#03-ultra-통합-구현) |
-| 04 Persistent | `docs/features/interface-intent/prompt.ko.md의 전체 04를 수행해 주세요. 통합본에서 각 행의 04A로 기준을 측정한 뒤 유효한 기준에서 미달한 항목만 04B로 개선하세요. 각 실험의 완료·중단 조건과 누적 한도를 지키고 원자료와 미달 항목을 남기세요.` |
-| 05 Ultra | `docs/features/interface-intent/prompt.ko.md의 전체 05를 수행해 주세요. B01~B14의 근거와 두 예제의 회귀 결과를 독립적으로 재현하고 측정 근거와 함께 최종 판정하세요.` |
+## 05 Ultra 최종 검증
 
-## 개별 시험과 제한 실행
+```text
+기존 워크트리에서 docs/features/interface-intent/prompt.ko.md의 공통 지침과 development.ko.md의 검증과 인계에 따라 P0~P5 전체를 05 Ultra로 독립 검증해 주세요.
+최종 통합본에서 29개 조건과 두 예제, 기존 회귀를 실행하세요. 공개 관측·주문 인계, 승인과 실제 지출, 복원 뒤 중복 여부, 분기 격리와 원본 재검사, 화면·월드·사용자 패널의 입력과 접근성을 외부에서 관측한 값으로 대조하세요.
+04의 원자료에서 입력별 K·p95·U와 개선 횟수, 완료·중단 판정을 독립적으로 재계산하세요. B01~B14별 입력·명령·기대값·실측값·증거와 남은 항목을 기록하세요.
+필수 시험이 빠지거나 불일치하면 원인과 재개 지점을 명시하세요. 수정한 범위와 영향받은 시험을 다시 확인하고 모두 통과할 때만 피처를 완료하세요. 작업 단위마다 커밋하세요.
+```
 
-| 기능 범위 | 분석 · Ultra | 결정 · Max | 구현 · Ultra | 기준 측정 · Persistent | 개선 · Persistent | 교차 검증 · Ultra |
-| --- | --- | --- | --- | --- | --- | --- |
-| [첫 구현](#첫-구현) | [01](#첫-구현-01-ultra) | [02](#첫-구현-02-max) | [03](#첫-구현-03-ultra) | [04A](#첫-구현-04a-persistent) | [04B](#첫-구현-04b-persistent) | [05](#첫-구현-05-ultra) |
-| [P2](#p2) | [01](#p2-01-ultra) | [02](#p2-02-max) | [03](#p2-03-ultra) | [04A](#p2-04a-persistent) | [04B](#p2-04b-persistent) | [05](#p2-05-ultra) |
-| [P3](#p3) | [01](#p3-01-ultra) | [02](#p3-02-max) | [03](#p3-03-ultra) | [04A](#p3-04a-persistent) | [04B](#p3-04b-persistent) | [05](#p3-05-ultra) |
-| [P4](#p4) | [01](#p4-01-ultra) | [02](#p4-02-max) | [03](#p4-03-ultra) | [04A](#p4-04a-persistent) | [04B](#p4-04b-persistent) | [05](#p4-05-ultra) |
-| [P5](#p5) | [01](#p5-01-ultra) | [02](#p5-02-max) | [03](#p5-03-ultra) | [04A](#p5-04a-persistent) | [04B](#p5-04b-persistent) | [05](#p5-05-ultra) |
+## 01 Ultra 전체 분석
+
+```text
+새로 분석할 근거가 생긴 경우 전체 관점에서 기존 분석을 갱신하세요. 구현과 제안, 확인한 사실과 미지원 경계를 나누세요.
+각 미결 판단과 최초 차이에 원자료, 최소 입력, 현행 출력과 재현 절차를 연결하면 완료입니다. 전체 02에 함께 넘기세요.
+```
 
 ## 공통 지침
 
 1. [AGENTS.md](../../../AGENTS.md), [헌법 전문](../../../rules/constitution/README.md), [결정 이력](../../records/history.ko.md), [작업 규칙](../../../rules/README.md)을 읽는다. `git rev-parse HEAD`와 `git status --short --untracked-files=all`로 현재 사본을 확인한다. 기존 변경과 원문을 보존하고 공유 파일은 편집 전에 다시 읽는다. [Git 규칙](../../../rules/git/README.md)을 따른다.
 2. [엔진 사용법 찾기](../../../rules/engine-usage/README.md)에 따라 가이드, API 목록과 실제 예를 조회하고 관련 소스와 시험을 확인한다. [보강본](proposal-v2.ko.md)의 JSON은 설계 예시다. 현재 공개 경로와 구현할 기능을 구분한다. 기존 시나리오 Intent v1, Network v1과 직접 호출의 의미를 유지한다.
-3. 요청 범위에 포함된 모든 회차의 계획 본문과 시험 ID 전체에 [모드별 완료 조건](development.ko.md#모드별-완료-조건)을 적용한다. 01은 재현과 차이, 02는 대안과 계약을 문서에 남긴다. 03에서 제품·예제·자동 시험을 구현한다. 독립 작업마다 수정 파일을 나누고 공유 타입·공개 진입점·통합 검증은 한 담당자가 맡는다. 엔진 코드는 `packages/`, 실행 예제는 `examples/`에 둔다.
+3. [모드별 완료 조건](development.ko.md#모드별-완료-조건)은 피처 전체에 적용한다. 01 Ultra 분석과 02 Max 설계는 구현 전에 전체 범위에서 한 번 다룬다. 03을 재개할 때는 기존 근거와 실제 코드를 대조하고 남은 구현을 잇는다. 독립 작업마다 수정 파일을 나누고 공유 타입·공개 진입점·통합 검증은 한 담당자가 맡는다. 엔진 코드는 `packages/`, 실행 예제는 `examples/`에 둔다.
 4. 상태와 시계는 원래 소유자에게 둔다. 기존 선언·조건식·실행 계획과 공개 경계를 재사용한다. 새 기본 연산이 필요하면 기존 합성의 반례와 헌법 5.1·15.1절 검토를 남긴다. 실제 외부 지급 없이 격리된 입력을 사용한다.
-5. [검증과 인계](development.ko.md#검증과-인계)에 따라 `docs/features/interface-intent/progress.ko.md`에 한국어로 이어 쓴다. 파일이 없으면 이전 결과를 확인하고 만든다. 명령, 입력, 환경, 기대값·실제값, 최초 불일치, 증거 위치, 미실행과 같은 모드에서 재개할 항목를 남긴다. 05는 결과를 독립적으로 확인한다. 기존 시험이나 문서 모형만 통과한 상태를 제품 통과로 보고하지 않는다.
+5. [검증과 인계](development.ko.md#검증과-인계)에 따라 `docs/features/interface-intent/progress.ko.md`에 한국어로 이어 쓴다. 명령, 입력, 환경, 기대값·실제값, 최초 불일치, 증거 위치, 미실행 항목과 같은 모드에서 재개할 지점을 남긴다. 05는 결과를 독립적으로 확인한다. 기존 시험이나 문서 모형만 통과한 상태를 제품 통과로 보고하지 않는다.
 
 ## Persistent 공통 규칙
 
-[계획의 측정표와 종료 조건](development.ko.md#persistent-완료와-중단)을 해당 블록과 함께 적용한다. 한 세트는 입력별 독립 실행 5회다. 매회 초기화한 표본을 예열 10회, 본측정 100회 실행한다. 본측정 시간 중 95번째로 작은 값이 그 실행의 p95다. 다섯 p95의 중앙값과 최소·최대·범위를 남기고 입력별 기준 최댓값을 U로 고정한다. K는 허용 횟수를 초과한 작업의 본측정 합계다. 주체·표본 사이에서 초과와 미달을 상쇄하지 않는다.
+[계획의 측정표와 종료 조건](development.ko.md#persistent-완료와-중단)을 04 요청 전체에 적용한다. 04A와 04B는 한 요청 안의 측정과 개선을 뜻한다. 한 세트는 입력별 독립 실행 5회다. 매회 초기화한 표본을 예열 10회, 본측정 100회 실행한다. 본측정 시간 중 95번째로 작은 값이 그 실행의 p95다. 다섯 p95의 중앙값과 최소·최대·범위를 남기고 입력별 기준 최댓값을 U로 고정한다. K는 허용 횟수를 초과한 작업의 본측정 합계다. 주체·표본 사이에서 초과와 미달을 상쇄하지 않는다.
 
 04A는 제품을 변경하지 않는다. 04B는 한 번에 원인 하나만 바꾸고 매 변경안에서 완료 여부부터 판단한다. 기능과 상한을 지킨 결과 중 K가 가장 작은 안을 기준으로 삼는다. 실패한 변경안도 시도와 연속 미달에 포함한다. 비공개 정보 노출·중복 소비·외부 효과 유출 시 즉시 미완료로 중단한다. 중단되면 마지막 검증 결과와 조건을 지키며 K가 가장 낮았던 결과, 우선 해결할 미달 조건, 시도·연속 미달 횟수, 재개 자료와 명령을 남긴다. 재개 시 같은 실험의 한도를 초기화하지 않는다.
+
+## 이전 페이즈별 요청 기록
+
+<details>
+<summary>이전 계획의 프롬프트 30개와 시험별 참고 자료</summary>
+
+이전 기록의 링크와 재현 조건을 보존한 자료다. 아래의 페이즈별 종료·인계 지시는 통합 작업에 적용하지 않는다. 사용자가 특정 범위만 지정했을 때 그 범위의 세부 시험을 참고한다. 현재 실행 순서는 [03 통합 구현](#03-ultra-통합-구현) → [04 최적화와 개선](#04-persistent-최적화와-개선) → [05 최종 검증](#05-ultra-최종-검증)이다.
 
 ## 첫 구현
 
@@ -80,11 +107,13 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 첫 구현 03 Ul
 변경 전에 두 예제의 직접 호출을 재현할 빌드·입력·결과를 보존하세요. 변경 후에는 기능을 끈 직접 호출, 소유자 판정, 복제본 확인을 구분해 재현할 방법을 남기세요.
 공통 선언·판정과 통합, 정찰병 회복, 상점 명령·위임, HUD·구조화 조회·자동 시험으로 파일 책임을 나누세요. 먼저 P0 두 예제를 직접 실행하고 같은 실행에 P1을 연결하세요.
 회복은 물약과 마법의 비용, 80% 도달·유지, 같은 시각의 입력 순서와 누락을 검증하세요. 구매는 주문 1회·8코인, UI에서 도우미로 인계, 20/50ms 갱신, 응답 유실·전달 실패·재접속·승인 회수를 검증하세요.
-P1에서는 특정 계획 승인을 구현하고 명령 결과, 실제 소비, 전달과 판정의 근거를 따로 조회하게 하세요. 실제 실행에서 108가지 판정과 48가지 변경 순서, 예약 중인 사례를 모형과 비교하세요.
-13개 시험과 기존 회귀가 통과하고, 두 예제를 화면 없이도 재현하며 04A에서 같은 판정을 8회 조회할 명령·입력·계수 방법을 남기면 P0·P1 구현이 끝납니다. 통합 구현에서는 바로 P2를 이어 가세요.
+특정 계획 승인까지만 구현하고 명령 결과, 실제 소비, 전달과 판정의 근거를 따로 조회하게 하세요. 실제 실행에서 108가지 판정과 48가지 변경 순서, 예약 중인 사례를 모형과 비교하세요.
+13개 시험과 기존 회귀가 통과하고, 두 예제를 화면 없이도 재현하며 04A에서 같은 판정을 8회 조회할 명령·입력·계수 방법을 남기면 완료입니다. 후속 P2 전체로 범위를 넓히지 마세요.
 ```
 
 ### 첫 구현 04A Persistent
+
+**완료한 블록이다.** [기준 한 세트](../../measurements/interface-intent/04a/summary.json)를 이미 사용했다. 저장한 자료는 `node scripts/interface-intent/measure.mjs verify`로 검산한다.
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 규칙과 첫 구현 04A Persistent 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P0-A~D와 P1-A~I를 기준으로 삼으세요.
@@ -95,21 +124,29 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 
 
 ### 첫 구현 04B Persistent
 
+**완료한 블록이다.** [변경안 1](progress.ko.md#04b-개선-결과)에서 회복·구매 모두 K=0이고 두 상한을 통과해 종료했다. 재측정 없이 `node scripts/interface-intent/decision.mjs pass`로 [보관한 한 세트](../../measurements/interface-intent/04b-1/summary.json)를 검산한다.
+
+[확정한 판정 기준과 명령](development.ko.md#첫-구현의-04b-판정-기준) · [기준 원자료](../../measurements/interface-intent/04a/) · [측정 결과와 인계](progress.ko.md#04a-기준-측정-결과)
+
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 규칙과 첫 구현 04B Persistent 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P0-A~D와 P1-A~I를 기준으로 삼으세요.
 회복과 구매의 결과가 각각 확정된 직후 같은 권한으로 같은 판정을 8회 조회한다. 확정 시 계산을 포함해 각 목표·확정본의 조건 평가 1회까지 허용한다. 두 사례를 따로 측정한다. 계산을 재사용해도 20ms의 낡은 값은 근거가 될 수 없다.
-04A의 원자료를 먼저 확인한다. 기준이 이미 목표에 맞으면 변경 없이 끝낸다. 그 외에는 동일 입력·환경으로 변경안당 한 세트까지 비교한다. 입력별로 독립 실행 5회, 매회 예열 10회와 본측정 100회를 한 세트로 한다.
-모든 입력에서 초과 작업 합계 K=0, 각 입력의 p95 중앙값이 그 입력의 기준 상한 U 이하이고 필수 동작과 품질이 같으면 즉시 완료한다. 검증 실패·누락·상한 초과도 시도와 연속 미달에 포함한다.
-변경안은 최대 3개까지 검증한다. 기존 최저 K를 1건 이상 줄이지 못한 변경안이 2개 연속 나오면 더 일찍 멈춘다. 어느 한도에서든 목표 미달이면 미완료다. 비공개 정보 노출·중복 소비·외부 효과 유출은 즉시 미완료로 중단한다. 마지막 검증 결과와 조건을 지키며 K가 가장 낮았던 결과, 시도 수, 미달 조건과 재개 명령을 남긴다.
+node scripts/interface-intent/measure.mjs verify로 04A 원자료를 검산한다. 기준을 재측정하지 않는다. 최초 K=8,000(각 4,000), 시도 0/3, 연속 미달 0/2다. 먼저 progress.ko.md의 기존 시도와 미달 횟수를 이어받는다.
+한 번에 원인 하나만 바꾼다. development.ko.md의 ‘첫 구현의 04B 판정 기준’대로 같은 장비·빌드 방식·입력·순서로 변경안당 한 세트까지만 실행한다. 입력별 독립 실행 5회, 매회 초기화한 예열 10회와 본측정 100회다.
+완료하려면 두 입력 모두 K=0이고 승인된 행동 실행부터 여덟 번째 응답까지 ownerNs의 실행별 p95 중앙값이 회복 147,042ns 이하, 구매 325,959ns 이하여야 한다. 두 상한을 바꾸지 않는다. 확정본당 필수 평가 1회, 권한 검사, 관측·근거·비용·출력 순서와 직접 호출을 보존한다. 13개 조건과 기존 회귀까지 통과하면 즉시 완료한다.
+비공개 정보 노출·중복 소비·외부 효과 유출은 즉시 미완료로 중단한다. 그 외에는 매번 완료를 먼저 판단한다. 기능과 두 상한을 지키며 기존 최저 K를 1건 이상 줄인 안만 최저값을 갱신하고 연속 미달을 0으로 돌린다. 검증 실패·누락·상한 초과도 시도 1회와 미달 1회로 센다.
+변경안 최대 3개 또는 연속 미달 2회 중 먼저 닿은 한도에서 목표 미달이면 미완료다. 마지막 안과 최선의 유효한 안의 K·두 p95 중앙값·U, 시도와 연속 미달 횟수, 미달 조건·최초 차이·재개 입력과 명령을 남긴다. 재개해도 한도를 초기화하지 않는다.
 ```
 
 ### 첫 구현 05 Ultra
+
+**완료한 블록이다.** [13개 조건의 독립 대조](progress.ko.md#13개-조건의-독립-대조) · [04A·04B 검산](progress.ko.md#성능-원자료-독립-검산) · [B01~B14의 남은 검증](progress.ko.md#원문-시나리오별-검증-범위)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 첫 구현 05 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P0-A~D와 P1-A~I를 기준으로 삼으세요.
 두 예제를 새 프로세스에서 다시 실행하고 13개 시험을 빠짐없이 대조하세요. 체력과 잔액은 실행기의 판정값을 참조하지 않고 입력 순서와 소비 기록으로 계산하세요.
 70/100과 80/120의 미달, 80→60→80의 유지 실패, 늦은 보유량과 이미 적용된 주문 오류를 구분하세요. 이전 판본 승인, 이중 지출, 숨긴 필드, 외부 효과를 검출할 대조군도 확인하세요.
-기존 시나리오와 직접 호출, 신규 시험, 04의 K와 U를 검증하세요. 모두 통과하면 B01~B14별로 확인한 범위와 남은 항목을 기록해 첫 회차의 검증 결과를 기록하세요.
+기존 시나리오와 직접 호출, 신규 시험, 04의 K와 U를 검증하세요. 모두 통과하면 B01~B14별로 확인한 범위와 남은 항목을 기록해 첫 회차를 완료하고 P2의 01 Ultra로 인계하세요.
 ```
 
 ## P2
@@ -117,6 +154,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 첫 구현 05 Ul
 [P2 표현과 도구](development.ko.md#p2-표현과-도구) · [공통 지침](#공통-지침)
 
 ### P2 01 Ultra
+
+[첫 회차에서 넘긴 입력과 권한 경계](progress.ko.md#p2-인계) · [정찰병](../../../examples/interface-intent/scout.ts) · [상점](../../../examples/interface-intent/shop.ts) · [기존 도구의 공개 범위](authority.ko.md)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 01 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.
@@ -127,6 +166,8 @@ get api, get capabilities, get actions와 실제 실행 권한을 구분하세�
 
 ### P2 02 Max
 
+[현행 출력과 권한 검사](p2-analysis.ko.md) · [비교할 사례](p2-analysis.ko.md#다음-결정) · [기존 CLI의 저장 방 확인](p2-analysis.ko.md#저장한-방에서는-원래-결과를-찾을-수-있다)
+
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 02 Max 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.
 매체별로 매번 계산하는 방식과 같은 공개 결과를 공유하는 방식을 비교하세요. 주체·정책·세대 변경, 오류 공개, 사건의 재전달과 읽기 전용 접속을 검토하세요.
@@ -134,6 +175,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 02 Max 작업
 ```
 
 ### P2 03 Ultra
+
+[권한 변경과 원래 주문 인계](p2-contract.ko.md) · [연결 방법과 기대 출력](p2-outputs.ko.md) · [기대값 JSON](p2-expected.json) · [P2-A~D 시험 방법](development.ko.md#p2-03의-시험-방법) · [04A에 넘길 입력](development.ko.md#p2-반복-조회-입력)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 03 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.
@@ -143,6 +186,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 03 Ultra 작�
 
 ### P2 04A Persistent
 
+[03의 실행 환경과 계측 명령](progress.ko.md#p2-04a-인계) · [기능 대조용 표본](../../measurements/interface-intent/p2-03/repeat.json) · [주체·정책별로 구성 횟수를 세는 순서](development.ko.md#p2-반복-조회-입력) · [측정 규칙](development.ko.md#persistent-완료와-중단)
+
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 규칙과 P2 04A Persistent 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.
 한 확정본의 상점을 Ada와 Bo가 각 8회 조회한다. 네 번째 뒤 각자의 공개 정책 판본을 바꾼다. 주체·정책 판본·확정본별 공개 값 묶음 구성 1회까지 허용한다. 매 요청의 권한 검사는 유지한다. 세 매체에 전달하는 직렬화와 값 구성은 구분한다.
@@ -151,6 +196,10 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 
 ```
 
 ### P2 04B Persistent
+
+[04A 원자료 검산과 기능 대조](progress.ko.md#p2-04a-실행과-재개) · [K=0과 상한 U=3,904,327,500ns](development.ko.md#p2-04b-판정-기준) · [중단 조건 시험](../../../tests/interface-p2-decision.test.mjs)
+
+[04B의 종료 판정](progress.ko.md#p2-04b-종료-판정)을 기록했다. 04A 한 세트는 소진했다. `node scripts/interface-intent/p2-measure.mjs verify`로 원자료를 검산할 수 있다.
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 규칙과 P2 04B Persistent 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.
@@ -162,10 +211,12 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 
 
 ### P2 05 Ultra
 
+[04B에서 인계받은 범위](progress.ko.md#p2-05-ultra-인계) · [P2-A~D 기준](development.ko.md#p2-03의-시험-방법) · [실제 도구 호출](../../measurements/interface-intent/p2-03/player.json) · [04A 원자료](progress.ko.md#시간과-검산) · [04B 종료 판정](progress.ko.md#p2-04b-종료-판정)
+
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 05 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P2-A~D를 기준으로 삼으세요.
 동일한 구매와 회복을 세 경로에서 확인하세요. 공개 값, 행동 인자, 거부 정보, 경고의 발행 키와 접근성 대체 경로를 비교하세요.
-소스가 없는 에이전트의 실제 도구 기록과 읽기 전용 접속의 무변경을 확인하세요. 대체 실행만 있으면 실제 시험은 미실행입니다. 네 시험과 첫 회차 회귀, 04 원자료가 모두 맞으면 P2의 검증 결과를 기록하세요.
+소스가 없는 에이전트의 실제 도구 기록과 읽기 전용 접속의 무변경을 확인하세요. 대체 실행만 있으면 실제 시험은 미실행입니다. 네 시험과 첫 회차 회귀, 04 원자료가 모두 맞으면 P2를 완료하고 P3의 01 Ultra로 인계하세요.
 ```
 
 ## P3
@@ -173,6 +224,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P2 05 Ultra 작�
 [P3 공동 편집과 위임](development.ko.md#p3-공동-편집과-위임) · [공통 지침](#공통-지침)
 
 ### P3 01 Ultra
+
+[P2에서 인계한 근거](progress.ko.md#p3-01-ultra-인계) · [P3-A~D](development.ko.md#p3-공동-편집과-위임) · [B01~B14의 남은 검증](progress.ko.md#p2-완료-시점의-시나리오별-검증-범위)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P3 01 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P3-A~D를 기준으로 삼으세요.
@@ -182,6 +235,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P3 01 Ultra 작�
 
 ### P3 02 Max
 
+[분석 결과](p3-analysis.ko.md) · [두 계획의 접수 순서](p3-analysis.ko.md#한도-8을-두-계획이-쓸-때) · [복구 근거 비교](p3-analysis.ko.md#재접속과-저장본-복원의-차이) · [02 인계](progress.ko.md#p3-02-max-인계)
+
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P3 02 Max 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P3-A~D를 기준으로 삼으세요.
 고정 계획 승인과 범위 위임을 비교하세요. 실행할 수단·효과·대상·비용, 승인에 묶을 판본과 재계획 허용 범위를 정하세요.
@@ -190,6 +245,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P3 02 Max 작업
 
 ### P3 03 Ultra
 
+[승인과 재계획](p3-contract.ko.md) · [예산과 복원 순서](p3-settlement.ko.md) · [판정 사례](p3-cases.ko.md) · [시험과 04A 입력](development.ko.md#p3-03의-시험-방법) · [03 인계](progress.ko.md#p3-03-ultra-인계)
+
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P3 03 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P3-A~D를 기준으로 삼으세요.
 에디터의 계획 검토·수정, 호스트의 위임·승인·예산 처리, 저장·복구를 나눠 구현하세요.
@@ -197,6 +254,8 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P3 03 Ultra 작�
 ```
 
 ### P3 04A Persistent
+
+[03 인계](progress.ko.md#p3-04a-인계) · [패널 계측](../../../scripts/interface-intent/p3-panels.mjs) · [기준 입력 원자료](../../measurements/interface-intent/p3-03/panels.json) · [측정과 중단 기준](development.ko.md#04a-기준-측정)
 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 규칙과 P3 04A Persistent 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P3-A~D를 기준으로 삼으세요.
@@ -220,7 +279,7 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P3 05 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P3-A~D를 기준으로 삼으세요.
 사람과 도우미의 편집 순서를 뒤집고, 접수 직후와 확정 직후에 각각 중단·복원하세요. 예약·비용을 별도로 합산하고 승인되지 않은 단계와 옛 요청이 거절되는지 확인하세요.
-네 시험과 영향받은 이전 단계, 04 원자료가 일치하고 중복 귀속과 한도 초과가 0건이면 P3의 검증 결과를 기록하세요.
+네 시험과 영향받은 이전 단계, 04 원자료가 일치하고 중복 귀속과 한도 초과가 0건이면 P3를 완료하고 P4의 01 Ultra로 인계하세요.
 ```
 
 ## P4
@@ -275,7 +334,7 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침·Persistent 공통 
 ```text
 docs/features/interface-intent/prompt.ko.md의 공통 지침과 P4 05 Ultra 작업을 수행해 주세요. 같은 폴더의 development.ko.md에서 P4-A~D를 기준으로 삼으세요.
 후보 열거 순서와 입력 대기열을 바꿔 선택 근거를 독립적으로 비교하세요. 격리되지 않은 구성의 사전 거절과 분기에서 실제 지급·파일·전송 호출 0건을 검증하세요.
-기한과 비용, 탐색한 범위, 미확인 결과와 선행 입력의 차이를 확인하세요. 네 시험과 이전 회귀, 04 원자료가 일치하면 P4의 검증 결과를 기록하세요.
+기한과 비용, 탐색한 범위, 미확인 결과와 선행 입력의 차이를 확인하세요. 네 시험과 이전 회귀, 04 원자료가 일치하면 P4를 완료하고 P5의 01 Ultra로 인계하세요.
 ```
 
 ## P5
@@ -332,3 +391,5 @@ docs/features/interface-intent/prompt.ko.md의 공통 지침과 P5 05 Ultra 작�
 별도 소비자에서 위젯을 교체하고 저장한 작업 공간을 다른 주체로 여세요. 실제 화면·월드·CLI의 관측, 입력 제외, 알림 채널과 집계 범위를 대조하세요.
 네 시험과 이전 회귀, 04 원자료를 검증하고 B01~B14별 입력·명령·실측과 미실행 항목을 정리하세요. 필수 시험이 모두 통과한 범위만 최종 완료로 보고하세요.
 ```
+
+</details>

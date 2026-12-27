@@ -1,0 +1,120 @@
+{
+  "checks": 16,
+  "builds": 4,
+  "excess": 0,
+  "responses": { "hudFrames": 8, "cliJson": 4, "mcpJsonRpc": 4, "mcpText": 4 },
+  "scopes": [
+    {
+      "scope": "Ada-0",
+      "view": {
+        "id": "shop-a4",
+        "basis": "Ada-0",
+        "run": "Shop",
+        "generation": 4,
+        "target": "Counter",
+        "clock": "shop",
+        "commit": 1,
+        "timeUs": 20000,
+        "subject": "Ada",
+        "revision": 0,
+        "values": { "stock": 6, "cash": 12, "items": 2 },
+        "units": { "stock": "item", "cash": "coin", "items": "item" },
+        "goal": "stockUp",
+        "version": 1,
+        "criterion": { "metric": "items", "minimum": 2, "unit": "item" },
+        "condition": true,
+        "actions": {
+          "buy": {
+            "version": 1,
+            "input": { "kind": "integer", "name": "quantity", "min": 1, "max": 3, "unit": "item" },
+            "effect": "코인을 지불하고 지정한 수량만큼 물품 구매",
+            "readiness": "unchecked"
+          }
+        }
+      },
+      "builds": 1,
+      "excess": 0
+    },
+    {
+      "scope": "Bo-0",
+      "view": {
+        "id": "shop-a4",
+        "basis": "Bo-0",
+        "run": "Shop",
+        "generation": 4,
+        "target": "Counter",
+        "clock": "shop",
+        "commit": 1,
+        "timeUs": 20000,
+        "subject": "Bo",
+        "revision": 0,
+        "values": { "stock": 6 },
+        "units": { "stock": "item" },
+        "condition": null,
+        "actions": {}
+      },
+      "builds": 1,
+      "excess": 0
+    },
+    {
+      "scope": "Ada-1",
+      "view": {
+        "id": "shop-a4",
+        "basis": "Ada-1",
+        "run": "Shop",
+        "generation": 4,
+        "target": "Counter",
+        "clock": "shop",
+        "commit": 1,
+        "timeUs": 20000,
+        "subject": "Ada",
+        "revision": 1,
+        "values": { "stock": 6 },
+        "units": { "stock": "item" },
+        "condition": null,
+        "actions": {}
+      },
+      "builds": 1,
+      "excess": 0
+    },
+    {
+      "scope": "Bo-1",
+      "view": {
+        "id": "shop-a4",
+        "basis": "Bo-1",
+        "run": "Shop",
+        "generation": 4,
+        "target": "Counter",
+        "clock": "shop",
+        "commit": 1,
+        "timeUs": 20000,
+        "subject": "Bo",
+        "revision": 1,
+        "values": { "stock": 6 },
+        "units": { "stock": "item" },
+        "condition": null,
+        "actions": {}
+      },
+      "builds": 1,
+      "excess": 0
+    }
+  ],
+  "results": [
+    { "request": 1, "medium": "HUD", "scope": "Ada-0", "checks": 1, "builds": 1 },
+    { "request": 2, "medium": "HUD", "scope": "Bo-0", "checks": 1, "builds": 1 },
+    { "request": 3, "medium": "CLI", "scope": "Ada-0", "checks": 1, "builds": 0 },
+    { "request": 4, "medium": "CLI", "scope": "Bo-0", "checks": 1, "builds": 0 },
+    { "request": 5, "medium": "MCP", "scope": "Ada-0", "checks": 1, "builds": 0 },
+    { "request": 6, "medium": "MCP", "scope": "Bo-0", "checks": 1, "builds": 0 },
+    { "request": 7, "medium": "HUD", "scope": "Ada-0", "checks": 1, "builds": 0 },
+    { "request": 8, "medium": "HUD", "scope": "Bo-0", "checks": 1, "builds": 0 },
+    { "request": 9, "medium": "HUD", "scope": "Ada-1", "checks": 1, "builds": 1 },
+    { "request": 10, "medium": "HUD", "scope": "Bo-1", "checks": 1, "builds": 1 },
+    { "request": 11, "medium": "CLI", "scope": "Ada-1", "checks": 1, "builds": 0 },
+    { "request": 12, "medium": "CLI", "scope": "Bo-1", "checks": 1, "builds": 0 },
+    { "request": 13, "medium": "MCP", "scope": "Ada-1", "checks": 1, "builds": 0 },
+    { "request": 14, "medium": "MCP", "scope": "Bo-1", "checks": 1, "builds": 0 },
+    { "request": 15, "medium": "HUD", "scope": "Ada-1", "checks": 1, "builds": 0 },
+    { "request": 16, "medium": "HUD", "scope": "Bo-1", "checks": 1, "builds": 0 }
+  ]
+}

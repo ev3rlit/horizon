@@ -3,6 +3,7 @@
  * @module
  */
 import { packages } from './packages.js'
+import { interfaceResource } from './interface.js'
 import { schemaResources } from './schema-sets.js'
 import { sourceReview } from './review.js'
 import { roomResources } from './rooms.js'
@@ -82,10 +83,12 @@ export { operationSchema, responseSchema } from './command-schema.js'
 export * from './registry.js'
 export type { ArgumentCondition } from './conditions.js'
 export { execute } from './service.js'
+export { createInterfaceRegistry, type InterfaceExchange, type InterfaceRequest } from './interface.js'
 
 export function createRegistry(...extensions: Resource[]) {
   return new Registry(
     ...discovery,
+    interfaceResource(),
     functions,
     api,
     guides,

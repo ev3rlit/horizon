@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
+import { playerRegistry } from './interface.js'
 import { runCli } from './cli.js'
-import { createRegistry } from './index.js'
-import { localEnvironment, readStdin, readStdinBytes } from './node.js'
+import { createInterfaceRegistry, type InterfaceExchange } from './interface.js'
 
 const controller = new AbortController()
 function cancel() {
@@ -18,28 +18,85 @@ function writeLine(line: string) {
     process.stdout.write(line, (error) => (error ? reject(error) : resolve()))
   })
 }
-try {
-  const argv = process.argv.slice(2)
-  const withWorkspace = argv.includes('--workspace')
-  const registry = withWorkspace
+// A fork has exactly one owner, one operation and one response. The player can
+// neither select a peer nor provide an alternate transport through argv/stdin.
+const exchange: InterfaceExchange = (request, { signal, timeoutMs }) =>
+  new Promise<unknown>((resolve) => {
+    function finish(reply?: unknown) {
+      clearTimeout(timer)
+      process.off('message', finish)
+      process.off('disconnect', unavailable)
+      signal?.removeEventListener('abort', unavailable)
+      resolve(reply)
+    }
+    function unavailable() {
+      finish()
+    }
+    const timer = setTimeout(unavailable, timeoutMs)
+    if (signal?.aborted || !process.connected || !process.send) return unavailable()
+    process.once('message', finish)
+    process.once('disconnect', unavailable)
+    signal?.addEventListener('abort', unavailable)
+    try {
+      process.send(request, (error: Error | null) => {
+        if (error) unavailable()
+      })
+    } catch {
+      unavailable()
+    }
+  })
+
+// The authenticated child has no project or filesystem. Keep its startup
+// independent of project registry construction, including optional tools.
+async function projectRegistry(withWorkspace: boolean) {
+  const { createRegistry } = await import('./index.js')
+  return withWorkspace
     ? createRegistry(...(await import('./workspace.js')).workspaceResources)
     : createRegistry()
-  if (argv.some((token) => token === 'live-world' || token === 'live-worlds'))
+}
+
+try {
+  const argv = process.argv.slice(2)
+  const player = typeof process.send === 'function'
+  const withWorkspace = argv.includes('--workspace')
+  const local = player ? undefined : await import('./node.js')
+  // An explicit bound channel has a different request schema. It never falls back
+  // to a workspace, an unbound resource or another owner's IPC protocol.
+  const bound = process.env.EVERLIGHT_INTERFACE_CHANNEL === '1'
+  const registry = bound
+    ? playerRegistry(
+        ...(player && process.connected
+          ? (await import('./live-interface.js')).interfaceResources()
+          : []),
+      )
+    : player
+      ? createInterfaceRegistry(exchange)
+      : await projectRegistry(withWorkspace)
+  if (!bound && !player && argv.some((token) => token === 'live-world' || token === 'live-worlds'))
     registry.register((await import('./live-world.js')).liveWorldResource())
   const result = await runCli(
     argv,
     registry,
     randomUUID(),
     ({ command, timeout }) => {
+      if (!local)
+        return {
+          project: '.',
+          permissions: ['read', 'control'],
+          signal: controller.signal,
+          read: async () => {
+            throw Error('Files are unavailable on player connections')
+          },
+        }
       const maxInputBytes =
         process.env.EVERLIGHT_MAX_INPUT_BYTES === undefined
           ? undefined
           : Number(process.env.EVERLIGHT_MAX_INPUT_BYTES)
-      const host = localEnvironment(command.context.project, {
+      const host = local.localEnvironment(command.context.project, {
         maxInputBytes,
         signal: controller.signal,
-        stdin: () => readStdin(timeout, controller.signal, maxInputBytes),
-        stdinBytes: readStdinBytes,
+        stdin: () => local.readStdin(timeout, controller.signal, maxInputBytes),
+        stdinBytes: local.readStdinBytes,
       })
       return withWorkspace ? { ...host, permissions: [...host.permissions, 'workspace'] } : host
     },
@@ -49,6 +106,7 @@ try {
   if (result.stderr) process.stderr.write(result.stderr)
   process.exitCode = result.code
 } finally {
+  if (process.connected && process.env.EVERLIGHT_INTERFACE_CHANNEL === '1') process.disconnect?.()
   process.off('SIGINT', cancel)
   process.off('SIGTERM', cancel)
 }

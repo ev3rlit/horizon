@@ -1,8 +1,81 @@
 # Everlight Interface & Intent
 
+**[05 Ultra 완료 · 최종 검증](integrated-05.ko.md)** · [B01~B14와 검증 경계](integrated-05.ko.md#원문-시나리오별-검증-범위) · [04 Persistent 통과](integrated-04.ko.md) · [03의 29개 조건](integrated-03.ko.md#조건별-대조) · [새벽 능선 실행](integrated-03.ko.md#새벽-능선-실행)
+
+**[워크트리 통합 결과와 재현 방법](integration.ko.md)** · [전체 설계 확인표](development.ko.md#전체-설계-확인표) · [후속 피처와의 선후 관계](../semantic-spatial-interface/development.ko.md#두-피처의-선후-관계)
+
+회복·구매와 공동 편집은 같은 공개 패키지에서 실행한다. [정책별 연결](p2-contract.ko.md)과 [연결별 공개 설명](p2-implementation.ko.md)을 함께 유지한다.
+
 [제안서 보강본](proposal-v2.ko.md) · [제안서 원문](proposal.ko.md) · [게임 UI](../ui/README.md) · [기존 Intent 가이드](../../guides/language/intent.ko.md) · [결정 이력](../../records/history.ko.md#인터페이스와-의도)
 
-**[P0~P5 통합 구현 03 Ultra](prompt.ko.md#03-ultra-통합-구현)** — 회복과 구매부터 구현하고 도구·편집·격리·공간 표현까지 이어 간다. 정찰병이 물약을 마셔도 체력 목표에 미달하는 경우, 도우미가 이미 결제된 주문을 이어받는 경우를 두 예제로 검증한다.
+정찰병의 물약과 마법을 비교하고 승인한 행동 하나를 실행한다. HUD·월드 마커·CLI는 같은 관측을 사용한다. [위젯을 교체하고 배치를 복원하는 예제](../../../examples/interface-intent/lookout/consumer.ts)와 [응답을 잃은 주문을 다른 매체에서 확인하는 예제](../../../examples/interface-intent/compared-shop.ts)는 [29개 조건과 회귀](integrated-03.ko.md#검증-명령)를 통과했다. 통합본의 [일곱 입력](integrated-04.ko.md#통합본에서-잰-값)에서 초과 작업 K=0과 p95 상한을 확인했다.
+
+[개발 계획과 완료 조건](development.ko.md) · [04 Persistent 최적화와 개선](prompt.ko.md#04-persistent-최적화와-개선) · [05 Ultra 최종 검증](prompt.ko.md#05-ultra-최종-검증)
+
+**[P3 03 구현 통과](progress.ko.md#p3-03-구현-결과)** — [편집기에서 계획을 검토하고 수정](#계획-검토와-실행)할 수 있다. [패널 이동 8회](../../measurements/interface-intent/p3-03/panels.json)에서 계획 재생성은 0회, 수량 변경에서는 1회였다. [SQLite 복원](../../measurements/interface-intent/p3-03/restart.json) 뒤에도 구매 한 건의 비용은 처음 승인한 판본에 한 번만 남았다. [같은 입력](progress.ko.md#p3-04a-인계)의 본측정에서 패널 이동 4,000회에 따른 [재생성은 0회](integrated-04.ko.md#어떤-작업을-셌나)였다.
+
+**[P3 02 설계 완료](progress.ko.md#p3-02-설계-결과)** — [승인 판본과 교체 조건](p3-contract.ko.md), [두 계획의 예산과 복원 순서](p3-settlement.ko.md)를 정했다. 한도 8에 6을 두 번 요청하면 첫 접수만 허용한다.
+
+**[P3 01 공동 편집과 위임 분석 완료](p3-analysis.ko.md)** — [수량 수정이 승인에 반영되는 시점](p3-analysis.ko.md#편집기에서-주문까지)을 추적했다. 01의 기존 경로에서는 [두 계획](p3-analysis.ko.md#한도-8을-두-계획이-쓸-때)이 각각 6을 예약해 합계가 12가 됐다. [방 복원](p3-analysis.ko.md#재접속과-저장본-복원의-차이)으로 영수증을 되찾아도 어느 위임이 지출했는지 구별할 수 없었다.
+
+**[P2 완료 · 05 교차 검증 통과](progress.ko.md#p2-05-교차-검증-결과)** — 같은 정찰병과 상점의 상태를 [HUD](../../../examples/interface-intent/hud.ts), [CLI](../../../packages/cli/src/interface.ts), [로컬 MCP](../../../scripts/runtime-mcp.mjs)가 읽는다. 주문 응답을 잃어도 세 경로 모두 보유 2개와 비용 대기를 함께 표시한다. 위임받은 도우미가 원래 영수증을 대조하면 8코인이 한 번만 정산된다.
+
+[03 구현과 검증](progress.ko.md#p2-03-구현-결과) · [16회 조회와 공개 값 구성 4회](../../measurements/interface-intent/p2-03/repeat.json) · [독립 에이전트의 실제 호출 27건](../../measurements/interface-intent/p2-05/player.json) · [03과 05의 탐색 비교](progress.ko.md#p2-d-실제-탐색과-재생) · [B01~B14의 현재 범위](progress.ko.md#p2-완료-시점의-시나리오별-검증-범위)
+
+**[P2 04A 기준 측정](progress.ko.md#p2-04a-기준-측정-결과)**에서 8,000건을 조회해 공개 값을 2,000회 구성했다. 초과 구성은 0건이다. 16건을 한 표본으로 잰 p95 중앙값은 3,149.7825ms였다.
+
+[04B](progress.ko.md#p2-04b-재검증-결과)는 변경안 0개로 종료했고 [05에서 원자료를 재검산](progress.ko.md#p2-성능-원자료와-종료-판정)했다.
+
+## 계획 검토와 실행
+
+저장소 루트에서 Node.js 24.18.0으로 `npm --prefix packages/editor run dev`를 실행하고 **도구 추가 → 계획 검토**를 연다. 이 패널은 편집기 세션 안의 [로컬 예제 두 개](../../../examples/interface-intent/plan-editor.ts)를 사용한다. 패널을 두 개 열면 같은 의도와 서로 다른 초안을 볼 수 있다.
+
+1. **해안 도시**에서 해안 영역을 `east-coast`, 엔티티 한도를 8,000으로 바꾸고 차이를 검토한 뒤 **수정 확정**을 누른다. 의도는 3판에서 4판으로 한 번 바뀐다. 다른 패널에서 **다시 읽기**로 새 값을 확인한다.
+2. **물품 구매**에서 **실행 동의**를 누른다. 패널을 옮겨도 동의는 유지된다. 수량을 2에서 1로 바꾸고 **수정 확정**을 누르면 이전 승인이 무효가 된다. 다시 동의하고 **주문 실행**을 누르면 4코인을 쓴 내역과 함께 승인한 효과와 실제 효과가 표시된다.
+3. [회복 수단 교체](../../../examples/interface-intent/delegated-scout.ts)와 [저장형 상점](../../../examples/interface-intent/delegated-shop.ts)은 아래 명령으로 시험한다. 저장형 예제는 임시 SQLite 파일을 사용한다. 편집기의 배치 파일에는 위임 기록을 저장하지 않는다.
+
+```sh
+node --import tsx --test tests/interface-{delegated-scout,shared-budget,delegation-room}.test.ts
+node --import tsx scripts/interface-intent/p3-panels.mjs
+node --import tsx scripts/interface-intent/p3-restart.mjs
+```
+
+[공개 모듈](../../../packages/engine/src/interface/index.ts)의 `createDelegationHost`는 위임 하나의 계획·접수·예약·정산을 관리한다. 영속 실행에는 `openDelegationRoom`으로 게임과 원장을 함께 저장한다. 두 호스트와 원본 저장 기록은 신뢰하는 소유자만 보관한다. 사용자 입력에 있는 이름을 인증 주체로 쓰지 않는다.
+
+## 같은 실행에서 직접 확인하기
+
+저장소 루트에서 Node.js 24.18.0으로 실행한다. [로컬 콘솔](../../../scripts/interface-intent/player.mjs)은 다섯 과제를 순서대로 열고 소유자가 지정한 주체로만 도구를 연결한다. 외부 결제나 네트워크 서비스는 사용하지 않는다.
+
+```sh
+npm run build
+npm --prefix packages/cli run build
+node --import tsx scripts/interface-intent/player.mjs
+```
+
+콘솔에 `cli --help` 또는 `mcp list`를 입력한다. `cli get interfaces`에서 `Counter`의 `id`와 `refs`를 찾는다. 아래 예의 `<id>`와 `<ref>`를 실제 값으로 바꾼다. 첫 결과를 확인하고 `next`를 입력하면 도우미가 확인한 뒤 같은 주문을 다시 열 수 있다. `quit`로 종료한다.
+
+```text
+cli inspect interface <id>
+mcp everlight.interface_read {"id":"<id>","ref":"<ref>"}
+```
+
+일반 셸에서 따로 실행한 CLI에는 이 연결이 없다. 같은 실행에서 [화면·CLI·MCP를 함께 검사](../../../tests/interface-channels.mjs)하려면 빌드 뒤 `node --import tsx --test tests/interface-channels.mjs`를 실행한다.
+
+## 구현 기준
+
+**[P3 02 Max · 공동 편집과 위임 계약](p3-contract.ko.md)** — [승인이 고정하는 값](p3-contract.ko.md#승인이-고정하는-값)과 [회복·구매 허용표](p3-contract.ko.md#회복과-구매의-허용표), [공동 예산과 복원 순서](p3-settlement.ko.md)를 03 구현 기준으로 정했다. 의도 수정과 계획 교체, 화면 배치 변경을 구분한다. [판정 사례와 수치 검산](p3-cases.ko.md)에서 두 번째 접수부터 비교한다.
+
+**[P2 02 Max · 공개 관측과 주문 인계 계약](p2-contract.ko.md)** — 같은 권한의 HUD·CLI·로컬 MCP가 소유자의 공개 결과를 공유한다. [권한 변경 시 무효화](p2-contract.ko.md#권한-변경-시-무효화)와 [원래 주문을 이어받는 절차](p2-contract.ko.md#원래-주문-인계)를 구현 기준으로 정했다.
+
+[HUD·CLI·로컬 MCP 기대 출력](p2-outputs.ko.md) · [대조용 JSON](p2-expected.json) · [P2-A~D 완료 조건](development.ko.md#p2-표현과-도구) · [설계 검증 기록](progress.ko.md#p2-02-설계-결과)
+
+**[P2 01 Ultra 분석](p2-analysis.ko.md)** — 구매 20ms 뒤 Ada의 관측은 보유량 2, 복제본은 0이다. [HUD·CLI·로컬 MCP에서 확인한 내용과 누락](p2-analysis.ko.md#구매-한-건을-세-경로에서-열기)과 [사용자 전환 후 남는 정보](p2-analysis.ko.md#사용자를-바꾼-뒤-남는-정보)를 확인했다.
+
+**[첫 회차 P0·P1 통과](progress.ko.md#05-교차-검증-결과)** — 회복과 구매의 [13개 조건](progress.ko.md#13개-조건의-독립-대조)을 독립적으로 확인했다. [04A·04B 원자료 검산](progress.ko.md#성능-원자료-독립-검산)에서도 초과 평가가 각각 4,000건에서 0건으로 줄고 두 p95 중앙값이 상한을 지켰다. [B01~B14의 확인 범위와 남은 항목](progress.ko.md#원문-시나리오별-검증-범위)을 기록했다.
+
+**[회복과 구매 실행 방법](progress.ko.md#05-실행-기록)** — 저장소 루트에서 `npm run sample:interface`로 두 결과를 보고 `npm run test:interface`로 기능 시험을 실행한다. `node scripts/interface-intent/verify-examples.mjs`는 두 예제를 따로 실행해 통합 실행·직접 호출·저장본과 대조한다.
+
+[정찰병과 HUD](../../../examples/interface-intent/scout.ts) · [상점과 Network v1](../../../examples/interface-intent/shop.ts) · [직접 호출](../../../examples/interface-intent/direct.ts) · [공개 API](../../../packages/engine/src/interface/index.ts) · [통합 구현 지시문](prompt.ko.md#03-ultra-통합-구현)
 
 [단계별 개발 계획과 완료 시험](development.ko.md) · [모드별 프롬프트](prompt.ko.md) · [Persistent 완료와 중단 조건](development.ko.md#persistent-완료와-중단)
 
@@ -15,16 +88,6 @@
 | [사람과 AI 사이의 위임](proposal-v2.ko.md#사람과-ai-사이의-위임) | 누가 수단을 선택하고 승인할 수 있는지, 계획 변경·취소 뒤에 무엇이 남는지 정한다. |
 
 [첫 구현의 합격 조건](proposal-v2.ko.md#첫-구현의-합격-조건) · [실제 상점 재현과 판정 모형](verification.ko.md) — 보강본의 새 계약과 JSON 형식은 구현 전 제안이다.
-
-## 후속 제안
-
-**[두 피처의 개발 순서](../semantic-spatial-interface/development.ko.md#두-피처의-선후-관계)** — 이 피처의 [첫 회차 05](prompt.ko.md#첫-구현-05-ultra)를 통과하면 후속 [P0-A 관측과 행동](../semantic-spatial-interface/prompt.ko.md#p0-a)·[P0-B 작성과 저장](../semantic-spatial-interface/prompt.ko.md#p0-b)을 병행할 수 있다. 선행 P2는 기존 HUD로 검증한다. [후속 모드별 프롬프트](../semantic-spatial-interface/prompt.ko.md)
-
-[Semantic & Spatial Interface Architecture v2 보강본](../semantic-spatial-interface/proposal-revised.ko.md#두-피처의-관계)은 이 피처의 P0·P1에서 검증할 회복·구매 결과를 게임 UI와 공간형 작업 환경에 연결한다. 이 피처의 [P2](development.ko.md#p2-표현과-도구)는 HUD·CLI·MCP가 같은 관측과 행동을 공개하는지 확인한다. [후속 P0](../semantic-spatial-interface/proposal-revised.ko.md#첫-마일스톤의-인수-시험)는 그중 HUD를 React, Everlight JSX, 함수 DSL로 각각 작성해 실제 효과와 판정을 대조한다.
-
-[후속 제안서 원문](../semantic-spatial-interface/proposal.ko.md) · [리뷰 사례 재현](../semantic-spatial-interface/verification.ko.md)
-
-예를 들어 [회복 시험 P0-B](development.ko.md#p0-관측과-직접-행동)를 세 HUD에 적용해 볼 수 있다. 체력이 799/1,000에서 800/1,000으로 오를 때 화면에는 두 값 모두 80%로 보일 수 있다. 세 HUD에서 ‘체력 80% 이상’의 판정은 모두 미달에서 달성으로 바뀌어야 한다.
 
 ## 설계 근거
 
@@ -170,6 +233,14 @@ NODE
 ```
 
 </details>
+
+## 후속 제안
+
+[Semantic & Spatial Interface Architecture v2 보강본](../semantic-spatial-interface/proposal-revised.ko.md#두-피처의-관계)은 이 피처의 P0·P1에서 검증한 회복·구매 결과를 게임 UI와 공간형 작업 환경에 연결한다. 이 피처의 [P2](development.ko.md#p2-표현과-도구)는 HUD·CLI·MCP가 같은 관측과 행동을 공개하는지 확인한다. [후속 P0](../semantic-spatial-interface/proposal-revised.ko.md#첫-마일스톤의-인수-시험)는 그중 HUD를 React, Everlight JSX, 함수 DSL로 각각 작성해 실제 효과와 판정을 대조한다.
+
+[후속 제안서 원문](../semantic-spatial-interface/proposal.ko.md) · [리뷰 사례 재현](../semantic-spatial-interface/verification.ko.md)
+
+예를 들어 [회복 시험 P0-B](development.ko.md#p0-관측과-직접-행동)를 세 HUD에 적용해 볼 수 있다. 체력이 799/1,000에서 800/1,000으로 오를 때 화면에는 두 값 모두 80%로 보일 수 있다. 세 HUD에서 ‘체력 80% 이상’의 판정은 모두 미달에서 달성으로 바뀌어야 한다.
 
 ## 기존 엔진에서 이어 갈 부분
 

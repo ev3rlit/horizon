@@ -13,6 +13,7 @@
 | --- | --- | --- |
 | [모션·리깅·형상 변형](#모션리깅형상-변형) | 캐릭터 애니메이션에서 생물·기계·식물과 물리 변형까지 범위를 넓혀 패키지와 함수, 데모 사례를 설계한다. [기존 이력](#캐릭터와-애니메이션) | 2026-12-27 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
+| [인터페이스와 의도](#인터페이스와-의도) | 게임 UI에서 출발해 사람·AI·게임 시스템이 함께 쓰는 인터페이스로 설계 범위를 넓힌다. | 2026-12-26 |
 | 지속 평가 벤치마크 | 제안서 원문을 보존하고 기존 평가 도구를 최대한 활용해 설계안과 단계별 개발 계획을 작성한다. | 2026-12-26 |
 | 렌더링 제안서 | 새 렌더링의 큰 그림이다. 엔진의 핵심이 될 수 있다. | 2026-12-25 |
 | 렌더링 개발 범위 | 제안서의 P0부터 P4까지 끝까지 구현한다. 모호한 부분은 묻지 않고 언리얼, 유니티, 후디니, 엔비디아처럼 잘 알려진 방식을 찾아 따른다. | 2026-12-25 |
@@ -72,6 +73,78 @@
 **이동과 진행 결정(2026-12-26).** 탐험 중에는 우클릭한 곳까지 무리가 걷는다. 한 가지 의뢰만 차례로 따라가는 흐름을 줄이고 플레이어가 탐험, 성장, 전투에서 선택할 수 있게 한다. [현재 구현](../../examples/spellimals/docs/features/content/README.md)은 목장·초원·강변에서 출발 경로를 고르고 의뢰를 바꿔도 진행을 보존한다. 꽃밭에서 배우는 능력과 전투 중 지원 공격·방벽을 추가했다.
 
 **오픈 필드 결정(2026-12-26).** 플레이어가 목장을 나서며 직접 목적지와 활동을 정할 수 있도록 [Spellimals RPG의 여섯 지역](../../examples/spellimals/docs/features/content/README.md#여행-지도)을 한 필드에 연결한다. 처음부터 어느 지역이든 걸어갈 수 있다. 본편 의뢰는 이야기 순서에 따라 열리고, 야생 동물과의 겨루기와 꽃밭 교감은 의뢰와 독립적으로 진행한다.
+
+## 인터페이스와 의도
+
+**계획과 관측의 경계(2026-12-27).** [P4·P5 통합 구현](../features/interface-intent/integrated-03.ko.md#통합-결정)에서 예측과 원본 적용을 분리했다. 같은 시각과 대기열 길이에도 입력이 달라질 수 있어 실행 직전에 앞선 입력과 승인 범위를 대조한다. 위젯에는 현재 허용한 값만 넘기고 배치에는 권한과 관측값을 저장하지 않는다. 관전 전환이 정산 도중이면 이전 응답을 차단하고 확정한 지출을 보존한 채 회수를 마친다.
+
+**통합 결정(2026-12-26).** 두 작업에서 회복과 구매를 확장한 경로가 달라 한쪽을 덮어쓰면 공개 연결과 시험이 누락된다. 두 결과를 한 워크트리에 합치고 [통합 기록](../features/interface-intent/integration.ko.md)에 차이와 검증 결과를 남긴다. 이후 작업은 [전체 설계 확정](../features/interface-intent/prompt.ko.md#02-max-전체-설계-확정)에서 미결 사항을 함께 결정한 뒤 일괄 구현한다. 이전 단계별 인계는 당시 작업 이력이다.
+
+**방향 결정(2026-12-26).** 화면 중심의 UI만으로는 사람·AI·게임 시스템이 상태를 이해하고 의도를 전달하는 과정을 함께 다루기 어렵다. 엔진의 설계 범위를 인터페이스로 넓히고 [Interface & Intent 제안서 원문](../features/interface-intent/proposal.ko.md)을 피처 문서에 보존한다.
+
+**검토 범위.** [기존 엔진과 대조한 의견과 실험](../features/interface-intent/README.md)을 함께 둔다. 원문에 제시된 헌법 추가 문구, API, 구현 순서와 성능 목표는 제안 단계다.
+
+**분석 요청(2026-12-26).** 제안서 보강을 위해 [01 Ultra 분석](../features/interface-intent/analysis.ko.md)에서 표현, 권한, 목표 판정과 실행을 대조하고 원문 B01~B14의 검증 범위를 정리한다. 분석에서 제시한 설계 선택과 인수 조건은 검토 대상이다.
+
+**설계 요청(2026-12-26).** 01 분석을 바탕으로 [02 Max 제안서 보강본](../features/interface-intent/proposal-v2.ko.md)에 Interface의 관측·행동 계약, Intent의 달성 판정, 사람과 AI 사이의 위임 범위를 구체화한다. [상점 재현과 판정 사례](../features/interface-intent/verification.ko.md)를 함께 둔다. 확정 시점의 표현, 판정 방식, 승인 단위와 첫 구현 범위는 검토할 제안이다.
+
+**첫 구현 대상 결정과 계획 요청(2026-12-26).** 회복과 구매를 첫 구현 대상으로 정한다. 보강본을 바탕으로 [단계별 개발 계획](../features/interface-intent/development.ko.md)과 [모드별 프롬프트](../features/interface-intent/prompt.ko.md)에 단계별 완료 조건과 [Persistent 중단 조건](../features/interface-intent/development.ko.md#persistent-완료와-중단)을 명시한다. 두 사례를 P0·P1 한 회차로 묶는 방식과 측정 횟수·개선 한도는 계획에서 제안한 값이다.
+
+**구현 요청(2026-12-26).** 새 워크트리에서 [첫 구현 03 Ultra](../features/interface-intent/prompt.ko.md#첫-구현-03-ultra)를 진행한다. P0·P1의 회복과 구매를 함께 구현하고 13개 완료 조건과 기존 회귀 시험을 검증하며 작업 단위마다 커밋한다.
+
+**기준 측정 요청(2026-12-26).** 기존 워크트리에서 [첫 구현 04A Persistent](../features/interface-intent/prompt.ko.md#첫-구현-04a-persistent)로 회복과 구매의 기준 성능을 측정하고 작업 단위마다 커밋한다. [측정 결과](../features/interface-intent/progress.ko.md#04a-기준-측정-결과)로 [04B 개선 목표와 중단 조건](../features/interface-intent/development.ko.md#첫-구현의-04b-판정-기준)을 확정한다. 제품 최적화는 04B에서 다룬다.
+
+**개선 요청(2026-12-26).** 기존 워크트리에서 [첫 구현 04B Persistent](../features/interface-intent/prompt.ko.md#첫-구현-04b-persistent)를 진행한다. 회복과 구매의 초과 평가를 각각 0건으로 줄이고 04A에서 확정한 시간 상한과 중단 조건을 지킨다. 13개 완료 조건과 기존 회귀 시험을 확인하고 작업 단위마다 커밋한다. [첫 변경안의 측정과 판정](../features/interface-intent/progress.ko.md#04b-개선-결과)을 남긴다.
+
+**교차 검증 요청(2026-12-26).** 기존 워크트리에서 [첫 구현 05 Ultra](../features/interface-intent/prompt.ko.md#첫-구현-05-ultra)로 회복·구매의 13개 완료 조건, 기존 회귀 시험과 04A·04B 원자료를 독립적으로 대조한다. [B01~B14별 검증 범위와 남은 항목](../features/interface-intent/progress.ko.md#원문-시나리오별-검증-범위)을 기록하고 첫 회차 통과 시 [P2 01 Ultra](../features/interface-intent/prompt.ko.md#p2-01-ultra)로 인계한다. 작업 단위마다 커밋한다.
+
+**P2 분석 요청(2026-12-26).** 기존 워크트리에서 [P2 01 Ultra](../features/interface-intent/prompt.ko.md#p2-01-ultra)로 HUD·CLI·로컬 MCP의 관측·행동 범위와 권한 경계를 분석한다. [P2-A~D별 현재 구현과 누락 항목](../features/interface-intent/p2-analysis.ko.md)을 정리하고 작업 단위마다 커밋한다.
+
+**P2 설계 요청(2026-12-26).** 기존 워크트리에서 [P2 02 Max](../features/interface-intent/prompt.ko.md#p2-02-max)로 매체별 계산과 공개 관측 공유를 비교하고 권한 변경 시 무효화와 원래 주문의 인계 계약을 확정한다. HUD·CLI·로컬 MCP의 기대 출력과 P2-A~D 완료 조건을 구체화하고 작업 단위마다 커밋한다. [공개 관측과 주문 인계 계약](../features/interface-intent/p2-contract.ko.md)은 이 요청에 따른 03 구현 기준이다.
+
+**P2 구현 요청(2026-12-26).** 기존 워크트리에서 [P2 03 Ultra](../features/interface-intent/prompt.ko.md#p2-03-ultra)로 HUD·CLI·로컬 MCP의 공개 관측 공유와 원래 주문 인계, 권한 변경 시 무효화, 입력과 접근성을 구현한다. P2-A~D와 기존 회귀 시험을 검증하고 [04A의 반복 조회 입력](../features/interface-intent/development.ko.md#p2-반복-조회-입력)과 공개 값 구성 횟수를 남긴다. 작업 단위마다 커밋한다.
+
+**P2 기준 측정 요청(2026-12-26).** 기존 워크트리에서 [P2 04A Persistent](../features/interface-intent/prompt.ko.md#p2-04a-persistent)로 HUD·CLI·로컬 MCP의 [반복 조회](../features/interface-intent/development.ko.md#p2-반복-조회-입력)를 한 세트 측정한다. 공개 값 구성 초과 횟수와 p95를 검증하고 04B의 개선 목표와 중단 조건을 확정한다. 작업 단위마다 커밋한다.
+
+**P2 개선 판정 요청(2026-12-26).** 기존 워크트리에서 [P2 04B Persistent](../features/interface-intent/prompt.ko.md#p2-04b-persistent)로 [04A 원자료](../features/interface-intent/progress.ko.md#p2-04a-기준-측정-결과), P2-A~D와 기존 회귀 시험을 재검증한다. K=0과 성능 상한이 유지되면 변경안 0개로 종료하고 [P2 05 Ultra](../features/interface-intent/prompt.ko.md#p2-05-ultra)로 인계한다. 작업 단위마다 커밋한다.
+
+**P2 교차 검증 요청(2026-12-26).** 기존 워크트리에서 [P2 05 Ultra](../features/interface-intent/prompt.ko.md#p2-05-ultra)로 HUD·CLI·로컬 MCP의 P2-A~D, 기존 회귀 시험과 04A·04B의 성능 판정을 독립적으로 대조한다. [교차 검증](../features/interface-intent/progress.ko.md#p2-05-교차-검증-결과)이 통과하면 P2를 완료하고 [P3 01 Ultra](../features/interface-intent/prompt.ko.md#p3-01-ultra)로 인계한다. 작업 단위마다 커밋한다.
+
+**P3 분석 요청(2026-12-26).** 기존 워크트리에서 [P3 01 Ultra](../features/interface-intent/prompt.ko.md#p3-01-ultra)로 공동 편집과 위임의 현행 경로를 분석한다. 계획 수정·취소·재접속 전후의 승인과 예약·사용액을 추적하고 두 계획의 예산 경합과 복구 공백을 재현한다. [P3-A~D별 현재 구현과 누락 항목](../features/interface-intent/p3-analysis.ko.md)을 정리하고 작업 단위마다 커밋한다.
+
+**P3 설계 요청(2026-12-26).** 기존 워크트리에서 [P3 02 Max](../features/interface-intent/prompt.ko.md#p3-02-max)로 고정 계획 승인과 범위 위임을 비교하고 승인에 묶을 판본과 재계획 허용 범위를 확정한다. 두 계획의 예산 경합과 취소·변경·복원 시 확정 순서, 예약 해제와 늦은 결과의 귀속을 구체화하고 작업 단위마다 커밋한다. [공동 편집과 위임 계약](../features/interface-intent/p3-contract.ko.md)은 이 요청에 따른 03 구현 기준이다.
+
+**P3 구현 요청(2026-12-26).** 기존 워크트리에서 [P3 03 Ultra](../features/interface-intent/prompt.ko.md#p3-03-ultra)로 편집기의 계획 검토와 수정, 호스트의 승인·위임·공동 예산, 저장과 복구를 구현한다. 작업 단위마다 커밋하고 [P3-A~D와 회귀 결과](../features/interface-intent/progress.ko.md#p3-03-구현-결과), 패널 이동 8회와 수량 수정 1회의 계획 재생성 횟수를 04A에 남긴다.
+
+**진행 방식 변경(2026-12-26).** 페이즈마다 모드를 다시 나누면서 구현이 끊겼다. [Interface & Intent 개발 계획](../features/interface-intent/development.ko.md#어디서-시작할까)에서 구현을 시작하면 남은 모든 페이즈를 [03 Ultra 한 번](../features/interface-intent/prompt.ko.md#03-ultra-통합-구현)으로 구현·통합한다. 페이즈는 시험과 재개 지점으로 유지한다. P3 구현 이후에는 P4와 P5를 이어서 구현한다. 전체 통합 후 [04 Persistent](../features/interface-intent/prompt.ko.md#04-persistent-최적화와-개선)에서 기준 측정과 필요한 최적화·개선을 함께 진행하고 [05 Ultra](../features/interface-intent/prompt.ko.md#05-ultra-최종-검증)에서 최종 검증한다. 앞서 기록한 페이즈별 요청과 측정 결과는 당시 이력으로 보존한다.
+
+### 연결별 공개 범위와 도구 검증 이력
+
+**구현 요청(2026-12-26).** 새 워크트리에서 [첫 구현 03 Ultra](../features/interface-intent/bound-prompt.ko.md#첫-구현-03-ultra)를 진행한다. P0·P1의 회복과 구매를 함께 구현하고 13개 완료 조건과 기존 회귀 시험을 검증한다. [구현 기록](../features/interface-intent/bound-progress.ko.md)에 기준 판본과 재현 절차를 남긴다.
+
+**첫 회차 검증 요청(2026-12-26).** 03과 같은 워크트리에서 04A 기준 측정, 04B 개선, [05 Ultra 교차 검증](../features/interface-intent/bound-progress.ko.md#첫-구현-05-교차-검증)을 차례로 진행한다. 05에서 원문 시나리오별 확인 범위를 기록하고 P2의 분석에 넘긴다.
+
+**표현과 도구 분석 요청(2026-12-26).** 첫 회차 05를 마친 워크트리에서 [P2 01 Ultra](../features/interface-intent/bound-p2-analysis.ko.md)를 이어간다. 기존 HUD·CLI·로컬 MCP의 실제 조회, 권한 검사와 입력 전달 차이를 기록한다. 매체 간 공유 방식은 다음 설계 단계의 검토 대상이다.
+
+**표현과 도구 설계 요청(2026-12-26).** P2 01과 같은 워크트리에서 [P2 02 Max](../features/interface-intent/p2-design.ko.md)를 진행한다. 같은 반례로 두 방식을 대조한 결과, 03의 설계안은 주체·정책·확정본별 공개 값을 공유하고 주문 조회와 정산을 분리한다. [기대 출력과 검산](../features/interface-intent/bound-p2-contract.ko.md)에 제시한 명령·도구와 로컬 연결은 구현 전 설계다.
+
+**표현과 도구 구현 요청(2026-12-26).** P2 02와 같은 워크트리에서 [P2 03 Ultra](../features/interface-intent/p2-implementation.ko.md)를 진행한다. 기존 상점과 정찰병에 HUD·CLI·로컬 MCP를 연결하고 주체 전환과 입력·알림 재전달, 공개 도구만 사용한 탐색을 확인한다. [03 실행 기록](../features/interface-intent/bound-progress.ko.md#p2-03-ultra-표현과-도구-구현)에 04A용 반복 입력과 검증 범위를 남긴다.
+
+**표현과 도구 기준 측정 요청(2026-12-26).** P2 03과 같은 워크트리에서 [P2 04A Persistent](../features/interface-intent/bound-prompt.ko.md#p2-04a-persistent)를 진행한다. 제품을 유지하고 실제 HUD·CLI·로컬 MCP의 반복 조회를 한 세트 측정한다. [기준 측정 기록](../features/interface-intent/bound-progress.ko.md#p2-04a-persistent-기준-측정)에 초과 구성 합계와 시간 상한, 04B의 완료·중단 조건을 남긴다.
+
+**표현과 도구 개선 검증 요청(2026-12-26).** P2 04A와 같은 워크트리에서 [P2 04B Persistent](../features/interface-intent/bound-prompt.ko.md#p2-04b-persistent)를 진행한다. 저장한 기준 자료와 실제 동작을 대조해 제품 변경이 필요한지 판정하고, [검증 기록](../features/interface-intent/bound-progress.ko.md#p2-04b-persistent-개선-판정)에 채택 근거와 05에서 확인할 범위를 남긴다.
+
+**표현과 도구 교차 검증 요청(2026-12-26).** P2 04B와 같은 워크트리에서 [P2 05 Ultra](../features/interface-intent/bound-progress.ko.md#p2-05-ultra-교차-검증)를 진행한다. 구매와 회복을 세 경로에서 대조하고 새 참가자의 실제 도구 사용, 첫 회차 회귀와 04A 원자료를 검증해 [P3 01 Ultra](../features/interface-intent/bound-prompt.ko.md#p3-01-ultra)에 넘긴다.
+
+**공동 편집과 위임 분석 요청(2026-12-26).** P2 05를 마친 같은 워크트리에서 [P3 01 Ultra](../features/interface-intent/bound-p3-analysis.ko.md)를 진행한다. 기존 검토와 1회 승인, 편집, 공동 예산, 취소와 저장형 방의 복구 한계를 재현해 [실행 기록](../features/interface-intent/bound-progress.ko.md#p3-01-ultra-공동-편집과-위임-분석)에 남긴다. 위임의 범위와 확정 순서는 다음 설계 단계에서 비교한다.
+
+### 후속 인터페이스 피처
+
+**후속 작업 결정(2026-12-26).** [Semantic & Spatial Interface Architecture v2 제안서 원문](../features/semantic-spatial-interface/proposal.ko.md)을 Interface & Intent의 후속 피처로 보존한다. 기존 회복·구매 계획은 유지한다. 후속 제안의 P0~P3 로드맵, 헌법 추가 문구, API와 성능 목표는 검토 단계다.
+
+**후속 제안서 보강 요청(2026-12-26).** 원문을 유지하고 [별도 보강본](../features/semantic-spatial-interface/proposal-revised.ko.md)에 리뷰 결과와 두 피처의 책임, 회복·구매 시험을 이어받는 순서를 정리한다. [리뷰 사례 재현](../features/semantic-spatial-interface/verification.ko.md)에 현행 동작과 검증 방법을 남긴다. 보강본의 입력 처리 규칙, 단계별 완료 조건과 측정 한도는 검토할 제안이다.
+
+**후속 개발 계획과 프롬프트 요청(2026-12-26).** 보강본을 바탕으로 [Semantic & Spatial Interface 단계별 개발 계획](../features/semantic-spatial-interface/development.ko.md)과 [모드별 프롬프트](../features/semantic-spatial-interface/prompt.ko.md)를 작성한다. [Interface & Intent와의 선후 관계](../features/semantic-spatial-interface/development.ko.md#두-피처의-선후-관계)에 두 피처가 공유할 검증 결과와 병행할 수 있는 작업을 명시한다. 후속 회차별 진입 시점과 실험 한도는 검토안이다.
 
 ## 지속 평가 벤치마크
 

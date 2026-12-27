@@ -1,0 +1,54 @@
+{
+  "initial": 2,
+  "rows": [
+    {
+      "order": ["spell", "potion"],
+      "simulations": 2,
+      "delta": 0
+    },
+    {
+      "order": ["potion", "spell"],
+      "simulations": 2,
+      "delta": 0
+    },
+    {
+      "order": ["spell", "potion"],
+      "simulations": 2,
+      "delta": 0
+    },
+    {
+      "order": ["potion", "spell"],
+      "simulations": 2,
+      "delta": 0
+    },
+    {
+      "order": ["spell", "potion"],
+      "simulations": 2,
+      "delta": 0
+    },
+    {
+      "order": ["potion", "spell"],
+      "simulations": 2,
+      "delta": 0
+    },
+    {
+      "order": ["spell", "potion"],
+      "simulations": 2,
+      "delta": 0
+    },
+    {
+      "order": ["potion", "spell"],
+      "simulations": 2,
+      "delta": 0
+    }
+  ],
+  "sortSimulations": 0,
+  "changedInput": {
+    "result": "stale",
+    "reevaluations": 2,
+    "forecasts": [65, 75],
+    "hp": 50,
+    "mana": 1,
+    "potions": 1
+  }
+}

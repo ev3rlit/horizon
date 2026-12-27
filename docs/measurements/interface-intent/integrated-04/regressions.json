@@ -1,0 +1,342 @@
+{
+  "preflight": [
+    {
+      "name": "check",
+      "command": "npm run check",
+      "code": 0
+    },
+    {
+      "name": "public",
+      "command": "npm run check:public-api",
+      "code": 0
+    },
+    {
+      "name": "interface",
+      "command": "npm run test:interface",
+      "code": 0,
+      "tests": 277
+    },
+    {
+      "name": "eleven",
+      "command": "node --import tsx --test --test-concurrency=3 tests/composition-observation.test.ts tests/composition-intent.test.ts tests/testing-world.test.ts tests/composition-behavior.test.ts tests/ui-flow.test.tsx tests/composition-network-actions.test.ts tests/composition-network-confirm.test.ts tests/composition-network-room.test.ts tests/multi-world-fork.test.ts packages/editor/tests/commands.test.ts packages/cli/tests/intent-locations.test.ts",
+      "code": 0,
+      "tests": 54
+    },
+    {
+      "name": "channels",
+      "command": "node --import tsx --test --test-concurrency=3 tests/interface-channels.mjs tests/interface-mcp.test.mjs tests/multi-world-interfaces.mjs",
+      "code": 0,
+      "tests": 15
+    },
+    {
+      "name": "player",
+      "command": "node scripts/interface-intent/verify-player.mjs --integrated",
+      "code": 0
+    },
+    {
+      "name": "editor",
+      "command": "npm --prefix packages/editor test",
+      "code": 0,
+      "tests": 125
+    },
+    {
+      "name": "restore",
+      "command": "node --import tsx scripts/interface-intent/p3-restart.mjs",
+      "code": 0
+    },
+    {
+      "name": "panel",
+      "command": "node --import tsx scripts/interface-intent/p3-panels.mjs",
+      "code": 0
+    },
+    {
+      "name": "comparison",
+      "command": "node --import tsx scripts/interface-intent/p4-compare.mjs",
+      "code": 0
+    },
+    {
+      "name": "markers",
+      "command": "node --import tsx scripts/interface-intent/p5-markers.mjs",
+      "code": 0
+    },
+    {
+      "name": "root",
+      "command": "node --import tsx --test --test-concurrency=4 tests/*.test.ts tests/*.test.tsx tests/*.test.mjs tests/gameplay/*.test.ts",
+      "code": 0,
+      "tests": 2242
+    }
+  ],
+  "final": [
+    {
+      "name": "check",
+      "command": "npm run check",
+      "code": 0
+    },
+    {
+      "name": "cli",
+      "command": "npm --prefix packages/cli run check",
+      "code": 0
+    },
+    {
+      "name": "editor-browser",
+      "command": "env PRODUCTION=1 GL=1 SOFTWARE_GPU=1 node packages/editor/tests/plan-review.mjs",
+      "code": 0,
+      "env": {
+        "node": "v24.18.0",
+        "platform": "darwin",
+        "architecture": "arm64",
+        "mode": "production",
+        "headless": true,
+        "softwareRequested": true,
+        "pages": [
+          {
+            "profile": 1,
+            "version": "159.0.8154.113",
+            "width": 1500,
+            "height": 960,
+            "dpr": 1,
+            "forcedGL": true,
+            "query": ""
+          }
+        ]
+      },
+      "errors": [],
+      "review": {
+        "name": "plan-review",
+        "text": "계획 검토\n해안 도시\n물품 구매\n다시 읽기\nI7 · 의도 4판\n로컬 예제\n목표와 제약\n목표 수량\n수정 확정\nP2 · 계획 2판\n승인함\nAda 계정 · helper 위임 · Counter\nS1 · buy(1)\n선행 단계 · 없음\n예상 효과 · cash.debit · stock.remove · items.add · supplied.emit\n비용 상한 · 8 coin\n기한 900,000 µs · 남은 접수 0회\n예약 0 coin · 사용 4 coin\n실행 동의\n주문 실행\nR1 · 의도 4판 · S1 · applied\n승인 효과 · cash.debit · stock.remove · items.add · supplied.emit\n실제 효과 · cash.debit · stock.remove · items.add · supplied.emit\n구매를 확정했습니다."
+      }
+    },
+    {
+      "name": "editor-build",
+      "command": "npm --prefix packages/editor run build",
+      "code": 0
+    },
+    {
+      "name": "editor-check",
+      "command": "npm --prefix packages/editor run check",
+      "code": 0
+    },
+    {
+      "name": "editor",
+      "command": "npm --prefix packages/editor test",
+      "code": 0,
+      "tests": 125,
+      "pass": 125,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "extended31",
+      "command": "node --import tsx --test --test-concurrency=3 tests/composition-intent.test.ts tests/testing-world.test.ts tests/testing-time.test.ts tests/composition-telemetry.test.ts tests/composition-observation.test.ts tests/composition-network-actions.test.ts tests/composition-network-room.test.ts tests/composition-network-confirm.test.ts tests/composition-plugins.test.ts packages/cli/tests/action-discovery.test.ts packages/cli/tests/service.test.ts tests/context-impact.test.ts tests/context-presentation.test.ts tests/ui-navigation.test.tsx tests/ui-signal.test.tsx tests/composition-domain.test.ts tests/ui-impact.test.tsx tests/composition-signal-observation.test.ts tests/composition-publication.test.ts tests/multi-world-fork.test.ts tests/multi-world-declaration-operations.test.ts tests/multi-world-snapshot.test.ts tests/multi-world-declaration-reconcile.test.ts tests/multi-world-declaration-behavior.test.ts packages/editor/tests/commands.test.ts packages/editor/tests/composer.test.ts packages/editor/tests/live-world.test.ts tests/composition-behavior.test.ts tests/ui-flow.test.tsx packages/cli/tests/intent-locations.test.ts examples/saltwake/defenses.test.ts",
+      "code": 0,
+      "tests": 161,
+      "pass": 161,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "inputs",
+      "command": "shasum -a 256 -c docs/measurements/interface-intent/integrated-04/inputs.sha256",
+      "code": 0
+    },
+    {
+      "name": "interface",
+      "command": "npm run test:interface",
+      "code": 0,
+      "tests": 286,
+      "pass": 286,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "lookout-browser",
+      "command": "node tests/interface-lookout.mjs",
+      "code": 0
+    },
+    {
+      "name": "lookout-build",
+      "command": "node scripts/interface-intent/lookout.mjs",
+      "code": 0
+    },
+    {
+      "name": "lookout-json",
+      "command": "node --input-type=module -e 'import {deepStrictEqual} from \"node:assert\"; import {readFileSync} from \"node:fs\"; const read = path => JSON.parse(readFileSync(path,\"utf8\")); deepStrictEqual(read(process.argv[1]),read(process.argv[2]))' artifacts/interface-lookout/verification.json docs/measurements/interface-intent/integrated-03/lookout.json",
+      "code": 0,
+      "result": "equal",
+      "comparison": "Full JSON including event order and Chrome version",
+      "actual": {
+        "chrome": "159.0.8154.113",
+        "observations": [
+          {
+            "hp": 50,
+            "visible": true,
+            "commit": 0,
+            "values": {
+              "hp": 50,
+              "maxHp": 100,
+              "mana": 1,
+              "potions": 1
+            },
+            "condition": false
+          },
+          {
+            "hp": 50,
+            "visible": false,
+            "commit": 0,
+            "values": {
+              "hp": 50,
+              "maxHp": 100,
+              "mana": 1,
+              "potions": 1
+            },
+            "condition": false
+          },
+          {
+            "hp": 80,
+            "visible": true,
+            "commit": 1,
+            "values": {
+              "hp": 80,
+              "maxHp": 100,
+              "mana": 1,
+              "potions": 0
+            },
+            "condition": true
+          }
+        ],
+        "receipts": {
+          "caption": 1,
+          "announce": 1,
+          "sound": 0,
+          "flash": 0
+        },
+        "action": {
+          "spent": {
+            "potions": 1,
+            "mana": 0
+          },
+          "requests": 1,
+          "events": [
+            "consumed",
+            "healed"
+          ],
+          "simulations": 2
+        },
+        "observer": "정찰대 2명   /   체력 20% 미만 1명"
+      },
+      "actualSha256": "a12d5d539162b1a09e929be814783bde2e86c6845d178ffc8cad7ab8d55c53ca",
+      "expectedSha256": "a23be0ee8addcbe97b8c54e875641c50f99deb09a5713212a41e9f561cbc2427"
+    },
+    {
+      "name": "lookout-match",
+      "command": "cmp artifacts/interface-lookout/verification.json docs/measurements/interface-intent/integrated-03/lookout.json",
+      "code": 1,
+      "result": "byte-mismatch",
+      "difference": "Only the line breaks and indentation in action.events differ. See lookout-json for values and both file hashes."
+    },
+    {
+      "name": "p2cli",
+      "command": "node --import tsx --test --test-concurrency=3 packages/cli/tests/action-discovery.test.ts packages/cli/tests/action-values.test.ts packages/cli/tests/service.test.ts packages/cli/tests/network-actions.test.ts packages/cli/tests/network.test.ts packages/cli/tests/room-delivery.test.ts packages/cli/tests/rooms.test.ts packages/cli/tests/intent.test.ts tests/context-impact.test.ts tests/context-presentation.test.ts tests/composition-domain.test.ts tests/composition-signal-observation.test.ts tests/composition-publication.test.ts tests/ui-signal.test.tsx tests/ui-navigation.test.tsx tests/ui-impact.test.tsx packages/rendering/tests/tools.test.ts",
+      "code": 0,
+      "tests": 75,
+      "pass": 75,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "p2domain",
+      "command": "node --import tsx --test --test-concurrency=2 packages/cli/tests/domain.test.ts packages/cli/tests/session.test.ts",
+      "code": 0,
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "p2extra",
+      "command": "node --import tsx --test --test-concurrency=3 packages/cli/tests/interface.test.ts packages/cli/tests/completion.test.ts packages/cli/tests/input.test.ts packages/cli/tests/pipeline.test.ts",
+      "code": 0,
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "p3docs",
+      "command": "node --import tsx --test tests/docs.test.ts tests/start-guide.test.ts tests/interface-results-crosscheck.test.mjs tests/interface-measurement.test.mjs tests/interface-decision.test.mjs tests/interface-p2-measurement.test.mjs tests/interface-p2-baseline.test.mjs tests/interface-p2-decision.test.mjs",
+      "code": 0,
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "p3editor",
+      "command": "node --import tsx --test --test-concurrency=3 packages/editor/tests/share.test.ts packages/editor/tests/changes.test.ts packages/editor/tests/edit.test.ts packages/editor/tests/ownership.test.ts packages/editor/tests/position.test.ts",
+      "code": 0,
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "p3focused",
+      "command": "node --import tsx --test --test-concurrency=3 tests/interface-delegation.test.ts tests/interface-shared-budget.test.ts tests/interface-delegation-room.test.ts tests/interface-delegated-scout.test.ts tests/interface-plan-editor.test.ts packages/editor/tests/plan-review.test.ts tests/interface-p3-panels.test.mjs",
+      "code": 0,
+      "tests": 54,
+      "pass": 54,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "p3storage",
+      "command": "node --import tsx --test --test-concurrency=3 tests/composition-persistence.test.ts tests/composition-network-orders.test.ts tests/composition-room-review.test.ts packages/editor/tests/composer.test.ts packages/editor/tests/live-world.test.ts packages/cli/tests/rooms.test.ts packages/cli/tests/room-delivery.test.ts packages/cli/tests/intent.test.ts",
+      "code": 0,
+      "tests": 45,
+      "pass": 45,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "public",
+      "command": "npm run check:public-api",
+      "code": 0
+    },
+    {
+      "name": "root",
+      "command": "npm test",
+      "code": 0,
+      "tests": 2251,
+      "pass": 2251,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    {
+      "name": "verify",
+      "command": "node scripts/interface-intent/integrated-p2.mjs verify",
+      "code": 0
+    }
+  ]
+}

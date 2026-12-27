@@ -1,0 +1,112 @@
+{
+  "initial": {
+    "layout": 1,
+    "intent": 3,
+    "plan": 1,
+    "quantity": 2,
+    "approved": true,
+    "generations": 1,
+    "delta": 0
+  },
+  "moves": [
+    {
+      "position": [8, 8],
+      "layout": 2,
+      "intent": 3,
+      "plan": 1,
+      "quantity": 2,
+      "approved": true,
+      "generations": 1,
+      "delta": 0
+    },
+    {
+      "position": [16, 8],
+      "layout": 3,
+      "intent": 3,
+      "plan": 1,
+      "quantity": 2,
+      "approved": true,
+      "generations": 1,
+      "delta": 0
+    },
+    {
+      "position": [24, 8],
+      "layout": 4,
+      "intent": 3,
+      "plan": 1,
+      "quantity": 2,
+      "approved": true,
+      "generations": 1,
+      "delta": 0
+    },
+    {
+      "position": [32, 8],
+      "layout": 5,
+      "intent": 3,
+      "plan": 1,
+      "quantity": 2,
+      "approved": true,
+      "generations": 1,
+      "delta": 0
+    },
+    {
+      "position": [40, 8],
+      "layout": 6,
+      "intent": 3,
+      "plan": 1,
+      "quantity": 2,
+      "approved": true,
+      "generations": 1,
+      "delta": 0
+    },
+    {
+      "position": [48, 8],
+      "layout": 7,
+      "intent": 3,
+      "plan": 1,
+      "quantity": 2,
+      "approved": true,
+      "generations": 1,
+      "delta": 0
+    },
+    {
+      "position": [56, 8],
+      "layout": 8,
+      "intent": 3,
+      "plan": 1,
+      "quantity": 2,
+      "approved": true,
+      "generations": 1,
+      "delta": 0
+    },
+    {
+      "position": [64, 8],
+      "layout": 9,
+      "intent": 3,
+      "plan": 1,
+      "quantity": 2,
+      "approved": true,
+      "generations": 1,
+      "delta": 0
+    }
+  ],
+  "edit": {
+    "layout": 9,
+    "intent": 4,
+    "plan": 2,
+    "quantity": 1,
+    "approved": false,
+    "generations": 2,
+    "delta": 1
+  },
+  "stale": "conflict",
+  "requests": 0,
+  "reserved": {
+    "coin": 0
+  },
+  "spent": {
+    "coin": 0
+  },
+  "moveGenerations": 0,
+  "editGenerations": 1
+}

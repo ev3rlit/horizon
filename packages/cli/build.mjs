@@ -128,6 +128,9 @@ try {
     bundle: true,
     splitting: true,
     packages: 'external',
+    // The root TypeScript config maps this package name to the source barrel.
+    // Keep the shared CLI/MCP adapter on the installed engine at runtime.
+    external: ['everlight-engine/interface'],
     metafile: true,
     plugins: [
       {
@@ -185,6 +188,9 @@ try {
     join(generated, 'core.d.ts'),
     "export * from 'everlight-engine/composition'\nexport type { Diagnostic } from 'everlight-engine/authoring'\nexport type { Migrations } from 'everlight-engine/persistence'\nexport type { TrialPool } from 'everlight-engine/trials'\nexport type { AudioPort } from 'everlight-engine/audio'\nexport type { Renderer, World } from 'everlight-engine/core'\nexport type PluginRegistry = ReturnType<typeof import('everlight-engine/plugins').registry>\n",
   )
+  // Both runtime adapters expose the same SDK types. Keep the smaller command
+  // adapter on the public type boundary when publishing the protocol declarations.
+  await writeFile(join(generated, 'core-command.d.ts'), "export * from './core.js'\n")
   const roots = Object.values(manifest.exports).map(({ types: entry }) =>
     join(generated, relative(types, join(pkg, entry))),
   )

@@ -1,0 +1,704 @@
+{
+  "start": "d4d0b6bd008f0cd201a1f2010b86402749736963",
+  "runtimeChanges": [
+    "660864d1",
+    "4f0116c7"
+  ],
+  "initialWorkingTree": {
+    "tracked": 33,
+    "untracked": 95
+  },
+  "intake": [
+    {
+      "name": "guides",
+      "command": "node --import tsx packages/cli/src/main.ts get guide",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:04Z",
+      "endUTC": "2026-12-27T02:51:05Z"
+    },
+    {
+      "name": "intent-guide",
+      "command": "node --import tsx packages/cli/src/main.ts describe guide intent",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:05Z",
+      "endUTC": "2026-12-27T02:51:05Z"
+    },
+    {
+      "name": "api",
+      "command": "node --import tsx packages/cli/src/main.ts get api",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:05Z",
+      "endUTC": "2026-12-27T02:51:06Z"
+    },
+    {
+      "name": "composition",
+      "command": "node --import tsx packages/cli/src/main.ts get api --module composition",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:06Z",
+      "endUTC": "2026-12-27T02:51:07Z"
+    },
+    {
+      "name": "api-interface",
+      "command": "node --import tsx packages/cli/src/main.ts get api --module interface",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:07Z",
+      "endUTC": "2026-12-27T02:51:08Z"
+    },
+    {
+      "name": "describe",
+      "command": "node --import tsx packages/cli/src/main.ts describe api judgeGoal,comparePlans",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:08Z",
+      "endUTC": "2026-12-27T02:51:09Z"
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:18Z",
+      "endUTC": "2026-12-27T02:51:32Z"
+    },
+    {
+      "name": "core",
+      "command": "npm run package:core",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:32Z",
+      "endUTC": "2026-12-27T02:51:48Z"
+    },
+    {
+      "name": "cli-check",
+      "command": "npm --prefix packages/cli run check",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:48Z",
+      "endUTC": "2026-12-27T02:51:51Z"
+    },
+    {
+      "name": "cli-build",
+      "command": "npm --prefix packages/cli run build",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:51Z",
+      "endUTC": "2026-12-27T02:51:55Z"
+    },
+    {
+      "name": "inputs",
+      "command": "shasum -a 256 -c docs/measurements/interface-intent/integrated-04/inputs.sha256",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:55Z",
+      "endUTC": "2026-12-27T02:51:55Z"
+    },
+    {
+      "name": "public",
+      "command": "npm run check:public-api",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:55Z",
+      "endUTC": "2026-12-27T02:52:15Z"
+    },
+    {
+      "name": "check",
+      "command": "npm run check",
+      "code": 0,
+      "startUTC": "2026-12-27T02:51:57Z",
+      "endUTC": "2026-12-27T02:52:00Z"
+    },
+    {
+      "name": "editor-check",
+      "command": "npm --prefix packages/editor run check",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:00Z",
+      "endUTC": "2026-12-27T02:52:03Z"
+    },
+    {
+      "name": "editor-test",
+      "command": "npm --prefix packages/editor test",
+      "code": 0,
+      "tests": 125,
+      "pass": 125,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T02:52:03Z",
+      "endUTC": "2026-12-27T02:52:12Z"
+    },
+    {
+      "name": "editor-build",
+      "command": "npm --prefix packages/editor run build",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:12Z",
+      "endUTC": "2026-12-27T02:52:14Z"
+    },
+    {
+      "name": "editor-browser",
+      "command": "env PRODUCTION=1 GL=1 SOFTWARE_GPU=1 node packages/editor/tests/plan-review.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:14Z",
+      "endUTC": "2026-12-27T02:52:33Z"
+    },
+    {
+      "name": "lookout-build",
+      "command": "node scripts/interface-intent/lookout.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:33Z",
+      "endUTC": "2026-12-27T02:52:35Z"
+    },
+    {
+      "name": "lookout-browser",
+      "command": "node tests/interface-lookout.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:35Z",
+      "endUTC": "2026-12-27T02:52:51Z"
+    },
+    {
+      "name": "interface",
+      "command": "npm run test:interface",
+      "code": 0,
+      "tests": 286,
+      "pass": 286,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T02:52:51Z",
+      "endUTC": "2026-12-27T02:53:12Z"
+    },
+    {
+      "name": "root",
+      "command": "npm test",
+      "code": 0,
+      "tests": 2251,
+      "pass": 2251,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T02:53:12Z",
+      "endUTC": "2026-12-27T02:54:34Z"
+    }
+  ],
+  "controls": [
+    {
+      "name": "headless",
+      "command": "node --import tsx examples/interface-intent/headless.ts",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:47Z",
+      "endUTC": "2026-12-27T02:52:47Z"
+    },
+    {
+      "name": "direct",
+      "command": "node --import tsx examples/interface-intent/direct.ts",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:47Z",
+      "endUTC": "2026-12-27T02:52:48Z"
+    },
+    {
+      "name": "examples",
+      "command": "node scripts/interface-intent/verify-examples.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:43Z",
+      "endUTC": "2026-12-27T02:52:45Z"
+    },
+    {
+      "name": "examples-bound",
+      "command": "node scripts/interface-bound/verify-examples.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:45Z",
+      "endUTC": "2026-12-27T02:52:47Z"
+    },
+    {
+      "name": "live",
+      "command": "npm run sample:interface:live",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:48Z",
+      "endUTC": "2026-12-27T02:52:49Z"
+    },
+    {
+      "name": "reads",
+      "command": "npm run sample:interface:reads",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:49Z",
+      "endUTC": "2026-12-27T02:52:53Z"
+    },
+    {
+      "name": "controls",
+      "command": "node scripts/interface-intent/verify-controls-05.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T03:07:26Z",
+      "endUTC": "2026-12-27T03:07:37Z"
+    },
+    {
+      "name": "p2-functional",
+      "command": "node --import tsx scripts/interface-intent/repeat.mjs --verify",
+      "code": 0,
+      "startUTC": "2026-12-27T02:53:01Z",
+      "endUTC": "2026-12-27T02:53:04Z"
+    },
+    {
+      "name": "startup",
+      "command": "node tests/interface-player-startup.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:53:00Z",
+      "endUTC": "2026-12-27T02:53:01Z"
+    },
+    {
+      "name": "integrated-player",
+      "command": "node scripts/interface-intent/verify-player.mjs --integrated",
+      "code": 0,
+      "startUTC": "2026-12-27T02:52:53Z",
+      "endUTC": "2026-12-27T02:53:00Z"
+    },
+    {
+      "name": "capture",
+      "command": "node scripts/interface-intent/verify-player.mjs --write-final artifacts/ii/integrated-05/player.jsonl",
+      "code": 0,
+      "startUTC": "2026-12-27T03:03:44Z",
+      "endUTC": "2026-12-27T03:03:59Z"
+    },
+    {
+      "name": "player-final",
+      "command": "node scripts/interface-intent/verify-player.mjs --final artifacts/ii/integrated-05/player.jsonl",
+      "code": 0,
+      "startUTC": "2026-12-27T03:03:59Z",
+      "endUTC": "2026-12-27T03:04:14Z"
+    },
+    {
+      "name": "player-replay",
+      "command": "node scripts/interface-intent/verify-player.mjs --final",
+      "code": 0,
+      "startUTC": "2026-12-27T03:11:29Z",
+      "endUTC": "2026-12-27T03:11:41Z"
+    },
+    {
+      "name": "player-old",
+      "command": "node scripts/interface-intent/verify-player.mjs --integrated",
+      "code": 0,
+      "startUTC": "2026-12-27T03:04:14Z",
+      "endUTC": "2026-12-27T03:04:29Z"
+    },
+    {
+      "name": "player-p2",
+      "command": "node scripts/interface-intent/verify-player.mjs --crosscheck",
+      "code": 0,
+      "startUTC": "2026-12-27T03:04:29Z",
+      "endUTC": "2026-12-27T03:04:33Z"
+    }
+  ],
+  "historicalCases": [
+    {
+      "name": "proof-edit",
+      "command": "node --import tsx scripts/interface-intent/p3-edit.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:53:04Z",
+      "endUTC": "2026-12-27T02:53:05Z"
+    },
+    {
+      "name": "proof-delegation",
+      "command": "node --import tsx scripts/interface-intent/p3-delegation.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:53:05Z",
+      "endUTC": "2026-12-27T02:53:06Z"
+    },
+    {
+      "name": "proof-budget",
+      "command": "node --import tsx scripts/interface-intent/p3-budget.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:53:06Z",
+      "endUTC": "2026-12-27T02:53:06Z"
+    },
+    {
+      "name": "proof-order",
+      "command": "node --import tsx scripts/interface-intent/p3-order.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:53:06Z",
+      "endUTC": "2026-12-27T02:53:07Z"
+    },
+    {
+      "name": "proof-recovery",
+      "command": "node --import tsx scripts/interface-intent/p3-recovery.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:53:07Z",
+      "endUTC": "2026-12-27T02:53:07Z"
+    },
+    {
+      "name": "proof-room",
+      "command": "node --import tsx scripts/interface-intent/p3-room.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:53:07Z",
+      "endUTC": "2026-12-27T02:53:23Z"
+    }
+  ],
+  "currentCases": [
+    {
+      "name": "effects-restart",
+      "command": "node --import tsx scripts/interface-intent/p3-restart.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T03:11:41Z",
+      "endUTC": "2026-12-27T03:11:46Z"
+    },
+    {
+      "name": "panels-final",
+      "command": "node --import tsx scripts/interface-intent/p3-panels.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T03:11:46Z",
+      "endUTC": "2026-12-27T03:11:49Z"
+    },
+    {
+      "name": "comparison-final",
+      "command": "node --import tsx scripts/interface-intent/p4-compare.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T03:11:49Z",
+      "endUTC": "2026-12-27T03:11:50Z"
+    },
+    {
+      "name": "markers-final",
+      "command": "node --import tsx scripts/interface-intent/p5-markers.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T03:11:50Z",
+      "endUTC": "2026-12-27T03:11:51Z"
+    },
+    {
+      "name": "widget-rebuild",
+      "command": "node scripts/interface-intent/lookout.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:53:36Z",
+      "endUTC": "2026-12-27T02:53:39Z"
+    },
+    {
+      "name": "lookout-final",
+      "command": "node tests/interface-lookout.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:56:43Z",
+      "endUTC": "2026-12-27T02:57:38Z"
+    },
+    {
+      "name": "space",
+      "command": "node tests/interface-final-space.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T02:56:16Z",
+      "endUTC": "2026-12-27T02:56:43Z"
+    },
+    {
+      "name": "final-effects",
+      "command": "node --import tsx --test --test-concurrency=2 tests/interface-final-effects.test.mjs tests/interface-compared-shop.test.ts tests/interface-delegation-room.test.ts tests/interface-shared-budget.test.ts",
+      "code": 0,
+      "tests": 48,
+      "pass": 48,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:02:08Z",
+      "endUTC": "2026-12-27T03:02:13Z"
+    },
+    {
+      "name": "recovery-grid",
+      "command": "node --import tsx --test tests/interface-final-recovery.mjs",
+      "code": 0,
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:12:32Z",
+      "endUTC": "2026-12-27T03:12:36Z"
+    },
+    {
+      "name": "extra-crosschecks",
+      "command": "node --import tsx --test tests/interface-final-effects.test.mjs tests/interface-final-recovery.mjs",
+      "code": 0,
+      "tests": 21,
+      "pass": 21,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:18:41Z",
+      "endUTC": "2026-12-27T03:18:43Z"
+    }
+  ],
+  "regressions": [
+    {
+      "name": "eleven",
+      "command": "node --import tsx --test --test-concurrency=3 tests/composition-observation.test.ts tests/composition-intent.test.ts tests/testing-world.test.ts tests/composition-behavior.test.ts tests/ui-flow.test.tsx tests/composition-network-actions.test.ts tests/composition-network-confirm.test.ts tests/composition-network-room.test.ts tests/multi-world-fork.test.ts packages/editor/tests/commands.test.ts packages/cli/tests/intent-locations.test.ts",
+      "code": 0,
+      "tests": 54,
+      "pass": 54,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T02:53:31Z",
+      "endUTC": "2026-12-27T02:54:13Z"
+    },
+    {
+      "name": "extended31",
+      "command": "node --import tsx --test --test-concurrency=3 tests/composition-intent.test.ts tests/testing-world.test.ts tests/testing-time.test.ts tests/composition-telemetry.test.ts tests/composition-observation.test.ts tests/composition-network-actions.test.ts tests/composition-network-room.test.ts tests/composition-network-confirm.test.ts tests/composition-plugins.test.ts packages/cli/tests/action-discovery.test.ts packages/cli/tests/service.test.ts tests/context-impact.test.ts tests/context-presentation.test.ts tests/ui-navigation.test.tsx tests/ui-signal.test.tsx tests/composition-domain.test.ts tests/ui-impact.test.tsx tests/composition-signal-observation.test.ts tests/composition-publication.test.ts tests/multi-world-fork.test.ts tests/multi-world-declaration-operations.test.ts tests/multi-world-snapshot.test.ts tests/multi-world-declaration-reconcile.test.ts tests/multi-world-declaration-behavior.test.ts packages/editor/tests/commands.test.ts packages/editor/tests/composer.test.ts packages/editor/tests/live-world.test.ts tests/composition-behavior.test.ts tests/ui-flow.test.tsx packages/cli/tests/intent-locations.test.ts examples/saltwake/defenses.test.ts",
+      "code": 0,
+      "tests": 161,
+      "pass": 161,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T02:54:38Z",
+      "endUTC": "2026-12-27T02:56:21Z"
+    },
+    {
+      "name": "p2cli",
+      "command": "node --import tsx --test --test-concurrency=3 packages/cli/tests/action-discovery.test.ts packages/cli/tests/action-values.test.ts packages/cli/tests/service.test.ts packages/cli/tests/network-actions.test.ts packages/cli/tests/network.test.ts packages/cli/tests/room-delivery.test.ts packages/cli/tests/rooms.test.ts packages/cli/tests/intent.test.ts tests/context-impact.test.ts tests/context-presentation.test.ts tests/composition-domain.test.ts tests/composition-signal-observation.test.ts tests/composition-publication.test.ts tests/ui-signal.test.tsx tests/ui-navigation.test.tsx tests/ui-impact.test.tsx packages/rendering/tests/tools.test.ts",
+      "code": 0,
+      "tests": 75,
+      "pass": 75,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T02:56:21Z",
+      "endUTC": "2026-12-27T03:03:17Z"
+    },
+    {
+      "name": "p2domain",
+      "command": "node --import tsx --test --test-concurrency=2 packages/cli/tests/domain.test.ts packages/cli/tests/session.test.ts",
+      "code": 0,
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:03:17Z",
+      "endUTC": "2026-12-27T03:05:55Z"
+    },
+    {
+      "name": "p2extra",
+      "command": "node --import tsx --test --test-concurrency=3 packages/cli/tests/interface.test.ts packages/cli/tests/completion.test.ts packages/cli/tests/input.test.ts packages/cli/tests/pipeline.test.ts",
+      "code": 0,
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:05:55Z",
+      "endUTC": "2026-12-27T03:07:32Z"
+    },
+    {
+      "name": "channels",
+      "command": "node --import tsx --test --test-concurrency=3 tests/interface-channels.mjs tests/interface-mcp.test.mjs tests/multi-world-interfaces.mjs",
+      "code": 0,
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T02:54:13Z",
+      "endUTC": "2026-12-27T02:54:38Z"
+    },
+    {
+      "name": "channels-final",
+      "command": "node --import tsx --test --test-concurrency=3 tests/interface-channels.mjs tests/interface-mcp.test.mjs tests/multi-world-interfaces.mjs tests/interface-p2-sample.mjs",
+      "code": 0,
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:10:46Z",
+      "endUTC": "2026-12-27T03:11:29Z"
+    },
+    {
+      "name": "p3focused",
+      "command": "node --import tsx --test --test-concurrency=3 tests/interface-delegation.test.ts tests/interface-shared-budget.test.ts tests/interface-delegation-room.test.ts tests/interface-delegated-scout.test.ts tests/interface-plan-editor.test.ts packages/editor/tests/plan-review.test.ts tests/interface-p3-panels.test.mjs",
+      "code": 0,
+      "tests": 54,
+      "pass": 54,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:07:39Z",
+      "endUTC": "2026-12-27T03:07:41Z"
+    },
+    {
+      "name": "p3storage",
+      "command": "node --import tsx --test --test-concurrency=3 tests/composition-persistence.test.ts tests/composition-network-orders.test.ts tests/composition-room-review.test.ts packages/editor/tests/composer.test.ts packages/editor/tests/live-world.test.ts packages/cli/tests/rooms.test.ts packages/cli/tests/room-delivery.test.ts packages/cli/tests/intent.test.ts",
+      "code": 0,
+      "tests": 45,
+      "pass": 45,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:07:41Z",
+      "endUTC": "2026-12-27T03:09:50Z"
+    },
+    {
+      "name": "p3editor",
+      "command": "node --import tsx --test --test-concurrency=3 packages/editor/tests/share.test.ts packages/editor/tests/changes.test.ts packages/editor/tests/edit.test.ts packages/editor/tests/ownership.test.ts packages/editor/tests/position.test.ts",
+      "code": 0,
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:07:35Z",
+      "endUTC": "2026-12-27T03:07:39Z"
+    },
+    {
+      "name": "p3docs",
+      "command": "node --import tsx --test tests/docs.test.ts tests/start-guide.test.ts tests/interface-results-crosscheck.test.mjs tests/interface-measurement.test.mjs tests/interface-decision.test.mjs tests/interface-p2-measurement.test.mjs tests/interface-p2-baseline.test.mjs tests/interface-p2-decision.test.mjs",
+      "code": 0,
+      "tests": 26,
+      "pass": 26,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:07:32Z",
+      "endUTC": "2026-12-27T03:07:35Z"
+    },
+    {
+      "name": "final-check",
+      "command": "npm run check",
+      "code": 0,
+      "startUTC": "2026-12-27T03:02:13Z",
+      "endUTC": "2026-12-27T03:02:33Z"
+    },
+    {
+      "name": "interface-final",
+      "command": "npm run test:interface",
+      "code": 0,
+      "tests": 301,
+      "pass": 301,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:07:49Z",
+      "endUTC": "2026-12-27T03:08:30Z"
+    },
+    {
+      "name": "root-final",
+      "command": "npm test",
+      "code": 0,
+      "tests": 2266,
+      "pass": 2266,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:08:30Z",
+      "endUTC": "2026-12-27T03:10:05Z"
+    },
+    {
+      "name": "public-final",
+      "command": "npm run check:public-api",
+      "code": 0,
+      "startUTC": "2026-12-27T03:10:05Z",
+      "endUTC": "2026-12-27T03:11:35Z"
+    },
+    {
+      "name": "cli-full",
+      "command": "node --import tsx --test --test-concurrency=4 packages/cli/tests/*.test.ts",
+      "code": 0,
+      "files": 269,
+      "tests": 964,
+      "pass": 964,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T02:52:15Z",
+      "endUTC": "2026-12-27T03:30:02Z"
+    },
+    {
+      "name": "consumer",
+      "command": "node packages/cli/tests/consumer.mjs --models-only",
+      "code": 0,
+      "consumer": {
+        "tarball": "everlight-cli-0.1.0.tgz",
+        "engine": "0.2.0",
+        "engineSha256": "ee73b28b2e071beb3e03d11e7f39b5bce6b4a31e48db0d9dfff9660c75e5560a",
+        "models": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ]
+      },
+      "startUTC": "2026-12-27T03:11:35Z",
+      "endUTC": "2026-12-27T03:22:17Z"
+    },
+    {
+      "name": "verification-format",
+      "command": "node_modules/.bin/prettier --check tests/interface-final-recovery.mjs tests/interface-final-effects.test.mjs tests/interface-final-space.mjs scripts/interface-intent/verify-controls-05.mjs scripts/interface-intent/verify-player.mjs scripts/interface-intent/audit-05.mjs examples/interface-intent/compared-shop.ts examples/interface-intent/delegated-shop.ts examples/interface-intent/lookout/consumer.ts",
+      "code": 0,
+      "startUTC": "2026-12-27T03:12:37Z",
+      "endUTC": "2026-12-27T03:12:40Z"
+    }
+  ],
+  "performance": [
+    {
+      "name": "archives",
+      "command": "node scripts/interface-intent/integrated-archives.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T03:12:36Z",
+      "endUTC": "2026-12-27T03:12:36Z"
+    },
+    {
+      "name": "before-decision",
+      "command": "node scripts/interface-intent/integrated-measure.mjs verify",
+      "code": 2,
+      "expected": 2,
+      "startUTC": "2026-12-27T03:18:43Z",
+      "endUTC": "2026-12-27T03:18:43Z"
+    },
+    {
+      "name": "protocol",
+      "command": "node scripts/interface-intent/integrated-p2.mjs verify",
+      "code": 0,
+      "startUTC": "2026-12-27T03:10:11Z",
+      "endUTC": "2026-12-27T03:10:11Z"
+    },
+    {
+      "name": "archived-decisions",
+      "command": "node --test tests/interface-integrated-04.test.mjs tests/interface-integrated-results.test.mjs",
+      "code": 0,
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:12:36Z",
+      "endUTC": "2026-12-27T03:12:37Z"
+    },
+    {
+      "name": "audit",
+      "command": "node scripts/interface-intent/audit-05.mjs",
+      "code": 0,
+      "startUTC": "2026-12-27T03:10:11Z",
+      "endUTC": "2026-12-27T03:10:11Z"
+    }
+  ],
+  "documentation": [
+    {
+      "name": "docs-final",
+      "command": "node --import tsx --test tests/docs.test.ts tests/start-guide.test.ts tests/interface-integrated-04.test.mjs tests/interface-integrated-results.test.mjs",
+      "code": 0,
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "startUTC": "2026-12-27T03:30:30Z",
+      "endUTC": "2026-12-27T03:30:31Z"
+    }
+  ]
+}

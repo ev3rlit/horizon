@@ -1,0 +1,62 @@
+{
+  "frames": [
+    {
+      "frame": 1,
+      "observations": 1000,
+      "below": 200,
+      "visibleCommands": 100,
+      "occludedCommands": 0
+    },
+    {
+      "frame": 2,
+      "observations": 1000,
+      "below": 200,
+      "visibleCommands": 100,
+      "occludedCommands": 0
+    },
+    {
+      "frame": 3,
+      "observations": 1000,
+      "below": 200,
+      "visibleCommands": 100,
+      "occludedCommands": 0
+    },
+    {
+      "frame": 4,
+      "observations": 1000,
+      "below": 200,
+      "visibleCommands": 100,
+      "occludedCommands": 0
+    },
+    {
+      "frame": 5,
+      "observations": 1000,
+      "below": 200,
+      "visibleCommands": 100,
+      "occludedCommands": 0
+    },
+    {
+      "frame": 6,
+      "observations": 1000,
+      "below": 200,
+      "visibleCommands": 100,
+      "occludedCommands": 0
+    },
+    {
+      "frame": 7,
+      "observations": 1000,
+      "below": 200,
+      "visibleCommands": 100,
+      "occludedCommands": 0
+    },
+    {
+      "frame": 8,
+      "observations": 1000,
+      "below": 200,
+      "visibleCommands": 100,
+      "occludedCommands": 0
+    }
+  ],
+  "visibleCommands": 800,
+  "occludedCommands": 0
+}

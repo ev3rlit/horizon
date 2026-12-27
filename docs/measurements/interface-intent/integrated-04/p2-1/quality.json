@@ -1,0 +1,102 @@
+[
+  {
+    "command": "npm run package:core",
+    "code": 0,
+    "elapsedNs": 16451185500
+  },
+  {
+    "command": "npm --prefix packages/cli run build",
+    "code": 0,
+    "elapsedNs": 4049670542
+  },
+  {
+    "command": "npm run check",
+    "code": 0,
+    "elapsedNs": 3037771750
+  },
+  {
+    "command": "npm run check:public-api",
+    "code": 0,
+    "elapsedNs": 9627958625
+  },
+  {
+    "command": "npm --prefix packages/cli run check",
+    "code": 0,
+    "elapsedNs": 2149059000
+  },
+  {
+    "command": "node tests/interface-player-startup.mjs",
+    "code": 0,
+    "elapsedNs": 579822875,
+    "modules": {
+      "source": {
+        "modules": 292,
+        "core": 111,
+        "cli": 8,
+        "schemas": 0,
+        "testing": 0,
+        "workspace": 0
+      },
+      "bound": {
+        "modules": 344,
+        "core": 162,
+        "cli": 9,
+        "schemas": 0,
+        "testing": 0,
+        "workspace": 0
+      },
+      "mcp": {
+        "modules": 195,
+        "core": 21,
+        "cli": 0,
+        "schemas": 0,
+        "testing": 0,
+        "workspace": 0
+      }
+    }
+  },
+  {
+    "command": "node packages/cli/tests/consumer.mjs --models-only",
+    "code": 0,
+    "elapsedNs": 247105241000
+  },
+  {
+    "command": "npm run test:interface",
+    "code": 0,
+    "elapsedNs": 14209160459,
+    "tests": 283
+  },
+  {
+    "command": "node --import tsx --test --test-concurrency=3 tests/interface-channels.mjs tests/interface-mcp.test.mjs tests/multi-world-interfaces.mjs tests/interface-p2-sample.mjs",
+    "code": 0,
+    "elapsedNs": 9654967500,
+    "tests": 17
+  },
+  {
+    "command": "node scripts/interface-intent/verify-player.mjs --integrated",
+    "code": 0,
+    "elapsedNs": 5937007167
+  },
+  {
+    "command": "node --import tsx scripts/interface-intent/repeat.mjs --verify",
+    "code": 0,
+    "elapsedNs": 1661056792
+  },
+  {
+    "command": "node --import tsx scripts/interface-bound/p2-sample.ts",
+    "code": 0,
+    "elapsedNs": 2055583292
+  },
+  {
+    "command": "node --import tsx --test --test-concurrency=3 packages/cli/tests/*.test.ts",
+    "code": 0,
+    "elapsedNs": 1710441593709,
+    "tests": 964
+  },
+  {
+    "command": "node --import tsx --test --test-concurrency=4 tests/*.test.ts tests/*.test.tsx tests/*.test.mjs tests/gameplay/*.test.ts",
+    "code": 0,
+    "elapsedNs": 56073287583,
+    "tests": 2248
+  }
+]

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>새벽 능선 · Everlight</title>
+    <link rel="stylesheet" href="lookout.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          width="36"
+          height="36"
+          viewBox="0 0 40 40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.3"
+          aria-hidden="true"
+        >
+          <path d="M3 30 17 6l15 24H3Zm11 0 11-18 12 18h-5M9 20l6 1 4-5 5 3" /></svg
+        >EVERLIGHT
+      </div>
+      <span class="tag">정찰대 관측소</span>
+      <nav aria-label="작업 공간">
+        <button id="save">배치 저장</button><button id="restore">불러오기</button>
+        <button id="role">관전자 전환</button>
+      </nav>
+    </header>
+    <main>
+      <section aria-label="정찰 지역" class="land">
+        <div id="scene">
+          <canvas aria-label="새벽 능선의 정찰대" role="img"></canvas>
+          <div class="location">
+            <small>SECTOR 07</small>
+            <h1>새벽 능선</h1>
+          </div>
+          <button id="turn" aria-pressed="false">뒤돌아보기</button>
+          <div id="markers" aria-label="월드 마커"></div>
+          <div class="south"><span id="summary"></span><span id="facing">N · 북쪽</span></div>
+        </div>
+        <div id="roster" aria-label="부대 현황"></div>
+      </section>
+      <section class="panel" aria-label="계획 비교">
+        <div class="title">
+          <small id="status">회복 계획</small
+          ><button id="variant" aria-pressed="false" aria-keyshortcuts="V">숫자 보기</button>
+        </div>
+        <h2 id="name"></h2>
+        <div id="health"></div>
+        <div id="review">
+          <div id="goal"></div>
+          <div class="title">
+            <h3>회복 수단</h3>
+            <button id="sort" aria-pressed="false">예상 체력 ↑</button>
+          </div>
+          <div id="rows"></div>
+          <div id="constraints"></div>
+          <button id="use" aria-keyshortcuts="Enter"></button>
+        </div>
+        <div id="info"></div>
+        <p id="caption"></p>
+        <div class="sr" role="status" id="announce" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer>
+      <div>
+        <label><input type="checkbox" id="mute" checked />음소거</label
+        ><label><input type="checkbox" id="reduce" checked />동작 줄이기</label>
+      </div>
+      <span id="notice" role="status"></span><span class="keys"><kbd>V</kbd> 체력 표시 전환</span>
+    </footer>
+    <script src="consumer.js"></script>
+    <script src="example.js"></script>
+  </body>
+</html>

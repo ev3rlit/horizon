@@ -1,4 +1,4 @@
-import { declarationWriter } from './core.js'
+import { declarationWriter } from './core-command.js'
 import { unwrap } from './protocol.js'
 
 // Plain JSON.stringify loses the sign of zero, e.g. in a contact normal.

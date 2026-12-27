@@ -1,0 +1,50 @@
+{
+  "K": 0,
+  "excess": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "totals": {
+    "samples": 500,
+    "checks": 8000,
+    "reads": 8000,
+    "builds": 2000,
+    "submissions": 0,
+    "confirmations": 0,
+    "hudModels": 4000,
+    "cliJson": 2000,
+    "mcpJsonRpc": 2000,
+    "mcpContent": 2000
+  },
+  "byScope": {
+    "Ada/0": 500,
+    "Bo/0": 500,
+    "Ada/1": 500,
+    "Bo/1": 500
+  },
+  "readsNs": {
+    "p95": [
+      5462496167,
+      7752404958,
+      8652707125,
+      3761801375,
+      4913851167
+    ],
+    "median": 5462496167,
+    "min": 3761801375,
+    "max": 8652707125,
+    "range": 4890905750
+  },
+  "upperNs": 8652707125,
+  "hashes": {
+    "context.json": "77b68762c63ebc90e9666759ec6a13076c3292d65e7f5b1142389fbce9ac1e84",
+    "run-1.jsonl": "1bdcd6d5c4bc54d3e62a11180b49bbf5a9ef20da1c3c2be73de81ae73d39ff3f",
+    "run-2.jsonl": "eda480f336a897687cba0e5a62942807fcd833736a2f7079964caf978adc392b",
+    "run-3.jsonl": "da41536d6f30422e7160fdd483bd8fff853a39df26d2d764b9ca5253373bc752",
+    "run-4.jsonl": "d6542a915023214419bc6b983d76cfd95c3027f699ab59053499d2ce5f98d3e7",
+    "run-5.jsonl": "28ebe261970916d4e808878cde5636252d9c6e7c9aa82931fa6dcd2f806bf038"
+  }
+}

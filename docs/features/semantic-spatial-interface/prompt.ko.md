@@ -1,5 +1,7 @@
 # Semantic & Spatial Interface 모드별 개발 프롬프트
 
+**후속 피처의 범위** · [선행 통합 기록](../interface-intent/integration.ko.md)에서 입력과 검증 근거를 가져온다. 후속 P0-A~D와 P1~P3은 02에서 함께 확정하고 한 번의 03에서 구현한다. 아래 선행 P별 05 표기는 선행 피처의 최종 검증에서 확인할 해당 시험 근거를 뜻한다. 기능별로 04·05를 반복하지 않는다.
+
 [단계별 계획과 시험 28건](development.ko.md) · [두 피처의 선후 관계](development.ko.md#두-피처의-선후-관계) · [제안서 보강본](proposal-revised.ko.md) · [리뷰 사례 재현](verification.ko.md) · [선행 프롬프트](../interface-intent/prompt.ko.md)
 
 ## 03 Ultra 통합 구현
@@ -56,7 +58,7 @@ P0-D는 선택·언어별 목표 5ms를 사용한다. 나머지는 입력별 불
 
 ## P0-A
 
-[P0-A 관측과 행동](development.ko.md#p0-a-관측과-행동) · [선행 첫 회차 05](../interface-intent/prompt.ko.md#첫-구현-05-ultra) 통과 후 P0-B와 병행
+[P0-A 관측과 행동](development.ko.md#p0-a-관측과-행동) · [선행 첫 회차 05](../interface-intent/prompt.ko.md#05-ultra-최종-검증) 통과 후 P0-B와 병행
 
 ### P0-A 01 Ultra
 
@@ -112,7 +114,7 @@ docs/features/semantic-spatial-interface/prompt.ko.md의 공통 지침을 적용
 
 ## P0-B
 
-[P0-B 작성과 저장](development.ko.md#p0-b-작성과-저장) · [선행 첫 회차 05](../interface-intent/prompt.ko.md#첫-구현-05-ultra) 통과 후 P0-A와 병행
+[P0-B 작성과 저장](development.ko.md#p0-b-작성과-저장) · [선행 첫 회차 05](../interface-intent/prompt.ko.md#05-ultra-최종-검증) 통과 후 P0-A와 병행
 
 ### P0-B 01 Ultra
 
@@ -168,7 +170,7 @@ docs/features/semantic-spatial-interface/prompt.ko.md의 공통 지침을 적용
 
 ## P0-C
 
-[P0-C DOM 제작](development.ko.md#p0-c-dom-제작) · 후속 [P0-A 03](#p0-a-03-ultra)과 [P0-B 03](#p0-b-03-ultra), [선행 P2 03](../interface-intent/prompt.ko.md#p2-03-ultra) 통과
+[P0-C DOM 제작](development.ko.md#p0-c-dom-제작) · 후속 [P0-A 03](#p0-a-03-ultra)과 [P0-B 03](#p0-b-03-ultra), [선행 P2 03](../interface-intent/prompt.ko.md#03-ultra-통합-구현) 통과
 
 ### P0-C 01 Ultra
 
@@ -223,7 +225,7 @@ docs/features/semantic-spatial-interface/prompt.ko.md의 공통 지침을 적용
 
 ## P0-D
 
-[P0-D 공유 선택과 교체](development.ko.md#p0-d-공유-선택과-교체) · 후속 [P0-C 03](#p0-c-03-ultra)과 [선행 P2 05](../interface-intent/prompt.ko.md#p2-05-ultra) 통과 · [첫 인수표](development.ko.md#첫-마일스톤-인수표)
+[P0-D 공유 선택과 교체](development.ko.md#p0-d-공유-선택과-교체) · 후속 [P0-C 03](#p0-c-03-ultra)과 [선행 P2 05](../interface-intent/prompt.ko.md#05-ultra-최종-검증) 통과 · [첫 인수표](development.ko.md#첫-마일스톤-인수표)
 
 ### P0-D 01 Ultra
 
@@ -278,7 +280,7 @@ docs/features/semantic-spatial-interface/prompt.ko.md의 공통 지침을 적용
 
 ## P1
 
-[P1 Native UI와 편집](development.ko.md#p1-native-ui와-편집) · 후속 [P0-D 03](#p0-d-03-ultra)으로 GPU·탐색 시작 · 편집 통합 전 [선행 P3 05](../interface-intent/prompt.ko.md#p3-05-ultra) 확인
+[P1 Native UI와 편집](development.ko.md#p1-native-ui와-편집) · 후속 [P0-D 03](#p0-d-03-ultra)으로 GPU·탐색 시작 · 편집 통합 전 [선행 P3 05](../interface-intent/prompt.ko.md#05-ultra-최종-검증) 확인
 
 ### P1 01 Ultra
 
@@ -333,7 +335,7 @@ docs/features/semantic-spatial-interface/prompt.ko.md의 공통 지침을 적용
 
 ## P2
 
-[P2 공간과 시간](development.ko.md#p2-공간과-시간) · 후속 [P1 03](#p1-03-ultra)과 [선행 P4 05](../interface-intent/prompt.ko.md#p4-05-ultra) 통과 · 최종 대조에 [선행 P5 05](../interface-intent/prompt.ko.md#p5-05-ultra) 필요
+[P2 공간과 시간](development.ko.md#p2-공간과-시간) · 후속 [P1 03](#p1-03-ultra)과 [선행 P4 05](../interface-intent/prompt.ko.md#05-ultra-최종-검증) 통과 · 최종 대조에 [선행 P5 05](../interface-intent/prompt.ko.md#05-ultra-최종-검증) 필요
 
 ### P2 01 Ultra
 

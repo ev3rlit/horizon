@@ -1,0 +1,187 @@
+{
+  "node": "v24.18.0",
+  "start": "2026-12-27T03:03:49.267835+00:00",
+  "head": "4f0116c750588687a43a47b891b932742412eb81",
+  "archive": "e939651381ab29ca6db7e03f7cd419fafe5215d9",
+  "steps": [
+    {
+      "name": "readme-recovery",
+      "cwd": ".",
+      "command": "node --input-type=module",
+      "source": "docs/features/interface-intent/README.md#L133",
+      "assertions": "3 initial HP cases × 3 UI, AI and direct paths, 80/100 immediately and 70/100 after 1 s",
+      "stdinSha256": "8fd85c2c4919036b5b32aae39046acee6e6df4bba17bf3ba84c57e28a65a25f3",
+      "code": 0
+    },
+    {
+      "name": "readme-construction",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/README.md#L202",
+      "assertions": "Saltwake 42 silver, balance 98 → 56 → 56, second command rejected",
+      "stdinSha256": "50e5766b8ecdaedb01701aed34bbeb6285c939b3f3f99a613ac1760c2a012c2d",
+      "code": 0
+    },
+    {
+      "name": "verify-shop",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": [
+        "docs/features/interface-intent/proposal-v2.ko.md#L124",
+        "docs/features/interface-intent/proposal-v2.ko.md#L215",
+        "docs/features/interface-intent/proposal-v2.ko.md#L270",
+        "docs/features/interface-intent/verification.ko.md#L28"
+      ],
+      "assertions": "purchase, rejection and lost acknowledgement",
+      "stdinSha256": "ca72d7ac1611aaa74a5e3c17ff8ea757f03ca817a2e1316a411faa41cc320a96",
+      "code": 0
+    },
+    {
+      "name": "verify-goals",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": [
+        "docs/features/interface-intent/proposal-v2.ko.md#L124",
+        "docs/features/interface-intent/proposal-v2.ko.md#L215",
+        "docs/features/interface-intent/proposal-v2.ko.md#L270",
+        "docs/features/interface-intent/verification.ko.md#L127"
+      ],
+      "assertions": "108 goal records, model only",
+      "stdinSha256": "70567b075e4b9d480f325cf2f2619fe7256eb18407bf6a1174c3badee7c1e1a9",
+      "code": 0
+    },
+    {
+      "name": "verify-approval",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": [
+        "docs/features/interface-intent/proposal-v2.ko.md#L124",
+        "docs/features/interface-intent/proposal-v2.ko.md#L215",
+        "docs/features/interface-intent/proposal-v2.ko.md#L270",
+        "docs/features/interface-intent/verification.ko.md#L181"
+      ],
+      "assertions": "48 orderings and a pending reservation, model only",
+      "stdinSha256": "3bc53e7e6228334c147261538d2509924908986461285a2b38c55e6017f030e5",
+      "code": 0
+    },
+    {
+      "name": "analysis-1",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/analysis.ko.md#L28",
+      "stdinSha256": "1e0a0a79e483b0874dc30c04c7d4fb7069d4ab209e00e065e87817f4823c955c",
+      "code": 0
+    },
+    {
+      "name": "representation-1",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/representation.ko.md#L25",
+      "stdinSha256": "d7ddae2cd29dbc65cae04d869632ba1e80e2a57847ae5a5907061d78f6042cec",
+      "code": 0
+    },
+    {
+      "name": "representation-2",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/representation.ko.md#L87",
+      "stdinSha256": "f3260dd10d2b43b43c62ee988490db4ea900e1c09109816541b2caeac8807ed2",
+      "code": 0
+    },
+    {
+      "name": "authority-1",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/authority.ko.md#L25",
+      "stdinSha256": "a871508dcb50c8dca261f0990c14d25733345144c25a02df2a506aa18bb973f1",
+      "code": 0
+    },
+    {
+      "name": "authority-2",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/authority.ko.md#L85",
+      "stdinSha256": "3787bdc87fb5c5d522baebd6fa5d28af8dc05f36d54dd22ce097cf555a6d40e6",
+      "code": 0
+    },
+    {
+      "name": "evaluation-1",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/evaluation.ko.md#L30",
+      "stdinSha256": "4ff53db3a80fa0ccdfc87949e2b15b74a74c71785d77276bea7b8fb9034b7c4a",
+      "code": 0
+    },
+    {
+      "name": "evaluation-2",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/evaluation.ko.md#L79",
+      "stdinSha256": "9c06be933acb9307745f9097f31044ce2030a88a0a9d418205ffe6be08097b2a",
+      "code": 0
+    },
+    {
+      "name": "evaluation-3",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/evaluation.ko.md#L129",
+      "stdinSha256": "9cb82c732ae0de0ce5b0c9dfc86d0ac15246cc6ce85705f54b2cf2350dcb1a15",
+      "code": 0
+    },
+    {
+      "name": "execution-1",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/execution.ko.md#L27",
+      "stdinSha256": "cf90b5f0455669e65310572683195e98c1592c0621674252cfc2260f6aec00c5",
+      "code": 0
+    },
+    {
+      "name": "p2-outputs",
+      "cwd": ".",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/p2-outputs.ko.md#L86",
+      "assertions": "13 response envelopes, HP 799 → 800/829/839, two purchase paths, policy change, price rejection",
+      "stdinSha256": "2a04a1d22c6b612bf42568ac828cddcb824c0330821b978c641d6518adb30a8d",
+      "code": 0
+    },
+    {
+      "name": "archive",
+      "cwd": ".",
+      "command": "git archive e9396513 package.json tsconfig.json packages/engine/src tests/execution-clock.test.ts tests/multi-world-execution.test.ts",
+      "output": "artifacts/ii/integrated-05/probes/e9396513.tar",
+      "code": 0
+    },
+    {
+      "name": "unpack",
+      "cwd": ".",
+      "command": "tar -xf artifacts/ii/integrated-05/probes/e9396513.tar -C artifacts/ii/integrated-05/probes/e9396513",
+      "code": 0
+    },
+    {
+      "name": "w2",
+      "cwd": "artifacts/ii/integrated-05/probes/e9396513",
+      "command": "node --import tsx --input-type=module",
+      "source": "docs/features/interface-intent/execution.ko.md#L111",
+      "assertions": "archive only, HP 70 → 80 → 90 → 100, revisions 0 → 0 → 0 → 1, 1 warning, duplicate notices 0",
+      "stdinSha256": "18bc12b3b82508fb9c4faa80a7704cce83e37ef5f46289ae7ffe127f1cc2bf54",
+      "code": 0
+    },
+    {
+      "name": "w2-tests",
+      "cwd": "artifacts/ii/integrated-05/probes/e9396513",
+      "command": "node --import tsx --test --test-concurrency=1 tests/execution-clock.test.ts tests/multi-world-execution.test.ts",
+      "code": 0,
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    }
+  ],
+  "currentW2": "not run, packages/engine/src/execution/index.ts absent",
+  "currentChecks": 15,
+  "end": "2026-12-27T03:04:30.936047+00:00",
+  "lastHead": "4f0116c750588687a43a47b891b932742412eb81"
+}

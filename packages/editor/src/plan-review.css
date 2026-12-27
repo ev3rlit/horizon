@@ -1,0 +1,46 @@
+.plan-review {
+  overflow-wrap: anywhere;
+}
+
+.plan-review fieldset,
+.plan-review .plan-terms,
+.plan-review .plan-diff {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+}
+.plan-review legend {
+  color: var(--muted);
+  padding-inline: 6px;
+}
+.plan-review fieldset label {
+  display: grid;
+  grid-template-columns: minmax(5em, 1fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 6px;
+}
+.plan-review .line-edit {
+  min-width: 0;
+}
+.plan-review .row,
+.plan-review .caption-row {
+  flex-wrap: wrap;
+}
+.plan-review .plan-diff ins,
+.plan-review [role='status'] {
+  color: var(--accent);
+}
+.plan-review [role='alert'] {
+  color: var(--danger);
+}
+.plan-review [role='status']:empty {
+  display: none;
+}
+.plan-review code {
+  font-family: var(--mono);
+  color: var(--warm);
+}

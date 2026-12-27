@@ -1,0 +1,212 @@
+{
+  "number": 1,
+  "quality": "pass",
+  "metrics": {
+    "p2-source": {
+      "samples": 500,
+      "checks": 8000,
+      "responses": {
+        "hudFrames": 4000,
+        "cliJson": 2000,
+        "mcpJsonRpc": 2000,
+        "mcpText": 2000
+      },
+      "scopes": [
+        {
+          "scope": "Ada-0",
+          "reads": 2000,
+          "builds": 500,
+          "excess": 0
+        },
+        {
+          "scope": "Bo-0",
+          "reads": 2000,
+          "builds": 500,
+          "excess": 0
+        },
+        {
+          "scope": "Ada-1",
+          "reads": 2000,
+          "builds": 500,
+          "excess": 0
+        },
+        {
+          "scope": "Bo-1",
+          "reads": 2000,
+          "builds": 500,
+          "excess": 0
+        }
+      ],
+      "builds": 2000,
+      "excessByRun": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "K": 0,
+      "upperNs": 3904327500,
+      "elapsedNs": {
+        "p95": [
+          905538500,
+          1008828208,
+          936132583,
+          1018854875,
+          958426291
+        ],
+        "median": 958426291,
+        "min": 905538500,
+        "max": 1018854875,
+        "range": 113316375
+      },
+      "setupNs": {
+        "p95": [
+          937875,
+          852458,
+          995833,
+          990833,
+          925459
+        ],
+        "median": 937875,
+        "min": 852458,
+        "max": 995833,
+        "range": 143375
+      },
+      "connectNs": {
+        "p95": [
+          215949417,
+          230160375,
+          208384417,
+          237980250,
+          219918000
+        ],
+        "median": 219918000,
+        "min": 208384417,
+        "max": 237980250,
+        "range": 29595833
+      },
+      "switchNs": {
+        "p95": [
+          210141042,
+          221647459,
+          217480084,
+          238587000,
+          217286917
+        ],
+        "median": 217480084,
+        "min": 210141042,
+        "max": 238587000,
+        "range": 28445958
+      },
+      "hudNs": {
+        "p95": [
+          2006918,
+          2072584,
+          2041959,
+          2329585,
+          2176874
+        ],
+        "median": 2072584,
+        "min": 2006918,
+        "max": 2329585,
+        "range": 322667
+      },
+      "cliNs": {
+        "p95": [
+          685947708,
+          788304168,
+          723193541,
+          776339709,
+          749414833
+        ],
+        "median": 749414833,
+        "min": 685947708,
+        "max": 788304168,
+        "range": 102356460
+      },
+      "mcpNs": {
+        "p95": [
+          9767917,
+          11402126,
+          11329416,
+          13946083,
+          10326042
+        ],
+        "median": 11329416,
+        "min": 9767917,
+        "max": 13946083,
+        "range": 4178166
+      },
+      "gapNs": {
+        "p95": [
+          478624,
+          551585,
+          530585,
+          580211,
+          547082
+        ],
+        "median": 547082,
+        "min": 478624,
+        "max": 580211,
+        "range": 101587
+      }
+    },
+    "p2-bound": {
+      "K": 0,
+      "excess": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "totals": {
+        "samples": 500,
+        "checks": 8000,
+        "reads": 8000,
+        "builds": 2000,
+        "submissions": 0,
+        "confirmations": 0,
+        "hudModels": 4000,
+        "cliJson": 2000,
+        "mcpJsonRpc": 2000,
+        "mcpContent": 2000
+      },
+      "byScope": {
+        "Ada/0": 500,
+        "Bo/0": 500,
+        "Ada/1": 500,
+        "Bo/1": 500
+      },
+      "readsNs": {
+        "p95": [
+          2326223542,
+          2460660542,
+          2445608250,
+          2374042708,
+          2681801917
+        ],
+        "median": 2445608250,
+        "min": 2326223542,
+        "max": 2681801917,
+        "range": 355578375
+      },
+      "upperNs": 8652707125
+    }
+  },
+  "hashes": {
+    "context.json": "c311f31810ebdfe1fcd62961fe1feb3a1abeaedbcbc362a8c27975d3abac575b",
+    "quality.json": "8c444cd7d62231d903b06ab6e49d6e66ff65caad0a641f91e4208daa44c5f523",
+    "p2-source-1.jsonl": "ee314896edf5627d99b4cb15b1f106e00d3cd3d37aa9b00f29d43eb8f5868bca",
+    "p2-source-2.jsonl": "ef26f7d82a339bb2977065c6aa9bb318eacf902013a0d75446538db16a9997c7",
+    "p2-source-3.jsonl": "e56bc56cf07ebaa77dd0ee5bd232bb8d9e2b02490dbc9c02e983a2820922a3cd",
+    "p2-source-4.jsonl": "041e633064b4e9a05216826fcbda561f8dad98eb04c13fa7b798fefe3d657c07",
+    "p2-source-5.jsonl": "231b08c851f311f055a75d6ee77fcb183f7de445e338e4eb46e769959286a0bb",
+    "p2-bound-1.jsonl": "43f284a57ebe7f5b87e728edd665b2e6825662e228045f0d8dc40fe33e57b91e",
+    "p2-bound-2.jsonl": "a0456c3b38a52e5f80a3c24a725acfc94009f6e23770af9e91d5a049f33afd6d",
+    "p2-bound-3.jsonl": "c2ed7d78eef3f58c2ecdec9077cf06266532a48f3d24a64013c9d6687b0f5ec5",
+    "p2-bound-4.jsonl": "5f992b758c934a3709e05d5b529ccee1706134d84d8bd429e8d1d07cf30023c1",
+    "p2-bound-5.jsonl": "d93be84043972c7e4d0fbc385dde75fdc9a8bd89dea26a21abaad95c9c031265"
+  }
+}

@@ -155,6 +155,7 @@ try {
   for (const file of [
     'scripts/game-data.mjs',
     'scripts/runtime-mcp.mjs',
+    'scripts/runtime-interface.mjs',
     'tools/game-data/README.md',
     'tools/game-data/go.mod',
     'tools/game-data/go.sum',
