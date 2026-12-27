@@ -13,9 +13,8 @@ export function describe(game: Journey, decision: Decision) {
     .join(' → ')
 }
 
-// Only the first pick at the fork differs by intention. Every subsequent action
-// must be chosen again for its own roster and hand, including automatic fillers.
-function branch(origin: Journey, action: number) {
+/** Replay a single alternative, recomputing subsequent choices and fillers on its own roster. */
+export function branch(origin: Journey, action: number) {
   const fork = replay(origin.log)
   const choice = select(draft(fork), action)
   let game = next(fork, simulate(fork), choice)

@@ -259,3 +259,25 @@ test(
     assert.equal((await analyze(duplicate)).comparison.scores.length, 0)
   },
 )
+
+test(
+  'P4-B/D manual alternatives stay in a copied journey and disjoint probes cannot advise',
+  fixture,
+  async () => {
+    const { branch, savedAdvice } = await import('../../src/rl/records/index')
+    const report = await analyze(read())
+    const row = report.rows.find((r) => r.decision === 1)!
+    const snapshot = structuredClone(row)
+    const other = row.before!.point.mask.findIndex((ok, i) => ok && i !== row.event.action)
+    assert(other >= 0)
+    assert.equal(savedAdvice(report, row, 'after'), undefined)
+    assert.throws(() => branch(row, row.event.action!))
+    assert.throws(() => branch(row, 42))
+    const [actual, alternate] = branch(row, other)
+    assert.equal(actual.actions[0], row.event.action)
+    assert.equal(alternate.actions[0], other)
+    assert.equal(actual.actions.length, 4)
+    assert.equal(alternate.actions.length, 4)
+    assert.deepEqual(row, snapshot)
+  },
+)

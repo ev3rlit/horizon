@@ -175,6 +175,18 @@ async function probes(src: Source, report: Report, meta: Meta, training: Model, 
       expect(menu.mask[before] && menu.mask[after], '금지된 답 · ' + index)
       pairs.push({
         index,
+        matchingKeys: report.rows
+          .filter(
+            ({ before }) =>
+              before &&
+              before.seed === row.seed &&
+              before.round === current.round &&
+              equal(before.log, current.log) &&
+              equal(before.party, current.party) &&
+              equal(before.point.observation, inputs[index].observation) &&
+              equal(before.point.mask, inputs[index].mask),
+          )
+          .map((r) => r.key),
         seed: row.seed,
         round: i + 1,
         before,

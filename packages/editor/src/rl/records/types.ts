@@ -16,6 +16,7 @@ export type DecisionRow = Token & {
 export type Comparison = {
   probes: {
     index: number
+    matchingKeys?: string[]
     seed: number
     round: number
     before: number
