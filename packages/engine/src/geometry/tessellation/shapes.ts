@@ -167,6 +167,21 @@ function triangulate(id: string, points: readonly Point2[]): number[] {
   return [...out, ...left]
 }
 
+/** Profile at the bevel cap, shared by tessellation and operation validation. */
+export function insetOutline(points: readonly Point2[], bevel: number) {
+  return points.map((p, i): Point2 => {
+    if (!bevel) return p
+    const [a, b] = [unit(minus(p, points.at(i - 1)!)), unit(minus(points[(i + 1) % points.length], p))]
+    // The mitre keeps the bevel equally wide on both sides of a corner.
+    const [n, m]: Point2[] = [
+      [-a[1], a[0]],
+      [-b[1], b[0]],
+    ]
+    const reach = bevel / Math.max(1 + n[0] * m[0] + n[1] * m[1], 0.2)
+    return [p[0] + (n[0] + m[0]) * reach, p[1] + (n[1] + m[1]) * reach]
+  })
+}
+
 /** Draws an outline out along the z axis, centred on the origin, and closes both ends. The outline
  * runs counterclockwise as seen from +z. `bevel` cuts the edges of the ends, m. */
 export function extrudeMesh(
@@ -187,17 +202,7 @@ export function extrudeMesh(
   const area = points.reduce((sum, p, i) => sum + turn(p, points[(i + 1) % points.length]), 0)
   if (!(area > 0)) throw refuse(id, 'points', 'Expected an outline that runs counterclockwise.')
   const made = builder()
-  const inner = points.map((p, i): Point2 => {
-    if (!bevel) return p
-    const [a, b] = [unit(minus(p, points.at(i - 1)!)), unit(minus(points[(i + 1) % points.length], p))]
-    // The mitre keeps the bevel equally wide on both sides of a corner.
-    const [n, m]: Point2[] = [
-      [-a[1], a[0]],
-      [-b[1], b[0]],
-    ]
-    const reach = bevel / Math.max(1 + n[0] * m[0] + n[1] * m[1], 0.2)
-    return [p[0] + (n[0] + m[0]) * reach, p[1] + (n[1] + m[1]) * reach]
-  })
+  const inner = insetOutline(points, bevel)
   points.forEach((p, i) => {
     const next = (i + 1) % points.length
     const [before, after] = [minus(points[next], p), minus(inner[next], inner[i])]

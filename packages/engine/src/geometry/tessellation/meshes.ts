@@ -250,7 +250,9 @@ export function sphereMesh(
       segments,
       segments / 2,
       (u, v) => {
-        const [theta, phi] = [v * Math.PI, u * 2 * Math.PI]
+        // Keep u=1 for the texture but evaluate its position at the same
+        // meridian as u=0. The two corners own one topological vertex.
+        const [theta, phi] = [v * Math.PI, (u === 1 ? 0 : u) * 2 * Math.PI]
         // Exact at the poles, so that the triangles there collapse.
         const ring = v === 0 || v === 1 ? 0 : Math.sin(theta)
         const n: Vec3 = [-Math.cos(phi) * ring, Math.cos(theta), Math.sin(phi) * ring]
@@ -267,7 +269,13 @@ export function cylinderMesh(
 ): Mesh {
   const { radius = 0.5, height = 1, segments = 32 } = options
   positive(id, { radius, height, segments }, { segments: [3, 4096] })
-  const ring = (u: number): Vec3 => [-Math.cos(u * 2 * Math.PI), 0, Math.sin(u * 2 * Math.PI)]
+  // The bottom cap goes round backwards. Sample the very same ring as the
+  // side, including at the two UV endpoints and the opposite meridian.
+  const ring = (u: number): Vec3 => {
+    const index = (Math.round(u * segments) + segments) % segments
+    const angle = (index / segments) * 2 * Math.PI
+    return [-Math.cos(angle), 0, Math.sin(angle)]
+  }
   const side = grid(segments, 1, (u, v) => ({
     position: add(scaleVector(ring(u), radius), [0, (0.5 - v) * height, 0]),
     normal: ring(u),
