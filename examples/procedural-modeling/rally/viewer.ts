@@ -1,5 +1,5 @@
-import { Box3, Quaternion, Ray, Vector3 } from 'three'
-import type { ArtifactMesh, ModelArtifact } from '../../../packages/engine/src/modeling'
+import { Quaternion, Vector3 } from 'three'
+import type { ModelArtifact } from '../../../packages/engine/src/modeling'
 import { lookAt, type Camera } from '../../../packages/rendering/src/host'
 import { device, open } from '../verify-device'
 import { loadEnvironment } from './environment'
@@ -9,8 +9,11 @@ import { wingEditor } from './wing-editor'
 import { buildCar, buildV4, changeWing } from './car'
 import { camera, type Shot, type Studio } from './camera'
 import { showroom, studio, documentFor } from './scene'
-import { base, checked, edited, matrix, type State } from './parts'
+import { base, checked, edited, type State } from './parts'
 import datum from '../../../docs/features/procedural-modeling/verification/v3/design/datum.json'
+
+import { pickPart } from './picking'
+export { pickPart }
 
 const ranges = [
   ['flare', '왼쪽 펜더', 0, 12, 1, 'mm'],
@@ -43,60 +46,6 @@ export function parseSettings(value: unknown): State {
   )
     throw Error('차량 설정 파일의 항목을 확인하세요.')
   return { ...checked(value as State) }
-}
-
-// A hit always uses the full mesh, camera and pose from the last submitted frame.
-const bounds = new WeakMap<ArtifactMesh, Box3>()
-export function pickPart(
-  artifact: ModelArtifact,
-  cam: Camera,
-  aspect: number,
-  x: number,
-  y: number,
-  through = false,
-) {
-  const tangent = Math.tan(cam.fov / 2)
-  const direction = new Vector3((2 * x - 1) * tangent * aspect, (1 - 2 * y) * tangent, -1)
-    .normalize()
-    .applyQuaternion(new Quaternion(...cam.rotation))
-  const world = new Ray(new Vector3(...cam.position), direction)
-  const a = new Vector3(),
-    b = new Vector3(),
-    c = new Vector3(),
-    point = new Vector3()
-  let selected: string | undefined,
-    closest = Infinity
-  for (const draw of artifact.instances) {
-    if (through && ['glass', 'lens', 'dialGlass'].includes(draw.material ?? '')) continue
-    const mesh = draw.mesh,
-      m = matrix(draw.matrix)
-    const local = world.clone().applyMatrix4(m.clone().invert())
-    let box = bounds.get(mesh)
-    if (!box) {
-      box = new Box3().setFromArray(mesh.positions)
-      bounds.set(mesh, box)
-    }
-    if (!local.intersectsBox(box)) continue
-    const { indices, positions } = mesh
-    for (let i = 0; i < indices.length; i += 3) {
-      if (
-        !local.intersectTriangle(
-          a.fromArray(positions, indices[i] * 3),
-          b.fromArray(positions, indices[i + 1] * 3),
-          c.fromArray(positions, indices[i + 2] * 3),
-          false,
-          point,
-        )
-      )
-        continue
-      const d = point.applyMatrix4(m).distanceTo(world.origin)
-      if (d >= cam.near && d < closest) {
-        closest = d
-        selected = draw.part
-      }
-    }
-  }
-  return selected
 }
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
