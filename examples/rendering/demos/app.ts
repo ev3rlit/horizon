@@ -230,6 +230,10 @@ async function launch() {
     } else buttons[focus]?.classList.remove('gamepad')
     previous = pressed
   }
+  // Signal each submission separately. Holding two outstanding frames lets the next
+  // request start as soon as the oldest completes, even while the GPU is still busy.
+  const pendingFrames: Promise<void>[] = []
+  let stopped = false
   const play = async (now: number) => {
     gamepad()
     if (restart) {
@@ -345,11 +349,25 @@ async function launch() {
       pause(true)
       playback = undefined
     }
-    if (completed % 3 === 0) await device.idle()
+    // WebGPU's per-frame onSubmittedWorkDone regressed the sunset view.
+    // Keep its batched wait. WebGL fences are cheaper and smooth the long stalls.
+    if (api.value === 'webgpu') {
+      if (completed % 3 === 0) await device.idle()
+      return
+    }
+    pendingFrames.push(
+      device.idle().catch((error) => {
+        if (!stopped) fail(error)
+        stopped = true
+      }),
+    )
+    if (pendingFrames.length >= 3) await pendingFrames.shift()
   }
   const tick = (time: number) =>
     void play(time)
-      .then(() => requestAnimationFrame(tick))
+      .then(() => {
+        if (!stopped) requestAnimationFrame(tick)
+      })
       .catch(fail)
   requestAnimationFrame(tick)
 }
