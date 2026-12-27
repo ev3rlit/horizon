@@ -36,7 +36,7 @@ console.log(geometry.terrain.indices.length / 3, geometry.sections.length)
 
 [3D 씬 가이드](../presentation/scene.ko.md)에서 모델과 재질을 공유하고 게임 신호로 카메라와 캐릭터를 움직이는 방법을 설명합니다. `everlight-engine/scene`에서 씬을 컴파일하고 렌더러 없이 상태를 검사할 수 있습니다.
 
-이 패키지는 네이티브 코드와 Three.js를 포함하지 않습니다. 3D 화면이 필요하면 전체 소스의 `src/three` 구현을 참고하세요.
+공간 변환과 거리 계산에 쓰는 Three.js의 CPU 수학 코드만 번들에 포함합니다. 네이티브 코드나 렌더러를 설치하지 않고도 Node.js에서 형상을 만들고 검사할 수 있습니다. 3D 화면이 필요하면 전체 소스의 `packages/rendering` 구현을 참고하세요.
 
 ## 지형 분석
 

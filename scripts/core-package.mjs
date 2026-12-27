@@ -30,6 +30,16 @@ try {
   await writeFile(join(root, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
   for (const dir of ['dist/core', 'packages/engine/src'])
     await cp(dir, join(root, dir), { recursive: true })
+  // Ship only the shared CPU math primitives. Loading an operation in Node
+  // should not require installing a renderer or its type declarations.
+  await build({
+    entryPoints: ['dist/core/spatial/math.js'],
+    outfile: join(root, 'dist/core/spatial/math.js'),
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    target: 'node24',
+  })
   await cp('examples/studio/worlds', join(root, 'worlds'), { recursive: true })
   // Standalone renderer projects can have their own dependencies and caches.
   // Ship just the headless entry points supported by this package.
@@ -184,6 +194,7 @@ try {
   await cp('desktop/files.cjs', join(root, 'desktop/files.cjs'))
   await writeNotices(root, [
     ...Object.keys(pkg.dependencies),
+    'three',
     'vscode-languageserver',
     'vscode-languageserver-textdocument',
     'vscode-languageserver-protocol',

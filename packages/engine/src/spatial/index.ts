@@ -1,8 +1,9 @@
 /** Column-major affine maps, right-handed frames and unit XYZW rotations. @module */
-import { Euler, Matrix4, Quaternion, Vector3, type EulerOrder } from 'three'
+import { Euler, Matrix4, Quaternion, Vector3 } from './math.js'
 import { EngineFault, issue } from '../result.js'
 import { spaceSchema, type Space } from '../space.js'
 
+type EulerOrder = 'XYZ' | 'XZY' | 'YXZ' | 'YZX' | 'ZXY' | 'ZYX'
 export type Vec3 = readonly [number, number, number]
 export type Quat = readonly [number, number, number, number]
 export type Mat4 = readonly number[]
@@ -107,7 +108,7 @@ function fromMatrix(m: Mat4): Quat {
   return normalized(new Quaternion().setFromRotationMatrix(a).toArray())
 }
 /** Split a rotation into swing and axial twist. An indeterminate twist is rejected. */
-function swingTwist(axis: Vec3, q: Quat) {
+function swingTwist(axis: Vec3, q: Quat): { swing: Quat; twist: Quat } {
   const u = unit(axis)
   rotation(q)
   const d = u.dot(new Vector3(q[0], q[1], q[2]))
