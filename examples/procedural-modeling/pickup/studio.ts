@@ -1,0 +1,90 @@
+import { declareField, fields as f } from '../../../packages/rendering/src/features'
+import { lookAt, type Camera, type RenderWorld } from '../../../packages/rendering/src/host'
+import { camera } from '../rally/camera'
+import { type Environment } from '../rally/environment'
+import { studio } from '../rally/scene'
+import { rectangle } from '../rally/ground'
+import { paint, treatments } from '../rally/paint'
+import { base } from '../rally/parts'
+import { photoDocument, photoSet } from '../rally/photography'
+import { front, nose, type Layout } from './parameters'
+import type { Pickup } from './assembly'
+import type { V } from './forming'
+
+// The existing diffuse ground term follows the actual two undertrays and four
+// tyre contact chords. Neither the exposure nor the light rig depends on the edit.
+const x = f.coordinate('x'),
+  z = f.coordinate('z')
+const dx = f.subtract(f.absolute(x), f.input('pickup.track'))
+function tire(at: number | ReturnType<typeof f.input>) {
+  const dz = f.subtract(z, at)
+  return f.maximum(
+    rectangle(dx, dz, f.input('pickup.patch'), f.input('pickup.near'), 0.006),
+    rectangle(dx, dz, f.input('pickup.band'), f.input('pickup.far'), 0.05),
+  )
+}
+const frame = rectangle(
+  x,
+  f.subtract(z, f.input('pickup.center')),
+  0.497,
+  f.input('pickup.length'),
+  f.input('pickup.bottom'),
+)
+export const contact = f.clamp(
+  f.subtract(1, f.maximum(frame, tire(front / 1000), tire(f.input('pickup.rear')))),
+)
+export const contactSlot = declareField('rally.ground', contact, {
+  space: 'world',
+  slot: true,
+  unit: 'normalized',
+  range: [0, 1],
+})
+export function ground(d: Layout) {
+  const chord = (rise: number) => Math.sqrt(rise * (d.tire / 1000 - rise))
+  return {
+    'pickup.center': (d.end + nose + 115) / 2000,
+    'pickup.length': (d.end - nose - 115) / 2000,
+    'pickup.bottom': (d.clearance + 18) / 1000,
+    'pickup.track': d.track / 1000,
+    'pickup.rear': d.rear / 1000,
+    'pickup.patch': d.tread * 0.00032,
+    'pickup.band': d.tread * 0.00048,
+    'pickup.near': chord(0.006),
+    'pickup.far': chord(0.05),
+  }
+}
+export const shots = {
+  rear: { label: '후방 ¾', eye: [7.7, 3.72, 6.46] },
+  front: { label: '전방 ¾', eye: [7.05, 3.22, -7.12] },
+  side: { label: '측면', eye: [10.65, 1.19, 0.145] },
+  head: { label: '전면', eye: [0, 1.42, -9.35] },
+  tail: { label: '후면', eye: [0, 1.62, 9.65] },
+  box: { label: '적재함', eye: [4.3, 6.66, 7.3] },
+} as const
+export type Shot = keyof typeof shots
+export const center: V = [0, 0.94, 0.145]
+export function lens(eye: V, target: V, aspect: number): Camera {
+  const c = camera('Bfront')
+  const fov = 2 * Math.atan(Math.max(0.171, 0.339 / aspect))
+  return { ...c, position: eye, rotation: lookAt(eye, target), fov }
+}
+export function stage(env: Environment) {
+  const make = studio(),
+    place = photoSet(env)
+  const document = photoDocument('studio', env, 'photo', false, contactSlot)
+  function world(
+    { artifact, dimensions }: Pickup,
+    matte = true,
+    revision = artifact.revision,
+  ): RenderWorld {
+    const assembled = make(artifact, base, 'studio', (i, s) => {
+      if (matte && i.material === 'body')
+        return { program: 'standard', baseColor: [0.4, 0.4, 0.4, 1], roughness: 0.71, metallic: 0 }
+      const p = paint(i, s),
+        treatment = treatments[i.material!]
+      return treatment ? { ...p, program: treatment } : p
+    })
+    return place({ ...assembled, id: 'talus', revision }, 'studio', ground(dimensions))
+  }
+  return { document, world }
+}

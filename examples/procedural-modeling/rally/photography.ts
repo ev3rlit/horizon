@@ -71,7 +71,13 @@ function materials(detail: boolean) {
   ] as const
 }
 
-export function photoDocument(style: Studio, env: Environment, stage: Stage = 'photo', inspect = false) {
+export function photoDocument(
+  style: Studio,
+  env: Environment,
+  stage: Stage = 'photo',
+  inspect = false,
+  footprint = floorSlot,
+) {
   const old = documentFor(style)
   const sky =
     style === 'stripes'
@@ -101,7 +107,7 @@ export function photoDocument(style: Studio, env: Environment, stage: Stage = 'p
     old,
     ...sky,
     ...probe,
-    floorSlot,
+    footprint,
     defineMaterial('pavement', ground, both),
     ambientOcclusion({ radiusM: 0.5, biasM: 0.01, samples: 12 }),
     ...(inspect ? [render.remove('glass', 'feature'), layeredGlass({ inspect: true })] : []),
@@ -173,8 +179,7 @@ function intern<T extends { id: string }>(table: Map<string, [string, T]>, row: 
 }
 export function photoWorld(env: Environment, stage: Stage = 'photo') {
   const make = studio(),
-    paints = new Map<string, [string, Surface]>(),
-    lights = new Map<string, [string, RenderWorld['lights'][number]]>()
+    place = photoSet(env, stage)
   return (
     car: Car,
     artifact: ModelArtifact,
@@ -190,6 +195,25 @@ export function photoWorld(env: Environment, stage: Stage = 'photo') {
       return program ? { ...p, program } : p
     }
     const world = make(artifact, state, style, resolve)
+    return place(
+      world,
+      style,
+      groundInputs(state, control),
+      state.lit && !control ? reflectors(artifact) : [],
+    )
+  }
+}
+
+/** Keep the environment, floor, key, probes and exposure fixed as the vehicle changes. */
+export function photoSet(env: Environment, stage: Stage = 'photo') {
+  const paints = new Map<string, [string, Surface]>(),
+    lights = new Map<string, [string, RenderWorld['lights'][number]]>()
+  return (
+    world: RenderWorld,
+    style: Studio,
+    contacts: Record<string, number>,
+    bulbs: RenderWorld['lights'] = [],
+  ): RenderWorld => {
     const interior = style === 'studio'
     const surfaces = world.surfaces.map((row) =>
       intern<Surface>(
@@ -206,11 +230,11 @@ export function photoWorld(env: Environment, stage: Stage = 'photo') {
     )
     return validateWorld({
       ...world,
-      environment: { ...world.environment, ...groundInputs(state, control) },
-      id: 'rally07/' + env.digest + '/' + style,
+      environment: { ...world.environment, ...contacts },
+      id: world.id + '/' + env.digest + '/' + style,
       surfaces,
       meshes: interior ? world.meshes.map((m) => (m.id === 'slab' ? cove : m)) : world.meshes,
-      lights: [...world.lights, ...(state.lit && !control ? reflectors(artifact) : [])].map((l) =>
+      lights: [...world.lights, ...bulbs].map((l) =>
         intern(lights, l.id === 'key' && style !== 'stripes' ? env.key : l),
       ),
       ...(interior ? { probes } : {}),

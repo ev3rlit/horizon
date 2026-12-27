@@ -10,7 +10,7 @@ function strip(d: FieldLike, half: FieldLike, height: FieldLike) {
   const edge = (x: FieldLike) => f.component(f.normalize(f.join(x, height)), 'x')
   return f.multiply(0.5, f.subtract(edge(f.add(d, half)), edge(f.subtract(d, half))))
 }
-function rectangle(x: FieldLike, z: FieldLike, w: FieldLike, l: number, height: FieldLike) {
+export function rectangle(x: FieldLike, z: FieldLike, w: FieldLike, l: FieldLike, height: FieldLike) {
   return f.multiply(strip(x, w, height), strip(z, l, height))
 }
 const x = f.coordinate('x')
