@@ -9,7 +9,9 @@ const url = (path) => new URL(path, import.meta.url)
 const json = (path) => JSON.parse(readFileSync(url(path)))
 let visits = 0,
   ticks = 0,
-  points = 0
+  points = 0,
+  interactiveTicks = 0,
+  interactivePoints = 0
 for (const api of ['webgpu', 'webgl2']) {
   for (let i = 1; i <= 20; i++) {
     const code = 'D' + String(i).padStart(2, '0')
@@ -57,22 +59,52 @@ for (const api of ['webgpu', 'webgl2']) {
       (120000 / sorted.reduce((sum, n) => sum + n, 0)).toFixed(1),
     )
   }
-  const base = 'trips/' + api + '/'
-  const input = ['D19', 'D20'].map((id) => fileURLToPath(url(base + id + '-inputs.json')))
-  const report = JSON.parse(
-    execFileSync(
-      process.execPath,
-      ['--import', 'tsx', 'examples/rendering/demos/expedition/replay.mjs', ...input],
-      { cwd: root, env: { ...process.env, TSX_TSCONFIG_PATH: 'examples/rendering/tsconfig.json' } },
-    ),
+  const hud = json('interactive/' + api + '/hud.json')
+  assert.equal(hud.api, api)
+  assert.deepEqual(hud.errors, [])
+  assert.deepEqual(
+    hud.screens.map((s) => s.name),
+    ['controls', 'D06-desktop', 'catalogue', 'D08-desktop', 'D08-portrait', 'D08-landscape'],
   )
-  for (const trip of report) {
-    const saved = json(base + trip.id + '.json')
-    assert.deepEqual(saved.errors, [])
-    for (const key of ['api', 'verifiedCameraAndMetrics', 'inputFrames', 'states', 'result'])
-      assert.deepEqual(trip[key], saved.replay[key])
-    ticks += trip.inputFrames
-    points += trip.verifiedCameraAndMetrics
+  for (const shot of hud.screens) {
+    assert.deepEqual(shot.box, [0, 0, ...shot.viewport])
+    assert.equal(shot.text, '')
+    assert.equal(shot.fullscreen, !['D08-portrait', 'D08-landscape'].includes(shot.name))
+    const [w, h] = shot.pixels
+    assert.ok(Math.abs(w - (h * shot.viewport[0]) / shot.viewport[1]) <= 2)
+  }
+  assert.equal(hud.motions.length, 3)
+  for (const { start, walked, turned } of hud.motions) {
+    assert.notDeepEqual(start.eye, walked.eye)
+    assert.notDeepEqual(turned.target, walked.target)
+  }
+  assert.notEqual(hud.passage.from, hud.passage.to)
+  assert.deepEqual(hud.replayed.eye, hud.motions[0].turned.eye)
+  assert.deepEqual(hud.replayed.target, hud.motions[0].turned.target)
+  for (const folder of ['trips', 'interactive']) {
+    const base = folder + '/' + api + '/'
+    const input = ['D19', 'D20'].map((id) => fileURLToPath(url(base + id + '-inputs.json')))
+    const report = JSON.parse(
+      execFileSync(
+        process.execPath,
+        ['--import', 'tsx', 'examples/rendering/demos/expedition/replay.mjs', ...input],
+        { cwd: root, env: { ...process.env, TSX_TSCONFIG_PATH: 'examples/rendering/tsconfig.json' } },
+      ),
+    )
+    for (const trip of report) {
+      const saved = json(base + trip.id + '.json')
+      assert.deepEqual(saved.errors, [])
+      for (const key of ['api', 'verifiedCameraAndMetrics', 'inputFrames', 'states', 'result'])
+        assert.deepEqual(trip[key], saved.replay[key])
+      if (folder === 'trips') {
+        ticks += trip.inputFrames
+        points += trip.verifiedCameraAndMetrics
+      } else {
+        assert.equal(saved.offer, trip.id === 'D19' ? '표본 기록' : '장갑판 교환')
+        interactiveTicks += trip.inputFrames
+        interactivePoints += trip.verifiedCameraAndMetrics
+      }
+    }
   }
 }
 const a = PNG.sync.read(readFileSync(url('frames/D06.png')))
@@ -92,4 +124,4 @@ for (const [name, png] of [
   assert.ok(Math.abs(total / (1280 * 720) - json('focus/webgpu/' + name + '.json').meanCodeValue) < 1e-8)
 }
 assert.equal(a.data.equals(b.data), false)
-console.log({ visits, ticks, points })
+console.log({ visits, ticks, points, interactiveTicks, interactivePoints })

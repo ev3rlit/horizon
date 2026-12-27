@@ -12,11 +12,24 @@
 npm run demo:graphics
 ```
 
-위 명령은 127.0.0.1의 5198 포트를 사용한다. 마우스나 숫자 키로 실험을 바꾼다. Space로 일시정지하고 R로 초기화한다. **실행 기록**에서 좌표·입력·렌더 계획·표시 간격을 확인하거나 PNG, JSON을 저장하고 입력을 다시 재생한다. 처음 18,000프레임까지 기록한다. D13은 별도 입력과 카메라를 가진 원본 Passage를 연다.
+## 탐색과 장면 전환
+
+5198 포트에서 열린 [실시간 갤러리](http://127.0.0.1:5198/rendering/demos/)는 창 전체에 그린다. 오른쪽 위의 네 모서리 아이콘이나 `F`로 브라우저 전체 화면을 켜고 끈다. 장면을 바꿔도 전체 화면을 유지한다. 도구가 사라지면 마우스를 움직이거나 화면을 터치한다.
+
+- 아래쪽 사진과 화살표로 같은 분류의 장면을 전환한다. `[`와 `]`, Page Up과 Page Down도 같은 동작을 한다. 격자를 열면 풍경과 빛, 렌더링 비교, 엔진 기능 시험 순으로 20개 장면이 보인다.
+- 아래쪽 슬라이더 아이콘을 열면 장면별 조작이 나온다. 왼쪽부터 숫자 1~9에 대응한다. 오른쪽 위에서 일시정지와 초기화를 선택하거나 `Space`와 `R`을 쓴다.
+- 마우스 드래그로 둘러보고 WASD로 움직인다. 휠로 확대한다. 터치는 왼쪽 조이스틱으로 이동하며 다른 손가락으로 화면을 끌어 시선을 바꾼다. D13에서는 왼쪽을 누른 곳에 조이스틱이 생긴다.
+- D06은 벽과 주요 전시물에 닿으면 멈추거나 옆으로 미끄러진다. D08은 지면과 평균 수면 중 높은 쪽을 따라 걷는다. 두 장면 모두 Shift로 빠르게 이동한다. D13은 E로 바이크에 타거나 내리고 V로 탑승 시점을 바꾼다.
+- D19는 차체 주위를 둘러볼 수 있고 D20은 드래그로 걸어갈 방향을 바꾼다. Shift로 제동한다. 목적지에서 멈추면 손 아이콘이나 E로 채집·교환한다.
+- 나머지 장면은 충돌을 검사하지 않는 자유 카메라다. 드래그 후 WASD와 Q·E로 이동하고 K로 원래 구도로 복귀한다. 카메라를 넘겨받기 전 D01의 W·S, D03과 D09의 A·D는 기존 장면 조작에 쓰인다. D04는 첫 카메라를 움직여 두 번째 카메라와 비교한다.
+
+오른쪽 위 톱니바퀴에서 API와 해상도를 선택한다. 가로세로 비율에 맞춰 16:9 기준 픽셀 수에 가깝게 그리며 긴 변은 최대 2,560픽셀이다. D13은 자체 입력과 재생기를 쓴다. 그 외 장면에서는 렌더 패스를 확인하고, 카메라 아이콘으로 HUD 없는 PNG를 저장한다. 내려받기 아이콘은 처음 18,000프레임까지의 입력, 좌표, 렌더 계획과 프레임 간격을 JSON으로 저장한다. 재생 아이콘으로 기록을 다시 실행하면 끝에서 일시정지한다.
+
+[장면 선택 HUD](interactive/catalogue.jpg) · [전시실 조작 HUD](interactive/controls.jpg) · [세로 터치 화면](interactive/D08-portrait.jpg)
 
 ## 화면부터 볼 장면
 
-장면 이름은 로컬 실행 링크다. 번호는 서버가 없어도 열리는 WebGPU 캡처다. 이전·다음은 현재 목록 안에서 순환한다. 렌더링 비교와 엔진 기능 시험은 다른 목록으로 열어야 한다.
+장면 이름은 로컬 실행 링크다. 번호는 서버가 없어도 열리는 WebGPU 캡처다.
 
 | 화면 | 실행 | 해볼 일과 평가 |
 | --- | --- | --- |
@@ -57,6 +70,12 @@ npm run demo:graphics
 
 ## 평가 방법과 결과
 
+[WebGPU 조작 기록](interactive/webgpu/hud.json)과 [WebGL 2 조작 기록](interactive/webgl2/hud.json)은 Chrome 159에서 540p로 수집했다. [브라우저 검사](../../../../../examples/rendering/demos/verify-hud.mjs)는 전체 화면 전환, 실제 카메라 위치와 방향, 줌 재생, Passage 입력 전달, 세로·가로 화면을 따로 대조한다. 터치 검사는 Chrome 에뮬레이션을 사용한다. 실제 모바일 기기에서의 성능과 조작감은 확인하지 않았다.
+
+새 HUD에서 D19와 D20의 상호작용 아이콘이 나타나는 것을 확인하고 두 API로 네 경로를 완주했다. [WebGPU 주행](interactive/webgpu/D19.json)·[보행](interactive/webgpu/D20.json)과 [WebGL 2 주행](interactive/webgl2/D19.json)·[보행](interactive/webgl2/D20.json)의 4,579프레임을 다시 실행했다. 157개 지점의 계기와 렌즈가 허용 오차 내에서 일치했고 카메라 좌표 차이는 최대 7.11 × 10⁻¹⁵ m였다. 이 경로 검사는 자동 운전·왕복을 사용한다.
+
+### 전체 화면 전환 전의 기준 기록
+
 Chrome 159.0.8154.113의 [WebGPU Metal](checks/webgpu/D01.json)과 [WebGL 2 ANGLE Metal](checks/webgl2/D01.json)에서 각각 20개 장면을 열었다. 전자는 720p, 후자는 360p 설정으로 시작했다. 각 장면의 대표 조작 후 제출과 브라우저 오류를 검사했다. D13은 원래 게임의 도보 위치가 변하는지 확인했다. JPEG는 브라우저가 표시한 영역을 캡처해 크기가 내부 렌더 해상도와 다를 수 있다. 전후 사진은 1차 540p와 개선판 720p를 같은 표시 영역에 담았고 구도·장면·해상도도 함께 바꿨다. [전시실 재질 비교](compare.html)의 첫 항목만 같은 카메라와 해상도에서 재질 적용을 전환한다.
 
 전시실의 [별도 CPU 경로 추적 실험](../../../../../examples/rendering/demos/reference/report.ko.md)에서 벽의 색을 바꿔도 직접광은 같았고 흰 구의 간접광 R/G는 붉은 벽 1.628, 회백색 벽 1.557이었다. 램버트 확산면과 면광원으로 한정했다. 실시간 반사의 정확도, 동적 GI의 수렴이나 누출의 합격 기준은 남아 있다.
@@ -94,9 +113,11 @@ npm run build:graphics
 node docs/features/graphics/v1/demos/check.mjs
 ```
 
-[기록 재검사](check.mjs)는 저장한 40건의 장면 검사, 표시 간격, 전시실과 해질녘 PNG를 확인하고 D19·D20의 네 입력을 새 시뮬레이션에서 재생한다. 아래 명령은 서버가 실행 중일 때 브라우저로 다시 측정한다. 결과는 `artifacts/demo-qa` 아래에 남는다. 정적 빌드는 `artifacts/demos`를 HTTP로 제공하고 `DEMO_BASE`에 해당 서버의 `/rendering/demos/`까지 지정할 수 있다.
+[기록 재검사](check.mjs)는 저장한 40건의 장면 검사, 표시 간격, 전시실과 해질녘 PNG를 확인한다. 새 HUD의 화면과 조작 기록을 대조하고 D19·D20의 전후 입력 여덟 건을 새 시뮬레이션에서 재생한다. 아래 명령은 서버가 실행 중일 때 브라우저로 다시 측정한다. 결과는 `artifacts/demo-qa` 아래에 남는다. 정적 빌드는 `artifacts/demos`를 HTTP로 제공하고 `DEMO_BASE`에 해당 서버의 `/rendering/demos/`까지 지정할 수 있다.
 
 ```sh
+node examples/rendering/demos/verify-hud.mjs webgpu 540
+node examples/rendering/demos/verify-hud.mjs webgl2 540
 node examples/rendering/demos/verify.mjs webgpu '' 720
 node examples/rendering/demos/verify.mjs webgl2 '' 360
 node examples/rendering/demos/focus.mjs webgpu
