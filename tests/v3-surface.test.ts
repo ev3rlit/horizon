@@ -135,3 +135,96 @@ test('W10 unconfirmed submissions, other views, superseded readbacks and device 
   assert.ok(!lost(() => true))
   assert.ok(!host.current)
 })
+
+import { packets, stride } from '../packages/game-ui/src/gpu-packet'
+import { worldInput } from '../packages/game-ui/src/world-input'
+
+test('W09 packed triangles preserve clip, order and tint, reject missing assets, hide stale surfaces', () => {
+  const batch = packets({})
+  const f: UIFrame = {
+    ...frame,
+    items: [
+      { ...frame.items[0], color: '#cf04' },
+      {
+        key: 'next',
+        kind: 'icon',
+        color: '#fff',
+        points: [
+          [0, 0],
+          [1, 0],
+          [0, 1],
+        ],
+        x: 0,
+        y: 0,
+        width: 1,
+        height: 1,
+      },
+    ],
+  }
+  const packet = batch.build(f)
+  assert.equal(packet.commands.length, 1)
+  assert.equal(packet.vertices.length, 9 * stride)
+  assert.equal(packet.vertices[5], 1)
+  assert.ok(Math.abs(packet.vertices[7] - 68 / 255) < 1e-6)
+  assert.deepEqual(Array.from(packet.vertices.slice(12, 16)), [90, 110, 115, 160])
+  const panel = worldPanel([1, 0.5, -3], [-2, 0, 0], [0, -1, 0])
+  assert.equal(batch.build(f, { panel, view: camera, depth }).commands.length, 1)
+  assert.equal(
+    batch.build(f, { panel, view: camera, depth: { ...depth, frame: 15 } }).commands.length,
+    0,
+  )
+  assert.equal(batch.build(f, { panel, view: { ...camera, eye: [0, 0, -6] }, depth }).commands.length, 0)
+  assert.throws(() => batch.build({ ...f, items: [{ ...f.items[0], kind: 'image' }] }), /image/)
+  assert.throws(() => batch.build({ ...f, items: [{ ...f.items[0], color: 'blue' }] }), /color/)
+})
+
+test('W05 a surface slider previews 65, commits once, and rejects hidden, revoked or invalidated presses', () => {
+  const record = {
+    ...stamp,
+    submission: 8,
+    inputStamp: 1,
+    layoutRevision: 3,
+    sourceRevision: 2,
+    scale: 1,
+    outputExtent: [400, 200] as const,
+  }
+  const slider = { ...frame.items[0], role: 'slider', value: 40, x: 35, width: 100 }
+  const calls: unknown[] = []
+  let allowed = true
+  const pad = worldInput(
+    {
+      displayed: record,
+      pick() {
+        return {
+          point: { x: 100, y: 150 },
+          item: slider,
+          confirm: (visible, authorize) => visible && authorize(slider),
+        }
+      },
+      cancel() {},
+    },
+    {
+      authorize: () => allowed,
+      onEvent: (action, event) => calls.push([action, event.kind, event.value]),
+    },
+  )
+  const ray = { origin: [0, 0, 1], direction: [0, 0, -1] }
+  const go = (phase: 'down' | 'up', visible = true) => pad.dispatch(1, phase, record, ray, visible)
+  assert.ok(go('down'))
+  assert.ok(go('up'))
+  assert.ok(!go('up'))
+  assert.deepEqual(calls, [
+    ['apply', 'preview', 65],
+    ['apply', 'commit', 65],
+  ])
+  assert.ok(go('down'))
+  assert.ok(!go('up', false))
+  assert.ok(go('down'))
+  allowed = false
+  assert.ok(!go('up'))
+  allowed = true
+  assert.ok(go('down'))
+  pad.invalidate()
+  assert.ok(!go('up'))
+  assert.equal(calls.filter((e) => (e as unknown[])[1] === 'commit').length, 1)
+})
