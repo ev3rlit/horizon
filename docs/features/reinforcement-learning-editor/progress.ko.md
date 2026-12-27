@@ -2,7 +2,7 @@
 
 [제안서](proposal.ko.md) · [개발 계획과 인수 시험](development.ko.md#phases) · [모드별 프롬프트](prompt.ko.md)
 
-**02 Max 통합 설계 완료 · 다음 작업은 [03 Ultra 통합 구현](prompt.ko.md#implementation)**
+**03 Ultra P0~P5 통합 구현 · 전체 미완료** · [실행 방법](implementation.ko.md#start) · [24개 판정](implementation.ko.md#acceptance) · [P5-C·D 재개 조건](#resume)
 
 [02 통합 설계](contract.ko.md) · [24개 시험과 판정 근거](contract.ko.md#acceptance) · [현재 재개 지점](#resume)
 
@@ -63,19 +63,29 @@ P0~P5를 시드 101000의 결정 0 → 1부터 대조했다. 기존 예제의 �
 
 02 종료 시 피처 문서의 링크·앵커와 프롬프트 다섯 개를 검사했다. `node --import tsx --test tests/docs.test.ts`는 변경 전후 모두 2/3 통과했다. 상대 링크 검사는 통과했고, 색인 도달성은 01에서 확인한 그래픽·절차 모델링 문서 두 건으로 실패했다. 새 문서에는 도달할 수 있다.
 
+## 03 Ultra · P0~P5 통합 구현
+
+2026-12-27 · `feat/spellimals-rl`, 시작 `08a2da28`, 제품과 시험 `aad5b67f`, [사용 안내와 인수 근거](implementation.ko.md) `2f025998`. 기존 Spellimals 03은 읽기 전용으로 두고 새 실행은 `artifacts/rl-editor-03`에 분리했다. 시험별 기대값과 최초 차이 및 재검사, 고정 입력과 실행 명령은 [03 판정표](implementation.ko.md#acceptance)에 있다.
+
+| 범위 | 실제 결과 | 검증 근거 |
+| --- | --- | --- |
+| P0-A~D | 84행·64전이·16종료, 직전 마스크 64/64. 누락은 요청 3부터 격리하고 복구 행은 재집계하지 않는다. | `original.log`, `suite-arena.log` |
+| P1-A~D | A 선택 0 → 830틱·+0.1. Chrome·Electron 재열람과 2D 전투, 두 좌석 및 렌더 실패 시 표를 확인했다. 마지막 좌석 폭 손상도 거부한다. | `workspace-arena.log`, `reopen-done.log` |
+| P2-A~D | 조회 전용 CLI, 1초 지연과 재연결, 부분 확정·기록 실패 통과. 파일이 깨진 뒤 이전 상세가 남지 않도록 두 고정을 철회했다. | `attach-last.log`, `detail-arena.log`, `records-host.test.mjs` |
+| P3-A~D | 실제 정책 입력·수집 64·갱신 1. 두 앱에서 각각 사건 36/36, 차이 0건. 콜백·초기화·갱신 중 예외를 대조했다. | `trainer-control.log`, `browser-done.log`, `electron-done.log` |
+| P4-A~D | 고정 손패 40/64 변경, 점검 12경기. 수정 표시가 사라지던 사본을 거절하도록 수정했다. 새 추천 10은 사용자 확인 뒤 사본에서만 실행했다. | `manual-before.log` → `manual-after.log`, `advice-done.log` |
+| P5-A~B | 시작 응답 유실 후 실행 1개, 소유권 위반 거절. 행동·초기화·갱신 직전 정지, 마지막 갱신 뒤 만료를 확인했다. | `live.mjs`, `test_monitor.py` |
+| P5-C | 정지 중 종료와 제어 단절은 회수 통과. Python 강제 종료에서 프로세스 그룹 회수 확인, 내부 계수는 미검증이다. | `control.log`, `suite-arena.log` |
+| P5-D | 두 앱에서 시작부터 다시 열기까지 통과, 탭 종료 뒤에도 점검 완료. 독립 코어 소비자 실패로 필수 배포 회귀 미통과. | `browser-done.log`, `electron-done.log`, `detach.log`, `boundary-proof.log` |
+
+추가 시험 25/25, 기존 집중 회귀 35/35, 에디터 프로젝트 66/66, 예제 31/31, 타입 검사와 에디터 빌드, 실제 앱·Python 시험을 [실행 판본별로 구분](implementation.ko.md#tests)했다. 초기 지표 대기 실패는 다시 빌드해 해결했다. 별도 Studio의 `model3d` 타입 오류를 남기고 화면 자산을 빌드해 일반 ASAR를 검증했다. `node --import tsx --test tests/docs.test.ts`는 2/3이다. `docs-proof.log`에 기존 `graphics/v2/README.md`와 `procedural-modeling/verification/v4/fit.ko.md`의 색인 누락 두 건이 남았다. 이 피처의 링크와 앵커, 프롬프트 5개, 인수 항목 24개의 제목·순서, 원본 네 개의 실행 ID·해시와 신규 실행 세 건의 사건 수·정상 종료 계수는 대조를 마쳤다.
+
 <a id="resume"></a>
 
 ## 03 Ultra 재개 지점
 
-[02 설계](contract.ko.md)는 `8f3bafe3`, `3a298ec5`, `6de2aaa2`에서 P0~P5 전체를 다뤘다. 제품 코드는 `d37d825e`에서 바뀌지 않았다. 03은 [통합 구현 요청 한 개](prompt.ko.md#implementation)로 시작한다. [설계 검산](contract.ko.md#regression)과 [고정 입력](development.ko.md#inputs)을 대조한 뒤 **P0-A의 실행 열기와 검증 범위**부터 구현한다.
+**전체 판정은 미완료다.** [03 요청](prompt.ko.md#implementation)을 재개하면 먼저 `aad5b67f`와 [고정 지문](implementation.ko.md#tests)을 대조하고 이미 통과한 범위는 재사용한다.
 
-| 시험 | 02에서 확정한 계약 | 03에서 처음 확인할 결과 |
-| --- | --- | --- |
-| P0-A~D | [식별과 증거](contract.ko.md#identity) | 정상·부분·손상 사본별 판정과 첫 차이 |
-| P1-A~D | [두 화면과 가져오기](contract.ko.md#workspace) | 브라우저와 Electron에서 같은 A와 아레나 좌석 |
-| P2-A~D | [실시간 조회](contract.ko.md#live) | CLI 연결, 느린 탭·재등록과 누락 복구 |
-| P3-A~D | [학습기 사건](contract.ko.md#monitor) | 실제 표본, 64건의 버퍼와 성공 갱신 1회 |
-| P4-A~D | [비교 조건](contract.ko.md#comparison) | 저장된 답·한 선택 분기·점검 경기의 독립된 분모 |
-| P5-A~D | [권한과 정지](contract.ko.md#control) | 시작부터 재열람까지 실제 경로와 실패 후 회수 |
-
-**남은 범위** — 새 인수 시험은 24개 모두 미실행이다. 03 구현과 전체 회귀, 04 측정·개선, 05 교차 검증이 남았다. 04B 변경안은 누적 **0/3**이다. 예제의 본 훈련·동결 평가·참가자 시험은 범위 밖이다.
+1. **P5-C**. 정지 중인 시험용 Python 프로세스 강제 종료 뒤 `failed`와 프로세스 그룹 소멸은 확인했다. 호스트 자체가 사라져 종료 전 내부 수치를 남기지 못한 경우, 독립적으로 관측 가능한 자원 회수 증거를 보강한다. 정상 종료의 계수를 대입하지 않는다.
+2. **P5-D**. [배포 실패 근거](implementation.ko.md#regression)를 확인한다. `08a2da28`에서도 독립 소비자가 `dist/core/spatial/index.js`의 `three`를 찾지 못했다. 코어 의존성 계약이 복구된 판본에서 `npm --prefix packages/editor run test:boundary`와 영향받은 시험을 다시 확인한다. 플레이어 전용 경로와 일반 ASAR 검증은 통과했다.
+3. **04·05 미실행**. [04 입력과 도구](implementation.ko.md#measure)는 보존했다. 예열·처리량 측정·상세 100회는 실행하지 않았다. 04B 변경안 누적 **0/3**이다. 본 훈련·동결 평가·참가자 시험은 대상에서 제외한다.

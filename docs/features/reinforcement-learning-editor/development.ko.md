@@ -4,7 +4,7 @@
 
 **목표는 개발자가 에디터에서 한 번의 선택을 끝까지 추적하는 것이다.** Spellimals 학습을 시작하고 A의 첫 손패를 고정한다. 모델이 고른 카드와 다음 전투의 보상을 확인하는 동안 다른 여정은 계속된다. 학습이 끝나면 이 경험을 사용한 정책 갱신을 찾아 같은 입력에서 선택이 달라졌는지 비교한다. 저장한 기록으로도 이 과정을 다시 검사할 수 있어야 한다.
 
-**[02 통합 설계](contract.ko.md)를 마쳤다.** 다음 단계에서는 [03 Ultra 한 번](prompt.ko.md#implementation)으로 [P0-A부터 P5-D까지](contract.ko.md#acceptance) 구현하고 검증한다. [진행 기록](progress.ko.md#resume)과 [01 분석](analysis.ko.md)을 대조한다. [기존 Spellimals 03](../reinforcement-learning-example/implementation.ko.md)은 읽기 전용 원본이다.
+**[03 Ultra 통합 구현과 실제 결과](implementation.ko.md#acceptance)** · [02 통합 설계](contract.ko.md)의 P0~P5를 연결했다. [03 재개](prompt.ko.md#implementation)는 강제 종료 회수 증거와 배포 경계를 확인한다. [진행 기록](progress.ko.md#resume)과 [01 분석](analysis.ko.md)을 대조한다. [기존 Spellimals 03](../reinforcement-learning-example/implementation.ko.md)은 읽기 전용 원본이다.
 
 <a id="modes"></a>
 

@@ -2,7 +2,7 @@
 
 **2026-12-27 · 아키텍처 제안** · [피처 목록](../README.md) · [Live World](../multi-world-runtime/README.md) · [멀티 월드 강화학습](../multi-world-runtime/multi-world-reinforcement-learning.md) · [Spellimals 03 구현 결과](../reinforcement-learning-example/implementation.ko.md)
 
-**다음 작업은 [03 Ultra 통합 구현](prompt.ko.md#implementation)이다.** [02 통합 설계](contract.ko.md) · [인수 시험 24개](contract.ko.md#acceptance) · [진행 기록](progress.ko.md#resume) · [P0~P5 개발 계획](development.ko.md) · [01 분석과 재현 근거](analysis.ko.md)
+**[03 사용 안내와 검증 결과](implementation.ko.md)** · [전체 판정 보류 사유](implementation.ko.md#regression) · [02 통합 설계](contract.ko.md) · [인수 시험 24개](contract.ko.md#acceptance) · [진행 기록](progress.ko.md#resume) · [P0~P5 개발 계획](development.ko.md) · [01 분석과 재현 근거](analysis.ko.md)
 
 > 네 여정이 동시에 진행되는 동안 A의 첫 카드 선택에서 화면을 멈춰 보자. 모델은 어떤 카드를 고를 수 있었고, 무엇을 골랐으며, 다음 전투에서 얼마를 보상으로 받았을까? 이 경험을 학습한 뒤 같은 손패를 주면 선택이 바뀔까?
 

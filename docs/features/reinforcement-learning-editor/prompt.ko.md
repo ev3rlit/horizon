@@ -1,6 +1,6 @@
 # Reinforcement Learning Editor 개발 프롬프트
 
-**[02 Max 통합 설계](contract.ko.md)를 마쳤다. 다음 요청은 [03 Ultra 통합 구현](#implementation) 하나다.** 아래 요청문으로 P0~P5를 한 번에 진행한다. P 번호는 구현 순서와 시험·재개 지점이다.
+**[03 Ultra 통합 구현](implementation.ko.md)에서 P0~P5를 연결했다.** 전체 완료 판정은 [P5-C·D 검증](progress.ko.md#resume)이 남아 있다. [실행 방법](implementation.ko.md#start) · [24개 실제 결과](implementation.ko.md#acceptance) · [02 설계](contract.ko.md)
 
 [공통 지침](#common) · [계획](development.ko.md) · [인수 시험 24개](contract.ko.md#acceptance) · [진행 기록](progress.ko.md#resume) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
@@ -10,7 +10,7 @@
 
 ## 03 Ultra 통합 구현
 
-**첫 구현은 P0-A부터 시작한다.** [공통 지침](#common)과 [변경 경로](contract.ko.md#implementation)를 확인한다. 재개할 때는 [진행 기록](progress.ko.md#resume)에서 첫 미완료 시험을 찾는다.
+**현재 [P5-C의 자원 회수 증거와 P5-D의 배포 회귀](progress.ko.md#resume)부터 재개한다.** [공통 지침](#common)과 [변경 경로](contract.ko.md#implementation)를 확인한다. 재개할 때는 [진행 기록](progress.ko.md#resume)에서 첫 미완료 시험을 찾는다.
 
 ```text
 현재 작업 브랜치에서 docs/features/reinforcement-learning-editor/prompt.ko.md의 공통 지침, contract.ko.md와 development.ko.md에 따라 Reinforcement Learning Editor P0~P5 전체를 03 Ultra 한 번으로 구현해 주세요.
