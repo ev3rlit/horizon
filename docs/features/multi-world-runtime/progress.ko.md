@@ -2,6 +2,15 @@
 
 [실행 지시](prompt.ko.md) · [개발 명세](development.ko.md)
 
+## 2026-12-27 · 멀티 월드 강화학습 03 Ultra
+
+P0~P5의 [실행 방법과 판정 근거](simulation-03.ko.md)를 모았다. 시작 커밋은 `fe22b692`이고 통합 코드의 마지막 커밋은 `71eaf792`다. 기존 추적 변경 12개와 미추적 24개를 유지했다. 개발 모드는 피처 전체에 적용한다.
+
+- Node.js 24.18.0과 Python 3.13.7에서 `npm run check`, `npm run build:core`, `SIMULATION_BROWSER=chrome npm run test:simulation` 36개와 `npm run test:simulation:grpc`가 통과했다. 24·60·144 fps 시험은 합성한 프레임 시간으로 구동했다. 조회 에디터는 실제 Chrome에서 실행했다.
+- 기존 검토 명령의 인라인 3개·4개와 회귀 73개가 통과했다. 별도 실행에서 월드 111개, 호스팅 209개, 네트워크 47개와 Execution·GAS·메트릭 32개가 통과했다. 서로 겹치는 시험은 합산하지 않는다.
+- 이 워크트리의 `npm run check:public-api`는 기존에 분류되지 않은 execution 진입점과 worlds 심볼 22개로 실패했다. 작업 전후 진단 목록은 동일하다. 커밋 사본에서는 compose의 로컬 엔진 의존성을 `cd packages/compose && node ../../scripts/prepare-engine.mjs`로 준비한 뒤 공개 진입점 98개와 시뮬레이션 36개가 통과했다. 사본의 고정 시계에서도 빌드한 JS 워커 두 개와 Python 결정 1,993건 재생, gRPC 유실 복구를 확인했다.
+- 03에서 실제 훈련과 재투입, 64·256개 월드의 짧은 부하 비교를 수행했다. 다음은 04 Persistent에서 배치 1행과 64행을 5쌍 비교하는 작업이다. 05 최종 교차 검증은 아직 진행하지 않았다.
+
 ## 2026-12-23 15:08 KST · 멀티월드 실험실
 
 - [실행과 관찰 방법](laboratory.ko.md). `npm run demo:world-lab`으로 실행한다. `9e89b81c`에서 주민 8명의 작업과 100개 라이브 월드 복원을 구현했다. `7f3f9291`에서 3D 마을, `599c7934`에서 10×10 전체 보기와 동일 주민 추적, `469ee954`에서 인수 검사, `9c28c496`에서 사용법과 측정값을 추가했다.

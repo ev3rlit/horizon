@@ -2,7 +2,9 @@
 
 [전체 구현 순서](development.ko.md#integration) · [H6-A~D](development.ko.md#h6) · [세션 계약](architecture.ko.md#h6) · [시드 71 원자료](../../../tests/world-hosting/h2-manual.json)
 
-**검증한 범위**는 기존 두 자리 결투를 직접 실행한 결과와 Python이 실제 IPv4 루프백 gRPC로 받은 결과다. [세션 대여와 요청 이력](../../../packages/engine/src/hosting/training.ts)은 전송 방식과 게임 규칙을 주입받는 환경 서비스에서 사용한다. [결투 어댑터](../../../tests/world-hosting/training/duel.ts)는 수동 호스팅 방을 경기별로 유지한다. 별도 P0 전체 아레나와 P2 병렬 환경 풀은 이 워크트리에 없어 P3.1에서 제안한 [공통 RPC](../../../packages/hosting-grpc/training.proto)를 같은 프로세스의 환경 세 개에 먼저 연결했다. 학습기, 모델 성능, 워커를 통한 학습은 검증 범위에 포함하지 않았다.
+**검증한 범위**는 기존 두 자리 결투를 직접 실행한 결과와 Python이 실제 IPv4 루프백 gRPC로 받은 결과다. [세션 대여와 요청 이력](../../../packages/engine/src/hosting/training.ts)은 전송 방식과 게임 규칙을 주입받는 환경 서비스에서 사용한다. [결투 어댑터](../../../tests/world-hosting/training/duel.ts)는 수동 호스팅 방을 경기별로 유지한다. H6 검증 당시에는 P0 아레나와 P2 병렬 환경 풀이 준비되지 않아 P3.1에서 제안한 [공통 RPC](../../../packages/hosting-grpc/training.proto)를 같은 프로세스의 환경 세 개에 먼저 연결했다. 학습기, 모델 성능, 워커를 통한 학습은 검증 범위에 포함하지 않았다.
+
+이후 [멀티 월드 강화학습 통합 시험](../multi-world-runtime/simulation-03.ko.md)에서 같은 세션 계약으로 GAS 아레나, 상주 워커와 MaskablePPO를 연결했다. [실제 어댑터](../../../examples/training/server.mjs)의 `arena-v1` 규격과 이 문서의 초기 결투 규격은 구별해서 사용한다.
 
 ## 실행과 종료
 
