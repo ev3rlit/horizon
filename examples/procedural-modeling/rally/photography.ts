@@ -120,9 +120,9 @@ const probes: ReflectionProbe[] = [
 const cove = latheMesh('slab', {
   segments: 128,
   points: [
-    [10, 8],
+    [28, 4],
     ...Array.from({ length: 25 }, (_, j): [number, number] => [
-      7 + 3 * Math.cos((j * Math.PI) / 48),
+      25 + 3 * Math.cos((j * Math.PI) / 48),
       3 - 3 * Math.sin((j * Math.PI) / 48),
     ]),
     [0, 0],
@@ -175,7 +175,7 @@ export function photoWorld(env: Environment, stage: Stage = 'photo') {
           ? {
               ...row,
               program: stage === 'light' ? 'standard' : 'slate',
-              baseColor: interior ? [0.21, 0.223, 0.245, 1] : [0.13, 0.124, 0.118, 1],
+              baseColor: interior ? [0.145, 0.15, 0.16, 1] : [0.13, 0.124, 0.118, 1],
               roughness: interior ? 0.7 : 0.86,
             }
           : row,
