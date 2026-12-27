@@ -3,6 +3,7 @@ import { probe } from '../p2-page'
 import { audit } from '../verify-view'
 import { render } from '../../../packages/rendering/src'
 import { checkGlass } from '../../../packages/rendering/tests/gpu/glass.scene'
+import { control } from './control'
 import { buildCar, changeWing } from './car'
 import { type State, base } from './parts'
 import { camera, type Shot, type Studio, sweep, motion } from './camera'
@@ -18,6 +19,7 @@ export type Frame = {
   sweep?: number
   motion?: number
   full?: boolean
+  control?: boolean
   preview?: boolean
 }
 let idx = 0
@@ -61,7 +63,9 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
       current = state.flare || state.wideRim ? buildCar(state) : car
     pendingPreview = !!frame.preview
     const result = sample && !frame.full ? lod.update(state, cam) : undefined
-    const a = result?.artifact ?? current.artifact(state)
+    const a = frame.control
+      ? { ...control(), revision: state.revision }
+      : (result?.artifact ?? current.artifact(state))
     const created = a.meshes.filter((m) => !previous.has(m)).length
     previous = new Set(a.meshes)
     let wing
