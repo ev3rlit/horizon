@@ -124,3 +124,21 @@ test('camera geometry counters do not conflate indirect visibility with direct d
   assert.equal(sample.triangles, 6)
   assert.equal(sample.uncounted, 1)
 })
+
+test('a delayed display total replaces neither a different display nor an absent receipt', () => {
+  const history = timeline()
+  const cost = {
+    gpu: null as number | null,
+    missing: 'pending' as string | null,
+    passes: { 'B/terrain': 2 },
+    submissions: [{ submission: 47, view: 'B' }],
+  }
+  history.record({ ...observation(1, 10, 1), cost })
+  history.record(observation(2, 20))
+  assert.equal(history.read().samples[0].gpu, null)
+  cost.gpu = 8
+  cost.missing = null
+  assert.equal(history.read().samples[0].gpu, 8)
+  assert.equal(history.read().samples[0].submission, 47)
+  assert.equal(history.read().samples[0].gpuPass['B/terrain'], 2)
+})

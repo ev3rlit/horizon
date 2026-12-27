@@ -158,6 +158,7 @@ export interface RenderView {
 }
 export type ViewReport = Readonly<{
   work?: import('./work').FrameWork
+  submission?: number
   id: string
   /** Counts view schedule candidates and successful submissions, never GPU completion. */
   execution: Readonly<{

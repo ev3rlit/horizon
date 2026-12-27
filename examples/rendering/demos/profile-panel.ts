@@ -170,7 +170,7 @@ export function createPanel() {
     const data = {
       id: code(scene),
       api: api.value,
-      view: scene === 4 ? 'A' : 'single',
+      view: scene === 4 ? 'shared+A+B' : 'single',
       loop: scene === 4 ? 'A+B' : 'single',
       gpuSource: api.value === 'webgpu' ? 'timestamp-union' : 'elapsed-query',
       ...timelineData.read(prefer),

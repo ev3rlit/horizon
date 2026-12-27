@@ -45,6 +45,7 @@ export function report(
   const states = new Map(last?.scheduled.passes.map((item) => [item.pass, item.state]))
   return {
     ...(plan.work && last && plan.work.policy.trace !== 'off' && { work: lowerWork(plan.work, last) }),
+    ...(last && { submission: last.submission }),
     id: from.id,
     execution: from.execution,
     world: from.world,

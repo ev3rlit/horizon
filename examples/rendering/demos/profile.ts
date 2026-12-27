@@ -1,3 +1,4 @@
+import type { DisplayCost } from '@everlight/rendering/device'
 import type { ViewReport, GeometryStats } from '@everlight/rendering/host'
 
 type Costs = Record<string, number>
@@ -7,6 +8,7 @@ export type Observation = {
   cpu: number
   wait: number
   report: Report
+  cost?: DisplayCost
   geometry?: GeometryStats
 }
 export type Sample = {
@@ -23,6 +25,7 @@ export type Sample = {
   cpuPass: Costs
   gpuPass: Costs
   submission?: number
+  cost?: DisplayCost
   geometry?: GeometryStats
 }
 
@@ -43,7 +46,7 @@ export function timeline() {
     generation = undefined
     size = [0, 0]
   }
-  function record({ now, cpu, wait, report, geometry }: Observation) {
+  function record({ now, cpu, wait, report, geometry, cost }: Observation) {
     const { timing, frame, metrics, renderSize, passes } = report
     if (!valid(now) || !valid(cpu) || !valid(wait) || frame < 0) return reset()
     if (
@@ -67,6 +70,7 @@ export function timeline() {
     open = {
       frame,
       ...(geometry ? { geometry } : {}),
+      ...(cost && { cost }),
       ms: 0,
       cpu,
       wait,
@@ -85,6 +89,7 @@ export function timeline() {
         if (valid(p.cpu)) open.cpuPass[p.pass] = p.cpu
       }
     if (timing?.deviceGeneration !== undefined) generation = timing.deviceGeneration
+    if (cost) return
     if (!timing || !valid(timing.gpu) || timing.frame > frame) return
     // inspect() returns the latest resolved GPU measurement, often several
     // submissions old. Only attach it to its own view-local frame, once.
@@ -97,6 +102,12 @@ export function timeline() {
     for (const p of passes) if (valid(p.gpu)) target.gpuPass[p.pass] = p.gpu
   }
   function read(prefer?: 'CPU' | 'GPU') {
+    for (const s of samples)
+      if (s.cost) {
+        s.gpu = s.cost.gpu
+        s.gpuPass = s.cost.passes
+        s.submission = s.cost.submissions.at(-1)?.submission
+      }
     const summary = summarize(samples, prefer)
     return { size, samples, summary }
   }
