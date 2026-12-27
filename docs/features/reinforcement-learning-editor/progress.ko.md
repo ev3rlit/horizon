@@ -2,16 +2,37 @@
 
 [제안서](proposal.ko.md) · [개발 계획과 인수 시험](development.ko.md#phases) · [모드별 프롬프트](prompt.ko.md)
 
+**01 Ultra 분석 완료 · 다음 작업은 [02 Max 통합 설계](prompt.ko.md#design)**
+
 ## 01 Ultra · 전체 시스템 분석
 
 2026-12-27 · `.worktrees/spellimals-rl` · `feat/spellimals-rl`. 시작 시점의 소스는 `a431c35e`, 로컬 `main`은 `a8c5c8fb`, 공통 조상은 `9d146ca7`이다. 기존 변경은 이 피처의 제안서·계획·프롬프트와 목록·이력뿐이었다. 이를 `b0a05736`에서 분리해 보존했다.
 
-P0~P5 분석과 검산을 진행한다. 첫 확인은 03의 결정 0 → 1과 시드 101000이다. 기존 예제의 실행 결과와 에디터의 구현 판정은 분리한다. 에디터 03의 24개 인수 시험은 미실행이며 04B 변경안 사용량은 0/3이다.
+P0~P5를 시드 101000의 결정 0 → 1부터 대조했다. 기존 예제의 실행 결과와 에디터의 구현 판정은 분리한다. 에디터 03의 24개 인수 시험은 미실행이며 04B 변경안 사용량은 0/3이다.
 
 ### 화면과 전송 조사
 
-[에디터 진입과 배포 경계](analysis.ko.md#surface), [관전과 부분 확정](analysis.ko.md#host), [경계 검산](surface.probe.mjs)을 기록했다. 브라우저 Live World·아레나·Spellimals, 기본 설정 Electron 전환, 프로젝트와 전송 시험을 확인했다. 소프트웨어 WebGL 2의 초기화 실패는 별도 한계로 남긴다. 다음 대조는 기존 학습 기록과 Python의 수집·갱신 순서다.
+[에디터 진입과 배포 경계](analysis.ko.md#surface), [관전과 부분 확정](analysis.ko.md#host), [경계 검산](surface.probe.mjs)을 기록했다. 브라우저 Live World·아레나·Spellimals, 기본 설정 Electron 전환, 프로젝트와 전송 시험을 확인했다. 소프트웨어 WebGL 2의 초기화 실패는 별도 한계로 남긴다.
 
 ### 기록과 정책 대조
 
-`d52dfbc1`의 화면·전송 조사에 이어 [첫 전이와 기록 누락](analysis.ko.md#records), [정책 비교](analysis.ko.md#comparison)를 [메모리 사본](records.probe.mjs)으로 검산했다. 64개 환경 전이가 Python과 맞았다. 전체 슬롯과 마지막 초기화가 각각 빠진 사본은 여정 단위 재생에 성공했다. 시드 110001의 같은 차례도 입력 출처에 따라 관측 19개와 마스크 1칸이 달랐다. 다음 대조는 버퍼 반영과 갱신 경계다.
+`d52dfbc1`의 화면·전송 조사에 이어 [첫 전이와 기록 누락](analysis.ko.md#records), [정책 비교](analysis.ko.md#comparison)를 [메모리 사본](records.probe.mjs)으로 검산했다. 64개 환경 전이가 Python과 맞았다. 전체 슬롯과 마지막 초기화가 각각 빠진 사본은 여정 단위 재생에 성공했다. 시드 110001의 같은 차례도 입력 출처에 따라 관측 19개와 마스크 1칸이 달랐다.
+
+### 수집기와 실행 수명
+
+`c67eee20`의 기록 대조를 바탕으로 [수집기 재생](collector.probe.py)과 [실행 수명](analysis.ko.md#lifetime)을 확인했다. 첫 콜백 중단은 기록 4건과 버퍼 0건, 자동 초기화 실패는 기록 16건과 버퍼 12건이었다. 정상 재생의 최종 통계는 원본과 일치했지만 이를 첫 관측에 소급하면 409개 값이 달라졌다. 모델 호출과 갱신은 대역을 사용했다.
+
+## 검증과 재개
+
+| 관련 시험 | 01에서 직접 확인한 근거 | 남은 범위 |
+| --- | --- | --- |
+| P0-A~D | [환경과 Python 64행 일치, 사본 누락 3종](analysis.ko.md#records) | 신규 파일 읽기와 부분 행 복구, 실행 완전성 판정 |
+| P1-A~D | [월드와 프로젝트 읽기, 게임·아레나 화면](analysis.ko.md#surface). 프로젝트 66개, 아레나 Chrome 포함 4개, Live World 통합과 기본 Electron 전환 통과 | 학습 기록 전용 화면과 실제 배포본 |
+| P2-A~D | [동일 슬롯 충돌, 부분 확정, 응답 유실](analysis.ko.md#host). HTTP 2개 및 Python gRPC 직렬·워커 대조 통과 | 관리자 등록, 연결 세대와 누락 복구 |
+| P3-A~D | [수집기 4가지 경로](analysis.ko.md#collector). 학습기 호출 직전과 반환을 구분 | 실제 모델 계측, 실패한 갱신 격리와 기록 손실 처리 |
+| P4-A~D | [고정 입력과 경기 대조](analysis.ko.md#comparison). 관전·수동 적용은 Chrome, 실제 모델 추천은 기존 03 기록으로 확인 | 새 에디터의 동일 입력 검증과 비교 화면 |
+| P5-A~D | [호스트 종료와 실험 완료의 차이](analysis.ko.md#lifetime). 기존 탭 종료 전후 8개 결과 일치 | 제어권·안전한 정지와 통합 실행 |
+
+[기존 회귀 35개와 원본 재생](development.ko.md#evidence), [검산 명령](analysis.ko.md#surface), 에디터 타입 검사와 빌드를 확인했다. 시험 묶음은 일부 중복되므로 단순 합산하지 않는다. 문서 파일 링크는 통과했다. 전체 문서의 색인 도달성 검사는 선행 작업에서도 누락된 `docs/features/graphics/v2/README.md`와 `docs/features/procedural-modeling/verification/v4/fit.ko.md` 두 건으로 실패했다.
+
+**재개 지점** — [02에서 결정할 여섯 가지 질문](analysis.ko.md#design)을 한 번에 검토해 `contract.ko.md`를 작성한다. 이 피처의 03 구현·04 측정·05 검증과 예제의 본 훈련·동결 평가·참가자 시험은 실행하지 않았다.

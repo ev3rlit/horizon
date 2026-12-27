@@ -1,10 +1,8 @@
 # Reinforcement Learning Editor 아키텍처 설계 제안서
 
-**2026-12-27 · 제안 단계** · [피처 목록](../README.md) · [Live World](../multi-world-runtime/README.md) · [멀티 월드 강화학습](../multi-world-runtime/multi-world-reinforcement-learning.md) · [Spellimals 03 구현 결과](../reinforcement-learning-example/implementation.ko.md)
+**2026-12-27 · 아키텍처 제안** · [피처 목록](../README.md) · [Live World](../multi-world-runtime/README.md) · [멀티 월드 강화학습](../multi-world-runtime/multi-world-reinforcement-learning.md) · [Spellimals 03 구현 결과](../reinforcement-learning-example/implementation.ko.md)
 
-[P0~P5 개발 계획](development.ko.md) · [인수 시험 24개](development.ko.md#phases) · [모드별 개발 프롬프트](prompt.ko.md) · [01 Ultra 전체 시스템 분석](prompt.ko.md#analysis)
-
-[01 분석과 재현 근거](analysis.ko.md) · [진행 기록](progress.ko.md)
+[P0~P5 개발 계획](development.ko.md) · [인수 시험 24개](development.ko.md#phases) · [모드별 개발 프롬프트](prompt.ko.md) · [01 분석과 재현 근거](analysis.ko.md) · [진행 기록](progress.ko.md) · [다음 작업 02 Max](prompt.ko.md#design)
 
 > 네 여정이 동시에 진행되는 동안 A의 첫 카드 선택에서 화면을 멈춰 보자. 모델은 어떤 카드를 고를 수 있었고, 무엇을 골랐으며, 다음 전투에서 얼마를 보상으로 받았을까? 이 경험을 학습한 뒤 같은 손패를 주면 선택이 바뀔까?
 

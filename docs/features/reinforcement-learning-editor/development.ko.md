@@ -4,7 +4,7 @@
 
 **목표는 개발자가 에디터에서 한 번의 선택을 끝까지 추적하는 것이다.** Spellimals 학습을 시작하고 A의 첫 손패를 고정한다. 모델이 고른 카드와 다음 전투의 보상을 확인하는 동안 다른 여정은 계속된다. 학습이 끝나면 이 경험을 사용한 정책 갱신을 찾아 같은 입력에서 선택이 달라졌는지 비교한다. 저장한 기록으로도 이 과정을 다시 검사할 수 있어야 한다.
 
-**현재는 제안·계획 단계다.** [Spellimals 03](../reinforcement-learning-example/implementation.ko.md)은 에디터가 읽을 원본이다. 에디터의 01~05 진행 상황과 시험 번호는 이 폴더에서 별도로 관리한다. 첫 작업은 [01 Ultra](prompt.ko.md#analysis)다. 전체 설계가 준비된 뒤에는 [03 Ultra 한 번](prompt.ko.md#implementation)으로 P0~P5를 연결한다.
+**[01 전체 시스템 분석](analysis.ko.md)을 마쳤다.** [Spellimals 03](../reinforcement-learning-example/implementation.ko.md)은 에디터가 읽을 원본이다. 에디터의 01~05 진행 상황과 시험 번호는 이 폴더에서 별도로 관리한다. 다음 작업은 [02 Max 통합 설계](prompt.ko.md#design)다. [결정할 질문](analysis.ko.md#design)과 [진행 기록](progress.ko.md)부터 확인한다. 전체 설계가 준비된 뒤에는 [03 Ultra 한 번](prompt.ko.md#implementation)으로 P0~P5를 연결한다.
 
 <a id="modes"></a>
 
@@ -18,7 +18,7 @@
 | [04 Persistent 개선](prompt.ko.md#measure) | 같은 요청 안에서 기준을 측정하고 미달한 항목만 개선한다. | `measurements.ko.md`에 원자료, 계산, 채택·폐기 이유, 사용한 한도와 잔여 조건을 남긴다. |
 | [05 Ultra 검증](prompt.ko.md#verify) | 깨끗한 사본에서 실제 실행과 변조한 기록을 독립적으로 검사한다. | `verification.ko.md`에서 재현성·권한·정확성·성능·호환성을 각각 판정하고 첫 차이를 추적할 수 있다. |
 
-이 파일들은 해당 모드에서 만든다. 첫 작업에서 `progress.ko.md`를 만들고 [시험별 근거](#evidence)를 이어 쓴다. 이미 유효한 설계와 시험은 재사용한다. 세션을 바꿔도 완료한 페이즈에서 분석과 설계를 반복하지 않는다.
+이 파일들은 해당 모드에서 만든다. [진행 기록](progress.ko.md)에 [시험별 근거](#evidence)를 이어 쓴다. 이미 유효한 설계와 시험은 재사용한다. 세션을 바꿔도 완료한 페이즈에서 분석과 설계를 반복하지 않는다.
 
 <a id="inputs"></a>
 

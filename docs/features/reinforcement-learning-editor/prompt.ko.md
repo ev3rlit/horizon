@@ -2,7 +2,7 @@
 
 [제안서](proposal.ko.md) · [P0~P5 계획과 인수 시험 24개](development.ko.md#phases) · [개발 모드 선택 기준](../../../rules/development-mode/README.md) · [공통 지침](#common)
 
-**현재 시작점은 [01 Ultra 전체 시스템 분석](#analysis)이다.** 모드 하나를 골라 해당 요청문만 복사한다. P 번호는 이 에디터의 시험과 재개 지점이다. 전체 설계를 마치면 [03 Ultra 한 번](#implementation)으로 남은 구현과 시험을 끝까지 진행한다.
+**다음 작업은 [02 Max 통합 설계](#design)다.** [01 결과와 남은 질문](analysis.ko.md#design), [진행 기록](progress.ko.md)을 먼저 확인한다. 모드 하나를 골라 해당 요청문만 복사한다. P 번호는 이 에디터의 시험과 재개 지점이다. 전체 설계를 마치면 [03 Ultra 한 번](#implementation)으로 남은 구현과 시험을 끝까지 진행한다.
 
 [01 Ultra 분석](#analysis) → [02 Max 통합 설계](#design) → [03 Ultra 통합 구현](#implementation) → [04 Persistent 측정과 개선](#measure) → [05 Ultra 최종 교차 검증](#verify)
 
@@ -37,6 +37,8 @@ Live World의 독립·연결 실행, 두 화면의 세대 고정, 아레나의 �
 <a id="design"></a>
 
 ## 02 Max 통합 설계
+
+[01의 화면·기록 경계](analysis.ko.md#surface) · [수집과 정책 갱신 반례](analysis.ko.md#collector) · [P0~P5 설계 질문](analysis.ko.md#design)
 
 **핵심 판단** — 실행과 관전의 속도가 달라도 기록과 라이브 화면이 같은 결정을 설명하고, 학습기의 제어권이 보존되도록 경계를 어디에 둘 것인가?
 
