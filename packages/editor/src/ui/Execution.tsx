@@ -11,6 +11,7 @@ import { Failure } from './Failure'
 import { Entry, type GameProps } from './GameFields'
 import { TargetPicker } from './GamePanels'
 import { Button } from './controls'
+import { PanelBody } from './PanelBody'
 
 function save(data: unknown, file: string) {
   download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), file + '.json')
@@ -69,42 +70,52 @@ export function RuleGraph({ editor, id }: GameProps) {
   const row = result?.ok ? result.value.units[0] : undefined
   return (
     <div className="studio-panel author-panel">
-      <TargetPicker {...{ editor, id }} />
-      {!row ? (
-        <p className="author-empty">
-          {!target ? '게임 계층에서 엔티티를 선택하세요.' : '연결된 규칙이나 파생값이 없습니다.'}
-        </p>
-      ) : (
-        <>
-          <Entry name="규칙 또는 파생값" options={ids} value={unit} set={choose} />
-          <div className="flow-graph" aria-label="의존성 경로">
-            <section>
-              <small>읽기</small>
-              <code>{row.reads.join(', ') || '직접 읽기 없음'}</code>
-            </section>
-            <section>
-              <small>{row.trigger === 'event' ? '이벤트' : (row.trigger ?? '파생 계산')}</small>
-              <strong>{row.id}</strong>
-            </section>
-            <section>
-              <small>쓰기 · 출력</small>
-              <code>{[...row.writes, ...(row.emits ?? [])].join(', ') || '직접 쓰기 없음'}</code>
-            </section>
-          </div>
-          {row.unknownAccess && <small>외부 연산의 접근 범위를 확인할 수 없습니다.</small>}
-          <code>simulation.game.{row.path.join('.')}</code>
-          <div className="caption-row">
-            <small>
-              편집 v{editor.game.revision} · {row.instructions?.length ?? 0}개 명령
-            </small>
-            <Button
-              icon={Download}
-              label="계획 JSON 저장"
-              onClick={() => save(result?.ok && result.value, 'plan')}
-            />
-          </div>
-        </>
-      )}
+      <PanelBody
+        editor={editor}
+        id={id}
+        sections={{
+          target: <TargetPicker {...{ editor, id }} />,
+          unit: row ? (
+            <Entry name="규칙 또는 파생값" options={ids} value={unit} set={choose} />
+          ) : (
+            <p className="author-empty">
+              {!target ? '엔티티를 선택하세요.' : '연결된 규칙이나 파생값이 없습니다.'}
+            </p>
+          ),
+          graph: row && (
+            <>
+              <div className="flow-graph" aria-label="의존성 경로">
+                <section>
+                  <small>읽기</small>
+                  <code>{row.reads.join(', ') || '직접 읽기 없음'}</code>
+                </section>
+                <section>
+                  <small>{row.trigger === 'event' ? '이벤트' : (row.trigger ?? '파생 계산')}</small>
+                  <strong>{row.id}</strong>
+                </section>
+                <section>
+                  <small>쓰기 · 출력</small>
+                  <code>{[...row.writes, ...(row.emits ?? [])].join(', ') || '직접 쓰기 없음'}</code>
+                </section>
+              </div>
+              {row.unknownAccess && <small>외부 연산의 접근 범위를 확인할 수 없습니다.</small>}
+            </>
+          ),
+          source: row && <code>simulation.game.{row.path.join('.')}</code>,
+          export: row && (
+            <div className="caption-row">
+              <small>
+                편집 v{editor.game.revision} · {row.instructions?.length ?? 0}개 명령
+              </small>
+              <Button
+                icon={Download}
+                label="계획 JSON 저장"
+                onClick={() => save(result?.ok && result.value, 'plan')}
+              />
+            </div>
+          ),
+        }}
+      />
       {result && !result.ok && <Failure error={result.error} />}
     </div>
   )
@@ -124,9 +135,7 @@ function Cause({ report }: { report: CauseReport }) {
       <small>
         {stamp(report.tick)} · {coverage[report.coverage]} · 전체 누락 {report.omitted}건
       </small>
-      {list.length < report.entries.length && (
-        <small>최근 80건을 표시합니다. 나머지는 JSON에서 확인하세요.</small>
-      )}
+      {list.length < report.entries.length && <small>최근 80건 · 나머지는 JSON에서 확인하세요.</small>}
       <ol className="run-list trace-entries">
         {list.map((e) => (
           <li key={e.seq}>
@@ -163,67 +172,83 @@ export function ExecutionTrace({ editor, id }: GameProps) {
   }
   return (
     <div className="studio-panel author-panel trace-panel">
-      {!run.baseline ? (
-        <div className="trace-start">
-          <Entry
-            name="수집 수준"
-            options={[
-              ['detail', '상세 추적'],
-              ['summary', '요약'],
-            ]}
-            value={level}
-            set={configure}
-          />
-          <Button
-            icon={Play}
-            text="추적 시작"
-            className="primary"
-            label="추적 시작"
-            onClick={() => run.command(editor.game, { kind: 'start', telemetry: { level } })}
-          />
-          <small>편집본의 사본을 실행합니다. 원인 조회에는 상세 추적이 필요합니다.</small>
-        </div>
-      ) : (
-        <>
-          <div className="trace-actions">
-            <PlayControls editor={editor} compact />
-            <Button
-              icon={Download}
-              label="입력 기록 JSON 저장"
-              onClick={() => save(run.recording(), 'replay')}
-            />
-          </div>
-          {run.level !== 'detail' && (
-            <p className="author-empty">
-              {run.level === 'off' ? '실행 기록 수집이 꺼져 있습니다.' : '요약만 수집 중입니다.'} 실행을
-              정지하고 상세 추적을 시작하세요.
-            </p>
-          )}
-          <TargetPicker {...{ editor, id }} />
-          {field ? (
-            <div className="caption-row trace-choice">
+      <PanelBody
+        editor={editor}
+        id={id}
+        sections={{
+          playback: !run.baseline ? (
+            <div className="trace-start">
               <Entry
-                name="실행값"
-                value={columnOf(field.ref)}
-                options={fields.map((f) => columnOf(f.ref))}
-                set={choose}
+                name="수집 수준"
+                options={[
+                  ['detail', '상세 추적'],
+                  ['summary', '요약'],
+                ]}
+                value={level}
+                set={configure}
               />
-              <Button icon={Camera} label="현재 원인 조회" text="원인 조회" onClick={capture} />
+              <Button
+                textOnly
+                icon={Play}
+                text="추적 시작"
+                className="primary"
+                label="추적 시작"
+                onClick={() => run.command(editor.game, { kind: 'start', telemetry: { level } })}
+              />
+              <small>원인 조회에는 상세 추적이 필요합니다.</small>
             </div>
           ) : (
-            <small>
-              {target ? '실행본에 수치 필드가 없습니다.' : '게임 계층에서 엔티티를 선택하세요.'}
-            </small>
-          )}
-          {result && (result.ok ? <Cause report={result.value} /> : <Failure error={result.error} />)}
-        </>
-      )}
+            <>
+              <div className="trace-actions">
+                <PlayControls editor={editor} compact />
+                <Button
+                  icon={Download}
+                  label="입력 기록 JSON 저장"
+                  onClick={() => save(run.recording(), 'replay')}
+                />
+              </div>
+              {run.level !== 'detail' && (
+                <p className="author-empty">
+                  {run.level === 'off' ? '실행 기록 수집이 꺼져 있습니다.' : '요약만 수집 중입니다.'}{' '}
+                  정지 후 상세 추적을 시작하세요.
+                </p>
+              )}
+            </>
+          ),
+          target: run.baseline && <TargetPicker {...{ editor, id }} />,
+          capture:
+            run.baseline &&
+            (field ? (
+              <div className="caption-row trace-choice">
+                <Entry
+                  name="실행값"
+                  value={columnOf(field.ref)}
+                  options={fields.map((f) => columnOf(f.ref))}
+                  set={choose}
+                />
+                <Button
+                  textOnly
+                  icon={Camera}
+                  label="현재 원인 조회"
+                  text="원인 조회"
+                  onClick={capture}
+                />
+              </div>
+            ) : (
+              <small>{target ? '실행본에 수치 필드가 없습니다.' : '엔티티를 선택하세요.'}</small>
+            )),
+          report:
+            run.baseline &&
+            result &&
+            (result.ok ? <Cause report={result.value} /> : <Failure error={result.error} />),
+        }}
+      />
       {run.error && <Failure error={run.error} />}
     </div>
   )
 }
 
-export function ExecutionMetrics({ editor }: GameProps) {
+export function ExecutionMetrics({ editor, id }: GameProps) {
   const run = editor.playback
   const [sample, setSample] = useState<{ session: number; time: number; report: TelemetryReport }>()
   const report = run.baseline && sample?.session === run.session ? sample.report : undefined
@@ -233,58 +258,67 @@ export function ExecutionMetrics({ editor }: GameProps) {
   }
   return (
     <div className="studio-panel author-panel">
-      <div className="caption-row">
-        <strong>{run.baseline ? '실행 v' + run.baseline.revision : '실행 대기'}</strong>
-        <Button
-          icon={RefreshCw}
-          text="지표 조회"
-          label="지표 조회"
-          disabled={!run.baseline}
-          onClick={capture}
-        />
-      </div>
-      {report && sample ? (
-        <>
-          <div className="caption-row">
-            <small>
-              {sample.time.toFixed(3)} s ·{' '}
-              {report.options.level === 'detail'
-                ? '상세'
-                : report.options.level === 'summary'
-                  ? '요약'
-                  : '꺼짐'}{' '}
-              · 시드 {run.baseline?.world.seed}
-            </small>
-            <Button
-              icon={Download}
-              label="실행 기록 JSON 저장"
-              onClick={() => save(report, 'telemetry')}
-            />
-          </div>
-          {report.options.level === 'off' ? (
-            <p>수집이 꺼져 있습니다.</p>
+      <PanelBody
+        editor={editor}
+        id={id}
+        sections={{
+          capture: (
+            <div className="caption-row">
+              <strong>{run.baseline ? '실행 v' + run.baseline.revision : '실행 대기'}</strong>
+              <Button
+                textOnly
+                icon={RefreshCw}
+                text="지표 조회"
+                label="지표 조회"
+                disabled={!run.baseline}
+                onClick={capture}
+              />
+            </div>
+          ),
+          recording: report && sample && (
+            <div className="caption-row">
+              <small>
+                {sample.time.toFixed(3)} s ·{' '}
+                {report.options.level === 'detail'
+                  ? '상세'
+                  : report.options.level === 'summary'
+                    ? '요약'
+                    : '꺼짐'}{' '}
+                · 시드 {run.baseline?.world.seed}
+              </small>
+              <Button
+                icon={Download}
+                label="실행 기록 JSON 저장"
+                onClick={() => save(report, 'telemetry')}
+              />
+            </div>
+          ),
+          metrics: report ? (
+            report.options.level === 'off' ? (
+              <p>수집이 꺼져 있습니다.</p>
+            ) : (
+              <dl className="trace-metrics">
+                {Object.entries({
+                  단계: report.metrics.stages,
+                  평가: report.metrics.evaluations,
+                  변경: report.metrics.changes,
+                  출력: report.metrics.outputs,
+                  실패: report.metrics.failures,
+                  보관: report.entries.length,
+                  누락: report.metrics.omitted,
+                }).map(([name, value]) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{value.toLocaleString('ko-KR')}</dd>
+                  </div>
+                ))}
+              </dl>
+            )
           ) : (
-            <dl className="trace-metrics">
-              {Object.entries({
-                단계: report.metrics.stages,
-                평가: report.metrics.evaluations,
-                변경: report.metrics.changes,
-                출력: report.metrics.outputs,
-                실패: report.metrics.failures,
-                보관: report.entries.length,
-                누락: report.metrics.omitted,
-              }).map(([name, value]) => (
-                <div key={name}>
-                  <dt>{name}</dt>
-                  <dd>{value.toLocaleString('ko-KR')}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </>
-      ) : (
-        <small>실행 추적에서 수집을 시작한 뒤 원하는 시점에 조회하세요.</small>
-      )}
+            !run.baseline && <small>실행 추적에서 수집을 시작하세요.</small>
+          ),
+        }}
+      />
     </div>
   )
 }

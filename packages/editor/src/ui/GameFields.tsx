@@ -165,17 +165,14 @@ function RuleFields({
       <>
         <JsonInput name="규칙 원문" text={v.source} set={(source) => set({ ...v, source })} />
         <Button
+          textOnly
           icon={ListFilter}
           text="시각 편집"
           label="시각 편집"
           disabled={!visual}
           onClick={() => visual && set({ ...v, source: undefined, form: visual })}
         />
-        {!visual && (
-          <small>
-            원문을 보존하기 위해 한 대상, 한 효과로 표현할 수 있는 규칙만 시각 편집으로 전환합니다.
-          </small>
-        )}
+        {!visual && <small>시각 편집은 대상과 효과가 하나씩인 규칙만 지원합니다.</small>}
       </>
     )
   return (
@@ -218,6 +215,7 @@ function RuleFields({
       />
       <Entry name="효과 값" number value={form.amount} set={(amount) => edit({ amount })} />
       <Button
+        textOnly
         icon={CodeXml}
         label="규칙 원문 편집"
         text="JSON 원문"
@@ -378,8 +376,9 @@ export function GameFields({ editor, id }: GameProps) {
           </small>
         )}
       <div className="actions">
-        <Button icon={X} label="편집 취소" text="취소" onClick={() => editor.discard(id)} />
+        <Button textOnly icon={X} label="편집 취소" text="취소" onClick={() => editor.discard(id)} />
         <Button
+          textOnly
           type="submit"
           className={form.kind === 'delete' ? 'danger' : 'primary'}
           icon={form.kind === 'delete' ? Trash2 : Check}

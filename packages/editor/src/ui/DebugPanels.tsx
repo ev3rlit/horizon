@@ -1,21 +1,12 @@
 import { useState } from 'react'
-import {
-  AlertTriangle,
-  Check,
-  Send,
-  Play,
-  Pause,
-  Square,
-  RefreshCw,
-  RotateCcw,
-  StepForward,
-} from 'lucide-react'
+import { Send, Play, Pause, Square, RefreshCw, RotateCcw, StepForward } from 'lucide-react'
 import { problems, type Problem } from '../panels/problems'
 import { entityTarget } from '../panels/game-tools'
 import type { Editor } from '../model/editor'
 import { Entry, type GameProps } from './GameFields'
 import { TargetPicker } from './GamePanels'
 import { Button } from './controls'
+import { PanelBody } from './PanelBody'
 import { Failure } from './Failure'
 import { displayValue, linkedGame } from '../panels/controls'
 import { columnOf, isNumeric } from '../../../engine/src/composition/model'
@@ -36,6 +27,7 @@ export function PlayControls({ editor, compact = false }: { editor: Editor; comp
       <div className="row">
         {!active ? (
           <Button
+            textOnly
             icon={Play}
             text="플레이 시작"
             label="플레이 시작"
@@ -50,8 +42,15 @@ export function PlayControls({ editor, compact = false }: { editor: Editor; comp
               onClick={() => send(run.playing ? 'pause' : 'resume')}
             />
             <Button icon={Square} label="실행 정지" onClick={() => send('stop')} />
-            <Button icon={RotateCcw} label="실행 재시작" text="재시작" onClick={() => send('restart')} />
             <Button
+              textOnly
+              icon={RotateCcw}
+              label="실행 재시작"
+              text="재시작"
+              onClick={() => send('restart')}
+            />
+            <Button
+              textOnly
               icon={RefreshCw}
               label="최신 편집본 적용"
               text="최신 적용"
@@ -61,79 +60,86 @@ export function PlayControls({ editor, compact = false }: { editor: Editor; comp
           </>
         )}
       </div>
-      {!compact && (
-        <small>
-          {active
-            ? '재시작은 실행 기준, 최신 적용은 현재 편집본의 초기값에서 시작합니다.'
-            : '편집본의 사본을 실행합니다. 정지하면 실행값은 사라집니다.'}
-        </small>
-      )}
     </div>
+  )
+}
+function RuntimeReadings({ editor, id }: GameProps) {
+  const run = editor.playback
+  const baseline = run.baseline
+  if (!baseline) return null
+  const target = entityTarget(editor, id)
+  const entities = baseline.world.simulation?.game.entities ?? []
+  const visible = target ? entities.filter((e) => e.id === target) : entities
+  return (
+    <>
+      {visible.map((e) => (
+        <section key={e.id} className="runtime-entity">
+          <strong>{e.id}</strong>
+          {linkedGame(baseline)!
+            .fields(e.id)
+            .map(({ ref, schema, initial, definition, inputs }) => (
+              <div
+                className="author-value"
+                key={columnOf(ref)}
+                title={(inputs.at(-1) ?? definition).join('.')}
+              >
+                <span>
+                  {columnOf(ref)}{' '}
+                  <small>
+                    {isNumeric(schema) && schema.computed !== undefined
+                      ? '계산값'
+                      : '초기 ' + displayValue(initial)}
+                  </small>
+                </span>
+                <output aria-label={e.id + ' ' + columnOf(ref) + ' 실행값'}>
+                  {String(displayValue(run.value(e.id, ref.component, ref.path)))}
+                </output>
+              </div>
+            ))}
+        </section>
+      ))}
+      {!visible.length && (
+        <p className="author-empty">
+          {target ? '실행본에 대상이 없습니다. 최신 편집본을 적용하세요.' : '실행할 엔티티가 없습니다.'}
+        </p>
+      )}
+    </>
   )
 }
 export function RuntimeInspector({ editor, id }: GameProps) {
   const run = editor.playback
-  const target = entityTarget(editor, id)
-  const entities = run.baseline?.world.simulation?.game.entities ?? []
-  const visible = target ? entities.filter((e) => e.id === target) : entities
   return (
     <div className="studio-panel author-panel">
-      <PlayControls editor={editor} />
-      <TargetPicker {...{ editor, id }} />
-      {run.error && <Failure error={run.error} />}
-      {run.baseline && (
-        <>
-          {visible.map((e) => (
-            <section key={e.id} className="runtime-entity">
-              <strong>{e.id}</strong>
-              {linkedGame(run.baseline!)!
-                .fields(e.id)
-                .map(({ ref, schema, initial, definition, inputs }) => (
-                  <div
-                    className="author-value"
-                    key={columnOf(ref)}
-                    title={(inputs.at(-1) ?? definition).join('.')}
-                  >
-                    <span>
-                      {columnOf(ref)}{' '}
-                      <small>
-                        {isNumeric(schema) && schema.computed !== undefined
-                          ? '계산값'
-                          : '초기 ' + displayValue(initial)}
-                      </small>
-                    </span>
-                    <output aria-label={e.id + ' ' + columnOf(ref) + ' 실행값'}>
-                      {String(displayValue(run.value(e.id, ref.component, ref.path)))}
-                    </output>
-                  </div>
+      <PanelBody
+        editor={editor}
+        id={id}
+        sections={{
+          playback: <PlayControls editor={editor} />,
+          target: <TargetPicker {...{ editor, id }} />,
+          readings: <RuntimeReadings {...{ editor, id }} />,
+          events: run.baseline && (
+            <>
+              <div className="caption-row">
+                <strong>최근 이벤트</strong>
+                <small>입력 {run.metrics().inputs}회</small>
+              </div>
+              <ol className="run-list">
+                {run.recent.slice(0, 12).map((e, i) => (
+                  <li key={i}>
+                    <small>
+                      {e.kind === 'input' ? '입력' : '출력'} · {e.time.toFixed(2)}s
+                    </small>
+                    <code>
+                      {e.entity} · {e.name}({JSON.stringify(e.value)})
+                    </code>
+                  </li>
                 ))}
-            </section>
-          ))}
-          {!visible.length && (
-            <p className="author-empty">
-              {target
-                ? '실행본에 대상이 없습니다. 최신 편집본을 적용하세요.'
-                : '실행할 엔티티가 없습니다.'}
-            </p>
-          )}
-          <div className="caption-row">
-            <strong>최근 이벤트</strong>
-            <small>입력 {run.metrics().inputs}회</small>
-          </div>
-          <ol className="run-list">
-            {run.recent.slice(0, 12).map((e, i) => (
-              <li key={i}>
-                <small>
-                  {e.kind === 'input' ? '입력' : '출력'} · {e.time.toFixed(2)}s
-                </small>
-                <code>
-                  {e.entity} · {e.name}({JSON.stringify(e.value)})
-                </code>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
+              </ol>
+            </>
+          ),
+        }}
+      />
+      {run.error && <Failure error={run.error} />}
     </div>
   )
 }
@@ -161,80 +167,84 @@ export function GameConsole({ editor, id }: GameProps) {
   }
   return (
     <div className="studio-panel author-panel">
-      {!run.baseline ? (
-        <PlayControls editor={editor} />
-      ) : (
-        <div className="caption-row">
-          <strong>게임 명령 · v{run.baseline.revision}</strong>
-          <Button
-            icon={StepForward}
-            label="0.1초 진행"
-            text="+0.1 s"
-            onClick={() => run.command(editor.game, { kind: 'step', seconds: 0.1 })}
-          />
-        </div>
-      )}
-      <TargetPicker {...{ editor, id }} />
-      {event ? (
-        <form
-          className="author-form"
-          onSubmit={(e) => {
-            e.preventDefault()
-            send()
-          }}
-        >
-          <Entry
-            name="이벤트"
-            value={event.name}
-            options={events.map((e) => [e.name, e.label ?? e.name])}
-            set={choose}
-          />
-          {args.map(({ name, info }) => (
-            <div key={key(name)}>
-              <Entry
-                name={name}
-                value={input(name)}
-                set={(v) => set({ ...values, [key(name)]: v })}
-                number
+      <PanelBody
+        editor={editor}
+        id={id}
+        sections={{
+          playback: !run.baseline ? (
+            <PlayControls editor={editor} />
+          ) : (
+            <div className="caption-row">
+              <strong>게임 명령 · v{run.baseline.revision}</strong>
+              <Button
+                textOnly
+                icon={StepForward}
+                label="0.1초 진행"
+                text="+0.1 s"
+                onClick={() => run.command(editor.game, { kind: 'step', seconds: 0.1 })}
               />
-              {info && (
-                <small>
-                  {info.kind === 'integer' ? '정수' : '숫자'} · {info.min} ~ {info.max}
-                </small>
-              )}
             </div>
-          ))}
-          <Button
-            icon={Send}
-            className="primary"
-            type="submit"
-            label="이벤트 전달"
-            text={event.name + ' 전달'}
-          />
-        </form>
-      ) : (
-        <p className="author-empty">
-          {!target
-            ? '이벤트를 받을 엔티티를 선택하세요.'
-            : run.baseline
-              ? '등록된 이벤트가 없습니다. 규칙 편집기에서 이벤트를 추가하고 최신 편집본을 적용하세요.'
-              : '플레이를 시작하면 등록된 이벤트가 표시됩니다.'}
-        </p>
-      )}
-      {run.error ? (
-        <Failure error={run.error} />
-      ) : (
-        run.last && (
-          <p className="run-reply" role="status">
-            <Check />
-            {run.last}
-          </p>
-        )
-      )}
+          ),
+          target: <TargetPicker {...{ editor, id }} />,
+          event: event ? (
+            <form
+              className="author-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                send()
+              }}
+            >
+              <Entry
+                name="이벤트"
+                value={event.name}
+                options={events.map((e) => [e.name, e.label ?? e.name])}
+                set={choose}
+              />
+              {args.map(({ name, info }) => (
+                <div key={key(name)}>
+                  <Entry
+                    name={name}
+                    value={input(name)}
+                    set={(v) => set({ ...values, [key(name)]: v })}
+                    number
+                  />
+                  {info && (
+                    <small>
+                      {info.kind === 'integer' ? '정수' : '숫자'} · {info.min} ~ {info.max}
+                    </small>
+                  )}
+                </div>
+              ))}
+              <Button
+                textOnly
+                icon={Send}
+                className="primary"
+                type="submit"
+                label="이벤트 전달"
+                text={event.name + ' 전달'}
+              />
+            </form>
+          ) : (
+            <p className="author-empty">
+              {!target
+                ? '이벤트를 받을 엔티티를 선택하세요.'
+                : run.baseline
+                  ? '등록된 이벤트가 없습니다.'
+                  : '플레이를 시작하세요.'}
+            </p>
+          ),
+          response: !run.error && run.last && (
+            <p className="run-reply" role="status">
+              {run.last}
+            </p>
+          ),
+        }}
+      />
+      {run.error && <Failure error={run.error} />}
     </div>
   )
 }
-export function Problems({ editor, reveal }: GameProps & { reveal: (id: string) => void }) {
+export function Problems({ editor, id, reveal }: GameProps & { reveal: (id: string) => void }) {
   const issues = problems(editor)
   const open = (item: Problem) => {
     reveal(item.tool)
@@ -262,25 +272,29 @@ export function Problems({ editor, reveal }: GameProps & { reveal: (id: string) 
   }
   return (
     <div className="studio-panel author-panel">
-      <strong>문제 · {issues.length}</strong>
-      {issues.length === 0 ? (
-        <p className="run-reply">
-          <Check />
-          현재 편집 폼과 실행에 오류가 없습니다.
-        </p>
-      ) : (
-        issues.map((item, i) => (
-          <button type="button" className="problem-row" key={i} onClick={() => open(item)}>
-            <span>
-              <AlertTriangle /> {item.label} · {item.field}
-            </span>
-            <code>
-              {item.error.code} · {item.error.path.join('.')}
-            </code>
-            {item.error.message}
-          </button>
-        ))
-      )}
+      <PanelBody
+        editor={editor}
+        id={id}
+        sections={{
+          count: <strong>문제 · {issues.length}</strong>,
+          issues:
+            issues.length === 0 ? (
+              <p className="run-reply">오류 없음</p>
+            ) : (
+              issues.map((item, i) => (
+                <button type="button" className="problem-row" key={i} onClick={() => open(item)}>
+                  <span>
+                    {item.label} · {item.field}
+                  </span>
+                  <code>
+                    {item.error.code} · {item.error.path.join('.')}
+                  </code>
+                  {item.error.message}
+                </button>
+              ))
+            ),
+        }}
+      />
     </div>
   )
 }
