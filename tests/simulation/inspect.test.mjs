@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -100,4 +100,32 @@ if (process.env.SIMULATION_BROWSER)
     assert.deepEqual(JSON.parse(await page.textContent('#raw')), rpc.trace[0])
     assert.equal((await fetch(new URL('/inspect.mjs', url))).status, 404)
     assert.deepEqual(errors, [])
+  })
+
+if (process.env.SIMULATION_BROWSER)
+  test('the CLI and Chrome locate the same hit in a new worker study at physical tick 2', async (t) => {
+    const { chromium } = await import('playwright')
+    const { runStudy } = await import('../../examples/training/experiment.mjs')
+    const { spec } = JSON.parse(
+      await readFile(
+        new URL('../../docs/measurements/simulation/03/study.json', import.meta.url),
+        'utf8',
+      ),
+    )
+    const study = await runStudy(spec, { workers: 2 })
+    const query = { match: 'cooldownTicks_71_blue', tick: '2' }
+    const result = await command(t, study, ['--match', query.match, '--tick', query.tick])
+    assert.equal(result.total, 1)
+    const [row] = result.rows
+    assert.equal(row.difference.first.tick, 2)
+    assert.ok(row.before.views.blue.mask[1])
+    assert.ok(row.frame.events.some((e) => e.kind === 'hit' && e.tick === 2 && e.amount === 12))
+    const { server, url } = await openEditor(study, query)
+    t.after(() => server.close())
+    const browser = await chromium.launch({ channel: process.env.SIMULATION_BROWSER, headless: true })
+    t.after(() => browser.close())
+    const page = await browser.newPage()
+    await page.goto(url)
+    await page.getByRole('heading', { name: '결정 1', exact: true }).waitFor({ timeout: 8000 })
+    assert.deepEqual(JSON.parse(await page.textContent('#raw')), row)
   })

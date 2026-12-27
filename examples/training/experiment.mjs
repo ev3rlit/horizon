@@ -308,6 +308,13 @@ export async function runStudy(source, { workers = 0, traceLimit = 0, traceFrom 
     const base = matches.find((b) => b.variant === 'base' && b.seat === m.seat && b.seed === m.seed)
     if (base.failure) continue
     const fixed = await fixedRun({ kind: 'arena', config: m.init.config, inputs: base.inputs })
+    // A frame reports its closing tick. Replay the changed interval for fixed
+    // inputs too, and do not invent a state for an action that was refused.
+    const prefix = fixed.refused ? base.frames.slice(0, fixed.frames.length) : base.frames
+    const fixedBoundary = difference(prefix, fixed.frames)
+    const fixedFirst = fixedBoundary?.field.startsWith('state.')
+      ? locateState({ ...base, frames: prefix }, { id: 'fixed', init: m.init, frames: fixed.frames })
+      : fixedBoundary
     const firstState = locateState(base, m)
     const first = difference(base.frames, m.frames)
     pairs.push({
@@ -315,7 +322,7 @@ export async function runStudy(source, { workers = 0, traceLimit = 0, traceFrom 
       candidate: m.id,
       first: first?.field.startsWith('state.') ? firstState : first,
       firstState,
-      fixed: { first: difference(base.frames, fixed.frames), refused: fixed.refused ?? null },
+      fixed: { first: fixedFirst, refused: fixed.refused ?? null },
       outcomes: [base.frames.at(-1).reason, last.reason],
     })
   }
