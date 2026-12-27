@@ -1,5 +1,6 @@
+import { hubs, springs, wheels } from './running-gear'
 import { gate, bumper } from './tail'
-import { axleSites, pair, section, single } from './assembly'
+import { pair, section, single } from './assembly'
 import { front, nose } from './parameters'
 import { pi } from './forming'
 
@@ -13,7 +14,7 @@ export const backbone = section(
     for (const side of [-1, 1]) {
       g.pad(
         'liner',
-        [side * 443, d.clearance + 98, (d.end + start) / 2],
+        [side * 443, d.clearance + 80, (d.end + start) / 2],
         [104, 160, d.end - start],
         15,
         4,
@@ -30,114 +31,6 @@ export const backbone = section(
       25,
       12,
     )
-  },
-)
-export const hubs = section(
-  'axle',
-  '차축과 브레이크',
-  ['track', 'tread', 'rimRadius'],
-  axleSites,
-  (g, d) => {
-    const rotor = d.rimRadius * 0.7
-    g.spin(
-      'dark',
-      [0, 0, 0],
-      [
-        [50, -d.track],
-        [50, 0],
-        [0, 0],
-      ],
-      24,
-      undefined,
-      false,
-    )
-    g.spin(
-      'rotor',
-      [0, 0, 0],
-      [
-        [51, 14],
-        [rotor, 14],
-        [rotor, 39],
-        [51, 39],
-      ],
-      56,
-    )
-    g.spin(
-      'ink',
-      [0, 0, 0],
-      [
-        [0, 8],
-        [87, 8],
-        [88, 57],
-        [0, 57],
-      ],
-      40,
-      undefined,
-      false,
-    )
-    g.pad('caliper', [45, 12, -rotor + 15], [62, rotor * 1.04, 58], 15, 8, [0.09, 0, 0])
-  },
-)
-export const wheels = section(
-  'wheel',
-  '타이어와 휠',
-  ['radius', 'tread', 'rimRadius'],
-  axleSites,
-  (g, d) => {
-    const r = d.radius,
-      h = d.tread / 2,
-      b = d.rimRadius
-    g.spin(
-      'rubber',
-      [0, 0, 0],
-      [
-        [b, -h * 0.77],
-        [b + 23, -h * 0.92],
-        [r - 71, -h],
-        [r - 32, -h * 0.95],
-        [r - 8, -h * 0.8],
-        [r, -h * 0.65],
-        [r, h * 0.65],
-        [r - 8, h * 0.8],
-        [r - 32, h * 0.95],
-        [r - 71, h],
-        [b + 23, h * 0.92],
-        [b, h * 0.77],
-      ],
-      96,
-    )
-    g.spin(
-      'alloy',
-      [0, 0, 0],
-      [
-        [b - 15, -h * 0.78],
-        [b, -h * 0.78],
-        [b + 6, h * 0.78],
-        [b + 4, h * 0.84],
-        [b - 10, h * 0.84],
-        [b - 16, h * 0.78],
-      ],
-      72,
-    )
-    g.spin(
-      'dark',
-      [0, 0, 0],
-      [
-        [0, 52],
-        [61, 52],
-        [66, 82],
-        [56, 90],
-        [0, 90],
-      ],
-      48,
-      undefined,
-      false,
-    )
-    for (let i = 0; i < 6; i++) {
-      const a = (i * pi) / 3,
-        y = (b + 40) / 2
-      g.pad('alloy', [h * 0.58, y * Math.cos(a), y * Math.sin(a)], [48, b - 43, 45], 7, 3, [a, 0, 0])
-    }
   },
 )
 export const bedSides = section(
@@ -222,4 +115,4 @@ export const wheelTubs = section(
     )
   },
 )
-export const chassis = [backbone, hubs, wheels, bedSides, bulkhead, wheelTubs, gate, bumper]
+export const chassis = [backbone, hubs, springs, wheels, bedSides, bulkhead, wheelTubs, gate, bumper]

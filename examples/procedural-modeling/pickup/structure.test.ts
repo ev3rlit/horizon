@@ -64,3 +64,19 @@ test('all presets round trip as native modeling sources and boundaries constrain
   }
   assert.throws(() => values({ ...source(), outputs: ['alien'] }))
 })
+test('the outer blocks touch the ground and the frame follows its own datum', (t) => {
+  const session = assemble(chassis)
+  t.after(session.dispose)
+  for (const tire of [740, 810, 880])
+    for (const tread of [235, 275, 315]) {
+      const { artifact, dimensions } = session.evaluate({ ...defaults, tire, tread, clearance: tread })
+      const height = (id: string) => {
+        const { matrix, mesh } = artifact.instances.find((i) => i.id === id)!
+        let lo = Infinity
+        for (let i = 1; i < mesh.positions.length; i += 3) lo = Math.min(lo, mesh.positions[i])
+        return (lo + matrix[10]) * 1000
+      }
+      for (const place of ['FrontR', 'RearL']) assert.ok(Math.abs(height('wheel_tread' + place)) < 0.001)
+      assert.ok(Math.abs(height('frame_liner') - dimensions.clearance) < 0.001)
+    }
+})

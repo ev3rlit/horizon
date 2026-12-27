@@ -44,7 +44,7 @@ export function ground(d: Layout) {
   return {
     'pickup.center': (d.end + nose + 115) / 2000,
     'pickup.length': (d.end - nose - 115) / 2000,
-    'pickup.bottom': (d.clearance + 18) / 1000,
+    'pickup.bottom': d.clearance / 1000,
     'pickup.track': d.track / 1000,
     'pickup.rear': d.rear / 1000,
     'pickup.patch': d.tread * 0.00032,
