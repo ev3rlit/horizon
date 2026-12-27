@@ -1,3 +1,4 @@
+import { displaced, stitchPreview } from './pressings'
 import {
   materializeModel,
   modelSourceSchema,
@@ -188,12 +189,20 @@ export function sheet(source: ModelSource, preview = false) {
 }
 export function fenders(car: Car, s: State, mode?: 'preview' | 'final') {
   for (const end of mode ? [1] : [-1, 1]) {
-    const source = wingSource(end, end > 0 ? s.flare : 0)
+    const source = car.kit
+      ? end > 0
+        ? displaced(car.kit.front, s.flare)
+        : car.kit.rear
+      : wingSource(end, end > 0 ? s.flare : 0)
     const preview = mode === 'preview'
     const a = sheet(mode ? { ...source, outputs: ['left'] } : source, preview)
     for (const side of mode ? [-1] : [-1, 1]) {
       const { add, tube, surface, box } = car.group(axle(side, end))
-      const { mesh } = a.instances.find((i) => i.part === (side < 0 ? 'left' : 'right'))!
+      const { mesh: draft } = a.instances.find((i) => i.part === (side < 0 ? 'left' : 'right'))!
+      const mesh =
+        preview && car.kit
+          ? stitchPreview(draft, sheet({ ...source, outputs: ['left'] }).instances[0].mesh)
+          : draft
       add('Fender', 'body', () => mesh, Z, Z, axle(side, end) + 'Wing', [-side, 1, 1])
       // Get the lip from the evaluated boundary, including the local edit, not from a second circle.
       const boundary: V[] = []

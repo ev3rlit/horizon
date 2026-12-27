@@ -25,7 +25,7 @@ export function updateAssembly(
   wasPreview: boolean,
   preview: boolean,
 ) {
-  if (car.state.wideRim !== state.wideRim) return buildCar(state)
+  if (car.state.wideRim !== state.wideRim) return buildCar(state, car.kit)
   if (car.state.flare !== state.flare || wasPreview !== preview) return changeWing(car, state, preview)
   return car
 }

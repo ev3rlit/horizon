@@ -1,3 +1,4 @@
+import type { Pressings } from './pressings'
 import {
   Matrix4,
   Vector3,
@@ -177,7 +178,10 @@ export class Car {
   readonly parts: Piece[] = []
   private shapes = new Map<string, ArtifactMesh>()
   private names = new Set<string>()
-  constructor(readonly state: State) {
+  constructor(
+    readonly state: State,
+    readonly kit?: Pressings,
+  ) {
     checked(state)
   }
   artifact(s: State = this.state): ModelArtifact {
