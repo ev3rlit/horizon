@@ -101,7 +101,11 @@ const errors = existsSync(join(folder, 'errors.jsonl'))
       .trim()
       .split('\n')
       .map((line) => JSON.parse(line))
-      .filter((v) => v.args[0] === 'gates')
+      .filter(
+        (v) =>
+          v.args[0] === 'gates' &&
+          !v.args.some((arg: string) => ['--review', '--fences', '--staged'].includes(arg)),
+      )
       .map(({ at, args, error }) => ({ at, args, error: error.split('\n')[0] }))
   : []
 const output = {

@@ -23,7 +23,8 @@ const pick = selectModes(only)
 const imagesOnly = !qualified && diagnostic && version !== 'baseline'
 if (imagesOnly && (api !== 'webgl2' || height !== 720))
   throw Error('Screen diagnostics require WebGL 2 at 720p')
-const out = 'docs/features/graphics/v1/measurements'
+const base = 'docs/features/graphics/v1/measurements'
+const out = driver.name === 'staged' ? join(base, 'recovery') : base
 mkdirSync(out, { recursive: true })
 for (const mode of pick) {
   const job = { api, height, mode, version, input } as const

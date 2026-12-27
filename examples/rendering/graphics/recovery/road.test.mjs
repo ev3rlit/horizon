@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { auditRoad, readers, timedGl } from './road.mjs'
+
+const data = JSON.parse(
+  gunzipSync(
+    readFileSync('docs/features/graphics/v1/measurements/recovery/webgl2-720-temporal-baseline.json.gz'),
+  ),
+)
+const sample = data.runs[0].data.measures[60]
+
+test('the qualified GL road recovers all four cost series and the historical 720p images', async () => {
+  const rows = Object.values(await auditRoad({ heights: [720] }))
+  assert.equal(rows.length, 4)
+  assert.equal(
+    rows.reduce((n, v) => n + v.count, 0),
+    133431,
+  )
+  for (const r of rows) {
+    assert.equal(r.stats.valid, 1200)
+    assert(r.max <= 0.001 && r.ratio.max < 1 && r.cross99 <= 1)
+  }
+})
+
+test('reject the wrong layer, reader, submission, or timing even when the summary is unchanged', () => {
+  assert(timedGl(sample, true, false) > 0)
+  for (const change of [
+    (r) => r.timing.submissions[0]++,
+    (r) => r.timing.batches.find((b) => b.labels.includes('atmosphere.aerial')).labels.fill('road.hit'),
+    (r) => r.timing.rawQueryMs++,
+    (r) => (r.timing.batches[0].signalMs += r.idleMs),
+    (r) => r.shadowReads[0].revision++,
+    (r) => (r.shadowReads[2].pass = r.shadowReads[0].pass),
+  ]) {
+    const r = structuredClone(sample)
+    change(r)
+    assert.throws(() => timedGl(r, true, false))
+  }
+  assert.throws(() => timedGl(sample, false, false))
+})
+test('a partial integral has its own required read of the published shadow pair', () => {
+  const r = structuredClone(sample)
+  assert.throws(() => readers(r, true))
+  r.shadowReads.push({ ...r.shadowReads[0], pass: 'atmosphere.aerialPrefixes' })
+  readers(r, true)
+  assert.throws(() => readers(r, false))
+  r.shadowReads.at(-1).mix = 0
+  assert.throws(() => readers(r, true))
+})

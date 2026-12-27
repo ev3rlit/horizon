@@ -64,7 +64,7 @@ export function gate(before, after, image, pairs) {
   }
 }
 
-function compare(diff, a, b) {
+export function compare(diff, a, b) {
   assert.equal(diff.reference, a.id)
   assert.equal(diff.comparison, b.id)
   assert.equal(diff.input, inputHash)
@@ -102,6 +102,8 @@ export function audit(raw) {
       .trim()
       .split('\n')
       .map((line) => JSON.parse(line))
+      // Later recovery profiles have separate prerequisites and their own failure records.
+      .filter((v) => !v.args.some((arg) => ['--review', '--fences', '--staged'].includes(arg)))
     assert.deepEqual(
       errors
         .filter((e) => e.args[0] === 'gates')

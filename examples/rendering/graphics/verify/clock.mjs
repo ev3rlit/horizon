@@ -94,12 +94,12 @@ export function submit(row, labels, temporal) {
   return ms
 }
 
-export function trial({ measures, summary, pass }, labels, temporal) {
+export function trial({ measures, summary, pass }, labels, temporal, observe = submit) {
   assert.equal(measures.length, 300)
   const samples = measures
     .map((row, i) => {
       assert.equal(row.seq, i)
-      return submit(row, labels, temporal)
+      return observe(row, labels, temporal)
     })
     .slice(60)
   const halves = [samples.slice(0, 120), samples.slice(120)].map((a) => a.filter(Boolean).length)
