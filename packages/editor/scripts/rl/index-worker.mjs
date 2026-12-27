@@ -12,7 +12,10 @@ let previous = new Map(),
   closed = false
 async function refresh() {
   const files = await catalog(folder)
-  if (!files.has('inputs.json')) return
+  if (!files.has('inputs.json')) {
+    if (previous.size) throw Error('missing inputs')
+    return
+  }
   const next = JSON.stringify(Array.from(files, ([name, { st }]) => [name, st.ino, st.size, st.mtimeMs]))
   if (next === stamp) return
   const inputs = new Map()
@@ -66,7 +69,17 @@ async function tick() {
   try {
     await refresh()
   } catch (error) {
-    parentPort.postMessage({ error: error.code === 'ENOENT' ? 'waiting' : 'invalid' })
+    if (
+      previous.size &&
+      (error.message === 'missing inputs' ||
+        error.message === 'different run' ||
+        error.code === 'ENOENT')
+    ) {
+      previous.clear()
+      stamp = ''
+      generation++
+      parentPort.postMessage({ error: 'invalid', invalidate: true, generation })
+    } else parentPort.postMessage({ error: error.code === 'ENOENT' ? 'waiting' : 'invalid' })
   }
   if (!closed) setTimeout(tick, previous.has('completed.json') ? 1500 : 160)
 }

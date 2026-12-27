@@ -10,7 +10,9 @@ OUT = HERE / "generated"
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
+    # A standalone Spellimals checkout may not include the editor tools.
+    monitor = [f"-I{EDITOR}", "monitor.proto"] if (EDITOR / "monitor.proto").is_file() else []
     raise SystemExit(protoc.main([
-        "protoc", f"-I{HERE}", f"-I{HOSTING}", f"-I{EDITOR}", f"--python_out={OUT}",
-        f"--grpc_python_out={OUT}", "training.proto", "policy.proto", "monitor.proto",
+        "protoc", f"-I{HERE}", f"-I{HOSTING}", f"--python_out={OUT}",
+        f"--grpc_python_out={OUT}", "training.proto", "policy.proto", *monitor,
     ]))

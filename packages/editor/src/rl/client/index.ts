@@ -1,7 +1,14 @@
 import { bridge } from './import'
-import type { Report } from '../records/types'
+import type { Report, DecisionRow } from '../records/types'
 export { isDesktop, openFiles, openDesktop, verifyOffline, closeImport } from './import'
 
+export type TimelineRow = Omit<DecisionRow, 'before' | 'event'> & {
+  event: Pick<DecisionRow['event'], 'seed' | 'action'> & { point: { reward: number } }
+}
+export type SelectionReport = Report & {
+  timeline?: TimelineRow[]
+  detail?: (key: string, signal: AbortSignal) => Promise<DecisionRow>
+}
 export type Run = {
   id: string
   attemptId: string
@@ -169,13 +176,54 @@ export function connect(onChange: (s: State) => void): Connection {
   }
   function select(run: Run, show: (r: Report) => void) {
     release?.()
-    let cached: Report | undefined,
+    let cached: SelectionReport | undefined,
       generation = -1,
       version = 0,
       loading = false,
       requested = run,
       alive = true
     const ctrl = new AbortController()
+    const details = new Map<string, { row: DecisionRow; size: number }>()
+    let bytes = 0
+    async function detail(key: string, signal: AbortSignal) {
+      const hit = details.get(key)
+      if (hit) {
+        details.delete(key)
+        details.set(key, hit)
+        return hit.row
+      }
+      const at = version,
+        source = generation
+      const result = await request<{ version: number; row: DecisionRow }>(
+        '/runs/' +
+          run.id +
+          '/detail?attempt=' +
+          encodeURIComponent(run.attemptId) +
+          '&version=' +
+          at +
+          '&key=' +
+          encodeURIComponent(key),
+        undefined,
+        AbortSignal.any([signal, ctrl.signal]),
+      )
+      if (
+        !alive ||
+        signal.aborted ||
+        generation !== source ||
+        result.version !== at ||
+        result.row.key !== key
+      )
+        throw Error('만료된 조회')
+      const size = new TextEncoder().encode(JSON.stringify(result.row)).byteLength
+      details.set(key, { row: result.row, size })
+      bytes += size
+      while (bytes > 8 * 1024 * 1024 || details.size > 32) {
+        const [old, item] = details.entries().next().value!
+        bytes -= item.size
+        details.delete(old)
+      }
+      return result.row
+    }
     async function fetchLatest() {
       if (loading || !alive || !requested.version || requested.version === version) return
       loading = true
@@ -187,7 +235,7 @@ export function connect(onChange: (s: State) => void): Connection {
         const all = previous.slice()
         do {
           const page = await request<Part<T>>(
-            path + section + query + '&offset=' + all.length,
+            path + section + query + '&summary=1&offset=' + all.length,
             undefined,
             ctrl.signal,
           )
@@ -201,13 +249,17 @@ export function connect(onChange: (s: State) => void): Connection {
         const header = await get<Omit<Report, 'rows' | 'trainer'>>('/report')
         const prior = generation === target.generation ? cached : undefined
         const [rows, trainer] = await Promise.all([
-          pages('/rows', prior?.rows ?? []),
+          pages('/rows', prior?.timeline ?? []),
           pages('/events', prior?.trainer ?? []),
         ])
         if (!alive || header.runId !== target.id || requested.generation !== target.generation) return
+        if (!prior) {
+          details.clear()
+          bytes = 0
+        }
         generation = target.generation
         version = target.version
-        cached = { ...header, rows, trainer }
+        cached = { ...header, rows: [], timeline: rows, detail, trainer }
         show(cached)
       } catch {
         if (alive && requested.version === target.version)

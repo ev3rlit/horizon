@@ -351,5 +351,11 @@ test(
     const latest = await get(url(restored, 'rows'))
     assert.notEqual(latest.items.find((r) => r.slot === 'A' && r.decision === 1).key, a.key)
     assert.equal(readFileSync(log, 'utf8'), original)
+    const meta = join(folder, 'inputs.json')
+    renameSync(meta, meta + '.saved')
+    const orphaned = await until(read, (r) => r.generation > restored.generation && r.steps === 0)
+    await get(url(restored, 'rows'), 410)
+    renameSync(meta + '.saved', meta)
+    await until(read, (r) => r.version > orphaned.version && r.steps === 64)
   },
 )

@@ -176,7 +176,14 @@ export async function serve({ base, attach = [], port = 0, timingOnly = false })
     return send({
       version,
       ...page(
-        action === 'rows' ? rows : trainer,
+        action === 'rows'
+          ? q.get('summary') === '1'
+            ? rows.map(({ event, before, ...key }) => ({
+                ...key,
+                event: { seed: event.seed, action: event.action, point: { reward: event.point.reward } },
+              }))
+            : rows
+          : trainer,
         Number(q.get('offset') ?? 0),
         Number(q.get('limit') ?? 32),
       ),

@@ -12,9 +12,9 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { cards } from '../../../../../examples/spellimals/cards'
-import type { Report, DecisionRow } from '../records'
+import type { DecisionRow } from '../records'
 import type { Index } from '../../live-world/panels'
-import type { Run } from '../client'
+import type { Run, TimelineRow, SelectionReport } from '../client'
 import {
   latest,
   select,
@@ -215,19 +215,42 @@ function View({
   )
 }
 
-function Browser({ report, rows, run }: { report: Report; rows: DecisionRow[]; run?: Run }) {
+// Timeline entries never carry observation vectors, battle logs or policy inputs.
+// Replace a visible pair atomically and disregard late replies for older selections.
+function usePair(report: SelectionReport, left: string, right: string) {
+  const [result, set] = useState<{ rows: DecisionRow[]; error?: string }>({ rows: [] })
+  const { detail } = report
+  useEffect(() => {
+    if (!detail) return
+    const ctl = new AbortController()
+    Promise.all([...new Set([left, right])].map((key) => detail(key, ctl.signal))).then(
+      (rows) => {
+        if (!ctl.signal.aborted) set({ rows })
+      },
+      () => {
+        if (!ctl.signal.aborted)
+          set({ rows: [], error: '결정을 불러올 수 없습니다. 기록 판본을 확인하세요.' })
+      },
+    )
+    return () => ctl.abort()
+  }, [detail, left, right, report.issues])
+  return detail ? result : { rows: report.rows }
+}
+function Browser({ report, rows, run }: { report: SelectionReport; rows: TimelineRow[]; run?: Run }) {
   const workspace = useRef<HTMLDivElement>(null)
   const [initial, change] = useState(() => pair(rows[0].key, !!run))
   const [painted, ready] = useState('')
   const state = useMemo(() => reconcile(initial, rows), [initial, rows])
+  const details = usePair(report, state.views[0], state.views[1])
   const views = state.views.map((k) => rows.find((r) => r.key === k))
+  const full = state.views.map((k) => details.rows.find((r) => r.key === k))
   const active = views[state.active]
   const slotRows = active ? journey(rows, active) : []
   const position = slotRows.findIndex((r) => r === active)
   const slots = Array.from(new Set(rows.map((r) => r.slot)))
   const split = state.views[0] !== state.views[1]
   const blocked = state.modes.every((m) => m === 'pinned')
-  function visit(r?: DecisionRow) {
+  function visit(r?: TimelineRow) {
     if (r) change(select(state, r.key))
   }
   function browse() {
@@ -299,7 +322,7 @@ function Browser({ report, rows, run }: { report: Report; rows: DecisionRow[]; r
               className="rl-row"
               key={r.key}
               data-rl-index={index}
-              title={resultText(r)}
+              title={r.event.action === undefined ? undefined : '행동 ' + r.event.action}
               aria-current={active?.key === r.key}
               disabled={blocked}
               onClick={() => visit(r)}
@@ -346,7 +369,8 @@ function Browser({ report, rows, run }: { report: Report; rows: DecisionRow[]; r
           data-rl-painted={!split && painted === active?.key ? rows.indexOf(active) : undefined}
         >
           {sides.map((side) => {
-            const row = views[side]
+            const row = full[side]
+            if (!row && views[side]) return <p key={side}>{details.error ?? '상세 불러오는 중'}</p>
             if (!row) return <p key={side}>이전 판본 · 해당 결정 없음</p>
             const returns = journey(rows, row)
               .filter(
@@ -387,14 +411,17 @@ function Browser({ report, rows, run }: { report: Report; rows: DecisionRow[]; r
             </button>
           ))}
         </div>
-        <Inspector row={active} run={run} report={report} />
+        <Inspector row={full[state.active]} run={run} report={report} />
       </div>
     </div>
   )
 }
 
-export function Decisions({ report, run }: { report: Report; run?: Run }) {
-  const rows = useMemo(() => ordered(report.rows), [report.rows])
+export function Decisions({ report, run }: { report: SelectionReport; run?: Run }) {
+  const rows = useMemo(
+    () => ordered<TimelineRow>(report.timeline ?? report.rows),
+    [report.timeline, report.rows],
+  )
   if (
     !rows.length &&
     report.checks.some((c) => c.label === '과제별 해석' && c.status === '지원 안 함')

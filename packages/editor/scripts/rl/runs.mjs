@@ -1,6 +1,6 @@
 import { Worker } from 'node:worker_threads'
 import { spawn } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -66,7 +66,14 @@ export function registry({ base, changed, timingOnly = false }) {
       run.error = '기록 검사기 오류'
       changed()
     })
-    worker.on('message', ({ report, error, generation }) => {
+    worker.on('message', ({ report, error, generation, invalidate }) => {
+      if (invalidate) {
+        run.reports.clear()
+        run.generation = generation
+        run.steps = 0
+        run.slots = []
+        changed()
+      }
       if (error) {
         if (error !== 'waiting' && !run.error) {
           run.error = '기록 변경 또는 검사 중'

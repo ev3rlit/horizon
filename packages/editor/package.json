@@ -12,6 +12,10 @@
   },
   "scripts": {
     "dev": "vite",
+    "rl": "node --import tsx scripts/rl/server.mjs",
+    "test:rl": "node --import tsx --test tests/rl/*.test.ts tests/rl/*.test.mjs",
+    "test:rl:live": "node --import tsx tests/rl/live.mjs",
+    "test:rl:desktop": "node --import tsx tests/rl/live.mjs --desktop",
     "sample:authoring": "node --import tsx scripts/authoring-sample.mjs",
     "sample:project": "node scripts/forest-lab.mjs",
     "check": "tsc --noEmit -p tsconfig.json",
