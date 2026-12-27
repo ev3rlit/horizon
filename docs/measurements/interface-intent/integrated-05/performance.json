@@ -1,0 +1,513 @@
+{
+  "runs": 95,
+  "warmupsChecked": 950,
+  "measured": 9500,
+  "archive": {
+    "source": {
+      "owner": {
+        "reason": "complete",
+        "used": 1,
+        "stalled": 0,
+        "best": 1,
+        "bestK": 0,
+        "upperNs": {
+          "recovery": 147042,
+          "purchase": 325959
+        }
+      },
+      "p2": {
+        "reason": "complete",
+        "used": 0,
+        "stalled": 0,
+        "best": 0,
+        "bestK": 0,
+        "upperNs": 3904327500
+      },
+      "series": {
+        "04a": {
+          "recovery": {
+            "K": 4000,
+            "p95Ns": [
+              136000,
+              127417,
+              147042,
+              140792,
+              137292
+            ],
+            "medianNs": 137292,
+            "counts": {
+              "reads": 4000,
+              "onCommit": 500,
+              "afterReads": 4500,
+              "records": 1000,
+              "inputs": 0
+            }
+          },
+          "purchase": {
+            "K": 4000,
+            "p95Ns": [
+              264250,
+              245375,
+              226667,
+              233875,
+              325959
+            ],
+            "medianNs": 245375,
+            "counts": {
+              "reads": 4000,
+              "onCommit": 500,
+              "afterReads": 4500,
+              "records": 1000,
+              "inputs": 500
+            }
+          }
+        },
+        "04b-1": {
+          "recovery": {
+            "K": 0,
+            "p95Ns": [
+              138125,
+              124750,
+              202875,
+              110584,
+              113917
+            ],
+            "medianNs": 124750,
+            "counts": {
+              "reads": 4000,
+              "onCommit": 500,
+              "afterReads": 500,
+              "records": 1000,
+              "inputs": 0
+            }
+          },
+          "purchase": {
+            "K": 0,
+            "p95Ns": [
+              360375,
+              880000,
+              214250,
+              251791,
+              222833
+            ],
+            "medianNs": 251791,
+            "counts": {
+              "reads": 4000,
+              "onCommit": 500,
+              "afterReads": 500,
+              "records": 1000,
+              "inputs": 500
+            }
+          }
+        },
+        "p2-04a": {
+          "p2-source": {
+            "K": 0,
+            "p95Ns": [
+              2917040625,
+              3149782500,
+              3904327500,
+              3477522167,
+              3043309417
+            ],
+            "medianNs": 3149782500,
+            "counts": {
+              "checks": 8000,
+              "hud": 4000,
+              "cli": 2000,
+              "mcp": 2000,
+              "Ada/0": 500,
+              "Bo/0": 500,
+              "Ada/1": 500,
+              "Bo/1": 500
+            }
+          }
+        }
+      }
+    },
+    "bound": {
+      "owner": {
+        "reason": "complete",
+        "used": 1,
+        "stalled": 0,
+        "best": 1,
+        "bestK": 0,
+        "upperNs": {
+          "recovery": 363083,
+          "purchase": 3715792
+        }
+      },
+      "p2": {
+        "reason": "complete",
+        "used": 0,
+        "stalled": 0,
+        "best": 0,
+        "bestK": 0,
+        "upperNs": 8652707125
+      },
+      "series": {
+        "04a": {
+          "recovery": {
+            "K": 4000,
+            "p95Ns": [
+              363083,
+              133625,
+              136458,
+              203417,
+              147542
+            ],
+            "medianNs": 147542,
+            "counts": {
+              "reads": 4000,
+              "onCommit": 500,
+              "afterReads": 4500,
+              "records": 1000,
+              "inputs": 0
+            }
+          },
+          "purchase": {
+            "K": 4000,
+            "p95Ns": [
+              3715792,
+              282667,
+              341000,
+              266959,
+              591208
+            ],
+            "medianNs": 341000,
+            "counts": {
+              "reads": 4000,
+              "onCommit": 500,
+              "afterReads": 4500,
+              "records": 1000,
+              "inputs": 500
+            }
+          }
+        },
+        "04b-1": {
+          "recovery": {
+            "K": 0,
+            "p95Ns": [
+              129500,
+              128750,
+              117917,
+              132417,
+              107292
+            ],
+            "medianNs": 128750,
+            "counts": {
+              "reads": 4000,
+              "onCommit": 500,
+              "afterReads": 500,
+              "records": 1000,
+              "inputs": 0
+            }
+          },
+          "purchase": {
+            "K": 0,
+            "p95Ns": [
+              223666,
+              252959,
+              222209,
+              233417,
+              231125
+            ],
+            "medianNs": 231125,
+            "counts": {
+              "reads": 4000,
+              "onCommit": 500,
+              "afterReads": 500,
+              "records": 1000,
+              "inputs": 500
+            }
+          }
+        },
+        "p2-04a": {
+          "p2-bound": {
+            "K": 0,
+            "p95Ns": [
+              5462496167,
+              7752404958,
+              8652707125,
+              3761801375,
+              4913851167
+            ],
+            "medianNs": 5462496167,
+            "counts": {
+              "checks": 8000,
+              "hud": 4000,
+              "cli": 2000,
+              "mcp": 2000,
+              "Ada/0": 500,
+              "Bo/0": 500,
+              "Ada/1": 500,
+              "Bo/1": 500
+            }
+          }
+        }
+      }
+    }
+  },
+  "integrated": {
+    "start": {
+      "recovery": {
+        "K": 0,
+        "p95Ns": [
+          131750,
+          123583,
+          118083,
+          139125,
+          126583
+        ],
+        "medianNs": 126583,
+        "counts": {
+          "reads": 4000,
+          "onCommit": 500,
+          "afterReads": 500,
+          "records": 1000,
+          "inputs": 0
+        }
+      },
+      "purchase": {
+        "K": 0,
+        "p95Ns": [
+          267792,
+          238167,
+          301667,
+          293166,
+          257750
+        ],
+        "medianNs": 267792,
+        "counts": {
+          "reads": 4000,
+          "onCommit": 500,
+          "afterReads": 500,
+          "records": 1000,
+          "inputs": 500
+        }
+      },
+      "p2-source": {
+        "K": 0,
+        "p95Ns": [
+          4990055833,
+          8547219125,
+          8410795500,
+          9704741041,
+          7428566333
+        ],
+        "medianNs": 8410795500,
+        "counts": {
+          "checks": 8000,
+          "hud": 4000,
+          "cli": 2000,
+          "mcp": 2000,
+          "Ada/0": 500,
+          "Bo/0": 500,
+          "Ada/1": 500,
+          "Bo/1": 500
+        }
+      },
+      "p2-bound": {
+        "K": 0,
+        "p95Ns": [
+          3379888750,
+          3400390750,
+          3082579417,
+          2805631333,
+          3016323292
+        ],
+        "medianNs": 3082579417,
+        "counts": {
+          "checks": 8000,
+          "hud": 4000,
+          "cli": 2000,
+          "mcp": 2000,
+          "Ada/0": 500,
+          "Bo/0": 500,
+          "Ada/1": 500,
+          "Bo/1": 500
+        }
+      },
+      "panels": {
+        "K": 0,
+        "p95Ns": [
+          3881292,
+          2812959,
+          1398750,
+          3572166,
+          1708084
+        ],
+        "medianNs": 2812959,
+        "counts": {
+          "moves": 4000,
+          "editGenerations": 500,
+          "conflicts": 500
+        }
+      },
+      "comparison": {
+        "K": 0,
+        "p95Ns": [
+          30750,
+          23417,
+          23500,
+          23959,
+          23666
+        ],
+        "medianNs": 23666,
+        "counts": {
+          "initial": 1000,
+          "sorts": 4000,
+          "reevaluations": 1000
+        }
+      },
+      "markers": {
+        "K": 0,
+        "p95Ns": [
+          1702125,
+          2033417,
+          1818875,
+          3207459,
+          1965834
+        ],
+        "medianNs": 1965834,
+        "counts": {
+          "observations": 4000000,
+          "below": 800000,
+          "visibleCommands": 400000,
+          "occludedCommands": 0
+        }
+      }
+    },
+    "failed": [
+      "p2-source"
+    ],
+    "first": {
+      "reason": "continue",
+      "used": 0,
+      "stalled": 0,
+      "best": null,
+      "bestK": null
+    },
+    "attempts": [
+      {
+        "p2-source": {
+          "K": 0,
+          "p95Ns": [
+            905538500,
+            1008828208,
+            936132583,
+            1018854875,
+            958426291
+          ],
+          "medianNs": 958426291,
+          "counts": {
+            "checks": 8000,
+            "hud": 4000,
+            "cli": 2000,
+            "mcp": 2000,
+            "Ada/0": 500,
+            "Bo/0": 500,
+            "Ada/1": 500,
+            "Bo/1": 500
+          }
+        },
+        "p2-bound": {
+          "K": 0,
+          "p95Ns": [
+            2326223542,
+            2460660542,
+            2445608250,
+            2374042708,
+            2681801917
+          ],
+          "medianNs": 2445608250,
+          "counts": {
+            "checks": 8000,
+            "hud": 4000,
+            "cli": 2000,
+            "mcp": 2000,
+            "Ada/0": 500,
+            "Bo/0": 500,
+            "Ada/1": 500,
+            "Bo/1": 500
+          }
+        }
+      }
+    ],
+    "decision": {
+      "reason": "complete",
+      "used": 1,
+      "stalled": 0,
+      "best": 1,
+      "bestK": 0
+    },
+    "last": 1,
+    "final": {
+      "recovery": {
+        "K": 0,
+        "medianNs": 126583,
+        "caps": {
+          "source": 147042,
+          "bound": 363083
+        },
+        "upperNs": 147042,
+        "pass": true
+      },
+      "purchase": {
+        "K": 0,
+        "medianNs": 267792,
+        "caps": {
+          "source": 325959,
+          "bound": 3715792
+        },
+        "upperNs": 325959,
+        "pass": true
+      },
+      "p2-source": {
+        "K": 0,
+        "medianNs": 958426291,
+        "caps": {
+          "source": 3904327500
+        },
+        "upperNs": 3904327500,
+        "pass": true
+      },
+      "p2-bound": {
+        "K": 0,
+        "medianNs": 2445608250,
+        "caps": {
+          "bound": 8652707125
+        },
+        "upperNs": 8652707125,
+        "pass": true
+      },
+      "panels": {
+        "K": 0,
+        "medianNs": 2812959,
+        "caps": {
+          "baseline": 3881292
+        },
+        "upperNs": 3881292,
+        "pass": true
+      },
+      "comparison": {
+        "K": 0,
+        "medianNs": 23666,
+        "caps": {
+          "baseline": 30750
+        },
+        "upperNs": 30750,
+        "pass": true
+      },
+      "markers": {
+        "K": 0,
+        "medianNs": 1965834,
+        "caps": {
+          "baseline": 3207459
+        },
+        "upperNs": 3207459,
+        "pass": true
+      }
+    }
+  }
+}
