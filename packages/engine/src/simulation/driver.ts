@@ -8,6 +8,7 @@ import { deadline } from '../worlds/clock.js'
 import {
   arenaSpace,
   decodeAction,
+  intent,
   views,
   validateJoint,
   score,
@@ -97,6 +98,104 @@ const tokenSchema = z.strictObject({
   decision: z.uint32(),
 })
 
+const eventSchema = z.strictObject({
+  id: z.string(),
+  tick: z.int().positive(),
+  kind: z.enum(['cast', 'rejected', 'contact', 'hit', 'end']),
+  source: z.enum(seats),
+  target: z.enum(seats),
+  amount: z.number().nonnegative(),
+  skill: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  reason: z.string().optional(),
+  winner: z.enum(['blue', 'red', 'draw']).optional(),
+})
+const savedOwner = z.object({
+  execution: z.object({ scope: z.object({ id: z.string(), generation: z.int() }) }),
+})
+
+// frameOf rebuilds observations and scores, but its inputs and event history
+// come from the save. Check those against the closed interval before restoring.
+// The final mask cannot validate an earlier press: that press may have set a lock.
+function validHistory({ frame, arena, clock, init }: Save) {
+  const { token, events, tick, ticks, input, state } = frame
+  if (clock.kind === 'execution') {
+    const { scope } = savedOwner.parse(clock.cursor).execution
+    if (scope.id !== token.world || scope.generation !== token.generation) return false
+  }
+  if (!token.decision) return !input && !events.length
+  const start = (token.decision - 1) * 12
+  if (
+    !input ||
+    Object.keys(input).length !== 2 ||
+    input.atUs !== deadline(start + 1, 120) ||
+    Object.keys(input.actions).length !== 2
+  )
+    return false
+  const pending = new Set<Seat>()
+  for (const seat of seats) {
+    const action = input.actions[seat]
+    intent(action)
+    if (Math.hypot(...action.move) > 1 + 4 * Number.EPSILON) return false
+    if (arena.pressed[seat] !== (ticks === 1 ? action.skill : 0)) return false
+    if (action.skill && ticks >= 2) pending.add(seat)
+  }
+
+  let last = start
+  const strikes = new Set<Seat>()
+  const contacts: Record<Seat, number[]> = { blue: [], red: [] }
+  const winner = !state.blue.hp ? (!state.red.hp ? 'draw' : 'red') : !state.red.hp ? 'blue' : undefined
+  if (!!winner !== (events.at(-1)?.kind === 'end')) return false
+  for (const event of events) {
+    const e = eventSchema.parse(event)
+    if (e.tick <= start || e.tick > tick || e.tick < last || (e.kind !== 'contact' && e.tick % 2))
+      return false
+    last = e.tick
+    if ((e.kind === 'end') !== !!e.winner) return false
+    if (e.kind === 'rejected') {
+      if (e.reason !== (e.skill === 1 ? 'strike.unavailable' : 'dash.unavailable')) return false
+    } else if (e.kind !== 'contact' && e.reason !== undefined) return false
+    const self = e.source === e.target
+    switch (e.kind) {
+      case 'cast':
+      case 'rejected':
+        if (
+          e.tick !== start + 2 ||
+          !pending.delete(e.source) ||
+          e.skill !== input.actions[e.source].skill ||
+          self !== (e.skill === 2)
+        )
+          return false
+        if (e.amount !== (e.kind === 'cast' && e.skill === 2 ? init.settings.dashCost : 0)) return false
+        if (e.kind === 'cast' && e.skill === 1) strikes.add(e.source)
+        break
+      case 'hit':
+        if (self || e.amount <= 0 || e.skill === 2) return false
+        if (e.skill === 1 && (e.tick !== start + 2 || !strikes.delete(e.source))) return false
+        if (e.skill === 0 && contacts[e.source].shift() !== e.tick) return false
+        break
+      case 'contact':
+        if (e.amount || !e.reason || e.skill === 1) return false
+        if (!self) {
+          if (e.skill !== 0 || e.reason !== 'projectile') return false
+          contacts[e.source].push(e.tick + (e.tick % 2))
+        }
+        break
+      case 'end':
+        if (
+          event !== events.at(-1) ||
+          e.tick !== tick ||
+          e.winner !== winner ||
+          self ||
+          e.skill ||
+          e.amount ||
+          e.source !== (winner === 'red' ? 'red' : 'blue')
+        )
+          return false
+    }
+  }
+  return !pending.size
+}
+
 /** Own one manual match and publish only completed immutable decisions. */
 export class Simulation {
   private session?: Session
@@ -160,11 +259,7 @@ export class Simulation {
           saved.frame.token.world !== this.world ||
           saved.frame.token.decision !== Math.ceil(saved.frame.tick / 12) ||
           !Array.isArray(saved.frame.events) ||
-          saved.frame.events.some(
-            (e) => e.tick > saved.frame.tick || e.tick <= saved.frame.tick - saved.frame.ticks,
-          ) ||
-          !!saved.frame.input !== !!token.decision ||
-          (saved.frame.input && saved.frame.input.atUs !== deadline((token.decision - 1) * 12 + 1, 120))
+          !validHistory(saved)
         )
           throw Error('simulation.snapshot')
       }
