@@ -5,7 +5,7 @@ import { editDocument, restore } from 'everlight-engine/ui/authoring'
 import type { Result } from 'everlight-engine/result'
 import { layoutFrame } from '@everlight/game-ui/portable'
 import { examples } from '@everlight/foundation/examples'
-import { inspectionForm, tools } from '@everlight/foundation/tools'
+import { inspectionForm, panelForm, panelTools, tools } from '@everlight/foundation/tools'
 import {
   catalog,
   sample,
@@ -179,4 +179,33 @@ test('Foundation inspector composes typed fields, readouts and host actions with
     ['focus', {}],
   ])
   session.dispose()
+})
+
+test('Foundation panels expose ordered outlets and route uncommitted input without a DOM host', () => {
+  const fields = [
+    { id: 'surface', kind: 'slot', label: '장면' },
+    { id: 'fields', kind: 'column', label: '속성' },
+    { id: 'amount', parent: 'fields', kind: 'number', label: '수량', min: 0, max: 4 },
+    { id: 'send', kind: 'button', label: '확정' },
+  ] as const
+  const form = panelForm('delivery', 2, fields)
+  const plan = ok(ui.compile(JSON.parse(JSON.stringify(form)), panelTools))
+  const session = ok(ok(plan.prepare({ inputs: {} })).commit())
+  const [surface, group, send] = session.read()!.children
+  assert.equal(surface.kind, 'slot')
+  assert.equal(surface.children[0].children[0].props.name, '장면')
+  const amount = group.children[0]
+  assert.equal(amount.props.role, 'spinbutton')
+  assert.equal(amount.props.max, 4)
+  const draft = ok(session.dispatch(amount.key, 'edit', { raw: '-' })).events[0]
+  assert.equal(draft.port, 'change')
+  assert.deepEqual({ ...draft.args }, { field: 'amount', value: '-' })
+  const press = ok(session.dispatch(send.key, 'activate')).events
+  assert.equal(press.length, 1)
+  assert.equal(press[0].args.field, 'send')
+  assert.equal(session.dispatch(surface.key, 'activate').ok, false)
+  session.dispose()
+  assert.throws(() => panelForm('invalid', 1, [...fields, fields[0]]))
+  assert.throws(() => panelForm('invalid', 1, [fields[2]]))
+  assert.throws(() => panelForm('invalid', 1, [{ ...fields[1], parent: 'fields' }]))
 })

@@ -128,3 +128,100 @@ export function inspectionForm(id: string, fields: readonly InspectorField[]) {
     ),
   })
 }
+
+/** A host region is a named, versioned outlet. No component or callbacks enter the source. */
+export const region = ui.define({
+  kind: 'widget',
+  id: 'region',
+  version: 1,
+  inputs: { name: message },
+  body: ui.group('content', [], { role: 'group', name: ui.input('name') }),
+})
+export const panelTools = { everlight: [...tools.everlight, region] }
+export type PanelField = {
+  id: string
+  label: string
+  kind:
+    | 'slot'
+    | 'panel'
+    | 'column'
+    | 'row'
+    | 'tabs'
+    | 'value'
+    | 'number'
+    | 'text'
+    | 'toggle'
+    | 'select'
+    | 'slider'
+    | 'button'
+    | 'progress'
+  parent?: string
+  unit?: string
+  min?: number
+  max?: number
+  step?: number
+}
+
+/** Compose host outlets and controls in the same tool. The host supplies per-instance values. */
+export function panelForm(id: string, version: number, fields: readonly PanelField[]) {
+  const byParent = new Map<string | undefined, PanelField[]>()
+  const ids = new Set<string>()
+  for (const field of fields) {
+    if (ids.has(field.id)) throw new TypeError('Duplicate panel field ' + field.id)
+    ids.add(field.id)
+    const children = byParent.get(field.parent) ?? []
+    children.push(field)
+    byParent.set(field.parent, children)
+  }
+  const roles: Record<string, string> = {
+    number: 'spinbutton',
+    text: 'textbox',
+    toggle: 'checkbox',
+    select: 'combobox',
+    slider: 'slider',
+    button: 'button',
+    progress: 'progressbar',
+  }
+  const regionPart = (field: PanelField): Part => {
+    ids.delete(field.id)
+    const { id: key, label, kind, unit, min, max, step } = field
+    if (kind === 'slot' || kind === 'panel')
+      return ui.slot(
+        key,
+        { role: 'group', inputs: { name: message } },
+        part('region', 'region', { name: label }),
+      )
+    if (kind === 'column' || kind === 'row' || kind === 'tabs')
+      return ui.group(key, (byParent.get(key) ?? []).map(regionPart), {
+        role: 'group',
+        name: label,
+        layout: ui.distribute(kind === 'row' ? 'inline' : 'block', 6),
+      })
+    if (kind === 'value') return ui.text(key, label, { name: label, description: unit ?? '' })
+    if (!Object.hasOwn(roles, kind)) throw new TypeError('Unknown panel field ' + kind)
+    return ui.control(key, {
+      role: roles[kind],
+      name: label,
+      description: unit ?? '',
+      ...(min !== undefined && { min }),
+      ...(max !== undefined && { max }),
+      ...(step !== undefined && { step }),
+      outputs:
+        kind === 'progress'
+          ? {}
+          : kind === 'button'
+            ? { activate: ui.emit('activate', { field: ui.constant(key) }) }
+            : { edit: ui.emit('change', { field: ui.constant(key), value: ui.event('raw') }) },
+    })
+  }
+  const children = (byParent.get(undefined) ?? []).map(regionPart)
+  if (ids.size) throw new TypeError('Unreachable panel field ' + ids.values().next().value)
+  return ui.tool({
+    id,
+    version,
+    outputs: { change: inspect, activate: inspect },
+    body: ui.group('panel', children, {
+      layout: ui.distribute('block', 8),
+    }),
+  })
+}
