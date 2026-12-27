@@ -136,5 +136,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       if (archive) writeFileSync(file, gzipSync(JSON.stringify(records), { level: 9 }), { flag: 'wx' })
       if (local) assert.deepEqual(records, read(file))
       console.log(JSON.stringify({ api, job, ...result }, null, 2))
+      if (result.order && !result.order.exact) {
+        console.error(api, job, 'opaque order differs')
+        process.exitCode = 1
+      }
     }
 }

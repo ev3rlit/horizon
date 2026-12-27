@@ -180,8 +180,41 @@ function slab(u, v) {
   }
   return lo <= hi ? lo : Infinity
 }
-function mix(ground, scene, reverse, dim) {
-  same(scene, reverse, 'opaque order')
+// Keep the strict zero-difference verdict, but finish the independent ray
+// and sunlight tests even when an intermediate channel differs.
+export function orderComparison(a, b) {
+  const differences = {}
+  for (const [i, name] of planes.entries()) {
+    const x = a.p[i],
+      y = b.p[i]
+    assert.equal(x.length, y.length)
+    const channels = i === 0 ? 1 : 4
+    for (let j = 0; j < x.length; j++) {
+      if (x[j] === y[j]) continue
+      const v = (differences[name] ??= {
+        count: 0,
+        channels: Array(channels).fill(0),
+        max: 0,
+        worst: null,
+      })
+      v.count++
+      v.channels[j % channels]++
+      if (Math.abs(x[j] - y[j]) > v.max) {
+        const pixel = Math.floor(j / channels)
+        v.max = Math.abs(x[j] - y[j])
+        v.worst = {
+          x: pixel % width,
+          y: Math.floor(pixel / width),
+          channel: j % channels,
+          before: x[j],
+          after: y[j],
+        }
+      }
+    }
+  }
+  return { exact: Object.keys(differences).length === 0, differences }
+}
+function mix(ground, scene, dim) {
   same(scene, dim, 'illuminance', false)
   const groups = Object.fromEntries(
     ['ground', 'mesh', 'entry', 'exit', 'sphere'].map((k) => [
@@ -260,5 +293,10 @@ export function inspectSurvey(records) {
     assert.equal(s.length, 1)
     return s[0]
   })
-  return { metrics, hybrid: mix(plain[0], mixed, reverse, dim) }
+  const order = orderComparison(mixed, reverse)
+  const hybrid = mix(plain[0], mixed, dim)
+  // Even a one-code change must not conceal a different winning surface.
+  assert(!order.differences['scene.depth'])
+  assert(!order.differences['gbuffer.normal']?.channels[3])
+  return { metrics, hybrid, order }
 }
