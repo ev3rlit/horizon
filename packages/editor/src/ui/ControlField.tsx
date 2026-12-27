@@ -12,6 +12,10 @@ export type FieldProps = {
   cancel?: () => void
 }
 type Widget = React.ComponentType<FieldProps>
+const suffix = (unit?: string) => {
+  if (!unit || unit === 'normalized' || unit === 'sRGB') return ''
+  return unit === 'factor' ? '배' : ' ' + unit
+}
 const widgets: Partial<Record<Control['kind'], Widget>> = {
   button: ({ row, invoke, disabled }) => (
     <Button
@@ -28,7 +32,7 @@ const widgets: Partial<Record<Control['kind'], Widget>> = {
       <span>{row.label}</span>
       <output aria-label={row.label}>
         {String(value ?? '—')}
-        {row.unit ? ' ' + row.unit : ''}
+        {suffix(row.unit)}
       </output>
     </div>
   ),
@@ -41,7 +45,7 @@ const widgets: Partial<Record<Control['kind'], Widget>> = {
           {row.label}
           <b>
             {value ?? '—'} / {max}
-            {row.unit ? ' ' + row.unit : ''}
+            {suffix(row.unit)}
           </b>
         </span>
         <progress
@@ -123,7 +127,7 @@ export function ControlField(props: FieldProps) {
   )
 }
 type GridProps = {
-  items: Control[]
+  items: readonly Control[]
   render: (row: Control) => ReactNode
   group?: Control
 }

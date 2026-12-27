@@ -525,3 +525,17 @@
 .author-panel .author-value output {
   max-width: 65%;
 }
+
+.panel-readout {
+  min-width: 0;
+  flex: none;
+}
+.panel-readout .author-value output {
+  max-width: 65%;
+  font-size: 13px;
+  text-align: end;
+}
+.viewport-content > .panel-readout,
+.tool-column > .panel-readout {
+  padding: 8px 12px;
+}

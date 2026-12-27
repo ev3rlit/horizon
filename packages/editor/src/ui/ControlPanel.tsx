@@ -4,6 +4,7 @@ import { attempt, type EngineIssue } from '../../../engine/src/result'
 import type { Editor } from '../model/editor'
 import { type Parameter, getParameter } from '../model/parameters'
 import { planWorld, type Property } from '../model/edit'
+import { panelView } from '../panels/foundation'
 import { rowsOf, type Control } from '../panels/controls'
 import { readControl, runButton } from '../panels/interaction'
 import { resolveForm } from '../panels/forms'
@@ -19,7 +20,8 @@ type Props = { editor: Editor; id: string }
 function PanelRows({ editor, id, def }: Props & { def: PanelDefinition }) {
   const [error, fail] = useState<EngineIssue>()
   const form = editor.forms.get(id)?.form
-  const { rows } = rowsOf(def)
+  const view = panelView(def)
+  const rows = view.rows
   const props = editor.propertiesOf(id)
   const settings = editor.settings.get(id)
   const draft = editor.properties.get(id)
@@ -29,13 +31,13 @@ function PanelRows({ editor, id, def }: Props & { def: PanelDefinition }) {
       const child = registryFor(editor.notes).get(row.panel.id, row.panel.version)
       return (
         <section className="author-embedded">
-          {rows.find((r) => r.item.id === row.parent)?.item.kind !== 'tabs' && (
-            <strong>{row.label}</strong>
-          )}
+          {rows.find((r) => r.id === row.parent)?.kind !== 'tabs' && <strong>{row.label}</strong>}
           <PanelRows {...{ editor, id }} def={child} />
         </section>
       )
     }
+    const edit = (input: string | boolean) =>
+      view.dispatch(row.id, 'edit', input).args.value as string | boolean
     const b = row.binding
     if (!b) return <ControlField row={row} disabled />
     if (b.source === 'property' && b.field) {
@@ -45,7 +47,7 @@ function PanelRows({ editor, id, def }: Props & { def: PanelDefinition }) {
           row={row}
           value={settings?.inputs[field] ?? props[field]}
           disabled={!!form || !!feature || !!draft}
-          change={(value) => editor.setSetting(id, field, value)}
+          change={(value) => editor.setSetting(id, field, edit(value))}
           submit={() => void editor.commitSettings(id)}
           cancel={() => editor.discard(id)}
         />
@@ -57,6 +59,7 @@ function PanelRows({ editor, id, def }: Props & { def: PanelDefinition }) {
           row={row}
           disabled={!editor.playback.baseline}
           invoke={() => {
+            view.dispatch(row.id, 'activate')
             const result = runButton(editor, id, def, row)
             fail(result.ok ? undefined : result.error)
           }}
@@ -84,7 +87,7 @@ function PanelRows({ editor, id, def }: Props & { def: PanelDefinition }) {
           kind: 'initial',
           owner: target,
           field,
-          initial: String(text),
+          initial: String(edit(text)),
           range: {
             ...(row.min !== undefined && { min: row.min }),
             ...(row.max !== undefined && { max: row.max }),
@@ -122,8 +125,8 @@ function PanelRows({ editor, id, def }: Props & { def: PanelDefinition }) {
           }
           change={(raw) =>
             parameter
-              ? editor.setParameter(id, parameter, String(raw))
-              : editor.input(id, b.field as Property, String(raw))
+              ? editor.setParameter(id, parameter, String(edit(raw)))
+              : editor.input(id, b.field as Property, String(edit(raw)))
           }
           submit={submit}
           cancel={() => editor.discard(id)}
@@ -133,7 +136,7 @@ function PanelRows({ editor, id, def }: Props & { def: PanelDefinition }) {
   }
   return (
     <>
-      <ControlGrid items={rows.map((r) => r.item)} render={render} />
+      <ControlGrid items={rows} render={render} />
       {error && <Failure error={error} />}
     </>
   )
