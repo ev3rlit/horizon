@@ -18,6 +18,7 @@ import { readTurns, inspectTurns } from './turn-check.mjs'
 import { costs as floorCosts } from './cost-check.mjs'
 import { inspectRGB } from './floor-rgb.mjs'
 import { inspectContact } from './contact.mjs'
+import { combinedAudit } from './combined-check.mjs'
 import { effects } from './exposures.mjs'
 import { inspectFloor, acceptFloor, replayFloorChanges } from './approach-check.mjs'
 import { run as overlap } from './overlap.mjs'
@@ -255,7 +256,16 @@ export async function report() {
       .sort()
       .map((name) => [name, sha(readFileSync(dir + name))]),
   )
-  return { input: inputHash, files, ...costs, checks, domains, reveals, contact }
+  return {
+    input: inputHash,
+    files,
+    ...costs,
+    checks,
+    domains,
+    reveals,
+    contact,
+    integrated: combinedAudit(),
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

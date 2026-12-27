@@ -5,6 +5,8 @@
     "air-webgpu.json.gz": "09ae5ad170d0292237bcb6f5c2d51902f2748379c7b89450deb379f5eca5a6a9",
     "approach-webgl2.json.gz": "ee1f164295c50178989e024f6f3746121b3c23c31d26c67f1344829cb9cbe954",
     "approach-webgpu.json.gz": "7d97c212f0e02f2fa4d5da9ef5810f779191a9d1d76dca2792e63d92a0a1d33f",
+    "combined-webgl2.json.gz": "e7c421394086ddac2bebb25d8a73fdb54d6bfbe8b7ca156643938403d8dbf3ff",
+    "combined-webgpu.json.gz": "76c0aace671aea4934429df8344a6f04ab3f329742d95027a1368649c38a556c",
     "contact.json.gz": "474f1b70f15acd4866d05fb1cc6b5af0fa14375eebc84564fde4f555a2bd9e13",
     "floor-rgb.json.gz": "6ae3715063392be6c1d18ba6808290f78061b43160c8bb45602bda8aa710b06f",
     "limited-webgl2.json.gz": "b0cf1d18b18136387badda65c6159c4f460e19738b52a28911cd9c565e5d6e71",
@@ -8047,6 +8049,191 @@
           "d": -9
         },
         "different": 0
+      }
+    }
+  },
+  "integrated": {
+    "webgpu": {
+      "down": {
+        "frames": 48,
+        "valid": 48,
+        "moves": [
+          {
+            "seq": 12,
+            "level": 1,
+            "inner": [
+              214,
+              120
+            ]
+          },
+          {
+            "seq": 24,
+            "level": 2,
+            "inner": [
+              189,
+              106
+            ]
+          },
+          {
+            "seq": 36,
+            "level": 3,
+            "inner": [
+              160,
+              90
+            ]
+          }
+        ],
+        "maxMm": [
+          0.005455790351049927,
+          0.002900138731831703,
+          0.0833310150112343
+        ]
+      },
+      "up": {
+        "frames": 96,
+        "valid": 96,
+        "moves": [
+          {
+            "seq": 30,
+            "level": 2,
+            "inner": [
+              189,
+              106
+            ]
+          },
+          {
+            "seq": 60,
+            "level": 1,
+            "inner": [
+              214,
+              120
+            ]
+          },
+          {
+            "seq": 90,
+            "level": 0,
+            "inner": [
+              320,
+              180
+            ]
+          }
+        ],
+        "maxMm": [
+          0.00369548840239986,
+          0.002900138731831703,
+          0.0833310150112343
+        ]
+      }
+    },
+    "webgl2": {
+      "down": {
+        "frames": 48,
+        "valid": 48,
+        "moves": [
+          {
+            "seq": 12,
+            "level": 1,
+            "inner": [
+              214,
+              120
+            ]
+          },
+          {
+            "seq": 24,
+            "level": 2,
+            "inner": [
+              189,
+              106
+            ]
+          },
+          {
+            "seq": 36,
+            "level": 3,
+            "inner": [
+              160,
+              90
+            ]
+          }
+        ],
+        "maxMm": [
+          0.005455790351049927,
+          0.002900138731831703,
+          0.0833310150112343
+        ]
+      },
+      "up": {
+        "frames": 96,
+        "valid": 96,
+        "moves": [
+          {
+            "seq": 30,
+            "level": 2,
+            "inner": [
+              189,
+              106
+            ]
+          },
+          {
+            "seq": 60,
+            "level": 1,
+            "inner": [
+              214,
+              120
+            ]
+          },
+          {
+            "seq": 90,
+            "level": 0,
+            "inner": [
+              320,
+              180
+            ]
+          }
+        ],
+        "maxMm": [
+          0.00369548840239986,
+          0.002900138731831703,
+          0.0833310150112343
+        ]
+      }
+    },
+    "screens": {
+      "down": {
+        "worst99": 1,
+        "worst": {
+          "error": 2,
+          "seq": 6,
+          "x": 215,
+          "y": 120,
+          "channel": 2,
+          "webgpu": 139,
+          "webgl2": 137
+        },
+        "hist": [
+          8246841,
+          47486,
+          73
+        ]
+      },
+      "up": {
+        "worst99": 1,
+        "worst": {
+          "error": 5,
+          "seq": 32,
+          "x": 167,
+          "y": 113,
+          "channel": 0,
+          "webgpu": 146,
+          "webgl2": 141
+        },
+        "hist": [
+          16391851,
+          196380,
+          507,
+          39,
+          18,
+          5
+        ]
       }
     }
   }
