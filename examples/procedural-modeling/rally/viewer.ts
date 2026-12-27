@@ -2,7 +2,7 @@ import { Box3, Quaternion, Ray, Vector3 } from 'three'
 import type { ArtifactMesh, ModelArtifact } from '../../../packages/engine/src/modeling'
 import { lookAt, type Camera } from '../../../packages/rendering/src/host'
 import { device, open } from '../verify-device'
-import { buildCar } from './car'
+import { buildCar, changeWing } from './car'
 import { camera, type Shot, type Studio } from './camera'
 import { showroom, studio, documentFor } from './scene'
 import { base, checked, edited, matrix, type State } from './parts'
@@ -17,6 +17,18 @@ const ranges = [
   ['travel', '서스펜션', -30, 30, 1, 'mm'],
   ['roll', '바퀴 회전', 0, 2 * Math.PI, Math.PI / 180, '°'],
 ] as const
+
+// The final event often carries exactly the last drag value. Its finer mesh still matters.
+export function updateAssembly(
+  car: ReturnType<typeof buildCar>,
+  state: State,
+  wasPreview: boolean,
+  preview: boolean,
+) {
+  if (car.state.wideRim !== state.wideRim) return buildCar(state)
+  if (car.state.flare !== state.flare || wasPreview !== preview) return changeWing(car, state, preview)
+  return car
+}
 
 export function parseSettings(value: unknown): State {
   if (
@@ -150,6 +162,8 @@ async function launch() {
     const fov = 2 * Math.atan(Math.tan(c.fov / 2) * Math.max(1, ((16 / 9) * h) / w))
     return { ...c, position: eye.toArray(), rotation: lookAt(eye.toArray(), target.toArray()), fov }
   }
+  let wingPreview = false,
+    requestedPreview = false
   let dirty = true,
     running = false,
     stopped = false
@@ -233,14 +247,15 @@ async function launch() {
     running = true
     dirty = false
     const snapshot = state,
+      preview = requestedPreview,
       dim = size(),
       cam = lens(dim)
     try {
       await timed(15000, async () => {
         const update = drawn?.state !== snapshot
         if (update) {
-          if (car.state.flare !== snapshot.flare || car.state.wideRim !== snapshot.wideRim)
-            car = buildCar(snapshot)
+          car = updateAssembly(car, snapshot, wingPreview, preview)
+          wingPreview = preview
           artifact = car.artifact(snapshot)
         }
         await view.update({
@@ -264,7 +279,7 @@ async function launch() {
   }
   function repaint() {
     marker.hidden = true
-    selected.textContent = '부품을 클릭해 선택'
+    selected.textContent = requestedPreview ? '펜더 미리보기' : '부품을 클릭해 선택'
     dirty = true
     for (const b of buttons('[data-shot]'))
       b.setAttribute('aria-pressed', String(!custom && b.dataset.shot === shot))
@@ -322,7 +337,8 @@ async function launch() {
         (name === 'roll' ? Math.round((angle * 180) / Math.PI) : Number(n.toFixed(2))) + ' ' + unit
     }
   }
-  function change(update: Partial<State>) {
+  function change(update: Partial<State>, preview = false) {
+    requestedPreview = preview
     state = checked({ ...state, ...update, revision: state.revision + 1 })
     get('notice').textContent = ''
     sync()
@@ -335,7 +351,15 @@ async function launch() {
       '<span class="row">' + title + '<output id="' + name + 'Value" for="' + name + '"></output></span>'
     const input = document.createElement('input')
     Object.assign(input, { type: 'range', min, max, step, id: name })
-    input.oninput = () => change({ [name]: input.valueAsNumber })
+    input.oninput = () => change({ [name]: input.valueAsNumber }, name === 'flare')
+    if (name === 'flare') {
+      input.onchange =
+        input.onblur =
+        input.onpointercancel =
+          () => {
+            if (requestedPreview) change({ flare: input.valueAsNumber })
+          }
+    }
     label.append(input)
     get(name === 'flare' || name === 'mirror' ? 'geometry' : 'pose').append(label)
   }
@@ -412,7 +436,7 @@ async function launch() {
     drag = undefined
   }
   canvas.onpointerup = (e) => {
-    if (drag && !drag.moved && !drag.pan && drawn && !running && !dirty) {
+    if (drag && !drag.moved && !drag.pan && drawn && !requestedPreview && !running && !dirty) {
       const rect = canvas.getBoundingClientRect(),
         x = (e.clientX - rect.left) / rect.width,
         y = (e.clientY - rect.top) / rect.height
