@@ -15,6 +15,7 @@
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
 | [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
+| [Graphics v2와 Procedural Modeling v4](#선언형-절차적-모델링) | [배치별 공통 계약](../features/graphics/v2/contract.ko.md)에 맞춰 Rally 07을 제작하고 [같은 촬영표](../features/graphics/v2/acceptance.ko.md)로 형상·광학·사진 적합성을 구분해 검증한다. | 2026-12-27 |
 | [인터페이스와 의도](#인터페이스와-의도) | 게임 UI에서 출발해 사람·AI·게임 시스템이 함께 쓰는 인터페이스로 설계 범위를 넓힌다. | 2026-12-26 |
 | [Graphics v1](#graphics-v1) | 1~4순위 구현과 실기 평가를 먼저 `main`에 합친다. 후속 데모는 통합된 `main`에서 새 브랜치를 만들어 제작하고 평가한다. | 2026-12-27 |
 | 지속 평가 벤치마크 | 제안서 원문을 보존하고 기존 평가 도구를 최대한 활용해 설계안과 단계별 개발 계획을 작성한다. | 2026-12-26 |
@@ -140,6 +141,8 @@
 **포토리얼리즘과 통합 순서(2026-12-27).** Rally 07의 도면과 기능 시험은 통과했으나 도장의 번들거림과 인공적인 조명이 남았다. 사용자는 실제 자동차 사진에 가까운 표현을 목표로 모델링 작업을 먼저 `main`에 병합하고, 통합한 코드에서 환경과 조명, 물리 기반 소재, 미세 표면 생성, 정밀 모델링, 사진적 출력의 담당 피처를 검토하도록 요청했다. 문서 배치는 제안 단계다.
 
 **자동차의 사진적 사실감과 피처 배치(2026-12-27).** 사용자는 모델링을 병합한 `main`에서 기존 기능을 우선 활용하고 포토리얼리스틱한 자동차를 두 피처의 공동 검증 대상으로 삼도록 요청했다. [Graphics v2](../features/graphics/v2/proposal.ko.md)에 환경과 조명·물리 기반 소재·미세 표면 생성·사진적 출력을, [Procedural Modeling v4](../features/procedural-modeling/proposal-v4.ko.md)에 외판 곡률·패널 조립·부품 단면을 둔다. [Rally 07 공동 검증안](../features/graphics/v2/verification/rally-07.ko.md)에서 같은 차량과 카메라로 형상과 광학의 영향을 분리한다. 이번 범위는 01 Ultra 분석과 기술 제안이다. 새 허용치와 측정 한도는 설계에서 확정한다.
+
+**Graphics v2와 Procedural Modeling v4의 통합 설계(2026-12-27).** 사용자는 `main`에서 기존 엔진 기능을 우선 활용해 두 제안의 공통 계약과 핵심 아키텍처를 02 Max로 확정하도록 요청했다. [모델링](../features/procedural-modeling/architecture-v4.ko.md)이 곡면과 단면·배치·편집 원본을, [Graphics](../features/graphics/v2/architecture.ko.md)가 환경과 표면 응답·촬영을 맡는다. [배치별 연결표](../features/graphics/v2/contract.ko.md)로 같은 형상에 적용한 마감을 화면·선택·정적 배포까지 추적한다. [03 통합 구현](../features/graphics/v2/README.md)에서 두 피처를 함께 연결한다. [실사와 비용의 인수 조건](../features/graphics/v2/acceptance.ko.md)은 설계 목표다. 실차 적합성과 장치 성능은 아직 검증하지 않았다.
 
 ## 인터페이스와 의도
 
