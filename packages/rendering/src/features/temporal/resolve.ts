@@ -47,7 +47,7 @@ export const temporalResolve = defineFeature({
     ),
     freshBackground: parameter.boolean(
       false,
-      'Display a directly sampled background only on the trailing side of a moving silhouette, keeping the colour and surface histories.',
+      'Use the current colour behind a receding edge only when the samples enclosing the output centre agree on depth. Preserve both histories.',
     ),
     rejectDivergentHistory: parameter.boolean(
       false,

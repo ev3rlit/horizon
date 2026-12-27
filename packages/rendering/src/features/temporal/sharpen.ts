@@ -35,8 +35,9 @@ export const sharpen = (sharpness: number, freshBackground = false) =>
             // Keep this decision out of both history attachments.
             let uv = (vec2f(id.xy) + 0.5) / vec2f(u.target_size.xy);
             let rendered = temporal_extent();
-            let closest = clamp(vec2i(round((uv + temporal_jitter()) * rendered - 0.5)),
-              vec2i(0), vec2i(rendered) - 1);
+            let point = (uv + temporal_jitter()) * rendered - 0.5;
+            let last = vec2i(rendered) - 1;
+            let closest = clamp(vec2i(round(point)), vec2i(0), last);
             let mark = textureLoad(marks, closest, 0);
             if (mark.b >= 0.99 && mark.a >= 0.99) {
               let center = temporal_moving(closest);
@@ -49,7 +50,23 @@ export const sharpen = (sharpness: number, freshBackground = false) =>
               let toward_front = vec2f(neighbour - closest) * view.outputSize / rendered;
               if (center.near > 0.0 && center.near < 0.92 * front.near &&
                   dot(apart, apart) >= 1.0 && dot(apart, toward_front) > 0.0) {
-                return Out(vec4f(textureLoad(fresh, closest, 0).rgb, 1.0));
+                // A trailing ray may already see past the object while the
+                // output centre is still covered. Require the entire footprint
+                // enclosing that centre to agree with the far depth.
+                let low_texel = vec2i(floor(point));
+                let high_texel = vec2i(ceil(point));
+                var clear_support = true;
+                for (var i = 0; i < 4; i++) {
+                  let tap = vec2i(select(low_texel.x, high_texel.x, i % 2 == 1),
+                                  select(low_texel.y, high_texel.y, i >= 2));
+                  let depth = textureLoad(temporal_depth, clamp(tap, vec2i(0), last), 0) / view.near;
+                  if (min(depth, center.near) < 0.92 * max(depth, center.near)) {
+                    clear_support = false;
+                  }
+                }
+                if (clear_support) {
+                  return Out(vec4f(textureLoad(fresh, closest, 0).rgb, 1.0));
+                }
               }
             }
           `
