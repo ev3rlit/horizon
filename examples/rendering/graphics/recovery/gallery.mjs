@@ -21,6 +21,15 @@ const groups = []
 function keep(name, bytes) {
   const f = dir + name
   if (save && !existsSync(f)) writeFileSync(f, bytes, { flag: 'wx' })
+  if (save && name === 'data.js' && !readFileSync(f).equals(bytes)) {
+    const prefix = 'const groups = '
+    const old = readFileSync(f, 'utf8')
+    assert(old.startsWith(prefix))
+    // Only append comparisons. An edit of an earlier measurement must be explicit.
+    const prior = JSON.parse(old.slice(prefix.length))
+    assert.deepEqual(prior, groups.slice(0, prior.length))
+    writeFileSync(f, bytes)
+  }
   assert.deepEqual(readFileSync(f), bytes, name)
   files.add(name)
 }
@@ -257,6 +266,66 @@ for (const api of ['webgpu', 'webgl2']) {
   moving(api)
   probes(api)
 }
+async function wet(api) {
+  const base = open('approach-' + api).records
+  const treatment = open('limited-' + api).records
+  for (const [seq, x, y, title, note] of [
+    [
+      96,
+      198,
+      178,
+      '전진 · 화면 최대 개선',
+      '이동 중 표시 색이 참조에 가장 가까워진 위치입니다. 빨강이 117에서 참조와 같은 31이 됩니다.',
+    ],
+    [
+      99,
+      179,
+      133,
+      '전진 · 누적 휘도 초과',
+      '누적 휘도와 현재 3×3 최대의 차가 가장 큰 점입니다. 보정 후 1,074.78 cd/m²이며 참조는 1,095.06 cd/m²입니다.',
+    ],
+    [
+      120,
+      161,
+      131,
+      '후진 · 남은 오차',
+      '후진을 시작하며 생긴 어두운 오차입니다. 밝은 이력만 제한하기 때문에 기존 화면과 같습니다. 참조와 비교해 보세요.',
+    ],
+  ]) {
+    const views = []
+    for (const [label, version, source] of [
+      ['참조', 'approach', base.full],
+      ['⅔ 공간', 'approach', base.coarse],
+      ['⅔ 시간축', 'approach', base.reprojected],
+      ['밝은 이력 제한', 'limited', treatment.reprojected],
+    ]) {
+      const row = source.data.rows[seq]
+      assert.equal(row.seq, seq)
+      const file = [
+        'artifacts/graphics-v1-04',
+        source.driver,
+        'validation',
+        api,
+        version,
+        source.data.mode + '.json.frames',
+        seq + '.gz',
+      ].join('/')
+      const pixels = local ? await readFrame(file, 320 * 180 * 3, row.digest) : null
+      views.push(check(label, 320, 180, pixels, row.digest))
+    }
+    if (seq === 120) assert.equal(views[2].file, views[3].file)
+    groups.push({
+      api,
+      title: '젖은 바닥 · ' + title + ' · ' + seq,
+      initial: seq === 120 ? [0, 3] : [2, 3],
+      note,
+      x,
+      y,
+      views,
+    })
+  }
+}
+for (const api of ['webgpu', 'webgl2']) await wet(api)
 for (const group of groups) {
   const { x, y, initial, views } = group
   assert(initial.every((i) => views[i]))
@@ -274,6 +343,10 @@ assert.deepEqual(
   groups.find((g) => g.title.includes('밝은 줄')).views.map((v) => v.rgb[0]),
   [78, 112, 112],
 )
+for (const group of groups.filter((g) => g.title.includes('화면 최대 개선'))) {
+  const [ref, , before, after] = group.views
+  assert.deepEqual([ref.rgb[0], before.rgb[0], after.rgb[0]], [31, 117, 31])
+}
 keep('data.js', Buffer.from('const groups = ' + JSON.stringify(groups, null, 2) + '\n'))
 assert.deepEqual(readdirSync(dir).sort(), [...files].sort())
 console.log(groups.length, 'comparisons,', files.size - 1, 'unique RGB captures')
