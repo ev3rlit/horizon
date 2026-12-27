@@ -56,6 +56,9 @@ export function rallyLod(car: Car) {
   return {
     error,
     reduced,
+    reset() {
+      level = 0
+    },
     update(state: State, camera: Camera) {
       const full = car.artifact(state)
       const forward = new Vector3(0, 0, -1).applyQuaternion(new Quaternion(...camera.rotation))
