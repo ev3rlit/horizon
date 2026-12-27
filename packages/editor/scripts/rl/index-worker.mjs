@@ -1,21 +1,27 @@
 import { parentPort, workerData } from 'node:worker_threads'
 import { createHash } from 'node:crypto'
 import { register } from 'tsx/esm/api'
-import { catalog, readRange } from '../../../../desktop/rl-records.cjs'
+import { readBytes, sourceFile, sourceId } from './source.mjs'
+import { catalog } from '../../../../desktop/rl-records.cjs'
 register()
-const { analyze, paths } = await import('../../src/rl/records/index.ts')
+const { analyze } = await import('../../src/rl/records/analyze.ts')
+const { paths } = await import('../../src/rl/records/files.ts')
 const { folder, id, attemptId, hostId, sourceRef } = workerData
 const signature = (bytes) => createHash('sha256').update(bytes).digest('hex')
-let previous = new Map(),
+let source = workerData.source,
+  previous = new Map(),
   stamp = '',
   generation = 0,
   closed = false
 async function refresh() {
   const files = await catalog(folder)
-  if (!files.has('inputs.json')) {
+  const detected = sourceFile(files)
+  if (!detected) {
     if (previous.size) throw Error('missing inputs')
     return
   }
+  if (source && source !== detected) throw Error('different source')
+  source = detected
   const next = JSON.stringify(Array.from(files, ([name, { st }]) => [name, st.ino, st.size, st.mtimeMs]))
   if (next === stamp) return
   const inputs = new Map()
@@ -31,9 +37,15 @@ async function refresh() {
       inputs.set(name, old)
       continue
     }
-    const bytes = Buffer.alloc(size)
-    for (let pos = 0; pos < size; pos += 65536)
-      bytes.set(await readRange(f, pos, Math.min(65536, size - pos)), pos)
+    let bytes
+    try {
+      bytes = await readBytes(f)
+    } catch (error) {
+      // An appending log can advance between catalog and read. Retry the entire
+      // snapshot without discarding the last verified prefix on this race.
+      if (source === 'inputs.json' && name.endsWith('.ndjson') && error.code !== 'ENOENT') return
+      throw error
+    }
     if (
       old &&
       (ino !== old.ino || size < old.size || signature(bytes.subarray(0, old.size)) !== old.hash)
@@ -43,12 +55,13 @@ async function refresh() {
   }
   if (Array.from(previous.keys()).some((name) => !inputs.has(name))) replaced = true
   if (replaced) generation++
-  const meta = JSON.parse(inputs.get('inputs.json').bytes)
-  if (meta.id !== id) throw Error('different run')
+  if (sourceId(source, inputs.get(source).bytes) !== id) throw Error('different run')
   const options = { live: !final, attemptId, hostId, sourceRef: sourceRef + '-' + generation }
   const data = new Map(Array.from(inputs, ([name, x]) => [name, x.bytes]))
   function publish(report) {
-    // The reader emits public keys only. Strip any unexpected credentials or native identifiers.
+    // Portable histories use a strict schema. Preserve their user-defined metric names.
+    if (report.training) return parentPort.postMessage({ report, generation, final })
+    // Strip any unexpected credentials or native identifiers from legacy logs.
     const safe = JSON.stringify(report, (k, v) => {
       if (['session', 'address', 'credential', 'endpoint', 'args', 'path', 'tokenSecret'].includes(k))
         return
@@ -69,13 +82,7 @@ async function tick() {
   try {
     await refresh()
   } catch (error) {
-    if (
-      previous.size &&
-      (error.message === 'missing inputs' ||
-        error.message === 'different run' ||
-        error instanceof SyntaxError ||
-        error.code === 'ENOENT')
-    ) {
+    if (previous.size) {
       previous.clear()
       stamp = ''
       generation++

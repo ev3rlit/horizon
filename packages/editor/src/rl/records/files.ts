@@ -23,6 +23,7 @@ export const bundled = [
   'probes.json',
 ]
 export const paths = [
+  'training.json',
   ...required,
   'inputs.json',
   'completed.json',

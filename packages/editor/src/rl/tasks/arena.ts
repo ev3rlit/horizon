@@ -40,3 +40,23 @@ export function arenaRows(frames = trace): ArenaRow[] {
     }
   })
 }
+
+// The first frame initializes the world. Only subsequent frames applied an action.
+export function arenaHistory(rows: ArenaRow[]): import('../platform/types').TrainingHistory {
+  return {
+    steps: rows.slice(1).map((row, i) => ({
+      key: 'arena/' + (i + 1),
+      sessionRef: 'arena',
+      slot: 'arena',
+      generation: 1,
+      episode: 1,
+      decision: i + 1,
+      reward: row.reward,
+      terminal: trace[i + 1].limitReached || trace[i + 1].reason !== 'decision',
+      reason: row.reason,
+      ticks: row.end - row.start + 1,
+      agents: row.seats,
+      observation: row.observation,
+    })),
+  }
+}

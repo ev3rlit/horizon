@@ -14,12 +14,19 @@ import { asIssue, type EngineIssue } from '../../../engine/src/result'
 import { download } from '../host/files'
 import { decode } from '../host/source'
 import type { Editor } from '../model/editor'
-import { savePackage } from '../model/package'
 import { registryFor } from '../model/registry'
 import { canvasBounds } from '../model/spatial'
 import type { Layout } from '../model/workspace'
-import { CanvasLibrary, factory, declareCanvas, nameOf, type Recipe, type Plan } from '../panels/recipes'
-import { captureSheet, launchSheet, libraryFor, type Targets } from '../panels/sheets'
+import {
+  CanvasLibrary,
+  factory,
+  spellimalsCanvas,
+  declareCanvas,
+  nameOf,
+  type Recipe,
+  type Plan,
+} from '../panels/recipes'
+import { captureSheet, libraryFor, type Targets } from '../panels/sheets'
 import { Entry } from './GameFields'
 import { Failure } from './Failure'
 import { Modal, Button } from './controls'
@@ -28,7 +35,7 @@ import { saveJSON } from './Review'
 import { LibraryExchange } from './LibraryExchange'
 import { BindingEditor } from './BindingEditor'
 
-function Preview({ layout, plan, editor }: { layout: Layout; plan: Plan; editor: Editor }) {
+export function Preview({ layout, plan, editor }: { layout: Layout; plan: Plan; editor: Editor }) {
   const registry = registryFor(editor.notes)
   function draw(
     node: Layout,
@@ -158,11 +165,12 @@ export function CanvasDialog({
   }
   function open() {
     try {
-      const value = launchSheet(editor, sheet.id, recipe, values, editor.game.world)
-      const result = editor.openLayout(savePackage(value.desk))
+      const result = editor.insertCanvas(recipe, values, {
+        sheet: sheet.id,
+        revision: editor.layoutRevision,
+      })
       if (!result.ok) return fail(result.error)
-      editor.focusTab(value.sheet)
-      opened(value.sheet)
+      opened(sheet.id)
     } catch (error) {
       fail(asIssue(error, 'validation', 'canvas.open'))
     }
@@ -306,7 +314,8 @@ export function CanvasDialog({
           <div className="recipe-main">
             <aside aria-label="사용할 캔버스">
               {[
-                { label: '기본', items: factory },
+                { label: '기본', items: factory.filter((item) => item !== spellimalsCanvas) },
+                { label: '예제', items: [spellimalsCanvas] },
                 { label: '내 캔버스', items: editor.notes.recipes ?? [] },
               ].map(({ label, items }) => (
                 <div key={label}>
@@ -416,6 +425,16 @@ export function CanvasDialog({
                       label="캔버스 새 탭에서 열기"
                       icon={ArrowUpRight}
                       text="새 탭에서 열기"
+                      onClick={() => {
+                        const result = editor.openCanvasCopy(recipe, values)
+                        if (result.ok) opened(result.value)
+                        else fail(result.error)
+                      }}
+                    />
+                    <Button
+                      label="현재 캔버스에 삽입"
+                      icon={PanelsTopLeft}
+                      text="현재 캔버스에 삽입"
                       className="primary"
                       onClick={open}
                     />

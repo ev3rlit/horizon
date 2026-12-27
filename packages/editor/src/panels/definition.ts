@@ -16,13 +16,22 @@ export const mappingSchema = z.strictObject({
 export type Mapping = z.output<typeof mappingSchema>
 export const scalar = z.union([z.string().max(2048), z.number(), z.boolean()])
 export const values = z.record(key, scalar)
-export const port = z.strictObject({
-  id: key,
-  type: z.enum(['number', 'text', 'boolean', 'entity', 'feature', 'event', 'command']),
-  unit: label.optional(),
-  clock: z.enum(['document', 'simulation', 'selection', 'command']),
-  required: z.boolean().optional(),
-})
+export const port = z
+  .strictObject({
+    id: key,
+    type: z.enum(['number', 'text', 'boolean', 'entity', 'feature', 'event', 'command', 'reference']),
+    contract: z.enum(['training-run-v1', 'training-decision-v1']).optional(),
+    unit: label.optional(),
+    clock: z.enum(['document', 'simulation', 'selection', 'command']),
+    required: z.boolean().optional(),
+  })
+  .refine(
+    (p) =>
+      p.type === 'reference'
+        ? p.contract !== undefined && p.clock === 'selection' && p.unit === undefined
+        : p.contract === undefined,
+    '참조 포트는 선택 시계와 참조 계약이 필요합니다.',
+  )
 export const property = z.strictObject({
   id: key,
   type: z.enum(['text', 'number', 'boolean']),

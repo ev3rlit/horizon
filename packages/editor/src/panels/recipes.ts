@@ -1,3 +1,5 @@
+import spellimalsLayout from './spellimals.canvas.json' with { type: 'json' }
+import trainingLayout from './training.canvas.json' with { type: 'json' }
 import { z } from 'zod'
 import { checkTree, freeze } from '../../../engine/src/declarations'
 import { asIssue, EngineFault, type SourcePath } from '../../../engine/src/result'
@@ -204,7 +206,16 @@ export const analysisCanvas = compose(
     },
   }),
 )(derive(gameplay, 'execution', '실행 분석'))
-export const factory = freeze([worldCanvas, gameplay, towers, analysisCanvas])
+export const trainingCanvas = declareCanvas(recipeSchema.parse(trainingLayout))
+export const spellimalsCanvas = declareCanvas(recipeSchema.parse(spellimalsLayout))
+export const factory = freeze([
+  worldCanvas,
+  gameplay,
+  towers,
+  analysisCanvas,
+  trainingCanvas,
+  spellimalsCanvas,
+])
 function validatePlan(
   members: Member[],
   layout: Layout | undefined,
@@ -212,6 +223,7 @@ function validatePlan(
   registry: PanelRegistry,
   at: SourcePath,
 ) {
+  if (!members.length) reject('canvas.empty', at, '템플릿에는 도구가 하나 이상 필요합니다.')
   if (!layout) reject('canvas.layout', at, '배치가 없습니다.')
   const inputs: Plan['inputs'] = Object.create(null)
   const panels = new Map(

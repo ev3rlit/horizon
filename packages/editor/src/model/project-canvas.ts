@@ -64,7 +64,13 @@ export function projectDesk(id: string, tools: ProjectTools, placements: Placeme
 }
 export function checkProjectDesk(tools: ProjectTools, project: string, desk: Desk) {
   const { workspace } = desk
-  if (workspace.id !== project || !('kind' in workspace.layout) || workspace.layout.kind !== 'canvas')
+  // The embedded project host keeps its existing one-or-more-tools contract.
+  if (
+    !workspace.objects.length ||
+    workspace.id !== project ||
+    !('kind' in workspace.layout) ||
+    workspace.layout.kind !== 'canvas'
+  )
     throw Error('프로젝트 캔버스를 확인하세요.')
   const notes = validateNotes(workspace, withPublished(desk.notes, tools))
   const registry = registryFor(notes)

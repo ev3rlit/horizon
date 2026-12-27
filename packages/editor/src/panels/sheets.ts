@@ -3,8 +3,24 @@ import type { World } from '../../../engine/src/world'
 import type { Desk } from '../model/package'
 import { reject } from '../model/edit'
 import { registryFor, newId } from '../model/registry'
-import { composeDesk, deckOf, scopeOf, remap, nextInfo, freshScope, placeTab } from '../model/canvases'
-import { defineWorkspace, type Tool } from '../model/workspace'
+import {
+  allSheets,
+  composeDesk,
+  deckOf,
+  scopeOf,
+  remap,
+  nextInfo,
+  freshScope,
+  placeTab,
+} from '../model/canvases'
+import {
+  defineWorkspace,
+  mapAt,
+  nextPosition,
+  type Layout,
+  type Pair,
+  type Tool,
+} from '../model/workspace'
 import { remapWires } from './bindings'
 import {
   CanvasLibrary,
@@ -22,12 +38,11 @@ export type Targets = Record<string, string>
 export function libraryFor(desk: Desk) {
   return new CanvasLibrary(desk.notes.recipes, registryFor(desk.notes))
 }
-export function launchSheet(desk: Desk, at: string, key: DefinitionRef, targets: Targets, world: World) {
+function instantiate(desk: Desk, key: DefinitionRef, targets: Targets, world: World) {
   const registry = registryFor(desk.notes)
   const library = libraryFor(desk),
     plan = library.get(key)
   const title = library.all.find((t) => t.id === key.id && t.version === key.version)!.title
-  const sheet = nextInfo(desk).id
   for (const [input, type] of Object.entries(plan.inputs)) {
     const name = Object.hasOwn(targets, input) ? targets[input] : undefined
     if (
@@ -81,8 +96,55 @@ export function launchSheet(desk: Desk, at: string, key: DefinitionRef, targets:
   }
   const layout = structuredClone(plan.layout)
   remap(layout, ids)
-  const tree = placeTab(deckOf(desk), { id: sheet, title, layout }, at, 'after')
   if (plan.bindings.length) (notes.bindings ??= []).push(...remapWires(plan.bindings, ids))
+  return { layout, objects, notes, ids, title }
+}
+
+// Expand only the recipe's local IDs. Existing tools, wires and sheet provenance stay intact.
+export function insertRecipe(
+  desk: Desk,
+  at: string,
+  key: DefinitionRef,
+  targets: Targets,
+  world: World,
+  position?: Pair,
+  path: readonly number[] = [],
+) {
+  const tree = deckOf(desk)
+  const sheet = allSheets(tree).find((s) => s.id === at)
+  if (!sheet) reject('canvas.missing', ['sheet'], '삽입할 캔버스를 찾을 수 없습니다.')
+  const { layout, objects, notes, ids } = instantiate(desk, key, targets, world)
+  const place = (node: Layout): Layout => {
+    if (!('kind' in node) || node.kind !== 'canvas') {
+      if (path.length || position) reject('canvas.target', ['layout'], '캔버스 위치가 변경되었습니다.')
+      return { kind: 'split', axis: 'horizontal', ratio: 0.5, children: [node, layout] }
+    }
+    const incoming =
+      'kind' in layout && layout.kind === 'canvas'
+        ? layout.children
+        : [{ content: layout, position: [0, 0] as Pair, size: [900, 620] as Pair }]
+    const [x, y] = position ?? nextPosition(node)
+    const dx = x - Math.min(...incoming.map((t) => t.position[0]))
+    const dy = y - Math.min(...incoming.map((t) => t.position[1]))
+    return {
+      kind: 'canvas',
+      children: [
+        ...node.children,
+        ...incoming.map((tile) => ({
+          ...tile,
+          position: [tile.position[0] + dx, tile.position[1] + dy] as Pair,
+        })),
+      ],
+    }
+  }
+  sheet.layout = mapAt(sheet.layout, path, place)
+  return { ids, desk: composeDesk(desk.workspace, tree, objects, notes) }
+}
+
+export function launchSheet(desk: Desk, at: string, key: DefinitionRef, targets: Targets, world: World) {
+  const { layout, objects, notes, ids, title } = instantiate(desk, key, targets, world)
+  const sheet = nextInfo(desk).id
+  const tree = placeTab(deckOf(desk), { id: sheet, title, layout }, at, 'after')
   ;(notes.origins ??= []).push({
     sheet,
     recipe: keyOf(key),

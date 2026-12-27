@@ -1,4 +1,5 @@
 // An unmodified CLI process owns the schedule. The browser holds no trainer credentials.
+import { painted, section, selectRun, tile, trainingLayout } from './canvas.mjs'
 import { chromium } from 'playwright'
 import { mkdtempSync, mkdirSync, existsSync } from 'node:fs'
 import { spawn } from 'node:child_process'
@@ -50,11 +51,13 @@ try {
   browser = await chromium.launch({ channel: 'chrome' })
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   page.setDefaultTimeout(160000)
-  await page.goto(origin + '/?sample=rl')
-  await page.getByTestId('rl-run-' + run.id).click()
+  await page.goto(origin + '/')
+  await trainingLayout(page, true)
+  await selectRun(page, run.id)
+  await tile(page, 'source').getByText('읽기 전용', { exact: true }).waitFor()
   assert.equal(child.exitCode, null)
   await page.locator('[data-rl-index="0"]').click()
-  await page.locator('[data-rl-painted="0"]').waitFor()
+  await painted(page, 0)
   await page.getByTestId('rl-pin-0').click()
   const key = await page.getByTestId('rl-panel-0').getAttribute('data-rl-key')
   await page.getByTestId('rl-slot-B').click()
@@ -66,7 +69,7 @@ try {
   assert.equal(await page.getByTestId('rl-panel-0').getAttribute('data-rl-key'), key)
   await page.getByTestId('rl-latest-1').click()
   assert.equal((await done)[0], 0)
-  await page.getByTestId('rl-compare').click()
+  await section(page, '정책 비교')
   await page.locator('[data-probe="6"]').waitFor()
   await page.screenshot({ path: join(base, 'cli.png') })
   assert.equal(run.phase, 'attached')

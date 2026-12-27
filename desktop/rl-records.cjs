@@ -15,7 +15,7 @@ const folders = new Set([
   'check-after',
 ])
 const allowed =
-  /^(?:(?:inputs|completed|interrupted|failed|probes)\.json|(?:pair|finals|probes\.json|comparison\/auto)\.ndjson|(?:comparison\/scores|spec\/(?:space|spec))\.json|(?:run|check-before|check-after)\/records\.ndjson(?:\.attempts\.ndjson)?|check-(?:before|after)\/evaluation\.json|run\/(?:train|transitions)\.json|run\/(?:before|after)\/(?:bundle\.id|model\.zip|(?:hashes|normalization|probes|space|spec|training)\.json)|editor\/(?:(?:manifest|end|timing|trainer-end)\.json|(?:hosts|trainer)\.ndjson))$/
+  /^(?:(?:inputs|training|completed|interrupted|failed|probes)\.json|(?:pair|finals|probes\.json|comparison\/auto)\.ndjson|(?:comparison\/scores|spec\/(?:space|spec))\.json|(?:run|check-before|check-after)\/records\.ndjson(?:\.attempts\.ndjson)?|check-(?:before|after)\/evaluation\.json|run\/(?:train|transitions)\.json|run\/(?:before|after)\/(?:bundle\.id|model\.zip|(?:hashes|normalization|probes|space|spec|training)\.json)|editor\/(?:(?:manifest|end|timing|trainer-end)\.json|(?:hosts|trainer)\.ndjson))$/
 async function catalog(path) {
   const root = await realpath(path)
   const files = new Map()
@@ -82,28 +82,33 @@ async function readRange(file, start, length) {
   }
 }
 function picker(select) {
-  let current,
-    generation = 0
+  // A picker belongs to one trusted window. Separate imports may finish out of order.
+  const selections = new Map()
+  let generation = 0
   const clear = () => {
     generation++
-    current = undefined
+    selections.clear()
   }
   async function run({ kind, id, name, start, length }) {
     if (kind === 'open') {
-      clear()
       const token = generation
       const root = await select()
       if (!root) return
       const files = await catalog(root)
       if (token !== generation) throw Error('만료된 선택입니다.')
-      current = { id: randomUUID(), files }
-      return { id: current.id, files: Array.from(files, ([name, f]) => ({ name, size: f.st.size })) }
+      const handle = randomUUID()
+      selections.set(handle, files)
+      return { id: handle, files: Array.from(files, ([name, f]) => ({ name, size: f.st.size })) }
     }
-    if (!current || id !== current.id) throw Error('만료된 기록입니다.')
-    if (kind === 'close') return clear()
+    const files = selections.get(id)
+    if (!files) throw Error('만료된 기록입니다.')
+    if (kind === 'close') {
+      selections.delete(id)
+      return
+    }
     if (kind === 'readRange') {
-      const bytes = await readRange(current.files.get(name), start, length)
-      if (current?.id !== id) throw Error('만료된 기록입니다.')
+      const bytes = await readRange(files.get(name), start, length)
+      if (selections.get(id) !== files) throw Error('만료된 기록입니다.')
       return bytes
     }
     throw Error('지원하지 않는 읽기 요청입니다.')

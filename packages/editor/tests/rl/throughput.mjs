@@ -1,4 +1,5 @@
 // 04 only. Invoking without --measure never starts training.
+import { selectRun, tile, trainingLayout } from './canvas.mjs'
 import assert from 'node:assert/strict'
 import { execFile, execFileSync, fork } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -255,8 +256,8 @@ async function trial(base, mode) {
         deviceScaleFactor: plan.deviceScaleFactor,
       })
       page.setDefaultTimeout(60000)
-      await page.goto(service.origin + '/?sample=rl')
-      await page.getByTestId('rl-editor').waitFor()
+      await page.goto(service.origin + '/')
+      await trainingLayout(page, true)
       if (mode === 'S') slow = await slowViewer(service.origin)
     }
     const stopSampling = sampleMemory()
@@ -270,10 +271,15 @@ async function trial(base, mode) {
       })
       run = service.runs.runs.get(runId)
       if (page) {
-        await page.getByTestId('rl-run-' + runId).click()
+        await selectRun(page, runId)
         assert.equal(run.steps, 0, 'tab attached late')
         await page.locator('[data-testid=rl-panel-1][data-rl-slot=A]').waitFor({ timeout: 120000 })
-        assert.equal(await page.getByTestId('rl-latest-1').getAttribute('aria-pressed'), 'true')
+        assert.equal(
+          await tile(page, 'decisions')
+            .getByRole('button', { name: '슬롯 최신 추적' })
+            .getAttribute('aria-pressed'),
+          'true',
+        )
         assert(run.buffered < 64, 'tab missed the rollout')
       }
       while (service.runs.busy) await wait(100)
@@ -286,7 +292,23 @@ async function trial(base, mode) {
         slow.trace.some((frame) => frame.skipped > 0) && service.stats.coalesced > 0,
         'no slow client pressure',
       )
-    if (page) assert.equal(await page.getByTestId('rl-panel-1').getAttribute('data-rl-slot'), 'A')
+    if (page) {
+      await tile(page, 'decisions').locator('[data-rl-index="63"]').waitFor()
+      const last = run.reports
+        .get(run.version)
+        .rows.filter((r) => r.slot === 'A' && r.decision > 0)
+        .at(-1)
+      await page.waitForFunction(
+        (key) =>
+          ['hand', 'replay'].every((name, i) => {
+            const panel = document.querySelector(
+              '[data-rl-kind="rl-' + name + '"] [data-testid="rl-panel-' + i + '"]',
+            )
+            return panel?.getAttribute('data-rl-key') === key && panel.hasAttribute('data-rl-painted')
+          }),
+        last.key,
+      )
+    }
     return {
       mode,
       runId: run.id,

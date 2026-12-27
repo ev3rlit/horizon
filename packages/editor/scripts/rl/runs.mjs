@@ -1,12 +1,23 @@
 import { Worker } from 'node:worker_threads'
 import { spawn } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  constants,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs'
 import { join } from 'node:path'
+import { open } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { manifest } from '../../../../examples/spellimals/learning/spec.ts'
+import { install } from './presets.mjs'
+import { readBytes, sourceFile, sourceId } from './source.mjs'
 import { createMonitor } from './monitor.mjs'
-import { catalog, readRange } from '../../../../desktop/rl-records.cjs'
+import { catalog } from '../../../../desktop/rl-records.cjs'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const uid = /^[a-zA-Z0-9-]{1,80}$/
@@ -15,9 +26,74 @@ export const fail = (status, message) => {
 }
 const active = new Set(['starting', 'running', 'paused', 'stopping', 'checking'])
 const exact = (o, fields) => Object.keys(o).sort().join(',') === fields.split(' ').sort().join(',')
-const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
-const label = { completed: 'completed.json', interrupted: 'interrupted.json', failed: 'failed.json' }
-export function registry({ base, changed, timingOnly = false }) {
+// This directory is a transient channel from a single local child process.
+// The normal recording catalog, manifest, and command ledger never reference it.
+function createView(view) {
+  const directory = mkdtempSync(join(tmpdir(), 'everlight-worlds-'))
+  let disposed = false
+  const dispose = () => {
+    if (disposed) return
+    try {
+      rmSync(directory, { recursive: true, force: true, maxRetries: 3 })
+      disposed = true
+      process.off('exit', dispose)
+    } catch {
+      // Retry on process exit. Cleanup of display-only state cannot fail a batch.
+      console.warn('Unable to remove the world view directory')
+    }
+  }
+  process.once('exit', dispose)
+  return {
+    directory,
+    view,
+    dispose,
+    async read(slot, after) {
+      if (!view.slots.includes(slot) || !Number.isSafeInteger(after) || after < 0)
+        fail(400, 'frame range')
+      let handle
+      try {
+        // An atomic rename may replace this slot while we read it. One pinned
+        // file descriptor always reads a single publication, even after unlink.
+        handle = await open(
+          join(directory, slot + '.json'),
+          constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
+        )
+        const st = await handle.stat()
+        if (!st.isFile() || st.nlink > 1) fail(400, 'frame type')
+        if (st.size > 512 * 1024) fail(413, 'frame size')
+        const data = Buffer.alloc(st.size)
+        if ((await handle.read(data, 0, data.length, 0)).bytesRead !== data.length)
+          fail(409, 'frame changed')
+        const frame = JSON.parse(data)
+        const positive = (v) => Number.isSafeInteger(v) && v > 0
+        if (
+          frame?.slot !== slot ||
+          !positive(frame.sequence) ||
+          !positive(frame.episode) ||
+          !positive(frame.generation) ||
+          !Number.isSafeInteger(frame.decision) ||
+          frame.decision < 0 ||
+          !frame.scene ||
+          typeof frame.scene !== 'object' ||
+          Array.isArray(frame.scene)
+        )
+          fail(400, 'frame format')
+        if (frame.sequence <= after) return
+        const { episode, generation, decision, sequence, scene } = frame
+        return { slot, episode, generation, decision, sequence, scene }
+      } catch (error) {
+        if (error.code === 'ENOENT') return
+        if (error.status) throw error
+        fail(400, 'frame format')
+      } finally {
+        await handle?.close()
+      }
+    },
+  }
+}
+
+export function registry({ base, changed, timingOnly = false, presets }) {
+  const installed = install(presets)
   const runs = new Map(),
     requests = new Map()
   const jobs = join(base, 'jobs')
@@ -37,13 +113,14 @@ export function registry({ base, changed, timingOnly = false }) {
     requests.set(item.commandId, entry)
     return entry
   }
-  function create(id, attemptId, folder, phase, hostId) {
+  function create(id, attemptId, folder, phase, hostId, preset) {
     const run = {
       id,
       attemptId,
       folder,
       phase,
       hostId,
+      preset,
       version: 0,
       revision: 0,
       steps: 0,
@@ -56,22 +133,27 @@ export function registry({ base, changed, timingOnly = false }) {
     runs.set(id, run)
     return run
   }
-  function watch(run) {
+  function watch(run, source) {
     const { id, attemptId, hostId, folder, sourceRef } = run
     const worker = (run.worker = new Worker(new URL('./index-worker.mjs', import.meta.url), {
-      workerData: { id, attemptId, hostId, folder, sourceRef },
+      workerData: { id, attemptId, hostId, folder, sourceRef, source },
     }))
+    function clear(generation) {
+      run.reports.clear()
+      run.generation = generation
+      run.steps = 0
+      if (!run.monitor) run.buffered = run.updates = 0
+      run.slots = []
+    }
     worker.on('error', (error) => {
       console.error('record worker', error.message)
+      clear((run.generation ?? 0) + 1)
       run.error = '기록 검사기 오류'
       changed()
     })
     worker.on('message', ({ report, error, generation, invalidate }) => {
       if (invalidate) {
-        run.reports.clear()
-        run.generation = generation
-        run.steps = 0
-        run.slots = []
+        clear(generation)
         changed()
       }
       if (error) {
@@ -85,6 +167,10 @@ export function registry({ base, changed, timingOnly = false }) {
       if (run.generation !== generation) run.reports.clear()
       run.generation = generation
       run.steps = report.counts.steps
+      if (report.training && !run.monitor) {
+        run.buffered = report.training.buffered ?? 0
+        run.updates = report.training.updates ?? 0
+      }
       const slots = new Map()
       for (const row of report.rows) {
         if (!row.event.tailReset)
@@ -103,13 +189,18 @@ export function registry({ base, changed, timingOnly = false }) {
   }
   async function attach(folder) {
     const files = await catalog(folder)
-    const f = files.get('inputs.json')
-    if (!f || f.st.size > 65536) throw Error('Choose a run directory with inputs.json')
-    const { id } = JSON.parse(await readRange(f, 0, f.st.size))
+    const source = sourceFile(files)
+    if (!source) throw Error('Choose a run directory with inputs.json or training.json')
+    const f = files.get(source)
+    if (source === 'inputs.json' && f.st.size > 65536) throw Error('Invalid run metadata')
+    const id = sourceId(source, await readBytes(f))
     if (typeof id !== 'string' || !uid.test(id) || runs.has(id) || runs.size >= 32)
       throw Error('Invalid or duplicate run')
-    const run = create(id, 'legacy', folder, 'attached', 'legacy')
-    watch(run)
+    const run =
+      source === 'training.json'
+        ? create(id, randomUUID(), folder, 'attached')
+        : create(id, 'legacy', folder, 'attached', 'legacy')
+    watch(run, source)
     changed()
     return id
   }
@@ -118,9 +209,13 @@ export function registry({ base, changed, timingOnly = false }) {
     if (entry.op !== 'start') continue
     revision++
     const folder = join(jobs, entry.runId)
-    if (!existsSync(join(folder, 'inputs.json')) || runs.size >= 32) continue
-    const phase = Object.keys(label).find((k) => existsSync(join(folder, label[k]))) ?? 'unknown'
-    const run = create(entry.runId, entry.attemptId, folder, phase)
+    if (
+      (!existsSync(join(folder, 'inputs.json')) && !existsSync(join(folder, 'training.json'))) ||
+      runs.size >= 32
+    )
+      continue
+    const phase = installed.get(entry.preset)?.recover?.(folder) ?? 'unknown'
+    const run = create(entry.runId, entry.attemptId, folder, phase, undefined, entry.preset)
     watch(run)
   }
   function publicRuns(owner) {
@@ -128,6 +223,8 @@ export function registry({ base, changed, timingOnly = false }) {
       id: r.id,
       attemptId: r.attemptId,
       phase: r.phase,
+      preset: r.preset,
+      worldView: r.frames?.view,
       revision: r.revision,
       steps: r.steps,
       slots: r.slots,
@@ -141,7 +238,18 @@ export function registry({ base, changed, timingOnly = false }) {
     })).reverse()
   }
   async function launch(run, entry) {
-    const { task, space_sha256: spaceSha, spec_sha256: specSha } = manifest()
+    const preset = installed.get(entry.preset)
+    const { task, spaceSha, specSha, args, verify } = await preset.prepare(run.folder)
+    const retire = () => {
+      const frames = run.frames
+      if (!frames) return
+      // A viewer can still have the last advertised slots until the next
+      // summary. Keep only their names while the trainer verifies its output.
+      run.retiredSlots = frames.view.slots
+      run.frames = undefined
+      frames.dispose()
+    }
+    if (typeof verify !== 'function') throw Error('Missing preset completion check')
     const finish = (item, status, state) => {
       const boundary = state && {
         revision: state.revision,
@@ -157,6 +265,7 @@ export function registry({ base, changed, timingOnly = false }) {
       if (state.revision < run.revision || !active.has(run.phase)) return
       run.revision = state.revision
       run.phase = ['finished', 'failed'].includes(state.phase) ? 'checking' : state.phase
+      if (run.phase === 'checking') retire()
       if (run.phase === 'running' && run.pending?.op === 'start') finish(entry, 'applied', state)
       if (run.pending && run.pending.op !== 'start') run.monitor?.query(run.pending.commandId)
       changed()
@@ -179,31 +288,47 @@ export function registry({ base, changed, timingOnly = false }) {
         update(r)
       },
       onEvent: (event) => {
-        if (event.kind === 'Buffered') run.buffered += 4
+        if (event.kind === 'Buffered' && Number.isSafeInteger(event.buffered))
+          run.buffered = Math.max(run.buffered, event.buffered)
         if (event.kind === 'UpdateSucceeded') run.updates++
         changed()
       },
       onDisconnect: () => changed(),
     }))
-    const child = (run.child = spawn(
-      process.execPath,
-      ['--import', 'tsx', 'examples/spellimals/learning/run.mjs', 'learn', run.folder],
-      {
+    let code, child
+    try {
+      const env = { ...process.env, EVERLIGHT_MONITORED: '1' }
+      delete env.EVERLIGHT_WORLD_FRAMES
+      if (preset.worldView && !timingOnly) {
+        try {
+          run.frames = createView(preset.worldView)
+          env.EVERLIGHT_WORLD_FRAMES = run.frames.directory
+        } catch {
+          // Training can still run and publish committed history without a viewer.
+          run.error = '실시간 월드 화면을 열 수 없습니다. 학습 기록은 계속 제공됩니다.'
+        }
+        changed()
+      }
+      child = run.child = spawn(process.execPath, args, {
         cwd: root,
-        env: { ...process.env, EVERLIGHT_MONITORED: '1' },
+        env,
         stdio: ['pipe', 'ignore', 'inherit'],
         detached: process.platform !== 'win32',
-      },
-    ))
-    child.stdin.on('error', () => {})
-    child.stdin.end(JSON.stringify({ ...monitor.config, timingOnly }))
-    watch(run)
-    const code = await new Promise((resolve, reject) => {
-      child.once('error', reject)
-      child.once('exit', resolve)
-    })
-    run.child = undefined
-    await monitor.close()
+      })
+      child.stdin.on('error', () => {})
+      child.stdin.end(JSON.stringify({ ...monitor.config, timingOnly }))
+      watch(run)
+      code = await new Promise((resolve, reject) => {
+        child.once('error', reject)
+        child.once('exit', resolve)
+      })
+    } finally {
+      run.child = undefined
+      run.phase = 'checking'
+      retire()
+      changed()
+      await monitor.close()
+    }
     // A killed Python child can strand its private host. Only signal this job's own process group.
     if (code !== 0 && process.platform !== 'win32' && child.pid) {
       try {
@@ -213,12 +338,8 @@ export function registry({ base, changed, timingOnly = false }) {
       }
     }
     const phase = code === 0 ? 'completed' : code === 75 ? 'interrupted' : 'failed'
-    run.phase = existsSync(join(run.folder, label[phase])) ? 'checking' : 'failed'
-    if (run.phase === 'checking') {
-      const path = join(run.folder, 'editor/end.json')
-      if (existsSync(path) && read(path).phase === phase) run.phase = phase
-      else run.phase = 'failed'
-    }
+    run.phase = (await verify(phase)) ? phase : 'failed'
+    run.retiredSlots = undefined
     if (run.pending)
       finish(
         run.pending,
@@ -241,7 +362,9 @@ export function registry({ base, changed, timingOnly = false }) {
         body,
         start ? 'commandId op expectedRevision preset' : 'commandId op expectedRevision runId attemptId',
       ) ||
-      (start ? body.preset !== 'spellimals-smoke' : !['pause', 'resume', 'stop'].includes(body.op))
+      (start
+        ? typeof body.preset !== 'string' || !uid.test(body.preset)
+        : !['pause', 'resume', 'stop'].includes(body.op))
     )
       fail(400, 'invalid')
     const previous = requests.get(body.commandId)
@@ -250,6 +373,7 @@ export function registry({ base, changed, timingOnly = false }) {
       return previous
     }
     if (start) {
+      if (!installed.get(body.preset)) fail(400, 'invalid')
       if (revision !== body.expectedRevision || [...runs.values()].some((r) => active.has(r.phase)))
         fail(409, 'busy')
       if (runs.size >= 32) fail(429, 'capacity')
@@ -257,12 +381,13 @@ export function registry({ base, changed, timingOnly = false }) {
         attemptId = randomUUID()
       const entry = record({ ...body, runId: id, attemptId }, 'accepted')
       revision++
-      const run = create(id, attemptId, join(jobs, id), 'starting', randomUUID())
+      const run = create(id, attemptId, join(jobs, id), 'starting', randomUUID(), body.preset)
       run.pending = entry
       changed()
       launch(run, entry).catch((err) => {
         console.error('Managed run failed', err.message)
         run.phase = 'failed'
+        run.retiredSlots = undefined
         run.monitor?.close()
         if (run.pending) record(run.pending, 'failed')
         run.pending = undefined
@@ -298,6 +423,8 @@ export function registry({ base, changed, timingOnly = false }) {
   }
   return {
     runs,
+    presets: installed.descriptions,
+    advisor: installed.advisor,
     publicRuns,
     command,
     lookup,

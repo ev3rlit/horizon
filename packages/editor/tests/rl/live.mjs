@@ -1,9 +1,11 @@
+import { painted, section, testId, tile, trainingLayout } from './canvas.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
 import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
 import { setTimeout as wait } from 'node:timers/promises'
 import { serve } from '../../scripts/rl/server.mjs'
+import { closeTrainingWindow } from './desktop-close.mjs'
 import { launch } from '../../../../tests/launch.mjs'
 
 const root = resolve(import.meta.dirname, '../../../..')
@@ -29,7 +31,6 @@ try {
     app = await launch([
       process.env.EDITOR_ASAR || root,
       '--editor',
-      '--rl',
       '--user-data-dir=' + join(base, 'profile'),
     ])
     page = await app.firstWindow()
@@ -56,12 +57,14 @@ try {
       },
       { times: 1 },
     )
-    await page.goto(service.origin + '/?sample=rl')
+    await page.goto(service.origin + '/')
   }
-  const by = (id) => page.getByTestId('rl-' + id)
+  await trainingLayout(page, true)
+  const by = (id) => testId(page, id)
   await by('code').fill(service.code)
   await by('claim').click()
   await by('start').click()
+  await by('open-started').click()
   await until(() => service.runs.runs.size, 15000)
   run = Array.from(service.runs.runs.values())[0]
   console.log('started', run.id)
@@ -78,6 +81,7 @@ try {
     await by('resume').click()
     console.log('resumed', count)
     await page.locator('[data-rl-index="0"]').click()
+    await painted(page, 0)
     await by('pin-0').click()
     const pinned = await by('panel-0').getAttribute('data-rl-key')
     await by('slot-B').click()
@@ -94,13 +98,13 @@ try {
   const input = JSON.parse(readFileSync(join(run.folder, 'inputs.json')))
   assert.equal(input.id, run.id)
   if (!detach) {
-    await by('training').click()
+    await section(page, '수집과 갱신')
     await page
       .getByText(/갱신 후 정책 1/)
       .first()
       .waitFor()
     console.log((await by('metrics').innerText()).slice(0, 280))
-    await by('compare').click()
+    await section(page, '정책 비교')
     await page.locator('[data-probe="6"]').waitFor()
     assert.equal(run.reports.get(run.version).comparison.probes.length, 64)
     assert.equal(run.reports.get(run.version).issues.length, 0)
@@ -111,15 +115,16 @@ try {
       await app.evaluate(({ dialog }, dir) => {
         dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [dir] })
       }, run.folder)
-      await by('open').click()
-    } else await by('files').setInputFiles(run.folder)
+      await testId(tile(page, 'source'), 'open').click()
+    } else await testId(tile(page, 'source'), 'files').setInputFiles(run.folder)
+    await tile(page, 'source').getByText('저장된 기록', { exact: true }).waitFor()
     await page.locator('[data-testid="rl-pause"]').waitFor({ state: 'detached' })
     await page.waitForFunction((s) => {
       const key = document.querySelector('[data-testid="rl-panel-0"]')?.getAttribute('data-rl-key')
       return key && !key.includes(s)
     }, run.sourceRef)
     await page.locator('[data-rl-index="0"]').click()
-    await by('training').click()
+    await section(page, '수집과 갱신')
     await page
       .getByText(/갱신 후 정책 1/)
       .first()
@@ -144,7 +149,7 @@ try {
     )
   throw e
 } finally {
-  await app?.close()
+  await closeTrainingWindow(app, page)
   await browser?.close()
   if (run?.phase === 'paused')
     service.runs.command({

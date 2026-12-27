@@ -109,6 +109,7 @@ const peers = () => {
   const a = setup(),
     b = setup()
   a.tab({ kind: 'new', at: 'canvas-1', side: 'right' })
+  assert.ok(a.addTool('viewport').ok)
   assert.ok(b.openLayout(a.exportLayout()).ok)
   return { a, b, base: capture(a) }
 }

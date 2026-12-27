@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, normalizePath, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 
@@ -20,12 +20,25 @@ const browserOnly = (): Plugin => ({
     }
   },
 })
+// Spellimals uses the WebGL renderer and its PMREM generator. Keep the
+// editor's WebGPU entry point for the rest of the application and workers.
+const gameViewport = normalizePath(path('../../examples/spellimals/viewport.ts'))
+const threeBackend = (): Plugin => ({
+  name: 'editor-three-backend',
+  enforce: 'pre',
+  resolveId(source, importer, options) {
+    if (source !== 'three' || normalizePath(importer ?? '') === gameViewport) return null
+    return this.resolve('three/webgpu', importer, { ...options, skipSelf: true })
+  },
+})
+
 export default defineConfig({
   root: path('.'),
   base: './',
   cacheDir: path('node_modules/.vite-editor'),
   plugins: [
     react(),
+    threeBackend(),
     browserOnly(),
     {
       name: 'editor-dev-policy',
@@ -37,8 +50,7 @@ export default defineConfig({
       },
     },
   ],
-  resolve: { alias: [{ find: /^three$/, replacement: 'three/webgpu' }] },
-  worker: { format: 'es', plugins: () => [browserOnly()] },
+  worker: { format: 'es', plugins: () => [threeBackend(), browserOnly()] },
   assetsInclude: ['**/*.r16.gz'],
   server: {
     host: '127.0.0.1',
@@ -51,12 +63,20 @@ export default defineConfig({
     target: 'esnext',
     outDir: path('dist'),
     chunkSizeWarningLimit: 2500,
+    // GLTFLoader fetches its input. Keep these local meshes readable in a file:// ASAR.
+    assetsInlineLimit(file) {
+      if (/[\\/]spellimals[\\/]art[\\/](animals|nature)\.glb$/.test(file)) return true
+    },
     // The renderer imports this static archive as a data URL. Cache it
     // separately from the engine code, keeping their import contract intact.
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: 'alpine-archive', test: /[\\/]assets[\\/]alpine[\\/]crags\.bin\?/ }],
+          groups: [
+            { name: 'spellimals-nature', test: /[\\/]spellimals[\\/]art[\\/]nature\.glb/ },
+            { name: 'spellimals-animals', test: /[\\/]spellimals[\\/]art[\\/]animals\.glb/ },
+            { name: 'alpine-archive', test: /[\\/]assets[\\/]alpine[\\/]crags\.bin\?/ },
+          ],
         },
       },
     },

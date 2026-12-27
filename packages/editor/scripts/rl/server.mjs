@@ -15,6 +15,8 @@ const types = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
+  '.glb': 'model/gltf-binary',
   '.json': 'application/json',
   '.woff2': 'font/woff2',
 }
@@ -58,8 +60,9 @@ async function input(req) {
     fail(400, 'json')
   }
 }
-export async function serve({ base, attach = [], port = 0, timingOnly = false, policy }) {
-  const advisor = policy && (await (await import('./advice.mjs')).registerAdvisor(policy))
+export async function serve({ base, attach = [], port = 0, timingOnly = false, policy, presets }) {
+  const histories = new WeakMap()
+  let advisor
   let address,
     origin,
     code = secret(),
@@ -75,8 +78,15 @@ export async function serve({ base, attach = [], port = 0, timingOnly = false, p
       dirty = true
     },
     timingOnly,
+    presets,
   })
-  for (const folder of attach) await runs.attach(folder)
+  try {
+    for (const folder of attach) await runs.attach(folder)
+    if (policy) advisor = await runs.advisor(policy)
+  } catch (error) {
+    await runs.close()
+    throw error
+  }
   const ws = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: false })
   function auth(req) {
     const token = (req.headers.cookie ?? '')
@@ -135,7 +145,15 @@ export async function serve({ base, attach = [], port = 0, timingOnly = false, p
         sessions.set(token, s)
         res.setHeader('Set-Cookie', cookie + '=' + token + '; Path=/rl/v1; HttpOnly; SameSite=Strict')
       }
-      return send({ csrf: s.csrf, owner: s.owner, instance, major: 1, minor: 0, features })
+      return send({
+        csrf: s.csrf,
+        owner: s.owner,
+        instance,
+        major: 1,
+        minor: 0,
+        features,
+        presets: runs.presets,
+      })
     }
     if (!s) fail(403, 'session')
     if (req.method === 'POST') {
@@ -159,19 +177,65 @@ export async function serve({ base, attach = [], port = 0, timingOnly = false, p
     if (req.method !== 'GET') fail(405, 'method')
     if (path === '/rl/v1/runs') return send({ runs: runs.publicRuns(s.owner), revision: runs.revision })
     const [, kind, id, action] =
-      path.match(/^\/rl\/v1\/(runs|commands)\/([\w-]+)(?:\/(report|rows|detail|events))?$/) ?? []
+      path.match(
+        /^\/rl\/v1\/(runs|commands)\/([\w-]+)(?:\/(report|rows|detail|events|training|frame))?$/,
+      ) ?? []
     if (kind === 'commands' && s.owner && !action) return send(runs.lookup(id))
     if (kind !== 'runs' || !runs.runs.has(id)) fail(404, 'run')
     const run = runs.runs.get(id)
     if (!action) return send(runs.publicRuns(s.owner).find((x) => x.id === id))
     if (q.get('attempt') !== run.attemptId) fail(409, 'attempt')
-    const version = Number(q.get('version')),
-      report = run.reports.get(version)
-    if (!report) fail(version > run.version ? 409 : 410, 'version')
     if (readers >= 16) fail(429, 'busy')
     readers++
     res.once('close', () => readers--)
-    const { rows, trainer, ...info } = report
+    // During an in-flight battle the world can produce frames before its first
+    // transition has committed. It has its own cursor, independent of report versions.
+    if (action === 'frame') {
+      const frames = run.frames
+      const slots = frames?.view.slots ?? (run.phase === 'checking' && run.retiredSlots)
+      if (!slots) fail(404, 'view')
+      const slot = q.get('slot')
+      const after = Number(q.get('after'))
+      if (
+        q.size !== 3 ||
+        !/^[0-9]+$/.test(q.get('after')) ||
+        !Number.isSafeInteger(after) ||
+        !slots.includes(slot)
+      )
+        fail(400, 'frame range')
+      const frame = await frames?.read(slot, after)
+      if (runs.runs.get(id) !== run || run.attemptId !== q.get('attempt')) fail(410, 'retired')
+      // A last poll can race with the checking summary, even after opening
+      // the old file. A normal empty poll never paints a retired frame.
+      return send({
+        instance,
+        runId: id,
+        attemptId: run.attemptId,
+        slot,
+        frame: run.frames === frames ? frame : undefined,
+      })
+    }
+    const version = Number(q.get('version')),
+      report = run.reports.get(version)
+    if (!report) fail(version > run.version ? 409 : 410, 'version')
+    const { rows, trainer, training, ...info } = report
+    if (training && (action === 'report' || action === 'training')) {
+      // Even a single observation can exceed the response limit. Slice the validated
+      // snapshot in UTF-16 units, allowing up to six bytes of JSON escaping per unit.
+      let text = histories.get(report)
+      if (!text) {
+        text = JSON.stringify({ fields: info.fields, training })
+        histories.set(report, text)
+      }
+      if (action === 'report') {
+        delete info.fields
+        return send({ ...info, version, generation: run.generation, trainingLength: text.length })
+      }
+      const offset = Number(q.get('offset') ?? 0)
+      if (!Number.isSafeInteger(offset) || offset < 0 || offset >= text.length) fail(400, 'range')
+      return send({ version, offset, chunk: text.slice(offset, offset + 128 * 1024) })
+    }
+    if (action === 'training') fail(404, 'training')
     if (action === 'report')
       return send({ ...info, version, generation: run.generation, policy: advisor?.describe(report) })
     if (action === 'detail') {
@@ -186,7 +250,15 @@ export async function serve({ base, attach = [], port = 0, timingOnly = false, p
           ? q.get('summary') === '1'
             ? rows.map(({ event, before, ...key }) => ({
                 ...key,
-                event: { seed: event.seed, action: event.action, point: { reward: event.point.reward } },
+                event: {
+                  seed: event.seed,
+                  action: event.action,
+                  point: {
+                    reward: event.point.reward,
+                    reason: event.point.reason,
+                    ticks: event.point.ticks,
+                  },
+                },
               }))
             : rows
           : trainer,
@@ -329,12 +401,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     attach: process.argv.slice(2).map((p) => resolve(p)),
     policy: policy || bundle || spec ? { policy, bundle, spec } : undefined,
   })
-  console.log('Everlight RL', service.origin + '/?sample=rl')
+  console.log('Everlight Editor', service.origin + '/')
   console.log('소유자 일회용 연결 코드', service.code)
-  console.log(
-    'Electron',
-    'EVERLIGHT_RL_PORT=' + new URL(service.origin).port + ' electron . --editor --rl',
-  )
+  console.log('Electron', 'EVERLIGHT_RL_PORT=' + new URL(service.origin).port + ' electron . --editor')
   for (const signal of ['SIGINT', 'SIGTERM'])
     process.on(signal, () =>
       service.close().then(

@@ -1,14 +1,14 @@
-import { useMemo, useState } from 'react'
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight } from 'lucide-react'
 import type { Report, DecisionRow, Token, TrainerEvent } from '../records'
-import type { Run, SelectionReport } from '../client'
-import { Branch } from './Branch'
+import type { Run } from '../client'
+import { trainingCounts } from '../workspace/session'
 
 export function signed(n: number) {
   return (n > 0 ? '+' : '') + Number(n.toFixed(4))
 }
 
-function inspect(events: TrainerEvent[], row: DecisionRow | undefined) {
+export function inspect(events: TrainerEvent[], row: DecisionRow | undefined) {
   const same = (key: Token, offset = 0) =>
     row &&
     row.slot === key.slot &&
@@ -70,74 +70,9 @@ function inspect(events: TrainerEvent[], row: DecisionRow | undefined) {
 
 type Evidence = ReturnType<typeof inspect>
 
-export function Fields({
-  values,
-  names,
-  model,
-}: {
-  values: readonly number[]
-  names?: string[]
-  model?: number[]
-}) {
-  const [page, move] = useState(0)
-  const [query, search] = useState('')
-  const indices = values
-    .map((_, i) => i)
-    .filter((i) => names?.[i]?.toLowerCase().includes(query.toLowerCase()) || String(i).includes(query))
-  const from = page * 24
-  return (
-    <div className="rl-fields">
-      <div className="rl-line">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => {
-            search(e.target.value)
-            move(0)
-          }}
-          placeholder="필드 이름 또는 번호"
-          aria-label="관측 필드 검색"
-        />
-        <span>
-          {indices.length ? from + 1 : 0}–{Math.min(indices.length, from + 24)} / {indices.length}
-        </span>
-        <button aria-label="이전 필드" disabled={!page} onClick={() => move(page - 1)}>
-          <ChevronLeft />
-        </button>
-        <button
-          aria-label="다음 필드"
-          disabled={from + 24 >= indices.length}
-          onClick={() => move(page + 1)}
-        >
-          <ChevronRight />
-        </button>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>필드</th>
-            <th>원본 관측</th>
-            <th>모델 입력 · float32</th>
-          </tr>
-        </thead>
-        <tbody>
-          {indices.slice(from, from + 24).map((i) => (
-            <tr key={i}>
-              <td>
-                {i} · {names?.[i]}
-              </td>
-              <td>{values[i]}</td>
-              <td>{model?.[i] ?? '미기록'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-function Metrics({ evidence, report, run }: { evidence: Evidence; report: Report; run?: Run }) {
+export function Metrics({ evidence, report, run }: { evidence: Evidence; report: Report; run?: Run }) {
   const { sample, selection, batch, update, updates, gaps } = evidence
+  const counts = trainingCounts(report, run)
   const metrics = [
     ['train/policy_gradient_loss', '정책 손실', '전체 평균'],
     ['train/value_loss', '가치 손실', '전체 평균'],
@@ -153,12 +88,11 @@ function Metrics({ evidence, report, run }: { evidence: Evidence; report: Report
         </div>
         <ArrowRight />
         <div>
-          버퍼 반영 <strong>{evidence.buffered ?? run?.buffered ?? '미기록'}</strong>
+          버퍼 반영 <strong>{counts.buffered ?? '미기록'}</strong>
         </div>
         <ArrowRight />
         <div>
-          정책 갱신{' '}
-          <strong>{updates.length || (run?.updates ?? (evidence.buffered ? 0 : '미기록'))}</strong>
+          정책 갱신 <strong>{counts.updates ?? '미기록'}</strong>
         </div>
       </div>
       <p>
@@ -215,8 +149,8 @@ function Metrics({ evidence, report, run }: { evidence: Evidence; report: Report
   )
 }
 
-function Comparison({ report }: { report: Report }) {
-  const { probes, changed, scores, fork, modelVerified } = report.comparison
+export function Comparison({ report }: { report: Report }) {
+  const { probes, changed, fork, modelVerified } = report.comparison
   const [changedOnly, filter] = useState(false)
   return (
     <div className="rl-comparison">
@@ -271,134 +205,44 @@ function Comparison({ report }: { report: Report }) {
           </p>
         ))}
         {!fork.length && <p>재생 자료 없음</p>}
-        <h3>점검 경기 · 시드 110000~110003</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>정책</th>
-              <th>승 / 전체</th>
-              <th>무 · 패</th>
-              <th>보상 합계 · 평균</th>
-            </tr>
-          </thead>
-          <tbody>
-            {scores.map((s) => (
-              <tr key={s.label}>
-                <td>{s.label}</td>
-                <td>
-                  {s.wins}/{s.total}
-                </td>
-                <td>
-                  {s.draws} · {s.losses}
-                </td>
-                <td>
-                  {signed(s.reward)} · {s.total ? signed(s.reward / s.total) : '—'}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p>정책별 예정 4경기 · 무승부 포함 · 수정 경기 제외</p>
       </section>
     </div>
   )
 }
 
-export function Inspector({
-  report,
-  row,
-  run,
-  selection,
-}: {
-  report: SelectionReport
-  row?: DecisionRow
-  run?: Run
-  selection?: string
-}) {
-  const [tab, choose] = useState(row ? 'decision' : 'evidence')
-  const evidence = useMemo(() => inspect(report.trainer, row), [report.trainer, row])
-  const choices = [
-    ['decision', '선택 근거'],
-    ['fields', '관측 ' + report.fields.length.toLocaleString('ko')],
-    ['training', '수집과 갱신'],
-    ['compare', '정책 비교'],
-    ['branch', '한 선택 분기'],
-    ['evidence', `검증 내역${report.issues.length ? ' · ' + report.issues.length : ''}`],
-  ]
+export function Evaluation({ report }: { report: Report }) {
+  const { scores } = report.comparison
   return (
-    <section className="rl-inspector">
-      <nav aria-label="검사 항목">
-        {choices.map(([id, name]) => (
-          <button key={id} data-testid={'rl-' + id} aria-pressed={id === tab} onClick={() => choose(id)}>
-            {name}
-          </button>
-        ))}
-      </nav>
-      <div className="rl-inspect-body" key={tab}>
-        {tab === 'fields' &&
-          (row?.before ? (
-            <Fields
-              key={row.key}
-              names={report.fields}
-              values={row.before.point.observation}
-              model={evidence.input}
-            />
-          ) : (
-            <p>선택 전 정보 없음</p>
+    <section>
+      <h3>점검 경기 · 시드 110000~110003</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>정책</th>
+            <th>승 / 전체</th>
+            <th>무 · 패</th>
+            <th>보상 합계 · 평균</th>
+          </tr>
+        </thead>
+        <tbody>
+          {scores.map((s) => (
+            <tr key={s.label}>
+              <td>{s.label}</td>
+              <td>
+                {s.wins}/{s.total}
+              </td>
+              <td>
+                {s.draws} · {s.losses}
+              </td>
+              <td>
+                {signed(s.reward)} · {s.total ? signed(s.reward / s.total) : '—'}
+              </td>
+            </tr>
           ))}
-        {tab === 'training' && <Metrics evidence={evidence} report={report} run={run} />}
-        {tab === 'compare' && <Comparison report={report} />}
-        {tab === 'branch' &&
-          (row ? (
-            <Branch key={selection ?? row.key} report={report} row={row} />
-          ) : (
-            <p>분기할 결정을 선택하세요.</p>
-          ))}
-        {tab === 'decision' && row && (
-          <>
-            <p>
-              <b>
-                {row.slot} · {row.generation}세대 · 결정 {row.decision - 1} → {row.decision}
-              </b>{' '}
-              · 요청 {row.request} · {row.sessionRef} · 기록 {row.line}행 · {row.startByte}–{row.endByte}{' '}
-              B
-            </p>
-            <p>
-              다음 무리 · {row.event.party.dawn.units.map((u) => u.name).join(' · ')}　/　피해 ·{' '}
-              {row.event.verdict.damage.join(' 대 ')}　/　누적{' '}
-              {row.event.point.atUs.toLocaleString('ko')} µs
-            </p>
-            <p>
-              직전 마스크의 허용과 금지는 게임 규칙의 판정입니다. 모델의 선택 확률은 수집과 갱신에서
-              확인하세요.
-            </p>
-          </>
-        )}
-        {tab === 'evidence' && (
-          <>
-            <p>
-              {report.task} · {report.runId} · {report.status}
-            </p>
-            <p>
-              준비 {report.counts.preparations} · 행동 {report.counts.steps} · 종료{' '}
-              {report.counts.terminals} · 마지막 초기화 {report.counts.tails} · 시도{' '}
-              {report.counts.attempts} · 복구 {report.counts.recoveries}
-            </p>
-            <div className="rl-checks">
-              {report.checks.map((c, i) => (
-                <span key={i}>
-                  {c.label} · {c.status}
-                </span>
-              ))}
-            </div>
-            {report.issues.map((i, k) => (
-              <p key={k} className="rl-warn">
-                {i.file} {i.line ? i.line + '행' : ''} · {i.message}
-              </p>
-            ))}
-          </>
-        )}
-      </div>
+        </tbody>
+      </table>
+      <p>정책별 예정 4경기 · 무승부 포함 · 수정 경기 제외</p>
+      {!scores.length && <p>점검 경기 결과 미기록</p>}
     </section>
   )
 }

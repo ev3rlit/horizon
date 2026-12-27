@@ -2,6 +2,7 @@ const { picker } = require('./rl-records.cjs')
 // The launcher, never renderer content, chooses the one loopback manager.
 function bridge(select, notify, port = process.env.EVERLIGHT_RL_PORT) {
   const files = picker(select)
+  const requests = new Map()
   const origin = /^[1-9]\d{0,4}$/.test(port) && Number(port) <= 65535 ? 'http://127.0.0.1:' + port : null
   let cookie = '',
     socket,
@@ -51,10 +52,17 @@ function bridge(select, notify, port = process.env.EVERLIGHT_RL_PORT) {
       return
     }
     if (cmd.kind === 'disconnect') return close()
+    if (cmd.kind === 'cancel') {
+      requests.get(cmd.requestId)?.abort()
+      return
+    }
     if (
       cmd.kind !== 'request' ||
+      typeof cmd.requestId !== 'string' ||
+      !/^[a-f0-9-]{36}$/.test(cmd.requestId) ||
+      requests.has(cmd.requestId) ||
       typeof cmd.path !== 'string' ||
-      !/^\/(?:session|claim|advice|commands(?:\/[a-z0-9-]+)?|runs(?:\/[a-z0-9-]+(?:\/(?:report|rows|detail|events))?)?)(?:\?[a-zA-Z0-9=&_.%-]+)?$/.test(
+      !/^\/(?:session|claim|advice|commands(?:\/[a-z0-9-]+)?|runs(?:\/[a-zA-Z0-9-]+(?:\/(?:report|rows|detail|events|training|frame))?)?)(?:\?[a-zA-Z0-9=&_.%-]+)?$/.test(
         cmd.path,
       ) ||
       cmd.path.length > 2048
@@ -62,24 +70,41 @@ function bridge(select, notify, port = process.env.EVERLIGHT_RL_PORT) {
       throw Error('잘못된 요청입니다.')
     const body = cmd.body === undefined ? undefined : JSON.stringify(cmd.body)
     if (body && Buffer.byteLength(body) > 8192) throw Error('요청이 너무 큽니다.')
-    const res = await fetch(origin + '/rl/v1' + cmd.path, {
-      method: body ? 'POST' : 'GET',
-      headers: { ...headers, 'content-type': 'application/json', 'x-rl-csrf': cmd.csrf ?? '' },
-      body,
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    })
-    if (cmd.path === '/session' && res.headers.has('set-cookie'))
-      cookie = res.headers.get('set-cookie').split(';')[0]
-    if (!res.headers.has('content-length') || Number(res.headers.get('content-length')) > 1048576)
-      throw Error('잘못된 응답입니다.')
-    return { status: res.status, value: await res.json() }
+    const controller = new AbortController()
+    requests.set(cmd.requestId, controller)
+    try {
+      const res = await fetch(origin + '/rl/v1' + cmd.path, {
+        method: body ? 'POST' : 'GET',
+        headers: { ...headers, 'content-type': 'application/json', 'x-rl-csrf': cmd.csrf ?? '' },
+        body,
+        redirect: 'error',
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
+      })
+      controller.signal.throwIfAborted()
+      if (cmd.path === '/session' && res.headers.has('set-cookie'))
+        cookie = res.headers.get('set-cookie').split(';')[0]
+      const size = Number(res.headers.get('content-length'))
+      if (
+        !Number.isSafeInteger(size) ||
+        size < 1 ||
+        size > 1048576 ||
+        !res.headers.get('content-type')?.includes('application/json')
+      ) {
+        await res.body?.cancel()
+        throw Error('잘못된 응답입니다.')
+      }
+      return { status: res.status, value: await res.json() }
+    } finally {
+      requests.delete(cmd.requestId)
+    }
   }
   return {
     run,
     dispose() {
       disposed = true
       close()
+      for (const controller of requests.values()) controller.abort()
+      requests.clear()
       files.clear()
       cookie = ''
     },

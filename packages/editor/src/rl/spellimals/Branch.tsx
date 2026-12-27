@@ -7,14 +7,22 @@ import { Advice } from './Advice'
 type Result = { results?: ReturnType<typeof branch>; error?: string }
 const outcomes = { dawn: '승리', dusk: '패배', draw: '무승부' }
 
-export function Branch({ report, row }: { report: SelectionReport; row: DecisionRow }) {
+export function Branch({
+  report,
+  row,
+  cursor,
+}: {
+  report: SelectionReport
+  row: DecisionRow
+  cursor: { alternative?: number }
+}) {
   const {
     before,
     event: { action, hand = [] },
   } = row
   const alternatives =
     before?.point.mask.flatMap((allowed, i) => (allowed && i !== action ? [i] : [])) ?? []
-  const [chosen, choose] = useState(alternatives[0])
+  const [chosen, choose] = useState(cursor.alternative ?? alternatives[0])
   const [edit, discardAdvice] = useReducer((revision: number) => revision + 1, 0)
   const [accepted, markAccepted] = useState<string>()
   const [answer, display] = useState<Result>({})
@@ -32,6 +40,7 @@ export function Branch({ report, row }: { report: SelectionReport; row: Decision
     markAccepted(bundle)
     cancel()
     setBusy(false)
+    cursor.alternative = id
     choose(id)
     display({})
   }

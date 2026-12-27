@@ -406,3 +406,60 @@ test('tool-specific commands preserve sibling identities, active tabs and versio
     assert.equal(await read(world), original)
   }
 })
+
+test('the last close and the first add negotiate a lossless blank workspace without a dummy tool', () => {
+  const one = defineWorkspace({
+    ...template,
+    objects: [doc.objects[0]],
+    layout: { ref: 'view' },
+  })
+  const empty = changeWorkspace(one, [{ kind: 'close', id: 'view' }])
+  assert.deepEqual(empty, {
+    ...one,
+    version: 2,
+    objects: [],
+    layout: { kind: 'canvas', children: [] },
+  })
+  assert.deepEqual(defineWorkspace(parse(stringify(empty))), empty)
+  assert.throws(() => defineWorkspace({ ...empty, version: 1 }))
+  const restored = changeWorkspace(empty, [
+    { kind: 'replace', layout: one.layout, objects: one.objects },
+  ])
+  assert.deepEqual(restored, one)
+  const populated = changeWorkspace(empty, [
+    { kind: 'add', tool: one.objects[0], position: [8, -12], size: [480, 320] },
+  ])
+  assert.equal(populated.version, 1)
+  assert.deepEqual(populated.objects, one.objects)
+  assert.deepEqual(changeWorkspace(populated, [{ kind: 'close', id: 'view' }]), empty)
+})
+
+test('raw v2 edits retain empty siblings and the tab groups they identify', () => {
+  const blank = () => ({ kind: 'canvas', children: [] })
+  const mixed = defineWorkspace({
+    ...template,
+    version: 2,
+    objects: [doc.objects[0]],
+    layout: {
+      kind: 'split',
+      axis: 'horizontal',
+      ratio: 0.5,
+      children: [
+        { kind: 'tabs', active: 1, children: [blank(), { ref: 'view' }] },
+        { kind: 'tabs', active: 0, children: [blank()] },
+      ],
+    },
+  })
+  const emptied = changeWorkspace(mixed, [{ kind: 'close', id: 'view' }])
+  assert.deepEqual(emptied.layout, {
+    ...mixed.layout,
+    children: [
+      { kind: 'tabs', active: 1, children: [blank(), blank()] },
+      { kind: 'tabs', active: 0, children: [blank()] },
+    ],
+  })
+  assert.equal(emptied.objects.length, 0)
+  assert.throws(() =>
+    changeWorkspace(mixed, [{ kind: 'float', id: 'view', position: [0, 0], size: [800, 450] }]),
+  )
+})

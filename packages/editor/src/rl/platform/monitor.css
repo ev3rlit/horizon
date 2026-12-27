@@ -1,0 +1,139 @@
+.rlm-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.rlm-session > div {
+  min-width: 0;
+  flex: 1 1 590px;
+}
+.rlm-session > div + div {
+  flex: 0 1 460px;
+}
+.rlm-session .rl-prompt {
+  padding: 10px 12px;
+  text-align: left;
+}
+.rlm-chart,
+.rlm-checkpoints,
+.rlm-metrics {
+  padding: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.rlm-chart {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  gap: 14px;
+}
+.rlm-stat,
+.rlm-axis,
+.rlm-key,
+.rlm-checkpoints summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rlm-axis,
+.rlm-checkpoints summary {
+  justify-content: space-between;
+}
+.rlm-stat > div,
+.rlm-metrics > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rl-tool .rlm-stat b,
+.rl-tool .rlm-metrics b {
+  font-size: 18px;
+  font-weight: 500;
+}
+.rl-tool .rlm-stat > div:first-child b {
+  color: #a2bff0;
+}
+.rl-tool .rlm-stat > div + div b {
+  color: var(--mint);
+}
+.rlm-stat select {
+  margin-left: auto;
+}
+.rlm-plot {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-height: 54px;
+}
+.rlm-chart .rlm-plot {
+  min-height: 120px;
+}
+.rlm-plot > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.rlm-plot > svg {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  flex: 1;
+  align-self: stretch;
+}
+.rlm-chart .rlm-plot > svg {
+  height: auto;
+}
+.rlm-key span::before {
+  content: '';
+  display: inline-block;
+  background: #7597c9;
+  height: 3px;
+  width: 14px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.rlm-key span + span::before {
+  background: var(--mint);
+}
+.rlm-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(174px, 100%), 1fr));
+  gap: 12px;
+}
+.rlm-metrics > div {
+  padding: 12px;
+  background: var(--panel);
+  border-radius: 6px;
+}
+.rlm-metrics .rlm-plot {
+  height: 56px;
+}
+.rlm-checkpoints summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.rlm-checkpoints details {
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.rl-tool .rlm-checkpoints summary span {
+  color: var(--mint);
+}
+.rlm-checkpoints summary::before {
+  content: '▸';
+  color: var(--quiet);
+}
+.rlm-checkpoints details[open] summary::before {
+  content: '▾';
+}
+.rlm-checkpoints summary b {
+  margin-left: auto;
+}
+.rlm-checkpoints code {
+  display: block;
+  padding-bottom: 12px;
+}
+.rlm-checkpoints p {
+  padding-top: 12px;
+}

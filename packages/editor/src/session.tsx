@@ -82,21 +82,26 @@ function session({ workspace, notes, world, original }: Project, tools?: Project
     room,
     scene,
     sessions,
-    metrics: () => ({
-      ...scene.metrics(),
-      plays: sessions.metrics(),
-      share: room.metrics(),
-      targets: Object.fromEntries(
-        editor.workspace.objects
-          .filter((t) => t.kind === 'inspector')
-          .map((t) => [t.id, editor.target(t.id)]),
-      ),
-      workspace: editor.workspace,
-      layoutRevision: editor.layoutRevision,
-      revision: editor.game.revision,
-      drafts: Object.fromEntries(editor.drafts),
-      events: editor.events,
-    }),
+    metrics: () => {
+      // The window probe also exposes project tool subscriptions under its legacy key.
+      const { subscriptions: sceneSubscriptions, ...sceneStats } = scene.metrics()
+      return {
+        ...sceneStats,
+        sceneSubscriptions,
+        plays: sessions.metrics(),
+        share: room.metrics(),
+        targets: Object.fromEntries(
+          editor.workspace.objects
+            .filter((t) => t.kind === 'inspector')
+            .map((t) => [t.id, editor.target(t.id)]),
+        ),
+        workspace: editor.workspace,
+        layoutRevision: editor.layoutRevision,
+        revision: editor.game.revision,
+        drafts: Object.fromEntries(editor.drafts),
+        events: editor.events,
+      }
+    },
     dispose: () => {
       room.close()
       stopPlayClock()

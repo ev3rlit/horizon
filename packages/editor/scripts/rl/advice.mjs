@@ -2,7 +2,6 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { connectPolicy } from '../../../../examples/spellimals/learning/proxy.mjs'
 import { fail } from './runs.mjs'
 
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
@@ -15,7 +14,7 @@ const files = [
   'training.json',
 ]
 
-export async function registerAdvisor(options) {
+export async function registerAdvisor(options, connectPolicy) {
   const service = await connectPolicy(options)
   if (!service) return
   const { model, client } = service

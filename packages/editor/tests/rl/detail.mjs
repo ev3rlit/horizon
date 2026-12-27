@@ -1,3 +1,4 @@
+import { trainingLayout, painted, selectRun } from './canvas.mjs'
 // Run --check for a four-selection correctness probe. Reserve --measure for stage 04.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -76,8 +77,9 @@ try {
     automatic++
     return route.abort()
   })
-  await page.goto(service.origin + '/?sample=rl')
-  await page.getByTestId('rl-run-' + inputs.id).click()
+  await page.goto(service.origin)
+  await trainingLayout(page, true)
+  await selectRun(page, inputs.id)
   await page.locator('[data-rl-index="63"]').waitFor({ state: 'attached' })
   await page.waitForFunction(() => document.querySelectorAll('[data-rl-index]').length === 64)
   await wait(150)
@@ -102,7 +104,7 @@ try {
     await page.locator('[data-rl-index="1"]').click()
     await intercepted
     await page.locator('[data-rl-index="2"]').click()
-    await page.locator('[data-rl-painted="2"]').waitFor()
+    await painted(page, 2)
     release()
     await wait(200)
     assert.equal(await page.getByTestId('rl-panel-0').getAttribute('data-rl-key'), rows[2].key)
@@ -141,7 +143,8 @@ try {
           const left = document.querySelector('[data-testid="rl-panel-0"]')
           const right = document.querySelector('[data-testid="rl-panel-1"]')
           return (
-            document.querySelector('[data-rl-painted="' + index + '"]') &&
+            left?.dataset.rlPainted === String(index) &&
+            right?.dataset.rlPainted === String(index) &&
             left?.dataset.rlKey === key &&
             right?.dataset.rlKey === key &&
             left.querySelector('.rl-caption').innerText.includes('손패') &&
@@ -211,7 +214,7 @@ try {
     writeFileSync(meta, readFileSync(join(resolve(dir), 'inputs.json')))
     await page.locator('[data-rl-index="63"]').waitFor({ state: 'attached' })
     await page.locator('[data-rl-index="0"]').click()
-    await page.locator('[data-rl-painted="0"]').waitFor()
+    await painted(page, 0)
     assert.notEqual(await page.getByTestId('rl-panel-0').getAttribute('data-rl-key'), rows[0].key)
     assert.deepEqual(errors, [])
     console.log('Pinned views invalidated after malformed metadata, restored under new keys')

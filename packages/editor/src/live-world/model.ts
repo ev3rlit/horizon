@@ -1,5 +1,6 @@
 import { type WorldCommand, type WorldFrame, type WorldHandle } from '../../../engine/src/worlds'
 import * as runtime from '../../../engine/src/declaration'
+import { address, forWorld } from './observation'
 import {
   roles,
   cast,
@@ -10,9 +11,9 @@ import {
 export type Row = WorldFrame['worlds'][number]
 import type { Panels } from './panels'
 export { focus, type Panels, type Index } from './panels'
-export const address = (handle: WorldHandle) => handle.id + '@' + handle.generation
+export { address }
 export const findWorld = (frame: WorldFrame, id: string) =>
-  frame.worlds.find((row) => address(row.handle) === id)
+  frame.worlds.find(forWorld(id, (row: Row) => row.handle))
 export const hz = (frame: WorldFrame, world: Row) =>
   world.clock?.hz ?? frame.catalog.definitions.find((def) => def.id === world.definition)?.clock.hz
 export function initialPanels(frame: WorldFrame): Panels {

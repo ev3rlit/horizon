@@ -1,14 +1,31 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ordered, pair, pin, select, reconcile, latest } from '../../src/rl/workspace/selection'
+import { ordered, resolveSelection, rewardSeries } from '../../src/rl/workspace/selection'
+import type { TimelineRow } from '../../src/rl/client'
 
-const transition = (key: string, slot: string, decision: number, generation = 1, sessionRef = 's') => ({
-  key,
-  slot,
-  decision,
-  generation,
-  sessionRef,
-})
+function transition(
+  key: string,
+  slot: string,
+  decision: number,
+  generation = 1,
+  sessionRef = 's',
+  episode = 1,
+  reward = 1,
+): TimelineRow {
+  return {
+    key,
+    slot,
+    decision,
+    generation,
+    sessionRef,
+    episode,
+    request: decision,
+    line: 1,
+    startByte: 0,
+    endByte: 1,
+    event: { seed: 71, point: { reward } },
+  }
+}
 const rows = ordered([
   transition('B2', 'B', 2),
   transition('B1', 'B', 1),
@@ -16,23 +33,39 @@ const rows = ordered([
   transition('A2', 'A', 2),
   transition('tail', 'A', 0, 5),
 ])
-test('P1-C · pinning one side survives generation changes and another session reusing slot A', () => {
+test('P1-C · a tool following slot A moves across generations but not into a second session', () => {
   assert.deepEqual(
     rows.map((r) => r.key),
     ['A1', 'B1', 'A2', 'B2'],
   )
-  const pinned = pin(pair('A1', true), 0)
-  const observed = select(pinned, 'B1', 'follow')
-  assert.deepEqual(reconcile(observed, rows).views, ['A1', 'B2'])
   const next = [...rows, transition('A3', 'A', 1, 2), transition('other', 'A', 1, 2, 'another')]
-  assert.deepEqual(reconcile(pinned, next).views, ['A1', 'A3'])
-  assert.deepEqual(latest(pinned, 0, next).views, ['A3', 'A1'])
-  assert.deepEqual(reconcile(pinned, [transition('other', 'A', 1, 2, 'another')]).views, ['A1', 'A1'])
+  assert.equal(resolveSelection(next, 'A1', true)?.key, 'A3')
+  assert.equal(resolveSelection(next, 'B1', true)?.key, 'B2')
+  assert.equal(resolveSelection(next, 'A1', false)?.key, 'A1')
+  assert.equal(resolveSelection([next.at(-1)!], 'A1', true), undefined)
+  assert.equal(resolveSelection([next.at(-1)!], 'A1', false), undefined)
 })
-test('P1-C · browsing a pair does not jump on a live event, nor does a double pin', () => {
-  const initial = select(pair('A2', true), 'B1')
-  assert.deepEqual(reconcile(initial, rows).views, ['B1', 'B1'])
-  const both = pin(pin(initial, 1), 0)
-  assert.strictEqual(select(both, 'A2'), both)
-  assert.deepEqual(select(pin(both, 1), 'A2').views, ['B1', 'A2'])
+test('P1-C · browsing does not jump on incoming data; following selects the latest in that slot', () => {
+  assert.equal(resolveSelection(rows, undefined, false)?.key, 'A1')
+  assert.equal(resolveSelection(rows, undefined, true)?.key, 'A2')
+  assert.equal(resolveSelection(rows, 'B1', false)?.key, 'B1')
+  assert.equal(resolveSelection([], undefined, true), undefined)
+})
+test('cumulative reward has one common scale and a separate line for each session, slot, generation and episode', () => {
+  const { series, extent } = rewardSeries([
+    ...rows,
+    transition('A3', 'A', 1, 2, 's', 1, -4),
+    transition('A4', 'A', 2, 2, 's', 1, 2),
+    transition('A5', 'A', 1, 2, 's', 2, 3),
+    transition('other', 'A', 1, 2, 't', 2, -1),
+  ])
+  assert.deepEqual(
+    series.map((group) => group.sum),
+    [2, 2, -2, 3, -1],
+  )
+  assert.deepEqual(
+    series[2].points.map((p) => p.total),
+    [-4, -2],
+  )
+  assert.equal(extent, 4)
 })

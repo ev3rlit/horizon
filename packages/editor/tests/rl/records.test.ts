@@ -83,9 +83,21 @@ test(
   async () => {
     const files = read()
     const result = await analyze(files)
-    assert.equal(manifest().spec_sha256, json(files, 'inputs.json').spec_sha256)
+    // The original 03 run predates the optional world observer.
+    assert.equal(
+      manifest().spec_sha256,
+      '1a123c78d548fb2828bb6058f349b3e602ac15c39236ad53515891fdbe90ece2',
+    )
+    assert(
+      [
+        manifest().spec_sha256,
+        'b1fcb9df59d75316cb3c039bb48e83b32c8784feec39971b07a5ffeb18e15d60',
+      ].includes(json(files, 'inputs.json').spec_sha256),
+    )
     assert.deepEqual(result.issues, [])
     assert.equal(result.status, '완료')
+    assert.equal(result.adapter, 'spellimals')
+    assert.equal(result.training, undefined)
     assert.deepEqual(result.counts, {
       steps: 64,
       tails: 4,
@@ -98,9 +110,19 @@ test(
     const damaged = new Map(files)
     damaged.set('failed.json', Buffer.from(JSON.stringify({ id: result.runId })))
     assert((await analyze(damaged)).issues.some((x) => x.message.includes('충돌')))
+    const wrongPurpose = new Map(files)
+    wrongPurpose.set(
+      'inputs.json',
+      Buffer.from(JSON.stringify({ ...json(files, 'inputs.json'), purpose: 'unregistered' })),
+    )
+    const unsupported = await analyze(wrongPurpose)
+    assert.equal(unsupported.adapter, undefined)
+    assert.equal(unsupported.rows.length, 0)
+    assert(unsupported.issues.length)
     files.set('spec/spec.json', Buffer.concat([files.get('spec/spec.json')!, Buffer.from(' ')]))
     const mismatch = await analyze(files)
     assert.equal(mismatch.rows.length, 0)
+    assert.equal(mismatch.adapter, undefined)
     assert(mismatch.issues.length)
   },
 )
@@ -348,6 +370,8 @@ test('P1-D read seat and observation labels without a dedicated game adapter', a
     ]),
   )
   assert.equal(generic.status, '일반 표')
+  assert.equal(generic.adapter, undefined)
+  assert.equal(generic.training, undefined)
   assert.deepEqual(generic.fields, ['blue.hp', 'red.hp'])
   assert.deepEqual(generic.seats, [
     { name: 'blue', actions: 2 },

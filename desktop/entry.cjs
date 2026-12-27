@@ -18,7 +18,6 @@ function entry(args, packaged) {
   const location = dev
     ? new URL('http://127.0.0.1:' + port + '/' + (editor ? '' : 'examples/studio/') + page)
     : pathToFileURL(path.join(root, 'dist', page))
-  if (editor && args.includes('--rl')) location.searchParams.set('sample', 'rl')
   return { mode, port: Number(port), configFile: path.join(root, 'vite.config.ts'), location }
 }
 function trustedWindow(win, event, url) {

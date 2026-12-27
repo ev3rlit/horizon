@@ -1,3 +1,4 @@
+import { trainingLayout, painted, section, selectRun } from './canvas.mjs'
 // P4-D. Explicitly provide a trusted local smoke run. Never load a model from a browser upload.
 // node --import tsx packages/editor/tests/rl/advice.mjs artifacts/spellimals-learning/03
 import assert from 'node:assert/strict'
@@ -75,19 +76,20 @@ try {
   page.on('request', (req) => {
     if (req.method() === 'POST') calls.push(new URL(req.url()).pathname)
   })
-  await page.goto(server.origin + '/?sample=rl')
+  await page.goto(server.origin)
+  await trainingLayout(page, true)
   const report = page.waitForResponse(
     (r) => new URL(r.url()).pathname === '/rl/v1/runs/' + id + '/report' && r.ok(),
   )
-  await by('run-' + id).click()
+  await selectRun(page, id)
   const header = await (await report).json()
   assert.deepEqual(header.policy, policy)
   const session = await page.request.get(server.origin + '/rl/v1/session')
   assert.equal((await session.json()).owner, false)
   async function select(i) {
     await page.locator('[data-rl-index="' + i + '"]').click()
-    await page.locator('[data-rl-painted="' + i + '"]').waitFor()
-    await by('branch').click()
+    await painted(page, i)
+    await section(page, '한 선택 분기')
     await by('ask').waitFor()
     return by('panel-0').getAttribute('data-rl-key')
   }
@@ -199,6 +201,12 @@ try {
     await pending.send()
     await accept.waitFor()
     assert.notEqual(prior, String(pending.action))
+    await by('advice-error').filter({ hasText: '추천이 만료' }).waitFor({ timeout: 6000 })
+    assert.equal(await accept.count(), 0)
+    assert.equal(await alternative.inputValue(), prior)
+    pending = await hold(i)
+    await pending.send()
+    await accept.waitFor()
     assert.equal(await alternative.inputValue(), prior)
     await accept.click()
     await page

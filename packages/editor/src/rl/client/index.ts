@@ -1,17 +1,37 @@
-import { bridge } from './import'
+import { bridge as desktop, type Bridge } from './import'
+import { readers } from './readers'
 import type { Report, DecisionRow } from '../records/types'
-export { isDesktop, openFiles, openDesktop, verifyOffline, closeImport } from './import'
+export { isDesktop, createImport } from './import'
 
 export type TimelineRow = Omit<DecisionRow, 'before' | 'event'> & {
-  event: Pick<DecisionRow['event'], 'seed' | 'action'> & { point: { reward: number } }
+  event: Pick<DecisionRow['event'], 'seed' | 'action'> & {
+    point: { reward: number; ticks?: number; reason?: string }
+  }
 }
 export type SelectionReport = Report & {
   timeline?: TimelineRow[]
   advice?: { bundleId: string; ask: (key: string, signal: AbortSignal) => Promise<number> }
   detail?: (key: string, signal: AbortSignal) => Promise<DecisionRow>
 }
+export type WorldFrame = {
+  slot: string
+  episode: number
+  generation: number
+  decision: number
+  sequence: number
+  scene: unknown
+}
+type FrameReply = {
+  instance: string
+  runId: string
+  attemptId: string
+  slot: string
+  frame?: WorldFrame
+}
 export type Run = {
+  worldView?: { kind: string; slots: string[] }
   id: string
+  preset?: string
   attemptId: string
   phase: string
   revision: number
@@ -24,19 +44,35 @@ export type Run = {
   error?: string
   canControl: boolean
 }
-type State = { runs: Run[]; owner: boolean; connected: boolean; skipped: number; error?: string }
+export type Preset = { id: string; title: string }
+export type State = {
+  instance?: string
+  presets?: Preset[]
+  runs: Run[]
+  owner: boolean
+  connected: boolean
+  skipped: number
+  error?: string
+}
 type Summary = State & { instance: string; epoch: string; seq: number; revision: number }
 type Receipt = { runId: string; status: string }
-type Part<T> = { items: T[]; next: number | null; total: number; version: number }
 export type Connection = {
+  worldFrame?: (
+    run: Run,
+    slot: string,
+    after: number,
+    signal: AbortSignal,
+  ) => Promise<WorldFrame | undefined>
   claim: (code: string) => Promise<void>
-  start: () => Promise<string>
+  start: (preset?: string) => Promise<string>
   command: (run: Run, op: 'pause' | 'resume' | 'stop') => Promise<void>
-  select: (run: Run, listener: (r: Report) => void) => () => void
+  select: (run: Run, listener: (r: SelectionReport) => void, invalidate?: () => void) => () => void
   close: () => void
 }
 
-export function connect(onChange: (s: State) => void): Connection {
+// The editor session creates this connection on explicit attach. All active tools
+// in the session share its stream, command receipts and scoped source readers.
+export function connect(onChange: (s: State) => void, bridge: Bridge | undefined = desktop): Connection {
   let csrf = '',
     closed = false,
     retries = 0,
@@ -44,34 +80,56 @@ export function connect(onChange: (s: State) => void): Connection {
     revision = 0,
     epoch = '',
     last = -1
+  let presets: Preset[] = []
   let state: State = { runs: [], owner: false, connected: false, skipped: 0 }
-  let socket: WebSocket | undefined, timer: number | undefined, unsubscribe: (() => void) | undefined
-  let update: ((r: Run[]) => void) | undefined, release: (() => void) | undefined
+  let socket: WebSocket | undefined,
+    timer: ReturnType<typeof setTimeout> | undefined,
+    unsubscribe: (() => void) | undefined
+  const scope = new AbortController()
+  const commands = new Map<string, Promise<Receipt>>()
   const publish = (next: Partial<State>) => {
     state = { ...state, ...next }
     if (!closed) onChange(state)
   }
+  const sources = readers(request, () =>
+    publish({ error: '상세 조회가 끊겼습니다. 기록을 다시 선택하세요.' }),
+  )
   async function request<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
+    const guard = AbortSignal.any([scope.signal, AbortSignal.timeout(5000), ...(signal ? [signal] : [])])
+    guard.throwIfAborted()
     const { status, value } = await (async () => {
-      if (bridge)
-        return (await bridge.run({ kind: 'request', path, body, csrf })) as {
-          status: number
-          value: unknown
+      if (bridge) {
+        const requestId = crypto.randomUUID()
+        const cancel = () => void bridge.run({ kind: 'cancel', requestId }).catch(() => {})
+        guard.addEventListener('abort', cancel, { once: true })
+        try {
+          const result = await bridge.run({ kind: 'request', path, body, csrf, requestId })
+          if (!result) throw Error('로컬 실행 관리자를 연결할 수 없습니다.')
+          return result as { status: number; value: unknown }
+        } finally {
+          guard.removeEventListener('abort', cancel)
         }
+      }
       const res = await fetch('/rl/v1' + path, {
         method: body ? 'POST' : 'GET',
         body: body ? JSON.stringify(body) : undefined,
         redirect: 'error',
         cache: 'no-store',
         headers: { 'content-type': 'application/json', 'x-rl-csrf': csrf },
-        signal: signal
-          ? AbortSignal.any([signal, AbortSignal.timeout(5000)])
-          : AbortSignal.timeout(5000),
+        signal: guard,
       })
       if (!res.headers.get('content-type')?.includes('application/json'))
         throw Error('연결할 수 없습니다.')
+      if (path.includes('/frame?')) {
+        const size = Number(res.headers.get('content-length'))
+        if (!Number.isSafeInteger(size) || size < 1 || size > 1048576) {
+          await res.body?.cancel()
+          throw Error('잘못된 관전 응답입니다.')
+        }
+      }
       return { status: res.status, value: await res.json() }
     })()
+    guard.throwIfAborted()
     if (status >= 400)
       throw Object.assign(
         Error(
@@ -87,9 +145,14 @@ export function connect(onChange: (s: State) => void): Connection {
   }
   function disconnected() {
     if (closed || timer !== undefined) return
-    publish({ connected: false })
+    publish({
+      connected: false,
+      owner: false,
+      presets: [],
+      error: '로컬 실행 관리자에 연결되지 않았습니다.',
+    })
     if (!instance) return
-    timer = window.setTimeout(
+    timer = setTimeout(
       () => {
         timer = undefined
         void open()
@@ -110,24 +173,45 @@ export function connect(onChange: (s: State) => void): Connection {
     last = message.seq
     revision = message.revision
     retries = 0
+    sources.update(message.runs)
     publish({
+      instance,
       runs: message.runs,
+      presets,
       owner: message.owner,
       connected: true,
       error: undefined,
       skipped: state.skipped + message.skipped,
     })
-    update?.(state.runs)
+    if (closed) return
     const ack = { kind: 'ack', type: 'ack', epoch, seq: last }
     if (bridge) void bridge.run(ack).catch(disconnected)
     else if (socket?.readyState === 1) socket.send(JSON.stringify(ack))
   }
   async function open() {
     try {
-      const session = await request<{ instance: string; csrf: string; major: number }>('/session')
+      const session = await request<{
+        instance: string
+        csrf: string
+        major: number
+        presets?: Preset[]
+      }>('/session')
       if (closed || session.major !== 1) return
+      if (instance && instance !== session.instance) {
+        sources.update([])
+        publish({
+          connected: false,
+          owner: false,
+          presets: [],
+          runs: [],
+          instance: session.instance,
+          skipped: 0,
+        })
+      }
+      if (closed) return
       instance = session.instance
       csrf = session.csrf
+      presets = session.presets ?? []
       last = -1
       epoch = ''
       if (bridge) {
@@ -157,197 +241,129 @@ export function connect(onChange: (s: State) => void): Connection {
       disconnected()
     }
   }
-  if (bridge || (location.protocol === 'http:' && location.hostname === '127.0.0.1')) void open()
+  if (bridge || (globalThis.location?.protocol === 'http:' && location.hostname === '127.0.0.1'))
+    void open()
+  else queueMicrotask(disconnected)
 
-  async function submit(args: object) {
+  function submit(args: object) {
+    if (!state.owner || !state.connected || closed) throw Error('관리자 연결과 소유 권한을 확인하세요.')
+    const key = JSON.stringify([instance, args])
+    const previous = commands.get(key)
+    if (previous) return previous
+    const pending = issue(args, instance).finally(() => commands.delete(key))
+    commands.set(key, pending)
+    return pending
+  }
+  async function issue(args: object, manager: string) {
     const commandId = crypto.randomUUID()
     const body = { ...args, commandId }
     try {
       return await request<Receipt>('/commands', body)
     } catch (err) {
-      if ((err as { status?: number }).status) throw err
+      if (closed || manager !== instance || (err as { status?: number }).status) throw err
       // The response may be lost after a successful mutation. Reconcile first.
       try {
         return await request<Receipt>('/commands/' + commandId)
       } catch (lookup) {
-        if ((lookup as { status?: number }).status !== 404) throw lookup
+        if (
+          closed ||
+          manager !== instance ||
+          !state.connected ||
+          !state.owner ||
+          (lookup as { status?: number }).status !== 404
+        )
+          throw lookup
         return request<Receipt>('/commands', body)
       }
     }
   }
-  function select(run: Run, show: (r: Report) => void) {
-    release?.()
-    let cached: SelectionReport | undefined,
-      generation = -1,
-      version = 0,
-      loading = false,
-      requested = run,
-      alive = true
-    const ctrl = new AbortController()
-    const details = new Map<string, { row: DecisionRow; size: number }>()
-    let bytes = 0
-    async function detail(key: string, signal: AbortSignal) {
-      const hit = details.get(key)
-      if (hit) {
-        details.delete(key)
-        details.set(key, hit)
-        return hit.row
-      }
-      const at = version,
-        source = generation
-      const result = await request<{ version: number; row: DecisionRow }>(
-        '/runs/' +
-          run.id +
-          '/detail?attempt=' +
-          encodeURIComponent(run.attemptId) +
-          '&version=' +
-          at +
-          '&key=' +
-          encodeURIComponent(key),
-        undefined,
-        AbortSignal.any([signal, ctrl.signal]),
-      )
-      if (
-        !alive ||
-        signal.aborted ||
-        generation !== source ||
-        result.version !== at ||
-        result.row.key !== key
-      )
-        throw Error('만료된 조회')
-      const size = new TextEncoder().encode(JSON.stringify(result.row)).byteLength
-      details.set(key, { row: result.row, size })
-      bytes += size
-      while (bytes > 8 * 1024 * 1024 || details.size > 32) {
-        const [old, item] = details.entries().next().value!
-        bytes -= item.size
-        details.delete(old)
-      }
-      return result.row
-    }
-    async function fetchLatest() {
-      if (loading || !alive || !requested.version || requested.version === version) return
-      loading = true
-      const target = requested
-      const path = '/runs/' + target.id
-      const query = '?attempt=' + encodeURIComponent(run.attemptId) + '&version=' + target.version
-      const get = <T>(section: string) => request<T>(path + section + query, undefined, ctrl.signal)
-      async function pages<T>(section: string, previous: T[]) {
-        const all = previous.slice()
-        do {
-          const page = await request<Part<T>>(
-            path + section + query + '&summary=1&offset=' + all.length,
-            undefined,
-            ctrl.signal,
-          )
-          if (!alive || page.version !== target.version) throw Error('이전 요청')
-          all.push(...page.items)
-          if (page.next === null) return all
-          if (page.next !== all.length || !page.items.length) throw Error('잘못된 페이지')
-        } while (true)
-      }
-      try {
-        type Model = { task: string; bundleId: string; specSha256: string }
-        const { policy, ...header } = await get<Omit<Report, 'rows' | 'trainer'> & { policy?: Model }>(
-          '/report',
-        )
-        const prior = generation === target.generation ? cached : undefined
-        const [rows, trainer] = await Promise.all([
-          pages('/rows', prior?.timeline ?? []),
-          pages('/events', prior?.trainer ?? []),
-        ])
-        if (!alive || header.runId !== target.id || requested.generation !== target.generation) return
-        if (!prior) {
-          details.clear()
-          bytes = 0
-        }
-        generation = target.generation
-        version = target.version
-        const advice = policy && {
-          bundleId: policy.bundleId,
-          async ask(key: string, signal: AbortSignal) {
-            const at = target.version
-            const requestId = crypto.randomUUID()
-            const guard = AbortSignal.any([signal, ctrl.signal, AbortSignal.timeout(2000)])
-            const answer = await request<
-              Model & { requestId: string; key: string; version: number; action: number }
-            >(
-              '/advice',
-              {
-                requestId,
-                runId: target.id,
-                attemptId: target.attemptId,
-                version: at,
-                key,
-                bundleId: policy.bundleId,
-              },
-              guard,
-            )
-            const input = details.get(key)?.row.before?.point
-            if (
-              !alive ||
-              guard.aborted ||
-              requested.version !== at ||
-              requested.generation !== target.generation ||
-              answer.key !== key ||
-              answer.version !== at ||
-              answer.requestId !== requestId ||
-              answer.task !== policy.task ||
-              answer.bundleId !== policy.bundleId ||
-              answer.specSha256 !== policy.specSha256 ||
-              !Number.isInteger(answer.action) ||
-              input?.mask[answer.action] !== true
-            )
-              throw Error('현재 결정과 일치하지 않는 추천입니다.')
-            return answer.action
-          },
-        }
-        cached = { ...header, rows: [], timeline: rows, detail, trainer, advice }
-        show(cached)
-      } catch {
-        if (alive && requested.version === target.version)
-          publish({ error: '상세 조회가 끊겼습니다. 기록을 다시 선택하세요.' })
-      } finally {
-        loading = false
-        if (alive && requested.version !== target.version) void fetchLatest()
-      }
-    }
-    update = (runs) => {
-      const current = runs.find((r) => r.id === run.id && r.attemptId === run.attemptId)
-      if (current) {
-        requested = current
-        void fetchLatest()
-      }
-    }
-    const dispose = () => {
-      if (alive) {
-        alive = false
-        ctrl.abort()
-        update = undefined
-        release = undefined
-      }
-    }
-    release = dispose
-    void fetchLatest()
-    return dispose
-  }
   return {
-    select,
+    async worldFrame(run, slot, after, signal) {
+      const manager = instance,
+        stream = epoch
+      const supports = () =>
+        !closed &&
+        state.connected &&
+        manager === instance &&
+        stream === epoch &&
+        state.runs.some(
+          (r) =>
+            r.id === run.id &&
+            r.attemptId === run.attemptId &&
+            r.worldView?.kind === run.worldView?.kind &&
+            r.worldView?.slots.includes(slot),
+        )
+      signal.throwIfAborted()
+      if (!supports() || !Number.isSafeInteger(after) || after < 0)
+        throw Error('관전할 실행과 월드를 다시 선택하세요.')
+      const path =
+        '/runs/' +
+        encodeURIComponent(run.id) +
+        '/frame?attempt=' +
+        encodeURIComponent(run.attemptId) +
+        '&slot=' +
+        encodeURIComponent(slot) +
+        '&after=' +
+        after
+      const reply = await request<FrameReply>(path, undefined, signal)
+      if (
+        !supports() ||
+        reply?.instance !== manager ||
+        reply.runId !== run.id ||
+        reply.attemptId !== run.attemptId ||
+        reply.slot !== slot
+      )
+        throw Error('관전 대상이 변경됐습니다.')
+      const { frame } = reply
+      if (frame === undefined) return
+      const positive = (value: number) => Number.isSafeInteger(value) && value > 0
+      if (
+        frame?.slot !== slot ||
+        !positive(frame.sequence) ||
+        frame.sequence <= after ||
+        !positive(frame.episode) ||
+        !positive(frame.generation) ||
+        !Number.isSafeInteger(frame.decision) ||
+        frame.decision < 0 ||
+        !frame.scene ||
+        typeof frame.scene !== 'object' ||
+        Array.isArray(frame.scene)
+      )
+        throw Error('관전 프레임을 확인할 수 없습니다.')
+      return frame
+    },
+    select(run, show, invalidate) {
+      const current = state.runs.find((r) => r.id === run.id && r.attemptId === run.attemptId)
+      if (closed || !current || current.generation !== run.generation) {
+        invalidate?.()
+        return () => {}
+      }
+      return sources.select(current, show, invalidate)
+    },
     async claim(code) {
+      if (!state.connected) throw Error('실행 관리자를 먼저 연결하세요.')
+      const manager = instance
       await request('/claim', { code: code.trim() })
+      if (!state.connected || instance !== manager) throw Error('관리자 연결이 변경됐습니다.')
       publish({ owner: true })
     },
-    async start() {
-      return (await submit({ op: 'start', expectedRevision: revision, preset: 'spellimals-smoke' }))
-        .runId
+    async start(preset = presets.length === 1 ? presets[0].id : undefined) {
+      if (!preset || !presets.some((p) => p.id === preset)) throw Error('실행할 프리셋을 선택하세요.')
+      return (await submit({ op: 'start', expectedRevision: revision, preset })).runId
     },
     async command(run, op) {
+      const current = state.runs.find((r) => r.id === run.id && r.attemptId === run.attemptId)
+      if (!current?.canControl || current.pending || current.revision !== run.revision)
+        throw Error('실행 대상이 바뀌었습니다. 다시 확인하세요.')
       await submit({ op, runId: run.id, attemptId: run.attemptId, expectedRevision: run.revision })
     },
     close() {
+      if (closed) return
       closed = true
-      window.clearTimeout(timer)
-      release?.()
+      clearTimeout(timer)
+      sources.close()
+      commands.clear()
+      scope.abort()
       unsubscribe?.()
       socket?.close()
       if (bridge) void bridge.run({ kind: 'disconnect' }).catch(() => {})

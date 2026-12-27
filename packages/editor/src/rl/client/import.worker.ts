@@ -1,4 +1,4 @@
-import { analyze } from '../records'
+import { analyze } from '../records/analyze'
 import { paths } from '../records/files'
 
 self.onmessage = async ({
@@ -24,7 +24,8 @@ self.onmessage = async ({
         bytes.set(new Uint8Array(await blob.slice(pos, pos + 65536).arrayBuffer()), pos)
       input.set(name, bytes)
     }
-    if (!input.has('inputs.json')) throw Error('inputs.json이 있는 실행 폴더를 선택하세요.')
+    if (!input.has('inputs.json') && !input.has('training.json'))
+      throw Error('training.json 또는 inputs.json이 있는 실행 폴더를 선택하세요.')
     self.postMessage({
       report: await analyze(input, { sourceRef: data.sourceRef, replay: data.replay }),
     })

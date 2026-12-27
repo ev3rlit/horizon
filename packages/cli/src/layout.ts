@@ -25,10 +25,7 @@ const layout: z.ZodType<Layout> = z.lazy(() =>
     z.strictObject({ ref: name }),
     z.strictObject({
       kind: z.literal('canvas'),
-      children: z
-        .array(z.strictObject({ position, size, content: layout }))
-        .min(1)
-        .max(256),
+      children: z.array(z.strictObject({ position, size, content: layout })).max(256),
     }),
     z.strictObject({
       kind: z.literal('tabs'),
@@ -43,13 +40,38 @@ const layout: z.ZodType<Layout> = z.lazy(() =>
     }),
   ]),
 )
-const composition = { objects: z.array(tool).min(1).max(256), layout }
-export const workspaceSchema = z.strictObject({
-  version: z.literal(1),
-  id: name,
-  documents: z.record(name, text),
-  ...composition,
-})
+// An empty canvas is a sheet in its own right. A missing tile inside another
+// canvas, a split pane or a docked tab cannot be represented with a blank.
+function hasBlank(node: Layout): boolean {
+  if ('ref' in node) return false
+  if (node.kind === 'canvas')
+    return !node.children.length || node.children.some((tile) => hasBlank(tile.content))
+  return node.children.some(hasBlank)
+}
+export function layoutVersion(node: Layout): 1 | 2 {
+  return hasBlank(node) ? 2 : 1
+}
+function sheetLayout(node: Layout) {
+  return ('kind' in node && node.kind === 'canvas' && !node.children.length) || !hasBlank(node)
+}
+function groups(node: Layout): boolean {
+  if ('ref' in node || node.kind === 'canvas') return false
+  return node.kind === 'tabs' ? node.children.every(sheetLayout) : node.children.every(groups)
+}
+
+const composition = { objects: z.array(tool).max(256), layout }
+export const workspaceSchema = z
+  .strictObject({
+    version: z.union([z.literal(1), z.literal(2)]),
+    id: name,
+    documents: z.record(name, text),
+    ...composition,
+  })
+  .refine(
+    ({ version, layout, objects }) =>
+      version === 1 ? objects.length > 0 && !hasBlank(layout) : sheetLayout(layout) || groups(layout),
+    { message: '빈 캔버스는 Workspace v2의 시트 루트에서만 사용할 수 있습니다.', path: ['layout'] },
+  )
 export type Workspace = z.output<typeof workspaceSchema>
 export type Tool = z.output<typeof tool>
 export const side = z.enum(['left', 'right', 'top', 'bottom', 'tab'])
@@ -164,7 +186,7 @@ export function defineWorkspaceEdit(input: unknown): WorkspaceEdit {
 type ChangePlacement = Extract<WorkspaceChange, { kind: 'close' | 'duplicate' | 'place' | 'resize' }>
 function place(root: Layout, action: ChangePlacement): Layout {
   let touched = false
-  function visit(node: Layout): Layout | undefined {
+  function visit(node: Layout, sheets = false): Layout | undefined {
     if ('ref' in node) {
       if (node.ref !== action.id) return node
       if (action.kind === 'duplicate') {
@@ -196,11 +218,11 @@ function place(root: Layout, action: ChangePlacement): Layout {
           if (content) children.push({ ...tile, content })
         }
       }
-      return children.length ? { ...node, children } : undefined
+      return children.length || !node.children.length ? { ...node, children } : undefined
     }
     if (node.kind === 'split') {
-      const a = visit(node.children[0]),
-        b = visit(node.children[1])
+      const a = visit(node.children[0], sheets),
+        b = visit(node.children[1], sheets)
       return a && b ? { ...node, children: [a, b] } : (a ?? b)
     }
     const children: Layout[] = []
@@ -208,17 +230,19 @@ function place(root: Layout, action: ChangePlacement): Layout {
     for (const [i, item] of node.children.entries()) {
       const child = visit(item)
       if (child) children.push(child)
+      else if (sheets) children.push({ kind: 'canvas', children: [] })
       else if (i < node.active) active--
     }
     if (!children.length) return undefined
     if (children.length === 1 && node.children.length > 1) return children[0]
     return { ...node, active: Math.min(active, children.length - 1), children }
   }
-  const next = visit(root)
+  // A blank makes the outer tab groups explicit, even without editor notes.
+  // Only their immediate children are sheets. Nested dock tabs still collapse.
+  const next = visit(root, hasBlank(root))
   if (!touched)
     reject('workspace.canvas', ['layout'], '도구가 캔버스의 직접 자식이어야 합니다.', { id: action.id })
-  if (!next) reject('workspace.empty', ['layout'], '마지막 도구를 닫을 수 없습니다.')
-  return next
+  return next ?? { kind: 'canvas', children: [] }
 }
 
 type Dock = Extract<WorkspaceChange, { kind: 'dock' }>
@@ -284,10 +308,7 @@ export function changeWorkspace(source: unknown, changes: readonly WorkspaceChan
         next.layout = attach(remaining, action.to, action)
       } else if (action.kind === 'activate') next.layout = attach(next.layout, action.id)
       else if (action.kind === 'float') {
-        next.layout =
-          next.objects.length === 1
-            ? { kind: 'canvas', children: [] }
-            : place(next.layout, { kind: 'close', id: action.id })
+        next.layout = place(next.layout, { kind: 'close', id: action.id })
         append(next.layout, action.id, action.position, action.size)
       } else if (action.kind === 'target') {
         if (current.kind !== 'inspector')
@@ -299,6 +320,8 @@ export function changeWorkspace(source: unknown, changes: readonly WorkspaceChan
         if (action.kind === 'close') next.objects = next.objects.filter((item) => item.id !== action.id)
       }
     }
+    // Use the oldest lossless representation for every completed edit.
+    next.version = layoutVersion(next.layout)
     next = defineWorkspace(next)
   }
   return next

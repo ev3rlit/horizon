@@ -1,11 +1,6 @@
-import { focus, type Index, type Panels } from '../../live-world/panels'
-import type { DecisionRow } from '../records'
+import type { TimelineRow } from '../client'
 
-type Target = Pick<DecisionRow, 'key' | 'slot' | 'sessionRef' | 'generation' | 'decision'>
-type Mode = 'browse' | 'follow' | 'pinned'
-export type Selection = Panels & { modes: [Mode, Mode] }
-export const sides = [0, 1] as const
-
+type Target = Pick<TimelineRow, 'key' | 'slot' | 'sessionRef' | 'generation' | 'decision'>
 export function ordered<T extends Target>(rows: readonly T[]) {
   return rows
     .filter((r) => r.decision > 0)
@@ -18,42 +13,35 @@ export function ordered<T extends Target>(rows: readonly T[]) {
     )
 }
 
-export function pair(key: string, live: boolean): Selection {
-  const mode = live ? 'follow' : 'browse'
-  return { views: [key, key], active: 1, modes: [mode, mode] }
-}
-
-export function pin(state: Selection, side: Index): Selection {
-  const modes = [...state.modes] as Selection['modes']
-  modes[side] = modes[side] === 'pinned' ? 'browse' : 'pinned'
-  return { ...state, modes, active: modes[side] === 'pinned' ? (side === 0 ? 1 : 0) : side }
-}
-
-function target(state: Selection, side: Index, key: string, mode: Mode): Selection {
-  const modes = [...state.modes] as Selection['modes']
-  modes[side] = mode
-  return { ...focus(state, key, side), modes }
-}
-
-export function select(state: Selection, key: string, mode: 'browse' | 'follow' = 'browse'): Selection {
-  if (state.modes.every((m) => m === 'pinned')) return state
-  if (state.modes.includes('pinned'))
-    return target(state, state.modes[0] === 'pinned' ? 1 : 0, key, mode)
-  return { ...pair(key, mode === 'follow'), active: state.active }
-}
-
 export function journey<T extends Target>(rows: readonly T[], selected: T) {
   return rows.filter((r) => r.sessionRef === selected.sessionRef && r.slot === selected.slot)
 }
 
-export function latest(state: Selection, side: Index, rows: readonly Target[]) {
-  const now = rows.find((r) => r.key === state.views[side])
-  const last = now && journey(rows, now).at(-1)
-  return last ? target(state, side, last.key, 'follow') : state
+// One cursor per tool. A pinned or explicitly browsed key must never fall
+// through to a different transition when it disappears from the source.
+export function resolveSelection<T extends Target>(
+  rows: readonly T[],
+  key: string | undefined,
+  follow: boolean,
+): T | undefined {
+  const row = key ? rows.find((r) => r.key === key) : rows[0]
+  return follow && row
+    ? rows.findLast((r) => r.sessionRef === row.sessionRef && r.slot === row.slot)
+    : row
 }
 
-export function reconcile(state: Selection, rows: readonly Target[]) {
-  let result = state
-  for (const i of sides) if (state.modes[i] === 'follow') result = latest(result, i, rows)
-  return { ...result, active: state.active }
+// Each line is one episode. Never interpolate reward across a reset, another
+// host or a second session using the same slot label.
+export function rewardSeries(rows: TimelineRow[]) {
+  const series = new Map<string, { sum: number; points: { row: TimelineRow; total: number }[] }>()
+  let extent = 0.01
+  for (const row of rows) {
+    const id = JSON.stringify([row.sessionRef, row.slot, row.generation, row.episode])
+    const group = series.get(id) ?? { sum: 0, points: [] }
+    group.sum += row.event.point.reward
+    extent = Math.max(extent, Math.abs(group.sum))
+    group.points.push({ row, total: group.sum })
+    series.set(id, group)
+  }
+  return { series: [...series.values()], extent }
 }

@@ -12,18 +12,28 @@
       "requires": ["second"]
     },
     {
+      "id": "camera",
+      "kind": "tool.add",
+      "tool": "viewport",
+      "as": "viewport-1",
+      "canvas": "canvas-2",
+      "position": [0, 0],
+      "requires": ["second"]
+    },
+    {
       "id": "terrain",
       "kind": "tool.add",
       "tool": "terrain",
       "as": "surface",
       "canvas": "canvas-2",
-      "requires": ["second"]
+      "requires": ["camera"]
     },
     {
       "id": "place",
       "kind": "workspace.edit",
       "canvas": "canvas-2",
       "changes": [
+        { "kind": "resize", "id": "viewport-1", "size": [960, 640] },
         { "kind": "place", "id": "surface", "position": [984, 0] },
         { "kind": "resize", "id": "surface", "size": [385, 640] }
       ],

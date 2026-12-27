@@ -6,7 +6,7 @@ type Recommendation = NonNullable<SelectionReport['advice']>
 type Reply =
   | { state: 'pending' }
   | { state: 'error'; message: string }
-  | { state: 'proposed'; action: number; valid: () => boolean }
+  | { state: 'proposed'; action: number; until: number; valid: () => boolean }
 
 export function Advice({
   source,
@@ -28,6 +28,16 @@ export function Advice({
       pending.current = null
     }
   }, [source, row])
+  useLayoutEffect(() => {
+    if (reply?.state !== 'proposed') return
+    const timer = window.setTimeout(
+      () => {
+        setReply({ state: 'error', message: '추천이 만료됐습니다. 다시 요청하세요.' })
+      },
+      Math.max(0, reply.until - performance.now()),
+    )
+    return () => window.clearTimeout(timer)
+  }, [reply])
   const expired = () => setReply({ state: 'error', message: '선택이 바뀌었습니다. 다시 요청하세요.' })
   async function ask() {
     if (pending.current || !row.before) return
@@ -67,7 +77,7 @@ export function Advice({
       if (performance.now() >= deadline) return timeout()
       if (!valid()) return expired()
       if (!Number.isSafeInteger(action) || !mask[action]) throw Error('invalid action')
-      setReply({ state: 'proposed', action, valid })
+      setReply({ state: 'proposed', action, until: performance.now() + 2000, valid })
     } catch {
       if (!request.signal.aborted)
         setReply({ state: 'error', message: '추천을 확인할 수 없습니다. 사본을 그대로 유지합니다.' })
@@ -100,7 +110,9 @@ export function Advice({
           {reply.action !== row.event.action && (
             <button
               data-testid="rl-accept-advice"
-              onClick={() => (reply.valid() ? accept(reply.action) : expired())}
+              onClick={() =>
+                performance.now() < reply.until && reply.valid() ? accept(reply.action) : expired()
+              }
             >
               사본에 적용
             </button>
