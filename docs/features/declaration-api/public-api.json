@@ -2337,6 +2337,63 @@
     "schema": ["editSchema", "intentSchema"],
     "analyze": ["evaluateIntent", "solveIntent"]
   },
+  "everlight-engine/simulation": {
+    "type": [
+      "ArenaConfig",
+      "ArenaEvent",
+      "Config",
+      "Controller",
+      "Frame",
+      "Initialization",
+      "Intent",
+      "Joint",
+      "JointAction",
+      "Outcome",
+      "Save",
+      "Seat",
+      "Token",
+      "View"
+    ],
+    "schema": ["ARENA_SPACE", "arenaSpace"],
+    "analyze": ["Simulation.inspect", "Simulation.observe", "ended", "score"],
+    "execute": [
+      "Controller.choose",
+      "Simulation",
+      "Simulation.act",
+      "Simulation.advance",
+      "Simulation.dispose",
+      "Simulation.fork",
+      "Simulation.play",
+      "Simulation.reset",
+      "Simulation.restore",
+      "Simulation.snapshot",
+      "Simulation.step",
+      "Simulation.subscribe",
+      "SimulationError",
+      "decodeAction",
+      "deviceInput",
+      "encodeView",
+      "initialize",
+      "intent",
+      "rule"
+    ]
+  },
+  "everlight-engine/simulation/pool": {
+    "type": ["PoolCommand", "PoolInput", "PoolPolicy", "PoolRow", "SimulationPool"],
+    "host": [
+      "PoolPolicy.select",
+      "SimulationPool.batch",
+      "SimulationPool.close",
+      "SimulationPool.inspect",
+      "SimulationPool.observe",
+      "SimulationPool.release",
+      "SimulationPool.reset",
+      "SimulationPool.rollout",
+      "SimulationPool.step",
+      "SimulationPool.terminate",
+      "simulationPool"
+    ]
+  },
   "everlight-engine/hosting": {
     "type": [
       "CommandConnection",

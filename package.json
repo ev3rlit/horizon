@@ -81,6 +81,10 @@
     "test:trials:browser": "npm run build:core && node tests/trials-browser.mjs",
     "test:testing": "node --import tsx --test tests/testing-*.test.ts",
     "test:streaming": "npm run build:core && node --import tsx --test tests/composition-streaming*.test.ts && node --expose-gc tests/subscription-lifetime.mjs && node --expose-gc tests/streaming-lifetime.mjs",
+    "test:simulation": "node --import tsx --test tests/simulation/*.test.ts tests/simulation/*.test.mjs",
+    "test:simulation:grpc": "node --import tsx examples/training/verify.mjs",
+    "sample:simulation": "node --import tsx examples/training/experiment.mjs",
+    "bench:simulation": "node --import tsx examples/training/benchmark.mjs",
     "test:hosting": "node --import tsx --test tests/world-hosting*.test.ts",
     "test:hosting:lifetime": "node --expose-gc --import tsx tests/world-hosting/lifetime.mjs",
     "test:hosting:consumer": "npm run package:core && node --import tsx tests/world-hosting/installed.mjs",
@@ -264,6 +268,14 @@
     "./intent": {
       "types": "./dist/core/intent/index.d.ts",
       "import": "./dist/core/intent/index.js"
+    },
+    "./simulation": {
+      "types": "./dist/core/simulation/index.d.ts",
+      "import": "./dist/core/simulation/index.js"
+    },
+    "./simulation/pool": {
+      "types": "./dist/core/simulation/pool.d.ts",
+      "import": "./dist/core/simulation/pool.js"
     },
     "./hosting": {
       "types": "./dist/core/hosting/index.d.ts",
