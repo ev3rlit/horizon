@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Everlight · Graphics v1</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./screen.css" />
+  </head>
+  <body>
+    <header>
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M18 1 22 14 35 18 22 22 18 35 14 22 1 18 14 14Z" />
+        <circle cx="27" cy="7" r="2" /></svg
+      ><strong>Everlight</strong><span>Graphics v1</span>
+      <button id="list">장면 목록</button>
+      <div class="tools">
+        <select aria-label="그래픽 API" id="api">
+          <option value="webgpu">WebGPU</option>
+          <option value="webgl2">WebGL 2</option>
+        </select>
+        <select id="size" aria-label="출력 해상도">
+          <option>540p</option>
+          <option>720p</option>
+          <option>1080p</option>
+          <option>360p</option>
+        </select>
+      </div>
+    </header>
+    <div class="grid">
+      <aside><nav id="catalogue" aria-label="데모 선택"></nav></aside>
+      <main>
+        <div class="headline">
+          <div>
+            <div class="kicker" id="section"></div>
+            <h1></h1>
+          </div>
+          <div class="steps">
+            <button id="prev" title="이전 장면" aria-label="이전 장면">←</button
+            ><button id="next" title="다음 장면" aria-label="다음 장면">→</button>
+          </div>
+        </div>
+        <section id="stage">
+          <div id="screen"></div>
+          <div id="route"></div>
+          <div id="busy" role="status">장면 준비 중</div>
+        </section>
+        <div class="toolbar">
+          <button id="pause" title="Space">일시정지</button><button id="reset" title="R">처음으로</button
+          ><span id="perf"></span
+          ><select aria-label="출력 패스" id="pass"></select
+          ><button id="detail" hidden></button><button id="full">전체 화면</button>
+        </div>
+        <h2 id="goal"></h2>
+        <div id="controls"></div>
+        <div id="hint"></div>
+        <dl id="metrics"></dl>
+        <div id="note" role="status"></div>
+        <details>
+          <summary>실행 기록</summary>
+          <div class="record">
+            <button id="save">JSON 저장</button><button id="replay">입력 재생</button
+            ><button id="snap">화면 저장</button><span id="recorded"></span>
+          </div>
+          <pre id="info"></pre>
+        </details>
+      </main>
+    </div>
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>
