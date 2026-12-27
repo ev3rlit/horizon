@@ -2,6 +2,8 @@
 
 2026-12-27 · 03 Ultra에서 P0~P5를 통합했다. [설계 제안서](multi-world-reinforcement-learning.md)와 [H6 세션 계약](../world-hosting/training.ko.md)을 따른다. 여기서 검증한 환경은 두 자리 2D 아레나와 Node.js 워커다.
 
+후속 실험과 채택 결과는 [04 Persistent 측정 기록](simulation-04.ko.md)에서 확인한다.
+
 ## 첫 경기 재현하기
 
 저장소 루트에서 Node.js 24와 루트 의존성을 사용한다. 아래 첫 두 명령은 외부 학습기 없이 실행된다. 결과 파일을 만든 뒤 같은 필터로 CLI와 로컬 에디터에서 첫 차이를 조회할 수 있다.
