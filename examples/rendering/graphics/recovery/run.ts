@@ -172,6 +172,7 @@ async function floorTiming(api: Api) {
 
 const skySources: Readonly<Record<string, string>> = {
   sky: '3b3c003c295f4ba39deb0111e583acae745038a1',
+  skyGeometry: '2463bb6bd0882f821dd6c36990ac880c33de6792',
 }
 async function stationary(api: Api) {
   const input = digest(readFileSync('examples/rendering/graphics/recovery/sky.ts'))

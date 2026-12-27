@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { inspectSky, isolated } from './sky-check.mjs'
+import { inspectSky, isolated, judgeSky } from './sky-check.mjs'
 
 test('a sky outlier must differ from all four neighbours on the same side of the threshold', () => {
   const bytes = Buffer.alloc(320 * 180 * 3, 40)
@@ -30,3 +30,14 @@ for (const api of ['webgpu', 'webgl2'])
       [1, 447],
     )
   })
+
+test('the sky fix must preserve every opaque pixel as well as both quality thresholds', () => {
+  const before = { count: 400, peak: { gap: 32 }, errors: { p95: 7 } }
+  const after = { count: 100, peak: { gap: 24 }, errors: { p95: 7 } }
+  const rgb = { opaque: 10000, changedOpaque: 0, p99: 1, mean: 0.25 }
+  assert(judgeSky(before, after, rgb).pass)
+  for (const change of [{ changedOpaque: 1 }, { p99: 2 }, { mean: 0.251 }, { opaque: 0 }])
+    assert(!judgeSky(before, after, { ...rgb, ...change }).pass)
+  for (const change of [{ count: 101 }, { peak: { gap: 24.1 } }, { errors: { p95: 7.1 } }])
+    assert(!judgeSky(before, { ...after, ...change }, rgb).pass)
+})

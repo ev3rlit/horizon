@@ -16,6 +16,7 @@ const read = (file) => JSON.parse(gunzipSync(readFileSync(root + file + '.json.g
 const drivers = { webgpu: 'review', webgl2: 'staged' }
 const builds = {
   sky: '3b3c003c295f4ba39deb0111e583acae745038a1',
+  skyGeometry: '2463bb6bd0882f821dd6c36990ac880c33de6792',
 }
 const raw = (api, stage) =>
   JSON.parse(
@@ -222,11 +223,81 @@ export function movingSky(api) {
     ]),
   )
 }
+export function judgeSky(before, after, rgb) {
+  const peaks = after.count <= before.count * 0.25 && after.peak.gap <= before.peak.gap * 0.75
+  const light = after.errors.p95 <= before.errors.p95
+  const image = rgb.mean <= 0.25 && rgb.p99 <= 1 && rgb.changedOpaque === 0 && rgb.opaque > 0
+  return { peaks, light, image, pass: peaks && light && image }
+}
+
+function difference(original, changed) {
+  assert.notEqual(changed.id, original.id)
+  assert.notEqual(changed.build.script, original.build.script)
+  const counts = new Array(256).fill(0)
+  let sum = 0,
+    opaque = 0,
+    changedOpaque = 0
+  for (const [i, r] of original.data.rows.entries()) {
+    const other = changed.data.rows[i]
+    for (const id of ['seq', 'inner', 'output', 'cycles', 'reads', 'ran'])
+      assert.deepEqual(other[id], r[id])
+    const a = frame(r),
+      b = frame(other)
+    for (const id of planes.slice(0, 4)) {
+      assert.equal(a.p[id].hash, b.p[id].hash, id)
+      assert.deepEqual(a.p[id].data, b.p[id].data, id)
+    }
+    const depth = a.p['scene.depth'].data
+    const [w, h] = r.inner,
+      jx = grid(i, 2),
+      jy = grid(i, 3)
+    for (let y = 0; y < 180; y++)
+      for (let x = 0; x < 320; x++) {
+        const u = Math.min(w - 1, Math.max(0, Math.floor(((x + 0.5) * w) / 320 + jx)))
+        const v = Math.min(h - 1, Math.max(0, Math.floor(((y + 0.5) * h) / 180 + jy)))
+        const surface = depth[v * w + u] > 0
+        let differs = false
+        for (let k = (y * 320 + x) * 3, c = 0; c < 3; c++) {
+          const d = Math.abs(a.screen[k + c] - b.screen[k + c])
+          counts[d]++
+          sum += d
+          if (d) differs = true
+        }
+        if (surface) {
+          opaque++
+          if (differs) changedOpaque++
+        }
+      }
+  }
+  const n = 54 * 320 * 180 * 3
+  assert.equal(
+    counts.reduce((a, b) => a + b),
+    n,
+  )
+  let total = 0
+  const p99 = counts.findIndex((x) => (total += x) >= Math.ceil(n * 0.99))
+  return {
+    n,
+    opaque,
+    changedOpaque,
+    p99,
+    mean: sum / n,
+    changed: n - counts[0],
+    overOne: n - counts[0] - counts[1],
+    max: counts.findLastIndex((x) => x > 0),
+  }
+}
 export function inspectSky(api, stage, local = false, archive = false) {
   assert(Object.hasOwn(builds, stage))
   const s = archive ? raw(api, stage) : openSky(api, stage, local)
   const result = examineSky(s, api, stage)
   if (stage === 'sky') result.integrated = movingSky(api)
+  else {
+    const control = openSky(api, 'sky', local)
+    const baseline = examineSky(control, api, 'sky')
+    result.rgb = difference(control, s)
+    result.verdict = judgeSky(baseline, result, result.rgb)
+  }
   if (archive)
     writeFileSync(root + stage + '-' + api + '.json.gz', gzipSync(JSON.stringify(s)), { flag: 'wx' })
   return result
