@@ -42,7 +42,7 @@ function inputs(raw) {
   )
 }
 
-async function connect({ policy, spec, bundle }) {
+export async function connectPolicy({ policy, spec, bundle }) {
   if (!policy && !spec && !bundle) return
   if (!policy || !spec || !bundle) throw Error('Provide --policy, --spec and --bundle together')
   loopback(policy)
@@ -70,7 +70,7 @@ export async function servePlay(options = {}) {
     if (spectator !== 'http://' + url.host + '/learning/snapshot') throw Error('Invalid spectator URL')
   }
   const game = await readFile(html)
-  const policy = await connect(options)
+  const policy = await connectPolicy(options)
   const server = createServer(async (req, res) => {
     const deadline = Date.now() + 2000
     res.setHeader('Cache-Control', 'no-store')

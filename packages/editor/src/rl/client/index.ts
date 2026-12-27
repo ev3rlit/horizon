@@ -7,6 +7,7 @@ export type TimelineRow = Omit<DecisionRow, 'before' | 'event'> & {
 }
 export type SelectionReport = Report & {
   timeline?: TimelineRow[]
+  advice?: { bundleId: string; ask: (key: string, signal: AbortSignal) => Promise<number> }
   detail?: (key: string, signal: AbortSignal) => Promise<DecisionRow>
 }
 export type Run = {
@@ -246,7 +247,10 @@ export function connect(onChange: (s: State) => void): Connection {
         } while (true)
       }
       try {
-        const header = await get<Omit<Report, 'rows' | 'trainer'>>('/report')
+        type Model = { task: string; bundleId: string; specSha256: string }
+        const { policy, ...header } = await get<Omit<Report, 'rows' | 'trainer'> & { policy?: Model }>(
+          '/report',
+        )
         const prior = generation === target.generation ? cached : undefined
         const [rows, trainer] = await Promise.all([
           pages('/rows', prior?.timeline ?? []),
@@ -259,7 +263,46 @@ export function connect(onChange: (s: State) => void): Connection {
         }
         generation = target.generation
         version = target.version
-        cached = { ...header, rows: [], timeline: rows, detail, trainer }
+        const advice = policy && {
+          bundleId: policy.bundleId,
+          async ask(key: string, signal: AbortSignal) {
+            const at = target.version
+            const requestId = crypto.randomUUID()
+            const guard = AbortSignal.any([signal, ctrl.signal, AbortSignal.timeout(2000)])
+            const answer = await request<
+              Model & { requestId: string; key: string; version: number; action: number }
+            >(
+              '/advice',
+              {
+                requestId,
+                runId: target.id,
+                attemptId: target.attemptId,
+                version: at,
+                key,
+                bundleId: policy.bundleId,
+              },
+              guard,
+            )
+            const input = details.get(key)?.row.before?.point
+            if (
+              !alive ||
+              guard.aborted ||
+              requested.version !== at ||
+              requested.generation !== target.generation ||
+              answer.key !== key ||
+              answer.version !== at ||
+              answer.requestId !== requestId ||
+              answer.task !== policy.task ||
+              answer.bundleId !== policy.bundleId ||
+              answer.specSha256 !== policy.specSha256 ||
+              !Number.isInteger(answer.action) ||
+              input?.mask[answer.action] !== true
+            )
+              throw Error('현재 결정과 일치하지 않는 추천입니다.')
+            return answer.action
+          },
+        }
+        cached = { ...header, rows: [], timeline: rows, detail, trainer, advice }
         show(cached)
       } catch {
         if (alive && requested.version === target.version)

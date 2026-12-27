@@ -54,7 +54,7 @@ function bridge(select, notify, port = process.env.EVERLIGHT_RL_PORT) {
     if (
       cmd.kind !== 'request' ||
       typeof cmd.path !== 'string' ||
-      !/^\/(?:session|claim|commands(?:\/[a-z0-9-]+)?|runs(?:\/[a-z0-9-]+(?:\/(?:report|rows|detail|events))?)?)(?:\?[a-zA-Z0-9=&_.%-]+)?$/.test(
+      !/^\/(?:session|claim|advice|commands(?:\/[a-z0-9-]+)?|runs(?:\/[a-z0-9-]+(?:\/(?:report|rows|detail|events))?)?)(?:\?[a-zA-Z0-9=&_.%-]+)?$/.test(
         cmd.path,
       ) ||
       cmd.path.length > 2048

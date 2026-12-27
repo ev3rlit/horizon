@@ -15,6 +15,7 @@
     "rl": "node --import tsx scripts/rl/server.mjs",
     "test:rl": "node --import tsx --test tests/rl/*.test.ts tests/rl/*.test.mjs",
     "test:rl:workspace": "node tests/rl/workspace.mjs",
+    "test:rl:advice": "node --import tsx tests/rl/advice.mjs",
     "test:rl:attach": "node --import tsx tests/rl/attach.mjs",
     "test:rl:managed": "node --import tsx tests/rl/managed.mjs",
     "test:rl:reopen": "node --import tsx tests/rl/reopen.mjs",

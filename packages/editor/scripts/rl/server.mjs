@@ -58,7 +58,8 @@ async function input(req) {
     fail(400, 'json')
   }
 }
-export async function serve({ base, attach = [], port = 0, timingOnly = false }) {
+export async function serve({ base, attach = [], port = 0, timingOnly = false, policy }) {
+  const advisor = policy && (await (await import('./advice.mjs')).registerAdvisor(policy))
   let address,
     origin,
     code = secret(),
@@ -140,6 +141,10 @@ export async function serve({ base, attach = [], port = 0, timingOnly = false })
     if (req.method === 'POST') {
       if (req.headers.origin !== origin || req.headers['x-rl-csrf'] !== s.csrf) fail(403, 'csrf')
       const body = await input(req)
+      if (path === '/rl/v1/advice') {
+        if (!advisor) fail(404, 'disabled')
+        return send(await advisor.ask(runs.runs, body, res))
+      }
       if (path === '/rl/v1/claim') {
         if (!code || body?.code !== code) fail(403, 'code')
         code = undefined
@@ -167,7 +172,8 @@ export async function serve({ base, attach = [], port = 0, timingOnly = false })
     readers++
     res.once('close', () => readers--)
     const { rows, trainer, ...info } = report
-    if (action === 'report') return send({ ...info, version, generation: run.generation })
+    if (action === 'report')
+      return send({ ...info, version, generation: run.generation, policy: advisor?.describe(report) })
     if (action === 'detail') {
       const row = rows.find((r) => r.key === q.get('key'))
       if (!row) fail(404, 'key')
@@ -300,6 +306,7 @@ export async function serve({ base, attach = [], port = 0, timingOnly = false })
     stats,
     async close() {
       if (runs.busy) throw Error('실행이 끝난 뒤 관리자를 종료하세요.')
+      advisor?.close()
       clearInterval(timer)
       for (const c of ws.clients) c.terminate()
       ws.close()
@@ -312,7 +319,16 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const base = resolve(
     fileURLToPath(new URL('../../../../artifacts/rl-editor-03/local/', import.meta.url)),
   )
-  const service = await serve({ base, attach: process.argv.slice(2).map((p) => resolve(p)) })
+  const {
+    EVERLIGHT_RL_POLICY: policy,
+    EVERLIGHT_RL_BUNDLE: bundle,
+    EVERLIGHT_RL_SPEC: spec,
+  } = process.env
+  const service = await serve({
+    base,
+    attach: process.argv.slice(2).map((p) => resolve(p)),
+    policy: policy || bundle || spec ? { policy, bundle, spec } : undefined,
+  })
   console.log('Everlight RL', service.origin + '/?sample=rl')
   console.log('소유자 일회용 연결 코드', service.code)
   console.log(
