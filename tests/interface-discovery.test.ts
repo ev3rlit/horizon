@@ -60,14 +60,18 @@ for (const [stage, file, length] of [
         const tools = players[subject as keyof typeof players]
         if (name === 'tools/list') {
           assert.deepEqual(args, {})
-          // Both archived lists predate the motion registry addition. Pin that one
-          // insertion and still compare every tool, permission and schema in order.
+          // Both archived lists predate the motion and model source registries. Pin both
+          // insertions and still compare every tool, permission and schema in order.
           assert.equal(result[0].name, 'everlight.get_schema')
           const ids: string[] = result[0].inputSchema.properties.id.enum
           const rig = ids.indexOf('rig')
           assert.ok(rig >= 0)
           assert.equal(ids[rig + 1], 'ui')
           ids.splice(rig + 1, 0, 'animationSource')
+          const model = ids.indexOf('model')
+          assert.ok(model >= 0)
+          assert.equal(ids[model + 1], 'scene')
+          ids.splice(model + 1, 0, 'modelSource')
           assert.deepEqual(await tools.describe(), result)
           listed.push(subject)
           assertUnchanged()
