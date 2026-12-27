@@ -9,6 +9,8 @@ import { digest, folder, load } from '../freeze'
 import { driver, diagnostic } from '../profile'
 import { modes, lengthOf, type TestMode } from './motion'
 import type { Api } from '../route'
+import { airCount, airModes, type AirMode } from './air'
+import { surveyCount, scenes, type Survey } from './survey'
 
 const [api, stage, only] = process.argv.slice(2).filter((v) => !v.startsWith('--'))
 if (
@@ -17,7 +19,12 @@ if (
   diagnostic
 )
   throw Error('Use webgpu --review or webgl2 --staged after qualification')
-const validation = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+// The motion input precedes the separate slope and atmosphere probes. Keep its
+// page and renderer stable even if a later test adds a new entry point.
+const validation =
+  stage === 'motion'
+    ? '68213f5148910a2688238c43b66fee4f23484d88'
+    : execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const { input: route } = load(180)
 const folderOf = (api: Api) => join(driver.path, 'validation', api)
 const control = JSON.parse(readFileSync(join(driver.path, 'gates', api, 'field.json'), 'utf8'))
@@ -70,9 +77,47 @@ async function plates(api: Api, mode: TestMode) {
   console.log(api, mode, result.data.rows.length, result.id)
 }
 
+async function sample(api: Api, mode: Survey | AirMode) {
+  const air = mode === 'airFull' || mode === 'airPrefix'
+  const count = air ? airCount : surveyCount(mode)
+  const input = digest(
+    readFileSync('examples/rendering/graphics/recovery/' + (air ? 'air' : 'survey') + '.ts'),
+  )
+  const path = join(folderOf(api), mode + '.json')
+  if (existsSync(path)) {
+    const old = JSON.parse(readFileSync(path, 'utf8'))
+    verify(old, input)
+    if (old.data.mode !== mode || old.data.rows.length !== count) throw Error('Incomplete prior probe')
+    return
+  }
+  const height = air ? 90 : 180
+  const result = await session({ api, height, input, path, validation }, async (call, record) => {
+    if (air) await call('startAir', mode, limits.scene)
+    else await call('startSurvey', mode, limits.scene)
+    const rows = []
+    for (let i = 0; i < count; i++) {
+      const { captures, ...values } = await call('sampleProbe', i)
+      if (values.seq !== i) throw Error('Unexpected probe sequence')
+      const row = { ...values, captures: compact(captures) }
+      rows.push(row)
+      record(row)
+    }
+    const released = await call('endProbe')
+    return { mode, rows, released }
+  })
+  verify(result, input)
+  console.log(api, mode, count, result.id)
+}
+
 try {
   await exclusive(async () => {
     if (!ready(api, route)) throw Error('Missing hardware qualification')
+    if (stage === 'survey' || stage === 'air') {
+      const list = stage === 'survey' ? scenes : airModes
+      if (only && !list.some((mode) => mode === only)) throw Error('Invalid probe mode')
+      for (const mode of list) if (!only || only === mode) await sample(api, mode)
+      return
+    }
     if (stage !== 'motion') throw Error('Unknown validation stage')
     if (only && !modes.some((mode) => mode === only)) throw Error('Invalid mode')
     for (const mode of modes) if (!only || mode === only) await plates(api, mode)
