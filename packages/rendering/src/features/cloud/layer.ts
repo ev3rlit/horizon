@@ -1,4 +1,5 @@
 import {
+  cycle,
   debugView,
   extent,
   f32,
@@ -9,6 +10,7 @@ import {
   sampler,
   slot,
   texture,
+  update,
   vec2f,
   wgsl,
   write,
@@ -94,6 +96,15 @@ export const cloudLayer = defineFeature({
       unit: 'm',
     }),
     noise: parameter.choice(128, [64, 128], 'Width of the noise of the shapes.', { unit: 'texel' }),
+    weatherHz: parameter.number(
+      0,
+      'Weather map refresh rate. Zero samples every frame. Wind still advects density on every draw.',
+      {
+        minimum: 0,
+        maximum: 120,
+        unit: 'Hz',
+      },
+    ),
     cacheWeatherGradients: parameter.boolean(
       false,
       'Keep the gradient lattice of the four built-in weather slices in a 10.5 MiB texture.',
@@ -252,6 +263,11 @@ export const cloudLayer = defineFeature({
       `,
     }),
     // ------------------------------------------------------------------ the weather as a map
+    // Only the coarse weather field is shared between ticks. Cloud rays, shape drift,
+    // camera history and depth integration remain on the display clock.
+    ...(options.weatherHz
+      ? [cycle('cloud.weather', { update: update.frequency(options.weatherHz) })]
+      : []),
     texture('cloud.map', {
       description: 'The weather over the land. A place always has the same texel.',
       format: 'rgba16float',
@@ -259,6 +275,7 @@ export const cloudLayer = defineFeature({
       meaning: 'r coverage, g kind, ba how far the noise of the shapes is moved, in repeats of it',
     }),
     pass.image('cloud.map', {
+      ...(options.weatherHz ? { cycle: 'cloud.weather' } : {}),
       description: 'Asks the weather once per texel, so that it may cost something.',
       writes: [write('cloud.map', { as: 'weather' })],
       uniforms: { map_size: f32(options.map, 'm') },
