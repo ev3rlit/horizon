@@ -1,22 +1,22 @@
 # Spellimals 강화학습 예제 개발 프롬프트
 
-[제안서](proposal.ko.md) · [P0~P5 개발 계획과 인수 시험 18개](development.ko.md#phases) · [공통 지침](#common) · [01 분석](#analysis) · [02 설계](#design) · [04 개선](#measure) · [05 검증](#verify) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
+[제안서](proposal.ko.md) · [02 통합 설계](contract.ko.md) · [P0~P5 개발 계획과 인수 시험 18개](development.ko.md#phases) · [공통 지침](#common) · [01 분석](#analysis) · [02 설계](#design) · [04 개선](#measure) · [05 검증](#verify) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)
 
 <a id="implementation"></a>
 
 ## 03 Ultra 통합 구현
 
-**전체 설계가 준비되면 이 블록 하나로 구현하거나 재개한다.** [01 실측과 설계 질문](analysis.ko.md#design) 및 [진행 기록](progress.ko.md)을 먼저 확인한다. 현재 다음 작업은 [02 Max 통합 설계](#design)다. 아래 P 번호는 Spellimals 예제 안에서만 쓴다.
+**다음 작업은 03 Ultra 통합 구현이다.** [통합 설계](contract.ko.md), [인수 시험 18개](contract.ko.md#acceptance)와 [진행 기록](progress.ko.md)을 기준으로 아래 블록 하나를 쓴다. [01에서 대조한 원본](analysis.ko.md)은 판본과 입력이 달라진 곳만 다시 조사한다. P 번호는 Spellimals 예제에 한정한다.
 
 ```text
-main에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 지침과 development.ko.md에 따라 Spellimals 강화학습 예제 P0~P5 전체를 03 Ultra로 구현해 주세요.
-통합 설계와 기존 기록을 현재 코드·시험에 대조하세요. 처음 미완료인 시험부터 시작하고 페이즈마다 구현과 검증이 끝나는 대로 같은 요청에서 다음 페이즈를 이어 가세요.
+main에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 지침과 contract.ko.md, development.ko.md에 따라 Spellimals 강화학습 예제 P0~P5 전체를 03 Ultra로 구현해 주세요.
+첫 실행은 P0-A부터, 재개할 때는 progress.ko.md에서 아직 통과하지 않은 첫 시험부터 시작하세요. 페이즈마다 정상·거부·복구를 검증한 뒤 같은 요청에서 다음 페이즈로 이어 가세요.
 
-P0. 원본 게임으로 47341의 두 선택과 102의 마지막 합류를 고정하세요. 첫 손패 42칸, 대상, 여러 장 채움과 거부 후 상태 보존을 시험하세요.
-P1. 공개 패키지와 기본 타입 검사를 함께 확인하세요. 첫 전투가 끝난 시점에서 한 자리의 TrainingLease를 여세요. 네 선택을 다음 전투의 점수에 연결하고 5라운드를 별도로 검증하세요. 최초 연결에 걸린 시간과 공개 기능의 한계를 남기세요.
-P2. 네 슬롯을 실제 워커 두 개와 Python gRPC로 연결하세요. 직렬 대조, 행 순서 변경, 응답 유실과 재전송, 세대 교체, 격리와 반납을 검증하세요.
-P3. CPU MaskablePPO로 16여정 64전이를 학습하세요. 금지 행동 대체 0건과 실제 가중치 변화를 확인하고 새 프로세스에서 동결 모델과 정규화 통계를 다시 읽어 행동을 대조하세요.
-P4. 기존 데모의 보상 화면에서 추천을 조회하고, 대상을 바꿔 직접 확정하고, 처음 달라진 지점에서 한 선택만 바꿔 두 결과를 설명할 수 있게 하세요. 느린 화면·취소·연결 유실·늦은 응답을 실제 브라우저에서 시험하세요.
+P0. P5의 기록 형식을 처음부터 사용하세요. 원본 게임으로 47341의 두 선택과 102의 마지막 합류를 고정하세요. 첫 손패 42칸, 대상, 여러 장 채움과 거부 후 상태 보존을 시험하세요.
+P1. 최초 이식 비용을 기록하고 예제의 공개 패키지 해석과 기본 타입 검사를 바로잡으세요. 첫 전투 뒤 아침 한 자리의 직렬 TrainingLease를 여세요. 관측 1,694개와 행동 42개의 space.json을 contract.check.mjs로 대조하세요. 네 선택을 다음 전투의 점수에 연결하고 5라운드를 별도로 검증하세요.
+P2. 예제에서 trainingSessions와 roomWorkers를 조합해 네 슬롯을 실제 워커 두 개와 Python gRPC로 연결하세요. 직렬 대조, 행 순서 변경, 응답 유실과 재전송, 세대 교체, 일부 행 실패 시 정상 행 보존과 미확정 행 격리, 복구와 반납을 검증하세요.
+P3. CPU MaskablePPO에 모델 시드 71과 여정 101000~101015를 배정해 16여정 64전이를 학습하세요. 마지막 복원 4행은 별도로 기록하세요. 금지 행동 대체 0건과 실제 가중치 변화를 확인하고 새 프로세스에서 동결 모델과 정규화 통계를 다시 읽어 행동을 대조하세요.
+P4. 기존 보상 화면에서 읽기 전용 gRPC로 추천을 조회하고 적용할 때만 한 번 진행하세요. 최초 차이에서 한 선택만 바꿔 두 결과를 설명하게 하세요. 같은 라운드의 카드·대상 변경 뒤 늦은 응답, 2초 기한, 취소·단절·중복 클릭과 느린 관전을 실제 브라우저에서 시험하세요.
 P5. 새 사본용 안내, 독립 재생·재채점·승수 검산기, 참여자 과제와 기록지를 제공하세요. 점검용 시드로 예행하고 최종 평가 시드는 열지 마세요.
 
 직렬 기준을 고정한 뒤 워커·전송과 화면·기록 작업을 나눠 진행하고 한 경로로 합치세요. 막힌 항목과 독립된 작업은 계속하세요. 기존 게임과 아레나의 회귀 시험을 실행하세요.
@@ -31,7 +31,7 @@ P0-A~P5-C의 명령·입력·기대값·실제값·근거와 미실행 사유를
 2. [엔진 사용법 찾기](../../../rules/engine-usage/README.md)와 [Everlight 스킬](../../../skills/everlight/SKILL.md)에 따라 공개 기능과 사례를 먼저 조회한다. 목록에 없으면 색인 출처와 실제 패키지의 내보내기·원본·시험을 대조한다. 분석에 열어 본 내부 코드와 예제 실행에 필요한 직접 참조를 구분한다.
 3. [연속 전투 데모](../../../examples/spellimals/demo.ts)의 아침 무리가 고르는 첫 카드와 대상만 바꾼다. 전투, 카드, 성장과 저녁의 자동 선택은 원본을 사용한다. 게임 규칙은 예제에 둔다. 관측·행동·점수·종료의 입력과 출력을 분리하고, 기존 연산으로 표현되지 않는 최소 사례가 있을 때만 공통 확장을 검토한다.
 4. [대조 경기](development.ko.md#reference)와 [시험별 기록](development.ko.md#evidence)을 쓴다. 게임 시드와 모델 초기화 시드, 1라운드 준비와 네 전이, 관전과 실행, 추천과 적용, 사람의 수정과 모델 단독 결과를 구분한다. 평가 시드로 개발하거나 자동화 결과를 참여자 성공으로 세지 않는다.
-5. 각 모드는 피처 전체에 한 번 적용한다. 첫 작업에서 이 폴더에 `progress.ko.md`를 만들고 모드·범위·판본·시험 ID·근거·통과·실패·미실행·남은 한도를 갱신한다. 선행 결과는 판본과 입력을 확인해 재사용한다. 실패는 최초 차이부터 고치고 영향을 받은 시험을 다시 실행한다. 필수 증거가 없으면 해당 범위를 미완료로 표시하고 재개할 시험과 필요한 입력을 남긴다.
+5. 각 모드는 피처 전체에 한 번 적용한다. [진행 기록](progress.ko.md)에 모드·범위·판본·시험 ID·근거·통과·실패·미실행·남은 한도를 갱신한다. 선행 결과는 판본과 입력을 확인해 재사용한다. 실패는 최초 차이부터 고치고 영향을 받은 시험을 다시 실행한다. 필수 증거가 없으면 해당 범위를 미완료로 표시하고 재개할 시험과 필요한 입력을 남긴다.
 
 <a id="analysis"></a>
 
@@ -70,7 +70,7 @@ spellimals-draft-v1의 필드 순서·단위·정규화·빈 칸, 아침 한 자
 
 ## 04 Persistent 측정과 개선
 
-**시작 조건** · 03 통합본, [고정 입력과 측정법](development.ko.md#measure), 실제 검증된 체크포인트와 비교할 환경이 있다. 04A와 04B는 아래 한 요청 안에서 수행한다.
+**시작 조건** · 03 통합본과 검증한 연결 시험용 모델, [고정 입력](development.ko.md#measure)과 [같은 환경에서 비교할 조건](contract.ko.md#measure)이 준비돼 있다. 04A와 04B는 아래 한 요청 안에서 수행한다.
 
 ```text
 main에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 지침에 따라 통합본 전체의 04 Persistent 측정과 개선을 진행해 주세요.
@@ -86,7 +86,7 @@ main에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 �
 
 ## 05 Ultra 최종 교차 검증
 
-**검증 기준** · [모델 평가](development.ko.md#policy)와 [개발자·플레이어 과제](development.ko.md#usability)를 서로 독립적으로 판정한다.
+**검증 기준** · [동결 평가 절차](contract.ko.md#evaluation)에 따라 [모델 평가](development.ko.md#policy)와 [개발자·플레이어 과제](development.ko.md#usability)를 서로 독립적으로 판정한다.
 
 ```text
 main에서 docs/features/reinforcement-learning-example/prompt.ko.md의 공통 지침에 따라 Spellimals 강화학습 예제 전체의 05 Ultra 최종 교차 검증을 진행해 주세요.

@@ -2,7 +2,9 @@
 
 [01 분석](analysis.ko.md) · [개발 계획과 인수 시험](development.ko.md#phases) · [모드별 프롬프트](prompt.ko.md) · [평가 제안서](proposal.ko.md)
 
-## 2026-12-27 · 02 Max 통합 설계
+**다음 작업은 [03 Ultra 통합 구현](prompt.ko.md#implementation)이다.** [인수 시험](contract.ko.md#acceptance) P0-A에서 시드 47341의 두 경기를 고정하고, P1의 직렬 실행을 기준으로 P5-C까지 한 번에 이어 간다. 01에서 확인한 [기본 타입 검사 오류 3건](analysis.ko.md#discovery)은 03에서 예제 설정을 바꾼 뒤 다시 확인한다.
+
+## 2026-12-27 · 02 Max 통합 설계 완료
 
 [통합 설계](contract.ko.md)에서 P0~P5 전체를 다룬다. 시작점은 `main`의 `0e21e824`, 작업 위치는 `/Users/danghamo/Documents/gituhb/horizon`이다. 시작 시 예제 문서·게임·학습 예제·호스팅·시뮬레이션 소스의 변경과 스테이징은 없었다. 공유 문서·규칙, 다른 피처와 Passage 작업은 제외한다.
 
@@ -11,6 +13,13 @@
 - [네 방의 배정과 소유권](contract.ko.md#workers) 설계 검산 통과. 기존 상점 모듈 두 스레드 중 하나를 종료하자 그 워커의 두 주소만 무효가 됐다. [복구 기준](contract.ko.md#recovery)을 확정했다.
 - [훈련과 재투입](contract.ko.md#training) 및 [추천과 직접 적용](contract.ko.md#play)의 경계를 정했다. 슬롯별 시드 목록과 최초 준비 상태의 독립 복사를 대조했다. 실제 PPO와 추천 서비스는 03에서 구현한다.
 - [독립 재생과 재채점](contract.ko.md#evidence), [인수 시험 18개의 정상·거부·복구 기대값](contract.ko.md#acceptance), [04의 측정과 중단 조건](contract.ko.md#measure), [05의 동결 평가와 역할별 과제](contract.ko.md#evaluation)를 정했다. 04에는 03에서 검증한 연결 시험용 모델이 필요하다. 본 훈련 3회와 실제 참여자 시험은 05에 배정했다.
+
+| 구분 | 근거 또는 남은 범위 |
+| --- | --- |
+| 설계 판본 | 선택·관측·직렬 실행 `71dc41eb`, 워커·실패 복구 `e744e851`, 학습·추천 `bbb1176c`, 재생·인수 시험·평가 `3d3ef35f` |
+| 설계 검산 통과 | `node --import tsx docs/features/reinforcement-learning-example/contract.check.mjs`로 원본 손패, 최초 상태 복사, 관측 1,694개와 행동 42개, 배정표를 대조했다. 협상 요청·응답과 합성 4행 응답은 각각 41,151·41,238·54,752바이트로 65,536바이트 이내였다. |
+| 03 미실행 | 인수 시험 0/18. 실제 Spellimals 워커와 Python 학습, 브라우저 추천, 새 사본 실행은 구현 후 검증한다. |
+| 04·05 미실행 | 04 개선 후보 0/2 사용. 성능 미측정. 05의 본 훈련과 최종 평가 448여정, 두 역할의 참여자 시험은 미실행이며 평가 시드는 열지 않았다. |
 
 ## 2026-12-27 · 01 Ultra 전체 시스템 분석 완료
 
