@@ -49,6 +49,7 @@ export type Config = {
   input: string
   version?: string
   validation?: string
+  timerPage?: string
 }
 export async function session<T>(
   config: Config,
@@ -60,7 +61,7 @@ export async function session<T>(
   mkdirSync(dir, { recursive: true })
   if (existsSync(stop)) throw Error('Previous hardware fault. Examine ' + stop)
   if (existsSync(path)) throw Error('Already recorded ' + path)
-  const source = sourceFor(config.version ?? 'baseline', height, config.validation)
+  const source = sourceFor(config.version ?? 'baseline', height, config.validation, config.timerPage)
   const id = randomUUID()
   const temp = path + '.' + id + '.partial'
   const before = cpus()

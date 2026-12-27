@@ -18,6 +18,7 @@ import { air, type AirMode } from './recovery/air'
 import { survey, type Survey } from './recovery/survey'
 import { turn, type PathMode } from './recovery/turn'
 import { approach, type FloorMode } from './recovery/approach'
+import { timedFrame } from './recovery/elapsed'
 let floor: Awaited<ReturnType<typeof approach>>
 let probe: Awaited<ReturnType<typeof air | typeof survey | typeof turn>>
 let exercise: Awaited<ReturnType<typeof motion>>
@@ -116,6 +117,15 @@ const operations = {
   },
   async startApproach(mode: FloorMode) {
     floor = await approach(device, mode, clock)
+  },
+  async startFloorClock() {
+    floor = await approach(device, 'reprojected')
+  },
+  async floorClock(seq: number) {
+    const { result, ...clocked } = await timedFrame(device, clock, () => floor.frame(seq))
+    const { captures, rgb, ...evidence } = result
+    if (rgb || Object.keys(captures).length) throw Error('Timed frame read back an image')
+    return { ...evidence, ...clocked }
   },
   async floorFrame(seq: number) {
     return floor.frame(seq)

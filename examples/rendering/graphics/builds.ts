@@ -61,9 +61,11 @@ export function retained(version: string, height: Height, mode: Mode) {
   return null
 }
 
-export function sourceFor(version: string, height?: Height, validation?: string) {
+export function sourceFor(version: string, height?: Height, validation?: string, timerPage?: string) {
   if (validation && (version !== 'baseline' || !/^[a-f0-9]{40}$/.test(validation)))
     throw Error('Bad validation revision')
+  if (timerPage !== undefined && (!validation || height !== 180 || !/^[a-f0-9]{40}$/.test(timerPage)))
+    throw Error('Invalid timing page')
   const revision = validation ?? revisionFor(version)
   if (version === 'projected' && height !== 180) throw Error('Expected the slope fixture')
   const features = treatment(version, height)
@@ -85,7 +87,13 @@ export function sourceFor(version: string, height?: Height, validation?: string)
     { encoding: 'utf8' },
   )
   const files = new Set(changed.split('\0').filter(Boolean))
-  const info = { version, revision, script: '', ...(version === 'boundedTaa' && { features }) }
+  const info = {
+    version,
+    revision,
+    script: '',
+    ...(version === 'boundedTaa' && { features }),
+    ...(timerPage && { timerPage }),
+  }
   const plugin: Plugin = {
     name: 'measurement-source',
     setup(build) {
@@ -97,6 +105,21 @@ export function sourceFor(version: string, height?: Height, validation?: string)
         build.onResolve({ filter }, ({ importer }) => {
           const path = selection(features, importer)
           return path ? { path } : undefined
+        })
+      }
+      // Pin the *same* stopwatch for the two previously captured renderers.
+      // Neither the fixture, its options nor the product sources come from it.
+      if (timerPage) {
+        build.onLoad({ filter: /\/graphics\/(?:page|recovery\/elapsed)\.ts$/ }, ({ path }) => {
+          const file = relative(process.cwd(), path)
+          if (
+            ![
+              'examples/rendering/graphics/page.ts',
+              'examples/rendering/graphics/recovery/elapsed.ts',
+            ].includes(file)
+          )
+            return
+          return { contents: execFileSync('git', ['show', timerPage + ':' + file]), loader: 'ts' }
         })
       }
       if (files.size)
