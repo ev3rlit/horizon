@@ -10,6 +10,7 @@ export const api = q<HTMLSelectElement>('#api'),
   root = q('#stage')
 
 const icons = {
+  profile: 'M2 12h5l3-8 4 16 3-8h5',
   prev: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
   list: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -84,7 +85,7 @@ export async function fullscreen() {
 
 export function setupHud() {
   for (const el of root.querySelectorAll('button[id],select[id]')) {
-    const markup = svg(el.id as keyof typeof icons)
+    const markup = svg(el.id === 'profile-save' ? 'save' : (el.id as keyof typeof icons))
     if (el instanceof HTMLSelectElement) el.insertAdjacentHTML('beforebegin', markup)
     else el.innerHTML = markup
   }

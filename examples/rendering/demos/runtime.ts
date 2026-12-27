@@ -5,11 +5,13 @@ import { code } from './gallery'
 import { player } from './player'
 import type { Demo, Input } from './spec'
 import { explore } from './walk'
+import type { ProfilePanel } from './profile-panel'
 import { gestures } from './gestures'
 import { api, busy, panel, pass, pauseIcon, q, size } from './hud'
 
 type Tick = Pick<Input, 'dt' | 'action' | 'pointer' | 'look' | 'zoom'> & { keys: string[] }
 type Options = {
+  profiler: ProfilePanel
   signal: AbortSignal
   scans: boolean
   sunset: boolean
@@ -27,7 +29,7 @@ export function viewport(): [number, number] {
 }
 
 export async function renderDemo(demo: Demo, options: Options) {
-  const { signal, scans, sunset, actions, runAction, fail } = options
+  const { signal, scans, sunset, actions, runAction, fail, profiler } = options
   const backend = api.value
   const [shade, landscape] = await Promise.all([
     loadScans(demo.id, scans),
@@ -78,6 +80,7 @@ export async function renderDemo(demo: Demo, options: Options) {
     { signal },
   )
   const pause = (value: boolean) => {
+    if (!value && paused) profiler.reset()
     paused = value
     pauseIcon(value)
   }
@@ -185,6 +188,7 @@ export async function renderDemo(demo: Demo, options: Options) {
   const pendingFrames: Promise<void>[] = []
   let stopped = false
   const play = async (now: number) => {
+    const start = performance.now()
     gamepad()
 
     let redraw = false
@@ -244,7 +248,8 @@ export async function renderDemo(demo: Demo, options: Options) {
       await stage.show(display)
       display = undefined
     }
-    const result = await stage.frame(value, clock, tick.dt)
+    const { report, ...result } = await stage.frame(value, clock, tick.dt)
+    if (result.rebuild) profiler.reset()
     if (signal.aborted) return
     const available = playback ? undefined : value.interaction
     if (available !== offered) {
@@ -334,19 +339,27 @@ export async function renderDemo(demo: Demo, options: Options) {
       pause(true)
       playback = undefined
     }
-    // WebGPU's per-frame onSubmittedWorkDone regressed the sunset view.
-    // Keep its batched wait. WebGL fences are cheaper and smooth the long stalls.
+    const submitted = performance.now()
+    let wait = 0
     if (backend === 'webgpu') {
-      if (completed % 3 === 0) await device.idle()
-      return
+      if (completed % 3 === 0) {
+        await device.idle()
+        wait = performance.now() - submitted
+      }
+    } else {
+      pendingFrames.push(
+        device.idle().catch((error) => {
+          if (!stopped && !signal.aborted) fail(error)
+          stopped = true
+        }),
+      )
+      if (pendingFrames.length >= 3) {
+        await pendingFrames.shift()
+        wait = performance.now() - submitted
+      }
     }
-    pendingFrames.push(
-      device.idle().catch((error) => {
-        if (!stopped && !signal.aborted) fail(error)
-        stopped = true
-      }),
-    )
-    if (pendingFrames.length >= 3) await pendingFrames.shift()
+    if (profiler.active && !paused && !signal.aborted)
+      profiler.record({ now, cpu: submitted - start, wait, report })
   }
 
   let raf = 0,

@@ -13,9 +13,11 @@ import {
   showHud,
   size,
 } from './hud'
+import { createPanel } from './profile-panel'
 import { renderDemo, viewport } from './runtime'
 
 setupHud()
+const profiler = createPanel()
 // Keep the same fullscreen element across navigation. Drain a submitted frame before
 // freeing its GPU resources. Superseded clicks never acquire the next device.
 let current: AbortController | undefined
@@ -57,7 +59,8 @@ function openScene(url?: string, replace = false) {
     '&h=' +
     parseInt(size.value) +
     (target === 8 && sunset ? '&shot=sunset' : '') +
-    (detail ? '' : '&detail=off')
+    (detail ? '' : '&detail=off') +
+    (profiler.active ? '&profile=1' : '')
   const go = (n: number) => openScene(link(n))
   api.onchange = size.onchange = () => openScene(link(item.id, scans), true)
   q('#detail').ariaPressed = String(scans)
@@ -90,6 +93,7 @@ function openScene(url?: string, replace = false) {
       panel()
     } else actions.push(item.actions[i])
   }
+  profiler.scene(item.id)
   showHud(item, link, go, runAction)
   const shortcut = (e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target instanceof HTMLSelectElement) return
@@ -105,11 +109,12 @@ function openScene(url?: string, replace = false) {
         : key === 'BracketRight' || key === 'PageDown'
           ? 1
           : 0
-    if (!by && key !== 'KeyF' && !key.startsWith('Digit')) return
+    if (!by && key !== 'KeyF' && key !== 'KeyG' && !key.startsWith('Digit')) return
     e.preventDefault()
     e.stopPropagation()
     if (e.repeat) return
     if (by) go(neighbor(item.id, by))
+    else if (key === 'KeyG') profiler.toggle()
     else if (key === 'KeyF') void fullscreen()
     else runAction(Number(key.slice(5)) - 1)
   }
@@ -129,6 +134,7 @@ function openScene(url?: string, replace = false) {
         sub.onload = () => {
           if (signal.aborted || !sub.contentWindow) return
           const child = sub.contentWindow
+          profiler.attach(child, signal)
           child.addEventListener('keydown', shortcut, { capture: true, signal })
           child.addEventListener('pointermove', reveal, { signal })
           child.addEventListener('pointerdown', () => panel(), { signal })
@@ -150,7 +156,7 @@ function openScene(url?: string, replace = false) {
       }
       close = await renderDemo(
         demos.find((d) => d.id === item.id)!,
-        { signal, scans, sunset, actions, runAction, fail },
+        { signal, scans, sunset, actions, runAction, fail, profiler },
       )
     })
     .catch((error) => {

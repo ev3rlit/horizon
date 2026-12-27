@@ -119,6 +119,7 @@ export function player(
     last = next
     const report = views[0].inspect()
     return {
+      report,
       rebuild,
       debug,
       views: views[0].plan.views.map((v) => v.id),
