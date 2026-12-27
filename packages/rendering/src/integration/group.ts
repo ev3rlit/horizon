@@ -1,7 +1,8 @@
 import type { CycleDecision } from '../compile/types'
 import { EngineFault } from '../engine'
 import type { FrameInput, RenderView } from '../host/types'
-import type { StagedView, View } from '../host/view'
+import type { StagedView, View, SubmissionReceipt } from '../host/view'
+export type { SubmissionReceipt } from '../host/view'
 import { same } from '../ir/data'
 import { fault } from '../ir/fault'
 
@@ -10,6 +11,8 @@ export type DisplayGroupRequest = FrameInput &
   Readonly<{
     seq: number
     views: readonly RenderView[]
+    /** Additional camera cuts by view ID, independent of the group's global cut. */
+    cuts?: Readonly<Record<string, boolean>>
     cycleBudget?: number
   }>
 /** Device submission in the group's renderer. A null view identifies the shared graph. */
@@ -20,7 +23,7 @@ export type DisplayGroupReport = Readonly<{
   shared: number
   views: readonly string[]
   cycles: readonly CycleDecision[]
-  submissions: readonly DisplaySubmission[]
+  submissions: readonly SubmissionReceipt[]
 }>
 
 const mismatch = () =>
@@ -32,6 +35,13 @@ const mismatch = () =>
 function prepare(request: DisplayGroupRequest) {
   const { seq, time, delta, cut, cycleBudget } = request
   const views = [...request.views]
+  const cuts = { ...request.cuts }
+  if (
+    Object.entries(cuts).some(
+      ([id, value]) => typeof value !== 'boolean' || !views.some((v) => v.id === id),
+    )
+  )
+    throw mismatch()
   if (
     !views.length ||
     views.some((v) => typeof (v as View).stage !== 'function') ||
@@ -40,7 +50,9 @@ function prepare(request: DisplayGroupRequest) {
     throw mismatch()
   if (cycleBudget !== undefined && (!Number.isSafeInteger(cycleBudget) || cycleBudget < 0))
     throw fault('cycleBudget', ['cycleBudget'], 'The shared budget must be a nonnegative integer.')
-  const staged = views.map((view) => (view as View).stage({ time, delta, cut }))
+  const staged = views.map((view) =>
+    (view as View).stage(cuts[view.id] === true ? { time, delta: 0, cut: true } : { time, delta, cut }),
+  )
   const participants = staged.filter((v) => v.shared.size)
   const producer = participants[0]
   const shared = new Set(producer?.shared.keys())
@@ -71,9 +83,9 @@ function prepare(request: DisplayGroupRequest) {
   }
 
   let cycles: readonly CycleDecision[] = []
-  const submissions: DisplaySubmission[] = []
-  const record = (view: string | null) => (submission: number) => {
-    submissions.push(Object.freeze({ view, submission }))
+  const submissions: SubmissionReceipt[] = []
+  const record = (receipt: SubmissionReceipt) => {
+    submissions.push(receipt)
   }
   let sharedDone = false
   let pinned: (() => boolean) | undefined
@@ -87,6 +99,7 @@ function prepare(request: DisplayGroupRequest) {
         r.time === time &&
         r.delta === delta &&
         r.cut === cut &&
+        same(r.cuts ?? {}, cuts) &&
         r.cycleBudget === cycleBudget &&
         r.views.length === views.length &&
         r.views.every((v, i) => v === views[i])
@@ -106,7 +119,7 @@ function prepare(request: DisplayGroupRequest) {
           cycles = producer.submit(
             { sequence: seq, phase: 'shared', shared, demanded, held },
             budget,
-            record(null),
+            record,
           )
           sharedDone = true
           pinned = producer.pinShared()
@@ -117,7 +130,7 @@ function prepare(request: DisplayGroupRequest) {
           running.submit(
             { sequence: seq, phase: 'view', shared: new Set(running.shared.keys()), demanded, held },
             running.budget,
-            record(running.id),
+            record,
             ticket,
           )
         }
@@ -134,7 +147,9 @@ function prepare(request: DisplayGroupRequest) {
             retry,
             shared: sharedDone,
             accepted: views.slice(0, next).map((v) => v.id),
-            submissions: Object.freeze(submissions.slice()),
+            submissions: Object.freeze(
+              submissions.map(({ view, submission }) => Object.freeze({ view, submission })),
+            ),
             cause: error instanceof EngineFault ? error.data.code : 'render.host',
           },
           'effect',

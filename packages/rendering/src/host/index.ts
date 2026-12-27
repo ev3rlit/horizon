@@ -4,6 +4,7 @@
  */
 export { createRenderer, createRendererResult } from './renderer'
 export { deformationUsage, type DeformationRetention } from './deformation-retention'
+export * from './temporal'
 export {
   inspectRender,
   inspectRenderResult,

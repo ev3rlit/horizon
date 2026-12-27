@@ -1,0 +1,614 @@
+{
+  "route": {
+    "version": 1,
+    "seed": 371,
+    "fps": 60,
+    "speed": 46,
+    "warm": 60,
+    "still": 60,
+    "moving": 120,
+    "frames": 240,
+    "eye": 1.6,
+    "near": 0.04,
+    "fov": 1.0471975511965976,
+    "aperture": 11,
+    "shutter": 0.008,
+    "iso": 100,
+    "steps": 3,
+    "wind": [
+      3,
+      0,
+      2
+    ],
+    "change": 150,
+    "gust": [
+      -6,
+      0,
+      4
+    ]
+  },
+  "boxes": [
+    {
+      "id": "post0",
+      "surface": "ochre",
+      "position": [
+        0.68,
+        1.35,
+        -4.6
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post1",
+      "surface": "ochre",
+      "position": [
+        -0.89,
+        1.35,
+        -10.85
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post2",
+      "surface": "ochre",
+      "position": [
+        1.1,
+        1.35,
+        -17.1
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post3",
+      "surface": "ochre",
+      "position": [
+        -1.31,
+        1.35,
+        -23.35
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post4",
+      "surface": "ochre",
+      "position": [
+        0.68,
+        1.35,
+        -29.6
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post5",
+      "surface": "ochre",
+      "position": [
+        -0.89,
+        1.35,
+        -35.85
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post6",
+      "surface": "ochre",
+      "position": [
+        1.1,
+        1.35,
+        -42.1
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post7",
+      "surface": "ochre",
+      "position": [
+        -1.31,
+        1.35,
+        -48.35
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post8",
+      "surface": "ochre",
+      "position": [
+        0.68,
+        1.35,
+        -54.6
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post9",
+      "surface": "ochre",
+      "position": [
+        -0.89,
+        1.35,
+        -60.85
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post10",
+      "surface": "ochre",
+      "position": [
+        1.1,
+        1.35,
+        -67.1
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post11",
+      "surface": "ochre",
+      "position": [
+        -1.31,
+        1.35,
+        -73.35
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post12",
+      "surface": "ochre",
+      "position": [
+        0.68,
+        1.35,
+        -79.6
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post13",
+      "surface": "ochre",
+      "position": [
+        -0.89,
+        1.35,
+        -85.85
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post14",
+      "surface": "ochre",
+      "position": [
+        1.1,
+        1.35,
+        -92.1
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post15",
+      "surface": "ochre",
+      "position": [
+        -1.31,
+        1.35,
+        -98.35
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "post16",
+      "surface": "ochre",
+      "position": [
+        0.68,
+        1.35,
+        -104.6
+      ],
+      "scale": [
+        0.18,
+        2.7,
+        0.22
+      ]
+    },
+    {
+      "id": "block0",
+      "surface": "granite",
+      "position": [
+        -1.28,
+        0.98,
+        -7.28
+      ],
+      "scale": [
+        0.98,
+        1.96,
+        1.1
+      ]
+    },
+    {
+      "id": "block1",
+      "surface": "granite",
+      "position": [
+        -1.28,
+        0.98,
+        -99.28
+      ],
+      "scale": [
+        0.98,
+        1.96,
+        1.1
+      ]
+    }
+  ],
+  "spheres": [
+    {
+      "id": "sphere0",
+      "position": [
+        -0.56,
+        0.84,
+        -7
+      ],
+      "radius": 0.84
+    },
+    {
+      "id": "sphere1",
+      "position": [
+        -0.56,
+        0.84,
+        -99
+      ],
+      "radius": 0.84
+    }
+  ],
+  "files": [
+    {
+      "height": 90,
+      "hash": "248b0d7709be92804d696aec8151ee685467fcf2dc6c4b47a77fb465a6d51fb5",
+      "still": 15360,
+      "edges": 11259,
+      "reveals": 6042,
+      "settings": [
+        {
+          "mode": "native",
+          "width": 160,
+          "height": 90,
+          "temporal": false,
+          "scale": [
+            1,
+            1
+          ],
+          "inner": [
+            160,
+            90
+          ],
+          "points": 32316
+        },
+        {
+          "mode": "spatial",
+          "width": 160,
+          "height": 90,
+          "temporal": false,
+          "scale": [
+            2,
+            3
+          ],
+          "inner": [
+            107,
+            60
+          ],
+          "points": 31734
+        },
+        {
+          "mode": "temporal",
+          "width": 160,
+          "height": 90,
+          "temporal": true,
+          "scale": [
+            2,
+            3
+          ],
+          "inner": [
+            107,
+            60
+          ],
+          "points": 31926
+        },
+        {
+          "mode": "taa",
+          "width": 160,
+          "height": 90,
+          "temporal": true,
+          "scale": [
+            1,
+            1
+          ],
+          "inner": [
+            160,
+            90
+          ],
+          "points": 32380
+        }
+      ]
+    },
+    {
+      "height": 180,
+      "hash": "6988083d128de7f26ca366e596d1c1e83ca1f385c3c1071d04761e7b390bb535",
+      "still": 19200,
+      "edges": 13358,
+      "reveals": 9027,
+      "settings": [
+        {
+          "mode": "native",
+          "width": 320,
+          "height": 180,
+          "temporal": false,
+          "scale": [
+            1,
+            1
+          ],
+          "inner": [
+            320,
+            180
+          ],
+          "points": 33087
+        },
+        {
+          "mode": "spatial",
+          "width": 320,
+          "height": 180,
+          "temporal": false,
+          "scale": [
+            2,
+            3
+          ],
+          "inner": [
+            214,
+            120
+          ],
+          "points": 32748
+        },
+        {
+          "mode": "temporal",
+          "width": 320,
+          "height": 180,
+          "temporal": true,
+          "scale": [
+            2,
+            3
+          ],
+          "inner": [
+            214,
+            120
+          ],
+          "points": 32757
+        },
+        {
+          "mode": "taa",
+          "width": 320,
+          "height": 180,
+          "temporal": true,
+          "scale": [
+            1,
+            1
+          ],
+          "inner": [
+            320,
+            180
+          ],
+          "points": 33028
+        }
+      ]
+    },
+    {
+      "height": 720,
+      "hash": "970233ba7e6bcb1437a9b62abfdc5f3b664f383b3ca0d5bacd50ad63d15b9926",
+      "still": 20040,
+      "edges": 14363,
+      "reveals": 13974,
+      "settings": [
+        {
+          "mode": "native",
+          "width": 1280,
+          "height": 720,
+          "temporal": false,
+          "scale": [
+            1,
+            1
+          ],
+          "inner": [
+            1280,
+            720
+          ],
+          "points": 33405
+        },
+        {
+          "mode": "spatial",
+          "width": 1280,
+          "height": 720,
+          "temporal": false,
+          "scale": [
+            2,
+            3
+          ],
+          "inner": [
+            854,
+            480
+          ],
+          "points": 33387
+        },
+        {
+          "mode": "temporal",
+          "width": 1280,
+          "height": 720,
+          "temporal": true,
+          "scale": [
+            2,
+            3
+          ],
+          "inner": [
+            854,
+            480
+          ],
+          "points": 33194
+        },
+        {
+          "mode": "taa",
+          "width": 1280,
+          "height": 720,
+          "temporal": true,
+          "scale": [
+            1,
+            1
+          ],
+          "inner": [
+            1280,
+            720
+          ],
+          "points": 33445
+        }
+      ]
+    },
+    {
+      "height": 1080,
+      "hash": "3d0b9418cef96794b571abe13ed6375f2936dda66d300ced7b5857df1f38ca83",
+      "still": 20040,
+      "edges": 14398,
+      "reveals": 14730,
+      "settings": [
+        {
+          "mode": "native",
+          "width": 1920,
+          "height": 1080,
+          "temporal": false,
+          "scale": [
+            1,
+            1
+          ],
+          "inner": [
+            1920,
+            1080
+          ],
+          "points": 33492
+        },
+        {
+          "mode": "spatial",
+          "width": 1920,
+          "height": 1080,
+          "temporal": false,
+          "scale": [
+            2,
+            3
+          ],
+          "inner": [
+            1280,
+            720
+          ],
+          "points": 33405
+        },
+        {
+          "mode": "temporal",
+          "width": 1920,
+          "height": 1080,
+          "temporal": true,
+          "scale": [
+            2,
+            3
+          ],
+          "inner": [
+            1280,
+            720
+          ],
+          "points": 33430
+        },
+        {
+          "mode": "taa",
+          "width": 1920,
+          "height": 1080,
+          "temporal": true,
+          "scale": [
+            1,
+            1
+          ],
+          "inner": [
+            1920,
+            1080
+          ],
+          "points": 33521
+        }
+      ]
+    }
+  ],
+  "source": [
+    [
+      "ground",
+      "07b6f270bee6094e434a51964109019f9f7e258d45ebe7e01d83506f3d907285"
+    ],
+    [
+      "route",
+      "4eab5f0367f23d79dc42badcd956914438d194e3042af44da614c172fa8fc801"
+    ],
+    [
+      "scene",
+      "f2ec6389abfdbf5bc0f91d4b736743870561e9b9a2b69b1dff64237020047540"
+    ],
+    [
+      "masks",
+      "7730264b95a43eea3f39e344a068109f97ae092a5b3d526ca9257e8e19ab77d5"
+    ]
+  ]
+}

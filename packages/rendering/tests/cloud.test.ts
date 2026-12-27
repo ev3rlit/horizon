@@ -23,6 +23,7 @@ import {
   terrainSlots,
 } from '../src/features'
 import { blockOrder } from '../src/features/cloud/view'
+import { weatherBands } from '../src/features/cloud/weather'
 import { createRenderer, sceneHost } from '../src/host'
 import type { HostContext } from '../src/host/types'
 import { compilePlan, render, type DocumentPart } from '../src/index'
@@ -46,6 +47,71 @@ const planOf = (...parts: readonly DocumentPart[]) =>
   compilePlan(documentOf(...parts), createRecordingDevice().capabilities)
 
 describe('light in clouds', () => {
+  test('every cached weather corner maps to the same lattice point including wrap', () => {
+    let count = 0
+    for (const { width, period, first, rows, planes } of weatherBands) {
+      for (let row = 0; row < rows; row++)
+        for (let x = 0; x < width; x++) {
+          const tile = Math.floor(x / period) + Math.floor(row / period) * (width / period)
+          const layer = planes[Math.floor(tile / 2)]
+          const absoluteZ = layer + Number(period === 256) + (tile & 1)
+          const expectedZ =
+            Math.floor(Math.fround(layer + Math.fround(0.31 * (period / 64)))) + (tile & 1)
+          assert.equal(absoluteZ, expectedZ)
+          const col = 2 * planes.indexOf(layer) * period
+          // The final interpolation looks up the next x/y cell across the seam.
+          const u = (col % width) + (tile & 1) * period + (((x % period) + period) & (period - 1))
+          const v = first + Math.floor(col / width) * period + (((row % period) + period) & (period - 1))
+          assert.equal(v * width + u, count++)
+        }
+    }
+    assert.equal(count * 16, 10.5 * 1024 ** 2)
+  })
+
+  for (const compute of [true, false])
+    test(`cached weather keeps the noise update only, compute ${compute}`, async () => {
+      const device = createRecordingDevice({ compute })
+      const renderer = createRenderer({ device, modules: [sceneHost(), cloudHost()] })
+      try {
+        const document = documentOf(cloudLayer({ cacheWeatherGradients: true }), cloudView())
+        const plan = compilePlan(document, device.capabilities)
+        const cache = plan.resources.find((v) => v.resource.id === 'cloud.gradients')!
+        assert.deepEqual(cache.writers, ['cloud.gradients'])
+        assert.deepEqual(cache.readers, ['cloud.map'])
+        assert.ok(
+          !planOf(cloudLayer(), cloudView()).resources.some((v) => v.resource.id === 'cloud.gradients'),
+        )
+        const view = await renderer.view({
+          id: 'weather',
+          document,
+          size: [64, 64],
+          world: skyWorld(40, 0, { 'weather.wind': [3, 0, 2], 'weather.cloudCoverage': 0.45 }),
+          camera: cameraAt(2, 0, 10),
+        })
+        for (let i = 0; i < 3; i++) {
+          if (i === 2)
+            await view.update({
+              world: {
+                ...skyWorld(40, 0, { 'weather.wind': [-6, 0, 4], 'weather.cloudCoverage': 0.6 }),
+                revision: 2,
+              },
+            })
+          view.render({ time: i / 60, delta: i ? 1 / 60 : 0 })
+          const ran = view
+            .inspect()
+            .passes.filter((p) => p.state === 'ran')
+            .map((p) => p.pass)
+          assert.ok(ran.includes('cloud.map'))
+          assert.equal(ran.includes('cloud.gradients'), i === 0)
+          if (!i) assert.ok(ran.indexOf('cloud.gradients') < ran.indexOf('cloud.map'))
+        }
+      } finally {
+        renderer.dispose()
+        assert.deepEqual(device.live, [])
+        device.dispose()
+      }
+    })
+
   test('three lobes stand for paths of all lengths', () => {
     const errors: number[] = []
     for (const depth of [1, 4, 16, 64])

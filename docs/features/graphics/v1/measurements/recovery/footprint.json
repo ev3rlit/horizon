@@ -1,0 +1,202 @@
+[
+  {
+    "h": 720,
+    "mode": "temporal",
+    "rows": {
+      "boundary": {
+        "n": 449,
+        "first": 433,
+        "before": 925.9979999999996,
+        "after": 300.0730000000001,
+        "improved": 367,
+        "worse": 57
+      },
+      "open": {
+        "n": 13413,
+        "first": 4136,
+        "before": 117.98959999999988,
+        "after": 110.53919999999994,
+        "improved": 3572,
+        "worse": 2746
+      },
+      "uncertain": {
+        "n": 35,
+        "first": 12,
+        "before": 581.9128000000001,
+        "after": 583.3432000000003,
+        "improved": 7,
+        "worse": 7
+      },
+      "foreground": {
+        "n": 77,
+        "first": 77,
+        "before": 1361.3860000000004,
+        "after": 1285.5040000000008,
+        "improved": 34,
+        "worse": 38
+      }
+    },
+    "worst": {
+      "growth": 1663.9532000000004,
+      "seq": 131,
+      "x": 718,
+      "y": 447,
+      "age": 0,
+      "kind": "foreground",
+      "before": 106.91599999999971,
+      "after": 1770.8692
+    }
+  },
+  {
+    "h": 720,
+    "mode": "taa",
+    "rows": {
+      "open": {
+        "n": 13631,
+        "first": 4328,
+        "before": 77.13119999999981,
+        "after": 76.5616,
+        "improved": 2844,
+        "worse": 2162
+      },
+      "boundary": {
+        "n": 301,
+        "first": 296,
+        "before": 707.9931999999999,
+        "after": 223.21720000000005,
+        "improved": 234,
+        "worse": 39
+      },
+      "foreground": {
+        "n": 31,
+        "first": 31,
+        "before": 1436.3316,
+        "after": 991.0795999999991,
+        "improved": 15,
+        "worse": 13
+      },
+      "uncertain": {
+        "n": 11,
+        "first": 3,
+        "before": 385.6399999999994,
+        "after": 385.06239999999934,
+        "improved": 5,
+        "worse": 1
+      }
+    },
+    "worst": {
+      "growth": 232.78279999999995,
+      "seq": 225,
+      "x": 697,
+      "y": 416,
+      "age": 0,
+      "kind": "foreground",
+      "before": 435.49239999999963,
+      "after": 668.2751999999996
+    }
+  },
+  {
+    "h": 1080,
+    "mode": "temporal",
+    "rows": {
+      "open": {
+        "n": 14028,
+        "first": 4418,
+        "before": 88.84239999999954,
+        "after": 82.85599999999977,
+        "improved": 3098,
+        "worse": 2402
+      },
+      "boundary": {
+        "n": 357,
+        "first": 351,
+        "before": 871.136,
+        "after": 174.48240000000078,
+        "improved": 294,
+        "worse": 43
+      },
+      "foreground": {
+        "n": 50,
+        "first": 50,
+        "before": 1348.509199999999,
+        "after": 1249.878799999999,
+        "improved": 21,
+        "worse": 25
+      },
+      "tie": {
+        "n": 256,
+        "first": 79,
+        "before": 114.7452000000003,
+        "after": 110.7551999999996,
+        "improved": 62,
+        "worse": 44
+      },
+      "uncertain": {
+        "n": 39,
+        "first": 12,
+        "before": 90.85040000000026,
+        "after": 92.99479999999994,
+        "improved": 6,
+        "worse": 8
+      }
+    },
+    "worst": {
+      "growth": 329.0956000000001,
+      "seq": 196,
+      "x": 1075,
+      "y": 624,
+      "age": 0,
+      "kind": "foreground",
+      "before": 14.83120000000008,
+      "after": 343.9268000000002
+    }
+  },
+  {
+    "h": 1080,
+    "mode": "taa",
+    "rows": {
+      "open": {
+        "n": 14445,
+        "first": 4642,
+        "before": 61.1232,
+        "after": 61.00800000000004,
+        "improved": 2505,
+        "worse": 2030
+      },
+      "uncertain": {
+        "n": 19,
+        "first": 4,
+        "before": 321.8108000000002,
+        "after": 321.8108000000002,
+        "improved": 1,
+        "worse": 0
+      },
+      "boundary": {
+        "n": 230,
+        "first": 228,
+        "before": 694.2924000000007,
+        "after": 74.05839999999989,
+        "improved": 198,
+        "worse": 18
+      },
+      "foreground": {
+        "n": 36,
+        "first": 36,
+        "before": 1318.0232,
+        "after": 1318.6191999999996,
+        "improved": 19,
+        "worse": 15
+      }
+    },
+    "worst": {
+      "growth": 230.82639999999992,
+      "seq": 195,
+      "x": 1065,
+      "y": 624,
+      "age": 0,
+      "kind": "foreground",
+      "before": 378.1731999999997,
+      "after": 608.9995999999996
+    }
+  }
+]

@@ -16,15 +16,7 @@ import { previousExposureSlot } from '../common/display'
 import { temporalModules } from '../common/temporal'
 import { sharpen } from './sharpen'
 
-/** Rendered pixels per shown pixel along each axis, for the `scale` of a view. The ratios are those
- * of FSR 2. A view may use any other ratio and change it in every frame. */
-export const renderScales = {
-  native: [1, 1],
-  quality: [2, 3],
-  balanced: [10, 17],
-  performance: [1, 2],
-  ultraPerformance: [1, 3],
-} as const satisfies Readonly<Record<string, readonly [number, number]>>
+export { renderScales } from './policy'
 
 /** Makes `scene.resolved` from many frames, each of which sees other places inside of the pixels:
  * antialiasing at equal sizes, and more detail than one frame has when the scene is rendered
@@ -53,6 +45,22 @@ export const temporalResolve = defineFeature({
       true,
       'Remembers features thinner than a pixel, which single frames miss, for one round of the jitter.',
     ),
+    limitSkyOutliers: parameter.boolean(
+      false,
+      'Limit isolated bright and dark samples in empty sky at presentation. Disable to retain point light sources such as stars. Preserves temporal histories.',
+    ),
+    freshBackground: parameter.boolean(
+      false,
+      'Use the current colour behind a receding edge only when the samples enclosing the output centre agree on depth. Preserve both histories.',
+    ),
+    limitMovingHighlights: parameter.boolean(
+      false,
+      'Fade unsupported bright history toward the current colour on fast, continuous surfaces. Leaves both histories intact.',
+    ),
+    rejectDivergentHistory: parameter.boolean(
+      false,
+      'Restart the background when a closer neighbour moves at least one output pixel relative to it.',
+    ),
     sharpness: parameter.number(0.3, 'Contrast adaptive sharpening of the result. 0 is none.', {
       minimum: 0,
       maximum: 1,
@@ -63,7 +71,18 @@ export const temporalResolve = defineFeature({
       { minimum: -2, maximum: 0, unit: 'mip' },
     ),
   },
-  build: ({ frames, movingFrames, clip, thin, sharpness, detail }) => [
+  build: ({
+    frames,
+    movingFrames,
+    clip,
+    thin,
+    limitSkyOutliers,
+    sharpness,
+    detail,
+    rejectDivergentHistory,
+    freshBackground,
+    limitMovingHighlights,
+  }) => [
     ...temporalModules,
     previousExposureSlot,
     ...slotFillers(detail),
@@ -94,9 +113,9 @@ export const temporalResolve = defineFeature({
       meaning:
         'x 1 / distance, 1/m, y strength of the memory of a thin feature, and 2 more on the edge of something that passes, z and w mean and deviation over time of the luma around, compressed',
     }),
-    preparePass,
-    accumulatePass({ frames, movingFrames, clip, thin }),
-    sharpen(sharpness),
+    preparePass(rejectDivergentHistory),
+    accumulatePass({ frames, movingFrames, clip, thin, rejectDivergentHistory }),
+    sharpen(sharpness, freshBackground, limitMovingHighlights, limitSkyOutliers),
     lever('temporal.sharpness', {
       description: 'Contrast adaptive sharpening of the result.',
       controls: { kind: 'uniform', pass: 'temporal.sharpen', name: 'sharpness' },
@@ -150,18 +169,19 @@ const slotFillers = (detail: number) => [
   }),
 ]
 
-const preparePass = pass.image('temporal.prepare', {
-  description: 'Finds movement and thin features at render size.',
-  reads: [
-    read('scene.color', { as: 'color' }),
-    read('scene.depth', { as: 'depth' }),
-    read('gbuffer.material', { as: 'material', optional: true }),
-    read('scene.reactive', { as: 'reactive', optional: true }),
-  ],
-  writes: [write('temporal.moving', { as: 'moving' }), write('temporal.marks', { as: 'marks' })],
-  program: {
-    uses: ['temporal.motion', 'temporal.color', 'exposure.previous'],
-    code: wgsl`
+const preparePass = (rejectDivergentHistory: boolean) =>
+  pass.image('temporal.prepare', {
+    description: 'Finds movement and thin features at render size.',
+    reads: [
+      read('scene.color', { as: 'color' }),
+      read('scene.depth', { as: 'depth' }),
+      read('gbuffer.material', { as: 'material', optional: true }),
+      read('scene.reactive', { as: 'reactive', optional: true }),
+    ],
+    writes: [write('temporal.moving', { as: 'moving' }), write('temporal.marks', { as: 'marks' })],
+    program: {
+      uses: ['temporal.motion', 'temporal.color', 'exposure.previous'],
+      code: wgsl`
       fn luma_at(texel: vec2i, last: vec2i, exposure: f32) -> f32 {
         let c = temporal_compress(textureLoad(color, clamp(texel, vec2i(0), last), 0).rgb, exposure);
         return temporal_ycocg(c).x;
@@ -200,7 +220,19 @@ const preparePass = pass.image('temporal.prepare', {
         }
         let apart = (found.motion - temporal_moving(farthest).motion) * view.outputSize;
         let edge = saturate(length(apart));
-        let own = (found.motion - temporal_moving(texel).motion) * view.outputSize;
+        ${
+          rejectDivergentHistory
+            ? wgsl`
+                let center = temporal_moving(texel);
+                let own = (found.motion - center.motion) * view.outputSize;
+                // Inverse depths. Motion alone also changes on an unbroken sloping surface.
+                // A fully reactive, parting edge cannot borrow the foreground's samples.
+                if (center.near < 0.92 * found.near && dot(own, own) >= 1.0) {
+                  return Out(vec4f(found.motion, found.before, found.own), vec4f(0.0, 1.0, 1.0, 1.0));
+                }
+              `
+            : 'let own = (found.motion - temporal_moving(texel).motion) * view.outputSize;'
+        }
         let parting = saturate(4.0 * length(own));
         // Whatever covers a part of a pixel also covers its neighbours in other frames.
         var changing = 0.0;
@@ -213,11 +245,17 @@ const preparePass = pass.image('temporal.prepare', {
           vec4f(thin_at(texel, last, exposure_previous()), changing, parting, edge));
       }
     `,
-  },
-})
+    },
+  })
 
 const accumulatePass = (
-  options: Readonly<{ frames: number; movingFrames: number; clip: number; thin: boolean }>,
+  options: Readonly<{
+    frames: number
+    movingFrames: number
+    clip: number
+    thin: boolean
+    rejectDivergentHistory: boolean
+  }>,
 ) =>
   pass.image('temporal.accumulate', {
     description: 'Adds the samples of this frame to the history of each shown pixel.',
@@ -287,7 +325,19 @@ const accumulatePass = (
 
           let moved = textureLoad(moving, nearest, 0);
           let mark = textureLoad(marks, nearest, 0);
-          let then = uv - moved.xy;
+          ${
+            options.rejectDivergentHistory
+              ? wgsl`
+                  if (mark.r == 0.0 && mark.g == 1.0 && mark.b == 1.0 && mark.a == 1.0) {
+                    // A wide startup filter would mix the moving neighbour straight back in.
+                    let fresh = textureLoad(color, nearest, 0).rgb;
+                    let luma = temporal_ycocg(temporal_compress(fresh, exposure)).x;
+                    return Out(vec4f(fresh, 1.0),
+                      vec4f(textureLoad(depth, nearest, 0) / view.near, 2.0, luma, 0.0));
+                  }
+                `
+              : ''
+          }let then = uv - moved.xy;
           let speed = length(moved.xy * size);
 
           // ------------------------------------------------ what is known from before

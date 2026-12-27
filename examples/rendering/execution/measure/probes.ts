@@ -108,7 +108,12 @@ function measure(
       if (!Number.isFinite(diff)) throw Error('Non-finite readback')
       error = Math.max(error, diff)
     }
-  return { count: width * width * channelCount, error, first: pixels.data[0] }
+  return {
+    count: width * width * channelCount,
+    error,
+    first: pixels.data[0],
+    raw: { width, height: pixels.height, channels: pixels.channels, values: Array.from(pixels.data) },
+  }
 }
 
 export async function field(device: Device, capture: boolean) {

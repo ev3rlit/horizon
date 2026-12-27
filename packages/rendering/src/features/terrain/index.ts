@@ -14,6 +14,7 @@ import {
   f32,
 } from '../../ir/build'
 import { define, feature } from '../../ir/compose'
+import { fail } from '../../ir/fault'
 import { defineFeature, parameter } from '../../ir/feature'
 import type { Document, Material } from '../../ir/types'
 import { declareField, fields, rasterFeature, type SpatialField } from '../field'
@@ -28,12 +29,21 @@ import {
   shapeModule,
 } from './draw'
 import { heightsId, terrainSlots } from './resources'
+import { checkWindow, detailField, detailId, type GroundWindow } from './window'
 
 export { terrainSlots, type TerrainFilter } from './resources'
+export {
+  planGround,
+  moveGroundWindow,
+  type GroundWindow,
+  type GroundCut,
+  type GroundInputs,
+} from './window'
 export { terrainHost, type TerrainHostOptions } from './host'
 export * from './query'
 export * from './flow'
 export * from './erosion'
+export { projectedTerrainMaterial } from './projected'
 
 const surface = defineFeature({
   id: 'terrain',
@@ -49,6 +59,17 @@ const surface = defineFeature({
       maximum: 8193,
     }),
     quads: parameter.choice(32, [8, 16, 32, 64], 'Squares along the edge of a patch.'),
+    detailCells: parameter.integer(
+      0,
+      'Cells across a moving detail field or zero for ordinary terrain.',
+      { minimum: 0 },
+    ),
+    detailStep: parameter.number(0, 'Spacing in a moving detail field.', { minimum: 0, unit: 'm' }),
+    detailSpace: parameter.text('world', 'The space of both fields of a moving detail window.'),
+    protectedRadius: parameter.number(0, 'Radius of the area kept at full detail.', {
+      minimum: 0,
+      unit: 'm',
+    }),
     filter: parameter.choice(
       'cubic',
       ['linear', 'cubic'],
@@ -160,7 +181,10 @@ const surface = defineFeature({
     ]
   },
 })
-export type TerrainOptions = Omit<NonNullable<Parameters<typeof surface>[0]>, 'columns' | 'rows'> &
+export type TerrainOptions = Omit<
+  NonNullable<Parameters<typeof surface>[0]>,
+  'columns' | 'rows' | 'detailCells' | 'detailStep' | 'detailSpace' | 'protectedRadius'
+> &
   Readonly<{
     /** Most samples along x and z: multiples of `quads`, plus 1. A power of two times `quads` has
      * the cheapest view into the distance. */
@@ -170,6 +194,10 @@ export type TerrainOptions = Omit<NonNullable<Parameters<typeof surface>[0]>, 'c
 /** Ground from the raster `terrain.heights`, which `fieldHost` supplies. It draws the materials of the
  * set `terrain` and answers `terrain.height` and `terrain.normal`. Needs `terrainHost`. */
 export function terrain(options: TerrainOptions = {}): Document {
+  return makeTerrain(options)
+}
+
+function makeTerrain(options: TerrainOptions, window?: GroundWindow): Document {
   const { size = [2049, 2049], ...rest } = options
   return define(
     'terrain',
@@ -199,7 +227,42 @@ export function terrain(options: TerrainOptions = {}): Document {
       description: 'Normal of the ground from its samples.',
       range: [-1, 1],
     }),
-    surface({ ...rest, columns: size[0], rows: size[1] }),
+    surface({
+      ...rest,
+      columns: size[0],
+      rows: size[1],
+      ...(window && {
+        detailCells: window.cells,
+        detailStep: window.stepM,
+        detailSpace: window.space,
+        protectedRadius: window.protectedRadiusM,
+      }),
+    }),
+  )
+}
+
+/** Compose terrain with a moving, protected detail window. Bind planGround's bed to terrain.heights
+ * and detail to ground.offset. Add terrainMaterial and, when casting shadows, terrainShadows. */
+export function groundDocument(options: TerrainOptions, window: GroundWindow): Document {
+  checkWindow(window)
+  const { size = [2049, 2049], quads = 32, refinement = 3, filter = 'linear', relief = 1 } = options
+  if (!refinement || filter !== 'linear' || !(relief > 0) || size.some((n) => (n - 1) % quads !== 0))
+    fail(
+      'groundWindow',
+      ['terrain'],
+      'A moving window needs linear interpolation, positive refinement and relief, and whole patches.',
+    )
+  const n = window.cells + 1
+  return define(
+    'ground',
+    makeTerrain({ ...options, filter }, window),
+    rasterFeature(detailId, {
+      size: [n, n],
+      precision: 'full',
+      description: 'World-aligned difference from the terrain bed.',
+      meaning: 'height displacement, m',
+    }),
+    declareField('terrain.detail', detailField(window), { unit: 'm', range: [-relief, relief] }),
   )
 }
 /** Rise of the ground along x and z per metre, as a field for masks and scattering. */
@@ -223,6 +286,10 @@ export function terrainShadows(
   options: Readonly<{ cascades?: number; patches?: number }> = {},
 ): Document {
   const { cascades = 4, patches = 4096 } = options
+  if (!Number.isInteger(cascades) || cascades < 1 || cascades > 6)
+    fail('terrainCascades', ['terrain.shadows', 'cascades'], 'Expected one to six terrain cascades.', {
+      cascades,
+    })
   return define(
     'terrain.shadows',
     feature(

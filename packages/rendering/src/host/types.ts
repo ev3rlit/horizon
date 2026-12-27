@@ -107,7 +107,7 @@ export type ViewOptions = Readonly<{
   /** Most parts of cycles to run per frame, over all cycles. The first result of a cycle does not
    * count, because its readers have nothing older to show. Default: no limit. */
   cycleBudget?: number
-  /** Optional producer-first order for interdependent view-local frequency cycles. */
+  /** Choose producer order for linked frequency cycles. The default is paced. */
   cycleOrder?: FrameRequest['cycleOrder']
   /** Hears how far the pipelines of a document are, when it is compiled for the first time, for a
    * change, a debug view or a new device. Until all are there the view draws what it drew before. */
@@ -133,6 +133,8 @@ export type FrameInput = Readonly<{ time: number; delta: number; cut?: boolean }
 
 export interface RenderView {
   readonly id: string
+  /** Starts at one and advances on renderer device replacement. */
+  readonly deviceGeneration: number
   readonly plan: Plan
   /** Changes parts of the view. A new document is compiled first, and everything that came
    * with it takes effect in one frame; until then the old picture stays. Without a document
@@ -157,8 +159,14 @@ export type ViewReport = Readonly<{
     adopted: number
     warnings: readonly string[]
     cycles: readonly CycleDecision[]
-    /** Current reads of frequency results, including both copies and their actual blend.
-     * Present only for views using dependency order. */
+    /** Time in seconds and input revisions of the last complete sample of each periodic job. */
+    completions?: readonly Readonly<{
+      id: Id
+      capturedTime: number
+      age: number
+      inputRevisions: Readonly<Record<Id, number>>
+    }>[]
+    /** Periodic inputs of other passes in dependency mode, including both completed copies. */
     reads?: readonly (StepRead & {
       readonly pass: Id
       readonly producer: Id
@@ -191,7 +199,8 @@ export type ViewReport = Readonly<{
     consumers: readonly Id[]
     sharedWith: readonly Id[]
   }>[]
-  timing: FrameTiming | null
+  /** The original device submission as well as the view-local frame number. */
+  timing: (FrameTiming & { submission?: number; deviceGeneration?: number }) | null
   metrics: Readonly<Record<string, number>>
 }>
 export interface Renderer {

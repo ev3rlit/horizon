@@ -45,6 +45,7 @@ import type { Candidate, Retention, Ticket } from './deformation-retention'
 export type Core = Readonly<{
   retention?: Retention
   device: Device
+  generation: number
   pool: StoragePool
   pipelines: PipelineCache
   uploads: Uploads
@@ -79,7 +80,7 @@ export type View = RenderView &
     /** Compiles everything again for a new device. When that fails, `render` says why. */
     revive(): void
     forget(): void
-    measured(timing: FrameTiming): void
+    measured(timing: NonNullable<ViewReport['timing']>): void
   }>
 
 /** Pins all inputs at the start of a group, before any view can submit commands. */
@@ -97,9 +98,35 @@ export type StagedView = Readonly<{
   submit(
     selection: FrameSelection,
     budget?: number,
-    onSubmitted?: (submission: number) => void,
+    onSubmitted?: (receipt: SubmissionReceipt) => void,
     ticket?: Ticket,
   ): readonly CycleDecision[]
+}>
+
+const owners = new WeakMap<SubmissionReceipt, WeakRef<RenderView>>()
+
+/** Check an accepted receipt without retaining its view after disposal or trusting a reusable name. */
+export function acceptedBy(receipt: SubmissionReceipt, view: RenderView): boolean {
+  return owners.get(receipt)?.deref() === view
+}
+
+/** Device-local submission and the exact plan steps that ran in this part of the group. */
+export type SubmissionReceipt = Readonly<{
+  /** Original presentation request. Separate requests may have the same time and delta. */
+  sequence: number
+  time: number
+  delta: number
+  cut: boolean
+  owner: string | null
+  /** The same owner under the display group timing API. */
+  view: string | null
+  deviceGeneration: number
+  submission: number
+  frame: number | null
+  planHash: string
+  passes: readonly number[]
+  size: readonly [number, number]
+  scale: readonly [number, number]
 }>
 
 type Settings = Readonly<{
@@ -136,6 +163,7 @@ type Instance = Member & {
 }
 /** What the last frame did, for reports and captures. */
 export type FrameRecord = Readonly<{
+  time: number
   frame: number
   scheduled: ScheduledFrame
   cpu: ReadonlyMap<Id, number>
@@ -171,7 +199,37 @@ const renderSizeOf = ({
   Math.max(1, Math.ceil((size[1] * numerator) / denominator)),
 ]
 
-function checkPlace({ size, place, cycleBudget }: Settings, limit: number) {
+function frequencyReads(facts: PlanFacts, frame: ScheduledFrame) {
+  return frame.steps.flatMap((step) => {
+    if (step.kind !== 'pass') return []
+    const reader = facts.passes[step.index]
+    return step.reads.flatMap((sample, index) => {
+      const input = reader.reads[index]
+      const producer = input?.resource.cycle
+      if (
+        !sample ||
+        !input ||
+        input.read.previous !== undefined ||
+        producer?.cycle.update.kind !== 'frequency' ||
+        reader.cycle === producer
+      )
+        return []
+      return [
+        {
+          ...sample,
+          pass: step.pass,
+          reader: reader.cycle?.cycle.id ?? null,
+          producer: producer.cycle.id,
+          revision: frame.state.resources[sample.resource].revision,
+        },
+      ]
+    })
+  })
+}
+
+function checkPlace({ size, place, cycleBudget, cycleOrder }: Settings, limit: number) {
+  if (cycleOrder !== undefined && cycleOrder !== 'dependency' && cycleOrder !== 'paced')
+    throw fault('cycleOrder', ['cycleOrder'], 'Cycle order must be paced or dependency.')
   if (cycleBudget !== undefined && !(Number.isInteger(cycleBudget) && cycleBudget >= 0))
     throw fault('cycleBudget', ['cycleBudget'], 'A cycle budget is a whole number of parts.', {
       cycleBudget: String(cycleBudget),
@@ -759,7 +817,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     function execute(
       selection?: FrameSelection,
       budget = settings.cycleBudget,
-      onSubmitted?: (submission: number) => void,
+      onSubmitted?: (receipt: SubmissionReceipt) => void,
       ticket?: Ticket,
     ) {
       try {
@@ -771,7 +829,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     function run(
       selection?: FrameSelection,
       budget = settings.cycleBudget,
-      onSubmitted?: (submission: number) => void,
+      onSubmitted?: (receipt: SubmissionReceipt) => void,
       ticket?: Ticket,
     ) {
       const shared = selection?.phase === 'shared'
@@ -926,9 +984,29 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           ticket.submitted(candidate, pins)
         } else core.retention?.forget(identity)
       }
-      if (onSubmitted) {
+      const receipt: SubmissionReceipt | undefined =
+        selection &&
+        Object.freeze({
+          sequence: selection.sequence,
+          time: input.time,
+          delta: input.delta,
+          cut: !!input.cut,
+          owner: shared ? null : id,
+          view: shared ? null : id,
+          deviceGeneration: core.generation,
+          submission: number,
+          frame: shared ? null : frame,
+          planHash: plan.hash,
+          passes: Object.freeze(
+            scheduled.steps.flatMap((step) => (step.kind === 'pass' ? [step.index] : [])),
+          ),
+          size: Object.freeze([...settings.size] as const),
+          scale: Object.freeze([...settings.scale] as const),
+        })
+      if (receipt && !shared) owners.set(receipt, new WeakRef(view))
+      if (receipt && onSubmitted) {
         try {
-          onSubmitted(number)
+          onSubmitted(receipt)
         } catch (error) {
           // An observer must not turn an accepted submission into a retry.
           frameWarnings.push(String(error))
@@ -963,6 +1041,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       const all = pool.all()
       const compiled = core.pipelines.statistics()
       last = {
+        time: input.time,
         frame,
         scheduled,
         cpu,
@@ -1047,6 +1126,9 @@ export function createView(options: ViewOptions, host: ViewHost): View {
 
   const view: View = {
     id,
+    get deviceGeneration() {
+      return host.core().generation
+    },
     get plan() {
       return current().ready.plan
     },
@@ -1101,26 +1183,21 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           adopted: frame,
           warnings: [...warnings],
           cycles: scheduled?.decisions ?? [],
-          ...(settings.cycleOrder === 'dependency' &&
-            scheduled && {
-              reads: scheduled.steps.flatMap((step) => {
-                if (step.kind !== 'pass') return []
-                const pass = facts.passes[step.index]
-                return step.reads.flatMap((read, i) => {
-                  if (!read || pass.reads[i]?.read.previous !== undefined) return []
-                  const producer = pass.reads[i]?.resource.cycle
-                  if (producer?.cycle.update.kind !== 'frequency' || producer === pass.cycle) return []
-                  const revision = scheduled.state.resources[read.resource].revision
-                  return [
-                    {
-                      ...read,
-                      pass: step.pass,
-                      producer: producer.cycle.id,
-                      reader: pass.cycle?.cycle.id ?? null,
-                      revision,
-                    },
-                  ]
-                })
+          ...(scheduled &&
+            settings.cycleOrder === 'dependency' && {
+              reads: frequencyReads(facts, scheduled),
+              completions: scheduled.decisions.flatMap(({ id, update }) => {
+                const sample = scheduled.state.cycles[id]?.completed
+                return update === 'frequency' && sample
+                  ? [
+                      {
+                        id,
+                        capturedTime: sample.time,
+                        age: last!.time - sample.time,
+                        inputRevisions: { ...sample.revisions },
+                      },
+                    ]
+                  : []
               }),
             }),
         },

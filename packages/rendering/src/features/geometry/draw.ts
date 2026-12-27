@@ -180,17 +180,16 @@ export const drawGbuffer = (
     ...options,
     set: 'opaque',
     writes: gbufferWrites(),
-    uses: ['surface.gbuffer'],
+    uses: ['surface.gbuffer', 'frame.motion'],
     shade: wgsl`
-      let invalid = in.before.w < 0.0 || (in.before.w > 0.0 && in.before.z <= 0.0);
-      let motion = select((in.now.xy / in.now.z - in.before.xy / select(in.before.z, 1.0, invalid)) * vec2f(0.5, -0.5), vec2f(0.0), invalid);
-      var material = surface_pack_material(surface);
-      if (invalid) { material.a = 1.0; }
+      let movement = select(frame_motion(in.now, in.before.xyz), vec3f(0.0, 0.0, 1.0), in.before.w < 0.0);
+      var packed = surface_pack_material(surface);
+      packed.a = max(packed.a, movement.z);
       return Out(
         surface_pack_albedo(surface),
         surface_pack_normal(surface),
-        material,
-        vec4f(motion, 0.0, 0.0),
+        packed,
+        vec4f(movement.xy, 0.0, 0.0),
       );
     `,
   })

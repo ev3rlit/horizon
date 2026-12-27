@@ -417,8 +417,12 @@ export async function displayFor(first: Commit, owner?: ReturnType<typeof runFor
     const actual = uniforms.slice(a.index)
     const stages = attempts.slice(a.submitted).filter((x) => x.status === 'accepted')
     assert.deepEqual(
-      shown.group.submissions,
-      stages.map(({ stage, frame }) => ({ view: stage === 'S' ? null : stage, submission: frame })),
+      shown.group.submissions.map(({ view, owner, submission }) => ({ view, owner, submission })),
+      stages.map(({ stage, frame }) => ({
+        view: stage === 'S' ? null : stage,
+        owner: stage === 'S' ? null : stage,
+        submission: frame,
+      })),
     )
     assert.deepEqual(
       stages.map((x) => x.stage),

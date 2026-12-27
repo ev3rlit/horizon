@@ -4,6 +4,7 @@
 
 | 피처 | 문서의 범위 |
 | --- | --- |
+| [Graphics v1 · 03 구현](graphics/v1/implementation.ko.md) | 통합 깊이·HDR, 이동하는 근경과 재질, 시간축과 적응형 해상도, 대기·조명·그림자를 하나의 렌더링 원본에 합성한다. [두 기록 장치 통합 검사](graphics/v1/contract.check.mjs) · [04 실기 결과와 설정](graphics/v1/results.ko.md) · [05 독립 검증](graphics/v1/final.ko.md) · [04 재개 결과와 남은 항목](graphics/v1/recovery.ko.md) · [16개 설정 비교](graphics/v1/measurements/recovery/costs.html) · [화면 비교](graphics/v1/measurements/recovery/index.html) |
 | [선언형 공개 API](declaration-api/README.md) | 월드 정의·목표 상태·연산·조회를 데이터로 구성하고 SDK, CLI, MCP와 에디터에서 함께 사용한다. [제안서](declaration-api/proposal.ko.md) · [공개 API 분류표](declaration-api/public-api.json) · [측정과 검증](declaration-api/measurements.ko.md) |
 | [컴파일 타임 역량 탐색](capability-discovery/README.md) | 공개 함수와 타입을 빌드할 때 자동으로 추출해 AI가 CLI에서 엔진의 역량을 조회하게 한다. [성공 기준과 단계](capability-discovery/development.ko.md) · [평가 계획](capability-discovery/evaluation.ko.md) · [제안서](capability-discovery/proposal.ko.md) |
 | [API Document](api-document/README.md) | [v1 제안서](api-document/v1/proposal.ko.md) · [구현과 검증](api-document/v1/README.md)은 공개 API와 가이드 조회를 다룬다. [v2 제안서](api-document/v2/proposal.ko.md) · [개발 계획](api-document/v2/development.ko.md) · [모드별 프롬프트](api-document/v2/prompt.ko.md)는 Passage에서 출발해 예제와 위키에서 합성 방법을 찾고 검증하는 절차를 다룬다. |

@@ -3,6 +3,8 @@
  * @module
  */
 export { frame, gbufferWrites } from './frame'
+export { opaqueHit, type HitPass } from './frame/hit'
+export { checkFrame } from './frame/check'
 export { present } from './present'
 export { bilinearResolve } from './resolve'
 export { simpleToneMap } from './tonemap'
@@ -29,6 +31,10 @@ export {
 } from './post'
 export { environmentSlots } from './common/environment'
 export {
+  ambientOcclusion,
+  skyLighting,
+  skyLightingSchema,
+  type SkyOptions,
   brdf,
   clusteredLights,
   deferredLighting,
@@ -49,12 +55,15 @@ export {
   type InstanceList,
 } from './geometry'
 export { atmosphere, skyComposite, skySlots } from './atmosphere'
+export { inspectCloudShadow, type CloudShadowSample } from './cloud'
 export { cloudDome, cloudHost, cloudLayer, cloudShadows, cloudView } from './cloud'
 export { groundFog, mediumMarch } from './fog'
 export * from './field'
 export * from './terrain'
+export * from './scatter'
+export * from './ground-masks'
 export * from './water'
-export { renderScales, temporalResolve } from './temporal'
+export * from './temporal'
 export { depthOfField, filmGrain, lensEffects, motionBlur } from './post'
 export { accumulateOverTime } from './common/accumulate'
 export { temporalModules, temporalSlots } from './common/temporal'

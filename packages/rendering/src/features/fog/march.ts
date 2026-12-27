@@ -52,8 +52,8 @@ export const mediumMarch = defineFeature({
         uniforms: { medium_range: f32(range, 'm'), medium_forward: f32(forward) },
         program: {
           uses: [
-            ...['volume.medium', 'frame.position', 'sun.light', 'sun.radiance', 'sun.visibility'],
-            ...['cloud.transmittance', 'sky.irradiance'],
+            ...['volume.medium', 'frame.position', 'sun.light', 'sun.incident', 'sun.visibility'],
+            'sky.irradiance',
           ],
           code: wgsl`
             fn kernel(id: vec3u) -> Out {
@@ -97,7 +97,7 @@ export const mediumMarch = defineFeature({
                 let p = ray * t;
                 let medium = volume_medium(p);
                 if (medium.a <= 0.0) { continue; }
-                let sun = sun_radiance(p) * (cloud_transmittance(p) * sun_visibility(p, sun_toward()));
+                let sun = sun_incident(p, sun_visibility(p, sun_toward()));
                 let left = exp(-medium.a * width);
                 // Exact for an even medium, so few steps lose no energy.
                 let share = through * (1.0 - left);

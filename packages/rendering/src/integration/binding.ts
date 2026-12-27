@@ -8,7 +8,8 @@ import {
   type WorldCommit,
 } from '../engine'
 import { fieldHost } from '../features/field/host'
-import { createRaster, type Raster } from '../features/field/raster'
+import { createRaster, squareSpacing, type Raster } from '../features/field/raster'
+import { groundPublication } from '../features/terrain/window'
 import type { HostModule, RenderWorld } from '../host'
 import { freeze, same } from '../ir/data'
 import { fail } from '../ir/fault'
@@ -57,13 +58,12 @@ export function fieldRaster(field: FieldPlan, contract: RenderPort): Result<Rast
     () => {
       const { ir } = field
       const { x, z, space } = ir.lattice
-      const dx = (x.max - x.min) / (x.count - 1),
-        dz = (z.max - z.min) / (z.count - 1)
+      const spacing = squareSpacing(ir.lattice)
       const { range } = contract.port
       if (
         space.unit !== 'm' ||
         !same(contract.domain, { space, axes: ['x', 'z'] }) ||
-        dx !== dz ||
+        spacing === null ||
         ir.filter !== 'linear' ||
         ir.edge !== 'clamp' ||
         ir.window ||
@@ -82,11 +82,7 @@ export function fieldRaster(field: FieldPlan, contract: RenderPort): Result<Rast
       const data = Float32Array.from(ir.values)
       if (!data.every(Number.isFinite))
         fail('fieldRange', [contract.id], 'A raster sample overflows float32.')
-      return createRaster(
-        { columns: x.count, rows: z.count, spacing: dx, origin: [x.min, z.min] },
-        data,
-        1,
-      )
+      return createRaster({ columns: x.count, rows: z.count, spacing, origin: [x.min, z.min] }, data, 1)
     },
     'runtime',
     'render.field',
@@ -102,6 +98,7 @@ type RasterLimit = Readonly<{ width: number; height: number }>
 function openBinding<S>(
   options: BindingOptions<S>,
   limits?: ReadonlyMap<string, RasterLimit>,
+  checkGrids?: (grids: ReadonlyMap<string, Raster>) => void,
 ): Result<WorldBinding<S>> {
   return attempt(
     () => {
@@ -184,6 +181,7 @@ function openBinding<S>(
             values[target] = typeof raw === 'number' ? raw : Object.freeze([...raw])
           }
         }
+        checkGrids?.(grids)
         const stamp = freeze({
           scope,
           clock,
@@ -314,10 +312,15 @@ export function linkRendering(
           )
         limits.set(binding.target, texture.size)
       }
+      const checkGrids = groundPublication(compiled.plan.document, limits, checked)
       return Object.freeze({
         ...compiled,
         open: <S>(options: Pick<BindingOptions<S>, 'clock' | 'scope' | 'provider'>) =>
-          openBinding({ ...options, bindings: compiled.source.bindings, ports: checked }, limits),
+          openBinding(
+            { ...options, bindings: compiled.source.bindings, ports: checked },
+            limits,
+            checkGrids,
+          ),
       })
     },
     'compile',

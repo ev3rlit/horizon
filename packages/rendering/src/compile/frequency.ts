@@ -1,5 +1,6 @@
 import type { Id } from '../ir/types'
 import type { CycleFacts, PlanFacts } from './facts'
+import { periodicLinks } from './periodic'
 import type { CycleDecision, CycleState } from './types'
 
 /** Only includes producers of the same or an earlier release. */
@@ -19,18 +20,10 @@ export function orderFrequencies(
     if (!linked.has(cycle)) linked.set(cycle, new Set())
     return linked.get(cycle)!
   }
-  const eligible = (c: CycleFacts | null): c is CycleFacts =>
-    c?.cycle.update.kind === 'frequency' && selected.has(c.cycle.id)
-  for (const pass of facts.passes) {
-    const reader = pass.cycle
-    if (!eligible(reader)) continue
-    for (const access of [...pass.reads, ...pass.sources, pass.depthRead]) {
-      if (!access || access.read.previous !== undefined) continue
-      const source = access.resource.cycle
-      if (!eligible(source) || source === reader) continue
-      include(reader).add(source)
-      include(source)
-    }
+  for (const [reader, source] of periodicLinks(facts)) {
+    if (!selected.has(reader.cycle.id) || !selected.has(source.cycle.id)) continue
+    include(reader).add(source)
+    include(source)
   }
 
   // Pass order need not be cycle order: a reader's first pass may be independent.

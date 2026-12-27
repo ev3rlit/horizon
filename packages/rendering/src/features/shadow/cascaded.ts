@@ -18,6 +18,7 @@ import {
 import { defineFeature, parameter } from '../../ir/feature'
 import { instanceFlag } from '../../scene/layout'
 import { cullInstances } from '../common/culling'
+import { boundReads, casterBounds, skipLit } from './bounds'
 import { casterModule, drawCasters } from './casters'
 import { blindSlot, patternModule } from './filter'
 
@@ -84,6 +85,10 @@ export const cascadedShadows = defineFeature({
       true,
       'Widens the penumbra with the distance to the caster, as the disc of the sun does.',
     ),
+    litBounds: parameter.boolean(
+      false,
+      'Build depth maxima when a cascade changes to skip soft filtering of fully lit receivers.',
+    ),
     maximumPenumbra: parameter.number(24, 'Largest radius of a penumbra.', {
       minimum: 2,
       maximum: 128,
@@ -105,6 +110,7 @@ export const cascadedShadows = defineFeature({
   },
   build: (options) => {
     const { count, resolution, cache, samples, soft, rotate, blend } = options
+    const bounded = soft && options.litBounds
     const size = extent.fixed(resolution, resolution, count)
     const shape = {
       format: 'depth32float',
@@ -133,6 +139,7 @@ export const cascadedShadows = defineFeature({
           ]
         : []),
       ...cascades.flatMap((item) => item.shared),
+      ...(bounded ? casterBounds(resolution, count) : []),
       implementation('compute', { needs: ['compute'] }, ...cascades.flatMap((item) => item.compute)),
       implementation('host', {}, ...cascades.flatMap((item) => item.host)),
       module('shadow.cascadeLookup', {
@@ -182,6 +189,7 @@ export const cascadedShadows = defineFeature({
         reads: [
           read('shadow.cascades', { as: 'shadow_map', compare: true }),
           ...(soft ? [read('shadow.cascades', { as: 'shadow_depth' })] : []),
+          ...(bounded ? boundReads() : []),
         ],
         samplers: { shadow_compare: sampler({ compare: 'greater-equal' }) },
         uniforms: {
@@ -189,7 +197,7 @@ export const cascadedShadows = defineFeature({
           shadow_distance: f32(input('shadow.cascades.distance'), 'm'),
           ...(soft && { shadow_sun_radius: f32(input('sun.angularRadius'), 'rad') }),
         },
-        code: visibilityCode({ soft, rotate, maximum: options.maximumPenumbra }),
+        code: visibilityCode({ soft, rotate, maximum: options.maximumPenumbra, bounded }),
       }),
       module('shadow.cascadeColors', {
         description: 'Tints the cascades for a debug view.',
@@ -291,7 +299,9 @@ function cascade(i: number, { cache, lod }: Options) {
   }
 }
 
-const visibilityCode = (options: Readonly<{ soft: boolean; rotate: boolean; maximum: number }>) => wgsl`
+const visibilityCode = (
+  options: Readonly<{ soft: boolean; rotate: boolean; maximum: number; bounded: boolean }>,
+) => wgsl`
   /** Share of the sun that one cascade lets through to a point of a surface. */
   fn shadow_filter(cascade: u32, p: vec3f, normal: vec3f, spin: f32) -> f32 {
     // half width of the map (m), range of its depth (m), width of a texel (m)
@@ -311,7 +321,7 @@ const visibilityCode = (options: Readonly<{ soft: boolean; rotate: boolean; maxi
     let slope = -n.xy / max(n.z, 0.02);
     let metre = vec2f(0.5, -0.5) / scale.x;
     var radius = 1.5 * texel;
-    ${options.soft ? softCode(options.maximum) : ''}
+    ${options.soft ? softCode(options.maximum, options.bounded) : ''}
     var light = 0.0;
     for (var k = 0u; k < u.shadow_samples; k++) {
       let offset = shadow_disc(k, u.shadow_samples, spin) * radius;
@@ -343,7 +353,7 @@ const visibilityCode = (options: Readonly<{ soft: boolean; rotate: boolean; maxi
     return 1.0 - shade * (1.0 - smoothstep(0.9, 1.0, away / u.shadow_distance));
   }
 `
-const softCode = (maximum: number) => wgsl`
+const softCode = (maximum: number, bounded: boolean) => wgsl`
   // Percentage closer soft shadows, Fernando 2005, for a light at infinity: the penumbra is as wide
   // as the sun seen from the point, times the distance to the caster.
   {
@@ -351,7 +361,7 @@ const softCode = (maximum: number) => wgsl`
     let widest = ${maximum.toFixed(1)} * texel;
     let search = clamp(spread * scale.w, 2.0 * texel, widest);
     let texels = vec2f(textureDimensions(shadow_depth, 0));
-    var height = 0.0;
+    ${bounded ? skipLit : ''}var height = 0.0;
     var found = 0.0;
     for (var k = 0u; k < u.shadow_samples; k++) {
       // Even in radius, so that near casters, whose cone is narrow, are not missed.

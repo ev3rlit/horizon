@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { attempt, checkTree, defineCall, EngineFault, err, issue, ok, type Result } from '../engine'
 import { compilePlanResult } from '../compile/plan'
+import { validateFramePlan } from '../features/frame/check'
 import { checkInputUses } from '../compile/inputs'
 import { define, type Change, type DocumentPart } from './compose'
 import { freeze } from './data'
@@ -14,6 +15,7 @@ import type { Capabilities, Document, Parameter, Plan } from './types'
 /** Checks the source envelope only. The host's trusted library checks and expands each call once. */
 export const renderingSourceSchema = z.strictObject({
   kind: z.literal('rendering.source'),
+  contract: z.literal('frame').optional(),
   version: z.literal(1),
   id: idSchema,
   program: z.strictObject({
@@ -196,6 +198,10 @@ export function compileSource(
   if (!checked.ok) return checked
   const built = compilePlanResult(document, capabilities)
   if (!built.ok) return err(sourceFault(built.error, origins, document).data)
+  if (source.contract === 'frame') {
+    const complete = attempt(() => validateFramePlan(built.value), 'compile', 'render.frame')
+    if (!complete.ok) return err(sourceFault(complete.error, origins, document).data)
+  }
   if (ports && source.bindings.length) {
     const linked = attempt(
       () => checkInputUses(built.value, source.bindings, ports),

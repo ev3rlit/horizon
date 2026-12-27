@@ -16,16 +16,27 @@ import type { RenderWorld } from '../host'
 import type { FrameInputs, WorldBinding } from './binding'
 import { createDisplayGroup, type DisplayGroupReport, type DisplayGroupRequest } from './group'
 
+/** A world snapshot and the revisions from which it was extracted, in producer microseconds. */
+export type ExtractedScene = Readonly<{
+  scope: Scope
+  tick: number
+  at: number
+  world: RenderWorld
+  revisions: Readonly<Record<string, number>>
+}>
+
 export type PresentedFrame = Readonly<{
   group: DisplayGroupReport
   execution: Report
   inputTick: number
   /** Producer stamp pinned for this request, including retries after a partial submission. */
   inputStamp: Stamp
+  stamp: Stamp
+  revisions?: ExtractedScene['revisions']
   committedThrough: number
 }>
 export type PresentationRequest = DisplayGroupRequest &
-  Readonly<{ world: RenderWorld; committedThrough: number }>
+  Readonly<{ world: RenderWorld; committedThrough: number; extracted?: ExtractedScene }>
 
 /** Use one external frame request per display group. The simulation cutoff is supplied in
  * producer microseconds, never inferred from presentation time. */
@@ -120,9 +131,12 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
               const { request } = active
               if (
                 request.world !== input.world ||
+                request.extracted?.world !== input.extracted?.world ||
+                !same(request.extracted, input.extracted) ||
                 request.time !== input.time ||
                 request.delta !== input.delta ||
                 request.cut !== input.cut ||
+                !same(request.cuts ?? {}, input.cuts ?? {}) ||
                 request.committedThrough !== input.committedThrough ||
                 request.cycleBudget !== input.cycleBudget ||
                 request.views.length !== input.views.length ||
@@ -145,8 +159,32 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
                 (active && input.committedThrough < active.request.committedThrough)
               )
                 return err(issue('render.staleInput'))
+              const scene = input.extracted
+              if (
+                scene &&
+                (scene.world !== input.world ||
+                  scene.tick !== pinned.value.tick ||
+                  scene.at !== pinned.value.stamp.at ||
+                  !same(scene.scope, owner) ||
+                  !scene.revisions ||
+                  typeof scene.revisions !== 'object' ||
+                  Array.isArray(scene.revisions) ||
+                  Object.values(scene.revisions).some((n) => !Number.isSafeInteger(n) || n < 0))
+              )
+                return err(issue('render.staleInput'))
               candidate = {
-                request: { ...input, views: [...input.views] },
+                request: {
+                  ...input,
+                  views: [...input.views],
+                  cuts: { ...input.cuts },
+                  ...(scene && {
+                    extracted: {
+                      ...scene,
+                      scope: pinned.value.stamp.scope,
+                      revisions: Object.freeze({ ...scene.revisions }),
+                    },
+                  }),
+                },
                 frame: pinned.value,
                 installed: false,
               }
@@ -196,6 +234,8 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
               execution: result.value,
               inputTick: frame.tick,
               inputStamp: frame.stamp,
+              stamp: frame.stamp,
+              ...(request.extracted && { revisions: request.extracted.revisions }),
               committedThrough: request.committedThrough,
             })
           } finally {

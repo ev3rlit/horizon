@@ -62,6 +62,8 @@ export const createSun = (): SunState => ({
 /** Decides for one frame where the cascades lie and which are drawn. */
 export function advanceSun(context: HostContext, state: SunState, settings: SunSettings): void {
   const { camera, frame, plan, world, outputSize } = context
+  // A rejected input must not mark this frame as already processed on a retry.
+  const changes = context.input('shadow.casters.changes') as readonly number[]
   if (state.plan !== plan || state.world !== world.id) {
     // Another plan may have made the maps anew, and another world casts other shadows.
     Object.assign(state, { plan, world: world.id, axes: null, cascades: [] })
@@ -76,7 +78,6 @@ export function advanceSun(context: HostContext, state: SunState, settings: SunS
   const forward = rotate(camera.rotation, [0, 0, -1])
   const diagonal = Math.tan(camera.fov / 2) * Math.hypot(1, outputSize[0] / outputSize[1])
   const splits = splitDistances(settings)
-  const changes = context.input('shadow.casters.changes') as readonly number[]
   const animated = isAnimated(plan)
   state.dynamic = (context.input('scene.casters.dynamic') as number) > 0
   state.distance = settings.distance

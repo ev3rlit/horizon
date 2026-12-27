@@ -10,21 +10,24 @@ import {
   layoutOf,
   rangesOf,
   updateRelief,
-  type LayoutOptions,
   type Patch,
+  type Protection,
   type Ranges,
   type Relief,
 } from './levels'
-import { heightsId, type TerrainFilter } from './resources'
+import { heightsId } from './resources'
+import { checkDetailRaster, detailId, terrainSettings } from './window'
 
 export type TerrainHostOptions = Readonly<{
   /** Id of the material that covers the ground. The document has it in the set `terrain`. */
   material: Id
 }>
-type Settings = LayoutOptions & Readonly<{ patches: number; relief: number; filter?: TerrainFilter }>
 /** What follows from the heights. All views of a world share it. */
 type Ground = {
   raster: Raster | null
+  detail: Raster | null
+  protection?: Protection
+  pad: number
   settings: string
   relief: Relief | null
   revision: number
@@ -32,8 +35,8 @@ type Ground = {
   changes: readonly Readonly<{ revision: number; change: readonly number[] }>[]
 }
 type View = {
-  /** Revisions of the ground in the frame before and in the frame that was asked for last. */
-  told: { frame: number; before: number; now: number }
+  /** Last revision whose changes reached the shadow work of an accepted frame. */
+  told: number
   revision: number
   limit: number
   ranges: Ranges | null
@@ -41,27 +44,56 @@ type View = {
   grid: number | null
 }
 
-const settingsOf = (context: HostContext): Settings => {
-  const found = context.plan.document.features.find((item) => item.id === 'terrain')
+const settingsOf = (context: HostContext) => {
+  const found = terrainSettings(context.plan.document)
   if (!found)
     fail('missingTerrain', ['features'], 'terrainHost needs the feature terrain', {}, 'validation')
-  return Object.fromEntries(
-    Object.entries(found.parameters).map(([key, { value }]) => [key, value]),
-  ) as Settings
+  return found
 }
 function groundOf(context: HostContext): Ground & { raster: Raster; relief: Relief } {
   const ground = context.state('world', (): Ground => ({
     raster: null,
+    detail: null,
+    pad: 0,
     settings: '',
     relief: null,
     revision: 0,
     changes: [],
   }))
   const raster = hostRaster(context, heightsId)
-  const { quads, refinement, closeDistance, filter = 'cubic' } = settingsOf(context)
-  const settings = [quads, refinement, closeDistance, filter].join(' ')
-  if (ground.raster === raster && ground.settings === settings)
+  const options = settingsOf(context)
+  const {
+    quads,
+    refinement,
+    closeDistance,
+    filter = 'cubic',
+    detailCells,
+    detailStep,
+    protectedRadius,
+    relief: pad,
+  } = options
+  const detail = detailCells ? hostRaster(context, detailId) : null
+  const settings = [
+    quads,
+    refinement,
+    closeDistance,
+    filter,
+    detailCells,
+    detailStep,
+    protectedRadius,
+    pad,
+  ].join(' ')
+  if (ground.raster === raster && ground.detail === detail && ground.settings === settings)
     return ground as ReturnType<typeof groundOf>
+  if (detail) checkDetailRaster(raster, detail, options)
+  const half = (detailCells * detailStep) / 2
+  const protection = detail
+    ? {
+        x: detail.origin[0] - raster.origin[0] + half,
+        z: detail.origin[1] - raster.origin[1] + half,
+        radius: protectedRadius,
+      }
+    : undefined
   const layout = layoutOf(raster, { quads, refinement, closeDistance })
   if (!layout)
     fail(
@@ -74,31 +106,53 @@ function groundOf(context: HostContext): Ground & { raster: Raster; relief: Reli
   const known = ground.relief && ground.settings === settings && sameShape(ground.raster!, raster)
   const relief = known ? ground.relief! : createRelief(layout)
   const region = changedRegion(raster, known ? ground.raster : null)
+  const change: number[] = []
   if (region) {
+    // Include the previous heights before mutating the shared relief. A translated bed
+    // invalidates the old terrain at its former position as well as the new one.
+    if (ground.raster && ground.relief)
+      change.push(
+        ...casterChange(ground.raster, ground.relief, known ? region : whole(ground.raster), ground.pad),
+      )
     updateRelief(relief, raster, region)
-    const change = casterChange(raster, relief, region)
+    change.push(...casterChange(raster, relief, region, pad))
+  }
+  if (known && detail !== ground.detail) {
+    // The old window falls back to the bed. Only invalidating the arrival region
+    // would leave the departing caster in the cache of a distant cascade.
+    if (ground.detail)
+      change.push(...casterChange(ground.detail, relief, whole(ground.detail), ground.pad))
+    if (detail) change.push(...casterChange(detail, relief, whole(detail), pad))
+  }
+  if (change.length) {
     ground.revision++
     ground.changes = [...ground.changes, { revision: ground.revision, change }].slice(-32)
   }
-  Object.assign(ground, { raster, settings, relief })
+  Object.assign(ground, { raster, settings, relief, detail, protection, pad })
   return ground as ReturnType<typeof groundOf>
 }
 const sameShape = (a: Raster, b: Raster) =>
-  a.columns === b.columns && a.rows === b.rows && a.spacing === b.spacing
+  a.columns === b.columns &&
+  a.rows === b.rows &&
+  a.spacing === b.spacing &&
+  a.origin[0] === b.origin[0] &&
+  a.origin[1] === b.origin[1]
+const whole = (r: Raster): Region => ({ x: 0, y: 0, width: r.columns, height: r.rows })
 
 /** Middle and radius of what a region of samples can hide from the sun, m, in the format of
  * `scene.casters.changes`. The last number stays 0 because `terrainShadows` draws the ground into
  * `shadow.cascades` alone. */
-function casterChange(raster: Raster, relief: Relief, region: Region): number[] {
+function casterChange(raster: Raster, relief: Relief, region: Region, pad: number): number[] {
   const { spacing, origin } = raster
   const top = relief.layout.top
-  const [least, most] = [Math.min(...relief.low[top]), Math.max(...relief.high[top])]
+  const least = relief.low[top].reduce((n, v) => Math.min(n, v), Infinity)
+  const most = relief.high[top].reduce((n, v) => Math.max(n, v), -Infinity)
   const half = [region.width, region.height].map((count) => ((count + 1) * spacing) / 2)
   return [
     origin[0] + (region.x - 1) * spacing + half[0],
     (least + most) / 2,
     origin[1] + (region.y - 1) * spacing + half[1],
-    Math.hypot(...half, (most - least) / 2),
+    Math.hypot(...half, (most - least) / 2 + pad),
     0,
   ]
 }
@@ -106,7 +160,7 @@ function casterChange(raster: Raster, relief: Relief, region: Region): number[] 
 const viewOf = (context: HostContext): View =>
   context.state('view', (): View => ({
     ...{ revision: -1, limit: 0, ranges: null, patches: [], grid: null },
-    told: { frame: -1, before: 0, now: 0 },
+    told: 0,
   }))
 /** The camera in metres from the first sample. */
 function eyeOf(context: HostContext, { origin }: Raster) {
@@ -121,19 +175,26 @@ const clearanceOf = (context: HostContext) => {
 /** Ground that changed since the frame before, in the format of `scene.casters.changes`. */
 function changesOf(context: HostContext): number[] {
   const { changes, revision } = groundOf(context)
-  const { told } = viewOf(context)
-  if (told.frame !== context.frame)
-    Object.assign(told, { frame: context.frame, before: told.now, now: revision })
-  return changes.filter((item) => item.revision > told.before).flatMap((item) => item.change)
+  const view = viewOf(context)
+  context.afterSubmit(() => {
+    view.told = revision
+  })
+  if (view.told < revision - changes.length) return [0, 0, 0, 1e20, 0]
+  return changes.filter((item) => item.revision > view.told).flatMap((item) => item.change)
 }
 
 function select(context: HostContext): void {
-  const { relief, raster, revision } = groundOf(context)
+  const { relief, raster, revision, protection } = groundOf(context)
   const settings = settingsOf(context)
   const state = viewOf(context)
   const asked = context.running!.uniforms.pixel_error as number
   const pixelAngle = (2 * Math.tan(context.camera.fov / 2)) / context.renderSize[1]
-  const options = { clearance: clearanceOf(context), pad: settings.relief, limit: settings.patches }
+  const options = {
+    clearance: clearanceOf(context),
+    pad: settings.relief,
+    limit: settings.patches,
+    protection,
+  }
   let error = asked
   let patches: readonly Patch[] | null = null
   // Budget first: a view that needs more patches gets larger errors, never holes.
@@ -238,6 +299,16 @@ export function terrainHost(options: TerrainHostOptions): HostModule {
   return {
     id: 'terrain',
     inputs: {
+      'terrain.protected': (context) => {
+        const held = groundOf(context).protection
+        return held ? [held.x, held.z, held.radius] : [0, 0, -1]
+      },
+      'terrain.detailCenter': (context) => {
+        const { protection, raster } = groundOf(context)
+        if (!protection)
+          fail('groundWindow', ['terrain.detailCenter'], 'A detail window has not been declared.')
+        return [protection.x + raster.origin[0], protection.z + raster.origin[1]]
+      },
       'terrain.eye': (context) => {
         const { x, z } = eyeOf(context, groundOf(context).raster)
         return [x, z]

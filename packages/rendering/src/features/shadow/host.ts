@@ -9,6 +9,7 @@ import type { Vec3 } from '../../scene/types'
 import { placeTiles, viewMatrix, viewPlanes, type LightView, type LocalLight } from './atlas'
 import { windowCenter, windowMatrix, windowPlanes } from './cascades'
 import { lightBuffer, tileBuffer } from './local'
+import { validateCasterLayers } from './layers'
 import { advanceSun, createSun, isAnimated, type Cascade, type SunSettings, type SunState } from './sun'
 import { createTiles, scheduleTiles, type Face, type Tiles, type TileSettings } from './tiles'
 
@@ -81,6 +82,7 @@ function sunState(context: HostContext): SunState | null {
   const settings = optionsOf<SunSettings>(context, 'shadow.cascaded')
   if (!settings) return null
   const { sun } = stateOf(context)
+  if (sun.plan !== context.plan) validateCasterLayers(context.plan)
   if (sun.frame !== context.frame || sun.plan !== context.plan) advanceSun(context, sun, settings)
   return sun
 }
@@ -106,6 +108,8 @@ function localState(context: HostContext): LocalState | null {
   const { local } = stateOf(context)
   const { frame, plan, world, camera, renderSize } = context
   if (local.frame === frame && local.plan === plan && local.world === world.id) return local
+  const changes = context.input('shadow.casters.changes') as readonly number[]
+  const planes = context.input('camera.frustum') as readonly number[]
   const stage = shadowOf(context)
   const data = stage && world.deformations?.instances.length ? world.deformations : undefined
   // New samples and placements can wait for the next cycle. A changed draw
@@ -172,9 +176,6 @@ function localState(context: HostContext): LocalState | null {
       textures: data && world.textures.slice(),
     })
   }
-  local.frame = frame
-  const planes = context.input('camera.frustum') as readonly number[]
-  const changes = context.input('shadow.casters.changes') as readonly number[]
   if (data && local.pending?.length) {
     // A sample may change many times before the last tile. Coalesce the
     // invalidations without growing an unbounded list of old spheres.
@@ -210,6 +211,7 @@ function localState(context: HostContext): LocalState | null {
     context.measure('render.shadow.deformation.tick', local.tick!)
     context.measure('render.shadow.deformation.remaining', stage.remaining)
   }
+  local.frame = frame
   context.measure('render.shadow.tiles.drawn', local.tiles.updates.length)
   return local
 }
@@ -340,10 +342,28 @@ export type ShadowHostOptions = Readonly<{
    * radius means everything. */
   changes?: readonly Id[]
 }>
+/** Each sphere must be present, including its flag. An infinite radius dirties the entire map. */
+function validChanges(value: InputValue): value is readonly number[] {
+  if (!Array.isArray(value) || value.length % 5 !== 0) return false
+  for (let i = 0; i < value.length; i += 5) {
+    const radius = value[i + 3]
+    const still = value[i + 4]
+    if (
+      !Number.isFinite(value[i]) ||
+      !Number.isFinite(value[i + 1]) ||
+      !Number.isFinite(value[i + 2]) ||
+      typeof radius !== 'number' ||
+      !(radius >= 0) ||
+      (still !== 0 && still !== 1)
+    )
+      return false
+  }
+  return true
+}
 /** Reads one of the inputs that `shadowHost` was given. */
 function changesFrom(context: HostContext, id: Id): readonly number[] {
   const value = context.input(id)
-  if (!Array.isArray(value) || value.length % 5 || value.some((item) => Number.isNaN(item)))
+  if (!validChanges(value))
     throw fault(
       'casterChanges',
       ['inputs', id],
@@ -351,7 +371,7 @@ function changesFrom(context: HostContext, id: Id): readonly number[] {
       { input: id, length: Array.isArray(value) ? value.length : null },
       'runtime',
     )
-  return value as readonly number[]
+  return value
 }
 
 /** Supplies the inputs of `cascadedShadows` and `localShadows`: where every map lies, and whether

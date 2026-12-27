@@ -217,6 +217,13 @@ export class Backend implements WebGL2Device {
     this.assertAlive()
     checkTextureWrite(to, region, data)
     const texture = this.textureOf(to.texture)
+    if (this.session?.stagesUploads) {
+      const target = { ...to },
+        area = { ...region }
+      return this.session.stageUpload(texture.label, data, (bytes) =>
+        this.textures.write(target, area, bytes),
+      )
+    }
     this.session?.beforeWrite(texture)
     this.textures.write(to, region, data)
     this.verify(to.texture.description.label)
@@ -232,6 +239,10 @@ export class Backend implements WebGL2Device {
     this.assertAlive()
     checkBufferWrite(handle, offset, data)
     const buffer = this.bufferOf(handle)
+    if (this.session?.stagesUploads)
+      return this.session.stageUpload(buffer.label, data, (bytes) =>
+        this.buffers.write(buffer, offset, bytes),
+      )
     this.session?.beforeWrite(buffer)
     this.buffers.write(buffer, offset, data)
     this.verify(buffer.label)
@@ -745,34 +756,98 @@ class Recording implements Encoder {
     })
   }
 
-  /** Hands everything recorded so far to the GPU. */
-  private flush() {
+  /** Detach the current run and upload its uniforms exactly once. */
+  private prepare() {
     const { device, commands, used } = this
     const { gpu: gl } = device
     this.commands = []
     this.used = 0
     this.touched.clear()
-    let done = 0
     try {
       if (used) {
         gl.bindBuffer(gl.UNIFORM_BUFFER, device.uniformBuffer)
         // New storage each time: the GPU may still read what the last upload wrote.
         gl.bufferData(gl.UNIFORM_BUFFER, this.staging, gl.STREAM_DRAW, 0, used)
       }
-      for (; done < commands.length; done++) {
-        const { run, label } = commands[done]!
-        run()
-        device.verify(label)
-      }
     } catch (error) {
-      for (const { fail } of commands.slice(done)) fail?.(error)
+      for (const { fail } of commands) fail?.(error)
       throw error
     } finally {
       this.offsets = []
     }
+    return commands
   }
+
+  /** Hands everything recorded so far to the GPU. */
+  private flush() {
+    const commands = this.prepare()
+    let done = 0
+    try {
+      for (; done < commands.length; done++) {
+        const { run, label } = commands[done]!
+        run()
+        this.device.verify(label)
+      }
+    } catch (error) {
+      for (const { fail } of commands.slice(done)) fail?.(error)
+      throw error
+    }
+  }
+
+  /** Internal profiling path on an exclusive device. The caller must await completion
+   * before reusing the device. Only the command schedule changes, never attachments,
+   * uniform offsets, resource lifetimes or the number of encoder submissions. */
+  async submitWithFences(size: number, barrier: (labels: string[], last: boolean) => Promise<void>) {
+    this.assertOpen()
+    if (!Number.isSafeInteger(size) || size < 1) throw Error('Invalid fence interval')
+    this.open = false
+    const { device } = this
+    let commands: Command[] = []
+    let done = 0
+    try {
+      commands = this.prepare()
+      if (this.interrupted || !commands.length || commands.some((c) => c.fail))
+        throw Error('Fenced profiling needs one uninterrupted command list without readback')
+      while (done < commands.length) {
+        const batch = commands.slice(done, done + size)
+        for (const { run, label } of batch) {
+          run()
+          device.verify(label)
+          done++
+        }
+        await barrier(
+          batch.map((c) => c.label),
+          done === commands.length,
+        )
+        device.assertAlive()
+      }
+      device.timer.end()
+    } catch (error) {
+      for (const { fail } of commands.slice(done)) fail?.(error)
+      throw error
+    } finally {
+      device.timer.cancel()
+      device.finish(this.staging)
+    }
+  }
+
+  private interrupted = false
+  stagesUploads = false
+
+  /** Host work can overwrite a buffer used by an earlier pass. Snapshot its bytes
+   * at the write and apply them in order rather than issuing the earlier draws
+   * ahead of the first barrier. Only the exclusive profiler opts into this. */
+  stageUpload(label: string, data: ArrayBufferView, apply: (bytes: Uint8Array<ArrayBuffer>) => void) {
+    this.assertOpen()
+    const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength).slice()
+    this.commands.push({ label: label + ' upload', run: () => apply(bytes) })
+  }
+
   beforeWrite(resource: Handle) {
-    if (this.touched.has(resource)) this.flush()
+    if (this.touched.has(resource)) {
+      this.interrupted = true
+      this.flush()
+    }
   }
 
   /** Forgets a frame that failed halfway, so that the next one starts clean. */
