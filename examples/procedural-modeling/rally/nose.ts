@@ -105,7 +105,14 @@ export function nose(car: Car) {
       mix(1594, tip, Math.sin((t * pi) / 2)),
     ]
   }
-  surface('Panel', 'body', (u, v) => skin(mix(-652.5, 652.5, u), mix(770, 1594, v)), 96, 24)
+  surface(
+    'Panel',
+    'body',
+    (u, v) =>
+      skin(mix(-652.5, 652.5, u), v < 1 / 25 ? 770 + 56 * v * 25 : 826 + (768 * (v * 25 - 1)) / 24),
+    96,
+    25,
+  )
   for (const side of [-1, 1]) {
     tube(
       'Gap' + side,

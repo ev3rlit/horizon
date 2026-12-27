@@ -33,7 +33,11 @@ export function wingSource(end: number, flare: number): ModelSource {
   const height = [326, 538.077, 710, 710, 710, 538.077, 326]
   for (let i = 0; i <= 6; i++) {
     const z = end * 1210 + (i - 3) * 128
-    const top = hood(z)
+    // Use derivative handles at 1/3 and 2/3 of each span. Sampling a quadratic
+    // directly at the handles lowers the crown relative to the bonnet.
+    const anchor = z + (i % 3 === 1 ? -128 : i % 3 === 2 ? 128 : 0)
+    const slope = end > 0 ? -0.054 - 0.000126 * (anchor - 826) : 0.08 + 0.000064 * (-anchor - 826)
+    const top = hood(anchor) + slope * (z - anchor)
     const outside = i === 0 || i === 6
     const x = [882, 903, 920, 920, 920, 903, 882][i]
     const line: V[] = [
@@ -166,11 +170,16 @@ export function flank(car: Car) {
         (u, v) => {
           const [x, y] = outerRib(v, z0)
           const t = u * 1.42
-          return [
-            x - (182 - 181 * v ** 3) * (1 - Math.cos(t)),
-            y + u * (end > 0 ? -41 : -19),
-            z0 + end * 301 * Math.sin(t),
-          ]
+          let px = x - (182 - 181 * v ** 3) * (1 - Math.cos(t))
+          const py = y + u * (end > 0 ? -41 : -19)
+          // The return wraps around the lamp bucket. Leave clearance for the
+          // seal, including the chords between sampled elevations.
+          if (end > 0) {
+            const d = Math.hypot(px - 618, py - 591)
+            const tuck = d - 154
+            px += 0.5 * (Math.hypot(tuck, 6) - tuck)
+          }
+          return [px, py, z0 + end * 301 * Math.sin(t)]
         },
         32,
         24,
