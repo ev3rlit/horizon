@@ -257,7 +257,12 @@ function checkMaterials(ready: ReadyPlan, world: RenderWorld) {
     const required = world.virtualGeometry.raster
       ? 'geometry.virtual.resolve'
       : 'geometry.virtual.traverse'
-    if (!ready.plan.passes.some((row) => row.pass.id === required)) {
+    // A debug view of e.g. the depth pyramid can legitimately prune the final
+    // material pass. Only accept unused passes of the selected implementation.
+    if (
+      !ready.plan.passes.some((row) => row.pass.id === required) &&
+      !ready.plan.culled.some((row) => row.pass === required && row.reason === 'unused')
+    ) {
       throw fault(
         'virtualGeometry',
         ['world', 'virtualGeometry'],

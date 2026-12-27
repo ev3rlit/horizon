@@ -111,9 +111,9 @@ export const countOnGpu = (occlusion: boolean): readonly ListPart[] => [
 /** Offers pictures of levels, instances and culling. Nothing is drawn for them until one is shown. */
 export function geometryViews(
   list: InstanceList,
-  options: Readonly<{ occlusion: boolean; impostors: boolean }>,
+  options: Readonly<{ occlusion: boolean; impostors: boolean; software?: boolean }>,
 ): readonly (ListPart | DebugView)[] {
-  const { occlusion, impostors } = options
+  const { occlusion, impostors, software } = options
   const target = [write('geometry.marks', { as: 'marks', commutes: true, clear: [0, 0, 0, 0] })]
   const depth = { resource: 'scene.depth', stage: 'opaque', write: false, compare: 'equal' } as const
   const reads: Read[] = [
@@ -180,6 +180,42 @@ export function geometryViews(
           }),
         ]
       : []),
+    // Software clusters leave the hardware draw lists. Test their elected depth
+    // against the final scene so a nearer hardware surface keeps its own mark.
+    ...(software
+      ? [
+          pass.raster('geometry.virtual.mark', {
+            description: 'Marks visible software instances in geometry debug views.',
+            depth,
+            writes: target,
+            reads: [
+              read('geometry.virtual.visibility', { as: 'virtual_pixels' }),
+              read('geometry.lod', { as: 'lods' }),
+            ],
+            uniforms: { width: u32(input('virtual.width')) },
+            program: {
+              uses,
+              code: wgsl`
+                struct VirtualMark {
+                  @location(0) marks: vec4f,
+                  @builtin(frag_depth) depth: f32,
+                }
+                @fragment
+                fn fragment(in: Screen) -> VirtualMark {
+                  let pixel = vec2u(in.position.xy);
+                  let hit = virtual_pixels[pixel.y * u.width + pixel.x];
+                  if (hit.owner == 0u) { discard; }
+                  let slot = hit.owner >> 16u;
+                  var marks = geometry_mark(slot, lods[slot].selection, 0u, false);
+                  // Software coverage is independent of both hardware culling phases.
+                  marks.b = 0.5;
+                  return VirtualMark(marks, bitcast<f32>(hit.depthBits));
+                }
+              `,
+            },
+          }),
+        ]
+      : []),
     debugView('lod', {
       description:
         'Level of detail: green is the finest, then yellow, red, violet. Impostors are white.',
@@ -195,10 +231,13 @@ export function geometryViews(
     }),
     debugView('culling', {
       description:
-        'Green was visible by the depth of the previous frame, red only by that of this frame, and yellow is in a transition.',
+        'Green was visible by the depth of the previous frame, red only by that of this frame, and yellow is in a transition.' +
+        (software ? ' Cyan is software coverage.' : ''),
       resource: 'geometry.marks',
       uses,
-      show: 'geometry_culling_color(value)',
+      show: software
+        ? 'select(geometry_culling_color(value), vec3f(0.1, 0.8, 0.95) * (0.6 + 0.4 * value.g), abs(value.b - 0.5) < 0.01)'
+        : 'geometry_culling_color(value)',
     }),
     ...(occlusion
       ? [
