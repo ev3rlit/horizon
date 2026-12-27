@@ -18,7 +18,7 @@ const browser = await chromium.launch({
 })
 
 async function trip(id) {
-  const page = await browser.newPage({ viewport: { width: 1376, height: 898 } })
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
   const file = (suffix) => join(out, id + suffix)
   const errors = [],
     checkpoints = []
@@ -65,16 +65,27 @@ async function trip(id) {
       '',
       drive ? { 목표: 'A 이끼', 입수: '0회' } : { 날씨: '맑음', 소지품: '젖은 장갑판' },
     )
+    const offer = page.locator('#interact')
+    ok(await offer.isHidden())
     await page.keyboard.press('1')
+    async function checkOffer() {
+      await offer.waitFor({ state: 'visible', timeout: 90000 })
+      report.offer = await offer.getAttribute('aria-label')
+      deepStrictEqual(report.offer, drive ? '표본 기록' : '장갑판 교환')
+    }
     if (drive) {
+      await checkOffer()
       await checkpoint('ford', '바퀴가 물에 잠겨', { 입수: '1회', 목표: 'B 현무암' })
       await checkpoint('end', '귀환 능선 도착', { 입수: '2회', 속도: '0 km/h', 목표: '귀환' })
     } else {
       await checkpoint('rain', '수문이 닫혔습니다', { 날씨: '비', 소지품: '젖은 장갑판' }, false)
       await checkpoint('seal', '장갑판 앞에서 멈춘 뒤', { 목표: '27번 창고', 날씨: '비' })
+      await checkOffer()
       await checkpoint('end', '산길에 복귀', { 날씨: '맑음', 소지품: '새 장갑판', 목표: '산길 · 0 m' })
     }
-    await page.locator('details summary').click()
+    ok(await offer.isHidden())
+    await page.mouse.move(80, 80)
+    await page.locator('#tools').click()
     const pending = page.waitForEvent('download')
     await page.locator('#save').click()
     const input = file('-inputs.json')

@@ -14,7 +14,7 @@ const browser = await chromium.launch({
 })
 try {
   for (const id of wanted) {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 950 } })
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
     const code = 'D' + String(id).padStart(2, '0')
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
@@ -90,6 +90,7 @@ try {
         }
         await snapshot('')
         const act = page.locator('#controls button')
+        await page.locator('#actions').click()
         report.actions = []
         const inputs = {
           1: [0, 1, 1, 3],
@@ -111,7 +112,7 @@ try {
           18: [0, 1],
         }
         for (const index of inputs[id] ?? [0]) {
-          const label = await act.nth(index).innerText()
+          const label = await act.nth(index).getAttribute('aria-label')
           await act.nth(index).click()
           await ready((await info()).frames + (id === 6 ? 11 : 3))
           report.actions.push({ label, ...(await info()) })
@@ -129,7 +130,7 @@ try {
         if (id === 8) assert.match(last.state, /1회/)
         if (id === 16) assert.match(last.state, /후보 여러 개/)
         if (id === 6 || id === 1 || id === 5 || id === 8) {
-          await page.locator('summary').click()
+          await page.locator('#tools').click()
           const download = page.waitForEvent('download')
           await page.locator('#snap').click()
           await (await download).saveAs(join(out, code + '-native.png'))

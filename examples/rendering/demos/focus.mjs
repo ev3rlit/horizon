@@ -25,7 +25,7 @@ const cases = [
 ]
 try {
   for (const [name, params] of cases) {
-    const page = await browser.newPage({ viewport: { width: 1600, height: 1100 } })
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => {
@@ -41,9 +41,10 @@ try {
       assert.equal(await page.locator('body').getAttribute('data-error'), null)
       const detail = await page.locator('#metrics').innerText()
       if (name === 'sunset') assert.match(detail, /해질녘/)
-      if (name.startsWith('D06')) assert.equal(await page.locator('nav a[href*="D11"]').count(), 0)
+      if (name.startsWith('D06')) assert.equal(await page.locator('#strip a[href*="D11"]').count(), 0)
+      await page.mouse.move(80, 80)
       await page.locator('#pause').click()
-      await page.locator('details summary').click()
+      await page.locator('#tools').click()
       async function save(action, suffix) {
         const download = page.waitForEvent('download')
         await page.locator(action).click()
