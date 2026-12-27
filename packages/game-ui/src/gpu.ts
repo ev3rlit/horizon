@@ -166,16 +166,29 @@ export async function mountGPU(
   wrapper.style.position = 'relative'
   let disposed = false
 
-  const host = mountElements(wrapper, options, true)
-  const surface = await createGPU(canvas, backend, {
-    ...options,
-    onLoss(reason) {
-      host.invalidate()
-      host.element.inert = true
-      host.element.hidden = true
-      options.onLoss?.(reason)
-    },
-  }).catch((error) => {
+  let recovering = false
+  let ready = true
+  const host = mountElements(
+    wrapper,
+    { ...options, authorize: (item) => ready && (options.authorize?.(item) ?? true) },
+    true,
+  )
+  function suspend() {
+    ready = false
+    host.invalidate()
+    host.element.inert = true
+    host.element.hidden = true
+  }
+  function open() {
+    return createGPU(canvas, backend, {
+      ...options,
+      onLoss(reason) {
+        suspend()
+        options.onLoss?.(reason)
+      },
+    })
+  }
+  let surface = await open().catch((error) => {
     host.dispose()
     throw error
   })
@@ -183,25 +196,52 @@ export async function mountGPU(
   wrapper.prepend(canvas)
   canvas.setAttribute('aria-hidden', 'true')
   host.element.style.inset = '0'
-  let revision = 0
-  return {
-    ...host,
-    surface,
-    async update(frame: UIFrame) {
-      if (disposed) throw Error('ui.closed')
-
-      const snapshot = structuredClone(frame)
-      validateFrame(snapshot)
-      const result = await surface.draw({
+  let revision = 0,
+    generation = 1
+  let last: UIFrame | undefined
+  let updating = false
+  async function paint(frame: UIFrame) {
+    if (disposed) throw Error('ui.closed')
+    if (updating) throw Error('ui.gpu.busy')
+    const snapshot = structuredClone(frame)
+    validateFrame(snapshot)
+    const owner = surface
+    updating = true
+    try {
+      // Invalidate held actions before the asynchronous device upload. Changes in
+      // paint alone must neither cancel an activation nor reset an IME draft.
+      const changed = new Map(snapshot.items.map((item) => [item.key, item]))
+      if (
+        last?.items.findLast((i) => i.role === 'dialog')?.key !==
+        snapshot.items.findLast((i) => i.role === 'dialog')?.key
+      )
+        host.invalidate()
+      for (const previous of last?.items ?? []) {
+        const next = changed.get(previous.key)
+        if (
+          previous.action &&
+          (!next ||
+            next.generation !== previous.generation ||
+            next.action !== previous.action ||
+            next.disabled !== previous.disabled ||
+            next.role !== previous.role ||
+            next.modal !== previous.modal ||
+            (previous.role === 'button' && next.value !== previous.value))
+        )
+          host.invalidate(previous.key)
+      }
+      const result = await owner.draw({
         ...snapshot,
         items: snapshot.items.filter((item) => item.kind !== 'control' && !item.action),
       })
-      if (disposed) throw Error('ui.gpu.stale')
+      const view = canvas.ownerDocument.defaultView
+      if (view) await new Promise<void>((resolve) => view.requestAnimationFrame(() => resolve()))
+      if (disposed || owner !== surface) throw Error('ui.gpu.stale')
       const epoch = ++revision
       if (
         !result.present({
           run: 'hud',
-          generation: 1,
+          generation,
           view: 'canvas',
           frame: epoch,
           inputStamp: epoch,
@@ -214,7 +254,44 @@ export async function mountGPU(
       wrapper.style.width = canvas.style.width = snapshot.width + 'px'
       wrapper.style.height = canvas.style.height = snapshot.height + 'px'
       host.update(snapshot)
+      host.element.hidden = false
+      host.element.inert = false
+      last = snapshot
+      ready = true
       return result
+    } finally {
+      updating = false
+    }
+  }
+  return {
+    ...host,
+    get surface() {
+      return surface
+    },
+    update(frame: UIFrame) {
+      if (recovering) throw Error('ui.gpu.busy')
+      return paint(frame)
+    },
+    /** Recreate device resources using a newly authorized frame. Pending commands are never replayed. */
+    async recover(frame: UIFrame) {
+      if (disposed) throw Error('ui.closed')
+      if (recovering || updating) throw Error('ui.gpu.busy')
+      validateFrame(frame)
+      recovering = true
+      suspend()
+      try {
+        await surface.dispose().catch(() => undefined)
+        const next = await open()
+        if (disposed) {
+          await next.dispose()
+          throw Error('ui.closed')
+        }
+        surface = next
+        generation++
+        return await paint(frame)
+      } finally {
+        recovering = false
+      }
     },
     async dispose() {
       if (disposed) return

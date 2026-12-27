@@ -282,14 +282,27 @@ async function bind(backend: Backend | 'canvas' | 'dom') {
       events++
     },
   }
-  const host =
-    backend === 'dom'
-      ? mountDOM(root, options)
-      : backend === 'canvas'
-        ? mountCanvas(screen, options)
-        : await mountGPU(screen, backend, options)
+  const device =
+    backend === 'webgl2' || backend === 'webgpu' ? await mountGPU(screen, backend, options) : undefined
+  const host = device ?? (backend === 'canvas' ? mountCanvas(screen, options) : mountDOM(root, options))
   attached = host
   await host.update(controls)
+  if (device) {
+    const previous = device.surface
+    const count = events
+    const button = host.element.querySelector('button')!
+    button.focus()
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))
+    await device.recover(controls)
+    button.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }))
+    if (
+      count !== events ||
+      previous.displayed ||
+      previous === device.surface ||
+      device.surface.displayed?.generation !== 2
+    )
+      throw Error('GPU remount retained a pending action or a stale display')
+  }
   return [...host.element.children]
     .filter((el) => el.hasAttribute('aria-label'))
     .map((el) => [el.getAttribute('role'), el.getAttribute('aria-label'), el.getAttribute('value')])
