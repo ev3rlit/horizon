@@ -87,6 +87,7 @@ try {
   report.stage = 'waiting'
   save()
   while (existsSync(lock) && Date.now() < until) await delay(500)
+  report.head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
   report.stage = 'opening'
   save()
   await withGpuPage(
@@ -177,7 +178,9 @@ try {
             assert.equal(await call('unbind'), ++actions)
           }
           const timing = [...output.moves, ...output.updates]
-          const missing = timing.filter((t) => t.deviceMs === null).map((t) => t.submission)
+          const missing = timing
+            .filter((t) => t.deviceStatus !== 'measured' || !(t.deviceMs > 0))
+            .map((t) => t.submission)
           output.measurement = { missing, complete: missing.length === 0 }
           output.passed = true
           console.log(
