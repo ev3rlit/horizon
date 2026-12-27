@@ -237,6 +237,10 @@ test('a JSON save preserves observation history and a live projectile, without r
     sibling = sim.fork(),
     other = sim.fork()
   copy.restore(json())
+  assert.notEqual(sibling.observe().token.generation, other.observe().token.generation)
+  assert.throws(() => other.step(sibling.observe().token, idle), /stale/)
+  assert.throws(() => sibling.subscribe(() => {}), /predictive/)
+  assert.deepEqual(sim.snapshot(), saved)
   for (const edit of [
     (s: ReturnType<typeof json>) => s.version++,
     (s: ReturnType<typeof json>) => delete s.arena.gas,

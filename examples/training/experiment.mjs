@@ -374,7 +374,14 @@ export function explore() {
     sim.subscribe(() => deliveries++)
     const plan = planFirst(sim)
     const reverse = planFirst(sim, [0, 5, 1])
-    if (!sameData(plan, reverse) || !sameData(original, sim.snapshot()) || deliveries)
+    // Generation IDs are intentionally unique even for siblings of the same save.
+    const content = (plan) =>
+      plan.candidates.map(({ action, total, frames }) => ({
+        action,
+        total,
+        frames: frames.map((f) => ({ ...f, token: { ...f.token, generation: 0 } })),
+      }))
+    if (!sameData(content(plan), content(reverse)) || !sameData(original, sim.snapshot()) || deliveries)
       throw Error('study.isolation')
     const get = (n) => plan.candidates.find((c) => c.action === n).frames
     const attack = get(1),

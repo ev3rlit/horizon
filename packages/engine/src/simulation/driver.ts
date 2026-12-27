@@ -106,13 +106,16 @@ export class Simulation {
   private notifying = false
   private listeners = new Set<(f: Frame) => void>()
   private diagnostics: string[] = []
-  private generation: number
+  // Forks share only a generation allocator. A sibling action cannot be
+  // mistaken for live input even when both simulations have the same world ID.
+  private lineage = { high: 0 }
+  private predictive = false
   constructor(
     readonly world: string,
     generation = 0,
   ) {
     id.parse(world)
-    this.generation = z.int().nonnegative().parse(generation)
+    this.lineage.high = z.int().nonnegative().parse(generation)
   }
   private refuse(code: string, cause?: unknown): never {
     throw new SimulationError(code, this.session?.frame.tick ?? 0, this.failed, { cause })
@@ -135,7 +138,7 @@ export class Simulation {
       const generation = z
         .int()
         .positive()
-        .parse(Math.max(this.generation, last?.token.generation ?? 0) + 1)
+        .parse(Math.max(this.lineage.high, last?.token.generation ?? 0) + 1)
       const token = {
         world: this.world,
         generation,
@@ -180,7 +183,7 @@ export class Simulation {
         throw Error('simulation.snapshot')
       const old = this.session
       this.session = { arena, clock, init, frame }
-      this.generation = generation
+      this.lineage.high = generation
       this.pending = undefined
       this.failed = false
       this.diagnostics = []
@@ -215,6 +218,7 @@ export class Simulation {
   /** Register a read-only observer for completed transitions. */
   subscribe(listener: (frame: Frame) => void) {
     this.available()
+    if (this.predictive) this.refuse('simulation.predictive')
     this.listeners.add(listener)
     return () => {
       this.listeners.delete(listener)
@@ -334,9 +338,11 @@ export class Simulation {
     if (!save?.init?.config || !save?.frame?.token) this.refuse('simulation.snapshot')
     return this.replace(save.init.config, structuredClone(save))
   }
-  /** Open a prediction with independent state and no inherited subscriptions. */
+  /** Open an isolated prediction with a fresh generation and no live subscriptions. */
   fork() {
     const branch = new Simulation(this.world)
+    branch.lineage = this.lineage
+    branch.predictive = true
     branch.restore(this.snapshot())
     return branch
   }
