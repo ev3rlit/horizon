@@ -514,3 +514,13 @@
   border-block-start: 1px solid var(--line);
   padding-block-start: 8px;
 }
+.author-panel [data-control] .button {
+  max-width: 100%;
+}
+.author-panel [data-control] .button span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.author-panel .author-value output {
+  max-width: 65%;
+}

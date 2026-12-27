@@ -15,6 +15,7 @@ type Widget = React.ComponentType<FieldProps>
 const widgets: Partial<Record<Control['kind'], Widget>> = {
   button: ({ row, invoke, disabled }) => (
     <Button
+      textOnly
       icon={Play}
       label={row.label}
       text={row.label}
@@ -125,9 +126,8 @@ type GridProps = {
   items: Control[]
   render: (row: Control) => ReactNode
   group?: Control
-  highlight?: string
 }
-export function ControlGrid({ items, render, group, highlight }: GridProps) {
+export function ControlGrid({ items, render, group }: GridProps) {
   const [selected, select] = useState('')
   const children = items.filter((item) => item.parent === group?.id)
   const active = children.find((c) => c.id === selected) ?? children[0]
@@ -155,7 +155,6 @@ export function ControlGrid({ items, render, group, highlight }: GridProps) {
           <div
             key={row.id}
             data-control={row.id}
-            data-highlight={row.id === highlight || undefined}
             style={{
               gridColumn:
                 'span ' +
@@ -165,7 +164,7 @@ export function ControlGrid({ items, render, group, highlight }: GridProps) {
             }}
           >
             {groups.has(row.kind) ? (
-              <ControlGrid items={items} render={render} group={row} highlight={highlight} />
+              <ControlGrid items={items} render={render} group={row} />
             ) : (
               render(row)
             )}

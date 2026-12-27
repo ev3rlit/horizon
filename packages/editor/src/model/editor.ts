@@ -191,10 +191,8 @@ export class Editor {
       !!this.widgets.get(id)?.dirty
     )
   }
-  composing = false
   get pendingCount() {
     return (
-      Number(this.composing) +
       this.forms.size +
       this.drafts.size +
       this.sources.size +

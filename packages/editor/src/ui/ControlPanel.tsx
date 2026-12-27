@@ -16,15 +16,7 @@ import { TargetPicker } from './GamePanels'
 import { ControlField, ControlGrid } from './ControlField'
 
 type Props = { editor: Editor; id: string }
-export function PanelRows({
-  editor,
-  id,
-  def,
-  preview,
-}: {
-  def: PanelDefinition
-  preview?: { entity?: string; feature?: string; highlight?: string }
-} & Props) {
+function PanelRows({ editor, id, def }: Props & { def: PanelDefinition }) {
   const [error, fail] = useState<EngineIssue>()
   const form = editor.forms.get(id)?.form
   const { rows } = rowsOf(def)
@@ -40,7 +32,7 @@ export function PanelRows({
           {rows.find((r) => r.item.id === row.parent)?.item.kind !== 'tabs' && (
             <strong>{row.label}</strong>
           )}
-          <PanelRows {...{ editor, id, preview }} def={child} />
+          <PanelRows {...{ editor, id }} def={child} />
         </section>
       )
     }
@@ -52,7 +44,7 @@ export function PanelRows({
         <ControlField
           row={row}
           value={settings?.inputs[field] ?? props[field]}
-          disabled={!!preview || !!form || !!feature || !!draft}
+          disabled={!!form || !!feature || !!draft}
           change={(value) => editor.setSetting(id, field, value)}
           submit={() => void editor.commitSettings(id)}
           cancel={() => editor.discard(id)}
@@ -63,20 +55,16 @@ export function PanelRows({
       return (
         <ControlField
           row={row}
-          disabled={!!preview || !editor.playback.baseline}
+          disabled={!editor.playback.baseline}
           invoke={() => {
-            const result = runButton(editor, id, def, row, !!preview)
+            const result = runButton(editor, id, def, row)
             fail(result.ok ? undefined : result.error)
           }}
         />
       )
     }
     if (b.source === 'runtime' && !editor.playback.baseline) return <ControlField row={row} disabled />
-    const read = attempt(
-      () => readControl(editor, id, def, row, preview),
-      'validation',
-      'control.invalid',
-    )
+    const read = attempt(() => readControl(editor, id, def, row), 'validation', 'control.invalid')
     if (!read.ok)
       return (
         <div>
@@ -108,7 +96,7 @@ export function PanelRows({
           <ControlField
             row={{ min: info.min, max: info.max, unit: info.unit, ...row }}
             value={editing ? (info.type === 'boolean' ? form.initial === 'true' : form.initial) : value}
-            disabled={!!preview || !!settings || !!draft || !!feature || (!!form && !editing)}
+            disabled={!!settings || !!draft || !!feature || (!!form && !editing)}
             change={set}
             submit={() => void editor.commitForm(id)}
             cancel={() => editor.discard(id)}
@@ -127,7 +115,6 @@ export function PanelRows({
           row={entry}
           value={pending ?? value}
           disabled={
-            !!preview ||
             !!form ||
             !!settings ||
             !info.write ||
@@ -146,7 +133,7 @@ export function PanelRows({
   }
   return (
     <>
-      <ControlGrid items={rows.map((r) => r.item)} render={render} highlight={preview?.highlight} />
+      <ControlGrid items={rows.map((r) => r.item)} render={render} />
       {error && <Failure error={error} />}
     </>
   )
@@ -207,6 +194,7 @@ export function ControlPanel({ editor, id }: Props) {
           </small>
           {!run.baseline && (
             <Button
+              textOnly
               icon={Play}
               label="플레이 시작"
               text="플레이 시작"
@@ -226,8 +214,9 @@ export function ControlPanel({ editor, id }: Props) {
           ))}
           {!check.ok && <Failure error={check.error} />}
           <div className="actions">
-            <Button label="설정 취소" icon={X} text="취소" onClick={() => editor.discard(id)} />
+            <Button textOnly label="설정 취소" icon={X} text="취소" onClick={() => editor.discard(id)} />
             <Button
+              textOnly
               label="설정 적용"
               icon={Check}
               text="적용"
@@ -246,8 +235,9 @@ export function ControlPanel({ editor, id }: Props) {
           </p>
           {next && !next.ok && <Failure error={next.error} />}
           <div className="actions">
-            <Button label="변경 취소" icon={X} text="취소" onClick={() => editor.discard(id)} />
+            <Button textOnly label="변경 취소" icon={X} text="취소" onClick={() => editor.discard(id)} />
             <Button
+              textOnly
               label="변경 적용"
               icon={Check}
               text="적용"
@@ -275,8 +265,9 @@ export function ControlPanel({ editor, id }: Props) {
             </p>
           )}
           <div className="actions">
-            <Button label="변경 취소" icon={X} text="취소" onClick={() => editor.discard(id)} />
+            <Button textOnly label="변경 취소" icon={X} text="취소" onClick={() => editor.discard(id)} />
             <Button
+              textOnly
               label="변경 적용"
               className="primary"
               icon={Check}

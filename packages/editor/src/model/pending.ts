@@ -83,12 +83,6 @@ function target(change: WorldCommand) {
 
 // A world save may only apply inputs with a complete world command.
 export function localDraft(editor: Editor) {
-  if (editor.composing)
-    return {
-      code: 'composer.pending',
-      path: ['composer'],
-      message: '패널 제작 화면에서 먼저 패널을 저장하거나 제작을 취소하세요.',
-    }
   if (editor.unsavedWidgets)
     return { code: 'ui.unsaved', path: [], message: 'UI 선언을 해당 도구에서 별도로 저장하세요.' }
   if (editor.settings.size)

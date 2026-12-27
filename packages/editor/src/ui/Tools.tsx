@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
-  PencilLine,
   Languages,
   Terminal,
   Bug,
@@ -18,10 +17,9 @@ import {
   PanelsTopLeft,
   type LucideIcon,
 } from 'lucide-react'
-import { PanelComposer } from './PanelComposer'
 import { ContextPanel } from './ContextPanel'
 import { PlanReview } from './PlanReview'
-import { featurePort, usesGenericControls, type PanelDefinition } from '../panels/definition'
+import { featurePort } from '../panels/definition'
 import { nameOf } from '../panels/recipes'
 import { replaceMember } from '../panels/sheets'
 import { savePackage } from '../model/package'
@@ -130,26 +128,10 @@ export function AddTool({
   close: () => void
 }) {
   const [search, find] = useState('')
-  const [source, compose] = useState<PanelDefinition | null>()
-  const [saved, mark] = useState<PanelDefinition>()
   const [tab, openTab] = useState(false)
   const filtered = registryFor(editor.notes)
     .all()
     .filter(({ id, title }) => (title + ' ' + id).toLowerCase().includes(search.trim().toLowerCase()))
-  if (source !== undefined)
-    return (
-      <PanelComposer
-        editor={editor}
-        base={source ?? undefined}
-        close={(result) => {
-          compose(undefined)
-          if (result) {
-            mark(result)
-            find(result.id)
-          }
-        }}
-      />
-    )
   return (
     <Modal title="도구 추가" close={close}>
       <form
@@ -176,44 +158,23 @@ export function AddTool({
             새 탭에서 열기
           </button>
         </nav>
-        <Button
-          label="새 패널 만들기"
-          className="new-panel"
-          textOnly
-          icon={PencilLine}
-          text="새 패널 만들기"
-          onClick={() => compose(null)}
-        />
-        {saved && (
-          <small role="status">
-            {saved.title} v{saved.version} 저장됨
-          </small>
-        )}
         <div>
           {filtered.map((def) => {
             const { id: kind, title, renderer, version } = def
             const versioned = renderer === 'controls' && kind !== 'inspector'
             return (
-              <section className="tool-choice" key={kind + '@' + version}>
-                <button
-                  className="row"
-                  type="button"
-                  aria-label={title + (versioned ? ' v' + version : '') + ' 추가'}
-                  onClick={() => add(kind, tab, version)}
-                >
-                  <span>
-                    {title}
-                    {versioned ? ' · v' + version : ''}
-                  </span>
-                </button>
-                {usesGenericControls(def) && (
-                  <Button
-                    label={title + ' v' + version + ' 제작 열기'}
-                    icon={PencilLine}
-                    onClick={() => compose(def)}
-                  />
-                )}
-              </section>
+              <button
+                key={kind + '@' + version}
+                className="row"
+                type="button"
+                aria-label={title + (versioned ? ' v' + version : '') + ' 추가'}
+                onClick={() => add(kind, tab, version)}
+              >
+                <span>
+                  {title}
+                  {versioned ? ' · v' + version : ''}
+                </span>
+              </button>
             )
           })}
         </div>

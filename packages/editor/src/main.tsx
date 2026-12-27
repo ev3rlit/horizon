@@ -13,7 +13,6 @@ import './tools.css'
 import './position.css'
 import './authoring.css'
 import './library.css'
-import './composer.css'
 
 function ChooseWorld({
   error,
