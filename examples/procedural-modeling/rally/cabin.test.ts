@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Vector3 } from 'three'
 import { cabin } from './cabin'
+import { fenders } from './fender'
 import { nose } from './nose'
 import { base, Car } from './parts'
 
@@ -74,5 +75,53 @@ test('Closed rocker skins and end caps share every vertex and retain finite edge
       assert.equal(rim.length, 25)
       assert.deepEqual(rim, rail(cap, u))
     }
+  }
+})
+
+test('Both sides of both quarter panels meet all 17 wing vertices with aligned normals', () => {
+  // The front-left flare must preserve its inboard join, too. Read transforms
+  // on the actual parts because the opposite wing uses a reflected prototype.
+  for (const flare of [0, 12]) {
+    const assembly = new Car({ ...base, flare })
+    cabin(assembly)
+    fenders(assembly, assembly.state)
+    const section = (id: string, u: number) => {
+      const part = assembly.parts.find((p) => p.id === id)!
+      const { positions, normals, uvs } = part.mesh
+      const samples = new Map<number, { point: Vector3; normal: Vector3 }>()
+      for (let i = 0; i < positions.length / 3; i++) {
+        if (uvs![2 * i] !== u) continue
+        const point = new Vector3().fromArray(positions, 3 * i).applyMatrix4(part.local)
+        const normal = new Vector3().fromArray(normals!, 3 * i).transformDirection(part.local)
+        const v = uvs![2 * i + 1]
+        const previous = samples.get(v)
+        if (previous) {
+          assert.deepEqual(point, previous.point)
+          assert.deepEqual(normal, previous.normal)
+        }
+        samples.set(v, { point, normal })
+      }
+      assert.equal(samples.size, 17, id)
+      return samples
+    }
+    for (const [side, s] of [
+      ['Left', -1],
+      ['Right', 1],
+    ] as const)
+      for (const [end, e] of [
+        ['Front', 1],
+        ['Rear', -1],
+      ] as const) {
+        const quarter = section(side + 'Body' + end + 'Quarter', s * e < 0 ? 0 : 1)
+        const wing = section(side + end + 'Fender', e > 0 ? 0 : 1)
+        for (const [v, a] of quarter) {
+          const b = wing.get(v)!
+          const error = a.point.distanceTo(b.point) * 1000
+          const degrees = (a.normal.angleTo(b.normal) * 180) / Math.PI
+          const at = side + end + '[' + v + '] flare ' + flare + ' mm'
+          assert.ok(error < 0.001, at + ' position error ' + error + ' mm')
+          assert.ok(degrees <= 0.25, at + ' normal error ' + degrees + ' degrees')
+        }
+      }
   }
 })

@@ -176,8 +176,8 @@ export function cabin(car: Car) {
         flank((mix(a, b, u) + 826) / 1652, v)
     const a = -478,
       b = 659
-    fixed.surface('RearQuarter', 'body', skin(-826, a - 3.5), 26, 24, s < 0)
-    fixed.surface('FrontQuarter', 'body', skin(b + 3.5, 826), 18, 24, s < 0)
+    fixed.surface('RearQuarter', 'body', skin(-826, a - 3.5), 26, 16, s < 0)
+    fixed.surface('FrontQuarter', 'body', skin(b + 3.5, 826), 18, 16, s < 0)
     const base = skin(a, b)
     const door: Panel = (u, v) => base(u, 0.005 + 0.995 * v)
     d.surface('Skin', 'body', door, 52, 36, s < 0)
