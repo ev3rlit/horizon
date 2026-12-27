@@ -133,6 +133,30 @@ const cove = latheMesh('slab', {
     [0, 0],
   ],
 })
+// The two existing forward beams illuminate the road. A separate, short-range
+// source inside each housing directs light backwards into its actual reflector.
+// Keep the bulb origins in the assembly, including the old model's different seat.
+function reflectors(a: ModelArtifact): RenderWorld['lights'] {
+  const bulbs = a.instances.filter(
+    (i) => i.id.endsWith('Bulb') && (i.material === 'bulb' || i.material === 'amber'),
+  )
+  return bulbs.map(({ id, matrix: m, material }) => {
+    const fog = material === 'amber'
+    return {
+      id: 'filament' + id,
+      kind: 'spot',
+      position: [m[9], m[10], m[11]],
+      color: fog ? [1, 0.52, 0.18] : [1, 0.83, 0.55],
+      direction: [0, 0, -1],
+      radius: fog ? 0.006 : 0.012,
+      candela: fog ? 14 : 65,
+      inner: 1.32,
+      outer: 1.55,
+      range: fog ? 0.062 : 0.124,
+    }
+  })
+}
+
 function intern<T extends { id: string }>(table: Map<string, [string, T]>, row: T) {
   const key = JSON.stringify(row),
     last = table.get(row.id)
@@ -179,7 +203,7 @@ export function photoWorld(env: Environment, stage: Stage = 'photo') {
       id: 'rally07/' + env.digest + '/' + style,
       surfaces,
       meshes: interior ? world.meshes.map((m) => (m.id === 'slab' ? cove : m)) : world.meshes,
-      lights: world.lights.map((l) =>
+      lights: [...world.lights, ...(state.lit && !control ? reflectors(artifact) : [])].map((l) =>
         intern(lights, l.id === 'key' && style !== 'stripes' ? env.key : l),
       ),
       ...(interior ? { probes } : {}),

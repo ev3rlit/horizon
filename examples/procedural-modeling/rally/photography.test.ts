@@ -73,3 +73,24 @@ for (const compute of [true, false])
       device.dispose()
     }
   })
+
+test('Each lit bulb illuminates the inside of its own reflector without altering the road beams', async () => {
+  const env = await decodeEnvironment('studio', source('studio'))
+  const make = photoWorld(env)
+  const state = { ...base, lit: true }
+  const a = car.artifact(state)
+  const unlit = make(car, a, base, 'studio')
+  const lit = make(car, a, state, 'studio')
+  assert.equal(unlit.lights.length, 1)
+  assert.equal(lit.lights.filter((l) => l.id.startsWith('beam')).length, 2)
+  const local = lit.lights.filter((l) => l.id.startsWith('filament'))
+  assert.equal(local.length, 4)
+  for (const l of local) {
+    assert.ok(l.kind === 'spot')
+    const bulb = a.instances.find((i) => l.id === 'filament' + i.id)!
+    assert.deepEqual(l.position, bulb.matrix.slice(9))
+    assert.deepEqual(l.direction, [0, 0, -1])
+    assert.ok(l.range > 0.03 && l.range <= 0.13)
+  }
+  assert.deepEqual(unlit.meshes, lit.meshes)
+})
