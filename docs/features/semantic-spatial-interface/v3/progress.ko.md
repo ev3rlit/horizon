@@ -24,7 +24,7 @@
 
 [기본판과 사용자판](../../../../packages/editor/PANELS.ko.md#구조물-인스펙터-확장)은 [같은 필드 선언](../../../../packages/editor/src/panels/inspector.ts)에서 출발한다. [Foundation](../../../../packages/foundation/src/tools.ts)이 이름, 단위, 입력 범위, 이동·확대 및 변경 출력을 구성한다. [에디터](../../../../packages/editor/src/panels/inspection-view.ts)는 대상에 맞는 행을 선택하고, 기존 문서의 리비전과 초안에 따라 변경을 적용한다.
 
-- [공개 API 시험](../../../../packages/editor/tests/inspector-foundation.test.ts)은 재합성, 내보내기, 선택 전환, 복제와 실행 취소를 확인한다. 구조물의 등록된 수치만 쓸 수 있고 월드 값은 읽기 전용이다. 엔티티·실행 인스펙터는 이번 전환에 포함하지 않았다.
+- [공개 API 시험](../../../../packages/editor/tests/inspector-foundation.test.ts)은 재합성, 내보내기, 선택 전환, 복제와 실행 취소를 확인한다. 구조물의 등록된 수치만 쓸 수 있고 월드 값은 읽기 전용이다. 엔티티·실행 인스펙터는 [기본 패널 전체 전환](#기본-패널-26종)에서 다룬다.
 - [기본 에디터 시험](../../../../packages/editor/tests/inspector-foundation.mjs)은 `npm --prefix packages/editor run test:inspector`로 실행한다. 공개 API로 만든 선언을 불러와 기본판과 파생판에 제작 버튼이 없는지 확인한다. 도구 목록에서 구름 밀도 행이 있는 파생판을 추가해 `west-guard`의 높이를 470 m에서 512 m로 바꾼다. `east-guard`는 470 m를 유지한다. 배치를 다시 열어 선언과 고정을 확인하고 새 창과 주소 변경이 없는지 검사한다.
 
 [캔버스](evidence/inspector/inspector-canvas.png) · [320px 인스펙터](evidence/inspector/inspector-320.png)
@@ -38,6 +38,16 @@ AI는 [공개 API](../../../../packages/editor/PANELS.ko.md#일반-패널-선언
 - [선언 시험](../../../../packages/editor/tests/public-panel.test.ts)은 공개 API로 만든 패널의 합성, 등록, 공유와 복원을 검사한다.
 - `npm --prefix packages/editor run test:composer`는 [중첩 패널의 실행과 배치 복원](../../../../packages/editor/tests/panels/composer.mjs)을, `npm --prefix packages/editor run test:authoring-responsive`는 [화면 폭에 따른 도구 목록과 판본 선택](../../../../packages/editor/tests/panels/responsive.mjs)을 검사한다.
 - Electron 개발 빌드에서 [파일 충돌 시험](../../../../packages/editor/tests/panels/conflicts.mjs)과 [재시작 시험](../../../../packages/editor/tests/panels/acceptance.mjs)을 실행했다. 읽기 전용이거나 외부에서 바뀐 파일은 덮어쓰지 않았다. 두 프로젝트와 세 프로필로 앱을 다섯 번 열어 기존 배치와 두 판본을 확인했다. 그래픽은 Apple GPU의 WebGPU를 사용했다.
+
+### 기본 패널 26종
+
+Boreal Reach의 **배치 열기**에서 [검증한 배치](evidence/panels/foundation.editor.json)를 열면 기본 뷰포트와 인스펙터 두 개에 파생 패널 세 개가 추가된 상태를 확인할 수 있다. [간단 현황](evidence/panels/short-profile.png)은 뷰별 통계를 빼고 구름량을 표시한다. **사진**은 재생 막대 없이 카메라를 조작한다. **날씨 표시**에서 저장한 UI 문서는 배치와 별개다.
+
+AI는 [공개 API 예시](../../../../packages/editor/PANELS.ko.md#기본-패널에서-파생하기)처럼 `editorPanels`에서 원본을 골라 `definePanel` 또는 `derivePanel`로 구성한다. 일반 컨트롤과 구조물 인스펙터는 필드 단위로 조합한다. 나머지 24종은 [월드](../../../../packages/editor/src/panels/world-sections.ts), [실시간 뷰와 검토](../../../../packages/editor/src/panels/live-sections.ts), [엔티티와 실행 도구](../../../../packages/editor/src/panels/entity-sections.ts)에 선언된 영역의 순서를 바꾸고 선택 영역을 빼거나 읽기 전용 값을 더한다. 렌더링과 편집에 필요한 영역을 삭제하거나 호스트의 명령과 권한을 바꾸는 선언은 등록할 수 없다.
+
+- [캔버스 시험](../../../../packages/editor/tests/foundation-canvas.test.ts)은 26종을 각각 파생해 복제, 탭 이동, 저장과 복원을 검사한다. [세션 시험](../../../../packages/editor/tests/panel-sessions.test.ts)은 같은 위치의 패널이 교체되면 이전 세션이 종료되고 이동할 때는 유지되는지 확인한다.
+- `npm --prefix packages/editor run test:foundation-catalog`는 [26종의 파생판](../../../../packages/editor/tests/foundation-catalog.mjs)을 기존 **도구**에서 하나씩 열어 핵심 조작 요소와 닫기를 검사한다. Chrome 159와 Apple GPU의 WebGPU에서 새 창과 콘솔 오류 없이 통과했다.
+- `npm --prefix packages/editor run test:foundation-panels`는 [세 파생판의 실제 조작과 배치 복원](../../../../packages/editor/tests/foundation-panels.mjs)을 검사한다. 카메라 이동·복귀와 UI 파일 저장을 포함하며 월드 판본과 에디터 주소는 유지된다.
 
 ## 공개 경계와 구현
 

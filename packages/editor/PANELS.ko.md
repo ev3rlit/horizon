@@ -15,35 +15,80 @@
 
 ## 패널을 확장하는 순서
 
-1. [환경 속성](src/panels/controls.ts)의 `propertyPanel` 또는 [공유 예제](examples/vitals.library.yaml)의 `panels`에서 출발한다. `parts`의 추가·교체·제거는 순서대로 적용한다. `rowsOf`가 엔진 검사기에서 유효한 행과 출처를 얻는다. 검증을 통과한 불변 선언의 계획은 공유해도 관측값과 입력 버퍼는 매번 해당 인스턴스에서 읽는다.
-2. [공개 API](src/project.ts)의 `definePanel`과 `derivePanel`은 [공통 컴파일러](src/panels/composer.ts)를 사용한다. 포함된 패널의 버전을 고정하고 공개 입력과 속성 계약을 상위 패널에서도 검증한다. 한 패널의 유효 행은 최대 128개, 포함 깊이는 12, 펼친 행은 총 512개까지다. 누락된 확장이나 순환은 등록 전에 거부한다.
-3. [연결 후보](src/panels/candidates.ts)와 [실제 읽기·호출](src/panels/interaction.ts)을 함께 검사한다. 초기값 쓰기는 편집 명령으로 검토한다. 계산값과 실행값은 읽기 전용이다. 이벤트 버튼은 등록된 입력 스키마로 검증한 명령을 한 번 전달한다.
-4. 공통 위젯은 [ControlField](src/ui/ControlField.tsx)와 [ControlPanel](src/ui/ControlPanel.tsx)이 표시한다. 같은 위젯으로 구성한 새 패널을 추가할 때 레이아웃과 도구 렌더러를 수정할 필요가 없다. 새 위젯 자체를 구현할 때는 타입·읽기·쓰기 검증과 표시기를 함께 추가한다.
-5. GPU 뷰포트나 원문 편집기처럼 전용 구현이 필요한 내장 도구는 [호스트가 제공하는 렌더러](src/ui/Tools.tsx)에 연결된다. 사용자 파일에 허용되는 렌더러는 `controls`다. 내장 환경 속성도 같은 렌더러를 쓰며 복제·포함할 수 있다. 파일은 임의 코드나 다른 파일의 읽기 권한을 추가하지 못한다.
+[기본 패널 26종](tests/foundation-canvas.test.ts)과 프로젝트 파생판은 [같은 공개 API](src/project.ts)를 쓴다. AI는 `editorPanels`에서 원본을 골라 새 ID로 선언한다. 사용자는 **도구**에서 완성된 판본을 선택한다.
+
+1. `rowsOf(panel)`로 현재 행과 변경 출처를 읽는다. 전체 순서를 지정할 때는 `definePanel({ from, id, title, rows })`를 쓴다.
+2. 기존 변경 이력을 이어 가려면 `derivePanel(base, options, ...changes)`에 `add`·`replace`·`remove`를 순서대로 전달한다. 결과도 다시 파생할 수 있다.
+3. `panelView(panel).rows`로 [Foundation](../foundation/src/tools.ts)이 구성한 표시 순서를 확인한다. 실제 값과 초안은 캔버스 인스턴스에서 읽는다.
+
+| 원본 | 바꿀 수 있는 부분 |
+| --- | --- |
+| 일반 컨트롤 · `atmosphere` | 입력, 설정, 표시 행, 이벤트 버튼과 하위 일반 패널을 합성한다. `from`을 생략하면 빈 구성에서 시작한다. |
+| 구조물 인스펙터 · `inspector` | 구조물의 수치 편집·표시 행과 읽기 전용 월드 속성을 조합한다. 대상 선택과 수치 범위는 에디터가 관리한다. |
+| 전문 패널 24종 · `viewport`, `profiler` 등 | 원본에서 제공하는 영역을 재배치하고 선택 영역을 빼거나 읽기 전용 행을 추가한다. 실행 코드와 권한은 호스트가 관리한다. |
 
 ## 프로젝트 도구 등록
 
 저장소 안의 React 프로젝트에서 `@everlight/editor`를 로컬 의존성으로 연결한다. [UI Demo의 package.json](../../examples/uidemo/package.json)처럼 `file:../../packages/editor`를 사용한다. 이 패키지는 저장소의 TypeScript 소스와 루트 의존성을 사용하며 외부에 배포한 npm 패키지가 아니다.
 
+### 기본 패널에서 파생하기
+
+**사진**은 월드 뷰포트에서 재생 막대를 뺀다. **간단 현황**은 실행 정보에서 뷰별 통계를 빼고 구름량을 표시한다.
+
+```ts
+import {
+  definePanel, derivePanel, editorPanels, exportKit, panelSlot,
+  panelView, registerProjectTools, requiredSlots, rowsOf,
+} from '@everlight/editor/project'
+
+const viewport = editorPanels.viewport
+const photo = definePanel({
+  from: viewport,
+  id: 'photo',
+  title: '사진',
+  rows: requiredSlots(viewport).map(panelSlot), // surface
+})
+
+const profile = derivePanel(
+  editorPanels.profiler,
+  { id: 'short-profile', title: '간단 현황' },
+  { kind: 'remove', id: 'views' },
+  {
+    kind: 'add',
+    row: {
+      id: 'clouds', label: '구름량', kind: 'value',
+      binding: { source: 'parameter', field: 'environment.clouds' },
+    },
+  },
+)
+
+console.log(rowsOf(profile).steps)
+console.log(panelView(profile).rows.map(row => row.id)) // runtime, activity, clouds
+const definitions = [photo, profile]
+export const tools = registerProjectTools([], definitions)
+export const shared = JSON.stringify(exportKit({ definitions }))
+```
+
+기존 호스트의 `mount(root, project, tools)`에 등록 목록을 넘긴다. 파일로 전달하려면 `shared`를 JSON으로 저장한다. 사용자는 **캔버스 → 패널 공유**에서 등록한 뒤 **도구**에서 **사진 v1**이나 **간단 현황 v1**을 고른다. [브라우저 시험](tests/foundation-panels.mjs)은 카메라 조작과 배치 복원을 검증한다.
+
+- `panelSlot(id)`는 해당 호스트에 이미 있는 영역을 참조한다. `requiredSlots`가 반환한 필수 영역을 모두 포함하고, 목록이 비어도 원본 영역을 하나 이상 남긴다. 예를 들어 뷰포트의 `surface`와 선언 편집기의 `source`는 필수다.
+- 전문 패널에는 최상위 `value`·`progress` 행만 추가할 수 있다. 월드 속성(`parameter`)과 원본이 받는 구조물(`feature`) 또는 엔티티(`identity`·`initial`·`computed`·`runtime`)를 읽는다. 엔티티에는 기존 입력 이름을 지정한다.
+- [등록 검사](src/panels/foundation.ts)는 원본의 판본, 명령, 권한, 입력·출력과 설정 계약을 확인한다. 공유 파일로 실행 코드나 새 파일 접근 권한을 전달할 수 없다. [호스트](src/ui/PanelBody.tsx)가 화면, 문서와 실행 세션을 연결한다.
+
 ### 일반 패널 선언과 공유
 
-AI가 `@everlight/editor/project`에서 패널을 선언한다. 아래 예는 읽기 전용 구름량 패널을 만든 뒤 안개 행을 추가한 두 번째 버전을 등록한다. `root`와 `project`는 기존 에디터 호스트의 React 루트와 열린 프로젝트다.
+아래 **날씨** 패널은 월드의 구름량을 읽는다. 두 번째 판본에는 인스턴스별로 조절하는 기준값을 추가한다.
 
 ```ts
 import { definePanel, derivePanel, registerProjectTools } from '@everlight/editor/project'
-import { mount } from '@everlight/editor/session'
 
 const weather = definePanel({
   id: 'weather',
   title: '날씨',
-  rows: [
-    {
-      id: 'clouds',
-      label: '구름량',
-      kind: 'value',
-      binding: { source: 'parameter', field: 'environment.clouds' },
-    },
-  ],
+  rows: [{
+    id: 'clouds', label: '구름량', kind: 'value',
+    binding: { source: 'parameter', field: 'environment.clouds' },
+  }],
 })
 const expanded = derivePanel(
   weather,
@@ -51,22 +96,17 @@ const expanded = derivePanel(
   {
     kind: 'add',
     row: {
-      id: 'haze',
-      label: '안개',
-      kind: 'value',
-      binding: { source: 'parameter', field: 'environment.haze' },
+      id: 'limit', label: '기준값', kind: 'number', min: 0, max: 1, step: 0.01,
+      binding: { source: 'property', field: 'limit' },
     },
   },
 )
-
-mount(root, project, registerProjectTools([], [weather, expanded]))
+export const tools = registerProjectTools([], [weather, expanded])
 ```
 
-사용자는 **도구**에서 **날씨 v1** 또는 **날씨 v2**를 골라 캔버스에 놓는다. 배치에 저장된 판본은 새 판본을 등록해도 바뀌지 않는다. 기존 행은 `replace`로 교체하고 `remove`로 없앤다. 엔진이 제공하는 `propertyPanel`도 같은 방식으로 파생할 수 있다.
-
-- 입력이 필요한 패널은 `inputs: ['target']`처럼 이름을 선언하고 행의 `binding.input`에서 참조한다. 하위 패널의 엔티티 입력 이름도 설정 속성과 겹치지 않아야 한다. 사용자는 인스턴스마다 대상을 지정한다.
-- 하위 패널은 `kind: 'panel'` 행에 `panel: { id, version }`으로 고정한다. 상위 패널을 만들 때 `dependencies`에 필요한 프로젝트 패널을 모두 제공한다. 등록할 때도 함께 전달한다.
-- 파일로 전달할 때는 같은 모듈의 `exportKit({ definitions: [weather, expanded] })` 결과를 JSON으로 저장한다. `readKit`으로 다시 읽어 검증할 수 있다. 받는 쪽은 [패널 공유](AUTHORING.ko.md#프로젝트-b에서-연결하기)로 등록한다.
+- **날씨 v2**의 기준값은 0~1 사이에서 [설정 적용](src/panels/settings.ts) 후 개인 배치에 저장한다. 월드 값과 다른 인스턴스에는 영향을 주지 않는다. 이전 배치는 **날씨 v1**을 유지한다.
+- 엔티티 입력은 `inputs: ['target']`처럼 선언하고 `binding.input`에서 참조한다. 하위 패널의 입력과 `scope`도 설정명으로 쓰지 않는다. [초기값 변경과 이벤트 전달](src/panels/interaction.ts)은 별도 편집·실행 명령을 거친다.
+- 일반 패널끼리만 `kind: 'panel'` 행으로 포함한다. `panel: { id, version }`으로 판본을 고정하고 필요한 프로젝트 패널을 `dependencies`와 등록 목록에 제공한다. [검사 한도](src/model/registry.ts)는 한 패널당 128행, 깊이 12, 펼친 전체 512행이다.
 
 ### 구조물 인스펙터 확장
 
@@ -74,14 +114,13 @@ Boreal Reach에서 **배치 열기**로 [구조물 점검 배치](../../docs/fea
 
 AI가 [기본 인스펙터](src/panels/inspector.ts)에 변경을 합성하고 프로젝트에 등록한다. 사용자는 **도구**에서 완성된 인스펙터를 골라 캔버스에 놓는다. 배치를 저장하면 선언과 고정 대상이 보존된다. 구조물에 적용한 수치는 월드에 저장한다.
 
-아래 코드는 높이를 ‘탑 높이’로 표시하고 구름 밀도를 읽기 전용으로 추가한다. `root`와 `project`는 기존 에디터 호스트가 준비한 React 루트와 열린 프로젝트다.
+높이를 ‘탑 높이’로 표시하고 구름 밀도를 읽기 전용으로 추가한다.
 
 ```ts
-import { deriveInspector, registerProjectTools, structureInspector } from '@everlight/editor/project'
-import { mount } from '@everlight/editor/session'
+import { derivePanel, editorPanels, registerProjectTools } from '@everlight/editor/project'
 
-const tower = deriveInspector(
-  structureInspector,
+const tower = derivePanel(
+  editorPanels.inspector,
   { id: 'towercheck', version: 1, title: '구조물 점검' },
   {
     kind: 'replace',
@@ -99,10 +138,10 @@ const tower = deriveInspector(
   },
 )
 
-mount(root, project, registerProjectTools([], [tower]))
+export const tools = registerProjectTools([], [tower])
 ```
 
-`deriveInspector`는 새 선언을 반환한다. 이를 다시 첫 인수로 넘겨 합성하거나 `{ kind: 'remove', id: 'yaw' }`로 회전 행을 뺄 수 있다. [필드의 단위와 허용 범위](src/model/edit.ts)는 에디터가 관리한다. 선택한 구조물에 없는 행은 숨긴다. 월드가 없는 독립 `ProjectCanvas`는 등록 목록의 첫 인수로 받은 React 도구만 사용한다.
+기존 `structureInspector`와 `deriveInspector`도 지원한다. `tower`를 다시 파생하거나 `{ kind: 'remove', id: 'yaw' }`로 회전 행을 뺄 수 있다. [필드의 단위와 허용 범위](src/model/edit.ts)는 에디터가 관리한다. 선택한 구조물에 없는 행은 숨긴다. 월드가 없는 독립 `ProjectCanvas`는 등록 목록의 첫 인수로 받은 React 도구만 사용한다.
 
 ### 도구 정의와 인스턴스
 
@@ -199,6 +238,7 @@ Node.js 24를 사용한다. 빌드와 명령은 [에디터 검사 절차](README
 
 ```sh
 export PANELS_EVIDENCE=1
+npm --prefix packages/editor run test:foundation-panels
 build=$(node packages/editor/tests/project/snapshot.mjs)
 (cd "$build" && npm --prefix packages/editor run build && npm run package:desktop)
 export EDITOR_BUILD_ROOT="$build"

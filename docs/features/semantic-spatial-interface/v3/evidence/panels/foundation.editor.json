@@ -1,0 +1,382 @@
+{
+  "kind": "everlight.editor",
+  "version": 2,
+  "workspace": {
+    "version": 1,
+    "id": "boreal-comparison",
+    "documents": {
+      "world": "worlds/01-boreal.json"
+    },
+    "objects": [
+      {
+        "id": "view",
+        "kind": "viewport",
+        "document": "world",
+        "selectionScope": "scene"
+      },
+      {
+        "id": "pinned",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "east-guard"
+        }
+      },
+      {
+        "id": "following",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "selection",
+          "scope": "scene"
+        }
+      },
+      {
+        "id": "short-profile-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "selection",
+          "scope": "scene"
+        }
+      },
+      {
+        "id": "photo-1",
+        "kind": "viewport",
+        "document": "world",
+        "selectionScope": "scene"
+      },
+      {
+        "id": "weather-ui-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "selection",
+          "scope": "scene"
+        }
+      }
+    ],
+    "layout": {
+      "kind": "canvas",
+      "children": [
+        {
+          "position": [
+            0,
+            0
+          ],
+          "size": [
+            960,
+            640
+          ],
+          "content": {
+            "ref": "view"
+          }
+        },
+        {
+          "position": [
+            984,
+            0
+          ],
+          "size": [
+            360,
+            640
+          ],
+          "content": {
+            "kind": "split",
+            "axis": "vertical",
+            "ratio": 0.5,
+            "children": [
+              {
+                "ref": "pinned"
+              },
+              {
+                "ref": "following"
+              }
+            ]
+          }
+        },
+        {
+          "position": [
+            1368,
+            0
+          ],
+          "size": [
+            420,
+            480
+          ],
+          "content": {
+            "ref": "short-profile-1"
+          }
+        },
+        {
+          "position": [
+            1812,
+            0
+          ],
+          "size": [
+            860,
+            560
+          ],
+          "content": {
+            "ref": "photo-1"
+          }
+        },
+        {
+          "position": [
+            2696,
+            0
+          ],
+          "size": [
+            445,
+            580
+          ],
+          "content": {
+            "ref": "weather-ui-1"
+          }
+        }
+      ]
+    }
+  },
+  "notes": {
+    "tools": [
+      {
+        "id": "short-profile-1",
+        "kind": "short-profile",
+        "version": 1
+      },
+      {
+        "id": "photo-1",
+        "kind": "photo",
+        "version": 1
+      },
+      {
+        "id": "weather-ui-1",
+        "kind": "weather-ui",
+        "version": 1
+      }
+    ],
+    "bookmarks": [],
+    "links": [],
+    "definitions": [
+      {
+        "id": "short-profile",
+        "version": 1,
+        "derivedFrom": {
+          "id": "profiler",
+          "version": 1
+        },
+        "parts": [
+          {
+            "kind": "add",
+            "row": {
+              "id": "runtime",
+              "label": "runtime",
+              "kind": "slot"
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "views",
+              "label": "views",
+              "kind": "slot"
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "activity",
+              "label": "activity",
+              "kind": "slot"
+            }
+          },
+          {
+            "kind": "remove",
+            "id": "views"
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "clouds",
+              "label": "구름량",
+              "kind": "value",
+              "binding": {
+                "source": "parameter",
+                "field": "environment.clouds"
+              }
+            }
+          }
+        ],
+        "title": "간단 현황",
+        "renderer": "controls",
+        "adapter": {
+          "id": "profiler",
+          "version": 1
+        },
+        "documents": [
+          "world"
+        ],
+        "targets": [
+          "world"
+        ],
+        "base": "inspector",
+        "size": [
+          420,
+          480
+        ],
+        "commands": [
+          "dock",
+          "duplicate",
+          "close",
+          "inspect"
+        ],
+        "capabilities": [
+          "read"
+        ],
+        "properties": [],
+        "inputs": [],
+        "outputs": [],
+        "dependencies": []
+      },
+      {
+        "id": "photo",
+        "version": 1,
+        "derivedFrom": {
+          "id": "viewport",
+          "version": 1
+        },
+        "parts": [
+          {
+            "kind": "add",
+            "row": {
+              "id": "surface",
+              "label": "surface",
+              "kind": "slot"
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "transport",
+              "label": "transport",
+              "kind": "slot"
+            }
+          },
+          {
+            "kind": "remove",
+            "id": "transport"
+          }
+        ],
+        "title": "사진",
+        "renderer": "controls",
+        "adapter": {
+          "id": "viewport",
+          "version": 1
+        },
+        "documents": [
+          "world"
+        ],
+        "targets": [
+          "world"
+        ],
+        "base": "viewport",
+        "size": [
+          860,
+          560
+        ],
+        "commands": [
+          "dock",
+          "duplicate",
+          "close",
+          "select",
+          "camera",
+          "seek",
+          "play",
+          "translate"
+        ],
+        "capabilities": [
+          "read",
+          "select",
+          "edit",
+          "run"
+        ],
+        "properties": [],
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "selection",
+            "type": "feature",
+            "clock": "selection"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "id": "weather-ui",
+        "version": 1,
+        "derivedFrom": {
+          "id": "ui",
+          "version": 1
+        },
+        "parts": [
+          {
+            "kind": "add",
+            "row": {
+              "id": "mode",
+              "label": "mode",
+              "kind": "slot"
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "preview",
+              "label": "preview",
+              "kind": "slot"
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "content",
+              "label": "content",
+              "kind": "slot"
+            }
+          }
+        ],
+        "title": "날씨 표시",
+        "renderer": "controls",
+        "adapter": {
+          "id": "ui",
+          "version": 1
+        },
+        "documents": [
+          "world"
+        ],
+        "targets": [
+          "world"
+        ],
+        "base": "inspector",
+        "size": [
+          445,
+          580
+        ],
+        "commands": [
+          "dock",
+          "duplicate",
+          "close",
+          "present",
+          "inspect"
+        ],
+        "capabilities": [
+          "read"
+        ],
+        "properties": [],
+        "inputs": [],
+        "outputs": [],
+        "dependencies": []
+      }
+    ]
+  }
+}
