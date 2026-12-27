@@ -1,4 +1,5 @@
-import { type Car, type V, pi, mix, path, Z } from './parts'
+import { sheetMesh } from '../../../packages/rendering/src/host'
+import { type Car, type V, pi, mix, mm, path, Z } from './parts'
 import { hood } from './fender'
 const curve = (fn: (t: number) => V, n = 48) => Array.from({ length: n + 1 }, (_, i) => fn(i / n))
 function fogPocket(x: number, y: number) {
@@ -6,27 +7,30 @@ function fogPocket(x: number, y: number) {
   const w = Math.max(0, Math.min(1, (101 - r) / 25))
   return 55 * w * w * (3 - 2 * w)
 }
+function noseSection(s: number, y: number) {
+  const r = (y - 390) / 305
+  const sweep = 20 * s ** 2 + 52 * s ** 4 + 63 * Math.abs(s) ** 9
+  const roll = 1 - 0.55 * s ** 4
+  const depth = 1980 - sweep - (36 * r * r + 22 * r ** 3 + 18 * r ** 7) * roll
+  const slope = ((72 * r + 66 * r * r + 126 * r ** 6) / 305) * roll
+  return { depth, slope }
+}
 // Cross-car sections in drawing mm. Signed s is the fraction of the half width.
 // End panels and the corner skins consume the same rails, including their stations.
 function face(end: number, s: number, y: number): V {
-  const r = (y - 390) / 305
-  if (end > 0) {
-    const sweep = 20 * s ** 2 + 52 * s ** 4 + 63 * Math.abs(s) ** 9
-    const rake = (36 * r * r + 22 * r ** 3 + 18 * r ** 7) * (1 - 0.55 * s ** 4)
-    return [780 * s, y, 1980 - sweep - rake - fogPocket(s * 780, y)]
-  }
+  if (end > 0) return [780 * s, y, noseSection(s, y).depth - fogPocket(s * 780, y)]
   const sweep = 10 * s ** 2 + 30 * s ** 4 + 32 * Math.abs(s) ** 9
   const crown = 11 * Math.max(0, (y - 635) / 65) ** 2
   return [760 * s, y, -1980 + sweep + crown]
 }
 function apron(end: number, s: number, t: number): V {
-  const [x, , z] = face(end, s, 390)
-  const recess = end > 0 ? fogPocket(x, 390) : 0
+  const x = s * (end > 0 ? 780 : 760)
+  const z = end > 0 ? noseSection(s, 390).depth : face(end, s, 390)[2]
   const rise = end > 0 ? 68 * t + 82 * t ** 2 + 28 * t ** 3 : 70 * t + 130 * t ** 2 - 22 * t ** 3
   return [
     x + 16 * s ** 3 * Math.sin(pi * t) ** 2,
     212 + rise,
-    mix(end * 1594, z + recess, 2 * t - t * t) - (end > 0 ? fogPocket(x, 212 + rise) : 0),
+    mix(end * 1594, z, 2 * t - t * t) - (end > 0 ? fogPocket(x, 212 + rise) : 0),
   ]
 }
 function cubic(a: number, b: number, c: number, d: number, t: number) {
@@ -46,13 +50,15 @@ const jamb = 442
 function lipHeight(s: number) {
   return 695 + 53 * Math.sin((Math.min(1, (Math.abs(s) * 780) / jamb) * pi) / 2) ** 2
 }
-function leading(s: number, t: number): V {
+// Concentrate the final few rows at the steeper radius above the headlamps.
+const curl = (v: number) => v + 0.32 * v * v * (1 - v) * (3 - 2 * v)
+function leading(s: number, v: number): V {
+  const t = curl(v)
   const [x0, h, z0] = skin(652.5 * s, 1604)
   const [x1, y, z] = face(1, s, lipHeight(s))
   const front = (z - z0) * 0.45
-  const slope = (hood(z0 + 1) - hood(z0 - 1)) * 0.5
-  const r = (y - 390) / 305
-  const lean = ((72 * r + 66 * r * r + 126 * r ** 6) / 305) * (1 - 0.55 * s ** 4)
+  const slope = (skin(x0, z0 + 1)[1] - skin(x0, z0 - 1)[1]) * 0.5
+  const lean = noseSection(s, y).slope
   const fall = (h - y) * 0.43
   return [
     mix(x0, x1, t * t * (3 - 2 * t)),
@@ -60,7 +66,7 @@ function leading(s: number, t: number): V {
     cubic(z0, z0 + front, z - fall * lean, z, t),
   ]
 }
-function deck(s: number, t: number): V {
+export function deck(s: number, t: number): V {
   const [x, y, z] = face(-1, s, 700)
   const h = 810 - 20 * s * s
   return [
@@ -169,12 +175,34 @@ function aperture(side: number, u: number, v: number): V {
   const scale = mix(147 / Math.hypot(x - 618, y - 591), 1, v)
   return face(1, (side * (618 + (x - 618) * scale)) / 780, 591 + (y - 591) * scale)
 }
+// At the four corners of the annulus, consecutive UV samples turn through
+// 90°. Differentiate the actual stamping in Cartesian coordinates there and
+// throughout the seat so normals follow its geometry independently of the UV cut.
+function fairing(side: number) {
+  const mesh = sheetMesh('seat', {
+    columns: 148,
+    rows: 16,
+    at: (u, v) => mm(aperture(side, side > 0 ? u : 1 - u, v)),
+  })
+  const normals = new Float32Array(mesh.positions.length)
+  const depth = (x: number, y: number) => face(1, x / 780, y)[2]
+  const h = 0.01
+  for (let i = 0; i < normals.length; i += 3) {
+    const x = mesh.positions[i] * 1000,
+      y = mesh.positions[i + 1] * 1000
+    const a = depth(x - h, y) - depth(x + h, y)
+    const b = depth(x, y - h) - depth(x, y + h)
+    const length = Math.hypot(a, b, 2 * h)
+    normals.set([a / length, b / length, (2 * h) / length], i)
+  }
+  return { ...mesh, normals }
+}
 function frontEnd(car: Car) {
   const front = car.group('Front')
   for (const side of [-1, 1]) {
     lamp(car, side, false)
     lamp(car, side, true)
-    front.surface('Fairing' + side, 'body', (u, v) => aperture(side, u, v), 148, 16, side < 0)
+    front.add('Fairing' + side, 'body', () => fairing(side))
     front.surface(
       'Gasket' + side,
       'ink',
@@ -214,7 +242,7 @@ function frontEnd(car: Car) {
       const x = 498 * (2 * u - 1)
       const a = 2 * pi * v
       const y = 494 + 8 * Math.sin(a)
-      const z = face(1, x / 780, 390)[2] + fogPocket(x, 390)
+      const z = noseSection(x / 780, 390).depth
       return [x, y, z - 4 * Math.exp(-((x / 204) ** 2)) - 31 * (1 - Math.cos(a))]
     },
     100,
@@ -320,7 +348,8 @@ function frontEnd(car: Car) {
       'WrapStripe' + side,
       'ivory',
       (u, v) => {
-        const [x, y, z] = leading(stripe(u) / mix(652.5, 780, v * v * (3 - 2 * v)), v)
+        const t = curl(v)
+        const [x, y, z] = leading(stripe(u) / mix(652.5, 780, t * t * (3 - 2 * t)), v)
         return [x, y + 1.3 * (1 - v ** 4), z + 1.4 * v ** 2]
       },
       4,
