@@ -98,11 +98,15 @@ export type ValuesByOperation = {
   'document.revision': number
   'play.instances': Player[]
 }
+// Derive the value type from the actual read operation, preserving the author's aliases.
+export type Samples<P extends Plan> = {
+  [K in keyof P['reads']]: Sample<ValuesByOperation[P['reads'][K]['op']]>
+}
 export type Draft = {
   dirty: boolean
   valid: boolean
   conflict: boolean
-  fields: Record<Name, { raw: string; error: string }>
+  fields: Record<Name, { raw: string; error: string; canEdit: boolean }>
 }
 export type Status = {
   canApply: boolean

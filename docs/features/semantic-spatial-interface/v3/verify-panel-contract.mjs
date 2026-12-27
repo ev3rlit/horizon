@@ -163,7 +163,10 @@ assert.deepEqual(take(restore(saved, lock)), saved)
 assert.equal(ui.pack(roots, { ...lock, providers: [] }).ok, false)
 assert.equal(restore(saved, { ...lock, providers: [{ ...lock.providers[0], build: '2' }] }).ok, false)
 const compiled = take(ui.compile(tool, saved.catalog, { providers: lock.providers }))
-for (const mode of ['live', 'sample', 'history']) {
+const prediction = compiled.prepare({ inputs: { status: { canFocus: true } } }, { mode: 'prediction' })
+assert.equal(prediction.ok, false)
+assert.equal(prediction.error.code, 'ui.unsupported')
+for (const mode of ['live', 'sample', 'play', 'design', 'history']) {
   let calls = 0
   const session = take(
     take(
@@ -187,7 +190,11 @@ for (const mode of ['live', 'sample', 'history']) {
   const result = session.dispatch(target.key, 'activate')
   assert.equal(calls, mode === 'live' ? 1 : 0)
   if (mode === 'live') assert.equal(take(result).results[0].state, 'rejected')
-  else assert.equal(result.ok, false)
+  else {
+    assert.equal(result.ok, false)
+    const inert = mode === 'design' || mode === 'history'
+    assert.equal(result.error.code, inert ? 'ui.stale' : 'ui.denied')
+  }
   session.revoke()
   assert.equal(session.read(), null)
   assert.equal(session.dispatch(target.key, 'activate').ok, false)
