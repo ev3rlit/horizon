@@ -3,9 +3,9 @@ import type { ArtifactMesh, ModelArtifact } from '../../../packages/engine/src/m
 import { lookAt, type Camera } from '../../../packages/rendering/src/host'
 import { device, open } from '../verify-device'
 import { loadEnvironment } from './environment'
+import { replacement, requests } from './light-switch'
 import { photoWorld, photoRenderer, photoDocument, type Stage } from './photography'
-import { publication } from './binding'
-import { displaced } from './pressings'
+import { wingEditor } from './wing-editor'
 import { buildCar, buildV4, changeWing } from './car'
 import { camera, type Shot, type Studio } from './camera'
 import { showroom, studio, documentFor } from './scene'
@@ -135,14 +135,15 @@ async function launch() {
       location.replace(url.href)
     }
   }
-  const light = style.value as Studio,
-    level = stage.value as Stage
+  let light = style.value as Studio
+  const level = stage.value as Stage
+  const lighting = requests()
   stage.disabled = variant.value.endsWith('R0')
   const accumulate = !stage.disabled && level === 'photo'
   let remaining = 0,
     clock = 0
-  let owner: ReturnType<typeof publication> | undefined
-  let token: Awaited<ReturnType<ReturnType<typeof publication>['present']>> | undefined
+  let owner: ReturnType<typeof wingEditor> | undefined
+  let token: Awaited<ReturnType<ReturnType<typeof wingEditor>['present']>> | undefined
   let state = { ...base },
     shot: Shot = 'Bfront'
   const prior = sessionStorage.getItem('Rally07')
@@ -169,8 +170,8 @@ async function launch() {
     const scale = Math.min(devicePixelRatio, 1920 / Math.max(w, h, 1))
     return [Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale))]
   }
-  function lens([w, h]: [number, number]): Camera {
-    const c = camera(shot, light)
+  function lens([w, h]: [number, number], lighting = light): Camera {
+    const c = camera(shot, lighting)
     // Keep the horizontal framing on narrow monitors without stretching the canvas.
     const fov = 2 * Math.atan(Math.tan(c.fov / 2) * Math.max(1, ((16 / 9) * h) / w))
     return { ...c, position: eye.toArray(), rotation: lookAt(eye.toArray(), target.toArray()), fov }
@@ -188,6 +189,7 @@ async function launch() {
   function stop(reason?: unknown) {
     if (stopped) return
     stopped = true
+    lighting.cancel()
     session.close()
     if (reason) {
       status.hidden = false
@@ -239,15 +241,15 @@ async function launch() {
           throw error
         },
       )
-  const renderer = env ? photoRenderer(device, env) : showroom(device)
-  const plain = studio(),
-    photo = env && photoWorld(env, level)
+  let renderer = env ? photoRenderer(device, env) : showroom(device)
+  const plain = studio()
+  let photo = env && photoWorld(env, level)
   const make = (a: ModelArtifact, s: State, l: Studio) => (photo ? photo(car, a, s, l) : plain(a, s, l))
   status.textContent = '차체와 실내를 조립하고 있습니다'
   await new Promise<number>((resolve) => requestAnimationFrame(resolve))
   let car = variant.value.startsWith('M1') ? buildV4(state) : buildCar(state),
     artifact = car.artifact(state)
-  const view = await timed(55000, () =>
+  let view = await timed(55000, () =>
     renderer.view({
       id: 'showroom',
       world: make(artifact, state, light),
@@ -266,24 +268,87 @@ async function launch() {
     throw e
   })
 
+  let pending: { style: Studio; current: () => boolean } | undefined
+  if (env)
+    style.onchange = () => {
+      const current = lighting.next()
+      pending = { style: style.value as Studio, current }
+      repaint()
+    }
+  async function applyLight(request: NonNullable<typeof pending>) {
+    const { style: target, current } = request
+    if (target === light) return
+    const valid = () => !stopped && current()
+    const notice = get('notice')
+    notice.textContent = '조명을 준비하고 있습니다'
+    try {
+      const next = await timed(25000, () => loadEnvironment(target === 'outdoor' ? 'outdoor' : 'studio'))
+      if (!valid()) return
+      const nextPhoto = photoWorld(next, level)
+      const world = nextPhoto(car, artifact, drawn?.state ?? car.state, target)
+      const ready = await replacement(
+        device,
+        next,
+        target,
+        level,
+        world,
+        lens(size(), target),
+        size(),
+        valid,
+        timed,
+      )
+      if (!ready) return
+      if (!valid()) {
+        ready.view.dispose()
+        ready.renderer.dispose()
+        return
+      }
+      const old = { view, renderer }
+      view = ready.view
+      renderer = ready.renderer
+      photo = nextPhoto
+      light = target
+      old.view.dispose()
+      old.renderer.dispose()
+      url.searchParams.set('style', light)
+      history.replaceState(null, '', url.href)
+      notice.textContent = ''
+    } catch (e) {
+      if (!valid()) return
+      style.value = light
+      notice.textContent = '기존 조명을 유지합니다 · ' + String(e)
+      if (String(e).includes('시간 초과')) throw e
+    }
+  }
   async function draw() {
     if (stopped || running || !dirty) return
     running = true
     dirty = false
-    const cut = remaining === 0,
-      snapshot = state,
-      preview = requestedPreview,
-      dim = size(),
-      cam = lens(dim)
     try {
+      if (pending) {
+        const request = pending
+        pending = undefined
+        await applyLight(request)
+        if (stopped || pending) return
+      }
+      const cut = remaining === 0,
+        snapshot = state,
+        preview = requestedPreview,
+        dim = size(),
+        cam = lens(dim)
       await timed(15000, async () => {
         const update = drawn?.state !== snapshot
         if (update) {
           const next = updateAssembly(car, snapshot, wingPreview, preview)
-          if (next.kit && (!owner || next !== car)) {
-            const nextOwner = publication(displaced(next.kit.front, snapshot.flare))
-            owner?.dispose()
-            owner = nextOwner
+          if (next.kit) {
+            owner ??= wingEditor(next.kit.front, snapshot.flare)
+            const { detail } = owner.edit(snapshot.flare)
+            if (!preview && next !== car) {
+              const wing = next.parts.findIndex((p) => p.id === 'LeftFrontFender')
+              const approved = detail.instances.find((i) => i.part === 'left')!
+              const part = next.parts[wing]
+              next.parts[wing] = { ...part, mesh: { ...approved.mesh, id: part.mesh.id } }
+            }
           }
           car = next
           wingPreview = preview
