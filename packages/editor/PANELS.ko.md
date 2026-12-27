@@ -25,6 +25,44 @@
 
 저장소 안의 React 프로젝트에서 `@everlight/editor`를 로컬 의존성으로 연결한다. [UI Demo의 package.json](../../examples/uidemo/package.json)처럼 `file:../../packages/editor`를 사용한다. 이 패키지는 저장소의 TypeScript 소스와 루트 의존성을 사용하며 외부에 배포한 npm 패키지가 아니다.
 
+### 구조물 인스펙터 확장
+
+Boreal Reach에서 **배치 열기**로 [구조물 점검 배치](../../docs/features/semantic-spatial-interface/v3/evidence/inspector/inspector.editor.json)를 열면 기본판과 사용자판을 함께 볼 수 있다. 현재 배치를 유지하려면 먼저 저장한다.
+
+직접 만들려면 **도구 → 인스펙터 오른쪽 연필**을 누른다. 왼쪽에서 필드를 선택하고 오른쪽에서 이름과 연결을 바꾼다. **숫자 입력**은 구조물을 편집한다. **값 표시**는 구조물이나 월드 속성을 읽는다. 가운데 미리보기는 문서에 쓰지 않는다.
+
+**저장** 후 목록에서 사본을 선택하면 현재 캔버스에 추가된다. 기본판은 그대로 남는다. 사용자가 만든 판은 새 버전이나 다른 ID로 저장할 수 있다. 배치를 저장하면 사용자판 선언과 대상 고정도 함께 보존된다. 구조물에 적용한 수치는 월드에 저장한다.
+
+코드에서도 [기본 인스펙터](src/panels/inspector.ts)에 같은 변경을 합성할 수 있다. 아래 예에서 `root`와 `project`는 기존 에디터 호스트가 준비한 React 루트와 열린 프로젝트다.
+
+```ts
+import { deriveInspector, registerProjectTools, structureInspector } from '@everlight/editor/project'
+import { mount } from '@everlight/editor/session'
+
+const tower = deriveInspector(
+  structureInspector,
+  { id: 'towercheck', version: 1, title: '구조물 점검' },
+  {
+    kind: 'replace',
+    row: {
+      id: 'height', label: '탑 높이', kind: 'number',
+      binding: { source: 'feature', field: 'height' },
+    },
+  },
+  {
+    kind: 'add',
+    row: {
+      id: 'clouds', label: '구름 밀도', kind: 'value',
+      binding: { source: 'parameter', field: 'environment.clouds' },
+    },
+  },
+)
+
+mount(root, project, registerProjectTools([], [tower]))
+```
+
+`deriveInspector`는 새 선언을 반환한다. 이를 다시 첫 인수로 넘겨 합성하거나 `{ kind: 'remove', id: 'yaw' }`로 회전 행을 뺄 수 있다. [필드의 단위와 허용 범위](src/model/edit.ts)는 에디터가 관리한다. 선택한 구조물에 없는 행은 숨긴다. 월드가 없는 독립 `ProjectCanvas`는 등록 목록의 첫 인수로 받은 React 도구만 사용한다.
+
 ### 도구 정의와 인스턴스
 
 ```tsx

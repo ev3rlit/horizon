@@ -15,6 +15,7 @@ import { buildPanel, editDesign, newDesign } from '../src/panels/composer'
 import { exportKit, readKit } from '../src/panels/library'
 import { defineWorld } from '../../engine/src/world'
 import world from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
+import example from '../../../docs/features/semantic-spatial-interface/v3/evidence/inspector/inspector.editor.json' with { type: 'json' }
 import layout from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 
 const identity = { id: 'towercheck', title: '구조물 점검', version: 1 }
@@ -169,4 +170,22 @@ test('mixed registrations keep the world-free project canvas menu executable', (
     tools.editorLibrary.definitions.map((p) => p.id),
     ['counter', custom.id],
   )
+})
+
+test('the saved Boreal layout opens in a fresh editor without preregistration or world changes', () => {
+  const editor = new Editor(defineWorkspace(layout), scene, async () => {})
+  assert.equal(editor.openLayout(example).ok, true)
+  editor.select('scene', 'east-guard')
+  assert.equal(editor.target('following'), 'east-guard')
+  const id = 'towercheck-1'
+  assert.equal(editor.target(id), 'west-guard')
+  const panel = editor.definition(id)
+  assert.equal(panel.presentation, 'inspector')
+  assert.deepEqual(panel.derivedFrom, { id: structureInspector.id, version: structureInspector.version })
+  const view = inspectStructure(panel, tower, editor.game.world)
+  assert.equal(view.rows.find((r) => r.label === '탑 높이')?.node.props.value, 470)
+  assert.equal(view.rows.find((r) => r.label === '구름 밀도')?.node.props.text, '0.47')
+  assert.deepEqual(editor.game.world, scene)
+  assert.equal(editor.game.revision, 0)
+  view.dispose()
 })

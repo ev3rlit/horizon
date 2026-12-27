@@ -20,6 +20,17 @@
 - **테마 적용 경로가 이중으로 보인다.** [기본 부품](../../../../packages/foundation/src/index.ts)은 `day`를 기본 문맥으로 갖는다. `meter`를 기본판, `palette` 제거, `palette`만 야간판으로 교체한 세 조건에서 준비하니 채움색은 모두 `#135577`이었다. [실행 문맥](../../../../packages/engine/src/ui/run.ts)에 `night`를 주었을 때만 `#9bd3e2`로 바뀌었다. 현재 테마 교체는 문맥 주입으로 한다. 토큰 자산 편집의 자동 전파는 미구현이다.
 - **저장 범위를 구분한다.** 캔버스 배치에는 도구 위치와 설정이 들어간다. 위젯 선언의 저장과 복원은 `document.save()`와 `restoreWidgetDocument`를 사용하는 프로젝트 호스트의 책임이다. 배치 저장만으로 편집한 위젯 원본까지 복원된다고 볼 수 없다.
 
+### 기존 구조물 인스펙터
+
+[기본판과 사용자판](../../../../packages/editor/PANELS.ko.md#구조물-인스펙터-확장)은 [같은 필드 선언](../../../../packages/editor/src/panels/inspector.ts)에서 출발한다. [Foundation](../../../../packages/foundation/src/tools.ts)이 이름, 단위, 입력 범위, 이동·확대 및 변경 출력을 구성한다. [에디터](../../../../packages/editor/src/panels/inspection-view.ts)는 대상에 맞는 행을 선택하고, 기존 문서의 리비전과 초안에 따라 변경을 적용한다.
+
+- [공개 API 시험](../../../../packages/editor/tests/inspector-foundation.test.ts)은 재합성, 내보내기, 선택 전환, 복제와 실행 취소를 확인한다. 구조물의 등록된 수치만 쓸 수 있고 월드 값은 읽기 전용이다. 엔티티·실행 인스펙터는 이번 전환에 포함하지 않았다.
+- [기본 에디터 시험](../../../../packages/editor/tests/inspector-foundation.mjs)은 `npm --prefix packages/editor run test:inspector`로 실행한다. 인스펙터 사본에 구름 밀도를 추가하고 `west-guard`의 높이를 470 m에서 512 m로 바꾼다. `east-guard`는 470 m를 유지한다. 배치를 다시 열어 선언과 고정을 확인하고 새 창과 주소 변경이 없는지 검사한다.
+
+[캔버스](evidence/inspector/inspector-canvas.png) · [패널 제작기](evidence/inspector/inspector-composer.png) · [390px 제작기](evidence/inspector/inspector-composer-390.png) · [320px 인스펙터](evidence/inspector/inspector-320.png)
+
+Boreal Reach에서 **배치 열기**로 [검증에 사용한 배치](evidence/inspector/inspector.editor.json)를 열 수 있다. 배치에는 월드 수치가 포함되지 않는다. 초기 월드에서는 두 첨탑이 모두 470 m이며, 스크린샷은 편집 후의 값이다. 화면은 Chrome 159의 소프트웨어 WebGL 2에서 확인했다.
+
 ## 공개 경계와 구현
 
 | 범위 | 새로 연결한 경로 | 보존한 경계 |

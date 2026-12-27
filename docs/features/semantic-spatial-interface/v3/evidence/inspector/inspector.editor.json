@@ -1,0 +1,280 @@
+{
+  "kind": "everlight.editor",
+  "version": 2,
+  "workspace": {
+    "version": 1,
+    "id": "boreal-comparison",
+    "documents": {
+      "world": "worlds/01-boreal.json"
+    },
+    "objects": [
+      {
+        "id": "view",
+        "kind": "viewport",
+        "document": "world",
+        "selectionScope": "scene"
+      },
+      {
+        "id": "pinned",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "east-guard"
+        }
+      },
+      {
+        "id": "following",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "selection",
+          "scope": "scene"
+        }
+      },
+      {
+        "id": "towercheck-1",
+        "kind": "inspector",
+        "document": "world",
+        "target": {
+          "kind": "feature",
+          "id": "west-guard"
+        }
+      }
+    ],
+    "layout": {
+      "kind": "canvas",
+      "children": [
+        {
+          "position": [
+            0,
+            0
+          ],
+          "size": [
+            960,
+            640
+          ],
+          "content": {
+            "ref": "view"
+          }
+        },
+        {
+          "position": [
+            984,
+            0
+          ],
+          "size": [
+            360,
+            640
+          ],
+          "content": {
+            "kind": "split",
+            "axis": "vertical",
+            "ratio": 0.5,
+            "children": [
+              {
+                "ref": "pinned"
+              },
+              {
+                "ref": "following"
+              }
+            ]
+          }
+        },
+        {
+          "position": [
+            1368,
+            0
+          ],
+          "size": [
+            360,
+            360
+          ],
+          "content": {
+            "ref": "towercheck-1"
+          }
+        }
+      ]
+    }
+  },
+  "notes": {
+    "tools": [
+      {
+        "id": "towercheck-1",
+        "kind": "towercheck",
+        "version": 1
+      }
+    ],
+    "bookmarks": [],
+    "links": [],
+    "definitions": [
+      {
+        "id": "towercheck",
+        "version": 1,
+        "derivedFrom": {
+          "id": "inspector",
+          "version": 1
+        },
+        "parts": [
+          {
+            "kind": "add",
+            "row": {
+              "id": "height",
+              "label": "높이",
+              "kind": "number",
+              "binding": {
+                "source": "feature",
+                "field": "height"
+              }
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "radius",
+              "label": "반지름",
+              "kind": "number",
+              "binding": {
+                "source": "feature",
+                "field": "radius"
+              }
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "pylon",
+              "label": "주탑 높이",
+              "kind": "number",
+              "binding": {
+                "source": "feature",
+                "field": "pylon"
+              }
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "width",
+              "label": "폭",
+              "kind": "number",
+              "binding": {
+                "source": "feature",
+                "field": "width"
+              }
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "yaw",
+              "label": "회전",
+              "kind": "number",
+              "binding": {
+                "source": "feature",
+                "field": "yaw"
+              }
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "tilt",
+              "label": "기울기",
+              "kind": "number",
+              "binding": {
+                "source": "feature",
+                "field": "tilt"
+              }
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "segments",
+              "label": "분할 수",
+              "kind": "number",
+              "binding": {
+                "source": "feature",
+                "field": "segments"
+              }
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "spans",
+              "label": "경간 수",
+              "kind": "number",
+              "binding": {
+                "source": "feature",
+                "field": "spans"
+              }
+            }
+          },
+          {
+            "kind": "replace",
+            "row": {
+              "id": "height",
+              "label": "탑 높이",
+              "kind": "number",
+              "binding": {
+                "source": "feature",
+                "field": "height"
+              }
+            }
+          },
+          {
+            "kind": "add",
+            "row": {
+              "id": "value-1",
+              "label": "구름 밀도",
+              "kind": "value",
+              "binding": {
+                "source": "parameter",
+                "field": "environment.clouds"
+              }
+            }
+          }
+        ],
+        "title": "구조물 점검",
+        "renderer": "controls",
+        "presentation": "inspector",
+        "documents": [
+          "world"
+        ],
+        "targets": [
+          "feature",
+          "selection"
+        ],
+        "base": "inspector",
+        "size": [
+          360,
+          360
+        ],
+        "commands": [
+          "dock",
+          "duplicate",
+          "close",
+          "target",
+          "field",
+          "translate"
+        ],
+        "capabilities": [
+          "read",
+          "edit"
+        ],
+        "properties": [],
+        "inputs": [
+          {
+            "id": "target",
+            "type": "feature",
+            "clock": "selection"
+          }
+        ],
+        "outputs": [],
+        "dependencies": []
+      }
+    ]
+  }
+}
