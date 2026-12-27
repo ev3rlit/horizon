@@ -260,7 +260,7 @@ export function createScenePack(): ScenePack {
       const entry = entries.get(mesh.id)
       if (entry?.mesh === mesh) continue
       if (entry) removeMesh(entry)
-      entries.set(mesh.id, addMesh(mesh, entry !== undefined))
+      entries.set(mesh.id, addMesh(mesh, entry !== undefined || mesh.upload === 'immediate'))
       changed.add(mesh.id)
     }
     return changed

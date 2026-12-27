@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { setImmediate } from 'node:timers/promises'
+import {
+  createVirtualGeometry,
+  openGeometrySource,
+  sphereMesh,
+  validateWorld,
+  type GeometryView,
+  type RenderWorld,
+} from '../src/host'
+import { createScenePack, type SceneSink } from '../src/scene/pack'
+import { buildVirtualMesh } from '../src/virtual/builder'
+
+const eyes: GeometryView[] = [
+  { camera: { position: [0, 0, 4], rotation: [0, 0, 0, 1], near: 0.1, fov: 1 }, size: [640, 360] },
+]
+const world: RenderWorld = {
+  id: 'world',
+  revision: 10,
+  meshes: [],
+  textures: [],
+  lights: [],
+  environment: {},
+  surfaces: [
+    { id: 'rock', program: 'standard' },
+    { id: 'debug', program: 'standard' },
+  ],
+  instances: [
+    { id: 'ridge', mesh: 'scan', position: [0, 0, 0], surface: 'rock' },
+    { id: 'shale', mesh: 'scan', position: [0, 1, 0], surface: 'rock', castShadow: false },
+  ],
+}
+const build = () => buildVirtualMesh(sphereMesh('scan', { segments: 32 }), { leafTriangles: 250 })
+
+test('the host publishes one atomic cut to the regular draw and caster lists, without deferred holes', async () => {
+  const { mesh, payloads } = await build()
+  const requests: string[] = []
+  const source = await openGeometrySource([mesh], async (page) => {
+    requests.push(page.id)
+    return payloads.get(page.id)!
+  })
+  assert.deepEqual(requests, ['scan'])
+  const stream = createVirtualGeometry(source, { bytes: 1 << 20 })
+  const pack = createScenePack()
+  const view = {}
+  const writes: string[] = []
+  const sink: SceneSink = {
+    generation: () => 1,
+    writeTexture: () => assert.fail('unexpected texture'),
+    writeBuffer(id, _offset, _data, later) {
+      assert.equal(later, undefined, 'a partial replacement could hide geometry')
+      writes.push(id)
+    },
+  }
+  function draw(current: RenderWorld, frame: number, count: number) {
+    validateWorld(current)
+    pack.sync(current, view, frame)
+    pack.flush(sink)
+    assert.equal(pack.count('batches'), count)
+    for (let i = 0; i < count; i++) {
+      assert.deepEqual(pack.table('draws').read(i, 'instanceCount'), [2])
+      assert.deepEqual(pack.table('casterDraws').read(i, 'instanceCount'), [1])
+    }
+    assert.equal(current.instances.length, count * 2)
+  }
+  const root = stream.resolve(world, eyes, { pixels: 0 })
+  assert.equal(root.stats.fallbacks, 2)
+  draw(root.world, 0, 1)
+  writes.length = 0
+  await setImmediate()
+  const full = stream.resolve(world, eyes, { pixels: 0 })
+  assert.equal(full.stats.selectedTriangles, full.stats.sourceTriangles)
+  assert.equal(full.stats.fallbacks, 0)
+  assert.equal(new Set(requests).size, mesh.pages.length)
+  assert.equal(requests.length, mesh.pages.length)
+  assert.ok(full.world.revision > root.world.revision)
+  draw(full.world, 1, 4)
+  assert.ok(pack.casterChanges(view).length > 0)
+  assert.equal(writes.filter((id) => id === 'scene.vertices').length, mesh.pages.length - 1)
+  writes.length = 0
+  const same = stream.resolve(world, structuredClone(eyes), { pixels: 0 })
+  assert.equal(same.world, full.world)
+  draw(same.world, 2, 4)
+  assert.equal(writes.length, 0)
+  const paint = stream.resolve(world, eyes, {
+    pixels: 0,
+    surfaces: new Map([[full.world.instances[0].mesh, 'debug']]),
+  })
+  assert.equal(paint.world.instances[0].surface, 'debug')
+  assert.equal(world.instances[0].surface, 'rock')
+  draw(paint.world, 3, 4)
+  assert.ok(!writes.includes('scene.vertices'))
+  const reduced = stream.resolve(world, eyes, { pixels: 0, bytes: mesh.pages[0].bytes })
+  assert.equal(reduced.stats.resident, 1)
+  assert.deepEqual(reduced.world.instances, world.instances)
+  draw(reduced.world, 4, 1)
+  assert.equal(pack.count('vertices'), source.roots[0].positions.length / 3)
+  stream.dispose()
+  assert.throws(() => stream.resolve(world, eyes))
+})
+
+test('reject ambiguous directories before I/O, and reject conflicting scene ids and geometry budgets', async () => {
+  const { mesh, payloads } = await build()
+  const [root, ...rest] = mesh.pages
+  for (const pages of [
+    [root, root, ...rest],
+    [{ ...root, children: ['absent'] }, ...rest],
+    [{ ...root, children: [root.id] }, ...rest],
+    [{ ...root, children: root.children.slice(0, 1) }, ...rest],
+    [{ ...root, bytes: NaN }, ...rest],
+  ]) {
+    let requested = 0
+    await assert.rejects(
+      openGeometrySource([{ ...mesh, pages }], async () => {
+        requested++
+        return new Uint8Array()
+      }),
+    )
+    assert.equal(requested, 0)
+  }
+  const source = await openGeometrySource([mesh], async (page) => payloads.get(page.id)!)
+  assert.throws(() => createVirtualGeometry({ ...source, roots: [] }, { bytes: 1 << 20 }))
+  const stream = createVirtualGeometry(source, { bytes: 1 << 20 })
+  assert.throws(() => stream.resolve({ ...world, meshes: [sphereMesh('scan')] }, eyes))
+  assert.throws(() => stream.resolve(world, eyes, { pixels: -1 }))
+  assert.throws(() => stream.resolve(world, []))
+  assert.throws(() => stream.resolve(world, eyes, { bytes: root.bytes - 1 }))
+  stream.dispose()
+})
+
+test('an aborted initial load cannot publish its late root', async () => {
+  const { mesh, payloads } = await build()
+  const abort = new AbortController()
+  const opening = openGeometrySource([mesh], async (page) => payloads.get(page.id)!, abort.signal)
+  abort.abort()
+  await assert.rejects(opening, { name: 'AbortError' })
+})

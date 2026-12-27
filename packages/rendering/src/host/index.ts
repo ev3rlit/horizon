@@ -29,3 +29,13 @@ export type {
   ViewReport,
 } from './types'
 export * from '../scene'
+export type { GeometryPage, GeometrySource, GeometryView, VirtualMesh } from '../virtual/types'
+export { decodeGeometryPage } from '../virtual/codec'
+export { openGeometrySource } from '../virtual/source'
+export {
+  createVirtualGeometry,
+  type VirtualGeometry,
+  type GeometryBudget,
+  type GeometryPolicy,
+  type GeometryStats,
+} from '../virtual/world'

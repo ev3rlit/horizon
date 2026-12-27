@@ -20,6 +20,8 @@ export type Mesh = Readonly<{
   levels?: readonly Readonly<{ indices: Uint32Array; error: number }>[]
   /** Lets far instances show a picture of the mesh instead, if a feature makes one. */
   impostor?: boolean
+  /** Upload this mesh in the same submission as its first draw, for atomic replacements. */
+  upload?: 'immediate'
 }>
 
 export type TextureData = Readonly<{
