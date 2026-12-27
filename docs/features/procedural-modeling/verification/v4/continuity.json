@@ -1,0 +1,95 @@
+{
+  "curvatureUnit": "1/m",
+  "lipV": 0,
+  "middleV": 0.5,
+  "samples": [
+    {
+      "id": "frontWing",
+      "flareMm": 0,
+      "seam": "rail3",
+      "lip": 4.574342532095411,
+      "middle": 1.1545835931640651,
+      "normalDelta": 1.2412670766236366e-16
+    },
+    {
+      "id": "frontWing",
+      "flareMm": 0,
+      "seam": "rail6",
+      "lip": 1.1858003802934087,
+      "middle": 0.5881181118751924,
+      "normalDelta": 2.237726045655905e-16
+    },
+    {
+      "id": "frontWing",
+      "flareMm": 0,
+      "seam": "rail9",
+      "lip": 7.688406113517814,
+      "middle": 0.34303990016072916,
+      "normalDelta": 1.5100665727558131e-15
+    },
+    {
+      "id": "rearWing",
+      "flareMm": 0,
+      "seam": "rail3",
+      "lip": 58.94369424452137,
+      "middle": 0.23722335571312625,
+      "normalDelta": 2.3028766130352475e-15
+    },
+    {
+      "id": "rearWing",
+      "flareMm": 0,
+      "seam": "rail6",
+      "lip": 18.494133132250553,
+      "middle": 0.31703072206555505,
+      "normalDelta": 2.7755575615628914e-16
+    },
+    {
+      "id": "rearWing",
+      "flareMm": 0,
+      "seam": "rail9",
+      "lip": 0.7373435272946178,
+      "middle": 0.03975710449497072,
+      "normalDelta": 1.0835344452754878e-15
+    },
+    {
+      "id": "rearWing",
+      "flareMm": 0,
+      "seam": "rail12",
+      "lip": 0.6521902091613746,
+      "middle": 0.13778953635413105,
+      "normalDelta": 1.3822861852115056e-15
+    },
+    {
+      "id": "rearWing",
+      "flareMm": 0,
+      "seam": "rail15",
+      "lip": 4.514521607677102,
+      "middle": 0.03301606208054586,
+      "normalDelta": 1.3563363457780992e-15
+    },
+    {
+      "id": "frontWing",
+      "flareMm": 12,
+      "seam": "rail3",
+      "lip": 3.5946918100613807,
+      "middle": 1.1557871345095294,
+      "normalDelta": 1.6653345369377348e-16
+    },
+    {
+      "id": "frontWing",
+      "flareMm": 12,
+      "seam": "rail6",
+      "lip": 1.1632401005363853,
+      "middle": 0.5712600862917618,
+      "normalDelta": 1.3877787807814457e-17
+    },
+    {
+      "id": "frontWing",
+      "flareMm": 12,
+      "seam": "rail9",
+      "lip": 4.328590560787667,
+      "middle": 0.3554161474050246,
+      "normalDelta": 1.4988010832439613e-15
+    }
+  ]
+}
