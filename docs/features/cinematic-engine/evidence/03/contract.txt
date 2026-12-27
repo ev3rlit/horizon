@@ -1,0 +1,23 @@
+✔ Creative handoff preserves the source bytes and the four approved lines separately (1.503542ms)
+✔ The 24 input IDs agree with the plan, acceptance table and handoff (1.477917ms)
+✔ The five mode instructions and active contract anchors resolve inside the feature (1.835209ms)
+✔ Scene references and role contracts close over the same read-only input (0.622208ms)
+✔ Eight half-open sections cover 2,880 frames exactly once, with a separate handoff (0.802459ms)
+✔ Projection and collision counterexamples use raw distances, half angles and a wall (0.192834ms)
+✔ Overlapping placements and the reverse crossing after a hold have distinct times (0.212625ms)
+✔ All 24,001 fractional boundaries agree with PCM and the live observation ceiling (4.296208ms)
+✔ World coordinates, page pressure and exact surface coverage have separate oracles (0.212291ms)
+✔ Director references keep score margin, linear color, input order and quorum separate (0.312ms)
+✔ Roll and slip preserve parent duration while moving only the second source span (0.0845ms)
+✔ Cut and continuous shutters require different samples and warmup positions (0.127792ms)
+✔ Resume aligns the first missing image with the first missing sample on both channels (0.063125ms)
+✔ Projection interchange and millisecond cue loss use independent unit conversions (0.068083ms)
+✔ Fixed inputs define 40 runs, 100 seeks, timer minima and the shared time limit (0.390708ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16.159333

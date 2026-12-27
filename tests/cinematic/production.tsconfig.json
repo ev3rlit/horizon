@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": [
+    "production*.ts",
+    "../../packages/cinematic-production/src/index.ts",
+    "../../packages/cinematic-production/src/**/*.ts",
+    "../../packages/editor/src/cinematic.tsx",
+    "../../packages/cli/src/cinematic.ts"
+  ]
+}

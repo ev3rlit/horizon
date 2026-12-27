@@ -90,6 +90,11 @@ function checkEntrypoints({ outputs }) {
       )
         throw Error('Offline audio reached from ' + name)
       if (
+        name !== 'cinematic' &&
+        Object.keys(chunk.inputs).some((src) => /packages\/cli\/src\/cinematic\.ts$/.test(src))
+      )
+        throw Error('Local cinematic command reached from ' + name)
+      if (
         name !== 'capture' &&
         Object.keys(chunk.inputs).some((src) =>
           /packages\/cli\/src\/(capture|viewport-output|png-readback|recording)\.ts$/.test(src),
@@ -98,13 +103,17 @@ function checkEntrypoints({ outputs }) {
         throw Error('Capture reached from ' + name)
       for (const dep of chunk.imports) {
         if (dep.external) {
-          if (dep.path.startsWith('node:') || dep.path === engine.name + '/trials/node')
+          if (
+            dep.path.startsWith('node:') ||
+            dep.path === engine.name + '/trials/node' ||
+            dep.path === '@everlight/cinematic-production/node'
+          )
             hostModules.add(dep.path)
         } else if (dep.kind !== 'dynamic-import') inspect(dep.path)
       }
     }
     inspect(path)
-    if (name !== 'main' && name !== 'node' && hostModules.size)
+    if (!['main', 'node', 'cinematic'].includes(name) && hostModules.size)
       throw Error(name + ' imports Node modules ' + [...hostModules].join(', '))
     entries[name] = { chunks: visited.size, node: [...hostModules].sort() }
   }
@@ -131,7 +140,11 @@ try {
     packages: 'external',
     // The root TypeScript config maps this package name to the source barrel.
     // Keep the shared CLI/MCP adapter on the installed engine at runtime.
-    external: ['everlight-engine/interface'],
+    external: [
+      'everlight-engine/interface',
+      'everlight-engine/result',
+      '@everlight/cinematic-production',
+    ],
     metafile: true,
     plugins: [
       {
@@ -154,7 +167,12 @@ try {
       if (
         dep.external &&
         !dep.path.startsWith('node:') &&
-        !manifest.dependencies[dep.path.split('/')[0]]
+        !manifest.dependencies[dep.path.split('/')[0]] &&
+        !(
+          (dep.path === '@everlight/cinematic-production' ||
+            dep.path.startsWith('@everlight/cinematic-production/')) &&
+          manifest.peerDependencies['@everlight/cinematic-production']
+        )
       )
         throw Error('Undeclared dependency: ' + dep.path)
   const entries = checkEntrypoints(response.metafile)
@@ -229,8 +247,14 @@ try {
   await writeFile(join(pkg, 'package.json'), JSON.stringify(distribution, null, 2) + '\n')
   await copyFile(join(here, 'README.md'), join(pkg, 'README.md'))
   await cp(join(here, 'examples'), join(pkg, 'examples'), { recursive: true })
-  const { inventoryDocument } = await tsImport('../../examples/reactive-context/workbench.ts', import.meta.url)
-  await writeFile(join(pkg, 'examples/forge.context.json'), JSON.stringify(inventoryDocument, null, 2) + '\n')
+  const { inventoryDocument } = await tsImport(
+    '../../examples/reactive-context/workbench.ts',
+    import.meta.url,
+  )
+  await writeFile(
+    join(pkg, 'examples/forge.context.json'),
+    JSON.stringify(inventoryDocument, null, 2) + '\n',
+  )
   const authored = join(pkg, 'examples/authoring')
   await mkdir(authored)
   for (const file of ['flight.world.json', 'recording.json'])

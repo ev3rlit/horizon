@@ -1,0 +1,9 @@
+
+> everlight-engine@0.2.0 build:core
+> tsc -p tsconfig.core.json && npm run build:functions
+
+
+> everlight-engine@0.2.0 build:functions
+> node --import tsx packages/capability/src/main.ts
+
+entry · docs/guides/rendering/shore.ko.md:10 · Missing file examples/rendering/water/shore.ts

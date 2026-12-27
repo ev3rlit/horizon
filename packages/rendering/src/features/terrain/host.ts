@@ -188,6 +188,8 @@ function select(context: HostContext): void {
   const settings = settingsOf(context)
   const state = viewOf(context)
   const asked = context.running!.uniforms.pixel_error as number
+  if (context.camera.projection === 'orthographic')
+    fail('projection', ['camera'], 'Terrain selection requires a perspective camera.')
   const pixelAngle = (2 * Math.tan(context.camera.fov / 2)) / context.renderSize[1]
   const options = {
     clearance: clearanceOf(context),

@@ -1,0 +1,17 @@
+checking tsconfig.core.json
+passed tsconfig.core.json
+checking packages/cinematic-production
+passed packages/cinematic-production
+checking packages/cinematic-production/tsconfig.build.json
+passed packages/cinematic-production/tsconfig.build.json
+checking tests/cinematic
+passed tests/cinematic
+checking tests/cinematic/production.tsconfig.json
+passed tests/cinematic/production.tsconfig.json
+checking packages/cli
+passed packages/cli
+checking packages/editor
+passed packages/editor
+checking packages/rendering
+passed packages/rendering
+Retest passed tests/cinematic, packages/cli, tests/cinematic/production.tsconfig.json

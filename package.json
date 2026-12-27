@@ -146,6 +146,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@noble/hashes": "^2.0.1",
     "jsonc-parser": "^3.3.1",
     "lucide-react": "^1.91.0",
     "react": "19.3.1",
@@ -484,6 +485,38 @@
     "./api.json": "./dist/core/api.json",
     "./schemas/*.json": "./docs/schemas/*.schema.json",
     "./schemas/declaration.json": "./tools/game-data/schemas/declaration.schema.json",
-    "./data/catalog.json": "./works/data/catalog.json"
+    "./data/catalog.json": "./works/data/catalog.json",
+    "./camera": {
+      "types": "./dist/core/camera/index.d.ts",
+      "import": "./dist/core/camera/index.js"
+    },
+    "./observation": {
+      "types": "./dist/core/observation/index.d.ts",
+      "import": "./dist/core/observation/index.js"
+    },
+    "./sequence": {
+      "types": "./dist/core/sequence/index.d.ts",
+      "import": "./dist/core/sequence/index.js"
+    },
+    "./cinematic": {
+      "types": "./dist/core/cinematic/index.d.ts",
+      "import": "./dist/core/cinematic/index.js"
+    },
+    "./cinematic/director": {
+      "types": "./dist/core/cinematic/director.d.ts",
+      "import": "./dist/core/cinematic/director.js"
+    },
+    "./cinematic/host": {
+      "types": "./dist/core/cinematic/host.d.ts",
+      "import": "./dist/core/cinematic/host.js"
+    },
+    "./cinematic/render": {
+      "types": "./dist/core/cinematic/render.d.ts",
+      "import": "./dist/core/cinematic/render.js"
+    },
+    "./cinematic/data": {
+      "types": "./dist/core/cinematic/data.d.ts",
+      "import": "./dist/core/cinematic/data.js"
+    }
   }
 }

@@ -1,0 +1,33 @@
+ M examples/passage/README.md
+ M examples/passage/bike.wgsl
+ M examples/passage/checks.ts
+ M examples/passage/composition.test.ts
+ M examples/passage/contact.wgsl
+ M examples/passage/docs/features/graphics/priorities.ko.md
+ M examples/passage/docs/features/graphics/verification.ko.md
+ M examples/passage/landscape.wgsl
+ M examples/passage/mount.wgsl
+ M examples/passage/render.test.ts
+ M examples/passage/scene.ts
+ M examples/passage/traveller.wgsl
+ M examples/passage/tsconfig.json
+ M examples/passage/vehicle.test.ts
+ M examples/passage/vehicle.ts
+ M examples/passage/vite.config.ts
+ M examples/passage/walk.ts
+?? examples/passage/approach.ts
+?? examples/passage/docs/features/intro/rider-reference.ko.md
+?? examples/passage/drape.ts
+?? examples/passage/equipment.ts
+?? examples/passage/figure.ts
+?? examples/passage/gait.test.ts
+?? examples/passage/outfit.test.ts
+?? examples/passage/outfit.ts
+?? examples/passage/receiver.wgsl
+?? examples/passage/shadow.wgsl
+?? examples/passage/stride.ts
+?? examples/passage/sun.wgsl
+?? examples/passage/tailor.ts
+?? examples/passage/traveller.test.ts
+?? examples/passage/traveller.ts
+?? examples/passage/visibility.wgsl

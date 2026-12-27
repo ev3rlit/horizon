@@ -148,11 +148,9 @@ export type RenderWorld = Readonly<{
   environment: Readonly<Record<string, number | readonly number[]>>
 }>
 
-export type Camera = Readonly<{
+type CameraBody = Readonly<{
   position: Vec3
   rotation: Quaternion
-  /** Vertical field of view, rad. */
-  fov: number
   near: number
   /** Aperture in f-stops, shutter in s and ISO; they define a manual exposure. */
   aperture?: number
@@ -160,3 +158,10 @@ export type Camera = Readonly<{
   iso?: number
   focus?: number
 }>
+
+/** Backwards-compatible perspective input. Vertical field of view is in radians. */
+export type Camera = CameraBody & Readonly<{ projection?: 'perspective'; fov: number }>
+/** Constant vertical span in metres, finite reversed depth. */
+export type OrthographicCamera = CameraBody &
+  Readonly<{ projection: 'orthographic'; height: number; far: number; fov?: never }>
+export type ViewCamera = Camera | OrthographicCamera

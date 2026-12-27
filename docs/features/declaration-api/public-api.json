@@ -3961,6 +3961,266 @@
     "compile": ["compileSignals", "compileSignalsResult"],
     "host": ["observeSignal"]
   },
+  "everlight-engine/camera": {
+    "type": [
+      "Box",
+      "Control",
+      "Definition",
+      "Frame",
+      "HeightField",
+      "Lens",
+      "Observation",
+      "Pose",
+      "Quat",
+      "Rig",
+      "RigState",
+      "Solution",
+      "SolveOptions",
+      "Space",
+      "Vec3"
+    ],
+    "schema": ["definitionSchema"],
+    "declare": ["defineRig", "library", "orthographic", "perspective", "physicalLens", "rig"],
+    "analyze": ["blurDiameter", "focusDistance", "intersects", "project", "ray"],
+    "compile": ["cubicRail"],
+    "execute": [
+      "attach",
+      "blend",
+      "evaluate",
+      "frameHeight",
+      "fromWorldPose",
+      "lookAt",
+      "railPoint",
+      "slerp",
+      "solve",
+      "toRenderCamera",
+      "zoomAt"
+    ]
+  },
+  "everlight-engine/observation": {
+    "type": [
+      "Asset",
+      "AssetEdge",
+      "AssetRef",
+      "ByteSource",
+      "Coverage",
+      "DependencyPlan",
+      "Fence",
+      "ForkPort",
+      "Grant",
+      "GrantSpec",
+      "Lease",
+      "Observation",
+      "ObservationQuery",
+      "Page",
+      "PagePool",
+      "PageRequest",
+      "Span",
+      "SpatialQuery",
+      "Transfer"
+    ],
+    "compile": ["dependencies"],
+    "analyze": [
+      "Grant.valid",
+      "Observation.valid",
+      "PagePool.ready",
+      "PagePool.resident",
+      "PagePool.stats",
+      "SpatialQuery.allowed",
+      "affected",
+      "allowsLate",
+      "authorized",
+      "coverage",
+      "demand",
+      "gltfSources",
+      "readiness",
+      "transformKey",
+      "valid"
+    ],
+    "execute": ["interpolate", "queuePages"],
+    "host": [
+      "ForkPort.advance",
+      "ForkPort.close",
+      "ForkPort.open",
+      "ForkPort.projection",
+      "Grant.revoke",
+      "Observation.release",
+      "PagePool.begin",
+      "PagePool.complete",
+      "PagePool.lose",
+      "PagePool.publish",
+      "PagePool.release",
+      "PagePool.reserve",
+      "PagePool.submit",
+      "authorize",
+      "fork",
+      "pagePool",
+      "pin",
+      "publish",
+      "release",
+      "reserve"
+    ]
+  },
+  "everlight-engine/sequence": {
+    "type": [
+      "Bookmark",
+      "Checkpoint",
+      "Clip",
+      "CrossingQuery",
+      "Cursor",
+      "Destination",
+      "EventPage",
+      "Key",
+      "Lane",
+      "Marker",
+      "Occurrence",
+      "Placement",
+      "Rate",
+      "ReplayStamp",
+      "RigReplay",
+      "RigSample",
+      "Sequence",
+      "SequencePlan",
+      "Span",
+      "Turn",
+      "Value",
+      "Warp"
+    ],
+    "declare": ["clip", "cursor", "derive", "lane", "place", "repeat", "retime", "sequence", "split"],
+    "compile": ["bake", "compile", "compileTracks"],
+    "analyze": [
+      "SequencePlan.read",
+      "crossingPage",
+      "crossings",
+      "endPose",
+      "observationAt",
+      "sample",
+      "sectionAt",
+      "validRate"
+    ],
+    "execute": ["advance", "checkpoint", "rescale", "restoreRig", "seek", "skip"]
+  },
+  "everlight-engine/cinematic": {
+    "type": [
+      "Candidate",
+      "Checkpoint",
+      "Connection",
+      "Cut",
+      "Definition",
+      "Format",
+      "Issue",
+      "Location",
+      "OpenOptions",
+      "Plan",
+      "PlanData",
+      "Request",
+      "Resources",
+      "Result",
+      "Scene",
+      "Session",
+      "Source",
+      "Trace",
+      "Usage",
+      "Wiring"
+    ],
+    "declare": ["compose", "derive"],
+    "alias": ["definitionSchema", "digest", "library", "rig"],
+    "schema": ["sceneSchema"],
+    "compile": ["compile", "linkPorts", "read", "write"],
+    "analyze": ["Plan.inspect", "Session.inspect", "Session.snapshot", "Session.state", "samplePorts"],
+    "execute": [
+      "Plan.open",
+      "Session.commit",
+      "Session.discard",
+      "Session.dispose",
+      "Session.pause",
+      "Session.prepare",
+      "Session.replace"
+    ]
+  },
+  "everlight-engine/cinematic/director": {
+    "type": [
+      "Actor",
+      "Branch",
+      "Channel",
+      "Choice",
+      "Claim",
+      "Controls",
+      "Cue",
+      "Decision",
+      "ExitReason",
+      "ExitReceipt",
+      "Lease",
+      "Shot",
+      "ShotRules",
+      "Transition",
+      "TransitionKind"
+    ],
+    "analyze": ["Controls.inspect", "Controls.owner", "choose", "performanceAt"],
+    "declare": ["controls", "decision", "quorum"],
+    "execute": [
+      "Controls.axis",
+      "Controls.enter",
+      "Controls.exit",
+      "Controls.input",
+      "Controls.replace",
+      "enter",
+      "exit",
+      "transition"
+    ],
+    "host": ["listener"]
+  },
+  "everlight-engine/cinematic/host": {
+    "type": [
+      "Applied",
+      "BusinessKey",
+      "Connection",
+      "Intent",
+      "Journal",
+      "Original",
+      "Receipt",
+      "Receiver",
+      "SavedOriginal"
+    ],
+    "host": [
+      "Connection.exchange",
+      "Journal.lookup",
+      "Journal.restore",
+      "Journal.save",
+      "Journal.submit",
+      "journal",
+      "lookup",
+      "submit"
+    ]
+  },
+  "everlight-engine/cinematic/render": {
+    "type": [
+      "Accepted",
+      "DisplayRequest",
+      "Frame",
+      "History",
+      "Output",
+      "Presentation",
+      "PresentationOptions",
+      "Receipt",
+      "Transition"
+    ],
+    "host": [
+      "Output.historyStep",
+      "Output.submit",
+      "Presentation.dispose",
+      "Presentation.present",
+      "PresentationOptions.readFrame",
+      "presentation"
+    ],
+    "analyze": ["Presentation.inspect", "subject"]
+  },
+  "everlight-engine/cinematic/data": {
+    "type": ["Result"],
+    "alias": ["ok"],
+    "declare": ["fail", "snapshot"],
+    "analyze": ["digest"]
+  },
   "everlight-engine/animation": {
     "type": [
       "BlendChannel",
@@ -5040,6 +5300,65 @@
   "everlight-engine/worlds/relief/*.r16.gz": {
     "asset": ["./worlds/relief/*.r16.gz"]
   },
+  "@everlight/cinematic-production": {
+    "type": [
+      "Cue",
+      "EditCommand",
+      "EditDocument",
+      "EditOp",
+      "EditPreview",
+      "EditStore",
+      "ExchangeCamera",
+      "Exposure",
+      "Media",
+      "OutputFrame",
+      "OutputInputs",
+      "OutputJob",
+      "OutputPorts",
+      "Pair",
+      "Placement",
+      "ProductionSource",
+      "Recorder",
+      "SealedChunk",
+      "Stage",
+      "Stamp",
+      "Take",
+      "TakeChunk",
+      "TakeGrant",
+      "TakeHeader"
+    ],
+    "host": [
+      "OutputPorts.authorize",
+      "OutputPorts.frame",
+      "OutputPorts.warmup",
+      "ProductionSource.authorize",
+      "ProductionSource.read",
+      "Recorder.append",
+      "Recorder.cancel",
+      "Recorder.stop",
+      "openSource",
+      "record",
+      "tracker"
+    ],
+    "declare": ["createEdits", "define", "edit", "exchange", "outputInputs"],
+    "analyze": [
+      "canUndo",
+      "checkJob",
+      "inspectEdits",
+      "lensDelta",
+      "preview",
+      "shutter",
+      "validInputs",
+      "warmupStart"
+    ],
+    "compile": ["openEdits", "openTake", "readGltf", "readTake", "readVtt", "writeGltf", "writeVtt"],
+    "execute": ["apply", "render"]
+  },
+  "@everlight/cinematic-production/node": {
+    "type": ["OutputFrame", "OutputInputs", "OutputJob", "OutputPorts", "Publication"],
+    "alias": ["OutputPorts.authorize", "OutputPorts.frame", "OutputPorts.warmup", "outputInputs"],
+    "host": ["capture", "resume", "verify"]
+  },
   "@everlight/cli#bin/everlight": {
     "bin": ["./dist/everlight.mjs"]
   },
@@ -5241,6 +5560,17 @@
     "host": ["reader"],
     "compile": ["lower", "upgradeProgram"],
     "schema": ["moduleSchema"]
+  },
+  "@everlight/editor/cinematic": {
+    "type": ["CinematicEditorProps", "RecordingSource"],
+    "host": [
+      "CinematicEditor",
+      "CinematicEditorProps.onFrame",
+      "CinematicEditorProps.onSave",
+      "CinematicEditorProps.onTake",
+      "RecordingSource.grant",
+      "RecordingSource.subscribe"
+    ]
   },
   "@everlight/editor/project": {
     "type": ["Placement", "ProjectTool", "ProjectTools", "ToolProps"],
@@ -5884,6 +6214,7 @@
       "ModelGlb",
       "ModelGlbOptions",
       "ModelWorldOptions",
+      "OrthographicCamera",
       "Point2",
       "Quaternion",
       "ReflectionProbe",
@@ -5901,6 +6232,7 @@
       "TextureData",
       "TextureSize",
       "Vec3",
+      "ViewCamera",
       "ViewOptions",
       "ViewReport",
       "ViewValues"
@@ -5940,6 +6272,8 @@
       "levelCode",
       "multiplyQuaternions",
       "normalizeQuaternion",
+      "orthographicMatrix",
+      "pixelHeight",
       "projectPoint",
       "projectionMatrix",
       "rotate",
@@ -6002,6 +6336,7 @@
     "type": [
       "AnimatedGltfSelection",
       "BindingOptions",
+      "CameraSample",
       "CharacterView",
       "CharacterViewOptions",
       "DecodedAsset",
@@ -6044,6 +6379,8 @@
       "CharacterViewOptions.progress",
       "OutputProvider.dispose",
       "OutputProvider.read",
+      "PresentationRequest.authorize",
+      "cinematicOutput",
       "createDisplayGroup",
       "createWorldBinding",
       "decodeAnimatedGltf",

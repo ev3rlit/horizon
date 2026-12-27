@@ -66,12 +66,14 @@ export function levelSelection(limits: LevelLimits): Readonly<{
           uses: ['culling.levels', 'culling.bounds'],
           code: wgsl`
             /** The coarsest level that will do when every limit is scaled by k. */
-            fn wanted(i: u32, squared: f32, k: f32) -> u32 {
+            fn wanted(i: u32, distance2: f32, k: f32) -> u32 {
               let reach = k * view.pixelAngle;
               let radius = culling_instances[i].radius;
               let size = 4.0 * radius * radius;
               let edge = u.maximum_distance + radius;
-              if (k * k * squared > edge * edge) { return LEVEL_NONE; }
+              if (k * k * distance2 > edge * edge) { return LEVEL_NONE; }
+              let ortho = view.projection[3][3] == 1.0;
+              let squared = select(distance2, 1.0, ortho);
               let least = u.minimum_pixels * reach;
               if (size < least * least * squared) { return LEVEL_NONE; }
               let picture = u.impostor_pixels * reach;
@@ -82,7 +84,7 @@ export function levelSelection(limits: LevelLimits): Readonly<{
               let t = u.pixel_error * reach;
               let mesh = culling_instances[i].mesh;
               for (var level = min(meshes[mesh].levels - 1u, LEVEL_COARSEST); level > 0u; level--) {
-                let side = meshes[mesh + level].error * culling_instances[i].scale + t * radius;
+                let side = meshes[mesh + level].error * culling_instances[i].scale + select(t * radius, 0.0, ortho);
                 if (side * side <= t * t * squared) { return level; }
               }
               return 0u;

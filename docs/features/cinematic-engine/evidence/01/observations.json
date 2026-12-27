@@ -1,0 +1,1181 @@
+{
+  "head": "9d146ca712036434fd3c20b70cbc53c40b1c9403",
+  "node": "v24.18.0",
+  "changes": " M examples/passage/README.md\n M examples/passage/bike.wgsl\n M examples/passage/checks.ts\n M examples/passage/composition.test.ts\n M examples/passage/contact.wgsl\n M examples/passage/docs/features/graphics/priorities.ko.md\n M examples/passage/docs/features/graphics/verification.ko.md\n M examples/passage/landscape.wgsl\n M examples/passage/mount.wgsl\n M examples/passage/render.test.ts\n M examples/passage/scene.ts\n M examples/passage/traveller.wgsl\n M examples/passage/tsconfig.json\n M examples/passage/vehicle.test.ts\n M examples/passage/vehicle.ts\n M examples/passage/vite.config.ts\n M examples/passage/walk.ts\n?? examples/passage/drape.ts\n?? examples/passage/equipment.ts\n?? examples/passage/figure.ts\n?? examples/passage/gait.test.ts\n?? examples/passage/outfit.test.ts\n?? examples/passage/outfit.ts\n?? examples/passage/receiver.wgsl\n?? examples/passage/shadow.wgsl\n?? examples/passage/sun.wgsl\n?? examples/passage/tailor.ts\n?? examples/passage/traveller.test.ts\n?? examples/passage/traveller.ts\n?? examples/passage/visibility.wgsl",
+  "runs": [
+    {
+      "api": "webgpu",
+      "task": "exact",
+      "errors": [],
+      "adapter": {
+        "size": [
+          696,
+          300
+        ],
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "description": "",
+        "isFallbackAdapter": false,
+        "timer": true
+      },
+      "frames": [
+        {
+          "name": "before45",
+          "last": 96,
+          "request": {
+            "time": 44.983333333333334,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              -33.660044398358544,
+              1.261389265438807,
+              148.1964032502507
+            ],
+            "rotation": [
+              -0.13294805406138707,
+              0.8843317885098597,
+              -0.06483099009357533,
+              -0.44280813618962556
+            ],
+            "near": 0.04,
+            "fov": 0.6806784082777885
+          },
+          "before": 0,
+          "frame": 1,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "cut45",
+          "last": 44.983333333333334,
+          "request": {
+            "time": 45,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              -33.48874175574251,
+              1.528156654977876,
+              152.6062588743142
+            ],
+            "rotation": [
+              -0.02888636952602726,
+              -0.05823809978155431,
+              0.13631501184578157,
+              0.9885302822548857
+            ],
+            "near": 0.04,
+            "fov": 0.9250245035569946
+          },
+          "before": 1,
+          "frame": 2,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "before108",
+          "last": 45,
+          "request": {
+            "time": 107.98333333333333,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              3.999991025131732,
+              13.099994504861359,
+              19.99997842882539
+            ],
+            "rotation": [
+              0.011615513370425552,
+              -0.018593789755884948,
+              0.00021602834171975617,
+              0.9997596231912004
+            ],
+            "near": 0.04,
+            "fov": 0.7853981633974483
+          },
+          "before": 2,
+          "frame": 3,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "through108",
+          "last": 107.98333333333333,
+          "request": {
+            "time": 108,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              4,
+              13.1,
+              20
+            ],
+            "rotation": [
+              0.01161550445610733,
+              -0.018593745369842592,
+              0.00021602766003792702,
+              0.9997596241204192
+            ],
+            "near": 0.04,
+            "fov": 0.7853981633974483
+          },
+          "before": 3,
+          "frame": 4,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "rewind",
+          "last": 108,
+          "request": {
+            "time": 107,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              3.968611818854278,
+              13.080781622421304,
+              19.924558231281335
+            ],
+            "rotation": [
+              0.011646822806457293,
+              -0.01874968917652904,
+              0.0002184275280817152,
+              0.9997563467984153
+            ],
+            "near": 0.04,
+            "fov": 0.7853981633974483
+          },
+          "before": 4,
+          "frame": 5,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "seek108",
+          "last": 107,
+          "request": {
+            "time": 108,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              4,
+              13.1,
+              20
+            ],
+            "rotation": [
+              0.01161550445610733,
+              -0.018593745369842592,
+              0.00021602766003792702,
+              0.9997596241204192
+            ],
+            "near": 0.04,
+            "fov": 0.7853981633974483
+          },
+          "before": 5,
+          "frame": 6,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "repeat108",
+          "last": 108,
+          "request": {
+            "time": 108,
+            "delta": 0,
+            "cut": false
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              4,
+              13.1,
+              20
+            ],
+            "rotation": [
+              0.01161550445610733,
+              -0.018593745369842592,
+              0.00021602766003792702,
+              0.9997596241204192
+            ],
+            "near": 0.04,
+            "fov": 0.7853981633974483
+          },
+          "before": 6,
+          "frame": 7,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "shortSeek",
+          "last": 108,
+          "request": {
+            "time": 108.1,
+            "delta": 0.09999999999999432,
+            "cut": false
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              3.9991913905734133,
+              13.099280994505525,
+              19.99723525544375
+            ],
+            "rotation": [
+              0.011614054847535318,
+              -0.018594980610048342,
+              0.00021601505082605453,
+              0.9997596179900488
+            ],
+            "near": 0.04,
+            "fov": 0.7854017792994867
+          },
+          "before": 7,
+          "frame": 8,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "beforeEnd",
+          "last": 108.1,
+          "request": {
+            "time": 119.98333333333333,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              0.09701393705378081,
+              9.629513097616806,
+              6.655164884487002
+            ],
+            "rotation": [
+              -0.033935566712513895,
+              -0.05743364851697433,
+              -0.0019533985452545527,
+              0.9977704834099136
+            ],
+            "near": 0.04,
+            "fov": 0.8028513550080626
+          },
+          "before": 8,
+          "frame": 9,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "end",
+          "last": 119.98333333333333,
+          "request": {
+            "time": 120,
+            "delta": 0.01666666666666572,
+            "cut": false
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              0.09699137111204426,
+              9.629493032260699,
+              6.655087728492376
+            ],
+            "rotation": [
+              -0.033937269771699446,
+              -0.057435106852257334,
+              -0.00195354645756466,
+              0.997770341249704
+            ],
+            "near": 0.04,
+            "fov": 0.8028514559173915
+          },
+          "before": 9,
+          "frame": 10,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "handoff",
+          "last": 120,
+          "request": {
+            "time": 120,
+            "delta": 0,
+            "cut": false
+          },
+          "walking": true,
+          "camera": {
+            "position": [
+              0.09699137111204437,
+              9.629493032260699,
+              6.655087728492375
+            ],
+            "rotation": [
+              -0.03393726977169946,
+              -0.05743510685225732,
+              -0.0019535464575646594,
+              0.997770341249704
+            ],
+            "near": 0.04,
+            "fov": 0.8028514559173915
+          },
+          "before": 10,
+          "frame": 11,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        }
+      ],
+      "timing": {
+        "observations": [
+          {
+            "frame": 1,
+            "gpu": 9.699328
+          },
+          {
+            "frame": 3,
+            "gpu": 7.274496
+          },
+          {
+            "frame": 4,
+            "gpu": 6.88128
+          },
+          {
+            "frame": 5,
+            "gpu": 8.84736
+          },
+          {
+            "frame": 6,
+            "gpu": 4.9152
+          },
+          {
+            "frame": 7,
+            "gpu": 3.407872
+          },
+          {
+            "frame": 8,
+            "gpu": 9.043968
+          },
+          {
+            "frame": 9,
+            "gpu": 6.422528
+          },
+          {
+            "frame": 10,
+            "gpu": 6.5536
+          },
+          {
+            "frame": 11,
+            "gpu": 6.488064
+          },
+          {
+            "frame": 12,
+            "gpu": 7.667712
+          },
+          {
+            "frame": 13,
+            "gpu": 9.633792
+          }
+        ],
+        "language": "wgsl"
+      }
+    },
+    {
+      "api": "webgpu",
+      "task": "player",
+      "errors": [],
+      "adapter": {
+        "size": [
+          696,
+          300
+        ],
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "description": "",
+        "isFallbackAdapter": false,
+        "timer": true
+      },
+      "ready": {
+        "frames": "1",
+        "time": "119",
+        "mode": "intro",
+        "api": "webgpu"
+      },
+      "firstFoot": {
+        "frames": "66",
+        "time": "120.03330000000001",
+        "mode": "walk",
+        "api": "webgpu",
+        "vehicle": "foot",
+        "speed": "0",
+        "bikePosition": "[3.05,7.443379289014198,-1.45]",
+        "position": "[0,8,0]",
+        "heading": "0.115",
+        "steps": "0",
+        "wet": "false"
+      },
+      "walk": {
+        "frames": "104",
+        "time": "120.66670000000019",
+        "mode": "walk",
+        "api": "webgpu",
+        "vehicle": "foot",
+        "speed": "0",
+        "bikePosition": "[3.05,7.436462852567841,-1.45]",
+        "position": "[0.12313949812672632,7.989138133694837,-1.0665457308448385]",
+        "heading": "0.115",
+        "steps": "2",
+        "wet": "false"
+      },
+      "phases": [
+        "foot",
+        "approach",
+        "mount",
+        "ride"
+      ],
+      "ride": {
+        "frames": "355",
+        "time": "124.16640000000115",
+        "mode": "walk",
+        "api": "webgpu",
+        "vehicle": "ride",
+        "speed": "4.033700000000008",
+        "bikePosition": "[3.272618563296219,7.437115450892079,-2.169665294892405]",
+        "position": "[3.272618563296219,6.9471154508920785,-2.169665294892405]",
+        "heading": "0.3020132472172284",
+        "steps": "4",
+        "wet": "false"
+      }
+    },
+    {
+      "api": "webgl2",
+      "task": "exact",
+      "errors": [],
+      "adapter": {
+        "size": [
+          696,
+          300
+        ],
+        "description": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "timer": true
+      },
+      "frames": [
+        {
+          "name": "before45",
+          "last": 96,
+          "request": {
+            "time": 44.983333333333334,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              -33.660044398358544,
+              1.261389265438807,
+              148.1964032502507
+            ],
+            "rotation": [
+              -0.13294805406138707,
+              0.8843317885098597,
+              -0.06483099009357533,
+              -0.44280813618962556
+            ],
+            "near": 0.04,
+            "fov": 0.6806784082777885
+          },
+          "before": 0,
+          "frame": 1,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "cut45",
+          "last": 44.983333333333334,
+          "request": {
+            "time": 45,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              -33.48874175574251,
+              1.528156654977876,
+              152.6062588743142
+            ],
+            "rotation": [
+              -0.02888636952602726,
+              -0.05823809978155431,
+              0.13631501184578157,
+              0.9885302822548857
+            ],
+            "near": 0.04,
+            "fov": 0.9250245035569946
+          },
+          "before": 1,
+          "frame": 2,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "before108",
+          "last": 45,
+          "request": {
+            "time": 107.98333333333333,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              3.999991025131732,
+              13.099994504861359,
+              19.99997842882539
+            ],
+            "rotation": [
+              0.011615513370425552,
+              -0.018593789755884948,
+              0.00021602834171975617,
+              0.9997596231912004
+            ],
+            "near": 0.04,
+            "fov": 0.7853981633974483
+          },
+          "before": 2,
+          "frame": 3,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "through108",
+          "last": 107.98333333333333,
+          "request": {
+            "time": 108,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              4,
+              13.1,
+              20
+            ],
+            "rotation": [
+              0.01161550445610733,
+              -0.018593745369842592,
+              0.00021602766003792702,
+              0.9997596241204192
+            ],
+            "near": 0.04,
+            "fov": 0.7853981633974483
+          },
+          "before": 3,
+          "frame": 4,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "rewind",
+          "last": 108,
+          "request": {
+            "time": 107,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              3.968611818854278,
+              13.080781622421304,
+              19.924558231281335
+            ],
+            "rotation": [
+              0.011646822806457293,
+              -0.01874968917652904,
+              0.0002184275280817152,
+              0.9997563467984153
+            ],
+            "near": 0.04,
+            "fov": 0.7853981633974483
+          },
+          "before": 4,
+          "frame": 5,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "seek108",
+          "last": 107,
+          "request": {
+            "time": 108,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              4,
+              13.1,
+              20
+            ],
+            "rotation": [
+              0.01161550445610733,
+              -0.018593745369842592,
+              0.00021602766003792702,
+              0.9997596241204192
+            ],
+            "near": 0.04,
+            "fov": 0.7853981633974483
+          },
+          "before": 5,
+          "frame": 6,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "repeat108",
+          "last": 108,
+          "request": {
+            "time": 108,
+            "delta": 0,
+            "cut": false
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              4,
+              13.1,
+              20
+            ],
+            "rotation": [
+              0.01161550445610733,
+              -0.018593745369842592,
+              0.00021602766003792702,
+              0.9997596241204192
+            ],
+            "near": 0.04,
+            "fov": 0.7853981633974483
+          },
+          "before": 6,
+          "frame": 7,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "shortSeek",
+          "last": 108,
+          "request": {
+            "time": 108.1,
+            "delta": 0.09999999999999432,
+            "cut": false
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              3.9991913905734133,
+              13.099280994505525,
+              19.99723525544375
+            ],
+            "rotation": [
+              0.011614054847535318,
+              -0.018594980610048342,
+              0.00021601505082605453,
+              0.9997596179900488
+            ],
+            "near": 0.04,
+            "fov": 0.7854017792994867
+          },
+          "before": 7,
+          "frame": 8,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "beforeEnd",
+          "last": 108.1,
+          "request": {
+            "time": 119.98333333333333,
+            "delta": 0,
+            "cut": true
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              0.09701393705378081,
+              9.629513097616806,
+              6.655164884487002
+            ],
+            "rotation": [
+              -0.033935566712513895,
+              -0.05743364851697433,
+              -0.0019533985452545527,
+              0.9977704834099136
+            ],
+            "near": 0.04,
+            "fov": 0.8028513550080626
+          },
+          "before": 8,
+          "frame": 9,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "end",
+          "last": 119.98333333333333,
+          "request": {
+            "time": 120,
+            "delta": 0.01666666666666572,
+            "cut": false
+          },
+          "walking": false,
+          "camera": {
+            "position": [
+              0.09699137111204426,
+              9.629493032260699,
+              6.655087728492376
+            ],
+            "rotation": [
+              -0.033937269771699446,
+              -0.057435106852257334,
+              -0.00195354645756466,
+              0.997770341249704
+            ],
+            "near": 0.04,
+            "fov": 0.8028514559173915
+          },
+          "before": 9,
+          "frame": 10,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        },
+        {
+          "name": "handoff",
+          "last": 120,
+          "request": {
+            "time": 120,
+            "delta": 0,
+            "cut": false
+          },
+          "walking": true,
+          "camera": {
+            "position": [
+              0.09699137111204437,
+              9.629493032260699,
+              6.655087728492375
+            ],
+            "rotation": [
+              -0.03393726977169946,
+              -0.05743510685225732,
+              -0.0019535464575646594,
+              0.997770341249704
+            ],
+            "near": 0.04,
+            "fov": 0.8028514559173915
+          },
+          "before": 10,
+          "frame": 11,
+          "submitted": 1,
+          "adopted": 1,
+          "passes": [
+            "sky",
+            "castShadow",
+            "traveller",
+            "expose",
+            "shutter",
+            "screen"
+          ],
+          "world": [
+            "passage",
+            1
+          ]
+        }
+      ],
+      "timing": {
+        "observations": [
+          {
+            "frame": 1,
+            "gpu": 14.585791
+          },
+          {
+            "frame": 3,
+            "gpu": 3.611124
+          },
+          {
+            "frame": 4,
+            "gpu": 8.0655
+          },
+          {
+            "frame": 5,
+            "gpu": 3.818916
+          },
+          {
+            "frame": 6,
+            "gpu": 3.039083
+          },
+          {
+            "frame": 7,
+            "gpu": 7.04125
+          },
+          {
+            "frame": 8,
+            "gpu": 1.78575
+          },
+          {
+            "frame": 9,
+            "gpu": 5.160125
+          },
+          {
+            "frame": 10,
+            "gpu": 3.98875
+          },
+          {
+            "frame": 11,
+            "gpu": 2.985624
+          },
+          {
+            "frame": 12,
+            "gpu": 4.016999
+          },
+          {
+            "frame": 13,
+            "gpu": 3.783499
+          }
+        ],
+        "language": "glsl"
+      }
+    },
+    {
+      "api": "webgl2",
+      "task": "player",
+      "errors": [],
+      "adapter": {
+        "size": [
+          696,
+          300
+        ],
+        "description": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+        "timer": true
+      },
+      "ready": {
+        "frames": "1",
+        "time": "119",
+        "mode": "intro",
+        "api": "webgl2"
+      },
+      "firstFoot": {
+        "frames": "69",
+        "time": "120.05000000000001",
+        "mode": "walk",
+        "api": "webgl2",
+        "vehicle": "foot",
+        "speed": "0",
+        "bikePosition": "[3.05,7.442522678797565,-1.45]",
+        "position": "[0,8,0]",
+        "heading": "0.115",
+        "steps": "0",
+        "wet": "false"
+      },
+      "walk": {
+        "frames": "108",
+        "time": "120.70000000000017",
+        "mode": "walk",
+        "api": "webgl2",
+        "vehicle": "foot",
+        "speed": "0",
+        "bikePosition": "[3.05,7.437721824939593,-1.45]",
+        "position": "[0.12312296845544937,7.989160539171753,-1.066374859908584]",
+        "heading": "0.115",
+        "steps": "2",
+        "wet": "false"
+      },
+      "phases": [
+        "foot",
+        "approach",
+        "mount",
+        "ride"
+      ],
+      "ride": {
+        "frames": "358",
+        "time": "124.14980000000106",
+        "mode": "walk",
+        "api": "webgl2",
+        "vehicle": "ride",
+        "speed": "4.033699999999997",
+        "bikePosition": "[3.2723937135455112,7.437247745207995,-2.16893841677517]",
+        "position": "[3.2723937135455112,6.947247745207995,-2.16893841677517]",
+        "heading": "0.3021665551442799",
+        "steps": "4",
+        "wet": "false"
+      }
+    }
+  ],
+  "browser": "159.0.8154.113",
+  "changedInputs": []
+}

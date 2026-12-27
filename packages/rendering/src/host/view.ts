@@ -13,7 +13,7 @@ import type { Device, DeviceBuffer, DeviceTexture, FrameTiming, Pixels } from '.
 import { EngineFault } from '../engine'
 import type { Document, Id, Texture } from '../ir/types'
 import { cameraValues, type CameraFrame } from '../scene/camera'
-import type { Camera, RenderWorld } from '../scene/types'
+import type { ViewCamera as Camera, RenderWorld } from '../scene/types'
 import { fault } from '../ir/fault'
 import { validateCamera, validateWorld } from '../scene/validate'
 import { packUniforms, viewLayout } from '../shader/layout'
@@ -366,6 +366,23 @@ export function createView(options: ViewOptions, host: ViewHost): View {
         )
     }
     validateCamera(wanted.camera)
+    if (wanted.camera.projection === 'orthographic') {
+      // These features still derive distance or solid angle from a pinhole lens.
+      const unsupported = wanted.document.features.find(
+        ({ id, parameters }) =>
+          (id === 'geometry' && Number(parameters.impostorPixels?.value) > 0) ||
+          /^(shadow|terrain|cloud|water|atmosphere|depthOfField|lensEffects|lighting\.(clusters|occlusion|environment)|resolve\.temporal)(\.|$)/.test(
+            id,
+          ),
+      )
+      if (unsupported)
+        throw fault(
+          'projection',
+          ['camera', 'projection'],
+          'The feature requires a perspective camera.',
+          { feature: unsupported.id },
+        )
+    }
     checkSizes(wanted.size, wanted.scale, limit)
     checkPlace(wanted, limit)
   }
@@ -645,7 +662,9 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     const surface = outputSize.join()
     // Another world has nothing in common with the last picture. A new render size does not break the
     // movement of anything: only content of that size is lost, and its readers learn that one by one.
-    const cut = input.cut === true || (shownWorld !== null && shownWorld !== entry.world.id)
+    const switched =
+      camera !== null && !!camera.orthographic !== (settings.camera.projection === 'orthographic')
+    const cut = switched || input.cut === true || (shownWorld !== null && shownWorld !== entry.world.id)
     const reset = cut || surface !== shown
     const metrics = new Map<string, number>()
     const measure = (name: string, value: number) => metrics.set(name, (metrics.get(name) ?? 0) + value)

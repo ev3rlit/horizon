@@ -1,0 +1,2 @@
+{"width":1392,"height":600,"frameRange":[2568,2616],"checkpoint":2544,"frames":48,"exposureCalls":192,"centerCalls":48,"audioCalls":48,"checkedPixels":40089600,"samplesPerChannel":96000,"job":"ced671239b55a5d0c8866c66e0f81c87c4b58554dbeb2c2171fa5728f4754a30"}
+{"width":2784,"height":1200,"frameRange":[2592,2593],"checkpoint":2568,"frames":1,"exposureCalls":4,"centerCalls":1,"audioCalls":1,"checkedPixels":3340800,"samplesPerChannel":2000,"job":"5b265495b2c3b1d8cc955d6cb93f7d922065f862f05475bc98b470bfa8b9810e"}

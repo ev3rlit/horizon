@@ -1,0 +1,8 @@
+{"camera":[2.625,1,8],"channels":{"light":0.5,"subtitle":"next"},"accepted":2592}
+
+Engine only: 8 entry points passed without production or CLI
+CLI without production identified the missing optional peer
+{"edit":"early","cues":1,"cameras":1}
+
+Installed CLI applied the public split command and read the resulting frame 25
+Installed and executed all 2 production exports. Node v24.18.0

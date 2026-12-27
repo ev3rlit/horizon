@@ -69,7 +69,9 @@ export function sameHierarchy(a?: VirtualFrame, b?: VirtualFrame) {
 const projection = (context: HostContext) => [
   ...context.camera.position,
   ...context.camera.rotation,
-  context.camera.fov,
+  ...(context.camera.projection === 'orthographic'
+    ? [1, context.camera.height, context.camera.far]
+    : [0, context.camera.fov]),
   context.camera.near,
   context.renderSize[1],
   context.outputSize[0] / context.outputSize[1],

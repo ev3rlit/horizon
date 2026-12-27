@@ -22,3 +22,5 @@ export {
 } from '../scene/indexed-deformation'
 export { characterGeometry } from '../features/geometry/character'
 export * from './character-view'
+
+export * from './cinematic'

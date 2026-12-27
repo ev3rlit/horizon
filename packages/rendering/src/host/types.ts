@@ -1,6 +1,6 @@
 import type { Buffer, Document, HostPass, Id, InputValue, Plan, Texture } from '../ir/types'
 import type { Device, FrameTiming, Pixels } from '../device/types'
-import type { Camera, RenderWorld } from '../scene/types'
+import type { ViewCamera as Camera, RenderWorld } from '../scene/types'
 import type { CycleDecision, FrameRequest, StepRead } from '../compile/types'
 
 export type { InputValue } from '../ir/types'

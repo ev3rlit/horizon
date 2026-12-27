@@ -1,0 +1,36 @@
+webgl2 interrupt 0
+webgl2 interrupt 240
+webgl2 interrupt 480
+webgl2 interrupt 720
+webgl2 interrupt 960
+webgl2 interrupt 1200
+webgl2 interrupt 1440
+webgl2 interrupt 1680
+webgl2 interrupt 1920
+webgl2 interrupt 2160
+webgl2 interrupt 2400
+webgl2 resume 2640
+webgl2 control 0
+webgl2 control 240
+webgl2 control 480
+webgl2 control 720
+webgl2 control 960
+webgl2 control 1200
+webgl2 control 1440
+webgl2 control 1680
+webgl2 control 1920
+webgl2 control 2160
+webgl2 control 2400
+webgl2 control 2640
+webgl2 1392 600 {
+  interruption: 2592,
+  reused: 2592,
+  written: 288,
+  samplesPerChannel: 5760000
+} 2880 {
+  frame: 2592,
+  samples: 1,
+  take7: 'e618cbc5a832dd26112028cb6b66984b82d3bfd0078764dc711ff989c7e416e9',
+  stage1: 'c9140c3b1447c11a2deeaf02442a74abe5d243b6f7bc732f7e729e0b658b5ee7',
+  distinctPixels: 432385
+}

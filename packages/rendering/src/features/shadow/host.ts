@@ -107,6 +107,8 @@ function localState(context: HostContext): LocalState | null {
   if (!settings) return null
   const { local } = stateOf(context)
   const { frame, plan, world, camera, renderSize } = context
+  if (camera.projection === 'orthographic')
+    throw fault('projection', ['camera'], 'Local shadow tiles require a perspective camera.')
   if (local.frame === frame && local.plan === plan && local.world === world.id) return local
   const changes = context.input('shadow.casters.changes') as readonly number[]
   const planes = context.input('camera.frustum') as readonly number[]

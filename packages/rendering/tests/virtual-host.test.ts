@@ -8,7 +8,7 @@ import { hierarchyHost, type HierarchyState } from '../src/host/virtual'
 import type { Plan } from '../src/ir/types'
 import { boxMesh } from '../src/scene/meshes'
 import type { ScenePack } from '../src/scene/pack'
-import type { Instance, RenderWorld } from '../src/scene/types'
+import type { Instance, RenderWorld, ViewCamera } from '../src/scene/types'
 import type { VirtualFrame } from '../src/virtual/gpu'
 import type { GeometryPage } from '../src/virtual/types'
 
@@ -107,7 +107,8 @@ test('live hierarchy keeps layout across lighting, threshold and transform revis
   )
   let generation = 1
   let revision = 0
-  const probe = (frame: VirtualFrame, aspect = 2, submit = true) => {
+  const perspective: ViewCamera = { position: [0, 0, 0], rotation: [0, 0, 0, 1], fov: 1, near: 0.1 }
+  const probe = (frame: VirtualFrame, aspect = 2, submit = true, camera: ViewCamera = perspective) => {
     const writes: string[] = []
     const accepted: (() => void)[] = []
     const ctx = {
@@ -117,7 +118,7 @@ test('live hierarchy keeps layout across lighting, threshold and transform revis
         virtualGeometry: frame,
         revision: ++revision,
       },
-      camera: { position: [0, 0, 0], rotation: [0, 0, 0, 1], fov: 1, near: 0.1 },
+      camera,
       renderSize: [400, 200],
       outputSize: [200 * aspect, 200],
       historyValid: true,
@@ -132,6 +133,20 @@ test('live hierarchy keeps layout across lighting, threshold and transform revis
     return [changed, writes.length]
   }
   assert.deepEqual(probe(source), [true, 2])
+  const ortho: ViewCamera = {
+    position: perspective.position,
+    rotation: perspective.rotation,
+    near: perspective.near,
+    projection: 'orthographic',
+    height: 1,
+    far: 100,
+  }
+  assert.deepEqual(probe(source, 2, true, ortho), [true, 0])
+  assert.deepEqual(probe(source, 2, true, ortho), [false, 0])
+  assert.deepEqual(probe(source, 2, false, { ...ortho, height: 2 }), [true, 0])
+  assert.deepEqual(probe(source, 2, true, ortho), [false, 0])
+  assert.deepEqual(probe(source, 2, true, { ...ortho, far: 200 }), [true, 0])
+  assert.deepEqual(probe(source), [true, 0])
   assert.deepEqual(probe({ ...source, placements: [placement] }), [false, 0])
   assert.deepEqual(probe({ ...source, pixels: 1 }, 2, false), [true, 0])
   assert.deepEqual(probe(source), [false, 0])

@@ -2,7 +2,7 @@ import { attempt, type Result } from '../engine'
 import { fault } from '../ir/fault'
 import { cross, normalize } from './math'
 import type {
-  Camera,
+  ViewCamera,
   Instance,
   Light,
   Mesh,
@@ -232,12 +232,29 @@ export const validateWorldResult = (world: RenderWorld): Result<RenderWorld> =>
   attempt(() => validateWorld(world), 'validation', 'render.invalidWorld')
 
 /** Checks a camera and throws an EngineFault at the first problem. */
-export function validateCamera(camera: Camera, path: Path = ['camera']): Camera {
+export function validateCamera<T extends ViewCamera>(camera: T, path: Path = ['camera']): T {
   checkNumbers(camera.position, [...path, 'position'])
   checkNumbers(camera.rotation, [...path, 'rotation'])
   if (Math.abs(Math.hypot(...camera.rotation) - 1) > 1e-3)
     throw fault('rotationLength', [...path, 'rotation'], 'The quaternion must have length 1.')
-  if (!(camera.fov > 0 && camera.fov < Math.PI))
+  if (camera.projection === 'orthographic') {
+    if (
+      camera.fov !== undefined ||
+      !(
+        camera.height > 0 &&
+        Number.isFinite(camera.height) &&
+        camera.far > camera.near &&
+        Number.isFinite(camera.far)
+      )
+    )
+      throw fault(
+        'projection',
+        [...path, 'projection'],
+        'Orthographic projection requires a positive height and finite far plane beyond near.',
+      )
+  } else if (camera.projection !== undefined && camera.projection !== 'perspective')
+    throw fault('projection', [...path, 'projection'], 'Unknown projection.')
+  else if (!(camera.fov > 0 && camera.fov < Math.PI))
     throw fault('outOfRange', [...path, 'fov'], 'The field of view must be between 0 and pi.')
   if (!(camera.near > 0 && Number.isFinite(camera.near)))
     throw fault('outOfRange', [...path, 'near'], 'The near plane must be in front of the camera.')

@@ -1,0 +1,11 @@
+✔ P2-A/B · projected masks, reversed depth, wall visibility and safe shake on both graphics APIs (2130.485666ms)
+ℹ {"api":"webgpu","masks":[[270,135],[540,180],[540,270],[270,90],[270,270]],"centreDepth":[0.030247008427977562,0.03026568703353405],"shakeScale":0.5,"shakeLeftEdge":361}
+ℹ {"api":"webgl2","masks":[[270,135],[540,180],[540,270],[270,90],[270,270]],"centreDepth":[0.030247008427977562,0.03026568703353405],"shakeScale":0.5,"shakeLeftEdge":361}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2648.355916

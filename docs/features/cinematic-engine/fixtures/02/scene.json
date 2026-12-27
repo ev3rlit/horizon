@@ -1,0 +1,42 @@
+{
+  "schema": "cinematic.scene.1",
+  "id": "testScene",
+  "revision": 1,
+  "seed": 71,
+  "clock": { "id": "film", "rate": [24, 1], "origin": [0, 1] },
+  "space": { "id": "testWorld", "length": "m", "up": "+Y", "forward": "-Z", "handed": "right" },
+  "roles": {
+    "actor": { "contract": "actorPose", "version": 1, "access": "read" },
+    "cart": { "contract": "cartPose", "version": 1, "access": "read" },
+    "panel": { "contract": "panelPose", "version": 1, "access": "read" },
+    "stage": { "contract": "stageQueries", "version": 1, "access": "read" }
+  },
+  "rigs": [
+    { "id": "eye", "call": "macro", "v": 1, "target": "actor", "anchor": "marker" },
+    { "id": "floor", "call": "truck", "v": 1, "target": "actor", "anchor": "hand" },
+    { "id": "rush", "call": "ride", "v": 1, "target": "cart", "anchor": "hook" },
+    { "id": "ring", "call": "arc", "v": 1, "target": "cart", "anchor": "rim" },
+    { "id": "span", "call": "crane", "v": 1, "target": "cart", "anchor": "rim" },
+    { "id": "hush", "call": "hold", "v": 1, "target": "panel", "anchor": "hinge" },
+    { "id": "flight", "call": "rail", "v": 1, "target": "panel", "anchor": "tip" },
+    { "id": "return", "call": "follow", "v": 1, "target": "actor", "anchor": "shoulder" }
+  ],
+  "sections": [
+    { "id": "detail",   "span": [0,240],     "rig": "eye",    "entry": "start" },
+    { "id": "approach","span": [240,576],   "rig": "floor",  "entry": "cameraCut" },
+    { "id": "rideSection",  "span": [576,1080],  "rig": "rush",   "entry": "continuous" },
+    { "id": "outside",     "span": [1080,1344], "rig": "ring",   "entry": "cameraCut" },
+    { "id": "wide",  "span": [1344,1800], "rig": "span",   "entry": "continuous" },
+    { "id": "still", "span": [1800,2112], "rig": "hush",   "entry": "cameraCut" },
+    { "id": "tracking",   "span": [2112,2592], "rig": "flight", "entry": "continuous" },
+    { "id": "loop",    "span": [2592,2880], "rig": "return", "entry": "continuous" }
+  ],
+  "end": { "at": 2880, "pose": "onFoot", "entry": "handoff" },
+  "uses": {
+    "play": { "read": "live", "borrow": ["move","look"], "late": "safeView", "exit": "handoff" },
+    "watch": { "read": "public", "borrow": [], "late": "safeView", "exit": "stop" },
+    "preview": { "read": "take7", "borrow": [], "late": "markedProxy", "exit": "stop" },
+    "master": { "read": "take7", "borrow": [], "late": "failFrame", "exit": "stop" },
+    "set": { "read": "stage1", "borrow": [], "late": "failFrame", "exit": "stop" }
+  }
+}

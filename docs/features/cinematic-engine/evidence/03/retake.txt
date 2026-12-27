@@ -1,0 +1,36 @@
+webgpu 1392 600 {
+  interruption: 2592,
+  reused: 24,
+  written: 24,
+  samplesPerChannel: 96000
+} 48 {
+  frame: 2592,
+  samples: 1,
+  take7: '0d2f90f4cf9dfefcf63a2e3fbe0c7cfc13721abfb6706fbcbc9137db75b14bb5',
+  stage1: '8ee68af65b6407f1f74885f41302da55771ea9b79d66d422f13c32342b150fd5',
+  distinctPixels: 406644
+}
+/Users/danghamo/Documents/gituhb/horizon/.worktrees/cinematic-03/packages/rendering/tools/gpu-guard.ts:34
+    throw Error('GPU lock is held by ' + owner + ' at ' + path, { cause: error })
+          ^
+
+Error: GPU lock is held by {"pid":11989,"started":"2026-12-27T10:15:14.816Z"} at /var/folders/71/g8r1q34n1_7dnyt30v2221kc0000gn/T/everlight-execution-gpu.lock
+    at withGpuLock (/Users/danghamo/Documents/gituhb/horizon/.worktrees/cinematic-03/packages/rendering/tools/gpu-guard.ts:34:11)
+    at withGpuPage (/Users/danghamo/Documents/gituhb/horizon/.worktrees/cinematic-03/packages/rendering/tools/gpu-page.ts:53:10)
+    ... 2 lines matching cause stack trace ...
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  [cause]: Error: EEXIST: file already exists, open '/var/folders/71/g8r1q34n1_7dnyt30v2221kc0000gn/T/everlight-execution-gpu.lock'
+      at openSync (node:fs:561:18)
+      at withGpuLock (/Users/danghamo/Documents/gituhb/horizon/.worktrees/cinematic-03/packages/rendering/tools/gpu-guard.ts:24:10)
+      at withGpuPage (/Users/danghamo/Documents/gituhb/horizon/.worktrees/cinematic-03/packages/rendering/tools/gpu-page.ts:53:10)
+      at exercise (/Users/danghamo/Documents/gituhb/horizon/.worktrees/cinematic-03/packages/cinematic/tests/retake.ts:217:18)
+      at <anonymous> (/Users/danghamo/Documents/gituhb/horizon/.worktrees/cinematic-03/packages/cinematic/tests/retake.ts:337:24)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    errno: -17,
+    code: 'EEXIST',
+    syscall: 'open',
+    path: '/var/folders/71/g8r1q34n1_7dnyt30v2221kc0000gn/T/everlight-execution-gpu.lock'
+  }
+}
+
+Node.js v24.18.0

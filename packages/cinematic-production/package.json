@@ -1,0 +1,33 @@
+{
+  "name": "@everlight/cinematic-production",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc -p tsconfig.build.json --noEmit",
+    "test": "cd ../.. && node --import tsx --test --test-concurrency=3 tests/cinematic/*.test.ts",
+    "check:tests": "tsc -p ../../tests/cinematic/tsconfig.json",
+    "test:consumer": "npm run build && node ../../tests/cinematic/consumer.mjs"
+  },
+  "peerDependencies": {
+    "everlight-engine": "^0.2.0"
+  },
+  "devDependencies": {
+    "everlight-engine": "file:../.."
+  }
+}

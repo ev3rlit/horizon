@@ -3,12 +3,16 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./cinematic": "./src/cinematic.tsx",
     "./project": "./src/project.ts",
     "./project.css": "./src/project.css",
     "./session": "./src/session.tsx"
   },
   "engines": {
     "node": ">=24"
+  },
+  "dependencies": {
+    "@everlight/cinematic-production": "file:../cinematic-production"
   },
   "scripts": {
     "dev": "vite",

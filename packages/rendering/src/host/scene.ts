@@ -1,7 +1,8 @@
 import { hierarchyHost, sameHierarchy, type HierarchyState } from './virtual'
 import { deformationPlan, uploadDeformations, type DeformationHistory } from '../scene/deformation'
+import { fault } from '../ir/fault'
 import type { Id, Plan } from '../ir/types'
-import { cameraPlanes, defaultExposure, exposureOf, exposureValue } from '../scene/camera'
+import { pixelHeight, cameraPlanes, defaultExposure, exposureOf, exposureValue } from '../scene/camera'
 import { sceneBuffers, sceneData, type SceneBufferName } from '../scene/layout'
 import { normalize, scaleVector, splitPosition } from '../scene/math'
 import {
@@ -124,7 +125,8 @@ const eyeOf = (context: HostContext): Eye => {
   return {
     cell,
     origin: local,
-    pixelAngle: (2 * Math.tan(context.camera.fov / 2)) / context.renderSize[1],
+    pixelAngle: pixelHeight(context.camera, context.renderSize[1]),
+    orthographic: context.camera.projection === 'orthographic',
     delta: context.delta,
     historyValid: context.historyValid,
   }
@@ -274,7 +276,14 @@ export function sceneHost(): HostModule {
       /** Metres inside `camera.cell`. */
       'camera.position': (context) => splitPosition(context.camera.position).local,
       'camera.cell': (context) => splitPosition(context.camera.position).cell,
-      'camera.fov': (context) => context.camera.fov,
+      'camera.fov': ({ camera }) => {
+        if (camera.projection === 'orthographic')
+          throw fault('projection', ['camera', 'fov'], 'This pass requires a perspective field of view.')
+        return camera.fov
+      },
+      'camera.orthographic': ({ camera }) => (camera.projection === 'orthographic' ? 1 : 0),
+      'camera.height': ({ camera }) => (camera.projection === 'orthographic' ? camera.height : 0),
+      'camera.far': ({ camera }) => (camera.projection === 'orthographic' ? camera.far : 0),
       'camera.near': (context) => context.camera.near,
       'camera.aperture': (context) => context.camera.aperture ?? defaultExposure.aperture,
       'camera.shutter': (context) => context.camera.shutter ?? defaultExposure.shutter,

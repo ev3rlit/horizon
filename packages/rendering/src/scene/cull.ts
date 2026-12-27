@@ -21,6 +21,7 @@ export type Eye = Readonly<{
   origin: Vec3
   /** Height of one rendered pixel at 1 m, m. */
   pixelAngle: number
+  orthographic?: boolean
   delta: number
   historyValid: boolean
 }>
@@ -91,6 +92,7 @@ export function selectLevels(pack: ScenePack, eye: Eye, options: LodOptions, sta
     const size = f(f(4 * radius) * radius)
     const edge = f(farthest + radius)
     if (f(f(k * k) * squared) > f(edge * edge)) return levelCode.none
+    if (eye.orthographic) squared = 1
     const least = f(minimum * reach)
     if (size < f(f(least * least) * squared)) return levelCode.none
     const picture = f(small * reach)
@@ -102,7 +104,7 @@ export function selectLevels(pack: ScenePack, eye: Eye, options: LodOptions, sta
     const levels = meshes.u32[mesh * meshes.stride + levelsAt]
     for (let level = Math.min(levels - 1, coarsestLevel); level > 0; level--) {
       const error = meshes.f32[(mesh + level) * meshes.stride + errorAt]
-      const side = f(f(error * f32[row + scaleAt]) + f(t * radius))
+      const side = f(f(error * f32[row + scaleAt]) + (eye.orthographic ? 0 : f(t * radius)))
       if (f(side * side) <= f(f(t * t) * squared)) return level
     }
     return 0
