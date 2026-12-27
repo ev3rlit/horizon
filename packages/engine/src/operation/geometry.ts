@@ -284,3 +284,20 @@ export function instance(shape: Argument<Shape>, matrix: Argument<Vector> = spat
 export const instances = k.define('instances', (shape: Shape, matrices: Vectors) =>
   matrices.map((m) => place(shape, m)),
 )
+export {
+  bounds,
+  center,
+  area,
+  volume,
+  centroid,
+  distance,
+  closestPoint,
+  intersect,
+  contains,
+  raycast,
+  samplePosition,
+  sampleNormal,
+  validate,
+  checkManifold,
+  checkSelfIntersection,
+} from './analysis.js'
