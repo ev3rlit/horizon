@@ -1,0 +1,346 @@
+import { z } from 'zod'
+import { id } from '../identifier.js'
+import { checkTree, freeze, sameData } from '../declarations.js'
+import { Arena, type ArenaEvent, type JointAction, type ArenaSnapshot, type Seat } from './arena.js'
+import { initialize, type Config, type Initialization } from './init.js'
+import { openClock, type ClockSave } from './clock.js'
+import { deadline } from '../worlds/clock.js'
+import {
+  arenaSpace,
+  views,
+  validateJoint,
+  score,
+  seats,
+  type Outcome,
+  type View,
+  type Joint,
+  type Controller,
+} from './space.js'
+export { ARENA_SPACE, rule, type View, type Joint } from './space.js'
+export type { Seat } from './arena.js'
+export type { Config } from './init.js'
+
+export type Token = { world: string; generation: number; episode: number; decision: number }
+export type Frame = {
+  token: Token
+  tick: number
+  atUs: number
+  ticks: number
+  reason: Outcome
+  limitReached: boolean
+  views: Record<Seat, View>
+  rewards: Record<Seat, number>
+  state: ReturnType<Arena['view']>
+  events: (ArenaEvent & { id: string })[]
+  input?: { actions: JointAction; atUs: number }
+}
+export type Save = {
+  version: 1
+  space: 'arena-v1'
+  init: Initialization
+  arena: ArenaSnapshot
+  clock: ClockSave
+  frame: Frame
+}
+type Session = { arena: Arena; init: Initialization; clock: ReturnType<typeof openClock>; frame: Frame }
+type Pending = { actions: JointAction; atUs: number; events: ArenaEvent[]; until: number }
+/** A rejected command has no effect. Quarantine after a failed turn requires explicit recovery. */
+export class SimulationError extends Error {
+  constructor(
+    readonly code: string,
+    readonly committed: number,
+    readonly quarantined = false,
+    options?: ErrorOptions,
+  ) {
+    super(code, options)
+  }
+}
+export function ended(f: Frame) {
+  return f.reason !== 'decision' && f.reason !== 'initial'
+}
+function frameOf(
+  arena: Arena,
+  token: Token,
+  limit: number,
+  events: ArenaEvent[],
+  input?: Frame['input'],
+): Frame {
+  const tick = arena.ticks
+  const ticks = token.decision ? tick - (token.decision - 1) * 12 : 0
+  const reason =
+    events.find((e) => e.kind === 'end')?.winner ??
+    (tick >= limit ? 'limit' : tick ? 'decision' : 'initial')
+  const reward = (seat: Seat) => score(events, ticks, reason, seat).reward
+  return freeze({
+    token,
+    tick,
+    atUs: deadline(tick, 120),
+    ticks,
+    reason,
+    limitReached: tick >= limit,
+    views: views(arena, events),
+    rewards: { blue: reward('blue'), red: reward('red') },
+    state: arena.view(),
+    events: events.map((e, i) => ({ ...e, id: [token.episode, token.decision, e.tick, i].join('/') })),
+    ...(input && { input }),
+  })
+}
+function close(session?: Session) {
+  session?.clock.dispose()
+  session?.arena.dispose()
+}
+const tokenSchema = z.strictObject({
+  world: id,
+  generation: z.int().positive(),
+  episode: z.uint32(),
+  decision: z.uint32(),
+})
+
+/** Own one manual match and publish only completed immutable decisions. */
+export class Simulation {
+  private session?: Session
+  private pending?: Pending
+  private failed = false
+  private closed = false
+  private notifying = false
+  private listeners = new Set<(f: Frame) => void>()
+  private diagnostics: string[] = []
+  private generation: number
+  constructor(
+    readonly world: string,
+    generation = 0,
+  ) {
+    id.parse(world)
+    this.generation = z.int().nonnegative().parse(generation)
+  }
+  private refuse(code: string, cause?: unknown): never {
+    throw new SimulationError(code, this.session?.frame.tick ?? 0, this.failed, { cause })
+  }
+  private available() {
+    if (this.closed || this.notifying) this.refuse('simulation.closed')
+  }
+  private active() {
+    this.available()
+    if (!this.session || this.failed) this.refuse('simulation.inactive')
+    return this.session
+  }
+  private replace(config: Config, saved?: Save) {
+    this.available()
+    let arena: Arena | undefined, clock: Session['clock'] | undefined
+    try {
+      checkTree(config)
+      const init = initialize(config, (this.session?.init.config.episode ?? 0) + 1)
+      const last = saved?.frame
+      const generation = z
+        .int()
+        .positive()
+        .parse(Math.max(this.generation, last?.token.generation ?? 0) + 1)
+      const token = {
+        world: this.world,
+        generation,
+        episode: init.config.episode,
+        decision: last?.token.decision ?? 0,
+      }
+      if (saved) {
+        checkTree(saved)
+        tokenSchema.parse(saved.frame.token)
+        if (
+          saved.version !== 1 ||
+          saved.space !== 'arena-v1' ||
+          !sameData(saved.init, init) ||
+          !saved.arena?.gas ||
+          !saved.clock ||
+          saved.clock.tick !== saved.arena.ticks ||
+          saved.frame.tick !== saved.arena.ticks ||
+          saved.frame.tick > init.config.limit ||
+          saved.frame.token.world !== this.world ||
+          saved.frame.token.decision !== Math.ceil(saved.frame.tick / 12) ||
+          !Array.isArray(saved.frame.events) ||
+          saved.frame.events.some(
+            (e) => e.tick > saved.frame.tick || e.tick <= saved.frame.tick - saved.frame.ticks,
+          ) ||
+          !!saved.frame.input !== !!token.decision ||
+          (saved.frame.input && saved.frame.input.atUs !== deadline((token.decision - 1) * 12 + 1, 120))
+        )
+          throw Error('simulation.snapshot')
+      }
+      arena = new Arena(init.settings, saved?.arena)
+      clock = openClock(
+        { id: this.world, generation },
+        init.config.timing ?? saved?.clock.kind,
+        saved?.clock,
+      )
+      const frame = frameOf(arena, token, init.config.limit, last?.events ?? [], last?.input)
+      if (
+        last &&
+        (!sameData({ ...last, token: { ...last.token, generation } }, frame) ||
+          (!ended(frame) && frame.tick % 12 !== 0))
+      )
+        throw Error('simulation.snapshot')
+      const old = this.session
+      this.session = { arena, clock, init, frame }
+      this.generation = generation
+      this.pending = undefined
+      this.failed = false
+      this.diagnostics = []
+      close(old)
+      return frame
+    } catch (e) {
+      arena?.dispose()
+      clock?.dispose()
+      this.refuse(saved ? 'simulation.snapshot' : 'simulation.config', e)
+    }
+  }
+  /** Start a new generation only after all settings and the initial observation are valid. */
+  reset(config: Config): Frame {
+    return this.replace(config)
+  }
+  /** Read the last published decision without consuming events. */
+  observe() {
+    return this.active().frame
+  }
+  /** Inspect the immutable episode parameters and the most recent observer warnings. */
+  inspect() {
+    const { clock, init, arena } = this.active()
+    return {
+      init,
+      timing: clock.kind,
+      tick: arena.ticks,
+      pending: !!this.pending,
+      warnings: [...this.diagnostics],
+    }
+  }
+  /** Register a read-only observer for completed transitions. */
+  subscribe(listener: (frame: Frame) => void) {
+    this.available()
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+  /** Reserve both seats at the next physics deadline without spending a turn. */
+  act(token: Token, actions: Joint | JointAction, atUs?: number) {
+    const { frame, init } = this.active()
+    if (this.pending) this.refuse('simulation.pending')
+    if (!tokenSchema.safeParse(token).success || !sameData(frame.token, token))
+      this.refuse('simulation.stale')
+    if (ended(frame)) this.refuse('simulation.terminal')
+    const at = deadline(frame.tick + 1, 120)
+    if (atUs !== undefined && atUs !== at)
+      this.refuse(atUs <= frame.atUs ? 'execution.lateInput' : 'simulation.time')
+    try {
+      const joint = validateJoint(actions, frame.views)
+      this.pending = {
+        actions: joint,
+        atUs: at,
+        events: [],
+        until: Math.min(frame.tick + 12, init.config.limit),
+      }
+    } catch (error) {
+      this.refuse(
+        error instanceof Error && error.message === 'simulation.mask'
+          ? 'simulation.mask'
+          : 'simulation.action',
+        error,
+      )
+    }
+  }
+  /** Resume the same reservation for up to budget physics turns. A partial turn emits no transition. */
+  advance(budget = 12): Frame | undefined {
+    const s = this.active(),
+      p = this.pending
+    if (!p) this.refuse('simulation.noAction')
+    if (!Number.isSafeInteger(budget) || budget < 0) this.refuse('simulation.budget')
+    const { frame, arena, clock, init } = s
+    let committed = arena.ticks
+    try {
+      while (budget-- > 0) {
+        const at = clock.next()
+        const events = arena.tick(p.actions, at === p.atUs)
+        p.events.push(...events)
+        committed = arena.ticks
+        if (committed < p.until && !events.some((e) => e.kind === 'end')) continue
+        const next = frameOf(
+          arena,
+          { ...frame.token, decision: frame.token.decision + 1 },
+          init.config.limit,
+          p.events,
+          { actions: p.actions, atUs: p.atUs },
+        )
+        for (const seat of seats) {
+          const actual = frame.state[seat].hp - next.state[seat].hp
+          const hits = next.events
+            .filter((e) => e.kind === 'hit' && e.target === seat)
+            .reduce((a, e) => a + e.amount, 0)
+          if (Math.abs(actual - hits) > 1e-7) throw Error('simulation.health')
+        }
+        s.frame = next
+        this.pending = undefined
+        this.diagnostics = []
+        this.notifying = true
+        try {
+          for (const listener of [...this.listeners])
+            try {
+              listener(next)
+            } catch {
+              this.diagnostics.push('simulation.observer')
+            }
+        } finally {
+          this.notifying = false
+        }
+        return next
+      }
+    } catch (cause) {
+      this.failed = true
+      throw new SimulationError('simulation.turn', committed, true, { cause })
+    }
+  }
+  /** Submit one joint action and drive to the first boundary. */
+  step(token: Token, actions: Joint | JointAction): Frame {
+    this.act(token, actions)
+    return this.advance()!
+  }
+  /** Validate both controller contracts before asking either controller for input. */
+  play(players: Record<Seat, Controller>): Frame {
+    const f = this.observe()
+    if (ended(f) || this.pending) this.refuse('simulation.inactive')
+    for (const s of seats)
+      if (!players[s]?.version || !sameData(players[s].space, arenaSpace))
+        this.refuse('simulation.space')
+    const choose = (s: Seat) => players[s].choose(f.views[s])
+    return this.step(f.token, { blue: choose('blue'), red: choose('red') } as Joint | JointAction)
+  }
+  /** Save the arena, execution phase and observation cursor at a decision boundary. */
+  snapshot(): Save {
+    const { init, arena, clock, frame } = this.active()
+    if (this.pending) this.refuse('simulation.pending')
+    return freeze({
+      version: 1 as const,
+      space: 'arena-v1' as const,
+      init,
+      arena: arena.snapshot(),
+      clock: clock.snapshot(),
+      frame,
+    })
+  }
+  /** Prepare and validate a detached candidate before replacing this generation. */
+  restore(save: Save): Frame {
+    if (!save?.init?.config || !save?.frame?.token) this.refuse('simulation.snapshot')
+    return this.replace(save.init.config, structuredClone(save))
+  }
+  /** Open a prediction with independent state and no inherited subscriptions. */
+  fork() {
+    const branch = new Simulation(this.world)
+    branch.restore(this.snapshot())
+    return branch
+  }
+  /** Release all retained state, observers and pending work. */
+  dispose() {
+    if (this.notifying) this.refuse('simulation.closed')
+    close(this.session)
+    this.session = undefined
+    this.listeners.clear()
+    this.pending = undefined
+    this.closed = true
+  }
+}
