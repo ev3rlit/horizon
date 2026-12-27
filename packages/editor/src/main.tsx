@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { useRef } from 'react'
-import { Columns2, FolderOpen, Globe, Layers } from 'lucide-react'
+import { Columns2, FolderOpen, Globe, Layers, Truck } from 'lucide-react'
 import type { EngineIssue } from '../../engine/src/result'
 import { Button } from './ui/controls'
 import { Failure } from './ui/Failure'
@@ -63,6 +63,10 @@ function ChooseWorld({
             <Layers />
             멀티 월드
           </a>
+          <a className="button" href="./?sample=pickup">
+            <Truck />
+            TALUS 픽업트럭
+          </a>
         </nav>
         {error && <Failure error={error} />}
         {fault && (
@@ -85,7 +89,16 @@ async function launch(file?: File) {
   opening = true
   if (file) root.render(<ChooseWorld loading />)
   try {
-    if (!file && new URLSearchParams(location.search).get('sample') === 'worlds') {
+    const sample = !file && new URLSearchParams(location.search).get('sample')
+    if (sample === 'pickup') {
+      const { Project } = await import('../../../examples/procedural-modeling/pickup/project')
+      if (!closed) {
+        document.title = 'TALUS 픽업트럭 · Everlight 에디터'
+        root.render(<Project editor />)
+      }
+      return
+    }
+    if (sample === 'worlds') {
       const worlds = await import('./live-world')
       if (!closed) dispose = worlds.mount(root)
       return
