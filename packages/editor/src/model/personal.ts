@@ -41,7 +41,13 @@ export function capture(
   const layout = structuredClone(editor.exportLayout())
   if (library && 'notes' in layout) {
     const source = forDocument(library, path)
-    for (const section of ['definitions', 'recipes', 'mappings', 'assignments'] as const) {
+    for (const section of [
+      'definitions',
+      'boundPanels',
+      'recipes',
+      'mappings',
+      'assignments',
+    ] as const) {
       if (sameData(layout.notes[section] ?? [], source[section] ?? [])) delete layout.notes[section]
     }
   }
@@ -67,11 +73,15 @@ export function resumeDesk(
     layout &&
     typeof layout === 'object' &&
     'version' in layout &&
-    layout.version === 2 &&
+    (layout.version === 2 || layout.version === 3) &&
     'notes' in layout &&
     layout.notes &&
     typeof layout.notes === 'object'
-      ? openPackage({ ...layout, notes: { ...inventory, ...layout.notes } })
+      ? openPackage({
+          ...layout,
+          ...(inventory.boundPanels && { version: 3 }),
+          notes: { ...inventory, ...layout.notes },
+        })
       : openPackage(layout)
   if (inventory) desk.notes = validateNotes(desk.workspace, withPublished(desk.notes, inventory))
   const { documents, objects } = desk.workspace

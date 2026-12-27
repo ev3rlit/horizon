@@ -3,7 +3,8 @@ import { checkTree, sameData } from '../../../engine/src/declarations'
 import { declarationSource, declarationWriter } from '../../../engine/src/authoring'
 import { EngineFault } from '../../../engine/src/result'
 import { reject, type DocumentState } from '../model/edit'
-import { PanelRegistry } from '../model/registry'
+import { PanelRegistry, verifiedPanel } from '../model/registry'
+import type { BoundPanel } from '../panels'
 import type { Notes } from '../model/package'
 import { CanvasLibrary, recipeSchema, keyOf, nameOf, type Recipe } from './recipes'
 import {
@@ -20,18 +21,27 @@ import { eventsFor, validateExample } from './candidates'
 import { symbol } from './interaction'
 
 const local = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)
-const envelope = z.strictObject({
-  kind: z.literal('everlight.library'),
-  version: z.literal(1),
-  panels: z.array(panelSchema).max(256),
-  canvases: z.array(recipeSchema).max(128),
-  requires: z.strictObject({ panels: z.array(ref).max(1024), canvases: z.array(ref).max(128) }),
-  inputs: z
-    .array(
-      z.strictObject({ canvas: ref, ports: z.record(local, z.enum(['entity', 'feature', 'text'])) }),
-    )
-    .max(128),
-})
+export const boundList = z
+  .array(z.unknown())
+  .min(1)
+  .max(256)
+  .transform((items) => items.map(verifiedPanel))
+const versions = z.union([z.literal(1), z.literal(2)])
+const envelope = z
+  .strictObject({
+    kind: z.literal('everlight.library'),
+    version: versions,
+    boundPanels: boundList.optional(),
+    panels: z.array(panelSchema).max(256),
+    canvases: z.array(recipeSchema).max(128),
+    requires: z.strictObject({ panels: z.array(ref).max(1024), canvases: z.array(ref).max(128) }),
+    inputs: z
+      .array(
+        z.strictObject({ canvas: ref, ports: z.record(local, z.enum(['entity', 'feature', 'text'])) }),
+      )
+      .max(128),
+  })
+  .refine((data) => (data.version === 2) === !!data.boundPanels, { path: ['version'] })
 export type Kit = z.output<typeof envelope>
 export const assignmentSchema = z.strictObject({
   canvas: ref,
@@ -39,15 +49,23 @@ export const assignmentSchema = z.strictObject({
 })
 type Assignment = z.output<typeof assignmentSchema>
 export type LibraryChange = {
+  boundPanels?: BoundPanel[]
   panels?: PanelDefinition[]
   recipes?: Recipe[]
   mappings?: Mapping[]
   assignments?: Assignment[]
 }
-export type Inventory = Pick<Notes, 'definitions' | 'recipes' | 'mappings' | 'assignments'>
+export type Inventory = Pick<
+  Notes,
+  'definitions' | 'boundPanels' | 'recipes' | 'mappings' | 'assignments'
+>
 const unique = (items: DefinitionRef[]) => [...new Map(items.map((i) => [nameOf(i), keyOf(i)])).values()]
-export function exportKit({ definitions: panels = [], recipes: canvases = [] }: Inventory): Kit {
-  const library = new CanvasLibrary(canvases, new PanelRegistry(panels))
+export function exportKit({
+  definitions: panels = [],
+  boundPanels = [],
+  recipes: canvases = [],
+}: Inventory): Kit {
+  const library = new CanvasLibrary(canvases, new PanelRegistry(panels, boundPanels))
   const inputs = canvases.map((canvas) => ({ canvas: keyOf(canvas), ports: library.get(canvas).inputs }))
   // Include explicit versions for host adapters as well as local dependencies.
   const requires = {
@@ -57,12 +75,23 @@ export function exportKit({ definitions: panels = [], recipes: canvases = [] }: 
     ]),
     canvases: unique(canvases.flatMap((c) => (c.base ? [c.base] : []))),
   }
-  return envelope.parse({ kind: 'everlight.library', version: 1, panels, canvases, inputs, requires })
+  return envelope.parse({
+    kind: 'everlight.library',
+    version: boundPanels.length ? 2 : 1,
+    ...(boundPanels.length && { boundPanels }),
+    panels,
+    canvases,
+    inputs,
+    requires,
+  })
 }
 // Preserve the original ordering so the same selection yields the same file.
-export function selectKit({ definitions = [], recipes = [] }: Inventory, selection: string) {
-  if (selection === 'all') return exportKit({ definitions, recipes })
-  const library = new CanvasLibrary(recipes, new PanelRegistry(definitions))
+export function selectKit(
+  { definitions = [], boundPanels = [], recipes = [] }: Inventory,
+  selection: string,
+) {
+  if (selection === 'all') return exportKit({ definitions, boundPanels, recipes })
+  const library = new CanvasLibrary(recipes, new PanelRegistry(definitions, boundPanels))
   const selected = new Set([selection])
   function visit(key: string) {
     if (selected.has(key)) return
@@ -81,15 +110,17 @@ export function selectKit({ definitions = [], recipes = [] }: Inventory, selecti
   collect(selection)
   const panels = definitions.filter((t) => selected.has('panel:' + nameOf(t)))
   const canvases = recipes.filter((t) => selected.has('canvas:' + nameOf(t)))
-  if (!panels.length && !canvases.length) reject('library.selection', [], '내보낼 선언을 선택하세요.')
-  return exportKit({ definitions: panels, recipes: canvases })
+  const bound = boundPanels.filter((t) => selected.has('panel:' + nameOf(t)))
+  if (!bound.length && !panels.length && !canvases.length)
+    reject('library.selection', [], '내보낼 선언을 선택하세요.')
+  return exportKit({ definitions: panels, boundPanels: bound, recipes: canvases })
 }
 export function readKit(data: unknown) {
   checkTree(data)
   if (!data || typeof data !== 'object' || !('kind' in data) || data.kind !== 'everlight.library')
     reject('library.format', ['kind'], '패널 공유에서 내보낸 라이브러리 파일을 선택하세요.')
-  if (!('version' in data) || data.version !== 1)
-    reject('library.version', ['version'], '지원하지 않는 공유 파일 버전입니다. 버전 1이 필요합니다.')
+  if (!('version' in data) || (data.version !== 1 && data.version !== 2))
+    reject('library.version', ['version'], '지원하지 않는 공유 파일 버전입니다.')
   const parsed = envelope.safeParse(data)
   if (!parsed.success)
     reject(
@@ -98,7 +129,11 @@ export function readKit(data: unknown) {
       '공유 선언의 항목과 형식을 확인하세요.',
     )
   const kit = parsed.data
-  const verified = exportKit({ definitions: kit.panels, recipes: kit.canvases })
+  const verified = exportKit({
+    definitions: kit.panels,
+    boundPanels: kit.boundPanels,
+    recipes: kit.canvases,
+  })
   if (!sameData(kit.requires, verified.requires) || !sameData(kit.inputs, verified.inputs))
     reject('library.metadata', ['requires'], '파일의 의존성 또는 공개 입력이 실제 선언과 다릅니다.')
   return kit
@@ -132,7 +167,13 @@ export function reviewKit(local: Inventory, game: DocumentState, data: unknown) 
     })
   }
   const panels = fresh(kit.panels, local.definitions ?? [], 'panels')
+  const boundPanels = fresh(kit.boundPanels ?? [], local.boundPanels ?? [], 'boundPanels')
   const recipes = fresh(kit.canvases, local.recipes ?? [], 'canvases')
+  // All authoring paths share a single version namespace.
+  new PanelRegistry(
+    [...(local.definitions ?? []), ...panels],
+    [...(local.boundPanels ?? []), ...boundPanels],
+  )
   const entities = game.world.simulation?.game.entities ?? []
   const inputs: Choice[] = []
   const add = (id: string, label: string, prior: string, available: string[]) => {
@@ -186,11 +227,11 @@ export function reviewKit(local: Inventory, game: DocumentState, data: unknown) 
       add(name + '/' + pin, name + ' · ' + kind + ' ' + pin, prior?.values[pin] ?? '', options)
     }
   }
-  return { kit, panels, recipes, reused, inputs, game }
+  return { kit, panels, boundPanels, recipes, reused, inputs, game }
 }
 export type Review = ReturnType<typeof reviewKit>
 export function planImport(review: Review, values: Record<string, string>) {
-  const { kit, panels, recipes, inputs } = review
+  const { kit, panels, boundPanels, recipes, inputs } = review
   const chosen = new Map<string, string>()
   for (const { id, current, options } of inputs) {
     const value = Object.hasOwn(values, id) ? values[id] : current
@@ -215,7 +256,7 @@ export function planImport(review: Review, values: Record<string, string>) {
     }))
     .filter((m) => Object.keys(m.values).length)
   // A name present somewhere in the world may be absent on the chosen entity.
-  const registry = new PanelRegistry(kit.panels)
+  const registry = new PanelRegistry(kit.panels, kit.boundPanels)
   const library = new CanvasLibrary(kit.canvases, registry)
   function check(panel: DefinitionRef, port: string, target: string) {
     const definition = registry.get(panel.id, panel.version)
@@ -240,7 +281,7 @@ export function planImport(review: Review, values: Record<string, string>) {
           }
         }
   }
-  return { panels, recipes, mappings, assignments }
+  return { panels, boundPanels, recipes, mappings, assignments }
 }
 
 const document = z.strictObject({
@@ -252,13 +293,15 @@ const document = z.strictObject({
   mappings: z.array(mappingSchema).max(256),
   assignments: z.array(assignmentSchema).max(128),
 })
-const stored = z.strictObject({
-  kind: z.literal('everlight.authoring'),
-  version: z.literal(1),
-  project: z.string().min(1),
-  library: envelope,
-  documents: z.array(document).max(1024),
-})
+const stored = z
+  .strictObject({
+    kind: z.literal('everlight.authoring'),
+    version: versions,
+    project: z.string().min(1),
+    library: envelope,
+    documents: z.array(document).max(1024),
+  })
+  .refine((data) => data.version === data.library.version, { path: ['version'] })
 export type Collection = z.output<typeof stored>
 export function parseProject(text: string, project: string) {
   const doc = declarationSource(text, 'json').read()
@@ -268,7 +311,7 @@ export function parseProject(text: string, project: string) {
     reject('library.project', ['project'], '다른 프로젝트의 설정입니다. 공유 파일을 가져오세요.')
   readKit(data.library)
   const used = new Set<string>()
-  const registry = new PanelRegistry(data.library.panels)
+  const registry = new PanelRegistry(data.library.panels, data.library.boundPanels)
   const canvases = new CanvasLibrary(data.library.canvases, registry)
   for (const entry of data.documents) {
     if (used.has(entry.world))
@@ -301,10 +344,11 @@ export function validateConnections(
   }
 }
 export function forDocument(data: Collection, world: string): Inventory {
-  const { panels, canvases } = data.library
+  const { panels, boundPanels, canvases } = data.library
   const record = data.documents.find((d) => d.world === world)
   return {
     ...(panels.length && { definitions: panels }),
+    ...(boundPanels && { boundPanels }),
     ...(canvases.length && { recipes: canvases }),
     ...(record?.mappings.length && { mappings: record.mappings }),
     ...(record?.assignments.length && { assignments: record.assignments }),
@@ -333,6 +377,7 @@ export function withPublished(notes: Notes, project?: Inventory): Notes {
   return {
     ...notes,
     ...(project.definitions && { definitions: keep(project.definitions, notes.definitions, nameOf) }),
+    ...(project.boundPanels && { boundPanels: keep(project.boundPanels, notes.boundPanels, nameOf) }),
     ...(project.recipes && { recipes: keep(project.recipes, notes.recipes, nameOf) }),
     ...(project.mappings && {
       mappings: keep(project.mappings, notes.mappings, (t) => nameOf(t.panel)),
@@ -355,17 +400,19 @@ export function projectText(project: string, world: string, notes: Inventory, pr
           )
     }
     ensure(prior.library.panels, notes.definitions)
+    ensure(prior.library.boundPanels ?? [], notes.boundPanels)
     ensure(prior.library.canvases, notes.recipes)
   }
   const documents = [
     ...(prior?.documents.filter((d) => d.world !== world) ?? []),
     { world, mappings: notes.mappings ?? [], assignments: notes.assignments ?? [] },
   ]
+  const library = exportKit(notes)
   const data = stored.parse({
     kind: 'everlight.authoring',
-    version: 1,
+    version: library.version,
     project,
-    library: exportKit(notes),
+    library,
     documents,
   })
   const text = declarationWriter('json')(data)
@@ -374,13 +421,14 @@ export function projectText(project: string, world: string, notes: Inventory, pr
   return text.value
 }
 export function updateLibrary(notes: Notes, change: LibraryChange): Notes {
-  const { panels: added = [], recipes = [], mappings = [], assignments = [] } = change
+  const { panels: added = [], boundPanels = [], recipes = [], mappings = [], assignments = [] } = change
   const merged = <T>(prior: T[] | undefined, items: T[], name: (i: T) => string) => [
     ...(prior ?? []).filter((m) => !items.some((v) => name(v) === name(m))),
     ...items,
   ]
   return {
     ...notes,
+    ...(boundPanels.length && { boundPanels: [...(notes.boundPanels ?? []), ...boundPanels] }),
     ...(added.length && { definitions: [...(notes.definitions ?? []), ...added] }),
     ...(recipes.length && { recipes: [...(notes.recipes ?? []), ...recipes] }),
     ...(mappings.length && { mappings: merged(notes.mappings, mappings, (m) => nameOf(m.panel)) }),

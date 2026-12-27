@@ -7,8 +7,8 @@ import {
   type Workspace,
   type WorkspaceChange,
 } from './workspace'
-import { createTool, type Kind, catalog, registryFor, type Presentation } from './registry'
-import { assignmentSchema, validateConnections } from '../panels/library'
+import { createTool, type Kind, catalog, registryFor, remapView, type Presentation } from './registry'
+import { assignmentSchema, boundList, validateConnections } from '../panels/library'
 import { wireSchema, validateWires } from '../panels/bindings'
 import {
   featurePort,
@@ -18,7 +18,7 @@ import {
   validateProperties,
 } from '../panels/definition'
 import { CanvasLibrary, recipeSchema, originSchema } from '../panels/recipes'
-import { scopeOf, tabInfo, validateTabs, inSheet } from './canvases'
+import { pageFor, scopeOf, tabInfo, validateTabs, inSheet } from './canvases'
 import { minScale } from './spatial'
 import { reject } from './edit'
 
@@ -47,6 +47,7 @@ const notes = v1Notes.extend({
   recipes: z.array(recipeSchema).max(128).optional(),
   origins: z.array(originSchema).max(256).optional(),
   bindings: z.array(wireSchema).max(512).optional(),
+  boundPanels: boundList.optional(),
   definitions: z.array(panelSchema).max(256).optional(),
   tools: z
     .array(
@@ -62,7 +63,7 @@ const notes = v1Notes.extend({
 })
 const manifest = z.strictObject({
   kind: z.literal('everlight.editor'),
-  version: z.union([z.literal(1), z.literal(2)]),
+  version: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   workspace: z.unknown(),
   notes,
 })
@@ -80,6 +81,7 @@ export function validateNotes(workspace: Workspace, data: unknown): Notes {
   const result = notes.parse(data)
   validateTabs({ workspace, notes: result })
   if (result.definitions) freeze(result.definitions)
+  if (result.boundPanels) Object.freeze(result.boundPanels)
   const registry = registryFor(result)
   if (result.recipes || result.origins || result.assignments || result.mappings) {
     const library = new CanvasLibrary(result.recipes, registry)
@@ -116,6 +118,16 @@ export function validateNotes(workspace: Workspace, data: unknown): Notes {
     if (seen.has(t.id) || !slot || slot.kind !== def.base)
       reject('package.slot', [...path, 'id'], '도구의 기반 종류 또는 ID가 올바르지 않습니다.')
     seen.add(t.id)
+    remapView(def, t.properties, (view) => {
+      const desk = { workspace, notes: result }
+      const target = scopeOf(desk, pageFor(desk, t.id).id).objects.find((o) => o.id === view)
+      const source = result.tools.find((o) => o.id === view)
+      if (
+        target?.kind === 'viewport' &&
+        registry.get(source?.kind ?? target.kind, source?.version).adapter?.id === 'viewport'
+      )
+        return view
+    })
   }
   if (result.bindings)
     validateWires(result.bindings, (id) => {
@@ -192,6 +204,8 @@ export function openPackage(input: unknown): Desk {
   checkTree(input)
   if (input && typeof input === 'object' && 'kind' in input) {
     const { workspace, notes, version } = manifest.parse(input)
+    if ((version === 3) !== !!notes.boundPanels)
+      reject('package.version', ['version'], '패널 선언과 배치 버전이 다릅니다.')
     if (version === 1) v1Notes.parse(notes)
     const validated = defineWorkspace(workspace)
     const result = { workspace: validated, notes: validateNotes(validated, notes) }
@@ -212,6 +226,7 @@ export function additions(notes: Notes) {
   if (notes.recipes) fields.push('recipes')
   if (notes.bindings) fields.push('bindings')
   if (notes.definitions) fields.push('definitions')
+  if (notes.boundPanels) fields.push('boundPanels')
   for (const t of notes.tools) {
     if (!Object.hasOwn(catalog, t.kind) || t.version !== 1) fields.push('tools.' + t.id)
     if (t.properties) fields.push('properties.' + t.id)
@@ -219,6 +234,8 @@ export function additions(notes: Notes) {
   return fields
 }
 export function savePackage({ workspace, notes }: Desk) {
+  if (notes.boundPanels?.length)
+    return { kind: 'everlight.editor' as const, version: 3 as const, workspace, notes }
   if (additions(notes).length)
     return { kind: 'everlight.editor' as const, version: 2 as const, workspace, notes }
   return saveV1({ workspace, notes })

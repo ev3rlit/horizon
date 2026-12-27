@@ -638,7 +638,7 @@ export class Projects {
               ...next.editor.notes,
               ...forDocument(folder.library, file.path),
             },
-            next.editor.projectTools,
+            next.editor.projectTools?.editorLibrary,
           ),
         )
       if (generation !== this.generation || !(await this.leave(file.path))) return false

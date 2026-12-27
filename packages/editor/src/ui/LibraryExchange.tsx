@@ -21,7 +21,8 @@ export function LibraryExchange({ editor, done }: Props) {
   const [values, change] = useState<Targets>({})
   const [error, fail] = useState<EngineIssue>()
   const [reading, read] = useState(false)
-  const { definitions = [], recipes = [] } = editor.notes
+  const { definitions: controls = [], boundPanels = [], recipes = [] } = editor.notes
+  const definitions = [...controls, ...boundPanels]
   const options: [string, string][] = [
     ['all', '전체 · 패널 ' + definitions.length + '개와 캔버스 ' + recipes.length + '개'],
     ...recipes.map((c): [string, string] => [
@@ -95,15 +96,19 @@ export function LibraryExchange({ editor, done }: Props) {
             <code>everlight.library v{review.kit.version}</code>
           </div>
           <p>
-            새 패널 {review.panels.length}개 · 새 캔버스 {review.recipes.length}개 · 기존 선언 재사용{' '}
-            {review.reused.length}개
+            새 패널 {review.panels.length + review.boundPanels.length}개 · 새 캔버스{' '}
+            {review.recipes.length}개 · 기존 선언 재사용 {review.reused.length}개
           </p>
           <ul>
-            {[...review.kit.panels, ...review.kit.canvases].map((t) => (
-              <li key={('kind' in t ? 'canvas:' : 'panel:') + nameOf(t)}>
-                {t.title} <code>{nameOf(t)}</code>
-              </li>
-            ))}
+            {[...review.kit.panels, ...(review.kit.boundPanels ?? []), ...review.kit.canvases].map(
+              (t) => (
+                <li
+                  key={('kind' in t && t.kind === 'everlight.canvas' ? 'canvas:' : 'panel:') + nameOf(t)}
+                >
+                  {t.title} <code>{nameOf(t)}</code>
+                </li>
+              ),
+            )}
           </ul>
           <details>
             <summary>필요한 패널과 캔버스 · 전체 선언 보기</summary>

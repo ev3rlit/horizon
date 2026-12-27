@@ -1,6 +1,7 @@
+import type { BoundPanel } from '../panels'
 import type { ComponentType } from 'react'
 import { sameData } from '../../../engine/src/declarations'
-import { PanelRegistry } from '../model/registry'
+import { PanelRegistry, verifiedPanel } from '../model/registry'
 import { declarePanel, type PanelDefinition, type Values } from './definition'
 import { nameOf } from './recipes'
 
@@ -31,12 +32,17 @@ export type ProjectTool = ReturnType<typeof defineTool>
 export function registerProjectTools(
   entries: readonly ProjectTool[],
   panels: readonly PanelDefinition[] = [],
+  boundPanels: readonly BoundPanel[] = [],
 ) {
   // ProjectCanvas has no world. Only the editor can mount document-bound panels.
   const definitions = entries.map((t) => t.definition)
   const registry = new PanelRegistry(definitions)
-  const editorLibrary = { definitions: [...definitions, ...panels] }
-  if (panels.length) new PanelRegistry(editorLibrary.definitions)
+  const editorLibrary = {
+    definitions: [...definitions, ...panels],
+    ...(boundPanels.length && { boundPanels: boundPanels.map(verifiedPanel) }),
+  }
+  if (panels.length || boundPanels.length)
+    new PanelRegistry(editorLibrary.definitions, editorLibrary.boundPanels)
   const byName = new Map(entries.map((t) => [nameOf(t.definition), t]))
   return {
     definitions,

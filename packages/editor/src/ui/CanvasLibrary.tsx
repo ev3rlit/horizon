@@ -172,8 +172,11 @@ export function CanvasDialog({
   function exportDraft() {
     try {
       const { recipe } = capture()
-      const { definitions, recipes = [] } = editor.notes
-      const kit = selectKit({ definitions, recipes: [...recipes, recipe] }, 'canvas:' + nameOf(recipe))
+      const { definitions, boundPanels, recipes = [] } = editor.notes
+      const kit = selectKit(
+        { definitions, boundPanels, recipes: [...recipes, recipe] },
+        'canvas:' + nameOf(recipe),
+      )
       saveJSON(kit, recipe.id + '.library.json')
     } catch (error) {
       fail(asIssue(error, 'validation', 'canvas.export'))

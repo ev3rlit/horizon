@@ -2,7 +2,7 @@ import { sameData } from '../../../engine/src/declarations'
 import type { World } from '../../../engine/src/world'
 import type { Desk } from '../model/package'
 import { reject } from '../model/edit'
-import { registryFor, newId } from '../model/registry'
+import { registryFor, newId, remapView } from '../model/registry'
 import { composeDesk, deckOf, scopeOf, remap, nextInfo, freshScope, placeTab } from '../model/canvases'
 import { defineWorkspace, type Tool } from '../model/workspace'
 import { remapWires } from './bindings'
@@ -79,6 +79,8 @@ export function launchSheet(desk: Desk, at: string, key: DefinitionRef, targets:
     if (d.id !== d.base || configured)
       notes.tools.push({ id, kind: d.id, version: d.version, ...(configured && { properties }) })
   }
+  for (const t of notes.tools.slice(desk.notes.tools.length))
+    remapView(registry.get(t.kind, t.version), t.properties, (local) => ids.get(local))
   const layout = structuredClone(plan.layout)
   remap(layout, ids)
   const tree = placeTab(deckOf(desk), { id: sheet, title, layout }, at, 'after')
@@ -168,6 +170,7 @@ export function captureSheet(
       targets[name] = value
     }
     const properties = { ...meta?.properties }
+    remapView(d, properties, (view) => ids.get(view))
     const structure = featurePort(d)
     const wired = (port: string) =>
       desk.notes.bindings?.some((w) => w.to.tool === t.id && w.to.port === port)

@@ -1,3 +1,4 @@
+import { readBoundPanel, type BoundPanel } from '../panels'
 import { changeWorkspace, type Pair, type Workspace, type Tool, type Layout } from './workspace'
 import { sameData } from '../../../engine/src/declarations'
 import { reject } from './edit'
@@ -21,7 +22,62 @@ export { declarePanel } from '../panels/definition'
 
 export type Kind = string
 export type Presentation = { id: string; kind: string; version: number; properties?: Values }
-type Library = { definitions?: PanelDefinition[] }
+type Library = { definitions?: PanelDefinition[]; boundPanels?: BoundPanel[] }
+
+// A placement descriptor is local to the registry. Only its validated source is portable.
+const sources = new WeakMap<PanelDefinition, BoundPanel>()
+const descriptors = new WeakMap<BoundPanel, PanelDefinition>()
+export const boundSource = (definition: PanelDefinition) => sources.get(definition)
+// A view setting is a placement reference only when declared by a bound tool.
+export function remapView(
+  definition: PanelDefinition,
+  properties: Values | undefined,
+  rename: (id: string) => string | undefined,
+) {
+  if (!boundSource(definition) || typeof properties?.view !== 'string') return
+  const mapped = rename(properties.view)
+  if (mapped) properties.view = mapped
+  else delete properties.view
+}
+export function verifiedPanel(data: unknown, index: number) {
+  if (typeof data === 'object' && data && descriptors.has(data as BoundPanel)) return data as BoundPanel
+  const parsed = readBoundPanel(data)
+  if (!parsed.ok) {
+    const { code, message, path } = parsed.error
+    reject(code, ['boundPanels', index, ...path], message ?? code)
+  }
+  const panel = parsed.value
+  const { id, version, title, size, plan } = panel
+  const reads = Object.values(plan.reads)
+  const has = (op: (typeof reads)[number]['op']) => reads.some((r) => r.op === op)
+  const properties: PanelDefinition['properties'] = []
+  const inputs: PanelDefinition['inputs'] = []
+  const targets: PanelDefinition['targets'] = ['world']
+  if (has('selection.entity')) {
+    targets.push('entity')
+    properties.push({ id: 'target', type: 'text' })
+    inputs.push({ id: 'target', type: 'entity', clock: 'selection' })
+  }
+  if (has('selection.feature')) {
+    targets.push('feature')
+    inputs.push({ id: 'feature', type: 'feature', clock: 'selection' })
+  }
+  if (has('view.target')) properties.push({ id: 'view', type: 'text' })
+  // Reading an existing execution does not grant ownership of the playback clock.
+  const definition = declarePanel({
+    id,
+    version,
+    title,
+    size,
+    renderer: 'bound',
+    properties,
+    inputs,
+    targets,
+  })
+  sources.set(definition, panel)
+  descriptors.set(panel, definition)
+  return panel
+}
 const templates = [
   ...Object.values(worldTemplates),
   propertyPanel,
@@ -119,9 +175,12 @@ export const editorPanels: Readonly<Record<string, PanelDefinition>> = Object.fr
 )
 export class PanelRegistry {
   private definitions = new Map<string, Map<number, PanelDefinition>>()
-  constructor(extra: PanelDefinition[] = []) {
-    for (const input of [...builtins, ...extra]) {
-      const def = builtins.includes(input) ? input : declarePanel(input)
+  constructor(extra: PanelDefinition[] = [], boundPanels: BoundPanel[] = []) {
+    if (extra.length + boundPanels.length > 256)
+      reject('library.limit', ['panels'], '사용자 패널은 256개까지 등록할 수 있습니다.')
+    const bound = boundPanels.map((data, i) => descriptors.get(verifiedPanel(data, i))!)
+    for (const input of [...builtins, ...extra, ...bound]) {
+      const def = builtins.includes(input) || bound.includes(input) ? input : declarePanel(input)
       const versions = this.definitions.get(def.id) ?? new Map<number, PanelDefinition>()
       if (
         versions.has(def.version) ||
@@ -133,7 +192,7 @@ export class PanelRegistry {
           '이미 등록된 패널입니다. ' + def.id,
         )
       if (def.adapter) validateSurface(def, editorPanels[def.adapter.id])
-      else if (def.renderer !== 'controls' || def.base !== 'inspector')
+      else if (!boundSource(def) && (def.renderer !== 'controls' || def.base !== 'inspector'))
         reject(
           'panel.extension',
           ['definitions', def.id, 'renderer'],
@@ -216,13 +275,22 @@ export class PanelRegistry {
   }
 }
 const standard = new PanelRegistry()
-const cache = new WeakMap<PanelDefinition[], PanelRegistry>()
-export function registryFor({ definitions }: Library = {}) {
-  if (!definitions?.length) return standard
-  const existing = cache.get(definitions)
+const noDefinitions: PanelDefinition[] = []
+const noBound: BoundPanel[] = []
+const cache = new WeakMap<PanelDefinition[], WeakMap<BoundPanel[], PanelRegistry>>()
+export function registryFor({ definitions = noDefinitions, boundPanels = noBound }: Library = {}) {
+  if (!definitions.length && !boundPanels.length) return standard
+  const group = cache.get(definitions) ?? new WeakMap<BoundPanel[], PanelRegistry>()
+  const existing = group.get(boundPanels)
   if (existing) return existing
-  const registry = new PanelRegistry(definitions)
-  if (Object.isFrozen(definitions)) cache.set(definitions, registry)
+  const registry = new PanelRegistry(definitions, boundPanels)
+  if (
+    (definitions === noDefinitions || Object.isFrozen(definitions)) &&
+    (boundPanels === noBound || Object.isFrozen(boundPanels))
+  ) {
+    group.set(boundPanels, registry)
+    cache.set(definitions, group)
+  }
   return registry
 }
 export function newId(ws: Workspace, kind: string) {

@@ -5,7 +5,8 @@ import { reject } from './edit'
 import { openPackage, validateNotes, type Desk } from './package'
 import { defineWorkspace, type Layout, type Workspace, type Canvas } from './workspace'
 import { allSheets, deckOf, composeDesk } from './canvases'
-import { registryFor } from './registry'
+import { registryFor, remapView } from './registry'
+import { withPublished } from '../panels/library'
 import { featurePort } from '../panels/definition'
 import { canvasBounds } from './spatial'
 import type { State } from './commands'
@@ -158,7 +159,11 @@ export function importPlan(target: State, data: unknown, settings: ImportOptions
         }
       }
       renameLayout(workspace.layout, rename)
-      for (const tool of notes.tools) tool.id = rename(tool.id)
+      const registry = registryFor(notes)
+      for (const tool of notes.tools) {
+        remapView(registry.get(tool.kind, tool.version), tool.properties, rename)
+        tool.id = rename(tool.id)
+      }
       for (const w of notes.bindings ?? []) {
         w.from.tool = rename(w.from.tool)
         w.to.tool = rename(w.to.tool)
@@ -169,6 +174,8 @@ export function importPlan(target: State, data: unknown, settings: ImportOptions
         link.to = rename(link.to)
       }
       if (merge) {
+        if (target.notes.boundPanels)
+          notes.boundPanels = withPublished(notes, { boundPanels: target.notes.boundPanels }).boundPanels
         const localTree = deckOf(target),
           imported = deckOf({ workspace, notes })
         const localPages = allSheets(localTree),
@@ -196,6 +203,7 @@ export function importPlan(target: State, data: unknown, settings: ImportOptions
             { kind: 'split', axis: 'horizontal', ratio: 0.5, children: [localTree, imported] },
             [...target.workspace.objects, ...workspace.objects],
             {
+              ...(notes.boundPanels && { boundPanels: notes.boundPanels }),
               bookmarks: [...target.notes.bookmarks, ...notes.bookmarks],
               tools: [...target.notes.tools, ...notes.tools],
               links: [...target.notes.links, ...notes.links],

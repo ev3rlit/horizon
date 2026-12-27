@@ -305,12 +305,36 @@ function libraryDocument(text, projectId) {
   const kit = value?.library
   if (
     value?.kind !== 'everlight.authoring' ||
-    value.version !== 1 ||
+    ![1, 2].includes(value.version) ||
     value.project !== projectId ||
     !Array.isArray(value.documents) ||
     kit?.kind !== 'everlight.library' ||
-    kit.version !== 1 ||
+    kit.version !== value.version ||
+    Object.keys(kit).some(
+      (key) =>
+        !['kind', 'version', 'panels', 'boundPanels', 'canvases', 'requires', 'inputs'].includes(key),
+    ) ||
+    (kit.version === 1
+      ? Object.hasOwn(kit, 'boundPanels')
+      : !Array.isArray(kit.boundPanels) ||
+        !kit.boundPanels.length ||
+        !kit.boundPanels.every(
+          (panel) =>
+            panel?.kind === 'everlight.panel' &&
+            panel.schema === 1 &&
+            typeof panel.id === 'string' &&
+            Number.isSafeInteger(panel.version) &&
+            panel.version > 0 &&
+            typeof panel.title === 'string' &&
+            Array.isArray(panel.size) &&
+            panel.plan?.reads &&
+            panel.bundle?.catalog &&
+            Object.keys(panel).every((k) =>
+              ['kind', 'schema', 'id', 'version', 'title', 'size', 'plan', 'bundle'].includes(k),
+            ),
+        )) ||
     !Array.isArray(kit.panels) ||
+    kit.panels.length + (kit.boundPanels?.length ?? 0) > 256 ||
     !Array.isArray(kit.canvases) ||
     !kit.panels.every(
       (p) =>

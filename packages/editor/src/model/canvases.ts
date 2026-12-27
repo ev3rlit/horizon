@@ -3,7 +3,7 @@ import { remapWires } from '../panels/bindings'
 import { EngineFault } from '../../../engine/src/result'
 import type { Desk, Notes } from './package'
 import { reject } from './edit'
-import { newId, registryFor } from './registry'
+import { newId, registryFor, remapView } from './registry'
 import {
   changeWorkspace,
   defineWorkspace,
@@ -292,13 +292,17 @@ function createSheet(desk: Desk, source: Sheet, items: Tool[], notes: Notes, cop
   for (const t of page.objects) {
     const ext = desk.notes.tools.find((k) => k.id === t.id)
     const id = newId({ ...desk.workspace, objects: items }, ext?.kind ?? t.kind)
-    if (ext) notes.tools.push({ ...ext, id })
+    if (ext) notes.tools.push({ ...structuredClone(ext), id })
     ids.set(t.id, id)
     t.id = id
     if (t.kind === 'viewport') t.selectionScope = scope(t.selectionScope)
     else if (t.target.kind === 'selection') t.target.scope = scope(t.target.scope)
     items.push(t)
   }
+  const registry = registryFor(desk.notes)
+  for (const item of notes.tools)
+    if (page.objects.some((o) => o.id === item.id))
+      remapView(registry.get(item.kind, item.version), item.properties, (id) => ids.get(id))
   remap(page.layout, ids)
   const origin = desk.notes.origins?.find((o) => o.sheet === source.id)
   if (origin)

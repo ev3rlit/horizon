@@ -19,7 +19,7 @@ import { WidgetFile } from './widgets'
 import { bindSignals } from './signals'
 import { readDeclaration, worldInput } from './declaration'
 import { changeTabs, deckOf, pageFor, scopeOf, visibleSheets, type TabCommand } from './canvases'
-import { newId, registryFor, type Kind } from './registry'
+import { boundSource, newId, registryFor, type Kind } from './registry'
 import { Instances, featurePort, panelSchema, type Values } from '../panels/definition'
 import {
   asIssue,
@@ -380,6 +380,8 @@ export class Editor {
     if (this.busy) return this.locked()
     const plan = attempt(() => this.prepareLibrary(change), 'validation', 'library.invalid')
     if (!plan.ok) return this.log<void>('workspace', 'library.publish', plan)
+    // A reviewed reimport that contributed no definitions or new assignments has no effect.
+    if (sameData(plan.value.notes, this.notes)) return ok(undefined)
     this.atomic = 'publish'
     const run = async () => {
       try {
@@ -820,7 +822,10 @@ export class Editor {
     if (!kind || kind !== this.kind(id)) return false
     const current = this.definition(id)
     const incoming = registryFor(notes).get(kind, saved?.version)
-    return current === incoming || sameData(current, incoming)
+    return (
+      current === incoming ||
+      (sameData(current, incoming) && sameData(boundSource(current), boundSource(incoming)))
+    )
   }
   private checkedDesk({ workspace: next, notes }: Desk): Desk {
     const metadata = validateNotes(
