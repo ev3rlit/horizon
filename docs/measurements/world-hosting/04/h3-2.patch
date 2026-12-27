@@ -1,0 +1,77 @@
+--- a/tests/world-hosting/measure/h3.ts
++++ b/tests/world-hosting/measure/h3.ts
+@@ -27,6 +27,9 @@
+   { seed } = plan
+ const directory = mkdtempSync(join(tmpdir(), 'everlight-h3-'))
+ const db = new DatabaseSync(join(directory, 'sample.sqlite'))
++assert.equal(db.prepare('PRAGMA journal_mode=WAL').get()?.journal_mode, 'wal')
++db.exec('PRAGMA synchronous=FULL')
++assert.equal(db.prepare('PRAGMA synchronous').get()?.synchronous, 2)
+ const buffer = take(sqliteStore(db))
+ const recipient = receiver(db)
+ const clock = () => performance.now()
+--- a/tests/world-hosting-durable-sqlite.test.ts
++++ b/tests/world-hosting-durable-sqlite.test.ts
+@@ -13,10 +13,18 @@
+ import { receiver } from './world-hosting/receiver'
+
+ const child = fileURLToPath(new URL('./world-hosting/durable-process.ts', import.meta.url))
++function openWal(file: string) {
++  const db = new DatabaseSync(file)
++  assert.equal(db.prepare('PRAGMA journal_mode=WAL').get()?.journal_mode, 'wal')
++  db.exec('PRAGMA synchronous=FULL')
++  assert.equal(db.prepare('PRAGMA synchronous').get()?.synchronous, 2)
++  return db
++}
+ function database(t: test.TestContext) {
+   const dir = mkdtempSync(join(tmpdir(), 'everlight-hosting-'))
+   const file = join(dir, 'room.sqlite')
+   t.after(() => rmSync(dir, { force: true, recursive: true }))
++  openWal(file).close()
+   return file
+ }
+ for (const cut of ['before-admit', 'after-admit', 'before-final', 'after-final', 'after-payment']) {
+@@ -27,7 +35,7 @@
+       encoding: 'utf8',
+     })
+     assert.equal(run.signal, 'SIGKILL', run.stderr)
+-    const db = new DatabaseSync(file)
++    const db = openWal(file)
+     t.after(() => db.close())
+     const store = take(sqliteStore(db))
+     const q = JSON.parse(readFileSync(file + '.request', 'utf8'))
+@@ -74,7 +82,7 @@
+   { timeout: 45000 },
+   async (t) => {
+     const file = database(t)
+-    const db = new DatabaseSync(file)
++    const db = openWal(file)
+     t.after(() => db.close())
+     const store = take(sqliteStore(db))
+     const p = durablePlan()
+@@ -123,7 +131,7 @@
+ )
+
+ test('H3-B · a partial same-revision payment remains idempotent through SQLite takeover', async (t) => {
+-  const db = new DatabaseSync(database(t))
++  const db = openWal(database(t))
+   t.after(() => db.close())
+   const store = take(sqliteStore(db)),
+     pay = receiver(db),
+--- a/tests/world-hosting/durable-process.ts
++++ b/tests/world-hosting/durable-process.ts
+@@ -1,3 +1,4 @@
++import assert from 'node:assert/strict'
+ import { DatabaseSync } from 'node:sqlite'
+ import { writeFileSync } from 'node:fs'
+ import { once } from 'node:events'
+@@ -10,6 +11,9 @@
+ const [file, cut] = process.argv.slice(2)
+ const db = new DatabaseSync(file)
+ db.exec('PRAGMA busy_timeout=5000')
++assert.equal(db.prepare('PRAGMA journal_mode').get()?.journal_mode, 'wal')
++db.exec('PRAGMA synchronous=FULL')
++assert.equal(db.prepare('PRAGMA synchronous').get()?.synchronous, 2)
+ const store = take(sqliteStore(db))
+ const plan = durablePlan()
+ function crash(at: string) {

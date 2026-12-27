@@ -4,6 +4,7 @@
  */
 export * from './ability.js'
 export * from './combat.js'
+export { simultaneousStrikes } from './simultaneous.js'
 export * from './abilities/index.js'
 export * from './abilities/profiles/index.js'
 export * as spells from './spells/index.js'

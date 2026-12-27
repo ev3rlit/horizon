@@ -9,11 +9,20 @@ import { networkSchema } from './schema.js'
 import { bindActions } from './actions.js'
 import type { RoomPlan } from './room-state.js'
 export function linkNetwork(document: unknown, options?: CompileOptions): RoomPlan {
-  checkGameTree(document)
-  const ir = freeze(networkSchema.parse(document))
+  const ir = readNetwork(document)
   const compiled = compileGameResult(ir.game, options)
   if (!compiled.ok) throw new EngineFault({ ...compiled.error, path: ['game', ...compiled.error.path] })
-  const game = compiled.value
+  return bindNetwork(compiled.value, ir)
+}
+
+export function readNetwork(document: unknown): RoomPlan['ir'] {
+  checkGameTree(document)
+  return freeze(networkSchema.parse(document))
+}
+
+// Internal callers may reuse a linked world plan after checking that
+// the normalized game declaration and compile options match the policy.
+export function bindNetwork(game: RoomPlan['game'], ir: RoomPlan['ir']): RoomPlan {
   const fields = bindFields(game, ir)
   const actions = bindActions(game, ir)
   ir.fields.forEach(({ signal, authority }, i) => {

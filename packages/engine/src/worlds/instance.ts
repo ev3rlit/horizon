@@ -16,7 +16,8 @@ import {
 } from './snapshot.js'
 import { Requests, type Journal } from './replay.js'
 import { Profile } from './profile.js'
-import { WorldClock } from './clock.js'
+import { atRate, WorldClock } from './clock.js'
+import { lastSimulationTick } from '../chrono/ticks.js'
 import type { LinkedProject, LinkedWorld } from './definition.js'
 
 import type { Router } from './routes.js'
@@ -39,15 +40,29 @@ export function reject(code: string, handle?: WorldHandle, operation?: string): 
   )
 }
 
+// Only the binding that admitted a hosted command can interpret it.
+// Scheduled entries retain their assigned step until the batch is due.
+type InboxItem = WorldInput | { command: unknown; step: number; scene?: never }
+
 export class Instance {
   readonly requests?: Requests
   recording?: Journal
+  capture?: { commit(): void; invalidate(): void }
   readonly profile: Profile
   readonly placements: Placements
   readonly outputs = receivers<[WorldOutput]>()
   readonly clock: WorldClock
   readonly simulation: Simulation
-  readonly inbox: WorldInput[] = []
+  readonly inbox: InboxItem[] = []
+  inputs?: {
+    consume?(command: unknown, simulation: Simulation): void
+    batch?(commands: readonly unknown[], simulation: Simulation, step: number): void
+    commit(point: { steps: number; positionUs: number }, outputs: readonly WorldOutput[]): void
+    fail(): void
+    close(): void
+  }
+  private deferred?: WorldOutput[]
+  private arrival = 0
   status: WorldStatus = 'ready'
   constructor(
     public def: LinkedWorld,
@@ -73,24 +88,15 @@ export class Instance {
           return
         }
       }
-      if (!scene) router.publish(handle, output)
-      try {
-        this.outputs.deliver(
-          Object.freeze({
-            world: handle,
-            ...(scene && { scene }),
-            output: value,
-          }),
-        )
-      } catch (error) {
-        this.report(
-          issue('world.observer', {
-            phase: 'effect',
-            context: { ...handle, ...(scene && { placement: scene.id }), committed: true },
-            cause: asIssue(error, 'effect'),
-          }),
-        )
+      const message = Object.freeze({ world: handle, ...(scene && { scene }), output: value })
+      // A bound step has no routes. Hold every output, including
+      // timers and placed scenes, before any receiver can see it.
+      if (this.deferred) {
+        this.deferred.push(message)
+        return
       }
+      if (!scene) router.publish(handle, output)
+      this.deliver(message)
     }
     this.simulation = saved
       ? atSaveField(['simulation'], () => def.plan.restore(saved.simulation, { onEmit }))
@@ -123,13 +129,34 @@ export class Instance {
       throw error
     }
   }
+  private deliver(message: WorldOutput) {
+    try {
+      this.outputs.deliver(message)
+    } catch (error) {
+      this.observerFailure(error, message.scene)
+    }
+  }
+  observerFailure(error: unknown, scene?: Placement) {
+    this.report(
+      issue('world.observer', {
+        phase: 'effect',
+        context: { ...this.handle, ...(scene && { placement: scene.id }), committed: true },
+        cause: asIssue(error, 'effect'),
+      }),
+    )
+  }
   live(operation: string) {
     if (this.requests) reject('isolated', this.handle, operation)
+    // A new placement can emit immediately and unloading removes pending
+    // inputs. Keep the bound step's publishers and FIFO positions stable.
+    if (this.inputs && (operation === 'connect' || operation === 'place' || operation === 'unload'))
+      reject('unsupported', this.handle, operation)
     return this
   }
   transition(status: WorldStatus) {
     this.status = status
     this.profile.record(this.simulation.tick, 'lifecycle', status)
+    if (status === 'stopped') this.capture?.invalidate()
   }
   require(operation: string, ...allowed: WorldStatus[]) {
     if (!allowed.includes(this.status)) reject('transition', this.handle, operation)
@@ -144,13 +171,40 @@ export class Instance {
     if (!plan.accepts(event, target?.id)) unknownEvent(plan, event, target?.id)
     const data = captureValue(plan.fieldsFor(event), value, event, target?.id)
     if (!restoring) this.profile.record(this.simulation.tick, 'input', event, scene?.id)
-    this.inbox.push({
+    const input: WorldInput = {
       event,
       ...(scene && { scene: scene.id }),
       value: data,
       ...(target && { target: { id: target.id, generation: target.generation } }),
-    })
-    this.recording?.post(this.clock.steps, this.inbox[this.inbox.length - 1])
+    }
+    this.inbox.push(input)
+    this.recording?.post(this.clock.steps, input)
+  }
+  enqueue(command: unknown, step = this.clock.steps + 1) {
+    this.require('post', 'running', 'paused')
+    if (!this.inputs || this.recording) reject('unsupported', this.handle, 'post')
+    if (!this.inputs.batch && step !== this.clock.steps + 1) reject('unsupported', this.handle, 'post')
+    if (
+      !Number.isSafeInteger(step) ||
+      step <= this.clock.steps ||
+      atRate(step, this.clock.policy.hz, this.clock.epoch) > lastSimulationTick
+    )
+      reject('time', this.handle, 'post')
+    if (this.inbox.length >= this.def.spec.capacity) reject('capacity', this.handle, 'post')
+    this.profile.record(this.simulation.tick, 'input', 'command')
+    const slot = this.inbox.push({ command, step })
+    return { step, order: this.inputs.batch ? ++this.arrival : slot }
+  }
+  unbindInputs() {
+    if (!this.inputs) return
+    this.inputs.close()
+    this.inputs = undefined
+    this.arrival = 0
+    // A policy change may leave the host's original world running. Never
+    // let old command slots execute under a replacement binding.
+    let kept = 0
+    for (const input of this.inbox) if ('event' in input) this.inbox[kept++] = input
+    this.inbox.length = kept
   }
   cancelScene(name: string) {
     for (let i = this.inbox.length - 1; i >= 0; i--)
@@ -161,6 +215,8 @@ export class Instance {
       callback()
     } catch (error) {
       this.transition('failed')
+      this.deferred = undefined
+      this.inputs?.fail()
       const reason = asIssue(error)
       this.profile.record(this.simulation.tick, 'error', reason.code)
       throw new EngineFault({
@@ -172,13 +228,27 @@ export class Instance {
   }
   tick(manual: boolean) {
     const start = performance.now()
+    const inputs = this.inputs
+    if (manual && inputs?.batch && this.clock.policy.source !== 'manual')
+      reject('unsupported', this.handle, 'step')
+    if (inputs) this.deferred = []
     this.execute('step', () => {
       // The router publishes new mail only after this dispatch boundary.
       // Consume once, keeping any unprocessed suffix after an execution fault.
-      let consumed = 0
+      const step = this.clock.steps + 1
+      const batch: unknown[] | undefined = inputs?.batch ? [] : undefined
+      let consumed = 0,
+        kept = 0
       try {
         for (const input of this.inbox) {
           consumed++
+          if (!('event' in input)) {
+            if (input.step > step) this.inbox[kept++] = input
+            else if (batch) batch.push(input.command)
+            else if (inputs?.consume) inputs.consume(input.command, this.simulation)
+            else reject('stale', this.handle, 'step')
+            continue
+          }
           const place = input.scene ? this.placements.find(input.scene) : undefined
           const simulation = place?.simulation ?? this.simulation
           const sent = simulation.trySend(input.event, input.value, input.target)
@@ -196,13 +266,29 @@ export class Instance {
           )
         }
       } finally {
-        if (consumed) this.inbox.splice(0, consumed)
+        if (consumed > kept) this.inbox.splice(kept, consumed - kept)
       }
+      // Scheduled commands resolve after ordinary events, even for an empty
+      // batch (held values, neutral inputs, and a cut per successful step).
+      if (batch && inputs?.batch) inputs.batch(batch, this.simulation, step)
       this.simulation.advanceToTick(this.clock.target(manual))
       this.placements.advance(this.simulation.tick)
       this.clock.commit(manual)
+      if (inputs && this.deferred)
+        inputs.commit(
+          { steps: this.clock.steps, positionUs: this.clock.position },
+          Object.freeze(this.deferred),
+        )
       this.profile.ticks.record(start)
     })
+    this.capture?.commit()
+    // Observer errors are diagnostics after commit. The runtime stays busy
+    // through delivery, including between two steps in the same call.
+    if (this.deferred) {
+      const messages = this.deferred
+      this.deferred = undefined
+      for (const message of messages) this.deliver(message)
+    }
   }
   snapshot(): WorldSnapshot {
     if (this.status === 'failed') reject('transition', this.handle, 'snapshot')
@@ -224,11 +310,15 @@ export class Instance {
       simulation: this.simulation.snapshot(),
       scenes: this.placements.state(),
       clock: this.clock.save(),
-      inbox: this.inbox.map((input) => ({ ...input })),
+      inbox: this.inbox.map((input) => {
+        if (!('event' in input)) reject('unsupported', this.handle, 'snapshot')
+        return { ...input }
+      }),
       status: this.status,
     })
   }
   dispose() {
+    this.capture?.invalidate()
     this.recording = undefined
     this.context.dispose()
     this.inbox.length = 0

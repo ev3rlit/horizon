@@ -211,3 +211,78 @@ OUT="$(mktemp -d /private/tmp/everlight-hosting-XXXXXX)" CHROMIUM_PATH="/Applica
 **WebSocket과 로컬 WebRTC 데이터 채널 모두 통과했다.** 두 경로에서 최초 상태를 세 조각으로 받았고 `ship`에 서버 전용 인자 `unitCost`를 넣으면 클라이언트가 `network.argument`로 거절했다. 구매를 확인한 뒤 잔액 12와 보유 수량 2가 일치했다. 예측한 위치 8은 서버 값 5로 정정됐고 종료 후 처리 중인 요청은 0건이었다.
 
 **검증 한계.** 이 기록은 현재 따로 동작하는 구성 요소의 결과다. [제안서의 통합 인수 시험](proposal.ko.md#acceptance), 실제 계정 인증과 공개망, gRPC 학습, 워커 간 라이브 이전, 처리량과 운영 비용은 이번 검증 범위에서 제외했다.
+
+<a id="recovery-probe"></a>
+
+## 저장형 방을 구현하기 전의 대조 · 2026-12-27
+
+[H3 복원 설계](architecture.ko.md#h3)에서 미래 예약을 어디에 둘지 확인했다. 기준은 `da7c6369`의 제품 코드와 이 워크트리의 기존 Execution 소스다. 위 ①~⑤를 재실행해 모두 통과했다. 아래 시험은 Node.js 24.18.0에서 시드 71과 120 Hz를 쓴다.
+
+상점과 결투의 게임 선언을 사용하고 13번째 스텝에 **동작이 없는 명령 한 건**을 예약한다. 여섯 경우 모두 예약 직후와 12번째 완료 뒤에 `world.unsupported`다. 13번째를 닫고 원래 소유자를 종료하면 JSON으로 왕복한 저장본을 새 런타임에서 읽어 다시 연결할 수 있다. 진행한 자동 시계 4개에서 기존 신규 등록은 `hosting.unsupported`, 예측 분기 6개에서 읽기 연결은 `world.isolated`다. 실제 구매와 유지 행동의 영속 복원은 [H3-D](development.ko.md#h3)에서 검증한다.
+
+```sh
+node --import tsx --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import { duel } from './tests/world-hosting/duel.ts'
+import { counter } from './tests/network-counter.ts'
+import { compileWorlds } from './packages/engine/src/worlds/index.ts'
+import { bindWorldInputs, captureWorld } from './packages/engine/src/worlds/capture.ts'
+import { createTime } from './packages/engine/src/hosting/time.ts'
+
+for (const [id, game] of [['Shop', counter().game], ['Duel', duel().game]]) {
+  for (const source of ['manual', 'virtual', 'realtime']) {
+    const plan = compileWorlds({ version: 1, definitions: [{ id, game, clock: { source, hz: 120 } }] })
+    const hooks = { source, batch() {}, commit() {}, fail() {} }
+    const owner = plan.create()
+    let save
+    try {
+      const h = owner.instantiate(id, 'A', 71)
+      owner.start(h)
+      captureWorld(owner, h, [], () => {})
+      const binding = bindWorldInputs(owner, h, hooks)
+      binding.enqueue(1, 13)
+      assert.throws(() => owner.snapshot(h), /world.unsupported/)
+      if (source === 'manual') owner.step(h, 12)
+      else owner.advance(0.1, source)
+      assert.equal(owner.inspect(h).steps, 12)
+      assert.throws(() => owner.snapshot(h), /world.unsupported/)
+      if (source === 'manual') owner.step(h)
+      else owner.advance(0.008333, source)
+      save = owner.snapshot(h)
+      assert.deepEqual([save.clock.steps, save.simulation.tick, save.clock.elapsed], [13, 108333, 108333])
+    } finally { owner.close() }
+
+    const restored = plan.create()
+    try {
+      const h = restored.restore(JSON.parse(JSON.stringify(save)), 'A')
+      assert.deepEqual(restored.snapshot(h), save)
+      captureWorld(restored, h, [], () => {})
+      bindWorldInputs(restored, h, hooks)
+      if (source !== 'manual')
+        assert.throws(() => createTime(restored, [h], source, () => 0), /hosting.unsupported/)
+      const fork = restored.fork(save, 'B')
+      assert.throws(() => captureWorld(restored, fork, [], () => {}), /world.isolated/)
+      console.log(id, source, save.clock.steps, save.simulation.tick, save.clock.elapsed)
+    } finally { restored.close() }
+  }
+}
+JS
+```
+
+출력 열은 게임·시계·완료 스텝·게임 시각(µs)·공급 시각(µs)이다.
+
+```text
+Shop manual 13 108333 108333
+Shop virtual 13 108333 108333
+Shop realtime 13 108333 108333
+Duel manual 13 108333 108333
+Duel virtual 13 108333 108333
+Duel realtime 13 108333 108333
+```
+
+다음 두 명령은 각각 44개와 7개를 통과했다. 종료 코드 0, 건너뜀 0개다. 두 번째 명령에는 루프백 수신이 필요하다. v1 SQLite 재시작, 평가 워커와 H2의 시험은 이번 [통합 구현](prompt.ko.md#03-ultra-통합-구현)의 대조군이다.
+
+```sh
+node --import tsx --test tests/composition-network-room.test.ts tests/multi-world-{snapshot,fork,execution,execution-scheduler}.test.ts tests/world-hosting-{shop-acceptance,ingress-order,replay-boundary,execution-acceptance,manual-reference}.test.ts
+node --import tsx --test tests/network-room-http.test.ts tests/multi-world-workers.test.ts tests/world-hosting-combat-acceptance.test.ts
+```

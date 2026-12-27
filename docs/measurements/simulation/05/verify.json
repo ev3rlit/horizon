@@ -1,0 +1,213 @@
+{
+  "tail": {
+    "before": "f0bc16c5def1cc5c8938535be66322103cf66a78900689ed3955709439d7a1df",
+    "after": "300fdf630045242482444d30bc87a65ef99215e73371440c9abda3bd28779258",
+    "history": "f0bc16c5def1cc5c8938535be66322103cf66a78900689ed3955709439d7a1df",
+    "device": "recorded-input",
+    "seeds": [
+      2147483719,
+      2147483720,
+      2147483721,
+      2147483722,
+      2147483723,
+      2147483724
+    ],
+    "batch": 64,
+    "stepCalls": 20,
+    "resetCalls": 2,
+    "queryCalls": 0,
+    "transitions": 720,
+    "matches": 72,
+    "substitutions": 0,
+    "scores": {
+      "before/rule": {
+        "limit": 12,
+        "valid": 0,
+        "winRate": null
+      },
+      "before/history": {
+        "limit": 12,
+        "valid": 0,
+        "winRate": null
+      },
+      "after/rule": {
+        "limit": 12,
+        "valid": 0,
+        "winRate": null
+      },
+      "after/history": {
+        "limit": 12,
+        "valid": 0,
+        "winRate": null
+      },
+      "after/device": {
+        "limit": 12,
+        "valid": 0,
+        "winRate": null
+      },
+      "rule/device": {
+        "limit": 12,
+        "valid": 0,
+        "winRate": null
+      }
+    },
+    "limit": 120,
+    "framesSha256": "a56e5381bd256a40d279deb9f8b2e40f6051f1acaedb1b50df911df3ed37d171"
+  },
+  "solo": {
+    "before": "f0bc16c5def1cc5c8938535be66322103cf66a78900689ed3955709439d7a1df",
+    "after": "300fdf630045242482444d30bc87a65ef99215e73371440c9abda3bd28779258",
+    "history": "f0bc16c5def1cc5c8938535be66322103cf66a78900689ed3955709439d7a1df",
+    "device": "recorded-input",
+    "seeds": [
+      2147483719,
+      2147483720
+    ],
+    "batch": 1,
+    "stepCalls": 1993,
+    "resetCalls": 24,
+    "queryCalls": 0,
+    "transitions": 1993,
+    "matches": 24,
+    "substitutions": 0,
+    "scores": {
+      "before/rule": {
+        "defeat": 4,
+        "valid": 4,
+        "winRate": 0
+      },
+      "before/history": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "after/rule": {
+        "defeat": 2,
+        "draw": 2,
+        "valid": 4,
+        "winRate": 0
+      },
+      "after/history": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "after/device": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "rule/device": {
+        "victory": 4,
+        "valid": 4,
+        "winRate": 1
+      }
+    },
+    "limit": 1200,
+    "framesSha256": "05b3a9cac801f017700ac1daea3f0e34c8a75b47584809e1ae47067ed297163e"
+  },
+  "recovered": {
+    "before": "f0bc16c5def1cc5c8938535be66322103cf66a78900689ed3955709439d7a1df",
+    "after": "300fdf630045242482444d30bc87a65ef99215e73371440c9abda3bd28779258",
+    "history": "f0bc16c5def1cc5c8938535be66322103cf66a78900689ed3955709439d7a1df",
+    "device": "recorded-input",
+    "seeds": [
+      2147483719,
+      2147483720
+    ],
+    "batch": 24,
+    "stepCalls": 100,
+    "resetCalls": 1,
+    "queryCalls": 1,
+    "transitions": 1993,
+    "matches": 24,
+    "substitutions": 0,
+    "scores": {
+      "before/rule": {
+        "defeat": 4,
+        "valid": 4,
+        "winRate": 0
+      },
+      "before/history": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "after/rule": {
+        "defeat": 2,
+        "draw": 2,
+        "valid": 4,
+        "winRate": 0
+      },
+      "after/history": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "after/device": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "rule/device": {
+        "victory": 4,
+        "valid": 4,
+        "winRate": 1
+      }
+    },
+    "limit": 1200,
+    "framesSha256": "05b3a9cac801f017700ac1daea3f0e34c8a75b47584809e1ae47067ed297163e"
+  },
+  "batch": {
+    "before": "f0bc16c5def1cc5c8938535be66322103cf66a78900689ed3955709439d7a1df",
+    "after": "300fdf630045242482444d30bc87a65ef99215e73371440c9abda3bd28779258",
+    "history": "f0bc16c5def1cc5c8938535be66322103cf66a78900689ed3955709439d7a1df",
+    "device": "recorded-input",
+    "seeds": [
+      2147483719,
+      2147483720
+    ],
+    "batch": 24,
+    "stepCalls": 100,
+    "resetCalls": 1,
+    "queryCalls": 0,
+    "transitions": 1993,
+    "matches": 24,
+    "substitutions": 0,
+    "scores": {
+      "before/rule": {
+        "defeat": 4,
+        "valid": 4,
+        "winRate": 0
+      },
+      "before/history": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "after/rule": {
+        "defeat": 2,
+        "draw": 2,
+        "valid": 4,
+        "winRate": 0
+      },
+      "after/history": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "after/device": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "rule/device": {
+        "victory": 4,
+        "valid": 4,
+        "winRate": 1
+      }
+    },
+    "limit": 1200,
+    "framesSha256": "05b3a9cac801f017700ac1daea3f0e34c8a75b47584809e1ae47067ed297163e"
+  }
+}

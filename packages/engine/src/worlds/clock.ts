@@ -1,4 +1,4 @@
-import { lastSimulationTick, ticks } from '../chrono/ticks.js'
+import { lastSimulationTick } from '../chrono/ticks.js'
 import { EngineFault, issue } from '../result.js'
 import type { ClockPolicy } from './definition.js'
 
@@ -11,11 +11,22 @@ type Epoch = Readonly<{ step: number; tick: number }>
 export function atRate(step: number, hz: number, epoch?: Epoch) {
   return epoch ? epoch.tick + deadline(step - epoch.step, hz) : deadline(step, hz)
 }
+
+// Convert simulation seconds to us, or wall-clock ms to ns. An integer
+// interval can multiply back just below its original value (e.g. 249 us).
+// Only remove conversion error on an exact round trip, preserving fractions.
+export function millionths(value: number) {
+  const scaled = value * 1e6
+  const whole = Math.round(scaled)
+  return value === whole / 1e6 ? whole : scaled
+}
+
 export function interval(seconds: number) {
-  const dt = Number.isFinite(seconds) ? ticks(seconds) : NaN
+  const raw = Number.isFinite(seconds) ? millionths(seconds) : NaN
+  const dt = Math.round(raw)
   if (!Number.isSafeInteger(dt) || seconds < 0 || dt > lastSimulationTick)
     throw new EngineFault(issue('world.time', { kind: 'rejection', path: ['seconds'] }))
-  return seconds * 1e6
+  return raw
 }
 
 /** Elapsed is the funded simulation time in integer microseconds. Position

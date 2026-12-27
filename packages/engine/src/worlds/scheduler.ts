@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { asIssue, EngineFault, issue, type EngineIssue } from '../result.js'
-import { interval, type WorldClock } from './clock.js'
+import { interval, millionths, type WorldClock } from './clock.js'
 import type { LinkedWorld } from './definition.js'
 
 export const budgetSchema = z.strictObject({
@@ -8,10 +8,13 @@ export const budgetSchema = z.strictObject({
   budgetMs: z.number().positive().optional(),
 })
 export type FrameBudget = z.input<typeof budgetSchema>
-// Only the opt-in execution scheduler rotates ties. A replay substitutes the
-// observed integer cutoffs for elapsed wall time, never the observed order.
+
+// A private hosting group has a single time source. Each priority remembers
+// the last room served, just like an Execution scheduler for that source.
+export const groupCursors = new WeakMap<object, Map<number, string>>()
+
+// A replay substitutes integer cutoffs for wall time, never the observed order.
 export type Rotation = {
-  cursor: Map<number, string>
   eligible: string[]
   attempts: string[]
   replay?: ReadonlyMap<string, number>
@@ -39,12 +42,16 @@ export function schedule(
   source: 'virtual' | 'realtime',
   limits: FrameBudget,
   now: () => number,
+  cursor?: Map<number, string>,
   rotation?: Rotation,
 ) {
   if (source !== 'virtual' && source !== 'realtime') throw new EngineFault(issue('world.source'))
   const delta = interval(seconds)
   const { maxSteps = Number.MAX_SAFE_INTEGER, budgetMs } = budgetSchema.parse(limits)
-  const end = rotation?.replay || budgetMs === undefined ? Infinity : now() + budgetMs
+  // Use elapsed nanoseconds so 16.666 ms + 8.333 ms stops exactly at 24.999 ms.
+  // A replay follows recorded attempt counts without consulting the wall clock.
+  const frameNs = rotation?.replay || budgetMs === undefined ? undefined : millionths(budgetMs)
+  const startNs = frameNs === undefined ? 0 : millionths(now())
   const failures: EngineIssue[] = []
   const jobs = []
   for (const world of worlds) {
@@ -52,7 +59,7 @@ export function schedule(
     const policy = def.spec.execution
     if (clock.policy.source !== source) continue
     if (world.status !== 'running' || (!clock.visible && policy.visibility === 'visible')) {
-      if (rotation) clock.deferred = 0
+      if (cursor) clock.deferred = 0
       continue
     }
     try {
@@ -75,21 +82,22 @@ export function schedule(
       continue
     }
     if (!clock.due) {
-      if (rotation) clock.deferred = 0
+      if (cursor) clock.deferred = 0
       continue
     }
     const limit = clock.visible
       ? policy.maxSteps
       : Math.min(policy.maxSteps, policy.backgroundSteps ?? Infinity)
-    const budget = rotation?.replay ? undefined : policy.budgetMs
+    const localNs =
+      rotation?.replay || policy.budgetMs === undefined ? undefined : millionths(policy.budgetMs)
     const attempts = rotation?.replay?.get(world.handle.id) ?? limit
-    jobs.push({ world, policy, limit, attempts, budget, count: 0, spent: 0 })
+    jobs.push({ world, policy, limit, attempts, localNs, count: 0, spentNs: 0 })
   }
   jobs.sort(
     (a, b) =>
       b.world.clock.deferred - a.world.clock.deferred ||
       b.policy.priority - a.policy.priority ||
-      compareIds(a.world.handle.id, b.world.handle.id, rotation?.cursor.get(a.policy.priority)),
+      compareIds(a.world.handle.id, b.world.handle.id, cursor?.get(a.policy.priority)),
   )
   if (rotation) for (const job of jobs) if (job.limit) rotation.eligible.push(job.world.handle.id)
   let remaining = maxSteps
@@ -97,20 +105,20 @@ export function schedule(
   rounds: while (active && remaining > 0) {
     active = false
     for (const job of jobs) {
-      const { world, policy, limit, attempts, budget } = job
+      const { world, policy, limit, attempts, localNs } = job
       if (
         !world.clock.due ||
         job.count >= limit ||
         world.status !== 'running' ||
         job.count >= attempts ||
-        (budget !== undefined && job.spent >= budget)
+        (localNs !== undefined && job.spentNs >= localNs)
       )
         continue
-      if (!remaining || (end !== Infinity && now() >= end)) break rounds
-      const start = budget === undefined ? 0 : now()
+      if (!remaining || (frameNs !== undefined && millionths(now()) - startNs >= frameNs)) break rounds
+      const start = localNs === undefined ? 0 : millionths(now())
       remaining--
       job.count++
-      rotation?.cursor.set(policy.priority, world.handle.id)
+      cursor?.set(policy.priority, world.handle.id)
       rotation?.attempts.push(world.handle.id)
       try {
         world.tick(false)
@@ -132,11 +140,11 @@ export function schedule(
             : problem,
         )
       }
-      if (budget !== undefined) job.spent += now() - start
+      if (localNs !== undefined) job.spentNs += millionths(now()) - start
       active ||= world.clock.due && job.count < limit
     }
   }
-  for (const { world, policy, count, limit, spent, budget } of jobs) {
+  for (const { world, policy, count, limit, spentNs, localNs } of jobs) {
     // A caller can drop missed time without forfeiting the next opportunity
     // to run. Only jobs eligible for this round earn scheduling priority.
     world.clock.deferred =
@@ -148,7 +156,7 @@ export function schedule(
           ? 'background'
           : count === limit
             ? 'local'
-            : (budget !== undefined && spent >= budget) ||
+            : (localNs !== undefined && spentNs >= localNs) ||
                 (remaining > 0 &&
                   (budgetMs !== undefined || (rotation.replay && policy.budgetMs !== undefined)))
               ? 'time'

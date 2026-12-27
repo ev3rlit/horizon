@@ -6,6 +6,10 @@
 
 세 데모 모두 Node.js 24와 저장소 의존성이 필요하다. 처음 체크아웃했으면 루트에서 `npm ci`를 실행한다.
 
+## 멀티 월드 강화학습
+
+[아레나 실행과 검증](simulation-03.ko.md)에서 같은 시드의 경기를 직접 실행하고 워커와 Python에서 재현할 수 있다. `npm run sample:simulation -- --out study.json`으로 규칙 변경 전후를 비교하고 [CLI와 로컬 에디터](../../../examples/training/inspect.mjs)로 첫 차이를 확인한다.
+
 ## 멀티월드 실험실 실행하기
 
 **3D 중세 판타지 마을에서 자율적으로 일하는 주민 8명을 관찰한다.** 아래 명령을 실행한 뒤 WebGL 2 브라우저에서 터미널의 `/lab.html` 주소를 연다.

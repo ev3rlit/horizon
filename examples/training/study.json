@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "game": "arena-v1",
+  "seeds": [71, 72],
+  "controllers": ["rule-v1", "pursuit-v1"],
+  "swap": true,
+  "decisions": 60,
+  "maxMatches": 16,
+  "obstacles": 2,
+  "rules": { "damage": 12, "cooldownTicks": 60, "speed": 3 },
+  "candidates": [
+    { "field": "damage", "value": 13.2 },
+    { "field": "cooldownTicks", "value": 48 },
+    { "field": "speed", "value": 3.45 }
+  ],
+  "victoryWeight": 2,
+  "maxFailures": 0
+}

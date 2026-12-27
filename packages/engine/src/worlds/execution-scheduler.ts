@@ -185,7 +185,6 @@ function open(
                 cutoffs.set(id, cutoffs.get(id)! + 1)
               }
             const rotation: Rotation = {
-              cursor: cursor[source],
               eligible: [],
               attempts: [],
               stops: new Map(),
@@ -198,7 +197,15 @@ function open(
               return clock.elapsed
             })
             notices = []
-            const failures = schedule(jobs.values(), seconds, source, limits, now, rotation)
+            const failures = schedule(
+              jobs.values(),
+              seconds,
+              source,
+              limits,
+              now,
+              cursor[source],
+              rotation,
+            )
             calls++
             attempts += rotation.attempts.length
             const funding = matching.map(({ clock, handle }, i) => {

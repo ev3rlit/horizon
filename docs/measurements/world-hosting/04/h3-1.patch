@@ -1,0 +1,52 @@
+--- a/packages/engine/src/hosting/claim.ts
++++ b/packages/engine/src/hosting/claim.ts
+@@ -4,6 +4,18 @@
+ import { entrySchema, type SaveStore } from '../persistence/store.js'
+ import { asIssue, err, ok, type Result } from '../result.js'
+ import { deny, take } from './execution-port.js'
++
++const savedEntry = entrySchema.nullable()
++const envelope = z.strictObject({
++  kind: z.string(),
++  version: z.literal(1),
++  slot: z.string(),
++  roomId: z.string(),
++  contract: z.unknown(),
++  revision: z.int().positive(),
++  ownerTerm: z.int().positive(),
++  state: z.unknown(),
++})
+
+ export type StoreOptions = {
+   store: SaveStore
+@@ -30,25 +42,18 @@
+   )
+     deny('invalid')
+   const key = 'hosting/rooms/' + slot
+-  const schema = z.strictObject({
+-    kind: z.literal(kind),
+-    version: z.literal(1),
+-    slot: z.literal(slot),
+-    roomId: z.literal(roomId),
+-    contract: z.unknown(),
+-    revision: z.int().positive(),
+-    ownerTerm: z.int().positive(),
+-    state: z.unknown(),
+-  })
+-  const read = async () => entrySchema.nullable().parse(take(await store.read(key)))
++  const read = async () => savedEntry.parse(take(await store.read(key)))
+   const previous = mode === 'resume' ? await read() : null
+   if (mode === 'resume' && !previous) deny('missing')
+   let revision = previous?.revision ?? 0
+   let prior
+   if (previous) {
+-    const parsed = schema.safeParse(JSON.parse(previous.text))
++    const parsed = envelope.safeParse(JSON.parse(previous.text))
+     if (
+       !parsed.success ||
++      parsed.data.kind !== kind ||
++      parsed.data.slot !== slot ||
++      parsed.data.roomId !== roomId ||
+       parsed.data.revision !== revision ||
+       parsed.data.ownerTerm > revision ||
+       JSON.stringify(parsed.data.contract) !== JSON.stringify(contract)

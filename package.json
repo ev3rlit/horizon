@@ -90,6 +90,14 @@
     "test:trials:browser": "npm run build:core && node tests/trials-browser.mjs",
     "test:testing": "node --import tsx --test tests/testing-*.test.ts",
     "test:streaming": "npm run build:core && node --import tsx --test tests/composition-streaming*.test.ts && node --expose-gc tests/subscription-lifetime.mjs && node --expose-gc tests/streaming-lifetime.mjs",
+    "test:simulation": "node --import tsx --test tests/simulation/*.test.ts tests/simulation/*.test.mjs",
+    "test:simulation:grpc": "node --import tsx examples/training/verify.mjs",
+    "sample:simulation": "node --import tsx examples/training/experiment.mjs",
+    "bench:simulation": "node --import tsx examples/training/benchmark.mjs",
+    "test:hosting": "node --import tsx --test tests/world-hosting*.test.ts",
+    "test:hosting:lifetime": "node --expose-gc --import tsx tests/world-hosting/lifetime.mjs",
+    "test:hosting:consumer": "npm run package:core && node --import tsx tests/world-hosting/installed.mjs",
+    "bench:hosting": "tsc -p tsconfig.core.json && node --import tsx tests/world-hosting/bench.mjs",
     "test:network": "node --import tsx --test tests/composition-network*.test.ts tests/network-*.test.ts",
     "test:tasks": "node --import tsx --test tests/composition-tasks.test.ts tests/runtime-http.test.ts",
     "test:buffer": "npm run build:core && node --import tsx --test tests/composition-buffer.test.ts tests/composition-fields.test.ts && node tests/event-buffer-mix.mjs && node --expose-gc tests/event-buffer-lifetime.mjs",
@@ -277,6 +285,26 @@
     "./intent": {
       "types": "./dist/core/intent/index.d.ts",
       "import": "./dist/core/intent/index.js"
+    },
+    "./simulation": {
+      "types": "./dist/core/simulation/index.d.ts",
+      "import": "./dist/core/simulation/index.js"
+    },
+    "./simulation/pool": {
+      "types": "./dist/core/simulation/pool.d.ts",
+      "import": "./dist/core/simulation/pool.js"
+    },
+    "./hosting": {
+      "types": "./dist/core/hosting/index.d.ts",
+      "import": "./dist/core/hosting/index.js"
+    },
+    "./hosting/server": {
+      "types": "./dist/core/hosting/server.d.ts",
+      "import": "./dist/core/hosting/server.js"
+    },
+    "./hosting/workers": {
+      "types": "./dist/core/hosting/workers.d.ts",
+      "import": "./dist/core/hosting/workers.js"
     },
     "./network": {
       "types": "./dist/core/network/index.d.ts",

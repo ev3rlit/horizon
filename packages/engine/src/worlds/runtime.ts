@@ -3,9 +3,10 @@ import { id } from '../identifier.js'
 import { asIssue, EngineFault, type EngineIssue } from '../result.js'
 import type { ContextRuntime, ContextScope, ContextChange } from '../context/index.js'
 import { openContext, inspectContext } from './contexts.js'
+import { registerCapture, releaseScope } from './capture.js'
 import { readWorldSnapshot, validateRestore, type WorldSnapshot } from './snapshot.js'
 import { Journal, play, type ReplayResult, type WorldRecording } from './replay.js'
-import { schedule, type FrameBudget } from './scheduler.js'
+import { groupCursors, schedule, type FrameBudget } from './scheduler.js'
 import type { ClockPolicy, LinkedProject, LinkedWorld } from './definition.js'
 import { sameData } from '../declarations.js'
 import { Router, type Connection } from './routes.js'
@@ -36,6 +37,10 @@ export class WorldRuntime<T = unknown> {
     this.#root = this.#contexts.open({ id: 'runtime', kind: 'runtime' })
     this.#now = host.now ?? (() => performance.now())
     this.#views = new Views(host, (problem) => this.#report(problem))
+    registerCapture(this, (handle) => {
+      this.#idle()
+      return this.#get(handle)
+    })
   }
   #idle() {
     if (this.#closed) reject('closed')
@@ -167,6 +172,7 @@ export class WorldRuntime<T = unknown> {
   }
   #install(next: Instance, old?: Instance) {
     this.#instances.set(next.handle.id, next)
+    releaseScope(this)
     if (old) {
       this.#router.detach(old.handle)
       this.#views.detach(old.handle)
@@ -226,6 +232,12 @@ export class WorldRuntime<T = unknown> {
       }
       if (world.status !== state) world.transition(state)
       updated.push(world.handle.id)
+    }
+    // Notify observers only after the whole policy change has committed.
+    for (const { world, def } of prepared) {
+      if (!def) continue
+      releaseScope(this)
+      world.capture?.invalidate()
     }
     return updated
   }
@@ -452,7 +464,14 @@ export class WorldRuntime<T = unknown> {
   }
   advance(seconds: number, source: 'virtual' | 'realtime' = 'virtual', limits: FrameBudget = {}) {
     return this.#mutate(() => {
-      const failures = schedule(this.#instances.values(), seconds, source, limits, this.#now)
+      const failures = schedule(
+        this.#instances.values(),
+        seconds,
+        source,
+        limits,
+        this.#now,
+        groupCursors.get(this),
+      )
       for (const failure of failures) this.#report(failure)
       return failures
     })
@@ -519,6 +538,7 @@ export class WorldRuntime<T = unknown> {
     if (this.#closed) return
     this.#mutate(() => {
       this.#closed = true
+      releaseScope(this)
       for (const world of this.#instances.values()) {
         this.#router.detach(world.handle)
         this.#views.detach(world.handle)

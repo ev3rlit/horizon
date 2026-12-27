@@ -1,0 +1,1087 @@
+{
+  "version": 2,
+  "plan": {
+    "worlds": [
+      256
+    ],
+    "workers": [
+      2
+    ],
+    "batch": [
+      64
+    ],
+    "paths": [
+      "serial",
+      "pool",
+      "grpc",
+      "policy"
+    ],
+    "seed": 71,
+    "limit": 120,
+    "pairs": 1,
+    "rounds": 10,
+    "warmup": 0,
+    "seconds": 0,
+    "budgets": {
+      "p95Ms": 250,
+      "peakBytes": 2147483648,
+      "metric": "transitionsPerSec"
+    },
+    "isolated": true
+  },
+  "environment": {
+    "node": "v24.18.0",
+    "os": "darwin/25.2.0/arm64",
+    "cpu": "Apple M1 Max",
+    "cores": 10,
+    "memoryBytes": 34359738368,
+    "build": "source-tsx/arena-v1",
+    "gc": true,
+    "clock": "execution",
+    "python": "Python 3.13.7",
+    "wire": {
+      "grpc": "1.86.1",
+      "protobuf": "7.37.1"
+    },
+    "model": "b0b8e43c096656f15eacd7165e0144fd32407540fb8d3d6384915e965a7ba865"
+  },
+  "rows": [
+    {
+      "job": {
+        "route": "serial",
+        "worlds": 256,
+        "workers": 0,
+        "pair": 1,
+        "batch": 64
+      },
+      "device": {
+        "node": "v24.18.0",
+        "os": "darwin/25.2.0/arm64",
+        "cpu": "Apple M1 Max",
+        "cores": 10,
+        "memoryBytes": 34359738368,
+        "build": "source-tsx/arena-v1",
+        "gc": true,
+        "clock": "execution",
+        "python": "Python 3.13.7",
+        "wire": {
+          "grpc": "1.86.1",
+          "protobuf": "7.37.1"
+        },
+        "model": "b0b8e43c096656f15eacd7165e0144fd32407540fb8d3d6384915e965a7ba865"
+      },
+      "computeMs": 0,
+      "copyMs": 0,
+      "queueMs": 0,
+      "messages": 0,
+      "discarded": 0,
+      "traceErrors": 0,
+      "stepMs": 426.91596000000027,
+      "resetMs": 53.893332999999984,
+      "steps": 0,
+      "resets": 0,
+      "transitions": 2560,
+      "reused": 0,
+      "cancelled": 0,
+      "recovered": 0,
+      "rounds": 10,
+      "ticks": 30720,
+      "episodes": 256,
+      "early": 0,
+      "failures": 0,
+      "reward": -2.559999999999829,
+      "stepCalls": 40,
+      "resetCalls": 1,
+      "queryCalls": 0,
+      "elapsedMs": 506.15979200000004,
+      "p50Ms": 9.964791999999989,
+      "p95Ms": 14.190916000000016,
+      "p99Ms": 27.384500000000003,
+      "roundP50Ms": 40.200250000000096,
+      "roundP95Ms": 70.22733300000004,
+      "roundP99Ms": 70.22733300000004,
+      "transitionsPerSec": 5057.691346609372,
+      "ticksPerSec": 60692.29615931247,
+      "episodesPerSec": 505.76913466093725,
+      "checked": 2560,
+      "wireChecked": 0,
+      "first": {
+        "decision": 1,
+        "tick": 12,
+        "atUs": 100000,
+        "ticks": 12,
+        "reason": "decision",
+        "limitReached": false,
+        "views": {
+          "blue": {
+            "observation": [
+              1,
+              1,
+              0.10800229012966156,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "mask": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "red": {
+            "observation": [
+              1,
+              1,
+              -0.10800229012966156,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "mask": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        "rewards": {
+          "blue": -0.001,
+          "red": -0.001
+        },
+        "state": {
+          "blue": {
+            "x": -0.5400114375632257,
+            "y": 0,
+            "vx": 0,
+            "vy": 0,
+            "hp": 100,
+            "energy": 100,
+            "cooldown": 0
+          },
+          "red": {
+            "x": 0.5400114375632257,
+            "y": 0,
+            "vx": 0,
+            "vy": 0,
+            "hp": 100,
+            "energy": 100,
+            "cooldown": 0
+          }
+        },
+        "events": [],
+        "input": {
+          "actions": {
+            "blue": {
+              "move": [
+                0,
+                0
+              ],
+              "skill": 0
+            },
+            "red": {
+              "move": [
+                0,
+                0
+              ],
+              "skill": 0
+            }
+          },
+          "atUs": 8333
+        }
+      },
+      "validationMs": 30.60178999999863,
+      "coldMs": 95.62637500000005,
+      "warmupMs": 0,
+      "remainingWorlds": 0,
+      "borrowed": 0,
+      "queued": 0,
+      "subscriptions": 0,
+      "remainingWorkers": 0,
+      "free": 256,
+      "rssBeforeBytes": 159055872,
+      "rssPeakBytes": 292388864,
+      "rssAfterBytes": 292388864,
+      "peakBytes": 292388864,
+      "totalMs": 611.5237920000001,
+      "earlyFraction": 0
+    },
+    {
+      "job": {
+        "route": "pool",
+        "worlds": 256,
+        "workers": 2,
+        "pair": 1,
+        "batch": 64
+      },
+      "device": {
+        "node": "v24.18.0",
+        "os": "darwin/25.2.0/arm64",
+        "cpu": "Apple M1 Max",
+        "cores": 10,
+        "memoryBytes": 34359738368,
+        "build": "source-tsx/arena-v1",
+        "gc": true,
+        "clock": "execution",
+        "python": "Python 3.13.7",
+        "wire": {
+          "grpc": "1.86.1",
+          "protobuf": "7.37.1"
+        },
+        "model": "b0b8e43c096656f15eacd7165e0144fd32407540fb8d3d6384915e965a7ba865"
+      },
+      "computeMs": 612.5441629999997,
+      "copyMs": 3.0946639999997387,
+      "queueMs": 146.81465600002412,
+      "messages": 82,
+      "discarded": 0,
+      "traceErrors": 0,
+      "stepMs": 309.17728999999997,
+      "resetMs": 73.31512500000008,
+      "steps": 0,
+      "resets": 0,
+      "transitions": 2560,
+      "reused": 2560,
+      "cancelled": 0,
+      "recovered": 0,
+      "rounds": 10,
+      "ticks": 30720,
+      "episodes": 256,
+      "early": 0,
+      "failures": 0,
+      "reward": -2.559999999999829,
+      "stepCalls": 40,
+      "resetCalls": 1,
+      "queryCalls": 0,
+      "elapsedMs": 418.2149169999999,
+      "p50Ms": 7.168582999999899,
+      "p95Ms": 10.038125000000036,
+      "p99Ms": 13.828708000000006,
+      "roundP50Ms": 31.96312499999999,
+      "roundP95Ms": 47.08908300000007,
+      "roundP99Ms": 47.08908300000007,
+      "transitionsPerSec": 6121.254637122378,
+      "ticksPerSec": 73455.05564546854,
+      "episodesPerSec": 612.1254637122379,
+      "checked": 2560,
+      "wireChecked": 0,
+      "first": {
+        "decision": 1,
+        "tick": 12,
+        "atUs": 100000,
+        "ticks": 12,
+        "reason": "decision",
+        "limitReached": false,
+        "views": {
+          "blue": {
+            "observation": [
+              1,
+              1,
+              0.10800229012966156,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "mask": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "red": {
+            "observation": [
+              1,
+              1,
+              -0.10800229012966156,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "mask": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        "rewards": {
+          "blue": -0.001,
+          "red": -0.001
+        },
+        "state": {
+          "blue": {
+            "x": -0.5400114375632257,
+            "y": 0,
+            "vx": 0,
+            "vy": 0,
+            "hp": 100,
+            "energy": 100,
+            "cooldown": 0
+          },
+          "red": {
+            "x": 0.5400114375632257,
+            "y": 0,
+            "vx": 0,
+            "vy": 0,
+            "hp": 100,
+            "energy": 100,
+            "cooldown": 0
+          }
+        },
+        "events": [],
+        "input": {
+          "actions": {
+            "blue": {
+              "move": [
+                0,
+                0
+              ],
+              "skill": 0
+            },
+            "red": {
+              "move": [
+                0,
+                0
+              ],
+              "skill": 0
+            }
+          },
+          "atUs": 8333
+        }
+      },
+      "validationMs": 39.74293100000489,
+      "coldMs": 488.45925000000005,
+      "warmupMs": 0,
+      "remainingWorlds": 0,
+      "borrowed": 0,
+      "queued": 0,
+      "subscriptions": 0,
+      "remainingWorkers": 0,
+      "free": 256,
+      "rssBeforeBytes": 158171136,
+      "rssPeakBytes": 613187584,
+      "rssAfterBytes": 582893568,
+      "peakBytes": 613187584,
+      "totalMs": 916.7714169999999,
+      "earlyFraction": 0
+    },
+    {
+      "job": {
+        "route": "grpc",
+        "worlds": 256,
+        "workers": 2,
+        "pair": 1,
+        "batch": 64
+      },
+      "device": {
+        "node": "v24.18.0",
+        "os": "darwin/25.2.0/arm64",
+        "cpu": "Apple M1 Max",
+        "cores": 10,
+        "memoryBytes": 34359738368,
+        "build": "source-tsx/arena-v1",
+        "gc": true,
+        "clock": "execution",
+        "python": "Python 3.13.7",
+        "wire": {
+          "grpc": "1.86.1",
+          "protobuf": "7.37.1"
+        },
+        "model": "b0b8e43c096656f15eacd7165e0144fd32407540fb8d3d6384915e965a7ba865"
+      },
+      "computeMs": 597.4237000000005,
+      "copyMs": 7.416870000002518,
+      "queueMs": 880.8869179999891,
+      "messages": 82,
+      "discarded": 0,
+      "traceErrors": 0,
+      "stepMs": 408.9560420000007,
+      "resetMs": 80.49079099999994,
+      "steps": 40,
+      "resets": 1,
+      "transitions": 2560,
+      "reused": 2560,
+      "cancelled": 0,
+      "recovered": 0,
+      "wire": {
+        "ResetBatch": {
+          "sendBytes": 4547,
+          "receiveBytes": 105422
+        },
+        "StepBatch": {
+          "sendBytes": 51548,
+          "receiveBytes": 1063700
+        },
+        "GetResult": {
+          "sendBytes": 0,
+          "receiveBytes": 0
+        }
+      },
+      "wireChecked": 2560,
+      "roundP50Ms": 49.06762500468176,
+      "roundP95Ms": 67.05304101342335,
+      "roundP99Ms": 67.05304101342335,
+      "worlds": 256,
+      "batch": 64,
+      "rounds": 10,
+      "seed": 71,
+      "ticks": 30720,
+      "episodes": 256,
+      "early": 0,
+      "failures": 0,
+      "reward": -2.559999999999829,
+      "stepCalls": 40,
+      "resetCalls": 1,
+      "queryCalls": 0,
+      "sendBytes": 56095,
+      "receiveBytes": 1169122,
+      "protobufMs": 1.8198300676885992,
+      "rpcMs": 560.8005029935157,
+      "inferenceMs": 0,
+      "elapsedMs": 590.9372079913737,
+      "p50Ms": 12.121624997234903,
+      "p95Ms": 15.749583006254397,
+      "p99Ms": 27.049457989051007,
+      "rssBytes": 42631168,
+      "transitionsPerSec": 4332.101558982168,
+      "ticksPerSec": 51985.21870778602,
+      "episodesPerSec": 433.21015589821684,
+      "warmupMs": 0,
+      "checked": 2560,
+      "first": {
+        "decision": 1,
+        "tick": 12,
+        "atUs": 100000,
+        "ticks": 12,
+        "reason": "decision",
+        "limitReached": false,
+        "views": {
+          "blue": {
+            "observation": [
+              1,
+              1,
+              0.10800229012966156,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "mask": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "red": {
+            "observation": [
+              1,
+              1,
+              -0.10800229012966156,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "mask": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        "rewards": {
+          "blue": -0.001,
+          "red": -0.001
+        },
+        "state": {
+          "blue": {
+            "x": -0.5400114375632257,
+            "y": 0,
+            "vx": 0,
+            "vy": 0,
+            "hp": 100,
+            "energy": 100,
+            "cooldown": 0
+          },
+          "red": {
+            "x": 0.5400114375632257,
+            "y": 0,
+            "vx": 0,
+            "vy": 0,
+            "hp": 100,
+            "energy": 100,
+            "cooldown": 0
+          }
+        },
+        "events": [],
+        "input": {
+          "actions": {
+            "blue": {
+              "move": [
+                0,
+                0
+              ],
+              "skill": 0
+            },
+            "red": {
+              "move": [
+                0,
+                0
+              ],
+              "skill": 0
+            }
+          },
+          "atUs": 8333
+        }
+      },
+      "validationMs": 39.25983700000188,
+      "coldMs": 624.5428750000001,
+      "remainingWorlds": 0,
+      "borrowed": 0,
+      "queued": 0,
+      "subscriptions": 0,
+      "remainingWorkers": 0,
+      "free": 256,
+      "rssBeforeBytes": 156614656,
+      "rssPeakBytes": 677920768,
+      "rssAfterBytes": 647626752,
+      "peakBytes": 720551936,
+      "totalMs": 1371.403291,
+      "earlyFraction": 0
+    },
+    {
+      "job": {
+        "route": "policy",
+        "worlds": 256,
+        "workers": 2,
+        "pair": 1,
+        "batch": 64
+      },
+      "device": {
+        "node": "v24.18.0",
+        "os": "darwin/25.2.0/arm64",
+        "cpu": "Apple M1 Max",
+        "cores": 10,
+        "memoryBytes": 34359738368,
+        "build": "source-tsx/arena-v1",
+        "gc": true,
+        "clock": "execution",
+        "python": "Python 3.13.7",
+        "wire": {
+          "grpc": "1.86.1",
+          "protobuf": "7.37.1"
+        },
+        "model": "b0b8e43c096656f15eacd7165e0144fd32407540fb8d3d6384915e965a7ba865"
+      },
+      "computeMs": 1320.3121320000005,
+      "copyMs": 8.161208000010902,
+      "queueMs": 945.0372449999863,
+      "messages": 82,
+      "discarded": 0,
+      "traceErrors": 0,
+      "stepMs": 805.8047910000028,
+      "resetMs": 86.19266700000026,
+      "steps": 40,
+      "resets": 1,
+      "transitions": 2560,
+      "reused": 2560,
+      "cancelled": 0,
+      "recovered": 0,
+      "wire": {
+        "ResetBatch": {
+          "sendBytes": 4547,
+          "receiveBytes": 105422
+        },
+        "StepBatch": {
+          "sendBytes": 51548,
+          "receiveBytes": 1063700
+        },
+        "GetResult": {
+          "sendBytes": 0,
+          "receiveBytes": 0
+        }
+      },
+      "wireChecked": 2560,
+      "roundP50Ms": 78.96587499999441,
+      "roundP95Ms": 187.6721250009723,
+      "roundP99Ms": 187.6721250009723,
+      "worlds": 256,
+      "batch": 64,
+      "rounds": 10,
+      "seed": 71,
+      "ticks": 30720,
+      "episodes": 256,
+      "early": 0,
+      "failures": 0,
+      "reward": -33.279999999998026,
+      "stepCalls": 40,
+      "resetCalls": 1,
+      "queryCalls": 0,
+      "sendBytes": 56095,
+      "receiveBytes": 1169122,
+      "protobufMs": 2.261796937091276,
+      "rpcMs": 999.1765399900032,
+      "inferenceMs": 36.21078898140695,
+      "elapsedMs": 1071.5015419991687,
+      "p50Ms": 21.214374995906837,
+      "p95Ms": 38.409208005759865,
+      "p99Ms": 68.28262499766424,
+      "rssBytes": 325402624,
+      "transitionsPerSec": 2389.1706167997154,
+      "ticksPerSec": 28670.047401596585,
+      "episodesPerSec": 238.91706167997154,
+      "warmupMs": 0,
+      "checked": 2560,
+      "first": {
+        "decision": 1,
+        "tick": 12,
+        "atUs": 100000,
+        "ticks": 12,
+        "reason": "decision",
+        "limitReached": false,
+        "views": {
+          "blue": {
+            "observation": [
+              0.8799999952316284,
+              1,
+              0.12928453087806702,
+              0.021282238885760307,
+              0.8799999952316284,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0.10000000149011612,
+              1,
+              0,
+              0,
+              0
+            ],
+            "mask": [
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          },
+          "red": {
+            "observation": [
+              0.8799999952316284,
+              1,
+              -0.12928453087806702,
+              -0.021282238885760307,
+              0.8799999952316284,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0.10000000149011612,
+              1,
+              0,
+              0,
+              0
+            ],
+            "mask": [
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          }
+        },
+        "rewards": {
+          "blue": -0.001,
+          "red": -0.001
+        },
+        "state": {
+          "blue": {
+            "x": -0.7528338255032667,
+            "y": -0.21282238794004063,
+            "vx": -2.1282238794004105,
+            "vy": -2.128223879400407,
+            "hp": 88,
+            "energy": 100,
+            "cooldown": 0.416667
+          },
+          "red": {
+            "x": 0.5400114375632257,
+            "y": 0,
+            "vx": 0,
+            "vy": 0,
+            "hp": 88,
+            "energy": 100,
+            "cooldown": 0.416667
+          }
+        },
+        "events": [
+          {
+            "kind": "cast",
+            "tick": 2,
+            "source": "blue",
+            "target": "red",
+            "skill": 1,
+            "amount": 0,
+            "id": "1/1/2/0"
+          },
+          {
+            "kind": "cast",
+            "tick": 2,
+            "source": "red",
+            "target": "blue",
+            "skill": 1,
+            "amount": 0,
+            "id": "1/1/2/1"
+          },
+          {
+            "kind": "hit",
+            "tick": 2,
+            "source": "blue",
+            "target": "red",
+            "skill": 1,
+            "amount": 12,
+            "id": "1/1/2/2"
+          },
+          {
+            "kind": "hit",
+            "tick": 2,
+            "source": "red",
+            "target": "blue",
+            "skill": 1,
+            "amount": 12,
+            "id": "1/1/2/3"
+          }
+        ],
+        "input": {
+          "actions": {
+            "blue": {
+              "move": [
+                -0.7071067811865475,
+                -0.7071067811865475
+              ],
+              "skill": 1
+            },
+            "red": {
+              "move": [
+                0,
+                0
+              ],
+              "skill": 1
+            }
+          },
+          "atUs": 8333
+        }
+      },
+      "validationMs": 57.25000199999067,
+      "coldMs": 2124.4030000000002,
+      "remainingWorlds": 0,
+      "borrowed": 0,
+      "queued": 0,
+      "subscriptions": 0,
+      "remainingWorkers": 0,
+      "free": 256,
+      "rssBeforeBytes": 158629888,
+      "rssPeakBytes": 730611712,
+      "rssAfterBytes": 696909824,
+      "peakBytes": 1056014336,
+      "totalMs": 3734.6178750000004,
+      "earlyFraction": 0
+    }
+  ],
+  "results": [
+    {
+      "group": "serial/256/0",
+      "eligible": false,
+      "adopt": false
+    },
+    {
+      "group": "pool/256/2",
+      "eligible": false,
+      "adopt": false
+    },
+    {
+      "group": "grpc/256/2",
+      "eligible": false,
+      "adopt": false
+    },
+    {
+      "group": "policy/256/2",
+      "eligible": false,
+      "adopt": false
+    }
+  ]
+}

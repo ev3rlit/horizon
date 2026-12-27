@@ -332,6 +332,22 @@ test('time limits admit complete turns and replay integer cutoffs without readin
   assert.equal(get(local.diagnostics('local')).reason, 'time')
 })
 
+test('shared and local 8.333 ms deadlines stop at 24.999 ms and replay without a clock', () => {
+  for (const local of [false, true]) {
+    const owners = () => [{ ...entry('arena'), execution: local ? { budgetMs: 8.333 } : {} }]
+    const limits = local ? {} : { budgetMs: 8.333 }
+    const samples = local ? [16.666] : [16.666, 16.666]
+    const live = get(createExecutionScheduler(owners(), () => samples.shift() ?? 24.999))
+    const turn = get(live.advance(0.1, 'virtual', limits))
+    assert.deepEqual(turn.attempts, ['arena'])
+    assert.equal(get(live.diagnostics('arena')).reason, 'time')
+    const replay = get(createExecutionScheduler(owners(), () => assert.fail('clock during replay')))
+    const restored = get(replay.advance(0.1, 'virtual', limits, { replay: turn.attempts }))
+    assert.deepEqual(restored.notices, turn.notices)
+    assert.equal(get(replay.diagnostics('arena')).reason, 'time')
+  }
+})
+
 test('time pressure preserves fractional state, freezes the current request and only re-funds a refusing owner', () => {
   const s = get(
     createExecutionScheduler(['east', 'west'].map((id) => ({ ...entry(id), bounded: true }))),
