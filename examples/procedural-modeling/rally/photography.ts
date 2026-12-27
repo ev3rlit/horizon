@@ -118,13 +118,14 @@ export function photoDocument(style: Studio, env: Environment, stage: Stage = 'p
   )
 }
 const probes: ReflectionProbe[] = [
-  { id: 'studio', position: [3, 1.4, 2.8], minimum: [-5, 0, -5], maximum: [5, 4, 5] },
+  { id: 'studio', position: [3, 1.4, 2.8], minimum: [-5, 0, -5], maximum: [5, 4, 5], fade: 5 },
 ]
 // A seamless floor and return. Normals follow the inside of the cyclorama.
 const cove = latheMesh('slab', {
   segments: 128,
   points: [
-    [28, 4],
+    // Highest top-edge ray of the 600-frame drive reaches 8.85 m on this cylinder.
+    [28, 9.25],
     ...Array.from({ length: 25 }, (_, j): [number, number] => [
       25 + 3 * Math.cos((j * Math.PI) / 48),
       3 - 3 * Math.sin((j * Math.PI) / 48),
