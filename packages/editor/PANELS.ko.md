@@ -56,6 +56,10 @@ export const tools = registerProjectTools([counter])
 
 [실행 예시](tests/project-host.tsx)에서 `prepare()`로 월드를 열고 `mount(root, project.value, tools)`로 초기 세션의 도구를 지정한다. [브라우저 시험](tests/project-tools.mjs)은 이 인스턴스를 **도구 추가**에서 열고 값을 바꾼 뒤 배치 저장과 재열기를 검사한다.
 
+위젯도 같은 캔버스에 올린다. 프로젝트가 `widgetDocument`에 원본과 허용한 의존성·편집 범위를 지정하고, `defineWidgetTool`에 그 문서와 입력·편집할 필드를 전달한다. 위 예시의 `상태 표시`와 `기록 구간`은 각각 다른 파운데이션을 사용한다. 두 도구는 등록한 프로젝트에서만 **도구 추가**에 보인다. 기본 **UI** 객체는 기존 `ui` 식별자를 쓴다.
+
+배치와 위젯 원본은 따로 저장한다. 위젯 원본은 프로젝트가 `document.save()`로 내보내고 `restoreWidgetDocument`로 의존성을 검사해 다시 연다. [저장·복원 시험](tests/widget-project.test.ts)에서 여러 배치가 같은 원본을 공유하면서 입력과 실행 상태는 각각 유지하는 방식을 확인할 수 있다.
+
 데스크톱에서 폴더를 열거나 월드를 바꿀 때는 네 번째 인수로 프로젝트별 등록 목록을 선택한다. 초기 세션의 목록은 다음 프로젝트에 자동으로 넘어가지 않는다. 매니페스트 ID와 상대 경로는 호스트에 포함된 도구를 선택하는 값으로만 사용한다.
 
 ```tsx
