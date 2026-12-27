@@ -120,6 +120,7 @@ await scenario('bound-panels', async ({ tmp, dir, profile, start }) => {
       const { page } = ctx
       assert.equal((await stats(page)).notes.boundPanels, undefined)
       await install(page, items)
+      let previous
       for (const p of items) {
         const item = await place(page, p)
         if (p === sample[0]) {
@@ -127,8 +128,22 @@ await scenario('bound-panels', async ({ tmp, dir, profile, start }) => {
           await select(item, '대상 엔티티', 'Corona')
           await select(item, '대상 구조물', 'west-guard')
         }
+        // A long single row restores in overview mode, where there is no scene draw
+        // for the shared Electron GPU readiness check. Restore a normal tab group.
+        const placed = await item.getAttribute('data-tool')
+        if (previous) {
+          await click(item, '도구 메뉴')
+          const dialog = page.getByRole('dialog')
+          await select(dialog, '도킹 기준', previous)
+          await click(dialog, '탭에 도킹')
+          await dialog.waitFor({ state: 'hidden' })
+          await settle(page)
+        }
+        previous = placed
       }
+      await click(page, '전체 배치 맞춤')
       await settle(page)
+      await page.locator('canvas.scene').waitFor({ state: 'visible' })
       const saved = JSON.parse(await f.read(file))
       assert.equal(saved.version, 2)
       assert.equal(saved.project, id)
