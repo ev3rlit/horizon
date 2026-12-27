@@ -20,7 +20,7 @@ export function displaced(source: ModelSource, mm: number) {
     (c) => c.use === 'surface.offset@1' && c.options.id === 'flare',
   )
   if (!edit) throw Error('Missing editable arch')
-  edit.options.delta = [-mm / 1000, 0, 0]
+  edit.options.delta = [mm ? -mm / 1000 : 0, 0, 0]
   return result
 }
 

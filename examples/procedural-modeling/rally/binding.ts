@@ -197,11 +197,12 @@ export function boundFinish(car: Car) {
 
 let generation = 0
 /** A confirmed frame leases its own full hit mesh, even if a reduced mesh was submitted. */
-export function publication(source: ModelSource) {
+export function publication(source: ModelSource, fileRevision = 'new') {
   const doc = value(
     openModelDocument(source, {
       scope: { id: 'Rally07', generation: ++generation },
       definitions: workshopV4,
+      fileRevision,
     }),
   )
   let current: { token: ModelFrame; map: ReturnType<typeof placements> } | undefined
