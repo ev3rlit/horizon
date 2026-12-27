@@ -43,6 +43,7 @@ export { terrainHost, type TerrainHostOptions } from './host'
 export * from './query'
 export * from './flow'
 export * from './erosion'
+export { projectedTerrainMaterial } from './projected'
 
 const surface = defineFeature({
   id: 'terrain',

@@ -112,6 +112,7 @@ export const coverCall = /^matter_cover\(input, \$0, \$1, \$2, (.*)\)$/
 /** Prints a graph as the statements of a function body that returns `finish` of its result. */
 export function print(
   graph: Surface,
+  output: 'surface' | 'matter' = 'surface',
 ): Readonly<{ body: string; uses: Id[]; uniforms: Record<string, Uniform> }> {
   const lines: string[] = []
   const all = steps(graph)
@@ -175,7 +176,7 @@ export function print(
     body: [
       '  let pixel = field_pixel(input);',
       ...lines,
-      `  return matter_finish(input, ${result});`,
+      output === 'matter' ? `  return ${result};` : `  return matter_finish(input, ${result});`,
     ].join('\n'),
     uses: [...uses].sort(),
     uniforms,

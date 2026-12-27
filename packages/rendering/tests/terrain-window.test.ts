@@ -7,7 +7,7 @@ import { range } from '../../engine/src/units/index'
 import { z } from 'zod'
 import { defineCall, library, ok, type FieldPlan, type Result } from '../src/engine'
 import * as f from '../src/features'
-import { defineMaterial, surface } from '../src/features/material'
+import { defineMaterial, field, mask, surface } from '../src/features/material'
 import { lookAt, sceneData, sceneHost } from '../src/host'
 import { terrainIndices } from '../src/features/terrain/host'
 import {
@@ -309,6 +309,8 @@ test('Protected RD-00 shoreline contacts agree with indexed triangles to 1 mm fo
 })
 
 const beach = () =>
+  beachWithSoil(f.terrainMaterial(defineMaterial('soil', surface.of({ roughness: 0.8 }))))
+const beachWithSoil = (soil: ReturnType<typeof f.terrainMaterial>) =>
   render.define(
     'beach',
     sceneData({ textureSize: 4 }),
@@ -320,7 +322,7 @@ const beach = () =>
     f.surfaceShading(),
     f.deferredLighting(),
     f.groundDocument(options, windowAt(0, 0)),
-    f.terrainMaterial(defineMaterial('soil', surface.of({ roughness: 0.8 }))),
+    soil,
     f.cascadedShadows({ count: 2, resolution: 512 }),
     f.shadowMask(),
     f.terrainShadows({ cascades: 2 }),
@@ -475,3 +477,62 @@ for (const compute of [false, true])
       device.dispose()
     }
   })
+
+test('the projected ground filter keeps material inputs and uniform declarations', () => {
+  const graph = surface.wet(
+    surface.of({ roughness: 0.51 }),
+    field.maximum(field.input('rain'), mask.slot('environment.wetness')),
+  )
+  const a = f.projectedTerrainMaterial('soil', graph)
+  const b = f.projectedTerrainMaterial('soil', JSON.parse(JSON.stringify(graph)))
+  assert.deepEqual(a, b)
+  assert.deepEqual(a.sets, ['terrain'])
+  assert.deepEqual(a.modules![0].uniforms, defineMaterial('soil', graph).modules![0].uniforms)
+  for (const id of ['environment.wetness', 'terrain.slope', 'field.matter'])
+    assert.equal(a.modules![0].uses!.filter((k) => k === id).length, 1)
+})
+
+for (const compute of [true, false])
+  test(
+    'the projected soil and the ordinary soil share the ground pass, compute=' + compute,
+    async () => {
+      const p = f.projectedTerrainMaterial(
+        'soil',
+        surface.wet(surface.of({ roughness: 0.55 }), mask.slot('environment.wetness')),
+      )
+      const bed = raster(heights(0, 0, 1, () => 0))
+      const detail = raster(heights(0, 0, 0.125, (x, z) => Math.sin(x + z) * 0.01))
+      const { device, renderer, view, work } = setup({
+        recording: { compute },
+        modules: [
+          sceneHost(),
+          f.fieldHost({ rasters: { 'terrain.heights': bed, 'ground.offset': detail } }),
+          f.shadowHost({ changes: ['terrain.casters.changes'] }),
+          f.terrainHost({ material: 'soil' }),
+        ],
+      })
+      try {
+        const v = await view({
+          document: beachWithSoil(p),
+          world: {
+            id: 'stable',
+            revision: 1,
+            meshes: [],
+            instances: [],
+            textures: [],
+            surfaces: [],
+            lights: [],
+            environment: {},
+          },
+          camera: { position: [0, 2, 0], rotation: lookAt([0, 2, 0], [0, 0, -1]), near: 0.04, fov: 1 },
+        })
+        run(v)
+        assert.equal(work('terrain.draw').length, 1)
+        v.dispose()
+      } finally {
+        renderer.dispose()
+        assert.equal(device.live.length, 0)
+        device.dispose()
+      }
+    },
+  )
