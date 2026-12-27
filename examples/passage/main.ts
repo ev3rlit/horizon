@@ -83,6 +83,16 @@ function player(view: RenderView, first: number, ground: Ground) {
   let previous: number | undefined
   const input = walkingInput(main, () => (stopped ? undefined : walker), foley.unlock)
 
+  // Only the gallery subscribes. The report stays in this window, without copying GPU data.
+  const profiling = () => embedded && document.documentElement.dataset.profile === 'on'
+  let segment = 0
+  let submitted = 0
+  function resetProfile() {
+    if (!profiling()) return
+    segment++
+    window.dispatchEvent(new Event('everlight-reset'))
+  }
+
   function soundFrame() {
     foley.update({
       time: walker?.time ?? audio.currentTime,
@@ -133,17 +143,32 @@ function player(view: RenderView, first: number, ground: Ground) {
     pending = true
     requestAnimationFrame(async (now) => {
       try {
+        const started = profiling() && !document.hidden ? performance.now() : undefined
         const actor = walker
         if (actor && !stopped) {
+          const riding = driving(actor.bike)
           travel(actor, input.intent(), previous === undefined ? 0 : (now - previous) * 0.001, ground)
           previous = now
+          if (driving(actor.bike) !== riding) resetProfile()
         }
         const time = actor?.time ?? filmTime()
         const resize = resized
         resized = false
+        const current = segment
         if (resize) await view.update({ size: outputSize() })
         if (resize || time !== last || (actor && previous === now && time === duration)) {
           await film.drawAt(view, resize ? -1 : last, time, actor)
+          if (started !== undefined && current === segment && profiling() && !document.hidden) {
+            const cpu = performance.now() - started
+            const report = view.inspect()
+            // Device recovery may leave the last successful submission on screen.
+            if (report.execution.submitted > submitted) {
+              submitted = report.execution.submitted
+              window.dispatchEvent(
+                new CustomEvent('everlight-frame', { detail: { now, cpu, wait: 0, report } }),
+              )
+            }
+          }
           record(time, actor)
           last = time
         }
@@ -170,6 +195,7 @@ function player(view: RenderView, first: number, ground: Ground) {
     helpTimer = window.setTimeout(() => hint.classList.add('faded'), 6200)
   }
   function pauseWalk(pause: boolean) {
+    resetProfile()
     stopped = pause
     input.clear()
     previous = undefined
@@ -199,6 +225,7 @@ function player(view: RenderView, first: number, ground: Ground) {
   }
   function refresh() {
     if (failed || walker) return
+    resetProfile()
     canvas.dataset.mode = 'intro'
     welcome.hidden = true
     controls.hidden = false
@@ -278,7 +305,10 @@ function player(view: RenderView, first: number, ground: Ground) {
   document.onvisibilitychange = () => {
     if (!document.hidden) return
     if (walker) pauseWalk(true)
-    else audio.pause()
+    else {
+      resetProfile()
+      audio.pause()
+    }
   }
   window.addEventListener('pagehide', () => foley.dispose())
   document.onpointermove = main.onpointerdown = wake
@@ -333,6 +363,7 @@ function player(view: RenderView, first: number, ground: Ground) {
     const fit = () => {
       const [w, h] = outputSize()
       if (canvas.width === w && canvas.height === h) return
+      resetProfile()
       resized = true
       requestFrame()
     }

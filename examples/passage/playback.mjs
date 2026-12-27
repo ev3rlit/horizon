@@ -83,29 +83,75 @@ async function embedded(page) {
     })
     await noText()
   }
+  await page.evaluate(() => {
+    const stats = (window.profileEvents = { frames: 0, resets: 0, submitted: 0, invalid: [] })
+    window.addEventListener('everlight-reset', () => stats.resets++)
+    window.addEventListener('everlight-frame', ({ detail }) => {
+      const { now, cpu, wait, report } = detail
+      if (
+        !Number.isFinite(now) ||
+        !Number.isFinite(cpu) ||
+        cpu < 0 ||
+        wait !== 0 ||
+        report.execution.submitted <= stats.submitted ||
+        report.frame < 0 ||
+        !report.passes.length
+      )
+        stats.invalid.push({ now, cpu, wait, frame: report.frame })
+      stats.submitted = report.execution.submitted
+      stats.frames++
+    })
+  })
+  const resets = () => page.evaluate(() => window.profileEvents.resets)
   await fit(390, 844)
   assert.equal(await page.locator('canvas').getAttribute('data-mode'), 'preview')
   await page.tap('#go')
   await page.waitForFunction(() => !window.score.paused && window.score.currentTime > 0)
   await noText()
+  assert.equal(await resets(), 0)
+  assert.equal(await page.evaluate(() => window.profileEvents.frames), 0)
+  await page.evaluate(() => {
+    document.documentElement.dataset.profile = 'on'
+  })
+  await page.waitForFunction(() => window.profileEvents.frames >= 2)
+  const beforeWalk = await resets()
   await page.tap('#skip')
   await page.waitForSelector('canvas[data-vehicle="foot"]')
+  assert.ok((await resets()) > beforeWalk)
   await noText()
   await page.tap('#action')
   await page.waitForSelector('canvas[data-vehicle="ride"]')
   await noText()
   await page.tap('#camera')
   await page.tap('#brake')
+  const beforePause = await resets()
   await page.tap('#rest')
   await page.waitForSelector('#resume')
+  const paused = await resets()
+  assert.ok(paused > beforePause)
   await fit(960, 540)
+  assert.ok((await resets()) > paused)
   await page.tap('#resume')
   await page.tap('#action')
   await page.waitForSelector('canvas[data-vehicle="foot"]')
   await page.keyboard.press('r')
   await page.waitForFunction(() => document.querySelector('canvas').dataset.position === '[0,8,0]')
   await noText()
-  return { embedded: true, tap: true, resize: true }
+  const off = await page.evaluate(() => {
+    delete document.documentElement.dataset.profile
+    return {
+      frame: Number(document.querySelector('canvas').dataset.frames),
+      stats: window.profileEvents,
+    }
+  })
+  await page.waitForFunction(
+    (f) => Number(document.querySelector('canvas').dataset.frames) > f + 2,
+    off.frame,
+  )
+  assert.deepEqual(off.stats.invalid, [])
+  assert.ok(off.stats.frames > 2)
+  assert.deepEqual(await page.evaluate(() => window.profileEvents), off.stats)
+  return { embedded: true, tap: true, resize: true, profile: off.stats }
 }
 
 async function quick(page) {
