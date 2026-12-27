@@ -44,7 +44,7 @@ export function verifiedPanel(data: unknown, index: number) {
   const parsed = readBoundPanel(data)
   if (!parsed.ok) {
     const { code, message, path } = parsed.error
-    reject(code, ['boundPanels', index, ...path], message ?? code)
+    reject(code, ['boundPanels', index, ...path], message ?? '패널 선언을 확인하세요.')
   }
   const panel = parsed.value
   const { id, version, title, size, plan } = panel
