@@ -49,3 +49,23 @@ test('delayed tickets, changed history, lost motion or an extra scale switch can
     assert.throws(() => adaptive(copy))
   }
 })
+
+for (const api of ['webgpu', 'webgl2']) {
+  test(api + ' the second resolve preserves leading edges and all history digests', () => {
+    const a = read(api)
+    const b = read(api, 'trailing')
+    const r = auditMotion(api, a, b)
+    for (const k of ['taa', 'up']) {
+      assert(r.results[k].pass)
+      assert.deepEqual(r.edgeMetrics[k].covered, r.edgeMetrics[k + 'Fresh'].covered)
+      assert(r.metrics[k + 'Fresh'].reveal.p95 < r.metrics[k].reveal.p95)
+      assert.equal(r.results[k].rgb.same, k === 'taa' ? 137 : 124)
+      assert.equal(r.results[k].rgb.result.still.max, 0)
+      assert.equal(r.results[k].rgb.same + r.results[k].rgb.moving, 240)
+    }
+    assert.equal(r.shutter.moving, 120)
+    assert.equal(r.pressure.missing + r.headroom.missing, 0)
+    b.taaFresh.build.revision = a.taaFresh.build.revision
+    assert.throws(() => auditMotion(api, a, b))
+  })
+}
