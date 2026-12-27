@@ -38,6 +38,7 @@ function check(p: Pickup) {
       'rearDoor',
       'cab',
       'canopy',
+      'wiper',
       'cabin',
       'mirror',
       'cockpit',

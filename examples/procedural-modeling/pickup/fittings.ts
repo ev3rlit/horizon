@@ -1,7 +1,8 @@
+import { Vector3 } from 'three'
 import { pair, section, single } from './assembly'
 import { cabin } from './cab'
 import { frontWallDepth } from './parameters'
-import { pi, mix, points } from './forming'
+import { pi, mix, points, type V } from './forming'
 
 // Separate mirror housing, gasket, reflector and indicator on the outer A-pillar foot.
 const mirrors = section(
@@ -103,11 +104,43 @@ const cockpit = section(
     g.pad('dark', [x, y - 24, z], [318, 37, 33], 11, 6, [-0.27, 0, 0])
     g.pad('dark', [x, y - 142, z + 31], [35, 125, 21], 9, 4, [-0.27, 0, 0])
     g.pad('carpet', [0, d.sill + 228, z + 123], [260, 254, 825], 40, 18)
-    for (const s of [-1, 1]) {
-      const pane = s * 0.42 * d.half
-      const at = (t: number) =>
-        [pane + mix(-235, 235, t), d.belt + 44 + 9 * t, d.cowl - 80 + s * 10 * t] as const
-      g.tube('ink', points(14, at), 7)
+  },
+)
+// The blade, arm and cowl share the installed windscreen coordinates. Positive
+// normal offset travels out of the cabin even if the glass tilts or narrows.
+export const wipers = section(
+  'wiper',
+  '앞유리 와이퍼와 암',
+  ['half', 'cowl', 'belt', 'rake', 'cabEnd', 'roof', 'crown'],
+  single,
+  (g, d) => {
+    const { screen } = cabin(d)
+    function mount(u: number, v: number, h: number, glass = true): V {
+      const p = (du: number, dv: number) => new Vector3(...screen(u + du, v + dv, false, glass ? 3 : 0))
+      const du = p(0.0001, 0).sub(p(-0.0001, 0))
+      const n = p(0, 0.0001).sub(p(0, -0.0001)).cross(du).normalize()
+      return p(0, 0).addScaledVector(n, h).toArray()
+    }
+    for (const [u0, u1, v] of [
+      [0.081, 0.466, 0.146],
+      [0.47, 0.92, 0.132],
+    ]) {
+      const at = (t: number, h: number) =>
+        mount(mix(u0, u1, t), v + 0.038 * t + 0.005 * Math.sin(t * pi), h)
+      g.tube(
+        'rubber',
+        points(18, (t) => at(t, 3.7)),
+        4,
+      )
+      g.tube(
+        'ink',
+        points(16, (t) => at(mix(0.055, 0.945, t), 10 + 5 * Math.sin(t * pi))),
+        6,
+      )
+      const pivot = mix(u0, u1, 0.18)
+      const foot = mount(pivot, 0.034, 4, false)
+      g.tube('dark', [mount(pivot, 0.034, -6, false), mount(pivot, 0.034, 17, false)], 13)
+      g.tube('ink', [foot, mount(pivot, 0.034, 23, false), at(0.28, 25), at(0.51, 17)], 6.5)
     }
   },
 )
@@ -179,4 +212,4 @@ const sportsBar = section(
     )
   },
 )
-export const accessories = [mirrors, cockpit, sportsBar]
+export const accessories = [mirrors, cockpit, wipers, sportsBar]

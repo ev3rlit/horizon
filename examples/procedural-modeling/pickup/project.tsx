@@ -41,6 +41,7 @@ const groups = [
       'rearDoor',
       'cab',
       'canopy',
+      'wiper',
       'mirror',
       'cockpit',
       'cabin',
