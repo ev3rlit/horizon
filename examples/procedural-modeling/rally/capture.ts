@@ -82,7 +82,10 @@ export async function capture(dir: string, api: Api, jobs: ShotFrame[], width = 
           report.stage = job.name
           await within(job.name, 15000, async () => {
             const sample = await call<Submission>('draw', job)
-            if (['steer', 'paint'].includes(job.name) && (sample.created || sample.geometryBytes))
+            if (
+              ['steer', 'center', 'paint', 'restore'].includes(job.name) &&
+              (sample.created || sample.geometryBytes)
+            )
               throw Error('Unexpected geometry transfer')
             if (sample.revision !== sample.state.revision) throw Error('Stale submission')
             const bytes = await page.screenshot({ timeout: 15000 })

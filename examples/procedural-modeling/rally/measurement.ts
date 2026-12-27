@@ -43,7 +43,7 @@ type Report = {
 }
 const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
-function verifyApi(root: string, build: string, api: string) {
+export function verifyApi(root: string, build: string, api: 'webgl2' | 'webgpu') {
   const raw = readFileSync(join(root, api, 'report.json'))
   const report: Report = JSON.parse(raw.toString())
   assert.equal(report.api, api)
@@ -88,7 +88,23 @@ function verifyApi(root: string, build: string, api: string) {
         )
       else assert.equal(actual, value)
     }
-    if (job.name === 'steer' || job.name === 'paint') {
+    if (job.audit) {
+      assert.ok(Array.isArray(frame.writes), 'Missing device writes')
+      let geometry = 0
+      for (const w of frame.writes) {
+        assert.ok(
+          Number.isSafeInteger(w.allocation) &&
+            w.allocation > 0 &&
+            Number.isSafeInteger(w.offset) &&
+            w.offset >= 0 &&
+            Number.isSafeInteger(w.bytes) &&
+            w.bytes >= 0,
+        )
+        if (/^scene\.(vertices|indices)$/.test(w.label)) geometry += w.bytes
+      }
+      assert.equal(geometry, frame.geometryBytes)
+    }
+    if (['steer', 'center', 'paint', 'restore'].includes(job.name)) {
       assert.equal(frame.created, 0)
       assert.equal(frame.geometryBytes, 0)
     }

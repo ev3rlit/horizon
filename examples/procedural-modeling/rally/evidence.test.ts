@@ -16,8 +16,14 @@ test('03 covers the fixed shots, the old material control and both complete deta
   for (const j of jobs)
     assert.deepEqual(
       dimensions(j),
-      j.sweep !== undefined || j.motion !== undefined ? [1920, 1080] : [3840, 2160],
+      j.audit || j.sweep !== undefined || j.motion !== undefined ? [1920, 1080] : [3840, 2160],
     )
+  const edits = jobs.filter((j) => j.audit)
+  assert.deepEqual(
+    edits.map((j) => j.name),
+    ['resident', 'steer', 'center', 'paint', 'restore', 'preview', 'refined'],
+  )
+  assert.ok(edits.every((j) => j.shot === 'Bfront' && !j.style))
   assert.equal(jobs.filter((j) => /^Edoor-/.test(j.name)).length, 3)
 })
 test('Reject missing motion samples and an invalid device or extra arguments before any device call', async () => {

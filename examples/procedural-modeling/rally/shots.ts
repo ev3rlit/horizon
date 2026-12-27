@@ -24,11 +24,13 @@ export function schedule() {
   }
   for (const door of [0, 32.5, 65]) jobs.push({ name: 'Edoor-' + door, shot: 'Edoor', state: { door } })
   jobs.push(
-    { name: 'resident', shot: 'Bfront' },
-    { name: 'steer', shot: 'Bfront', state: { steer: 0.48 } },
-    { name: 'paint', shot: 'Bfront', state: { steer: 0.48, red: true } },
-    { name: 'preview', shot: 'Dgap', state: { flare: 12 }, preview: true },
-    { name: 'refined', shot: 'Dgap', state: { flare: 12 }, preview: false },
+    { name: 'resident', shot: 'Bfront', audit: true },
+    { name: 'steer', shot: 'Bfront', audit: true, state: { steer: 0.48 } },
+    { name: 'center', shot: 'Bfront', audit: true },
+    { name: 'paint', shot: 'Bfront', audit: true, state: { red: true } },
+    { name: 'restore', shot: 'Bfront', audit: true },
+    { name: 'preview', shot: 'Bfront', audit: true, state: { flare: 12 }, preview: true },
+    { name: 'refined', shot: 'Bfront', audit: true, state: { flare: 12 }, preview: false },
     { name: 'edited', shot: 'Bfront', state: edited },
   )
   for (const style of ['studio', 'clay', 'stripes'] as const) {
@@ -50,7 +52,7 @@ export function schedule() {
   return jobs
 }
 export function dimensions(frame: Frame) {
-  return frame.motion !== undefined || frame.sweep !== undefined
+  return frame.audit || frame.motion !== undefined || frame.sweep !== undefined
     ? limits.screen.moving
     : limits.screen.still
 }

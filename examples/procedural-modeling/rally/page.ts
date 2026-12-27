@@ -20,6 +20,7 @@ export type Frame = {
   motion?: number
   full?: boolean
   control?: boolean
+  audit?: boolean
   preview?: boolean
 }
 let idx = 0
@@ -92,6 +93,7 @@ async function prepare(width: number, height: number, style: Studio, stamp = fal
     return {
       state,
       created,
+      ...(frame.audit ? { writes } : {}),
       before,
       revision: prepared.revision,
       wing,

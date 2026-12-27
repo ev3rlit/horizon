@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { buildId, prepare, preflight, replayPreparation } from './evidence'
 import { capture } from './capture'
 import { schedule } from './shots'
-import { measure, verifyCaptures } from './measurement'
+import { measure, verifyApi } from './measurement'
 import { verifyRally } from './ledger'
 
 // No command iterates over devices, retries a failed capture or reserves a second slot.
@@ -46,8 +46,14 @@ export async function run(args: string[]) {
     const p = await replayPreparation(root)
     const measured = readdirSync(root).some((n) => /^rally07[-.]/.test(n))
     const ledger = measured ? verifyRally(root) : { attempts: 0 }
-    const missing = ['webgl2', 'webgpu'].filter((api) => !existsSync(join(root, api, 'report.json')))
-    const hardware = missing.length ? { missing } : verifyCaptures(root, p.build)
+    const apis = ['webgl2', 'webgpu'] as const
+    const missing = apis.filter((api) => !existsSync(join(root, api, 'report.json')))
+    const hardware = {
+      missing,
+      ...Object.fromEntries(
+        apis.filter((api) => !missing.includes(api)).map((api) => [api, verifyApi(root, p.build, api)]),
+      ),
+    }
     return {
       root,
       build: p.build,
