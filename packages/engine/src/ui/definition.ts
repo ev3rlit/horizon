@@ -158,6 +158,9 @@ export const declarations = Object.freeze({
   emit: (port: string, args?: Fields) => ({ emit: action(port, args) }),
   request: (port: string, args?: Fields) => ({ request: action(port, args) }),
   connect: (output: string, owner: string): Link => ({ output, owner }),
+  /** Compose a portable editor tool. Declare all input, output and effect ports before linking.
+   * @example ui.tool({id:'amount',version:1,body:ui.text('value','42')})
+   */
   tool: (spec: Template) => define({ ...spec, kind: 'tool' }),
   workspace: (spec: Template) => define({ ...spec, kind: 'workspace' }),
 })

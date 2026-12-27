@@ -225,3 +225,99 @@ export function panelForm(id: string, version: number, fields: readonly PanelFie
     }),
   })
 }
+
+/**
+ * Present a named observation, with its unit kept separate from the number.
+ * @example valueField({ key: 'height', label: 'Height', text: ui.input('height', 'value', 'current'), unit: 'm' })
+ */
+export function valueField({
+  key,
+  label,
+  text,
+  unit,
+}: {
+  key: string
+  label: string
+  text: unknown
+  unit?: string
+}): Part {
+  return ui.group(
+    key,
+    [
+      ui.text('label', label),
+      ui.text('amount', text, { name: label, style: { numeric: true } }),
+      ...(unit ? [ui.text('unit', unit)] : []),
+    ],
+    { layout: ui.distribute('inline', 8) },
+  )
+}
+
+/**
+ * Keep the full user's text, including incomplete decimals. Emit a local edit only.
+ * @example draftField({ key: 'size', field: 'height', label: 'Height', raw: '0.', error: '', disabled: false })
+ */
+export function draftField({
+  key,
+  label,
+  field,
+  raw,
+  error,
+  disabled,
+}: {
+  key: string
+  label: string
+  field: string
+  raw: unknown
+  error: unknown
+  disabled: unknown
+}): Part {
+  return ui.group(
+    key,
+    [
+      ui.group(
+        'line',
+        [
+          ui.text('label', label),
+          ui.control('input', {
+            role: 'textbox',
+            name: label,
+            value: raw,
+            disabled,
+            description: error,
+            outputs: { edit: ui.emit('edit', { field: ui.constant(field), raw: ui.event('raw') }) },
+          }),
+        ],
+        { layout: ui.distribute('inline', 8) },
+      ),
+      ui.text('error', error, { role: 'status' }),
+    ],
+    { layout: ui.distribute('block', 2) },
+  )
+}
+
+/**
+ * Repeat a caller-supplied view with stable keys, preserving the row's actions.
+ * @example recordList({ key: 'list', label: 'Events', items: ui.input('rows'), keyBy: ui.item('key'), row: ui.text('name', ui.item('name')) })
+ */
+export function recordList({
+  key,
+  label,
+  items,
+  keyBy,
+  row,
+}: {
+  key: string
+  label: string
+  items: unknown
+  keyBy: unknown
+  row: Part
+}): Part {
+  return ui.group(
+    key,
+    [
+      ui.text('title', label),
+      ui.repeat('rows', { items, keyBy, layout: ui.distribute('block', 6) }, row),
+    ],
+    { layout: ui.distribute('block', 6) },
+  )
+}
