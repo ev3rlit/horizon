@@ -1,4 +1,5 @@
 import { asFault, fault } from '../ir/fault'
+import { readStaticMaterial, staticExtensions, type GlbFinish } from './static-pbr'
 import { err, ok, type Result } from '../engine'
 import { compose, cross, decompose, dot, multiply, normalize, rotate, type Matrix } from './math'
 import { deriveTangents } from './meshes'
@@ -10,10 +11,14 @@ export type GltfMaterial = Readonly<{
   alphaMode: 'OPAQUE' | 'MASK' | 'BLEND'
   doubleSided: boolean
   extensions: readonly string[]
+  /** Present only for a validated static PBR binding. */
+  finish?: GlbFinish
 }>
 export type GltfOptions = Readonly<{
   /** Put before every id, so that several files can share a world. Default `gltf`. */
   prefix?: string
+  /** Opt into pbr-static@2 coating, transmission and emission semantics. */
+  profile?: 'model.glb@1' | 'pbr-static@2'
   /** Material program for each material. Default: `standard` for all. */
   program?: (material: GltfMaterial) => string
   /** Loads a relative URI. Without it a file that refers to other files is rejected. */
@@ -127,9 +132,19 @@ export async function loadGltf(
   data: ArrayBuffer | Uint8Array | string,
   options: GltfOptions = {},
 ): Promise<GltfParts> {
+  return readGltf(data, options)
+}
+
+/** Optional source correspondence for modeling. Flat normals duplicate display vertices. */
+export type PrimitiveSource = Readonly<{ id: string; original?: Uint32Array }>
+export async function readGltf(
+  data: ArrayBuffer | Uint8Array | string,
+  options: GltfOptions,
+  sources?: Map<string, PrimitiveSource>,
+): Promise<GltfParts> {
   const { gltf, binary } = parse(data)
   const prefix = options.prefix ?? 'gltf'
-  const notes = check(gltf)
+  const notes = check(gltf, options.profile)
   const buffers = await Promise.all(
     (gltf.buffers ?? []).map(async (buffer, i) => {
       const bytes =
@@ -164,7 +179,10 @@ export async function loadGltf(
     const list = source.primitives.map((primitive, i) => {
       const path = ['meshes', index, 'primitives', i]
       if (primitive.targets?.length) notes.add('Morph targets are not loaded; the base shape is used.')
-      const mesh = readPrimitive(`${prefix}/mesh/${index}/${i}`, primitive, path, read)
+      for (const name of Object.keys(primitive.attributes))
+        if (!['POSITION', 'NORMAL', 'TANGENT', 'TEXCOORD_0', 'COLOR_0'].includes(name))
+          notes.add(`Vertex attribute ${name} is not loaded.`)
+      const mesh = readPrimitive(`${prefix}/mesh/${index}/${i}`, primitive, path, read, sources)
       const surface = surfaceOf(primitive.material, [...path, 'material'])
       const material = primitive.material === undefined ? {} : gltf.materials![primitive.material]
       checkCoordinates(material, primitive, path)
@@ -193,7 +211,8 @@ export async function loadGltf(
         // Uneven scale under a rotation shears, which an instance cannot hold. Such a mesh is
         // baked instead, and it keeps its exact shape.
         const parts = decompose(world)
-        const baked = parts ? mesh : bake(mesh, world, `${mesh.id}@${index}`)
+        const baked = parts ? mesh : bakeLinear(mesh, world, `${mesh.id}@${index}`)
+        if (!parts && sources) sources.set(baked.id, sources.get(mesh.id)!)
         if (!used.has(baked.id)) meshes.push(baked)
         used.add(baked.id)
         const position = [world[12], world[13], world[14]] as const
@@ -309,14 +328,41 @@ export function parse(data: ArrayBuffer | Uint8Array | string): {
   return { gltf, binary }
 }
 
-function check(gltf: Gltf): Set<string> {
+function check(gltf: Gltf, profile: GltfOptions['profile']): Set<string> {
+  if (profile !== undefined && profile !== 'model.glb@1' && profile !== 'pbr-static@2')
+    throw fault('gltfProfile', ['profile'], 'Unknown glTF material profile.')
+  const supportedHere =
+    profile === 'pbr-static@2' ? new Set([...supported, ...staticExtensions]) : supported
+  if (profile === 'pbr-static@2') {
+    const used = new Set(gltf.extensionsUsed)
+    const required = new Set(gltf.extensionsRequired)
+    const actual = new Set<string>()
+    for (const [i, material] of (gltf.materials ?? []).entries()) {
+      for (const name of Object.keys(material.extensions ?? {})) {
+        actual.add(name)
+        if (!used.has(name) || !required.has(name))
+          throw fault(
+            'gltfExtension',
+            ['materials', i, 'extensions', name],
+            'Static material extensions must be marked used and required.',
+          )
+      }
+    }
+    for (const name of staticExtensions)
+      if ((used.has(name) || required.has(name)) && !actual.has(name))
+        throw fault(
+          'gltfExtension',
+          ['extensionsRequired', name],
+          'A declared material extension has no payload.',
+        )
+  }
   const version = gltf.asset?.minVersion ?? gltf.asset?.version
   if (!version?.startsWith('2.'))
     throw fault('gltfVersion', ['asset', 'version'], 'Only glTF 2.0 is supported.', {
       version: version ?? null,
     })
   gltf.extensionsRequired?.forEach((name, i) => {
-    if (!supported.has(name))
+    if (!supportedHere.has(name))
       throw fault(
         'gltfExtension',
         ['extensionsRequired', i],
@@ -326,7 +372,7 @@ function check(gltf: Gltf): Set<string> {
   })
   const notes = new Set<string>()
   for (const name of gltf.extensionsUsed ?? [])
-    if (!supported.has(name) && name !== 'KHR_texture_transform')
+    if (!supportedHere.has(name) && name !== 'KHR_texture_transform')
       notes.add(`The optional extension ${name} is not applied.`)
   if (gltf.animations?.length) notes.add('Animations are not loaded.')
   return notes
@@ -516,7 +562,13 @@ export function accessorReader(gltf: Gltf, buffers: readonly Uint8Array[], stric
   }
 }
 
-function readPrimitive(id: string, primitive: Primitive, path: (string | number)[], read: Read): Mesh {
+function readPrimitive(
+  id: string,
+  primitive: Primitive,
+  path: (string | number)[],
+  read: Read,
+  sources?: Map<string, PrimitiveSource>,
+): Mesh {
   const mode = primitive.mode ?? 4
   if (mode < 4 || mode > 6)
     throw fault('gltfMode', [...path, 'mode'], 'Points and lines are not supported.', { mode })
@@ -530,6 +582,7 @@ function readPrimitive(id: string, primitive: Primitive, path: (string | number)
       ? Uint32Array.from({ length: count }, (_, i) => i)
       : Uint32Array.from(read(primitive.indices, ['SCALAR'], path))
   const indices = triangles(list, mode)
+  sources?.set(id, { id, original: NORMAL === undefined ? indices : undefined })
   const uvs = TEXCOORD_0 === undefined ? undefined : Float32Array.from(read(TEXCOORD_0, ['VEC2'], path))
   const colors = COLOR_0 === undefined ? undefined : read(COLOR_0, ['VEC3', 'VEC4'], path)
   const mesh = {
@@ -596,7 +649,7 @@ function unshare(mesh: Omit<Mesh, 'normals'>): Mesh {
   }
 }
 /** Applies the linear part of a matrix to a mesh, including its winding when it mirrors. */
-function bake(mesh: Mesh, m: Matrix, id: string): Mesh {
+export function bakeLinear(mesh: Mesh, m: Matrix, id: string): Mesh {
   const [x, y, z] = [0, 4, 8].map((i): Vec3 => [m[i], m[i + 1], m[i + 2]])
   const volume = dot(cross(x, y), z)
   const sign = volume < 0 ? -1 : 1
@@ -702,6 +755,7 @@ function readMaterial(
     occlusion: idOf(material.occlusionTexture, 'data', [...path, 'occlusionTexture']),
     emissive: idOf(material.emissiveTexture, 'color', [...path, 'emissiveTexture']),
   }
+  const binding = options.profile === 'pbr-static@2' ? readStaticMaterial(material, path) : undefined
   const given = Object.entries(textures).filter(([, texture]) => texture !== undefined)
   return {
     id,
@@ -711,7 +765,11 @@ function readMaterial(
         alphaMode,
         doubleSided: material.doubleSided ?? false,
         extensions: Object.keys(material.extensions ?? {}),
-      }) ?? 'standard',
+        ...(binding && { finish: binding.finish }),
+      }) ??
+      binding?.program ??
+      'standard',
+    ...(binding?.extra && { extra: binding.extra }),
     baseColor: pbr.baseColorFactor ?? [1, 1, 1, 1],
     metallic: pbr.metallicFactor ?? 1,
     roughness: pbr.roughnessFactor ?? 1,

@@ -11,6 +11,7 @@ import {
   musicReviewSchema,
   vfxReviewSchema,
   partSummarySchema,
+  modelSummarySchema,
   sourceSpanSchema,
   pluginLockSchema,
   quantitySchema,
@@ -126,7 +127,10 @@ const linked = z.strictObject({
     'signals',
     'meter',
     'verticalBody',
+    'model3d',
+    'modeling.source',
   ]),
+  model: modelSummarySchema.optional(),
   entities: z.int().nonnegative(),
   rules: z.int().nonnegative(),
   save: saveInfo.optional(),
@@ -235,7 +239,7 @@ export const sourceReview: Resource = {
   kind: 'source',
   aliases: ['declaration'],
   summary:
-    'Review game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, surfaces, visual effects, bursts, audio graphs, music, soundtracks, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
+    'Review model, modeling source, game, composition, scenario, world, domain, network, snapshot, save, room, streaming, trials, measures, signals, fields, surfaces, visual effects, bursts, audio graphs, music, soundtracks, tracks, clips, blend trees, skeletons, rigs, meters or vertical motion',
   operations: [
     ...sourceSelections,
     operation({

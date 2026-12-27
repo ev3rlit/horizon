@@ -1,0 +1,42 @@
+header:
+  kind: modeling.project
+  version: 1
+  unit: m
+  angle: rad
+  seed: 42
+  definitions:
+    library: workshop@2
+    contentId: everlight.modeling/2
+    generator: panelAssembly@1
+  panel:
+    model: armor@1
+    finish: paint@1
+    height: 4
+    depth: 6
+    bevel: 0.2
+    inset: 0.2
+revision: 3
+version: '1'
+shared:
+  width: 10
+  lift: 0.5
+  offsetX: 0
+  color: '#315C84'
+asset: B05
+assembly:
+  recipe:
+    outputs:
+      hull: deck@1
+      armor: armor@1
+      engine: shell@1
+      radiator: fin@1
+      cockpit: shell@1
+    attachment: base@1
+    detail: detail-zone@1
+    clearance: 0.25
+  cockpitX: 10.25
+overrides:
+  ship/armor/port:
+    lift: 0.3
+    offsetX: 0.25
+    color: '#C47534'

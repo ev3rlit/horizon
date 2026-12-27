@@ -1,4 +1,6 @@
 import { indexLines, offsetFor } from '../model/reading'
+import { ModelInspector } from './ModelInspector'
+import type { SourceDraft } from '../model/editor'
 import { SourceArea } from './SourceArea'
 import { useMemo, useRef, useState, type RefObject } from 'react'
 import { stringify } from 'yaml'
@@ -8,19 +10,20 @@ import {
   Download,
   CornerDownRight,
   FileCode,
+  Box,
   FolderOpen,
   Link2,
   RotateCcw,
   Timer,
 } from 'lucide-react'
-import { declarationSource, type Diagnostic } from '../../../engine/src/authoring'
+import type { Diagnostic } from '../../../engine/src/authoring'
 import { EngineFault, issue, type SourcePath } from '../../../engine/src/result'
 import { serializeWorld } from '../../../engine/src/world'
 import { frameIndex } from '../../../engine/src/shot'
 import { download, readFile } from '../host/files'
 import boreal from '../../../../examples/studio/works/01-boreal.ts?raw'
 import initialSignal from '../../../cli/examples/gravity.signals.yaml?raw'
-import { planWorld } from '../model/edit'
+import { inspectDeclaration } from '../model/declaration'
 import { inspectSignals, connectionState, replaceSignalInput } from '../model/signals'
 import { Button } from './controls'
 import type { ToolProps } from './Properties'
@@ -71,17 +74,13 @@ export function Declaration({ editor, id }: ToolProps) {
           (mode === 'json' ? serializeWorld(game.world) : stringify(game.world, { lineWidth: 0 }))),
     [mode, draft, game, readonly, original],
   )
-  const problem = useMemo(() => {
-    if (!draft || readonly) return
-    const source = declarationSource(text, draft.format)
-    const data = source.read()
-    const result = data.ok
-      ? planWorld(game, [
-          { kind: 'replace', world: data.value, document: draft.document, revision: draft.revision },
-        ])
-      : data
-    return !result.ok ? source.diagnose(result.error)[0] : undefined
-  }, [text, game, draft, readonly])
+  const inspection = useMemo(
+    () => (draft && !readonly ? inspectDeclaration(game, draft) : undefined),
+    [game, draft, readonly],
+  )
+  const problem = inspection?.where
+  const model = inspection?.model
+  const [preview, inspect] = useState<{ draft: SourceDraft; source: unknown }>()
   async function read(file: File) {
     try {
       const { text, name } = await readFile(file)
@@ -132,7 +131,7 @@ export function Declaration({ editor, id }: ToolProps) {
         />
         <Button
           icon={FolderOpen}
-          label="월드 사본 열기"
+          label="월드 사본 열기 또는 모델 원본 검사"
           disabled={!!draft}
           onClick={() => open.current?.click()}
         />
@@ -141,12 +140,37 @@ export function Declaration({ editor, id }: ToolProps) {
         <FileCode />
         {readonly
           ? (original?.name ?? 'works/01-boreal.ts') + ' · 읽기 전용'
-          : game.world.name + ' · ' + (draft ? '초안 v' + draft.revision : '사본 v' + game.revision)}
+          : model
+            ? inspection?.editable
+              ? '모델 원본'
+              : '모델 원본 · 검사 전용'
+            : game.world.name + ' · ' + (draft ? '초안 v' + draft.revision : '사본 v' + game.revision)}
+        {draft && inspection?.editable && (
+          <Button
+            icon={Box}
+            label="모델 3D 편집"
+            text="3D 편집"
+            onClick={() => inspect({ draft, source: inspection.editable })}
+          />
+        )}
       </small>
+      {preview && (
+        <ModelInspector
+          scope={id}
+          source={preview.source}
+          format={preview.draft.format}
+          close={() => inspect(undefined)}
+          apply={(next) => {
+            if (editor.sources.get(id) !== preview.draft || editor.busy) return false
+            editor.text(id, preview.draft.format, next)
+            return editor.sources.get(id)?.text === next
+          }}
+        />
+      )}
       <SourceArea
         {...{ editor, id, area }}
         buffer={mode}
-        label="월드 선언"
+        label={model ? '모델 선언' : '월드 선언'}
         value={text}
         readOnly={readonly}
         problem={problem?.start.line}
@@ -157,7 +181,15 @@ export function Declaration({ editor, id }: ToolProps) {
       {problem && <Problem where={problem} area={area} />}
       {!readonly && (
         <div className="actions">
-          <small>{problem ? '검사 실패' : draft ? '적용 가능' : '현재 월드'}</small>
+          <small>
+            {inspection?.error
+              ? '검사 실패'
+              : model
+                ? '모델 검사 통과'
+                : draft
+                  ? '적용 가능'
+                  : '현재 월드'}
+          </small>
           <Button
             label="선언 취소"
             icon={RotateCcw}
@@ -169,7 +201,7 @@ export function Declaration({ editor, id }: ToolProps) {
             icon={Check}
             label="선언 적용"
             text="선언 적용"
-            disabled={!draft || editor.busy || !!problem}
+            disabled={!draft || editor.busy || !!inspection?.error || model}
             onClick={() => void editor.commitText(id)}
           />
         </div>

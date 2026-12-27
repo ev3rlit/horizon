@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rally 07 · Everlight</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/viewer.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wordmark">
+        <svg viewBox="0 0 38 28" width="38" height="28" aria-hidden="true">
+          <path fill="#124d51" d="M0 26 11 2h8L8 26zm11 0L22 2h8L19 26z" />
+          <path fill="#e76f37" d="m22 26 6-13h8l-6 13z" />
+        </svg>
+        EVERLIGHT
+      </div>
+      <span class="section-name">차량 스튜디오</span>
+      <div class="actions">
+        <select aria-label="그래픽 API" id="api">
+          <option value="webgpu">WebGPU</option>
+          <option value="webgl2">WebGL 2</option>
+        </select>
+        <input id="file" type="file" accept="application/json,.json" hidden />
+        <button id="load">불러오기</button>
+        <button id="save" class="solid">
+          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3" />
+          </svg>
+          설정 저장
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="visual" aria-label="차량 미리보기">
+        <div class="stage">
+          <canvas tabindex="0" aria-label="Rally 07 3D 모델" aria-describedby="guide"></canvas>
+          <div id="status" role="status">차량을 준비하고 있습니다</div>
+          <div id="marker" hidden><i></i></div>
+          <div class="tools">
+            <button id="minus" aria-label="축소" title="축소 (−)">−</button>
+            <button id="plus" aria-label="확대" title="확대 (+)">+</button>
+            <button id="fit" aria-label="시점 복원" title="시점 복원 (F)">
+              <svg width="18" height="18" viewBox="0 0 20 20">
+                <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <nav id="shots" aria-label="촬영 시점">
+          <button data-shot="Bfront">전면</button><button data-shot="Brear">후면</button>
+          <button data-shot="Dgap">펜더</button><button data-shot="Dlamp">헤드램프</button>
+          <button data-shot="Dtire">휠</button><button data-shot="Dseat">시트</button>
+          <button data-shot="Ddial">계기판</button><button data-shot="Edriver">운전석</button>
+        </nav>
+        <div class="caption">
+          <strong id="selected" aria-live="polite">부품을 클릭해 선택</strong>
+          <span id="guide">드래그 회전 · Shift 이동 · 휠 확대 · Alt 유리 통과</span>
+        </div>
+      </section>
+      <aside>
+        <div class="heading">
+          <h1>Rally <em>07</em></h1>
+          <button type="button" id="reset" title="모든 차량 설정 복원">초기화</button>
+        </div>
+        <div class="options">
+          <button data-config="base" aria-pressed="true">기본형</button>
+          <button data-config="edited" aria-pressed="false">변경형</button>
+        </div>
+        <div class="row">
+          <label for="style">조명과 표면</label>
+          <select id="style">
+            <option value="studio">스튜디오</option>
+            <option value="outdoor">야외광</option>
+            <option value="clay">무광</option>
+            <option value="stripes">반사선</option>
+          </select>
+        </div>
+        <div class="group">
+          <h2>외장</h2>
+          <div class="row">
+            <span>차체 색상</span>
+            <div class="colors">
+              <span id="color"></span>
+              <button data-paint="teal" aria-label="청록" title="청록"></button>
+              <button data-paint="red" aria-label="적갈색" title="적갈색"></button>
+            </div>
+          </div>
+          <div class="row">
+            <label for="wideRim">림 지름</label>
+            <select id="wideRim">
+              <option value="16">16 인치</option>
+              <option value="17">17 인치</option>
+            </select>
+          </div>
+          <label class="row" for="lit">전조등<input type="checkbox" id="lit" role="switch" /></label>
+          <div id="geometry"></div>
+        </div>
+        <div class="group">
+          <h2>자세</h2>
+          <div id="pose"></div>
+        </div>
+        <div id="notice" role="alert"></div>
+      </aside>
+    </main>
+    <script type="module" src="/viewer.js"></script>
+  </body>
+</html>

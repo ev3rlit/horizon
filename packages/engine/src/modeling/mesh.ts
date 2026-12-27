@@ -1,6 +1,7 @@
 import { attempt, EngineFault, issue, type SourcePath } from '../result.js'
 import type { ModelPlan } from './compile.js'
 import type { Shape } from './schema.js'
+import { linearRGB } from './rgb.js'
 
 /** Local, counterclockwise triangles. Indexed attributes share one vertex index. */
 export type Surface = Readonly<{
@@ -21,10 +22,6 @@ export type ModelMesh = Readonly<{
 
 function fail(code: string, path: SourcePath): never {
   throw new EngineFault(issue('model.' + code, { phase: 'compile', path }))
-}
-function linear(c: number) {
-  const v = c / 255
-  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
 }
 const vertexLimit = 3_000_000
 
@@ -74,10 +71,7 @@ export function bakeModel(plan: ModelPlan, tessellate: Tessellate): ModelMesh {
     const cx = b * f - c * e,
       cy = c * d - a * f,
       cz = a * e - b * d
-    const rgb = parseInt(tint.slice(1), 16)
-    const r = linear(rgb >> 16),
-      green = linear((rgb >> 8) & 255),
-      blue = linear(rgb & 255)
+    const [r, green, blue] = linearRGB(tint)
     for (let j = 0; j < count; j++) {
       const corner = reversed && j % 3 !== 0 ? j + (j % 3 === 1 ? 1 : -1) : j
       const k = surface.index ? surface.index[corner] : corner

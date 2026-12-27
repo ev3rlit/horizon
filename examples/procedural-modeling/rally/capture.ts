@@ -1,0 +1,121 @@
+import { mkdirSync, writeFileSync, renameSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { withGpuPage } from '../../../packages/rendering/tools/gpu-page'
+import { acquireLock, within, type Api } from '../measure-evidence'
+import { checkGpuProcesses } from '../verify-processes'
+import { createHash } from 'node:crypto'
+import { dimensions, type ShotFrame } from './shots'
+import type { Submission } from './page'
+import { edited } from './parts'
+
+export const quick: ShotFrame[] = [
+  { name: 'front', shot: 'Bfront' },
+  { name: 'rear', shot: 'Brear' },
+  { name: 'lamp', shot: 'Dlamp' },
+  { name: 'wheel', shot: 'Dtire' },
+  { name: 'cabin', shot: 'Dseat', state: { door: 65 } },
+  { name: 'dial', shot: 'Ddial' },
+  { name: 'steer', shot: 'Bfront', state: { steer: 0.48 } },
+  { name: 'paint', shot: 'Bfront', state: { steer: 0.48, red: true } },
+  { name: 'action', shot: 'Bfront', state: edited },
+  { name: 'reflection', shot: 'Dgap', style: 'stripes', sweep: 42 },
+]
+export async function capture(dir: string, api: Api, jobs: ShotFrame[], width = 1600, height = 900) {
+  if (!['webgl2', 'webgpu'].includes(api)) throw Error('Expected webgl2 or webgpu')
+  mkdirSync(dir)
+  const report = {
+    build: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+    api,
+    width,
+    height,
+    stage: 'reserved',
+    browser: '',
+    adapter: '',
+    frames: [] as unknown[],
+    resources: [] as unknown[],
+    optics: null as unknown,
+  }
+  const save = (stage: string) => {
+    report.stage = stage
+    writeFileSync(join(dir, 'next.json'), JSON.stringify(report, null, 2))
+    renameSync(join(dir, 'next.json'), join(dir, 'report.json'))
+  }
+  save('lock')
+  let release: (() => void) | undefined
+  try {
+    release = acquireLock(join(tmpdir(), 'everlight-execution-gpu.lock'), {
+      pid: process.pid,
+      api,
+      dir,
+    })
+    checkGpuProcesses()
+    save('browser')
+    await withGpuPage(
+      fileURLToPath(new URL('./page.ts', import.meta.url)),
+      async (page, { browser }) => {
+        report.browser = browser.version()
+        const call = <T>(n: string, arg?: unknown) =>
+          page.evaluate<T>('globalThis.' + n + '(' + JSON.stringify(arg ?? null) + ')')
+        save('probe')
+        report.adapter = await within('probe', 25000, () => call<string>('probe', api))
+        if (!report.adapter || /software|llvmpipe|swiftshader/i.test(report.adapter))
+          throw Error('No hardware')
+        let active = ''
+        async function dispose() {
+          report.resources.push(await within('release', 15000, () => call('closeScene')))
+        }
+        for (const job of jobs) {
+          const style = job.style ?? 'studio'
+          const [w, h] = jobs === quick ? [width, height] : dimensions(job)
+          const next = [style, w, h].join('-')
+          if (active !== next) {
+            if (active) await dispose()
+            save('setup ' + next)
+            await page.setViewportSize({ width: w, height: h })
+            await within('scene', 55000, () => call('setup', [w, h, style]))
+            active = next
+          }
+          if (report.frames.length % 30 === 0 || job.motion === undefined) save(job.name)
+          report.stage = job.name
+          await within(job.name, 15000, async () => {
+            const sample = await call<Submission>('draw', job)
+            if (
+              ['steer', 'center', 'paint', 'restore'].includes(job.name) &&
+              (sample.created || sample.geometryBytes)
+            )
+              throw Error('Unexpected geometry transfer')
+            if (sample.revision !== sample.state.revision) throw Error('Stale submission')
+            const bytes = await page.screenshot({ timeout: 15000 })
+            writeFileSync(join(dir, job.name + '.png'), bytes, { flag: 'wx' })
+            if (bytes.readUInt32BE(16) !== w || bytes.readUInt32BE(20) !== h)
+              throw Error('Resolution mismatch')
+            report.frames.push({
+              ...job,
+              ...sample,
+              width: w,
+              height: h,
+              sha256: createHash('sha256').update(bytes).digest('hex'),
+            })
+            console.log(api, job.name, sample.geometryBytes)
+          })
+        }
+        if (active) await dispose()
+        save('optics')
+        report.optics = await within('optics', 15000, () => call('glass'))
+        await within('release', 15000, () => call('release'))
+      },
+      { viewport: { width, height } },
+    )
+    save('complete')
+    return report
+  } catch (err) {
+    save('failed: ' + report.stage + ' ' + String(err))
+    throw err
+  } finally {
+    release?.()
+  }
+}
+if (import.meta.main) await capture(process.argv[2], process.argv[3] as Api, quick)

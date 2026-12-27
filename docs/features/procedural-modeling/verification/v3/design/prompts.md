@@ -1,0 +1,21 @@
+# 자동차 모델링 v3 콘셉트 제작 입력
+
+2026-12-27 · OpenAI 내장 ImageGen. 02 설계의 재질·조립 표현 목표를 공유하기 위한 시안이다. 실제 엔진 화면이나 실측 자료로 사용하지 않는다. 도면과 동작은 [치수 기준](datum.json)을 따른다. 같은 입력으로 재생성해도 동일한 픽셀을 기대하지 않는다.
+
+## [외관](exterior-concept.png)
+
+```text
+Use case: product-mockup
+Asset type: Exterior design target for an original high-budget real-time automotive modeling study.
+Produce a single very realistic high-end automotive studio photograph, wide landscape 16:9. One original, unbranded compact two-door rally restomod in a timeless late-1970s European sporting hatchback silhouette with a fast raked rear, generous glasshouse, beautifully sculpted power bulges, broad integral gently flared wheel arches and a taut shoulder line. Roughly 3.96 m long, 1.84 m wide, 1.39 m tall, 2.42 m wheelbase, realistic 652 mm diameter tires. Delightful but purposeful, low and athletic, realistic packaging. Deep ocean teal metallic enamel with two narrow parallel warm ivory stripes on the hood, warm ivory roof, a small ivory roundel with a simple black "7" on the visible door. Round ribbed glass main headlights with real layered reflectors, two small amber driving lamps below and inward, thin satin metal surround on a recessed dark horizontal slatted grille, tiny chrome details, black rubber window seals. Warm silver eight-spoke dished rally wheels, visible lug nuts and disc brakes, distinct black tire tread and sidewalls, no lettering. Honest, clear side and front glazing, two black leather sport seats with tobacco bolsters and a visible slim steering wheel. Mirrors and wipers are separate precision parts.
+The hero car fills 82 percent of frame width, front three-quarter view, near headlamp to the LEFT of the frame and flank extending right. All wheels and entire car in frame. Normal perspective from chest height, 55 mm lens, crisp front fender, real weight on the floor. Soft neutral cool light gray seamless cyclorama with a grounded soft contact shadow and a slight satin reflection under the tires. Strong long rectangular studio strip reflections on the curved fender, hood and shoulder. Smooth, continuous highlights on every unbroken panel, precise real gaps between metal panels, believable headlights, subtle clear coat. Photographic, detailed, sophisticated, restrained. No people, badges, brand identity, license plates, sponsor stickers, landscape, frame, graphics, blur, lettering other than the number 7, watermark or text overlay.
+```
+
+## [운전석](interior-concept.png)
+
+첫 번째 외관 이미지를 참조로 제공했다.
+
+```text
+Use case: identity-preserve
+Input image 1 is the design reference for the same original teal 1970s two-door rally restomod, black seats with tobacco bolsters, chrome brightwork and ivory roof. Produce a companion automotive design reference: a realistic premium interior studio photograph of the same left-hand-drive car, looking in from just outside its fully open driver-side door toward the dash and passenger side. Wide landscape 16:9 single photo. Show a deep teal metal door jamb and exposed hinge at left, black rubber weatherstrip, metal latch and sill, near bucket seat cushion in foreground and the second black sport bucket with tobacco brown bolsters, stitched perforated inserts and a separate headrest. Black leather three-spoke steering wheel, brushed aluminum spokes with circular lightening holes, plain dark center. Behind it, a compact recessed group of large round analog instruments with fine cream marks, metal rings and needles behind clear glass. Tactile black grained dash, fluted vents, mechanical switches, simple floor shifter with black ball knob, three pedals and dark ribbed mats. Pale studio environment visible through the windshield and passenger window, no landscape. Restrained reflections on glass that reveal rather than hide structure. A sliver of the striped teal hood visible beyond the wipers. Attention to the foam depth under stitch compression and subtle grain, machined edges, correct occlusion and scale. The design and color palette must match the reference photo. Natural 32mm lens, eye slightly above steering center, clear legible layered interior, realistic diffuse softbox light. No humans, brand identity, logos, watermarks, text overlays, modern digital screens, comic or illustration style.
+```

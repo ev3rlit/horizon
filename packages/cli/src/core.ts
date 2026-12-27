@@ -142,6 +142,7 @@ export {
   musicReviewSchema,
   vfxReviewSchema,
   partSummarySchema,
+  modelSummarySchema,
   reviewer,
   type ReviewFailure,
   type ConstraintInspection,

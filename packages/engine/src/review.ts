@@ -57,6 +57,11 @@ import {
   type Pose,
   type TrackPreview,
 } from './animation/index.js'
+import { compileModel } from './modeling/compile.js'
+import { openModelSource } from './modeling/evaluate.js'
+import { elementKeySchema } from './modeling/source.js'
+import { modelWorkshop } from './modeling/request.js'
+import { inspectModel } from './modeling/inspect.js'
 import { compileField, inspectField, compileSurface, inspectSurface } from './field/index.js'
 import { compileSignals, type SignalPlan } from './signals/index.js'
 import { compileTrials, until } from './trials/index.js'
@@ -117,7 +122,45 @@ export type ReviewFailure = {
   locations: readonly Diagnostic[]
   document?: 'plugins'
 }
+export const modelSummarySchema = z.strictObject({
+  instances: z.int().nonnegative(),
+  prototypes: z.int().nonnegative(),
+  parts: z
+    .array(
+      z.strictObject({
+        id: z.string(),
+        vertices: z.int(),
+        edges: z.int(),
+        faces: z.int(),
+        volume: z.number().nullable(),
+        role: z.string().optional(),
+        placements: z.array(z.array(z.string())).optional(),
+        faceAttributes: z
+          .array(
+            z.strictObject({
+              key: elementKeySchema,
+              role: z.string().optional(),
+              material: z.string().optional(),
+            }),
+          )
+          .optional(),
+      }),
+    )
+    .optional(),
+  selections: z
+    .array(
+      z.strictObject({
+        call: z.string(),
+        output: z.string(),
+        part: z.string(),
+        count: z.int(),
+        area: z.number(),
+      }),
+    )
+    .optional(),
+})
 type Linked = {
+  model?: z.infer<typeof modelSummarySchema>
   ok: true
   kind:
     | 'world'
@@ -149,6 +192,8 @@ type Linked = {
     | 'signals'
     | 'meter'
     | 'verticalBody'
+    | 'model3d'
+    | 'modeling.source'
   entities: number
   rules: number
   plugins?: PluginLock
@@ -404,6 +449,18 @@ export function reviewer({ features: defaults, data, registry }: Sources = {}) {
             path: ['controls'],
           }),
         }
+      if (tag === 'model3d' || tag === 'modeling.source') {
+        const linked: Linked = { ok: true, kind: tag, entities: 0, rules: 0 }
+        if (tag === 'model3d') {
+          const model = compileModel(doc)
+          linked.model = { instances: model.instances.length, prototypes: model.shapes.length }
+        } else {
+          const result = openModelSource(doc, modelWorkshop(doc))
+          if (!result.ok) return failure(result.error)
+          linked.model = inspectModel(result.value)
+        }
+        return execute ? { ...linked, time: 0, outputs: 0, recovered: 0 } : linked
+      }
       if (tag === 'controller') {
         const plan = compileController(doc)
         const movement = move === undefined ? undefined : reviewMovement(plan, move)

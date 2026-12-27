@@ -14,7 +14,13 @@ import {
   type ValueAt,
 } from './schema.js'
 export * from './schema.js'
-export { fieldInspector, surfaceInspector, unitLabel } from './spatial.js'
+export {
+  fieldInspector,
+  surfaceInspector,
+  modelPartInspector,
+  modelSelectionInspector,
+  unitLabel,
+} from './spatial.js'
 
 export type InspectionStep = EditStep
 export type InspectionRow = Readonly<{

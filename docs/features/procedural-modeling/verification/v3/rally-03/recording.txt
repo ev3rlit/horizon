@@ -1,0 +1,27 @@
+✔ Partial preview and committed fender match a fresh assembly and retain other prototype identities (1011.136667ms)
+✔ Left wing edit preserves the opposite positions, right hub and bonnet edge (850.469208ms)
+✔ All camera paths have stable endpoints and no missing frame (3.938625ms)
+✔ Both shader paths submit, pose and paint preserve geometry, compute=false (735.6565ms)
+✔ Both shader paths submit, pose and paint preserve geometry, compute=true (550.027584ms)
+✔ V1.4 browser control preserves the gallery wheelbase, all prototype buffers, addresses and placements (776.859834ms)
+✔ V1.4 studio assigns production finishes to the old car without changing the camera or lights (1237.016291ms)
+✔ V3.1: the Inspector projection, CLI and structured fender edit agree on owner, location and revision (3283.382458ms)
+✔ V3.2: missing assets, mixed versions and physical interference reject different candidates atomically (516.865792ms)
+✔ V3.2–4: partial replay, reverse order, undo, relocation and a further edit from the saved kit (4094.292083ms)
+✔ V3.4: stale file, interrupted commit, altered asset and directory traversal preserve the prior entry (566.886ms)
+✔ Reserves under a lock before device work, pins failures and rejects simulated input during real replay (21.431042ms)
+✔ Never hides a failed API or rearms a series after success (207.855291ms)
+✔ The best admissible batch survives a regression, the last slot is final (339.338666ms)
+✔ Incomplete, reordered, invalid or out-of-budget evidence cannot pass by being fast (89.536458ms)
+✔ Replay detects changes to a build, an adapter, the receipt and the original capture (35.488459ms)
+✔ Missing quality evidence stops before reservation, including a complete quick-only report (5.900042ms)
+✔ Display intervals include the boundary before frame zero and reject dropped frames (0.984666ms)
+✔ Full and automatic RGB differences preserve a single changed channel and its location (0.841208ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19888.154125

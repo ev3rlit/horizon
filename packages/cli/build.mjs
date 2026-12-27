@@ -50,6 +50,7 @@ const api = new Map([
   ['field', 'field'],
   ['physics', 'physics'],
   ['inspection', 'inspection'],
+  ['modeling', 'modeling'],
   ['audio', 'audio'],
   ['vfx', 'vfx'],
   ['animation', 'animation'],

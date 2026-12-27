@@ -1,0 +1,648 @@
+{
+  "kind": "modeling.source",
+  "version": 1,
+  "id": "plant",
+  "library": "workshop@3",
+  "unit": "m",
+  "angle": "rad",
+  "seed": 42,
+  "program": {
+    "version": 1,
+    "compose": [
+      {
+        "use": "part.asset@1",
+        "options": {
+          "id": "stem",
+          "asset": "stemShape",
+          "version": "1"
+        }
+      },
+      {
+        "use": "part.sculpt@1",
+        "options": {
+          "id": "sculpted",
+          "input": "stem",
+          "keys": [
+            [
+              "stem",
+              "vertex",
+              "3",
+              "0"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "1"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "2"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "3"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "4"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "5"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "6"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "7"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "8"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "9"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "10"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "11"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "12"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "13"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "14"
+            ],
+            [
+              "stem",
+              "vertex",
+              "3",
+              "15"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "0"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "1"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "2"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "3"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "4"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "5"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "6"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "7"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "8"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "9"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "10"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "11"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "12"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "13"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "14"
+            ],
+            [
+              "stem",
+              "vertex",
+              "4",
+              "15"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "0"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "1"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "2"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "3"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "4"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "5"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "6"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "7"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "8"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "9"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "10"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "11"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "12"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "13"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "14"
+            ],
+            [
+              "stem",
+              "vertex",
+              "5",
+              "15"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "0"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "1"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "2"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "3"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "4"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "5"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "6"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "7"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "8"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "9"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "10"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "11"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "12"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "13"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "14"
+            ],
+            [
+              "stem",
+              "vertex",
+              "6",
+              "15"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "0"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "1"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "2"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "3"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "4"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "5"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "6"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "7"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "8"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "9"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "10"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "11"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "12"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "13"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "14"
+            ],
+            [
+              "stem",
+              "vertex",
+              "7",
+              "15"
+            ]
+          ],
+          "center": [
+            0.125,
+            0.5,
+            0
+          ],
+          "radius": 0.25,
+          "delta": [
+            0.04,
+            0,
+            0
+          ],
+          "falloff": "quadratic"
+        }
+      },
+      {
+        "use": "part.skin@1",
+        "options": {
+          "id": "movingStem",
+          "input": "sculpted",
+          "rig": {
+            "asset": "plantRig",
+            "version": "1"
+          },
+          "weights": {
+            "asset": "stemWeights",
+            "version": "1"
+          },
+          "driver": {
+            "id": "wind",
+            "unit": "m/s",
+            "clock": "tick"
+          }
+        }
+      },
+      {
+        "use": "part.asset@1",
+        "options": {
+          "id": "leaf",
+          "asset": "leafShape",
+          "version": "1"
+        }
+      },
+      {
+        "use": "part.skin@1",
+        "options": {
+          "id": "movingLeaf",
+          "input": "leaf",
+          "rig": {
+            "asset": "plantRig",
+            "version": "1"
+          },
+          "weights": {
+            "asset": "leafWeights",
+            "version": "1"
+          },
+          "driver": {
+            "id": "wind",
+            "unit": "m/s",
+            "clock": "tick"
+          }
+        }
+      },
+      {
+        "use": "distance.sphere@1",
+        "options": {
+          "id": "ball",
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.125
+        }
+      },
+      {
+        "use": "volume.sample@1",
+        "options": {
+          "id": "fruitGrid",
+          "input": "ball",
+          "origin": [
+            -0.25,
+            -0.25,
+            -0.25
+          ],
+          "spacing": 0.03125,
+          "count": [
+            17,
+            17,
+            17
+          ],
+          "edge": "reject"
+        }
+      },
+      {
+        "use": "volume.surface@1",
+        "options": {
+          "id": "fruit",
+          "input": "fruitGrid",
+          "method": "tetra6",
+          "iso": 0
+        }
+      },
+      {
+        "use": "part.place@1",
+        "options": {
+          "id": "crown",
+          "input": "fruit",
+          "position": [
+            0,
+            2.125,
+            0
+          ]
+        }
+      },
+      {
+        "use": "part.skin@1",
+        "options": {
+          "id": "movingFruit",
+          "input": "crown",
+          "rig": {
+            "asset": "plantRig",
+            "version": "1"
+          },
+          "weights": {
+            "asset": "fruitWeights16",
+            "version": "1"
+          },
+          "driver": {
+            "id": "wind",
+            "unit": "m/s",
+            "clock": "tick"
+          }
+        }
+      }
+    ]
+  },
+  "outputs": [
+    "movingStem",
+    "movingLeaf",
+    "movingFruit"
+  ]
+}

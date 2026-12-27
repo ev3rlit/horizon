@@ -1,0 +1,47 @@
+{
+  "build": "8403d26670a7796879e8f22b5802df047e57119c",
+  "corners": [
+    {
+      "name": "LeftNose",
+      "stations": 73,
+      "maxMm": 0,
+      "maxDegrees": 0.0631756556721726,
+      "aboveQuarterDegree": 0
+    },
+    {
+      "name": "LeftTail",
+      "stations": 73,
+      "maxMm": 0,
+      "maxDegrees": 0.09192349940655904,
+      "aboveQuarterDegree": 0
+    },
+    {
+      "name": "RightNose",
+      "stations": 73,
+      "maxMm": 0,
+      "maxDegrees": 0.0631756556721726,
+      "aboveQuarterDegree": 0
+    },
+    {
+      "name": "RightTail",
+      "stations": 73,
+      "maxMm": 0,
+      "maxDegrees": 0.09192349940655904,
+      "aboveQuarterDegree": 0
+    }
+  ],
+  "fog": [
+    {
+      "part": "FrontFairing-1",
+      "cells": 1171,
+      "p95Degrees": 19.226682260194085,
+      "maxDegrees": 56.51762884665407
+    },
+    {
+      "part": "FrontFairing1",
+      "cells": 1170,
+      "p95Degrees": 17.934305003511938,
+      "maxDegrees": 47.58090010011363
+    }
+  ]
+}

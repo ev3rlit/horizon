@@ -1,0 +1,649 @@
+{
+  "stage": "p1",
+  "status": "complete",
+  "width": 1280,
+  "height": 720,
+  "unit": "RGB8",
+  "frames": {
+    "webgl2/armor8-still.png": {
+      "sha256": "5e01936f2615901b7b583067e212a9598b0d2b2ea2a6aed2e298b530036686bd",
+      "rgbSha256": "d9c6c1956c5215c3364610138ab67f4ffdb01fd3535d4d47ae9ef11fb7031115",
+      "brightPixels": 224920
+    },
+    "webgl2/armor8-orbit.png": {
+      "sha256": "d4cbaae35bbff6ccca05c9c2aba74dab7388166657d89e152aab09f5ad98b962",
+      "rgbSha256": "fa75358822b64f9aa38166e3f76977dabb5c8dfb67f55338213ba26a814d2ab8",
+      "brightPixels": 220791
+    },
+    "webgl2/armor8-move.png": {
+      "sha256": "9c22e5e6167636a9430d1bcca51da91eb45212ea34cd83253c323d4dbefa1bbd",
+      "rgbSha256": "16578764abd057075fae3794f1acbad4a855697dd50afe01208e8ba0530f9fec",
+      "brightPixels": 223872
+    },
+    "webgl2/armor-still.png": {
+      "sha256": "39c7850eef10cd75d1f04edaee3a3546f928afd3c7fc0da6cc6d82e5024e34de",
+      "rgbSha256": "761fafcd706082bbb553cb11fc151ae4428bee2e1e7aeb027fe76e116d4e8c03",
+      "brightPixels": 273353
+    },
+    "webgl2/armor-orbit.png": {
+      "sha256": "54d1c5bcdb7da65cbf09b64807eb4e83c3ba0602b823f3b4c073dcdbad633143",
+      "rgbSha256": "953febe70ab5a2ebf0f91823eaf95a03c1475e27d0a6adc42b873d90026d8daa",
+      "brightPixels": 272519
+    },
+    "webgl2/armor-move.png": {
+      "sha256": "6ad116bc275449fdb6e568e89ae7f53a83e70e121cb5c506c5c5ac25e762cf8f",
+      "rgbSha256": "61dbef4b12ff7b5a09f8226a4e2b4f7a45ac8fc41e7385ebaefab2446159586e",
+      "brightPixels": 276818
+    },
+    "webgl2/uv-still.png": {
+      "sha256": "4e7c8cb1338f8214600a054e538c1cced4c1c865bc03a32383989d622b89b5ef",
+      "rgbSha256": "f5a4a3ab943d7c9c68479bd5aef0aa30998ab31368a08fb9d953cac23c8e0017",
+      "brightPixels": 272050
+    },
+    "webgl2/uv-orbit.png": {
+      "sha256": "89c430e1949117e9e24be87e01b942fac4d02d283eb9d8099db243bf3a9b80d6",
+      "rgbSha256": "d20116114a2cc8c66d3f5c85bd5890d70aebc042c2e7730f17fc527d550acab8",
+      "brightPixels": 269431
+    },
+    "webgl2/uv-move.png": {
+      "sha256": "6ea9e4f76ecb9eba20cd7088bfba8d7d0000d9223fd33fd34c03409188337b38",
+      "rgbSha256": "524109844175e0e90fce8cc8cc2c549c45981492a690900cc2747ce96487b9dc",
+      "brightPixels": 274058
+    },
+    "webgl2/crate-still.png": {
+      "sha256": "7ba8d91a763b0fd86146606c82fafda6c2458f84e2f98401006468f20394755d",
+      "rgbSha256": "9b9e9f7bf711fbe7d4719369cc24327f82554f200e66fef24c2096e5ac788ffd",
+      "brightPixels": 222000
+    },
+    "webgl2/crate-orbit.png": {
+      "sha256": "6aee9c7cf3885a8cfae978c66d6076d3f93e9fe7fbea0718a3f55807f7a215d1",
+      "rgbSha256": "dd59bca63b711c2aa7dffa1778c085701c9cd321616ea308850fd2991c499bcb",
+      "brightPixels": 265619
+    },
+    "webgl2/crate-move.png": {
+      "sha256": "48f0f0b0e5395bf551fcd64eea849db577967efcefed2727e91059510b41b6bb",
+      "rgbSha256": "7031271ac91d24033748cae5a2f6d581f6ac1b3f70c9326b9abe9823a91ce5f2",
+      "brightPixels": 263600
+    },
+    "webgl2/engineBefore-still.png": {
+      "sha256": "85fd91aad6bd0ea43c3b63a69e5771e5f3aeda5dfe9657c5147df975bfc28f47",
+      "rgbSha256": "3c567d87d46c4f3f0fdec4b49ea050e09962f6fa81d1e75189927c504d70307c",
+      "brightPixels": 12258
+    },
+    "webgl2/engineBefore-orbit.png": {
+      "sha256": "f7b92ebd93486282d9d4076681383cc0fa270671c86f653a59d476b4b102a397",
+      "rgbSha256": "120cc5b3d9b6bd87fca4f8d588c0f396283ef356f767d529c74231877f7a87e4",
+      "brightPixels": 55030
+    },
+    "webgl2/engineBefore-move.png": {
+      "sha256": "beee60f39c00c3bb0c70897e20cbd7db6af80497f84926d9e352cbea2ea81aed",
+      "rgbSha256": "f958ec3e12a4a3bab7e355898116063aec3db50634482384e322fd3c9dcdd736",
+      "brightPixels": 55613
+    },
+    "webgl2/engine-still.png": {
+      "sha256": "7d4992a4398847987a809fedd301fdc144b052fba6517236d5b7a95c25fab002",
+      "rgbSha256": "49866546314c3ab83b56b4c08924edcb34b4b1c16e34298bbf72d059cf1203f1",
+      "brightPixels": 12420
+    },
+    "webgl2/engine-orbit.png": {
+      "sha256": "4bb538120f59a1538c8c6e327a55c1acb5401cc2a424dc4228b4323b04e12b5a",
+      "rgbSha256": "a6c407a1c1c47c1da625933c375c3bda9139520e8663a7a243b9ae0b19fd43c2",
+      "brightPixels": 54947
+    },
+    "webgl2/engine-move.png": {
+      "sha256": "8f05793bd56d6ac6d7eb3da4beed1008a79815b751ba25f1d5b86834d3e6a0ed",
+      "rgbSha256": "5bade117fb7e29e9dbb006b698c905da175549a5b466fd7d5090b1f8ecf37c77",
+      "brightPixels": 55608
+    },
+    "webgpu/armor8-still.png": {
+      "sha256": "5e01936f2615901b7b583067e212a9598b0d2b2ea2a6aed2e298b530036686bd",
+      "rgbSha256": "d9c6c1956c5215c3364610138ab67f4ffdb01fd3535d4d47ae9ef11fb7031115",
+      "brightPixels": 224920
+    },
+    "webgpu/armor8-orbit.png": {
+      "sha256": "d4cbaae35bbff6ccca05c9c2aba74dab7388166657d89e152aab09f5ad98b962",
+      "rgbSha256": "fa75358822b64f9aa38166e3f76977dabb5c8dfb67f55338213ba26a814d2ab8",
+      "brightPixels": 220791
+    },
+    "webgpu/armor8-move.png": {
+      "sha256": "9c22e5e6167636a9430d1bcca51da91eb45212ea34cd83253c323d4dbefa1bbd",
+      "rgbSha256": "16578764abd057075fae3794f1acbad4a855697dd50afe01208e8ba0530f9fec",
+      "brightPixels": 223872
+    },
+    "webgpu/armor-still.png": {
+      "sha256": "39c7850eef10cd75d1f04edaee3a3546f928afd3c7fc0da6cc6d82e5024e34de",
+      "rgbSha256": "761fafcd706082bbb553cb11fc151ae4428bee2e1e7aeb027fe76e116d4e8c03",
+      "brightPixels": 273353
+    },
+    "webgpu/armor-orbit.png": {
+      "sha256": "54d1c5bcdb7da65cbf09b64807eb4e83c3ba0602b823f3b4c073dcdbad633143",
+      "rgbSha256": "953febe70ab5a2ebf0f91823eaf95a03c1475e27d0a6adc42b873d90026d8daa",
+      "brightPixels": 272519
+    },
+    "webgpu/armor-move.png": {
+      "sha256": "6ad116bc275449fdb6e568e89ae7f53a83e70e121cb5c506c5c5ac25e762cf8f",
+      "rgbSha256": "61dbef4b12ff7b5a09f8226a4e2b4f7a45ac8fc41e7385ebaefab2446159586e",
+      "brightPixels": 276818
+    },
+    "webgpu/uv-still.png": {
+      "sha256": "99b5980b9a0527acd9364127f42702c25db2527c123bc35ab514c2e84e5c794d",
+      "rgbSha256": "f1f0500560a0e9851f74f5935c3ab0f67c6d7c62c3d3557ca793fb51c0d0b2fe",
+      "brightPixels": 272050
+    },
+    "webgpu/uv-orbit.png": {
+      "sha256": "ef5c5b0929b52dc05c08c440a1b561ac199edb21ef3abc61f00b1a2b5a7907e7",
+      "rgbSha256": "49f89abba6d82731ff3c3bfd61ed0beb0f2dd864a052d3e971fbb949b3659798",
+      "brightPixels": 269431
+    },
+    "webgpu/uv-move.png": {
+      "sha256": "6ea9e4f76ecb9eba20cd7088bfba8d7d0000d9223fd33fd34c03409188337b38",
+      "rgbSha256": "524109844175e0e90fce8cc8cc2c549c45981492a690900cc2747ce96487b9dc",
+      "brightPixels": 274058
+    },
+    "webgpu/crate-still.png": {
+      "sha256": "7ba8d91a763b0fd86146606c82fafda6c2458f84e2f98401006468f20394755d",
+      "rgbSha256": "9b9e9f7bf711fbe7d4719369cc24327f82554f200e66fef24c2096e5ac788ffd",
+      "brightPixels": 222000
+    },
+    "webgpu/crate-orbit.png": {
+      "sha256": "6aee9c7cf3885a8cfae978c66d6076d3f93e9fe7fbea0718a3f55807f7a215d1",
+      "rgbSha256": "dd59bca63b711c2aa7dffa1778c085701c9cd321616ea308850fd2991c499bcb",
+      "brightPixels": 265619
+    },
+    "webgpu/crate-move.png": {
+      "sha256": "48f0f0b0e5395bf551fcd64eea849db577967efcefed2727e91059510b41b6bb",
+      "rgbSha256": "7031271ac91d24033748cae5a2f6d581f6ac1b3f70c9326b9abe9823a91ce5f2",
+      "brightPixels": 263600
+    },
+    "webgpu/engineBefore-still.png": {
+      "sha256": "85fd91aad6bd0ea43c3b63a69e5771e5f3aeda5dfe9657c5147df975bfc28f47",
+      "rgbSha256": "3c567d87d46c4f3f0fdec4b49ea050e09962f6fa81d1e75189927c504d70307c",
+      "brightPixels": 12258
+    },
+    "webgpu/engineBefore-orbit.png": {
+      "sha256": "f7b92ebd93486282d9d4076681383cc0fa270671c86f653a59d476b4b102a397",
+      "rgbSha256": "120cc5b3d9b6bd87fca4f8d588c0f396283ef356f767d529c74231877f7a87e4",
+      "brightPixels": 55030
+    },
+    "webgpu/engineBefore-move.png": {
+      "sha256": "beee60f39c00c3bb0c70897e20cbd7db6af80497f84926d9e352cbea2ea81aed",
+      "rgbSha256": "f958ec3e12a4a3bab7e355898116063aec3db50634482384e322fd3c9dcdd736",
+      "brightPixels": 55613
+    },
+    "webgpu/engine-still.png": {
+      "sha256": "7d4992a4398847987a809fedd301fdc144b052fba6517236d5b7a95c25fab002",
+      "rgbSha256": "49866546314c3ab83b56b4c08924edcb34b4b1c16e34298bbf72d059cf1203f1",
+      "brightPixels": 12420
+    },
+    "webgpu/engine-orbit.png": {
+      "sha256": "4bb538120f59a1538c8c6e327a55c1acb5401cc2a424dc4228b4323b04e12b5a",
+      "rgbSha256": "a6c407a1c1c47c1da625933c375c3bda9139520e8663a7a243b9ae0b19fd43c2",
+      "brightPixels": 54947
+    },
+    "webgpu/engine-move.png": {
+      "sha256": "8f05793bd56d6ac6d7eb3da4beed1008a79815b751ba25f1d5b86834d3e6a0ed",
+      "rgbSha256": "5bade117fb7e29e9dbb006b698c905da175549a5b466fd7d5090b1f8ecf37c77",
+      "brightPixels": 55608
+    }
+  },
+  "motion": [
+    {
+      "api": "webgl2",
+      "subject": "armor",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    },
+    {
+      "api": "webgpu",
+      "subject": "armor",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    },
+    {
+      "api": "webgl2",
+      "subject": "armor8",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    },
+    {
+      "api": "webgpu",
+      "subject": "armor8",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    },
+    {
+      "api": "webgl2",
+      "subject": "crate",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    },
+    {
+      "api": "webgpu",
+      "subject": "crate",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    },
+    {
+      "api": "webgl2",
+      "subject": "engine",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    },
+    {
+      "api": "webgpu",
+      "subject": "engine",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    },
+    {
+      "api": "webgl2",
+      "subject": "engineBefore",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    },
+    {
+      "api": "webgpu",
+      "subject": "engineBefore",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    },
+    {
+      "api": "webgl2",
+      "subject": "uv",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    },
+    {
+      "api": "webgpu",
+      "subject": "uv",
+      "distinctImages": 3,
+      "orbit": true,
+      "move": true
+    }
+  ],
+  "crossApi": [
+    {
+      "a": "webgl2/armor-still.png",
+      "b": "webgpu/armor-still.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/armor-orbit.png",
+      "b": "webgpu/armor-orbit.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/armor-move.png",
+      "b": "webgpu/armor-move.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/armor8-still.png",
+      "b": "webgpu/armor8-still.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/armor8-orbit.png",
+      "b": "webgpu/armor8-orbit.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/armor8-move.png",
+      "b": "webgpu/armor8-move.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/crate-still.png",
+      "b": "webgpu/crate-still.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/crate-orbit.png",
+      "b": "webgpu/crate-orbit.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/crate-move.png",
+      "b": "webgpu/crate-move.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/engine-still.png",
+      "b": "webgpu/engine-still.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/engine-orbit.png",
+      "b": "webgpu/engine-orbit.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/engine-move.png",
+      "b": "webgpu/engine-move.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/engineBefore-still.png",
+      "b": "webgpu/engineBefore-still.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/engineBefore-orbit.png",
+      "b": "webgpu/engineBefore-orbit.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/engineBefore-move.png",
+      "b": "webgpu/engineBefore-move.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    },
+    {
+      "a": "webgl2/uv-still.png",
+      "b": "webgpu/uv-still.png",
+      "sameCamera": true,
+      "mean": 3.616898148148148e-7,
+      "p99": 0,
+      "max": 1,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 755,
+        "y": 273,
+        "channel": "G",
+        "a": 226,
+        "b": 227
+      }
+    },
+    {
+      "a": "webgl2/uv-orbit.png",
+      "b": "webgpu/uv-orbit.png",
+      "sameCamera": true,
+      "mean": 3.616898148148148e-7,
+      "p99": 0,
+      "max": 1,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 708,
+        "y": 223,
+        "channel": "R",
+        "a": 122,
+        "b": 121
+      }
+    },
+    {
+      "a": "webgl2/uv-move.png",
+      "b": "webgpu/uv-move.png",
+      "sameCamera": true,
+      "mean": 0,
+      "p99": 0,
+      "max": 0,
+      "count": 2764800
+    }
+  ],
+  "imports": [],
+  "edits": [
+    {
+      "a": "webgl2/armor8-still.png",
+      "b": "webgl2/armor-still.png",
+      "sameCamera": true,
+      "mean": 5.684398871527778,
+      "p99": 139,
+      "max": 202,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 284,
+        "y": 149,
+        "channel": "R",
+        "a": 60,
+        "b": 255
+      }
+    },
+    {
+      "a": "webgl2/engineBefore-still.png",
+      "b": "webgl2/engine-still.png",
+      "sameCamera": true,
+      "mean": 0.04031141493055555,
+      "p99": 0,
+      "max": 161,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 460,
+        "y": 226,
+        "channel": "B",
+        "a": 143,
+        "b": 142
+      }
+    },
+    {
+      "a": "webgl2/armor8-orbit.png",
+      "b": "webgl2/armor-orbit.png",
+      "sameCamera": true,
+      "mean": 5.87677806712963,
+      "p99": 155,
+      "max": 205,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 1018,
+        "y": 155,
+        "channel": "R",
+        "a": 57,
+        "b": 197
+      }
+    },
+    {
+      "a": "webgl2/engineBefore-orbit.png",
+      "b": "webgl2/engine-orbit.png",
+      "sameCamera": true,
+      "mean": 0.04760091145833333,
+      "p99": 0,
+      "max": 126,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 527,
+        "y": 255,
+        "channel": "R",
+        "a": 121,
+        "b": 124
+      }
+    },
+    {
+      "a": "webgl2/armor8-move.png",
+      "b": "webgl2/armor-move.png",
+      "sameCamera": true,
+      "mean": 6.019207899305556,
+      "p99": 157,
+      "max": 209,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 981,
+        "y": 160,
+        "channel": "R",
+        "a": 59,
+        "b": 198
+      }
+    },
+    {
+      "a": "webgl2/engineBefore-move.png",
+      "b": "webgl2/engine-move.png",
+      "sameCamera": true,
+      "mean": 0.04858940972222222,
+      "p99": 0,
+      "max": 125,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 477,
+        "y": 277,
+        "channel": "B",
+        "a": 148,
+        "b": 149
+      }
+    },
+    {
+      "a": "webgpu/armor8-still.png",
+      "b": "webgpu/armor-still.png",
+      "sameCamera": true,
+      "mean": 5.684398871527778,
+      "p99": 139,
+      "max": 202,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 284,
+        "y": 149,
+        "channel": "R",
+        "a": 60,
+        "b": 255
+      }
+    },
+    {
+      "a": "webgpu/engineBefore-still.png",
+      "b": "webgpu/engine-still.png",
+      "sameCamera": true,
+      "mean": 0.04031141493055555,
+      "p99": 0,
+      "max": 161,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 460,
+        "y": 226,
+        "channel": "B",
+        "a": 143,
+        "b": 142
+      }
+    },
+    {
+      "a": "webgpu/armor8-orbit.png",
+      "b": "webgpu/armor-orbit.png",
+      "sameCamera": true,
+      "mean": 5.87677806712963,
+      "p99": 155,
+      "max": 205,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 1018,
+        "y": 155,
+        "channel": "R",
+        "a": 57,
+        "b": 197
+      }
+    },
+    {
+      "a": "webgpu/engineBefore-orbit.png",
+      "b": "webgpu/engine-orbit.png",
+      "sameCamera": true,
+      "mean": 0.04760091145833333,
+      "p99": 0,
+      "max": 126,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 527,
+        "y": 255,
+        "channel": "R",
+        "a": 121,
+        "b": 124
+      }
+    },
+    {
+      "a": "webgpu/armor8-move.png",
+      "b": "webgpu/armor-move.png",
+      "sameCamera": true,
+      "mean": 6.019207899305556,
+      "p99": 157,
+      "max": 209,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 981,
+        "y": 160,
+        "channel": "R",
+        "a": 59,
+        "b": 198
+      }
+    },
+    {
+      "a": "webgpu/engineBefore-move.png",
+      "b": "webgpu/engine-move.png",
+      "sameCamera": true,
+      "mean": 0.04858940972222222,
+      "p99": 0,
+      "max": 125,
+      "count": 2764800,
+      "firstDifference": {
+        "x": 477,
+        "y": 277,
+        "channel": "B",
+        "a": 148,
+        "b": 149
+      }
+    }
+  ],
+  "failures": []
+}

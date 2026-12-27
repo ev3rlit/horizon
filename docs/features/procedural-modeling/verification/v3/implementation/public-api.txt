@@ -1,0 +1,55 @@
+
+> everlight-engine@0.2.0 check:public-api
+> node --import tsx scripts/check-public-api.mjs
+
+entry points · everlight-engine/execution is not classified
+entry points · @everlight/rendering/integration is not classified
+everlight-engine/worlds · ExecutionScheduler is not classified
+everlight-engine/worlds · ExecutionWorld is not classified
+everlight-engine/worlds · SavedExecutionWorld is not classified
+everlight-engine/worlds · ScheduledExecution is not classified
+everlight-engine/worlds · WorldAdvance is not classified
+everlight-engine/worlds · WorldCommit is not classified
+everlight-engine/worlds · WorldProgram is not classified
+everlight-engine/worlds · WorldStep is not classified
+everlight-engine/worlds · ExecutionScheduler.advance is not classified
+everlight-engine/worlds · ExecutionScheduler.inspect is not classified
+everlight-engine/worlds · ExecutionScheduler.setVisible is not classified
+everlight-engine/worlds · ExecutionWorld.advance is not classified
+everlight-engine/worlds · ExecutionWorld.dispose is not classified
+everlight-engine/worlds · ExecutionWorld.nextDue is not classified
+everlight-engine/worlds · ExecutionWorld.read is not classified
+everlight-engine/worlds · ExecutionWorld.setPaused is not classified
+everlight-engine/worlds · ExecutionWorld.snapshot is not classified
+everlight-engine/worlds · ExecutionWorld.subscribe is not classified
+everlight-engine/worlds · WorldProgram.authorize is not classified
+everlight-engine/worlds · bindWorldOperation is not classified
+everlight-engine/worlds · createExecutionScheduler is not classified
+everlight-engine/worlds · openExecutionWorld is not classified
+@everlight/compose · aggregation is listed but not published
+@everlight/rendering · Channel is not classified
+@everlight/rendering · CompiledSource is not classified
+@everlight/rendering · CycleDecision is not classified
+@everlight/rendering · ExpandedSource is not classified
+@everlight/rendering · FieldMeaning is not classified
+@everlight/rendering · RenderPort is not classified
+@everlight/rendering · RenderPorts is not classified
+@everlight/rendering · RenderingLibrary is not classified
+@everlight/rendering · RenderingOrigin is not classified
+@everlight/rendering · RenderingSource is not classified
+@everlight/rendering · RenderingLibrary.expand is not classified
+@everlight/rendering · bindingSchema is not classified
+@everlight/rendering · checkBindings is not classified
+@everlight/rendering · checkRenderConnection is not classified
+@everlight/rendering · checkRenderValue is not classified
+@everlight/rendering · compileSource is not classified
+@everlight/rendering · createSourceEditor is not classified
+@everlight/rendering · expandSource is not classified
+@everlight/rendering · parseSource is not classified
+@everlight/rendering · renderPortSchema is not classified
+@everlight/rendering · renderingSourceSchema is not classified
+@everlight/rendering · sourceFeature is not classified
+@everlight/rendering · validateSourceContracts is not classified
+@everlight/rendering/features · sourceField is not classified
+@everlight/rendering/host · HostContext.afterSubmit is not classified
+@everlight/rendering/host · HostContext.optionalInput is not classified

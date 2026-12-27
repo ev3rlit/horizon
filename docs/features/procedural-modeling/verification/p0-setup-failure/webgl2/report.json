@@ -1,0 +1,17 @@
+{
+  "stage": "p0",
+  "api": "webgl2",
+  "size": [
+    1280,
+    720
+  ],
+  "build": "937e90e18ff153cbea8fdebb429826e9ad51dedd",
+  "stamp": "2026-12-26T11:52:22.544Z",
+  "browser": "159.0.8154.113",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+  "status": "failed",
+  "step": "box setup",
+  "error": "Error: page.evaluate: DeviceFault: The resource belongs to another device\n    at ownHandle (http://127.0.0.1:57306/bundle.js:24648:11)\n    at Backend.bufferOf (http://127.0.0.1:57306/bundle.js:26749:12)\n    at Backend.writeBuffer (http://127.0.0.1:57306/bundle.js:26787:26)\n    at write2 (http://127.0.0.1:57306/bundle.js:31251:15)\n    at Object.now (http://127.0.0.1:57306/bundle.js:31299:7)\n    at Object.writeBuffer (http://127.0.0.1:57306/bundle.js:30638:22)\n    at writeMeshes (http://127.0.0.1:57306/bundle.js:30321:16)\n    at Object.flush (http://127.0.0.1:57306/bundle.js:30409:7)\n    at scene.upload (http://127.0.0.1:57306/bundle.js:30905:52)\n    at Object.host (http://127.0.0.1:57306/bundle.js:42616:13)",
+  "frames": [],
+  "resources": []
+}

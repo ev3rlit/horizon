@@ -74,7 +74,7 @@ function local(node: Extract<ModelNode, { kind: 'transform' | 'between' }>, path
   }
   return placed(node)
 }
-function placed(node: Placing): Affine {
+export function placed(node: Placing): Affine {
   const [x, y, z] = node.rotation ?? [0, 0, 0]
   const a = Math.cos(x / 2),
     b = Math.cos(y / 2),
@@ -88,7 +88,7 @@ function placed(node: Placing): Affine {
     node.position ?? [0, 0, 0],
   )
 }
-function multiply(a: Affine, b: Affine): Affine {
+export function multiply(a: Affine, b: Affine): Affine {
   const column = (i: number): XYZ => [
     a[0] * b[i] + a[3] * b[i + 1] + a[6] * b[i + 2],
     a[1] * b[i] + a[4] * b[i + 1] + a[7] * b[i + 2],
@@ -97,7 +97,7 @@ function multiply(a: Affine, b: Affine): Affine {
   const [x, y, z] = column(9)
   return [...column(0), ...column(3), ...column(6), x + a[9], y + a[10], z + a[11]]
 }
-function determinant([a, b, c, d, e, f, g, h, i]: Affine) {
+export function determinant([a, b, c, d, e, f, g, h, i]: Affine) {
   return a * (e * i - f * h) + b * (f * g - d * i) + c * (d * h - e * g)
 }
 export function compileModel(source: unknown) {

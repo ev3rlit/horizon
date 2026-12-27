@@ -1,0 +1,39 @@
+header:
+  kind: modeling.project
+  version: 1
+  unit: m
+  angle: rad
+  seed: 42
+  definitions:
+    library: workshop@2
+    contentId: everlight.modeling/2
+    generator: panelAssembly@1
+  panel:
+    model: armor@1
+    finish: paint@1
+    height: 4
+    depth: 6
+    bevel: 0.2
+    inset: 0.2
+revision: 3
+version: '1'
+shared:
+  width: 10
+  lift: 0.5
+  offsetX: 0
+  color: '#315C84'
+asset: B04
+assembly:
+  count:
+    - 32
+    - 32
+  step:
+    - 12
+    - 8
+  outputs:
+    panel: armor@1
+overrides:
+  p15_15:
+    lift: 0.3
+    offsetX: 0.25
+    color: '#C47534'

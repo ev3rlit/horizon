@@ -1,0 +1,583 @@
+{
+  "stage": "p1",
+  "api": "webgpu",
+  "size": [
+    1280,
+    720
+  ],
+  "build": "de7a1df1ebd1e8e83eaa39319ab6770d3c5c4e0f",
+  "stamp": "2026-12-26T11:57:27.158Z",
+  "browser": "159.0.8154.113",
+  "adapter": "apple metal-3",
+  "status": "complete",
+  "step": "complete",
+  "error": "",
+  "frames": [
+    {
+      "subject": "armor8",
+      "pose": "still",
+      "camera": {
+        "position": [
+          13,
+          15.65,
+          32
+        ],
+        "rotation": [
+          -0.21121204241485098,
+          0.1872536331950869,
+          0.041264855435167454,
+          0.958448100681566
+        ],
+        "fov": 0.415,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 0,
+      "revision": 0,
+      "draws": 2,
+      "meshes": 2,
+      "image": "armor8-still.png",
+      "sha256": "5e01936f2615901b7b583067e212a9598b0d2b2ea2a6aed2e298b530036686bd"
+    },
+    {
+      "subject": "armor8",
+      "pose": "orbit",
+      "camera": {
+        "position": [
+          -10,
+          19.65,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.415,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 1,
+      "revision": 0,
+      "draws": 2,
+      "meshes": 2,
+      "image": "armor8-orbit.png",
+      "sha256": "d4cbaae35bbff6ccca05c9c2aba74dab7388166657d89e152aab09f5ad98b962"
+    },
+    {
+      "subject": "armor8",
+      "pose": "move",
+      "camera": {
+        "position": [
+          -8.95,
+          19.65,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.415,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 2,
+      "revision": 0,
+      "draws": 2,
+      "meshes": 2,
+      "image": "armor8-move.png",
+      "sha256": "9c22e5e6167636a9430d1bcca51da91eb45212ea34cd83253c323d4dbefa1bbd"
+    },
+    {
+      "subject": "armor",
+      "pose": "still",
+      "camera": {
+        "position": [
+          13,
+          15.65,
+          32
+        ],
+        "rotation": [
+          -0.21121204241485098,
+          0.1872536331950869,
+          0.041264855435167454,
+          0.958448100681566
+        ],
+        "fov": 0.415,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 0,
+      "revision": 1,
+      "draws": 2,
+      "meshes": 2,
+      "image": "armor-still.png",
+      "sha256": "39c7850eef10cd75d1f04edaee3a3546f928afd3c7fc0da6cc6d82e5024e34de"
+    },
+    {
+      "subject": "armor",
+      "pose": "orbit",
+      "camera": {
+        "position": [
+          -10,
+          19.65,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.415,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 1,
+      "revision": 1,
+      "draws": 2,
+      "meshes": 2,
+      "image": "armor-orbit.png",
+      "sha256": "54d1c5bcdb7da65cbf09b64807eb4e83c3ba0602b823f3b4c073dcdbad633143"
+    },
+    {
+      "subject": "armor",
+      "pose": "move",
+      "camera": {
+        "position": [
+          -8.95,
+          19.65,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.415,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 2,
+      "revision": 1,
+      "draws": 2,
+      "meshes": 2,
+      "image": "armor-move.png",
+      "sha256": "6ad116bc275449fdb6e568e89ae7f53a83e70e121cb5c506c5c5ac25e762cf8f"
+    },
+    {
+      "subject": "uv",
+      "pose": "still",
+      "camera": {
+        "position": [
+          13,
+          15.65,
+          32
+        ],
+        "rotation": [
+          -0.21121204241485098,
+          0.1872536331950869,
+          0.041264855435167454,
+          0.958448100681566
+        ],
+        "fov": 0.415,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 0,
+      "revision": 1,
+      "draws": 2,
+      "meshes": 2,
+      "image": "uv-still.png",
+      "sha256": "99b5980b9a0527acd9364127f42702c25db2527c123bc35ab514c2e84e5c794d"
+    },
+    {
+      "subject": "uv",
+      "pose": "orbit",
+      "camera": {
+        "position": [
+          -10,
+          19.65,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.415,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 1,
+      "revision": 1,
+      "draws": 2,
+      "meshes": 2,
+      "image": "uv-orbit.png",
+      "sha256": "ef5c5b0929b52dc05c08c440a1b561ac199edb21ef3abc61f00b1a2b5a7907e7"
+    },
+    {
+      "subject": "uv",
+      "pose": "move",
+      "camera": {
+        "position": [
+          -8.95,
+          19.65,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.415,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 2,
+      "revision": 1,
+      "draws": 2,
+      "meshes": 2,
+      "image": "uv-move.png",
+      "sha256": "6ea9e4f76ecb9eba20cd7088bfba8d7d0000d9223fd33fd34c03409188337b38"
+    },
+    {
+      "subject": "crate",
+      "pose": "still",
+      "camera": {
+        "position": [
+          12,
+          16.95,
+          32.2
+        ],
+        "rotation": [
+          -0.25745505895576404,
+          0.1722088116131106,
+          0.04668550544096048,
+          0.9496744081013274
+        ],
+        "fov": 0.49,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 0,
+      "revision": 1,
+      "draws": 3,
+      "meshes": 3,
+      "image": "crate-still.png",
+      "sha256": "7ba8d91a763b0fd86146606c82fafda6c2458f84e2f98401006468f20394755d"
+    },
+    {
+      "subject": "crate",
+      "pose": "orbit",
+      "camera": {
+        "position": [
+          -1.3,
+          32.95,
+          16.2
+        ],
+        "rotation": [
+          -0.5439537640013034,
+          -0.0339932671568401,
+          -0.022061771016575603,
+          0.8381360502188354
+        ],
+        "fov": 0.49,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 1,
+      "revision": 1,
+      "draws": 3,
+      "meshes": 3,
+      "image": "crate-orbit.png",
+      "sha256": "6aee9c7cf3885a8cfae978c66d6076d3f93e9fe7fbea0718a3f55807f7a215d1"
+    },
+    {
+      "subject": "crate",
+      "pose": "move",
+      "camera": {
+        "position": [
+          -0.25,
+          32.95,
+          16.2
+        ],
+        "rotation": [
+          -0.5439537640013034,
+          -0.0339932671568401,
+          -0.022061771016575603,
+          0.8381360502188354
+        ],
+        "fov": 0.49,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 2,
+      "revision": 1,
+      "draws": 3,
+      "meshes": 3,
+      "image": "crate-move.png",
+      "sha256": "48f0f0b0e5395bf551fcd64eea849db577967efcefed2727e91059510b41b6bb"
+    },
+    {
+      "subject": "engineBefore",
+      "pose": "still",
+      "camera": {
+        "position": [
+          2.98,
+          6.2,
+          3.83
+        ],
+        "rotation": [
+          -0.3501418809541503,
+          0.23473823066060037,
+          0.09109946245107364,
+          0.9022192162713816
+        ],
+        "fov": 0.61,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 0,
+      "revision": 1,
+      "draws": 11,
+      "meshes": 4,
+      "image": "engineBefore-still.png",
+      "sha256": "85fd91aad6bd0ea43c3b63a69e5771e5f3aeda5dfe9657c5147df975bfc28f47"
+    },
+    {
+      "subject": "engineBefore",
+      "pose": "orbit",
+      "camera": {
+        "position": [
+          -2.02,
+          4.7,
+          4.53
+        ],
+        "rotation": [
+          -0.23522970033494695,
+          -0.2304014041459641,
+          -0.057504715895920294,
+          0.9424836278141007
+        ],
+        "fov": 0.61,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 1,
+      "revision": 1,
+      "draws": 11,
+      "meshes": 4,
+      "image": "engineBefore-orbit.png",
+      "sha256": "f7b92ebd93486282d9d4076681383cc0fa270671c86f653a59d476b4b102a397"
+    },
+    {
+      "subject": "engineBefore",
+      "pose": "move",
+      "camera": {
+        "position": [
+          -1.77,
+          4.7,
+          4.53
+        ],
+        "rotation": [
+          -0.23522970033494695,
+          -0.2304014041459641,
+          -0.057504715895920294,
+          0.9424836278141007
+        ],
+        "fov": 0.61,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 2,
+      "revision": 1,
+      "draws": 11,
+      "meshes": 4,
+      "image": "engineBefore-move.png",
+      "sha256": "beee60f39c00c3bb0c70897e20cbd7db6af80497f84926d9e352cbea2ea81aed"
+    },
+    {
+      "subject": "engine",
+      "pose": "still",
+      "camera": {
+        "position": [
+          2.98,
+          6.2,
+          3.83
+        ],
+        "rotation": [
+          -0.3501418809541503,
+          0.23473823066060037,
+          0.09109946245107364,
+          0.9022192162713816
+        ],
+        "fov": 0.61,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 0,
+      "revision": 2,
+      "draws": 11,
+      "meshes": 5,
+      "image": "engine-still.png",
+      "sha256": "7d4992a4398847987a809fedd301fdc144b052fba6517236d5b7a95c25fab002"
+    },
+    {
+      "subject": "engine",
+      "pose": "orbit",
+      "camera": {
+        "position": [
+          -2.02,
+          4.7,
+          4.53
+        ],
+        "rotation": [
+          -0.23522970033494695,
+          -0.2304014041459641,
+          -0.057504715895920294,
+          0.9424836278141007
+        ],
+        "fov": 0.61,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 1,
+      "revision": 2,
+      "draws": 11,
+      "meshes": 5,
+      "image": "engine-orbit.png",
+      "sha256": "4bb538120f59a1538c8c6e327a55c1acb5401cc2a424dc4228b4323b04e12b5a"
+    },
+    {
+      "subject": "engine",
+      "pose": "move",
+      "camera": {
+        "position": [
+          -1.77,
+          4.7,
+          4.53
+        ],
+        "rotation": [
+          -0.23522970033494695,
+          -0.2304014041459641,
+          -0.057504715895920294,
+          0.9424836278141007
+        ],
+        "fov": 0.61,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 2,
+      "revision": 2,
+      "draws": 11,
+      "meshes": 5,
+      "image": "engine-move.png",
+      "sha256": "8f05793bd56d6ac6d7eb3da4beed1008a79815b751ba25f1d5b86834d3e6a0ed"
+    }
+  ],
+  "resources": [
+    {
+      "subject": "armor8",
+      "shared": [
+        "scene.vertices",
+        "scene.indices"
+      ],
+      "allocated": 58,
+      "released": 58,
+      "remaining": 0
+    },
+    {
+      "subject": "armor",
+      "shared": [
+        "scene.vertices",
+        "scene.indices"
+      ],
+      "allocated": 58,
+      "released": 58,
+      "remaining": 0
+    },
+    {
+      "subject": "uv",
+      "shared": [
+        "scene.vertices",
+        "scene.indices"
+      ],
+      "allocated": 58,
+      "released": 58,
+      "remaining": 0
+    },
+    {
+      "subject": "crate",
+      "shared": [
+        "scene.vertices",
+        "scene.indices"
+      ],
+      "allocated": 58,
+      "released": 58,
+      "remaining": 0
+    },
+    {
+      "subject": "engineBefore",
+      "shared": [
+        "scene.vertices",
+        "scene.indices"
+      ],
+      "allocated": 58,
+      "released": 58,
+      "remaining": 0
+    },
+    {
+      "subject": "engine",
+      "shared": [
+        "scene.vertices",
+        "scene.indices"
+      ],
+      "allocated": 58,
+      "released": 58,
+      "remaining": 0
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "root": "/private/tmp/rally03.iMEQ6C/release",
+  "build": "b7b43aa5411801caed24a0c24626aa20c0a3ea8b",
+  "cpu": true,
+  "quality": false,
+  "hardware": {
+    "missing": [
+      "webgl2",
+      "webgpu"
+    ]
+  },
+  "ledger": {
+    "attempts": 0
+  },
+  "complete": false
+}

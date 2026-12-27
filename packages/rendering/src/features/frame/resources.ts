@@ -47,7 +47,7 @@ export const frameTextures = (history: Readonly<{ depth: number; resolved: numbe
     texture('scene.color', {
       description: 'Radiance of the scene before exposure.',
       format: 'rgba16float',
-      stages: ['emissive', 'lighting', 'sky', 'water', 'volume', 'particles'],
+      stages: ['emissive', 'lighting', 'sky', 'water', 'volume', 'glass', 'particles'],
       meaning: 'scene-linear luminance, cd/m^2',
     }),
     texture('scene.resolved', {

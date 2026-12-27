@@ -1,0 +1,395 @@
+{
+  "stage": "p0",
+  "api": "webgl2",
+  "size": [
+    1280,
+    720
+  ],
+  "build": "37f6c80538de2d9251be8682dd6edc6122633cda",
+  "stamp": "2026-12-26T11:53:09.014Z",
+  "browser": "159.0.8154.113",
+  "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+  "status": "complete",
+  "step": "complete",
+  "error": "",
+  "frames": [
+    {
+      "subject": "box",
+      "pose": "still",
+      "camera": {
+        "position": [
+          13,
+          16,
+          32
+        ],
+        "rotation": [
+          -0.21121204241485098,
+          0.1872536331950869,
+          0.041264855435167454,
+          0.958448100681566
+        ],
+        "fov": 0.46,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 0,
+      "revision": 5,
+      "draws": 2,
+      "meshes": 1,
+      "image": "box-still.png",
+      "sha256": "c8551e3e44c6cbf180c8f241903fd2bbba0ca867feb22de87e12bc9bebe69d4a"
+    },
+    {
+      "subject": "box",
+      "pose": "orbit",
+      "camera": {
+        "position": [
+          -10,
+          20,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.46,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 1,
+      "revision": 5,
+      "draws": 2,
+      "meshes": 1,
+      "image": "box-orbit.png",
+      "sha256": "10d92b9890dd50cd256073093a5413285ae5ed4fd9c2691ca0063ea373669b10"
+    },
+    {
+      "subject": "box",
+      "pose": "move",
+      "camera": {
+        "position": [
+          -8.95,
+          20,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.46,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 2,
+      "revision": 5,
+      "draws": 2,
+      "meshes": 1,
+      "image": "box-move.png",
+      "sha256": "58a2cebf0047f284b1cb0f121fb3c7979961713b2698b943e4f0edbfe810f977"
+    },
+    {
+      "subject": "gltf",
+      "pose": "still",
+      "camera": {
+        "position": [
+          13,
+          16,
+          32
+        ],
+        "rotation": [
+          -0.21121204241485098,
+          0.1872536331950869,
+          0.041264855435167454,
+          0.958448100681566
+        ],
+        "fov": 0.46,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 0,
+      "revision": 5,
+      "draws": 2,
+      "meshes": 1,
+      "image": "gltf-still.png",
+      "sha256": "c8551e3e44c6cbf180c8f241903fd2bbba0ca867feb22de87e12bc9bebe69d4a"
+    },
+    {
+      "subject": "gltf",
+      "pose": "orbit",
+      "camera": {
+        "position": [
+          -10,
+          20,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.46,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 1,
+      "revision": 5,
+      "draws": 2,
+      "meshes": 1,
+      "image": "gltf-orbit.png",
+      "sha256": "10d92b9890dd50cd256073093a5413285ae5ed4fd9c2691ca0063ea373669b10"
+    },
+    {
+      "subject": "gltf",
+      "pose": "move",
+      "camera": {
+        "position": [
+          -8.95,
+          20,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.46,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 2,
+      "revision": 5,
+      "draws": 2,
+      "meshes": 1,
+      "image": "gltf-move.png",
+      "sha256": "58a2cebf0047f284b1cb0f121fb3c7979961713b2698b943e4f0edbfe810f977"
+    },
+    {
+      "subject": "glb",
+      "pose": "still",
+      "camera": {
+        "position": [
+          13,
+          16,
+          32
+        ],
+        "rotation": [
+          -0.21121204241485098,
+          0.1872536331950869,
+          0.041264855435167454,
+          0.958448100681566
+        ],
+        "fov": 0.46,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 0,
+      "revision": 5,
+      "draws": 2,
+      "meshes": 1,
+      "image": "glb-still.png",
+      "sha256": "c8551e3e44c6cbf180c8f241903fd2bbba0ca867feb22de87e12bc9bebe69d4a"
+    },
+    {
+      "subject": "glb",
+      "pose": "orbit",
+      "camera": {
+        "position": [
+          -10,
+          20,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.46,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 1,
+      "revision": 5,
+      "draws": 2,
+      "meshes": 1,
+      "image": "glb-orbit.png",
+      "sha256": "10d92b9890dd50cd256073093a5413285ae5ed4fd9c2691ca0063ea373669b10"
+    },
+    {
+      "subject": "glb",
+      "pose": "move",
+      "camera": {
+        "position": [
+          -8.95,
+          20,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.46,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 2,
+      "revision": 5,
+      "draws": 2,
+      "meshes": 1,
+      "image": "glb-move.png",
+      "sha256": "58a2cebf0047f284b1cb0f121fb3c7979961713b2698b943e4f0edbfe810f977"
+    },
+    {
+      "subject": "transform",
+      "pose": "still",
+      "camera": {
+        "position": [
+          13,
+          16,
+          32
+        ],
+        "rotation": [
+          -0.21121204241485098,
+          0.1872536331950869,
+          0.041264855435167454,
+          0.958448100681566
+        ],
+        "fov": 0.53,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 0,
+      "revision": 5,
+      "draws": 4,
+      "meshes": 4,
+      "image": "transform-still.png",
+      "sha256": "b56266953c9c1b767f606a61802aff53ba0dfe6cf556a7b03b3ba106559951d6"
+    },
+    {
+      "subject": "transform",
+      "pose": "orbit",
+      "camera": {
+        "position": [
+          -10,
+          20,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.53,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 1,
+      "revision": 5,
+      "draws": 4,
+      "meshes": 4,
+      "image": "transform-orbit.png",
+      "sha256": "9f83f12e4bcd09516aa5cd33ba760eb83d5357dd401c2b3123accb5ea5e71dd5"
+    },
+    {
+      "subject": "transform",
+      "pose": "move",
+      "camera": {
+        "position": [
+          -8.95,
+          20,
+          32
+        ],
+        "rotation": [
+          -0.26266796686477994,
+          -0.1454411342099436,
+          -0.040086000825852994,
+          0.9530191646554844
+        ],
+        "fov": 0.53,
+        "near": 0.1,
+        "aperture": 8,
+        "shutter": 0.008,
+        "iso": 100
+      },
+      "frame": 2,
+      "revision": 5,
+      "draws": 4,
+      "meshes": 4,
+      "image": "transform-move.png",
+      "sha256": "09789b8fdccf3f3c9a51b5e807bd4416a6c5f111780957dd2ae3df208a15d4c1"
+    }
+  ],
+  "resources": [
+    {
+      "subject": "box",
+      "shared": [
+        "scene.vertices",
+        "scene.indices"
+      ],
+      "allocated": 43,
+      "released": 43,
+      "remaining": 0
+    },
+    {
+      "subject": "gltf",
+      "shared": [
+        "scene.vertices",
+        "scene.indices"
+      ],
+      "allocated": 43,
+      "released": 43,
+      "remaining": 0
+    },
+    {
+      "subject": "glb",
+      "shared": [
+        "scene.vertices",
+        "scene.indices"
+      ],
+      "allocated": 43,
+      "released": 43,
+      "remaining": 0
+    },
+    {
+      "subject": "transform",
+      "shared": [
+        "scene.vertices",
+        "scene.indices"
+      ],
+      "allocated": 43,
+      "released": 43,
+      "remaining": 0
+    }
+  ]
+}

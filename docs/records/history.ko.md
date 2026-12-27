@@ -14,6 +14,7 @@
 | [모션·리깅·형상 변형](#모션리깅형상-변형) | 캐릭터 애니메이션에서 생물·기계·식물과 물리 변형까지 범위를 넓혀 패키지와 함수, 데모 사례를 설계한다. [기존 이력](#캐릭터와-애니메이션) | 2026-12-27 |
 | [검은 모래 도보 체험](#검은-모래-도보-체험) | 2분짜리 WebGPU 인트로가 끝나면 같은 여행자로 걷고 부양 바이크에 올라타 직접 운전한다. | 2026-12-26 |
 | [Spellimals RPG 기획](#spellimals-rpg-기획) | 기존 게임과 Everlight를 활용하는 RPG 본편을 Max에서 한 번에 설계하고 Ultra에서 바로 구현할 수 있도록 한다. | 2026-12-26 |
+| [선언형 절차적 모델링](#선언형-절차적-모델링) | [기존 P0~P4](../features/procedural-modeling/prompt.ko.md)는 05 교차 검증을 남겼다. 자동차 v3는 [통합 설계](../features/procedural-modeling/architecture-v3.ko.md)에 따라 [03 Ultra 한 번](../features/procedural-modeling/prompt-v3.ko.md#03-ultra-통합-구현)으로 V0~V4를 구현하고 04 측정·개선과 05 독립 검증을 진행한다. | 2026-12-27 |
 | [인터페이스와 의도](#인터페이스와-의도) | 게임 UI에서 출발해 사람·AI·게임 시스템이 함께 쓰는 인터페이스로 설계 범위를 넓힌다. | 2026-12-26 |
 | [Graphics v1](#graphics-v1) | 1~4순위 구현과 실기 평가를 먼저 `main`에 합친다. 후속 데모는 통합된 `main`에서 새 브랜치를 만들어 제작하고 평가한다. | 2026-12-27 |
 | 지속 평가 벤치마크 | 제안서 원문을 보존하고 기존 평가 도구를 최대한 활용해 설계안과 단계별 개발 계획을 작성한다. | 2026-12-26 |
@@ -91,6 +92,52 @@
 **이동과 진행 결정(2026-12-26).** 탐험 중에는 우클릭한 곳까지 무리가 걷는다. 한 가지 의뢰만 차례로 따라가는 흐름을 줄이고 플레이어가 탐험, 성장, 전투에서 선택할 수 있게 한다. [현재 구현](../../examples/spellimals/docs/features/content/README.md)은 목장·초원·강변에서 출발 경로를 고르고 의뢰를 바꿔도 진행을 보존한다. 꽃밭에서 배우는 능력과 전투 중 지원 공격·방벽을 추가했다.
 
 **오픈 필드 결정(2026-12-26).** 플레이어가 목장을 나서며 직접 목적지와 활동을 정할 수 있도록 [Spellimals RPG의 여섯 지역](../../examples/spellimals/docs/features/content/README.md#여행-지도)을 한 필드에 연결한다. 처음부터 어느 지역이든 걸어갈 수 있다. 본편 의뢰는 이야기 순서에 따라 열리고, 야생 동물과의 겨루기와 꽃밭 교감은 의뢰와 독립적으로 진행한다.
+
+## 선언형 절차적 모델링
+
+**설계 요청(2026-12-26).** [제안서 원문](../features/procedural-modeling/proposal.ko.md)을 보존한다. [01 Ultra 분석](../features/procedural-modeling/analysis.ko.md)을 반영해 기존 엔진의 기능을 최대한 활용하는 방향으로 모델링 핵심 아키텍처를 결정하고 [02 Max 제안서 v2](../features/procedural-modeling/proposal-v2.ko.md)를 작성한다.
+
+**v2의 설계 선택.** 전개한 장면에는 원래 인수 이름이 사라지고 표시용 삼각형만으로는 면의 연결 관계를 복원할 수 없다. 생성 호출을 별도 원본으로 보존하고 기존 모델·연산·실행·렌더링 경로에 연결한다. 편집용 형상에서는 요소와 출처를 함께 전달한다. [장갑판 사례와 검증 결과](../features/procedural-modeling/verification-v2.ko.md)를 남긴다. 구체적인 형식과 API는 이번 설계안에 속한다.
+
+**개발 계획 요청(2026-12-26).** 제안서 v2를 바탕으로 [P0~P4 단계별 개발 계획](../features/procedural-modeling/development.ko.md)과 [모드별 개발 프롬프트](../features/procedural-modeling/prompt.ko.md)를 작성한다. 장갑판 조회와 편집을 첫 구현 회차에 연결하는 순서와 단계별 실험 규모는 개발 계획에서 제안한 값이다.
+
+**첫 구현 요청(2026-12-26).** 별도 워크트리에서 03 Ultra로 P0과 P1을 구현하고 작업 단위별로 커밋한다.
+
+**기준 측정 요청(2026-12-26).** 기존 모델링 워크트리에서 04 Persistent로 [P0-04 실기 측정](../features/procedural-modeling/prompt.ko.md#p0-04-persistent)과 [P1-04 오프라인 대조](../features/procedural-modeling/prompt.ko.md#p1-04-persistent)를 차례로 진행하고 작업 단위별로 커밋한다.
+
+**교차 검증 요청(2026-12-26).** 같은 워크트리에서 [P0-05](../features/procedural-modeling/prompt.ko.md#p0-05-ultra)와 [P1-05](../features/procedural-modeling/prompt.ko.md#p1-05-ultra)를 차례로 진행하고, 작업물의 실제 스크린샷을 채팅에 표시한다.
+
+**P2 분석 요청(2026-12-26).** 기존 모델링 워크트리에서 [P2-01 Ultra](../features/procedural-modeling/prompt.ko.md#p2-01-ultra)를 진행한다. 기존 엔진의 기능을 최대한 활용할 수 있도록 [재사용 경로와 반례](../features/procedural-modeling/p2-analysis.ko.md)를 분석하고 작업 단위마다 커밋한다.
+
+**이전 순서(2026-12-26, 12월 27일 대체).** 각 기능마다 01~05를 반복하던 계획을 [P2-01 이후 8회차](../features/procedural-modeling/development.ko.md#기존-근거)로 묶는다. 이미 검증한 기반을 재사용하고 모드 전환을 줄이기 위해 Max는 P2와 공통 계약, P4 고급 형상을 결정할 때 사용한다. Ultra는 P2 구현과 P3 기반, P3 구현과 P4 사전 분석, P4 구현과 통합, 최종 교차 검증을 맡는다. Persistent는 P2 실기와 전체 성능·품질 검증을 맡는다. 기존 모델링 워크트리에서 계획과 프롬프트를 수정하고 작업 단위마다 커밋한다.
+
+**1회차 설계 요청(2026-12-26).** 기존 모델링 워크트리에서 [1회차 Max](../features/procedural-modeling/prompt.ko.md#1회차-max)로 기존 엔진의 기능을 최대한 활용해 P2 핵심 설계와 P3·P4 공통 계약을 결정하고 작업 단위마다 커밋한다. 구체적인 [원본·배치·게시 규칙과 시험별 기대값](../features/procedural-modeling/development.ko.md#1회차-결정)은 이번 설계에서 선택했다. 이때 P4 고유의 형상·변형 방식은 후속 설계로 남겼다.
+
+**2회차 구현 요청(2026-12-26).** [2회차 Ultra](../features/procedural-modeling/progress.ko.md#2회차-ultra)는 기존 모델링 워크트리에서 엔진의 기존 기능을 최대한 활용해 P2와 P3 비교 기반을 구현하고 작업 단위마다 커밋한다. [B03 재생 자료](../features/procedural-modeling/p2-replay.ko.md)는 3회차 실기 검증에, [전체 계산 비교기](../features/procedural-modeling/p3-replay.ko.md)는 4회차 부분 계산과 도구 통합에 사용한다.
+
+**3회차 실기 요청(2026-12-26).** 기존 모델링 워크트리에서 [3회차 Persistent](../features/procedural-modeling/prompt.ko.md#3회차-persistent)로 P2의 실기 검증과 최적화를 진행하고 작업 단위마다 커밋한다. 중간에도 작업 이미지를 채팅에 공유하고 마지막에 실기 화면을 보여 준다.
+
+**진행 방식 변경(2026-12-27).** 반복 분석과 모드 전환으로 구현이 지연돼 남은 기술 결정을 [통합 아키텍처](../features/procedural-modeling/architecture.ko.md)에 함께 문서화한다. 기존 1~3회차의 구현·검증·사용량은 보존한다. [03 Ultra 한 번](../features/procedural-modeling/prompt.ko.md#03-ultra-통합-구현)으로 P2 독립 검산부터 P3·P4 구현과 통합까지 잇고 [04 Persistent](../features/procedural-modeling/prompt.ko.md#04-persistent-측정과-개선)에서 측정과 개선을 진행한다. [개발 모드 규칙](../../rules/development-mode/README.md)에 따라 05 Ultra로 피처 전체를 교차 검증한다.
+
+**통합 구현과 장치 사용(2026-12-27).** 사용자가 기존 모델링 워크트리에서 P4까지 작업 단위로 커밋하고 중간 결과를 화면으로 확인하도록 요청했다. 그래픽 작업과 잠금이 겹쳐 중단한 뒤 사용자 지시에 따라 기존 소유자의 정상 반납과 단독 실행 가능 여부를 확인하고 재개했다. [03 결과와 검증 자료](../features/procedural-modeling/progress.ko.md#03-ultra-통합-구현)를 유지하며 04에 할당한 실기·CPU 성능 측정은 별도로 진행한다.
+
+**통합 측정과 인계(2026-12-27).** [04 기록](../features/procedural-modeling/progress.ko.md#04-persistent-통합-측정)의 변경 전 기준에서 불필요한 생성·쓰기 여섯 지표가 모두 0이어서 구현과 기본 경로를 유지했다. 빌드 `4f1d6415`에서 P3 실기 8회와 P4 CPU 6회를 마쳤다. 05에서는 [저장한 장부](../features/procedural-modeling/p34-replay.ko.md#04-원자료-검산)로 비용과 오차를 독립 판정하고 별도 기능 확인은 측정 횟수와 구분한다.
+
+**모델링 예제 평가(2026-12-27).** 사용자가 다양한 모델을 먼저 나열하고 직접 만들어 평가하도록 요청했다. [여섯 가지 모델링 실험](../features/procedural-modeling/gallery.ko.md)에서 매개변수 편집, 조립 관계, 형상 재사용과 정적 배포 결과를 비교했다. 04의 비용 측정 자료와 05의 교차 검증 기준은 유지했다.
+
+**모델링 예제 확장(2026-12-27).** 사용자가 자동차, 로봇, 건축물 내부, 나무와 동물을 기존 엔진으로 만들어 평가하도록 요청했다. [두 번째 갤러리](../features/procedural-modeling/gallery-02.ko.md)는 첫 갤러리의 주전자와 원본·배포 절차를 재사용하고, 고정 배치에서의 조각과 새 배치 추가를 나누어 평가한다.
+
+**모델링 시스템 v3 제안 요청(2026-12-27).** 사용자는 두 번째 갤러리의 전반적인 결과가 프로덕션 품질에 미치지 못한다고 평가했다. AAA급 자동차 모델링을 목표로 기존 모델링 워크트리에서 01 Ultra로 [기존 엔진을 분석](../features/procedural-modeling/analysis-v3.ko.md)하고 기존 기능을 최대한 활용하는 [v3 기술 제안서](../features/procedural-modeling/proposal-v3.ko.md)를 작성해 작업 단위별로 커밋한다. 제안한 차종·곡면 표현·검사 수치와 배포 범위는 통합 설계에서 검토할 후보로 남긴다.
+
+**모델링 v3 통합 설계(2026-12-27).** 01 제안의 다음 단계로 [제작 기준](../features/procedural-modeling/reference-v3.ko.md), [원본·곡면·편집](../features/procedural-modeling/architecture-v3.ko.md), [조립·재질·배포](../features/procedural-modeling/appearance-v3.ko.md)를 정리했다. 기존 모델 원본 v1을 유지하고 공유 패치망과 가중 변위만 새 표준 정의로 선택한다. 차량과 미술 자료는 예제에 둔다. 차체 치수와 시안·허용 오차·장치·실험 상한은 이번 설계에서 정한 검증 기준이다. [개발 계획](../features/procedural-modeling/development-v3.ko.md)과 [모드별 프롬프트](../features/procedural-modeling/prompt-v3.ko.md)는 피처 전체에 적용한다. 기존 P0~P4의 측정 사용량과 판정은 유지한다.
+
+**설계 선택.** [P4 추출 방식과 자원 한도](../features/procedural-modeling/p4-volume.ko.md), [조각·변형의 세부 입력](../features/procedural-modeling/p4-deform.ko.md), [04의 변경안 한도와 채택 기준](../features/procedural-modeling/development.ko.md#04a-기준과-04b-개선)은 다음 구현과 검증에 사용할 기술 설계에서 정한 값이다.
+
+**모델링 v3 구현 요청(2026-12-27).** 사용자가 통합 설계에 이어 구현 진행을 요청했다. 기존 모델링 워크트리에서 작업 단위별로 커밋하고 [03의 구현 결과와 미달 항목](../features/procedural-modeling/implementation-v3.ko.md)을 함께 보존한다. 실기 잠금 충돌 이후에는 다른 작업의 정상 반납과 단독 실행 가능 여부를 확인하고 재개한다. 화면 품질과 04 측정 승인은 별도로 남아 있다.
+
+**모델링 v3 실기 재개와 검수 기준(2026-12-27).** 사용자는 GPU 잠금 반납과 단독 실행 가능 여부를 확인한 뒤 03 Ultra에서 도면 윤곽과 곡면을 개선하고 실기 검증까지 진행하도록 요청했다. 윤곽·곡면의 연결·접촉은 형상과 법선에서 확인한다. 반사·투과·미세한 질감은 재질과 셰이더 항목으로 분리한다. 원인이 겹치면 같은 카메라에서 형상과 광학 조건을 나누어 확인하고 미확정 항목은 [실기 검증 기록](../features/procedural-modeling/rally-verification-v3.ko.md)에 남긴다.
+
+**포토리얼리즘과 통합 순서(2026-12-27).** Rally 07의 도면과 기능 시험은 통과했으나 도장의 번들거림과 인공적인 조명이 남았다. 사용자는 실제 자동차 사진에 가까운 표현을 목표로 모델링 작업을 먼저 `main`에 병합하고, 통합한 코드에서 환경과 조명, 물리 기반 소재, 미세 표면 생성, 정밀 모델링, 사진적 출력의 담당 피처를 검토하도록 요청했다. 문서 배치는 제안 단계다.
 
 ## 인터페이스와 의도
 

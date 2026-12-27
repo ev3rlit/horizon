@@ -16,7 +16,7 @@ import { copyChanges, fieldChange, parameterChanges, pendingPlan } from './pendi
 import { beginPosition, positionChange, type Motion, type Axis } from './position'
 import { WidgetFile } from './widgets'
 import { bindSignals } from './signals'
-import { declarationSource } from '../../../engine/src/authoring'
+import { readDeclaration, worldInput } from './declaration'
 import { changeTabs, deckOf, pageFor, scopeOf, visibleSheets, type TabCommand } from './canvases'
 import { newId, registryFor, type Kind } from './registry'
 import { Instances, featurePort, panelSchema, type Values } from '../panels/definition'
@@ -453,7 +453,7 @@ export class Editor {
       return this.log<void>('game', 'replace', err(issue('tool.unsupported')))
     const source = this.sources.get(id)
     if (!source) return ok(undefined)
-    const parsed = declarationSource(source.text, source.format).read()
+    const parsed = worldInput(readDeclaration(source.text, source.format))
     if (!parsed.ok) return this.log<void>('game', 'parse', parsed)
     const result = await this.edit([
       { kind: 'replace', revision: source.revision, document: source.document, world: parsed.value },

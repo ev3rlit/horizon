@@ -43,7 +43,7 @@ export async function prepare(file?: File): Promise<Result<Project>> {
       }
       return ok({ ...desk, world })
     }
-    const { data, source: original } = await decode(file)
+    const { data, source: original } = await decode(file, 'world')
     const world = defineWorld(data)
     return ok({
       workspace: projectDesk(initial, world, original.name),

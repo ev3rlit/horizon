@@ -5,6 +5,7 @@
 import { packages } from './packages.js'
 import { interfaceResource } from './interface.js'
 import { schemaResources } from './schema-sets.js'
+import { modelResource } from './model.js'
 import { sourceReview } from './review.js'
 import { roomResources } from './rooms.js'
 import { streamingResources } from './streaming.js'
@@ -158,6 +159,7 @@ export function createRegistry(...extensions: Resource[]) {
     ...trialResources,
     ...testResources,
     sourceReview,
+    modelResource,
     ...worldResources,
     ...cameraResources,
     ...domainResources,
