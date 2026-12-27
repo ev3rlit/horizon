@@ -1,5 +1,6 @@
 // Compare built galleries in the same browser, with the camera held at the foot of the stairs.
-// DEMO_BASE points at the new gallery. Optionally provide GEOMETRY_BASE for the pre-streaming build.
+// DEMO_BASE points at the new gallery. Optionally provide GEOMETRY_BASE for the reference build.
+// VG_COMPARE=1 also measures GPU selection without compute rasterization. VG_REVERSE=1 flips order.
 import { chromium } from 'playwright'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,7 +16,7 @@ const browser = await chromium.launch({
   ignoreDefaultArgs: ['--enable-unsafe-swiftshader'],
 })
 const save = (file, value) => writeFileSync(join(out, file + '.json'), JSON.stringify(value))
-async function run(base, label, exercise) {
+async function run(base, label, exercise, path) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
   const errors = [],
     files = []
@@ -41,11 +42,14 @@ async function run(base, label, exercise) {
   const info = () => page.evaluate(() => JSON.parse(document.querySelector('#info').textContent))
   const log = { api, height, label, chrome: browser.version(), errors, files }
   try {
-    await page.goto(base + '?api=' + api + '&d=1&h=' + height + '&profile=1')
+    await page.goto(
+      base + '?api=' + api + '&d=1&h=' + height + '&profile=1' + (path ? '&vg=' + path : ''),
+    )
     await wait(5)
     await page.keyboard.down('s')
-    await wait(24)
+    await wait(50)
     await page.keyboard.up('s')
+    await wait((await frame()) + 20)
     log.start = await info()
     assert.deepEqual(log.start.eye, [-0.47, 1.48, 9.3])
     log.device = await page.evaluate(async (api) => {
@@ -65,13 +69,20 @@ async function run(base, label, exercise) {
       }
     }, api)
     // Starting a fresh observation window excludes scene construction and network warm-up.
-    await page.keyboard.press('g')
-    await page.keyboard.press('g')
+    const reset = async () => {
+      await page.keyboard.press('g')
+      await page.keyboard.press('g')
+    }
+    const capture = async (suffix) => {
+      const download = page.waitForEvent('download')
+      await page.locator('#profile-save').click()
+      const data = JSON.parse(readFileSync(await (await download).path(), 'utf8'))
+      save(label + suffix, data)
+      return data
+    }
+    await reset()
     await page.waitForFunction(() => +document.querySelector('#profiler').dataset.samples >= 90)
-    const download = page.waitForEvent('download')
-    await page.locator('#profile-save').click()
-    const data = JSON.parse(readFileSync(await (await download).path(), 'utf8'))
-    save(label + '-profile', data)
+    const data = await capture('-profile')
     log.samples = data.samples.length
     log.summary = data.summary
     log.end = await info()
@@ -90,7 +101,42 @@ async function run(base, label, exercise) {
       log.openingFiles.length,
     )
     assert.deepEqual(log.end.eye, log.start.eye)
+    if (label !== 'before') {
+      const g = log.end.geometry
+      assert.equal(g.path, api === 'webgl2' ? 'cpu' : path || 'hybrid')
+      if (g.path !== 'cpu') {
+        assert.ok(g.feedbackFrame >= 0 && g.visited > 0 && g.feedbackFrame < log.end.frame)
+        assert.ok(g.feedbackFrame > log.start.geometry.feedbackFrame)
+        assert.equal(log.device.fallback, false)
+        if (g.path === 'hybrid') {
+          assert.ok(g.rasterTriangles > 0 && g.rasterPixels > 0)
+          assert.ok(g.rasterTriangles < g.selectedTriangles)
+        } else assert.equal(g.rasterTriangles, 0)
+      }
+    }
     await page.screenshot({ path: join(out, label + '.jpg'), quality: 93 })
+    if (process.env.VG_COMPARE === '1') {
+      // Same physical segment, not the same number of frames. Let each path run at its own pace.
+      await reset()
+      await page.keyboard.down('w')
+      await page.waitForFunction(
+        () => JSON.parse(document.querySelector('#info').textContent).eye[2] <= 4.5,
+      )
+      await page.keyboard.up('w')
+      const end = await info()
+      const walking = await capture('-walk')
+      log.walk = { end, summary: walking.summary, samples: walking.samples.length }
+      assert.ok(end.eye[2] < log.start.eye[2] && walking.samples.length > 0)
+      assert.notEqual(log.end.geometry.selectedTriangles, end.geometry.selectedTriangles)
+      console.log(label, 'walk', walking.samples.length, walking.summary.fps, end.eye[2])
+      if (exercise) {
+        await page.keyboard.down('s')
+        await page.waitForFunction(
+          () => JSON.parse(document.querySelector('#info').textContent).eye[2] === 9.3,
+        )
+        await page.keyboard.up('s')
+      }
+    }
     if (exercise) {
       const g = log.end.geometry
       assert.ok(g.selectedTriangles < g.sourceTriangles && g.resident > 8 && g.resident < g.total)
@@ -104,7 +150,7 @@ async function run(base, label, exercise) {
           .locator('#controls button')
           .nth(index)
           .evaluate((b) => b.click())
-        await wait(prior + 18)
+        await wait(prior + 36)
         const value = (await info()).geometry
         assert.ok(value.residentBytes <= value.budgetBytes)
         return value
@@ -138,8 +184,12 @@ async function run(base, label, exercise) {
   }
 }
 try {
-  if (process.env.GEOMETRY_BASE) await run(process.env.GEOMETRY_BASE, 'before', false)
-  await run(gallery, 'after', true)
+  const trials = []
+  if (process.env.GEOMETRY_BASE) trials.push([process.env.GEOMETRY_BASE, 'before', false])
+  if (process.env.VG_COMPARE === '1' && api === 'webgpu') trials.push([gallery, 'gpu', false, 'gpu'])
+  trials.push([gallery, 'after', process.env.VG_EXERCISE !== '0', process.env.VIRTUAL_PATH])
+  if (process.env.VG_REVERSE === '1') trials.reverse()
+  for (const trial of trials) await run(...trial)
 } finally {
   await browser.close()
 }
