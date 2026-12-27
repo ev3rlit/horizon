@@ -190,9 +190,11 @@ export class Runtime {
     }
     return timeline(next.simulation, next.seed)
   }
-  async load(source: string | World, mode: boolean | StartView = false) {
+  /** Keep the current stage when the owner withdraws a request during preparation. */
+  async load(source: string | World, mode: boolean | StartView = false, valid?: () => boolean) {
     if (this.closed) throw new Error('종료된 런타임입니다.')
     this.playback?.assertIdle()
+    if (valid && !valid()) return false
     this.pending?.abort()
     const pending = (this.pending = new AbortController())
     let playback: Timeline | undefined
@@ -212,7 +214,7 @@ export class Runtime {
           pending.signal,
           preserve && stage?.edit ? this.committed : undefined,
         )
-        if (pending.signal.aborted) return false
+        if (pending.signal.aborted || (valid && !valid())) return false
         compiled = { data, keys: geometryKeys(next) }
         if (preserve) edit = stage?.edit?.(next, data)
         if (!edit || !stage) {
@@ -258,6 +260,13 @@ export class Runtime {
       }
       let frame: Frame
       try {
+        // A replacement may be revoked while its shaders are being prepared.
+        // Do not draw it, update the clock or notify subscribers in that case.
+        if (valid && !valid()) {
+          edit?.rollback()
+          if (stage !== this.stage) stage.dispose()
+          return false
+        }
         frame = evaluate(next, clock.time, manual?.pose(), playback)
         stage.draw(frame)
       } catch (error) {

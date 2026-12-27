@@ -68,7 +68,7 @@ function session({ workspace, notes, world, original }: Project, tools?: Project
   const editor: Editor = new Editor(
     workspace,
     world,
-    (world) => scene.install(world),
+    (world, valid) => scene.install(world, false, valid),
     original,
     notes,
     tools,

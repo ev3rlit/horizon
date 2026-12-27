@@ -133,9 +133,9 @@ export class Scene {
       this.events.update()
     }).catch(this.events.error)
   }
-  install(world: World, reset = false) {
+  install(world: World, reset = false, valid?: () => boolean) {
     return this.queue(async () => {
-      if (this.closing || !(await this.runtime.load(world, reset ? { frame: 0 } : true)))
+      if (this.closing || !(await this.runtime.load(world, reset ? { frame: 0 } : true, valid)))
         throw new Error('월드 적용이 취소되었습니다.')
       this.installations++
       this.events.update()

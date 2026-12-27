@@ -485,7 +485,7 @@ export class Editor {
   constructor(
     workspace: Workspace,
     world: World,
-    private install: (world: World) => Promise<void>,
+    private install: (world: World, valid?: () => boolean) => Promise<void>,
     public original?: { name: string; text: string },
     notes = emptyNotes(),
     readonly projectTools?: ProjectTools,
@@ -713,6 +713,7 @@ export class Editor {
     direction?: Direction,
     complete?: () => void,
     persist?: (next: DocumentState) => Promise<void>,
+    valid?: () => boolean,
   ) {
     const before = this.game.world
     const area = complete ? 'commands' : 'game'
@@ -724,7 +725,15 @@ export class Editor {
     this.atomic = complete ? 'publish' : undefined
     const run = async (): Promise<Result<void>> => {
       try {
-        if (changed) await this.install(next.world)
+        if (valid && !valid()) reject('panel.stale', [], '편집 대상이 변경되었습니다.')
+        if (changed) {
+          await this.install(next.world, valid)
+          // An external installer may ignore the optional commit guard.
+          if (valid && !valid()) {
+            await this.install(before)
+            reject('panel.stale', [], '편집 대상이 변경되었습니다.')
+          }
+        }
         if (persist) {
           try {
             await persist(next)
@@ -761,11 +770,11 @@ export class Editor {
       err(issue('document.busy', { kind: 'rejection', message: '이전 변경 적용 중입니다.' })),
     )
   }
-  async edit(changes: readonly WorldCommand[]) {
+  async edit(changes: readonly WorldCommand[], valid?: () => boolean) {
     if (this.busy) return this.locked()
     const plan = planWorld(this.game, changes)
     if (!plan.ok) return this.log<void>('game', 'edit', plan)
-    return this.publish(plan.value, 'edit')
+    return this.publish(plan.value, 'edit', undefined, undefined, undefined, valid)
   }
   async travelGame(direction: Direction) {
     if (this.busy) return this.locked()

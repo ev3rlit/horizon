@@ -1032,3 +1032,25 @@ test('Recording revision distinguishes a stored denial from an unbound attempt, 
     await engine.dispose()
   }
 })
+
+test('An owner revoking an in-flight load retains the live clock, frame, recording and stage', async () => {
+  const { engine, accept, entered, events } = reviewFixture()
+  await engine.load(a)
+  engine.seekFrame(24)
+  engine.draw()
+  const active = engine.displayed
+  const clock = engine.clock
+  const inputs = engine.recording()
+  let current = true
+  const load = engine.load(b, { frame: 0 }, () => current)
+  await entered
+  current = false
+  accept()
+  assert.equal(await load, false)
+  assert.equal(engine.displayed, active)
+  assert.equal(engine.clock, clock)
+  assert.deepEqual(engine.recording(), inputs)
+  assert.deepEqual(events, ['draw Boreal Reach', 'draw Boreal Reach', 'release Solace Basin'])
+  assert.equal(await engine.load(b, true, () => false), false)
+  await engine.dispose()
+})
