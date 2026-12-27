@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { setup, run, basic } from './host-kit'
+import { requiredInput } from '../src/compile/demand'
 import { compilePlan } from '../src/compile'
 import { webgpu, webgl } from './graph-fixtures'
 
@@ -21,6 +22,11 @@ test('native policy preserves output on refusal and reports only submitted work'
     await assert.rejects(v.update({ scale: [2, 3] }), /1:1/)
     assert.equal(v.inspect().work!.submission, report.work!.submission)
     assert.equal(report.work!.operations!.length, v.plan.work!.ops.length)
+    for (const [i, op] of report.work!.operations!.entries()) {
+      const tasks = op.dispatches.map((k) => report.work!.dispatches![k])
+      assert.equal(tasks.length > 0, op.state === 'ran' || op.state === 'part')
+      assert.ok(tasks.every((t) => t.kind === 'pass' && t.pass === v.plan.work!.ops[i].pass))
+    }
   } finally {
     kit.renderer.dispose()
     kit.device.dispose()
@@ -77,4 +83,25 @@ test('region hints are checked against producer aliases, including JSON round tr
   assert.throws(() => compilePlan(doc, webgpu, execution), /distinct read/)
   target.evaluation.output = 'other'
   assert.throws(() => compilePlan(doc, webgpu, execution), /name a write/)
+})
+
+test('backward demand keeps wrapped corners disjoint and treats an unknown projection as complete', () => {
+  const size = { kind: 'texture', width: 8, height: 5, depth: 1, mips: 1 } as const
+  const box = { x: 0, y: 0, z: 0, width: 1, height: 1, depth: 1 }
+  const grid = { kind: 'grid', step: [2, 3], shift: [0, 0], halo: [1, 1], edge: 'repeat' } as const
+  const parts = requiredInput(box, size, grid)
+  assert.equal(parts.length, 4)
+  assert.equal(
+    parts.reduce((n, r) => n + r.width * r.height, 0),
+    9,
+  )
+  assert.deepEqual(requiredInput(box, size, { ...grid, edge: 'border', shift: [-3, -3] }), [])
+  assert.deepEqual(requiredInput(box, size, { ...grid, edge: 'clamp', shift: [-3, -3] }), [box])
+  assert.deepEqual(requiredInput({ ...box, x: 1, y: 1, width: 2 }, size, grid), [
+    { ...box, x: 1, y: 2, width: 5, height: 3 },
+  ])
+  assert.deepEqual(
+    requiredInput(box, size, { kind: 'projection', transform: 'camera', bounds: 'box', halo: [1, 1] }),
+    [{ ...box, width: 8, height: 5 }],
+  )
 })
