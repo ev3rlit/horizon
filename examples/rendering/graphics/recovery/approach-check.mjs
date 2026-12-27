@@ -18,6 +18,34 @@ const versions = { approach: '159a945b60f45c672d689d316d050abeafdfc16b' }
 const directory = (version, api) =>
   'artifacts/graphics-v1-04/' + drivers[api] + '/validation/' + api + '/' + version + '/'
 const names = ['full', 'coarse', 'reprojected']
+// The graph exposes four static cycles as well as the four rolling ones.
+// All eight are in execution.cycles even when a static cycle has no charge.
+const cycleIds = [
+  'terrain.slopes',
+  'lighting.tables',
+  'atmosphere.air',
+  'atmosphere.sky',
+  'cloud.noise',
+  'cloud.shadow',
+  'cloud.dome',
+  'lighting.environment',
+]
+const rolling = new Set(['atmosphere.sky', 'cloud.shadow', 'cloud.dome', 'lighting.environment'])
+export function checkCycles(cycles, seq, previous) {
+  assert.deepEqual(
+    cycles.map(([id]) => id),
+    cycleIds,
+  )
+  let total = 0
+  for (const [i, [id, completed, charged]] of cycles.entries()) {
+    assert(Number.isInteger(completed) && completed >= (previous?.[i][1] ?? 0) && completed <= seq)
+    assert(Number.isInteger(charged) && charged >= 0)
+    if (!rolling.has(id)) assert.equal(completed + charged, 0)
+    else if (seq >= 48) assert(completed > 0)
+    total += charged
+  }
+  assert(total <= 3)
+}
 const phases = ['initial', 'advance', 'brake', 'reverse', 'finish']
 const phase = (i) => phases[i < 72 ? 0 : i < 104 ? 1 : i < 120 ? 2 : i < 152 ? 3 : 4]
 const moving = (i) => (i >= 72 && i < 104) || (i >= 120 && i < 152)
@@ -74,12 +102,14 @@ function verify(api, version, records) {
   const hash = sha(readFileSync('examples/rendering/graphics/recovery/approach.ts'))
   const scripts = new Set(),
     seen = new Set()
+  assert(Object.hasOwn(drivers, api) && Object.hasOwn(versions, version))
   const modes = version === 'approach' ? names : ['reprojected']
   assert.deepEqual(Object.keys(records), modes)
   for (const mode of modes) {
     const s = records[mode]
     assert(!seen.has(s.id) && s.id)
     seen.add(s.id)
+    assert.match(s.build.script, /^[a-f0-9]{64}$/)
     scripts.add(s.build.script)
     assert.deepEqual(
       [
@@ -115,8 +145,7 @@ function verify(api, version, records) {
       const { reads: shadowReads } = r
       const { copy, next, mix, revision } = shadowReads[0]
       readers({ shadowReads, light: [copy, next, mix, revision] }, true)
-      assert.equal(r.cycles.length, 4)
-      assert(r.cycles.reduce((total, v) => total + v[2], 0) <= 3)
+      checkCycles(r.cycles, seq, s.data.rows[seq - 1]?.cycles)
       if (seq < 48) {
         assert.equal(r.digest, null)
         assert.deepEqual(unpack(r.captures), {})
@@ -155,7 +184,15 @@ const signature = ({ seq, z, center, revision, cycles, reads }) => [
 ]
 export function inspectFloor(api, records, version = 'approach', candidate = null) {
   verify(api, 'approach', records)
-  if (candidate) verify(api, version, candidate)
+  assert.equal(!!candidate, version !== 'approach')
+  if (candidate) {
+    verify(api, version, candidate)
+    for (const s of Object.values(records)) {
+      assert.notEqual(s.id, candidate.reprojected.id)
+      assert.notEqual(s.build.script, candidate.reprojected.build.script)
+      assert(Date.parse(candidate.reprojected.started) > Date.parse(s.started))
+    }
+  }
   const all = { ...records, ...(candidate && { treatment: candidate.reprojected }) }
   const sources = Object.keys(all)
   for (const v of Object.values(all)) {
@@ -168,6 +205,7 @@ export function inspectFloor(api, records, version = 'approach', candidate = nul
     const t = metrics[name]
     ;(t[k] ??= []).push(v)
   }
+  const highlights = Object.fromEntries(phases.map((n) => [n, { count: 0, worst: null }]))
   let depthError = 0
   for (let seq = 48; seq < 168; seq++) {
     const p = {}
@@ -200,6 +238,19 @@ export function inspectFloor(api, records, version = 'approach', candidate = nul
         resolved: luma(p.reprojected['scene.resolved'], k),
         ...(candidate && { treatment: luma(p.treatment['scene.resolved'], k) }),
       }
+      const light = highlights[phase(seq)]
+      const high = Math.max(
+        ...[-39, -38, -37, -1, 0, 1, 37, 38, 39].map((offset) =>
+          luma(p.reprojected['scene.color'], i.nearest + offset),
+        ),
+      )
+      assert(Number.isFinite(high))
+      if (values.accumulated > 2 * high) {
+        light.count++
+        const excess = values.accumulated - high
+        if (!light.worst || excess > light.worst.excess)
+          light.worst = { seq, x: 136 + x, y: 130 + y, target, high, excess, ...values }
+      }
       for (const [name, value] of Object.entries(values)) {
         const e = Math.abs(value - target)
         point(phase(seq), name, e)
@@ -210,7 +261,7 @@ export function inspectFloor(api, records, version = 'approach', candidate = nul
   const result = {}
   for (const [k, columns] of Object.entries(metrics))
     result[k] = Object.fromEntries(Object.entries(columns).map(([k, a]) => [k, measure(a)]))
-  return { depthError, phases: result }
+  return { depthError, highlights, phases: result }
 }
 
 function buckets() {
@@ -293,7 +344,17 @@ export function acceptFloor(result, rgb) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const archive = process.argv.includes('--archive'),
     local = archive || process.argv.includes('--local')
-  const which = process.argv.slice(2).find((v) => Object.hasOwn(versions, v)) ?? 'approach'
+  const args = process.argv.slice(2)
+  for (const arg of args)
+    assert(
+      ['--archive', '--local'].includes(arg) ||
+        Object.hasOwn(versions, arg) ||
+        Object.hasOwn(drivers, arg),
+      'unknown floor argument ' + arg,
+    )
+  const choices = args.filter((v) => Object.hasOwn(versions, v))
+  assert(choices.length <= 1)
+  const which = choices[0] ?? 'approach'
   const out = {}
   for (const api of Object.keys(drivers)) {
     if (process.argv.some((v) => Object.hasOwn(drivers, v)) && !process.argv.includes(api)) continue
