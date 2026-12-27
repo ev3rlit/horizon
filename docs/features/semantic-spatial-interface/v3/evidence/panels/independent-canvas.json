@@ -1,0 +1,17 @@
+{
+  "id": "spire-weather-1",
+  "height": "470 m",
+  "clouds": "0.47",
+  "originalTarget": "west-guard",
+  "restoredTarget": "west-guard",
+  "targets": [
+    "east-guard",
+    "west-guard"
+  ],
+  "rows": [
+    "height",
+    "clouds",
+    "haze"
+  ],
+  "revision": 0
+}

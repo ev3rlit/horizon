@@ -1,0 +1,89 @@
+{
+  "kind": "everlight.library",
+  "version": 1,
+  "panels": [
+    {
+      "id": "spire-weather",
+      "version": 1,
+      "parts": [
+        {
+          "kind": "add",
+          "row": {
+            "id": "height",
+            "label": "선택 높이",
+            "kind": "value",
+            "binding": {
+              "source": "feature",
+              "field": "height"
+            }
+          }
+        },
+        {
+          "kind": "add",
+          "row": {
+            "id": "clouds",
+            "label": "구름량",
+            "kind": "value",
+            "binding": {
+              "source": "parameter",
+              "field": "environment.clouds"
+            }
+          }
+        },
+        {
+          "kind": "add",
+          "row": {
+            "id": "haze",
+            "label": "안개",
+            "kind": "number",
+            "step": 0.01,
+            "binding": {
+              "source": "parameter",
+              "field": "environment.haze"
+            }
+          }
+        }
+      ],
+      "title": "첨탑과 하늘",
+      "renderer": "controls",
+      "documents": [
+        "world"
+      ],
+      "targets": [
+        "feature"
+      ],
+      "base": "inspector",
+      "size": [
+        360,
+        360
+      ],
+      "commands": [
+        "close",
+        "dock",
+        "duplicate",
+        "feature",
+        "parameter"
+      ],
+      "capabilities": [
+        "read",
+        "edit"
+      ],
+      "properties": [],
+      "inputs": [
+        {
+          "id": "feature",
+          "type": "feature",
+          "clock": "selection"
+        }
+      ],
+      "outputs": [],
+      "dependencies": []
+    }
+  ],
+  "canvases": [],
+  "requires": {
+    "panels": [],
+    "canvases": []
+  },
+  "inputs": []
+}

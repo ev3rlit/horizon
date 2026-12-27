@@ -1,0 +1,852 @@
+{
+  "summary": {
+    "count": 26,
+    "acceptedCopies": 26,
+    "sameObject": 26,
+    "adapterOnly": 24,
+    "adapterNodes": {
+      "control": 0,
+      "text": 0,
+      "slot": 96,
+      "group": 120,
+      "use": 96
+    },
+    "acceptedWithoutFrom": [
+      "inspector",
+      "atmosphere"
+    ],
+    "matchingWithoutFrom": [
+      "atmosphere"
+    ]
+  },
+  "independent": {
+    "renderer": "controls",
+    "commands": [
+      "close",
+      "dock",
+      "duplicate",
+      "feature",
+      "parameter"
+    ],
+    "edit": {
+      "field": "haze",
+      "value": "0.7"
+    },
+    "focus": {
+      "error": "invalid_value",
+      "path": [
+        "parts",
+        3,
+        "row",
+        "binding",
+        "source"
+      ]
+    }
+  },
+  "contexts": [
+    {
+      "access": "read",
+      "first": "context.permission",
+      "second": "context.permission",
+      "afterDispose": "context.disposed"
+    },
+    {
+      "access": "preview",
+      "first": {
+        "revision": 2,
+        "value": 1.5
+      },
+      "second": "context.revision",
+      "afterDispose": "context.disposed"
+    }
+  ],
+  "simulation": {
+    "outputs": [],
+    "metrics": {
+      "stages": 1,
+      "evaluations": 11,
+      "changes": 0,
+      "outputs": 0,
+      "failures": 0,
+      "attempted": 14,
+      "omitted": 0
+    },
+    "coverage": "initial"
+  },
+  "inventory": [
+    {
+      "id": "viewport",
+      "title": "월드 뷰포트",
+      "rows": 2,
+      "slots": [
+        "surface",
+        "transport"
+      ],
+      "adapter": "viewport",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 2,
+        "group": 3,
+        "use": 2
+      },
+      "reused": true,
+      "variant": "viewport",
+      "missingOnDerived": [],
+      "copiedContract": "viewport",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "inspector",
+      "title": "인스펙터",
+      "rows": 8,
+      "slots": [],
+      "nodes": {
+        "control": 8,
+        "text": 0,
+        "slot": 0,
+        "group": 1
+      },
+      "reused": true,
+      "variant": "inspector",
+      "missingOnDerived": [
+        "remove"
+      ],
+      "copiedContract": "inspector",
+      "fresh": {
+        "renderer": "controls",
+        "commands": [
+          "close",
+          "dock",
+          "duplicate",
+          "feature"
+        ],
+        "sameExceptIdAndCommandOrder": false
+      }
+    },
+    {
+      "id": "hierarchy",
+      "title": "계층",
+      "rows": 4,
+      "slots": [
+        "search",
+        "summary",
+        "features",
+        "duplicate"
+      ],
+      "adapter": "hierarchy",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 4,
+        "group": 5,
+        "use": 4
+      },
+      "reused": true,
+      "variant": "hierarchy",
+      "missingOnDerived": [],
+      "copiedContract": "hierarchy",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "assets",
+      "title": "에셋 · 재질",
+      "rows": 3,
+      "slots": [
+        "architecture",
+        "terrain",
+        "environment"
+      ],
+      "adapter": "assets",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 3,
+        "group": 4,
+        "use": 3
+      },
+      "reused": true,
+      "variant": "assets",
+      "missingOnDerived": [],
+      "copiedContract": "assets",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "declaration",
+      "title": "선언 편집기",
+      "rows": 3,
+      "slots": [
+        "formats",
+        "document",
+        "source"
+      ],
+      "adapter": "declaration",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 3,
+        "group": 4,
+        "use": 3
+      },
+      "reused": true,
+      "variant": "declaration",
+      "missingOnDerived": [],
+      "copiedContract": "declaration",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "signals",
+      "title": "신호 연결",
+      "rows": 3,
+      "slots": [
+        "connections",
+        "file",
+        "source"
+      ],
+      "adapter": "signals",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 3,
+        "group": 4,
+        "use": 3
+      },
+      "reused": true,
+      "variant": "signals",
+      "missingOnDerived": [],
+      "copiedContract": "signals",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "play",
+      "title": "독립 플레이",
+      "rows": 3,
+      "slots": [
+        "surface",
+        "transport",
+        "session"
+      ],
+      "adapter": "play",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 3,
+        "group": 4,
+        "use": 3
+      },
+      "reused": true,
+      "variant": "play",
+      "missingOnDerived": [],
+      "copiedContract": "play",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "terrain",
+      "title": "지형 · 조명",
+      "rows": 2,
+      "slots": [
+        "terrain",
+        "environment"
+      ],
+      "adapter": "terrain",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 2,
+        "group": 3,
+        "use": 2
+      },
+      "reused": true,
+      "variant": "terrain",
+      "missingOnDerived": [],
+      "copiedContract": "terrain",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "shader",
+      "title": "표면 셰이더",
+      "rows": 4,
+      "slots": [
+        "flow",
+        "terrain",
+        "layers",
+        "render"
+      ],
+      "adapter": "shader",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 4,
+        "group": 5,
+        "use": 4
+      },
+      "reused": true,
+      "variant": "shader",
+      "missingOnDerived": [],
+      "copiedContract": "shader",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "timeline",
+      "title": "카메라 타임라인",
+      "rows": 3,
+      "slots": [
+        "transport",
+        "keyframes",
+        "lens"
+      ],
+      "adapter": "timeline",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 3,
+        "group": 4,
+        "use": 3
+      },
+      "reused": true,
+      "variant": "timeline",
+      "missingOnDerived": [],
+      "copiedContract": "timeline",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "rules",
+      "title": "행동 규칙",
+      "rows": 3,
+      "slots": [
+        "target",
+        "effects",
+        "source"
+      ],
+      "adapter": "rules",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 3,
+        "group": 4,
+        "use": 3
+      },
+      "reused": true,
+      "variant": "rules",
+      "missingOnDerived": [],
+      "copiedContract": "rules",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "ui",
+      "title": "UI",
+      "rows": 3,
+      "slots": [
+        "mode",
+        "preview",
+        "content"
+      ],
+      "adapter": "ui",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 3,
+        "group": 4,
+        "use": 3
+      },
+      "reused": true,
+      "variant": "ui",
+      "missingOnDerived": [],
+      "copiedContract": "ui",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "profiler",
+      "title": "실행 정보",
+      "rows": 3,
+      "slots": [
+        "runtime",
+        "views",
+        "activity"
+      ],
+      "adapter": "profiler",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 3,
+        "group": 4,
+        "use": 3
+      },
+      "reused": true,
+      "variant": "profiler",
+      "missingOnDerived": [],
+      "copiedContract": "profiler",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "atmosphere",
+      "title": "환경 속성",
+      "rows": 5,
+      "slots": [],
+      "nodes": {
+        "control": 4,
+        "text": 0,
+        "slot": 0,
+        "group": 2
+      },
+      "reused": true,
+      "variant": "controls",
+      "missingOnDerived": [],
+      "copiedContract": "controls",
+      "fresh": {
+        "renderer": "controls",
+        "commands": [
+          "close",
+          "dock",
+          "duplicate",
+          "parameter"
+        ],
+        "sameExceptIdAndCommandOrder": true
+      }
+    },
+    {
+      "id": "rule-graph",
+      "title": "규칙 그래프",
+      "rows": 5,
+      "slots": [
+        "target",
+        "unit",
+        "graph",
+        "source",
+        "export"
+      ],
+      "adapter": "rule-graph",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 5,
+        "group": 6,
+        "use": 5
+      },
+      "reused": true,
+      "variant": "rule-graph",
+      "missingOnDerived": [],
+      "copiedContract": "rule-graph",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "execution-trace",
+      "title": "실행 추적",
+      "rows": 4,
+      "slots": [
+        "playback",
+        "target",
+        "capture",
+        "report"
+      ],
+      "adapter": "execution-trace",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 4,
+        "group": 5,
+        "use": 4
+      },
+      "reused": true,
+      "variant": "execution-trace",
+      "missingOnDerived": [],
+      "copiedContract": "execution-trace",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "execution-metrics",
+      "title": "실행 지표",
+      "rows": 3,
+      "slots": [
+        "capture",
+        "recording",
+        "metrics"
+      ],
+      "adapter": "execution-metrics",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 3,
+        "group": 4,
+        "use": 3
+      },
+      "reused": true,
+      "variant": "execution-metrics",
+      "missingOnDerived": [],
+      "copiedContract": "execution-metrics",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "runtime-inspector",
+      "title": "실행 인스펙터",
+      "rows": 4,
+      "slots": [
+        "playback",
+        "target",
+        "readings",
+        "events"
+      ],
+      "adapter": "runtime-inspector",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 4,
+        "group": 5,
+        "use": 4
+      },
+      "reused": true,
+      "variant": "runtime-inspector",
+      "missingOnDerived": [],
+      "copiedContract": "runtime-inspector",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "console",
+      "title": "콘솔",
+      "rows": 4,
+      "slots": [
+        "playback",
+        "target",
+        "event",
+        "response"
+      ],
+      "adapter": "console",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 4,
+        "group": 5,
+        "use": 4
+      },
+      "reused": true,
+      "variant": "console",
+      "missingOnDerived": [],
+      "copiedContract": "console",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "problems",
+      "title": "문제",
+      "rows": 2,
+      "slots": [
+        "count",
+        "issues"
+      ],
+      "adapter": "problems",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 2,
+        "group": 3,
+        "use": 2
+      },
+      "reused": true,
+      "variant": "problems",
+      "missingOnDerived": [],
+      "copiedContract": "problems",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "game-hierarchy",
+      "title": "게임 계층",
+      "rows": 6,
+      "slots": [
+        "create",
+        "form",
+        "search",
+        "entities",
+        "actions",
+        "scope"
+      ],
+      "adapter": "game-hierarchy",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 6,
+        "group": 7,
+        "use": 6
+      },
+      "reused": true,
+      "variant": "game-hierarchy",
+      "missingOnDerived": [],
+      "copiedContract": "game-hierarchy",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "entity-inspector",
+      "title": "엔티티 속성",
+      "rows": 5,
+      "slots": [
+        "target",
+        "form",
+        "create",
+        "fields",
+        "relations"
+      ],
+      "adapter": "entity-inspector",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 5,
+        "group": 6,
+        "use": 5
+      },
+      "reused": true,
+      "variant": "entity-inspector",
+      "missingOnDerived": [],
+      "copiedContract": "entity-inspector",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "component-editor",
+      "title": "컴포넌트 편집기",
+      "rows": 5,
+      "slots": [
+        "target",
+        "form",
+        "create",
+        "fields",
+        "relations"
+      ],
+      "adapter": "component-editor",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 5,
+        "group": 6,
+        "use": 5
+      },
+      "reused": true,
+      "variant": "component-editor",
+      "missingOnDerived": [],
+      "copiedContract": "component-editor",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "rule-editor",
+      "title": "규칙 편집기",
+      "rows": 4,
+      "slots": [
+        "target",
+        "form",
+        "create",
+        "rules"
+      ],
+      "adapter": "rule-editor",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 4,
+        "group": 5,
+        "use": 4
+      },
+      "reused": true,
+      "variant": "rule-editor",
+      "missingOnDerived": [],
+      "copiedContract": "rule-editor",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "reactive-context",
+      "title": "컨텍스트 · 번역",
+      "rows": 12,
+      "slots": [
+        "document",
+        "mode",
+        "preview",
+        "tree",
+        "selection",
+        "override",
+        "translation",
+        "status",
+        "origin",
+        "trace",
+        "catalog",
+        "response"
+      ],
+      "adapter": "reactive-context",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 12,
+        "group": 13,
+        "use": 12
+      },
+      "reused": true,
+      "variant": "reactive-context",
+      "missingOnDerived": [],
+      "copiedContract": "reactive-context",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    },
+    {
+      "id": "plan-review",
+      "title": "계획 검토",
+      "rows": 6,
+      "slots": [
+        "selection",
+        "revision",
+        "edit",
+        "approval",
+        "orders",
+        "status"
+      ],
+      "adapter": "plan-review",
+      "nodes": {
+        "control": 0,
+        "text": 0,
+        "slot": 6,
+        "group": 7,
+        "use": 6
+      },
+      "reused": true,
+      "variant": "plan-review",
+      "missingOnDerived": [],
+      "copiedContract": "plan-review",
+      "fresh": {
+        "error": "control.unbound",
+        "path": [
+          "parts",
+          0
+        ]
+      }
+    }
+  ]
+}
