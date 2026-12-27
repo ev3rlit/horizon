@@ -19,6 +19,8 @@ import { costs as floorCosts } from './cost-check.mjs'
 import { inspectRGB } from './floor-rgb.mjs'
 import { inspectContact } from './contact.mjs'
 import { combinedAudit } from './combined-check.mjs'
+import { inspectSky } from './sky-check.mjs'
+import { optionCosts } from './option-cost-check.mjs'
 import { effects } from './exposures.mjs'
 import { inspectFloor, acceptFloor, replayFloorChanges } from './approach-check.mjs'
 import { run as overlap } from './overlap.mjs'
@@ -191,6 +193,11 @@ function domain(api) {
   const reference = replayFloorChanges(source, result.records, result.changes, result.rgb)
   const decision = acceptFloor(measurements, result.rgb)
   assert(decision.pass && !reference.worse)
+  const sky = inspectSky(api, 'sky')
+  const geometry = inspectSky(api, 'skyGeometry')
+  const limited = inspectSky(api, 'skyLimited')
+  assert(!geometry.verdict.pass && !geometry.verdict.image)
+  assert(limited.verdict.pass)
   const survey = inspect(api, 'survey', input('survey'))
   const projected = inspect(api, 'projected', input('projected'))
   const air = inspect(api, 'air', input('air'))
@@ -215,7 +222,9 @@ function domain(api) {
       costs: floorCosts(api),
       display: inspectRGB(api),
     },
+    sky: { original: sky, geometry, limited, costs: optionCosts(api, 'skyCosts') },
     ground: {
+      costs: optionCosts(api, 'stoneCosts'),
       originalOrder: survey.order,
       projectedOrder: projected.order,
       filter: projected.filter,
