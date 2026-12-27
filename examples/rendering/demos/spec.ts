@@ -36,6 +36,8 @@ export type Frame = {
   sun?: Vec3
   lux?: number
   metrics: Record<string, string | number>
+  /** Available action at the current location, from Demo.actions. */
+  interaction?: string
   note?: string
   scene?: RenderScene
   mode?: {

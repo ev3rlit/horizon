@@ -196,6 +196,7 @@ function make(route: Route) {
         input.action === '시점 전환' ||
         input.action === '뒤돌기' ||
         input.action === '경로 복귀',
+      interaction: sim.interaction(),
       note: (state.autopilot ? '자동 · ' : '') + description(route, state),
       metrics,
     }

@@ -85,13 +85,18 @@ export function simulate(route: Route) {
     })
   state.contacts = wheelSites()
   const destination = () => (ford ? sites[state.samples] : state.exchanged ? { x: 0, s: 0 } : seal)
-  function collect() {
-    if (ford && state.samples === 2) return notify('표본 두 개 확보 · 귀환 능선으로 이동하세요')
-    if (!ford && state.exchanged) return notify('교환 완료 · 산길로 돌아가세요')
+  const blocked = () => {
+    if (ford && state.samples === 2) return '표본 두 개 확보 · 귀환 능선으로 이동하세요'
+    if (!ford && state.exchanged) return '교환 완료 · 산길로 돌아가세요'
     if (dist(state, destination()) > (ford ? 4 : 2.8))
-      return notify(ford ? '주황색 깃발 4 m 안에서 멈추세요' : '창고 안 흰 봉인까지 다가가세요')
-    if (abs(state.velocity) > 0.7)
-      return notify(ford ? 'Shift로 제동 후 채집하세요' : '멈춘 후 교환하세요')
+      return ford ? '주황색 깃발 4 m 안에서 멈추세요' : '창고 안 흰 봉인까지 다가가세요'
+    if (abs(state.velocity) > 0.7) return ford ? 'Shift로 제동 후 채집하세요' : '멈춘 후 교환하세요'
+  }
+  const interaction = () =>
+    state.status === 'driving' && !blocked() ? (ford ? fordActions : portActions)[1] : undefined
+  function collect() {
+    const reason = blocked()
+    if (reason) return notify(reason)
     if (ford) {
       state.samples++
       notify(state.samples === 1 ? 'A · 이끼 표본 기록' : 'B · 현무암 표본 기록')
@@ -216,6 +221,6 @@ export function simulate(route: Route) {
     }
     return state
   }
-  return { state, step, destination }
+  return { state, step, destination, interaction }
 }
 export type Journey = ReturnType<typeof simulate>['state']
