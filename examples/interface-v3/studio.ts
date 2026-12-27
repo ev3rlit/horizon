@@ -1,3 +1,4 @@
+import { installCatalogue } from './catalogue.js'
 import { ui, type Definition, type UISession, type Fields } from 'everlight-engine/ui'
 import { editDocument, restore, type Bundle } from 'everlight-engine/ui/authoring'
 import { same } from './util.js'
@@ -146,8 +147,18 @@ function change(placements: Definition['placements'], review = false) {
     )
   )
     throw Error('네 배치의 순서와 대상은 유지해야 합니다')
+  $('approve').hidden = true
+  $('difference').textContent = ''
+  for (const p of placements) {
+    const width = p.overrides?.width
+    if (typeof width !== 'number' || !Number.isInteger(width) || width < 80 || width > 640)
+      throw Error(p.key + ' · 너비는 80~640 사이의 정수여야 합니다.')
+  }
   const before = current().placements!
-  if (same(placements, before)) return
+  if (same(placements, before)) {
+    notify('변경 사항이 없습니다')
+    return
+  }
   const request = ok(
     propose({
       commandId: id(),
@@ -232,6 +243,11 @@ bind('redo', () => {
   ok(studio.redo(id()))
   refresh()
   notify('다시 실행')
+})
+input('source').addEventListener('input', () => {
+  $('approve').hidden = true
+  $('approve').onclick = null
+  $('difference').textContent = ''
 })
 bind('apply', () => {
   const d = ok(ui.read(input('source').value, 'json'))
@@ -336,3 +352,5 @@ redraw()
 compare(initial)
 refresh()
 update()
+
+installCatalogue()

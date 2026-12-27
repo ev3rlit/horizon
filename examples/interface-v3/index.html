@@ -14,7 +14,8 @@
         >Everlight</strong
       ><span>Interface Studio</span>
       <div class="right">
-        <button id="undo">↶ 실행 취소</button><button id="redo">↷ 다시 실행</button
+        <button id="browse" aria-haspopup="dialog">부품 살펴보기</button
+        ><button id="undo">↶ 실행 취소</button><button id="redo">↷ 다시 실행</button
         ><button id="save">저장</button><button id="restore">열기</button
         ><button id="export" class="main">패키지 내보내기 ↓</button>
       </div>
@@ -108,6 +109,36 @@
         <p>Everlight Foundation<br />Relay · Interval Editor<br />Fleet · Workspace</p>
       </aside>
     </main>
+    <dialog id="library" aria-labelledby="libraryName">
+      <div class="title">
+        <h2 id="libraryName">파운데이션 카탈로그</h2>
+        <button id="closeLibrary">닫기</button>
+      </div>
+      <div class="catalog">
+        <div>
+          <label for="example">부품과 도구</label
+          ><select id="example"></select>
+          <label for="palette">적용할 토큰</label
+          ><select id="palette">
+            <option value="day">Everlight · Day</option>
+            <option value="night">Everlight · Night</option>
+            <option value="relay">Relay</option>
+          </select>
+          <p id="tokens"></p>
+        </div>
+        <div>
+          <div id="demo"></div>
+          <p id="guide"></p>
+          <p id="event" role="status"></p>
+          <small>사용 예</small>
+          <pre id="usage"></pre>
+          <details>
+            <summary>선언 열기</summary>
+            <pre id="definition"></pre>
+          </details>
+        </div>
+      </div>
+    </dialog>
     <script defer src="./studio.js"></script>
   </body>
 </html>

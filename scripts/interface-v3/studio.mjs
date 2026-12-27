@@ -14,7 +14,8 @@ await build({
   format: 'iife',
   minify: true,
 })
-for (const file of ['index.html', 'studio.css']) await copyFile(entry + file, output + '/' + file)
+for (const file of ['index.html', 'studio.css', 'badge.svg'])
+  await copyFile(entry + file, output + '/' + file)
 const url = pathToFileURL(output + '/index.html').href
 console.log(url)
 if (process.argv.includes('--test')) {
@@ -65,7 +66,7 @@ if (process.argv.includes('--test')) {
     await page.setInputFiles('#import', output + '/fleet.ui.bundle.json')
     await page.waitForFunction(() => document.querySelector('#width').value === '96')
     assert.equal(await width(), 96)
-    await page.click('summary')
+    await page.click('main summary')
     const raw = JSON.parse(await page.inputValue('#source'))
     raw.placements[3].overrides.width = 120
     await page.fill('#source', JSON.stringify(raw))
@@ -77,13 +78,32 @@ if (process.argv.includes('--test')) {
     raw.placements[3].overrides.width = -1
     await page.fill('#source', JSON.stringify(raw))
     await page.click('#apply')
-    if (await page.isVisible('#approve')) await page.click('#approve')
-    assert.equal(await width(), 120)
-    await page.click('summary')
+    assert.equal(await page.isVisible('#approve'), false)
+    assert.match(await page.textContent('#notice'), /80~640/)
+    await page.click('#restore')
+    assert.equal(await width(), 96)
+    await page.click('main summary')
     const slider = page.locator('#interval input[type=range]').nth(1)
     await slider.press('ArrowRight')
     await page.getByText('구간 적용', { exact: true }).click()
     assert.doesNotMatch(await page.textContent('#delta'), /-35/)
+    await page.click('#browse')
+    const examples = await page
+      .locator('#example option')
+      .evaluateAll((nodes) => nodes.map((n) => n.value))
+    assert.ok(examples.length >= 17)
+    for (const value of examples) {
+      await page.selectOption('#example', value)
+      assert.ok(await page.locator('#demo [data-key]').count(), value)
+    }
+    await page.selectOption('#example', 'everlight/button')
+    await page.locator('#demo button').press('Enter')
+    assert.match(await page.textContent('#event'), /activate/)
+    await page.selectOption('#example', 'relay/indicator')
+    await page.selectOption('#palette', 'relay')
+    assert.equal(await page.locator('#demo [data-key$="/mark"]').count(), 10)
+    await page.screenshot({ path: output + '/catalogue.png' })
+    await page.click('#closeLibrary')
     await page.setViewportSize({ width: 390, height: 844 })
     await page.selectOption('#theme', 'night')
     assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true)
