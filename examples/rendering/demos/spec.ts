@@ -1,0 +1,73 @@
+import type {
+  TextureData,
+  Mesh,
+  Instance,
+  Surface,
+  Light,
+  ReflectionProbe,
+  Vec3,
+  Quaternion,
+  RenderScene,
+} from '@everlight/rendering/host'
+export type {
+  TextureData,
+  Mesh,
+  Instance,
+  Surface,
+  Light,
+  ReflectionProbe,
+  Vec3,
+  Quaternion,
+  RenderScene,
+}
+export type Frame = {
+  eye: Vec3
+  target: Vec3
+  fov?: number
+  instances: Instance[]
+  surfaces: Surface[]
+  meshes?: Mesh[]
+  textures?: TextureData[]
+  lights?: Light[]
+  probes?: ReflectionProbe[]
+  sun?: Vec3
+  lux?: number
+  metrics: Record<string, string | number>
+  note?: string
+  scene?: RenderScene
+  mode?: {
+    ambient?: boolean
+    ao?: boolean
+    fog?: boolean
+    bounces?: number
+    irradiance?: boolean
+    clouds?: boolean
+    temporal?: boolean
+    reflection?: boolean
+    stylize?: boolean
+  }
+  environment?: Record<string, number | readonly number[]>
+  iso?: number
+  reverse?: boolean
+  reject?: boolean
+  budget?: number
+  secondary?: { eye: Vec3; target: Vec3; fov?: number }
+  scale?: [number, number]
+  cut?: boolean
+}
+export type Input = {
+  dt: number
+  time: number
+  keys: ReadonlySet<string>
+  action?: string
+  pointer?: { x: number; y: number } // click, normalized 0..1 from top left
+}
+export type Demo = {
+  id: number
+  title: string
+  subtitle: string // Korean, one sentence task
+  actions: readonly string[] // Korean button labels, numbered 1-9, sent as input.action
+  hint?: string
+  create: () => (input: Input) => Frame
+  temporal?: boolean
+}
