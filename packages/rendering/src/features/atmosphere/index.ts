@@ -16,6 +16,7 @@ import {
 } from '../../ir/build'
 import { defineFeature, parameter } from '../../ir/feature'
 import { airModule, lightScale, marchModule, tables, transmittanceModule } from './air'
+import { aerialTable } from './aerial'
 
 export { skySlots } from './slots'
 export { skyComposite } from './composite'
@@ -33,6 +34,10 @@ export const atmosphere = defineFeature({
   category: 'sky',
   description: 'Sky, colour of the sun and haze over distance, computed from what the air is made of.',
   parameters: {
+    aerialPrefixes: parameter.boolean(
+      false,
+      'Reuse full-precision partial light and transmittance along each aerial ray.',
+    ),
     thickness: parameter.number(1e5, 'Height at which the air ends.', metres),
     rayleigh: parameter.vector(
       [5.802e-6, 1.3558e-5, 3.31e-5],
@@ -79,7 +84,7 @@ export const atmosphere = defineFeature({
       unit: 'm',
     }),
   },
-  build: ({ rate, parts, range, ambientHeight, ...air }) => [
+  build: ({ rate, parts, range, ambientHeight, aerialPrefixes, ...air }) => [
     airModule(air),
     transmittanceModule,
     marchModule,
@@ -340,37 +345,7 @@ export const atmosphere = defineFeature({
         }
       `,
     }),
-    pass.image('atmosphere.aerial', {
-      description: 'Adds up the air slice by slice.',
-      writes: [write('atmosphere.aerial', { as: 'light' })],
-      program: {
-        uses: [
-          ...['atmosphere.march', 'atmosphere.aerialMap'],
-          ...['frame.position', 'cloud.transmittance'],
-        ],
-        code: wgsl`
-          fn kernel(id: vec3u) -> Out {
-            let direction = frame_ray((vec2f(id.xy) + 0.5) / vec2f(u.target_size.xy));
-            let start = aerial_start(direction);
-            let phases = air_phases(direction);
-            var sum = AirLight(vec3f(0.0), vec3f(1.0));
-            var near = 0.0;
-            // Two steps per slice.
-            let last = 2.0 * f32(id.z) + 1.0;
-            for (var i = 1.0; i <= last; i += 1.0) {
-              let w = i / f32(2u * u.target_size.z);
-              let far = w * w * aerial_reach();
-              let t = start + mix(near, far, 0.5);
-              let there = air_along(planet_eye(), direction, sun_toward(), t);
-              let visible = cloud_transmittance(direction * t);
-              sum = air_step(sum, there.x, there.y, phases, far - near, visible);
-              near = far;
-            }
-            return Out(vec4f(sum.light * ${lightScale}.0, dot(sum.through, vec3f(1.0 / 3.0))));
-          }
-        `,
-      },
-    }),
+    ...aerialTable(aerialPrefixes),
     module('atmosphere.haze', {
       description: 'Air between the camera and a distance along a pixel.',
       fills: 'atmosphere.aerial',

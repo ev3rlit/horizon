@@ -95,7 +95,11 @@ for (const compute of [true, false]) {
       if (!old.ok) assert.fail(JSON.stringify(old.error))
       const explicit = structuredClone(original)
       const [, sky, resolve] = explicit.program.compose
-      Object.assign(sky.options, { litBounds: false, cacheWeatherGradients: false })
+      Object.assign(sky.options, {
+        litBounds: false,
+        cacheWeatherGradients: false,
+        aerialPrefixes: false,
+      })
       Object.assign(resolve.options, { rejectDivergentHistory: false, freshBackground: false })
       const off = compile(explicit)
       if (!off.ok) assert.fail(JSON.stringify(off.error))
@@ -104,6 +108,7 @@ for (const compute of [true, false]) {
       for (const id of ['cloud.gradients', 'shadow.peaks', 'shadow.farPeaks'])
         assert.ok(!old.value.plan.resources.some((r) => r.resource.id === id))
       for (const [at, key] of [
+        [1, 'aerialPrefixes'],
         [1, 'litBounds'],
         [1, 'cacheWeatherGradients'],
         [2, 'rejectDivergentHistory'],

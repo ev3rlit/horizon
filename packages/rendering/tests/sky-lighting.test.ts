@@ -452,3 +452,75 @@ test('sky work completes within its ten-second budget and reports a shortfall at
     device.dispose()
   }
 })
+
+for (const compute of [true, false])
+  test(
+    'aerial prefixes preserve all slices and read the same shadow pair, compute=' + compute,
+    async () => {
+      const device = createRecordingDevice({ compute })
+      const renderer = createRenderer({ device, modules })
+      try {
+        const doc = (value?: boolean) =>
+          scene(
+            f.terrainSlots(),
+            skyLighting(value === undefined ? {} : { aerialPrefixes: value }),
+            ambientOcclusion(),
+          )
+        const baseline = compilePlan(doc(), device.capabilities)
+        assert.equal(compilePlan(doc(false), device.capabilities).hash, baseline.hash)
+        assert(!baseline.resources.some((v) => v.resource.id.startsWith('atmosphere.partial')))
+        const document = doc(true)
+        const plan = compilePlan(document, device.capabilities)
+        for (const id of ['atmosphere.partialLight', 'atmosphere.partialThrough']) {
+          const t = plan.resources.find((r) => r.resource.id === id)!
+          assert.equal(t.resource.kind, 'texture')
+          assert.deepEqual(t.writers, ['atmosphere.aerialPrefixes'])
+          assert.deepEqual(t.readers, ['atmosphere.aerial'])
+        }
+        for (const id of ['atmosphere.aerialPrefixes', 'atmosphere.aerial']) {
+          const p = plan.passes.find((v) => v.pass.id === id)!
+          const compiled = linkProgram(p, 0, plan, device.language)
+          assert(compiled.key)
+        }
+        const view = await renderer.view({
+          id: 'aerial',
+          document,
+          world,
+          camera,
+          size: [160, 90],
+          cycleOrder: 'dependency',
+          cycleBudget: 3,
+        })
+        for (let frame = 0; frame < 18; frame++) {
+          view.render({ time: frame / 60, delta: frame ? 1 / 60 : 0 })
+          const r = view.inspect()
+          for (const id of ['atmosphere.partialLight', 'atmosphere.partialThrough']) {
+            const t = r.resources.find((v) => v.id === id)!
+            assert.deepEqual(t.size.slice(0, 2), [32, 224])
+            assert.equal(t.estimatedBytes, 32 * 224 * 16)
+          }
+          const readers = r.execution.reads!.filter(
+            (v) =>
+              v.resource === 'cloud.shadowShare' &&
+              [
+                'atmosphere.aerialPrefixes',
+                'atmosphere.aerial',
+                'volume.march',
+                'lighting.direct',
+              ].includes(v.pass),
+          )
+          assert.equal(new Set(readers.map((x) => x.pass)).size, 4)
+          for (const v of readers) {
+            assert(v.valid && v.producer === 'cloud.shadow')
+            const key = (s: typeof v) => [s.copy, s.next, s.mix, s.revision]
+            assert.deepEqual(key(v), key(readers[0]))
+          }
+          device.clear()
+        }
+      } finally {
+        renderer.dispose()
+        assert.deepEqual(device.live, [])
+        device.dispose()
+      }
+    },
+  )
