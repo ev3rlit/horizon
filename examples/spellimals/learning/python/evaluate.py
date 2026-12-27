@@ -18,7 +18,7 @@ def evaluate(policy, out, final):
                   purpose="final" if final else "check", modelSeed=policy.meta["modelSeed"],
                   stage=policy.meta["stage"], journeys=[])
     out.mkdir(parents=True)
-    with host(out / "records.ndjson") as address, session(address, policy.task) as game:
+    with host(policy.task, out / "records.ndjson") as address, session(address, policy.task) as game:
         for base in range(start, start + length, len(SLOTS)):
             seeds = {slot: base + i for i, slot in enumerate(SLOTS)}
             game.reset(seeds)

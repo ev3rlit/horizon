@@ -41,7 +41,7 @@ def session(endpoint, task):
 
 
 @contextmanager
-def host(records, *flags):
+def host(task, records, *flags):
     """Own a private Node host and verify that shutdown drains the worker pool."""
     with subprocess.Popen(
         ["node", "--import", "tsx", str(HERE.parent / "server.mjs"),
@@ -52,7 +52,11 @@ def host(records, *flags):
             line = proc.stdout.readline()
             if not line:
                 raise RuntimeError("training host failed to open")
-            yield json.loads(line)["address"]
+            ready = json.loads(line)
+            if ready.get("specSha256") != task.spec_id:
+                # Env.OpenSession negotiates field order, not the game's implementation.
+                raise ValueError("host game fingerprint differs from spec.json")
+            yield ready["address"]
         finally:
             proc.terminate()
             try:

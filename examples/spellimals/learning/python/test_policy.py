@@ -101,7 +101,7 @@ def recommendations(policy):
 
 
 def reject_masked(task, tmp):
-    with host(tmp / "mask.ndjson") as address, session(address, task) as game:
+    with host(task, tmp / "mask.ndjson") as address, session(address, task) as game:
         env = DraftVec(game, task, allocation(101000, 16))
         env.seed(999)
         env.reset()

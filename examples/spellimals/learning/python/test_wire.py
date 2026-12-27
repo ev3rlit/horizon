@@ -68,7 +68,7 @@ def delivery_faults(game, request, batch, initial):
 
 def run(task, file, workers):
     flags = ["--drop", "2"] if workers else ["--serial"]
-    with host(file, *flags) as address:
+    with host(task, file, *flags) as address:
         wrong = pb.Space(**task.space)
         wrong.fields.reverse()
         with CHECK.assertRaises(grpc.RpcError) as error:
@@ -123,6 +123,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
     task = Task(args.spec)
     with tempfile.TemporaryDirectory() as tmp:
+        stale = copy(task)
+        stale.spec_id = "0" * 64
+        empty = Path(tmp) / "stale.ndjson"
+        with CHECK.assertRaisesRegex(ValueError, "game fingerprint"):
+            with host(stale, empty):
+                CHECK.fail("admitted an incompatible host")
+        CHECK.assertEqual(empty.read_bytes(), b"")
         serial = run(task, Path(tmp) / "serial.ndjson", False)
         workers = run(task, Path(tmp) / "workers.ndjson", True)
         CHECK.assertEqual(len(serial), 20)

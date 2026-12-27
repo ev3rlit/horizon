@@ -58,7 +58,7 @@ if __name__ == "__main__":
         raise ValueError("expected 16 journeys of four probes")
     args.out.mkdir(parents=True)
     with (nullcontext(args.endpoint) if args.endpoint else
-          host(args.out / "records.ndjson")) as endpoint:
+          host(task, args.out / "records.ndjson")) as endpoint:
         report = train(endpoint, task, args.out, probes, args.full or 71,
                        "full" if args.full else "smoke")
     # Reload only after all host resources have been released.
