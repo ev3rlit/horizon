@@ -62,7 +62,12 @@ export function checkPatches(patches, screen) {
       const id = pole(60, x) && Math.abs(y + 0.5 - h / 2) < 42.3 ? 3 : Math.floor((3 * (x + 0.5)) / w)
       const d = 0.04 / depth[i]
       depthError = Math.max(depthError, Math.abs(d - (id === 3 ? 4 : 8)))
-      within(d, id === 3 ? 4 : 8, 1e-5, 'view distance')
+      // Negative z is represented by cell -1 and a positive f32 offset. Test
+      // the stored transform independently, as well as the ideal metric plane.
+      const centerZ = id === 3 ? -4.001 : -8.03125
+      const encodedDepth = 1024 - Math.fround(1024 + centerZ) - (id === 3 ? 0.001 : 0.03125)
+      within(d, encodedDepth, 1e-5, 'encoded view distance')
+      within(d, id === 3 ? 4 : 8, 0.001, 'absolute view distance')
       for (let j = 0; j < 2; j++) within(motion[i * 4 + j], 0, 1e-5, 'static motion')
       const value = energy[id]
       const encoded = Math.round(255 * srgb((value * (1 + value / 25)) / (1 + value)))
@@ -94,7 +99,7 @@ export function checkPatches(patches, screen) {
   return { samples, codes, linear, depthError, linearError, displayError }
 }
 
-function quality(all, reference) {
+export function quality(all, reference) {
   const ages = [[], [], []]
   const stops = [[], []]
   let worst
@@ -132,6 +137,65 @@ function quality(all, reference) {
   }
 }
 
+// A 2 mm box also has side faces. Keep the registered front-face masks
+// above, then inspect both leading and trailing edges independently against
+// the unjittered 3D reference. Near a raster tie the reference decides.
+export function boundary(reference) {
+  const points = { uncovered: [], covered: [] }
+  let ties = 0,
+    side = 0
+  const moving = reference.map(({ linear }, i) => {
+    const cx = aperture(i + 60)
+    const projected = (x) => 160 + ((x - 160) * 4) / 4.002
+    const lo = Math.min(cx - 11.8, projected(cx - 11.8))
+    const hi = Math.max(cx + 11.8, projected(cx + 11.8))
+    return linear.map((value, k) => {
+      const x = k % w
+      const inside = value < 0.04
+      within(
+        value,
+        inside ? energy[3] : energy[Math.floor(((x + 0.5) * 3) / w)],
+        0.001,
+        'reference plate',
+      )
+      const margin = Math.min(x + 0.5 - lo, hi - x - 0.5)
+      if (margin > 0 !== inside) {
+        assert(Math.abs(margin) <= 0.01, 'occluder silhouette')
+        ties++
+      }
+      if (inside !== pole(i + 60, x)) side++
+      return inside
+    })
+  })
+  for (let t = 60; t < 180; t++)
+    for (const [index, state] of moving[t].entries()) {
+      if (
+        moving[t - 1][index] === state ||
+        moving[t + 1][index] !== state ||
+        moving[t + 2][index] !== state
+      )
+        continue
+      for (let age = 0; age < 3; age++)
+        points[state ? 'covered' : 'uncovered'].push({ frame: t + age, index, age })
+    }
+  return { ties, side, points }
+}
+
+export function edges(frames, reference, masks) {
+  return Object.fromEntries(
+    Object.entries(masks.points).map(([name, list]) => {
+      let worst
+      const values = list.map(({ frame, index, age }) => {
+        const error = Math.abs(frames[frame].linear[index] - reference[frame].linear[index])
+        if (!worst || error > worst.error)
+          worst = { seq: frame + 60, x: index % w, y: rows[Math.floor(index / w)], age, error }
+        return error
+      })
+      return [name, { ...quantiles(values), mean: mean(values), worst }]
+    }),
+  )
+}
+
 export function compareScreens(before, after) {
   const diff = comparison(w, h)
   let moving = 0
@@ -145,7 +209,7 @@ export function compareScreens(before, after) {
   return { ...diff.finish(), moving }
 }
 
-function fixed(data, mode) {
+export function fixed(data, mode) {
   assert.equal(data.rows.length, 300)
   const samples = []
   for (const [i, r] of data.rows.entries()) {
@@ -297,6 +361,10 @@ export function auditMotion(api, records) {
   const metrics = Object.fromEntries(
     fixedModes.map((name) => [name, quality(frames[name], frames.reference)]),
   )
+  const silhouette = boundary(frames.reference)
+  const edgeMetrics = Object.fromEntries(
+    fixedModes.map((name) => [name, edges(frames[name], frames.reference, silhouette)]),
+  )
   const results = {}
   for (const name of ['taa', 'up']) {
     const before = metrics[name],
@@ -304,12 +372,27 @@ export function auditMotion(api, records) {
     const rgb = compareScreens(frames[name], frames[name + 'Fresh'])
     const stable = after.deviation <= before.deviation,
       reveal = after.reveal.p95 <= before.reveal.p95
-    results[name] = { rgb, stable, reveal, pass: stable && reveal && rgb.result.pass }
+    const inherited = edgeMetrics[name],
+      changed = edgeMetrics[name + 'Fresh']
+    const front = ['mean', 'p95', 'p99', 'max'].every((k) => changed.covered[k] <= inherited.covered[k])
+    const trailing = changed.uncovered.p95 <= inherited.uncovered.p95
+    const registered = stable && reveal && rgb.result.pass
+    results[name] = {
+      rgb,
+      stable,
+      reveal,
+      registered,
+      front,
+      trailing,
+      pass: registered && front && trailing,
+    }
   }
   const shutter = compareScreens(frames.taaFresh, frames.shutter)
   assert(shutter.moving > 0)
   return {
     patches,
+    silhouette: { side: silhouette.side, ties: silhouette.ties },
+    edgeMetrics,
     metrics,
     results,
     shutter,
