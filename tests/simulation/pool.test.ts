@@ -359,7 +359,7 @@ test('concurrent single writes coalesce, conflicts fence both sides, invalid row
   }
 })
 
-test('1,000 leases return every world, queue entry, worker and buffer to baseline', async () => {
+test('1,000 leases return every world, queue entry, worker and buffer to baseline', async (t) => {
   const pool = simulationPool({ capacity: 50, workers: 2, maxPending: 16 })
   const live = () => {
     const { worlds, queued, borrowed } = pool.inspect()
@@ -367,6 +367,11 @@ test('1,000 leases return every world, queue entry, worker and buffer to baselin
   }
   const baseline = live()
   const before = pool.inspect().subscriptions
+  const counters = () => {
+    const { worlds, workers, queued, borrowed, subscriptions, peak, reused, discarded } = pool.inspect()
+    return { worlds, workers, queued, borrowed, subscriptions, peak, reused, discarded }
+  }
+  const initial = counters()
   try {
     for (let cycle = 0; cycle < 20; cycle++) {
       const selected = slots.slice(0, 50)
@@ -375,6 +380,16 @@ test('1,000 leases return every world, queue entry, worker and buffer to baselin
       )
       assert.equal(opened.length, 50)
       assert.ok(opened.every((row) => unwrap(row).token.generation === cycle + 1))
+      const advanced = await pool.batch(
+        opened.map((row) => ({
+          kind: 'step',
+          slot: row.slot,
+          token: unwrap(row).token,
+          actions: idle,
+        })),
+      )
+      assert.ok(advanced.every((row) => unwrap(row).tick === 12))
+      assert.equal(pool.inspect().reused, (cycle + 1) * 50)
       await Promise.all(selected.map((slot) => pool.release(slot)))
       assert.deepEqual(live(), baseline)
       assert.equal(pool.inspect().subscriptions, 2)
@@ -382,6 +397,7 @@ test('1,000 leases return every world, queue entry, worker and buffer to baselin
     assert.equal(pool.inspect().peak, 16)
     assert.equal(pool.inspect().threads.length, 2)
     assert.equal(pool.inspect().discarded, 0)
+    const released = counters()
     const last = pool.reset(1, start(1))
     const closing = pool.close()
     await assert.rejects(pool.observe(1), /closed/)
@@ -390,6 +406,9 @@ test('1,000 leases return every world, queue entry, worker and buffer to baselin
     assert.deepEqual(live(), baseline)
     assert.equal(pool.inspect().workers, 0)
     assert.equal(pool.inspect().subscriptions, before)
+    assert.equal(pool.inspect().reused, 1000)
+    if (process.env.SIMULATION_EVIDENCE)
+      t.diagnostic(JSON.stringify({ case: 'leases', initial, released, closed: counters() }))
   } finally {
     await pool.close()
   }

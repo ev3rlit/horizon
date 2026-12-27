@@ -44,27 +44,52 @@ test('a partial fault reports its last committed tick and isolates the owner wit
 const idle = { blue: 0, red: 0 },
   seed = 71
 
-test('manual, maximal, 24/60/144 fps pacing deliver identical closed decisions', () => {
-  function run(fps: number, timing?: Config['timing']) {
+test('manual, maximal, 24/60/144 fps pacing deliver identical closed decisions', (t) => {
+  function run(fps: number, traced: boolean, reverse: boolean, timing?: Config['timing']) {
     const sim = new Simulation('duel')
     let f = sim.reset(timing ? { seed, timing } : { seed })
-    const frames: Frame[] = []
+    const frames: Frame[] = [],
+      delivered: Frame[] = []
+    const seats = reverse ? (['red', 'blue'] as const) : (['blue', 'red'] as const)
+    const pad = deviceInput()
+    pad.push(decodeAction(4))
+    if (traced) sim.subscribe((f) => delivered.push(f))
+    const start = performance.now()
     let frame = 0,
       tick = 0
     while (frames.length < 10) {
-      let funded = fps ? Math.floor((++frame * 120) / fps) - tick : 120 - tick
+      let funded = fps > 0 ? Math.floor((++frame * 120) / fps) - tick : fps === 0 ? 1 : 120 - tick
       while (funded > 0) {
-        if (tick % 12 === 0) sim.act(f.token, { blue: 3, red: 0 })
+        if (tick % 12 === 0) {
+          // The device has a single press and holds east across every boundary.
+          sim.act(
+            f.token,
+            timing === 'fixed'
+              ? { blue: tick === 0 ? 4 : 3, red: 0 }
+              : { blue: pad.read(), red: decodeAction(0) },
+          )
+        }
         const budget = Math.min(12 - (tick % 12), funded)
         const done = sim.advance(budget)
         tick += budget
         funded -= budget
         if (done) {
+          for (const seat of seats)
+            assert.equal(score(done.events, done.ticks, done.reason, seat).reward, done.rewards[seat])
+          assert.ok(done.state.blue.x > f.state.blue.x)
           f = done
           frames.push(f)
         }
       }
     }
+    const elapsedMs = performance.now() - start
+    const casts = frames.flatMap((v) => v.events).filter((event) => event.kind === 'cast')
+    assert.deepEqual(
+      casts.map((v) => v.tick),
+      [2],
+    )
+    assert.deepEqual(delivered, traced ? frames : [])
+    assert.equal(f.reason, 'decision')
     assert.equal(f.tick, 120)
     assert.equal(f.atUs, 1e6)
     const clock = sim.snapshot().clock
@@ -74,11 +99,29 @@ test('manual, maximal, 24/60/144 fps pacing deliver identical closed decisions',
         combat: 60,
         decision: 10,
       })
+    if (process.env.SIMULATION_EVIDENCE)
+      t.diagnostic(
+        JSON.stringify({
+          case: 'pacing',
+          clock: clock.kind,
+          fps: fps === 0 ? 'manual' : fps < 0 ? 'maximum' : fps,
+          traced,
+          order: seats,
+          ticks: f.tick,
+          decisions: frames.length,
+          events: frames.flatMap((v) => v.events),
+          elapsedMs,
+        }),
+      )
     sim.dispose()
     return frames
   }
-  const reference = run(0, 'fixed')
-  for (const fps of [0, 24, 60, 144]) assert.deepEqual(run(fps), reference)
+  const reference = run(-1, false, false, 'fixed')
+  for (const fps of [0, -1, 24, 60, 144]) {
+    for (const traced of [false, true]) {
+      for (const reverse of [false, true]) assert.deepEqual(run(fps, traced, reverse), reference)
+    }
+  }
 })
 
 test('one reservation and one edge, late and malformed joint input cannot advance the owner', () => {
@@ -196,15 +239,33 @@ test('early victory, limit coincidence and actual damage scoring close only once
     sim.dispose()
   }
 })
-test('one seed key isolates layout, combat and repeated generation, invalid replacement is atomic', () => {
+test('one seed key isolates layout, combat and repeated generation, invalid replacement is atomic', (t) => {
   const config = { seed, episode: 8, layout: { count: 2 }, arena: { dashCost: 20 } }
   const sim = new Simulation('duel')
   const first = sim.reset(config)
-  for (let i = 0; i < 100; i++) {
-    initialize({ seed: i, layout: { count: 4 } })
-    const next = sim.reset(config)
-    assert.deepEqual(next.state, first.state)
-    assert.equal(next.token.generation, i + 2)
+  const initial = sim.inspect().init
+  const act = { blue: 4, red: 0 }
+  const reference = sim.step(first.token, act)
+  const noise = new Simulation('external')
+  try {
+    for (let i = 0; i < 100; i++) {
+      // Alternate successful layouts, a fully rejected layout and no posts.
+      const start = noise.reset({
+        seed: i,
+        layout: i % 3 === 0 ? { count: 5, radius: 10 } : { count: i % 7 },
+      })
+      noise.step(start.token, { blue: i % 2 ? 1 : 0, red: 3 })
+      const next = sim.reset(config)
+      assert.deepEqual(sim.inspect().init, initial)
+      assert.deepEqual(next.state, first.state)
+      assert.equal(next.token.generation, i + 2)
+      assert.deepEqual(sim.step(next.token, act), {
+        ...reference,
+        token: { ...reference.token, generation: next.token.generation },
+      })
+    }
+  } finally {
+    noise.dispose()
   }
   const saved = sim.snapshot()
   assert.equal(saved.init.settings.dashCost, 20)
@@ -212,13 +273,32 @@ test('one seed key isolates layout, combat and repeated generation, invalid repl
   assert.throws(() => sim.reset({ seed, arena: { dashCost: -1 } }))
   assert.deepEqual(sim.snapshot(), saved)
   const alt = sim.fork()
-  sim.reset({ ...config, arena: { dashCost: 25 } })
+  const replacement = { ...config, arena: { dashCost: 25 } }
+  const updated = sim.reset(replacement)
   assert.equal(sim.inspect().init.settings.dashCost, 25)
   assert.equal(alt.inspect().init.settings.dashCost, 20)
+  const dash = { blue: 5, red: 0 }
+  assert.equal(sim.step(updated.token, dash).state.blue.energy, 75)
+  const restored = sim.restore(JSON.parse(JSON.stringify(saved)))
+  const stable = sim.snapshot()
+  assert.throws(() => sim.reset({ ...replacement, layout: { count: -1 } }))
+  assert.deepEqual(sim.snapshot(), stable)
+  assert.equal(sim.step(restored.token, dash).state.blue.energy, 80)
+  assert.equal(alt.step(alt.observe().token, dash).state.blue.energy, 80)
+  assert.equal(sim.step(sim.reset(replacement).token, dash).state.blue.energy, 75)
   const bad = initialize({ seed, layout: { count: 5, radius: 10 } })
   assert.equal(bad.attempts, 8)
   assert.equal(bad.fallback, 'no-clear-path')
   assert.deepEqual(bad.settings.obstacles, [])
+  sim.reset(bad.config)
+  assert.deepEqual(sim.inspect().init, bad)
+  const copy = sim.fork()
+  assert.deepEqual(copy.inspect().init, bad)
+  copy.dispose()
+  if (process.env.SIMULATION_EVIDENCE)
+    t.diagnostic(
+      JSON.stringify({ case: 'reset', cycles: 100, initial, fallback: bad, events: reference.events }),
+    )
   sim.dispose()
   alt.dispose()
 })
@@ -233,6 +313,8 @@ test('a JSON save preserves observation history and a live projectile, without r
   sim.step(f.token, { blue: 1, red: 0 })
   const saved = sim.snapshot(),
     json = () => JSON.parse(JSON.stringify(saved))
+  assert.deepEqual(saved.arena.airborne, [0])
+  assert.equal(saved.frame.views.blue.mask[1], false)
   const copy = new Simulation('duel'),
     sibling = sim.fork(),
     other = sim.fork()
@@ -259,12 +341,21 @@ test('a JSON save preserves observation history and a live projectile, without r
     const next = s.step(s.observe().token, actions)
     return { ...next, token: { ...next.token, generation: 0 } }
   }
-  step(other, { blue: 5, red: 0 })
+  const changed = sim.fork()
+  const siblingBefore = sibling.snapshot()
+  const different = step(changed, { blue: 5, red: 0 })
   assert.deepEqual(sim.snapshot(), saved)
+  assert.deepEqual(sibling.snapshot(), siblingBefore)
+  assert.equal(live, 1)
+  assert.equal(different.token.decision, 2)
+  assert.equal(different.input?.atUs, 108333)
+  changed.dispose()
   for (let i = 0; i < 10; i++) {
     const a = step(copy),
       b = step(sibling)
     assert.deepEqual(a, b)
+    assert.deepEqual(a, step(other))
+    if (i === 0) assert.notDeepEqual(a.state, different.state)
     assert.equal(live, i + 1)
     assert.deepEqual(a, step(sim))
   }
