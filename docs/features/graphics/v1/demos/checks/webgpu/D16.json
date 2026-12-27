@@ -1,0 +1,290 @@
+{
+  "code": "D16",
+  "api": "webgpu",
+  "chrome": "159.0.8154.113",
+  "height": 720,
+  "errors": [],
+  "start": {
+    "frames": 21,
+    "state": "공통폭\n8 m\n돌출\n0 m\n편집\n0\n표시\n일반 · 메시 2 / 페이지 4\n선택\n좌현",
+    "detail": {
+      "time": "0.383",
+      "eye": [
+        4,
+        15,
+        21
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 16,
+      "retries": 0,
+      "plan": "20ciwgljaf41i1i3hfncwx",
+      "size": [
+        1280,
+        720
+      ],
+      "passes": 23
+    }
+  },
+  "device": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "name": "",
+    "fallback": false
+  },
+  "actions": [
+    {
+      "label": "1\n윗면 돌출",
+      "frames": 36,
+      "state": "공통폭\n8 m\n돌출\n0.5 m\n편집\n1\n표시\n일반 · 메시 1 / 페이지 4\n선택\n좌현",
+      "detail": {
+        "time": "0.667",
+        "eye": [
+          4,
+          15,
+          21
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 33,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 53
+      }
+    },
+    {
+      "label": "2\n공통 폭",
+      "frames": 42,
+      "state": "공통폭\n10 m\n돌출\n0.5 m\n편집\n2\n표시\n일반 · 메시 2 / 페이지 6\n선택\n좌현",
+      "detail": {
+        "time": "0.783",
+        "eye": [
+          4,
+          15,
+          21
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 40,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 23
+      }
+    },
+    {
+      "label": "4\n취소",
+      "frames": 48,
+      "state": "공통폭\n8 m\n돌출\n0.5 m\n편집\n1\n표시\n일반 · 메시 2 / 페이지 6\n선택\n좌현",
+      "detail": {
+        "time": "0.850",
+        "eye": [
+          4,
+          15,
+          21
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 44,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 52
+      }
+    },
+    {
+      "label": "5\n다시 적용",
+      "frames": 54,
+      "state": "공통폭\n10 m\n돌출\n0.5 m\n편집\n2\n표시\n일반 · 메시 2 / 페이지 6\n선택\n좌현",
+      "detail": {
+        "time": "0.950",
+        "eye": [
+          4,
+          15,
+          21
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 50,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 67
+      }
+    },
+    {
+      "label": "7\n모호한 선택",
+      "frames": 60,
+      "state": "공통폭\n10 m\n돌출\n0.5 m\n편집\n2\n표시\n일반 · 메시 2 / 페이지 6\n선택\n후보 여러 개",
+      "detail": {
+        "time": "1.050",
+        "eye": [
+          4,
+          15,
+          21
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 56,
+        "retries": 0,
+        "plan": "20ciwgljaf41i1i3hfncwx",
+        "size": [
+          1280,
+          720
+        ],
+        "passes": 23
+      }
+    }
+  ]
+}

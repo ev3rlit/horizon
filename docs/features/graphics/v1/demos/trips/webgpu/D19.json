@@ -1,0 +1,63 @@
+{
+  "id": "D19",
+  "api": "webgpu",
+  "url": "http://127.0.0.1:60761/rendering/demos/?api=webgpu&d=D19&h=360",
+  "browser": "159.0.8154.113",
+  "checkpoints": [
+    {
+      "name": "start",
+      "frame": 8,
+      "note": "첫 깃발 옆에 정차하고 이끼를 채집하세요.",
+      "metrics": {
+        "목표": "A 이끼 · 28 m",
+        "속도": "0 km/h",
+        "수심": "0 cm",
+        "입수": "0회",
+        "남은시간": "120초"
+      }
+    },
+    {
+      "name": "ford",
+      "frame": 277,
+      "note": "자동 · 바퀴가 물에 잠겨 속도가 줄었습니다. 얕은 쪽으로 조향하세요.",
+      "metrics": {
+        "목표": "B 현무암 · 48 m",
+        "속도": "43 km/h",
+        "수심": "12 cm",
+        "입수": "1회",
+        "남은시간": "113초"
+      }
+    },
+    {
+      "name": "end",
+      "frame": 607,
+      "note": "귀환 능선 도착 · 이끼와 현무암을 기록했습니다.",
+      "metrics": {
+        "목표": "귀환 · 2 m",
+        "속도": "0 km/h",
+        "수심": "0 cm",
+        "입수": "2회",
+        "남은시간": "103초"
+      }
+    }
+  ],
+  "errors": [],
+  "replay": {
+    "id": "D19",
+    "api": "webgpu",
+    "resolution": [
+      640,
+      360
+    ],
+    "inputFrames": 654,
+    "verifiedCameraAndMetrics": 23,
+    "maxCameraDeltaMeters": 0,
+    "peakInstances": 587,
+    "states": [
+      "0회",
+      "1회",
+      "2회"
+    ],
+    "result": "귀환 능선 도착 · 이끼와 현무암을 기록했습니다."
+  }
+}

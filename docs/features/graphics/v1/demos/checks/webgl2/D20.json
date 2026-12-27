@@ -1,0 +1,117 @@
+{
+  "code": "D20",
+  "api": "webgl2",
+  "chrome": "159.0.8154.113",
+  "height": 360,
+  "errors": [],
+  "start": {
+    "frames": 21,
+    "state": "목표\n27번 창고 · 72 m\n소지품\n젖은 장갑판\n날씨\n맑음\n표현\n자연\n배치\n987개",
+    "detail": {
+      "time": "0.517",
+      "eye": [
+        0,
+        20.604916610717773,
+        0
+      ],
+      "rebuild": false,
+      "debug": "",
+      "views": [
+        "lod",
+        "instances",
+        "culling",
+        "lighting",
+        "volume.light",
+        "volume.through",
+        "lights",
+        "atmosphere.view",
+        "atmosphere.aerial",
+        "lighting.sky",
+        "lighting.skyBlurred",
+        "shadow.byCascade",
+        "shadow.cascade0",
+        "shadow.cascade1",
+        "shadow.cascade2",
+        "shadow",
+        "lighting.occlusion",
+        "temporal.weight",
+        "temporal.thin",
+        "temporal.flicker",
+        "temporal.marks",
+        "stops",
+        "depth",
+        "normal",
+        "albedo",
+        "roughness",
+        "metallic",
+        "motion"
+      ],
+      "frame": 16,
+      "retries": 0,
+      "plan": "0dniaz4cc1r20urpziwzm9",
+      "size": [
+        640,
+        360
+      ],
+      "passes": 29
+    }
+  },
+  "device": {
+    "name": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+  },
+  "actions": [
+    {
+      "label": "1\n자동 왕복",
+      "frames": 98,
+      "state": "목표\n27번 창고 · 72 m\n소지품\n젖은 장갑판\n날씨\n맑음\n표현\n자연\n배치\n987개",
+      "detail": {
+        "time": "2.167",
+        "eye": [
+          0,
+          20.606709222292245,
+          -0.2612499999999999
+        ],
+        "rebuild": false,
+        "debug": "",
+        "views": [
+          "lod",
+          "instances",
+          "culling",
+          "lighting",
+          "volume.light",
+          "volume.through",
+          "lights",
+          "atmosphere.view",
+          "atmosphere.aerial",
+          "lighting.sky",
+          "lighting.skyBlurred",
+          "shadow.byCascade",
+          "shadow.cascade0",
+          "shadow.cascade1",
+          "shadow.cascade2",
+          "shadow",
+          "lighting.occlusion",
+          "temporal.weight",
+          "temporal.thin",
+          "temporal.flicker",
+          "temporal.marks",
+          "stops",
+          "depth",
+          "normal",
+          "albedo",
+          "roughness",
+          "metallic",
+          "motion"
+        ],
+        "frame": 96,
+        "retries": 0,
+        "plan": "0dniaz4cc1r20urpziwzm9",
+        "size": [
+          640,
+          360
+        ],
+        "passes": 29
+      }
+    }
+  ]
+}
