@@ -87,11 +87,11 @@ function outline(car: Car, axis: Axis): Line[] {
     }
   }
   for (const i of car.artifact().instances) {
+    // The two underfloor liners span the axles. Only painted sills and apron skins
+    // belong to the body mask, otherwise the liners close both wheel openings.
     if (
       i.material !== 'body' &&
-      !/^(BonnetFloor|BonnetCentreFloor|TopRoof|LeftBodyRoofRail|RightBodyRoofRail|RearBrightwork|FrontOverrider-?1)$/.test(
-        i.id,
-      )
+      !/^(TopRoof|LeftBodyRoofRail|RightBodyRoofRail|RearBrightwork|FrontOverrider-?1)$/.test(i.id)
     )
       continue
     const m = matrix(i.matrix),

@@ -14,10 +14,13 @@ export function value<T>(r: Result<T>) {
   return r.value
 }
 const rows = [0, 1, 2, 3]
-export const hood = (z: number) =>
-  z > 0
-    ? 873 - 0.054 * (z - 826) - 0.000063 * (z - 826) ** 2
-    : 891 - 0.08 * (-z - 826) - 0.000032 * (-z - 826) ** 2
+export function hood(z: number) {
+  // Carry the same belt line across the door and both quarter panels.
+  if (z >= 826) return 873 - 0.054 * (z - 826) - 0.000063 * (z - 826) ** 2
+  if (z <= -826) return 891 - 0.08 * (-z - 826) - 0.000032 * (-z - 826) ** 2
+  const u = (z + 826) / 1652
+  return mix(891, 873, u * u * (3 - 2 * u)) + 7 * Math.sin(Math.PI * u)
+}
 export function wingSource(end: number, flare: number): ModelSource {
   const net: SurfaceNetwork = {
     id: 'wing',

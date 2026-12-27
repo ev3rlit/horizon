@@ -7,8 +7,8 @@ export function cabin(car: Car) {
     const a = u * 2 - 1,
       b = v * 2 - 1
     return [
-      a * (665 - 31 * b * b),
-      1390 - 32 * b * b - 29 * a * a - 16 * a ** 8,
+      a * (650 - 20 * b * b),
+      1390 - 12 * b * b - (b < 0 ? 66 : 29) * b ** 4 - 37 * a * a - 35 * a ** 8 + 28 * a * a * b * b,
       -393 + b * (742 - a * a * 47),
     ]
   }
@@ -24,6 +24,8 @@ export function cabin(car: Car) {
     36,
     true,
   )
+  // A shallow boxed crossmember ties both painted sill ends together below the foot wells.
+  roof.box('Crossmember', 'body', [0, 207, -790], [1490, 94, 56], 8)
   const seal = (tag: string, fn: Panel, role: string, group = roof, r = 12) => {
     group.surface(tag, role, fn, 40, 24)
     for (const e of [0, 1]) {
@@ -48,19 +50,31 @@ export function cabin(car: Car) {
       const p = shell(u, end === 1 ? 1 : 0)
       return [
         mix(a * 736, p[0], v),
-        mix(end > 0 ? 897 : 842, p[1], v) + 14 * v * (1 - v),
-        mix(end > 0 ? 781 - a * a * 71 : -1570 + a * a * 95, p[2], v) + end * 54 * v * (1 - v),
+        mix(end > 0 ? 897 : 886, p[1], v) + (end > 0 ? 14 : 50) * v * (1 - v),
+        mix(end > 0 ? 829 - a * a * 119 : -1744 + a * a * 48, p[2], v) + end * 54 * v * (1 - v),
       ]
     }
     seal(h, screen, 'glass')
+    if (end > 0)
+      roof.surface(
+        'Scuttle',
+        'body',
+        (u, v) => {
+          const [x, y, z] = screen(u, 0)
+          const cowl = 848 - 54 * (x / 736) ** 2
+          return [mix(x, x * 1.057, v), mix(y, hood(cowl) - 8, v), mix(z, cowl, v)]
+        },
+        48,
+        8,
+      )
     if (end < 0)
       roof.surface(
         'BacklightReturn',
         'body',
         (u, v) => {
           const [x, y, z] = screen(u, 0)
-          const drop = z - 36
-          return [mix(x, x * 0.92, v), mix(y, hood(drop) - 2, v), mix(z, drop, v)]
+          const drop = z - 141
+          return [mix(x, x * 0.92, v), mix(y, hood(drop) - 2, v) + 8 * Math.sin(pi * v), mix(z, drop, v)]
         },
         48,
         6,
@@ -81,7 +95,7 @@ export function cabin(car: Car) {
         h + 'Pillar' + side,
         'body',
         Array.from({ length: 38 }, (_, i) => screen(e, i / 37)),
-        end > 0 ? 30 : 48,
+        end > 0 ? 26 : 29,
         16,
       )
       if (end < 0)
@@ -137,9 +151,23 @@ export function cabin(car: Car) {
       36,
       28,
     )
-    const lower = (z: number, u: number): V => [s * (847 - 37 * u ** 2), 326 - 166 * u, z]
+    const lower = (z: number, u: number): V => [
+      s * (847 - 105 * u ** 4),
+      326 - 166 * (1 - (1 - u) ** 2),
+      z,
+    ]
     fixed.surface('Rocker', 'body', (u, v) => lower(1652 * u - 826, v), 32, 16, s > 0)
+    // A folded steel return closes the rocker against the floor at the pinch weld.
+    fixed.surface(
+      'PinchWeld',
+      'body',
+      (u, v) => [s * (742 - 53 * v), 160 + 5 * v, 1652 * u - 826],
+      32,
+      3,
+      s > 0,
+    )
     fixed.tube('Sill', 'chrome', [lower(-817, 0.73), lower(817, 0.73)], 5)
+    fixed.box('Threshold', 'body', [s * 793, 298, 86], [86, 56, 1166], 12)
     d.box('Backing', 'leather', [s * 757, 556, 90], [32, 444, 1115], 15)
     d.box('Inset', 'saddle', [s * 745, 580, 113], [18, 291, 1012], 9)
     d.box('Arm', 'leather', [s * 709, 541, 65], [80, 55, 402], 22)
@@ -230,7 +258,7 @@ export function cabin(car: Car) {
         )
       }
 
-      const p: V = [s * 825, j ? 562 : 411, 718]
+      const p: V = [s * 825, j ? 540 : 411, 718]
       d.lathe(
         'Pin' + j,
         'brass',
@@ -261,14 +289,14 @@ export function cabin(car: Car) {
     const pane: Panel = (u, v) => {
       const z = mix(-473, mix(659, 250, v), u)
       return [
-        s * (mix(772, 652, v) + 14 * Math.sin(v * pi) + 9 * Math.sin(pi * u)),
-        mix(875 + 4 * u, 1317 - 20 * u ** 4, v),
+        s * (mix(772, 642, v) + 14 * Math.sin(v * pi) + 9 * Math.sin(pi * u)),
+        mix(875 + 4 * u, 1293 - 20 * u ** 4, v),
         z,
       ]
     }
     const quarter: Panel = (u, v) => [
-      s * mix(770, 655, v),
-      mix(865 - 19 * (1 - u), 1313 - 38 * (1 - u) ** 3, v),
+      s * mix(770, 643, v),
+      mix(865 - 19 * (1 - u), 1295 - 38 * (1 - u) ** 3, v),
       mix(mix(-1433, -1000, v), -534, u),
     ]
     // Fold the header under the rain gutter. Its lower edge is covered by the moving seals.
@@ -296,7 +324,7 @@ export function cabin(car: Car) {
       (u, v) => {
         const a = quarter(1, v),
           b = pane(0, v)
-        return [mix(a[0], b[0] - s * 9, u), mix(a[1], b[1], u), mix(a[2], b[2] - 15, u)]
+        return [mix(a[0], b[0] - s * 9, u), mix(a[1], b[1], u), mix(a[2], b[2] - 21, u)]
       },
       10,
       18,
@@ -362,7 +390,7 @@ export function cabin(car: Car) {
       'body',
       [
         [s * 773, 868, -516],
-        [s * 654, 1316, -516],
+        [s * 636, 1298, -516],
       ],
       21,
     )
@@ -378,7 +406,7 @@ export function cabin(car: Car) {
       'ivory',
       Array.from({ length: 51 }, (_, i) => {
         const [x, y, z] = shell(s < 0 ? 0 : 1, i / 50)
-        return [x, y + 7, z]
+        return [x, y + 1, z]
       }),
       10,
       12,
