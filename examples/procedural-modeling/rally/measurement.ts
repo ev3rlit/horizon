@@ -211,7 +211,7 @@ export async function measure(root: string, build: string) {
     pairs.every((p) => p.matches === 45 && p.openings && p.errorPx <= limits.maxLodPx),
     'Motion mismatch',
   )
-  return measureRally(root, build, async ({ dir, slot, api, step }) => {
+  return measureRally(root, build, async ({ dir, api, step }) => {
     const files: string[] = []
     function store(name: string, value: unknown) {
       writeFileSync(join(dir, name), Buffer.isBuffer(value) ? value : JSON.stringify(value), {

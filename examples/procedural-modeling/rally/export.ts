@@ -22,6 +22,7 @@ import {
 } from '../../../packages/rendering/src/host'
 import { matrix, type Car, type State } from './parts'
 import { finish, paint, textures } from './paint'
+import { boundFinish } from './binding'
 
 const profile = 'pbr-static@2'
 const allowed: ModelGlbOptions['allowLoss'] = [
@@ -49,8 +50,7 @@ export function exportCar(car: Car, state: State): ModelGlb {
     { item: 'lod', path: ['visibility'] },
     { item: 'collision', path: ['assembly', 'clearances'] },
   ]
-  const byId = new Map(car.parts.map((p) => [p.id, p]))
-  const placement = (item: ArtifactInstance) => [byId.get(item.id)!.parent, item.part]
+  const { placement, paint, finish } = boundFinish(car)
   for (const item of artifact.instances) {
     const path = placement(item)
     sourceFeatures.push({ item: 'role', path: [...path, item.material!] })
