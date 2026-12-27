@@ -15,8 +15,8 @@ export function value<T>(r: Result<T>) {
 const rows = [0, 1, 2, 3]
 export const hood = (z: number) =>
   z > 0
-    ? 882 - 0.064 * (z - 826) - 0.000045 * (z - 826) ** 2
-    : 895 - 0.087 * (-z - 826) - 0.000045 * (-z - 826) ** 2
+    ? 873 - 0.054 * (z - 826) - 0.000063 * (z - 826) ** 2
+    : 891 - 0.08 * (-z - 826) - 0.000032 * (-z - 826) ** 2
 export function wingSource(end: number, flare: number): ModelSource {
   const net: SurfaceNetwork = {
     id: 'wing',
@@ -31,15 +31,15 @@ export function wingSource(end: number, flare: number): ModelSource {
     const z = end * 1210 + (i - 3) * 128
     const top = hood(z)
     const outside = i === 0 || i === 6
-    const x = [847, 870, 920, 920, 920, 870, 847][i]
+    const x = [882, 903, 920, 920, 920, 903, 882][i]
     const line: V[] = [
       [-x, height[i], end * 1210 + arc[i]],
       [
-        -(outside ? 862 : Math.min(920, x + 20)),
+        -(outside ? 913 : Math.min(920, x + 11)),
         mix(height[i], top, 0.44),
-        end * 1210 + mix(arc[i], (i - 3) * 128, 0.4) + (i === 0 ? -10 : i === 6 ? 10 : 0),
+        end * 1210 + mix(arc[i], (i - 3) * 128, 0.4) + (i === 0 ? -14 : i === 6 ? 14 : 0),
       ],
-      [-805, top + 8, z],
+      [-838, top + 8, z],
       [-656, top, z],
     ]
     for (const j of rows) {
@@ -135,7 +135,12 @@ export function outerRib(t: number, z: number): V {
   const h = hood(z)
   const c = 1 - t
   return [
-    847 * c ** 3 + 3 * 862 * c * c * t + 3 * 805 * c * t * t + 656 * t ** 3,
+    847 * c ** 3 +
+      3 * 862 * c * c * t +
+      3 * 805 * c * t * t +
+      656 * t ** 3 +
+      Math.min(1, Math.max(0, (Math.abs(z) - 670) / 156)) ** 2 *
+        (35 * c ** 3 + 153 * c * c * t + 99 * t * t * c),
     326 * c ** 3 + 3 * mix(326, h, 0.44) * c * c * t + 3 * (h + 8) * c * t * t + h * t ** 3,
     z,
   ]
@@ -153,7 +158,7 @@ export function flank(car: Car) {
           const [x, y] = outerRib(v, z0)
           const t = u * 1.42
           return [
-            x - 130 * (1 - Math.cos(t)),
+            x - (182 - 181 * v ** 3) * (1 - Math.cos(t)),
             y + u * (end > 0 ? -41 : -19),
             z0 + end * 301 * Math.sin(t),
           ]
@@ -168,7 +173,7 @@ export function flank(car: Car) {
         (u, v) => {
           const t = u * 1.42
           return [
-            847 - 130 * (1 - Math.cos(t)) - 48 * v ** 2,
+            882 - 182 * (1 - Math.cos(t)) - 81 * v ** 2,
             326 - u * (end > 0 ? 41 : 19) - v * (114 - 50 * u),
             z0 + end * 301 * Math.sin(t),
           ]
