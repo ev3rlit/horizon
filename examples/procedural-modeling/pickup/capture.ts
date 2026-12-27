@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto'
 import { withGpuPage } from '../../../packages/rendering/tools/gpu-page'
 import { within } from '../../../packages/rendering/tools/gpu-guard'
 import { checkGpuProcesses } from '../verify-processes'
+import { comparisonShots } from './comparisons'
 import { build } from 'esbuild'
 const here = fileURLToPath(new URL('.', import.meta.url))
 const [mode, folder, ...jobs] = process.argv.slice(2)
@@ -66,7 +67,9 @@ if (mode === '--prepare') {
     ),
   )
 } else {
-  const shots = jobs.length ? jobs : ['front', 'rear', 'side', 'head', 'tail', 'box', 'rear-paint']
+  const shots = jobs.length
+    ? jobs.flatMap((job) => (job === '--controls' ? comparisonShots : [job]))
+    : ['front', 'rear', 'side', 'head', 'tail', 'box', 'rear-paint']
   if (shots.some((s) => !/^\w+(-\w+){0,2}$/.test(s)) || new Set(shots).size !== shots.length)
     throw Error('Invalid shot list')
   const dir = join(root, mode)
