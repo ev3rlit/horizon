@@ -44,3 +44,9 @@ P0~P5를 시드 101000의 결정 0 → 1부터 대조했다. 기존 예제의 �
 ### 원본과 선택 · P0-A~D, P1-A~D, P4-A~D
 
 [세 대안](contract.ko.md#boundary)을 비교해 조회 모델을 분리했다. [결정 키](contract.ko.md#identity)와 [완전성 검사](contract.ko.md#integrity), [고정·이동·오프라인 읽기](contract.ko.md#workspace), [저장된 답과 경기 비교](contract.ko.md#comparison)를 정했다. 기존 03의 `records.probe.mjs`와 `surface.probe.mjs`를 같은 명령으로 재실행했다. 직전 마스크 64건 일치, 결과 마스크 오판 35건, 같은 슬롯 두 세션 중 최신 한 건, 입력 차이 19개·마스크 차이 1칸을 재확인했다. 원본은 수정하지 않았다.
+
+### 실행과 학습기 · P2-A~D, P3-A~D, P5-A~D
+
+`8f3bafe3`의 결정 키를 [실행 등록과 재연결](contract.ko.md#live), [학습기 사건과 보존 범위](contract.ko.md#monitor), [권한·중복·정지·회수](contract.ko.md#control)에 적용했다. 기존 03의 개행 포함 연속 32행 최댓값은 240,269바이트다. 1 MiB 페이지는 설계 상한이며 실제 응답과 지연은 03·04에서 시험한다.
+
+[수집기 재생 명령](analysis.ko.md#collector)을 같은 가상환경에서 다시 실행했다. 콜백 중단 4/4/0, 재설정 실패 16/12/12, 갱신 진입 예외와 정상 대조 각 64/64/64, 최종 통계 소급 차이 409개를 확인했다. 이 값은 벡터 기록·단계 카운터·버퍼의 대조다. 정책·갱신은 대역이며 실제 새 계측과 제어는 미실행이다.
