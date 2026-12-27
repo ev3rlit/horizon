@@ -17,6 +17,30 @@ import {
 } from '../../packages/engine/src/simulation/space.js'
 import { initialize } from '../../packages/engine/src/simulation/init.js'
 import { deadline } from '../../packages/engine/src/worlds/clock.js'
+import { Arena } from '../../packages/engine/src/simulation/arena.js'
+
+test('a partial fault reports its last committed tick and isolates the owner without publishing', (t) => {
+  const sim = new Simulation('fault')
+  const initial = sim.reset({ seed: 71 })
+  const saved = sim.snapshot()
+  let count = 0
+  sim.subscribe(() => count++)
+  sim.act(initial.token, { blue: 0, red: 0 })
+  assert.equal(sim.advance(3), undefined)
+  const fail = t.mock.method(Arena.prototype, 'tick', () => {
+    throw Error('failed physics')
+  })
+  assert.throws(() => sim.advance(), { code: 'simulation.turn', committed: 3, quarantined: true })
+  assert.throws(() => sim.observe(), /inactive/)
+  assert.throws(() => sim.snapshot(), /inactive/)
+  assert.equal(count, 0)
+  fail.mock.restore()
+  const recovered = sim.restore(saved)
+  assert.equal(sim.step(recovered.token, { blue: 0, red: 0 }).tick, 12)
+  assert.equal(count, 1)
+  sim.dispose()
+})
+
 const idle = { blue: 0, red: 0 },
   seed = 71
 
@@ -166,7 +190,9 @@ test('early victory, limit coincidence and actual damage scoring close only once
     assert.equal(totals.taken, 5)
     if (tick === 12) assert.equal(totals.reward, 1.149)
     assert.throws(() => sim.step(result.token, idle), /terminal/)
-    assert.equal(sim.fork().observe().reason, 'blue')
+    const branch = sim.fork()
+    assert.equal(branch.observe().reason, 'blue')
+    branch.dispose()
     sim.dispose()
   }
 })

@@ -301,7 +301,7 @@ export class Arena {
   }
 
   /** Apply a previously accepted joint action. Hold movement each tick and set press only on the first tick. */
-  tick(actions: JointAction, press: boolean): ArenaEvent[] {
+  tick(actions: JointAction, press: boolean, adjudicate = (this.time + 1) % 2 === 0): ArenaEvent[] {
     if (this.ended) throw new Error('arena.ended')
     const events: ArenaEvent[] = []
     const previous = this.airborne.length
@@ -318,7 +318,7 @@ export class Arena {
       )
     }
     if (previous) this.fly(previous, events)
-    if (this.time % 2 === 0) this.resolve(actions, events)
+    if (adjudicate) this.resolve(actions, events)
     return events
   }
 

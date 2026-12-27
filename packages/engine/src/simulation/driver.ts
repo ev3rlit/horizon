@@ -7,6 +7,7 @@ import { openClock, type ClockSave } from './clock.js'
 import { deadline } from '../worlds/clock.js'
 import {
   arenaSpace,
+  decodeAction,
   views,
   validateJoint,
   score,
@@ -43,7 +44,7 @@ export type Save = {
   frame: Frame
 }
 type Session = { arena: Arena; init: Initialization; clock: ReturnType<typeof openClock>; frame: Frame }
-type Pending = { actions: JointAction; atUs: number; events: ArenaEvent[]; until: number }
+type Pending = { actions: JointAction; atUs: number; events: ArenaEvent[] }
 /** A rejected command has no effect. Quarantine after a failed turn requires explicit recovery. */
 export class SimulationError extends Error {
   constructor(
@@ -206,6 +207,7 @@ export class Simulation {
       init,
       timing: clock.kind,
       tick: arena.ticks,
+      state: arena.view(),
       pending: !!this.pending,
       warnings: [...this.diagnostics],
     }
@@ -220,7 +222,7 @@ export class Simulation {
   }
   /** Reserve both seats at the next physics deadline without spending a turn. */
   act(token: Token, actions: Joint | JointAction, atUs?: number) {
-    const { frame, init } = this.active()
+    const { frame } = this.active()
     if (this.pending) this.refuse('simulation.pending')
     if (!tokenSchema.safeParse(token).success || !sameData(frame.token, token))
       this.refuse('simulation.stale')
@@ -234,7 +236,6 @@ export class Simulation {
         actions: joint,
         atUs: at,
         events: [],
-        until: Math.min(frame.tick + 12, init.config.limit),
       }
     } catch (error) {
       this.refuse(
@@ -255,11 +256,12 @@ export class Simulation {
     let committed = arena.ticks
     try {
       while (budget-- > 0) {
-        const at = clock.next()
-        const events = arena.tick(p.actions, at === p.atUs)
+        const turn = clock.next()
+        const events = arena.tick(p.actions, turn.through === p.atUs, turn.combat)
         p.events.push(...events)
         committed = arena.ticks
-        if (committed < p.until && !events.some((e) => e.kind === 'end')) continue
+        if (!turn.decision && committed < init.config.limit && !events.some((e) => e.kind === 'end'))
+          continue
         const next = frameOf(
           arena,
           { ...frame.token, decision: frame.token.decision + 1 },
@@ -308,7 +310,11 @@ export class Simulation {
       if (!players[s]?.version || !sameData(players[s].space, arenaSpace))
         this.refuse('simulation.space')
     const choose = (s: Seat) => players[s].choose(f.views[s])
-    return this.step(f.token, { blue: choose('blue'), red: choose('red') } as Joint | JointAction)
+    const read = (s: Seat) => {
+      const value = choose(s)
+      return typeof value === 'number' ? decodeAction(value) : value
+    }
+    return this.step(f.token, { blue: read('blue'), red: read('red') })
   }
   /** Save the arena, execution phase and observation cursor at a decision boundary. */
   snapshot(): Save {

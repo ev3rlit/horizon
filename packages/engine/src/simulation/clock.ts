@@ -103,6 +103,8 @@ export function openClock(
     kind,
     next() {
       const through = deadline(tick + 1, 120)
+      let combat = (tick + 1) % 2 === 0,
+        decision = (tick + 1) % 12 === 0
       if (owner) {
         const report = take(owner.advance({ clock: 'sim', seq: tick + 1, through }))
         const notice = report.notices[0]
@@ -112,9 +114,18 @@ export function openClock(
           notice.turn[0].ticket.at !== through
         )
           throw Error('simulation.execution')
+        const units = new Set(notice.turn.map((job) => job.ticket.path.at(-1)))
+        if (
+          !units.has('physics') ||
+          combat !== units.has('combat') ||
+          decision !== units.has('decision')
+        )
+          throw Error('simulation.phase')
+        combat = units.has('combat')
+        decision = units.has('decision')
       }
       tick++
-      return through
+      return { through, combat, decision }
     },
     snapshot(): ClockSave {
       check()
