@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./features": "./src/features/index.ts",
     "./material": "./src/features/material/index.ts",
+    "./geometry-build": "./src/virtual/builder.ts",
     "./host": "./src/host/index.ts",
     "./integration": "./src/integration/index.ts",
     "./device": "./src/backend.ts",
