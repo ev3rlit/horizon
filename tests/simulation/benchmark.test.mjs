@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { Simulation } from '../../packages/engine/src/simulation/driver.ts'
 import { benchmark } from '../../examples/training/benchmark.mjs'
@@ -128,4 +129,34 @@ test('isolated measurements preserve the pair order, device and independent memo
   assert.deepEqual(report.rows[0].first, report.rows[1].first)
   assert.throws(() => compareReport({ ...report, rows: report.rows.toReversed() }), /order/)
   assert.equal(report.results[0].eligible, false)
+})
+
+test('the recorded five pairs are reproducible offline and incomplete wire proofs cannot pass', () => {
+  const url = new URL('../../docs/measurements/simulation/04/paired.json', import.meta.url)
+  const report = JSON.parse(readFileSync(url, 'utf8'))
+  const [result] = compareReport(report)
+  assert.deepEqual(
+    [result.group, result.eligible, result.wins, result.adopt],
+    ['grpc/64/2', true, 5, true],
+  )
+  assert.deepEqual([result], report.results)
+  const row = report.rows[1]
+  // Never trust the cached adoption flag. Even the fastest row needs a
+  // complete replay, an isolated measurement window and a released pool.
+  for (const patch of [
+    { wireChecked: row.worlds },
+    { warmupMs: 9999 },
+    { transitionsPerSec: row.transitionsPerSec * 2 },
+    { resets: row.resets + 1 },
+    { reused: row.reused - 1 },
+    { sendBytes: row.sendBytes - 1 },
+    { queued: 1 },
+  ]) {
+    const rows = report.rows.with(1, { ...row, ...patch })
+    assert.throws(() => compareReport({ ...report, rows }), /benchmark/)
+  }
+  const expensive = { ...row, p95Ms: 251, p99Ms: 251, roundP95Ms: 252, roundP99Ms: 252 }
+  const [over] = compareReport({ ...report, rows: report.rows.with(1, expensive) })
+  assert.equal(over.adopt, false)
+  assert.equal(over.withinBudget, false)
 })

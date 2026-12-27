@@ -1,0 +1,102 @@
+{
+  "space": {
+    "format": 1,
+    "task": "arena-v1",
+    "protocol": 1,
+    "fields": [
+      "hp",
+      "energy",
+      "e0.x",
+      "e0.y",
+      "e0.hp",
+      "e1.x",
+      "e1.y",
+      "e1.hp",
+      "e2.x",
+      "e2.y",
+      "e2.hp",
+      "e3.x",
+      "e3.y",
+      "e3.hp",
+      "hits",
+      "valid0",
+      "valid1",
+      "valid2",
+      "valid3"
+    ],
+    "actions": [
+      "idle.wait",
+      "idle.attack",
+      "idle.dash",
+      "e.wait",
+      "e.attack",
+      "e.dash",
+      "ne.wait",
+      "ne.attack",
+      "ne.dash",
+      "n.wait",
+      "n.attack",
+      "n.dash",
+      "nw.wait",
+      "nw.attack",
+      "nw.dash",
+      "w.wait",
+      "w.attack",
+      "w.dash",
+      "sw.wait",
+      "sw.attack",
+      "sw.dash",
+      "s.wait",
+      "s.attack",
+      "s.dash",
+      "se.wait",
+      "se.attack",
+      "se.dash"
+    ],
+    "allowed": true,
+    "encoding": "arena-v1-f32"
+  },
+  "algorithm": "MaskablePPO",
+  "config": {
+    "n_steps": 16,
+    "batch_size": 16,
+    "n_epochs": 2,
+    "seed": 71,
+    "device": "cpu",
+    "learning_rate": 0.0003,
+    "gamma": 0.99,
+    "policy_kwargs": {
+      "net_arch": [
+        32,
+        32
+      ]
+    }
+  },
+  "worlds": 4,
+  "updates": 1,
+  "transitions": 64,
+  "trainSeconds": 0.5770991669996874,
+  "before": "e20df0867fe6d78e7bbc14fa9a281a28792d298a8ce3648d50ebbe02b52de774",
+  "after": "4c512ee3877d69850d6b0c90c4d8dfdd638640307d9cdecae4e4adc4391d2c16",
+  "maxActionWeightChange": 0.0023999104741960764,
+  "substitutions": 0,
+  "seeds": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78
+  ],
+  "python": "3.13.7",
+  "versions": {
+    "torch": "2.16.0",
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.5",
+    "grpcio": "1.86.1",
+    "stable-baselines3": "2.9.2",
+    "sb3-contrib": "2.9.2"
+  }
+}
