@@ -1,5 +1,7 @@
 # Graphics v1 · 04 Persistent 실기 측정 조건
 
+> 이 조건과 누적 한도는 [05 이후 04 재개](recovery.ko.md)에서도 유지했다. 직렬 계측의 범위와 추가 기능 검사의 입력·판정은 재개 기록에 있다.
+
 [03 구현](implementation.ko.md) · [04 결과와 설정](results.ko.md) · [8개 설정 비교](measurements/report.html) · [소형 실기 결과](measurements/probes.ko.md) · [WebGPU 720p](measurements/webgpu-720.ko.md) · [WebGPU 1080p](measurements/webgpu-1080.ko.md) · [WebGL 2 주행](measurements/webgl2.ko.md) · [고정 입력](../../../../examples/rendering/graphics/route.ts) · [실행기](../../../../examples/rendering/graphics/run.ts) · [중단 조건](#stop)
 
 2026-12-27에 03의 마지막 커밋 `20e19c2d`를 출발점으로 삼았다. 테스트용 도로에서 1~4순위를 함께 실행한다. Passage와 5~7순위는 변경하지 않는다. 아래 판정과 마스크는 도로의 첫 GPU 실행 전에 정했다.

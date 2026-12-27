@@ -1,5 +1,7 @@
 # Graphics v1 · 04 Persistent 실기 결과
 
+> 이 문서는 최초 04 측정이다. [05 이후의 04 재개 결과](recovery.ko.md)에서 WebGL 2 계측을 복구하고 두 API의 비용과 화면을 비교했다.
+
 [비용과 화질을 함께 비교](measurements/report.html) · [1080p TAA 화면 확대](measurements/frames/index.html#taa) · [측정 조건과 재계산](measurement.ko.md) · [03 구현](implementation.ko.md) · [05 독립 검증과 미완료 항목](final.ko.md)
 
 **WebGPU 8개 설정 중 3개가 이 장치의 기준을 모두 통과했다. 두 API에 공통으로 적용할 기본값 변경은 미완료다.** 5개 설정은 개선안 한도에 도달했고 WebGL 2는 유효한 GPU 시간을 얻지 못했다. 측정 결과에 맞춰 명시적으로 선택할 수 있는 옵션 세 개를 구현했다. 기존 호출의 동작과 기본값은 유지한다.

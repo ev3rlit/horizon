@@ -1,5 +1,7 @@
 # Graphics v1 · 05 Ultra 독립 검증
 
+> 이 문서는 최초 04 결과를 독립 검증한 시점의 기록이다. 후속 실기와 잔여 조건은 [04 재개 결과](recovery.ko.md)와 [16개 설정 비교](measurements/recovery/costs.html)에 있다.
+
 [03 구현](implementation.ko.md) · [04 측정 조건](measurement.ko.md) · [04 결과](results.ko.md) · [05 수치 원장](measurements/audit-05.json) · [화면 비교](measurements/frames/index.html#taa) · [미완료와 재개 조건](#remaining)
 
 **1~4순위의 합성은 두 기록 장치에서 통과했다. 04에서 채택한 WebGPU 3개 설정의 판정을 재현했다. 두 API 공통 성능 목표는 미완료다.** 2026-12-27, 기존 `graphics-v1-03` 워크트리의 `bec87a5e`에서 시작했다. 05에서는 실기 횟수를 늘리지 않고 해당 워크트리에 보관한 04 원자료와 Git의 압축본을 대조했다. 새 수정의 비용과 화질을 실기로 측정한 값은 없다. 기본값은 그대로다.
