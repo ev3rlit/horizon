@@ -39,8 +39,13 @@ type State = Parameters<Parameters<typeof connect>[0]>[0]
 
 function Arena() {
   const [at, choose] = useState(1)
-  const rows = arenaRows(),
-    step = rows[at]
+  let rows
+  try {
+    rows = arenaRows()
+  } catch {
+    return <p role="alert">아레나 좌석이나 틱 구간이 잘못되어 재생을 중단했습니다.</p>
+  }
+  const step = rows[at]
   return (
     <section className="rl-arena" data-testid="rl-arena-table">
       <h2>

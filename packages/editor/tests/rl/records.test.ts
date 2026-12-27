@@ -56,6 +56,11 @@ test('P1-D the bundled joint trace is reproducible and only the previous masks e
       one = s.step(start.token, { blue: 1, red: 0 }),
       two = s.step(one.token, { blue: 0, red: 0 })
     assert.deepEqual(trace, JSON.parse(JSON.stringify([start, one, two])))
+    for (const field of ['mask', 'observation'] as const) {
+      const damaged = structuredClone(trace)
+      damaged[2].views.red[field].pop()
+      assert.throws(() => arenaRows(damaged), /좌석/)
+    }
     const rows = arenaRows()
     assert.deepEqual(
       rows.map((r) => [r.start, r.end, ...r.seats.map((s) => s.action)]),
@@ -313,3 +318,40 @@ test(
     }
   },
 )
+
+test('P1-D read seat and observation labels without a dedicated game adapter', async () => {
+  const task = 'two-seats'
+  const contents = (data: unknown) => Buffer.from(JSON.stringify(data))
+  const space = contents({
+    protocol: 1,
+    task,
+    fields: ['blue.hp', 'red.hp'],
+    seats: [
+      { name: 'blue', actions: ['stay', 'move'] },
+      { name: 'red', actions: ['stay'] },
+    ],
+  })
+  const space_sha256 = await digest(space)
+  const spec = contents({ task, space_sha256, game_sha256: '0'.repeat(64), mask: 'true=allowed' })
+  const inputs = contents({
+    id: 'generic',
+    task,
+    space_sha256,
+    spec_sha256: await digest(spec),
+    purpose: 'check',
+  })
+  const generic = await analyze(
+    new Map([
+      ['inputs.json', inputs],
+      ['spec/spec.json', spec],
+      ['spec/space.json', space],
+    ]),
+  )
+  assert.equal(generic.status, '일반 표')
+  assert.deepEqual(generic.fields, ['blue.hp', 'red.hp'])
+  assert.deepEqual(generic.seats, [
+    { name: 'blue', actions: 2 },
+    { name: 'red', actions: 1 },
+  ])
+  assert.equal(generic.rows.length, 0)
+})
