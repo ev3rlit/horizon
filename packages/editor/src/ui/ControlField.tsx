@@ -136,7 +136,7 @@ export function ControlGrid({ items, render, group }: GridProps) {
     <div className={'author-grid author-' + (group?.kind ?? 'column')}>
       {group && <strong>{group.label}</strong>}
       {tabs && (
-        <nav aria-label={group.label} className="author-tabs">
+        <nav aria-label={group.label} className="author-tab-list">
           {children.map((item) => (
             <button
               type="button"

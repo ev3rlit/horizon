@@ -41,12 +41,27 @@ await run(async ({ open, dir, save }) => {
         label: revisedVitals.title,
         panel: { id: revisedVitals.id, version: 2 },
       },
+      {
+        id: 'weather',
+        parent: 'summary',
+        kind: 'value',
+        label: '구름량',
+        binding: { source: 'parameter', field: 'environment.clouds' },
+      },
     ],
   })
   await importPanels(page, [revisedVitals, equipment])
   await add(page, '장비 점검 v1')
   const nested = tool(page, 'combined-1')
   await select(nested, '대상 엔티티', 'Enemy')
+  const tabs = nested.getByRole('navigation', { name: '요약' })
+  const content = nested.locator('[data-control="vitals"]')
+  const bar = await tabs.boundingBox()
+  const body = await content.boundingBox()
+  assert.ok(bar.y + bar.height <= body.y && Math.abs(bar.width - body.width) < 1)
+  await click(tabs, '구름량')
+  assert.equal(await content.count(), 0)
+  await click(tabs, revisedVitals.title)
   await click(nested, '피해')
   await settle(page)
   assert.equal(await field(nested, '현재 수치').textContent(), '80')

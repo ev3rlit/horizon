@@ -141,7 +141,7 @@
 .author-preview .actions {
   justify-content: flex-end;
 }
-.author-tabs {
+.author-tab-list {
   display: flex;
   gap: 4px;
   overflow-x: auto;
@@ -149,13 +149,14 @@
   background: #13161b;
   border-radius: 7px;
 }
-.author-tabs button {
-  flex: 1;
+.author-tab-list button {
+  flex: 1 0 auto;
+  white-space: nowrap;
   padding: 6px 9px;
   color: var(--muted);
   font-size: 12px;
 }
-.author-tabs button[aria-pressed='true'] {
+.author-tab-list button[aria-pressed='true'] {
   background: #30373c;
   color: white;
 }
