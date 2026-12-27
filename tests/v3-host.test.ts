@@ -27,7 +27,7 @@ import { PublicPanel, usePanel } from '../examples/interface-v3/host-react.js'
 type HUD = ReturnType<typeof mountPublicPanel>
 const jsx: Group = (key, children) => jsxs('group', { children }, key)
 
-function open(
+function connect(
   t: TestContext,
   id = 'counter',
   options: Parameters<typeof openExample>[0] = {},
@@ -37,14 +37,18 @@ function open(
     client = game.connect('Ada', control)
   const owner = observeInterface(client, id)
   const initial = value(owner.refresh())
-  const hud = mountPublicPanel(owner)
   t.after(() => {
-    hud.close()
     owner.dispose()
     client.close()
     game.close()
   })
-  return { game, client, owner, initial, hud }
+  return { game, client, owner, initial }
+}
+function open(...args: Parameters<typeof connect>) {
+  const observer = connect(...args)
+  const hud = mountPublicPanel(observer.owner)
+  args[0].after(hud.close)
+  return { ...observer, hud }
 }
 function field(hud: HUD, name: string) {
   return hud.session.read()?.children.find((n) => n.source.part === name)?.props
@@ -134,21 +138,18 @@ test('P0-A2,C1 · independently reset function, automatic JSX, React and headles
       n = buy ? 2 : 1
     const outcomes = []
     for (const path of ['react', 'jsx', 'function', 'headless']) {
-      const { game, owner, client, hud } = open(t, id, { initial: 40, potions: allowed ? 1 : 0 })
+      const { game, owner, client } = connect(t, id, { initial: 40, potions: allowed ? 1 : 0 })
       if (buy && !allowed) game.shop.change('emptyStock', 0)
       const target = value(owner.refresh())
       const receipt = (() => {
-        if (path === 'react') return react(t, hud).press(action, n).receipt
-        if (path === 'jsx') {
-          const other = mountPublicPanel(owner, jsx)
-          try {
-            return other.activate(action, n).receipt
-          } finally {
-            other.close()
-          }
+        if (path !== 'headless') {
+          const hud = mountPublicPanel(owner, path === 'jsx' ? jsx : ui.group)
+          t.after(hud.close)
+          return path === 'react'
+            ? react(t, hud).press(action, n).receipt
+            : hud.activate(action, n).receipt
         }
-        if (path === 'function') return hud.activate(action, n).receipt
-        hud.close()
+        assert.equal(owner.inspect().subscriptions, 0)
         const reply = client.call({
           op: 'run',
           id,
@@ -303,12 +304,27 @@ test('P0-A4,D3 · transient errors freeze writes, revocation drops held input, d
   assert.equal(field(bo, 'buy2'), undefined)
   bo.close()
   store.dispose()
+  client.authenticate('Ada')
+  const restored = value(owner.refresh())
+  assert.notEqual(restored.basis, initial.basis)
+  const next = mountPublicPanel(owner)
+  const { receipt } = next.activate('buy', 2)
+  const late = client.defer({ op: 'request', ref: receipt.ref })
+  client.authenticate('Ada')
+  assert.equal(late(), undefined)
+  assert.equal(next.session.read(), null)
+  assert.equal(owner.inspect().subscriptions, 0)
+  next.close()
+  value(owner.refresh())
+  assert.equal(value(owner.receipt(receipt.ref)).status, 'applied')
+  assert.equal(twin.owner.receipt(receipt.ref).ok, false)
+  assert.equal(twin.owner.inspect().submissions, 0)
   const notices = owner.inspect().notifications
   owner.dispose()
   assert.equal(owner.refresh().ok, false)
   assert.equal(owner.inspect().notifications, notices)
   assert.equal(twin.game.shop.counter.state().cash, 20)
-  assert.equal(game.shop.counter.state().cash, 20)
+  assert.equal(game.shop.counter.state().cash, 12)
   assert.equal(field(twin.hud, 'cash')!.text, 20)
 })
 

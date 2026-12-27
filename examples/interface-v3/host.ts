@@ -238,10 +238,11 @@ export function publicMarker(
 }
 
 /** History views cannot receive a command port or open any subscription to the live game. */
-function recorded(fields: Fields) {
+function recorded(fields: Fields, axis: 'block' | 'inline' = 'block') {
   const body = ui.group(
     'body',
     Object.keys(fields).map((k) => ui.text(k, ui.input('sample', k))),
+    { layout: ui.distribute(axis, 4) },
   )
   const doc = ui.define({
     kind: 'widget',
@@ -277,18 +278,24 @@ export function reviewReplica(
 }
 
 /** Use only the fields projected by the owner's grant. Hidden amounts are absent. */
-export function reviewOrder(order: {
-  ref: string
-  status: string
-  recordRevision: number
-  reserved?: Record<string, number>
-  spent?: Record<string, number> | null
-}) {
-  return recorded({
-    ref: order.ref,
-    status: order.status,
-    revision: order.recordRevision,
-    ...(order.reserved ? { reserved: order.reserved.coin } : {}),
-    ...(order.spent === undefined ? {} : { spent: order.spent?.coin ?? '확인 불가' }),
-  })
+export function reviewOrder(
+  order: {
+    ref: string
+    status: string
+    recordRevision: number
+    reserved?: Record<string, number>
+    spent?: Record<string, number> | null
+  },
+  axis: 'block' | 'inline' = 'block',
+) {
+  return recorded(
+    {
+      ref: order.ref,
+      status: order.status,
+      revision: order.recordRevision,
+      ...(order.reserved ? { reserved: order.reserved.coin } : {}),
+      ...(order.spent === undefined ? {} : { spent: order.spent?.coin ?? '확인 불가' }),
+    },
+    axis,
+  )
 }

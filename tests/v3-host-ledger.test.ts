@@ -27,8 +27,10 @@ test('P3-3 · a read-only panel keeps approval, six-coin reservations compete an
     const baseline = host.read()
     assert.equal(baseline.requests, 1)
     assert.equal(baseline.reserved.coin, 6)
-    for (let i = 0; i < 8; i++)
-      assert.deepEqual([read().reserved, read().spent, read().status], [6, '확인 불가', 'accepted'])
+    for (let i = 0; i < 8; i++) {
+      const panel = reviewOrder(host.order('Ada', 'A')!, i % 2 === 0 ? 'inline' : 'block')
+      assert.deepEqual([panel.reserved, panel.spent, panel.status], [6, '확인 불가', 'accepted'])
+    }
     assert.deepEqual(host.read(), baseline)
     const helper = reviewOrder(host.order('helper', 'A')!)
     assert.ok(!('reserved' in helper) && !('spent' in helper))
