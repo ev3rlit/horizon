@@ -77,15 +77,21 @@ export type Pickup = {
   artifact: ModelArtifact
   parts: Map<string, Binding>
   rebuilt: string[]
+  preview: boolean
 }
 
 // A plan and its last geometry belong to one editing session. Position-only edits
 // keep even the triangle and vertex address tables alive. No global cache of past shapes.
 export function assemble(sections: readonly Section[], initial: Values = defaults) {
   const session = documentSession(initial)
-  const cache = new Map<Section, Layers>()
-  let last: Layout | undefined
-  function evaluate(next: Values): Pickup {
+  // Retain only the current full and interactive tessellations. A release
+  // after the same input still materializes every changed detailed section.
+  const level = (): { last?: Layout; cache: Map<Section, Layers> } => ({ cache: new Map() })
+  const detail = level(),
+    draft = level()
+  function evaluate(next: Values, preview = false): Pickup {
+    const lod = preview ? draft : detail
+    const { last, cache } = lod
     const { deck, model, p } = session.update(next)
     const dimensions = layout(p)
     const rebuilt: string[] = []
@@ -95,7 +101,7 @@ export function assemble(sections: readonly Section[], initial: Values = default
       const { id, uses, sites, build } = part
       let layers = cache.get(part)
       if (!layers || !last || uses.some((k) => dimensions[k] !== last![k])) {
-        const batch = new Press()
+        const batch = new Press(preview)
         build(batch, dimensions)
         layers = batch.bake(id, layers)
         cache.set(part, layers)
@@ -121,14 +127,22 @@ export function assemble(sections: readonly Section[], initial: Values = default
         }
       }
     }
-    last = dimensions
+    lod.last = dimensions
     const artifact: ModelArtifact = {
       instances,
       meshes: [...new Set(instances.map((i) => i.mesh))],
       losses: [],
       revision: model.plan.revision,
     }
-    return { dimensions, artifact, parts, rebuilt }
+    return { dimensions, artifact, parts, rebuilt, preview }
   }
-  return { ...session, evaluate, dispose: () => session.doc.dispose() }
+  return {
+    ...session,
+    evaluate,
+    dispose: () => {
+      draft.cache.clear()
+      detail.cache.clear()
+      session.doc.dispose()
+    },
+  }
 }

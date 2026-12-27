@@ -65,19 +65,20 @@ const meters = ([x, y]: Pair): Pair => [x / 1000, y / 1000]
 // One selectable pressing may contain many repeated cuts and trims. Merge only within
 // that pressing and finish, before placing the same immutable mesh on the other side.
 export class Press {
+  constructor(readonly preview = false) {}
   private readonly layers = new Map<Finish, MeshPart[]>()
   add(role: Finish, mesh: Mesh, at: V = origin, turn?: V) {
     if (!this.layers.has(role)) this.layers.set(role, [])
     this.layers.get(role)!.push({ mesh, position: mm(at), rotation: turn && radians(turn) })
   }
   panel(role: Finish, at: V, outline: readonly Pair[], depth: number, radius = 0, bevel = 0, turn?: V) {
-    const profile = radius ? roundOutline(outline, radius, 4) : outline
+    const profile = radius ? roundOutline(outline, radius, this.preview ? 2 : 4) : outline
     this.add(
       role,
       extrudeMesh('panel', {
         points: profile.map(meters),
         length: depth / 1000,
-        bevel: bevel / 1000,
+        bevel: this.preview ? 0 : bevel / 1000,
         crease: 0.65,
       }),
       at,
@@ -85,14 +86,26 @@ export class Press {
     )
   }
   pad(role: Finish, at: V, [w, h, l]: V, radius = 0, bevel = 0, turn?: V) {
-    if (!radius && !bevel) this.add(role, boxMesh('block', mm([w, h, l])), at, turn)
+    if ((!radius && !bevel) || (this.preview && radius <= 22))
+      this.add(role, boxMesh('block', mm([w, h, l])), at, turn)
     else this.panel(role, at, rect(w, h), l, radius, bevel, turn)
   }
   sheet(role: Finish, columns: number, rows: number, at: (u: number, v: number) => V, flip = false) {
+    if (this.preview) {
+      if (columns > 8) columns = Math.max(8, Math.round(columns * 0.4))
+      if (rows > 6) rows = Math.max(6, Math.round(rows * 0.4))
+    }
     this.add(role, sheetMesh('skin', { columns, rows, at: (u, v) => mm(at(flip ? 1 - u : u, v)) }))
   }
   tube(role: Finish, path: V[], r: number, n = 8) {
-    this.add(role, tubeMesh('seal', { points: path.map(mm), radius: r / 1000, segments: n }))
+    this.add(
+      role,
+      tubeMesh('seal', {
+        points: path.map(mm),
+        radius: r / 1000,
+        segments: this.preview ? Math.min(n, 5) : n,
+      }),
+    )
   }
   spin(
     role: Finish,
@@ -104,7 +117,12 @@ export class Press {
   ) {
     this.add(
       role,
-      latheMesh('turn', { points: profile.map(meters), segments, crease: 0.8, closed }),
+      latheMesh('turn', {
+        points: profile.map(meters),
+        segments: this.preview && segments >= 24 ? Math.ceil(segments / 8) * 4 : segments,
+        crease: 0.8,
+        closed,
+      }),
       at,
       turn,
     )
