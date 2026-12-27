@@ -2,6 +2,8 @@
 
 **하나의 Everlight Skill에서 만들려는 규칙에 필요한 합성 방법과 검증 근거만 찾아 읽는다.**
 
+[현재 스킬](../../../skills/everlight/SKILL.md) · [구현 범위와 검증 결과](validation.ko.md). 아래의 조사 시점 및 명령 제안은 당시 기록으로 보존한다.
+
 > 2026-12-25 · 검토용 제안. **패키지별 Skill을 만들지 않고 단일 Everlight `SKILL.md`에서 지식을 계층적으로 공개한다**는 방향은 합의했다. 1장의 현황과 14장의 실제 사례를 제외한 파일 배치, 조회 계약, 단계와 수용 기준은 설계안이다.
 
 [설계 헌법](../../../rules/constitution/README.md) · [피처 목록](../README.md) · [API Document](../api-document/proposal.ko.md) · [컴파일 타임 역량 탐색](../capability-discovery/README.md) · [Verb-First CLI](../verb-first-cli/proposal.ko.md) · [기존 가이드](../../guides/README.md)

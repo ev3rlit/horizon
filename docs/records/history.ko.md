@@ -416,6 +416,8 @@ Meridian, Polar Relay와 지형 변형 실험실은 각자 전용 렌더러를 �
 
 **통합 구현 요청(2026-12-27).** [03 구현과 검증](../features/api-document/v2/evidence.ko.md)에 맞춰 [엔진 사용법 찾기](../../rules/engine-usage/README.md)에 예제와 검증 근거를 조회하는 절차를 추가했다. 공통 함수의 호출이 모든 입력에서 실행된다고 오해하기 쉬워 호출 경로, 선택된 계획과 관측 수준을 함께 확인한다. 03의 평가 범위는 모의 제출까지다.
 
+**스킬 개발과 검증 요청(2026-12-27).** [04A 행동 기록](../features/api-document/v2/discovery.ko.md)에서 에이전트가 도움말 이후 예제 조회로 이어가지 않았다. [엔진 사용법 찾기](../../rules/engine-usage/README.md)에 단일 [Everlight 스킬](../../skills/everlight/SKILL.md)을 연결했다. 단서에 따라 가이드·API·예제에서 시작하며 기존 CLI의 상세 결과는 필요한 범위로 요약한다. [검증 기록](../features/engine-skills/validation.ko.md)에서 스킬 발견, 과제 실행과 비교 효과를 구분한다.
+
 **남은 결정.** `api`가 `function`의 내용을 모두 포함한다. `function` 명령을 없앨지는 정하지 않았다.
 
 ## 렌더링 분석에서 확인한 내용

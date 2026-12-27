@@ -1,0 +1,206 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { test } from 'node:test'
+import { parse } from 'yaml'
+import { compileIndex } from '../packages/capability/src/compile.ts'
+import { runCli } from '../packages/cli/src/cli.ts'
+import { createRegistry } from '../packages/cli/src/index.ts'
+import { lookup, readNotes } from '../skills/everlight/scripts/references.mjs'
+
+const root = resolve(import.meta.dirname, '..')
+const skill = join(root, 'skills/everlight')
+const dir = join(skill, 'references')
+const read = (file) => readFileSync(file, 'utf8')
+const ids = (rows) => rows.map((row) => row.id)
+
+test('one repo skill exposes the four entry points, each note and all referenced local files', () => {
+  assert.equal(realpathSync(join(root, '.agents/skills/everlight')), skill)
+  assert.deepEqual(
+    readdirSync(skill, { recursive: true }).filter((p) => p.endsWith('SKILL.md')),
+    ['SKILL.md'],
+  )
+  const entry = read(join(skill, 'SKILL.md'))
+  const meta = parse(/^---\n([\s\S]*?)\n---/.exec(entry)[1])
+  assert.equal(meta.name, 'everlight')
+  assert.ok(meta.description.length > 0)
+  const ui = parse(read(join(skill, 'agents/openai.yaml')))
+  assert.notEqual(ui.policy?.allow_implicit_invocation, false)
+  assert.ok(ui.interface.default_prompt.includes('$' + meta.name))
+  const notes = readNotes()
+  const paths = new Set()
+  function links(file) {
+    if (paths.has(file)) return
+    paths.add(file)
+    for (const [, url] of read(file).matchAll(/\]\(([^)]+)\)/g)) {
+      const [ref] = url.split('#')
+      const target = resolve(dirname(file), ref)
+      assert.ok(existsSync(target), file + ' -> ' + url)
+      if (target.startsWith(dir + '/')) links(target)
+    }
+  }
+  links(join(skill, 'SKILL.md'))
+  for (const n of notes.values()) {
+    assert.ok(paths.has(join(dir, n.source)), n.source + ' is unreachable')
+    for (const file of n.tests) assert.ok(existsSync(join(root, file)), n.source + ' -> ' + file)
+  }
+  assert.deepEqual(ids(lookup(notes, 'get')).sort(), [
+    'fundamentals',
+    'guides',
+    'patterns',
+    'verification',
+  ])
+  assert.deepEqual(ids(lookup(notes, 'get', 'patterns')), [
+    'patterns/conditional-grant',
+    'patterns/periodic-effect',
+  ])
+  const overview = lookup(notes, 'get', undefined, 2)
+  assert.equal(overview.length, notes.size)
+  assert.ok(overview.every((row) => !('text' in row)))
+  const pattern = lookup(notes, 'describe', 'patterns/conditional-grant')
+  assert.equal(pattern.length, 1)
+  assert.ok(pattern[0].text)
+  assert.ok(pattern[0].related.includes('patterns/periodic-effect'))
+  assert.ok(notes.get('patterns/periodic-effect').related.includes(pattern[0].id))
+})
+
+test('local summaries have stable text/JSON identifiers, empty searches and failing details', () => {
+  const script = join(root, '.agents/skills/everlight/scripts/references.mjs')
+  const invoke = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' })
+  const json = (...args) => {
+    const result = invoke(...args, '--json')
+    assert.equal(result.status, 0, result.stderr)
+    return JSON.parse(result.stdout)
+  }
+  for (const args of [
+    ['get', 'patterns'],
+    ['find', '채집'],
+    ['find', '장착'],
+  ]) {
+    const plain = invoke(...args)
+    assert.equal(plain.status, 0, plain.stderr)
+    const rows = json(...args)
+    assert.ok(rows.length)
+    assert.deepEqual(
+      plain.stdout
+        .trim()
+        .split('\n')
+        .map((s) => s.split(' ')[0]),
+      ids(rows),
+    )
+  }
+  assert.deepEqual(json('find', 'no-such-skill-query'), [])
+  assert.equal(json('find', '채집')[0].id, 'guides/resource-gathering')
+  for (const args of [
+    ['describe', 'no-such-note'],
+    ['get', '--depth', '0'],
+    ['describe', 'patterns', '--depth', '2'],
+  ]) {
+    const res = invoke(...args)
+    assert.equal(res.status, 1)
+    assert.equal(res.stdout, '')
+    assert.ok(res.stderr)
+  }
+})
+
+test('moving a note preserves its identity, bad references and parent cycles identify the source', (t) => {
+  const temp = mkdtempSync(join(tmpdir(), 'everlight-notes-'))
+  t.after(() => rmSync(temp, { recursive: true, force: true }))
+  cpSync(dir, temp, { recursive: true })
+  const path = join(temp, 'moved.md')
+  renameSync(join(temp, 'patterns/conditional-grant.md'), path)
+  const note = readNotes(temp).get('patterns/conditional-grant')
+  assert.equal(note.source, 'moved.md')
+  const original = read(path)
+  writeFileSync(path, original.replace('patterns/periodic-effect', 'patterns/absent'))
+  assert.throws(() => readNotes(temp), /moved.md.*patterns\/absent/)
+  writeFileSync(path, original)
+  cpSync(path, join(temp, 'copy.md'))
+  assert.throws(() => readNotes(temp), /duplicate.*conditional-grant/)
+  rmSync(join(temp, 'copy.md'))
+  const index = join(temp, 'patterns/index.md')
+  writeFileSync(index, read(index).replace('kind: index', 'kind: index\nparent: patterns'))
+  assert.throws(() => readNotes(temp), /parent cycle at patterns/)
+})
+
+test('skill decisions lead to exported APIs, real call sites and matching variant IDs in the CLI', async () => {
+  const notes = readNotes()
+  const registry = createRegistry()
+  const bytes = process.env.EVERLIGHT_API_INDEX
+    ? read(process.env.EVERLIGHT_API_INDEX)
+    : JSON.stringify(compileIndex(root))
+  async function query(...args) {
+    const res = await runCli([...args, '--json', '--read-only'], registry, 'everlight-skill', () => ({
+      project: '.',
+      permissions: ['read'],
+      apiIndex: async () => bytes,
+      read: () => assert.fail('lookup tried to execute an example or read a source file'),
+    }))
+    assert.equal(res.code, 0, res.stderr || res.stdout)
+    const { value } = JSON.parse(res.stdout)
+    assert.deepEqual(value.missing ?? [], [], args.join(' '))
+    return value
+  }
+  const refs = new Set([...notes.values()].flatMap((note) => note.guideRefs))
+  const known = new Map()
+  for (const ref of refs) {
+    const { guides } = await query('describe', 'guide', ref)
+    const link = guides[0].links.find((l) => l.ref === ref)
+    assert.ok(link, ref)
+    known.set(ref, link)
+  }
+  for (const n of notes.values()) {
+    for (const id of n.exampleRefs) {
+      const {
+        items: [example],
+      } = await query('describe', 'example', id)
+      assert.equal(example.id, id)
+      assert.ok(
+        n.guideRefs.some(
+          (ref) => known.get(ref).exampleRefs.includes(id) && example.guideRefs.includes(ref),
+        ),
+        n.source + ' -> ' + id,
+      )
+      assert.ok(existsSync(join(root, example.entry)), example.entry)
+    }
+  }
+  for (const [ref, api, id] of [
+    [
+      'gameplay/gameplay#gather',
+      'everlight-engine/gameplay#AbilitySystem.grant@instance',
+      'deskwar/gather',
+    ],
+    [
+      'gameplay/gameplay#gather',
+      'everlight-engine/gameplay#AbilitySystem.revoke@instance',
+      'deskwar/gather',
+    ],
+    [
+      'rendering/shore#resolve',
+      '@everlight/rendering/features#temporalResolve',
+      'rendering/water/shore',
+    ],
+  ]) {
+    assert.ok(known.get(ref).apiRefs.includes(api), api)
+    const {
+      items: [detail],
+    } = await query('describe', 'api', api)
+    assert.ok(detail.guideRefs.includes(ref) && detail.exampleRefs.includes(id), api)
+    const { items } = await query('find', 'example', '--api', api)
+    const call = items.find((item) => item.id === id)?.call
+    assert.equal(call.api, api)
+    assert.ok(existsSync(join(root, call.at.file)))
+  }
+})

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Everlight"
+  short_description: "Everlight 게임과 실시간 장면에서 기존 API와 예제를 찾아 합성하고 검증합니다"
+  default_prompt: "$everlight로 이 기능을 구현할 기존 예제와 공개 API를 찾고, 선택한 입력의 동작을 검증해 주세요."
