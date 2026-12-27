@@ -19,7 +19,7 @@ function noseSection(s: number, y: number) {
 // End panels and the corner skins consume the same rails, including their stations.
 function face(end: number, s: number, y: number): V {
   if (end > 0) return [780 * s, y, noseSection(s, y).depth - fogPocket(s * 780, y)]
-  const sweep = 10 * s ** 2 + 30 * s ** 4 + 32 * Math.abs(s) ** 9
+  const sweep = 10 * s ** 2 + 27 * s ** 4 + 35 * s ** 8
   const crown = 11 * Math.max(0, (y - 635) / 65) ** 2
   return [760 * s, y, -1980 + sweep + crown]
 }
@@ -75,10 +75,12 @@ export function deck(s: number, t: number): V {
     cubic(-1880, -1926 + 39 * s * s, z + (42 * 22) / 65, z, t),
   ]
 }
-export function endRail(end: number, u: number): V {
-  if (u < 0.25) return apron(end, 1, u * 4)
-  if (u < 0.75) return face(end, 1, mix(390, end > 0 ? 748 : 700, (u - 0.25) * 2))
-  return end > 0 ? leading(1, 4 * (1 - u)) : deck(1, 4 * (1 - u))
+// u climbs from the folded sill to the hood or deck. s = 1 is the outer
+// rail. Neighbouring stations on the same pressing give the corner its tangent.
+export function endRail(end: number, u: number, s = 1): V {
+  if (u < 0.25) return apron(end, s, u * 4)
+  if (u < 0.75) return face(end, s, mix(390, end > 0 ? 748 : 700, (u - 0.25) * 2))
+  return end > 0 ? leading(s, 4 * (1 - u)) : deck(s, 4 * (1 - u))
 }
 function lamp(car: Car, side: number, aux: boolean) {
   const { ring, lathe, tube, ball, surface } = car.group(

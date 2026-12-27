@@ -58,6 +58,19 @@ test('Both corner rails match the final apron, lamp seat and crown vertices in m
     }
   }
 })
+test('Transverse sections share the face tangent at both corner seams', () => {
+  for (const end of [-1, 1]) {
+    const sheet = end > 0 ? edge('FrontFairing1', 1, 1).slice(0, 49) : edge('RearBoot', 0, 1)
+    for (const [index, { n }] of sheet.entries()) {
+      const u = 0.25 + index / 96
+      const sample = (s: number) => new Vector3(...endRail(end, u, s))
+      const tangent = sample(1.0001).sub(sample(0.9999))
+      assert.ok(tangent.x > 0)
+      const deviation = Math.abs((n.angleTo(tangent) * 180) / Math.PI - 90)
+      assert.ok(deviation <= 0.25, 'cross-car tangent mismatch of ' + deviation + ' degrees')
+    }
+  }
+})
 test('Six submitted bonnet, lamp and tail boundaries have aligned normals at all matching vertices', () => {
   const panel = edge('BonnetPanel', 1, 1)
   const header = edge('FrontHeader', 1, 0)
