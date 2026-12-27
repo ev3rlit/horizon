@@ -1,6 +1,6 @@
 # Graphics v2 · 환경, 표면과 사진적 출력의 확정 설계
 
-2026-12-27 · **02 Max** · [공통 계약](contract.ko.md) · [제안과 선택지](proposal.ko.md) · [기준 장면](verification/rally-07.ko.md)
+2026-12-27 · **02 Max** · [공통 계약](contract.ko.md) · [통합 인수 기준](acceptance.ko.md) · [제안과 선택지](proposal.ko.md) · [기준 장면](verification/rally-07.ko.md)
 
 **기존 지연 조명과 표면 연산을 유지하고 환경 입력·배치별 마감·촬영값을 분리한다.** 제작자는 [Rally 07 장면](../../../../examples/procedural-modeling/rally/scene.ts)의 형상과 촬영 위치를 그대로 둔 채 환경만 바꾸거나, 특정 부품에 다른 마감을 씌우거나, 복원과 표시 변환만 교체할 수 있어야 한다. 이 문서는 03의 구현 기준이다. 수치 중 카메라·조명 대조값과 현행 패킹 이외에는 이번 설계의 초기 설정이다.
 

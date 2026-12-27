@@ -2,6 +2,8 @@
 
 2026-12-27 · 01 Ultra · 병합한 `main` `0e21e824` 기준 · [현행 분석](analysis-v4.ko.md) · [정밀 모델링](geometry-v4.ko.md) · [Graphics v2](../graphics/v2/proposal.ko.md)
 
+> **02 Max에서 확정한 내용**은 [외판·조립·편집 설계](architecture-v4.ko.md), [공통 계약](../graphics/v2/contract.ko.md)과 [통합 인수 기준](../graphics/v2/acceptance.ko.md)에 있다. 아래의 대안은 01 당시의 비교 대상이다. [03 통합 구현 요청](../graphics/v2/README.md)은 두 피처를 함께 다룬다.
+
 **제안의 중심은 외판을 편집한 뒤에도 반사가 자연스럽게 흐르고, 문을 열거나 주등을 가까이 보아도 부품이 어떻게 조립됐는지 설명할 수 있는 원본이다.** [Rally 07의 기존 도면과 동작](rally-verification-v3.ko.md)은 유지한다. 성패는 Graphics v2와 같은 [실차 사진·촬영표·주행 기록](../graphics/v2/verification/rally-07.ko.md)으로 판단한다.
 
 | 현재 무광 기본형 | 현재 편집형 |

@@ -46,7 +46,24 @@ Declarative programming and functional composition guide every design decision. 
 
 **Object-oriented programming is optional. Composition is essential.**
 
-## Graphics v2 · 01 Ultra
+## Graphics v2 × Procedural Modeling v4 · 02 Max 통합 설계
+
+Rally 07의 앞 펜더를 넓히고 도장과 조명을 바꿔도 같은 부품을 다시 선택하고, 화면에서 본 조립을 정적 파일로 전달할 수 있어야 한다. **형상과 마감을 따로 편집하고 같은 촬영표에서 함께 검증한다.**
+
+> **03 Ultra 통합 구현 요청**
+>
+> [공통 계약](contract.ko.md), [Graphics v2 설계](architecture.ko.md), [Procedural Modeling v4 설계](../../procedural-modeling/architecture-v4.ko.md)와 [통합 인수 기준](acceptance.ko.md)에 따라 두 피처의 P0~P4를 한 번에 구현해주세요. 기존 엔진의 공개 경로를 우선 사용하고 변경 전 입력을 보존해주세요. 단계마다 구현·시험·커밋 후 다음 단계로 이어가세요. Rally 07에서 형상과 광학 변경을 분리해 비교하고 두 API의 통합 결과와 미완료 항목을 남겨주세요. 장치 단독 사용과 중단 조건을 지키고, 확보하지 못한 실사 자료에 의존하는 판정은 보류한 채 독립 작업을 계속해주세요.
+
+| 확인할 결정 | 구현자가 먼저 볼 근거 |
+| --- | --- |
+| 배치별 소유자, 마감, 좌표, 광학 판과 화면 수명 | [한 메시를 다른 마감으로 쓰고 표시한 부품을 원본에서 찾는 검사](verification/contract.test.mjs) |
+| 환경 입력과 조명, 코트·유리, 미세 결, 촬영과 표시 | [기존 렌더링 문서의 교체와 충돌 검사](verification/composition.probe.mts) |
+| 외판 곡률, 조립 단면, 편집과 선택 | [차폭을 고정하고 비교한 앞 8구간·뒤 4구간의 근거](../../procedural-modeling/verification/v4/fit.ko.md) |
+| 도면·사진·장치 비용의 독립 판정 | [P0~P4와 04·05의 완료 및 중단 조건](acceptance.ko.md) |
+
+02에서 기존 API와 수치 대안을 확인했다. 새 통합본의 실기와 보정 사진 검수는 남아 있다. 03의 기능 검증 뒤 04 Persistent에서 공동 한도로 측정·개선하고 05 Ultra에서 교차 검증한다.
+
+## 01 Ultra · 분석과 제안
 
 [기술 제안서](proposal.ko.md)에서 시작한다. [현행 경로와 반례](analysis.ko.md)는 Rally 07의 반사, 렌즈, 그림자와 출력에 영향을 준 코드와 시험을 설명한다.
 
@@ -57,4 +74,4 @@ Declarative programming and functional composition guide every design decision. 
 | [미세 표면](micro-surface.ko.md) | 같은 부품을 따라가며 입자와 제조 흔적이 움직이는지 관찰한다. |
 | [사진적 출력](photographic-output.ko.md) | 노출·색상·톤매핑과 시간축 복원을 따로 비교한다. |
 
-[자동차 공동 검증](verification/rally-07.ko.md)에서 [Procedural Modeling v4](../../procedural-modeling/proposal-v4.ko.md)와 공유할 기준 화면, 재현 명령과 판정 조건을 관리한다. [이전 Graphics v1의 측정과 남은 항목](../v1/recovery.ko.md)은 기존 장부에 보존한다.
+[자동차 공동 검증안](verification/rally-07.ko.md)에 [Procedural Modeling v4 제안](../../procedural-modeling/proposal-v4.ko.md)과 공유하는 기존 화면과 재현 명령이 있다. [이전 Graphics v1의 측정과 남은 항목](../v1/recovery.ko.md)은 기존 장부에 보존한다.

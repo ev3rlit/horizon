@@ -1,6 +1,6 @@
 # Graphics v2 × Procedural Modeling v4 · 공통 계약
 
-2026-12-27 · **02 Max 확정** · `main` `3d3ef35f` · [그래픽스 제안](proposal.ko.md) · [모델링 제안](../../procedural-modeling/proposal-v4.ko.md) · [실행 근거](verification/contract.test.mjs)
+2026-12-27 · **02 Max 확정** · `main` `3d3ef35f` · [Graphics v2 설계](architecture.ko.md) · [모델링 v4 설계](../../procedural-modeling/architecture-v4.ko.md) · [통합 인수 기준](acceptance.ko.md) · [실행 근거](verification/contract.test.mjs)
 
 **한 번 확정한 형상과 배치에 마감을 연결하고, 같은 판에서 화면·선택·정적 파일을 만든다.** 형상은 모델링이 소유한다. 빛에 대한 응답과 표시 변환은 Graphics가 소유한다. 조립 원본을 재질 역할과 연결하는 표는 제작자가 소유한다. 이 문서가 두 피처의 유일한 전달 규격이다. 01의 선택지가 충돌하면 02를 적용한다. 여기서 확정한 새 연결과 검사는 03에서 구현한다.
 
