@@ -253,7 +253,13 @@ function connect(spec: InterfaceDefinition, owner: InterfaceOwner): InterfaceSes
   return {
     observe,
     invoke(inputId, id, value) {
-      if (closed || !key.safeParse(inputId).success || !Object.hasOwn(spec.actions, id)) return false
+      if (
+        closed ||
+        !key.safeParse(inputId).success ||
+        typeof id !== 'string' ||
+        !Object.hasOwn(spec.actions, id)
+      )
+        return false
       currentOwner()
       const policy = access()
       currentOwner()
@@ -287,6 +293,8 @@ function connect(spec: InterfaceDefinition, owner: InterfaceOwner): InterfaceSes
       for (const deliver of [...listeners]) {
         if (!listeners.has(deliver)) continue
         const snapshot = observe()
+        // The owner's read or predicate may itself detach this subscription.
+        if (!listeners.has(deliver)) continue
         try {
           deliver(snapshot)
         } catch {

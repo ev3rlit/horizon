@@ -19,7 +19,7 @@ import { command, compileDomain, domain } from '../../packages/engine/src/domain
 import { compileScout, scoutSpec } from './scout.js'
 import { methods } from './scout-domain.js'
 import { approvalScreen, openShop, judgePurchase, shopInterface } from './shop.js'
-import { outcome, type ShopOptions } from './shop-network.js'
+import type { ShopOptions } from './shop-network.js'
 
 const bell = compileDomain(
   domain(
@@ -212,13 +212,12 @@ export function openLiveExample(options: ShopOptions & { potions?: number; boRev
     order: delegated,
     execute(subject, input, _action, value) {
       const viewer = viewers[subject as keyof typeof viewers]
-      if (!viewer.client.buy(input, value)) return { status: 'rejected', delivery: 'none' }
-      const { receipt, commit, atUs } = viewer.lastOrder()!
-      if (!receipt || outcome(receipt) === 'unknown')
-        return { status: 'pending', delivery: 'unconfirmed' }
-      if (!receipt.result.ok && outcome(receipt) === 'rejected')
-        return { status: 'rejected', delivery: 'none', code: receipt.result.error.code }
-      return { status: 'applied', delivery: receipt.result.ok ? 'delivered' : 'failed', commit, atUs }
+      const result = viewer.purchase(input, value)
+      if (!result.accepted) return { status: 'rejected', delivery: 'none' }
+      const { status, delivery, reason, commit, atUs } = result
+      if (status === 'unknown') return { status: 'pending', delivery: 'unconfirmed' }
+      if (status === 'rejected') return { status, delivery: 'none', code: reason }
+      return { status, delivery: delivery === 'failed' ? 'failed' : 'delivered', commit, atUs }
     },
   }
   const host = createInterfaceHost([recovery, market], () => crypto.randomUUID())
@@ -260,3 +259,5 @@ export function openLiveExample(options: ShopOptions & { potions?: number; boRev
     },
   }
 }
+
+export { openExample } from './bound-live.js'

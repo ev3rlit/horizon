@@ -128,6 +128,9 @@ try {
     bundle: true,
     splitting: true,
     packages: 'external',
+    // The root TypeScript config maps this package name to the source barrel.
+    // Keep the shared CLI/MCP adapter on the installed engine at runtime.
+    external: ['everlight-engine/interface'],
     metafile: true,
     plugins: [
       {

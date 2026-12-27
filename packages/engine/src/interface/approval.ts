@@ -97,8 +97,12 @@ export function createApprovalHost(policy: ApprovalPolicy): ApprovalHost {
     return attempt(() => checkTree(binding)).ok && sameData(binding, approved)
   }
   function quote(cap: Amounts): Amounts | undefined {
-    const sampled = attempt(inspect)
-    if (!sampled.ok) return
+    const sampled = attempt(() => {
+      const current = inspect()
+      checkTree(current)
+      return current
+    })
+    if (!sampled.ok || !sampled.value) return
     const current = sampled.value
     if (
       current.allowed !== true ||
@@ -106,10 +110,9 @@ export function createApprovalHost(policy: ApprovalPolicy): ApprovalHost {
       !Number.isSafeInteger(current.timeUs) ||
       current.timeUs < 0 ||
       current.timeUs >= expiresUs ||
-      !matches(current.binding)
+      !sameData(current.binding, approved)
     )
       return
-    if (!attempt(() => checkTree(current.cost)).ok) return
     const cost = amounts.safeParse(current.cost)
     if (!cost.success) return
     for (const [key, amount] of Object.entries(cost.data)) {

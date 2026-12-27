@@ -11,7 +11,8 @@ import { Screen } from '../../packages/engine/src/ui/index.js'
 import type { Packet, Receipt, Replica } from '../../packages/engine/src/network/index.js'
 import { items, openCounter, outcome, shopPlan, value, type ShopOptions } from './shop-network.js'
 
-const condition = value(shopPlan.game.predicate('Counter', atLeast(items, 2)))
+export const stockGoal = 2
+const condition = value(shopPlan.game.predicate('Counter', atLeast(items, stockGoal)))
 export const shopInterface = {
   target: 'Counter',
   clock: 'shop',
@@ -25,6 +26,12 @@ export const shopInterface = {
 }
 const plan = compileInterface(shopInterface)
 
+function deliveryStatus(receipt?: Receipt): 'unconfirmed' | 'none' | 'delivered' | 'failed' {
+  if (!receipt || outcome(receipt) === 'unknown') return 'unconfirmed'
+  if (outcome(receipt) === 'rejected') return 'none'
+  return receipt.result.ok ? 'delivered' : 'failed'
+}
+
 /** Judge quantity independently from the gross cost and number of orders in this intent. */
 export function judgePurchase(
   samples: readonly GoalSample[],
@@ -32,6 +39,9 @@ export function judgePurchase(
   coins: number | 'awaiting' | 'lost',
   closed = false,
 ) {
+  if (!Number.isSafeInteger(requests) || requests < 0) throw new RangeError('shop.requests')
+  if (coins !== 'awaiting' && coins !== 'lost' && (!Number.isSafeInteger(coins) || coins < 0))
+    throw new RangeError('shop.coin')
   const goal = judgeGoal('reach', samples, 1_000_000, closed)
   const orders = requests <= 1 ? 'met' : 'missed'
   const cost =
@@ -115,16 +125,39 @@ export function openShop(options: ShopOptions = {}) {
     )
     const refresh = () => port.refresh()
     updates.set(refresh, port.close)
+    function purchase(input: string, quantity: number) {
+      if (!port.invoke(input, 'buy', quantity)) return { accepted: false } as const
+      const { receipt, commit, atUs } = last!
+      const result = {
+        accepted: true,
+        commit,
+        atUs,
+        status: outcome(receipt),
+        delivery: deliveryStatus(receipt),
+        ...(receipt && !receipt.result.ok && outcome(receipt) === 'rejected'
+          ? { reason: receipt.result.error.code }
+          : {}),
+      } as const
+      notify()
+      return result
+    }
+    function buyResult(input: string, quantity: number) {
+      const result = purchase(input, quantity)
+      if (!result.accepted) return result
+      const { accepted, status, delivery } = result
+      return { accepted, status, delivery }
+    }
     return {
-      // The owner inspects the actual receipt. A client only sees whether the input was accepted.
+      // The trusted owner can audit the receipt. Project only public fields to the client.
       lastOrder: () => last,
+      purchase,
       client: {
         observe: port.observe,
         subscribe: port.subscribe,
+        buyResult,
+        /** True means the input reached the server. Read buyResult for application and delivery. */
         buy(input: string, quantity: number) {
-          const accepted = port.invoke(input, 'buy', quantity)
-          if (accepted) notify()
-          return accepted
+          return buyResult(input, quantity).accepted
         },
       },
       authenticate(peer: 'Ada' | 'Bo') {
@@ -251,26 +284,19 @@ export function openShop(options: ShopOptions = {}) {
         coin,
         sealed || host.tick > start + 1_000_000,
       )
-      const delivery = !receipt
-        ? 'unconfirmed'
-        : outcome(receipt) === 'rejected'
-          ? 'none'
-          : receipt.result.ok
-            ? 'delivered'
-            : 'failed'
       return {
         ledger,
         observation,
         evidence: samples.map((sample) => ({ ...sample })),
         evaluation,
-        delivery,
+        delivery: deliveryStatus(receipt),
         receipt,
         result: receipt &&
           transaction && {
             status: outcome(receipt),
             commit: transaction.commit,
             atUs: transaction.atUs,
-            effects: transaction.effects,
+            effects: { ...transaction.effects },
           },
         request: ledger.request
           ? {
@@ -296,6 +322,7 @@ export function openShop(options: ShopOptions = {}) {
       execute,
       confirm,
       refresh: owner.refresh,
+      expired: () => expired,
       seal() {
         if (host.tick < start + 1_000_000) throw new Error('Goal window still open')
         sealed = true
@@ -382,11 +409,16 @@ export function approvalScreen(order: ReturnType<ReturnType<typeof openShop>['pr
 
 function buyOnce(options?: ShopOptions) {
   const shop = openShop(options)
+  return { shop, order: approveOrder(shop), close: shop.close }
+}
+
+/** Start the same approved step from the example's real button on an existing shop. */
+export function approveOrder(shop: ReturnType<typeof openShop>) {
   const order = shop.propose()
   approvalScreen(order).press('approveOrder')
   const { request } = order.approval.read()
   if (request) order.execute('helper', request)
-  return { shop, order, close: shop.close }
+  return order
 }
 
 /** Read a single committed order repeatedly without issuing any new command. */

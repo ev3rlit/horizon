@@ -140,8 +140,13 @@ export function interfaceResource(exchange?: InterfaceExchange): Resource {
 
 /** Bind a single authenticated owner channel. Only Interface operations and their help are registered. */
 export function createInterfaceRegistry(exchange: InterfaceExchange): Registry {
+  return playerRegistry(interfaceResource(exchange))
+}
+
+/** Restrict either authenticated transport to its own resource set and public errors. */
+export function playerRegistry(...resources: Resource[]): Registry {
   const cliPolicy: NonNullable<Registry['cliPolicy']> = {
-    helpCommand: ['get', 'interfaces'],
+    helpCommand: ['get', 'interface'],
     globalFlags: [
       '--request-id',
       '--json',
@@ -153,5 +158,5 @@ export function createInterfaceRegistry(exchange: InterfaceExchange): Registry {
     ],
     publicIssue: ({ code, kind, phase }) => issue(code, { kind, phase }),
   }
-  return Object.assign(new Registry(interfaceResource(exchange)), { cliPolicy })
+  return Object.assign(new Registry(...resources), { cliPolicy })
 }

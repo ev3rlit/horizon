@@ -139,6 +139,8 @@ export function parseArgv(
     const flag = split < 0 ? token : token.slice(0, split)
     const alias = flag.length === 2 ? flags[flag[1] as keyof typeof flags] : undefined
     const field = specs.get(alias ? flagName(alias) : flag)
+    if (!field && flag === '--session' && registry.cliPolicy && !op.session)
+      reject('context.session', ['context', 'session'], '연결된 실행의 세션은 바꿀 수 없습니다.')
     if (!field) reject('option.unknown', ['arguments', flag], '지원하지 않는 옵션입니다.', { flag })
     const { key, type } = field
     let value: unknown

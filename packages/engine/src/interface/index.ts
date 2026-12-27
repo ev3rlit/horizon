@@ -5,7 +5,16 @@
 export * from './ports.js'
 export * from './goals.js'
 export * from './approval.js'
-export * from './connection.js'
+export type {
+  InterfaceConnection,
+  InterfaceGrant,
+  InterfacePolicy,
+  InterfaceSource,
+} from './connection.js'
+export type { InterfaceBinding, InterfaceEndpoint, InterfaceHandoff } from './host.js'
+export * from './public.js'
+export * from './events.js'
+export { createInterfaceHost } from './create.js'
 export * from './delegation-types.js'
 export * from './delegation.js'
 export * from './delegation-room.js'

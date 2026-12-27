@@ -42,19 +42,35 @@ export function judgeGoal(
   if (!['at', 'reach', 'maintain'].includes(mode)) invalid(['mode'])
   if (!Number.isSafeInteger(throughUs) || throughUs < 0) invalid(['throughUs'])
   if (typeof closed !== 'boolean') invalid(['closed'])
+  if (!Array.isArray(samples)) invalid(['samples'])
   let missing = samples[0]?.timeUs !== 0
   let witnessed = false
   let last: boolean | null = null
-  const identified = samples.find((sample) => sample.condition !== null)
-  for (const [i, sample] of samples.entries()) {
+  let identified: GoalSample | undefined
+  for (let i = 0; i < samples.length; i++) {
+    const sample: GoalSample = samples[i]
+    if (!sample || typeof sample !== 'object' || Array.isArray(sample)) invalid(['samples', i])
     const { commit, timeUs, condition } = sample
     const previous = samples[i - 1]
+    for (const key of ['run', 'target', 'clock', 'subject', 'goal'] as const) {
+      const value = sample[key]
+      if (value !== undefined && (typeof value !== 'string' || !value.length || value.length > 256))
+        invalid(['samples', i, key])
+    }
+    for (const key of ['generation', 'revision', 'version'] as const) {
+      const value = sample[key]
+      if (value !== undefined && (!Number.isSafeInteger(value) || value < (key === 'version' ? 1 : 0)))
+        invalid(['samples', i, key])
+    }
     for (const key of ['run', 'generation', 'target', 'clock', 'subject', 'revision'] as const) {
       if (sample[key] !== samples[0][key]) invalid(['samples', i, key])
     }
-    // An unavailable observation carries no predicate identity or truth value.
-    for (const key of ['goal', 'version'] as const) {
-      if (condition !== null && sample[key] !== identified?.[key]) invalid(['samples', i, key])
+    // A gap may omit the predicate, but any identity it retains must still match.
+    if (condition !== null || sample.goal !== undefined || sample.version !== undefined) {
+      identified ??= sample
+      for (const key of ['goal', 'version'] as const) {
+        if (sample[key] !== identified[key]) invalid(['samples', i, key])
+      }
     }
     if (!Number.isSafeInteger(commit) || commit < 0 || (previous && previous.commit >= commit))
       invalid(['samples', i, 'commit'])

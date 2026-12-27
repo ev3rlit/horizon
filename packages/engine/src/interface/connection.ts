@@ -163,7 +163,7 @@ type Input = { body: Run; unit: string; result?: InputResult }
 
 /** Attach trusted sources to one owner. Keep the host private. Only the connection crosses
  * the player boundary. Allocate opaque, never reused bases in the host, outside game time. */
-export function createInterfaceHost(sources: readonly InterfaceSource[], allocateBasis: () => string) {
+export function createSourceHost(sources: readonly InterfaceSource[], allocateBasis: () => string) {
   const targets = new Map(sources.map((source) => [source.id, source]))
   if (targets.size !== sources.length) throw Error('interface.duplicate')
   const policies = new Map<string, InterfacePolicy>()

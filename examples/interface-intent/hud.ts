@@ -310,3 +310,5 @@ export function openHud(connection: InterfaceConnection, options: Options = {}) 
     },
   }
 }
+
+export { mountInterfaceHud } from './bound-hud.js'

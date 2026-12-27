@@ -19,7 +19,8 @@ import {
 import { command, compileDomain, domain } from '../../packages/engine/src/domains/index.js'
 
 export const hp = ref('Scout', 'hp')
-const recovered = atLeast(divide(hp, ref('Scout', 'maxHp')), 0.8)
+export const recoveryRatio = 0.8
+const recovered = atLeast(divide(hp, ref('Scout', 'maxHp')), recoveryRatio)
 export const methods = {
   potion: { resource: 'potions', amount: 30 },
   spell: { resource: 'mana', amount: 40 },

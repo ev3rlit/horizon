@@ -152,6 +152,10 @@ export function compileScout(options: Parameters<typeof compileRecovery>[0] = {}
         commit: (request: string) =>
           host.commit(request, () => {
             for (const amount of pending.splice(0)) change(amount)
+            // A subscriber to a queued change may have committed or queued another input.
+            // Only the reviewed sequence may precede the delegated action.
+            if (commit !== forecast.commit + forecast.pending.length || pending.length)
+              return { status: 'rejected' }
             const result = execute(method)
             if (result.ok || result.error.context.committed === true) return { status: 'applied' }
             return { status: result.error.context.committed === false ? 'rejected' : 'unknown' }
@@ -182,7 +186,8 @@ export function compileScout(options: Parameters<typeof compileRecovery>[0] = {}
     try {
       run.send('delayed', request)
       return {
-        snapshot: run.snapshot(),
+        // Request numbers and generations can coincide across independent battles.
+        snapshot: { scope, game: run.snapshot() },
         link: { scope, request, target: 'Scout', generation: run.generation },
       }
     } finally {
@@ -190,17 +195,20 @@ export function compileScout(options: Parameters<typeof compileRecovery>[0] = {}
     }
   }
   function resume(
-    saved: { snapshot: unknown; link?: ReturnType<typeof defer>['link'] },
+    saved: { snapshot: { scope: string; game: unknown }; link?: ReturnType<typeof defer>['link'] },
     scope: string,
     request: number,
   ) {
     const events: Output[] = []
-    const run = world.game.restore(saved.snapshot, { onEmit: (event) => events.push(event) })
+    const run = world.game.restore(saved.snapshot.game, { onEmit: (event) => events.push(event) })
     try {
       run.advanceTo(1)
       const { link } = saved
       const effect =
-        link?.scope === scope && link.request === request && link.generation === run.generation
+        saved.snapshot.scope === scope &&
+        link?.scope === scope &&
+        link.request === request &&
+        link.generation === run.generation
           ? events.find((e) => e.name === 'resolved' && e.entity === link.target && e.value === request)
           : undefined
       return {
@@ -218,12 +226,20 @@ export function compileScout(options: Parameters<typeof compileRecovery>[0] = {}
 
 type Scout = ReturnType<ReturnType<typeof compileScout>['open']>
 
-/** Connect actual button presses and gamepad edge events to a single owner command. */
+let scoutInput = 0
+
+/** Connect key, button and gamepad activations to a single owner command. */
 export function mountScoutHud({ port }: Scout) {
-  let input = ''
+  let input: string | undefined
   let accepted = false
   const flow = ui.linkFlow(controls, {
-    commands: { potion: () => port.invoke(input, 'potion', 1) },
+    commands: {
+      potion: () => {
+        const id = input ?? 'in-scout' + ++scoutInput
+        input = undefined
+        return port.invoke(id, 'potion', 1)
+      },
+    },
   })
   const screen = new ui.Screen({
     command(name) {
@@ -231,7 +247,7 @@ export function mountScoutHud({ port }: Scout) {
       accepted = result.ok && result.value.commands[0].accepted
     },
   })
-  const close = port.subscribe(({ values, condition }) => {
+  const stop = port.subscribe(({ values, condition }) => {
     const ratio = values.hp / values.maxHp
     if (!Number.isFinite(ratio)) return screen.clear()
     screen.commit([
@@ -260,7 +276,12 @@ export function mountScoutHud({ port }: Scout) {
       screen.pad({ accept: true })
       screen.pad({})
     }
+    input = undefined
     return accepted
+  }
+  function close() {
+    stop()
+    screen.clear()
   }
   return { screen, drink, close }
 }

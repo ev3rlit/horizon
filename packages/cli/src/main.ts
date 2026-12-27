@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { playerRegistry } from './interface.js'
 import { runCli } from './cli.js'
 import { createInterfaceRegistry, type InterfaceExchange } from './interface.js'
 
@@ -59,8 +60,19 @@ try {
   const player = typeof process.send === 'function'
   const withWorkspace = argv.includes('--workspace')
   const local = player ? undefined : await import('./node.js')
-  const registry = player ? createInterfaceRegistry(exchange) : await projectRegistry(withWorkspace)
-  if (!player && argv.some((token) => token === 'live-world' || token === 'live-worlds'))
+  // An explicit bound channel has a different request schema. It never falls back
+  // to a workspace, an unbound resource or another owner's IPC protocol.
+  const bound = process.env.EVERLIGHT_INTERFACE_CHANNEL === '1'
+  const registry = bound
+    ? playerRegistry(
+        ...(player && process.connected
+          ? (await import('./live-interface.js')).interfaceResources()
+          : []),
+      )
+    : player
+      ? createInterfaceRegistry(exchange)
+      : await projectRegistry(withWorkspace)
+  if (!bound && !player && argv.some((token) => token === 'live-world' || token === 'live-worlds'))
     registry.register((await import('./live-world.js')).liveWorldResource())
   const result = await runCli(
     argv,
@@ -94,6 +106,7 @@ try {
   if (result.stderr) process.stderr.write(result.stderr)
   process.exitCode = result.code
 } finally {
+  if (process.connected && process.env.EVERLIGHT_INTERFACE_CHANNEL === '1') process.disconnect?.()
   process.off('SIGINT', cancel)
   process.off('SIGTERM', cancel)
 }

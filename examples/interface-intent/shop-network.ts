@@ -81,7 +81,7 @@ export function value<T>(outcome: Result<T>): T {
 }
 
 /** Interpret a server result without treating an output failure as an uncommitted write. */
-export function outcome(receipt?: Receipt) {
+export function outcome(receipt?: Receipt): 'unknown' | 'applied' | 'rejected' {
   if (!receipt) return 'unknown'
   const { result } = receipt
   if (result.ok || result.error.context.committed === true) return 'applied'

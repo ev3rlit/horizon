@@ -16,6 +16,8 @@ if (flags.some((flag) => flag !== '--read-only' && flag !== '--interface')) {
 }
 const readOnly = flags.includes('--read-only')
 const player = flags.includes('--interface')
+// A restricted player always has priority over a locally attached authoring channel.
+const attached = !player && process.connected && process.env.EVERLIGHT_INTERFACE_CHANNEL === '1'
 const tools = new Map()
 let session
 function register(name, description, validator, read, invoke) {
@@ -235,6 +237,19 @@ if (player) {
   )
 }
 
+if (attached) {
+  const { interfaceOperations, exchangeInterface } = await import('./runtime-interface.mjs')
+  for (const { kind, verb, op, summary, shape } of interfaceOperations) {
+    const name = verb + '_' + kind.replaceAll('-', '_')
+    const schema = z.strictObject(shape)
+    register(name, summary, schema, verb === 'get', (args) => {
+      const parsed = schema.safeParse(args)
+      if (!parsed.success) return { ok: false, error: { code: 'schema.invalid' } }
+      return exchangeInterface(op, parsed.data, readOnly)
+    })
+  }
+}
+
 let phase = 'new'
 const messages = declarationReader((value) => value)
 async function reply(line) {
@@ -287,4 +302,5 @@ try {
   }
 } finally {
   if (session) runtime.close(session)
+  if (attached && process.connected) process.disconnect()
 }
