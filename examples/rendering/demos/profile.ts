@@ -2,6 +2,18 @@ import type { DisplayCost } from '@everlight/rendering/device'
 import type { ViewReport, GeometryStats } from '@everlight/rendering/host'
 
 type Costs = Record<string, number>
+/** Captured by an embedded producer at the point where its view accepted the camera. */
+type Source = Readonly<{
+  time: number
+  delta: number
+  cut: boolean
+  camera: unknown
+  input: unknown
+  canvas: readonly number[]
+  render: readonly number[]
+  output: readonly number[]
+  submission?: number
+}>
 type Report = Pick<ViewReport, 'frame' | 'metrics' | 'passes' | 'renderSize' | 'timing'>
 export type Observation = {
   now: number
@@ -10,6 +22,7 @@ export type Observation = {
   report: Report
   cost?: DisplayCost
   geometry?: GeometryStats
+  source?: Source
 }
 export type Sample = {
   frame: number
@@ -27,6 +40,7 @@ export type Sample = {
   submission?: number
   cost?: DisplayCost
   geometry?: GeometryStats
+  source?: Source
 }
 
 const valid = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0
@@ -46,7 +60,7 @@ export function timeline() {
     generation = undefined
     size = [0, 0]
   }
-  function record({ now, cpu, wait, report, geometry, cost }: Observation) {
+  function record({ now, cpu, wait, report, geometry, cost, source }: Observation) {
     const { timing, frame, metrics, renderSize, passes } = report
     if (!valid(now) || !valid(cpu) || !valid(wait) || frame < 0) return reset()
     if (
@@ -70,6 +84,7 @@ export function timeline() {
     open = {
       frame,
       ...(geometry ? { geometry } : {}),
+      ...(source && { source }),
       ...(cost && { cost }),
       ms: 0,
       cpu,

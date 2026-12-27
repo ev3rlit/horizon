@@ -158,8 +158,8 @@ fn kernel(id:vec3u)->Out {
   let person=textureLoad(figure,vec2i(id.xy),0);
   let limit=opaque_limit(person.w,6600.0);
   var t=traceBasin(ro,rd,limit);
-  var c=textureSampleLevel(clouds,smoothLand,uv,0.0).rgb;
-  let ruin=gate(ro,rd,min(t,limit+0.001),opening());
+  var c=vec3f(0.0);
+  let ruin=gate(ro,rd,min(t,limit+0.001));
   if(ruin.w>0.0){ t=ruin.w; }
   let riding=bikeSeat()>0.0;
   let showBike=riding || distance(ro,bikeOrigin())<175.0;
@@ -172,7 +172,7 @@ fn kernel(id:vec3u)->Out {
     t=walker.w;
     c=walker.rgb;
   }else if(ruin.w>0.0){
-    c=airLight(ruin.rgb,rd,ro+rd*t,t);
+    c=airLight(gateSurface(ruin.xyz,gateAxes(rd),t,opening()),rd,ro+rd*t,t);
   }else if(t<6500.0){
     let p=ro+t*rd;
     let base=land(p.xz);
@@ -186,6 +186,8 @@ fn kernel(id:vec3u)->Out {
       if(t<27.0 && u.motion.w>0.0){c=traces(c,p,base.x<=.0001);}
     }
     c=airLight(c,rd,p,t);
+  }else{
+    c=textureSampleLevel(clouds,smoothLand,uv,0.0).rgb;
   }
   if (riding && view.time>=45.0 && bikePower()>.04) {c+=bikePower()*jetLight(ro,rd,t);}
   let halo=pow(max(0.0,dot(rd,sunDir())),36.0);
