@@ -1,3 +1,4 @@
+import { mask, lamps } from './face'
 import { corners, liner } from './tail'
 import { pair, single, section } from './assembly'
 import { front, nose, type Layout } from './parameters'
@@ -226,30 +227,4 @@ export const bonnet = section('bonnet', '보닛과 파워 돔', skinKeys, single
     4,
   )
 })
-export const fascia = section('nose', '전면 마스크와 범퍼', ['half', 'hood', 'sill'], single, (g, d) => {
-  const width = d.half - 65,
-    top = d.hood - 80
-  g.pad('body', [0, (d.sill + top) / 2, nose + 119], [2 * width, top - d.sill, 233], 75, 44)
-  g.pad('dark', [0, d.sill + 54, nose + 66], [2 * width + 58, 208, 272], 55, 33)
-  g.panel(
-    'grille',
-    [0, top - 202, nose - 7],
-    [
-      [-478, -204],
-      [478, -204],
-      [538, 92],
-      [450, 200],
-      [-450, 200],
-      [-538, 92],
-    ],
-    61,
-    44,
-    11,
-  )
-  for (let i = 0; i < 7; i++) g.pad('ink', [0, top - 48 - i * 50, nose - 41], [890, 23, 32], 9, 5)
-  for (const s of [-1, 1]) {
-    g.pad('ink', [s * (width - 186), top - 94, nose + 6], [385, 171, 100], 30, 16)
-    g.pad('flute', [s * (width - 186), top - 52, nose - 44], [343, 24, 21], 9, 6)
-  }
-})
-export const panels = [cabFlanks, quarter, bonnet, fascia, corners, liner]
+export const panels = [cabFlanks, quarter, bonnet, mask, lamps, corners, liner]
