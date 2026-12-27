@@ -7,70 +7,68 @@ import { shopInterface } from './shop.js'
 import { cash, items, stock, value } from './shop-network.js'
 
 type Shop = Awaited<ReturnType<typeof openDelegatedShop>>
+type Stage = Parameters<Shop['watch']>[0]['stage']
 type Viewer = 'Ada' | 'Bo' | 'helper'
 const price = ref('Counter', 'unitPrice')
 const stale = () => err(issue('interface.stale', { kind: 'rejection' }))
 
 /** Read the order and the world in one owner turn. Only the owner of the intent gets
  * a comparison. A prediction never issues a command or acknowledges the receipt. */
-async function project(shop: Shop, viewer: Viewer, key: string) {
-  return value(
-    await shop.owner.transact(shop.generation, (host, room) => {
-      const order = host.order(viewer, key)
-      const intent = host.intent(viewer)
-      const target = intent && Number(intent.arguments.quantity)
-      const observation = {
-        commit: room.revision,
-        timeUs: room.tick,
-        revision: intent?.revision ?? 0,
-        values: { stock: room.read(stock), cash: room.read(cash), items: room.read(items) },
+function project([host, room]: Parameters<Stage>, viewer: Viewer, key: string) {
+  if (viewer === 'helper' && host.read().revoked) throw Error('interface.denied')
+  const order = host.order(viewer, key)
+  const intent = host.intent(viewer)
+  const target = intent && Number(intent.arguments.quantity)
+  const observation = {
+    commit: room.revision,
+    timeUs: room.tick,
+    revision: intent?.revision ?? 0,
+    values: { stock: room.read(stock), cash: room.read(cash), items: room.read(items) },
+  }
+  if (!order?.reserved || !intent || target === undefined) return { observation, order, target }
+  const ledger = host.read()
+  const original = ledger.orders.find((entry) => entry.id === key)!
+  const have = observation.values.items
+  const { stop, candidates, unchecked, selected } = comparePlans(
+    {
+      strategy: { kind: 'best', prefer: 'min' },
+      limit: 2,
+      limits: {
+        coin: original.review.selected.limits.coin - ledger.spent.coin - ledger.reserved.coin,
+      },
+      orders: ledger.orders.map(({ status }) => ({ status })),
+    },
+    [
+      { id: 'keep', quantity: 0 },
+      { id: 'buy', quantity: Math.max(1, target - have) },
+    ],
+    ({ quantity }) => {
+      const coin = quantity * room.read(price)
+      return {
+        satisfied: have + quantity >= target,
+        score: coin,
+        cost: { coin },
+        available:
+          quantity <= shopInterface.actions.buy.max &&
+          quantity <= observation.values.stock &&
+          coin <= observation.values.cash,
       }
-      if (!order?.reserved || !intent || target === undefined) return { observation, order, target }
-      const ledger = host.read()
-      const original = ledger.orders.find((entry) => entry.id === key)!
-      const have = observation.values.items
-      const { stop, candidates, unchecked, selected } = comparePlans(
-        {
-          strategy: { kind: 'best', prefer: 'min' },
-          limit: 2,
-          limits: {
-            coin: original.review.selected.limits.coin - ledger.spent.coin - ledger.reserved.coin,
-          },
-          orders: ledger.orders.map(({ status }) => ({ status })),
-        },
-        [
-          { id: 'keep', quantity: 0 },
-          { id: 'buy', quantity: Math.max(1, target - have) },
-        ],
-        ({ quantity }) => {
-          const coin = quantity * room.read(price)
-          return {
-            satisfied: have + quantity >= target,
-            score: coin,
-            cost: { coin },
-            available:
-              quantity <= shopInterface.actions.buy.max &&
-              quantity <= observation.values.stock &&
-              coin <= observation.values.cash,
-          }
-        },
-      )
-      const detail = {
-        action: 'buy',
-        requests: ledger.requests,
-        intentRevision: order.intentRevision,
-        currentRevision: intent.revision,
-        cost: { unit: 'coin', spent: order.spent?.coin ?? null, reserved: order.reserved.coin },
-        comparison: {
-          stop,
-          checked: candidates.map(({ id }) => id),
-          unchecked,
-          ...(selected && { selected }),
-        },
-      }
-      return { observation, order, target, detail }
-    }),
+    },
   )
+  const detail = {
+    action: 'buy',
+    requests: ledger.requests,
+    intentRevision: order.intentRevision,
+    currentRevision: intent.revision,
+    cost: { unit: 'coin', spent: order.spent?.coin ?? null, reserved: order.reserved.coin },
+    comparison: {
+      stop,
+      checked: candidates.map(({ id }) => id),
+      unchecked,
+      ...(selected && { selected }),
+    },
+  }
+  return { observation, order, target, detail }
 }
 
 /** Keep attach on the trusted side. Both clients follow the same durable order. Only
@@ -90,7 +88,29 @@ export function openShopComparison(shop: Shop, key = 'R1') {
     clear()
     const scope = epoch
     const active = () => scope === epoch
-    let sample = await project(shop, viewer, key)
+    let sample: ReturnType<typeof project>
+    let reset: (() => void) | undefined
+    // Subscribe before enqueuing the first read. An intervening edit, handover
+    // or revocation must also reach the HUD when no CLI request follows it.
+    const stop = shop.watch({
+      clear,
+      stage(...args) {
+        const next = project(args, viewer, key)
+        return () => {
+          if (sample?.order && !next.order) return clear()
+          if (JSON.stringify(sample) === JSON.stringify(next)) return
+          sample = next
+          reset?.()
+        }
+      },
+    })
+    detach = stop
+    try {
+      value(await shop.owner.transact(shop.generation, () => undefined))
+    } catch (error) {
+      if (active()) clear()
+      throw error
+    }
     if (!active()) throw Error('interface.stale')
     let confirm = false
     const source: InterfaceSource = {
@@ -143,31 +163,24 @@ export function openShopComparison(shop: Shop, key = 'R1') {
             : {}),
       },
     })
-    const hud = openHud(host.attach(viewer, true).connection)
+    const display = host.attach(viewer, true)
+    const hud = openHud(display.connection)
+    reset = () => display.authenticate(viewer)
     const cli = host.attach(viewer).connection
     detach = () => {
+      stop()
       host.close()
       hud.close()
     }
 
-    async function refresh() {
-      const next = await project(shop, viewer, key)
-      if (!active()) return false
-      if (sample.order && !next.order) {
-        clear()
-        return false
-      }
-      sample = next
-      return true
-    }
     async function exchange(request: unknown) {
       try {
-        if (!active() || !(await refresh())) return stale()
+        if (!active() || !(await shop.owner.read()).ok || !active()) return stale()
         confirm = false
         const response = cli.call(request)
         if (!response.ok || !confirm) return response
         await shop.resolve(key)
-        if (!active() || !(await refresh())) return stale()
+        if (!active()) return stale()
         return cli.call({ op: 'read', id, ref: key })
       } catch {
         if (active()) clear()

@@ -4,6 +4,7 @@ import type { SaveStore } from '../../packages/engine/src/persistence/index.js'
 import {
   openDelegationRoom,
   type DelegationHost,
+  type DelegationRoom,
   type DelegationReview,
   type DelegationOutcome,
 } from 'everlight-engine/interface'
@@ -11,6 +12,91 @@ import { shopGrant } from './shop-grant.js'
 import { cash, items, outcome, shopPlan, stock, value } from './shop-network.js'
 
 const price = ref('Counter', 'unitPrice')
+// This example owns one market slot per store. Another local handle taking
+// ownership can retire its predecessor's displays immediately. Independent
+// stores/processes discover takeover at the next checked read or write.
+const markets = new WeakMap<SaveStore, { generation: number; retire(): void }>()
+
+type Projection = {
+  stage(
+    host: Pick<DelegationHost, 'read' | 'order' | 'intent'>,
+    room: Pick<Room, 'read' | 'revision' | 'tick'>,
+  ): () => void
+  clear(): void
+}
+
+function observeMarket(store: SaveStore, room: DelegationRoom) {
+  const { generation } = room
+  const views = new Set<Projection>()
+  let retired = false
+  function discard(view: Projection) {
+    if (!views.delete(view)) return
+    try {
+      view.clear()
+    } catch {
+      // A broken view cannot block revocation on another one.
+    }
+  }
+  function retire() {
+    retired = true
+    if (markets.get(store)?.retire === retire) markets.delete(store)
+    for (const view of [...views]) discard(view)
+  }
+  const prior = markets.get(store)
+  if (prior && prior.generation >= generation) retire()
+  else {
+    markets.set(store, { generation, retire })
+    prior?.retire()
+  }
+  function watch(view: Projection) {
+    if (retired) throw Error('interface.stale')
+    views.add(view)
+    return () => views.delete(view)
+  }
+  const owner: DelegationRoom = {
+    generation,
+    async read() {
+      const result = await room.read()
+      if (!result.ok) retire()
+      return result
+    },
+    async transact<T>(basis: number, operation: (host: DelegationHost, room: Room) => T | Promise<T>) {
+      const updates = new Map<Projection, () => void>()
+      const result = await room.transact(basis, async (host, candidate) => {
+        const output = await operation(host, candidate)
+        // Capture data in the same owner turn. Never publish a speculative
+        // change or let a failed projection turn a real purchase into a retry.
+        for (const view of [...views]) {
+          if (!views.has(view)) continue
+          try {
+            updates.set(view, view.stage(host, candidate))
+          } catch {
+            updates.set(view, () => discard(view))
+          }
+        }
+        return output
+      })
+      if (!result.ok && basis === generation) retire()
+      if (result.ok) {
+        for (const [view, publish] of updates) {
+          if (!views.has(view)) continue
+          try {
+            publish()
+          } catch {
+            discard(view)
+          }
+        }
+      }
+      return result
+    },
+    close() {
+      retire()
+      return room.close()
+    },
+  }
+  return { owner: Object.freeze(owner), watch }
+}
+
 const balances = (room: Pick<Room, 'read'>) => ({
   cash: room.read(cash),
   stock: room.read(stock),
@@ -34,7 +120,7 @@ export async function openDelegatedShop(
     lineage?: string
   } = {},
 ) {
-  const owner = value(
+  const opened = value(
     await openDelegationRoom(
       {
         store,
@@ -75,6 +161,7 @@ export async function openDelegatedShop(
       options.resume,
     ),
   )
+  const { owner, watch } = observeMarket(store, opened)
   const { generation, close } = owner
   async function run<T>(operation: (host: DelegationHost, room: Room) => T | Promise<T>) {
     return value(await owner.transact(generation, operation))
@@ -162,6 +249,7 @@ export async function openDelegatedShop(
   }
   return {
     owner,
+    watch,
     read,
     approve,
     submit,
