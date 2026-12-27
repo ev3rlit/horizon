@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <title>잠시, 이곳에 · Passage</title>
+  </head>
+  <body>
+    <main>
+      <canvas aria-label="검은 모래 평원을 바라보는 여행자"></canvas>
+      <section id="message">
+        <p id="status" role="status">지형을 준비하고 있습니다</p>
+        <div id="retry" hidden>
+          <a href="">다시 시도</a>
+          <a id="alternative"></a>
+        </div>
+      </section>
+      <div id="welcome" hidden>
+        <button id="go" aria-keyshortcuts="Space">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 4 20 12 6 20Z" fill="currentColor" />
+          </svg>
+          소리와 함께 시작
+        </button>
+        <button id="walk" aria-keyshortcuts="Enter">바로 걷기 <span>↵</span></button>
+      </div>
+      <div id="hint" hidden role="status">
+        <span class="keys"
+          >W A S D　이동　 ·　 Shift　달리기　 ·　 드래그　둘러보기　 ·　 P　일시정지</span
+        >
+        <span class="touch">왼쪽에서 밀어 걷기　 ·　 오른쪽에서 밀어 둘러보기</span>
+      </div>
+      <aside id="rideBar" hidden aria-label="바이크">
+        <div id="dial" hidden>
+          <span id="speed"></span><small>km/h</small>
+          <div id="meter"></div>
+        </div>
+        <div id="vehicleButtons">
+          <button id="brake" hidden aria-label="브레이크">제동</button>
+          <button id="camera" hidden title="시점 전환 (V)" aria-label="시점 전환">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h4l2-3h6l2 3h4v13H3z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </button>
+          <button id="action" aria-keyshortcuts="E"><kbd>E</kbd><span></span></button>
+        </div>
+      </aside>
+      <div id="stick" hidden><i></i></div>
+      <button id="rest" hidden aria-label="쉬기" aria-keyshortcuts="P">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19M16 5V19" stroke-width="3" /></svg>
+      </button>
+      <section id="camp" hidden aria-label="일시정지">
+        <p>잠시, 이곳에</p>
+        <button id="resume">계속 걷기</button>
+        <button id="home">능선으로 돌아가기</button>
+        <button id="replay">인트로 다시 보기</button>
+        <button id="volume">소리 끄기</button>
+        <button id="expand">전체 화면</button>
+      </section>
+      <nav aria-label="감상 조작" hidden>
+        <button id="toggle" title="재생 (Space)" aria-label="재생" aria-keyshortcuts="Space">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="play" d="M6 4 20 12 6 20Z" fill="currentColor" />
+            <path class="pause" d="M8 5V19M16 5V19" stroke-width="3" />
+          </svg>
+        </button>
+        <button id="restart" title="처음으로 (R)" aria-label="처음으로" aria-keyshortcuts="R">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4V10H10 M4 10A8 8 0 1 1 5 17" /></svg>
+        </button>
+        <output aria-live="off">0:00 / 2:00</output>
+        <input type="range" min="0" max="120" value="0" step="0.01" aria-label="재생 위치" />
+        <span id="backend"></span>
+        <button id="skip" aria-keyshortcuts="Enter" title="바로 걷기 (Enter)">바로 걷기</button>
+        <button id="sound" title="음소거 (M)" aria-label="음소거" aria-keyshortcuts="M">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9H7L12 5V19L7 15H3Z" />
+            <path class="audible" d="M16 9Q19 12 16 15M19 6Q25 12 19 18" />
+            <path class="muted" d="M16 10L21 15M16 15L21 10" />
+          </svg>
+        </button>
+        <button id="full" title="전체 화면 (F)" aria-label="전체 화면" aria-keyshortcuts="F">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="enter" d="M4 10V5H10M14 5H20V10M20 14V19H14M10 19H4V14" />
+            <path class="leave" d="M9 4V9H3M15 4V9H21M21 15H15V20M3 15H9V20" />
+          </svg>
+        </button>
+      </nav>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
