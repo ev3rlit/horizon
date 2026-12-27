@@ -646,3 +646,43 @@ test('resizing a reused source container does not leave removed instances behind
   rows.pop()
   assert.equal(publish(rows).length, 0)
 })
+
+test('publication identity survives key reordering and later mutation of caller-owned stamps', () => {
+  const original = {
+    scope: { id: 'scene', generation: 2 },
+    clock: 'scene',
+    source: ['s'],
+    revision: 1,
+    at: 10,
+  }
+  const stamp = {
+    world: empty.id,
+    base: empty.revision,
+    lineage: 'restore',
+    snapshot: 'a',
+    publication: original,
+  }
+  const a = prepareDelta(empty, { kind: 'snapshot', world: empty, version: stamp })
+  original.at = 123
+  const copy = {
+    ...stamp,
+    publication: {
+      at: 10,
+      revision: 1,
+      clock: 'scene',
+      source: ['s'],
+      scope: { generation: 2, id: 'scene' },
+    },
+  }
+  const delta = { kind: 'delta', version: { ...copy, snapshot: 'b' }, parent: copy, rows: [] } as const
+  assert.throws(() => prepareDelta(a, { ...delta, parent: stamp }), /parent/)
+  assert.throws(
+    () =>
+      prepareDelta(a, {
+        ...delta,
+        version: { ...delta.version, publication: { ...original, revision: NaN } },
+      }),
+    /publication/,
+  )
+  assert.equal(prepareDelta(a, delta).revision, empty.revision)
+})

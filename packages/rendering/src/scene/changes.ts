@@ -1,6 +1,7 @@
 import type { Instance, RenderWorld } from './types'
 import type { Stamp } from '../engine'
 import { fault } from '../ir/fault'
+import { canonical, freeze } from '../ir/data'
 
 type Rows = readonly Instance[]
 type Layout = { used: Set<string>; indices: Map<string, number> }
@@ -154,14 +155,32 @@ export type SceneUpdate =
       fallback?: Readonly<{ version: SceneVersion; world: RenderWorld }>
     }>
 const versions = new WeakMap<RenderWorld, SceneVersion>()
-const key = (v: SceneVersion) => JSON.stringify([v.world, v.lineage, v.base, v.publication, v.snapshot])
+export const sceneVersion = (world: RenderWorld) => versions.get(world)
+const key = (v: SceneVersion) => canonical([v.world, v.lineage, v.base, v.publication, v.snapshot])
 const reject = (s: string): never => {
   throw fault('sceneBase', ['sceneUpdate'], s)
 }
 /** Builds a candidate. The normal view validation/installation is still the only commit point. */
 export function prepareDelta(previous: RenderWorld, change: SceneUpdate): RenderWorld {
-  const target = change.version
-  if (!target.world || !target.lineage || !target.snapshot || !Number.isSafeInteger(target.base))
+  const target = freeze(structuredClone(change.version))
+  const published = target.publication
+  if (
+    published &&
+    (!published.scope?.id ||
+      !published.clock ||
+      !Array.isArray(published.source) ||
+      [published.scope.generation, published.at, published.revision].some(
+        (n) => !Number.isSafeInteger(n) || n < 0,
+      ))
+  )
+    return reject('Invalid publication identity.')
+  if (
+    !target.world ||
+    !target.lineage ||
+    !target.snapshot ||
+    !Number.isSafeInteger(target.base) ||
+    target.base < 0
+  )
     return reject('Expected a world, lineage, snapshot and a safe base revision.')
   const parent = versions.get(previous)
   const snapshot = (source: RenderWorld) => {
@@ -182,7 +201,7 @@ export function prepareDelta(previous: RenderWorld, change: SceneUpdate): Render
       return snapshot(change.fallback.world)
     return reject('The installed scene is not the parent of this delta.')
   }
-  if (key(parent) === key(target))
+  if (parent.snapshot === target.snapshot)
     throw fault('sceneConflict', ['sceneUpdate'], 'A new scene needs a new immutable snapshot.')
   const draft = { ...previous, revision: target.base }
   const seen = new Map<string, string>()
