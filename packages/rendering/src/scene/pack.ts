@@ -99,6 +99,28 @@ type TextureArray = {
   generation: number | null
 }
 
+// World entries are immutable. A speculative input check builds a temporary
+// pack; it can reuse geometry bounds, never another pack's slots or GPU state.
+const bounds = new WeakMap<Mesh, Pick<Entry, 'center' | 'extent' | 'radius'>>()
+function boundsOf(mesh: Mesh) {
+  const known = bounds.get(mesh)
+  if (known) return known
+  const low = [Infinity, Infinity, Infinity]
+  const high = [-Infinity, -Infinity, -Infinity]
+  const p = mesh.positions
+  for (let i = 0; i < p.length; i++) {
+    low[i % 3] = Math.min(low[i % 3], p[i])
+    high[i % 3] = Math.max(high[i % 3], p[i])
+  }
+  const center = low.map((v, i) => (v + high[i]) / 2) as unknown as Vec3
+  let radius = 0
+  for (let i = 0; i < p.length; i += 3)
+    radius = Math.max(radius, Math.hypot(p[i] - center[0], p[i + 1] - center[1], p[i + 2] - center[2]))
+  const box = { center, extent: low.map((v, i) => (high[i] - v) / 2) as unknown as Vec3, radius }
+  bounds.set(mesh, box)
+  return box
+}
+
 /** Creates the CPU side of the GPU scene for one world. It keeps slots stable, so that an
  * instance keeps its number for as long as it exists. */
 export function createScenePack(): ScenePack {
@@ -173,23 +195,10 @@ export function createScenePack(): ScenePack {
 
   const addMesh = (mesh: Mesh, urgent: boolean): Entry => {
     const lists = [{ indices: mesh.indices, error: 0 }, ...(mesh.levels ?? [])]
-    const low = [Infinity, Infinity, Infinity]
-    const high = [-Infinity, -Infinity, -Infinity]
-    const p = mesh.positions
-    for (let i = 0; i < p.length; i++) {
-      low[i % 3] = Math.min(low[i % 3], p[i])
-      high[i % 3] = Math.max(high[i % 3], p[i])
-    }
-    const center = low.map((v, i) => (v + high[i]) / 2) as unknown as Vec3
-    let radius = 0
-    for (let i = 0; i < p.length; i += 3)
-      radius = Math.max(radius, Math.hypot(p[i] - center[0], p[i + 1] - center[1], p[i + 2] - center[2]))
-    const vertexCount = p.length / 3
+    const vertexCount = mesh.positions.length / 3
     const entry: Entry = {
       mesh,
-      center,
-      extent: low.map((v, i) => (high[i] - v) / 2) as unknown as Vec3,
-      radius,
+      ...boundsOf(mesh),
       vertexBase: vertices.allocate(vertexCount),
       vertexCount,
       lists,
