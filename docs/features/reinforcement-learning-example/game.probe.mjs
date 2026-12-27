@@ -208,4 +208,29 @@ for (const [label, point] of Object.entries({
     take(await registry.closeSession(session))
     assert.equal(closed, 1)
   }
+
+  // Optional control: replay just the two recorded points through the unmodified gRPC transport.
+  if (label === 'valid' && process.argv[2] === '--wire') {
+    const { listenTraining } = await import('../../packages/hosting-grpc/server.mjs')
+    const { execFile } = await import('node:child_process')
+    const { promisify } = await import('node:util')
+    const server = await listenTraining(registry)
+    try {
+      const { stdout } = await promisify(execFile)(
+        process.argv[3],
+        [
+          '-B',
+          '../../docs/features/reinforcement-learning-example/python.probe.py',
+          '--recorded',
+          server.address,
+        ],
+        { timeout: 60000 },
+      )
+      console.log(stdout.trim())
+      assert.equal(calls, 2)
+      assert.equal(closed, 2)
+    } finally {
+      await server.close()
+    }
+  }
 }
