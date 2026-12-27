@@ -152,7 +152,8 @@ function dial(car: Car, name: string, x: number, r: number, maximum: number, rea
     'dialLens' + r,
   )
   const angle = (t: number) => pi * (t * 1.5 - 0.75)
-  const radial = (a: number, d: number, z: number): V => [sin(a) * d, cos(a) * d, z]
+  // The driver looks along +Z. Increasing screen X points towards local -X.
+  const radial = (a: number, d: number, z: number): V => [-sin(a) * d, cos(a) * d, z]
   const major = r > 50 ? 10 : 5
   marks(g, 'Marks', 'ivory', (line) => {
     for (let i = 0; i <= major * 5; i++) {
@@ -172,7 +173,7 @@ function dial(car: Car, name: string, x: number, r: number, maximum: number, rea
       ]
       Array.from(label).forEach((digit, j) => {
         const at = (u: number, v: number): V => [
-          cx + (j - (label.length - 1) / 2) * 6.2 + (u - 0.5) * 4,
+          cx - (j - (label.length - 1) / 2) * 6.2 - (u - 0.5) * 4,
           cy + (v - 1) * 4,
           8,
         ]

@@ -21,12 +21,23 @@ test('Cabin parts preserve the datum, trim and shared placement identities', () 
   assert.equal(cabin.instances.filter((i) => i.id.match(/^Pedal\dPad$/)).length, 3)
   assert.equal(cabin.instances.filter((i) => i.id.match(/^Dial.*Lens$/)).length, 4)
 })
+test('At twelve o’clock the driver reads 100 with the narrow digit on the left', () => {
+  const { positions, indices } = cabin.instances.find((i) => i.id === 'DialSpeedMarks')!.mesh
+  function stroke(screenX: number) {
+    const ray = new Ray(new Vector3(-screenX / 1000, 0.047, 0), new Vector3(0, 0, 1))
+    const point = (j: number) => new Vector3().fromArray(positions, 3 * indices[j])
+    for (let i = 0; i < indices.length; i += 3)
+      if (ray.intersectTriangle(point(i), point(i + 1), point(i + 2), false, new Vector3())) return true
+    return false
+  }
+  assert.deepEqual([-8.2, -4.2, -2, 2, 4.2, 8.2].map(stroke), [false, true, true, true, true, true])
+})
 test('A ray from Ddial reaches the gauge lens, hand and face before the dashboard', () => {
   const origin = new Vector3(-0.384, 1.02, 0.093)
   const center = new Vector3(-0.281, 0.864, 0.502)
   const a = Math.PI * ((87 / 200) * 1.5 - 0.75)
   const hand = center.add(
-    new Vector3(0.03 * Math.sin(a), 0.03 * Math.cos(a), 0.004).applyAxisAngle(
+    new Vector3(-0.03 * Math.sin(a), 0.03 * Math.cos(a), 0.004).applyAxisAngle(
       new Vector3(1, 0, 0),
       0.19,
     ),
