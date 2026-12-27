@@ -4,20 +4,20 @@ import { Vector3 } from 'three'
 import { Car, base } from './parts'
 import { fenders } from './fender'
 import { flank } from './flank'
-import { endRail } from './nose'
+import { endRail, nose } from './nose'
 
-function edge(car: Car, id: string, u: number) {
+function edge(car: Car, id: string, u: number, axis = 0) {
   const part = car.parts.find((p) => p.id === id)!
   const { positions, normals, uvs } = part.mesh
   const points = new Map<number, { p: Vector3; n: Vector3 }>()
   for (let i = 0; i < positions.length / 3; i++) {
-    if (uvs![2 * i] !== u) continue
+    if (uvs![2 * i + axis] !== u) continue
     const p = new Vector3()
       .fromArray(positions, i * 3)
       .applyMatrix4(part.local)
       .multiplyScalar(1000)
     const n = new Vector3().fromArray(normals!, i * 3).transformDirection(part.local)
-    points.set(uvs![2 * i + 1], { p, n })
+    points.set(uvs![2 * i + 1 - axis], { p, n })
   }
   return points
 }
@@ -81,5 +81,47 @@ test('All corner triangles have area and share their interior edges in opposing 
       }
     }
     assert.equal(edges.size, 2 * 28 + (id.endsWith('Sill') ? 48 : 16 + 72), id)
+  }
+})
+
+test('The four corner skins retain position and tangent at the 73 matching end panel stations', () => {
+  const car = new Car(base)
+  flank(car)
+  nose(car)
+  const samples = (id: string, u: number, axis = 0) => Array.from(edge(car, id, u, axis).values())
+  for (const side of [-1, 1]) {
+    const lamp = samples('FrontFairing' + side, 1, 1)
+    if (side < 0) lamp.reverse()
+    const body = side > 0 ? 'Right' : 'Left'
+    const pairs = [
+      {
+        id: body + 'Nose',
+        adjacent: [
+          ...lamp.slice(0, 49),
+          ...samples('BonnetWrap' + side, side > 0 ? 1 : 0)
+            .reverse()
+            .slice(1),
+        ],
+      },
+      {
+        id: body + 'Tail',
+        adjacent: [
+          ...samples('RearBoot', side > 0 ? 1 : 0),
+          ...samples('RearDeckReturn', side > 0 ? 0 : 1)
+            .reverse()
+            .slice(1),
+        ],
+      },
+    ]
+    for (const { id, adjacent } of pairs) {
+      const skin = samples(id, 1)
+      assert.equal(skin.length, 73)
+      assert.equal(adjacent.length, 73)
+      for (const [i, { p, n }] of skin.entries()) {
+        const degrees = (n.angleTo(adjacent[i].n) * 180) / Math.PI
+        assert.ok(p.distanceTo(adjacent[i].p) < 0.001, id + ' station ' + i)
+        assert.ok(degrees <= 0.25, id + ' station ' + i + ' normal mismatch ' + degrees)
+      }
+    }
   }
 })
