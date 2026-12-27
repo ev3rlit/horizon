@@ -1,5 +1,6 @@
 """Arena v1. One trusted controller owns both seats, policies see one seat each."""
 
+import logging
 import math
 import time
 from collections import Counter
@@ -135,8 +136,19 @@ class Session:
     def __enter__(self):
         return self
 
-    def __exit__(self, *_):
-        self.close()
+    def __exit__(self, _kind, error, _traceback):
+        try:
+            self.close()
+        except Exception as cleanup:
+            if error is None:
+                raise
+            # A lost lease can fail both GetResult and CloseSession. Preserve
+            # the original gRPC status for the caller.
+            note = f"arena cleanup failed: {cleanup}"
+            if hasattr(error, "add_note"):
+                error.add_note(note)
+            else:  # Python 3.10 still supports the standalone gRPC client.
+                logging.getLogger(__name__).warning(note)
 
     def reset(self, seeds):
         rows = [pb.ResetRow(token=self.tokens[k], seed=v) for k, v in seeds.items()]
