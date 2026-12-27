@@ -280,6 +280,7 @@ export function compareReport({ version, plan, environment, rows }) {
     const candidate = entries.filter((r) => r.job.batch === 64)
     const eligible =
       version === 2 &&
+      plan.isolated === true &&
       plan.warmup === 10 &&
       plan.seconds === 60 &&
       baseline.length === 5 &&

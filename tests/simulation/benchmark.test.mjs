@@ -140,6 +140,11 @@ test('the recorded five pairs are reproducible offline and incomplete wire proof
     ['grpc/64/2', true, 5, true],
   )
   assert.deepEqual([result], report.results)
+  for (const isolated of [false, undefined, 'true']) {
+    const [shared] = compareReport({ ...report, plan: { ...report.plan, isolated } })
+    assert.equal(shared.eligible, false)
+    assert.equal(shared.adopt, false)
+  }
   const row = report.rows[1]
   // Never trust the cached adoption flag. Even the fastest row needs a
   // complete replay, an isolated measurement window and a released pool.
