@@ -304,3 +304,7 @@ WebGL 2 직렬 계측 경로에서 두 설정 모두 첫 후보 `prefix`로 종�
 | [TAA](measurements/recovery/webgl2-720-taa-coveredSky.json.gz) | 48.410 → 37.573 | 22.39% | [480개](measurements/recovery/webgl2-720-taa-coveredSky.controls.json.gz) | 0.857 / 0.883 | 0.854 / 0.871 |
 
 두 설정 모두 `coveredSky`에서 본선 2,400개와 순서 대조 960개가 유효했다. 각 설정에서 깊이 보정만 한 `covered`와 240장 전체, 무보정과 정지 120장의 표시가 일치했다. 앞서 기록한 해제 영역의 국소 악화도 그대로 남는다. 추정 동시 할당 증가는 각각 229,376바이트다.
+
+## 본선 전 작은 화면의 대조
+
+[90p와 180p 원자료](measurements/recovery/preflight.json.gz)에는 WebGL 2에서 시험한 열 조합의 입력 마스크와 판·광선·화면 지문이 있다. 각각 2,400장이다. [검사기](../../../../examples/rendering/graphics/recovery/preflight.mjs)는 720p와 같은 빌드·광원·주기를 사용했고 작은 화면부터 차례로 실행했는지 확인한다. 90p 광선 321,018개와 180p 광선 329,025개에서 깊이 오판이 없었다. 접지 268,779개와 271,112개에서 최대 오차는 각각 0.743 mm와 0.316 mm였다. `node examples/rendering/graphics/recovery/preflight.mjs --local`로 원본 4,800장을 재확인했다. 로컬 프레임 없이도 옵션을 빼고 같은 광선·접지 계산을 할 수 있다.
