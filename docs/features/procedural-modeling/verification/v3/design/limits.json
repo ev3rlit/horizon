@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "series": "rally07",
+  "seed": 42,
+  "backends": [
+    "webgl2",
+    "webgpu"
+  ],
+  "rounds": 3,
+  "maxCandidates": 2,
+  "maxAttempts": 18,
+  "device": {
+    "chip": "Apple M1 Max",
+    "memoryGiB": 32,
+    "os": "macOS 26.2",
+    "node": "24.18.0",
+    "browser": "Chrome 159.0.8154.113",
+    "hz": 60,
+    "scale": 1
+  },
+  "screen": {
+    "still": [3840, 2160],
+    "moving": [1920, 1080]
+  },
+  "guardMs": {
+    "probe": 25000,
+    "open": 55000,
+    "frame": 15000
+  },
+  "samples": {
+    "warmup": 120,
+    "frameMs": 600,
+    "reference": 600,
+    "automatic": 600,
+    "steering": 30,
+    "previewMs": 30,
+    "fullMs": 30
+  },
+  "maxP95Ms": {
+    "frameMs": 20,
+    "previewMs": 100,
+    "fullMs": 1000
+  },
+  "maxVehicleBytes": 536870912,
+  "maxContourPx": {
+    "p95": 2,
+    "max": 5
+  },
+  "maxLodPx": 1,
+  "editMm": 12,
+  "steerRad": 0.48,
+  "poseMeshCount": 0,
+  "poseGeometryBytes": 0
+}
