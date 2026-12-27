@@ -1,0 +1,18 @@
+{
+  "kind": "everlight.motion-assembly",
+  "version": 1,
+  "world": "hall",
+  "instance": "live",
+  "spawn": [-5.8, 2.05, 13.1],
+  "sockets": [{ "id": "copy", "scene": "bench", "position": [0, 0, 8], "yaw": 0 }],
+  "placements": [
+    { "id": "step", "scene": "step", "position": [-8, 0, 7], "yaw": 0.34 },
+    { "id": "reach", "scene": "reach", "position": [-12.4, 0, 0], "yaw": 1.57 },
+    { "id": "twist", "scene": "twist", "position": [-9.5, 0, -8.5], "yaw": 0.55 },
+    { "id": "press", "scene": "press", "position": [9.5, 0, -8.5], "yaw": -0.55 },
+    { "id": "drop", "scene": "drop", "position": [8, 0, 7], "yaw": -0.43 },
+    { "id": "wind", "scene": "wind", "position": [12.4, 0, 0], "yaw": -1.57 },
+    { "id": "body", "scene": "body", "position": [0, 0, -9.8], "yaw": 0 },
+    { "id": "bench", "scene": "bench", "position": [0, 0, 0], "yaw": 0 }
+  ]
+}

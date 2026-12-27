@@ -44,6 +44,8 @@ export class Playback {
   private inputs = 0
   private releases = 0
   time = 0
+  rate = 1
+  pauseAt?: number
   playing = false
   error?: EngineIssue
   last?: string
@@ -149,7 +151,20 @@ export class Playback {
   }
   tick(seconds: number) {
     if (!this.playing) return
-    const result = attempt(() => this.advance(seconds), 'runtime', 'runtime.advance')
+    const result = attempt(
+      () => {
+        const end = this.pauseAt
+        const dt = seconds * this.rate
+        if (end === undefined || this.time + dt < end) this.advance(dt)
+        else {
+          if (end > this.time) this.advance(end - this.time)
+          this.playing = false
+          this.pauseAt = undefined
+        }
+      },
+      'runtime',
+      'runtime.advance',
+    )
     if (!result.ok) {
       this.error = result.error
       this.playing = false
@@ -190,6 +205,7 @@ export class Playback {
     this.error = undefined
     this.last = undefined
     this.time = 0
+    this.pauseAt = undefined
     this.inputs = 0
     this.recent = []
     this.routes.clear()

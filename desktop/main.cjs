@@ -11,7 +11,12 @@ const { mode, location } = entry(args, app.isPackaged)
 const player = mode === 'player'
 const editor = mode === 'editor'
 const bindEditor = editor
-  ? require('./editor-window.cjs').editorWindows({ ipcMain, dialog, trusted })
+  ? require('./editor-window.cjs').editorWindows({
+      ipcMain,
+      dialog,
+      trusted,
+      startup: flag('editor-project') ? path.resolve(flag('editor-project')) : undefined,
+    })
   : undefined
 if (editor && args.includes('--measure')) location.searchParams.set('measure', '1')
 for (const name of ['world', 'frame', 'bookmark', 'virtual'])
@@ -28,10 +33,11 @@ if (args.includes('--micro')) location.searchParams.set('micro', '1')
 if (args.includes('--river-flow')) location.searchParams.set('river-flow', '1')
 if (args.includes('--gate')) location.searchParams.set('gate', '1')
 if (args.includes('--paused')) location.searchParams.set('paused', '1')
-if (player) for (const key of ['ui', 'replay', 'vfx']) {
-  const value = flag(key)
-  if (value) location.searchParams.set(key, value)
-}
+if (player)
+  for (const key of ['ui', 'replay', 'vfx']) {
+    const value = flag(key)
+    if (value) location.searchParams.set(key, value)
+  }
 if (args.includes('--webgl')) location.searchParams.set('gl', '1')
 if (args.includes('--standard-depth')) location.searchParams.set('standardDepth', '1')
 const filters = [{ name: 'Everlight 월드', extensions: ['json'] }]

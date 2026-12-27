@@ -2,6 +2,8 @@
 
 [피처 목록](../README.md) · [설계 근거](analysis.ko.md) · [패키지](packages.ko.md) · [함수 사전](catalog.ko.md) · [예제 월드 상세 기획](demo-world.ko.md) · [설계 사례 12개](demos.ko.md) · [검증과 진행](verification.ko.md) · [결정 이력](../../records/history.ko.md#모션리깅형상-변형)
 
+[예제 열기와 조작](../../../examples/motion-deformation/README.md) · [예제 03 통합 구현과 실기](demo-world-03.ko.md)
+
 **엔진 04 Persistent · 2026-12-27 · 미완료** · [CPU 개선 채택](performance.ko.md#cpu) · [두 API의 전송량과 시간](performance.ko.md#results) · [실기 54번째 중단](performance.ko.md#stop) · [03 구현 범위와 인수 근거](progress.ko.md)
 
 한 사람이 상자를 들어 움직이는 갑판 위의 로봇에게 넘긴다. 사람의 두 손은 한 몸의 균형을 지켜야 하고, 로봇은 다른 관절 구조와 힘의 한도를 갖는다. 상자의 손잡이는 양쪽이 함께 읽지만 상자 위치를 두 번 확정할 수 없다. 배가 기울면 상자에 남은 손과 갑판에 남은 발이 각각 다른 기준에서 움직인다. 바람에는 옷·머리카락·깃발이 함께 반응한다.
