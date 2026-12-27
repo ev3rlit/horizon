@@ -105,14 +105,18 @@ export const cloudLayer = defineFeature({
         unit: 'Hz',
       },
     ),
+    sharedNoise: parameter.boolean(
+      false,
+      'Share the immutable shape and gradient lattices between views of the same world.',
+    ),
     cacheWeatherGradients: parameter.boolean(
       false,
       'Keep the gradient lattice of the four built-in weather slices in a 10.5 MiB texture.',
     ),
   },
   build: (options) => [
-    ...cloudNoise(options.noise),
-    ...(options.cacheWeatherGradients ? weatherGradients() : []),
+    ...cloudNoise(options.noise, options.sharedNoise),
+    ...(options.cacheWeatherGradients ? weatherGradients(options.sharedNoise) : []),
     ...cloudMarch,
     module('cloud.layer', {
       description: 'The sides of the layer, and places in it.',

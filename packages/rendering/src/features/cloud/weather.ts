@@ -14,14 +14,14 @@ export const weatherBands = periods.map((period, i) => {
 })
 const last = weatherBands.at(-1)!
 
-export function weatherGradients() {
+export function weatherGradients(shared = false) {
   return [
     texture('cloud.gradients', {
       description: 'The lattice values at the corners of the default weather slices.',
       meaning: 'rgb unfiltered 24-bit unit fractions before remapping to signed gradients',
       format: 'rgba32float',
       size: extent.fixed(width, last.first + last.rows),
-      lifetime: lifetime.persistent(),
+      lifetime: lifetime.persistent(shared ? 'world' : 'view'),
     }),
     pass.image('cloud.gradients', {
       cycle: 'cloud.noise',

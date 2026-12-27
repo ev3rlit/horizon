@@ -88,6 +88,8 @@ export function compose(frame: Frame) {
         'daylight',
         f.skyLighting({
           shadowParts: 4,
+          sharedNoise: true,
+          cacheWeatherGradients: true,
           litBounds: true,
           ...(m.virtual ? { weatherHz: 4, shadowHz: 4, domeHz: 2, aerialPrefixes: true } : {}),
         }),
