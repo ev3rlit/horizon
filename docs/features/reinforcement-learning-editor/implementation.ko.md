@@ -8,7 +8,9 @@
 
 ## 바로 써 보기
 
-저장소 루트에서 실행한다. Node.js 24, Chrome과 로컬 루프백을 사용한다. 처음 설치할 때는 `npm ci`를 실행한다. 실행 기록은 `inputs.json`이 있는 **실행 폴더 전체**를 선택한다. `run`이나 `records.ndjson` 한 파일만 선택하면 명세와 직전 결정, 정책의 출처를 확인할 수 없다.
+**[현재 캔버스 구현과 시험](v3/implementation.ko.md)** · 아래 사용법은 캔버스 전환을 반영했다. 뒤의 판정표와 실행 기록은 최초 03 당시의 결과다.
+
+저장소 루트에서 실행한다. Node.js 24, Chrome과 로컬 루프백을 사용한다. 처음 설치할 때는 `npm ci`를 실행한다. 범용 기록은 `training.json`, Spellimals는 `inputs.json`이 있는 **실행 폴더 전체**를 선택한다. `run`이나 `records.ndjson` 한 파일만 선택하면 명세와 직전 결정, 정책의 출처를 확인할 수 없다.
 
 ### 저장한 기록부터 보기
 
@@ -16,7 +18,10 @@
 npm --prefix packages/editor run dev
 ```
 
-출력된 주소에서 **월드 열기 → 강화학습 → 기록 열기**로 들어간다. 바로 열려면 같은 주소에 `?sample=rl`을 붙인다. 기존 예제 자료가 있다면 `artifacts/spellimals-learning/03`을 고른다. **아레나 예제**는 자료 없이도 두 좌석의 행동을 볼 수 있다. 폴더를 연 탭은 로컬 파일을 읽는다. 관리자와 Python 없이도 동작한다. **게임 재생 검산**은 실제 규칙으로 다시 계산하므로 파일의 지문 일치와 별도 결과를 표시한다.
+1. 출력된 주소에서 탭 줄의 **+**로 빈 캔버스를 만든다. 기존 캔버스에 공간이 있다면 그대로 사용해도 된다.
+2. 빈 곳을 우클릭하고 **강화학습 기본 배치**를 검색한다. Enter로 미리 본 뒤 **여기에 삽입**을 누른다. **보상 그래프**처럼 개별 오브젝트를 검색하면 한 개만 놓을 수 있다.
+3. **학습 세션 → 기록 열기**에서 [범용 기록](v3/record/training.json)이 든 `docs/features/reinforcement-learning-editor/v3/record` 폴더를 선택한다. **병렬 환경**에서 환경을 바꿔 관측값과 보상을 확인한다. 관리자와 Python 없이 동작한다.
+4. 게임의 손패와 전투는 **예제 → Spellimals → Spellimals 학습 분석**을 삽입해 **실행과 기록 → 기록 열기**에서 `artifacts/spellimals-learning/03`처럼 `inputs.json`이 있는 폴더를 연다. **게임 재생 검산**은 게임 규칙으로 다시 계산한 결과와 파일 지문 검사를 구분한다.
 
 ### 에디터에서 실제로 학습하기
 
@@ -35,13 +40,14 @@ npm --prefix packages/editor run build
 npm --prefix packages/editor run rl
 ```
 
-1. 터미널의 `http://127.0.0.1:…/?sample=rl` 주소를 연다. 터미널의 일회용 코드를 **소유자 연결**에 입력하고 **새 학습 시작**을 누른다. 실행 관리자는 계속 켜 둔다. 브라우저와 Electron에서 동시에 볼 때 코드는 한쪽에만 사용한다.
-2. **결정 기록** 첫 줄 A · 101000 · #1을 누른다. 왼쪽의 행동 0과 허용 칸을 보고 오른쪽에서 다음 전투를 재생한다. 왼쪽 **고정** 후 B를 선택하면 오른쪽만 바뀐다. 서로 다른 결정의 보상은 합치지 않는다. **한 쌍으로 보기**로 다시 맞춘다.
-3. **수집과 갱신**에서 환경 확정, 버퍼 반영, 정책 갱신을 따로 확인한다. 기록에는 64건이 있어도 수집 도중 실패하면 일부만 학습 버퍼에 들어간다. 과거 실행의 없는 값은 ‘미기록’이다.
-4. 재생 막대는 화면만 조작한다. **학습 일시정지**는 현재 처리 중인 호출이 끝나고 안전한 지점에서 적용된다. **계속**은 같은 Python 프로세스를 사용한다. **학습 종료**를 확인하면 중단 기록이 남는다. 탭을 닫아도 학습과 후속 점검은 계속된다.
-5. **정책 비교**에서 같은 손패 64건의 변경과 별도 점검 경기 승수를 구분한다. **한 선택 분기**에서는 첫 선택 하나만 바꾼 뒤 두 사본을 각각 자동 진행한다. `manual` 결과는 학습이나 점수표에 넣지 않는다. 새 실행은 `artifacts/rl-editor-03/local/jobs/<실행 ID>`에 보존된다.
+1. 관리자가 출력한 주소에서 위 순서대로 **강화학습 기본 배치**를 넣는다. **학습 세션 → 관리자 연결**을 누른 뒤 같은 도구에서 터미널의 일회용 코드를 입력하고 **소유자 연결 → 새 학습 시작**을 누른다. 시작한 실행의 **열람**을 누르거나 **등록된 실행**에서 고른다. 관리자는 계속 켜 둔다. 브라우저와 Electron 중 한 곳에서만 코드를 사용한다.
+2. **병렬 환경**에서 A~D 중 하나를 고른다. **환경 관전 → 게임 화면**에 [선택한 월드의 실제 전투](v3/implementation.ko.md#watch)가 표시된다. **실시간**은 학습 워커에서 받은 장면이고 **기록 재생**은 확정된 스텝의 전투다. **관측값**을 누르면 행동 직전의 입력을 확인할 수 있다. **보상 그래프**에는 완료된 에피소드가 쌓인다. 학습기가 보고한 지표와 기록된 체크포인트는 아래에서 확인한다.
+3. 이후 게임 분석은 **예제 → Spellimals → Spellimals 학습 분석**을 추가하고 **실행과 기록 → 등록된 실행**에서 같은 실행을 선택한다. **스텝 기록**에서 A의 첫 스텝을 선택한다. **손패와 선택**을 **고정**한 뒤 B를 선택하면 손패는 A에 남고 **전투 재생**은 B를 따라간다. **고정 해제**를 누르면 손패도 현재 선택을 따라간다.
+4. **수집과 갱신**에서 환경 확정, 버퍼 반영, 정책 갱신을 따로 확인한다. 기록에는 64건이 있어도 수집 도중 실패하면 일부만 학습 버퍼에 들어간다. 과거 실행의 없는 값은 ‘미기록’이다.
+5. 재생 막대는 화면만 조작한다. **학습 일시정지**는 현재 처리 중인 호출이 끝나고 안전한 지점에서 적용된다. **학습 계속**은 같은 Python 프로세스를 사용한다. **학습 종료**를 확인하면 중단 기록이 남는다. 탭을 닫아도 학습과 후속 점검은 계속된다.
+6. **정책 비교**에서 같은 손패 64건의 변경을 보고 **점검 경기**에서 별도 경기의 승수를 확인한다. **한 선택 분기**에서는 첫 선택 하나만 바꾼 뒤 두 사본을 각각 자동 진행한다. `manual` 결과는 학습이나 점수표에 넣지 않는다. 새 실행은 `artifacts/rl-editor-03/local/jobs/<실행 ID>`에 보존된다.
 
-이미 돌고 있는 CLI 실행은 `inputs.json`이 생긴 뒤 다른 터미널에서 `npm --prefix packages/editor run rl -- "$PWD/실행폴더"`로 연결한다. 경로는 실제 절대 경로로 바꾼다. 외부 실행에는 제어권이 생기지 않는다. 관리자의 포트가 예컨대 5180이라면 루트에서 `EVERLIGHT_RL_PORT=5180 node_modules/.bin/electron . --editor --rl`로 연다. `EVERLIGHT_RL_PORT`를 생략하면 Electron 오프라인 열기다. 패키지 시험은 [아래 ASAR 절차](#tests)를 따른다.
+이미 돌고 있는 CLI 실행은 `inputs.json`이 생긴 뒤 다른 터미널에서 `npm --prefix packages/editor run rl -- "$PWD/실행폴더"`로 연결한다. 경로는 실제 절대 경로로 바꾼다. 외부 실행에는 제어권이 생기지 않는다. 관리자의 포트가 예컨대 5180이라면 루트에서 `EVERLIGHT_RL_PORT=5180 node_modules/.bin/electron . --editor`로 연다. `EVERLIGHT_RL_PORT`를 생략하면 Electron 오프라인 열기다. 패키지 시험은 [아래 ASAR 절차](#tests)를 따른다.
 
 ### 신뢰한 정책으로 새 추천 받기
 
@@ -69,10 +75,10 @@ EVERLIGHT_RL_POLICY=127.0.0.1:5193 EVERLIGHT_RL_SPEC="$RUN/spec" EVERLIGHT_RL_BU
 | 범위 | 코드와 주요 커밋 | 실행 경계 |
 | --- | --- | --- |
 | P0 | [기록 검사](../../../packages/editor/src/rl/records/analyze.ts) · [전이 조립](../../../packages/editor/src/rl/records/decisions.ts) · `0125d5bf` | 실행·시도·호스트·세션·슬롯·세대·에피소드·결정과 원본 판본을 묶는다. LF로 완성된 바이트까지만 조립한다. 행 구조, 일정, 파일 지문, 게임 재생을 구별한다. |
-| P1 | [작업 공간](../../../packages/editor/src/rl/workspace/index.tsx) · [두 화면](../../../packages/editor/src/rl/workspace/Decisions.tsx) · [파일 승인](../../../desktop/rl-records.cjs) · `5a79afb4`, `28c2540f`, `bb94aa59` | Live World의 두 화면과 초점 처리를 공유한다. 브라우저는 파일을 Worker에서, Electron은 창에 귀속된 읽기 핸들로 연다. 전투는 게임 상태를 재생하는 2D 전술 화면이다. Canvas 초기화가 실패하면 표를 유지한다. |
+| P1 | [작업 공간](../../../packages/editor/src/rl/workspace/index.tsx) · [두 화면](../../../packages/editor/src/rl/spellimals/Decisions.tsx) · [파일 승인](../../../desktop/rl-records.cjs) · `5a79afb4`, `28c2540f`, `bb94aa59` | Live World의 두 화면과 초점 처리를 공유한다. 브라우저는 파일을 Worker에서, Electron은 창에 귀속된 읽기 핸들로 연다. 전투는 게임 상태를 재생하는 2D 전술 화면이다. Canvas 초기화가 실패하면 표를 유지한다. |
 | P2 | [관리자](../../../packages/editor/scripts/rl/server.mjs) · [클라이언트](../../../packages/editor/src/rl/client/index.ts) · `8c5035fb`, `cd83111b`, `dc8a8fea` | 루프백 WebSocket은 요약 한 건을 대기시킨다. HTTP로 목록과 선택 상세를 분리하고 상세는 최대 32건·8 MiB까지 보관한다. 파일 교체·삭제·메타데이터 오류 시 이전 키와 고정을 철회한다. |
 | P3 | [별도 gRPC](../../../packages/editor/scripts/rl/monitor.proto) · [호출 계측](../../../examples/spellimals/learning/python/instrument.py) · [검산](../../../packages/editor/src/rl/records/trainer.ts) · `4ccda20f`, `c3791f96`, `dfeb5673` | 환경과 추천 proto는 유지했다. Node는 기존 hosting-grpc의 gRPC 라이브러리로 정의를 읽는다. [생성기](../../../examples/spellimals/learning/python/generate.py)는 에디터가 있으면 monitor 바인딩도 로컬에 생성한다. 생성물과 모델은 커밋에서 제외했다. |
-| P4 | [정책 대조](../../../packages/editor/src/rl/records/comparison.ts) · [분기](../../../packages/editor/src/rl/workspace/Branch.tsx) · [등록된 정책](../../../packages/editor/scripts/rl/advice.mjs) · `d0ae1f24`, `e3b7e555`, `3fa292f2`, `363c2b68`, `c265f53f` | 저장 답과 수정 사본, 실제 경기 점수를 구분한다. [기존 프록시](../../../examples/spellimals/learning/proxy.mjs)의 로컬 정책 연결을 공유한다. 요청으로 모델 파일이나 네트워크 주소를 지정할 수 없다. |
+| P4 | [정책 대조](../../../packages/editor/src/rl/records/comparison.ts) · [분기](../../../packages/editor/src/rl/spellimals/Branch.tsx) · [등록된 정책](../../../packages/editor/scripts/rl/advice.mjs) · `d0ae1f24`, `e3b7e555`, `3fa292f2`, `363c2b68`, `c265f53f` | 저장 답과 수정 사본, 실제 경기 점수를 구분한다. [기존 프록시](../../../examples/spellimals/learning/proxy.mjs)의 로컬 정책 연결을 공유한다. 요청으로 모델 파일이나 네트워크 주소를 지정할 수 없다. |
 | P5 | [실행 원장](../../../packages/editor/scripts/rl/runs.mjs) · [제어](../../../examples/spellimals/learning/python/monitor.py) · [브리지](../../../desktop/rl-bridge.cjs) · `8c5035fb`, `7bb59ba9` | 소유자와 열람자를 나누고 고정 점검 프리셋의 시작·정지·계속·종료만 허용한다. 관리자는 원장을 조회하고 Python의 적용 경계를 확인한다. 재시작 시 이전 학습을 자동으로 복원하지 않는다. |
 
 별도 제품 패키지를 추가하지 않았다. 에디터의 기존 Vite·React·WebSocket, 루트의 Playwright·tsx, 예제의 CPU Python 환경을 사용한다. [패키징](../../../scripts/package.mjs)은 일반 에디터와 플레이어 전용 구성을 분리한다. 학습 슬롯에 `WorldCommand` 권한을 열지 않았다. 기본 게임과 Studio, 엔진 공개 API, 기존 CLI의 학습 프로토콜은 바꾸지 않았다.

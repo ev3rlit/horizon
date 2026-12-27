@@ -1,5 +1,11 @@
 # Reinforcement Learning Editor 진행 기록
 
+**2026-12-27 · [선택한 학습 월드의 게임 화면](v3/implementation.ko.md#watch)** · Chrome과 패키징한 Electron에서 관리자가 시작한 실제 Spellimals 학습을 B에서 C로 바꿔 관전했다. 완료한 기록을 연결 상태와 오프라인에서 다시 열어 3D 재생, 정지와 이어보기를 확인했다. 일반 관측 기록은 관측값으로 연다.
+
+**2026-12-27 · [범용 학습 모니터링과 Spellimals 분리](v3/implementation.ko.md)** · 기본 배치에는 6개 관찰·제어 도구를 두고 이전 14개 배치는 예제로 보존했다. Live World의 세대 검사, 범용 기록, 예제 판독과 관리자 등록을 분리했다. [확인한 범위](v3/implementation.ko.md#tests)와 [기존 P5-C·D 잔여 작업](#resume)을 구분한다.
+
+**2026-12-27 · [캔버스 전환 구현과 검증](v2/implementation.ko.md)** · 새 탭은 빈 캔버스로 열리고 우클릭으로 강화학습 도구 14종을 개별 또는 한 번에 삽입한다. [설계](v2/proposal.ko.md)와 [사용 순서](implementation.ko.md#start)를 갱신했다. 아래 최초 03의 P5-C·D 미완료 항목과 04의 누적 예산은 유지한다.
+
 [제안서](proposal.ko.md) · [개발 계획과 인수 시험](development.ko.md#phases) · [모드별 프롬프트](prompt.ko.md)
 
 **03 Ultra P0~P5 통합 구현 · 전체 미완료** · [실행 방법](implementation.ko.md#start) · [24개 판정](implementation.ko.md#acceptance) · [P5-C·D 재개 조건](#resume)

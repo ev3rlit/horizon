@@ -1,5 +1,7 @@
 # Reinforcement Learning Editor 개발 프롬프트
 
+**현재 기준**은 [범용 플랫폼과 예제 분리](v3/implementation.ko.md)와 [캔버스 삽입 설계](v2/proposal.ko.md)다. 새 기능은 게임이 없는 기록으로 먼저 검사한다. [실시간 관전](v3/implementation.ko.md#watch)은 관리자로 실제 학습을 시작해 스텝 확정 전 프레임, 선택한 슬롯·세대·틱의 일치, 전환 직후 이전 응답 폐기, 종료 후 기록 재생을 별도로 검증한다. 14개 도구와 전투 검증은 **예제 → Spellimals**에서 재현하고, 공통 모니터링은 **강화학습 기본 배치**에서 검증한다. 아래 전용 진입 경로는 최초 03의 이력이다. 이후 시험은 일반 에디터에서 캔버스 우클릭으로 필요한 오브젝트나 기본 배치를 넣어 진행한다.
+
 **[03 Ultra 통합 구현](implementation.ko.md)에서 P0~P5를 연결했다.** 전체 완료 판정은 [P5-C·D 검증](progress.ko.md#resume)이 남아 있다. [실행 방법](implementation.ko.md#start) · [24개 실제 결과](implementation.ko.md#acceptance) · [02 설계](contract.ko.md)
 
 [공통 지침](#common) · [계획](development.ko.md) · [인수 시험 24개](contract.ko.md#acceptance) · [진행 기록](progress.ko.md#resume) · [개발 모드 선택 기준](../../../rules/development-mode/README.md)

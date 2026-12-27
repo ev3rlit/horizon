@@ -1,5 +1,7 @@
 # Reinforcement Learning Editor 아키텍처 설계 제안서
 
+**[현재 구현](v3/implementation.ko.md)**은 [후속 설계](v2/proposal.ko.md)에 따라 강화학습 기능을 개별 캔버스 오브젝트와 기본 배치로 제공한다. 아래는 03 구현의 바탕이 된 최초 제안이다.
+
 **2026-12-27 · 아키텍처 제안** · [피처 목록](../README.md) · [Live World](../multi-world-runtime/README.md) · [멀티 월드 강화학습](../multi-world-runtime/multi-world-reinforcement-learning.md) · [Spellimals 03 구현 결과](../reinforcement-learning-example/implementation.ko.md)
 
 **[03 사용 안내와 검증 결과](implementation.ko.md)** · [전체 판정 보류 사유](implementation.ko.md#regression) · [02 통합 설계](contract.ko.md) · [인수 시험 24개](contract.ko.md#acceptance) · [진행 기록](progress.ko.md#resume) · [P0~P5 개발 계획](development.ko.md) · [01 분석과 재현 근거](analysis.ko.md)

@@ -10,7 +10,7 @@
 | 편집 입력            | [폼](src/panels/forms.ts), [패널 설정](src/panels/settings.ts), [제작 이력](src/panels/composer.ts)              | 폼은 기준 문서와 리비전을 갖는다. 설정은 건드린 속성의 원래 값과 비교한다. 제작기 실행 취소는 문서 이력에 들어가지 않는다.                                                     |
 | 실행 사본            | [Playback](src/panels/playback.ts), [실행 시계](src/host/play-clock.ts)                                          | 게임 제작 패널들이 한 실행 사본을 관찰한다. 재시작은 시작 당시 선언을, 최신 적용은 지금 문서를 입력으로 사용한다. 실행을 정지하거나 마지막 실행 패널을 닫으면 구독을 정리한다. |
 | 패널 선언            | [스키마](src/panels/definition.ts)와 [등록 목록](src/model/registry.ts)                                          | ID와 버전으로 찾는다. 위치는 배치가, 현재 입력·스크롤·포커스는 인스턴스가 소유한다. 이동하면 ID가 유지되고 복제하면 새 ID가 생긴다.                                            |
-| 캔버스 선언          | [Recipe](src/panels/recipes.ts)와 [시트 변환](src/panels/sheets.ts)                                              | 선언 안의 지역 ID를 탭마다 고유한 도구 ID로 바꾼다. `notes.origins`에 대응을 기록해 다시 저장할 때 지역 ID를 되찾는다.                                                         |
+| 캔버스 선언          | [Recipe](src/panels/recipes.ts)와 [시트 변환](src/panels/sheets.ts)                                              | 삽입할 때마다 도구 ID와 내부 연결을 함께 바꾼다. 시트 전체를 새로 열 때만 `notes.origins`에 출처와 대응을 기록한다.                                                         |
 | 프로젝트와 개인 세션 | [라이브러리](src/panels/library.ts), [프로젝트 호스트](src/host/projects.ts), [개인 복원](src/model/personal.ts) | 버전별 패널·캔버스는 프로젝트에서 공유한다. 연결은 월드 상대 경로별로, 마지막 탭과 개별 배치는 개인 프로필에 보관한다.                                                         |
 
 ## 패널을 확장하는 순서
@@ -105,8 +105,9 @@ SOFTWARE_GPU=1 GL=1 npm --prefix packages/editor run test:nested
 ## 캔버스를 합성하고 다시 열기
 
 - [기본 World, Gameplay와 첨탑 비교](src/panels/recipes.ts)를 참고한다. `derive`가 버전이 고정된 상위 선언을 참조한다. `transform`은 한 변경을, `compose`는 이어 붙인 변경들을 받아 다시 캔버스 변환을 만든다. `standalone`은 펼친 계획으로 독립 선언을 만든다.
+- [삽입 검색](src/ui/InsertMenu.tsx)은 활성 시트, 배치 변경 번호와 클릭한 보드의 좌표를 보관한다. [강화학습 기본 배치](src/panels/training.canvas.json)는 도구 6개를 연결한 일반 레시피다. 기존 `training-review@1`은 [Spellimals 예제](src/panels/spellimals.canvas.json)에 남겨 두었다. [실행과 스텝의 참조](src/panels/training.ts)는 연결만 저장하고 실제 선택과 열람 권한은 [편집 세션](src/rl/workspace/session.ts)에 둔다.
 - [포트 검사](src/panels/bindings.ts)는 방향·타입·단위·시계·중복 입력과 순환을 확인한다. 시각적 연결 편집기는 선택을 전달한다. 설명선은 배치의 주석이고 게임 규칙은 월드의 선언이다. [도구 이동](src/model/canvases.ts)과 도킹은 게임을 실행하지 않는다.
-- [저장 어댑터](src/model/package.ts)는 표현 가능한 최소 버전을 고른다. Workspace v1과 `everlight.editor` v1의 호환성을 유지하고 새 정보는 v2에 넣는다. CLI v1 기본 슬롯으로 내보내는 경로와 사용자 선언을 묶는 경로가 다르다. 다른 프로젝트에는 [패널 공유](src/ui/LibraryExchange.tsx)를 사용한다.
+- [저장 어댑터](src/model/package.ts)는 표현 가능한 최소 버전을 고른다. 기존 파일은 Workspace v1과 `everlight.editor` v1·v2로 유지할 수 있다. 빈 캔버스에는 Workspace v2와 `everlight.editor` v3를 사용한다. CLI v1 기본 슬롯으로 내보내는 경로와 사용자 선언을 묶는 경로가 다르다. 다른 프로젝트에는 [패널 공유](src/ui/LibraryExchange.tsx)를 사용한다.
 - `selectKit`은 공개 입력과 의존성을 묶는다. `reviewKit`으로 버전·충돌·선택 후보를 확인하고 `planImport`로 실제 대상의 필드와 이벤트를 검증한다. [Editor.publishLibrary](src/model/editor.ts)는 현재 배치와 이력에 적용할 계획을 먼저 확인한다. Electron에서는 [파일 호스트](../../desktop/project-io.cjs)가 세션, 문서, 매니페스트, 파일 식별자·해시와 쓰기 권한을 확인해 교체한 뒤 메모리에 반영한다.
 - 새 프로필에서도 선언을 읽으려면 프로젝트의 `everlight.authoring.json`이 필요하다. 이 파일이 손상되면 월드만 열고 덮어쓰기를 거부한다. 저장 실패 시 패널·캔버스 제작본을 별도 내보내고 복구 후 재등록한다. 브라우저 세션은 월드와 배치를 직접 내려받아 다시 연다.
 
