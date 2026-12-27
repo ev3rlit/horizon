@@ -2,3 +2,4 @@ export type { Token, DecisionRow, Comparison, Issue, Check, Report, ArenaRow, Op
 export { arenaRows } from '../tasks/arena'
 export { analyze } from './analyze'
 export { paths, LineReader } from './files'
+export { trainerEvent, type TrainerEvent } from './trainer'

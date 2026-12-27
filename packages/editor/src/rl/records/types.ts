@@ -1,3 +1,4 @@
+import type { TrainerEvent } from './trainer'
 import type { JourneyEvent } from '../../../../../examples/spellimals/learning/task'
 
 export type Token = { slot: string; generation: number; episode: number; decision: number }
@@ -47,7 +48,7 @@ export type Report = {
     recoveries: number
   }
   comparison: Comparison
-  trainer: unknown[]
+  trainer: TrainerEvent[]
 }
 export type ArenaRow = {
   start: number

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { trainer } from './trainer'
 import { compare } from './comparison'
 import { space } from '../../../../../examples/spellimals/learning/task'
 import { Source, equal, required } from './files'
@@ -192,6 +193,7 @@ export async function analyze(files: Map<string, Uint8Array>, options: Options =
     check('마지막 초기화', counts.tails + ' / 4')
     check('Python 전이', verifyTransitions(src, steps) + ' / 64')
   }
+  await trainer(src, report, scope, meta)
   if (complete && training) await compare(src, report, scope, meta, training, !!options.replay)
   return finish()
 }

@@ -71,6 +71,7 @@ export class LineReader {
       const startByte = this.cursor
       this.cursor += this.length + 1
       this.line++
+      if (this.issues.length >= 128) throw Error('오류가 128건에 도달해 기록 검사를 중단했습니다.')
       let value: unknown
       if (this.length >= lineLimit)
         this.issues.push({ file: this.file, line: this.line, message: '행 크기 초과' })
@@ -128,7 +129,7 @@ export class Source {
     }
   }
   problem(file: string, message: string, line?: number) {
-    this.issues.push({ file, message, line })
+    if (this.issues.length < 128) this.issues.push({ file, message, line })
   }
   text(name: string) {
     const bytes = this.files.get(name)
