@@ -108,6 +108,7 @@ function runtime(plan: Compiled, host: UIHost, scope: UIScope) {
       const local = { ...vars }
       for (const [k, p] of Object.entries(d.inputs ?? {})) {
         if (local[k] === undefined && Object.hasOwn(p, 'default')) local[k] = p.default
+        if (p.type === 'range' && object(local[k])) local[k] = { min: 0, ...local[k] }
         if (!validatePort(p, local[k]))
           fail(p.type === 'ratio' || p.type === 'range' || p.range ? 'range' : 'type', [key, k])
       }
@@ -165,6 +166,13 @@ function runtime(plan: Compiled, host: UIHost, scope: UIScope) {
           'draggable',
           'choices',
           'decorations',
+          'hidden',
+          'clip',
+          'bounds',
+          'transform',
+          'region',
+          'readingOrder',
+          'relations',
           'ref',
         ]) {
           if (Object.hasOwn(p, k)) props[k] = expr(p[k], e)
@@ -210,6 +218,7 @@ function runtime(plan: Compiled, host: UIHost, scope: UIScope) {
           if (
             (p.kind === 'control' || p.kind === 'provider') &&
             !props.disabled &&
+            (Object.keys(p.outputs ?? {}).length || d.rules?.length) &&
             mode !== 'design' &&
             mode !== 'history'
           ) {

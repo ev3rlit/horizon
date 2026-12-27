@@ -51,6 +51,8 @@
     "game:inspect": "node --import tsx scripts/inspect-game.ts",
     "language-server": "node --import tsx scripts/language-server.ts",
     "test:language": "node --import tsx --test tests/composition-language.test.ts tests/composition-document-types.test.ts tests/composition-parts-language.test.ts tests/composition-schema-set.test.ts tests/composition-*review.test.ts tests/language-server.test.mjs",
+    "build:ui": "npm run build:core && tsc -p packages/game-ui/tsconfig.build.json && tsc -p packages/foundation/tsconfig.build.json",
+    "test:ui:v3": "node --import tsx --test --test-concurrency=3 tests/v3-*.test.ts tests/v3-*.test.tsx",
     "test:ui": "node --import tsx --test tests/ui-*.test.tsx tests/runtime.test.ts",
     "test:context": "node --import tsx --test tests/context-*.test.ts",
     "test:metrics": "node --import tsx --test tests/metrics-*.test.ts",

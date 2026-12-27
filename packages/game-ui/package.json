@@ -1,10 +1,29 @@
 {
   "name": "@everlight/game-ui",
   "version": "0.1.0",
-  "description": "Canvas renderer and React bindings for Everlight game UI",
-  "license": "UNLICENSED",
-  "private": true,
+  "description": "Display and input adapters for portable Everlight widgets",
   "type": "module",
+  "license": "UNLICENSED",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./dom": "./dist/dom.js",
+    "./react-dom": "./dist/react-dom.js",
+    "./canvas": "./dist/canvas-v3.js",
+    "./gpu": "./dist/gpu.js",
+    "./portable": "./dist/portable.js",
+    "./virtual": "./dist/virtual.js"
+  },
+  "peerDependencies": {
+    "everlight-engine": "^0.2.0",
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "scripts": {
     "check": "tsc --noEmit -p tsconfig.json"
   }

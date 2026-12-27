@@ -7,6 +7,7 @@
       "@everlight/rendering/material": ["./packages/rendering/src/features/material/index.ts"],
       "everlight-engine": ["./packages/engine/src/public.ts"],
       "everlight-engine/ui": ["./packages/engine/src/ui/index.ts"],
+      "everlight-engine/operation": ["./packages/engine/src/operation/index.ts"],
       "everlight-engine/ui/*": ["./packages/engine/src/ui/*.ts"],
       "@everlight/foundation": ["./packages/foundation/src/index.ts"],
       "@everlight/foundation/*": ["./packages/foundation/src/*.ts"],
@@ -86,6 +87,8 @@
   "include": [
     "packages/engine/src",
     "packages/game-ui/src",
+    "packages/foundation/src",
+    "examples/interface-v3/*.ts",
     "packages/reference/src",
     "src",
     "works",

@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "paths": {
+      "everlight-engine/*": ["../../dist/core/*/index.d.ts", "../../dist/core/*.d.ts"]
+    },
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "noEmit": false,
+    "noEmitOnError": true,
+    "allowImportingTsExtensions": false
+  },
+  "include": [
+    "src/portable.ts",
+    "src/virtual.ts",
+    "src/canvas-v3.ts",
+    "src/dom.ts",
+    "src/react-dom.tsx",
+    "src/gpu.ts"
+  ]
+}
