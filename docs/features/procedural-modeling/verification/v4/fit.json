@@ -1,0 +1,150 @@
+{
+  "controlLimitMm": 0.66,
+  "gridPerPatch": 33,
+  "rows": [
+    {
+      "end": 1,
+      "mm": 0,
+      "k": 1,
+      "patches": 4,
+      "joins": 3,
+      "faces": 2048,
+      "preview": 512,
+      "controlMm": 8.147359,
+      "sampledMm": 4.313083,
+      "pass": false
+    },
+    {
+      "end": 1,
+      "mm": 12,
+      "k": 1,
+      "patches": 4,
+      "joins": 3,
+      "faces": 2048,
+      "preview": 512,
+      "controlMm": 8.147359,
+      "sampledMm": 4.392297,
+      "pass": false
+    },
+    {
+      "end": -1,
+      "mm": 0,
+      "k": 1,
+      "patches": 6,
+      "joins": 5,
+      "faces": 2048,
+      "preview": 512,
+      "controlMm": 4.648554,
+      "sampledMm": 2.495692,
+      "pass": false
+    },
+    {
+      "end": 1,
+      "mm": 0,
+      "k": 2,
+      "patches": 8,
+      "joins": 7,
+      "faces": 2048,
+      "preview": 512,
+      "controlMm": 2.041431,
+      "sampledMm": 1.051291,
+      "pass": false
+    },
+    {
+      "end": 1,
+      "mm": 12,
+      "k": 2,
+      "patches": 8,
+      "joins": 7,
+      "faces": 2048,
+      "preview": 512,
+      "controlMm": 2.041431,
+      "sampledMm": 1.056124,
+      "pass": false
+    },
+    {
+      "end": -1,
+      "mm": 0,
+      "k": 2,
+      "patches": 12,
+      "joins": 11,
+      "faces": 2048,
+      "preview": 512,
+      "controlMm": 1.179761,
+      "sampledMm": 0.593584,
+      "pass": false
+    },
+    {
+      "end": 1,
+      "mm": 0,
+      "k": 4,
+      "patches": 16,
+      "joins": 15,
+      "faces": 2048,
+      "preview": 512,
+      "controlMm": 0.511228,
+      "sampledMm": 0.260959,
+      "pass": true
+    },
+    {
+      "end": 1,
+      "mm": 12,
+      "k": 4,
+      "patches": 16,
+      "joins": 15,
+      "faces": 2048,
+      "preview": 512,
+      "controlMm": 0.511228,
+      "sampledMm": 0.261046,
+      "pass": true
+    },
+    {
+      "end": -1,
+      "mm": 0,
+      "k": 4,
+      "patches": 24,
+      "joins": 23,
+      "faces": 2048,
+      "preview": 512,
+      "controlMm": 0.295722,
+      "sampledMm": 0.150697,
+      "pass": true
+    },
+    {
+      "end": 1,
+      "mm": 0,
+      "k": 8,
+      "patches": 32,
+      "joins": 31,
+      "faces": 2048,
+      "preview": 512,
+      "controlMm": 0.127823,
+      "sampledMm": 0.065203,
+      "pass": true
+    },
+    {
+      "end": 1,
+      "mm": 12,
+      "k": 8,
+      "patches": 32,
+      "joins": 31,
+      "faces": 2048,
+      "preview": 512,
+      "controlMm": 0.127823,
+      "sampledMm": 0.065204,
+      "pass": true
+    },
+    {
+      "end": -1,
+      "mm": 0,
+      "k": 8,
+      "patches": 48,
+      "joins": 47,
+      "faces": 2048,
+      "preview": 768,
+      "controlMm": 0.073937,
+      "sampledMm": 0.037715,
+      "pass": false
+    }
+  ]
+}
