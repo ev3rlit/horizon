@@ -64,15 +64,15 @@ export function comparisons() {
         'Dtire',
         'Eglass',
         'Edoor-32.5',
-        'C-41',
-        'C-42',
-        'C-43',
       ].includes(j.name) ||
+      (j.sweep !== undefined && j.sweep <= 43) ||
       (j.motion !== undefined && j.full === false),
   )
 }
 export const retainComparison = (job: ShotFrame) =>
-  job.motion === undefined || [0, 199, 399, 599].includes(job.motion)
+  job.sweep !== undefined
+    ? job.sweep >= 41 && job.sweep <= 43
+    : job.motion === undefined || [0, 199, 399, 599].includes(job.motion)
 export function dimensions(frame: Frame) {
   return frame.audit || frame.motion !== undefined || frame.sweep !== undefined
     ? limits.screen.moving
