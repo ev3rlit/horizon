@@ -8,10 +8,9 @@
 
 ## 직접 확인하기
 
-1. 저장소 루트에서 `npm run demo:ui:v3`를 실행해 출력된 로컬 HTML을 연다. [제작 화면](evidence/studio/studio.png)과 [카탈로그](evidence/studio/catalogue.png), [좁은 화면](evidence/studio/mobile.png)은 이 브랜치의 실제 Chrome 캡처다.
-2. **부품 살펴보기**로 두 패키지의 부품, 색상과 글자 규칙, 조작 예, 출력, 사용 코드와 정의를 확인한다. [Everlight의 기본 부품](../../../../packages/foundation/src/index.ts)과 [검사·비교 도구](../../../../packages/foundation/src/tools.ts), [독립적인 Relay](../../../../examples/interface-v3/relay.ts)가 같은 `everlight-engine/ui` 선언과 Operation을 쓴다. [Fleet](../../../../examples/interface-v3/fleet.ts)은 두 부품을 파생해 한 작업 공간에 놓는다.
-3. 차량 A를 40으로 바꾸고, Relay 눈금을 선택한 뒤 월드 폭만 96으로 바꾼다. 실행 취소와 다시 실행, B 고정, 표식의 상세 선택을 시험한다. **편집 원본**에서 배치의 변경을 검토하고 적용하거나 파일로 내보내 다시 불러온다. 패널은 DOM으로 미리 보는 화면이다. 카메라·가림·회전 조작판은 아래의 별도 실기 시험에서 확인한다.
-4. 오른쪽 기록의 끝 번호를 바꿔 적용하면 선택한 두 시점의 차이가 바뀐다. [다른 프로젝트로 보내는 예](../../../../examples/interface-v3/publish.ts)에서는 비교 대상 하나만 다시 연결하고 기본 인스펙터를 파생해 묶는다. `npm run test:ui:consumer`는 패키지를 빌드하고 빈 임시 프로젝트에 로컬 배포 파일을 설치해 재게시까지 확인한다. 네트워크로 패키지를 배포하지 않는다.
+1. 저장소 루트에서 `npm --prefix packages/editor run dev`로 기존 에디터를 연다. **도구 추가 → 게임 UI**로 현재 캔버스에 [게임 UI 객체](../../../../packages/editor/src/ui/Play.tsx)를 놓는다. 기존 WeatherHud와 UI 선언 편집을 이 객체에서 사용한다.
+2. [기본 부품](../../../../packages/foundation/src/index.ts)과 [검사·비교 도구](../../../../packages/foundation/src/tools.ts), [Relay](../../../../examples/interface-v3/relay.ts)는 같은 `everlight-engine/ui` 선언과 Operation을 쓴다. [Fleet](../../../../examples/interface-v3/fleet.ts)의 네 배치는 `node --import tsx --test tests/v3-foundation.test.ts`로 확인한다. 이 시험은 기본 에디터의 월드 렌더링을 검증하지 않는다.
+3. [다른 프로젝트로 보내는 예](../../../../examples/interface-v3/publish.ts)에서는 비교 대상 하나만 다시 연결하고 기본 인스펙터를 파생해 묶는다. `npm run test:ui:consumer`는 패키지를 빌드하고 빈 임시 프로젝트에 로컬 배포 파일을 설치해 재게시까지 확인한다. 네트워크로 패키지를 배포하지 않는다.
 
 ## 공개 경계와 구현
 
@@ -20,7 +19,7 @@
 | P0 | [선언과 합성](../../../../packages/engine/src/ui/definition.ts), [컴파일](../../../../packages/engine/src/ui/definition-compile.ts), [편집과 묶음](../../../../packages/engine/src/ui/authoring.ts), [독립 JSX](../../../../packages/engine/src/ui/jsx-runtime.ts) | 참조는 패키지·이름·판본으로 식별한다. 변환과 슬롯 변경의 중간 결과도 검사한다. 데이터에 실행 함수·승인·세션 핸들을 넣지 않는다. |
 | P1 | [세션과 입력](../../../../packages/engine/src/ui/run.ts), [공개 관측](../../../../packages/engine/src/ui/observation.ts), [DOM](../../../../packages/game-ui/src/dom.ts), [React 제공자](../../../../packages/game-ui/src/react-provider.tsx), [호스트](../../../../examples/interface-v3/host.ts) | 공개 조회, 사용자 입력의 소비와 실제 효과의 주체를 구분한다. 명령이나 인자의 중간 변경도 누름을 취소한다. React는 웹 호스트에서 필요한 때만 연결한다. |
 | P2 | [공통 배치](../../../../packages/game-ui/src/portable.ts), [표면 시험](../../../../scripts/v3-surface-page.ts), [격리 실행](../../../../packages/game-ui/src/preview.ts), [출처 탐색](../../../../packages/editor/src/panels/widget-origin.ts) | 실제 표시한 뷰와 깊이를 기준으로 선택한다. 예측 분기는 읽기만 제공한다. 호스트가 확정할 수 없는 소스 위치는 읽기 전용이다. |
-| P3 | [승인과 경합](../../../../tests/v3-runtime.test.ts), [실제 주문과 제작 화면](../../../../tests/v3-host-tools.test.ts), [별도 AI의 공개 과제](../../../../examples/interface-v3/ux12.json), [독립 소비자](../../../../scripts/interface-v3/consumer.mjs) | 제안·차이 조회·승인·문서 쓰기 권한을 따로 확인한다. 문서 변경은 모든 뷰 준비 후 한 판본으로 확정한다. 게임 주문은 기존 호스트가 승인·예약·귀속한다. |
+| P3 | [승인과 경합](../../../../tests/v3-runtime.test.ts), [실제 주문과 편집 명령](../../../../tests/v3-host-tools.test.ts), [별도 AI의 공개 과제](../../../../examples/interface-v3/ux12.json), [독립 소비자](../../../../scripts/interface-v3/consumer.mjs) | 제안·차이 조회·승인·문서 쓰기 권한을 따로 확인한다. 문서 변경은 모든 뷰 준비 후 한 판본으로 확정한다. 게임 주문은 기존 호스트가 승인·예약·귀속한다. |
 
 ## W01~W13
 
@@ -28,7 +27,7 @@
 
 | ID | 대조 결과와 근거 | 판정과 범위 |
 | --- | --- | --- |
-| W01 | [네 배치](../../../../tests/v3-foundation.test.ts)와 [Chrome 제작 시험](../../../../scripts/interface-v3/studio.mjs)에서 정의 1개, 표시 4개. 75·50·75·75% → 40·50·40·40%. 월드 120→96, 취소·재적용·저장·복원, 잘못된 폭 거절. 상세 1회, 게임 요청 0건. | 부분. 제공한 작업 공간에서 재현했다. 처음 사용하는 사람이 빈 화면에서 직접 비교 도구를 만드는 과제는 남았다. |
+| W01 | [네 배치](../../../../tests/v3-foundation.test.ts)에서 정의 1개, 표시 4개. 75·50·75·75% → 40·50·40·40%. 월드 120→96, 취소·재적용·저장·복원, 잘못된 폭 거절. 상세 1회, 게임 요청 0건. | 부분. 제공한 작업 공간에서 재현했다. 처음 사용하는 사람이 빈 화면에서 직접 비교 도구를 만드는 과제는 남았다. |
 | W02 | [12종 × 함수·독립 JSX·편집 명령 × JSON·YAML](../../../../tests/v3-roundtrip.test.tsx) 72/72. 저장 전후 직접·바깥 뷰를 실행하고 동작과 원본 구간을 비교했다. 거절 12/12는 오류 코드·첫 경로·이전 판본 보존을 각각 확인했다. | 통과. 동일 부품을 세 경로로 조립했다. 편집 경로는 실제 명령을 제출하며 72개 화면을 수동으로 각각 그린 시험은 아니다. |
 | W03 | [기존 자산](../../../../tests/v3-definition-migrate.test.ts) 기본 최대 1·100, 0.75/1과 75/100 모두 240/320. 0·확인 불가, 판본 구간, 단위 오류와 반올림 전 799/1000·800/1000을 [실호스트](../../../../tests/v3-host.test.ts)와 대조했다. | 통과. |
 | W04 | [숫자와 아이콘 교체](../../../../tests/v3-alternate-fill.test.ts), 한 배치의 폭과 키, 초안 충돌·준비 실패·역변경, [HUD에서 참조와 원문 위치 찾기](../../../../tests/v3-origin.test.ts). 잘못된 교체로 바뀐 원본 0개. | 부분. 구조화 문서는 UTF-8 범위를 검증했다. TS·TSX는 호스트가 제공한 위치를 검증하며 임의 코드 편집은 허용하지 않는다. 전체 체력·행동 확대 탐색의 사용성은 남았다. |
