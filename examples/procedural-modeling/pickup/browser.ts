@@ -4,12 +4,13 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, mkdirSync, writeFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { withGpuPage, type Page } from '../../../packages/rendering/tools/gpu-page'
 import { within } from '../../../packages/rendering/tools/gpu-guard'
 import { checkGpuProcesses } from '../verify-processes'
 import type { Api } from './viewport'
 
-type Host = 'editor' | 'example'
+type Host = 'editor' | 'example' | 'file'
 const wait = 15000
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 function fingerprint(root: string) {
@@ -23,15 +24,20 @@ function fingerprint(root: string) {
 }
 export async function session(args: string[], work: (run: Run) => Promise<void>, measure = false) {
   const [host, api, path] = args
-  if (!path || (host !== 'example' && host !== 'editor') || (api !== 'webgl2' && api !== 'webgpu'))
-    throw Error('Expected editor|example webgl2|webgpu output-dir')
+  if (
+    !path ||
+    (host !== 'example' && host !== 'editor' && host !== 'file') ||
+    (api !== 'webgl2' && api !== 'webgpu')
+  )
+    throw Error('Expected editor|example|file webgl2|webgpu output-dir')
   const root = resolve(host === 'editor' ? 'packages/editor/dist' : 'artifacts/pickup/example')
+  const standalone = resolve('artifacts/pickup/standalone/Pickup.html')
   const folder = resolve(path)
   const report: Record<string, unknown> = {
     host,
     api,
     measure,
-    build: fingerprint(root),
+    build: host === 'file' ? { 'Pickup.html': sha(readFileSync(standalone)) } : fingerprint(root),
     head: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     changes: execFileSync('git', ['status', '--short'], { encoding: 'utf8' }),
     started: new Date().toISOString(),
@@ -92,7 +98,13 @@ export async function session(args: string[], work: (run: Run) => Promise<void>,
         }
         const location = base + '?sample=pickup&api=' + api + (measure ? '&measure=1' : '')
         step('launch')
-        if (host === 'editor' && api === 'webgl2' && !measure) {
+        if (host === 'file') {
+          const file = pathToFileURL(standalone)
+          if (api === 'webgpu') file.searchParams.set('api', api)
+          if (measure) file.searchParams.set('measure', '1')
+          await page.context().setOffline(true)
+          await page.goto(file.href)
+        } else if (host === 'editor' && api === 'webgl2' && !measure) {
           await page.goto(base + '?project=open')
           await page.screenshot({ path: join(folder, 'projects.png') })
           await page.getByRole('link', { name: 'TALUS 픽업트럭' }).click()

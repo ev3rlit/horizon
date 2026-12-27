@@ -33,6 +33,7 @@
     "dev": "node desktop/dev.mjs",
     "play:pickup": "vite --config examples/procedural-modeling/pickup/vite.config.mts",
     "build:pickup": "vite build --config examples/procedural-modeling/pickup/vite.config.mts",
+    "pack:pickup": "node examples/procedural-modeling/pickup/standalone.mjs",
     "test:pickup": "node --import tsx --test --test-concurrency=2 examples/procedural-modeling/pickup/*.test.ts",
     "start": "electron .",
     "check": "tsc --noEmit",
