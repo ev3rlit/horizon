@@ -3,7 +3,9 @@ import test from 'node:test'
 import { createRecordingDevice } from '@everlight/rendering/device'
 import { sourceFor } from '../builds'
 import { approach } from './approach'
-import { timedFrame } from './elapsed'
+import { timedFrame, timedSequence } from './elapsed'
+import { sky } from './sky'
+import { survey } from './survey'
 
 const costs: number[] = []
 const timer = {
@@ -96,3 +98,71 @@ for (const compute of [true, false]) {
     }
   })
 }
+
+for (const compute of [true, false]) {
+  for (const scene of ['sky', 'stones']) {
+    test('unread ' + scene + ' submits only the measured frame(s), compute=' + compute, async () => {
+      const d = createRecordingDevice({ compute })
+      const count = scene === 'sky' ? 1 : 2
+      try {
+        const view = scene === 'sky' ? await sky(d) : await survey(d, 'stones')
+        let tick = 0
+        try {
+          for (let seq = 0; seq < (scene === 'sky' ? 54 : 5); seq++) {
+            const before = costs.length
+            const { result, intervals } = await timedSequence(
+              d,
+              timer,
+              count,
+              async () => view.frame(seq),
+              () => ++tick,
+            )
+            assert.equal(intervals.length, count)
+            assert.equal(costs.length - before, count)
+            assert(intervals.every((t) => t.submitMs === 1 && t.idleMs === 2))
+            assert.equal(result.seq, seq)
+            assert.deepEqual(result.captures, {})
+            if ('rgb' in result) assert.equal(result.rgb, '')
+            d.clear()
+          }
+        } finally {
+          view.close()
+        }
+        assert.equal(d.live.length, 0)
+      } finally {
+        d.dispose()
+      }
+    })
+  }
+}
+
+test('reject missing or surplus intervals without keeping the device hooked', async () => {
+  const d = createRecordingDevice()
+  const { begin, idle } = d
+  let t = 0
+  try {
+    const draw = async () => {
+      d.begin(1).submit()
+      await d.idle()
+    }
+    for (const count of [0, 2, 1]) {
+      await assert.rejects(
+        timedSequence(
+          d,
+          timer,
+          count,
+          async () => {
+            await draw()
+            if (count === 1) await draw()
+          },
+          () => ++t,
+        ),
+        /positive submission|Incomplete encoder|Unexpected encoder/,
+      )
+      assert.equal(d.begin, begin)
+      assert.equal(d.idle, idle)
+    }
+  } finally {
+    d.dispose()
+  }
+})

@@ -64,7 +64,10 @@ export function retained(version: string, height: Height, mode: Mode) {
 export function sourceFor(version: string, height?: Height, validation?: string, timerPage?: string) {
   if (validation && (version !== 'baseline' || !/^[a-f0-9]{40}$/.test(validation)))
     throw Error('Bad validation revision')
-  if (timerPage !== undefined && (!validation || height !== 180 || !/^[a-f0-9]{40}$/.test(timerPage)))
+  if (
+    timerPage !== undefined &&
+    ((!validation && version !== 'projected') || height !== 180 || !/^[a-f0-9]{40}$/.test(timerPage))
+  )
     throw Error('Invalid timing page')
   const revision = validation ?? revisionFor(version)
   if (version === 'projected' && height !== 180) throw Error('Expected the slope fixture')

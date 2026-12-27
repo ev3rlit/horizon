@@ -18,7 +18,8 @@ import { air, type AirMode } from './recovery/air'
 import { survey, type Survey } from './recovery/survey'
 import { turn, type PathMode } from './recovery/turn'
 import { approach, type FloorMode } from './recovery/approach'
-import { timedFrame } from './recovery/elapsed'
+import { timedFrame, timedSequence } from './recovery/elapsed'
+let price: Awaited<ReturnType<typeof sky | typeof survey>>
 import { combined, type Shift } from './recovery/combined'
 import { sky } from './recovery/sky'
 let ride: Awaited<ReturnType<typeof combined>>
@@ -117,6 +118,27 @@ const operations = {
     if (name === 'sky') return joint(device, true)
     if (name === 'cells') return cells(device, true)
     return checkVisibility()
+  },
+  async openOption(scene: 'sky' | 'stones') {
+    price = scene === 'sky' ? await sky(device) : await survey(device, 'stones')
+  },
+  async optionTime({ scene, seq }: { scene: 'sky' | 'stones'; seq: number }) {
+    const { result, intervals } = await timedSequence(device, clock, scene === 'sky' ? 1 : 2, async () =>
+      price.frame(seq),
+    )
+    const { captures, ...frame } = result
+    if (Object.keys(captures).length) throw Error('Unexpected option image')
+    if ('rgb' in frame) {
+      const { rgb, ...values } = frame
+      if (rgb) throw Error('Unexpected display read')
+      return { ...values, intervals }
+    }
+    return { ...frame, intervals }
+  },
+  async closeOption() {
+    price.close()
+    await device.idle()
+    return device.statistics
   },
   async startCombined(shift: Shift) {
     ride = await combined(device, shift, clock)
