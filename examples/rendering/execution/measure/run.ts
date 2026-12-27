@@ -19,6 +19,7 @@ const env = {
   bytes: totalmem(),
 }
 async function run() {
+  if (mode === 'gravel-diff') return (await import('./gravel-diff')).gravelDiff(process.argv.slice(4))
   if (mode === 'quality') return (await import('./quality')).quality(arg, scene, variant)
   if (mode === 'gpu') return (await import('./gpu')).gpu(arg, scene, path, variant, extent)
   if (mode === 'mock') return (await import('./mock')).mock(arg, Number(scene), variant !== 'fallback')
@@ -52,7 +53,7 @@ async function run() {
   )
     throw Error(
       'cpu|budget|deadline <output.json> [count], record <output.json>, mock <output.json> setting count, ' +
-        'cells <output.json>, gpu <output.json> webgpu|webgl2 field|sky|cells|day [setting extent] or quality <output.json> reference candidate code|settings|api',
+        'cells <output.json>, gpu <output.json> webgpu|webgl2 field|sky|cells|day|gravel [setting extent] or quality <output.json> reference candidate code|settings|api|baseline',
     )
   const { cpu } = await import('./cpu')
   return cpu(count, mode)

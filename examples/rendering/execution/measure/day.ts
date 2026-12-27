@@ -17,17 +17,26 @@ import { timingBook, type TimingBook, type TimingRequest } from './timing'
 const normal = { hz: 8, parts: 4, width: 320, height: 180, views: 1 }
 const half = { ...normal, width: 160, height: 90 }
 const hd = { ...normal, width: 1280, height: 720 }
+const fullHD = { ...normal, width: 1920, height: 1080 }
+const reference = { hz: 60, parts: 1 }
+const whole30 = { hz: 30, parts: 1 }
 export const scenes = {
   base: normal,
-  base720: hd,
   rate: { ...normal, hz: 16 },
   whole: { ...normal, parts: 1 },
-  whole30: { ...normal, hz: 30, parts: 1 },
+  whole30: { ...normal, ...whole30 },
   probe64: { ...normal, hz: 30, parts: 1, probeSize: 64 as const },
   half,
   stereo: { ...normal, views: 2 },
-  reference: { ...normal, hz: 60, parts: 1 },
-  referenceHalf: { ...half, hz: 60, parts: 1 },
+  reference: { ...normal, ...reference },
+  referenceHalf: { ...half, ...reference },
+  whole30Half: { ...half, ...whole30 },
+  base720: hd,
+  reference720: { ...hd, ...reference },
+  whole30_720: { ...hd, ...whole30 },
+  base1080: fullHD,
+  reference1080: { ...fullHD, ...reference },
+  whole30_1080: { ...fullHD, ...whole30 },
 }
 export type Scene = keyof typeof scenes
 export const staticEnd = 6
@@ -182,14 +191,14 @@ export async function day(
     readyMs,
     close,
     async layer(id: string) {
-      if (!retain || seq !== 1) throw Error('Layer inspection requires a retained first frame')
+      if (!retain || seq < 1) throw Error('Layer inspection requires a retained frame')
       const { width, height, channels, data } = await list[0].capture(id)
       if (!(data instanceof Float32Array) || !data.every(Number.isFinite))
         throw Error('Invalid intermediate texture ' + id)
       const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
       return { width, height, channels, bytes: bytes.toBase64() }
     },
-    async next(capture: boolean) {
+    async next(capture: boolean, playback = false) {
       const through = Math.round((seq * 1e6) / 60)
       const step = performance.now()
       advance(match, seq, previous, through)
@@ -235,9 +244,9 @@ export async function day(
         }),
       )
       const submitted = performance.now()
-      await device.idle()
-      const idleMs = performance.now() - start
-      const measured = meterOf.read(shown.group.submissions, idleMs)
+      if (!playback) await device.idle()
+      const idleMs = playback ? null : performance.now() - start
+      const measured = meterOf.read(shown.group.submissions, idleMs ?? 0)
       const report = list[0].inspect()
       const memory = seq === 0 || seq === frames - 1 ? inspectRender(list[0], 'memory') : null
       const cycles = [...shown.group.cycles, ...report.execution.cycles]
@@ -282,6 +291,10 @@ export async function day(
         readbackMs: capture ? performance.now() - read : null,
         renderSize: report.renderSize,
         outputSize: report.outputSize,
+        cycles,
+        activePasses: report.passes
+          .filter((p) => p.state === 'ran' || p.state === 'part')
+          .map((p) => p.pass),
         memory: memory && {
           estimated: memory.estimatedBytes,
           renderer: memory.rendererBytes,

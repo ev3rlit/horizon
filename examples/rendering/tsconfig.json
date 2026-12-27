@@ -3,6 +3,18 @@
   "compilerOptions": {
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "paths": {
+      "@everlight/articulation": ["../../packages/articulation/src/index.ts"],
+      "@everlight/contact": ["../../packages/contact/src/index.ts"],
+      "@everlight/pose": ["../../packages/pose/src/index.ts"],
+      "@everlight/skinning": ["../../packages/skinning/src/index.ts"],
+      "@everlight/trajectory": ["../../packages/trajectory/src/index.ts"],
+      "everlight-engine/animation": ["../../dist/core/animation/index"],
+      "everlight-engine/curves": ["../../dist/core/curves/index"],
+      "everlight-engine/geometry": ["../../dist/core/geometry/index"],
+      "everlight-engine/result": ["../../dist/core/result"],
+      "everlight-engine/solver": ["../../dist/core/solver/index"],
+      "everlight-engine/spatial": ["../../dist/core/spatial/index"],
+      "everlight-engine/weights": ["../../dist/core/weights/index"],
       "@everlight/rendering": ["../../packages/rendering/src/index.ts"],
       "@everlight/rendering/device": ["../../packages/rendering/src/backend.ts"],
       "@everlight/rendering/integration": ["../../packages/rendering/src/integration/index.ts"],

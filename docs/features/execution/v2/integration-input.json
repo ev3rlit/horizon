@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "scope": { "id": "ford", "generation": 7 },
+  "clock": "sim",
+  "seed": 17,
+  "originUs": 4000000,
+  "rates": [120, 60, 10],
+  "ground": {
+    "space": "ford", "axes": ["x", "z"], "origin": [0, 0], "step": 1,
+    "rowMm": [0, 0, 400, 400, 400, 400, 400, 400, 400], "rows": 9,
+    "interpolation": "linear", "boundary": "clamp", "revision": 4,
+    "levelMm": 200, "levelRevision": 2, "inside": 1, "maskRevision": 3
+  },
+  "wheelsMm": { "FL": [0, 0], "FR": [600, 800], "RL": [1600, -1200], "RR": [2200, -400] },
+  "startMm": [1500, 1500],
+  "stepMm": 250,
+  "deepAboveMm": 110,
+  "weather": [[0, 1, 0.2, 2], [200000, 2, 0.8, 4]],
+  "offers": [
+    [3, 4183334, "drive", 1, { "steer": -1, "throttle": 1, "brake": false }],
+    [3, 4200001, "drive", 3, { "steer": 1, "throttle": 0.2, "brake": false }],
+    [3, 4191668, "drive", 2, { "steer": -1, "throttle": 0.2, "brake": false }],
+    [4, 4208334, "drive", 4, { "steer": 1, "throttle": 1, "brake": false }],
+    [6, 4216668, "drive", 5, { "steer": 0, "throttle": 0, "brake": true }],
+    [12, 5000000, "sample", 1, { "station": "A" }],
+    [12, 5000000, "sample", 1, { "station": "A" }],
+    [14, 5033333, "home", 1, { "marker": "return" }]
+  ],
+  "frames": [
+    [0, 0], [15, 1], [22, 1], [23, 0], [24, 0],
+    [25, 1], [26, 1], [30, 1], [32, 1], [34, 1],
+    [36, 1], [119, 1], [120, 1], [122, 1], [124, 1]
+  ],
+  "branches": [
+    { "id": "restoreBefore", "seq": 3, "accepted": false, "newGeneration": 8 },
+    { "id": "restoreAfter", "seq": 3, "accepted": true, "newGeneration": 8 },
+    { "id": "height", "seq": 3, "wrongRevision": 3 },
+    { "id": "dropB", "seq": 3, "rejectBefore": "B" },
+    { "id": "dropSharedB", "seq": 5, "rejectBefore": "B" },
+    { "id": "dropSharedA", "seq": 5, "rejectBefore": "A" },
+    { "id": "unknownB", "seq": 3, "unknown": "B" }
+  ],
+  "views": ["A", "B"],
+  "sky": { "hz": 8, "parts": 4 }
+}

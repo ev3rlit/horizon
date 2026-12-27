@@ -1,5 +1,6 @@
 import { createWebGPUDevice, type WebGPUDevice } from '@everlight/rendering/webgpu'
 import { createWebGL2Device, type WebGL2Device } from '@everlight/rendering/webgl2'
+import { traceGround, readGround } from './gravel'
 import { field, joint } from './probes'
 import type { Day, Scene } from './day'
 import type { TimingObservation } from '@everlight/rendering/device'
@@ -83,14 +84,36 @@ Object.assign(globalThis, {
     if (name === 'cells') return checked((await import('./cells')).cells(device, true))
     return name === 'field' ? checked(field(device, true)) : checked(joint(device, true))
   },
-  startDay: async ([scene, retain]: [Scene, boolean]) => {
+  startGravel: async ([scene, tap]: [Scene, string]) => {
+    const release = traceGround(device, tap)
+    let source
+    try {
+      const { day } = await import('./day')
+      trace = await checked(day(device, scene, true))
+    } finally {
+      source = release()
+    }
+    return source
+  },
+  stepGravel: (tap: string) => checked(readGround(trace, tap)),
+  endGravel: async () => {
+    trace.close()
+    await checked(device.idle())
+  },
+  startDay: async ([scene, retain, mask]: [Scene, boolean, boolean?]) => {
     externalProbe = false
     const { day } = await import('./day')
     book = timingBook(channel.key, device.capabilities.supports.includes('timestamps'))
     channel.books.push(book)
-    trace = await checked(day(device, scene, retain, book))
+    const release = mask ? (await import('./yard-masks')).traceMasks(device) : undefined
+    try {
+      trace = await checked(day(device, scene, retain, book))
+    } finally {
+      release?.()
+    }
     return trace.readyMs
   },
+  advanceMasks: async () => checked((await import('./yard-masks')).readMasks(trace)),
   advanceDay: ([capture, last]: [boolean, boolean]) =>
     checked(
       (async () => {
@@ -100,6 +123,19 @@ Object.assign(globalThis, {
         if (!last) return frame
         await book.drain(() => device.timing(), until)
         return frame
+      })(),
+    ),
+  playDay: () =>
+    checked(
+      (async () => {
+        const { frames } = await import('./day')
+        const timestamps: number[] = []
+        for (let i = 0; i < frames; i++) {
+          timestamps.push(await new Promise<number>((resolve) => requestAnimationFrame(resolve)))
+          await trace.next(false, true)
+        }
+        await device.idle()
+        return timestamps
       })(),
     ),
   frameTimings: (rows: { submissions: number[]; idleMs: number }[]) =>
