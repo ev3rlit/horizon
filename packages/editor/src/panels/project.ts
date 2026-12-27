@@ -32,11 +32,15 @@ export function registerProjectTools(
   entries: readonly ProjectTool[],
   panels: readonly PanelDefinition[] = [],
 ) {
-  const definitions = [...entries.map((t) => t.definition), ...panels]
+  // ProjectCanvas has no world. Only the editor can mount document-bound panels.
+  const definitions = entries.map((t) => t.definition)
   const registry = new PanelRegistry(definitions)
+  const editorLibrary = { definitions: [...definitions, ...panels] }
+  if (panels.length) new PanelRegistry(editorLibrary.definitions)
   const byName = new Map(entries.map((t) => [nameOf(t.definition), t]))
   return {
     definitions,
+    editorLibrary,
     get(id: string, version?: number) {
       const def = registry.get(id, version)
       const tool = byName.get(nameOf(def))

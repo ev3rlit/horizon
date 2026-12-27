@@ -479,7 +479,7 @@ export class Editor {
     readonly projectTools?: ProjectTools,
   ) {
     this.workspace = defineWorkspace(workspace)
-    this.notes = validateNotes(this.workspace, withPublished(notes, projectTools))
+    this.notes = validateNotes(this.workspace, withPublished(notes, projectTools?.editorLibrary))
     this.game = { id: 'world', revision: 0, world: defineWorld(world) }
     this.syncSelections(this.workspace)
   }
@@ -796,7 +796,7 @@ export class Editor {
   private checkedDesk({ workspace: next, notes }: Desk): Desk {
     const metadata = validateNotes(
       next,
-      withPublished(withPublished(notes, this.published), this.projectTools),
+      withPublished(withPublished(notes, this.published), this.projectTools?.editorLibrary),
     )
     if (!sameData(next.documents, this.workspace.documents))
       reject('workspace.document', ['documents'], '열린 월드와 작업 공간의 문서 참조가 다릅니다.')

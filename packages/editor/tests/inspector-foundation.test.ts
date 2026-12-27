@@ -1,6 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { deriveInspector, registerProjectTools, structureInspector } from '@everlight/editor/project'
+import {
+  defineTool,
+  deriveInspector,
+  registerProjectTools,
+  structureInspector,
+} from '@everlight/editor/project'
 import { Editor } from '../src/model/editor'
 import { defineWorkspace } from '../src/model/workspace'
 import { PanelRegistry } from '../src/model/registry'
@@ -151,4 +156,17 @@ test('a copied inspector cannot request new writes, replace builtins or bypass i
     panel: { id: custom.id, version: 1 },
   })
   assert.throws(() => buildPanel(nested.design, new PanelRegistry([custom])))
+})
+
+test('mixed registrations keep the world-free project canvas menu executable', () => {
+  const component = defineTool({ id: 'counter', title: '계수기', component: () => null })
+  const tools = registerProjectTools([component], [custom])
+  assert.deepEqual(
+    tools.definitions.map((p) => tools.get(p.id, p.version)),
+    [component],
+  )
+  assert.deepEqual(
+    tools.editorLibrary.definitions.map((p) => p.id),
+    ['counter', custom.id],
+  )
 })
