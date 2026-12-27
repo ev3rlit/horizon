@@ -41,7 +41,7 @@ def session(endpoint, task):
 
 
 @contextmanager
-def host(task, records, *flags):
+def host(task, records, *flags, monitor=None):
     """Own a private Node host and verify that shutdown drains the worker pool."""
     with subprocess.Popen(
         ["node", "--import", "tsx", str(HERE.parent / "server.mjs"),
@@ -69,5 +69,7 @@ def host(task, records, *flags):
                 resources = ("rooms", "workers", "outstanding", "leases", "sessions", "traceErrors")
                 if any(closed.get(key) != 0 for key in resources):
                     raise RuntimeError(f"host not drained: {closed}")
-            elif sys.exc_info()[0] is None:
+                if monitor:
+                    monitor.closed({k: closed[k] for k in resources})
+            elif monitor or sys.exc_info()[0] is None:
                 raise RuntimeError(f"missing host release evidence ({proc.returncode})")
