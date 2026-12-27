@@ -270,3 +270,33 @@ test('W10 modal capture, invalid camera depth, zero display scale and stale layo
     false,
   )
 })
+
+test('W11 camera movement and perspective map a fixed control to the same clipped fragment and texel', () => {
+  const c = Math.cos(0.35),
+    s = Math.sin(0.35)
+  const panel = worldPanel([c, 0.5, -3 + s], [-2 * c, 0, -2 * s], [0, -1, 0])
+  const field = { ...depth, width: 200, height: 100, values: new Float32Array(200 * 100) }
+  for (const x of cases.measurement.cameraX) {
+    const sampled = [-2, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, -1, 2 * x, 0, 1.5, 0]
+    const view: SurfaceView = {
+      ...camera,
+      stable: sampled,
+      sampled,
+      eye: [x, 0, 0],
+      renderExtent: [200, 100],
+    }
+    const direction = [0.5 * c - x, -0.25, -3 + 0.5 * s]
+    const ray = { origin: view.eye, direction }
+    const layer = { panel, depth: field, view }
+    field.values.fill(0)
+    const hit = hitPanel(frame, layer, ray)!
+    assert.ok(Math.abs(hit.point.x - 100) < 1e-6 && Math.abs(hit.point.y - 150) < 1e-6)
+    const u = Math.floor(100 * (1 + (2 * direction[0]) / direction[2]))
+    const v = Math.floor(50 * (1 + (4 * direction[1]) / direction[2]))
+    field.values[u + 200 * v] = 0.99
+    assert.equal(hitPanel(frame, layer, ray), undefined)
+    field.values[u + 200 * v] = 0
+    field.values[u + 1 + 200 * v] = 0.99
+    assert.ok(hitPanel(frame, layer, ray))
+  }
+})
