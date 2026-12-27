@@ -25,3 +25,5 @@ export {
   type PreviewSnapshot,
 } from './panels/widget-document'
 export { defineWidgetTool, type WidgetToolOptions, type WidgetField } from './panels/widget-tool'
+
+export { traceWidgetOrigin, type WidgetOriginFile } from './panels/widget-origin'
