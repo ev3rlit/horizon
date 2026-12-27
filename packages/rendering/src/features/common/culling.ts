@@ -8,6 +8,7 @@ import {
   module,
   pass,
   read,
+  slot,
   u32,
   uniformArray,
   wgsl,
@@ -50,6 +51,11 @@ const groups = (name: string) => input(`scene.${name}.workgroups`)
 /** The WGSL that both culling and drawing need to know about levels. */
 export const cullingModules: readonly ListPart[] = [
   ...temporalSlots,
+  slot('culling.page', {
+    description: 'Include ordinary instances and the active virtual cut even in finest-level views.',
+    signature: 'fn culling_page(i: u32) -> bool',
+    fallback: 'return true;',
+  }),
   module('culling.levels', {
     description: 'Decodes geometry.lod: which levels of a mesh an instance shows.',
     code: wgsl`
@@ -432,17 +438,16 @@ export function cullInstances(options: CullingOptions): InstanceList {
           ...lod,
           ...meshes,
           ...(options.virtualRaster ? [read('geometry.virtual.route', { as: 'raster_routes' })] : []),
-          ...(!camera ? [read('geometry.virtual.active', { as: 'virtual_pages', optional: true })] : []),
         ],
         writes: [write(`${id}.selection`, { as: 'selection' })],
         uniforms: { ...uniforms, count: u32(count('instances')) },
         workgroups: [groups('instances'), 1, 1],
         program: {
-          uses: ['culling.bounds', 'culling.levels'],
+          uses: ['culling.bounds', 'culling.levels', ...(!camera ? ['culling.page'] : [])],
           code: wgsl`
             fn passes(i: u32) -> bool {
               ${options.virtualRaster ? 'if (raster_routes[i].soft != 0u) { return false; }' : ''}
-              ${!camera ? 'if (has_virtual_pages) { if (virtual_pages[i].state == 1u) { return false; } }' : ''}
+              ${!camera ? 'if (!culling_page(i)) { return false; }' : ''}
               let flags = culling_instances[i].flags;
               let needed = u.flags | ${instanceFlag.alive | instanceFlag.resident}u;
               if ((flags & needed) != needed || (flags & u.without) != 0u) { return false; }

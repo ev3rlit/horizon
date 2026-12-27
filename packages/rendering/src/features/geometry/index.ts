@@ -1,5 +1,5 @@
 import type { ListPart } from '../common/culling'
-import { input, lever, module, slot, wgsl } from '../../ir/build'
+import { input, lever, module, read, slot, wgsl } from '../../ir/build'
 import { implementation } from '../../ir/compose'
 import { defineFeature, parameter } from '../../ir/feature'
 import { cullInstances, cullingModules, type InstanceList } from '../common/culling'
@@ -203,7 +203,17 @@ export const geometry = defineFeature({
       implementation(
         'compute',
         { needs: ['compute'] },
-        ...(options.virtual ? hierarchy() : []),
+        ...(options.virtual
+          ? [
+              ...hierarchy(),
+              module('geometry.virtual.page', {
+                description: 'Use the same virtual cut for probe and finest-level shadow casters.',
+                fills: 'culling.page',
+                reads: [read('geometry.virtual.active', { as: 'virtual_pages' })],
+                code: wgsl`fn culling_page(i: u32) -> bool { return virtual_pages[i].state != 1u; }`,
+              }),
+            ]
+          : []),
         ...(software ? virtualRaster() : []),
         ...lod.compute,
         ...(occlusion ? twice() : [...list.shared, ...list.compute, ...once(list)]),
@@ -215,6 +225,15 @@ export const geometry = defineFeature({
       implementation(
         'host',
         {},
+        ...(options.virtual
+          ? [
+              module('geometry.virtual.page', {
+                description: 'CPU resolution has already removed all inactive pages.',
+                fills: 'culling.page',
+                code: wgsl`fn culling_page(i: u32) -> bool { return true; }`,
+              }),
+            ]
+          : []),
         ...lod.host,
         ...list.shared,
         ...onHost,
