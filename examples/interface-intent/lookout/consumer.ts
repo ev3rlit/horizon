@@ -192,24 +192,36 @@ export function mountLookout(client: LookoutClient) {
     byId('summary').textContent =
       '정찰대 ' + frame.total + '명   /   체력 20% 미만 ' + frame.below + '명'
     byId('facing').textContent = prefs.behind ? 'S · 남쪽' : 'N · 북쪽'
-    byId('markers').replaceChildren(
-      ...frame.commands.map((command) => {
-        const member = units.find((u) => u.id === command.id)!
-        const e = document.createElement('button')
+    // Keep native focus across a widget swap or resize, but never reuse a button
+    // for a different observation. Invalidation removes every button before draw.
+    const markers = byId('markers')
+    for (const [index, command] of frame.commands.entries()) {
+      const member = units.find((u) => u.id === command.id)!
+      const previous = markers.children.item(index) as HTMLButtonElement | null
+      let e = previous
+      if (
+        !e ||
+        e.dataset.id !== command.id ||
+        e.dataset.target !== command.target ||
+        e.dataset.basis !== command.basis
+      ) {
+        e = document.createElement('button')
         identify(e, member)
         e.className = 'marker'
-        e.style.left = command.x + 'px'
-        e.style.top = command.y + 'px'
-        e.setAttribute('aria-pressed', String(member === unit))
         e.setAttribute('aria-label', labels[member.slot] + ' 위치, 체력 ' + member.hp)
         text(e, 'span', labels[member.slot])
         text(e, 'b', Math.round(command.ratio * 100) + '%')
         e.onclick = () => {
-          if (e.isConnected) select(member, from)
+          if (e?.isConnected) select(member, from)
         }
-        return e
-      }),
-    )
+        if (previous) previous.replaceWith(e)
+        else markers.append(e)
+      }
+      e.style.left = command.x + 'px'
+      e.style.top = command.y + 'px'
+      e.setAttribute('aria-pressed', String(member === unit))
+    }
+    while (markers.childElementCount > frame.commands.length) markers.lastElementChild!.remove()
     // Preserve the focused roster button on resize or a change of health presentation.
     const next = JSON.stringify([units, unit?.id, epoch])
     if (next !== drawn) {
