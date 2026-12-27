@@ -1,5 +1,6 @@
 import { geometryPorts } from './geometry.js'
 import { surfacePorts } from './surface.js'
+import { modifierPorts } from './modifier.js'
 import { curvePorts } from './curve.js'
 import type { Ports } from '../composition/record-plan.js'
 import { vectorPorts } from './vector.js'
@@ -12,5 +13,6 @@ export const kernels: Ports = Object.freeze({
   ...transformPorts,
   ...geometryPorts,
   ...surfacePorts,
+  ...modifierPorts,
   ...curvePorts,
 })
