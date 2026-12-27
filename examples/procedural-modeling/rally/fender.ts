@@ -1,0 +1,182 @@
+import {
+  materializeModel,
+  modelSourceSchema,
+  openModelSource,
+  workshopV4,
+  type SurfaceNetwork,
+  type ModelSource,
+} from '../../../packages/engine/src/modeling'
+import { type Result, EngineFault } from '../../../packages/engine/src/result'
+import { type Car, type State, type V, mm, mix, axle, transform, Z } from './parts'
+export function value<T>(r: Result<T>) {
+  if (!r.ok) throw new EngineFault(r.error)
+  return r.value
+}
+const rows = [0, 1, 2, 3]
+export const hood = (z: number) =>
+  z > 0
+    ? 882 - 0.064 * (z - 826) - 0.000045 * (z - 826) ** 2
+    : 895 - 0.087 * (-z - 826) - 0.000045 * (-z - 826) ** 2
+export function wingSource(end: number, flare: number): ModelSource {
+  const net: SurfaceNetwork = {
+    id: 'wing',
+    points: {},
+    patches: [],
+    seams: [{ id: 'crown', a: ['aft', 'u1'], b: ['fore', 'u0'], reverse: false, continuity: 'G1' }],
+  }
+  const weights: Record<string, number> = {}
+  const arc = [-384, -384, -212.077, 0, 212.077, 384, 384]
+  const height = [326, 538.077, 710, 710, 710, 538.077, 326]
+  for (let i = 0; i <= 6; i++) {
+    const z = end * 1210 + (i - 3) * 128
+    const top = hood(z)
+    const outside = i === 0 || i === 6
+    const x = [847, 870, 920, 920, 920, 870, 847][i]
+    const line: V[] = [
+      [-x, height[i], end * 1210 + arc[i]],
+      [
+        -(outside ? 862 : Math.min(920, x + 20)),
+        mix(height[i], top, 0.44),
+        end * 1210 + mix(arc[i], (i - 3) * 128, 0.4) + (i === 0 ? -10 : i === 6 ? 10 : 0),
+      ],
+      [-805, top + 8, z],
+      [-656, top, z],
+    ]
+    for (const j of rows) {
+      const key = 'p' + j + 'x' + i
+      net.points[key] = [...mm(line[j])]
+      if (j === 0 && i >= 1 && i <= 5) weights[key] = i === 1 || i === 5 ? 0.45 : 1
+    }
+  }
+  for (const start of [0, 3]) {
+    net.patches.push({
+      id: start ? 'fore' : 'aft',
+      segments: [32, 16],
+      material: 'body',
+      uv: [start / 6, 0, (start + 3) / 6, 1],
+      net: rows.map((j) => rows.map((i) => 'p' + j + 'x' + (i + start))),
+    })
+  }
+  // Enforce coincident first derivatives at the crown, including the sloping bonnet.
+  for (const j of [1, 2, 3]) {
+    const p = net.points['p' + j + 'x3']
+    p[1] = (net.points['p' + j + 'x2'][1] + net.points['p' + j + 'x4'][1]) / 2
+  }
+  return modelSourceSchema.parse({
+    kind: 'modeling.source',
+    version: 1,
+    id: end > 0 ? 'frontWing' : 'rearWing',
+    library: 'workshop@4',
+    unit: 'm',
+    angle: 'rad',
+    seed: 42,
+    program: {
+      version: 1,
+      compose: [
+        { use: 'surface.network@1', options: net },
+        {
+          use: 'surface.offset@1',
+          options: { id: 'flare', input: 'wing', weights, delta: [-flare / 1000, 0, 0] },
+        },
+        { use: 'part.place@1', options: { id: 'left', input: 'flare', position: [0, 0, 0] } },
+        {
+          use: 'part.place@1',
+          options: { id: 'right', input: 'wing', position: [0, 0, 0], scale: [-1, 1, 1] },
+        },
+      ],
+    },
+    outputs: ['left', 'right'],
+  })
+}
+export function sheet(source: ModelSource) {
+  const model = value(openModelSource(source, workshopV4))
+  return value(materializeModel(model.parts, model.plan.revision))
+}
+export function fenders(car: Car, s: State) {
+  for (const end of [-1, 1]) {
+    const source = wingSource(end, end > 0 ? s.flare : 0)
+    const a = sheet(source)
+    for (const side of [-1, 1]) {
+      const { add, tube, surface, box } = car.group(axle(side, end))
+      const { mesh } = a.instances.find((i) => i.part === (side < 0 ? 'left' : 'right'))!
+      add('Fender', 'body', () => mesh, Z, Z, axle(side, end) + 'Wing', [-side, 1, 1])
+      // Get the lip from the evaluated boundary, including the local edit, not from a second circle.
+      const boundary: V[] = []
+      for (let i = 0; i < mesh.positions.length; i += 3) {
+        if (mesh.uvs![(i / 3) * 2 + 1] !== 0) continue
+        const p: V = [
+          -side * mesh.positions[i] * 1000,
+          mesh.positions[i + 1] * 1000,
+          mesh.positions[i + 2] * 1000,
+        ]
+        if (!boundary.some((q) => q[2] === p[2] && q[1] === p[1])) boundary.push(p)
+      }
+      boundary.sort((a, b) => a[2] - b[2])
+      if (boundary.length !== 65) throw Error('Broken arch boundary: ' + boundary.length)
+      tube(
+        'Lip',
+        'body',
+        boundary.map(([x, y, z]) => [x - side * 5, y + 3, z]),
+        5,
+        10,
+      )
+      const point = (u: number, v: number): V => {
+        const t = u * (boundary.length - 1),
+          i = Math.max(0, Math.min(boundary.length - 2, Math.floor(t)))
+        const [x, y, z] = boundary[i].map((a, k) => mix(a, boundary[i + 1][k], t - i))
+        return [mix(x, side * 507, v), y + 3 * Math.sin(v * Math.PI), z]
+      }
+      surface('Return', 'liner', point, 64, 6, side > 0)
+      box('WheelHouse', 'liner', [side * 500, 464, end * 1210], [14, 581, 780], 6)
+    }
+  }
+}
+export function outerRib(t: number, z: number): V {
+  const h = hood(z)
+  const c = 1 - t
+  return [
+    847 * c ** 3 + 3 * 862 * c * c * t + 3 * 805 * c * t * t + 656 * t ** 3,
+    326 * c ** 3 + 3 * mix(326, h, 0.44) * c * c * t + 3 * (h + 8) * c * t * t + h * t ** 3,
+    z,
+  ]
+}
+export function flank(car: Car) {
+  for (const side of [-1, 1]) {
+    const a = car.group(side < 0 ? 'Left' : 'Right', 'body', transform(Z, Z, [side, 1, 1]))
+    for (const end of [-1, 1]) {
+      const z0 = end * 1594
+      const name = end === 1 ? 'Nose' : 'Tail'
+      a.surface(
+        name,
+        'body',
+        (u, v) => {
+          const [x, y] = outerRib(v, z0)
+          const t = u * 1.42
+          return [
+            x - 130 * (1 - Math.cos(t)),
+            y + u * (end > 0 ? -41 : -19),
+            z0 + end * 301 * Math.sin(t),
+          ]
+        },
+        32,
+        24,
+        end < 0,
+      )
+      a.surface(
+        name + 'Sill',
+        'body',
+        (u, v) => {
+          const t = u * 1.42
+          return [
+            847 - 130 * (1 - Math.cos(t)) - 48 * v ** 2,
+            326 - u * (end > 0 ? 41 : 19) - v * (114 - 50 * u),
+            z0 + end * 301 * Math.sin(t),
+          ]
+        },
+        32,
+        8,
+        end > 0,
+      )
+    }
+  }
+}
