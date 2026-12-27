@@ -240,7 +240,7 @@ function steering(car: Car) {
 
 function controls(car: Car) {
   const c = car.group('Cabin')
-  c.box('Dash', 'leather', [0, 724, 664], [1500, 243, 268], 50)
+  c.box('Dash', 'leather', [0, 724, 664], [1446, 243, 268], 50)
   c.box('Cowl', 'leather', [-367, 863, 650], [578, 221, 208], 65)
   c.box('Cluster', 'instrument', [-367, 863, 558], [547, 194, 64], 31, [0.19, 0, 0])
   c.box('GloveReveal', 'instrument', [371, 733, 528], [449, 157, 14], 6)
@@ -350,9 +350,10 @@ function controls(car: Car) {
 
 export function interior(car: Car) {
   const c = car.group('Cabin')
-  c.box('Floor', 'carpet', [0, 203, -212], [1510, 22, 2030], 10)
+  c.box('Floor', 'carpet', [0, 203, -10], [1510, 22, 1626], 10)
+  c.box('TailFloor', 'carpet', [0, 203, -1021], [972, 22, 414], 10)
   c.box('Firewall', 'carpet', [0, 408, 761], [1510, 441, 50], 20)
-  c.box('RearWall', 'carpet', [0, 472, -1206], [1460, 535, 57], 25)
+  c.box('RearWall', 'carpet', [0, 472, -1206], [972, 535, 57], 25)
   c.box('Shelf', 'leather', [0, 741, -1321], [1440, 60, 367], 29)
   for (const side of [-1, 1]) {
     seats(car, side)

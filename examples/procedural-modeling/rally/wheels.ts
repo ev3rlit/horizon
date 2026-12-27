@@ -111,8 +111,11 @@ export function wheels(car: Car) {
         ball('Vent' + i, 'dark', [side * 18, 129 * Math.cos(a), 129 * Math.sin(a)], [0.7, 5, 5]),
       )
       const brake = car.group(tag + 'Brake', tag + 'Knuckle')
-      brake.box('Casting', 'caliper', [side * 14, 23, -136], [54, 142, 44], 17, [-0.15, 0, 0])
-      brake.box('Plate', 'brass', [side * 41, 23, -136], [3, 65, 18], 1, [-0.15, 0, 0])
+      // A fork straddles the swept disc. Keep the bridge outside the rotor and inside the barrel.
+      brake.box('Casting', 'caliper', [side * 32, 7, -139], [19, 108, 49], 9, [-0.06, 0, 0])
+      brake.box('Inner', 'caliper', [-side * 13.5, 7, -139], [18, 108, 49], 8, [-0.06, 0, 0])
+      brake.box('Bridge', 'caliper', [side * 9, 8, -166], [48, 77, 11], 5)
+      brake.box('Plate', 'brass', [side * 43, 12, -136], [3, 65, 18], 1, [-0.12, 0, 0])
       lathe(
         'Boss',
         'alloy',
