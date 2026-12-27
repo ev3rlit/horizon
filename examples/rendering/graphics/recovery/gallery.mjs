@@ -326,6 +326,55 @@ async function wet(api) {
   }
 }
 for (const api of ['webgpu', 'webgl2']) await wet(api)
+const rides = { webgpu: open('combined-webgpu'), webgl2: open('combined-webgl2') }
+const labels = { webgpu: 'WebGPU', webgl2: 'WebGL 2' }
+function shot(api, shift, seq) {
+  const row = rides[api][shift].data.rows[seq]
+  assert.equal(row.seq, seq)
+  const label = labels[api] + ' · ' + seq + ' · ' + row.inner.join('×')
+  return check(label, 320, 180, Buffer.from(row.capture.rgb, 'base64'), row.digest)
+}
+for (const api of ['webgpu', 'webgl2']) {
+  for (const [shift, seq, title, note] of [
+    [
+      'down',
+      18,
+      '카메라 컷',
+      '카메라가 6 m 앞쪽으로 이동합니다. 18번에서 이력과 셔터가 초기화되고 19번부터 다시 움직입니다.',
+    ],
+    [
+      'down',
+      24,
+      '배율 하향과 날씨',
+      '풍향과 운량을 바꾸며 내부 크기가 줄어듭니다. 이전 색과 표면 이력은 유지됩니다.',
+    ],
+    [
+      'up',
+      90,
+      '원본 해상도 복귀',
+      '내부 크기가 214×120에서 320×180으로 돌아옵니다. 같은 경로의 연속된 세 프레임입니다.',
+    ],
+  ])
+    groups.push({
+      api,
+      title: '통합 · ' + title,
+      note,
+      x: 160,
+      y: 114,
+      initial: [0, 1],
+      views: [seq - 1, seq, seq + 1].map((n) => shot(api, shift, n)),
+    })
+  const other = api === 'webgpu' ? 'webgl2' : 'webgpu'
+  groups.push({
+    api,
+    title: '통합 · 두 API의 최대 차이 · 32',
+    x: 167,
+    y: 113,
+    initial: [0, 1],
+    note: '같은 시각과 배율에서 두 API를 대조했습니다. 빨강은 WebGPU 146, WebGL 2 141입니다. 이 지점의 5단계가 144쌍에서 가장 큰 채널 차이입니다.',
+    views: [shot(api, 'up', 32), shot(other, 'up', 32)],
+  })
+}
 for (const group of groups) {
   const { x, y, initial, views } = group
   assert(initial.every((i) => views[i]))
