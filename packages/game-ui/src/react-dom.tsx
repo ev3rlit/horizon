@@ -41,3 +41,10 @@ export function useInterfaceSnapshot<T>(
 ) {
   return useSyncExternalStore(store.subscribe, store.read, server)
 }
+export {
+  ProviderView,
+  reactProviders,
+  type ProviderViewProps,
+  type ReactProviderProps,
+  type ReactProvider,
+} from './react-provider.js'
