@@ -9,6 +9,7 @@ import { servePlay, settings } from './proxy.mjs'
 import { serve } from './server.mjs'
 import { take } from './host.ts'
 import { space } from './task.ts'
+import { manifest } from './spec.ts'
 import { verifyFinal } from './record.ts'
 
 const opts = settings()
@@ -103,9 +104,21 @@ async function play(context) {
       .filter({ hasText: /다시 요청/ })
       .waitFor()
   }
+  // Stale web assets cannot opt into a newer host contract by echoing its version.
+  const specSha256 = manifest().spec_sha256
+  assert.equal(await get('html').getAttribute('data-draft-spec'), specSha256)
+  await page.route(
+    '**/learning/model',
+    (r) =>
+      r.fulfill({ json: { task: space.task, specSha256: '0'.repeat(64), bundleId: 'b'.repeat(64) } }),
+    { times: 1 },
+  )
+  await click(study('suggest'))
+  await get('.studyProgress').filter({ hasText: '다시 요청' }).waitFor()
+  assert.equal(await count(), 0)
   // Corrupt or delay only individual responses at the browser boundary.
   await page.route('**/learning/model', (r) =>
-    r.fulfill({ json: { task: space.task, specSha256: 'a'.repeat(64), bundleId: 'b'.repeat(64) } }),
+    r.fulfill({ json: { task: space.task, specSha256, bundleId: 'b'.repeat(64) } }),
   )
   let reply,
     wait,

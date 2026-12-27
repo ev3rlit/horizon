@@ -35,6 +35,7 @@ export async function suggest(
     task !== space.task ||
     !validId(bundleId) ||
     !validId(specSha256) ||
+    specSha256 !== document.documentElement.dataset.draftSpec ||
     (pinned && (bundleId !== pinned.bundleId || specSha256 !== pinned.specSha256))
   )
     throw Error('Policy changed')
