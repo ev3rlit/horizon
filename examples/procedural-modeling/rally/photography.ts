@@ -28,7 +28,7 @@ import { boundFinish } from './binding'
 import type { State, Car } from './parts'
 import { skyInput, skyHost, type Environment } from './environment'
 import type { Studio } from './camera'
-import { paint } from './paint'
+import { paint, treatments } from './paint'
 
 export type Stage = 'light' | 'material' | 'grain' | 'photo'
 const basic = surface.standard()
@@ -150,21 +150,8 @@ export function photoWorld(env: Environment, stage: Stage = 'photo') {
     const resolve = (i: ArtifactInstance, s: State) => {
       const p = bound ? bound.paint(i, s) : paint(i, s)
       if (stage === 'light') return p
-      switch (i.material) {
-        case 'leather':
-        case 'saddle':
-          return { ...p, program: 'hide' }
-        case 'tread':
-        case 'rubber':
-        case 'liner':
-          return { ...p, program: 'compound' }
-        case 'rotor':
-        case 'alloy':
-        case 'steel':
-          return { ...p, program: 'machined' }
-        default:
-          return p
-      }
+      const program = treatments[i.material!]
+      return program ? { ...p, program } : p
     }
     const world = make(artifact, state, style, resolve)
     const interior = style === 'studio'

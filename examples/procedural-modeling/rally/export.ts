@@ -21,7 +21,7 @@ import {
   type ModelGlbOptions,
 } from '../../../packages/rendering/src/host'
 import { matrix, type Car, type State } from './parts'
-import { finish, paint, textures } from './paint'
+import { finish, paint, textures, treatments } from './paint'
 import { boundFinish } from './binding'
 
 const profile = 'pbr-static@2'
@@ -42,21 +42,58 @@ const allowed: ModelGlbOptions['allowLoss'] = [
   'lod',
 ]
 
-/** Freeze the requested full-detail pose, preserving the source's assembly path for each loss. */
-export function exportCar(car: Car, state: State): ModelGlb {
-  const artifact = car.artifact(state)
-  const sourceFeatures: NonNullable<ModelGlbOptions['sourceFeatures']>[number][] = [
+type Loss = ModelGlb['report']['losses'][number]
+type Feature = NonNullable<ModelGlbOptions['sourceFeatures']>[number]
+function delivery(car: Car, state: State) {
+  const { placement, paint } = boundFinish(car)
+  const declared: Feature[] = [
     { item: 'environment', path: ['lighting'] },
     { item: 'lod', path: ['visibility'] },
     { item: 'collision', path: ['assembly', 'clearances'] },
   ]
-  const { placement, paint, finish } = boundFinish(car)
-  for (const item of artifact.instances) {
-    const path = placement(item)
-    sourceFeatures.push({ item: 'role', path: [...path, item.material!] })
-    if (path[0] !== 'body') sourceFeatures.push({ item: 'rig', path }, { item: 'attachment', path })
-    if (paint(item, state).textures) sourceFeatures.push({ item: 'pattern', path })
+  const implicit: Feature[] = (['calls', 'history', 'selection', 'polygons', 'corners'] as const).map(
+    (item) => ({ item, path: [] }),
+  )
+  for (const i of car.artifact(state).instances) {
+    const path = placement(i),
+      role = i.material!,
+      address = [...path, role]
+    declared.push({ item: 'role', path: address })
+    if (path[0] !== 'body') declared.push({ item: 'rig', path }, { item: 'attachment', path })
+    if (paint(i, state).textures) declared.push({ item: 'pattern', path })
+    const effect = car.kit && treatments[role]
+    if (effect) declared.push({ item: 'program', path: [...address, effect] })
+    if (i.mesh.charts?.some(Boolean)) implicit.push({ item: 'surface', path: address })
+    if (i.mesh.faceRoles?.some((r) => r !== null)) implicit.push({ item: 'role', path: address })
+    if (finish(i).transmission !== undefined) implicit.push({ item: 'thickness', path: address })
   }
+  return {
+    declared,
+    approved: [...implicit, ...declared].map((f) => ({ ...f, path: ['rally07', ...f.path] })),
+  }
+}
+export function verifyLosses(
+  car: Car,
+  state: State,
+  losses: readonly Loss[],
+  approved = delivery(car, state).approved,
+) {
+  const key = ({ item, path }: Feature) => JSON.stringify([item, path])
+  const paths = approved.map(key).sort()
+  const received = losses.map(key).sort()
+  if (paths.length !== received.length || paths.some((p, i) => received[i] !== p))
+    throw Error('Unexpected static loss or placement')
+  if (losses.some((l) => l.item === 'program' && l.replacement !== 'PBR factors'))
+    throw Error('Missing static material fallback')
+}
+
+/** Freeze the requested full-detail pose, preserving the source's assembly path for each loss. */
+export function exportCar(car: Car, state: State): ModelGlb {
+  const artifact = car.artifact(state)
+  const { placement, paint, finish } = boundFinish(car)
+  const { declared: sourceFeatures, approved } = delivery(car, state)
+  const kinds = new Set(approved.map((f) => f.item))
+  const permit = [...allowed!, ...(car.kit ? ['program' as const] : [])].filter((k) => kinds.has(k))
   const result = exportModelGlb(artifact, {
     document: 'rally07',
     profile,
@@ -64,7 +101,7 @@ export function exportCar(car: Car, state: State): ModelGlb {
     outputRevision: state.revision,
     time: 0,
     sourceFeatures,
-    allowLoss: allowed,
+    allowLoss: permit,
     placement,
     paint: (item) => paint(item, state),
     finish,
@@ -73,6 +110,7 @@ export function exportCar(car: Car, state: State): ModelGlb {
       PNG.sync.write(Object.assign(new PNG({ width, height }), { data: Buffer.from(pixels) })),
   })
   if (!result.ok) throw Error(JSON.stringify(result.error))
+  verifyLosses(car, state, result.value.report.losses, approved)
   return result.value
 }
 
@@ -242,7 +280,7 @@ export async function verifyCarGlb(
   )
   assert.equal(n('surface'), source.instances.filter((i) => i.mesh.charts?.some(Boolean)).length)
   assert.equal(n('rig'), car.parts.filter((p) => p.parent !== 'body').length)
-  assert.equal(n('program'), 0)
+  verifyLosses(car, state, report.losses)
   return file
 }
 
