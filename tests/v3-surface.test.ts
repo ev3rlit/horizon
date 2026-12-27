@@ -228,3 +228,45 @@ test('W05 a surface slider previews 65, commits once, and rejects hidden, revoke
   assert.ok(!go('up'))
   assert.equal(calls.filter((e) => (e as unknown[])[1] === 'commit').length, 1)
 })
+
+test('W10 modal capture, invalid camera depth, zero display scale and stale layout have no valid target', () => {
+  const modal = { ...frame.items[0], key: 'dialog', action: undefined, role: 'dialog' }
+  assert.equal(hitFrame({ ...frame, items: [...frame.items, modal] }, { x: 100, y: 150 }), undefined)
+  assert.equal(
+    hitFrame({ ...frame, items: [modal, { ...frame.items[0], modal: 'dialog' }] }, { x: 100, y: 150 })
+      ?.key,
+    'a',
+  )
+  const outside = [...stable]
+  outside[14] = -0.1
+  assert.equal(marker({ ...camera, stable: outside }, [0, 0, -5], depth), undefined)
+  const host = displayInput()
+  const record = {
+    ...stamp,
+    submission: 8,
+    inputStamp: 1,
+    layoutRevision: 3,
+    sourceRevision: 2,
+    scale: 1,
+    outputExtent: [400, 200] as const,
+  }
+  for (const invalid of [
+    { frame: NaN },
+    { layoutRevision: -1 },
+    { scale: 0 },
+    { generation: Infinity },
+    { run: '' },
+  ]) {
+    assert.equal(host.confirm({ ...record, ...invalid }), false)
+  }
+  assert.equal(host.current, undefined)
+  assert.ok(host.confirm(record))
+  const delayed = host.begin(17, record)!
+  assert.equal(
+    delayed(() => {
+      host.invalidate()
+      return true
+    }),
+    false,
+  )
+})

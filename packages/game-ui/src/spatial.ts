@@ -116,7 +116,9 @@ export function depthAt(view: SurfaceView, depth: DepthField | undefined, positi
 }
 /** Project with the stable camera while sampling scene depth with the jittered camera. */
 export function marker(view: SurfaceView, position: Vector, depth: DepthField | undefined) {
-  const point = projectMarker(clipPoint(view.stable, position), view.viewport)
+  const stable = clipPoint(view.stable, position)
+  if (stable[2] < 0) return
+  const point = projectMarker(stable, view.viewport)
   const v = view.viewport
   if (
     !point ||
@@ -132,9 +134,11 @@ const inside = ({ x, y }: Pixel, left: number, top: number, w: number, h: number
 /** Resolve the frontmost clipped control. Disabled controls block hit-through. */
 export function hitFrame(frame: UIFrame, point: Pixel) {
   if (!inside(point, 0, 0, frame.width, frame.height)) return
+  const modal = frame.items.findLast((i) => i.role === 'dialog')?.key
   for (let i = frame.items.length - 1; i >= 0; i--) {
     const item = frame.items[i]
     if (
+      (modal && item.key !== modal && item.modal !== modal) ||
       !item.action ||
       !inside(point, item.x, item.y, item.width, item.height) ||
       (item.clip && !inside(point, ...item.clip))
@@ -205,7 +209,23 @@ export function displayInput() {
           record.submission <= displayed.submission)
       )
         return false
-      if (!Number.isSafeInteger(record.submission) || record.submission <= 0) return false
+      if (
+        !record.run ||
+        !record.view ||
+        ![
+          record.frame,
+          record.inputStamp,
+          record.generation,
+          record.sourceRevision,
+          record.layoutRevision,
+          record.submission,
+        ].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+        record.submission <= 0 ||
+        !Number.isFinite(record.scale) ||
+        record.scale <= 0 ||
+        !record.outputExtent.every((n) => Number.isSafeInteger(n) && n > 0)
+      )
+        return false
       invalidate()
       displayed = Object.freeze({
         ...record,

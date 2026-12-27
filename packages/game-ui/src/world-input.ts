@@ -15,7 +15,9 @@ type View = Readonly<{
 /** Route a button or scalar control on a presented world panel. Forward every binding revocation to invalidate(). */
 export function worldInput(view: View, options: UIOptions) {
   const held = new Map<number, { item: UIItem; record: DisplayRecord }>()
+  let epoch = 0
   function invalidate(pointer?: number) {
+    epoch++
     if (pointer === undefined) {
       for (const id of held.keys()) view.cancel(id)
       held.clear()
@@ -34,8 +36,14 @@ export function worldInput(view: View, options: UIOptions) {
     const previous = held.get(id)
     if (phase === 'down' ? previous : !previous) return false
     if (phase === 'up') held.delete(id)
+    const revision = epoch
     const hit = view.pick(id, record, ray)
-    if (!hit || !hit.confirm(visible, (item) => options.authorize?.(item) ?? true)) {
+    if (
+      !hit ||
+      !hit.confirm(visible, (item) => options.authorize?.(item) ?? true) ||
+      revision !== epoch ||
+      view.displayed !== record
+    ) {
       invalidate(id)
       return false
     }
@@ -50,6 +58,9 @@ export function worldInput(view: View, options: UIOptions) {
         previous.item.action !== item.action ||
         previous.item.modal !== item.modal ||
         previous.item.role !== item.role ||
+        previous.item.min !== item.min ||
+        previous.item.max !== item.max ||
+        previous.item.step !== item.step ||
         (previous.item.value !== item.value && item.role !== 'slider'))
     ) {
       invalidate(id)
