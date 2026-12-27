@@ -1,6 +1,8 @@
 # D01 스캔 바위의 가상화 지오메트리
 
-[WebGPU로 열기](http://127.0.0.1:5198/rendering/demos/?d=D01&api=webgpu&h=1080&profile=1) · [WebGL 2로 열기](http://127.0.0.1:5198/rendering/demos/?d=D01&api=webgl2&h=1080&profile=1) · [데모 조작법](showcase.ko.md)
+이 문서는 `0ca3018f`까지 구현한 CPU 선택 경로와 당시의 측정 기록이다. 현재 WebGPU 기본값과 새 비교 결과는 [GPU 계층 순회와 하이브리드 래스터](gpu-geometry.ko.md)에 정리했다.
+
+[WebGPU로 열기](http://127.0.0.1:5198/rendering/demos/?d=D01&api=webgpu&h=1080&profile=1&vg=cpu) · [WebGL 2로 열기](http://127.0.0.1:5198/rendering/demos/?d=D01&api=webgl2&h=1080&profile=1) · [데모 조작법](showcase.ko.md)
 
 기본 설정에서 스캔 바위 8종을 198곳에 배치한다. 카메라와 내부 렌더 크기로 각 위치에 필요한 상세도를 정하고, 같은 부위가 여러 곳에 필요하면 한 번만 읽는다. 절차적으로 만든 주상절리는 엔진 인스턴스 LOD를 쓴다. 스캔을 끄면 바위와 해당 페이지 요청이 함께 빠진다.
 
@@ -62,7 +64,7 @@ npm --prefix packages/rendering run check
 node_modules/.bin/tsc --noEmit -p examples/rendering/tsconfig.json
 node --import tsx --test packages/rendering/tests/{scene-pack,cloud,sky-lighting,virtual-*}.test.ts
 npm run test:graphics
-node examples/rendering/demos/verify-geometry.mjs webgpu 1080
+VIRTUAL_PATH=cpu node examples/rendering/demos/verify-geometry.mjs webgpu 1080
 node examples/rendering/demos/verify-geometry.mjs webgl2 1080
 node docs/features/graphics/v1/demos/geometry/check.mjs
 ```
