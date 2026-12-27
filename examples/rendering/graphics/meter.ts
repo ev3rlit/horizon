@@ -1,3 +1,4 @@
+import { fence, ordered, type Batch } from './fences'
 import { timedSubmit } from './webgl'
 import type { Device, FrameTiming } from '@everlight/rendering/device'
 import type { WebGPUDevice } from '@everlight/rendering/webgpu'
@@ -93,20 +94,45 @@ export function elapsedQuery(gl: WebGL2RenderingContext) {
 
 /** Wrap a single view on an otherwise idle device. Captures and inspection run after
  * finish and cannot contribute to submit, idle or GPU time. */
-export function meter(device: Hardware, beforeFlush = false) {
-  const { begin, writeBuffer, writeTexture } = device as Device
+export function meter(device: Hardware, beforeFlush = false, batchSize = 0) {
+  if (
+    batchSize &&
+    (device.language !== 'glsl' || beforeFlush || !Number.isSafeInteger(batchSize) || batchSize < 1)
+  )
+    throw Error('Invalid WebGL profiling schedule')
+  const { begin, writeBuffer, writeTexture, idle } = device as Device
   const query = device.language === 'glsl' ? elapsedQuery(device.gpu) : null
   let previous: FrameTiming | null = null
   let submissions: number[] = []
   let rejected = 0
   let upload = 0
   let armed = false
+  let capture = false
+  let pending: Promise<Batch[]> | null = null
+  let batches: Batch[] = []
+  if (batchSize)
+    device.idle = async () => {
+      if (!pending) return idle.call(device)
+      try {
+        batches = await pending
+      } finally {
+        pending = null
+      }
+    }
   device.begin = (id) => {
+    if (pending) throw Error('Pending GPU submission')
     const encoder = begin.call(device, id)
     if (!armed) return encoder
     const submit = encoder.submit
-    if (!submissions.length) query?.start()
+    if (!capture && !submissions.length) query?.start()
     encoder.submit = () => {
+      if (batchSize && device.language === 'glsl' && query) {
+        pending = ordered(encoder, batchSize, query.stop, () => fence(device.gpu))
+        void pending.catch(() => {})
+        submissions.push(id)
+        if (capture) armed = false
+        return
+      }
       try {
         if (beforeFlush && device.language === 'glsl' && query)
           timedSubmit(device.gpu, query.stop, () => submit.call(encoder))
@@ -129,12 +155,15 @@ export function meter(device: Hardware, beforeFlush = false) {
   const supported = query ? query.supported : device.capabilities.supports.includes('timestamps')
   return {
     supported,
-    reset() {
+    reset(readback = false) {
+      if (pending) throw Error('Missing idle before measurement')
+      capture = readback
+      batches = []
       previous = device.timing()
       rejected = device.language === 'wgsl' ? device.statistics.rejectedTimings : 0
       submissions = []
       upload = 0
-      armed = true
+      armed = !capture || !!batchSize
     },
     async finish(wall: number) {
       armed = false
@@ -150,10 +179,12 @@ export function meter(device: Hardware, beforeFlush = false) {
             supported,
           )
       const passes = !query && result.gpu !== null ? current!.passes : []
-      return { ...result, submissions, upload, passes }
+      if (pending || (batchSize && !batches.length)) throw Error('Missing signalled fences')
+      return { ...result, submissions, upload, passes, ...(batchSize && { batches }) }
     },
     close() {
       query?.dispose()
+      if (batchSize) device.idle = idle
       device.begin = begin
       device.writeBuffer = writeBuffer
       device.writeTexture = writeTexture

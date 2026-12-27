@@ -76,7 +76,7 @@ async function checkVisibility() {
 
 let prior = 0
 const operations = {
-  async open({ api, beforeFlush }: { api: Api; beforeFlush: boolean }) {
+  async open({ api, beforeFlush, batchSize }: { api: Api; beforeFlush: boolean; batchSize?: number }) {
     if (!crossOriginIsolated || devicePixelRatio !== 1) throw Error('Clock isolation or DPR mismatch')
     device =
       api === 'webgpu'
@@ -89,7 +89,7 @@ const operations = {
       throw Error('Device lost: ' + reason)
     })
     void lost.catch(() => {})
-    clock = meter(device, beforeFlush)
+    clock = meter(device, beforeFlush, batchSize)
     return {
       adapter,
       features: device.capabilities.supports,
@@ -112,7 +112,7 @@ const operations = {
   },
   async day(capture: boolean) {
     // day() has its own command counter. Accept time only from our outer meter.
-    if (!capture) clock.reset()
+    clock.reset(capture)
     const { data, pixels } = await trace.next(capture)
     const { seq, revision, age, position, sky, submitMs, idleMs, memory } = data
     const timing = capture ? null : await clock.finish(idleMs)
@@ -145,7 +145,7 @@ const operations = {
     const { seq, height, mode, capture, mask, points } = input
     const start = performance.now()
     const motion = await road.prepare(seq)
-    if (!capture) clock.reset()
+    clock.reset(capture)
     const before = performance.now()
     road.draw(seq)
     const submitted = performance.now()
