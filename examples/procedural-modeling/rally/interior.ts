@@ -1,4 +1,4 @@
-import { BoxGeometry, CircleGeometry, Quaternion, Vector3 } from 'three'
+import { BoxGeometry, CircleGeometry, Quaternion, Vector3, Ray, Matrix4 } from 'three'
 import { mergeMeshes, type MeshPart } from '../../../packages/rendering/src/host'
 import { type Car, type V, mm, pi, shape, transform, Z } from './parts'
 
@@ -29,15 +29,45 @@ function marks(
   })
 }
 
+// Cast towards the manufactured bolster in the seat frame, including its rake and the rounded ends.
+export function stitchBed(car: Car, id: string, frame: Matrix4, axis: 1 | 2) {
+  const part = car.parts.find((p) => p.id === id)!
+  const { positions, indices } = part.mesh
+  const m = frame.clone().invert().multiply(part.local)
+  const vertices = Array.from({ length: positions.length / 3 }, (_, j) =>
+    new Vector3()
+      .fromArray(positions, 3 * j)
+      .applyMatrix4(m)
+      .multiplyScalar(1000),
+  )
+  const ray = new Ray(new Vector3(), new Vector3().setComponent(axis, -1)),
+    hit = new Vector3()
+  return (p: V) => {
+    ray.origin.fromArray(p).setComponent(axis, 200)
+    let depth = -Infinity
+    for (let i = 0; i < indices.length; i += 3) {
+      if (
+        ray.intersectTriangle(
+          vertices[indices[i]],
+          vertices[indices[i + 1]],
+          vertices[indices[i + 2]],
+          false,
+          hit,
+        )
+      )
+        depth = Math.max(depth, hit.getComponent(axis))
+    }
+    if (!Number.isFinite(depth)) throw Error('Thread outside substrate ' + id)
+    return depth
+  }
+}
+
 function seats(car: Car, side: number) {
   const tag = side < 0 ? 'SeatLeft' : 'SeatRight'
   const frame = transform([365 * side, 405, -270])
   const g = car.group(tag, 'body', frame)
-  const back = car.group(
-    tag + 'Back',
-    'body',
-    frame.clone().multiply(transform([0, 0, -162], [-0.23, 0, 0])),
-  )
+  const reclined = frame.clone().multiply(transform([0, 0, -162], [-0.23, 0, 0]))
+  const back = car.group(tag + 'Back', 'body', reclined)
   for (const s of [-1, 1]) {
     g.box('Rail' + s, 'alloy', [s * 161, -159, 0], [29, 82, 417], 7)
     g.box('Slide' + s, 'rubber', [s * 161, -119, 0], [36, 29, 456], 7)
@@ -109,26 +139,35 @@ function seats(car: Car, side: number) {
   }
   back.box('Headrest', 'leather', [0, 597, -5], [293, 168, 132], 54)
   back.box('HeadPad', 'saddle', [0, 597, 38], [284, 160, 85], 41)
+  const stitch = (name: string, axis: 1 | 2) => {
+    if (!car.kit) return (p: V) => p
+    const bed = stitchBed(car, tag + name, axis === 1 ? frame : reclined, axis)
+    return (p: V): V => new Vector3(...p).setComponent(axis, bed(p) - 0.18).toArray()
+  }
   marks(back, 'Stitches', 'thread', (line) => {
     for (const s of [-1, 1]) {
+      const wing = stitch('BackWing' + s, 2),
+        head = stitch('BackHeadPad', 2)
       for (let i = 0; i < 58; i++) {
         const y = 18 + i * 7
         const p = (t: number): V => [s * (191 - 0.066 * (t - 220)), t, 113.3 - 0.04 * (t - 220)]
-        line(p(y), p(y + 4.5), 1.75)
+        line(wing(p(y)), wing(p(y + 4.5)), 1.75)
       }
       for (let i = 0; i < 14; i++) {
         const y = 550 + i * 7
-        line([s * 97, y, 80.8], [s * 97, y + 4.5, 80.8], 1.6)
+        line(head([s * 97, y, 80.8]), head([s * 97, y + 4.5, 80.8]), 1.6)
       }
     }
   })
   marks(g, 'Stitches', 'thread', (line) => {
-    for (const s of [-1, 1])
+    for (const s of [-1, 1]) {
+      const cheek = stitch('Cheek' + s, 1)
       for (let i = 0; i < 55; i++) {
         const z = -165 + i * 7
         const p = (t: number): V => [s * (193 + 0.027 * (t - 21)), 82 - 0.03 * (21 - t), t]
-        line(p(z), p(z + 4.5), 1.7)
+        line(cheek(p(z)), cheek(p(z + 4.5)), 1.7)
       }
+    }
   })
   g.box('Buckle', 'rubber', [-side * 267, -36, -48], [35, 96, 62], 9, [0, 0, side * 0.1])
   g.box('Release', 'red', [-side * 271, 12, -48], [26, 10, 44], 4)

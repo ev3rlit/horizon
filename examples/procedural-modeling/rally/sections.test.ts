@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Vector3 } from 'three'
+import { stitchBed } from './interior'
+import { Vector3, Ray } from 'three'
 import { buildV4, buildCar } from './car'
 import { stripe } from './reflection'
 import { checkSeams } from './seams'
@@ -73,3 +74,73 @@ for (const state of [base, edited])
       }
     }
   })
+
+test('All stitch ends and midpoints meet the actual upholstery without full burial', () => {
+  let samples = 0
+  for (const side of ['Left', 'Right'])
+    for (const back of [true, false]) {
+      const id = 'Seat' + side + (back ? 'Back' : '')
+      const loops = car.parts.find((p) => p.id === id + 'Stitches')!
+      const axis = back ? 2 : 1
+      const n = back ? 72 : 55
+      const beds = new Map<string, ReturnType<typeof stitchBed>>()
+      for (let i = 0; i < n * 2; i++) {
+        const sign = i < n ? -1 : 1
+        const panel = id + (back ? (i % n >= 58 ? 'HeadPad' : 'Wing' + sign) : 'Cheek' + sign)
+        if (!beds.has(panel)) beds.set(panel, stitchBed(car, panel, loops.local, axis))
+        const points = Array.from({ length: 24 }, (_, v) =>
+          new Vector3().fromArray(loops.mesh.positions, (24 * i + v) * 3).multiplyScalar(1000),
+        )
+        points.sort((a, b) => a.getComponent(3 - axis) - b.getComponent(3 - axis))
+        const center = (start: number) =>
+          points
+            .slice(start, start + 12)
+            .reduce((v, w) => v.add(w), new Vector3())
+            .multiplyScalar(1 / 12)
+        const a = center(0),
+          b = center(12)
+        for (const p of [a, b, a.clone().lerp(b, 0.5)]) {
+          const d = p.getComponent(axis) - beds.get(panel)!(p.toArray())
+          assert.ok(d >= -0.5 && d <= 0.1, panel + ' ' + i + ' ' + d)
+          samples++
+        }
+      }
+    }
+  assert.equal(samples, 1524)
+})
+
+test('Each main lamp admits 73 rays through one pane to a reflector or bulb', () => {
+  for (const [prefix, sign] of [
+    ['LeftLight', -1],
+    ['RightLight', 1],
+  ] as const) {
+    const elements = car.parts.filter((p) => p.id.startsWith(prefix))
+    for (let j = 0; j < 73; j++) {
+      const a = (j * Math.PI) / 12,
+        r = j ? [65, 100, 120][Math.floor((j - 1) / 24)] : 0
+      const ray = new Ray(
+        new Vector3(sign * 618 + r * Math.cos(a), 591 + r * Math.sin(a), 2100).multiplyScalar(0.001),
+        new Vector3(0, 0, -1),
+      )
+      const hits = elements
+        .flatMap(({ mesh, local, id }) => {
+          const test = ray.clone().applyMatrix4(local.clone().invert())
+          const hit = new Vector3(),
+            v = [new Vector3(), new Vector3(), new Vector3()]
+          let min = Infinity
+          for (let i = 0; i < mesh.indices.length; i += 3) {
+            for (let q = 0; q < 3; q++) v[q].fromArray(mesh.positions, 3 * mesh.indices[i + q])
+            if (test.intersectTriangle(v[0], v[1], v[2], false, hit))
+              min = Math.min(min, ray.origin.distanceTo(hit.applyMatrix4(local)))
+          }
+          return Number.isFinite(min) ? [{ id: id.slice(prefix.length), min }] : []
+        })
+        .sort((a, b) => a.min - b.min)
+        .map((h) => h.id)
+      assert.ok(
+        hits[0] === 'Cover' && ['Bowl', 'Reflector', 'Bulb'].includes(hits[1]),
+        prefix + ' ray ' + j + ' ' + hits.join(' '),
+      )
+    }
+  }
+})

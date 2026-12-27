@@ -145,7 +145,7 @@ function lamp(car: Car, side: number, aux: boolean) {
   }
   ring('Seal', 'ink', c(4), r + 3, aux ? 6 : 10)
   ring('Bezel', 'chrome', c(8), r - 2, aux ? 5 : 9)
-  ring('Reflector', 'alloy', c(6), r - 11, 4)
+  ring('Reflector', 'alloy', c(car.kit ? 1 : 6), r - 11, 4)
   lathe(
     'Bowl',
     aux ? 'gold' : 'chrome',
@@ -179,7 +179,7 @@ function lamp(car: Car, side: number, aux: boolean) {
       rim,
       64,
     )
-    ring('Ferrule', 'brass', c(-34), 21 * k, 2.2 * k, rim)
+    ring('Ferrule', 'brass', c(-34), 21 * k, 2.2 * k)
     ball('Bulb', aux ? 'amber' : 'bulb', c(-22), [14 * k, 14 * k, 13])
     for (const d of [-1, 1])
       tube(
@@ -200,12 +200,12 @@ function lamp(car: Car, side: number, aux: boolean) {
         [18 * k, -4],
         [17 * k, 2],
         [12 * k, 5],
-        [0.1, 7],
+        [5 * k, 7],
       ],
       rim,
       48,
     )
-    ring('Edge', 'chrome', c(-11), 18 * k, 1.1 * k, rim)
+    ring('Edge', 'chrome', c(-11), 18 * k, 1.1 * k)
   } else ball('Bulb', aux ? 'amber' : 'bulb', c(-25), [r * 0.24, r * 0.24, 19])
   const rad = r - 9
   // A shallow domed lens, sampled once. The flutes sit inside the cover.
