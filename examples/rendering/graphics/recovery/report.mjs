@@ -20,6 +20,7 @@ import { inspectRGB } from './floor-rgb.mjs'
 import { inspectContact } from './contact.mjs'
 import { combinedAudit } from './combined-check.mjs'
 import { inspectSky } from './sky-check.mjs'
+import { residualSky } from './sky-residual.mjs'
 import { optionCosts } from './option-cost-check.mjs'
 import { effects } from './exposures.mjs'
 import { inspectFloor, acceptFloor, replayFloorChanges } from './approach-check.mjs'
@@ -222,7 +223,13 @@ function domain(api) {
       costs: floorCosts(api),
       display: inspectRGB(api),
     },
-    sky: { original: sky, geometry, limited, costs: optionCosts(api, 'skyCosts') },
+    sky: {
+      original: sky,
+      geometry,
+      limited,
+      variation: residualSky(api),
+      costs: optionCosts(api, 'skyCosts'),
+    },
     ground: {
       costs: optionCosts(api, 'stoneCosts'),
       originalOrder: survey.order,
