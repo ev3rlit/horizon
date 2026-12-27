@@ -5,6 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import { checkInventory, gate, inventory } from './audit.mjs'
 import { controls, elapsed, quantiles, submit, trial } from './clock.mjs'
 import { lightHistory, sessions } from './records.mjs'
+import { qualify } from './probes.mjs'
 import { inspectDepth } from './surface.mjs'
 
 const open = (file) =>
@@ -71,6 +72,10 @@ test('the original session, tick, display count and device interval must match',
     /toneMapping/,
   )
   assert.throws(() => change({ passes: row.timing.passes.slice(1) }), /union/)
+  for (const pass of ['road.hit', 'present', 'geometry.draw']) {
+    const passes = row.timing.passes.map((p) => (item.labels[p[0]] === pass ? [p[0]] : p))
+    assert.throws(() => change({ passes }), /empty pass/)
+  }
   assert.throws(() => trial({ ...data, measures: data.measures.slice(1) }, item.labels, false))
   data.measures[150].weather = 1
   assert.throws(() => lightHistory(data))
@@ -94,4 +99,11 @@ test('a below-threshold depth difference can still miss the millimetre contact b
   assert.throws(() => inspectDepth([], points), /missing/)
   assert.throws(() => inspectDepth([0.010009], points), /1 mm/)
   assert.throws(() => inspectDepth([0.01002], points), /depth mismatch/)
+})
+
+test('a probe cannot change its reference together with its measured value', () => {
+  const probes = open('probes')
+  const record = probes.checks[0].results.find((t) => t.tag === 'cells').values
+  record.edge.actual[4][0] = record.edge.expected[4][0] = 42
+  assert.throws(() => qualify(probes, probes.input), /cell edge/)
 })

@@ -1,6 +1,35 @@
 import assert from 'node:assert/strict'
 import { checkStats, elapsed, near } from './clock.mjs'
 
+// For a zero-jitter unit lattice, find the two nearest points by enumeration.
+// Approximate the gradient of their distance gap with symmetric differences.
+function cell(i) {
+  const point = [((i % 4) + 0.5) / 4, i & 4 ? 9 / 16 : 7 / 16, i & 8 ? 17 / 32 : 15 / 32]
+  function candidates(p) {
+    const list = []
+    for (const x of [-0.5, 0.5, 1.5])
+      for (const y of [-0.5, 0.5, 1.5])
+        for (const z of [-0.5, 0.5, 1.5]) {
+          const delta = [p[0] - x, p[1] - y, p[2] - z]
+          list.push([...delta, Math.hypot(...delta)])
+        }
+    return list.sort((a, b) => a[3] - b[3])
+  }
+  function gap(p) {
+    const [a, b] = candidates(p)
+    return 0.5 * (b[3] - a[3])
+  }
+  const [nearest, next] = candidates(point)
+  const gradient = point.map((_, k) => {
+    const p = point.slice(),
+      m = point.slice()
+    p[k] += 1e-6
+    m[k] -= 1e-6
+    return (gap(p) - gap(m)) / 2e-6
+  })
+  return { nearest, next, edge: [...gradient, gap(point)] }
+}
+
 // 04 kept the per-pass timestamps of the small day scene only in the local files.
 function day(result, raw, legacy) {
   const { values, valid, idle, ratio, gpu, counts } = result
@@ -94,11 +123,14 @@ export function qualify(record, input, loadRaw) {
         assert.deepEqual(v.unoccluded.slice(0, 2), [40, 50])
         assert.deepEqual(v.occluded.slice(0, 2), [10, 12.5])
       } else if (tag === 'cells') {
-        for (const { expected, actual } of [v.nearest, v.next, v.edge]) {
+        const cells = Array.from({ length: 16 }, (_, i) => cell(i))
+        for (const key of ['nearest', 'next', 'edge']) {
+          const { expected, actual } = v[key]
           assert.equal(actual.length, 16)
           assert.equal(expected.flat().length, 64)
           assert.equal(actual.flat().length, 64)
-          const target = expected.flat()
+          const target = cells.flatMap((c) => c[key])
+          expected.flat().forEach((x, i) => near(x, target[i], 'cell ' + key))
           actual.flat().forEach((x, i) => assert(Math.abs(x - target[i]) <= 1e-5))
         }
       } else if (tag === 'sky') {
@@ -109,7 +141,11 @@ export function qualify(record, input, loadRaw) {
         )
         for (const { outputs } of v.frames) {
           assert.equal(outputs.length, 2)
-          for (const { soil, color } of outputs) assert(soil.error <= 1e-5 && color.error <= 1 / 255)
+          for (const { soil, color } of outputs) {
+            assert(soil.count === 4 && color.count === 1024)
+            assert(Math.abs(soil.first - 0.2) < 1e-6 && Math.abs(color.first - 0.22 * 0.9) <= 1 / 255)
+            assert(soil.error <= 1e-6 && color.error <= 1 / 255)
+          }
         }
       } else if (tag === 'first' || tag === 'short') {
         assert.equal(result.frames, tag === 'first' ? 1 : 5)

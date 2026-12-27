@@ -58,10 +58,21 @@ export function submit(row, labels, temporal) {
   for (const [i, ...range] of t.passes) {
     assert(Number.isInteger(i) && labels[i] && [0, 2].includes(range.length), 'invalid pass')
     names.push(labels[i])
-    if (range.length) spans.push(range)
+    if (range.length) {
+      assert(range[1] > range[0], 'empty interval for ' + labels[i])
+      spans.push(range)
+    } else {
+      assert(
+        ['geometry.emission', 'shadow.cascade0.still.masked', 'shadow.cascade1.still.masked'].includes(
+          labels[i],
+        ),
+        'empty pass ' + labels[i],
+      )
+    }
   }
   const resolve = temporal ? 'temporal.accumulate' : 'resolve.bilinear'
   for (const required of [
+    'geometry.draw',
     'road.hit',
     'terrain.draw',
     'lighting.occlusion',
@@ -74,6 +85,8 @@ export function submit(row, labels, temporal) {
   ]) {
     assert.equal(names.filter((n) => n === required).length, 1, required + ' at ' + seq)
   }
+  const forbidden = temporal ? 'resolve.bilinear' : 'temporal.accumulate'
+  assert(!names.includes(forbidden), 'duplicate resolve')
   assert.deepEqual(names.slice(-2), ['toneMapping', 'present'])
   const ms = elapsed(spans)
   near(t.gpu, ms, 'union at ' + seq)
