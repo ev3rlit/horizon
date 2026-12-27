@@ -194,3 +194,68 @@ test('P0-D game replay detects damage on a complete line with a fresh byte hash'
   assert(corrupted.issues.some((i) => i.line === 1 && i.message.includes('재생 불일치')))
   assert.equal(corrupted.rows.length, 0)
 })
+
+test(
+  'P4-A/B/C saved fixed inputs, a single fork and paired full games have different denominators',
+  fixture,
+  async () => {
+    const files = read()
+    const { comparison: c, runId } = await analyze(files)
+    assert.equal(c.probes.length, 64)
+    assert(c.modelVerified)
+    assert.deepEqual(c.fork, [
+      { actions: [8, 2, 0, 1], reward: -0.9 },
+      { actions: [0, 2, 0, 2], reward: -0.7 },
+    ])
+    assert.equal(c.scores.length, 3)
+    assert(c.scores.every((s) => s.total === 4 && s.wins + s.losses + s.draws === 4))
+    if (runId === '065e4840-0190-450b-8940-cafcafb5efac') {
+      assert.equal(c.changed, 40)
+      assert.deepEqual(
+        c.scores.map((r) => r.wins),
+        [1, 0, 0],
+      )
+      assert.deepEqual([c.probes[6].before, c.probes[6].after], [15, 16])
+      assert.match(c.probes[6].beforeLabel, /수수/)
+      assert.match(c.probes[6].afterLabel, /누룽지/)
+    }
+  },
+)
+
+test(
+  'P4-D incomplete models preserve saved answers, corrupt comparisons are quarantined',
+  fixture,
+  async () => {
+    const noModel = read()
+    noModel.delete('run/before/model.zip')
+    const stored = await analyze(noModel)
+    assert(!stored.comparison.modelVerified)
+    assert.equal(stored.comparison.probes.length, 64)
+    for (const filename of [
+      'run/after/model.zip',
+      'run/after/normalization.json',
+      'run/before/spec.json',
+    ]) {
+      const files = read()
+      files.set(filename, Buffer.from('incompatible'))
+      assert.equal((await analyze(files)).comparison.probes.length, 0)
+    }
+    for (const field of ['mask', 'observation']) {
+      const files = read(),
+        p = json(files, 'probes.json')
+      p[6][field][0] = field === 'mask' ? !p[6][field][0] : 0
+      files.set('probes.json', Buffer.from(JSON.stringify(p)))
+      const done = json(files, 'completed.json')
+      done.files['probes.json'] = await digest(files.get('probes.json')!)
+      files.set('completed.json', Buffer.from(JSON.stringify(done)))
+      const result = await analyze(files)
+      assert.equal(result.comparison.probes.length, 0)
+      assert(result.issues.some((i) => i.message.includes('마스크 불일치')))
+    }
+    const duplicate = read()
+    const original = json(duplicate, 'check-after/evaluation.json')
+    original.journeys[2] = original.journeys[1]
+    duplicate.set('check-after/evaluation.json', Buffer.from(JSON.stringify(original)))
+    assert.equal((await analyze(duplicate)).comparison.scores.length, 0)
+  },
+)
