@@ -63,15 +63,19 @@ test('P3-D · replay precedes an acknowledgement, duplicate packets are idempote
   const reconnect = call()
   assert.equal((await request(reconnect, { hello: hello() })).welcome.ackThrough, 6)
   assert.equal((await request(reconnect, event(7))).ack, 7)
+  assert.equal((await request(reconnect, event(8))).ack, 8)
+  assert.deepEqual((await request(reconnect, event(10))).replay, { first: 9, last: 9 })
+  assert.equal((await request(reconnect, event(9))).ack, 10)
+  assert.equal((await request(reconnect, event(10))).ack, 10)
   assert.deepEqual(
     events.map((e) => e.seq),
-    [1, 2, 3, 6, 7],
+    [1, 2, 3, 6, 7, 8, 9, 10],
   )
   assert.equal(events[3].kind, 'Gap')
   const error = once(reconnect, 'error')
   reconnect.write(event(7, 'Selected'))
   assert.equal((await error)[0].code, grpc.status.INVALID_ARGUMENT)
-  assert.equal(events.length, 5)
+  assert.equal(events.length, 8)
 })
 
 test('P3-D · a wrong scope, incompatible version or proof cannot register a stream', async (t) => {
