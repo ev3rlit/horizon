@@ -28,7 +28,7 @@ const names = ['native', 'spatial', 'temporal', 'taa']
 // disappear from a recalculation merely because its archive is absent.
 export const schedules = {
   720: { native: [], spatial: [], temporal: ['covered'], taa: ['covered'] },
-  1080: { native: [], spatial: [], temporal: [], taa: [] },
+  1080: { native: [], spatial: [], temporal: ['covered'], taa: ['covered'] },
 }
 export const verifiedPairs = []
 

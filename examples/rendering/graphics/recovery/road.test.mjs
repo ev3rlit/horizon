@@ -63,15 +63,16 @@ test('a mixed group cannot be attributed to the aerial integration alone', () =>
   assert.equal(r.sharedMs.p50, 18)
 })
 
-test('720p corrected resolves pass both image checks yet miss the cost target', async () => {
-  const rows = await auditRoad({ heights: [720], versions: 'registered' })
-  for (const mode of ['temporal', 'taa']) {
-    const a = rows['webgl2-720-' + mode + '-baseline']
-    const b = rows['webgl2-720-' + mode + '-covered']
-    assert.equal(b.same, 120)
-    assert.equal(b.stats.valid, 1200)
-    assert.equal(b.deviation, a.deviation)
-    assert(b.reveal < a.reveal)
-    assert(b.adoption.image && !b.adoption.enough && !b.adoption.pass)
-  }
+test('both corrected resolutions pass image checks yet miss the cost target', async () => {
+  const rows = await auditRoad({ versions: 'registered' })
+  for (const h of [720, 1080])
+    for (const mode of ['temporal', 'taa']) {
+      const a = rows['webgl2-' + h + '-' + mode + '-baseline']
+      const b = rows['webgl2-' + h + '-' + mode + '-covered']
+      assert.equal(b.same, 120)
+      assert.equal(b.stats.valid, 1200)
+      assert.equal(b.deviation, a.deviation)
+      assert(b.reveal < a.reveal)
+      assert(b.adoption.image && !b.adoption.enough && !b.adoption.pass)
+    }
 })
