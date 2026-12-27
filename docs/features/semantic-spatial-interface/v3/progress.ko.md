@@ -14,6 +14,16 @@
 
 독립적으로 작성한 [첨탑과 하늘](panel-example.mjs)은 Chrome에서 선택·취소·적용·충돌 거절과 다른 프로필의 배치 복원을 통과했다. 같은 패널에 카메라 초점 요청을 연결할 수 없었다. 이번 01 분석은 여기까지이며, 후속 02의 쟁점은 선택·실행 관측·명령을 공개할 범위다. 제품 구현이나 기존 W01~W13의 미실행 항목 판정은 바꾸지 않았다.
 
+## 후속 02 Max · 독립 제작 계약
+
+2026-12-27 · [통합 설계](panel-contract.ko.md) · [공개 타입](panel-contract.ts) · [18개 인수 조건](panel-acceptance.ko.md) · [03 Ultra 통합 구현 요청](panel-development.ko.md)
+
+**설계를 확정했다. 제품 판정은 통과 0, 실패 0, 미실행 18개다.** 엔진의 기존 UI 선언에 공개 관측·명령 계획을 연결하고, 에디터가 권한과 확정을 맡는다. Everlight와 사용자 Foundation이 같은 계획을 각각 표현한다. 제품 코드·기존 패널·저장 파일은 변경하지 않았다.
+
+- `039019f7`에서 작성 API와 호스트 경계, `4ba47449`에서 세 과제의 기대값, `35ae00e6`에서 필드별 편집 권한과 모드별 효과 제한을 기록했다.
+- [설계 검산](panel-acceptance.ko.md#설계-검산과-제품-판정)에서 타입 검사와 SDK 표본을 통과했다. 식별자 18개가 모두 인수표와 대응한다. `node --import tsx --test --test-concurrency=2 packages/editor/tests/*.test.ts` 183개, `npm run test:ui:v3` 145개가 통과했다. 새 배포물 설치, 실제 패널 장착, 브라우저·Electron과 성능 검증은 아직 실행하지 않았다.
+- 재개 지점은 H0다. 기존 워크트리에서 H0~H3을 한 번에 구현한다. 외부 작성자가 사용할 배포물을 H2에서 고정하고 H3에서 세 패널의 독립성을 증명한다.
+
 ## 직접 확인하기
 
 1. 저장소 루트에서 `npm --prefix packages/editor run dev`로 기존 에디터를 연다. **도구 추가 → UI**로 현재 캔버스에 [UI 객체](../../../../packages/editor/src/ui/Play.tsx)를 놓는다. 기존 WeatherHud와 UI 선언 편집을 이 객체에서 사용한다.
