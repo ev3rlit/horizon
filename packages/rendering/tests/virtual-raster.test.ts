@@ -41,13 +41,14 @@ test('a compact dispatch drives both raster passes and resolves only after the d
   for (const item of [depth, owner]) {
     assert.equal(item.pass.type, 'compute')
     assert.deepEqual(item.pass.workgroups, { indirect: 'geometry.virtual.dispatch' })
-    assert.ok(item.after.includes(classify.pass.id))
+    assert.ok(item.after.includes(phase('prepare').pass.id))
   }
   assert.ok(owner.after.includes(depth.pass.id))
   assert.ok(plan.passes.find((p) => p.pass.id === 'probe')!.after.includes(owner.pass.id))
   const visibility = (item: typeof depth) =>
     item.writes.find((w) => w.write.resource === 'geometry.virtual.visibility')!.write
-  assert.equal(visibility(classify).clear, undefined)
+  assert.ok(phase('prepare').after.includes(classify.pass.id))
+  assert.equal(visibility(phase('prepare')).clear, undefined)
   assert.equal(visibility(depth).mode, 'modify')
   assert.equal(visibility(owner).mode, 'modify')
   assert.ok(plan.passes.some((p) => p.pass.id === 'geometry.virtual.readRaster'))
@@ -60,8 +61,29 @@ test('the WGSL linker makes only the field being elected atomic in each phase', 
     return linkProgram(planned, 0, plan, 'wgsl').wgsl!.source.code
   }
   assert.match(source('classify'), /x: atomic<u32>/)
+  assert.match(source('classify'), /marked: atomic<u32>/)
+  assert.match(source('prepare'), /VirtualTileDraw/)
   assert.match(source('depth'), /depthBits: atomic<u32>,\s+owner: u32/)
   assert.match(source('owner'), /depthBits: u32,\s+owner: atomic<u32>/)
+})
+
+test('the material resolve links its indirect draw to the compact tile table', async () => {
+  const { drawn } = await import('./gpu/geometry.world')
+  const { standardMaterial } = await import('../src/features/material')
+  const plan = compilePlan(
+    drawn({ virtual: true, virtualRaster: true, occlusion: true }, standardMaterial()),
+    webgpu,
+  )
+  const resolve = plan.passes.find((p) => p.pass.id === 'geometry.virtual.resolve')!
+  assert.ok(resolve.pass.type === 'raster')
+  assert.deepEqual(resolve.pass.draw, {
+    kind: 'indirectVertices',
+    args: 'geometry.virtual.tileDraw',
+    count: 1,
+  })
+  const source = linkProgram(resolve, 0, plan, 'wgsl').wgsl!.source.code
+  assert.match(source, /virtual_tiles\[index\].tile/)
+  assert.match(source, /TileVertex/)
 })
 
 // From packages/rendering: EVERLIGHT_RASTER_GPU=1 node --import tsx --test tests/virtual-raster.test.ts
@@ -178,17 +200,18 @@ if (process.env.EVERLIGHT_RASTER_GPU === '1')
             const route = (await view.capture('geometry.virtual.route')).data
             routes = instances.map((_, i) => route[2 * i])
             const visibility = (await view.capture('geometry.virtual.visibility')).data
-            depth = new Float32Array(visibility.buffer, visibility.byteOffset)[2 * (96 + 64 * 192)]
-            owners = Array.from(visibility)
+            const map = (await view.capture('geometry.virtual.tiles')).data
+            const used = (await view.capture('geometry.virtual.tileDraw')).data[1]
+            const slot = map[4 * ((64 >> 4) * 12 + (96 >> 4)) + 1]
+            depth = new Float32Array(visibility.buffer, visibility.byteOffset)[2 * slot * 256]
+            owners = Array.from(visibility.slice(0, used * 256 * 2))
               .filter((v, i) => i % 2 === 1 && v > 0)
               .map((owner) => owner >>> 16)
             // Turning away produces an empty indirect dispatch. No prior owner or count may survive.
             await view.update({ camera: fixture.eye([0, 0, 0], [0, 0, 1]) })
             view.render({ time: 1 + 1 / 60, delta: 1 / 60, cut: true })
             afterTurn = Array.from((await view.capture('geometry.virtual.rasterCounts')).data)
-            afterTurn.push(
-              Number((await view.capture('geometry.virtual.visibility')).data.some((v) => v !== 0)),
-            )
+            afterTurn.push((await view.capture('geometry.virtual.tileDraw')).data[1])
           }
           const [a, b] = depths
           return {

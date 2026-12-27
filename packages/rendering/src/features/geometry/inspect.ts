@@ -1,5 +1,6 @@
 import type { ListPart, InstanceList } from '../common/culling'
 import type { DebugView, Read, Write } from '../../ir/types'
+import { tileVertex } from './raster'
 import {
   buffer,
   debugView,
@@ -205,20 +206,23 @@ export function geometryViews(
             writes: target,
             reads: [
               read('geometry.virtual.visibility', { as: 'virtual_pixels' }),
+              read('geometry.virtual.tiles', { as: 'virtual_tiles' }),
               read('geometry.lod', { as: 'lods' }),
             ],
-            uniforms: { width: u32(input('virtual.width')) },
+            draw: { kind: 'indirectVertices', args: 'geometry.virtual.tileDraw', count: 1 },
+            cull: 'none',
             program: {
               uses,
               code: wgsl`
+                ${tileVertex}
                 struct VirtualMark {
                   @location(0) marks: vec4f,
                   @builtin(frag_depth) depth: f32,
                 }
                 @fragment
-                fn fragment(in: Screen) -> VirtualMark {
+                fn fragment(in: TileVertex) -> VirtualMark {
                   let pixel = vec2u(in.position.xy);
-                  let hit = virtual_pixels[pixel.y * u.width + pixel.x];
+                  let hit = virtual_pixels[in.offset + (pixel.y & 15u) * 16u + (pixel.x & 15u)];
                   if (hit.owner == 0u) { discard; }
                   let slot = hit.owner >> 16u;
                   var marks = geometry_mark(slot, lods[slot].selection, 0u, false);

@@ -6,6 +6,25 @@ const route = 'geometry.virtual.route'
 const dispatch = 'geometry.virtual.dispatch'
 const visibility = 'geometry.virtual.visibility'
 const counts = 'geometry.virtual.rasterCounts'
+const tiles = 'geometry.virtual.tiles'
+const tileDraw = 'geometry.virtual.tileDraw'
+
+// The tile origin is always even. All lanes in a derivative quad see one
+// owner table, including the uncovered lanes on silhouette edges.
+export const tileVertex = wgsl`
+  struct TileVertex {
+    @builtin(position) position:vec4f,
+    @location(0) @interpolate(flat) offset:u32,
+  }
+  @vertex fn vertex(@builtin(vertex_index) corner:u32,@builtin(instance_index) index:u32) -> TileVertex {
+    let columns = (u32(view.renderSize.x) + 15u) / 16u;
+    let tile = virtual_tiles[index].tile;
+    let x = select(0u,1u,corner==1u || corner==2u || corner==4u);
+    let y = select(0u,1u,corner==2u || corner>=4u);
+    let p = vec2f(vec2u(tile%columns+x, tile/columns+y)*16u);
+    return TileVertex(vec4f((p/view.renderSize*2.0-1.0)*vec2f(1.0,-1.0),0.0,1.0),index*256u);
+  }
+`
 const bands = 4
 const lanes = 128
 
@@ -29,12 +48,25 @@ export function virtualRaster(): readonly ListPart[] {
       usage: ['storage', 'indirect'],
       lifetime: lifetime.frame(),
     }),
+    buffer(tiles, {
+      struct: 'VirtualTile',
+      fields: { marked: 'u32', slot: 'u32', tile: 'u32', total: 'u32' },
+      count: input('virtual.tileCount'),
+      lifetime: lifetime.frame(),
+    }),
+    buffer(tileDraw, {
+      struct: 'VirtualTileDraw',
+      fields: { vertices: 'u32', instances: 'u32', first: 'u32', base: 'u32' },
+      count: 1,
+      usage: ['storage', 'indirect'],
+      lifetime: lifetime.frame(),
+    }),
     buffer(visibility, {
       description:
         'Top left origin. Reversed f32 depth bits and slot:16 | (triangle + 1):16. Zero misses.',
       struct: 'VirtualVisibility',
       fields: { depthBits: 'u32', owner: 'u32' },
-      count: input('virtual.pixels'),
+      count: input('virtual.tilePixels'),
       lifetime: lifetime.frame(),
     }),
     buffer(counts, {
@@ -50,7 +82,7 @@ export function virtualRaster(): readonly ListPart[] {
       writes: [
         write(route, { as: 'routes' }),
         write(dispatch, { as: 'groups', clear: 0 }),
-        write(visibility, { as: 'cells' }),
+        write(tiles, { as: 'tiles', clear: 0 }),
         write(counts, { as: 'counters' }),
       ],
       uniforms: {
@@ -58,8 +90,7 @@ export function virtualRaster(): readonly ListPart[] {
         enabled: u32(input('virtual.rasterEnabled')),
         planes: uniformArray('vec4f', 6, input('camera.frustum')),
       },
-      // One lane per encodable slot, also clearing pixels at a fixed stride. This avoids a
-      // full-resolution host allocation and upload and stays under the 1D dispatch limit at 8K.
+      // One lane per encodable slot. Claim a tile once, independent of submission order.
       workgroups: [256, 1, 1],
       program: {
         uses: ['culling.bounds'],
@@ -71,10 +102,6 @@ export function virtualRaster(): readonly ListPart[] {
               groups[0].y = ${bands}u;
               groups[0].z = 1u;
               counters[0] = VirtualRasterCounts(0u, 0u, 0u);
-            }
-            let pixels = u32(view.renderSize.x) * u32(view.renderSize.y);
-            for (var index = i; index < pixels; index += 65536u) {
-              cells[index] = VirtualVisibility(0u, 0u);
             }
             if (i >= u.count) { return; }
             for (var slot = i; slot < u.count; slot += 65536u) {
@@ -97,12 +124,71 @@ export function virtualRaster(): readonly ListPart[] {
                 return;
               }
             }
+            // Project all corners at positive w. If an enclosing box crosses
+            // the near plane, leave that cluster on the hardware list.
+            var lo = view.renderSize;
+            var hi = vec2f(0.0);
+            for(var k=0u;k<8u;k++){
+              let side = vec3f(vec3u(k,k>>1u,k>>2u)&vec3u(1u))*2.0-1.0;
+              let clip = view.viewProjection * vec4f(center + side * culling_instances[i].extent,1.0);
+              if(clip.w<=view.near){return;}
+              let point=(clip.xy/clip.w*vec2f(0.5,-0.5)+0.5)*view.renderSize;
+              lo=min(lo,point);
+              hi=max(hi,point);
+            }
+            let lower=vec2u(clamp(lo-1.0,vec2f(0.0),view.renderSize-1.0))/16u;
+            let upper=vec2u(clamp(hi+1.0,vec2f(0.0),view.renderSize-1.0))/16u;
+            let columns=(u32(view.renderSize.x)+15u)/16u;
+            for(var y=lower.y;y<=upper.y;y++){
+              for(var x=lower.x;x<=upper.x;x++){
+                let t=y*columns+x;
+                if(atomicExchange(&tiles[t].marked,1u)==0u){
+                  let slotIndex=atomicAdd(&tiles[0].total,1u);
+                  tiles[slotIndex].tile=t;
+                  tiles[t].slot=slotIndex;
+                }
+              }
+            }
             routes[i].soft = 1u;
             let at = atomicAdd(&groups[0].x, 1u);
             routes[at].slot = i;
           }
         `,
       },
+    }),
+    pass.compute('geometry.virtual.prepare', {
+      reads: [read(tiles, { as: 'tiles' })],
+      writes: [
+        write(route, { as: 'routes', mode: 'modify' }),
+        write(dispatch, { as: 'groups', mode: 'modify' }),
+        write(tileDraw, { as: 'draws' }),
+        write(visibility, { as: 'cells' }),
+      ],
+      uniforms: {
+        capacity: u32(input('virtual.tileCapacity')),
+        count: u32(input('scene.instances.count')),
+      },
+      workgroups: [256, 1, 1],
+      program: wgsl`
+        @compute @workgroup_size(256)
+        fn main(@builtin(global_invocation_id) id:vec3u){
+          let total=tiles[0].total;
+          // This barrier between passes precedes both hardware culling and
+          // compute rasterization. A full arena can never drop a triangle.
+          let tile_count=select(total,0u,total>u.capacity);
+          if(id.x==0u) {
+            draws[0]=VirtualTileDraw(6u,tile_count,0u,0u);
+            if(tile_count==0u){groups[0].x=0u;}
+          }
+          if(tile_count==0u){
+            for(var s=id.x;s<u.count;s+=65536u){routes[s].soft=0u;}
+            return;
+          }
+          for(var cell=id.x;cell<tile_count*256u;cell+=65536u){
+            cells[cell]=VirtualVisibility(0u,0u);
+          }
+        }
+      `,
     }),
     rasterize('depth'),
     rasterize('owner'),
@@ -126,6 +212,7 @@ function rasterize(stage: 'depth' | 'owner') {
       read('scene.indices', { as: 'indices' }),
       read('scene.meshes', { as: 'meshes' }),
       read(route, { as: 'routes' }),
+      read(tiles, { as: 'tiles' }),
       ...(depth ? [] : [read(counts, { as: 'counters' })]),
     ],
     writes: [
@@ -192,7 +279,8 @@ function rasterize(stage: 'depth' | 'owner') {
                 let distance = dot(e, z);
                 if (distance <= 0.0 || distance > 1.0) { continue; }
                 let bits = bitcast<u32>(distance);
-                let pixel = u32(y) * u32(view.renderSize.x) + u32(x);
+                let address = (u32(y)>>4u)*((u32(view.renderSize.x)+15u)/16u)+(u32(x)>>4u);
+                let pixel = tiles[address].slot*256u + (u32(y)&15u)*16u+(u32(x)&15u);
                 ${
                   depth
                     ? wgsl`

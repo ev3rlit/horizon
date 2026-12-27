@@ -159,6 +159,9 @@ export function hierarchyHost(
     'virtual.width': (ctx) => ctx.renderSize[0],
     'virtual.height': (ctx) => ctx.renderSize[1],
     'virtual.pixels': (ctx) => ctx.renderSize[0] * ctx.renderSize[1],
+    'virtual.tileCount': (ctx) => tileCount(ctx.renderSize),
+    'virtual.tileCapacity': (ctx) => Math.max(1, Math.floor(tileCount(ctx.renderSize) / 2)),
+    'virtual.tilePixels': (ctx) => Math.max(1, Math.floor(tileCount(ctx.renderSize) / 2)) * 256,
   }
   const operations: HostModule['operations'] = {
     'scene.uploadHierarchy': (ctx) => {
@@ -198,3 +201,5 @@ export function hierarchyHost(
   }
   return { inputs, dimensions, operations, changedCut }
 }
+
+const tileCount = ([w, h]: readonly number[]) => Math.ceil(w / 16) * Math.ceil(h / 16)
