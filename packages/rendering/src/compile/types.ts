@@ -153,13 +153,16 @@ export type FrameRequest = Readonly<{
   /** Most cycle parts to run in this frame. The first result of a cycle ignores it, because
    * its consumers would otherwise read storage that nobody has written. */
   budget?: number
+  /** 'dependency' spends available parts on linked frequency cycles in producer order.
+   * Independent cycles and the default 'paced' spread work across each period. */
+  cycleOrder?: 'paced' | 'dependency'
 }>
 export type PassState = 'ran' | 'part' | 'fresh' | 'disabled' | 'outOfRange'
 /** A proposed cycle transition. Only a submitted frame advances the host's counters. */
 export type CycleDecision = Readonly<{
   id: Id
   update: Update['kind']
-  reason: 'first' | 'continue' | 'fresh' | 'budget' | 'reader' | Update['kind']
+  reason: 'first' | 'continue' | 'fresh' | 'budget' | 'reader' | 'producer' | Update['kind']
   /** Work done and budget spent. First results are not charged. */
   parts: number
   charged: number

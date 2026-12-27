@@ -13,11 +13,14 @@ import {
   lakeDepth,
   rasterizeField,
   resampleRaster,
+  sampleRaster,
   skyRaster,
   slideErosion,
   slopeRaster,
   spreadArea,
   streamErosion,
+  terrain,
+  terrainShadows,
   waterErosion,
   wetnessRaster,
   type Raster,
@@ -32,6 +35,7 @@ import {
   updateRelief,
   type Patch,
 } from '../src/features/terrain/levels'
+import { terrainIndices } from '../src/features/terrain/host'
 import { fault } from './graph-fixtures'
 
 const near = (value: number, wanted: number, gap: number, what = '') =>
@@ -306,4 +310,111 @@ test('Erosion takes rasters for its parameters and refuses wrong ones', () => {
   const other = resampleRaster(none, gridFor(16, 16))
   fault(() => streamErosion(heights, { uplift: other, erodibility: 1e-5, years: 1, steps: 1 }), 'raster')
   fault(() => slideErosion(heights, { angle: 0.6, steps: -1 }), 'erosion')
+})
+
+const stepRamp = (n: number) =>
+  createRaster(
+    { columns: n, rows: n, origin: [0, 0], spacing: 1 },
+    Float32Array.from({ length: n * n }, (_, i) => (i % n < 2 ? 0 : 0.4)),
+  )
+const rampHeight = (x: number) => Math.max(0, Math.min(0.4, (x - 1) * 0.4))
+
+test('Linear grounding agrees with the ramp on both sides of the shoreline and keeps cubic as default', () => {
+  const raster = stepRamp(4)
+  const ground = groundOf(raster, { filter: 'linear' })
+  for (const x of [-0.1, 0, 1, 1.2, 1.225, 1.25, 1.5, 1.75, 2, 3.1]) {
+    near(ground.height(x, 1.5), rampHeight(x), 1e-6)
+    near(sampleRaster(raster, x, 1.5, { filter: 'linear' }), rampHeight(x), 1e-6)
+  }
+  near(groundOf(raster).height(1.25, 1.5), 0.08125, 1e-6)
+  near(groundOf(raster).height(1.75, 1.5), 0.31875, 1e-6)
+  near(ground.raycast([1.25, 1, 1.5], [0, -1, 0])!.position[1], 0.1, 1e-3)
+})
+
+test('The height field, terrain and its shadow use the requested height interpolant', () => {
+  for (const filter of [undefined, 'linear', 'cubic'] as const) {
+    const ground = terrain({ size: [9, 9], quads: 8, refinement: 3, filter })
+    const implementations = [...ground.features, ...terrainShadows({ cascades: 1 }).features].flatMap(
+      (f) => f.implementations,
+    )
+    const modules = implementations.flatMap((i) => i.modules ?? [])
+    const passes = implementations.flatMap((i) => i.passes ?? [])
+    for (const id of ['field.terrain.height', 'terrain.shape']) {
+      const code = modules.find((m) => m.id === id)!.code
+      assert.ok(code.includes('raster_terrain_heights_' + (filter ?? 'cubic') + '('), id)
+    }
+    for (const id of ['terrain.draw', 'terrain.shadow0.draw']) {
+      const pass = passes.find((p) => p.id === id)!
+      assert.ok('program' in pass && pass.program.uses?.includes('terrain.shape'))
+      assert.ok(pass.program.code.includes('terrain_vertex('))
+    }
+  }
+})
+
+test('The indexed triangles on the Z-invariant ramp stay within 1 mm at every contact across LOD changes', () => {
+  const raster = stepRamp(9)
+  const options = { quads: 8, refinement: 3, closeDistance: 0 }
+  const layout = layoutOf(raster, options)!
+  const relief = createRelief(layout)
+  updateRelief(relief, raster, whole(raster))
+  const ranges = rangesOf(relief, 0.004)
+  const indices = terrainIndices(layout.quads)
+  const levels = new Set<number>()
+  const transitions = new Set<number>()
+  const contacts = [1.2, 1.225, 1.25, 1.5, 1.75].flatMap((x) => [
+    [x, 1.5],
+    [x + 0.6, 2.3],
+    [x + 1.6, 0.3],
+    [x + 2.2, 1.1],
+  ])
+  // A single base patch has constant range at each refinement. Probe on both
+  // sides of every change and within the slide before it.
+  for (const divisor of [4, 2, 1])
+    for (const fraction of [0.5, 0.9, 0.999, 1.001]) {
+      const eye = { x: 1.25, y: 0.4 + (layout.close * fraction) / divisor, z: 1.5 }
+      const nearest = clearance(relief, eye, 0)
+      const patches = choosePatches(relief, ranges, eye, { clearance: nearest, pad: 0, limit: 64 })!
+      const hits = new Set<number>()
+      for (const patch of patches) {
+        const { level } = patch
+        const spacing = 2 ** level
+        const point = (i: number, j: number) => {
+          const x = (patch.x * 8 + i) * spacing,
+            z = (patch.z * 8 + j) * spacing
+          return { x, z, y: sampleRaster(raster, x, z, { filter: 'linear' }) }
+        }
+        const vertices = Array.from({ length: 81 }, (_, index) => {
+          const i = index % 9,
+            j = Math.floor(index / 9)
+          const p = point(i, j),
+            q = point(i & ~1, j & ~1)
+          const distance = Math.max(nearest, Math.hypot(p.x - eye.x, p.z - eye.z))
+          const t =
+            level === layout.top
+              ? 0
+              : Math.min(1, Math.max(0, (distance / patch.ranges[0] - (1 - slide)) / (slide - 0.01)))
+          return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, z: p.z + (q.z - p.z) * t, t }
+        })
+        for (let i = 0; i < indices.length; i += 3) {
+          const a = vertices[indices[i]],
+            b = vertices[indices[i + 1]],
+            c = vertices[indices[i + 2]]
+          const det = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z)
+          if (Math.abs(det) < 1e-12) continue
+          for (const [id, [x, z]] of contacts.entries()) {
+            const u = ((x - a.x) * (c.z - a.z) - (z - a.z) * (c.x - a.x)) / det
+            const v = ((z - a.z) * (b.x - a.x) - (x - a.x) * (b.z - a.z)) / det
+            if (Math.min(u, v, 1 - u - v) < -1e-9) continue
+            const y = (1 - u - v) * a.y + u * b.y + v * c.y
+            near(y, rampHeight(x), 0.001, 'level ' + level + ' at ' + x + ',' + z)
+            hits.add(id)
+            levels.add(level)
+            if ([a, b, c].some((p) => p.t > 0 && p.t < 1)) transitions.add(level)
+          }
+        }
+      }
+      assert.equal(hits.size, contacts.length)
+    }
+  assert.deepEqual(levels, new Set([-3, -2, -1, 0]))
+  assert.deepEqual(transitions, new Set([-3, -2, -1]))
 })

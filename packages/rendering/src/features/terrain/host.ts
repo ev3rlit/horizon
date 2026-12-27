@@ -15,13 +15,13 @@ import {
   type Ranges,
   type Relief,
 } from './levels'
-import { heightsId } from './resources'
+import { heightsId, type TerrainFilter } from './resources'
 
 export type TerrainHostOptions = Readonly<{
   /** Id of the material that covers the ground. The document has it in the set `terrain`. */
   material: Id
 }>
-type Settings = LayoutOptions & Readonly<{ patches: number; relief: number }>
+type Settings = LayoutOptions & Readonly<{ patches: number; relief: number; filter?: TerrainFilter }>
 /** What follows from the heights. All views of a world share it. */
 type Ground = {
   raster: Raster | null
@@ -58,8 +58,8 @@ function groundOf(context: HostContext): Ground & { raster: Raster; relief: Reli
     changes: [],
   }))
   const raster = hostRaster(context, heightsId)
-  const { quads, refinement, closeDistance } = settingsOf(context)
-  const settings = [quads, refinement, closeDistance].join(' ')
+  const { quads, refinement, closeDistance, filter = 'cubic' } = settingsOf(context)
+  const settings = [quads, refinement, closeDistance, filter].join(' ')
   if (ground.raster === raster && ground.settings === settings)
     return ground as ReturnType<typeof groundOf>
   const layout = layoutOf(raster, { quads, refinement, closeDistance })
@@ -197,21 +197,25 @@ function cull(context: HostContext): void {
   context.measure(`render.terrain.drawn.${list.split('.')[1]}`, count)
 }
 
-/** Writes the triangles of a patch. All diagonals run from (0, 0) to (1, 1), so that a square whose
- * odd vertices slid away leaves the square of the next level. */
 function writeGrid(context: HostContext): void {
   const state = viewOf(context)
   const generation = context.generation('terrain.grid')
   if (state.grid === generation) return
   const { quads } = settingsOf(context)
+  context.writeBuffer('terrain.grid', 0, terrainIndices(quads))
+  state.grid = generation
+}
+
+/** All diagonals run from (0, 0) to (1, 1), so that a square whose odd vertices
+ * slid away leaves the square of the next level. */
+export function terrainIndices(quads: number): Uint32Array {
   const indices = new Uint32Array(quads * quads * 6)
   for (let z = 0, k = 0; z < quads; z++)
     for (let x = 0; x < quads; x++) {
       const [a, c] = [z * (quads + 1) + x, (z + 1) * (quads + 1) + x]
       for (const vertex of [a, c + 1, a + 1, a, c, c + 1]) indices[k++] = vertex
     }
-  context.writeBuffer('terrain.grid', 0, indices)
-  state.grid = generation
+  return indices
 }
 
 /** One material covers all of the ground, so the others of the set draw nothing. */

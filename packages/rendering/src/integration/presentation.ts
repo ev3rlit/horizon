@@ -7,6 +7,7 @@ import {
   ok,
   type Result,
   type Scope,
+  type Stamp,
   type Ticket,
   type Report,
 } from '../engine'
@@ -19,6 +20,8 @@ export type PresentedFrame = Readonly<{
   group: DisplayGroupReport
   execution: Report
   inputTick: number
+  /** Producer stamp pinned for this request, including retries after a partial submission. */
+  inputStamp: Stamp
   committedThrough: number
 }>
 export type PresentationRequest = DisplayGroupRequest &
@@ -192,6 +195,7 @@ export function openPresentation(scope: Scope, binding: Pick<WorldBinding<unknow
               group: active.accepted,
               execution: result.value,
               inputTick: frame.tick,
+              inputStamp: frame.stamp,
               committedThrough: request.committedThrough,
             })
           } finally {

@@ -12,6 +12,7 @@ import {
   type WriteFacts,
 } from './facts'
 import { isPlain } from './cycles'
+import { orderFrequencies, type FrequencyOrder } from './frequency'
 import { overlaps, type Part } from './access'
 import { loadRule } from './plan'
 import { checkSize, mipExtent, required, resourceSizes, type Inputs } from './size'
@@ -145,6 +146,7 @@ class Frame {
   private readonly states = new Map<Id, CycleState>()
   private readonly running = new Map<Id, Running>()
   private readonly decisions = new Map<Id, CycleDecision>()
+  private order?: FrequencyOrder
   private readonly cut: number
   private readonly steps: Step[] = []
   /** Plain passes that did run in this frame. */
@@ -185,6 +187,11 @@ class Frame {
         reject('sizes', `The ${name} size must be two whole numbers above 0`)
     if (budget !== undefined && (!Number.isInteger(budget) || budget < 0))
       reject('budget', 'A budget is a whole number of cycle parts')
+    if (
+      this.request.cycleOrder !== undefined &&
+      !['paced', 'dependency'].includes(this.request.cycleOrder)
+    )
+      reject('cycleOrder', 'Cycle order must be paced or dependency')
   }
 
   private readLevers(): Record<Id, number> {
@@ -379,6 +386,15 @@ class Frame {
         (a, b) =>
           Number(first(b)) - Number(first(a)) || waiting(b) - waiting(a) || a.members[0] - b.members[0],
       )
+    if (this.request.cycleOrder === 'dependency' && selection?.phase !== 'shared')
+      this.order = orderFrequencies(this.facts, this.decisions, this.states, queue, (cycle) => {
+        const { completed } = this.states.get(cycle.cycle.id)!
+        if (!completed) return 0
+        // First unserved boundary after capture, on the same clock as isDue.
+        // A rate change can itself make a cycle due before the next boundary.
+        const hz = this.hertz(cycle, this.levers)!
+        return Math.min(time, (tickOf(completed.time, hz) + 1) / hz)
+      })
     for (const cycle of queue) {
       const { id } = cycle.cycle
       const state = this.states.get(id)!
@@ -393,7 +409,16 @@ class Frame {
         // next frame it should be as far as that frame is into the period.
         const behind =
           rate === null || tick === null ? 0 : Math.ceil(((time + delta) * rate - tick) * total - 1e-6)
-        to = Math.min(total, Math.max(state.part + 1, behind))
+        const dependencies = this.order?.get(cycle)
+        if (!dependencies) to = Math.min(total, Math.max(state.part + 1, behind))
+        // A later release of the producer cannot overtake an older reader.
+        const pending =
+          starts &&
+          budget > 0 &&
+          dependencies?.some(
+            (source) => due.has(source.cycle.id) && !this.running.get(source.cycle.id)?.completes,
+          )
+        if (pending) to = 0
         // Publishing now would change what another cycle has begun to read.
         const blocked = cycle.makes.some((id) => held.has(id))
         if (blocked) to = Math.min(to, total - 1)
@@ -401,12 +426,14 @@ class Frame {
         if (to <= state.part) {
           this.decisions.set(id, {
             ...this.decisions.get(id)!,
-            reason: blocked && state.part === total - 1 ? 'reader' : 'budget',
+            reason: pending ? 'producer' : blocked && state.part === total - 1 ? 'reader' : 'budget',
           })
           this.states.set(id, { ...state, waiting: state.waiting + 1 })
           continue
         }
         if (!plain) budget -= to - state.part
+        if (dependencies && starts && to < total)
+          for (const resource of cycle.outside) held.add(resource)
       }
       const captured = starts ? { ...this.live(), inputs: this.capture(cycle) } : state.captured!
       this.decisions.set(id, {
@@ -757,7 +784,9 @@ class Frame {
       const cycle = resource.cycle && this.states.get(resource.cycle.cycle.id)
       const continuous = older.frame >= this.cut && resource.cycle?.cycle.interpolate
       if (cycle && continuous && cycle.blend > 0) {
-        const mix = Math.min(1, Math.max(0, (this.request.time - newest.time) / cycle.blend))
+        const time =
+          pass.cycle && this.order?.has(pass.cycle) ? this.capturedBy(pass).time : this.request.time
+        const mix = Math.min(1, Math.max(0, (time - newest.time) / cycle.blend))
         return { ...base, copy: older.copy, next: newest.copy, mix, scale: newest.scale }
       }
     }

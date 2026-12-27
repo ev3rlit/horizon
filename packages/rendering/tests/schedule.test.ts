@@ -624,3 +624,98 @@ test('the cycle report agrees with the scheduled writes for all five policies wi
     }
   }
 })
+
+/** Neither the names nor the order of declarations are the sunset graph. */
+function splitChain() {
+  const rows: [string, number, number, string[]][] = [
+    ['env', 2, 1, ['air', 'dome']],
+    ['air', 8, 4, ['light']],
+    ['dome', 8, 7, ['light', 'air']],
+    ['light', 8, 6, []],
+  ]
+  return player([
+    ...rows.flatMap(([id, hz, parts, reads]) => [
+      color(id, { size: extent.fixed(64, 64) }),
+      cycle(id + '.update', { update: update.frequency(hz), parts, interpolate: true }),
+      image(id + '.make', {
+        cycle: id + '.update',
+        reads: reads.map((source) => read(source, { blend: true })),
+        writes: [write(id)],
+      }),
+    ]),
+    color('out'),
+    image('use', {
+      reads: rows.map(([id]) => read(id, { blend: true })),
+      writes: [write('out')],
+    }),
+    show('out'),
+  ])
+}
+
+test('Dependency order finishes the previous reader before its producer and pins both blended copies', () => {
+  for (const [fps, budget] of [
+    [24, 6],
+    [30, 5],
+    [60, 3],
+  ]) {
+    const play = splitChain()
+    const done = new Map<string, number>()
+    const counts = new Map<string, number>()
+    const sources = new Map<string, readonly (StepRead | null)[]>()
+    for (let seq = 0; seq < 2 * fps; seq++) {
+      const result = play.next({
+        frame: seq,
+        time: seq / fps,
+        delta: 1 / fps,
+        budget,
+        cycleOrder: 'dependency',
+      })
+      assert.ok(result.decisions.reduce((n, d) => n + d.charged, 0) <= budget)
+      assert.ok(step(result, 'use'))
+      for (const d of result.decisions) {
+        const name = d.id.split('.')[0]
+        const pass = step(result, name + '.make')
+        if (pass) {
+          if (pass.captured === seq) sources.set(name, pass.reads)
+          else assert.deepEqual(pass.reads, sources.get(name))
+        }
+        if (d.completed !== seq) continue
+        if (seq >= fps) {
+          assert.ok(seq - done.get(name)! <= Math.ceil(fps / (name === 'env' ? 2 : 8)))
+          counts.set(name, (counts.get(name) ?? 0) + 1)
+        }
+        done.set(name, seq)
+      }
+    }
+    assert.deepEqual(
+      ['light', 'air', 'dome', 'env'].map((id) => counts.get(id)),
+      [8, 8, 8, 2],
+    )
+  }
+})
+
+test('A zero budget and a clock jump keep the complete results and do not replay elapsed periods', () => {
+  const play = splitChain()
+  const next = (time: number, budget: number) => play.next({ time, budget, cycleOrder: 'dependency' })
+  const first = next(0, 0)
+  const paused = next(0.5, 0)
+  assert.ok(paused.decisions.every((d) => d.reason === 'budget' && d.parts === 0))
+  assert.deepEqual(seen(paused, 'use'), seen(first, 'use'))
+  const jump = next(50, 1000)
+  assert.equal(
+    jump.decisions.reduce((n, d) => n + d.charged, 0),
+    18,
+  )
+  assert.ok(jump.decisions.every((d) => d.completed === jump.state.frame))
+  assert.ok(next(50, 1000).decisions.every((d) => d.reason === 'fresh'))
+
+  const solo = () => player(sky({ update: update.frequency(8), parts: 6 }))
+  const a = solo(),
+    b = solo()
+  for (let i = 0; i < 24; i++) {
+    const regular = a.next({ budget: 6 })
+    const opted = b.next({ budget: 6, cycleOrder: 'dependency' })
+    assert.deepEqual(opted.decisions, regular.decisions)
+    assert.deepEqual(opted.steps, regular.steps)
+  }
+})

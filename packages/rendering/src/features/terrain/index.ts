@@ -29,7 +29,7 @@ import {
 } from './draw'
 import { heightsId, terrainSlots } from './resources'
 
-export { terrainSlots } from './resources'
+export { terrainSlots, type TerrainFilter } from './resources'
 export { terrainHost, type TerrainHostOptions } from './host'
 export * from './query'
 export * from './flow'
@@ -49,6 +49,11 @@ const surface = defineFeature({
       maximum: 8193,
     }),
     quads: parameter.choice(32, [8, 16, 32, 64], 'Squares along the edge of a patch.'),
+    filter: parameter.choice(
+      'cubic',
+      ['linear', 'cubic'],
+      'Height interpolation between ground samples. Match the filter of groundOf.',
+    ),
     refinement: parameter.integer(
       3,
       'How often the distance of samples is halved near the camera, where the ground follows a curve through the samples, `terrain.detail` and `surface.deformation`. 0 shows none of them.',
@@ -75,7 +80,7 @@ const surface = defineFeature({
       { minimum: 0, maximum: 1000, unit: 'm' },
     ),
   },
-  build: ({ columns, rows, quads, refinement, pixelError, patches }) => {
+  build: ({ columns, rows, quads, refinement, pixelError, patches, filter }) => {
     const list = patchList('terrain.seen', patches, { planes: input('camera.frustum') })
     const size = [columns - 1, rows - 1] as const
     const levels = Math.floor(Math.log2(Math.max(...size))) + 1
@@ -133,7 +138,7 @@ const surface = defineFeature({
           `,
         }),
       ),
-      shapeModule(quads, refinement),
+      shapeModule(quads, refinement, filter),
       normalModule([columns, rows]),
       drawTerrain(list),
       ...inspectTerrain(list),
@@ -178,7 +183,7 @@ export function terrain(options: TerrainOptions = {}): Document {
     declareField(
       'terrain.height',
       fields.add(
-        fields.raster(heightsId, { filter: 'cubic' }),
+        fields.raster(heightsId, { filter: rest.filter ?? 'cubic' }),
         fields.add(
           fields.slot('terrain.detail'),
           fields.component(fields.slot('surface.deformation', { width: 4 }), 'x'),

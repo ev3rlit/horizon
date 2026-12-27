@@ -24,7 +24,7 @@ import type { Id, Input, Module, RasterPass, Uniforms, Value } from '../../ir/ty
 import { rasterModuleId } from '../field/operators'
 import { gbufferWrites } from '../frame'
 import { slide } from './levels'
-import { heightsId } from './resources'
+import { heightsId, type TerrainFilter } from './resources'
 
 /** The buffers that the host fills. */
 export const gridParts = (quads: number, patches: number): readonly FeaturePart[] => [
@@ -105,7 +105,7 @@ export function patchList(
 
 const place = (what: string) => input(`${rasterModuleId(heightsId)}.${what}`)
 /** The shape of the terrain for vertex stages. Camera and shadows call it, so they agree. */
-export const shapeModule = (quads: number, refinement: number): Module =>
+export const shapeModule = (quads: number, refinement: number, filter: TerrainFilter): Module =>
   module('terrain.shape', {
     description: 'Finds the vertices of a patch, with the slide into the next level.',
     uses: ['spatial.point', rasterModuleId(heightsId), 'terrain.detail', 'surface.deformation'],
@@ -150,7 +150,7 @@ export const shapeModule = (quads: number, refinement: number): Module =>
         } else {
           let at = SpatialPoint(
             vec3i(u.terrain_cell.x, 0, u.terrain_cell.y), vec3f(inside.x, 0.0, inside.y), 0.0);
-          height = raster_terrain_heights_cubic(at).x;
+          height = raster_terrain_heights_${filter}(at).x;
         }
         let near = terrain_closeness(terrain_distance(place));
         if (near > 0.0) { height += near * (terrain_detail(xz) + surface_deformation(xz).x); }

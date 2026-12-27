@@ -4,6 +4,7 @@ import { fieldSlot } from '../field'
 
 /** Name of the raster with the heights of the terrain, m. `fieldHost` supplies it. */
 export const heightsId = 'terrain.heights'
+export type TerrainFilter = 'linear' | 'cubic'
 
 /** Declares what is known about the ground at any place, so that features can ask for it without a
  * terrain being there. */

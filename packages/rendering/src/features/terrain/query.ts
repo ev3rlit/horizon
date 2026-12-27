@@ -1,5 +1,6 @@
 import type { Raster } from '../field'
 import { sampleRaster } from '../field'
+import type { TerrainFilter } from './resources'
 
 type Vec3 = readonly [number, number, number]
 export type GroundHit = Readonly<{ distance: number; position: Vec3; normal: Vec3 }>
@@ -18,12 +19,16 @@ export type Ground = Readonly<{
  * `relief` metres up or down. */
 export function groundOf(
   raster: Raster,
-  options: Readonly<{ detail?: (x: number, z: number) => number; relief?: number }> = {},
+  options: Readonly<{
+    filter?: TerrainFilter
+    detail?: (x: number, z: number) => number
+    relief?: number
+  }> = {},
 ): Ground {
-  const { detail, relief = detail ? 1 : 0 } = options
+  const { filter = 'cubic', detail, relief = detail ? 1 : 0 } = options
   const { columns, rows, spacing, origin, data, channels } = raster
   const height = (x: number, z: number) =>
-    sampleRaster(raster, x, z, { filter: 'cubic' }) + (detail ? detail(x, z) : 0)
+    sampleRaster(raster, x, z, { filter }) + (detail ? detail(x, z) : 0)
   const normal = (x: number, z: number): Vec3 => {
     const step = spacing * (detail ? 0.01 : 0.05)
     const dx = (height(x + step, z) - height(x - step, z)) / (2 * step)

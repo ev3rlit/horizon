@@ -113,6 +113,7 @@ type Settings = Readonly<{
   retain: boolean
   place: ViewOptions['place']
   cycleBudget: number | undefined
+  cycleOrder: ViewOptions['cycleOrder']
   progress: ViewOptions['progress']
 }>
 type Change = Partial<Settings>
@@ -242,6 +243,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
     retain: options.retain ?? false,
     place: options.place,
     cycleBudget: options.cycleBudget,
+    cycleOrder: options.cycleOrder,
     progress: options.progress,
   }
   check(settings)
@@ -492,7 +494,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       Object.entries({ ...rest, scale, retain }).filter(([, value]) => value !== undefined),
     )
     // These go back to their default when they are given as undefined.
-    for (const key of ['jitter', 'place', 'cycleBudget', 'progress'] as const)
+    for (const key of ['jitter', 'place', 'cycleBudget', 'cycleOrder', 'progress'] as const)
       if (key in change) Object.assign(wanted, { [key]: change[key] })
     check({ ...settings, ...wanted })
     if (wanted.document) {
@@ -644,6 +646,7 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       external,
       lost,
       levers: Object.fromEntries(levers),
+      cycleOrder: settings.cycleOrder,
       budget,
     })
     const inputNotifications = notifications
@@ -1083,7 +1086,8 @@ export function createView(options: ViewOptions, host: ViewHost): View {
       configuration++
     },
     inspect(): ViewReport {
-      const { core, ready, roomOf } = current()
+      const { core, ready, roomOf, facts } = current()
+      const scheduled = last?.scheduled.state.plan === ready.plan ? last.scheduled : null
       if (host.ready() === core) host.collectTimings()
       return report({
         id,
@@ -1096,7 +1100,29 @@ export function createView(options: ViewOptions, host: ViewHost): View {
           submitted,
           adopted: frame,
           warnings: [...warnings],
-          cycles: last?.scheduled.state.plan === ready.plan ? last.scheduled.decisions : [],
+          cycles: scheduled?.decisions ?? [],
+          ...(settings.cycleOrder === 'dependency' &&
+            scheduled && {
+              reads: scheduled.steps.flatMap((step) => {
+                if (step.kind !== 'pass') return []
+                const pass = facts.passes[step.index]
+                return step.reads.flatMap((read, i) => {
+                  if (!read || pass.reads[i]?.read.previous !== undefined) return []
+                  const producer = pass.reads[i]?.resource.cycle
+                  if (producer?.cycle.update.kind !== 'frequency' || producer === pass.cycle) return []
+                  const revision = scheduled.state.resources[read.resource].revision
+                  return [
+                    {
+                      ...read,
+                      pass: step.pass,
+                      producer: producer.cycle.id,
+                      reader: pass.cycle?.cycle.id ?? null,
+                      revision,
+                    },
+                  ]
+                })
+              }),
+            }),
         },
         last: last?.scheduled.state.plan === ready.plan ? last : null,
         timing,
