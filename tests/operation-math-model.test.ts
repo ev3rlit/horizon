@@ -12,6 +12,13 @@ import {
 } from '../packages/engine/src/operation/index.js'
 import { type Result } from '../packages/engine/src/result.js'
 
+test('atan2 keeps its branch through JSON negative zero normalization', () => {
+  const p = read(compile(math.atan2(-0, -1)))
+  const saved = read(compile(JSON.parse(JSON.stringify(p.document))))
+  assert.equal(read(execute(p, {})), Math.PI)
+  assert.equal(read(execute(saved, {})), Math.PI)
+})
+
 function read<T>(v: Result<T>) {
   if (!v.ok) throw Error(JSON.stringify(v.error))
   return v.value

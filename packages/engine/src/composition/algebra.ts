@@ -401,7 +401,8 @@ export const numeric = {
   asin: unaryMath('asin', Math.asin),
   acos: unaryMath('acos', Math.acos),
   atan: unaryMath('atan', Math.atan),
-  atan2: binaryMath('atan2', Math.atan2),
+  // JSON normalizes -0 to 0. Keep the branch cut stable after saving a plan.
+  atan2: binaryMath('atan2', (y, x) => Math.atan2(canonical(y), canonical(x))),
   pow: binaryMath('pow', Math.pow),
   exp: unaryMath('exp', Math.exp),
   log: unaryMath('log', Math.log),

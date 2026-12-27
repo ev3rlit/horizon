@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { z } from 'zod'
+import { rows } from '../packages/engine/src/composition/index.js'
+import { field } from '../packages/engine/src/operation/index.js'
 import {
   compile,
   execute,
@@ -17,6 +19,28 @@ function get<T>(result: Result<T>) {
   if (!result.ok) throw Error(JSON.stringify(result.error))
   return result.value
 }
+test('model queries are pure in a tracked row and a compiled binding cannot be changed', () => {
+  const registry = v.vectorPorts
+  const entry = registry.model_vector_vec3
+  const schema = { samples: z.array(z.object({ id: z.number(), width: z.number() })) }
+  const total = collection.sum(inputs(schema).samples, v.x(v.vec3(field<number>('width'), 1, 2)))
+  const plan = get(compile(total, { inputs: schema }))
+  assert.ok(Object.isFrozen(entry))
+  assert.equal(compile(total, { inputs: schema, ports: { model_vector_vec3: { ...entry } } }).ok, false)
+  const table = rows.track([
+    { id: 1, width: 4 },
+    { id: 2, width: 8 },
+  ])
+  const session = get(plan.open({ inputs: { samples: table } }))
+  try {
+    assert.equal(session.mode.kind, 'incremental')
+    assert.equal(session.read(), 12)
+    table.commit([{ id: 2, patch: { width: 6 } }])
+    assert.equal(session.read(), 10)
+  } finally {
+    session.dispose()
+  }
+})
 function run<T>(expr: Operation<T>) {
   return get(execute(get(compile(expr)), { inputs: {} }))
 }

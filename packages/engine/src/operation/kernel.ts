@@ -55,12 +55,14 @@ export function kernel(prefix: string) {
   function define<A extends unknown[], R>(name: string, run: (...args: A) => R): Builder<A, R> {
     const id = 'model_' + prefix + '_' + name
     if (Object.hasOwn(ports, id)) throw Error('Duplicate operation ' + id)
-    ports[id] = port<A>('query', {}, run.length, () => (...args: A) => {
-      const result = run(...args)
-      if (typeof result === 'number' && !Number.isFinite(result))
-        throw new EngineFault(issue('math.nonFinite', { phase: 'runtime', path: [id] }))
-      return result
-    })
+    ports[id] = Object.freeze(
+      port<A>('query', Object.freeze({}), run.length, () => (...args: A) => {
+        const result = run(...args)
+        if (typeof result === 'number' && !Number.isFinite(result))
+          throw new EngineFault(issue('math.nonFinite', { phase: 'runtime', path: [id] }))
+        return result
+      }),
+    )
     return (...args) => op<R>(id, ...args.map(expression))
   }
   return { define, ports }
