@@ -144,6 +144,8 @@
 
 **Graphics v2와 Procedural Modeling v4의 통합 설계(2026-12-27).** 사용자는 `main`에서 기존 엔진 기능을 우선 활용해 두 제안의 공통 계약과 핵심 아키텍처를 02 Max로 확정하도록 요청했다. [모델링](../features/procedural-modeling/architecture-v4.ko.md)이 곡면과 단면·배치·편집 원본을, [Graphics](../features/graphics/v2/architecture.ko.md)가 환경과 표면 응답·촬영을 맡는다. [배치별 연결표](../features/graphics/v2/contract.ko.md)로 같은 형상에 적용한 마감을 화면·선택·정적 배포까지 추적한다. [03 통합 구현](../features/graphics/v2/README.md)에서 두 피처를 함께 연결한다. [실사와 비용의 인수 조건](../features/graphics/v2/acceptance.ko.md)은 설계 목표다. 실차 적합성과 장치 성능은 아직 검증하지 않았다.
 
+**자동차 통합 구현(2026-12-27).** 사용자는 새 워크트리에서 Graphics v2와 Procedural Modeling v4를 03 Ultra로 P0부터 P4까지 연결하고 작업 단위마다 커밋하도록 요청했다. [구현 기록](../features/graphics/v2/progress.ko.md)에 기준과 변경 후 실제 장치 화면 및 미검증 항목을 남긴다.
+
 ## 인터페이스와 의도
 
 **계획과 관측의 경계(2026-12-27).** [P4·P5 통합 구현](../features/interface-intent/integrated-03.ko.md#통합-결정)에서 예측과 원본 적용을 분리했다. 같은 시각과 대기열 길이에도 입력이 달라질 수 있어 실행 직전에 앞선 입력과 승인 범위를 대조한다. 위젯에는 현재 허용한 값만 넘기고 배치에는 권한과 관측값을 저장하지 않는다. 관전 전환이 정산 도중이면 이전 응답을 차단하고 확정한 지출을 보존한 채 회수를 마친다.
