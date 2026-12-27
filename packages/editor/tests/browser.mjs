@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
-import { readFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { run, root, stats, ready, settle } from './launch.mjs'
 import { button, click, tool, field, loaded, shot, download, inputFile, drag, pick } from './actions.mjs'
@@ -181,6 +181,9 @@ await run(async ({ open, dir, save, log }) => {
   assert.notDeepEqual(saved.layout.children[0].position, [0, 0])
   assert.notEqual(saved.layout.children[1].content.ratio, 0.5)
   assert.equal(saved.layout.children[1].content.children[0].kind, 'tabs')
+  // Resolve the saved document relative to a real project, just as the editor does.
+  await mkdir(join(dir, 'worlds'))
+  await copyFile(join(root, 'examples/studio/worlds/01-boreal.json'), join(dir, 'worlds/01-boreal.json'))
   const cli = JSON.parse(
     execFileSync(
       process.execPath,
@@ -191,7 +194,9 @@ await run(async ({ open, dir, save, log }) => {
         'inspect',
         'workspace',
         '-f',
-        join(dir, 'saved.workspace.json').slice(root.length),
+        'saved.workspace.json',
+        '--project',
+        dir,
         '--workspace',
         '--selection',
         'scene=west-guard',
