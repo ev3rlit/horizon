@@ -17,6 +17,7 @@ const drivers = { webgpu: 'review', webgl2: 'staged' }
 const builds = {
   sky: '3b3c003c295f4ba39deb0111e583acae745038a1',
   skyGeometry: '2463bb6bd0882f821dd6c36990ac880c33de6792',
+  skyLimited: 'eb060c3056cab27cf8429111d29860a69d84ca45',
 }
 const raw = (api, stage) =>
   JSON.parse(
@@ -243,7 +244,8 @@ function difference(original, changed) {
       assert.deepEqual(other[id], r[id])
     const a = frame(r),
       b = frame(other)
-    for (const id of planes.slice(0, 4)) {
+    const count = changed.data.name === 'skyLimited' ? 7 : 4
+    for (const id of planes.slice(0, count)) {
       assert.equal(a.p[id].hash, b.p[id].hash, id)
       assert.deepEqual(a.p[id].data, b.p[id].data, id)
     }
