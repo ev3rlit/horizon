@@ -1,7 +1,7 @@
 // Functional shots, separate from the input-to-display timing run.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
-import { resolve, join } from 'node:path'
+import { resolve, join, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { withGpuPage } from '../../../packages/rendering/tools/gpu-page'
@@ -16,7 +16,33 @@ const root = resolve(folder)
 const bundle = join(root, 'review.js')
 const hash = (v: Uint8Array) => createHash('sha256').update(v).digest('hex')
 if (mode === '--prepare') {
+  // Earlier shaping milestones can be reviewed with the same fixed host and
+  // device instrumentation, without checking out or editing their sources.
+  const original = jobs[0]
+  if (original && !/^[0-9a-f]{7,40}$/.test(original)) throw Error('Expected a local commit')
+  const model = original
+    ? execFileSync('git', ['rev-parse', '--verify', original + '^{commit}'], { encoding: 'utf8' }).trim()
+    : undefined
   const result = await build({
+    plugins: model
+      ? [
+          {
+            name: 'model-snapshot',
+            setup(build) {
+              build.onLoad({ filter: /\/pickup\/[^/]+\.ts$/ }, ({ path }) => {
+                const file = basename(path)
+                if (['viewport.ts', 'review.ts', 'studio.ts'].includes(file)) return
+                const contents = execFileSync(
+                  'git',
+                  ['show', model + ':examples/procedural-modeling/pickup/' + file],
+                  { encoding: 'utf8' },
+                )
+                return { contents, loader: 'ts' }
+              })
+            },
+          },
+        ]
+      : [],
     entryPoints: [join(here, 'review.ts')],
     bundle: true,
     format: 'esm',
@@ -31,6 +57,7 @@ if (mode === '--prepare') {
     JSON.stringify(
       {
         head: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+        model,
         sha256: hash(code),
         changes: execFileSync('git', ['status', '--short'], { encoding: 'utf8' }),
       },
@@ -92,9 +119,10 @@ if (mode === '--prepare') {
         report.frames.push({ data, samples, sha256: hash(png) })
       }
       save('close')
-      const memory = await call<{ live: Record<string, number> }>('close', 15000)
+      const memory = await call<{ handles: number; live: Record<string, number> }>('close', 15000)
       report.resources = memory
-      if (Object.values(memory.live).some((v) => v !== 0)) throw Error('Unreleased allocations')
+      if (memory.handles || Object.values(memory.live).some((v) => v !== 0))
+        throw Error('Unreleased allocations')
     },
     { viewport: { width: 1440, height: 810 } },
   )
