@@ -13,7 +13,7 @@ import {
 } from '../packages/game-ui/src/gpu'
 import { mountDOM } from '../packages/game-ui/src/dom'
 import { mountCanvas } from '../packages/game-ui/src/canvas-v3'
-import { clipPoint } from '../packages/game-ui/src/spatial'
+import { clipPoint, depthAt, hitPanel } from '../packages/game-ui/src/spatial'
 import { projectMarker } from 'everlight-engine/ui'
 
 import cases from '../docs/features/semantic-spatial-interface/v3/contract-cases.json'
@@ -246,7 +246,18 @@ async function panel(kind: string) {
           },
         })
       : undefined
-  return { ...info, point }
+  const started = performance.now()
+  const sample = depthAt(view, world.depth, p)
+  const hit = hitPanel(frame, world, rayAt(Math.round(point.x), Math.round(point.y)))
+  const fallback = {
+    accepted: !!hit,
+    waitMs: performance.now() - started,
+    sampledBytes: sample ? Float32Array.BYTES_PER_ELEMENT : 0,
+    texel: sample && [sample.x, sample.y],
+    depth: sample && [sample.target, sample.scene],
+    frame: driver.displayed!.frame,
+  }
+  return { ...info, point, fallback }
 }
 const accepted: number[] = []
 function input(ev: PointerEvent) {

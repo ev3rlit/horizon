@@ -143,13 +143,19 @@ try {
           let actions = 0
           for (const [kind, , , , expected] of cases.panel.hits) {
             const pose = await call('panel', kind)
+            const started = performance.now()
             const frame = await capture(backend + '-' + kind)
+            const waitMs = performance.now() - started
             const { x, y } = pose.point
             const visible = frame.data[4 * (Math.round(x) + 400 * Math.round(y))] >= 128
             await call('setVisibility', visible)
             await page.mouse.click(Math.round(x), Math.round(y))
             const input = await call('read')
-            output.world.push({ kind, visible, input, ...pose })
+            // Capture timing includes the browser and PNG decode, and is never a device timestamp.
+            const captureEvidence = { waitMs, rgbaBytes: frame.data.length, frame: input.frame }
+            output.world.push({ kind, visible, input, ...pose, captureEvidence })
+            assert.equal(visible, pose.fallback.accepted, 'GPU and sampled-depth decisions differ')
+            assert.equal(pose.fallback.frame, captureEvidence.frame, 'late observation')
             actions += expected
             assert.equal(+visible, expected, kind)
             assert.equal(input.events, actions, kind)

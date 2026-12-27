@@ -93,6 +93,10 @@ for (const backend of ['webgpu', 'webgl2']) {
     const { x, y } = row.point
     const sample = pixels(backend + '-' + kind)(Math.round(x), Math.round(y))
     assert.equal(Number(sample[0] >= 128), visible, kind)
+    assert.equal(Number(row.fallback.accepted), visible)
+    assert.equal(row.captureEvidence.frame, row.fallback.frame)
+    assert.equal(row.captureEvidence.rgbaBytes, 400 * 200 * 4)
+    assert.equal(row.fallback.sampledBytes, kind === 'otherFrame' ? 0 : 4)
     assert.equal(row.input.events, 1)
     assert.ok(
       Math.abs(row.input.accepted[0] - 100) <= 1e-6 && Math.abs(row.input.accepted[1] - 150) <= 1e-6,
