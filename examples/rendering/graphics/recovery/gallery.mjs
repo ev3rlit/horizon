@@ -375,6 +375,39 @@ for (const api of ['webgpu', 'webgl2']) {
     views: [shot(api, 'up', 32), shot(other, 'up', 32)],
   })
 }
+
+for (const api of ['webgpu', 'webgl2']) {
+  const run = (name) => open(name + '-' + api).data.rows
+  const original = run('sky'),
+    rejected = run('skyGeometry'),
+    limited = run('skyLimited')
+  const sample = (label, rows, i = 30) => {
+    const r = rows[i]
+    assert.equal(r.seq, i)
+    assert.equal(sha(Buffer.from(r.rgb, 'base64')), r.digest)
+    return check(label + ' · ' + i, 320, 180, rgb(r.rgb, 320, 180))
+  }
+  groups.push(
+    {
+      api,
+      title: '하늘 · 배율 상승 · 30',
+      note: '고정 카메라에서 내부 크기를 160×90에서 189×106으로 바꾼 순간입니다. 이곳의 표시 밝기는 115에서 161.25가 됩니다. 1차 보정은 전체 화면의 색 변화가 커서 채택하지 않았습니다.',
+      initial: [0, 2],
+      x: 146,
+      y: 4,
+      views: [sample('원본', original), sample('1차 보정', rejected), sample('고립값 제한', limited)],
+    },
+    {
+      api,
+      title: '하늘 · 남은 점 · 30',
+      note: '보정 후에도 이 위치의 밝기와 상하좌우 이웃 범위의 차이는 6.75단계입니다. 앞뒤 프레임에서 같은 위치를 확인할 수 있습니다.',
+      initial: [0, 2],
+      x: 208,
+      y: 25,
+      views: [sample('원본', original), ...[29, 30, 31].map((i) => sample('고립값 제한', limited, i))],
+    },
+  )
+}
 for (const group of groups) {
   const { x, y, initial, views } = group
   assert(initial.every((i) => views[i]))
@@ -395,6 +428,16 @@ assert.deepEqual(
 for (const group of groups.filter((g) => g.title.includes('화면 최대 개선'))) {
   const [ref, , before, after] = group.views
   assert.deepEqual([ref.rgb[0], before.rgb[0], after.rgb[0]], [31, 117, 31])
+}
+for (const g of groups.filter((v) => v.title === '하늘 · 배율 상승 · 30')) {
+  assert.deepEqual(
+    g.views.map((v) => v.rgb),
+    [
+      [102, 114, 130],
+      [166, 164, 163],
+      [163, 161, 160],
+    ],
+  )
 }
 keep('data.js', Buffer.from('const groups = ' + JSON.stringify(groups, null, 2) + '\n'))
 assert.deepEqual(readdirSync(dir).sort(), [...files].sort())

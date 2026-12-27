@@ -43,8 +43,8 @@ await exclusive(async () => {
       })
     let count = 0
     for (const [driver, n] of [
-      ['webgl2', 26],
-      ['webgpu', 17],
+      ['webgl2', 28],
+      ['webgpu', 19],
     ]) {
       await api.selectOption(driver)
       assert.equal(await scene.locator('option').count(), n)
