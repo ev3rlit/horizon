@@ -7,7 +7,7 @@ export const cameraZ = (seq) => (-Math.max(0, Math.min(120, seq - 119)) * 46) / 
 
 // Intersect each box face directly, and intersect spheres by measuring
 // perpendicular distance to the ray. t is forward distance in metres.
-function cast(input, seq, dx, dy) {
+export function cast(input, seq, dx, dy) {
   const z = cameraZ(seq)
   const eye = input.route.eye
   // The central flat lane ends at |x|=2.75. The two shoulders have a flat
