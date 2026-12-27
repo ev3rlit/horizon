@@ -60,6 +60,7 @@ function openScene(url?: string, replace = false) {
     parseInt(size.value) +
     (target === 8 && sunset ? '&shot=sunset' : '') +
     (detail ? '' : '&detail=off') +
+    (query.has('vg') ? '&vg=' + encodeURIComponent(query.get('vg')!) : '') +
     (profiler.active ? '&profile=1' : '')
   const go = (n: number) => openScene(link(n))
   api.onchange = size.onchange = () => openScene(link(item.id, scans), true)

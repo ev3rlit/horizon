@@ -31,10 +31,12 @@ export function viewport(): [number, number] {
 export async function renderDemo(demo: Demo, options: Options) {
   const { signal, scans, sunset, actions, runAction, fail, profiler } = options
   const backend = api.value
+  const requested = new URLSearchParams(location.search).get('vg')
+  const path = requested === 'gpu' || requested === 'cpu' ? requested : 'hybrid'
   const [shade, landscape] = await Promise.all([
     loadScans(demo.id, scans),
     demo.id === 1 && scans
-      ? import('./outcrop').then((m) => m.outcrop(signal))
+      ? import('./outcrop').then((m) => m.outcrop(signal, path))
       : Promise.resolve(undefined),
   ])
   if (signal.aborted) return
@@ -252,7 +254,7 @@ export async function renderDemo(demo: Demo, options: Options) {
       display = undefined
     }
     const { report, ...result } = await stage.frame(value, clock, tick.dt)
-    loading = !!result.geometry?.pending
+    loading = !!result.geometry?.pending || result.geometry?.feedbackFrame === -1
     if (result.rebuild) profiler.reset()
     if (signal.aborted) return
     const available = playback ? undefined : value.interaction

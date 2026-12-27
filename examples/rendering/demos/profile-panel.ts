@@ -112,7 +112,8 @@ export function createPanel() {
     detail.hidden = !g
     if (g) {
       const ratio = Math.round((100 * g.selectedTriangles) / g.sourceTriangles)
-      detail.textContent = `VG  ${g.resident}/${g.total} · ${(g.residentBytes / 1048576).toFixed(2)} MiB · 원본의 ${ratio}% · 대기 ${g.pending}`
+      const raster = g.path === 'hybrid' ? ' · SW ' + number.format(g.rasterTriangles ?? 0) : ''
+      detail.textContent = `VG ${g.path.toUpperCase()} · ${g.resident}/${g.total} · ${(g.residentBytes / 1048576).toFixed(2)} MiB · ${ratio}% · 대기 ${g.pending}${raster}`
     }
     // 60 Hz guide at 16.67 ms. Only the plotted height is clipped.
     chart.setAttribute(

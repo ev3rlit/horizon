@@ -29,6 +29,8 @@ export function settings(frame: Frame) {
     textured: !!frame.textures?.length,
     scans: !!frame.scans,
     virtual: !!frame.geometry,
+    gpuGeometry: frame.geometry?.policy.path === 'gpu' || frame.geometry?.policy.path === 'hybrid',
+    software: frame.geometry?.policy.path === 'hybrid',
     materials: frame.materials,
     local: !!frame.lights?.length,
   }
@@ -40,7 +42,7 @@ export function compose(frame: Frame) {
     f.frame(),
     f.environmentSlots(),
     f.surfaces(),
-    f.geometry({ occlusion: m.virtual }),
+    f.geometry({ occlusion: m.virtual, virtual: m.gpuGeometry, virtualRaster: m.software }),
     f.standardMaterial(),
     f.standardMaterial('glow', { emissive: true }),
     f.lightingSlots(),

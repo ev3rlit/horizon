@@ -36,6 +36,12 @@ export function player(
     debug = id
   }
   async function frame(value: Frame, time: number, delta: number) {
+    if (value.geometry && !device.capabilities.supports.includes('compute')) {
+      value = {
+        ...value,
+        geometry: { ...value.geometry, policy: { ...value.geometry.policy, path: 'cpu' } },
+      }
+    }
     const base = publish(value)
     const two = !!value.secondary
     const cameras = [base.camera, ...(value.secondary ? [camera(value.secondary)] : [])]
@@ -128,6 +134,7 @@ export function player(
     initial = false
     last = next
     const report = views[0].inspect()
+    value.geometry?.stream.feedback(two ? [report, views[1].inspect()] : [report])
     return {
       report,
       geometry: resolved?.stats,

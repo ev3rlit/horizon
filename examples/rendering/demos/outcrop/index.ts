@@ -1,4 +1,9 @@
-import { createVirtualGeometry, openGeometrySource, type VirtualMesh } from '@everlight/rendering/host'
+import {
+  createVirtualGeometry,
+  openGeometrySource,
+  type GeometryPolicy,
+  type VirtualMesh,
+} from '@everlight/rendering/host'
 import { rng, obj, rot } from '../kit'
 import { loadImage } from '../scanned'
 import { readPage } from './transport'
@@ -11,7 +16,7 @@ type Manifest = {
   textures: (Pick<TextureData, 'id' | 'encoding'> & { file: string })[]
 }
 
-export async function outcrop(signal: AbortSignal) {
+export async function outcrop(signal: AbortSignal, path: GeometryPolicy['path'] = 'hybrid') {
   const response = await fetch(new URL('./pages/manifest.json', import.meta.url), { signal })
   if (!response.ok) throw Error('Rock manifest ' + response.status)
   const archive: Manifest = await response.json()
@@ -116,6 +121,7 @@ export async function outcrop(signal: AbortSignal) {
       geometry: {
         stream,
         policy: {
+          path,
           pixels,
           bytes: full ? bytes : Math.min(bytes, 2.75 * 1024 ** 2),
           surfaces: detail.inspect ? colors : undefined,
