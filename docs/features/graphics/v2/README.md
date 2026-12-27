@@ -46,13 +46,31 @@ Declarative programming and functional composition guide every design decision. 
 
 **Object-oriented programming is optional. Composition is essential.**
 
+## Graphics v2 · 공용 렌더링 실행 02 Max 통합 설계
+
+[열 가지 문제와 일곱 공용 기술](execution-contract.ko.md) · [선언과 인터페이스](execution-api.ko.md) · [설계 검증](execution-verification.ko.md)
+
+**02 설계를 마쳤다.** FHD와 4K의 내부·출력 해상도와 효과 품질을 유지한다. [변경 전파와 캐시](execution-runtime.ko.md), [가시성과 GPU 작업 배정](execution-visibility.ko.md), [재질·빛·Passage](execution-shading.ko.md)를 같은 선언과 실행 계획으로 연결한다. 새 엔진 구현과 [두 API의 실기 판정](execution-acceptance.ko.md)은 남아 있다.
+
+> **03 Ultra · 공용 렌더링 실행 전체 구현 요청**
+>
+> [02 통합 설계](execution-contract.ko.md)와 [인수 기준](execution-acceptance.ko.md)에 따라 열 가지 문제와 일곱 공용 기술의 E0~E4를 한 번에 구현하고 통합해주세요. 기존 입력과 기준 화면을 보존하고, 공용 엔진에서 함수 합성과 선언을 확장해 갤러리 D01~D20, 최신 Passage와 독립 소비자에 연결해주세요. WebGPU와 WebGL 2에서 FHD·4K의 내부 및 출력 1:1과 원래 화질을 유지해주세요. 작업 단위마다 시험하고 다음 구현을 이어가세요. 강제·자동·복귀 경로의 실제 사용 근거와 미완료 항목을 남기고, 실기 잠금과 단계별 측정 한도를 지켜주세요.
+
+[원 제안](execution-proposal.ko.md) · [01 전체 분석](execution-analysis.ko.md) · [원본 격자 기록 장치 시험](execution-analysis-native.ko.md) · [기존 GPU 표본 재계산](execution-analysis-evidence.ko.md) · [장면별 반례](execution-validation.ko.md)
+
+<a id="rally-design"></a>
 ## Graphics v2 × Procedural Modeling v4 · 02 Max 통합 설계
 
 Rally 07의 앞 펜더를 넓히고 도장과 조명을 바꿔도 같은 부품을 다시 선택하고, 화면에서 본 조립을 정적 파일로 전달할 수 있어야 한다. **형상과 마감을 따로 편집하고 같은 촬영표에서 함께 검증한다.**
 
+<details>
+<summary>Rally 07 공동 설계에 한정된 기존 P0~P4 구현 요청</summary>
+
 > **03 Ultra 통합 구현 요청**
 >
 > [공통 계약](contract.ko.md), [Graphics v2 설계](architecture.ko.md), [Procedural Modeling v4 설계](../../procedural-modeling/architecture-v4.ko.md)와 [통합 인수 기준](acceptance.ko.md)에 따라 두 피처의 P0~P4를 한 번에 구현해주세요. 기존 엔진의 공개 경로를 우선 사용하고 변경 전 입력을 보존해주세요. 단계마다 구현·시험·커밋 후 다음 단계로 이어가세요. Rally 07에서 형상과 광학 변경을 분리해 비교하고 두 API의 통합 결과와 미완료 항목을 남겨주세요. 장치 단독 사용과 중단 조건을 지키고, 확보하지 못한 실사 자료에 의존하는 판정은 보류한 채 독립 작업을 계속해주세요.
+
+</details>
 
 | 확인할 결정 | 구현자가 먼저 볼 근거 |
 | --- | --- |
