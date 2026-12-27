@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Vector3 } from 'three'
 import { Car, base } from './parts'
+import { collider, nearest } from './clearance'
 import { endRail, nose } from './nose'
 
 const car = new Car(base)
@@ -85,4 +86,31 @@ test('Six submitted bonnet, lamp and tail boundaries have aligned normals at all
     paired(edge('RearBoot', 1, 0), edge('RearApron', 1, 1)),
   ]
   for (const angle of angles) assert.ok(angle <= 0.25, 'edge normal mismatch of ' + angle + ' degrees')
+})
+
+function sheet(id: string) {
+  return collider(
+    car.parts.find((p) => p.id === id)!,
+    undefined,
+    false,
+  )
+}
+test('Both exhausts contact their silencers, floor and apron hangers above the clearance plane', () => {
+  for (const side of [-1, 1]) {
+    const pipe = sheet('RearExhaust' + side)
+    assert.ok(pipe.box.min.y >= 160)
+    const mounts = [
+      sheet('BonnetFloor'),
+      sheet('RearSilencer' + side),
+      pipe,
+      sheet('RearCollar' + side),
+      sheet('RearHanger' + side),
+      sheet('RearApron'),
+    ]
+    for (let i = 1; i < mounts.length; i++) {
+      const a = mounts[i - 1],
+        b = mounts[i]
+      assert.ok(nearest(a, b, 0.05), a.id + ' disconnected from ' + b.id)
+    }
+  }
 })

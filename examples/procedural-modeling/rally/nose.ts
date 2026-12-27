@@ -386,9 +386,9 @@ function rearEnd(car: Car) {
     'chrome',
     curve((t) => {
       const [x, y, z] = apron(-1, (2 * t - 1) * 0.96, 0.89)
-      return [x, y, z + 14]
+      return [x, y, z + 7]
     }),
-    14,
+    9,
   )
   rear.tube(
     'DeckReveal',
@@ -405,21 +405,42 @@ function rearEnd(car: Car) {
       rear.ring('LightRing' + side + i, 'chrome', pos, 41, 6, [0, -side * 0.23, 0])
       rear.ball('Tail' + side + i, side === i ? 'amber' : 'red', pos, [39, 39, 16], [0, -side * 0.23, 0])
     }
+    // Closed axle-side silencer, hanging pipe and rolled outlet form one load
+    // path to the floor. Keep the open bore dark behind the stainless lip.
+    const outlet = side * 498
+    rear.box('Silencer' + side, 'dark', [outlet, 206, -1494], [156, 84, 192], 35)
     rear.lathe(
       'Exhaust' + side,
       'steel',
-      [side * 529, 213, -1830],
+      [outlet, 196, -1820],
       [
-        [24, -151],
-        [30, -150],
-        [31, -144],
-        [31, 40],
-        [24, 40],
+        [23, -150],
+        [27, -150],
+        [30, -147],
+        [31, -142],
+        [31, -68],
+        [26, -58],
+        [26, 255],
+        [23, 255],
       ],
       [pi / 2, 0, 0],
-      32,
+      48,
       true,
     )
+    rear.lathe(
+      'Liner' + side,
+      'ink',
+      [outlet, 196, -1820],
+      [
+        [22.8, -146],
+        [22.8, 44],
+        [0.1, 44],
+      ],
+      [pi / 2, 0, 0],
+      48,
+    )
+    rear.ring('Collar' + side, 'alloy', [outlet, 196, -1733], 27, 3)
+    rear.box('Hanger' + side, 'dark', [outlet, 231, -1733], [19, 38, 14], 5)
   }
 }
 export function nose(car: Car) {
