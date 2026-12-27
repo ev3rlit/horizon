@@ -1,19 +1,9 @@
-import { columnOf, isNumeric } from '../../../engine/src/composition/model'
 import { acceptsArgument } from '../../../engine/src/composition/argument'
 import type { Trigger } from '../../../engine/src/composition/schema'
-import { fields, reject, type DocumentState } from '../model/edit'
-import { parameters } from '../model/parameters'
+import { reject, type DocumentState } from '../model/edit'
 import { resolveBinding } from './interaction'
 import type { PanelDefinition, Mapping } from './definition'
-import {
-  bindingName,
-  fieldInfo,
-  linkedGame,
-  readField,
-  rowsOf,
-  type Control,
-  type Binding,
-} from './controls'
+import { fieldInfo, linkedGame, readField, rowsOf } from './controls'
 import { needsEntity } from './composer'
 
 type Action = Extract<Trigger, { kind: 'event' }>
@@ -34,75 +24,6 @@ export function eventsFor(game: DocumentState, target: string) {
     events.set(game, cache)
   }
   return [...(cache.get(target)?.values() ?? [])]
-}
-export function choices(
-  game: DocumentState,
-  entity: string,
-  source: Binding['source'],
-  kind: Control['kind'],
-) {
-  switch (source) {
-    case 'initial':
-    case 'computed':
-    case 'runtime':
-      return (linkedGame(game)?.fields(entity) ?? [])
-        .filter(({ schema }) => {
-          const computed = isNumeric(schema) && schema.computed !== undefined
-          if (source !== 'runtime' && (source === 'computed') !== computed) return false
-          return (
-            kind === 'value' ||
-            (kind === 'toggle'
-              ? schema.type === 'boolean'
-              : kind === 'select' || kind === 'text'
-                ? !isNumeric(schema) && schema.type !== 'boolean'
-                : isNumeric(schema))
-          )
-        })
-        .map((c) => columnOf(c.ref))
-    case 'event':
-      return eventsFor(game, entity).map((t) => t.name)
-    case 'parameter':
-      return Object.entries(parameters)
-        .filter(
-          ([, p]) => kind === 'value' || (kind === 'text' || kind === 'select') === (p.type === 'color'),
-        )
-        .map(([n]) => n)
-    case 'feature':
-      return Object.keys(fields)
-    default:
-      return []
-  }
-}
-export function bindSource(
-  source: Binding['source'],
-  row: Control,
-  game: DocumentState,
-  entity: string,
-  inputs: string[],
-  selection?: string,
-): Binding {
-  const input = inputs.includes(row.binding?.input ?? '') ? row.binding?.input : inputs[0]
-  const fields = choices(game, entity, source, row.kind)
-  const requested = selection ?? bindingName(row.binding)
-  const model = ['initial', 'computed', 'runtime'].includes(source)
-  const field =
-    source === 'property'
-      ? row.id
-      : (fields.find((k) => k === requested) ?? (model && fields.length !== 1 ? undefined : fields[0]))
-  const [component, ...path] = field?.split('.') ?? []
-  const event = source === 'event' && eventsFor(game, entity).find((e) => e.name === field)
-  return {
-    source,
-    ...(field && (model ? { component, ...(path.length && { path }) } : { field })),
-    ...(needsEntity(source) && input && { input }),
-    ...(event && {
-      payload: event.fields
-        ? Object.fromEntries(
-            event.fields.map((f) => [f.id, Math.max(f.input.min, Math.min(1, f.input.max))]),
-          )
-        : 1,
-    }),
-  }
 }
 export function validateExample(
   game: DocumentState,

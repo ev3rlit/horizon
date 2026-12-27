@@ -19,30 +19,18 @@ import {
   controlSchema,
   declarePanel,
   isDeclaredPanel,
-  type ControlStep,
   type PanelDefinition,
 } from './definition'
 
 export type Control = z.infer<typeof controlSchema>
 export type Binding = z.infer<typeof bindingSchema>
-export function bindingName(binding?: Binding) {
+function bindingName(binding?: Binding) {
   return binding?.component
     ? columnOf({ component: binding.component, path: binding.path })
     : binding?.field
 }
 export const writable = new Set<Control['kind']>(['number', 'text', 'toggle', 'select', 'slider'])
 export const groups = new Set<Control['kind']>(['row', 'column', 'tabs'])
-export const sources = {
-  initial: '초기값',
-  computed: '계산값',
-  runtime: '실행값',
-  identity: '엔티티 이름',
-  event: '이벤트 전달',
-  restart: '재시작',
-  parameter: '월드 속성',
-  feature: '구조물 속성',
-  property: '패널 속성',
-}
 export function validateControl(row: Control, path: SourcePath = [row.id]) {
   const { binding: b, kind, min, max } = row
   if (min !== undefined && max !== undefined && min >= max)
@@ -203,12 +191,6 @@ function compileRows(def: PanelDefinition) {
   }
   return { rows, steps }
 }
-export function derivePanel(base: PanelDefinition, id: string, changes: ControlStep[]) {
-  const panel = declarePanel({ ...base, id, parts: [...base.parts, ...changes] })
-  rowsOf(panel)
-  return panel
-}
-
 export const propertyPanel = declarePanel({
   id: 'atmosphere',
   title: '환경 속성',

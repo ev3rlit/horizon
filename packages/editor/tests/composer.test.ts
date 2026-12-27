@@ -2,12 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { defineWorkspace } from '../src/model/workspace'
 import { Editor } from '../src/model/editor'
-import { registryFor } from '../src/model/registry'
-import { Composer, editDesign, newDesign, buildPanel, type Design } from '../src/panels/composer'
-import { rowsOf, propertyPanel, type Control } from '../src/panels/controls'
+import { definePanel, derivePanel, rowsOf, propertyPanel, type Control } from '@everlight/editor/project'
 import { entityTarget } from '../src/panels/game-tools'
 import { runButton, readControl } from '../src/panels/interaction'
 import { defineWorld } from '../../engine/src/world'
+import { EngineFault } from '../../engine/src/result'
 import * as dsl from '../../engine/src/composition/dsl'
 import world from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import layout from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
@@ -53,58 +52,82 @@ const rows: Control[] = [
   },
   { kind: 'button', id: 'reset', label: '다시', binding: { source: 'restart' } },
 ]
-const draft = (): Design => ({
-  ...newDesign('hull'),
-  title: '선체',
-  inputs: ['subject'],
-  rows: structuredClone(rows),
-})
-test('preview, undo and redo are isolated. A rejected connection keeps the last valid composition', () => {
-  const e = setup()
-  const c = new Composer(draft(), registryFor(e.notes))
-  const original = c.preview
-  assert.equal(Boolean(c.error), false)
-  c.edit({
-    kind: 'patch',
-    id: 'initial',
-    values: { binding: { source: 'runtime', component: 'Hull', input: 'subject' } },
+const hull = (...extra: Control[]) =>
+  definePanel({
+    id: 'hull',
+    title: '선체',
+    inputs: ['subject'],
+    rows: [...rows, ...extra],
   })
-  assert.equal(c.error?.code, 'control.readonly')
-  assert.equal(c.current.rows[0].binding?.source, 'runtime')
-  assert.equal(c.preview, original)
-  c.undo()
-  assert.equal(c.error, undefined)
-  c.redo()
-  assert.ok(c.error)
-  c.undo()
-  c.edit({ kind: 'wrap', id: 'gauge', type: 'tabs' })
-  assert.ok(c.current.rows.find((r) => r.id === 'gauge')?.parent)
-  c.edit({ kind: 'duplicate', id: c.selected! })
-  assert.equal(c.current.rows.filter((r) => r.kind === 'tabs').length, 2)
-  c.edit({ kind: 'remove', id: c.selected! })
-  assert.equal(c.current.rows.length, 6)
+
+test('invalid bindings preserve the source and grouping only changes a new declaration', () => {
+  const e = setup()
+  const original = hull()
+  const copy = { id: 'grouped', title: '계측' }
+  assert.throws(
+    () =>
+      derivePanel(original, copy, {
+        kind: 'replace',
+        row: { ...rows[0], binding: { source: 'runtime', component: 'Hull', input: 'subject' } },
+      }),
+    (error) => error instanceof EngineFault && error.data.code === 'control.readonly',
+  )
+  assert.equal(rowsOf(original).rows[0].item.binding?.source, 'initial')
+  const grouped = derivePanel(
+    original,
+    copy,
+    { kind: 'add', row: { id: 'gauges', kind: 'tabs', label: '수치' } },
+    { kind: 'replace', row: { ...rows[2], parent: 'gauges' } },
+  )
+  assert.equal(rowsOf(grouped).rows[2].item.parent, 'gauges')
+  const second = derivePanel(
+    grouped,
+    { ...copy, version: 2 },
+    { kind: 'add', row: { id: 'mirror', kind: 'tabs', label: '비교' } },
+    { kind: 'add', row: { ...rows[2], id: 'second', parent: 'mirror' } },
+  )
+  assert.equal(rowsOf(second).rows.filter(({ item }) => item.kind === 'tabs').length, 2)
+  assert.throws(
+    () => derivePanel(second, { ...copy, version: 3 }, { kind: 'remove', id: 'mirror' }),
+    /상위 그룹/,
+  )
+  const final = derivePanel(
+    second,
+    { ...copy, version: 3 },
+    { kind: 'remove', id: 'second' },
+    { kind: 'remove', id: 'mirror' },
+  )
+  assert.deepEqual(
+    rowsOf(final).rows.map(({ item }) => item),
+    rowsOf(grouped).rows.map(({ item }) => item),
+  )
   assert.equal(e.game.revision, 0)
   assert.equal(e.layoutRevision, 0)
   assert.ok(!e.history.peek('undo'))
 })
-test('editable factory, reordered controls, inline dependencies, versions and cycles share one registry', () => {
+test('reordered controls, inline dependencies, versions and cycles share one registry', () => {
   const e = setup()
-  const clone = newDesign('sky', propertyPanel)
-  const change = editDesign(clone, {
-    kind: 'patch',
-    id: 'clouds',
-    values: { label: '운량', width: 7, height: 72 },
-  })
-  const def = buildPanel(change.design, registryFor())
+  const clouds = rowsOf(propertyPanel).rows[1].item
+  const def = derivePanel(
+    propertyPanel,
+    { id: 'sky', title: '대기' },
+    { kind: 'replace', row: { ...clouds, label: '운량', width: 7, height: 72 } },
+  )
   assert.deepEqual(rowsOf(def).steps.at(-1)?.previous, ['parts', 1])
   assert.notEqual(rowsOf(propertyPanel).rows[1].item.label, '운량')
-  const edited = editDesign(change.design, { kind: 'move', id: 'clouds', by: 1 })
-  const rebuilt = buildPanel(edited.design, registryFor())
-  assert.deepEqual(
-    rowsOf(rebuilt).rows.map((r) => r.item.id),
-    edited.design.rows.map((r) => r.id),
+  const updated = rowsOf(def).rows[1].item
+  const rebuilt = derivePanel(
+    def,
+    { id: def.id, title: def.title, version: 2 },
+    { kind: 'remove', id: updated.id },
+    { kind: 'add', row: updated },
   )
-  const one = buildPanel(draft(), registryFor())
+  assert.deepEqual(
+    rowsOf(rebuilt).rows.map(({ item }) => item.id),
+    ['weather', 'haze', 'elevation', 'zenith', 'clouds'],
+  )
+  assert.deepEqual(rowsOf(rebuilt).rows.at(-1)?.item, updated)
+  const one = hull()
   assert.ok(e.installPanels([one]).ok)
   const child = {
     kind: 'panel' as const,
@@ -112,10 +135,10 @@ test('editable factory, reordered controls, inline dependencies, versions and cy
     panel: { id: 'hull', version: 1 },
     label: '결합',
   }
-  const parent = buildPanel({ ...newDesign('parent'), rows: [child] }, registryFor(e.notes))
+  const parent = definePanel({ id: 'parent', title: '상위', rows: [child], dependencies: [one] })
   assert.equal(parent.inputs[0].id, 'subject')
   assert.ok(e.installPanels([parent]).ok)
-  assert.throws(() => buildPanel({ ...draft(), rows: [child] }, registryFor(e.notes)), /순환|자기/)
+  assert.throws(() => hull(child), /순환|자기/)
   const cycle = (id: string, target: string) => ({
     ...parent,
     id,
@@ -128,7 +151,7 @@ test('editable factory, reordered controls, inline dependencies, versions and cy
 })
 test('shared declarations create isolated calls. Preview and lost targets cannot dispatch', () => {
   const e = setup(),
-    panel = buildPanel(draft(), registryFor())
+    panel = hull()
   assert.ok(e.installPanels([panel]).ok)
   const a = e.addTool('hull'),
     b = e.addTool('hull')
@@ -154,15 +177,13 @@ test('shared declarations create isolated calls. Preview and lost targets cannot
 
 test('an authored panel can bind a structure and a game entity independently across a canvas round trip', async () => {
   const { captureSheet, launchSheet } = await import('../src/panels/sheets')
-  const e = setup(),
-    d = draft()
-  d.rows.push({
+  const e = setup()
+  const panel = hull({
     id: 'wall',
     kind: 'number',
     label: '높이',
     binding: { source: 'feature', field: 'height' },
   })
-  const panel = buildPanel(d, registryFor(e.notes))
   assert.ok(e.installPanels([panel]).ok)
   const added = e.addTool(panel.id)
   assert.ok(added.ok)
@@ -206,34 +227,35 @@ test('an authored panel can bind a structure and a game entity independently acr
   assert.equal(entityTarget(e, id, 'subject'), 'Skiff')
 })
 
-const settings = (): Design => ({
-  ...newDesign('instrument'),
-  rows: [
-    {
-      id: 'level',
-      label: '단계',
-      kind: 'number',
-      min: 10,
-      max: 20,
-      binding: { source: 'property', field: 'strength' },
-    },
-    { id: 'caption', label: '표시 중', kind: 'value', binding: { source: 'property', field: 'mode' } },
-    {
-      id: 'mode',
-      label: '방식',
-      kind: 'select',
-      options: ['낮', '밤'],
-      binding: { source: 'property', field: 'mode' },
-    },
-    { id: 'show', label: '표시', kind: 'toggle', binding: { source: 'property', field: 'enabled' } },
-  ],
-})
+const settings = () =>
+  definePanel({
+    id: 'instrument',
+    title: '계기',
+    rows: [
+      {
+        id: 'level',
+        label: '단계',
+        kind: 'number',
+        min: 10,
+        max: 20,
+        binding: { source: 'property', field: 'strength' },
+      },
+      { id: 'caption', label: '표시 중', kind: 'value', binding: { source: 'property', field: 'mode' } },
+      {
+        id: 'mode',
+        label: '방식',
+        kind: 'select',
+        options: ['낮', '밤'],
+        binding: { source: 'property', field: 'mode' },
+      },
+      { id: 'show', label: '표시', kind: 'toggle', binding: { source: 'property', field: 'enabled' } },
+    ],
+  })
 test('settings preserve authored ranges, options, and readout types across editing and nesting', () => {
   const e = setup()
-  const d = settings()
-  const original = buildPanel(d, registryFor())
+  const original = settings()
   assert.ok(e.installPanels([original]).ok)
-  const added = e.addTool(d.id)
+  const added = e.addTool(original.id)
   assert.ok(added.ok)
   assert.deepEqual(
     original.properties.find((p) => p.id === 'strength'),
@@ -246,30 +268,37 @@ test('settings preserve authored ranges, options, and readout types across editi
   )
   assert.ok(!e.configurePanel(added.value, { strength: 21 }).ok)
   assert.ok(!e.configurePanel(added.value, { mode: '새벽' }).ok)
-  const edit = newDesign(d.id, original)
-  edit.version++
-  edit.rows[0].max = 30
-  edit.rows[2].options = ['아침', '저녁']
-  const version = buildPanel(edit, registryFor(e.notes))
+  const fields = rowsOf(original).rows
+  const identity = { id: original.id, title: original.title, version: 2 }
+  const version = derivePanel(
+    original,
+    identity,
+    { kind: 'replace', row: { ...fields[0].item, max: 30 } },
+    { kind: 'replace', row: { ...fields[2].item, options: ['아침', '저녁'] } },
+  )
   assert.deepEqual(version.properties.find((p) => p.id === 'mode')?.options, ['아침', '저녁'])
   assert.equal(version.properties.find((p) => p.id === 'strength')?.max, 30)
   assert.equal(original.properties.find((p) => p.id === 'strength')?.max, 20)
-  const outer = buildPanel(
-    {
-      ...newDesign('outside'),
-      rows: [{ id: 'child', label: '내부', kind: 'panel', panel: { id: d.id, version: 1 } }],
-    },
-    registryFor(e.notes),
-  )
+  const outer = definePanel({
+    id: 'outside',
+    title: '외부',
+    dependencies: [original],
+    rows: [{ id: 'child', label: '내부', kind: 'panel', panel: { id: original.id, version: 1 } }],
+  })
   assert.ok(!e.installPanels([{ ...outer, properties: [] }]).ok)
   assert.ok(e.installPanels([outer]).ok)
-  const duplicate = settings()
-  duplicate.rows[2].options = ['밤', '밤']
-  assert.throws(() => buildPanel(duplicate, registryFor()), /선택지/)
+  assert.throws(
+    () =>
+      derivePanel(original, identity, {
+        kind: 'replace',
+        row: { ...fields[2].item, options: ['밤', '밤'] },
+      }),
+    /선택지/,
+  )
 })
 test('partial numeric and toggle settings stay local until apply, stale settings cannot overwrite', async () => {
   const e = setup()
-  const def = buildPanel(settings(), registryFor())
+  const def = settings()
   assert.ok(e.installPanels([def]).ok)
   const created = e.addTool(def.id),
     other = e.addTool(def.id)

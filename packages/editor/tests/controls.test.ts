@@ -5,15 +5,8 @@ import { defineWorkspace } from '../src/model/workspace'
 import { Editor } from '../src/model/editor'
 import { declarePanel } from '../src/model/registry'
 import { validateWires, transmit, type Wire } from '../src/panels/bindings'
-import {
-  rowsOf,
-  derivePanel,
-  propertyPanel,
-  fieldInfo,
-  readField,
-  validateControl,
-  type Control,
-} from '../src/panels/controls'
+import { derivePanel, propertyPanel, rowsOf, type Control } from '@everlight/editor/project'
+import { fieldInfo, readField, validateControl } from '../src/panels/controls'
 import source from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import reference from '../../../docs/features/spatial-editor/boreal.workspace.json' with { type: 'json' }
 const setup = () => new Editor(defineWorkspace(reference), defineWorld(source), async () => {})
@@ -26,11 +19,13 @@ const row: Control = {
 }
 test('readout sources retain original and replacement locations through composition', () => {
   const base = JSON.stringify(propertyPanel)
-  const next = derivePanel(propertyPanel, 'terrain-copy', [
+  const next = derivePanel(
+    propertyPanel,
+    { id: 'terrain-copy', title: '구조물과 환경' },
     { kind: 'add', row },
     { kind: 'remove', id: 'haze' },
     { kind: 'replace', row: { ...row, label: '첨탑 높이' } },
-  ])
+  )
   const plan = rowsOf(next)
   assert.equal(plan.rows.at(-1)?.item.label, '첨탑 높이')
   assert.deepEqual(plan.steps.at(-1)?.previous, ['parts', propertyPanel.parts.length])
@@ -39,7 +34,7 @@ test('readout sources retain original and replacement locations through composit
     false,
   )
   assert.equal(JSON.stringify(propertyPanel), base)
-  assert.throws(() => derivePanel(next, 'again', [{ kind: 'add', row }]))
+  assert.throws(() => derivePanel(next, { id: 'again', title: '수정본' }, { kind: 'add', row }))
   const e = setup()
   const meta = fieldInfo(e.game, { source: 'feature', field: 'height' }, 'west-guard')
   assert.equal(meta.unit, 'm')

@@ -2,6 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   defineTool,
+  definePanel,
+  derivePanel,
+  exportKit,
+  readKit,
+  rowsOf,
   deriveInspector,
   registerProjectTools,
   structureInspector,
@@ -9,10 +14,7 @@ import {
 import { Editor } from '../src/model/editor'
 import { defineWorkspace } from '../src/model/workspace'
 import { PanelRegistry } from '../src/model/registry'
-import { rowsOf } from '../src/panels/controls'
 import { inspectStructure } from '../src/panels/inspection-view'
-import { buildPanel, editDesign, newDesign } from '../src/panels/composer'
-import { exportKit, readKit } from '../src/panels/library'
 import { defineWorld } from '../../engine/src/world'
 import world from '../../../examples/studio/worlds/01-boreal.json' with { type: 'json' }
 import example from '../../../docs/features/semantic-spatial-interface/v3/evidence/inspector/inspector.editor.json' with { type: 'json' }
@@ -150,14 +152,20 @@ test('a copied inspector cannot request new writes, replace builtins or bypass i
   assert.throws(() => registerProjectTools([], [{ ...custom, id: 'inspector' }]))
   assert.throws(() => registerProjectTools([], [{ ...custom, commands: [] }]))
   for (const base of [structureInspector, custom]) {
-    assert.throws(() => newDesign('copy', base), /공통 컨트롤/)
+    assert.throws(() => derivePanel(base, { id: 'copy', title: '사본' }), /일반 컨트롤/)
+    assert.throws(
+      () =>
+        definePanel({
+          id: 'bad',
+          title: '중첩',
+          dependencies: [custom],
+          rows: [
+            { id: 'child', kind: 'panel', label: '내부', panel: { id: base.id, version: base.version } },
+          ],
+        }),
+      /컨트롤로 구성된 패널/,
+    )
   }
-  const nested = editDesign(newDesign('bad'), {
-    kind: 'add',
-    type: 'panel',
-    panel: { id: custom.id, version: 1 },
-  })
-  assert.throws(() => buildPanel(nested.design, new PanelRegistry([custom])))
 })
 
 test('mixed registrations keep the world-free project canvas menu executable', () => {
