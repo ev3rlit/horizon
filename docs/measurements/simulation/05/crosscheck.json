@@ -1,0 +1,1069 @@
+{
+  "base": "989632ad",
+  "code": "7c1c4bb0",
+  "device": {
+    "input": "scripted-stdin",
+    "action": 0,
+    "count": 596,
+    "interactive": 8,
+    "before": "f0bc16c5def1cc5c8938535be66322103cf66a78900689ed3955709439d7a1df",
+    "after": "300fdf630045242482444d30bc87a65ef99215e73371440c9abda3bd28779258",
+    "history": "f0bc16c5def1cc5c8938535be66322103cf66a78900689ed3955709439d7a1df",
+    "device": "interactive",
+    "seeds": [
+      2147483719,
+      2147483720
+    ],
+    "batch": 1,
+    "stepCalls": 1993,
+    "resetCalls": 24,
+    "queryCalls": 0,
+    "transitions": 1993,
+    "matches": 24,
+    "substitutions": 0,
+    "scores": {
+      "before/rule": {
+        "defeat": 4,
+        "valid": 4,
+        "winRate": 0
+      },
+      "before/history": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "after/rule": {
+        "defeat": 2,
+        "draw": 2,
+        "valid": 4,
+        "winRate": 0
+      },
+      "after/history": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "after/device": {
+        "limit": 4,
+        "valid": 0,
+        "winRate": null
+      },
+      "rule/device": {
+        "victory": 4,
+        "valid": 4,
+        "winRate": 1
+      }
+    }
+  },
+  "batches": [
+    {
+      "workers": 2,
+      "width": 1,
+      "calls": 64,
+      "steps": 64,
+      "rows": 64,
+      "transitions": 64,
+      "terminal": [
+        "B"
+      ]
+    },
+    {
+      "workers": 2,
+      "width": 16,
+      "calls": 4,
+      "steps": 4,
+      "rows": 64,
+      "transitions": 64,
+      "terminal": [
+        "B"
+      ]
+    },
+    {
+      "workers": 2,
+      "width": 64,
+      "calls": 1,
+      "steps": 1,
+      "rows": 64,
+      "transitions": 64,
+      "terminal": [
+        "B"
+      ]
+    },
+    {
+      "workers": 4,
+      "width": 1,
+      "calls": 64,
+      "steps": 64,
+      "rows": 64,
+      "transitions": 64,
+      "terminal": [
+        "B"
+      ]
+    },
+    {
+      "workers": 4,
+      "width": 16,
+      "calls": 4,
+      "steps": 4,
+      "rows": 64,
+      "transitions": 64,
+      "terminal": [
+        "B"
+      ]
+    },
+    {
+      "workers": 4,
+      "width": 64,
+      "calls": 1,
+      "steps": 1,
+      "rows": 64,
+      "transitions": 64,
+      "terminal": [
+        "B"
+      ]
+    }
+  ],
+  "faults": {
+    "actions": 27,
+    "allowed": 18,
+    "rejected": 9,
+    "runs": [
+      {
+        "cut": "before",
+        "width": 1,
+        "transitions": 0,
+        "ticks": 0,
+        "reward": 0,
+        "late": "training.session"
+      },
+      {
+        "cut": "after",
+        "width": 1,
+        "transitions": 1,
+        "ticks": 12,
+        "reward": 0.119
+      },
+      {
+        "cut": "deadline",
+        "width": 1,
+        "transitions": 1,
+        "ticks": 12,
+        "reward": 0.119
+      },
+      {
+        "cut": "lost",
+        "width": 1,
+        "transitions": 1,
+        "ticks": 12,
+        "reward": 0.119
+      },
+      {
+        "cut": "before",
+        "width": 64,
+        "transitions": 0,
+        "ticks": 0,
+        "reward": 0,
+        "late": "training.session"
+      },
+      {
+        "cut": "after",
+        "width": 64,
+        "transitions": 64,
+        "ticks": 768,
+        "reward": 7.615999999999989
+      },
+      {
+        "cut": "deadline",
+        "width": 64,
+        "transitions": 64,
+        "ticks": 768,
+        "reward": 7.615999999999989
+      },
+      {
+        "cut": "lost",
+        "width": 64,
+        "transitions": 64,
+        "ticks": 768,
+        "reward": 7.615999999999989
+      }
+    ],
+    "ends": [
+      [
+        "limit",
+        7200,
+        true
+      ],
+      [
+        "blue",
+        7200,
+        true
+      ],
+      [
+        "limit",
+        7200,
+        true
+      ],
+      [
+        "blue",
+        7200,
+        true
+      ],
+      [
+        "red",
+        7200,
+        true
+      ]
+    ],
+    "leases": 0
+  },
+  "offline": {
+    "transitions": 1855808,
+    "wins": 5,
+    "medians": [
+      975.5312626587483,
+      5238.236166917413
+    ],
+    "gain": 4262.704904258665,
+    "spread": 537.3868379383217,
+    "maxP95Ms": 16.025999997509643,
+    "peakBytes": 989855744,
+    "adopt": true
+  },
+  "simulation": [
+    {
+      "case": "pacing",
+      "clock": "fixed",
+      "fps": "maximum",
+      "traced": false,
+      "order": [
+        "blue",
+        "red"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 58.18183299999998
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": "manual",
+      "traced": false,
+      "order": [
+        "blue",
+        "red"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 33.20679099999995
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": "manual",
+      "traced": false,
+      "order": [
+        "red",
+        "blue"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 8.176166999999964
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": "manual",
+      "traced": true,
+      "order": [
+        "blue",
+        "red"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 22.24770799999999
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": "manual",
+      "traced": true,
+      "order": [
+        "red",
+        "blue"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 4.407459000000017
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": "maximum",
+      "traced": false,
+      "order": [
+        "blue",
+        "red"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 16.042249999999967
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": "maximum",
+      "traced": false,
+      "order": [
+        "red",
+        "blue"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 4.192791000000057
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": "maximum",
+      "traced": true,
+      "order": [
+        "blue",
+        "red"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 4.060500000000047
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": "maximum",
+      "traced": true,
+      "order": [
+        "red",
+        "blue"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 4.092667000000006
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 24,
+      "traced": false,
+      "order": [
+        "blue",
+        "red"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 4.091957999999977
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 24,
+      "traced": false,
+      "order": [
+        "red",
+        "blue"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 3.881625000000099
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 24,
+      "traced": true,
+      "order": [
+        "blue",
+        "red"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 24.800292000000013
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 24,
+      "traced": true,
+      "order": [
+        "red",
+        "blue"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 5.65604200000007
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 60,
+      "traced": false,
+      "order": [
+        "blue",
+        "red"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 2.9705829999999196
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 60,
+      "traced": false,
+      "order": [
+        "red",
+        "blue"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 10.99633300000005
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 60,
+      "traced": true,
+      "order": [
+        "blue",
+        "red"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 3.0444170000000668
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 60,
+      "traced": true,
+      "order": [
+        "red",
+        "blue"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 3.072667000000024
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 144,
+      "traced": false,
+      "order": [
+        "blue",
+        "red"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 3.1339159999999993
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 144,
+      "traced": false,
+      "order": [
+        "red",
+        "blue"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 3.7839159999999765
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 144,
+      "traced": true,
+      "order": [
+        "blue",
+        "red"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 3.563625000000002
+    },
+    {
+      "case": "pacing",
+      "clock": "execution",
+      "fps": 144,
+      "traced": true,
+      "order": [
+        "red",
+        "blue"
+      ],
+      "ticks": 120,
+      "decisions": 10,
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "1/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "1/1/2/1"
+        }
+      ],
+      "elapsedMs": 3.54587499999991
+    },
+    {
+      "case": "reset",
+      "cycles": 100,
+      "initial": {
+        "version": 1,
+        "config": {
+          "seed": 71,
+          "episode": 8,
+          "arena": {
+            "dashCost": 20
+          },
+          "layout": {
+            "count": 2
+          },
+          "limit": 1200
+        },
+        "settings": {
+          "seed": 730348524,
+          "positions": {
+            "blue": {
+              "x": -0.45900509129278366,
+              "y": 0
+            },
+            "red": {
+              "x": 0.45900509129278366,
+              "y": 0
+            }
+          },
+          "dashCost": 20,
+          "friction": 1.1673121137544513,
+          "obstacles": [
+            {
+              "x": -1.5926466872915626,
+              "y": 7.498704657889903,
+              "radius": 0.35
+            },
+            {
+              "x": -7.687732956837863,
+              "y": -8.492335512768477,
+              "radius": 0.35
+            }
+          ]
+        },
+        "streams": {
+          "layout": 1608503731,
+          "spawn": -1789061296,
+          "combat": 730348524,
+          "setup": -1440995151
+        },
+        "attempts": 1,
+        "fallback": null
+      },
+      "fallback": {
+        "version": 1,
+        "config": {
+          "seed": 71,
+          "layout": {
+            "count": 5,
+            "radius": 10
+          },
+          "episode": 1,
+          "limit": 1200
+        },
+        "settings": {
+          "seed": 3318492161,
+          "positions": {
+            "blue": {
+              "x": -0.5400114375632257,
+              "y": 0
+            },
+            "red": {
+              "x": 0.5400114375632257,
+              "y": 0
+            }
+          },
+          "dashCost": 25,
+          "friction": 1.0032543580047788,
+          "obstacles": []
+        },
+        "streams": {
+          "layout": -2090655900,
+          "spawn": -1919125267,
+          "combat": -976475135,
+          "setup": -1283722101
+        },
+        "attempts": 8,
+        "fallback": "no-clear-path"
+      },
+      "events": [
+        {
+          "kind": "cast",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 0,
+          "id": "8/1/2/0"
+        },
+        {
+          "kind": "hit",
+          "tick": 2,
+          "source": "blue",
+          "target": "red",
+          "skill": 1,
+          "amount": 12,
+          "id": "8/1/2/1"
+        }
+      ]
+    },
+    {
+      "case": "leases",
+      "initial": {
+        "worlds": 0,
+        "workers": 0,
+        "queued": 0,
+        "borrowed": 0,
+        "subscriptions": 0,
+        "peak": 0,
+        "reused": 0,
+        "discarded": 0
+      },
+      "released": {
+        "worlds": 0,
+        "workers": 2,
+        "queued": 0,
+        "borrowed": 0,
+        "subscriptions": 2,
+        "peak": 16,
+        "reused": 1000,
+        "discarded": 0
+      },
+      "closed": {
+        "worlds": 0,
+        "workers": 0,
+        "queued": 0,
+        "borrowed": 0,
+        "subscriptions": 0,
+        "peak": 16,
+        "reused": 1000,
+        "discarded": 0
+      }
+    }
+  ]
+}
