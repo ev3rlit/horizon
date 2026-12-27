@@ -33,7 +33,7 @@ type Selected = Scope & {
   library?: (LibraryStamp & { text: string; readOnly: boolean }) | { error: EngineIssue }
 }
 type Commands = {
-  choose: [object, Selected & { state?: never }]
+  choose: [{ sample?: 'motion-deformation' }, Selected & { state?: never }]
   resume: [object, (Selected & { state: Personal }) | null]
   'publish-library': [
     Scope & { documentId: string; expected: LibraryStamp | null; text: string },

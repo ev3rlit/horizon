@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="812" viewBox="0 0 1120 812" role="img" aria-labelledby="title desc">
+  <title id="title">모션·리깅·형상 변형 예제 월드 제안 평면도</title>
+  <desc id="desc">남쪽 입구 서쪽에 디딤판, 동쪽에 낙하대가 있다. 중앙 조립대 둘레의 통로를 따라 서쪽 손잡이 벽, 북서쪽 비틀림 축, 북쪽 몸 만들기, 북동쪽 압력대, 동쪽 바람길로 자유롭게 간다. 통로는 양방향으로 연결된다.</desc>
+  <style>
+    text { font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; fill: #172f36; }
+    .name { font-size: 26px; font-weight: 700; }
+    .verb { font-size: 18px; font-weight: 500; fill: #40585c; }
+    .id { font-size: 18px; font-weight: 750; letter-spacing: 1px; fill: #106a67; }
+    .block { fill: #fffdf8; stroke: #c6d3cd; stroke-width: 2; }
+    .drawing { fill: none; stroke: #214952; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .accent { stroke: #c65932; }
+    .joint { fill: #fff5d9; stroke: #c65932; stroke-width: 4; }
+    .path { fill: none; stroke: #739591; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 3 10; }
+  </style>
+  <rect width="1120" height="812" rx="20" fill="#f5f5ed"/>
+  <path d="M475 721H26V25H1094V721H645" stroke="#304e52" stroke-width="5" fill="none"/>
+  <path d="M376 242H744A10 10 0 0 1 754 252V490A10 10 0 0 1 744 500H376A10 10 0 0 1 366 490V252A10 10 0 0 1 376 242Z" class="path"/>
+  <path d="M190 205V242H366V371H333M560 208V277M930 205V242H754V371H787M193 537V500H366M927 537V500H754M366 371H403M717 371H754M560 465V616M332 616H788" class="path"/>
+  <g fill="#739591">
+    <circle cx="366" cy="242" r="6"/><circle cx="754" cy="242" r="6"/>
+    <circle cx="366" cy="500" r="6"/><circle cx="754" cy="500" r="6"/>
+    <circle cx="560" cy="242" r="6"/><circle cx="560" cy="500" r="6"/>
+  </g>
+  <g id="z03" transform="translate(54 53)">
+    <rect class="block" width="280" height="155" rx="14"/>
+    <g class="drawing" transform="translate(19 35)">
+      <path d="M9 11H78M9 75H78M17 11C49 37 49 49 17 75M70 11C38 37 38 49 70 75" fill="#b1dbd0"/>
+      <path d="M30 11C62 38 28 53 56 75M56 11C23 38 59 53 30 75M29 43H58" class="accent" stroke-width="3"/>
+      <path d="M15 2Q35 -9 62 1L57 -8M62 1L52 5" stroke-width="3"/>
+    </g>
+    <text class="id" x="121" y="43">03</text>
+    <text class="name" x="120" y="80">비틀림 축</text>
+    <text class="verb" x="121" y="115">소매 비틀기</text>
+  </g>
+  <g id="z06" transform="translate(414 53)">
+    <rect class="block" width="292" height="155" rx="14"/>
+    <g class="drawing" transform="translate(23 34)">
+      <path d="M41 24L21 15 8 4M41 42L17 42 5 35M41 59L22 67 9 81M52 24L71 15 84 4M52 42H76L88 35M52 59L71 67 84 81"/>
+      <rect x="32" y="8" width="29" height="67" rx="14" fill="#b1dbd0"/>
+      <circle cx="46.5" cy="24" r="5" class="joint"/>
+      <circle cx="46.5" cy="42" r="5" class="joint"/>
+      <circle cx="46.5" cy="60" r="5" class="joint"/>
+    </g>
+    <text class="id" x="130" y="43">06</text>
+    <text class="name" x="129" y="80">몸 만들기</text>
+    <text class="verb" x="130" y="115">다리 수 바꾸기</text>
+  </g>
+  <g id="z04" transform="translate(786 53)">
+    <rect class="block" width="280" height="155" rx="14"/>
+    <g class="drawing" transform="translate(20 33)">
+      <path d="M4 45Q12 38 25 56Q43 79 61 56Q74 38 82 45V78H4Z" fill="#b1dbd0"/>
+      <circle cx="43" cy="40" r="19" class="joint"/>
+      <path d="M43 -3V11M36 5L43 12 50 5" class="accent"/>
+    </g>
+    <text class="id" x="121" y="43">04</text>
+    <text class="name" x="120" y="80">압력대</text>
+    <text class="verb" x="121" y="115">누르고 놓기</text>
+  </g>
+  <g id="z02" transform="translate(54 277)">
+    <rect class="block" width="280" height="188" rx="14"/>
+    <g class="drawing" transform="translate(20 47)">
+      <path d="M0 83H45M23 83L43 36 74 50" stroke-width="11"/>
+      <circle cx="23" cy="83" r="9" class="joint"/>
+      <circle cx="43" cy="36" r="9" class="joint"/>
+      <path d="M68 58L76 48 74 37M76 48L87 44M82 0V9"/>
+      <circle cx="82" cy="20" r="11" class="joint"/>
+    </g>
+    <text class="id" x="121" y="60">02</text>
+    <text class="name" x="120" y="97">손잡이 벽</text>
+    <text class="verb" x="121" y="132">고리 옮기기</text>
+  </g>
+  <g id="z07" transform="translate(403 277)">
+    <rect width="314" height="188" rx="20" fill="#183f42"/>
+    <g class="drawing" transform="translate(23 47)" stroke-width="3">
+      <path d="M6 62L48 40 90 62 48 84Z" fill="#71b6a8" stroke="#c9eadc"/>
+      <path d="M6 47L48 25 90 47 48 69Z" fill="#2e6664" stroke="#c9eadc"/>
+      <path d="M6 28L48 6 90 28 48 50Z" fill="#ffe3ad" stroke="#ffd179"/>
+      <path d="M34 28H62M48 21V35"/>
+    </g>
+    <text class="id" x="141" y="60" style="fill:#a1e0c9">07</text>
+    <text class="name" x="140" y="97" style="fill:#fffdf8">조립대</text>
+    <text class="verb" x="141" y="132" style="fill:#e6f2e9">가져와 합치기</text>
+  </g>
+  <g id="z05b" transform="translate(786 277)">
+    <rect class="block" width="280" height="188" rx="14"/>
+    <g class="drawing" transform="translate(21 50)">
+      <path d="M50 8V85M51 13C69 4 71 31 91 21V64C74 74 65 49 51 56Z" fill="#b1dbd0"/>
+      <path d="M3 26H27Q43 26 37 15Q34 10 27 14M0 40H38M8 54H22Q34 54 31 63Q28 69 23 66" class="accent"/>
+    </g>
+    <text class="id" x="121" y="60">05B</text>
+    <text class="name" x="120" y="97">바람길</text>
+    <text class="verb" x="121" y="132">바람 돌리기</text>
+  </g>
+  <g id="z01" transform="translate(54 536)">
+    <rect class="block" width="280" height="156" rx="14"/>
+    <g class="drawing" transform="translate(18 33)">
+      <path d="M3 54H31V81H3ZM34 35H62V81H34ZM65 16H93V81H65Z" fill="#b1dbd0"/>
+      <path d="M8 42L22 16 47 21 69 1" class="accent" stroke-width="3"/>
+      <circle cx="8" cy="42" r="5" class="joint"/><circle cx="47" cy="21" r="5" class="joint"/><circle cx="69" cy="1" r="5" class="joint"/>
+    </g>
+    <text class="id" x="121" y="43">01</text>
+    <text class="name" x="120" y="80">디딤판</text>
+    <text class="verb" x="121" y="115">앞판 밀기</text>
+  </g>
+  <g id="z05a" transform="translate(786 536)">
+    <rect class="block" width="280" height="156" rx="14"/>
+    <g class="drawing" transform="translate(19 31)">
+      <path d="M5 55Q45 103 85 55M5 55V85M85 55V85"/>
+      <path d="M45 24V60M37 52L45 60 53 52" class="accent" stroke-width="3"/>
+      <circle cx="45" cy="11" r="12" class="joint"/>
+    </g>
+    <text class="id" x="121" y="43">05A</text>
+    <text class="name" x="120" y="80">낙하대</text>
+    <text class="verb" x="121" y="115">공 떨어뜨리기</text>
+  </g>
+  <g transform="translate(560 616)">
+    <circle r="30" fill="#f7dfca" stroke="#c65932" stroke-width="2"/>
+    <path d="M0 -17L15 13 0 7 -15 13Z" fill="#b44424"/>
+    <text x="0" y="66" class="name" text-anchor="middle">시작 위치</text>
+  </g>
+  <text x="56" y="777" class="verb">점선은 양방향 통로</text>
+  <text x="560" y="767" class="name" text-anchor="middle">입구</text>
+  <text x="1064" y="777" class="verb" text-anchor="end">전체 36 × 28 m · 배치안</text>
+</svg>

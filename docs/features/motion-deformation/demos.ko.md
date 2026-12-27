@@ -2,6 +2,8 @@
 
 [통합 설계](contract.ko.md) · [고정 입력 검산](cases.mts) · [시험 H~U](verification.ko.md) · [패키지](packages.ko.md)
 
+**[에디터 예제 월드 상세 기획](demo-world.ko.md)**에서 아래 사례의 기술을 한 월드에 조립한다. [구역별 조작](demo-world.ko.md#walk)과 [결과에서 원본 선언을 찾아 수정하는 과정](demo-world.ko.md#edit)을 함께 설계했다.
+
 **모션 기술 데모를 제안하기 전에** [기술 데모 공통 규칙](../../../rules/technical-demos/README.md)과 [모션 장면 검토 항목](one-beat-ahead-retrospective.ko.md#review)을 읽는다. 아래 D1~D12는 설계 사례다.
 
 **첫 세 장면에서 조작하는 값은 바람, 지지체의 속도, 여행자의 목표다.** 화면을 멈추고 한 점이나 발 하나를 선택하면 원본 호출, 입력의 판, 적용된 제약, 최종 위치까지 거슬러 올라갈 수 있어야 한다. 화면 제작과 독립적으로 실행한 [CPU 검산](verification.ko.md#run)은 아래에 따로 표시했다. 코드는 03의 제안 문법이다.

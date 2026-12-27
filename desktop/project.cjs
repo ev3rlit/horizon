@@ -39,7 +39,15 @@ function observe(root, notify) {
 }
 // Each instance belongs to exactly one trusted main frame. Frame reload,
 // window disposal and session changes all revoke previous capabilities.
-function createProjectHost({ select, copy, notify, profile, io = fs.promises, watch = observe }) {
+function createProjectHost({
+  startup,
+  select,
+  copy,
+  notify,
+  profile,
+  io = fs.promises,
+  watch = observe,
+}) {
   let active,
     candidate,
     closed = false,
@@ -58,13 +66,14 @@ function createProjectHost({ select, copy, notify, profile, io = fs.promises, wa
     }
     fail('expired', '프로젝트 연결이 만료되었습니다. 다시 선택하세요.')
   }
-  async function choose(restore = false) {
+  async function choose(restore = false, sample) {
     if (choosing) fail('busy', '폴더 선택이 진행 중입니다.')
     choosing = true
     try {
-      const saved = restore ? await profile?.load() : undefined
-      if (restore && !saved) return null
-      const folder = saved ? saved.root : await select()
+      const requested = restore && startup
+      const saved = restore && !requested ? await profile?.load() : undefined
+      if (restore && !requested && !saved) return null
+      const folder = requested || (saved ? saved.root : await select(sample))
       if (!folder) fail('cancelled', '폴더 선택을 취소했습니다.')
       const next = await inspectRoot(io, folder)
       if (saved && (next.root !== saved.root || next.key !== saved.key))
@@ -128,7 +137,7 @@ function createProjectHost({ select, copy, notify, profile, io = fs.promises, wa
   }
   async function execute(command) {
     if (closed) fail('expired', '닫힌 창입니다.')
-    if (command?.kind === 'choose') return choose()
+    if (command?.kind === 'choose') return choose(false, command.sample)
     if (command?.kind === 'resume' && !active && !candidate) return choose(true)
     if (command?.kind === 'forget' && !active && !candidate && profile) return profile.clear()
     const id = command?.session

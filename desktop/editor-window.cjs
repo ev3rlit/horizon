@@ -3,7 +3,7 @@ const { createProfile } = require('./project-profile.cjs')
 const { randomUUID } = require('node:crypto')
 const { app } = require('electron')
 
-function editorWindows({ ipcMain, dialog, trusted }) {
+function editorWindows({ ipcMain, dialog, trusted, startup }) {
   const windows = new WeakMap()
   ipcMain.handle('editor:project', (event, command) => {
     const win = trusted(event)
@@ -47,6 +47,7 @@ function editorWindows({ ipcMain, dialog, trusted }) {
     web.on('did-navigate', () => {
       reset()
       const project = createProjectHost({
+        startup,
         profile: createProfile(app.getPath('userData')),
         copy: async (name, ext) => {
           const result = await dialog.showSaveDialog(win, {
@@ -56,7 +57,10 @@ function editorWindows({ ipcMain, dialog, trusted }) {
           })
           return result.canceled ? undefined : result.filePath
         },
-        select: async () => {
+        select: async (sample) => {
+          // Resolve only bundled examples by name, never a path from the renderer.
+          if (sample === 'motion-deformation' && !app.isPackaged)
+            return require('node:path').resolve(__dirname, '..', 'examples', 'motion-deformation')
           const result = await dialog.showOpenDialog(win, {
             title: 'Everlight 프로젝트 폴더 열기',
             properties: ['openDirectory'],
