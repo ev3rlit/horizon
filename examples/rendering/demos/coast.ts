@@ -33,6 +33,7 @@ const actions = [
   '시간대 변경',
   '건조 / 초지',
   '자동 이동',
+  '해질녘 물가',
 ]
 export const coast: Demo = {
   id: 8,
@@ -120,7 +121,7 @@ export const coast: Demo = {
         ),
       }
     }
-    let base = scene(),
+    let base: ReturnType<typeof scene> | undefined,
       entries = 0,
       inside = false
     return ({ dt, keys, action }) => {
@@ -133,7 +134,14 @@ export const coast: Demo = {
       if (i === 4) wind = !wind
       if (i === 5) late = !late
       if (i === 6) wet = !wet
-      if (i >= 4 && i <= 6) base = scene()
+      if (i === 8) {
+        z = -5
+        x = 0
+        wind = true
+        late = true
+        auto = false
+      }
+      if (!base || i === 8 || (i >= 4 && i <= 6)) base = scene()
       if (i === 7) {
         auto = !auto
         if (z < 12) {
@@ -168,7 +176,7 @@ export const coast: Demo = {
       return {
         eye,
         target,
-        cut: (i >= 0 && i < 4) || (i === 7 && z > 290),
+        cut: i === 8 || (i >= 0 && i < 4) || (i === 7 && z > 290),
         instances: [],
         surfaces: [],
         scene: {
@@ -180,6 +188,7 @@ export const coast: Demo = {
           수위: level.toFixed(2) + ' m',
           입수: entries + '회',
           풍속: wind ? '8 m/s' : '3.2 m/s',
+          시각: late ? '해질녘' : '낮',
           사면: wet ? '초지' : '건조',
         },
         note: inside

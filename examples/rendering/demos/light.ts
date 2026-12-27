@@ -170,13 +170,13 @@ export function pattern(s: Finish): TextureData[] {
       const p = (j * size + i) * 4,
         h = height(i, j),
         grain = random() - 0.5
-      const damp = s.wet && j > 105 + 14 * h + 21 * Math.sin(i * 0.05)
+      const boundary =
+        110 + 3.5 * h + 23 * Math.sin((i * Math.PI) / 128) + 7 * Math.cos((i * Math.PI) / 32 + 0.7)
+      const damp = s.wet ? Math.max(0, Math.min(1, (j - boundary + 3) * 0.17)) : 0
       const v = Math.min(1, 0.83 + (h * 0.085 + grain * 0.21) * (s.kind >= 2 ? 1 : 0.25))
-      const gray = Math.round(
-        (s.flat ? (v > 0.84 ? 1 : v > 0.75 ? 0.82 : 0.58) : v) * (damp ? 168 : 255),
-      )
+      const gray = Math.round((s.flat ? (v > 0.84 ? 1 : v > 0.75 ? 0.82 : 0.58) : v) * (255 - 67 * damp))
       buffers[0].set([gray, gray, gray, 255], p)
-      buffers[1].set([255, damp ? 38 : 255, 255, 255], p)
+      buffers[1].set([255, Math.round(255 - damp * 188), 255, 255], p)
       const power = !s.normal ? 0 : s.kind === 2 ? 48 : s.kind === 1 ? 5 : 18
       buffers[2].set(
         [

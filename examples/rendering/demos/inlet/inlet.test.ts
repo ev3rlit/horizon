@@ -43,3 +43,13 @@ test('D08 the full walk has one mean-water crossing regardless of frame rate or 
     }
   }
 })
+
+test('D08 the gallery opening shot can be replayed as one input without duplicating the water entry', () => {
+  const step = coast.create()
+  const shot = () => step({ time: 0, dt: 0, keys: new Set(), action: '해질녘 물가' })
+  const frame = shot()
+  assert.equal(frame.metrics.시각, '해질녘')
+  assert.equal(frame.metrics.입수, '1회')
+  assert.equal(frame.metrics.풍속, '8 m/s')
+  assert.deepEqual(shot().metrics, frame.metrics)
+})
