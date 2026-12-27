@@ -1,0 +1,515 @@
+{
+  "historicalCore": {
+    "before": "708aa0f936d48630ddba715df553d5b029af9135",
+    "cores": {
+      "before": "405e8b6c9aea5f25e3e5ccac26b6dee27db0257ef0eeb17e6df08da965b0cb93",
+      "off": "e1e181e11f66fad23b858dc330f8701c8be092947e555c64d3ffee25c1abad79"
+    },
+    "direct": "be0db84fd4a2e70fa3237ef44e6054494093e7e2fd0a88631da4e28b63ca65aa",
+    "headless": "81a0bece06d84909e0ae5baf10828520ec29adafa2a23da139216ad1346bfb13"
+  },
+  "matchesByCommand": {
+    "protocol": "integrated-04/final",
+    "archives": "integrated-04/historical",
+    "audit": "integrated-05/performance",
+    "proof-panels": "p3-03/panels",
+    "panels-final": "p3-03/panels",
+    "proof-restart": "p3-03/restart",
+    "restart-final": "p3-03/restart",
+    "effects-restart": "p3-03/restart",
+    "proof-comparison": "integrated-03/comparison",
+    "comparison-final": "integrated-03/comparison",
+    "proof-markers": "integrated-03/markers",
+    "markers-final": "integrated-03/markers"
+  },
+  "inputChangesFrom04": [
+    "examples/interface-intent/compared-shop.ts",
+    "examples/interface-intent/delegated-shop.ts",
+    "examples/interface-intent/lookout/consumer.ts",
+    "scripts/interface-intent/verify-player.mjs"
+  ],
+  "files": 203,
+  "startup": {
+    "source": {
+      "modules": 292,
+      "core": 111,
+      "cli": 8,
+      "schemas": 0,
+      "testing": 0,
+      "workspace": 0
+    },
+    "bound": {
+      "modules": 344,
+      "core": 162,
+      "cli": 9,
+      "schemas": 0,
+      "testing": 0,
+      "workspace": 0
+    },
+    "mcp": {
+      "modules": 195,
+      "core": 21,
+      "cli": 0,
+      "schemas": 0,
+      "testing": 0,
+      "workspace": 0
+    }
+  },
+  "boundOrder": {
+    "view": {
+      "id": "counter",
+      "source": {
+        "run": "Shop",
+        "generation": 4,
+        "target": "Counter",
+        "clock": "shop",
+        "commit": 1,
+        "timeUs": 0,
+        "subject": "Ada",
+        "revision": 0
+      },
+      "fields": {
+        "stock": {
+          "value": 6,
+          "meaning": "available",
+          "unit": "item"
+        },
+        "cash": {
+          "value": 12,
+          "meaning": "balance",
+          "unit": "coin"
+        },
+        "items": {
+          "value": 2,
+          "meaning": "owned",
+          "unit": "item"
+        }
+      },
+      "actions": {
+        "buy": {
+          "value": {
+            "type": "integer",
+            "min": 1,
+            "max": 3,
+            "unit": "item"
+          },
+          "effects": [
+            "debit",
+            "transfer"
+          ],
+          "availability": "unknown"
+        }
+      },
+      "goal": {
+        "id": "stockUp",
+        "version": 1,
+        "test": {
+          "field": "items",
+          "atLeast": 2,
+          "unit": "item"
+        }
+      },
+      "condition": true
+    },
+    "before": {
+      "ref": "same-order",
+      "id": "counter",
+      "action": "buy",
+      "value": 2,
+      "unit": "item",
+      "resultRevision": 0,
+      "accepted": true,
+      "status": "unknown",
+      "delivery": "unconfirmed"
+    },
+    "after": {
+      "ref": "same-order",
+      "id": "counter",
+      "action": "buy",
+      "value": 2,
+      "unit": "item",
+      "resultRevision": 1,
+      "accepted": true,
+      "status": "applied",
+      "delivery": "failed",
+      "effectAt": {
+        "commit": 1,
+        "timeUs": 0
+      }
+    }
+  },
+  "sourceReads": {
+    "checks": 16,
+    "builds": 4,
+    "excess": 0,
+    "responses": {
+      "hudFrames": 8,
+      "cliJson": 4,
+      "mcpJsonRpc": 4,
+      "mcpText": 4
+    }
+  },
+  "boundReads": {
+    "stats": {
+      "checks": 16,
+      "reads": 16,
+      "submissions": 0,
+      "confirmations": 0,
+      "delivered": {
+        "hud": 8,
+        "cli": 4,
+        "mcp": 4
+      },
+      "builds": 4
+    },
+    "outputs": {
+      "hudModels": 8,
+      "cliJson": 4,
+      "mcpJsonRpc": 4,
+      "mcpContent": 4
+    },
+    "buildsByScope": {
+      "Ada/0": 1,
+      "Bo/0": 1,
+      "Ada/1": 1,
+      "Bo/1": 1
+    },
+    "excess": 0
+  },
+  "activations": [
+    {
+      "action": "button",
+      "after": {
+        "hp": 829,
+        "maxHp": 1000,
+        "mana": 1,
+        "potions": 1
+      },
+      "events": [
+        "consumed",
+        "healed"
+      ],
+      "receipts": 1
+    },
+    {
+      "action": "Enter",
+      "after": {
+        "hp": 829,
+        "maxHp": 1000,
+        "mana": 1,
+        "potions": 1
+      },
+      "events": [
+        "consumed",
+        "healed"
+      ],
+      "receipts": 1
+    },
+    {
+      "action": "Space",
+      "after": {
+        "hp": 829,
+        "maxHp": 1000,
+        "mana": 1,
+        "potions": 1
+      },
+      "events": [
+        "consumed",
+        "healed"
+      ],
+      "receipts": 1
+    },
+    {
+      "action": "pad",
+      "after": {
+        "hp": 829,
+        "maxHp": 1000,
+        "mana": 1,
+        "potions": 1
+      },
+      "events": [
+        "consumed",
+        "healed"
+      ],
+      "receipts": 1
+    },
+    {
+      "action": "structured",
+      "after": {
+        "hp": 829,
+        "maxHp": 1000,
+        "mana": 1,
+        "potions": 1
+      },
+      "events": [
+        "consumed",
+        "healed"
+      ],
+      "receipts": 1
+    }
+  ],
+  "panelVisibility": {
+    "before": {
+      "n": 20,
+      "failed": [
+        {
+          "order": "view-first",
+          "operation": "revoke",
+          "ok": false,
+          "observed": "pending"
+        },
+        {
+          "order": "view-first",
+          "operation": "close",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "view-first",
+          "operation": "takeover",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "view-first",
+          "operation": "resolve",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "view-first",
+          "operation": "edit",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "owner-first",
+          "operation": "takeover",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "view-then-owner",
+          "operation": "revoke",
+          "ok": false,
+          "observed": "pending"
+        },
+        {
+          "order": "view-then-owner",
+          "operation": "close",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "view-then-owner",
+          "operation": "takeover",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "view-then-owner",
+          "operation": "resolve",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "view-then-owner",
+          "operation": "edit",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "concurrent-change",
+          "operation": "revoke",
+          "ok": false,
+          "observed": "pending"
+        },
+        {
+          "order": "concurrent-change",
+          "operation": "close",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "concurrent-change",
+          "operation": "takeover",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "concurrent-change",
+          "operation": "resolve",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        },
+        {
+          "order": "concurrent-change",
+          "operation": "edit",
+          "ok": false,
+          "observed": "pending",
+          "version": 3
+        }
+      ]
+    },
+    "after": {
+      "n": 20,
+      "failed": []
+    }
+  },
+  "editor": {
+    "environment": {
+      "node": "v24.18.0",
+      "platform": "darwin",
+      "architecture": "arm64",
+      "mode": "production",
+      "headless": true,
+      "softwareRequested": true,
+      "pages": [
+        {
+          "profile": 1,
+          "version": "159.0.8154.113",
+          "width": 1500,
+          "height": 960,
+          "dpr": 1,
+          "forcedGL": true,
+          "query": ""
+        }
+      ]
+    },
+    "renderer": "SwiftShader",
+    "errors": [],
+    "review": {
+      "name": "plan-review",
+      "text": "계획 검토\n해안 도시\n물품 구매\n다시 읽기\nI7 · 의도 4판\n로컬 예제\n목표와 제약\n목표 수량\n수정 확정\nP2 · 계획 2판\n승인함\nAda 계정 · helper 위임 · Counter\nS1 · buy(1)\n선행 단계 · 없음\n예상 효과 · cash.debit · stock.remove · items.add · supplied.emit\n비용 상한 · 8 coin\n기한 900,000 µs · 남은 접수 0회\n예약 0 coin · 사용 4 coin\n실행 동의\n주문 실행\nR1 · 의도 4판 · S1 · applied\n승인 효과 · cash.debit · stock.remove · items.add · supplied.emit\n실제 효과 · cash.debit · stock.remove · items.add · supplied.emit\n구매를 확정했습니다."
+    }
+  },
+  "widget": {
+    "imports": [
+      "./scene.js",
+      "everlight-engine/interface",
+      "everlight-engine/ui",
+      "three",
+      "zod"
+    ],
+    "privateImports": 0,
+    "inputs": 249
+  },
+  "lookout": {
+    "chrome": "159.0.8154.113",
+    "observations": [
+      {
+        "hp": 50,
+        "visible": true,
+        "commit": 0,
+        "values": {
+          "hp": 50,
+          "maxHp": 100,
+          "mana": 1,
+          "potions": 1
+        },
+        "condition": false
+      },
+      {
+        "hp": 50,
+        "visible": false,
+        "commit": 0,
+        "values": {
+          "hp": 50,
+          "maxHp": 100,
+          "mana": 1,
+          "potions": 1
+        },
+        "condition": false
+      },
+      {
+        "hp": 80,
+        "visible": true,
+        "commit": 1,
+        "values": {
+          "hp": 80,
+          "maxHp": 100,
+          "mana": 1,
+          "potions": 0
+        },
+        "condition": true
+      }
+    ],
+    "receipts": {
+      "caption": 1,
+      "announce": 1,
+      "sound": 0,
+      "flash": 0
+    },
+    "action": {
+      "spent": {
+        "potions": 1,
+        "mana": 0
+      },
+      "requests": 1,
+      "events": [
+        "consumed",
+        "healed"
+      ],
+      "simulations": 2
+    },
+    "observer": "정찰대 2명   /   체력 20% 미만 1명"
+  },
+  "focusBefore": {
+    "chrome": "159.0.8154.113",
+    "errors": [],
+    "initial": [
+      "progressbar",
+      0.5,
+      1
+    ],
+    "toggled": [
+      "meter",
+      50,
+      100
+    ],
+    "focusAfterV": "BODY",
+    "selectedAfterEnter": "정찰병"
+  },
+  "focusAfter": {
+    "chrome": "159.0.8154.113",
+    "errors": [],
+    "initial": [
+      "progressbar",
+      0.5,
+      1
+    ],
+    "toggled": [
+      "meter",
+      50,
+      100
+    ],
+    "focusAfterV": "파인 위치, 체력 10",
+    "selectedAfterEnter": "파인",
+    "focusAfterResize": "정찰병 위치, 체력 50",
+    "behind": 0,
+    "applied": [
+      "meter",
+      80,
+      100
+    ],
+    "observer": [
+      "meter",
+      10,
+      100
+    ]
+  },
+  "oldConsumerSha256": "a66459f84161b132b87bedcf85eae5e31e4013119f6c071c89ec4dbddd179db2",
+  "newConsumerSha256": "bb329457214f25cc9b381b67192ee5bd13adfa879fd72fc808181844b725d07b"
+}
