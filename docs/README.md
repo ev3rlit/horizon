@@ -7,6 +7,7 @@
 | [guides](guides/README.md) | 엔진의 구조와 사용법, 실험과 분석을 모은 위키 |
 | [ideas](ideas/README.md) | 개발 여부를 아직 정하지 않은 아이디어 |
 | [features](features/README.md) | 개발하기로 한 피처의 제안서, 설계, 진행 기록 |
+| [개선 사항](improvements/README.md) | 사용 중 드러난 품질 문제와 개선 여부를 확인할 기준 |
 | [roadmap](roadmap/README.md) | 장기 방향과 단계 |
 | [records](records/README.md) | 릴리스와 지난 버전의 검증, 엔진 개발 기록 |
 
@@ -26,6 +27,7 @@
 | 지금 엔진이 어떻게 동작하고 어떻게 쓰는가 | `guides/<주제>/` |
 | 이런 기능을 만들면 어떨까 | `ideas/<아이디어>/` |
 | 이 피처를 어떻게 만들고 어디까지 했는가 | `features/<피처>/` |
+| 반복해서 조정하거나 우회해야 하는 문제는 무엇인가 | `improvements/<주제>/` |
 | 앞으로 어디로 갈 것인가 | `roadmap/` |
 | 그때 무엇을 확인하고 배포했는가 | `records/` |
 

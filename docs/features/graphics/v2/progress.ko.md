@@ -2,6 +2,8 @@
 
 [계약](contract.ko.md) · [통합 인수 기준](acceptance.ko.md) · [그래픽스](architecture.ko.md) · [모델링](../../procedural-modeling/architecture-v4.ko.md)
 
+[조명과 반사의 기본 품질](../../../improvements/lighting-and-reflections/defaults.ko.md)은 별도의 미해결 과제다. 아래 실기 화면에는 Rally 07용 조명, 프로브, 바닥 차폐와 시간 복원 설정이 들어간다.
+
 ## P0 · 변경 전 대조
 
 `main` `9c1b89ac`의 새 워크트리에서 Node 24.18.0으로 [준비와 비교](verification/rally-07.ko.md)를 실행했다. [결과](verification/03/baseline.json)의 네 윤곽, 기본·편집 GLB와 이동 600쌍이 기존 값과 일치했다. 자동 축소 201회, 선택 27,000건 일치, 최대 1px다.
