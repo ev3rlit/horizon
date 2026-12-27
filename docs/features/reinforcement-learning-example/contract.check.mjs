@@ -125,6 +125,12 @@ copy.report.units[0].damage++
 assert.deepEqual(saved, { run, report })
 assert.notDeepEqual(copy, saved)
 assert.deepEqual(verdict(report), { outcome: 'dusk', frame: 1662, damage: [338, 439] })
+for (const side of ['dawn', 'dusk']) {
+  const team = run.party[side]
+  assert.equal(team.units.length, 3)
+  assert.equal(offer(47341, 1, side, team).length, 3)
+  assert.equal(team.rules.cardPickCount, 1)
+}
 
 // Serialize the four-slot Open, Opened and a conservative maximum-width completed batch.
 // Use the same protobuf definition, loader and field-name conversion as listenTraining.
