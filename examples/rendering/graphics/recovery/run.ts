@@ -14,6 +14,7 @@ import { airCount, airModes, type AirMode } from './air'
 import { surveyCount, scenes, type Survey } from './survey'
 import { floorFrames, floorModes, type FloorMode } from './approach'
 import { choice, compatible, coverage, timerPage, visits } from './cost-plan'
+import { shifts, length as shiftLength, type Shift } from './combined'
 
 const [api, stage, only] = process.argv.slice(2).filter((v) => !v.startsWith('--'))
 if (
@@ -168,6 +169,42 @@ async function floorTiming(api: Api) {
   }
 }
 
+async function ride(api: Api, shift: Shift) {
+  const validation = '93222a41dfacaa93aa347fb995053612d5fe2f22'
+  const input = digest(readFileSync('examples/rendering/graphics/recovery/combined.ts'))
+  const dir = join(folderOf(api), 'combined')
+  if (existsSync(dir) && readdirSync(dir).some((v) => v.endsWith('.partial')))
+    throw Error('Review the incomplete integration run before any new device activity')
+  const path = join(dir, shift + '.json')
+  const run = existsSync(path)
+    ? JSON.parse(readFileSync(path, 'utf8'))
+    : await session({ api, height: 180, input, path, validation }, async (call, record) => {
+        await call('startCombined', shift, limits.scene)
+        const rows = []
+        for (let i = 0; i < shiftLength(shift); i++) {
+          const row = await call('rideFrame', i)
+          if (row.seq !== i || !row.timing || !row.capture) throw Error('Incomplete integration frame')
+          const image = Buffer.from(row.capture.rgb, 'base64')
+          if (image.length !== 320 * 180 * 3) throw Error('Missing integrated view')
+          const saved = { ...row, digest: digest(image) }
+          record(saved)
+          rows.push(saved)
+        }
+        return { shift, rows, released: await call('endCombined') }
+      })
+  verify(run, input)
+  if (
+    run.driver !== driver.name ||
+    run.build.revision !== validation ||
+    run.data.shift !== shift ||
+    run.data.rows.length !== shiftLength(shift) ||
+    run.data.released.textures ||
+    run.data.released.buffers
+  )
+    throw Error('Invalid integration run')
+  console.log(api, stage, shift, run.data.rows.length, run.id)
+}
+
 async function plates(api: Api, mode: TestMode) {
   const input = digest(readFileSync('examples/rendering/graphics/recovery/motion.ts'))
   const path = join(folderOf(api), stage === 'trailing' ? 'trailing' : '', mode + '.json')
@@ -245,6 +282,11 @@ async function sample(api: Api, mode: Survey | AirMode | PathMode) {
 try {
   await exclusive(async () => {
     if (!ready(api, route)) throw Error('Missing hardware qualification')
+    if (stage === 'combined') {
+      if (only) throw Error('Run both directions')
+      for (const shift of shifts) await ride(api, shift)
+      return
+    }
     if (stage === 'timing') {
       if (only) throw Error('Run the whole timing order')
       return floorTiming(api)
