@@ -1,7 +1,16 @@
 import { truck } from './truck'
 import { center, lens, shots, type Shot } from './studio'
 import { connect, studioView, type Api, type Connection } from './viewport'
-import { defaults, presets, parameters, type Values } from './parameters'
+import {
+  defaults,
+  presets,
+  parameters,
+  controls,
+  bounds,
+  edit,
+  type Key,
+  type Values,
+} from './parameters'
 
 const canvas = document.querySelector('canvas')!
 document.body.style.margin = '0'
@@ -19,6 +28,14 @@ function guard() {
 }
 export function selection(name: string): { shot: Shot; matte: boolean; values: Values } {
   const [s, finish = 'clay', preset = '0'] = name.split('-')
+  if (
+    Object.hasOwn(shots, s) &&
+    (finish === 'min' || finish === 'max') &&
+    Object.hasOwn(controls, preset)
+  ) {
+    const key = preset as Key
+    return { shot: s as Shot, matte: true, values: edit(defaults, key, bounds(key, defaults)[finish]) }
+  }
   if (!Object.hasOwn(shots, s) || !['clay', 'paint'].includes(finish))
     throw Error('Unsupported shot ' + name)
   const values = preset === 'long' ? { ...defaults, bedLength: 2080 } : presets[Number(preset)]?.values
