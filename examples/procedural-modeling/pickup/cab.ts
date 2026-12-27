@@ -6,36 +6,73 @@ import { clamp, ease, mix, pi, points, type V } from './forming'
 const profile = ['half', 'belt', 'roof', 'rake', 'cowl', 'cabEnd', 'crown'] as const
 type Cab = Pick<Layout, (typeof profile)[number]>
 export function cabin(d: Cab) {
-  const rise = d.roof - d.belt - 62
-  const front = (v: number) => d.cowl + v * rise * Math.tan((pi * d.rake) / 180) - 23 * Math.sin(v * pi)
-  const rear = (v: number) => d.cabEnd - 87 * v + 9 * Math.sin(v * pi)
-  function side(z: number, v: number, offset = 0): V {
-    const a = clamp(v),
-      foot = atBelt(d, z)
-    const x =
-      d.half - 63 - 31 * ease((z - rear(a) + 73) / 73) * (1 - a) - 108 * a + 17 * Math.sin(a * pi)
-    return [x + offset, mix(foot, d.roof - 62, a), z]
-  }
-  function screen(u: number, v: number, back: boolean, offset = 0): V {
+  // A common roof patch supplies both position and tangent to all three
+  // adjoining pressings. Work in mm so the roll radius survives a change of cab length.
+  const band = 0.145,
+    drop = 46,
+    lip = 16 + 0.26 * d.crown
+  const bend = (a: number) => clamp((a + band - 1) / band) ** 2
+  const slope = (d.roof - d.belt - 62) * Math.tan((Math.PI * d.rake) / 180)
+  const front = (a: number) => d.cowl + a * slope - 23 * Math.sin(a * pi) + 36 * bend(a)
+  const rear = (a: number) => d.cabEnd - 87 * a + 9 * Math.sin(a * pi) - 50 * bend(a)
+  const from = front(1),
+    to = rear(1)
+  const corner = (z: number, a: number) => 31 * ease((z - rear(a) + 73) / 73)
+  const width = (z: number, a: number) =>
+    d.half - 63 - corner(z, a) * (1 - a) - 108 * a + 17 * Math.sin(a * pi) - 32 * bend(a)
+  const w = width(from, 1)
+  const taper = (z: number) => corner(z, 1) - 108 - 17 * pi - 64 / band
+  const header = (v: number) => 15 * (1 - v) ** 7 + 10 * v ** 7
+  const crown = (t: number, v: number) =>
+    d.roof - (drop - lip) * t * t - lip * t ** 6 - (1 - t * t) * header(v)
+  const gradient = (t: number, v: number) => -2 * (drop - lip - header(v)) * t - 6 * lip * t ** 5
+  const height = (lo: number, hi: number, speed: number, a: number) =>
+    mix(lo, hi, a) + ((speed - (hi - lo)) * (bend(a) - a)) / (2 / band - 1)
+  const roofPoint = (u: number, v: number): V => {
     const t = u * 2 - 1,
       q = 1 - t * t
-    const a = clamp(v),
-      z = back ? rear(a) : front(a)
-    const [w, h] = side(z, a)
-    return [t * w, h + q * (back ? 4 : mix(21, 9, a)), z + q * (back ? 23 : -mix(93, 63, a)) + offset]
+    return [t * w, crown(t, v), mix(from - 63 * q, to + 23 * q, v)]
   }
-  return { front, rear, side, screen }
+  function side(z: number, v: number, offset = 0): V {
+    const a = clamp(v),
+      along = clamp((z - from) / (to - from))
+    return [
+      width(z, a) + offset,
+      height(atBelt(d, z), d.roof - drop, (gradient(1, along) * taper(z)) / w, a),
+      z,
+    ]
+  }
+  function screen(u: number, v: number, back: boolean, offset = 0): V {
+    const a = clamp(v),
+      t = u * 2 - 1,
+      q = 1 - t * t,
+      b = back ? 1 : 0
+    const z = back ? rear(a) : front(a)
+    const foot = atBelt(d, z) + q * (back ? 4 : 21)
+    // Differentiate the curved top line in roof coordinates. The normal
+    // includes the lateral narrowing and the fore/aft velocity at each corner.
+    const dt = (t * taper(back ? to : from)) / w
+    const dz = back ? -87 - 9 * pi - 100 / band : slope + 23 * pi + 72 / band + 30 * q
+    const dv = (dz - (back ? -46 : 126) * t * dt) / (to - from + 86 * q)
+    const speed = gradient(t, b) * dt + (back ? 70 : -105) * -q * dv
+    return [
+      t * width(z, a),
+      height(foot, crown(t, b), speed, a),
+      z + q * (back ? 23 : -mix(93, 63, a)) + offset,
+    ]
+  }
+  return { front, rear, side, screen, roofPoint }
 }
 export const windowFrame = section('cab', '앞·중앙·뒤 필러와 도어 유리', profile, pair, (g, d) => {
   const { front, rear, side } = cabin(d)
   const b = d.cowl + (d.cabEnd - d.cowl) * 0.54
   const low = 0.055,
-    high = 0.93
+    high = 0.871
   for (const [from, to] of [
     [0, low],
     [high, 1],
   ]) {
-    g.sheet('body', 40, 5, (u, v) => {
+    g.sheet('body', 56, 10, (u, v) => {
       const t = mix(from, to, v)
       return side(mix(front(t), rear(t), u), t)
     })
@@ -71,6 +108,7 @@ export const windowFrame = section('cab', '앞·중앙·뒤 필러와 도어 유
     if (glass) {
       for (const edge of [0, 1]) {
         g.sheet('rubber', 3, 26, (u, v) => point(edge, v, -10 * u))
+        g.sheet('rubber', 28, 2, (u, v) => point(u, edge, -10 * v))
         g.tube(
           'rubber',
           points(28, (v) => point(edge, v)),
@@ -88,7 +126,7 @@ export const windowFrame = section('cab', '앞·중앙·뒤 필러와 도어 유
   g.tube('dark', base, 9)
   g.tube(
     'ink',
-    points(24, (v) => side(b + 15 * v, v, 1)),
+    points(24, (v) => side(b + 15 * v, v * 0.96, 1)),
     2.8,
   )
 })
@@ -98,49 +136,37 @@ export const canopy = section(
   [...profile, 'sill'],
   single,
   (g, d) => {
-    const { screen, rear } = cabin(d)
-    const roofPoint = (u: number, v: number): V => {
-      const t = u * 2 - 1,
-        q = 1 - t * t
-      const [x, y, z] = screen(u, 1, false)
-      const [, h, k] = screen(u, 1, true)
-      const shape = 1 - (1 - q) ** 7
-      const crown = (42 + 0.34 * d.crown) * shape + (20 - 0.34 * d.crown) * q
-      return [
-        x,
-        mix(y, h, v) + (crown - (mix(y, h, v) - d.roof + 62)) * ease(v * 5) * ease((1 - v) * 5),
-        mix(z, k, v),
-      ]
-    }
-    g.sheet('body', 52, 24, roofPoint)
+    const { screen, roofPoint } = cabin(d)
+    g.sheet('body', 72, 30, roofPoint)
     for (const back of [false, true]) {
       const offset = back ? 1 : -1
       const point = (u: number, v: number, dz = 0) => screen(u, v, back, dz * offset)
       const trim = back ? 0.069 : 0.047
-      g.sheet('glass', 34, 16, (u, v) => point(mix(trim, 1 - trim, u), mix(0.08, 0.916, v), -3), back)
+      g.sheet('glass', 34, 16, (u, v) => point(mix(trim, 1 - trim, u), mix(0.08, 0.87, v), -3), back)
       for (const edge of [0, 1]) {
         g.sheet('body', 6, 20, (u, v) => point(edge === 0 ? trim * u : 1 - trim + trim * u, v), back)
         g.sheet(
           'body',
-          42,
-          5,
-          (u, v) => point(mix(trim, 1 - trim, u), edge === 0 ? v * 0.08 : 0.916 + v * 0.084),
+          54,
+          12,
+          (u, v) => point(mix(trim, 1 - trim, u), edge === 0 ? v * 0.08 : 0.87 + v * 0.13),
           back,
         )
         g.tube(
           'rubber',
-          points(30, (v) => point(edge === 0 ? trim : 1 - trim, mix(0.08, 0.916, v))),
+          points(30, (v) => point(edge === 0 ? trim : 1 - trim, mix(0.08, 0.87, v))),
           8,
         )
         g.tube(
           'rubber',
-          points(44, (u) => point(mix(trim, 1 - trim, u), edge === 0 ? 0.08 : 0.916)),
+          points(44, (u) => point(mix(trim, 1 - trim, u), edge === 0 ? 0.08 : 0.87)),
           9,
         )
       }
       if (back) {
-        g.pad('ink', [0, d.roof - 82, rear(1) + 28], [409, 48, 58], 19, 7)
-        g.pad('red', [0, d.roof - 82, rear(1) + 57], [379, 31, 11], 12, 3)
+        const [, y, z] = screen(0.5, 0.906, true)
+        g.pad('ink', [0, y, z], [409, 31, 39], 13, 6, [-0.16, 0, 0])
+        g.pad('red', [0, y + 2, z + 19], [379, 19, 9], 7, 3, [-0.16, 0, 0])
       }
     }
     // Closed rear of the cab, independent of the front wall of the bed.
@@ -160,7 +186,7 @@ export const canopy = section(
       g.tube('ink', gutter, 6)
       for (const t of [0.04, 0.96]) {
         const [x, y, z] = at(t)
-        g.pad('dark', [x, y + 11, z], [51, 46, 143], 16, 13)
+        g.pad('dark', [x, (y + d.roof) / 2 + 5, z], [51, d.roof - y + 23, 143], 16, 13)
       }
       const [x, , a] = at(0.038),
         [, , b] = at(0.962)
