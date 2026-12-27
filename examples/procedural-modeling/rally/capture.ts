@@ -6,7 +6,7 @@ import { withGpuPage } from '../../../packages/rendering/tools/gpu-page'
 import { within, type Api } from '../measure-evidence'
 import { checkGpuProcesses } from '../verify-processes'
 import { createHash } from 'node:crypto'
-import { dimensions, type ShotFrame } from './shots'
+import { dimensions, retainComparison, type ShotFrame } from './shots'
 import type { Submission } from './page'
 import type { Stage } from './photography'
 import type { Variant } from './page'
@@ -32,6 +32,7 @@ export async function capture(
   height = 900,
   variant: Variant = 'M0R0',
   stage: Stage = 'photo',
+  compare = false,
 ) {
   if (!['webgl2', 'webgpu'].includes(api)) throw Error('Expected webgl2 or webgpu')
   mkdirSync(dir)
@@ -40,6 +41,7 @@ export async function capture(
     api,
     variant,
     lightingStage: stage,
+    compare,
     width,
     height,
     stage: 'reserved',
@@ -117,6 +119,10 @@ export async function capture(
               initial = createHash('sha256').update(start).digest('hex')
               for (let i = 1; i < 32; i++)
                 samples.push(await within(job.name + ' sample ' + i, 15000, () => call('settle')))
+            }
+            if (compare && !retainComparison(job)) {
+              report.frames.push({ ...job, ...sample, width: w, height: h })
+              continue
             }
             const bytes = await page.screenshot({ timeout: 15000 })
             writeFileSync(join(dir, job.name + '.png'), bytes, { flag: 'wx' })
