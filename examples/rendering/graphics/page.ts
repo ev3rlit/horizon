@@ -19,6 +19,8 @@ import { survey, type Survey } from './recovery/survey'
 import { turn, type PathMode } from './recovery/turn'
 import { approach, type FloorMode } from './recovery/approach'
 import { timedFrame } from './recovery/elapsed'
+import { combined, type Shift } from './recovery/combined'
+let ride: Awaited<ReturnType<typeof combined>>
 let floor: Awaited<ReturnType<typeof approach>>
 let probe: Awaited<ReturnType<typeof air | typeof survey | typeof turn>>
 let exercise: Awaited<ReturnType<typeof motion>>
@@ -114,6 +116,17 @@ const operations = {
     if (name === 'sky') return joint(device, true)
     if (name === 'cells') return cells(device, true)
     return checkVisibility()
+  },
+  async startCombined(shift: Shift) {
+    ride = await combined(device, shift, clock)
+  },
+  async rideFrame(seq: number) {
+    return ride.frame(seq)
+  },
+  async endCombined() {
+    ride.close()
+    await device.idle()
+    return device.statistics
   },
   async startApproach(mode: FloorMode) {
     floor = await approach(device, mode, clock)
