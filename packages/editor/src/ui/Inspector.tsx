@@ -148,14 +148,39 @@ function InspectionFields({
             <span className="numeric">
               {id ? (
                 <FieldInput {...{ editor, id, view, row }} />
+              ) : row.property ? (
+                <input
+                  type="number"
+                  aria-label={row.label}
+                  tabIndex={-1}
+                  readOnly
+                  value={Number(row.node.props.value)}
+                />
               ) : (
-                <output>{String(row.node.props.value ?? row.node.props.text)}</output>
+                <output>{String(row.node.props.text)}</output>
               )}
               <span>{row.unit}</span>
             </span>
           </label>
         )
       })}
+    </div>
+  )
+}
+
+function Coordinates({ feature }: { feature: Feature }) {
+  return (
+    <div className="origin">
+      <span>
+        {feature.kind === 'viaduct' ? '시작점' : '위치'} <small>m</small>
+      </span>
+      <div>
+        {origin(feature).map((value, i) => (
+          <span key={i}>
+            <b>{'XYZ'[i]}</b> {value}
+          </span>
+        ))}
+      </div>
     </div>
   )
 }
@@ -176,7 +201,7 @@ export function InspectorPreview({
   )
   const feature = candidates.find((f) => f.id === target) ?? candidates[0]
   const view = useInspection(editor, def, feature)
-  return view ? (
+  return view && feature ? (
     <div className="inspector-body">
       <div className="feature-heading">
         <div>
@@ -185,6 +210,7 @@ export function InspectorPreview({
         </div>
       </div>
       <InspectionFields {...{ editor, view, highlight }} />
+      <Coordinates feature={feature} />
     </div>
   ) : (
     <small>대상 없음</small>
@@ -250,20 +276,7 @@ export function Inspector({
             />
           </div>
           <InspectionFields key={feature.id} {...{ editor, id, view }} />
-          {!motion && (
-            <div className="origin">
-              <span>
-                {feature.kind === 'viaduct' ? '시작점' : '위치'} <small>m</small>
-              </span>
-              <div>
-                {origin(feature).map((value, i) => (
-                  <span key={i}>
-                    <b>{'XYZ'[i]}</b> {value}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
+          {!motion && <Coordinates feature={feature} />}
         </>
       ) : (
         <div className="empty">

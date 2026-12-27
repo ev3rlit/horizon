@@ -321,6 +321,65 @@ dialog:has(.panel-composer) {
 .author-panel .author-value output {
   max-width: 65%;
 }
+.panel-composer[data-presentation='inspector'] {
+  > header {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
+  }
+  > header:has(select) {
+    grid-template-columns: minmax(0, 3fr) repeat(2, minmax(0, 2fr)) auto;
+  }
+  > header .author-field {
+    max-width: none;
+  }
+  > header .actions {
+    border: 0;
+    padding: 0;
+    justify-self: end;
+    flex-wrap: nowrap;
+  }
+  > header .actions > :first-child {
+    margin-right: 0;
+  }
+  > header .actions .primary {
+    min-width: 64px;
+  }
+  > footer:empty {
+    display: none;
+  }
+  .control-palette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .control-palette .button {
+    justify-content: center;
+  }
+  .control-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-inline: 0;
+  }
+  .control-actions button:last-child {
+    margin: 0;
+  }
+  .control-tree button {
+    flex: none;
+    min-height: 32px;
+  }
+  .composer-properties .author-field {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+  }
+  .composer-properties .author-field :is(input, select) {
+    width: 100%;
+  }
+  .sample-panel {
+    padding: 0;
+    gap: 0;
+  }
+  .preview-title {
+    padding: 12px 14px;
+  }
+}
 @media (max-width: 960px) {
   .composer-body {
     grid-template-columns: 195px minmax(0, 1fr) 238px;
@@ -382,5 +441,28 @@ dialog:has(.panel-composer) {
   }
   .panel-composer > header .author-field {
     max-width: none;
+  }
+  .panel-composer[data-presentation='inspector'] {
+    > header,
+    > header:has(select) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    > header .author-field {
+      display: grid;
+      gap: 4px;
+    }
+    > header .actions {
+      align-self: end;
+      grid-column: 2;
+    }
+    @media (max-width: 420px) {
+      > header .author-field:has(select),
+      > header .actions {
+        grid-column: 1 / -1;
+      }
+    }
+    .composer-stage {
+      order: 1;
+    }
   }
 }

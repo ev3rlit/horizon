@@ -1,5 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react'
 import type { Editor } from '../model/editor'
+import { fields, type Property } from '../model/edit'
+import { parameters, type Parameter } from '../model/parameters'
 import { registryFor } from '../model/registry'
 import type { Composer, Edit } from '../panels/composer'
 import { palette, needsEntity, descendants } from '../panels/composer'
@@ -12,6 +14,63 @@ import { Button } from './controls'
 type Props = { editor: Editor; composer: Composer; entity: string; edit: (edit: Edit) => void }
 type Source = Binding['source']
 type Change = (patch: Partial<Omit<Control, 'id'>>) => void
+export const inspectorKinds = ['number', 'value'] as const
+
+function InspectorProperties({
+  row,
+  editor,
+  patch,
+}: Pick<Props, 'editor'> & { row: Control; patch: Change }) {
+  const source = row.binding?.source === 'parameter' ? 'parameter' : 'feature'
+  const field = row.binding?.field
+  const fieldLabel = (kind: typeof source, id: string) =>
+    kind === 'feature' ? fields[id as Property][0] : parameters[id as Parameter].name
+  const bind = (next: typeof source, selection?: string, kind = row.kind) => {
+    const binding = bindSource(next, { ...row, kind }, editor.game, '', [], selection)
+    const automatic =
+      row.label === palette[row.kind] || (field && row.label === fieldLabel(source, field))
+    patch({
+      kind,
+      binding,
+      unit: undefined,
+      ...(automatic && binding.field && { label: fieldLabel(next, binding.field) }),
+    })
+  }
+  return (
+    <section>
+      <Entry name="표시 이름" value={row.label} set={(label) => patch({ label })} />
+      <Entry
+        name="요소 종류"
+        value={row.kind}
+        options={inspectorKinds.map((kind) => [kind, palette[kind]] as const)}
+        set={(kind) => bind(kind === 'number' ? 'feature' : source, field, kind as Control['kind'])}
+      />
+      <Entry
+        name="연결 종류"
+        value={source}
+        fixed={row.kind === 'number'}
+        options={
+          row.kind === 'number'
+            ? [['feature', sources.feature]]
+            : [
+                ['feature', sources.feature],
+                ['parameter', sources.parameter],
+              ]
+        }
+        set={(value) => bind(value === 'parameter' ? 'parameter' : 'feature')}
+      />
+      <Entry
+        name={sources[source]}
+        value={field ?? ''}
+        options={choices(editor.game, '', source, row.kind).map(
+          (id) => [id, fieldLabel(source, id)] as const,
+        )}
+        set={(id) => bind(source, id)}
+      />
+    </section>
+  )
+}
+
 const text = (n: number | undefined) => (n === undefined ? '' : String(n))
 const optional = (value: string) => (value === '' ? undefined : Number(value))
 function Connect({ editor, composer, entity, row, patch }: Props & { row: Control; patch: Change }) {
@@ -26,7 +85,7 @@ function Connect({ editor, composer, entity, row, patch }: Props & { row: Contro
   if (row.kind === 'panel') {
     const available = registryFor(editor.notes)
       .all()
-      .filter((p) => p.renderer === 'controls')
+      .filter((p) => p.renderer === 'controls' && p.presentation !== 'inspector')
     return (
       <>
         <Entry
@@ -141,6 +200,13 @@ export function ComposerProperties(props: Props) {
   const d = c.current
   const row = d.rows.find((r) => r.id === c.selected)
   const patch: Change = (values) => row && edit({ kind: 'patch', id: row.id, values })
+  if (d.base?.presentation === 'inspector') {
+    return (
+      <aside className="composer-properties">
+        {row && <InspectorProperties editor={props.editor} row={row} patch={patch} />}
+      </aside>
+    )
+  }
   const nestedInputs =
     c.preview?.inputs.filter((p) => p.type === 'entity' && !d.inputs.includes(p.id)) ?? []
   const family = descendants(d.rows, row?.id ?? '')
